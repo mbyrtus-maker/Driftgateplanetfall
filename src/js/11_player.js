@@ -20,7 +20,7 @@ function localTrouble(){const out=[];if(!W)return out;const pf=S.player.sworn,p=
     out.push({kind:'local',sector:W.sid,hops:0,eta:0,label:`${FAC(pf).short} ${what}${g&&n>1?` (${n})`:''} under fire · ${fmt(Math.round(d3(e,p)/10)*10)} m`,ref:e})}
   return out}
 function friendlyOps(){const pf=S.player.sworn,out=[];
-  for(const ev of S.events){if(ev.stage==='done'||!(ev.type==='offensive'||ev.type==='build'))continue;if(ev.att!==pf&&!evKnown(ev))continue;const hops=HOP[ev.sector][S.player.sector],eta=ev.stage==='inbound'?Math.max(0,Math.round(ev.eta-S.T)):0;
+  for(const ev of S.events){if(ev.stage==='done'||!(ev.type==='offensive'||ev.type==='build'))continue;if(ev.att!==pf&&!evKnown(ev))continue;const hops=HOP[ev.sector][S.player.sector],eta=ev.stage==='inbound'?(evEtaS(ev)||0):0;
     if(ev.type==='build'){if(ev.att===pf)out.push({kind:'assist',ev,sector:ev.sector,hops,eta,held:!!ev.hold,label:`${FAC(pf).short} constructor → ${DEF[ev.sector].name}`});else if(ev.att==='brood')out.push({kind:'defend',ev,sector:ev.sector,hops,eta,label:`Brood Seeder → ${DEF[ev.sector].name}`});continue}
     const ow=evOwner(ev),nm=evName(ev);
     if(ev.att===pf)out.push({kind:'assist',ev,sector:ev.sector,hops,eta,held:!!ev.hold,label:`${FAC(pf).short} strike (${ev.n}) → ${nm}`});

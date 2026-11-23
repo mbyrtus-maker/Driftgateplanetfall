@@ -211,7 +211,7 @@ function covSource(sid){const pf=S.player.sworn,mine=f=>pf?f===pf:FAC_IDS.includ
   for(const id in S.outposts){const o=S.outposts[id];if(friendSide(o.owner)&&o.sector===sid)return o.name}
   return'Sensors'}
 function announce(ev){if((NET.cl?MP.seenEv.has(ev.id):ev.seen)||ev.stage==='done'||(ev.type!=='offensive'&&ev.type!=='build'))return;const pf=S.player.sworn;if((!pf||ev.att!==pf)&&!covered(ev.sector))return;if(NET.cl)MP.seenEv.add(ev.id);else ev.seen=true;
-  const eta=Math.max(0,Math.round(ev.eta-S.T)),src=pf&&ev.att===pf?'':covSource(ev.sector)+': ',nm=DEF[ev.sector].name,when=ev.stage==='inbound'?`ETA ${eta}s.`:'Under way now.';
+  const eta=evEtaTxt(ev),src=pf&&ev.att===pf?'':covSource(ev.sector)+': ',nm=DEF[ev.sector].name,when=ev.stage==='inbound'?`ETA ${eta}.`:'Under way now.';
   if(ev.type==='build'){if(ev.att==='brood')feed(`⚠ ${src}a Brood Seeder is drifting toward ${nm} to grow a Bloom Node. ${when}`,'warn');
     else if(ev.att===pf)feed(`${FAC(pf).short} constructor convoy (${ev.n} escorts) heading to ${nm}${DEF[ev.sector].home===pf?' to rebuild its depot':' to build a depot'}. ${when} Press O to escort it.`,'info');
     else feed(`${src}${src?art(sideAdj(ev.att)).toLowerCase():art(sideAdj(ev.att))} ${sideAdj(ev.att)} constructor convoy is heading to ${nm}.`,'news');return}

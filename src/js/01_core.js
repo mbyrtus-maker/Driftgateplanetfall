@@ -17,6 +17,10 @@ function art(w){return/^[aeiou]/i.test(w)?'An':'A'}
 function wpick(o){let t=0;for(const k in o)t+=o[k];let r=Math.random()*t;for(const k in o){r-=o[k];if(r<=0)return k}return Object.keys(o)[0]}
 function wpickArr(a){let t=0;for(const x of a)t+=x[1];let r=Math.random()*t;for(const x of a){r-=x[1];if(r<=0)return x[0]}return a[0][0]}
 function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+// (Planetfall) a strike flying the lanes parks its eta at 1e12 while its fleet (S.raids) flies the route: read the route
+// instead, so ETAs never show as 999999999999 s
+function evEtaS(ev){if(!ev)return null;const d=ev.eta-S.T;if(d<1e8)return Math.max(0,Math.round(d));try{const r=ev.tr&&(S.raids||[]).find(x=>x.id===ev.tr);if(r&&r.path){const left=Math.max(0,r.path.length-1-r.leg);return Math.max(0,Math.round(r.next+Math.max(0,left-1)*RAID.hop-S.T))}}catch(e){}return null}
+function evEtaTxt(ev){const s=evEtaS(ev);return s==null?'en route':s+'s'}
 function hashStr(s){let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
 const inv={
   add(o,k,n){if(n>0)o[k]=(o[k]||0)+n},
@@ -298,7 +302,7 @@ function brMapMarks(c,d,x,y,r,t){const bc=FACTIONS.brood.col;if(S.unb){const mk=
   if(truceAt(d.id)){c.save();c.beginPath();c.arc(x,y,r-1,0,TAU);c.clip();c.strokeStyle=hexA(bc,.4);c.lineWidth=1.2;for(let k=-r*2;k<r*2;k+=6){c.beginPath();c.moveTo(x+k-r,y+r);c.lineTo(x+k+r,y-r);c.stroke()}c.restore()}
   const lines=[],ev=S.events.find(e=>e.type==='build'&&e.att==='brood'&&e.sector===d.id&&e.stage!=='done');
   if(ev){const pu=.5+.5*Math.sin(t*4);c.strokeStyle=hexA(bc,.5+.4*pu);c.lineWidth=2;c.setLineDash([4,4]);c.beginPath();c.arc(x,y,r+9,0,TAU);c.stroke();c.setLineDash([]);
-    lines.push(ev.stage==='inbound'?`SEEDER ${fmtT(Math.max(0,ev.eta-S.T))}`:'SEEDER PLANTING')}
+    lines.push(ev.stage==='inbound'?`SEEDER ${evEtaS(ev)==null?'EN ROUTE':fmtT(evEtaS(ev))}`:'SEEDER PLANTING')}
   const Rs=S.stations[d.id];if(Rs&&Rs.owner==='brood'&&Rs.kind==='depot'&&Rs.built!=null&&S.T-Rs.built<CONTAIN.youngT)lines.push(`ROOTING ${fmtT(CONTAIN.youngT-(S.T-Rs.built))}`);
   const sc=S.sectors[d.id];if(sc&&(covered(d.id)||(S.fgSeen&&S.fgSeen[d.id]))){const m=fgMass(sc);if(m>=20)lines.push(`◆ FEED ${fmt(m)} t`)}
   if(!lines.length)return;c.font='700 9px "Saira Semi Condensed",sans-serif';c.textAlign='center';let yy=y-r-(ev?14:8)-(lines.length-1)*10;
