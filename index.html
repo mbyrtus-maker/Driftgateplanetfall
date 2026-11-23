@@ -18343,9 +18343,9 @@ const PF={PRESS:500,Y:-200000,HALF:12000,EDGE:11000,CEIL:5200,RING:2600,RR:420,B
 const PLANETS={
   hp:{name:'Calder',type:'rock'},vb:{name:'Vorhaal',type:'jungle'},os:{name:'Thalassa',type:'ocean'},
   hu:{name:'Rime',type:'ice'},dl:{name:'Glacis',type:'ice'},qs:{name:'Hoarfrost',type:'ice'},
-  cv:{name:'Coldlight Major',type:'gas',hue:[.62,.74,.86]},bw:{name:'Brinewell Giant',type:'gas',hue:[.78,.64,.48]},fh:{name:'Fathom',type:'gas',hue:[.48,.62,.78]},
+  cv:{name:'Coldlight Major',type:'gas',hue:[.62,.74,.86]},bw:{name:'Brinewell Giant',type:'gas',ring:1,hue:[.78,.64,.48]},fh:{name:'Fathom',type:'gas',ring:1,hue:[.48,.62,.78]},
   ke:{name:'Anvil',type:'rock'},ci:{name:'Cindermoss',type:'jungle'},sh:{name:'Shoalmere',type:'ocean'},
-  ud:{name:'Umbra',type:'gas',hue:[.6,.5,.7]},cd:{name:'Corona Major',type:'gas',hue:[.86,.7,.46]},ae:{name:'Ashen Giant',type:'gas',hue:[.66,.62,.58]}};
+  ud:{name:'Umbra',type:'gas',hue:[.6,.5,.7]},cd:{name:'Corona Major',type:'gas',ring:1,hue:[.86,.7,.46]},ae:{name:'Ashen Giant',type:'gas',hue:[.66,.62,.58]}};
 const PF_TYPE={rock:'rock world',jungle:'jungle world',ocean:'ocean world',ice:'ice world',gas:'gas giant'};
 // look of each world type: sky horizon and zenith by day, sunlight, ambient light and fog density
 const PTY={
@@ -18561,7 +18561,7 @@ function pfPlanetMesh(sid){const key='pfpl'+sid;if(MESH[key])return MESH[key];co
   const P=(t,p)=>[Math.sin(t)*Math.cos(p),Math.cos(t),Math.sin(t)*Math.sin(p)],V=(v,c)=>d.push(v[0],v[1],v[2],v[0],v[1],v[2],c[0],c[1],c[2],0);
   for(let i=0;i<NL;i++)for(let j=0;j<NM;j++){const t1=i/NL*Math.PI,t2=(i+1)/NL*Math.PI,p1=j/NM*TAU,p2=(j+1)/NM*TAU,a=P(t1,p1),b=P(t1,p2),c=P(t2,p2),e=P(t2,p1),ca=col(a),cb=col(b),cc=col(c),ce=col(e);V(a,ca);V(c,cc);V(b,cb);V(a,ca);V(e,ce);V(c,cc)}
   const arr=new Float32Array(d),buf=G.createBuffer();G.bindBuffer(G.ARRAY_BUFFER,buf);G.bufferData(G.ARRAY_BUFFER,arr,G.STATIC_DRAW);const M={buf,n:arr.length/10,mode:G.TRIANGLES};
-  if(pl.type==='gas'){const r=[],B=[[1.32,1.52,.62],[1.56,1.86,.9],[1.9,1.97,.5],[2.02,2.24,.75]],NS=180,h=pl.hue,v=(x,y,z,ny,c)=>r.push(x,y,z,0,ny,0,c[0],c[1],c[2],.08);
+  if(pl.type==='gas'&&pl.ring){const r=[],B=[[1.32,1.52,.62],[1.56,1.86,.9],[1.9,1.97,.5],[2.02,2.24,.75]],NS=180,h=pl.hue,v=(x,y,z,ny,c)=>r.push(x,y,z,0,ny,0,c[0],c[1],c[2],.08);
     for(const[a,b,k]of B){const c=pfMix(scaleC(h,k),[.9,.88,.84],.35);for(let i=0;i<NS;i++){const t1=i/NS*TAU,t2=(i+1)/NS*TAU,c1=Math.cos(t1),s1=Math.sin(t1),c2=Math.cos(t2),s2=Math.sin(t2);
       v(c1*a,0,s1*a,1,c);v(c2*b,0,s2*b,1,c);v(c2*a,0,s2*a,1,c);v(c1*a,0,s1*a,1,c);v(c1*b,0,s1*b,1,c);v(c2*b,0,s2*b,1,c);
       v(c1*a,0,s1*a,-1,c);v(c2*a,0,s2*a,-1,c);v(c2*b,0,s2*b,-1,c);v(c1*a,0,s1*a,-1,c);v(c2*b,0,s2*b,-1,c);v(c1*b,0,s1*b,-1,c)}}
