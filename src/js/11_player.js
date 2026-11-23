@@ -311,7 +311,8 @@ function physics(e,dt){if(e.inJump)return;
   const pl=e.isPlayer||e.rp,bm=pl?(CLASSES[e.cls].boost||1):1,cap=e.st.maxSpd*(pl&&e.boosting?1.95*bm:e.npc&&(e.role==='flee'||(e.role==='scout'&&e.boosting))?1.4:1);
   const v=hyp(e.vx,e.vy,e.vz);if(v>cap){const k=Math.min(1,(pl?(e.boosting?2:.75):3)*dt),f=1-k+k*cap/v;e.vx*=f;e.vy*=f;e.vz*=f}
   e.x+=e.vx*dt;e.y+=e.vy*dt;e.z+=e.vz*dt;
-  const r=hyp(e.x,e.y,e.z);if(r>3300*SPACE){e.vx-=e.x/r*400*dt;e.vy-=e.y/r*400*dt;e.vz-=e.z/r*400*dt}
+  // Planetfall: a ship on a planet's surface (or one crossing a planetary gate) skips the space edge
+  if(!pfPhys(e,dt)){const r=hyp(e.x,e.y,e.z);if(r>3300*SPACE){e.vx-=e.x/r*400*dt;e.vy-=e.y/r*400*dt;e.vz-=e.z/r*400*dt}}
   // (user, 8 Nov 2026) a pilot's reactor doesn't recharge while the afterburner is lit: on a light fighter the burn (21 a second)
   // was below the recharge (22), so boosting never touched the energy bar
   e.cool-=dt;if(!e.landed&&!(pl&&e.boosting))e.energy=Math.min(e.st.eCap,e.energy+e.st.eRegen*dt*(e.boot&&W.t<e.boot?4:1)*(e.st.surge&&W.t-(e.lastFire||-9)<e.st.surge?(e.st.surgeK||0):1));

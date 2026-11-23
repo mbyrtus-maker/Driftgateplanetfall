@@ -19,7 +19,7 @@ const LEN_SET={legacy:{quiet:0,full:0,bq:1,floor:0,hold:600,need:20,tempo:1,truc
   long:{quiet:0,full:0,bq:1,floor:36000,hold:3600,need:24,tempo:1,truce:0}};
 const LEN={...LEN_SET.legacy};
 let LEN_NEW='std';
-try{const k=localStorage.getItem('dgbeyond.glen');if(k==='std'||k==='long')LEN_NEW=k}catch(e){}
+try{const k=localStorage.getItem('dgplanetfall.glen');if(k==='std'||k==='long')LEN_NEW=k}catch(e){}
 // the start screen's choice (step 6, under the ship): made when a galaxy is made; a saved galaxy or one you join keeps its own
 const LEN_INFO={std:['Standard','About 8 hours.'],long:['Long','About 11 hours or more.']};
 function lenLine(k){const L=LEN_SET[k];return`${L.need} systems held for ${L.hold>=3600?(L.hold/3600===1?'an hour':Math.round(L.hold/360)/10+' hours'):Math.round(L.hold/60)+' minutes'} wins${L.floor?`, and no win before hour ${Math.round(L.floor/3600)}`:''}`}
@@ -27,7 +27,7 @@ function lenPickDraw(){const el=$('glens');if(!el)return;el.innerHTML=Object.key
 (function(){const sp=$('start')&&$('start').querySelector('.shippick');if(!sp||$('glens'))return;
   sp.insertAdjacentHTML('afterend','<div class="step"><i>6</i><span>Game length</span></div><div class="roles" id="glens"></div><div class="note" style="margin:0;padding:6px 26px 0;font-size:12px">The length is set when a galaxy is made. A saved galaxy, or one you join, keeps its own.</div>')})();
 {const o=showStart;showStart=function(){const r=o.apply(this,arguments);try{lenPickDraw()}catch(e){console.error(e)}return r}}
-try{document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('#glens [data-glen]');if(!b)return;const k=b.dataset.glen;if(!LEN_INFO[k])return;LEN_NEW=k;try{localStorage.setItem('dgbeyond.glen',k)}catch(err){}lenPickDraw()})}catch(e){}
+try{document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('#glens [data-glen]');if(!b)return;const k=b.dataset.glen;if(!LEN_INFO[k])return;LEN_NEW=k;try{localStorage.setItem('dgplanetfall.glen',k)}catch(err){}lenPickDraw()})}catch(e){}
 // a guest takes the host's setting from the galaxy it was sent
 try{setInterval(()=>{try{if(S&&NET.cl)lenApply()}catch(e){}},3000)}catch(e){}
 // the galaxy map's line under "Galaxy control"

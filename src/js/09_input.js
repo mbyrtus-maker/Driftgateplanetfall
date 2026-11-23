@@ -19,7 +19,7 @@ const KEY_ACTS=[
  ['Screens',[['map','KeyM','Galaxy map'],['company','Digit0','Company screen'],['help','KeyH','This manual'],['cam','KeyV','Chase or cockpit camera'],['sound','KeyN','Sound: all on, music off, muted'],['touch','Backquote','Show or hide touch buttons']]]];
 const KEY_FIXED=[['Mouse','Steer: the further from the centre ring, the harder you turn'],['Arrows','Pitch and yaw without the mouse'],['Shift','Afterburner'],['Click','Target a ship, or a row in Contacts'],['Wheel','Chase camera distance'],['Esc','Close a screen; in flight, free the mouse cursor (the ship holds its heading). Esc again to steer'],['F11','Full screen']];
 const KEY_DEF={};for(const[,L]of KEY_ACTS)for(const[id,code]of L)KEY_DEF[id]=code;
-let KEYB={};try{KEYB=JSON.parse(localStorage.getItem('dgbeyond.keys')||'{}')||{}}catch(e){KEYB={}}
+let KEYB={};try{KEYB=JSON.parse(localStorage.getItem('dgplanetfall.keys')||'{}')||{}}catch(e){KEYB={}}
 let KEY_P2D={},KEY_AWAY=new Set();
 function keyRemap(){KEY_P2D={};KEY_AWAY=new Set();for(const id in KEYB){const d=KEY_DEF[id],ph=KEYB[id];if(!d||!ph||ph===d)continue;KEY_P2D[ph]=d;KEY_AWAY.add(d)}for(const ph in KEY_P2D)KEY_AWAY.delete(ph)}
 keyRemap();
@@ -35,7 +35,7 @@ function keyListHtml(){let h='';for(const[g,L]of KEY_ACTS){h+=`<div class="h3" s
   h+=`<div class="h3" style="margin-top:12px">Fixed</div><div class="keys">${KEY_FIXED.map(([k,t])=>`<kbd>${k}</kbd><span>${t}</span>`).join('')}</div>`;
   if(Object.keys(KEYB).length)h+=`<p style="margin-top:8px"><button class="btn sm" type="button" data-rebind="__reset">Reset all keys</button></p>`;return h}
 function keyListRender(){const el=$('keyList');if(el)el.innerHTML=keyListHtml()}
-function keySave(){try{localStorage.setItem('dgbeyond.keys',JSON.stringify(KEYB))}catch(e){}keyRemap();keyListRender()}
+function keySave(){try{localStorage.setItem('dgplanetfall.keys',JSON.stringify(KEYB))}catch(e){}keyRemap();keyListRender()}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-rebind]');if(!b)return;const id=b.dataset.rebind;
   if(id==='__reset'){KEYB={};keyWait=null;keySave();flash('All keys are back to their defaults.');return}keyWait=keyWait===id?null:id;keyListRender()});
 // while waiting for a new key, the next key press binds it (Esc cancels); a key another action uses is swapped onto that action

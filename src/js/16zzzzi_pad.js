@@ -47,8 +47,8 @@ const PAD={
   backT:0,combo:false,rev:null,revPs:null,audioAsked:false,audioTold:false,uiEls:null,dirty:true,liveT:0,
   kbEl:null,kbTarget:null,kbShift:false,steering:false
 };
-try{const c=JSON.parse(localStorage.getItem('dgbeyond.pad')||'null');if(c){if(c.dz>=.05&&c.dz<=.45)PAD.cfg.dz=+c.dz;PAD.cfg.inv=!!c.inv}}catch(e){}
-function padSave(){try{localStorage.setItem('dgbeyond.pad',JSON.stringify(PAD.cfg))}catch(e){}}
+try{const c=JSON.parse(localStorage.getItem('dgplanetfall.pad')||'null');if(c){if(c.dz>=.05&&c.dz<=.45)PAD.cfg.dz=+c.dz;PAD.cfg.inv=!!c.inv}}catch(e){}
+function padSave(){try{localStorage.setItem('dgplanetfall.pad',JSON.stringify(PAD.cfg))}catch(e){}}
 function padBtnName(i){return(PAD.ps?PAD_NAMES.ps:PAD_NAMES.xb)[i]||('Button '+i)}
 // the same action list, as the player would read it for the connected pad
 function padRevBuild(){const R={},nm=r=>padBtnName(PAD_B[r]),lb=padBtnName(4),bk=padBtnName(8);

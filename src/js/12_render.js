@@ -594,12 +594,16 @@ function draw3D(){
   G.viewport(0,0,glc.width,glc.height);G.clearColor(.012,.016,.03,1);G.clear(G.COLOR_BUFFER_BIT|G.DEPTH_BUFFER_BIT);
   computeMatrices();
   G.disable(G.DEPTH_TEST);G.depthMask(false);G.disable(G.BLEND);
+  // Planetfall: on a planet's surface the sky replaces space's sky, stars and sun
+  if(!pfSky()){
   G.useProgram(PS.p);G.uniformMatrix4fv(PS.u.uVP,false,VP);G.uniform3f(PS.u.uOff,cam.x,cam.y,cam.z);G.activeTexture(G.TEXTURE0);G.bindTexture(G.TEXTURE_2D,GEN.skyTex);G.uniform1i(PS.u.uT,0);G.bindBuffer(G.ARRAY_BUFFER,GEN.sky.buf);attribs([3,2],5);G.drawArrays(G.TRIANGLES,0,GEN.sky.n);
   G.enable(G.BLEND);G.blendFunc(G.ONE,G.ONE);
   G.useProgram(PP.p);G.uniformMatrix4fv(PP.u.uVP,false,VP);G.uniform3f(PP.u.uOff,cam.x,cam.y,cam.z);G.uniform1f(PP.u.uPx,DPR*1.4);G.bindBuffer(G.ARRAY_BUFFER,GEN.stars.buf);attribs([3,4,1],8);G.drawArrays(G.POINTS,0,GEN.stars.n);
   const s=SCN.sun;sprite(cam.x+s.x*800,cam.y+s.y*800,cam.z+s.z*800,70,SCN.sunCol,1);sprite(cam.x+s.x*800,cam.y+s.y*800,cam.z+s.z*800,240,mixC(SCN.sunCol,[.6,.5,.4],.5),.25);flushBB();
+  }
   G.disable(G.BLEND);G.enable(G.DEPTH_TEST);G.depthMask(true);G.depthFunc(G.LEQUAL);
   if(!W)return;
+  pfScene();
   const t=W.t,sec=S.sectors[W.sid];useMesh();
   for(const g of GATES[W.sid]){if(!inView(g.x,g.y,g.z,150))continue;qLook(-g.x,-g.y,-g.z,0,1,0,_qs);qMul(_qs,qAxis(0,0,1,t*.15,_qs2),_qs);mModel(MM,g.x,g.y,g.z,_qs,1,1,1);const down=S.gateDown[gateKey(W.sid,g.to)];drawMesh(GEN.gate,MM,down?[1,.4,.35]:ONE3)}
   if(W.stationEnt&&W.stationEnt.turrets){const SEt=W.stationEnt;mdlStationTurrets(SEt);const TM=turretMesh(SEt.fac),ts=SEt._ts||(SEt._mt&&SEt.fac!=='brood'&&MDL.ready?1.15:1.6),tint=SEt.offline?[.5,.45,.45]:ONE3;for(const tu of SEt.turrets){qRot(SEt.q,tu.p[0],tu.p[1],tu.p[2],_u);const px=SEt.x+_u.x,py=SEt.y+_u.y,pz=SEt.z+_u.z;if(tu.n)qRot(SEt.q,tu.n[0],tu.n[1],tu.n[2],_u);drawTurret(TM,px,py,pz,_u.x,_u.y,_u.z,tu.aim,ts,tint)}}

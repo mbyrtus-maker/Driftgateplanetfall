@@ -1,5 +1,5 @@
 <meta charset="utf-8">
-<title>Driftgate Beyond</title>
+<title>Driftgate: Planetfall</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800&family=Saira+Semi+Condensed:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
@@ -135,6 +135,9 @@ kbd{font-family:var(--f-mono);font-size:10px;padding:1px 4px;border:1px solid va
 #hPrompt{left:50%;transform:translateX(-50%);bottom:calc(330px + env(safe-area-inset-bottom,0px));text-align:center;font-size:14px;letter-spacing:.04em;max-width:min(560px,calc(100% - 32px))}
 #hPrompt span{display:inline-block;background:rgba(5,7,13,.75);border:1px solid var(--line-hi);padding:6px 12px}
 #hKeysNow{left:50%;transform:translateX(-50%);bottom:calc(298px + env(safe-area-inset-bottom,0px));display:flex;gap:12px;flex-wrap:wrap;justify-content:center;font-size:12px;color:var(--dim);letter-spacing:.03em;max-width:min(640px,calc(100% - 32px))}#hKeysNow:empty{display:none}#hKeysNow kbd{color:var(--ivory);margin-right:4px}#hud.ckscope #hKeysNow{bottom:calc(min(34vh,300px) - 32px + env(safe-area-inset-bottom,0px))}@media (max-width:760px){#hKeysNow{display:none}}
+/* Planetfall: on a bright planet surface the HUD text gets a dark edge */
+#hud.pfs .sec-name,#hud.pfs .sec-sub,#hud.pfs .cr,#hud.pfs .shipname,#hud.pfs .bar,#hud.pfs .flight,#hud.pfs .cds,#hud.pfs #hKeysNow,#hud.pfs .netchip{text-shadow:0 0 3px rgba(0,0,0,.95),0 1px 2px rgba(0,0,0,.9)}
+#hud.pfs .lfeed,#hud.pfs .lnews,#hud.pfs .comms{background:rgba(5,7,13,.82)}
 #hPrompt span.alert{border-color:var(--danger);color:var(--danger)}
 @media(min-width:700px){#hud.ckm #hBL>div{display:none}}
 #hud.ckscope #hPrompt{bottom:calc(min(34vh,300px) + env(safe-area-inset-bottom,0px))}
@@ -446,8 +449,8 @@ table.t td.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white
     <div class="console">
       <div class="sbody">
         <div class="brand">
-          <h1>Driftgate Beyond</h1>
-          <p>Three powers, an alien Brood, forty-six systems and one closed economy. You start as an independent contractor at a freeport: work for any power your standing allows, build a Lair, a Depot and a Station, and declare a faction of your own. Every plate, coil and crystal was mined from a rock that already existed.</p>
+          <h1>Driftgate: Planetfall</h1>
+          <p>Three powers, an alien Brood, forty-six systems, fifteen planets and one closed economy. You start as an independent contractor at a freeport: work for any power your standing allows, build a Lair, a Depot and a Station, and declare a faction of your own. Every plate, coil and crystal was mined from a rock that already existed.</p>
         </div>
         <div class="note snote" id="legacy" style="padding-top:8px"></div>
         <div class="note snote" id="ver" style="padding-top:2px;opacity:.55;font-size:11px"></div>
@@ -608,6 +611,13 @@ table.t td.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white
             <p>Flight assist (<kbd>X</kbd>) bleeds off sideways slip, so you fly where you point. Switch it off to drift on your heading and turn freely.</p>
             <p>To jump, point your nose straight through a gate ring, within 20°, and hold steady. The gate counts down 5 seconds, then flings you to the next system.</p>
             <p>Open the galaxy map (<kbd>M</kbd>), pick a system and choose Set course here. Autopilot (<kbd>J</kbd>) then flies you to your target or the next gate. Press <kbd>E</kbd> near a station to dock.</p>
+            <div class="h3">Planets</div>
+            <p>Fifteen systems have a planet. Nine are solid worlds you can fly down to: rock, ice, jungle and ocean worlds. The six gas giants have no gate yet.</p>
+            <p>Each solid world sits inside a planetary shield. The only way through is its <b>planetary gate</b>, a ring several times a jumpgate's size. There is no countdown: fly through the ring at <b>50 to 140 m/s</b>. Faster or slower and the shield turns you away. Your speed against the band shows as you line up.</p>
+            <p>You leave through the same ring, which hangs in the sky above the landing region. Fly up through it inside the band. Autopilot (<kbd>J</kbd>) with the gate or ring targeted flies you through at a safe speed.</p>
+            <p>In the air your ship has <b>lift, drag and gravity</b>. Speed bleeds off when you stop thrusting, turns cost speed, and you sink if you fly too slowly. A full hold handles twice as badly as in space. Hitting the ground damages your hull.</p>
+            <p><b>Terrain blocks sight and radar</b>, for you and for anyone hunting you. Break line of sight for 8 seconds and a patrol loses you: a clean escape that adds no heat. Hostiles that had you in their sights follow you through the gate a few seconds later. At night patrols see less far.</p>
+            <p>With a <b>Landing kit</b> you can set down on the ground: slow below 70 m/s near the ground and press <kbd>E</kbd>. A <b>surface Lair</b> can be built near the ground of any solid world; only a hostile scout within 2 km with line of sight can find it.</p>
             <div class="h3">Fighting</div>
             <p>Each weapon has its own limit. The machine gun (<kbd>1</kbd>) uses ammunition, the laser (<kbd>2</kbd>) drains the reactor, and missiles (<kbd>C</kbd>) come from a magazine.</p>
             <p>The machine gun is strong against hull, and you must lead the target. The laser hits instantly and is strong against shields.</p>

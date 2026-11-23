@@ -15,8 +15,8 @@
 //    pilot's arrival point is set off the gate's axis by its place on the roster (the host on the axis, as before).
 {const o=mpClientStart;mpClientStart=function(){const r=o.apply(this,arguments);
   try{if(S)lenApply()}catch(e){}
-  try{const wv=$('win');if(S&&S.won&&running&&wv&&wv.hidden){let lg=null;try{lg=localStorage.getItem('dgbeyond.legacy')}catch(e){}
-      galaxyWon(S.won);try{if(lg!==null)localStorage.setItem('dgbeyond.legacy',lg);else localStorage.removeItem('dgbeyond.legacy')}catch(e){}}}catch(e){console.error(e)}
+  try{const wv=$('win');if(S&&S.won&&running&&wv&&wv.hidden){let lg=null;try{lg=localStorage.getItem('dgplanetfall.legacy')}catch(e){}
+      galaxyWon(S.won);try{if(lg!==null)localStorage.setItem('dgplanetfall.legacy',lg);else localStorage.removeItem('dgplanetfall.legacy')}catch(e){}}}catch(e){console.error(e)}
   return r}}
 // a pilot's arrival slot in a shared galaxy: 0 for the first on the roster (on the axis), 1 to 3 for the others
 function arrSlot(pid){if(!NET.on||!pid)return 0;const i=(MP.roster||[]).findIndex(r=>r[0]===pid);return i>0?i%4:0}
