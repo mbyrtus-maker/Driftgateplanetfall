@@ -7,7 +7,7 @@
 // the host still simulates it, guests build the same ground from the planet's seed, saves keep the position.
 // Surfaces bring lift, drag and gravity, terrain that blocks radar and sight, ground landings with the Landing kit,
 // surface Lairs (found only by a scout within 2 km with line of sight) and a 40-minute day.
-const PF={Y:-200000,HALF:12000,EDGE:11000,CEIL:5200,RING:2600,RR:420,BAND:[50,140],G:22,N:192,DAY:2400,LOSE:8,NIGHT_SEE:1050,LAIR_SEE:2000,CRASH:50};
+const PF={PRESS:500,Y:-200000,HALF:12000,EDGE:11000,CEIL:5200,RING:2600,RR:420,BAND:[50,140],G:22,N:192,DAY:2400,LOSE:8,NIGHT_SEE:1050,LAIR_SEE:2000,CRASH:50};
 const PLANETS={
   hp:{name:'Calder',type:'rock'},vb:{name:'Vorhaal',type:'jungle'},os:{name:'Thalassa',type:'ocean'},
   hu:{name:'Rime',type:'ice'},dl:{name:'Glacis',type:'ice'},qs:{name:'Hoarfrost',type:'ice'},
@@ -23,7 +23,11 @@ const PTY={
   ice:{hor:[.72,.8,.9],zen:[.3,.46,.74],sun:[.84,.85,.84],amb:[.25,.28,.34],fog:7.5e-5,sp:[.82,.88,.94]}};
 const PF_NIGHT={hor:[.05,.06,.1],zen:[.01,.015,.04],amb:[.07,.08,.12],moon:[.32,.36,.48]};
 function pfIn(e){return!!e&&e.y<PF.Y/2}
-function pfSurf(sid){const p=PLANETS[sid];return!!p&&p.type!=='gas'}
+function pfSurf(sid){return!!PLANETS[sid]}
+function pfSolid(sid){const p=PLANETS[sid];return!!p&&p.type!=='gas'}
+function pfGas(sid){const p=PLANETS[sid];return!!p&&p.type==='gas'}
+// a world's sky and light: fixed for solid worlds, from its colour for a gas giant
+function pfLookOf(sid){const pl=PLANETS[sid];if(pl.type!=='gas')return PTY[pl.type];const h=pl.hue;return pl._lk||(pl._lk={hor:pfMix(h,[1,1,1],.35),zen:scaleC(h,.55),sun:[1,.95,.86],amb:scaleC(h,.34),fog:9e-5,sp:h,cloud:pfMix(h,[1,1,1],.2)})}
 // ---- noise for terrain and planet colours
 function pfHash(x,y,s){let h=(Math.imul(x|0,374761393)+Math.imul(y|0,668265263)+Math.imul(s|0,982451653))|0;h=Math.imul(h^(h>>>13),1274126177);h^=h>>>16;return(h>>>0)/4294967296}
 function pfVN(x,y,s){const ix=Math.floor(x),iy=Math.floor(y),fx=x-ix,fy=y-iy,u=fx*fx*fx*(fx*(fx*6-15)+10),v=fy*fy*fy*(fy*(fy*6-15)+10);
@@ -34,6 +38,7 @@ function pfSm(a,b,x){const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)}
 function pfMix(a,b,k){return[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k,a[2]+(b[2]-a[2])*k]}
 // ---- terrain height at a surface point (local metres): canyons cut deep enough to hide a ship from radar
 function pfHt(ty,x,z,s){let h,w=0;const F=pfFbm,Rg=pfRidge;
+  if(ty==='gas')return{h:F(x/2200,z/2200,s,5)*260-130+Rg(x/900,z/900,s+4,3)*90,w:0};
   const cv=Math.abs(F(x/4600+F(z/3000,x/3000,s+5,2)*.9,z/4600,s+9,3)-.5);
   if(ty==='rock'){h=320+F(x/5200,z/5200,s,5)*760+Rg(x/2700,z/2700,s+3,4)*980;const st=150,q=h/st,fq=q-Math.floor(q);h=(Math.floor(q)+pfSm(.62,.96,fq))*st;const k=pfSm(.05,.012,cv);h=h*(1-k)+(55+F(x/700,z/700,s+7,2)*40)*k}
   else if(ty==='jungle'){h=140+F(x/3900,z/3900,s,6)*960+Rg(x/2100,z/2100,s+3,4)*380;const k=pfSm(.045,.01,cv);h=h*(1-k)+(28+F(x/600,z/600,s+7,2)*20)*k}
@@ -54,8 +59,11 @@ function pfAgl(e){return e.y-PF.Y-pfH(W.sid,e.x,e.z)}
 function pfGeo(sid){if(PFP[sid])return PFP[sid];const pl=PLANETS[sid];if(!pl)return null;const gs=GATES[sid]||[];let best=null,bs=-9;
   for(let i=0;i<24;i++){const a=i/24*TAU,dx=Math.cos(a),dz=Math.sin(a);let mn=9;for(const g of gs){const l=hyp(g.x,g.z)||1,c=(g.x*dx+g.z*dz)/l;mn=Math.min(mn,1-c)}const sc=mn+pfHash(i,7,hashStr(sid))*.05;if(sc>bs){bs=sc;best={x:dx,z:dz}}}
   const ny=-.18,l=hyp(best.x,ny,best.z),n={x:best.x/l,y:ny/l,z:best.z/l},gas=pl.type==='gas',R=gas?66000:50000,D=gas?92000:72000;
-  const G={sid,pl,n,R,c:{x:n.x*D,y:n.y*D-9000,z:n.z*D},ring:gas?null:{x:Math.round(n.x*3400),y:Math.round(n.y*3400),z:Math.round(n.z*3400),pg:'space',sid},sring:gas?null:{x:0,y:PF.Y+PF.RING,z:0,pg:'surf',sid}};
+  const G={sid,pl,n,R,c:{x:n.x*D,y:n.y*D-9000,z:n.z*D},ring:{x:Math.round(n.x*3400),y:Math.round(n.y*3400),z:Math.round(n.z*3400),pg:'space',sid},sring:{x:0,y:PF.Y+PF.RING,z:0,pg:'surf',sid}};
+  {const yw=(hashStr(sid+'ring')%628)/100,c=Math.cos(50*Math.PI/180),sn=Math.sin(50*Math.PI/180);G.sax={x:Math.sin(yw)*c,y:sn,z:Math.cos(yw)*c}}
   return PFP[sid]=G}
+// where a point sits against the exit ring: along its axis (negative = below and in front, where you climb in from) and off it
+function pfSAx(g,o){const a=g.sax,R=g.sring,x=o.x-R.x,y=o.y-R.y,z=o.z-R.z,al=x*a.x+y*a.y+z*a.z;return{al,lat:hyp(x-a.x*al,y-a.y*al,z-a.z*al)}}
 function pfRingT(){if(!W||!W.player)return null;const g=pfGeo(W.sid);if(!g||!g.ring)return null;return{kind:'pgate',ref:pfIn(W.player)?g.sring:g.ring}}
 // ---- day and night: a 40-minute day on the galaxy clock, so host and guests see the same sky
 function pfDay(sid){const ph=((S.T+(hashStr(sid+'day')%PF.DAY))/PF.DAY)%1,a=ph*TAU,cx=Math.cos(a);let x=cx*.85,y=Math.sin(a),z=.35+cx*.1;const l=hyp(x,y,z);x/=l;y/=l;z/=l;
@@ -91,30 +99,38 @@ function pfFly(dt){const p=W&&W.player,P=S.player;if(!p||!pfIn(p)||P.docked||W.d
   const w=Math.abs(p.wx||0)+Math.abs(p.wy||0),k=Math.min(.5,((p.thrusting?.04:.22)+w*.12)*A.drag*dt);p.vx*=1-k;p.vy*=1-k;p.vz*=1-k}
 {const o=playerUpdate;playerUpdate=function(dt){const r=o.apply(this,arguments);try{pfFly(dt)}catch(e){frameErr('planet flight',e)}return r}}
 // ---- crossing the planetary gate
-function pfBandOk(sp){return sp>=PF.BAND[0]&&sp<=PF.BAND[1]}
+function pfBandOk(sp,e){const P=e||(W&&W.player);return sp<=((P&&P.st&&P.st.maxSpd)||300)*1.04}
+// gate control scans a ship coming in and tells it to slow down if it's over cruise speed
+function pfScanTick(){const p=W&&W.player;if(!p||W!==LW||S.player.docked||W.dead||!pfSurf(W.sid))return;const g=pfGeo(W.sid),pl=PLANETS[W.sid];let near=false;
+  if(pfIn(p)){near=d3(p,g.sring)<1600&&pfSAx(g,p).al<0}else{const n=g.n,al=(p.x-g.ring.x)*n.x+(p.y-g.ring.y)*n.y+(p.z-g.ring.z)*n.z;near=al<0&&al>-2600&&d3(p,g.ring)<2700}
+  if(!near){W.pfScan=null;return}const sp=hyp(p.vx,p.vy,p.vz),ok=pfBandOk(sp,p);
+  if(!W.pfScan){W.pfScan={t:W.t,ok:null};feed(`📡 ${pl.name} gate control: scanning your ${hullName(S.player.faction,S.player.cls)}… cleared ${pfIn(p)?'to leave':'for '+(pl.type==='gas'?'the upper atmosphere':'descent')}. Hold below top speed through the ring.`,'good')}
+  if(W.t-W.pfScan.t>1.2&&W.pfScan.ok!==ok){W.pfScan.ok=ok;if(!ok)flash(`${pl.name} gate control: slow down. Cut the afterburner: the ring only passes ships below top speed.`,true)}}
 function pfFade(){try{$('fade').style.opacity=.85;setTimeout(()=>{$('fade').style.opacity=0},180)}catch(e){}}
 function pfToSurf(e){const sp=Math.max(60,hyp(e.vx,e.vy,e.vz));qRot(e.q,0,0,1,_f);let hx=_f.x,hz=_f.z,hl=hyp(hx,hz);if(hl<.2){hx=1;hz=0;hl=1}hx/=hl;hz/=hl;
-  const dx=hx*.94,dy=-.34,dz=hz*.94,j=e.isPlayer?0:1;e.x=rnd(-140,140)*j;e.y=PF.Y+PF.RING-150+rnd(-40,40)*j;e.z=rnd(-140,140)*j;e.vx=dx*sp;e.vy=dy*sp;e.vz=dz*sp;qLook(dx,dy,dz,0,1,0,e.q);e._pfZ=1}
+  const A=pfGeo(W.sid).sax,hl2=hyp(A.x,A.z)||1;hx=-A.x/hl2;hz=-A.z/hl2;const dx=hx*.94,dy=-.34,dz=hz*.94,j=e.isPlayer?0:1;e.x=-A.x*160+rnd(-140,140)*j;e.y=PF.Y+PF.RING-A.y*160+rnd(-40,40)*j;e.z=-A.z*160+rnd(-140,140)*j;e.vx=dx*sp;e.vy=dy*sp;e.vz=dz*sp;qLook(dx,dy,dz,0,1,0,e.q);e._pfZ=1}
 function pfToSpace(e){const g=pfGeo(W.sid),n=g.n,sp=Math.max(60,hyp(e.vx,e.vy,e.vz)),j=e.isPlayer?0:1;
   e.x=g.ring.x-n.x*260+rnd(-120,120)*j;e.y=g.ring.y-n.y*260+rnd(-120,120)*j;e.z=g.ring.z-n.z*260+rnd(-120,120)*j;e.vx=-n.x*sp;e.vy=-n.y*sp;e.vz=-n.z*sp;qLook(-n.x,-n.y,-n.z,0,1,0,e.q);e._pfZ=0}
 function pfPlayerThrough(e,down){const pl=PLANETS[W.sid];if(down)pfToSurf(e);else pfToSpace(e);pfFade();cam.snap=true;try{SFX.jump()}catch(err){}
   if(W.tgt&&W.tgt.kind!=='pgate')W.tgt=null;if(apOn&&W.tgt&&W.tgt.kind==='pgate'){apOn=false;W.apSet=null}W.tgt=null;
-  flash(down?`Through the planetary gate: ${pl.name}, ${PF_TYPE[pl.type]}. The exit ring hangs overhead; leave through it at ${PF.BAND[0]}–${PF.BAND[1]} m/s.`:`Back through the planetary gate into ${DEF[W.sid].name}.`)}
+  flash(down?(pl.type==='gas'?`Through the gate into the upper atmosphere of ${pl.name}. Below the cloud tops sight is short; deep down the pressure crushes hulls. The exit ring hangs overhead.`:`Through the planetary gate: ${pl.name}, ${PF_TYPE[pl.type]}. The exit ring hangs overhead; fly up through it to leave.`):`Back through the planetary gate into ${DEF[W.sid].name}.`)}
 function pfBounce(e,nx,ny,nz,dt){e.x-=e.vx*dt;e.y-=e.vy*dt;e.z-=e.vz*dt;const vn=e.vx*nx+e.vy*ny+e.vz*nz;e.vx-=nx*vn*1.6;e.vy-=ny*vn*1.6;e.vz-=nz*vn*1.6;W.shake=Math.max(W.shake||0,.45);
-  if(e.isPlayer&&W.t-(W.pfBnc||0)>1.5){W.pfBnc=W.t;const sp=Math.round(hyp(e.vx,e.vy,e.vz)/.6);flash(`The planetary shield turns you away: the gate only passes ships at ${PF.BAND[0]}–${PF.BAND[1]} m/s. Come round again.`,true)}}
+  if(e.isPlayer&&W.t-(W.pfBnc||0)>1.5){W.pfBnc=W.t;flash(`Gate control turned you away: too fast. Drop below top speed (no afterburner) and come round again.`,true)}}
 // called from physics() for every ship after it moves: returns true for a ship on a surface (it skips the space edge)
 function pfPhys(e,dt){const pl=W&&PLANETS[W.sid];if(!pl||!pfSurf(W.sid)){return pfIn(e)}const g=pfGeo(W.sid);
   const want=e.npc&&W.t-(e._pfWant||-9)<2;
   if(!pfIn(e)){if(e.rp)return false;const c=g.ring,n=g.n,ax=e.x-c.x,ay=e.y-c.y,az=e.z-c.z,a1=ax*n.x+ay*n.y+az*n.z,a0=a1-(e.vx*n.x+e.vy*n.y+e.vz*n.z)*dt;
-    if(a0<0&&a1>=0){const lx=ax-n.x*a1,ly=ay-n.y*a1,lz=az-n.z*a1;if(hyp(lx,ly,lz)<PF.RR*.9){if(e.isPlayer){if(pfBandOk(hyp(e.vx,e.vy,e.vz)))pfPlayerThrough(e,true);else pfBounce(e,n.x,n.y,n.z,dt);return pfIn(e)}if(e.npc){pfToSurf(e);return true}}}
+    if(a0<0&&a1>=0){const lx=ax-n.x*a1,ly=ay-n.y*a1,lz=az-n.z*a1;if(hyp(lx,ly,lz)<PF.RR*.9){if(e.isPlayer){if(pfBandOk(hyp(e.vx,e.vy,e.vz),e))pfPlayerThrough(e,true);else pfBounce(e,n.x,n.y,n.z,dt);return pfIn(e)}if(e.npc){pfToSurf(e);return true}}}
     if(want&&hyp(ax,ay,az)<220){pfToSurf(e);return true}return false}
   const lx=e.x,lz=e.z,ly=e.y-PF.Y;
-  if(!e.rp){const oly=ly-e.vy*dt;if(oly<PF.RING&&ly>=PF.RING&&hyp(lx,lz)<PF.RR*.9){if(e.isPlayer){if(pfBandOk(hyp(e.vx,e.vy,e.vz))){pfPlayerThrough(e,false);return false}pfBounce(e,0,1,0,dt)}else if(e.npc){pfToSpace(e);return false}}
+  if(!e.rp){const ZA=pfSAx(g,e),a0=ZA.al-(e.vx*g.sax.x+e.vy*g.sax.y+e.vz*g.sax.z)*dt;if(a0<0&&ZA.al>=0&&ZA.lat<PF.RR*.9){if(e.isPlayer){if(pfBandOk(hyp(e.vx,e.vy,e.vz),e)){pfPlayerThrough(e,false);return false}pfBounce(e,g.sax.x,g.sax.y,g.sax.z,dt)}else if(e.npc){pfToSpace(e);return false}}
     if(want&&hyp(lx,ly-PF.RING,lz)<240){pfToSpace(e);return false}}
   const m=Math.max(Math.abs(lx),Math.abs(lz));if(m>PF.EDGE){const k=(m-PF.EDGE)*.6+60;if(Math.abs(lx)>PF.EDGE)e.vx-=Math.sign(lx)*k*dt;if(Math.abs(lz)>PF.EDGE)e.vz-=Math.sign(lz)*k*dt;if(e.isPlayer&&W.t-(W.pfEdge||0)>6){W.pfEdge=W.t;flash('The edge of the landing region: the gate\'s survey stops here.')}}
   if(ly>PF.CEIL)e.vy-=((ly-PF.CEIL)*.5+30)*dt;
   if(e.landed||e.rp)return true;
   const h=pfH(W.sid,lx,lz),R=((e.st&&e.st.radius)||10)*.8;
+  if(pfGas(W.sid)){if(e.npc){const wt=h+120+R;if(ly<wt)e.vy+=Math.min(600,(wt-ly)*4)*dt;return true}const dp=h-ly;if(ly<-2600)e.vy+=(-2600-ly)*1.5*dt;
+    if(e.isPlayer&&dp>PF.PRESS&&!NET.cl){damageShip(e,(dp-PF.PRESS)*.03*dt,null);if(W.t-(W.pfPr||0)>4){W.pfPr=W.t;flash(`Pressure! ${Math.round(dp)} m into the cloud deck. Climb before it crushes your hull.`,true)}}return true}
   if(e.npc){const ah=pfH(W.sid,lx+e.vx*1.6,lz+e.vz*1.6),wt=Math.max(h,ah)+70+R;if(ly<wt)e.vy+=Math.min(600,(wt-ly)*4)*dt}
   if(ly<h+R){const n=pfNrm(W.sid,lx,lz),vn=e.vx*n[0]+e.vy*n[1]+e.vz*n[2];e.y=PF.Y+h+R;
     if(vn<0){e.vx-=1.5*vn*n[0];e.vy-=1.5*vn*n[1];e.vz-=1.5*vn*n[2];if(e.isPlayer){W.shake=Math.max(W.shake||0,Math.min(1,-vn/120));if(-vn>PF.CRASH&&!NET.cl){damageShip(e,(-vn-PF.CRASH)*.45,null);if(W.t-(W.pfCr||0)>1.5){W.pfCr=W.t;fxSpark(e,'#d8b48a',10);flash('Ground strike! Pull up.',true)}}}}}
@@ -124,7 +140,7 @@ function pfPhys(e,dt){const pl=W&&PLANETS[W.sid];if(!pl||!pfSurf(W.sid)){return 
     if(pfIn(e)){const ly=e.y-PF.Y,d=hyp(e.x,e.z);if(d>300){const fly=Math.max(pfH(W.sid,e.x,e.z)+400,Math.min(PF.RING-250,ly+200));return o.call(this,e,0,PF.Y+fly,0,dt,false,mul)}return o.call(this,e,0,PF.Y+PF.RING+150,0,dt,false,mul)}
     return o.call(this,e,g.ring.x+g.n.x*80,g.ring.y+g.n.y*80,g.ring.z+g.n.z*80,dt,false,mul)}return o.apply(this,arguments)}}
 // shots and missiles stop at the ground
-{const o=shotsUpdate;shotsUpdate=function(dt){if(W&&pfSurf(W.sid)){for(const b of W.shots)if(b.y<PF.Y/2&&b.ttl>0){const x=b.x+b.vx*dt,z=b.z+b.vz*dt;if(b.y+b.vy*dt-PF.Y<pfH(W.sid,x,z)){b.ttl=0;if(!MUTE&&Math.random()<.4)fxSpark(b,'#cdb08a',2)}}
+{const o=shotsUpdate;shotsUpdate=function(dt){if(W&&pfSolid(W.sid)){for(const b of W.shots)if(b.y<PF.Y/2&&b.ttl>0){const x=b.x+b.vx*dt,z=b.z+b.vz*dt;if(b.y+b.vy*dt-PF.Y<pfH(W.sid,x,z)){b.ttl=0;if(!MUTE&&Math.random()<.4)fxSpark(b,'#cdb08a',2)}}
     for(const m of W.missiles)if(m.y<PF.Y/2&&m.ttl>0&&m.y-PF.Y<pfH(W.sid,m.x,m.z)+2)m.ttl=0}return o.apply(this,arguments)}}
 // ---- who follows you through: hostiles that had you in their sights, a few seconds behind (host and single player)
 function pfFollowScan(){if(NET.cl||!W||!pfSurf(W.sid))return;const pil=W.ents.filter(e=>e.type==='ship'&&e.alive&&(e.isPlayer||e.rp));W.pfQ=W.pfQ||[];
@@ -142,7 +158,7 @@ function pfLostTick(){if(NET.cl||!W||!pfSurf(W.sid))return;const pil=W.ents.filt
     if(T){e._pfCh=T;e._pfChT=W.t;continue}const C=e._pfCh;if(!C||W.t-e._pfChT>2)continue;e._pfCh=null;if(!pil.includes(C)||pfLOS(e,C))continue;
     if(e.ai.hunt===C)e.ai.hunt=null;if(['patrol','raider','pirate','strike','escort','screen'].includes(e.role))e.role='leave';
     if(C.isPlayer&&W===LW&&W.t-(W.pfLost||0)>6){W.pfLost=W.t;feed(`You lost the ${sideName(e.side)} ${e.role==='leave'?'patrol':'ship'} behind the terrain. Clean escape: no extra heat.`,'good')}}}
-{const o=worldUpdate;worldUpdate=function(dt){const r=o.apply(this,arguments);try{if(W&&PLANETS[W.sid]){pfFollowScan();pfLostTick();pfTgtFix()}}catch(e){frameErr('planets',e)}return r}}
+{const o=worldUpdate;worldUpdate=function(dt){const r=o.apply(this,arguments);try{if(W&&PLANETS[W.sid]){pfFollowScan();pfLostTick();pfTgtFix();pfScanTick()}}catch(e){frameErr('planets',e)}return r}}
 function pfTgtFix(){if(W!==LW||!W.player)return;const T=W.tgt;if(T&&T.ref&&T.ref.y!==undefined&&pfIn(T.ref)!==pfIn(W.player))W.tgt=T.kind==='pgate'?pfRingT():null}
 // ---- autopilot: flies you through the planetary gate at a safe speed, and over the ground to the exit ring
 {const o=apTarget;apTarget=function(){const T=o.apply(this,arguments),p=W&&W.player;if(!p||!T||!T.ref||T.ref.y===undefined)return T;if(pfIn(T.ref)!==pfIn(p))return pfRingT()||T;return T}}
@@ -150,14 +166,15 @@ function pfAuto(p,R,dt){const g=pfGeo(W.sid),mul=95/(p.st.maxSpd||200);
   if(!pfIn(p)){const n=g.n,ax=p.x-R.x,ay=p.y-R.y,az=p.z-R.z,al=ax*n.x+ay*n.y+az*n.z,lat=hyp(ax-n.x*al,ay-n.y*al,az-n.z*al);
     if(al<0&&al>-900&&lat<180){faceDir(p,n.x,n.y,n.z,dt);steer(p,R.x+n.x*500,R.y+n.y*500,R.z+n.z*500,dt,false,mul);p.thrusting=true;return true}
     const A={x:R.x-n.x*700,y:R.y-n.y*700,z:R.z-n.z*700},er=faceDir(p,A.x-p.x,A.y-p.y,A.z-p.z,dt);if(er<.7)steer(p,A.x,A.y,A.z,dt,true,1);else brake(p,dt*.4);p.thrusting=er<.7;return true}
-  const lx=p.x,lz=p.z,ly=p.y-PF.Y,dh=hyp(lx,lz);
-  if(dh<230&&ly<PF.RING+50){faceDir(p,-lx*.002,1,-lz*.002,dt);steer(p,0,PF.Y+PF.RING+400,0,dt,false,mul);p.thrusting=true;return true}
-  let hm=pfH(W.sid,lx,lz);const ux=-lx/(dh||1),uz=-lz/(dh||1);for(let s=200;s<=1400;s+=200)hm=Math.max(hm,pfH(W.sid,lx+ux*s,lz+uz*s));
-  const ty=dh<900?Math.min(PF.RING-300,Math.max(hm+250,ly)):Math.max(hm+380,Math.min(ly,PF.RING-300)),tx=dh<900?0:lx+ux*900,tz=dh<900?0:lz+uz*900;
-  faceDir(p,tx-lx,ty-ly,tz-lz,dt);steer(p,tx,PF.Y+ty,tz,dt,dh<900,dh<900?.55:.85);p.thrusting=true;return true}
+  const A=g.sax,SR=g.sring,Z=pfSAx(g,p);
+  if(Z.al<0&&Z.al>-900&&Z.lat<170){faceDir(p,A.x,A.y,A.z,dt);steer(p,SR.x+A.x*500,SR.y+A.y*500,SR.z+A.z*500,dt,false,mul);p.thrusting=true;return true}
+  const Ax=SR.x-A.x*700,Ay=SR.y-A.y*700-PF.Y,Az=SR.z-A.z*700,lx=p.x,lz=p.z,ly=p.y-PF.Y,dh=hyp(Ax-lx,Az-lz);
+  let hm=pfH(W.sid,lx,lz);const ux=(Ax-lx)/(dh||1),uz=(Az-lz)/(dh||1);for(let s2=200;s2<=1400;s2+=200)hm=Math.max(hm,pfH(W.sid,lx+ux*Math.min(s2,dh),lz+uz*Math.min(s2,dh)));
+  const near=dh<700,ty=near?Math.max(hm+150,Ay):Math.max(hm+380,Math.min(ly,Ay)),tx=near?Ax:lx+ux*900,tz=near?Az:lz+uz*900;
+  faceDir(p,tx-lx,ty-ly,tz-lz,dt);steer(p,tx,PF.Y+ty,tz,dt,near,near?.55:.85);p.thrusting=true;return true}
 {const o=autopilot;autopilot=function(p,dt){const T=apTarget();if(T&&T.kind==='pgate'&&T.ref){W.tgt=T;W.apSet=T;return pfAuto(p,T.ref,dt)}return o.apply(this,arguments)}}
 // ---- the Landing kit works on the ground too: slow below the landing speed near the ground and press E
-{const o=landCandidate;landCandidate=function(){const r=o.apply(this,arguments),p=W&&W.player;if(!p||!pfIn(p))return r;if(loadOn()&&!fitHas(S.player,'land'))return null;
+{const o=landCandidate;landCandidate=function(){const r=o.apply(this,arguments),p=W&&W.player;if(!p||!pfIn(p))return r;if(!pfSolid(W.sid))return null;if(loadOn()&&!fitHas(S.player,'land'))return null;
   if(S.player.docked||W.dead||p.landed||W.docking||W.bridge)return null;const a=pfAgl(p)-p.st.radius;return a<60?{a:{pfGround:1,id:-1},d:Math.max(0,a)}:null}}
 {const o=landOn;landOn=function(a){if(!a||!a.pfGround)return o.apply(this,arguments);const p=W.player;apOn=false;if(hyp(p.vx,p.vy,p.vz)>LAND_SPD){flash(`Too fast to land. Slow below ${LAND_SPD} m/s.`,true);return false}
   qRot(p.q,0,0,1,_f);const n=pfNrm(W.sid,p.x,p.z);p.landed={pfg:1,aid:-1,nx:n[0],ny:n[1],nz:n[2],t:W.t,x:p.x,z:p.z,yaw:Math.atan2(_f.x,_f.z)};pfGroundPlace(p,p.landed);
@@ -168,7 +185,7 @@ function pfGroundPlace(p,L){const h=pfH(W.sid,L.x,L.z),n=pfNrm(W.sid,L.x,L.z);L.
 {const o=landedTick;landedTick=function(dt){const p=W.player,L=p&&p.landed;if(!L||!L.pfg)return o.apply(this,arguments);p.vx=p.vy=p.vz=0;p.shield=0;p.thrusting=p.boosting=false;p.mining=null;
   const si=steerInput();if(Math.abs(si.yaw)>.02)L.yaw-=si.yaw*p.st.turn*.5*dt;pfGroundPlace(p,L)}}
 // ---- surface Lairs: built on the ground of any solid world, found only by a hostile scout within 2 km with line of sight
-{const o=lairSpot;lairSpot=function(P){const p=W&&W.player;if(!p||!pfIn(p)||!pfSurf(W.sid))return o.apply(this,arguments);if(lairHere())return{why:'You already have a Lair in this system.'};
+{const o=lairSpot;lairSpot=function(P){const p=W&&W.player;if(!p||!pfIn(p)||!pfSurf(W.sid))return o.apply(this,arguments);if(pfGas(W.sid))return{why:'A gas giant has no ground to hide a Lair in.'};if(lairHere())return{why:'You already have a Lair in this system.'};
   if(lairsOf(P).length>=LAIR_B.max)return{why:`You have ${LAIR_B.max} Lairs, the most one pilot can keep.`};if(pfAgl(p)>400)return{why:'Fly within 400 m of the ground to set down a surface Lair.'};
   const a={pfGround:1,x:p.x,z:p.z};if(!haveIn(LAIR_B.cost,[P.cargo]))return{why:`You need ${lackText(LAIR_B.cost,P.cargo)} in your hold.`,a};return{a}}}
 {const o=lairMake;lairMake=function(P,a){if(!a||!a.pfGround)return o.apply(this,arguments);const force={};takeFrom(LAIR_B.cost,[P.cargo]);inv.addAll(force,LAIR_B.cost);
@@ -177,7 +194,7 @@ function pfGroundPlace(p,L){const h=pfH(W.sid,L.x,L.z),n=pfNrm(W.sid,L.x,L.z);L.
 {const o=lairWorldB;lairWorldB=function(dt){const sv=[];for(const L of S.lairs||[])if(L.surf&&L.sid===W.sid)sv.push([L,Object.assign({},L.seen)]);const r=o.apply(this,arguments);
   for(const[L,before]of sv)for(const f in L.seen)if(!before[f]){const ok=W.ents.some(e=>e.type==='ship'&&e.alive&&e.npc&&e.role==='scout'&&e.side===f&&pfIn(e)&&d3(e,L)<PF.LAIR_SEE&&pfLOS(e,L));if(!ok)delete L.seen[f]}return r}}
 // ---- the camera stays above the ground
-{const o=updateCamera;updateCamera=function(dt){const r=o.apply(this,arguments);try{if(W&&pfSurf(W.sid)&&cam.y<PF.Y/2){const h=pfH(W.sid,cam.x,cam.z)+6;if(cam.y-PF.Y<h)cam.y=PF.Y+h}}catch(e){}return r}}
+{const o=updateCamera;updateCamera=function(dt){const r=o.apply(this,arguments);try{if(W&&pfSolid(W.sid)&&cam.y<PF.Y/2){const h=pfH(W.sid,cam.x,cam.z)+6;if(cam.y-PF.Y<h)cam.y=PF.Y+h}}catch(e){}return r}}
 // ============================================================ drawing
 let PT=null,PK=null,PKM=null;const PFV=new Float32Array(16);let PFVP=new Float32Array(16);
 function pfGL(){if(PT)return;
@@ -187,7 +204,8 @@ function pfGL(){if(PT)return;
     `precision mediump float;uniform vec3 uZen,uHor,uL,uSunC;uniform float uNight;varying vec3 vD;void main(){vec3 d=normalize(vD);float t=clamp(d.y,0.,1.);vec3 c=mix(uHor,uZen,pow(t,.55));if(d.y<0.)c=uHor*.82;float s=max(dot(d,uL),0.);c+=uSunC*(pow(s,900.)*4.+pow(s,10.)*.22*(1.-uNight));gl_FragColor=vec4(c,1.);}`,['aP']);
   const a=[],P=(t,p)=>[Math.sin(t)*Math.cos(p),Math.cos(t),Math.sin(t)*Math.sin(p)];for(let i=0;i<14;i++)for(let j=0;j<24;j++){const t1=i/14*Math.PI,t2=(i+1)/14*Math.PI,p1=j/24*TAU,p2=(j+1)/24*TAU;a.push(...P(t1,p1),...P(t1,p2),...P(t2,p2),...P(t1,p1),...P(t2,p2),...P(t2,p1))}
   PKM={buf:G.createBuffer(),n:a.length/3};G.bindBuffer(G.ARRAY_BUFFER,PKM.buf);G.bufferData(G.ARRAY_BUFFER,new Float32Array(a),G.STATIC_DRAW)}
-function pfCol(ty,h,sl,w,x,z,s){const nz=pfVN(x/300,z/300,s+50);let c;
+function pfCol(ty,h,sl,w,x,z,s,sid){const nz=pfVN(x/300,z/300,s+50);let c;
+  if(ty==='gas'){const L=pfLookOf(sid),b=Math.sin(z/1300+pfFbm(x/3000,z/3000,s+8,3)*4)*.5+.5;c=pfMix(scaleC(L.sp,.78),L.cloud,clamp(b*.6+(h+130)/520,0,1));return c}
   if(ty==='rock'){c=pfMix([.56,.37,.25],[.74,.55,.38],clamp(h/1500,0,1));if(sl>.4)c=pfMix(c,[.36,.24,.18],pfSm(.4,.75,sl));if(h<120)c=pfMix(c,[.46,.3,.21],.6)}
   else if(ty==='jungle'){c=pfMix([.12,.3,.12],[.3,.4,.18],clamp(h/1200,0,1));if(sl>.4)c=pfMix(c,[.34,.27,.18],pfSm(.4,.75,sl));if(h<60)c=[.18,.3,.26]}
   else if(ty==='ice'){c=pfMix([.68,.74,.83],[.86,.9,.95],clamp(h/900,0,1));if(sl>.3)c=pfMix(c,[.38,.46,.57],pfSm(.3,.7,sl));if(h<60)c=[.5,.6,.72]}
@@ -195,7 +213,7 @@ function pfCol(ty,h,sl,w,x,z,s){const nz=pfVN(x/300,z/300,s+50);let c;
   const v=.9+nz*.2;return[c[0]*v,c[1]*v,c[2]*v]}
 function pfMesh(sid){if(PFM[sid])return PFM[sid];const g=pfGrid(sid),n=g.n1,H=g.h,ty=PLANETS[sid].type,vb=new Float32Array(n*n*10),ib=new Uint16Array(g.N*g.N*6),cl=g.cell;
   for(let j=0;j<n;j++)for(let i=0;i<n;i++){const k=j*n+i,x=-PF.HALF+i*cl,z=-PF.HALF+j*cl,h=H[k],hx=(H[j*n+Math.min(n-1,i+1)]-H[j*n+Math.max(0,i-1)])/(2*cl),hz=(H[Math.min(n-1,j+1)*n+i]-H[Math.max(0,j-1)*n+i])/(2*cl),l=hyp(hx,1,hz),w=g.wet[k];
-    const nx=w?0:-hx/l,ny=w?1:1/l,nz=w?0:-hz/l,c=pfCol(ty,h,1-ny,w,x,z,g.s),o=k*10;vb[o]=x;vb[o+1]=h;vb[o+2]=z;vb[o+3]=nx;vb[o+4]=ny;vb[o+5]=nz;vb[o+6]=c[0];vb[o+7]=c[1];vb[o+8]=c[2];vb[o+9]=w?1:0}
+    const nx=w?0:-hx/l,ny=w?1:1/l,nz=w?0:-hz/l,c=pfCol(ty,h,1-ny,w,x,z,g.s,sid),o=k*10;vb[o]=x;vb[o+1]=h;vb[o+2]=z;vb[o+3]=nx;vb[o+4]=ny;vb[o+5]=nz;vb[o+6]=c[0];vb[o+7]=c[1];vb[o+8]=c[2];vb[o+9]=w?1:0}
   let q=0;for(let j=0;j<g.N;j++)for(let i=0;i<g.N;i++){const a=j*n+i,b=a+1,c=a+n,d=c+1;ib[q++]=a;ib[q++]=c;ib[q++]=b;ib[q++]=b;ib[q++]=c;ib[q++]=d}
   const M={vb:G.createBuffer(),ib:G.createBuffer(),n:ib.length};G.bindBuffer(G.ARRAY_BUFFER,M.vb);G.bufferData(G.ARRAY_BUFFER,vb,G.STATIC_DRAW);G.bindBuffer(G.ELEMENT_ARRAY_BUFFER,M.ib);G.bufferData(G.ELEMENT_ARRAY_BUFFER,ib,G.STATIC_DRAW);return PFM[sid]=M}
 // a planet seen from space: a vast smooth lit sphere beyond the system's edge (100 km across, its surface about 19 km past the gate,
@@ -211,45 +229,51 @@ function pfPlanetMesh(sid){const key='pfpl'+sid;if(MESH[key])return MESH[key];co
   const P=(t,p)=>[Math.sin(t)*Math.cos(p),Math.cos(t),Math.sin(t)*Math.sin(p)],V=(v,c)=>d.push(v[0],v[1],v[2],v[0],v[1],v[2],c[0],c[1],c[2],0);
   for(let i=0;i<NL;i++)for(let j=0;j<NM;j++){const t1=i/NL*Math.PI,t2=(i+1)/NL*Math.PI,p1=j/NM*TAU,p2=(j+1)/NM*TAU,a=P(t1,p1),b=P(t1,p2),c=P(t2,p2),e=P(t2,p1),ca=col(a),cb=col(b),cc=col(c),ce=col(e);V(a,ca);V(c,cc);V(b,cb);V(a,ca);V(e,ce);V(c,cc)}
   const arr=new Float32Array(d),buf=G.createBuffer();G.bindBuffer(G.ARRAY_BUFFER,buf);G.bufferData(G.ARRAY_BUFFER,arr,G.STATIC_DRAW);const M={buf,n:arr.length/10,mode:G.TRIANGLES};
-  if(pl.type==='gas'&&hashStr(sid)%2===0){const g=new GB();g.set(0,0,0,q0(),1,.004,1).torus(1.75,.28,96,3,scaleC(pl.hue,.7),0,true);M.rings=g.upload()}
+  if(pl.type==='gas'){const r=[],B=[[1.32,1.52,.62],[1.56,1.86,.9],[1.9,1.97,.5],[2.02,2.24,.75]],NS=180,h=pl.hue,v=(x,y,z,ny,c)=>r.push(x,y,z,0,ny,0,c[0],c[1],c[2],.08);
+    for(const[a,b,k]of B){const c=pfMix(scaleC(h,k),[.9,.88,.84],.35);for(let i=0;i<NS;i++){const t1=i/NS*TAU,t2=(i+1)/NS*TAU,c1=Math.cos(t1),s1=Math.sin(t1),c2=Math.cos(t2),s2=Math.sin(t2);
+      v(c1*a,0,s1*a,1,c);v(c2*b,0,s2*b,1,c);v(c2*a,0,s2*a,1,c);v(c1*a,0,s1*a,1,c);v(c1*b,0,s1*b,1,c);v(c2*b,0,s2*b,1,c);
+      v(c1*a,0,s1*a,-1,c);v(c2*a,0,s2*a,-1,c);v(c2*b,0,s2*b,-1,c);v(c1*a,0,s1*a,-1,c);v(c2*b,0,s2*b,-1,c);v(c1*b,0,s1*b,-1,c)}}
+    const ra=new Float32Array(r),rb=G.createBuffer();G.bindBuffer(G.ARRAY_BUFFER,rb);G.bufferData(G.ARRAY_BUFFER,ra,G.STATIC_DRAW);M.rings={buf:rb,n:ra.length/10,mode:G.TRIANGLES}}
   return MESH[key]=M}
 const PF_RQ=q0(),_pfq=q0(),_pfq2=q0(),PF_NOH=new Float32Array([0,1,0,1,0,1,0,1,0,1,0,1]);
 // the surface sky (called from draw3D in place of space's sky and stars): returns false off a surface
-function pfSky(){if(!W||!pfSurf(W.sid)||!(cam.y<PF.Y/2))return false;pfGL();const pl=PLANETS[W.sid],T=PTY[pl.type],D=pfDay(W.sid),k=D.k,dusk=clamp(1-Math.abs(D.y)*3.2,0,1)*(D.y>-.2?1:0);
+function pfSky(){if(!W||!pfSurf(W.sid)||!(cam.y<PF.Y/2))return false;pfGL();const pl=PLANETS[W.sid],T=pfLookOf(W.sid),D=pfDay(W.sid),k=D.k,dusk=clamp(1-Math.abs(D.y)*3.2,0,1)*(D.y>-.2?1:0);
   let hor=pfMix(PF_NIGHT.hor,T.hor,k),zen=pfMix(PF_NIGHT.zen,T.zen,k);hor=pfMix(hor,[.95,.56,.34],dusk*.45);
   const moon={x:-.42,y:.72,z:.33},night=k<.5,L=night?moon:{x:D.x,y:Math.max(D.y,.02),z:D.z},sunC=night?scaleC(PF_NIGHT.moon,(1-k)*.8):scaleC(pfMix(T.sun,[1,.66,.42],dusk*.6),k);
   W.pfLook={hor,zen,L,sunC,amb:pfMix(PF_NIGHT.amb,T.amb,k),fog:T.fog,night:1-k};
+  if(pl.type==='gas'){const dp=pfH(W.sid,cam.x,cam.z)-(cam.y-PF.Y);if(dp>0){const q=clamp(dp/250,0,1),fc=scaleC(T.cloud,.35+.6*k);hor=pfMix(hor,fc,q);zen=pfMix(zen,fc,q);W.pfLook.hor=hor;W.pfLook.fog=T.fog*(1+q*40)}}
   SCN.sun={x:L.x,y:L.y,z:L.z};SCN.sunCol=night?scaleC(PF_NIGHT.moon,.55):sunC;SCN.amb=W.pfLook.amb;
   for(let i=0;i<16;i++)PFV[i]=V[i];PFV[12]=PFV[13]=PFV[14]=0;PFVP=mMul(PFVP,Pm,PFV)||PFVP;
   G.useProgram(PK.p);G.uniformMatrix4fv(PK.u.uVP,false,PFVP);G.uniform3fv(PK.u.uZen,zen);G.uniform3fv(PK.u.uHor,hor);G.uniform3f(PK.u.uL,D.x,D.y,D.z);G.uniform3fv(PK.u.uSunC,D.y>-.05?scaleC(T.sun,1):[0,0,0]);G.uniform1f(PK.u.uNight,1-k);
   G.bindBuffer(G.ARRAY_BUFFER,PKM.buf);attribs([3],3);G.drawArrays(G.TRIANGLES,0,PKM.n);
-  if(k<.5){G.enable(G.BLEND);G.blendFunc(G.ONE,G.ONE);G.useProgram(PP.p);G.uniformMatrix4fv(PP.u.uVP,false,VP);G.uniform3f(PP.u.uOff,cam.x,cam.y,cam.z);G.uniform1f(PP.u.uPx,DPR*1.4);G.bindBuffer(G.ARRAY_BUFFER,GEN.stars.buf);attribs([3,4,1],8);G.drawArrays(G.POINTS,0,GEN.stars.n);G.disable(G.BLEND)}
+  if(k<.5&&!(pl.type==='gas'&&pfH(W.sid,cam.x,cam.z)>cam.y-PF.Y)){G.enable(G.BLEND);G.blendFunc(G.ONE,G.ONE);G.useProgram(PP.p);G.uniformMatrix4fv(PP.u.uVP,false,VP);G.uniform3f(PP.u.uOff,cam.x,cam.y,cam.z);G.uniform1f(PP.u.uPx,DPR*1.4);G.bindBuffer(G.ARRAY_BUFFER,GEN.stars.buf);attribs([3,4,1],8);G.drawArrays(G.POINTS,0,GEN.stars.n);G.disable(G.BLEND)}
   return true}
 // the ground, the exit ring overhead, and from space the planet and its gate (called from draw3D once depth is on)
 function pfScene(){if(!W)return;const pl=PLANETS[W.sid];if(!pl)return;pfGL();const g=pfGeo(W.sid);
   if(pfSurf(W.sid)&&cam.y<PF.Y/2){const M=pfMesh(W.sid),Lk=W.pfLook;if(!Lk)return;G.useProgram(PT.p);G.uniformMatrix4fv(PT.u.uVP,false,PFVP);G.uniform3f(PT.u.uRel,-cam.x,PF.Y-cam.y,-cam.z);G.uniform1f(PT.u.uFog,Lk.fog);
     G.uniform3f(PT.u.uL,Lk.L.x,Lk.L.y,Lk.L.z);G.uniform3fv(PT.u.uSun,Lk.night>.5?scaleC(PF_NIGHT.moon,.45):Lk.sunC);G.uniform3fv(PT.u.uAmb,Lk.amb);G.uniform3fv(PT.u.uFogC,Lk.hor);
     G.bindBuffer(G.ARRAY_BUFFER,M.vb);attribs([3,3,4],10);G.bindBuffer(G.ELEMENT_ARRAY_BUFFER,M.ib);G.drawElements(G.TRIANGLES,M.n,G.UNSIGNED_SHORT,0);
-    useMesh();const k=PF.RR/110;qLook(0,1,0,0,0,1,PF_RQ);qMul(PF_RQ,qAxis(0,0,1,W.t*.1,_pfq2),_pfq);mModel(MM,0,PF.Y+PF.RING,0,_pfq,k,k,k);drawMesh(GEN.gate,MM,[1,.86,.62],[.12,.08,.03]);return}
-  if(cam.y<PF.Y/2)return;useMesh();const R=g.R;mModel(MM,g.c.x,g.c.y,g.c.z,q0(),R,R,R);{const PMm=pfPlanetMesh(W.sid);drawMesh(PMm,MM,ONE3,ZERO3);if(PMm.rings){qAxis(1,0,.3,.35,_pfq);mModel(MM,g.c.x,g.c.y,g.c.z,_pfq,R,R,R);drawMesh(PMm.rings,MM)}
+    useMesh();const k=PF.RR/110;const A=g.sax;qLook(A.x,A.y,A.z,0,1,0,PF_RQ);qMul(PF_RQ,qAxis(0,0,1,W.t*.1,_pfq2),_pfq);mModel(MM,0,PF.Y+PF.RING,0,_pfq,k,k,k);drawMesh(GEN.gate,MM,[1,.86,.62],[.12,.08,.03]);return}
+  if(cam.y<PF.Y/2)return;useMesh();const R=g.R;mModel(MM,g.c.x,g.c.y,g.c.z,q0(),R,R,R);{const PMm=pfPlanetMesh(W.sid);drawMesh(PMm,MM,ONE3,ZERO3);if(PMm.rings){const n=g.n,ux=-n.x*n.y,uy=1-n.y*n.y,uz=-n.z*n.y,ul=hyp(ux,uy,uz)||1,ca=.42,sa=.91,Y={x:-n.x*ca+ux/ul*sa,y:-n.y*ca+uy/ul*sa,z:-n.z*ca+uz/ul*sa},Xl=hyp(Y.z,Y.x)||1,X={x:Y.z/Xl,y:0,z:-Y.x/Xl},Z={x:X.y*Y.z-X.z*Y.y,y:X.z*Y.x-X.x*Y.z,z:X.x*Y.y-X.y*Y.x};qFromBasis(X,Y,Z,_pfq);qNorm(_pfq);mModel(MM,g.c.x,g.c.y,g.c.z,_pfq,R,R,R);drawMesh(PMm.rings,MM)}
     // the atmosphere: a rim of light round the limb, drawn with the shield shader on a sphere a little larger than the planet
-    try{const A=R*1.012,hc=pl.type==='gas'?pl.hue:PTY[pl.type].hor;G.enable(G.BLEND);G.blendFunc(G.ONE,G.ONE);G.depthMask(false);useShieldFx();mModel(MM,g.c.x,g.c.y,g.c.z,q0(),A,A,A);
+    try{const A=R*1.012,hc=pfLookOf(W.sid).hor;G.enable(G.BLEND);G.blendFunc(G.ONE,G.ONE);G.depthMask(false);useShieldFx();mModel(MM,g.c.x,g.c.y,g.c.z,q0(),A,A,A);
       G.uniformMatrix4fv(PSH.u.uM,false,MM);G.uniform3f(PSH.u.uS,A,A,A);G.uniform3fv(PSH.u.uC,scaleC(hc,.28));G.uniform1f(PSH.u.uR,1);G.uniform1f(PSH.u.uA,0);G.uniform4fv(PSH.u['uH[0]'],PF_NOH);
       const m=GEN.shield;G.bindBuffer(G.ARRAY_BUFFER,m.buf);attribs([3,3,4],10);G.drawArrays(m.mode,0,m.n)}finally{G.disable(G.BLEND);G.depthMask(true);useMesh()}}
   if(g.ring&&inView(g.ring.x,g.ring.y,g.ring.z,PF.RR*1.2)){const k=PF.RR/110,n=g.n;qLook(n.x,n.y,n.z,0,1,0,PF_RQ);qMul(PF_RQ,qAxis(0,0,1,W.t*.08,_pfq2),_pfq);mModel(MM,g.ring.x,g.ring.y,g.ring.z,_pfq,k,k,k);drawMesh(GEN.gate,MM,[1,.86,.62],[.12,.08,.03])}}
 {const o=draw3D;draw3D=function(){const sv={sun:SCN.sun,sunCol:SCN.sunCol,amb:SCN.amb};try{return o.apply(this,arguments)}finally{SCN.sun=sv.sun;SCN.sunCol=sv.sunCol;SCN.amb=sv.amb}}}
 // ---- HUD: altitude, pull-up warning, the gate's speed band and where the ring is
-function pfBandHud(c,sp,y){const ok=pfBandOk(sp),x=VW/2,w=260,lo=0,hi=220,px=v=>x-w/2+clamp((v-lo)/(hi-lo),0,1)*w;c.fillStyle='rgba(5,7,13,.6)';c.fillRect(x-w/2-10,y-30,w+20,48);
-  c.fillStyle='rgba(122,217,167,.28)';c.fillRect(px(PF.BAND[0]),y-6,px(PF.BAND[1])-px(PF.BAND[0]),10);c.strokeStyle='rgba(236,228,207,.35)';c.strokeRect(x-w/2,y-6,w,10);
-  c.fillStyle=ok?'#7ad9a7':'#f0b24a';c.fillRect(px(sp)-2,y-10,4,18);c.font='600 12px "Saira Semi Condensed",sans-serif';c.textAlign='center';
-  c.fillText(`${ok?'IN BAND':sp<PF.BAND[0]?'TOO SLOW':'TOO FAST'} · ${Math.round(sp)} m/s · gate passes ${PF.BAND[0]}–${PF.BAND[1]} m/s`,x,y-14)}
+function pfBandHud(c,sp,y){const p=W.player,ok=pfBandOk(sp,p),x=VW/2,top=Math.round(p.st.maxSpd||0);c.fillStyle='rgba(5,7,13,.62)';c.fillRect(x-170,y-24,340,30);c.font='600 12px "Saira Semi Condensed",sans-serif';c.textAlign='center';
+  c.fillStyle=ok?'#7ad9a7':'#f0b24a';c.fillText(ok?`GATE SCAN · CLEARED · ${Math.round(sp)} m/s`:`GATE CONTROL · SLOW DOWN · ${Math.round(sp)} m/s, top speed ${top}`,x,y-5)}
 function pfRingMark(c,R,label){const P=proj(R.x,R.y,R.z);if(P.behind)return;const r=clamp(PF.RR*VH/(P.d*1.2),8,60);c.strokeStyle='rgba(240,178,74,.75)';c.lineWidth=1.5;c.beginPath();c.arc(P.x,P.y,r,0,TAU);c.stroke();
   c.font='600 12px "Saira Semi Condensed",sans-serif';c.textAlign='center';c.fillStyle='rgba(240,178,74,.95)';c.fillText(`${label} · ${P.d>1000?(P.d/1000).toFixed(1)+' km':Math.round(P.d)+' m'}`,P.x,P.y-r-6)}
 function pfHud(){const c=octx,p=W&&W.player;if(!p||!W||S.player.docked||W.dead||W.bridge)return;const pl=PLANETS[W.sid];if(!pl)return;const g=pfGeo(W.sid);c.save();
-  if(pfIn(p)&&pfSurf(W.sid)){const agl=pfAgl(p),vy=p.vy,x=VW/2+150,y=VH/2-6;c.font='600 13px "JetBrains Mono",monospace';c.textAlign='left';c.fillStyle=agl<120?'#ff5d4f':'rgba(236,228,207,.85)';
+  if(pfIn(p)&&pfGas(W.sid)){const a=pfAgl(p),x=VW/2+150,y=VH/2-6;c.font='600 13px "JetBrains Mono",monospace';c.textAlign='left';c.fillStyle=a<-PF.PRESS?'#ff5d4f':'rgba(236,228,207,.9)';
+    c.fillText(a>=0?`ALT ${fmt(Math.round(a))} m above cloud tops`:`CLOUD DECK ${fmt(Math.round(-a))} m deep`,x,y);c.fillStyle='rgba(140,145,165,.95)';c.fillText(`${p.vy>=0?'▲':'▼'} ${Math.abs(Math.round(p.vy))} m/s`,x,y+17);if(a<-PF.PRESS)c.fillText('PRESSURE · hull failing',x,y+34);
+    pfRingMark(c,g.sring,'EXIT RING');const d=d3(p,g.sring);if(d<1800&&pfSAx(g,p).al<0)pfBandHud(c,hyp(p.vx,p.vy,p.vz),VH/2-118)}
+  else if(pfIn(p)&&pfSurf(W.sid)){const agl=pfAgl(p),vy=p.vy,x=VW/2+150,y=VH/2-6;c.font='600 13px "JetBrains Mono",monospace';c.textAlign='left';c.fillStyle=agl<120?'#ff5d4f':'rgba(236,228,207,.85)';
     c.fillText(`ALT ${fmt(Math.max(0,Math.round(agl)))} m`,x,y);c.fillStyle='rgba(140,145,165,.95)';c.fillText(`${vy>=0?'▲':'▼'} ${Math.abs(Math.round(vy))} m/s`,x,y+17);if(agl<150&&!p.landed)c.fillText(agl<60?'LOW · below radar ridges':'LOW',x,y+34);
     if(!p.landed&&agl<170&&vy<-25&&agl/(-vy)<3.5){c.font='800 28px "Big Shoulders Display",sans-serif';c.textAlign='center';c.fillStyle=`rgba(255,93,79,${.6+.4*Math.sin(W.t*12)})`;c.fillText('PULL UP',VW/2,VH/2-74)}
-    pfRingMark(c,g.sring,'EXIT RING');const d=d3(p,g.sring);if(d<1800&&p.y<g.sring.y+40)pfBandHud(c,hyp(p.vx,p.vy,p.vz),VH/2-118)}
+    pfRingMark(c,g.sring,'EXIT RING');const d=d3(p,g.sring);if(d<1800&&pfSAx(g,p).al<0)pfBandHud(c,hyp(p.vx,p.vy,p.vz),VH/2-118)}
   else if(g.ring){const d=d3(p,g.ring);if(d<14000&&!(W.tgt&&W.tgt.ref===g.ring))pfRingMark(c,g.ring,`PLANETARY GATE · ${pl.name.toUpperCase()}`);const n=g.n,al=(p.x-g.ring.x)*n.x+(p.y-g.ring.y)*n.y+(p.z-g.ring.z)*n.z;if(d<2600&&al<0)pfBandHud(c,hyp(p.vx,p.vy,p.vz),VH/2-118)}
   c.restore()}
 // on a surface, space's gates, station, outpost, comets and pilots across the shield are left off the markers and radar
@@ -264,10 +288,10 @@ function pfShade(){const c=octx,p=W&&W.player;if(!p||!pfSurf(W.sid)||!pfIn(p)||S
 {const o=drawRadar;drawRadar=function(){return pfHideSpace(()=>o.apply(this,arguments))}}
 {const o=hudUpdate;hudUpdate=function(){const r=pfHideSpace(()=>o.apply(this,arguments));try{pfHudText()}catch(e){frameErr('planet HUD text',e)}return r}}
 function pfHudText(){try{$('hud').classList.toggle('pfs',!!(W&&W.player&&!S.player.docked&&pfSurf(W.sid)&&pfIn(W.player)))}catch(e){}if(!W||!W.player||S.player.docked)return;const pl=PLANETS[W.sid];if(!pl)return;const p=W.player,g=pfGeo(W.sid),on=pfIn(p)&&pfSurf(W.sid);
-  if(on){$('hSub').textContent=`Surface of ${pl.name} · ${PF_TYPE[pl.type]} · ${pfClock(W.sid)}`;const pr=$('hPrompt');if(pr&&/asteroid/.test(pr.innerHTML))pr.innerHTML=pr.innerHTML.replace('on this asteroid','here').replace('on the asteroid','on the ground')}
+  if(on){$('hSub').textContent=`${pl.type==='gas'?'Upper atmosphere of':'Surface of'} ${pl.name} · ${PF_TYPE[pl.type]} · ${pfClock(W.sid)}`;const pr=$('hPrompt');if(pr&&/asteroid/.test(pr.innerHTML))pr.innerHTML=pr.innerHTML.replace('on this asteroid','here').replace('on the asteroid','on the ground')}
   if(W.tgt&&W.tgt.kind==='pgate'){const R=W.tgt.ref,d=Math.round(d3(p,R)),sp=Math.round(hyp(p.vx,p.vy,p.vz));
-    $('hTgt').innerHTML=`<div class="tp"><div class="tn">${on?'Exit ring':'Planetary gate'}</div><div class="ts">${on?`Back to ${esc(DEF[W.sid].name)} · fly up through it`:`To the surface of ${esc(pl.name)}, ${PF_TYPE[pl.type]}`}</div><div class="row">Range<b>${fmt(d)} m</b></div><div class="row">Your speed<b style="color:${pfBandOk(sp)?'var(--ok)':'var(--amber)'}">${sp} m/s</b></div><div class="ts">Passes ships at ${PF.BAND[0]}–${PF.BAND[1]} m/s · J autopilot flies you through</div></div>`}}
+    $('hTgt').innerHTML=`<div class="tp"><div class="tn">${on?'Exit ring':'Planetary gate'}</div><div class="ts">${on?`Back to ${esc(DEF[W.sid].name)} · fly up through it`:`To ${pl.type==='gas'?'the upper atmosphere':'the surface'} of ${esc(pl.name)}, ${PF_TYPE[pl.type]}`}</div><div class="row">Range<b>${fmt(d)} m</b></div><div class="row">Your speed<b style="color:${pfBandOk(sp)?'var(--ok)':'var(--amber)'}">${sp} m/s</b></div><div class="ts">Gate control clears ships below top speed · J autopilot flies you through</div></div>`}}
 // ---- the galaxy map: a planet beside each system that has one
-{const o=drawMap;drawMap=function(){const r=o.apply(this,arguments);try{const w=mcv.clientWidth,h=mcv.clientHeight,c=mctx;c.save();for(const sid in PLANETS){if(!DEF[sid])continue;const[x,y]=mapXY(DEF[sid],w,h),pl=PLANETS[sid],col=pl.type==='gas'?pl.hue:PTY[pl.type].sp,X=x+15,Y=y-13;
+{const o=drawMap;drawMap=function(){const r=o.apply(this,arguments);try{const w=mcv.clientWidth,h=mcv.clientHeight,c=mctx;c.save();for(const sid in PLANETS){if(!DEF[sid])continue;const[x,y]=mapXY(DEF[sid],w,h),pl=PLANETS[sid],col=pfLookOf(sid).sp,X=x+15,Y=y-13;
     c.fillStyle=`rgb(${col.map(v=>Math.round(v*255)).join(',')})`;c.beginPath();c.arc(X,Y,4.5,0,TAU);c.fill();c.strokeStyle='rgba(5,7,13,.9)';c.lineWidth=1;c.stroke();if(pl.type==='gas'){c.strokeStyle='rgba(236,228,207,.7)';c.beginPath();c.ellipse(X,Y,8,2.4,-.3,0,TAU);c.stroke()}}c.restore()}catch(e){}return r}}
-{const o=renderMapSide;renderMapSide=function(){const r=o.apply(this,arguments);try{const pl=PLANETS[mapSel],el=$('mapSide');if(pl&&el){const t=`${esc(pl.name)} · ${PF_TYPE[pl.type]}${pl.type==='gas'?' · no gate yet':' · planetary gate open'}`,nt=el.querySelector('.mpmin .note')||el.querySelector('.note'),kv=el.querySelector('.kv');if(!nt&&kv)kv.insertAdjacentHTML('beforeend',`<span>Planet</span><b>${t}</b>`);else if(nt)nt.insertAdjacentHTML('afterend',`<div class="note" style="margin:0 0 8px">Planet: <b style="color:var(--ivory)">${t}</b></div>`)}}catch(e){}return r}}
+{const o=renderMapSide;renderMapSide=function(){const r=o.apply(this,arguments);try{const pl=PLANETS[mapSel],el=$('mapSide');if(pl&&el){const t=`${esc(pl.name)} · ${PF_TYPE[pl.type]}${pl.type==='gas'?' · gate to the upper atmosphere':' · planetary gate open'}`,nt=el.querySelector('.mpmin .note')||el.querySelector('.note'),kv=el.querySelector('.kv');if(!nt&&kv)kv.insertAdjacentHTML('beforeend',`<span>Planet</span><b>${t}</b>`);else if(nt)nt.insertAdjacentHTML('afterend',`<div class="note" style="margin:0 0 8px">Planet: <b style="color:var(--ivory)">${t}</b></div>`)}}catch(e){}return r}}

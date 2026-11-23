@@ -23,12 +23,12 @@ async def main():
     print('geo',await ev(f"""(()=>{{const P=S.player;exitSector();P.sector='{sid}';P.docked=null;enterSector('{sid}');const g=pfGeo('{sid}');const gs=GATES['{sid}'].map(x=>Math.round(Math.acos(Math.max(-1,Math.min(1,(x.x*g.n.x+x.z*g.n.z)/Math.hypot(x.x,x.z))))*57));return JSON.stringify({{ring:g.ring,n:g.n,gateAngles:gs}})}})()"""))
     # put the player 900 m in front of the ring, nose and motion through it
     put="""((sp)=>{const g=pfGeo(W.sid),n=g.n,e=W.player;e.x=g.ring.x-n.x*300;e.y=g.ring.y-n.y*300;e.z=g.ring.z-n.z*300;e.vx=n.x*sp;e.vy=n.y*sp;e.vz=n.z*sp;qLook(n.x,n.y,n.z,0,1,0,e.q);apOn=false;return 1})"""
-    await ev(put+"(200)");await W(.3)
+    await ev(put+"(W.player.st.maxSpd*1.8)");await W(.3)
     await pg.screenshot(path=OUT+'/pf_space_ring.png')
     await ev("keys.KeyW=false");
     for i in range(6):
       await W(1)
-    print('too fast (200 m/s held)',await ev("JSON.stringify({surface:pfIn(W.player),y:Math.round(W.player.y)})"))
+    print('too fast (1.8x top speed)',await ev("JSON.stringify({surface:pfIn(W.player),y:Math.round(W.player.y)})"))
     await ev(put+"(100)");
     for i in range(10):
       await W(.6)
@@ -87,6 +87,7 @@ async def main():
     print('  down',await ev("JSON.stringify({surface:pfIn(W.player)})"))
     await ev("apOn=false");await W(2)
     await pg.screenshot(path=OUT+'/pf_surface_day.png')
+    await ev("(()=>{const g=pfGeo(W.sid),A=g.sax,e=W.player;apOn=false;e.x=g.sring.x-A.x*1400;e.y=g.sring.y-A.y*1400;e.z=g.sring.z-A.z*1400;e.vx=e.vy=e.vz=0;qLook(A.x,A.y,A.z,0,1,0,e.q);cam.snap=true;return 1})()");await W(1.2);await pg.screenshot(path=OUT+'/pf_exit_ring.png')
     print('night',await ev("""(()=>{let k=0;for(let i=0;i<48;i++){S.T+=50;if(pfDay(W.sid).k<.1){k=1;break}}return JSON.stringify({night:pfNight(W.sid),clock:pfClock(W.sid)})})()"""))
     await W(1.5);await pg.screenshot(path=OUT+'/pf_surface_night.png')
     print('dusk',await ev("""(()=>{for(let i=0;i<200;i++){S.T+=15;const d=pfDay(W.sid);if(d.y>-.02&&d.y<.12&&d.hr>4&&d.hr<12)break}return pfClock(W.sid)})()"""))
@@ -94,6 +95,18 @@ async def main():
     print('low canyon view',await ev("""(()=>{const sid=W.sid;let best=null;for(let x=-8000;x<=8000;x+=250)for(let z=-8000;z<=8000;z+=250){const h=pfH(sid,x,z),hh=Math.max(pfH(sid,x+600,z),pfH(sid,x-600,z),pfH(sid,x,z+600),pfH(sid,x,z-600));const d=hh-h;if(!best||d>best.d)best={x,z,d}}
       for(let i=0;i<200;i++){S.T+=15;if(pfDay(sid).k>.9)break}const e=W.player;e.x=best.x;e.z=best.z;e.y=PF.Y+pfH(sid,e.x,e.z)+60;e.vx=e.vy=e.vz=0;qLook(1,0,.2,0,1,0,e.q);return Math.round(best.d)})()"""))
     await W(.8);await pg.screenshot(path=OUT+'/pf_canyon.png')
+    # a gas giant: gate into the upper atmosphere, cloud deck, pressure, no ground
+    print('gas giant',await ev("""(()=>{const P=S.player,S0='cv';exitSector();P.sector=S0;P.docked=null;P.x=0;P.y=0;P.z=0;enterSector(S0);const g=pfGeo(S0),n=g.n,e=W.player;e.x=g.ring.x-n.x*1500;e.y=g.ring.y-n.y*1500+300;e.z=g.ring.z-n.z*1500;e.vx=e.vy=e.vz=0;qLook(n.x,n.y-.12,n.z,0,1,0,e.q);cam.snap=true;return JSON.stringify({ring:!!g.ring})})()"""))
+    await W(1.5);await pg.screenshot(path=OUT+'/pf_gas_space.png')
+    await ev(put+"(100)")
+    for i in range(30):
+      await W(.5)
+      if await ev("pfIn(W.player)"):break
+    print('  through',await ev("JSON.stringify({surface:pfIn(W.player),sub:$('hSub').textContent,land:!!landCandidate(),lair:lairSpot(S.player).why})"))
+    await ev("(()=>{const e=W.player;e.y=PF.Y+400;e.vx=e.vy=e.vz=0;qLook(1,-.15,.3,0,1,0,e.q);cam.snap=true;return 1})()");await W(1.2);await pg.screenshot(path=OUT+'/pf_gas_above.png')
+    print('  in the deck',await ev("(()=>{const e=W.player;e.y=PF.Y+pfH(W.sid,e.x,e.z)-900;e.vx=e.vy=e.vz=0;window._g0=e.hull+e.shield;return Math.round(pfAgl(e))})()"))
+    await W(2);await pg.screenshot(path=OUT+'/pf_gas_deck.png')
+    print('  pressure damage',await ev("Math.round(window._g0-(W.player.hull+W.player.shield))"))
     print('map',await ev("(()=>{toggleMap();mapSel=W.sid;renderMapSide();return $('mapSide').innerText.split('\\n').filter(l=>/Planet|Calder|world|giant/.test(l)).slice(0,3).join(' | ')})()"))
     await W(.6);await pg.screenshot(path=OUT+'/pf_map.png');await ev("toggleMap()")
     print('save/load position',await ev("(()=>{syncPlayer();const s=serialize();return JSON.stringify({y:Math.round(s.player?s.player.y:S.player.y)})})()"))
