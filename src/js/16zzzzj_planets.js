@@ -53,8 +53,8 @@ function pfAgl(e){return e.y-PF.Y-pfH(W.sid,e.x,e.z)}
 // ---- where a system's planet and its gate sit in space: the gate goes on the side with the most room between jumpgates
 function pfGeo(sid){if(PFP[sid])return PFP[sid];const pl=PLANETS[sid];if(!pl)return null;const gs=GATES[sid]||[];let best=null,bs=-9;
   for(let i=0;i<24;i++){const a=i/24*TAU,dx=Math.cos(a),dz=Math.sin(a);let mn=9;for(const g of gs){const l=hyp(g.x,g.z)||1,c=(g.x*dx+g.z*dz)/l;mn=Math.min(mn,1-c)}const sc=mn+pfHash(i,7,hashStr(sid))*.05;if(sc>bs){bs=sc;best={x:dx,z:dz}}}
-  const ny=-.18,l=hyp(best.x,ny,best.z),n={x:best.x/l,y:ny/l,z:best.z/l},gas=pl.type==='gas',R=gas?13000:8500,D=gas?52000:46000;
-  const G={sid,pl,n,R,c:{x:n.x*D,y:n.y*D-6000,z:n.z*D},ring:gas?null:{x:Math.round(n.x*3400),y:Math.round(n.y*3400),z:Math.round(n.z*3400),pg:'space',sid},sring:gas?null:{x:0,y:PF.Y+PF.RING,z:0,pg:'surf',sid}};
+  const ny=-.18,l=hyp(best.x,ny,best.z),n={x:best.x/l,y:ny/l,z:best.z/l},gas=pl.type==='gas',R=gas?66000:50000,D=gas?92000:72000;
+  const G={sid,pl,n,R,c:{x:n.x*D,y:n.y*D-9000,z:n.z*D},ring:gas?null:{x:Math.round(n.x*3400),y:Math.round(n.y*3400),z:Math.round(n.z*3400),pg:'space',sid},sring:gas?null:{x:0,y:PF.Y+PF.RING,z:0,pg:'surf',sid}};
   return PFP[sid]=G}
 function pfRingT(){if(!W||!W.player)return null;const g=pfGeo(W.sid);if(!g||!g.ring)return null;return{kind:'pgate',ref:pfIn(W.player)?g.sring:g.ring}}
 // ---- day and night: a 40-minute day on the galaxy clock, so host and guests see the same sky
@@ -198,8 +198,9 @@ function pfMesh(sid){if(PFM[sid])return PFM[sid];const g=pfGrid(sid),n=g.n1,H=g.
     const nx=w?0:-hx/l,ny=w?1:1/l,nz=w?0:-hz/l,c=pfCol(ty,h,1-ny,w,x,z,g.s),o=k*10;vb[o]=x;vb[o+1]=h;vb[o+2]=z;vb[o+3]=nx;vb[o+4]=ny;vb[o+5]=nz;vb[o+6]=c[0];vb[o+7]=c[1];vb[o+8]=c[2];vb[o+9]=w?1:0}
   let q=0;for(let j=0;j<g.N;j++)for(let i=0;i<g.N;i++){const a=j*n+i,b=a+1,c=a+n,d=c+1;ib[q++]=a;ib[q++]=c;ib[q++]=b;ib[q++]=b;ib[q++]=c;ib[q++]=d}
   const M={vb:G.createBuffer(),ib:G.createBuffer(),n:ib.length};G.bindBuffer(G.ARRAY_BUFFER,M.vb);G.bufferData(G.ARRAY_BUFFER,vb,G.STATIC_DRAW);G.bindBuffer(G.ELEMENT_ARRAY_BUFFER,M.ib);G.bufferData(G.ELEMENT_ARRAY_BUFFER,ib,G.STATIC_DRAW);return PFM[sid]=M}
-// a planet seen from space: a smooth lit sphere with continents, ice, cloud or gas bands (normals from the sphere itself)
-function pfPlanetMesh(sid){const key='pfpl'+sid;if(MESH[key])return MESH[key];const pl=PLANETS[sid],s=hashStr(sid+'globe')%100000,NL=48,NM=96,d=[];
+// a planet seen from space: a vast smooth lit sphere beyond the system's edge (100 km across, its surface about 19 km past the gate,
+// so you can never reach it: the system's edge turns you back long before), with continents, ice, cloud or gas bands with continents, ice, cloud or gas bands (normals from the sphere itself)
+function pfPlanetMesh(sid){const key='pfpl'+sid;if(MESH[key])return MESH[key];const pl=PLANETS[sid],s=hashStr(sid+'globe')%100000,NL=72,NM=144,d=[];
   const col=v=>{const u=Math.atan2(v[2],v[0]),la=v[1],n=pfFbm(v[0]*2.2+3,v[2]*2.2+v[1]*1.7,s,5),n2=pfVN(v[0]*9+u,v[1]*9,s+3);
     if(pl.type==='gas'){const b=Math.sin(la*14+n*3)*.5+.5,h=pl.hue;return pfMix(scaleC(h,.7),[Math.min(1,h[0]*1.12),Math.min(1,h[1]*1.1),Math.min(1,h[2]*1.08)],b*.8+n2*.2)}
     if(Math.abs(la)>.88)return[.86,.88,.92];
@@ -212,7 +213,7 @@ function pfPlanetMesh(sid){const key='pfpl'+sid;if(MESH[key])return MESH[key];co
   const arr=new Float32Array(d),buf=G.createBuffer();G.bindBuffer(G.ARRAY_BUFFER,buf);G.bufferData(G.ARRAY_BUFFER,arr,G.STATIC_DRAW);const M={buf,n:arr.length/10,mode:G.TRIANGLES};
   if(pl.type==='gas'&&hashStr(sid)%2===0){const g=new GB();g.set(0,0,0,q0(),1,.004,1).torus(1.75,.28,96,3,scaleC(pl.hue,.7),0,true);M.rings=g.upload()}
   return MESH[key]=M}
-const PF_RQ=q0(),_pfq=q0(),_pfq2=q0();
+const PF_RQ=q0(),_pfq=q0(),_pfq2=q0(),PF_NOH=new Float32Array([0,1,0,1,0,1,0,1,0,1,0,1]);
 // the surface sky (called from draw3D in place of space's sky and stars): returns false off a surface
 function pfSky(){if(!W||!pfSurf(W.sid)||!(cam.y<PF.Y/2))return false;pfGL();const pl=PLANETS[W.sid],T=PTY[pl.type],D=pfDay(W.sid),k=D.k,dusk=clamp(1-Math.abs(D.y)*3.2,0,1)*(D.y>-.2?1:0);
   let hor=pfMix(PF_NIGHT.hor,T.hor,k),zen=pfMix(PF_NIGHT.zen,T.zen,k);hor=pfMix(hor,[.95,.56,.34],dusk*.45);
@@ -230,7 +231,11 @@ function pfScene(){if(!W)return;const pl=PLANETS[W.sid];if(!pl)return;pfGL();con
     G.uniform3f(PT.u.uL,Lk.L.x,Lk.L.y,Lk.L.z);G.uniform3fv(PT.u.uSun,Lk.night>.5?scaleC(PF_NIGHT.moon,.45):Lk.sunC);G.uniform3fv(PT.u.uAmb,Lk.amb);G.uniform3fv(PT.u.uFogC,Lk.hor);
     G.bindBuffer(G.ARRAY_BUFFER,M.vb);attribs([3,3,4],10);G.bindBuffer(G.ELEMENT_ARRAY_BUFFER,M.ib);G.drawElements(G.TRIANGLES,M.n,G.UNSIGNED_SHORT,0);
     useMesh();const k=PF.RR/110;qLook(0,1,0,0,0,1,PF_RQ);qMul(PF_RQ,qAxis(0,0,1,W.t*.1,_pfq2),_pfq);mModel(MM,0,PF.Y+PF.RING,0,_pfq,k,k,k);drawMesh(GEN.gate,MM,[1,.86,.62],[.12,.08,.03]);return}
-  if(cam.y<PF.Y/2)return;useMesh();const R=g.R;mModel(MM,g.c.x,g.c.y,g.c.z,q0(),R,R,R);{const PMm=pfPlanetMesh(W.sid);drawMesh(PMm,MM,ONE3,ZERO3);if(PMm.rings){qAxis(1,0,.3,.35,_pfq);mModel(MM,g.c.x,g.c.y,g.c.z,_pfq,R,R,R);drawMesh(PMm.rings,MM)}}
+  if(cam.y<PF.Y/2)return;useMesh();const R=g.R;mModel(MM,g.c.x,g.c.y,g.c.z,q0(),R,R,R);{const PMm=pfPlanetMesh(W.sid);drawMesh(PMm,MM,ONE3,ZERO3);if(PMm.rings){qAxis(1,0,.3,.35,_pfq);mModel(MM,g.c.x,g.c.y,g.c.z,_pfq,R,R,R);drawMesh(PMm.rings,MM)}
+    // the atmosphere: a rim of light round the limb, drawn with the shield shader on a sphere a little larger than the planet
+    try{const A=R*1.012,hc=pl.type==='gas'?pl.hue:PTY[pl.type].hor;G.enable(G.BLEND);G.blendFunc(G.ONE,G.ONE);G.depthMask(false);useShieldFx();mModel(MM,g.c.x,g.c.y,g.c.z,q0(),A,A,A);
+      G.uniformMatrix4fv(PSH.u.uM,false,MM);G.uniform3f(PSH.u.uS,A,A,A);G.uniform3fv(PSH.u.uC,scaleC(hc,.28));G.uniform1f(PSH.u.uR,1);G.uniform1f(PSH.u.uA,0);G.uniform4fv(PSH.u['uH[0]'],PF_NOH);
+      const m=GEN.shield;G.bindBuffer(G.ARRAY_BUFFER,m.buf);attribs([3,3,4],10);G.drawArrays(m.mode,0,m.n)}finally{G.disable(G.BLEND);G.depthMask(true);useMesh()}}
   if(g.ring&&inView(g.ring.x,g.ring.y,g.ring.z,PF.RR*1.2)){const k=PF.RR/110,n=g.n;qLook(n.x,n.y,n.z,0,1,0,PF_RQ);qMul(PF_RQ,qAxis(0,0,1,W.t*.08,_pfq2),_pfq);mModel(MM,g.ring.x,g.ring.y,g.ring.z,_pfq,k,k,k);drawMesh(GEN.gate,MM,[1,.86,.62],[.12,.08,.03])}}
 {const o=draw3D;draw3D=function(){const sv={sun:SCN.sun,sunCol:SCN.sunCol,amb:SCN.amb};try{return o.apply(this,arguments)}finally{SCN.sun=sv.sun;SCN.sunCol=sv.sunCol;SCN.amb=sv.amb}}}
 // ---- HUD: altitude, pull-up warning, the gate's speed band and where the ring is
