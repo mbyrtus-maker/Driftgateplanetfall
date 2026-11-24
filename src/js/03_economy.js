@@ -5,7 +5,7 @@ function toDebris(s,o){const v=invVec(o);for(const e of RAWS)s.debris[e]+=v[e]}
 function extract(s,n,noSeam,skip){const got={};let g=0;while(n>0&&s.ast.length&&g++<30){const a=pick(s.ast);if(a.comet||(noSeam&&a.seam))continue;const k=mainOre(a);if(!k){removeAst(s,a);continue}if(skip&&skip[k]&&g<24)continue;const m=Math.min(n,a.ore[k],ri(1,4));a.ore[k]-=m;if(a.ore[k]<=0)delete a.ore[k];n-=m;inv.add(got,k,m);if(oreTotal(a)<=0)removeAst(s,a)}return got}
 function removeAst(s,a){const i=s.ast.indexOf(a);if(i>=0)s.ast.splice(i,1);if(W&&W.tgt&&W.tgt.ref===a)W.tgt=null}
 // zoned ores only re-form in their own fields: Aurorite in deep space, Vantium where it was first found
-function oreHere(e,id){const d=DEF[id];return e==='xc'&&d.home?false:e==='au'?d.kind==='deep':e==='nu'?!!(d.ores&&d.ores.nu):true}
+function oreHere(e,id){const d=DEF[id];return GASES.includes(e)?false:e==='xc'&&d.home?false:e==='au'?d.kind==='deep':e==='nu'?!!(d.ores&&d.ores.nu):true}
 const NU_SECT=SECTOR_DEFS.filter(d=>d.ores&&d.ores.nu).map(d=>d.id);function toNu(id){let b=null,bd=99;for(const n of NEIGH[id]){const h=Math.min(...NU_SECT.map(x=>HOP[x][n]));if(h<bd){bd=h;b=n}}return b}
 function regrow(s){
   for(const e of RAWS){if(!oreHere(e,s.id))continue;const m=Math.min(s.debris[e],Math.max(1,Math.ceil(s.debris[e]*.06)));if(m<=0)continue;s.debris[e]-=m;

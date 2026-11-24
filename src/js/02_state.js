@@ -140,7 +140,7 @@ function newAstPos(s){const b=pick(s.belts),d=rdir(1),r=Math.cbrt(Math.random())
 // rival) and two jumps from the hub, so no faction's geography gives it the better supply. Tuned by simulation.
 const NU_FIELD={ke:650,sh:650,ci:650,ho:900};
 function genSector(d){
-  const s={id:d.id,debris:{fe:0,cu:0,ir:0,xc:0,au:0,nu:0},ast:[],crates:[],belts:[],storm:0};
+  const s={id:d.id,debris:rawZ(),ast:[],crates:[],belts:[],storm:0};
   const gates=GATES[d.id];let tries=0;
   const vd=d.kind==='void',nb=vd?ri(1,2):ri(2,4);while(s.belts.length<nb&&tries++<400){const dd=rdir(1),r=rnd(700,2300)*SPACE,x=dd.x*r,y=dd.y*r,z=dd.z*r;
     if(gates.some(g=>hyp(g.x-x,g.y-y,g.z-z)<800*SPREAD))continue;if(s.belts.some(b=>hyp(b.x-x,b.y-y,b.z-z)<1400*SPREAD))continue;s.belts.push({x:Math.round(x),y:Math.round(y),z:Math.round(z),r:Math.round(ri(380,560)*SPREAD)})}
@@ -406,11 +406,11 @@ function newGame(fac,cls,pname,port){
   if(port&&FREEPORTS.some(F=>F.sid===port)){const P=S.player;P.sworn=null;P.home=port;P.sector=port;P.docked='station'}
   S.seamV=2;   // home systems carry no xenocrystal: it has to be won from contested, deep and den space
   S.stations={};S.scouts=[];S.beacons={};beaconInit();S.frigates=[];S.yards={};for(const d of SECTOR_DEFS)if(d.home)makeStation(d.id,d.home,d.kind==='core'?'core':'depot',{x:0,y:0,z:0},d.kind==='core'?{}:{...DEPOT_COST});makeStation('bl','brood','hive',{x:0,y:0,z:0},{});
-  for(const id in OUTPOST_DEFS){const D=OUTPOST_DEFS[id],L=id==='wrack'?3:1;const fort={fe:0,cu:0,ir:0,xc:0,au:0,nu:0};for(let l=1;l<=L;l++)invVec(fortRecipe(l),fort);
+  for(const id in OUTPOST_DEFS){const D=OUTPOST_DEFS[id],L=id==='wrack'?3:1;const fort=rawZ();for(let l=1;l<=L;l++)invVec(fortRecipe(l),fort);
     const o={id,sector:D.sector,name:D.name,type:D.type,owner:id==='wrack'?'pirate':null,level:L,fort,stock:{},shield:0,hull:0,breached:0,cap:{side:null,p:0}};const os=oStats(o);o.shield=os.sMax;o.hull=os.hMax;S.outposts[id]=o}
   for(const f of FAC_IDS){S.econ.stock[f]={fe:260,cu:260,ir:90,xc:10,plate:70,wire:70,coil:24,missile:20,torpedo:8,drone:16};S.econ.fleet[f]={plate:30,wire:24,coil:8,missile:6,torpedo:4};S.econ.treasury[f]=250000;S.ai[f]={next:40+rnd(40)}}
   S.econ.stock.pirate={fe:60,cu:30,plate:40,wire:30,coil:8,lattice:2,missile:4,torpedo:2};S.econ.fleet.pirate={};S.econ.treasury.pirate=20000;S.ai.pirate={next:110};
-  broodInit();neutralInit();S.drift={fe:0,cu:0,ir:0,xc:0,au:0,nu:0};for(const f of FAC_IDS)S.ai[f].build=rnd(70,160);
+  broodInit();neutralInit();S.drift=rawZ();for(const f of FAC_IDS)S.ai[f].build=rnd(70,160);
   {const lg=loadLegacy(),f=lg.last;if(f&&f!=='brood'&&S.econ.stock[f]){const st=S.econ.stock[f];for(const k in st)st[k]=Math.round(st[k]*1.4);if(FAC_IDS.includes(f))inv.addAll(st,yardCost(f));if(f===S.player.sworn){S.player.credits+=4000;inv.addAll(S.player.vault,{plate:20,wire:20,coil:8,lattice:2})}S.legacy=f}if(lg.vb)S.vbPend=1}
   if(pname){S.player.name=pname;legendStart(S.player,legPack(pname))}
   const st=shipStats(fac,S.player.cls,S.player.tiers,S.player.tune);S.player.hull=st.hull;S.player.shield=st.sCap;S.player.energy=st.eCap;
@@ -429,7 +429,7 @@ function migrate(st){S=st;for(const P of[S.player,...Object.values(S.pilots||{})
   if(!S.stations){S.stations={};for(const d of SECTOR_DEFS)if(d.home)makeStation(d.id,d.home,d.kind==='core'?'core':'depot',{x:0,y:0,z:0},d.kind==='core'?{}:{...DEPOT_COST});ch=true}
   if(!S.stations.bl){makeStation('bl','brood','hive',{x:0,y:0,z:0},{});ch=true}
   if(!S.econ.stock.brood){broodInit();ch=true}
-  if(!S.econ.stock.neutral){neutralInit();S.ledger0.credits+=S.econ.treasury.neutral||0;ch=true}fpStockMigrate();if(!S.drift)S.drift={fe:0,cu:0,ir:0,xc:0,au:0,nu:0};
+  if(!S.econ.stock.neutral){neutralInit();S.ledger0.credits+=S.econ.treasury.neutral||0;ch=true}fpStockMigrate();if(!S.drift)S.drift=rawZ();
   for(const e of RAWS)if(S.ledger0.tot[e]===undefined)S.ledger0.tot[e]=0;
   for(const d of SECTOR_DEFS)if(!S.sectors[d.id]){S.sectors[d.id]=genSector(d);ch=true}
   for(const id in S.sectors){const sc=S.sectors[id];if(sc.debris.au===undefined)sc.debris.au=0}for(const id in S.outposts){const o=S.outposts[id];if(o.fort.au===undefined)o.fort.au=0}

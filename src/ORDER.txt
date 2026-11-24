@@ -132,5 +132,6 @@ js/16zzzzh_jumpsnd.js
 js/16zzzzi_coop.js
 js/16zzzzi_pad.js
 js/16zzzzj_planets.js
+js/16zzzzk_planetres.js
 js/17_main.js
 end.html

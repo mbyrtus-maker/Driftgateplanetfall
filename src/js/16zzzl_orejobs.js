@@ -29,7 +29,7 @@ function oreqTick(){if(NET.cl||!S||S.training||S.unb||!S.econ)return;const T=S.T
   for(const m in MAKERS){if(!ceAlive(m))continue;const R=mkAtHome(m);if(!R)continue;const st=storeOf(R);if(!st)continue;
     for(const e of OREQ.ores){const have=st[e]||0;if(have>=OREQ.low||L.some(j=>j.to===R.sid&&j.ore===e))continue;L.push({id:S.nextId++,m,ore:e,n:OREQ.keep-have,got:0,to:R.sid,unit:Math.round(baseValue(e)*OREQ.k),T0:T,until:T+OREQ.life})}}
   const Q=rsjAll();for(let i=Q.length-1;i>=0;i--){const j=Q[i];if(T>j.until||j.got>=j.n)Q.splice(i,1)}
-  const want=[];for(const f of FAC_IDS){const R=S.stations[FAC_HOME(f)];if(!R||R.owner!==f)continue;const st=S.econ.stock[f]||{};for(const e of RAWS)if((st[e]||0)<RSJ.low)want.push({by:f,ore:e,sid:R.sid,n:RSJ.n})}
+  const want=[];for(const f of FAC_IDS){const R=S.stations[FAC_HOME(f)];if(!R||R.owner!==f)continue;const st=S.econ.stock[f]||{};for(const e of ORES)if((st[e]||0)<RSJ.low)want.push({by:f,ore:e,sid:R.sid,n:RSJ.n})}
   for(const j of L){const R=S.stations[j.to];if(!R||R.owner!=='neutral'||T-j.T0<RSJ.wait)continue;if(!want.some(w=>w.by==='neutral'&&w.sid===R.sid&&w.ore===j.ore))want.push({by:'neutral',ore:j.ore,sid:R.sid,n:Math.max(4,j.n-j.got)})}
   for(const w of want){if(Q.some(j=>j.by===w.by&&j.sid===w.sid&&j.ore===w.ore))continue;const rating=rsjRating();Q.push({id:S.nextId++,...w,got:0,rating,unit:Math.round(baseValue('rift')*RSJ.k*(1+(BM_RATE[rating]||0))),T0:T,until:T+RSJ.life})}}
 {const o=strategicTick;strategicTick=function(){const r=o.apply(this,arguments);try{oreqTick()}catch(e){console.error(e)}return r}}

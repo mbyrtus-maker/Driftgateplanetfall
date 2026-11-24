@@ -47,7 +47,7 @@ for(const k in PART){ITEMS[PART[k]]={name:(WPN[k]||UTIL[k]).name,recipe:PART_RC[
 // what each grade above 1 adds: damage for guns and lasers, rounds, a missile or charge per launcher, mining-laser rate,
 // cargo-module hold and scanner reach. Landing kits have one grade.
 const PG={dmg:.1,ammo:.25,ml:.15,cargo:.05,scan:.2};
-function partUpg(t){const r={...UPG[t]};if(t>=3)r.matrix=1;return r}
+function partUpg(t){const r={...UPG[t]};if(t>=3)r.matrix=1;return gasUp(r,'cpack',t)}
 function partToStore(st,k,g,it){inv.add(st,it||PART[k],1);for(let t=2;t<=(g||1);t++)inv.addAll(st,partUpg(t))}
 function fitItems(F){const o={};if(!F||!Array.isArray(F.w))return o;const add=(k,g,it)=>{if(!k||!(PART[k]||(it&&ITEMS[it])))return;inv.add(o,it||PART[k],1);for(let t=2;t<=(g||1);t++)inv.addAll(o,partUpg(t))};
   F.w.forEach((k,i)=>add(k,F.g&&F.g[i],F.wi&&F.wi[i]));(F.u||[]).forEach((k,i)=>add(k,F.ug&&F.ug[i],F.ui&&F.ui[i]));return o}

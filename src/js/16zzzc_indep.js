@@ -117,7 +117,7 @@ function indBoardHaul(I,R){if(!IND.trade||!indFree(R)||!indMarketOK(I,R))return 
     const gain=Math.round(c.reward*n/c.n)-pr*n;if(gain<IND.minProfit*.5)continue;if(!best||gain/(h+1)>best.sc)best={c,n,sc:gain/(h+1)}}
   return best}
 // a power's ore order left 8 minutes: a miner cuts that ore and carries it to the power's nearest station
-function indBoardOre(I){let best=null;for(const c of S.contracts||[]){if(c.st||c.ind||!(c.n>0)||!RAWS.includes(c.item)||!FAC_IDS.includes(c.fac))continue;c.seen=c.seen||S.T;if(S.T-c.seen<IND.boardAge)continue;if((I.stand[c.fac]||0)<=STAND.dock)continue;
+function indBoardOre(I){let best=null;for(const c of S.contracts||[]){if(c.st||c.ind||!(c.n>0)||!ORES.includes(c.item)||!FAC_IDS.includes(c.fac))continue;c.seen=c.seen||S.T;if(S.T-c.seen<IND.boardAge)continue;if((I.stand[c.fac]||0)<=STAND.dock)continue;
     const at=indMineSys(I,c.item);if(!at)continue;const h=indHops(I.sector,at);if(c.until&&c.until<S.T+IND.hop*(h*2+3)+600)continue;if(!best||c.reward>best.c.reward)best={c,at}}return best}
 function indOreIn(sid,k){const s=S.sectors[sid];if(!s)return 0;let n=0;for(const a of s.ast){if(a.comet)continue;n+=k?(a.ore[k]||0):oreTotal(a)}return n}
 // where a miner goes: home (Homebody), farther for richer rock (Prospector), dangerous space for rare ore (Rock Diver), else the

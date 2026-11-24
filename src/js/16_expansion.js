@@ -202,7 +202,7 @@ function scoutSees(P){return!!P&&!P.docked&&(isScoutCls(P.cls)||P.cls==='wraith'
 function anomVisible(A){return!!(W&&W.player&&scoutSees(S.player)&&anomsIn(W.sid).includes(A))}
 // take raw mass, up to n tonnes, out of the recycling pools the ledger already keeps: the outer drift first, then drifting
 // debris (the signal's own system, the other quiet systems, then everywhere else)
-function driftTake(n,only,sid){const ks=only||RAWS,got={};S.drift=S.drift||{fe:0,cu:0,ir:0,xc:0,au:0,nu:0};
+function driftTake(n,only,sid){const ks=only||RAWS,got={};S.drift=S.drift||rawZ();
   const pools=[S.drift,...(sid&&S.sectors[sid]?[S.sectors[sid].debris]:[]),...SECTOR_DEFS.filter(d=>d.kind==='void'&&d.id!==sid).map(d=>S.sectors[d.id].debris),...SECTOR_DEFS.filter(d=>d.kind!=='void'&&d.id!==sid).map(d=>S.sectors[d.id].debris)];let left=Math.round(n);
   for(const P of pools){if(left<=0)break;let tot=0;for(const k of ks)tot+=P[k]||0;if(tot<=0)continue;const want=Math.min(left,tot);for(const k of ks){const m=Math.min(P[k]||0,Math.round(want*(P[k]||0)/tot),left);if(m>0){P[k]-=m;got[k]=(got[k]||0)+m;left-=m}}}return got}
 function partsFrom(o){let g=0;while(g++<400){if(haveIn(ITEMS.coil.recipe,[o])&&Math.random()<.35){takeFrom(ITEMS.coil.recipe,[o]);inv.add(o,'coil',1);continue}if((o.fe||0)>=3&&Math.random()<.6){takeFrom({fe:3},[o]);inv.add(o,'plate',1);continue}if((o.cu||0)>=3){takeFrom({cu:3},[o]);inv.add(o,'wire',1);continue}if((o.fe||0)>=3){takeFrom({fe:3},[o]);inv.add(o,'plate',1);continue}break}return o}
@@ -1000,7 +1000,7 @@ function subBayOK(E,quiet){const t=E&&E.tok;if(!t||!subOff(t,'bay'))return true;
 // a depot's garrison counts only working modules
 {const o=garrison;garrison=function(R){const g=o.apply(this,arguments);if(!R||!R.sub||R.kind!=='depot'||R.fwd||g>=99)return g;const d=devOf(R);let m=0;if((d.def||0)>=2&&subTurDown(R)*2>=subTurN(R))m++;if((d.hangar||0)>=2&&subOff(R,'bay'))m++;return Math.max(1,g-m)}}
 // ---- repair, every strategic tick (10 s): out of combat for 30 s
-function subBurn(src,need){for(const k in need)if((src[k]||0)<need[k])return false;for(const k in need)inv.take(src,k,need[k]);const v=invVec(need);S.drift=S.drift||{fe:0,cu:0,ir:0,xc:0,au:0,nu:0};for(const k of RAWS)S.drift[k]=(S.drift[k]||0)+v[k];return true}
+function subBurn(src,need){for(const k in need)if((src[k]||0)<need[k])return false;for(const k in need)inv.take(src,k,need[k]);const v=invVec(need);S.drift=S.drift||rawZ();for(const k of RAWS)S.drift[k]=(S.drift[k]||0)+v[k];return true}
 function subRepTick(){
   for(const t of S.frigates||[]){if(!t.sub)continue;if(!subIsCap(t)||t.hull<=0){delete t.sub;continue}if(isCar(t)&&subOff(t,'bay')&&t.fab&&!t.fab.assault)t.fab.until=Math.max(t.fab.until,S.T+11);
     const E=t.live&&frigEnt(t),w=WORLDS[t.sector];if(S.T-(t.subHit||-99)<SUBT.calm||(E&&w&&E.lastHit!==undefined&&w.t-E.lastHit<SUBT.calm))continue;

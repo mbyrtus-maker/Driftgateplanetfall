@@ -66,7 +66,10 @@ const d3=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z);
 function rdir(flat){let x,y,z,l;do{x=rnd(-1,1);y=rnd(-1,1);z=rnd(-1,1);l=x*x+y*y+z*z}while(l>1||l<.02);y*=flat===undefined?1:flat;l=Math.hypot(x,y,z);return{x:x/l,y:y/l,z:z/l}}
 
 // ============================================================ items & recipes
-const RAWS=['fe','cu','ir','xc','au','nu'];
+// Planetfall stage 2: the five gases are raw resources too (they come only from gas giants), so RAWS carries them; ORES are the six
+// ores the asteroid fields hold
+const ORES=['fe','cu','ir','xc','au','nu'],GASES=['hy','nt','kr','sv','hl'],RAWS=[...ORES,...GASES];
+function rawZ(){const o={};for(const e of RAWS)o[e]=0;return o}
 const ITEMS={
   fe:{name:'Ferrite',base:6,col:'#bba98d'},
   cu:{name:'Cuprite',base:7,col:'#e48a5a'},
@@ -74,6 +77,11 @@ const ITEMS={
   xc:{name:'Xenocrystal',base:40,col:'#c99cff'},
   au:{name:'Aurorite',base:70,col:'#6ff2cf'},
   nu:{name:'Vantium',base:30,col:'#c6f25a'},
+  hy:{name:'Hydrane',base:10,col:'#ffb070',gas:1},
+  nt:{name:'Nitrel',base:12,col:'#8fd8ff',gas:1},
+  kr:{name:'Kryon',base:26,col:'#e2a8ff',gas:1},
+  sv:{name:'Solvene',base:22,col:'#b8f08a',gas:1},
+  hl:{name:'Helion',base:55,col:'#fff09a',gas:1},
   plate:{name:'Alloy Plate',recipe:{fe:3},col:'#d6ccb4'},
   wire:{name:'Conduit',recipe:{cu:3},col:'#f2a070'},
   coil:{name:'Flux Coil',recipe:{wire:2,ir:2},col:'#acd6ff'},
@@ -93,6 +101,13 @@ const ITEMS={
   // made only by the Freeport Compact, from goods traders sell it, and bought only at a freeport
   matrix:{name:'Calibration Matrix',recipe:{wire:2,coil:1,xc:1},fp:true,col:'#7fe3ff'},   // every grade 3 upgrade
   seal:{name:'Compact Seal',recipe:{plate:4,coil:2,xc:2},fp:true,col:'#ffb36b'},          // every capital build: shipyard 2, carrier 3, escort 1
+  // gas components (Planetfall stage 2): every grade 2 and higher upgrade takes one
+  fcell:{name:'Fuel Cell',recipe:{hy:3,plate:1},col:'#ffb070'},        // drives and reactors
+  cpack:{name:'Coolant Pack',recipe:{nt:3,wire:1},col:'#8fd8ff'},      // fire control, blast rigs, weapon parts
+  pcell:{name:'Plasma Cell',recipe:{kr:2,xc:1},col:'#e2a8ff'},         // shield emitters
+  catal:{name:'Catalyst',recipe:{sv:2,ir:2},col:'#b8f08a'},            // every grade 4 and 5 upgrade
+  fcore:{name:'Fusion Core',recipe:{hl:2,au:1,coil:1},col:'#fff09a'},  // every grade 5 upgrade
+  rigkit:{name:'Rig Kit',recipe:{frame:1,plate:20,coil:6},col:'#d8c090'},   // a planetary extractor, packed (180 t: a Heavy Hauler's load)
 };
 const FP_ONLY=new Set(['matrix','seal']);
 
@@ -142,16 +157,16 @@ const VARIANTS={
 };
 const VAR_BY_SLOT={};for(const id in VARIANTS){const V=VARIANTS[id];V.id=id;V.recipe=V.recipe||VAR_RECIPE;(VAR_BY_SLOT[V.slot]=VAR_BY_SLOT[V.slot]||[]).push(id);
   ITEMS['v_'+id]={name:V.name,recipe:V.recipe,col:'#9fe0c8',variant:id}}
-const ITEM_ORDER=['fe','cu','ir','xc','au','nu','plate','wire','coil','lattice','core','matrix','seal','beacon','missile','torpedo','swarm','drone','frame','keel'];for(const id in VARIANTS)ITEM_ORDER.push('v_'+id);
+const ITEM_ORDER=['fe','cu','ir','xc','au','nu','hy','nt','kr','sv','hl','plate','wire','coil','lattice','core','matrix','seal','fcell','cpack','pcell','catal','fcore','rigkit','beacon','missile','torpedo','swarm','drone','frame','keel'];for(const id in VARIANTS)ITEM_ORDER.push('v_'+id);
 // missiles, torpedoes and swarm pods are magazines on a cooldown now: no one buys, sells or fabricates them on the market
 const MUNITIONS=new Set(['missile','torpedo','swarm']);
-const CRAFTABLE=['plate','wire','coil','lattice','core','beacon','missile','torpedo','swarm','tune','frame','keel'];
+const CRAFTABLE=['plate','wire','coil','lattice','core','beacon','missile','torpedo','swarm','tune','frame','keel','fcell','cpack','pcell','catal','fcore','rigkit'];
 const COMP={},DEPTH={};
-function comp(id){if(COMP[id])return COMP[id];const v={fe:0,cu:0,ir:0,xc:0,au:0,nu:0};if(RAWS.includes(id))v[id]=1;else{const r=ITEMS[id].recipe;for(const k in r){const c=comp(k);for(const e of RAWS)v[e]+=c[e]*r[k]}}return COMP[id]=v}
+function comp(id){if(COMP[id])return COMP[id];const v=rawZ();if(RAWS.includes(id))v[id]=1;else{const r=ITEMS[id].recipe;for(const k in r){const c=comp(k);for(const e of RAWS)v[e]+=c[e]*r[k]}}return COMP[id]=v}
 function depth(id){if(id in DEPTH)return DEPTH[id];if(RAWS.includes(id))return DEPTH[id]=0;let d=0;for(const k in ITEMS[id].recipe)d=Math.max(d,depth(k));return DEPTH[id]=d+1}
-function mass(id){const c=comp(id);return c.fe+c.cu+c.ir+c.xc+c.au+c.nu}
+function mass(id){const c=comp(id);let m=0;for(const e of RAWS)m+=c[e];return m}
 function baseValue(id){const c=comp(id);let v=0;for(const e of RAWS)v+=c[e]*ITEMS[e].base;return Math.round(v*(1+.12*depth(id)))}
-function invVec(o,out){out=out||{fe:0,cu:0,ir:0,xc:0,au:0,nu:0};for(const k in o){const c=comp(k);for(const e of RAWS)out[e]+=c[e]*o[k]}return out}
+function invVec(o,out){out=out||rawZ();for(const k in o){const c=comp(k);for(const e of RAWS)out[e]+=c[e]*o[k]}return out}
 function invMass(o){let m=0;for(const k in o)m+=mass(k)*o[k];return m}
 function invValue(o){let v=0;for(const k in o)v+=baseValue(k)*o[k];return v}
 const SLOTS=[
@@ -161,7 +176,10 @@ const SLOTS=[
 ];
 const SLOT={};SLOTS.forEach(s=>SLOT[s.id]=s);
 const UPG={2:{plate:2,wire:2},3:{plate:2,coil:2},4:{coil:2,lattice:2},5:{lattice:1,core:2}};
-function upgRecipe(slot,t){const r={...UPG[t]};if(t>=3)r.matrix=1;if((slot==='armor'||slot==='cargo')&&r.wire){r.plate+=r.wire;delete r.wire}if((slot==='weapon'||slot==='power')&&t===3){r.coil=3;r.plate=1}return r}
+function upgRecipe(slot,t){const r={...UPG[t]};if(t>=3)r.matrix=1;if((slot==='armor'||slot==='cargo')&&r.wire){r.plate+=r.wire;delete r.wire}if((slot==='weapon'||slot==='power')&&t===3){r.coil=3;r.plate=1}gasUp(r,UPG_GAS[slot],t);return r}
+// gas in upgrades (Planetfall stage 2): from grade 2 a system takes its own gas component; grade 4 and 5 add a Catalyst, grade 5 a Fusion Core
+const UPG_GAS={engine:'fcell',power:'fcell',shield:'pcell',weapon:'cpack',drill:'cpack'};
+function gasUp(r,k,t){if(!k||t<2)return r;r[k]=(r[k]||0)+1;if(t>=4)r.catal=(r.catal||0)+1;if(t>=5)r.fcore=(r.fcore||0)+1;return r}
 function compInv(slot,t){const o={...SLOT[slot].base};for(let k=2;k<=t;k++){const r=upgRecipe(slot,k);for(const i in r)o[i]=(o[i]||0)+r[i]}return o}
 function fortRecipe(L){const r={plate:3*L,wire:2*L};if(L>=3)r.coil=2*(L-2);if(L>=5)r.lattice=2;return r}
 

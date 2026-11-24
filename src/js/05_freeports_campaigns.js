@@ -241,16 +241,16 @@ function devTick(){const T=S.T;for(const f of[...FAC_IDS,'neutral']){const A=S.a
 // ---- life support: every station burns supplies each cycle (more crew, more modules, more burn). What it burns is recycled
 // into the outer drift, and the drift seeds fresh asteroids into depleted systems, so the economy still balances exactly.
 const LS_RATE={core:.8,free:.7,depot:.5,hive:.6};
-function lifeTick(){S.drift=S.drift||{fe:0,cu:0,ir:0,xc:0,au:0,nu:0};const D=S.drift;
+function lifeTick(){S.drift=S.drift||rawZ();const D=S.drift;
   for(const id in S.stations){const R=S.stations[id],d=devOf(R),need=(R.kind==='hive'?1:Math.max(1,d.life))*(LS_RATE[R.kind]||1)*(1+.12*devUsed(R));R.ls=(R.ls||0)+need;
     const src=storeOf(R);if(!src)continue;let short=false;
     while(R.ls>=1){const cyc=(R.lsN=(R.lsN||0)+1)%4,k=cyc===3?'ir':cyc%2?'cu':'fe',k2=k==='fe'?'cu':'fe';const got=inv.take(src,k,1)?k:inv.take(src,k2,1)?k2:null;if(!got){short=true;break}D[got]++;R.ls--}
     if(short){if(!R.starve||S.T-R.starve>120){if(R.owner==='player'||(!!S.player.sworn&&R.owner===S.player.sworn&&Math.random()<.2))feed(`${R.name} is short of ore for life support: its production and missile battery are offline until it's restocked.`,'warn')}R.starve=S.T;R.ls=Math.min(R.ls,3)}else R.starve=0}
   driftSeed()}
 function fieldMass(s){let m=0;for(const a of s.ast)if(!a.comet)m+=oreTotal(a);return m}
-function driftSeed(){const D=S.drift;let tot=0;for(const e of RAWS)tot+=D[e];if(tot<50)return;
+function driftSeed(){const D=S.drift;let tot=0;for(const e of ORES)tot+=D[e];if(tot<50)return;
   for(let n=0;n<2&&tot>=50;n++){const c=[];for(const d of SECTOR_DEFS){if(d.kind==='hive')continue;const s=S.sectors[d.id];if(s.base0===undefined)s.base0=fieldMass(s);if(s.ast.length>=70)continue;const f=s.base0?fieldMass(s)/s.base0:1;c.push([d,Math.max(.05,1.1-f)])}
-    if(!c.length)return;const d=wpickArr(c),s=S.sectors[d.id],ores=Object.keys(d.ores).filter(e=>e!=='au'||d.kind==='deep');let k=wpick(Object.fromEntries(ores.map(e=>[e,d.ores[e]])));if(D[k]<30)k=RAWS.reduce((b,e)=>D[e]>D[b]?e:b,'fe');if(!oreHere(k,d.id))return;
+    if(!c.length)return;const d=wpickArr(c),s=S.sectors[d.id],ores=Object.keys(d.ores).filter(e=>e!=='au'||d.kind==='deep');let k=wpick(Object.fromEntries(ores.map(e=>[e,d.ores[e]])));if(D[k]<30)k=ORES.reduce((b,e)=>D[e]>D[b]?e:b,'fe');if(!oreHere(k,d.id))return;
     const m=Math.min(D[k],ri(40,90));if(m<20)return;D[k]-=m;tot-=m;s.ast.push({id:S.nextId++,...newAstPos(s),ore:{[k]:m},seed:ri(1,1e9),fresh:S.T});
     if(covered(d.id)&&S.T-(S.driftSaid||-999)>240){S.driftSaid=S.T;feed(`Survey: fresh drift rock has settled into ${d.name} (${m} t of ${ITEMS[k].name}).`,'info')}}}
 // ---- freeport requests: lucrative supply contracts, delivered only at that freeport
