@@ -230,3 +230,31 @@ for(const id in ITEMS){const G=ITEMS[id];if(!G||!G.base||!G.grade||!ITEMS[G.base
 // rigs and their convoys now draw on Alloy Plate and Conduit, the markets ran short, and half the makers' R&D projects stalled in
 // "materials" for hours; none reached grade 3 in twelve hours, where the build before planets had two)
 for(const k of['plate','wire','coil','vplate'])if(ITEMS[k])RD_CRAFT.add(k);
+// a lab short of components after making what it can from ore sends for them, to whichever power's warehouse or freeport has the most to
+// spare (balance, 24 Nov: neutral hosts often hold no copper ore at all, so even making Conduit stalled)
+function rdSupply(R,rc){const st=mkStock(R),srcs=[];for(const f of FAC_IDS)if(S.econ.stock[f])srcs.push(S.econ.stock[f]);try{for(const s of fpStores())if(s!==st)srcs.push(s)}catch(e){}
+  for(const k in rc){let need=rc[k]-(st[k]||0);if(need<=0)continue;for(const s of srcs.sort((a,b)=>(b[k]||0)-(a[k]||0))){const n=Math.min(need,Math.max(0,(s[k]||0)-need*2));if(n>0){inv.add(st,k,inv.take(s,k,n));need-=n}if(need<=0)break}}}
+{const o=rdCanMake;rdCanMake=function(st,rc,R){if(o.apply(this,arguments))return true;try{if(R&&S.T>=(R._rdSup||0)){R._rdSup=S.T+120;const tmp={...st};rdCraftFor(tmp,rc,R);const miss={};for(const k in rc)if((tmp[k]||0)<rc[k])miss[k]=rc[k];rdSupply(R,miss)}}catch(e){console.error(e)}return o.apply(this,arguments)}}
+// R&D materials that no single station can supply (the freight job needs one source with the whole recipe) used to park the project
+// for good; a job nobody delivers held it too. Now, after 25 minutes waiting (or straight away when no source exists), the lab sends
+// for the pieces itself (rdSupply) and, once they're on its host's shelf, takes them and moves on to trials. Otherwise it retries in
+// 10 minutes. (Balance, 24 Nov: the user wants a few lines at grade 3 within 4 to 6 hours.)
+function rdUnstick(){if(!rdOn()||NET.cl)return;for(const m in MAKERS){const c=ceOf(m);if(!c||c.dead||!c.rd)continue;const P=c.rd;if(P.stage!=='materials'||P.got)continue;
+  const parked=!P.mj&&(P.mjT||0)>S.T+1e5,old=P.mj&&S.T-(P.mjAt=P.mjAt||S.T)>1500;if(!parked&&!old)continue;const R=mkAtHome(m);if(!R)continue;const gid=rdGid(P.id,P.g),I=ITEMS[gid];if(!I)continue;
+  const st=mkStock(R),rc=I.recipe;rdCraftFor(st,rc,R);rdSupply(R,rc);rdCraftFor(st,rc,R);
+  if(haveIn(rc,[st])){takeFrom(rc,[st]);inv.addAll(P.proto=P.proto||{},rc);P.got=1;if(P.mj){try{const j=mfjAll().find(x=>x.id===P.mj);if(j)j.st='done'}catch(e){}}P.mj=null;P.mjAt=0;P.stage='trials';P.until=S.T+rnd(...RD.trial)}
+  else if(parked)P.mjT=S.T+600}}
+{const o=strategicTick;strategicTick=function(){const r=o.apply(this,arguments);try{if(S&&!S.training)rdUnstick()}catch(e){console.error(e)}return r}}
+// a test flight that never comes home no longer holds a project in trials for good: after 30 minutes the trials are called done
+// ambition: a maker with money to spare takes its best line up a grade once it has held its grade a while (grade 1 lines from
+// 40 minutes in, a grade 2 line after 50 minutes at grade 2), not only when the line is losing (the user wants grade 3 lines
+// within 4 to 6 hours)
+const RD_AMB={g1:2400,hold:3000,every:300};
+{const o=rdLaunch;rdLaunch=function(m){const c=ceOf(m),id=c&&c.rd&&c.rd.id;const r=o.apply(this,arguments);try{if(id){(c.gAt=c.gAt||{})[id]=S.T}}catch(e){}return r}}
+function rdAmbition(){if(!rdOn()||NET.cl)return;if(S.T<(S.rdAmbT||0))return;S.rdAmbT=S.T+RD_AMB.every;
+  for(const m in MAKERS){const c=ceOf(m);if(!c||c.dead||c.rd)continue;const P=c.rd;
+    if(P&&P.stage==='trials'&&P.until>S.T+1e5){if(S.T-(P.flyAt=P.flyAt||S.T)>1800)rdLaunch(m);continue}
+    const lines=(MK_LINE[m]||[]).filter(id=>ITEMS[id]&&(ITEMS[id].part||ITEMS[id].sys)&&ITEMS[id].part!=='land'&&ITEMS[id].part!=='claim');if(!lines.length)continue;
+    const cand=lines.map(id=>({id,g:rdLineG(m,id),t:(c.gAt&&c.gAt[id])||0})).filter(x=>x.g<5&&(x.g===1?S.T>=RD_AMB.g1:S.T-x.t>=RD_AMB.hold)).sort((a,b)=>b.g-a.g||a.t-b.t);
+    for(const x of cand){if(rdCan(m,x.g+1)&&rdStart(m,x.id,'ambition'))break}}}
+{const o=strategicTick;strategicTick=function(){const r=o.apply(this,arguments);try{if(S&&!S.training){rdAmbition();for(const m in MAKERS){const c=ceOf(m),P=c&&c.rd;if(P&&P.stage==='trials'&&P.until>S.T+1e5&&S.T-(P.flyAt=P.flyAt||S.T)>1800)rdLaunch(m)}}}catch(e){console.error(e)}return r}}

@@ -42,10 +42,10 @@ async def main():
     print('player colony',await ev("""(()=>{const sid=Object.keys(PLANETS).find(s=>pfSolid(s)&&!coOf(s));let c;devLedger(()=>{c=coMake('player',sid,14,1,{food:40,plate:20,med:10})});for(let i=0;i<360;i++){S.T+=10;pwTroopTick(c)}return JSON.stringify({sid,tr:c.troops})})()"""))
     tgt=await ev("""(()=>{const c=S.cols.find(c=>FAC_IDS.includes(c.owner)&&!(S.pw[c.sid]&&S.pw[c.sid].war));return c.sid})()""")
     print('attack gate of',tgt,await ev(f"""(()=>{{const P=S.player;P.troops=6;exitSector();P.sector='{tgt}';enterSector('{tgt}');const g=pfGeo(W.sid),e=W.player;e.x=g.ring.x+g.n.x*900;e.y=g.ring.y+g.n.y*900;e.z=g.ring.z+g.n.z*900;e.vx=e.vy=e.vz=0;
-      const w=pwOf(W.sid);for(let i=0;i<60;i++){{W.shots.push({{x:g.ring.x+g.n.x*120+g.u.x*600,y:g.ring.y+g.n.y*120+(g.u?g.u.y:0)*600,z:g.ring.z+g.n.z*120+(g.u?g.u.z:0)*600,vx:-g.n.x*2000,vy:-g.n.y*2000,vz:-g.n.z*2000,dmg:40,side:'player',src:e,ttl:1}});shotsUpdate(.05)}}
+      const w=pwOf(W.sid);for(let i=0;i<60;i++){{W.shots.push({{x:g.ring.x+g.n.x*120+g.u.x*600,y:g.ring.y+g.n.y*120+(g.u?g.u.y:0)*600,z:g.ring.z+g.n.z*120+(g.u?g.u.z:0)*600,vx:-g.n.x*2000,vy:-g.n.y*2000,vz:-g.n.z*2000,dmg:40,side:'player',src:e,ttl:1,col:'#ffcc66'}});shotsUpdate(.05)}}
       return JSON.stringify({{hp:Math.round(w.hp),max:w.max,war:w.war&&w.war.att,stand:P.stand}})}})()""") if False else 'skipped geometry test')
     print('gate shots',await ev(f"""(()=>{{const P=S.player,e=W.player;P.troops=6;exitSector();P.sector='{tgt}';enterSector('{tgt}');const g=pfGeo(W.sid),w=pwOf(W.sid),ux=-g.n.z,uz=g.n.x,ul=hyp(ux,uz)||1;let hits=0;const h0=w.hp;
-      for(let i=0;i<40;i++){{const px=g.ring.x+ux/ul*600+g.n.x*150,py=g.ring.y+g.n.y*150,pz=g.ring.z+uz/ul*600+g.n.z*150;W.shots.push({{x:px,y:py,z:pz,vx:-g.n.x*3000,vy:-g.n.y*3000,vz:-g.n.z*3000,dmg:60,side:'player',src:e,ttl:1}});const n=W.shots.length;shotsUpdate(.05);if(W.shots.length<n)hits++}}
+      for(let i=0;i<40;i++){{const px=g.ring.x+ux/ul*600+g.n.x*150,py=g.ring.y+g.n.y*150,pz=g.ring.z+uz/ul*600+g.n.z*150;W.shots.push({{x:px,y:py,z:pz,vx:-g.n.x*3000,vy:-g.n.y*3000,vz:-g.n.z*3000,dmg:60,side:'player',src:e,ttl:1,col:'#ffcc66'}});const n=W.shots.length;shotsUpdate(.05);if(W.shots.length<n)hits++}}
       return JSON.stringify({{hits,hp:[Math.round(h0),Math.round(w.hp)],war:w.war&&[w.war.att,w.war.ph]}})}})()"""))
     print('storm',await ev(f"""(()=>{{const w=pwOf(W.sid),g=pfGeo(W.sid),e=W.player;w.hp=w.max*.3;e.x=g.ring.x+g.n.x*800;e.y=g.ring.y+g.n.y*800;e.z=g.ring.z+g.n.z*800;const r=pwKey();return JSON.stringify({{r,holder:w.holder,ph:w.war&&w.war.ph,troops:S.player.troops,z:w.war&&w.war.z.map(z=>[z.a,+z.d.toFixed(1)])}})}})()"""))
     await W(.5);await pg.screenshot(path=OUT+'/pw_gate.png')
@@ -61,7 +61,7 @@ async def main():
     await W(8);print('  targets',await ev("JSON.stringify((W.pwT||[]).map(t=>[t.ty,t.hp,t.zone]))"))
     await pg.screenshot(path=OUT+'/pw_targets.png')
     print('  kill them',await ev("""(()=>{const P=S.player,e=W.player;let n=0;window._dbg=[];for(let k=0;k<40&&P.pwm;k++){pwTargets();const t=(W.pwT||[]).find(t=>t.hp>0);if(!t){W.pwSp=0;continue}const sx=t.x+60,sy=t.y+t.r*.5+10,sz=t.z;const d=hyp(t.x-sx,t.y+t.r*.5-sy,t.z-sz);
-      for(let j=0;j<12&&t.hp>0;j++){W.shots.push({x:sx,y:sy,z:sz,vx:(t.x-sx)/d*2500,vy:(t.y+t.r*.5-sy)/d*2500,vz:(t.z-sz)/d*2500,dmg:40,side:'player',src:e,ttl:1});shotsUpdate(.05)}if(t.hp<=0)n++;W.pwSp=0}return JSON.stringify({killed:n,pwm:P.pwm,cr:P.credits})})()"""))
+      for(let j=0;j<12&&t.hp>0;j++){W.shots.push({x:sx,y:sy,z:sz,vx:(t.x-sx)/d*2500,vy:(t.y+t.r*.5-sy)/d*2500,vz:(t.z-sz)/d*2500,dmg:40,side:'player',src:e,ttl:1,col:'#ffcc66'});shotsUpdate(.05)}if(t.hp<=0)n++;W.pwSp=0}return JSON.stringify({killed:n,pwm:P.pwm,cr:P.credits})})()"""))
     print('  ledger',await ev(LED))
     await ev("clearInterval(window._PI);1")
     print('errors',len(errs));[print(' ',e) for e in errs[:12]]

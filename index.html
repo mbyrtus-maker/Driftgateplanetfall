@@ -19022,6 +19022,34 @@ for(const id in ITEMS){const G=ITEMS[id];if(!G||!G.base||!G.grade||!ITEMS[G.base
 // rigs and their convoys now draw on Alloy Plate and Conduit, the markets ran short, and half the makers' R&D projects stalled in
 // "materials" for hours; none reached grade 3 in twelve hours, where the build before planets had two)
 for(const k of['plate','wire','coil','vplate'])if(ITEMS[k])RD_CRAFT.add(k);
+// a lab short of components after making what it can from ore sends for them, to whichever power's warehouse or freeport has the most to
+// spare (balance, 24 Nov: neutral hosts often hold no copper ore at all, so even making Conduit stalled)
+function rdSupply(R,rc){const st=mkStock(R),srcs=[];for(const f of FAC_IDS)if(S.econ.stock[f])srcs.push(S.econ.stock[f]);try{for(const s of fpStores())if(s!==st)srcs.push(s)}catch(e){}
+  for(const k in rc){let need=rc[k]-(st[k]||0);if(need<=0)continue;for(const s of srcs.sort((a,b)=>(b[k]||0)-(a[k]||0))){const n=Math.min(need,Math.max(0,(s[k]||0)-need*2));if(n>0){inv.add(st,k,inv.take(s,k,n));need-=n}if(need<=0)break}}}
+{const o=rdCanMake;rdCanMake=function(st,rc,R){if(o.apply(this,arguments))return true;try{if(R&&S.T>=(R._rdSup||0)){R._rdSup=S.T+120;const tmp={...st};rdCraftFor(tmp,rc,R);const miss={};for(const k in rc)if((tmp[k]||0)<rc[k])miss[k]=rc[k];rdSupply(R,miss)}}catch(e){console.error(e)}return o.apply(this,arguments)}}
+// R&D materials that no single station can supply (the freight job needs one source with the whole recipe) used to park the project
+// for good; a job nobody delivers held it too. Now, after 25 minutes waiting (or straight away when no source exists), the lab sends
+// for the pieces itself (rdSupply) and, once they're on its host's shelf, takes them and moves on to trials. Otherwise it retries in
+// 10 minutes. (Balance, 24 Nov: the user wants a few lines at grade 3 within 4 to 6 hours.)
+function rdUnstick(){if(!rdOn()||NET.cl)return;for(const m in MAKERS){const c=ceOf(m);if(!c||c.dead||!c.rd)continue;const P=c.rd;if(P.stage!=='materials'||P.got)continue;
+  const parked=!P.mj&&(P.mjT||0)>S.T+1e5,old=P.mj&&S.T-(P.mjAt=P.mjAt||S.T)>1500;if(!parked&&!old)continue;const R=mkAtHome(m);if(!R)continue;const gid=rdGid(P.id,P.g),I=ITEMS[gid];if(!I)continue;
+  const st=mkStock(R),rc=I.recipe;rdCraftFor(st,rc,R);rdSupply(R,rc);rdCraftFor(st,rc,R);
+  if(haveIn(rc,[st])){takeFrom(rc,[st]);inv.addAll(P.proto=P.proto||{},rc);P.got=1;if(P.mj){try{const j=mfjAll().find(x=>x.id===P.mj);if(j)j.st='done'}catch(e){}}P.mj=null;P.mjAt=0;P.stage='trials';P.until=S.T+rnd(...RD.trial)}
+  else if(parked)P.mjT=S.T+600}}
+{const o=strategicTick;strategicTick=function(){const r=o.apply(this,arguments);try{if(S&&!S.training)rdUnstick()}catch(e){console.error(e)}return r}}
+// a test flight that never comes home no longer holds a project in trials for good: after 30 minutes the trials are called done
+// ambition: a maker with money to spare takes its best line up a grade once it has held its grade a while (grade 1 lines from
+// 40 minutes in, a grade 2 line after 50 minutes at grade 2), not only when the line is losing (the user wants grade 3 lines
+// within 4 to 6 hours)
+const RD_AMB={g1:2400,hold:3000,every:300};
+{const o=rdLaunch;rdLaunch=function(m){const c=ceOf(m),id=c&&c.rd&&c.rd.id;const r=o.apply(this,arguments);try{if(id){(c.gAt=c.gAt||{})[id]=S.T}}catch(e){}return r}}
+function rdAmbition(){if(!rdOn()||NET.cl)return;if(S.T<(S.rdAmbT||0))return;S.rdAmbT=S.T+RD_AMB.every;
+  for(const m in MAKERS){const c=ceOf(m);if(!c||c.dead||c.rd)continue;const P=c.rd;
+    if(P&&P.stage==='trials'&&P.until>S.T+1e5){if(S.T-(P.flyAt=P.flyAt||S.T)>1800)rdLaunch(m);continue}
+    const lines=(MK_LINE[m]||[]).filter(id=>ITEMS[id]&&(ITEMS[id].part||ITEMS[id].sys)&&ITEMS[id].part!=='land'&&ITEMS[id].part!=='claim');if(!lines.length)continue;
+    const cand=lines.map(id=>({id,g:rdLineG(m,id),t:(c.gAt&&c.gAt[id])||0})).filter(x=>x.g<5&&(x.g===1?S.T>=RD_AMB.g1:S.T-x.t>=RD_AMB.hold)).sort((a,b)=>b.g-a.g||a.t-b.t);
+    for(const x of cand){if(rdCan(m,x.g+1)&&rdStart(m,x.id,'ambition'))break}}}
+{const o=strategicTick;strategicTick=function(){const r=o.apply(this,arguments);try{if(S&&!S.training){rdAmbition();for(const m in MAKERS){const c=ceOf(m),P=c&&c.rd;if(P&&P.stage==='trials'&&P.until>S.T+1e5&&S.T-(P.flyAt=P.flyAt||S.T)>1800)rdLaunch(m)}}}catch(e){console.error(e)}return r}}
 
 // ---- the rigs' looks: an ore platform on caisson legs (land or sea) and a gas platform under three lift bags
 // Replaces prRigMesh by assignment. Origin at the rig's base, y up, drawn at scale 1.6.
@@ -19840,7 +19868,7 @@ const PAD_TXT={port:'The spaceport: the colony\'s needs, its supply route and it
 //    destroyed costs that side a company there. AA batteries shoot back.
 //  - A planet system whose station and colony one side holds counts as one and a half systems toward that side's total.
 const PW={hp:[900,1600,2500,3600],dark:1200,storm:.4,siege:.002,regen:.004,zoneR:[.0,.35,.4,.45],gar:[3,4,6,8],tr:[0,1.5,3,5],trPop:.05,trCap:40,
-  rebU:.75,rebT:600,loss:.005,eat:{food:.6,med:.12},bombK:.3,cool:1800,maxT:6,spawnR:420,aaR:1700,aaDmg:16,buy:260,jobPay:340,stormN:2,deployR:700};
+  rebU:.75,rebT:600,loss:.005,eat:{food:.6,med:.12},bombK:.3,cool:1800,maxT:6,spawnR:420,aaR:1700,aaDmg:16,buy:260,jobPay:450,jobBase:1000,stormN:2,deployR:700};
 function pwOf(sid){if(!PLANETS[sid])return null;S.pw=S.pw||{};let w=S.pw[sid];if(!w){const c=coOf(sid),mx=PW.hp[c?c.stage:0];w=S.pw[sid]={hp:mx,max:mx,dark:0,holder:null,war:null,cool:0}}return w}
 function pwDark(sid){const w=S.pw&&S.pw[sid];return!!(w&&w.dark>S.T)}
 function pwSideName(s){return s==='rebels'?'the rebels':s==='player'?'you':sideName(s)}
@@ -19961,7 +19989,7 @@ function pwTroopAct(a){const P=S.player,c=coById(P.colId);if(!c)return;const cap
 // ---- air support jobs
 function pwJobsFor(c){const out=[];if(!c)return out;for(const sid in S.pw||{}){const w=S.pw[sid],W2=w.war;if(!W2||W2.ph!=='ground')continue;const col=coOf(sid);if(!col)continue;
   const sides=[];if(c.owner===W2.att&&c.contracts)sides.push(W2.att);if(c.owner===W2.def&&c.contracts)sides.push(W2.def);if(W2.att==='rebels'&&(c.owner==='neutral'||c.owner==='pirate'||c.haven))sides.push('rebels');
-  for(const side of sides){const foe=side===W2.att?W2.def:W2.att,need=4+col.stage*2;out.push({sid,side,foe,need,pay:PW.jobPay*need,col})}}return out}
+  for(const side of sides){if(side==='player'||W2.att==='player'||W2.def==='player')continue;const foe=side===W2.att?W2.def:W2.att,need=4+col.stage*2;out.push({sid,side,foe,need,pay:PW.jobBase+PW.jobPay*need,col})}}return out}
 {const o=jobsList;jobsList=function(c,P,srcs,hasOrders,hasMis){const out=o.apply(this,arguments);try{for(const j of pwJobsFor(c)){const hop=HOP[P.sector]&&HOP[P.sector][j.sid]!=null?HOP[P.sector][j.sid]:0,on=P.pwm&&P.pwm.sid===j.sid&&P.pwm.side===j.side;
   out.push({id:'pw:'+j.sid+':'+j.side,by:j.side==='rebels'?'neutral':j.side,sid:j.sid,ty:'fight',title:`Air support over ${esc(PLANETS[j.sid].name)}: destroy ${j.need} ${esc(pwSideName(j.foe))} ground targets`,sub:`for ${esc(pwSideName(j.side))} · ${esc(j.col.name)} · ground war`,hops:hop,where:hop?`${hop} jump${hop>1?'s':''}`:'here',payN:j.pay,pay:`${fmt(j.pay)} cr`,
     btn:on?['croute',j.sid,'Set course']:['pwjob',j.sid+':'+j.side,'Take the job'],detail:()=>`<p class="note" style="margin:0 0 8px">${esc(pwSideName(j.side))} wants the ${esc(pwSideName(j.foe))} ground forces at ${esc(j.col.name)} hit from the air: AA batteries, armour and bunkers at the drop zones. Each one you destroy costs them a company there. AA batteries fire back.${FAC_IDS.includes(j.foe)?` ${esc(sideName(j.foe))} will treat you as hostile while the job runs.`:''} Paid on the last kill. One hour.</p>${pwWarHtml(j.col,S.pw[j.sid])}`})}}catch(e){console.error(e)}return out}}
@@ -20024,7 +20052,7 @@ const PF_GATE_TINT0=[...PF_GATE_TINT];
 //    for eight seconds. Win and the station or depot flies your sworn power's flag, the outpost is yours (or your power's), the
 //    capital ship is taken as a prize and scuttled (prize money). Lose and the companies are lost.
 //  - Colonies: land beside a drop zone and press F, as before.
-const ASB={hauls:['courier','freighter','bulker'],per:12,gradeK:.25,relV:80,fight:8,gar:{core:12,depot:6,outpost:4,frigate:5},prize:1800,alertGap:60};
+const ASB={hauls:['courier','freighter','bulker'],per:12,gradeK:.25,relV:80,fight:8,gar:{core:12,depot:6,outpost:4,frigate:5},prize:4000,pay:{core:6000,depot:3000,outpost:1500},alertGap:60};
 UTIL.abay={name:'Assault Bay',desc:'Haulers only: a troop deck in the hold. Carries about a company per 12 t of hold (a quarter more each grade), to storm gates, board stations, depots, outposts and crippled capital ships, and land at colony drop zones.'};
 PART.abay='pt_abay';PART_RC.abay={plate:6,wire:3,coil:1};PART_COL.abay='#ff9a6b';ITEMS.pt_abay={name:UTIL.abay.name,recipe:PART_RC.abay,col:PART_COL.abay,part:'abay'};ITEM_ORDER.push('pt_abay');CRAFTABLE.push('pt_abay');try{BR_PLAIN.push('abay')}catch(e){}
 function asbHauler(P){return ASB.hauls.includes((P||S.player).cls)}
@@ -20053,10 +20081,10 @@ function asbTick(){const B=W&&W.asb;if(!B)return;const t=B.t,p=W.player;if(Math.
   for(let i=0;i<40&&A>0&&G>0;i++){const a=A,g=G;A-=g*.3*(.6+Math.random()*.8);G-=a*.3*(.6+Math.random()*.8)}
   if(G>0){feed(`✕ The boarding of ${t.name} failed: your ${B.n} compan${B.n===1?'y':'ies'} were lost.`,'bad');return}
   const left=Math.max(0,Math.floor(A));
-  if(t.k==='frigate'){const e=t.e;P.credits+=ASB.prize;try{damageShip(e,e.hull+e.shield+1e5,'player',e,'kinetic')}catch(err){}feed(`✓ Your troops took ${t.name}: a prize crew scuttled her. Prize money ${fmt(ASB.prize)} cr.`,'good');P.troops=Math.min(pwCap(),left);return}
-  if(t.k==='outpost'){const o=t.e.o,prev=o.owner;capture(o,P.sworn||'player');if(FAC_IDS.includes(prev))standHit(P,prev,40,'outpost');feed(`✓ Your troops took ${o.name}${P.sworn?' for '+sideName(P.sworn):''}.`,'good');return}
+  if(t.k==='frigate'){const e=t.e,T=S.econ.treasury,payer=P.sworn||'neutral',prize=Math.min(ASB.prize,T[payer]||0);T[payer]-=prize;P.credits+=prize;try{damageShip(e,e.hull+e.shield+1e5,'player',e,'kinetic')}catch(err){}feed(`✓ Your troops took ${t.name}: a prize crew scuttled her. Prize money ${fmt(prize)} cr${P.sworn?' from '+sideName(P.sworn):' from the Compact prize court'}.`,'good');P.troops=Math.min(pwCap(),left);return}
+  if(t.k==='outpost'){const o=t.e.o,prev=o.owner;capture(o,P.sworn||'player');if(P.sworn){const T=S.econ.treasury,q=Math.min(ASB.pay.outpost,T[P.sworn]||0);T[P.sworn]-=q;P.credits+=q;if(q)feed(`${sideName(P.sworn)} paid ${fmt(q)} cr for the outpost.`,'good')}if(FAC_IDS.includes(prev))standHit(P,prev,40,'outpost');feed(`✓ Your troops took ${o.name}${P.sworn?' for '+sideName(P.sworn):''}.`,'good');return}
   const R=t.e.rec,prev=R.owner;if(R.was&&!P.sworn){fallRetake(R,P);feed(`✓ Your troops retook your ${R.pst?'station':'depot'} in ${DEF[R.sid].name}.`,'good');return}
-  captureDepot(R.sid,P.sworn);if(FAC_IDS.includes(prev))standHit(P,prev,60,'station');standWork(P,P.sworn,15,'station taken');feed(`✓ Your troops took ${R.name} for ${sideName(P.sworn)}.`,'good')}
+  captureDepot(R.sid,P.sworn);{const T=S.econ.treasury,q=Math.min(ASB.pay[t.k]||0,T[P.sworn]||0);T[P.sworn]-=q;P.credits+=q;if(q)feed(`${sideName(P.sworn)} paid ${fmt(q)} cr for the ${t.k==='core'?'station':'depot'}.`,'good')}if(FAC_IDS.includes(prev))standHit(P,prev,60,'station');standWork(P,P.sworn,15,'station taken');feed(`✓ Your troops took ${R.name} for ${sideName(P.sworn)}.`,'good')}
 {const o=pwKey;pwKey=function(){try{if(asbKey())return true}catch(e){console.error(e)}return o.apply(this,arguments)}}
 {const o=playerUpdate;playerUpdate=function(dt){const r=o.apply(this,arguments);try{if(W&&W.player&&!NET.cl){W.asbA=(W.asbA||0)+dt;if(W.asbA>1){W.asbA=0;asbAlertTick()}asbTick()}}catch(e){console.error(e)}return r}}
 // the F key in any space sector (the planets' key handler covers only planet systems)
@@ -20089,7 +20117,7 @@ addEventListener('keydown',e=>{try{if(e.repeat||!S||!W||!W.player)return;const t
 //  - A hidden market buys contraband and stolen goods and sells supplies; when the colony runs short it buys from the hidden
 //    market at two and a half times the price, which keeps a blockaded colony alive but drains its owner and raises unrest.
 const CRP={siege:.006,grow:.0005,jungle:2,wither:.0015,nestHp:420,nestK:.05,nests:14,reach:1.15,unrest:.006,meds:2,raze:.85,
-  hm:{pay:950,minD:2500,buy:2.5,dockR:420,stock:{food:30,med:12,fcell:6},refill:.15}};
+  hm:{pay:2200,minD:2500,buy:2.5,dockR:420,stock:{food:30,med:12,fcell:6},refill:.15}};
 function crpOf(sid){const w=pwOf(sid);if(!w)return null;return w}
 function crpR(w){return Math.sqrt(Math.max(0,w.creep||0))*PF.HALF*1.25}
 function crpBroodHolds(sid){try{return sectorOwner(sid)==='brood'}catch(e){return false}}

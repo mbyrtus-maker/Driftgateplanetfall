@@ -25,7 +25,7 @@
 //    destroyed costs that side a company there. AA batteries shoot back.
 //  - A planet system whose station and colony one side holds counts as one and a half systems toward that side's total.
 const PW={hp:[900,1600,2500,3600],dark:1200,storm:.4,siege:.002,regen:.004,zoneR:[.0,.35,.4,.45],gar:[3,4,6,8],tr:[0,1.5,3,5],trPop:.05,trCap:40,
-  rebU:.75,rebT:600,loss:.005,eat:{food:.6,med:.12},bombK:.3,cool:1800,maxT:6,spawnR:420,aaR:1700,aaDmg:16,buy:260,jobPay:340,stormN:2,deployR:700};
+  rebU:.75,rebT:600,loss:.005,eat:{food:.6,med:.12},bombK:.3,cool:1800,maxT:6,spawnR:420,aaR:1700,aaDmg:16,buy:260,jobPay:450,jobBase:1000,stormN:2,deployR:700};
 function pwOf(sid){if(!PLANETS[sid])return null;S.pw=S.pw||{};let w=S.pw[sid];if(!w){const c=coOf(sid),mx=PW.hp[c?c.stage:0];w=S.pw[sid]={hp:mx,max:mx,dark:0,holder:null,war:null,cool:0}}return w}
 function pwDark(sid){const w=S.pw&&S.pw[sid];return!!(w&&w.dark>S.T)}
 function pwSideName(s){return s==='rebels'?'the rebels':s==='player'?'you':sideName(s)}
@@ -146,7 +146,7 @@ function pwTroopAct(a){const P=S.player,c=coById(P.colId);if(!c)return;const cap
 // ---- air support jobs
 function pwJobsFor(c){const out=[];if(!c)return out;for(const sid in S.pw||{}){const w=S.pw[sid],W2=w.war;if(!W2||W2.ph!=='ground')continue;const col=coOf(sid);if(!col)continue;
   const sides=[];if(c.owner===W2.att&&c.contracts)sides.push(W2.att);if(c.owner===W2.def&&c.contracts)sides.push(W2.def);if(W2.att==='rebels'&&(c.owner==='neutral'||c.owner==='pirate'||c.haven))sides.push('rebels');
-  for(const side of sides){const foe=side===W2.att?W2.def:W2.att,need=4+col.stage*2;out.push({sid,side,foe,need,pay:PW.jobPay*need,col})}}return out}
+  for(const side of sides){if(side==='player'||W2.att==='player'||W2.def==='player')continue;const foe=side===W2.att?W2.def:W2.att,need=4+col.stage*2;out.push({sid,side,foe,need,pay:PW.jobBase+PW.jobPay*need,col})}}return out}
 {const o=jobsList;jobsList=function(c,P,srcs,hasOrders,hasMis){const out=o.apply(this,arguments);try{for(const j of pwJobsFor(c)){const hop=HOP[P.sector]&&HOP[P.sector][j.sid]!=null?HOP[P.sector][j.sid]:0,on=P.pwm&&P.pwm.sid===j.sid&&P.pwm.side===j.side;
   out.push({id:'pw:'+j.sid+':'+j.side,by:j.side==='rebels'?'neutral':j.side,sid:j.sid,ty:'fight',title:`Air support over ${esc(PLANETS[j.sid].name)}: destroy ${j.need} ${esc(pwSideName(j.foe))} ground targets`,sub:`for ${esc(pwSideName(j.side))} · ${esc(j.col.name)} · ground war`,hops:hop,where:hop?`${hop} jump${hop>1?'s':''}`:'here',payN:j.pay,pay:`${fmt(j.pay)} cr`,
     btn:on?['croute',j.sid,'Set course']:['pwjob',j.sid+':'+j.side,'Take the job'],detail:()=>`<p class="note" style="margin:0 0 8px">${esc(pwSideName(j.side))} wants the ${esc(pwSideName(j.foe))} ground forces at ${esc(j.col.name)} hit from the air: AA batteries, armour and bunkers at the drop zones. Each one you destroy costs them a company there. AA batteries fire back.${FAC_IDS.includes(j.foe)?` ${esc(sideName(j.foe))} will treat you as hostile while the job runs.`:''} Paid on the last kill. One hour.</p>${pwWarHtml(j.col,S.pw[j.sid])}`})}}catch(e){console.error(e)}return out}}

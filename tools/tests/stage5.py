@@ -9,8 +9,8 @@ async def main():
   async with async_playwright() as p:
     b=await p.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']);pg=await b.new_page(viewport={'width':1400,'height':860});errs=[]
     pg.on('pageerror',lambda e:errs.append(str(e)))
-    pg.on('console',lambda m:errs.append('console: '+' | '.join(str(a) for a in [m.text[:200]])+' @'+json.dumps(m.location)) if m.type=='error' and 'Failed to load resource' not in m.text else None)
-    await pg.add_init_script("(()=>{const ce=console.error.bind(console);console.error=(...a)=>ce(...a.map(x=>x&&x.stack?x.stack.split('\\n').slice(0,4).join(' | '):x))})()");await pg.goto(GAME+'?name=Tester',wait_until='domcontentloaded');await pg.wait_for_function('window.__dg&&__dg.ev("MDL.ready")',timeout=90000)
+    pg.on('console',lambda m:errs.append('console: '+' | '.join(str(a) for a in [m.text[:1500]])+' @'+json.dumps(m.location)) if m.type=='error' and 'Failed to load resource' not in m.text else None)
+    await pg.add_init_script("(()=>{const ce=console.error.bind(console);console.error=(...a)=>ce(...a.map(x=>x&&x.stack?x.stack.split('\\n').slice(0,10).join(' | '):x))})()");await pg.goto(GAME+'?name=Tester',wait_until='domcontentloaded');await pg.wait_for_function('window.__dg&&__dg.ev("MDL.ready")',timeout=90000)
     await pg.evaluate("document.getElementById('mpName').value='Tester'");await pg.evaluate("document.getElementById('bLaunch').click()");await pg.wait_for_timeout(2500)
     ev=lambda c:pg.evaluate('c=>__dg.ev(c)',c)
     W=lambda s:pg.wait_for_timeout(int(s*1000))
@@ -37,7 +37,7 @@ async def main():
     print('surface',await ev(f"""(()=>{{const P=S.player;exitSector();P.sector='{sid}';enterSector('{sid}');pfToSurf(W.player);const w=S.pw['{sid}'],N=crpNests('{sid}',w),n=N[0],e=W.player;if(!n)return 'no nests';const g=coGround('{sid}',n.x,n.z);e.x=n.x+500;e.z=n.z+300;e.y=PF.Y+g+260;faceInstant(e,-500,-240,-300);e.vx=e.vy=e.vz=0;e.pfSpd=0;
       window._PI=setInterval(()=>{{e.vx=e.vy=e.vz=0;e.pfSpd=0;e.hull=e.st.hull}},16);return JSON.stringify({{nests:N.length}})}})()"""))
     await W(4);await pg.screenshot(path=OUT+'/s5_creep.png')
-    print(' burn a nest',await ev(f"""(()=>{{const w=S.pw['{sid}'],e=W.player,c0=w.creep,n=crpNests('{sid}',w)[0],g=coGround('{sid}',n.x,n.z);for(let j=0;j<20;j++){{W.shots.push({{x:n.x+60,y:PF.Y+g+30,z:n.z,vx:-2500,vy:-200,vz:0,dmg:60,side:'player',src:e,ttl:1}});shotsUpdate(.02)}}return JSON.stringify({{creep:[+c0.toFixed(3),+w.creep.toFixed(3)],nests:crpNests('{sid}',w).length}})}})()"""))
+    print(' burn a nest',await ev(f"""(()=>{{const w=S.pw['{sid}'],e=W.player,c0=w.creep,n=crpNests('{sid}',w)[0],g=coGround('{sid}',n.x,n.z);for(let j=0;j<20;j++){{W.shots.push({{x:n.x+60,y:PF.Y+g+30,z:n.z,vx:-2500,vy:-200,vz:0,dmg:60,side:'player',src:e,ttl:1,col:'#ffcc66'}});shotsUpdate(.02)}}return JSON.stringify({{creep:[+c0.toFixed(3),+w.creep.toFixed(3)],nests:crpNests('{sid}',w).length}})}})()"""))
     await ev("clearInterval(window._PI);1")
     print('  ledger',await ev(LED))
     # ---- hidden market
