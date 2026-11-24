@@ -23,9 +23,9 @@ function coPads(c){const L=CO_L[c.id];if(!L||!L.grid)return[];const key=L.key;if
 function coPadMesh(c){const L=CO_L[c.id],P=coPads(c),key='pads:'+(L&&L.key)+':'+c.owner;if(PAD_C[c.id].M&&PAD_C[c.id].mk===key)return PAD_C[c.id].M;
   const g=new GB(),fc=rgb(sideCol(c.owner==='player'?'player':c.owner)||'#8c91a5'),H=[.62,.64,.68],D=[.34,.35,.39],Wn=[1,.86,.56];
   for(const p of P){if(p.main)continue;const y=p.y-PF.Y,col=p.col||fc;g.T=null;
-    g.set(p.x,((p.g||0)-20+y)/2,p.z);g.cyl(12,16,y-(p.g||0)+20,10,D,.03);g.set(p.x,y-14,p.z);g.cyl(70,26,20,20,H,.05);g.set(p.x,y-2,p.z);g.cyl(78,78,4,24,D,.05);g.set(p.x,y+.4,p.z);g.cyl(52,52,.6,24,col,.45);g.set(p.x,y+.7,p.z);g.cyl(44,44,.6,24,D,.05);
-    for(let k=0;k<16;k++){const a=k/16*TAU;g.set(p.x+Math.cos(a)*74,y+1.2,p.z+Math.sin(a)*74);g.box(3,2,3,Wn,1)}
-    g.set(p.x+72,y+16,p.z);g.box(22,36,22,H,.05,1);g.set(p.x+72,y+24,p.z);g.box(22.6,6,22.6,col,.9);g.set(p.x+72,y+38,p.z);g.box(2,8,2,D);g.set(p.x+72,y+43,p.z);g.box(3,3,3,[1,.2,.15],1)}
+    g.set(p.x,((p.g||0)-20+y)/2,p.z);g.cyl(12,16,y-(p.g||0)+20,10,D,.03);g.set(p.x,y-14,p.z);g.cyl(70,26,20,20,H,.05);g.set(p.x,y-2,p.z);g.cyl(78,78,4,24,D,.05);g.set(p.x,y+1,p.z);g.cyl(52,52,2,24,col,.45);g.set(p.x,y+2.5,p.z);g.cyl(44,44,1,24,D,.05);
+    for(let k=0;k<16;k++){const a=k/16*TAU;g.set(p.x+Math.cos(a)*74,y+1.5,p.z+Math.sin(a)*74);g.box(3,3,3,Wn,1)}
+    g.set(p.x+72,y+16,p.z);g.box(22,36,22,H,.05,1);g.set(p.x+72,y+24,p.z);g.box(25,6,25,col,.9);g.set(p.x+72,y+38,p.z);g.box(2,8,2,D);g.set(p.x+72,y+43,p.z);g.box(3,3,3,[1,.2,.15],1)}
   const old=PAD_C[c.id].M;if(old)try{G.deleteBuffer(old.buf)}catch(e){}PAD_C[c.id].M=g.d.length?g.upload():null;PAD_C[c.id].mk=key;return PAD_C[c.id].M}
 {const o=pfScene;pfScene=function(){const r=o.apply(this,arguments);try{if(W&&pfSurf(W.sid)&&cam.y<PF.Y/2){const c=coOf(W.sid);if(c&&c.stage>0){const M=coPadMesh(c);if(M){useMesh();mModel(MM,0,PF.Y,0,_coq0,1,1,1);drawMesh(M,MM)}}}}catch(e){console.error(e)}return r}}
 // which pad: the nearest within reach; landing and take-off use it
