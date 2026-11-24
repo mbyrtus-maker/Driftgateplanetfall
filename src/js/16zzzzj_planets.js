@@ -106,6 +106,7 @@ const _pfa=q0(),_pfr={x:0,y:0,z:0};
 // fighting each other, so the flight path is smooth.
 function pfFly(dt){const p=W&&W.player,P=S.player;if(!p||!pfIn(p)||P.docked||W.dead||p.landed||W.docking||W.lairIn||W.bridge||W.gunseat||W.detach){if(p)p.pfSpd=null;return}
   if(apOn){p.pfSpd=null;p.vy-=PF.G*.35*dt;return}
+  if(p.pfHover){pfHoverFly(p,dt);return}
   const A=pfAero(P.cls,p.st),C=CLASSES[P.cls]||{},H=handling(p),top=(p.st.maxSpd||200)*H.spd,stall=A.stall;
   qRot(p.q,0,0,1,_f);const fx=_f.x,fy=_f.y,fz=_f.z;qRot(p.q,1,0,0,_pfr);const bank=Math.asin(clamp(_pfr.y,-1,1));
   if(p.pfSpd==null||W.t-(p.pfBump||-9)<.35){p.pfSpd=hyp(p.vx,p.vy,p.vz);p.pfSpool=p.thrusting?1:.45;if(W.t-(p.pfBump||-9)<.35)return}
@@ -124,10 +125,30 @@ function pfFly(dt){const p=W&&W.player,P=S.player;if(!p||!pfIn(p)||P.docked||W.d
   qNorm(p.q);qRot(p.q,0,0,1,_f);
   // velocity along the nose, plus a sink when below the stall
   const sink=v<stall?(stall-v)*.9:0;p.vx=_f.x*v;p.vy=_f.y*v-sink;p.vz=_f.z*v}
+// ---- VTOL hover (user, 24 Nov 2026: "space ships can lift off, hover and descend like helicopters, need keys for that in
+// atmosphere"). In a planet's air X switches between wing flight and hover (in space X is still flight assist); lifting off from
+// the ground starts in hover. Hovering: W climbs, S descends, nothing held holds your height (Shift climbs faster); tip the nose down
+// to move forward and up to back off; A and D slide sideways; the mouse turns you. Ease down onto the ground under 12 m/s and she
+// settles and lands. Switch back to wing flight (X) and the engines swing aft: she leaves along her nose at flying speed.
+const PF_HV={up:35,boostUp:60,down:30,fwd:80,back:25,side:30,tilt:.6,acc:1.6,land:12};
+function pfHoverFly(p,dt){const P=S.player;p.pfSpd=null;p.pfAuth=1;p.thrusting=false;p.boosting=false;const V=p._hv=p._hv||{x:p.vx,y:p.vy,z:p.vz};
+  qRot(p.q,0,0,1,_f);let fx=_f.x,fy=_f.y,fz=_f.z;const hl=hyp(fx,fz)||1e-3;
+  // keep her level across (no roll) and the nose within the tilt limit
+  let pit=Math.asin(clamp(fy,-1,1));const lim=Math.asin(PF_HV.tilt);if(Math.abs(pit)>lim)pit=Math.sign(pit)*lim;
+  const hx=fx/hl,hz=fz/hl,cp=Math.cos(pit);qLook(hx*cp,Math.sin(pit),hz*cp,0,1,0,p.q);
+  const k=clamp(-Math.sin(pit)/PF_HV.tilt,-1,1),fw=k>0?k*PF_HV.fwd:k*PF_HV.back;qRot(p.q,1,0,0,_pfr);const rx=_pfr.x,rz=_pfr.z,rl=hyp(rx,rz)||1;
+  const sd=(keys.KeyD?1:0)-(keys.KeyA?1:0),ag=pfSolid(W.sid)?pfAgl(p)-p.st.radius:1e9,vy=keys.KeyW?(keys.ShiftLeft||keys.ShiftRight?PF_HV.boostUp:PF_HV.up):keys.KeyS?-Math.min(PF_HV.down,Math.max(5,ag*.5)):0;   // a flare near the ground: the descent eases to a touchdown
+  const tx=hx*fw+rx/rl*sd*PF_HV.side,tz=hz*fw+rz/rl*sd*PF_HV.side,a=Math.min(1,dt*PF_HV.acc);
+  V.x+=(tx-V.x)*a;V.z+=(tz-V.z)*a;V.y+=(vy-V.y)*Math.min(1,dt*2.2);p.vx=V.x;p.vy=V.y;p.vz=V.z;
+  // touchdown: slow and on the ground, she lands
+  if(!NET.cl&&pfSolid(W.sid)&&p.vy<=0&&pfAgl(p)-p.st.radius<4&&hyp(p.vx,p.vy,p.vz)<PF_HV.land){const c=landCandidate();if(c&&landOn(c.a))flash('Touchdown. W or E to lift off.')}}
+function pfHoverSet(on){const p=W&&W.player;if(!p||!pfIn(p))return false;p.pfHover=!!on;p._hv=on?{x:p.vx,y:p.vy,z:p.vz}:null;if(on){p.pfSpd=null;flash('Hover: W climb · S descend · nose down to move forward, up to back off · A/D slide · X for wing flight.')}else{const A=pfAero(S.player.cls,p.st);p.pfSpd=Math.max(hyp(p.vx,p.vy,p.vz),A.stall*1.05);p.pfSpool=1;flash('Wing flight: the engines swing aft and she accelerates to flying speed along the nose.')}return true}
+// lifting off from the ground starts you in hover, rising
+{const o=liftOff;liftOff=function(){const p=W&&W.player,on=!!(p&&p.landed&&p.landed.pfg);const r=o.apply(this,arguments);if(on&&p&&pfIn(p)){p.pfHover=true;p.vx=p.vz=0;p.vy=PF_HV.up*.6;p._hv={x:0,y:p.vy,z:0};flash('Lifting off in hover: W climb · S descend · nose down to move forward · X for wing flight.')}return r}}
 // in air the stick is a wing's controls: left and right bank the ship into the turn (the bank does the turning, with a
 // touch of rudder), and every control has less bite at low airspeed
 let PF_YAW=0,PF_PITCH=0;
-{const o=steerInput;steerInput=function(){const r=o.apply(this,arguments);PF_YAW=0;PF_PITCH=0;try{const p=W&&W.player;if(p&&pfIn(p)&&!p.landed&&!S.player.docked&&!apOn){const a=p.pfAuth==null?1:p.pfAuth;PF_YAW=r.yaw;PF_PITCH=r.pitch;return{yaw:r.yaw*.04*a,pitch:r.pitch*a}}}catch(e){}return r}}
+{const o=steerInput;steerInput=function(){const r=o.apply(this,arguments);PF_YAW=0;PF_PITCH=0;try{const p=W&&W.player;if(p&&pfIn(p)&&!p.landed&&!S.player.docked&&!apOn&&p.pfHover){return{yaw:r.yaw*.55,pitch:r.pitch*.55}}if(p&&pfIn(p)&&!p.landed&&!S.player.docked&&!apOn){const a=p.pfAuth==null?1:p.pfAuth;PF_YAW=r.yaw;PF_PITCH=r.pitch;return{yaw:r.yaw*.04*a,pitch:r.pitch*a}}}catch(e){}return r}}
 // the roll the stick asks for: bank toward up to about 60 degrees in the direction of the turn, level again when centred
 function pfRollIn(){const p=W&&W.player;if(!p||!pfIn(p)||p.landed||apOn)return 0;qRot(p.q,1,0,0,_pfr);const b=Math.asin(clamp(_pfr.y,-1,1)),want=-PF_YAW*1.05;return clamp((want-b)*2.2,-1,1)}
 {const o=playerUpdate;playerUpdate=function(dt){const r=o.apply(this,arguments);try{pfFly(dt)}catch(e){frameErr('planet flight',e)}return r}}
@@ -423,3 +444,8 @@ function pfHudText(){try{$('hud').classList.toggle('pfs',!!(W&&W.player&&!S.play
 {const o=drawMap;drawMap=function(){const r=o.apply(this,arguments);try{const w=mcv.clientWidth,h=mcv.clientHeight,c=mctx;c.save();for(const sid in PLANETS){if(!DEF[sid])continue;const[x,y]=mapXY(DEF[sid],w,h),pl=PLANETS[sid],col=pfLookOf(sid).sp,X=x+15,Y=y-13;
     c.fillStyle=`rgb(${col.map(v=>Math.round(v*255)).join(',')})`;c.beginPath();c.arc(X,Y,4.5,0,TAU);c.fill();c.strokeStyle='rgba(5,7,13,.9)';c.lineWidth=1;c.stroke();if(pl.type==='gas'){c.strokeStyle='rgba(236,228,207,.7)';c.beginPath();c.ellipse(X,Y,8,2.4,-.3,0,TAU);c.stroke()}}c.restore()}catch(e){}return r}}
 {const o=renderMapSide;renderMapSide=function(){const r=o.apply(this,arguments);try{const pl=PLANETS[mapSel],el=$('mapSide');if(pl&&el){const t=`${esc(pl.name)} · ${PF_TYPE[pl.type]}${pl.type==='gas'?' · gate to the upper atmosphere':' · planetary gate open'}`,nt=el.querySelector('.mpmin .note')||el.querySelector('.note'),kv=el.querySelector('.kv');if(!nt&&kv)kv.insertAdjacentHTML('beforeend',`<span>Planet</span><b>${t}</b>`);else if(nt)nt.insertAdjacentHTML('afterend',`<div class="note" style="margin:0 0 8px">Planet: <b style="color:var(--ivory)">${t}</b></div>`)}}catch(e){}return r}}
+// the hover readout under the altimeter
+{const o=pfHud;pfHud=function(){const r=o.apply(this,arguments);try{const p=W&&W.player;if(p&&p.pfHover&&pfIn(p)&&!S.player.docked&&!W.dead){const c=octx;c.save();c.font='600 12px "Saira Semi Condensed",sans-serif';c.textAlign='left';c.fillStyle='#8fd3ff';
+  c.fillText(`HOVER · ${p.vy>=0?'▲':'▼'} ${Math.abs(Math.round(p.vy))} m/s · W up · S down · X wing flight`,VW/2+150,VH/2+56);c.restore()}}catch(e){}return r}}
+// W while landed on a planet lifts off too (wrapped last, outside the surface landing's own tick)
+{const o=landedTick;landedTick=function(dt){const p=W.player;if(p&&p.landed&&p.landed.pfg&&keys.KeyW&&W.t-(p.landed.t||0)>.6){liftOff();return}return o.apply(this,arguments)}}

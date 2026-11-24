@@ -639,6 +639,7 @@ table.t td.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white
             <p>Unbound havens post a smuggling job: carry a <b>Hidden Market Kit</b> (contraband: the gate scan finds it unless your hold is masked or the gate is dark) to a planet with a colony, land at least 2.5 km from the colony and press <kbd>F</kbd>. A <b>hidden market</b> buys contraband and stolen goods and sells supplies; a colony that runs short buys from it at two and a half times the price, which keeps a blockaded colony alive but drains its owner and stirs unrest.</p>
             <div class="h3">Flying low</div>
             <p>On a planet, flying into the ground or a building at more than 40 m/s destroys your ship. Slower than that (settling in to land, a nudge while hovering) it only bumps. Land within 60 m of the ground below 70 m/s.</p>
+            <p><b>Hover (VTOL)</b>: in a planet's air, <kbd>X</kbd> switches between wing flight and hover (in space it's still flight assist). Hovering, <kbd>W</kbd> climbs (Shift: faster), <kbd>S</kbd> descends, and with neither she holds her height; tip the nose down to move forward or up to back off, <kbd>A</kbd>/<kbd>D</kbd> slide sideways, the mouse turns you. Hold <kbd>S</kbd> to the ground and she flares and lands herself. <kbd>W</kbd> (or <kbd>E</kbd>) lifts off from the ground, straight up in hover. Press <kbd>X</kbd> again and the engines swing aft: she leaves along her nose at flying speed.</p>
             <div class="h3">Everything moves by ship</div>
             <p>Apart from what the galaxy starts with, goods only change systems aboard a ship: ore is cut by miners (every station, freeport and the Wrack has its own), gas by rigs, and everything else rides a freighter you can see, escort or raid. That includes plunder, prospected ore, the Unbound's fencing and contraband, war supplies, labs' parts (a supply-run job on the board) and a power's traders at your depot. A power's warehouse is at its home station; any other station it holds keeps its own store. Within one system, stations, colonies, rigs and planets share goods directly. The Brood is the exception: the hive feeds its holdings directly.</p>
             <p>Every new grade a maker launches is a headline in the news and on the ticker, and the <b>Upgrades</b> card on every dock's Overview keeps the latest five with where they're on sale.</p>
@@ -4667,7 +4668,7 @@ function actKey(){return touchUI()?'Act':kb('act')}
 // translated to the default code of the action bound to it, and a default key whose action moved elsewhere does nothing.
 const KEY_ACTS=[
  ['Flight',[['thrust','KeyW','Thrust'],['brake','KeyS','Brake (reverse thrust with assist off)'],['rollL','KeyA','Roll left'],['rollR','KeyD','Roll right'],
-  ['fa','KeyX','Flight assist on/off: on, sideways slip bleeds off; off, pure drift'],['level','KeyL','Auto-level on/off'],['autopilot','KeyJ','Autopilot to your target or the next jump on your course'],['act','KeyE','Dock, launch, land on a rock, board, hook a jammed ship']]],
+  ['fa','KeyX','Flight assist on/off: on, sideways slip bleeds off; off, pure drift. In a planet\'s air: hover (VTOL) or wing flight'],['level','KeyL','Auto-level on/off'],['autopilot','KeyJ','Autopilot to your target or the next jump on your course'],['act','KeyE','Dock, launch, land on a rock, board, hook a jammed ship']]],
  ['Weapons',[['fire','Space','Fire the selected gun (or left-click)'],['kin','Digit1','Machine gun (uses ammunition)'],['las','Digit2','Laser (uses reactor energy)'],['msl','KeyC','Launch a missile once locked (or middle-click)'],
   ['swarm','Digit3','Swarm pods: Heavy Fighter, Bombers, Advanced Scout, Wraith'],['jam','Digit4','Jam mode (with a jammer fitted): guns fire jam rounds, missiles become shock harpoons'],['flare','KeyB','Flares: spoof missiles tracking you (30 energy)'],['track','KeyZ','Hold: auto-turn onto the target\'s lead marker']]],
  ['Mining',[['mine','KeyF','Fire a blast charge at the targeted rock; hold on a chunk or cloud to scoop (or right-click). In a Scout: hold to plant a limpet'],['det','Digit5','Detonate your charges (back off 120 m first)'],['cancel','Digit6','Cancel set charges (they return to the magazine)'],['mtool','Digit7','Mining tool: charge launcher or mining laser (when both are fitted)']]],
@@ -4754,7 +4755,7 @@ addEventListener('keydown',e=>{touchLast=false;if(e.code==='F11'){e.preventDefau
   if(c==='KeyO'){if(ctrOnly()){ctrBuildMenu();return}const ops=friendlyOps();if(!ops.length){flash('No friendly operations right now. Strikes and threats appear in the Ops list and on the map.');return}joinOp(ops[0]);return}
   if(c==='KeyY'){assistTarget();return}
   if(c==='KeyL'){S.player.level=S.player.level===false;flash(S.player.level===false?'Auto-level off: full six-axis freedom.':'Auto-level on: the ship rolls back level with the sector plane.');return}
-  if(c==='KeyX'){S.player.fa=!S.player.fa;feed(`Flight assist ${S.player.fa?'on':'off'}.`)}
+  if(c==='KeyX'){if(typeof pfHoverSet==='function'&&W&&W.player&&typeof pfIn==='function'&&pfIn(W.player)&&!S.player.docked){if(!W.player.landed)pfHoverSet(!W.player.pfHover);return}S.player.fa=!S.player.fa;feed(`Flight assist ${S.player.fa?'on':'off'}.`)}
 });
 addEventListener('keyup',e=>{{const k=keyOf(e.code);if(k)keys[k]=false}if(keyOf(e.code)==='KeyE'&&NET.cl&&MP.hookOn){MP.hookOn=0;netSend({t:'hook',on:0})}});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false;mouse.l=mouse.r=false;if(NET.cl&&MP.hookOn){MP.hookOn=0;netSend({t:'hook',on:0})}});
@@ -18500,6 +18501,7 @@ const _pfa=q0(),_pfr={x:0,y:0,z:0};
 // fighting each other, so the flight path is smooth.
 function pfFly(dt){const p=W&&W.player,P=S.player;if(!p||!pfIn(p)||P.docked||W.dead||p.landed||W.docking||W.lairIn||W.bridge||W.gunseat||W.detach){if(p)p.pfSpd=null;return}
   if(apOn){p.pfSpd=null;p.vy-=PF.G*.35*dt;return}
+  if(p.pfHover){pfHoverFly(p,dt);return}
   const A=pfAero(P.cls,p.st),C=CLASSES[P.cls]||{},H=handling(p),top=(p.st.maxSpd||200)*H.spd,stall=A.stall;
   qRot(p.q,0,0,1,_f);const fx=_f.x,fy=_f.y,fz=_f.z;qRot(p.q,1,0,0,_pfr);const bank=Math.asin(clamp(_pfr.y,-1,1));
   if(p.pfSpd==null||W.t-(p.pfBump||-9)<.35){p.pfSpd=hyp(p.vx,p.vy,p.vz);p.pfSpool=p.thrusting?1:.45;if(W.t-(p.pfBump||-9)<.35)return}
@@ -18518,10 +18520,30 @@ function pfFly(dt){const p=W&&W.player,P=S.player;if(!p||!pfIn(p)||P.docked||W.d
   qNorm(p.q);qRot(p.q,0,0,1,_f);
   // velocity along the nose, plus a sink when below the stall
   const sink=v<stall?(stall-v)*.9:0;p.vx=_f.x*v;p.vy=_f.y*v-sink;p.vz=_f.z*v}
+// ---- VTOL hover (user, 24 Nov 2026: "space ships can lift off, hover and descend like helicopters, need keys for that in
+// atmosphere"). In a planet's air X switches between wing flight and hover (in space X is still flight assist); lifting off from
+// the ground starts in hover. Hovering: W climbs, S descends, nothing held holds your height (Shift climbs faster); tip the nose down
+// to move forward and up to back off; A and D slide sideways; the mouse turns you. Ease down onto the ground under 12 m/s and she
+// settles and lands. Switch back to wing flight (X) and the engines swing aft: she leaves along her nose at flying speed.
+const PF_HV={up:35,boostUp:60,down:30,fwd:80,back:25,side:30,tilt:.6,acc:1.6,land:12};
+function pfHoverFly(p,dt){const P=S.player;p.pfSpd=null;p.pfAuth=1;p.thrusting=false;p.boosting=false;const V=p._hv=p._hv||{x:p.vx,y:p.vy,z:p.vz};
+  qRot(p.q,0,0,1,_f);let fx=_f.x,fy=_f.y,fz=_f.z;const hl=hyp(fx,fz)||1e-3;
+  // keep her level across (no roll) and the nose within the tilt limit
+  let pit=Math.asin(clamp(fy,-1,1));const lim=Math.asin(PF_HV.tilt);if(Math.abs(pit)>lim)pit=Math.sign(pit)*lim;
+  const hx=fx/hl,hz=fz/hl,cp=Math.cos(pit);qLook(hx*cp,Math.sin(pit),hz*cp,0,1,0,p.q);
+  const k=clamp(-Math.sin(pit)/PF_HV.tilt,-1,1),fw=k>0?k*PF_HV.fwd:k*PF_HV.back;qRot(p.q,1,0,0,_pfr);const rx=_pfr.x,rz=_pfr.z,rl=hyp(rx,rz)||1;
+  const sd=(keys.KeyD?1:0)-(keys.KeyA?1:0),ag=pfSolid(W.sid)?pfAgl(p)-p.st.radius:1e9,vy=keys.KeyW?(keys.ShiftLeft||keys.ShiftRight?PF_HV.boostUp:PF_HV.up):keys.KeyS?-Math.min(PF_HV.down,Math.max(5,ag*.5)):0;   // a flare near the ground: the descent eases to a touchdown
+  const tx=hx*fw+rx/rl*sd*PF_HV.side,tz=hz*fw+rz/rl*sd*PF_HV.side,a=Math.min(1,dt*PF_HV.acc);
+  V.x+=(tx-V.x)*a;V.z+=(tz-V.z)*a;V.y+=(vy-V.y)*Math.min(1,dt*2.2);p.vx=V.x;p.vy=V.y;p.vz=V.z;
+  // touchdown: slow and on the ground, she lands
+  if(!NET.cl&&pfSolid(W.sid)&&p.vy<=0&&pfAgl(p)-p.st.radius<4&&hyp(p.vx,p.vy,p.vz)<PF_HV.land){const c=landCandidate();if(c&&landOn(c.a))flash('Touchdown. W or E to lift off.')}}
+function pfHoverSet(on){const p=W&&W.player;if(!p||!pfIn(p))return false;p.pfHover=!!on;p._hv=on?{x:p.vx,y:p.vy,z:p.vz}:null;if(on){p.pfSpd=null;flash('Hover: W climb · S descend · nose down to move forward, up to back off · A/D slide · X for wing flight.')}else{const A=pfAero(S.player.cls,p.st);p.pfSpd=Math.max(hyp(p.vx,p.vy,p.vz),A.stall*1.05);p.pfSpool=1;flash('Wing flight: the engines swing aft and she accelerates to flying speed along the nose.')}return true}
+// lifting off from the ground starts you in hover, rising
+{const o=liftOff;liftOff=function(){const p=W&&W.player,on=!!(p&&p.landed&&p.landed.pfg);const r=o.apply(this,arguments);if(on&&p&&pfIn(p)){p.pfHover=true;p.vx=p.vz=0;p.vy=PF_HV.up*.6;p._hv={x:0,y:p.vy,z:0};flash('Lifting off in hover: W climb · S descend · nose down to move forward · X for wing flight.')}return r}}
 // in air the stick is a wing's controls: left and right bank the ship into the turn (the bank does the turning, with a
 // touch of rudder), and every control has less bite at low airspeed
 let PF_YAW=0,PF_PITCH=0;
-{const o=steerInput;steerInput=function(){const r=o.apply(this,arguments);PF_YAW=0;PF_PITCH=0;try{const p=W&&W.player;if(p&&pfIn(p)&&!p.landed&&!S.player.docked&&!apOn){const a=p.pfAuth==null?1:p.pfAuth;PF_YAW=r.yaw;PF_PITCH=r.pitch;return{yaw:r.yaw*.04*a,pitch:r.pitch*a}}}catch(e){}return r}}
+{const o=steerInput;steerInput=function(){const r=o.apply(this,arguments);PF_YAW=0;PF_PITCH=0;try{const p=W&&W.player;if(p&&pfIn(p)&&!p.landed&&!S.player.docked&&!apOn&&p.pfHover){return{yaw:r.yaw*.55,pitch:r.pitch*.55}}if(p&&pfIn(p)&&!p.landed&&!S.player.docked&&!apOn){const a=p.pfAuth==null?1:p.pfAuth;PF_YAW=r.yaw;PF_PITCH=r.pitch;return{yaw:r.yaw*.04*a,pitch:r.pitch*a}}}catch(e){}return r}}
 // the roll the stick asks for: bank toward up to about 60 degrees in the direction of the turn, level again when centred
 function pfRollIn(){const p=W&&W.player;if(!p||!pfIn(p)||p.landed||apOn)return 0;qRot(p.q,1,0,0,_pfr);const b=Math.asin(clamp(_pfr.y,-1,1)),want=-PF_YAW*1.05;return clamp((want-b)*2.2,-1,1)}
 {const o=playerUpdate;playerUpdate=function(dt){const r=o.apply(this,arguments);try{pfFly(dt)}catch(e){frameErr('planet flight',e)}return r}}
@@ -18817,6 +18839,11 @@ function pfHudText(){try{$('hud').classList.toggle('pfs',!!(W&&W.player&&!S.play
 {const o=drawMap;drawMap=function(){const r=o.apply(this,arguments);try{const w=mcv.clientWidth,h=mcv.clientHeight,c=mctx;c.save();for(const sid in PLANETS){if(!DEF[sid])continue;const[x,y]=mapXY(DEF[sid],w,h),pl=PLANETS[sid],col=pfLookOf(sid).sp,X=x+15,Y=y-13;
     c.fillStyle=`rgb(${col.map(v=>Math.round(v*255)).join(',')})`;c.beginPath();c.arc(X,Y,4.5,0,TAU);c.fill();c.strokeStyle='rgba(5,7,13,.9)';c.lineWidth=1;c.stroke();if(pl.type==='gas'){c.strokeStyle='rgba(236,228,207,.7)';c.beginPath();c.ellipse(X,Y,8,2.4,-.3,0,TAU);c.stroke()}}c.restore()}catch(e){}return r}}
 {const o=renderMapSide;renderMapSide=function(){const r=o.apply(this,arguments);try{const pl=PLANETS[mapSel],el=$('mapSide');if(pl&&el){const t=`${esc(pl.name)} · ${PF_TYPE[pl.type]}${pl.type==='gas'?' · gate to the upper atmosphere':' · planetary gate open'}`,nt=el.querySelector('.mpmin .note')||el.querySelector('.note'),kv=el.querySelector('.kv');if(!nt&&kv)kv.insertAdjacentHTML('beforeend',`<span>Planet</span><b>${t}</b>`);else if(nt)nt.insertAdjacentHTML('afterend',`<div class="note" style="margin:0 0 8px">Planet: <b style="color:var(--ivory)">${t}</b></div>`)}}catch(e){}return r}}
+// the hover readout under the altimeter
+{const o=pfHud;pfHud=function(){const r=o.apply(this,arguments);try{const p=W&&W.player;if(p&&p.pfHover&&pfIn(p)&&!S.player.docked&&!W.dead){const c=octx;c.save();c.font='600 12px "Saira Semi Condensed",sans-serif';c.textAlign='left';c.fillStyle='#8fd3ff';
+  c.fillText(`HOVER · ${p.vy>=0?'▲':'▼'} ${Math.abs(Math.round(p.vy))} m/s · W up · S down · X wing flight`,VW/2+150,VH/2+56);c.restore()}}catch(e){}return r}}
+// W while landed on a planet lifts off too (wrapped last, outside the surface landing's own tick)
+{const o=landedTick;landedTick=function(dt){const p=W.player;if(p&&p.landed&&p.landed.pfg&&keys.KeyW&&W.t-(p.landed.t||0)>.6){liftOff();return}return o.apply(this,arguments)}}
 
 //@src 16zzzzk_planetres.js
 // ============================================================ Planetfall stage 2: gases, deposits, surveys and rigs (23 Nov 2026)
