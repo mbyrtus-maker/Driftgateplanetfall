@@ -621,7 +621,7 @@ table.t td.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white
             <p><b>Terrain and cloud block sight and radar</b>, for you and for anyone hunting you. Break line of sight for 8 seconds and a patrol loses you: a clean escape that adds no heat. Hostiles that had you in their sights follow you through the gate a few seconds later. At night patrols see less far.</p>
             <p>With a <b>Landing kit</b> you can set down on solid ground: slow below 70 m/s near the ground and press <kbd>E</kbd>. A <b>surface Lair</b> can be built near the ground of any solid world; only a hostile scout within 2 km with line of sight can find it.</p>
             <div class="h3">Gases, deposits and rigs</div>
-            <p>Five <b>gases</b> come only from the gas giants: Hydrane, Nitrel, Kryon, Solvene and Helion. They make the <b>gas components</b>: Fuel Cell (Hydrane), Coolant Pack (Nitrel), Plasma Cell (Kryon), Catalyst (Solvene) and Fusion Core (Helion). Every upgrade from grade 2 up takes one: drives and reactors a Fuel Cell, shield emitters a Plasma Cell, fire control, blast rigs and weapon parts a Coolant Pack; grades 4 and 5 add a Catalyst, grade 5 a Fusion Core. The powers' stations start with enough for grade 2. A power with no gas components left fields only grade 1 ships.</p>
+            <p>Five <b>gases</b> come only from the gas giants: Hydrane, Nitrel, Kryon, Solvene and Helion. They make the <b>gas components</b>: Fuel Cell (Hydrane), Coolant Pack (Nitrel), Plasma Cell (Kryon), Catalyst (Solvene) and Fusion Core (Helion). Every upgrade from grade 2 up takes one: drives and reactors a Fuel Cell, shield emitters a Plasma Cell, fire control, blast rigs and weapon parts a Coolant Pack; grades 4 and 5 add a Catalyst, grade 5 a Fusion Core. Each is made of its gas alone (3 Hydrane, 3 Nitrel, 2 Kryon, 2 Solvene, 2 Helion). The powers' stations start with enough for grade 2, and a main station's upgrade stock restocks Fuel Cells, Coolant Packs and Plasma Cells as it does plate. The makers' works also build their parts at grade 2. A power with no gas components left fields only grade 1 ships.</p>
             <p><b>Surveys are Scout work.</b> Fly a Scout below 600 m over a solid world and it picks up the ore deposits within about 2 km (marked on your HUD). Land within 300 m of one and press <kbd>F</kbd> for a core sample: its ore and tonnage. In a gas giant, dive into a band under the cloud tops (Upper 0–160 m, Middle 160–330 m, Deep 330–500 m: the deeper, the rarer the gas) and press <kbd>F</kbd> to launch a probe: it reads the wells of that band within 2.6 km. Sampled deposits and probed wells are <b>survey data</b>: any power's station buys the sites it doesn't know (Overview), and may then rig them itself.</p>
             <p>A <b>Rig Kit</b> (180 t, a Heavy Hauler's load) claims a sampled deposit or probed well: land beside the deposit, or hold near the well's position over the cloud tops, and press <kbd>F</kbd>. A rig burns a tonne of gas every 30 seconds: a gas rig runs on what it pumps, an ore rig on gas you store in its silo (Hydrane first, any gas will do). Every 2 minutes it takes an Alloy Plate for upkeep (without plate it runs at half rate). It fills a 300 t silo. Fly close and press <kbd>E</kbd> to dock: store fuel and plate, load the output. Deposits and wells run out. Any rig can be raided or sabotaged by docking with it, and the Unbound raid rigs nobody is watching. The three powers run their own rigs at planets near home, supplied and emptied by convoy.</p>
             <div class="h3">Colonies</div>
@@ -848,12 +848,13 @@ const ITEMS={
   // made only by the Freeport Compact, from goods traders sell it, and bought only at a freeport
   matrix:{name:'Calibration Matrix',recipe:{wire:2,coil:1,xc:1},fp:true,col:'#7fe3ff'},   // every grade 3 upgrade
   seal:{name:'Compact Seal',recipe:{plate:4,coil:2,xc:2},fp:true,col:'#ffb36b'},          // every capital build: shipyard 2, carrier 3, escort 1
-  // gas components (Planetfall stage 2): every grade 2 and higher upgrade takes one
-  fcell:{name:'Fuel Cell',recipe:{hy:3,plate:1},col:'#ffb070'},        // drives and reactors
-  cpack:{name:'Coolant Pack',recipe:{nt:3,wire:1},col:'#8fd8ff'},      // fire control, blast rigs, weapon parts
-  pcell:{name:'Plasma Cell',recipe:{kr:2,xc:1},col:'#e2a8ff'},         // shield emitters
-  catal:{name:'Catalyst',recipe:{sv:2,ir:2},col:'#b8f08a'},            // every grade 4 and 5 upgrade
-  fcore:{name:'Fusion Core',recipe:{hl:2,au:1,coil:1},col:'#fff09a'},  // every grade 5 upgrade
+  // gas components (Planetfall stage 2): every grade 2 and higher upgrade takes one. Made of gas alone (balance, 24 Nov: with metal
+  // in them every graded ship cost the powers plate and crystal it needed for hulls, their fleets shrank and the Brood won 38%)
+  fcell:{name:'Fuel Cell',recipe:{hy:3},col:'#ffb070'},        // drives and reactors
+  cpack:{name:'Coolant Pack',recipe:{nt:3},col:'#8fd8ff'},      // fire control, blast rigs, weapon parts
+  pcell:{name:'Plasma Cell',recipe:{kr:2},col:'#e2a8ff'},         // shield emitters
+  catal:{name:'Catalyst',recipe:{sv:2},col:'#b8f08a'},            // every grade 4 and 5 upgrade
+  fcore:{name:'Fusion Core',recipe:{hl:2},col:'#fff09a'},  // every grade 5 upgrade
   food:{name:'Food',recipe:{bm:3},col:'#d8e08a'},                       // colonies eat it; farmed from Biomass
   med:{name:'Med Supplies',recipe:{sv:1,kr:1,wire:1},col:'#ff9aa8'},   // colonies from Town up
   colkit:{name:'Colony Kit',recipe:{frame:1,plate:24,wire:10,coil:2},col:'#e8d8b0'},   // founds a colony (190 t: a Heavy Hauler's load)
@@ -10959,7 +10960,7 @@ function wrPeace(P){return!!P&&!P.sworn&&!(P.aggro&&P.aggro.pirate>S.T)}
   const st=mkStock(R),goods=Object.keys(st).filter(k=>(st[k]||0)>=6&&ITEMS[k]&&!ITEMS[k].part&&!String(k).startsWith('v_'));if(!goods.length)return;const dests=Object.keys(S.stations).filter(s=>{const D=S.stations[s];return D&&FAC_IDS.includes(D.owner)&&HOP[WRACK.sid]&&HOP[WRACK.sid][s]!=null&&HOP[WRACK.sid][s]<=6});if(!dests.length)return;
   const to=pick(dests),f=S.stations[to].owner,core=S.stations[to].kind==='core',rating=core?'Severe':'Heavy',item=pick(goods),n=Math.min(st[item],ri(5,12));
   S.bm.push({id:S.nextId++,from:WRACK.sid,to,f,item,n,rating,payer:'pirate',rum:1,pay:Math.round(baseValue(item)*n*(1+BM_RATE[rating])+250+80*HOP[WRACK.sid][to]),until:S.T+900})}}
-{const o=jobsList;jobsList=function(c,P,srcs){const out=o.apply(this,arguments);if(!c||!c.rum)return out;try{for(const x of(S.bm||[]).filter(x=>x.from===P.sector&&!x.taken&&S.T<x.until)){const h=HOP[P.sector][x.to],fs=FACTIONS[x.f].short;
+{const o=jobsList;jobsList=function(c,P,srcs){const out=o.apply(this,arguments);if(!c||!c.rum)return out;try{for(const x of(S.bm||[]).filter(x=>x.from===P.sector&&!x.taken&&S.T<x.until&&ITEMS[x.item]&&S.stations[x.to]&&FACTIONS[x.f])){const h=HOP[P.sector][x.to],fs=FACTIONS[x.f].short;
     out.push({id:'bmr:'+x.id,by:'pirate',sid:x.to,ty:'haul',title:`Rumour at the Rusty Tankard: ${x.n} ${esc(ITEMS[x.item].name)} into ${esc(S.stations[x.to].name)}`,sub:`${x.rating} heat with ${esc(fs)} if caught`,hops:h,where:`${h} jump${h===1?'':'s'}`,payN:x.pay,pay:`${fmt(x.pay)} cr`,btn:P.run?null:['bmtake',x.id,'Take the run'],need:P.run?'You are already on a run.':'',
       detail:()=>`<p class="note" style="margin:0">Unbound goods, loaded into your hold here. Dock at ${esc(S.stations[x.to].name)} to hand them over; the Unbound pay. ${esc(fs)} patrols treat them as contraband: <b>${x.rating}</b> heat with ${esc(fs)} if a scan finds them.</p>`})}}catch(err){console.error(err)}return out}}
 // the run's goods come out of the Unbound's stores; delivery is paid by whoever posted the run
@@ -18844,7 +18845,12 @@ function prRigPos(R){const s=prSiteOf(R)||{x:0,z:0};let h=0;try{h=pfH(R.sid,s.x,
 {const o=ledger;ledger=function(){const r=o.apply(this,arguments);try{const L=r.L['Planets']=rawZ();for(const sid in S.pres||{})for(const s of S.pres[sid]){if(s.m){for(const g in s.m)L[g]+=s.m[g]}else L[s.k]+=s.amt}
   for(const R of S.rigs||[]){invVec(R.kit||{},L);invVec(R.silo||{},L)}for(const e of RAWS)r.tot[e]+=L[e]}catch(e){console.error(e)}return r}}
 // ---- seeding: enough gas components in the powers' stores, their upgrade stocks and the freeports for grade 2
-function prSeedStocks(){for(const f of FAC_IDS){const st=S.econ.stock[f];if(st)inv.addAll(st,PR.seedFac);const R=S.stations[FAC_HOME(f)];if(R&&R.kind==='core'&&R.ustock)inv.addAll(R.ustock,PR.seedUp)}
+// every power starts with one Rig Kit and knows the Hydrane wells of its nearest gas giant, so each can get its first gas rig up
+// early (balance, 24 Nov: whether a power got a gas rig at all came down to whether it happened to have spare Depot Frames, and the
+// one that didn't ran out of gas components and fell back to grade 1 ships: Ostrova, most often)
+function prSeedRig(f){const st=S.econ.stock[f];if(!st)return;inv.add(st,'rigkit',1);const home=FAC_HOME(f),G=Object.keys(PLANETS).filter(s=>pfGas(s)&&HOP[home]&&HOP[home][s]!=null).sort((a,b)=>HOP[home][a]-HOP[home][b])[0];
+  if(G)for(const w of prSites(G))if((w.m.hy||0)>300)w.kn[f]=1}
+function prSeedStocks(){for(const f of FAC_IDS){const st=S.econ.stock[f];if(st)inv.addAll(st,PR.seedFac);prSeedRig(f);const R=S.stations[FAC_HOME(f)];if(R&&R.kind==='core'&&R.ustock)inv.addAll(R.ustock,PR.seedUp)}
   try{for(const st of fpStores())inv.addAll(st,PR.seedFp)}catch(e){}}
 {const o=ustockOf;ustockOf=function(R){const fresh=!R.ustock,u=o.apply(this,arguments);if(fresh&&S.gasV){inv.addAll(u,PR.seedUp);if(S.ledger0){const v=invVec(PR.seedUp);for(const e of RAWS)S.ledger0.tot[e]=(S.ledger0.tot[e]||0)+v[e]}}return u}}
 {const o=newGame;newGame=function(){const r=o.apply(this,arguments);try{if(S){prInit();if(!S.training)prSeedStocks();S.gasV=1;const l=ledger();S.ledger0={tot:l.tot,credits:l.credits}}}catch(e){console.error(e)}return r}}
@@ -19002,6 +19008,19 @@ function prMark(c,x,y,z,col,label,r0){const P=proj(x,y,z);if(P.behind||P.d>14000
 // of extra wins). Pirates and you can still take them.
 function prRigCv(t){return/^(rig|rkit|rb):/.test(String(t&&t.key))}
 {const o=raidPick;raidPick=function(side){if(side!=='brood')return o.apply(this,arguments);const all=S.traders||[];S.traders=all.filter(t=>!prRigCv(t));try{return o.apply(this,arguments)}finally{const keep=new Set(S.traders);S.traders=all.filter(t=>keep.has(t)||prRigCv(t))}}}
+// the gas components lost their metal (24 Nov): an older save's stores hold the old ones, so its ledger baseline is taken again once
+{const o=migrate;migrate=function(st){const r=o.apply(this,arguments);try{if(S&&!S.gasR2){S.gasR2=1;const l=ledger();S.ledger0={tot:l.tot,credits:l.credits}}}catch(e){console.error(e)}return r}}
+{const o=newGame;newGame=function(){const r=o.apply(this,arguments);try{if(S)S.gasR2=1}catch(e){}return r}}
+// the main stations' upgrade stock restocks gas components too, like plate, conduit and coil (user, 24 Nov)
+Object.assign(UPGS.cap,{fcell:10,cpack:12,pcell:6});Object.assign(UPGS.every,{fcell:150,cpack:130,pcell:240});
+// ---- grade 2 lines (user, 24 Nov): each maker's works also build its parts at grade 2 (the R&D graded items, *_g2: the grade 1
+// recipe plus the grade 2 upgrade, a Coolant Pack among it), up to two of each on sale. The graded items' recipes are taken
+// again here, late, from the final grade 1 recipes: later modules changed some of those (a laser's Flux Coil became an
+// Accumulator Cell), and a fitted graded maker part was being counted by the stale recipe (the ledger drifted)
+for(const id in ITEMS){const G=ITEMS[id];if(!G||!G.base||!G.grade||!ITEMS[G.base])continue;const rc={...ITEMS[G.base].recipe};for(let t=2;t<=G.grade;t++)for(const[q,n]of Object.entries(partUpg(t)))rc[q]=(rc[q]||0)+n;G.recipe=rc;if(typeof COMP!=='undefined')delete COMP[id]}
+const MK_G2CAP=2;
+{const o=makersTick;makersTick=function(){const t0=S&&S.mkT;const r=o.apply(this,arguments);try{if(!S||S.T<(t0||0)||NET.cl||S.training||S.unb)return r;for(const m in MAKERS){const R=mkAtHome(m);if(!R)continue;const st=mkStock(R);
+  for(const k in MAKERS[m].parts){const id=`mp_${m}_${k}_g2`;if(!ITEMS[id]||(st[id]||0)>=MK_G2CAP)continue;const rc=ITEMS[id].recipe;if(haveIn(rc,[st])){takeFrom(rc,[st]);inv.add(st,id,1);break}}}}catch(e){console.error(e)}return r}}
 
 // ---- the rigs' looks: an ore platform on caisson legs (land or sea) and a gas platform under three lift bags
 // Replaces prRigMesh by assignment. Origin at the rig's base, y up, drawn at scale 1.6.

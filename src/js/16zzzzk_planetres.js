@@ -53,7 +53,12 @@ function prRigPos(R){const s=prSiteOf(R)||{x:0,z:0};let h=0;try{h=pfH(R.sid,s.x,
 {const o=ledger;ledger=function(){const r=o.apply(this,arguments);try{const L=r.L['Planets']=rawZ();for(const sid in S.pres||{})for(const s of S.pres[sid]){if(s.m){for(const g in s.m)L[g]+=s.m[g]}else L[s.k]+=s.amt}
   for(const R of S.rigs||[]){invVec(R.kit||{},L);invVec(R.silo||{},L)}for(const e of RAWS)r.tot[e]+=L[e]}catch(e){console.error(e)}return r}}
 // ---- seeding: enough gas components in the powers' stores, their upgrade stocks and the freeports for grade 2
-function prSeedStocks(){for(const f of FAC_IDS){const st=S.econ.stock[f];if(st)inv.addAll(st,PR.seedFac);const R=S.stations[FAC_HOME(f)];if(R&&R.kind==='core'&&R.ustock)inv.addAll(R.ustock,PR.seedUp)}
+// every power starts with one Rig Kit and knows the Hydrane wells of its nearest gas giant, so each can get its first gas rig up
+// early (balance, 24 Nov: whether a power got a gas rig at all came down to whether it happened to have spare Depot Frames, and the
+// one that didn't ran out of gas components and fell back to grade 1 ships: Ostrova, most often)
+function prSeedRig(f){const st=S.econ.stock[f];if(!st)return;inv.add(st,'rigkit',1);const home=FAC_HOME(f),G=Object.keys(PLANETS).filter(s=>pfGas(s)&&HOP[home]&&HOP[home][s]!=null).sort((a,b)=>HOP[home][a]-HOP[home][b])[0];
+  if(G)for(const w of prSites(G))if((w.m.hy||0)>300)w.kn[f]=1}
+function prSeedStocks(){for(const f of FAC_IDS){const st=S.econ.stock[f];if(st)inv.addAll(st,PR.seedFac);prSeedRig(f);const R=S.stations[FAC_HOME(f)];if(R&&R.kind==='core'&&R.ustock)inv.addAll(R.ustock,PR.seedUp)}
   try{for(const st of fpStores())inv.addAll(st,PR.seedFp)}catch(e){}}
 {const o=ustockOf;ustockOf=function(R){const fresh=!R.ustock,u=o.apply(this,arguments);if(fresh&&S.gasV){inv.addAll(u,PR.seedUp);if(S.ledger0){const v=invVec(PR.seedUp);for(const e of RAWS)S.ledger0.tot[e]=(S.ledger0.tot[e]||0)+v[e]}}return u}}
 {const o=newGame;newGame=function(){const r=o.apply(this,arguments);try{if(S){prInit();if(!S.training)prSeedStocks();S.gasV=1;const l=ledger();S.ledger0={tot:l.tot,credits:l.credits}}}catch(e){console.error(e)}return r}}
@@ -211,3 +216,16 @@ function prMark(c,x,y,z,col,label,r0){const P=proj(x,y,z);if(P.behind||P.d>14000
 // of extra wins). Pirates and you can still take them.
 function prRigCv(t){return/^(rig|rkit|rb):/.test(String(t&&t.key))}
 {const o=raidPick;raidPick=function(side){if(side!=='brood')return o.apply(this,arguments);const all=S.traders||[];S.traders=all.filter(t=>!prRigCv(t));try{return o.apply(this,arguments)}finally{const keep=new Set(S.traders);S.traders=all.filter(t=>keep.has(t)||prRigCv(t))}}}
+// the gas components lost their metal (24 Nov): an older save's stores hold the old ones, so its ledger baseline is taken again once
+{const o=migrate;migrate=function(st){const r=o.apply(this,arguments);try{if(S&&!S.gasR2){S.gasR2=1;const l=ledger();S.ledger0={tot:l.tot,credits:l.credits}}}catch(e){console.error(e)}return r}}
+{const o=newGame;newGame=function(){const r=o.apply(this,arguments);try{if(S)S.gasR2=1}catch(e){}return r}}
+// the main stations' upgrade stock restocks gas components too, like plate, conduit and coil (user, 24 Nov)
+Object.assign(UPGS.cap,{fcell:10,cpack:12,pcell:6});Object.assign(UPGS.every,{fcell:150,cpack:130,pcell:240});
+// ---- grade 2 lines (user, 24 Nov): each maker's works also build its parts at grade 2 (the R&D graded items, *_g2: the grade 1
+// recipe plus the grade 2 upgrade, a Coolant Pack among it), up to two of each on sale. The graded items' recipes are taken
+// again here, late, from the final grade 1 recipes: later modules changed some of those (a laser's Flux Coil became an
+// Accumulator Cell), and a fitted graded maker part was being counted by the stale recipe (the ledger drifted)
+for(const id in ITEMS){const G=ITEMS[id];if(!G||!G.base||!G.grade||!ITEMS[G.base])continue;const rc={...ITEMS[G.base].recipe};for(let t=2;t<=G.grade;t++)for(const[q,n]of Object.entries(partUpg(t)))rc[q]=(rc[q]||0)+n;G.recipe=rc;if(typeof COMP!=='undefined')delete COMP[id]}
+const MK_G2CAP=2;
+{const o=makersTick;makersTick=function(){const t0=S&&S.mkT;const r=o.apply(this,arguments);try{if(!S||S.T<(t0||0)||NET.cl||S.training||S.unb)return r;for(const m in MAKERS){const R=mkAtHome(m);if(!R)continue;const st=mkStock(R);
+  for(const k in MAKERS[m].parts){const id=`mp_${m}_${k}_g2`;if(!ITEMS[id]||(st[id]||0)>=MK_G2CAP)continue;const rc=ITEMS[id].recipe;if(haveIn(rc,[st])){takeFrom(rc,[st]);inv.add(st,id,1);break}}}}catch(e){console.error(e)}return r}}

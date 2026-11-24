@@ -103,12 +103,13 @@ const ITEMS={
   // made only by the Freeport Compact, from goods traders sell it, and bought only at a freeport
   matrix:{name:'Calibration Matrix',recipe:{wire:2,coil:1,xc:1},fp:true,col:'#7fe3ff'},   // every grade 3 upgrade
   seal:{name:'Compact Seal',recipe:{plate:4,coil:2,xc:2},fp:true,col:'#ffb36b'},          // every capital build: shipyard 2, carrier 3, escort 1
-  // gas components (Planetfall stage 2): every grade 2 and higher upgrade takes one
-  fcell:{name:'Fuel Cell',recipe:{hy:3,plate:1},col:'#ffb070'},        // drives and reactors
-  cpack:{name:'Coolant Pack',recipe:{nt:3,wire:1},col:'#8fd8ff'},      // fire control, blast rigs, weapon parts
-  pcell:{name:'Plasma Cell',recipe:{kr:2,xc:1},col:'#e2a8ff'},         // shield emitters
-  catal:{name:'Catalyst',recipe:{sv:2,ir:2},col:'#b8f08a'},            // every grade 4 and 5 upgrade
-  fcore:{name:'Fusion Core',recipe:{hl:2,au:1,coil:1},col:'#fff09a'},  // every grade 5 upgrade
+  // gas components (Planetfall stage 2): every grade 2 and higher upgrade takes one. Made of gas alone (balance, 24 Nov: with metal
+  // in them every graded ship cost the powers plate and crystal it needed for hulls, their fleets shrank and the Brood won 38%)
+  fcell:{name:'Fuel Cell',recipe:{hy:3},col:'#ffb070'},        // drives and reactors
+  cpack:{name:'Coolant Pack',recipe:{nt:3},col:'#8fd8ff'},      // fire control, blast rigs, weapon parts
+  pcell:{name:'Plasma Cell',recipe:{kr:2},col:'#e2a8ff'},         // shield emitters
+  catal:{name:'Catalyst',recipe:{sv:2},col:'#b8f08a'},            // every grade 4 and 5 upgrade
+  fcore:{name:'Fusion Core',recipe:{hl:2},col:'#fff09a'},  // every grade 5 upgrade
   food:{name:'Food',recipe:{bm:3},col:'#d8e08a'},                       // colonies eat it; farmed from Biomass
   med:{name:'Med Supplies',recipe:{sv:1,kr:1,wire:1},col:'#ff9aa8'},   // colonies from Town up
   colkit:{name:'Colony Kit',recipe:{frame:1,plate:24,wire:10,coil:2},col:'#e8d8b0'},   // founds a colony (190 t: a Heavy Hauler's load)
