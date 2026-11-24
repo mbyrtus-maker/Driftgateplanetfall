@@ -140,10 +140,11 @@ function pfScanTick(){const p=W&&W.player;if(!p||W!==LW||S.player.docked||W.dead
   if(!near){if(W.pfScan&&W.t-W.pfScan.t>30)W.pfScan=null;else if(W.pfScan)W.pfScan.away=1;return}
   if(W.pfScan&&W.pfScan.away&&W.t-W.pfScan.t>30)W.pfScan=null;const sp=hyp(p.vx,p.vy,p.vz),ok=pfBandOk(sp,p);
   if(!W.pfScan){const r=inS?{kind:'clear'}:pfGateScan(P),F=r.f?FACTIONS[r.f].short+' ':'',hn=hullName(P.faction,P.cls);W.pfScan={t:W.t,ok:null,res:r,deny:r.kind==='contra'||r.kind==='hostile'||r.kind==='brood'};
-    if(inS)feed(`📡 ${pl.name} gate control: cleared to leave. Climb through the ring at any speed.`,'good');
+    if(inS&&typeof pfBroodGate==='function'&&pfBroodGate(W.sid))feed(`⛔ The Brood's exit ring over ${pl.name} doesn't scan. It wakes as you climb toward it.`,'bad');
+    else if(inS)feed(`📡 ${pl.name} gate control: cleared to leave. Climb through the ring at any speed.`,'good');
     else if(r.kind==='free')feed(`📡 ${pl.name} gate: no power holds this system, so nobody checks your hold. Cleared for ${pl.type==='gas'?'the upper atmosphere':'descent'}.`,'good');
     else if(r.kind==='clear'||r.kind==='masked')feed(`📡 ${F}gate control at ${pl.name}: scanning your ${hn}… clean. Cleared for ${pl.type==='gas'?'the upper atmosphere':'descent'}. Hold below top speed.${r.kind==='masked'?' (Your scan masker held.)':''}`,'good');
-    else if(r.kind==='brood'){feed(`⛔ The Brood gate at ${pl.name} doesn't scan. It wakes: a swarm is boiling out of the hive masses at you.`,'bad');flash(`The Brood hold ${pl.name}: its gate's swarm is launching.`,true);pfGateLaunch('brood')}
+    else if(r.kind==='brood'){feed(`⛔ The Brood gate at ${pl.name} doesn't scan. It wakes: a swarm is boiling out of the hive masses at you.`,'bad');flash(`The Brood hold ${pl.name}: its gate's swarm is launching.`,true);W.pfScan.launched=1;if(!(W.player._brSw&&W.t-W.player._brSw<BRS.again))pfBroodSwarm(W.player,false)}
     else if(r.kind==='hostile'){feed(`⛔ ${F}gate control at ${pl.name}: hostile vessel. Defence fighters launching.`,'bad');flash(`${pl.name} gate control: you are hostile here. Fighters launching.`,true);pfGateLaunch(r.f)}
     else{const tx=r.L.map(x=>`${x.n} ${ITEMS[x.k].name}`).join(', ');feed(`⛔ ${F}gate control at ${pl.name}: contraband aboard (${tx}). Turn back or the gate's fighters launch, and they will chase you down through the ring.`,'bad');flash(`Contraband found. Turn back, or the gate's fighters launch and chase you down.`,true);smHeat(P,r.f,8,'contraband at a planetary gate')}}
   const Sc=W.pfScan;if(Sc.deny&&!Sc.launched&&(W.t-Sc.t>14||d3(p,inS?g.sring:g.ring)<1100))pfGateLaunch(Sc.res.f);

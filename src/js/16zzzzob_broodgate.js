@@ -225,3 +225,23 @@ function brgDrawGrow(g,k,surf,t){const M=brgGrowMesh(),b=.5+.5*Math.sin(t*1.3),e
   return r}}
 // the HUD names it for what it is
 {const o=pfRingMark;pfRingMark=function(c,R,label){try{if(W&&pfBroodGate(W.sid))label=String(label).replace('PLANETARY GATE','BROOD GATE').replace('EXIT RING','BROOD GATE')}catch(e){}return o.call(this,c,R,label)}}
+// ---- the Brood gate's swarm (user, 24 Nov 2026: "Brood gates don't scan ... they will launch defense fighters at any power trying
+// to go through" and "Brood swarm should go after any ship attempting to go through the gate from either side"). Any ship not of
+// the Brood that comes near the ring from space, or near the exit ring from the planet, gets a swarm of its own (five for a pilot,
+// three for anyone else; at most twelve of the gate's swarm out at once). The swarm hunts it, and follows it through the ring.
+const BRS={near:2200,nearS:1700,again:120,cap:12,pilot:5,npc:3,hunt:90,follow:3};
+function pfBroodSwarm(t,surf){if(NET.cl||!W||!t||!t.alive)return 0;const g=pfGeo(W.sid);if(!g)return 0;const out=W.ents.filter(e=>e.pfGate&&e.side==='brood'&&e.alive).length;let n=Math.min(t.isPlayer||t.rp?BRS.pilot:BRS.npc,BRS.cap-out);if(n<=0)return 0;
+  t._brSw=W.t;const R=surf?g.sring:g.ring,A=surf?g.sax:{x:-g.n.x,y:-g.n.y,z:-g.n.z},l=hyp(A.z,A.x)||1,ux=-A.z/l,uz=A.x/l;
+  for(let i=0;i<n;i++){const e=makeNPC('patrol','brood',i<2?'striker':'mite',Math.min(3,factionTier('brood')),{},'stock:brood'),a=i/n*TAU+rnd(-.3,.3),c=Math.cos(a)*600,s=Math.sin(a)*600;
+    e.x=R.x+ux*c+A.x*120;e.y=R.y+s+A.y*120;e.z=R.z+uz*c+A.z*120;e.vx=A.x*120;e.vy=A.y*120;e.vz=A.z*120;qLook(A.x,A.y,A.z,0,1,0,e.q);if(surf)e._pfZ=1;
+    e.ai.tgt=t;e.ai.hunt=t;e.ai.huntUntil=W.t+BRS.hunt;e.ai.retireAt=W.t+BRS.hunt+60;e.pfGate=1;W.ents.push(e);if(!MUTE)try{fxWarp(e,sideCol('brood'))}catch(err){}}
+  if(t.isPlayer&&W===LW)feed(`⚠ A Brood swarm poured out of the ${PLANETS[W.sid].name} gate${surf?"'s exit ring":''} at you.`,'bad');
+  else if(W===LW&&d3(t,W.player)<6000&&pfIn(t)===pfIn(W.player))feed(`The ${PLANETS[W.sid].name} Brood gate sent a swarm at a ${sideName(t.side)} ship.`,'warn');return n}
+function pfBroodSwarmTick(){if(NET.cl||!W||!pfSurf(W.sid)||!pfBroodGate(W.sid))return;const g=pfGeo(W.sid);if(!g)return;
+  for(const e of W.ents){if(e.type!=='ship'||!e.alive||e.side==='brood'||e.pfGate||e.role==='frigate')continue;if(e._brSw&&W.t-e._brSw<BRS.again)continue;
+    const surf=pfIn(e);let near=false;if(surf){near=g.sring&&d3(e,g.sring)<BRS.nearS&&pfSAx(g,e).al<0}else if(g.ring){const n=g.n,al=(e.x-g.ring.x)*n.x+(e.y-g.ring.y)*n.y+(e.z-g.ring.z)*n.z;near=al<0&&al>-BRS.near&&d3(e,g.ring)<BRS.near+400}
+    if(near)pfBroodSwarm(e,surf)}
+  // the swarm follows its quarry through the ring, a few seconds behind
+  for(const e of W.ents){if(!e.pfGate||e.side!=='brood'||!e.alive||!e.ai)continue;const t=e.ai.hunt;if(!t||!t.alive||!W.ents.includes(t)||pfIn(t)===pfIn(e)){e._brF=0;continue}
+    if(!e._brF){e._brF=W.t+BRS.follow+rnd(0,2);continue}if(W.t<e._brF)continue;e._brF=0;if(pfIn(t))pfToSurf(e);else pfToSpace(e);e.ai.tgt=t;e.ai.huntUntil=W.t+60;try{pfMark(e,t)}catch(err){}}}
+{const o=worldUpdate;worldUpdate=function(dt){const r=o.apply(this,arguments);try{if(W&&PLANETS[W.sid])pfBroodSwarmTick()}catch(e){frameErr('brood swarm',e)}return r}}

@@ -635,7 +635,7 @@ table.t td.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white
             <div class="h3">Assault ships</div>
             <p>Troops ride only in a hauler (Light Hauler, Hauler or Heavy Hauler) fitted with an <b>Assault Bay</b>: about a company per 12 t of hold, a quarter more each grade. Freeports stock it. With troops aboard you're alerted when something near you can be boarded: a hostile station or depot, or an outpost, with its shields down, or a hostile capital ship crippled (shields down, hull under half). Close on its hull, match speed (under 80 m/s) and press <kbd>F</kbd>: your companies fight the garrison for eight seconds. Win and a station or depot flies your sworn power's flag (you must be sworn), an outpost is yours, a capital ship is taken as a prize. Lose and the companies are lost.</p>
             <div class="h3">The Brood and the Unbound on planets</div>
-            <p>When the Brood holds a planet's system it batters the gate down (as it takes the planet, growth spreads over the steel ring and station; once the planet is the Brood's the gate becomes a living maw of chitin jaws and fangs, with hive masses where the station stood. A Brood gate doesn't scan: it sends a swarm at anyone who comes near, and the swarm follows you through the ring. A power's gate fighters, launched when a scan finds contraband or a hostile ship, chase you through the ring the same way), and <b>creep</b> takes root on the surface and spreads (twice as fast on jungle worlds). It swallows rigs, eats the biomass, doubles a nearby colony's need for Med Supplies and stirs its unrest; when it reaches the colony the Brood attacks the drop zones, and a colony it takes is consumed. <b>Brood nests</b> grow in the creep: shoot them to burn it back. With the Brood gone from the system and no nests left, the creep withers.</p>
+            <p>When the Brood holds a planet's system it batters the gate down (as it takes the planet, growth spreads over the steel ring and station; once the planet is the Brood's the gate becomes a living maw of chitin jaws and fangs, with hive masses where the station stood. A Brood gate doesn't scan: it sends a swarm at any ship that comes near it from either side, from space or climbing to the exit ring, and the swarm follows its quarry through the ring. A power's gate fighters, launched when a scan finds contraband or a hostile ship, chase you through the ring the same way), and <b>creep</b> takes root on the surface and spreads (twice as fast on jungle worlds). It swallows rigs, eats the biomass, doubles a nearby colony's need for Med Supplies and stirs its unrest; when it reaches the colony the Brood attacks the drop zones, and a colony it takes is consumed. <b>Brood nests</b> grow in the creep: shoot them to burn it back. With the Brood gone from the system and no nests left, the creep withers.</p>
             <p>Unbound havens post a smuggling job: carry a <b>Hidden Market Kit</b> (contraband: the gate scan finds it unless your hold is masked or the gate is dark) to a planet with a colony, land at least 2.5 km from the colony and press <kbd>F</kbd>. A <b>hidden market</b> buys contraband and stolen goods and sells supplies; a colony that runs short buys from it at two and a half times the price, which keeps a blockaded colony alive but drains its owner and stirs unrest.</p>
             <div class="h3">Everything moves by ship</div>
             <p>Apart from what the galaxy starts with, goods only change systems aboard a ship: ore is cut by miners (every station, freeport and the Wrack has its own), gas by rigs, and everything else rides a freighter you can see, escort or raid. That includes plunder, prospected ore, the Unbound's fencing and contraband, war supplies, labs' parts (a supply-run job on the board) and a power's traders at your depot. A power's warehouse is at its home station; any other station it holds keeps its own store. Within one system, stations, colonies, rigs and planets share goods directly. The Brood is the exception: the hive feeds its holdings directly.</p>
@@ -18532,10 +18532,11 @@ function pfScanTick(){const p=W&&W.player;if(!p||W!==LW||S.player.docked||W.dead
   if(!near){if(W.pfScan&&W.t-W.pfScan.t>30)W.pfScan=null;else if(W.pfScan)W.pfScan.away=1;return}
   if(W.pfScan&&W.pfScan.away&&W.t-W.pfScan.t>30)W.pfScan=null;const sp=hyp(p.vx,p.vy,p.vz),ok=pfBandOk(sp,p);
   if(!W.pfScan){const r=inS?{kind:'clear'}:pfGateScan(P),F=r.f?FACTIONS[r.f].short+' ':'',hn=hullName(P.faction,P.cls);W.pfScan={t:W.t,ok:null,res:r,deny:r.kind==='contra'||r.kind==='hostile'||r.kind==='brood'};
-    if(inS)feed(`📡 ${pl.name} gate control: cleared to leave. Climb through the ring at any speed.`,'good');
+    if(inS&&typeof pfBroodGate==='function'&&pfBroodGate(W.sid))feed(`⛔ The Brood's exit ring over ${pl.name} doesn't scan. It wakes as you climb toward it.`,'bad');
+    else if(inS)feed(`📡 ${pl.name} gate control: cleared to leave. Climb through the ring at any speed.`,'good');
     else if(r.kind==='free')feed(`📡 ${pl.name} gate: no power holds this system, so nobody checks your hold. Cleared for ${pl.type==='gas'?'the upper atmosphere':'descent'}.`,'good');
     else if(r.kind==='clear'||r.kind==='masked')feed(`📡 ${F}gate control at ${pl.name}: scanning your ${hn}… clean. Cleared for ${pl.type==='gas'?'the upper atmosphere':'descent'}. Hold below top speed.${r.kind==='masked'?' (Your scan masker held.)':''}`,'good');
-    else if(r.kind==='brood'){feed(`⛔ The Brood gate at ${pl.name} doesn't scan. It wakes: a swarm is boiling out of the hive masses at you.`,'bad');flash(`The Brood hold ${pl.name}: its gate's swarm is launching.`,true);pfGateLaunch('brood')}
+    else if(r.kind==='brood'){feed(`⛔ The Brood gate at ${pl.name} doesn't scan. It wakes: a swarm is boiling out of the hive masses at you.`,'bad');flash(`The Brood hold ${pl.name}: its gate's swarm is launching.`,true);W.pfScan.launched=1;if(!(W.player._brSw&&W.t-W.player._brSw<BRS.again))pfBroodSwarm(W.player,false)}
     else if(r.kind==='hostile'){feed(`⛔ ${F}gate control at ${pl.name}: hostile vessel. Defence fighters launching.`,'bad');flash(`${pl.name} gate control: you are hostile here. Fighters launching.`,true);pfGateLaunch(r.f)}
     else{const tx=r.L.map(x=>`${x.n} ${ITEMS[x.k].name}`).join(', ');feed(`⛔ ${F}gate control at ${pl.name}: contraband aboard (${tx}). Turn back or the gate's fighters launch, and they will chase you down through the ring.`,'bad');flash(`Contraband found. Turn back, or the gate's fighters launch and chase you down.`,true);smHeat(P,r.f,8,'contraband at a planetary gate')}}
   const Sc=W.pfScan;if(Sc.deny&&!Sc.launched&&(W.t-Sc.t>14||d3(p,inS?g.sring:g.ring)<1100))pfGateLaunch(Sc.res.f);
@@ -19844,9 +19845,10 @@ function coPads(c){const L=CO_L[c.id];if(!L||!L.grid)return[];const key=L.key;if
 function coPadMesh(c){const L=CO_L[c.id],P=coPads(c),key='pads:'+(L&&L.key)+':'+c.owner;if(PAD_C[c.id].M&&PAD_C[c.id].mk===key)return PAD_C[c.id].M;
   const g=new GB(),fc=rgb(sideCol(c.owner==='player'?'player':c.owner)||'#8c91a5'),H=[.62,.64,.68],D=[.34,.35,.39],Wn=[1,.86,.56];
   for(const p of P){if(p.main)continue;const y=p.y-PF.Y,col=p.col||fc;g.T=null;
-    g.set(p.x,((p.g||0)-20+y)/2,p.z);g.cyl(12,16,y-(p.g||0)+20,10,D,.03);g.set(p.x,y-14,p.z);g.cyl(70,26,20,20,H,.05);g.set(p.x,y-2,p.z);g.cyl(78,78,4,24,D,.05);g.set(p.x,y+1,p.z);g.cyl(52,52,2,24,col,.45);g.set(p.x,y+2.5,p.z);g.cyl(44,44,1,24,D,.05);
+    g.set(p.x,((p.g||0)-20+y)/2,p.z);g.cyl(12,16,y-(p.g||0)+20,10,D,.03);g.set(p.x,y-14,p.z);g.cyl(70,26,20,20,H,.05);g.set(p.x,y-2,p.z);g.cyl(78,78,4,24,D,.05);g.set(p.x,y+1.3,p.z);g.cyl(52,52,2,24,col,.45);g.set(p.x,y+3.1,p.z);g.cyl(44,44,1,24,D,.05);   // (24 Nov: the layers were flush, face on face, and flickered; now 0.3 m apart)
+    
     for(let k=0;k<16;k++){const a=k/16*TAU;g.set(p.x+Math.cos(a)*74,y+1.5,p.z+Math.sin(a)*74);g.box(3,3,3,Wn,1)}
-    g.set(p.x+72,y+16,p.z);g.box(22,36,22,H,.05,1);g.set(p.x+72,y+24,p.z);g.box(25,6,25,col,.9);g.set(p.x+72,y+38,p.z);g.box(2,8,2,D);g.set(p.x+72,y+43,p.z);g.box(3,3,3,[1,.2,.15],1)}
+    g.set(p.x+72,y+16,p.z);g.box(22,36,22,H,.05,1);g.set(p.x+72,y+24,p.z);g.box(25,6,25,col,.9);g.set(p.x+72,y+38.3,p.z);g.box(2,8,2,D);g.set(p.x+72,y+43,p.z);g.box(3,3,3,[1,.2,.15],1)}
   const old=PAD_C[c.id].M;if(old)try{G.deleteBuffer(old.buf)}catch(e){}PAD_C[c.id].M=g.d.length?g.upload():null;PAD_C[c.id].mk=key;return PAD_C[c.id].M}
 {const o=pfScene;pfScene=function(){const r=o.apply(this,arguments);try{if(W&&pfSurf(W.sid)&&cam.y<PF.Y/2){const c=coOf(W.sid);if(c&&c.stage>0){const M=coPadMesh(c);if(M){useMesh();mModel(MM,0,PF.Y,0,_coq0,1,1,1);drawMesh(M,MM)}}}}catch(e){console.error(e)}return r}}
 // which pad: the nearest within reach; landing and take-off use it
@@ -20482,6 +20484,26 @@ function brgDrawGrow(g,k,surf,t){const M=brgGrowMesh(),b=.5+.5*Math.sin(t*1.3),e
   return r}}
 // the HUD names it for what it is
 {const o=pfRingMark;pfRingMark=function(c,R,label){try{if(W&&pfBroodGate(W.sid))label=String(label).replace('PLANETARY GATE','BROOD GATE').replace('EXIT RING','BROOD GATE')}catch(e){}return o.call(this,c,R,label)}}
+// ---- the Brood gate's swarm (user, 24 Nov 2026: "Brood gates don't scan ... they will launch defense fighters at any power trying
+// to go through" and "Brood swarm should go after any ship attempting to go through the gate from either side"). Any ship not of
+// the Brood that comes near the ring from space, or near the exit ring from the planet, gets a swarm of its own (five for a pilot,
+// three for anyone else; at most twelve of the gate's swarm out at once). The swarm hunts it, and follows it through the ring.
+const BRS={near:2200,nearS:1700,again:120,cap:12,pilot:5,npc:3,hunt:90,follow:3};
+function pfBroodSwarm(t,surf){if(NET.cl||!W||!t||!t.alive)return 0;const g=pfGeo(W.sid);if(!g)return 0;const out=W.ents.filter(e=>e.pfGate&&e.side==='brood'&&e.alive).length;let n=Math.min(t.isPlayer||t.rp?BRS.pilot:BRS.npc,BRS.cap-out);if(n<=0)return 0;
+  t._brSw=W.t;const R=surf?g.sring:g.ring,A=surf?g.sax:{x:-g.n.x,y:-g.n.y,z:-g.n.z},l=hyp(A.z,A.x)||1,ux=-A.z/l,uz=A.x/l;
+  for(let i=0;i<n;i++){const e=makeNPC('patrol','brood',i<2?'striker':'mite',Math.min(3,factionTier('brood')),{},'stock:brood'),a=i/n*TAU+rnd(-.3,.3),c=Math.cos(a)*600,s=Math.sin(a)*600;
+    e.x=R.x+ux*c+A.x*120;e.y=R.y+s+A.y*120;e.z=R.z+uz*c+A.z*120;e.vx=A.x*120;e.vy=A.y*120;e.vz=A.z*120;qLook(A.x,A.y,A.z,0,1,0,e.q);if(surf)e._pfZ=1;
+    e.ai.tgt=t;e.ai.hunt=t;e.ai.huntUntil=W.t+BRS.hunt;e.ai.retireAt=W.t+BRS.hunt+60;e.pfGate=1;W.ents.push(e);if(!MUTE)try{fxWarp(e,sideCol('brood'))}catch(err){}}
+  if(t.isPlayer&&W===LW)feed(`⚠ A Brood swarm poured out of the ${PLANETS[W.sid].name} gate${surf?"'s exit ring":''} at you.`,'bad');
+  else if(W===LW&&d3(t,W.player)<6000&&pfIn(t)===pfIn(W.player))feed(`The ${PLANETS[W.sid].name} Brood gate sent a swarm at a ${sideName(t.side)} ship.`,'warn');return n}
+function pfBroodSwarmTick(){if(NET.cl||!W||!pfSurf(W.sid)||!pfBroodGate(W.sid))return;const g=pfGeo(W.sid);if(!g)return;
+  for(const e of W.ents){if(e.type!=='ship'||!e.alive||e.side==='brood'||e.pfGate||e.role==='frigate')continue;if(e._brSw&&W.t-e._brSw<BRS.again)continue;
+    const surf=pfIn(e);let near=false;if(surf){near=g.sring&&d3(e,g.sring)<BRS.nearS&&pfSAx(g,e).al<0}else if(g.ring){const n=g.n,al=(e.x-g.ring.x)*n.x+(e.y-g.ring.y)*n.y+(e.z-g.ring.z)*n.z;near=al<0&&al>-BRS.near&&d3(e,g.ring)<BRS.near+400}
+    if(near)pfBroodSwarm(e,surf)}
+  // the swarm follows its quarry through the ring, a few seconds behind
+  for(const e of W.ents){if(!e.pfGate||e.side!=='brood'||!e.alive||!e.ai)continue;const t=e.ai.hunt;if(!t||!t.alive||!W.ents.includes(t)||pfIn(t)===pfIn(e)){e._brF=0;continue}
+    if(!e._brF){e._brF=W.t+BRS.follow+rnd(0,2);continue}if(W.t<e._brF)continue;e._brF=0;if(pfIn(t))pfToSurf(e);else pfToSpace(e);e.ai.tgt=t;e.ai.huntUntil=W.t+60;try{pfMark(e,t)}catch(err){}}}
+{const o=worldUpdate;worldUpdate=function(dt){const r=o.apply(this,arguments);try{if(W&&PLANETS[W.sid])pfBroodSwarmTick()}catch(e){frameErr('brood swarm',e)}return r}}
 
 //@src 16zzzzp_physical.js
 // ============================================================ Planetfall: goods move by ship (user, 24 Nov 2026)

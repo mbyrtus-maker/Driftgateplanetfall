@@ -23,6 +23,19 @@ async def main():
     await ev("(()=>{W.player.vx=W.player.vy=W.player.vz=0;return 1})()")
     print("  player through:",await ev("pfIn(W.player)"),await ev("JSON.stringify({q:(W.pfQ||[]).length,hunt:W.ents.filter(e=>e.pfGate).map(e=>[!!(e.ai&&(e.ai.hunt===W.player||e.ai.tgt===W.player)),Math.round(d3(e,W.player._pfLp||W.player))])})"))
     await pg.wait_for_timeout(14000);print("  through the ring",await ev(FL));await pg.screenshot(path=OUT+'/gf_brood_followed.png')
+    # the swarm goes for any ship at either ring: a power's freighter at the space ring, a ship climbing to the exit ring, and you leaving
+    print('other ships',await ev("""(()=>{W.ents=W.ents.filter(e=>e.isPlayer);const g=pfGeo(W.sid),n=g.n,A=g.sax;const a=makeNPC('patrol','varkesh','striker',1,{},'x');a.x=g.ring.x-n.x*1500;a.y=g.ring.y-n.y*1500;a.z=g.ring.z-n.z*1500;W.ents.push(a);
+      const b=makeNPC('patrol','halcyon','striker',1,{},'x');b.x=g.sring.x-A.x*900;b.y=g.sring.y-A.y*900;b.z=g.sring.z-A.z*900;b._pfZ=1;W.ents.push(b);window._ta=a;window._tb=b;return 1})()"""))
+    await pg.wait_for_timeout(3000)
+    print("  debug",await ev("JSON.stringify({err:(window.__dgErr||[]).slice(-2),a:[_ta.type,_ta.alive,W.ents.includes(_ta),_ta._brSw,pfIn(_ta),Math.round(d3(_ta,pfGeo(W.sid).ring))],b:[_tb.type,_tb.alive,W.ents.includes(_tb),_tb._brSw,pfIn(_tb)],brood:pfBroodGate(W.sid)})"))
+    print("  swarms",await ev("JSON.stringify({onFreighter:W.ents.filter(e=>e.pfGate&&e.ai&&e.ai.hunt===_ta).length,onSurfaceShip:W.ents.filter(e=>e.pfGate&&e.ai&&e.ai.hunt===_tb).map(e=>pfIn(e)?'surface':'space'),onYou:W.ents.filter(e=>e.pfGate&&e.ai&&e.ai.hunt===W.player).length})"))
+    print('  you climb to the exit ring',await ev("""(()=>{W.ents=W.ents.filter(e=>e.isPlayer);W.player._brSw=0;W.pfScan=null;const g=pfGeo(W.sid),A=g.sax,e=W.player;e.x=g.sring.x-A.x*900;e.y=g.sring.y-A.y*900;e.z=g.sring.z-A.z*900;e.vx=e.vy=e.vz=0;qLook(A.x,A.y,A.z,0,1,0,e.q);return pfIn(e)})()"""))
+    await pg.wait_for_timeout(3000);print('  ',await ev(FL))
+    await ev("(()=>{const g=pfGeo(W.sid),A=g.sax,e=W.player;e.x=g.sring.x-A.x*150;e.y=g.sring.y-A.y*150;e.z=g.sring.z-A.z*150;e.vx=A.x*120;e.vy=A.y*120;e.vz=A.z*120;qLook(A.x,A.y,A.z,0,1,0,e.q);return 1})()")
+    for i in range(20):
+      await pg.wait_for_timeout(1000)
+      if not await ev("pfIn(W.player)"):break
+    await ev("(()=>{W.player.vx=W.player.vy=W.player.vz=0;return 1})()");await pg.wait_for_timeout(9000);print('  back in space',await ev("pfIn(W.player)"),await ev(FL))
     # a power's gate: a bad scan (contraband), fighters launch and follow
     print('normal gate',await ev(f"(()=>{{const w=pwOf('{SID}');w.creep=0;W.ents=W.ents.filter(e=>e.isPlayer);const f=pfGateOwner('{SID}');inv.add(S.player.cargo,'hmkit',1);return f+' '+pfGateScan(S.player).kind}})()"))
     await ev(APP);await pg.wait_for_timeout(2000)
