@@ -528,7 +528,9 @@ function bbPush(ax,ay,az,r,g,b,a,u,v){const A=GEN.bb.arr,i=BBn*9;A[i]=ax;A[i+1]=
 // pulled towards the camera by its own size as far as the camera sits behind the engine, so it shows as a whole round
 // glow over the nozzle's circle; from the side or the front it stays on the nozzle, so the hull still hides it.
 function engGlow(ex,ey,ez,rr,fl,c){let dx=cam.x-ex,dy=cam.y-ey,dz=cam.z-ez;const l=hyp(dx,dy,dz)||1;dx/=l;dy/=l;dz/=l;const k=Math.max(0,dx*_f.x+dy*_f.y+dz*_f.z),o=rr*3*fl*k;
-  sprite(ex+dx*o,ey+dy*o,ez+dz*o,rr*3*fl,c,.85);sprite(ex+dx*o*1.02,ey+dy*o*1.02,ez+dz*o*1.02,rr*1.3*fl,[1,1,1],.75)}
+  // pulled out astern along the drive's own axis, not toward the camera: from a chase camera above and behind, the pull toward
+  // the camera lifted the glow over the hull as a bloom on top of the ship (user, 23 Nov: the Swift)
+  sprite(ex+_f.x*o,ey+_f.y*o,ez+_f.z*o,rr*3*fl,c,.85);sprite(ex+_f.x*o*1.02,ey+_f.y*o*1.02,ez+_f.z*o*1.02,rr*1.3*fl,[1,1,1],.75)}
 function sprite(x,y,z,s,c,a){if(BBn>=BBmax*6-6)return;const rx=-cX.x*s,ry=-cX.y*s,rz=-cX.z*s,ux=cY.x*s,uy=cY.y*s,uz=cY.z*s;
   bbPush(x-rx-ux,y-ry-uy,z-rz-uz,c[0],c[1],c[2],a,-1,-1);bbPush(x+rx-ux,y+ry-uy,z+rz-uz,c[0],c[1],c[2],a,1,-1);bbPush(x+rx+ux,y+ry+uy,z+rz+uz,c[0],c[1],c[2],a,1,1);
   bbPush(x-rx-ux,y-ry-uy,z-rz-uz,c[0],c[1],c[2],a,-1,-1);bbPush(x+rx+ux,y+ry+uy,z+rz+uz,c[0],c[1],c[2],a,1,1);bbPush(x-rx+ux,y-ry+uy,z-rz+uz,c[0],c[1],c[2],a,-1,1)}

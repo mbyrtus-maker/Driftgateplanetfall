@@ -6436,7 +6436,9 @@ function bbPush(ax,ay,az,r,g,b,a,u,v){const A=GEN.bb.arr,i=BBn*9;A[i]=ax;A[i+1]=
 // pulled towards the camera by its own size as far as the camera sits behind the engine, so it shows as a whole round
 // glow over the nozzle's circle; from the side or the front it stays on the nozzle, so the hull still hides it.
 function engGlow(ex,ey,ez,rr,fl,c){let dx=cam.x-ex,dy=cam.y-ey,dz=cam.z-ez;const l=hyp(dx,dy,dz)||1;dx/=l;dy/=l;dz/=l;const k=Math.max(0,dx*_f.x+dy*_f.y+dz*_f.z),o=rr*3*fl*k;
-  sprite(ex+dx*o,ey+dy*o,ez+dz*o,rr*3*fl,c,.85);sprite(ex+dx*o*1.02,ey+dy*o*1.02,ez+dz*o*1.02,rr*1.3*fl,[1,1,1],.75)}
+  // pulled out astern along the drive's own axis, not toward the camera: from a chase camera above and behind, the pull toward
+  // the camera lifted the glow over the hull as a bloom on top of the ship (user, 23 Nov: the Swift)
+  sprite(ex+_f.x*o,ey+_f.y*o,ez+_f.z*o,rr*3*fl,c,.85);sprite(ex+_f.x*o*1.02,ey+_f.y*o*1.02,ez+_f.z*o*1.02,rr*1.3*fl,[1,1,1],.75)}
 function sprite(x,y,z,s,c,a){if(BBn>=BBmax*6-6)return;const rx=-cX.x*s,ry=-cX.y*s,rz=-cX.z*s,ux=cY.x*s,uy=cY.y*s,uz=cY.z*s;
   bbPush(x-rx-ux,y-ry-uy,z-rz-uz,c[0],c[1],c[2],a,-1,-1);bbPush(x+rx-ux,y+ry-uy,z+rz-uz,c[0],c[1],c[2],a,1,-1);bbPush(x+rx+ux,y+ry+uy,z+rz+uz,c[0],c[1],c[2],a,1,1);
   bbPush(x-rx-ux,y-ry-uy,z-rz-uz,c[0],c[1],c[2],a,-1,-1);bbPush(x+rx+ux,y+ry+uy,z+rz+uz,c[0],c[1],c[2],a,1,1);bbPush(x-rx+ux,y-ry+uy,z-rz+uz,c[0],c[1],c[2],a,-1,1)}
@@ -19322,7 +19324,7 @@ function coZone(K,x,z){const d=hyp(x-K.x,z-K.z),t=d/K.R,dp=hyp(x-K.pad.x,z-K.pad
       zn=k==='ind'?(t>.38?'ind':'res'):k==='agri'?(K.agri?(t>.5?'agri':'res'):s===3&&t>.38?'ind':'res'):'res'}}
   return{zn,t,d,dp,hb}}
 // the layout: lots on a jittered grid; a lot is built when its rank is under the density of its district
-function coLay(c){const key=c.id+':'+c.stage+':'+c.x+':'+c.z;const L0=CO_L[c.id];if(L0&&L0.key===key)return L0;if(L0&&L0.mesh){try{G.deleteBuffer(L0.mesh.buf)}catch(e){}}
+function coLay(c){const key=c.id+':'+c.stage+':'+c.x+':'+c.z;const L0=CO_L[c.id];if(L0&&L0.key===key)return L0;const WILD=(typeof prSites==='function'?prSites(c.sid):[]);if(L0&&L0.mesh){try{G.deleteBuffer(L0.mesh.buf)}catch(e){}}
   const K=coCfg(c),st=c.stage,R=CO_R[st],HM=CO_HMAX[st],id=c.id,B=[];
   const n=Math.ceil(CO_R[3]/CO_SP),N=2*n+1;for(let j=-n;j<=n;j++)for(let i=-n;i<=n;i++){const li=(j+n)*N+(i+n),x=c.x+(i+(coRnd(id,li,1)-.5)*.24)*CO_SP,z=c.z+(j+(coRnd(id,li,2)-.5)*.24)*CO_SP;
     if(Math.abs(x)>PF.EDGE-200||Math.abs(z)>PF.EDGE-200)continue;const Z=coZone(K,x,z),t=Z.t,zn=Z.zn;if(Z.d>R)continue;if(Z.dp<CO_PAD.w*1.1)continue;if(Z.d<(st?245:165))continue;
@@ -19334,6 +19336,8 @@ function coLay(c){const key=c.id+':'+c.stage+':'+c.x+':'+c.z;const L0=CO_L[c.id]
     else if(zn==='res'){h=(16+r5*38)*(1.5-.7*t)*(st>=2?1.15:1);w=128+coRnd(id,li,8)*52;d=128+coRnd(id,li,9)*52}else if(zn==='ind')h=16+r5*26;else if(zn==='agri'){h=8;w=176+coRnd(id,li,8)*20;d=176+coRnd(id,li,9)*20}else if(zn==='port'){h=14+r5*14;w=120+coRnd(id,li,8)*50;d=120+coRnd(id,li,9)*50}else h=12+r5*26;
     // the spaceport sits in a bowl: nothing tall near the pad, so the approach and the docked camera stay clear
     if(Z.dp<1100)h=Math.min(h,25+Math.max(0,Z.dp-180)*.42);
+    // prospecting grounds stay open even in a Metropolis: nothing is built within 550 m of a deposit or well (user, 23 Nov)
+    if(WILD.some(s=>hyp(s.x-x,s.z-z)<550))continue;
     if(K.rad.length){const dw=coWayD(K,x,z);if(dw<50)continue;w=Math.min(w,2*(dw-22));d=Math.min(d,2*(dw-22))}
     B.push({x,z,w,d,h,zn,li,t,k,i,j})}
   return CO_L[c.id]={key,B,mesh:null,grid:null,cfg:K,tr:null,N,n}}
@@ -19719,6 +19723,15 @@ function skyBusMesh(){if(MESH.skyBus)return MESH.skyBus;const g=new GB();skyCar(
 coPlaneMesh=function(){return skyBusMesh()};
 {const o=coTrafPlan;coTrafPlan=function(c,L){const T=o.apply(this,arguments);return T.filter(x=>x.k===2).map(x=>(x.sc=1,x))}}
 {const o=coTraffic;coTraffic=function(c){o.apply(this,arguments);try{skyDraw(c)}catch(e){console.error(e)}}}
+// engines (user, 23 Nov: "just a tad more detail on that traffic, give them engines at least"): a nacelle on each flank at the
+// back (one under the tail of a van, two under a bus), dark metal with a glowing exhaust face; the budget comes down to pay for it
+SKY.budget=[520,1550,2900,4100];
+function skyEng(g,x,y,z,yaw,q,sc,ox,oy,oz,w,h,l,glow){const s=Math.sin(yaw),c=Math.cos(yaw),wx=x+(ox*c+oz*s)*sc,wz=z+(-ox*s+oz*c)*sc,i0=g.d.length;g.set(wx,y+oy*sc,wz,q,sc);g.box(w,h,l,[.24,.25,.29],.05);g.T=null;
+  const D=g.d;for(let i=i0;i<D.length;i+=10){const f=D[i+3]*s+D[i+5]*c;if(f<-.7){D[i+6]=glow[0];D[i+7]=glow[1];D[i+8]=glow[2];D[i+9]=1}}}
+{const o=skyCar;skyCar=function(g,x,y,z,yaw,k,fc,sc){o.apply(this,arguments);const q=qAxis(0,1,0,yaw,q0()),h=((x*7.13+z*3.71)%1+1)%1,van=k===0&&h<.5,GL=k===2?[.45,.85,1]:[1,.62,.25];
+  if(k===3){for(const sx of[-1,1])skyEng(g,x,y,z,yaw,q,sc,sx*2.6,-3.2,-19,2.4,1.8,9,GL)}
+  else if(van)skyEng(g,x,y,z,yaw,q,sc,0,-2.4,-6.5,2.6,1.2,6,GL);
+  else{const hw=k===2?3.7:3.4,rz=-11;for(const sx of[-1,1])skyEng(g,x,y,z,yaw,q,sc,sx*(hw+.7),-.6,rz+3.6,1.5,1.3,7,GL)}}}
 
 //@src 16zzzzld_pads.js
 // ============================================================ Planetfall: a colony's landing pads (23 Nov 2026)

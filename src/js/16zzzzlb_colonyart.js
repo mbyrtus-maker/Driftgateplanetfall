@@ -73,7 +73,7 @@ function coZone(K,x,z){const d=hyp(x-K.x,z-K.z),t=d/K.R,dp=hyp(x-K.pad.x,z-K.pad
       zn=k==='ind'?(t>.38?'ind':'res'):k==='agri'?(K.agri?(t>.5?'agri':'res'):s===3&&t>.38?'ind':'res'):'res'}}
   return{zn,t,d,dp,hb}}
 // the layout: lots on a jittered grid; a lot is built when its rank is under the density of its district
-function coLay(c){const key=c.id+':'+c.stage+':'+c.x+':'+c.z;const L0=CO_L[c.id];if(L0&&L0.key===key)return L0;if(L0&&L0.mesh){try{G.deleteBuffer(L0.mesh.buf)}catch(e){}}
+function coLay(c){const key=c.id+':'+c.stage+':'+c.x+':'+c.z;const L0=CO_L[c.id];if(L0&&L0.key===key)return L0;const WILD=(typeof prSites==='function'?prSites(c.sid):[]);if(L0&&L0.mesh){try{G.deleteBuffer(L0.mesh.buf)}catch(e){}}
   const K=coCfg(c),st=c.stage,R=CO_R[st],HM=CO_HMAX[st],id=c.id,B=[];
   const n=Math.ceil(CO_R[3]/CO_SP),N=2*n+1;for(let j=-n;j<=n;j++)for(let i=-n;i<=n;i++){const li=(j+n)*N+(i+n),x=c.x+(i+(coRnd(id,li,1)-.5)*.24)*CO_SP,z=c.z+(j+(coRnd(id,li,2)-.5)*.24)*CO_SP;
     if(Math.abs(x)>PF.EDGE-200||Math.abs(z)>PF.EDGE-200)continue;const Z=coZone(K,x,z),t=Z.t,zn=Z.zn;if(Z.d>R)continue;if(Z.dp<CO_PAD.w*1.1)continue;if(Z.d<(st?245:165))continue;
@@ -85,6 +85,8 @@ function coLay(c){const key=c.id+':'+c.stage+':'+c.x+':'+c.z;const L0=CO_L[c.id]
     else if(zn==='res'){h=(16+r5*38)*(1.5-.7*t)*(st>=2?1.15:1);w=128+coRnd(id,li,8)*52;d=128+coRnd(id,li,9)*52}else if(zn==='ind')h=16+r5*26;else if(zn==='agri'){h=8;w=176+coRnd(id,li,8)*20;d=176+coRnd(id,li,9)*20}else if(zn==='port'){h=14+r5*14;w=120+coRnd(id,li,8)*50;d=120+coRnd(id,li,9)*50}else h=12+r5*26;
     // the spaceport sits in a bowl: nothing tall near the pad, so the approach and the docked camera stay clear
     if(Z.dp<1100)h=Math.min(h,25+Math.max(0,Z.dp-180)*.42);
+    // prospecting grounds stay open even in a Metropolis: nothing is built within 550 m of a deposit or well (user, 23 Nov)
+    if(WILD.some(s=>hyp(s.x-x,s.z-z)<550))continue;
     if(K.rad.length){const dw=coWayD(K,x,z);if(dw<50)continue;w=Math.min(w,2*(dw-22));d=Math.min(d,2*(dw-22))}
     B.push({x,z,w,d,h,zn,li,t,k,i,j})}
   return CO_L[c.id]={key,B,mesh:null,grid:null,cfg:K,tr:null,N,n}}

@@ -87,3 +87,12 @@ function skyBusMesh(){if(MESH.skyBus)return MESH.skyBus;const g=new GB();skyCar(
 coPlaneMesh=function(){return skyBusMesh()};
 {const o=coTrafPlan;coTrafPlan=function(c,L){const T=o.apply(this,arguments);return T.filter(x=>x.k===2).map(x=>(x.sc=1,x))}}
 {const o=coTraffic;coTraffic=function(c){o.apply(this,arguments);try{skyDraw(c)}catch(e){console.error(e)}}}
+// engines (user, 23 Nov: "just a tad more detail on that traffic, give them engines at least"): a nacelle on each flank at the
+// back (one under the tail of a van, two under a bus), dark metal with a glowing exhaust face; the budget comes down to pay for it
+SKY.budget=[520,1550,2900,4100];
+function skyEng(g,x,y,z,yaw,q,sc,ox,oy,oz,w,h,l,glow){const s=Math.sin(yaw),c=Math.cos(yaw),wx=x+(ox*c+oz*s)*sc,wz=z+(-ox*s+oz*c)*sc,i0=g.d.length;g.set(wx,y+oy*sc,wz,q,sc);g.box(w,h,l,[.24,.25,.29],.05);g.T=null;
+  const D=g.d;for(let i=i0;i<D.length;i+=10){const f=D[i+3]*s+D[i+5]*c;if(f<-.7){D[i+6]=glow[0];D[i+7]=glow[1];D[i+8]=glow[2];D[i+9]=1}}}
+{const o=skyCar;skyCar=function(g,x,y,z,yaw,k,fc,sc){o.apply(this,arguments);const q=qAxis(0,1,0,yaw,q0()),h=((x*7.13+z*3.71)%1+1)%1,van=k===0&&h<.5,GL=k===2?[.45,.85,1]:[1,.62,.25];
+  if(k===3){for(const sx of[-1,1])skyEng(g,x,y,z,yaw,q,sc,sx*2.6,-3.2,-19,2.4,1.8,9,GL)}
+  else if(van)skyEng(g,x,y,z,yaw,q,sc,0,-2.4,-6.5,2.6,1.2,6,GL);
+  else{const hw=k===2?3.7:3.4,rz=-11;for(const sx of[-1,1])skyEng(g,x,y,z,yaw,q,sc,sx*(hw+.7),-.6,rz+3.6,1.5,1.3,7,GL)}}}
