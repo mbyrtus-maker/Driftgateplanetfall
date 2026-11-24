@@ -138,5 +138,6 @@ js/16zzzzl_colonies.js
 js/16zzzzlb_colonyart.js
 js/16zzzzlc_skylanes.js
 js/16zzzzld_pads.js
+js/16zzzzm_planetwar.js
 js/17_main.js
 end.html
