@@ -347,7 +347,7 @@ function coTraffic(c){const L=coLay(c),T=coTrafPlan(c,L),M=coPlaneMesh(),t=W.t,L
 {const o=pfScene;pfScene=function(){const r=o.apply(this,arguments);try{if(W&&pfSurf(W.sid)&&cam.y<PF.Y/2){coUrbSync(W.sid);const c=coOf(W.sid);if(c){coDraw(c);useMesh();coTraffic(c)}}}catch(e){console.error(e)}return r}}
 // ---- towers are solid
 function coCollide(p){const c=coOf(W.sid);if(!c)return;const L=CO_L[c.id];if(!L||!L.grid)return;const r=(p.st&&p.st.radius)||12,y=p.y-PF.Y,a=L.grid.get(Math.floor(p.x/200)+','+Math.floor(p.z/200));if(!a)return;
-  for(const b of a){if(p.x<b.x0-r||p.x>b.x1+r||p.z<b.z0-r||p.z>b.z1+r||y<b.y0||y>b.y1+r)continue;const pen=[[b.y1+r-y,'up'],[p.x-(b.x0-r),'-x'],[b.x1+r-p.x,'+x'],[p.z-(b.z0-r),'-z'],[b.z1+r-p.z,'+z']].sort((u,v)=>u[0]-v[0])[0];
+  for(const b of a){if(p.x<b.x0-r||p.x>b.x1+r||p.z<b.z0-r||p.z>b.z1+r||y<b.y0||y>b.y1+r)continue;if(hyp(p.vx,p.vy,p.vz)>PF.BOOM&&pfCrash(p,'a building'))return;const pen=[[b.y1+r-y,'up'],[p.x-(b.x0-r),'-x'],[b.x1+r-p.x,'+x'],[p.z-(b.z0-r),'-z'],[b.z1+r-p.z,'+z']].sort((u,v)=>u[0]-v[0])[0];
     if(pen[1]==='up'){p.y=PF.Y+b.y1+r;p.vy=Math.max(0,p.vy)}else if(pen[1]==='-x'){p.x=b.x0-r;p.vx=Math.min(0,p.vx)}else if(pen[1]==='+x'){p.x=b.x1+r;p.vx=Math.max(0,p.vx)}else if(pen[1]==='-z'){p.z=b.z0-r;p.vz=Math.min(0,p.vz)}else{p.z=b.z1+r;p.vz=Math.max(0,p.vz)}
     if(p.pfSpd)p.pfSpd*=.6;if(W.t-(W.coHit||-9)>1.5){W.coHit=W.t;cam.shake=Math.max(cam.shake||0,.5);flash('You scraped a tower!',true)}}}
 // ---- landing on the pad, taking off from it

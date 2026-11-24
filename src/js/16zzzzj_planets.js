@@ -7,7 +7,13 @@
 // the host still simulates it, guests build the same ground from the planet's seed, saves keep the position.
 // Surfaces bring lift, drag and gravity, terrain that blocks radar and sight, ground landings with the Landing kit,
 // surface Lairs (found only by a scout within 2 km with line of sight) and a 40-minute day.
-const PF={PRESS:500,Y:-200000,HALF:12000,EDGE:11000,CEIL:7400,RING:4800,RR:420,BAND:[50,140],G:24,N:192,DAY:2400,LOSE:8,NIGHT_SEE:1050,LAIR_SEE:2000,CRASH:50};
+const PF={PRESS:500,Y:-200000,HALF:12000,EDGE:11000,CEIL:7400,RING:4800,RR:420,BAND:[50,140],G:24,N:192,DAY:2400,LOSE:8,NIGHT_SEE:1050,LAIR_SEE:2000,CRASH:50,BOOM:40};
+// (user, 24 Nov 2026: "Need to explode if you collide with terrain or buildings.") Touching the ground or a building faster than
+// PF.BOOM (40 m/s, well under any ship's stall speed) destroys the ship; slower than that (settling to land, a nudge while hovering
+// in a VTOL) it still just bumps.
+function pfCrash(e,what){if(NET.cl||!e||!e.alive||e.inJump||e.ghost)return false;try{fxSpark(e,'#ffb070',30)}catch(err){}
+  if(e.isPlayer&&W===LW){feed(`💥 You flew into ${what} at ${Math.round(hyp(e.vx,e.vy,e.vz))} m/s.`,'bad');flash(`Crashed into ${what}.`,true)}
+  e.shield=0;damageShip(e,e.hull+1e6,null,e,'kinetic');return!e.alive}
 const PLANETS={
   hp:{name:'Calder',type:'rock'},vb:{name:'Vorhaal',type:'jungle'},os:{name:'Thalassa',type:'ocean'},
   hu:{name:'Rime',type:'ice'},dl:{name:'Glacis',type:'ice'},qs:{name:'Hoarfrost',type:'ice'},
@@ -183,6 +189,7 @@ function pfPhys(e,dt){const pl=W&&PLANETS[W.sid];if(!pl||!pfSurf(W.sid)){return 
     if(e.isPlayer&&dp>PF.PRESS&&!NET.cl){damageShip(e,(dp-PF.PRESS)*.03*dt,null);if(W.t-(W.pfPr||0)>4){W.pfPr=W.t;flash(`Pressure! ${Math.round(dp)} m into the cloud deck. Climb before it crushes your hull.`,true)}}return true}
   if(e.npc){const ah=pfH(W.sid,lx+e.vx*1.6,lz+e.vz*1.6),wt=Math.max(h,ah)+70+R;if(ly<wt)e.vy+=Math.min(600,(wt-ly)*4)*dt}
   if(ly<h+R){const n=pfNrm(W.sid,lx,lz),vn=e.vx*n[0]+e.vy*n[1]+e.vz*n[2];e.y=PF.Y+h+R;
+    if(vn<0&&(e.isPlayer||e.npc)&&hyp(e.vx,e.vy,e.vz)>PF.BOOM&&!e.landed&&pfCrash(e,'the ground'))return true;
     if(vn<0){e.vx-=1.5*vn*n[0];e.vy-=1.5*vn*n[1];e.vz-=1.5*vn*n[2];if(e.isPlayer){e.pfBump=W.t;W.shake=Math.max(W.shake||0,Math.min(1,-vn/120));if(-vn>PF.CRASH&&!NET.cl){damageShip(e,(-vn-PF.CRASH)*.45,null);if(W.t-(W.pfCr||0)>1.5){W.pfCr=W.t;fxSpark(e,'#d8b48a',10);flash('Ground strike! Pull up.',true)}}}}}
   return true}
 // AI ships go through the gate when what they steer for is on the other side of the shield

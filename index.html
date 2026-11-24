@@ -637,6 +637,8 @@ table.t td.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white
             <div class="h3">The Brood and the Unbound on planets</div>
             <p>When the Brood holds a planet's system it batters the gate down (as it takes the planet, growth spreads over the steel ring and station; once the planet is the Brood's the gate becomes a living maw of chitin jaws and fangs, with hive masses where the station stood. A Brood gate doesn't scan: it sends a swarm at any ship that comes near it from either side, from space or climbing to the exit ring, and the swarm follows its quarry through the ring. A power's gate fighters, launched when a scan finds contraband or a hostile ship, chase you through the ring the same way), and <b>creep</b> takes root on the surface and spreads (twice as fast on jungle worlds). It swallows rigs, eats the biomass, doubles a nearby colony's need for Med Supplies and stirs its unrest; when it reaches the colony the Brood attacks the drop zones, and a colony it takes is consumed. <b>Brood nests</b> grow in the creep: shoot them to burn it back. With the Brood gone from the system and no nests left, the creep withers.</p>
             <p>Unbound havens post a smuggling job: carry a <b>Hidden Market Kit</b> (contraband: the gate scan finds it unless your hold is masked or the gate is dark) to a planet with a colony, land at least 2.5 km from the colony and press <kbd>F</kbd>. A <b>hidden market</b> buys contraband and stolen goods and sells supplies; a colony that runs short buys from it at two and a half times the price, which keeps a blockaded colony alive but drains its owner and stirs unrest.</p>
+            <div class="h3">Flying low</div>
+            <p>On a planet, flying into the ground or a building at more than 40 m/s destroys your ship. Slower than that (settling in to land, a nudge while hovering) it only bumps. Land within 60 m of the ground below 70 m/s.</p>
             <div class="h3">Everything moves by ship</div>
             <p>Apart from what the galaxy starts with, goods only change systems aboard a ship: ore is cut by miners (every station, freeport and the Wrack has its own), gas by rigs, and everything else rides a freighter you can see, escort or raid. That includes plunder, prospected ore, the Unbound's fencing and contraband, war supplies, labs' parts (a supply-run job on the board) and a power's traders at your depot. A power's warehouse is at its home station; any other station it holds keeps its own store. Within one system, stations, colonies, rigs and planets share goods directly. The Brood is the exception: the hive feeds its holdings directly.</p>
             <p>Every new grade a maker launches is a headline in the news and on the ticker, and the <b>Upgrades</b> card on every dock's Overview keeps the latest five with where they're on sale.</p>
@@ -18399,7 +18401,13 @@ function padFlyFrame(dt,used){
 // the host still simulates it, guests build the same ground from the planet's seed, saves keep the position.
 // Surfaces bring lift, drag and gravity, terrain that blocks radar and sight, ground landings with the Landing kit,
 // surface Lairs (found only by a scout within 2 km with line of sight) and a 40-minute day.
-const PF={PRESS:500,Y:-200000,HALF:12000,EDGE:11000,CEIL:7400,RING:4800,RR:420,BAND:[50,140],G:24,N:192,DAY:2400,LOSE:8,NIGHT_SEE:1050,LAIR_SEE:2000,CRASH:50};
+const PF={PRESS:500,Y:-200000,HALF:12000,EDGE:11000,CEIL:7400,RING:4800,RR:420,BAND:[50,140],G:24,N:192,DAY:2400,LOSE:8,NIGHT_SEE:1050,LAIR_SEE:2000,CRASH:50,BOOM:40};
+// (user, 24 Nov 2026: "Need to explode if you collide with terrain or buildings.") Touching the ground or a building faster than
+// PF.BOOM (40 m/s, well under any ship's stall speed) destroys the ship; slower than that (settling to land, a nudge while hovering
+// in a VTOL) it still just bumps.
+function pfCrash(e,what){if(NET.cl||!e||!e.alive||e.inJump||e.ghost)return false;try{fxSpark(e,'#ffb070',30)}catch(err){}
+  if(e.isPlayer&&W===LW){feed(`💥 You flew into ${what} at ${Math.round(hyp(e.vx,e.vy,e.vz))} m/s.`,'bad');flash(`Crashed into ${what}.`,true)}
+  e.shield=0;damageShip(e,e.hull+1e6,null,e,'kinetic');return!e.alive}
 const PLANETS={
   hp:{name:'Calder',type:'rock'},vb:{name:'Vorhaal',type:'jungle'},os:{name:'Thalassa',type:'ocean'},
   hu:{name:'Rime',type:'ice'},dl:{name:'Glacis',type:'ice'},qs:{name:'Hoarfrost',type:'ice'},
@@ -18575,6 +18583,7 @@ function pfPhys(e,dt){const pl=W&&PLANETS[W.sid];if(!pl||!pfSurf(W.sid)){return 
     if(e.isPlayer&&dp>PF.PRESS&&!NET.cl){damageShip(e,(dp-PF.PRESS)*.03*dt,null);if(W.t-(W.pfPr||0)>4){W.pfPr=W.t;flash(`Pressure! ${Math.round(dp)} m into the cloud deck. Climb before it crushes your hull.`,true)}}return true}
   if(e.npc){const ah=pfH(W.sid,lx+e.vx*1.6,lz+e.vz*1.6),wt=Math.max(h,ah)+70+R;if(ly<wt)e.vy+=Math.min(600,(wt-ly)*4)*dt}
   if(ly<h+R){const n=pfNrm(W.sid,lx,lz),vn=e.vx*n[0]+e.vy*n[1]+e.vz*n[2];e.y=PF.Y+h+R;
+    if(vn<0&&(e.isPlayer||e.npc)&&hyp(e.vx,e.vy,e.vz)>PF.BOOM&&!e.landed&&pfCrash(e,'the ground'))return true;
     if(vn<0){e.vx-=1.5*vn*n[0];e.vy-=1.5*vn*n[1];e.vz-=1.5*vn*n[2];if(e.isPlayer){e.pfBump=W.t;W.shake=Math.max(W.shake||0,Math.min(1,-vn/120));if(-vn>PF.CRASH&&!NET.cl){damageShip(e,(-vn-PF.CRASH)*.45,null);if(W.t-(W.pfCr||0)>1.5){W.pfCr=W.t;fxSpark(e,'#d8b48a',10);flash('Ground strike! Pull up.',true)}}}}}
   return true}
 // AI ships go through the gate when what they steer for is on the other side of the shield
@@ -19685,7 +19694,7 @@ function coTraffic(c){const L=coLay(c),T=coTrafPlan(c,L),M=coPlaneMesh(),t=W.t,L
 {const o=pfScene;pfScene=function(){const r=o.apply(this,arguments);try{if(W&&pfSurf(W.sid)&&cam.y<PF.Y/2){coUrbSync(W.sid);const c=coOf(W.sid);if(c){coDraw(c);useMesh();coTraffic(c)}}}catch(e){console.error(e)}return r}}
 // ---- towers are solid
 function coCollide(p){const c=coOf(W.sid);if(!c)return;const L=CO_L[c.id];if(!L||!L.grid)return;const r=(p.st&&p.st.radius)||12,y=p.y-PF.Y,a=L.grid.get(Math.floor(p.x/200)+','+Math.floor(p.z/200));if(!a)return;
-  for(const b of a){if(p.x<b.x0-r||p.x>b.x1+r||p.z<b.z0-r||p.z>b.z1+r||y<b.y0||y>b.y1+r)continue;const pen=[[b.y1+r-y,'up'],[p.x-(b.x0-r),'-x'],[b.x1+r-p.x,'+x'],[p.z-(b.z0-r),'-z'],[b.z1+r-p.z,'+z']].sort((u,v)=>u[0]-v[0])[0];
+  for(const b of a){if(p.x<b.x0-r||p.x>b.x1+r||p.z<b.z0-r||p.z>b.z1+r||y<b.y0||y>b.y1+r)continue;if(hyp(p.vx,p.vy,p.vz)>PF.BOOM&&pfCrash(p,'a building'))return;const pen=[[b.y1+r-y,'up'],[p.x-(b.x0-r),'-x'],[b.x1+r-p.x,'+x'],[p.z-(b.z0-r),'-z'],[b.z1+r-p.z,'+z']].sort((u,v)=>u[0]-v[0])[0];
     if(pen[1]==='up'){p.y=PF.Y+b.y1+r;p.vy=Math.max(0,p.vy)}else if(pen[1]==='-x'){p.x=b.x0-r;p.vx=Math.min(0,p.vx)}else if(pen[1]==='+x'){p.x=b.x1+r;p.vx=Math.max(0,p.vx)}else if(pen[1]==='-z'){p.z=b.z0-r;p.vz=Math.min(0,p.vz)}else{p.z=b.z1+r;p.vz=Math.max(0,p.vz)}
     if(p.pfSpd)p.pfSpd*=.6;if(W.t-(W.coHit||-9)>1.5){W.coHit=W.t;cam.shake=Math.max(cam.shake||0,.5);flash('You scraped a tower!',true)}}}
 // ---- landing on the pad, taking off from it
