@@ -154,7 +154,7 @@ function coAct(a){const P=S.player,c=coById(P.colId);if(!c)return;const[k,v]=[a.
 // ---- on screen: 16zzzzlb_colonyart.js (the city, its traffic, landing and take-off)
 {const o=pfHud;pfHud=function(){const r=o.apply(this,arguments);try{const c0=octx,p=W&&W.player;if(!p||S.player.docked||W.dead||!pfIn(p)||!pfSurf(W.sid))return r;const c=coOf(W.sid);if(!c)return r;const q=coPos(c);c0.save();
   prMark(c0,q.x,q.y+coTop(c)+80,q.z,c.owner==='player'?'rgba(127,227,160,.95)':'rgba(236,228,207,.9)',`${c.name} · ${coStage(c)} ${coPop(c)}`,11);
-  if(coNear()){c0.font='600 12px "JetBrains Mono",monospace';c0.textAlign='left';c0.fillStyle='rgba(236,228,207,.9)';c0.fillText(`${kb('act')}: dock at ${c.name}`,VW/2+150,VH/2+94)}c0.restore()}catch(e){console.error(e)}return r}}
+c0.restore()}catch(e){console.error(e)}return r}}
 {const o=renderMapSide;renderMapSide=function(){const r=o.apply(this,arguments);try{const c=PLANETS[mapSel]&&coOf(mapSel),el=$('mapSide');if(c&&el){const t=`Colony: ${c.name} (${c.owner==='player'?'yours':sideName(c.owner)}) · ${coStage(c)} of ${coPop(c)}${coBlocked(c)?' · blockaded':''}`;
   const nt=[...el.querySelectorAll('.note')].find(n=>/^Planet:/.test(n.textContent));if(nt)nt.insertAdjacentHTML('afterend',`<div class="note" style="margin:0 0 8px">${esc(t)}</div>`)}}catch(e){}return r}}
 // a power's industry makes Med Supplies and keeps a little Food on hand from what its colonies send home

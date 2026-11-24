@@ -508,7 +508,7 @@ function computeMatrices(){
   const r0=[-cX.x,-cX.y,-cX.z],r1=[cY.x,cY.y,cY.z],r2=[-cZ.x,-cZ.y,-cZ.z],p=[cam.x,cam.y,cam.z],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
   V[0]=r0[0];V[4]=r0[1];V[8]=r0[2];V[12]=-dot(r0,p);V[1]=r1[0];V[5]=r1[1];V[9]=r1[2];V[13]=-dot(r1,p);V[2]=r2[0];V[6]=r2[1];V[10]=r2[2];V[14]=-dot(r2,p);V[3]=V[7]=V[11]=0;V[15]=1;
   // (Planetfall) far plane reaches the vast planets and gas giant rings from space; on a surface it stays at 90 km
-  const f=1/Math.tan(cam.fov*Math.PI/360),n=2,fa=cam.y<-100000?90000:400000;Pm.fill(0);Pm[0]=f/(VW/VH);Pm[5]=f;Pm[10]=(fa+n)/(n-fa);Pm[11]=-1;Pm[14]=2*fa*n/(n-fa);mMul(VP,Pm,V);
+  const f=1/Math.tan(cam.fov*Math.PI/360),n=cam.y<-100000&&cam.mode!=='cockpit'?8:2,fa=cam.y<-100000?90000:400000;Pm.fill(0);Pm[0]=f/(VW/VH);Pm[5]=f;Pm[10]=(fa+n)/(n-fa);Pm[11]=-1;Pm[14]=2*fa*n/(n-fa);mMul(VP,Pm,V);
 }
 const PJ={x:0,y:0,behind:false,d:0};
 function proj(x,y,z){const cx=VP[0]*x+VP[4]*y+VP[8]*z+VP[12],cy=VP[1]*x+VP[5]*y+VP[9]*z+VP[13],cw=VP[3]*x+VP[7]*y+VP[11]*z+VP[15];
