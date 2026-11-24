@@ -68,7 +68,8 @@ function rdir(flat){let x,y,z,l;do{x=rnd(-1,1);y=rnd(-1,1);z=rnd(-1,1);l=x*x+y*y
 // ============================================================ items & recipes
 // Planetfall stage 2: the five gases are raw resources too (they come only from gas giants), so RAWS carries them; ORES are the six
 // ores the asteroid fields hold
-const ORES=['fe','cu','ir','xc','au','nu'],GASES=['hy','nt','kr','sv','hl'],RAWS=[...ORES,...GASES];
+// Planetfall stage 3: Biomass ('bm'), the one living resource, grows on jungle and ocean worlds and is farmed into Food
+const ORES=['fe','cu','ir','xc','au','nu'],GASES=['hy','nt','kr','sv','hl'],RAWS=[...ORES,...GASES,'bm'];
 function rawZ(){const o={};for(const e of RAWS)o[e]=0;return o}
 const ITEMS={
   fe:{name:'Ferrite',base:6,col:'#bba98d'},
@@ -82,6 +83,7 @@ const ITEMS={
   kr:{name:'Kryon',base:26,col:'#e2a8ff',gas:1},
   sv:{name:'Solvene',base:22,col:'#b8f08a',gas:1},
   hl:{name:'Helion',base:55,col:'#fff09a',gas:1},
+  bm:{name:'Biomass',base:6,col:'#8fd06a'},
   plate:{name:'Alloy Plate',recipe:{fe:3},col:'#d6ccb4'},
   wire:{name:'Conduit',recipe:{cu:3},col:'#f2a070'},
   coil:{name:'Flux Coil',recipe:{wire:2,ir:2},col:'#acd6ff'},
@@ -107,6 +109,9 @@ const ITEMS={
   pcell:{name:'Plasma Cell',recipe:{kr:2,xc:1},col:'#e2a8ff'},         // shield emitters
   catal:{name:'Catalyst',recipe:{sv:2,ir:2},col:'#b8f08a'},            // every grade 4 and 5 upgrade
   fcore:{name:'Fusion Core',recipe:{hl:2,au:1,coil:1},col:'#fff09a'},  // every grade 5 upgrade
+  food:{name:'Food',recipe:{bm:3},col:'#d8e08a'},                       // colonies eat it; farmed from Biomass
+  med:{name:'Med Supplies',recipe:{sv:1,kr:1,wire:1},col:'#ff9aa8'},   // colonies from Town up
+  colkit:{name:'Colony Kit',recipe:{frame:1,plate:24,wire:10,coil:2},col:'#e8d8b0'},   // founds a colony (190 t: a Heavy Hauler's load)
   rigkit:{name:'Rig Kit',recipe:{frame:1,plate:20,coil:6},col:'#d8c090'},   // a planetary extractor, packed (180 t: a Heavy Hauler's load)
 };
 const FP_ONLY=new Set(['matrix','seal']);
@@ -157,10 +162,10 @@ const VARIANTS={
 };
 const VAR_BY_SLOT={};for(const id in VARIANTS){const V=VARIANTS[id];V.id=id;V.recipe=V.recipe||VAR_RECIPE;(VAR_BY_SLOT[V.slot]=VAR_BY_SLOT[V.slot]||[]).push(id);
   ITEMS['v_'+id]={name:V.name,recipe:V.recipe,col:'#9fe0c8',variant:id}}
-const ITEM_ORDER=['fe','cu','ir','xc','au','nu','hy','nt','kr','sv','hl','plate','wire','coil','lattice','core','matrix','seal','fcell','cpack','pcell','catal','fcore','rigkit','beacon','missile','torpedo','swarm','drone','frame','keel'];for(const id in VARIANTS)ITEM_ORDER.push('v_'+id);
+const ITEM_ORDER=['fe','cu','ir','xc','au','nu','hy','nt','kr','sv','hl','bm','plate','wire','coil','lattice','core','matrix','seal','fcell','cpack','pcell','catal','fcore','rigkit','food','med','colkit','beacon','missile','torpedo','swarm','drone','frame','keel'];for(const id in VARIANTS)ITEM_ORDER.push('v_'+id);
 // missiles, torpedoes and swarm pods are magazines on a cooldown now: no one buys, sells or fabricates them on the market
 const MUNITIONS=new Set(['missile','torpedo','swarm']);
-const CRAFTABLE=['plate','wire','coil','lattice','core','beacon','missile','torpedo','swarm','tune','frame','keel','fcell','cpack','pcell','catal','fcore','rigkit'];
+const CRAFTABLE=['plate','wire','coil','lattice','core','beacon','missile','torpedo','swarm','tune','frame','keel','fcell','cpack','pcell','catal','fcore','rigkit','food','med','colkit'];
 const COMP={},DEPTH={};
 function comp(id){if(COMP[id])return COMP[id];const v=rawZ();if(RAWS.includes(id))v[id]=1;else{const r=ITEMS[id].recipe;for(const k in r){const c=comp(k);for(const e of RAWS)v[e]+=c[e]*r[k]}}return COMP[id]=v}
 function depth(id){if(id in DEPTH)return DEPTH[id];if(RAWS.includes(id))return DEPTH[id]=0;let d=0;for(const k in ITEMS[id].recipe)d=Math.max(d,depth(k));return DEPTH[id]=d+1}
