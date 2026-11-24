@@ -26,6 +26,17 @@
 //  - A planet system whose station and colony one side holds counts as one and a half systems toward that side's total.
 const PW={hp:[900,1600,2500,3600],dark:1200,storm:.4,siege:.002,regen:.004,zoneR:[.0,.35,.4,.45],gar:[3,4,6,8],tr:[0,1.5,3,5],trPop:.05,trCap:40,
   rebU:.75,rebT:600,loss:.005,eat:{food:.6,med:.12},bombK:.3,cool:1800,maxT:6,spawnR:420,aaR:1700,aaDmg:16,buy:260,jobPay:450,jobBase:1000,stormN:2,deployR:700};
+// troops are goods (user, 24 Nov 2026: "Troops should be goods now, brought up by colonies"): companies (ITEMS.trp, no ore in them)
+// sit in a colony's store where they were raised, ride freighters to their power's home warehouse and out to its wars, and wait in
+// orbit (the war's staging store) until they land. Nothing reaches a war or a colony but by freighter, unless it's in the system.
+ITEMS.trp={name:'Troops',recipe:{},col:'#e0b28a',troop:1};
+const PW_T={keep:[0,2,4,6],ship:4,send:12,low:6,def:8,every:240};
+function pwWh(f){return(FAC_IDS.includes(f)&&S.econ.stock[f])||null}
+function pwStage(c,w){const W2=w.war;return W2.as.trp||0}
+// send troops from a power's home to a war's staging store (attacker) or a colony's store (defender)
+function pwSendTr(f,c,n,att){const wh=pwWh(f),home=FAC_HOME(f);if(!wh||!home||(wh.trp||0)<1)return 0;const key=(att?'pwta:':'pwtd:')+c.sid+':'+f;if(haulBusy(key))return 0;n=Math.min(n,wh.trp);if(n<1)return 0;
+  const w=pwOf(c.sid);if(home===c.sid){inv.take(wh,'trp',n);if(att&&w.war)inv.add(w.war.as,'trp',n);else inv.add(c.store,'trp',n);return n}if(!phPath(home,c.sid))return 0;
+  inv.take(wh,'trp',n);const t=haulSend(f,home,c.sid,{trp:n},key,'troops');if(!t){inv.add(wh,'trp',n);return 0}if(att)t.pwSup=c.sid;else t.colId=c.id;return n}
 function pwOf(sid){if(!PLANETS[sid])return null;S.pw=S.pw||{};let w=S.pw[sid];if(!w){const c=coOf(sid),mx=PW.hp[c?c.stage:0];w=S.pw[sid]={hp:mx,max:mx,dark:0,holder:null,war:null,cool:0}}return w}
 function pwDark(sid){const w=S.pw&&S.pw[sid];return!!(w&&w.dark>S.T)}
 function pwSideName(s){return s==='rebels'?'the rebels':s==='player'?'you':sideName(s)}
@@ -33,17 +44,20 @@ function pwSideName(s){return s==='rebels'?'the rebels':s==='player'?'you':sideN
 {const o=pfGateOwner;pfGateOwner=function(sid){const w=S&&S.pw&&S.pw[sid];if(w){if(w.dark>S.T)return null;if(w.holder)return FAC_IDS.includes(w.holder)?w.holder:null}return o.apply(this,arguments)}}
 // ---- troops from colonies
 function pwTroopTick(c){if(c.stage<1)return;c.tAcc=(c.tAcc||0)+PW.tr[c.stage]*coH()*(1-c.unrest*.5);if(c.tAcc<1)return;c.tAcc-=1;c.pop=Math.max(.5,c.pop-PW.trPop);
-  if(c.owner==='player')c.troops=Math.min(PW.trCap,(c.troops||0)+1);else if(FAC_IDS.includes(c.owner))S.trp[c.owner]=Math.min(PW.trCap*2,(S.trp[c.owner]||0)+1)}
+  if((c.store.trp||0)<PW.trCap)inv.add(c.store,'trp',1)}
+function pwTroopShip(c){const f=c.owner;if(!FAC_IDS.includes(f))return;const w=S.pw&&S.pw[c.sid];if(w&&w.war)return;const n=(c.store.trp||0)-PW_T.keep[c.stage];if(n<PW_T.ship||FAC_HOME(f)===c.sid&&!pwWh(f))return;
+  const key='trh:'+c.id;if(haulBusy(key))return;if(FAC_HOME(f)===c.sid){inv.add(pwWh(f),'trp',inv.take(c.store,'trp',n));return}if(!phPath(c.sid,FAC_HOME(f)))return;inv.take(c.store,'trp',n);if(!haulSend(f,c.sid,FAC_HOME(f),{trp:n},key,'troops'))inv.add(c.store,'trp',n)}
 function pwCap(){const p=W&&W.player;return p?Math.max(1,Math.floor((p.st.cargo||10)/15)):1}
 // ---- wars
 function pwZones(c){const n=c.stage+1,R=CO_R[c.stage]*PW.zoneR[c.stage],Z=[];for(let i=0;i<n;i++){const a=i/n*TAU+(c.id*.7)%TAU,x=n===1?c.x+300:c.x+Math.cos(a)*R,z=n===1?c.z:c.z+Math.sin(a)*R;Z.push({x,z,a:0,d:PW.gar[c.stage],own:'d'})}return Z}
 function pwStart(c,att,ph){const w=pwOf(c.sid);if(w.war)return w.war;const def=c.owner;w.war={att,def,ph,t0:S.T,z:pwZones(c),as:{},fort:0,lastHit:S.T,bombN:0};
-  if(FAC_IDS.includes(def)){const n=Math.min(S.trp[def]||0,c.stage*2+1);S.trp[def]-=n;for(let i=0;i<n;i++)w.war.z[i%w.war.z.length].d+=1}else if(def==='player'){const n=Math.min(c.troops||0,c.stage*3+2);c.troops-=n;for(let i=0;i<n;i++)w.war.z[i%w.war.z.length].d+=1}
+  if(FAC_IDS.includes(def)||def==='player'){const n=inv.take(c.store,'trp',def==='player'?c.stage*3+2:c.stage*2+1);for(let i=0;i<n;i++)w.war.z[i%w.war.z.length].d+=1}
+  if(FAC_IDS.includes(att))pwSendTr(att,c,PW_T.send,true);
   feed(att==='rebels'?`⚑ Rebellion on ${PLANETS[c.sid].name}: ${c.name} has risen against ${pwSideName(def)}.`:ph==='siege'?`⚔ ${pwSideName(att)} ${att==='player'?'are':'is'} besieging the gate of ${PLANETS[c.sid].name} (${c.name}, held by ${pwSideName(def)}).`:`⚔ ${pwSideName(att)} landed on ${PLANETS[c.sid].name}.`,def==='player'||att==='player'?'bad':'warn');
   if(ph==='ground')pwLand(c,w);return w.war}
 function pwEnd(c,w,why,kind){feed(why,kind||'info');w.war=null;w.cool=S.T+PW.cool;const P=S.player;if(P.pwm&&P.pwm.sid===c.sid){feed(`Air support on ${PLANETS[c.sid].name} is over: the fighting has stopped.`,'info');P.pwm=null}}
 // the attacker lands its troops and supplies (a power from its pool and its warehouse)
-function pwLand(c,w){const W2=w.war,A=W2.att;W2.tg=S.T;if(FAC_IDS.includes(A)){const n=Math.min(S.trp[A]||0,W2.z.length*5);if(n>0){S.trp[A]-=n;for(let i=0;i<n;i++)W2.z[i%W2.z.length].a+=1}
+function pwLand(c,w){const W2=w.war,A=W2.att;W2.tg=S.T;if(FAC_IDS.includes(A)){const n=inv.take(W2.as,'trp',W2.z.length*5);if(n>0){for(let i=0;i<n;i++)W2.z[i%W2.z.length].a+=1}
     const st=S.econ.stock[A]||{},load={};for(const k of['food','med']){const q=Math.min(st[k]||0,Math.ceil(n*(k==='food'?3:1)));if(q>0)load[k]=inv.take(st,k,q)}
     if(Object.keys(load).length){if(FAC_HOME(A)===c.sid)inv.addAll(W2.as,load);else{const t=phPath(FAC_HOME(A),c.sid)&&haulSend(A,FAC_HOME(A),c.sid,load,'pws:'+c.sid+':'+S.nextId,'war supplies');if(t)t.pwSup=c.sid;else inv.addAll(st,load)}}}
   else if(A==='rebels'){const n=Math.max(2,Math.round(c.pop*.05));for(let i=0;i<n;i++)W2.z[i%W2.z.length].a+=1;const q=Math.min(c.store.food||0,Math.ceil(n*2));if(q>0)W2.as.food=(W2.as.food||0)+inv.take(c.store,'food',q)}}
@@ -60,11 +74,12 @@ function pwTick(c){const w=pwOf(c.sid);if(w.max!==PW.hp[c.stage]){const f=w.hp/w
   const W2=w.war,A=W2.att,D=W2.def;
   if(W2.ph==='siege'){
     const holds=FAC_IDS.includes(A)&&R&&R.owner===A;
-    if(holds)w.hp-=w.max*PW.siege*(1+Math.min(1,(S.trp[A]||0)/20));
+    if(holds)w.hp-=w.max*PW.siege*(1+Math.min(1,pwStage(c,w)/20));
     else if(A==='player'||!FAC_IDS.includes(A)){if(S.T-W2.lastHit>600){pwEnd(c,w,`The assault on the gate of ${PLANETS[c.sid].name} has petered out.`);return}}
     else{pwEnd(c,w,`${sideName(A)} lifted the siege of ${PLANETS[c.sid].name}.`);return}
+    if(holds&&pwStage(c,w)<PW_T.low&&S.T>=(W2.trT||0)){W2.trT=S.T+PW_T.every;pwSendTr(A,c,PW_T.send,true)}
     // storm the gate with troops, or wait for it to go dark
-    if(holds&&w.hp<w.max*PW.storm&&(S.trp[A]||0)>=PW.stormN+4&&Math.random()<.25){S.trp[A]-=PW.stormN;w.holder=A;W2.ph='ground';feed(`⚔ ${sideName(A)} troops stormed the gate of ${PLANETS[c.sid].name}: it scans for ${sideName(A)} now.`,'warn');pwLand(c,w)}
+    if(holds&&w.hp<w.max*PW.storm&&pwStage(c,w)>=PW.stormN+4&&Math.random()<.25){inv.take(W2.as,'trp',PW.stormN);w.holder=A;W2.ph='ground';feed(`⚔ ${sideName(A)} troops stormed the gate of ${PLANETS[c.sid].name}: it scans for ${sideName(A)} now.`,'warn');pwLand(c,w)}
     else if(w.hp<=0){w.hp=0;w.dark=S.T+PW.dark;w.holder=null;W2.ph='ground';feed(`⚠ The gate of ${PLANETS[c.sid].name} has gone dark: the planet is open.`,'warn');pwLand(c,w)}
     return}
   // ---- the ground war
@@ -76,24 +91,29 @@ function pwTick(c){const w=pwOf(c.sid);if(w.max!==PW.hp[c.stage]){const f=w.hp/w
   for(const z of Z)if(z.own==='a'&&z.d>0&&z.a<=0)z.own='d';
   // reinforcements, every minute: through a dark gate both sides may land; a stormed gate lets only its holder through
   if(((S.T/10)|0)%6===0){const open=w.dark>S.T;
-    if(FAC_IDS.includes(A)&&(open||w.holder===A)&&(S.trp[A]||0)>0){const z=Z.filter(z=>z.own!=='a'||z.d>0).sort((u,v)=>u.a-v.a)[0]||Z[0];const n=Math.min(2,S.trp[A]);S.trp[A]-=n;z.a+=n}
-    if(FAC_IDS.includes(D)&&(open||w.holder===D||!w.holder)&&(S.trp[D]||0)>0){const z=Z.filter(z=>z.own==='d').sort((u,v)=>u.d-v.d)[0];if(z){const n=Math.min(2,S.trp[D]);S.trp[D]-=n;z.d+=n}}
-    if(D==='player'&&(c.troops||0)>0){const z=Z.filter(z=>z.own==='d').sort((u,v)=>u.d-v.d)[0];if(z){const n=Math.min(2,c.troops);c.troops-=n;z.d+=n}}}
+    if(FAC_IDS.includes(A)&&(open||w.holder===A)&&pwStage(c,w)>0){const z=Z.filter(z=>z.own!=='a'||z.d>0).sort((u,v)=>u.a-v.a)[0]||Z[0];z.a+=inv.take(W2.as,'trp',2)}
+    if((FAC_IDS.includes(D)||D==='player')&&(open||w.holder===D||!w.holder||D==='player')&&(c.store.trp||0)>0){const z=Z.filter(z=>z.own==='d').sort((u,v)=>u.d-v.d)[0];if(z)z.d+=inv.take(c.store,'trp',2)}
+    if(FAC_IDS.includes(A)&&pwStage(c,w)<PW_T.low&&S.T>=(W2.trT||0)){W2.trT=S.T+PW_T.every;pwSendTr(A,c,PW_T.send,true)}
+    if(FAC_IDS.includes(D)&&(c.store.trp||0)<PW_T.low&&S.T>=(W2.tdT||0)){W2.tdT=S.T+PW_T.every;pwSendTr(D,c,PW_T.def,false)}}
   // bombardment by a power through a dark gate
   if(FAC_IDS.includes(A)&&w.dark>S.T&&Math.random()<PW.bombK)pwBomb(c,w,A,.05);
   // the outcome
   const own=Z.filter(z=>z.own==='a').length,need=Z.length<=2?Z.length:Z.length-1;
   if(own>=need){const was=c.owner,nw=A==='rebels'?'neutral':A;c.owner=nw;c.unrest=.3;c.route=null;w.holder=FAC_IDS.includes(nw)?nw:null;w.hp=Math.max(w.hp,w.max*.4);
     pwEnd(c,w,`⚑ ${c.name} on ${PLANETS[c.sid].name} has fallen to ${pwSideName(A)} (from ${pwSideName(was)}).`,was==='player'?'bad':A==='player'?'good':'warn');
-    const rest=Z.reduce((s,z)=>s+z.a,0)|0;if(nw==='player')c.troops=Math.min(PW.trCap,(c.troops||0)+rest);else if(FAC_IDS.includes(nw))S.trp[nw]=(S.trp[nw]||0)+rest;
+    const rest=Z.reduce((s,z)=>s+z.a,0)|0;if(rest>0)inv.add(c.store,'trp',rest);
     for(const k in W2.as)if(W2.as[k]>0)inv.add(c.store,k,W2.as[k]);W2.as={};return}
   // an attack with nobody on the ground fails, after ten minutes' grace to land (you may still be on your way down)
-  if(aT<.05&&S.T-(W2.tg||0)>600&&!((FAC_IDS.includes(A)&&(w.dark>S.T||w.holder===A)&&(S.trp[A]||0)>0))){for(const k in W2.as)if(W2.as[k]>0)inv.add(c.store,k,W2.as[k]);W2.as={};if(w.holder===A)w.holder=null;
+  if(aT<.05&&S.T-(W2.tg||0)>600&&!((FAC_IDS.includes(A)&&(w.dark>S.T||w.holder===A)&&(pwStage(c,w)>0||haulBusy('pwta:'+c.sid+':'+A))))){pwWithdraw(c,W2);if(w.holder===A)w.holder=null;
     pwEnd(c,w,`${c.name} on ${PLANETS[c.sid].name} held: the ${A==='rebels'?'rebellion was put down':pwSideName(A)+' assault failed'}.`,c.owner==='player'?'good':'info');if(A==='rebels')c.unrest=Math.max(.3,c.unrest-.3)}}
+// a failed attacker's staged troops and supplies go home by freighter (a power), or stay in the system (rebels, you)
+function pwWithdraw(c,W2){const A=W2.att,L={};for(const k in W2.as)if(W2.as[k]>0)L[k]=W2.as[k];W2.as={};if(!Object.keys(L).length)return;
+  if(FAC_IDS.includes(A)&&FAC_HOME(A)!==c.sid&&phPath(c.sid,FAC_HOME(A))&&haulSend(A,c.sid,FAC_HOME(A),L,'pwback:'+c.sid+':'+S.nextId,'withdrawal'))return;
+  if(FAC_IDS.includes(A)&&FAC_HOME(A)===c.sid){inv.addAll(pwWh(A),L);return}inv.addAll(c.store,L)}
 function pwBomb(c,w,by,k){const W2=w.war;if(!W2)return;W2.fort=Math.min(.8,W2.fort+k);for(const z of W2.z)z.d*=1-k*.6;c.pop=Math.max(.5,c.pop*(1-k*.1));c.unrest=Math.min(1,c.unrest+k*.3);W2.bombN++;
   for(const R of(S.rigs||[]).slice())if(R.sid===c.sid&&Math.random()<k*.4){prKill(R);feed(`A rig on ${PLANETS[c.sid].name} was wrecked in the bombardment.`,'warn')}
   if(W2.bombN===1)feed(`☄ ${pwSideName(by)} ${by==='player'?'are':'is'} bombarding ${PLANETS[c.sid].name} from orbit.`,'warn')}
-{const o=strategicTick;strategicTick=function(){const r=o.apply(this,arguments);try{if(!NET.cl&&S&&S.colV){S.trp=S.trp||{};S.pw=S.pw||{};for(const c of(S.cols||[]).slice()){pwTroopTick(c);pwTick(c)}
+{const o=strategicTick;strategicTick=function(){const r=o.apply(this,arguments);try{if(!NET.cl&&S&&S.colV){S.pw=S.pw||{};for(const c of(S.cols||[]).slice()){pwTroopTick(c);pwTroopShip(c);pwTick(c)}
   const P=S.player;if(P.pwm&&P.pwm.until<S.T){feed(`The air support job on ${PLANETS[P.pwm.sid].name} has run out of time.`,'info');P.pwm=null}}}catch(e){console.error(e)}return r}}
 // supplies landed for a war are matter too
 {const o=ledger;ledger=function(){const r=o.apply(this,arguments);try{const L=r.L['Ground wars']=rawZ();for(const sid in S.pw||{}){const w=S.pw[sid];if(w.war)invVec(w.war.as,L)}for(const e of RAWS)r.tot[e]+=L[e]}catch(e){console.error(e)}return r}}
@@ -130,7 +150,7 @@ function pwKey(){const p=W&&W.player,P=S.player,sid=W&&W.sid;if(!p||!PLANETS[sid
 addEventListener('keydown',e=>{try{if(e.repeat||!S||!W||!W.player)return;const t=e.target;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.isContentEditable))return;if(!$('dock').hidden)return;
   if(e.code!==(KEYB.mine||KEY_DEF.mine))return;if(pfIn(W.player)||!PLANETS[W.sid])return;if(pwKey()){e.preventDefault();e.stopImmediatePropagation()}}catch(err){console.error(err)}},true);
 // ---- troops at the spaceport
-{const o=coHtml;coHtml=function(c,P){let h=o.apply(this,arguments);try{const mine=c.owner==='player',pool=mine?(c.troops||0):(S.trp&&S.trp[c.owner])||0,cap=pwCap(),ally=FAC_IDS.includes(c.owner)&&P.sworn===c.owner;
+{const o=coHtml;coHtml=function(c,P){let h=o.apply(this,arguments);try{const mine=c.owner==='player',pool=c.store.trp||0,cap=pwCap(),ally=FAC_IDS.includes(c.owner)&&P.sworn===c.owner;
   const w=S.pw&&S.pw[c.sid],W2=w&&w.war;let x=`<div class="rt" style="margin-top:12px"><span>Troops</span><span class="rv">${P.troops||0} aboard · room for ${cap}</span></div>`;
   if(c.stage<1)x+=`<div class="note" style="margin:4px 0">An Outpost is too small to raise troops: from Town up a colony raises companies for its owner.</div>`;
   else if(mine)x+=`<div class="note" style="margin:4px 0">${c.name} has ${pool} compan${pool===1?'y':'ies'} ready (it raises about ${PW.tr[c.stage]} an hour). Troops storm gates (F near a weakened gate, ${PW.stormN} companies) and fight at drop zones (F, landed at the zone).</div><div class="act"><button class="btn sm pri" data-act="pwt" data-arg="load" ${pool>0&&(P.troops||0)<cap?'':'disabled'}>Load troops</button>${(P.troops||0)>0?'<button class="btn sm" data-act="pwt" data-arg="drop">Put troops ashore</button>':''}</div>`;
@@ -141,9 +161,9 @@ function pwWarHtml(c,w){const W2=w.war;let h=`<div class="rt" style="margin-top:
   if(W2.ph==='ground'){h+=`<div class="tblw"><table class="t"><thead><tr><th>Drop zone</th><th class="r">Attackers</th><th class="r">Defenders</th><th>Held by</th></tr></thead><tbody>`;W2.z.forEach((z,i)=>{h+=`<tr><td>Zone ${i+1}</td><td class="r num">${z.a.toFixed(1)}</td><td class="r num">${z.d.toFixed(1)}</td><td>${z.own==='a'?esc(pwSideName(W2.att)):esc(pwSideName(W2.def))}</td></tr>`});h+=`</tbody></table></div>`}return h}
 {const o=dockAction;dockAction=function(act,arg){if(act==='pwt'){try{pwTroopAct(arg)}catch(e){console.error(e)}try{renderDock()}catch(e){}return}if(act==='pwjob'){try{pwTake(arg)}catch(e){console.error(e)}try{renderDock()}catch(e){}return}return o.apply(this,arguments)}}
 function pwTroopAct(a){const P=S.player,c=coById(P.colId);if(!c)return;const cap=pwCap();
-  if(a==='load'&&c.owner==='player'){const n=Math.min(c.troops||0,cap-(P.troops||0));if(n<=0)return;c.troops-=n;P.troops=(P.troops||0)+n;dockErr=`✓ ${n} compan${n===1?'y':'ies'} aboard.`}
-  else if(a==='drop'&&c.owner==='player'){c.troops=Math.min(PW.trCap,(c.troops||0)+(P.troops||0));P.troops=0;dockErr='Troops put ashore.'}
-  else if(a==='buy'&&P.sworn===c.owner&&(S.trp[c.owner]||0)>0&&(P.troops||0)<cap&&P.credits>=PW.buy){S.trp[c.owner]--;P.troops=(P.troops||0)+1;P.credits-=PW.buy;S.econ.treasury[c.owner]=(S.econ.treasury[c.owner]||0)+PW.buy;dockErr=`✓ A ${sideName(c.owner)} company is aboard.`}}
+  if(a==='load'&&c.owner==='player'){const n=Math.min(c.store.trp||0,cap-(P.troops||0));if(n<=0)return;inv.take(c.store,'trp',n);P.troops=(P.troops||0)+n;dockErr=`✓ ${n} compan${n===1?'y':'ies'} aboard.`}
+  else if(a==='drop'&&c.owner==='player'){inv.add(c.store,'trp',P.troops||0);P.troops=0;dockErr='Troops put ashore.'}
+  else if(a==='buy'&&P.sworn===c.owner&&(c.store.trp||0)>0&&(P.troops||0)<cap&&P.credits>=PW.buy){inv.take(c.store,'trp',1);P.troops=(P.troops||0)+1;P.credits-=PW.buy;S.econ.treasury[c.owner]=(S.econ.treasury[c.owner]||0)+PW.buy;dockErr=`✓ A ${sideName(c.owner)} company is aboard.`}}
 // ---- air support jobs
 function pwJobsFor(c){const out=[];if(!c)return out;for(const sid in S.pw||{}){const w=S.pw[sid],W2=w.war;if(!W2||W2.ph!=='ground')continue;const col=coOf(sid);if(!col)continue;
   const sides=[];if(c.owner===W2.att&&c.contracts)sides.push(W2.att);if(c.owner===W2.def&&c.contracts)sides.push(W2.def);if(W2.att==='rebels'&&(c.owner==='neutral'||c.owner==='pirate'||c.haven))sides.push('rebels');
@@ -195,3 +215,5 @@ const PF_GATE_TINT0=[...PF_GATE_TINT];
 {const o=strategicTick;strategicTick=function(){const r=o.apply(this,arguments);try{if(!NET.cl&&S&&S.colV)for(const c of S.cols||[])if(c.owner==='neutral'&&Math.random()<.1){const fps=Object.keys(S.stations).filter(k=>S.stations[k].owner==='neutral'&&S.stations[k].stock);if(!fps.length)continue;
   const sid=fps.sort((a,b)=>(HOP[a]&&HOP[a][c.sid]||99)-(HOP[b]&&HOP[b][c.sid]||99))[0],st=S.stations[sid].stock;if(haulBusy('col:'+c.id)||!trPath(sid,c.sid))continue;if(!coNeeds(c).some(k=>coHours(c,k)<2))continue;
   const load=coWant(c,6,st);if(Object.keys(load).length){for(const k in load)inv.take(st,k,load[k]);const t=haulSend('neutral',sid,c.sid,load,'col:'+c.id,'colony supplies');if(t)t.colId=c.id;else inv.addAll(st,load)}}}catch(e){console.error(e)}return r}}
+// old saves: the troop pools become companies in the home warehouses, a colony's own in its store
+{const o=migrate;migrate=function(){const r=o.apply(this,arguments);try{if(S&&S.trp&&!S.trpV){for(const f in S.trp){const wh=pwWh(f);if(wh&&S.trp[f]>0)inv.add(wh,'trp',Math.floor(S.trp[f]))}for(const c of S.cols||[])if(c.troops>0){inv.add(c.store,'trp',c.troops);c.troops=0}S.trpV=1}}catch(e){console.error(e)}return r}}

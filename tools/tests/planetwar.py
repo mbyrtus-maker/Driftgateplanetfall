@@ -6,7 +6,7 @@ from playwright.async_api import async_playwright
 GAME='file://'+os.path.abspath(os.environ.get('DG_GAME',os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..','index.html')))
 OUT=os.environ.get('DG_OUT','/tmp')
 LED="""(()=>{const l=ledger();let b=[];for(const e of RAWS)if(!(Math.abs(l.tot[e]-S.ledger0.tot[e])<1e-6))b.push(e+':'+(l.tot[e]-S.ledger0.tot[e]).toFixed(2));if(Math.abs(l.credits-S.ledger0.credits)>1e-6)b.push('cr:'+(l.credits-S.ledger0.credits));return b.length?'DRIFT '+b.join(' '):'exact'})()"""
-WAR="""((sid)=>{const w=S.pw[sid],c=coOf(sid);return JSON.stringify({own:c.owner,pop:+c.pop.toFixed(1),un:+c.unrest.toFixed(2),hp:w&&Math.round(w.hp),dark:w&&w.dark>S.T,holder:w&&w.holder,war:w&&w.war&&{att:w.war.att,def:w.war.def,ph:w.war.ph,fort:+w.war.fort.toFixed(2),z:w.war.z.map(z=>[+z.a.toFixed(1),+z.d.toFixed(1),z.own]),as:w.war.as},trp:S.trp})})"""
+WAR="""((sid)=>{const w=S.pw[sid],c=coOf(sid);return JSON.stringify({own:c.owner,pop:+c.pop.toFixed(1),un:+c.unrest.toFixed(2),hp:w&&Math.round(w.hp),dark:w&&w.dark>S.T,holder:w&&w.holder,war:w&&w.war&&{att:w.war.att,def:w.war.def,ph:w.war.ph,fort:+w.war.fort.toFixed(2),z:w.war.z.map(z=>[+z.a.toFixed(1),+z.d.toFixed(1),z.own]),as:w.war.as},inbound:(S.traders||[]).filter(t=>t.pwSup===sid).map(t=>t.sector+">"+t.to+":"+JSON.stringify(t.load)),ctrp:c.store.trp||0})})"""
 async def main():
   async with async_playwright() as p:
     b=await p.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']);pg=await b.new_page(viewport={'width':1400,'height':860});errs=[]
@@ -18,18 +18,19 @@ async def main():
     W=lambda s:pg.wait_for_timeout(int(s*1000))
     await ev("(()=>{undock();return 1})()")
     print('ledger',await ev(LED))
-    print('troops after 2 h',await ev("""(()=>{for(let i=0;i<720;i++){S.T+=10;strategicTick()}return JSON.stringify({trp:S.trp,cols:S.cols.map(c=>[c.name,c.owner,coStage(c)])})})()"""))
+    print('troops after 2 h',await ev("""(()=>{for(let i=0;i<720;i++){S.T+=10;strategicTick()}return JSON.stringify({trp:Object.fromEntries(FAC_IDS.map(f=>[f,S.econ.stock[f].trp||0])),colTrp:S.cols.map(c=>c.store.trp||0),convoys:(S.traders||[]).filter(t=>(t.load||{}).trp||t.why==='troops').length,cols:S.cols.map(c=>[c.name,c.owner,coStage(c)])})})()"""))
     print('  ledger',await ev(LED))
+    # a siege: another power takes (its troops ride a freighter from home to the war)
     # a siege: another power takes the station of Calder's system (Halcyon's colony)
-    att=await ev("""(()=>{const c=coOf('hp'),f=FAC_IDS.find(f=>f!==c.owner);S.rel=S.rel||{};(S.rel[f]=S.rel[f]||{})[c.owner]=-100;(S.rel[c.owner]=S.rel[c.owner]||{})[f]=-100;const R=S.stations.hp;window._R0=R&&R.owner;if(R)R.owner=f;S.trp[f]=30;S.pw.hp&&(S.pw.hp.cool=0);c.unrest=0;return f})()""")
+    att=await ev("""(()=>{const c=coOf('hp'),f=FAC_IDS.find(f=>f!==c.owner);relAdd(f,c.owner,-200,'test');const R=S.stations.hp;window._R0=R&&R.owner;if(R)R.owner=f;{const o=pwTick;window._pwT0=o;pwTick=function(c){if(c.sid==='hp'&&S.stations.hp)S.stations.hp.owner=f;return o.apply(this,arguments)}}inv.add(S.econ.stock[f],'trp',30);S.pw.hp&&(S.pw.hp.cool=0);c.unrest=0;return f})()""")
     print('siege by',att)
     for k in range(20):
-      await ev("(()=>{for(let i=0;i<30;i++){S.T+=10;strategicTick()}return 1})()")
+      await ev("(()=>{for(let i=0;i<30;i++){if(S.stations.hp)S.stations.hp.owner=%s;S.T+=10;strategicTick()}return 1})()"%json.dumps(att))
       r=json.loads(await ev(WAR+"('hp')"))
-      print(' ',k*5,'min',json.dumps({x:r[x] for x in ['own','pop','hp','dark','holder','war']}))
+      print(' ',k*5,'min',json.dumps({x:r[x] for x in ['own','pop','hp','dark','holder','war','inbound','ctrp']}))
       if r['own']!='halcyon' and r['own']!=None and not r['war']:break
     print('  ledger',await ev(LED))
-    await ev("(()=>{if(S.stations.hp)S.stations.hp.owner=window._R0;return 1})()")
+    await ev("(()=>{if(window._pwT0)pwTick=window._pwT0;if(S.stations.hp)S.stations.hp.owner=window._R0;return 1})()")
     print('  control counts',await ev("JSON.stringify(controlCounts())"))
     # rebellion on another colony
     rb=await ev("""(()=>{const c=S.cols.find(c=>c.sid!=='hp'&&c.stage>=1&&c.owner!=='player');c.unrest=.9;S.pw[c.sid]&&(S.pw[c.sid].cool=0);return c.sid})()""")

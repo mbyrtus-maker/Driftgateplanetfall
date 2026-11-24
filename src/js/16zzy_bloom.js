@@ -45,7 +45,7 @@ function isBroodStore(s){if(!s||!S||!S.econ)return false;if(s===S.econ.stock.bro
 // any kit asked of a Brood store is grown from ore when the parts aren't there (within the current step's share)
 {const o=haveIn;haveIn=function(req,srcs){const r=o.apply(this,arguments);if(r||!S||!srcs||NET.cl)return r;
   try{const bs=srcs.filter(isBroodStore);if(!bs.length)return r;const want={};for(const k in req){let h=0;for(const s of srcs)h+=s&&s[k]||0;if(h<req[k])want[k]=req[k]-h}
-    const hv=S.econ.stock.brood,pools=[...bs.filter(s=>s!==hv),...(phBroodNear(bs)?[hv]:[])];if(!bloomGrow(bs[0],want,pools,bloomHold(BRP))){phBroodAsk(bs,want);return false}}catch(e){console.error(e);return r}
+    const hv=S.econ.stock.brood,pools=[...bs.filter(s=>s!==hv),...(phBroodNear(bs)?[hv]:[])];if(!bloomGrow(bs[0],want,pools,bloomHold(BRP)))return false}catch(e){console.error(e);return r}
   return o.apply(this,arguments)}}
 {const o=ledger;ledger=function(){const r=o.apply(this,arguments);try{const L=r.L['Faction & Unbound stores'];for(const e of RAWS){const d=(S.bxm&&S.bxm[e])||0;L[e]+=d;r.tot[e]+=d}}catch(e){}return r}}
 // the step each kind of build belongs to

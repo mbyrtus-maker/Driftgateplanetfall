@@ -10,8 +10,6 @@
 //   - the Unbound: their outposts' ore, fencing at the freeport (both ways), the ore they mine at the Hollow and raid plunder
 //     all went straight to the Wrack: freighters now (plunder with no lane home is left as debris where it was taken);
 //   - Halcyon's prospecting put ore from anywhere in its territory straight into its warehouse: a freighter now;
-//   - a Bloom Node short of parts grew them from the hive's ore in another system: only from ore in its own system now
-//     (the hive sends it kits by freighter, as before);
 //   - a captured core station sold from, mined into and was resupplied into the captor's home warehouse: it keeps its own
 //     store now (a power's warehouse is at its home station);
 //   - a convoy whose destination station had fallen delivered to its home warehouse the moment it arrived: it turns for home;
@@ -25,7 +23,8 @@
 //   - the Unbound sent nothing by freighter (whatever they shipped landed in their stores the moment it left); the freeports
 //     and the Wrack mined with no miners at all: they have miner rosters now.
 // Same-system moves stay direct (a colony and the station in its system, a rig and its planet, a lab and its host).
-// Troops (S.trp) are people, not goods, and the warships' own kits travel with their fleets.
+// The Brood is exempt (user, 24 Nov: "Brood can teleport goods"): the hive feeds its Bloom Nodes and holdings directly, as before.
+// Troops are goods too now (16zzzzm_planetwar.js). The warships' own kits travel with their fleets.
 function phHome(f){return f==='brood'?'bl':f==='pirate'?'wr':FAC_IDS.includes(f)?FAC_HOME(f):null}
 function phPath(a,b){if(!a||!b)return false;if(a===b)return true;const p=trPath(a,b);return p.length>1&&p[p.length-1]===b}
 function phAdd(o,k,n){if(n>0)o[k]=(o[k]||0)+n}
@@ -43,7 +42,8 @@ function phFence(fpA,sell,buy){if(!fpA)return;const N=dStore(fpA);
   if(Object.keys(sell).length){if(fpA.sid==='wr')inv.addAll(N,sell);else if(!phPath('wr',fpA.sid)||!haulSend('neutral','wr',fpA.sid,sell,'fence:out','fenced goods'))inv.addAll(S.econ.stock.pirate,sell)}
   if(Object.keys(buy).length){if(fpA.sid==='wr')inv.addAll(S.econ.stock.pirate,buy);else if(!phPath(fpA.sid,'wr')||!haulSend('pirate',fpA.sid,'wr',buy,'fence:in','supplies'))inv.addAll(N,buy)}}
 // a Brood store may grow parts from the hive's ore only in the hive's own system
-function phBroodNear(bs){const hv=S.econ.stock.brood;if(bs.includes(hv)||bs.includes(S.econ.fleet.brood))return true;try{return bloomNodes().some(R=>R.sid==='bl'&&bs.includes(dStore(R)))}catch(e){return false}}
+function phBroodNear(bs){return true}
+function phBroodNearOld(bs){const hv=S.econ.stock.brood;if(bs.includes(hv)||bs.includes(S.econ.fleet.brood))return true;try{return bloomNodes().some(R=>R.sid==='bl'&&bs.includes(dStore(R)))}catch(e){return false}}
 // a Bloom Node short of ore for what it must grow asks the hive for it: Bloaters bring ore (twice the want, at least 60 t)
 const PH_BR={min:60,k:2,keep:240,every:60};
 function phBroodAsk(bs,want){try{const hv=S.econ.stock.brood;const R=bloomNodes().find(R=>R.sid!=='bl'&&bs.includes(dStore(R)));if(!R||!hv)return;const key='bore:'+R.sid;if(haulBusy(key)||!phPath('bl',R.sid))return;
@@ -55,9 +55,8 @@ function phBroodStock(){if(NET.cl||!S||S.training||S.T<(S.phBrT||0))return;S.phB
   for(const R of bloomNodes()){if(R.sid==='bl'||spare<40)continue;const key='bore:'+R.sid;if(haulBusy(key)||!phPath('bl',R.sid))continue;let M=Math.min(PH_BR.keep-oreMass(dStore(R)),spare);if(M<40)continue;const load={};
     for(const e of RAWS.filter(e=>(hv[e]||0)>0).sort((a,b)=>(hv[b]||0)-(hv[a]||0))){if(M<=0)break;const q=Math.min(hv[e],M);load[e]=inv.take(hv,e,q);M-=q;spare-=q}
     if(Object.keys(load).length&&!haulSend('brood','bl',R.sid,load,key,'ore'))inv.addAll(hv,load)}}
-{const o=strategicTick;strategicTick=function(){const r=o.apply(this,arguments);try{phBroodStock()}catch(e){console.error(e)}return r}}
 // a power's warehouse is at its home station: any other station it holds keeps its own store
-{const o=storeOf;storeOf=function(R){const s=o.apply(this,arguments);if(R&&s&&R.owner&&S.econ.stock[R.owner]===s){const h=phHome(R.owner);if(h&&R.sid!==h)return dStore(R)}return s}}
+{const o=storeOf;storeOf=function(R){const s=o.apply(this,arguments);if(R&&s&&R.owner&&R.owner!=='brood'&&S.econ.stock[R.owner]===s){const h=phHome(R.owner);if(h&&R.sid!==h)return dStore(R)}return s}}
 // upgrade stock: refilled from the warehouse (or store) of the same station, not from nothing
 upgStockTick=function(){for(const id in S.stations){const R=S.stations[id];if(R.kind!=='core'||!FAC_IDS.includes(R.owner))continue;const u=ustockOf(R),W=storeOf(R);if(!W||W===u)continue;
     R.uacc=R.uacc||{};for(const k in UPGS.cap){if((u[k]||0)>=UPGS.cap[k]){R.uacc[k]=0;continue}R.uacc[k]=Math.min((R.uacc[k]||0)+10,UPGS.every[k]*3);
