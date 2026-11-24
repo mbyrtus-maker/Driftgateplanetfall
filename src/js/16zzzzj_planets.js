@@ -7,7 +7,7 @@
 // the host still simulates it, guests build the same ground from the planet's seed, saves keep the position.
 // Surfaces bring lift, drag and gravity, terrain that blocks radar and sight, ground landings with the Landing kit,
 // surface Lairs (found only by a scout within 2 km with line of sight) and a 40-minute day.
-const PF={PRESS:500,Y:-200000,HALF:12000,EDGE:11000,CEIL:7400,RING:4800,RR:420,BAND:[50,140],G:30,N:192,DAY:2400,LOSE:8,NIGHT_SEE:1050,LAIR_SEE:2000,CRASH:50};
+const PF={PRESS:500,Y:-200000,HALF:12000,EDGE:11000,CEIL:7400,RING:4800,RR:420,BAND:[50,140],G:24,N:192,DAY:2400,LOSE:8,NIGHT_SEE:1050,LAIR_SEE:2000,CRASH:50};
 const PLANETS={
   hp:{name:'Calder',type:'rock'},vb:{name:'Vorhaal',type:'jungle'},os:{name:'Thalassa',type:'ocean'},
   hu:{name:'Rime',type:'ice'},dl:{name:'Glacis',type:'ice'},qs:{name:'Hoarfrost',type:'ice'},
@@ -91,27 +91,37 @@ function pfMark(from,t){(from._pfs||(from._pfs={}))[pfIdOf(t)]=W.t}
 {const o=validTgt;validTgt=function(t){if(t&&t.kind==='pgate')return!!(W&&W.player&&t.ref&&t.ref.sid===W.sid&&pfIn(t.ref)===pfIn(W.player));return o.apply(this,arguments)}}
 // ---- atmosphere: laden handling counts twice; lift, gravity and drag act on your ship
 {const o=handling;handling=function(e){const H=o.apply(this,arguments);if(H===H_ONE||!e||!pfIn(e))return H;return{L:H.L,turn:H.turn*H.turn,ag:H.ag*H.ag,thr:H.thr*H.thr,spd:H.spd*H.spd,lat:H.lat*H.lat,kick:H.kick*H.kick}}}
-function pfAero(cls,st){const C=CLASSES[cls]||{},a=clamp(C.agile||1,.5,1.5),mx=(st&&st.maxSpd)||220;return{stall:Math.min(mx*.6,mx*.38/Math.sqrt(a)),drag:clamp(1/a,.65,1.7),bank:.75*a,bite:2.4*a}}
+function pfAero(cls,st){const C=CLASSES[cls]||{},a=clamp(C.agile||1,.5,1.5),mx=(st&&st.maxSpd)||220;return{stall:Math.min(mx*.45,mx*.27/Math.sqrt(a)),drag:clamp(1/a,.65,1.7),bank:.75*a,bite:2.4*a}}
 const _pfa=q0(),_pfr={x:0,y:0,z:0};
-// flying in air: the wing bites (your motion swings round to the nose), you turn by banking, the nose drops when you stall,
-// drag grows with speed, and gravity always pulls. Control authority falls away at low airspeed.
-function pfFly(dt){const p=W&&W.player,P=S.player;if(!p||!pfIn(p)||P.docked||W.dead||p.landed||W.docking||W.lairIn||W.bridge||W.gunseat||W.detach)return;
-  const A=pfAero(P.cls,p.st),H=handling(p);qRot(p.q,0,0,1,_f);const fx=_f.x,fy=_f.y,fz=_f.z;qRot(p.q,0,1,0,_u);const ux=_u.x,uy=_u.y,uz=_u.z;
-  let v=hyp(p.vx,p.vy,p.vz);const vf=p.vx*fx+p.vy*fy+p.vz*fz,q=clamp(vf/A.stall,0,1.8);p.pfQ=q;
-  // lift along the ship's up, gravity down
-  const lf=Math.min(q*q,1)*PF.G;p.vx+=ux*lf*dt;p.vy+=(uy*lf-PF.G)*dt;p.vz+=uz*lf*dt;
-  // the wing bites: motion swings toward the nose, keeping speed (more so when fast and well above the stall)
-  if(vf>0){v=hyp(p.vx,p.vy,p.vz);const kb=Math.min(1,clamp(q-.3,0,1)*A.bite*H.turn*dt);p.vx+=(fx*v-p.vx)*kb;p.vy+=(fy*v-p.vy)*kb;p.vz+=(fz*v-p.vz)*kb}
-  // bank to turn: the horizontal part of the lift swings the heading round
-  const hx=ux,hz=uz,hl=hyp(hx,hz),fl=hyp(fx,fz);if(!apOn&&hl>.05&&fl>.2&&q>.35){const cr=(fz*hx-fx*hz),ang=Math.sign(cr)*Math.min(hl,1)*A.bank*Math.min(q,1.2)*H.turn*dt;qMul(qAxis(0,1,0,ang,_pfa),p.q,p.q);qNorm(p.q)}
-  // stall: the nose drops toward the ground and the ship shakes
-  if(!apOn&&q<.75&&!(fy<-.85)){const k=(.75-q)*1.6*dt,ax=fz,az=-fx,al=hyp(ax,az);if(al>.01){qMul(qAxis(ax/al,0,az/al,k,_pfa),p.q,p.q);qNorm(p.q)}W.shake=Math.max(W.shake||0,.12+(.75-q)*.25);if(q<.55&&W.t-(W.pfSt||0)>5&&pfAgl(p)>60){W.pfSt=W.t;flash('Stall! Lower the nose and add thrust.',true)}}
-  // drag: grows with the square of speed; more with the throttle off
-  v=hyp(p.vx,p.vy,p.vz);const sr=v/(p.st.maxSpd||200),k=Math.min(.5,(A.drag*(.04+.3*sr*sr)+(p.thrusting?0:.12))*dt);p.vx*=1-k;p.vy*=1-k;p.vz*=1-k;
-  // a hard turn at speed bleeds energy and shakes the frame
-  const w=Math.abs(p.wx||0)+Math.abs(p.wy||0);if(w>.6&&q>1){const kk=Math.min(.3,(w-.6)*.1*dt);p.vx*=1-kk;p.vy*=1-kk;p.vz*=1-kk;W.shake=Math.max(W.shake||0,Math.min(.35,(w-.6)*.25))}}
-// in air your stick is a wing's controls: little rudder, and less bite at low airspeed
-{const o=steerInput;steerInput=function(){const r=o.apply(this,arguments);try{const p=W&&W.player;if(p&&pfIn(p)&&!p.landed&&!S.player.docked&&!apOn){const a=clamp(.25+.75*(p.pfQ||0),.25,1);return{yaw:r.yaw*.38*a,pitch:r.pitch*a}}}catch(e){}return r}}
+// flying in air (after Ace of the Airways' model, its Zephyr jet in particular): the ship flies along its nose at a speed of
+// its own. The engine spools toward the throttle (W full, nothing held a cruise idle, S idle-down; the afterburner adds more)
+// and gives less push when slow; climbing trades speed for height and diving gives it back; hard pulls bleed speed; a bank
+// slices the nose round; below the stall the nose drops and she sinks. Control authority grows with airspeed. No forces
+// fighting each other, so the flight path is smooth.
+function pfFly(dt){const p=W&&W.player,P=S.player;if(!p||!pfIn(p)||P.docked||W.dead||p.landed||W.docking||W.lairIn||W.bridge||W.gunseat||W.detach){if(p)p.pfSpd=null;return}
+  if(apOn){p.pfSpd=null;p.vy-=PF.G*.35*dt;return}
+  const A=pfAero(P.cls,p.st),C=CLASSES[P.cls]||{},H=handling(p),top=(p.st.maxSpd||200)*H.spd,stall=A.stall;
+  qRot(p.q,0,0,1,_f);const fx=_f.x,fy=_f.y,fz=_f.z;qRot(p.q,1,0,0,_pfr);const bank=Math.asin(clamp(_pfr.y,-1,1));
+  if(p.pfSpd==null||W.t-(p.pfBump||-9)<.35){p.pfSpd=hyp(p.vx,p.vy,p.vz);p.pfSpool=p.thrusting?1:.45;if(W.t-(p.pfBump||-9)<.35)return}
+  let v=p.pfSpd;const auth=clamp((v-stall*.55)/(stall*.9),.22,1);p.pfAuth=auth;p.pfQ=v/stall;
+  // the engine: spools toward the throttle; a jet is short of push until it's moving
+  const want=keys.KeyS?0:p.boosting?1.6*(C.boost||1):p.thrusting?1:.45;p.pfSpool=p.pfSpool==null?want:p.pfSpool+(want-p.pfSpool)*Math.min(1,dt*(want>p.pfSpool?.6:.9));
+  const acc=(p.st.thrust||150)*.12*H.thr,push=p.pfSpool*(.55+.45*Math.min(1,v/(top*.55)));
+  let a=acc*(push*1.04-v/top)*1.7;a-=PF.G*fy*(fy>0?.95:.9);a-=Math.abs(PF_PITCH)*auth*v*.045;v=clamp(v+a*dt,8,top*(p.boosting?1.95*(C.boost||1):1.25));p.pfSpd=v;
+  // a banked ship slices round toward the low wing; a stalled nose drops
+  if(Math.abs(bank)>.03&&Math.abs(fy)<.95){qMul(qAxis(0,1,0,-Math.sin(bank)*A.bank*auth*dt,_pfa),p.q,p.q)}
+  // hands off the pitch, she holds her flight path level (as a pilot pulls through a banked turn)
+  if(v>=stall&&Math.abs(PF_PITCH)<.06&&Math.abs(fy)<.6){const ax=fz,az=-fx,al=hyp(ax,az);if(al>.01)qMul(qAxis(ax/al,0,az/al,fy*1.3*dt,_pfa),p.q,p.q)}
+  if(v<stall&&fy>-.9){const k=Math.min(.5,(1-v/stall)*1.4*dt),ax=fz,az=-fx,al=hyp(ax,az);if(al>.01)qMul(qAxis(ax/al,0,az/al,k,_pfa),p.q,p.q);if(v<stall*.8&&W.t-(W.pfSt||0)>8&&pfAgl(p)>60){W.pfSt=W.t;flash('Stall! Lower the nose and add throttle.',true)}}
+  qNorm(p.q);qRot(p.q,0,0,1,_f);
+  // velocity along the nose, plus a sink when below the stall
+  const sink=v<stall?(stall-v)*.9:0;p.vx=_f.x*v;p.vy=_f.y*v-sink;p.vz=_f.z*v}
+// in air the stick is a wing's controls: left and right bank the ship into the turn (the bank does the turning, with a
+// touch of rudder), and every control has less bite at low airspeed
+let PF_YAW=0,PF_PITCH=0;
+{const o=steerInput;steerInput=function(){const r=o.apply(this,arguments);PF_YAW=0;PF_PITCH=0;try{const p=W&&W.player;if(p&&pfIn(p)&&!p.landed&&!S.player.docked&&!apOn){const a=p.pfAuth==null?1:p.pfAuth;PF_YAW=r.yaw;PF_PITCH=r.pitch;return{yaw:r.yaw*.04*a,pitch:r.pitch*a}}}catch(e){}return r}}
+// the roll the stick asks for: bank toward up to about 60 degrees in the direction of the turn, level again when centred
+function pfRollIn(){const p=W&&W.player;if(!p||!pfIn(p)||p.landed||apOn)return 0;qRot(p.q,1,0,0,_pfr);const b=Math.asin(clamp(_pfr.y,-1,1)),want=-PF_YAW*1.05;return clamp((want-b)*2.2,-1,1)}
 {const o=playerUpdate;playerUpdate=function(dt){const r=o.apply(this,arguments);try{pfFly(dt)}catch(e){frameErr('planet flight',e)}return r}}
 // ---- crossing the planetary gate
 function pfBandOk(sp,e){const P=e||(W&&W.player);return sp<=((P&&P.st&&P.st.maxSpd)||300)*1.04}
@@ -128,13 +138,13 @@ function pfScanTick(){const p=W&&W.player;if(!p||W!==LW||S.player.docked||W.dead
   if(!near){if(W.pfScan&&W.t-W.pfScan.t>30)W.pfScan=null;else if(W.pfScan)W.pfScan.away=1;return}
   if(W.pfScan&&W.pfScan.away&&W.t-W.pfScan.t>30)W.pfScan=null;const sp=hyp(p.vx,p.vy,p.vz),ok=pfBandOk(sp,p);
   if(!W.pfScan){const r=inS?{kind:'clear'}:pfGateScan(P),F=r.f?FACTIONS[r.f].short+' ':'',hn=hullName(P.faction,P.cls);W.pfScan={t:W.t,ok:null,res:r,deny:r.kind==='contra'||r.kind==='hostile'};
-    if(inS)feed(`📡 ${pl.name} gate control: cleared to leave. Hold below top speed through the ring.`,'good');
+    if(inS)feed(`📡 ${pl.name} gate control: cleared to leave. Climb through the ring at any speed.`,'good');
     else if(r.kind==='free')feed(`📡 ${pl.name} gate: no power holds this system, so nobody checks your hold. Cleared for ${pl.type==='gas'?'the upper atmosphere':'descent'}.`,'good');
     else if(r.kind==='clear'||r.kind==='masked')feed(`📡 ${F}gate control at ${pl.name}: scanning your ${hn}… clean. Cleared for ${pl.type==='gas'?'the upper atmosphere':'descent'}. Hold below top speed.${r.kind==='masked'?' (Your scan masker held.)':''}`,'good');
     else if(r.kind==='hostile'){feed(`⛔ ${F}gate control at ${pl.name}: hostile vessel. Defence fighters launching.`,'bad');flash(`${pl.name} gate control: you are hostile here. Fighters launching.`,true);pfGateLaunch(r.f)}
     else{const tx=r.L.map(x=>`${x.n} ${ITEMS[x.k].name}`).join(', ');feed(`⛔ ${F}gate control at ${pl.name}: contraband aboard (${tx}). Passage refused. Turn back or the gate's fighters launch.`,'bad');flash(`Contraband found: passage refused. Turn back, or the gate's fighters launch.`,true);smHeat(P,r.f,8,'contraband at a planetary gate')}}
   const Sc=W.pfScan;if(Sc.deny&&!Sc.launched&&(W.t-Sc.t>14||d3(p,inS?g.sring:g.ring)<1100))pfGateLaunch(Sc.res.f);
-  if(W.t-Sc.t>1.2&&Sc.ok!==ok&&!Sc.deny){Sc.ok=ok;if(!ok)flash(`${pl.name} gate control: slow down. Cut the afterburner: the ring only passes ships below top speed.`,true)}}
+  if(!inS&&W.t-Sc.t>1.2&&Sc.ok!==ok&&!Sc.deny){Sc.ok=ok;if(!ok)flash(`${pl.name} gate control: slow down. Cut the afterburner: the ring only passes ships below top speed.`,true)}}
 // the gate station's defence fighters: three of the system owner's fighters out of its hangars, hunting you for 90 s
 function pfGateLaunch(f){const Sc=W.pfScan;if(Sc)Sc.launched=1;if(NET.cl||!f||!FACTIONS[f])return;const g=pfGeo(W.sid),p=W.player,P=S.player,n=g.n;(P.aggro||(P.aggro={}))[f]=S.T+120;
   for(let i=0;i<3;i++){const e=makeNPC('patrol',f,i?'interceptor':'striker',Math.min(3,factionTier(f)),{},'stock:'+f),a=i/3*TAU+rnd(-.3,.3),c=Math.cos(a),sn=Math.sin(a),ux=-n.z,uz=n.x,ul=hyp(ux,uz)||1;
@@ -159,7 +169,7 @@ function pfPhys(e,dt){const pl=W&&PLANETS[W.sid];if(!pl||!pfSurf(W.sid)){return 
     if(a0<0&&a1>=0){const lx=ax-n.x*a1,ly=ay-n.y*a1,lz=az-n.z*a1;if(hyp(lx,ly,lz)<PF.RR*.9){if(e.isPlayer){const Sc=W.pfScan;if(Sc&&Sc.deny){pfBounce(e,n.x,n.y,n.z,dt);if(W.t-(W.pfDn||0)>2){W.pfDn=W.t;flash('Passage refused: the gate shield stays closed to you.',true)}if(!Sc.launched)pfGateLaunch(Sc.res.f);return false}if(pfBandOk(hyp(e.vx,e.vy,e.vz),e))pfPlayerThrough(e,true);else pfBounce(e,n.x,n.y,n.z,dt);return pfIn(e)}if(e.npc){pfToSurf(e);return true}}}
     if(want&&hyp(ax,ay,az)<220){pfToSurf(e);return true}return false}
   const lx=e.x,lz=e.z,ly=e.y-PF.Y;
-  if(!e.rp){const ZA=pfSAx(g,e),a0=ZA.al-(e.vx*g.sax.x+e.vy*g.sax.y+e.vz*g.sax.z)*dt;if(a0<0&&ZA.al>=0&&ZA.lat<PF.RR*.9){if(e.isPlayer){if(pfBandOk(hyp(e.vx,e.vy,e.vz),e)){pfPlayerThrough(e,false);return false}pfBounce(e,g.sax.x,g.sax.y,g.sax.z,dt)}else if(e.npc){pfToSpace(e);return false}}
+  if(!e.rp){const ZA=pfSAx(g,e),a0=ZA.al-(e.vx*g.sax.x+e.vy*g.sax.y+e.vz*g.sax.z)*dt;if(a0<0&&ZA.al>=0&&ZA.lat<PF.RR*.9){if(e.isPlayer){pfPlayerThrough(e,false);return false}else if(e.npc){pfToSpace(e);return false}}
     if(want&&hyp(lx,ly-PF.RING,lz)<240){pfToSpace(e);return false}}
   const m=Math.max(Math.abs(lx),Math.abs(lz));if(m>PF.EDGE){const k=(m-PF.EDGE)*.6+60;if(Math.abs(lx)>PF.EDGE)e.vx-=Math.sign(lx)*k*dt;if(Math.abs(lz)>PF.EDGE)e.vz-=Math.sign(lz)*k*dt;if(e.isPlayer&&W.t-(W.pfEdge||0)>6){W.pfEdge=W.t;flash('The edge of the landing region: the gate\'s survey stops here.')}}
   if(ly>PF.CEIL)e.vy-=((ly-PF.CEIL)*.5+30)*dt;
@@ -169,7 +179,7 @@ function pfPhys(e,dt){const pl=W&&PLANETS[W.sid];if(!pl||!pfSurf(W.sid)){return 
     if(e.isPlayer&&dp>PF.PRESS&&!NET.cl){damageShip(e,(dp-PF.PRESS)*.03*dt,null);if(W.t-(W.pfPr||0)>4){W.pfPr=W.t;flash(`Pressure! ${Math.round(dp)} m into the cloud deck. Climb before it crushes your hull.`,true)}}return true}
   if(e.npc){const ah=pfH(W.sid,lx+e.vx*1.6,lz+e.vz*1.6),wt=Math.max(h,ah)+70+R;if(ly<wt)e.vy+=Math.min(600,(wt-ly)*4)*dt}
   if(ly<h+R){const n=pfNrm(W.sid,lx,lz),vn=e.vx*n[0]+e.vy*n[1]+e.vz*n[2];e.y=PF.Y+h+R;
-    if(vn<0){e.vx-=1.5*vn*n[0];e.vy-=1.5*vn*n[1];e.vz-=1.5*vn*n[2];if(e.isPlayer){W.shake=Math.max(W.shake||0,Math.min(1,-vn/120));if(-vn>PF.CRASH&&!NET.cl){damageShip(e,(-vn-PF.CRASH)*.45,null);if(W.t-(W.pfCr||0)>1.5){W.pfCr=W.t;fxSpark(e,'#d8b48a',10);flash('Ground strike! Pull up.',true)}}}}}
+    if(vn<0){e.vx-=1.5*vn*n[0];e.vy-=1.5*vn*n[1];e.vz-=1.5*vn*n[2];if(e.isPlayer){e.pfBump=W.t;W.shake=Math.max(W.shake||0,Math.min(1,-vn/120));if(-vn>PF.CRASH&&!NET.cl){damageShip(e,(-vn-PF.CRASH)*.45,null);if(W.t-(W.pfCr||0)>1.5){W.pfCr=W.t;fxSpark(e,'#d8b48a',10);flash('Ground strike! Pull up.',true)}}}}}
   return true}
 // AI ships go through the gate when what they steer for is on the other side of the shield
 {const o=steer;steer=function(e,tx,ty,tz,dt,arrive,mul){if(e&&e.npc&&W&&pfSurf(W.sid)&&(ty<PF.Y/2)!==pfIn(e)){const g=pfGeo(W.sid);e._pfWant=W.t;
