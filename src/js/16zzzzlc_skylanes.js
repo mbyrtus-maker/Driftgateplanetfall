@@ -10,12 +10,13 @@
 // Lanes over the avenues keep inside the avenue's corridor (no lot is built within 22 m of an avenue's line) and above its deck;
 // a layer that would run into anything solid is left out.
 const SKY={budget:[700,2200,4200,6000],lay:[0,2,3,3],gap:46,hiN:[3,4,6,8],off:9,len:22};
-const SKY_C={};
+const SKY_C={};let SKY_FAR=4200;
 const _skq={x:0,y:0,z:0,w:1},_skT=new Float32Array(3),_skE=new Float32Array(3);
 // one car: a body, a light strip ahead, a red strip behind (k: 0 car, 1 taxi, 2 owner-coloured, 3 bus)
 function skyCar(g,x,y,z,yaw,k,fc,sc){const s=Math.sin(yaw),c=Math.cos(yaw),L=SKY.len*sc*(k===3?2.2:1),Wd=7*sc*(k===3?1.3:1),Hh=3.4*sc*(k===3?1.4:1),q=qAxis(0,1,0,yaw,q0());
   const col=k===1?[.95,.72,.25]:k===2?fc:k===3?[.82,.84,.88]:[.62+.2*((x*7+z*3)%1+1)%1*.3,.64,.7];
-  g.set(x,y,z,q);g.box(Wd,Hh,L,col,.12);g.set(x+s*(L/2+.3),y,z+c*(L/2+.3),q);g.box(Wd,Hh*.8,1.4,[1,.96,.82],1);g.set(x-s*(L/2+.3),y,z-c*(L/2+.3),q);g.box(Wd,Hh*.8,1.4,[1,.16,.1],1);g.T=null}
+  // one box (36 vertices): its nose face is the headlights, its tail face the tail lights (optimisation pass: was three boxes)
+  const i0=g.d.length;g.set(x,y,z,q);g.box(Wd,Hh,L,col,.12);g.T=null;const D=g.d;for(let i=i0;i<D.length;i+=10){const f=D[i+3]*s+D[i+5]*c;if(f>.7){D[i+6]=1;D[i+7]=.96;D[i+8]=.82;D[i+9]=1}else if(f<-.7){D[i+6]=1;D[i+7]=.16;D[i+8]=.1;D[i+9]=1}}}
 function skyKind(r){return r<.62?0:r<.8?1:r<.95?2:3}
 // is a horizontal path clear at this height? (the colony's solid boxes, with a margin)
 function skyClear(L,pts,y){const G2=L.grid;if(!G2)return true;for(const p of pts){const a=G2.get(Math.floor(p.x/200)+','+Math.floor(p.z/200));if(!a)continue;for(const b of a)if(p.x>b.x0-10&&p.x<b.x1+10&&p.z>b.z0-10&&p.z<b.z1+10&&y>b.y0-12&&y<b.y1+14)return false}return true}
@@ -50,6 +51,7 @@ function skyDraw(c){const S2=skyPlan(c);if(!S2)return;const t=W.t,Lk=W.pfLook,hz
   for(const l of S2.lanes){if(!l.M)continue;let fx,fz;
     if(l.k==='ring'){const th=l.dir*t*l.sp/l.r+l.ph*TAU;qAxis(0,1,0,th,_skq);mModel(MM,c.x,PF.Y,c.z,_skq,1,1,1);const d=hyp(cam.x-c.x,cam.z-c.z)||1;fx=c.x+(cam.x-c.x)/d*l.r;fz=c.z+(cam.z-c.z)/d*l.r}
     else{const o=((t*l.sp+l.ph*l.P)%l.P);mModel(MM,l.ux*o,PF.Y,l.uz*o,_coq0,1,1,1);const s=clamp((cam.x-l.ax)*l.ux+(cam.z-l.az)*l.uz,0,l.len);fx=l.ax+l.ux*s;fz=l.az+l.uz*s;if(!coSee(fx,PF.Y+l.y,fz,Math.max(400,l.len*.5)))continue}
+    if(hyp(fx-cam.x,PF.Y+l.y-cam.y,fz-cam.z)>SKY_FAR)continue;
     const F=coFogAt(fx,PF.Y+l.y,fz),k=1-F;_skT[0]=_skT[1]=_skT[2]=k;_skE[0]=hz[0]*F;_skE[1]=hz[1]*F;_skE[2]=hz[2]*F;drawMesh(l.M,MM,_skT,_skE)}}
 // the spaceport's shuttles are air buses now
 function skyBusMesh(){if(MESH.skyBus)return MESH.skyBus;const g=new GB();skyCar(g,0,0,0,0,3,[.8,.8,.8],1.6);return MESH.skyBus=g.upload()}

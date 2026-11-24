@@ -93,9 +93,9 @@ function coBuild(c){const L=coLay(c);if(L.mesh)return L.mesh;const K=L.cfg,sid=c
   const fc=rgb(sideCol(c.owner==='player'?'player':c.owner)||'#8c91a5'),fa=mixC(fc,[.72,.72,.74],.42);
   const PAL=CO_WPAL[K.ty]||CO_WPAL.rock,WA=PAL.w,FD=PAL.fd,GRN=PAL.g,GLS=[.4,.52,.64],DK=[.3,.32,.36],MT=[.46,.48,.52],RF=[.56,.57,.6],TK=[.8,.8,.77],RD=[1,.22,.16],AM=[1,.78,.42],WW=[1,.84,.54],WC=[.74,.87,1],WP=[1,.95,.84],PK=[1,.5,.82],OR=[1,.55,.2],CY=[.5,.85,1],ROAD=[.34,.35,.38];
   const grid=new Map(),CH=new Map();let S=null,Q=null,cur=null;
-  const use=(x,z)=>{const cx=Math.floor((x+PF.HALF)/CO_CH),cz=Math.floor((z+PF.HALF)/CO_CH),k=cx+cz*64;let h=CH.get(k);if(!h)CH.set(k,h={S:{a:new Float32Array(16384),n:0},Q:{a:new Float32Array(8192),n:0},x:(cx+.5)*CO_CH-PF.HALF,z:(cz+.5)*CO_CH-PF.HALF,y0:1e9,y1:-1e9,r:CO_CH*.71});S=h.S;Q=h.Q;cur=h};
+  const use=(x,z)=>{const cx=Math.floor((x+PF.HALF)/CO_CH),cz=Math.floor((z+PF.HALF)/CO_CH),k=cx+cz*64;let h=CH.get(k);if(!h)CH.set(k,h={S:{a:new Float32Array(16384),n:0},Q:{a:new Float32Array(8192),n:0},x:(cx+.5)*CO_CH-PF.HALF,z:(cz+.5)*CO_CH-PF.HALF,y0:1e9,y1:-1e9,r:CO_CH*.71,B:[]});S=h.S;Q=h.Q;cur=h};
   const ext=(x,z,y0,y1,rad)=>{if(y0<cur.y0)cur.y0=y0;if(y1>cur.y1)cur.y1=y1;const r=hyp(x-cur.x,z-cur.z)+rad;if(r>cur.r)cur.r=r};
-  const put=(x0,x1,z0,z1,y0,y1)=>{ext((x0+x1)/2,(z0+z1)/2,y0,y1,hyp(x1-x0,z1-z0)/2);for(let gx=Math.floor(x0/200);gx<=Math.floor(x1/200);gx++)for(let gz=Math.floor(z0/200);gz<=Math.floor(z1/200);gz++){const k=gx+','+gz;let a=grid.get(k);if(!a)grid.set(k,a=[]);a.push({x0,x1,z0,z1,y0,y1})}};
+  const put=(x0,x1,z0,z1,y0,y1)=>{ext((x0+x1)/2,(z0+z1)/2,y0,y1,hyp(x1-x0,z1-z0)/2);cur.B.push([x0,x1,z0,z1,y0,y1]);for(let gx=Math.floor(x0/200);gx<=Math.floor(x1/200);gx++)for(let gz=Math.floor(z0/200);gz<=Math.floor(z1/200);gz++){const k=gx+','+gz;let a=grid.get(k);if(!a)grid.set(k,a=[]);a.push({x0,x1,z0,z1,y0,y1})}};
   const V=(W,x,y,z,nx,ny,nz,r,g,b,e)=>{let a=W.a;const n=W.n;if(n+10>a.length){const t=new Float32Array(a.length*2);t.set(a);W.a=a=t}a[n]=x;a[n+1]=y;a[n+2]=z;a[n+3]=nx;a[n+4]=ny;a[n+5]=nz;a[n+6]=r;a[n+7]=g;a[n+8]=b;a[n+9]=e;W.n=n+10};
   // a quad: corners a,b shaded k0 and c,d shaded k1 (walls are darker at the foot), one normal
   const Qd=(W,ax,ay,az,bx,by,bz,cx,cy,cz,dx,dy,dz,nx,ny,nz,col,k0,k1,e)=>{const r0=col[0]*k0,g0=col[1]*k0,b0=col[2]*k0,r1=col[0]*k1,g1=col[1]*k1,b1=col[2]*k1;
@@ -279,10 +279,14 @@ function coBuild(c){const L=coLay(c);if(L.mesh)return L.mesh;const K=L.cfg,sid=c
       const yd=y+hs*.8,rd=r0*.9;cyl(S,x,z,r0*.4,rd,yd-rd*.5,yd,12,WA[1],.08,.8,0);cyl(S,x,z,rd,rd,yd,yd+10,12,GLS,.2,1,0);cyl(Q,x,z,rd+1,rd+1,yd+2.5,yd+7.5,12,WC,.9,1,0);cyl(S,x,z,rd,r0*.3,yd+10,yd+10+rd*.4,12,WA[0],.08,.9,1);
       cyl(S,x,z,r0*.3,r0*.05,y+hs,y+hs*1.12,8,MT,.04,.9,0);cyl(S,x,z,r0*.34,r0*.34,y+hs-9,y+hs,12,fc,.6,1,1);dome(S,x,y+hs*1.12-2,z,r0*.14,3,8,fc,.7);lamp(x,y+hs*1.12+r0*.12,z,7,RD);
       put(x-pr,x+pr,z-pr,z+pr,gas?y-61:f.lo,y+16);put(x-r0*1.4,x+r0*1.4,z-r0*1.4,z+r0*1.4,y+16,y+hs*.2);put(x-r0*.86,x+r0*.86,z-r0*.86,z+r0*.86,y+hs*.2,y+hs*.6);put(x-rd,x+rd,z-rd,z+rd,y+hs*.6,y+hs*1.12+14)}}
+  // ---- the far version of each tile (optimisation pass, 23 Nov): one box per solid block, a lit band on the tall ones
+  for(const h of CH.values()){h.FS={a:new Float32Array(4096),n:0};h.FQ={a:new Float32Array(2048),n:0};for(const b of h.B){const w=b[1]-b[0],d=b[3]-b[2],ht=b[5]-b[4];if(ht<6||w<4||d<4)continue;const cx=(b[0]+b[1])/2,cz=(b[2]+b[3])/2,hh=((cx*13.1+cz*7.7)|0)&3;
+    box(h.FS,cx,cz,w,d,b[4],b[5],WA[hh%WA.length]||WA[0],.06,.72,RF);if(ht>45){const n=ht>200?3:ht>100?2:1;for(let k=1;k<=n;k++){const yy=b[4]+ht*(k/(n+1));box(h.FQ,cx,cz,w+1.2,d+1.2,yy-Math.min(6,ht*.03),yy+Math.min(6,ht*.03),k%2?WW:WC,.85,1,0)}}}}
   // ---- one buffer: each tile's walls, then its lights
-  let tot=0;for(const h of CH.values())tot+=h.S.n+h.Q.n;const arr=new Float32Array(tot),ch=[];let o=0;
+  let tot=0;for(const h of CH.values())tot+=h.S.n+h.Q.n+h.FS.n+h.FQ.n;const arr=new Float32Array(tot),ch=[];let o=0;
   for(const h of CH.values()){if(!(h.S.n+h.Q.n))continue;arr.set(h.S.a.subarray(0,h.S.n),o);const s0=o/10;o+=h.S.n;arr.set(h.Q.a.subarray(0,h.Q.n),o);const q0=o/10;o+=h.Q.n;if(h.y0>h.y1){h.y0=0;h.y1=100}
-    ch.push({x:h.x,y:(h.y0+h.y1)/2,z:h.z,r:hyp(h.r,(h.y1-h.y0)/2)+30,s0,sn:h.S.n/10,q0,qn:h.Q.n/10})}
+    arr.set(h.FS.a.subarray(0,h.FS.n),o);const f0=o/10;o+=h.FS.n;arr.set(h.FQ.a.subarray(0,h.FQ.n),o);const fq0=o/10;o+=h.FQ.n;
+    ch.push({x:h.x,y:(h.y0+h.y1)/2,z:h.z,r:hyp(h.r,(h.y1-h.y0)/2)+30,s0,sn:h.S.n/10,q0,qn:h.Q.n/10,f0,fn:h.FS.n/10,fq0,fqn:h.FQ.n/10})}
   const buf=G.createBuffer();G.bindBuffer(G.ARRAY_BUFFER,buf);G.bufferData(G.ARRAY_BUFFER,arr,G.STATIC_DRAW);curMesh=null;
   L.grid=grid;L.mesh={buf,n:tot/10,mode:G.TRIANGLES,ch};return L.mesh}
 // drawn tile by tile: each takes the haze of its distance (the terrain's fog), and its lights are dark glass by day
@@ -290,9 +294,10 @@ const CO_GLASS=[.17,.24,.34],_coFw={x:0,y:0,z:1};
 // in front of the camera? (from the camera's own orientation: the docked camera doesn't refresh the renderer's view axes)
 function coSee(x,y,z,r){return(x-cam.x)*_coFw.x+(y-cam.y)*_coFw.y+(z-cam.z)*_coFw.z>-r}
 function coFogAt(x,y,z){const Lk=W&&W.pfLook;return Lk?Math.min(.94,1-Math.exp(-hyp(x-cam.x,y-cam.y,z-cam.z)*Lk.fog)):0}
+let CO_LOD=3200;
 function coDraw(c){const M=coBuild(c),Lk=W.pfLook,hz=Lk?Lk.hor:ZERO3,lk=pfSm(.3,.8,Lk?Lk.night:0),u=PM.u;qRot(cam.q,0,0,1,_coFw);useMesh();mModel(MM,0,PF.Y,0,_coq0,1,1,1);G.uniformMatrix4fv(u.uM,false,MM);G.uniform1f(u.uA,1);G.bindBuffer(G.ARRAY_BUFFER,M.buf);attribs([3,3,4],10);
   const tk=.12+.88*lk,gk=(1-lk)*(Lk?.4+.6*(1-clamp(Lk.night,0,1)):1),g0=CO_GLASS[0]*gk,g1=CO_GLASS[1]*gk,g2=CO_GLASS[2]*gk;
-  for(const h of M.ch){if(!coSee(h.x,PF.Y+h.y,h.z,h.r))continue;const F=coFogAt(h.x,PF.Y+h.y,h.z),k=1-F;
+  for(const h0 of M.ch){if(!coSee(h0.x,PF.Y+h0.y,h0.z,h0.r))continue;const F=coFogAt(h0.x,PF.Y+h0.y,h0.z),k=1-F,far=hyp(h0.x-cam.x,PF.Y+h0.y-cam.y,h0.z-cam.z)-h0.r>CO_LOD,h=far?{sn:h0.fn,s0:h0.f0,qn:h0.fqn,q0:h0.fq0}:h0;
     if(h.sn){G.uniform3f(u.uEm,hz[0]*F,hz[1]*F,hz[2]*F);G.uniform3f(u.uTint,k,k,k);G.drawArrays(G.TRIANGLES,h.s0,h.sn)}if(h.qn){const Fq=F*(1-.6*lk),kq=(1-Fq)*tk*(1+.7*lk*F);G.uniform3f(u.uEm,hz[0]*Fq+g0*k,hz[1]*Fq+g1*k,hz[2]*Fq+g2*k);G.uniform3f(u.uTint,kq,kq,kq);G.enable(G.POLYGON_OFFSET_FILL);G.polygonOffset(-1.5,-6);G.drawArrays(G.TRIANGLES,h.q0,h.qn);G.disable(G.POLYGON_OFFSET_FILL)}}
   curMesh=null}
 // the ground it covers is tinted by district (and the terrain mesh is rebuilt when the colony's footprint changes)
