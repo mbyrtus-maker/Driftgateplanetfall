@@ -9,14 +9,43 @@
 // itself by one repeat of its pattern and starts over, so the stream looks endless. Under 90 draw calls at a Metropolis.
 // Lanes over the avenues keep inside the avenue's corridor (no lot is built within 22 m of an avenue's line) and above its deck;
 // a layer that would run into anything solid is left out.
-const SKY={budget:[700,2200,4200,6000],lay:[0,2,3,3],gap:46,hiN:[3,4,6,8],off:9,len:22};
+const SKY={budget:[600,1850,3500,5000],lay:[0,2,3,3],gap:46,hiN:[3,4,6,8],off:9,len:22};
 const SKY_C={};let SKY_FAR=4200;
 const _skq={x:0,y:0,z:0,w:1},_skT=new Float32Array(3),_skE=new Float32Array(3);
-// one car: a body, a light strip ahead, a red strip behind (k: 0 car, 1 taxi, 2 owner-coloured, 3 bus)
-function skyCar(g,x,y,z,yaw,k,fc,sc){const s=Math.sin(yaw),c=Math.cos(yaw),L=SKY.len*sc*(k===3?2.2:1),Wd=7*sc*(k===3?1.3:1),Hh=3.4*sc*(k===3?1.4:1),q=qAxis(0,1,0,yaw,q0());
-  const col=k===1?[.95,.72,.25]:k===2?fc:k===3?[.82,.84,.88]:[.62+.2*((x*7+z*3)%1+1)%1*.3,.64,.7];
-  // one box (36 vertices): its nose face is the headlights, its tail face the tail lights (optimisation pass: was three boxes)
-  const i0=g.d.length;g.set(x,y,z,q);g.box(Wd,Hh,L,col,.12);g.T=null;const D=g.d;for(let i=i0;i<D.length;i+=10){const f=D[i+3]*s+D[i+5]*c;if(f>.7){D[i+6]=1;D[i+7]=.96;D[i+8]=.82;D[i+9]=1}else if(f<-.7){D[i+6]=1;D[i+7]=.16;D[i+8]=.1;D[i+9]=1}}}
+// one car (k: 0 car, 1 taxi, 2 owner-coloured, 3 bus), still a single small hull (graphics pass, 23 Nov 2026): a side profile
+// of four or five points [z, y, half width] run across the car's width, so the nose is low and narrow, the roof peaks and the
+// tail is cut off square. 36 vertices for a wedge (sports cars in the owner's colour, vans), 48 for a saloon or a taxi, 60 for
+// a bus with its lit window bands. Detail is in the faces' colours, which cost nothing: the nose face is the headlights and
+// the tail face the tail lights, both leaning back so they also show from above; the canopy is dark glass, a taxi's roof
+// glows amber, and the underside glows red at the tail and white at the nose.
+const _skO=[0,0,0],SKY_GL=[.07,.1,.16,.3],SKY_PAL=[[.72,.74,.8],[.34,.4,.52],[.2,.22,.27],[.86,.86,.84],[.25,.55,.58],[.55,.2,.22],[.6,.62,.7]];
+function skyTri(g,a,b,c,ca,cb,cc){g.tri(a,b,c,ca,ca[3],_skO);const D=g.d,n=D.length;D[n-14]=cb[0];D[n-13]=cb[1];D[n-12]=cb[2];D[n-11]=cb[3];D[n-4]=cc[0];D[n-3]=cc[1];D[n-2]=cc[2];D[n-1]=cc[3]}
+// P: the profile, from the tail's bottom forward along the underside and back over the top; F[i]: the colours [r,g,b,emissive]
+// at the two ends of the face from point i to point i+1 (or six, one for each corner of its two triangles); Sd[i]: the colour
+// of the flanks at point i
+function skyHull(g,P,F,Sd){const n=P.length;for(let i=0;i<n;i++){const p=P[i],q=P[(i+1)%n],a=[-p[2],p[1],p[0]],b=[-q[2],q[1],q[0]],c=[q[2],q[1],q[0]],d=[p[2],p[1],p[0]],f=F[i];if(f.length===6){skyTri(g,a,b,c,f[0],f[1],f[2]);skyTri(g,a,c,d,f[3],f[4],f[5])}else{skyTri(g,a,b,c,f[0],f[1],f[1]);skyTri(g,a,c,d,f[0],f[1],f[0])}}
+  for(const sx of[-1,1])for(let i=1;i<n-1;i++)skyTri(g,[sx*P[0][2],P[0][1],P[0][0]],[sx*P[i][2],P[i][1],P[i][0]],[sx*P[i+1][2],P[i+1][1],P[i+1][0]],Sd[0],Sd[i],Sd[i+1])}
+function skyCar(g,x,y,z,yaw,k,fc,sc){const q=qAxis(0,1,0,yaw,q0()),h=((x*7.13+z*3.71)%1+1)%1,van=k===0&&h<.5;
+  const col=k===1?[.98,.72,.16]:k===2?fc:k===3?[.84,.86,.9]:SKY_PAL[Math.floor(h*2%1*SKY_PAL.length)],C=(c,m,e)=>[c[0]*m,c[1]*m,c[2]*m,e];
+  const body=C(col,1,.12),low=C(col,.55,.08),HL=[1,.96,.82,1],TL=[1,.14,.08,1];
+  // the underside carries the lights' glow so a stream reads the same from below: white along the nose and red along the
+  // tail, each fading to the dark belly (the face's two triangles are coloured apart, so the two never mix to pink)
+  const dk=C(col,.3,.06),UW=[1,.96,.82,.9],UR=[1,.14,.08,.9],ug=[dk,UW,UW,UR,dk,UR],top=C(col,1.08,.14);
+  g.set(x,y,z,q,sc);
+  if(k===3){
+    // a bus: long and square, a raked glass front, a band of lit windows down each flank
+    skyHull(g,[[-24,-2.4,4.5],[24,-2.4,4.3],[23,.6,4.3],[20,3.4,4],[-23,3.4,4.2]],[ug,[HL,HL],[SKY_GL,SKY_GL],[top,top],[TL,TL]],[low,low,body,body,body]);
+    const Wn=[1,.86,.55],e=.95;for(const sx of[-1,1])g.quad([sx*4.6,.7,-20.5],[sx*4.6,.7,17],[sx*4.38,2.5,17],[sx*4.38,2.5,-20.5],Wn,e,_skO)}
+  else if(k===2)
+    // a sports car in the owner's colour: a low, wide wedge
+    skyHull(g,[[-11,-1.3,3.7],[12.5,-1.1,3],[11.2,.5,2.9],[-8.8,2.5,2.7]],[ug,[HL,HL],[top,top],[TL,TL]],[low,low,body,SKY_GL])
+  else if(van)
+    // a van: short, tall and blunt, glass along the front of its roof line
+    skyHull(g,[[-9.5,-1.8,3.3],[9.5,-1.8,3.1],[8.4,1.5,2.9],[-8.6,3.1,3]],[ug,[HL,HL],[top,top],[TL,TL]],[low,low,SKY_GL,body])
+  else
+    // a saloon or a taxi: a glass canopy sloping up from the nose, the roof peaking ahead of the middle, a long rear deck
+    skyHull(g,[[-11,-1.6,3.4],[11,-1.5,3],[9.8,.9,3],[2,3,2.2],[-9.6,1.4,3.1]],[ug,[HL,HL],[SKY_GL,SKY_GL],[k===1?[1,.85,.3,.9]:top,k===1?C(col,1,.3):top],[TL,TL]],[low,low,body,body,body]);
+  g.T=null}
 function skyKind(r){return r<.62?0:r<.8?1:r<.95?2:3}
 // is a horizontal path clear at this height? (the colony's solid boxes, with a margin)
 function skyClear(L,pts,y){const G2=L.grid;if(!G2)return true;for(const p of pts){const a=G2.get(Math.floor(p.x/200)+','+Math.floor(p.z/200));if(!a)continue;for(const b of a)if(p.x>b.x0-10&&p.x<b.x1+10&&p.z>b.z0-10&&p.z<b.z1+10&&y>b.y0-12&&y<b.y1+14)return false}return true}

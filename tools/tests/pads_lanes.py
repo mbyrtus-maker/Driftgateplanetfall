@@ -16,7 +16,7 @@ async def main():
     for st in range(4):
       await ev(f"(()=>{{const c=coOf('hp');c.stage={st};c.pop=[3,12,40,120][{st}];coBuild(c);return 1}})()")
       await W(1)
-      print('stage',st,await ev("""(()=>{const c=coOf('hp'),P=coPads(c),S2=skyPlan(c);return JSON.stringify({pads:P.map(q=>[q.n,Math.round(q.y-PF.Y)]),lanes:S2?S2.lanes.length:0,cars:S2?S2.lanes.reduce((a,l)=>a+(l.M?l.M.n:0),0)/108|0:0,gap:S2&&Math.round(S2.gap)})})()"""))
+      print('stage',st,await ev("""(()=>{const c=coOf('hp'),P=coPads(c),S2=skyPlan(c);return JSON.stringify({pads:P.map(q=>[q.n,Math.round(q.y-PF.Y)]),lanes:S2?S2.lanes.length:0,verts:S2?S2.lanes.reduce((a,l)=>a+(l.M?l.M.n:0),0):0,gap:S2&&Math.round(S2.gap)})})()"""))
     # dock at each pad of the Metropolis, list the tabs
     for i in range(4):
       r=await ev(f"""(()=>{{const c=coOf('hp'),q=coPads(c)[{i}],e=W.player;if(S.player.docked)undock();W.coAnim=null;e.x=q.x+120;e.y=q.y+60;e.z=q.z;e.vx=e.vy=e.vz=0;e.landed=null;const n=coNear();const ok=tryDock();if(W.coAnim){{const A=W.coAnim;A.t=A.dur;coAnimStep(A,e,.016);A.hold=W.t-1;coAnimStep(A,e,.016)}}
