@@ -130,7 +130,7 @@ function pfFly(dt){const p=W&&W.player,P=S.player;if(!p||!pfIn(p)||P.docked||W.d
 // the ground starts in hover. Hovering: W climbs, S descends, nothing held holds your height (Shift climbs faster); tip the nose down
 // to move forward and up to back off; A and D slide sideways; the mouse turns you. Ease down onto the ground under 12 m/s and she
 // settles and lands. Switch back to wing flight (X) and the engines swing aft: she leaves along her nose at flying speed.
-const PF_HV={up:35,boostUp:60,down:30,fwd:80,back:25,side:30,tilt:.6,acc:1.6,land:12};
+const PF_HV={up:60,boostUp:100,down:55,fwd:80,back:25,side:30,tilt:.6,acc:1.6,land:12};
 function pfHoverFly(p,dt){const P=S.player;p.pfSpd=null;p.pfAuth=1;p.thrusting=false;p.boosting=false;const V=p._hv=p._hv||{x:p.vx,y:p.vy,z:p.vz};
   qRot(p.q,0,0,1,_f);let fx=_f.x,fy=_f.y,fz=_f.z;const hl=hyp(fx,fz)||1e-3;
   // keep her level across (no roll) and the nose within the tilt limit
