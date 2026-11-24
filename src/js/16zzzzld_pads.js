@@ -21,17 +21,22 @@ function coPads(c){const L=CO_L[c.id];if(!L||!L.grid)return[];const key=L.key;if
     const y=p.y-PF.Y;put(p.x-14,p.x+14,p.z-14,p.z+14,(p.g||0)-20,y-6);put(p.x+60,p.x+84,p.z-12,p.z+12,y-6,y+34)}}
   PAD_C[c.id]={key,P};return P}
 function coPadMesh(c){const L=CO_L[c.id],P=coPads(c),key='pads:'+(L&&L.key)+':'+c.owner;if(PAD_C[c.id].M&&PAD_C[c.id].mk===key)return PAD_C[c.id].M;
-  const g=new GB(),g1=new GB(),g2=new GB(),fc=rgb(sideCol(c.owner==='player'?'player':c.owner)||'#8c91a5'),H=[.62,.64,.68],D=[.34,.35,.39],Wn=[1,.86,.56];
+  const g=new GB(),fc=rgb(sideCol(c.owner==='player'?'player':c.owner)||'#8c91a5'),H=[.62,.64,.68],D=[.34,.35,.39],Wn=[1,.86,.56];
+  // (24 Nov: the user still saw it flicker from afar. Every face that lay on another is gone: the deck's top is one flat disc in three
+  // rings of colour (dark centre, the pad's colour, dark rim) with nothing on it, the colour band wide enough (26 m) not to shimmer away at a few kilometres, the kiosk is three stacked boxes of one size, and the
+  // pylon and the cone stop short of the deck. Nothing left for the depth buffer to confuse at any range.)
+  const ann=(r0,r1,yy,cl,em,up)=>{const n=24;for(let k=0;k<n;k++){const a=k/n*TAU,b=(k+1)/n*TAU,ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b),Ia=[ca*r0,yy,sa*r0],Ib=[cb*r0,yy,sb*r0],Oa=[ca*r1,yy,sa*r1],Ob=[cb*r1,yy,sb*r1];
+    if(up){if(r0>0)g.tri(Ia,Oa,Ob,cl,em,[0,0,0]),g.tri(Ia,Ob,Ib,cl,em,[0,0,0]);else g.tri([0,yy,0],Oa,Ob,cl,em,[0,0,0])}else{if(r0>0)g.tri(Ia,Ob,Oa,cl,em,[0,0,0]),g.tri(Ia,Ib,Ob,cl,em,[0,0,0]);else g.tri([0,yy,0],Ob,Oa,cl,em,[0,0,0])}}};
   for(const p of P){if(p.main)continue;const y=p.y-PF.Y,col=p.col||fc;g.T=null;
-    g.set(p.x,((p.g||0)-20+y)/2,p.z);g.cyl(12,16,y-(p.g||0)+20,10,D,.03);g.set(p.x,y-14,p.z);g.cyl(70,26,20,20,H,.05);g.set(p.x,y-2,p.z);g.cyl(78,78,4,24,D,.05);g1.set(p.x,y+1.3,p.z);g1.cyl(52,52,2,24,col,.45);g2.set(p.x,y+3.1,p.z);g2.cyl(44,44,1,24,D,.05);   // the inlays: own meshes, drawn with a depth offset (below)
-    
-    for(let k=0;k<16;k++){const a=k/16*TAU;g.set(p.x+Math.cos(a)*74,y+1.5,p.z+Math.sin(a)*74);g.box(3,3,3,Wn,1)}
-    g.set(p.x+72,y+16,p.z);g.box(22,36,22,H,.05,1);g1.set(p.x+72,y+24,p.z);g1.box(25,6,25,col,.9);g.set(p.x+72,y+38.3,p.z);g.box(2,8,2,D);g.set(p.x+72,y+43,p.z);g.box(3,3,3,[1,.2,.15],1)}
-  const old=PAD_C[c.id].M;if(old)try{G.deleteBuffer(old.buf);if(old.L)for(const m of old.L)G.deleteBuffer(m.buf)}catch(e){}const M=g.d.length?g.upload():null;if(M)M.L=[g1,g2].filter(x=>x.d.length).map(x=>x.upload());PAD_C[c.id].M=M;PAD_C[c.id].mk=key;return M}
-{const o=pfScene;pfScene=function(){const r=o.apply(this,arguments);try{if(W&&pfSurf(W.sid)&&cam.y<PF.Y/2){const c=coOf(W.sid);if(c&&c.stage>0){const M=coPadMesh(c);if(M){useMesh();mModel(MM,0,PF.Y,0,_coq0,1,1,1);drawMesh(M,MM);
-    // (24 Nov: the user still saw the market pad flicker from afar, just through the gate: at kilometres the depth buffer can't tell
-    // layers a metre apart, so the inlays are drawn pulled toward the eye by a depth offset, which scales with distance)
-    if(M.L){G.enable(G.POLYGON_OFFSET_FILL);try{M.L.forEach((m,i)=>{G.polygonOffset(-1-i,-4-4*i);drawMesh(m,MM)})}finally{G.polygonOffset(0,0);G.disable(G.POLYGON_OFFSET_FILL)}}}}}}catch(e){console.error(e)}return r}}
+    const pb=(p.g||0)-20,pt=y-10;g.set(p.x,(pb+pt)/2,p.z);g.cyl(12,16,pt-pb,10,D,.03);g.set(p.x,y-14.5,p.z);g.cyl(70,26,20,20,H,.05);
+    g.set(p.x,y-2,p.z);g.cyl(78,78,4,24,D,.05,false);g.set(p.x,0,p.z);ann(0,34,y,D,.05,true);ann(34,60,y,col,.45,true);ann(60,78,y,D,.05,true);ann(0,78,y-4,D,.05,false);
+    for(let k=0;k<16;k++){const a=k/16*TAU;g.set(p.x+Math.cos(a)*74,y+1.6,p.z+Math.sin(a)*74);g.box(3,3,3,Wn,1)}
+    g.set(p.x+72,y+9.5,p.z);g.box(22,23,22,H,.05,1);g.set(p.x+72,y+24,p.z);g.box(22,6,22,col,.9);g.set(p.x+72,y+30.5,p.z);g.box(22,7,22,H,.05,1);
+    g.set(p.x+72,y+38.3,p.z);g.box(2,8,2,D);g.set(p.x+72,y+43,p.z);g.box(3,3,3,[1,.2,.15],1)}
+  const old=PAD_C[c.id].M;if(old)try{G.deleteBuffer(old.buf);if(old.L)for(const m of old.L)G.deleteBuffer(m.buf)}catch(e){}const M=g.d.length?g.upload():null;PAD_C[c.id].M=M;PAD_C[c.id].mk=key;return M}
+// (24 Nov: the depth state is set before the pads: some frames an earlier pass left depth writes off, and the pad's underside
+// drew over its top, which is the flicker the user kept seeing)
+{const o=pfScene;pfScene=function(){const r=o.apply(this,arguments);try{if(W&&pfSurf(W.sid)&&cam.y<PF.Y/2){const c=coOf(W.sid);if(c&&c.stage>0){const M=coPadMesh(c);if(M){useMesh();G.enable(G.DEPTH_TEST);G.depthMask(true);G.disable(G.BLEND);mModel(MM,0,PF.Y,0,_coq0,1,1,1);drawMesh(M,MM);}}}}catch(e){console.error(e)}return r}}
 // which pad: the nearest within reach; landing and take-off use it
 function coPadNear(c){const p=W.player,P=coPads(c);let b=null,bd=1e9;for(const q of P){const d=hyp(q.x-p.x,q.y-p.y,q.z-p.z);if(d<bd){bd=d;b=q}}return b&&bd<=CO.dockR?{q:b,d:bd}:null}
 {const o=coPos;coPos=function(c){const i=W&&W.coPadI;if(i&&c&&W.coPadC===c.id){const q=coPads(c)[i];if(q)return{x:q.x,y:q.y,z:q.z}}return o.apply(this,arguments)}}

@@ -297,7 +297,7 @@ const CO_GLASS=[.17,.24,.34],_coFw={x:0,y:0,z:1};
 function coSee(x,y,z,r){return(x-cam.x)*_coFw.x+(y-cam.y)*_coFw.y+(z-cam.z)*_coFw.z>-r}
 function coFogAt(x,y,z){const Lk=W&&W.pfLook;return Lk?Math.min(.94,1-Math.exp(-hyp(x-cam.x,y-cam.y,z-cam.z)*Lk.fog)):0}
 let CO_LOD=3200;
-function coDraw(c){const M=coBuild(c),Lk=W.pfLook,hz=Lk?Lk.hor:ZERO3,lk=pfSm(.3,.8,Lk?Lk.night:0),u=PM.u;qRot(cam.q,0,0,1,_coFw);useMesh();mModel(MM,0,PF.Y,0,_coq0,1,1,1);G.uniformMatrix4fv(u.uM,false,MM);G.uniform1f(u.uA,1);G.bindBuffer(G.ARRAY_BUFFER,M.buf);attribs([3,3,4],10);
+function coDraw(c){const M=coBuild(c),Lk=W.pfLook,hz=Lk?Lk.hor:ZERO3,lk=pfSm(.3,.8,Lk?Lk.night:0),u=PM.u;qRot(cam.q,0,0,1,_coFw);useMesh();mModel(MM,0,PF.Y,0,_coq0,1,1,1);G.uniformMatrix4fv(u.uM,false,typeof crM==='function'?crM(MM):MM);G.uniform1f(u.uA,1);G.bindBuffer(G.ARRAY_BUFFER,M.buf);attribs([3,3,4],10);
   const tk=.12+.88*lk,gk=(1-lk)*(Lk?.4+.6*(1-clamp(Lk.night,0,1)):1),g0=CO_GLASS[0]*gk,g1=CO_GLASS[1]*gk,g2=CO_GLASS[2]*gk;
   for(const h0 of M.ch){if(!coSee(h0.x,PF.Y+h0.y,h0.z,h0.r))continue;const F=coFogAt(h0.x,PF.Y+h0.y,h0.z),k=1-F,far=hyp(h0.x-cam.x,PF.Y+h0.y-cam.y,h0.z-cam.z)-h0.r>CO_LOD,h=far?{sn:h0.fn,s0:h0.f0,qn:h0.fqn,q0:h0.fq0}:h0;
     if(h.sn){G.uniform3f(u.uEm,hz[0]*F,hz[1]*F,hz[2]*F);G.uniform3f(u.uTint,k,k,k);G.drawArrays(G.TRIANGLES,h.s0,h.sn)}if(h.qn){const Fq=F*(1-.6*lk),kq=(1-Fq)*tk*(1+.7*lk*F);G.uniform3f(u.uEm,hz[0]*Fq+g0*k,hz[1]*Fq+g1*k,hz[2]*Fq+g2*k);G.uniform3f(u.uTint,kq,kq,kq);G.enable(G.POLYGON_OFFSET_FILL);G.polygonOffset(-1.5,-6);G.drawArrays(G.TRIANGLES,h.q0,h.qn);G.disable(G.POLYGON_OFFSET_FILL)}}
