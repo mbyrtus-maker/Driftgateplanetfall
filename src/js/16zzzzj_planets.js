@@ -131,7 +131,7 @@ function pfBandOk(sp,e){const P=e||(W&&W.player);return sp<=((P&&P.st&&P.st.maxS
 // gate control: on the way in it scans your hold against the system owner's contraband list (a Scan masker can hide it)
 // and checks your standing; fail and passage is refused, and if you keep coming the gate station launches its fighters
 function pfGateOwner(sid){const o=sectorOwner(sid);return FAC_IDS.includes(o)?o:null}
-function pfGateScan(P){const f=pfGateOwner(W.sid);if(!f)return{kind:'free'};if(S.player.sworn===f||(P.faction&&P.faction===f&&P.sworn===f))return{kind:'clear',f};
+function pfGateScan(P){if(typeof pfBroodGate==='function'&&pfBroodGate(W.sid))return{kind:'brood',f:'brood'};const f=pfGateOwner(W.sid);if(!f)return{kind:'free'};if(S.player.sworn===f||(P.faction&&P.faction===f&&P.sworn===f))return{kind:'clear',f};
   if(hostile('player',f))return{kind:'hostile',f};const L=contraFor(P,f);if(!L.length)return{kind:'clear',f};
   if(fitHas(P,'smask')){const g=fitUG(P,'smask'),see=clamp(.5-.12*(g-1)+.05*(factionTier(f)-1),.05,.85);if(Math.random()>see)return{kind:'masked',f}}
   return{kind:'contra',f,L}}
@@ -139,27 +139,28 @@ function pfScanTick(){const p=W&&W.player;if(!p||W!==LW||S.player.docked||W.dead
   if(inS){near=d3(p,g.sring)<1600&&pfSAx(g,p).al<0}else{const n=g.n,al=(p.x-g.ring.x)*n.x+(p.y-g.ring.y)*n.y+(p.z-g.ring.z)*n.z;near=al<0&&al>-3200&&d3(p,g.ring)<3300}
   if(!near){if(W.pfScan&&W.t-W.pfScan.t>30)W.pfScan=null;else if(W.pfScan)W.pfScan.away=1;return}
   if(W.pfScan&&W.pfScan.away&&W.t-W.pfScan.t>30)W.pfScan=null;const sp=hyp(p.vx,p.vy,p.vz),ok=pfBandOk(sp,p);
-  if(!W.pfScan){const r=inS?{kind:'clear'}:pfGateScan(P),F=r.f?FACTIONS[r.f].short+' ':'',hn=hullName(P.faction,P.cls);W.pfScan={t:W.t,ok:null,res:r,deny:r.kind==='contra'||r.kind==='hostile'};
+  if(!W.pfScan){const r=inS?{kind:'clear'}:pfGateScan(P),F=r.f?FACTIONS[r.f].short+' ':'',hn=hullName(P.faction,P.cls);W.pfScan={t:W.t,ok:null,res:r,deny:r.kind==='contra'||r.kind==='hostile'||r.kind==='brood'};
     if(inS)feed(`📡 ${pl.name} gate control: cleared to leave. Climb through the ring at any speed.`,'good');
     else if(r.kind==='free')feed(`📡 ${pl.name} gate: no power holds this system, so nobody checks your hold. Cleared for ${pl.type==='gas'?'the upper atmosphere':'descent'}.`,'good');
     else if(r.kind==='clear'||r.kind==='masked')feed(`📡 ${F}gate control at ${pl.name}: scanning your ${hn}… clean. Cleared for ${pl.type==='gas'?'the upper atmosphere':'descent'}. Hold below top speed.${r.kind==='masked'?' (Your scan masker held.)':''}`,'good');
+    else if(r.kind==='brood'){feed(`⛔ The Brood gate at ${pl.name} doesn't scan. It wakes: a swarm is boiling out of the hive masses at you.`,'bad');flash(`The Brood hold ${pl.name}: its gate's swarm is launching.`,true);pfGateLaunch('brood')}
     else if(r.kind==='hostile'){feed(`⛔ ${F}gate control at ${pl.name}: hostile vessel. Defence fighters launching.`,'bad');flash(`${pl.name} gate control: you are hostile here. Fighters launching.`,true);pfGateLaunch(r.f)}
-    else{const tx=r.L.map(x=>`${x.n} ${ITEMS[x.k].name}`).join(', ');feed(`⛔ ${F}gate control at ${pl.name}: contraband aboard (${tx}). Passage refused. Turn back or the gate's fighters launch.`,'bad');flash(`Contraband found: passage refused. Turn back, or the gate's fighters launch.`,true);smHeat(P,r.f,8,'contraband at a planetary gate')}}
+    else{const tx=r.L.map(x=>`${x.n} ${ITEMS[x.k].name}`).join(', ');feed(`⛔ ${F}gate control at ${pl.name}: contraband aboard (${tx}). Turn back or the gate's fighters launch, and they will chase you down through the ring.`,'bad');flash(`Contraband found. Turn back, or the gate's fighters launch and chase you down.`,true);smHeat(P,r.f,8,'contraband at a planetary gate')}}
   const Sc=W.pfScan;if(Sc.deny&&!Sc.launched&&(W.t-Sc.t>14||d3(p,inS?g.sring:g.ring)<1100))pfGateLaunch(Sc.res.f);
   if(!inS&&W.t-Sc.t>1.2&&Sc.ok!==ok&&!Sc.deny){Sc.ok=ok;if(!ok)flash(`${pl.name} gate control: slow down. Cut the afterburner: the ring only passes ships below top speed.`,true)}}
 // the gate station's defence fighters: three of the system owner's fighters out of its hangars, hunting you for 90 s
 function pfGateLaunch(f){const Sc=W.pfScan;if(Sc)Sc.launched=1;if(NET.cl||!f||!FACTIONS[f])return;const g=pfGeo(W.sid),p=W.player,P=S.player,n=g.n;(P.aggro||(P.aggro={}))[f]=S.T+120;
-  for(let i=0;i<3;i++){const e=makeNPC('patrol',f,i?'interceptor':'striker',Math.min(3,factionTier(f)),{},'stock:'+f),a=i/3*TAU+rnd(-.3,.3),c=Math.cos(a),sn=Math.sin(a),ux=-n.z,uz=n.x,ul=hyp(ux,uz)||1;
+  const BR=f==='brood',NG=BR?5:3;for(let i=0;i<NG;i++){const e=makeNPC('patrol',f,BR?(i<2?'striker':'mite'):i?'interceptor':'striker',Math.min(3,factionTier(f)),{},'stock:'+f),a=i/NG*TAU+rnd(-.3,.3),c=Math.cos(a),sn=Math.sin(a),ux=-n.z,uz=n.x,ul=hyp(ux,uz)||1;
     e.x=g.ring.x+(ux/ul*c)*600-n.x*120;e.y=g.ring.y+sn*600-n.y*120;e.z=g.ring.z+(uz/ul*c)*600-n.z*120;e.vx=-n.x*120;e.vy=-n.y*120;e.vz=-n.z*120;qLook(-n.x,-n.y,-n.z,0,1,0,e.q);
     e.ai.tgt=p;e.ai.hunt=p;e.ai.huntUntil=W.t+90;e.ai.retireAt=W.t+150;e.pfGate=1;W.ents.push(e);if(!MUTE)fxWarp(e,sideCol(f))}
-  feed(`⚠ ${FACTIONS[f].short} defence fighters launched from the ${PLANETS[W.sid].name} gate station.`,'bad')}
+  feed(BR?`⚠ A Brood swarm poured out of the ${PLANETS[W.sid].name} gate.`:`⚠ ${FACTIONS[f].short} defence fighters launched from the ${PLANETS[W.sid].name} gate station.`,'bad')}
 
 function pfFade(){try{$('fade').style.opacity=.85;setTimeout(()=>{$('fade').style.opacity=0},180)}catch(e){}}
 function pfToSurf(e){const sp=Math.max(60,hyp(e.vx,e.vy,e.vz));qRot(e.q,0,0,1,_f);let hx=_f.x,hz=_f.z,hl=hyp(hx,hz);if(hl<.2){hx=1;hz=0;hl=1}hx/=hl;hz/=hl;
   const A=pfGeo(W.sid).sax,hl2=hyp(A.x,A.z)||1;hx=-A.x/hl2;hz=-A.z/hl2;const dx=hx*.94,dy=-.34,dz=hz*.94,j=e.isPlayer?0:1;e.x=-A.x*160+rnd(-140,140)*j;e.y=PF.Y+PF.RING-A.y*160+rnd(-40,40)*j;e.z=-A.z*160+rnd(-140,140)*j;e.vx=dx*sp;e.vy=dy*sp;e.vz=dz*sp;qLook(dx,dy,dz,0,1,0,e.q);e._pfZ=1}
 function pfToSpace(e){const g=pfGeo(W.sid),n=g.n,sp=Math.max(60,hyp(e.vx,e.vy,e.vz)),j=e.isPlayer?0:1;
   e.x=g.ring.x-n.x*260+rnd(-120,120)*j;e.y=g.ring.y-n.y*260+rnd(-120,120)*j;e.z=g.ring.z-n.z*260+rnd(-120,120)*j;e.vx=-n.x*sp;e.vy=-n.y*sp;e.vz=-n.z*sp;qLook(-n.x,-n.y,-n.z,0,1,0,e.q);e._pfZ=0}
-function pfPlayerThrough(e,down){const pl=PLANETS[W.sid];if(down)pfToSurf(e);else pfToSpace(e);pfFade();cam.snap=true;W.pfFx={t0:W.t,down,gas:pl.type==='gas'};cam.fov+=down?28:22;W.shake=Math.max(W.shake||0,down?.9:.6);try{SFX.jump()}catch(err){}
+function pfPlayerThrough(e,down){const pl=PLANETS[W.sid];if(down)pfToSurf(e);else pfToSpace(e);pfFade();cam.snap=true;W.pfFx={t0:W.t,down,gas:pl.type==='gas'};cam.fov+=down?16:12;W.shake=Math.max(W.shake||0,down?.6:.4);try{SFX.jump()}catch(err){}
   if(W.tgt&&W.tgt.kind!=='pgate')W.tgt=null;if(apOn&&W.tgt&&W.tgt.kind==='pgate'){apOn=false;W.apSet=null}W.tgt=null;
   flash(down?(pl.type==='gas'?`Through the gate into the upper atmosphere of ${pl.name}. Below the cloud tops sight is short; deep down the pressure crushes hulls. The exit ring hangs overhead.`:`Through the planetary gate: ${pl.name}, ${PF_TYPE[pl.type]}. The exit ring hangs overhead; fly up through it to leave.`):`Back through the planetary gate into ${DEF[W.sid].name}.`)}
 function pfBounce(e,nx,ny,nz,dt){e.x-=e.vx*dt;e.y-=e.vy*dt;e.z-=e.vz*dt;const vn=e.vx*nx+e.vy*ny+e.vz*nz;e.vx-=nx*vn*1.6;e.vy-=ny*vn*1.6;e.vz-=nz*vn*1.6;W.shake=Math.max(W.shake||0,.45);
@@ -168,7 +169,7 @@ function pfBounce(e,nx,ny,nz,dt){e.x-=e.vx*dt;e.y-=e.vy*dt;e.z-=e.vz*dt;const vn
 function pfPhys(e,dt){const pl=W&&PLANETS[W.sid];if(!pl||!pfSurf(W.sid)){return pfIn(e)}const g=pfGeo(W.sid);
   const want=e.npc&&W.t-(e._pfWant||-9)<2;
   if(!pfIn(e)){if(e.rp)return false;const c=g.ring,n=g.n,ax=e.x-c.x,ay=e.y-c.y,az=e.z-c.z,a1=ax*n.x+ay*n.y+az*n.z,a0=a1-(e.vx*n.x+e.vy*n.y+e.vz*n.z)*dt;
-    if(a0<0&&a1>=0){const lx=ax-n.x*a1,ly=ay-n.y*a1,lz=az-n.z*a1;if(hyp(lx,ly,lz)<PF.RR*.9){if(e.isPlayer){const Sc=W.pfScan;if(Sc&&Sc.deny){pfBounce(e,n.x,n.y,n.z,dt);if(W.t-(W.pfDn||0)>2){W.pfDn=W.t;flash('Passage refused: the gate shield stays closed to you.',true)}if(!Sc.launched)pfGateLaunch(Sc.res.f);return false}if(pfBandOk(hyp(e.vx,e.vy,e.vz),e))pfPlayerThrough(e,true);else pfBounce(e,n.x,n.y,n.z,dt);return pfIn(e)}if(e.npc){pfToSurf(e);return true}}}
+    if(a0<0&&a1>=0){const lx=ax-n.x*a1,ly=ay-n.y*a1,lz=az-n.z*a1;if(hyp(lx,ly,lz)<PF.RR*.9){if(e.isPlayer){const Sc=W.pfScan;if(Sc&&Sc.deny&&!Sc.launched)pfGateLaunch(Sc.res.f);if(pfBandOk(hyp(e.vx,e.vy,e.vz),e))pfPlayerThrough(e,true);else pfBounce(e,n.x,n.y,n.z,dt);return pfIn(e)}if(e.npc){pfToSurf(e);return true}}}
     if(want&&hyp(ax,ay,az)<220){pfToSurf(e);return true}return false}
   const lx=e.x,lz=e.z,ly=e.y-PF.Y;
   if(!e.rp){const ZA=pfSAx(g,e),a0=ZA.al-(e.vx*g.sax.x+e.vy*g.sax.y+e.vz*g.sax.z)*dt;if(a0<0&&ZA.al>=0&&ZA.lat<PF.RR*.9){if(e.isPlayer){pfPlayerThrough(e,false);return false}else if(e.npc){pfToSpace(e);return false}}
@@ -194,7 +195,7 @@ function pfPhys(e,dt){const pl=W&&PLANETS[W.sid];if(!pl||!pfSurf(W.sid)){return 
 function pfFollowScan(){if(NET.cl||!W||!pfSurf(W.sid))return;const pil=W.ents.filter(e=>e.type==='ship'&&e.alive&&(e.isPlayer||e.rp));W.pfQ=W.pfQ||[];
   for(const P of pil){const z=pfIn(P)?1:0;if(P._pfLz===undefined){P._pfLz=z;P._pfLp={x:P.x,y:P.y,z:P.z};continue}
     if(P._pfLz!==z){const L=P._pfLp;for(const e of W.ents){if(e.type!=='ship'||!e.alive||!e.npc||pfIn(e)===!!z||e.role==='frigate')continue;const ch=e.ai&&(e.ai.tgt===P||e.ai.hunt===P),d=hyp(e.x-L.x,e.y-L.y,e.z-L.z);
-        if(ch&&d<3500&&hostE(e.side,P))W.pfQ.push({e,P,at:W.t+5+d/260})}
+        if(ch&&(e.pfGate&&d<9000||d<3500&&hostE(e.side,P)))W.pfQ.push({e,P,at:W.t+(e.pfGate?3:5)+d/260})}
       P._pfLz=z}
     P._pfLp={x:P.x,y:P.y,z:P.z}}
   for(let i=W.pfQ.length-1;i>=0;i--){const q=W.pfQ[i];if(W.t<q.at)continue;W.pfQ.splice(i,1);const e=q.e,P=q.P;if(!e.alive||!W.ents.includes(e)||!P.alive||pfIn(e)===pfIn(P))continue;
@@ -274,17 +275,22 @@ function pfMesh(sid){if(PFM[sid])return PFM[sid];const g=pfGrid(sid),n=g.n1,H=g.
   const M={vb:G.createBuffer(),ib:G.createBuffer(),n:ib.length};G.bindBuffer(G.ARRAY_BUFFER,M.vb);G.bufferData(G.ARRAY_BUFFER,vb,G.STATIC_DRAW);G.bindBuffer(G.ELEMENT_ARRAY_BUFFER,M.ib);G.bufferData(G.ELEMENT_ARRAY_BUFFER,ib,G.STATIC_DRAW);return PFM[sid]=M}
 // a planet seen from space: a vast smooth lit sphere beyond the system's edge (100 km across, its surface about 19 km past the gate,
 // so you can never reach it: the system's edge turns you back long before), with continents, ice, cloud or gas bands with continents, ice, cloud or gas bands (normals from the sphere itself)
-function pfPlanetMesh(sid){const key='pfpl'+sid;if(MESH[key])return MESH[key];const pl=PLANETS[sid],s=hashStr(sid+'globe')%100000,NL=72,NM=144,d=[];
-  const col=v=>{const u=Math.atan2(v[2],v[0]),la=v[1],n=pfFbm(v[0]*2.2+3,v[2]*2.2+v[1]*1.7,s,5),n2=pfVN(v[0]*9+u,v[1]*9,s+3);
+// (24 Nov: the user found the globes blurry: a finer grid, 192 x 384, one more octave of detail, colours worked out once per
+// grid point, and only the current system's globe kept in memory)
+function pfPlanetMesh(sid){const key='pfpl'+sid;if(MESH[key])return MESH[key];for(const k in MESH)if(k.startsWith('pfpl')&&k!==key){try{G.deleteBuffer(MESH[k].buf);if(MESH[k].rings)G.deleteBuffer(MESH[k].rings.buf)}catch(e){}delete MESH[k]}
+  const pl=PLANETS[sid],s=hashStr(sid+'globe')%100000,NL=192,NM=384;
+  const col=v=>{const u=Math.atan2(v[2],v[0]),la=v[1],n=pfFbm(v[0]*2.2+3,v[2]*2.2+v[1]*1.7,s,6),n2=pfVN(v[0]*9+u,v[1]*9,s+3);
     if(pl.type==='gas'){const b=Math.sin(la*14+n*3)*.5+.5,h=pl.hue;return pfMix(scaleC(h,.7),[Math.min(1,h[0]*1.12),Math.min(1,h[1]*1.1),Math.min(1,h[2]*1.08)],b*.8+n2*.2)}
     if(Math.abs(la)>.88)return[.86,.88,.92];
     if(pl.type==='ocean'){if(n2>.8)return[.86,.88,.92];return n>.56?pfMix([.28,.42,.24],[.5,.46,.38],(n-.56)*3):pfMix([.06,.17,.38],[.1,.27,.5],n)}
     if(pl.type==='ice')return n>.6?[.5,.56,.66]:pfMix([.66,.72,.82],[.84,.88,.94],n);
     if(pl.type==='jungle'){if(n2>.84)return[.82,.84,.86];return n<.4?[.1,.24,.32]:pfMix([.12,.3,.12],[.3,.38,.18],(n-.4)*2)}
     return pfMix([.5,.3,.2],[.74,.56,.4],n)};
-  const P=(t,p)=>[Math.sin(t)*Math.cos(p),Math.cos(t),Math.sin(t)*Math.sin(p)],V=(v,c)=>d.push(v[0],v[1],v[2],v[0],v[1],v[2],c[0],c[1],c[2],0);
-  for(let i=0;i<NL;i++)for(let j=0;j<NM;j++){const t1=i/NL*Math.PI,t2=(i+1)/NL*Math.PI,p1=j/NM*TAU,p2=(j+1)/NM*TAU,a=P(t1,p1),b=P(t1,p2),c=P(t2,p2),e=P(t2,p1),ca=col(a),cb=col(b),cc=col(c),ce=col(e);V(a,ca);V(c,cc);V(b,cb);V(a,ca);V(e,ce);V(c,cc)}
-  const arr=new Float32Array(d),buf=G.createBuffer();G.bindBuffer(G.ARRAY_BUFFER,buf);G.bufferData(G.ARRAY_BUFFER,arr,G.STATIC_DRAW);const M={buf,n:arr.length/10,mode:G.TRIANGLES};
+  const P=(t,p)=>[Math.sin(t)*Math.cos(p),Math.cos(t),Math.sin(t)*Math.sin(p)],PT=[],CT=[];
+  for(let i=0;i<=NL;i++)for(let j=0;j<=NM;j++){const v=P(i/NL*Math.PI,j/NM*TAU);PT.push(v);CT.push(col(v))}
+  const arr=new Float32Array(NL*NM*60);let o=0;const V=q=>{const v=PT[q],c=CT[q];arr[o++]=v[0];arr[o++]=v[1];arr[o++]=v[2];arr[o++]=v[0];arr[o++]=v[1];arr[o++]=v[2];arr[o++]=c[0];arr[o++]=c[1];arr[o++]=c[2];arr[o++]=0};
+  for(let i=0;i<NL;i++)for(let j=0;j<NM;j++){const a=i*(NM+1)+j,b=a+1,e=a+NM+1,c=e+1;V(a);V(c);V(b);V(a);V(e);V(c)}
+  const buf=G.createBuffer();G.bindBuffer(G.ARRAY_BUFFER,buf);G.bufferData(G.ARRAY_BUFFER,arr,G.STATIC_DRAW);const M={buf,n:arr.length/10,mode:G.TRIANGLES};
   if(pl.type==='gas'&&pl.ring){const r=[],B=[[1.32,1.52,.62],[1.56,1.86,.9],[1.9,1.97,.5],[2.02,2.24,.75]],NS=180,h=pl.hue,v=(x,y,z,ny,c)=>r.push(x,y,z,0,ny,0,c[0],c[1],c[2],.08);
     for(const[a,b,k]of B){const c=pfMix(scaleC(h,k),[.9,.88,.84],.35);for(let i=0;i<NS;i++){const t1=i/NS*TAU,t2=(i+1)/NS*TAU,c1=Math.cos(t1),s1=Math.sin(t1),c2=Math.cos(t2),s2=Math.sin(t2);
       v(c1*a,0,s1*a,1,c);v(c2*b,0,s2*b,1,c);v(c2*a,0,s2*a,1,c);v(c1*a,0,s1*a,1,c);v(c1*b,0,s1*b,1,c);v(c2*b,0,s2*b,1,c);
@@ -367,8 +373,9 @@ function pfScene(){if(!W)return;const pl=PLANETS[W.sid];if(!pl)return;pfGL();con
 // ---- HUD: altitude, pull-up warning, the gate's speed band and where the ring is
 // the gate transit seen from the cockpit: down, a flash then plasma and streaks of cloud rushing past, fading to sky;
 // up, streaks of air thinning to a dark sky and the first stars
-function pfTransitFx(c){const F=W&&W.pfFx;if(!F)return;const a=W.t-F.t0,D=2.6;if(a>D){W.pfFx=null;return}const k=1-a/D,cx=VW/2,cy=VH/2,Rr=Math.hypot(VW,VH)*.62,now=performance.now()/1000;c.save();
-  if(a<.25){c.fillStyle=`rgba(255,244,225,${(1-a/.25)*.9})`;c.fillRect(0,0,VW,VH)}
+function pfTransitFx(c){const F=W&&W.pfFx;if(!F)return;const a=W.t-F.t0,D=1.3;   // (24 Nov: was 2.6 s; the user found it lingered after the ring)
+  if(a>D){W.pfFx=null;return}const k=1-a/D,cx=VW/2,cy=VH/2,Rr=Math.hypot(VW,VH)*.62,now=performance.now()/1000;c.save();
+  if(a<.15){c.fillStyle=`rgba(255,244,225,${(1-a/.15)*.9})`;c.fillRect(0,0,VW,VH)}
   const hot=F.down&&!F.gas,col=hot?[255,150,70]:F.down?[230,236,245]:[170,200,255];
   const g=c.createRadialGradient(cx,cy,Rr*.25,cx,cy,Rr);g.addColorStop(0,`rgba(${col},0)`);g.addColorStop(1,`rgba(${col},${(hot?.6:.4)*k})`);c.fillStyle=g;c.fillRect(0,0,VW,VH);
   c.lineCap='round';for(let i=0;i<140;i++){const an=pfHash(i,5,77)*TAU,sd=pfHash(i,9,31),u=(sd+now*(1.1+k*1.8))%1,r0=Rr*u*u,len=Rr*(.05+.3*k)*u,wh=i%3===0;
@@ -376,7 +383,7 @@ function pfTransitFx(c){const F=W&&W.pfFx;if(!F)return;const a=W.t-F.t0,D=2.6;if
   c.font='800 22px "Big Shoulders Display",sans-serif';c.textAlign='center';c.fillStyle=`rgba(236,228,207,${Math.min(1,k*1.6)})`;const pl=PLANETS[W.sid];
   c.fillText(F.down?(F.gas?`ENTERING ${pl.name.toUpperCase()} · UPPER ATMOSPHERE`:`ATMOSPHERIC ENTRY · ${pl.name.toUpperCase()}`):`CLEAR OF ${pl.name.toUpperCase()} · ${DEF[W.sid].name.toUpperCase()}`,cx,cy-150);c.restore()}
 function pfBandHud(c,sp,y){const p=W.player,ok=pfBandOk(sp,p),x=VW/2,top=Math.round(p.st.maxSpd||0);c.fillStyle='rgba(5,7,13,.62)';c.fillRect(x-170,y-24,340,30);c.font='600 12px "Saira Semi Condensed",sans-serif';c.textAlign='center';
-  c.fillStyle=ok?'#7ad9a7':'#f0b24a';c.fillText(ok?`GATE SCAN · CLEARED · ${Math.round(sp)} m/s`:`GATE CONTROL · SLOW DOWN · ${Math.round(sp)} m/s, top speed ${top}`,x,y-5)}
+  const BRd=typeof pfBroodGate==='function'&&pfBroodGate(W.sid),Sc=W.pfScan,bad=!BRd&&Sc&&Sc.deny;c.fillStyle=BRd||bad?'#f07a6a':ok?'#7ad9a7':'#f0b24a';c.fillText(BRd?`BROOD GATE · NO SCAN · ${Math.round(sp)} m/s`:bad?`GATE SCAN · FAILED · FIGHTERS ON YOU · ${Math.round(sp)} m/s`:ok?`GATE SCAN · CLEARED · ${Math.round(sp)} m/s`:`GATE CONTROL · SLOW DOWN · ${Math.round(sp)} m/s, top speed ${top}`,x,y-5)}
 function pfRingMark(c,R,label){const P=proj(R.x,R.y,R.z);if(P.behind)return;const r=clamp(PF.RR*VH/(P.d*1.2),8,60);c.strokeStyle='rgba(240,178,74,.75)';c.lineWidth=1.5;c.beginPath();c.arc(P.x,P.y,r,0,TAU);c.stroke();
   c.font='600 12px "Saira Semi Condensed",sans-serif';c.textAlign='center';c.fillStyle='rgba(240,178,74,.95)';c.fillText(`${label} · ${P.d>1000?(P.d/1000).toFixed(1)+' km':Math.round(P.d)+' m'}`,P.x,P.y-r-6)}
 function pfHud(){const c=octx,p=W&&W.player;if(!p||!W||S.player.docked||W.dead||W.bridge)return;const pl=PLANETS[W.sid];if(!pl)return;const g=pfGeo(W.sid);c.save();
