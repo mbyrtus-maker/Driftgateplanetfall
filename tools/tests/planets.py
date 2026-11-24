@@ -30,7 +30,7 @@ async def main():
       await W(1)
     print('too fast (1.8x top speed)',await ev("JSON.stringify({surface:pfIn(W.player),y:Math.round(W.player.y)})"))
     await ev(put+"(100)");
-    for i in range(10):
+    for i in range(40):
       await W(.6)
       if await ev("pfIn(W.player)"):break
     await W(.5);await pg.screenshot(path=OUT+'/pf_space_ring2.png')
@@ -81,7 +81,7 @@ async def main():
     print('  out',await ev("JSON.stringify({space:!pfIn(W.player),pos:[Math.round(W.player.x),Math.round(W.player.y),Math.round(W.player.z)],agl:pfIn(W.player)?Math.round(pfAgl(W.player)):null,hull:Math.round(W.player.hull)})"))
     # autopilot down through the space ring
     print('autopilot down',await ev("""(()=>{const e=W.player,g=pfGeo(W.sid);apOn=false;e.x=g.ring.x-g.n.x*2500+600;e.y=g.ring.y+300;e.z=g.ring.z-g.n.z*2500;e.vx=e.vy=e.vz=0;W.tgt=pfRingT();toggleAutopilot();return apOn})()"""))
-    for i in range(120):
+    for i in range(300):
       await W(.5)
       if await ev("pfIn(W.player)"):break
     print('  down',await ev("JSON.stringify({surface:pfIn(W.player)})"))
