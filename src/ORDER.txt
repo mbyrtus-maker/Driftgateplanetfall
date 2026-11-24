@@ -141,5 +141,6 @@ js/16zzzzld_pads.js
 js/16zzzzm_planetwar.js
 js/16zzzzn_assault.js
 js/16zzzzo_creep.js
+js/16zzzzp_physical.js
 js/17_main.js
 end.html

@@ -32,8 +32,11 @@ function stdIsWh(src){return!!S.econ&&FAC_IDS.some(f=>S.econ.stock[f]===src)}
 function stdTick(){if(NET.cl||!S||S.training||S.unb||S.T<(S.stdT||0))return;S.stdT=S.T+STD.every;const H=S.stdHave=S.stdHave||{};
   for(const R of mkStations()){let st;try{st=mkStock(R)}catch(e){continue}if(!st)continue;const W0=stdWantAt(R),k=R.sid||R.id,rec=H[k];
     if(!rec||rec.o!==R.owner){H[k]={o:R.owner,c:Object.fromEntries(Object.keys(W0).map(id=>[id,st[id]||0]))};continue}
-    const wh=isDepotF(R)&&S.econ&&S.econ.stock[R.owner];const srcs=[st,wh!==st?wh:null];
-    for(const id in W0){const cur=st[id]||0;let n=Math.min(W0[id]-cur,(rec.c[id]!=null?rec.c[id]:cur)-cur);while(n-->0&&stdBuild(id,st,srcs));rec.c[id]=st[id]||0}}}
+    const wh=isDepotF(R)&&S.econ&&S.econ.stock[R.owner];const away=wh&&wh!==st&&R.sid!==phHome(R.owner),srcs=[st,wh!==st&&!away?wh:null];
+    for(const id in W0){const cur=st[id]||0;let n=Math.min(W0[id]-cur,(rec.c[id]!=null?rec.c[id]:cur)-cur);while(n>0&&stdBuild(id,st,srcs))n--;
+      // (Planetfall, 24 Nov: a depot away from home gets the rest built at home and sent by freighter)
+      if(n>0&&away&&!haulBusy('std:'+R.sid+':'+id)&&phPath(phHome(R.owner),R.sid)){const ld={};while(n-->0&&stdBuild(id,ld,[wh]));if(Object.keys(ld).length)phMove(R.owner,phHome(R.owner),R.sid,ld,'std:'+R.sid+':'+id,'standard stock')}
+      rec.c[id]=st[id]||0}}}
 // at the start (and an old save's first load) every station's stocked shelf is noted, so a sale is seen as a sale
 function stdNote(){const H=S.stdHave={};for(const R of mkStations()){let st;try{st=mkStock(R)}catch(e){continue}if(!st)continue;const W0=stdWantAt(R);H[R.sid||R.id]={o:R.owner,c:Object.fromEntries(Object.keys(W0).map(id=>[id,st[id]||0]))}}}
 {const o=partsSeed;partsSeed=function(){const r=o.apply(this,arguments);try{stdNote()}catch(e){}return r}}

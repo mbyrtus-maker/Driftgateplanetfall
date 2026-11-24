@@ -226,7 +226,8 @@ function shipLostFeed(t,sid){if(t.own)keyFeed(t.own.k,`⚠ The freighter carryin
 function haulArrive(t){const f=t.side;let into=null;cvEnd(t,true);if(t.own){shipArrive(t);return}
   if(t.car){const C=S.frigates.find(x=>x.id===t.car);if(C){C.store=C.store||{};into=C.store}}
   else{const B=S.stations[t.to];if(B&&B.owner===f)into=storeOf(B)}
-  if(!into)into=S.econ.stock[f]||S.econ.stock.pirate;inv.addAll(into,t.load);t.load={}}
+  if(!into){const h=phHome(f)||(f==='neutral'&&fpNear(t.to)?fpNear(t.to).sid:null);if(h&&h!==t.to&&phPath(t.to,h)&&Object.keys(t.load||{}).length){haulSend(f,t.to,h,t.load,'back:'+t.id,'returning');t.load={};return}
+    if(h===t.to){const B=S.stations[h];if(B&&B.owner!==f){toDebris(S.sectors[h],invVec(t.load));t.load={};return}}into=S.econ.stock[f]||S.econ.stock.pirate}inv.addAll(into,t.load);t.load={}}
 // the freighter itself: flies from the gate it came in by to the gate it leaves by (or the station at either end)
 function spawnTrader(t,arrive){const e=makeNPC('trader',t.side,t.cls,1,t.load,`trader:${t.id}:${t.side}`);t.load={};t.live=true;const gs=GATES[t.sector]||[];
   const prev=t.path[t.leg-1],nxt=t.path[t.leg+1],gin=gs.find(g=>g.to===prev),gout=gs.find(g=>g.to===nxt),SE=W.stationEnt;

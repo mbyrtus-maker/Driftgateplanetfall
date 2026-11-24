@@ -79,7 +79,8 @@ function hmKitSource(){const L=[S.econ.stock.pirate,...(()=>{try{return fpStores
   const job=P.hmj&&P.hmj.sid===sid;P.hmj=null;feed(`✓ A hidden market is open on ${PLANETS[sid].name}, out of sight of ${c.name}. The Unbound paid ${fmt(pay)} cr.${job?'':' (Not where they asked, but they\'ll take it.)'}`,'good');save();return true}
   return o.apply(this,arguments)}}
 // the market at work: stocked from the Unbound's warehouse; a colony short of something buys it at a steep price
-function hmTick(){for(const sid in S.hmk||{}){const H=S.hmk[sid],ps=S.econ.stock.pirate;if(ps&&Math.random()<CRP.hm.refill)for(const k in CRP.hm.stock){const n=Math.min((ps[k]||0),CRP.hm.stock[k]-(H.stock[k]||0));if(n>0)inv.add(H.stock,k,inv.take(ps,k,n))}
+function hmTick(){for(const sid in S.hmk||{}){const H=S.hmk[sid],ps=S.econ.stock.pirate;if(ps&&Math.random()<CRP.hm.refill&&!haulBusy('hm:'+sid)){const load={};for(const k in CRP.hm.stock){const n=Math.min((ps[k]||0),CRP.hm.stock[k]-(H.stock[k]||0));if(n>0)load[k]=inv.take(ps,k,n)}
+    if(Object.keys(load).length){const t=sid!=='wr'&&phPath('wr',sid)&&haulSend('pirate','wr',sid,load,'hm:'+sid,'contraband');if(t)t.hmSid=sid;else if(sid==='wr')inv.addAll(H.stock,load);else inv.addAll(ps,load)}}
   const c=coOf(sid);if(!c||c.owner==='brood')continue;for(const k of coNeeds(c)){if(coHours(c,k)>=1||!(H.stock[k]>0))continue;const n=Math.min(H.stock[k],Math.ceil(coRate(c,k)*2)),price=Math.ceil(baseValue(k)*CRP.hm.buy)*n,T=S.econ.treasury;
     const payer=c.owner==='player'?null:c.owner;if(payer&&(T[payer]||0)<price)continue;if(!payer&&S.player.credits<price)continue;if(payer)T[payer]-=price;else S.player.credits-=price;T.pirate=(T.pirate||0)+price;
     inv.add(c.store,k,inv.take(H.stock,k,n));c.unrest=Math.min(1,c.unrest+.01);if(c.owner==='player')feed(`${c.name} bought ${n} ${ITEMS[k].name} from the hidden market for ${fmt(price)} cr.`,'info')}}}

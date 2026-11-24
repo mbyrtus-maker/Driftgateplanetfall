@@ -637,6 +637,8 @@ table.t td.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white
             <div class="h3">The Brood and the Unbound on planets</div>
             <p>When the Brood holds a planet's system it batters the gate down, and <b>creep</b> takes root on the surface and spreads (twice as fast on jungle worlds). It swallows rigs, eats the biomass, doubles a nearby colony's need for Med Supplies and stirs its unrest; when it reaches the colony the Brood attacks the drop zones, and a colony it takes is consumed. <b>Brood nests</b> grow in the creep: shoot them to burn it back. With the Brood gone from the system and no nests left, the creep withers.</p>
             <p>Unbound havens post a smuggling job: carry a <b>Hidden Market Kit</b> (contraband: the gate scan finds it unless your hold is masked or the gate is dark) to a planet with a colony, land at least 2.5 km from the colony and press <kbd>F</kbd>. A <b>hidden market</b> buys contraband and stolen goods and sells supplies; a colony that runs short buys from it at two and a half times the price, which keeps a blockaded colony alive but drains its owner and stirs unrest.</p>
+            <div class="h3">Everything moves by ship</div>
+            <p>Apart from what the galaxy starts with, goods only change systems aboard a ship: ore is cut by miners (every station, freeport and the Wrack has its own), gas by rigs, and everything else rides a freighter you can see, escort or raid. That includes plunder, prospected ore, the Unbound's fencing and contraband, war supplies, labs' parts (a supply-run job on the board) and a power's traders at your depot. A power's warehouse is at its home station; any other station it holds keeps its own store. Within one system, stations, colonies, rigs and planets share goods directly.</p>
             <div class="h3">Fighting</div>
             <p>Each weapon has its own limit. The machine gun (<kbd>1</kbd>) uses ammunition, the laser (<kbd>2</kbd>) drains the reactor, and missiles (<kbd>C</kbd>) come from a magazine.</p>
             <p>The machine gun is strong against hull, and you must lead the target. The laser hits instantly and is strong against shields.</p>
@@ -2109,7 +2111,8 @@ function shipLostFeed(t,sid){if(t.own)keyFeed(t.own.k,`⚠ The freighter carryin
 function haulArrive(t){const f=t.side;let into=null;cvEnd(t,true);if(t.own){shipArrive(t);return}
   if(t.car){const C=S.frigates.find(x=>x.id===t.car);if(C){C.store=C.store||{};into=C.store}}
   else{const B=S.stations[t.to];if(B&&B.owner===f)into=storeOf(B)}
-  if(!into)into=S.econ.stock[f]||S.econ.stock.pirate;inv.addAll(into,t.load);t.load={}}
+  if(!into){const h=phHome(f)||(f==='neutral'&&fpNear(t.to)?fpNear(t.to).sid:null);if(h&&h!==t.to&&phPath(t.to,h)&&Object.keys(t.load||{}).length){haulSend(f,t.to,h,t.load,'back:'+t.id,'returning');t.load={};return}
+    if(h===t.to){const B=S.stations[h];if(B&&B.owner!==f){toDebris(S.sectors[h],invVec(t.load));t.load={};return}}into=S.econ.stock[f]||S.econ.stock.pirate}inv.addAll(into,t.load);t.load={}}
 // the freighter itself: flies from the gate it came in by to the gate it leaves by (or the station at either end)
 function spawnTrader(t,arrive){const e=makeNPC('trader',t.side,t.cls,1,t.load,`trader:${t.id}:${t.side}`);t.load={};t.live=true;const gs=GATES[t.sector]||[];
   const prev=t.path[t.leg-1],nxt=t.path[t.leg+1],gin=gs.find(g=>g.to===prev),gout=gs.find(g=>g.to===nxt),SE=W.stationEnt;
@@ -2165,7 +2168,7 @@ function strategicTick(){
       if(o.type==='yard'){for(const e of RAWS){const m=Math.min(s.debris[e],2+o.level);s.debris[e]-=m;inv.add(o.stock,e,m)}}
       else if(!WORLDS[d.id])inv.addAll(o.stock,extract(s,sRound((2+o.level)*mrWork('O.'+oid)),false,mineSkip(o.owner)));
       if(FACTIONS[o.owner]&&!frOutpost(oid)){for(const k in o.stock){if(o.stock[k]>25)inv.add(S.econ.stock[o.owner],k,inv.take(o.stock,k,o.stock[k]-25))}}
-      if(o.owner==='pirate'){for(const k in o.stock)inv.add(S.econ.stock.pirate,k,inv.take(o.stock,k,o.stock[k]))}
+      if(o.owner==='pirate'&&!frOutpost(oid))phPirOut(oid);
       if(!here){const os=oStats(o);if(o.breached&&T>o.breached+90)o.breached=0;if(!o.breached){o.shield=os.sMax;o.hull=Math.min(os.hMax,o.hull+os.hMax*.12)}}
     }}
     regrow(s);
@@ -2330,7 +2333,7 @@ function factionIndustry(f){
   // Compact, goods out of its stores). Halcyon's Trade Charter buys twice the volume at a discount.
   // Trade Charter: Halcyon hires Freeport prospectors to work the rocks in its own systems when its ore runs short.
   // The ore comes out of those fields and the wages go to the Compact, so nothing is created.
-  if(f==='halcyon'&&Math.random()<BAL.halProsp&&S.T>120&&(st.fe||0)+(st.cu||0)<300&&(S.econ.treasury[f]||0)>30000){const terr=[...territory(f)].filter(id=>S.sectors[id]&&S.sectors[id].ast.length);if(terr.length){const sc=S.sectors[pick(terr)],got=extract(sc,8,true,{ir:1,xc:1,au:1,nu:1});let cost=0;for(const k in got)cost+=Math.ceil(baseValue(k)*.9)*got[k];if(cost){transfer(f,'neutral',cost);inv.addAll(st,got)}}}
+  if(f==='halcyon'&&Math.random()<BAL.halProsp&&S.T>120&&(st.fe||0)+(st.cu||0)<300&&(S.econ.treasury[f]||0)>30000){const terr=[...territory(f)].filter(id=>S.sectors[id]&&S.sectors[id].ast.length);if(terr.length){const sc=S.sectors[pick(terr)],got=extract(sc,8,true,{ir:1,xc:1,au:1,nu:1});let cost=0;for(const k in got)cost+=Math.ceil(baseValue(k)*.9)*got[k];if(cost){transfer(f,'neutral',cost);phMove(f,sc.id,FAC_HOME(f),got,'pros:'+f+':'+S.nextId,'prospected ore')}}}
   {const FPS=fpStores(),hal=f==='halcyon'&&Math.random()<BAL.halImp;/* halImp: share of ticks the Trade Charter discount applies */if(FPS.length&&f!=='brood'&&S.T>120)for(const k of hal?['plate','wire','fe','cu','nu']:['fe','cu','nu']){const proc=k==='plate'||k==='wire',low=k==='nu'?(need?48:16):proc?30:60;if((st[k]||0)>=low)continue;const enr=impEnroute(f,k);if((st[k]||0)+enr>=low)continue;const keep=k==='nu'?4:proc?7:27,lot=k==='nu'?(hal?8:4):hal?16:8,want=Math.max(lot,Math.min(lot*4,low+lot-(st[k]||0)-enr));
     fpImport(f,k,want,FAC_HOME(f),keep,hal?IMP.hal:1,IMP.floor)}}
   craftDown(st,'plate',{fe:80},400);craftDown(st,'wire',{cu:80},400);craftAbstract(st,'coil',2,need?30:60);   // keep 80 ore each: below 60 the faction starts importing
@@ -2621,7 +2624,7 @@ function resolveSiege(ev){const Rr=S.stations[ev.st],s=S.sectors[ev.sector];if(!
   if(hgN){const lf=win?rnd(.6,.95):rnd(.15,.4);Rr.hg=Rr.hg.filter(h=>{if(Math.random()<lf){toDebris(s,h.load);return false}return true})}
   loseInv(ev.force,(win?rnd(.2,.45):rnd(.45,.8))/toughK(ev.att),s);
   if(dforce){const lf=(win?rnd(.5,.9):rnd(.2,.45))/toughK(Rr.owner);grSettle('S.'+ev.st,gar,dforce,lf,s);loseInv(dforce,lf,s);inv.addAll(S.econ.fleet[Rr.owner],dforce)}
-  if(win){const g=garrison(Rr),need={};for(const k in ASSAULT_LD)need[k]=ASSAULT_LD[k]*g;if(Rr.kind==='depot'&&ev.att!=='brood'&&ev.att!=='pirate'&&Rr.owner!=='brood'&&haveIn(need,[ev.force])){for(let i=0;i<g;i++)if(Math.random()<ASSAULT.depotLoss){const got={};takeFrom(ASSAULT_LD,[ev.force]);inv.addAll(got,ASSAULT_LD);toDebris(s,got)}captureDepot(ev.st,ev.att)}else if(Rr.kind==='depot'&&ev.att!=='brood'&&Rr.owner!=='brood'&&capLoads(ev.st,ev.att)>=g){useLoads(ev.st,ev.att,g,Rr);captureDepot(ev.st,ev.att)}else if(Rr.kind==='depot'||Rr.kind==='free')razeStation(ev.st,ev.att);else{wkAbstractHit(ev.st,ev.att,.6);const st=S.econ.stock[Rr.owner]||{},got={};for(const k in st){const m=Math.floor(st[k]*.1);if(m>0)got[k]=inv.take(st,k,m)}inv.addAll(S.econ.stock[ev.att]||S.econ.stock.pirate,got);Rr.hull=Math.max(1,Rr.hull*.4);
+  if(win){const g=garrison(Rr),need={};for(const k in ASSAULT_LD)need[k]=ASSAULT_LD[k]*g;if(Rr.kind==='depot'&&ev.att!=='brood'&&ev.att!=='pirate'&&Rr.owner!=='brood'&&haveIn(need,[ev.force])){for(let i=0;i<g;i++)if(Math.random()<ASSAULT.depotLoss){const got={};takeFrom(ASSAULT_LD,[ev.force]);inv.addAll(got,ASSAULT_LD);toDebris(s,got)}captureDepot(ev.st,ev.att)}else if(Rr.kind==='depot'&&ev.att!=='brood'&&Rr.owner!=='brood'&&capLoads(ev.st,ev.att)>=g){useLoads(ev.st,ev.att,g,Rr);captureDepot(ev.st,ev.att)}else if(Rr.kind==='depot'||Rr.kind==='free')razeStation(ev.st,ev.att);else{wkAbstractHit(ev.st,ev.att,.6);const st=S.econ.stock[Rr.owner]||{},got={};for(const k in st){const m=Math.floor(st[k]*.1);if(m>0)got[k]=inv.take(st,k,m)}frShip(ev.att,ev.st,got,'plunder','plunder');Rr.hull=Math.max(1,Rr.hull*.4);
       if(loud)feed(`${Rr.name} was battered by ${ev.att==='brood'?'the Brood':sideName(ev.att)}: ${invMass(got)} t of stores ${ev.att==='brood'?'devoured':'carried off'}.`,friendSide(Rr.owner)?'bad':'warn')}}
   else if(loud)feed(`${Rr.name} held off ${ev.att==='brood'?'a Brood swarm':art(sideAdj(ev.att)).toLowerCase()+' '+sideAdj(ev.att)+' assault'}.`,friendSide(Rr.owner)?'good':'news');
   finishOffensive(ev)}
@@ -8719,7 +8722,8 @@ function pirBarred(){return W&&DEF[W.sid]&&DEF[W.sid].home&&!frigatesIn(W.sid).s
 {const o=spawnNPC;spawnNPC=function(role,side){if(side==='pirate'&&pirBarred())return null;return o.apply(this,arguments)}}
 // pirate carriers fly no assault ships (the Unbound plunder depots, they don't hold them) and take no supply convoys:
 // a carrier at the haven is restocked straight from Unbound stores, anywhere else what it asked for stays in the stores
-{const o=haulSend;haulSend=function(f,fromSid,toSid,load,key,why,car){if(f==='pirate'){const t=car&&(S.frigates||[]).find(x=>x.id===car);if(t&&t.sector==='wr'){t.store=t.store||{};inv.addAll(t.store,load)}else inv.addAll(S.econ.stock.pirate,load);return null}return o.apply(this,arguments)}}
+// (Planetfall, 24 Nov: only carrier supply; the Unbound's other goods now fly in their own freighters)
+{const o=haulSend;haulSend=function(f,fromSid,toSid,load,key,why,car){if(f==='pirate'&&car){const t=car&&(S.frigates||[]).find(x=>x.id===car);if(t&&t.sector==='wr'){t.store=t.store||{};inv.addAll(t.store,load)}else inv.addAll(S.econ.stock.pirate,load);return null}return o.apply(this,arguments)}}
 {const o=capCanRefill;capCanRefill=function(t){if(t&&t.side==='pirate')return false;return o.apply(this,arguments)}}
 {const o=carOrder;carOrder=function(t,f){if(f==='pirate')return;return o.apply(this,arguments)}}
 {const o=capRefill;capRefill=function(t){const r=o.apply(this,arguments);if(t&&t.side==='pirate'){while((t.aload||0)>0){const got={};for(const k in ASSAULT_LD){const m=Math.min(ASSAULT_LD[k],t.load[k]||0);if(m>0)got[k]=inv.take(t.load,k,m)}inv.addAll(S.econ.stock.pirate,got);t.aload--}}return r}}
@@ -8739,10 +8743,10 @@ function pirCaps(){return(S.frigates||[]).filter(t=>t.side==='pirate')}
 function pirCost(k){return k==='carrier'?CARRIER_COST:ESCORT_COST}
 // fencing: the Unbound sell surplus loot to the Freeport Compact and buy what they can't mine (credits and goods both move,
 // nothing is created). The Wrack has no copper and no Vantium, so those come through the fence.
-function pirFence(want){const st=S.econ.stock.pirate,fpA=fpNear('wr'),N=fpA&&dStore(fpA);if(!st||!N)return;
-  for(const[k,keep]of[['xc',40],['ir',140],['fe',260],['nu',Math.max(30,(want.nu||0)+20)],['cu',Math.max(80,(want.cu||0)+40)]]){const n=Math.min(8,(st[k]||0)-keep);if(n<=0)continue;const pr=Math.floor(baseValue(k)*.8),pay=transfer('neutral','pirate',pr*n);const m=Math.floor(pay/pr);if(m>0){inv.take(st,k,m);inv.add(N,k,m)}}
-  {const F=S.econ.fenced||{};for(const k of Object.keys(F)){if(MUNITIONS.has(k)||!ITEMS[k]){delete F[k];continue}const n=Math.min(20,F[k],(st[k]||0)-((want[k]||0)+5));if(n<=0)continue;const pr=Math.max(1,Math.floor(price(N,k,MK_SC.free)*.9)),pay=transfer('neutral','pirate',pr*n);const m=Math.floor(pay/pr);if(m>0){inv.take(st,k,m);inv.add(N,k,m);F[k]-=m;if(F[k]<=0)delete F[k]}}}
-  for(const k of['cu','nu','wire']){const need=(want[k]||0)-(st[k]||0);if(need<=0)continue;const n=Math.min(k==='nu'?3:k==='wire'?6:10,need,(N[k]||0)-(k==='nu'?4:k==='wire'?7:8));if(n<=0)continue;const pr=Math.ceil(baseValue(k)*(k==='wire'?1.4:1.5)),cost=pr*n;if((S.econ.treasury.pirate||0)<cost+1500)continue;inv.take(N,k,n);inv.add(st,k,n);transfer('pirate','neutral',cost)}}
+function pirFence(want){const st=S.econ.stock.pirate,fpA=fpNear('wr'),N=fpA&&dStore(fpA);if(!st||!N)return;const sell={},buy={};if(haulBusy('fence:out')||haulBusy('fence:in'))return;
+  for(const[k,keep]of[['xc',40],['ir',140],['fe',260],['nu',Math.max(30,(want.nu||0)+20)],['cu',Math.max(80,(want.cu||0)+40)]]){const n=Math.min(8,(st[k]||0)-keep);if(n<=0)continue;const pr=Math.floor(baseValue(k)*.8),pay=transfer('neutral','pirate',pr*n);const m=Math.floor(pay/pr);if(m>0){inv.take(st,k,m);phAdd(sell,k,m)}}
+  {const F=S.econ.fenced||{};for(const k of Object.keys(F)){if(MUNITIONS.has(k)||!ITEMS[k]){delete F[k];continue}const n=Math.min(20,F[k],(st[k]||0)-((want[k]||0)+5));if(n<=0)continue;const pr=Math.max(1,Math.floor(price(N,k,MK_SC.free)*.9)),pay=transfer('neutral','pirate',pr*n);const m=Math.floor(pay/pr);if(m>0){inv.take(st,k,m);phAdd(sell,k,m);F[k]-=m;if(F[k]<=0)delete F[k]}}}
+  for(const k of['cu','nu','wire']){const need=(want[k]||0)-(st[k]||0);if(need<=0)continue;const n=Math.min(k==='nu'?3:k==='wire'?6:10,need,(N[k]||0)-(k==='nu'?4:k==='wire'?7:8));if(n<=0)continue;const pr=Math.ceil(baseValue(k)*(k==='wire'?1.4:1.5)),cost=pr*n;if((S.econ.treasury.pirate||0)<cost+1500)continue;inv.take(N,k,n);phAdd(buy,k,n);transfer('pirate','neutral',cost)}phFence(fpA,sell,buy)}
 function pirTick(){if(NET.cl||!S||S.training)return;pirSetup();const st=S.econ.stock.pirate,T=S.T,H=S.stations.wr,caps=pirCaps(),bld=S.events.filter(e=>e.type==='pirbuild'&&e.stage!=='done');
   const nE=caps.filter(isEsc).length+bld.filter(e=>e.cls==='escort').length,nC=caps.filter(isCar).length+bld.filter(e=>e.cls==='carrier').length;
   // Beyond: the Ravager is the Unbound's only capital, so they build no sloops (escorts)
@@ -8750,7 +8754,7 @@ function pirTick(){if(NET.cl||!S||S.training)return;pirSetup();const st=S.econ.s
   // the salvage works: keels, lattice and cores for the slip (no Forge needed for rough Unbound work)
   craftAbstract(st,'lattice',1,next?8:3);craftAbstract(st,'core',1,next?3:1);if(next||pre){const nx=next||pre,kc=nx==='carrier'?6:1;craftAbstract(st,'keel',1,kc);if(nx==='carrier')craftAbstract(st,'frame',1,4)}
   const want={};if(next||pre){const need={},r=pirCost(next||pre);for(const k in r)need[k]=(need[k]||0)+r[k];const raw=invVec(need);for(const k of RAWS)want[k]=Math.ceil(raw[k]*.6)+20;want.wire=(need.wire||0)+12}want.cu=Math.max(want.cu||0,40);want.wire=Math.max(want.wire||0,24);pirFence(want);
-  {const sk={fe:1,cu:1,ir:1,xc:1,au:1,nu:1};let any=false;for(const k of['nu','cu'])if((want[k]||0)>(st[k]||0)){sk[k]=0;any=true}const s=S.sectors.ho;if(any&&s&&!S.stations.ho&&!WORLDS.ho)inv.addAll(st,extract(s,3,true,sk))}
+  {const sk={fe:1,cu:1,ir:1,xc:1,au:1,nu:1};let any=false;for(const k of['nu','cu'])if((want[k]||0)>(st[k]||0)){sk[k]=0;any=true}const s=S.sectors.ho;if(any&&s&&!S.stations.ho&&!WORLDS.ho){const P=S.phHo=S.phHo||{};inv.addAll(P,extract(s,3,true,sk));if(invMass(P)>=24&&!haulBusy('pmine:ho')){const t=phMove('pirate','ho','wr',{...P},'pmine:ho','ore');if(t)S.phHo={}}}}
   if(next&&!bld.length&&T-S.pir.lostT>=PIR_REBUILD&&H&&H.hull>H.hMax*.2&&haveIn(pirCost(next),[st])){const force={};takeFrom(pirCost(next),[st]);inv.addAll(force,pirCost(next));
     S.events.push({id:S.nextId++,type:'pirbuild',cls:next,att:'pirate',sector:'wr',force,until:T+(next==='carrier'?FRIGATE_TIME:ESCORT_TIME)*(unbWork('graving')>=1?.8:1),stage:'building'});
     allFeed(`☠ Unbound salvage crews are welding ${next==='carrier'?'a Ravager':'an escort'} together in the slip at Scrapheart Haven, The Wrack.`,'warn')}
@@ -8956,11 +8960,11 @@ function raidLiveCheck(r){const w=WORLDS[r.sector];const al=w?w.ents.filter(e=>e
 {const o=migrate;migrate=function(){const r=o.apply(this,arguments);try{S.raids=S.raids||[];for(const x of S.raids){if(x.live){x.live=false;if(x.back&&x.back.length)x.ships=x.back}x.back=[]}}catch(e){}return r}}
 // ---- the Unbound raid, they don't hold: a forge, relay or depot they break is looted and left with its owner (the Wrack
 // Salvage Yard, their own home, is the one outpost they take and keep)
-function pirLootTo(got){const st=S.econ.stock.pirate,F=S.econ.fenced=S.econ.fenced||{};inv.addAll(st,got);for(const k in got)if(!RAWS.includes(k)&&!['plate','wire','coil','missile','torpedo','drone'].includes(k))F[k]=(F[k]||0)+got[k]}
-function pirRaidOutpost(o){const got=raidGrab(o.stock,120,.5);pirLootTo(got);o.raidT=S.T;if(RAID.outMode==='lvl'&&o.level>1){const lost={};for(const e of RAWS){const m=Math.floor(o.fort[e]/o.level);o.fort[e]-=m;lost[e]=m}toDebris(S.sectors[o.sector],lost);o.level--}if(RAID.outMode==='free'){pirLootTo(o.stock);o.stock={};o.owner=null}const os=oStats(o);o.hull=Math.max(1,Math.min(o.hull||os.hMax,os.hMax*.4));o.shield=0;o.breached=0;o.cap={side:null,p:0};
+function pirLootTo(got,sid){const st=S.econ.stock.pirate,F=S.econ.fenced=S.econ.fenced||{};phMove('pirate',sid||'wr','wr',got,'loot:'+S.nextId,'plunder');for(const k in got)if(!RAWS.includes(k)&&!['plate','wire','coil','missile','torpedo','drone'].includes(k))F[k]=(F[k]||0)+got[k]}
+function pirRaidOutpost(o){const got=raidGrab(o.stock,120,.5);pirLootTo(got,o.sector);o.raidT=S.T;if(RAID.outMode==='lvl'&&o.level>1){const lost={};for(const e of RAWS){const m=Math.floor(o.fort[e]/o.level);o.fort[e]-=m;lost[e]=m}toDebris(S.sectors[o.sector],lost);o.level--}if(RAID.outMode==='free'){pirLootTo({...o.stock},o.sector);o.stock={};o.owner=null}const os=oStats(o);o.hull=Math.max(1,Math.min(o.hull||os.hMax,os.hMax*.4));o.shield=0;o.breached=0;o.cap={side:null,p:0};
   if(W&&W.outpostEnt&&W.outpostEnt.o===o)W.outpostEnt.lastHit=W.t;
   if(friendSide(o.owner))feed(`⚠ Unbound raiders broke ${o.name}'s defences and carried off ${invMass(got)} t of its stores. It is still ours.`,'bad');else if(covered(o.sector))feed(`Unbound raiders looted ${o.name} (${invMass(got)} t) and moved on.`,'news')}
-function pirRaidDepot(sid){const R=S.stations[sid];if(!R)return;R.raidT=S.T;const got=raidGrab(dStore(R),120,.35);pirLootTo(got);R.hull=Math.max(1,R.hMax*.25);R.shield=0;
+function pirRaidDepot(sid){const R=S.stations[sid];if(!R)return;R.raidT=S.T;const got=raidGrab(dStore(R),120,.35);pirLootTo(got,sid);R.hull=Math.max(1,R.hMax*.25);R.shield=0;
   if(friendSide(R.owner))feed(`⚠ Unbound raiders broke into ${R.name} and carried off ${invMass(got)} t of its stores. It is still ours.`,'bad');else if(covered(sid))feed(`Unbound raiders looted ${R.name} (${invMass(got)} t).`,'news')}
 {const o=capture;capture=function(op,side){if(side==='pirate'&&op&&op.id!=='wrack'&&!RAID.pirHold){if(op.owner)pirRaidOutpost(op);return}return o.apply(this,arguments)}}
 {const o=captureDepot;captureDepot=function(sid,side){if(side==='pirate'&&!RAID.pirHold){pirRaidDepot(sid);return}return o.apply(this,arguments)}}
@@ -9041,7 +9045,7 @@ function ujobHud(el){try{ujobSteer()}catch(e){}const L=ujList(),si=Math.max(0,L.
 // refilled by a slow recharge counter (no hauling, no mining). At that station, parts missing from your hold and vault for
 // an upgrade are bought from it at base price. Its parts enter the economy when fitted; the ledger baseline counts them in.
 const UPGS={cap:{plate:24,wire:16,coil:8},every:{plate:30,wire:40,coil:75}};
-function ustockOf(R){if(R.ustock)return R.ustock;R.ustock={...UPGS.cap};if(S.ledger0){const v=invVec(R.ustock);for(const e of RAWS)S.ledger0.tot[e]=(S.ledger0.tot[e]||0)+v[e]}return R.ustock}   // a new stock starts full (and is counted into the ledger)
+function ustockOf(R){if(R.ustock)return R.ustock;R.ustock=S.T<120?{...UPGS.cap}:{};if(S.ledger0&&S.T<120){const v=invVec(R.ustock);for(const e of RAWS)S.ledger0.tot[e]=(S.ledger0.tot[e]||0)+v[e]}return R.ustock}   // a new stock starts full (and is counted into the ledger)
 function upgStockOf(c,P){const R=mR(c);if(!R||R.kind!=='core'||!FAC_IDS.includes(R.owner)||R.owner!==P.sworn||S.unb)return null;return ustockOf(R)}
 function upgStockTick(){for(const id in S.stations){const R=S.stations[id];if(R.kind!=='core'||!FAC_IDS.includes(R.owner))continue;const u=ustockOf(R),made={};
     R.uacc=R.uacc||{};for(const k in UPGS.cap){if((u[k]||0)>=UPGS.cap[k]){R.uacc[k]=0;continue}R.uacc[k]=(R.uacc[k]||0)+10;while(R.uacc[k]>=UPGS.every[k]&&(u[k]||0)<UPGS.cap[k]){R.uacc[k]-=UPGS.every[k];u[k]=(u[k]||0)+1;made[k]=(made[k]||0)+1}}
@@ -10800,8 +10804,8 @@ function ecoSum(R,from,to){const o={};for(const e of R.eco||[])if(e.t>=from&&e.t
 // ---- traders at your market
 function depTraders(P){return FAC_IDS.filter(f=>standOf(f,P)>=STAND.dock&&!pilotHostile(P,f))}
 function depTradeTick(){for(const R of Object.values(S.stations||{})){if(!R||R.owner!=='player'||R.kind!=='depot'||!R.sell)continue;const O=lairOwner({pid:R.pid||'me'})||S.player,fs=depTraders(O),reps=typeof hasB==='function'&&hasB(R,'market')?2:1,lot=DEP.lot*(typeof hasB==='function'&&hasB(R,'storage')?2:1),mg=(R.mg||1)*(reps>1?1.1:1);if(!fs.length)continue;for(let rep=0;rep<reps;rep++){if(Math.random()<.35)continue;const f=pick(fs),st=R.stock,fst=S.econ.stock[f]=S.econ.stock[f]||{};
-  for(const k in R.sell){const n=Math.min(lot,(st[k]||0)-(R.sell[k]||0));if(n<=0)continue;const pr=Math.max(1,Math.round(price(st,k)*mg));const pay=Math.min(n*pr,S.econ.treasury[f]||0);const m=Math.floor(pay/pr);if(m<=0)continue;inv.take(st,k,m);inv.add(fst,k,m);const got=payTo(O,f,m*pr);eco(R,'market',got,`${FACTIONS[f].short} traders bought ${m} ${ITEMS[k].name}`)}
-  for(const k in R.buy){const n=Math.min(lot,(R.buy[k]||0)-(st[k]||0),fst[k]||0);if(n<=0)continue;const pr=Math.max(1,Math.round(price(fst,k)));const m=Math.min(n,Math.floor(O.credits/pr));if(m<=0)continue;inv.take(fst,k,m);inv.add(st,k,m);payFrom(O,f,m*pr);eco(R,'market',-m*pr,`bought ${m} ${ITEMS[k].name} from ${FACTIONS[f].short} traders`)}}}}
+  for(const k in R.sell){const n=Math.min(lot,(st[k]||0)-(R.sell[k]||0));if(n<=0)continue;const pr=Math.max(1,Math.round(price(st,k)*mg));const pay=Math.min(n*pr,S.econ.treasury[f]||0);const m=Math.floor(pay/pr);if(m<=0)continue;inv.take(st,k,m);phMove(f,R.sid,FAC_HOME(f),{[k]:m},'dept:'+R.sid+':'+S.nextId,'trade goods');const got=payTo(O,f,m*pr);eco(R,'market',got,`${FACTIONS[f].short} traders bought ${m} ${ITEMS[k].name}`)}
+  for(const k in R.buy){const n=Math.min(lot,(R.buy[k]||0)-(st[k]||0),fst[k]||0);if(n<=0)continue;const pr=Math.max(1,Math.round(price(fst,k)));const m=Math.min(n,Math.floor(O.credits/pr));if(m<=0)continue;if(FAC_HOME(f)===R.sid)inv.add(st,k,inv.take(fst,k,m));else{if(!phPath(FAC_HOME(f),R.sid))continue;const t=haulSend(f,FAC_HOME(f),R.sid,{[k]:inv.take(fst,k,m)},'dept:'+R.sid+':'+S.nextId,'trade goods');if(!t)continue;t.depSid=R.sid}payFrom(O,f,m*pr);eco(R,'market',-m*pr,`bought ${m} ${ITEMS[k].name} from ${FACTIONS[f].short} traders`)}}}}
 // pay credits from a pilot to a treasury (guests' credits live on their own record)
 function payFrom(P,to,n){if(P===S.player)return transfer('player',to,n);const k=pkeyOf(P);let got=0;runAs(k,()=>{got=transfer('player',to,n)});return got}
 function payTo(P,from,n){if(P===S.player)return transfer(from,'player',n);const k=pkeyOf(P);let got=0;runAs(k,()=>{got=transfer(from,'player',n)});return got}
@@ -14340,7 +14344,8 @@ function frCv(f){return FAC_IDS.includes(f)||f==='brood'}
 function frHomeSid(f){return f==='brood'?'bl':FAC_IDS.includes(f)?FAC_HOME(f):null}
 // ship a load to a power's home (or into another power's warehouse with intoF); straight in when it's already there
 function frShip(f,fromSid,load,key,why,intoF){if(!load||!Object.keys(load).length)return null;const dest=intoF||f,to=frCv(dest)?frHomeSid(dest):null;
-  if(!frCv(f)||!frCv(dest)||!to||fromSid===to||!trPath(fromSid,to)){inv.addAll(S.econ.stock[dest]||S.econ.stock.pirate,load);return null}
+  if(!frCv(f)||!frCv(dest)||!to||fromSid===to||!trPath(fromSid,to)){const h=to||phHome(dest);if(!h||fromSid===h||!S.econ.stock[dest]){inv.addAll(S.econ.stock[dest]||S.econ.stock.pirate,load);return null}
+    if(phPath(fromSid,h)){const t=haulSend(f,fromSid,h,load,key+':'+S.nextId,why);if(t){if(dest!==f)t.intoF=dest;return t}}if(S.sectors[fromSid])toDebris(S.sectors[fromSid],invVec(load));return null}
   const t=haulSend(f,fromSid,to,load,key+':'+S.nextId,why);if(t&&intoF&&intoF!==f)t.intoF=intoF;return t}
 // convoys with somewhere particular to go: an outpost's store, another power's warehouse; a convoy that can't deliver turns
 // for its own home
@@ -14351,6 +14356,7 @@ function frShip(f,fromSid,load,key,why,intoF){if(!load||!Object.keys(load).lengt
   }catch(e){console.error(e)}return o.apply(this,arguments)}}
 // ---- outposts: the surplus over 25 of each good (not kits) ships home once there's a hold's worth
 function frOutpost(oid){const o=S.outposts[oid];if(!o||!frCv(o.owner))return false;const key='op:'+oid;if(haulBusy(key))return true;
+  if(o.sector===frHomeSid(o.owner)){const W=S.econ.stock[o.owner];for(const k in o.stock){if(FR_KIT.has(k))continue;const n=(o.stock[k]||0)-FR.opKeep;if(n>0)inv.add(W,k,inv.take(o.stock,k,n))}return true}
   const load={};let m=0;for(const k in o.stock){if(FR_KIT.has(k))continue;const n=(o.stock[k]||0)-FR.opKeep;if(n>0){load[k]=n;m+=n}}
   if(m<FR.opMin)return true;for(const k in load)inv.take(o.stock,k,load[k]);haulSend(o.owner,o.sector,frHomeSid(o.owner),load,key,'ore');return true}
 // ---- kits at a site: the site's own store away from home; short, it asks the warehouse for a couple of kits by convoy
@@ -14839,7 +14845,7 @@ function isBroodStore(s){if(!s||!S||!S.econ)return false;if(s===S.econ.stock.bro
 // any kit asked of a Brood store is grown from ore when the parts aren't there (within the current step's share)
 {const o=haveIn;haveIn=function(req,srcs){const r=o.apply(this,arguments);if(r||!S||!srcs||NET.cl)return r;
   try{const bs=srcs.filter(isBroodStore);if(!bs.length)return r;const want={};for(const k in req){let h=0;for(const s of srcs)h+=s&&s[k]||0;if(h<req[k])want[k]=req[k]-h}
-    const hv=S.econ.stock.brood,pools=[...bs.filter(s=>s!==hv),hv];if(!bloomGrow(bs[0],want,pools,bloomHold(BRP)))return false}catch(e){console.error(e);return r}
+    const hv=S.econ.stock.brood,pools=[...bs.filter(s=>s!==hv),...(phBroodNear(bs)?[hv]:[])];if(!bloomGrow(bs[0],want,pools,bloomHold(BRP))){phBroodAsk(bs,want);return false}}catch(e){console.error(e);return r}
   return o.apply(this,arguments)}}
 {const o=ledger;ledger=function(){const r=o.apply(this,arguments);try{const L=r.L['Faction & Unbound stores'];for(const e of RAWS){const d=(S.bxm&&S.bxm[e])||0;L[e]+=d;r.tot[e]+=d}}catch(e){}return r}}
 // the step each kind of build belongs to
@@ -16717,8 +16723,11 @@ function stdIsWh(src){return!!S.econ&&FAC_IDS.some(f=>S.econ.stock[f]===src)}
 function stdTick(){if(NET.cl||!S||S.training||S.unb||S.T<(S.stdT||0))return;S.stdT=S.T+STD.every;const H=S.stdHave=S.stdHave||{};
   for(const R of mkStations()){let st;try{st=mkStock(R)}catch(e){continue}if(!st)continue;const W0=stdWantAt(R),k=R.sid||R.id,rec=H[k];
     if(!rec||rec.o!==R.owner){H[k]={o:R.owner,c:Object.fromEntries(Object.keys(W0).map(id=>[id,st[id]||0]))};continue}
-    const wh=isDepotF(R)&&S.econ&&S.econ.stock[R.owner];const srcs=[st,wh!==st?wh:null];
-    for(const id in W0){const cur=st[id]||0;let n=Math.min(W0[id]-cur,(rec.c[id]!=null?rec.c[id]:cur)-cur);while(n-->0&&stdBuild(id,st,srcs));rec.c[id]=st[id]||0}}}
+    const wh=isDepotF(R)&&S.econ&&S.econ.stock[R.owner];const away=wh&&wh!==st&&R.sid!==phHome(R.owner),srcs=[st,wh!==st&&!away?wh:null];
+    for(const id in W0){const cur=st[id]||0;let n=Math.min(W0[id]-cur,(rec.c[id]!=null?rec.c[id]:cur)-cur);while(n>0&&stdBuild(id,st,srcs))n--;
+      // (Planetfall, 24 Nov: a depot away from home gets the rest built at home and sent by freighter)
+      if(n>0&&away&&!haulBusy('std:'+R.sid+':'+id)&&phPath(phHome(R.owner),R.sid)){const ld={};while(n-->0&&stdBuild(id,ld,[wh]));if(Object.keys(ld).length)phMove(R.owner,phHome(R.owner),R.sid,ld,'std:'+R.sid+':'+id,'standard stock')}
+      rec.c[id]=st[id]||0}}}
 // at the start (and an old save's first load) every station's stocked shelf is noted, so a sale is seen as a sale
 function stdNote(){const H=S.stdHave={};for(const R of mkStations()){let st;try{st=mkStock(R)}catch(e){continue}if(!st)continue;const W0=stdWantAt(R);H[R.sid||R.id]={o:R.owner,c:Object.fromEntries(Object.keys(W0).map(id=>[id,st[id]||0]))}}}
 {const o=partsSeed;partsSeed=function(){const r=o.apply(this,arguments);try{stdNote()}catch(e){}return r}}
@@ -18852,7 +18861,7 @@ function prSeedRig(f){const st=S.econ.stock[f];if(!st)return;inv.add(st,'rigkit'
   if(G)for(const w of prSites(G))if((w.m.hy||0)>300)w.kn[f]=1}
 function prSeedStocks(){for(const f of FAC_IDS){const st=S.econ.stock[f];if(st)inv.addAll(st,PR.seedFac);prSeedRig(f);const R=S.stations[FAC_HOME(f)];if(R&&R.kind==='core'&&R.ustock)inv.addAll(R.ustock,PR.seedUp)}
   try{for(const st of fpStores())inv.addAll(st,PR.seedFp)}catch(e){}}
-{const o=ustockOf;ustockOf=function(R){const fresh=!R.ustock,u=o.apply(this,arguments);if(fresh&&S.gasV){inv.addAll(u,PR.seedUp);if(S.ledger0){const v=invVec(PR.seedUp);for(const e of RAWS)S.ledger0.tot[e]=(S.ledger0.tot[e]||0)+v[e]}}return u}}
+{const o=ustockOf;ustockOf=function(R){const fresh=!R.ustock,u=o.apply(this,arguments);if(fresh&&S.gasV&&S.T<120){inv.addAll(u,PR.seedUp);if(S.ledger0){const v=invVec(PR.seedUp);for(const e of RAWS)S.ledger0.tot[e]=(S.ledger0.tot[e]||0)+v[e]}}return u}}
 {const o=newGame;newGame=function(){const r=o.apply(this,arguments);try{if(S){prInit();if(!S.training)prSeedStocks();S.gasV=1;const l=ledger();S.ledger0={tot:l.tot,credits:l.credits}}}catch(e){console.error(e)}return r}}
 // an older save: every store that keeps raw amounts by key gets the gas keys first (adding to a missing key would make NaN),
 // then the worlds' sites and the seed stocks, and the baseline is taken again (the upgrade recipes changed underneath it)
@@ -18910,7 +18919,7 @@ function prMakeRig(owner,sid,s){const R={id:S.rigN=(S.rigN||1)+1,owner,sid,i:s.i
 function prKill(R,why){const s=prSiteOf(R),sec=S.sectors[R.sid];if(s)s.rig=null;if(sec){toDebris(sec,R.kit||{});toDebris(sec,R.silo||{})}R.kit={};R.silo={};S.rigs=S.rigs.filter(x=>x!==R);if(S.player.docked==='rig'&&S.player.rigId===R.id)S.player.rigId=null}
 // the Unbound raid player rigs nobody is watching (the powers' rigs keep guards, abstractly)
 function prRaids(){for(const R of S.rigs||[]){if(R.owner!=='player'||Math.random()>PR.raidP||invMass(R.silo)<40)continue;if(R.owner==='player'?S.player.sector===R.sid:covOf(R.owner,true).has(R.sid))continue;
-  const got=raidGrab(R.silo,120,.5);if(!Object.keys(got).length)continue;pirLootTo(got);if(R.owner==='player')feed(`☠ The Unbound raided your rig on ${PLANETS[R.sid].name}: ${invMass(got)} t taken from the silo.`,'bad')}}
+  const got=raidGrab(R.silo,120,.5);if(!Object.keys(got).length)continue;pirLootTo(got,R.sid);if(R.owner==='player')feed(`☠ The Unbound raided your rig on ${PLANETS[R.sid].name}: ${invMass(got)} t taken from the silo.`,'bad')}}
 {const o=strategicTick;strategicTick=function(){const r=o.apply(this,arguments);try{if(!NET.cl&&S&&S.gasV){prInit();for(const R of(S.rigs||[]).slice())prRigWork(R);for(const R of(S.rigs||[]).slice())if(FAC_IDS.includes(R.owner))prAiLogistics(R);
   for(const f of FAC_IDS)prAiTick(f);prSettle();prRaids()}}catch(e){console.error(e)}return r}}
 // ---- the player's Scout: surveys, core samples and probes; a Heavy Hauler deploys a Rig Kit
@@ -19024,8 +19033,12 @@ for(const id in ITEMS){const G=ITEMS[id];if(!G||!G.base||!G.grade||!ITEMS[G.base
 for(const k of['plate','wire','coil','vplate'])if(ITEMS[k])RD_CRAFT.add(k);
 // a lab short of components after making what it can from ore sends for them, to whichever power's warehouse or freeport has the most to
 // spare (balance, 24 Nov: neutral hosts often hold no copper ore at all, so even making Conduit stalled)
-function rdSupply(R,rc){const st=mkStock(R),srcs=[];for(const f of FAC_IDS)if(S.econ.stock[f])srcs.push(S.econ.stock[f]);try{for(const s of fpStores())if(s!==st)srcs.push(s)}catch(e){}
-  for(const k in rc){let need=rc[k]-(st[k]||0);if(need<=0)continue;for(const s of srcs.sort((a,b)=>(b[k]||0)-(a[k]||0))){const n=Math.min(need,Math.max(0,(s[k]||0)-need*2));if(n>0){inv.add(st,k,inv.take(s,k,n));need-=n}if(need<=0)break}}}
+function rdSupply(R,rc,m){if(!R)return;if(!m){m=Object.keys(MAKERS).find(x=>mkAtHome(x)===R&&ceOf(x)&&ceOf(x).rd&&ceOf(x).rd.stage==='materials');if(!m)return}
+  if(mfjAll().some(j=>j.m===m&&j.rds)||(S.traders||[]).some(t=>t.syf&&t.syf.m===m&&t.syf.rds))return;
+  const st=mkStock(R),need={};for(const k in rc){const n=rc[k]-(st[k]||0);if(n>0)need[k]=Math.ceil(n)}if(!Object.keys(need).length)return;
+  let best=null;for(const R2 of Object.values(S.stations)){if(!syfSrcOk(R,R2))continue;const ss=mkStock(R2),buy={};let n=0;for(const k in need){const q=Math.min(need[k],Math.floor((ss[k]||0)-SYF.res));if(q>0){buy[k]=q;n+=q}}
+    if(!n)continue;const h=HOP[R.sid][R2.sid],sc=n*10-h;if(!best||sc>best.sc)best={R2,buy,sc}}
+  if(!best)return;const j=mfjPost(m,'in',best.R2.sid,R.sid,best.buy,true,{rds:1});if(mfjCost(j)+j.pay>ceT(m)-ceReserve(m))mfjDrop(j)}
 {const o=rdCanMake;rdCanMake=function(st,rc,R){if(o.apply(this,arguments))return true;try{if(R&&S.T>=(R._rdSup||0)){R._rdSup=S.T+120;const tmp={...st};rdCraftFor(tmp,rc,R);const miss={};for(const k in rc)if((tmp[k]||0)<rc[k])miss[k]=rc[k];rdSupply(R,miss)}}catch(e){console.error(e)}return o.apply(this,arguments)}}
 // R&D materials that no single station can supply (the freight job needs one source with the whole recipe) used to park the project
 // for good; a job nobody delivers held it too. Now, after 25 minutes waiting (or straight away when no source exists), the lab sends
@@ -19033,7 +19046,7 @@ function rdSupply(R,rc){const st=mkStock(R),srcs=[];for(const f of FAC_IDS)if(S.
 // 10 minutes. (Balance, 24 Nov: the user wants a few lines at grade 3 within 4 to 6 hours.)
 function rdUnstick(){if(!rdOn()||NET.cl)return;for(const m in MAKERS){const c=ceOf(m);if(!c||c.dead||!c.rd)continue;const P=c.rd;if(P.stage!=='materials'||P.got)continue;
   const parked=!P.mj&&(P.mjT||0)>S.T+1e5,old=P.mj&&S.T-(P.mjAt=P.mjAt||S.T)>1500;if(!parked&&!old)continue;const R=mkAtHome(m);if(!R)continue;const gid=rdGid(P.id,P.g),I=ITEMS[gid];if(!I)continue;
-  const st=mkStock(R),rc=I.recipe;rdCraftFor(st,rc,R);rdSupply(R,rc);rdCraftFor(st,rc,R);
+  const st=mkStock(R),rc=I.recipe;rdCraftFor(st,rc,R);rdSupply(R,rc,m);
   if(haveIn(rc,[st])){takeFrom(rc,[st]);inv.addAll(P.proto=P.proto||{},rc);P.got=1;if(P.mj){try{const j=mfjAll().find(x=>x.id===P.mj);if(j)j.st='done'}catch(e){}}P.mj=null;P.mjAt=0;P.stage='trials';P.until=S.T+rnd(...RD.trial)}
   else if(parked)P.mjT=S.T+600}}
 {const o=strategicTick;strategicTick=function(){const r=o.apply(this,arguments);try{if(S&&!S.training)rdUnstick()}catch(e){console.error(e)}return r}}
@@ -19887,7 +19900,8 @@ function pwStart(c,att,ph){const w=pwOf(c.sid);if(w.war)return w.war;const def=c
 function pwEnd(c,w,why,kind){feed(why,kind||'info');w.war=null;w.cool=S.T+PW.cool;const P=S.player;if(P.pwm&&P.pwm.sid===c.sid){feed(`Air support on ${PLANETS[c.sid].name} is over: the fighting has stopped.`,'info');P.pwm=null}}
 // the attacker lands its troops and supplies (a power from its pool and its warehouse)
 function pwLand(c,w){const W2=w.war,A=W2.att;W2.tg=S.T;if(FAC_IDS.includes(A)){const n=Math.min(S.trp[A]||0,W2.z.length*5);if(n>0){S.trp[A]-=n;for(let i=0;i<n;i++)W2.z[i%W2.z.length].a+=1}
-    const st=S.econ.stock[A]||{};for(const k of['food','med']){const q=Math.min(st[k]||0,Math.ceil(n*(k==='food'?3:1)));if(q>0)W2.as[k]=(W2.as[k]||0)+inv.take(st,k,q)}}
+    const st=S.econ.stock[A]||{},load={};for(const k of['food','med']){const q=Math.min(st[k]||0,Math.ceil(n*(k==='food'?3:1)));if(q>0)load[k]=inv.take(st,k,q)}
+    if(Object.keys(load).length){if(FAC_HOME(A)===c.sid)inv.addAll(W2.as,load);else{const t=phPath(FAC_HOME(A),c.sid)&&haulSend(A,FAC_HOME(A),c.sid,load,'pws:'+c.sid+':'+S.nextId,'war supplies');if(t)t.pwSup=c.sid;else inv.addAll(st,load)}}}
   else if(A==='rebels'){const n=Math.max(2,Math.round(c.pop*.05));for(let i=0;i<n;i++)W2.z[i%W2.z.length].a+=1;const q=Math.min(c.store.food||0,Math.ceil(n*2));if(q>0)W2.as.food=(W2.as.food||0)+inv.take(c.store,'food',q)}}
 function pwSup(st,need){let k=1;if((st.food||0)<1)k*=.5;if(need&&(st.med||0)<1)k*=.8;return k}
 function pwEat(st,acc,troops,key){for(const k of['food','med']){acc[k]=(acc[k]||0)+troops*PW.eat[k]*coH();const n=Math.floor(acc[k]);if(n>0){const g=Math.min(n,st[k]||0);if(g>0)coBurn(st,k,g);acc[k]-=n}}}
@@ -20177,7 +20191,8 @@ function hmKitSource(){const L=[S.econ.stock.pirate,...(()=>{try{return fpStores
   const job=P.hmj&&P.hmj.sid===sid;P.hmj=null;feed(`✓ A hidden market is open on ${PLANETS[sid].name}, out of sight of ${c.name}. The Unbound paid ${fmt(pay)} cr.${job?'':' (Not where they asked, but they\'ll take it.)'}`,'good');save();return true}
   return o.apply(this,arguments)}}
 // the market at work: stocked from the Unbound's warehouse; a colony short of something buys it at a steep price
-function hmTick(){for(const sid in S.hmk||{}){const H=S.hmk[sid],ps=S.econ.stock.pirate;if(ps&&Math.random()<CRP.hm.refill)for(const k in CRP.hm.stock){const n=Math.min((ps[k]||0),CRP.hm.stock[k]-(H.stock[k]||0));if(n>0)inv.add(H.stock,k,inv.take(ps,k,n))}
+function hmTick(){for(const sid in S.hmk||{}){const H=S.hmk[sid],ps=S.econ.stock.pirate;if(ps&&Math.random()<CRP.hm.refill&&!haulBusy('hm:'+sid)){const load={};for(const k in CRP.hm.stock){const n=Math.min((ps[k]||0),CRP.hm.stock[k]-(H.stock[k]||0));if(n>0)load[k]=inv.take(ps,k,n)}
+    if(Object.keys(load).length){const t=sid!=='wr'&&phPath('wr',sid)&&haulSend('pirate','wr',sid,load,'hm:'+sid,'contraband');if(t)t.hmSid=sid;else if(sid==='wr')inv.addAll(H.stock,load);else inv.addAll(ps,load)}}
   const c=coOf(sid);if(!c||c.owner==='brood')continue;for(const k of coNeeds(c)){if(coHours(c,k)>=1||!(H.stock[k]>0))continue;const n=Math.min(H.stock[k],Math.ceil(coRate(c,k)*2)),price=Math.ceil(baseValue(k)*CRP.hm.buy)*n,T=S.econ.treasury;
     const payer=c.owner==='player'?null:c.owner;if(payer&&(T[payer]||0)<price)continue;if(!payer&&S.player.credits<price)continue;if(payer)T[payer]-=price;else S.player.credits-=price;T.pirate=(T.pirate||0)+price;
     inv.add(c.store,k,inv.take(H.stock,k,n));c.unrest=Math.min(1,c.unrest+.01);if(c.owner==='player')feed(`${c.name} bought ${n} ${ITEMS[k].name} from the hidden market for ${fmt(price)} cr.`,'info')}}}
@@ -20201,6 +20216,93 @@ function hmMesh(){if(MESH.hmk)return MESH.hmk;const g=new GB(),C=[.3,.3,.26],D=[
   if((S.player.cargo.hmkit||0)>0){const c=coOf(W.sid);c0.font='600 12px "JetBrains Mono",monospace';c0.textAlign='left';c0.fillStyle='rgba(192,140,255,.95)';c0.fillText(c?(hyp(p.x-c.x,p.z-c.z)<CRP.hm.minD?`Hidden Market Kit: get ${CRP.hm.minD/1000} km from ${c.name}`:`${kb('mine')}: set the Hidden Market Kit down here (landed)`):'Hidden Market Kit: this planet has no colony',VW/2+150,VH/2+158)}
   c0.restore()}catch(e){console.error(e)}return r}}
 {const o=renderMapSide;renderMapSide=function(){const r=o.apply(this,arguments);try{const w=S.pw&&S.pw[mapSel],el=$('mapSide');if(w&&w.creep>0&&el){const nt=[...el.querySelectorAll('.note')].find(n=>/^Planet:/.test(n.textContent));if(nt)nt.insertAdjacentHTML('afterend',`<div class="note" style="margin:0 0 8px;color:#c890ff">☣ Brood creep covers ${Math.round(w.creep*100)}% of the surface</div>`)}}catch(e){}return r}}
+
+//@src 16zzzzp_physical.js
+// ============================================================ Planetfall: goods move by ship (user, 24 Nov 2026)
+// "Make sure in the economy outside of starting stock all goods are moving via freighter and ore mined by miners and gas
+// hauled by haulers. No backend shenanigans." and "Only exception is between same system movement. Stores in the same system
+// between buildings and planets can be freely moved."
+// An audit (tools/tests/physical.py: every store tagged with its system, every change recorded with its call path) found
+// goods jumping between systems, or appearing from nothing, in these places, now fixed:
+//   - R&D labs short of parts took them instantly, and for nothing, from any power's warehouse or freeport: they now post a
+//     supply run (a freight job, bought at the source, flown by a pilot or the maker's own freighter);
+//   - the Unbound: their outposts' ore, fencing at the freeport (both ways), the ore they mine at the Hollow and raid plunder
+//     all went straight to the Wrack: freighters now (plunder with no lane home is left as debris where it was taken);
+//   - Halcyon's prospecting put ore from anywhere in its territory straight into its warehouse: a freighter now;
+//   - a Bloom Node short of parts grew them from the hive's ore in another system: only from ore in its own system now
+//     (the hive sends it kits by freighter, as before);
+//   - a captured core station sold from, mined into and was resupplied into the captor's home warehouse: it keeps its own
+//     store now (a power's warehouse is at its home station);
+//   - a convoy whose destination station had fallen delivered to its home warehouse the moment it arrived: it turns for home;
+//   - the upgrade stocks at the core stations refilled from nothing every 30 to 75 s: they now draw, at the same rate, on the
+//     warehouse in the same station, and a stock made mid-game starts empty;
+//   - an attacker's food and medicine reached a ground war instantly: they go in by freighter (the "war supplies" convoy);
+//   - hidden markets were stocked from the Wrack instantly: a contraband freighter now;
+//   - a power's traders at your depot's market bought into, and sold from, their home warehouse instantly: their freighters
+//     carry it now (paid at the market, as before);
+//   - a power raiding another's core took a tenth of its warehouse straight home: the plunder goes by freighter;
+//   - the Unbound sent nothing by freighter (whatever they shipped landed in their stores the moment it left); the freeports
+//     and the Wrack mined with no miners at all: they have miner rosters now.
+// Same-system moves stay direct (a colony and the station in its system, a rig and its planet, a lab and its host).
+// Troops (S.trp) are people, not goods, and the warships' own kits travel with their fleets.
+function phHome(f){return f==='brood'?'bl':f==='pirate'?'wr':FAC_IDS.includes(f)?FAC_HOME(f):null}
+function phPath(a,b){if(!a||!b)return false;if(a===b)return true;const p=trPath(a,b);return p.length>1&&p[p.length-1]===b}
+function phAdd(o,k,n){if(n>0)o[k]=(o[k]||0)+n}
+function phStoreAt(f,sid){const R=S.stations[sid];if(R&&(R.owner===f||(f==='neutral'&&isFreeF(R))))return storeOf(R);if(phHome(f)===sid)return S.econ.stock[f]||null;return null}
+// goods from one system to another: straight in if it's the same system, else a freighter; with no lane they stay as debris
+function phMove(f,from,to,load,key,why){const L={};for(const k in load||{})if(load[k]>0)L[k]=load[k];if(!Object.keys(L).length)return'here';
+  if(from===to){const st=phStoreAt(f,to);if(st){inv.addAll(st,L);return'here'}}
+  if(from!==to&&phPath(from,to)){const t=haulSend(f,from,to,L,key,why);if(t)return t}
+  if(S.sectors[from])toDebris(S.sectors[from],invVec(L));return null}
+function phPirOut(oid){const o=S.outposts[oid];if(!o)return;if(o.sector==='wr'){for(const k in o.stock)inv.add(S.econ.stock.pirate,k,inv.take(o.stock,k,o.stock[k]));return}
+  const key='pop:'+oid;if(haulBusy(key))return;const load={};let m=0;for(const k in o.stock){const n=o.stock[k]||0;if(n>0){load[k]=n;m+=n}}if(m<30||!phPath(o.sector,'wr'))return;
+  for(const k in load)inv.take(o.stock,k,load[k]);phMove('pirate',o.sector,'wr',load,key,'ore')}
+// the fence: what the Unbound sell goes to the freeport on a Compact freighter, what they buy comes home on one of theirs
+function phFence(fpA,sell,buy){if(!fpA)return;const N=dStore(fpA);
+  if(Object.keys(sell).length){if(fpA.sid==='wr')inv.addAll(N,sell);else if(!phPath('wr',fpA.sid)||!haulSend('neutral','wr',fpA.sid,sell,'fence:out','fenced goods'))inv.addAll(S.econ.stock.pirate,sell)}
+  if(Object.keys(buy).length){if(fpA.sid==='wr')inv.addAll(S.econ.stock.pirate,buy);else if(!phPath(fpA.sid,'wr')||!haulSend('pirate',fpA.sid,'wr',buy,'fence:in','supplies'))inv.addAll(N,buy)}}
+// a Brood store may grow parts from the hive's ore only in the hive's own system
+function phBroodNear(bs){const hv=S.econ.stock.brood;if(bs.includes(hv)||bs.includes(S.econ.fleet.brood))return true;try{return bloomNodes().some(R=>R.sid==='bl'&&bs.includes(dStore(R)))}catch(e){return false}}
+// a Bloom Node short of ore for what it must grow asks the hive for it: Bloaters bring ore (twice the want, at least 60 t)
+const PH_BR={min:60,k:2,keep:240,every:60};
+function phBroodAsk(bs,want){try{const hv=S.econ.stock.brood;const R=bloomNodes().find(R=>R.sid!=='bl'&&bs.includes(dStore(R)));if(!R||!hv)return;const key='bore:'+R.sid;if(haulBusy(key)||!phPath('bl',R.sid))return;
+  let M=Math.max(PH_BR.min,bloomMass(want)*PH_BR.k);const spare=Math.max(0,oreMass(hv)-bloomHold(BRP));M=Math.min(M,spare);if(M<10)return;const load={};
+  for(const e of RAWS.filter(e=>(hv[e]||0)>0).sort((a,b)=>(hv[b]||0)-(hv[a]||0))){if(M<=0)break;const q=Math.min(hv[e],M);load[e]=inv.take(hv,e,q);M-=q}
+  if(Object.keys(load).length&&!haulSend('brood','bl',R.sid,load,key,'ore'))inv.addAll(hv,load)}catch(e){console.error(e)}}
+// and the hive keeps each Bloom Node's ore topped up ahead of need (it grew from the hive's ore from anywhere before)
+function phBroodStock(){if(NET.cl||!S||S.training||S.T<(S.phBrT||0))return;S.phBrT=S.T+PH_BR.every;const hv=S.econ.stock.brood;if(!hv)return;let spare=Math.max(0,oreMass(hv)-bloomHold(BRP));
+  for(const R of bloomNodes()){if(R.sid==='bl'||spare<40)continue;const key='bore:'+R.sid;if(haulBusy(key)||!phPath('bl',R.sid))continue;let M=Math.min(PH_BR.keep-oreMass(dStore(R)),spare);if(M<40)continue;const load={};
+    for(const e of RAWS.filter(e=>(hv[e]||0)>0).sort((a,b)=>(hv[b]||0)-(hv[a]||0))){if(M<=0)break;const q=Math.min(hv[e],M);load[e]=inv.take(hv,e,q);M-=q;spare-=q}
+    if(Object.keys(load).length&&!haulSend('brood','bl',R.sid,load,key,'ore'))inv.addAll(hv,load)}}
+{const o=strategicTick;strategicTick=function(){const r=o.apply(this,arguments);try{phBroodStock()}catch(e){console.error(e)}return r}}
+// a power's warehouse is at its home station: any other station it holds keeps its own store
+{const o=storeOf;storeOf=function(R){const s=o.apply(this,arguments);if(R&&s&&R.owner&&S.econ.stock[R.owner]===s){const h=phHome(R.owner);if(h&&R.sid!==h)return dStore(R)}return s}}
+// upgrade stock: refilled from the warehouse (or store) of the same station, not from nothing
+upgStockTick=function(){for(const id in S.stations){const R=S.stations[id];if(R.kind!=='core'||!FAC_IDS.includes(R.owner))continue;const u=ustockOf(R),W=storeOf(R);if(!W||W===u)continue;
+    R.uacc=R.uacc||{};for(const k in UPGS.cap){if((u[k]||0)>=UPGS.cap[k]){R.uacc[k]=0;continue}R.uacc[k]=Math.min((R.uacc[k]||0)+10,UPGS.every[k]*3);
+      while(R.uacc[k]>=UPGS.every[k]&&(u[k]||0)<UPGS.cap[k]&&(W[k]||0)>=1){R.uacc[k]-=UPGS.every[k];inv.take(W,k,1);u[k]=(u[k]||0)+1}}}};
+// arrivals: war supplies and contraband
+{const o=haulArrive;haulArrive=function(t){try{
+  if(t&&t.pwSup){const c=coOf(t.pwSup),w=pwOf(t.pwSup),W2=w&&w.war;cvEnd(t,true);
+    if(W2&&W2.att===t.side)inv.addAll(W2.as,t.load);else if(c&&c.owner===t.side)inv.addAll(c.store,t.load);else{const h=phHome(t.side);if(h&&h!==t.to&&phPath(t.to,h))haulSend(t.side,t.to,h,t.load,'back:'+t.id,'returning');else toDebris(S.sectors[t.to],invVec(t.load))}
+    t.load={};return}
+  if(t&&t.depSid){const R=S.stations[t.depSid];cvEnd(t,true);if(R&&R.owner==='player')inv.addAll(R.stock,t.load);else{const h=phHome(t.side);if(h&&h!==t.to&&phPath(t.to,h))haulSend(t.side,t.to,h,t.load,'back:'+t.id,'returning');else toDebris(S.sectors[t.to],invVec(t.load))}t.load={};return}
+  if(t&&t.hmSid){const H=S.hmk&&S.hmk[t.hmSid];cvEnd(t,true);if(H)inv.addAll(H.stock,t.load);else if(phPath(t.to,'wr'))haulSend('pirate',t.to,'wr',t.load,'back:'+t.id,'returning');else toDebris(S.sectors[t.to],invVec(t.load));t.load={};return}
+}catch(e){console.error(e)}return o.apply(this,arguments)}}
+// the Unbound fly freighters like everyone else (their warehouse is at the Wrack)
+{const o=frCv;frCv=function(f){return f==='pirate'||o.apply(this,arguments)}}
+{const o=frHomeSid;frHomeSid=function(f){return f==='pirate'?'wr':o.apply(this,arguments)}}
+{const o=frAway;frAway=function(st){if(st&&st.R&&st.R.sid===frHomeSid(st.owner))return false;return o.apply(this,arguments)}}
+// ore is mined by miners at the freeports and the Wrack too (they mined with no ships at all): rosters of their own,
+// kitted from the station's own store
+MR.n.free=3;MR.n.haven=3;
+function phMrSide(f){return!!FACTIONS[f]||f==='neutral'||f==='pirate'}
+mrSites=function(){const L=[];for(const sid in S.stations){const R=S.stations[sid];if(R&&phMrSide(R.owner)&&MR.n[R.kind])L.push('S.'+sid)}
+  for(const oid in S.outposts){const o=S.outposts[oid];if(o&&phMrSide(o.owner)&&o.type!=='yard')L.push('O.'+oid)}return L};
+mrOn=function(st){return!!st&&phMrSide(st.owner)&&!!MR.n[st.kind]&&!(st.o&&st.o.type==='yard')};
+{const o=mrSrcs;mrSrcs=function(st){if(st&&st.owner==='neutral')return st.R?[storeOf(st.R)]:[st.o.stock];return o.apply(this,arguments)}}
+// the Unbound's ore mined at the Hollow waits in their miners' holds until there's a freighter's worth
+{const o=ledger;ledger=function(){const r=o.apply(this,arguments);try{const L=r.L['Fleets in muster'],v=invVec(S.phHo||{});for(const e of RAWS){L[e]+=v[e];r.tot[e]+=v[e]}}catch(e){}return r}}
 
 //@src 17_main.js
 // ============================================================ main loop

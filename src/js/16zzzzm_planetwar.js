@@ -44,7 +44,8 @@ function pwStart(c,att,ph){const w=pwOf(c.sid);if(w.war)return w.war;const def=c
 function pwEnd(c,w,why,kind){feed(why,kind||'info');w.war=null;w.cool=S.T+PW.cool;const P=S.player;if(P.pwm&&P.pwm.sid===c.sid){feed(`Air support on ${PLANETS[c.sid].name} is over: the fighting has stopped.`,'info');P.pwm=null}}
 // the attacker lands its troops and supplies (a power from its pool and its warehouse)
 function pwLand(c,w){const W2=w.war,A=W2.att;W2.tg=S.T;if(FAC_IDS.includes(A)){const n=Math.min(S.trp[A]||0,W2.z.length*5);if(n>0){S.trp[A]-=n;for(let i=0;i<n;i++)W2.z[i%W2.z.length].a+=1}
-    const st=S.econ.stock[A]||{};for(const k of['food','med']){const q=Math.min(st[k]||0,Math.ceil(n*(k==='food'?3:1)));if(q>0)W2.as[k]=(W2.as[k]||0)+inv.take(st,k,q)}}
+    const st=S.econ.stock[A]||{},load={};for(const k of['food','med']){const q=Math.min(st[k]||0,Math.ceil(n*(k==='food'?3:1)));if(q>0)load[k]=inv.take(st,k,q)}
+    if(Object.keys(load).length){if(FAC_HOME(A)===c.sid)inv.addAll(W2.as,load);else{const t=phPath(FAC_HOME(A),c.sid)&&haulSend(A,FAC_HOME(A),c.sid,load,'pws:'+c.sid+':'+S.nextId,'war supplies');if(t)t.pwSup=c.sid;else inv.addAll(st,load)}}}
   else if(A==='rebels'){const n=Math.max(2,Math.round(c.pop*.05));for(let i=0;i<n;i++)W2.z[i%W2.z.length].a+=1;const q=Math.min(c.store.food||0,Math.ceil(n*2));if(q>0)W2.as.food=(W2.as.food||0)+inv.take(c.store,'food',q)}}
 function pwSup(st,need){let k=1;if((st.food||0)<1)k*=.5;if(need&&(st.med||0)<1)k*=.8;return k}
 function pwEat(st,acc,troops,key){for(const k of['food','med']){acc[k]=(acc[k]||0)+troops*PW.eat[k]*coH();const n=Math.floor(acc[k]);if(n>0){const g=Math.min(n,st[k]||0);if(g>0)coBurn(st,k,g);acc[k]-=n}}}

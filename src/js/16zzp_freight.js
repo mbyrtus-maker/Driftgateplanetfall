@@ -18,7 +18,8 @@ function frCv(f){return FAC_IDS.includes(f)||f==='brood'}
 function frHomeSid(f){return f==='brood'?'bl':FAC_IDS.includes(f)?FAC_HOME(f):null}
 // ship a load to a power's home (or into another power's warehouse with intoF); straight in when it's already there
 function frShip(f,fromSid,load,key,why,intoF){if(!load||!Object.keys(load).length)return null;const dest=intoF||f,to=frCv(dest)?frHomeSid(dest):null;
-  if(!frCv(f)||!frCv(dest)||!to||fromSid===to||!trPath(fromSid,to)){inv.addAll(S.econ.stock[dest]||S.econ.stock.pirate,load);return null}
+  if(!frCv(f)||!frCv(dest)||!to||fromSid===to||!trPath(fromSid,to)){const h=to||phHome(dest);if(!h||fromSid===h||!S.econ.stock[dest]){inv.addAll(S.econ.stock[dest]||S.econ.stock.pirate,load);return null}
+    if(phPath(fromSid,h)){const t=haulSend(f,fromSid,h,load,key+':'+S.nextId,why);if(t){if(dest!==f)t.intoF=dest;return t}}if(S.sectors[fromSid])toDebris(S.sectors[fromSid],invVec(load));return null}
   const t=haulSend(f,fromSid,to,load,key+':'+S.nextId,why);if(t&&intoF&&intoF!==f)t.intoF=intoF;return t}
 // convoys with somewhere particular to go: an outpost's store, another power's warehouse; a convoy that can't deliver turns
 // for its own home
@@ -29,6 +30,7 @@ function frShip(f,fromSid,load,key,why,intoF){if(!load||!Object.keys(load).lengt
   }catch(e){console.error(e)}return o.apply(this,arguments)}}
 // ---- outposts: the surplus over 25 of each good (not kits) ships home once there's a hold's worth
 function frOutpost(oid){const o=S.outposts[oid];if(!o||!frCv(o.owner))return false;const key='op:'+oid;if(haulBusy(key))return true;
+  if(o.sector===frHomeSid(o.owner)){const W=S.econ.stock[o.owner];for(const k in o.stock){if(FR_KIT.has(k))continue;const n=(o.stock[k]||0)-FR.opKeep;if(n>0)inv.add(W,k,inv.take(o.stock,k,n))}return true}
   const load={};let m=0;for(const k in o.stock){if(FR_KIT.has(k))continue;const n=(o.stock[k]||0)-FR.opKeep;if(n>0){load[k]=n;m+=n}}
   if(m<FR.opMin)return true;for(const k in load)inv.take(o.stock,k,load[k]);haulSend(o.owner,o.sector,frHomeSid(o.owner),load,key,'ore');return true}
 // ---- kits at a site: the site's own store away from home; short, it asks the warehouse for a couple of kits by convoy

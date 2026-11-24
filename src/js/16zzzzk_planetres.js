@@ -60,7 +60,7 @@ function prSeedRig(f){const st=S.econ.stock[f];if(!st)return;inv.add(st,'rigkit'
   if(G)for(const w of prSites(G))if((w.m.hy||0)>300)w.kn[f]=1}
 function prSeedStocks(){for(const f of FAC_IDS){const st=S.econ.stock[f];if(st)inv.addAll(st,PR.seedFac);prSeedRig(f);const R=S.stations[FAC_HOME(f)];if(R&&R.kind==='core'&&R.ustock)inv.addAll(R.ustock,PR.seedUp)}
   try{for(const st of fpStores())inv.addAll(st,PR.seedFp)}catch(e){}}
-{const o=ustockOf;ustockOf=function(R){const fresh=!R.ustock,u=o.apply(this,arguments);if(fresh&&S.gasV){inv.addAll(u,PR.seedUp);if(S.ledger0){const v=invVec(PR.seedUp);for(const e of RAWS)S.ledger0.tot[e]=(S.ledger0.tot[e]||0)+v[e]}}return u}}
+{const o=ustockOf;ustockOf=function(R){const fresh=!R.ustock,u=o.apply(this,arguments);if(fresh&&S.gasV&&S.T<120){inv.addAll(u,PR.seedUp);if(S.ledger0){const v=invVec(PR.seedUp);for(const e of RAWS)S.ledger0.tot[e]=(S.ledger0.tot[e]||0)+v[e]}}return u}}
 {const o=newGame;newGame=function(){const r=o.apply(this,arguments);try{if(S){prInit();if(!S.training)prSeedStocks();S.gasV=1;const l=ledger();S.ledger0={tot:l.tot,credits:l.credits}}}catch(e){console.error(e)}return r}}
 // an older save: every store that keeps raw amounts by key gets the gas keys first (adding to a missing key would make NaN),
 // then the worlds' sites and the seed stocks, and the baseline is taken again (the upgrade recipes changed underneath it)
@@ -118,7 +118,7 @@ function prMakeRig(owner,sid,s){const R={id:S.rigN=(S.rigN||1)+1,owner,sid,i:s.i
 function prKill(R,why){const s=prSiteOf(R),sec=S.sectors[R.sid];if(s)s.rig=null;if(sec){toDebris(sec,R.kit||{});toDebris(sec,R.silo||{})}R.kit={};R.silo={};S.rigs=S.rigs.filter(x=>x!==R);if(S.player.docked==='rig'&&S.player.rigId===R.id)S.player.rigId=null}
 // the Unbound raid player rigs nobody is watching (the powers' rigs keep guards, abstractly)
 function prRaids(){for(const R of S.rigs||[]){if(R.owner!=='player'||Math.random()>PR.raidP||invMass(R.silo)<40)continue;if(R.owner==='player'?S.player.sector===R.sid:covOf(R.owner,true).has(R.sid))continue;
-  const got=raidGrab(R.silo,120,.5);if(!Object.keys(got).length)continue;pirLootTo(got);if(R.owner==='player')feed(`☠ The Unbound raided your rig on ${PLANETS[R.sid].name}: ${invMass(got)} t taken from the silo.`,'bad')}}
+  const got=raidGrab(R.silo,120,.5);if(!Object.keys(got).length)continue;pirLootTo(got,R.sid);if(R.owner==='player')feed(`☠ The Unbound raided your rig on ${PLANETS[R.sid].name}: ${invMass(got)} t taken from the silo.`,'bad')}}
 {const o=strategicTick;strategicTick=function(){const r=o.apply(this,arguments);try{if(!NET.cl&&S&&S.gasV){prInit();for(const R of(S.rigs||[]).slice())prRigWork(R);for(const R of(S.rigs||[]).slice())if(FAC_IDS.includes(R.owner))prAiLogistics(R);
   for(const f of FAC_IDS)prAiTick(f);prSettle();prRaids()}}catch(e){console.error(e)}return r}}
 // ---- the player's Scout: surveys, core samples and probes; a Heavy Hauler deploys a Rig Kit
@@ -232,8 +232,12 @@ for(const id in ITEMS){const G=ITEMS[id];if(!G||!G.base||!G.grade||!ITEMS[G.base
 for(const k of['plate','wire','coil','vplate'])if(ITEMS[k])RD_CRAFT.add(k);
 // a lab short of components after making what it can from ore sends for them, to whichever power's warehouse or freeport has the most to
 // spare (balance, 24 Nov: neutral hosts often hold no copper ore at all, so even making Conduit stalled)
-function rdSupply(R,rc){const st=mkStock(R),srcs=[];for(const f of FAC_IDS)if(S.econ.stock[f])srcs.push(S.econ.stock[f]);try{for(const s of fpStores())if(s!==st)srcs.push(s)}catch(e){}
-  for(const k in rc){let need=rc[k]-(st[k]||0);if(need<=0)continue;for(const s of srcs.sort((a,b)=>(b[k]||0)-(a[k]||0))){const n=Math.min(need,Math.max(0,(s[k]||0)-need*2));if(n>0){inv.add(st,k,inv.take(s,k,n));need-=n}if(need<=0)break}}}
+function rdSupply(R,rc,m){if(!R)return;if(!m){m=Object.keys(MAKERS).find(x=>mkAtHome(x)===R&&ceOf(x)&&ceOf(x).rd&&ceOf(x).rd.stage==='materials');if(!m)return}
+  if(mfjAll().some(j=>j.m===m&&j.rds)||(S.traders||[]).some(t=>t.syf&&t.syf.m===m&&t.syf.rds))return;
+  const st=mkStock(R),need={};for(const k in rc){const n=rc[k]-(st[k]||0);if(n>0)need[k]=Math.ceil(n)}if(!Object.keys(need).length)return;
+  let best=null;for(const R2 of Object.values(S.stations)){if(!syfSrcOk(R,R2))continue;const ss=mkStock(R2),buy={};let n=0;for(const k in need){const q=Math.min(need[k],Math.floor((ss[k]||0)-SYF.res));if(q>0){buy[k]=q;n+=q}}
+    if(!n)continue;const h=HOP[R.sid][R2.sid],sc=n*10-h;if(!best||sc>best.sc)best={R2,buy,sc}}
+  if(!best)return;const j=mfjPost(m,'in',best.R2.sid,R.sid,best.buy,true,{rds:1});if(mfjCost(j)+j.pay>ceT(m)-ceReserve(m))mfjDrop(j)}
 {const o=rdCanMake;rdCanMake=function(st,rc,R){if(o.apply(this,arguments))return true;try{if(R&&S.T>=(R._rdSup||0)){R._rdSup=S.T+120;const tmp={...st};rdCraftFor(tmp,rc,R);const miss={};for(const k in rc)if((tmp[k]||0)<rc[k])miss[k]=rc[k];rdSupply(R,miss)}}catch(e){console.error(e)}return o.apply(this,arguments)}}
 // R&D materials that no single station can supply (the freight job needs one source with the whole recipe) used to park the project
 // for good; a job nobody delivers held it too. Now, after 25 minutes waiting (or straight away when no source exists), the lab sends
@@ -241,7 +245,7 @@ function rdSupply(R,rc){const st=mkStock(R),srcs=[];for(const f of FAC_IDS)if(S.
 // 10 minutes. (Balance, 24 Nov: the user wants a few lines at grade 3 within 4 to 6 hours.)
 function rdUnstick(){if(!rdOn()||NET.cl)return;for(const m in MAKERS){const c=ceOf(m);if(!c||c.dead||!c.rd)continue;const P=c.rd;if(P.stage!=='materials'||P.got)continue;
   const parked=!P.mj&&(P.mjT||0)>S.T+1e5,old=P.mj&&S.T-(P.mjAt=P.mjAt||S.T)>1500;if(!parked&&!old)continue;const R=mkAtHome(m);if(!R)continue;const gid=rdGid(P.id,P.g),I=ITEMS[gid];if(!I)continue;
-  const st=mkStock(R),rc=I.recipe;rdCraftFor(st,rc,R);rdSupply(R,rc);rdCraftFor(st,rc,R);
+  const st=mkStock(R),rc=I.recipe;rdCraftFor(st,rc,R);rdSupply(R,rc,m);
   if(haveIn(rc,[st])){takeFrom(rc,[st]);inv.addAll(P.proto=P.proto||{},rc);P.got=1;if(P.mj){try{const j=mfjAll().find(x=>x.id===P.mj);if(j)j.st='done'}catch(e){}}P.mj=null;P.mjAt=0;P.stage='trials';P.until=S.T+rnd(...RD.trial)}
   else if(parked)P.mjT=S.T+600}}
 {const o=strategicTick;strategicTick=function(){const r=o.apply(this,arguments);try{if(S&&!S.training)rdUnstick()}catch(e){console.error(e)}return r}}
