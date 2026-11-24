@@ -107,12 +107,14 @@ function pfFly(dt){const p=W&&W.player,P=S.player;if(!p||!pfIn(p)||P.docked||W.d
   // the engine: spools toward the throttle; a jet is short of push until it's moving
   const want=keys.KeyS?0:p.boosting?1.6*(C.boost||1):p.thrusting?1:.45;p.pfSpool=p.pfSpool==null?want:p.pfSpool+(want-p.pfSpool)*Math.min(1,dt*(want>p.pfSpool?.6:.9));
   const acc=(p.st.thrust||150)*.12*H.thr,push=p.pfSpool*(.55+.45*Math.min(1,v/(top*.55)));
-  let a=acc*(push*1.04-v/top)*1.7;a-=PF.G*fy*(fy>0?.95:.9);a-=Math.abs(PF_PITCH)*auth*v*.045;v=clamp(v+a*dt,8,top*(p.boosting?1.95*(C.boost||1):1.25));p.pfSpd=v;
+  let a=acc*(push*1.04-v/top)*1.7;a-=PF.G*fy*(fy>0?.65:.8);a-=Math.abs(PF_PITCH)*auth*v*.025;v=clamp(v+a*dt,8,top*(p.boosting?1.95*(C.boost||1):1.25));p.pfSpd=v;
   // a banked ship slices round toward the low wing; a stalled nose drops
   if(Math.abs(bank)>.03&&Math.abs(fy)<.95){qMul(qAxis(0,1,0,-Math.sin(bank)*A.bank*auth*dt,_pfa),p.q,p.q)}
-  // hands off the pitch, she holds her flight path level (as a pilot pulls through a banked turn)
-  if(v>=stall&&Math.abs(PF_PITCH)<.06&&Math.abs(fy)<.6){const ax=fz,az=-fx,al=hyp(ax,az);if(al>.01)qMul(qAxis(ax/al,0,az/al,fy*1.3*dt,_pfa),p.q,p.q)}
-  if(v<stall&&fy>-.9){const k=Math.min(.5,(1-v/stall)*1.4*dt),ax=fz,az=-fx,al=hyp(ax,az);if(al>.01)qMul(qAxis(ax/al,0,az/al,k,_pfa),p.q,p.q);if(v<stall*.8&&W.t-(W.pfSt||0)>8&&pfAgl(p)>60){W.pfSt=W.t;flash('Stall! Lower the nose and add throttle.',true)}}
+  // hands off the pitch and nearly level, she settles to level flight (as a pilot pulls through a banked turn). A climb or a
+  // dive held hands-off stays a climb or a dive: the trim used to pull every climb under 35 degrees back toward level, which
+  // fought a pilot holding a climb (user, 23 Nov: "climbing the controls are fighting me"); it fades in smoothly now
+  {const hf=clamp(1-Math.abs(PF_PITCH)/.08,0,1)*clamp(1-Math.abs(fy)/.14,0,1);if(v>=stall&&hf>0){const ax=fz,az=-fx,al=hyp(ax,az);if(al>.01)qMul(qAxis(ax/al,0,az/al,fy*.8*hf*dt,_pfa),p.q,p.q)}}
+  if(v<stall&&fy>-.9){const k=Math.min(.25,(1-v/stall)*.8*dt),ax=fz,az=-fx,al=hyp(ax,az);if(al>.01)qMul(qAxis(ax/al,0,az/al,k,_pfa),p.q,p.q);if(v<stall*.8&&W.t-(W.pfSt||0)>8&&pfAgl(p)>60){W.pfSt=W.t;flash('Stall! Lower the nose and add throttle.',true)}}
   qNorm(p.q);qRot(p.q,0,0,1,_f);
   // velocity along the nose, plus a sink when below the stall
   const sink=v<stall?(stall-v)*.9:0;p.vx=_f.x*v;p.vy=_f.y*v-sink;p.vz=_f.z*v}

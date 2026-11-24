@@ -36,7 +36,7 @@ async def main():
     print('  ledger',await ev(LED))
     await ev("""(()=>{const e=W.player,c=coOf(W.sid),q=coPos(c);e.landed=null;e.x=q.x+900;e.z=q.z+500;e.y=q.y+380;faceInstant(e,-900,-300,-500);e.vx=e.vy=e.vz=0;e.pfSpd=0;return 1})()""")
     await W(.5);await pg.screenshot(path=OUT+'/co_outpost.png')
-    print('  dock',await ev("""(()=>{const e=W.player,c=coOf(W.sid),q=coPos(c);e.x=q.x+200;e.y=q.y+150;e.z=q.z;e.vx=e.vy=e.vz=0;const ok=tryDock();return JSON.stringify({ok,docked:S.player.docked,ctx:dockCtx().kind})})()"""))
+    print('  dock',await ev("""(()=>{const e=W.player,c=coOf(W.sid),q=coPos(c);e.x=q.x+200;e.y=q.y+150;e.z=q.z;e.vx=e.vy=e.vz=0;const ok=tryDock();if(W.coAnim){const A=W.coAnim;A.t=A.dur;coAnimStep(A,W.player,.016);A.hold=W.t-1;coAnimStep(A,W.player,.016)}return JSON.stringify({ok,docked:S.player.docked,ctx:dockCtx().kind})})()"""))
     await W(.5);await pg.screenshot(path=OUT+'/co_dock.png')
     print('  route from vault',await ev("""(()=>{const P=S.player,L=coSources();if(!L.length)return 'no sources';const src=L[0];devLedger(()=>{const st=coSrcStore(src);inv.add(st,'food',60);inv.add(st,'plate',30)});dockAction('col','src:'+src);dockAction('col','hrs:6');return JSON.stringify({src,route:coOf(W.sid).route,msg:dockErr})})()"""))
     await ev("(()=>{undock();return 1})()")
@@ -47,7 +47,7 @@ async def main():
     # sell supplies to a power's colony
     ai=await ev("(S.cols.find(c=>c.owner!=='player')||{}).sid")
     print('to',ai,await ev(GO+f"('{ai}','bulker')"))
-    print('  sell food',await ev("""(()=>{const P=S.player,c=coOf(W.sid),q=coPos(c);P.stand[c.owner]=10;devLedger(()=>{P.cargo={};inv.add(P.cargo,'food',20)});const e=W.player;e.x=q.x+150;e.y=q.y+100;e.z=q.z;e.vx=e.vy=e.vz=0;e.landed=null;const ok=tryDock();const cr=P.credits,price=coPrice(c,'food');dockAction('col','sell:food');return JSON.stringify({ok,price,got:P.credits-cr,left:P.cargo.food||0,msg:dockErr})})()"""))
+    print('  sell food',await ev("""(()=>{const P=S.player,c=coOf(W.sid),q=coPos(c);P.stand[c.owner]=10;devLedger(()=>{P.cargo={};inv.add(P.cargo,'food',20)});const e=W.player;e.x=q.x+150;e.y=q.y+100;e.z=q.z;e.vx=e.vy=e.vz=0;e.landed=null;const ok=tryDock();if(W.coAnim){const A=W.coAnim;A.t=A.dur;coAnimStep(A,W.player,.016);A.hold=W.t-1;coAnimStep(A,W.player,.016)}const cr=P.credits,price=coPrice(c,'food');dockAction('col','sell:food');return JSON.stringify({ok,price,got:P.credits-cr,left:P.cargo.food||0,msg:dockErr})})()"""))
     await W(.4);await pg.screenshot(path=OUT+'/co_ai_dock.png')
     print('  ledger',await ev(LED))
     await ev("(()=>{undock();const e=W.player,c=coOf(W.sid),q=coPos(c);e.x=q.x+1100;e.z=q.z+700;e.y=q.y+500;faceInstant(e,-1100,-400,-700);e.vx=e.vy=e.vz=0;e.pfSpd=0;return 1})()")

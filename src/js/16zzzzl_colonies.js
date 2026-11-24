@@ -25,7 +25,7 @@
 const CO={st:['Outpost','Town','City','Metropolis'],floor:[1,5,25,80],cap:[5,25,80,200],
   need:{food:.6,plate:.15,med:.1,fcell:.05,pcell:.02,catal:.02},needAt:{food:0,plate:0,med:1,fcell:2,pcell:3,catal:3},
   grow:.2,shrink:.08,up:1800,down:1800,short:1800,farm:.9,out:1,tax:6,aiHrs:2,aiFill:6,routeHrs:6,
-  bioCap:{jungle:9000,ocean:7000},bioRe:30,reK:[1,.75,.5,.25,.1],dockR:700,aiMax:2,
+  bioCap:{jungle:9000,ocean:7000},bioRe:30,reK:[1,.75,.5,.25,.1],dockR:2500,aiMax:2,
   seedFac:{food:60,med:30},seedFp:{food:120,med:20}};
 const CO_SPEC={rock:['fe','cu','ir'],jungle:['cu','nu','ir'],ocean:['ir','xc'],ice:['xc','ir','au']};
 function coH(){return 10/3600}
@@ -39,8 +39,8 @@ function coPop(c){return c.pop>=10?Math.round(c.pop)+'k':c.pop.toFixed(1)+'k'}
 function coSide(o){return o==='player'?sideNorm('player'):o}
 function coBlocked(c){const R=S.stations[c.sid];return!!(R&&R.owner&&R.owner!=='neutral'&&hostile(coSide(c.owner),R.owner)&&R.owner!==coSide(c.owner))}
 // where a colony stands: chosen once per planet, 2.5–4.5 km out from under the ring
-function coSpot(sid){const r=prRng(prHash('co'+sid)),a=r()*TAU,d=2500+r()*2000;return{x:Math.round(Math.cos(a)*d),z:Math.round(Math.sin(a)*d)}}
-function coPos(c){let h=0;try{h=pfH(c.sid,c.x,c.z)}catch(e){}if(pfGas(c.sid))h=Math.max(h,0)+40;else if(PLANETS[c.sid].type==='ocean')h=Math.max(h,0);return{x:c.x,y:PF.Y+h,z:c.z}}
+function coSpot(sid){const r=prRng(prHash('co'+sid)),a=r()*TAU,d=600+r()*1000;return{x:Math.round(Math.cos(a)*d),z:Math.round(Math.sin(a)*d)}}
+function coPos(c){const P=coPad(c);if(P)return P;let h=0;try{h=pfH(c.sid,c.x,c.z)}catch(e){}if(pfGas(c.sid))h=Math.max(h,0)+40;else if(PLANETS[c.sid].type==='ocean')h=Math.max(h,0);return{x:c.x,y:PF.Y+h,z:c.z}}
 const CO_NAMES=['Landing','Haven','Reach','Hold','Harbour','Rest','Crossing','Rise'];
 function coMake(owner,sid,pop,stage,store,x,z){const sp=x==null?coSpot(sid):{x,z},r=prRng(prHash('cn'+sid));
   const c={id:S.colN=(S.colN||1)+1,sid,owner,name:`${PLANETS[sid].name} ${CO_NAMES[Math.floor(r()*CO_NAMES.length)]}`,pop,stage,store:store||{},kit:{colkit:1},acc:{},unrest:0,okT:0,shortT:0,lowT:0,t0:S.T,x:sp.x,z:sp.z,route:null,tax:0};
@@ -118,14 +118,15 @@ function coNear(){const p=W&&W.player;if(!p||!pfIn(p)||!pfSurf(W.sid))return nul
 {const o=tryDock;tryDock=function(){try{if(!(W&&W.docking)){const ch=dockChoice();if(ch&&ch.k==='col')return coDock(ch.e)}}catch(e){console.error(e)}return o.apply(this,arguments)}}
 function coDock(c){const P=S.player,p=W.player;if(NET.cl){flash('Colonies are run from the host\'s game.',true);return false}if(hyp(p.vx,p.vy,p.vz)>260){flash('Too fast for the colony\'s pad. Slow below 260 m/s.',true);return false}
   if(c.owner!=='player'&&hostile('player',c.owner)){flash(`${c.name} won't let a hostile ship land.`,true);return false}
-  if(p.stealth){p.stealth=false;p.masked=false;p.maskR=0}if(p.landed)p.landed=null;recallPlayerDrones();W.tgt=null;const q=coPos(c);p.x=q.x;p.y=q.y+60;p.z=q.z;p.vx=p.vy=p.vz=0;
-  P.docked='col';P.colId=c.id;SFX.clunk&&SFX.clunk();openDock('home');return true}
+  if(p.stealth){p.stealth=false;p.masked=false;p.maskR=0}if(p.landed)p.landed=null;recallPlayerDrones();W.tgt=null;coLandStart(c);return true}
+function coDockNow(c){const P=S.player,p=W.player;const q=coPos(c);p.x=q.x;p.y=q.y+(p.st.radius||12)+2;p.z=q.z;p.vx=p.vy=p.vz=0;
+  P.docked='col';P.colId=c.id;SFX.clunk&&SFX.clunk();openDock('home')}
 {const o=dockCtx;dockCtx=function(){const P=S.player;if(P.docked!=='col')return o.apply(this,arguments);const c=coById(P.colId);
   if(!c)return{kind:'col',name:'Lost colony',sub:'',owner:'neutral',market:null,wallet:null,fee:false,forge:false,fab:false,storage:{},storageName:'Store',hulls:false,contracts:false,fortify:false,works:false,col:null};
   const mine=c.owner==='player';return{kind:'col',name:c.name,sub:`${mine?'Your colony':sideName(c.owner)+' colony'} · ${coStage(c)} of ${coPop(c)} · ${PLANETS[c.sid].name}`,owner:c.owner,market:null,wallet:null,fee:false,forge:false,fab:false,storage:c.store,storageName:mine?'Colony store':'Colony store (theirs)',hulls:false,contracts:false,fortify:false,works:false,col:c,colMine:mine}}}
 {const o=undock;undock=function(){const P=S.player;if(P.docked!=='col')return o.apply(this,arguments);const c=coById(P.colId);P.docked=null;P.colId=null;$('dock').hidden=true;const p=W.player;p.alive=true;
-  const q=c?coPos(c):{x:p.x,y:p.y,z:p.z},a=Math.random()*TAU,cx=Math.cos(a),cz=Math.sin(a),sp=(pfAero(p.cls,p.st).stall||80)*1.5;p.x=q.x+cx*200;p.y=q.y+300;p.z=q.z+cz*200;faceInstant(p,cx,.05,cz);p.pfSpd=sp;p.vx=cx*sp;p.vy=0;p.vz=cz*sp;
-  setTimeout(launchPlayerDrones,0);cam.snap=true;save()}}
+  if(c)coTakeoffStart(c);else{p.y+=300;p.pfSpd=(pfAero(p.cls,p.st).stall||80)*1.5}
+  setTimeout(launchPlayerDrones,0);save()}}
 {const o=mpDockedNow;mpDockedNow=function(P){return P&&P.docked==='col'?true:o.apply(this,arguments)}}
 // what a foreign colony pays for its needs: base value, up to 2.5x when it's running out
 function coPrice(c,k){const hr=coHours(c,k);return Math.ceil(baseValue(k)*(1.3+1.2*clamp(1-hr/CO.aiFill,0,1)))}
@@ -150,21 +151,9 @@ function coAct(a){const P=S.player,c=coById(P.colId);if(!c)return;const[k,v]=[a.
   if(c.owner!=='player')return;if(k==='src'){c.route=c.route||{hrs:CO.routeHrs};c.route.src=v;c.route.st='set';dockErr=`✓ Supply route from ${coSrcName(v)}.`;return}
   if(k==='hrs'&&c.route){c.route.hrs=+v;return}if(k==='off'){c.route=null;dockErr='Supply route stopped.'}}
 {const o=renderDock;renderDock=function(){const r=o.apply(this,arguments);try{if(S.player.docked==='col'&&dockTab==='storage'){const c=coById(S.player.colId),n=document.querySelector('#dock .note');if(n&&c)n.textContent=c.owner==='player'?`${c.name}'s store: the colony eats from it and puts its output in it. Hold space: ${W.player.st.cargo-invMass(S.player.cargo)} t free.`:`${c.name}'s store belongs to ${sideName(c.owner)}.`}}catch(e){}return r}}
-// ---- on screen: the colony grows with its stage
-function coMesh(stage,gas,fac){const key='col'+stage+(gas?'g':'s')+fac;if(MESH[key])return MESH[key];const g=new GB(),r=prRng(prHash(key)),H=[.46,.47,.5],D=[.24,.25,.28],L=[.58,.6,.63],W2=[1,.86,.58],fc=rgb(sideCol(fac)||'#8c91a5');
-  const n=[8,18,32,52][stage],R=[110,220,340,480][stage];
-  if(gas){g.set(0,0,0);g.cyl(R+40,R+20,16,28,D,0);g.set(0,10,0);g.cyl(R+10,R+10,4,28,H,0);for(let i=0;i<4+stage*2;i++){const a=i/(4+stage*2)*TAU;g.set(Math.cos(a)*(R+60),70,Math.sin(a)*(R+60));g.sphere(30+stage*4,8,12,i%2?L:fc,0);g.set(Math.cos(a)*(R+40),36,Math.sin(a)*(R+40));g.box(3,50,3,D)}}
-  else{g.set(0,3,0);g.cyl(R+30,R+40,6,28,D,0)}
-  g.set(0,12,0);g.cyl(36,36,4,16,fc,.25);g.set(0,14.5,0);g.box(40,1,4,W2,1);
-  for(let i=0;i<n;i++){const a=r()*TAU,d=60+r()*R,x=Math.cos(a)*d,z=Math.sin(a)*d;if(hyp(x,z)<50)continue;const hgt=12+r()*(18+stage*26)*(1-d/R*.6),w=14+r()*18;
-    if(r()<.25){g.set(x,6+(gas?8:0),z);g.sphere(w*.8,6,10,L,0)}else{g.set(x,hgt/2+(gas?8:0),z,qAxis(0,1,0,r()*TAU,q0()));g.box(w,hgt,w*(.6+r()*.6),r()<.5?H:L,0,1);
-      for(let j=0;j<Math.min(4,Math.floor(hgt/14));j++){g.set(x,10+j*14+(gas?8:0),z,qAxis(0,1,0,0,q0()));g.box(w+.6,1.6,w*.5,W2,.9)}}}
-  if(stage>=2){g.set(R*.4,0,-R*.3);g.T=null;g.set(R*.4,60+stage*20,-R*.3);g.cyl(10,6,120+stage*40,10,H,0);g.set(R*.4,130+stage*40,-R*.3);g.box(8,8,8,W2,1)}
-  return MESH[key]=g.upload()}
-{const o=pfScene;pfScene=function(){const r=o.apply(this,arguments);try{if(W&&pfSurf(W.sid)&&cam.y<PF.Y/2){const c=coOf(W.sid);if(c){const q=coPos(c);if(inView(q.x,q.y,q.z,700)){useMesh();mModel(MM,q.x,q.y,q.z,qAxis(0,1,0,(c.id*.9)%TAU+(pfGas(c.sid)?W.t*.01:0),_coq),1,1,1);drawMesh(coMesh(c.stage,pfGas(c.sid),c.owner),MM)}}}}catch(e){console.error(e)}return r}}
-const _coq={x:0,y:0,z:0,w:1};
+// ---- on screen: 16zzzzlb_colonyart.js (the city, its traffic, landing and take-off)
 {const o=pfHud;pfHud=function(){const r=o.apply(this,arguments);try{const c0=octx,p=W&&W.player;if(!p||S.player.docked||W.dead||!pfIn(p)||!pfSurf(W.sid))return r;const c=coOf(W.sid);if(!c)return r;const q=coPos(c);c0.save();
-  prMark(c0,q.x,q.y+120,q.z,c.owner==='player'?'rgba(127,227,160,.95)':'rgba(236,228,207,.9)',`${c.name} · ${coStage(c)} ${coPop(c)}`,11);
+  prMark(c0,q.x,q.y+coTop(c)+80,q.z,c.owner==='player'?'rgba(127,227,160,.95)':'rgba(236,228,207,.9)',`${c.name} · ${coStage(c)} ${coPop(c)}`,11);
   if(coNear()){c0.font='600 12px "JetBrains Mono",monospace';c0.textAlign='left';c0.fillStyle='rgba(236,228,207,.9)';c0.fillText(`${kb('act')}: dock at ${c.name}`,VW/2+150,VH/2+94)}c0.restore()}catch(e){console.error(e)}return r}}
 {const o=renderMapSide;renderMapSide=function(){const r=o.apply(this,arguments);try{const c=PLANETS[mapSel]&&coOf(mapSel),el=$('mapSide');if(c&&el){const t=`Colony: ${c.name} (${c.owner==='player'?'yours':sideName(c.owner)}) · ${coStage(c)} of ${coPop(c)}${coBlocked(c)?' · blockaded':''}`;
   const nt=[...el.querySelectorAll('.note')].find(n=>/^Planet:/.test(n.textContent));if(nt)nt.insertAdjacentHTML('afterend',`<div class="note" style="margin:0 0 8px">${esc(t)}</div>`)}}catch(e){}return r}}
@@ -172,5 +161,5 @@ const _coq={x:0,y:0,z:0,w:1};
 {const o=factionIndustry;factionIndustry=function(f){const r=o.apply(this,arguments);try{if(FAC_IDS.includes(f)&&S.colV)craftAbstract(S.econ.stock[f],'med',1,30)}catch(e){console.error(e)}return r}}
 {const o=neutralIndustry;neutralIndustry=function(){const r=o.apply(this,arguments);try{if(S.colV)for(const st of fpStores())craftAbstract(st,'med',1,12)}catch(e){console.error(e)}return r}}
 // docked at a rig or a colony: the camera circles it, on the surface (not the system's outpost out in space)
-{const o=updateCamera;updateCamera=function(dt){const P=S&&S.player;if(P&&W&&(P.docked==='rig'||P.docked==='col')){const R=P.docked==='rig'?prRig(P.rigId):coById(P.colId);if(R){const q=P.docked==='rig'?prRigPos(R):coPos(R),k=P.docked==='rig'?260:Math.max(500,[260,460,700,950][R.stage]),a=W.t*.12;
+{const o=updateCamera;updateCamera=function(dt){const P=S&&S.player;if(P&&W&&(P.docked==='rig'||P.docked==='col')){const R=P.docked==='rig'?prRig(P.rigId):coById(P.colId);if(R){const q=P.docked==='rig'?prRigPos(R):coPos(R),k=P.docked==='rig'?260:[420,600,800,1000][R.stage],a=W.t*.12;
   cam.x=q.x+Math.cos(a)*k;cam.y=q.y+k*.45;cam.z=q.z+Math.sin(a)*k;qLook(q.x-cam.x,q.y-cam.y,q.z-cam.z,0,1,0,cam.q);return}}return o.apply(this,arguments)}}

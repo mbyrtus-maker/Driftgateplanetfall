@@ -135,5 +135,6 @@ js/16zzzzj_planets.js
 js/16zzzzk_planetres.js
 js/16zzzzkb_rigart.js
 js/16zzzzl_colonies.js
+js/16zzzzlb_colonyart.js
 js/17_main.js
 end.html
