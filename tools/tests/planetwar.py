@@ -23,7 +23,7 @@ async def main():
     # a siege: another power takes the station of Calder's system (Halcyon's colony)
     att=await ev("""(()=>{const c=coOf('hp'),f=FAC_IDS.find(f=>f!==c.owner);S.rel=S.rel||{};(S.rel[f]=S.rel[f]||{})[c.owner]=-100;(S.rel[c.owner]=S.rel[c.owner]||{})[f]=-100;const R=S.stations.hp;window._R0=R&&R.owner;if(R)R.owner=f;S.trp[f]=30;S.pw.hp&&(S.pw.hp.cool=0);c.unrest=0;return f})()""")
     print('siege by',att)
-    for k in range(14):
+    for k in range(20):
       await ev("(()=>{for(let i=0;i<30;i++){S.T+=10;strategicTick()}return 1})()")
       r=json.loads(await ev(WAR+"('hp')"))
       print(' ',k*5,'min',json.dumps({x:r[x] for x in ['own','pop','hp','dark','holder','war']}))

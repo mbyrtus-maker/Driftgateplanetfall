@@ -22,8 +22,8 @@
 //  - Grade 2 and up upgrades take gas components (01_core.js upgRecipe, 16h_loadout.js partUpg). A power whose stores hold no
 //    gas components fields only grade 1 ships, and its fleets burn components as they fly.
 const PR={dep:6,well:5,depAmt:[1500,3500],wellAmt:[4000,7000],bands:[[0,160],[160,330],[330,500]],bandN:['Upper','Middle','Deep'],
-  survR:1800,survAgl:600,sampR:300,probeR:2600,rigR:340,dockR:420,silo:300,ore:1.5,gas:2,fuel:1/3,plateEvery:12,
-  aiMax:2,aiHops:2,aiKnow:.1,aiBuild:.12,pay:{dep:350,well:450},raidP:.003,tierNeed:3,burn:.1,keep:{hy:24,plate:4},outMin:200,
+  survR:1800,survAgl:600,sampR:300,probeR:2600,rigR:340,dockR:420,silo:300,ore:.4,gas:.5,fuel:1/12,plateEvery:12,
+  aiMax:2,aiHops:2,aiKnow:.1,aiBuild:.12,pay:{dep:350,well:450},raidP:.003,aiFull:300,tierNeed:3,burn:.1,keep:{hy:24,plate:4},outMin:200,
   seedFac:{fcell:30,cpack:30,pcell:20,catal:6,fcore:2,hy:60,nt:60},seedUp:{fcell:10,cpack:12,pcell:6},seedFp:{fcell:10,cpack:10,pcell:8,catal:4,hy:40,nt:40,kr:20}};
 // what each world holds: ore by type, gas by band
 const PR_ORE={rock:{fe:4,cu:3,ir:2},jungle:{cu:3,ir:2,nu:2},ocean:{ir:3,xc:2,cu:1},ice:{ir:2,xc:3,au:1}};
@@ -86,6 +86,8 @@ function prRigWork(R){const s=prSiteOf(R);if(!s){R.st='site lost';return}const s
     else{const g=(si.hy||0)>=1?'hy':GASES.filter(x=>(si[x]||0)>=1).sort((a,b)=>si[b]-si[a])[0];if(g){burn(g);R.fa-=1}else{R.st='out of fuel (gas)';R.fa=1;return}}}
   R.pa=(R.pa||0)+1;if(R.pa>=PR.plateEvery){if((si.plate||0)>=1){burn('plate');R.pa=0;R.worn=0}else{R.worn=1;R.pa=PR.plateEvery}}
   const room=PR.silo-invMass(si);if(room<1){R.st='silo full';return}
+  // a power's rig idles while its warehouse is well stocked with what the rig makes (balance, 24 Nov: gas piled up by the thousand)
+  if(FAC_IDS.includes(R.owner)){const st=S.econ.stock[R.owner]||{},ks=s.m?Object.keys(s.m).filter(g=>s.m[g]>0):[s.k];if(ks.length&&ks.reduce((t,k)=>t+(st[k]||0),0)>=PR.aiFull*ks.length){R.st='idle: stores full';return}}
   R.acc=(R.acc||0)+(s.m?PR.gas:PR.ore)*(R.worn?.5:1);let n=Math.min(Math.floor(R.acc),Math.floor(room));R.acc-=Math.floor(R.acc);let got=0;
   while(n-->0){let k;if(s.m){const w={};for(const g in s.m)if(s.m[g]>0)w[g]=s.m[g];if(!Object.keys(w).length)break;k=wpick(w);s.m[k]--}else{if(s.amt<=0)break;k=s.k;s.amt--}inv.add(si,k,1);got++}
   R.st=prAmt(s)<=0?'site worked out':R.worn?'needs Alloy Plate (half rate)':got?'running':'idle'}
@@ -164,7 +166,7 @@ function prDock(R){const P=S.player,p=W.player;if(NET.cl){flash('Rigs are run fr
 {const o=mpDockedNow;mpDockedNow=function(P){return P&&P.docked==='rig'?true:o.apply(this,arguments)}}
 function prRigHtml(c,P){const R=c.rig;if(!R)return`<div class="empty">This rig is gone.</div>`;const s=prSiteOf(R),si=R.silo||{},mine=c.rigMine;
   let h=`<div class="rcard"><div class="rt"><span>${esc(prRigName(R))} · ${esc(PLANETS[R.sid].name)}</span><span class="rv">${esc(R.st||'running')}</span></div><div class="note" style="margin:6px 0">`;
-  h+=s?`${esc(prWhat(s))}: ${fmt(prAmt(s))} t left. `:'';h+=`Silo ${invMass(si)}/${PR.silo} t. Fuel: ${prSiteOf(R)&&prSiteOf(R).m?'the gas it pumps':`${GASES.reduce((a,g)=>a+(si[g]||0),0)} t of gas in the silo`} (one every 30 s, Hydrane first). Upkeep: ${si.plate||0} Alloy Plate (one every 2 min; without, half rate).`;
+  h+=s?`${esc(prWhat(s))}: ${fmt(prAmt(s))} t left. `:'';h+=`Silo ${invMass(si)}/${PR.silo} t. Fuel: ${prSiteOf(R)&&prSiteOf(R).m?'the gas it pumps':`${GASES.reduce((a,g)=>a+(si[g]||0),0)} t of gas in the silo`} (one every 2 min, Hydrane first). Upkeep: ${si.plate||0} Alloy Plate (one every 2 min; without, half rate).`;
   h+=`</div><div class="note" style="margin:0 0 6px">${mine?(prSiteOf(R)&&prSiteOf(R).m?'It runs on the gas it pumps. Store Alloy Plate in the silo for upkeep':'Store gas (Hydrane is best) and Alloy Plate in the silo to keep it running')+'; load the output into your hold (Storage).':'Not your rig. Taking from its silo, or sabotaging it, is an attack on '+esc(sideName(R.owner))+'.'}</div><div class="act">`;
   if(mine)h+=`<button class="btn sm" data-act="prig" data-arg="pack" ${invMass(si)>0||P.cls!=='bulker'?'disabled':''} title="Empty silo, Heavy Hauler with 180 t free">Pack up the rig</button>`;
   else h+=`<button class="btn sm" data-act="prig" data-arg="sab">Sabotage the rig</button>`;
@@ -221,11 +223,10 @@ function prRigCv(t){return/^(rig|rkit|rb):/.test(String(t&&t.key))}
 {const o=newGame;newGame=function(){const r=o.apply(this,arguments);try{if(S)S.gasR2=1}catch(e){}return r}}
 // the main stations' upgrade stock restocks gas components too, like plate, conduit and coil (user, 24 Nov)
 Object.assign(UPGS.cap,{fcell:10,cpack:12,pcell:6});Object.assign(UPGS.every,{fcell:150,cpack:130,pcell:240});
-// ---- grade 2 lines (user, 24 Nov): each maker's works also build its parts at grade 2 (the R&D graded items, *_g2: the grade 1
-// recipe plus the grade 2 upgrade, a Coolant Pack among it), up to two of each on sale. The graded items' recipes are taken
-// again here, late, from the final grade 1 recipes: later modules changed some of those (a laser's Flux Coil became an
-// Accumulator Cell), and a fitted graded maker part was being counted by the stale recipe (the ledger drifted)
+// ---- graded maker parts (R&D, 16zzza_rd.js): their recipes are taken again here, late, from the final grade 1 recipes (later
+// modules changed some of those: a laser's Flux Coil became an Accumulator Cell), so a fitted graded part is counted right
 for(const id in ITEMS){const G=ITEMS[id];if(!G||!G.base||!G.grade||!ITEMS[G.base])continue;const rc={...ITEMS[G.base].recipe};for(let t=2;t<=G.grade;t++)for(const[q,n]of Object.entries(partUpg(t)))rc[q]=(rc[q]||0)+n;G.recipe=rc;if(typeof COMP!=='undefined')delete COMP[id]}
-const MK_G2CAP=2;
-{const o=makersTick;makersTick=function(){const t0=S&&S.mkT;const r=o.apply(this,arguments);try{if(!S||S.T<(t0||0)||NET.cl||S.training||S.unb)return r;for(const m in MAKERS){const R=mkAtHome(m);if(!R)continue;const st=mkStock(R);
-  for(const k in MAKERS[m].parts){const id=`mp_${m}_${k}_g2`;if(!ITEMS[id]||(st[id]||0)>=MK_G2CAP)continue;const rc=ITEMS[id].recipe;if(haveIn(rc,[st])){takeFrom(rc,[st]);inv.add(st,id,1);break}}}}catch(e){console.error(e)}return r}}
+// R&D labs make their own basic components from ore in the host market when its shelves are short (balance, 24 Nov: colonies,
+// rigs and their convoys now draw on Alloy Plate and Conduit, the markets ran short, and half the makers' R&D projects stalled in
+// "materials" for hours; none reached grade 3 in twelve hours, where the build before planets had two)
+for(const k of['plate','wire','coil','vplate'])if(ITEMS[k])RD_CRAFT.add(k);

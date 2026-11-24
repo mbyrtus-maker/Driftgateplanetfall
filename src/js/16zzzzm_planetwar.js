@@ -24,8 +24,8 @@
 //    a number of ground targets. On the surface the enemy's AA batteries, armour and bunkers stand at the zones; each one
 //    destroyed costs that side a company there. AA batteries shoot back.
 //  - A planet system whose station and colony one side holds counts as one and a half systems toward that side's total.
-const PW={hp:[900,1600,2500,3600],dark:1200,storm:.4,siege:.009,regen:.004,zoneR:[.0,.35,.4,.45],gar:[3,4,6,8],tr:[0,1.5,3,5],trPop:.05,trCap:40,
-  rebU:.75,rebT:600,loss:.016,eat:{food:.6,med:.12},bombK:.3,cool:1800,maxT:6,spawnR:420,aaR:1700,aaDmg:16,buy:260,jobPay:340,stormN:2,deployR:700};
+const PW={hp:[900,1600,2500,3600],dark:1200,storm:.4,siege:.002,regen:.004,zoneR:[.0,.35,.4,.45],gar:[3,4,6,8],tr:[0,1.5,3,5],trPop:.05,trCap:40,
+  rebU:.75,rebT:600,loss:.005,eat:{food:.6,med:.12},bombK:.3,cool:1800,maxT:6,spawnR:420,aaR:1700,aaDmg:16,buy:260,jobPay:340,stormN:2,deployR:700};
 function pwOf(sid){if(!PLANETS[sid])return null;S.pw=S.pw||{};let w=S.pw[sid];if(!w){const c=coOf(sid),mx=PW.hp[c?c.stage:0];w=S.pw[sid]={hp:mx,max:mx,dark:0,holder:null,war:null,cool:0}}return w}
 function pwDark(sid){const w=S.pw&&S.pw[sid];return!!(w&&w.dark>S.T)}
 function pwSideName(s){return s==='rebels'?'the rebels':s==='player'?'you':sideName(s)}
@@ -49,7 +49,7 @@ function pwLand(c,w){const W2=w.war,A=W2.att;W2.tg=S.T;if(FAC_IDS.includes(A)){c
 function pwSup(st,need){let k=1;if((st.food||0)<1)k*=.5;if(need&&(st.med||0)<1)k*=.8;return k}
 function pwEat(st,acc,troops,key){for(const k of['food','med']){acc[k]=(acc[k]||0)+troops*PW.eat[k]*coH();const n=Math.floor(acc[k]);if(n>0){const g=Math.min(n,st[k]||0);if(g>0)coBurn(st,k,g);acc[k]-=n}}}
 function pwTick(c){const w=pwOf(c.sid);if(w.max!==PW.hp[c.stage]){const f=w.hp/w.max;w.max=PW.hp[c.stage];w.hp=w.max*f}const R=S.stations[c.sid];
-  if(!w.war){if(w.hp<w.max&&w.dark<=S.T)w.hp=Math.min(w.max,w.hp+w.max*PW.regen);if(w.dark&&w.dark<=S.T&&w.dark>0){w.dark=0;w.hp=Math.max(w.hp,w.max*.3);feed(`The gate of ${PLANETS[c.sid].name} is back online.`,'info')}
+  if(!w.war){if(w.hp<w.max&&w.dark<=S.T&&!(typeof crpBroodHolds==='function'&&crpBroodHolds(c.sid)))w.hp=Math.min(w.max,w.hp+w.max*PW.regen);if(w.dark&&w.dark<=S.T&&w.dark>0){w.dark=0;w.hp=Math.max(w.hp,w.max*.3);feed(`The gate of ${PLANETS[c.sid].name} is back online.`,'info')}
     if(w.cool>S.T)return;
     // rebellion
     if(c.unrest>=PW.rebU&&c.owner!=='neutral'){c.rebT=(c.rebT||0)+10;if(c.rebT>=PW.rebT){c.rebT=0;pwStart(c,'rebels','ground')}}else c.rebT=0;

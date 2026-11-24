@@ -623,7 +623,7 @@ table.t td.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white
             <div class="h3">Gases, deposits and rigs</div>
             <p>Five <b>gases</b> come only from the gas giants: Hydrane, Nitrel, Kryon, Solvene and Helion. They make the <b>gas components</b>: Fuel Cell (Hydrane), Coolant Pack (Nitrel), Plasma Cell (Kryon), Catalyst (Solvene) and Fusion Core (Helion). Every upgrade from grade 2 up takes one: drives and reactors a Fuel Cell, shield emitters a Plasma Cell, fire control, blast rigs and weapon parts a Coolant Pack; grades 4 and 5 add a Catalyst, grade 5 a Fusion Core. Each is made of its gas alone (3 Hydrane, 3 Nitrel, 2 Kryon, 2 Solvene, 2 Helion). The powers' stations start with enough for grade 2, and a main station's upgrade stock restocks Fuel Cells, Coolant Packs and Plasma Cells as it does plate. The makers' works also build their parts at grade 2. A power with no gas components left fields only grade 1 ships.</p>
             <p><b>Surveys are Scout work.</b> Fly a Scout below 600 m over a solid world and it picks up the ore deposits within about 2 km (marked on your HUD). Land within 300 m of one and press <kbd>F</kbd> for a core sample: its ore and tonnage. In a gas giant, dive into a band under the cloud tops (Upper 0–160 m, Middle 160–330 m, Deep 330–500 m: the deeper, the rarer the gas) and press <kbd>F</kbd> to launch a probe: it reads the wells of that band within 2.6 km. Sampled deposits and probed wells are <b>survey data</b>: any power's station buys the sites it doesn't know (Overview), and may then rig them itself.</p>
-            <p>A <b>Rig Kit</b> (180 t, a Heavy Hauler's load) claims a sampled deposit or probed well: land beside the deposit, or hold near the well's position over the cloud tops, and press <kbd>F</kbd>. A rig burns a tonne of gas every 30 seconds: a gas rig runs on what it pumps, an ore rig on gas you store in its silo (Hydrane first, any gas will do). Every 2 minutes it takes an Alloy Plate for upkeep (without plate it runs at half rate). It fills a 300 t silo. Fly close and press <kbd>E</kbd> to dock: store fuel and plate, load the output. Deposits and wells run out. Any rig can be raided or sabotaged by docking with it, and the Unbound raid rigs nobody is watching. The three powers run their own rigs at planets near home, supplied and emptied by convoy.</p>
+            <p>A <b>Rig Kit</b> (180 t, a Heavy Hauler's load) claims a sampled deposit or probed well: land beside the deposit, or hold near the well's position over the cloud tops, and press <kbd>F</kbd>. A rig burns a tonne of gas every 2 minutes: a gas rig runs on what it pumps, an ore rig on gas you store in its silo (Hydrane first, any gas will do). Every 2 minutes it takes an Alloy Plate for upkeep (without plate it runs at half rate). It fills a 300 t silo. Fly close and press <kbd>E</kbd> to dock: store fuel and plate, load the output. Deposits and wells run out. Any rig can be raided or sabotaged by docking with it, and the Unbound raid rigs nobody is watching. The three powers run their own rigs at planets near home, supplied and emptied by convoy.</p>
             <div class="h3">Colonies</div>
             <p>A planet can hold one <b>colony</b>. It grows through four stages: <b>Outpost</b> (1–5k people), <b>Town</b> (5–25k), <b>City</b> (25–80k) and <b>Metropolis</b> (80–200k). Every stage eats: Food and Alloy Plate from the start, Med Supplies from Town, Fuel Cells from City, Plasma Cells and Catalyst at a Metropolis. With every need in stock it grows; at the next stage's size and 30 minutes supplied, it moves up. Two needs short for half an hour and it shrinks, unrest rises, and it can drop a stage.</p>
             <p>Colonies pay their owner tax (through Compact trade, less with unrest) and fill their store with the planet's ore or gas; from City up they turn ore into Alloy Plate and Conduit. Jungle and ocean colonies farm <b>Food</b> from the local <b>Biomass</b>, which regrows fastest around small colonies and slowest around a Metropolis. <b>Med Supplies</b> are made from Solvene, Kryon and Conduit.</p>
@@ -18814,8 +18814,8 @@ function pfHudText(){try{$('hud').classList.toggle('pfs',!!(W&&W.player&&!S.play
 //  - Grade 2 and up upgrades take gas components (01_core.js upgRecipe, 16h_loadout.js partUpg). A power whose stores hold no
 //    gas components fields only grade 1 ships, and its fleets burn components as they fly.
 const PR={dep:6,well:5,depAmt:[1500,3500],wellAmt:[4000,7000],bands:[[0,160],[160,330],[330,500]],bandN:['Upper','Middle','Deep'],
-  survR:1800,survAgl:600,sampR:300,probeR:2600,rigR:340,dockR:420,silo:300,ore:1.5,gas:2,fuel:1/3,plateEvery:12,
-  aiMax:2,aiHops:2,aiKnow:.1,aiBuild:.12,pay:{dep:350,well:450},raidP:.003,tierNeed:3,burn:.1,keep:{hy:24,plate:4},outMin:200,
+  survR:1800,survAgl:600,sampR:300,probeR:2600,rigR:340,dockR:420,silo:300,ore:.4,gas:.5,fuel:1/12,plateEvery:12,
+  aiMax:2,aiHops:2,aiKnow:.1,aiBuild:.12,pay:{dep:350,well:450},raidP:.003,aiFull:300,tierNeed:3,burn:.1,keep:{hy:24,plate:4},outMin:200,
   seedFac:{fcell:30,cpack:30,pcell:20,catal:6,fcore:2,hy:60,nt:60},seedUp:{fcell:10,cpack:12,pcell:6},seedFp:{fcell:10,cpack:10,pcell:8,catal:4,hy:40,nt:40,kr:20}};
 // what each world holds: ore by type, gas by band
 const PR_ORE={rock:{fe:4,cu:3,ir:2},jungle:{cu:3,ir:2,nu:2},ocean:{ir:3,xc:2,cu:1},ice:{ir:2,xc:3,au:1}};
@@ -18878,6 +18878,8 @@ function prRigWork(R){const s=prSiteOf(R);if(!s){R.st='site lost';return}const s
     else{const g=(si.hy||0)>=1?'hy':GASES.filter(x=>(si[x]||0)>=1).sort((a,b)=>si[b]-si[a])[0];if(g){burn(g);R.fa-=1}else{R.st='out of fuel (gas)';R.fa=1;return}}}
   R.pa=(R.pa||0)+1;if(R.pa>=PR.plateEvery){if((si.plate||0)>=1){burn('plate');R.pa=0;R.worn=0}else{R.worn=1;R.pa=PR.plateEvery}}
   const room=PR.silo-invMass(si);if(room<1){R.st='silo full';return}
+  // a power's rig idles while its warehouse is well stocked with what the rig makes (balance, 24 Nov: gas piled up by the thousand)
+  if(FAC_IDS.includes(R.owner)){const st=S.econ.stock[R.owner]||{},ks=s.m?Object.keys(s.m).filter(g=>s.m[g]>0):[s.k];if(ks.length&&ks.reduce((t,k)=>t+(st[k]||0),0)>=PR.aiFull*ks.length){R.st='idle: stores full';return}}
   R.acc=(R.acc||0)+(s.m?PR.gas:PR.ore)*(R.worn?.5:1);let n=Math.min(Math.floor(R.acc),Math.floor(room));R.acc-=Math.floor(R.acc);let got=0;
   while(n-->0){let k;if(s.m){const w={};for(const g in s.m)if(s.m[g]>0)w[g]=s.m[g];if(!Object.keys(w).length)break;k=wpick(w);s.m[k]--}else{if(s.amt<=0)break;k=s.k;s.amt--}inv.add(si,k,1);got++}
   R.st=prAmt(s)<=0?'site worked out':R.worn?'needs Alloy Plate (half rate)':got?'running':'idle'}
@@ -18956,7 +18958,7 @@ function prDock(R){const P=S.player,p=W.player;if(NET.cl){flash('Rigs are run fr
 {const o=mpDockedNow;mpDockedNow=function(P){return P&&P.docked==='rig'?true:o.apply(this,arguments)}}
 function prRigHtml(c,P){const R=c.rig;if(!R)return`<div class="empty">This rig is gone.</div>`;const s=prSiteOf(R),si=R.silo||{},mine=c.rigMine;
   let h=`<div class="rcard"><div class="rt"><span>${esc(prRigName(R))} · ${esc(PLANETS[R.sid].name)}</span><span class="rv">${esc(R.st||'running')}</span></div><div class="note" style="margin:6px 0">`;
-  h+=s?`${esc(prWhat(s))}: ${fmt(prAmt(s))} t left. `:'';h+=`Silo ${invMass(si)}/${PR.silo} t. Fuel: ${prSiteOf(R)&&prSiteOf(R).m?'the gas it pumps':`${GASES.reduce((a,g)=>a+(si[g]||0),0)} t of gas in the silo`} (one every 30 s, Hydrane first). Upkeep: ${si.plate||0} Alloy Plate (one every 2 min; without, half rate).`;
+  h+=s?`${esc(prWhat(s))}: ${fmt(prAmt(s))} t left. `:'';h+=`Silo ${invMass(si)}/${PR.silo} t. Fuel: ${prSiteOf(R)&&prSiteOf(R).m?'the gas it pumps':`${GASES.reduce((a,g)=>a+(si[g]||0),0)} t of gas in the silo`} (one every 2 min, Hydrane first). Upkeep: ${si.plate||0} Alloy Plate (one every 2 min; without, half rate).`;
   h+=`</div><div class="note" style="margin:0 0 6px">${mine?(prSiteOf(R)&&prSiteOf(R).m?'It runs on the gas it pumps. Store Alloy Plate in the silo for upkeep':'Store gas (Hydrane is best) and Alloy Plate in the silo to keep it running')+'; load the output into your hold (Storage).':'Not your rig. Taking from its silo, or sabotaging it, is an attack on '+esc(sideName(R.owner))+'.'}</div><div class="act">`;
   if(mine)h+=`<button class="btn sm" data-act="prig" data-arg="pack" ${invMass(si)>0||P.cls!=='bulker'?'disabled':''} title="Empty silo, Heavy Hauler with 180 t free">Pack up the rig</button>`;
   else h+=`<button class="btn sm" data-act="prig" data-arg="sab">Sabotage the rig</button>`;
@@ -19013,14 +19015,13 @@ function prRigCv(t){return/^(rig|rkit|rb):/.test(String(t&&t.key))}
 {const o=newGame;newGame=function(){const r=o.apply(this,arguments);try{if(S)S.gasR2=1}catch(e){}return r}}
 // the main stations' upgrade stock restocks gas components too, like plate, conduit and coil (user, 24 Nov)
 Object.assign(UPGS.cap,{fcell:10,cpack:12,pcell:6});Object.assign(UPGS.every,{fcell:150,cpack:130,pcell:240});
-// ---- grade 2 lines (user, 24 Nov): each maker's works also build its parts at grade 2 (the R&D graded items, *_g2: the grade 1
-// recipe plus the grade 2 upgrade, a Coolant Pack among it), up to two of each on sale. The graded items' recipes are taken
-// again here, late, from the final grade 1 recipes: later modules changed some of those (a laser's Flux Coil became an
-// Accumulator Cell), and a fitted graded maker part was being counted by the stale recipe (the ledger drifted)
+// ---- graded maker parts (R&D, 16zzza_rd.js): their recipes are taken again here, late, from the final grade 1 recipes (later
+// modules changed some of those: a laser's Flux Coil became an Accumulator Cell), so a fitted graded part is counted right
 for(const id in ITEMS){const G=ITEMS[id];if(!G||!G.base||!G.grade||!ITEMS[G.base])continue;const rc={...ITEMS[G.base].recipe};for(let t=2;t<=G.grade;t++)for(const[q,n]of Object.entries(partUpg(t)))rc[q]=(rc[q]||0)+n;G.recipe=rc;if(typeof COMP!=='undefined')delete COMP[id]}
-const MK_G2CAP=2;
-{const o=makersTick;makersTick=function(){const t0=S&&S.mkT;const r=o.apply(this,arguments);try{if(!S||S.T<(t0||0)||NET.cl||S.training||S.unb)return r;for(const m in MAKERS){const R=mkAtHome(m);if(!R)continue;const st=mkStock(R);
-  for(const k in MAKERS[m].parts){const id=`mp_${m}_${k}_g2`;if(!ITEMS[id]||(st[id]||0)>=MK_G2CAP)continue;const rc=ITEMS[id].recipe;if(haveIn(rc,[st])){takeFrom(rc,[st]);inv.add(st,id,1);break}}}}catch(e){console.error(e)}return r}}
+// R&D labs make their own basic components from ore in the host market when its shelves are short (balance, 24 Nov: colonies,
+// rigs and their convoys now draw on Alloy Plate and Conduit, the markets ran short, and half the makers' R&D projects stalled in
+// "materials" for hours; none reached grade 3 in twelve hours, where the build before planets had two)
+for(const k of['plate','wire','coil','vplate'])if(ITEMS[k])RD_CRAFT.add(k);
 
 // ---- the rigs' looks: an ore platform on caisson legs (land or sea) and a gas platform under three lift bags
 // Replaces prRigMesh by assignment. Origin at the rig's base, y up, drawn at scale 1.6.
@@ -19838,8 +19839,8 @@ const PAD_TXT={port:'The spaceport: the colony\'s needs, its supply route and it
 //    a number of ground targets. On the surface the enemy's AA batteries, armour and bunkers stand at the zones; each one
 //    destroyed costs that side a company there. AA batteries shoot back.
 //  - A planet system whose station and colony one side holds counts as one and a half systems toward that side's total.
-const PW={hp:[900,1600,2500,3600],dark:1200,storm:.4,siege:.009,regen:.004,zoneR:[.0,.35,.4,.45],gar:[3,4,6,8],tr:[0,1.5,3,5],trPop:.05,trCap:40,
-  rebU:.75,rebT:600,loss:.016,eat:{food:.6,med:.12},bombK:.3,cool:1800,maxT:6,spawnR:420,aaR:1700,aaDmg:16,buy:260,jobPay:340,stormN:2,deployR:700};
+const PW={hp:[900,1600,2500,3600],dark:1200,storm:.4,siege:.002,regen:.004,zoneR:[.0,.35,.4,.45],gar:[3,4,6,8],tr:[0,1.5,3,5],trPop:.05,trCap:40,
+  rebU:.75,rebT:600,loss:.005,eat:{food:.6,med:.12},bombK:.3,cool:1800,maxT:6,spawnR:420,aaR:1700,aaDmg:16,buy:260,jobPay:340,stormN:2,deployR:700};
 function pwOf(sid){if(!PLANETS[sid])return null;S.pw=S.pw||{};let w=S.pw[sid];if(!w){const c=coOf(sid),mx=PW.hp[c?c.stage:0];w=S.pw[sid]={hp:mx,max:mx,dark:0,holder:null,war:null,cool:0}}return w}
 function pwDark(sid){const w=S.pw&&S.pw[sid];return!!(w&&w.dark>S.T)}
 function pwSideName(s){return s==='rebels'?'the rebels':s==='player'?'you':sideName(s)}
@@ -19863,7 +19864,7 @@ function pwLand(c,w){const W2=w.war,A=W2.att;W2.tg=S.T;if(FAC_IDS.includes(A)){c
 function pwSup(st,need){let k=1;if((st.food||0)<1)k*=.5;if(need&&(st.med||0)<1)k*=.8;return k}
 function pwEat(st,acc,troops,key){for(const k of['food','med']){acc[k]=(acc[k]||0)+troops*PW.eat[k]*coH();const n=Math.floor(acc[k]);if(n>0){const g=Math.min(n,st[k]||0);if(g>0)coBurn(st,k,g);acc[k]-=n}}}
 function pwTick(c){const w=pwOf(c.sid);if(w.max!==PW.hp[c.stage]){const f=w.hp/w.max;w.max=PW.hp[c.stage];w.hp=w.max*f}const R=S.stations[c.sid];
-  if(!w.war){if(w.hp<w.max&&w.dark<=S.T)w.hp=Math.min(w.max,w.hp+w.max*PW.regen);if(w.dark&&w.dark<=S.T&&w.dark>0){w.dark=0;w.hp=Math.max(w.hp,w.max*.3);feed(`The gate of ${PLANETS[c.sid].name} is back online.`,'info')}
+  if(!w.war){if(w.hp<w.max&&w.dark<=S.T&&!(typeof crpBroodHolds==='function'&&crpBroodHolds(c.sid)))w.hp=Math.min(w.max,w.hp+w.max*PW.regen);if(w.dark&&w.dark<=S.T&&w.dark>0){w.dark=0;w.hp=Math.max(w.hp,w.max*.3);feed(`The gate of ${PLANETS[c.sid].name} is back online.`,'info')}
     if(w.cool>S.T)return;
     // rebellion
     if(c.unrest>=PW.rebU&&c.owner!=='neutral'){c.rebT=(c.rebT||0)+10;if(c.rebT>=PW.rebT){c.rebT=0;pwStart(c,'rebels','ground')}}else c.rebT=0;
@@ -20087,7 +20088,7 @@ addEventListener('keydown',e=>{try{if(e.repeat||!S||!W||!W.player)return;const t
 //    gate is dark) to a planet with a colony, set down at least 2.5 km from the colony and press F.
 //  - A hidden market buys contraband and stolen goods and sells supplies; when the colony runs short it buys from the hidden
 //    market at two and a half times the price, which keeps a blockaded colony alive but drains its owner and raises unrest.
-const CRP={siege:.008,grow:.0005,jungle:2,wither:.0015,nestHp:420,nestK:.05,nests:14,reach:1.15,unrest:.006,meds:2,raze:.85,
+const CRP={siege:.006,grow:.0005,jungle:2,wither:.0015,nestHp:420,nestK:.05,nests:14,reach:1.15,unrest:.006,meds:2,raze:.85,
   hm:{pay:950,minD:2500,buy:2.5,dockR:420,stock:{food:30,med:12,fcell:6},refill:.15}};
 function crpOf(sid){const w=pwOf(sid);if(!w)return null;return w}
 function crpR(w){return Math.sqrt(Math.max(0,w.creep||0))*PF.HALF*1.25}

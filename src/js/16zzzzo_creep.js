@@ -18,7 +18,7 @@
 //    gate is dark) to a planet with a colony, set down at least 2.5 km from the colony and press F.
 //  - A hidden market buys contraband and stolen goods and sells supplies; when the colony runs short it buys from the hidden
 //    market at two and a half times the price, which keeps a blockaded colony alive but drains its owner and raises unrest.
-const CRP={siege:.008,grow:.0005,jungle:2,wither:.0015,nestHp:420,nestK:.05,nests:14,reach:1.15,unrest:.006,meds:2,raze:.85,
+const CRP={siege:.006,grow:.0005,jungle:2,wither:.0015,nestHp:420,nestK:.05,nests:14,reach:1.15,unrest:.006,meds:2,raze:.85,
   hm:{pay:950,minD:2500,buy:2.5,dockR:420,stock:{food:30,med:12,fcell:6},refill:.15}};
 function crpOf(sid){const w=pwOf(sid);if(!w)return null;return w}
 function crpR(w){return Math.sqrt(Math.max(0,w.creep||0))*PF.HALF*1.25}
