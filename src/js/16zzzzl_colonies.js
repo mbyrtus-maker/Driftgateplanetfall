@@ -173,7 +173,7 @@ c0.restore()}catch(e){console.error(e)}return r}}
 {const o=updateCamera;updateCamera=function(dt){const P=S&&S.player;if(P&&W&&(P.docked==='rig'||P.docked==='col')){const R=P.docked==='rig'?prRig(P.rigId):coById(P.colId);if(R){const q=P.docked==='rig'?prRigPos(R):coPos(R),k=P.docked==='rig'?260:[420,600,800,1000][R.stage],a=W.t*.12;
   cam.x=q.x+Math.cos(a)*k;cam.y=q.y+k*.45;cam.z=q.z+Math.sin(a)*k;qLook(q.x-cam.x,q.y-cam.y,q.z-cam.z,0,1,0,cam.q);return}}return o.apply(this,arguments)}}
 // the build menu (O in flight, or Comms → yourself) offers founding a colony, with what's missing if you can't yet
-function coFoundWhy(){const P=S.player,p=W&&W.player;if(!p)return'launch first';if(!((P.cargo.colkit||0)>0))return'needs a Colony Kit in your hold (190 t: a Heavy Hauler)';
+function coFoundWhy(){if(!S.player.decl)return'declare your company a faction first (own a Station, then Company → Overview or Allegiance: Declare a faction)';const P=S.player,p=W&&W.player;if(!p)return'launch first';if(!((P.cargo.colkit||0)>0))return'needs a Colony Kit in your hold (190 t: a Heavy Hauler)';
   if(P.cls!=='bulker')return'only a Heavy Hauler can carry a Colony Kit';if(!(pfIn(p)&&pfSurf(W.sid)))return'take it down through a planet\'s gate first';const sid=W.sid;
   if(coOf(sid))return`${PLANETS[sid].name} already has a colony`;const R=S.stations[sid];if(R&&R.owner&&R.owner!=='neutral'&&hostile(sideNorm('player'),R.owner))return`${sideName(R.owner)} holds this system`;
   const a=pfAgl(p);if(a>CO_FD.agl)return`come down below ${fmt(CO_FD.agl)} m over the ground`;if(!coFoundSite(p))return'no open ground ahead: fly further from the exit ring and the edge';return''}

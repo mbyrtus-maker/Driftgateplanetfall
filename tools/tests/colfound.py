@@ -17,16 +17,18 @@ async def main():
     sids=json.loads(sids)
     # 1. landed
     print('go',await ev(GO+f"('{sids[0]}','bulker')"));await kit()
+    print('undeclared',await ev("(()=>{delete S.player.decl;return coFoundWhy()})()"))
+    await ev("(()=>{S.player.decl={name:'Tester Combine',t:S.T};return 1})()")
     print('land+found',await ev("""(()=>{const e=W.player;e.x=3000;e.z=2600;e.y=PF.Y+pfH(W.sid,e.x,e.z)+e.st.radius+15;e.vx=e.vy=e.vz=0;e.landed=null;const c=landCandidate();c&&landOn(c.a);const r=prKey();return JSON.stringify({landed:!!e.landed,r})})()"""))
     await pg.wait_for_timeout(5000);print('after 5 s',await ev(st))
     print('lift',await ev("(()=>{const e=W.player;if(e.landed)liftOff();return 1})()"));await pg.wait_for_timeout(4000);print('after lift',await ev(st))
     # 2. from the air, hovering
     print('go2',await ev(GO+f"('{sids[1]}','bulker')"));await kit()
-    print('air found',await ev("""(()=>{const e=W.player;e.x=-3500;e.z=2800;e.y=PF.Y+pfH(W.sid,e.x,e.z)+700;e.vx=e.vy=e.vz=0;e.landed=null;e.pfSpd=0;const r=prKey();return JSON.stringify({r,col:!!coOf(W.sid)})})()"""))
+    print('air found',await ev("""(()=>{const e=W.player;e.x=-3500;e.z=2800;e.y=PF.Y+pfH(W.sid,e.x,e.z)+700;e.vx=e.vy=e.vz=0;e.landed=null;e.pfSpd=0;S.player.decl={name:'Tester Combine',t:S.T};const r=prKey();return JSON.stringify({r,col:!!coOf(W.sid)})})()"""))
     await pg.wait_for_timeout(4000);print('after 4 s',await ev(st))
     # 3. from the build menu, flying at speed high up
     print('go3',await ev(GO+f"('{sids[2]}','bulker')"));await kit()
-    print('menu found',await ev("""(()=>{const e=W.player;e.x=4000;e.z=-3000;e.y=PF.Y+pfH(W.sid,e.x,e.z)+2500;e.landed=null;const why=coFoundWhy();if(!why)cmDo('ctrcol');return JSON.stringify({why,col:!!coOf(W.sid)})})()"""))
+    print('menu found',await ev("""(()=>{const e=W.player;e.x=4000;e.z=-3000;e.y=PF.Y+pfH(W.sid,e.x,e.z)+2500;e.landed=null;S.player.decl={name:'Tester Combine',t:S.T};const why=coFoundWhy();if(!why)cmDo('ctrcol');return JSON.stringify({why,col:!!coOf(W.sid)})})()"""))
     await pg.wait_for_timeout(3000);print('after 3 s',await ev(st))
     print('ledger',await ev(LED));print('errors',errs[:5]);await b.close()
 asyncio.run(main())
