@@ -1,4 +1,4 @@
-# a new Depot of yours is off every strike list for 20 minutes (planned offensives and Brood surges), then back on
+# your first Depot (only the first) is off every strike list for 20 minutes (planned offensives and Brood surges), then back on
 import asyncio,os,json
 from playwright.async_api import async_playwright
 GAME='file://'+os.path.abspath(os.environ.get('DG_GAME',os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..','index.html')))
@@ -16,5 +16,7 @@ async def main():
     print('targeted now',await ev(share+f"('{sid}')"),'grace',await ev(f"Math.round(S.stations['{sid}'].grace-S.T)"))
     await ev(f"(()=>{{S.T=S.stations['{sid}'].grace+1;return 1}})()")
     print('targeted after 20 min',await ev(share+f"('{sid}')"))
+    sid2=await ev("""(()=>{const P=S.player,sid=SECTOR_DEFS.map(d=>d.id).filter(id=>!S.stations[id]&&canBuildIn(id,'player')&&!OUT_BY_SECTOR[id])[0];exitSector();P.sector=sid;P.docked=null;enterSector(sid);devLedger(()=>{P.cargo={kit_depot:1}});window._m=depFresh(P);return sid})()""")
+    print('second depot',await ev("_m"),'grace',await ev(f"S.stations['{sid2}'].grace||0"),'targeted',await ev(share+f"('{sid2}')"))
     print('errors',errs[:3]);await b.close()
 asyncio.run(main())

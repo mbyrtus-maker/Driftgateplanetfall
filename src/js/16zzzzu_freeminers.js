@@ -24,10 +24,13 @@ dmBuilt=function(P,before,srcs){const R=Object.values(S.stations).find(x=>dmOn(x
 // a power's new depot
 {const o=completeBuild;completeBuild=function(ev,src){const had=!!S.stations[ev.sector],r=o.apply(this,arguments);try{const R=S.stations[ev.sector];if(!had&&R&&FACTIONS[R.owner]&&R.kind==='depot')fmSeed(R,[src])}catch(e){console.error(e)}return r}}
 // ---- (user, 25 Nov 2026: "Why when I establish a depot do the unbound and brood head straight for it", then: "newly
-// established player depots get a grace period for 20 minutes") a Depot you found is off every side's strike list for
+// established player depots get a grace period for 20 minutes") your first Depot is off every side's strike list for
 // DGR.t seconds (planOffensive skips a station whose R.grace is still ahead). It was the Unbound's only legal target, and
 // one of the Brood's best, the moment it went up.
-const DGR={t:1200};
-{const o=depMake;depMake=function(){const R=o.apply(this,arguments);try{if(R)R.grace=S.T+DGR.t}catch(e){}return R}}
-{const o=depFresh;depFresh=function(P){const r=o.apply(this,arguments);return String(r).startsWith('✓')?r+` No strike will target it for ${Math.round(DGR.t/60)} minutes.`:r}}
-{const o=depFromLair;depFromLair=function(P,L){const r=o.apply(this,arguments);return String(r).startsWith('✓')?r+` No strike will target it for ${Math.round(DGR.t/60)} minutes.`:r}}
+const DGR={t:1200};let dgrNew=false;
+// (user, 25 Nov 2026: "Grace period only applies to 1st player created depot for that established player faction") once per
+// company: P.depGrace marks it used
+{const o=depMake;depMake=function(P){const R=o.apply(this,arguments);dgrNew=false;try{if(R&&P&&!P.depGrace){R.grace=S.T+DGR.t;P.depGrace=1;dgrNew=true}}catch(e){}return R}}
+function dgrMsg(r){const g=dgrNew;dgrNew=false;return String(r).startsWith('✓')&&g?r+` Your first Depot: no strike will target it for ${Math.round(DGR.t/60)} minutes.`:r}
+{const o=depFresh;depFresh=function(P){return dgrMsg(o.apply(this,arguments))}}
+{const o=depFromLair;depFromLair=function(P,L){return dgrMsg(o.apply(this,arguments))}}
