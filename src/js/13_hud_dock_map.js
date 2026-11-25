@@ -86,7 +86,7 @@ function holdFree(p,P){return Math.max(0,((p&&p.st&&p.st.cargo)||0)-invMass(P.ca
 function csellQuote(P){const r=shipRec(P),parts={};shipStrip(JSON.parse(JSON.stringify(r)),parts);const hull=START_HULLS.includes(r.cls)?0:Math.floor(hullPrice(r.cls)*TRADE_IN),up=Math.floor(invValue(parts)*TRADE_IN);return{hull,up,tot:hull+up,parts,bare:shipBare(P)}}
 // the station screen: five task tabs on one row (keys 1–5, always the same tab for the same number), each with a few views.
 // Docking lands on Overview: what you can do right now. A tab with nothing at this dock is hidden; a dot marks one to act on.
-const DOCK_TOP=[['home','Overview',['home','news']],['trade','Trade',['market','fence','trade','storage']],['jobs','Jobs',['jobs','bmjobs','hire','marks','wanted']],['ship','Ship',['black','ship','bay','upg','refit']],['station','Station',['fab','works','bjobs','bco','patron','outpost']],['allegiance','Allegiance',['allegiance']]];
+const DOCK_TOP=[['home','Overview',['home','news']],['trade','Trade',['market','fence','trade','storage']],['jobs','Jobs',['jobs','bmjobs','hire','marks','wanted']],['ship','Ship',['black','ship','bay','upg','refit']],['station','Station',['manage','fab','works','bjobs','bco','patron','outpost']],['allegiance','Allegiance',['allegiance']]];
 const dockTopOf=k=>(DOCK_TOP.find(g=>g[2].includes(k))||DOCK_TOP[0])[0];
 function dockTop(i){const T=DOCK_TOP[i];if(!T)return;const G=dockG.find(g=>g[0]===T[0]);if(!G)return;const m=dockSubMem[T[0]];dockTab=G[2].some(t=>t[0]===m)?m:G[2][0][0];dockErr='';renderDock()}
 // Control Markers sell for credits at your own faction's stations and depots (the treasury takes the money)
@@ -240,6 +240,7 @@ function renderDock(){
   if(!S.unb&&(!S.training||S.training.by))tabs.push(['allegiance','Allegiance']);
   // a guided pilot's first day has no Black market tabs (16zzzzf_guide.js)
   if(typeof gdHide==='function'&&gdHide('bm'))for(let i=tabs.length-1;i>=0;i--)if(tabs[i][0]==='bmjobs'||tabs[i][0]==='bmk')tabs.splice(i,1);
+  if(typeof dockTabsX==='function')dockTabsX(tabs,c,P);
   if(dockTab==='orders'||dockTab==='missions')dockTab='jobs';
   if(!tabs.some(t=>t[0]===dockTab))dockTab=tabs[0][0];
   {const G=DOCK_TOP.map(([g,n,ks],i)=>[g,n,ks.map(k=>tabs.find(t=>t[0]===k)).filter(Boolean),i+1]).filter(x=>x[2].length);dockG=G;const cur=G.find(x=>x[2].some(t=>t[0]===dockTab))||G[0];dockSubMem[cur[0]]=dockTab;const dots=dockDots(c,P,srcs);

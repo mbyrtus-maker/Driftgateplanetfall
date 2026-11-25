@@ -20,7 +20,7 @@ async def main():
       for(const sid of[a,c]){exitSector();P.sector=sid;P.docked=null;enterSector(sid);devLedger(()=>{P.cargo={frame:2}});depFresh(P)}
       const R=S.stations[a];devLedger(()=>{inv.addAll(R.stock,{keel:1,frame:4,seal:1,plate:60,coil:8})});dockAction('staup',a);window._A=a;window._C=c;
       S.events.push({id:S.nextId++,type:'offensive',att:'varkesh',st:c,stName:'x',sector:c,eta:S.T+60,force:{},n:3,tier:1,cls:[],stage:'inbound'});
-      $('company').hidden=false;coTab='holdings';renderCompany();return dockErr})()"""))
+      $('company').hidden=false;coTab='holdings';renderCompany();if(typeof coSec!=='undefined')coClick('sec','holdings');return dockErr})()"""))
     print('rows',await ev("[...document.querySelectorAll('#coBody .corow')].map(b=>b.innerText.replace(/\\n/g,' ')).join(' / ')"))
     print('alerts',await ev("[...document.querySelectorAll('#coBody .coalert')].map(b=>b.innerText.replace(/\\n/g,' ')).join(' / ')"))
     print('pick station',await ev("(()=>{coClick('cosel','D:'+_A);return $('coBody').querySelector('.codet').innerText.slice(0,120).replace(/\\n/g,' | ')})()"))
