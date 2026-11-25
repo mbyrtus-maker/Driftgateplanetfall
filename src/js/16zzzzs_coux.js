@@ -80,8 +80,8 @@ function uxHSubs(b){if(b.C||b.L)return[['status','Status'],['store',b.L?'Stash':
 function uxHolding(P){const B=uxBases(P);if(!coSel||!B.some(b=>b.key===coSel))coSel=B.length?B[0].key:null;
   let h=uxHoldList(P);const b=B.find(x=>x.key===coSel);
   h+=`<div class="codet">${b?uxBaseView(P,b,false):'<div class="note">Pick a base.</div>'}</div></div>`;return h}
-function uxBaseView(P,b,dock){const V=uxHSubs(b);if(!V.some(v=>v[0]===coHSub))coHSub='status';const s=coHSub;
-  let h=dock?'':`<div class="lab">${b.kind}</div><div class="ldname"><b>${esc(uxBaseName(b))}</b></div>`;h+=uxStrip(dock?[...V,['post','Post a job']]:V,s,'hsub');
+function uxBaseView(P,b,dock){const V=dock&&b.R?[...uxHSubs(b),['post','Post a job']]:uxHSubs(b);if(!V.some(v=>v[0]===coHSub))coHSub='status';const s=coHSub;
+  let h=dock?'':`<div class="lab">${b.kind}</div><div class="ldname"><b>${esc(uxBaseName(b))}</b></div>`;h+=uxStrip(V,s,'hsub');
   if(b.C){if(s==='store')return h+uxStoreHtml(b.C.store,'colony');return h+coHtml(b.C,P)}
   if(b.L){if(s==='store')return h+uxStoreHtml(b.L.stash,'stash',lairStash(b.L));return h+coDetail(P,b)}
   const R=b.R;
@@ -128,7 +128,10 @@ function uxCrews(P,R){const C=R.crew||[],t=coThreat(R),dv=devOf(R),g=C.filter(c=
   for(const c of C){const w=c.laid&&c.job!=='run'?['var(--danger)','laid up']:[c.job==='idle'?'var(--dim)':c.job==='run'?'#b07cff':'#7ad9a7',JB_WORD[c.job]||c.job];
     h+=`<div class="uxcrew"><div style="display:flex;gap:8px;align-items:center"><b style="flex:1">${esc(c.name)}</b>${coStat(w[0],w[1])}</div><div class="note" style="margin:2px 0 6px">${esc(CLASSES[c.cls].name)} · −${fmt(DEP.wage)} cr/h</div><div class="coopts">${['mine','haul','guard','idle'].map(j=>`<button class="${c.job===j?'on':''}" type="button" data-co="crewjob" data-arg="${R.sid}:${c.id}:${j}" ${j==='mine'&&!DEP.mine[c.cls]||j==='haul'&&!DEP.haul[c.cls]||c.job==='run'?'disabled':''}>${JB_WORD[j]}</button>`).join('')}<button type="button" data-co="crewfire" data-arg="${R.sid}:${c.id}">Let go</button></div></div>`}
   if(!C.length)h+='<div class="empty">No crews here yet.</div>';
-  h+=`<div class="act" style="justify-content:flex-start;margin-top:10px"><button class="btn sm pri" type="button" data-co="uxhire" data-arg="${R.sid}" ${C.length>=crewCap(R)?'disabled':''}>+ Hire a crew here</button>${C.length>=crewCap(R)?'<span class="note" style="margin:0 0 0 8px">berths full: build the Hangar module</span>':''}</div>`;
+  // (user, 25 Nov 2026: "Hire crew isn't going anywhere") hiring happens right here: one row per hull, its price and a Hire button
+  h+=`<div class="lab" style="margin-top:14px">Hire a crew here</div>`;
+  if(C.length>=crewCap(R))h+='<div class="note">Berths full: build the Hangar module, or let a crew go.</div>';
+  else h+=`<div class="note" style="margin:2px 0 6px">The hull is paid from your credits; wages come from the treasury.</div>`+CREW_HULLS.map(x=>{const ok=hullRatingOK(P,x),pr=Math.max(800,hullPrice(x));return`<div class="coln"><span style="flex:1">${esc(CLASSES[x].name)} <span class="mass">${DEP.mine[x]?'mines':''}${DEP.mine[x]&&DEP.haul[x]?' · ':''}${DEP.haul[x]?'hauls':''}${!DEP.mine[x]&&!DEP.haul[x]?'guards':''}${ok?'':' · needs a higher Rating'}</span></span><button class="btn sm" type="button" data-co="crewhire" data-arg="${R.sid}:${x}" ${ok&&P.credits>=pr?'':'disabled'}>Hire · ${fmt(pr)} cr</button></div>`}).join('');
   return h}
 // ---- the frame: five sections and a strip of views
 function uxStyle(){if($('uxCss'))return;const s=document.createElement('style');s.id='uxCss';s.textContent=`
@@ -158,7 +161,7 @@ function uxGo(arg){const[sec,...rest]=String(arg).split(':');coSec=sec;if(sec===
   if(act==='hsub'){coHSub=arg;renderCompany();return}
   if(act==='uxgo'){uxGo(arg);const el=$('company');if(el&&el.hidden){el.hidden=false;if($('map'))$('map').hidden=true}renderCompany();return}
   if(act==='uxmk'){if(arg==='clear'){uxMk.q='';uxMk.kind='all';uxMk.mode='trading'}else{const[k,v]=String(arg).split(':');uxMk[k]=v}renderCompany();return}
-  if(act==='uxhire'){coHire=arg;coPk.crews='hire';uxGo('jobs:crews');renderCompany();return}
+  if(act==='uxhire'){coHire=arg;coPk.crews='hire';coV.crews='all';uxGo('jobs:crews');const el=$('company');if(el&&el.hidden){el.hidden=false;if($('map'))$('map').hidden=true}renderCompany();return}
   if(act==='uxdev'){const[sid,k]=String(arg).split(':'),P=S.player;if(!(P.docked==='station'&&P.sector===sid)){coErr='Dock at that base to build modules.';renderCompany();return}
     if(NET.cl){netSend({t:'act',act:'dev',arg:k});coErr='Working…';renderCompany();return}dockAction('dev',k);coErr=dockErr;renderCompany();return}
   if(act==='tab'&&uxOn()){const m=UX_TAB2SEC[arg];if(m){if(arg==='economy'&&coSel&&coSel.startsWith('D:')){coSec='holdings';coHSub='market';coTab='holdings';coUxTab=coTab;renderCompany();return}

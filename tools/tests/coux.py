@@ -41,7 +41,7 @@ async def main():
     await ev("coClick('uxmk','clear')");await ev("coClick('uxmk','kind:comp')");await ev("coClick('uxmk','mode:all')");print('components',await ev("$('uxMkList').querySelectorAll('.uxmk').length"));await shot('base_market_filtered')
     print('mkset',await ev("(()=>{coClick('mkset',_A+':fe:sell:120');return JSON.stringify(S.stations[_A].sell)})()"))
     print('crew job',await ev("(()=>{coClick('hsub','crews');const b=document.querySelector('#coBody [data-co=crewjob][data-arg$=\":idle\"]');b.click();return S.stations[_A].crew.map(c=>c.job).join(',')})()"))
-    print('hire',await ev("(()=>{document.querySelector('#coBody [data-co=uxhire]').click();return coSec+' '+coPk.crews+' '+$('coBody').innerText.slice(0,60).replace(/\\n/g,' | ')})()"))
+    print('hire inline',await ev("(()=>{const n=S.stations[_A].crew.length;const b=document.querySelector('#coBody [data-co=crewhire]:not([disabled])');if(!b)return 'no hire button';b.click();return n+' -> '+S.stations[_A].crew.length+' '+$('coErr').textContent})()"))
     cols=await ev("uxCols(S.player).length");print('colonies',cols)
     if cols:
       await ev("coClick('uxgo','holdings:C:'+uxCols(S.player)[0].id+':status')");print('colony',await ev("$('coBody').querySelector('.codet').innerText.replace(/\\n/g,' | ').slice(0,160)"));await shot('base_colony')

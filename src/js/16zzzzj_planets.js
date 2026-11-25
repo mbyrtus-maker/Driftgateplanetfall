@@ -162,8 +162,10 @@ function pfGateScan(P){if(typeof pfBroodGate==='function'&&pfBroodGate(W.sid))re
   if(hostile('player',f))return{kind:'hostile',f};const L=contraFor(P,f);if(!L.length)return{kind:'clear',f};
   if(fitHas(P,'smask')){const g=fitUG(P,'smask'),see=clamp(.5-.12*(g-1)+.05*(factionTier(f)-1),.05,.85);if(Math.random()>see)return{kind:'masked',f}}
   return{kind:'contra',f,L}}
+// (user, 25 Nov 2026: "reduce planetary gate scan range its a little far out") was 3.2 km ahead / 3.3 km out / 1.6 km below
+const PF_SCN={ahead:1900,r:2000,surf:1100};
 function pfScanTick(){const p=W&&W.player;if(!p||W!==LW||S.player.docked||W.dead||!pfSurf(W.sid))return;const g=pfGeo(W.sid),pl=PLANETS[W.sid],P=S.player,inS=pfIn(p);let near=false;
-  if(inS){near=d3(p,g.sring)<1600&&pfSAx(g,p).al<0}else{const n=g.n,al=(p.x-g.ring.x)*n.x+(p.y-g.ring.y)*n.y+(p.z-g.ring.z)*n.z;near=al<0&&al>-3200&&d3(p,g.ring)<3300}
+  if(inS){near=d3(p,g.sring)<PF_SCN.surf&&pfSAx(g,p).al<0}else{const n=g.n,al=(p.x-g.ring.x)*n.x+(p.y-g.ring.y)*n.y+(p.z-g.ring.z)*n.z;near=al<0&&al>-PF_SCN.ahead&&d3(p,g.ring)<PF_SCN.r}
   if(!near){if(W.pfScan&&W.t-W.pfScan.t>30)W.pfScan=null;else if(W.pfScan)W.pfScan.away=1;return}
   if(W.pfScan&&W.pfScan.away&&W.t-W.pfScan.t>30)W.pfScan=null;const sp=hyp(p.vx,p.vy,p.vz),ok=pfBandOk(sp,p);
   if(!W.pfScan){const r=inS?{kind:'clear'}:pfGateScan(P),F=r.f?FACTIONS[r.f].short+' ':'',hn=hullName(P.faction,P.cls);W.pfScan={t:W.t,ok:null,res:r,deny:r.kind==='contra'||r.kind==='hostile'||r.kind==='brood'};
