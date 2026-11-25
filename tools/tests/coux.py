@@ -19,7 +19,7 @@ async def main():
     async def shot(n):await pg.wait_for_timeout(150);await pg.screenshot(path=f'{OUT}/{n}.png')
     print('setup',await ev("""(()=>{const P=S.player;undock();P.rp=5000;transfer('halcyon','player',20000);const ids=SECTOR_DEFS.map(d=>d.id).filter(id=>!S.stations[id]&&canBuildIn(id,'player')&&!OUT_BY_SECTOR[id]);const a=ids[0],c=ids[1];
       for(const sid of[a,c]){exitSector();P.sector=sid;P.docked=null;enterSector(sid);devLedger(()=>{P.cargo={frame:2}});depFresh(P)}
-      const R=S.stations[a];devLedger(()=>{inv.addAll(R.stock,{keel:1,frame:4,seal:1,plate:60,coil:8,fe:300,cu:120})});dockAction('staup',a);window._A=a;window._C=c;
+      const R=S.stations[a];devLedger(()=>{inv.addAll(R.stock,{keel:1,frame:4,seal:1,plate:60,coil:8,fe:300,cu:120})});dockAction('staup',a);for(const Q of Object.values(S.stations))if(Q.owner==='player')Q.recr=9;window._A=a;window._C=c;
       R.crew=[{id:S.nextId++,name:'Dorran Sorel',cls:'prospector',job:'mine',laid:false,hired:S.T},{id:S.nextId++,name:'Kessa Vahl',cls:'striker',job:'guard',laid:false,hired:S.T}].filter(x=>CLASSES[x.cls]);
       R.sell={fe:100};R.buy={plate:80};
       if(typeof coMake==='function'){const ps=Object.keys(PLANETS).find(s=>!coOf(s)&&PLANETS[s].type!=='gas');if(ps){const c=devLedger(()=>coMake('player',ps,3,0,{}));}}

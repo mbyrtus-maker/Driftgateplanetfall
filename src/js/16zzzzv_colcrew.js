@@ -90,3 +90,51 @@ function ccPostHtml(P,c){const F=pjForm,key=ccKey(c);if(!['supply','haul','guard
 {const o=dockTabsX;dockTabsX=function(tabs,c,P){const r=o.apply(this,arguments);try{if(c&&c.kind==='col'&&c.col&&ccMineOf(c.col,P)&&!tabs.some(t=>t[0]==='manage'))tabs.push(['manage','Manage'])}catch(e){}return r}}
 {const o=renderDock;renderDock=function(){const r=o.apply(this,arguments);try{const c=dockCtx();if(dockTab==='manage'&&c&&c.kind==='col'&&c.col&&ccMineOf(c.col,S.player)){uxStyle();const C=c.col,b={key:'C:'+C.id,C,kind:'Colony'};
     $('dBody').innerHTML=`<div id="dcoBody"><div style="display:flex;gap:8px;align-items:center;margin:0 0 8px"><span class="note" style="margin:0;flex:1">${esc(C.name)} · ${esc(coStage(C))} · ${coPop(C)} people · ${(C.crew||[]).length}/${CC.cap} crews</span><button class="btn sm" type="button" data-co="uxgo" data-arg="overview:summary">Company screen ›</button></div>${uxBaseView(S.player,b,true)}</div>`}}catch(e){console.error(e)}return r}}
+// ---- (user, 25 Nov 2026: "Colony guards should be stationed at the gate") a colony's crews fly in its system, at its
+// planetary gate (the ring stands for the colony in 16w_crews.js: guards circle it and fight what comes near; a guard shot
+// down is a crew lost). The live crew code is lent the colonies the same way as the job code.
+{const o=crewMine;crewMine=function(P){const f=o.apply(this,arguments);return R=>f(R)||!!(R&&R.kind==='colony'&&R.owner==='player'&&(R.pid||'me')===pkeyOf(P))}}
+{const o=crewSync;crewSync=function(){const a=arguments,t=this;return ccWith(()=>o.apply(t,a))}}
+{const o=crewThink;crewThink=function(e){if(e&&/^C\d+$/.test(String(e.crewR))){const a=arguments,t=this;return ccWith(()=>o.apply(t,a))}return o.apply(this,arguments)}}
+{const o=killShip;killShip=function(e){if(e&&e.crewId&&/^C\d+$/.test(String(e.crewR))){const a=arguments,t=this;return ccWith(()=>o.apply(t,a))}return o.apply(this,arguments)}}
+// ---- (user, 25 Nov 2026: "Troops and crew need to be hauled to stations outside the current system", answered: crews come
+// from colonies) every colony raises recruits from its people (CRQ.rate per thousand an hour, while it has Food, up to
+// CRQ.cap by its size). Hiring a crew anywhere takes one recruit: from the base's own quarters, from a colony of yours in the
+// same system (the same-system rule), or from your ship when you are docked there. To crew a base in another system you fly
+// recruits over: take them aboard at a colony (free at yours, CRQ.fee cr each to the power at one of theirs), dock at the
+// base and put them ashore, or hire straight from your ship. A crew you let go returns to the base's quarters.
+const CRQ={rate:.25,cap:[3,6,10,16],fee:250};
+function crpHold(P){const p=W&&W.player;return Math.max(2,Math.floor(((p&&p.st&&p.st.cargo)||20)/10))}
+function recTick(){const h=10/3600;for(const c of S.cols||[]){if((c.store.food||0)<1)continue;c.recr=Math.min(CRQ.cap[c.stage]||3,(c.recr||0)+CRQ.rate*c.pop*h)}}
+{const o=strategicTick;strategicTick=function(){const r=o.apply(this,arguments);try{if(!NET.cl&&S&&!S.unb)recTick()}catch(e){console.error(e)}return r}}
+function crpBaseCol(R){return R&&R.col?R.col:null}
+// where a base's recruits are: its own quarters, your colonies in its system, your ship if you're docked there
+function crpSources(R,P){const L=[],c=crpBaseCol(R);if(c)L.push({k:'col',c,n:Math.floor(c.recr||0)});else L.push({k:'base',n:R.recr||0});
+  for(const C of S.cols||[]){if(C===c||C.owner!=='player'||C.sid!==R.sid||(C.pid&&C.pid!==pkeyOf(P)))continue;L.push({k:'col',c:C,n:Math.floor(C.recr||0)})}
+  const here=P.docked&&(c?P.docked==='col'&&P.colId===c.id:P.docked==='station'&&P.sector===R.sid);if(here)L.push({k:'ship',n:P.crewAboard||0});return L}
+function crpAvail(R,P){return crpSources(R,P).reduce((a,s)=>a+s.n,0)}
+function crpTake(R,P){for(const s of crpSources(R,P)){if(s.n<1)continue;if(s.k==='ship')P.crewAboard--;else if(s.k==='base')R.recr--;else s.c.recr-=1;return s}return null}
+{const o=crewHire;crewHire=function(R,P,cls){if(!R||!P)return o.apply(this,arguments);if(crpAvail(R,P)<1)return`No recruits for ${R.name}: crews come from colonies. Take recruits aboard at a colony and bring them here${R.col?'':', or hire at a base in a colony\'s system'}.`;
+  const n0=(R.crew||[]).length,r=o.apply(this,arguments);if((R.crew||[]).length>n0){const s=crpTake(R,P);return r+(s?` (a recruit from ${s.k==='ship'?'your ship':s.k==='base'?'its quarters':s.c.name})`:'')}return r}}
+{const o=dockAction;dockAction=function(act,arg){const P=S.player;
+  if(act==='crewfire'){const[sid,id]=String(arg).split(':'),c=ccCol(sid),R=c?null:S.stations[sid],L=c?c.crew:R&&R.crew,had=L&&L.some(x=>String(x.id)===id);const r=o.apply(this,arguments);
+    try{const now=(c?c.crew:R&&R.crew)||[];if(had&&!now.some(x=>String(x.id)===id)){if(c)c.recr=(c.recr||0)+1;else if(R)R.recr=(R.recr||0)+1}}catch(e){}return r}
+  if(act==='crpaboard'){const ctx=dockCtx(),c=ctx&&ctx.kind==='col'&&ctx.col;if(!c){dockErr='Recruits are taken aboard at a colony.';return}const room=crpHold(P)-(P.crewAboard||0),n=Math.min(Math.floor(c.recr||0),room,Math.max(1,+arg||1));
+    if(n<1){dockErr=room<1?`Your ship carries ${crpHold(P)} recruits at most.`:`${c.name} has no recruits ready.`;return}
+    if(c.owner!=='player'){if(c.owner!=='neutral'&&!tradeOK(P,c.owner)){dockErr=`${sideName(c.owner)} won't let you recruit here.`;return}const fee=CRQ.fee*n;if(P.credits<fee){dockErr=`Recruiting ${n} costs ${fmt(fee)} cr.`;return}payFrom(P,FAC_IDS.includes(c.owner)?c.owner:'neutral',fee)}
+    c.recr-=n;P.crewAboard=(P.crewAboard||0)+n;dockErr=`✓ ${n} recruit${n>1?'s':''} aboard (${P.crewAboard} of ${crpHold(P)}). Dock at one of your bases to put them ashore or hire them there.`;return}
+  if(act==='crpashore'){const ctx=dockCtx(),c=ctx&&ctx.kind==='col'&&ctx.col&&ctx.col.owner==='player'?ctx.col:null,R=!c&&P.docked==='station'&&S.stations[P.sector];const n=P.crewAboard||0;
+    if(!n){dockErr='No recruits aboard.';return}if(c)c.recr=(c.recr||0)+n;else if(R&&R.owner==='player')R.recr=(R.recr||0)+n;else{dockErr='Put recruits ashore at a base of yours.';return}P.crewAboard=0;dockErr=`✓ ${n} recruit${n>1?'s':''} ashore.`;return}
+  return o.apply(this,arguments)}}
+{const o=coClick;coClick=function(act,arg){if(act==='crpaboard'||act==='crpashore'){if(NET.cl){netSend({t:'act',act,arg});coErr='Working…';return}dockAction(act,arg);coErr=dockErr;renderCompany();return}return o.apply(this,arguments)}}
+try{CO_REMOTE.add('crpaboard');CO_REMOTE.add('crpashore')}catch(e){}
+function crpLine(R,P,dock){const S0=crpSources(R,P),tot=S0.reduce((a,s)=>a+s.n,0),c=crpBaseCol(R);
+  let h=`<div class="coalert" style="border-left-color:${tot?'#7ad9a7':'var(--danger)'}"><span style="flex:1"><b>Recruits ${tot}</b> · ${S0.map(s=>`${s.n} ${s.k==='ship'?'on your ship':s.k==='base'?'in its quarters':s.c===c?'in the colony':'at '+esc(s.c.name)}`).join(', ')}. Each hire takes one; crews come from colonies.</span>`;
+  if(dock&&c&&(c.recr||0)>=1&&(P.crewAboard||0)<crpHold(P))h+=`<button class="btn sm" type="button" data-co="crpaboard" data-arg="${crpHold(P)}">Take aboard</button>`;
+  if(dock&&(P.crewAboard||0)>0)h+=`<button class="btn sm" type="button" data-co="crpashore">Put ${P.crewAboard} ashore</button>`;
+  return h+`</div>`}
+{const o=uxCrews;uxCrews=function(P,R){return crpLine(R,P,P.docked==='station'&&P.sector===R.sid)+o.apply(this,arguments)}}
+{const o=ccCrewsHtml;ccCrewsHtml=function(P,c){return crpLine(ccRec(c),P,P.docked==='col'&&P.colId===c.id)+o.apply(this,arguments)}}
+// a power's colony offers its recruits when you dock there
+{const o=coHtml;coHtml=function(c,P){let h=o.apply(this,arguments);try{if(P&&P.docked==='col'&&P.colId===c.id&&c.owner!=='player'){const n=Math.floor(c.recr||0);
+    h+=`<div class="rcard" style="margin-top:10px"><div class="rt"><span>Recruits</span><span class="rv">${n} ready · ${fmt(CRQ.fee)} cr each</span></div><div class="note" style="margin:0">Crews for your bases come from colonies. Take recruits aboard (your ship carries ${crpHold(P)}; ${P.crewAboard||0} aboard now) and put them ashore at a base of yours, or hire straight from your ship there.</div><div class="act" style="justify-content:flex-start"><button class="btn sm" type="button" data-act="crpaboard" data-arg="1" ${n<1?'disabled':''}>Take 1 aboard</button><button class="btn sm" type="button" data-act="crpaboard" data-arg="${crpHold(P)}" ${n<1?'disabled':''}>Take as many as fit</button></div></div>`}}catch(e){console.error(e)}return h}}

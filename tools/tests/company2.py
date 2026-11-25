@@ -18,7 +18,7 @@ async def main():
     click=lambda sel:ev(f"(()=>{{const b=document.querySelector('#company {sel}');if(!b)return 'MISSING {sel}';b.click();return ($('coErr').textContent||'ok').slice(0,140)}})()")
     print('setup',await ev("""(()=>{const P=S.player;undock();P.rp=5000;transfer('halcyon','player',20000);const ids=SECTOR_DEFS.map(d=>d.id).filter(id=>!S.stations[id]&&canBuildIn(id,'player')&&!OUT_BY_SECTOR[id]);const a=ids[0],c=ids[1];
       for(const sid of[a,c]){exitSector();P.sector=sid;P.docked=null;enterSector(sid);devLedger(()=>{P.cargo={frame:2}});depFresh(P)}
-      const R=S.stations[a];devLedger(()=>{inv.addAll(R.stock,{keel:1,frame:4,seal:1,plate:60,coil:8})});dockAction('staup',a);window._A=a;window._C=c;
+      const R=S.stations[a];devLedger(()=>{inv.addAll(R.stock,{keel:1,frame:4,seal:1,plate:60,coil:8})});dockAction('staup',a);for(const Q of Object.values(S.stations))if(Q.owner==='player')Q.recr=9;window._A=a;window._C=c;
       S.events.push({id:S.nextId++,type:'offensive',att:'varkesh',st:c,stName:'x',sector:c,eta:S.T+60,force:{},n:3,tier:1,cls:[],stage:'inbound'});
       $('company').hidden=false;coTab='holdings';renderCompany();if(typeof coSec!=='undefined')coClick('sec','holdings');return dockErr})()"""))
     print('rows',await ev("[...document.querySelectorAll('#coBody .corow')].map(b=>b.innerText.replace(/\\n/g,' ')).join(' / ')"))
