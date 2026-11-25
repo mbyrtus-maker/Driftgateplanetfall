@@ -145,5 +145,6 @@ js/16zzzzob_broodgate.js
 js/16zzzzp_physical.js
 js/16zzzzq_upgnews.js
 js/16zzzzr_camrel.js
+js/16zzzzt_devgoods.js
 js/17_main.js
 end.html
