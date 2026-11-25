@@ -1,5 +1,5 @@
 # the dock's Company tab beside Allegiance: present at a freeport, sets up a company (deposit), then shows the profile;
-# Allegiance's "Set up my company" lands on it; number keys reach it
+# Allegiance no longer sets it up; number keys reach it
 import asyncio,os
 from playwright.async_api import async_playwright
 GAME='file://'+os.path.abspath(os.environ.get('DG_GAME',os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..','index.html')))
@@ -11,7 +11,8 @@ async def main():
     await pg.evaluate("document.getElementById('mpName').value='Tester'");await pg.evaluate("document.getElementById('bLaunch').click()");await pg.wait_for_timeout(2000)
     ev=lambda c:pg.evaluate('c=>__dg.ev(c)',c)
     print('docked',await ev("S.player.docked"),await ev("[...document.querySelectorAll('#dTabs .mtab')].map(b=>b.textContent).join(',')"))
-    print('allegiance button',await ev("(()=>{dockTab='allegiance';renderDock();const b=document.querySelector('#dBody [data-act=coprof]');if(!b)return 'none';b.click();return dockTab})()"))
+    print('allegiance has no setup',await ev("(()=>{dockTab='allegiance';renderDock();return !document.querySelector('#dBody [data-act=coprof]')})()"))
+    print('company tab',await ev("(()=>{const b=[...document.querySelectorAll('#dTabs .mtab')].find(x=>/Company/.test(x.textContent));b.click();return dockTab})()"))
     await pg.screenshot(path='/tmp/dcomp_setup.png')
     print('body',await ev("$('dBody').innerText.slice(0,160).replace(/\\n/g,' | ')"))
     print('funded before',await ev("coFunded(S.player)"))
