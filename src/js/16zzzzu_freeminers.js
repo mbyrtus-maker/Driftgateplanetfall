@@ -12,8 +12,10 @@ function fmKit(srcs){const ld=loadout('miner',1,FM.cls),dr=ld.drone||0;delete ld
   let have=0;for(const s of srcs)have+=s.drone||0;const n=Math.min(dr,have);if(n>0){takeFrom({drone:n},srcs);ld.drone=n}return ld}
 function fmSeed(R,extra){if(NET.cl||!R||!S.stations[R.sid])return 0;const key='S.'+R.sid,st=mrSite(key);if(!st||!mrOn(st))return 0;
   const M=(S.mrs=S.mrs||{}),f=st.owner;let ro=M[key];if(!ro||ro.f!==f)ro=M[key]={f,sid:R.sid,m:[],t:S.T,nid:1};const srcs=[...(extra||[]).filter(Boolean),...mrSrcs(st)];let n=0;
-  while(ro.m.length<FM.n){const ld=fmKit(srcs);if(!ld)break;ro.m.push({id:ro.nid++,c:FM.cls,load:ld,live:false,next:S.T+rnd(5,20),free:1});n++}
-  if(n)ro.t=S.T+MR.build;return n}
+  while(ro.m.length<FM.n){const ld=fmKit(srcs);if(!ld)break;ro.m.push({id:ro.nid++,c:FM.cls,load:ld,live:false,next:S.T,free:1});n++}
+  // (user, 25 Nov 2026: "Just established a depot I'm not seeing the miners launch?") they launched 15-30 s later, on the next
+  // population pass; now they come out of the base at once when you are in its system
+  if(n){ro.t=S.T+MR.build;try{if(W&&W.sid===R.sid)mrLive(false)}catch(e){console.error(e)}}return n}
 function fmMsg(n){return n?` ${n} Light Miner${n>1?'s':''} came with it and ${n>1?'are':'is'} heading out to mine this system, free (no wages).`:''}
 // your Depot: the kit's miner makings go into its store, then the three Light Miners are fitted from them
 dmBuilt=function(P,before,srcs){const R=Object.values(S.stations).find(x=>dmOn(x)&&!before.has(x.sid));if(!R)return'';const mk={};for(const k in DM.kit){const n=Math.min(DM.kit[k],countIn(k,srcs));if(n>0)mk[k]=n}
