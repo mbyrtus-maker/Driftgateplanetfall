@@ -74,7 +74,7 @@ function pwTick(c){const w=pwOf(c.sid);if(w.max!==PW.hp[c.stage]){const f=w.hp/w
   const W2=w.war,A=W2.att,D=W2.def;
   if(W2.ph==='siege'){
     const holds=FAC_IDS.includes(A)&&R&&R.owner===A;
-    if(holds)w.hp-=w.max*PW.siege*(1+Math.min(1,pwStage(c,w)/20));
+    if(holds)w.hp-=w.max*PW.siege*(1+Math.min(1,pwStage(c,w)/20))*(typeof ccGuardK==='function'?ccGuardK(c):1);
     else if(A==='player'||!FAC_IDS.includes(A)){if(S.T-W2.lastHit>600){pwEnd(c,w,`The assault on the gate of ${PLANETS[c.sid].name} has petered out.`);return}}
     else{pwEnd(c,w,`${sideName(A)} lifted the siege of ${PLANETS[c.sid].name}.`);return}
     if(holds&&pwStage(c,w)<PW_T.low&&S.T>=(W2.trT||0)){W2.trT=S.T+PW_T.every;pwSendTr(A,c,PW_T.send,true)}

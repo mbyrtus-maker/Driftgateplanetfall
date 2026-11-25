@@ -147,6 +147,8 @@ js/16zzzzq_upgnews.js
 js/16zzzzr_camrel.js
 js/16zzzzs_coux.js
 js/16zzzzu_freeminers.js
+js/16zzzzv_colcrew.js
+js/16zzzzw_ringclear.js
 js/16zzzzt_devgoods.js
 js/17_main.js
 end.html

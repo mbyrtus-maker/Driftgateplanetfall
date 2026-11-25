@@ -62,10 +62,14 @@ function pfH(sid,x,z){if(!pfSurf(sid))return 0;const g=pfGrid(sid);let fx=(x+PF.
 function pfNrm(sid,x,z){const e=30,hx=(pfH(sid,x+e,z)-pfH(sid,x-e,z))/(2*e),hz=(pfH(sid,x,z+e)-pfH(sid,x,z-e))/(2*e),l=hyp(hx,1,hz);return[-hx/l,1/l,-hz/l]}
 function pfAgl(e){return e.y-PF.Y-pfH(W.sid,e.x,e.z)}
 // ---- where a system's planet and its gate sit in space: the gate goes on the side with the most room between jumpgates
+// (user, 25 Nov 2026: "move the depots and stations further away from the planetary gates") the ring stands 4.4 km out
+// (it was 3.4 km): the stations at a system's heart are that far from it, and 16zzzzw_ringclear.js keeps rocks and new
+// stations clear of it
+const PF_RD=4400;
 function pfGeo(sid){if(PFP[sid])return PFP[sid];const pl=PLANETS[sid];if(!pl)return null;const gs=GATES[sid]||[];let best=null,bs=-9;
   for(let i=0;i<24;i++){const a=i/24*TAU,dx=Math.cos(a),dz=Math.sin(a);let mn=9;for(const g of gs){const l=hyp(g.x,g.z)||1,c=(g.x*dx+g.z*dz)/l;mn=Math.min(mn,1-c)}const sc=mn+pfHash(i,7,hashStr(sid))*.05;if(sc>bs){bs=sc;best={x:dx,z:dz}}}
   const ny=-.18,l=hyp(best.x,ny,best.z),n={x:best.x/l,y:ny/l,z:best.z/l},gas=pl.type==='gas',R=gas?66000:50000,D=gas?92000:72000;
-  const G={sid,pl,n,R,c:{x:n.x*D,y:n.y*D-9000,z:n.z*D},ring:{x:Math.round(n.x*3400),y:Math.round(n.y*3400),z:Math.round(n.z*3400),pg:'space',sid},sring:{x:0,y:PF.Y+PF.RING,z:0,pg:'surf',sid}};
+  const G={sid,pl,n,R,c:{x:n.x*D,y:n.y*D-9000,z:n.z*D},ring:{x:Math.round(n.x*PF_RD),y:Math.round(n.y*PF_RD),z:Math.round(n.z*PF_RD),pg:'space',sid},sring:{x:0,y:PF.Y+PF.RING,z:0,pg:'surf',sid}};
   {const yw=(hashStr(sid+'ring')%628)/100,c=Math.cos(70*Math.PI/180),sn=Math.sin(70*Math.PI/180);G.sax={x:Math.sin(yw)*c,y:sn,z:Math.cos(yw)*c}}
   return PFP[sid]=G}
 // where a point sits against the exit ring: along its axis (negative = below and in front, where you climb in from) and off it
