@@ -1,0 +1,25 @@
+//@src 16zzzzu_freeminers.js
+// ============================================================ a new base's three Light Miners (user, 25 Nov 2026)
+// "When you establish a depot (and this goes for faction powers as well) or a station it comes with 3 free light miners.
+// They begin working for free for that depot / station." A Depot founded by you or by a power, and a Station you upgrade
+// to, starts with FM.n Light Miners already on its miner roster: no wages and no build wait, launched within seconds. Each
+// carries a Light Miner's kit (2 Alloy Plate, 2 Conduit, guard drones if any are spare), which comes with the base: your
+// Depot Kit already holds those makings (it goes into the new depot's store), and a power's depot takes them from the
+// builder's materials (or its own store). (The economy is closed: the hulls' parts are real goods, so a power short of them gets its
+// miners the usual way, one every 4 minutes as the store allows.) Miners lost later are rebuilt as before.
+const FM={n:3,cls:'skiff'};
+function fmKit(srcs){const ld=loadout('miner',1,FM.cls),dr=ld.drone||0;delete ld.drone;if(!takeFrom(ld,srcs))return null;
+  let have=0;for(const s of srcs)have+=s.drone||0;const n=Math.min(dr,have);if(n>0){takeFrom({drone:n},srcs);ld.drone=n}return ld}
+function fmSeed(R,extra){if(NET.cl||!R||!S.stations[R.sid])return 0;const key='S.'+R.sid,st=mrSite(key);if(!st||!mrOn(st))return 0;
+  const M=(S.mrs=S.mrs||{}),f=st.owner;let ro=M[key];if(!ro||ro.f!==f)ro=M[key]={f,sid:R.sid,m:[],t:S.T,nid:1};const srcs=[...(extra||[]).filter(Boolean),...mrSrcs(st)];let n=0;
+  while(ro.m.length<FM.n){const ld=fmKit(srcs);if(!ld)break;ro.m.push({id:ro.nid++,c:FM.cls,load:ld,live:false,next:S.T+rnd(5,20),free:1});n++}
+  if(n)ro.t=S.T+MR.build;return n}
+function fmMsg(n){return n?` ${n} Light Miner${n>1?'s':''} came with it and ${n>1?'are':'is'} heading out to mine this system, free (no wages).`:''}
+// your Depot: the kit's miner makings go into its store, then the three Light Miners are fitted from them
+dmBuilt=function(P,before,srcs){const R=Object.values(S.stations).find(x=>dmOn(x)&&!before.has(x.sid));if(!R)return'';const mk={};for(const k in DM.kit){const n=Math.min(DM.kit[k],countIn(k,srcs));if(n>0)mk[k]=n}
+  if(Object.keys(mk).length){takeFrom(mk,srcs);inv.addAll(R.stock=R.stock||{},mk)}const n=fmSeed(R);if(n)return fmMsg(n);const m=dmSeed(R);
+  return m?` ${m} miner${m>1?'s':''} launched from its store: they mine this system.`:` It has no miners yet: put ${lackText(DM.kit,{})} in its store and it builds them.`};
+// your Station: topped up to three if its depot had fewer
+{const o=staUp;staUp=function(P,R){const r=o.apply(this,arguments);try{if(String(r).startsWith('✓')&&R&&R.pst)return r+fmMsg(fmSeed(R))}catch(e){console.error(e)}return r}}
+// a power's new depot
+{const o=completeBuild;completeBuild=function(ev,src){const had=!!S.stations[ev.sector],r=o.apply(this,arguments);try{const R=S.stations[ev.sector];if(!had&&R&&FACTIONS[R.owner]&&R.kind==='depot')fmSeed(R,[src])}catch(e){console.error(e)}return r}}

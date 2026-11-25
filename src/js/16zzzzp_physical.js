@@ -77,9 +77,10 @@ upgStockTick=function(){for(const id in S.stations){const R=S.stations[id];if(R.
 // kitted from the station's own store
 MR.n.free=3;MR.n.haven=3;
 function phMrSide(f){return!!FACTIONS[f]||f==='neutral'||f==='pirate'}
-mrSites=function(){const L=[];for(const sid in S.stations){const R=S.stations[sid];if(R&&phMrSide(R.owner)&&MR.n[R.kind])L.push('S.'+sid)}
-  for(const oid in S.outposts){const o=S.outposts[oid];if(o&&phMrSide(o.owner)&&o.type!=='yard')L.push('O.'+oid)}return L};
-mrOn=function(st){return!!st&&phMrSide(st.owner)&&!!MR.n[st.kind]&&!(st.o&&st.o.type==='yard')};
+// (25 Nov 2026) these wrap, not replace: your own depots' rosters (16zzzzb_depminers.js) were being dropped by mrTick
+{const o0=mrSites;mrSites=function(){const L=o0.apply(this,arguments);for(const sid in S.stations){const R=S.stations[sid];if(R&&phMrSide(R.owner)&&MR.n[R.kind]&&!L.includes('S.'+sid))L.push('S.'+sid)}
+  for(const oid in S.outposts){const o=S.outposts[oid];if(o&&phMrSide(o.owner)&&o.type!=='yard'&&!L.includes('O.'+oid))L.push('O.'+oid)}return L}}
+{const o0=mrOn;mrOn=function(st){if(!!st&&phMrSide(st.owner)&&!!MR.n[st.kind]&&!(st.o&&st.o.type==='yard'))return true;return o0.apply(this,arguments)}}
 {const o=mrSrcs;mrSrcs=function(st){if(st&&st.owner==='neutral')return st.R?[storeOf(st.R)]:[st.o.stock];return o.apply(this,arguments)}}
 // the Unbound's ore mined at the Hollow waits in their miners' holds until there's a freighter's worth
 {const o=ledger;ledger=function(){const r=o.apply(this,arguments);try{const L=r.L['Fleets in muster'],v=invVec(S.phHo||{});for(const e of RAWS){L[e]+=v[e];r.tot[e]+=v[e]}}catch(e){}return r}}

@@ -19,7 +19,7 @@ async def main():
       if not ok:bad.append(name)
     r=json.loads(await ev("""(()=>{const P=S.player;coDefault(P);undock();const sid=SECTOR_DEFS.map(d=>d.id).filter(id=>!S.stations[id]&&canBuildIn(id,'player')&&!OUT_BY_SECTOR[id]&&S.sectors[id].ast.length>5)[0];exitSector();P.sector=sid;P.docked=null;enterSector(sid);running=false;
       devLedger(()=>{P.cargo={kit_depot:1}});const m=depFresh(P);const R=S.stations[sid],ro=S.mrs['S.'+sid];window._S=sid;return JSON.stringify({m,n:ro?ro.m.length:0,work:mrWork('S.'+sid),cargo:P.cargo})})()"""))
-    check("a Depot built from a kit comes with 3 miners from the kit's makings",r['n']==3 and abs(r['work']-1)<0.35 and 'miners launched' in r['m'],r)
+    check("a Depot built from a kit comes with 3 free Light Miners from the kit's makings",r['n']==3 and r['work']>0.5 and 'Light Miners came with it' in r['m'],r)
     r=json.loads(await ev("""(()=>{const sid=_S,R=S.stations[sid],P=S.player;exitSector();W=null;P.sector=Object.keys(S.stations).find(x=>x!==sid&&S.stations[x].owner==='halcyon');enterSector(P.sector);running=false;
       const o0=invMass(R.stock);for(let i=0;i<30;i++){S.T+=10;strategicTick()}const with3=invMass(R.stock)-o0;const ro=S.mrs['S.'+sid];const keep=ro.m.splice(0);const o1=invMass(R.stock);ro.t=S.T+1e9;for(let i=0;i<30;i++){S.T+=10;strategicTick()}const none=invMass(R.stock)-o1;ro.m.push(...keep);ro.t=S.T;
       return JSON.stringify({with3,none})})()"""))

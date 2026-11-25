@@ -24,7 +24,8 @@ allegianceHtml=function(P){P=P||S.player;relInit();let h='';
   h+=`<p class="note" style="margin:6px 0 0">${P.sworn?`You fly for ${esc(FAC(P.sworn).name)}. `:''}Heat is how hard a power's patrols are looking for you; it cools on its own. The Brood and the Unbound are always hostile.</p>`;
   try{const D=dpOf(),b=D&&D.bounty&&D.bounty[pkeyOf(P)];if(b)h+=`<p class="note" style="color:var(--danger);margin:6px 0 0">☠ ${esc(dpName(D))} has a ${fmt(b)} cr bounty on you: Unbound ships go for you first.</p>`}catch(e){}
   // (user, 9 Nov 2026: "need a set up my company screen in the Allegiance menu") your company profile, and the way to it
-  if(!S.unb){const ok=typeof coReady==='function'&&coReady(P),C=P.co||{};h+=alH3('Your company');
+  // (user, 25 Nov 2026: "Remove the setup your company from the allegiance tab") it lives on the station's Company tab now
+  if(false){const ok=typeof coReady==='function'&&coReady(P),C=P.co||{};h+=alH3('Your company');
     // (user, 9 Nov 2026: "the logo shows but it's not in the hue that was selected") the name and colour live on the brand record
     const col=coCol(pkeyOf(P)),nm=(()=>{try{const N=brSlot(P);return N!=null?brName(N):null}catch(e){return null}})()||C.name||'Your company';
     h+=ok?`<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">${coLogoHtml(C.logo||0,34,col)}<b style="color:${col};font-size:15px">${esc(nm)}</b><span class="note" style="margin:0;flex:1;min-width:200px">Your profile is set: you can build Depots and Stations.</span><button class="btn" type="button" data-act="coprof">Company profile</button></div>`
