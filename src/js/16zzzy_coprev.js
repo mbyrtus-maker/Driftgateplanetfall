@@ -28,6 +28,6 @@ function coPrevOne(cv,F,k){const w=cv.width,h=cv.height;if(glc.width<w||glc.heig
       for(const L of M.lg){const p=L[0],nn=L[1],sz=L[2]*hh*K;qRot(q,(p[0]*hh+c[0])*K,(p[1]*hh+c[1])*K,(p[2]*hh+c[2])*K,_cpp);qRot(q,nn[0],nn[1],nn[2],_cpn);if(Math.abs(nn[1])>.9)qRot(q,1,0,0,_cpu);else qRot(q,0,1,0,_cpu);
         qLook(_cpn.x,_cpn.y,_cpn.z,_cpu.x,_cpu.y,_cpu.z,_cpq);mModel(MM,_cpp.x,_cpp.y,_cpp.z,_cpq,sz,sz,sz);drawMesh(lm,MM)}}}catch(e){}
     cv.getContext('2d').drawImage(glc,0,glc.height-h,w,h,0,0,w,h)}finally{G.disable(G.SCISSOR_TEST);VP.set(sv)}}
-function coPrevDraw(){const co=$('company'),dk=$('dock'),inCo=co&&!co.hidden&&coTab==='profile',inDock=dk&&!dk.hidden&&dockTab==='bco';if(!(inCo||inDock)||!S||!S.player||!bmReady()||!SCN||!SCN.sun)return;
+function coPrevDraw(){const co=$('company'),dk=$('dock'),inCo=co&&!co.hidden&&coTab==='profile',inDock=dk&&!dk.hidden&&(dockTab==='bco'||dockTab==='dcomp');if(!(inCo||inDock)||!S||!S.player||!bmReady()||!SCN||!SCN.sun)return;
   const F=coFormOf(S.player);for(const[id,k]of[['coPrevD','depot'],['coPrevS','station']]){const cv=$(id);if(cv)coPrevOne(cv,F,k)}}
 {const o=draw3D;draw3D=function(){try{coPrevDraw()}catch(e){}return o.apply(this,arguments)}}

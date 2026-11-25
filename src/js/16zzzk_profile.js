@@ -22,7 +22,7 @@ function coWal(P){return P&&P.co&&P.co.w}
 // a profile made by coDefault (a Legend start, the dev tools, tests) has no treasury yet: its business runs on the pilot's own
 // credits until the treasury is opened from the Profile tab
 function coFunded(P){return!!(P&&P.co&&P.co.ok&&P.co.fund)}
-function coNeedTxt(){return'Set up your company first: Company → Profile (name, logo, base design, colour, fees and a 100,000 cr treasury).'}
+function coNeedTxt(){return'Set up your company first: dock at any station, Company tab (name, logo, base design, colour, fees and a 100,000 cr treasury).'}
 function coDesigns(){try{if(typeof BM_DESIGNS!=='undefined'&&BM_DESIGNS.length)return BM_DESIGNS.map(d=>d.name)}catch(e){}return CO_DESIGN_FALLBACK}
 function coLogoCount(){try{if(typeof CO_LOGO!=='undefined'&&CO_LOGO.length)return CO_LOGO.length}catch(e){}return COP.logos}
 function coLogoHtml(i,size,col){try{if(typeof coLogoSvg==='function')return coLogoSvg(i,size,col)}catch(e){}return`<span style="display:inline-flex;width:${size}px;height:${size}px;border:1px solid ${col};border-radius:50%;align-items:center;justify-content:center;font-size:${Math.round(size*.45)}px;color:${col}">${i+1}</span>`}

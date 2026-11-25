@@ -180,3 +180,16 @@ function dockTabsX(tabs,c,P){if(!uxOn()||S.training||!c||!c.ownBase||c.haven)ret
       if(qf){const q=$('uxMkQ');if(q){q.focus();const n=q.value.length;try{q.setSelectionRange(n,n)}catch(e){}}}}}}catch(e){console.error(e)}return r}}
 {const o=dockClick;dockClick=function(act,arg){if(act==='tab'&&(arg==='works'||arg==='bjobs')&&uxOn()){const c=dockCtx();if(c&&c.ownBase&&!c.haven){coHSub=arg==='works'?'modules':'post';dockTab='manage';dockErr='';renderDock();return}}return o.apply(this,arguments)}}
 // the dock's Manage view keeps its sub-view on redraw; a Hire button there goes to the Company screen's hire form
+// ---- (user, 25 Nov 2026: "In the station menu next to allegiance make a Company tab. This is where you setup your first
+// company") the dock's own Company tab, at every station, beside Allegiance: setting up your company (name, logo, base design,
+// colour, fees, the treasury deposit) and, once it is set up, the profile and a way into the Company screen
+{const i=DOCK_TOP.findIndex(g=>g[0]==='allegiance');DOCK_TOP.splice(i<0?DOCK_TOP.length:i+1,0,['company','Company',['dcomp']])}
+{const o=dockTabsX;dockTabsX=function(tabs,c,P){if(S&&!S.unb&&(!S.training||S.training.by)&&!tabs.some(t=>t[0]==='dcomp'))tabs.push(['dcomp','Company']);return o.apply(this,arguments)}}
+function dcompHtml(P){const ok=typeof coFunded==='function'&&coFunded(P),C=P.co||{},D=myDepots(P),L=lairsOf(P);
+  let h=ok?`<div class="uxgoal" style="margin:0 0 14px"><span style="flex:1"><b>${esc(coName(P))}</b> · treasury <b class="mono">${fmt(S.econ.treasury[C.w]||0)} cr</b> · ${D.length+L.length} base${D.length+L.length===1?'':'s'}</span><button class="btn sm pri" type="button" data-co="uxgo" data-arg="overview:summary">Open the Company screen ›</button></div><div class="lab" style="margin:0 0 6px">Profile</div>`
+    :`<div class="h3" style="margin:0 0 6px">Set up your company</div><p class="note" style="margin:0 0 12px">A company builds Depots and Stations, hires crews, posts jobs and runs its own brand. Pick its name, logo, base design, colour and fees below, then open it with a ${fmt(COP.deposit)} cr deposit into its treasury${P.credits<COP.deposit?` (you have ${fmt(P.credits)} cr)`:''}. You can change the look and fees later.</p>`;
+  return`<div id="dcoBody">${h}${coPrevBox(coFormOf(P))}${coProfHtml(P)}</div>`}
+{const o=renderDock;renderDock=function(){const r=o.apply(this,arguments);try{if(dockTab==='dcomp'&&S&&!S.unb){const P=S.player;uxStyle();$('dBody').innerHTML=dcompHtml(P);
+    const nm=$('coNm');if(nm)nm.addEventListener('input',ev=>{coFormOf(P).name=ev.target.value});const hu=$('coHue');if(hu){hu.addEventListener('change',ev=>{coFormOf(P).hue=+ev.target.value;hu.blur();renderDock()});hu.addEventListener('input',ev=>{const sw=hu.previousElementSibling;if(sw)sw.style.background=coHueCol(+ev.target.value)})}}}catch(e){console.error(e)}return r}}
+// Allegiance's "Set up my company" (and the first-hour hint) go to this tab while docked
+{const o=dockClick;dockClick=function(act,arg){if(act==='coprof'&&S&&!S.unb&&S.player.docked&&!$('dock').hidden){dockTab='dcomp';dockErr='';renderDock();return}return o.apply(this,arguments)}}
