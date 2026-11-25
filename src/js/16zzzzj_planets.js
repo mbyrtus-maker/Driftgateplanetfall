@@ -7,7 +7,7 @@
 // the host still simulates it, guests build the same ground from the planet's seed, saves keep the position.
 // Surfaces bring lift, drag and gravity, terrain that blocks radar and sight, ground landings with the Landing kit,
 // surface Lairs (found only by a scout within 2 km with line of sight) and a 40-minute day.
-const PF={PRESS:500,Y:-200000,HALF:12000,EDGE:11000,CEIL:7400,RING:4800,RR:420,BAND:[50,140],G:24,N:192,DAY:2400,LOSE:8,NIGHT_SEE:1050,LAIR_SEE:2000,CRASH:50,BOOM:40};
+const PF={PRESS:500,Y:-200000,HALF:12000,EDGE:11000,CEIL:7400,RING:4800,RR:420,BAND:[50,140],G:24,N:254,DAY:2400,LOSE:8,NIGHT_SEE:1050,LAIR_SEE:2000,CRASH:50,BOOM:40};
 // (user, 24 Nov 2026: "Need to explode if you collide with terrain or buildings.") Touching the ground or a building faster than
 // PF.BOOM (40 m/s, well under any ship's stall speed) destroys the ship; slower than that (settling to land, a nudge while hovering
 // in a VTOL) it still just bumps.
@@ -284,8 +284,26 @@ function pfGroundPlace(p,L){const h=pfH(W.sid,L.x,L.z),n=pfNrm(W.sid,L.x,L.z);L.
 // ============================================================ drawing
 let PT=null,PK=null,PKM=null;const PFV=new Float32Array(16);let PFVP=new Float32Array(16);
 function pfGL(){if(PT)return;
-  PT=program(`attribute vec3 aP;attribute vec3 aN;attribute vec4 aC;uniform mat4 uVP;uniform vec3 uRel;uniform float uFog;varying vec3 vN;varying vec4 vC;varying float vF;varying vec3 vV;void main(){vec3 w=aP+uRel;vN=aN;vC=aC;float d=length(w);vV=-w/(d+1e-3);vF=1.-exp(-d*uFog);gl_Position=uVP*vec4(w,1.);}`,
-    `precision mediump float;uniform vec3 uL,uSun,uAmb,uFogC;varying vec3 vN;varying vec4 vC;varying float vF;varying vec3 vV;void main(){vec3 n=normalize(vN);float d=max(dot(n,uL),0.);vec3 c=vC.rgb*(uAmb+uSun*d);if(vC.a>.5){vec3 h=normalize(uL+normalize(vV));c+=uSun*pow(max(dot(n,h),0.),70.)*.55;}gl_FragColor=vec4(mix(c,uFogC,clamp(vF,0.,1.)),1.);}`,['aP','aN','aC']);
+  // (24 Nov: the user found the ground "really blurry" up close. Colour came only from the grid's corners, 125 m apart. The grid is
+  // finer now (94 m) and the shader adds detail per pixel: three scales of grain (9 m, 60 m, 260 m) that fade out with distance before
+  // they can shimmer, a bump from the 25 m grain so the light catches it, and rock showing on steep ground with a hard edge.)
+  PT=program(`attribute vec3 aP;attribute vec3 aN;attribute vec4 aC;uniform mat4 uVP;uniform vec3 uRel;uniform float uFog;varying vec3 vN;varying vec4 vC;varying float vF;varying vec3 vV;varying vec3 vP;varying float vD;void main(){vec3 w=aP+uRel;vN=aN;vC=aC;vP=aP;float d=length(w);vD=d;vV=-w/(d+1e-3);vF=1.-exp(-d*uFog);gl_Position=uVP*vec4(w,1.);}`,
+    `#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+uniform vec3 uL,uSun,uAmb,uFogC,uRock;uniform float uDet;varying vec3 vN;varying vec4 vC;varying float vF;varying vec3 vV;varying vec3 vP;varying float vD;
+float h2(vec2 p){p=mod(p,4096.);return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1.,0.)),f.x),mix(h2(i+vec2(0.,1.)),h2(i+vec2(1.,1.)),f.x),f.y);}
+float fb(vec2 p){return vn(p)*.5+vn(p*2.03+7.1)*.25+vn(p*4.07+3.3)*.125+vn(p*8.11+1.7)*.0625;}
+void main(){vec3 n0=normalize(vN),n=n0;vec3 c=vC.rgb;
+  if(vC.a<.5&&uDet>0.){vec2 q=vP.xz;float f1=1.-clamp(vD/900.,0.,1.),f2=1.-clamp(vD/4500.,0.,1.),f3=1.-clamp(vD/14000.,0.,1.);
+    float a=fb(q/9.),b=fb(q/60.),e=vn(q/260.);
+    c*=1.+((a-.47)*.5*f1+(b-.47)*.42*f2+(e-.5)*.3*f3)*uDet;
+    float sl=smoothstep(.3,.42,1.-n0.y);c=mix(c,uRock*(.82+a*.36),sl*.85*uDet);
+    if(f2>0.){float s=1.8,gx=fb((q+vec2(s,0.))/25.)-fb((q-vec2(s,0.))/25.),gz=fb((q+vec2(0.,s))/25.)-fb((q-vec2(0.,s))/25.);n=normalize(n0+vec3(-gx,0.,-gz)*2.4*f2*uDet);}}
+  float d=max(dot(n,uL),0.);c=c*(uAmb+uSun*d);if(vC.a>.5){vec3 h=normalize(uL+normalize(vV));c+=uSun*pow(max(dot(n,h),0.),70.)*.55;}gl_FragColor=vec4(mix(c,uFogC,clamp(vF,0.,1.)),1.);}`,['aP','aN','aC']);
   PK=program(`attribute vec3 aP;uniform mat4 uVP;varying vec3 vD;void main(){vD=aP;vec4 p=uVP*vec4(aP*800.,1.);gl_Position=p.xyww;}`,
     `precision mediump float;uniform vec3 uZen,uHor,uL,uSunC;uniform float uNight;varying vec3 vD;void main(){vec3 d=normalize(vD);float t=clamp(d.y,0.,1.);vec3 c=mix(uHor,uZen,pow(t,.55));if(d.y<0.)c=uHor*.82;float s=max(dot(d,uL),0.);c+=uSunC*(pow(s,900.)*4.+pow(s,10.)*.22*(1.-uNight));gl_FragColor=vec4(c,1.);}`,['aP']);
   const a=[],P=(t,p)=>[Math.sin(t)*Math.cos(p),Math.cos(t),Math.sin(t)*Math.sin(p)];for(let i=0;i<14;i++)for(let j=0;j<24;j++){const t1=i/14*Math.PI,t2=(i+1)/14*Math.PI,p1=j/24*TAU,p2=(j+1)/24*TAU;a.push(...P(t1,p1),...P(t1,p2),...P(t2,p2),...P(t1,p1),...P(t2,p2),...P(t2,p1))}
@@ -326,6 +344,7 @@ function pfPlanetMesh(sid){const key='pfpl'+sid;if(MESH[key])return MESH[key];fo
       v(c1*a,0,s1*a,-1,c);v(c2*a,0,s2*a,-1,c);v(c2*b,0,s2*b,-1,c);v(c1*a,0,s1*a,-1,c);v(c2*b,0,s2*b,-1,c);v(c1*b,0,s1*b,-1,c)}}
     const ra=new Float32Array(r),rb=G.createBuffer();G.bindBuffer(G.ARRAY_BUFFER,rb);G.bufferData(G.ARRAY_BUFFER,ra,G.STATIC_DRAW);M.rings={buf:rb,n:ra.length/10,mode:G.TRIANGLES}}
   return MESH[key]=M}
+const PF_ROCK={rock:[.38,.25,.19],jungle:[.33,.27,.19],ice:[.42,.49,.6],ocean:[.42,.4,.36]};
 const PF_GATE_TINT=[.78,.8,.84],PF_RQ=q0(),_pfq=q0(),_pfq2=q0(),PF_NOH=new Float32Array([0,1,0,1,0,1,0,1,0,1,0,1]);
 function pfGateStation(fac){const key='pfgs'+fac;if(MESH[key])return MESH[key];const g=new GB(),H=[.4,.42,.46],D=[.2,.21,.24],L=[.56,.58,.61],K=[.11,.12,.14],fc=rgb(sideCol(fac)||'#8c91a5'),AM=[1,.78,.42],PI=Math.PI;
   const Q=a=>qAxis(0,0,1,a,q0()),P=(r,t,z)=>[Math.cos(t)*r,Math.sin(t)*r,z];
@@ -389,7 +408,7 @@ function pfSky(){if(!W||!pfSurf(W.sid)||!(cam.y<PF.Y/2))return false;pfGL();cons
 // the ground, the exit ring overhead, and from space the planet and its gate (called from draw3D once depth is on)
 function pfScene(){if(!W)return;const pl=PLANETS[W.sid];if(!pl)return;pfGL();const g=pfGeo(W.sid);
   if(pfSurf(W.sid)&&cam.y<PF.Y/2){const M=pfMesh(W.sid),Lk=W.pfLook;if(!Lk)return;G.useProgram(PT.p);G.uniformMatrix4fv(PT.u.uVP,false,PFVP);G.uniform3f(PT.u.uRel,-cam.x,PF.Y-cam.y,-cam.z);G.uniform1f(PT.u.uFog,Lk.fog);
-    G.uniform3f(PT.u.uL,Lk.L.x,Lk.L.y,Lk.L.z);G.uniform3fv(PT.u.uSun,Lk.night>.5?scaleC(PF_NIGHT.moon,.45):Lk.sunC);G.uniform3fv(PT.u.uAmb,Lk.amb);G.uniform3fv(PT.u.uFogC,Lk.hor);
+    G.uniform3f(PT.u.uL,Lk.L.x,Lk.L.y,Lk.L.z);G.uniform3fv(PT.u.uSun,Lk.night>.5?scaleC(PF_NIGHT.moon,.45):Lk.sunC);G.uniform3fv(PT.u.uAmb,Lk.amb);G.uniform3fv(PT.u.uFogC,Lk.hor);{const ty=PLANETS[W.sid].type,R=PF_ROCK[ty]||[.4,.38,.34];G.uniform3fv(PT.u.uRock,R);G.uniform1f(PT.u.uDet,ty==='gas'?0:1)}
     G.bindBuffer(G.ARRAY_BUFFER,M.vb);attribs([3,3,4],10);G.bindBuffer(G.ELEMENT_ARRAY_BUFFER,M.ib);G.drawElements(G.TRIANGLES,M.n,G.UNSIGNED_SHORT,0);
     useMesh();const k=PF.RR/110;const A=g.sax;qLook(A.x,A.y,A.z,0,1,0,PF_RQ);qMul(PF_RQ,qAxis(0,0,1,W.t*.1,_pfq2),_pfq);mModel(MM,0,PF.Y+PF.RING,0,_pfq,k,k,k);drawMesh(GEN.gate,MM,PF_GATE_TINT);return}
   if(cam.y<PF.Y/2)return;useMesh();const R=g.R;mModel(MM,g.c.x,g.c.y,g.c.z,q0(),R,R,R);{const PMm=pfPlanetMesh(W.sid);drawMesh(PMm,MM,ONE3,ZERO3);if(PMm.rings){const n=g.n,ux=-n.x*n.y,uy=1-n.y*n.y,uz=-n.z*n.y,ul=hyp(ux,uy,uz)||1,ca=.42,sa=.91,Y={x:-n.x*ca+ux/ul*sa,y:-n.y*ca+uy/ul*sa,z:-n.z*ca+uz/ul*sa},Xl=hyp(Y.z,Y.x)||1,X={x:Y.z/Xl,y:0,z:-Y.x/Xl},Z={x:X.y*Y.z-X.z*Y.y,y:X.z*Y.x-X.x*Y.z,z:X.x*Y.y-X.y*Y.x};qFromBasis(X,Y,Z,_pfq);qNorm(_pfq);mModel(MM,g.c.x,g.c.y,g.c.z,_pfq,R,R,R);drawMesh(PMm.rings,MM)}

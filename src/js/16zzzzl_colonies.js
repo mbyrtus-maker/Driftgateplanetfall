@@ -102,16 +102,20 @@ function coAiFound(f){const st=S.econ.stock[f];if(!st||S.T<2400||Math.random()>.
 {const o=strategicTick;strategicTick=function(){const r=o.apply(this,arguments);try{if(!NET.cl&&S&&S.colV){coBioInit();for(const c of(S.cols||[]).slice()){coTick(c);if(FAC_IDS.includes(c.owner))coAiLogistics(c);else if(c.owner==='player')coRoute(c)}
   for(const f of FAC_IDS)coAiFound(f);coBioTick()}}catch(e){console.error(e)}return r}}
 // ---- founding your own: F with a Colony Kit aboard
-{const o=prKey;prKey=function(){const P=S.player,p=W&&W.player;if(p&&!NET.cl&&(P.cargo.colkit||0)>0&&pfIn(p)&&pfSurf(W.sid)&&!S.player.docked){const sid=W.sid;
-  if(coOf(sid)){if(!(P.cargo.rigkit>0)){flash(`${PLANETS[sid].name} already has a colony (${coOf(sid).name}). One per planet.`,true);return true}return o.apply(this,arguments)}
+// (24 Nov: also from the build menu, Command → Build here, which used to look only for a Lair spot; coFoundHere returns true when it
+// handled the press, false to let F do its other jobs)
+function coFoundHere(viaF){const P=S.player,p=W&&W.player;if(p&&!NET.cl&&(P.cargo.colkit||0)>0&&pfIn(p)&&pfSurf(W.sid)&&!S.player.docked){const sid=W.sid;
+  if(coOf(sid)){if(!(P.cargo.rigkit>0)||!viaF){flash(`${PLANETS[sid].name} already has a colony (${coOf(sid).name}). One per planet.`,true);return true}return false}
   if(P.cls!=='bulker'){flash('Only a Heavy Hauler can found a colony with a Colony Kit.',true);return true}
   const R=S.stations[sid];if(R&&R.owner&&R.owner!=='neutral'&&hostile(sideNorm('player'),R.owner)){flash(`${sideName(R.owner)} holds this system: no colony of yours would get past its gate.`,true);return true}
-  if(pfSolid(sid)&&!p.landed){flash('Land where the colony should stand, then press F.',true);return true}
+  if(pfSolid(sid)&&!p.landed){flash(`Land where the colony should stand, then build here (${kb('comms')} → Build here) or press ${kb('mine')}.`,true);return true}
   if(pfGas(sid)){const a=pfAgl(p);if(a<-60||a>600){flash('Hold between the cloud tops and 600 m above them to found a floating colony.',true);return true}}
   if(hyp(p.x,p.z)<1200){flash('Too close under the exit ring: found the colony at least 1.2 km away.',true);return true}
   inv.take(P.cargo,'colkit',1);const c=coMake('player',sid,2,0,{},Math.round(p.x),Math.round(p.z));for(const k of['food','plate','med'])if((P.cargo[k]||0)>0)inv.add(c.store,k,inv.take(P.cargo,k,P.cargo[k]));
   SFX.clunk&&SFX.clunk();flash(`${c.name} is founded: an Outpost of 2,000 people. Keep it in Food and Alloy Plate; dock (E) to set a supply route.`);feed(`You founded ${c.name} on ${PLANETS[sid].name}.`,'good');save();return true}
-  return o.apply(this,arguments)}}
+  return false}
+{const o=prKey;prKey=function(){if(coFoundHere(true))return true;return o.apply(this,arguments)}}
+{const o=requestBuild;requestBuild=function(){const p=W&&W.player;if(p&&typeof pfIn==='function'&&pfIn(p)&&pfSurf(W.sid)){if((S.player.cargo.colkit||0)>0){coFoundHere(false);return}flash('On a planet the build menu founds a colony: bring a Colony Kit (a Heavy Hauler\'s load), land where it should stand, and build. Rigs go down with F.',true);return}return o.apply(this,arguments)}}
 // ---- docking at a colony
 function coNear(){const p=W&&W.player;if(!p||!pfIn(p)||!pfSurf(W.sid))return null;const c=coOf(W.sid);if(!c)return null;const q=coPos(c),d=hyp(q.x-p.x,q.y-p.y,q.z-p.z);return d<=CO.dockR?{c,d}:null}
 {const o=dockChoice;dockChoice=function(){const r=o.apply(this,arguments);try{const n=coNear();if(n&&!S.player.docked&&(!r||r.k==='land'||(r.k==='rig'&&n.d<r.d)))return{k:'col',e:n.c,d:n.d}}catch(e){}return r}}
@@ -163,3 +167,11 @@ c0.restore()}catch(e){console.error(e)}return r}}
 // docked at a rig or a colony: the camera circles it, on the surface (not the system's outpost out in space)
 {const o=updateCamera;updateCamera=function(dt){const P=S&&S.player;if(P&&W&&(P.docked==='rig'||P.docked==='col')){const R=P.docked==='rig'?prRig(P.rigId):coById(P.colId);if(R){const q=P.docked==='rig'?prRigPos(R):coPos(R),k=P.docked==='rig'?260:[420,600,800,1000][R.stage],a=W.t*.12;
   cam.x=q.x+Math.cos(a)*k;cam.y=q.y+k*.45;cam.z=q.z+Math.sin(a)*k;qLook(q.x-cam.x,q.y-cam.y,q.z-cam.z,0,1,0,cam.q);return}}return o.apply(this,arguments)}}
+// the build menu (O in flight, or Comms → yourself) offers founding a colony, with what's missing if you can't yet
+function coFoundWhy(){const P=S.player,p=W&&W.player;if(!p)return'launch first';if(!((P.cargo.colkit||0)>0))return'needs a Colony Kit in your hold (190 t: a Heavy Hauler)';
+  if(P.cls!=='bulker')return'only a Heavy Hauler can carry a Colony Kit';if(!(pfIn(p)&&pfSurf(W.sid)))return'take it down through a planet\'s gate first';const sid=W.sid;
+  if(coOf(sid))return`${PLANETS[sid].name} already has a colony`;const R=S.stations[sid];if(R&&R.owner&&R.owner!=='neutral'&&hostile(sideNorm('player'),R.owner))return`${sideName(R.owner)} holds this system`;
+  if(hyp(p.x,p.z)<1200)return'too close under the exit ring (1.2 km at least)';if(pfSolid(sid)&&!p.landed)return'land where it should stand';
+  if(pfGas(sid)){const a=pfAgl(p);if(a<-60||a>600)return'hold between the cloud tops and 600 m above them'}return''}
+{const o=ctrBuildOpts;ctrBuildOpts=function(){const O=o.apply(this,arguments);try{const p=W&&W.player,why=coFoundWhy(),on=p&&pfIn(p);const opt={k:'ctrcol',l:`Found a colony here${why?' · '+why:''}`,off:!!why};if(on)O.unshift(opt);else O.splice(Math.max(0,O.length-1),0,opt)}catch(e){console.error(e)}return O}}
+{const o=cmDo;cmDo=function(k,T){if(k==='ctrcol'){const w=coFoundWhy();if(w){flash('Found a colony: '+w+'.',true);return}coFoundHere(false);return}return o.apply(this,arguments)}}
