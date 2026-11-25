@@ -23,3 +23,11 @@ dmBuilt=function(P,before,srcs){const R=Object.values(S.stations).find(x=>dmOn(x
 {const o=staUp;staUp=function(P,R){const r=o.apply(this,arguments);try{if(String(r).startsWith('✓')&&R&&R.pst)return r+fmMsg(fmSeed(R))}catch(e){console.error(e)}return r}}
 // a power's new depot
 {const o=completeBuild;completeBuild=function(ev,src){const had=!!S.stations[ev.sector],r=o.apply(this,arguments);try{const R=S.stations[ev.sector];if(!had&&R&&FACTIONS[R.owner]&&R.kind==='depot')fmSeed(R,[src])}catch(e){console.error(e)}return r}}
+// ---- (user, 25 Nov 2026: "Why when I establish a depot do the unbound and brood head straight for it", then: "newly
+// established player depots get a grace period for 20 minutes") a Depot you found is off every side's strike list for
+// DGR.t seconds (planOffensive skips a station whose R.grace is still ahead). It was the Unbound's only legal target, and
+// one of the Brood's best, the moment it went up.
+const DGR={t:1200};
+{const o=depMake;depMake=function(){const R=o.apply(this,arguments);try{if(R)R.grace=S.T+DGR.t}catch(e){}return R}}
+{const o=depFresh;depFresh=function(P){const r=o.apply(this,arguments);return String(r).startsWith('✓')?r+` No strike will target it for ${Math.round(DGR.t/60)} minutes.`:r}}
+{const o=depFromLair;depFromLair=function(P,L){const r=o.apply(this,arguments);return String(r).startsWith('✓')?r+` No strike will target it for ${Math.round(DGR.t/60)} minutes.`:r}}
