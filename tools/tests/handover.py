@@ -17,5 +17,9 @@ async def main():
     print('after capture',await ev(lst))
     for i in range(6):
       await pg.wait_for_timeout(8000);print(' ',await ev(lst))
+    # at war: the wing stays to fight and a counter-strike is launched at the forge
+    print('war setup',await ev("(()=>{const o=S.outposts[OUT_BY_SECTOR.sh];o.owner='halcyon';for(const e of W.ents)if(e.npc&&e.side==='halcyon')despawn(e);spawnWing('patrol','halcyon',3,true);S.pair=S.pair||{};const k=pkey2('halcyon','ostrova');S.pair[k]=Object.assign(S.pair[k]||{},{war:true});S.events=S.events.filter(v=>v.target!==OUT_BY_SECTOR.sh);S.coal=null;const en=FAC_IDS.find(f=>f!=='halcyon'&&warWith('halcyon',f))||'brood';window._EN=en;return 'enemy '+en+' war? '+warWith('halcyon',en)})()"))
+    print('capture by enemy',await ev("(()=>{const n0=S.events.length;S.ai.halcyon.next=S.T+999;capture(S.outposts[OUT_BY_SECTOR.sh],_EN);const ev=S.events.slice(n0).find(v=>v.att==='halcyon');return JSON.stringify({roles:W.ents.filter(e=>e.npc&&e.alive&&e.side==='halcyon').map(e=>e.role),strike:ev?{type:ev.type,out:ev.out,to:ev.to,st:ev.st,from:ev.from,sector:ev.sector}:null})})()"))
+    print('cands',await ev("(()=>{let C=null;const o=wpickArr;wpickArr=function(c){C=c;throw 1};try{planOffensive('halcyon')}catch(e){}wpickArr=o;const oid=OUT_BY_SECTOR.sh;return JSON.stringify({n:C&&C.length,has:!!(C&&C.find(x=>x[0].out===oid)),lock:outLockBars('sh','halcyon'),busy:S.events.filter(v=>v.target===oid).length,camp:campBusy('halcyon')})})()"))
     print('ledger',await ev(LED),'errors',errs[:3]);await b.close()
 asyncio.run(main())
