@@ -662,7 +662,7 @@ function draw3D(){
     const fl=e.thrusting?(e.boosting?1.9:1.25)+Math.sin(t*50+sc)*.15:.5;qRot(e.q,0,0,-1,_f);
     let ei=0;for(const en of m.eng){qRot(e.q,en[0]*sc,en[1]*sc,en[2]*sc,_u);const ex=e.x+_u.x,ey=e.y+_u.y,ez=e.z+_u.z,rr=en[3]*sc;engGlow(ex,ey,ez,rr,fl,c);
       if(e.thrusting)plume(ex,ey,ez,_f.x,_f.y,_f.z,rr,sc,e.boosting,c,t,sc+ei*1.7);ei++}
-    gfxFlash(e,sc,c);if(e.isPlayer)sprite(e.x,e.y+sc*.3,e.z,sc*.18,rgb(PLAYER_COL),.6);
+    gfxFlash(e,sc,c);/* (user, 26 Nov 2026: "There's still the orangish glowing ball above the swift") the amber marker sprite drawn above your own ship is gone */
     {const gk=e.gj?e.gj.t/GATE_HOLD:e.gjc?((W.t*.6)%1):(e.isPlayer&&W.gc?W.gc.t/GATE_HOLD:-1);if(gk>=0){sprite(e.x,e.y,e.z,sc*(2.2+3*gk)+6*Math.sin(t*9),[.6,.8,1],.18+.35*gk);sprite(e.x,e.y,e.z,sc*(1+gk),c,.25+.3*gk)}}}
   for(const b of W.shots){const sp=hyp(b.vx,b.vy,b.vz)||1,st=SHOT_STY[b.sty]||SHOT_STY.pulse,L=st[0],w=st[1],c=rgb(b.col);const ux=b.vx/sp,uy=b.vy/sp,uz=b.vz/sp;
     const gp=gfxShotPos(b,sp,L);bolt(gp.x-ux*gp.L,gp.y-uy*gp.L,gp.z-uz*gp.L,gp.x,gp.y,gp.z,w*.95,c,1)}
