@@ -63,7 +63,7 @@ function hudUpdate(){hudFit();
   let pr='',alert=false;
   if(flashMsg&&performance.now()-flashMsg.t<2600){pr=flashMsg.m;alert=flashMsg.alert}
   else if(W.docking)pr='';
-  else if(!P.docked&&!W.dead){const ch=dockChoice();if(ch&&ch.k==='frigate')pr=`${actKey()} — board ${ch.e.tok.name}${fGuest(ch.e.tok)?' (take command or ride as a guest)':''}`;else if(ch&&ch.k==='land')pr=hyp(p.vx,p.vy,p.vz)>LAND_SPD?`Slow below ${LAND_SPD} m/s to land on this asteroid`:`${actKey()} — land on the asteroid (power down, hide from radar)`;else if(ch&&ch.k==='turret')pr=`${actKey()} — man the heavy bomber's turret`;const E=ch&&(ch.k==='station'||ch.k==='outpost')?ch.e:null;if(E){if(canDock(E))pr=`${actKey()} — dock at ${E.type==='station'?E.name:E.o.name}`;else if(E.type==='outpost'&&(!E.o.owner||E.o.breached))pr=(P.cargo.beacon?'Hold the ring to claim this outpost.':'You need a Control Marker in your hold to claim this outpost.')}}
+  else if(!P.docked&&!W.dead){const ch=dockChoice();if(ch&&ch.k==='frigate')pr=`${actKey()} — board ${ch.e.tok.name}${fGuest(ch.e.tok)?' (take command or ride as a guest)':''}`;else if(ch&&ch.k==='land')pr=hyp(p.vx,p.vy,p.vz)>LAND_SPD?`Slow below ${LAND_SPD} m/s to land on this asteroid`:`${actKey()} — land on the asteroid (power down, hide from radar)`;else if(ch&&ch.k==='turret')pr=`${actKey()} — man the heavy bomber's turret`;const E=ch&&(ch.k==='station'||ch.k==='outpost')?ch.e:null;if(E){if(canDock(E))pr=`${actKey()} — dock at ${E.type==='station'?E.name:E.o.name}`;else if(E.type==='outpost'&&(!E.o.owner||E.o.breached))pr=opClaimPrompt(P,E.o)}}
   $('hPrompt').innerHTML=pr?`<span class="${alert?'alert':''}">${esc(pr)}</span>`:'';
   renderFeed();drawRadar();
 }
@@ -195,6 +195,13 @@ function hullFix(c,P,ok,want){if(ok(P.cls))return null;const HN=k=>FAC(P.faction
   return best?['croute',best,`Nearest shipyard: ${S.stations[best].name}, ${bh} jump${bh===1?'':'s'} · Set course`]:null}
 // ---- Overview: what you can do at this dock right now, then jobs, the war and where your goods are
 function claimSold(c,P){return!!c.wallet&&!!P.sworn&&c.wallet===P.sworn&&FACTIONS[P.sworn]&&c.kind==='station'&&!S.unb}
+// the centre prompt at a claimable outpost: with a marker fitted that claims it, the claim's progress; without one, why not
+function opClaimPrompt(P,o){const f=beaconCls(P.cls)?(typeof fbHeld==='function'&&fbHeld(P,o))||((P.cargo.beacon||0)>0&&!S.unb?'player':null):null;
+  if(!f)return typeof cbWhy==='function'?cbWhy(P,o):'You need a Control Marker fitted to claim this outpost.';
+  const who=f==='player'?'you':FACTIONS[f]?FACTIONS[f].short:sideName(f),c=o.cap||{};
+  if(c.p>0&&c.side===f)return`Claiming ${o.name} for ${who}: ${Math.min(99,Math.floor(c.p*100))}%`;
+  if(c.p>0&&c.side&&c.side!==f)return`${o.name}: ${sideName(c.side)} claiming ${Math.round(c.p*100)}%. Clear the ring to claim it for ${who}.`;
+  return`Hold the ring to claim ${o.name} for ${who}: 0%`}
 function holdSellable(c,P){if(!c.market)return[];return Object.keys(P.cargo).filter(k=>(P.cargo[k]||0)>0&&ITEMS[k]&&k!=='beacon'&&!k.startsWith('v_')&&!(k==='matrix'&&c.owner!=='neutral')&&!(S.unb&&(P.stolen||{})[k]&&c.owner==='neutral'))}
 function dockJobs(c,P,srcs){if(!c.contracts||S.unb)return[];const fp=c.owner==='neutral';return S.contracts.filter(k=>fp?k.st===P.sector&&!k.blk:k.fac===c.owner&&(!k.st||(k.blk&&k.st===P.sector))).map(k=>({k,have:k.st?fpDeliverable(P,k,srcs):deliverable(P,k.item,srcs)}))}
 function upgReady(c,P,srcs){for(const sl of SLOTS){const t=P.tiers[sl.id];if(t>=MK_TOP)continue;const r=upgRecipe(sl.id,t+1),fee=c.fee?Math.ceil(invValue(r)*.08):0;if(haveIn(r,srcs)&&P.credits>=fee)return{sl,t,r,fee}}return null}
