@@ -123,7 +123,7 @@ function playerUpdate(dt){
 function pickupAndGates(p,P,st){const sec=S.sectors[W.sid];
   for(let i=sec.crates.length-1;i>=0;i--){const cr=sec.crates[i];if(!NET.cl&&d3(cr,p)<st.radius+30){let room=st.cargo-invMass(P.cargo),took=0;for(const k of Object.keys(cr.inv)){const m=mass(k);while(cr.inv[k]&&room>=m){inv.take(cr.inv,k,1);inv.add(P.cargo,k,1);crateTake(P,cr,k);room-=m;took+=m}}
     if(took)feed(`Recovered ${took} t of salvage.`,'good');if(!Object.keys(cr.inv).length){sec.crates.splice(i,1);if(W.tgt&&W.tgt.ref===cr)W.tgt=null}else if(W.t-(W.fullMsg||0)>3){flash('Hold is full; some salvage is still in the crate.');W.fullMsg=W.t}}}
-  if(!W.jump)for(const g of GATES[W.sid]){if(d3(g,p)<95){
+  if(!W.jump)for(const g of GATES[W.sid]){if(d3(g,p)<95*GATE_S){
     if(S.gateDown[gateKey(W.sid,g.to)]){if(W.t-(W.gateMsg||0)>2){flash(ogTxt(W.sid,g.to)||'This gate has collapsed. It will reopen shortly.',true);W.gateMsg=W.t}const dx=p.x-g.x,dy=p.y-g.y,dz=p.z-g.z,l=hyp(dx,dy,dz)||1;p.vx=dx/l*200;p.vy=dy/l*200;p.vz=dz/l*200;break}
     }}
   if(!W.jump)gateCountdown(p);
@@ -131,12 +131,13 @@ function pickupAndGates(p,P,st){const sec=S.sectors[W.sid];
 // gate transit: the field grabs the ship, lines it up on the gate axis and flings it down the tunnel (about 1.7 s),
 // then it drops out of the far gate (about 1.2 s of arrival with controls locked for the first half second)
 // (14 Nov 2026) the jump runs as long as its sound: 2 s out through the ring and 2.2 s of streaks on arrival (was 1.3 and 1.1)
-const JUMP_OUT=2,JUMP_X=.145,JIN={t:9,d:2.2},GATE_HOLD=5;
+// (user, 26 Nov 2026: "maybe make the gates 20% larger") GATE_S scales the jump gate ring, its disc and its fly-through zone
+const JUMP_OUT=2,JUMP_X=.145,JIN={t:9,d:2.2},GATE_HOLD=5,GATE_S=1.2;
 // line up on a gate and hold it: within ~500 m in front of the ring, near its axis, nose within 20° of straight through.
 // The gate field then holds the ship on the axis and counts down 5 seconds; break alignment or leave and it resets.
 function gateAxis(g){const l=hyp(g.x,g.y,g.z)||1;return{x:g.x/l,y:g.y/l,z:g.z/l}}
 function gateZone(g,p){const d=gateAxis(g),rx=p.x-g.x,ry=p.y-g.y,rz=p.z-g.z,along=rx*d.x+ry*d.y+rz*d.z,lx=rx-d.x*along,ly=ry-d.y*along,lz=rz-d.z*along;qRot(p.q,0,0,1,_f);
-  return{d,along,lat:hyp(lx,ly,lz),cos:_f.x*d.x+_f.y*d.y+_f.z*d.z,inZone:along>-560&&along<70&&hyp(lx,ly,lz)<170}}
+  return{d,along,lat:hyp(lx,ly,lz),cos:_f.x*d.x+_f.y*d.y+_f.z*d.z,inZone:along>-560&&along<70&&hyp(lx,ly,lz)<170*GATE_S}}
 function gateCountdown(p){const dt=W.fdt||1/60;let best=null;for(const g of GATES[W.sid]){const z=gateZone(g,p);if(z.inZone&&(!best||Math.abs(z.along)<Math.abs(best.z.along)))best={g,z}}
   if(!best){if(W.gc){W.gc=null;if(!W.gcDone)flash('Left the gate approach. Countdown cancelled.')}W.gate=null;return}
   const{g,z}=best;W.gate={g,z};

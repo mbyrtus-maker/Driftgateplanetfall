@@ -611,7 +611,7 @@ function draw3D(){
   if(!W)return;
   pfScene();
   const t=W.t,sec=S.sectors[W.sid];useMesh();
-  for(const g of GATES[W.sid]){if(!inView(g.x,g.y,g.z,150))continue;qLook(-g.x,-g.y,-g.z,0,1,0,_qs);qMul(_qs,qAxis(0,0,1,t*.15,_qs2),_qs);mModel(MM,g.x,g.y,g.z,_qs,1,1,1);const down=S.gateDown[gateKey(W.sid,g.to)];drawMesh(GEN.gate,MM,down?[1,.4,.35]:ONE3)}
+  for(const g of GATES[W.sid]){if(!inView(g.x,g.y,g.z,150*GATE_S))continue;qLook(-g.x,-g.y,-g.z,0,1,0,_qs);qMul(_qs,qAxis(0,0,1,t*.15,_qs2),_qs);mModel(MM,g.x,g.y,g.z,_qs,GATE_S,GATE_S,GATE_S);const down=S.gateDown[gateKey(W.sid,g.to)];drawMesh(GEN.gate,MM,down?[1,.4,.35]:ONE3)}
   if(W.stationEnt&&W.stationEnt.turrets){const SEt=W.stationEnt;mdlStationTurrets(SEt);const TM=turretMesh(SEt.fac),ts=SEt._ts||(SEt._mt&&SEt.fac!=='brood'&&MDL.ready?1.15:1.6),tint=SEt.offline?[.5,.45,.45]:ONE3;for(const tu of SEt.turrets){qRot(SEt.q,tu.p[0],tu.p[1],tu.p[2],_u);const px=SEt.x+_u.x,py=SEt.y+_u.y,pz=SEt.z+_u.z;if(tu.n)qRot(SEt.q,tu.n[0],tu.n[1],tu.n[2],_u);drawTurret(TM,px,py,pz,_u.x,_u.y,_u.z,tu.aim,ts,tint)}}
   const SE=W.stationEnt;if(SE){const m=stationMesh(SE.fac,SE.kind),sq=SE.q||q0(),k=SE.sc||1;mModel(MM,SE.x,SE.y,SE.z,sq,k,k,k);drawMesh(m.core,MM);qMul(sq,qAxis(0,1,0,t*.08,_qs2),_qs);mModel(MM,SE.x,SE.y,SE.z,_qs,k,k,k);drawMesh(m.spin,MM);if(SE.fac==='brood')try{const om=broodOrgans(SE);if(om){mModel(MM,SE.x,SE.y,SE.z,sq,1,1,1);drawMesh(om,MM)}}catch(e){}}
   drawWorks(t);
@@ -646,7 +646,7 @@ function draw3D(){
     const ha=W.t-(e.shHitT===undefined?-9:e.shHitT),sp=shHitU(e);if(!(ha<SH_FL)&&!sp)continue;const R=e.st.radius*1.25*1.5;if(!inView(e.x,e.y,e.z,R*1.2))continue;
     if(!on){useShieldFx();on=true}const A=e.shHitA||.5;mModel(MM,e.x,e.y,e.z,e.q,R,R*.7,R*1.1);drawShieldFx(R,R*.7,R*1.1,SH_COL,ha<SH_FL?.75*A*(1-ha/SH_FL):0,.5+.5*A)}
     if(on)useMesh()}
-  for(const g of GATES[W.sid]){if(!inView(g.x,g.y,g.z,150))continue;qLook(-g.x,-g.y,-g.z,0,1,0,_qs);mModel(MM,g.x,g.y,g.z,_qs,1,1,1);const down=S.gateDown[gateKey(W.sid,g.to)];drawMesh(GEN.disc,MM,down?[1,.3,.25]:gateDiscC(g),ZERO3,down?.12:gateDiscA(g,t))}
+  for(const g of GATES[W.sid]){if(!inView(g.x,g.y,g.z,150*GATE_S))continue;qLook(-g.x,-g.y,-g.z,0,1,0,_qs);mModel(MM,g.x,g.y,g.z,_qs,GATE_S,GATE_S,GATE_S);const down=S.gateDown[gateKey(W.sid,g.to)];drawMesh(GEN.disc,MM,down?[1,.3,.25]:gateDiscC(g),ZERO3,down?.12:gateDiscA(g,t))}
   {const B=S.beacons&&S.beacons[W.sid];if(B&&isScoutCls(S.player.cls)&&W.player&&d3(W.player,B)<BCN_R*5){mModel(MM,B.x,B.y,B.z,Q_ID,BCN_R,BCN_R,BCN_R);drawMesh(GEN.bcnZone,MM,B.owner?rgb(sideCol(B.owner)):[.85,.85,.8],ZERO3,.55)}}
   drawWorksFx(t);
   if(SE&&SE.sMax&&!SE.offline&&SE.shield>0){const fr=SE.shield/SE.sMax,B=stBub(SE),col=rgb(sideCol(SE.fac));mModel(MM,B.x,B.y,B.z,B.q,B.rx,B.ry,B.rz);drawMesh(GEN.shield,MM,col,ZERO3,.018+.045*fr);
@@ -678,7 +678,7 @@ function draw3D(){
   for(const f of W.fx){const a=f.life/f.max;if(f.flash)sprite(f.x,f.y,f.z,f.sz*(1.3-a*.6),f.c,a*.8);else sprite(f.x,f.y,f.z,f.sz,f.c,a)}
   for(const a of sec.ast)if(a.comet&&inView(a.x,a.y,a.z,300))sprite(a.x,a.y,a.z,astR(a)*3.2,rgb(ITEMS.xc.col),.35+.08*Math.sin(t*2));
   for(const c of sec.crates)if(c.derelict)sprite(c.x,c.y,c.z,40,rgb(PLAYER_COL),.35+.25*Math.sin(t*4));
-  for(const g of GATES[W.sid])if(!S.gateDown[gateKey(W.sid,g.to)])sprite(g.x,g.y,g.z,90,[.5,.7,1],.25);
+  for(const g of GATES[W.sid])if(!S.gateDown[gateKey(W.sid,g.to)])sprite(g.x,g.y,g.z,90*GATE_S,[.5,.7,1],.25);
   if(SE){const mk=SE.kind==='depot'?'depot':'station',top=SE.fac!=='brood'&&mdlHas(mk)?MDL.i[mk].top*MDL.i[mk].s+6:98;sprite(SE.x,SE.y+top,SE.z,22,rgb(sideCol(SE.fac)),.5+.5*Math.sin(t*3))}
   if(SE&&SE.offline&&Math.random()<.3)fxSpark({x:SE.x+rnd(-60,60),y:SE.y+rnd(-40,40),z:SE.z+rnd(-60,60)},'#8fc8ff',1);
   if(OE&&OE.o.type==='forge')sprite(OE.x,OE.y-26,OE.z,70,[1,.55,.2],.45);

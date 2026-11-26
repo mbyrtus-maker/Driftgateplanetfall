@@ -240,7 +240,7 @@ function orderThink(e,dt){const o=e.order,T=o.tgt,ai=e.ai;
   if(ai.t<=0||!(ai.tgt&&ai.tgt.alive&&W.ents.includes(ai.tgt))||d3(ai.tgt,T)>R*1.4){ai.t=.5+rnd(.4);ai.tgt=threatTo(T,e,R)}
   if(ai.tgt){fight(e,ai.tgt,dt);return true}
   const n=o.slot,tv=hyp(T.vx,T.vy,T.vz),rr=T.st.radius*1.25;
-  if(o.kind==='escort'){const sl=[[-90,15,-80],[90,15,-80],[0,55,-150],[0,-55,-150]][n%4],k=1+rr/60;qRot(T.q,sl[0]*k,sl[1]*k,sl[2]*k,_u);holdSlot(e,T,T.x+_u.x,T.y+_u.y,T.z+_u.z,dt,1.4);if(tv>15)faceDir(e,T.vx,T.vy,T.vz,dt);else{qRot(T.q,0,0,1,_f);faceDir(e,_f.x,_f.y,_f.z,dt)}}
+  if(o.kind==='escort'){const sl=[[-50,10,-60],[50,10,-60],[0,35,-100],[0,-35,-100]][n%4],k=1+rr/120;qRot(T.q,sl[0]*k,sl[1]*k,sl[2]*k,_u);holdSlot(e,T,T.x+_u.x,T.y+_u.y,T.z+_u.z,dt,1.4);if(tv>15)faceDir(e,T.vx,T.vy,T.vz,dt);else{qRot(T.q,0,0,1,_f);faceDir(e,_f.x,_f.y,_f.z,dt)}}
   else{const a=n*Math.PI/2+W.t*.18,Rg=rr+330;holdSlot(e,T,T.x+Math.cos(a)*Rg,T.y+Math.sin(n*1.9+W.t*.1)*90,T.z+Math.sin(a)*Rg,dt,1.2);const v=hyp(e.vx-T.vx,e.vy-T.vy,e.vz-T.vz);if(v>12)faceDir(e,e.vx-T.vx,e.vy-T.vy,e.vz-T.vz,dt);else faceTo(e,T,dt)}
   return true}
 function clickTarget(){if(!W||S.player.docked)return;let best=null,bd=1e9;for(const t of targetables()){const r=t.ref,P=proj(r.x,r.y,r.z);if(P.behind)continue;const pr=projR(P.d,tRad(t)),d=hyp(P.x-mouse.x,P.y-mouse.y);if(d<Math.max(16,pr+6)&&d<bd){bd=d;best=t}}if(best)W.tgt=best}

@@ -70,9 +70,9 @@ function gateFx(t){gateGhostFx();const g=W.gc?W.gc.g:W.jump?W.jump.g:null;if(!g)
       streak(x,y,z,x-ox*r,y-oy*r,z-oz*r,1.4+2.4*k,C,(.3+.45*k)*sh*fade);if(r<1)sprite(x-ox*r,y-oy*r,z-oz*r,4+2*k,WT,.8*on*fade)}
     // the core grows smoothly as the beams close on it
     const pu=1+.06*Math.sin(t*(8+14*k)),cm=.3+.7*r*r;sprite(g.x,g.y,g.z,(6+38*k*k)*pu*cm,WT,(.25+.5*k)*fade);sprite(g.x,g.y,g.z,(20+85*k*k)*pu*cm,C,(.1+.18*k)*fade);
-    for(let i=0;i<18;i++){const u=(i*.618+t*(.35+.9*k))%1,a=i*2.399+t*1.3+u*3,rr=92*(1-u);qRot(_qs,Math.cos(a)*rr,Math.sin(a)*rr,0,_u);sprite(g.x+_u.x,g.y+_u.y,g.z+_u.z,2+3*k,C,.7*k*u*fade)}}
+    for(let i=0;i<18;i++){const u=(i*.618+t*(.35+.9*k))%1,a=i*2.399+t*1.3+u*3,rr=92*GATE_S*(1-u);qRot(_qs,Math.cos(a)*rr,Math.sin(a)*rr,0,_u);sprite(g.x+_u.x,g.y+_u.y,g.z+_u.z,2+3*k,C,.7*k*u*fade)}}
   const bt=gateBurstT(g);if(bt>=0){const f=Math.max(0,1-bt/.7);if(f>0){sprite(g.x,g.y,g.z,120+900*Math.min(1,bt/.25),WT,.85*f);
-      for(let i=0;i<24;i++){const a=i/24*TAU,r=100+bt*700;qRot(_qs,Math.cos(a)*r,Math.sin(a)*r,0,_u);sprite(g.x+_u.x,g.y+_u.y,g.z+_u.z,14+30*f,C,.6*f)}}}}
+      for(let i=0;i<24;i++){const a=i/24*TAU,r=100*GATE_S+bt*700;qRot(_qs,Math.cos(a)*r,Math.sin(a)*r,0,_u);sprite(g.x+_u.x,g.y+_u.y,g.z+_u.z,14+30*f,C,.6*f)}}}}
 // ---- other ships through a gate (14 Nov 2026; the user: "ai npcs jumping through a gate while pilot is in sector I dont'
 // need to see all the beams and the flash but they should do something rather than blink out of existence").
 // A ship that jumps out is still removed from the world at once, as before, so nothing in the game changes; what is left
