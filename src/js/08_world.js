@@ -598,8 +598,9 @@ function spawnHauler(side,initial){const h=spawnNPC('hauler',side,initial);if(!h
     for(const m of g.members){const off=[[0,70,-170],[-120,40,-130],[120,40,-130],[0,-60,-220]][i++%4];qRot(h.q,off[0],off[1],off[2],_u);m.x=h.x+_u.x;m.y=h.y+_u.y;m.z=h.z+_u.z;qCopy(m.q,h.q);m.vx=h.vx;m.vy=h.vy;m.vz=h.vz}}}
   return h}
 // match a moving anchor: desired velocity = anchor velocity + a spring toward the slot
-function holdSlot(e,M,tx,ty,tz,dt,k){const dx=tx-e.x,dy=ty-e.y,dz=tz-e.z;let wx=M.vx+dx*k,wy=M.vy+dy*k,wz=M.vz+dz*k;const wl=hyp(wx,wy,wz),mx=e.st.maxSpd*1.15;if(wl>mx){wx*=mx/wl;wy*=mx/wl;wz*=mx/wl}
-  const ux=wx-e.vx,uy=wy-e.vy,uz=wz-e.vz,u=hyp(ux,uy,uz)||1,acc=Math.min(e.st.thrust*1.3,u/dt);e.vx+=ux/u*acc*dt;e.vy+=uy/u*acc*dt;e.vz+=uz/u*acc*dt;e.thrusting=u>20}
+function holdSlot(e,M,tx,ty,tz,dt,k){const dx=tx-e.x,dy=ty-e.y,dz=tz-e.z;let wx=M.vx+dx*k,wy=M.vy+dy*k,wz=M.vz+dz*k;const ms=e.role==='drone'?hyp(M.vx,M.vy,M.vz):0,wl=hyp(wx,wy,wz),mx=Math.max(e.st.maxSpd*1.15,ms*1.25+60);if(wl>mx){wx*=mx/wl;wy*=mx/wl;wz*=mx/wl}
+  // (26 Nov 2026) a guard drone matches its ship's afterburner: no speed cap below the ship's, and thrust to keep pace
+  const ux=wx-e.vx,uy=wy-e.vy,uz=wz-e.vz,u=hyp(ux,uy,uz)||1,acc=Math.min(e.st.thrust*(ms?Math.max(1.3,ms/Math.max(1,e.st.maxSpd)*1.6):1.3),u/dt);e.vx+=ux/u*acc*dt;e.vy+=uy/u*acc*dt;e.vz+=uz/u*acc*dt;e.thrusting=u>20}
 function droneThink(e,dt){const ai=e.ai,M=e.mom;
   if(!M||!M.alive||!W.ents.includes(M)){e.role='leave';e.mom=null;return}
   const big=e.role==='flight',PM=big&&M.tok&&fOwn(M.tok)?(e.mis&&e.mis!=='sortie'?e.mis:wingMis(M.tok,e)):big&&M.tok&&e.wg==='B'?'hunt':null;   // an AI carrier: Alpha guards it, Bravo hunts

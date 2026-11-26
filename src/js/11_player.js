@@ -309,7 +309,9 @@ function flash(m,alert){if(CTX&&NET.host&&CTX!==NET.me){netMsg(CTX,'flash',m,ale
 // ============================================================ world update
 function segHit(ax,ay,az,bx,by,bz,c,R){const dx=bx-ax,dy=by-ay,dz=bz-az,L2=dx*dx+dy*dy+dz*dz;let t=L2?((c.x-ax)*dx+(c.y-ay)*dy+(c.z-az)*dz)/L2:0;t=clamp(t,0,1);const px=ax+dx*t-c.x,py=ay+dy*t-c.y,pz=az+dz*t-c.z;return px*px+py*py+pz*pz<R*R}
 function physics(e,dt){if(e.inJump)return;
-  const pl=e.isPlayer||e.rp,bm=pl?(CLASSES[e.cls].boost||1):1,cap=e.st.maxSpd*(pl&&e.boosting?1.95*bm:e.npc&&(e.role==='flee'||(e.role==='scout'&&e.boosting))?1.4:1);
+  const pl=e.isPlayer||e.rp,bm=pl?(CLASSES[e.cls].boost||1):1;let cap=e.st.maxSpd*(pl&&e.boosting?1.95*bm:e.npc&&(e.role==='flee'||(e.role==='scout'&&e.boosting))?1.4:1);
+  // (user, 26 Nov 2026: "Guard drones don't keep up when I afterburn") a guard drone may always outrun the ship it guards
+  if(e.role==='drone'&&e.mom&&e.mom.alive){const ms=hyp(e.mom.vx,e.mom.vy,e.mom.vz);if(ms*1.25+60>cap)cap=ms*1.25+60}
   const v=hyp(e.vx,e.vy,e.vz);if(v>cap){const k=Math.min(1,(pl?(e.boosting?2:.75):3)*dt),f=1-k+k*cap/v;e.vx*=f;e.vy*=f;e.vz*=f}
   e.x+=e.vx*dt;e.y+=e.vy*dt;e.z+=e.vz*dt;
   // Planetfall: a ship on a planet's surface (or one crossing a planetary gate) skips the space edge
