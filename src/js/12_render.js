@@ -488,6 +488,9 @@ const V=new Float32Array(16),Pm=new Float32Array(16),VP=new Float32Array(16),MM=
 const cX={x:0,y:0,z:0},cY={x:0,y:0,z:0},cZ={x:0,y:0,z:0};
 function toggleCam(){cam.mode=cam.mode==='chase'?'cockpit':'chase';cam.snap=true;flash(cam.mode==='chase'?'Chase camera':'Cockpit camera')}
 $('bCam').addEventListener('click',()=>{if(running&&!S.player.docked)toggleCam()});
+// (user, 26 Nov 2026: "In third person view the gun target is way higher than the ship can that be moved more to center?")
+// the chase camera rides lower behind the ship (it was 1.7 radii up), so the ship sits close under the gun sight
+const CAM_UP=.85;
 function updateCamera(dt){
   if(!W){const a=performance.now()/1000*.03;cam.x=cam.y=cam.z=0;qLook(Math.cos(a),.12,Math.sin(a),0,1,0,cam.q);return}
   const p=W.player,r=p.st.radius,spd=hyp(p.vx,p.vy,p.vz);
@@ -499,7 +502,7 @@ function updateCamera(dt){
   if(W.dead){qLook(p.x-cam.x,p.y-cam.y,p.z-cam.z,_u.x,_u.y,_u.z,_tq);qSlerp(cam.q,_tq,1-Math.exp(-dt*4));return}
   const sh=(W.shake||0)*(cam.mode==='cockpit'?1.6:3);
   if(cam.mode==='cockpit'){cam.x=p.x+_f.x*r*.55+_u.x*r*.32+rnd(-sh,sh);cam.y=p.y+_f.y*r*.55+_u.y*r*.32+rnd(-sh,sh);cam.z=p.z+_f.z*r*.55+_u.z*r*.32+rnd(-sh,sh);qCopy(cam.q,p.q);cam.snap=false;return}
-  const k=r*1.25*cam.dist*(1+Math.min(.35,spd/1400)),tx=p.x-_f.x*k*6+_u.x*k*1.7,ty=p.y-_f.y*k*6+_u.y*k*1.7,tz=p.z-_f.z*k*6+_u.z*k*1.7;
+  const k=r*1.25*cam.dist*(1+Math.min(.35,spd/1400)),tx=p.x-_f.x*k*6+_u.x*k*CAM_UP,ty=p.y-_f.y*k*6+_u.y*k*CAM_UP,tz=p.z-_f.z*k*6+_u.z*k*CAM_UP;
   const a=cam.snap?1:1-Math.exp(-dt*12);cam.x+=(tx-cam.x)*a+rnd(-sh,sh);cam.y+=(ty-cam.y)*a+rnd(-sh,sh);cam.z+=(tz-cam.z)*a+rnd(-sh,sh);
   const lx=p.x+_f.x*k*5,ly=p.y+_f.y*k*5,lz=p.z+_f.z*k*5;qLook(lx-cam.x,ly-cam.y,lz-cam.z,_u.x,_u.y,_u.z,_tq);if(cam.snap)qCopy(cam.q,_tq);else qSlerp(cam.q,_tq,1-Math.exp(-dt*10));cam.snap=false;
 }
