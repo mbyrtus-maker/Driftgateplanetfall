@@ -100,13 +100,46 @@ def cbox(M,c,size,role,taper=(1,1),sh=1.0,ch=.22):
     def sec(sw,sh_):
         a,b=sw/2,sh_/2;k=ch*min(a,b);return [(cx+a,cy-b+k),(cx+a,cy+b-k),(cx+a-k,cy+b),(cx-a+k,cy+b),(cx-a,cy+b-k),(cx-a,cy-b+k),(cx-a+k,cy-b),(cx+a-k,cy-b)]
     loft(M,[(cz-l/2,sec(w,h)),(cz+l/2,sec(w*tw,h*th))],lambda i,j:(role,sh*[.92,1,1.06,1,.92,.84,.8,.84][j] if i>=0 else sh*.9))
-def drivebox(M,c,size,zl,r,role=DARK,sh=1.0,taper=(1,1)):
+def drivebox(M,c,size,zl,r,role=DARK,sh=1.0,taper=(1,1),rec=True):
     # (11 Nov 2026) a Varkesh square drive: a housing box centred on c (size w,h,l) whose aft end is the nozzle itself, the
     # nozzle's lip at zl. The housing stops where the nozzle starts, so the throat and its glow show; a plain box with a
     # glowing disc on its back face hid them. taper scales the housing's front face.
     w,h,l=size;d=min(.08,l*.62);z0=zl+d;z1=c[2]+l/2
     cbox(M,(c[0],c[1],(z0+z1)/2),(w,h,z1-z0),role,taper=taper,sh=sh)
-    M.vent((c[0],c[1],zl),r,d,style='varkesh',frame=(w/2,h/2))
+    M.vent((c[0],c[1],zl),r,d,style='varkesh',frame=(w/2,h/2),rec=rec)
+# ---- (26 Nov 2026, the user: the Varkesh hulls "all have somewhat boring backsides") stern detail for the Varkesh hulls, seen
+# from the chase camera: a main drive flanked by smaller ones in stepped housings, heat-sink banks glowing between their
+# vanes, framed cargo and ore hatches on the back faces, a ribbed reactor column ending in the stern, kinked tail fins.
+# Every part stays inside the hull's old box (the pack scales and centres a model by its box).
+def vanes(M,c,w,h,n,d,vert=False,back=GLOW,role=DARK,sh=1.0):
+    # a heat-sink bank on an aft-facing face at c (w wide, h high): a hot backing plate and n vanes standing d aft of it
+    cx,cy,cz=c;box(M,(cx,cy,cz-.005),(w,h,.012),back,sh=.8)
+    for k in range(n):
+        t=(k+.5)/n-.5
+        if vert:box(M,(cx+t*w,cy,cz-d/2+.01),(w/n*.5,h*1.06,d+.02),role,sh=sh)
+        else:box(M,(cx,cy+t*h,cz-d/2+.01),(w*1.06,h/n*.5,d+.02),role,sh=sh)
+def sternhatch(M,c,w,h,d=.025,ribs=3,role=ACC,bar=None):
+    # a framed hatch on an aft-facing face at c: four frame bars standing d proud, a dark door between them with ribs across
+    cx,cy,cz=c;b=bar or min(w,h)*.16;z=cz-d/2+.008;l=d+.016
+    for sy in (1,-1):box(M,(cx,cy+sy*(h-b)/2,z),(w,b,l),role,sh=.95)
+    for sx in (1,-1):box(M,(cx+sx*(w-b)/2,cy,z),(b,h-2*b+.004,l),role,sh=.88)
+    box(M,(cx,cy,cz-.002),(w-2*b+.004,h-2*b+.004,.012),DARK,sh=.55)
+    for k in range(ribs):box(M,(cx,cy+((k+.5)/ribs-.5)*(h-2*b),cz-d*.3),(w-2*b+.004,(h-2*b)/ribs*.3,d*.6+.008),DARK,sh=.95)
+def reactor(M,p,z0,z1,r,bands=2,end='glow'):
+    # a ribbed hex reactor column along z from z0 (in the hull) aft to z1, amber bands round it; its aft end is a rim round a
+    # recess: a glowing core ('glow') or a dark breech with a cross bolt ('breech')
+    x,y=p;H=lambda q:[(a*q+x,b*q+y) for a,b in HEX(r,r*.9)];L=z0-z1
+    loft(M,[(z1,H(1)),(z0,H(1))],lambda i,j:(DARK,[1.1,1.25,1.1,.9,.8,.9][j]),cap0=False,cap1=False)
+    for k in range(bands):
+        zb=z1+L*(k+.6)/(bands+.2);loft(M,[(zb-L*.07,H(1.16)),(zb+L*.07,H(1.16))],(ACC,.95))
+    c=np.array([x-0.0,y,z1]);A=[np.array([a,b,z1]) for a,b in H(1)];B=[np.array([a,b,z1]) for a,b in H(.72)];dp=min(L*.5,r*.6);C=[np.array([a,b,z1+dp]) for a,b in H(.5)]
+    for j in range(6):
+        k=(j+1)%6
+        M.tri(A[j],A[k],B[k],MID,.7,ref=c+[0,0,1]);M.tri(A[j],B[k],B[j],MID,.7,ref=c+[0,0,1])
+        M.tri(B[j],B[k],C[k],DARK,.5,ref=c+[0,0,dp/2],inward=True);M.tri(B[j],C[k],C[j],DARK,.5,ref=c+[0,0,dp/2],inward=True)
+        M.tri(c+[0,0,dp],C[j],C[k],GLOW if end=='glow' else DARK,1.0 if end=='glow' else .35,ref=c+[0,0,dp+1])
+    if end=='breech':
+        box(M,(x,y,z1+dp*.4),(r*1.5,r*.2,dp*.9),ACC,sh=.9);box(M,(x,y,z1+dp*.4),(r*.2,r*1.4,dp*.9),MID,sh=.8)
 def ring(M,c,R,r,role,seg=28,sides=6,axis='z'):
     pts=[];c=np.array(c,float)
     for k in range(seg+1):
@@ -249,7 +282,7 @@ def talon():
 def halberd():
     M=Mesh(25)
     chis=lambda w,h,dy=0:[(w,dy),(w*.8,h+dy),(-w*.8,h+dy),(-w,dy),(-w*.7,-h*.7+dy),(w*.7,-h*.7+dy)]
-    core=[(-1.0,HEX(.32,.3)),(-.4,HEX(.38,.36)),(.35,HEX(.34,.32)),(.75,chis(.3,.24,-.02)),(1.1,chis(.24,.12,-.06)),(1.28,chis(.18,.03,-.09))]
+    core=[(-.86,HEX(.25,.235)),(-.74,HEX(.346,.326)),(-.4,HEX(.38,.36)),(.35,HEX(.34,.32)),(.75,chis(.3,.24,-.02)),(1.1,chis(.24,.12,-.06)),(1.28,chis(.18,.03,-.09))]
     loft(M,core,hex_role)                                                                                        # armoured core into a chisel prow
     on_hull(M,core,.2,.55,.1,.035,GLASS)                                                                           # slit canopy, laid on the core
     for sx in (1,-1):plate(M,[(sx*.05,.24,.8),(sx*.26,.2,.8),(sx*.2,.07,1.18),(sx*.05,.08,1.18)],.03,ACC)                # chevron armour on the prow
@@ -265,6 +298,16 @@ def halberd():
             drivebox(M,(px,py,-.75),(.2,.2,.14),-.83,.07)                                         # drive at the back of each pod
             for k in range(3):box(M,(px+sx*(.098,.105,.12)[k],py,.1-k*.25),(.03,.18,.18),DARK,sh=.95)                    # armour ribs on the pod's flank, following its taper
     cbox(M,(0,-.38,.0),(.22,.12,.4),DARK,(.75,.8));barrel(M,(0,-.4,.2),.5,.03)                                                # ventral gun
+    # (26 Nov 2026) the stern: the core steps in to a main drive in its own square housing (it ended in a blank hex plate),
+    # an amber collar round it, a heat-sink bank on the spine, twin kinked tail fins and a keel fin, a band on each pod's tail
+    drivebox(M,(0,0,-.88),(.34,.32,.16),-.998,.12);cbox(M,(0,0,-.895),(.37,.35,.03),ACC,sh=.95)
+    on_hull(M,core,-.83,-.62,.14,.006,GLOW,.8)
+    for x in (-.105,-.035,.035,.105):on_hull(M,core,-.85,-.6,.014,.07,DARK,dx=x)
+    for sx in (1,-1):
+        plate(M,[(sx*.17,.24,-.45),(sx*.3,.52,-.84),(sx*.3,.52,-.98),(sx*.2,.2,-.84)],.035,MID)
+        plate(M,[(sx*.285,.47,-.8),(sx*.3,.52,-.84),(sx*.3,.52,-.98),(sx*.285,.47,-.955)],.045,ACC,.95)
+        for sy in (1,-1):cbox(M,(sx*.78,sy*.5,-.775),(.218,.218,.03),ACC,sh=.95,ch=.28)
+    plate(M,[(0,-.24,-.45),(0,-.5,-.84),(0,-.5,-.97),(0,-.2,-.84)],.035,DARK)
     return M
 
 # ------------------------------------------------------------------ Ostrova Wisp: medium fighter (a crescent on rods)

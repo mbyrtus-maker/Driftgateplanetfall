@@ -4,7 +4,7 @@
 import math
 import numpy as np
 from beyond_hulls import Mesh,LIGHT,MID,DARK,ACC,GLASS,GLOW,WIN,loft,box,plate,ring,LENS,HEX,lens_role,barrel,loft_top,on_hull
-from beyond_work import finish,abox,crystal,lights,sqdrive,hatch
+from beyond_work import finish,abox,crystal,lights,sqdrive,hatch,vanes,reactor
 from beyond_recon import SMH,smh_role,dish
 from beyond_capitals import tube,giant_gun,stacks
 PI=math.pi
@@ -53,12 +53,16 @@ def bombard():
     for sx in (1,-1):
         loft(M,[(-1.3,[(a+sx*.45,b) for a,b in SMH(.2,.22)]),(.6,[(a+sx*.45,b) for a,b in SMH(.22,.24)]),(1.0,[(a+sx*.45,b-.02) for a,b in SMH(.14,.15)]),(1.2,[(a+sx*.45,b-.04) for a,b in SMH(.05,.05)])],smh_role)   # side hull
         sqdrive(M,(sx*.45,0,-1.68),.26);stacks(M,(sx*.45,.3,-1.1),1,.2,.26)
+        vanes(M,(sx*.45,.2,-1.6),.24,.07,5,.06,vert=True)                                                           # (26 Nov 2026) heat sinks over each drive
+        plate(M,[(sx*.27,.26,-1.2),(sx*.34,.5,-1.5),(sx*.34,.5,-1.64),(sx*.27,.26,-1.58)],.04,MID)                  # kinked tail fins on the aft section
+        plate(M,[(sx*.325,.44,-1.44),(sx*.34,.5,-1.5),(sx*.34,.5,-1.64),(sx*.325,.44,-1.615)],.05,ACC,.95)
         for k in range(4):                                                                                       # vents along the outer flank
             z=-.1+k*.22;plate(M,[(sx*.665,-.08,z-.07),(sx*.665,.08,z-.07),(sx*.665,.08,z+.07),(sx*.665,-.08,z+.07)],.012,DARK,.7)
             plate(M,[(sx*.672,-.05,z-.04),(sx*.672,.05,z-.04),(sx*.672,.05,z+.04),(sx*.672,-.05,z+.04)],.006,GLOW,1.0)
         lights(M,[(sx*.45,-.12,1.1)],.03)
         plate(M,[(sx*.62,-.02,-.2),(sx*.95,-.06,-.48),(sx*.95,-.06,-.6),(sx*.62,-.02,-.62)],.03,MID,.95)            # very small wing on the side hull
         M.blob((sx*.95,-.06,-.54),.025,WIN,sub=1,noise=0)
+    reactor(M,(0,0),-1.58,-1.75,.19,2,end='breech')                                                                 # (26 Nov 2026) the cannon's breech, out of the aft section's blank stern between the drives
     for z in (-.3,.35):abox(M,(0,.16,z),(.7,.12,.2),MID,(1,1),.9)                                                    # braces over the cannon (the aft one was at -.55, wholly inside the aft section)
     M.blob((-.45,.25,.55),.13,GLASS,sub=2,squash=(1,.65,1.5),noise=0)                                                # cockpit, port hull
     abox(M,(.45,.3,-.3),(.3,.18,.55),MID,(.9,.9));box(M,(.655,-.02,.25),(.1,.14,.2),MID)                            # hopper and docked Ward Drone, starboard (its face clear of the flank vents under it)

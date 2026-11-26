@@ -8,7 +8,7 @@
 #      Ostrova  diamond spires, halos, the Wisp's crescent, the Vigil's prongs and crossed rings, crystal bodies
 import math
 import numpy as np
-from beyond_hulls import Mesh,LIGHT,MID,DARK,ACC,GLASS,GLOW,WIN,loft,box,plate,barrel,ring,LENS,HEX,DIA,lens_role,hex_role,loft_top,on_hull,drivebox,cheek,loft_side
+from beyond_hulls import Mesh,LIGHT,MID,DARK,ACC,GLASS,GLOW,WIN,loft,box,plate,barrel,ring,LENS,HEX,DIA,lens_role,hex_role,loft_top,on_hull,drivebox,cheek,loft_side,vanes,sternhatch,reactor
 PI=math.pi
 
 def finish(M,length,girth=1.12):
@@ -170,9 +170,15 @@ def pick():      # light miner: a stubby hex body with two short claw sponsons, 
         drill(M,(sx*.42,-.01,.55),.42,.1)
         barrel(M,(sx*.45,-.165,.05),.26,.02)                                                                        # a stub gun under each sponson
         launcher(M,(sx*.45,.16,-.1),2)
-        sqdrive(M,(sx*.15,0,-.85),.18)
+        drivebox(M,(sx*.45,0,-.56),(.15,.16,.1),-.64,.05)                                                         # (26 Nov 2026) a small drive in each sponson's tail (a blank plate)
+        vanes(M,(sx*.2,0,-.8),.07,.2,4,.05)                                                                       # heat sinks on the stern, either side of the main drive
+        plate(M,[(sx*.19,.17,-.42),(sx*.3,.38,-.72),(sx*.3,.38,-.88),(sx*.21,.12,-.79)],.035,ACC,.92)              # kinked tail fins
         plate(M,[(sx*.25,-.03,.3),(sx*.4,-.03,.3),(sx*.4,-.03,-.45),(sx*.25,-.03,-.45)],.06,DARK)                    # slab joining body and sponson (they hung apart)
     box(M,(0,-.27,-.15),(.42,.12,.6),DARK);box(M,(0,-.2,-.15),(.46,.03,.62),ACC,sh=.9)                          # ore bin
+    # (26 Nov 2026) the stern: one main drive in a stepped housing where the twin drives sat, the ore bin's discharge chute
+    # under it with a framed gate on its back face
+    drivebox(M,(0,-.01,-.83),(.3,.27,.14),-.9184,.105)
+    box(M,(0,-.26,-.62),(.34,.1,.34),DARK,sh=.9);sternhatch(M,(0,-.26,-.79),.28,.085,.02,2)
     for z in (-.32,.05):on_hull(M,body,z-.06,z+.06,.12,.025,ACC,.9)                                                 # armour bands (the aft one clear of the stacks' footings)
     lens_head(M,(0,-.02,.6),.06)                                                                                   # the mining lens in the prow, between the drills (11 Nov 2026: its beam had no head)
     stacks(M,(0,.24,-.5),2);lights(M,[(.12,-.05,.62),(-.12,-.05,.62)])
@@ -196,10 +202,16 @@ def gouge():     # medium miner: a broad hex hull with three mining lasers acros
     for sx in (1,-1):
         abox(M,(sx*.62,-.02,-.35),(.3,.44,.95),DARK,(.7,.75));abox(M,(sx*.62,.19,-.38),(.22,.05,.85),ACC,(.75,1),.9)  # angled ore bins
         abox(M,(sx*.48,-.02,-.4),(.16,.22,.7),DARK,(1,1),.9)                                                          # a mount between bin and hull (the bins hung beside it)
-        for dy in (.12,-.12):abox(M,(sx*.24,dy,-1.08),(.2,.18,.14),DARK,(1.1,1.1));M.vent((sx*.24,dy,-1.16),.07)   # angled drives
+        # (26 Nov 2026) the stern: a main drive between two small ones (four equal drives in a blank plate), heat sinks
+        # over the small drives, a framed discharge gate on each ore bin's back face and a kinked fin on each bin
+        drivebox(M,(sx*.31,0,-1.02),(.16,.16,.12),-1.09,.055)
+        vanes(M,(sx*.27,.17,-1.0),.14,.08,3,.05)
+        sternhatch(M,(sx*.62,-.02,-.825),.17,.3,.03,3)
+        plate(M,[(sx*.62,.19,-.45),(sx*.69,.42,-.72),(sx*.69,.42,-.82),(sx*.62,.19,-.8)],.04,MID)
         for bx in (sx*.26,sx*.34):tube(M,[(bx,loft_top(body,z,bx)+.022,z) for z in (.3,.5)],[.032,.032],DARK,.9,6)   # charge launchers laid along the hull's shoulder (straight, they floated over it)
     for z in (-.55,-.1):on_hull(M,body,z-.065,z+.065,.15,.03,ACC,.9)
     for sx in (1,-1):barrel(M,(sx*.3,-.25,.3),.26,.022)                                                              # a stub gun under each side of the chin
+    drivebox(M,(0,-.01,-1.03),(.4,.36,.2),-1.16,.14);loft(M,[(-1.075,HEX(.3,.215,-.01)),(-1.04,HEX(.3,.215,-.01))],(ACC,.95))   # the main drive, an amber collar round its housing
     stacks(M,(0,.32,-.75),3);lights(M,[(.25,.3,.48),(-.25,.3,.48)])
     return finish(M,2.6)
 def sledge():    # heavy miner: the Heron's layout in Varkesh form: a broad, bulky hex hull, two stacked hex hoppers, four mining lasers
@@ -218,10 +230,15 @@ def sledge():    # heavy miner: the Heron's layout in Varkesh form: a broad, bul
         plate(M,[(sx*.9,.0,-.1),(sx*1.3,.02,-.5),(sx*1.25,.02,-.72),(sx*.85,.0,-.7)],.08,MID)
         abox(M,(sx*1.2,-.04,-.6),(.22,.18,.36),DARK,(.85,.85));M.blob((sx*1.2,.1,-.6),.05,WIN,sub=1,noise=0)       # drone bays
         launcher(M,(sx*.7,-.38,.4),3,pylon=.2)
-        for dx in (.25,.6):
-            for dy in (.12,-.12):abox(M,(sx*dx,dy,-1.3),(.24,.2,.16),DARK,(1.1,1.1));M.vent((sx*dx,dy,-1.39),.08)
+        # (26 Nov 2026) the stern: two main drives in stepped housings with two small drives stacked outboard of each
+        # (eight equal drives in a row), and a gate on the tail of each hopper
+        drivebox(M,(sx*.28,-.01,-1.27),(.34,.34,.2),-1.39,.14)
+        for dy in (.11,-.11):drivebox(M,(sx*.62,dy,-1.2),(.2,.17,.16),-1.3,.058)
+        abox(M,(sx*.4,.37,-.97),(.26,.22,.12),DARK,(1,1),.9);sternhatch(M,(sx*.4,.37,-1.03),.17,.12,.025,2)
         abox(M,(sx*.72,.28,-.6),(.08,.3,.45),ACC,(.7,.7),.9)
     stacks(M,(0,.5,-1.05),3,.22,.32,foot=loft_top(hull,-1.05)-.01)
+    vanes(M,(0,-.01,-1.25),.17,.42,4,.09,vert=True)                                                                # the reactor's heat sinks between the main drives
+    for sx in (1,-1):plate(M,[(sx*.5,.22,-.9),(sx*.56,.44,-1.12),(sx*.56,.44,-1.24),(sx*.5,.2,-1.22)],.04,ACC,.92)   # kinked tail fins
     lights(M,[(.6,.06,1.0),(-.6,.06,1.0)])                                                                        # on the laser mount
     return finish(M,3.2)
 def runner():    # light hauler: an armoured courier wedge: a chisel prow widening into a boxy cargo body, cargo doors on top, side skirts
@@ -238,6 +255,9 @@ def runner():    # light hauler: an armoured courier wedge: a chisel prow wideni
         sqdrive(M,(sx*.2,.0,-.95),.22)
         plate(M,[(sx*.3,.342,-.48),(sx*.38,.5,-.7),(sx*.38,.5,-.8),(sx*.3,.342,-.74)],.05,ACC,.9)                   # fins standing on the aft cargo door (they used to pass through it)
     stacks(M,(0,.35,.05),2,.16,.22,foot=loft_top(wedge,.05)-.01);lights(M,[(.15,-.06,.78),(-.15,-.06,.78)])
+    # (26 Nov 2026) the stern: a framed cargo door over the drives, a heat-sink bank under them, a tail fin on the spine
+    sternhatch(M,(0,.2,-.9),.38,.15,.03,2);vanes(M,(0,-.2,-.9),.34,.09,5,.05,vert=True)
+    plate(M,[(0,.33,-.42),(0,.5,-.7),(0,.5,-.88),(0,.33,-.86)],.04,MID)
     return finish(M,2.0)
 def bulwark():   # medium hauler: the Talon's pincer sponsons become two armoured holds; two smoothed cargo pods on the spine
     M=Mesh(65)
@@ -249,7 +269,10 @@ def bulwark():   # medium hauler: the Talon's pincer sponsons become two armoure
         loft(M,hold,hex_role)                                                                                    # armoured hold
         for z in (-.6,-.2,.2):box(M,(sx*.65,min(loft_top(hold,z+d,sx*.65) for d in (-.14,.14))+.011,z),(.4,.03,.28),ACC,sh=.9)   # plates resting on the hold
         plate(M,[(sx*.25,.0,.4),(sx*.42,.0,.4),(sx*.42,.0,-.6),(sx*.25,.0,-.6)],.08,DARK)
-        for dy in (.12,-.12):sqdrive(M,(sx*.62,dy,-1.08),.2)
+        # (26 Nov 2026) the stern: each hold has a main drive low and a small one over it (two equal drives), and a kinked
+        # brace from the body's reactor to the hold
+        drivebox(M,(sx*.62,-.09,-1.04),(.3,.28,.18),-1.156,.11);drivebox(M,(sx*.62,.18,-1.0),(.17,.13,.1),-1.07,.045)
+        plate(M,[(sx*.1,.0,-.9),(sx*.42,.0,-.9),(sx*.42,.0,-1.06),(sx*.3,.0,-1.11),(sx*.1,.0,-1.03)],.06,DARK)
         barrel(M,(sx*.805,0,.62),.22,.022)                                                                          # a stub gun on each hold's nose
     oct=lambda w,h,dy:[(math.cos(a)*w,math.sin(a)*h+dy) for a in np.linspace(PI/8,2*PI+PI/8,8,endpoint=False)]
     for z in (-.55,-.05):                                                                                            # smoothed spine pods
@@ -257,6 +280,7 @@ def bulwark():   # medium hauler: the Talon's pincer sponsons become two armoure
         # its amber band, an ellipse hugging the pod (7 Nov 2026: a circle, it stood off the pod's top and cut into its sides)
         M.tube([(math.cos(a)*.232,math.sin(a)*.182+.4,z) for a in np.linspace(0,2*PI,25)],[.012]*25,4,lambda i,j,n,p:(ACC,1.0),cap0=False,cap1=False)
     stacks(M,(0,.27,-.85),2,foot=loft_top(body,-.85)-.01);lights(M,[(.1,-.04,.84),(-.1,-.04,.84)])
+    reactor(M,(0,0),-.93,-1.12,.15,2)                                                                              # (26 Nov 2026) the reactor, a ribbed column out of the body's blank stern
     return finish(M,2.6)
 def rampart():   # heavy hauler: a six-shooter: six ribbed armoured cargo pylons in a cylinder round a central axle, a tapered nose and cockpit ahead, a four-engine block astern
     M=Mesh(66)
