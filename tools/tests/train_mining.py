@@ -29,7 +29,7 @@ async def main():
     ack="(()=>{S.training.ack=1;return 1})()"
     # pick a big rock well away from the station and gates, and keep it
     pickrock="""(()=>{const s=S.sectors[W.sid],SE=W.stationEnt;let a=s.ast.find(x=>x.id===window._rk);if(!a||oreTotal(a)<20||!ringOK(a)){a=s.ast.filter(x=>!x.comet&&!x.rift&&ringOK(x)&&oreTotal(x)>=40&&(!SE||d3(x,SE)>1500)&&GATES[W.sid].every(g=>d3(x,g)>1500)).sort((x,y)=>oreTotal(y)-oreTotal(x))[0];window._rk=a&&a.id}return a})()"""
-    laser="""(()=>{const a=%s;const p=W.player,n=ringN(a);let d={x:-n.z,y:0,z:n.x};if(Math.hypot(d.x,d.z)<.1)d={x:1,y:0,z:0};const l=Math.hypot(d.x,d.y,d.z);d.x/=l;d.y/=l;d.z/=l;const R=astR(a)+60;
+    laser="""(()=>{const a=%s;const p=W.player,n=ringN(a);let d={x:-n.z,y:0,z:n.x};if(Math.hypot(d.x,d.z)<.1)d={x:1,y:0,z:0};{const F=mlFrame(a),w=mlFromS(F,d.x,d.y,d.z);d=w}const l=Math.hypot(d.x,d.y,d.z);d.x/=l;d.y/=l;d.z/=l;const R=astR(a)+60;
       p.x=a.x+d.x*R;p.y=a.y+d.y*R;p.z=a.z+d.z*R;p.vx=p.vy=p.vz=0;faceInstant(p,-d.x,-d.y,-d.z);W.tgt={kind:'ast',ref:a};keys.KeyF=true;p.energy=p.st.eCap;return 1})()"""%pickrock
     fire="""(()=>{keys.KeyF=false;const a=%s,p=W.player,P=S.player;if(bt4Charges())return 1;const pts=blPts(a),q=pts[0];const dx=q.x-a.x,dy=q.y-a.y,dz=q.z-a.z,l=Math.hypot(dx,dy,dz);p.x=a.x+dx/l*(l+150);p.y=a.y+dy/l*(l+150);p.z=a.z+dz/l*(l+150);p.vx=p.vy=p.vz=0;faceInstant(p,-dx,-dy,-dz);W.tgt={kind:'ast',ref:a};p.blCd=0;blFire(p,P);return 1})()"""%pickrock
     det="""(()=>{const a=%s,p=W.player;const dx=p.x-a.x,dy=p.y-a.y,dz=p.z-a.z,l=Math.hypot(dx,dy,dz)||1,R=astR(a)+260;p.x=a.x+dx/l*R;p.y=a.y+dy/l*R;p.z=a.z+dz/l*R;blDetonate(S.player,p);return 1})()"""%pickrock

@@ -44,7 +44,7 @@ async def main():
     # the mining laser on a Medium Miner: on the ring it cuts ore into the hold; close over a pole, with the ring far off the nose, it only sparks
     print('mining laser',await ev("""(()=>{undock();const P=S.player,e=W.player;P.cls='prospector';fitOf(P);give('pt_mlaser');give('pt_charge');fitDo(FC,P,'w:0:charge');fitDo(FC,P,'w:1:mlaser');refreshPlayerStats();magTick(P,.1);P.mtool='mlaser';P.cargo={};const s=S.sectors[W.sid];
       const a=s.ast.filter(x=>!x.comet&&oreTotal(x)>0).sort((x,y)=>oreTotal(y)-oreTotal(x))[0];if(!a)return 'no rock';const n=ringN(a),R=astR(a),ax=Math.abs(n.x)<.9?{x:1,y:0,z:0}:{x:0,y:1,z:0};let w={x:n.y*ax.z-n.z*ax.y,y:n.z*ax.x-n.x*ax.z,z:n.x*ax.y-n.y*ax.x};const l=hyp(w.x,w.y,w.z);w={x:w.x/l,y:w.y/l,z:w.z/l};
-      const put=(d)=>{e.x=a.x+d.x*(R+150);e.y=a.y+d.y*(R+150);e.z=a.z+d.z*(R+150);faceInstant(e,-d.x,-d.y,-d.z);e.vx=e.vy=e.vz=0};put(w);const o0=oreTotal(a);let r='';
+      const put=(d0)=>{const F=mlFrame(a),w0=mlFromS(F,d0.x,d0.y,d0.z),l0=hyp(w0.x,w0.y,w0.z),d={x:w0.x/l0,y:w0.y/l0,z:w0.z/l0};e.x=a.x+d.x*(R+150);e.y=a.y+d.y*(R+150);e.z=a.z+d.z*(R+150);faceInstant(e,-d.x,-d.y,-d.z);e.vx=e.vy=e.vz=0};put(w);const o0=oreTotal(a);let r='';
       for(let i=0;i<40;i++){e.energy=e.st.eCap;r=mlCut(e,P,a,1,s)}const on={result:r,cut:o0-oreTotal(a),hold:invMass(P.cargo),beam:mlBeam(e,a)};e.x=a.x+n.x*(R+20);e.y=a.y+n.y*(R+20);e.z=a.z+n.z*(R+20);faceInstant(e,-n.x,-n.y,-n.z);e.vx=e.vy=e.vz=0;e.energy=e.st.eCap;const off=mlCut(e,P,a,1,s);
       window._A=a;return JSON.stringify({on,offRing:off,rate:mlRate(P)})})()"""))
     print('ledger',await ev(LED))

@@ -124,10 +124,18 @@ function mlFrame(a){const q=astPose(a,0,{x:0,y:0,z:0,w:1});return{q,qi:{x:-q.x,y
 // a world offset from the rock's centre into ring space (the rock's frame, height unsquashed), and back
 function mlToS(F,x,y,z){const v=qRot(F.qi,x,y,z,{x:0,y:0,z:0});v.y/=F.sy;return v}
 function mlFromS(F,x,y,z){return qRot(F.q,x,y*F.sy,z,{x:0,y:0,z:0})}
-function mlBeam(e,a){qRot(e.q,0,0,1,_f);const F=mlFrame(a),R=F.R,r=e.st.radius,o=mlToS(F,e.x+_f.x*r-a.x,e.y+_f.y*r-a.y,e.z+_f.z*r-a.z),d=mlToS(F,_f.x,_f.y,_f.z);
+// (user, 26 Nov 2026: "when mining with a cutting laser, the cutting laser should just fire forward for some reason its
+// targeting and jumping to a spot on the roid") the beam cuts where your nose line (the crosshair) meets a rock, drawn from
+// the mining head to that point: it cuts whatever rock that line meets (no target needed), and with nothing in the way it still fires straight ahead to its range
+const _mlh={x:0,y:0,z:0};
+function mlHead(e){const h=typeof gfxMineHead==='function'?gfxMineHead(e,0,1,_mlh):null;if(h)return h;qRot(e.q,0,0,1,_f);const r=e.st.radius;_mlh.x=e.x+_f.x*r;_mlh.y=e.y+_f.y*r;_mlh.z=e.z+_f.z*r;return _mlh}
+function mlBeam(e,a){qRot(e.q,0,0,1,_f);const r0=e.st.radius,hx0=e.x+_f.x*r0,hy0=e.y+_f.y*r0,hz0=e.z+_f.z*r0;const F=mlFrame(a),R=F.R,o=mlToS(F,hx0-a.x,hy0-a.y,hz0-a.z),d=mlToS(F,_f.x,_f.y,_f.z);
   const A=d.x*d.x+d.y*d.y+d.z*d.z,b=o.x*d.x+o.y*d.y+o.z*d.z,c=o.x*o.x+o.y*o.y+o.z*o.z-R*R,D=b*b-A*c;if(D<0)return null;const t=(-b-Math.sqrt(D))/A;if(t<0||t>LOAD.ml.range)return null;
   const hx=o.x+d.x*t,hy=o.y+d.y*t,hz=o.z+d.z*t,n=F.n,s=(hx*n.x+hy*n.y+hz*n.z)/R,w=mlFromS(F,hx,hy,hz);
   return{x:a.x+w.x,y:a.y+w.y,z:a.z+w.z,d:t,on:Math.abs(s)<LOAD.ml.band,off:Math.abs(s)}}
+// the first rock straight ahead of the mining head, within the laser's range
+function mlRay(e,sec){let best=null;qRot(e.q,0,0,1,_f);const hx=e.x,hy=e.y,hz=e.z;for(const a of sec.ast){if(a.comet||a.rift||oreTotal(a)<=0)continue;const rr=astR(a);if(hyp(a.x-hx,a.y-hy,a.z-hz)>LOAD.ml.range+rr*1.5)continue;
+  const B=mlBeam(e,a);if(B&&(!best||B.d<best.B.d))best={a,B}}return best}
 function mlRate(P){return(LOAD.ml.rate[P.cls]||.2)*(1+.2*(blTier(P)-1))*(1+PG.ml*(Math.max(1,fitG(P,'mlaser'))-1))}
 // one frame of cutting (host and single player; a guest's client calls it with show only, for the beam)
 function mlCut(e,P,a,dt,sec,show){const need=LOAD.ml.e*dt;if(e.energy<need)return'energy';e.energy-=need;const B=mlBeam(e,a);if(!B)return'aim';
@@ -141,7 +149,8 @@ function mlSay(e,P,r){const T={energy:'Mining laser: not enough reactor energy.'
   const hold=!!(keys.KeyF||mouse.r||touch.mine);p.blHeld=hold;p.mining=null;p.mlRock=null;p.mlA=0;
   {const ch=!NET.cl&&chunkAt(p,sec);if(ch){p.mining=ch;p.mining0=ch;blCollect(p,P,ch,dt,sec)}}
   const cl=hold?blCloudNear(p,sec):null;if(cl){p.mining=cl;if(!NET.cl&&cl!==p.mining0)blCollect(p,P,cl,dt,sec);p.mining0=null;return}p.mining0=null;if(!hold)return;
-  const a=W.tgt&&W.tgt.kind==='ast'&&validTgt(W.tgt)?W.tgt.ref:null;if(!a){ldSay(p,'Mining laser: target a rock (R), then hold F with its ring under your nose.');return}
+  const RY=mlRay(p,sec),a=RY?RY.a:null;if(a&&!(W.tgt&&W.tgt.ref===a))W.tgt={kind:'ast',ref:a};if(!a){qRot(p.q,0,0,1,_f);const H={x:p.x+_f.x*p.st.radius,y:p.y+_f.y*p.st.radius,z:p.z+_f.z*p.st.radius};if(p.energy>=LOAD.ml.e*dt){p.energy-=LOAD.ml.e*dt;if(!MUTE)W.beams.push({src:p,x:H.x+_f.x*LOAD.ml.range,y:H.y+_f.y*LOAD.ml.range,z:H.z+_f.z*LOAD.ml.range,ttl:.06,col:'#f0b24a',ml:1})}
+    ldSay(p,`Mining laser: point your nose at a rock within ${LOAD.ml.range} m and hold the beam on its ring.`);return}
   if(!ringOK(a)){ldSay(p,'This rock\'s ring is broken: a blast cracked it. Switch to charges ('+kb('mtool')+') or find another rock.',true);return}
   p.mlRock=a;p.mlA=a.id;mlSay(p,P,mlCut(p,P,a,dt,sec,NET.cl))}}
 // a guest's mining laser: the host cuts for it from the rock id in its input
