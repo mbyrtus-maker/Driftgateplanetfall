@@ -69,3 +69,18 @@ function shxShop(c,P){return`<p class="note" style="margin:0 0 10px">Upgrades fo
 {const o=renderDock;renderDock=function(){const r=o.apply(this,arguments);try{const P=S&&S.player;if(!shxIn&&dockTab==='hgup'&&P&&P.docked&&shxOK(dockCtx(),P)&&typeof rdOn==='function'&&rdOn()){const B=$('dBody'),c=dockCtx();
   const cards=[...B.querySelectorAll('.bayc')].filter(e=>!e.classList.contains('cur'));B.innerHTML=shxShop(c,P);
   if(cards.length){B.insertAdjacentHTML('beforeend','<div class="h3" style="margin-top:20px">Ships berthed here</div><p class="note" style="margin:0 0 8px">Their systems\' grades. Fly one to upgrade it.</p>');const d=document.createElement('div');d.className='hgbay';for(const e of cards){for(const b of e.querySelectorAll('.act'))b.remove();d.appendChild(e)}B.appendChild(d)}}}catch(e){console.error(e)}return r}}
+// ---- each offer's pluses and minuses (user, 27 Nov 2026): the ship's stats with it installed against now, grade and maker
+// trait together, worked out by the game's own stat code with the system swapped in for a moment
+const SHX_K=['dmg','sCap','hull','maxSpd','thrust','turn','eCap','eRegen','shotCost','cargo','drill','reload'];
+function shxDelta(P,sl,id){const I=ITEMS[id];if(!I)return[];const T0=P.tiers[sl],hadM=!!P.sysm,M=P.sysm=P.sysm||{},m0=M[sl],had=sl in M;
+  const st=()=>{try{fitOf(P)}catch(e){}return shipStats(P.faction,P.cls,P.tiers,P.tune)};const a=st();let b=a,lk=0;
+  try{P.tiers[sl]=I.grade;M[sl]=I.brand!=null?'bp'+I.brand:id==='sy_smug_cargo'?'smug':(I.maker||null);b=st();
+    const t1=sysTr(M[sl],sl)||{},t0=had&&m0?sysTr(m0,sl)||{}:{};lk=(t1.lockT||0)-(t0.lockT||0)}
+  finally{if(T0==null)delete P.tiers[sl];else P.tiers[sl]=T0;if(had)M[sl]=m0;else delete M[sl];if(!hadM)delete P.sysm}
+  const L=[];for(const k of SHX_K){const x=+a[k],y=+b[k];if(!(x>0)||!isFinite(y)||Math.abs(y/x-1)<.005)continue;const d=y/x-1;L.push({k,d,good:(TR_GOOD[k]||1)*d>0,from:x,to:y})}
+  if(Math.abs(lk)>=.005)L.push({k:'lockT',d:lk,good:(TR_GOOD.lockT||-1)*lk>0});return L.sort((p,q)=>(q.good-p.good)||Math.abs(q.d)-Math.abs(p.d))}
+function shxDeltaHtml(L){if(!L.length)return'<span class="mass" style="margin:0">no change to your ship\'s numbers</span>';
+  const nm=k=>TR_TXT[k]||({dmg:'damage',cargo:'cargo hold'})[k]||k,num=v=>v>=100?fmt(Math.round(v)):(Math.round(v*10)/10).toString();
+  return L.map(x=>`<span style="display:inline-block;margin:3px 6px 0 0;padding:1px 7px;border-radius:4px;font-size:12px;border:1px solid ${x.good?'var(--good,#5fd38d)':'var(--danger,#ff7a7a)'};color:${x.good?'var(--good,#5fd38d)':'var(--danger,#ff7a7a)'}">${x.d>0?'+':'−'}${Math.round(Math.abs(x.d)*100)}% ${esc(nm(x.k))}${x.from!=null?` <span style="opacity:.75">${num(x.from)} → ${num(x.to)}</span>`:''}</span>`).join('')}
+{const o=shxSysRows;shxSysRows=function(c,P){let h=o.apply(this,arguments);try{h=h.replace(/data-act="shxup" data-arg="([^"]+)"/g,'$&');
+  const d=document.createElement('div');d.innerHTML=h;for(const b of d.querySelectorAll('[data-act="shxup"]')){const[sl,id]=b.dataset.arg.split(':'),row=b.closest('.ldopt'),txt=row&&row.querySelector('span[style*="flex:1"]');if(txt)txt.insertAdjacentHTML('beforeend','<br>'+shxDeltaHtml(shxDelta(P,sl,id)))}h=d.innerHTML}catch(e){console.error(e)}return h}}
