@@ -635,7 +635,9 @@ table.t td.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white
             <p><b>Troops</b> are goods: colonies of Town size and up raise companies into their own store. A power keeps a garrison at each colony and ships the rest home by freighter; when it goes to war, its troops ride a freighter out to the planet and wait in orbit until they storm the gate or land, and a defending power sends more to its colony the same way. Raid those freighters and the war starves. Load your own colony's companies at its spaceport; a power's colony hires its companies out to pilots sworn to it. A colony whose unrest stays over 75% <b>rebels</b>; if the rebels win it becomes independent under the Compact. During a ground war each side posts <b>air support</b> jobs (rebels at freeports and havens): destroy a number of the enemy's AA batteries, armour and bunkers on the surface; each one costs them a company. A planet system whose station and colony one side holds counts as one and a half systems.</p>
             <div class="h3">Assault ships</div>
             <p>Troops ride only in a hauler (Light Hauler, Hauler or Heavy Hauler) fitted with an <b>Assault Bay</b>: about a company per 12 t of hold, a quarter more each grade. Freeports stock it. With troops aboard you're alerted when something near you can be boarded: a hostile station or depot, or an outpost, with its shields down, or a hostile capital ship crippled (shields down, hull under half). Close on its hull, match speed (under 80 m/s) and press <kbd>F</kbd>: your companies fight the garrison for eight seconds. Win and a station or depot flies your sworn power's flag (you must be sworn), an outpost is yours, a capital ship is taken as a prize. Lose and the companies are lost.</p>
-            <div class="h3">The Brood and the Unbound on planets</div>
+                        <div class="h3">Colony loyalty</div>
+            <p>Every colony has a <b>loyalty</b> from 0 to 100. With every need in stock it rises 6 an hour (8 with guards at the gate); each need that runs short takes 5 an hour off, and a blockade 4 more. Beating off a siege adds 10; a bombardment takes 15; a captured colony starts at 35. <b>Loyal</b> (70+) colonies pay 10% more. <b>Restless</b> ones (25 to 40) strike: no output. <b>Rioting</b> ones (10 to 25) pay no tax and lose people, but their pads stay open, so goods (and smuggled goods) still get in. Under 10 for 30 minutes, a colony breaks away and joins the <b>Freeport Compact</b>: neutral ground no one may besiege. A power or your own faction wins it back by delivering what it needs: 1 favour per 150 cr of supplies, and at 70 favour it joins that side. A sworn pilot's deliveries count for their power.</p>
+<div class="h3">The Brood and the Unbound on planets</div>
             <p>When the Brood holds a planet's system it batters the gate down (as it takes the planet, growth spreads over the steel ring and station; once the planet is the Brood's the gate becomes a living maw of chitin jaws and fangs, with hive masses where the station stood. A Brood gate doesn't scan: it sends a swarm at any ship that comes near it from either side, from space or climbing to the exit ring, and the swarm follows its quarry through the ring. A power's gate fighters, launched when a scan finds contraband or a hostile ship, chase you through the ring the same way), and <b>creep</b> takes root on the surface and spreads (twice as fast on jungle worlds). It swallows rigs, eats the biomass, doubles a nearby colony's need for Med Supplies and stirs its unrest; when it reaches the colony the Brood attacks the drop zones, and a colony it takes is consumed. <b>Brood nests</b> grow in the creep: shoot them to burn it back. With the Brood gone from the system and no nests left, the creep withers.</p>
             <p>Unbound havens post a smuggling job: carry a <b>Hidden Market Kit</b> (contraband: the gate scan finds it unless your hold is masked or the gate is dark) to a planet with a colony, land at least 2.5 km from the colony and press <kbd>F</kbd>. A <b>hidden market</b> buys contraband and stolen goods and sells supplies; a colony that runs short buys from it at two and a half times the price, which keeps a blockaded colony alive but drains its owner and stirs unrest.</p>
             <div class="h3">Flying low</div>
@@ -21229,6 +21231,80 @@ function leaveHtml(P){P=P||S.player;if(!P||S.training)return'';
   if(act==='leavefac'&&arg==='yes'){dockErr=leaveSworn(P);return}
   if(act==='dissolve'&&arg==='yes'){dockErr=dissolveDecl(P);return}
   return o.apply(this,arguments)}}
+
+// ============================================================ Planetfall: colony loyalty (More planet features doc, 26 Nov 2026)
+// A colony's unrest becomes loyalty, 0-100, with five states:
+//   Loyal 70+ (+10% tax and output) · Content 40-70 (as before) · Restless 25-40 (strikes: no output) ·
+//   Rioting 10-25 (no tax, no growth, population falls; the pads stay open, so goods and smuggling still get in) ·
+//   under 10 for 30 minutes: breakaway, the colony leaves its owner and joins the Freeport Compact (owner 'neutral').
+// Per hour: every need stocked +6, guards at the gate +2, each need short -5, blockaded -4. One-offs: a siege beaten off
+// +10, bombardment -15 per run, a captured colony starts at 35. Anything else that used to raise unrest (creep, the hidden
+// market) lowers loyalty by the same share.
+// A Compact world is neutral ground (no sieges: planetwar.js already skips owner 'neutral'). Any power, or a pilot's own
+// faction, courts it by delivering what it needs: favour 1 per 150 cr of supplies. At 70 favour it joins that side at 40
+// loyalty. A sworn pilot's deliveries court for their power; a declared faction's for itself.
+// The old rebellion path (unrest >= 0.75 starts a ground war) is replaced by the breakaway, so PW.rebU is raised out of reach.
+// c.unrest is kept as the display/compat value 1 - loyalty/100 (planetwar's troop rate reads it).
+const LOY={start:60,cap:35,court:40,joinFav:70,favCr:150,stock:6,guard:2,short:-5,block:-4,held:10,bomb:-15,breakAt:10,breakT:1800,
+  st:[['Loyal',70,'#7ad9a7'],['Content',40,'#ece4cf'],['Restless',25,'#f0b24a'],['Rioting',10,'#ff8f6b'],['Breaking away',0,'#ff5d4f']],
+  aiCourt:900,aiLoad:6};
+PW.rebU=9;
+function loyOf(c){if(typeof c.loy!=='number'){c.loy=clamp(Math.round(LOY.start-(c.unrest||0)*60),5,95);c._uSet=c.unrest=1-c.loy/100;c._own=c.owner}return c.loy}
+function loyState(c){const v=loyOf(c);for(let i=0;i<LOY.st.length;i++)if(v>=LOY.st[i][1])return i;return 4}
+function loyName(c){return LOY.st[loyState(c)][0]}
+function loyAdd(c,n){loyOf(c);c.loy=clamp(c.loy+n,0,100);c._uSet=c.unrest=1-c.loy/100}
+function loyGuards(c){try{return(c.crew||[]).some(m=>m.job==='guard'&&!m.laid)}catch(e){return false}}
+function loyCourtSide(P){P=P||S.player;if(!P)return null;if(P.sworn&&FAC_IDS.includes(P.sworn))return P.sworn;if(P.decl)return'player';return null}
+function loyJoin(c,side){const was=c.owner;c.owner=side;c._own=side;c.fav={};c.route=null;c.loy=LOY.court;c._uSet=c.unrest=1-c.loy/100;c.lowLoyT=0;
+  try{const w=pwOf(c.sid);w.holder=FAC_IDS.includes(side)?side:null}catch(e){}
+  const who=side==='player'?(S.player.decl?S.player.decl.name:'you'):sideName(side);
+  allFeed(`⚑ ${c.name} on ${PLANETS[c.sid].name} leaves the Freeport Compact and joins ${who}.`,side==='player'?'good':'news');try{chron(`${c.name} joined ${who}.`)}catch(e){}}
+function loyBreak(c){const was=c.owner;c.owner='neutral';c._own='neutral';c.fav={};c.route=null;c.loy=50;c._uSet=c.unrest=.5;c.lowLoyT=0;
+  try{const w=pwOf(c.sid);w.holder=null;if(w.war)w.war=null}catch(e){}
+  allFeed(`⚑ ${c.name} on ${PLANETS[c.sid].name} has broken away from ${was==='player'?'you':sideName(was)} and joined the Freeport Compact.`,was==='player'?'bad':'news');try{chron(`${c.name} broke away and joined the Freeport Compact.`)}catch(e){}}
+function loyFav(c,side,cr){if(!side||c.owner!=='neutral'||!(cr>0))return;c.fav=c.fav||{};c.fav[side]=Math.min(100,(c.fav[side]||0)+cr/LOY.favCr);if(c.fav[side]>=LOY.joinFav)loyJoin(c,side)}
+// ---- the colony's ten seconds, with loyalty
+{const o=coTick;coTick=function(c){loyOf(c);
+  // owner changed since last tick (captured, or anything else): the new owner starts at 35
+  if(c.owner!==c._own){if(c.owner!=='neutral'){c.loy=LOY.cap}c._own=c.owner;c._uSet=c.unrest=1-c.loy/100}
+  // others nudged unrest since last tick: count it against loyalty
+  const du=(c.unrest||0)-(c._uSet==null?c.unrest:c._uSet);if(Math.abs(du)>1e-6)c.loy=clamp(c.loy-du*100,0,100);
+  const h=coH(),s0=loyState(c),pop0=c.pop,stage0=c.stage;
+  c.unrest=s0===0?-.1:s0===1?0:2;
+  o.apply(this,arguments);
+  if(c.tax<0)c.tax=0;
+  // restless: strikes stop output but tax still comes in
+  if(s0===2){c.tax+=CO.tax*c.pop*h}
+  // rioting (and worse): no tax, no growth, people leave
+  if(s0>=3){c.tax=0;c.pop=Math.max(.5,Math.min(c.pop,pop0)*(1-CO.shrink*h));c.okT=0;if(c.stage>stage0)c.stage=stage0}
+  // the hour's drift
+  let short=0;for(const k of coNeeds(c))if((c.store[k]||0)<1)short++;
+  let d=short?LOY.short*short:LOY.stock;if(loyGuards(c))d+=LOY.guard;if(coBlocked(c))d+=LOY.block;
+  if(c.owner==='neutral')d=short?LOY.short*short:0;
+  c.loy=clamp(c.loy+d*h,0,100);
+  // breakaway
+  if(c.owner!=='neutral'&&c.loy<LOY.breakAt){c.lowLoyT=(c.lowLoyT||0)+10;if(c.lowLoyT>=LOY.breakT)loyBreak(c)}else c.lowLoyT=0;
+  const s1=loyState(c);if(s1!==s0&&c.owner==='player')feed(`${c.name}: ${s1>s0?'▼':'▲'} ${loyName(c)} (loyalty ${Math.round(c.loy)}).${s1===3?' Its people riot: no tax, and they are leaving.':s1===2?' Its workers strike: no output.':s1===4?' It will break away unless loyalty recovers within 30 minutes.':''}`,s1>s0?'bad':'good');
+  c._uSet=c.unrest=1-c.loy/100}}
+// ---- one-offs: a siege beaten off, a bombardment
+{const o=pwEnd;pwEnd=function(c,w,why,kind){try{const A=w&&w.war&&w.war.att;if(A&&A!=='rebels'&&c&&!/has fallen/.test(why||''))loyAdd(c,LOY.held)}catch(e){}return o.apply(this,arguments)}}
+{const o=pwBomb;pwBomb=function(c,w,by,k){const u0=c.unrest;const r=o.apply(this,arguments);try{c.unrest=u0;loyAdd(c,LOY.bomb)}catch(e){}return r}}
+// ---- courting a Compact world: supplies sold to it by a pilot, or carried in by a power's convoy
+{const o=coAct;coAct=function(a){const P=S.player,c=coById(P.colId),cr0=P.credits,side=loyCourtSide(P),wasN=c&&c.owner==='neutral';const r=o.apply(this,arguments);
+  try{if(c&&wasN&&String(a).startsWith('sell:')){const got=P.credits-cr0;if(got>0){if(side){loyFav(c,side,got);if(c.owner==='neutral')dockErr+=` Favour with ${side==='player'?'you':sideName(side)}: ${Math.round(c.fav[side])} of ${LOY.joinFav}.`;else dockErr+=` ${c.name} has joined ${side==='player'?'you':sideName(side)}!`}else dockErr+=' (Fly for a power or declare your own faction to court this world.)'}}}catch(e){console.error(e)}return r}}
+{const o=haulArrive;haulArrive=function(t){let c=null,side=null,cr=0;try{if(t&&t.court){c=coById(t.court);side=t.side;for(const k in t.load||{})cr+=(t.load[k]||0)*baseValue(k)}}catch(e){}
+  const r=o.apply(this,arguments);try{if(c&&side&&cr>0)loyFav(c,side,cr)}catch(e){console.error(e)}return r}}
+// the powers court Compact worlds near them when they can spare the goods
+function loyAiCourt(){for(const c of S.cols||[]){if(c.owner!=='neutral')continue;c.courtT=c.courtT||{};
+  for(const f of FAC_IDS){if((c.courtT[f]||0)>S.T)continue;c.courtT[f]=S.T+LOY.aiCourt*rnd(.8,1.3);const home=FAC_HOME(f),st=S.econ.stock[f];if(!home||!st||!trPath(home,c.sid)||(HOP[home][c.sid]||9)>4)continue;
+    const key='court:'+c.id+':'+f;if(haulBusy(key))continue;const load=coWant(c,LOY.aiLoad,st);if(!Object.keys(load).length)continue;for(const k in load)inv.take(st,k,load[k]);
+    const t=haulSend(f,home,c.sid,load,key,'aid for '+c.name);if(t){t.colId=c.id;t.court=c.id}else inv.addAll(st,load)}}}
+{const o=strategicTick;strategicTick=function(){const r=o.apply(this,arguments);try{if(!NET.cl&&S&&S.colV&&!S.training)loyAiCourt()}catch(e){console.error(e)}return r}}
+// ---- on the colony card: loyalty in place of unrest, and a Compact world's favour
+{const o=coHtml;coHtml=function(c,P){let h=o.apply(this,arguments);try{const i=loyState(c),L=LOY.st[i];
+  let t=`Loyalty <b style="color:${L[2]}">${Math.round(c.loy)} · ${L[0]}</b>.${i===2?' Its workers strike: no output.':i===3?' Rioting: no tax, people leaving; the pads stay open.':i===4&&c.owner!=='neutral'?` Breaking away in ${fmtT(Math.max(0,LOY.breakT-(c.lowLoyT||0)))} unless loyalty recovers.`:''}`;
+  if(c.owner==='neutral'){const F=c.fav||{},L2=Object.keys(F).filter(s=>F[s]>=1).sort((a,b)=>F[b]-F[a]);t=`A Freeport Compact world: neutral ground. Supplies delivered earn favour; at ${LOY.joinFav} it joins that side.${L2.length?' Favour: '+L2.map(s=>`${esc(s==='player'?'you':sideName(s))} ${Math.round(F[s])}`).join(', ')+'.':''}`}
+  h=h.replace(/Unrest \d+%\./,t)}catch(e){console.error(e)}return h}}
 
 //@src 16zzzzt_devgoods.js
 // ============================================================ developer panel: add any good (user, 25 Nov 2026)

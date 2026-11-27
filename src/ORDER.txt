@@ -151,6 +151,7 @@ js/16zzzzv_colcrew.js
 js/16zzzzw_ringclear.js
 js/16zzzzx_handover.js
 js/16zzzzy_leave.js
+js/16zzzzz_loyalty.js
 js/16zzzzt_devgoods.js
 js/17_main.js
 end.html
