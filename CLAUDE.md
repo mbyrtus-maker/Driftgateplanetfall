@@ -53,3 +53,4 @@ Several chats (each with its own machine and clone) and several sub-bots may wor
 - Every change: update `BEYOND_DESIGN.md` (and `DESIGN_NOTES.md` only for Driftgate 1-era systems you change), build, syntax check, test what you touched, commit, `git pull -q --rebase`, push.
 - Commit messages end with the Co-Authored-By / Claude-Session lines the session gives you.
 - Publish to the Beyond artifact URL above when a change is ready to play.
+- Planetfall: every new pilot-facing feature must also be added to the pilot storyline ("Main storyline: The Silent Gates" in the Pilot XP design doc, https://claude.ai/artifact/NwRqEQzjpsELKbynDonmQY): a story objective in the act where a pilot would first meet it, with its hull and cash needs in the "Getting ready" table. Training covers only the basics; the storyline covers everything else (user, 27 Nov 2026).
