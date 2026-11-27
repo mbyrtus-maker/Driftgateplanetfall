@@ -741,6 +741,7 @@ table.t td.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white
             <p><b>Outposts</b>, such as the three Forges, can be claimed for a power. Buy that power's Control Marker on the Market, under Utility, and fit it to a fighter or bomber.</p>
             <p>Then hold inside the ring of an outpost that is unclaimed or breached (shot down to zero hull). The claim uses up the marker, and the power pays you.</p>
             <p><b>Declaring a faction.</b> Once you own a Station, you can declare your own faction on the Allegiance tab. Your Stations then count toward the systems needed to win, and you can win the galaxy. Lose your last Station and the faction falls back into a company.</p>
+            <p><b>Leaving.</b> You can leave any declaration from the Allegiance tab, with no wait before declaring again. A pilot who leaves a power becomes an independent contractor based at the nearest freeport. A declared faction can be dissolved: it falls back into a company and keeps its ships and holdings. Either way your standings stay where they are.</p>
             <p>A power's leader may then propose an alliance or demand tribute. Answer on the Allegiance tab.</p>
             <p><b>Legend</b> points are kept between galaxies on this device. You earn them for milestones such as a Lair, a Depot, a Station, declaring a faction and winning. Legend levels unlock perks for your next start.</p>
             <div class="h3">Playing with friends</div>
@@ -21190,6 +21191,44 @@ function hoRetake(prev,tgt){if(NET.cl||!prev||!FACTIONS[prev]||prev==='brood')re
 {const o=capture;capture=function(op,side){const prev=op&&op.owner,r=o.apply(this,arguments);try{if(op&&prev&&prev!==op.owner){hoLeave(op.sector,prev,op.owner);if(FACTIONS[prev]&&warWith(prev,op.owner))hoRetake(prev,{out:op.id||OUT_BY_SECTOR[op.sector]})}}catch(e){console.error(e)}return r}}
 {const o=captureDepot;captureDepot=function(sid){const prev=S.stations[sid]&&S.stations[sid].owner,r=o.apply(this,arguments);try{const R=S.stations[sid];if(prev&&(!R||R.owner!==prev)){hoLeave(sid,prev,R&&R.owner);if(R&&FACTIONS[prev]&&warWith(prev,R.owner))hoRetake(prev,{st:sid})}}catch(e){console.error(e)}return r}}
 
+
+// ============================================================ leaving a declaration (user, 26 Nov 2026)
+// "You should be able to leave any declaration btw your standings hold." "Where you go is an independent contractor at the
+// nearest freeport. Agreed with own faction ships and holdings. Cooldown, zero. This is mostly for being able to undeclare
+// from a faction power if for example you want to leave Halcyon after declaring for them as a pilot."
+//  - A pilot sworn to a power can leave it from the Allegiance tab: they become an independent contractor whose home (start
+//    and respawn) is the nearest freeport. Every standing stays where it is; nothing is refunded or charged.
+//  - A declared player faction can be dissolved the same way: it falls back into a company and keeps its ships and holdings,
+//    exactly as when it loses its last Station.
+//  - No cooldown: a contractor can declare again at once (their own faction, where they own a Station).
+//  - Both ask once for confirmation. Guests' clicks go to the host like every dock action.
+let lvAsk=null;
+function leaveSworn(P){P=P||S.player;const f=P&&P.sworn;if(!f)return'You fly for no power.';
+  const fp=fpNear(P.sector)||fpNear(P.sector,null);P.sworn=null;P.home=fp?fp.sid:(FREEPORTS[0]&&FREEPORTS[0].sid)||null;
+  if(P.job&&P.job.by===f)P.job=null;
+  const who=P.name||'A pilot';try{allFeed(`⚑ ${who} leaves ${FAC(f).name} and flies as an independent contractor.`,'news')}catch(e){}
+  try{chron(`${who} left ${FAC(f).name}.`)}catch(e){}
+  const at=P.home&&DEF[P.home]?DEF[P.home].name:'a freeport';
+  return`✓ You have left ${FAC(f).name}. You are an independent contractor based at ${at}; your standings stay as they are.`}
+function dissolveDecl(P){P=P||S.player;if(!P||!P.decl)return'You have no faction to dissolve.';const n=P.decl.name;P.decl=null;P.props=[];
+  try{allFeed(`⚑ ${n} is dissolved: ${P.name||'its founder'} runs it as a company again.`,'news')}catch(e){}
+  return`✓ ${n} is dissolved. Your company keeps its ships and holdings, and your standings stay as they are. You can declare again whenever you hold a Station.`}
+function leaveHtml(P){P=P||S.player;if(!P||S.training)return'';
+  const row=(txt,act,lbl,warn)=>lvAsk===act
+    ?`<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0 10px"><span class="note" style="margin:0;flex:1;min-width:240px;color:var(--amber)">${warn}</span><button class="btn sm pri" type="button" data-act="${act}" data-arg="yes">Confirm</button><button class="btn sm" type="button" data-act="${act}" data-arg="no">Cancel</button></div>`
+    :`<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0 10px"><span class="note" style="margin:0;flex:1;min-width:240px">${txt}</span><button class="btn sm" type="button" data-act="${act}" data-arg="ask">${lbl}</button></div>`;
+  if(P.sworn&&FACTIONS[P.sworn]){const N=FAC(P.sworn);return row(`You fly for ${esc(N.name)}.`,'leavefac',`Leave ${esc(N.short)}`,
+    `Leave ${esc(N.name)}? You become an independent contractor based at the nearest freeport. Your standings stay where they are.`)}
+  if(P.decl&&!S.unb)return row(`You lead ${esc(P.decl.name)}.`,'dissolve','Dissolve faction',
+    `Dissolve ${esc(P.decl.name)}? It falls back into a company and keeps its ships and holdings. Your standings stay where they are.`);
+  return''}
+{const o=allegianceHtml;allegianceHtml=function(P){const h=o.apply(this,arguments);try{return leaveHtml(P)+h}catch(e){console.error(e);return h}}}
+{const o=dockClick;dockClick=function(act,arg){if((act==='leavefac'||act==='dissolve')&&(arg==='ask'||arg==='no')){dockErr='';lvAsk=arg==='ask'?act:null;renderDock();return}
+  if(act==='leavefac'||act==='dissolve')lvAsk=null;return o.apply(this,arguments)}}
+{const o=dockAction;dockAction=function(act,arg){const P=S.player;
+  if(act==='leavefac'&&arg==='yes'){dockErr=leaveSworn(P);return}
+  if(act==='dissolve'&&arg==='yes'){dockErr=dissolveDecl(P);return}
+  return o.apply(this,arguments)}}
 
 //@src 16zzzzt_devgoods.js
 // ============================================================ developer panel: add any good (user, 25 Nov 2026)
