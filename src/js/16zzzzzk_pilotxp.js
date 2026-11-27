@@ -31,6 +31,8 @@ function pxOf(P){if(!P)return null;if(!P.px)P.px=pxFresh();return P.px}
 function pxG(P){return P.pxg||(P.pxg={sys:{},land:{},place:{},hr:{},dest:{},kc:{},kills:0,base:{},bld:{},decl:0,dock:null,prevDock:null,fr:0})}
 function pxHuman(P){return!!P&&allPilots().includes(P)}
 function pxLive(){return!!S&&!S.training&&!NET.cl}
+// the pilot on this screen (inside runAs, S.player is a guest's record and CTX names the guest)
+function pxLocal(P){return!!P&&P===S.player&&(!CTX||CTX===NET.me)}
 function pxKeyOf(P){return pkeyOf(P)}
 function pxPerkK(P,k){return((P&&P.px&&P.px.perk[k])||0)/100}
 // ---- the one entry point
@@ -38,19 +40,19 @@ function xpAdd(P,n,why,bucket){if(!pxLive()||!pxHuman(P))return 0;n=Math.round(n
   if(bucket){const G=pxG(P),h=G.hr[bucket]||(G.hr[bucket]={t:S.T,got:0});if(S.T-h.t>=PXC.hour){h.t=S.T;h.got=0}n=Math.min(n,PXC.cap-h.got);if(n<=0)return 0;h.got+=n}
   const X=pxOf(P);X.xp+=n;X.into+=n;X.log.push({t:S.T,n,why});if(X.log.length>20)X.log.shift();let up=0;
   while(X.into>=pxNeed(X.plv)){X.into-=pxNeed(X.plv);X.plv++;X.tok++;up++}
-  const k=pxKeyOf(P),me=P===S.player;
+  const k=pxKeyOf(P),me=pxLocal(P);
   if(me)pxFloat(`+${n} XP · ${why}`);
-  if(up){const msg=`★ Pilot level ${X.plv} · token ready (${X.tok} banked). Spend it on the Pilot page.`;if(me){flash(`Pilot level ${X.plv} · token ready`);feed(msg,'good');try{SFX.ping&&SFX.ping()}catch(e){}}else keyFeed(k,msg,'good')}
+  if(up){const msg=`★ Pilot level ${X.plv} · token ready (${X.tok} banked). Spend it on the Pilot page.`;if(me){flash(`Pilot level ${X.plv} · token ready`);feed(msg,'good');try{SFX.ping&&SFX.ping()}catch(e){}}else{keyFeed(k,msg,'good');try{netMsg(k,'flash',`Pilot level ${X.plv} · token ready`)}catch(e){}}}
   pxDirty=1;return n}
 function pxCnt(P,key,n){const X=pxOf(P);X.cnt[key]=(X.cnt[key]||0)+(n==null?1:n);pxDirty=1;return X.cnt[key]}
 // ---- achievements
 function pxAchDef(id){return PX_ACH.find(a=>a[0]===id)}
 function pxEarn(P,id){if(!pxLive()||!pxHuman(P))return;const X=pxOf(P);if(X.ach[id])return;const A=pxAchDef(id);if(!A)return;X.ach[id]=S.T||1;const T=PX_TIER[A[3]];
-  const msg=`🏆 Achievement: ${A[1]} (${T[0]}) · ${A[2]}.`;if(P===S.player){feed(msg,'good');flash(`Achievement · ${A[1]}`)}else keyFeed(pxKeyOf(P),msg,'good');xpAdd(P,T[1],`achievement: ${A[1]}`)}
+  const msg=`🏆 Achievement: ${A[1]} (${T[0]}) · ${A[2]}.`;if(pxLocal(P)){feed(msg,'good');flash(`Achievement · ${A[1]}`)}else keyFeed(pxKeyOf(P),msg,'good');xpAdd(P,T[1],`achievement: ${A[1]}`)}
 function pxProg(P,key){const X=pxOf(P),G=pxG(P),rec=P.name?legPeek(P.name):null;
   switch(key){case'gsys':return Object.keys(G.sys).length;case'gkills':return G.kills;case'rating':return ratingOf(P);
     case'crews':return pxCrews(P);case'held':return P.decl?new Set(myStations(P).map(R=>R.sid)).size:0;
-    case'crowns':{const w=(rec&&rec.wins)||{};return FAC_IDS.filter(f=>w[f]).length}case'leglv':return rec?legLevel(rec.pts):0;
+    case'crowns':{if(!pxLocal(P)&&P.pxLeg&&P.pxLeg.wins)return P.pxLeg.wins.length;const w=(rec&&rec.wins)||{};return FAC_IDS.filter(f=>w[f]).length}case'leglv':return!pxLocal(P)&&P.pxLeg?P.pxLeg.lvl:rec?legLevel(rec.pts):0;
     default:return X.cnt[key]||0}}
 function pxCrews(P){let n=0;for(const R of myDepots(P))n+=(R.crew||[]).filter(c=>c&&c.job&&c.job!=='idle').length;return n}
 function pxAchCheck(P){const X=pxOf(P);for(const A of PX_ACH){if(X.ach[A[0]]||!A[4])continue;const need=A[4]==='gsys'?SECTOR_DEFS.length:A[5];if(pxProg(P,A[4])>=need)pxEarn(P,A[0])}}
@@ -58,10 +60,11 @@ function pxAchCheck(P){const X=pxOf(P);for(const A of PX_ACH){if(X.ach[A[0]]||!A
 let pxDirty=0,pxSaveT=0;
 function pxRecGet(name){const r=name&&legPeek(name);return r&&r.px?pxClean(r.px):null}
 function pxAdopt(P){if(!P||!P.name)return;const R=pxRecGet(P.name),X=P.px?pxClean(P.px):null;P.px=!X?(R||pxFresh()):(R&&R.xp>X.xp?R:X)}
-function pxPersist(force){if(!S||S.training||!S.player||!S.player.name||!S.player.px)return;if(!force&&!pxDirty)return;if(!force&&performance.now()-pxSaveT<4000)return;
+let pxSavedSig='';
+function pxPersist(force){if(!S||S.training||!S.player||!S.player.name||!S.player.px)return;if(NET.cl){const X=S.player.px,sig=X.xp+'|'+X.tok+'|'+JSON.stringify(X.perk)+'|'+Object.keys(X.ach).length;if(sig!==pxSavedSig){pxSavedSig=sig;pxDirty=1}}if(!force&&!pxDirty)return;if(!force&&performance.now()-pxSaveT<4000)return;
   pxSaveT=performance.now();pxDirty=0;try{const d=legLoad(),r=legRec(S.player.name,d);if(!r)return;const cur=r.px&&+r.px.xp||0;if(S.player.px.xp>=cur){r.px=pxClean(S.player.px);legSave(d)}}catch(e){console.error(e)}}
-{const o=legPack;legPack=function(name){const r=o.apply(this,arguments);try{const p=pxRecGet(name);if(p)r.px=p}catch(e){}return r}}
-{const o=legendStart;legendStart=function(P,pk){const r=o.apply(this,arguments);try{if(!S||S.training)return r;const X=pk&&pk.px?pxClean(pk.px):null;P.px=X||pxRecGet(P.name)||pxFresh();P.pxg=null}catch(e){console.error(e)}return r}}
+{const o=legPack;legPack=function(name){const r=o.apply(this,arguments);try{const p=pxRecGet(name);if(p)r.px=p;const rec=legPeek(name);r.pxWins=rec?FAC_IDS.filter(f=>rec.wins&&rec.wins[f]):[]}catch(e){}return r}}
+{const o=legendStart;legendStart=function(P,pk){const r=o.apply(this,arguments);try{if(!S||S.training)return r;const X=pk&&pk.px?pxClean(pk.px):null;P.px=X||pxRecGet(P.name)||pxFresh();P.pxg=null;P.pxLeg={lvl:(pk&&pk.lvl)|0,wins:(pk&&Array.isArray(pk.pxWins))?pk.pxWins.filter(f=>FAC_IDS.includes(f)):null}}catch(e){console.error(e)}return r}}
 {const o=migrate;migrate=function(st){const r=o.apply(this,arguments);try{if(S&&!S.training&&S.player)pxAdopt(S.player)}catch(e){console.error(e)}return r}}
 // ---- perks on the ship's stats (the pilot behind a stats call is found through its tune, as the makers' traits do)
 {const o=shipStats;shipStats=function(fac,cls,T,U){const B=o.apply(this,arguments);try{if(!S||S.training)return B;const P=U&&typeof U==='object'&&typeof SYS_P!=='undefined'?SYS_P.get(U):null;if(!P||!P.px)return B;
@@ -91,6 +94,10 @@ function pxTick(){if(!pxLive())return;for(const P of allPilots()){if(!P)continue
     for(const c of(S.cols||[]))if(c.owner==='player'&&(c.pid||'me')===pxKeyOf(P)&&!G.base['c'+c.id]){G.base['c'+c.id]=1;if(S.T-(c.t0||0)<60){xpAdd(P,PXC.build.colony,'colony founded');pxEarn(P,'founder')}}
     if(P.decl&&!G.decl){G.decl=1;xpAdd(P,PXC.decl,'faction declared')}
     pxAchCheck(P)}
+  // guests: landings and ore cut, read from the guest's ship in the host's world
+  for(const k in(S.pilots||{})){if(isMe(k))continue;const P=S.pilots[k],e=MP.rp&&MP.rp[k];if(!P||!P.px||!e||!e.alive)continue;const G=pxG(P);
+    try{if(!P.docked&&typeof pfIn==='function'&&pfIn(e)&&pfSurf(P.sector)&&(e.landed||e.y-PF.Y<60)&&!G.land[P.sector]){G.land[P.sector]=1;xpAdd(P,PXC.site.land,`first landing: ${(PLANETS[P.sector]||{}).name||DEF[P.sector].name}`);pxCnt(P,'land');pxEarn(P,'surface')}}catch(er){}
+    let m=0;for(const r of RAWS)m+=P.cargo[r]||0;if(e.mining&&G.ore0!=null&&m>G.ore0)pxMine(P,m-G.ore0,P.mtool==='mlaser'?3:2);G.ore0=m}
   // a landing on a planet's surface (the pilot flying here)
   try{const p=W&&W.player,P=S.player;if(p&&!P.docked&&typeof pfIn==='function'&&pfIn(p)&&typeof pfSurf==='function'&&pfSurf(W.sid)&&(p.landed||p.y-PF.Y<60)){const G=pxG(P);if(!G.land[W.sid]){G.land[W.sid]=1;xpAdd(P,PXC.site.land,`first landing: ${(PLANETS[W.sid]||{}).name||DEF[W.sid].name}`);pxCnt(P,'land');pxEarn(P,'surface')}}}catch(e){}
   pxPersist()}
@@ -119,8 +126,8 @@ let pxInKill=0;
     if(k!==killer)n/=2;xpAdd(P,n,what);if(k===killer){pxG(P).kills++;pxCnt(P,'kills');pxEarn(P,'blooded')}}}catch(er){console.error(er)}return r}}
 // mining: tonnes cut by laser (3) or charges (2), up to 600 an hour
 function pxMine(P,t,per){if(!(t>0)||!pxHuman(P))return;const G=pxG(P);G.fr+=t*per;const n=Math.floor(G.fr);if(n>=1){G.fr-=n;xpAdd(P,n,'ore cut','mine')}pxCnt(P,'ore',t)}
-{const o=blCollect;blCollect=function(e,P){const m0=invMass(P.cargo);const r=o.apply(this,arguments);try{if(pxLive())pxMine(P,invMass(P.cargo)-m0,2)}catch(er){}return r}}
-{const o=mlCut;mlCut=function(e,P){const m0=invMass(P.cargo);const r=o.apply(this,arguments);try{if(pxLive())pxMine(P,invMass(P.cargo)-m0,3)}catch(er){}return r}}
+{const o=blCollect;blCollect=function(e,P){const m0=invMass(P.cargo);const r=o.apply(this,arguments);try{if(pxLive()&&pxLocal(P))pxMine(P,invMass(P.cargo)-m0,2)}catch(er){}return r}}
+{const o=mlCut;mlCut=function(e,P){const m0=invMass(P.cargo);const r=o.apply(this,arguments);try{if(pxLive()&&pxLocal(P))pxMine(P,invMass(P.cargo)-m0,3)}catch(er){}return r}}
 // trade: 1 XP per 50 cr of profit over what you paid (an even share of the hold's cost per unit), up to 600 an hour; hidden-market sales likewise
 function pxBasis(P){return P.pxCost||(P.pxCost={})}
 {const o=dockAction;dockAction=function(act,arg){const P=S&&S.player;if(!pxLive()||!P||!['buy','sell','fence','launder'].includes(act))return o.apply(this,arguments);
@@ -141,9 +148,13 @@ function pxTrainDone(){const T=S&&S.training;if(!T||T.pxDone||!T.plan||!T.plan.l
 // ---- the HUD: a bar under the ship's name, floating gains; click it for the Pilot page
 function pxHudEl(){let el=$('hPx');if(el)return el;const s=$('hShip');if(!s)return null;el=document.createElement('div');el.id='hPx';el.title='Pilot XP: click for the Pilot page';
   el.innerHTML='<div class="pxl"><span class="pxt"></span><span class="pxk"></span></div><div class="pxb"><i></i></div><div class="pxf"></div>';s.insertAdjacentElement('afterend',el);el.addEventListener('click',e=>{e.stopPropagation();pxOpen()});return el}
+let pxSeenLog=null,pxPanelSig='';
 function pxHud(){const el=pxHudEl();if(!el)return;const P=S&&S.player;if(!P||S.training||!P.px){el.hidden=true;return}el.hidden=false;const X=P.px,need=pxNeed(X.plv);
+  if(NET.cl){const L=X.log||[],last=L[L.length-1],key=last?last.t+'|'+last.n+'|'+last.why:'';if(pxSeenLog==null)pxSeenLog=key;else if(key!==pxSeenLog){let i=L.findIndex(l=>l.t+'|'+l.n+'|'+l.why===pxSeenLog);for(const l of L.slice(i+1))pxFloat(`+${l.n} XP · ${l.why}`);pxSeenLog=key}
+    pxPersist()}
+  {const sig=X.xp+'|'+X.tok+'|'+JSON.stringify(X.perk);if($('pxPanel')&&sig!==pxPanelSig){pxPanelSig=sig;pxPanelDraw()}else pxPanelSig=sig}
   el.querySelector('.pxt').textContent=`Pilot ${X.plv} · ${fmt(Math.floor(X.into))} / ${fmt(need)} XP`;el.querySelector('.pxk').textContent=X.tok?` ★ ${X.tok} token${X.tok>1?'s':''}`:'';el.querySelector('.pxb i').style.width=Math.min(100,X.into/need*100)+'%'}
-function pxFloat(t){const el=pxHudEl();if(!el)return;const f=el.querySelector('.pxf'),s=document.createElement('span');s.textContent=t;f.appendChild(s);setTimeout(()=>s.remove(),2600);while(f.children.length>3)f.firstChild.remove()}
+function pxFloat(t){if(CTX&&CTX!==NET.me)return;const el=pxHudEl();if(!el)return;const f=el.querySelector('.pxf'),s=document.createElement('span');s.textContent=t;f.appendChild(s);setTimeout(()=>s.remove(),2600);while(f.children.length>3)f.firstChild.remove()}
 {const st=document.createElement('style');st.textContent=`#hPx{margin:2px 0 6px;cursor:pointer;pointer-events:auto;max-width:300px}#hPx .pxl{font:600 9px/1.3 var(--mono,monospace);letter-spacing:.06em;color:var(--dim,#9aa8c0);white-space:nowrap}#hPx .pxk{color:var(--gold,#f0c850)}
 #hPx .pxb{height:3px;background:rgba(255,255,255,.12);border-radius:2px;overflow:hidden;margin-top:2px}#hPx .pxb i{display:block;height:100%;background:var(--gold,#f0c850)}#hPx .pxf{position:relative;height:0}
 #hPx .pxf span{position:absolute;left:0;top:0;white-space:nowrap;font:600 9px/1 var(--mono,monospace);color:#7fe0a0;animation:pxup 2.6s ease-out forwards}@keyframes pxup{0%{opacity:0;transform:translateY(0)}10%{opacity:1}100%{opacity:0;transform:translateY(-22px)}}
@@ -167,9 +178,11 @@ function pxHtml(P){const X=pxOf(P),need=pxNeed(X.plv),L=Math.min(20,X.plv),cr=px
 {const o=dockTabsX;dockTabsX=function(tabs,c,P){const r=o.apply(this,arguments);try{if(S&&!S.training&&P&&P.px&&!tabs.some(t=>t[0]==='pilot'))tabs.push(['pilot',P.px.tok?`Pilot ★${P.px.tok}`:'Pilot'])}catch(e){}return r}}
 {const o=renderDock;renderDock=function(){const r=o.apply(this,arguments);try{if(dockTab==='pilot'&&S&&S.player&&S.player.px){const B=$('dBody');if(B)B.innerHTML=pxHtml(S.player)}}catch(e){console.error(e)}return r}}
 function pxOpen(){if(!S||S.training||!S.player||!S.player.px)return;if(S.player.docked){dockTab='pilot';renderDock();return}let el=$('pxPanel');if(!el){el=document.createElement('div');el.id='pxPanel';document.body.appendChild(el);
-    el.addEventListener('click',e=>{if(e.target===el||e.target.closest('[data-px="close"]')){el.remove();return}const b=e.target.closest('[data-act="pxtok"]');if(b&&!b.disabled){dockAction('pxtok',b.dataset.arg);pxPanelDraw();if(dockErr)flash(dockErr)}})}pxPanelDraw()}
-function pxPanelDraw(){const el=$('pxPanel');if(!el)return;el.innerHTML=`<div><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><div class="h2" style="margin:0">Pilot</div><button class="btn sm" data-px="close">Close</button></div>${pxHtml(S.player)}</div>`}
+    el.addEventListener('click',e=>{if(e.target===el||e.target.closest('[data-px="close"]')){el.remove();return}const b=e.target.closest('[data-act="pxtok"]');if(b&&!b.disabled){dockErr='';dockAction('pxtok',b.dataset.arg);pxPanelDraw()}})}pxPanelDraw()}
+function pxPanelDraw(){const el=$('pxPanel');if(!el)return;el.innerHTML=`<div><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><div class="h2" style="margin:0">Pilot</div><button class="btn sm" data-px="close">Close</button></div>${dockErr&&/token|treasury|Rating|perk|\+\d+%/i.test(dockErr)?`<p class="note" style="margin:0 0 8px">${esc(dockErr)}</p>`:''}${pxHtml(S.player)}</div>`}
 {const o=exitSector;exitSector=function(){const el=$('pxPanel');if(el)el.remove();return o.apply(this,arguments)}}
 // save the record when the page closes, and with the galaxy's own save
 addEventListener('beforeunload',()=>{try{pxPersist(true)}catch(e){}});
 {const o=save;save=function(){const r=o.apply(this,arguments);try{pxPersist(true)}catch(e){}return r}}
+
+try{CO_REMOTE.add('pxtok')}catch(e){}
