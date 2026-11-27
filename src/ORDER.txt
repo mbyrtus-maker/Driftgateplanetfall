@@ -37,6 +37,7 @@ js/16s_declare.js
 js/16t_legend.js
 js/16u_piracy.js
 js/16v_training.js
+js/16va_training_basics.js
 js/16w_crews.js
 js/16x_bases.js
 js/16x2_basemods.js
