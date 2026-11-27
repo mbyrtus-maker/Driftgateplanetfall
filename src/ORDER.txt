@@ -162,6 +162,7 @@ js/16zzzzze_ruins.js
 js/16zzzzzh_artifacts.js
 js/16zzzzzi_artlux.js
 js/16zzzzzj_shipux.js
+js/16zzzzzk_pilotxp.js
 js/16zzzzt_devgoods.js
 js/17_main.js
 end.html
