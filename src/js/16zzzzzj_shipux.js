@@ -44,3 +44,28 @@ try{const T=TRAIN.find(t=>t.t==='Outfitting');if(T){const s=T.steps;
   s[6].ok=()=>!$('dock').hidden&&(dockTab==='upg'||dockTab==='storage')&&(S.player.vault.plate||0)>(S.training.v.p0||0)}}catch(e){console.error(e)}
 // the loadout module labels the view "Loadout" on every render: at a hangar station it is the Hangar view
 {const o=renderDock;renderDock=function(){const r=o.apply(this,arguments);try{const P=S&&S.player;if(!shxIn&&P&&P.docked&&shxOK(dockCtx(),P)){const T=$('dTabs');if(T)for(const b of T.querySelectorAll('button[data-arg="upg"]:not(.mtab)'))if(b.firstChild&&b.firstChild.nodeType===3)b.firstChild.nodeValue='Hangar'}}catch(e){}return r}}
+// ---- Upgrades: the upgrade shop (user, 27 Nov 2026: "do #2")
+// For the ship you're flying: each system, what's installed, and every better grade you can get: on hand (Install), on this
+// station's shelf (Buy and install, one step), or sold elsewhere (where, and the grade). Rating caps what you may install.
+// Buying goes through the market's own buy and installing through R&D's own install, so prices, lots, Rating and the ledger are theirs.
+function shxSysRows(c,P){const srcs=[P.cargo,c.storage||P.vault],cap=typeof gradeCap==='function'?gradeCap(P):5,mk=c.market||{};
+  const ids=ITEM_ORDER.filter(id=>ITEMS[id]&&ITEMS[id].sys);let h='';
+  for(const sl in SYS_LINES){if(!SLOT[sl])continue;if(sl==='drill'&&typeof blHull==='function'&&!blHull(P.cls))continue;if(sl==='payload'&&!pRack(P)&&!(CLASSES[P.cls].drones))continue;
+    const t=P.tiers[sl]||1,m=(P.sysm||{})[sl],cur=ITEMS[rdGid(m?`sy_${m}_${sl}`:`sy_${sl}`,t)];
+    const better=ids.filter(id=>ITEMS[id].sys===sl&&ITEMS[id].grade>t);
+    const here=better.filter(id=>countIn(id,srcs)>0||(mk[id]||0)>0).sort((a,b)=>ITEMS[b].grade-ITEMS[a].grade);
+    let far=null;if(!here.length){let best=0;for(const sid in S.stations){const R=S.stations[sid];if(!R||sid===S.player.sector)continue;const st=mkStock(R);for(const id of better)if((st[id]||0)>0&&ITEMS[id].grade>best){best=ITEMS[id].grade;far={id,at:R.name||DEF[sid]&&DEF[sid].name||sid}}}}
+    h+=`<div style="border-top:1px solid var(--line);padding:8px 0"><div style="display:flex;gap:10px;align-items:baseline;flex-wrap:wrap"><b style="min-width:130px">${esc(SLOT[sl].name)}</b><span>${esc(cur?cur.name:SLOT[sl].name+' G'+t)}</span><span class="req ok">grade ${t}</span></div>`;
+    if(here.length)h+=here.slice(0,4).map(id=>{const I=ITEMS[id],own=countIn(id,srcs),pr=(mk[id]||0)>0?mBuy(c,id):0,ok=I.grade<=cap,afford=own>0||P.credits>=pr;
+      return`<div class="ldopt" style="margin:4px 0 0 140px">${gIcon(id,15)}<span style="flex:1;min-width:0">${esc(I.name)}<br><span class="mass" style="margin:0">grade ${I.grade}${I.maker&&MAKERS[I.maker]?' · '+esc(MAKERS[I.maker].name):''} · ${own?`${own} on hand`:`${mk[id]} on the shelf here`}${ok?'':` · needs Contractor Rating ${GRADE_RATING[I.grade]}`}</span></span><button class="btn sm${own?'':' pri'}" type="button" data-act="shxup" data-arg="${sl}:${id}" ${ok&&afford?'':'disabled'}>${own?'Install':`Buy and install · ${fmt(pr)} cr`}</button></div>`}).join('');
+    else h+=`<div class="note" style="margin:4px 0 0 140px">${t>=5?'Top grade.':far?`Nothing better here. ${esc(ITEMS[far.id].name)} (grade ${ITEMS[far.id].grade}) is sold at ${esc(far.at)}.`:`No better ${esc(SLOT[sl].name.toLowerCase())} is on sale anywhere yet: makers raise grades through R&D.`}</div>`;
+    h+='</div>'}return h}
+function shxShop(c,P){return`<p class="note" style="margin:0 0 10px">Upgrades for the ship you're flying (${shxHN(P,P.cls)}). A better system is a higher grade from the maker that invented it: buy it here and it's installed at once; the one it replaces goes to your hangar to sell or fit elsewhere. Your Contractor Rating allows grade ${typeof gradeCap==='function'?gradeCap(P):5}. Weapons and utilities are fitted on the Hangar view.</p>`+shxSysRows(c,P)}
+{const o=dockAction;dockAction=function(act,arg){if(act!=='shxup')return o.apply(this,arguments);if(NET.cl){netSend({t:'act',act,arg});return}
+  const[sl,id]=String(arg).split(':'),P=S.player,c=dockCtx(),I=ITEMS[id];if(!c||!I||I.sys!==sl){dockErr='That isn\'t a system for that slot.';return}
+  const srcs=[P.cargo,c.storage||P.vault];let bought=0;if(countIn(id,srcs)<1){if(!((c.market||{})[id]>0)){dockErr='None on the shelf here now.';return}const cr=P.credits;o.call(this,'buy',id+':1');if(countIn(id,srcs)<1)return;bought=cr-P.credits}
+  o.call(this,'sysfit',`${sl}:${id}`);if(bought&&String(dockErr).startsWith('✓'))dockErr=`✓ Bought for ${fmt(bought)} cr and installed: ${I.name}.`+String(dockErr).replace(/^✓[^.]*\./,'')}}
+// the Upgrades view shows the shop (when R&D grades are on), then the grades of the ships berthed here
+{const o=renderDock;renderDock=function(){const r=o.apply(this,arguments);try{const P=S&&S.player;if(!shxIn&&dockTab==='hgup'&&P&&P.docked&&shxOK(dockCtx(),P)&&typeof rdOn==='function'&&rdOn()){const B=$('dBody'),c=dockCtx();
+  const cards=[...B.querySelectorAll('.bayc')].filter(e=>!e.classList.contains('cur'));B.innerHTML=shxShop(c,P);
+  if(cards.length){B.insertAdjacentHTML('beforeend','<div class="h3" style="margin-top:20px">Ships berthed here</div><p class="note" style="margin:0 0 8px">Their systems\' grades. Fly one to upgrade it.</p>');const d=document.createElement('div');d.className='hgbay';for(const e of cards){for(const b of e.querySelectorAll('.act'))b.remove();d.appendChild(e)}B.appendChild(d)}}}catch(e){console.error(e)}return r}}
