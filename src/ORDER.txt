@@ -152,6 +152,7 @@ js/16zzzzw_ringclear.js
 js/16zzzzx_handover.js
 js/16zzzzy_leave.js
 js/16zzzzz_loyalty.js
+js/16zzzzzb_pjobs.js
 js/16zzzzt_devgoods.js
 js/17_main.js
 end.html
