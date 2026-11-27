@@ -637,7 +637,9 @@ table.t td.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white
             <p>Troops ride only in a hauler (Light Hauler, Hauler or Heavy Hauler) fitted with an <b>Assault Bay</b>: about a company per 12 t of hold, a quarter more each grade. Freeports stock it. With troops aboard you're alerted when something near you can be boarded: a hostile station or depot, or an outpost, with its shields down, or a hostile capital ship crippled (shields down, hull under half). Close on its hull, match speed (under 80 m/s) and press <kbd>F</kbd>: your companies fight the garrison for eight seconds. Win and a station or depot flies your sworn power's flag (you must be sworn), an outpost is yours, a capital ship is taken as a prize. Lose and the companies are lost.</p>
                         <div class="h3">Colony loyalty</div>
             <p>Every colony has a <b>loyalty</b> from 0 to 100. With every need in stock it rises 6 an hour (8 with guards at the gate); each need that runs short takes 5 an hour off, and a blockade 4 more. Beating off a siege adds 10; a bombardment takes 15; a captured colony starts at 35. <b>Loyal</b> (70+) colonies pay 10% more. <b>Restless</b> ones (25 to 40) strike: no output. <b>Rioting</b> ones (10 to 25) pay no tax and lose people, but their pads stay open, so goods (and smuggled goods) still get in. Under 10 for 30 minutes, a colony breaks away and joins the <b>Freeport Compact</b>: neutral ground no one may besiege. A power or your own faction wins it back by delivering what it needs: 1 favour per 150 cr of supplies, and at 70 favour it joins that side. A sworn pilot's deliveries count for their power.</p>
-            <div class="h3">Planet jobs</div>
+                        <div class="h3">World roles</div>
+            <p>At City a colony takes a role from its world's list; at Metropolis the bonus doubles and it may add a second role. <b>Farm world</b> (jungle, ocean): twice the Food (three times), and the owner's colonies in that system and the next eat 25% (50%) less. <b>Forge world</b> (rock, ice): hulls at the owner's stations within 2 jumps cost 10% (20%) less. <b>Lab world</b> (ice, jungle): R&amp;D at the owner's makers and makers nearby runs 15% (30%) faster. <b>Trade world</b> (rock, ocean): tax ×1.5 (×2). <b>Refinery</b> (gas giants): turns its gas into Fuel Cells and Plasma Cells, and Catalyst at Metropolis. A role can be changed once, with 30 minutes lost to retooling. The map shows each colony's role.</p>
+<div class="h3">Planet jobs</div>
             <p>Trouble on the planets puts jobs on the board at the poster's docks and at the colony itself. One planet job at a time. <b>Relief run</b>: a colony short of something for 10 minutes pays market value and half again, plus 300 cr, for 20 to 80 t of it landed at its spaceport. <b>Medical airdrop</b>: 10 t of Med Supplies landed through a storm, 1,200 cr. <b>Evacuation</b>: from a rioting or besieged colony, 20 people a trip (40 in an assault hauler) to the owner's station, 40 cr each. <b>Downed pilot</b>: a ship lost over a surface leaves an escape pod for 10 minutes; come down to it slowly, then dock anywhere (400 cr, 800 in a war zone). <b>Survey contract</b> (Scout): fly under 300 m over three marked areas; 500 cr plus 150 for every site you sample there. <b>Gate recon</b> (Scout or fighter): hold within 1 km of three defence points for 5 s each and get out within 2 minutes on the ground, 900 cr. <b>Rig repair</b>: 6 Alloy Plate and 20 t of Hydrane to a power's idle rig. <b>Envoy</b>: carry a Compact world's envoy to the side you favour, 1,200 cr and 15 favour.</p>
 <div class="h3">The Brood and the Unbound on planets</div>
             <p>When the Brood holds a planet's system it batters the gate down (as it takes the planet, growth spreads over the steel ring and station; once the planet is the Brood's the gate becomes a living maw of chitin jaws and fangs, with hive masses where the station stood. A Brood gate doesn't scan: it sends a swarm at any ship that comes near it from either side, from space or climbing to the exit ring, and the swarm follows its quarry through the ring. A power's gate fighters, launched when a scan finds contraband or a hostile ship, chase you through the ring the same way), and <b>creep</b> takes root on the surface and spreads (twice as fast on jungle worlds). It swallows rigs, eats the biomass, doubles a nearby colony's need for Med Supplies and stirs its unrest; when it reaches the colony the Brood attacks the drop zones, and a colony it takes is consumed. <b>Brood nests</b> grow in the creep: shoot them to burn it back. With the Brood gone from the system and no nests left, the creep withers.</p>
@@ -21428,6 +21430,58 @@ function pjxFly(dt){const P=S.player,j=pjxMine(P),p=W&&W.player;if(!j||!p||!p.al
   if(j.kind==='survey')j.pts.forEach((q,i)=>{if(!j.got.includes(i))prMark(c0,q.x,g(q.x,q.z)+120,q.z,'rgba(130,220,255,.9)',`Survey area ${i+1} (under ${PJX.survAlt} m)`,10)});
   if(j.kind==='recon')j.pts.forEach((q,i)=>{if(!j.got.includes(i))prMark(c0,q.x,g(q.x,q.z)+60,q.z,'rgba(255,120,100,.9)',`Defence point ${i+1}${q.h>0?' '+Math.floor(q.h/PJX.recHold*100)+'%':''}`,10)});
   c0.restore()}catch(e){console.error(e)}return r}}
+
+// ============================================================ Planetfall: world roles (More planet features doc, 26 Nov 2026)
+// At City a colony's owner picks one role from its world's list; a Metropolis may add a second from the same list. The bonus
+// doubles at Metropolis. A role can be changed once, at the cost of 30 minutes without the role's output.
+//   Farm (jungle, ocean): Food output x2 (x3); the owner's colonies in the same and next systems eat 25% (50%) less Food
+//   Forge (rock, ice): hulls at the owner's stations within 2 jumps cost 10% (20%) less
+//   Lab (ice, jungle): R&D at the owner's makers, and at makers based within 2 jumps, runs 15% (30%) faster
+//   Trade (rock, ocean): tax x1.5 (x2); at Metropolis its market takes stolen goods (see the Unbound in Planetfall)
+//   Refinery (gas giants): turns its gas into Fuel Cells and Plasma Cells; Catalyst too at Metropolis
+// The AI powers pick by need: Farm when short of Food, Forge when it can, then the rest.
+const ROLE={farm:{n:'Farm world',k:[2,3],w:['jungle','ocean']},forge:{n:'Forge world',k:[.1,.2],w:['rock','ice']},lab:{n:'Lab world',k:[.15,.3],w:['ice','jungle']},
+  trade:{n:'Trade world',k:[1.5,2],w:['rock','ocean']},refinery:{n:'Refinery',k:[1,2],w:['gas']},off:1800,near:2,foodCut:[.25,.5]};
+const ROLE_IDS=Object.keys(ROLE).filter(k=>ROLE[k].n);
+function roleOK(c){const ty=PLANETS[c.sid].type;return ROLE_IDS.filter(r=>ROLE[r].w.includes(ty))}
+function roleLv(c){return c.stage>=3?1:0}
+function roleHas(c,r){return c.stage>=2&&(c.role===r||(c.stage>=3&&c.role2===r))&&!((c.roleOff||0)>S.T)}
+function roleK(c,r){return roleHas(c,r)?ROLE[r].k[roleLv(c)]:0}
+function roleNames(c){return[c.role,c.stage>=3?c.role2:null].filter(Boolean).map(r=>ROLE[r].n)}
+function roleNear(sid,c){return(HOP[c.sid]||{})[sid]!=null&&HOP[c.sid][sid]<=ROLE.near}
+// the strongest bonus of a role that reaches this system for this owner
+function roleBest(r,side,sid){let b=0;for(const c of S.cols||[]){if(c.owner!==side||!roleHas(c,r))continue;if(roleNear(sid,c))b=Math.max(b,roleK(c,r))}return b}
+function roleSet(c,r,slot){if(!roleOK(c).includes(r))return'That world can\'t take that role.';
+  if(slot===2){if(c.stage<3)return'A second role comes at Metropolis.';if(r===c.role)return'Pick a different role.';c.role2=r;return`✓ ${c.name} adds a second role: ${ROLE[r].n}.`}
+  if(c.stage<2)return'A role comes at City.';if(c.role){if(c.role===r)return'';if(c.roleCh)return'The role has already been changed once.';c.roleCh=1;c.roleOff=S.T+ROLE.off;c.role=r;if(c.role2===r)c.role2=null;return`✓ ${c.name} retools as a ${ROLE[r].n}: 30 minutes without its role's output.`}
+  c.role=r;return`✓ ${c.name} is now a ${ROLE[r].n}.`}
+// ---- the bonuses
+// farm: more food (from the biomass, as farming does) and less food eaten nearby
+{const o=coRate;coRate=function(c,k){const v=o.apply(this,arguments);try{if(k==='food'&&c){let cut=0;for(const F of S.cols||[]){if(F.owner!==c.owner||!roleHas(F,'farm'))continue;if(F===c||roleNear(c.sid,F)&&(HOP[F.sid][c.sid]||0)<=1)cut=Math.max(cut,ROLE.foodCut[roleLv(F)])}return v*(1-cut)}}catch(e){}return v}}
+{const o=coTick;coTick=function(c){const r=o.apply(this,arguments);try{const h=coH(),st=c.store;
+  if(roleHas(c,'farm')){const B=S.bio&&S.bio[c.sid],x=roleK(c,'farm')-1;if(B&&x>0){c.acc.farmX=(c.acc.farmX||0)+CO.farm*Math.min(c.pop,40)*h*x*Math.max(0,1-(c.unrest||0)*.5);while(c.acc.farmX>=1&&B.amt>=3){B.amt-=3;inv.add(st,'food',1);c.acc.farmX-=1}if(c.acc.farmX>=1)c.acc.farmX=1}}
+  if(roleHas(c,'trade')&&(c.unrest||0)<.75){const x=roleK(c,'trade')-1;c.taxX=(c.taxX||0)+CO.tax*c.pop*h*x;const n=Math.floor(c.taxX);if(n>0){const T=S.econ.treasury,pay=Math.min(n,T.neutral||0);if(pay>0&&c.owner!=='neutral'){T.neutral-=pay;if(c.owner==='player')S.player.credits+=pay;else T[c.owner]=(T[c.owner]||0)+pay;c.paid=(c.paid||0)+pay}c.taxX-=n}}
+  if(roleHas(c,'refinery')){const n=roleLv(c)+1;craftAbstract(st,'fcell',n,60);craftAbstract(st,'pcell',n,40);if(c.stage>=3)craftAbstract(st,'catal',1,20)}
+  // the AI picks
+  if(FAC_IDS.includes(c.owner)&&c.stage>=2){const L=roleOK(c);if(L.length){const stk=S.econ.stock[c.owner]||{},pickR=()=>L.includes('farm')&&(stk.food||0)<120?'farm':L.includes('forge')?'forge':L[0];
+    if(!c.role)roleSet(c,pickR(),1);if(c.stage>=3&&!c.role2){const r2=L.find(x=>x!==c.role);if(r2)roleSet(c,r2,2)}}}}catch(e){console.error(e)}return r}}
+// forge: hull prices at the owner's stations near a Forge world
+{const o=hullPrice;hullPrice=function(k){const v=o.apply(this,arguments);try{const P=S&&S.player;if(v>0&&P&&P.docked==='station'){const R=S.stations[P.sector];if(R&&R.owner){const side=R.owner==='player'?'player':R.owner,cut=roleBest('forge',side,P.sector);if(cut>0)return Math.round(v*(1-cut))}}}catch(e){}return v}}
+// lab: R&D runs faster at the owner's makers and at makers based nearby
+{const o=strategicTick;strategicTick=function(){const r=o.apply(this,arguments);try{if(NET.cl||!S||!S.corp)return r;const labs=(S.cols||[]).filter(c=>roleHas(c,'lab'));if(!labs.length)return r;
+  for(const m in MAKERS){const ce=ceOf(m);if(!ce||ce.dead||!ce.rd)continue;const home=MAKERS[m].home,hs=mkHomeSid(m);let k=0;for(const c of labs)if(c.owner===home||roleNear(hs,c))k=Math.max(k,roleK(c,'lab'));if(k>0)ce.rd.until-=10*k}}catch(e){console.error(e)}return r}}
+// ---- choosing, on the colony card (your own colonies)
+{const o=coHtml;coHtml=function(c,P){let h=o.apply(this,arguments);try{const L=roleOK(c),nm=roleNames(c);let t='';
+  if(nm.length)t+=`<div class="note" style="margin:4px 0">Role: <b class="amber">${nm.map(esc).join(' + ')}</b>${(c.roleOff||0)>S.T?` (retooling, ${fmtT(c.roleOff-S.T)})`:''}.</div>`;
+  if(P&&c.owner==='player'&&L.length){const btn=(r,slot)=>`<button class="btn sm" type="button" data-act="corole" data-arg="${slot}:${r}" title="${esc(ROLE[r].n)}">${esc(ROLE[r].n)}</button>`;
+    if(c.stage>=2&&!c.role)t+=`<div class="act" style="margin:4px 0">Pick a role: ${L.map(r=>btn(r,1)).join(' ')}</div>`;
+    else if(c.role&&!c.roleCh&&L.length>1)t+=`<div class="act" style="margin:4px 0">Change role once (30 minutes without output): ${L.filter(r=>r!==c.role).map(r=>btn(r,1)).join(' ')}</div>`;
+    if(c.stage>=3&&c.role&&!c.role2){const L2=L.filter(r=>r!==c.role);if(L2.length)t+=`<div class="act" style="margin:4px 0">Second role: ${L2.map(r=>btn(r,2)).join(' ')}</div>`}
+    if(c.stage<2)t+=`<div class="note" style="margin:4px 0">At City it can take a role: ${L.map(r=>esc(ROLE[r].n)).join(' or ')}.</div>`}
+  if(t)h=h.replace(/(<\/div>\s*)$/,t+'$1')}catch(e){console.error(e)}return h}}
+{const o=dockAction;dockAction=function(act,arg){if(act==='corole'){const P=S.player,c=coById(P.colId);if(c&&c.owner==='player'){const[s,r]=String(arg).split(':');dockErr=roleSet(c,r,+s)}return}return o.apply(this,arguments)}}
+// ---- on the map side panel and the colony's label
+{const o=renderMapSide;renderMapSide=function(){const r=o.apply(this,arguments);try{const c=PLANETS[mapSel]&&coOf(mapSel),el=$('mapSide');if(c&&el){const nm=roleNames(c);if(nm.length){const n=[...el.querySelectorAll('.note')].find(x=>/^Colony:/.test(x.textContent));if(n)n.textContent+=' · '+nm.join(' + ')}}}catch(e){}return r}}
 
 //@src 16zzzzt_devgoods.js
 // ============================================================ developer panel: add any good (user, 25 Nov 2026)
