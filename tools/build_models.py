@@ -270,6 +270,18 @@ for _k,_f in _RD.models().items():MODELS[_k]=('base',_rdpart(_f,_k))
 for _k,_v in WORKS.items():MODELS[_k]=('struct',_v[0] if len(_v)>2 else (lambda f:lambda:comp_model(f))(_v[0]))
 FIT={'rockbase':230,'station':150,'depot':105,'forge':120,'relay':120,'yard':120,**{k:v[1] for k,v in WORKS.items()}}
 FIT.update({'by_st_halcyon':170,'by_st_varkesh':170,'by_st_ostrova':170,'by_dp_halcyon':105,'by_dp_varkesh':105,'by_dp_ostrova':105,'by_freeport':210,'by_freeport_cw':210,'by_freeport_ew':210,'by_haven':240})   # world half-size: docking ports scale by it
+# (26 Nov 2026) Planetfall: the precursor sites (tools/previews/precursor.py, PRECURSOR_DESIGN.md): ruinS, ruinL, vault, pwreck
+# and pcore. They are authored in metres with the origin the game wants, so kind 'base': the pack keeps each one's centre
+# ('c') and half-extent ('h') in metres, and a packed point v stands at v*h+c. Each entry also carries, in the packed frame,
+# 'cc' (where the core sits) and, for the two surface ruins, 'gy' (ground level); 's' is the half-extent in metres, rounded.
+import precursor as _PCR
+def _prec(name):
+    def g():
+        f,cc,gy=_PCR.MODELS[name];M=f();P=np.array(M.T,float).reshape(-1,3);lo,hi=P.min(0),P.max(0);c=(lo+hi)/2;h=max(hi-lo)/2
+        EXTRA[name]={'cc':[round(float(v),4) for v in (np.array(cc,float)-c)/h],**({'gy':round(float((gy-c[1])/h),4)} if gy is not None else {})};FIT[name]=int(round(h))
+        return M.out()
+    return g
+for _k in _PCR.MODELS:MODELS[_k]=('base',_prec(_k))
 # (11 Nov 2026) two helpers for working on single models (the full build takes about nine minutes, most of it the z-fight lift
 # on the big stations):
 #   DG_ONLY=name,name python3 build_models.py   rebuilds only those models and keeps every other one's bytes and index

@@ -112,7 +112,7 @@ function pjxFly(dt){const P=S.player,j=pjxMine(P),p=W&&W.player;if(!j||!p||!p.al
 {const o=playerUpdate;playerUpdate=function(dt){const r=o.apply(this,arguments);try{if(!NET.cl)pjxFly(dt)}catch(e){console.error(e)}return r}}
 {const o=strategicTick;strategicTick=function(){const r=o.apply(this,arguments);try{if(!NET.cl&&S&&S.colV&&!S.training)pjxTriggers()}catch(e){console.error(e)}return r}}
 // ---- markers on the surface
-{const o=pfHud;pfHud=function(){const r=o.apply(this,arguments);try{const P=S.player,j=pjxMine(P),p=W&&W.player,c0=octx;if(!j||!p||P.docked||W.sid!==j.sid||!pfIn(p))return r;c0.save();
+{const o=pfHud;pfHud=function(){const r=o.apply(this,arguments);if(!S||!S.player||!W)return r;try{const P=S.player,j=pjxMine(P),p=W&&W.player,c0=octx;if(!j||!p||P.docked||W.sid!==j.sid||!pfIn(p))return r;c0.save();
   const g=(x,z)=>PF.Y+(pfGas(W.sid)?40:pfH(W.sid,x,z));
   if(j.kind==='pod'&&!j.aboard)prMark(c0,j.x,j.y+20,j.z,'rgba(255,190,90,.95)','Escape pod',10);
   if(j.kind==='survey')j.pts.forEach((q,i)=>{if(!j.got.includes(i))prMark(c0,q.x,g(q.x,q.z)+120,q.z,'rgba(130,220,255,.9)',`Survey area ${i+1} (under ${PJX.survAlt} m)`,10)});

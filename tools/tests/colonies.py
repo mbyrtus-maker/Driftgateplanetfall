@@ -31,7 +31,7 @@ async def main():
     # found your own colony on a jungle world
     sid=await ev("""Object.keys(PLANETS).find(s=>PLANETS[s].type==='jungle'&&!coOf(s)&&!(S.stations[s]&&S.stations[s].owner&&S.stations[s].owner!=='neutral'&&hostile(sideNorm('player'),S.stations[s].owner)))||Object.keys(PLANETS).find(s=>pfSolid(s)&&!coOf(s))""")
     print('found on',sid,await ev(GO+f"('{sid}','bulker')"))
-    print('  kit + food',await ev("""(()=>{const P=S.player;devLedger(()=>{P.cargo={};inv.add(P.cargo,'colkit',1);inv.add(P.cargo,'food',8);inv.add(P.cargo,'plate',6)});return invMass(P.cargo)})()"""))
+    print('  kit + food',await ev("""(()=>{const P=S.player;P.decl=P.decl||{name:'Tester Co',T:S.T};P.sworn=null;devLedger(()=>{P.cargo={};inv.add(P.cargo,'colkit',1);inv.add(P.cargo,'food',8);inv.add(P.cargo,'plate',6)});return invMass(P.cargo)})()"""))
     print('  land and F',await ev("""(()=>{const e=W.player;e.x=3000;e.z=2600;e.y=PF.Y+pfH(W.sid,e.x,e.z)+e.st.radius+15;e.vx=e.vy=e.vz=0;e.landed=null;const c=landCandidate();c&&landOn(c.a);const r=prKey();const C=coOf(W.sid);return JSON.stringify({landed:!!e.landed,handled:r,col:C&&{n:C.name,o:C.owner,store:C.store,pop:C.pop}})})()"""))
     print('  ledger',await ev(LED))
     await ev("""(()=>{const e=W.player,c=coOf(W.sid),q=coPos(c);e.landed=null;e.x=q.x+900;e.z=q.z+500;e.y=q.y+380;faceInstant(e,-900,-300,-500);e.vx=e.vy=e.vz=0;e.pfSpd=0;return 1})()""")
