@@ -155,6 +155,7 @@ js/16zzzzz_loyalty.js
 js/16zzzzzb_pjobs.js
 js/16zzzzzc_roles.js
 js/16zzzzzd_weather.js
+js/16zzzzzf_terraform.js
 js/16zzzzt_devgoods.js
 js/17_main.js
 end.html
