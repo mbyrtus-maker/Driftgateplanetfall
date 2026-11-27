@@ -74,7 +74,7 @@ function pjxDetail(j){const P=S.player;switch(j.kind){
   case'envoy':return`Take the envoy aboard at ${esc(coById(j.colId)?coById(j.colId).name:'the colony')} and dock at ${j.side==='player'?'one of your Stations':'any '+esc(sideName(j.side))+' station'}. ${fmt(PJX.env)} cr, and the world's favour with that side rises by ${PJX.envFav}.`}return''}
 {const o=jobsList;jobsList=function(c,P,srcs,hasOrders,hasMis){const out=o.apply(this,arguments);try{if(S.training)return out;const mine=pjxMine(P);
   for(const j of pjxL()){if(!pjxVisible(j,c,P))continue;const hop=HOP[P.sector]&&HOP[P.sector][j.sid]!=null?HOP[P.sector][j.sid]:0,on=P.pjx===j.id,now=on?pjxNow(j,P):null;
-    const ty=j.kind==='survey'||j.kind==='recon'?'scout':j.kind==='rig'||j.kind==='relief'||j.kind==='airdrop'||j.kind==='evac'||j.kind==='envoy'?'haul':'fight';
+    const ty=j.kind==='salvage'?'mine':j.kind==='survey'||j.kind==='recon'?'scout':j.kind==='rig'||j.kind==='relief'||j.kind==='airdrop'||j.kind==='evac'||j.kind==='envoy'?'haul':'fight';
     out.push({id:'pjx:'+j.id,by:j.by,sid:j.sid,ty,title:esc(j.title),sub:`for ${esc(sideName(j.by))} · ${esc(PLANETS[j.sid]?PLANETS[j.sid].name:'')} · ${on?'yours: '+fmtT(Math.max(0,j.until-S.T))+' left':fmtT(Math.max(0,j.until-S.T))+' on the board'}`,hops:hop,where:hop?`${hop} jump${hop>1?'s':''}`:'here',
       payN:j.pay||0,pay:j.kind==='evac'?`${PJX.evPer} cr each`:`${fmt(j.pay)} cr`,btn:now||(on?['croute',j.sid,'Set course']:['pjxtake',j.id,mine?'Finish your planet job first':'Take the job']),btn2:on?['pjxdrop',j.id,'Drop job']:null,detail:()=>`<p class="note" style="margin:0 0 8px">${pjxDetail(j)}</p>`})}}catch(e){console.error(e)}return out}}
 // ---- taking, doing and dropping

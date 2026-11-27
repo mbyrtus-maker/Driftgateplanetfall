@@ -157,6 +157,7 @@ js/16zzzzzc_roles.js
 js/16zzzzzd_weather.js
 js/16zzzzzf_terraform.js
 js/16zzzzzg_unbjoin.js
+js/16zzzzze_ruins.js
 js/16zzzzt_devgoods.js
 js/17_main.js
 end.html
