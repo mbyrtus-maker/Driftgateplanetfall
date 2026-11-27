@@ -21,14 +21,13 @@
 //   The Vault: Large sites hold Archivist's logs; decode one (1,500 cr) at a Freeport Compact station or a Lab world to narrow
 //   the Vault to 2-3 planets; on each candidate a Scout visits three echo points in order (only a decoded log shows them);
 //   the right planet's echoes reveal the Vault.
-// Also here (planet jobs that need digging): Dig guard (a power's abstract dig at a site it knows: stay within 2 km for
-// 150 cr a minute) and Wreck salvage (a capital lost in a planet's system falls to the surface; cut 20 min (10 Heavy) of laser
+// Ruins are for players only: the powers never dig. Also here: Wreck salvage (a capital lost in a planet's system falls to the surface; cut 20 min (10 Heavy) of laser
 // time, the Freeport Compact takes half).
 // (the Hangar module renames every "Vault" in the feed and dock messages to "Hangar"; a word joiner keeps this one)
 const RU_V='Vau\u2060lt';
 const RU={sz:{S:{n:'Small ruin',r:60,lt:[360,180],bp:.25,rel:.05},L:{n:'Large ruin',r:150,lt:[960,480],bp:.5,rel:.15,log:1},
     A:{n:'Ancient wreck',r:125,lt:[960,480],bp:.6,rel:.25},V:{n:'The '+RU_V,r:175,lt:[0,900],bp:1,rel:1},C:{n:'Capital wreck',r:110,lt:[1200,600],bp:0,rel:0}},
-  findR:1500,findAlt:300,probeR:3000,core:.8,coreGap:3,deep:.25,pool:6,anomK:1/6,fee:1500,echoR:350,guardPay:150,guardR:2000,aiEvery:1800,capHalf:.5,
+  findR:1500,findAlt:300,probeR:3000,core:.8,coreGap:3,deep:.25,pool:6,anomK:1/6,fee:1500,echoR:350,capHalf:.5,
   wreckNm:{S:'Small wreck',L:'Large wreck'}};
 const RELICS={rshrike:{slot:'weapon',name:'Gate-forged cannons',gain:'+40% damage, 20% more range',cost:'−20% fire rate',m:{dmg:1.4,rof:.8},f:{shotTtl:1.2}},
   raegis:{slot:'shield',name:'Builder\'s aegis',gain:'+20 shield; recharge starts after 1 s and runs twice as fast',cost:'−10% top speed',a:{sCap:20},m:{maxSpd:.9},f:{shDelay:1,shRegK:2}},
@@ -119,23 +118,17 @@ function ruBuild(P,v){const c=dockCtx(),V=VARIANTS[v];if(!V||!c||!S.stations[P.s
   if(!countIn(bp,srcs))return'You need its blueprint.';if(!takeFrom(V.recipe,srcs))return'Missing materials.';inv.add(P.cargo,'v_'+v,1);return`✓ Built: ${V.name}. Fit it on the Ship tab.`}
 {const o=homeHtml;homeHtml=function(c,P,srcs,p){let h=o.apply(this,arguments);try{h=ruBpHtml(c,P||S.player)+h;if(ruDecodeHere(c,P||S.player)&&((P||S.player).cargo.alog>0))h=`<div class="rcard"><div class="rt"><span>Archivist's log</span><span class="rv">${fmt(RU.fee)} cr</span></div><div class="note" style="margin:6px 0">The archivists here can read the log you carry: it points toward the ${RU_V}.</div><div class="act"><button class="btn sm pri" type="button" data-act="rudecode">Read the log</button></div></div>`+h}catch(e){console.error(e)}return h}}
 {const o=dockAction;dockAction=function(act,arg){const P=S.player;if(act==='rudecode'){dockErr=ruDecode(P);return}if(act==='rubuild'){dockErr=ruBuild(P,String(arg));return}return o.apply(this,arguments)}}
-// ---- the AI digs too (abstract), posting Dig guard jobs; capital wrecks fall to the surface, posting Wreck salvage
-function ruAiTick(){S.ruAiT=S.ruAiT||{};for(const f of FAC_IDS){if((S.ruAiT[f]||0)>S.T)continue;S.ruAiT[f]=S.T+RU.aiEvery*rnd(.7,1.4);if(ruL().some(s=>s.ai&&s.ai.f===f))continue;
-    const L=ruL().filter(s=>s.sid&&!s.spent&&!s.pool&&!s.hidden&&s.sz!=='V'&&s.sz!=='C'&&!s.ai&&!Object.keys(s.found).length);if(!L.length)continue;const s=pick(L);s.ai={f,until:S.T+RU.sz[s.sz].lt[1]*1.5};
-    if(typeof pjxAdd==='function'){const j=pjxAdd({kind:'guard',key:'g'+s.id,by:f,sid:s.sid,ruId:s.id,pay:0,title:`Dig guard: watch over a ${sideName(f)} dig on ${PLANETS[s.sid].name}`});if(j){j.until=s.ai.until;j.secs=0}}}
-  for(const s of ruL()){if(!s.ai||s.ai.until>S.T)continue;const f=s.ai.f,st=S.econ.stock[f];if(st)inv.addAll(st,s.loot);else continue;s.loot={};s.spent=1;const j=pjxL&&pjxL().find(j=>j.kind==='guard'&&j.ruId===s.id);
-    if(j&&j.taken&&S.player.pjx===j.id){const mins=Math.floor((j.secs||0)/60);pjxDone(j,mins*RU.guardPay,`Dig guard for ${sideName(f)} (${mins} min on station)`)}else if(j)pjxDrop(j);s.ai=null}}
-function ruGuardTick(dt){const P=S.player,j=typeof pjxMine==='function'?pjxMine(P):null,p=W&&W.player;if(!j||j.kind!=='guard'||!p||!p.alive||P.docked||W.sid!==j.sid||!pfIn(p))return;const s=ruById(j.ruId);if(!s)return;if(hyp(p.x-s.x,p.z-s.z)<RU.guardR)j.secs=(j.secs||0)+dt}
-{const o=playerUpdate;playerUpdate=function(dt){const r=o.apply(this,arguments);try{if(!NET.cl)ruGuardTick(dt)}catch(e){}return r}}
+// ---- ruins are a player-only activity: the powers never dig (user, 27 Nov 2026). Old saves lose any abstract AI dig and its guard job.
+function ruNoAi(){for(const s of S.ruins||[])if(s.ai)s.ai=null;try{if(S.pjx)S.pjx.L=S.pjx.L.filter(j=>j.kind!=='guard');if(S.player&&S.player.pjx&&!pjxMine(S.player))S.player.pjx=null}catch(e){}}
+{const o=migrate;migrate=function(st){const r=o.apply(this,arguments);try{if(S)ruNoAi()}catch(e){}return r}}
+// capital wrecks fall to the surface, posting Wreck salvage
 {const o=killShip;killShip=function(e,src,at){const r=o.apply(this,arguments);try{if(!NET.cl&&e&&['escort','carrier','frigate','destroyer'].includes(e.cls)&&!e.alive&&W&&PLANETS[W.sid]&&pfSolid(W.sid)){const sec=S.sectors[W.sid],D=sec&&sec.debris,L={};let m=0;
     if(D)for(const k of RAWS){const n=Math.floor((D[k]||0)*.5);if(n>0){D[k]-=n;L[k]=n;m+=n}}if(m<20){if(D)inv.addAll(D,L);return r}const a=Math.random()*TAU,d=2000+Math.random()*6000;
     const s=ruMake({sid:W.sid,sz:'C',capHalf:1,x:Math.round(Math.cos(a)*d),z:Math.round(Math.sin(a)*d),loot:L});for(const P of allPilots())s.found[pkeyOf(P)]=1;
     if(typeof pjxAdd==='function'){const j=pjxAdd({kind:'salvage',key:'w'+s.id,by:'neutral',sid:W.sid,ruId:s.id,pay:0,title:`Wreck salvage: a ${CLASSES[e.cls]?CLASSES[e.cls].name:'capital'} came down on ${PLANETS[W.sid].name}`});if(j){s.job=j.id;j.until=S.T+3600}}
     feed(`A ${CLASSES[e.cls]?CLASSES[e.cls].name:'capital ship'} broke up and came down on ${PLANETS[W.sid].name}: its wreck can be salvaged.`,'info')}}catch(er){console.error(er)}return r}}
-{const o=strategicTick;strategicTick=function(){const r=o.apply(this,arguments);try{if(!NET.cl&&S&&S.ruV&&!S.training)ruAiTick()}catch(e){console.error(e)}return r}}
-// planet-job board details for guard and salvage
-{const o=pjxDetail;pjxDetail=function(j){if(j.kind==='guard')return`A ${esc(sideName(j.by))} miner is digging on ${esc(PLANETS[j.sid].name)}. Stay within 2 km of the dig and drive off raiders: ${RU.guardPay} cr for every minute you are there, paid when the dig is done.`;
-  if(j.kind==='salvage')return`A capital ship's wreck lies on ${esc(PLANETS[j.sid].name)}. Cut it with a mining laser: 20 minutes of beam time in a Light Miner, 10 in a Heavy Miner. The Freeport Compact takes half of what comes out; the rest is yours.`;return o.apply(this,arguments)}}
+// planet-job board details for wreck salvage
+{const o=pjxDetail;pjxDetail=function(j){if(j.kind==='salvage')return`A capital ship's wreck lies on ${esc(PLANETS[j.sid].name)}. Cut it with a mining laser: 20 minutes of beam time in a Light Miner, 10 in a Heavy Miner. The Freeport Compact takes half of what comes out; the rest is yours.`;return o.apply(this,arguments)}}
 // ---- on screen
 const RU_MDL={S:'ruinS',L:'ruinL',V:'vault',A:'pwreck',C:'pwreck'};
 // Fable's precursor palette (PRECURSOR_DESIGN.md): a cold blue seam no power uses

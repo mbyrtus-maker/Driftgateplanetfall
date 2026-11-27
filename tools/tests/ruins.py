@@ -48,7 +48,7 @@ async def main():
     print(' echoes',await ev("""(()=>{const P=S.player,E=P.vclue&&P.vclue.pts[W.sid];if(!E)return 'no echoes here';const e=W.player;for(let i=0;i<3;i++){const q=E.L[E.i];e.x=q.x;e.z=q.z;e.y=PF.Y+pfH(W.sid,q.x,q.z)+100;ruEchoTick()}const V=ruVault();return 'vault found '+!!V.found[pkeyOf(P)]+' hidden '+V.hidden})()"""))
     await ev("""(()=>{const V=ruVault(),e=W.player,q=ruPos(V);e.x=q.x+500;e.z=q.z+300;e.y=q.y+220;faceInstant(e,q.x-e.x,q.y-e.y,q.z-e.z);return 1})()""")
     await pg.wait_for_timeout(2500);await pg.screenshot(path=f'{OUT}/ru_vault.png')
-    print('ai dig',await ev("""(()=>{S.ruAiT={};ruAiTick();const s=ruL().find(s=>s.ai);const j=pjxL().find(j=>j.kind==='guard');return (s?ruName(s)+' by '+s.ai.f:'none')+' job '+(j?j.title:'none')})()"""))
+    print('no ai digs',await ev("(()=>{S.T+=4000;strategicTick();return 'ai digs '+ruL().filter(s=>s.ai).length+' guard jobs '+pjxL().filter(j=>j.kind==='guard').length})()"))
     print('ledger',await ev(LED))
     print('errors',errs[:3]);await b.close()
 asyncio.run(main())
