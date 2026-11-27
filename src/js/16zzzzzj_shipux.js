@@ -1,0 +1,47 @@
+// ============================================================ Planetfall: the Ship tab's layout (user, 27 Nov 2026)
+// "Publish the hangar, upgrades, refit, hulls layout change." The Ship tab at a station with your hangar has four views:
+//   Hangar   your ships berthed here (fly, sell, berth) beside the loadout of the ship you're flying, and the hangar's cargo below
+//            (the old Systems/Loadout view and the old Hangar view in one)
+//   Upgrades every ship here with its systems' grades and the upgrades in place (the old Hangar view's ship cards)
+//   Refit    the freeport refits (was Refits)
+//   Hulls    buying and switching hulls, insurance and the rack (was Shipyard)
+// Elsewhere (a rig, a colony, a Lair, the haven) the views are as before. Only the layout changes: every button keeps its action.
+const SHX={on:true};let shxIn=0;
+function shxOK(c,P){return SHX.on&&S&&!S.unb&&P&&P.docked&&c&&c.storage===P.vault&&c.storage!=null}
+{const g=DOCK_TOP.find(x=>x[0]==='ship');if(g){const rest=g[2].filter(k=>!['upg','refit','ship','storage'].includes(k));g[2]=['upg','hgup','refit','ship',...rest,'storage']}}
+{const o=dockTabsX;dockTabsX=function(tabs,c,P){const r=o.apply(this,arguments);try{if(!shxOK(c,P)||shxIn)return r;
+  const st=tabs.findIndex(t=>t[0]==='storage');if(st>=0)tabs.splice(st,1);
+  for(const t of tabs){if(t[0]==='upg')t[1]='Hangar';else if(t[0]==='ship')t[1]='Hulls';else if(t[0]==='refit')t[1]='Refit'}
+  if(tabs.some(t=>t[0]==='upg')&&!tabs.some(t=>t[0]==='hgup'))tabs.push(['hgup','Upgrades'])}catch(e){console.error(e)}return r}}
+// an old "storage" view request at a hangar station lands on the Hangar view
+{const o=openDock;openDock=function(tab){try{if(tab==='storage'&&shxOK(dockCtx(),S.player))arguments[0]='upg'}catch(e){}const r=o.apply(this,arguments);try{if(dockTab==='storage'&&shxOK(dockCtx(),S.player)){dockTab='upg';renderDock()}}catch(e){}return r}}
+{const o=dockAction;dockAction=function(act,arg){if(act==='tab'&&arg==='storage'&&shxOK(dockCtx(),S.player))arguments[1]='upg';return o.apply(this,arguments)}}
+function shxHN(P,k){return esc(((FAC(P.faction)||{hulls:{}}).hulls||{})[k]||CLASSES[k].name)}
+function shxBerths(P){const here=hgHere(P),far=(P.ships||[]).filter(x=>x.at&&x.at!==hgKey(P)),full=here.length>=hgBerths(P),bare=START_HULLS.includes(P.cls)&&!Object.keys(P.tiers||{}).some(k=>(P.tiers[k]||1)>1);
+  const card=(nm,cls,sub,btns,cur)=>`<div style="border:${cur?'2px solid var(--accent,#7fb4ff)':'1px solid var(--line)'};border-radius:8px;padding:8px 10px;margin-bottom:6px"><b>${nm}</b> <span class="note" style="margin:0">${esc(CLASSES[cls].name)}</span><div class="note" style="margin:2px 0 0">${sub}</div>${btns?`<div class="act" style="margin-top:6px;gap:6px">${btns}</div>`:''}</div>`;
+  let h=`<div class="h3" style="margin-top:0">Ships here · ${here.length} / ${hgBerths(P)} berths</div>`;
+  h+=card(shxHN(P,P.cls),P.cls,'Flying now · its loadout is on the right',`<button class="btn sm" type="button" data-act="bstore" ${full||bare?'disabled':''} title="${bare?"A bare starter isn't worth a berth.":full?'Every berth here is taken.':'Berth this ship here'}">Berth it here</button>`,true);
+  here.forEach((r,i)=>{const sell=START_HULLS.includes(r.cls)?'Sell':`Sell · ${fmt(Math.floor(hullPrice(r.cls)*TRADE_IN))} cr`;
+    h+=card(shxHN(P,r.cls),r.cls,`Berth ${i+1} · fly it to change its loadout`,`<button class="btn sm pri" type="button" data-act="bfly" data-arg="${i}">Fly this ship</button><button class="btn sm" type="button" data-act="bsell" data-arg="${i}">${sell}</button>`)});
+  for(let i=here.length;i<hgBerths(P);i++)h+=`<div style="border:1px dashed var(--line);border-radius:8px;padding:8px 10px;margin-bottom:6px" class="note">Berth ${i+1} · empty</div>`;
+  if(far.length)h+=`<div class="note" style="margin:10px 0 4px"><b>Elsewhere</b></div>`+far.map(x=>`<div class="note" style="margin:0 0 4px">${shxHN(P,x.cls)} · ${esc(vaultName(x.at))}</div>`).join('');
+  h+=`<div class="note" style="margin-top:8px">System grades and upgrades for each ship: the Upgrades view.</div>`;return h}
+// the storage view's body, rendered once off to the side; split into the ship cards and the cargo
+function shxStorage(o,self,args){const keep=dockTab;let html='';shxIn=1;try{dockTab='storage';o.apply(self,args);if(dockTab==='storage')html=$('dBody').innerHTML}catch(e){console.error(e)}finally{shxIn=0;dockTab=keep}
+  const d=document.createElement('div');d.innerHTML=html;const kids=[...d.children],ci=kids.findIndex(e=>e.classList.contains('h3')&&/^Cargo/.test(e.textContent));
+  const ships=document.createElement('div'),cargo=document.createElement('div');kids.forEach((e,i)=>(ci>=0&&i>=ci?cargo:ships).appendChild(e));return{ships,cargo}}
+{const o=renderDock;renderDock=function(){const P=S&&S.player,c=P&&P.docked?dockCtx():null;if(shxIn||!shxOK(c,P)||(dockTab!=='upg'&&dockTab!=='hgup'))return o.apply(this,arguments);
+  const tab=dockTab,parts=shxStorage(o,this,arguments);dockTab=tab;const r=o.apply(this,arguments);const B=$('dBody');if(!B)return r;
+  try{if(tab==='hgup'){B.innerHTML=`<p class="note" style="margin:0 0 12px">Every ship berthed here and the one you're flying, with its systems' grades. Upgrades use parts from your hold and this hangar; hover a button for its cost. Fit weapons and utilities on the Hangar view.</p>`;B.appendChild(parts.ships)}
+    else{const L=[...B.childNodes],grid=document.createElement('div');grid.className='shxgrid';grid.style.cssText='display:grid;grid-template-columns:minmax(200px,250px) minmax(0,1fr);gap:16px;align-items:start';
+      const left=document.createElement('div');left.innerHTML=shxBerths(P);const right=document.createElement('div');for(const n of L)right.appendChild(n);grid.appendChild(left);grid.appendChild(right);
+      B.appendChild(grid);if(parts.cargo.children.length){parts.cargo.style.marginTop='18px';B.appendChild(parts.cargo)}}
+    hgWords();const T=$('dTabs');if(T)for(const b of T.querySelectorAll('button[data-arg="upg"]:not(.mtab)'))if(b.firstChild&&b.firstChild.nodeType===3)b.firstChild.nodeValue='Hangar'}catch(e){console.error(e)}return r}}
+// Training's Outfitting section names the views as they now are
+try{const T=TRAIN.find(t=>t.t==='Outfitting');if(T){const s=T.steps;
+  s[0].x=()=>`<b>Outfitting.</b> Your ship is its hull plus eight systems. Open the <b>Ship</b> tab (<kbd>${btTab('upg')}</kbd>): its <b>Hangar</b> view shows your ship's loadout beside the ships berthed here.`;
+  s[4].x=()=>`<b>Hulls.</b> Open the <b>Hulls</b> view of the Ship tab.`;
+  s[6].x=()=>`<b>The hangar.</b> Back on the <b>Hangar</b> view: ships you berth here wait for you, and the hangar's cargo, below, keeps goods. Move the Alloy Plate in your hold into the hangar (<b>Store 1</b>).`;
+  s[6].ok=()=>!$('dock').hidden&&(dockTab==='upg'||dockTab==='storage')&&(S.player.vault.plate||0)>(S.training.v.p0||0)}}catch(e){console.error(e)}
+// the loadout module labels the view "Loadout" on every render: at a hangar station it is the Hangar view
+{const o=renderDock;renderDock=function(){const r=o.apply(this,arguments);try{const P=S&&S.player;if(!shxIn&&P&&P.docked&&shxOK(dockCtx(),P)){const T=$('dTabs');if(T)for(const b of T.querySelectorAll('button[data-arg="upg"]:not(.mtab)'))if(b.firstChild&&b.firstChild.nodeType===3)b.firstChild.nodeValue='Hangar'}}catch(e){}return r}}

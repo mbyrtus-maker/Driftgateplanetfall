@@ -233,7 +233,7 @@ function gdNow(G,P){const i=G.i,st=GD_STEPS[i];if(!st)return null;const v=G.sv,h
     else{o.d=`Open <b>Jobs</b> (${gdK2(jobsKey)}) and take any job: <b>Select job</b>, <b>Take the job</b> or <b>Escort</b> on the one you want.`;let j=null;try{j=nsJob(dockCtx(),P)}catch(e){}o.btn=j?['gdjob',j.id,'Show me a job']:['tab','jobs','Open Jobs']}}
   else if(G.role==='mining'){const need=GD.ore[i],away=i===2,to=v.to;
     o.why=away?'The rich rock is out in deep space next door, and it is yours for the taking. One jump out, fill up, one jump home.':'Every unit of ore in the galaxy comes out of a real rock, and the freeport\'s market buys it: this is a miner\'s day.';
-    if(!mtools(P).length)o.d='This step needs a mining tool (a Light Miner carries a charge launcher). Buy a mining ship at Ship → Shipyard, or skip the step.';
+    if(!mtools(P).length)o.d='This step needs a mining tool (a Light Miner carries a charge launcher). Buy a mining ship at Ship → Hulls, or skip the step.';
     else if((v.got||0)<need){
       if(away&&P.sector===G.home&&to){o.d=P.route!==to?`Open the galaxy map (${gdK('map')}), click <b>${esc(DEF[to].name)}</b> next door and press <b>Set course</b>.`:P.docked?`Press ${gdK('act')} to launch: your course to ${esc(DEF[to].name)} is set.`:`Press ${gdK('autopilot')}: autopilot flies you through the gate marked NEXT JUMP.`}
       else if(P.docked)o.d=`Press ${gdK('act')} to launch.`;else o.d=gdMineHint(G,P)}
@@ -295,7 +295,7 @@ function gdPath(c,P){const G=P.guide,me=pkeyOf(P),R=[],r=ratingOf(P),hh=CLASSES[
     open:`${hullsAt(2).map(k=>CLASSES[k].name).join(', ')}; grade ${GRADE_RATING.indexOf(2)} parts and systems; the Black market tab`});
   if(!START_HULLS.includes(P.cls))R.push({n:'A better hull',done:true,need:`You fly a ${esc(stN)}`,cost:'',open:nx?`Next in the line: the ${esc(CLASSES[nx].name)}, ${fmt(hullPrice(nx))} cr at Contractor Rating ${HULL_RATING[nx]||1}`:''});
   else if(nx){const s0=shipStats(P.faction,P.cls,baseTiers()),s1=shipStats(P.faction,nx,baseTiers()),D=slotsOf(nx,P.faction);
-    R.push({n:`A better hull: the ${esc(CLASSES[nx].name)}`,done:false,need:`Contractor Rating ${HULL_RATING[nx]||1}; a freeport's or a power's home Shipyard (Ship → Shipyard)`,cost:`${fmt(hullPrice(nx))} cr`,
+    R.push({n:`A better hull: the ${esc(CLASSES[nx].name)}`,done:false,need:`Contractor Rating ${HULL_RATING[nx]||1}; a freeport's or a power's home Shipyard (Ship → Hulls)`,cost:`${fmt(hullPrice(nx))} cr`,
       open:`${D.w.length} weapon and ${D.u.length} utility slots, a ${Math.round(s1.cargo)} t hold and ${Math.round(s1.hull)} hull (your ${esc(stN)}: ${Math.round(s0.cargo)} t, ${Math.round(s0.hull)})`})}
   else R.push({n:'A better hull',done:true,need:`You fly the top of the ${esc((ROLES[G.role]||ROLES.combat).name.toLowerCase())} line`,cost:'',open:''});
   R.push({n:'A company',done:coFunded(P),need:'A profile (Company → Profile): a name, a logo, a base design, a colour and your fees',cost:`${fmt(COP.deposit)} cr, which opens its treasury (it stays yours: deposit and withdraw by hand)`,open:'Depot and Station Kits are sold to companies only; its treasury pays your bases, crews and posted jobs'});
