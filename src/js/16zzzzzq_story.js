@@ -138,10 +138,12 @@ function stHtml(P){const St=stOf(P),open=stActs(P),X=pxOf(P);
   // its remaining steps; finished acts as one line each under it
   const fins=order.filter(A=>St.acts[A.n]);order.splice(0,order.length,...order.filter(A=>!St.acts[A.n]));
   for(const A of order){const fin=!!St.acts[A.n];h+=`<div class="rcard" style="margin:8px 0;${fin?'opacity:.7':''}"><div class="rt"><span>Act ${roman(A.n)} · ${esc(A.name)}</span><span class="rv">${fin?'✓ complete':'Level '+A.lv}</span></div>`;
-    if(!fin){h+=`<p class="note" style="margin:4px 0 8px">${esc(A.brief)}</p>`;const rd=A.ready.filter(r=>{try{return!r[1](P)}catch(e){return true}});if(rd.length)h+=`<div class="note" style="margin:0 0 4px;color:#f0c850">Getting ready</div>`;
-      for(const r of rd){const ok=false;h+=`<div class="kv"><span>${ok?'✓':'○'} ${esc(r[0])}</span>${r[2]?`<b class="${ok?'':'amber'}">${fmt(Math.min(P.credits,r[2]))} / ${fmt(r[2])}</b>`:''}</div>`}
+    if(!fin){h+=`<p class="note" style="margin:4px 0 8px">${esc(A.brief)}</p>`;// (user, 28 Nov 2026) "when docked show the steps completed in the act": docked, the Pilot page lists the act's finished
+      // items too (ticked); in flight only what is left
+      const rd=A.ready.filter(r=>{try{return P.docked||!r[1](P)}catch(e){return true}});if(rd.length)h+=`<div class="note" style="margin:0 0 4px;color:#f0c850">Getting ready</div>`;
+      for(const r of rd){let ok=false;try{ok=!!r[1](P)}catch(e){}h+=`<div class="kv"><span>${ok?'✓':'○'} ${esc(r[0])}</span>${r[2]?`<b class="${ok?'':'amber'}">${fmt(Math.min(P.credits,r[2]))} / ${fmt(r[2])}</b>`:''}</div>`}
       h+=`<div class="note" style="margin:8px 0 4px;color:#f0c850">Story</div>`;
-      for(const s of A.steps){const d=St.done[s[0]],na=St.na&&St.na[s[0]],v=d?{ok:true}:stStepVal(P,s);if(na||d)continue;h+=`<div class="kv"><span>${d?'✓':'○'} ${esc(s[1])}</span><b class="${d?'':'amber'}">${d?'done':v.need?`${v.have} / ${v.need}`:`+${fmt(stXp(s[2]))} XP`}${s[4]&&!d?` · ${fmt(s[4])} cr`:''}</b></div>`;
+      for(const s of A.steps){const d=St.done[s[0]],na=St.na&&St.na[s[0]],v=d?{ok:true}:stStepVal(P,s);if(na||(d&&!P.docked))continue;h+=`<div class="kv"><span>${d?'✓':'○'} ${esc(s[1])}</span><b class="${d?'':'amber'}">${d?'done':v.need?`${v.have} / ${v.need}`:`+${fmt(stXp(s[2]))} XP`}${s[4]&&!d?` · ${fmt(s[4])} cr`:''}</b></div>`;
         if(s[0]==='v_choose'&&!d&&!P.decl&&!P.fmem&&!P.sworn)h+=`<div style="margin:2px 0 6px 18px"><button class="btn sm" type="button" data-act="ststay">Stay a Compact contractor</button> <span class="note">or declare or join a faction (Allegiance), or swear to a side</span></div>`}
       if(A.next)h+=`<p class="note" style="margin:8px 0 0">${esc(A.next)}</p>`}
     else h+=`<p class="note" style="margin:4px 0 0">${esc(A.done)}</p>`;h+=`</div>`}
