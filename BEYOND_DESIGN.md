@@ -4377,3 +4377,9 @@ The drive flares follow the recorded nozzles (`ex`), each sized by its nozzle, s
 - **Officers:** every officer of the company can use the war room. To build: ranks, and ways to promote, demote, kick,
   ban and lower the standing of members.
 - **AI overseer:** you can appoint one. It takes over running the company or faction, including while you are out flying.
+- **A declared faction's own standing** (built 28 Nov 2026, `16zzzzzn_facstand.js`): seeded from the founder's standing when
+  declared; the founder's actions and the faction's ships count in full, a member's at 35%; proposals, tribute, audiences,
+  docking and hostility read it; the founder's personal record is kept beside it. Members are pilots with `P.fmem` (joining a
+  player faction is still to be built).
+- **Declaring a faction** (decided 28 Nov 2026): the founder chooses the faction's brand trait for its hulls as part of
+  declaring, and every ship of the faction changes to the Freehold designs.
