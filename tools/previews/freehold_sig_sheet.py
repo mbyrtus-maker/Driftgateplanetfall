@@ -13,11 +13,11 @@ def view(M,yaw,pitch,W,H,ppu,beams=True):
     R=RB.rot(math.radians(yaw),math.radians(pitch));pr=lambda p:(W/2+(R@p)[0]*ppu,H/2-(R@p)[1]*ppu)
     F=np.array(M.focus);end=F+np.array([0,0,1.6])
     glow=Image.new('RGBA',(W,H),(0,0,0,0));g=ImageDraw.Draw(glow)
-    for e in M.gun:g.line([pr(e[0]),pr(F)],fill=(255,70,60,255),width=9)
+    for e in M.emit:g.line([pr(e),pr(F)],fill=(255,70,60,255),width=9)
     g.line([pr(F),pr(end)],fill=(255,90,80,255),width=22);g.ellipse([pr(F)[0]-16,pr(F)[1]-16,pr(F)[0]+16,pr(F)[1]+16],fill=(255,200,190,255))
     glow=glow.filter(ImageFilter.GaussianBlur(5))
     core=Image.new('RGBA',(W,H),(0,0,0,0));c=ImageDraw.Draw(core)
-    for e in M.gun:c.line([pr(e[0]),pr(F)],fill=(255,200,190,255),width=3)
+    for e in M.emit:c.line([pr(e),pr(F)],fill=(255,200,190,255),width=3)
     c.line([pr(F),pr(end)],fill=(255,245,240,255),width=8)
     out=Image.alpha_composite(im,glow);return Image.alpha_composite(out,core)
 def main(out):
@@ -30,7 +30,7 @@ def main(out):
     for r,(name,sub,fn) in enumerate(FREEHOLD_SIG):
         M=fn();y0=90+RH*r
         if r:g.line([(16,y0-4),(W-16,y0-4)],fill=(30,36,48))
-        g.text((32,y0+10),name,font=fb(28),fill=(120,170,230));g.text((32,y0+48),f'{sub} · {len(M.gun)} emitters · {len(M.T)} tris',font=fr(13),fill=(160,166,178))
+        g.text((32,y0+10),name,font=fb(28),fill=(120,170,230));g.text((32,y0+48),f'{sub} · {len(M.emit)} emitters · {len(M.T)} tris',font=fr(13),fill=(160,166,178))
         big=view(M,-34,20,1600,1300,160);big=big.crop(big.getbbox());big.thumbnail((760,440));bg.alpha_composite(big,(30+(760-big.width)//2,y0+70+(440-big.height)//2))
         for i,(t,yw,pt) in enumerate((('From ahead',180,0),('From above',0,89))):
             im=view(M,yw,pt,1000,1000,100);im=im.crop(im.getbbox());im.thumbnail((380,420));x=820+i*390

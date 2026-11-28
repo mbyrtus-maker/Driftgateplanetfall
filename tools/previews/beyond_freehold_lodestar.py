@@ -6,16 +6,23 @@
 # The user's reference was a well-known film fighter firing such a composite beam; the design takes only the idea (emitters
 # spread across the frame, converging), not that ship's shape: a round Freehold pod with a ribbed collar and bubble canopy,
 # and five blade arms in a star round it, raked forward like a half-closed hand, an emitter at each tip aimed at the focus.
-# Recorded: each emitter tip as a gun (M.gun: the game draws the five beams from them), the focus point (M.focus, where they
-# merge), the drives, and a turret seat on the collar (the bomber class's rear turret).
+# Recorded: each emitter tip (M.emit: the game draws the beams from them), the focus point (M.focus, where they merge), the
+# cheek guns (M.gun), the drives, and a turret seat (the bomber class's rear turret).
 import math
 import numpy as np
 from beyond_hulls import Mesh,LIGHT,MID,DARK,ACC,GLASS,GLOW,WIN,loft,plate,ring
 from beyond_work import tube
-from beyond_recon import seat
+from beyond_recon import seat,dish
+from beyond_hulls import box
 PI=math.pi
 ARMS=5;FOCUS_Z=2.3
 
+def RR(w,h,c,dx=0.0,dy=0.0,k=4):
+    P=[];ctr=[(w-c,h-c),(-(w-c),h-c),(-(w-c),-(h-c)),(w-c,-(h-c))]
+    for q,(cx,cy) in enumerate(ctr):
+        for j in range(k):a=(q+j/(k-1))*PI/2;P.append((cx+math.cos(a)*c+dx,cy+math.sin(a)*c+dy))
+    return P
+def rr_role(i,j):return (LIGHT,1.0) if j in (2,3,4) else ((LIGHT,.95) if j in (0,1,5,6,7,15) else (MID,.88))
 def C(r,dy=0.0,dx=0.0,n=16):return [(math.cos(a)*r+dx,math.sin(a)*r*(1 if math.sin(a)>0 else .9)+dy) for a in np.linspace(0,2*PI,n,endpoint=False)]
 def c_role(i,j):return (LIGHT,1.0) if 0<j<8 else (MID,.9)
 def collar(M,z0,z1,R,n,x=0.0,y=0.0):
@@ -35,7 +42,8 @@ def emitter(M,tip,focus,r=.045):
     for t in (.04,.1):ring_pt=b+d*t;M.tube([ring_pt-d*.012,ring_pt+d*.012],[r*1.42,r*1.42],10,lambda i,j,n,p:(DARK,1.0),cap0=False,cap1=False)
     M.tube([b+d*.14,b+d*.17],[r*1.18,r*1.18],10,lambda i,j,n,p:(ACC,.95),cap0=False,cap1=False)
     M.tube([tip-d*.01,tip+d*.05],[r*.75,r*.25],8,lambda i,j,n,p:(WIN,1.0),cap0=True,cap1=False)
-    M.part(M.gun,tip+d*.05,n0)
+    if not hasattr(M,'emit'):M.emit=[]
+    M.emit.append(tip+d*.05)                                                                                       # the beam emitters, kept apart from the guns
 
 def lodestar():
     # (28 Nov 2026, the user: "the Lodestar design with more ship to it") a heavier hull: a longer, broader pod with an armoured
@@ -52,6 +60,29 @@ def lodestar():
     ring(M,(0,0,-.32),.392,.007,WIN,seg=32,sides=4)
     loft(M,[(-.9,C(.06,-.24)),(-.75,C(.13,-.27,0)),(.35,C(.13,-.27,0)),(.55,C(.05,-.25))],(MID,.92))              # ventral power core
     for z in (-.55,-.3,-.05,.2):ring(M,(0,-.27,z),.135,.01,WIN,seg=18,sides=4)
+    # (28 Nov 2026, the user: "add more ship parts to the hull so it's not just a cylinder with wings")
+    from beyond_hulls import barrel
+    for sx in (1,-1):
+        Ck=[(-.05,RR(.05,.06,.03,sx*.22,-.04)),(.15,RR(.1,.11,.045,sx*.25,-.05)),(.78,RR(.09,.1,.04,sx*.23,-.06)),(.95,RR(.07,.08,.035,sx*.2,-.07))]
+        loft(M,Ck,rr_role)                                                                                         # cheek sponson along each flank of the nose
+        M.tube([(sx*.235,-.05,.955),(sx*.235,-.05,.935)],[(.05,.055)]*2,8,lambda i,j,n,p:(DARK,.5),cap0=False,cap1=True)   # its intake
+        loft(M,[(.5,RR(.095,.105,.042,sx*.24,-.055)),(.56,RR(.095,.105,.042,sx*.24,-.055))],(ACC,.95))
+        barrel(M,(sx*.3,-.1,.6),.42,.02)                                                                           # cheek gun under the sponson
+        for z in (-.98,-.86,-.74):
+            q=np.array([sx*.2,.1,z]);box(M,tuple(q),(.12,.17,.1),MID,sh=.92)                                      # overlapping armour plates aft of the ring
+        box(M,(sx*.2,.1,-.62),(.13,.02,.02),ACC,sh=.95)
+        plate(M,[(sx*.12,.255,.62),(sx*.2,.22,.62),(sx*.2,.22,.78),(sx*.12,.255,.78)],.012,DARK,.8)               # nose hatches
+    Ch=[(.2,RR(.06,.03,.02,0,-.25)),(.4,RR(.13,.07,.04,0,-.26)),(.85,RR(.1,.06,.035,0,-.2)),(1.0,RR(.04,.03,.015,0,-.15))]
+    loft(M,Ch,rr_role);M.blob((0,-.31,.62),.045,WIN,sub=1,squash=(1,.6,1.3),noise=0)                                 # chin fairing with a targeting eye
+    A=[(-.1,RR(.07,.03,.02,0,.27)),(.0,RR(.11,.07,.035,0,.3)),(.18,RR(.1,.06,.03,0,.3)),(.26,RR(.05,.03,.015,0,.28))]
+    loft(M,A,rr_role)                                                                                             # avionics block behind the canopy
+    dish(M,(0,.375,.08),.05)
+    tube(M,[(.06,.36,.0),(.06,.52,-.04)],[.01,.006],LIGHT,.9,5);ring(M,(.06,.46,-.03),.025,.005,ACC,seg=10,sides=4,axis='y')
+    for k in range(ARMS):                                                                                          # heat-sink vanes between the arm roots, aft of the ring
+        a=PI/2+(k+.5)*2*PI/ARMS;u=np.array([math.cos(a),math.sin(a),0.0])
+        for dz in (-.0,):plate(M,[u*.18+[0,0,-1.02],u*.18+[0,0,-.66],u*.33+[0,0,-.68],u*.3+[0,0,-1.0]],.025,DARK,.95)
+        M.blob(tuple(u*.255+[0,0,-.84]),.025,WIN,sub=1,noise=0)
+    M.tube([(0,0,.255),(0,0,.27)],[.28,.28],16,lambda i,j,n,p:(MID,.9),cap0=False,cap1=False)                        # canopy sill ring
     collar(M,-1.42,-1.05,.25,4)
     tube(M,[(0,0,-1.42),(0,0,-1.5),(0,0,-1.55)],[.22,.2,.19],MID,.9,16,cap0=False,cap1=False);M.vent((0,0,-1.55),.18)
     seat(M,(0,.395,-.32),.1)                                                                                         # the rear turret's seat, on the ring
@@ -82,7 +113,7 @@ def finish_focus(M,focus,L):
     Pts=np.array(M.T,float).reshape(-1,3);lo,hi=Pts.min(0),Pts.max(0);cc=(lo+hi)/2;kk=L/(hi[2]-lo[2])
     M.xf(lambda Q:(Q-cc)*kk)
     for e in M.eng:e[1]*=kk
-    M.focus=(np.array(focus,float)-cc)*kk;return M
+    M.focus=(np.array(focus,float)-cc)*kk;M.emit=[(np.array(e)-cc)*kk for e in getattr(M,'emit',[])];return M
 def tfin(M,x,y,z,h,l,lean):
     sx=1 if x>=0 else -1
     plate(M,[(x,y,z),(x+sx*lean,y+h,z-l*.5),(x+sx*lean,y+h,z-l*.8),(x,y,z-l)],.03,LIGHT,.95)
