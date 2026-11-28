@@ -8,4 +8,4 @@ _r=RB.render;RB.render=lambda *a,**k:_r(*a,**{**k,'zbuf':True})
 from beyond_capitals import CAPITALS
 from beyond_freehold_capitals import FREEHOLD_CAP
 fam=[CAPITALS[0],('fh_purple','Freehold Line',[(n,c,f) for n,c,f,_ in FREEHOLD_CAP])]
-if __name__=='__main__':RB.family(sys.argv[1] if len(sys.argv)>1 else 'beyond_freehold_capitals.png',fam,'Driftgate Beyond · Freehold capitals, each a variant of the current capital above it',('Escort','Destroyer','Carrier'),ppu=56,cw=560)
+if __name__=='__main__':RB.family(sys.argv[1] if len(sys.argv)>1 else 'beyond_freehold_capitals.png',fam,'Driftgate Beyond · Freehold capitals, shown with the Halcyon capitals of each class for scale',('Escort','Destroyer','Carrier'),ppu=56,cw=560)
