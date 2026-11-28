@@ -670,9 +670,9 @@ table.t td.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white
             <p>If a hull you bought is destroyed, you relaunch in a free starter hull. Hull insurance, sold at the Shipyard, covers 30 minutes and pays 70% toward a replacement.</p>
             <div class="h3">Mining</div>
             <p>Only mining hulls fit mining tools. Press <kbd>R</kbd> to target the nearest rock and see the ore it holds.</p>
-            <p>The <b>mining laser</b> is slow and safe. Point at the rock from a few hundred metres and hold <kbd>F</kbd>. The beam cuts ore into your hold wherever it meets the rock, slowly (amber beam); on the rock's ring, the green band around it, it cuts three times as fast (green beam). Only the ring's near side is drawn: that's the side your beam can reach.</p>
+            <p>The <b>mining laser</b> is slow and safe. Point at the rock from a few hundred metres and hold <kbd>F</kbd>. The beam cuts ore into your hold wherever it meets the rock. Rings don't matter to the laser; they are for charges.</p>
             <p><b>Blast charges</b> are fast and risky. Fire one (<kbd>F</kbd>) onto a fault point, a weak spot the scan marks. Back off 120 m, press <kbd>5</kbd> to detonate, and fly into the chunks to scoop them.</p>
-            <p>A blast cracks the rock's ring, so the laser cannot cut that rock afterwards. <kbd>7</kbd> switches between the two tools.</p>
+            <p>A blast cracks the rock's ring; the laser can still cut what's left. <kbd>7</kbd> switches between the two tools.</p>
             <div class="h3">Hauling and trade</div>
             <p>The <b>Market</b> buys and sells ore, components and parts. Prices follow the station's real stock: a glut sells cheap and a shortage pays well.</p>
             <p><b>Best runs</b> lists the most profitable trades for your hold, from the prices you know. Cargo has weight, and a laden ship turns and accelerates worse.</p>
@@ -10195,7 +10195,7 @@ const WPN={gun:{name:'Machine gun',desc:'Kinetic: lead your shots; strong agains
   laser:{name:'Laser',desc:'Hits instantly; strong against shields. Drains the reactor fast.'},
   missile:{name:'Missile launcher',desc:'Seeking missiles from a magazine, rearmed at a dock. Each hits twice as hard as before.'},
   torpedo:{name:'Torpedo launcher',desc:'The siege weapon: bombers only. Rearmed at a dock.'},
-  mlaser:{name:'Mining laser',desc:'Mining hulls only. Cuts ore wherever the beam meets a rock, three times as fast on the rock\'s ring (the green band). Draws on the reactor.'},
+  mlaser:{name:'Mining laser',desc:'Mining hulls only. Cuts ore wherever the beam meets a rock. Draws on the reactor.'},
   charge:{name:'Charge launcher',desc:'Mining hulls only. Blast charges at fault points for a big, fast yield. Charges are payload.'}};
 const UTIL={land:{name:'Landing kit',desc:'Land on a rock (E): systems down, off enemy sensors beyond close range.'},
   cargo:{name:'Cargo module',desc:'+20% hold.'},
@@ -10212,7 +10212,7 @@ const HULL_SLOTS={interceptor:{w:['gun','laser','missile'],u:['land']},striker:{
 // ammo: rounds per machine gun; prices per round, missile, torpedo and charge; mslK: a pilot's missile damage multiplier;
 // dupK: damage added by each extra gun or laser of the same kind; gunE: share of a gun shot's energy refunded (ammunition is its limit)
 const LOAD={ammo:600,ammoCr:.15,mslCr:25,torpCr:90,chgCr:6,mslK:2,dupK:.2,gunE:.7,cargoK:.2,scanR:1500,scanT:40,
-  ml:{range:380,band:.15,off:.35,e:8,rate:{skiff:.17,prospector:.25,dredger:.33}}};
+  ml:{range:380,band:.15,off:.35,k:2,slop:1.2,e:8,rate:{skiff:.17,prospector:.25,dredger:.33}}};
 function loadOn(){return!!S&&!S.training&&!S.unb}
 function slotsOf(cls,fac){const b=HULL_SLOTS[cls]||{w:['gun','laser'],u:['land']},d=fac&&typeof designOf==='function'?designOf(fac,cls):null;return d&&(d.w||d.u)?{w:d.w||b.w,u:d.u||b.u}:b}
 function isTorpHull(cls){return!!(CLASSES[cls]||{}).torp}
@@ -10312,7 +10312,7 @@ function mlFromS(F,x,y,z){return qRot(F.q,x,y*F.sy,z,{x:0,y:0,z:0})}
 const _mlh={x:0,y:0,z:0};
 function mlHead(e){const h=typeof gfxMineHead==='function'?gfxMineHead(e,0,1,_mlh):null;if(h)return h;qRot(e.q,0,0,1,_f);const r=e.st.radius;_mlh.x=e.x+_f.x*r;_mlh.y=e.y+_f.y*r;_mlh.z=e.z+_f.z*r;return _mlh}
 function mlBeam(e,a){qRot(e.q,0,0,1,_f);const r0=e.st.radius,hx0=e.x+_f.x*r0,hy0=e.y+_f.y*r0,hz0=e.z+_f.z*r0;const F=mlFrame(a),R=F.R,o=mlToS(F,hx0-a.x,hy0-a.y,hz0-a.z),d=mlToS(F,_f.x,_f.y,_f.z);
-  const A=d.x*d.x+d.y*d.y+d.z*d.z,b=o.x*d.x+o.y*d.y+o.z*d.z,c=o.x*o.x+o.y*o.y+o.z*o.z-R*R,D=b*b-A*c;if(D<0)return null;const t=(-b-Math.sqrt(D))/A;if(t<0||t>LOAD.ml.range)return null;
+  const A=d.x*d.x+d.y*d.y+d.z*d.z,b=o.x*d.x+o.y*d.y+o.z*d.z,c=o.x*o.x+o.y*o.y+o.z*o.z-R*R,D=b*b-A*c;let t;if(D>=0)t=(-b-Math.sqrt(D))/A;else{const tc=-b/A,cx=o.x+d.x*tc,cy=o.y+d.y*tc,cz=o.z+d.z*tc;if(Math.sqrt(cx*cx+cy*cy+cz*cz)>R*LOAD.ml.slop)return null;t=tc}if(t<0||t>LOAD.ml.range)return null;
   const hx=o.x+d.x*t,hy=o.y+d.y*t,hz=o.z+d.z*t,n=F.n,s=(hx*n.x+hy*n.y+hz*n.z)/R,w=mlFromS(F,hx,hy,hz);
   return{x:a.x+w.x,y:a.y+w.y,z:a.z+w.z,d:t,on:Math.abs(s)<LOAD.ml.band,off:Math.abs(s)}}
 // the first rock straight ahead of the mining head, within the laser's range
@@ -10321,30 +10321,29 @@ function mlRay(e,sec){let best=null;qRot(e.q,0,0,1,_f);const hx=e.x,hy=e.y,hz=e.
 function mlRate(P){return(LOAD.ml.rate[P.cls]||.2)*(1+.2*(blTier(P)-1))*(1+PG.ml*(Math.max(1,fitG(P,'mlaser'))-1))}
 // one frame of cutting (host and single player; a guest's client calls it with show only, for the beam)
 function mlCut(e,P,a,dt,sec,show){const need=LOAD.ml.e*dt;if(e.energy<need)return'energy';e.energy-=need;const B=mlBeam(e,a);if(!B)return'aim';
-  // (user, 27 Nov 2026: "It should mine always just slower and it should recognize when its in the ring and mine correctly faster")
-  // the beam cuts wherever it meets the rock: at full rate on the ring, at LOAD.ml.off of it anywhere else
-  if(!MUTE)W.beams.push({src:e,x:B.x,y:B.y,z:B.z,ttl:.06,col:B.on?'#7ad9a7':'#f0b24a',ml:1});if(!MUTE&&Math.random()<dt*(B.on?10:5))fxSpark(B,B.on?'#ffe0b0':'#f0b24a',1);if(show)return B.on?'cut':'slow';
-  e.mlAcc=(e.mlAcc||0)+mlRate(P)*(B.on?1:LOAD.ml.off)*dt;while(e.mlAcc>=1){const k=mainOre(a);if(!k)break;if(mass(k)>e.st.cargo-invMass(P.cargo))return'full';e.mlAcc-=1;inv.take(a.ore,k,1);inv.add(P.cargo,k,1);a.lased=1}
-  if(oreTotal(a)<=0){removeAst(sec,a);return'done'}return B.on?'cut':'slow'}
-function mlSay(e,P,r){const T={energy:'Mining laser: not enough reactor energy.',aim:`Mining laser: point at the rock, within ${LOAD.ml.range} m.`,slow:'Mining laser: cutting slowly. Put the beam on the ring (the green band) to cut three times as fast.',full:'Hold is full. Dock to unload.',done:'The rock is cut through: nothing left in it.'};if(T[r])ldSay(e,T[r],r!=='slow'&&r!=='aim')}
+  // (user, 28 Nov 2026: "With the mining laser just forget the rings... Just give the mining laser 2x faster mining anywhere on
+  // an asteroid. Leave the rings for the charges.") the beam cuts wherever it meets the rock, at LOAD.ml.k times the old ring rate
+  if(!MUTE)W.beams.push({src:e,x:B.x,y:B.y,z:B.z,ttl:.06,col:'#7ad9a7',ml:1});if(!MUTE&&Math.random()<dt*10)fxSpark(B,'#ffe0b0',1);if(show)return'cut';
+  e.mlAcc=(e.mlAcc||0)+mlRate(P)*LOAD.ml.k*dt;while(e.mlAcc>=1){const k=mainOre(a);if(!k)break;if(mass(k)>e.st.cargo-invMass(P.cargo))return'full';e.mlAcc-=1;inv.take(a.ore,k,1);inv.add(P.cargo,k,1);a.lased=1}
+  if(oreTotal(a)<=0){removeAst(sec,a);return'done'}return'cut'}
+function mlSay(e,P,r){const T={energy:'Mining laser: not enough reactor energy.',aim:`Mining laser: point at the rock, within ${LOAD.ml.range} m.`,full:'Hold is full. Dock to unload.',done:'The rock is cut through: nothing left in it.'};if(T[r])ldSay(e,T[r],r!=='slow'&&r!=='aim')}
 // F with the mining laser picked: scoop chunks and clouds as before, otherwise cut the targeted rock along its ring
 {const o=blPilotUpdate;blPilotUpdate=function(p,P,st,sec,dt){if(!loadOn()||!blHull(P.cls)||mtoolOf(P)!=='mlaser')return o.apply(this,arguments);
   const hold=!!(keys.KeyF||mouse.r||touch.mine);p.blHeld=hold;p.mining=null;p.mlRock=null;p.mlA=0;
   {const ch=!NET.cl&&chunkAt(p,sec);if(ch){p.mining=ch;p.mining0=ch;blCollect(p,P,ch,dt,sec)}}
   const cl=hold?blCloudNear(p,sec):null;if(cl){p.mining=cl;if(!NET.cl&&cl!==p.mining0)blCollect(p,P,cl,dt,sec);p.mining0=null;return}p.mining0=null;if(!hold)return;
   const RY=mlRay(p,sec),a=RY?RY.a:null;if(a&&!(W.tgt&&W.tgt.ref===a))W.tgt={kind:'ast',ref:a};if(!a){qRot(p.q,0,0,1,_f);const H={x:p.x+_f.x*p.st.radius,y:p.y+_f.y*p.st.radius,z:p.z+_f.z*p.st.radius};if(p.energy>=LOAD.ml.e*dt){p.energy-=LOAD.ml.e*dt;if(!MUTE)W.beams.push({src:p,x:H.x+_f.x*LOAD.ml.range,y:H.y+_f.y*LOAD.ml.range,z:H.z+_f.z*LOAD.ml.range,ttl:.06,col:'#f0b24a',ml:1})}
-    ldSay(p,`Mining laser: point your nose at a rock within ${LOAD.ml.range} m. It cuts anywhere, three times as fast on the rock's ring.`);return}
-  if(!ringOK(a)){ldSay(p,'This rock\'s ring is broken: a blast cracked it. Switch to charges ('+kb('mtool')+') or find another rock.',true);return}
+    ldSay(p,`Mining laser: point your nose at a rock within ${LOAD.ml.range} m. It cuts anywhere on the rock.`);return}
   p.mlRock=a;p.mlA=a.id;mlSay(p,P,mlCut(p,P,a,dt,sec,NET.cl))}}
 // a guest's mining laser: the host cuts for it from the rock id in its input
 {const o=netWorld;netWorld=function(dt){o.apply(this,arguments);if(!loadOn())return;const now=performance.now(),sec=S.sectors[W.sid];
-  for(const e of W.ents){if(!e.rp||!e.alive)continue;const u=MP.inp[e.rp],P=S.pilots[e.rp];if(!u||!P||!u.ml||now-u.at>600||!fitN(P,'mlaser'))continue;const a=sec.ast.find(x=>x.id===u.ml);if(!ringOK(a))continue;e.mlRock=a;mlSay(e,P,mlCut(e,P,a,dt,sec))}}}
+  for(const e of W.ents){if(!e.rp||!e.alive)continue;const u=MP.inp[e.rp],P=S.pilots[e.rp];if(!u||!P||!u.ml||now-u.at>600||!fitN(P,'mlaser'))continue;const a=sec.ast.find(x=>x.id===u.ml);if(!a||a.comet||oreTotal(a)<=0)continue;e.mlRock=a;mlSay(e,P,mlCut(e,P,a,dt,sec))}}}
 // a blast breaks the ring of every rock it cracks
 {const o=blDetonate;blDetonate=function(P,e){const s=S.sectors[W.sid],k=blKey(P),ids=new Set((s.charges||[]).filter(c=>c.o===k&&!c.wp).map(c=>c.a));const r=o.apply(this,arguments);for(const a of s.ast)if(ids.has(a.id))a.noRing=1;return r}}
 function mtoolToggle(){const P=S.player,t=mtools(P);if(!loadOn()||!t.length){flash('No mining tools fitted.',true);return}if(t.length<2){flash(`${WPN[t[0]].name} is your only mining tool.`);return}
-  P.mtool=P.mtool==='mlaser'?'charge':'mlaser';flash(P.mtool==='mlaser'?'Mining laser: point at a rock and hold F. Fastest on the rock\'s green ring. Slow, steady and safe.':`Charge launcher: F fires a charge at a fault point, ${kb('det')} detonates. ${P.blN||0} charges aboard.`)}
+  P.mtool=P.mtool==='mlaser'?'charge':'mlaser';flash(P.mtool==='mlaser'?'Mining laser: point at a rock and hold F. It cuts anywhere on the rock. Steady and safe.':`Charge launcher: F fires a charge at a fault point, ${kb('det')} detonates. ${P.blN||0} charges aboard.`)}
 // the ring on the targeted rock (when scanned or close), green where the beam would cut
-{const o=blDraw;blDraw=function(c){o.apply(this,arguments);if(!loadOn())return;const p=W.player,P=S.player;if(!p||!fitN(P,'mlaser'))return;
+{const o=blDraw;blDraw=function(c){o.apply(this,arguments);if(!loadOn())return;const p=W.player,P=S.player;if(!p||mtoolOf(P)==='mlaser')return;
   const a=W.tgt&&W.tgt.kind==='ast'&&validTgt(W.tgt)?W.tgt.ref:null;if(!a||!ringOK(a))return;const dist=d3(a,p);if(!((a.scanT||0)>W.t||dist<BL.eyeR+astR(a)+300))return;
   const F=mlFrame(a),n=F.n,R=F.R*1.01,ax=Math.abs(n.x)<.9?{x:1,y:0,z:0}:{x:0,y:1,z:0};let u={x:n.y*ax.z-n.z*ax.y,y:n.z*ax.x-n.x*ax.z,z:n.x*ax.y-n.y*ax.x};const ul=hyp(u.x,u.y,u.z);u={x:u.x/ul,y:u.y/ul,z:u.z/ul};
   const v={x:n.y*u.z-n.z*u.y,y:n.z*u.x-n.x*u.z,z:n.x*u.y-n.y*u.x},B=mlBeam(p,a),on=mtoolOf(P)==='mlaser'&&B&&B.on;c.save();c.lineWidth=on?2.5:1.6;
@@ -11332,9 +11331,9 @@ const bt4Charges=()=>((S.sectors[W.sid].charges)||[]).filter(c=>c.o===blKey(S.pl
 TRAIN.push({t:'Mining',setup:()=>{S.training.v={home:S.player.sector};bt4Ship()},steps:[
   {x:()=>`<b>Mining.</b> Training has put you in a <b>${esc(CLASSES[S.player.cls].name)}</b>: it carries ${mtools(S.player).length>1?'both mining tools, a mining laser and a blast-charge launcher':'a mining tool'}, and ${drnCap(S.player)?'guard drones that launch with you':'no guard drones'}. Every unit of ore comes out of a real rock; nothing is made from nothing. Press <kbd>${kb('act')}</kbd> to launch.`,ok:()=>!S.player.docked},
   {x:()=>`<b>Find a rock.</b> Press <kbd>${kb('ast')}</kbd> to target the nearest asteroid. Its box shows what ore it holds and how much.`,ok:()=>!!(W.tgt&&W.tgt.kind==='ast')},
-  {ack:1,ok:()=>!!S.training.ack,x:()=>`<b>Reading a rock.</b> Every rock has a <b>ring</b>, a band round it that the mining laser follows, and <b>fault points</b> where a charge breaks off the most. Press <kbd>${kb('ast')}</kbd> again on a targeted rock to rescan it when its marks fade. Bigger rocks hold more; each holds mostly one ore.`},
-  {x:()=>`<b>The mining laser</b> is your tool now (<kbd>${kb('mtool')}</kbd> switches tools). Fly within a few hundred metres of the rock, point at it and hold <kbd>${kb('mine')}</kbd>: the beam cuts ore straight into your hold wherever it meets the rock. Steer it onto the rock's <b>ring</b> (the green band) and it turns green and cuts three times as fast. It's slow and safe, and draws on your reactor. Cut <b>3 ore</b>.`,setup:()=>{const P=S.player;if(mtools(P).includes('mlaser'))P.mtool='mlaser';S.training.v.ore=trOre()},ok:()=>trOre()-(S.training.v.ore||0)>=3},
-  {x:()=>`<b>Blast charges</b> are fast and risky: they crack a rock's ring (the laser can't cut it after) and blow off a chunk at a time. Press <kbd>${kb('mtool')}</kbd> to switch to charges.`,ok:()=>S.player.mtool==='charge'},
+  {ack:1,ok:()=>!!S.training.ack,x:()=>`<b>Reading a rock.</b> Every rock has a <b>ring</b>, a band round it that charges cut along, and <b>fault points</b> where a charge breaks off the most. Press <kbd>${kb('ast')}</kbd> again on a targeted rock to rescan it when its marks fade. Bigger rocks hold more; each holds mostly one ore.`},
+  {x:()=>`<b>The mining laser</b> is your tool now (<kbd>${kb('mtool')}</kbd> switches tools). Fly within a few hundred metres of the rock, point at it and hold <kbd>${kb('mine')}</kbd>: the beam cuts ore straight into your hold wherever it meets the rock. It's slow and safe, and draws on your reactor. Cut <b>3 ore</b>.`,setup:()=>{const P=S.player;if(mtools(P).includes('mlaser'))P.mtool='mlaser';S.training.v.ore=trOre()},ok:()=>trOre()-(S.training.v.ore||0)>=3},
+  {x:()=>`<b>Blast charges</b> are fast and risky: they crack a rock along its ring and blow off a chunk at a time. Press <kbd>${kb('mtool')}</kbd> to switch to charges.`,ok:()=>S.player.mtool==='charge'},
   {x:()=>`Target a rock (<kbd>${kb('ast')}</kbd>) and from within 300 m put your sight on a fault point until the sight turns green (it reads ON POINT), then press <kbd>${kb('mine')}</kbd> to fire a charge onto it. You can set several.`,ok:()=>bt4Charges()>0},
   {x:()=>`Back off at least 120 m and press <kbd>${kb('det')}</kbd> to detonate (<kbd>${kb('cancel')}</kbd> cancels a set: the charges come back to the magazine). Charges on a fault point release the most.${bt4Charges()||S.training.v.blown?'':`<br><i>Cancelled: your charges are back in the magazine. Fire one onto a fault point again (<kbd>${kb('mine')}</kbd>), then detonate.</i>`}`,setup:()=>{S.training.v.cl0=S.nextId;S.training.v.blown=0},ok:()=>{const v=S.training.v;if((S.sectors[W.sid].clouds||[]).some(c=>c.id>=v.cl0&&(c.o===undefined||c.o===blKey(S.player))))v.blown=1;return!!v.blown&&bt4Charges()===0}},
   {x:()=>`<b>Scoop.</b> Fly into the chunks that came off, or hold <kbd>${kb('mine')}</kbd> beside a chunk or an ore cloud, to scoop it. Scoop <b>3 ore</b>.${(S.sectors[W.sid].clouds||[]).some(c=>c.o===blKey(S.player)&&oreTotal(c)>0)?'':`<br><i>Nothing of yours left to scoop: set another charge on a fault point (<kbd>${kb('mine')}</kbd>) and detonate it (<kbd>${kb('det')}</kbd>).</i>`}`,setup:()=>{S.training.v.ore=trOre()},ok:()=>trOre()-(S.training.v.ore||0)>=3},
