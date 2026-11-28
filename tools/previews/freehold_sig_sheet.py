@@ -32,7 +32,7 @@ def main(out):
         if r:g.line([(16,y0-4),(W-16,y0-4)],fill=(30,36,48))
         g.text((32,y0+10),name,font=fb(28),fill=(120,170,230));g.text((32,y0+48),f'{sub} · {len(M.emit)} emitters · {len(M.T)} tris',font=fr(13),fill=(160,166,178))
         big=view(M,-34,20,1600,1300,160);big=big.crop(big.getbbox());big.thumbnail((760,440));bg.alpha_composite(big,(30+(760-big.width)//2,y0+70+(440-big.height)//2))
-        for i,(t,yw,pt) in enumerate((('From ahead',180,0),('From above',0,89))):
+        for i,(t,yw,pt) in enumerate((('From ahead',0,0),('From above',0,89))):
             im=view(M,yw,pt,1000,1000,100);im=im.crop(im.getbbox());im.thumbnail((380,420));x=820+i*390
             bg.alpha_composite(im,(x+(380-im.width)//2,y0+70+(440-im.height)//2));g.text((x,y0+50),t,font=fr(13),fill=(130,140,155))
     g.text((24,H-26),'Preview only: not in the game yet. Beams drawn for illustration from the recorded emitter tips to the recorded focus.',font=fr(12),fill=(110,118,130))
