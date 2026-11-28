@@ -259,7 +259,7 @@ def warden():  # a trident: the pod between two long gun booms that reach past t
     return finish(M,2.8,1.0)
 
 # ------------------------------------------------------------------ Lantern: scout
-def lantern(): # a slim round pod with a glazed lantern nose in a frame cage, a sensor lance under it, tip nacelles with small blades, a dorsal dish
+def outrider(): # a slim round pod with a glazed lantern nose in a frame cage, a sensor lance under it, tip nacelles with small blades, a dorsal dish
     M=Mesh(204)
     H=[(-.6,C(.095,flat=1)),(-.3,C(.11,flat=1)),(.1,C(.112,flat=1)),(.5,C(.104,flat=1))]
     loft(M,H,pod_role);collar(M,-.72,-.46,.122,3)
@@ -354,5 +354,5 @@ def breaker(): # a long pod, tandem canopies, a big collar, a shoulder wing on t
     return finish(M,2.9,1.0)
 
 FREEHOLD=[('Fighters',[('Quill','Light fighter',quill),('Spur','Medium fighter',spur),('Warden','Heavy fighter',warden)]),
-          ('Scouts',[('Lantern','Scout',lantern),('Pathfinder','Advanced scout',pathfinder)]),
+          ('Scouts',[('Outrider','Scout',outrider),('Pathfinder','Advanced scout',pathfinder)]),
           ('Bombers',[('Ram','Bomber',ram),('Breaker','Heavy bomber',breaker)])]
