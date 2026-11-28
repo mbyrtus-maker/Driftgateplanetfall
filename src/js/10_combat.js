@@ -139,8 +139,8 @@ function blSay(P,t,bad){if(P===S.player||!P.pid||isMe(P.pid))flash(t,!!bad);else
 function blFire(e,P){const h=blHull(P.cls);if(!h)return;if((e.blCd||0)>W.t)return;if(!(P.blN>0)){blSay(P,`No charges left: the magazine reloads in ${Math.ceil(P.blT||0)} s.`);return}
   if(blNearStation(e)){blSay(P,`Charges can't be fired within ${BL.stationR} m of a station or jumpgate.`,true);return}
   qRot(e.q,0,0,1,_f);const r=e.st.radius,sp=BL.spd*(vF(P,'blSpdK')||1),ox=e.x+_f.x*r,oy=e.y+_f.y*r,oz=e.z+_f.z*r;let fx=_f.x,fy=_f.y,fz=_f.z,vx0=e.vx,vy0=e.vy,vz0=e.vz;
-  {const H=e===W.player?blSightHit(e,blTgtNow()):(e._blAim&&e._blAim.length===3?{x:+e._blAim[0],y:+e._blAim[1],z:+e._blAim[2]}:null);e._blAim=null;if(H&&isFinite(H.x)){const dx=H.x-ox,dy=H.y-oy,dz=H.z-oz,dl=hyp(dx,dy,dz)||1;if(dl<=blRange(P)*1.05){fx=dx/dl;fy=dy/dl;fz=dz/dl;vx0=vy0=vz0=0}}}
-  W.blShots=W.blShots||[];W.blShots.push({x:ox,y:oy,z:oz,vx:vx0+fx*sp,vy:vy0+fy*sp,vz:vz0+fz*sp,ttl:blRange(P)/sp,o:blKey(P),side:e.side,P});
+  {const H=e===W.player?blSightHit(e,blTgtNow()):(e._blAim&&e._blAim.length===3?{x:+e._blAim[0],y:+e._blAim[1],z:+e._blAim[2]}:null);e._blAim=null;var blAimAt=null;if(H&&isFinite(H.x)){const dx=H.x-ox,dy=H.y-oy,dz=H.z-oz,dl=hyp(dx,dy,dz)||1;if(dl<=blRange(P)*1.05){fx=dx/dl;fy=dy/dl;fz=dz/dl;vx0=vy0=vz0=0;const T=e===W.player?blTgtNow():null;blAimAt={x:H.x,y:H.y,z:H.z,a:T?T.id:null}}}}
+  W.blShots=W.blShots||[];W.blShots.push({x:ox,y:oy,z:oz,vx:vx0+fx*sp,vy:vy0+fy*sp,vz:vz0+fz*sp,ttl:blRange(P)/sp,o:blKey(P),side:e.side,P,aim:blAimAt});
   P.blN--;e.blCd=W.t+h.cd;if(!MUTE&&(e===W.player))SFX.missile&&SFX.missile(.5,false)}
 // Beyond (3 Nov 2026): charges aim with the standard gun sight. The sight sits on the nose line 900 m out; a charge flies from
 // the launcher to the point on the targeted rock under that sight (where the camera's line through the sight meets the rock),
@@ -152,7 +152,8 @@ function blTgtNow(){return W.tgt&&(W.tgt.kind==='ast'||W.tgt.kind==='wpt')&&vali
 // where a charge fired now would land on a target, and how close to its nearest fault point (for the HUD rings)
 function blAim(e,a){qRot(e.q,0,0,1,_f);const R=astR(a),ox=e.x-a.x,oy=e.y-a.y,oz=e.z-a.z,b=ox*_f.x+oy*_f.y+oz*_f.z,c=ox*ox+oy*oy+oz*oz-R*R,D=b*b-c;if(D<0)return null;const t=-b-Math.sqrt(D);if(t<0)return null;
   return{x:e.x+_f.x*t,y:e.y+_f.y*t,z:e.z+_f.z*t,d:t}}
-function blStick(sh,a,s){const R=astR(a);let dx=sh.x-a.x,dy=sh.y-a.y,dz=sh.z-a.z;const l=hyp(dx,dy,dz)||1;const at={x:a.x+dx/l*R,y:a.y+dy/l*R,z:a.z+dz/l*R};
+function blStick(sh,a,s){const R=astR(a);let dx=sh.x-a.x,dy=sh.y-a.y,dz=sh.z-a.z;const l=hyp(dx,dy,dz)||1;let at={x:a.x+dx/l*R,y:a.y+dy/l*R,z:a.z+dz/l*R};
+  if(sh.aim&&(sh.aim.a==null||sh.aim.a===a.id)&&hyp(sh.aim.x-at.x,sh.aim.y-at.y,sh.aim.z-at.z)<R*.6){const ax=sh.aim.x-a.x,ay=sh.aim.y-a.y,az=sh.aim.z-a.z,al=hyp(ax,ay,az)||1;at={x:a.x+ax/al*R,y:a.y+ay/al*R,z:a.z+az/al*R}}
   const pts=blPts(a);let pi=0,bd=1e9;pts.forEach((p,i)=>{const d=d3(p,at);if(d<bd){bd=d;pi=i}});const win=blWin(sh.P,a),q=bd<=win?'on':bd<=BL.near?'near':'off';
   s.charges=s.charges||[];s.charges.push({id:S.nextId++,o:sh.o,side:sh.side,a:a.id,wp:!!a.wpt,x:Math.round(at.x),y:Math.round(at.y),z:Math.round(at.z),pi,q});
   if(!MUTE)fxSpark(at,q==='on'?'#7ad9a7':q==='near'?'#f0b24a':'#ff5d4f',4);
