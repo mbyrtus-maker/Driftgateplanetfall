@@ -6,6 +6,9 @@
 
 **Beyond's identity (keep it):** browser storage keys `dgbeyond.*` (save `dgbeyond.save.v1`), multiplayer host ids `dgbeyond1-<code>-host`, relay topics `dgbeyond1/…`, tab channel `dgbeyond`, title "Driftgate Beyond". Published page: https://claude.ai/artifact/9DnfnBp7b1bfJEMe25nkJv (publish with the Artifact tool and that `url`).
 
+## Economy rule
+- **Economy rule (the user, 28 Nov 2026): every economy item works as if player pilots were doing it, unless we specifically create an exception.** No good, gas, ore, credit or component appears at, or moves to, a station, warehouse or store on its own: a ship (an AI pilot, a hauler, a miner, or a player on a job) mines, extracts, builds or carries it, the same way a player would, in view and out of view. Before adding or changing any economy flow, check it against this rule; an exception exists only when the user has agreed to it, and it is written down here with the date.
+
 ## Settled findings (read before stating a cause)
 Causes and decisions the user has confirmed or corrected. They override anything older in `BEYOND_DESIGN.md`. **Before you state why something happened, look it up here or in the design notes; don't go from memory or an earlier summary.** When the user corrects a finding, add or fix it here in the same turn, and mark the old claim where it stands in `BEYOND_DESIGN.md` with a one-line *Superseded: …* note.
 - **The Brood's gain with independent pilots (7–8 Nov 2026):** not a warehouse drain. Independent miners sold ore to the freeports, every power's warehouse swelled evenly, and wars between even powers stalled. Fixed by no truce against a power at 20 systems, the Containment Accord at 10 (off below 8), and Brood grazing 1.9 (1.3 since 8 Nov 2026, below). Result: Brood 20%, powers 23–26%, unfinished 4%. See "Independents' supply runs: war check and tuning" and "No truce against the powers".

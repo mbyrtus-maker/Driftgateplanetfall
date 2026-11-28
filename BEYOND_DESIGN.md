@@ -1,5 +1,7 @@
 # Driftgate Beyond: design
 
+> **Economy rule (the user, 28 Nov 2026): every economy item works as if player pilots were doing it, unless we specifically create an exception.** No good, gas, ore, credit or component appears at, or moves to, a station, warehouse or store on its own: a ship (an AI pilot, a hauler, a miner, or a player on a job) mines, extracts, builds or carries it, the same way a player would, in view and out of view. Before adding or changing any economy flow, check it against this rule; an exception exists only when the user has agreed to it, and it is written down here with the date.
+
 A new game in the Driftgate universe. This file holds its design as it is decided; DESIGN_NOTES.md is Driftgate 1's history up to the fork.
 
 ## Fork (Nov 2026)
