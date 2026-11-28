@@ -33,7 +33,7 @@ async def main():
     print('level',await ev("JSON.stringify({lv:S.player.px.plv,tok:S.player.px.tok,xp:S.player.px.xp})"))
     # tokens: cash from the Compact, Rating, perk
     print('ledger before tokens',await ev(LED))
-    print('cash',await ev("(()=>{const P=S.player,c0=P.credits,t0=S.econ.treasury.neutral;dockAction('pxtok','cash');return dockErr+' | credits +'+(P.credits-c0)+' compact '+(S.econ.treasury.neutral-t0)})()"))
+    print('cash',await ev("(()=>{S.econ.treasury.neutral=Math.max(S.econ.treasury.neutral,0);const P=S.player,c0=P.credits,t0=S.econ.treasury.neutral;dockAction('pxtok','cash');return dockErr+' | credits +'+(P.credits-c0)+' compact '+(S.econ.treasury.neutral-t0)})()"))
     print('rate',await ev("(()=>{const P=S.player,r0=P.rp||0;dockAction('pxtok','rate');return dockErr+' | rp +'+((P.rp||0)-r0)})()"))
     print('perk',await ev("(()=>{const P=S.player,a=W.player.st.dmg;dockAction('pxtok','perk:dmg');return dockErr+' | dmg '+a.toFixed(2)+' -> '+W.player.st.dmg.toFixed(2)})()"))
     print('no tokens',await ev("(()=>{const P=S.player;P.px.tok=0;dockAction('pxtok','cash');return dockErr})()"))
