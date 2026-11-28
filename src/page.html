@@ -563,21 +563,18 @@ table.t td.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white
   </div>
   <div id="dev" hidden role="dialog" aria-label="Developer tools">
     <div class="dv-h"><span>Developer</span><button type="button" class="dv-x" data-dev="close" aria-label="Close">×</button></div>
-    <button type="button" class="btn" data-dev="cr">Credits: +10,000</button>
+    <button type="button" class="btn" data-dev="cr">Credits: +25,000</button>
     <button type="button" class="btn" data-dev="res">Vault: +10 of each resource</button>
     <div class="dv-s"><select id="devSys" aria-label="System"></select><button type="button" class="btn" data-dev="tp">Jump to system</button></div>
     <div class="dv-s wr"><button type="button" class="btn" data-dev="frig">Friendly carrier</button><button type="button" class="btn" data-dev="fesc">Friendly escort</button></div>
-    <button type="button" class="btn" data-dev="gunboat">Fly a heavy bomber (AI on the turret)</button>
-    <button type="button" class="btn" data-dev="scout">Fly a scout (bubble cockpit, long-range scan)</button>
-    <button type="button" class="btn" data-dev="wraith">Fly the Wraith (Legendary Ace stealth fighter: K for stealth)</button>
     <button type="button" class="btn" data-dev="gbwing">Spawn friendly heavy bomber to crew</button>
-    <div class="dv-s"><select id="devFac" aria-label="Faction"></select><select id="devShip" aria-label="Ship"></select><button type="button" class="btn" data-dev="hull">Fly it</button></div>
+    <div class="dv-s"><select id="devFac" aria-label="Faction"></select><select id="devShip" aria-label="Ship"></select><button type="button" class="btn" data-dev="hull">Fly it</button><button type="button" class="btn" data-dev="load" title="Top-grade systems and parts in every slot; rounds, missiles or torpedoes, charges, drones, hull, shields and reactor full">Load it</button></div>
     <div class="dv-sec">Enemies</div>
     <div class="dv-s"><label class="dv-l" for="devSide">Side</label><select id="devSide" aria-label="Enemy side"></select></div>
-    <div class="dv-s wr"><button type="button" class="btn" data-dev="efrig">Enemy carrier</button><button type="button" class="btn" data-dev="eesc">Enemy escort</button><button type="button" class="btn" data-dev="levi">Brood Hive Ship</button></div>
-    <div class="dv-s"><label class="dv-l" for="devN">Squadron</label><input id="devN" type="number" min="1" max="20" value="4" aria-label="Squadron size"><span class="dv-l">ships</span></div>
+    <div class="dv-s"><label class="dv-l" for="devCapK">Capital ships</label><select id="devCapK" aria-label="Capital ship type"><option value="carrier">Carrier</option><option value="escort">Escort</option><option value="levi">Brood Hive Ship</option></select><input id="devCapN" type="number" min="1" max="6" value="1" aria-label="Number of capital ships"><button type="button" class="btn" data-dev="ecaps">Spawn</button></div>
+    <div class="dv-s"><label class="dv-l" for="devSq">Squadrons</label><input id="devSq" type="number" min="1" max="6" value="1" aria-label="Number of squadrons"><span class="dv-l">of</span><input id="devN" type="number" min="1" max="20" value="4" aria-label="Ships per squadron"><span class="dv-l">ships</span></div>
     <div class="dv-types" id="devTypes"></div>
-    <button type="button" class="btn" data-dev="squad">Spawn enemy squadron</button>
+    <button type="button" class="btn" data-dev="squads">Spawn enemy squadrons</button>
     <div class="dv-m" id="devMsg">Ctrl+Alt+D toggles this panel.</div>
   </div>
   <section class="sheet" id="legend" hidden>

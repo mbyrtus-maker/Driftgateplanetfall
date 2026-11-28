@@ -67,7 +67,7 @@ function fhPicker(btnAct,lbl){const row=(s,cur)=>Object.keys(FH.TR).map(k=>`<but
   else if(P.decl)h+=`<div class="kv" style="margin-top:10px"><span>Freehold line · brand trait</span><b class="amber">${esc(fhTraitText(fhTrait(P)))}</b></div>`;
   return h}}
 // ---- who flies the line: a founder and its members; leaving puts the old design line back
-function fhSync(P){if(!P)return;const inF=!!facFounder(P);if(inF&&P.faction!=='freehold'){P.fac0=P.faction;P.faction='freehold'}else if(!inF&&P.faction==='freehold'){P.faction=FAC_IDS.includes(P.fac0)?P.fac0:'halcyon';P.fac0=null}else return;
+function fhSync(P){if(!P)return;const inF=!!facFounder(P)||!!(P.devFh&&P.faction==='freehold');if(inF&&P.faction!=='freehold'){P.fac0=P.faction;P.faction='freehold'}else if(!inF&&P.faction==='freehold'){P.faction=FAC_IDS.includes(P.fac0)?P.fac0:'halcyon';P.fac0=null}else return;
   try{fitOf(P)}catch(e){}if(S.player===P&&W&&W.player){refreshPlayerStats();W.player.fac=P.faction}const k=pkeyOf(P);if(MP.rp&&MP.rp[k]){MP.rp[k].fac=P.faction;MP.rp[k].st=shipStats(P.faction,P.cls,P.tiers,P.tune)}}
 function fhRefresh(){for(const P of allPilots())fhSync(P);if(S.player&&W&&W.player&&S.player.faction==='freehold')refreshPlayerStats();for(const k in MESH)if(k.includes('freehold'))delete MESH[k]}
 {const o=strategicTick;strategicTick=function(){const r=o.apply(this,arguments);try{for(const P of allPilots())fhSync(P)}catch(e){}return r}}
