@@ -147,7 +147,8 @@ function stHtml(P){const St=stOf(P),open=stActs(P),X=pxOf(P);
     else h+=`<p class="note" style="margin:4px 0 0">${esc(A.done)}</p>`;h+=`</div>`}
   if(fins.length)h+=`<div class="note" style="margin:10px 0 4px">Completed: ${fins.map(A=>`Act ${roman(A.n)} · ${esc(A.name)} ✓`).join(' · ')}</div>`;
   {const cur=open.find(A=>!St.acts[A.n]),nxt=ACTS.find(A=>!open.includes(A));if(nxt){const t=cur?`Act ${roman(nxt.n)} · ${esc(nxt.name)} opens when you complete Act ${roman(cur.n)}${X.plv<nxt.lv?` and reach Pilot level ${nxt.lv}`:''}.`:`Act ${roman(nxt.n)} · ${esc(nxt.name)} opens at Pilot level ${nxt.lv}.`;h+=`<p class="note">${t}</p>`}}return h}
-{const o=pxHtml;pxHtml=function(P){let h=o.apply(this,arguments);try{h+=stHtml(P)}catch(e){console.error(e)}return h}}
+// (user, 28 Nov 2026) "move current act to just under perk tracks and before achievements"
+{const o=pxHtml;pxHtml=function(P){let h=o.apply(this,arguments);try{const st=stHtml(P),i=h.indexOf('<div class="h3" style="margin-top:16px">Achievements');h=i>=0?h.slice(0,i)+st+h.slice(i):h+st}catch(e){console.error(e)}return h}}
 {const o=dockClick;dockClick=function(act,arg){if(act==='ststay'){if(NET.cl){netSend({t:'act',act,arg});return}dockAction(act,arg);renderDock();return}return o.apply(this,arguments)}}
 // ---- the story banner (the level-up banner's frame, its own words)
 {const o=pxCNext;pxCNext=function(){const q=PXCQ[0];if(!q||q.kind!=='story')return o.apply(this,arguments);PXCQ.shift();pxCBusy=1;let el=$('pxCele');if(!el){el=document.createElement('div');el.id='pxCele';document.body.appendChild(el)}
