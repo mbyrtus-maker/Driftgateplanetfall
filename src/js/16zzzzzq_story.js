@@ -81,12 +81,18 @@ const ACTS=[
     ['vii_cap','Command a capital ship: build or buy one at a Station yard (or crew your side\'s from its bridge)',1500,P=>(S.frigates||[]).some(t=>fMine(t)&&pkeyOf(P)===(curPid()||'me'))||stCt(P,'bridge')>=1]],
   next:'Phase 2 brings the Silent Gate: take a fleet into deep space, clear the Bloom at a sealed gate and hold it while it wakes.',
   done:'"The Vault is open, and you have a ship big enough for the deep. The sealed gate waits."'}];
-function stActs(P){const X=pxOf(P);return ACTS.filter(A=>X.plv>=A.lv)}
+// (user, 28 Nov 2026) "The other acts shouldn't show up until the current act is completed": an act opens when you reach its
+// Pilot level AND the act before it is complete, so only one act is ever open and unfinished
+function stActs(P){const X=pxOf(P),St=stOf(P),L=[];for(const A of ACTS){if(X.plv<A.lv)break;L.push(A);if(!St.acts[A.n])break}return L}
 function stStepVal(P,s){try{const v=s[3](P);if(v==='na')return{ok:true,na:true};return Array.isArray(v)?{ok:v[0]>=v[1],have:Math.min(v[0],v[1]),need:v[1]}:{ok:!!v}}catch(e){return{ok:false}}}
 function stActDone(P,A){const D=stOf(P).done;return A.steps.every(s=>D[s[0]])}
 // pay a pilot from the Compact (inside its own context, so 'player' is that pilot)
 function stPay(P,n){if(!(n>0))return 0;const k=pkeyOf(P);let got=0;runAs(isMe(k)?null:k,()=>{got=transfer('neutral','player',n)});return got}
-function stSay(P,msg,kind){keyFeed(pkeyOf(P),msg,kind||'good')}
+// (user, 28 Nov 2026) "The steps should be in a separate box not in the news feed": story messages show in the story box on
+// the HUD (16zzzzzs_sttrack), not in the Recent feed; a guest's box shows them through its own copy of the story state
+function stSay(P,msg,kind){if(typeof sttNote==='function'){if(pxLocal(P))sttNote(msg,kind);else{const k=pkeyOf(P);if(!isMe(k))netMsg(k,'stnote',msg)}return}keyFeed(pkeyOf(P),msg,kind||'good')}
+// story XP: half the written values (user, 28 Nov 2026: "XP is a little too easy")
+STY.xpK=.5;function stXp(n){return Math.round(n*STY.xpK/10)*10}
 function stTick(){if(!pxLive())return;for(const P of allPilots()){if(!P||!pxHuman(P)||!P.px)continue;const St=stOf(P),G=stG(P),X=pxOf(P);
     // answering a distress call: being in a system where one is out (not your own)
     for(const d of S.distress||[]){if(S.T-d.T2>90)continue;const sid=String(d.key).split(':')[0];if(sid===P.sector&&!String(d.key).endsWith(':pilot:'+pkeyOf(P))&&!G.dsAt){G.dsAt=1;stEv(P,'distress')}}
@@ -95,9 +101,9 @@ function stTick(){if(!pxLive())return;for(const P of allPilots()){if(!P||!pxHuma
     for(const A of stActs(P)){if(!G['op'+A.n]){G['op'+A.n]=1;if(!St.acts[A.n]&&!St['seen'+A.n]){St['seen'+A.n]=1;stSay(P,`★ Story · Act ${roman(A.n)}: ${A.name} opens. ${A.who}: ${A.brief.replace(/^[^"]*"/,'"')}`,'info');if(pxLocal(P))pxCelebrate({kind:'story',k1:`Story · Act ${roman(A.n)}`,k2:A.name,k4:'Your checklist is on the Pilot page'})}}
       if(St.acts[A.n])continue;let first=true;
       for(const s of A.steps){if(St.done[s[0]]){first=false;continue}const v=stStepVal(P,s);if(!v.ok)continue;St.done[s[0]]=S.T;if(v.na){St.na=St.na||{};St.na[s[0]]=1;continue}
-        xpAdd(P,s[2],`story: ${s[1].split(':')[0].split('(')[0].trim()}`);let paid=0;if(s[4])paid=stPay(P,s[4]);
+        xpAdd(P,stXp(s[2]),`story: ${s[1].split(':')[0].split('(')[0].trim()}`);let paid=0;if(s[4])paid=stPay(P,s[4]);
         stSay(P,`✓ Story · Act ${roman(A.n)}: ${s[1]}${paid?` · Varga pays ${fmt(paid)} cr`:''}.`,'good');pxDirty=1}
-      if(stActDone(P,A)){St.acts[A.n]=S.T;xpAdd(P,500+150*A.n,`story: Act ${roman(A.n)} complete`);stSay(P,`★ Act ${roman(A.n)} complete: ${A.name}. ${A.done}`,'good');if(pxLocal(P))pxCelebrate({kind:'story',k1:`Act ${roman(A.n)} complete`,k2:A.name,k4:A.next||'The next act opens with your next Pilot levels'});pxDirty=1}}}}
+      if(stActDone(P,A)){St.acts[A.n]=S.T;xpAdd(P,stXp(500+150*A.n),`story: Act ${roman(A.n)} complete`);stSay(P,`★ Act ${roman(A.n)} complete: ${A.name}. ${A.done}`,'good');if(pxLocal(P))pxCelebrate({kind:'story',k1:`Act ${roman(A.n)} complete`,k2:A.name,k4:A.next||'The next act opens with your next Pilot levels'});pxDirty=1}}}}
 function roman(n){return['','I','II','III','IV','V','VI','VII'][n]||String(n)}
 // ---- hooks: the events the story counts
 {const o=pxCnt;pxCnt=function(P,key,n){const r=o.apply(this,arguments);try{stEv(P,'cnt:'+key,n==null?1:n)}catch(e){}return r}}
@@ -123,18 +129,24 @@ CO_REMOTE.add('ststay');
 // keep the story through the callsign record (pxClean rebuilds P.px from a record)
 {const o=pxClean;pxClean=function(x){const p=o.apply(this,arguments);try{if(x&&x.story&&typeof x.story==='object')p.story={done:Object.assign({},x.story.done||{}),acts:Object.assign({},x.story.acts||{}),na:Object.assign({},x.story.na||{}),stay:x.story.stay?1:0}}catch(e){}return p}}
 // ---- the journal: on the Pilot page
-function stHtml(P){const St=stOf(P),open=stActs(P),X=pxOf(P);const nx=ACTS.find(A=>X.plv<A.lv);
+function stHtml(P){const St=stOf(P),open=stActs(P),X=pxOf(P);
   let h=`<div class="h3" style="margin-top:18px">Story · The Silent Gates</div>`;
   if(!open.length)return h+`<p class="note">The story opens at Pilot level 2. Ines Varga, a Freeport Compact fixer, will have work for you.</p>`;
-  for(const A of open.slice().reverse()){const fin=!!St.acts[A.n];h+=`<div class="rcard" style="margin:8px 0;${fin?'opacity:.7':''}"><div class="rt"><span>Act ${roman(A.n)} · ${esc(A.name)}</span><span class="rv">${fin?'✓ complete':'Level '+A.lv}</span></div>`;
-    if(!fin){h+=`<p class="note" style="margin:4px 0 8px">${esc(A.brief)}</p><div class="note" style="margin:0 0 4px;color:#f0c850">Getting ready</div>`;
-      for(const r of A.ready){const ok=r[1](P);h+=`<div class="kv"><span>${ok?'✓':'○'} ${esc(r[0])}</span>${r[2]?`<b class="${ok?'':'amber'}">${fmt(Math.min(P.credits,r[2]))} / ${fmt(r[2])}</b>`:''}</div>`}
+  // (user, 28 Nov 2026) the current act at the top; finished acts below it, oldest first
+  const order=[...open.filter(A=>!St.acts[A.n]),...open.filter(A=>St.acts[A.n])];if(order.length&&St.acts[order[0].n])h+=`<p class="note" style="margin:6px 0">Every open act is complete.</p>`;
+  // (user, 28 Nov 2026) "only the earliest act not completed and only the steps of that act not completed": the current act with
+  // its remaining steps; finished acts as one line each under it
+  const fins=order.filter(A=>St.acts[A.n]);order.splice(0,order.length,...order.filter(A=>!St.acts[A.n]));
+  for(const A of order){const fin=!!St.acts[A.n];h+=`<div class="rcard" style="margin:8px 0;${fin?'opacity:.7':''}"><div class="rt"><span>Act ${roman(A.n)} · ${esc(A.name)}</span><span class="rv">${fin?'✓ complete':'Level '+A.lv}</span></div>`;
+    if(!fin){h+=`<p class="note" style="margin:4px 0 8px">${esc(A.brief)}</p>`;const rd=A.ready.filter(r=>{try{return!r[1](P)}catch(e){return true}});if(rd.length)h+=`<div class="note" style="margin:0 0 4px;color:#f0c850">Getting ready</div>`;
+      for(const r of rd){const ok=false;h+=`<div class="kv"><span>${ok?'✓':'○'} ${esc(r[0])}</span>${r[2]?`<b class="${ok?'':'amber'}">${fmt(Math.min(P.credits,r[2]))} / ${fmt(r[2])}</b>`:''}</div>`}
       h+=`<div class="note" style="margin:8px 0 4px;color:#f0c850">Story</div>`;
-      for(const s of A.steps){const d=St.done[s[0]],na=St.na&&St.na[s[0]],v=d?{ok:true}:stStepVal(P,s);if(na){h+=`<div class="kv" style="opacity:.5"><span>– ${esc(s[1])}</span><b>not for your side</b></div>`;continue}h+=`<div class="kv"><span>${d?'✓':'○'} ${esc(s[1])}</span><b class="${d?'':'amber'}">${d?'done':v.need?`${v.have} / ${v.need}`:`+${fmt(s[2])} XP`}${s[4]&&!d?` · ${fmt(s[4])} cr`:''}</b></div>`;
+      for(const s of A.steps){const d=St.done[s[0]],na=St.na&&St.na[s[0]],v=d?{ok:true}:stStepVal(P,s);if(na||d)continue;h+=`<div class="kv"><span>${d?'✓':'○'} ${esc(s[1])}</span><b class="${d?'':'amber'}">${d?'done':v.need?`${v.have} / ${v.need}`:`+${fmt(stXp(s[2]))} XP`}${s[4]&&!d?` · ${fmt(s[4])} cr`:''}</b></div>`;
         if(s[0]==='v_choose'&&!d&&!P.decl&&!P.fmem&&!P.sworn)h+=`<div style="margin:2px 0 6px 18px"><button class="btn sm" type="button" data-act="ststay">Stay a Compact contractor</button> <span class="note">or declare or join a faction (Allegiance), or swear to a side</span></div>`}
       if(A.next)h+=`<p class="note" style="margin:8px 0 0">${esc(A.next)}</p>`}
     else h+=`<p class="note" style="margin:4px 0 0">${esc(A.done)}</p>`;h+=`</div>`}
-  if(nx)h+=`<p class="note">Act ${roman(nx.n)} · ${esc(nx.name)} opens at Pilot level ${nx.lv}.</p>`;return h}
+  if(fins.length)h+=`<div class="note" style="margin:10px 0 4px">Completed: ${fins.map(A=>`Act ${roman(A.n)} · ${esc(A.name)} ✓`).join(' · ')}</div>`;
+  {const cur=open.find(A=>!St.acts[A.n]),nxt=ACTS.find(A=>!open.includes(A));if(nxt){const t=cur?`Act ${roman(nxt.n)} · ${esc(nxt.name)} opens when you complete Act ${roman(cur.n)}${X.plv<nxt.lv?` and reach Pilot level ${nxt.lv}`:''}.`:`Act ${roman(nxt.n)} · ${esc(nxt.name)} opens at Pilot level ${nxt.lv}.`;h+=`<p class="note">${t}</p>`}}return h}
 {const o=pxHtml;pxHtml=function(P){let h=o.apply(this,arguments);try{h+=stHtml(P)}catch(e){console.error(e)}return h}}
 {const o=dockClick;dockClick=function(act,arg){if(act==='ststay'){if(NET.cl){netSend({t:'act',act,arg});return}dockAction(act,arg);renderDock();return}return o.apply(this,arguments)}}
 // ---- the story banner (the level-up banner's frame, its own words)

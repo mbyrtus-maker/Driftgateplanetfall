@@ -1,6 +1,6 @@
 // ============================================================ Planetfall: Pilot XP and achievements (user, 27 Nov 2026: "publish pilot xp and achievements")
 // From the Pilot XP design doc (https://claude.ai/artifact/NwRqEQzjpsELKbynDonmQY). XP rewards everything a pilot does; it fills
-// Pilot levels (XP to the next level: round10(250 + 45 (L-1)^1.35)); every level banks a Level token, spent on cash (1,000 + 250 L cr
+// Pilot levels (XP to the next level: round10(400 + 120 (L-1)^1.45) since 28 Nov 2026); every level banks a Level token, spent on cash (1,000 + 250 L cr
 // from the Freeport Compact's treasury), a +1% perk (damage, hull, shields, reactor, afterburner, top speed; up to +10% each) or
 // Rating XP (120 + 30 L points). L is capped at 20 for the values. Achievements: 24 one-time goals per callsign, 100 to 2,000 XP.
 // Level, XP, tokens, perks, achievements and lifetime counters belong to the callsign (the Legend record on this device) and carry
@@ -23,7 +23,9 @@ const PX_ACH=[
   ['victor','Victor','Win a galaxy',2],['power','Power in Your Own Right','Declare as a faction and hold 3 systems',3,'held',3],
   ['triple','Triple Crown','Win galaxies for Halcyon, Varkesh and Ostrova',3,'crowns',3],['legend','Legendary Ace','Reach Legend level 10',3,'leglv',10]];
 const PX_TIER=[['Bronze',100],['Silver',400],['Gold',1000],['Legendary',2000]];
-function pxNeed(L){return Math.round((250+45*Math.pow(Math.max(0,L-1),1.35))/10)*10}
+// (user, 28 Nov 2026: "XP is a little too easy, I got to level 11 in barely any time") steeper: round10(400 + 120 (L-1)^1.45),
+// about 20,000 XP to level 11 (was 7,560) and 79,000 to level 20 (was 25,600). Levels already reached are kept.
+function pxNeed(L){return Math.round((400+120*Math.pow(Math.max(0,L-1),1.45))/10)*10}
 function pxFresh(){return{xp:0,plv:1,into:0,tok:0,perk:{},ach:{},cnt:{},log:[]}}
 function pxClean(o){const p=pxFresh();if(!o||typeof o!=='object')return p;p.xp=Math.max(0,+o.xp||0);p.plv=Math.max(1,o.plv|0||1);p.into=Math.max(0,+o.into||0);p.tok=Math.max(0,o.tok|0);
   for(const[k]of PXC.perks)p.perk[k]=Math.max(0,Math.min(PXC.perkMax,(o.perk&&o.perk[k])|0));p.ach=Object.assign({},o.ach||{});p.cnt=Object.assign({},o.cnt||{});p.log=Array.isArray(o.log)?o.log.slice(-20):[];return p}
