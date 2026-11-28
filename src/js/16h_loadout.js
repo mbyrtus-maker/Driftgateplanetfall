@@ -30,7 +30,7 @@ const HULL_SLOTS={interceptor:{w:['gun','laser','missile'],u:['land']},striker:{
 // ammo: rounds per machine gun; prices per round, missile, torpedo and charge; mslK: a pilot's missile damage multiplier;
 // dupK: damage added by each extra gun or laser of the same kind; gunE: share of a gun shot's energy refunded (ammunition is its limit)
 const LOAD={ammo:600,ammoCr:.15,mslCr:25,torpCr:90,chgCr:6,mslK:2,dupK:.2,gunE:.7,cargoK:.2,scanR:1500,scanT:40,
-  ml:{range:380,band:.15,off:.35,k:2,slop:1.2,e:8,rate:{skiff:.17,prospector:.25,dredger:.33}}};
+  ml:{range:380,band:.15,k:2,slop:1.2,e:8,rate:{skiff:.17,prospector:.25,dredger:.33}}};
 function loadOn(){return!!S&&!S.training&&!S.unb}
 function slotsOf(cls,fac){const b=HULL_SLOTS[cls]||{w:['gun','laser'],u:['land']},d=fac&&typeof designOf==='function'?designOf(fac,cls):null;return d&&(d.w||d.u)?{w:d.w||b.w,u:d.u||b.u}:b}
 function isTorpHull(cls){return!!(CLASSES[cls]||{}).torp}
@@ -131,8 +131,8 @@ const _mlh={x:0,y:0,z:0};
 function mlHead(e){const h=typeof gfxMineHead==='function'?gfxMineHead(e,0,1,_mlh):null;if(h)return h;qRot(e.q,0,0,1,_f);const r=e.st.radius;_mlh.x=e.x+_f.x*r;_mlh.y=e.y+_f.y*r;_mlh.z=e.z+_f.z*r;return _mlh}
 function mlBeam(e,a){qRot(e.q,0,0,1,_f);const r0=e.st.radius,hx0=e.x+_f.x*r0,hy0=e.y+_f.y*r0,hz0=e.z+_f.z*r0;const F=mlFrame(a),R=F.R,o=mlToS(F,hx0-a.x,hy0-a.y,hz0-a.z),d=mlToS(F,_f.x,_f.y,_f.z);
   const A=d.x*d.x+d.y*d.y+d.z*d.z,b=o.x*d.x+o.y*d.y+o.z*d.z,c=o.x*o.x+o.y*o.y+o.z*o.z-R*R,D=b*b-A*c;let t;if(D>=0)t=(-b-Math.sqrt(D))/A;else{const tc=-b/A,cx=o.x+d.x*tc,cy=o.y+d.y*tc,cz=o.z+d.z*tc;if(Math.sqrt(cx*cx+cy*cy+cz*cz)>R*LOAD.ml.slop)return null;t=tc}if(t<0||t>LOAD.ml.range)return null;
-  const hx=o.x+d.x*t,hy=o.y+d.y*t,hz=o.z+d.z*t,n=F.n,s=(hx*n.x+hy*n.y+hz*n.z)/R,w=mlFromS(F,hx,hy,hz);
-  return{x:a.x+w.x,y:a.y+w.y,z:a.z+w.z,d:t,on:Math.abs(s)<LOAD.ml.band,off:Math.abs(s)}}
+  const hx=o.x+d.x*t,hy=o.y+d.y*t,hz=o.z+d.z*t,w=mlFromS(F,hx,hy,hz);
+  return{x:a.x+w.x,y:a.y+w.y,z:a.z+w.z,d:t}}
 // the first rock straight ahead of the mining head, within the laser's range
 function mlRay(e,sec){let best=null;qRot(e.q,0,0,1,_f);const hx=e.x,hy=e.y,hz=e.z;for(const a of sec.ast){if(a.comet||a.rift||oreTotal(a)<=0)continue;const rr=astR(a);if(hyp(a.x-hx,a.y-hy,a.z-hz)>LOAD.ml.range+rr*1.5)continue;
   const B=mlBeam(e,a);if(B&&(!best||B.d<best.B.d))best={a,B}}return best}
@@ -164,7 +164,7 @@ function mtoolToggle(){const P=S.player,t=mtools(P);if(!loadOn()||!t.length){fla
 {const o=blDraw;blDraw=function(c){o.apply(this,arguments);if(!loadOn())return;const p=W.player,P=S.player;if(!p||mtoolOf(P)==='mlaser')return;
   const a=W.tgt&&W.tgt.kind==='ast'&&validTgt(W.tgt)?W.tgt.ref:null;if(!a||!ringOK(a))return;const dist=d3(a,p);if(!((a.scanT||0)>W.t||dist<BL.eyeR+astR(a)+300))return;
   const F=mlFrame(a),n=F.n,R=F.R*1.01,ax=Math.abs(n.x)<.9?{x:1,y:0,z:0}:{x:0,y:1,z:0};let u={x:n.y*ax.z-n.z*ax.y,y:n.z*ax.x-n.x*ax.z,z:n.x*ax.y-n.y*ax.x};const ul=hyp(u.x,u.y,u.z);u={x:u.x/ul,y:u.y/ul,z:u.z/ul};
-  const v={x:n.y*u.z-n.z*u.y,y:n.z*u.x-n.x*u.z,z:n.x*u.y-n.y*u.x},B=mlBeam(p,a),on=mtoolOf(P)==='mlaser'&&B&&B.on;c.save();c.lineWidth=on?2.5:1.6;
+  const v={x:n.y*u.z-n.z*u.y,y:n.z*u.x-n.x*u.z,z:n.x*u.y-n.y*u.x},B=null,on=false;c.save();c.lineWidth=on?2.5:1.6;
   let prev=null;for(let i=0;i<=64;i++){const th=i/64*TAU,cs=Math.cos(th),sn=Math.sin(th),W3=mlFromS(F,(u.x*cs+v.x*sn)*R,(u.y*cs+v.y*sn)*R,(u.z*cs+v.z*sn)*R),front=(W3.x*(p.x-a.x)+W3.y*(p.y-a.y)+W3.z*(p.z-a.z))>0,L=proj(a.x+W3.x,a.y+W3.y,a.z+W3.z);
     if(prev&&front&&prev.front&&!L.behind&&!prev.L.behind){c.strokeStyle=on?'#7ad9a7':'rgba(122,217,167,.85)';c.beginPath();c.moveTo(prev.L.x,prev.L.y);c.lineTo(L.x,L.y);c.stroke()}prev={L,front}}
   // the band's two edges (where the fast cut starts and stops), near side only

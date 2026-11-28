@@ -41,7 +41,9 @@ function capNeed(f){if(!S.yards[f])return yardCost(f);if(facCar(f).length<1)retu
 // Goods already in flight count toward stock, so a faction doesn't re-order while its freight is on the way.
 const IMP={hal:.8,floor:20000,hop:.04};
 function impEnroute(f,k){let n=0;for(const t of S.traders||[])if(t.side===f&&t.kind==='haul'&&String(t.key).startsWith('imp:'+f+':'))n+=(t.load&&t.load[k])||0;return n}
-function fpImport(f,k,n,toSid,keep,disc,floor,pfx){if(!(n>=1)||!S.stations[toSid])return 0;let best=null;
+// (user, 28 Nov 2026: "Why do a bunch of unbound launch for coldwater drift and get destroyed at the start of the galaxy?") the
+// Unbound are at war with the Compact: a freeport never sells to them, so no convoy of theirs launches under its guns
+function fpImport(f,k,n,toSid,keep,disc,floor,pfx){if(!(n>=1)||!S.stations[toSid])return 0;if(f==='pirate'||f==='brood')return 0;let best=null;
   for(const F of FREEPORTS){const R=S.stations[F.sid];if(!isFreeF(R))continue;const fs=dStore(R),av=(fs[k]||0)-(keep||0);if(av<1)continue;mkOf(R);
     const pr=Math.ceil(stPrice(R,k)*1.06*(disc||1)),sc=pr*(1+IMP.hop*(HOP[R.sid][toSid]||0));if(!best||sc<best.sc)best={R,fs,pr,av,sc}}
   if(!best)return 0;const fund=(S.econ.treasury[f]||0)-(floor||0),m=Math.min(Math.floor(n),best.av,Math.floor(fund/best.pr));if(m<1)return 0;
@@ -178,7 +180,7 @@ function factionIndustry(f){
   // Trade Charter: Halcyon hires Freeport prospectors to work the rocks in its own systems when its ore runs short.
   // The ore comes out of those fields and the wages go to the Compact, so nothing is created.
   if(f==='halcyon'&&Math.random()<BAL.halProsp&&S.T>120&&(st.fe||0)+(st.cu||0)<300&&(S.econ.treasury[f]||0)>30000){const terr=[...territory(f)].filter(id=>S.sectors[id]&&S.sectors[id].ast.length);if(terr.length){const sc=S.sectors[pick(terr)],got=extract(sc,8,true,{ir:1,xc:1,au:1,nu:1});let cost=0;for(const k in got)cost+=Math.ceil(baseValue(k)*.9)*got[k];if(cost){transfer(f,'neutral',cost);phMove(f,sc.id,FAC_HOME(f),got,'pros:'+f+':'+S.nextId,'prospected ore')}}}
-  {const FPS=fpStores(),hal=f==='halcyon'&&Math.random()<BAL.halImp;/* halImp: share of ticks the Trade Charter discount applies */if(FPS.length&&f!=='brood'&&S.T>120)for(const k of hal?['plate','wire','fe','cu','nu']:['fe','cu','nu']){const proc=k==='plate'||k==='wire',low=k==='nu'?(need?48:16):proc?30:60;if((st[k]||0)>=low)continue;const enr=impEnroute(f,k);if((st[k]||0)+enr>=low)continue;const keep=k==='nu'?4:proc?7:27,lot=k==='nu'?(hal?8:4):hal?16:8,want=Math.max(lot,Math.min(lot*4,low+lot-(st[k]||0)-enr));
+  {const FPS=fpStores(),hal=f==='halcyon'&&Math.random()<BAL.halImp;/* halImp: share of ticks the Trade Charter discount applies */if(FPS.length&&f!=='brood'&&f!=='pirate'&&S.T>120)for(const k of hal?['plate','wire','fe','cu','nu']:['fe','cu','nu']){const proc=k==='plate'||k==='wire',low=k==='nu'?(need?48:16):proc?30:60;if((st[k]||0)>=low)continue;const enr=impEnroute(f,k);if((st[k]||0)+enr>=low)continue;const keep=k==='nu'?4:proc?7:27,lot=k==='nu'?(hal?8:4):hal?16:8,want=Math.max(lot,Math.min(lot*4,low+lot-(st[k]||0)-enr));
     fpImport(f,k,want,FAC_HOME(f),keep,hal?IMP.hal:1,IMP.floor)}}
   craftDown(st,'plate',{fe:80},400);craftDown(st,'wire',{cu:80},400);craftAbstract(st,'coil',2,need?30:60);   // keep 80 ore each: below 60 the faction starts importing
   if(forgesOwned(f)>0||f==='brood'){craftAbstract(st,'lattice',1,16);if(S.T>200)craftAbstract(st,'core',1,4)}

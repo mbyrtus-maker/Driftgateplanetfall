@@ -40,7 +40,10 @@ function phPirOut(oid){const o=S.outposts[oid];if(!o)return;if(o.sector==='wr'){
 // the fence: what the Unbound sell goes to the freeport on a Compact freighter, what they buy comes home on one of theirs
 function phFence(fpA,sell,buy){if(!fpA)return;const N=dStore(fpA);
   if(Object.keys(sell).length){if(fpA.sid==='wr')inv.addAll(N,sell);else if(!phPath('wr',fpA.sid)||!haulSend('neutral','wr',fpA.sid,sell,'fence:out','fenced goods'))inv.addAll(S.econ.stock.pirate,sell)}
-  if(Object.keys(buy).length){if(fpA.sid==='wr')inv.addAll(S.econ.stock.pirate,buy);else if(!phPath(fpA.sid,'wr')||!haulSend('pirate',fpA.sid,'wr',buy,'fence:in','supplies'))inv.addAll(N,buy)}}
+  if(Object.keys(buy).length){if(fpA.sid==='wr')inv.addAll(S.econ.stock.pirate,buy);else if(!phPath(fpA.sid,'wr')||!haulSend('neutral',fpA.sid,'wr',buy,'fence:in','fenced supplies'))inv.addAll(N,buy)}}
+// (user, 28 Nov 2026: "Why do a bunch of unbound launch for coldwater drift and get destroyed at the start of the galaxy?") the buy
+// leg went home on an Unbound freighter launched at the freeport, under the Compact's guns, which shot it at once; a Compact
+// freighter carries it to the Wrack instead, as the sell leg already did
 // a Brood store may grow parts from the hive's ore only in the hive's own system
 function phBroodNear(bs){return true}
 function phBroodNearOld(bs){const hv=S.econ.stock.brood;if(bs.includes(hv)||bs.includes(S.econ.fleet.brood))return true;try{return bloomNodes().some(R=>R.sid==='bl'&&bs.includes(dStore(R)))}catch(e){return false}}
@@ -84,3 +87,5 @@ function phMrSide(f){return!!FACTIONS[f]||f==='neutral'||f==='pirate'}
 {const o=mrSrcs;mrSrcs=function(st){if(st&&st.owner==='neutral')return st.R?[storeOf(st.R)]:[st.o.stock];return o.apply(this,arguments)}}
 // the Unbound's ore mined at the Hollow waits in their miners' holds until there's a freighter's worth
 {const o=ledger;ledger=function(){const r=o.apply(this,arguments);try{const L=r.L['Fleets in muster'],v=invVec(S.phHo||{});for(const e of RAWS){L[e]+=v[e];r.tot[e]+=v[e]}}catch(e){}return r}}
+// a fenced delivery is the Unbound's once it reaches the Wrack: the Compact freighter unloads into their store
+{const o=haulArrive;haulArrive=function(t){if(t&&t.side==='neutral'&&String(t.key||'').startsWith('fence:in')&&t.to==='wr'&&!t.own&&!t.car){cvEnd(t,true);const R=S.stations.wr;inv.addAll(R&&R.owner==='pirate'?storeOf(R):S.econ.stock.pirate,t.load||{});t.load={};return}return o.apply(this,arguments)}}
