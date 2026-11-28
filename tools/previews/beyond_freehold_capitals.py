@@ -1,14 +1,17 @@
 # Driftgate Beyond: the Freehold line's capital ships for declared player factions (preview, not in the model pack yet). First
-# pass, 28 Nov 2026. The user: "Capital ships need to be variants of current capital ships that match the new aesthetic." Each
-# keeps the layout and working parts of the Halcyon capital it is a variant of, rebuilt in the Freehold language (rounded-box
-# hulls as the work ships, forked bows, ribbed drive collars, round sponsons, company-colour panels on the flat faces):
-#   Marshal   (escort, after the Shrike)       torpedo tubes in a forked bow, 3 point-defence turrets a side on round sponsons,
-#             a dorsal spine and bridge, a ventral assault bay, a shield generator, a collared main drive and two auxiliaries
-#   Arbiter   (destroyer, after the Peregrine) the hull splits into two prongs round a spinal cannon whose barrel is a run of
-#             ribbed collars with glowing accelerator bands; faired side drive pods; turrets on hull and prongs
-#   Homestead (carrier, after the Sovereign)   a broad flat-topped hull whose flat top is the flight deck, a forked bow with a
-#             hangar mouth in each prong, a bridge island beside the deck, collared engine pods, turrets on the shoulders
-# Capitals, not big fighters: a bridge with a lit window band (no bubble canopies), no tail fins (DESIGN_NOTES, capital models).
+# pass, 28 Nov 2026. The user: "Capital ships need to be variants of current capital ships that match the new aesthetic"; on a
+# first draft that kept the Halcyon layouts: "way too much like the current ones. Please use the inspiration pictures." Second
+# pass: each keeps its class's working parts (torpedoes, point defence, bridge, assault bay, shield generator, flight deck and
+# launch mouths, main gun) but takes its shape from the Freehold fighters and the reference traits - a round central hull in a
+# great ribbed ring, huge flat wing arms whose spear tips reach past the nose, wing-mounted engines, a wedge hull between long
+# side hulls with engines and canted fins at its rear corners - original, not any one reference ship:
+#   Marshal   (escort)    a round hull through a great ribbed ring; two broad wings that sweep out and run forward into spears
+#             past the bow, torpedo pods on the spears, point defence along the wings, engines under the wing roots
+#   Arbiter   (destroyer) a long round hull through the ring; a tall forward-raked dorsal arm and a short keel arm, forward-
+#             swept spear wings, the main gun a run of ribbed collars out of the nose, turrets on the arm and spears
+#   Homestead (carrier)   a wedge hull whose top is the flight deck between two long side hulls: each a hangar forward (its
+#             launch mouth at the bow) and an engine aft under a tall canted fin, joined to the wedge by flat wing plates
+# Capitals keep a bridge with a lit window band (no bubble canopies).
 import math
 import numpy as np
 from beyond_hulls import Mesh,LIGHT,MID,DARK,ACC,GLASS,GLOW,WIN,loft,box,plate,ring,on_hull,loft_side
@@ -70,101 +73,100 @@ def fh_bridge(M,c,s=1.0):
     tube(M,[(x,yb+.08*s,z-.2*s),(x,yb+.45*s,z-.22*s)],[.016,.009],LIGHT,.9,5);ring(M,(x,yb+.32*s,z-.21*s),.045*s,.008,ACC,seg=10,sides=4,axis='y')
     dish(M,(x+.12*s,yb+.13*s,z-.18*s),.06*s);tube(M,[(x+.12*s,yb+.09*s,z-.18*s),(x+.12*s,yb+.12*s,z-.18*s)],[.012,.012],LIGHT,.9,5)
 
-# ============================================================== Marshal: escort (after the Shrike)
+def inl(M,P,th,u0,u1,v0,v1,role=ACC):
+    # a company-colour panel on a flat plate's upper face; P a quad (P0,P1 along u, P3,P2 at v=1)
+    P=[np.array(p,float) for p in P];n=np.cross(P[1]-P[0],P[3]-P[0]);n/=np.linalg.norm(n)
+    if n[1]<0:n=-n
+    q=lambda u,v:(1-v)*((1-u)*P[0]+u*P[1])+v*((1-u)*P[3]+u*P[2])+n*(th/2+.004)
+    plate(M,[q(u0,v0),q(u1,v0),q(u1,v1),q(u0,v1)],.006,role,.95)
+def wing(M,sx,pts,y,th,role=LIGHT,sh=1.0):
+    P=[(sx*x,y,z) for x,z in pts];plate(M,P,th,role,sh);return P
+def ringhull(M,z0,z1,R,n,y=0.0):
+    # the great ribbed ring round a capital's hull: a dark drum, raised ribs, company lips, a lit band
+    collar(M,z0,z1,R,n,0,y);ring(M,(0,y,z0),R*1.05,R*.05,ACC,seg=28,sides=4)
+    ring(M,(0,y,(z0+z1)/2),R*1.035,R*.02,WIN,seg=28,sides=4)
+def pod(M,secs,x=0.0,y=0.0):
+    loft(M,[(z,C(r,y+dy,x)) for z,r,dy in secs],c_role)
+def tfin(M,x,y,z,h,l,lean):
+    sx=1 if x>=0 else -1
+    plate(M,[(x,y,z),(x+sx*lean,y+h,z-l*.5),(x+sx*lean,y+h,z-l*.8),(x,y,z-l)],.05,LIGHT,.95)
+    plate(M,[(x+sx*lean*.75,y+h*.75,z-l*.38),(x+sx*lean,y+h,z-l*.5),(x+sx*lean,y+h,z-l*.8),(x+sx*lean*.75,y+h*.75,z-l*.84)],.056,ACC,.95)
+
+# ============================================================== Marshal: escort
 def marshal():
     M=Mesh(221)
-    H=[(-2.2,RR(.36,.26,.12)),(-2.0,RR(.46,.32,.14)),(.9,RR(.48,.33,.14)),(1.45,RR(.42,.28,.13))]
-    loft(M,H,rr_role)                                                                                             # main hull
+    pod(M,[(-2.0,.22,0),(-1.8,.3,0),(.6,.33,0),(1.4,.26,-.02),(1.85,.12,-.04),(1.95,.04,-.05)])                     # round hull
+    ringhull(M,-1.15,-.35,.46,8)
     for sx in (1,-1):
-        P=[(1.2,RR(.17,.24,.08,sx*.25,-.02)),(2.0,RR(.15,.2,.07,sx*.25,-.03)),(2.35,RR(.09,.12,.05,sx*.23,-.04))]
-        loft(M,P,rr_role);band(M,1.86,1.94,.15,.2,.07,sx*.25,-.03)                                                 # bow prong
-        for dy in (.06,-.1):tube(M,[(sx*.25,dy-.02,2.1),(sx*.25,dy-.02,2.37)],[.05,.05],DARK,.85,8,cap1=False);M.blob((sx*.25,dy-.02,2.34),.04,ACC,sub=1,noise=0)   # torpedo tubes
-        sponson(M,sx*.54,-.04,-1.45,1.05,.15)
-        for z in (-.85,-.1,.65):pd(M,(sx*.54,.1,z),.07)
-        collar(M,-1.78,-1.4,.15,3,sx*.54,-.04);M.vent((sx*.54,-.04,-1.82),.12)                                       # auxiliary drives
-        sidewin(M,sx*.25+sx*.152,.05,1.3,1.9)
-        side(M,H,-1.85,.8,.17,.27)
-        for z in (-1.6,-1.15):hatch2(M,H,z-.17,z+.17,.1,sx*.33)
-    box(M,(0,-.02,1.46),(.3,.36,.04),DARK,sh=.6)                                                                    # the dark gap between the prongs
-    keel(M,-1.9,1.25,.32,.1,-.33)
-    for z in (-1.9,.95):band(M,z,z+.08,.48,.33,.14)
-    for sx in (1,-1):
-        blade(M,sx,.4,-.02,1.35,2.5)
-        for z0,z1 in ((-1.7,-1.0),(-.6,.1),(.3,.8)):sidewin(M,sx*.485,.1,z0,z1)
-    S=[(-1.75,RR(.12,.06,.04,0,.33)),(-1.5,RR(.2,.11,.06,0,.36)),(.85,RR(.19,.1,.06,0,.35)),(1.3,RR(.08,.04,.03,0,.31))]
-    loft(M,S,rr_role)                                                                                             # dorsal superstructure spine
-    for z in (-.25,.45):on_hull(M,S,z-.15,z+.15,.13,.008,ACC,.9)
-    fh_bridge(M,(0,.45,-1.0),1.0)
-    shieldgen(M,(0,-.33,.75),.12,up=False)
-    tube(M,[(0,-.3,-.75),(0,-.3,-.05)],[.01,.01],DARK,1,4);box(M,(0,-.36,-.4),(.36,.12,.62),DARK,sh=.8)           # ventral assault bay
-    collar(M,-2.62,-2.15,.4,6);bell(M,-2.62,.34,.26)                                                            # main drive
-    lights(M,[(.25,.14,2.3),(-.25,.14,2.3)],.04)
+        W=wing(M,sx,[(.4,-1.15),(1.55,-.95),(1.65,.2),(.4,-.25)],0,.07)                                              # broad wing
+        inl(M,W,.07,.12,.45,.15,.85);inl(M,W,.07,.55,.88,.15,.85)
+        S=wing(M,sx,[(1.12,.05),(1.62,.2),(1.22,2.05),(1.02,.5)],.012,.07,LIGHT,.97)                                   # the spear, past the bow
+        plate(M,[(sx*1.17,.054,1.15),(sx*1.32,.054,1.0),(sx*1.24,.054,1.85),(sx*1.18,.054,1.7)],.006,ACC,.95)
+        pod(M,[(.95,.03,.07),(1.1,.075,.07),(1.65,.075,.07),(1.8,.03,.07)],sx*1.22)                                  # torpedo pod on the spear
+        for dx in (-.03,.03):tube(M,[(sx*1.22+dx,.07,1.7),(sx*1.22+dx,.07,1.82)],[.022,.022],DARK,.8,6,cap1=False)
+        pod(M,[(-1.55,.08,-.13),(-1.4,.16,-.13),(-.4,.16,-.13),(-.15,.06,-.13)],sx*.85)                                # engine under the wing root
+        collar(M,-1.75,-1.45,.17,3,sx*.85,-.13);M.vent((sx*.85,-.13,-1.79),.13)
+        for x,z in ((1.0,-.65),(1.38,-.3),(1.32,.55)):pd(M,(sx*x,.035,z),.075)
+        tfin(M,sx*1.5,.035,-.6,.32,.38,.1)
+    fh_bridge(M,(0,.31,.65),.85)
+    shieldgen(M,(0,.33,-1.65),.12)
+    box(M,(0,-.35,.3),(.3,.12,.6),DARK,sh=.8)                                                                    # ventral assault bay
+    collar(M,-2.3,-1.95,.28,4);bell(M,-2.3,.24,.19)
+    for z in (.1,.95):ring(M,(0,0,z),.335,.02,ACC,seg=24,sides=4)
+    lights(M,[(1.22,.08,1.95),(-1.22,.08,1.95),(0,-.02,1.95)],.04)
     return finish(M,3.6,1.0)
 
-# ============================================================== Arbiter: destroyer (after the Peregrine)
+# ============================================================== Arbiter: destroyer
 def arbiter():
     M=Mesh(222)
-    H=[(-2.3,RR(.34,.26,.12)),(-1.9,RR(.46,.32,.14)),(.3,RR(.46,.32,.14)),(.9,RR(.32,.24,.1))]
-    loft(M,H,rr_role)
+    pod(M,[(-2.3,.22,0),(-2.1,.32,0),(1.0,.33,0),(1.8,.25,0),(2.15,.15,0)])
+    ringhull(M,-1.3,-.45,.47,8)
+    tube(M,[(0,0,2.1),(0,0,3.05)],[.08,.065],DARK,.95,10,cap0=False,cap1=False)                                   # the main gun out of the nose
+    for z in (2.2,2.55):collar(M,z,z+.2,.14-.03*(z-2.2),3);ring(M,(0,0,z+.27),.1,.016,WIN,seg=16,sides=5)
+    ring(M,(0,0,3.05),.07,.016,ACC,seg=14,sides=4);bore(M,(0,0,3.05),.055)
+    plate(M,[(0,.42,-1.3),(0,.42,-.45),(0,1.45,.55),(0,1.45,.12)],.08,LIGHT,.97)                                    # the tall forward-raked dorsal arm
+    plate(M,[(.044,.75,-.6),(.044,.75,-.35),(.044,1.3,.3),(.044,1.3,.1)],.006,ACC,.95);plate(M,[(-.044,.75,-.6),(-.044,.75,-.35),(-.044,1.3,.3),(-.044,1.3,.1)],.006,ACC,.95)
+    pod(M,[(-.1,.03,1.45),(.05,.08,1.45),(.55,.08,1.45),(.7,.03,1.45)]);pd(M,(0,1.53,.3),.08)
+    plate(M,[(0,-.42,-1.3),(0,-.42,-.5),(0,-.85,-.25),(0,-.85,-.65)],.08,MID,.95)                                    # keel arm
     for sx in (1,-1):
-        P=[(.2,RR(.15,.21,.07,sx*.28,0)),(1.45,RR(.13,.18,.06,sx*.27,0)),(2.15,RR(.08,.1,.04,sx*.25,-.01)),(2.4,RR(.03,.04,.015,sx*.23,-.02))]
-        loft(M,P,rr_role);band(M,1.9,1.98,.1,.13,.045,sx*.256,-.007)                                               # prong
-        x=sx*.6;loft(M,[(-2.4,C(.15,-.04,x)),(-1.1,C(.15,-.04,x)),(-.7,C(.05,-.04,x*.93))],c_role)                  # side drive pod
-        plate(M,[(sx*.44,-.04,-2.1),(sx*.5,-.04,-2.1),(sx*.5,-.04,-1.1),(sx*.44,-.04,-1.0)],.08,MID,.9)
-        collar(M,-2.56,-2.25,.16,3,x,-.04);M.vent((x,-.04,-2.6),.12)
-        for z in (-1.2,-.4,.4):pd(M,(sx*.3,.32,z),.07)
-        pd(M,(sx*.28,.21,1.3),.06)
-        side(M,H,-1.8,.2,-.08,.2)
-        sidewin(M,sx*(.28+.152),.05,.5,1.4)
-    # the spinal cannon: a barrel built as a run of ribbed collars, glowing accelerator bands between them
-    tube(M,[(0,0,.6),(0,0,2.55)],[.075,.06],DARK,.95,10,cap1=False)
-    for z in (1.0,1.45,1.9):
-        collar(M,z,z+.18,.12-.01*(z-1),3)
-        ring(M,(0,0,z+.27),.11-.01*(z-1),.018,WIN,seg=18,sides=5)
-    ring(M,(0,0,2.55),.075,.016,ACC,seg=14,sides=4);bore(M,(0,0,2.55),.06)
-    S=[(-1.2,RR(.12,.05,.03,0,.3)),(-1.0,RR(.2,.09,.05,0,.32)),(.2,RR(.18,.08,.05,0,.31)),(.5,RR(.06,.03,.02,0,.3))]
-    loft(M,S,rr_role)                                                                                             # capacitor bank
-    for z in (-.8,-.4,0):on_hull(M,S,z-.1,z+.1,.13,.008,WIN,.9)
-    fh_bridge(M,(0,.38,-1.55),.95)
-    keel(M,-2.0,.6,.3,.1,-.33)
-    for z in (-2.0,-.2):band(M,z,z+.08,.46,.32,.14)
-    for sx in (1,-1):
-        blade(M,sx,.42,-.0,1.2,2.45,.12)
-        for z0,z1 in ((-1.7,-1.0),(-.7,.0)):sidewin(M,sx*.465,.24,z0,z1)
-    shieldgen(M,(0,-.33,-.7),.12,up=False)
-    collar(M,-2.68,-2.25,.38,5);bell(M,-2.68,.32,.24)
-    lights(M,[(.25,-.1,2.25),(-.25,-.1,2.25)],.035)
+        W=wing(M,sx,[(.42,-1.3),(1.2,-1.05),(1.35,-.2),(.42,-.5)],0,.06);inl(M,W,.06,.2,.8,.2,.8)
+        S=wing(M,sx,[(1.0,-.4),(1.38,-.25),(1.15,1.6),(.98,.4)],.01,.06,LIGHT,.97)
+        plate(M,[(sx*1.08,.047,.45),(sx*1.22,.047,.3),(sx*1.15,.047,1.35),(sx*1.08,.047,1.2)],.006,ACC,.95)
+        pd(M,(sx*1.12,.04,.9),.07);pd(M,(sx*.95,.03,-.85),.07)
+        pod(M,[(-1.75,.07,-.12),(-1.6,.14,-.12),(-.6,.14,-.12),(-.4,.05,-.12)],sx*.8)
+        collar(M,-1.95,-1.65,.15,3,sx*.8,-.12);M.vent((sx*.8,-.12,-1.99),.11)
+        for z0,z1 in ((-.2,.5),(1.1,1.7)):sidewin(M,sx*.33,.05,z0,z1)
+    fh_bridge(M,(0,.31,-1.85),.9)
+    shieldgen(M,(0,-.33,.6),.12,up=False)
+    collar(M,-2.65,-2.25,.3,4);bell(M,-2.65,.26,.2)
+    for z in (.2,1.3):ring(M,(0,0,z),.335,.02,ACC,seg=24,sides=4)
     return finish(M,4.1,1.0)
 
-# ============================================================== Homestead: carrier (after the Sovereign)
+# ============================================================== Homestead: carrier
 def homestead():
     M=Mesh(223)
-    H=[(-2.2,RR(.7,.3,.14)),(-1.6,RR(1.05,.4,.16)),(1.0,RR(1.05,.4,.16)),(1.5,RR(.9,.36,.15))]
-    loft(M,H,rr_role)
-    plate(M,[(-.72,.405,1.4),(.72,.405,1.4),(.72,.405,-1.45),(-.72,.405,-1.45)],.012,MID,.95)                      # the flight deck, on the flat top
-    spots(M,[(-.32,1.0),(.32,1.0),(-.32,-.75),(.32,-.75)],.14,.41)
-    for x in (-.34,.34):plate(M,[(x-.012,.414,1.35),(x+.012,.414,1.35),(x+.012,.414,-1.4),(x-.012,.414,-1.4)],.003,WIN,.9)
+    H=[(-2.0,RR(.85,.3,.14)),(-1.7,RR(.9,.34,.15)),(.6,RR(.62,.3,.13)),(1.9,RR(.3,.18,.08,0,-.04)),(2.2,RR(.18,.1,.05,0,-.05))]
+    loft(M,H,rr_role)                                                                                             # the wedge
+    plate(M,[(-.7,.345,-1.55),(.7,.345,-1.55),(.5,.305,.55),(-.5,.305,.55)],.012,MID,.95)                         # flight deck
+    spots(M,[(-.3,-1.1),(.3,-1.1),(0,.15)],.13,.32)
+    for x in (-.3,.3):plate(M,[(x-.012,.354,-1.5),(x+.012,.354,-1.5),(x+.012,.316,.45),(x-.012,.316,.45)],.003,WIN,.9)
+    windows(M,0,.26,.02,2.08)
     for sx in (1,-1):
-        P=[(1.3,RR(.38,.32,.12,sx*.58,-.02)),(2.2,RR(.36,.3,.11,sx*.58,-.03)),(2.4,RR(.3,.24,.1,sx*.58,-.04))]
-        loft(M,P,rr_role);band(M,2.0,2.08,.36,.3,.11,sx*.58,-.03)                                                 # bow prong with a hangar
-        mouth(M,(sx*.58,-.03,2.4),.42,.26)
-        x=sx*1.18;loft(M,[(-2.55,C(.2,-.05,x)),(-.9,C(.2,-.05,x)),(-.6,C(.06,-.05,x*.95))],c_role)                 # engine pod on each flank
-        plate(M,[(sx*1.0,-.05,-2.2),(sx*1.06,-.05,-2.2),(sx*1.06,-.05,-.9),(sx*1.0,-.05,-.8)],.1,MID,.9)
-        collar(M,-2.72,-2.3,.21,4,x,-.05);M.vent((x,-.05,-2.76),.16)
-        for z in (-1.0,-.2,.6):pd(M,(sx*.9,.4,z),.07)
-        side(M,H,-1.5,.9,-.1,.24)
-        sidewin(M,sx*(.58+.382),.08,1.5,2.2)
-    box(M,(0,-.02,1.52),(.36,.5,.04),DARK,sh=.6)
-    keel(M,-1.9,1.3,.7,.12,-.42)
-    for z in (-2.0,1.15):band(M,z,z+.09,1.05,.4,.16)
-    for sx in (1,-1):
-        blade(M,sx,.96,-.02,1.4,2.6,.2,.05)
-        for z0,z1 in ((-1.4,-.7),(-.5,.2),(.4,.95)):sidewin(M,sx*1.055,.3,z0,z1)
-        plate(M,[(sx*.735,.413,1.38),(sx*.75,.413,1.38),(sx*.75,.413,-1.43),(sx*.735,.413,-1.43)],.004,ACC,.95)   # deck edge lines
-    fh_bridge(M,(.88,.4,-.6),1.3)                                                                                  # bridge island beside the deck
-    shieldgen(M,(0,.42,-1.8),.18)
-    for x in (-.42,0,.42):collar(M,-2.55,-2.15,.2,4,x,0);bell(M,-2.55,.17,.14,0,x)                               # three collared main drives
-    lights(M,[(.58,.25,2.36),(-.58,.25,2.36)],.04)
+        x=sx*1.38;Hs=[(-2.35,RR(.24,.22,.1,x)),(-2.1,RR(.3,.28,.12,x)),(1.5,RR(.3,.28,.12,x)),(1.85,RR(.26,.24,.11,x,-.01))]
+        loft(M,Hs,rr_role)                                                                                        # side hull: hangar forward, engine aft
+        mouth(M,(x,-.01,1.85),.36,.26)
+        band(M,1.55,1.62,.3,.28,.12,x);band(M,-.2,-.12,.3,.28,.12,x)
+        collar(M,-2.7,-2.3,.26,4,x);bell(M,-2.7,.22,.17,0,x)
+        tfin(M,x,.27,-1.4,.55,.7,sx*.0+.18)
+        W=wing(M,sx,[(.6,-1.75),(1.1,-1.75),(1.1,.9),(.6,.4)],-.02,.08);inl(M,W,.08,.15,.85,.12,.5);inl(M,W,.08,.15,.85,.58,.9)
+        S=wing(M,sx,[(1.6,.6),(1.82,.85),(1.72,2.35),(1.6,1.8)],0,.06,LIGHT,.97)                                     # a spear blade off the hangar's outer flank
+        plate(M,[(sx*1.67,.034,1.6),(sx*1.75,.034,1.6),(sx*1.72,.034,2.2),(sx*1.66,.034,1.95)],.006,ACC,.95)
+        for z in (-1.3,-.35,.6):pd(M,(x,.28,z),.075)
+        for z0,z1 in ((-1.8,-.6),(.0,1.2)):sidewin(M,x+sx*.303,.08,z0,z1)
+    fh_bridge(M,(.42,.33,-1.05),1.05)
+    shieldgen(M,(-.45,.34,-1.6),.15)
+    for x in (-.4,.4):collar(M,-2.35,-1.95,.2,3,x,0);bell(M,-2.35,.17,.14,0,x)
+    lights(M,[(1.38,.2,1.9),(-1.38,.2,1.9),(0,.06,2.2)],.04)
     return finish(M,4.6,1.0)
 
 FREEHOLD_CAP=[('Marshal','Escort',marshal,'Shrike'),('Arbiter','Destroyer',arbiter,'Peregrine'),('Homestead','Carrier',homestead,'Sovereign')]
