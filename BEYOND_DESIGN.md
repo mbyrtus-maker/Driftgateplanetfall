@@ -4390,3 +4390,12 @@ The drive flares follow the recorded nozzles (`ex`), each sized by its nozzle, s
   leaves. The founder can remove a member, or remove and bar; a member can leave and apply again at any time; a faction
   that falls or is dissolved frees its members. Rank ladder on the roster: Recruit, Pilot, Officer, Commander, Founder
   (what each may do comes with the war room and the AI overseer).
+- **The Freehold line in the game** (built 28 Nov 2026, `16zzzzzp_freehold.js`, models packed as dz_*): declaring takes a
+  brand trait (one strength +12%, one weakness -12% among hull, shields, reactor, speed, agility, weapons; older declared
+  factions set it on the Allegiance tab). Founder and members fly the 'freehold' design line (a design line only, never a
+  side or power); a hull bought anywhere is built to it; leaving or the faction falling puts the old line back. Every
+  Freehold hull's slot list has lasers for guns. The faction's AI ships, carriers and destroyers take the Freehold models.
+- **The Lodestar** (Bomber conversion, 6,500 cr, at a Station shipyard of yours): no torpedoes; left click fires its lasers;
+  with a lock (as a torpedo needs) right click (or C) fires the composite beam: five emitter beams meet at the focus and run
+  on as one for 2.4 s, 90% of a torpedo's damage in all with torpedo multipliers on capitals and stations, a 14 s cooldown,
+  and turning cut to 12% while it fires.

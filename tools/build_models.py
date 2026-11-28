@@ -293,6 +293,20 @@ for _k in _PCR.MODELS:MODELS[_k]=('base',_prec(_k))
 # clear of what they stand on; Mesh.seat_floaters seats them (ships all get it; the Ostrova stations' floating segments, the
 # freeports' hoops and the R&D labs are left as they are, by design)
 SEAT_STRUCT={'by_hangar','by_defence','by_market','by_st_halcyon','by_st_varkesh','by_depot1','by_depot2','by_depot3','by_d5_core','by_d5_depot3','by_yard','by_storage','wk_prod','wk_yard','by_core','by_d2_core','by_d3_core','by_d4_core','by_d6_core','forge'}
+# (28 Nov 2026) the Freehold line: a declared player faction's own hulls (tools/previews/beyond_freehold*.py, approved after
+# Fable's passes): fighters, scouts and bombers, miners and haulers, the three capitals (their turrets, shield generator,
+# bays, deck spots and drives recorded as the powers' capitals are) and the signature Lodestar (its five beam emitters and
+# the focus their beams meet at, packed as 'em' and 'fo')
+import beyond_freehold as _FH, beyond_freehold_work as _FW, beyond_freehold_capitals as _FC, beyond_freehold_lodestar as _FL
+RAWPTS={}
+for _row,_L in _FH.FREEHOLD+_FW.FREEHOLD_WORK:
+    for _n,_c,_f in _L:MODELS['dz_'+_n.lower()]=('ship',(lambda f:lambda:f().out())(_f));GLOW_N['dz_'+_n.lower()]=0
+MODELS['dz_marshal']=('ship',_cap([_FC],_FC.marshal,'dz_marshal',torp=True,bay_aft=True));GLOW_N['dz_marshal']=0
+MODELS['dz_arbiter']=('ship',_cap([_FC],_FC.arbiter,'dz_arbiter'));GLOW_N['dz_arbiter']=0
+MODELS['dz_homestead']=('ship',_cap([_FC],_FC.homestead,'dz_homestead'));GLOW_N['dz_homestead']=0
+def _lodestar():
+    M=_FL.lodestar();RAWPTS['dz_lodestar']={'em':[np.array(e,float) for e in M.emit],'fo':[np.array(M.focus,float)]};return M.out()
+MODELS['dz_lodestar']=('ship',_lodestar);GLOW_N['dz_lodestar']=0
 ONLY=set(x for x in _os.environ.get('DG_ONLY','').split(',') if x);BBOX=_os.environ.get('DG_BBOX')
 def pack():
     idx={};blob=bytearray();bb={}
@@ -311,7 +325,8 @@ def pack():
         if BBOX:bb[name]=[[round(float(v),5) for v in lo],[round(float(v),5) for v in hi],len(P)];continue
         if kind=='struct':c[1]=(lo[1]+hi[1])/2
         if meta.get('stn'):EXTRA.setdefault(name,{})['sp']=[[round(float(x),4) for x in (np.array(p)-c)/(max(hi-lo)/2)]+[round(float(x),4) for x in n] for p,n in meta['stn']]
-        P=P-c;half=max(hi-lo)/2;P=P/half          # longest half-extent = 1 (ships draw at radius x1.25, like the hand-built ones)
+        P=P-c;half=max(hi-lo)/2;P=P/half
+        if name in RAWPTS:EXTRA.setdefault(name,{}).update({k:[[round(float(x),4) for x in (q-c)/half] for q in v] for k,v in RAWPTS[name].items()})          # longest half-extent = 1 (ships draw at radius x1.25, like the hand-built ones)
         if name=='wk_def':
             # (12 Nov 2026) the gun deck's top, where the game stands the defence platform's turrets (16zzzzf_gfx.js): found under the first turret's place
             _t,_=_SS.rays(P,[np.array([math.cos(.4)*.74,2.0,math.sin(.4)*.74])],np.array([0,-1.,0]));EXTRA.setdefault(name,{})['dk']=round(float(2.0-_t[0]),4)

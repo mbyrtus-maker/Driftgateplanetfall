@@ -20,7 +20,7 @@ async def main():
     go="(()=>{const P=S.player,sid=FAC_HOME('varkesh');exitSector();P.sector=sid;enterSector(sid);P.docked='station';openDock('allegiance');dockTab='allegiance';renderDock();return 1})()"
     await ev(go)
     print('before declaring',await ev("(()=>{const t=document.getElementById('dBody').innerText;const i=t.indexOf('AUDIENCE');return t.slice(i,i+230).replace(/\\n/g,' | ')})()"))
-    print('declare',await ev("(()=>{dockAction('declare');return S.player.decl&&S.player.decl.name})()"))
+    print('declare',await ev("(()=>{dockAction('declare','shield:hull');return S.player.decl&&S.player.decl.name})()"))
     await ev(go)
     print('request',await ev("(()=>{const P=S.player;fsInit(P).varkesh=40;dockAction('audreq','varkesh');return dockErr+' | '+JSON.stringify(P.aud.varkesh)+' | flagship in '+leaderOf('varkesh').ship.sid})()"))
     print('panel coming',await ev("(()=>{renderDock();const t=document.getElementById('dBody').innerText;const i=t.indexOf('AUDIENCE');return t.slice(i,i+260).replace(/\\n/g,' | ')})()"))

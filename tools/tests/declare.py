@@ -16,10 +16,10 @@ async def main():
     await pg.wait_for_function('window.__dg&&__dg.ev("!!(S&&S.player)")',timeout=30000);await pg.evaluate("__dg.ev('coDefault(S.player)')")  # a company profile (8 Nov 2026: no Depot without one)
     ev=lambda c:pg.evaluate('c=>__dg.ev(c)',c)
     print('rules',await ev("JSON.stringify({need:VIC_NEED,minutes:WIN_TIME/60,deadline:TIE_T>1e9,holdable:SECTOR_DEFS.filter(d=>!FREEPORTS.some(f=>f.sid===d.id)&&d.id!=='wr').length,clock:document.getElementById('hClock').hidden})"))
-    print('without a station',await ev("(()=>{dockAction('declare');return dockErr})()"))
+    print('without a station',await ev("(()=>{dockAction('declare','shield:hull');return dockErr})()"))
     print('station',await ev("""(()=>{const P=S.player;undock();P.rp=5000;const sid=SECTOR_DEFS.map(d=>d.id).find(id=>!S.stations[id]&&canBuildIn(id,'player')&&!OUT_BY_SECTOR[id]);exitSector();P.sector=sid;P.docked=null;enterSector(sid);P.cls='bulker';fitOf(P);refreshPlayerStats();devLedger(()=>{P.cargo={frame:2}});depFresh(P);const R=S.stations[sid];
       devLedger(()=>{inv.add(R.stock,'keel',1);inv.add(R.stock,'frame',2);inv.add(R.stock,'seal',1)});staUp(P,R);window._R=R;return JSON.stringify({sid,owner:sectorOwner(sid),counts:controlCounts().player||0})})()"""))
-    print('declare',await ev("(()=>{dockAction('declare');return JSON.stringify({msg:dockErr,decl:S.player.decl,counts:controlCounts().player||0})})()"))
+    print('declare',await ev("(()=>{dockAction('declare','shield:hull');return JSON.stringify({msg:dockErr,decl:S.player.decl,counts:controlCounts().player||0})})()"))
     print('truce on the leader',await ev("""(()=>{const keep=sectorOwner;let fake=0;sectorOwner=function(id){if(fake<VIC_NEED&&!DEF[id].home&&!FREEPORTS.some(f=>f.sid===id)&&id!=='wr'&&id!=='bl'){return 'player'}return keep.apply(this,arguments)};const n=controlCounts();S.coal=null;coalTick();const C=S.coal;sectorOwner=keep;const h=hostile('varkesh','player');S.coal=null;return JSON.stringify({playerSystems:n.player,coal:C&&{lead:C.lead,mem:C.mem},hostile:h})})()"""))
     print('proposals',await ev("""(()=>{const P=S.player;P.stand.halcyon=50;P.stand.varkesh=-40;S.propT={};declTick();const L=(P.props||[]).map(x=>x.f+':'+x.k);const a=P.props.find(x=>x.k==='ally'),d=P.props.find(x=>x.k==='demand');const r1=a?propAnswer(P,a.id,true):'';const r2=d?propAnswer(P,d.id,false):'';return JSON.stringify({props:L,ally:r1,demand:r2,allied:P.allied,hostileVarkesh:hostile('varkesh','player')})})()"""))
     print('ledger',await ev(LED))
