@@ -12,15 +12,26 @@
 #   Homestead (carrier)   a wedge hull whose top is the flight deck between two long side hulls: each a hangar forward (its
 #             launch mouth at the bow) and an engine aft under a tall canted fin, joined to the wedge by flat wing plates
 # Capitals keep a bridge with a lit window band (no bubble canopies).
+# Third pass, 28 Nov 2026 (a polish pass, to the finish of the Freehold fighters and work ships; the concepts stay). Shared:
+# the fighters' plating on the round hulls (seams, company nose bands, worn panels, window strips); wings and blades are
+# bevelled slabs with knife edges, in layers (a thick root, an armour course, company panels cut to the planform, a dark
+# course underneath); every spear is a blade with a LANCE hull along its outer edge, so it has body; the great ring wears
+# armour shells over its ribs and fairs down to the hull at both ends; drives are collars that end in a tail cone and a bell nozzle with a lip ring; the bridge is a
+# three-tier tower (a deckhouse, a neck, a wide head with a wrap-round lit band under a brow); bellies are worked (keels, bay
+# doors, skids, ventral fins). Ribs and lips are short sleeves, not torus rings (a third of the triangles).
+# Structural changes are named at each builder.
 import math
 import numpy as np
-from beyond_hulls import Mesh,LIGHT,MID,DARK,ACC,GLASS,GLOW,WIN,loft,box,plate,ring,on_hull,loft_side
+from beyond_hulls import Mesh,LIGHT,MID,DARK,ACC,GLASS,GLOW,WIN,loft,box,plate,ring,on_hull,loft_side,loft_top
 from beyond_work import finish,lights
 from beyond_capitals import tube,pd,spots,mouth,shieldgen,windows,sidewin,bore
 from beyond_recon import dish
+import beyond_freehold as FH
+from beyond_freehold import cut,inset
 PI=math.pi
-# shared shapes, kept local (the work-ship file is reworked separately)
+# ------------------------------------------------------------------ shared shapes, kept local
 def RR(w,h,c,dx=0.0,dy=0.0,k=4):
+    # a rounded box section, half-width w, half-height h, corner radius c (16 points at k=4, an 8-point chamfered box at k=2)
     P=[];ctr=[(w-c,h-c),(-(w-c),h-c),(-(w-c),-(h-c)),(w-c,-(h-c))]
     for q,(cx,cy) in enumerate(ctr):
         for j in range(k):a=(q+j/(k-1))*PI/2;P.append((cx+math.cos(a)*c+dx,cy+math.sin(a)*c+dy))
@@ -31,142 +42,269 @@ def rr_role(i,j):
     if j in (7,15):return (LIGHT,.9)
     if j==11:return (MID,.85)
     return (MID,.9)
-def collar(M,z0,z1,R,n,x=0.0,y=0.0):
-    tube(M,[(x,y,z0),(x,y,z1)],[R,R],DARK,1.05,16)
-    for k in range(n):ring(M,(x,y,z0+(z1-z0)*(k+.5)/n),R*1.03,R*.07,MID,seg=20,sides=4)
-    ring(M,(x,y,z1),R*1.05,R*.06,ACC,seg=20,sides=4)
-def side(M,H,z0,z1,y0,y1,role=ACC,d=.004,sh=.95):
-    for sx in (1,-1):
-        P=[(sx*(loft_side(H,z,y)+d),y,z) for z,y in ((z0,y0),(z1,y0),(z1,y1),(z0,y1))];plate(M,P,.006,role,sh)
-def hatch2(M,H,z0,z1,hw,dx=0.0):
-    on_hull(M,H,z0,z1,hw,.005,ACC,.9,dx=dx);on_hull(M,H,z0+.025,z1-.025,hw-.025,.009,DARK,.75,dx=dx)
-
-def C(r,dy=0.0,dx=0.0,n=14):return [(math.cos(a)*r+dx,math.sin(a)*r+dy) for a in np.linspace(0,2*PI,n,endpoint=False)]
-def c_role(i,j):return (LIGHT,1.0) if 0<j<7 else (MID,.9)
-def band(M,z0,z1,w,h,c,dx=0.0,dy=0.0,role=ACC):
-    # a company-colour band round a rounded-box hull or prong
-    loft(M,[(z0,RR(w+.012,h+.012,c+.006,dx,dy)),(z1,RR(w+.012,h+.012,c+.006,dx,dy))],(role,.92))
-def sponson(M,x,y,z0,z1,r):
-    # a round turret sponson along the flank, tapered ends, company bands near each end
-    loft(M,[(z0,C(r*.35,y,x)),(z0+.3,C(r,y,x)),(z1-.3,C(r,y,x)),(z1,C(r*.35,y,x))],c_role)
-    for z in (z0+.38,z1-.38):ring(M,(x,y,z),r*1.03,r*.08,ACC,seg=22,sides=4)
-def blade(M,sx,x,y,z0,z1,w=.14,th=.04):
-    # a forward-reaching blade on a prong's outer flank (the Freehold fighters' signature), a knife tip in company colour
-    P=[(sx*x,y,z0),(sx*(x+w),y,z0+.3),(sx*(x+w*.45),y,z1),(sx*x,y,z1-.12)];plate(M,P,th,LIGHT,.95)
-    t=.3;plate(M,[(sx*(x+w*(.45+.55*t)),y+th/2+.003,z1-(z1-z0-.3)*t),(sx*(x+w*.45),y+th/2+.003,z1),(sx*x+sx*w*.2,y+th/2+.003,z1-.1)],.006,ACC,.95)
-def keel(M,z0,z1,w,h,y):
-    # a lower hull layer under the main hull: capitals read layered, not as one slab
-    loft(M,[(z0,RR(w*.6,h*.6,h*.3,0,y)),(z0+.3,RR(w,h,h*.45,0,y)),(z1-.3,RR(w,h,h*.45,0,y)),(z1,RR(w*.5,h*.6,h*.3,0,y+.02))],rr_role)
-def bell(M,z,R,r,y=0.0,x=0.0):
-    # a nozzle bell standing out of a collar's aft end, so the drive's glow shows
-    tube(M,[(x,y,z),(x,y,z-.06),(x,y,z-.1)],[R,R*.9,r*1.12],MID,.9,16,cap0=False,cap1=False);M.vent((x,y,z-.1),r)
-def fh_bridge(M,c,s=1.0):
-    # the Freehold bridge: a rounded-box pedestal and a wider head with a wrap-round lit window band, a company band and a mast
-    x,y,z=c
-    loft(M,[(z-.45*s,RR(.12*s,.05*s,.03*s,x,y)),(z-.3*s,RR(.18*s,.12*s,.06*s,x,y+.04*s)),(z+.1*s,RR(.18*s,.12*s,.06*s,x,y+.04*s)),(z+.22*s,RR(.1*s,.06*s,.04*s,x,y+.01*s))],rr_role)
-    yb=y+.2*s
-    Hh=[(z-.32*s,RR(.18*s,.06*s,.04*s,x,yb)),(z-.17*s,RR(.27*s,.1*s,.05*s,x,yb)),(z+.18*s,RR(.27*s,.1*s,.05*s,x,yb)),(z+.32*s,RR(.15*s,.06*s,.03*s,x,yb-.01*s))]
-    loft(M,Hh,rr_role)
-    band(M,z-.12*s,z-.04*s,.27*s,.1*s,.05*s,x,yb)
-    windows(M,x,.34*s,yb+.02*s,z+.26*s)
-    for sx in (1,-1):sidewin(M,x+sx*.278*s,yb+.02*s,z+.0*s,z+.17*s)
-    tube(M,[(x,yb+.08*s,z-.2*s),(x,yb+.45*s,z-.22*s)],[.016,.009],LIGHT,.9,5);ring(M,(x,yb+.32*s,z-.21*s),.045*s,.008,ACC,seg=10,sides=4,axis='y')
-    dish(M,(x+.12*s,yb+.13*s,z-.18*s),.06*s);tube(M,[(x+.12*s,yb+.09*s,z-.18*s),(x+.12*s,yb+.12*s,z-.18*s)],[.012,.012],LIGHT,.9,5)
-
-def inl(M,P,th,u0,u1,v0,v1,role=ACC):
-    # a company-colour panel on a flat plate's upper face; P a quad (P0,P1 along u, P3,P2 at v=1)
-    P=[np.array(p,float) for p in P];n=np.cross(P[1]-P[0],P[3]-P[0]);n/=np.linalg.norm(n)
-    if n[1]<0:n=-n
-    q=lambda u,v:(1-v)*((1-u)*P[0]+u*P[1])+v*((1-u)*P[3]+u*P[2])+n*(th/2+.004)
-    plate(M,[q(u0,v0),q(u1,v0),q(u1,v1),q(u0,v1)],.006,role,.95)
-def wing(M,sx,pts,y,th,role=LIGHT,sh=1.0):
-    P=[(sx*x,y,z) for x,z in pts];plate(M,P,th,role,sh);return P
+def r8_role(i,j):return ((LIGHT,.95),(LIGHT,1.0),(LIGHT,.95),(LIGHT,.88),(MID,.88),(MID,.82),(MID,.88),(LIGHT,.88))[j]
+C=FH.C;pod_role=FH.pod_role
+def hoop(M,c,R,w,role,sh=1.0,sides=16):
+    # a band round a tube (a rib, a strap, a lip): a short capped sleeve
+    tube(M,[(c[0],c[1],c[2]-w/2),(c[0],c[1],c[2]+w/2)],[R,R],role,sh,sides)
+def drive(M,z0,z1,R,n,x=0.0,y=0.0,tail=.1,sides=16):
+    # the Freehold drive collar: a dark ribbed sleeve with a company lip at its fore end, a tail cone aft of it and a bell
+    # nozzle with a lip ring (the nozzle's lip is at z0-tail, facing aft, nothing behind it)
+    r=R*.74;zl=z0-tail
+    tube(M,[(x,y,zl+.04),(x,y,z0),(x,y,z1)],[r*.92,R,R],DARK,1.05,sides,cap0=False,cap1=True)
+    for k in range(n):hoop(M,(x,y,z0+(z1-z0)*(k+.5)/n),R*1.06,(z1-z0)/n*.45,MID,.95,sides)
+    hoop(M,(x,y,z1-.015),R*1.1,.034,ACC,.95,sides)
+    ring(M,(x,y,zl+.016),r*1.12,r*.07,MID,seg=16,sides=4);M.vent((x,y,zl),r)
+def shell(M,z0,z1,R0,R1,a0,a1,role=LIGHT,sh=1.0,seg=6,b=.05,y=0.0):
+    # an armour shell over part of a drum: an arc of plating from angle a0 to a1 (degrees, 90 = the crown), its ends bevelled
+    A=np.linspace(math.radians(a0),math.radians(a1),seg+1);prof=[(z0,R0),(z0+b,R1),(z1-b,R1),(z1,R0)]
+    P=[[np.array([math.cos(a)*R,math.sin(a)*R+y,z]) for a in A] for z,R in prof];ref=np.array([0,y,(z0+z1)/2])
+    for i in range(3):
+        for j in range(seg):
+            s=sh*(.93+.07*math.sin((A[j]+A[j+1])/2))*(1 if i==1 else .9)
+            M.tri(P[i][j],P[i][j+1],P[i+1][j+1],role,s,ref=ref);M.tri(P[i][j],P[i+1][j+1],P[i+1][j],role,s,ref=ref)
+    am=(A[0]+A[-1])/2;mid=np.array([math.cos(am)*R0,math.sin(am)*R0+y,(z0+z1)/2])
+    for j in (0,seg):M.tri(P[0][j],P[1][j],P[2][j],role,sh*.82,ref=mid);M.tri(P[0][j],P[2][j],P[3][j],role,sh*.82,ref=mid)
 def ringhull(M,z0,z1,R,n,y=0.0):
-    # the great ribbed ring round a capital's hull: a dark drum, raised ribs, company lips, a lit band
-    collar(M,z0,z1,R,n,0,y);ring(M,(0,y,z0),R*1.05,R*.05,ACC,seg=28,sides=4)
-    ring(M,(0,y,(z0+z1)/2),R*1.035,R*.02,WIN,seg=28,sides=4)
+    # the great ribbed ring round a capital's hull: a dark drum and its ribs, company lips at both ends, a lit band, and
+    # armour shells over the crown and the keel (the wings join it at the sides, where the ribs show)
+    tube(M,[(0,y,z0),(0,y,z1)],[R,R],DARK,1.05,20)
+    for k in range(n):hoop(M,(0,y,z0+(z1-z0)*(k+.5)/n),R*1.04,(z1-z0)/n*.45,MID,.95,20)
+    for z in (z0+.05,z1-.05):hoop(M,(0,y,z),R*1.075,.05,ACC,.95,20)
+    hoop(M,(0,y,(z0+z1)/2),R*1.055,.022,WIN,1.0,20)
+    for z,d in ((z0,-1),(z1,1)):tube(M,[(0,y,z-d*.01),(0,y,z+d*.17)],[R*.95,R*.6],MID,.9,20,cap0=False,cap1=False)   # fairings down to the hull
+    for a0,a1,role in ((48,132,LIGHT),(228,312,MID)):
+        shell(M,z0+.09,z1-.09,R*1.0,R*1.13,a0,a1,role,1.0 if role==LIGHT else .92,y=y)
+        shell(M,(z0+z1)/2-.1,(z0+z1)/2+.1,R*1.1,R*1.17,a0+16,a1-16,ACC,.95,seg=4,b=.03,y=y)
+def under(M,sx,poly,y,th,role=DARK,sh=1.1,t=.01,k=0.0,x0=0.0):
+    # a course of plating on a wing's underside (FH.inlay lays one on its top)
+    if len(poly)>=3:plate(M,[(sx*p[0],y+k*(p[0]-x0)-th/2-t/2+.002,p[1]) for p in poly],t,role,sh)
+def wingslab(M,sx,poly,y,th,pan=(),d=.07,bev=.045,sq=(),seam=None,arm=.016):
+    # a capital's wing: a bevelled slab with knife edges, an armour course on its top face, company panels cut to the
+    # planform between the spans in pan, a dark seam across it at z=seam, and a dark course underneath
+    FH.wing(M,sx,poly,y,th,bev=bev,sq=sq);A=inset(poly,d)
+    FH.inlay(M,sx,A,y,th,LIGHT,1.03,t=arm);under(M,sx,A,y,th,DARK,1.15,t=arm)
+    for a,b in pan:FH.inlay(M,sx,cut(inset(poly,d+.035),0,a,b),y+arm,th,ACC,.95,t=.008)
+    if seam is not None:FH.inlay(M,sx,cut(A,1,seam-.008,seam+.008),y+arm,th,DARK,1.2,t=.004)
+def lance(M,sx,secs,tipband=.3):
+    # a lance hull along a spear's outer edge: a chamfered-box loft to a point, a company band behind the point and a
+    # plating seam; secs: (z,x,y,w,h)
+    L=[(z,RR(w,h,min(w,h)*.45,sx*x,y,k=2)) for z,x,y,w,h in secs];loft(M,L,r8_role)
+    z1=secs[-1][0];FH.band(M,L,z1-tipband,z1-tipband+.09,ACC,.95,lift=.007)
+    zm=(secs[1][0]+secs[-2][0])/2;FH.band(M,L,zm-.005,zm+.005,DARK,1.25,lift=.003)
+    return L
 def pod(M,secs,x=0.0,y=0.0):
-    loft(M,[(z,C(r,y+dy,x)) for z,r,dy in secs],c_role)
-def tfin(M,x,y,z,h,l,lean):
-    sx=1 if x>=0 else -1
-    plate(M,[(x,y,z),(x+sx*lean,y+h,z-l*.5),(x+sx*lean,y+h,z-l*.8),(x,y,z-l)],.05,LIGHT,.95)
-    plate(M,[(x+sx*lean*.75,y+h*.75,z-l*.38),(x+sx*lean,y+h,z-l*.5),(x+sx*lean,y+h,z-l*.8),(x+sx*lean*.75,y+h*.75,z-l*.84)],.056,ACC,.95)
+    H=[(z,C(r,y+dy,x)) for z,r,dy in secs];loft(M,H,pod_role);return H
+def nacelle(M,x,y,z0,z1,r,ribs=3):
+    # a wing-root engine: a light cowl with a dark intake and a company intake ring, then a drive collar and bell (lip at z0-.09)
+    zc=z0+.36
+    H=pod(M,[(zc-.03,r*.97,0),(zc+.08,r,0),(z1-.2,r,0),(z1,r*.76,0)],x,y)
+    FH.band(M,H,z1-.26,z1-.2,ACC,.95);FH.seams(M,H,((zc+z1)/2,))
+    tube(M,[(x,y,z1-.02),(x,y,z1+.006)],[r*.6,r*.6],DARK,.5,12,cap0=False,cap1=True)
+    M.blob((x,y,z1+.004),r*.24,MID,sub=1,squash=(1,1,1.5),noise=0)
+    drive(M,z0,zc,r*1.02,ribs,x,y,tail=.09,sides=14)
+def fh_bridge(M,c,s=1.0,deck=True):
+    # the Freehold capital bridge, a three-tier tower: a long deckhouse with lit ports, a neck, and a wide head with a
+    # wrap-round lit window band under a brow, a company band, a sensor block with a dish, and a mast. c: on the hull top.
+    x,y,z=c
+    if deck:
+        D=[(z-.66*s,RR(.1*s,.04*s,.02*s,x,y)),(z-.52*s,RR(.19*s,.085*s,.04*s,x,y+.02*s)),(z+.3*s,RR(.19*s,.085*s,.04*s,x,y+.02*s)),(z+.5*s,RR(.11*s,.04*s,.02*s,x,y-.01*s))]
+        loft(M,D,rr_role);FH.band(M,D,z+.2*s,z+.25*s,ACC,.95,lift=.005)
+        for sx in (1,-1):sidewin(M,x+sx*.193*s,y+.045*s,z-.4*s,z-.05*s);sidewin(M,x+sx*.193*s,y+.045*s,z+.02*s,z+.16*s)
+    loft(M,[(z-.44*s,RR(.1*s,.06*s,.03*s,x,y+.1*s)),(z-.34*s,RR(.14*s,.1*s,.05*s,x,y+.16*s)),(z+.06*s,RR(.14*s,.1*s,.05*s,x,y+.16*s)),(z+.2*s,RR(.09*s,.05*s,.03*s,x,y+.11*s))],rr_role)   # the neck
+    yb=y+.31*s
+    Hh=[(z-.42*s,RR(.2*s,.05*s,.03*s,x,yb)),(z-.28*s,RR(.3*s,.09*s,.04*s,x,yb)),(z+.14*s,RR(.3*s,.09*s,.04*s,x,yb)),(z+.3*s,RR(.22*s,.04*s,.025*s,x,yb-.025*s))]
+    loft(M,Hh,rr_role)
+    FH.band(M,Hh,z+.165*s,z+.25*s,WIN,1.0,lift=.006,js=(0,8))                                    # the window band, wrapped over the head's front slope
+    FH.band(M,Hh,z+.115*s,z+.15*s,LIGHT,1.04,lift=.02*s,js=(0,8))                               # the brow over it
+    FH.band(M,Hh,z-.2*s,z-.12*s,ACC,.95,lift=.006)
+    for sx in (1,-1):sidewin(M,x+sx*.305*s,yb+.012*s,z-.06*s,z+.12*s)
+    box(M,(x-.1*s,yb+.105*s,z-.22*s),(.2*s,.05*s,.22*s),LIGHT,(.8,.8),.96)                        # sensor block
+    dish(M,(x-.1*s,yb+.19*s,z-.22*s),.075*s);tube(M,[(x-.1*s,yb+.12*s,z-.22*s),(x-.1*s,yb+.175*s,z-.22*s)],[.014,.014],LIGHT,.9,5)
+    tube(M,[(x+.14*s,yb+.07*s,z-.24*s),(x+.14*s,yb+.5*s,z-.27*s)],[.018,.009],LIGHT,.9,5)       # mast
+    tube(M,[(x+.14*s,yb+.35*s,z-.262*s),(x+.14*s,yb+.365*s,z-.262*s)],[.04*s,.04*s],ACC,.95,8)
+    box(M,(x+.14*s,yb+.25*s,z-.255*s),(.13*s,.012,.03*s),MID,sh=.95)                            # yard
+def bay(M,x,y,z0,z1,hw):
+    # a bay in a belly at height y, facing down: a company frame, two dark doors and the seam between them, clamps at the corners
+    q=lambda a,b,h,yy:[(x-h,yy,a),(x+h,yy,a),(x+h,yy,b),(x-h,yy,b)]
+    plate(M,q(z0,z1,hw,y),.014,ACC,.9);plate(M,q(z0+.03,z1-.03,hw-.03,y-.006),.014,DARK,.8)
+    plate(M,q(z0+.03,z1-.03,.008,y-.01),.012,MID,.75)
+    for sx in (1,-1):
+        for z in (z0+.05,z1-.05):box(M,(x+sx*(hw+.012),y-.012,z),(.04,.05,.07),MID,sh=.8)
+def tank(M,x,y,z0,z1,r,n=3):
+    # a capacitor tank half sunk in a flank: a tube with domed ends, straps and a company end band
+    tube(M,[(x,y,z0),(x,y,z0+.07),(x,y,z1-.07),(x,y,z1)],[r*.55,r,r,r*.55],MID,.95,10)
+    for k in range(n):hoop(M,(x,y,z0+.12+(z1-z0-.24)*k/(n-1)),r*1.07,.03,DARK if 0<k<n-1 else ACC,1.15 if 0<k<n-1 else .95,10)
+def fin(M,sx,base,poly,cant=0.0,th=.05,split=None,tip=None,bev=.03,role=LIGHT):FH.fin(M,sx,base,poly,cant=cant,th=th,split=split,tip=tip,bev=bev,role=role)
+def launcher(M,x,y,z0,z1,w,h):
+    # a twin torpedo launcher: a chamfered box, two dark tubes open at its fore end with the warheads showing, a company band
+    L=[(z0,RR(w*.6,h*.6,h*.3,x,y-h*.3,k=2)),(z0+.12,RR(w,h,h*.4,x,y,k=2)),(z1,RR(w,h,h*.4,x,y,k=2))];loft(M,L,r8_role)
+    FH.band(M,L,z1-.14,z1-.08,ACC,.95,lift=.006)
+    for dx in (-w*.46,w*.46):
+        tube(M,[(x+dx,y,z1-.05),(x+dx,y,z1+.035)],[h*.62,h*.62],DARK,.8,8,cap1=False)
+        tube(M,[(x+dx,y,z1-.02),(x+dx,y,z1+.012)],[h*.44,h*.44],DARK,.4,8)
+        M.blob((x+dx,y,z1+.012),h*.36,ACC,sub=1,noise=0)
 
 # ============================================================== Marshal: escort
 def marshal():
+    # third pass. Structure: the spears are blades with a lance hull along the outer edge, running aft as the wing's tip
+    # rail; the wing has a thick shouldered root that the engine hangs under; the torpedo pods are twin-tube launchers; a
+    # dorsal deckhouse runs from the ring to the bridge tower; a keel under the forward hull carries the assault bay; a
+    # ventral fin under the ring; canted tip fins with a ventral stub
     M=Mesh(221)
-    pod(M,[(-2.0,.22,0),(-1.8,.3,0),(.6,.33,0),(1.4,.26,-.02),(1.85,.12,-.04),(1.95,.04,-.05)])                     # round hull
-    ringhull(M,-1.15,-.35,.46,8)
+    H=pod(M,[(-2.0,.24,0),(-1.75,.31,0),(-.3,.34,0),(.7,.34,0),(1.25,.3,-.008),(1.62,.22,-.025),(1.86,.13,-.04),(1.97,.055,-.05)])
+    ringhull(M,-1.15,-.35,.5,7)
+    FH.band(M,H,1.5,1.58,ACC);FH.seams(M,H,(1.2,-.05,-1.42,-1.72));FH.band(M,H,.98,1.16,ACC,js=(2,6))
+    FH.worn(M,H,(1.24,1.44,1,4,.9),(-.02,.4,5,8,.92),(.5,.9,0,2,.9),(-1.7,-1.45,3,6,.9))
+    FH.strips(M,H,.25,.9,3);FH.strips(M,H,-1.68,-1.3,2)
+    tube(M,[(0,-.05,1.95),(0,-.05,2.0)],[.05,.03],DARK,1.1,8);FH.lamp(M,(0,-.05,2.0),.028)                     # nose sensor
+    on_hull(M,H,-.36,1.0,.15,.05,LIGHT,.97);on_hull(M,H,-.3,-.02,.09,.075,MID,.95);on_hull(M,H,.78,.94,.11,.056,ACC,.9)   # dorsal deckhouse
+    fh_bridge(M,(0,.33,.42),.95,deck=False)
+    on_hull(M,H,-1.86,-1.4,.14,.03,MID,.95);shieldgen(M,(0,.345,-1.63),.13)
+    WI=[(.42,-1.15),(1.55,-.95),(1.66,.2),(.42,-.3)];RT=[(.42,-1.1),(.88,-1.02),(.88,-.14),(.42,-.34)]
+    BL=[(1.08,.02),(1.6,.18),(1.3,1.95),(1.1,.9)]
     for sx in (1,-1):
-        W=wing(M,sx,[(.4,-1.15),(1.55,-.95),(1.65,.2),(.4,-.25)],0,.07)                                              # broad wing
-        inl(M,W,.07,.12,.45,.15,.85);inl(M,W,.07,.55,.88,.15,.85)
-        S=wing(M,sx,[(1.12,.05),(1.62,.2),(1.22,2.05),(1.02,.5)],.012,.07,LIGHT,.97)                                   # the spear, past the bow
-        plate(M,[(sx*1.17,.054,1.15),(sx*1.32,.054,1.0),(sx*1.24,.054,1.85),(sx*1.18,.054,1.7)],.006,ACC,.95)
-        pod(M,[(.95,.03,.07),(1.1,.075,.07),(1.65,.075,.07),(1.8,.03,.07)],sx*1.22)                                  # torpedo pod on the spear
-        for dx in (-.03,.03):tube(M,[(sx*1.22+dx,.07,1.7),(sx*1.22+dx,.07,1.82)],[.022,.022],DARK,.8,6,cap1=False)
-        pod(M,[(-1.55,.08,-.13),(-1.4,.16,-.13),(-.4,.16,-.13),(-.15,.06,-.13)],sx*.85)                                # engine under the wing root
-        collar(M,-1.75,-1.45,.17,3,sx*.85,-.13);M.vent((sx*.85,-.13,-1.79),.13)
-        for x,z in ((1.0,-.65),(1.38,-.3),(1.32,.55)):pd(M,(sx*x,.035,z),.075)
-        tfin(M,sx*1.5,.035,-.6,.32,.38,.1)
-    fh_bridge(M,(0,.31,.65),.85)
-    shieldgen(M,(0,.33,-1.65),.12)
-    box(M,(0,-.35,.3),(.3,.12,.6),DARK,sh=.8)                                                                    # ventral assault bay
-    collar(M,-2.3,-1.95,.28,4);bell(M,-2.3,.24,.19)
-    for z in (.1,.95):ring(M,(0,0,z),.335,.02,ACC,seg=24,sides=4)
-    lights(M,[(1.22,.08,1.95),(-1.22,.08,1.95),(0,-.02,1.95)],.04)
+        wingslab(M,sx,WI,0,.09,((.94,1.14),(1.3,1.5)),seam=-.6,sq=(1,))
+        FH.wing(M,sx,RT,0,.18,MID,.97,bev=.05);FH.inlay(M,sx,inset(RT,.09),0,.18,LIGHT,.98,t=.008)                     # the shouldered root
+        for z in (-.9,-.72,-.54):FH.inlay(M,sx,[(.5,z),(.8,z+.02),(.8,z+.07),(.5,z+.05)],.006,.18,DARK,1.2,t=.004)
+        nacelle(M,sx*.86,-.2,-1.72,-.12,.2)
+        FH.wing(M,sx,BL,0,.075,bev=.05,tip=1.45)                                                                          # the spear blade
+        FH.inlay(M,sx,cut(inset(BL,.07),1,.45,1.3),0,.075,ACC,.95,t=.008);under(M,sx,inset(BL,.07),0,.075)
+        lance(M,sx,[(-1.22,1.6,0,.03,.03),(-1.02,1.61,0,.085,.085),(.2,1.62,0,.1,.095),(1.5,1.36,0,.075,.07),(2.02,1.27,0,.03,.03),(2.14,1.25,0,.004,.004)],.34)
+        launcher(M,sx*1.3,.075,.62,1.42,.1,.05)                                                                         # torpedo launcher on the spear
+        for x,z in ((1.0,-.62),(1.4,-.28)):pd(M,(sx*x,.059,z),.075)
+        pd(M,(sx*1.3,.036,.38),.075)
+        fin(M,sx,(1.6,.07),[(-.3,0),(-.72,.4),(-.95,.4),(-1.0,0)],cant=12,th=.05,split=.26)
+        fin(M,sx,(1.6,-.07),[(-.5,0),(-.8,-.16),(-.96,-.16),(-1.0,0)],cant=-12,th=.04,split=-.1)
+        FH.lamp(M,(sx*1.25,0,2.14),.022)
+    K=[(-.36,RR(.1,.06,.03,0,-.28)),(-.2,RR(.21,.1,.045,0,-.31)),(1.0,RR(.21,.1,.045,0,-.31)),(1.3,RR(.1,.05,.025,0,-.26))];loft(M,K,rr_role)   # keel
+    bay(M,0,-.412,.02,.86,.16)                                                                                       # ventral assault bay
+    FH.band(M,K,1.02,1.07,ACC,.9,lift=.005)
+    fin(M,1,(0,-.5),[(-1.1,0),(-.95,-.3),(-.62,-.3),(-.4,0)],th=.07,split=-.2)                                       # ventral fin under the ring
+    drive(M,-2.3,-1.92,.3,4,tail=.12)
     return finish(M,3.6,1.0)
 
 # ============================================================== Arbiter: destroyer
 def arbiter():
+    # third pass. Structure: the dorsal arm is a bevelled blade on a thick root, its turret pod a hull of its own; the keel
+    # arm carries a ventral turret pod; the spears are blades with lance hulls; the main gun runs out of the nose between
+    # two rails, through ribbed collars and lit charge rings to a muzzle brake; capacitor tanks along the forward flanks
     M=Mesh(222)
-    pod(M,[(-2.3,.22,0),(-2.1,.32,0),(1.0,.33,0),(1.8,.25,0),(2.15,.15,0)])
-    ringhull(M,-1.3,-.45,.47,8)
-    tube(M,[(0,0,2.1),(0,0,3.05)],[.08,.065],DARK,.95,10,cap0=False,cap1=False)                                   # the main gun out of the nose
-    for z in (2.2,2.55):collar(M,z,z+.2,.14-.03*(z-2.2),3);ring(M,(0,0,z+.27),.1,.016,WIN,seg=16,sides=5)
-    ring(M,(0,0,3.05),.07,.016,ACC,seg=14,sides=4);bore(M,(0,0,3.05),.055)
-    plate(M,[(0,.42,-1.3),(0,.42,-.45),(0,1.45,.55),(0,1.45,.12)],.08,LIGHT,.97)                                    # the tall forward-raked dorsal arm
-    plate(M,[(.044,.75,-.6),(.044,.75,-.35),(.044,1.3,.3),(.044,1.3,.1)],.006,ACC,.95);plate(M,[(-.044,.75,-.6),(-.044,.75,-.35),(-.044,1.3,.3),(-.044,1.3,.1)],.006,ACC,.95)
-    pod(M,[(-.1,.03,1.45),(.05,.08,1.45),(.55,.08,1.45),(.7,.03,1.45)]);pd(M,(0,1.53,.3),.08)
-    plate(M,[(0,-.42,-1.3),(0,-.42,-.5),(0,-.85,-.25),(0,-.85,-.65)],.08,MID,.95)                                    # keel arm
+    H=pod(M,[(-2.3,.24,0),(-2.05,.32,0),(-.3,.34,0),(1.0,.34,0),(1.6,.3,0),(1.95,.24,0),(2.12,.19,0)])
+    ringhull(M,-1.3,-.45,.5,7)
+    FH.band(M,H,1.72,1.8,ACC);FH.seams(M,H,(1.45,.45,-1.55,-2.0));FH.band(M,H,1.05,1.3,ACC,js=(2,6))
+    FH.worn(M,H,(.5,.9,1,4,.9),(-.35,.3,5,8,.92),(1.48,1.68,3,6,.9),(-1.95,-1.6,0,2,.9))
+    FH.strips(M,H,-.25,.35,3);FH.strips(M,H,-2.0,-1.6,2)
+    # the main gun
+    tube(M,[(0,0,2.05),(0,0,3.12)],[.085,.07],DARK,.95,10,cap0=False,cap1=False)
+    tube(M,[(0,0,2.08),(0,0,2.2),(0,0,2.26)],[.2,.2,.15],MID,.95,14);hoop(M,(0,0,2.14),.212,.04,ACC,.95,14)
+    for z0,z1,R in ((2.27,2.5,.15),(2.6,2.78,.125)):
+        tube(M,[(0,0,z0),(0,0,z1)],[R,R],DARK,1.05,14)
+        for k in range(3):hoop(M,(0,0,z0+(z1-z0)*(k+.5)/3),R*1.07,(z1-z0)/3*.45,MID,.95,14)
+        hoop(M,(0,0,z1+.045),R*.78,.022,WIN,1.0,12)
     for sx in (1,-1):
-        W=wing(M,sx,[(.42,-1.3),(1.2,-1.05),(1.35,-.2),(.42,-.5)],0,.06);inl(M,W,.06,.2,.8,.2,.8)
-        S=wing(M,sx,[(1.0,-.4),(1.38,-.25),(1.15,1.6),(.98,.4)],.01,.06,LIGHT,.97)
-        plate(M,[(sx*1.08,.047,.45),(sx*1.22,.047,.3),(sx*1.15,.047,1.35),(sx*1.08,.047,1.2)],.006,ACC,.95)
-        pd(M,(sx*1.12,.04,.9),.07);pd(M,(sx*.95,.03,-.85),.07)
-        pod(M,[(-1.75,.07,-.12),(-1.6,.14,-.12),(-.6,.14,-.12),(-.4,.05,-.12)],sx*.8)
-        collar(M,-1.95,-1.65,.15,3,sx*.8,-.12);M.vent((sx*.8,-.12,-1.99),.11)
-        for z0,z1 in ((-.2,.5),(1.1,1.7)):sidewin(M,sx*.33,.05,z0,z1)
-    fh_bridge(M,(0,.31,-1.85),.9)
-    shieldgen(M,(0,-.33,.6),.12,up=False)
-    collar(M,-2.65,-2.25,.3,4);bell(M,-2.65,.26,.2)
-    for z in (.2,1.3):ring(M,(0,0,z),.335,.02,ACC,seg=24,sides=4)
+        box(M,(sx*.135,0,2.6),(.035,.07,.9),LIGHT,(1,.6),.95);box(M,(sx*.155,0,2.5),(.012,.03,.5),ACC,sh=.95)      # rails
+    tube(M,[(0,0,2.96),(0,0,3.0),(0,0,3.1),(0,0,3.14)],[.075,.105,.105,.08],MID,.95,10,cap0=True,cap1=False)       # muzzle brake
+    hoop(M,(0,0,3.05),.11,.03,ACC,.95,10);bore(M,(0,0,3.14),.066)
+    # the dorsal arm and the keel arm
+    fin(M,1,(0,.42),[(-1.3,0),(-.45,0),(.6,1.05),(.1,1.05)],th=.1,bev=.05)
+    fin(M,1,(0,.42),[(-1.26,0),(-.5,0),(-.16,.34),(-.92,.34)],th=.2,bev=.05,role=MID)
+    for sx in (1,-1):
+        P=[(sx*.054,.42+h,z) for z,h in ((-.78,.42),(-.48,.42),(.2,.95),(.02,.95))];plate(M,P,.008,ACC,.95)
+        P=[(sx*.052,.42+h,z) for z,h in ((-.2,.42),(-.17,.42),(.38,.97),(.35,.97))];plate(M,P,.006,DARK,1.2)
+    T=pod(M,[(-.12,.04,0),(.02,.1,0),(.62,.105,0),(.86,.07,-.01),(.98,.02,-.02)],0,1.5);FH.band(M,T,.66,.72,ACC,.95)
+    pd(M,(0,1.6,.3),.08);FH.lamp(M,(0,1.48,.98),.022)
+    for sx in (1,-1):tube(M,[(sx*.085,1.47,.5),(sx*.085,1.47,1.08)],[.016,.013],DARK,1.0,5)                           # the pod's light guns
+    fin(M,1,(0,-.42),[(-1.3,0),(-.5,0),(-.15,-.46),(-.7,-.46)],th=.09,bev=.045,role=MID)
+    T=pod(M,[(-.95,.04,0),(-.82,.09,0),(-.25,.095,0),(-.02,.06,.01),(.08,.02,.015)],0,-.9);FH.band(M,T,-.2,-.14,ACC,.95)
+    pd(M,(0,-.995,-.5),.075,up=False)
+    WI=[(.42,-1.3),(1.2,-1.05),(1.38,-.2),(.42,-.5)];RT=[(.42,-1.25),(.82,-1.14),(.82,-.33),(.42,-.52)]
+    BL=[(.98,-.4),(1.36,-.26),(1.17,1.6),(.98,.6)]
+    for sx in (1,-1):
+        wingslab(M,sx,WI,0,.085,((.88,1.2),),seam=-.72,sq=(1,))
+        FH.wing(M,sx,RT,0,.17,MID,.97,bev=.05);FH.inlay(M,sx,inset(RT,.09),0,.17,LIGHT,.98,t=.008)
+        for z in (-1.02,-.86,-.7):FH.inlay(M,sx,[(.5,z),(.74,z+.02),(.74,z+.07),(.5,z+.05)],.006,.17,DARK,1.2,t=.004)
+        nacelle(M,sx*.8,-.19,-1.9,-.36,.185)
+        FH.wing(M,sx,BL,0,.07,bev=.045,tip=1.15)
+        FH.inlay(M,sx,cut(inset(BL,.06),1,.2,1.0),0,.07,ACC,.95,t=.008);under(M,sx,inset(BL,.06),0,.07)
+        lance(M,sx,[(-1.3,1.25,0,.03,.03),(-1.1,1.26,0,.075,.08),(-.25,1.36,0,.09,.09),(1.2,1.2,0,.065,.065),(1.68,1.15,0,.028,.028),(1.8,1.135,0,.004,.004)],.32)
+        pd(M,(sx*.95,.057,-.86),.072);pd(M,(sx*1.14,.034,.5),.072)
+        fin(M,sx,(1.3,-.07),[(-.5,0),(-.78,-.2),(-1.0,-.2),(-1.08,0)],cant=-10,th=.04,split=-.12)
+        tank(M,sx*.33,-.1,.5,1.45,.1)
+        FH.lamp(M,(sx*1.135,0,1.8),.02)
+    fh_bridge(M,(0,loft_top(H,-1.8)-.035,-1.72),.92)
+    shieldgen(M,(0,-.3,.75),.13,up=False)
+    K=[(.2,RR(.08,.05,.025,0,-.27)),(.38,RR(.17,.08,.035,0,-.3)),(1.5,RR(.15,.08,.035,0,-.3)),(1.75,RR(.07,.04,.02,0,-.24))];loft(M,K,rr_role)   # forward keel
+    FH.band(M,K,1.38,1.43,ACC,.9,lift=.005)
+    drive(M,-2.65,-2.22,.31,4,tail=.12)
     return finish(M,4.1,1.0)
 
 # ============================================================== Homestead: carrier
 def homestead():
+    # third pass. Structure: each side hull is three parts, not one box: a hangar block forward (a framed launch mouth, a
+    # door in its flank, the spear blade and its lance outboard), a ribbed waist drum, and an engine block aft under the
+    # canted fin; the bridge is an island tower beside the deck on the starboard wing plate (it stood on the deck), a
+    # shield-generator block opposite it to port; the wing plates are layered and carry two spars; a keel hull and a
+    # ventral bay under the wedge; the deck has coamings, guide lights and four spots, and is clear from above
     M=Mesh(223)
     H=[(-2.0,RR(.85,.3,.14)),(-1.7,RR(.9,.34,.15)),(.6,RR(.62,.3,.13)),(1.9,RR(.3,.18,.08,0,-.04)),(2.2,RR(.18,.1,.05,0,-.05))]
     loft(M,H,rr_role)                                                                                             # the wedge
+    FH.band(M,H,1.72,1.8,ACC,.95);FH.seams(M,H,(1.3,.72,-1.72));windows(M,0,.24,-.03,2.205)
+    dy=lambda z:.345+(.305-.345)*(z+1.55)/2.1
     plate(M,[(-.7,.345,-1.55),(.7,.345,-1.55),(.5,.305,.55),(-.5,.305,.55)],.012,MID,.95)                         # flight deck
-    spots(M,[(-.3,-1.1),(.3,-1.1),(0,.15)],.13,.32)
-    for x in (-.3,.3):plate(M,[(x-.012,.354,-1.5),(x+.012,.354,-1.5),(x+.012,.316,.45),(x-.012,.316,.45)],.003,WIN,.9)
-    windows(M,0,.26,.02,2.08)
+    for x,z in ((-.32,-1.15),(.32,-1.15),(-.28,-.3),(.28,-.3)):spots(M,[(x,z)],.13,dy(z)-.002)
     for sx in (1,-1):
-        x=sx*1.38;Hs=[(-2.35,RR(.24,.22,.1,x)),(-2.1,RR(.3,.28,.12,x)),(1.5,RR(.3,.28,.12,x)),(1.85,RR(.26,.24,.11,x,-.01))]
-        loft(M,Hs,rr_role)                                                                                        # side hull: hangar forward, engine aft
-        mouth(M,(x,-.01,1.85),.36,.26)
-        band(M,1.55,1.62,.3,.28,.12,x);band(M,-.2,-.12,.3,.28,.12,x)
-        collar(M,-2.7,-2.3,.26,4,x);bell(M,-2.7,.22,.17,0,x)
-        tfin(M,x,.27,-1.4,.55,.7,sx*.0+.18)
-        W=wing(M,sx,[(.6,-1.75),(1.1,-1.75),(1.1,.9),(.6,.4)],-.02,.08);inl(M,W,.08,.15,.85,.12,.5);inl(M,W,.08,.15,.85,.58,.9)
-        S=wing(M,sx,[(1.6,.6),(1.82,.85),(1.72,2.35),(1.6,1.8)],0,.06,LIGHT,.97)                                     # a spear blade off the hangar's outer flank
-        plate(M,[(sx*1.67,.034,1.6),(sx*1.75,.034,1.6),(sx*1.72,.034,2.2),(sx*1.66,.034,1.95)],.006,ACC,.95)
-        for z in (-1.3,-.35,.6):pd(M,(x,.28,z),.075)
-        for z0,z1 in ((-1.8,-.6),(.0,1.2)):sidewin(M,x+sx*.303,.08,z0,z1)
-    fh_bridge(M,(.42,.33,-1.05),1.05)
-    shieldgen(M,(-.45,.34,-1.6),.15)
-    for x in (-.4,.4):collar(M,-2.35,-1.95,.2,3,x,0);bell(M,-2.35,.17,.14,0,x)
-    lights(M,[(1.38,.2,1.9),(-1.38,.2,1.9),(0,.06,2.2)],.04)
+        plate(M,[(sx*.7,.357,-1.55),(sx*.745,.357,-1.55),(sx*.545,.317,.55),(sx*.5,.317,.55)],.02,LIGHT,1.03)       # coamings
+        plate(M,[(sx*.6-.008,.354,-1.5),(sx*.6+.008,.354,-1.5),(sx*.44+.008,.316,.45),(sx*.44-.008,.316,.45)],.003,WIN,.9)   # guide lights
+    plate(M,[(-.7,.353,-1.57),(.7,.353,-1.57),(.7,.353,-1.53),(-.7,.353,-1.53)],.012,ACC,.95)                     # threshold bars
+    plate(M,[(-.5,.313,.53),(.5,.313,.53),(.5,.312,.57),(-.5,.312,.57)],.012,ACC,.95)
+    for z in (-.75,.1):plate(M,[(-.012,dy(z-.12)+.008,z-.12),(.012,dy(z-.12)+.008,z-.12),(.012,dy(z+.12)+.008,z+.12),(-.012,dy(z+.12)+.008,z+.12)],.003,ACC,.95)
+    on_hull(M,H,.68,1.25,.2,.03,LIGHT,1.0);on_hull(M,H,.8,1.12,.12,.036,DARK,.8)                                   # the bow: an elevator hatch
+    on_hull(M,H,-1.96,-1.6,.5,.035,LIGHT,.98)
+    for x in (-.25,0,.25):box(M,(x,.385,-1.78),(.17,.03,.22),DARK,(.9,.9),1.15)                                    # exhaust grilles aft of the deck
+    for sx in (1,-1):
+        P=[(sx*(loft_side(H,z,y)+.004),y,z) for z,y in ((-1.5,-.02),(-.2,-.02),(-.2,.1),(-1.5,.1))];plate(M,P,.008,ACC,.95)
+        sidewin(M,sx*(loft_side(H,1.0,.02)+.004),.02,.7,1.3)
+    K=[(-1.9,RR(.4,.1,.05,0,-.3)),(-1.6,RR(.52,.14,.06,0,-.32)),(.4,RR(.36,.13,.06,0,-.31)),(1.5,RR(.14,.07,.03,0,-.2))];loft(M,K,rr_role)   # keel hull
+    bay(M,0,-.462,-1.3,-.3,.3);FH.band(M,K,.2,.26,ACC,.9,lift=.005)
+    for x in (-.4,.4):drive(M,-2.32,-1.95,.21,3,x,0,tail=.1)
+    box(M,(0,0,-2.02),(.3,.3,.06),DARK,sh=1.1);box(M,(0,.0,-2.05),(.2,.06,.04),ACC,sh=.9)                           # stern hatch between the drives
+    WP=[(.55,-1.8),(1.2,-1.8),(1.2,1.0),(.55,.45)]
+    BL=[(1.66,.3),(1.95,.75),(1.85,2.4),(1.66,1.8)]
+    for sx in (1,-1):
+        x=sx*1.38
+        Hs=[(-2.32,RR(.2,.2,.1,x)),(-2.08,RR(.3,.29,.14,x)),(-.82,RR(.3,.29,.14,x)),(-.68,RR(.2,.2,.09,x)),(.08,RR(.2,.2,.09,x)),(.24,RR(.33,.3,.1,x)),(1.74,RR(.33,.3,.1,x)),(1.92,RR(.3,.27,.1,x,-.01))]
+        loft(M,Hs,rr_role)                                                                                        # side hull: hangar block, waist, engine block
+        mouth(M,(x,-.01,1.95),.46,.34,d=.3)
+        loft(M,[(1.86,RR(.31,.28,.1,x,-.01)),(1.97,RR(.285,.255,.09,x,-.01))],(LIGHT,.92),cap0=False,cap1=False)    # the mouth's frame
+        FH.band(M,Hs,1.62,1.7,ACC,.95);FH.band(M,Hs,.3,.35,ACC,.95);FH.seams(M,Hs,(1.0,-1.45))
+        on_hull(M,Hs,.5,1.5,.2,.022,LIGHT,1.03,dx=x);on_hull(M,Hs,-1.95,-.95,.17,.022,LIGHT,1.03,dx=x)
+        tube(M,[(x,0,-.7),(x,0,.1)],[.25,.25],DARK,1.05,16,cap0=False,cap1=False)                                 # the ribbed waist
+        for k in range(5):hoop(M,(x,0,-.62+.16*k),.262,.07,MID,.95,16)
+        for z in (-.69,.09):hoop(M,(x,0,z),.275,.04,ACC,.95,16)
+        drive(M,-2.68,-2.28,.27,4,x,0,tail=.12)
+        fin(M,sx,(1.38,.27),[(-1.12,0),(-1.6,.66),(-1.98,.66),(-2.06,0)],cant=15,th=.06,split=.46)
+        loft(M,[(-2.02,RR(.06,.04,.02,x,.3)),(-1.9,RR(.09,.07,.03,x,.31)),(-1.3,RR(.09,.07,.03,x,.31)),(-1.08,RR(.05,.03,.015,x,.29))],rr_role)   # fin root
+        fin(M,sx,(1.38,-.27),[(-1.3,0),(-1.6,-.2),(-1.9,-.2),(-2.02,0)],cant=-15,th=.05,split=-.12)
+        wingslab(M,sx,WP,-.02,.09,((.7,.8),(.98,1.08)),d=.06,sq=(1,),seam=-.55)
+        for z in (-1.45,.2):box(M,(sx*.88,-.02,z),(.66,.15,.14),LIGHT,sh=.95);box(M,(sx*.88,-.02,z),(.2,.165,.155),ACC,sh=.95)      # spars
+        FH.wing(M,sx,BL,0,.08,bev=.05,tip=1.85)                                                                   # a spear blade off the hangar's outer flank
+        FH.inlay(M,sx,cut(inset(BL,.06),1,.9,1.6),0,.08,ACC,.95,t=.008);under(M,sx,inset(BL,.06),0,.08)
+        lance(M,sx,[(.35,1.7,0,.03,.04),(.75,1.93,0,.07,.075),(1.9,1.87,0,.055,.06),(2.42,1.84,0,.025,.025),(2.54,1.835,0,.004,.004)],.32)
+        for z in (-.98,.52,1.42):pd(M,(x,loft_top(Hs,z,x)+(.02 if z>0 else .0),z),.075)
+        fx=lambda z,y:sx*(loft_side([(a,[(p-x,q) for p,q in P]) for a,P in Hs],z,y)+.004)+x
+        P=[(fx(z,y),y,z) for z,y in ((.55,-.12),(1.45,-.12),(1.45,.12),(.55,.12))];plate(M,P,.008,ACC,.95)        # the hangar's flank door
+        P=[(fx(z,y)+sx*.004,y,z) for z,y in ((.6,-.09),(1.4,-.09),(1.4,.09),(.6,.09))];plate(M,P,.008,DARK,1.1)
+        sidewin(M,fx(-1.4,.1),.1,-1.9,-1.0)
+        plate(M,[(x-.14,-.305,.4),(x+.14,-.305,.4),(x+.14,-.305,1.6),(x-.14,-.305,1.6)],.014,DARK,1.1)             # belly plates
+        plate(M,[(x-.12,-.295,-1.95),(x+.12,-.295,-1.95),(x+.12,-.295,-.95),(x-.12,-.295,-.95)],.014,DARK,1.1)
+        FH.lamp(M,(sx*1.835,0,2.54),.022)
+    # the island: a tower beside the deck on the starboard wing plate; a shield-generator block opposite it to port
+    I=[(-1.5,RR(.12,.1,.04,.95,.14)),(-1.36,RR(.21,.17,.06,.95,.19)),(-.42,RR(.21,.17,.06,.95,.19)),(-.2,RR(.12,.08,.04,.95,.12))];loft(M,I,rr_role)
+    FH.band(M,I,-.52,-.46,ACC,.95);sidewin(M,.95-.213,.24,-1.2,-.6)
+    fh_bridge(M,(.96,.3,-.82),.85,deck=False)
+    I=[(-1.3,RR(.12,.1,.04,-.95,.14)),(-1.18,RR(.2,.17,.06,-.95,.19)),(-.62,RR(.2,.17,.06,-.95,.19)),(-.46,RR(.12,.08,.04,-.95,.12))];loft(M,I,rr_role)
+    FH.band(M,I,-.72,-.67,ACC,.95);shieldgen(M,(-.95,.365,-.92),.16)
     return finish(M,4.6,1.0)
 
 FREEHOLD_CAP=[('Marshal','Escort',marshal,'Shrike'),('Arbiter','Destroyer',arbiter,'Peregrine'),('Homestead','Carrier',homestead,'Sovereign')]
