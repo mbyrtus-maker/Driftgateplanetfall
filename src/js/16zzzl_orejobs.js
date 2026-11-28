@@ -65,7 +65,7 @@ function riftNearTxt(from){const L=riftNear(from,3);return L.length?L.map(x=>`${
 // still counts first; the miner delivers what is still wanted when it arrives.
 OREQ.aiAge=480;
 {const o=indBoardOre;indBoardOre=function(I){const best=o.apply(this,arguments);if(best)return best;try{if(!S.oreq)return null;let b=null;
-    for(const j of S.oreq){if(j.ind||j.got>=j.n||S.T-j.T0<OREQ.aiAge||!ceAlive(j.m)||S.T>j.until-600)continue;const R=S.stations[j.to];if(!R)continue;if(FAC_IDS.includes(R.owner)&&(I.stand[R.owner]||0)<=STAND.dock)continue;
+    for(const j of S.oreq){if(j.ind||j.taker||j.got>=j.n||S.T-j.T0<OREQ.aiAge||!ceAlive(j.m)||S.T>j.until-600)continue;const R=S.stations[j.to];if(!R)continue;if(FAC_IDS.includes(R.owner)&&(I.stand[R.owner]||0)<=STAND.dock)continue;
       const at=indMineSys(I,j.ore);if(!at)continue;const rw=j.unit*(j.n-j.got);if(!b||rw>b.rw)b={j,at,rw}}
     if(!b)return null;return{c:{id:'oq'+b.j.id,item:b.j.ore,reward:b.rw,set ind(v){b.j.ind=v}},at:b.at}}catch(e){console.error(e);return null}}}
 {const o=indMineDone;indMineDone=function(I){const r=I.run;if(r&&typeof r.c==='string'&&r.c.startsWith('oq')){const j=oreqAll().find(x=>'oq'+x.id===r.c);
