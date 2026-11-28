@@ -58,3 +58,18 @@ function devSquads(side,ns,n,types){ns=clamp(Math.round(+ns||1),1,6);let last=''
 {const o=hostRecv;hostRecv=function(L,m){try{if(m&&m.t==='dev'&&(m.k==='ecaps'||m.k==='squads')){const c=MP.cl[L.peer],pid=c&&c.pid;if(!pid)return;if($('dev').hidden){netMsg(pid,'flash','Developer tools are off: the host has to open the developer panel (Ctrl+Alt+D) first.');return}
     const sd=String(m.side||'');if(!(FACTIONS[sd]||sd==='pirate'||sd==='brood'))return;
     netMsg(pid,'flash',runAs(pid,()=>m.k==='ecaps'?devEnemyCaps(sd,String(m.kind||'carrier'),+m.n):devSquads(sd,+m.ns,+m.n,Array.isArray(m.types)?m.types.map(String).slice(0,8):[])));return}}catch(e){console.error(e)}return o.apply(this,arguments)}}
+// ---- (user, 28 Nov 2026) "Opening the menu should not add credits. Why don't the unbound have their special carrier?"
+// Ctrl+Alt+D only toggles the panel now (09_input). The old dev rule "The Unbound have no carriers" predates the Ravager,
+// which the Unbound build with makeCarrier: the capital type list now follows the side. Powers: Carrier, Escort, Destroyer;
+// the Unbound: the Ravager (they build no sloops); the Brood: Hive Ship, Gullet (their destroyer), Prowler (their escort).
+function devCapKinds(side){if(side==='pirate')return[['carrier','Ravager']];if(side==='brood')return[['carrier','Hive Ship'],['destroyer','Gullet'],['escort','Prowler']];return[['carrier','Carrier'],['escort','Escort'],['destroyer','Destroyer']]}
+function devCapUI(){const s=$('devSide'),k=$('devCapK');if(!s||!k)return;const cur=k.value,L=devCapKinds(s.value);k.innerHTML=L.map(([v,n])=>`<option value="${v}"${v===cur?' selected':''}>${esc(n)}</option>`).join('');if(!s._capw){s._capw=1;s.addEventListener('change',devCapUI)}}
+{const o=devEnemyUI;devEnemyUI=function(){const r=o.apply(this,arguments);try{devCapUI()}catch(e){}return r}}
+function devEnemyCap(side,kind){if(!W||!W.player)return'Not in a system.';if(!FACTIONS[side]&&side!=='brood'&&side!=='pirate')return'Pick an enemy side.';if(kind==='levi'){side='brood';kind='carrier'}
+  if(!devCapKinds(side).some(([v])=>v===kind))return side==='pirate'?'The Unbound sail only the Ravager.':'That side has no such capital.';
+  const p=W.player,mk=kind==='escort'?makeEscort:kind==='destroyer'?makeDestroyer:makeCarrier;let t;devLedger(()=>{t=mk(side,W.sid,{})});const e=W.ents.find(x=>x.alive&&x.tok===t);
+  if(e){qRot(p.q,0,0,1,_f);const d=2600;e.x=p.x+_f.x*d;e.y=p.y+_f.y*d+120;e.z=p.z+_f.z*d;e.vx=e.vy=e.vz=0;faceInstant(e,p.x-e.x,p.y-e.y,p.z-e.z);for(const k of e.flights||[]){const o=rdir();k.x=e.x+o.x*170;k.y=e.y+o.y*170;k.z=e.z+o.z*170}fxWarp(e,sideCol(side));frigArriveFx(e)}
+  const nm=side==='brood'?'Brood':side==='pirate'?'Unbound':FACTIONS[side].short;return`${nm} ${side==='brood'?broodCap(t):capName(t)} ${t.name} jumped in 2.6 km ahead.`}
+devEnemyCaps=function(side,kind,n){n=clamp(Math.round(+n||1),1,6);let last='',made=0;
+  for(let i=0;i<n;i++){const n0=W&&W.ents?W.ents.length:0;last=devEnemyCap(side,kind);const e=W&&W.ents&&W.ents.slice(n0).find(x=>x.alive&&x.tok);if(!e)break;made++;devSide(e,i,n)}
+  return made>1?`${made} capital ships jumped in 2.6 km ahead.`:last}

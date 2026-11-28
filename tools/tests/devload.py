@@ -29,8 +29,10 @@ async def main():
       print('list',f,await ev(f"(()=>{{$('devFac').value='{f}';devShips();const v=[...$('devShip').options].map(o=>o.value);return ['gunboat','scout','wraith'].filter(k=>!v.includes(k)).join(',')||'all three'}})()"))
     c0=await ev("S.player.credits");await ev("(()=>{devDo('cr');return 1})()");print('credits +',await ev("S.player.credits")-c0,await ev(LED))
     print('types',await ev("[...document.querySelectorAll('#devTypes input')].map(x=>x.value).join(',')"))
-    for sd,kind,n in [('varkesh','carrier',3),('ostrova','escort',2),('brood','levi',2)]:
-      print('caps',sd,kind,n,await ev(f"(()=>{{const a=S.frigates.length;$('devSide').value='{sd}';$('devCapK').value='{kind}';$('devCapN').value={n};devDo('ecaps');return $('devMsg').textContent+' | +'+(S.frigates.length-a)}})()"),await ev(LED))
+    c0=await ev("S.player.credits");await pg.keyboard.press('Control+Alt+KeyD');await pg.keyboard.press('Control+Alt+KeyD');print('toggle adds',await ev("S.player.credits")-c0,'open',await ev("!$('dev').hidden"))
+    for sd in ['varkesh','pirate','brood']:print('kinds',sd,await ev(f"(()=>{{$('devSide').value='{sd}';$('devSide').dispatchEvent(new Event('change'));return [...$('devCapK').options].map(o=>o.textContent).join(',')}})()"))
+    for sd,kind,n in [('varkesh','carrier',3),('ostrova','escort',2),('halcyon','destroyer',2),('pirate','carrier',1),('pirate','escort',1),('brood','carrier',2),('brood','destroyer',1),('brood','escort',1)]:
+      print('caps',sd,kind,n,await ev(f"(()=>{{const a=S.frigates.length;$('devSide').value='{sd}';$('devCapK').innerHTML='<option value=\\'{kind}\\'>x</option>';$('devCapN').value={n};devDo('ecaps');return $('devMsg').textContent+' | +'+(S.frigates.length-a)}})()"),await ev(LED))
     print('squads',await ev("(()=>{const a=W.ents.length;$('devSide').value='pirate';$('devSq').value=3;$('devN').value=5;document.querySelectorAll('#devTypes input').forEach(x=>x.checked=['heavy','wraith','scout2'].includes(x.value));devDo('squads');const nw=W.ents.slice(a);return $('devMsg').textContent+' | +'+nw.length+' '+[...new Set(nw.map(e=>e.cls))].join(',')})()"),await ev(LED))
     print('brood squad',await ev("(()=>{const a=W.ents.length;$('devSide').value='brood';$('devSq').value=2;$('devN').value=3;devDo('squads');const nw=W.ents.slice(a);return $('devMsg').textContent+' | +'+nw.length+' '+[...new Set(nw.map(e=>e.cls))].join(',')})()"),await ev(LED))
     await pg.wait_for_timeout(1500)
