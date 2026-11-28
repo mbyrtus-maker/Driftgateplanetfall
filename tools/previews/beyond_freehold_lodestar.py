@@ -68,4 +68,65 @@ def lodestar():
     M.focus=(focus-cc)*kk
     return M
 
-FREEHOLD_SIG=[('Lodestar','Signature bomber',lodestar)]
+
+
+def E(rx,ry,dy=0.0,n=16):return [(math.cos(a)*rx,math.sin(a)*ry*(1 if math.sin(a)>0 else .75)+dy) for a in np.linspace(0,2*PI,n,endpoint=False)]
+def finish_focus(M,focus,L):
+    Pts=np.array(M.T,float).reshape(-1,3);lo,hi=Pts.min(0),Pts.max(0);cc=(lo+hi)/2;kk=L/(hi[2]-lo[2])
+    M.xf(lambda Q:(Q-cc)*kk)
+    for e in M.eng:e[1]*=kk
+    M.focus=(np.array(focus,float)-cc)*kk;return M
+def tfin(M,x,y,z,h,l,lean):
+    sx=1 if x>=0 else -1
+    plate(M,[(x,y,z),(x+sx*lean,y+h,z-l*.5),(x+sx*lean,y+h,z-l*.8),(x,y,z-l)],.03,LIGHT,.95)
+    plate(M,[(x+sx*lean*.75,y+h*.75,z-l*.38),(x+sx*lean,y+h,z-l*.5),(x+sx*lean,y+h,z-l*.8),(x+sx*lean*.75,y+h*.75,z-l*.84)],.034,ACC,.95)
+
+# ------------------------------------------------------------------ option B, the Harrow: a flat wedge flying-wing, its emitter array along the leading edges
+def harrow():
+    M=Mesh(232)
+    w=lambda z:1.05-(z+.6)*.6                                                                                     # the wedge's half-width along z
+    H=[(-1.0,E(.95,.1)),(-.6,E(1.05,.15)),(.2,E(w(.2),.17)),(.75,E(w(.75),.13,-.01)),(1.05,E(.06,.05,-.02))]
+    from beyond_hulls import on_hull
+    loft(M,H,lambda i,j:(LIGHT,1.0) if 0<j<8 else (MID,.9))
+    canopy(M,(0,.16,.4),.11,(.9,.7,1.8))
+    for dx in (.38,-.38):
+        for z in (-.5,-.25):on_hull(M,H,z-.08,z+.08,.16,.006,ACC,.92,dx=dx)                                      # company panels on the wing's top
+    on_hull(M,H,-.85,.15,.025,.008,ACC,.9)                                                                          # spine stripe
+    focus=np.array([0,0,2.2])
+    for sx in (1,-1):
+        for z in (.3,-.25):
+            x=w(z)*.96;tip=np.array([sx*(x+.06),0,z+.18])
+            tube(M,[(sx*x*.9,0,z-.08),(sx*(x+.02),0,z+.06)],[.05,.04],MID,.9,8)                                  # pylon off the leading edge
+            emitter(M,tip,focus,.055)
+        x=sx*.72;collar(M,-1.2,-.88,.11,3,x);tube(M,[(x,0,-.9),(x,0,-.55)],[.11,.09],MID,.95,14);M.vent((x,0,-1.24),.09)
+        tfin(M,x,.1,-.62,.34,.46,.1)
+    tube(M,[(0,-.08,.7),(0,-.1,.95)],[.05,.04],MID,.9,8);emitter(M,(0,-.1,1.08),focus,.04)                        # chin emitter
+    collar(M,-1.12,-.9,.12,3);M.vent((0,0,-1.16),.09)
+    seat(M,(0,loft_top_(H,-.55)+.015,-.55),.1)
+    return finish_focus(M,focus,2.8)
+def loft_top_(H,z):
+    from beyond_hulls import loft_top;return loft_top(H,z)
+
+# ------------------------------------------------------------------ option C, the Vise: a ringed pod held in two claw booms that arc out and curl in ahead of the nose
+def vise():
+    M=Mesh(233)
+    H=[(-1.0,C(.11)),(-.9,C(.17)),(.3,C(.19)),(.75,C(.15,-.01)),(1.0,C(.07,-.02)),(1.1,C(.02,-.03))]
+    loft(M,H,c_role);canopy(M,(0,.16,.5),.11,(.85,.75,1.8))
+    collar(M,-.55,-.05,.27,6);ring(M,(0,0,-.3),.28,.006,WIN,seg=28,sides=4)                                   # the great ribbed ring amidships
+    collar(M,-1.05,-.85,.17,3);M.vent((0,0,-1.09),.12)
+    seat(M,(0,.285,-.3),.09)
+    focus=np.array([0,0,2.05])
+    for sx in (1,-1):
+        pts=[];rads=[]
+        for k in range(15):
+            t=k/14;a=-.25+t*(PI*.78)                                                                              # the claw: an arc out from the ring and back in
+            pts.append((sx*(.26+.62*math.sin(min(a+.25,PI*.78))*(1-.55*t*t)),0,-.3+1.75*t));rads.append((.09*(1-.4*t)+.025,.14*(1-.45*t)+.03))
+        M.tube(pts,rads,8,lambda i,j,n,p:(LIGHT,.97),cap0=True,cap1=True)
+        for k in (2,6,11):M.tube([pts[k],pts[k+1]],[(rads[k][0]*1.1,rads[k][1]*1.1)]*2,8,lambda i,j,n,p:(ACC,.95),cap0=False,cap1=False)   # company bands round the claw
+        for k in (4,9):
+            q=np.array(pts[k]);tip=q+np.array([-sx*.12,0,.02]);emitter(M,tip,focus,.05)                         # emitters on the claw's inner face
+        q=np.array(pts[13]);emitter(M,q+np.array([-sx*.06,0,.07]),focus,.04)                                    # and at its tip
+        tube(M,[(sx*.26,-.14,-.95),(sx*.26,-.14,-.25)],[.075,.075],MID,.95,12);collar(M,-1.05,-.9,.085,2,sx*.26,-.14);M.vent((sx*.26,-.14,-1.09),.065)
+    return finish_focus(M,focus,2.8)
+
+FREEHOLD_SIG=[('Lodestar','A · star of emitter arms',lodestar),('Harrow','B · leading-edge array',harrow),('Vise','C · claw booms',vise)]
