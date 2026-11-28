@@ -4383,3 +4383,10 @@ The drive flares follow the recorded nozzles (`ex`), each sized by its nozzle, s
   player faction is still to be built).
 - **Declaring a faction** (decided 28 Nov 2026): the founder chooses the faction's brand trait for its hulls as part of
   declaring, and every ship of the faction changes to the Freehold designs.
+- **Joining a player's declared faction** (built 28 Nov 2026, `16zzzzzo_facjoin.js`): a pilot who isn't sworn to a power or
+  the Unbound, doesn't lead a faction and isn't barred applies from the Allegiance tab; the founder accepts or turns it down
+  (applications last 30 minutes). A member (`P.fmem`) joins as a Recruit, its actions move the faction's standing at 35%,
+  the faction's enemies are its enemies, and it can't declare, take a power's flag or declare for the Unbound until it
+  leaves. The founder can remove a member, or remove and bar; a member can leave and apply again at any time; a faction
+  that falls or is dissolved frees its members. Rank ladder on the roster: Recruit, Pilot, Officer, Commander, Founder
+  (what each may do comes with the war room and the AI overseer).
