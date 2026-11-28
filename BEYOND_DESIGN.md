@@ -4359,3 +4359,21 @@ The user, after flying every hull from the chase camera: "Its just the varkesh, 
 - **Bulwark:** each hold has a main drive low and a small one over it (two equal drives), a ribbed reactor column out of the body's stern with a glowing core, kinked braces from it to the holds.
 - **Bombard:** the cannon's ribbed breech out of the aft section between the drives, heat sinks over each drive, twin kinked tail fins with amber tips.
 The drive flares follow the recorded nozzles (`ex`), each sized by its nozzle, so a main drive burns larger than the small ones beside it.
+
+## The Freehold line and player-faction production (decided 28 Nov 2026)
+
+- **Freehold hulls** (previews in `tools/previews/beyond_freehold*.py`, sheets `beyond_freehold*.png`): a declared player
+  faction's own design line. Fighters Quill, Spur, Warden; scouts Outrider, Pathfinder; bombers Ram, Breaker; miners Spade,
+  Quarry, Bedrock; haulers Packet, Drover, Caravan; capitals Marshal (escort), Arbiter (destroyer), Homestead (carrier);
+  signature bomber Lodestar (five arm emitters whose beams meet at a focus ahead and merge into one heavy beam, its
+  "torpedo": near torpedo damage, no torpedoes carried, the ship can barely turn while it fires). Panels in the founder's
+  company colour.
+- **Stats:** each Freehold hull has the standard stats of its class plus the founding company's brand trait.
+- **Weapons:** any Freehold hull that would start with a gun starts with a laser instead.
+- **A company pays its pilots** (crews' wages, as now). **A declared faction works like the AI powers:** its ships are
+  kits drawn from its stores at its tier, with no wages, garrisons on its sites and strike groups mustered from its stores.
+- **Option C:** automatic garrisons like the powers', plus a war room where you order strikes (how many, which classes,
+  which target) and set standing orders (defend these systems, raid this power). It keeps running while you are away.
+- **Officers:** every officer of the company can use the war room. To build: ranks, and ways to promote, demote, kick,
+  ban and lower the standing of members.
+- **AI overseer:** you can appoint one. It takes over running the company or faction, including while you are out flying.
