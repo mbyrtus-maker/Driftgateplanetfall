@@ -4,7 +4,7 @@
 # Ostrova diamond, the Freehold fighters round): its flat faces carry the company-colour panels and the hatches. Kept from the
 # Freehold language: ribbed drive collars, bubble canopies, forward-reaching arms and blades, company-colour (ACC) panels.
 #   Miners: Spade, a fork (two arms, the lens between them); Quarry, a scoop jaw; Bedrock, a drill between two prongs.
-#   Haulers: Packet, an integral hold; Drover and Caravan, sky-cranes carrying one and three containers clamped under a spine.
+#   Haulers: sky-cranes, a spine with a bridge head and containers clamped under it: Packet and Drover one, Caravan three.
 # Work-ship conventions as in beyond_work.py: girth 1.12, mining heads by lens_head (recorded), charge launchers, a gun or two.
 import math
 import numpy as np
@@ -54,6 +54,10 @@ def fin(M,x,y,z,h,l,lean=.1):
     sx=1 if x>=0 else -1
     plate(M,[(x,y,z),(x+sx*lean,y+h,z-l*.55),(x+sx*lean,y+h,z-l*.85),(x,y,z-l)],.025,LIGHT,.95)
     plate(M,[(x+sx*lean*.75,y+h*.75,z-l*.42),(x+sx*lean,y+h,z-l*.55),(x+sx*lean,y+h,z-l*.85),(x+sx*lean*.75,y+h*.75,z-l*.87)],.029,ACC,.95)
+def bridge(M,B,c,r,sq):
+    # (28 Nov 2026, the user: fix the cockpits) a bridge hump rising out of the hull top aft and running down to the bow, with
+    # a wraparound windscreen set into its front slope and a company stripe along its spine (it was a box with a dome on it)
+    loft(M,B,rr_role);canopy(M,c,r,sq,bows=3);on_hull(M,B,B[0][0]+.06,c[2]-r*sq[2]*.9,.03,.008,ACC,.9)
 def container(M,z0,z1,w,h,y,ribs=3):
     # a cargo container: a rounded box with company-colour end frames, dark ribs round it and flank panels
     H=[(z0,RR(w,h,.06,0,y)),(z1,RR(w,h,.06,0,y))];loft(M,H,rr_role)
@@ -92,8 +96,8 @@ def quarry():     # medium miner: a broad rounded-box hopper hull; two jaw arms 
     M=Mesh(212)
     H=[(-1.0,RR(.26,.15,.09)),(-.88,RR(.4,.22,.12)),(.1,RR(.44,.24,.13)),(.45,RR(.4,.22,.12)),(.55,RR(.34,.18,.1))]
     loft(M,H,rr_role)
-    B=[(-.12,RR(.1,.07,.04,0,.27)),(.15,RR(.14,.1,.06,0,.29)),(.45,RR(.11,.08,.05,0,.26)),(.55,RR(.06,.05,.03,0,.24))]
-    loft(M,B,rr_role);canopy(M,(0,.37,.3),.11,(1.05,.7,1.4))                                                     # the raised bridge
+    B=[(-.45,RR(.1,.06,.03,0,.2)),(-.15,RR(.15,.12,.06,0,.22)),(.2,RR(.17,.15,.07,0,.22)),(.42,RR(.15,.1,.06,0,.2)),(.56,RR(.1,.04,.03,0,.17))]
+    bridge(M,B,(0,.31,.33),.12,(1.2,.6,1.7))                                                                       # the bridge: a hump faired into the hull, a wraparound windscreen at its front
     for sx in (1,-1):
         A=[(.3,RR(.1,.15,.05,sx*.33,-.02)),(.9,RR(.09,.13,.045,sx*.32,-.03)),(1.1,RR(.05,.08,.025,sx*.3,-.04))]
         loft(M,A,rr_role);loft(M,[(.82,RR(.096,.136,.048,sx*.32,-.03)),(.88,RR(.096,.136,.048,sx*.32,-.03))],(ACC,.92))
@@ -115,8 +119,8 @@ def bedrock():    # heavy miner: a broad rounded-box hull; a great drill on a ho
     M=Mesh(213)
     H=[(-1.1,RR(.3,.16,.1)),(-1.0,RR(.48,.24,.13)),(-.1,RR(.52,.27,.14)),(.35,RR(.48,.25,.13)),(.6,RR(.36,.18,.1))]
     loft(M,H,rr_role)
-    B=[(.0,RR(.14,.08,.05,0,.3)),(.25,RR(.2,.12,.07,0,.32)),(.5,RR(.16,.1,.06,0,.3)),(.6,RR(.09,.06,.04,0,.27))]
-    loft(M,B,rr_role);canopy(M,(0,.42,.32),.13,(1.25,.65,1.4),bows=3)                                            # wide raised bridge
+    B=[(-.5,RR(.12,.06,.03,0,.23)),(-.15,RR(.2,.13,.06,0,.25)),(.2,RR(.23,.16,.07,0,.25)),(.45,RR(.2,.11,.06,0,.22)),(.6,RR(.13,.05,.03,0,.18))]
+    bridge(M,B,(0,.34,.36),.13,(1.35,.6,1.7))                                                                      # the bridge, faired into the hull, a wide wraparound windscreen
     tube(M,[(0,-.03,.55),(0,-.03,.86)],[.15,.13],DARK,.95,14);ring(M,(0,-.03,.8),.14,.018,ACC,seg=20,sides=4)
     drill(M,(0,-.03,.85),.6,.13)
     for sx in (1,-1):
@@ -137,21 +141,22 @@ def bedrock():    # heavy miner: a broad rounded-box hull; a great drill on a ho
     return finish(M,3.2)
 
 # ============================================================== HAULERS
-def packet():     # light hauler: one rounded-box body - a cockpit head forward, a deep hold with a clamshell top hatch and flank panels, a collared drive, low blades
+def packet():     # light hauler: the sky-crane at its smallest - a short spine and bridge head carrying one container, a collared drive, two small nacelles
     M=Mesh(214)
-    H=[(-.78,RR(.16,.14,.07)),(-.68,RR(.26,.22,.1)),(.05,RR(.28,.24,.11)),(.3,RR(.24,.2,.1)),(.55,RR(.15,.13,.07,0,-.02)),(.75,RR(.07,.06,.03,0,-.03))]
-    loft(M,H,rr_role)
-    canopy(M,(0,.12,.43),.11,(1.0,.75,1.5))
-    collar(M,-.92,-.66,.21,4);M.vent((0,0,-.96),.12)
-    for dx in (.1,-.1):hatch2(M,H,-.58,-.0,.085,dx)
-    on_hull(M,H,-.6,.02,.012,.012,MID,.9)                                                                            # the clamshell's centre seam
-    side(M,H,-.56,-.02,-.12,.14);side(M,H,-.53,-.05,-.09,.11,MID,.008,.85);side(M,H,-.3,-.28,-.09,.11,DARK,.012,.7)
+    S=crane(M,-.8,.85,.14,.09,.2,.5)
+    container(M,-.58,.3,.25,.15,-.05,1)
+    for z in (-.5,.22):clamp(M,z,.12,-.05,.265)
     for sx in (1,-1):
-        W=[(sx*.27,-.1,.05),(sx*.62,-.16,-.12),(sx*.64,-.16,.32),(sx*.27,-.1,.28)];panel(M,W,.035)
-        inl(M,W,.035,.35,.9,.1,.9);M.blob((sx*.63,-.16,.1),.032,WIN,sub=1,noise=0)
-        fin(M,sx*.12,.15,-.6,.24,.34)
-        barrel(M,(sx*.11,-.13,.5),.26,.013)
-    lights(M,[(.08,.0,.72),(-.08,.0,.72)])
+        W=[(sx*.12,.2,-.2),(sx*.44,.17,-.36),(sx*.44,.17,-.66),(sx*.12,.2,-.72)];panel(M,W,.03)
+        inl(M,W,.03,.2,.8,.15,.75)
+        x=sx*.48;tube(M,[(x,.17,-.86),(x,.17,-.78),(x,.17,-.36),(x,.17,-.3)],[.07,.085,.085,.07],LIGHT,.95,14)
+        ring(M,(x,.17,-.32),.082,.011,ACC,seg=16,sides=4);tube(M,[(x,.17,-.34),(x,.17,-.29)],[.068,.068],DARK,.5,14,cap0=False)
+        collar(M,-.86,-.7,.092,3,x,.17);M.vent((x,.17,-.89),.07)
+        fin(M,x,.24,-.62,.16,.22,.0)
+        barrel(M,(sx*.09,.12,.52),.24,.012)
+    collar(M,-.92,-.78,.1,3,0,.2);M.vent((0,.2,-.95),.075)
+    for z in (-.5,-.2):on_hull(M,S,z,z+.2,.08,.006,ACC,.9)
+    lights(M,[(.07,.16,.88),(-.07,.16,.88),(.26,-.05,.32),(-.26,-.05,.32)])
     return finish(M,2.0)
 
 def crane(M,z0,z1,w,h,y,cockpit_z):
