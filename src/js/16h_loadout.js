@@ -159,7 +159,7 @@ function mlSay(e,P,r){const T={energy:'Mining laser: not enough reactor energy.'
 // a blast breaks the ring of every rock it cracks
 {const o=blDetonate;blDetonate=function(P,e){const s=S.sectors[W.sid],k=blKey(P),ids=new Set((s.charges||[]).filter(c=>c.o===k&&!c.wp).map(c=>c.a));const r=o.apply(this,arguments);for(const a of s.ast)if(ids.has(a.id))a.noRing=1;return r}}
 function mtoolToggle(){const P=S.player,t=mtools(P);if(!loadOn()||!t.length){flash('No mining tools fitted.',true);return}if(t.length<2){flash(`${WPN[t[0]].name} is your only mining tool.`);return}
-  P.mtool=P.mtool==='mlaser'?'charge':'mlaser';flash(P.mtool==='mlaser'?'Mining laser: point at a rock and hold F. It cuts anywhere on the rock. Steady and safe.':`Charge launcher: F fires a charge at a fault point, ${kb('det')} detonates. ${P.blN||0} charges aboard.`)}
+  P.mtool=P.mtool==='mlaser'?'charge':'mlaser';flash((P.mtool==='mlaser'?'Mining slot: LASER. ':'Mining slot: CHARGES. ')+`(${kb('mtool')} switches between your two mining parts.) `+(P.mtool==='mlaser'?'Mining laser: point at a rock and hold F. It cuts anywhere on the rock. Steady and safe.':`Charge launcher: F fires a charge at a fault point, ${kb('det')} detonates. ${P.blN||0} charges aboard.`))}
 // the ring on the targeted rock (when scanned or close), green where the beam would cut
 {const o=blDraw;blDraw=function(c){o.apply(this,arguments);if(!loadOn())return;const p=W.player,P=S.player;if(!p||mtoolOf(P)==='mlaser')return;
   const a=W.tgt&&W.tgt.kind==='ast'&&validTgt(W.tgt)?W.tgt.ref:null;if(!a||!ringOK(a))return;const dist=d3(a,p);if(!((a.scanT||0)>W.t||dist<BL.eyeR+astR(a)+300))return;
@@ -214,7 +214,7 @@ function loadoutHtml(c,P){if(!loadOn())return'';const F=fitOf(P),q=rearmQuote(P)
 {const o=insHtml;insHtml=function(c,P){return loadoutHtml(c,P)+o.apply(this,arguments)}}
 // HUD: the gun readout shows the rounds left, or the mining tool on a mining hull
 {const o=hudUpdate;hudUpdate=function(){const r=o.apply(this,arguments);try{if(loadOn()&&W&&W.player&&!S.player.docked){const P=S.player,el=$('hWpn');
-  const g=P.wpn==='laser'?(fitN(P,'laser')?'LASER':'—'):(fitN(P,'gun')?`${P.ammo||0} ROUNDS`:'—'),m=blHull(P.cls)&&mtoolOf(P)?` · ${P.mtool==='mlaser'?'M-LASER':'CHARGES '+(P.blN||0)}`:'';el.textContent=g+m;if(P.wpn!=='laser'&&fitN(P,'gun')&&(P.ammo||0)<60)el.style.color='var(--danger)'}}catch(err){}return r}}
+  const g=P.wpn==='laser'?(fitN(P,'laser')?'LASER':'—'):(fitN(P,'gun')?`${P.ammo||0} ROUNDS`:'—'),m=blHull(P.cls)&&mtoolOf(P)?` · MINING: ${P.mtool==='mlaser'?'LASER':'CHARGES '+(P.blN||0)}${mtools(P).length>1?` [${kb('mtool')} ⇄ ${P.mtool==='mlaser'?'CHARGES':'LASER'}]`:''}`:'';el.textContent=g+m;if(P.wpn!=='laser'&&fitN(P,'gun')&&(P.ammo||0)<60)el.style.color='var(--danger)'}}catch(err){}return r}}
 // (7 Nov 2026) the flight row's missile count repeated the cooldown row's (MISSILES 3/3 twice): it shows only what the
 // cooldown row doesn't (a drone hull's drones; the special hulls' cells, charges and rail), and hides otherwise
 {const o=hudUpdate;hudUpdate=function(){const r=o.apply(this,arguments);try{const P=S&&S.player,p=W&&W.player,el=$('hMsl');if(P&&p&&el&&!P.docked){
