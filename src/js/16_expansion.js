@@ -825,7 +825,7 @@ function miteMake(role,lead,i){if(miteN()>=MITE.cap)return null;const st=S.econ.
 // every frame in a live world (host and single player): a new cluster takes up its lead's position, group and quarry
 function miteWorld(){if(NET.cl||!W)return;for(const m of W.ents){if(m.cls!=='mite'||!m.alive)continue;const L=m.miteLead;
   if(m.miteSnap&&L){m.miteSnap=0;const r=rdir();m.x=L.x+r.x*140;m.y=L.y+r.y*70;m.z=L.z+r.z*140;qCopy(m.q,L.q);m.vx=L.vx||0;m.vy=L.vy||0;m.vz=L.vz||0;
-    if(L.grp&&!m.grp){m.grp=L.grp;if(!L.grp.members.includes(m))L.grp.members.push(m)}if(L.ai){m.ai.hunt=L.ai.hunt;m.ai.huntUntil=L.ai.huntUntil;m.ai.tgt=L.ai.tgt}
+    if(L.grp&&!m.grp){m.grp=L.grp;if(!L.grp.members.includes(m))L.grp.members.push(m);m.slot=L.grp.members.indexOf(m)}if(L.ai){m.ai.hunt=L.ai.hunt;m.ai.huntUntil=L.ai.huntUntil;m.ai.tgt=L.ai.tgt}
     if(L.bpack&&W.bpack&&W.bpack.m){m.bpack=1;if(!W.bpack.m.includes(m))W.bpack.m.push(m)}}
   if(L&&(!L.alive||!W.ents.includes(L))&&!(m.ai.retireAt<W.t+30))m.ai.retireAt=W.t+30}}
 

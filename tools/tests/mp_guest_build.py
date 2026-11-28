@@ -69,7 +69,7 @@ async def body(K):
   check('a hangar built on it (host)','hangar' in b,'%s · %s'%(b,m[:120]))
   await K.ledger('after the Station')
   # ================= its own faction
-  m=await K.act('declare','',3000)
+  m=await K.act('declare','shield:hull',3000)
   d=json.loads(await Hh("JSON.stringify({decl:%s.decl||null,owner:sectorOwner(%s)})"%(HP,J(sid))))
   check('the guest declares its own faction (host)',bool(d['decl']),'%s · %s'%(d,m[:140]))
   for i in range(30):

@@ -539,7 +539,7 @@ function npcThink(e,dt){
     case 'screen':{const F=e.grp&&e.grp.screen;if(!F){e.role='patrol';break}const n=(e.grp.slotBase||0)*3+(e.slot||0),a=n*2.1+W.t*.05,R=F.st.radius*1.25+520+(n%2)*160;holdSlot(e,F,F.x+Math.cos(a)*R,F.y+Math.sin(n*1.7)*140,F.z+Math.sin(a)*R,dt,1.2);const v=hyp(e.vx,e.vy,e.vz);if(v>15)faceDir(e,e.vx,e.vy,e.vz,dt);break}
     case 'escort':case 'patrol':case 'raider':case 'pirate':{
       if(e.role==='escort'&&e.grp&&!e.grp.fleeing&&grpLead(e.grp)===e){const H=escortHauler(e);if(!H){e.role='patrol';break}qRot(H.q,0,55,-135,_u);holdSlot(e,H,H.x+_u.x,H.y+_u.y,H.z+_u.z,dt,1.4);const hv=hyp(H.vx,H.vy,H.vz);if(hv>15)faceDir(e,H.vx,H.vy,H.vz,dt);else faceTo(e,H,dt);break}
-      if(e.grp&&!e.grp.fleeing){const L=grpLead(e.grp);if(L&&L!==e){const sl=WING_SL[(e.slot-1+6)%6];qRot(L.q,sl[0],sl[1],sl[2],_u);
+      if(e.grp&&!e.grp.fleeing){const L=grpLead(e.grp);if(L&&L!==e){const sl=WING_SL[((((e.slot|0)-1)%6)+6)%6];qRot(L.q,sl[0],sl[1],sl[2],_u);
         holdSlot(e,L,L.x+_u.x,L.y+_u.y,L.z+_u.z,dt,1.2);const lv=hyp(L.vx,L.vy,L.vz);if(lv>20)faceDir(e,L.vx,L.vy,L.vz,dt);else faceTo(e,{x:L.x+_u.x*3,y:L.y+_u.y*3,z:L.z+_u.z*3},dt);if(L.role==='leave')e.role='leave';break}}
       if(e.role==='pirate'&&invMass(e.cargo)<40){let bc=null,bd=1600;for(const c of s.crates){const d=d3(c,e);if(d<bd){bd=d;bc=c}}if(bc){steer(e,bc.x,bc.y,bc.z,dt,true);faceTo(e,bc,dt);if(bd<45){inv.addAll(e.cargo,bc.inv);s.crates.splice(s.crates.indexOf(bc),1);if(W.tgt&&W.tgt.ref===bc)W.tgt=null}return}}
       const anchor=e.role==='patrol'?(SE&&SE.fac===e.side?SE:OE&&OE.o.owner===e.side?OE:{x:0,y:0,z:0}):{x:0,y:0,z:0};
