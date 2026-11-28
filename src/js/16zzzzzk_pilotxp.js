@@ -42,13 +42,13 @@ function xpAdd(P,n,why,bucket){if(!pxLive()||!pxHuman(P))return 0;n=Math.round(n
   while(X.into>=pxNeed(X.plv)){X.into-=pxNeed(X.plv);X.plv++;X.tok++;up++}
   const k=pxKeyOf(P),me=pxLocal(P);
   if(me)pxFloat(`+${n} XP · ${why}`);
-  if(up){const msg=`★ Pilot level ${X.plv} · token ready (${X.tok} banked). Spend it on the Pilot page.`;if(me){flash(`Pilot level ${X.plv} · token ready`);feed(msg,'good');try{SFX.ping&&SFX.ping()}catch(e){}}else{keyFeed(k,msg,'good');try{netMsg(k,'flash',`Pilot level ${X.plv} · token ready`)}catch(e){}}}
+  if(up){const msg=`★ Pilot level ${X.plv} · token ready (${X.tok} banked). Spend it on the Pilot page.`;if(me){feed(msg,'good')}else keyFeed(k,msg,'good')}
   pxDirty=1;return n}
 function pxCnt(P,key,n){const X=pxOf(P);X.cnt[key]=(X.cnt[key]||0)+(n==null?1:n);pxDirty=1;return X.cnt[key]}
 // ---- achievements
 function pxAchDef(id){return PX_ACH.find(a=>a[0]===id)}
 function pxEarn(P,id){if(!pxLive()||!pxHuman(P))return;const X=pxOf(P);if(X.ach[id])return;const A=pxAchDef(id);if(!A)return;X.ach[id]=S.T||1;const T=PX_TIER[A[3]];
-  const msg=`🏆 Achievement: ${A[1]} (${T[0]}) · ${A[2]}.`;if(pxLocal(P)){feed(msg,'good');flash(`Achievement · ${A[1]}`)}else keyFeed(pxKeyOf(P),msg,'good');xpAdd(P,T[1],`achievement: ${A[1]}`)}
+  const msg=`🏆 Achievement: ${A[1]} (${T[0]}) · ${A[2]}.`;if(pxLocal(P)){feed(msg,'good')}else keyFeed(pxKeyOf(P),msg,'good');xpAdd(P,T[1],`achievement: ${A[1]}`)}
 function pxProg(P,key){const X=pxOf(P),G=pxG(P),rec=P.name?legPeek(P.name):null;
   switch(key){case'gsys':return Object.keys(G.sys).length;case'gkills':return G.kills;case'rating':return ratingOf(P);
     case'crews':return pxCrews(P);case'held':return P.decl?new Set(myStations(P).map(R=>R.sid)).size:0;
@@ -186,3 +186,30 @@ addEventListener('beforeunload',()=>{try{pxPersist(true)}catch(e){}});
 {const o=save;save=function(){const r=o.apply(this,arguments);try{pxPersist(true)}catch(e){}return r}}
 
 try{CO_REMOTE.add('pxtok')}catch(e){}
+// ---- (user, 27 Nov 2026: "Pilot level should be displayed in the upper left, levels and achievements earned should be
+// displayed at the center of the screen excitedly!") a level badge at the top of the upper-left HUD, and a centre-screen
+// celebration for each level and achievement, one after another (host, single player and guests alike)
+function pxBadge(){let el=$('hPxLv');if(el)return el;const T=$('hTL'),s=$('hSec');if(!T||!s)return null;el=document.createElement('div');el.id='hPxLv';el.title='Pilot level: click for the Pilot page';
+  el.addEventListener('click',e=>{e.stopPropagation();pxOpen()});T.insertBefore(el,s);return el}
+const PXCQ=[];let pxCBusy=0;
+function pxCelebrate(o){if(CTX&&CTX!==NET.me)return;PXCQ.push(o);if(!pxCBusy)pxCNext()}
+function pxCNext(){const o=PXCQ.shift();if(!o){pxCBusy=0;return}pxCBusy=1;let el=$('pxCele');if(!el){el=document.createElement('div');el.id='pxCele';document.body.appendChild(el)}
+  const sparks=Array.from({length:18},(_,i)=>`<i style="--a:${i*20}deg;--d:${(i%3)*.08}s"></i>`).join('');
+  el.className=o.kind;el.innerHTML=o.kind==='lvl'?`<div class="pxcw">${sparks}<div class="k1">Pilot level up!</div><div class="k2">${o.lv}</div><div class="k3">★ Level token ready · ${o.tok} banked</div><div class="k4">Spend it on the Pilot page: cash, Rating or a +1% perk</div></div>`
+    :`<div class="pxcw">${sparks}<div class="k1">🏆 Achievement unlocked!</div><div class="k2a">${esc(o.name)}</div><div class="k3"><span class="tier t${o.tier}">${esc(PX_TIER[o.tier][0])}</span> +${fmt(PX_TIER[o.tier][1])} XP</div><div class="k4">${esc(o.desc)}</div></div>`;
+  el.hidden=false;void el.offsetWidth;el.classList.add('on');try{SFX.ping&&SFX.ping();setTimeout(()=>{try{SFX.ping&&SFX.ping()}catch(e){}},160)}catch(e){}
+  setTimeout(()=>{el.classList.remove('on');setTimeout(()=>{el.hidden=true;pxCNext()},450)},o.kind==='lvl'?3400:3800)}
+{const st=document.createElement('style');st.textContent=`#hPxLv{display:inline-flex;align-items:center;gap:6px;margin:0 0 4px;padding:2px 9px 2px 7px;border:1px solid rgba(240,200,80,.55);border-radius:999px;background:rgba(240,200,80,.1);font:700 11px/1.5 var(--mono,monospace);letter-spacing:.08em;color:#f0c850;cursor:pointer;pointer-events:auto}
+#hPxLv b{font-size:14px}#hPxLv .tk{color:#ffe9a6;animation:pxpulse 1.4s ease-in-out infinite}@keyframes pxpulse{50%{opacity:.45}}
+#pxCele{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);z-index:70;pointer-events:none;text-align:center}#pxCele .pxcw{position:relative;padding:22px 46px 20px;border-radius:16px;background:rgba(8,12,24,.82);border:2px solid #f0c850;box-shadow:0 0 40px rgba(240,200,80,.45),inset 0 0 30px rgba(240,200,80,.12);transform:scale(.4);opacity:0;transition:transform .45s cubic-bezier(.2,1.6,.4,1),opacity .3s}
+#pxCele.on .pxcw{transform:scale(1);opacity:1}#pxCele .k1{font:800 15px/1 var(--mono,monospace);letter-spacing:.22em;text-transform:uppercase;color:#ffe9a6}#pxCele .k2{font:900 92px/1 var(--mono,monospace);color:#f0c850;text-shadow:0 0 24px rgba(240,200,80,.8);margin:8px 0 4px;animation:pxbeat .9s ease-in-out infinite}
+#pxCele .k2a{font:900 38px/1.15 var(--mono,monospace);color:#f0c850;text-shadow:0 0 18px rgba(240,200,80,.7);margin:12px 0 8px;animation:pxbeat .9s ease-in-out infinite}@keyframes pxbeat{50%{transform:scale(1.07)}}
+#pxCele .k3{font:700 15px/1.4 var(--mono,monospace);color:#fff}#pxCele .k4{font:500 12px/1.4 var(--mono,monospace);color:#b8c4dc;margin-top:4px}#pxCele .tier{padding:1px 8px;border-radius:4px;margin-right:6px}#pxCele .t0{background:#8a5a2b}#pxCele .t1{background:#7d8796}#pxCele .t2{background:#b8901c}#pxCele .t3{background:#7a3fc0}
+#pxCele i{position:absolute;left:50%;top:50%;width:6px;height:6px;border-radius:50%;background:#ffe9a6;opacity:0}#pxCele.on i{animation:pxspark 1.2s ease-out var(--d) 2}@keyframes pxspark{0%{opacity:1;transform:rotate(var(--a)) translateY(0)}100%{opacity:0;transform:rotate(var(--a)) translateY(-190px)}}`;document.head.appendChild(st)}
+// hook the moments: the host's own pilot directly, a guest from what the host's record brings
+{const o=xpAdd;xpAdd=function(P){const X=P&&P.px,lv0=X?X.plv:0;const r=o.apply(this,arguments);try{if(P&&P.px&&P.px.plv>lv0&&pxLocal(P))for(let L=lv0+1;L<=P.px.plv;L++)pxCelebrate({kind:'lvl',lv:L,tok:P.px.tok})}catch(e){}return r}}
+{const o=pxEarn;pxEarn=function(P,id){const had=P&&P.px&&P.px.ach[id];const r=o.apply(this,arguments);try{const A=pxAchDef(id);if(!had&&P&&P.px&&P.px.ach[id]&&pxLocal(P)&&A)PXCQ.unshift({kind:'ach',name:A[1],desc:A[2],tier:A[3]}),pxCBusy||pxCNext()}catch(e){}return r}}
+let pxGSeen=null;
+{const o=pxHud;pxHud=function(){const r=o.apply(this,arguments);try{const B=pxBadge(),P=S&&S.player;if(!B)return r;if(!P||S.training||!P.px){B.hidden=true;return r}B.hidden=false;const X=P.px;
+  B.innerHTML=`★ PILOT <b>${X.plv}</b>${X.tok?` <span class="tk">· ${X.tok} token${X.tok>1?'s':''}</span>`:''}`;
+  if(NET.cl){const sig={lv:X.plv,ach:Object.keys(X.ach)};if(pxGSeen){for(let L=pxGSeen.lv+1;L<=sig.lv;L++)pxCelebrate({kind:'lvl',lv:L,tok:X.tok});for(const id of sig.ach)if(!pxGSeen.ach.includes(id)){const A=pxAchDef(id);if(A)pxCelebrate({kind:'ach',name:A[1],desc:A[2],tier:A[3]})}}pxGSeen=sig}}catch(e){console.error(e)}return r}}
