@@ -188,22 +188,22 @@ def drover():     # medium hauler: a sky-crane - a spine with a bridge head carr
 
 def caravan():    # heavy hauler: the sky-crane at its longest - a long spine carrying three containers in a row, a bridge head, three collared drives astern
     M=Mesh(216)
-    S=crane(M,-1.65,1.15,.24,.14,.36,1.0)
-    for z0,z1 in ((-1.5,-.8),(-.52,.18),(.48,1.18)):   # (the user: the aft container further back, the hull longer)
+    S=crane(M,-1.45,1.55,.24,.14,.36,1.42)   # (the user: the front container further back - the bridge head reaches well ahead of it)
+    for z0,z1 in ((-1.28,-.58),(-.4,.3),(.48,1.18)):
         container(M,z0,z1,.44,.24,-.05,1)
         clamp(M,(z0+z1)/2,.24,-.05,.465)
     for sx in (1,-1):
-        W=[(sx*.22,.36,-1.1),(sx*.66,.3,-1.28),(sx*.66,.3,-1.60),(sx*.22,.36,-1.65)];panel(M,W,.045)
+        W=[(sx*.22,.36,-.9),(sx*.66,.3,-1.08),(sx*.66,.3,-1.4),(sx*.22,.36,-1.45)];panel(M,W,.045)
         inl(M,W,.045,.2,.8,.15,.75)
-        x=sx*.7;tube(M,[(x,.3,-1.82),(x,.3,-1.70),(x,.3,-1.15),(x,.3,-1.05)],[.12,.15,.15,.12],LIGHT,.95,14)
-        ring(M,(x,.3,-1.07),.145,.016,ACC,seg=16,sides=4);tube(M,[(x,.3,-1.1),(x,.3,-1.04)],[.12,.12],DARK,.5,14,cap0=False)
-        collar(M,-1.82,-1.55,.16,4,x,.3);M.vent((x,.3,-1.86),.13)
-        fin(M,x,.43,-1.50,.26,.34,.0)
-        barrel(M,(sx*.15,.24,.95),.32,.016)
-    collar(M,-1.82,-1.60,.17,4,0,.36);M.vent((0,.36,-1.86),.13)
-    tube(M,[(0,.36,-1.65),(0,.36,-1.50)],[.14,.14],MID,.9,12)
-    for z in (-1.3,-.9,-.5,-.1,.3,.6):on_hull(M,S,z,z+.25,.14,.006,ACC,.9)
-    lights(M,[(.1,.3,1.27),(-.1,.3,1.27)]);box(M,(0,.205,-.16),(.22,.05,2.7),DARK,sh=.95)   # nose lights; the cargo rail along the spine's belly
+        x=sx*.7;tube(M,[(x,.3,-1.62),(x,.3,-1.5),(x,.3,-.95),(x,.3,-.85)],[.12,.15,.15,.12],LIGHT,.95,14)
+        ring(M,(x,.3,-.87),.145,.016,ACC,seg=16,sides=4);tube(M,[(x,.3,-.9),(x,.3,-.84)],[.12,.12],DARK,.5,14,cap0=False)
+        collar(M,-1.62,-1.35,.16,4,x,.3);M.vent((x,.3,-1.66),.13)
+        fin(M,x,.43,-1.3,.26,.34,.0)
+        barrel(M,(sx*.15,.24,1.35),.32,.016)
+    collar(M,-1.62,-1.4,.17,4,0,.36);M.vent((0,.36,-1.66),.13)
+    tube(M,[(0,.36,-1.45),(0,.36,-1.3)],[.14,.14],MID,.9,12)
+    for z in (-1.1,-.7,-.3,.1,.5,.85):on_hull(M,S,z,z+.25,.14,.006,ACC,.9)
+    lights(M,[(.1,.3,1.69),(-.1,.3,1.69)]);box(M,(0,.205,-.06),(.22,.05,2.6),DARK,sh=.95)   # nose lights; the cargo rail along the spine's belly
     return finish(M,3.55)
 
 FREEHOLD_WORK=[('Miners',[('Spade','Light miner',spade),('Quarry','Medium miner',quarry),('Bedrock','Heavy miner',bedrock)]),
