@@ -45,9 +45,6 @@ devShips=function(){const fs=$('devFac'),sel=$('devShip');if(!sel||!S)return;con
 const DEV_TYPES2=[['interceptor','Light Fighter'],['striker','Medium Fighter'],['heavy','Heavy Fighter'],['bomber','Bomber'],['gunboat','Heavy Bomber'],['scout','Scout'],['scout2','Advanced Scout'],['wraith','Wraith']];
 {const o=devEnemyUI;devEnemyUI=function(){const T=$('devTypes');if(T&&T.children.length!==DEV_TYPES2.length)T.innerHTML=DEV_TYPES2.map(([k,n],i)=>`<label><input type="checkbox" value="${k}"${i<2?' checked':''}>${esc(n)}</label>`).join('');return o.apply(this,arguments)}}
 function devSide(e,i,n){if(!e||!W||!W.player)return;const p=W.player;qRot(p.q,1,0,0,_r);const off=(i-(n-1)/2)*900;e.x+=_r.x*off;e.y+=_r.y*off;e.z+=_r.z*off;for(const k of e.flights||[]){k.x+=_r.x*off;k.y+=_r.y*off;k.z+=_r.z*off}}
-function devEnemyCaps(side,kind,n){n=clamp(Math.round(+n||1),1,6);const levi=kind==='levi',esc=kind==='escort';let last='',made=0;
-  for(let i=0;i<n;i++){const n0=W&&W.ents?W.ents.length:0;last=devEnemyFrig(side,levi,esc);const e=W&&W.ents&&W.ents.slice(n0).find(x=>x.alive&&x.tok);if(!e)break;made++;devSide(e,i,n)}
-  return made>1?`${made} capital ships jumped in 2.6 km ahead.`:last}
 function devSquads(side,ns,n,types){ns=clamp(Math.round(+ns||1),1,6);let last='';if(side==='brood'){const H=(FAC('brood')||{}).hulls||{};types=(types||[]).filter(k=>k==='gunboat'||H[k]);if(!types.length)types=['interceptor']}
   for(let s=0;s<ns;s++){const g0=new Set(Object.keys(W&&W.groups||{}));last=devSquad(side,n,types);const gid=Object.keys(W.groups||{}).find(k=>!g0.has(k));if(gid&&ns>1){const p=W.player;qRot(p.q,1,0,0,_r);qRot(p.q,0,1,0,_u);const off=(s-(ns-1)/2)*800,up=(s%2?140:0);for(const e of W.groups[gid].members){e.x+=_r.x*off+_u.x*up;e.y+=_r.y*off+_u.y*up;e.z+=_r.z*off+_u.z*up}}}
   return ns>1?`Spawned ${ns} squadrons of ${clamp(Math.round(+n||4),1,20)}.`:last}
@@ -70,6 +67,6 @@ function devEnemyCap(side,kind){if(!W||!W.player)return'Not in a system.';if(!FA
   const p=W.player,mk=kind==='escort'?makeEscort:kind==='destroyer'?makeDestroyer:makeCarrier;let t;devLedger(()=>{t=mk(side,W.sid,{})});const e=W.ents.find(x=>x.alive&&x.tok===t);
   if(e){qRot(p.q,0,0,1,_f);const d=2600;e.x=p.x+_f.x*d;e.y=p.y+_f.y*d+120;e.z=p.z+_f.z*d;e.vx=e.vy=e.vz=0;faceInstant(e,p.x-e.x,p.y-e.y,p.z-e.z);for(const k of e.flights||[]){const o=rdir();k.x=e.x+o.x*170;k.y=e.y+o.y*170;k.z=e.z+o.z*170}fxWarp(e,sideCol(side));frigArriveFx(e)}
   const nm=side==='brood'?'Brood':side==='pirate'?'Unbound':FACTIONS[side].short;return`${nm} ${side==='brood'?broodCap(t):capName(t)} ${t.name} jumped in 2.6 km ahead.`}
-devEnemyCaps=function(side,kind,n){n=clamp(Math.round(+n||1),1,6);let last='',made=0;
+function devEnemyCaps(side,kind,n){n=clamp(Math.round(+n||1),1,6);let last='',made=0;
   for(let i=0;i<n;i++){const n0=W&&W.ents?W.ents.length:0;last=devEnemyCap(side,kind);const e=W&&W.ents&&W.ents.slice(n0).find(x=>x.alive&&x.tok);if(!e)break;made++;devSide(e,i,n)}
   return made>1?`${made} capital ships jumped in 2.6 km ahead.`:last}

@@ -969,7 +969,9 @@ function drawHorizon(c,p){qRot(p.q,0,0,1,_f);let hx=_f.x,hz=_f.z;const hl=hyp(hx
 // label boxes drawn this frame [x,y,w,h], and the HUD panels' boxes (read from the page twice a second)
 const OVL=[];let ovlHudT=-1,ovlHudB=[];
 function ovlHit(L,x,y,w,h){for(const b of L)if(x<b[0]+b[2]&&x+w>b[0]&&y<b[1]+b[3]&&y+h>b[1])return true;return false}
-function ovlHud(){const n=performance.now();if(n-ovlHudT>500){ovlHudT=n;ovlHudB=[];for(const id of['hBL','hBR','contacts','feed','hTR','hTL','hML']){const el=$(id);if(!el||el.hidden)continue;const R=el.getBoundingClientRect();if(R.width>0&&R.height>0)ovlHudB.push([R.left-4,R.top-4,R.width+8,R.height+8])}}return ovlHudB}
+// (optimization pass, 28 Nov 2026) the HUD boxes are measured in a task after the frame (its HUD writes done), so reading them
+// costs no extra layout mid-frame; the overlay uses the last measurement (at most ~0.5 s old)
+function ovlHud(){const n=performance.now();if(n-ovlHudT>500){ovlHudT=n;setTimeout(()=>{const B=[];for(const id of['hBL','hBR','contacts','feed','hTR','hTL','hML','hStory']){const el=$(id);if(!el||el.hidden)continue;const R=el.getBoundingClientRect();if(R.width>0&&R.height>0)B.push([R.left-4,R.top-4,R.width+8,R.height+8])}ovlHudB=B},0)}return ovlHudB}
 function edgeMark(P,label,col){const c=octx,cx=VW/2,cy=VH/2;let dx=P.x-cx,dy=P.y-cy;if(Math.abs(dx)<1&&Math.abs(dy)<1)dy=1;const mx=cx-70,my=cy-90,k=Math.min(mx/Math.abs(dx||1e-6),my/Math.abs(dy||1e-6));const ex=cx+dx*k,a=Math.atan2(dy,dx);let ey=cy+dy*k;
   // slide along the screen edge (up or down, nearest first) until its label is clear of other labels and the HUD panels
   {const w=c.measureText(label.toUpperCase()).width+26,bx=ex<cx?ex-10:ex-w+10,B=OVL.concat(ovlHud());let best=null;

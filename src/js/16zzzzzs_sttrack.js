@@ -25,9 +25,16 @@ function sttHtml(P){if(!S||!P||typeof pxLive!=='function'||!pxLive()||S.training
   return h+`</div>`}
 function sttDraw(force){const el=sttEl(),P=S&&S.player,show=!!P&&running&&!P.docked&&!W.bridge&&!(W&&W.dead);let h=show?sttHtml(P):'';if(show){const nt=sttNotes();if(nt)h=h?h.replace('</div>',`</div>${nt}`):`<div class="stt-h"><span>Story</span><em></em></div>${nt}`}
   if(force||h!==sttH){sttH=h;el.innerHTML=h;el.classList.toggle('fold',sttFold())}el.hidden=!h;
-  // place it under the top-left block and push the middle-left chips below it
-  const TL=$('hTL'),ML=$('hML');if(h&&TL){const b=TL.getBoundingClientRect().bottom;el.style.top=Math.round(b+10)+'px';if(ML){ML.style.top='';ML.style.transform='';const r=el.getBoundingClientRect(),m=ML.getBoundingClientRect();if(m.height&&m.top<r.bottom+8){ML.style.top=Math.round(r.bottom+8)+'px';ML.style.transform='none'}}}
-  else if(ML){ML.style.top='';ML.style.transform=''}}
+  sttPlace()}
+// placement (optimization pass, 28 Nov 2026): measured in a task queued after the frame, once its HUD writes are done, so the
+// browser lays the page out once for the paint instead of a second time mid-frame (it was ~1.7 ms each time)
+let sttPQ=0;function sttPlace(){if(sttPQ)return;sttPQ=1;setTimeout(()=>{sttPQ=0;try{sttPos()}catch(e){}},0)}
+function sttPos(){const el=$('hStory'),TL=$('hTL'),ML=$('hML');if(!el)return;
+  if(!el.hidden&&TL){const t=Math.round(TL.getBoundingClientRect().bottom+10)+'px';if(el.style.top!==t)el.style.top=t;
+    if(ML){const nat=!ML.style.top,r=el.getBoundingClientRect(),m=ML.getBoundingClientRect();
+      if(nat){if(m.height&&m.top<r.bottom+8){ML.style.top=Math.round(r.bottom+8)+'px';ML.style.transform='none'}}
+      else{ML.style.top='';ML.style.transform='';const m2=ML.getBoundingClientRect();if(m2.height&&m2.top<r.bottom+8){ML.style.top=Math.round(r.bottom+8)+'px';ML.style.transform='none'}}}}
+  else if(ML&&ML.style.top){ML.style.top='';ML.style.transform=''}}
 {const o=hudUpdate;hudUpdate=function(){const r=o.apply(this,arguments);try{const n=performance.now();if(n-sttT>STT.dt*1000){sttT=n;sttDraw()}}catch(e){frameErr&&frameErr('sttrack',e)}return r}}
 // a guest's story messages come from the host
 {const o=clientRecv;clientRecv=function(m){try{if(m&&m.t==='msg'&&m.k==='stnote'){sttNote(Array.isArray(m.a)?m.a[0]:m.a);return}}catch(e){}return o.apply(this,arguments)}}

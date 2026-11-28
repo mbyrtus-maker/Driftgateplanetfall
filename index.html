@@ -5921,12 +5921,14 @@ function structUpdate(dt){
 function shotsUpdate(dt){
   const s=S.sectors[W.sid],OE=W.outpostEnt,SE=W.stationEnt;
   for(let i=W.shots.length-1;i>=0;i--){const b=W.shots[i],ox=b.x,oy=b.y,oz=b.z;b.x+=b.vx*dt;b.y+=b.vy*dt;b.z+=b.vz*dt;b.ttl-=dt;let hit=b.ttl<=0;if(!hit&&subShot(b,ox,oy,oz))hit=true;
-    if(!hit)for(const e of W.ents){if(e.type!=='ship'||!e.alive||e===b.src)continue;if(e.role==='limpet'&&(b.sty==='turret'||b.cap))continue;if(e.isPlayer&&(S.player.docked||W.dead))continue;if(!hostE(b.side,e)&&!(b.src&&(b.src.isPlayer||b.src.rp)&&hostAt(b.side,b.src,e))&&!(S.unb&&((b.src&&b.src.rp&&e.side==='brood')||(e.rp&&b.side==='brood'))))continue;if(segHit(ox,oy,oz,b.x,b.y,b.z,e,e.st.radius*1.15+5)){if(b.jam){if(e.role==='frigate')capJamShot(e,b);else jamHit(e,b)}else damageShip(e,b.dmg,b.side,b,b.cap?'capital':'kinetic');if(b.cap)fxBoom(b,40,'#ffd9a0');hit=true;break}}
+    // (optimization pass, 28 Nov 2026) a cheap bounding-sphere test round the segment's midpoint comes before the hostility tests
+    const mx=(ox+b.x)/2,my=(oy+b.y)/2,mz=(oz+b.z)/2,hl=Math.sqrt((b.x-ox)**2+(b.y-oy)**2+(b.z-oz)**2)/2+6;
+    if(!hit)for(const e of W.ents){if(e.type!=='ship'||!e.alive||e===b.src)continue;{const rr=e.st.radius*1.15+hl,dx=e.x-mx,dy=e.y-my,dz=e.z-mz;if(dx*dx+dy*dy+dz*dz>rr*rr)continue}if(e.role==='limpet'&&(b.sty==='turret'||b.cap))continue;if(e.isPlayer&&(S.player.docked||W.dead))continue;if(!hostE(b.side,e)&&!(b.src&&(b.src.isPlayer||b.src.rp)&&hostAt(b.side,b.src,e))&&!(S.unb&&((b.src&&b.src.rp&&e.side==='brood')||(e.rp&&b.side==='brood'))))continue;if(segHit(ox,oy,oz,b.x,b.y,b.z,e,e.st.radius*1.15+5)){if(b.jam){if(e.role==='frigate')capJamShot(e,b);else jamHit(e,b)}else damageShip(e,b.dmg,b.side,b,b.cap?'capital':'kinetic');if(b.cap)fxBoom(b,40,'#ffd9a0');hit=true;break}}
     if(!hit&&!(b.src&&b.src.cls!=='frigate'))for(const m of W.missiles){if(m.kind!=='torpedo'||!hostile(b.side,m.side))continue;if(segHit(ox,oy,oz,b.x,b.y,b.z,m,16)){m.hp-=b.dmg;fxSpark(m,'#ffe0b0',3);if(m.hp<=0)killTorp(m,b.side);hit=true;break}}
     if(!hit&&OE&&OE.o.owner&&!OE.o.breached&&hostile(b.side,OE.o.owner)&&(OE.o.shield>0?bubSeg(opBub(OE),ox,oy,oz,b.x,b.y,b.z)>=0:segHit(ox,oy,oz,b.x,b.y,b.z,OE,OE.r))){damageOutpost(OE,b.dmg,b.side);hit=true}
     if(!hit&&SE&&hostile(b.side,SE.fac)){if(!SE.offline&&SE.shield>0&&bubSeg(stBub(SE),ox,oy,oz,b.x,b.y,b.z)>=0){damageStation(SE,b.dmg,b.side,b.cap?'capital':'kinetic',b.src);fxSpark(b,'#9fd0ff',3);if(b.cap)fxBoom(b,50,'#9fd0ff');hit=true}else if(segHit(ox,oy,oz,b.x,b.y,b.z,SE,75)){if(SE.offline||SE.shield<=0)damageStation(SE,b.dmg,b.side,b.cap?'capital':'kinetic',b.src);if(b.cap)fxBoom(b,50,'#ffd9a0');fxSpark(b,'#ffd9a0',2);hit=true}}
     if(!hit&&W.works&&W.works.length&&wkShot(b,ox,oy,oz))hit=true;
-    if(!hit)for(const a of s.ast){if(d3(a,b)<astR(a)){fxSpark(b,'#b9ab96',2);hit=true;break}}
+    if(!hit)for(const a of s.ast){const dx=a.x-b.x,dy=a.y-b.y,dz=a.z-b.z,R=astR(a);if(dx*dx+dy*dy+dz*dz<R*R){fxSpark(b,'#b9ab96',2);hit=true;break}}
     if(hit)W.shots.splice(i,1)}
 }
 // while docked (station, outpost, frigate bridge or heavy bomber turret) the player's fighter is taken out of space entirely:
@@ -6938,7 +6940,9 @@ function drawHorizon(c,p){qRot(p.q,0,0,1,_f);let hx=_f.x,hz=_f.z;const hl=hyp(hx
 // label boxes drawn this frame [x,y,w,h], and the HUD panels' boxes (read from the page twice a second)
 const OVL=[];let ovlHudT=-1,ovlHudB=[];
 function ovlHit(L,x,y,w,h){for(const b of L)if(x<b[0]+b[2]&&x+w>b[0]&&y<b[1]+b[3]&&y+h>b[1])return true;return false}
-function ovlHud(){const n=performance.now();if(n-ovlHudT>500){ovlHudT=n;ovlHudB=[];for(const id of['hBL','hBR','contacts','feed','hTR','hTL','hML']){const el=$(id);if(!el||el.hidden)continue;const R=el.getBoundingClientRect();if(R.width>0&&R.height>0)ovlHudB.push([R.left-4,R.top-4,R.width+8,R.height+8])}}return ovlHudB}
+// (optimization pass, 28 Nov 2026) the HUD boxes are measured in a task after the frame (its HUD writes done), so reading them
+// costs no extra layout mid-frame; the overlay uses the last measurement (at most ~0.5 s old)
+function ovlHud(){const n=performance.now();if(n-ovlHudT>500){ovlHudT=n;setTimeout(()=>{const B=[];for(const id of['hBL','hBR','contacts','feed','hTR','hTL','hML','hStory']){const el=$(id);if(!el||el.hidden)continue;const R=el.getBoundingClientRect();if(R.width>0&&R.height>0)B.push([R.left-4,R.top-4,R.width+8,R.height+8])}ovlHudB=B},0)}return ovlHudB}
 function edgeMark(P,label,col){const c=octx,cx=VW/2,cy=VH/2;let dx=P.x-cx,dy=P.y-cy;if(Math.abs(dx)<1&&Math.abs(dy)<1)dy=1;const mx=cx-70,my=cy-90,k=Math.min(mx/Math.abs(dx||1e-6),my/Math.abs(dy||1e-6));const ex=cx+dx*k,a=Math.atan2(dy,dx);let ey=cy+dy*k;
   // slide along the screen edge (up or down, nearest first) until its label is clear of other labels and the HUD panels
   {const w=c.measureText(label.toUpperCase()).width+26,bx=ex<cx?ex-10:ex-w+10,B=OVL.concat(ovlHud());let best=null;
@@ -6981,7 +6985,9 @@ function drawRadar(){
 function structRows(ref,selR){const L=[];for(const[E,id]of[[W.stationEnt,'S'],[W.outpostEnt,'O']]){if(!E)continue;const fac=E.type==='station'?E.fac:E.o.owner,h=fac&&hostile('player',fac)&&!(E.type==='outpost'&&E.o.breached),name=E.type==='station'?E.name:E.o.name;
     const tag=selR===E?'<u class="cs t">target</u>':h?'<u class="cs b">hostile</u>':E.type==='outpost'&&E.o.breached?'<u class="cs w" title="breached">breach</u>':fac==='neutral'?'<u class="cs w" title="freeport">free</u>':fac?'<u class="cs g" title="friendly">ally</u>':'<u class="cs w" title="unclaimed">open</u>';
     L.push(`<button type="button" class="ct stn${h?' h':''}${selR===E?' sel':''}" data-cid="${id}"><i style="background:${fac?sideCol(fac):'#888'}"></i><span title="${esc(name+' · '+tgtKind(E).toLowerCase())}">${esc(name)}</span><em>${tag}${(d=>d>=1000?(d/1000).toFixed(1)+' km':fmt(d)+' m')(Math.round(d3(E,ref)))}</em></button>`)}return L.join('')}
-let hudFitT=0;function hudFit(){const n=performance.now();if(n-hudFitT<250)return;hudFitT=n;const cr=$('contacts'),br=$('hBR');if(!cr||!br||cr.offsetParent===null)return;const top=cr.getBoundingClientRect().top,b=br.getBoundingClientRect().top,h=Math.max(90,Math.floor(b-top-10));if(cr._mh!==h){cr._mh=h;cr.style.maxHeight=h+'px';cr.style.overflow='hidden'}}
+// (optimization pass, 28 Nov 2026) measured after the frame, not mid-frame (see ovlHud)
+let hudFitT=0;function hudFit(){const n=performance.now();if(n-hudFitT<250)return;hudFitT=n;setTimeout(hudFitNow,0)}
+function hudFitNow(){const cr=$('contacts'),br=$('hBR');if(!cr||!br||cr.offsetParent===null)return;const top=cr.getBoundingClientRect().top,b=br.getBoundingClientRect().top,h=Math.max(90,Math.floor(b-top-10));if(cr._mh!==h){cr._mh=h;cr.style.maxHeight=h+'px';cr.style.overflow='hidden'}}
 function hudUpdate(){hudFit();
   if(apOn!==apSaid){apSaid=apOn;say(apOn?'Engaging autopilot':'Disengaging autopilot')}
   $('hud').classList.toggle('ckm',cam.mode==='cockpit'&&!S.player.docked&&!W.bridge);$('hud').classList.toggle('ckscope',cam.mode==='cockpit'&&!S.player.docked&&!W.bridge&&!!(CK_CLS[S.player.cls]||{}).bubble);
@@ -22862,9 +22868,6 @@ devShips=function(){const fs=$('devFac'),sel=$('devShip');if(!sel||!S)return;con
 const DEV_TYPES2=[['interceptor','Light Fighter'],['striker','Medium Fighter'],['heavy','Heavy Fighter'],['bomber','Bomber'],['gunboat','Heavy Bomber'],['scout','Scout'],['scout2','Advanced Scout'],['wraith','Wraith']];
 {const o=devEnemyUI;devEnemyUI=function(){const T=$('devTypes');if(T&&T.children.length!==DEV_TYPES2.length)T.innerHTML=DEV_TYPES2.map(([k,n],i)=>`<label><input type="checkbox" value="${k}"${i<2?' checked':''}>${esc(n)}</label>`).join('');return o.apply(this,arguments)}}
 function devSide(e,i,n){if(!e||!W||!W.player)return;const p=W.player;qRot(p.q,1,0,0,_r);const off=(i-(n-1)/2)*900;e.x+=_r.x*off;e.y+=_r.y*off;e.z+=_r.z*off;for(const k of e.flights||[]){k.x+=_r.x*off;k.y+=_r.y*off;k.z+=_r.z*off}}
-function devEnemyCaps(side,kind,n){n=clamp(Math.round(+n||1),1,6);const levi=kind==='levi',esc=kind==='escort';let last='',made=0;
-  for(let i=0;i<n;i++){const n0=W&&W.ents?W.ents.length:0;last=devEnemyFrig(side,levi,esc);const e=W&&W.ents&&W.ents.slice(n0).find(x=>x.alive&&x.tok);if(!e)break;made++;devSide(e,i,n)}
-  return made>1?`${made} capital ships jumped in 2.6 km ahead.`:last}
 function devSquads(side,ns,n,types){ns=clamp(Math.round(+ns||1),1,6);let last='';if(side==='brood'){const H=(FAC('brood')||{}).hulls||{};types=(types||[]).filter(k=>k==='gunboat'||H[k]);if(!types.length)types=['interceptor']}
   for(let s=0;s<ns;s++){const g0=new Set(Object.keys(W&&W.groups||{}));last=devSquad(side,n,types);const gid=Object.keys(W.groups||{}).find(k=>!g0.has(k));if(gid&&ns>1){const p=W.player;qRot(p.q,1,0,0,_r);qRot(p.q,0,1,0,_u);const off=(s-(ns-1)/2)*800,up=(s%2?140:0);for(const e of W.groups[gid].members){e.x+=_r.x*off+_u.x*up;e.y+=_r.y*off+_u.y*up;e.z+=_r.z*off+_u.z*up}}}
   return ns>1?`Spawned ${ns} squadrons of ${clamp(Math.round(+n||4),1,20)}.`:last}
@@ -22887,7 +22890,7 @@ function devEnemyCap(side,kind){if(!W||!W.player)return'Not in a system.';if(!FA
   const p=W.player,mk=kind==='escort'?makeEscort:kind==='destroyer'?makeDestroyer:makeCarrier;let t;devLedger(()=>{t=mk(side,W.sid,{})});const e=W.ents.find(x=>x.alive&&x.tok===t);
   if(e){qRot(p.q,0,0,1,_f);const d=2600;e.x=p.x+_f.x*d;e.y=p.y+_f.y*d+120;e.z=p.z+_f.z*d;e.vx=e.vy=e.vz=0;faceInstant(e,p.x-e.x,p.y-e.y,p.z-e.z);for(const k of e.flights||[]){const o=rdir();k.x=e.x+o.x*170;k.y=e.y+o.y*170;k.z=e.z+o.z*170}fxWarp(e,sideCol(side));frigArriveFx(e)}
   const nm=side==='brood'?'Brood':side==='pirate'?'Unbound':FACTIONS[side].short;return`${nm} ${side==='brood'?broodCap(t):capName(t)} ${t.name} jumped in 2.6 km ahead.`}
-devEnemyCaps=function(side,kind,n){n=clamp(Math.round(+n||1),1,6);let last='',made=0;
+function devEnemyCaps(side,kind,n){n=clamp(Math.round(+n||1),1,6);let last='',made=0;
   for(let i=0;i<n;i++){const n0=W&&W.ents?W.ents.length:0;last=devEnemyCap(side,kind);const e=W&&W.ents&&W.ents.slice(n0).find(x=>x.alive&&x.tok);if(!e)break;made++;devSide(e,i,n)}
   return made>1?`${made} capital ships jumped in 2.6 km ahead.`:last}
 
@@ -22918,9 +22921,16 @@ function sttHtml(P){if(!S||!P||typeof pxLive!=='function'||!pxLive()||S.training
   return h+`</div>`}
 function sttDraw(force){const el=sttEl(),P=S&&S.player,show=!!P&&running&&!P.docked&&!W.bridge&&!(W&&W.dead);let h=show?sttHtml(P):'';if(show){const nt=sttNotes();if(nt)h=h?h.replace('</div>',`</div>${nt}`):`<div class="stt-h"><span>Story</span><em></em></div>${nt}`}
   if(force||h!==sttH){sttH=h;el.innerHTML=h;el.classList.toggle('fold',sttFold())}el.hidden=!h;
-  // place it under the top-left block and push the middle-left chips below it
-  const TL=$('hTL'),ML=$('hML');if(h&&TL){const b=TL.getBoundingClientRect().bottom;el.style.top=Math.round(b+10)+'px';if(ML){ML.style.top='';ML.style.transform='';const r=el.getBoundingClientRect(),m=ML.getBoundingClientRect();if(m.height&&m.top<r.bottom+8){ML.style.top=Math.round(r.bottom+8)+'px';ML.style.transform='none'}}}
-  else if(ML){ML.style.top='';ML.style.transform=''}}
+  sttPlace()}
+// placement (optimization pass, 28 Nov 2026): measured in a task queued after the frame, once its HUD writes are done, so the
+// browser lays the page out once for the paint instead of a second time mid-frame (it was ~1.7 ms each time)
+let sttPQ=0;function sttPlace(){if(sttPQ)return;sttPQ=1;setTimeout(()=>{sttPQ=0;try{sttPos()}catch(e){}},0)}
+function sttPos(){const el=$('hStory'),TL=$('hTL'),ML=$('hML');if(!el)return;
+  if(!el.hidden&&TL){const t=Math.round(TL.getBoundingClientRect().bottom+10)+'px';if(el.style.top!==t)el.style.top=t;
+    if(ML){const nat=!ML.style.top,r=el.getBoundingClientRect(),m=ML.getBoundingClientRect();
+      if(nat){if(m.height&&m.top<r.bottom+8){ML.style.top=Math.round(r.bottom+8)+'px';ML.style.transform='none'}}
+      else{ML.style.top='';ML.style.transform='';const m2=ML.getBoundingClientRect();if(m2.height&&m2.top<r.bottom+8){ML.style.top=Math.round(r.bottom+8)+'px';ML.style.transform='none'}}}}
+  else if(ML&&ML.style.top){ML.style.top='';ML.style.transform=''}}
 {const o=hudUpdate;hudUpdate=function(){const r=o.apply(this,arguments);try{const n=performance.now();if(n-sttT>STT.dt*1000){sttT=n;sttDraw()}}catch(e){frameErr&&frameErr('sttrack',e)}return r}}
 // a guest's story messages come from the host
 {const o=clientRecv;clientRecv=function(m){try{if(m&&m.t==='msg'&&m.k==='stnote'){sttNote(Array.isArray(m.a)?m.a[0]:m.a);return}}catch(e){}return o.apply(this,arguments)}}

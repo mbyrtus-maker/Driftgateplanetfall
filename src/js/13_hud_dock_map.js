@@ -3,7 +3,9 @@
 function structRows(ref,selR){const L=[];for(const[E,id]of[[W.stationEnt,'S'],[W.outpostEnt,'O']]){if(!E)continue;const fac=E.type==='station'?E.fac:E.o.owner,h=fac&&hostile('player',fac)&&!(E.type==='outpost'&&E.o.breached),name=E.type==='station'?E.name:E.o.name;
     const tag=selR===E?'<u class="cs t">target</u>':h?'<u class="cs b">hostile</u>':E.type==='outpost'&&E.o.breached?'<u class="cs w" title="breached">breach</u>':fac==='neutral'?'<u class="cs w" title="freeport">free</u>':fac?'<u class="cs g" title="friendly">ally</u>':'<u class="cs w" title="unclaimed">open</u>';
     L.push(`<button type="button" class="ct stn${h?' h':''}${selR===E?' sel':''}" data-cid="${id}"><i style="background:${fac?sideCol(fac):'#888'}"></i><span title="${esc(name+' · '+tgtKind(E).toLowerCase())}">${esc(name)}</span><em>${tag}${(d=>d>=1000?(d/1000).toFixed(1)+' km':fmt(d)+' m')(Math.round(d3(E,ref)))}</em></button>`)}return L.join('')}
-let hudFitT=0;function hudFit(){const n=performance.now();if(n-hudFitT<250)return;hudFitT=n;const cr=$('contacts'),br=$('hBR');if(!cr||!br||cr.offsetParent===null)return;const top=cr.getBoundingClientRect().top,b=br.getBoundingClientRect().top,h=Math.max(90,Math.floor(b-top-10));if(cr._mh!==h){cr._mh=h;cr.style.maxHeight=h+'px';cr.style.overflow='hidden'}}
+// (optimization pass, 28 Nov 2026) measured after the frame, not mid-frame (see ovlHud)
+let hudFitT=0;function hudFit(){const n=performance.now();if(n-hudFitT<250)return;hudFitT=n;setTimeout(hudFitNow,0)}
+function hudFitNow(){const cr=$('contacts'),br=$('hBR');if(!cr||!br||cr.offsetParent===null)return;const top=cr.getBoundingClientRect().top,b=br.getBoundingClientRect().top,h=Math.max(90,Math.floor(b-top-10));if(cr._mh!==h){cr._mh=h;cr.style.maxHeight=h+'px';cr.style.overflow='hidden'}}
 function hudUpdate(){hudFit();
   if(apOn!==apSaid){apSaid=apOn;say(apOn?'Engaging autopilot':'Disengaging autopilot')}
   $('hud').classList.toggle('ckm',cam.mode==='cockpit'&&!S.player.docked&&!W.bridge);$('hud').classList.toggle('ckscope',cam.mode==='cockpit'&&!S.player.docked&&!W.bridge&&!!(CK_CLS[S.player.cls]||{}).bubble);

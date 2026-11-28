@@ -374,12 +374,14 @@ function structUpdate(dt){
 function shotsUpdate(dt){
   const s=S.sectors[W.sid],OE=W.outpostEnt,SE=W.stationEnt;
   for(let i=W.shots.length-1;i>=0;i--){const b=W.shots[i],ox=b.x,oy=b.y,oz=b.z;b.x+=b.vx*dt;b.y+=b.vy*dt;b.z+=b.vz*dt;b.ttl-=dt;let hit=b.ttl<=0;if(!hit&&subShot(b,ox,oy,oz))hit=true;
-    if(!hit)for(const e of W.ents){if(e.type!=='ship'||!e.alive||e===b.src)continue;if(e.role==='limpet'&&(b.sty==='turret'||b.cap))continue;if(e.isPlayer&&(S.player.docked||W.dead))continue;if(!hostE(b.side,e)&&!(b.src&&(b.src.isPlayer||b.src.rp)&&hostAt(b.side,b.src,e))&&!(S.unb&&((b.src&&b.src.rp&&e.side==='brood')||(e.rp&&b.side==='brood'))))continue;if(segHit(ox,oy,oz,b.x,b.y,b.z,e,e.st.radius*1.15+5)){if(b.jam){if(e.role==='frigate')capJamShot(e,b);else jamHit(e,b)}else damageShip(e,b.dmg,b.side,b,b.cap?'capital':'kinetic');if(b.cap)fxBoom(b,40,'#ffd9a0');hit=true;break}}
+    // (optimization pass, 28 Nov 2026) a cheap bounding-sphere test round the segment's midpoint comes before the hostility tests
+    const mx=(ox+b.x)/2,my=(oy+b.y)/2,mz=(oz+b.z)/2,hl=Math.sqrt((b.x-ox)**2+(b.y-oy)**2+(b.z-oz)**2)/2+6;
+    if(!hit)for(const e of W.ents){if(e.type!=='ship'||!e.alive||e===b.src)continue;{const rr=e.st.radius*1.15+hl,dx=e.x-mx,dy=e.y-my,dz=e.z-mz;if(dx*dx+dy*dy+dz*dz>rr*rr)continue}if(e.role==='limpet'&&(b.sty==='turret'||b.cap))continue;if(e.isPlayer&&(S.player.docked||W.dead))continue;if(!hostE(b.side,e)&&!(b.src&&(b.src.isPlayer||b.src.rp)&&hostAt(b.side,b.src,e))&&!(S.unb&&((b.src&&b.src.rp&&e.side==='brood')||(e.rp&&b.side==='brood'))))continue;if(segHit(ox,oy,oz,b.x,b.y,b.z,e,e.st.radius*1.15+5)){if(b.jam){if(e.role==='frigate')capJamShot(e,b);else jamHit(e,b)}else damageShip(e,b.dmg,b.side,b,b.cap?'capital':'kinetic');if(b.cap)fxBoom(b,40,'#ffd9a0');hit=true;break}}
     if(!hit&&!(b.src&&b.src.cls!=='frigate'))for(const m of W.missiles){if(m.kind!=='torpedo'||!hostile(b.side,m.side))continue;if(segHit(ox,oy,oz,b.x,b.y,b.z,m,16)){m.hp-=b.dmg;fxSpark(m,'#ffe0b0',3);if(m.hp<=0)killTorp(m,b.side);hit=true;break}}
     if(!hit&&OE&&OE.o.owner&&!OE.o.breached&&hostile(b.side,OE.o.owner)&&(OE.o.shield>0?bubSeg(opBub(OE),ox,oy,oz,b.x,b.y,b.z)>=0:segHit(ox,oy,oz,b.x,b.y,b.z,OE,OE.r))){damageOutpost(OE,b.dmg,b.side);hit=true}
     if(!hit&&SE&&hostile(b.side,SE.fac)){if(!SE.offline&&SE.shield>0&&bubSeg(stBub(SE),ox,oy,oz,b.x,b.y,b.z)>=0){damageStation(SE,b.dmg,b.side,b.cap?'capital':'kinetic',b.src);fxSpark(b,'#9fd0ff',3);if(b.cap)fxBoom(b,50,'#9fd0ff');hit=true}else if(segHit(ox,oy,oz,b.x,b.y,b.z,SE,75)){if(SE.offline||SE.shield<=0)damageStation(SE,b.dmg,b.side,b.cap?'capital':'kinetic',b.src);if(b.cap)fxBoom(b,50,'#ffd9a0');fxSpark(b,'#ffd9a0',2);hit=true}}
     if(!hit&&W.works&&W.works.length&&wkShot(b,ox,oy,oz))hit=true;
-    if(!hit)for(const a of s.ast){if(d3(a,b)<astR(a)){fxSpark(b,'#b9ab96',2);hit=true;break}}
+    if(!hit)for(const a of s.ast){const dx=a.x-b.x,dy=a.y-b.y,dz=a.z-b.z,R=astR(a);if(dx*dx+dy*dy+dz*dz<R*R){fxSpark(b,'#b9ab96',2);hit=true;break}}
     if(hit)W.shots.splice(i,1)}
 }
 // while docked (station, outpost, frigate bridge or heavy bomber turret) the player's fighter is taken out of space entirely:
