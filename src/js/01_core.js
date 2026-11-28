@@ -211,9 +211,10 @@ const CLASSES={
   skiff:{name:'Light Miner',hull:90,shield:.85,speed:1.1,turn:2.5,weapon:.48,cargo:30,drill:1.1,radius:14,rack:0,boost:1.05,agile:1.05,acc:1.1,drones:2,lasers:1,desc:'1 charge launcher, 2 guard drones, small hold. Nimble enough to run.'},
   prospector:{lasers:2,drones:3,name:'Medium Miner',hull:125,shield:1,speed:1,turn:2.2,weapon:.57,cargo:50,drill:1.5,radius:17,rack:0,boost:1,agile:.9,desc:'2 charge launchers, 3 guard drones, mid hold.'},
   wraith:{name:'Wraith',hull:82,shield:.89,speed:1.3,turn:3.25,weapon:1.6,cargo:0,drill:0,radius:12,rack:0,swarm:2,boost:1.2,agile:1.4,acc:1.35,bcost:.75,radar:true,desc:'Legendary Ace hull. Quad cannons and lasers, two swarm pod batteries, no hold and no blast rig. K switches stealth: hidden beyond 600 m, but no shields, guns, missile locks or afterburner while hidden.'},
-  escort:{name:'Escort',hull:1300,shield:7,speed:.62,turn:.62,weapon:.9,cargo:0,drill:0,radius:70,rack:0,boost:1,agile:.55,acc:.55,desc:'Light capital ship.'},
-  carrier:{name:'Carrier',hull:2500,shield:14,speed:.36,turn:.26,weapon:0,cargo:0,drill:0,radius:120,rack:0,boost:1,agile:.25,acc:.3,desc:'Fleet carrier.'},
-  frigate:{name:'Frigate',hull:3000,shield:14,speed:.42,turn:.32,weapon:1,cargo:0,drill:0,radius:110,rack:0,boost:1,agile:.3,acc:.35,desc:'Capital ship.'},
+  // (28 Nov 2026, user) all capital ships 25% larger: escort 70→87.5, carrier 120→150, frigate 110→137.5
+  escort:{name:'Escort',hull:1300,shield:7,speed:.62,turn:.62,weapon:.9,cargo:0,drill:0,radius:87.5,rack:0,boost:1,agile:.55,acc:.55,desc:'Light capital ship.'},
+  carrier:{name:'Carrier',hull:2500,shield:14,speed:.36,turn:.26,weapon:0,cargo:0,drill:0,radius:150,rack:0,boost:1,agile:.25,acc:.3,desc:'Fleet carrier.'},
+  frigate:{name:'Frigate',hull:3000,shield:14,speed:.42,turn:.32,weapon:1,cargo:0,drill:0,radius:137.5,rack:0,boost:1,agile:.3,acc:.35,desc:'Capital ship.'},
   // (5 Nov 2026, user) the Picket class is unused: no one builds, spawns or flies one. Commented out. (A carrier's launched
   // fighters and bombers are its 'flight' (role 'flight'; the carrier code called them pickets until 5 Nov 2026).)
   //picket:{name:'Picket',hull:32,shield:.55,speed:1.35,turn:3.6,weapon:.6,cargo:0,drill:0,radius:11,rack:.5,boost:1.2,agile:1.4,acc:1.4,desc:'Small escort fighter, 2 missiles.'},

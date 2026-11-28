@@ -323,7 +323,7 @@ function exitBridge(){const B=W.bridge;if(!B)return;freeLook();if(B.seat)standCh
 function ejectReset(){freeLook();mouse.aim=false;mouse.l=mouse.r=false;const p=W&&W.player;if(p){p.wx=p.wy=p.wz=0}cam.snap=true}
 // the frigate died under you: thrown clear of the wreck, level, with a few seconds of grace from the blast
 function bridgeEject(F){const B=W.bridge;if(B)B.seat=false;W.bridge=null;const el=$('fcon');if(el)el.hidden=true;S.player.docked=null;if(NET.host)S.hostAtt=null;ejectReset();
-  const p=W.player;qRot(F.q,0,1,0,_u);const k=(F.st?F.st.radius:120)*1.5+60;p.x=F.x+_u.x*k;p.y=F.y+_u.y*k;p.z=F.z+_u.z*k;p.vx=(F.vx||0)+_u.x*90;p.vy=(F.vy||0)+_u.y*90;p.vz=(F.vz||0)+_u.z*90;qCopy(p.q,F.q);
+  const p=W.player;qRot(F.q,0,1,0,_u);const k=(F.st?F.st.radius:150)*1.5+60;p.x=F.x+_u.x*k;p.y=F.y+_u.y*k;p.z=F.z+_u.z*k;p.vx=(F.vx||0)+_u.x*90;p.vy=(F.vy||0)+_u.y*90;p.vz=(F.vz||0)+_u.z*90;qCopy(p.q,F.q);
   p.shield=p.st.sCap;W.ejectT=W.t+3;launchPlayerDrones();if(NET.cl)netSend({t:'undock',x:p.x,y:p.y,z:p.z,vx:p.vx,vy:p.vy,vz:p.vz,q:[p.q.x,p.q.y,p.q.z,p.q.w]});SFX.clunk();flash('The ship is gone. Emergency release: you are clear of the wreck.',true)}
 function bridgeNear(){const B=W.bridge;if(!B||B.seat)return null;let best=null,bd=1e9;for(const c of BRIDGE.cons){const d=Math.hypot(c.x-B.x,(c.id==='hatch'?c.z-3:c.z)-B.z);if(d<(BR_REACH[c.id]||5.5)&&d<bd){bd=d;best=c}}return best}
 function bridgeUpdate(dt){const B=W.bridge,F=B.f,p=W.player;if(!F.alive){bridgeEject(F);return}if(NET.cl&&!W.ents.includes(F)){freeLook();MP.fjB={id:F.tokId,keep:{x:B.x,z:B.z,yaw:B.yaw,pitch:B.pitch,seat:B.seat,fy:B.fy},at:performance.now()};closeConsole();W.bridge=null;return}
