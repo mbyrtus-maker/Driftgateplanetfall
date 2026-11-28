@@ -38,37 +38,44 @@ def emitter(M,tip,focus,r=.045):
     M.part(M.gun,tip+d*.05,n0)
 
 def lodestar():
+    # (28 Nov 2026, the user: "the Lodestar design with more ship to it") a heavier hull: a longer, broader pod with an armoured
+    # nose, a dorsal spine and a ventral power core feeding the beam; the arms grow from a great ribbed ring, are thick bevelled
+    # blades with a conduit sleeve along the leading edge, and end in collared emitter housings; bigger drives
     M=Mesh(231)
-    H=[(-1.0,C(.1)),(-.9,C(.16)),(.2,C(.18)),(.6,C(.15,-.01)),(.92,C(.08,-.02)),(1.05,C(.025,-.03))]
+    H=[(-1.15,C(.16)),(-1.02,C(.24)),(.15,C(.27)),(.6,C(.23,-.01)),(1.0,C(.14,-.02)),(1.22,C(.05,-.03))]
     loft(M,H,c_role)
-    for z in (.62,.7):ring(M,(0,-.01,z),.152,.012,ACC,seg=20,sides=4)                                             # nose band
-    canopy(M,(0,.15,.4),.11,(.85,.75,1.9))
-    collar(M,-.95,-.6,.195,4)
-    tube(M,[(0,0,-.95),(0,0,-1.02),(0,0,-1.06)],[.16,.14,.13],MID,.9,16,cap0=False,cap1=False);M.vent((0,0,-1.06),.12)
-    seat(M,(0,.205,-.78),.1)                                                                                         # the rear turret's seat, on the collar
-    focus=np.array([0,0,FOCUS_Z])
+    for z in (.78,.88):ring(M,(0,-.016,z),.19,.016,ACC,seg=22,sides=4)                                               # nose bands
+    canopy(M,(0,.23,.42),.13,(.85,.72,1.9))
+    S=[(-1.0,C(.05,.24)),(-.85,C(.09,.26)),(.05,C(.09,.27)),(.2,C(.04,.25))]
+    loft(M,S,c_role)                                                                                                # dorsal spine behind the canopy
+    collar(M,-.62,-.02,.38,7)                                                                                       # the great ribbed ring the arms grow from
+    ring(M,(0,0,-.32),.392,.007,WIN,seg=32,sides=4)
+    loft(M,[(-.9,C(.06,-.24)),(-.75,C(.13,-.27,0)),(.35,C(.13,-.27,0)),(.55,C(.05,-.25))],(MID,.92))              # ventral power core
+    for z in (-.55,-.3,-.05,.2):ring(M,(0,-.27,z),.135,.01,WIN,seg=18,sides=4)
+    collar(M,-1.42,-1.05,.25,4)
+    tube(M,[(0,0,-1.42),(0,0,-1.5),(0,0,-1.55)],[.22,.2,.19],MID,.9,16,cap0=False,cap1=False);M.vent((0,0,-1.55),.18)
+    seat(M,(0,.395,-.32),.1)                                                                                         # the rear turret's seat, on the ring
+    focus=np.array([0,0,2.6])
     for k in range(ARMS):
         a=PI/2+k*2*PI/ARMS;u=np.array([math.cos(a),math.sin(a),0.0])
         P=lambda r,z:u*r+np.array([0,0,z])
-        th=.05;plate(M,[P(.12,-.62),P(.12,.02),P(.92,.78),P(.92,.48)],th,LIGHT,.97)                                  # the arm: a blade raked forward
+        th=.09;plate(M,[P(.3,-.6),P(.3,-.05),P(1.12,.85),P(1.12,.5)],th,LIGHT,.97)                                  # the arm: a thick blade raked forward
         nrm=np.cross(u,[0,0,1.0]);o=nrm*(th/2+.004)
-        for sgn in (1,-1):plate(M,[P(.4,-.25)+o*sgn,P(.4,.18)+o*sgn,P(.78,.62)+o*sgn,P(.78,.4)+o*sgn],.006,ACC,.95)   # company panel, both faces
-        tube(M,[P(.15,-.45),P(.86,.55)],[.03,.022],DARK,.9,6)                                                         # power conduit along the arm's leading edge
-        tip=P(.98,.72);emitter(M,tip,focus)
-        tube(M,[P(.9,.5),tip-(focus-tip)/np.linalg.norm(focus-tip)*.2],[.035,.035],MID,.9,8)                        # the head's mount on the arm
+        for sgn in (1,-1):
+            plate(M,[P(.5,-.3)+o*sgn,P(.5,.08)+o*sgn,P(.95,.6)+o*sgn,P(.95,.36)+o*sgn],.006,ACC,.95)               # company panel, both faces
+            plate(M,[P(.36,-.56)+o*sgn,P(.36,-.44)+o*sgn,P(1.06,.5)+o*sgn,P(1.06,.38)+o*sgn],.006,DARK,.85)         # trailing-edge seam
+        tube(M,[P(.34,-.04),P(1.08,.84)],[.055,.045],MID,.92,8)                                                     # conduit sleeve along the leading edge
+        for t in (.3,.62):q=P(.34+.74*t,-.04+.88*t);M.tube([q-np.array([0,0,.02]),q+np.array([0,0,.02])],[.062,.062],8,lambda i,j,n,p:(DARK,1.0),cap0=False,cap1=False)
+        tip=P(1.2,.95);d=(focus-tip)/np.linalg.norm(focus-tip)
+        tube(M,[P(1.1,.55),tip-d*.3],[.07,.07],MID,.9,10)                                                           # housing mount
+        tube(M,[tip-d*.42,tip-d*.36],[.085,.085],DARK,1.0,12)
+        emitter(M,tip,focus,.065)
     for k in (2,3):                                                                                                   # two drive nacelles on the lower arms
-        a=PI/2+k*2*PI/ARMS;u=np.array([math.cos(a),math.sin(a),0.0]);c=u*.46
-        tube(M,[c+[0,0,-.7],c+[0,0,-.62],c+[0,0,.05],c+[0,0,.12]],[.07,.085,.085,.06],MID,.95,14)
-        ring(M,tuple(c+[0,0,.05]),.086,.011,ACC,seg=16,sides=4)
-        collar(M,-.86,-.66,.09,3,c[0],c[1]);M.vent(tuple(c+[0,0,-.9]),.068)
-    # finish as beyond_work.finish(M,2.8,1.0), and carry the focus through the same transform
-    Pts=np.array(M.T,float).reshape(-1,3);lo,hi=Pts.min(0),Pts.max(0);cc=(lo+hi)/2;kk=2.8/(hi[2]-lo[2])
-    M.xf(lambda Q:(Q-cc)*kk)
-    for e in M.eng:e[1]*=kk
-    M.focus=(focus-cc)*kk
-    return M
-
-
+        a=PI/2+k*2*PI/ARMS;u=np.array([math.cos(a),math.sin(a),0.0]);c=u*.62
+        tube(M,[c+[0,0,-1.0],c+[0,0,-.9],c+[0,0,.1],c+[0,0,.2]],[.1,.12,.12,.09],MID,.95,14)
+        ring(M,tuple(c+[0,0,.12]),.122,.014,ACC,seg=16,sides=4);tube(M,[c+[0,0,.14],c+[0,0,.205]],[.1,.1],DARK,.5,14,cap0=False)
+        collar(M,-1.2,-.95,.13,3,c[0],c[1]);M.vent(tuple(c+[0,0,-1.24]),.1)
+    return finish_focus(M,focus,3.0)
 
 def E(rx,ry,dy=0.0,n=16):return [(math.cos(a)*rx,math.sin(a)*ry*(1 if math.sin(a)>0 else .75)+dy) for a in np.linspace(0,2*PI,n,endpoint=False)]
 def finish_focus(M,focus,L):
