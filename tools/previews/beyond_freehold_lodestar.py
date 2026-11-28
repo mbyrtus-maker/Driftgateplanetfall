@@ -68,9 +68,6 @@ def lodestar():
         M.tube([(sx*.235,-.05,.955),(sx*.235,-.05,.935)],[(.05,.055)]*2,8,lambda i,j,n,p:(DARK,.5),cap0=False,cap1=True)   # its intake
         loft(M,[(.5,RR(.095,.105,.042,sx*.24,-.055)),(.56,RR(.095,.105,.042,sx*.24,-.055))],(ACC,.95))
         barrel(M,(sx*.3,-.1,.6),.42,.02)                                                                           # cheek gun under the sponson
-        for z in (-.98,-.86,-.74):
-            q=np.array([sx*.2,.1,z]);box(M,tuple(q),(.12,.17,.1),MID,sh=.92)                                      # overlapping armour plates aft of the ring
-        box(M,(sx*.2,.1,-.62),(.13,.02,.02),ACC,sh=.95)
         plate(M,[(sx*.12,.255,.62),(sx*.2,.22,.62),(sx*.2,.22,.78),(sx*.12,.255,.78)],.012,DARK,.8)               # nose hatches
     Ch=[(.2,RR(.06,.03,.02,0,-.25)),(.4,RR(.13,.07,.04,0,-.26)),(.85,RR(.1,.06,.035,0,-.2)),(1.0,RR(.04,.03,.015,0,-.15))]
     loft(M,Ch,rr_role);M.blob((0,-.31,.62),.045,WIN,sub=1,squash=(1,.6,1.3),noise=0)                                 # chin fairing with a targeting eye
@@ -78,10 +75,6 @@ def lodestar():
     loft(M,A,rr_role)                                                                                             # avionics block behind the canopy
     dish(M,(0,.375,.08),.05)
     tube(M,[(.06,.36,.0),(.06,.52,-.04)],[.01,.006],LIGHT,.9,5);ring(M,(.06,.46,-.03),.025,.005,ACC,seg=10,sides=4,axis='y')
-    for k in range(ARMS):                                                                                          # heat-sink vanes between the arm roots, aft of the ring
-        a=PI/2+(k+.5)*2*PI/ARMS;u=np.array([math.cos(a),math.sin(a),0.0])
-        for dz in (-.0,):plate(M,[u*.18+[0,0,-1.02],u*.18+[0,0,-.66],u*.33+[0,0,-.68],u*.3+[0,0,-1.0]],.025,DARK,.95)
-        M.blob(tuple(u*.255+[0,0,-.84]),.025,WIN,sub=1,noise=0)
     M.tube([(0,0,.255),(0,0,.27)],[.28,.28],16,lambda i,j,n,p:(MID,.9),cap0=False,cap1=False)                        # canopy sill ring
     collar(M,-1.42,-1.05,.25,4)
     tube(M,[(0,0,-1.42),(0,0,-1.5),(0,0,-1.55)],[.22,.2,.19],MID,.9,16,cap0=False,cap1=False);M.vent((0,0,-1.55),.18)
@@ -101,11 +94,14 @@ def lodestar():
         tube(M,[P(1.1,.55),tip-d*.3],[.07,.07],MID,.9,10)                                                           # housing mount
         tube(M,[tip-d*.42,tip-d*.36],[.085,.085],DARK,1.0,12)
         emitter(M,tip,focus,.065)
-    for k in (2,3):                                                                                                   # two drive nacelles on the lower arms
-        a=PI/2+k*2*PI/ARMS;u=np.array([math.cos(a),math.sin(a),0.0]);c=u*.62
-        tube(M,[c+[0,0,-1.0],c+[0,0,-.9],c+[0,0,.1],c+[0,0,.2]],[.1,.12,.12,.09],MID,.95,14)
-        ring(M,tuple(c+[0,0,.12]),.122,.014,ACC,seg=16,sides=4);tube(M,[c+[0,0,.14],c+[0,0,.205]],[.1,.1],DARK,.5,14,cap0=False)
-        collar(M,-1.2,-.95,.13,3,c[0],c[1]);M.vent(tuple(c+[0,0,-1.24]),.1)
+    # (28 Nov 2026, the user) the drives moved onto the main hull: four nacelles clustered round the main thruster, two low
+    # and two high, each on a pylon to the hull behind the ring
+    for ang in (45,135,225,315):
+        a=math.radians(ang);u=np.array([math.cos(a),math.sin(a),0.0]);c=u*.37
+        tube(M,[c+[0,0,-1.32],c+[0,0,-1.22],c+[0,0,-.72],c+[0,0,-.64]],[.1,.115,.115,.09],MID,.95,14)
+        ring(M,tuple(c+[0,0,-.7]),.117,.013,ACC,seg=16,sides=4);tube(M,[c+[0,0,-.68],c+[0,0,-.635]],[.09,.09],DARK,.5,14,cap0=False)
+        plate(M,[u*.2+[0,0,-1.15],u*.2+[0,0,-.75],u*.3+[0,0,-.75],u*.3+[0,0,-1.15]],.04,MID,.92)                   # pylon
+        collar(M,-1.48,-1.3,.12,3,c[0],c[1]);M.vent(tuple(c+[0,0,-1.52]),.09)
     return finish_focus(M,focus,3.0)
 
 def E(rx,ry,dy=0.0,n=16):return [(math.cos(a)*rx,math.sin(a)*ry*(1 if math.sin(a)>0 else .75)+dy) for a in np.linspace(0,2*PI,n,endpoint=False)]
