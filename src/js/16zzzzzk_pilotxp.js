@@ -212,5 +212,5 @@ function pxCNext(){const o=PXCQ.shift();if(!o){pxCBusy=0;return}pxCBusy=1;let el
 {const o=pxEarn;pxEarn=function(P,id){const had=P&&P.px&&P.px.ach[id];const r=o.apply(this,arguments);try{const A=pxAchDef(id);if(!had&&P&&P.px&&P.px.ach[id]&&pxLocal(P)&&A)PXCQ.unshift({kind:'ach',name:A[1],desc:A[2],tier:A[3]}),pxCBusy||pxCNext()}catch(e){}return r}}
 let pxGSeen=null;
 {const o=pxHud;pxHud=function(){const r=o.apply(this,arguments);try{const B=pxBadge(),P=S&&S.player;if(!B)return r;if(!P||S.training||!P.px){B.hidden=true;return r}B.hidden=false;const X=P.px;
-  B.innerHTML=`<span class="pl">★ PILOT LEVEL <b>${X.plv}</b>${X.tok?` <span class="tk">· ${X.tok} token${X.tok>1?'s':''}</span>`:''}</span><span class="cr">CONTRACTOR RATING <b>${ratingOf(P)}</b></span>`;
+  B.innerHTML=`<span class="pl">★ PILOT LVL <b>${X.plv}</b>${X.tok?` <span class="tk">· ${X.tok} token${X.tok>1?'s':''}</span>`:''}</span><span class="cr">RATING <b>${ratingOf(P)}</b></span>`;
   if(NET.cl){const sig={lv:X.plv,ach:Object.keys(X.ach)};if(pxGSeen){for(let L=pxGSeen.lv+1;L<=sig.lv;L++)pxCelebrate({kind:'lvl',lv:L,tok:X.tok});for(const id of sig.ach)if(!pxGSeen.ach.includes(id)){const A=pxAchDef(id);if(A)pxCelebrate({kind:'ach',name:A[1],desc:A[2],tier:A[3]})}}pxGSeen=sig}}catch(e){console.error(e)}return r}}
