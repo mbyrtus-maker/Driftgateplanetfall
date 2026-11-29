@@ -47,6 +47,7 @@ function cvFitHtml(c,P){const F=cvFit(P.cvm),srcs=[P.cargo,c.storage],pts=cvMass
       (k?`<button class="btn sm" data-act="cvrm" data-arg="${i}">Remove</button>`:'')+
       (have.length?`<select class="cvsel" data-i="${i}" aria-label="Module for socket ${i+1}">${have.map(m=>`<option value="${m}">${esc(cvMod(m)[1])} (${countIn(cvId(m),srcs)})</option>`).join('')}</select><button class="btn sm" data-act="cvfit" data-arg="${i}:" data-cvsel="${i}">${k?'Swap':'Fit'}</button>`:'')+`</div>`+(k&&typeof cvOptHtml==='function'?cvOptHtml(i,k,P):'')});
   if(!CV_KEYS.some(m=>countIn(cvId(m),srcs)>0))h+=`<p class="note" style="margin:8px 0 0">No modules in your hold or ${esc(c.storageName.toLowerCase())}. Buy them in the Market under Corvette Parts, or fabricate them (Trade → Fabricate → Corvette Parts).</p>`;
+  if(typeof cvStoreHtml==='function')h+=cvStoreHtml(c,P);
   return h+'</div>'}
 {const o=renderDock;renderDock=function(){const r=o.apply(this,arguments);try{const P=S&&S.player;if(dockTab!=='upg'||!P||P.cls!=='corvette'||S.unb)return r;const body=$('dBody');if(!body||body.querySelector('.cvfit'))return r;
   const d=document.createElement('div');d.innerHTML=cvFitHtml(dockCtx(),P);body.insertBefore(d.firstChild,body.firstChild);
