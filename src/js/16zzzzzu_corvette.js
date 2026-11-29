@@ -73,13 +73,14 @@ function cvMesh(fac,fit){const F=fmFac(fac),m=CV.mdl[F]||FAC_MDL[F]&&FAC_MDL[F].
 // ---- developer panel: fly a corvette (in the hull list), spawn friendly or enemy corvettes with picked modules
 DEV_TYPES2.push(['corvette','Corvette']);
 {const o=devHullsOf;devHullsOf=function(f){const L=o.apply(this,arguments);return L.includes('corvette')?L:[...L,'corvette']}}
-{const o=devHullAs;devHullAs=function(k,f){const r=o.apply(this,arguments);try{const P=S.player;if(P&&P.cls==='corvette')P.cvm=cvSockets(P.faction)?cvLineFit(P.faction):[null,null,null];refreshPlayerStats();try{devLoad(P)}catch(e){}}catch(e){console.error(e)}return r}}
+{const o=devHullAs;devHullAs=function(k,f){const r=o.apply(this,arguments);try{const P=S.player;if(P&&P.cls==='corvette')devLedger(()=>{P.cvm=cvSockets(P.faction)?cvLineFit(P.faction):[null,null,null]});refreshPlayerStats();try{devLoad(P)}catch(e){}}catch(e){console.error(e)}return r}}
 function devCvPick(){const s=[...document.querySelectorAll('#devCvm select')].map(x=>x.value||null);return cvFit(s)}
 function devCorvettes(side,n,fit,friendly){if(!W||!W.player)return'Not in a system.';n=clamp(Math.round(+n||1),1,6);const p=W.player,P=S.player;
   if(friendly)side=FAC_IDS.includes(P.sworn)?P.sworn:FAC_IDS.includes(P.faction)?P.faction:'halcyon';
   if(!FACTIONS[side]&&side!=='pirate'&&side!=='brood')return'Pick a side.';
   const tier=side==='pirate'?pirateTier():side==='brood'?3:factionTier(side),f=cvSockets(side)?cvFit(fit):[null,null,null];let made=0;qRot(p.q,0,0,1,_f);qRot(p.q,1,0,0,_r);
-  devLedger(()=>{for(let i=0;i<n;i++){const ld=loadout('patrol',tier,'corvette'),e=makeNPC(side==='pirate'?'pirate':'patrol',side,'corvette',tier,ld,'stock:'+side);e.cvm=f.slice();
+  devLedger(()=>{for(let i=0;i<n;i++){const ld=loadout('patrol',tier,'corvette'),e=makeNPC(side==='pirate'?'pirate':'patrol',side,'corvette',tier,ld,'stock:'+side);e.cvm=f.slice();e.load=e.load||{};for(const k of f)if(k)inv.add(e.load,'cv_'+k,1);   // an NPC's modules ride in its load: counted, and salvage when it dies
+    
     const d=friendly?420:1600,off=(i-(n-1)/2)*260;e.x=p.x+_f.x*d+_r.x*off;e.y=p.y+_f.y*d+(friendly?60:0);e.z=p.z+_f.z*d+_r.z*off;
     if(friendly){qCopy(e.q,p.q);e.order={kind:'escort',tgt:p,until:W.t+1e6,slot:i,by:true,pid:curPid()};e.dev=1}else{faceInstant(e,p.x-e.x,p.y-e.y,p.z-e.z);if(hostile(side,'player')){e.ai.tgt=p;e.ai.hunt=p;e.ai.huntUntil=W.t+90}}
     W.ents.push(e);fxWarp(e,sideCol(side));made++}});

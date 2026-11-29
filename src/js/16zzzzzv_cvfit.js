@@ -1,0 +1,70 @@
+//@src 16zzzzzv_cvfit.js
+// ============================================================ the Corvette, stage 2: modules as parts, fitting, mass (29 Nov 2026)
+// BEYOND_DESIGN.md "Corvette modules": "We will need a new category called Corvette Parts." Each of the eleven modules is a
+// real part (cv_<key>), built from components like any other: fabricated at a dock (Trade → Fabricate → Corvette Parts),
+// sold in a market's Corvette Parts group where a station has them in store. The powers' home stations and the freeports
+// build one of each now and then from their own stores (mass conserved, nothing created). A fitted module belongs to the ship:
+// fitted and removed free at any dock under Loadout, into and out of your hangar or vault; it goes into a stored ship's record
+// with it; when the corvette is destroyed its modules are blown into the wreck with the other fitted upgrades.
+// Stacking: three sockets, any module in any socket, but at most one Intel Suite and one Stealth Suite on a ship.
+// Mass: no grades; every module costs speed by its mass, about 3% a point (a Cargo Bay or Hangar Bay is heavy, a suite light).
+// The Engine Booster gives +20% speed, +25% afterburner and +15% turn; a Cargo Bay +80 t of hold.
+const CVF={pt:.03,
+  rc:{weapons:{plate:4,coil:2,wire:2},payload:{plate:3,coil:2,wire:2},hangar:{plate:6,wire:2,coil:1},tender:{plate:3,wire:3,coil:2},troops:{plate:5,wire:2},
+    cargo:{plate:6},smuggling:{plate:5,coil:2},intel:{wire:4,coil:3},stealth:{coil:4,wire:2,plate:1},booster:{plate:2,coil:3,wire:2},prospector:{wire:3,coil:2,plate:1}},
+  mass:{weapons:2,payload:2,hangar:3,tender:2,troops:3,cargo:2,smuggling:2,intel:1,stealth:1,booster:1,prospector:1},
+  one:new Set(['intel','stealth']),cargo:80};
+for(const[k,n]of CV.mods){const id='cv_'+k;ITEMS[id]={name:n,recipe:{...CVF.rc[k]},col:'#c9b48a',cvm:k};ITEM_ORDER.push(id);CRAFTABLE.push(id)}
+function cvId(k){return'cv_'+k}
+function cvMass(fit){return cvFit(fit).reduce((a,k)=>a+(k?CVF.mass[k]:0),0)}
+// can module k go in socket i of fit F? (the rest stays as it is)
+function cvCanFit(F,i,k){if(!CV_KEYS.includes(k))return'No such module.';if(CVF.one.has(k)&&cvFit(F).some((x,j)=>j!==i&&x===k))return`One ${cvMod(k)[1]} to a ship.`;return''}
+// the stats a fit gives a corvette's own (st from shipStats); kept on the ship as st.cvK so it is applied once
+function cvStats(st,fit){if(!st||st.cvK)return st;const f=cvFit(fit),pts=cvMass(f),k=Math.max(.6,1-CVF.pt*pts),bo=f.includes('booster');
+  const o=Object.assign({},st);o.cvK=1;o.maxSpd*=k*(bo?1.2:1);o.thrust*=k*(bo?1.2:1);o.turn*=bo?1.15:1;if(o.boost)o.boost*=bo?1.25:1;o.cargo=(o.cargo||0)+CVF.cargo*f.filter(x=>x==='cargo').length;return o}
+{const o=refreshPlayerStats;refreshPlayerStats=function(){const r=o.apply(this,arguments);try{const P=S&&S.player,p=W&&W.player;if(p&&P&&P.cls==='corvette'){const h=p.st.hull;p.st=cvStats(p.st,P.cvm)}}catch(err){console.error(err)}return r}}
+// AI and dev corvettes: their fit sets their stats once
+function cvNpcStats(e){if(e&&e.cls==='corvette'&&e.st&&!e.st.cvK)e.st=cvStats(e.st,e.cvm)}
+{const o=devCorvettes;devCorvettes=function(){const r=o.apply(this,arguments);try{for(const e of W.ents)if(e.cls==='corvette'&&!e.isPlayer)cvNpcStats(e)}catch(err){}return r}}
+
+// ---- a fitted module belongs to the ship: stored with it, stripped into storage (or the wreck) with the other upgrades
+{const o=shipBare;shipBare=function(R){if(R&&R.cls==='corvette'&&cvFit(R.cvm).some(Boolean))return false;return o.apply(this,arguments)}}
+{const o=shipStrip;shipStrip=function(R,into){const r=o.apply(this,arguments);try{if(R&&R.cvm){for(const k of cvFit(R.cvm))if(k)inv.add(into,cvId(k),1);R.cvm=[null,null,null]}}catch(err){console.error(err)}return r}}
+{const o=shipRec;shipRec=function(P){const r=o.apply(this,arguments);if(P&&P.cls==='corvette')r.cvm=cvFit(P.cvm);return r}}   // the record carries the fit; shipLoad then sets the new ship's
+{const o=shipLoad;shipLoad=function(P,r){const x=o.apply(this,arguments);P.cvm=r&&r.cls==='corvette'?cvFit(r.cvm):[null,null,null];return x}}
+function cvItems(fit){const o={};for(const k of cvFit(fit))if(k)inv.add(o,cvId(k),1);return o}
+{const o=ledger;ledger=function(){const r=o.apply(this,arguments);try{const Y=r.L['Your ship, hold, vault'];for(const P of allPilots()){if(!P)continue;const L=[P.cls==='corvette'?P.cvm:null,...(P.ships||[]).map(x=>x&&x.cls==='corvette'?x.cvm:null)];
+    for(const f of L){if(!f)continue;const v=invVec(cvItems(f));for(const e of RAWS){Y[e]+=v[e];r.tot[e]+=v[e]}}}}catch(err){console.error(err)}return r}}
+// a corvette bought new comes bare (stage 1 set P.cvm); switching away strips it through shipStrip above
+
+// ---- fitting at a dock: Loadout shows the three sockets for a corvette
+function cvFitHtml(c,P){const F=cvFit(P.cvm),srcs=[P.cargo,c.storage],pts=cvMass(F),line=cvSockets(P.faction);
+  let h=`<div class="cvfit" style="margin:0 0 16px;padding:12px 14px;border:1px solid var(--line,#333);border-radius:8px"><div class="h3" style="margin:0 0 4px">Corvette modules</div>`;
+  if(!line)return h+`<p class="note" style="margin:0">The ${esc(FAC(P.faction).hulls.corvette)} has its own fixed kit and no sockets.</p></div>`;
+  h+=`<p class="note" style="margin:0 0 10px">Three sockets; fitting and removing are free at any dock. Modules come from your hold and ${esc(c.storageName.toLowerCase())} and go back to your ${esc(c.storageName.toLowerCase())}. One Intel Suite and one Stealth Suite to a ship. Mass ${pts} (speed −${Math.round(Math.min(.4,pts*CVF.pt)*100)}%).</p>`;
+  F.forEach((k,i)=>{const have=CV_KEYS.filter(m=>countIn(cvId(m),srcs)>0&&!cvCanFit(F,i,m));
+    h+=`<div class="kv" style="align-items:center;gap:8px;margin:4px 0"><span>Socket ${i+1}${i===0?' (spine)':i===1?' (starboard)':' (port)'}</span><b style="flex:1">${k?esc(cvMod(k)[1])+` <span class="mass" style="margin:0">${esc(cvMod(k)[2])} · mass ${CVF.mass[k]}</span>`:'<span style="opacity:.5">Empty</span>'}</b>`+
+      (k?`<button class="btn sm" data-act="cvrm" data-arg="${i}">Remove</button>`:'')+
+      (have.length?`<select class="cvsel" data-i="${i}" aria-label="Module for socket ${i+1}">${have.map(m=>`<option value="${m}">${esc(cvMod(m)[1])} (${countIn(cvId(m),srcs)})</option>`).join('')}</select><button class="btn sm" data-act="cvfit" data-arg="${i}:" data-cvsel="${i}">${k?'Swap':'Fit'}</button>`:'')+`</div>`});
+  if(!CV_KEYS.some(m=>countIn(cvId(m),srcs)>0))h+=`<p class="note" style="margin:8px 0 0">No modules in your hold or ${esc(c.storageName.toLowerCase())}. Buy them in the Market under Corvette Parts, or fabricate them (Trade → Fabricate → Corvette Parts).</p>`;
+  return h+'</div>'}
+{const o=renderDock;renderDock=function(){const r=o.apply(this,arguments);try{const P=S&&S.player;if(dockTab!=='upg'||!P||P.cls!=='corvette'||S.unb)return r;const body=$('dBody');if(!body||body.querySelector('.cvfit'))return r;
+  const d=document.createElement('div');d.innerHTML=cvFitHtml(dockCtx(),P);body.insertBefore(d.firstChild,body.firstChild);
+  for(const b of body.querySelectorAll('[data-cvsel]')){const s=body.querySelector(`.cvsel[data-i="${b.dataset.cvsel}"]`);const set=()=>{b.dataset.arg=b.dataset.cvsel+':'+(s?s.value:'')};set();if(s)s.addEventListener('change',set)}}catch(err){console.error(err)}return r}}
+function cvFitDo(P,c,act,arg){const F=cvFit(P.cvm),srcs=[P.cargo,c.storage];
+  if(act==='cvrm'){const i=+arg;if(!(i>=0&&i<3)||!F[i])return'Nothing fitted there.';inv.add(c.storage,cvId(F[i]),1);const n=cvMod(F[i])[1];F[i]=null;P.cvm=F;refreshPlayerStats();return`✓ ${n} removed to your ${c.storageName.toLowerCase()}.`}
+  const[a,k]=String(arg).split(':'),i=+a;if(!(i>=0&&i<3))return'No such socket.';const why=cvCanFit(F,i,k);if(why)return why;if(!takeFrom({[cvId(k)]:1},srcs))return`No ${cvMod(k)[1]} in your hold or ${c.storageName.toLowerCase()}.`;
+  const old=F[i];if(old)inv.add(c.storage,cvId(old),1);F[i]=k;P.cvm=F;refreshPlayerStats();return`✓ ${cvMod(k)[1]} fitted in socket ${i+1}${old?`; the ${cvMod(old)[1]} went to your ${c.storageName.toLowerCase()}`:''}.`}
+{const o=dockAction;dockAction=function(act,arg){if((act==='cvfit'||act==='cvrm')&&S&&S.player){const P=S.player;if(P.cls!=='corvette'||!P.docked){dockErr='Fit modules to a corvette at a dock.';return}if(!cvSockets(P.faction)){dockErr='This corvette has no sockets.';return}
+    const c=dockCtx();if(!c||!c.storage){dockErr='Nowhere to store modules here.';return}dockErr=cvFitDo(P,c,act,arg);return}return o.apply(this,arguments)}}
+
+// ---- the market and the fabricator: a Corvette Parts group
+MK_GN.cvp='Corvette Parts';
+{const o=mkGroup;mkGroup=function(k){return ITEMS[k]&&ITEMS[k].cvm?'cvp':o.apply(this,arguments)}}
+// (13_hud_dock_map.js and 16zm_market2.js list the group: the market's top row and the fabricator's kinds)
+
+// ---- the powers' home stations and the freeports build a module now and then from their own stores
+function cvStockTick(){if(!S||S.unb||S.training||NET.cl||(S.T||0)<300)return;if(Math.random()>.06)return;const k=pick(CV_KEYS),id=cvId(k);
+  for(const f of FAC_IDS){const st=S.econ.stock[f];if(st&&!(st[id]>0))craftAbstract(st,id,1,1)}
+  for(const sid in S.stations){const R=S.stations[sid];if(R&&isFreeF(R)&&Math.random()<.5){const st=dStore(R);if(st&&!(st[id]>0))craftAbstract(st,id,1,1)}}}
+{const o=strategicTick;strategicTick=function(){const r=o.apply(this,arguments);try{cvStockTick()}catch(err){console.error(err)}return r}}

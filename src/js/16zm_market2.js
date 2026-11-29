@@ -28,7 +28,7 @@ function mkHtml(c,P){const st=c.market,srcs=[P.cargo,c.storage],p=W.player,cap=p
   // (user, 8 Nov 2026) the main menu is Ore, Components, Parts; Parts opens a second row: Drive, Reactors, Shields, Weapons,
   // Armor, Cargo, Mining, Utility (beacons under Utility)
   const nB=(typeof fbSold==='function'?fbSold(c,P).length:0)+(claimSold(c,P)?1:0),cnt0=g=>items.filter(k=>mkGroup(k)===g).length+(g==='p_util'?nB:0),PARTS=MK_PARTS,
-    cnt=g=>g==='parts'?PARTS.reduce((a,x)=>a+cnt0(x),0):cnt0(g),CATS=['ore','comp','parts'];
+    cnt=g=>g==='parts'?PARTS.reduce((a,x)=>a+cnt0(x),0):cnt0(g),CATS=['ore','comp','parts',...(cnt0('cvp')?['cvp']:[])];
   if(mkFilter==='parts'){mkFilter=PARTS.find(g=>cnt0(g))||'parts'}const inParts=mkFilter==='parts'||PARTS.includes(mkFilter);
   if(mkFilter==='all')mkFilter='none';
   h+=`<button class="mkf" type="button" data-act="mkview" data-arg="table" style="margin-left:14px">Table</button></div>`;
