@@ -1581,7 +1581,7 @@ const yardCost=f=>withSeal(YARD_COST,f,CAP_SEAL.yard),escCost=f=>withSeal(ESCORT
 const DEPOT_COST={frame:2},YARD_COST={frame:4,keel:4,lattice:4,plate:40},YARD_FEE=5000,YARD_TIME=180,FRIGATE_TIME=150;   // FRIGATE_TIME: a carrier's time in the slip (the 'frigbuild' event name is kept for old saves)
 // the Escort: a light capital ship. Smaller and cheaper than a frigate, hurt by ordinary guns and missiles but heavily built; no
 // main cannon, instead six anti-fighter batteries and twin torpedo launchers. Holds a system like a frigate, jumps faster.
-const ESCORT_COST={keel:1,lattice:2,core:1,wire:10,plate:24,coil:8,missile:2},ESCORT_TIME=90,ESC_CAP={player:2,halcyon:2,varkesh:2,ostrova:3,brood:2},ESC_HULL=3100,ESC_JUMP=1.7,ESC_TORP_CD=12,ESC_TORP_MUL=5;
+const ESCORT_COST={keel:1,lattice:2,core:1,wire:10,plate:24,coil:8,missile:2},ESCORT_TIME=90,ESC_CAP={player:3,halcyon:3,varkesh:3,ostrova:3,brood:3}   /* (user, 29 Nov 2026) every side: 1 carrier, 2 destroyers, 3 escorts */,ESC_HULL=3100,ESC_JUMP=1.7,ESC_TORP_CD=12,ESC_TORP_MUL=5;
 // capital rework test build: fleet carriers (one per faction, the Brood's is the Hive Ship) and escorts; no frigates.
 // Depots are captured by assault ships (carrier 3, escort 1) once breached; they land marines and fly back (some are shot down); constructors build cheap forward depots.
 const CAP_TEST=1,CARRIER_COST={keel:6,lattice:4,core:2,wire:12,frame:4,coil:10},CAR_HULL=5000,CAR_SHIELD=2400,CAR_WING=12,CAR_ASSAULT=3,ASSAULT_LD={plate:8,coil:3},FWD_COST={frame:1},CAR_NAMES=['Bastion','Harbinger','Citadel','Aegis','Ascendant','Bulwark','Meridian'];
@@ -11590,7 +11590,7 @@ function bmLogos(){const SE=W&&W.stationEnt,R=SE&&SE.rec;if(!SE||!bmOwned(R)||!b
 // line ship brought back (internal class 'frigate', shown as "destroyer"), with the approved models (Peregrine, Ironclad, Prism;
 // the Brood's Gullet) and a charged main gun: it charges, and while it charges its shields are down. Two assault ships.
 // The Unbound's carrier becomes the Ravager (approved model) and gains a charged main gun of its own; they build no sloops.
-const DST={hull:4200,shield:2000,assault:2,cap:1,costK:1.5,timeK:1.5,seal:2,lvl:4,range:2600,
+const DST={hull:4200,shield:2000,assault:2,cap:2,   /* (user, 29 Nov 2026) two destroyers per side, was one */ costK:1.5,timeK:1.5,seal:2,lvl:4,range:2600,
   gun:{charge:3,dmg:600,cd:4},maw:{charge:4,dmg:900,cd:7,len:2600,w:50},rav:{charge:3,dmg:500,cd:6},
   names:['Resolute','Tempest','Sentinel','Vindicator','Retribution','Thunderer','Valiant','Relentless','Indomitable','Reckoning'],
   mdl:{halcyon:'dz_peregrine',varkesh:'dz_ironclad',ostrova:'dz_prism',pirate:'dz_ravager'},
@@ -11666,7 +11666,7 @@ function dstTick(){if(NET.cl||!S||S.training)return;const T=S.T;
 // ---- your own: a level 4 Station with a shipyard lays one down
 {const o=capBuild;capBuild=function(P,R,kind){if(kind!=='dst')return o.apply(this,arguments);if(!isPSta(R)||!hasB(R,'yard'))return'Capital ships need your station\'s shipyard.';if(staLvl(R)<DST.lvl)return`A Destroyer needs a level ${DST.lvl} station.`;
   const k=yardKeyOf(R),cost=dstCost('player'),srcs=[P.cargo,R.stock];if(S.events.some(e=>e.type==='dstbuild'&&e.att===k&&e.stage!=='done'))return'A Destroyer is already in the slip.';
-  if(S.frigates.filter(t=>fMine(t)&&isDst(t)).length>=DST.cap)return'You can keep one Destroyer.';if(!haveIn(cost,srcs))return`It needs ${lackText(cost,Object.assign({},R.stock,P.cargo))}.`;
+  if(S.frigates.filter(t=>fMine(t)&&isDst(t)).length>=DST.cap)return`You can keep ${DST.cap} Destroyers.`;if(!haveIn(cost,srcs))return`It needs ${lackText(cost,Object.assign({},R.stock,P.cargo))}.`;
   S.yards[k]=S.yards[k]||{sector:R.sid,fort:{},pst:R.sid};const force={};takeFrom(cost,srcs);inv.addAll(force,cost);
   S.events.push({id:S.nextId++,type:'dstbuild',t0:S.T,yard:k,att:k,sector:R.sid,force,until:S.T+ESCORT_TIME*DST.timeK,stage:'building'});return`✓ A Destroyer is laid down in your slip at ${R.name}.`}}
 {const o=holdingsHtml;holdingsHtml=function(P){let h=o.apply(this,arguments);try{P=P||S.player;for(const R of myStations(P)){if(!hasB(R,'yard'))continue;const ok=staLvl(R)>=DST.lvl&&haveIn(dstCost('player'),[P.cargo,R.stock]),sl=S.events.find(e=>e.type==='dstbuild'&&e.att===yardKeyOf(R)&&e.stage==='building');

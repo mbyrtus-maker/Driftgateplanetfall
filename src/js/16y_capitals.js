@@ -5,7 +5,7 @@
 // line ship brought back (internal class 'frigate', shown as "destroyer"), with the approved models (Peregrine, Ironclad, Prism;
 // the Brood's Gullet) and a charged main gun: it charges, and while it charges its shields are down. Two assault ships.
 // The Unbound's carrier becomes the Ravager (approved model) and gains a charged main gun of its own; they build no sloops.
-const DST={hull:4200,shield:2000,assault:2,cap:1,costK:1.5,timeK:1.5,seal:2,lvl:4,range:2600,
+const DST={hull:4200,shield:2000,assault:2,cap:2,   /* (user, 29 Nov 2026) two destroyers per side, was one */ costK:1.5,timeK:1.5,seal:2,lvl:4,range:2600,
   gun:{charge:3,dmg:600,cd:4},maw:{charge:4,dmg:900,cd:7,len:2600,w:50},rav:{charge:3,dmg:500,cd:6},
   names:['Resolute','Tempest','Sentinel','Vindicator','Retribution','Thunderer','Valiant','Relentless','Indomitable','Reckoning'],
   mdl:{halcyon:'dz_peregrine',varkesh:'dz_ironclad',ostrova:'dz_prism',pirate:'dz_ravager'},
@@ -81,7 +81,7 @@ function dstTick(){if(NET.cl||!S||S.training)return;const T=S.T;
 // ---- your own: a level 4 Station with a shipyard lays one down
 {const o=capBuild;capBuild=function(P,R,kind){if(kind!=='dst')return o.apply(this,arguments);if(!isPSta(R)||!hasB(R,'yard'))return'Capital ships need your station\'s shipyard.';if(staLvl(R)<DST.lvl)return`A Destroyer needs a level ${DST.lvl} station.`;
   const k=yardKeyOf(R),cost=dstCost('player'),srcs=[P.cargo,R.stock];if(S.events.some(e=>e.type==='dstbuild'&&e.att===k&&e.stage!=='done'))return'A Destroyer is already in the slip.';
-  if(S.frigates.filter(t=>fMine(t)&&isDst(t)).length>=DST.cap)return'You can keep one Destroyer.';if(!haveIn(cost,srcs))return`It needs ${lackText(cost,Object.assign({},R.stock,P.cargo))}.`;
+  if(S.frigates.filter(t=>fMine(t)&&isDst(t)).length>=DST.cap)return`You can keep ${DST.cap} Destroyers.`;if(!haveIn(cost,srcs))return`It needs ${lackText(cost,Object.assign({},R.stock,P.cargo))}.`;
   S.yards[k]=S.yards[k]||{sector:R.sid,fort:{},pst:R.sid};const force={};takeFrom(cost,srcs);inv.addAll(force,cost);
   S.events.push({id:S.nextId++,type:'dstbuild',t0:S.T,yard:k,att:k,sector:R.sid,force,until:S.T+ESCORT_TIME*DST.timeK,stage:'building'});return`✓ A Destroyer is laid down in your slip at ${R.name}.`}}
 {const o=holdingsHtml;holdingsHtml=function(P){let h=o.apply(this,arguments);try{P=P||S.player;for(const R of myStations(P)){if(!hasB(R,'yard'))continue;const ok=staLvl(R)>=DST.lvl&&haveIn(dstCost('player'),[P.cargo,R.stock]),sl=S.events.find(e=>e.type==='dstbuild'&&e.att===yardKeyOf(R)&&e.stage==='building');
