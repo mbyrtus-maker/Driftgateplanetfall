@@ -4475,3 +4475,8 @@ stubby round pod with the drive collar, a sensor eye in place of a canopy, forwa
 the powers' drones. Not in the model pack or the game yet.
 AI corvettes fly preset fits by role (Escort, Raider, Assault...) in fleets and garrisons. Build order: designs per line and
 pod sheet for review; hull, sockets, yard fitting and module economy; modules in batches; AI fits, dev menu, manual, a story step.
+
+**Corvette designs APPROVED by the user, 29 Nov 2026:** Egret (Halcyon), Mastiff (Varkesh), Chancel (Ostrova), Yeoman (Freehold),
+Brigand (Unbound, assigned config), Matron (Brood, assigned config), the eleven shared pods, and the Freehold Rowel Drone
+(tools/previews/beyond_corvette.py, beyond_freehold_drone.py; sheets beyond_corvettes.png, beyond_corvette_pods.png,
+beyond_freehold_drone.png). Next: build them into the game.
