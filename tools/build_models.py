@@ -307,6 +307,33 @@ MODELS['dz_homestead']=('ship',_cap([_FC],_FC.homestead,'dz_homestead'));GLOW_N[
 def _lodestar():
     M=_FL.lodestar();RAWPTS['dz_lodestar']={'em':[np.array(e,float) for e in M.emit],'fo':[np.array(M.focus,float)]};return M.out()
 MODELS['dz_lodestar']=('ship',_lodestar);GLOW_N['dz_lodestar']=0
+# (29 Nov 2026) the corvettes (tools/previews/beyond_corvette.py, approved 29 Nov 2026): one hull per line, built with its
+# three sockets empty (Egret, Mastiff, Chancel, Yeoman; the Brigand and the Matron have none), each socket packed as 'so'
+# (its point) and 'sn' (its up and the scale a pod draws at, in model units); the eleven module pods packed once each as
+# cvp_<key> ('base', so they keep their own frame: base at y=0, nose +z), which the game turns onto the sockets in the fit's
+# line colours. The Freehold drone (the Rowel, beyond_freehold_drone.py) goes in as dz_rowel.
+import beyond_corvette as _CV, beyond_freehold_drone as _FD
+SOCKN={}
+def _corv(name,f):
+    def g():
+        xf=[None];of=_CV.finish
+        def fin(M,length,girth=1.12):
+            P=np.array(M.T,float).reshape(-1,3);lo,hi=P.min(0),P.max(0);xf[0]=((lo+hi)/2,length/(hi[2]-lo[2])*np.array([girth,girth,1.0]));return of(M,length,girth)
+        _CV.finish=fin
+        try:M=f((None,None,None))
+        finally:_CV.finish=of
+        S=getattr(M,'socks',[])
+        if S:
+            c,k=xf[0] if xf[0] else (np.zeros(3),np.ones(3))
+            RAWPTS[name]={'so':[(np.array(p,float)-c)*k for p,n,s in S]};SOCKN[name]=[(np.array(n,float)/np.linalg.norm(n),float(s*k[2])) for p,n,s in S]
+        return M.out()
+    return g
+for _fk,_ln,_n,_f,_fit in _CV.CORVETTES:MODELS['dz_'+_n.lower()]=('ship',_corv('dz_'+_n.lower(),_f));GLOW_N['dz_'+_n.lower()]=0
+def _podm(fn):
+    def g():M=_CV.Mesh(7);_CV.mount(M,fn,(0,0,0),(0,1,0),1.0);return M.out()
+    return g
+for _pk,(_pn,_pf) in _CV.PODS.items():MODELS['cvp_'+_pk]=('base',_podm(_pf))
+MODELS['dz_rowel']=('ship',lambda:_FD.rowel().out());GLOW_N['dz_rowel']=0
 ONLY=set(x for x in _os.environ.get('DG_ONLY','').split(',') if x);BBOX=_os.environ.get('DG_BBOX')
 def pack():
     idx={};blob=bytearray();bb={}
@@ -326,7 +353,8 @@ def pack():
         if kind=='struct':c[1]=(lo[1]+hi[1])/2
         if meta.get('stn'):EXTRA.setdefault(name,{})['sp']=[[round(float(x),4) for x in (np.array(p)-c)/(max(hi-lo)/2)]+[round(float(x),4) for x in n] for p,n in meta['stn']]
         P=P-c;half=max(hi-lo)/2;P=P/half
-        if name in RAWPTS:EXTRA.setdefault(name,{}).update({k:[[round(float(x),4) for x in (q-c)/half] for q in v] for k,v in RAWPTS[name].items()})          # longest half-extent = 1 (ships draw at radius x1.25, like the hand-built ones)
+        if name in RAWPTS:EXTRA.setdefault(name,{}).update({k:[[round(float(x),4) for x in (q-c)/half] for q in v] for k,v in RAWPTS[name].items()})
+        if name in SOCKN:EXTRA[name]['sn']=[[round(float(x),4) for x in n]+[round(sc/half,4)] for n,sc in SOCKN[name]]          # longest half-extent = 1 (ships draw at radius x1.25, like the hand-built ones)
         if name=='wk_def':
             # (12 Nov 2026) the gun deck's top, where the game stands the defence platform's turrets (16zzzzf_gfx.js): found under the first turret's place
             _t,_=_SS.rays(P,[np.array([math.cos(.4)*.74,2.0,math.sin(.4)*.74])],np.array([0,-1.,0]));EXTRA.setdefault(name,{})['dk']=round(float(2.0-_t[0]),4)
