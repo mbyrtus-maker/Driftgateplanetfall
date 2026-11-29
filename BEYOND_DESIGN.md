@@ -4420,7 +4420,7 @@ Troop or Weapons Bay. Modules are visible pods on the hull.
 - Smuggling Bay: a hidden hold cargo scans miss.
 - Engine Booster: speed, boost and turn.
 - Tender Bay: repairs and rearms nearby friendly ships from its own stores.
-- Prospector: scans for ruins (digs), gas bands (rigs) and extraction sites on planets, so the pilot finds them without a
-  Scout's survey (user, 29 Nov 2026). Eleven modules in all.
+- Prospector: scans for gas bands (rigs) and extraction sites on planets (user, 29 Nov 2026). Not ruins: finding ruins stays
+  the Scout's job (user: "Let's leave that as scout"). Eleven modules in all.
 AI corvettes fly preset fits by role (Escort, Raider, Assault...) in fleets and garrisons. Build order: designs per line and
 pod sheet for review; hull, sockets, yard fitting and module economy; modules in batches; AI fits, dev menu, manual, a story step.
