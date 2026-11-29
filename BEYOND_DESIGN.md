@@ -4430,7 +4430,7 @@ Hull designs, chosen 29 Nov 2026 (tools/previews/beyond_corvette.py, sheets beyo
 beyond_corvette_pods.png). Each line carries its pods in its hull's own structure, every hull has a small raised bridge
 with narrow windows, and the hulls are built at one scale with one pod size on every line (the user: "All lines use one size"):
 - Halcyon Egret (the user picked option A, the "Avocet", without its neck rings; the old Heron name is the heavy miner's): a
-  slender lens cruiser in the Shrike's family. A needle prow on a slim neck; one flowing lens sponson down each flank, waisted
+  slender lens cruiser in the Shrike's family. A full faired lens bow flowing out of the body (not a needle neck); one flowing lens sponson down each flank, waisted
   amidships, the flank pod lying in the waist on a faired plinth (no shelves or sills: the user, "smoothed over"); the spine pod in a trough between two dorsal ridges; short swept winglets with shield nodes on the after sponsons,
   a dorsal sail, three drives; a small lens bridge pod on a pedestal ahead of the trough.
 - Varkesh Mastiff (approved): a gun monitor in three armoured blocks: one smooth faired wedge bow tapering to a blunt
@@ -4441,13 +4441,14 @@ with narrow windows, and the hulls are built at one scale with one pod size on e
   spire through two equal halos; four rails span the halos round it. The top and side rails carry the three pods, which
   lie between the halos like the haulers' crystal holds; the bottom rail holds the reactor crystal. Crystal blades stand
   on the spire's diagonals in the gaps between the pods, a large crystal rides each halo at the diagonals, a crown
-  of three great crystal fins stands off the spire ahead of the fore halo, and the prow is one long crystal; crystal tail fins, a small spire bridge, a ring drive. The after halo is the reactor's, lit.
+  of three great crystal fins off the spire ahead of the fore halo (one each side and a keel; nothing stands up off the
+  spine: the user, "remove sail"), and the prow is one long crystal; two lower crystal tail fins, a small spire bridge, a ring drive. The after halo is the reactor's, lit.
 - Freehold Yeoman (reworked from the user's reference: a long deep flat-sided hull tapering to a narrow wedge, heavy
   surface detail, a raised command deck toward the stern, a cluster of round engine pods; an original layout in the
   Freehold language): a slab hull in layered worn plating with recessed panels, trenches and sparse company panels,
   ending forward in a small round nose pod; the flank pods lie in trenches down its flanks between an eave and a sill, the
-  spine pod in a well in its back between two coamings; a deckhouse aft carrying the line's small cupola with its narrow
-  band of glass; the hull's own big ribbed drive collar inside a ring of six long, large collared drive pods on
+  spine pod in a well in its back between two coamings; a deckhouse aft carrying a small square, raked bridge block with a narrow band of glass
+  under an angled brow (the user: "square and angled ... not circle"); the hull's own big ribbed drive collar inside a ring of six long, large collared drive pods on
   short pylons (the user: "longer, bigger thrusters"), the dominant feature of its stern.
 The earlier Egret, Reliquary and Yeoman builders (egret_old, reliquary, yeoman_old) and the nine options
 (beyond_corvette_options.py, beyond_corvette_options.png: Avocet, Shearwater, Ibis; Chancel, Stele, Orrery; Teamster,
