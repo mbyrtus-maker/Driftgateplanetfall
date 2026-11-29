@@ -4399,3 +4399,23 @@ The drive flares follow the recorded nozzles (`ex`), each sized by its nozzle, s
   with a lock (as a torpedo needs) right click (or C) fires the composite beam: five emitter beams meet at the focus and run
   on as one for 2.4 s, 90% of a torpedo's damage in all with torpedo multipliers on capitals and stations, a 14 s cooldown,
   and turning cut to 12% while it fires.
+
+## The Corvette (decided 29 Nov 2026, not built yet)
+The biggest ship a pilot flies directly: about three fighter lengths, half an escort. One hull per line (Halcyon, Varkesh,
+Ostrova, the Unbound, the Brood, the Freehold line), always **three module sockets** (top and both flanks), no fourth: no
+upgrade adds one (user: "Keep it always at three"). Modules are real parts (built from components, bought, sold, kept in the
+vault), swapped only at a station shipyard, ledger exact; each but the Engine Booster adds mass. Two of a kind may stack;
+one Intel Suite and one Stealth Suite at most; stealth breaks on firing, launching or boosting and can't sit with a Hangar,
+Troop or Weapons Bay. Modules are visible pods on the hull.
+- Hangar Bay: 2 fighters or 4 drones, launched and recovered; a guest's fighter can dock and ride.
+- Weapons Bay: a turret (flak, heavy cannon or laser): a guest crews it, or a paid AI gunner. Three bays: a crew of four.
+- Troop Bay: marines to take planet-war ground sites, capture outposts and board disabled ships.
+- Cargo Bay: hold space.
+- Payload Bay: a rack of torpedoes, missiles or mines.
+- Intel Suite: long-range scan, reveals stealth, signal intercepts, intel jobs.
+- Stealth Suite: a cloak like the Wraith's.
+- Smuggling Bay: a hidden hold cargo scans miss.
+- Engine Booster: speed, boost and turn.
+- Tender Bay: repairs and rearms nearby friendly ships from its own stores.
+AI corvettes fly preset fits by role (Escort, Raider, Assault...) in fleets and garrisons. Build order: designs per line and
+pod sheet for review; hull, sockets, yard fitting and module economy; modules in batches; AI fits, dev menu, manual, a story step.
