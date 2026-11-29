@@ -4422,5 +4422,11 @@ Troop or Weapons Bay. Modules are visible pods on the hull.
 - Tender Bay: repairs and rearms nearby friendly ships from its own stores.
 - Prospector: scans for gas bands (rigs) and extraction sites on planets (user, 29 Nov 2026). Not ruins: finding ruins stays
   the Scout's job (user: "Let's leave that as scout"). Eleven modules in all.
+Crew on foot (user, 29 Nov 2026): the pilot or any gunner has a Leave seat button; they stand up and walk to a console at
+the centre of the craft, where they work the modules that have no seat (Hangar launch and recovery, Tender service, Intel
+and Prospector scans, Stealth, Payload loads, Troop orders). While the pilot is out of the seat the ship holds its course (or
+the AI helm flies it if a crew is aboard); a gunner who leaves leaves the turret to its AI gunner if one is hired.
+Hull designs, first pass (tools/previews/beyond_corvette.py, sheets beyond_corvettes.png and beyond_corvette_pods.png):
+Halcyon Heron, Varkesh Mastiff, Ostrova Monolith, Freehold Yeoman; the Unbound and Brood corvettes still to discuss.
 AI corvettes fly preset fits by role (Escort, Raider, Assault...) in fleets and garrisons. Build order: designs per line and
 pod sheet for review; hull, sockets, yard fitting and module economy; modules in batches; AI fits, dev menu, manual, a story step.
