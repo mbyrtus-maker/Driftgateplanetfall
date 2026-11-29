@@ -1,7 +1,7 @@
 # Driftgate Beyond: the Freehold line's drone (preview, not in the model pack yet). First pass, 29 Nov 2026.
 # The small guard and work craft that Freehold mining hulls and drone bays launch, at the size and proportions of the powers'
 # drones in beyond_support.py (Aegis, Ward, Halo). In the Freehold language and unmanned: a stubby round pod with the
-# ribbed drive collar, a sensor eye in a company ring where a canopy would be, stub wings whose blades reach forward
+# ribbed drive collar, a sensor eye in a company ring where a canopy would be, rounded stub pylons whose round-sectioned blades reach forward
 # past the nose (the Spur's, in small), a prong and a gun under the chin, a company band and panels.
 # Usage: python3 beyond_freehold_drone.py OUT.png  renders it beside the three powers' drones at one scale.
 import math,sys,os
@@ -21,9 +21,13 @@ def rowel():
     ring(M,(0,-.012,.372),.05,.012,ACC,seg=12,sides=4);M.blob((0,-.012,.38),.042,WIN,sub=1,squash=(1,1,.7),noise=0)   # the sensor eye
     M.blob((0,.15,.02),.035,WIN,sub=1,squash=(1,.5,1.6),noise=0);ring(M,(0,.152,.02),.045,.008,MID,seg=10,sides=4,axis='y')   # a dorsal sensor
     for sx in (1,-1):
-        FH.wing(M,sx,[(.1,.04),(.3,-.06),(.3,-.24),(.1,-.2)],0,.035,MID,.96,bev=.012)
-        FH.inlay(M,sx,[(.15,-.02),(.25,-.07),(.25,-.19),(.15,-.16)],0,.035,ACC,.95,t=.006)
-        FH.wing(M,sx,[(.26,-.26),(.36,-.22),(.33,.4),(.28,.12)],0,.03,bev=.014,tip=.2)                  # the forward blade
+        # (29 Nov 2026, the user: "Round the pylons a little more") the stub pylon is a rounded oval-section arm, the blade a
+        # round-sectioned boom with a rounded tail and a company tip; they were flat bevelled slabs
+        E=lambda rx,ry,x:[(math.cos(a)*rx+sx*x,math.sin(a)*ry) for a in np.linspace(0,2*math.pi,10,endpoint=False)]
+        M.tube([(sx*.1,0,-.09),(sx*.2,0,-.12),(sx*.3,0,-.15)],[(.115,.034),(.1,.03),(.085,.026)],10,lambda i,j,n,p:(MID,.96 if n[1]>-.2 else .85),cap0=False,cap1=True)
+        M.tube([(sx*.15,.03,-.1),(sx*.25,.027,-.13)],[(.06,.008),(.05,.008)],8,lambda i,j,n,p:(ACC,.95))
+        B=[(-.3,E(.012,.012,.3)),(-.24,E(.04,.036,.305)),(-.05,E(.045,.04,.31)),(.2,E(.036,.032,.305)),(.36,E(.018,.016,.3)),(.41,E(.004,.004,.298))]
+        loft(M,B[:4],lambda i,j:(LIGHT,1.0) if j<5 else (MID,.9));loft(M,B[3:],(ACC,.95),cap0=False)
     FH.prong(M,0,-.13,.0,.36,.03,.03);barrel(M,(0,-.105,.05),.3,.012)
     return finish(M,.9,1.0)
 FREEHOLD_DRONE=[('Rowel Drone','Drone',rowel)]

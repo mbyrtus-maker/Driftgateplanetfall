@@ -345,12 +345,13 @@ def egret(pods=(None,None,None)):
 # the halos round it. The top and side rails carry the three pods, which lie between the halos like the haulers' crystal
 # holds; the bottom rail holds the reactor crystal. Crystal blades stand on the spire's diagonals in the gaps between the
 # pods, a large crystal rides each halo at the diagonals, a crown of three great crystal fins stands off the spire ahead
-# of the fore halo, and the prow is one long crystal; crystal tail fins, a ring drive.
+# of the fore halo, and the prow is one long crystal; crystal tail fins; a main ring
+# drive in the tail inside a drive ring, three slim drive spires round it.
 def chancel(pods=(None,None,None)):
     M=Mesh(303);S=[]
     O8=lambda a,c:[(a,-c),(a,c),(c,a),(-c,a),(-a,c),(-a,-c),(-c,-a),(c,-a)]
     gr=lambda i,j:((MID,1.02),(LIGHT,.97),(LIGHT,1.05),(LIGHT,.97),(MID,1.02),(MID,.88),(MID,.8),(MID,.88))[j]
-    H=[(-2.9,O8(.07,.02)),(-2.2,O8(.24,.08)),(-1.3,O8(.34,.13)),(.3,O8(.34,.13)),(1.2,O8(.27,.09)),(2.2,O8(.14,.03)),(3.1,O8(.012,0))]
+    H=[(-2.75,O8(.16,.05)),(-2.2,O8(.24,.08)),(-1.3,O8(.34,.13)),(.3,O8(.34,.13)),(1.2,O8(.27,.09)),(2.2,O8(.14,.03)),(3.1,O8(.012,0))]
     loft(M,H,gr);
     z0,z1,Rh,rr=-1.2,.3,.95,.56;zc=(z0+z1)/2                                                               # the halos' stations and radius, the rails' radius
     for z,r,gl in ((z0,.06,True),(z1,.045,False)):
@@ -384,7 +385,15 @@ def chancel(pods=(None,None,None)):
     BC.bridge_ostrova(M,(0,loft_top(H,.72)-.02,.72),.5)
     for a in (PI*4/3,PI*5/3):
         ca,sa=math.cos(a),math.sin(a);plate(M,[(ca*.15,sa*.15,-1.75),(ca*.45,sa*.45,-2.4),(ca*.4,sa*.4,-2.55),(ca*.1,sa*.1,-2.5)],.03,WIN,.85)   # tail fins of crystal
-    M.vent((0,0,-2.93),.07)
+    # the drives (29 Nov 2026, the user: "The Chancel needs engines"): a main ring drive in the spire's tail inside a drive
+    # ring, and three slim drive spires round it on swept struts, each a faceted nacelle with a violet collar and a lit vent
+    tube(M,[(0,0,-2.55),(0,0,-3.0)],[.2,.2],MID,.95,8,cap1=False);ring(M,(0,0,-2.6),.215,.03,ACC,seg=16,sides=5);M.vent((0,0,-3.02),.17,.12)
+    ring(M,(0,0,-2.72),.62,.035,ACC,seg=32,sides=5)
+    for a in (PI/6,PI*5/6,PI*3/2):
+        ca,sa=math.cos(a),math.sin(a);x,y=ca*.62,sa*.62
+        plate(M,[(ca*.15,sa*.15,-2.0),(ca*.6,sa*.6,-2.5),(ca*.6,sa*.6,-2.85),(ca*.15,sa*.15,-2.6)],.04,LIGHT,.95)
+        loft(M,[(-2.05,DIA(.02,.02,x,y)),(-2.4,DIA(.14,.14,x,y)),(-3.05,DIA(.12,.12,x,y))],SP,cap1=False)
+        tube(M,[(x,y,-2.95),(x,y,-3.08)],[.115,.115],MID,.95,8,cap1=False);ring(M,(x,y,-2.92),.13,.022,ACC,seg=12,sides=4);M.vent((x,y,-3.1),.1,.1)
     return done(M,S,pods)
 
 # ------------------------------------------------------------------ FREEHOLD: Yeoman, reworked (29 Nov 2026, from the user's

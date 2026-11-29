@@ -4442,7 +4442,8 @@ with narrow windows, and the hulls are built at one scale with one pod size on e
   lie between the halos like the haulers' crystal holds; the bottom rail holds the reactor crystal. Crystal blades stand
   on the spire's diagonals in the gaps between the pods, a large crystal rides each halo at the diagonals, a crown
   of three great crystal fins off the spire ahead of the fore halo (one each side and a keel; nothing stands up off the
-  spine: the user, "remove sail"), and the prow is one long crystal; two lower crystal tail fins, a small spire bridge, a ring drive. The after halo is the reactor's, lit.
+  spine: the user, "remove sail"), and the prow is one long crystal; two lower crystal tail fins, a small spire bridge. Drives (the user: "needs engines"): a main ring drive in the
+  spire's tail inside a drive ring, and three slim drive spires round it on swept struts, each with a lit vent. The after halo is the reactor's, lit.
 - Freehold Yeoman (reworked from the user's reference: a long deep flat-sided hull tapering to a narrow wedge, heavy
   surface detail, a raised command deck toward the stern, a cluster of round engine pods; an original layout in the
   Freehold language): a slab hull in layered worn plating with recessed panels, trenches and sparse company panels,
