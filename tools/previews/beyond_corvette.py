@@ -302,8 +302,8 @@ def yeoman_old(pods=(None,None,None)):
 
 # ------------------------------------------------------------------ HALCYON: Egret, the chosen design (29 Nov 2026: the user
 # picked option A, the "Avocet", without its neck rings). A slender cruiser in the Shrike's family: a long lens hull with a
-# needle prow on a slim neck; a lens sponson down each flank, cut away amidships, so a flank pod sits in the gap on the
-# hull's flat side and completes the sponson's line (a lens sill under it); the spine pod lies in a trough between two
+# needle prow on a slim neck; one flowing lens sponson down each flank, waisted amidships, the flank pod lying in the
+# waist on a faired plinth (no shelves or sills); the spine pod lies in a trough between two
 # dorsal ridges; short swept winglets with shield nodes on the after sponsons, a dorsal sail, three drives; a small lens
 # bridge pod on a pedestal ahead of the trough.
 def egret(pods=(None,None,None)):
@@ -311,19 +311,17 @@ def egret(pods=(None,None,None)):
     L=lambda w,h,dy=0.0,dx=0.0:[(a+dx,b+dy) for a,b in LENS(w,h)]
     H=[(-2.4,L(.4,.3)),(-1.9,L(.52,.42)),(-.6,L(.56,.48)),(.6,L(.54,.46)),(1.2,L(.4,.34,-.02)),(1.8,L(.27,.23,-.04)),(2.4,L(.19,.16,-.06)),(2.85,L(.07,.06,-.08)),(3.08,L(.012,.012,-.09))]
     loft(M,H,lens_role)
-    cbox(M,(0,.02,-.2),(1.16,.62,1.66),MID,sh=1.0,ch=.16)                                               # the flat-sided keel block the flank pods bolt to
     for sx in (1,-1):
-        socket(M,(sx*.58,.02,-.3),(sx*1.0,0,0),S)
-        F=[(z,L(w,h,0,sx*dx)) for z,dx,w,h in ((.6,.8,.2,.2),(.8,.8,.3,.27),(1.15,.7,.24,.22),(1.45,.55,.1,.1),(1.62,.45,.02,.02))];loft(M,F,lens_role)   # the sponson, forward
-        A=[(z,L(w,h,0,sx*.82)) for z,w,h in ((-2.4,.2,.18),(-1.95,.3,.26),(-1.1,.32,.28),(-.93,.22,.2))];loft(M,A,lens_role)                              # and aft
-        loft(M,[(-1.02,L(.12,.04,-.36,sx*.82)),(-.9,L(.3,.075,-.36,sx*.8)),(.6,L(.3,.075,-.36,sx*.8)),(.74,L(.12,.04,-.36,sx*.8))],lambda i,j:(MID,.95))    # the sill under the pod
-        FH.band(M,A,-1.2,-1.14,ACC,.95,lift=.006,js=(0,6));FH.band(M,F,.84,.9,ACC,.95,lift=.006,js=(0,6))
+        # one flowing lens sponson down each flank, waisted amidships; the flank pod lies in the waist on a faired plinth
+        # (29 Nov 2026, the user: "smoothed over and remove the side shelves": no keel block, sills or cut ends)
+        A=[(z,L(w,h,0,sx*dx)) for z,dx,w,h in ((-2.4,.82,.2,.18),(-1.95,.82,.3,.26),(-1.25,.8,.31,.28),(-.95,.68,.22,.27),(.35,.68,.22,.27),(.7,.78,.3,.27),(1.15,.7,.24,.22),(1.45,.55,.1,.1),(1.62,.45,.02,.02))];loft(M,A,lens_role);F=A
+        pad(M,A,-.3,(sx*1.0,0,0),S,sink=.12)
+        FH.band(M,A,-1.45,-1.39,ACC,.95,lift=.006,js=(0,6));FH.band(M,F,.84,.9,ACC,.95,lift=.006,js=(0,6))
         M.tube([(sx*.82,0,-2.38),(sx*.82,0,-2.47)],[.17,.155],10,lambda i,j,n,p:(DARK,.95),cap0=False,cap1=False);M.vent((sx*.82,0,-2.5),.13)
         FH.wing(M,sx,[(1.0,-1.15),(1.8,-2.05),(1.74,-2.3),(1.0,-2.1)],.04,.075,LIGHT,.98,k=.16,x0=1.0,root=1.0)                                             # a short swept winglet
         FH.inlay(M,sx,[(1.2,-1.5),(1.66,-2.02),(1.64,-2.16),(1.2,-1.8)],.04,.075,ACC,.95,k=.16,x0=1.0)
         M.blob((sx*1.8,.17,-2.17),.075,WIN,sub=1,squash=(1,1,1.5),noise=0);ring(M,(sx*1.8,.17,-2.17),.08,.011,ACC,seg=12,sides=4,axis='y')                    # shield node
         loft(M,[(-2.05,L(.05,.04,.4,sx*.42)),(-1.75,L(.11,.12,.4,sx*.42)),(.3,L(.11,.12,.4,sx*.42)),(.72,L(.05,.05,.38,sx*.42))],lens_role)                   # a dorsal ridge
-        for z in (-.2,.05):FH.inlay(M,sx,[(.36,z),(.48,z),(.48,z+.16),(.36,z+.16)],.5,.04,ACC,.9)
     pad(M,H,-.9,(0,1,0),S,sink=.1)                                                                      # the spine socket, in the trough
     # the bridge: a small lens pod on a pedestal ahead of the trough, a narrow window wrapped round its brow, side slits
     bz=.98;yb=loft_top(H,bz)+.1
@@ -339,25 +337,26 @@ def egret(pods=(None,None,None)):
     M.tube([(0,.0,-2.36),(0,.0,-2.47)],[.2,.185],12,lambda i,j,n,p:(DARK,.95),cap0=False,cap1=False);M.vent((0,.0,-2.51),.16)
     ports(M,H,.02,[1.3+.13*k for k in range(3)])
     BC.pd(M,(0,loft_top(H,.35)-.006,.35),.075);BC.pd(M,(0,loft_top(H,-1.85)-.01,-1.85),.07)
-    BC.shieldgen(M,(0,-.28,.9),.12,up=False);abox(M,(0,-.31,-.2),(.42,.12,.9),DARK,(.9,.9))
+    BC.shieldgen(M,(0,-.28,.9),.12,up=False)
     return done(M,S,pods)
 
 # ------------------------------------------------------------------ OSTROVA: Chancel, the chosen design (29 Nov 2026: the user
 # picked option A and asked for crystals on it). A slender eight-faceted spire through two equal halos; four rails span
 # the halos round it. The top and side rails carry the three pods, which lie between the halos like the haulers' crystal
 # holds; the bottom rail holds the reactor crystal. Crystal blades stand on the spire's diagonals in the gaps between the
-# pods, a crystal spire rides each halo at the diagonals, one more on the spire's back; crystal tail fins, a ring drive.
+# pods, a large crystal rides each halo at the diagonals, a crown of three great crystal fins stands off the spire ahead
+# of the fore halo, and the prow is one long crystal; crystal tail fins, a ring drive.
 def chancel(pods=(None,None,None)):
     M=Mesh(303);S=[]
     O8=lambda a,c:[(a,-c),(a,c),(c,a),(-c,a),(-a,c),(-a,-c),(-c,-a),(c,-a)]
     gr=lambda i,j:((MID,1.02),(LIGHT,.97),(LIGHT,1.05),(LIGHT,.97),(MID,1.02),(MID,.88),(MID,.8),(MID,.88))[j]
     H=[(-2.9,O8(.07,.02)),(-2.2,O8(.24,.08)),(-1.3,O8(.34,.13)),(.3,O8(.34,.13)),(1.2,O8(.27,.09)),(2.2,O8(.14,.03)),(3.1,O8(.012,0))]
-    loft(M,H,gr);crystal(M,2.7,3.35,.055,.055)
+    loft(M,H,gr);
     z0,z1,Rh,rr=-1.2,.3,.95,.56;zc=(z0+z1)/2                                                               # the halos' stations and radius, the rails' radius
     for z,r,gl in ((z0,.06,True),(z1,.045,False)):
         ring(M,(0,0,z),Rh,r,ACC,seg=40,sides=6)
         if gl:ring(M,(0,0,z),Rh-.075,.024,GLOW,seg=40,sides=4)
-        for a in (PI/4,PI*3/4,PI*5/4,PI*7/4):crystal(M,z-.16,z+(.5 if not gl else .34),.05,.05,math.cos(a)*Rh,math.sin(a)*Rh)   # a crystal spire on the halo at each diagonal (the user, 29 Nov 2026: "add crystals")
+        for a in (PI/4,PI*3/4,PI*5/4,PI*7/4):crystal(M,z-(.5 if gl else .3),z+(.45 if gl else .8),.12 if gl else .1,.12 if gl else .1,math.cos(a)*(Rh+.03),math.sin(a)*(Rh+.03))   # a crystal spire on the halo at each diagonal (the user, 29 Nov 2026: "add crystals")
     for k,(ux,uy) in enumerate(((0,1),(1,0),(-1,0),(0,-1))):
         tx,ty=-uy,ux;P=lambda r,t,z:(ux*r+tx*t,uy*r+ty*t,z)
         # a rail: a flat beam from halo to halo, its ends swept out to the halos as blades, a web down to the spire
@@ -375,7 +374,11 @@ def chancel(pods=(None,None,None)):
         # a crystal blade standing on each diagonal facet of the spire between the halos, in the gaps between the pods
         ca,sa=math.cos(a),math.sin(a);plate(M,[(ca*.2,sa*.2,z0+.1),(ca*.66,sa*.66,zc-.3),(ca*.72,sa*.72,zc+.05),(ca*.2,sa*.2,z1-.1)],.03,WIN,.85)
         plate(M,[(ca*.2,sa*.2,z0+.3),(ca*.4,sa*.4,zc-.25),(ca*.42,sa*.42,zc),(ca*.2,sa*.2,z1-.3)],.05,GLASS,1.0)
-    crystal(M,1.25,1.9,.05,.07,0,.2)                                                                    # a dorsal crystal on the spire ahead of the bridge
+    for a in (PI/4,PI*3/4,PI*3/2):
+        # the crown: three great crystal fins standing off the spire ahead of the fore halo
+        ca,sa=math.cos(a),math.sin(a);plate(M,[(ca*.14,sa*.14,z1+.12),(ca*.82,sa*.82,z1+.3),(ca*.7,sa*.7,z1+.85),(ca*.1,sa*.1,z1+1.7)],.04,WIN,.9)
+        plate(M,[(ca*.14,sa*.14,z1+.2),(ca*.5,sa*.5,z1+.38),(ca*.42,sa*.42,z1+.8),(ca*.12,sa*.12,z1+1.3)],.06,GLASS,1.0)
+    crystal(M,2.45,3.6,.11,.11)                                                                    # a dorsal crystal on the spire ahead of the bridge
     for sx in (1,-1):barrel(M,(sx*.15,-.15,1.15),.75,.018,ACC)                                            # a lance under each side of the spire
     BC.bridge_ostrova(M,(0,loft_top(H,.72)-.02,.72),.5)
     for a in (PI/2,PI*7/6,PI*11/6):
@@ -388,7 +391,7 @@ def chancel(pods=(None,None,None)):
 # toward the stern, a cluster of round engine pods round it). In the Freehold language and its own layout: a slab hull in
 # layered worn plating with recessed panels, trenches and sparse company panels, ending forward in a small round nose
 # pod; the flank pods lie in trenches down its flanks between an eave and a sill, the spine pod in a well in its back; a
-# deckhouse aft carrying the line's small cupola; the hull's ribbed drive collar inside a ring of six collared drive pods.
+# deckhouse aft carrying the line's small cupola; the hull's big ribbed drive collar inside a ring of six long collared drive pods.
 def yeoman(pods=(None,None,None)):
     M=Mesh(304);S=[];rng=np.random.default_rng(7)
     R8=lambda w,h,dy=0.0:FC.RR(w,h,min(w,h)*.2,0,dy,k=2)
@@ -436,11 +439,11 @@ def yeoman(pods=(None,None,None)):
     BC.tube(M,[(0,y+.135,cz),(0,y+.155,cz)],[.195,.19],LIGHT,1.0,14);M.blob((0,y+.155,cz),.17,LIGHT,sub=1,squash=(1,.3,1),noise=0)
     ring(M,(0,y+.16,cz),.19,.012,ACC,seg=16,sides=4,axis='y');BC.tube(M,[(.07,y+.18,cz-.1),(.07,y+.42,cz-.13)],[.012,.006],LIGHT,.9,5)
     # the drives: the hull's own ribbed collar, and six round collared pods on short pylons fanned in a ring round the stern
-    FH.collar(M,-2.62,-2.18,.34,4,tail=.1)
+    FH.collar(M,-3.0,-2.18,.46,6,tail=.14)
     for k in range(6):
-        a=k*PI/3;ca,sa=math.cos(a),math.sin(a);R=.86;r0=.4 if abs(ca)>.9 else .36
-        BC.tube(M,[(ca*r0,sa*r0,-2.02),(ca*(R-.1),sa*(R-.1),-2.22)],[.07,.06],MID,.95,6)
-        FH.nacelle(M,(ca*R,sa*R,-2.3),.16,.8,ribs=1)
+        a=k*PI/3;ca,sa=math.cos(a),math.sin(a);R=1.02;r0=.4 if abs(ca)>.9 else .36
+        BC.tube(M,[(ca*r0,sa*r0,-1.95),(ca*(R-.12),sa*(R-.12),-2.2)],[.1,.085],MID,.95,6)
+        FH.nacelle(M,(ca*R,sa*R,-2.55),.25,1.6,ribs=1)
     return done(M,S,pods)
 
 # ------------------------------------------------------------------ THE UNBOUND: Brigand (first pass, 29 Nov 2026; the user:
