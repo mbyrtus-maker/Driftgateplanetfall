@@ -4460,6 +4460,18 @@ use the modules, just has assigned config"; the Brood's likewise): no sockets, n
   pore, where it gestates and releases mites (its hangar and tender); a long barbed ovipositor under the head between two
   clasper limbs, to latch onto a ship and infest it (its boarder's clamp); spitter polyps on its shoulders and back (acid
   and spores, its guns); a cluster of eyes under a sensory crest in place of a bridge; fins, tail tendrils, three drive pores.
+Options, 29 Nov 2026 (the user: the Mastiff, Brigand and Matron are good; for the other three, "free range, and give me three
+designs for each"): tools/previews/beyond_corvette_options.py, sheet beyond_corvette_options.png. The Egret, Reliquary and
+Yeoman above stay in beyond_corvette.py and on the main sheet until the user picks.
+- Halcyon: A Avocet (a slender cruiser, a needle neck in emitter rings, the flank pods set into gaps in lens sponsons, the
+  spine pod in a dorsal trough); B Shearwater (a crescent under one great swept wing, the flank pods in notches between a
+  strake and the wing); C Ibis (a forked prow with emitter rings between the prongs, gull wings sheltering the flank pods).
+- Ostrova: A Chancel (a slender spire through two halos, rails between the halos carrying the pods and the reactor crystal);
+  B Stele (a tall thin blade, the flank pods in niches on its faces, one tail halo); C Orrery (a cut gem inside two great
+  halos crossed in an X, a pod in three of its openings, the reactor crystal in the fourth).
+- Freehold: A Teamster (a cab pod and a drive pod on a box girder between ring frames, the pods clamped to the girder, four
+  drives in an X); B Wainwright (a flatbed: a raised cab, the spine pod in the bed, the flank pods on its slab sides, twin
+  drives); C Longrider (a catamaran: two collared hulls under a bridge deck).
 Every pod rides a pallet larger than the socket's cradle, so a fitted pod always hides its socket.
 Freehold drone, first pass (tools/previews/beyond_freehold_drone.py, sheet beyond_freehold_drone.png): the Rowel Drone, a
 stubby round pod with the drive collar, a sensor eye in place of a canopy, forward blades, a chin prong and gun; the size of
