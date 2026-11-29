@@ -4470,6 +4470,18 @@ use the modules, just has assigned config"; the Brood's likewise): no sockets, n
   pore, where it gestates and releases mites (its hangar and tender); a long barbed ovipositor under the head between two
   clasper limbs, to latch onto a ship and infest it (its boarder's clamp); spitter polyps on its shoulders and back (acid
   and spores, its guns); a cluster of eyes under a sensory crest in place of a bridge; fins, tail tendrils, three drive pores.
+Capital detail passes, 29 Nov 2026 (tools/previews/beyond_capitals.py; before/after sheets beyond_escorts_detail.png,
+beyond_destroyers_detail.png, beyond_carriers_detail.png). The powers' escorts (Shrike, Vanguard, Lantern), destroyers
+(Peregrine, Ironclad, Prism) and carriers (Sovereign, Bastille, Cathedral) were plain beside the corvettes and the
+Freehold capitals; each now has plating seams and panels, port rows, bands, masts, drive collars and ventral bay doors in
+its line's language (Halcyon swept winglets and fins; Varkesh bolted armour plates, casemate guns, heat-sink banks;
+Ostrova crystal panels, fins and ring glows), and the carriers' flight decks are dressed (deckwork(): lines, lifts,
+catapult rails, edge lights, all flush). Silhouettes, lengths and every recorded game point (turret mounts, drives, gun
+muzzles) are unchanged; the model pack has not been rebuilt.
+Varkesh exhaust stacks are gone (the user: "I really hate the 'smokestack' part, just turn those into vents"): both
+stacks() helpers now lay low louvred heat vents (heatvent() in beyond_hulls.py) where the stacks stood, on the Vanguard,
+Ironclad, Mastiff, Foundry, Bombard, Pick, Gouge, Sledge, Runner, Bulwark and Rampart; the Bastille (which had none) gets
+vents on its quarters. Sheet beyond_varkesh_vents.png. Where a stack was a hull's highest point its box is now lower.
 Every pod rides a pallet larger than the socket's cradle, so a fitted pod always hides its socket.
 Freehold drone, first pass (tools/previews/beyond_freehold_drone.py, sheet beyond_freehold_drone.png): the Rowel Drone, a
 stubby round pod with the drive collar, a sensor eye in place of a canopy, forward blades, a chin prong and gun; the size of

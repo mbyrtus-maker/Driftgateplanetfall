@@ -35,18 +35,10 @@ def vents(M,pts,r):[M.vent(p,r) for p in pts]
 def sqdrive(M,c,s):drivebox(M,c,(s,s*.9,s*.7),c[2]-s*.38,s*.38)
 def hatch(M,c,w,l,y=None):plate(M,[(c[0]-w/2,c[1],c[2]+l/2),(c[0]+w/2,c[1],c[2]+l/2),(c[0]+w/2,c[1],c[2]-l/2),(c[0]-w/2,c[1],c[2]-l/2)],.012,DARK,.95)
 def stacks(M,base,n,sp=.16,h=.3,foot=None):
-    # exhaust stacks standing up off the back: square Varkesh columns on a footing, an amber band near the top and a dark
-    # mouth (built from boxes: a vertical tube collapsed to nothing in the exporter, which left the bands floating).
-    # foot: (7 Nov 2026) the hull's height under them, when that is below base: the footing goes down onto the hull and the
-    # column runs up from it to the same top (on three hulls the stacks hung in the air above a hull that falls away there)
-    h=h*.55
-    for k in range(n):
-        b=np.array(base,float)+[k*sp-(n-1)*sp/2,0,0];f=b.copy()
-        if foot is not None:f[1]=foot
-        box(M,tuple(f+[0,.03,0]),(.14,.06,.14),DARK)
-        box(M,(b[0],(f[1]+b[1]+.03+h)/2+.015,b[2]),(.09,b[1]+h-f[1],.09),MID)
-        box(M,tuple(b+[0,.03+h*.78,0]),(.118,.03,.118),ACC)
-        box(M,tuple(b+[0,.03+h+.006,0]),(.08,.014,.08),DARK)
+    # (29 Nov 2026) no longer stacks: n low heat vents set into the hull's back where the exhaust stacks stood (the user:
+    # "just turn those into vents"). base: the point they stood on; foot: the hull's height under them where that is lower.
+    from beyond_hulls import heatvent
+    for k in range(n):heatvent(M,(base[0]+k*sp-(n-1)*sp/2,base[1] if foot is None else foot,base[2]),w=min(.13,sp*.82))
 def lights(M,pts,r=.035):
     # floodlights
     for p in pts:M.blob(p,r,WIN,sub=1,noise=0)

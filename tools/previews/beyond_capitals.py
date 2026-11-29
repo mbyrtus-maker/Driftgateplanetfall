@@ -18,9 +18,26 @@ def tube(M,pts,rad,role,sh=1.0,sides=8,cap0=True,cap1=True):
     p=np.array(pts,float);d=p[-1]-p[0];up=(0,0,1) if abs(d[1])>.9*(np.linalg.norm(d)+1e-12) else (0,1,0)
     M.tube(pts,rad,sides,lambda i,j,n,q:(role,sh),cap0=cap0,cap1=cap1,up=up)
 def stacks(M,base,n,sp=.16,h=.3):
-    for k in range(n):
-        b=np.array(base,float)+[k*sp-(n-1)*sp/2,0,0];box(M,tuple(b+[0,.03,0]),(.13,.06,.13),DARK);tube(M,[b,b+[0,h,0]],[.065,.06],MID,1.0,8);ring(M,tuple(b+[0,h*.75,0]),.07,.014,ACC,seg=12,sides=4,axis='y');M.blob(tuple(b+[0,h+.005,0]),.045,DARK,sub=1,squash=(1,.3,1),noise=0)
+    # (29 Nov 2026) no longer stacks: n low heat vents set into the hull's back where the exhaust stacks stood
+    from beyond_hulls import heatvent
+    for k in range(n):heatvent(M,(base[0]+k*sp-(n-1)*sp/2,base[1],base[2]),w=min(.15,sp*.8),l=.26)
 
+def deckwork(M,yt,hw,z0,z1,lifts=(),cats=(),glow=WIN):
+    # (29 Nov 2026) a carrier's flight deck dressed: yt the deck's top, hw its half-width, z0..z1 its length. All of it is
+    # paint and flush fittings no more than .01 proud (ships land here): edge lines and a dashed centreline, threshold
+    # bars, lift outlines, catapult rails with lit shuttles, a row of edge lights.
+    q=lambda x0,x1,a,b,role,sh=1.0,dy=.005:plate(M,[(x0,yt+dy,a),(x1,yt+dy,a),(x1,yt+dy,b),(x0,yt+dy,b)],.004,role,sh)
+    for sx in (1,-1):q(sx*(hw-.06),sx*(hw-.04),z0+.05,z1-.05,ACC,.95)
+    n=int((z1-z0)/.3)
+    for k in range(n):z=z0+.12+k*(z1-z0-.2)/n;q(-.012,.012,z,z+.14,LIGHT,1.1)
+    for z in (z0+.06,z1-.1):q(-hw+.1,hw-.1,z,z+.03,LIGHT,1.1)
+    for x,z,w,l in lifts:
+        q(x-w/2,x+w/2,z-l/2,z+l/2,DARK,.8,.004)
+        for a,b,c,d in ((x-w/2,x+w/2,z-l/2,z-l/2+.016),(x-w/2,x+w/2,z+l/2-.016,z+l/2),(x-w/2,x-w/2+.016,z-l/2,z+l/2),(x+w/2-.016,x+w/2,z-l/2,z+l/2)):q(a,b,c,d,ACC,.95,.007)
+    for x,a,b in cats:
+        q(x-.012,x+.012,a,b,DARK,.6,.007);M.blob((x,yt+.008,b-.06),.02,glow,sub=0,squash=(1,.4,2),noise=0)
+    for sx in (1,-1):
+        for k in range(int((z1-z0)/.28)+1):M.blob((sx*(hw-.015),yt+.004,z0+.06+k*.28),.011,glow,sub=0,noise=0)
 def pd(M,c,r=.07,role=MID,up=True):
     # a point-defence turret: a base, a dome and twin barrels pointing forward
     # (11 Nov 2026) shaped: a turntable set a little into what it stands on, a faceted two-tier housing, a mantlet and twin
@@ -108,6 +125,38 @@ def shrike():    # escort: a long layered lens hull: a broad torpedo prow, a rai
     M.vent((0,0,-2.62),.2)
     for sx in (1,-1):M.vent((sx*.28,.0,-2.6),.11)
     lights(M,[(.3,-.08,2.18),(-.3,-.08,2.18)],.04)
+    # ---- (29 Nov 2026) detail pass: at 25% larger the escort read as a plain hull beside the corvettes. Plating seams and
+    # panels, bow bands, port rows, sponson bay doors and bands, swept winglets and twin fins, spine blisters and a mast,
+    # drive collar bands, a framed ventral bay. Nothing recorded moves and the hull's box is unchanged.
+    import beyond_freehold as FH
+    from beyond_hulls import loft_side,loft_top,on_hull
+    L=lambda w,h,dy=0.0,dx=0.0:[(a+dx,b+dy) for a,b in LENS(w,h)]
+    H=[(-2.3,LENS(.42,.3)),(-1.9,LENS(.5,.34)),(.9,LENS(.5,.34)),(1.6,LENS(.42,.28,-.02)),(2.05,LENS(.3,.18,-.04)),(2.25,LENS(.16,.1,-.05))]
+    SPN=[(-1.8,LENS(.12,.06,.3)),(-1.5,LENS(.22,.12,.34)),(.8,LENS(.2,.11,.33)),(1.4,LENS(.08,.04,.3))]
+    for z in (-1.62,-1.25,-.55,.2,.95,1.3,1.62):FH.band(M,H,z-.006,z+.006,DARK,1.25,lift=.003)
+    for z in (1.78,1.9,2.02):FH.band(M,H,z,z+.05,ACC,.95,lift=.005,js=(1,5))
+    for z0,z1,j0,j1,sh in ((-1.2,-.6,1,2,.92),(-.5,.15,4,5,.93),(.25,.9,1,2,1.05),(1.0,1.28,0,2,.92),(1.34,1.6,4,6,.93),(-1.85,-1.65,0,6,.94),(-1.2,.9,8,10,.88),(1.0,1.55,7,11,.9)):FH.band(M,H,z0,z1,LIGHT if j0<6 else MID,sh,lift=.004,js=(j0,j1))
+    for sx in (1,-1):
+        for z in [1.0+.1*k for k in range(7)]+[-2.2+.1*k for k in range(3)]:
+            a,b=loft_side(H,z-.03,.06)+.004,loft_side(H,z+.03,.06)+.004;plate(M,[(sx*a,.045,z-.03),(sx*b,.045,z+.03),(sx*b,.075,z+.03),(sx*a,.075,z-.03)],.008,WIN,1.0)
+        S=[(-1.5,L(.05,.05,-.04,sx*.5)),(-1.2,L(.15,.14,-.04,sx*.5)),(.9,L(.15,.14,-.04,sx*.5)),(1.3,L(.05,.05,-.04,sx*.5))]
+        for z in (-1.12,.78):FH.band(M,S,z,z+.05,ACC,.95,lift=.004,js=(1,5))
+        for z in (-.5,.25):FH.band(M,S,z-.005,z+.005,DARK,1.25,lift=.002)
+        for z0 in (-.42,.33):                                                                              # a berth door in the sponson's flank, lit at its corners
+            plate(M,[(sx*.646,-.1,z0),(sx*.646,-.1,z0+.26),(sx*.646,.0,z0+.26),(sx*.646,.0,z0)],.006,DARK,.7)
+            for z in (z0+.02,z0+.24):M.blob((sx*.648,-.11,z),.008,WIN,sub=0,noise=0)
+        plate(M,[(sx*.6,.02,-1.1),(sx*.84,.1,-1.68),(sx*.84,.1,-1.8),(sx*.6,.02,-1.45)],.03,LIGHT,.98)     # a swept winglet out to the emitter node
+        plate(M,[(sx*.66,.06,-1.3),(sx*.8,.105,-1.66),(sx*.8,.105,-1.74),(sx*.66,.06,-1.44)],.036,ACC,.95)
+        plate(M,[(sx*.26,.24,-1.95),(sx*.44,.6,-2.42),(sx*.44,.6,-2.55),(sx*.26,.2,-2.4)],.03,LIGHT,.98)   # twin canted fins on the engine block
+        plate(M,[(sx*.385,.48,-2.27),(sx*.44,.603,-2.42),(sx*.44,.603,-2.55),(sx*.375,.46,-2.5)],.036,ACC,.95)
+        for z in (-.6,.2):on_hull(M,SPN,z,z+.3,.035,.018,LIGHT,1.03,dx=sx*.13)                             # spine deck boxes
+        for z in (-1.3,-.2,.5,1.1):M.blob((sx*.1,loft_top(SPN,z,.1)+.002,z),.012,WIN,sub=0,noise=0)
+        for dy in (.04,-.1):ring(M,(sx*.18,dy-.05,2.27),.066,.009,ACC,seg=12,sides=4)
+        plate(M,[(sx*.19,-.343,-.72),(sx*.19,-.343,-.08),(sx*.165,-.343,-.08),(sx*.165,-.343,-.72)],.008,ACC,.9)   # the ventral bay's frame
+    M.blob((0,loft_top(SPN,.95)-.01,.95),.07,MID,sub=1,squash=(1,.5,1.4),noise=0);M.blob((0,loft_top(SPN,.3)-.01,.3),.05,MID,sub=1,squash=(1,.5,1.3),noise=0)
+    tube(M,[(0,loft_top(SPN,.62)-.01,.62),(0,.66,.6)],[.014,.007],LIGHT,.9,5);ring(M,(0,.58,.603),.035,.007,ACC,seg=10,sides=4,axis='y')
+    EB=[(-2.6,LENS(.36,.26)),(-2.3,LENS(.44,.31))]
+    FH.band(M,EB,-2.36,-2.32,ACC,.95,lift=.005);FH.band(M,EB,-2.5,-2.46,DARK,1.2,lift=.004);FH.band(M,EB,-2.57,-2.54,DARK,1.2,lift=.004)
     return finish(M,3.6,1.0)
 def sovereign(): # carrier: a broad blended lens hull with a flat flight deck, twin hangar mouths in the bow, four engine booms aft
                  # (no tail fins), a bridge pod beside the deck, turret sponsons and a shield generator
@@ -131,6 +180,36 @@ def sovereign(): # carrier: a broad blended lens hull with a flat flight deck, t
     loft(M,[(-2.36,LENS(.6,.29)),(-2.2,LENS(.7,.32))],(MID,.95))                                                    # engine block: five drives
     for x in (0,.34,-.34):M.vent((x,.07,-2.37),.14)
     for x in (.17,-.17):M.vent((x,-.12,-2.37),.11)
+    # ---- (29 Nov 2026) detail pass, to the Homestead's level: the flight deck dressed (lines, lifts, catapult rails, lights),
+    # galleries and deck braces along its edges, an island under the bridge pod with a mast and dish, plating seams and
+    # panels, bow bands and brows over the hangar mouths, banded sponsons, finned and collared engine booms, ventral bay
+    # doors. Nothing recorded moves.
+    import beyond_freehold as FH
+    from beyond_hulls import loft_side,loft_top,on_hull
+    L=lambda w,h,dy=0.0,dx=0.0:[(a+dx,b+dy) for a,b in LENS(w,h)]
+    H=[(-2.2,LENS(.7,.32)),(-1.5,LENS(1.1,.42)),(1.0,LENS(1.05,.42)),(1.9,LENS(.7,.32)),(2.3,LENS(.32,.18))]
+    deckwork(M,.455,.62,-1.2,2.05,lifts=((-.36,.45,.3,.4),(.36,-.95,.26,.34)),cats=((-.18,.9,2.0),(.18,.9,2.0)))
+    for z in (-1.85,-1.5,-.9,-.3,.3,1.0,1.45,1.9):FH.band(M,H,z-.007,z+.007,DARK,1.25,lift=.003)
+    for z in (2.0,2.1):FH.band(M,H,z,z+.05,ACC,.95,lift=.005,js=(0,6))
+    for z0,z1,j0,j1,sh in ((-1.4,-.95,0,2,.92),(-.2,.25,4,6,.93),(.35,.95,0,2,1.04),(1.05,1.4,4,6,.92),(1.5,1.85,0,2,.93),(-1.45,-.95,4,6,1.04),(-1.4,.9,7,9,.88),(-1.4,.9,9,11,.9),(1.1,1.8,7,11,.88)):FH.band(M,H,z0,z1,LIGHT if j0<6 else MID,sh,lift=.005,js=(j0,j1))
+    for sx in (1,-1):
+        for z in (-1.0,-.35,.3,.95,1.6):box(M,(sx*.6,.38,z),(.06,.13,.1),MID,sh=.92)                         # braces under the deck's edge
+        box(M,(sx*.66,.425,.3),(.07,.02,3.0),LIGHT,sh=.97);box(M,(sx*.69,.445,.3),(.012,.03,3.0),ACC,sh=.9)     # an edge gallery and its rail
+        plate(M,[(sx*.2,.2,2.26),(sx*.64,.2,2.26),(sx*.6,.25,2.16),(sx*.24,.25,2.16)],.02,LIGHT,.97)             # a brow over the hangar mouth
+        for z in [1.45+.1*k for k in range(5)]:a=loft_side(H,z,.12)+.004;plate(M,[(sx*a,.105,z-.03),(sx*a,.105,z+.03),(sx*a,.135,z+.03),(sx*a,.135,z-.03)],.008,WIN,1.0)
+        S=[(-1.6,L(.05,.05,0,sx*1.05)),(-1.3,L(.14,.14,0,sx*1.05)),(1.3,L(.14,.14,0,sx*1.05)),(1.6,L(.05,.05,0,sx*1.05))]
+        for z in (-1.22,1.16):FH.band(M,S,z,z+.06,ACC,.95,lift=.004,js=(1,5))
+        for z in (-.5,.3):FH.band(M,S,z-.006,z+.006,DARK,1.25,lift=.002,js=(0,6))
+        for x,y,r,za in ((1.15,-.05,.2,-2.3),(.62,-.3,.17,-2.25)):
+            ring(M,(sx*x,y,za),r*1.02,.016,MID,seg=18,sides=4);ring(M,(sx*x,y,za-.18),r*.99,.012,DARK,seg=18,sides=4)
+        plate(M,[(sx*1.15,.12,-1.7),(sx*1.15,.5,-2.3),(sx*1.15,.5,-2.5),(sx*1.15,.12,-2.4)],.03,LIGHT,.98)     # a fin on the outer boom
+        plate(M,[(sx*1.15,.38,-2.11),(sx*1.15,.503,-2.3),(sx*1.15,.503,-2.5),(sx*1.15,.36,-2.46)],.036,ACC,.95)
+        plate(M,[(sx*.1,-.297,-.6),(sx*.42,-.297,-.6),(sx*.42,-.297,.5),(sx*.1,-.297,.5)],.006,DARK,.7)        # ventral bay doors
+        plate(M,[(sx*.43,-.298,-.62),(sx*.45,-.298,-.62),(sx*.45,-.298,.52),(sx*.43,-.298,.52)],.008,ACC,.9)
+    box(M,(.85,.32,-.6),(.3,.2,.95),LIGHT,taper=(.8,.9),sh=.97);box(M,(.85,.33,-.6),(.31,.03,.7),WIN,taper=(.86,1));box(M,(.85,.25,-.6),(.32,.03,.9),ACC,taper=(.82,1),sh=.9)   # the island under the bridge pod
+    tube(M,[(.85,.6,-1.0),(.85,.74,-1.02)],[.012,.006],LIGHT,.9,5);box(M,(.85,.5,-1.0),(.12,.12,.14),MID,sh=.95)
+    EB=[(-2.36,LENS(.6,.29)),(-2.2,LENS(.7,.32))];FH.band(M,EB,-2.25,-2.21,ACC,.95,lift=.005)
+    for x in (-.5,.5):M.blob((x,.47,-1.6),.03,WIN,sub=0,noise=0)
     return finish(M,4.6,1.0)
 
 # ============================================================== VARKESH
@@ -156,6 +235,35 @@ def vanguard():  # escort: a clean armoured smoothed-hex hull, a chisel prow wit
         for y in (-.12,.12):M.vent((x,y,-2.57),.11)
     stacks(M,(0,.36,-1.8),2,.22,.28)
     lights(M,[(.2,-.06,2.1),(-.2,-.06,2.1)],.04)
+    # ---- (29 Nov 2026) detail pass: bolted armour plates on the shoulders and belt, seams, a glacis with the company slashes,
+    # a fixed gun in each cheek, a deckhouse and cargo hatch, banded turret pylons with armour caps, a heat-sink bank over
+    # the drives, slit ports, a framed ventral bay. Nothing recorded moves and the hull's box is unchanged.
+    import beyond_freehold as FH
+    from beyond_hulls import loft_side,loft_top,on_hull
+    H=[(-2.2,SMH(.48,.36)),(1.0,SMH(.48,.36)),(1.7,SMH(.36,.26,-.02)),(2.15,SMH(.18,.1,-.05))]
+    for z in (-1.9,-.9,.1,1.02,1.4,1.72):FH.band(M,H,z-.007,z+.007,DARK,1.25,lift=.003)
+    for k,(z0,z1) in enumerate(((-2.12,-1.48),(-1.32,-.48),(-.32,.52),(.68,.98),(1.08,1.36))):
+        for js,sh in (((1,2),.9+.05*(k%2)),((3,4),.9+.05*(k%2)),((0,1),1.04-.05*(k%2)),((4,5),1.04-.05*(k%2)),((6,7),.9),((8,9),.9)):FH.band(M,H,z0,z1,LIGHT if js[0]<5 else MID,sh,lift=.012,js=js)
+        for sx in (1,-1):
+            for z in (z0+.05,z1-.05):
+                P=FH.sec_at(H,z);M.blob((sx*(P[1][0]+P[2][0])/2,(P[1][1]+P[2][1])/2+.012,z),.014,DARK,sub=0,noise=0);M.blob((sx*(P[0][0]+P[1][0])/2+sx*.01,(P[0][1]+P[1][1])/2,z),.014,DARK,sub=0,noise=0)
+    on_hull(M,H,1.1,2.0,.1,.022,LIGHT,.97)                                                                 # the glacis plate
+    on_hull(M,H,-.45,.5,.17,.05,MID,.98);on_hull(M,H,-.3,.2,.11,.085,LIGHT,.97);on_hull(M,H,.62,.96,.13,.012,ACC,.9);on_hull(M,H,.65,.93,.1,.018,DARK,.7)   # deckhouse, cargo hatch
+    for sx in (1,-1):
+        for k in range(2):z=1.62-.2*k;plate(M,[(sx*.13,loft_top(H,z,.13)+.004,z),(sx*.26,loft_top(H,z-.14,.26)+.004,z-.14),(sx*.26,loft_top(H,z-.24,.26)+.004,z-.24),(sx*.13,loft_top(H,z-.1,.13)+.004,z-.1)],.016,ACC,.95)
+        barrel(M,(sx*(loft_side(H,1.25,-.06)+.008),-.06,1.25),.62,.034,rec=False)                           # a fixed gun in each cheek
+        for z in [1.1+.1*k for k in range(4)]:a=loft_side(H,z,.1)+.004;plate(M,[(sx*a,.085,z-.03),(sx*a,.085,z+.03),(sx*a,.115,z+.03),(sx*a,.115,z-.03)],.008,WIN,1.0)
+        PY=[(-1.6,SMH(.06,.07,-.02,)),(-1.3,SMH(.14,.16,-.02)),(.9,SMH(.14,.16,-.02)),(1.2,SMH(.06,.07,-.02))];PY=[(z,[(a+sx*.86,b) for a,b in P]) for z,P in PY]
+        for z in (-1.24,.8):FH.band(M,PY,z,z+.06,ACC,.95,lift=.004,js=(1,4))
+        for z0,z1 in ((-.85,-.4),(-.1,.35)):FH.band(M,PY,z0,z1,LIGHT,.92,lift=.008,js=(1,4))
+        for z in (-.62,.12):FH.band(M,PY,z-.006,z+.006,DARK,1.2,lift=.01,js=(1,4))
+        box(M,(sx*.28,-.335,-.3),(.03,.03,.66),ACC,sh=.9)                                                   # the ventral bay's frame
+        box(M,(sx*.3,.39,-2.36),(.06,.1,.2),MID,sh=.9)
+    EB=[(-2.55,SMH(.42,.32)),(-2.2,SMH(.5,.38))]
+    loft(M,[(-2.27,SMH(.505,.385)),(-2.22,SMH(.505,.385))],(ACC,.95))
+    on_hull(M,EB,-2.5,-2.28,.2,.006,GLOW,.7)                                                              # a heat-sink bank over the drives
+    for x in (-.16,-.08,0,.08,.16):on_hull(M,EB,-2.52,-2.26,.014,.055,DARK,dx=x)
+    tube(M,[(.14,.36,-1.45),(.14,.7,-1.5)],[.012,.006],LIGHT,.9,5)
     return finish(M,3.6,1.0)
 def bastille():  # carrier: a smooth slab fortress, a railed flight deck, hangar mouths in a blunt bow, turret pylons standing off the hull on two beams each,
                  # a stepped bridge aft, armour bands, an eight-drive engine block
@@ -181,6 +289,34 @@ def bastille():  # carrier: a smooth slab fortress, a railed flight deck, hangar
     for x in (-.6,-.2,.2,.6):
         for y in (-.15,.15):M.vent((x,y,-2.67),.12)
     lights(M,[(.6,.3,2.3),(-.6,.3,2.3)],.045)
+    # ---- (29 Nov 2026) detail pass, to the Homestead's level: the flight deck dressed (lines, lifts, catapult rails, lights),
+    # stanchions under the deck rails and galleries on the shoulders, bolted armour plates and seams on the slab, brows
+    # over the hangar mouths, banded turret pylons, heat vents on the quarters and a heat-sink bank over the drives (no
+    # stacks), a mast, ventral bay doors. Nothing recorded moves.
+    import beyond_freehold as FH
+    from beyond_hulls import loft_side,loft_top,on_hull,heatvent
+    H=[(-2.3,SMH(1.0,.5)),(1.75,SMH(1.0,.5)),(2.25,SMH(.85,.4,-.04))]
+    deckwork(M,.515,.78,-1.25,2.05,lifts=((-.45,.45,.34,.44),(.45,-.95,.3,.36)),cats=((-.2,.9,2.0),(.2,.9,2.0)),glow=GLOW)
+    for z in (-1.35,-.45,.45,1.35,1.78):FH.band(M,H,z-.008,z+.008,DARK,1.25,lift=.003)
+    for k,(z0,z1) in enumerate(((-2.25,-1.87),(-1.73,-1.4),(-1.3,-.97),(-.83,-.5),(-.4,-.07),(.07,.4),(.5,.83),(.97,1.3),(1.4,1.72))):
+        for js,sh in (((0,1),.9+.06*(k%2)),((4,5),.9+.06*(k%2)),((5,6),.92),((9,10),.92)):FH.band(M,H,z0,z1,LIGHT if js[0] in (0,4) else MID,sh,lift=.014,js=js)
+        for sx in (1,-1):
+            for z in (z0+.05,z1-.05):P=FH.sec_at(H,z);M.blob((sx*(P[0][0]+P[1][0])/2+sx*.012,(P[0][1]+P[1][1])/2,z),.018,DARK,sub=0,noise=0)
+    for sx in (1,-1):
+        for z in (-1.2,-.6,0,.6,1.2,1.8):box(M,(sx*.82,.52,z),(.03,.1,.03),MID,sh=.9)                        # rail stanchions
+        box(M,(sx*.86,.39,.35),(.12,.03,3.0),LIGHT,sh=.95)                                                    # a gallery on the shoulder
+        abox(M,(sx*.45,.2,2.14),(.6,.1,.2),MID,(.92,.8),.95)                                                   # an armoured brow over the hangar mouth
+        PY=[(-1.9,SMH(.08,.1,-.04)),(-1.6,SMH(.18,.24,-.04)),(1.4,SMH(.18,.24,-.04)),(1.7,SMH(.08,.1,-.04))];PY=[(z,[(a+sx*1.5,b) for a,b in P]) for z,P in PY]
+        for z in (-1.55,1.28):FH.band(M,PY,z,z+.07,ACC,.95,lift=.005,js=(1,4))
+        for z0,z1 in ((-.95,-.6),(-.15,.2),(.62,.9)):FH.band(M,PY,z0,z1,LIGHT,.92,lift=.008,js=(1,4))
+        heatvent(M,(sx*.62,.42,-1.75),w=.16,l=.3)                                                             # heat vents on the quarters
+        box(M,(sx*.32,-.432,-.3),(.03,.02,1.0),ACC,sh=.9)
+    box(M,(0,-.43,-.3),(.6,.012,1.0),DARK,sh=.7);box(M,(0,-.434,-.3),(.014,.012,1.0),MID,sh=.8)                   # ventral bay doors
+    EB=[(-2.65,SMH(.85,.42)),(-2.3,SMH(1.0,.5))]
+    loft(M,[(-2.37,SMH(1.01,.508)),(-2.32,SMH(1.01,.508))],(ACC,.95))
+    on_hull(M,EB,-2.6,-2.4,.3,.006,GLOW,.7)
+    for x in (-.25,-.15,-.05,.05,.15,.25):on_hull(M,EB,-2.62,-2.39,.016,.05,DARK,dx=x)
+    tube(M,[(.2,.5,-1.2),(.2,.95,-1.25)],[.014,.007],LIGHT,.9,5);box(M,(.2,.8,-1.235),(.16,.012,.03),MID,sh=.95)
     return finish(M,4.6,1.0)
 
 # ============================================================== OSTROVA
@@ -203,6 +339,33 @@ def lantern():   # escort: a long faceted spire hull in three sections, two turr
     shieldgen(M,(0,-.33,.7),.12,up=False)
     abox(M,(0,-.36,-.5),(.3,.1,.55),DARK,(.9,.9))
     for k in range(3):a=PI/2+k*2*PI/3;M.vent((math.cos(a)*.16,math.sin(a)*.15,-2.32),.1)
+    # ---- (29 Nov 2026) detail pass: crystal panels let into the facets, seams at the three sections' joins, lit ports, a
+    # reactor glow and crystal nodes on the halos with collars where their spokes meet the hull, a sensor ring and crystal
+    # fins at the prow, three crystal tail fins and a drive collar, a mast, a framed ventral bay. Nothing recorded moves.
+    import beyond_freehold as FH
+    H=[(-2.3,OCT(.3,.28)),(-1.9,OCT(.4,.36)),(1.0,OCT(.38,.34)),(1.75,OCT(.24,.22)),(2.2,OCT(.08,.07))]
+    for z in (-1.9,1.0):FH.band(M,H,z-.025,z+.025,ACC,.95,lift=.006)
+    for z in (-1.5,-.5,.5,1.4):FH.band(M,H,z-.006,z+.006,DARK,1.25,lift=.003)
+    for z0,z1 in ((-1.82,-1.34),(-.95,-.08),(.36,.92),(1.08,1.6)):
+        for js,role,sh in (((0,1),WIN,.9),((2,3),WIN,.9),((4,5),GLASS,1.2),((6,7),GLASS,1.2)):FH.band(M,H,z0+.03,z1-.03,role,sh,lift=.005,js=js)
+        FH.band(M,H,z0,z1,LIGHT,1.05,lift=.004,js=(1,2));FH.band(M,H,z0,z1,MID,.85,lift=.004,js=(5,6))
+    for sx in (1,-1):
+        for z in [.42+.1*k for k in range(5)]+[-1.76+.1*k for k in range(4)]:
+            x=FH.sec_at(H,z)[0][0]+.005;plate(M,[(sx*x,-.02,z-.03),(sx*x,-.02,z+.03),(sx*x,.02,z+.03),(sx*x,.02,z-.03)],.008,WIN,1.0)
+        box(M,(sx*.17,-.412,-.5),(.02,.012,.6),ACC,sh=.9)                                                   # the ventral bay's frame
+    for z in (-1.15,.15):
+        ring(M,(0,0,z),.6,.014,GLOW,seg=36,sides=4);ring(M,(0,0,z),.4,.03,MID,seg=16,sides=5)
+        for k in (1,2,4,5):a=PI/6+k*PI/3-PI/6;M.blob((math.cos(a)*.66,math.sin(a)*.66,z),.05,GLASS,sub=1,squash=(1,1,1.5),noise=0)
+    ring(M,(0,0,1.45),.44,.016,ACC,seg=28,sides=5)                                                         # the prow's sensor ring on four crystal fins
+    for k in range(4):
+        a=k*PI/2;ca,sa=math.cos(a),math.sin(a);plate(M,[(ca*.2,sa*.18,1.15),(ca*.45,sa*.45,1.42),(ca*.45,sa*.45,1.5),(ca*.14,sa*.12,1.85)],.02,WIN,.85)
+    for a in (PI/6,PI*5/6,PI*3/2):
+        ca,sa=math.cos(a),math.sin(a);plate(M,[(ca*.26,sa*.24,-1.6),(ca*.68,sa*.68,-2.12),(ca*.62,sa*.62,-2.28),(ca*.2,sa*.18,-2.2)],.03,WIN,.85)
+        plate(M,[(ca*.26,sa*.24,-1.75),(ca*.42,sa*.42,-2.1),(ca*.4,sa*.4,-2.22),(ca*.22,sa*.2,-2.15)],.045,MID,.95)
+    ring(M,(0,0,-2.24),.305,.022,ACC,seg=16,sides=5)
+    tube(M,[(0,.3,.62),(0,.72,.6)],[.014,.006],LIGHT,.9,5)
+    for y in (.56,.66):ring(M,(0,y,.61),.04-.012*(y>.6),.007,ACC,seg=10,sides=4,axis='y')
+    crystal(M,.75,1.0,.035,.04,0,.36)
     return finish(M,3.6,1.0)
 def cathedral(): # carrier: a smooth, great crystal-veined hull with a flight deck along its back, hangar mouths in the bow, two horizontal
                  # rings round the hull fore and aft carrying turrets and crystal holds, a spire bridge, a drive cluster
@@ -225,6 +388,32 @@ def cathedral(): # carrier: a smooth, great crystal-veined hull with a flight de
     shieldgen(M,(0,.56,-1.12),.13)
     for k in range(3):a=PI/2+k*2*PI/3;M.vent((math.cos(a)*.3,math.sin(a)*.22,-2.42),.14)
     lights(M,[(.3,-.1,2.4),(-.3,-.1,2.4)],.045)
+    # ---- (29 Nov 2026) detail pass, to the Homestead's level: the flight deck dressed (lines, lifts, catapult rails, crystal
+    # edge lights), flying buttresses from the hull's shoulders to the deck's edges, crystal panels in the facets and seams
+    # at the hull's joins, a reactor glow and crystal nodes on both rings, prow crystals, crystal tail fins and a drive
+    # collar, lit ports, a mast, ventral bay doors. Nothing recorded moves.
+    import beyond_freehold as FH
+    H=[(-2.4,OCT(.5,.36)),(-1.9,OCT(.85,.55)),(1.4,OCT(.82,.54)),(2.1,OCT(.5,.34)),(2.45,OCT(.18,.12))]
+    deckwork(M,.525,.46,-.95,1.4,lifts=((-.24,.3,.22,.3),(.24,-.72,.2,.26)),cats=((-.12,.6,1.36),(.12,.6,1.36)))
+    for z in (-1.9,1.4):FH.band(M,H,z-.03,z+.03,ACC,.95,lift=.007)
+    for z in (-1.2,-.5,.2,.9,1.75):FH.band(M,H,z-.007,z+.007,DARK,1.25,lift=.003)
+    FH.band(M,H,-2.37,-2.32,ACC,.95,lift=.006)
+    for z0,z1 in ((-1.82,-1.27),(-1.13,-.57),(-.43,.13),(.27,.83),(.97,1.33),(1.48,1.7)):
+        for js in ((0,1),(2,3)):FH.band(M,H,z0+.05,z1-.05,WIN,.88,lift=.006,js=js)
+        for js in ((4,5),(6,7)):FH.band(M,H,z0+.05,z1-.05,GLASS,1.2,lift=.006,js=js)
+        FH.band(M,H,z0,z1,MID,.86,lift=.005,js=(5,6))
+    for sx in (1,-1):
+        for z in (-.8,-.2,.4,1.0):plate(M,[(sx*.36,.512,z),(sx*.46,.512,z),(sx*.74,.24,z),(sx*.62,.24,z)],.04,LIGHT,.97)   # flying buttresses
+        for z in [1.55+.1*k for k in range(4)]+[-2.3+.1*k for k in range(3)]:x=FH.sec_at(H,z)[0][0]+.005;plate(M,[(sx*x,-.02,z-.03),(sx*x,-.02,z+.03),(sx*x,.03,z+.03),(sx*x,.03,z-.03)],.008,WIN,1.0)
+        crystal(M,1.55,2.25,.06,.07,sx*.26,.33)                                                               # prow crystals
+        box(M,(sx*.27,-.512,-.2),(.024,.014,.9),ACC,sh=.9)
+        for z0 in (1.2,-1.45):M.blob((sx*.8,0,z0),.09,MID,sub=1,squash=(1,1,1.4),noise=0)
+    box(M,(0,-.51,-.2),(.52,.008,.9),DARK,sh=.7)
+    for z0 in (1.2,-1.45):
+        ring(M,(0,0,z0),1.17,.018,GLOW,seg=48,sides=4,axis='y')
+        a=PI/2 if z0<0 else -PI/2;M.blob((0,0,z0+math.sin(a)*1.25),.085,GLASS,sub=1,squash=(1.5,1,1),noise=0)   # a crystal node on each ring's inboard arc
+    for a in (PI/6,PI*5/6,PI*3/2):
+        ca,sa=math.cos(a),math.sin(a);k=.72 if sa<0 else 1;plate(M,[(ca*.5,sa*.36,-1.95),(ca*.8,sa*.7*k,-2.25),(ca*.74,sa*.64*k,-2.38),(ca*.36,sa*.26,-2.3)],.035,WIN,.85)
     return finish(M,4.6,1.0)
 
 # ============================================================== DESTROYERS: line ships between the escort and the carrier, built around a main gun
@@ -258,6 +447,41 @@ def peregrine(): # destroyer: a lens hull that splits into two prongs round a sp
     shieldgen(M,(0,-.33,-.7),.12,up=False)
     loft(M,[(-2.55,LENS(.3,.22)),(-2.3,LENS(.38,.28))],(MID,.95));M.vent((0,0,-2.57),.17)
     lights(M,[(.26,-.1,2.2),(-.26,-.1,2.2)],.035)
+    # ---- (29 Nov 2026) detail pass, to the Arbiter's level: plating seams and panels, bow bands and port rows, glowing
+    # conduits and armour strakes along the prongs, braces from the prongs to the rail cannon, banded nacelles with canted
+    # fins, ribs and blisters on the capacitor bank, a mast, drive collar bands, a framed ventral bay. Nothing recorded moves.
+    import beyond_freehold as FH
+    from beyond_hulls import loft_side,loft_top,on_hull
+    L=lambda w,h,dy=0.0,dx=0.0:[(a+dx,b+dy) for a,b in LENS(w,h)]
+    H=[(-2.3,LENS(.38,.28)),(-1.8,LENS(.52,.34)),(.3,LENS(.5,.34)),(.9,LENS(.3,.22))]
+    CB=[(-1.2,LENS(.1,.05,.3)),(-1.0,LENS(.2,.09,.32)),(.2,LENS(.18,.08,.31)),(.5,LENS(.06,.03,.3))]
+    for z in (-2.0,-1.55,-1.05,-.5,0,.32,.6):FH.band(M,H,z-.006,z+.006,DARK,1.25,lift=.003)
+    for z0,z1,j0,j1,sh in ((-1.5,-1.1,0,2,.92),(-1.0,-.55,4,6,.93),(-.45,-.05,0,2,1.05),(.05,.28,4,6,.92),(-2.25,-2.05,0,6,.94),(-1.5,.25,8,10,.88),(.35,.58,1,5,.94)):FH.band(M,H,z0,z1,LIGHT if j0<6 else MID,sh,lift=.004,js=(j0,j1))
+    for z in (.66,.76):FH.band(M,H,z,z+.04,ACC,.95,lift=.005,js=(1,5))
+    for sx in (1,-1):
+        for z in [-2.2+.1*k for k in range(4)]:a=loft_side(H,z,.08)+.004;plate(M,[(sx*a,.065,z-.03),(sx*a,.065,z+.03),(sx*a,.095,z+.03),(sx*a,.095,z-.03)],.008,WIN,1.0)
+        PR=[(.2,L(.17,.2,0,sx*.26)),(1.4,L(.14,.17,0,sx*.26)),(2.15,L(.08,.09,-.01,sx*.24)),(2.4,L(.03,.03,-.02,sx*.22))]
+        for z in (.95,1.45,1.85):FH.band(M,PR,z-.006,z+.006,DARK,1.25,lift=.003)
+        for z in (1.95,2.06):FH.band(M,PR,z,z+.045,ACC,.95,lift=.004)
+        on_hull(M,PR,.45,1.35,.05,.014,LIGHT,1.04,dx=sx*.28);on_hull(M,PR,1.42,2.1,.014,.008,WIN,1.0,dx=sx*.25)
+        FH.band(M,PR,1.0,1.4,MID,.9,lift=.004,js=(7,11));FH.band(M,PR,.5,.9,LIGHT,.93,lift=.004,js=(0,3) if sx>0 else (3,6))
+        for z in [.55+.12*k for k in range(6)]:a=loft_side(PR,z,.03)+.004;plate(M,[(sx*a,.015,z-.03),(sx*a,.015,z+.03),(sx*a,.045,z+.03),(sx*a,.045,z-.03)],.008,WIN,1.0)
+        for z in (1.2,1.6,1.98):box(M,(sx*.1,0,z),(.08,.035,.05),MID,sh=.95)                                  # braces from the prong to the cannon
+        NA=[(-2.5,L(.14,.15,-.04,sx*.56)),(-1.1,L(.14,.15,-.04,sx*.56)),(-.7,L(.05,.06,-.04,sx*.52))]
+        for z in (-2.4,-1.3):FH.band(M,NA,z,z+.05,ACC,.95,lift=.004,js=(1,5))
+        for z in (-2.0,-1.65):FH.band(M,NA,z-.006,z+.006,DARK,1.25,lift=.003)
+        FH.band(M,NA,-1.95,-1.7,LIGHT,.92,lift=.004,js=(1,4))
+        plate(M,[(sx*.56,.1,-1.75),(sx*.62,.5,-2.3),(sx*.62,.5,-2.45),(sx*.56,.1,-2.35)],.03,LIGHT,.98)       # a canted fin on the nacelle
+        plate(M,[(sx*.603,.39,-2.15),(sx*.62,.503,-2.3),(sx*.62,.503,-2.45),(sx*.6,.37,-2.41)],.036,ACC,.95)
+        for z in (-.75,-.35,.05):M.blob((sx*.17,loft_top(CB,z,.17)+.004,z),.012,WIN,sub=0,noise=0)
+        plate(M,[(sx*.2,-.243,-.25),(sx*.2,-.243,.35),(sx*.17,-.243,.35),(sx*.17,-.243,-.25)],.008,ACC,.9)   # the ventral bay's frame
+    plate(M,[(-.17,-.24,-.25),(.17,-.24,-.25),(.17,-.24,.35),(-.17,-.24,.35)],.006,DARK,.7);plate(M,[(-.006,-.244,-.25),(.006,-.244,-.25),(.006,-.244,.35),(-.006,-.244,.35)],.006,MID,.8)
+    for z in (-.95,-.6,-.2,.15):FH.band(M,CB,z,z+.03,ACC,.9,lift=.005)
+    M.blob((0,loft_top(H,.45)-.01,.45),.07,MID,sub=1,squash=(1,.5,1.4),noise=0);M.blob((0,loft_top(CB,.3)-.006,.3),.04,MID,sub=1,squash=(1,.5,1.3),noise=0)
+    tube(M,[(0,loft_top(H,.62)-.01,.62),(0,.6,.6)],[.014,.007],LIGHT,.9,5);ring(M,(0,.52,.604),.035,.007,ACC,seg=10,sides=4,axis='y')
+    tube(M,[(0,0,.62),(0,0,.74)],[.11,.11],MID,.95,10);ring(M,(0,0,.9),.1,.014,ACC,seg=14,sides=4)                       # the cannon's breech collar
+    EB=[(-2.55,LENS(.3,.22)),(-2.3,LENS(.38,.28))]
+    FH.band(M,EB,-2.36,-2.32,ACC,.95,lift=.005);FH.band(M,EB,-2.47,-2.44,DARK,1.2,lift=.004)
     return finish(M,4.1,1.0)
 
 def bore(M,c,r,depth=None,n=10):
@@ -276,7 +500,7 @@ def giant_gun(M,c):
     for zz in (1.56,1.64):ring(M,(x,y+.15,z+zz),.092,.012,DARK,seg=12,sides=4)
     plate(M,[(x-.12,y+.2885,z+.15),(x+.12,y+.2885,z+.15),(x+.12,y+.2935,z-.15),(x-.12,y+.2935,z-.15)],.012,ACC,.9)   # (7 Nov 2026) laid on the housing's slope: flat, it crossed the housing's top at 1 degree and flickered
 def ironclad():  # destroyer: an armoured smoothed-hex hull on a flared armour belt, two giant main guns on the centreline (the second
-                 # raised to fire over the first), a stepped bridge behind them, exhaust stacks, a four-drive block
+                 # raised to fire over the first), a stepped bridge behind them, heat vents, a four-drive block
     M=Mesh(123)
     loft(M,[(-2.3,SMH(.48,.34)),(1.2,SMH(.48,.34)),(1.9,SMH(.34,.24,-.03)),(2.35,SMH(.14,.08,-.06))],smh_role)     # hull
     loft(M,[(-2.2,SMH(.42,.1,-.2)),(-1.9,SMH(.62,.16,-.18)),(1.3,SMH(.62,.16,-.18)),(1.85,SMH(.4,.1,-.2))],smh_role)   # flared armour belt
@@ -293,6 +517,37 @@ def ironclad():  # destroyer: an armoured smoothed-hex hull on a flared armour b
     for x in (-.19,.19):
         for y in (-.11,.11):M.vent((x,y,-2.62),.1)
     lights(M,[(.2,-.1,2.25),(-.2,-.1,2.25)],.04)
+    # ---- (29 Nov 2026) detail pass, to the Arbiter's level: bolted armour plates on the shoulders and the belt, seams, a
+    # glacis with the company slashes, casemate guns in the belt's bow, ammunition hoists beside the barbettes, a deck hatch,
+    # a heat-sink bank and collar over the drives, slit ports, a framed ventral bay; heat vents where the stacks stood.
+    import beyond_freehold as FH
+    from beyond_hulls import loft_side,loft_top,on_hull
+    H=[(-2.3,SMH(.48,.34)),(1.2,SMH(.48,.34)),(1.9,SMH(.34,.24,-.03)),(2.35,SMH(.14,.08,-.06))]
+    BL=[(-2.2,SMH(.42,.1,-.2)),(-1.9,SMH(.62,.16,-.18)),(1.3,SMH(.62,.16,-.18)),(1.85,SMH(.4,.1,-.2))]
+    for z in (-1.75,-1.0,-.1,.3,1.22,1.55,1.9):FH.band(M,H,z-.007,z+.007,DARK,1.25,lift=.003)
+    for k,(z0,z1) in enumerate(((-2.2,-1.8),(-1.7,-1.05),(-.95,-.15),(-.05,.25),(.35,1.17),(1.27,1.5))):
+        for js,sh in (((1,2),.9+.05*(k%2)),((3,4),.9+.05*(k%2)),((0,1),1.04-.05*(k%2)),((4,5),1.04-.05*(k%2))):FH.band(M,H,z0,z1,LIGHT,sh,lift=.012,js=js)
+        for sx in (1,-1):
+            for z in (z0+.05,z1-.05):P=FH.sec_at(H,z);M.blob((sx*(P[0][0]+P[1][0])/2+sx*.01,(P[0][1]+P[1][1])/2,z),.014,DARK,sub=0,noise=0)
+    for k,(z0,z1) in enumerate(((-1.85,-1.2),(-1.1,-.3),(-.2,.6),(.7,1.28))):
+        for js in ((1,2),(3,4)):FH.band(M,BL,z0,z1,LIGHT,.92+.06*(k%2),lift=.01,js=js)
+        FH.band(M,BL,z0,z1,MID,.9,lift=.008,js=(6,9))
+        for sx in (1,-1):
+            for z in (z0+.06,z1-.06):P=FH.sec_at(BL,z);M.blob((sx*(P[1][0]+P[2][0])/2,(P[1][1]+P[2][1])/2+.01,z),.014,DARK,sub=0,noise=0)
+    on_hull(M,H,1.3,2.2,.09,.022,LIGHT,.97);on_hull(M,H,1.28,1.5,.13,.012,ACC,.9);on_hull(M,H,1.3,1.48,.1,.018,DARK,.7)
+    for sx in (1,-1):
+        for k in range(2):z=1.85-.2*k;plate(M,[(sx*.12,loft_top(H,z,.12)+.004,z),(sx*.24,loft_top(H,z-.14,.24)+.004,z-.14),(sx*.24,loft_top(H,z-.24,.24)+.004,z-.24),(sx*.12,loft_top(H,z-.1,.12)+.004,z-.1)],.016,ACC,.95)
+        barrel(M,(sx*.42,-.16,1.45),.6,.032,rec=False);abox(M,(sx*.42,-.16,1.42),(.16,.14,.3),MID,(.8,.8),.95)    # a casemate gun in the belt's bow
+        for z in [1.3+.1*k for k in range(4)]:a=loft_side(H,z,.1)+.004;plate(M,[(sx*a,.085,z-.03),(sx*a,.085,z+.03),(sx*a,.115,z+.03),(sx*a,.115,z-.03)],.008,WIN,1.0)
+        box(M,(sx*.36,.36,.28),(.12,.1,.2),MID,sh=.95);box(M,(sx*.36,.415,.28),(.1,.012,.16),ACC,sh=.9)          # ammunition hoists
+        box(M,(sx*.4,.4,-.35),(.1,.14,.5),MID,sh=.92)
+        box(M,(sx*.26,-.35,-.9),(.03,.03,.6),ACC,sh=.9)                                                        # the ventral bay's frame
+    abox(M,(0,-.34,-.9),(.5,.06,.6),DARK,(1,1),.7)
+    EB=[(-2.6,SMH(.4,.3)),(-2.3,SMH(.48,.34))]
+    loft(M,[(-2.36,SMH(.485,.345)),(-2.31,SMH(.485,.345))],(ACC,.95))
+    on_hull(M,EB,-2.55,-2.38,.18,.006,GLOW,.7)
+    for x in (-.14,-.07,0,.07,.14):on_hull(M,EB,-2.57,-2.37,.014,.05,DARK,dx=x)
+    tube(M,[(.16,.34,-1.75),(.16,.72,-1.8)],[.012,.006],LIGHT,.9,5)
     return finish(M,4.1,1.0)
 
 def prism():     # destroyer: a faceted hull carrying three long spars (two above, one below) that converge on a great crystal lens in the prow,
@@ -316,6 +571,38 @@ def prism():     # destroyer: a faceted hull carrying three long spars (two abov
     bridge_ostrova(M,(0,.34,-1.2),.95)
     shieldgen(M,(0,-.36,-.3),.11,up=False)
     for k in range(3):a=PI/2+k*2*PI/3;M.vent((math.cos(a)*.15,math.sin(a)*.14,-2.32),.1)
+    # ---- (29 Nov 2026) detail pass, to the Arbiter's level: crystal panels in the facets and seams at the hull's joins, lit
+    # ports, collars and blade struts on the three spars, a focusing ring joining them round the lens, emitter crystals at
+    # their tips, rings on the conduit, a reactor glow and crystal nodes on the stern halo, crystal tail fins, a drive
+    # collar, a mast, a framed ventral bay. Nothing recorded moves.
+    import beyond_freehold as FH
+    H=[(-2.3,OCT(.3,.28)),(-1.8,OCT(.44,.38)),(.2,OCT(.4,.34)),(.85,OCT(.2,.18))]
+    for z in (-1.8,.2):FH.band(M,H,z-.025,z+.025,ACC,.95,lift=.006)
+    for z in (-1.3,-.8,-.3,.5):FH.band(M,H,z-.006,z+.006,DARK,1.25,lift=.003)
+    for z0,z1 in ((-.75,-.35),(-.25,.15),(.27,.62)):FH.band(M,H,z0,z1,WIN,.9,lift=.005,js=(1,2));FH.band(M,H,z0,z1,GLASS,1.2,lift=.005,js=(5,6))
+    for z0,z1 in ((-1.72,-1.35),(-1.25,-.85),(-.75,-.35),(-.25,.15)):
+        for js in ((0,1),(2,3)):FH.band(M,H,z0,z1,LIGHT,1.05,lift=.004,js=js)
+        for js in ((4,5),(6,7)):FH.band(M,H,z0+.04,z1-.04,GLASS,1.2,lift=.004,js=js)
+    for sx in (1,-1):
+        for z in [-2.2+.09*k for k in range(4)]:x=FH.sec_at(H,z)[0][0]+.005;plate(M,[(sx*x,-.02,z-.028),(sx*x,-.02,z+.028),(sx*x,.02,z+.028),(sx*x,.02,z-.028)],.008,WIN,1.0)
+        box(M,(sx*.17,-.352,-.9),(.02,.012,.5),ACC,sh=.9)
+    box(M,(0,-.35,-.9),(.32,.008,.5),DARK,sh=.7)
+    for a in (PI/6,5*PI/6,3*PI/2):
+        ca,sa=math.cos(a),math.sin(a)
+        for z in (-.42,.2,.82):ring(M,(ca*.62,sa*.62,z),.132,.014,ACC,seg=12,sides=4)
+        for z0,z1 in ((-1.1,-.75),(-.1,.18)):plate(M,[(ca*.3,sa*.28,z0),(ca*.56,sa*.56,z0+.06),(ca*.56,sa*.56,z1-.06),(ca*.3,sa*.28,z1)],.035,LIGHT,.95)
+        plate(M,[(ca*.64,sa*.64,-.05),(ca*.84,sa*.84,.25),(ca*.84,sa*.84,.4),(ca*.64,sa*.64,.55)],.02,WIN,.85) if sa<0 else None      # a crystal fin on the spar's back
+        M.blob((ca*.2,sa*.2,2.12),.055,GLASS,sub=1,squash=(1,1,1.6),noise=0)
+    ring(M,(0,0,1.5),.41,.02,ACC,seg=30,sides=5);ring(M,(0,0,1.5),.375,.01,GLOW,seg=30,sides=4)                 # the focusing ring round the lens
+    for z in (.95,1.2):ring(M,(0,0,z),.115,.014,ACC,seg=12,sides=4)
+    ring(M,(0,0,-1.95),.52,.014,GLOW,seg=32,sides=4)
+    for k in range(4):a=PI/4+k*PI/2;M.blob((math.cos(a)*.58,math.sin(a)*.58,-1.95),.05,GLASS,sub=1,squash=(1,1,1.5),noise=0)
+    for a in (PI/6,PI*5/6,PI*3/2):
+        ca,sa=math.cos(a),math.sin(a);plate(M,[(ca*.3,sa*.27,-1.95),(ca*.5,sa*.5,-2.2),(ca*.46,sa*.46,-2.3),(ca*.22,sa*.2,-2.25)],.03,WIN,.85)
+    ring(M,(0,0,-2.25),.305,.022,ACC,seg=16,sides=5)
+    tube(M,[(0,.36,-.75),(0,.74,-.77)],[.014,.006],LIGHT,.9,5)
+    for y in (.6,.68):ring(M,(0,y,-.765),.04-.012*(y>.65),.007,ACC,seg=10,sides=4,axis='y')
+    crystal(M,-.7,-.45,.035,.04,0,.37)
     return finish(M,4.1,1.0)
 
 # (11 Nov 2026) each power's builders make their nozzles and guns in that power's design language (brood.styled)

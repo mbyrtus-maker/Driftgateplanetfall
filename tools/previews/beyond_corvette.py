@@ -15,7 +15,7 @@
 # Conventions as beyond_hulls.py: nose +z, up +y, a colour ROLE per triangle; built at its final length (5 to 6).
 import math
 import numpy as np
-from beyond_hulls import Mesh,LIGHT,MID,DARK,ACC,GLASS,GLOW,WIN,loft,box,cbox,plate,barrel,ring,LENS,HEX,DIA,lens_role,hex_role,on_hull,cheek,loft_top,loft_side,drivebox,vanes
+from beyond_hulls import Mesh,LIGHT,MID,DARK,ACC,GLASS,GLOW,WIN,loft,box,cbox,plate,barrel,ring,LENS,HEX,DIA,lens_role,hex_role,on_hull,cheek,loft_top,loft_side,drivebox,vanes,heatvent
 from beyond_work import finish,tube,abox,crystal,SP,STAR
 from beyond_recon import SMH,smh_role,dish,vee_tail
 import beyond_freehold as FH
@@ -194,7 +194,7 @@ def egret_old(pods=(None,None,None)):
 # ------------------------------------------------------------------ VARKESH: Mastiff (fourth pass, 29 Nov 2026). A gun monitor:
 # an armoured slab hull in three blocks. A smooth faired wedge bow tapering to a blunt chisel, a heavy gun set into each cheek; a narrow waist
 # where the flank pods sit on a sill, walled in astern by the engine block and open ahead (a hangar door and a turret need
-# the room); a broad engine block with four square drives, heat sinks and stacks, and on it a small conning bridge on a
+# the room); a broad engine block with four square drives, heat sinks and vents, and on it a small conning bridge on a
 # pedestal, its slit looking over the spine pod.
 def mastiff(pods=(None,None,None)):
     M=Mesh(302);S=[]
@@ -218,7 +218,7 @@ def mastiff(pods=(None,None,None)):
             for yy in (-.18,.22):M.blob((sx*1.016,yy,zz),.022,DARK,sub=0,noise=0)
         box(M,(sx*.99,.02,-1.45),(.062,.07,.9),ACC,sh=.95)
         for dy in (.22,-.22):drivebox(M,(sx*.44,dy,-2.5),(.36,.34,.26),-2.68,.13)                         # four square drives
-        box(M,(sx*.62,.72,-1.95),(.15,.4,.15),DARK,sh=1.1);box(M,(sx*.62,.9,-1.95),(.17,.04,.17),ACC,sh=.9)   # exhaust stacks
+        heatvent(M,(sx*.62,.54,-1.9),w=.18,l=.3)                                                          # heat vents in the engine block's back (29 Nov 2026: they were upright exhaust stacks)
         box(M,(sx*.9,-.3,.2),(.05,.06,1.5),MID,sh=.9)                                                    # the sill's rail
     vanes(M,(0,.0,-2.44),.3,.72,5,.07,vert=True)
     for z in (-2.0,-.9):loft(M,[(z-.045,B(.99,.553)),(z+.045,B(.99,.553))],(ACC,.95))                    # armour bands

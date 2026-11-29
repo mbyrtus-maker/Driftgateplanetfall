@@ -118,6 +118,14 @@ def vanes(M,c,w,h,n,d,vert=False,back=GLOW,role=DARK,sh=1.0):
         t=(k+.5)/n-.5
         if vert:box(M,(cx+t*w,cy,cz-d/2+.01),(w/n*.5,h*1.06,d+.02),role,sh=sh)
         else:box(M,(cx,cy+t*h,cz-d/2+.01),(w*1.06,h/n*.5,d+.02),role,sh=sh)
+def heatvent(M,c,w=.13,l=.2,h=.03,sink=.05,n=4):
+    # (29 Nov 2026, the user: "I really hate the 'smokestack' part, just turn those into vents") a low armoured heat vent set
+    # into a hull's back at c (a point on the surface): a chamfered housing sunk into the plating, a hot bed glowing faintly
+    # between dark louvres across it, an amber bar at its fore end. It replaces every upright Varkesh exhaust stack.
+    x,y,z=c;cbox(M,(x,y+(h-sink)/2,z),(w,h+sink,l),DARK,sh=1.15,ch=.3)
+    box(M,(x,y+h+.001,z),(w*.8,.006,l*.84),GLOW,sh=.6)
+    for k in range(n):box(M,(x,y+h+.008,z-l*.42+l*.84*(k+.5)/n),(w*.86,.016,l*.84/n*.62),MID,sh=.75)
+    box(M,(x,y+h+.006,z+l*.46),(w*.9,.014,l*.07),ACC,sh=.9)
 def sternhatch(M,c,w,h,d=.025,ribs=3,role=ACC,bar=None):
     # a framed hatch on an aft-facing face at c: four frame bars standing d proud, a dark door between them with ribs across
     cx,cy,cz=c;b=bar or min(w,h)*.16;z=cz-d/2+.008;l=d+.016
