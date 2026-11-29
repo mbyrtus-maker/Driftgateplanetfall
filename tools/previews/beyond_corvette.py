@@ -113,8 +113,12 @@ def heron(pods=(None,None,None)):
     M=Mesh(301);S=[]
     H=[(-2.3,LENS(.4,.3)),(-1.6,LENS(.62,.44)),(-.2,LENS(.64,.46)),(1.0,LENS(.5,.36)),(1.9,LENS(.26,.2,-.02)),(2.5,LENS(.06,.06,-.04)),(2.7,LENS(.012,.012,-.05))]
     loft(M,H,lens_role);cheek(M,H,1.75,.55,.026,-.08)
-    y=loft_top(H,1.3);M.blob((0,y-.04,1.25),.34,MID,sub=2,squash=(1.0,.3,1.9),noise=0);M.blob((0,y-.01,1.28),.3,GLASS,sub=2,squash=(.95,.55,1.7),noise=0)   # a framed glass bridge
-    for dz in (-.22,.12,.42):f=math.sqrt(max(0,1-(dz/.52)**2));tube(M,[(math.cos(t)*.285*f,y-.01+math.sin(t)*.165*f,1.28+dz) for t in np.linspace(0,PI,9)],[.008]*9,MID,.9,5,cap0=False,cap1=False)
+    # the bridge (29 Nov 2026, the user: the Mastiff's raised bridge "has the right idea", the cockpit "quite a bit smaller"):
+    # a small streamlined fairing on the crest with a band of narrow windows round its brow
+    y=loft_top(H,1.0)
+    loft(M,[(.6,LENS(.05,.03,y-.03)),(.78,LENS(.2,.12,y-.02)),(1.15,LENS(.18,.11,y-.03)),(1.4,LENS(.05,.03,y-.06))],lens_role)
+    for sx in (1,-1):plate(M,[(sx*.02,y+.075,1.21),(sx*.16,y+.02,1.17),(sx*.15,y+.0,1.22),(sx*.02,y+.05,1.26)],.012,GLASS,1.0)
+    box(M,(0,y+.088,1.08),(.04,.01,.12),ACC,sh=.95)
     loft(M,[(-1.9,LENS(.1,.05,loft_top(H,-1.9)-.02)),(-1.4,LENS(.3,.12,loft_top(H,-1.4)-.02)),(.2,LENS(.3,.12,loft_top(H,.2)-.02)),(.65,LENS(.08,.05,loft_top(H,.65)-.03))],lens_role)   # the dorsal hump
     socket(M,(0,loft_top(H,-.6)+.09,-.6),(0,1,0),S)
     for sx in (1,-1):
@@ -144,9 +148,9 @@ def mastiff(pods=(None,None,None)):
     for x in (-.18,.18):box(M,(x,-.07,2.57),(.05,.4,.03),MID,sh=.95)
     abox(M,(0,-.38,2.35),(.55,.14,.45),DARK,(.5,.6))                                                    # a ram under it
     for sx in (1,-1):barrel(M,(sx*.24,-.32,2.2),.6,.04)                                                 # chin guns
-    abox(M,(0,.72,.75),(.8,.32,1.0),MID,(.82,.75));abox(M,(0,.98,.65),(.52,.22,.6),LIGHT,(.82,.75))     # the stepped bridge tower
-    box(M,(0,.76,1.255),(.62,.07,.02),GLASS,sh=1.0);box(M,(0,1.0,.955),(.4,.05,.02),GLASS,sh=1.0)
-    tube(M,[(0,1.08,.5),(0,1.5,.36)],[.024,.012],LIGHT,.9,5);ring(M,(0,1.33,.42),.07,.01,ACC,seg=10,sides=4,axis='y')
+    abox(M,(0,.66,.85),(.5,.2,.62),MID,(.82,.75));abox(M,(0,.81,.8),(.32,.14,.36),LIGHT,(.82,.75))     # the stepped bridge tower (29 Nov 2026: a good deal smaller)
+    box(M,(0,.68,1.165),(.4,.045,.02),GLASS,sh=1.0);box(M,(0,.82,.985),(.24,.035,.02),GLASS,sh=1.0)
+    tube(M,[(0,.87,.65),(0,1.2,.55)],[.018,.01],LIGHT,.9,5);ring(M,(0,1.07,.59),.05,.008,ACC,seg=10,sides=4,axis='y')
     socket(M,(0,.6,-.75),(0,1,0),S)
     for sx in (1,-1):
         abox(M,(sx*.92,-.06,-.6),(.34,.85,1.8),MID,(1,.92))                                             # an armoured shoulder bay
@@ -163,8 +167,10 @@ def monolith(pods=(None,None,None)):
     M=Mesh(303);S=[]
     loft(M,[(-2.7,DIA(.16,.16)),(-1.7,DIA(.46,.46)),(.5,DIA(.5,.5)),(1.8,DIA(.2,.2)),(2.75,DIA(.015,.015))],SP)
     crystal(M,2.2,2.95,.07,.07)                                                                          # the crystal eye at the tip
-    loft(M,[(.55,DIA(.05,.03,0,.42)),(.8,DIA(.22,.12,0,.47)),(1.35,DIA(.2,.11,0,.4)),(1.65,DIA(.04,.02,0,.27))],lambda i,j:((GLASS,1.0) if j in (0,1) else (MID,.95)))   # the bridge: a faceted glass blister on the spire's crest (29 Nov 2026)
-    for z in (.8,1.1):plate(M,[(-.2,.47+(.8-z)*.12,z-.012),(.2,.47+(.8-z)*.12,z-.012),(.2,.47+(.8-z)*.12,z+.012),(-.2,.47+(.8-z)*.12,z+.012)],.01,ACC,.9)
+    # the bridge (29 Nov 2026: small, raised, Mastiff-style): a faceted block on the spire's crest with a slit of crystal glass
+    loft(M,[(.7,DIA(.04,.03,0,.47)),(.85,DIA(.13,.1,0,.5)),(1.2,DIA(.12,.09,0,.47)),(1.35,DIA(.03,.02,0,.42))],lambda i,j:(MID,1.02) if j in (0,1) else (DARK,.9))
+    for sx in (1,-1):plate(M,[(sx*.015,.6,1.19),(sx*.1,.54,1.16),(sx*.095,.52,1.2),(sx*.015,.58,1.23)],.01,GLASS,1.0)
+    crystal(M,.75,1.05,.03,.03,0,.6)
     ring(M,(0,0,-.55),1.18,.07,ACC,seg=36,sides=6)                                                       # the reactor halo
     ring(M,(0,0,-.55),1.1,.03,GLOW,seg=36,sides=4)
     for a in (PI/2,PI*7/6,PI*11/6):tube(M,[(math.cos(a)*.3,math.sin(a)*.3,-.55),(math.cos(a)*1.12,math.sin(a)*1.12,-.55)],[.045,.04],LIGHT,.9,5)
@@ -186,7 +192,10 @@ def yeoman(pods=(None,None,None)):
     M=Mesh(304);S=[];C=FH.C
     H=[(-2.1,C(.36,0,0,.5)),(-1.5,C(.48,0,0,.66)),(-.1,C(.52,0,0,.7)),(1.0,C(.46,-.01,0,.6)),(1.8,C(.3,-.04,0,.36)),(2.3,C(.13,-.06,0,.15)),(2.5,C(.03,-.07,0,.04))]
     loft(M,H,FH.pod_role);FH.collar(M,-2.35,-1.8,.4,5)
-    FH.canopy(M,H,1.4,.27,(.95,.8,1.8),bows=3)
+    # the bridge (29 Nov 2026: small, raised, Mastiff-style): a squat round cupola on the crest with a ring of ports
+    y=loft_top(H,1.15);tube(M,[(0,y-.06,1.15),(0,y+.12,1.15)],[.2,.17],MID,1.0,14,cap0=False);M.blob((0,y+.12,1.15),.17,LIGHT,sub=2,squash=(1,.4,1),noise=0)
+    for k in range(7):a=-PI/2+(k-3)*.42;M.blob((math.sin(a)*.0+math.cos(a+PI/2)*.0+math.sin((k-3)*.42)*.185,y+.06,1.15+math.cos((k-3)*.42)*.185),.022,GLASS,sub=1,noise=0)
+    ring(M,(0,y+.12,1.15),.175,.012,ACC,seg=16,sides=4,axis='y')
     FH.band(M,H,1.85,1.97,ACC);FH.seams(M,H,(.4,-1.0));FH.band(M,H,-.3,.05,ACC,js=(3,5));FH.worn(M,H,(2.0,2.2,1,4,.9),(.5,1.0,6,8,.9),(-.9,-.4,1,3,.92))
     socket(M,(0,loft_top(H,-.5)-.02,-.5),(0,1,0),S)
     for sx in (1,-1):
