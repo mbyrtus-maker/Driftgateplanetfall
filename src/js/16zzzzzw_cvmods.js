@@ -9,7 +9,7 @@
 //  - Cargo Bay: +80 t (stage 2). Smuggling Bay: +30 t whose contraband beats about 70% of customs scans; the module itself is
 //    sold only at Scrapheart Haven and the black markets. Engine Booster: +20% speed, +25% afterburner, +15% turn (stage 2) and
 //    a 30% quicker gate countdown.
-//  - Hold Fire (H in a corvette): every gunner holds its fire and launches until you call it off.
+//  - Hold Fire (8 in a corvette, rebindable): every gunner holds its fire and launches until you call it off.
 const CVM={opt:{weapons:[['cannon','Cannon'],['laser','Laser'],['pdg','Point defence: machine gun'],['pdl','Point defence: laser']],payload:[['msl','Missiles (10)'],['torp','Torpedoes (4)'],['swarm','Swarm volleys (6)']]},
   cap:{torp:4,msl:10,swarm:6},pdR:600,canR:1000,lasR:900,smug:30,smugBeat:.3,gate:.7};
 CVF.cargoSmug=CVM.smug;
@@ -60,9 +60,9 @@ function cvGunners(e,dt){if(!e||!e.alive||e.cls!=='corvette'||e.landed||jamDark(
   for(let i=0;i<3;i++){if(F[i]!=='weapons'&&F[i]!=='payload')continue;const S0=cvSock(e,i);if(!S0)continue;if(F[i]==='weapons')cvGun(e,i,S0,e.cvg[i],dt);else cvPayload(e,i,S0,e.cvg[i],dt)}}
 {const o=worldUpdate;worldUpdate=function(dt){const r=o.apply(this,arguments);try{if(!NET.cl&&W){for(const e of W.ents)if(e.cls==='corvette')cvGunners(e,dt);if(W.player&&W.player.cls==='corvette'&&!W.ents.includes(W.player))cvGunners(W.player,dt)}}catch(err){if(!cvGunners.err++)console.error(err)}return r}}
 cvGunners.err=0;
-// Hold Fire: H while flying a corvette
+// Hold Fire
 function cvHoldToggle(){const P=S&&S.player;if(!P||P.cls!=='corvette'||P.docked)return false;P.cvHold=!P.cvHold;flash(P.cvHold?'Hold fire: your gunners hold every shot and launch.':'Gunners free to fire.');SFX.beep(P.cvHold?220:440);return true}
-addEventListener('keydown',ev=>{try{if(ev.code!=='KeyH'||ev.ctrlKey||ev.altKey||ev.metaKey||!running||!S||!W)return;const t=ev.target;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.tagName==='SELECT'||t.isContentEditable))return;if(S.player.cls==='corvette'&&cvHoldToggle())ev.stopPropagation()}catch(e){}},true);
+// (the key, 8 by default, is bound in 16zzzzzx_cvconsole.js with the console's 9)
 
 // ---- Smuggling Bay: 30 t of hold whose contraband beats about 70% of scans (16l_smuggling.js reads hideCap and hideGrade)
 function cvSmug(P){return!!P&&P.cls==='corvette'&&cvFit(P.cvm).includes('smuggling')}
