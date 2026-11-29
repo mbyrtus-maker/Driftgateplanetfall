@@ -4481,3 +4481,58 @@ pod sheet for review; hull, sockets, yard fitting and module economy; modules in
 Brigand (Unbound, assigned config), Matron (Brood, assigned config), the eleven shared pods, and the Freehold Rowel Drone
 (tools/previews/beyond_corvette.py, beyond_freehold_drone.py; sheets beyond_corvettes.png, beyond_corvette_pods.png,
 beyond_freehold_drone.png). Next: build them into the game.
+
+## Corvette modules: the full spec (decided with the user, 29 Nov 2026; NOT built yet)
+**The corvette** (every line, before small line differences): hull ~600, speed .75, turn 1.0, hold 40 t, radius ~40, twin
+forward guns (lasers on the Freehold line), no rack; one pilot seat plus one seat per Weapons or Payload Bay; ~20,000 cr; from
+Pilot level 8. Sold at the powers' shipyards, freeports and a player's own station (Orbital Shipyard); the Brigand only at
+Scrapheart Haven. Escorts are never sold to pilots.
+**Modules** are a new item category, **Corvette Parts** (market group, fabrication tab, company filter); they fit only corvette
+sockets and nothing else fits a socket. **No grades**: each module is one fixed item. Mass: each point costs ~3% of speed,
+turn and boost. Two of a kind may stack; at most one Intel Suite and one Stealth Suite per ship.
+**Seats and crew:** every seat is always crewed. A player who takes a seat displaces its AI gunner, who fades into the
+background and resumes the seat when the player leaves. No wages for AI crew. Any crew member, the pilot included, can leave
+their seat and walk to the central console (it runs the Hangar, Tender, Intel drones and claim, and the Prospector scan); with
+the pilot out of the seat the AI autopilot flies the corvette. A **Hold Fire** control (console and key) stops every launch
+and all AI fire aboard.
+1. **Weapons Bay** (mass 2, ~3,500 cr, a seat): Cannon turret (kinetic, ammunition), Laser turret (energy), or Point Defence
+   (choose a fast machine gun or a fast laser; 600 m; shoots missiles and torpedoes first). Each turret keeps to its own arc.
+2. **Payload Bay** (mass 2, ~3,000 cr, a seat): a magazine loaded at any dock: 4 torpedoes, 10 missiles or 6 swarm volleys
+   (no mines). Fired by its crew or AI gunner, never by the pilot from the helm.
+3. **Hangar Bay** (mass 3, ~5,000 cr): two berths, each 2 drones (the line's drone, rebuilt at docks) or 1 fighter: a guest's
+   fighter (docks, rides, is serviced), a hired wingman (hired separately: you choose the ship they fly; not included with
+   the bay), or one of your own ships transferred into a berth, dormant until you leave your seat to fly it (the AI flies the
+   corvette meanwhile). Commands: launch, recall, attack my target, guard.
+4. **Tender Bay** (mass 2): stores of Repair Stock and Munitions bought at docks (real goods); within 400 m it repairs hull,
+   rearms, recharges shields and restores energy; faster for fighters berthed in a Hangar Bay aboard. Free between players;
+   neutral ships (traders, freelancers) can be serviced for a fee. AI services the most damaged friend when nobody directs it.
+5. **Troop Bay** (mass 3): 3 marine companies per bay (recruited at stations), +25% assault strength each; the AI handles the
+   landing (as F today) once in range. A declared faction may capture and keep a crippled capital ship, up to its limits
+   (1 carrier, 2 destroyers, 3 escorts); otherwise prize-and-scuttle.
+6. **Cargo Bay** (mass 2, ~2,000 cr): +80 t per bay (three bays: 280 t, more than a Heavy Hauler).
+7. **Smuggling Bay** (mass 2, ~4,500 cr): a 30 t hidden hold that gate scans miss ~70% of the time (each bay rolls); looks
+   like a Cargo Bay; sold only at Scrapheart Haven and freeport black markets.
+8. **Intel Suite** (mass 2, ~8,000 cr, one per ship): long-range radar; reveals cloaked ships within 3 km and hidden Lairs in
+   the system; intercepts enemy fleet movement; scans every station and depot market in the system (prices and stock); a
+   reusable claim marker (hold ~8 s in an unclaimed or breached outpost's ring; claims for your sworn power, else your declared
+   faction, else your intel power; a cooldown between claims; pays like a Control Marker); two recon drones (one jump to a
+   neighbouring system, ~90 s on station feeding live intel incl. markets and Lairs, ~2 min recharge, can be shot down, rebuilt
+   at docks). Its findings reach a power ONLY through an intel job that asks for them (no new intel product).
+9. **Stealth Suite** (mass 1, ~7,000 cr, one per ship, freeports and Scrapheart only): K cloaks; hidden beyond 900 m (about
+   1,500 m with a Troop Bay fitted); no shields while hidden; breaks on being hit, firing (you or the AI crew), any fighter
+   interaction (launch, recovery, a guest docking), boosting or a landing; drains the reactor (~2 minutes from full); seen by an
+   Intel Suite within 3 km. Works with every other module. Every cloaked ship (the Wraith too) slips through gates unscanned.
+10. **Engine Booster** (mass 0, ~3,000 cr): +20% speed, +25% boost, +15% turn, and faster jump charging; two give ~+35%.
+11. **Prospector** (mass 1, ~4,000 cr): a scan started from the console finds the system's gas bands and planet extraction
+   sites (contents, grade, rough yield), not ruins (the Scout's job); results are private, shared only through an intel job.
+**Capital ships:** every side keeps at most 1 carrier, 2 destroyers, 3 escorts (built). Escorts, destroyers and carriers are
+a declared faction's right, laid down at a station with an Orbital Shipyard (escort station level 3, destroyer 4, carrier 5);
+company stations lose capital builds (to build).
+**Jobs to add when the corvettes are ready** (user, 29 Nov 2026): Intel: Market report (scan a system's markets), Neighbour
+recon (scout a named system's fleets), Lair hunt (find hidden Lairs), Extraction survey (a planet's extraction sites); Fight:
+Capture contract (board and take a crippled capital), Troop landing (companies ashore at a drop zone), Faction orders
+(command orders posted by a declared faction); Haul: Roadside assistance (a stranded trader asks a Tender for repair); and
+the Story's gold timed jobs (Phase 2).
+**Dev menu (Ctrl+Alt+D) for corvettes** (user, 29 Nov 2026): spawn enemy and friendly corvettes of any line (the Brigand and
+Matron too), choosing the three modules for each (Weapons variants, Payload loads, Hangar contents...), fully armed and
+loaded; and fly one yourself with a chosen fit. Built with the hull (stage 1-2), so every later stage can be tested at once.
