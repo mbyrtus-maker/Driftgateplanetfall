@@ -8,6 +8,8 @@
 #   Varkesh "Mastiff"    - a gun monitor in three armoured blocks: a smooth faired wedge bow with a gun in each cheek, a waist where the flank pods sit on a sill, an engine block with a conning bridge
 #   Ostrova "Reliquary"  - a spire that opens into an eight-sided gem carrying the pods on its facets, a sensor ring ahead, the reactor halo behind
 #   Freehold "Yeoman"    - a round pod and drive collar, four collared drive nacelles in an X round its after half, the pods on its flanks and back
+#   Unbound "Brigand"    - no sockets, an assigned configuration: a boarder, cargo raider and fighter tender welded from all three powers' parts
+#   Brood "Matron"       - no sockets, grown: a brood-mother with brood sacs for mites, an ovipositor to latch on and infest, spitter polyps
 # Every hull has a small raised bridge with narrow windows. The hulls are built at their final size and not rescaled, so a pod
 # is the same size on every line.
 # Conventions as beyond_hulls.py: nose +z, up +y, a colour ROLE per triangle; built at its final length (5 to 6).
@@ -148,12 +150,12 @@ def done(M,S,pods):
 def egret(pods=(None,None,None)):
     M=Mesh(301);S=[]
     L=lambda w,h,dy=0.0,dx=0.0:[(a+dx,b+dy) for a,b in LENS(w,h)]
-    H=[(-2.35,L(.44,.3)),(-1.85,L(.64,.42)),(-.7,L(.74,.48)),(.45,L(.66,.44)),(1.15,L(.4,.31,-.02)),(1.75,L(.27,.22,-.04)),(2.35,L(.19,.15,-.06)),(2.8,L(.07,.06,-.08)),(3.02,L(.012,.012,-.09))]
-    loft(M,H,lens_role);top=lambda z:loft_top(H,z);PS=.8   # PS: this hull carries the pods at four fifths size, to sit within its shoulders and deck
-    D=[(-2.2,L(.1,.05,top(-2.2)-.03)),(-1.8,L(.34,.14,top(-1.8)-.03)),(.3,L(.3,.13,top(.3)-.03)),(1.0,L(.2,.1,top(1.0)-.03)),(1.5,L(.07,.04,top(1.5)-.03))]
+    H=[(-2.35,L(.5,.33)),(-1.85,L(.76,.48)),(-.7,L(.88,.57)),(.45,L(.8,.53)),(1.15,L(.46,.35,-.02)),(1.75,L(.27,.22,-.04)),(2.35,L(.19,.15,-.06)),(2.8,L(.07,.06,-.08)),(3.02,L(.012,.012,-.09))]
+    loft(M,H,lens_role);top=lambda z:loft_top(H,z);PS=1.0   # the user, 29 Nov 2026: "All lines use one size": full-size pods, the body and deck grown to seat them
+    D=[(-2.2,L(.12,.05,top(-2.2)-.03)),(-1.8,L(.42,.15,top(-1.8)-.03)),(.3,L(.38,.14,top(.3)-.03)),(1.0,L(.2,.1,top(1.0)-.03)),(1.5,L(.07,.04,top(1.5)-.03))]
     loft(M,D,lens_role)                                                                                   # the dorsal deck
-    pad(M,D,-1.0,(0,1,0),S,sink=.1,s=PS)                                                                   # spine socket, aft
-    for sx in (1,-1):pad(M,H,.1,(sx*.906,.423,0),S,sink=.17,s=PS)                                             # shoulder sockets, forward
+    pad(M,D,-1.0,(0,1,0),S,sink=.12,s=PS)                                                                   # spine socket, aft
+    for sx in (1,-1):pad(M,H,.1,(sx*.94,.342,0),S,sink=.2,s=PS)                                             # shoulder sockets, forward
     # the bridge: a small lens pod on a pedestal at the root of the neck, a narrow window wrapped round its brow, side slits
     bz=1.2;yb=loft_top(D,bz)+.07
     loft(M,[(bz-.3,L(.05,.05,yb-.07)),(bz-.18,L(.11,.1,yb-.09)),(bz+.12,L(.1,.1,yb-.09)),(bz+.22,L(.04,.05,yb-.1))],lens_role)
@@ -185,7 +187,7 @@ def egret(pods=(None,None,None)):
     cheek(M,H,2.3,.5,.024,-.07)
     ports(M,H,.02,[.95+.13*k for k in range(6)]);ports(M,H,-.02,[-2.0+.13*k for k in range(3)])
     BC.pd(M,(0,loft_top(D,.62)-.006,.62),.075);BC.pd(M,(0,loft_top(D,-1.82)-.01,-1.82),.07)
-    BC.shieldgen(M,(0,-.27,.75),.12,up=False);abox(M,(0,-.31,-.7),(.42,.12,.9),DARK,(.9,.9))
+    BC.shieldgen(M,(0,-.31,.75),.12,up=False);abox(M,(0,-.37,-.7),(.42,.12,.9),DARK,(.9,.9))
     for z in (-.1,.25,.6):on_hull(M,D,z,z+.2,.1,.008,ACC,.9)
     return done(M,S,pods)
 
@@ -298,9 +300,152 @@ def yeoman(pods=(None,None,None)):
     cheek(M,H,1.65,.5,.026,-.1)
     return done(M,S,pods)
 
+# ------------------------------------------------------------------ THE UNBOUND: Brigand (first pass, 29 Nov 2026; the user:
+# "the boarder / cargo raider, fearsome in the lanes. Equipped with jamming weapons as well as regular munitions"). Built at
+# Scrapheart Haven from all three powers' parts, as every Unbound hull is, but put together as a predator: a dark Varkesh
+# slab body whose bow is a boarding clamp (two toothed mandibles and a dorsal hook round a boarding tube with a lit
+# docking ring), two cargo claws slung under it; a stolen Halcyon drive section welded on astern, with a strapped-on
+# Varkesh drive and an Ostrova crystal boom engine; ragged forward-swept Halcyon wings. Jammers: an Ostrova halo round the
+# tail, a rod array, and a forked emitter on each jaw root. Munitions: twin Varkesh guns, a chin gun and a rocket rack.
+# The Unbound corvette is the exception to the three-socket rule: it carries an assigned configuration and no pods.
+def brigand(pods=(None,None,None),docked=False):
+    M=Mesh(305);S=[]
+    B=lambda w,h,dy=0,dx=0:[(w+dx,dy-h*.55),(w+dx,dy+h*.6),(w*.78+dx,dy+h),(-w*.78+dx,dy+h),(-w+dx,dy+h*.6),(-w+dx,dy-h*.55),(-w*.75+dx,dy-h*.85),(w*.75+dx,dy-h*.85)]
+    br=lambda i,j:([MID,MID,MID,MID,MID,DARK,DARK,DARK][j],[.74,.78,.84,.84,.78,.9,.82,.9][j]) if i>=0 else (MID,.7)
+    HU=[(-1.35,B(.56,.5)),(.9,B(.56,.5)),(1.5,B(.46,.42,-.03)),(1.95,B(.34,.31,-.06))];loft(M,HU,br)
+    # an assigned configuration (the user, 29 Nov 2026: "doesn't use the modules"): no sockets. In their place, built in:
+    # a hold for plunder and boarders on the back under a maintenance gantry, and a fighter cradle on each flank (the
+    # user: "a tender for the unbound fighters"): two pairs of clamp arms, a docking plate with guide lamps, a fuel boom
+    # and a hose reel, where a Raider or Skiff latches on belly-in to rearm and refuel
+    abox(M,(0,.58,-.3),(.62,.22,1.15),MID,(.9,.85),.72);plate(M,[(-.16,.695,-.7),(.16,.695,-.7),(.14,.695,.05),(-.14,.695,.05)],.012,ACC,.85)
+    plate(M,[(-.11,.703,-.64),(.11,.703,-.64),(.1,.703,0),(-.1,.703,0)],.012,DARK,.7)
+    for z in (-.82,.2):
+        for sx in (1,-1):box(M,(sx*.4,.72,z),(.05,.46,.05),LIGHT,sh=.9)
+        box(M,(0,.94,z),(.86,.05,.06),LIGHT,sh=.95)
+    box(M,(.12,.94,-.31),(.05,.04,1.02),ACC,sh=.85);box(M,(.12,.86,-.45),(.08,.12,.1),DARK,sh=.9);BC.tube(M,[(.12,.8,-.45),(.12,.73,-.45)],[.012,.012],LIGHT,.9,4)
+    for sx in (1,-1):
+        plate(M,[(sx*.565,-.2,-.8),(sx*.565,-.2,.4),(sx*.565,.22,.4),(sx*.565,.22,-.8)],.03,DARK,.6)
+        for z in (-.68,.28):
+            for sy in (1,-1):
+                BC.tube(M,[(sx*.5,sy*.26,z),(sx*.84,sy*.36,z),(sx*1.04,sy*.22,z)],[.05,.045,.03],MID,.8,6);M.blob((sx*.84,sy*.36,z),.055,DARK,sub=1,noise=0)
+                BC.tube(M,[(sx*1.04,sy*.22,z),(sx*1.07,sy*.12,z)],[.03,.004],ACC,.9,5,cap1=False)
+            M.blob((sx*.585,0,z+.12*(1 if z<0 else -1)),.022,WIN,sub=0,noise=0)
+        BC.tube(M,[(sx*.5,.34,-.2),(sx*.78,.44,-.12),(sx*.86,.3,-.05)],[.035,.03,.024],LIGHT,.95,6);BC.tube(M,[(sx*.86,.3,-.05),(sx*.87,.2,-.02)],[.028,.012],ACC,.9,6)
+        BC.tube(M,[(sx*.5,-.36,-.2),(sx*.68,-.36,-.2)],[.11,.11],DARK,.9,10);pass
+        BC.tube(M,[(sx*.68,-.36,-.2),(sx*.7,-.36,-.2)],[.125,.125],ACC,.85,10)
+    if docked:
+        # a Skiff latched into the port cradle, belly to the hull (for the sheet: the game hangs the real fighter there)
+        import beyond_unbound as BU
+        K=BU.skiff()
+        for t,r in zip(K.T,K.R):M.T.append(np.array([(-.92-v[1],v[0],v[2]-.2) for v in t]));M.R.append(r)
+    # the boarding clamp: the tube and its docking ring, two mandibles with teeth, a dorsal hook
+    tube(M,[(0,-.06,1.85),(0,-.06,2.5)],[.24,.21],DARK,1.0,12,cap1=False);tube(M,[(0,-.06,2.3),(0,-.06,2.47)],[.17,.17],DARK,.4,12)
+    for z,r,role in ((1.98,.25,ACC),(2.2,.235,MID),(2.49,.215,WIN)):ring(M,(0,-.06,z),r,.022,role,seg=18,sides=4)
+    for sx in (1,-1):
+        J=[(1.1,HEX(.1,.16,-.06,sx*.56)),(1.7,HEX(.15,.2,-.06,sx*.64)),(2.3,HEX(.13,.17,-.06,sx*.58)),(2.75,HEX(.08,.1,-.06,sx*.42)),(3.02,HEX(.015,.02,-.06,sx*.27))]
+        loft(M,J,lambda i,j:([MID,MID,MID,DARK,DARK,DARK][j],[.8,.86,.8,.9,.85,.9][j]))
+        FH.band(M,J,2.3,2.36,ACC,.85,lift=.008)
+        for z in (2.2,2.42,2.62,2.8):x=FH.sec_at(J,z);xi=min(p[0]*sx for p in x);BC.tube(M,[(sx*(xi+.03),-.06,z),(sx*(xi-.1),-.06,z+.06)],[.03,.002],LIGHT,1.0,5,cap1=False)   # teeth
+        # a forked jammer emitter on the jaw's root, a bead of charge between its tines
+        for dx in (-.06,.06):BC.tube(M,[(sx*.64+dx,.1,1.55),(sx*.64+dx,.42,1.7)],[.02,.008],LIGHT,.95,5)
+        M.blob((sx*.64,.4,1.69),.035,GLOW,sub=1,noise=0)
+        # a cargo claw under the bow: a jointed arm and a pincer
+        BC.tube(M,[(sx*.3,-.34,1.0),(sx*.44,-.6,1.5),(sx*.3,-.52,2.05)],[.06,.05,.04],DARK,.95,6);M.blob((sx*.44,-.6,1.5),.07,MID,sub=1,noise=0)
+        for q in (1,-1):abox(M,(sx*.3+q*.06,-.52,2.2),(.045,.08,.34),LIGHT,(.4,.4),.95)
+    plate(M,[(0,.3,1.7),(0,.36,2.35),(0,.12,2.78),(0,.2,2.3)],.07,MID,.8);plate(M,[(0,.33,2.2),(0,.36,2.35),(0,.12,2.78),(0,.19,2.5)],.08,ACC,.85)   # the dorsal hook
+    # astern: a stolen Halcyon drive section, welded on; three drives that don't match
+    hp=lambda i,j:(LIGHT,1.05) if j<6 else (MID,.92)
+    ST=[(-2.45,LENS(.42,.3)),(-1.95,LENS(.6,.44)),(-1.3,LENS(.64,.52))];loft(M,ST,hp)
+    loft(M,[(-1.36,[(a*1.03,b*1.03) for a,b in B(.56,.5)]),(-1.31,[(a*1.03,b*1.03) for a,b in B(.56,.5)])],(ACC,.85))
+    loft(M,[(.88,[(a*1.03,b*1.03) for a,b in B(.56,.5)]),(.93,[(a*1.03,b*1.03) for a,b in B(.56,.5)])],(ACC,.85))
+    M.tube([(0,0,-2.4),(0,0,-2.52)],[.24,.22],12,lambda i,j,n,p:(DARK,.95),cap0=False,cap1=False);M.vent((0,0,-2.56),.19,style='halcyon')
+    drivebox(M,(.62,-.12,-1.9),(.3,.28,.7),-2.32,.11,sh=.75)
+    for z in (-1.7,-2.05):box(M,(.62,-.12,z),(.33,.31,.05),ACC,sh=.85)
+    BC.tube(M,[(-.5,.6,-1.0),(-.5,.6,-2.5)],[.12,.14],GLASS,1.0,10,cap1=False);M.vent((-.5,.6,-2.51),.11,style='ostrova')
+    for z in (-1.25,-1.7,-2.2):ring(M,(-.5,.6,z),.145,.014,WIN,seg=14,sides=4)
+    for z in (-1.3,-1.9):abox(M,(-.44,.44,z),(.1,.3,.18),DARK,(1,1),.75)
+    # forward-swept Halcyon wings, ragged: the port one long, the starboard one cut short and patched
+    for sx,sp,zt in ((-1,1.8,-.45),(1,1.42,-.7)):
+        plate(M,[(sx*.5,.04,-1.2),(sx*sp,.0,zt),(sx*sp,.0,zt-.32),(sx*.5,.04,-2.0)],.05,LIGHT,1.0)
+        BC.tube(M,[(sx*.5,.04,-1.2),(sx*sp,.0,zt)],[.03,.022],ACC,.85,5,cap0=False)
+        BC.tube(M,[(sx*sp,0,zt-.05),(sx*sp,0,zt+.4)],[.03,.002],DARK,.9,5,cap1=False)                       # a ram spike at the tip
+    plate(M,[(.75,.07,-1.25),(1.15,.05,-1.0),(1.2,.05,-1.3),(.8,.07,-1.6)],.014,DARK,.75)
+    # jammers: the halo round the tail, a rod array
+    zh=-2.0;ring(M,(0,0,zh),.98,.04,ACC,seg=36,sides=6);ring(M,(0,0,zh),.92,.016,GLOW,seg=36,sides=4)
+    for a in (PI*.25,PI*.75,PI*1.25,PI*1.75):
+        BC.tube(M,[(math.cos(a)*.4,math.sin(a)*.3,zh),(math.cos(a)*.97,math.sin(a)*.97,zh)],[.025,.02],LIGHT,.9,5)
+        BC.tube(M,[(math.cos(a)*.98,math.sin(a)*.98,zh),(math.cos(a)*1.02,math.sin(a)*1.02,zh+.45)],[.025,.003],LIGHT,1.0,5,cap1=False);M.blob((math.cos(a)*.98,math.sin(a)*.98,zh),.05,WIN,sub=1,noise=0)
+    for k,(x,h) in enumerate(((.3,.5),(.42,.38),(.2,.34))):BC.tube(M,[(x,.42,-1.95-.1*k),(x+.08,.42+h,-2.15-.1*k)],[.012,.006],LIGHT,.9,4);M.blob((x+.08,.42+h,-2.15-.1*k),.028,GLOW,sub=1,noise=0)
+    # munitions: twin guns on the bow, a chin gun, a rocket rack on the port shoulder
+    abox(M,(.28,.5,1.0),(.3,.14,.4),DARK,(.8,.8),.75)
+    for dx in (-.07,.07):barrel(M,(.28+dx,.52,1.05),.7,.03,style='varkesh')
+    barrel(M,(0,-.42,1.35),.6,.04,style='varkesh');abox(M,(0,-.4,1.25),(.2,.14,.4),DARK,(.8,.8),.75)
+    box(M,(-.3,.56,.95),(.34,.2,.5),MID,sh=.75);box(M,(-.3,.56,.95),(.37,.05,.3),ACC,sh=.85)
+    for i in range(3):
+        for j in range(2):x,y=-.3+(i-1)*.1,.56+(j-.5)*.09;BC.tube(M,[(x,y,1.15),(x,y,1.215)],[.036,.036],DARK,.6,6);M.blob((x,y,1.2),.026,ACC,sub=0,noise=0)
+    # the bridge, aft and off-centre: a pedestal and a small slit-windowed house
+    abox(M,(.16,.66,-1.55),(.42,.42,.6),MID,(.85,.8),.78);abox(M,(.16,.93,-1.51),(.36,.17,.42),LIGHT,(.82,.75))
+    box(M,(.16,.935,-1.295),(.24,.04,.02),GLASS,sh=1.0)
+    for sx in (1,-1):plate(M,[(.16+sx*.168,.915,-1.36),(.16+sx*.18,.915,-1.6),(.16+sx*.18,.95,-1.6),(.16+sx*.168,.95,-1.36)],.012,GLASS,1.0)
+    BC.pd(M,(0,.5,.55),.08,MID)
+    # scrap: patches riveted over the plating, ram spikes on the bow
+    for c,w,l,n in (((.2,.506,-.95),.2,.3,(0,1,0)),((-.565,.1,.55),.3,.34,(-1,0,0)),((.565,-.05,-.95),.3,.3,(1,0,0)),((.1,.505,.2),.18,.2,(0,1,0))):
+        c=np.array(c,float);n=np.array(n,float);u=np.cross(n,[0,0,1.]);v=np.cross(n,u);plate(M,[c-u*w/2-v*l/2,c+u*w/2-v*l/2*.8,c+u*w/2+v*l/2,c-u*w/2*.7+v*l/2],.014,DARK,.75)
+    for x,y in ((.25,.2),(-.25,.2),(.3,-.25),(-.3,-.25)):BC.tube(M,[(x,y-.06,1.9),(x*.9,y-.06,2.12)],[.03,.002],DARK,.9,5,cap1=False)
+    return done(M,S,pods)
+
+# ------------------------------------------------------------------ THE BROOD: Matron (first pass, 29 Nov 2026; the user: "Also
+# need a Brood Corvette class"). Grown, not built (tools/brood.py's language), and like the Brigand an assigned
+# configuration with no sockets: a brood-mother that leads and feeds a swarm. A swollen segmented abdomen under carapace
+# plates and bone arches, four brood sacs down each flank with a birthing pore each (it gestates and releases mites: its
+# hangar and tender); a long barbed ovipositor under the head between two clasper limbs, to latch onto a ship and
+# infest it (its boarder's clamp); spitter polyps along its back and shoulders (its guns); a cluster of eyes under a
+# sensory crest where a built ship has a bridge; fins, tail tendrils and three drive pores.
+def matron(pods=(None,None,None)):
+    import brood as BRD
+    M=Mesh(306);zs=np.linspace(-1.0,.7,18);rx=np.array([.04,.1,.16,.21,.25,.27,.28,.28,.27,.25,.22,.19,.17,.16,.16,.15,.13,.11]);ry=rx*.86
+    R=lambda z:float(np.interp(z,zs,rx))
+    BRD.body(M,list(zs),list(rx),list(ry),sides=16,segs=2,noise=.02)
+    BRD.plates(M,list(zs[2:16]),list(rx[2:16]),list(ry[2:16]),n=13,lift=1.09)
+    for z in (-.62,-.4,-.18,.04):BRD._arch(M,z,R(z),R(z)*.86,r=.026,lift=1.2)
+    # the head: a blunt wedge, eyes clustered on its brow under a fan of sensory spines
+    BRD.body(M,[.66,.76,.88,.98,1.05],[.11,.16,.17,.13,.05],[.1,.13,.13,.1,.04],sides=14,segs=1)
+    M.eyes([0,.1,.95],5,.07,.03);M.mirror(lambda s:M.blob([.13*s,.05,.98],.035,GLASS,sub=1,noise=0))
+    tips=[];base=[]
+    for k,a in enumerate((-.9,-.45,0,.45,.9)):
+        b=np.array([math.sin(a)*.1,.12,.84]);tips.append(M.spine(b,[math.sin(a),1,-.2],[math.sin(a)*1.2,1,-.7],.24-.05*abs(a),.014,LIGHT,sides=4,segs=5));base.append(b)
+    for k in range(4):M.membrane([base[k],tips[k],tips[k+1],base[k+1]],ACC,.85)
+    # the ovipositor and its claspers
+    t=M.spine([0,-.1,.82],[0,-.5,1],[0,.12,1],.78,.05,LIGHT,sides=6,segs=10,joint=.3)
+    for k in range(3):q=np.array([0,-.115,1.2+.11*k]);M.spine(q,[0,-1,-.3],[0,-1,-1],.07,.014,LIGHT,sides=4,segs=3)       # barbs
+    M.blob([0,-.17,.86],.085,WIN,sub=1,squash=(1,.8,1.5));M.blob(t,.022,GLOW,sub=1)
+    M.mirror(lambda s:M.spine([.13*s,-.08,.8],[s*.9,-.5,.5],[s*.05,-.05,1],.6,.036,LIGHT,sides=6,segs=9,joint=.45))
+    # brood sacs and birthing pores down the flanks; a mite half out of the foremost pore on each side
+    def sacs(s):
+        for i,z in enumerate((.1,-.14,-.38,-.62)):
+            r=R(z);M.blob([s*r*.92,-.1,z],.1-.008*i,WIN,sub=1,squash=(1,1,1.15));BRD._pore(M,[s*(r+.085-.008*i),-.12,z],[s,-.25,0],.04)
+            M.spine([s*r*.7,.02,z+.1],[s,.3,0],[s*.6,-1,-.1],.2,.014,ACC,sides=4,segs=5)
+        M.blob([s*(R(.1)+.14),-.13,.1],.035,DARK,sub=1,squash=(1,.8,1.3))
+    M.mirror(sacs)
+    # spitter polyps: two a side on the shoulders, three along the back
+    def spit(c,d):
+        M.blob(c,.04,DARK,sub=1,squash=(1,.9,1));t=M.spine(c,d,[d[0],d[1],d[2]+.3],.12,.022,MID,sides=5,segs=4);M.blob(t,.026,WIN,sub=1)
+    M.mirror(lambda s:[spit(np.array([s*R(z)*.75,R(z)*.6,z]),[s*.7,.8,0]) for z in (.42,.22)])
+    for z in (-.05,-.3,-.55):spit(np.array([0,R(z)*.9,z]),[0,1,.1])
+    M.mirror(lambda s:[BRD.fin(M,[.12*s,-R(z)*.7,z],s,.34,.24) for z in (.3,-.75)])
+    for k in range(5):
+        a=k/5*2*math.pi+.3;M.spine([math.cos(a)*.06,math.sin(a)*.06,-.97],[math.cos(a)*.4,math.sin(a)*.4,-1],[math.cos(a)*.6,math.sin(a)*.6,-.5],.5,.03,ACC,segs=8)
+    for a in (PI/2,PI*7/6,PI*11/6):M.vent([math.cos(a)*.07,math.sin(a)*.06,-.99],.035)
+    P=np.array(M.T,float).reshape(-1,3);return finish(M,5.6,1.0)
+
 from brood import styled as _styled
-egret,mastiff,reliquary,yeoman=_styled('halcyon')(egret),_styled('varkesh')(mastiff),_styled('ostrova')(reliquary),_styled('halcyon')(yeoman)
+egret,mastiff,reliquary,yeoman,matron=_styled('halcyon')(egret),_styled('varkesh')(mastiff),_styled('ostrova')(reliquary),_styled('halcyon')(yeoman),_styled('brood')(matron)
 CORVETTES=[('halcyon','Halcyon Accord','Egret',egret,('weapons','hangar','tender')),
            ('varkesh','Varkesh Dominion','Mastiff',mastiff,('weapons','troops','payload')),
            ('ostrova','Ostrova Collective','Reliquary',reliquary,('intel','prospector','stealth')),
-           ('fh_amber','Freehold line','Yeoman',yeoman,('cargo','booster','smuggling'))]
+           ('fh_amber','Freehold line','Yeoman',yeoman,('cargo','booster','smuggling')),
+           ('pirate','The Unbound','Brigand',brigand,None),
+           ('brood','The Brood','Matron',matron,None)]
+# the two with an assigned configuration (sample fit None: no sockets, no pods): what is built in, and the second view the sheet draws
+FIXED={'Brigand':(('Boarding clamp and tube','Two cargo claws','Jammers: tail halo, rods, jaw forks','Twin guns, chin gun, rocket rack','Hold for plunder and boarders','Two fighter cradles: clamps,',' fuel booms, hose reels, a gantry'),lambda:brigand(docked=True),'With a Skiff latched on to rearm'),
+       'Matron':(('Ovipositor and claspers: latches',' on to infest a ship','Eight brood sacs and pores:',' gestates and releases mites','Spitter polyps: acid and spores','Eyes under a sensory crest'),matron,'From astern')}

@@ -4426,10 +4426,10 @@ Crew on foot (user, 29 Nov 2026): the pilot or any gunner has a Leave seat butto
 the centre of the craft, where they work the modules that have no seat (Hangar launch and recovery, Tender service, Intel
 and Prospector scans, Stealth, Payload loads, Troop orders). While the pilot is out of the seat the ship holds its course (or
 the AI helm flies it if a crew is aboard); a gunner who leaves leaves the turret to its AI gunner if one is hired.
-Hull designs, fifth pass, 29 Nov 2026 (tools/previews/beyond_corvette.py, sheets beyond_corvettes.png and
-beyond_corvette_pods.png); the Unbound and Brood corvettes still to discuss. Each line carries its pods differently, every
-hull has a small raised bridge with narrow windows. The hulls are built at one scale; a socket can carry the shared pods at
-its own scale (the Egret's are four fifths size, to sit within its shoulders and deck; the others full size):
+Hull designs, sixth pass, 29 Nov 2026 (tools/previews/beyond_corvette.py, sheets beyond_corvettes.png and
+beyond_corvette_pods.png). Each line carries its pods differently, every
+hull has a small raised bridge with narrow windows. The hulls are built at one scale and the pods are one size on every line
+(the user, 29 Nov 2026: "All lines use one size"; the Egret's body and deck were grown to seat them):
 - Halcyon Egret (was the Heron, the heavy miner's name): a needle prow on a long neck inside two emitter rings (each on
   four struts, a lit inner band), a deep lens body with a dorsal deck,
   the flank pods on its shoulders (canted 25 degrees up), gull wings spread behind them to shield nodes, the spine pod aft
@@ -4444,6 +4444,22 @@ its own scale (the Egret's are four fifths size, to sit within its shoulders and
 - Freehold Yeoman: a broad round pod and ribbed drive collar, and four collared drive nacelles on short pylons in an X round
   its after half (two above, two below), clear of the flank pods amidships and the spine pod between the upper pair; no
   blades or fins; prongs under the nose, a deckhouse from a small ported cupola to the spine socket.
+The Unbound and the Brood are the exception to the three-module rule (the user, 29 Nov 2026: the Unbound corvette "doesn't
+use the modules, just has assigned config"; the Brood's likewise): no sockets, no pods, a built-in configuration.
+- Unbound Brigand (built at Scrapheart Haven; working name was Magpie): the boarder, cargo raider and fighter tender,
+  "fearsome in the lanes", welded from all three powers' parts as every Unbound hull is. A dark Varkesh slab body whose bow
+  is a boarding clamp: two toothed mandibles and a dorsal hook round a boarding tube with a lit docking ring, two cargo
+  claws slung under it. Jammers: an Ostrova halo round the tail, a rod array, a forked emitter on each jaw root. Regular
+  munitions: twin Varkesh guns, a chin gun, a six-tube rocket rack. A hold for plunder and boarders on its back under a
+  maintenance gantry. Tender to the Unbound's own fighters: a cradle on each flank (two pairs of clamp arms, a docking
+  plate with guide lamps, a fuel boom, a hose reel) where a Raider or Skiff latches on belly-in to rearm and refuel. A
+  stolen Halcyon drive section with a strapped-on Varkesh drive and an Ostrova crystal boom engine, ragged forward-swept
+  wings, a small slit-windowed bridge aft and off-centre.
+- Brood Matron (suggested name): a brood-mother, the hive's mid-size hunter-shepherd that leads and feeds a swarm. Grown: a
+  swollen segmented abdomen under carapace plates and bone arches; four brood sacs down each flank, each with a birthing
+  pore, where it gestates and releases mites (its hangar and tender); a long barbed ovipositor under the head between two
+  clasper limbs, to latch onto a ship and infest it (its boarder's clamp); spitter polyps on its shoulders and back (acid
+  and spores, its guns); a cluster of eyes under a sensory crest in place of a bridge; fins, tail tendrils, three drive pores.
 Every pod rides a pallet larger than the socket's cradle, so a fitted pod always hides its socket.
 Freehold drone, first pass (tools/previews/beyond_freehold_drone.py, sheet beyond_freehold_drone.png): the Rowel Drone, a
 stubby round pod with the drive collar, a sensor eye in place of a canopy, forward blades, a chin prong and gun; the size of
