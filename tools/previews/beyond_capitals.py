@@ -610,5 +610,5 @@ from brood import styled as _styled
 for _names,_st in (('shrike peregrine sovereign','halcyon'),('vanguard ironclad bastille','varkesh'),('lantern prism cathedral','ostrova'),):
     for _n in _names.split():globals()[_n]=_styled(_st)(globals()[_n])
 CAPITALS=[('halcyon','Halcyon Accord',[('Shrike','Escort',shrike),('Peregrine','Destroyer',peregrine),('Sovereign','Carrier',sovereign)]),
-          ('varkesh','Varkesh Dominion',[('Vanguard','Escort',vanguard),('Ironclad','Destroyer',ironclad),('Bastille','Carrier',bastille)]),
+          ('varkesh','Varkesh Dominion',[('Glaive','Escort',vanguard),('Ironclad','Destroyer',ironclad),('Bastille','Carrier',bastille)]),
           ('ostrova','Ostrova Collective',[('Lantern','Escort',lantern),('Prism','Destroyer',prism),('Cathedral','Carrier',cathedral)])]
