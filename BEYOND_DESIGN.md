@@ -4483,7 +4483,7 @@ Brigand (Unbound, assigned config), Matron (Brood, assigned config), the eleven 
 beyond_freehold_drone.png). Next: build them into the game.
 
 ## Corvette modules: the full spec (decided with the user, 29 Nov 2026; NOT built yet)
-**The corvette** (every line, before small line differences): hull ~600, speed .75, turn 1.0, hold 40 t, radius ~48 (40 +20%, user 29 Nov 2026), twin
+**The corvette** (every line, before small line differences): hull ~600, speed .75, turn 1.0, hold 40 t, radius ~53 (40 +20% then +10%, user 29 Nov 2026), twin
 forward guns (lasers on the Freehold line), no rack; one pilot seat plus one seat per Weapons or Payload Bay; ~20,000 cr; from
 Pilot level 8. Sold at the powers' shipyards, freeports and a player's own station (Orbital Shipyard); the Brigand only at
 Scrapheart Haven. Escorts are never sold to pilots.
