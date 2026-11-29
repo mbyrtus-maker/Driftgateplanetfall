@@ -29,13 +29,14 @@ def mount(M,build,c,n):
     for e in P.eng:M.eng.append([c+R@np.array(e[0],float),*e[1:]])
     return M
 def _socket(P):
-    # the cradle: a dark well inside a raised rim, a rail down each side, four studs, a lit index lamp at the fore edge
-    l,w=L_POD+.12,W_POD+.1
-    box(P,(0,.012,0),(w,.024,l),MID,sh=.95);box(P,(0,.026,0),(w-.12,.006,l-.12),DARK,sh=1.25)
-    for sx in (1,-1):box(P,(sx*(w/2-.025),.045,0),(.05,.04,l),LIGHT,sh=.92)
+    # the cradle (29 Nov 2026: smaller than any pod's footprint, so a fitted pod hides it): a dark well inside a low rim, a
+    # rail down each side, four studs and a lit index lamp
+    l,w=L_POD-.16,W_POD-.12
+    box(P,(0,.01,0),(w,.02,l),MID,sh=.95);box(P,(0,.022,0),(w-.1,.006,l-.1),DARK,sh=1.25)
+    for sx in (1,-1):box(P,(sx*(w/2-.02),.03,0),(.04,.025,l),LIGHT,sh=.92)
     for sx in (1,-1):
-        for sz in (1,-1):P.blob((sx*(w/2-.08),.035,sz*(l/2-.09)),.022,ACC,sub=1,noise=0)
-    P.blob((0,.035,l/2-.03),.018,WIN,sub=1,noise=0)
+        for sz in (1,-1):P.blob((sx*(w/2-.07),.028,sz*(l/2-.08)),.018,ACC,sub=1,noise=0)
+    P.blob((0,.028,l/2-.03),.015,WIN,sub=1,noise=0)
 def socket(M,c,n,sock):M.socks=getattr(M,'socks',[]);M.socks.append((np.array(c,float),np.array(n,float)));mount(M,_socket,c,n);sock.append((c,n))
 def fit(M,sock,pods):
     for (c,n),pod in zip(sock,pods):
@@ -105,64 +106,65 @@ PODS={'weapons':('Weapons Bay',p_weapons),'hangar':('Hangar Bay',p_hangar),'troo
       'payload':('Payload Bay',p_payload),'intel':('Intel Suite',p_intel),'stealth':('Stealth Suite',p_stealth),'smuggling':('Smuggling Bay',p_smuggling),
       'booster':('Engine Booster',p_booster),'tender':('Tender Bay',p_tender),'prospector':('Prospector',p_prospector)}
 
-# ------------------------------------------------------------------ HALCYON: Heron (second pass, 29 Nov 2026: "too similar")
-# A manta: a short lens body sunk into a broad gull-winged flying wing; the flank pods hang UNDER the wings, the spine pod
-# rides a dorsal hump behind a wide glass bridge; shield nodes on the tips, twin fins on the trailing edge, wide flat drives.
+# ------------------------------------------------------------------ HALCYON: Heron (third pass, 29 Nov 2026: between the long
+# lens of the first pass and the manta of the second) - a long lens hull with a raised dorsal hump, broad gull wings of
+# moderate span, the flank pods on the outer faces of wing-root nacelles, a framed glass bridge, shield nodes, twin fins
 def heron(pods=(None,None,None)):
     M=Mesh(301);S=[]
-    H=[(-1.9,LENS(.4,.22)),(-1.2,LENS(.72,.36)),(.4,LENS(.66,.36)),(1.4,LENS(.42,.26,-.02)),(2.1,LENS(.14,.1,-.04)),(2.35,LENS(.02,.02,-.05))]
-    loft(M,H,lens_role)
-    y=loft_top(H,1.15);M.blob((0,y-.03,1.1),.4,MID,sub=2,squash=(1.25,.28,1.3),noise=0);M.blob((0,y,1.12),.36,GLASS,sub=2,squash=(1.2,.42,1.15),noise=0)   # a wide glass bridge
-    loft(M,[(-1.7,LENS(.12,.06,loft_top(H,-1.7)-.02)),(-1.2,LENS(.38,.16,loft_top(H,-1.2)-.02)),(.1,LENS(.38,.16,loft_top(H,.1)-.02)),(.55,LENS(.1,.06,loft_top(H,.55)-.03))],lens_role)   # the dorsal hump
-    socket(M,(0,loft_top(H,-.55)+.12,-.55),(0,1,0),S)
+    H=[(-2.3,LENS(.4,.3)),(-1.6,LENS(.62,.44)),(-.2,LENS(.64,.46)),(1.0,LENS(.5,.36)),(1.9,LENS(.26,.2,-.02)),(2.5,LENS(.06,.06,-.04)),(2.7,LENS(.012,.012,-.05))]
+    loft(M,H,lens_role);cheek(M,H,1.75,.55,.026,-.08)
+    y=loft_top(H,1.3);M.blob((0,y-.04,1.25),.34,MID,sub=2,squash=(1.0,.3,1.9),noise=0);M.blob((0,y-.01,1.28),.3,GLASS,sub=2,squash=(.95,.55,1.7),noise=0)   # a framed glass bridge
+    for dz in (-.22,.12,.42):f=math.sqrt(max(0,1-(dz/.52)**2));tube(M,[(math.cos(t)*.285*f,y-.01+math.sin(t)*.165*f,1.28+dz) for t in np.linspace(0,PI,9)],[.008]*9,MID,.9,5,cap0=False,cap1=False)
+    loft(M,[(-1.9,LENS(.1,.05,loft_top(H,-1.9)-.02)),(-1.4,LENS(.3,.12,loft_top(H,-1.4)-.02)),(.2,LENS(.3,.12,loft_top(H,.2)-.02)),(.65,LENS(.08,.05,loft_top(H,.65)-.03))],lens_role)   # the dorsal hump
+    socket(M,(0,loft_top(H,-.6)+.09,-.6),(0,1,0),S)
     for sx in (1,-1):
-        # the gull wing: an inner panel rising to the knee, an outer panel falling to the tip, both long in chord
-        FH.wing(M,sx,[(.5,1.0),(1.35,.35),(1.35,-1.6),(.5,-1.85)],.02,.12,LIGHT,.98,k=.18,x0=.5)
-        FH.wing(M,sx,[(1.35,.35),(2.6,-.55),(2.6,-1.35),(1.35,-1.6)],.17,.09,LIGHT,.98,k=-.12,x0=1.35,root=1.35)
-        FH.inlay(M,sx,[(1.5,.05),(2.45,-.6),(2.45,-.85),(1.5,-.3)],.17,.09,ACC,.95,k=-.12,x0=1.35)
-        FH.inlay(M,sx,[(.62,.7),(1.25,.25),(1.25,.05),(.62,.48)],.02,.12,ACC,.95,k=.18,x0=.5)
-        M.blob((sx*2.62,.03,-.95),.1,WIN,sub=1,noise=0);ring(M,(sx*2.62,.03,-.95),.1,.014,ACC,seg=12,sides=4,axis='x')   # shield node
-        socket(M,(sx*1.3,-.06,-.6),(sx*.3,-1.0,0),S)                                                       # flank socket under the wing
-        box(M,(sx*1.3,.0,-.6),(.5,.1,1.3),MID,sh=.9)                                                       # its hardpoint
-        plate(M,[(sx*1.32,.2,-1.1),(sx*1.42,.72,-1.55),(sx*1.42,.72,-1.72),(sx*1.32,.2,-1.62)],.04,ACC,.95)   # fins on the trailing edge
-        loft(M,[(-1.95,[(a+sx*.7,b-.04) for a,b in LENS(.08,.04)]),(-1.8,[(a+sx*.7,b-.04) for a,b in LENS(.26,.09)]),(-1.0,[(a+sx*.7,b-.04) for a,b in LENS(.26,.09)]),(-.6,[(a+sx*.7,b-.04) for a,b in LENS(.08,.04)])],lens_role)   # a wide flat drive
-        for dx in (-.12,.12):M.vent((sx*.7+dx,-.04,-1.96),.07)
-    cheek(M,H,1.55,.55,.026,-.08)
-    M.vent((0,0,-1.92),.14)
-    return (fit(M,S,pods),finish(M,4.9,1.0))[1]
+        X=sx*.9;Nc=[(-2.05,[(a+X,b-.06) for a,b in LENS(.1,.08)]),(-1.75,[(a+X,b-.06) for a,b in LENS(.27,.23)]),(.45,[(a+X,b-.06) for a,b in LENS(.27,.23)]),(1.0,[(a+X,b-.06) for a,b in LENS(.07,.06)])]
+        loft(M,Nc,lens_role)                                                                               # a wing-root nacelle
+        for dx in (-.1,.1):M.vent((X+dx,-.06,-2.06),.07)
+        socket(M,(X+sx*.27,-.06,-.6),(sx*1.0,-.25,0),S)                                                     # flank socket on its outer face
+        FH.wing(M,sx,[(1.12,.0),(1.6,-.25),(1.6,-1.5),(1.12,-1.75)],.12,.09,LIGHT,.98,k=.2,x0=1.12,root=1.12)     # gull wing: up to the knee,
+        FH.wing(M,sx,[(1.6,-.25),(2.25,-.95),(2.25,-1.4),(1.6,-1.5)],.215,.07,LIGHT,.98,k=-.18,x0=1.6,root=1.6)   # then down to the tip
+        FH.inlay(M,sx,[(1.7,-.4),(2.12,-.9),(2.12,-1.05),(1.7,-.6)],.215,.07,ACC,.95,k=-.18,x0=1.6)
+        M.blob((sx*2.27,.1,-1.18),.08,WIN,sub=1,noise=0);ring(M,(sx*2.27,.1,-1.18),.085,.012,ACC,seg=12,sides=4,axis='x')   # shield node
+        plate(M,[(sx*.28,.4,-1.5),(sx*.5,.85,-2.0),(sx*.5,.85,-2.15),(sx*.28,.38,-2.05)],.035,ACC,.95)       # twin tail fins
+        plate(M,[(sx*.05,loft_top(H,1.9)+.004,1.9),(sx*.22,loft_top(H,1.68)-.06,1.68),(sx*.22,loft_top(H,1.55)-.06,1.55),(sx*.05,loft_top(H,1.77)+.004,1.77)],.012,ACC,.95)   # company chevrons
+    M.vent((0,0,-2.33),.18)
+    return (fit(M,S,pods),finish(M,5.4,1.0))[1]
 
-# ------------------------------------------------------------------ VARKESH: Mastiff (second pass, 29 Nov 2026: "too similar")
-# A gun tank: a short, tall, square armoured hull with a flat mantlet bow (no point), a bridge tower set forward, the flank
-# pods in armoured shoulder bays, a ram under the mantlet, and a deep drive block of four square drives under exhaust stacks.
+# ------------------------------------------------------------------ VARKESH: Mastiff (third pass, 29 Nov 2026: between the long
+# smoothed-hex wedge and the square gun tank) - a long, deep armoured hull whose bow tapers to a blunt armoured mantlet (not a
+# point), a stepped bridge tower, the flank pods in armoured shoulder bays, chin guns, four square drives under exhaust stacks
 def mastiff(pods=(None,None,None)):
     M=Mesh(302);S=[]
     B=lambda w,h,dy=0:[(w,dy-h*.55),(w,dy+h*.6),(w*.78,dy+h),(-w*.78,dy+h),(-w,dy+h*.6),(-w,dy-h*.55),(-w*.75,dy-h*.85),(w*.75,dy-h*.85)]
     br=lambda i,j:([MID,MID,MID,MID,MID,DARK,DARK,DARK][j],[.95,1.0,1.06,1.06,1.0,.9,.82,.9][j])
-    H=[(-2.0,B(.72,.55)),(-1.6,B(.86,.66)),(1.2,B(.86,.66)),(1.75,B(.8,.58,-.02)),(2.0,B(.7,.5,-.04))]
+    H=[(-2.4,B(.66,.5)),(-1.9,B(.8,.6)),(.5,B(.8,.6)),(1.6,B(.6,.46,-.03)),(2.35,B(.38,.3,-.07)),(2.5,B(.34,.27,-.08))]
     loft(M,H,br)
-    plate(M,[(-.78,-.42,2.05),(.78,-.42,2.05),(.78,.42,2.05),(-.78,.42,2.05)],.08,DARK,1.0)            # the flat mantlet bow
-    for x in (-.5,0,.5):box(M,(x,0,2.11),(.06,.7,.04),MID,sh=.95)                                       # its armour ribs
-    abox(M,(0,-.5,2.15),(1.1,.2,.5),DARK,(.6,.6))                                                       # a ram under the mantlet
-    for sx in (1,-1):barrel(M,(sx*.42,-.28,2.12),.55,.045)                                              # bow guns through the mantlet
-    abox(M,(0,.86,1.0),(.9,.4,.9),MID,(.85,.8));abox(M,(0,1.14,.95),(.6,.2,.6),LIGHT,(.85,.8))         # the bridge tower, forward
-    box(M,(0,.92,1.455),(.74,.08,.02),GLASS,sh=1.0);box(M,(0,1.16,1.25),(.46,.05,.02),GLASS,sh=1.0)
-    tube(M,[(0,1.24,.8),(0,1.7,.65)],[.024,.012],LIGHT,.9,5);ring(M,(0,1.52,.7),.07,.01,ACC,seg=10,sides=4,axis='y')
-    socket(M,(0,.63,-.6),(0,1,0),S)
+    plate(M,[(-.36,-.33,2.53),(.36,-.33,2.53),(.36,.19,2.53),(-.36,.19,2.53)],.06,DARK,1.0)              # the blunt mantlet
+    for x in (-.18,.18):box(M,(x,-.07,2.57),(.05,.4,.03),MID,sh=.95)
+    abox(M,(0,-.38,2.35),(.55,.14,.45),DARK,(.5,.6))                                                    # a ram under it
+    for sx in (1,-1):barrel(M,(sx*.24,-.32,2.2),.6,.04)                                                 # chin guns
+    abox(M,(0,.72,.75),(.8,.32,1.0),MID,(.82,.75));abox(M,(0,.98,.65),(.52,.22,.6),LIGHT,(.82,.75))     # the stepped bridge tower
+    box(M,(0,.76,1.255),(.62,.07,.02),GLASS,sh=1.0);box(M,(0,1.0,.955),(.4,.05,.02),GLASS,sh=1.0)
+    tube(M,[(0,1.08,.5),(0,1.5,.36)],[.024,.012],LIGHT,.9,5);ring(M,(0,1.33,.42),.07,.01,ACC,seg=10,sides=4,axis='y')
+    socket(M,(0,.6,-.75),(0,1,0),S)
     for sx in (1,-1):
-        abox(M,(sx*.98,-.05,-.4),(.36,.95,1.7),MID,(1,.95))                                             # an armoured shoulder bay
-        plate(M,[(sx*1.0,.5,.55),(sx*1.0,.5,-1.35),(sx*1.12,.38,-1.35),(sx*1.12,.38,.55)],.04,LIGHT,.9)   # its armour lip
-        socket(M,(sx*1.17,-.08,-.4),(sx*1.0,0,0),S)
-        plate(M,[(sx*.4,.6,1.62),(sx*.78,.38,1.62),(sx*.8,.36,1.45),(sx*.4,.63,1.45)],.02,ACC,.95)      # company stripes across the bow
-        for dy in (.25,-.25):drivebox(M,(sx*.42,dy,-2.1),(.36,.34,.3),-2.3,.14)                          # four square drives
-        for k in range(2):box(M,(sx*(.25+.25*k),.82,-1.65),(.14,.3,.14),DARK,sh=1.1);box(M,(sx*(.25+.25*k),.99,-1.65),(.15,.04,.15),ACC,sh=.9)   # exhaust stacks
-    for z in (.3,-1.2):box(M,(0,0,z),(1.74,.05,.06),DARK,sh=1.2)                                       # armour seams
-    return (fit(M,S,pods),finish(M,4.6,1.0))[1]
+        abox(M,(sx*.92,-.06,-.6),(.34,.85,1.8),MID,(1,.92))                                             # an armoured shoulder bay
+        plate(M,[(sx*.94,.44,.4),(sx*.94,.44,-1.6),(sx*1.06,.34,-1.6),(sx*1.06,.34,.4)],.04,LIGHT,.9)
+        socket(M,(sx*1.1,-.08,-.6),(sx*1.0,0,0),S)
+        plate(M,[(sx*.26,loft_top(H,1.95)+.006,1.95),(sx*.5,loft_top(H,1.75)-.08,1.75),(sx*.5,loft_top(H,1.6)-.08,1.6),(sx*.26,loft_top(H,1.8)+.006,1.8)],.02,ACC,.95)   # company slashes
+        for dy in (.22,-.22):drivebox(M,(sx*.38,dy,-2.5),(.32,.3,.26),-2.68,.12)                        # four square drives
+        box(M,(sx*.3,.78,-1.95),(.14,.3,.14),DARK,sh=1.1);box(M,(sx*.3,.95,-1.95),(.15,.04,.15),ACC,sh=.9)   # exhaust stacks
+    for z in (.1,-1.4):box(M,(0,0,z),(1.62,.05,.06),DARK,sh=1.2)                                       # armour seams
+    return (fit(M,S,pods),finish(M,5.2,1.0))[1]
 
 # ------------------------------------------------------------------ OSTROVA: Monolith
 def monolith(pods=(None,None,None)):
     M=Mesh(303);S=[]
     loft(M,[(-2.7,DIA(.16,.16)),(-1.7,DIA(.46,.46)),(.5,DIA(.5,.5)),(1.8,DIA(.2,.2)),(2.75,DIA(.015,.015))],SP)
     crystal(M,2.2,2.95,.07,.07)                                                                          # the crystal eye at the tip
+    loft(M,[(.55,DIA(.05,.03,0,.42)),(.8,DIA(.22,.12,0,.47)),(1.35,DIA(.2,.11,0,.4)),(1.65,DIA(.04,.02,0,.27))],lambda i,j:((GLASS,1.0) if j in (0,1) else (MID,.95)))   # the bridge: a faceted glass blister on the spire's crest (29 Nov 2026)
+    for z in (.8,1.1):plate(M,[(-.2,.47+(.8-z)*.12,z-.012),(.2,.47+(.8-z)*.12,z-.012),(.2,.47+(.8-z)*.12,z+.012),(-.2,.47+(.8-z)*.12,z+.012)],.01,ACC,.9)
     ring(M,(0,0,-.55),1.18,.07,ACC,seg=36,sides=6)                                                       # the reactor halo
     ring(M,(0,0,-.55),1.1,.03,GLOW,seg=36,sides=4)
     for a in (PI/2,PI*7/6,PI*11/6):tube(M,[(math.cos(a)*.3,math.sin(a)*.3,-.55),(math.cos(a)*1.12,math.sin(a)*1.12,-.55)],[.045,.04],LIGHT,.9,5)
@@ -177,27 +179,25 @@ def monolith(pods=(None,None,None)):
     for sx in (1,-1):barrel(M,(sx*.16,-.16,1.0),.75,.022,ACC)                                             # lances under the spire
     return (fit(M,S,pods),finish(M,5.8,1.0))[1]
 
-# ------------------------------------------------------------------ FREEHOLD: Yeoman (second pass, 29 Nov 2026: "too similar")
-# A catamaran: a short round cab with a big bubble canopy carried between two long collared drive booms on a broad bridging
-# wing; the spine pod sits on the cab's back, the flank pods on the booms' outer faces; prongs and forward blades on the booms.
+# ------------------------------------------------------------------ FREEHOLD: Yeoman (third pass, 29 Nov 2026: between the single
+# pod of the first pass and the catamaran of the second) - one big round pod (the line's drive collar, a bubble canopy, prongs)
+# with short stub wings carrying two short collared drive nacelles; the flank pods sit on the nacelles' outer faces
 def yeoman(pods=(None,None,None)):
     M=Mesh(304);S=[];C=FH.C
-    H=[(-1.2,C(.3,0,0,.4)),(-.7,C(.42,0,0,.56)),(.6,C(.44,0,0,.56)),(1.3,C(.36,-.02,0,.44)),(1.75,C(.2,-.05,0,.24)),(1.95,C(.05,-.07,0,.06))]
-    loft(M,H,FH.pod_role);FH.canopy(M,H,1.15,.3,(1.0,.85,1.6),bows=3)
-    FH.band(M,H,1.45,1.55,ACC);FH.seams(M,H,(.2,-.6));FH.worn(M,H,(.4,.9,6,8,.9),(-1.0,-.5,1,3,.92))
-    loft(M,[(-1.6,C(.16,0,0,.2,n=12)),(-1.2,C(.26,0,0,.3,n=12))],FH.PR(12),cap1=False);FH.collar(M,-1.75,-1.45,.2,3)   # a small centre drive
-    socket(M,(0,loft_top(H,-.2)-.02,-.2),(0,1,0),S)
+    H=[(-2.1,C(.36,0,0,.5)),(-1.5,C(.48,0,0,.66)),(-.1,C(.52,0,0,.7)),(1.0,C(.46,-.01,0,.6)),(1.8,C(.3,-.04,0,.36)),(2.3,C(.13,-.06,0,.15)),(2.5,C(.03,-.07,0,.04))]
+    loft(M,H,FH.pod_role);FH.collar(M,-2.35,-1.8,.4,5)
+    FH.canopy(M,H,1.4,.27,(.95,.8,1.8),bows=3)
+    FH.band(M,H,1.85,1.97,ACC);FH.seams(M,H,(.4,-1.0));FH.band(M,H,-.3,.05,ACC,js=(3,5));FH.worn(M,H,(2.0,2.2,1,4,.9),(.5,1.0,6,8,.9),(-.9,-.4,1,3,.92))
+    socket(M,(0,loft_top(H,-.5)-.02,-.5),(0,1,0),S)
     for sx in (1,-1):
-        X=sx*1.25;Bm=[(-2.3,C(.24,0,X)),(-1.8,C(.33,0,X)),(.8,C(.33,0,X)),(1.6,C(.22,-.02,X)),(2.0,C(.06,-.04,X))]
-        loft(M,Bm,FH.pod_role);FH.collar(M,-2.45,-1.85,.3,4,X)                                          # a drive boom
-        FH.band(M,Bm,1.2,1.32,ACC)
-        FH.wing(M,sx,[(.3,.5),(1.0,.4),(1.0,-1.1),(.3,-1.2)],.0,.14,MID,.95)                             # the bridging wing
-        FH.inlay(M,sx,[(.45,.2),(.9,.15),(.9,-.15),(.45,-.1)],.0,.14,ACC,.95)
-        socket(M,(X+sx*.33,0,-.5),(sx*1.0,0,0),S)                                                        # flank socket on the boom
-        FH.prong(M,X+sx*.0,-.24,.8,2.25,.06,.07)
-        FH.fin(M,sx,(abs(X),.3),[(-1.5,0),(-1.95,.55),(-2.1,.55),(-2.1,0)],cant=8,th=.04,split=.3)
-    cheek(M,H,1.4,.45,.026,-.1)
-    return (fit(M,S,pods),finish(M,5.0,1.0))[1]
+        X=sx*1.12;Nc=[(-1.85,C(.17,-.05,X)),(-1.5,C(.27,-.05,X)),(.2,C(.27,-.05,X)),(.75,C(.16,-.06,X)),(1.0,C(.05,-.07,X))]
+        loft(M,Nc,FH.pod_role);FH.collar(M,-2.0,-1.6,.24,3,X,-.05);FH.band(M,Nc,.45,.55,ACC)             # a short drive nacelle
+        FH.wing(M,sx,[(.6,.3),(1.0,.2),(1.0,-1.2),(.6,-1.4)],-.05,.16,MID,.95)                            # the stub wing
+        socket(M,(X+sx*.27,-.05,-.55),(sx*1.0,0,0),S)                                                     # flank socket on the nacelle
+        FH.prong(M,sx*.17,-.24,.6,2.45,.065,.075)
+        FH.fin(M,sx,(abs(X),.2),[(-1.2,0),(-1.6,.5),(-1.75,.5),(-1.75,0)],cant=10,th=.04,split=.3)
+    cheek(M,H,1.65,.5,.026,-.1)
+    return (fit(M,S,pods),finish(M,5.3,1.0))[1]
 
 CORVETTES=[('halcyon','Halcyon Accord','Heron',heron,('weapons','hangar','tender')),
            ('varkesh','Varkesh Dominion','Mastiff',mastiff,('weapons','troops','payload')),
