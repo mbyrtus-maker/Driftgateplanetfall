@@ -4426,24 +4426,32 @@ Crew on foot (user, 29 Nov 2026): the pilot or any gunner has a Leave seat butto
 the centre of the craft, where they work the modules that have no seat (Hangar launch and recovery, Tender service, Intel
 and Prospector scans, Stealth, Payload loads, Troop orders). While the pilot is out of the seat the ship holds its course (or
 the AI helm flies it if a crew is aboard); a gunner who leaves leaves the turret to its AI gunner if one is hired.
-Hull designs, sixth pass, 29 Nov 2026 (tools/previews/beyond_corvette.py, sheets beyond_corvettes.png and
-beyond_corvette_pods.png). Each line carries its pods differently, every
-hull has a small raised bridge with narrow windows. The hulls are built at one scale and the pods are one size on every line
-(the user, 29 Nov 2026: "All lines use one size"; the Egret's body and deck were grown to seat them):
-- Halcyon Egret (was the Heron, the heavy miner's name): a needle prow on a long neck inside two emitter rings (each on
-  four struts, a lit inner band), a deep lens body with a dorsal deck,
-  the flank pods on its shoulders (canted 25 degrees up), gull wings spread behind them to shield nodes, the spine pod aft
-  between the wings, a fan tail over three drives; a small lens bridge pod at the root of the neck.
-- Varkesh Mastiff: a gun monitor in three armoured blocks: one smooth faired wedge bow tapering to a blunt chisel, a heavy gun set
-  into each cheek (no mantlet plate, ram or bolted slabs), a narrow waist where the flank pods sit on a sill (walled in astern, open ahead for a hangar door or a turret's arc), a
-  broad engine block with four square drives; a small conning bridge on a pedestal aft, looking over the spine pod.
-- Ostrova Reliquary (was the Monolith, the heavy hauler's name): one eight-faceted crystal from eye to drive, its facets
-  opening slowly from the diamond nose into the gem amidships (whose top and side facets carry the pods) and closing again
-  aft; one long crystal panel on each facet between the pods; a slim sensor ring ahead of the pods and the reactor halo
-  behind them, both on three slim swept blade spokes; a keel crystal, a small spire bridge, a single ring drive.
-- Freehold Yeoman: a broad round pod and ribbed drive collar, and four collared drive nacelles on short pylons in an X round
-  its after half (two above, two below), clear of the flank pods amidships and the spine pod between the upper pair; no
-  blades or fins; prongs under the nose, a deckhouse from a small ported cupola to the spine socket.
+Hull designs, chosen 29 Nov 2026 (tools/previews/beyond_corvette.py, sheets beyond_corvettes.png and
+beyond_corvette_pods.png). Each line carries its pods in its hull's own structure, every hull has a small raised bridge
+with narrow windows, and the hulls are built at one scale with one pod size on every line (the user: "All lines use one size"):
+- Halcyon Egret (the user picked option A, the "Avocet", without its neck rings; the old Heron name is the heavy miner's): a
+  slender lens cruiser in the Shrike's family. A needle prow on a slim neck; a lens sponson down each flank, cut away
+  amidships, so a flank pod sits in the gap on the hull's flat side and completes the sponson's line, a lens sill under
+  it; the spine pod in a trough between two dorsal ridges; short swept winglets with shield nodes on the after sponsons,
+  a dorsal sail, three drives; a small lens bridge pod on a pedestal ahead of the trough.
+- Varkesh Mastiff (approved): a gun monitor in three armoured blocks: one smooth faired wedge bow tapering to a blunt
+  chisel, a heavy gun set into each cheek, a narrow waist where the flank pods sit on a sill (walled in astern, open ahead
+  for a hangar door or a turret's arc), a broad engine block with four square drives; a small conning bridge on a pedestal
+  aft, looking over the spine pod.
+- Ostrova Chancel (the user picked option A and asked for crystals; it replaces the Reliquary): a slender eight-faceted
+  spire through two equal halos; four rails span the halos round it. The top and side rails carry the three pods, which
+  lie between the halos like the haulers' crystal holds; the bottom rail holds the reactor crystal. Crystal blades stand
+  on the spire's diagonals in the gaps between the pods, a crystal spire rides each halo at the diagonals, one more on
+  the spire's back; crystal tail fins, a small spire bridge, a ring drive. The after halo is the reactor's, lit.
+- Freehold Yeoman (reworked from the user's reference: a long deep flat-sided hull tapering to a narrow wedge, heavy
+  surface detail, a raised command deck toward the stern, a cluster of round engine pods; an original layout in the
+  Freehold language): a slab hull in layered worn plating with recessed panels, trenches and sparse company panels,
+  ending forward in a small round nose pod; the flank pods lie in trenches down its flanks between an eave and a sill, the
+  spine pod in a well in its back between two coamings; a deckhouse aft carrying the line's small cupola with its narrow
+  band of glass; the hull's own ribbed drive collar inside a ring of six collared drive pods on short pylons.
+The earlier Egret, Reliquary and Yeoman builders (egret_old, reliquary, yeoman_old) and the nine options
+(beyond_corvette_options.py, beyond_corvette_options.png: Avocet, Shearwater, Ibis; Chancel, Stele, Orrery; Teamster,
+Wainwright, Longrider) are kept for reference.
 The Unbound and the Brood are the exception to the three-module rule (the user, 29 Nov 2026: the Unbound corvette "doesn't
 use the modules, just has assigned config"; the Brood's likewise): no sockets, no pods, a built-in configuration.
 - Unbound Brigand (built at Scrapheart Haven; working name was Magpie): the boarder, cargo raider and fighter tender,
@@ -4460,18 +4468,6 @@ use the modules, just has assigned config"; the Brood's likewise): no sockets, n
   pore, where it gestates and releases mites (its hangar and tender); a long barbed ovipositor under the head between two
   clasper limbs, to latch onto a ship and infest it (its boarder's clamp); spitter polyps on its shoulders and back (acid
   and spores, its guns); a cluster of eyes under a sensory crest in place of a bridge; fins, tail tendrils, three drive pores.
-Options, 29 Nov 2026 (the user: the Mastiff, Brigand and Matron are good; for the other three, "free range, and give me three
-designs for each"): tools/previews/beyond_corvette_options.py, sheet beyond_corvette_options.png. The Egret, Reliquary and
-Yeoman above stay in beyond_corvette.py and on the main sheet until the user picks.
-- Halcyon: A Avocet (a slender cruiser, a needle neck in emitter rings, the flank pods set into gaps in lens sponsons, the
-  spine pod in a dorsal trough); B Shearwater (a crescent under one great swept wing, the flank pods in notches between a
-  strake and the wing); C Ibis (a forked prow with emitter rings between the prongs, gull wings sheltering the flank pods).
-- Ostrova: A Chancel (a slender spire through two halos, rails between the halos carrying the pods and the reactor crystal);
-  B Stele (a tall thin blade, the flank pods in niches on its faces, one tail halo); C Orrery (a cut gem inside two great
-  halos crossed in an X, a pod in three of its openings, the reactor crystal in the fourth).
-- Freehold: A Teamster (a cab pod and a drive pod on a box girder between ring frames, the pods clamped to the girder, four
-  drives in an X); B Wainwright (a flatbed: a raised cab, the spine pod in the bed, the flank pods on its slab sides, twin
-  drives); C Longrider (a catamaran: two collared hulls under a bridge deck).
 Every pod rides a pallet larger than the socket's cradle, so a fitted pod always hides its socket.
 Freehold drone, first pass (tools/previews/beyond_freehold_drone.py, sheet beyond_freehold_drone.png): the Rowel Drone, a
 stubby round pod with the drive collar, a sensor eye in place of a canopy, forward blades, a chin prong and gun; the size of
