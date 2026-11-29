@@ -4426,21 +4426,24 @@ Crew on foot (user, 29 Nov 2026): the pilot or any gunner has a Leave seat butto
 the centre of the craft, where they work the modules that have no seat (Hangar launch and recovery, Tender service, Intel
 and Prospector scans, Stealth, Payload loads, Troop orders). While the pilot is out of the seat the ship holds its course (or
 the AI helm flies it if a crew is aboard); a gunner who leaves leaves the turret to its AI gunner if one is hired.
-Hull designs, fourth pass, 29 Nov 2026 (tools/previews/beyond_corvette.py, sheets beyond_corvettes.png and
+Hull designs, fifth pass, 29 Nov 2026 (tools/previews/beyond_corvette.py, sheets beyond_corvettes.png and
 beyond_corvette_pods.png); the Unbound and Brood corvettes still to discuss. Each line carries its pods differently, every
-hull has a small raised bridge with narrow windows, and the hulls are built at one scale so a pod is the same size on all:
-- Halcyon Egret (was the Heron, the heavy miner's name): a needle prow on a long neck, a deep lens body with a dorsal deck,
+hull has a small raised bridge with narrow windows. The hulls are built at one scale; a socket can carry the shared pods at
+its own scale (the Egret's are four fifths size, to sit within its shoulders and deck; the others full size):
+- Halcyon Egret (was the Heron, the heavy miner's name): a needle prow on a long neck inside two emitter rings (each on
+  four struts, a lit inner band), a deep lens body with a dorsal deck,
   the flank pods on its shoulders (canted 25 degrees up), gull wings spread behind them to shield nodes, the spine pod aft
   between the wings, a fan tail over three drives; a small lens bridge pod at the root of the neck.
-- Varkesh Mastiff: a gun monitor in three armoured blocks: a wedge bow behind a mantlet with two heavy guns and a ram, a
-  narrow waist where the flank pods sit on a sill (walled in astern, open ahead for a hangar door or a turret's arc), a
+- Varkesh Mastiff: a gun monitor in three armoured blocks: one smooth faired wedge bow tapering to a blunt chisel, a heavy gun set
+  into each cheek (no mantlet plate, ram or bolted slabs), a narrow waist where the flank pods sit on a sill (walled in astern, open ahead for a hangar door or a turret's arc), a
   broad engine block with four square drives; a small conning bridge on a pedestal aft, looking over the spine pod.
-- Ostrova Reliquary (was the Monolith, the heavy hauler's name): the diamond spire opens amidships into an eight-sided gem
-  whose top and side facets carry the pods, crystal panels on the facets between; a slim sensor ring ahead of the pods, the
-  reactor halo behind them on three blade spokes, a keel crystal, a small spire bridge.
-- Freehold Yeoman: a broad round pod and ribbed drive collar between two low outrigger blades: drooped stub wings carry a
-  collared nacelle each, a blade reaches forward from each nacelle, and the flank pods sit like saddlebags between hull and
-  blade; prongs under the nose, a deckhouse from a small ported cupola to the spine socket.
+- Ostrova Reliquary (was the Monolith, the heavy hauler's name): one eight-faceted crystal from eye to drive, its facets
+  opening slowly from the diamond nose into the gem amidships (whose top and side facets carry the pods) and closing again
+  aft; one long crystal panel on each facet between the pods; a slim sensor ring ahead of the pods and the reactor halo
+  behind them, both on three slim swept blade spokes; a keel crystal, a small spire bridge, a single ring drive.
+- Freehold Yeoman: a broad round pod and ribbed drive collar, and four collared drive nacelles on short pylons in an X round
+  its after half (two above, two below), clear of the flank pods amidships and the spine pod between the upper pair; no
+  blades or fins; prongs under the nose, a deckhouse from a small ported cupola to the spine socket.
 Every pod rides a pallet larger than the socket's cradle, so a fitted pod always hides its socket.
 Freehold drone, first pass (tools/previews/beyond_freehold_drone.py, sheet beyond_freehold_drone.png): the Rowel Drone, a
 stubby round pod with the drive collar, a sensor eye in place of a canopy, forward blades, a chin prong and gun; the size of
