@@ -55,7 +55,7 @@ function scanStep(dt){if(NET.cl||!S)return;for(const[P,key]of[[S.player,'me'],..
     if(P._theft){smHeat(P,P._theftF,P._theft*SM.theft/10,'stolen cargo');P._theft=0}}}
 function scanResolve(P,f,key){const L=contraFor(P,f);if(!L.length){scanSay(key,`✓ ${FACTIONS[f].short} customs: scan clear.`);return}
   // the hidden container: up to its capacity of contraband (most valuable first) stays hidden unless the patrol beats its grade
-  let cap=hideCap(P);const g=hideGrade(P),found=[];if(cap>0){const pg=Math.min(5,factionTier(f)+1),beat=Math.random()<clamp(.25+.15*(pg-g),.05,.9);
+  let cap=hideCap(P);const g=hideGrade(P),found=[];if(cap>0){const pg=Math.min(5,factionTier(f)+1),beat=Math.random()<(g>=99?CVM.smugBeat:clamp(.25+.15*(pg-g),.05,.9));
     for(const x of L.sort((a,b)=>baseValue(b.k)-baseValue(a.k))){const m=mass(x.k),h=beat?0:Math.min(x.n,Math.floor(cap/m));cap-=h*m;if(x.n-h>0)found.push({...x,n:x.n-h})}}else found.push(...L);
   if(!found.length){scanSay(key,`✓ ${FACTIONS[f].short} customs: scan clear (your hidden container held).`);return}
   const v=contraValue(found),rate=Math.max(...found.map(x=>SM.heat[x.why]||15));
