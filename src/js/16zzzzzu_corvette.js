@@ -74,6 +74,11 @@ function cvMesh(fac,fit){const F=fmFac(fac),m=CV.mdl[F]||FAC_MDL[F]&&FAC_MDL[F].
 DEV_TYPES2.push(['corvette','Corvette']);
 {const o=devHullsOf;devHullsOf=function(f){const L=o.apply(this,arguments);return L.includes('corvette')?L:[...L,'corvette']}}
 {const o=devHullAs;devHullAs=function(k,f){const r=o.apply(this,arguments);try{const P=S.player;if(P&&P.cls==='corvette')devLedger(()=>{P.cvm=cvSockets(P.faction)?cvLineFit(P.faction):[null,null,null]});refreshPlayerStats();try{devLoad(P)}catch(e){}}catch(e){console.error(e)}return r}}
+// (user, 29 Nov 2026) "I also need to be able to spawn my corvette with modules": Fly one with these puts you in a corvette
+// of the Spawn section's faction with the modules picked here, loaded full (devLoad); the ledger is rebased (devLedger)
+function devCvMe(fac,fit){const P=S.player;let msg=P.cls==='corvette'&&(P.faction===fac||!(FACTIONS[fac]||fac==='pirate'))?'':devHullAs(fac,'corvette');if(P.cls!=='corvette')return msg||'Could not change hull.';
+  const F=cvFit(fit);devLedger(()=>{P.cvm=F.slice();refreshPlayerStats();if(W&&W.player)W.player.cvm=P.cvm.slice()});try{devLoad(P)}catch(e){}   // devLoad keeps its own ledger
+  const mods=P.cvm.filter(Boolean).map(k=>cvMod(k)[1]).join(', ')||'no modules';return`${msg&&!/already/.test(msg)?msg+' ':''}Your corvette carries ${mods}.`}
 function devCvPick(){const s=[...document.querySelectorAll('#devCvm select')].map(x=>x.value||null);return cvFit(s)}
 function devCorvettes(side,n,fit,friendly){if(!W||!W.player)return'Not in a system.';n=clamp(Math.round(+n||1),1,6);const p=W.player,P=S.player;
   if(friendly)side=FAC_IDS.includes(P.sworn)?P.sworn:FAC_IDS.includes(P.faction)?P.faction:'halcyon';
@@ -90,7 +95,11 @@ function devCvUI(force){const box=$('devCvm');if(!box||(box.children.length&&!fo
   if(s&&!s._cvw){s._cvw=1;s.addEventListener('change',()=>devCvUI(1))}
   box.innerHTML=[0,1,2].map(i=>`<select aria-label="Socket ${i+1}">${['',...CV_KEYS].map(k=>`<option value="${k}"${k===L[i]?' selected':''}>${k?esc(cvMod(k)[1]):'Empty'}</option>`).join('')}</select>`).join('')}
 {const o=devEnemyUI;devEnemyUI=function(){const r=o.apply(this,arguments);try{devCvUI()}catch(e){}return r}}
-{const o=devDo;devDo=function(k){if(k==='cvE'||k==='cvF'){if(!running||!S)return;const sd=$('devSide').value,n=+$('devCvN').value,fit=devCvPick(),fr=k==='cvF';let msg;
+{const o=devDo;devDo=function(k){if(k==='cvMe'){if(!running||!S)return;const fac=$('devFac')?$('devFac').value:'',fit=devCvPick();let msg;
+    if(NET.cl){netSend({t:'dev',k:'cvMe',fac,fit});msg='Asked the host for the corvette…'}else{msg=devCvMe(fac,fit);if(NET.host&&W.player)W.player.cls=S.player.cls}try{devShips()}catch(e){}$('devMsg').textContent=msg;SFX.clunk();try{save()}catch(e){}return}
+  if(k==='cvE'||k==='cvF'){if(!running||!S)return;const sd=$('devSide').value,n=+$('devCvN').value,fit=devCvPick(),fr=k==='cvF';let msg;
     if(NET.cl){netSend({t:'dev',k,side:sd,n,fit});msg='Asked the host…'}else msg=devCorvettes(sd,n,fit,fr);$('devMsg').textContent=msg;SFX.clunk();try{save()}catch(e){}return}return o.apply(this,arguments)}}
+{const o=hostRecv;hostRecv=function(L,m){try{if(m&&m.t==='dev'&&m.k==='cvMe'){const c=MP.cl[L.peer],pid=c&&c.pid,P=pid&&S.pilots[pid];if(!pid)return;if($('dev').hidden){netMsg(pid,'flash','Developer tools are off: the host has to open the developer panel (Ctrl+Alt+D) first.');return}
+    const r=runAs(pid,()=>devCvMe(String(m.fac||''),Array.isArray(m.fit)?m.fit.map(String).slice(0,3):[]));if(MP.rp[pid]&&P&&!P.docked)spawnRP(pid);sendPR(c,true,true);send(L,syncMsg(c));netMsg(pid,'flash',r);return}}catch(e){console.error(e)}return o.apply(this,arguments)}}
 {const o=hostRecv;hostRecv=function(L,m){try{if(m&&m.t==='dev'&&(m.k==='cvE'||m.k==='cvF')){const c=MP.cl[L.peer],pid=c&&c.pid;if(!pid)return;if($('dev').hidden){netMsg(pid,'flash','Developer tools are off: the host has to open the developer panel (Ctrl+Alt+D) first.');return}
     const sd=String(m.side||'');if(m.k==='cvE'&&!(FACTIONS[sd]||sd==='pirate'||sd==='brood'))return;netMsg(pid,'flash',runAs(pid,()=>devCorvettes(sd,+m.n,Array.isArray(m.fit)?m.fit.map(String).slice(0,3):[],m.k==='cvF')));return}}catch(e){console.error(e)}return o.apply(this,arguments)}}

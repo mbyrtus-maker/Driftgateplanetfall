@@ -581,7 +581,7 @@ table.t td.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white
     <div class="dv-sec">Corvettes</div>
     <div class="dv-s dv-cvrow"><label class="dv-l">Modules (sockets 1 to 3)</label><span id="devCvm" class="dv-cvm"></span></div>
     <div class="dv-s"><label class="dv-l" for="devCvN">Number</label><input id="devCvN" type="number" min="1" max="6" value="1" aria-label="Number of corvettes"></div>
-    <div class="dv-s dv-cvb"><button type="button" class="btn" data-dev="cvE">Spawn enemy</button><button type="button" class="btn" data-dev="cvF">Spawn friendly</button></div>
+    <div class="dv-s dv-cvb"><button type="button" class="btn" data-dev="cvMe" title="You fly a corvette of the faction picked under Spawn, with these modules, loaded full">Fly one with these</button><button type="button" class="btn" data-dev="cvE">Spawn enemy</button><button type="button" class="btn" data-dev="cvF">Spawn friendly</button></div>
     <div class="dv-m" id="devMsg">Ctrl+Alt+D toggles this panel.</div>
   </div>
   <section class="sheet" id="legend" hidden>
@@ -6485,7 +6485,7 @@ function draw3D(){
   for(const w of sec.wrecks||[]){const life=Math.max(0,w.until-S.T),fade=Math.min(1,life/20);if(inView(w.x,w.y,w.z,w.R*1.2)){const m=shipMesh(w.mf,w.cls),k=w.R*(.96+.04*fade);mModel(MM,w.x,w.y,w.z-(1-fade)*40,w.q,k,k,k);drawMesh(m.hull,MM,[.3,.27,.26],ZERO3,fade);if(m.rim)drawMesh(m.rim,MM,[.22,.2,.2],ZERO3,fade)}
     for(const pt of w.pts){if(!inView(pt.x,pt.y,pt.z,20))continue;const core=pt.k==='core',hc=core?mixC([1,.62,.25],[1,.15,.08],Math.min(1,pt.heat)):[1,.78,.42],pul=.6+.4*Math.sin(t*(core?4+pt.heat*14:2.5)+pt.id);qAxis(.3,1,.2,t*.6+pt.id,_qs);qNorm(_qs);mModel(MM,pt.x,pt.y,pt.z,_qs,11,11,11);drawMesh(GEN.crate,MM,[.35,.32,.3]);drawMesh(GEN.crateL,MM,hc,[hc[0]*pul*.8,hc[1]*pul*.8,hc[2]*pul*.8])}}
   for(const c of sec.crates){if(!inView(c.x,c.y,c.z,20))continue;qAxis(.3,1,.2,t*1.1+c.id,_qs);qNorm(_qs);mModel(MM,c.x,c.y,c.z,_qs,16,16,16);drawMesh(GEN.crate,MM);drawMesh(GEN.crateL,MM,c.derelict?rgb(PLAYER_COL):[.9,.88,.8])}
-  const hideP=cam.mode==='cockpit'||S.player.docked||W.dead||!!W.cvBr;
+  const hideP=(cam.mode==='cockpit'&&!W.cvBr)||S.player.docked||W.dead;   // (user, 29 Nov 2026) on the corvette's deck you see your hull forward of the bridge
   if(W.bridge){const F=W.bridge.f,O=bridgeOrigin(F);mModel(MM,O.x,O.y,O.z,F.q,1,1,1);qRot(F.q,.22,1,.3,_u);const l=hyp(_u.x,_u.y,_u.z);G.uniform3f(PM.u.uL,_u.x/l,_u.y/l,_u.z/l);const bm=bridgeMesh(F.fac,F);G.uniform3fv(PM.u.uSun,bm.sun||BR_SUN);G.uniform3fv(PM.u.uAmb,bm.amb||BR_AMB);drawMesh(bm,MM);useMesh()}
   for(const e of W.ents){if(e.type!=='ship'||!e.alive)continue;if(e.isPlayer&&hideP)continue;if(W.bridge&&e===W.bridge.f&&!mdlHas(e.fac==='brood'?BROOD_MDL[e.cls]:(capMdlKey(e)||e.cls)))continue;const sc=e.st.radius*1.25;if(!inView(e.x,e.y,e.z,sc*2))continue;const fac=meshFac(e),m=shipMesh(fac,e.role==='limpet'?'limpet':e.cls,e);
     mModel(MM,e.x,e.y,e.z,e.q,sc,sc,sc);const hurt=W.t-e.lastHit<.08;drawMesh(m.hull,MM,ONE3,hurt?[.35,.25,.15]:ZERO3);drawMesh(m.rim,MM);
@@ -9577,7 +9577,7 @@ function carStrikeOff(t,sid){if(t.live)return;const Rs=S.stations[sid];if(!Rs||!
 // the bridge's Comms tab offers the supply run too (it was only in the flight Comms menu, and not for guests)
 function csupBridgeHtml(t){if(S.unb||!t||!fMine(t)||t.side==='brood')return'';const busy=haulBusy('csup:'+t.id),{need,bays,aFree,miss}=csupNeed(t),ks=Object.keys(need);let cost=0;for(const k in need)cost+=Math.ceil(baseValue(k))*need[k];
   const nb=Object.values(bays).reduce((a,b)=>a+b,0),what=[miss>50?`${miss} hull`:'',nb?`${nb} fighter kit${nb>1?'s':''}`:'',aFree?`${aFree} assault load${aFree>1?'s':''}`:''].filter(Boolean).join(', ');
-  return`<div class="h3" style="margin-top:14px">Supply run</div><p class="note" style="margin-top:0">A freighter from the nearest ${esc(FAC(sideNorm('player')).short)} depot or home brings plate and coil: it patches the hull and the fabricator turns the kits into craft for the empty bays and assault ships. You pay for the goods (about ${fmt(cost)} cr now); you can escort it from Jobs.</p>
+  return`<div class="h3" style="margin-top:14px">Supply run</div><p class="note" style="margin-top:0">A freighter from the nearest ${esc((FAC(sideNorm('player'))||{short:'friendly'}).short)} depot or home brings plate and coil: it patches the hull and the fabricator turns the kits into craft for the empty bays and assault ships. You pay for the goods (about ${fmt(cost)} cr now); you can escort it from Jobs.</p>
     <div class="fbtns"><button class="btn" data-fc="csup" ${busy||!ks.length?'disabled':''}>${busy?'Supply run on its way':ks.length?`Request a supply run · ${esc(what)}`:'Nothing needed'}</button></div>`}
 // ---- Brood-held space is never empty (Oct 2026): any system the Brood holds (outside its hives) wants two Brood wings and
 // two harvesters, and when the Brood's stores can't cover a ship it feeds on drifting wreckage (S.drift and debris, which
@@ -22918,6 +22918,11 @@ function cvMesh(fac,fit){const F=fmFac(fac),m=CV.mdl[F]||FAC_MDL[F]&&FAC_MDL[F].
 DEV_TYPES2.push(['corvette','Corvette']);
 {const o=devHullsOf;devHullsOf=function(f){const L=o.apply(this,arguments);return L.includes('corvette')?L:[...L,'corvette']}}
 {const o=devHullAs;devHullAs=function(k,f){const r=o.apply(this,arguments);try{const P=S.player;if(P&&P.cls==='corvette')devLedger(()=>{P.cvm=cvSockets(P.faction)?cvLineFit(P.faction):[null,null,null]});refreshPlayerStats();try{devLoad(P)}catch(e){}}catch(e){console.error(e)}return r}}
+// (user, 29 Nov 2026) "I also need to be able to spawn my corvette with modules": Fly one with these puts you in a corvette
+// of the Spawn section's faction with the modules picked here, loaded full (devLoad); the ledger is rebased (devLedger)
+function devCvMe(fac,fit){const P=S.player;let msg=P.cls==='corvette'&&(P.faction===fac||!(FACTIONS[fac]||fac==='pirate'))?'':devHullAs(fac,'corvette');if(P.cls!=='corvette')return msg||'Could not change hull.';
+  const F=cvFit(fit);devLedger(()=>{P.cvm=F.slice();refreshPlayerStats();if(W&&W.player)W.player.cvm=P.cvm.slice()});try{devLoad(P)}catch(e){}   // devLoad keeps its own ledger
+  const mods=P.cvm.filter(Boolean).map(k=>cvMod(k)[1]).join(', ')||'no modules';return`${msg&&!/already/.test(msg)?msg+' ':''}Your corvette carries ${mods}.`}
 function devCvPick(){const s=[...document.querySelectorAll('#devCvm select')].map(x=>x.value||null);return cvFit(s)}
 function devCorvettes(side,n,fit,friendly){if(!W||!W.player)return'Not in a system.';n=clamp(Math.round(+n||1),1,6);const p=W.player,P=S.player;
   if(friendly)side=FAC_IDS.includes(P.sworn)?P.sworn:FAC_IDS.includes(P.faction)?P.faction:'halcyon';
@@ -22934,8 +22939,12 @@ function devCvUI(force){const box=$('devCvm');if(!box||(box.children.length&&!fo
   if(s&&!s._cvw){s._cvw=1;s.addEventListener('change',()=>devCvUI(1))}
   box.innerHTML=[0,1,2].map(i=>`<select aria-label="Socket ${i+1}">${['',...CV_KEYS].map(k=>`<option value="${k}"${k===L[i]?' selected':''}>${k?esc(cvMod(k)[1]):'Empty'}</option>`).join('')}</select>`).join('')}
 {const o=devEnemyUI;devEnemyUI=function(){const r=o.apply(this,arguments);try{devCvUI()}catch(e){}return r}}
-{const o=devDo;devDo=function(k){if(k==='cvE'||k==='cvF'){if(!running||!S)return;const sd=$('devSide').value,n=+$('devCvN').value,fit=devCvPick(),fr=k==='cvF';let msg;
+{const o=devDo;devDo=function(k){if(k==='cvMe'){if(!running||!S)return;const fac=$('devFac')?$('devFac').value:'',fit=devCvPick();let msg;
+    if(NET.cl){netSend({t:'dev',k:'cvMe',fac,fit});msg='Asked the host for the corvette…'}else{msg=devCvMe(fac,fit);if(NET.host&&W.player)W.player.cls=S.player.cls}try{devShips()}catch(e){}$('devMsg').textContent=msg;SFX.clunk();try{save()}catch(e){}return}
+  if(k==='cvE'||k==='cvF'){if(!running||!S)return;const sd=$('devSide').value,n=+$('devCvN').value,fit=devCvPick(),fr=k==='cvF';let msg;
     if(NET.cl){netSend({t:'dev',k,side:sd,n,fit});msg='Asked the host…'}else msg=devCorvettes(sd,n,fit,fr);$('devMsg').textContent=msg;SFX.clunk();try{save()}catch(e){}return}return o.apply(this,arguments)}}
+{const o=hostRecv;hostRecv=function(L,m){try{if(m&&m.t==='dev'&&m.k==='cvMe'){const c=MP.cl[L.peer],pid=c&&c.pid,P=pid&&S.pilots[pid];if(!pid)return;if($('dev').hidden){netMsg(pid,'flash','Developer tools are off: the host has to open the developer panel (Ctrl+Alt+D) first.');return}
+    const r=runAs(pid,()=>devCvMe(String(m.fac||''),Array.isArray(m.fit)?m.fit.map(String).slice(0,3):[]));if(MP.rp[pid]&&P&&!P.docked)spawnRP(pid);sendPR(c,true,true);send(L,syncMsg(c));netMsg(pid,'flash',r);return}}catch(e){console.error(e)}return o.apply(this,arguments)}}
 {const o=hostRecv;hostRecv=function(L,m){try{if(m&&m.t==='dev'&&(m.k==='cvE'||m.k==='cvF')){const c=MP.cl[L.peer],pid=c&&c.pid;if(!pid)return;if($('dev').hidden){netMsg(pid,'flash','Developer tools are off: the host has to open the developer panel (Ctrl+Alt+D) first.');return}
     const sd=String(m.side||'');if(m.k==='cvE'&&!(FACTIONS[sd]||sd==='pirate'||sd==='brood'))return;netMsg(pid,'flash',runAs(pid,()=>devCorvettes(sd,+m.n,Array.isArray(m.fit)?m.fit.map(String).slice(0,3):[],m.k==='cvF')));return}}catch(e){console.error(e)}return o.apply(this,arguments)}}
 
@@ -23803,13 +23812,51 @@ addEventListener('mousedown',ev=>{const B=W&&W.cvBr;if(!B||cvConOpen())return;co
     for(const[x0,z0,hw,hd]of cvBrSolids(S.unb?'pirate':S.player.faction)){const hw2=hw+CVBR.body,hd2=hd+CVBR.body;if(Math.abs(nx-x0)<hw2&&Math.abs(nz-z0)<hd2){if(Math.abs(B.x-x0)>=hw2)nx=B.x;else nz=B.z}}
     if(Math.hypot(nx-B.x,nz-B.z)>0)B.bob=(B.bob||0)+dt*8;B.x=nx;B.z=nz}}catch(err){console.error(err)}return r}}
 // the camera at your eyes; your hull hidden around you (12_render.js asks cvBrHide)
-function cvBrHide(e){return!!(W&&W.cvBr&&e===W.player)}
-{const o=updateCamera;updateCamera=function(dt){const r=o.apply(this,arguments);try{const B=W&&W.cvBr,p=W&&W.player;if(B&&p){const bob=Math.sin(B.bob||0)*.03;qRot(p.q,B.x,CVBR.eye+bob,B.z,_u);cam.x=p.x+_u.x;cam.y=p.y+_u.y;cam.z=p.z+_u.z;
+function cvBrHide(e){return false}
+// ---- (user, 29 Nov 2026) "The corvette bridge doesn't show the outside of the ship from the helm view." The hull is about
+// 130 m long and the bridge room 13, so the room sits on the hull's back, a little aft of midships, its floor just clear of
+// the plating under it and of the hull ahead of the windows: from the helm you look out over the bow. Your corvette is drawn
+// round it now (12_render.js). cvBrOff gives the room's place in the ship's frame (metres; cached per hull model).
+const CVBO={zs:[-.12,-.3,.06,-.45,.2,-.2,0,.12],fx:5.6,back:7.2,ahead:30,sink:.5},CVBO_C={};
+// the fitted module pods stand on the hull at its sockets (cvMesh, cvPart): the room goes to the first spot along the spine
+// where nothing of a pod rises through it, or failing that the lowest
+function cvBrPts(M,k,out,R,sc,o){const n=M.n,A=new Int16Array(MDL.b,M.o,n*9),h=(M.h||1)/32767,c=M.c||[0,0,0],v=[0,0,0,0,0,0,0,0,0],N=6;   // each triangle sampled across its face, not just its corners
+  for(let t=0;t<n;t++){for(let j=0;j<3;j++){const q=t*9+j*3,x=A[q]*h+c[0],y=A[q+1]*h+c[1],z=A[q+2]*h+c[2];if(R){v[j*3]=((R[0]*x+R[1]*y+R[2]*z)*sc+o[0])*k;v[j*3+1]=((R[3]*x+R[4]*y+R[5]*z)*sc+o[1])*k;v[j*3+2]=((R[6]*x+R[7]*y+R[8]*z)*sc+o[2])*k}else{v[j*3]=x*k;v[j*3+1]=y*k;v[j*3+2]=z*k}}
+    for(let a=0;a<=N;a++)for(let b=0;a+b<=N;b++){const u=a/N,w=b/N,r=1-u-w;out.push(v[0]*r+v[3]*u+v[6]*w,v[1]*r+v[4]*u+v[7]*w,v[2]*r+v[5]*u+v[8]*w)}}}
+function cvBrOff(){const P=S&&S.player,fac=S&&S.unb?'pirate':P&&P.faction,F=fmFac(fac),m=CV.mdl[F]||FAC_MDL[F]&&FAC_MDL[F].corvette,M=m&&MDL.ready&&MDL.i[m],p=W&&W.player;
+  if(!M||!p)return[0,0,0];const k=p.st.radius*1.25,fit=cvFit(P.cvm),key=m+'|'+Math.round(k)+'|'+fit.join(',');if(CVBO_C[key])return CVBO_C[key];
+  const hull=[];cvBrPts(M,k,hull);const all=hull.slice();
+  if(M.so&&M.sn)M.so.forEach((q,i)=>{const sn=M.sn[i],pm=fit[i]&&MDL.i['cvp_'+fit[i]];if(!sn||!pm)return;const n=[sn[0],sn[1],sn[2]],sc=sn[3];cvBrPts(pm,k,all,cvRot(n),sc,[q[0]+n[0]*.03*sc,q[1]+n[1]*.03*sc,q[2]+n[2]*.03*sc])});
+  const topAt=(L,z0,a)=>{let top=-1e9;for(let i=0;i<L.length;i+=3){const z=L[i+2];if(Math.abs(L[i])<=CVBO.fx&&z>=z0-CVBO.back&&z<=z0+a&&L[i+1]>top)top=L[i+1]}return top};
+  // the floor goes just under the plating ahead of the windows (so the bow shows over the sill), never above the plating
+  // under the room; of the spots clear of the pods, the one that sinks the room least
+  const Rz=CVBR.room.z;let best=null;for(const f of CVBO.zs){const z0=f*k,foot=topAt(hull,z0,CVBO.back),ah=(()=>{let t=-1e9;for(let i=0;i<all.length;i+=3){const z=all[i+2],x=Math.abs(all[i]),d=z-z0-Rz;if(d>=0&&d<=CVBO.ahead&&x<=CVBO.fx+d*.6&&all[i+1]>t)t=all[i+1]}return t})(),
+    pod=Math.max(foot,topAt(all,z0,CVBO.back))>foot+.5,fl=Math.min(foot-CVBO.sink,(ah>-1e8?ah:foot)-CVBO.sink),cost=(foot-fl)+(pod?1000:0);if(foot<-1e8)continue;if(!best||cost<best[2])best=[z0,fl,cost,foot]}
+  if(!best){let hi=-1e9;for(let i=1;i<hull.length;i+=3)if(hull[i]>hi)hi=hull[i];best=[CVBO.zs[0]*k,hi,0,hi]}
+  return CVBO_C[key]=[0,best[1],best[0],best[3]]}
+// The room is sunk CVBO.sink into the plating so the windows sit just over the hull and the bow shows from the helm; aboard,
+// your own hull is drawn with the room's box cut out of it (triangles split down to the box's edge), so no plate comes through
+// the floor or the consoles. Other views of your ship keep the whole hull.
+function cvDeckMesh(fac,fit){const base=cvMesh(fac,fit),p=W&&W.player;if(!base||!p)return base;const off=cvBrOff(),k=p.st.radius*1.25,R=CVBR.room,
+  bx=[(R.x+.25)/k,(off[1]-.15)/k,(Math.max(off[1]+R.h+1.5,(off[3]||0)+2))/k,(off[2]-R.z-.25)/k,(off[2]+R.z+.25)/k],key='cvdk'+fmFac(fac)+cvFit(fit).join(',')+'|'+bx.map(v=>v.toFixed(4)).join(',');
+  if(MESH[key])return MESH[key];const F=fmFac(fac),m=CV.mdl[F]||FAC_MDL[F]&&FAC_MDL[F].corvette,H=MDL.i[m],f=cvFit(fit),pal=mdlPal(F==='wraith'?'wraith':F),g=mdlTris(m,F,1,new GB());
+  if(H.so&&H.sn)H.so.forEach((q,i)=>{const kk=f[i],sn=H.sn[i];if(!kk||!sn||!mdlHas('cvp_'+kk))return;const n=[sn[0],sn[1],sn[2]],sc=sn[3];cvPart(g,'cvp_'+kk,pal,cvRot(n),sc,[q[0]+n[0]*.03*sc,q[1]+n[1]*.03*sc,q[2]+n[2]*.03*sc])});
+  const D=g.d,out=[],inB=(x,y,z)=>Math.abs(x)<bx[0]&&y>bx[1]&&y<bx[2]&&z>bx[3]&&z<bx[4];
+  const cut=(v,dep)=>{let lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];for(let j=0;j<3;j++)for(let a=0;a<3;a++){const w=v[j*10+a];if(w<lo[a])lo[a]=w;if(w>hi[a])hi[a]=w}
+    if(hi[0]<=-bx[0]||lo[0]>=bx[0]||hi[1]<=bx[1]||lo[1]>=bx[2]||hi[2]<=bx[3]||lo[2]>=bx[4]){for(const x of v)out.push(x);return}
+    if(inB(v[0],v[1],v[2])&&inB(v[10],v[11],v[12])&&inB(v[20],v[21],v[22]))return;
+    if(dep>=6){const cx=(v[0]+v[10]+v[20])/3,cy=(v[1]+v[11]+v[21])/3,cz=(v[2]+v[12]+v[22])/3;if(!inB(cx,cy,cz))for(const x of v)out.push(x);return}
+    const V=j=>v.slice(j*10,j*10+10),M=(a,b)=>a.map((x,i)=>i<3?(x+b[i])/2:x),A=V(0),B=V(1),C=V(2),ab=M(A,B),bc=M(B,C),ca=M(C,A);
+    for(const t of[[A,ab,ca],[ab,B,bc],[ca,bc,C],[ab,bc,ca]])cut([].concat(...t),dep+1)};
+  for(let i=0;i<D.length;i+=30)cut(D.slice(i,i+30),0);g.d=out;
+  return MESH[key]={hull:g.upload(),rim:base.rim,eng:base.eng,mdl:true}}
+{const o=shipMesh;shipMesh=function(fac,cls,e){if(e&&W&&W.cvBr&&e===W.player&&cls==='corvette'){try{const m=cvDeckMesh(fac,S.player.cvm);if(m)return m}catch(err){if(!cvConErr.n++)console.error(err)}}return o.apply(this,arguments)}}
+{const o=updateCamera;updateCamera=function(dt){const r=o.apply(this,arguments);try{const B=W&&W.cvBr,p=W&&W.player;if(B&&p){const bob=Math.sin(B.bob||0)*.03;const oo=cvBrOff();qRot(p.q,B.x+oo[0],CVBR.eye+bob+oo[1],B.z+oo[2],_u);cam.x=p.x+_u.x;cam.y=p.y+_u.y;cam.z=p.z+_u.z;
     qMul(p.q,qAxis(0,1,0,B.yaw,_qa),_tq);qMul(_tq,qAxis(1,0,0,-B.pitch,_qa),cam.q);cam.fov=cam.fovBase||62}}catch(err){}return r}}
-{const o=drawWorks;drawWorks=function(t){const r=o.apply(this,arguments);try{const B=W&&W.cvBr,p=W&&W.player;if(B&&p){const m=cvBrMesh(S.player);mModel(MM,p.x,p.y,p.z,p.q,1,1,1);qRot(p.q,.2,1,-.28,_u);const l=hyp(_u.x,_u.y,_u.z);G.uniform3f(PM.u.uL,_u.x/l,_u.y/l,_u.z/l);G.uniform3fv(PM.u.uSun,m.sun||BR_SUN);G.uniform3fv(PM.u.uAmb,m.amb||BR_AMB);drawMesh(m,MM,ONE3,ZERO3);useMesh()}}catch(err){if(!cvConErr.n++)console.error(err)}return r}}
+{const o=drawWorks;drawWorks=function(t){const r=o.apply(this,arguments);try{const B=W&&W.cvBr,p=W&&W.player;if(B&&p){const m=cvBrMesh(S.player),oo=cvBrOff();qRot(p.q,oo[0],oo[1],oo[2],_u);mModel(MM,p.x+_u.x,p.y+_u.y,p.z+_u.z,p.q,1,1,1);qRot(p.q,.2,1,-.28,_u);const l=hyp(_u.x,_u.y,_u.z);G.uniform3f(PM.u.uL,_u.x/l,_u.y/l,_u.z/l);G.uniform3fv(PM.u.uSun,m.sun||BR_SUN);G.uniform3fv(PM.u.uAmb,m.amb||BR_AMB);drawMesh(m,MM,ONE3,ZERO3);useMesh()}}catch(err){if(!cvConErr.n++)console.error(err)}return r}}
 // the overlay: station names where they stand, the prompt for the one you're at
 {const o=drawOverlay;drawOverlay=function(){const B0=W&&W.cvBr;try{const h=$('hud');if(h)h.classList.toggle('cvdeck',!!B0)}catch(e){}if(!B0)return o.apply(this,arguments);const r=undefined;try{const B=W.cvBr,p=W.player;if(!p)return r;const c=octx;c.setTransform(DPR,0,0,DPR,0,0);c.clearRect(0,0,VW,VH);const near=cvBrNear();
-  c.textAlign='center';for(const s of cvBrStations(S.player)){qRot(p.q,s.x,1.55,s.z,_u);const P2=proj(p.x+_u.x,p.y+_u.y,p.z+_u.z);if(P2.behind)continue;const on=near===s;c.font=`700 ${on?14:12}px "Saira Semi Condensed",sans-serif`;c.fillStyle=on?'#f0b24a':'rgba(220,228,240,.8)';c.fillText(s.name.toUpperCase(),P2.x,P2.y);c.font='500 11px "Saira Semi Condensed",sans-serif';c.fillStyle='rgba(200,210,225,.7)';c.fillText(s.sub,P2.x,P2.y+14)}
+  c.textAlign='center';const oo=cvBrOff();for(const s of cvBrStations(S.player)){qRot(p.q,s.x+oo[0],1.55+oo[1],s.z+oo[2],_u);const P2=proj(p.x+_u.x,p.y+_u.y,p.z+_u.z);if(P2.behind)continue;const on=near===s;c.font=`700 ${on?14:12}px "Saira Semi Condensed",sans-serif`;c.fillStyle=on?'#f0b24a':'rgba(220,228,240,.8)';c.fillText(s.name.toUpperCase(),P2.x,P2.y);c.font='500 11px "Saira Semi Condensed",sans-serif';c.fillStyle='rgba(200,210,225,.7)';c.fillText(s.sub,P2.x,P2.y+14)}
   c.fillStyle='rgba(240,240,240,.8)';c.fillRect(VW/2-1.5,VH/2-1.5,3,3);c.font='600 13px "Saira Semi Condensed",sans-serif';c.fillStyle='#f0b24a';
   c.fillText(near?`E — ${near.id==='helm'?'take the helm':near.id==='con'?'use the module console':near.seat?'sit at the '+near.name:near.name}`:`W A S D walk · the mouse looks (Esc frees the cursor) · E at the helm or ${kb('cvleave')} takes the helm`,VW/2,VH*.82);
   c.font='500 12px "Saira Semi Condensed",sans-serif';c.fillStyle='rgba(207,214,228,.85)';c.fillText(`Autopilot holding course · hull ${Math.round(p.hull/p.st.hull*100)}% · shield ${Math.round(p.shield/(p.st.sCap||1)*100)}%${S.player.cvHold?' · HOLD FIRE':''}`,VW/2,VH*.82+18)}catch(err){}return r}}
