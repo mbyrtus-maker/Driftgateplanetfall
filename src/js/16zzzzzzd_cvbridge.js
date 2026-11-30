@@ -7,13 +7,13 @@
 // capture it); E at a station uses it: the helm (fly again), the console (its panel), a gunner's seat (take the gun; E or Esc
 // brings you back to the deck). Esc on the deck goes back to the helm. While you're out of the helm the autopilot holds course
 // and speed and your gunners keep working; your own ship is hidden around you, and space shows through the windows.
-// The room is the corvette's own frame in metres (+z forward, +x starboard), drawn at the ship each frame.
+// The room is the corvette's own frame in metres (+z forward, +x to port: the game's +x draws on your left), drawn at the ship each frame.
 // The interior (30 Nov 2026, the user: "a proper interior"): each line's bridge in its own style, see cvBrBuild below.
 // solid: the furniture you walk round (x, z, half-width, half-depth, the walker's own room included): the table, the helm
 // console and chair, the gunners' chairs, the spine station's desk
 const CVBR={walk:3.4,eye:1.68,use:1.7,room:{x:4.6,z:6.6,h:3.1},solid:[[0,.2,1.45,1.45],[0,6.2,1.95,.75],[0,5.2,.55,.55],[0,-5.2,.5,.5],[3.6,-1.6,.5,.5],[-3.6,-1.6,.5,.5],[0,-6.2,1.25,.75]]},CVBR_RZ=[-6.6,-3.9,.7,3.3,6.6];
 function cvBrStations(P){const L=[{id:'helm',x:0,z:5.2,name:'Helm',sub:'take the helm'},{id:'con',x:0,z:.2,name:'Module console',sub:'hangar, tender, troops, intel, stealth, prospector'}];
-  const K=cvKit(null,S.unb?'pirate':P.faction)||cvFit(P.cvm),pos=[[0,-5.2],[3.6,-1.6],[-3.6,-1.6]],nm=['spine','starboard','port'];
+  const K=cvKit(null,S.unb?'pirate':P.faction)||cvFit(P.cvm),pos=[[0,-5.2],[3.6,-1.6],[-3.6,-1.6]],nm=['spine','port','starboard'];
   for(let i=0;i<3;i++){const k=K[i];L.push({id:'s'+i,i,x:pos[i][0],z:pos[i][1],name:k?cvMod(k)[1]:'Empty socket',sub:k==='weapons'||k==='payload'?`gunner's seat (${nm[i]})`:k?`${nm[i]} socket · run from the console`:`${nm[i]} socket`,seat:k==='weapons'||k==='payload',k})}return L}
 // ---- the room's mesh, by the line's style and the fit (cached)
 // One plan (the stations never move), six interiors: the Halcyon bridge is light, with rounded hoops, ring lights and
