@@ -4645,3 +4645,9 @@ run teleported its cargo to its power; worn parts fed the Brood's surge), then a
 independents less productive, so no power breaks away). User: "we overtuned the brood. Reduce grazing and surges until they
 are down to at least 20%." Grazing 0.35x (BR0.brGraze), surge bar 60,000 -> 300,000, surge wave 2.2x -> 1.4x. 100 galaxies
 (tools/fastsim_diag.py): Varkesh 38%, Halcyon 24%, Ostrova 23%, Brood 15%; median win 7.2 h, 90% within 19.8 h, none undecided.
+
+## Varkesh brought in line (30 Nov 2026)
+After the Brood retune Varkesh won 38% of galaxies (Halcyon 24, Ostrova 23). The balance lever is the powers' perks (3 Nov);
+Varkesh's Dominion hulls count in battles nobody watches through `FACTIONS.varkesh.tough`. 100 galaxies each: 1.06 gave
+Varkesh 33%, Halcyon 24, Ostrova 23, Brood 18; 1.0 gave Ostrova 31%, Varkesh 27, Halcyon 22, Brood 17, none 3. User: "Go
+with 1.0". Varkesh's perk now shows only in fights you're in (hull +25%, self-repair), not in off-screen battles.
