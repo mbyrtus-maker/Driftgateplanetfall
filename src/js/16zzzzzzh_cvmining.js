@@ -11,7 +11,10 @@
 //    the ship. Docking, jumping or leaving the corvette racks them with what they carry unloaded into the hold first.
 //  - The ore is moved, never made: rock → drone hopper (a ship in this sector) → your hold, so the ledger stays exact.
 //    A drone lost in a fight drops its hopper as any ship's cargo. Run by the host (or a single-player game).
-const CVMB={per:4,rate:.6,hold:6,range:6000,flee:900,home:80};
+// Rate (user, 29 Nov 2026: "slightly worse than dedicated ships", checked against blast mining): a miner's whole magazine,
+// released 90% on point, every reload is about .30 units/s (Light), .49 (Medium), .69 (Heavy, to ~1.2 fully upgraded); the
+// bay's four drones cut .15 each, .6 together, a little under the Heavy Miner once their flying is counted. One bay a ship.
+const CVMB={per:4,rate:.15,hold:6,range:6000,flee:900,home:80};
 function cvMineCap(P){return P&&P.cls==='corvette'?cvFit(P.cvm).filter(k=>k==='mining').length*CVMB.per:0}
 function cvMiners(p){return((p&&p.drones)||[]).filter(d=>d.alive&&d.cvMine&&W.ents.includes(d))}
 // drones in the bay kept for the Mining Bay: its capacity less the miners out

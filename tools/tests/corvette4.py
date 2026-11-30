@@ -34,16 +34,16 @@ async def main():
     print('stealth',await ev("(()=>{const p=W.player;p.energy=p.st.eCap;stealthOn();const r='on='+p.stealth+' R='+p.maskR;for(let i=0;i<30;i++)cvStealthTick(1);const e1=Math.round(p.energy/p.st.eCap*100);stealthOn();return r+' energy after 30 s '+e1+'% still='+p.stealth})()"))
     print('gunner breaks it',await ev("(()=>{const p=W.player;p.energy=p.st.eCap;if(!p.stealth)stealthOn();devLedger(()=>{S.player.cvm=['weapons','troops','stealth']});const s0=cvSock(p,0);cvShot(p,s0,{x:p.x+500,y:p.y,z:p.z,vx:0,vy:0,vz:0},1,SHOT_SPD);return 'stealth after shot '+p.stealth})()"))
     # troops: a beaten Ravager
-    print('troops',await ev("(()=>{devLedger(()=>{S.player.cvm=['troops','troops',null]});refreshPlayerStats();S.player.cvq=6;const m=devEnemyCap('pirate','carrier');const T=W.ents.find(x=>x.alive&&x.tok&&x.side==='pirate');if(!T)return'no ravager: '+m;const p=W.player;T.x=p.x+400;T.y=p.y;T.z=p.z;T.vx=T.vy=T.vz=0;T.shield=0;T.hull=T.st.hull*.2;W.tgt={kind:'ship',ref:T};W.cvTT=T;return m.slice(0,60)})()"))
-    print('dbg',await ev("(()=>{const T=W.cvTT,p=W.player;return JSON.stringify({tok:!!T.tok,side:T.side,host:hostE(p.side,T),sh:T.shield,hf:T.hull/T.st.hull,d:Math.round(d3(T,p)),tgt:W.tgt&&W.tgt.kind,has:cvHas(S.player,'troops'),cvq:S.player.cvq,dk:S.player.docked,dead:W.dead,b:cvBoardable(p,T)})})()"))
-    print('direct',await ev("(()=>{try{for(let i=0;i<12;i++)cvTroops(W.player,1);return 'B.t='+W.cvB.t+' q='+S.player.cvq+' boards='+W.cvTT.cvBoard}catch(e){return 'ERR '+e.message}})()"))
+    print('troops',await ev("(()=>{devLedger(()=>{S.player.cvm=['troops','troops',null]});refreshPlayerStats();S.player.troops=6;const m=devEnemyCap('pirate','carrier');const T=W.ents.find(x=>x.alive&&x.tok&&x.side==='pirate');if(!T)return'no ravager: '+m;const p=W.player;T.x=p.x+400;T.y=p.y;T.z=p.z;T.vx=T.vy=T.vz=0;T.shield=0;T.hull=T.st.hull*.2;W.tgt={kind:'ship',ref:T};W.cvTT=T;return m.slice(0,60)})()"))
+    print('dbg',await ev("(()=>{const T=W.cvTT,p=W.player;return JSON.stringify({tok:!!T.tok,side:T.side,host:hostE(p.side,T),sh:T.shield,hf:T.hull/T.st.hull,d:Math.round(d3(T,p)),tgt:W.tgt&&W.tgt.kind,has:cvHas(S.player,'troops'),cvq:S.player.troops,dk:S.player.docked,dead:W.dead,b:cvBoardable(p,T)})})()"))
+    print('direct',await ev("(()=>{try{for(let i=0;i<12;i++)cvTroops(W.player,1);return 'B.t='+W.cvB.t+' q='+S.player.troops+' boards='+W.cvTT.cvBoard}catch(e){return 'ERR '+e.message}})()"))
     await ev("(()=>{const o=worldUpdate;worldUpdate=function(dt){const T=W.cvTT,p=W.player;p.hull=p.st.hull;if(T&&T.alive){T.shield=0;T.hull=Math.min(Math.max(T.hull,T.st.hull*.12),T.st.hull*.2);T.x=p.x+400;T.y=p.y;T.z=p.z;T.vx=p.vx;T.vy=p.vy;T.vz=p.vz;if(T.tok){T.tok.spin=null;T.tok.dest=null}W.tgt={kind:'ship',ref:T}}return o.apply(this,arguments)};return 1})()")
     for i in range(40):
       await ev("(()=>{const T=W.cvTT,p=W.player;p.hull=p.st.hull;if(T&&T.alive){T.shield=0;T.hull=Math.min(T.hull,T.st.hull*.2);T.x=p.x+400;T.y=p.y;T.z=p.z;W.tgt={kind:'ship',ref:T}}return 1})()");await pg.wait_for_timeout(1000)
       st=await ev("(()=>{const T=W.cvTT;return T&&T.tok?T.tok.side:'gone'})()")
       if i<3:print('loop',await ev("JSON.stringify({al:W.cvTT.alive,inW:W.ents.includes(W.cvTT),ts:W.cvTT.tok.sector,ws:W.sid,hull:Math.round(W.cvTT.hull),fl:W.cvTT.fleeing||W.cvTT.tok.flee||null,b:W.cvB&&{t:W.cvB.t,tg:!!W.cvB.tgt},tgt:W.tgt&&W.tgt.kind,alive:W.player.alive,cls:W.player.cls,dk:S.player.docked,dead:W.dead,ok:cvBoardable(W.player,W.cvTT),sh:W.cvTT.shield})"))
       if st!='pirate':break
-    print('captured',await ev("(()=>{const T=W.cvTT;W.cvTT=null;return (T&&T.tok?T.tok.side+' '+capName(T.tok):'gone')+' companies left '+S.player.cvq+' boards '+(T&&T.cvBoard)})()"),await ev(LED))
+    print('captured',await ev("(()=>{const T=W.cvTT;W.cvTT=null;return (T&&T.tok?T.tok.side+' '+capName(T.tok):'gone')+' companies left '+S.player.troops+' boards '+(T&&T.cvBoard)})()"),await ev(LED))
     # prospector
     pid=await ev("(()=>{const sid=Object.keys(PLANETS).find(s=>NEIGH[S.player.sector].includes(s))||Object.keys(PLANETS)[0];return sid})()")
     print('planet system',pid)

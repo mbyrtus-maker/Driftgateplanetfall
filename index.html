@@ -22957,14 +22957,15 @@ function devCvUI(force){const box=$('devCvm');if(!box||(box.children.length&&!fo
 // build one of each now and then from their own stores (mass conserved, nothing created). A fitted module belongs to the ship:
 // fitted and removed free at any dock under Loadout, into and out of your hangar or vault; it goes into a stored ship's record
 // with it; when the corvette is destroyed its modules are blown into the wreck with the other fitted upgrades.
-// Stacking: three sockets, any module in any socket, but at most one Intel Suite and one Stealth Suite on a ship.
+// Stacking: three sockets, any module in any socket, but at most one Intel Suite, Stealth Suite, Mining Bay and Troop Bay on a
+// ship (user, 29 Nov 2026: a corvette does other hulls' roles slightly worse than the dedicated ships, never better).
 // Mass: no grades; every module costs speed by its mass, about 3% a point (a Cargo Bay or Hangar Bay is heavy, a suite light).
 // The Engine Booster gives +20% speed, +25% afterburner and +15% turn; a Cargo Bay +80 t of hold.
 const CVF={pt:.03,
   rc:{weapons:{plate:4,coil:2,wire:2},payload:{plate:3,coil:2,wire:2},hangar:{plate:6,wire:2,coil:1},tender:{plate:3,wire:3,coil:2},troops:{plate:5,wire:2},
     cargo:{plate:6},smuggling:{plate:5,coil:2},intel:{wire:4,coil:3},stealth:{coil:4,wire:2,plate:1},booster:{plate:2,coil:3,wire:2},prospector:{wire:3,coil:2,plate:1},mining:{plate:4,wire:3,coil:2}},
   mass:{weapons:2,payload:2,hangar:3,tender:2,troops:3,cargo:2,smuggling:2,intel:1,stealth:1,booster:1,prospector:1,mining:2},
-  one:new Set(['intel','stealth']),cargo:80};
+  one:new Set(['intel','stealth','mining','troops']),cargo:80};
 for(const[k,n]of CV.mods){const id='cv_'+k;ITEMS[id]={name:n,recipe:{...CVF.rc[k]},col:'#c9b48a',cvm:k};ITEM_ORDER.push(id);CRAFTABLE.push(id)}
 function cvId(k){return'cv_'+k}
 function cvMass(fit){return cvFit(fit).reduce((a,k)=>a+(k?CVF.mass[k]:0),0)}
@@ -24371,7 +24372,10 @@ function mapKeySync(){let el=$('mapKeyPanel');const wrap=document.querySelector(
 //    the ship. Docking, jumping or leaving the corvette racks them with what they carry unloaded into the hold first.
 //  - The ore is moved, never made: rock → drone hopper (a ship in this sector) → your hold, so the ledger stays exact.
 //    A drone lost in a fight drops its hopper as any ship's cargo. Run by the host (or a single-player game).
-const CVMB={per:4,rate:.6,hold:6,range:6000,flee:900,home:80};
+// Rate (user, 29 Nov 2026: "slightly worse than dedicated ships", checked against blast mining): a miner's whole magazine,
+// released 90% on point, every reload is about .30 units/s (Light), .49 (Medium), .69 (Heavy, to ~1.2 fully upgraded); the
+// bay's four drones cut .15 each, .6 together, a little under the Heavy Miner once their flying is counted. One bay a ship.
+const CVMB={per:4,rate:.15,hold:6,range:6000,flee:900,home:80};
 function cvMineCap(P){return P&&P.cls==='corvette'?cvFit(P.cvm).filter(k=>k==='mining').length*CVMB.per:0}
 function cvMiners(p){return((p&&p.drones)||[]).filter(d=>d.alive&&d.cvMine&&W.ents.includes(d))}
 // drones in the bay kept for the Mining Bay: its capacity less the miners out
