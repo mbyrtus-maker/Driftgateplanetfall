@@ -6362,7 +6362,7 @@ function computeMatrices(){
   const r0=[-cX.x,-cX.y,-cX.z],r1=[cY.x,cY.y,cY.z],r2=[-cZ.x,-cZ.y,-cZ.z],p=[cam.x,cam.y,cam.z],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
   V[0]=r0[0];V[4]=r0[1];V[8]=r0[2];V[12]=-dot(r0,p);V[1]=r1[0];V[5]=r1[1];V[9]=r1[2];V[13]=-dot(r1,p);V[2]=r2[0];V[6]=r2[1];V[10]=r2[2];V[14]=-dot(r2,p);V[3]=V[7]=V[11]=0;V[15]=1;
   // (Planetfall) far plane reaches the vast planets and gas giant rings from space; on a surface it stays at 90 km
-  const f=1/Math.tan(cam.fov*Math.PI/360),n=cam.y<-100000&&cam.mode!=='cockpit'?8:2,fa=cam.y<-100000?90000:400000;Pm.fill(0);Pm[0]=f/(VW/VH);Pm[5]=f;Pm[10]=(fa+n)/(n-fa);Pm[11]=-1;Pm[14]=2*fa*n/(n-fa);mMul(VP,Pm,V);
+  const f=1/Math.tan(cam.fov*Math.PI/360),n=W&&(W.cvBr||W.bridge)?.12:cam.y<-100000&&cam.mode!=='cockpit'?8:2,fa=cam.y<-100000?90000:400000;Pm.fill(0);Pm[0]=f/(VW/VH);Pm[5]=f;Pm[10]=(fa+n)/(n-fa);Pm[11]=-1;Pm[14]=2*fa*n/(n-fa);mMul(VP,Pm,V);
 }
 const PJ={x:0,y:0,behind:false,d:0};
 function proj(x,y,z){const cx=VP[0]*x+VP[4]*y+VP[8]*z+VP[12],cy=VP[1]*x+VP[5]*y+VP[9]*z+VP[13],cw=VP[3]*x+VP[7]*y+VP[11]*z+VP[15];
@@ -23500,7 +23500,7 @@ function cvWithTur(f){TUR_CLS.add('corvette');try{return f()}finally{TUR_CLS.del
 // The interior (30 Nov 2026, the user: "a proper interior"): each line's bridge in its own style, see cvBrBuild below.
 // solid: the furniture you walk round (x, z, half-width, half-depth, the walker's own room included): the table, the helm
 // console and chair, the gunners' chairs, the spine station's desk
-const CVBR={walk:3.4,eye:1.68,use:1.7,room:{x:4.6,z:6.6,h:3.1},solid:[[0,.2,1.45,1.45],[0,6.2,1.95,.75],[0,5.2,.55,.55],[0,-5.2,.5,.5],[3.6,-1.6,.5,.5],[-3.6,-1.6,.5,.5],[0,-6.2,1.25,.75]]},CVBR_RZ=[-6.6,-3.9,.7,3.3,6.6];
+const CVBR={body:.3,walk:3.4,eye:1.68,use:2.2,room:{x:4.6,z:6.6,h:3.1},solid:[[0,.2,1.45,1.45],[0,6.2,1.95,.75],[0,5.2,.55,.55],[0,-5.2,.5,.5],[3.6,-1.6,.5,.5],[-3.6,-1.6,.5,.5],[0,-6.2,1.25,.75]]},CVBR_RZ=[-6.6,-3.9,.7,3.3,6.6];
 function cvBrStations(P){const L=[{id:'helm',x:0,z:5.2,name:'Helm',sub:'take the helm'},{id:'con',x:0,z:.2,name:'Module console',sub:'hangar, tender, troops, intel, stealth, prospector'}];
   const K=cvKit(null,S.unb?'pirate':P.faction)||cvFit(P.cvm),pos=[[0,-5.2],[3.6,-1.6],[-3.6,-1.6]],nm=['spine','port','starboard'];
   for(let i=0;i<3;i++){const k=K[i];L.push({id:'s'+i,i,x:pos[i][0],z:pos[i][1],name:k?cvMod(k)[1]:'Empty socket',sub:k==='weapons'||k==='payload'?`gunner's seat (${nm[i]})`:k?`${nm[i]} socket · run from the console`:`${nm[i]} socket`,seat:k==='weapons'||k==='payload',k})}return L}
@@ -23783,8 +23783,8 @@ addEventListener('mousedown',ev=>{const B=W&&W.cvBr;if(!B||cvConOpen())return;co
 {const o=worldUpdate;worldUpdate=function(dt){const r=o.apply(this,arguments);try{const B=W&&W.cvBr,p=W&&W.player;if(B){if(!p||S.player.cls!=='corvette'||S.player.docked||W.dead||!p.alive){cvBrLeave(true);return r}
     qCopy(p.q,B.q);p.vx=B.vx;p.vy=B.vy;p.vz=B.vz;if(cvConOpen())return r;const K=B.keys,f=(K.KeyW||K.ArrowUp?1:0)-(K.KeyS||K.ArrowDown?1:0),s=(K.KeyD?1:0)-(K.KeyA?1:0);
     if(K.ArrowLeft)B.yaw+=1.8*dt;if(K.ArrowRight)B.yaw-=1.8*dt;const sy=Math.sin(B.yaw),cy=Math.cos(B.yaw),v=CVBR.walk*dt*((f&&s)?.71:1);
-    let nx=B.x+(sy*f-cy*s)*v,nz=B.z+(cy*f+sy*s)*v;const R=CVBR.room;nx=clamp(nx,-R.x+.35,R.x-.35);nz=clamp(nz,-R.z+.35,R.z-.35);
-    for(const[x0,z0,hw,hd]of cvBrSolids(S.unb?'pirate':S.player.faction)){if(Math.abs(nx-x0)<hw&&Math.abs(nz-z0)<hd){if(Math.abs(B.x-x0)>=hw)nx=B.x;else nz=B.z}}
+    let nx=B.x+(sy*f-cy*s)*v,nz=B.z+(cy*f+sy*s)*v;const R=CVBR.room;nx=clamp(nx,-R.x+.5,R.x-.5);nz=clamp(nz,-R.z+.5,R.z-.5);
+    for(const[x0,z0,hw,hd]of cvBrSolids(S.unb?'pirate':S.player.faction)){const hw2=hw+CVBR.body,hd2=hd+CVBR.body;if(Math.abs(nx-x0)<hw2&&Math.abs(nz-z0)<hd2){if(Math.abs(B.x-x0)>=hw2)nx=B.x;else nz=B.z}}
     if(Math.hypot(nx-B.x,nz-B.z)>0)B.bob=(B.bob||0)+dt*8;B.x=nx;B.z=nz}}catch(err){console.error(err)}return r}}
 // the camera at your eyes; your hull hidden around you (12_render.js asks cvBrHide)
 function cvBrHide(e){return!!(W&&W.cvBr&&e===W.player)}
