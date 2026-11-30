@@ -184,6 +184,7 @@ js/16zzzzzzd_cvbridge.js
 js/16zzzzzze_cvleaders.js
 js/16zzzzzzf_capbridge.js
 js/16zzzzzzg_mapkey.js
+js/16zzzzzzh_cvmining.js
 js/16zzzzt_devgoods.js
 js/17_main.js
 end.html

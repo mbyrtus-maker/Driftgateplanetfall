@@ -110,13 +110,23 @@ def p_prospector(P): # a survey head on a short boom (a lens in a ring) and a fa
     ring(P,(0,.3,.62),.11,.014,ACC,seg=16,sides=4)
     for k in range(5):a=(k-2)*.28;plate(P,[(math.sin(a)*.04,.21,-.2),(math.sin(a)*.24,.21+math.cos(a)*.0,-.3),(math.sin(a)*.24,.24,-.45),(math.sin(a)*.04,.21,-.42)],.008,DARK,1.0)
     P.blob((0,.22,-.3),.06,ACC,sub=1,noise=0)
+def p_mining(P):     # (29 Nov 2026) a Mining Bay: a low launch bay, its mouth forward, four drone cradles racked on its back,
+    # each drone a squat body with its mining-laser lens glowing forward, an ore hopper chute down the side
+    housing(P,.22,taper=.95)
+    box(P,(0,.12,L_POD/2+.005),(W_POD-.14,.14,.02),DARK,sh=1.5)
+    for sx in (1,-1):P.blob((sx*(W_POD/2-.07),.12,L_POD/2+.01),.016,WIN,sub=1,noise=0)
+    for i,(x,z) in enumerate(((-.13,-.28),(.13,-.28),(-.13,.08),(.13,.08))):
+        box(P,(x,.235,z),(.2,.025,.24),DARK,sh=1.1)
+        P.blob((x,.29,z),.075,LIGHT,sub=2,squash=(1,.6,1.25),noise=0);ring(P,(x,.29,z),.078,.01,ACC,seg=14,sides=4,axis='y')
+        P.blob((x,.29,z+.09),.022,GLOW,sub=1,noise=0)
+    tube(P,[(W_POD/2+.01,.18,-.35),(W_POD/2+.01,.05,-.1),(W_POD/2+.01,.05,.3)],[.035,.035,.03],MID,.95,6)
 def _pallet(fn):
     # every pod rides a pallet a little larger than the socket's cradle, so whatever its shape a fitted pod hides its socket
     def g(P):box(P,(0,.02,0),(W_POD-.03,.04,L_POD-.02),DARK,sh=1.15);box(P,(0,.02,0),(W_POD-.01,.016,L_POD-.2),MID,sh=.9);fn(P)
     return g
 PODS={'weapons':('Weapons Bay',p_weapons),'hangar':('Hangar Bay',p_hangar),'troops':('Troop Bay',p_troops),'cargo':('Cargo Bay',p_cargo),
       'payload':('Payload Bay',p_payload),'intel':('Intel Suite',p_intel),'stealth':('Stealth Suite',p_stealth),'smuggling':('Smuggling Bay',p_smuggling),
-      'booster':('Engine Booster',p_booster),'tender':('Tender Bay',p_tender),'prospector':('Prospector',p_prospector)}
+      'booster':('Engine Booster',p_booster),'tender':('Tender Bay',p_tender),'prospector':('Prospector',p_prospector),'mining':('Mining Bay',p_mining)}
 PODS={k:(nm,_pallet(fn)) for k,(nm,fn) in PODS.items()}
 
 # ------------------------------------------------------------------ shared hull dressing

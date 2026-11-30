@@ -11,8 +11,8 @@
 // The Engine Booster gives +20% speed, +25% afterburner and +15% turn; a Cargo Bay +80 t of hold.
 const CVF={pt:.03,
   rc:{weapons:{plate:4,coil:2,wire:2},payload:{plate:3,coil:2,wire:2},hangar:{plate:6,wire:2,coil:1},tender:{plate:3,wire:3,coil:2},troops:{plate:5,wire:2},
-    cargo:{plate:6},smuggling:{plate:5,coil:2},intel:{wire:4,coil:3},stealth:{coil:4,wire:2,plate:1},booster:{plate:2,coil:3,wire:2},prospector:{wire:3,coil:2,plate:1}},
-  mass:{weapons:2,payload:2,hangar:3,tender:2,troops:3,cargo:2,smuggling:2,intel:1,stealth:1,booster:1,prospector:1},
+    cargo:{plate:6},smuggling:{plate:5,coil:2},intel:{wire:4,coil:3},stealth:{coil:4,wire:2,plate:1},booster:{plate:2,coil:3,wire:2},prospector:{wire:3,coil:2,plate:1},mining:{plate:4,wire:3,coil:2}},
+  mass:{weapons:2,payload:2,hangar:3,tender:2,troops:3,cargo:2,smuggling:2,intel:1,stealth:1,booster:1,prospector:1,mining:2},
   one:new Set(['intel','stealth']),cargo:80};
 for(const[k,n]of CV.mods){const id='cv_'+k;ITEMS[id]={name:n,recipe:{...CVF.rc[k]},col:'#c9b48a',cvm:k};ITEM_ORDER.push(id);CRAFTABLE.push(id)}
 function cvId(k){return'cv_'+k}

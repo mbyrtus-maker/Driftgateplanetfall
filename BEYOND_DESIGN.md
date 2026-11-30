@@ -4422,6 +4422,10 @@ Troop or Weapons Bay. Modules are visible pods on the hull.
 - Tender Bay: repairs and rearms nearby friendly ships from its own stores.
 - Prospector: scans for gas bands (rigs) and extraction sites on planets (user, 29 Nov 2026). Not ruins: finding ruins stays
   the Scout's job (user: "Let's leave that as scout"). Eleven modules in all.
+- Mining Bay (user, 29 Nov 2026, built): four mining drones, racked in the drone bay apart from the Hangar's guard drones.
+  Pick the ore in the console's Mining tab (any, or one of the ores in this system's fields) and Deploy: they fan out to rocks
+  within 6 km, cut the ore with mining lasers (not charges), carry 6 t each home into the hold, and run from hostiles. Recall
+  racks them. Twelve modules in all.
 Crew on foot (user, 29 Nov 2026): the pilot or any gunner has a Leave seat button; they stand up and walk to a console at
 the centre of the craft, where they work the modules that have no seat (Hangar launch and recovery, Tender service, Intel
 and Prospector scans, Stealth, Payload loads, Troop orders). While the pilot is out of the seat the ship holds its course (or
