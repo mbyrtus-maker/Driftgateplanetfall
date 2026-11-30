@@ -23,8 +23,8 @@ async def main():
     print('buildings',await ev("""(()=>{const P=S.player,R=S.stations[P.sector];devLedger(()=>{inv.add(R.stock,'frame',5);inv.add(R.stock,'plate',100);inv.add(R.stock,'coil',20)});const cap0=crewCap(R),h0=R.hMax;const out=[];for(const k of['hangar','defence','yard','forge'])out.push(staBuild(P,R,k));
       P.docked='station';const c=dockCtx();return JSON.stringify({out,lvl:staLvl(R),crew:[cap0,crewCap(R)],hull:[h0,R.hMax],fab:c.fab,forge:c.forge,hulls:c.hulls,sub:c.sub,yard:S.yards[yardKeyOf(R)]})})()"""))
     print('ledger',await ev(LED))
-    print('escort',await ev("""(()=>{const P=S.player,R=S.stations[P.sector];devLedger(()=>{inv.addAll(R.stock,escCost('player'))});const m=capBuild(P,R,'esc');const ev=S.events.find(e=>e.type==='escbuild'&&e.att===yardKeyOf(R));const n0=S.frigates.filter(fMine).length;S.T=ev.until+1;capitalTick();
-      const mine=S.frigates.filter(fMine);return JSON.stringify({msg:m,launched:mine.length-n0,ship:mine.map(t=>t.name+' '+t.cls+' '+t.side+' @'+t.sector),carrier:capBuild(P,R,'car')})})()"""))
+    print('escort',await ev("""(()=>{const P=S.player,R=S.stations[P.sector];devLedger(()=>{inv.addAll(R.stock,escCost('player'))});const pre=capBuild(P,R,'esc');P.decl=P.decl||{T:S.T,test:1};const m=capBuild(P,R,'esc');const ev=S.events.find(e=>e.type==='escbuild'&&e.att===yardKeyOf(R));const n0=S.frigates.filter(fMine).length;S.T=ev.until+1;capitalTick();
+      const mine=S.frigates.filter(fMine);return JSON.stringify({undeclared:pre.slice(0,40),msg:m,launched:mine.length-n0,ship:mine.map(t=>t.name+' '+t.cls+' '+t.side+' @'+t.sector),carrier:capBuild(P,R,'car')})})()"""))
     print('ledger',await ev(LED))
     print('holdings',await ev("(()=>{$('company').hidden=false;coTab='holdings';renderCompany();return $('coBody').innerText.slice(0,300).replace(/\\n/g,' | ')})()"))
     await ev("(()=>{$('company').hidden=true;if(S.player.docked)undock();return 1})()");await pg.wait_for_timeout(20000)
