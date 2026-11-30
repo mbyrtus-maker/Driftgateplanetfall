@@ -273,7 +273,7 @@ function cvBrMesh(P){const fac=S.unb?'pirate':P.faction,K=cvKit(null,fac)||cvFit
 
 // ---- standing up, walking, using a station
 function cvBrEnter(){const P=S.player,p=W.player;if(P.cls!=='corvette'||P.docked||W.dead||!p)return'Walk the bridge of your corvette in flight.';if(W.cvSeat)cvSeatLeave(true);cvConToggle(false);
-  W.cvBr={x:0,z:4.2,yaw:Math.PI,pitch:0,q:{...p.q},vx:p.vx,vy:p.vy,vz:p.vz,keys:{}};cam.snap=true;SFX.clunk();return'You stand up from the helm. W A S D walk, the mouse looks (click to capture it), E uses a station (E at the helm, or '+kb('cvleave')+', takes it again). Esc frees the cursor.'}
+  W.cvBr={x:0,z:4.2,yaw:Math.PI,pitch:0,q:{...p.q},vx:p.vx,vy:p.vy,vz:p.vz,keys:{}};cam.snap=true;SFX.clunk();try{const g=$('gl');if(g&&g.requestPointerLock&&!document.pointerLockElement)g.requestPointerLock()}catch(e){}return'You stand up from the helm. W A S D walk, the mouse looks, E uses a station (E at the helm, or '+kb('cvleave')+', takes it again). Esc frees the cursor.'}
 function cvBrLeave(quiet){const B=W&&W.cvBr;if(!B)return;W.cvBr=null;try{if(document.pointerLockElement)document.exitPointerLock()}catch(e){}cvConToggle(false);cam.snap=true;if(!quiet){SFX.clunk();flash('Back at the helm.')}}
 function cvBrNear(){const B=W.cvBr;if(!B)return null;let best=null,bd=CVBR.use;for(const s of cvBrStations(S.player)){const d=Math.hypot(s.x-B.x,s.z-B.z);if(d<bd){bd=d;best=s}}return best}
 function cvBrUse(){const s=cvBrNear();if(!s)return;if(s.id==='helm'){cvBrLeave();return}if(s.id==='con'){cvConToggle(true);return}
@@ -288,7 +288,9 @@ addEventListener('keydown',ev=>{const B=W&&W.cvBr;if(!B||!running)return;const t
   if(!ev.repeat){if(ev.code==='Escape'){if(cvConOpen())cvConToggle(false)}   /* (user) Esc only frees the cursor: E at the helm, or the leave-seat key, takes the helm */else if(ev.code==='KeyE'){if(cvConOpen())cvConToggle(false);else cvBrUse()}}
   if(!['F11','Tab'].includes(ev.code)){ev.stopImmediatePropagation();ev.preventDefault()}},true);
 addEventListener('keyup',ev=>{const B=W&&W.cvBr;if(B){B.keys[ev.code]=false;ev.stopImmediatePropagation()}},true);
-addEventListener('mousemove',ev=>{const B=W&&W.cvBr;if(!B||cvConOpen())return;const k=.0024;if(document.pointerLockElement){B.yaw-=ev.movementX*k;B.pitch=clamp(B.pitch-ev.movementY*k,-1.2,1.2)}else if(ev.buttons&1){B.yaw-=(ev.movementX||0)*k*1.4;B.pitch=clamp(B.pitch-(ev.movementY||0)*k*1.4,-1.2,1.2)}ev.stopImmediatePropagation()},true);
+// (user) the mouse turns you without holding a button: the cursor is captured as you stand up (and with a click), and even
+// while it is free (after Esc) moving it still turns you
+addEventListener('mousemove',ev=>{const B=W&&W.cvBr;if(!B||cvConOpen())return;const k=.0024;if(document.pointerLockElement){B.yaw-=ev.movementX*k;B.pitch=clamp(B.pitch-ev.movementY*k,-1.2,1.2)}else{B.yaw-=(ev.movementX||0)*k*1.4;B.pitch=clamp(B.pitch-(ev.movementY||0)*k*1.4,-1.2,1.2)}ev.stopImmediatePropagation()},true);
 addEventListener('mousedown',ev=>{const B=W&&W.cvBr;if(!B||cvConOpen())return;const g=$('gl');if(ev.target===g){try{if(!document.pointerLockElement&&g.requestPointerLock)g.requestPointerLock()}catch(e){}ev.stopImmediatePropagation();ev.preventDefault()}},true);
 // each frame: the autopilot holds course; you walk the deck
 {const o=worldUpdate;worldUpdate=function(dt){const r=o.apply(this,arguments);try{const B=W&&W.cvBr,p=W&&W.player;if(B){if(!p||S.player.cls!=='corvette'||S.player.docked||W.dead||!p.alive){cvBrLeave(true);return r}
@@ -306,7 +308,7 @@ function cvBrHide(e){return!!(W&&W.cvBr&&e===W.player)}
 {const o=drawOverlay;drawOverlay=function(){const B0=W&&W.cvBr;try{const h=$('hud');if(h)h.classList.toggle('cvdeck',!!B0)}catch(e){}if(!B0)return o.apply(this,arguments);const r=undefined;try{const B=W.cvBr,p=W.player;if(!p)return r;const c=octx;c.setTransform(DPR,0,0,DPR,0,0);c.clearRect(0,0,VW,VH);const near=cvBrNear();
   c.textAlign='center';for(const s of cvBrStations(S.player)){qRot(p.q,s.x,1.55,s.z,_u);const P2=proj(p.x+_u.x,p.y+_u.y,p.z+_u.z);if(P2.behind)continue;const on=near===s;c.font=`700 ${on?14:12}px "Saira Semi Condensed",sans-serif`;c.fillStyle=on?'#f0b24a':'rgba(220,228,240,.8)';c.fillText(s.name.toUpperCase(),P2.x,P2.y);c.font='500 11px "Saira Semi Condensed",sans-serif';c.fillStyle='rgba(200,210,225,.7)';c.fillText(s.sub,P2.x,P2.y+14)}
   c.fillStyle='rgba(240,240,240,.8)';c.fillRect(VW/2-1.5,VH/2-1.5,3,3);c.font='600 13px "Saira Semi Condensed",sans-serif';c.fillStyle='#f0b24a';
-  c.fillText(near?`E — ${near.id==='helm'?'take the helm':near.id==='con'?'use the module console':near.seat?'sit at the '+near.name:near.name}`:`W A S D walk · mouse looks (click to capture, Esc frees it) · E at the helm or ${kb('cvleave')} takes the helm`,VW/2,VH*.82);
+  c.fillText(near?`E — ${near.id==='helm'?'take the helm':near.id==='con'?'use the module console':near.seat?'sit at the '+near.name:near.name}`:`W A S D walk · the mouse looks (Esc frees the cursor) · E at the helm or ${kb('cvleave')} takes the helm`,VW/2,VH*.82);
   c.font='500 12px "Saira Semi Condensed",sans-serif';c.fillStyle='rgba(207,214,228,.85)';c.fillText(`Autopilot holding course · hull ${Math.round(p.hull/p.st.hull*100)}% · shield ${Math.round(p.shield/(p.st.sCap||1)*100)}%${S.player.cvHold?' · HOLD FIRE':''}`,VW/2,VH*.82+18)}catch(err){}return r}}
 // your helm guns are dark on the deck
 {const o=fire;fire=function(e){if(e&&e.isPlayer&&W&&W.cvBr)return;return o.apply(this,arguments)}}
@@ -327,3 +329,9 @@ function cvBrHide(e){return!!(W&&W.cvBr&&e===W.player)}
 function cvLeaveKey(){const P=S.player;if(!W||P.cls!=='corvette'||P.docked||W.dead)return false;if(W.cvSeat){cvSeatLeave();return true}if(W.cvBr){cvBrLeave();return true}flash(cvBrEnter());return true}
 addEventListener('keydown',ev=>{try{if(ev.repeat||ev.ctrlKey||ev.altKey||ev.metaKey||!running||!S||!W)return;const t=ev.target;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.tagName==='SELECT'||t.isContentEditable))return;
   if(keyOf(ev.code)!=='Minus')return;if(cvLeaveKey()){ev.preventDefault();ev.stopImmediatePropagation()}}catch(e){console.error(e)}},true);
+// the Command panel's quick keys list the corvette's own keys while you fly one
+{const o=hudUpdate;hudUpdate=function(){const r=o.apply(this,arguments);try{const k=$('cKeys'),P=S&&S.player;if(!k)return r;let el=k.querySelector('.cvk');
+  const on=P&&P.cls==='corvette'&&!P.docked;if(!on){if(el)el.remove();return r}const t=`<kbd>${esc(kb('cvleave'))}</kbd>${W&&(W.cvBr||W.cvSeat)?'Back to the helm':'Leave seat'}`;
+  if(!el){el=document.createElement('div');el.className='cvk';k.appendChild(el)}if(el.innerHTML!==t)el.innerHTML=t;
+  for(const[c,id,l]of[['cvk2','cvcon','Corvette console'],['cvk3','cvhold',P.cvHold?'Hold fire: ON':'Hold fire']]){let d=k.querySelector('.'+c);if(!d){d=document.createElement('div');d.className=c;k.appendChild(d)}const h=`<kbd>${esc(kb(id))}</kbd>${l}`;if(d.innerHTML!==h)d.innerHTML=h}}catch(e){}return r}}
+{const o=hudUpdate;hudUpdate=function(){const r=o.apply(this,arguments);try{const P=S&&S.player;if(!(P&&P.cls==='corvette'&&!P.docked)){const k=$('cKeys');if(k)for(const c of['cvk2','cvk3']){const d=k.querySelector('.'+c);if(d)d.remove()}}}catch(e){}return r}}
