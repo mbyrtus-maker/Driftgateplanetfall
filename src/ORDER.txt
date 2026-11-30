@@ -180,6 +180,7 @@ js/16zzzzzy_cvcrew.js
 js/16zzzzzz_cvjobs.js
 js/16zzzzzzb_capright.js
 js/16zzzzzzc_cvberth.js
+js/16zzzzzzd_cvbridge.js
 js/16zzzzt_devgoods.js
 js/17_main.js
 end.html

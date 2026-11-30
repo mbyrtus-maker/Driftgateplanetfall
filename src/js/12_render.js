@@ -628,7 +628,7 @@ function draw3D(){
   for(const w of sec.wrecks||[]){const life=Math.max(0,w.until-S.T),fade=Math.min(1,life/20);if(inView(w.x,w.y,w.z,w.R*1.2)){const m=shipMesh(w.mf,w.cls),k=w.R*(.96+.04*fade);mModel(MM,w.x,w.y,w.z-(1-fade)*40,w.q,k,k,k);drawMesh(m.hull,MM,[.3,.27,.26],ZERO3,fade);if(m.rim)drawMesh(m.rim,MM,[.22,.2,.2],ZERO3,fade)}
     for(const pt of w.pts){if(!inView(pt.x,pt.y,pt.z,20))continue;const core=pt.k==='core',hc=core?mixC([1,.62,.25],[1,.15,.08],Math.min(1,pt.heat)):[1,.78,.42],pul=.6+.4*Math.sin(t*(core?4+pt.heat*14:2.5)+pt.id);qAxis(.3,1,.2,t*.6+pt.id,_qs);qNorm(_qs);mModel(MM,pt.x,pt.y,pt.z,_qs,11,11,11);drawMesh(GEN.crate,MM,[.35,.32,.3]);drawMesh(GEN.crateL,MM,hc,[hc[0]*pul*.8,hc[1]*pul*.8,hc[2]*pul*.8])}}
   for(const c of sec.crates){if(!inView(c.x,c.y,c.z,20))continue;qAxis(.3,1,.2,t*1.1+c.id,_qs);qNorm(_qs);mModel(MM,c.x,c.y,c.z,_qs,16,16,16);drawMesh(GEN.crate,MM);drawMesh(GEN.crateL,MM,c.derelict?rgb(PLAYER_COL):[.9,.88,.8])}
-  const hideP=cam.mode==='cockpit'||S.player.docked||W.dead;
+  const hideP=cam.mode==='cockpit'||S.player.docked||W.dead||!!W.cvBr;
   if(W.bridge){const F=W.bridge.f,O=bridgeOrigin(F);mModel(MM,O.x,O.y,O.z,F.q,1,1,1);qRot(F.q,.22,1,.3,_u);const l=hyp(_u.x,_u.y,_u.z);G.uniform3f(PM.u.uL,_u.x/l,_u.y/l,_u.z/l);G.uniform3fv(PM.u.uSun,BR_SUN);G.uniform3fv(PM.u.uAmb,BR_AMB);drawMesh(bridgeMesh(F.fac),MM);useMesh()}
   for(const e of W.ents){if(e.type!=='ship'||!e.alive)continue;if(e.isPlayer&&hideP)continue;if(W.bridge&&e===W.bridge.f&&!mdlHas(e.fac==='brood'?BROOD_MDL[e.cls]:e.cls))continue;const sc=e.st.radius*1.25;if(!inView(e.x,e.y,e.z,sc*2))continue;const fac=meshFac(e),m=shipMesh(fac,e.role==='limpet'?'limpet':e.cls,e);
     mModel(MM,e.x,e.y,e.z,e.q,sc,sc,sc);const hurt=W.t-e.lastHit<.08;drawMesh(m.hull,MM,ONE3,hurt?[.35,.25,.15]:ZERO3);drawMesh(m.rim,MM);
@@ -637,7 +637,7 @@ function draw3D(){
   drawBerthed();
   G.enable(G.BLEND);G.blendFunc(G.ONE,G.ONE);G.depthMask(false);useMesh();
   // ship shield bubbles: flash on hit, burst outward when they collapse, pulse when they come back
-  for(const e of W.ents){if(e.type!=='ship'||!e.alive)continue;if(e.isPlayer&&(S.player.docked||W.dead||cam.mode==='cockpit'))continue;if(W.bridge&&e===W.bridge.f)continue;const R=e.st.radius*1.25*1.5;
+  for(const e of W.ents){if(e.type!=='ship'||!e.alive)continue;if(e.isPlayer&&(S.player.docked||W.dead||cam.mode==='cockpit'||W.cvBr))continue;if(W.bridge&&e===W.bridge.f)continue;const R=e.st.radius*1.25*1.5;
     const ha=W.t-(e.shHitT===undefined?-9:e.shHitT),ba=W.t-(e.shBreakT===undefined?-9:e.shBreakT),ua=W.t-(e.shUpT===undefined?-9:e.shUpT);
     if(ba<.7){const k=ba/.7,s=R*(1+k*1.6);mModel(MM,e.x,e.y,e.z,e.q,s,s*.7,s*1.1);drawMesh(GEN.shield,MM,[.6,.85,1],ZERO3,.3*(1-k))}
     if(ua<.6){mModel(MM,e.x,e.y,e.z,e.q,R,R*.7,R*1.1);drawMesh(GEN.shield,MM,[.45,.75,1],ZERO3,.12*(1-ua/.6))}}
