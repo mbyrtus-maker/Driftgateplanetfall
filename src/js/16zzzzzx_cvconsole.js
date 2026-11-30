@@ -9,7 +9,7 @@
 //    (bought at any dock: credits to that dock's owner). Free between players.
 //  - Troop Bay: three companies. Bring a hostile capital ship's shields down and its hull under 30% within 700 m and the AI
 //    lands them, a company every 10 s: two that get aboard take it, up to your capital limits (1 carrier, 2 destroyers, 3
-//    escorts). Companies lost in landings are replaced at docks. The Brood's living ships can't be boarded.
+//    escorts). Companies come aboard at colonies (since 29 Nov 2026; they were replaced free at docks). The Brood's living ships can't be boarded.
 //  - Intel Suite: radar that shows stealthed ships within 3 km and finds Lairs; it reads the markets of every station and
 //    depot in the system; it is a reusable claim marker (an 8 s hold in an outpost's ring, then 2 minutes to reset) for your
 //    sworn power, else your declared faction, else the corvette line's power; two recon drones (one jump, about 90 s on
@@ -64,7 +64,7 @@ function cvCapRoom(t){const kind=isEsc(t)?'esc':isCar(t)?'car':'dst',cap=kind===
 function cvBoardable(e,o){return!!o&&o.alive&&o.tok&&o.side!=='brood'&&hostE(e.side,o)&&o.shield<=(o.st.sCap||1)*.05&&o.hull<o.st.hull*CVI.tro.frac&&d3(o,e)<CVI.tro.R}
 function cvTroops(e,dt){if(!e.isPlayer)return;const P=S.player;if(!cvHas(P,'troops')||P.docked||W.dead)return;if(P.troops==null)P.troops=cvTroopMax(P);const T=W.tgt&&W.tgt.kind==='ship'?W.tgt.ref:null;
   W.cvB=W.cvB||{t:0};const B=W.cvB;if(!cvBoardable(e,T)){B.t=0;B.tgt=null;return}if(B.tgt!==T){B.tgt=T;B.t=0;B.n=T.cvBoard||0}
-  if(!(P.troops>0)){if(W.t-(B.msg||-9)>8){B.msg=W.t;flash('No companies left aboard: they are replaced at docks.',true)}return}
+  if(!(P.troops>0)){if(W.t-(B.msg||-9)>8){B.msg=W.t;flash('No companies left aboard: take more on at a colony (your own, or one of the power you are sworn to).',true)}return}
   const why=cvCapRoom(T.tok);if(why){if(W.t-(B.msg||-9)>8){B.msg=W.t;flash(`Troops stand down: ${why}`,true)}return}
   if(B.t===0)flash(`Troops away: landing on ${shipLabel(T)}.`);B.t+=dt;if(B.t<CVI.tro.land)return;B.t=1e-6;P.troops--;
   if(Math.random()<CVI.tro.ok){T.cvBoard=(T.cvBoard||0)+1;feed(`A company is aboard ${shipLabel(T)} (${T.cvBoard} of ${CVI.tro.need}).`,'good');if(T.cvBoard>=CVI.tro.need)cvCapture(T)}else feed(`A company was lost landing on ${shipLabel(T)}.`,'bad')}

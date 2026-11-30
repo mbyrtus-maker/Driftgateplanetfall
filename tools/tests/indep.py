@@ -34,7 +34,7 @@ async def main():
       for(let i=0;i<720;i++){S.T+=10;strategicTick();updateEvents()}const L=indAll();
       return JSON.stringify({bad:bad.slice(0,4),nbad:bad.length,sys:L.filter(I=>I.tiers&&Object.values(I.tiers).some(v=>v>1)).length,full:L.filter(I=>{const w=indWants(I);let need=0,have=0;for(const k in w){need+=w[k];have+=Math.min(w[k],Object.keys(I.kit).filter(id=>ITEMS[id].part===k).reduce((a,id)=>a+I.kit[id],0))}return need&&have>=need}).length,purses:L.map(I=>indPurse(I))})})()"""))
     chk('independents buy goods and parts only at freeports',r['nbad']==0,r)
-    pur=sorted(r['purses']);chk('they spend what they earn (median purse under 3,000 cr)',pur[len(pur)//2]<3000,r)
+    pur=sorted(r['purses']);chk('they spend what they earn (median purse under 4,000 cr: they fly the jobs one-off contractors used to)',pur[len(pur)//2]<4000,r)
     r=json.loads(await ev("""(()=>{const I=indAll().find(x=>x.st==='dock'&&x.role==='hauler')||indAll().find(x=>x.st==='dock');if(!I)return '{}';const R=S.stations[I.port];I.sector=I.port;I.rp=Math.max(I.rp||0,700);transfer('neutral',indW(I),20000);
       const mk=mkStock(R);devLedger(()=>{for(const k of ['plate','wire','coil'])if((mk[k]||0)<20)inv.add(mk,k,20)});const t0=JSON.stringify(indTiers(I)),k0=Object.values(I.kit).reduce((a,b)=>a+b,0);for(let i=0;i<4;i++)indShop(I,R);
       return JSON.stringify({up:JSON.stringify(I.tiers)!==t0,parts:Object.values(I.kit).reduce((a,b)=>a+b,0)-k0,want:indWants(I),tiers:I.tiers})})()"""))
@@ -64,7 +64,7 @@ async def main():
     chk('shot down live: down, kit lost, no standing lost',r['st']=='down' and r['kit']==0 and r['stand'],r)
     chk('killed by you counts as a named pilot',r['cause']=='named',r)
     chk('ledger after the loss (hold and kit as salvage)',(await ev(LED))=='exact',await ev(LED))
-    r=json.loads(await ev("""(()=>{const I=indById(window._L);if(I)transfer('neutral',indW(I),2000);const b0=I&&I.back;let n=0,seen=0,err=null,on=[];{const o=indTick;indTick=function(){n++;on.push(indOn()+':'+!!S.econ);try{return o.apply(this,arguments)}catch(e){err=String(e.stack).slice(0,300);throw e}}}{const o=indBack;indBack=function(J){if(J===I)seen++;return o.apply(this,arguments)}}for(let i=0;i<40;i++){S.T+=10;strategicTick()}return JSON.stringify(I?{n,seen,err,on:on.slice(0,2),inList:indAll().includes(I),st:I.st,pt:I.pt,nem:I.nem,cls:I.cls,role:I.role,sector:I.sector,port:I.port,b0,T:S.T}:{gone:1})})()"""))
+    r=json.loads(await ev("""(()=>{const I=indById(window._L);if(I){transfer('neutral',indW(I),2000);devLedger(()=>{const Y=spYard(S.stations[I.port]);if(Y)inv.addAll(Y,{plate:12,wire:8,coil:2})})}const b0=I&&I.back;let n=0,seen=0,err=null,on=[];{const o=indTick;indTick=function(){n++;on.push(indOn()+':'+!!S.econ);try{return o.apply(this,arguments)}catch(e){err=String(e.stack).slice(0,300);throw e}}}{const o=indBack;indBack=function(J){if(J===I)seen++;return o.apply(this,arguments)}}for(let i=0;i<40;i++){S.T+=10;strategicTick()}return JSON.stringify(I?{n,seen,err,on:on.slice(0,2),inList:indAll().includes(I),st:I.st,pt:I.pt,nem:I.nem,cls:I.cls,role:I.role,sector:I.sector,port:I.port,b0,T:S.T}:{gone:1})})()"""))
     chk('back at its freeport after 5 minutes with a death trait (you killed it: Vengeful if it fights, else Haunted)',r.get('gone') or (r['st']!='down' and r['pt']==('Vengeful' if r['role']=='fighter' else 'Haunted') and r['nem']=='me'),r)
     chk('ledger after its return',(await ev(LED))=='exact',await ev(LED))
     # death traits by cause

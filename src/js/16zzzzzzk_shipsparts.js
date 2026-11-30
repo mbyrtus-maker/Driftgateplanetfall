@@ -17,7 +17,7 @@
 //          pay its price; the starter hulls have materials now too (and an AI price of 1.5x their materials' value; the
 //          player's starters stay free, player ships are bought with credits). A hull traded in goes back to the yard's store;
 //          a hull shot down falls as debris where it died. No materials at the yard: no hull (a newcomer waits, a pilot
-//          who lost its ship retires). The hulls in service are on the ledger ("AI hulls in service").
+//          who lost its ship waits at its freeport, checking every 5 minutes, and retires after 3 hours). The hulls in service are on the ledger ("AI hulls in service").
 const SP={slotsFighter:2,slotsFreight:1,buyMax:8,markup:2.5,start:25000,purse:6000};
 for(const k of['interceptor','skiff','courier'])if(!HULL_COST[k]||!Object.keys(HULL_COST[k]).length)HULL_COST[k]=k==='skiff'?{plate:6,wire:3,coil:1}:{plate:6,wire:4,coil:1};
 CE.markup=SP.markup;CE.start=SP.start;if(typeof AIP==='object')AIP.max=SP.purse;
@@ -41,7 +41,7 @@ function spFitted(f){return Object.values((S.corpFit||{})[f]||{}).reduce((a,b)=>
 {const o=indDown;indDown=function(I,cause,sid){const s=S.sectors[sid]||S.sectors[I.sector];if(I.hullMat){if(s)toDebris(s,I.hullMat);else inv.addAll(indStore(I),I.hullMat);I.hullMat={}}return o.apply(this,arguments)}}
 {const o=indRetire;indRetire=function(I){if(I.hullMat&&Object.keys(I.hullMat).length)inv.addAll(indStore(I),I.hullMat);I.hullMat={};return o.apply(this,arguments)}}
 {const o=indBack;indBack=function(I){const R=S.stations[I.port],lost=I.lost||I.cls,first=(IND.line[I.role]||[])[0],st=spYard(R);
-  const canLost=st&&haveIn(spMat(lost),[st]),canFirst=st&&haveIn(spMat(first),[st]);if(!canLost&&!canFirst){indRetire(I);return}
+  const canLost=st&&haveIn(spMat(lost),[st]),canFirst=st&&haveIn(spMat(first),[st]);if(!canLost&&!canFirst){if(R&&S.T-(I.downT||(I.downT=S.T))<3*3600){I.back=S.T+300;return}indRetire(I);return}I.downT=0;
   if(!canLost&&START_HULLS.includes(lost)===false){I.lost=first}
   const r=o.apply(this,arguments);if(I.cls&&R&&I.st==='dock'&&indAll().includes(I)&&indAlive(I)&&!(I.hullMat&&Object.keys(I.hullMat).length)){if(START_HULLS.includes(I.cls)){const p=spAiPrice(I.cls);if(indPurse(I)<p||!spBuild(I,R,I.cls)){indRetire(I);return r}transfer(indW(I),'neutral',p)}else if(!spBuild(I,R,I.cls)){indRetire(I);return r}}return r}}
 // ---- the ledger: AI hulls in service
@@ -55,3 +55,33 @@ function spFitted(f){return Object.values((S.corpFit||{})[f]||{}).reduce((a,b)=>
 // the Compact capitalises the freeports' makers (25,000 cr each now) and stakes the independents: it starts with 350,000 cr
 // (was 150,000)
 {const o=neutralInit;neutralInit=function(){const r=o.apply(this,arguments);S.econ.treasury.neutral=(S.econ.treasury.neutral||0)+200000;return r}}
+// ---- the powers' merchant and logistics hulls (user, 29 Nov 2026: "2 yes all of them"). Every other power ship is already
+// built from a kit taken from its stores (loadout: garrisons, patrols, raids, offensives, miners; capitals from their load).
+// A merchant's freighter or bulker now is too: setting off, it takes its hull's materials (HULL_COST) from its power's stores
+// (S.econ.fleet, then S.econ.stock); with none there, the run is called off and its cargo goes back where it came from.
+// Arrived, the hull goes back into the power's stores; shot down or caught by raiders, it falls as salvage where it was.
+// Hulls under way are on the ledger (S.trHull, "AI hulls in service").
+function spTrSrcs(f){return[S.econ.fleet[f],S.econ.stock[f]].filter(Boolean)}
+function spTrCheck(){S.trHull=S.trHull||{};const live=new Set();
+  for(const t of(S.traders||[]).slice()){if(!t||!FAC_IDS.includes(t.side)||t.own)continue;live.add(String(t.id));if(S.trHull[t.id])continue;
+    const cls=HULL_COST[t.cls]?t.cls:'freighter',m=HULL_COST[cls]||{};
+    if(takeFrom(m,spTrSrcs(t.side))){S.trHull[t.id]={f:t.side,kit:{...m},sid:t.sector}}
+    else{S.traders=S.traders.filter(x=>x!==t);const A=S.stations[t.from];const back=A&&A.owner===t.side?(()=>{try{return mkStock(A)}catch(e){return null}})():null;inv.addAll(back||S.econ.stock[t.side]||(S.econ.stock[t.side]={}),t.load||{});t.load={}}}
+  for(const id in S.trHull){const H=S.trHull[id],t=(S.traders||[]).find(x=>String(x.id)===id);if(t){H.sid=t.sector;continue}
+    if(H.home)inv.addAll(S.econ.stock[H.f]||(S.econ.stock[H.f]={}),H.kit);else{const s=S.sectors[H.sid];if(s)toDebris(s,H.kit);else inv.addAll(S.econ.stock[H.f]||(S.econ.stock[H.f]={}),H.kit)}delete S.trHull[id]}}
+{const o=traderArrive;traderArrive=function(t){try{const H=S.trHull&&S.trHull[t.id];if(H)H.home=1}catch(e){}return o.apply(this,arguments)}}
+{const o=strategicTick;strategicTick=function(){const r=o.apply(this,arguments);try{if(!NET.cl&&S&&!S.training)spTrCheck()}catch(e){console.error(e)}return r}}
+{const o=ledger;ledger=function(){const r=o.apply(this,arguments);try{const L=r.L['AI hulls in service']||(r.L['AI hulls in service']=rawZ());for(const id in S.trHull||{})invVec(S.trHull[id].kit,L);const v=rawZ();for(const id in S.trHull||{})invVec(S.trHull[id].kit,v);for(const e of RAWS)r.tot[e]+=v[e]}catch(e){}return r}}
+// ---- no one-off contractors (user, 29 Nov 2026: "the one off contractor should be an actual pilot with an actual hull"): a
+// posted job no free independent can take brings a new independent out of the nearest freeport that can build its hull (a
+// real pilot with a purse and a hull from the yard's materials); if none can, the job waits (2 minutes) instead of going to
+// a Compact contractor or a power's pilot with no ship behind it.
+function spPortsNear(sid){return FREEPORTS.map(F=>F.sid).filter(id=>isFreeF(S.stations[id])).sort((a,b)=>indHops(sid,a)-indHops(sid,b))}
+{const o=pjTick;pjTick=function(){try{if(indOn()&&!S.unb&&!NET.cl)for(const j of pjList()){if(j.state!=='open'||S.T<j.claimAt)continue;const R=S.stations[j.sid];if(!R||R.owner!=='player')continue;
+      if(indTake(j))continue;const role=indRoleOfJob(j.kind);let I=null;for(const sid of spPortsNear(R.sid)){if(indHops(sid,R.sid)>8)break;I=indNew(sid,role);if(I)break}
+      if(!I)j.claimAt=S.T+120}}catch(e){console.error(e)}return o.apply(this,arguments)}}
+// ---- troops come from colonies (user, 29 Nov 2026: "6 yes"): a corvette's Troop Bay no longer fills itself at every dock or
+// on first launch. Companies come aboard at a colony like any troop carrier's: your own colony's spaceport (Load), or a
+// power's colony that sells to pilots sworn to it (Buy). Colonies raise them from their population (pwTroopTick).
+{const o=refreshPlayerStats;refreshPlayerStats=function(){const P=S&&S.player,b=P?P.troops:null;const r=o.apply(this,arguments);try{if(P&&P.cls==='corvette'&&P.docked!=='col'&&(P.troops||0)>(b||0))P.troops=b||0}catch(e){}return r}}
+{const o=cvTroops;cvTroops=function(e){try{const P=S.player;if(e&&e.isPlayer&&P&&P.troops==null)P.troops=0}catch(err){}return o.apply(this,arguments)}}
