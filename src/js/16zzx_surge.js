@@ -13,7 +13,9 @@
 // The Bloom eats the salvage it counts: debris in and next to Brood space feeds a surge mass the wave is grown from.
 // The galaxy map shows the gauge ("The Bloom stirs").
 let STRAT_SURGE_SKIP=false;
-const SURGE={feed:.03,cap:{fe:500,cu:300,ir:200,xc:40},bar:60000,shrink:.2,drain:.1,near:2,gap:1800,warn:120,k:2.2,max:30,min:8,hold:1.25};
+// 30 Nov 2026: surges cut (bar 60,000 -> 300,000, wave 2.2x -> 1.4x an ordinary offensive) with grazing (16s_declare.js BR0):
+// the Brood had climbed to about 40% of galaxies; now 17%
+const SURGE={feed:.03,cap:{fe:500,cu:300,ir:200,xc:40},bar:300000,shrink:.2,drain:.1,near:2,gap:1800,warn:120,k:1.4,max:30,min:8,hold:1.25};
 function surgeOf(){const g=S.surge=S.surge||{m:0,bar:SURGE.bar,k:1,last:-1e9,at:{}};g.store=g.store||{};return g}
 function surgeBar(){const g=surgeOf(),n=controlCounts().brood||0;return g.bar*g.k/(1+SURGE.shrink*n)}
 function surgeNear(sid){if(!sid||broodHeld(sid))return 0;return NEIGH[sid].some(n=>broodHeld(n))?SURGE.near:1}
@@ -71,3 +73,5 @@ function surgeSeed(ev){const g=surgeOf(),f='brood',sid=ev.sector;if(!canBuildIn(
     if(ev.target){const O=S.outposts[ev.target];if(O&&O.owner==='brood'){const n=surgeGarrison('O.'+ev.target,O.sector,ev.force,ev.tier||1);if(n)allFeed(`☣ The Brood has dug in at ${O.name}: ${n} surge ships hold it.`,'bad')}}
     else if(ev.st&&!S.stations[ev.st])surgeSeed(ev)}}catch(e){console.error(e)}return o.apply(this,arguments)}}
 {const o=finishBuild;finishBuild=function(ev){try{if(ev&&ev.surgeDig&&ev.stage!=='done'){const R=S.stations[ev.sector];if(R&&R.owner==='brood')surgeGarrison('S.'+ev.sector,ev.sector,ev.force,ev.tier||1)}}catch(e){console.error(e)}return o.apply(this,arguments)}}
+// saves from before 30 Nov 2026 carry the old bar (60,000 and its raises): scale it up once to the new one
+{const o=migrate;migrate=function(){const r=o.apply(this,arguments);try{if(S&&!S.surgeV2){S.surgeV2=1;if(S.surge)S.surge.bar=Math.round((S.surge.bar||60000)*SURGE.bar/60000)}}catch(e){}return r}}

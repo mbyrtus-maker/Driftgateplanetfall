@@ -4638,3 +4638,10 @@ both of those are not enough." Black-market funding: "The buyer pays."
   ~330–640k at hour 8; 1 black-market corvette paid in full (buyers ~310–365k). 4 smugglers drain the buyers in ~4 h
   (34% unpaid), which is the market running dry, not a bug. Corporations fall from 96k to ~10–35k in the first two hours
   in every scenario, pilots or not, and hold there: they live on their trade and aren't touched by pilot pay.
+
+## Brood retune and galaxy outcomes (30 Nov 2026)
+The economy changes of 29 Nov had lifted the Brood from about 13% of galaxies to about 40%: two bugs (a cancelled merchant
+run teleported its cargo to its power; worn parts fed the Brood's surge), then a stalemate (dearer parts and hulls leave the
+independents less productive, so no power breaks away). User: "we overtuned the brood. Reduce grazing and surges until they
+are down to at least 20%." Grazing 0.35x (BR0.brGraze), surge bar 60,000 -> 300,000, surge wave 2.2x -> 1.4x. 100 galaxies
+(tools/fastsim_diag.py): Varkesh 38%, Halcyon 24%, Ostrova 23%, Brood 15%; median win 7.2 h, 90% within 19.8 h, none undecided.

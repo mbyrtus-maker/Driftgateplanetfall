@@ -42,7 +42,9 @@ function propAnswer(P,id,yes){const x=(P.props||[]).find(y=>String(y.id)===Strin
 // base intervals retuned 7 Nov 2026 when the ramp was turned the right way round, with grazing at 3.2 (quick looks, 120
 // galaxies: .13/.3 gave the Brood 23%, .15/.35 22%, .16/.38 20%): at the Bloom alone an offensive every 49 to 77 s and a
 // Seeder every 4.5 to 7 minutes, at twelve systems every 13 to 21 s and 1.2 to 1.9 minutes
-const BR0={brBuild:.38,brOff:.16,brGraze:BAL.brGraze,hiveRegrow:BAL.hiveRegrow,brLevT:BAL.brLevT};
+// grazing cut to 0.35x on 30 Nov 2026 (user: "we overtuned the brood. Reduce grazing and surges until they are down to at least
+// 20%"): with surges cut too (16zzx_surge.js), the Brood won 17% of 100 galaxies, median galaxy 7.2 hours (fastsim_diag.py)
+const BR0={brBuild:.38,brOff:.16,brGraze:BAL.brGraze*.35,hiveRegrow:BAL.hiveRegrow,brLevT:BAL.brLevT};
 function broodK(n){const T=DECL.brood;if(n<=T[0][0])return T[0][1];for(let i=1;i<T.length;i++)if(n<=T[i][0]){const[a,ka]=T[i-1],[b,kb]=T[i];return ka+(kb-ka)*(n-a)/(b-a)}return T[T.length-1][1]}
 function broodRamp(){const n=controlCounts().brood||0,k=broodK(n);S.broodK=k;BAL.brBuild=BR0.brBuild/k;BAL.brOff=BR0.brOff/k;BAL.brGraze=BR0.brGraze*k;BAL.hiveRegrow=BR0.hiveRegrow/k;BAL.brLevT=n>=DECL.hiveAt?Math.min(BR0.brLevT,S.T):1e12}
 {const o=strategicTick;strategicTick=function(){try{if(!S.training&&!S.unb)broodRamp()}catch(err){}const r=o.apply(this,arguments);try{if(!NET.cl&&!S.training)declTick()}catch(err){console.error(err)}return r}}
