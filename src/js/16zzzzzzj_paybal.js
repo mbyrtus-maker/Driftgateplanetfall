@@ -93,3 +93,19 @@ function bmFit(x,P){const R=S.stations[x.from],st=R?mkStock(R):{},p=W&&W.player,
 {const o=jobsList;jobsList=function(c,P,srcs){const out=o.apply(this,arguments);try{for(const j of out){if(!String(j.id).startsWith('bmr:'))continue;const x=(S.bm||[]).find(y=>'bmr:'+y.id===j.id);if(!x)continue;const F=bmFit(x,P);
     j.title=`Black-market run: ${F.n} ${esc(ITEMS[x.item].name)} into ${esc(S.stations[x.to].name)}`;j.payN=F.pay;j.pay=`${fmt(F.pay)} cr`;j.sub+=` · sized to your hold (${F.t} t)`}}catch(e){console.error(e)}return out}}
 {const o=dockAction;dockAction=function(act,arg){if(act==='bmtake'&&S&&S.player&&!S.player.run){const x=(S.bm||[]).find(y=>String(y.id)===String(arg)&&!y.taken);if(x&&S.stations[x.to]&&S.player.sector===x.from){const F=bmFit(x,S.player);x.n=F.n;x.pay=F.pay}}return o.apply(this,arguments)}}
+// ---- where the money comes from (user, 29 Nov 2026): "Planet colonies earn powers incomes. Fees, upkeeps, pricier ships also
+// feed treasuries. Increase starting treasuries if both of those are not enough." The galaxy's credits were conserved (about
+// 920k in all); pilots paid at these rates drained the treasuries within hours (tools/income/cashflow.py). Now a colony's tax
+// is new money (coMint), CO.tax a thousand people an hour (a Town about 18k cr an hour, a City 60k, a Metropolis 170k); powers start with 500k (was 250k), paid to
+// its owner (you, for your own colonies); the ledger counts it as minted (S.ledger0.credits rises with it, so it stays exact).
+CO.tax=1200;
+function coMint(c,n){n=Math.floor(n*(typeof CO_MINT_K==='number'?CO_MINT_K:1));if(n<=0)return 0;if(c.owner==='player')S.player.credits+=n;else S.econ.treasury[c.owner]=(S.econ.treasury[c.owner]||0)+n;c.paid=(c.paid||0)+n;if(S.ledger0)S.ledger0.credits+=n;S.minted=(S.minted||0)+n;return n}
+// pricier ships feed the treasuries back: hulls cost 2.5 times what they did, the corvette 50,000 cr
+const HULL_K=2.5;HULL_PRICE_SET.corvette=CV.price=50000;
+{const o=hullPrice;hullPrice=function(k){const p=o.apply(this,arguments);return k==='corvette'||!p?p:Math.round(p*HULL_K/100)*100}}
+// black-market pay: the buyer pays (user: "The buyer pays"): the destination power's quiet buyers pay for the run, and the
+// fixer's Compact takes a tenth on top from them
+const BM_CUT=.1;
+function bmPayBy(f,amt){const got=transfer(f,'player',amt);if(got>0)transfer(f,'neutral',Math.round(got*BM_CUT));return got}
+// every game, new or saved, gets the extra 250k once (the start value in 02_state stays 250k)
+{const o=migrate;migrate=function(){const r=o.apply(this,arguments);try{if(S&&!S.payV&&!S.training){S.payV=1;for(const f of FAC_IDS)S.econ.treasury[f]=(S.econ.treasury[f]||0)+250000;const l=ledger();S.ledger0={tot:l.tot,credits:l.credits}}}catch(e){}return r}}

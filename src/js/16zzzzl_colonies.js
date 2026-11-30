@@ -75,7 +75,7 @@ function coTick(c){const h=coH(),st=c.store,ty=PLANETS[c.sid].type;let short=0;
   if(c.stage<3&&c.pop>=CO.floor[c.stage+1]*.999&&c.okT>=CO.up){c.stage++;c.okT=0;c.lowT=0;coNews(c,`${c.name} on ${PLANETS[c.sid].name} has grown into a ${coStage(c)} (${coPop(c)} people).`,'good')}
   if(c.pop<CO.floor[c.stage]&&c.stage>0){c.lowT+=10;if(c.lowT>=CO.down){c.stage--;c.lowT=0;coNews(c,`${c.name} on ${PLANETS[c.sid].name} has shrunk to a ${coStage(c)}: short of supplies too long.`,'bad')}}else c.lowT=0;
   // tax, through the Compact's trade with the colony (zero-sum: from the Compact's treasury)
-  c.tax+=CO.tax*c.pop*h*(1-c.unrest);const n=Math.floor(c.tax);if(n>0){const T=S.econ.treasury,pay=Math.min(n,T.neutral||0);if(pay>0){T.neutral-=pay;if(c.owner==='player')S.player.credits+=pay;else T[c.owner]=(T[c.owner]||0)+pay;c.paid=(c.paid||0)+pay}c.tax-=n}}
+  c.tax+=CO.tax*c.pop*h*(1-c.unrest);const n=Math.floor(c.tax);if(n>0){coMint(c,n);c.tax-=n}}
 function coNews(c,msg,kind){if(c.owner==='player'||S.player.sector===c.sid||covered(c.sid))feed(msg,c.owner==='player'?kind:'info')}
 // ---- supply and output by convoy
 function coWant(c,hrs,src){const load={};for(const k of coNeeds(c)){const need=Math.ceil(coRate(c,k)*hrs)-(c.store[k]||0);if(need<=0)continue;const n=Math.min(need,Math.max(0,(src[k]||0)-(c.owner==='player'?0:8)));if(n>0)load[k]=n}return load}

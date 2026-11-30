@@ -129,7 +129,7 @@ try{const A=ACTS.find(a=>a.n===4);if(A&&!A.steps.some(s=>s[0]==='iv_corv'))A.ste
 // single pilot can earn." A Black-market contract (freeports only): two or three Smuggling runs, each a fixer's goods loaded
 // at a freeport (as much as the store holds and your hold takes) and carried into a power's station. A leg rides as a normal
 // black-market run (P.run): customs scans can find it (a Smuggling Bay hides it from most), and caught, it's lost and the
-// contract's bonus with it. Paid by the fixers on delivery: CVJ.pay.smug a jump over the chance of getting through (Light,
+// contract's bonus with it. Paid on delivery by the power whose station buys the goods (the fixer's Compact takes a tenth on top): CVJ.pay.smug a jump over the chance of getting through (Light,
 // Heavy, Severe heat): with the completion bonus about 170k cr an hour expected, above a Heavy Hauler's black-market runs.
 function cvSmugLeg(c,P,slot,i){const fps=Object.keys(S.stations).filter(s=>{const R=S.stations[s];return R&&R.owner==='neutral'&&mkStock(R)&&HOP[P.sector]&&HOP[P.sector][s]!=null&&HOP[P.sector][s]<=3});if(!fps.length)return null;
   const r=prHash(P.sector+':smug:'+slot+':'+i)>>>0,from=i===0&&fps.includes(P.sector)?P.sector:fps[r%fps.length],st=mkStock(S.stations[from]);
@@ -144,7 +144,7 @@ function cvSmugLoad(){const P=S.player,J=cvJ(P);if(!J||P.run||P.docked!=='statio
   feed(`Smuggling run: ${n} ${ITEMS[s.item].name} loaded. Into ${S.stations[s.to].name}: ${s.rating} heat with ${FACTIONS[s.f2].short} if caught.`,'info')}
 // delivered: the goods go into the station's market, the leg is paid; a leg whose run was seized is lost
 {const o=openDock;openDock=function(){try{const P=S.player,R=P&&P.run,J=cvJ(P);if(R&&R.cvj&&J&&!NET.cl&&P.docked==='station'&&P.sector===R.to){const s=R.cvjid===J.id?J.steps[R.cvi]:null;const st=mkStock(S.stations[R.to]),n=inv.take(P.cargo,R.item,R.n);inv.add(st,R.item,n);P.run=null;
-    if(s){s.pay=Math.round(s.pay*n/Math.max(1,s.n));J.f='neutral';cvStepDone(P,s,`${n} ${ITEMS[R.item].name} into ${S.stations[R.to].name}`)}}cvSmugLoad()}catch(e){console.error(e)}return o.apply(this,arguments)}}
+    if(s){s.pay=Math.round(s.pay*n/Math.max(1,s.n));J.f=s.f2;const c0=P.credits;cvStepDone(P,s,`${n} ${ITEMS[R.item].name} into ${S.stations[R.to].name}`);const got=P.credits-c0;if(got>0&&typeof BM_CUT==='number')transfer(s.f2,'neutral',Math.round(got*BM_CUT))}}cvSmugLoad()}catch(e){console.error(e)}return o.apply(this,arguments)}}
 {const o=cvJobTick;cvJobTick=function(){const r=o.apply(this,arguments);try{const P=S.player,J=cvJ(P);if(!J)return r;for(const s of J.steps)if(s.k==='smug'&&!s.done){if(s.loaded&&!(P.run&&P.run.cvj&&P.run.cvjid===J.id&&P.run.cvi===J.steps.indexOf(s))){s.done=1;s.lost=1;s.prog='seized: lost';J.lost=1;feed('Smuggling run lost: the contract pays nothing for it, and no bonus.','bad')}else s.prog=s.loaded?`aboard: dock at ${S.stations[s.to].name}`:`load at ${S.stations[s.from].name}`}
   if(J.steps.every(x=>x.done)&&J.lost){P.cvj=null;feed(`${J.title} over: the finished legs stay paid.`,'info')}}catch(e){console.error(e)}return r}}
 // no completion bonus when a leg was lost

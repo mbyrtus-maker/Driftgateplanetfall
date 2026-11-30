@@ -27,7 +27,7 @@ function roleSet(c,r,slot){if(!roleOK(c).includes(r))return'That world can\'t ta
 {const o=coRate;coRate=function(c,k){const v=o.apply(this,arguments);try{if(k==='food'&&c){let cut=0;for(const F of S.cols||[]){if(F.owner!==c.owner||!roleHas(F,'farm'))continue;if(F===c||roleNear(c.sid,F)&&(HOP[F.sid][c.sid]||0)<=1)cut=Math.max(cut,ROLE.foodCut[roleLv(F)])}return v*(1-cut)}}catch(e){}return v}}
 {const o=coTick;coTick=function(c){const r=o.apply(this,arguments);try{const h=coH(),st=c.store;
   if(roleHas(c,'farm')){const B=S.bio&&S.bio[c.sid],x=roleK(c,'farm')-1;if(B&&x>0){c.acc.farmX=(c.acc.farmX||0)+CO.farm*Math.min(c.pop,40)*h*x*Math.max(0,1-(c.unrest||0)*.5);while(c.acc.farmX>=1&&B.amt>=3){B.amt-=3;inv.add(st,'food',1);c.acc.farmX-=1}if(c.acc.farmX>=1)c.acc.farmX=1}}
-  if(roleHas(c,'trade')&&(c.unrest||0)<.75){const x=roleK(c,'trade')-1;c.taxX=(c.taxX||0)+CO.tax*c.pop*h*x;const n=Math.floor(c.taxX);if(n>0){const T=S.econ.treasury,pay=Math.min(n,T.neutral||0);if(pay>0&&c.owner!=='neutral'){T.neutral-=pay;if(c.owner==='player')S.player.credits+=pay;else T[c.owner]=(T[c.owner]||0)+pay;c.paid=(c.paid||0)+pay}c.taxX-=n}}
+  if(roleHas(c,'trade')&&(c.unrest||0)<.75){const x=roleK(c,'trade')-1;c.taxX=(c.taxX||0)+CO.tax*c.pop*h*x;const n=Math.floor(c.taxX);if(n>0){if(c.owner!=='neutral')coMint(c,n);c.taxX-=n}}
   if(roleHas(c,'refinery')){const n=roleLv(c)+1;craftAbstract(st,'fcell',n,60);craftAbstract(st,'pcell',n,40);if(c.stage>=3)craftAbstract(st,'catal',1,20)}
   // the AI picks
   if(FAC_IDS.includes(c.owner)&&c.stage>=2){const L=roleOK(c);if(L.length){const stk=S.econ.stock[c.owner]||{},pickR=()=>L.includes('farm')&&(stk.food||0)<120?'farm':L.includes('forge')?'forge':L[0];

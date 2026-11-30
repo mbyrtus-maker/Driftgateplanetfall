@@ -4624,3 +4624,17 @@ hauling: "Both" (freight contracts and a lighter market retune). Targets agreed:
   - Survey data: 200 cr a deposit and 250 a well (upper band; middle ×2, deep ×3.5), ×1.6 in deep or contested space, in
     full only to the first power to buy a site and a quarter to the others: a sweep of every planet now comes to about 31k cr
     an hour while it lasts.
+
+## Where pilot pay comes from (29 Nov 2026)
+User: "Planet colonies earn powers incomes. Fees, upkeeps, pricier ships also feed treasuries. Increase starting treasuries if
+both of those are not enough." Black-market funding: "The buyer pays."
+- Colony tax is new money (`coMint`, ledger counts it as minted): CO.tax 1200 per 1,000 people an hour (Town ~18k/h, City
+  ~60k/h, Metropolis ~170k/h), paid to the owner. Trade-role tax mints the same way. About 70k/h galaxy-wide at the start.
+- Hulls cost 2.5× (`HULL_K`); the corvette 50,000 cr.
+- Powers start with 500k (was 250k); old saves get the extra 250k once (`S.payV`).
+- Black-market runs and corvette smuggling legs are paid by the destination power's treasury; the Compact (the fixer) takes
+  a tenth on top from that power (`BM_CUT`).
+- tools/income/cashflow.py, 8 h, pilots spending 30% back (SPEND=.3): 1 to 4 mixed pilots paid in full, faction treasuries
+  ~330–640k at hour 8; 1 black-market corvette paid in full (buyers ~310–365k). 4 smugglers drain the buyers in ~4 h
+  (34% unpaid), which is the market running dry, not a bug. Corporations fall from 96k to ~10–35k in the first two hours
+  in every scenario, pilots or not, and hold there: they live on their trade and aren't touched by pilot pay.
