@@ -4438,6 +4438,15 @@ Troop or Weapons Bay. Modules are visible pods on the hull.
   rate of about .69/s at grade 1 once their flying is counted), lasers only, no charges; no ruin finding (the Prospector
   finds wells and deposits only). Blast mining, ruins, beacons, limpets, seeder spotting, convoys and the pilot's own siege
   torpedoes stay with their hulls.
+- Corvette jobs, multi-step and lucrative (user, 29 Nov 2026, built): "Corvette jobs should be multi-step jobs, so you buy the
+  modules you need to accomplish a few tasks, and the pay is for partial and total completion of that job." ... "they should
+  be lucrative" ... "Not per job, but after a few the corvette should be net profit." A job is two or three tasks (Market
+  report, Neighbour recon, Lair hunt, Extraction survey, Capture contract, Troop landing, Faction orders, Claim, Ore delivery;
+  Roadside assistance at freeports), shown whatever is fitted, with the modules it asks for marked fitted or not. Each task
+  pays its share when done (data and ore when reported at any of the issuer's stations); all of them pays half as much again.
+  A typical three-task job is about 7,500 to 9,000 cr in all (a fighter's job 1,400 to 2,600), so three or four jobs pay off
+  the ship (about 21,000 cr with three modules) and its running costs. Dropping a job keeps what finished tasks paid. Claim
+  jobs tell a corvette pilot to claim with the Intel Suite (corvettes don't carry Control Markers).
 Crew on foot (user, 29 Nov 2026): the pilot or any gunner has a Leave seat button; they stand up and walk to a console at
 the centre of the craft, where they work the modules that have no seat (Hangar launch and recovery, Tender service, Intel
 and Prospector scans, Stealth, Payload loads, Troop orders). While the pilot is out of the seat the ship holds its course (or
