@@ -18,7 +18,7 @@ const CV={price:20000,plv:8,
   // the twelve modules (the Mining Bay added 29 Nov 2026): the key, its name, what it does in a few words (BEYOND_DESIGN.md "Corvette modules")
   mods:[['weapons','Weapons Bay','A crewed turret: cannon, laser or point defence'],['payload','Payload Bay','Torpedoes, missiles or swarm volleys, crewed'],
     ['hangar','Hangar Bay','Two berths: drones, a fighter or your own ship'],['tender','Tender Bay','Repairs, rearms and charges ships within 400 m'],
-    ['troops','Troop Bay','Three companies: capture capital ships'],['cargo','Cargo Bay','+80 t hold'],['smuggling','Smuggling Bay','30 t hidden from most scans'],
+    ['troops','Troop Bay','Three companies: take capital ships, board stations, depots and outposts, storm gates, land at drop zones'],['cargo','Cargo Bay','+80 t hold'],['smuggling','Smuggling Bay','30 t hidden from most scans'],
     ['intel','Intel Suite','Radar, market scan, claim marker, recon drones'],['stealth','Stealth Suite','Hidden beyond 900 m'],
     ['booster','Engine Booster','Faster, quicker to turn and to jump'],['prospector','Prospector','Finds gas bands and extraction sites'],
     ['mining','Mining Bay','Four mining drones: they fan out and laser the ore you pick']],

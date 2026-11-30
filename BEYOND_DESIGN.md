@@ -4426,6 +4426,11 @@ Troop or Weapons Bay. Modules are visible pods on the hull.
   Pick the ore in the console's Mining tab (any, or one of the ores in this system's fields) and Deploy: they fan out to rocks
   within 6 km, cut the ore with mining lasers (not charges), carry 6 t each home into the hold, and run from hostiles. Recall
   racks them. Twelve modules in all.
+- Troop Bay = Assault Bay (user, 29 Nov 2026, built): "The troop bay should be able to do whatever an assault bay does. The rest
+  will stay unique to those hulls." Its companies (3 a bay) are the pilot's companies, as an Assault Bay's: it storms gates,
+  boards hostile stations, depots and outposts with their shields down, lands at colony drop zones, and loads or buys
+  companies at colonies. Crippled capital ships stay its own landing (the ship joins your fleet). Companies are replaced at
+  stations and depots, not colonies, and can't be put ashore as colony stock.
 Crew on foot (user, 29 Nov 2026): the pilot or any gunner has a Leave seat button; they stand up and walk to a console at
 the centre of the craft, where they work the modules that have no seat (Hangar launch and recovery, Tender service, Intel
 and Prospector scans, Stealth, Payload loads, Troop orders). While the pilot is out of the seat the ship holds its course (or
