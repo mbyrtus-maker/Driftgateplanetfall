@@ -70,3 +70,13 @@ function devEnemyCap(side,kind){if(!W||!W.player)return'Not in a system.';if(!FA
 function devEnemyCaps(side,kind,n){n=clamp(Math.round(+n||1),1,6);let last='',made=0;
   for(let i=0;i<n;i++){const n0=W&&W.ents?W.ents.length:0;last=devEnemyCap(side,kind);const e=W&&W.ents&&W.ents.slice(n0).find(x=>x.alive&&x.tok);if(!e)break;made++;devSide(e,i,n)}
   return made>1?`${made} capital ships jumped in 2.6 km ahead.`:last}
+// ---- (user, 29 Nov 2026) "Spawn friendly heavy bomber to crew should be removed, we can just select heavy bomber in the drop
+// down. Missing Friendly Destroyer spawn. Might as well make a capital ship drop down." One picker for a friendly capital ship
+// (Carrier, Escort, Destroyer) and one button; the separate buttons are gone.
+function devFCap(kind,asHost){if(kind==='car')return devFrig(asHost,false);if(kind==='esc')return devFrig(asHost,true);
+  if(NET.cl&&!asHost){netSend({t:'dev',k:'fdst'});return'Asked the host for a destroyer…'}if(!W||!W.player)return'Not in a system.';
+  const t=devLedger(()=>NET.on?makeDestroyer(S.player.faction,W.sid,{},curPid()):makeDestroyer('player',W.sid,{},undefined)),e=W.ents.find(x=>x.alive&&x.tok===t);
+  if(e){const p=W.player;qRot(p.q,0,0,1,_f);qRot(p.q,1,0,0,_r);const d=420+e.st.radius;e.x=p.x+_f.x*d+_r.x*160;e.y=p.y+_f.y*d+_r.y*160+60;e.z=p.z+_f.z*d+_r.z*160;e.vx=e.vy=e.vz=0;qCopy(e.q,p.q);fxWarp(e,sideCol('player'));devLedger(()=>{e.hull=e.st.hull;e.shield=e.st.sCap})}
+  feed(`${capName(t)} ${t.name} has joined you in ${DEF[W.sid].name}. Order it from the galaxy map (M).`,'good');return`Spawned ${capName(t)} ${t.name}.`}
+{const o=devDo;devDo=function(k){if(k==='fcap'){if(!running||!S)return;const sel=$('devFCapK'),kind=sel?sel.value:'car';const m=devFCap(kind);const el=$('devMsg');if(el)el.textContent=m;SFX.clunk();try{save()}catch(e){}return}return o.apply(this,arguments)}}
+{const o=hostRecv;hostRecv=function(L,m){try{if(m&&m.t==='dev'&&m.k==='fdst'){const c=MP.cl[L.peer],pid=c&&c.pid;if(!pid)return;if($('dev').hidden){netMsg(pid,'flash','Developer tools are off: the host has to open the developer panel (Ctrl+Alt+D) first.');return}netMsg(pid,'flash',runAs(pid,()=>devFCap('dst',true)));try{sendFtok(c)}catch(e){}return}}catch(e){console.error(e)}return o.apply(this,arguments)}}
