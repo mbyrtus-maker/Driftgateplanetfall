@@ -174,6 +174,7 @@ function capBrTable(K){const{g,T,L,rn,bx}=K,x=0,z=2,n=T.tabN,q=cvRy(Math.PI/n),k
   if(L==='ostrova')for(let i=0;i<6;i++){const a=(i+.5)/6*TAU;g.set(x+Math.sin(a)*3.35,2.5,z+Math.cos(a)*3.35).cyl(.14,0,.9,4,T.CR,.85)}
   if(L==='freehold'){g.set(x,2.5,z).torus(3.85,.05,24,3,T.MT);for(let i=0;i<12;i++){const a=i/12*TAU;g.set(x+Math.sin(a)*3.85,2.2,z+Math.cos(a)*3.85).box(.08,.6,.08,T.MT)}}}
 // ---- a station console at c (plinth, body, sloped desk with keys, the screen at y 3.35 where the overlay writes)
+const CBS_FWD={k:.62,y:2.95};
 function capBrConsole(K,c){const{g,T,L,rn}=K,col=hexRGB(c.col),q=c.face?qLook(c.face[0],0,c.face[1],0,1,0,q0()):qLook(-c.x,0,-c.z+2,0,1,0,q0()),f=capFr(g,[c.x,0,c.z],q);
   if(L==='halcyon'){f(0,.15,0,null,[1.9,1,.7]).cyl(1,1,.3,12,T.DK);f(0,1.15,-.15,null,[2.1,1,.66]).cyl(1,.86,1.7,12,T.PN);f(0,1.02,.5,cvRx(Math.PI/2)).torus(.5,.03,12,3,T.GL,.85)}
   else if(L==='ostrova'){f(0,.15,0).box(3.4,.3,1.3,T.DK);f(0,1.15,-.15,cvRy(Math.PI/6),[2.1,1,.7]).cyl(1.05,.8,1.7,6,T.MD);f(0,1.1,.47,cvRy(Math.PI/4)).cyl(.3,0,.9,4,T.CR,.7)}
@@ -185,8 +186,10 @@ function capBrConsole(K,c){const{g,T,L,rn}=K,col=hexRGB(c.col),q=c.face?qLook(c.
   const d=f.sub(0,2.05,.3,cvRx(.3));d(0,0,0).box(4.3,.18,1.5,T.TR);d(0,.1,-.05).box(3.9,.03,1.1,T.SC,.15);
   for(let r=0;r<2;r++)for(let k=0;k<7;k++){const h=r===0&&k%3===0,a=k%5===2;d(-1.59+k*.53,.13,-.3+r*.42).box(.38,.03,.28,h?col:a?T.AM:[.32,.36,.42],h?.9:a?.7:.25)}
   d(0,.1,.7).box(4.26,.05,.06,col,.8);
-  const s=f.sub(0,3.35,-.5,cvRx(-.2));s(0,0,0).box(4,2.05,L==='pirate'?1:.2,L==='pirate'?T.mix[(c.z+40|0)%6]:T.TR);s(0,0,L==='pirate'?.51:.11).box(3.7,1.78,.04,mixC(T.SC,col,.1),.4);const zf=L==='pirate'?.54:.14;
-  s(0,.8,zf).box(3.7,.1,.04,col,.95);for(let i=0;i<4;i++){const w=.4+((i*7+c.x*3+60)%5)/5*1.1;s(-1.75+w/2,-.5-i*.1,zf).box(w,.05,.03,scaleC(col,.8),.85)}
+  // (user, 29 Nov 2026) the forward consoles under the windows (helm, weapons or hangar) carry a lower, shorter screen: its top
+  // sits half a metre under a standing eye (4.2 m), so the view out of the bow windows stays clear
+  const sk=c.face?CBS_FWD.k:1,s=f.sub(0,c.face?CBS_FWD.y:3.35,-.5,cvRx(-.2));s(0,0,0).box(4,2.05*sk,L==='pirate'?1:.2,L==='pirate'?T.mix[(c.z+40|0)%6]:T.TR);s(0,0,L==='pirate'?.51:.11).box(3.7,1.78*sk,.04,mixC(T.SC,col,.1),.4);const zf=L==='pirate'?.54:.14;
+  s(0,.8*sk,zf).box(3.7,.1,.04,col,.95);for(let i=0;i<4;i++){const w=.4+((i*7+c.x*3+60)%5)/5*1.1;s(-1.75+w/2,(-.5-i*.1)*sk,zf).box(w,.05,.03,scaleC(col,.8),.85)}
   s(1.45,-.6,zf).box(.5,.4,.03,scaleC(col,.5),.5);s(0,-1.05,.07).box(3.9,.08,.26,T.DK);
   if(L==='halcyon'){s(-2.6,.2,.05,cvRx(Math.PI/2)).torus(.42,.06,12,3,T.RB);s(-2.6,.2,.05,cvRx(Math.PI/2)).cyl(.4,.4,.06,12,mixC(T.SC,col,.4),.5);s(-2.6,.2,.1,cvRx(Math.PI/2)).torus(.22,.02,8,3,col,.95)}
   if(L==='varkesh'){s(0,1.2,.35,cvRx(.35)).box(4.5,.16,1.1,T.RB);for(const a of[-1,1])s(a*2.15,0,.3).box(.2,2.3,.8,T.RB)}

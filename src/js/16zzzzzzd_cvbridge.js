@@ -56,19 +56,20 @@ function cvBrScreen(f,w,h,T,col,on,rn,kind){f(0,0,0).box(w,h,.07,T.TR);f(0,0,-.0
   if(kind==='weapons'){f(w/2-.26,-.04,-.056,cvRx(Math.PI/2)).torus(.13,.011,14,3,mixC(col,[1,1,1],.4),1);f(w/2-.26,-.04,-.052).box(.34,.012,.012,mixC(col,[1,1,1],.4),1);f(w/2-.26,-.04,-.052).box(.012,.34,.012,mixC(col,[1,1,1],.4),1)}
   else if(kind==='payload'){for(let i=0;i<4;i++)f(w/2-.42+i*.1,-.06,-.052).box(.05,.26,.012,i<3?mixC(col,[1,1,1],.4):scaleC(col,.4),i<3?1:.4)}
   else f(w/2-.2,-h/2+.15,-.052).box(.2,.14,.012,scaleC(col,.6),.7)}
+// (user, 29 Nov 2026) the helm seat is low-backed: standing at the helm you see its screens over it
 function cvBrChair(f,T,rn){const le=T.line==='pirate'?scaleC(T.LE,.8+rn()*.4):T.LE,o=T.org;
   if(o){f(0,.2,0).cyl(.34,.2,.4,7,T.TR);f(0,.47,0).cyl(.2,.33,.14,8,T.RB);f(0,.53,.02).cyl(.26,.26,.05,8,le);
-    const b=f.sub(0,.5,-.27,cvRx(-.16));for(const s of[-1,0,1])b(s*.17,.42,0,cvRz(-s*.12)).box(.09,.86,.08,T.RB);b(0,.38,.03).box(.36,.6,.04,le);b(0,.86,.02).cyl(.14,.05,.14,6,T.RB);
+    const b=f.sub(0,.5,-.27,cvRx(-.16));for(const s of[-1,0,1])b(s*.17,.25,0,cvRz(-s*.12)).box(.09,.5,.08,T.RB);b(0,.23,.03).box(.36,.36,.04,le);b(0,.52,.02).cyl(.12,.04,.1,6,T.RB);
     for(const s of[-1,1])f(s*.3,.64,.02,cvRx(-.1)).box(.07,.06,.4,T.RB);return}
   f(0,.025,0).cyl(.3,.26,.05,10,T.DK);f(0,.23,0).cyl(.09,.07,.36,8,T.MT);
   f(0,.44,0).box(.54,.08,.52,T.TR);f(0,.5,.01).box(.48,.07,.46,le);
-  const b=f.sub(0,.5,-.25,cvRx(-.14));b(0,.4,0).box(.52,.78,.07,T.TR);b(0,.4,.045).box(.44,.68,.05,le);b(0,.9,.03).box(.3,.18,.1,le);b(0,.755,.074).box(.36,.02,.012,T.GL,.85);
+  const b=f.sub(0,.5,-.25,cvRx(-.14));b(0,.24,0).box(.52,.46,.07,T.TR);b(0,.24,.045).box(.44,.38,.05,le);b(0,.47,.074).box(.36,.02,.012,T.GL,.85);
   for(const s of[-1,1]){f(s*.31,.66,.02).box(.07,.05,.38,T.TR);f(s*.31,.56,-.1).box(.05,.18,.05,T.MT)}
   if(T.line==='halcyon')f(0,.06,0).torus(.3,.02,16,3,T.GL,.7);
-  if(T.line==='varkesh')for(const s of[-1,1])b(s*.28,.42,.06).box(.05,.84,.2,T.RB);
-  if(T.line==='ostrova')b(0,1.08,0,null).cyl(.26,0,.4,4,T.RB);
-  if(T.line==='freehold')for(const s of[-1,1])b(s*.275,.4,-.02).box(.03,.9,.04,T.MT);
-  if(T.line==='pirate'){b(.1,.5,.075,cvRz(.5)).box(.3,.05,.012,[.6,.6,.55]);f(-.31,.69,.05).box(.08,.02,.2,[.55,.5,.4])}}
+  if(T.line==='varkesh')for(const s of[-1,1])b(s*.28,.25,.06).box(.05,.5,.2,T.RB);
+  if(T.line==='ostrova')b(0,.5,0,null).cyl(.2,0,.18,4,T.RB);
+  if(T.line==='freehold')for(const s of[-1,1])b(s*.275,.25,-.02).box(.03,.52,.04,T.MT);
+  if(T.line==='pirate'){b(.1,.3,.075,cvRz(.5)).box(.3,.05,.012,[.6,.6,.55]);f(-.31,.69,.05).box(.08,.02,.2,[.55,.5,.4])}}
 function cvBrModCol(k,T){return k==='weapons'?[1,.55,.3]:k==='payload'?[1,.35,.35]:k?T.GL:[.3,.32,.36]}
 // a gunner's station: a seat, a desk with keys, the module's screen under a hood, against the wall wd ahead
 function cvBrGunner(g,T,rn,x,z,yaw,wd,k){const col=cvBrModCol(k,T),on=k?1:0,f=cvFr(g,[x,0,z],cvRy(yaw)),zc=(wd+.62)/2,dp=wd-.62,o=T.org;
@@ -305,7 +306,7 @@ function cvBrHide(e){return false}
 // 130 m long and the bridge room 13, so the room sits on the hull's back, a little aft of midships, its floor just clear of
 // the plating under it and of the hull ahead of the windows: from the helm you look out over the bow. Your corvette is drawn
 // round it now (12_render.js). cvBrOff gives the room's place in the ship's frame (metres; cached per hull model).
-const CVBO={zs:[-.12,-.3,.06,-.45,.2,-.2,0,.12],fx:5.6,back:7.2,ahead:30,sink:.5},CVBO_C={};
+const CVBO={zs:[-.12,-.3,.06,-.45,.2,-.2,0,.12],fx:5.6,back:7.2,ahead:30,sink:.5,helmZ:4.2,look:.07,deep:3},CVBO_C={};
 // the fitted module pods stand on the hull at its sockets (cvMesh, cvPart): the room goes to the first spot along the spine
 // where nothing of a pod rises through it, or failing that the lowest
 function cvBrPts(M,k,out,R,sc,o){const n=M.n,A=new Int16Array(MDL.b,M.o,n*9),h=(M.h||1)/32767,c=M.c||[0,0,0],v=[0,0,0,0,0,0,0,0,0],N=6;   // each triangle sampled across its face, not just its corners
@@ -319,7 +320,11 @@ function cvBrOff(){const P=S&&S.player,fac=S&&S.unb?'pirate':P&&P.faction,F=fmFa
   // the floor goes just under the plating ahead of the windows (so the bow shows over the sill), never above the plating
   // under the room; of the spots clear of the pods, the one that sinks the room least
   const Rz=CVBR.room.z;let best=null;for(const f of CVBO.zs){const z0=f*k,foot=topAt(hull,z0,CVBO.back),ah=(()=>{let t=-1e9;for(let i=0;i<all.length;i+=3){const z=all[i+2],x=Math.abs(all[i]),d=z-z0-Rz;if(d>=0&&d<=CVBO.ahead&&x<=CVBO.fx+d*.6&&all[i+1]>t)t=all[i+1]}return t})(),
-    pod=Math.max(foot,topAt(all,z0,CVBO.back))>foot+.5,fl=Math.min(foot-CVBO.sink,(ah>-1e8?ah:foot)-CVBO.sink),cost=(foot-fl)+(pod?1000:0);if(foot<-1e8)continue;if(!best||cost<best[2])best=[z0,fl,cost,foot]}
+    pod=Math.max(foot,topAt(all,z0,CVBO.back))>foot+.5,
+    // (user, 29 Nov 2026) the view from the helm stays clear: everything ahead (hull and pods, across the windows' width) sits
+    // at least CVBO.look below eye level, so the bow shows low in the windows and nothing stands in front of them
+    need=(()=>{const ez=z0+CVBO.helmZ,t=Math.tan(CVBO.look);let n=-1e9;for(let i=0;i<all.length;i+=3){const d=all[i+2]-ez;if(all[i+2]<z0+Rz+.25||d<=0)continue;if(Math.abs(all[i])>CVBO.fx+d*.65)continue;const v=all[i+1]+d*t-CVBR.eye;if(v>n)n=v}return n})(),
+    fl=need>-1e8?Math.max(need,foot-CVBO.deep):Math.min(foot-CVBO.sink,(ah>-1e8?ah:foot)-CVBO.sink),cost=Math.abs(foot-fl)+(pod?1000:0);if(foot<-1e8)continue;if(!best||cost<best[2])best=[z0,fl,cost,foot]}
   if(!best){let hi=-1e9;for(let i=1;i<hull.length;i+=3)if(hull[i]>hi)hi=hull[i];best=[CVBO.zs[0]*k,hi,0,hi]}
   return CVBO_C[key]=[0,best[1],best[0],best[3]]}
 // The room is sunk CVBO.sink into the plating so the windows sit just over the hull and the bow shows from the helm; aboard,

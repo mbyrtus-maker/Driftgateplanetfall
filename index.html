@@ -4448,8 +4448,8 @@ function stratClick(ev){const B=W&&W.bridge;if(!B||!B.sMap)return;const c=$('str
   if(best){fconSend(F.tok,'tgt',best);if(isCar(F.tok)&&best.type==='ship')fconSend(F.tok,'pk:attack',null);$('fcErr').textContent=isCar(F.tok)?(best.type==='ship'?`Wing striking ${fTgtName(best)}.`:`Strike target: ${fTgtName(best)}. Use Strike next door (Hangar) for targets in other systems.`):`${isEsc(F.tok)?'Torpedoes':'Battery'} targeting ${fTgtName(best)}.`}else{fconSend(F.tok,`move:${Math.round(clamp(wx,-3000,3000))}:${Math.round(clamp(wz,-3000,3000))}:${Math.round(F.y)}`,null);$('fcErr').textContent='Moving to the marked point.'}renderConsole(false)}
 function bridgeScreens(c,B,F,O,C,T){const at=(x,y,z)=>{qRot(F.q,x,y,z,_u);return proj(O.x+_u.x,O.y+_u.y,O.z+_u.z)};
   const v=Math.round(hyp(F.vx,F.vy,F.vz));qRot(F.q,0,0,1,_f);const brg=Math.round((Math.atan2(_f.x,_f.z)*180/Math.PI+360)%360),pw=C.power;
-  const scr=[[10,3.05,11.2,['HELM',`${v} m/s · HDG ${brg}`,T.spin?`JUMP ${Math.round(T.spin.p*100)}%`:T.dest&&T.dest!==T.sector?'COURSE '+DEF[T.dest].name.toUpperCase():C.movePt?'MOVING':'HOLDING'],'#7ad9a7'],
-    isEsc(T)?[-10,3.05,11.2,['WEAPONS',`TORPEDOES ${String(C.lanceMode).toUpperCase()}`,`PD ${String(C.pd).toUpperCase()}`],'#ff8a6a']:isCar(T)?[-10,3.05,11.2,['HANGAR',`CRAFT ${carWingNow(F,W).length}/${CAR_WING}`,`WING ${String((WING_MIS[C.flights]||[C.flights])[0]).toUpperCase()}`],'#ff8a6a']:[-10,3.05,11.2,['WEAPONS',`BATTERY ${String(C.lanceMode).toUpperCase()}`,`PD ${String(C.pd).toUpperCase()}`],'#ff8a6a'],
+  const scr=[[10,2.85,11.2,['HELM',`${v} m/s · HDG ${brg}`,T.spin?`JUMP ${Math.round(T.spin.p*100)}%`:T.dest&&T.dest!==T.sector?'COURSE '+DEF[T.dest].name.toUpperCase():C.movePt?'MOVING':'HOLDING'],'#7ad9a7'],
+    isEsc(T)?[-10,2.85,11.2,['WEAPONS',`TORPEDOES ${String(C.lanceMode).toUpperCase()}`,`PD ${String(C.pd).toUpperCase()}`],'#ff8a6a']:isCar(T)?[-10,2.85,11.2,['HANGAR',`CRAFT ${carWingNow(F,W).length}/${CAR_WING}`,`WING ${String((WING_MIS[C.flights]||[C.flights])[0]).toUpperCase()}`],'#ff8a6a']:[-10,3.05,11.2,['WEAPONS',`BATTERY ${String(C.lanceMode).toUpperCase()}`,`PD ${String(C.pd).toUpperCase()}`],'#ff8a6a'],
     [15.2,3.05,-.95,['COMMS',`${W.ents.filter(e=>e.type==='ship'&&e.alive&&e.role!=='flight'&&e.role!=='drone'&&(e.order||e.ord)).length} ORDERS ACTIVE`,`${W.ents.filter(e=>e.type==='ship'&&e.alive&&!e.isPlayer&&e.role!=='drone'&&e.role!=='flight'&&!hostile('player',e.side)).length} FRIENDLIES`],'#c99cff'],
     [-15,3.1,-7.3,['ENGINEERING',`ENG ${pw.eng} SHD ${pw.shd}`,`${isEsc(T)?"TRP":isCar(T)?"DECK":"BAT"} ${pw.lance} PD ${pw.pd}`],'#f0b24a'],
     [-9,7,-14.4,['HULL',`${Math.round(F.hull/F.st.hull*100)}%`,`SHIELD ${Math.round(F.shield/(F.st.sCap||1)*100)}%`],'#7ad9a7'],
@@ -5646,7 +5646,7 @@ function tryDock(){if(W&&W.docking){abortDocking('Docking aborted.');return fals
   if(ch&&ch.k==='frigate'){const F=ch.e;if(hyp(p.vx-F.vx,p.vy-F.vy,p.vz-F.vz)>140){flash('Match speed with the capital ship to dock (under 140 m/s relative).');return false}return startDocking(F,'frigate')}
   if(ch&&ch.k==='land')return landOn(ch.e);
   const E=ch&&ch.e;if(!E){flash('Nothing to dock with nearby.');return false}
-  if(!canDock(E)){flash(E.type==='station'?'Hostile station. Docking refused.':E.o.owner?'This outpost is not yours or your faction\'s.':'Unclaimed outpost. Hold its ring with a Control Marker to claim it.',true);return false}
+  if(!canDock(E)){flash(E.type==='station'?'Hostile station. Docking refused.':E.o.owner?'This outpost is not yours or your faction\'s.':(typeof cvClaimWhy==='function'&&cvClaimWhy(S.player,E.o))||'Unclaimed outpost. Hold its ring with a Control Marker to claim it.',true);return false}
   if(hyp(p.vx,p.vy,p.vz)>180){flash('Too fast to dock. Slow below 180 m/s.');return false}
   return startDocking(E,E.type);
 }
@@ -23258,6 +23258,19 @@ function cvConClick(ev){const b=ev.target.closest('[data-cv]');if(!b)return;cons
 (()=>{const s=document.createElement('style');s.textContent=`.cvcon{position:fixed;right:16px;top:440px;width:360px;max-height:calc(100vh - 460px);overflow:auto;z-index:40;background:rgba(10,13,18,.92);border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:10px 12px;font-size:13px;color:#dfe5ee}
 .cvcon[hidden]{display:none}.cvc-h{display:flex;align-items:center;gap:8px;margin-bottom:8px}.cvc-h b{flex:1;font-family:var(--f-display,inherit);letter-spacing:.06em;text-transform:uppercase}.cvc-hold{font-size:11px;opacity:.75}.cvc-hold.on{color:#ff9a4a;opacity:1}
 .cvc-tabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px}.cvc-body .kv{display:flex;gap:8px;align-items:center;margin:4px 0}.cvc-body .kv span{opacity:.7;min-width:96px}.cvc-body .kv b{flex:1;font-weight:600}.cvc-body .h3{margin:8px 0 4px}.cvc-row{display:flex;gap:4px;flex-wrap:wrap;margin:6px 0}.cvc-list{font-size:12px;opacity:.85;margin:4px 0 0 4px}`;document.head.appendChild(s)})();
+// ---- (user, 29 Nov 2026) "Unclaimed outpost is going to have to add a line: if the pilot is in a corvette they need to fit an
+// intel suite." Corvettes can't carry Control Markers; the Intel Suite is their claim marker. At a claimable outpost the
+// prompt (and the reminder flash) says so: fit one, it's recharging, or it's claiming now, with the claim's progress.
+function cvClaimWhy(P,o){if(!P||P.cls!=='corvette'||S.unb)return null;const pre=o.owner?'Defenses down. ':'Unclaimed outpost. ',nm=cvMod('intel')[1];
+  if(!cvHas(P,'intel'))return pre+`In a corvette, fit an ${nm} to claim it (Corvette modules, at a dock): Control Markers fly in fighters and bombers only.`;
+  if((P.cvCl||0)>S.T)return pre+`Your ${nm} is recharging: it claims again in ${Math.ceil(P.cvCl-S.T)} s.`;
+  const f=cvClaimSide(P,o);if(!f)return pre+`Your ${nm} claims for a power you're sworn to or one you founded.`;
+  const who=f==='player'?'you':FACTIONS[f]?FACTIONS[f].short:sideName(f),c=o.cap||{};
+  if(c.p>0&&c.side===f)return`${nm} claiming ${o.name} for ${who}: ${Math.min(99,Math.floor(c.p*100))}%`;
+  if(c.p>0&&c.side&&c.side!==f)return`${o.name}: ${sideName(c.side)} claiming ${Math.round(c.p*100)}%. Clear the ring to claim it for ${who}.`;
+  return`Hold the ring: your ${nm} claims ${o.name} for ${who} in ${CVI.claimT} s.`}
+{const o=opClaimPrompt;opClaimPrompt=function(P,op){try{const r=cvClaimWhy(P,op);if(r)return r}catch(e){console.error(e)}return o.apply(this,arguments)}}
+{const o=cbWhy;cbWhy=function(P,op){try{const r=cvClaimWhy(P,op);if(r)return r}catch(e){console.error(e)}return o.apply(this,arguments)}}
 
 //@src 16zzzzzy_cvcrew.js
 // ============================================================ the Corvette, stage 5: crew seats, the Brigand and the Matron, AI corvettes (29 Nov 2026)
@@ -23568,19 +23581,20 @@ function cvBrScreen(f,w,h,T,col,on,rn,kind){f(0,0,0).box(w,h,.07,T.TR);f(0,0,-.0
   if(kind==='weapons'){f(w/2-.26,-.04,-.056,cvRx(Math.PI/2)).torus(.13,.011,14,3,mixC(col,[1,1,1],.4),1);f(w/2-.26,-.04,-.052).box(.34,.012,.012,mixC(col,[1,1,1],.4),1);f(w/2-.26,-.04,-.052).box(.012,.34,.012,mixC(col,[1,1,1],.4),1)}
   else if(kind==='payload'){for(let i=0;i<4;i++)f(w/2-.42+i*.1,-.06,-.052).box(.05,.26,.012,i<3?mixC(col,[1,1,1],.4):scaleC(col,.4),i<3?1:.4)}
   else f(w/2-.2,-h/2+.15,-.052).box(.2,.14,.012,scaleC(col,.6),.7)}
+// (user, 29 Nov 2026) the helm seat is low-backed: standing at the helm you see its screens over it
 function cvBrChair(f,T,rn){const le=T.line==='pirate'?scaleC(T.LE,.8+rn()*.4):T.LE,o=T.org;
   if(o){f(0,.2,0).cyl(.34,.2,.4,7,T.TR);f(0,.47,0).cyl(.2,.33,.14,8,T.RB);f(0,.53,.02).cyl(.26,.26,.05,8,le);
-    const b=f.sub(0,.5,-.27,cvRx(-.16));for(const s of[-1,0,1])b(s*.17,.42,0,cvRz(-s*.12)).box(.09,.86,.08,T.RB);b(0,.38,.03).box(.36,.6,.04,le);b(0,.86,.02).cyl(.14,.05,.14,6,T.RB);
+    const b=f.sub(0,.5,-.27,cvRx(-.16));for(const s of[-1,0,1])b(s*.17,.25,0,cvRz(-s*.12)).box(.09,.5,.08,T.RB);b(0,.23,.03).box(.36,.36,.04,le);b(0,.52,.02).cyl(.12,.04,.1,6,T.RB);
     for(const s of[-1,1])f(s*.3,.64,.02,cvRx(-.1)).box(.07,.06,.4,T.RB);return}
   f(0,.025,0).cyl(.3,.26,.05,10,T.DK);f(0,.23,0).cyl(.09,.07,.36,8,T.MT);
   f(0,.44,0).box(.54,.08,.52,T.TR);f(0,.5,.01).box(.48,.07,.46,le);
-  const b=f.sub(0,.5,-.25,cvRx(-.14));b(0,.4,0).box(.52,.78,.07,T.TR);b(0,.4,.045).box(.44,.68,.05,le);b(0,.9,.03).box(.3,.18,.1,le);b(0,.755,.074).box(.36,.02,.012,T.GL,.85);
+  const b=f.sub(0,.5,-.25,cvRx(-.14));b(0,.24,0).box(.52,.46,.07,T.TR);b(0,.24,.045).box(.44,.38,.05,le);b(0,.47,.074).box(.36,.02,.012,T.GL,.85);
   for(const s of[-1,1]){f(s*.31,.66,.02).box(.07,.05,.38,T.TR);f(s*.31,.56,-.1).box(.05,.18,.05,T.MT)}
   if(T.line==='halcyon')f(0,.06,0).torus(.3,.02,16,3,T.GL,.7);
-  if(T.line==='varkesh')for(const s of[-1,1])b(s*.28,.42,.06).box(.05,.84,.2,T.RB);
-  if(T.line==='ostrova')b(0,1.08,0,null).cyl(.26,0,.4,4,T.RB);
-  if(T.line==='freehold')for(const s of[-1,1])b(s*.275,.4,-.02).box(.03,.9,.04,T.MT);
-  if(T.line==='pirate'){b(.1,.5,.075,cvRz(.5)).box(.3,.05,.012,[.6,.6,.55]);f(-.31,.69,.05).box(.08,.02,.2,[.55,.5,.4])}}
+  if(T.line==='varkesh')for(const s of[-1,1])b(s*.28,.25,.06).box(.05,.5,.2,T.RB);
+  if(T.line==='ostrova')b(0,.5,0,null).cyl(.2,0,.18,4,T.RB);
+  if(T.line==='freehold')for(const s of[-1,1])b(s*.275,.25,-.02).box(.03,.52,.04,T.MT);
+  if(T.line==='pirate'){b(.1,.3,.075,cvRz(.5)).box(.3,.05,.012,[.6,.6,.55]);f(-.31,.69,.05).box(.08,.02,.2,[.55,.5,.4])}}
 function cvBrModCol(k,T){return k==='weapons'?[1,.55,.3]:k==='payload'?[1,.35,.35]:k?T.GL:[.3,.32,.36]}
 // a gunner's station: a seat, a desk with keys, the module's screen under a hood, against the wall wd ahead
 function cvBrGunner(g,T,rn,x,z,yaw,wd,k){const col=cvBrModCol(k,T),on=k?1:0,f=cvFr(g,[x,0,z],cvRy(yaw)),zc=(wd+.62)/2,dp=wd-.62,o=T.org;
@@ -23817,7 +23831,7 @@ function cvBrHide(e){return false}
 // 130 m long and the bridge room 13, so the room sits on the hull's back, a little aft of midships, its floor just clear of
 // the plating under it and of the hull ahead of the windows: from the helm you look out over the bow. Your corvette is drawn
 // round it now (12_render.js). cvBrOff gives the room's place in the ship's frame (metres; cached per hull model).
-const CVBO={zs:[-.12,-.3,.06,-.45,.2,-.2,0,.12],fx:5.6,back:7.2,ahead:30,sink:.5},CVBO_C={};
+const CVBO={zs:[-.12,-.3,.06,-.45,.2,-.2,0,.12],fx:5.6,back:7.2,ahead:30,sink:.5,helmZ:4.2,look:.07,deep:3},CVBO_C={};
 // the fitted module pods stand on the hull at its sockets (cvMesh, cvPart): the room goes to the first spot along the spine
 // where nothing of a pod rises through it, or failing that the lowest
 function cvBrPts(M,k,out,R,sc,o){const n=M.n,A=new Int16Array(MDL.b,M.o,n*9),h=(M.h||1)/32767,c=M.c||[0,0,0],v=[0,0,0,0,0,0,0,0,0],N=6;   // each triangle sampled across its face, not just its corners
@@ -23831,7 +23845,11 @@ function cvBrOff(){const P=S&&S.player,fac=S&&S.unb?'pirate':P&&P.faction,F=fmFa
   // the floor goes just under the plating ahead of the windows (so the bow shows over the sill), never above the plating
   // under the room; of the spots clear of the pods, the one that sinks the room least
   const Rz=CVBR.room.z;let best=null;for(const f of CVBO.zs){const z0=f*k,foot=topAt(hull,z0,CVBO.back),ah=(()=>{let t=-1e9;for(let i=0;i<all.length;i+=3){const z=all[i+2],x=Math.abs(all[i]),d=z-z0-Rz;if(d>=0&&d<=CVBO.ahead&&x<=CVBO.fx+d*.6&&all[i+1]>t)t=all[i+1]}return t})(),
-    pod=Math.max(foot,topAt(all,z0,CVBO.back))>foot+.5,fl=Math.min(foot-CVBO.sink,(ah>-1e8?ah:foot)-CVBO.sink),cost=(foot-fl)+(pod?1000:0);if(foot<-1e8)continue;if(!best||cost<best[2])best=[z0,fl,cost,foot]}
+    pod=Math.max(foot,topAt(all,z0,CVBO.back))>foot+.5,
+    // (user, 29 Nov 2026) the view from the helm stays clear: everything ahead (hull and pods, across the windows' width) sits
+    // at least CVBO.look below eye level, so the bow shows low in the windows and nothing stands in front of them
+    need=(()=>{const ez=z0+CVBO.helmZ,t=Math.tan(CVBO.look);let n=-1e9;for(let i=0;i<all.length;i+=3){const d=all[i+2]-ez;if(all[i+2]<z0+Rz+.25||d<=0)continue;if(Math.abs(all[i])>CVBO.fx+d*.65)continue;const v=all[i+1]+d*t-CVBR.eye;if(v>n)n=v}return n})(),
+    fl=need>-1e8?Math.max(need,foot-CVBO.deep):Math.min(foot-CVBO.sink,(ah>-1e8?ah:foot)-CVBO.sink),cost=Math.abs(foot-fl)+(pod?1000:0);if(foot<-1e8)continue;if(!best||cost<best[2])best=[z0,fl,cost,foot]}
   if(!best){let hi=-1e9;for(let i=1;i<hull.length;i+=3)if(hull[i]>hi)hi=hull[i];best=[CVBO.zs[0]*k,hi,0,hi]}
   return CVBO_C[key]=[0,best[1],best[0],best[3]]}
 // The room is sunk CVBO.sink into the plating so the windows sit just over the hull and the bow shows from the helm; aboard,
@@ -24095,6 +24113,7 @@ function capBrTable(K){const{g,T,L,rn,bx}=K,x=0,z=2,n=T.tabN,q=cvRy(Math.PI/n),k
   if(L==='ostrova')for(let i=0;i<6;i++){const a=(i+.5)/6*TAU;g.set(x+Math.sin(a)*3.35,2.5,z+Math.cos(a)*3.35).cyl(.14,0,.9,4,T.CR,.85)}
   if(L==='freehold'){g.set(x,2.5,z).torus(3.85,.05,24,3,T.MT);for(let i=0;i<12;i++){const a=i/12*TAU;g.set(x+Math.sin(a)*3.85,2.2,z+Math.cos(a)*3.85).box(.08,.6,.08,T.MT)}}}
 // ---- a station console at c (plinth, body, sloped desk with keys, the screen at y 3.35 where the overlay writes)
+const CBS_FWD={k:.62,y:2.95};
 function capBrConsole(K,c){const{g,T,L,rn}=K,col=hexRGB(c.col),q=c.face?qLook(c.face[0],0,c.face[1],0,1,0,q0()):qLook(-c.x,0,-c.z+2,0,1,0,q0()),f=capFr(g,[c.x,0,c.z],q);
   if(L==='halcyon'){f(0,.15,0,null,[1.9,1,.7]).cyl(1,1,.3,12,T.DK);f(0,1.15,-.15,null,[2.1,1,.66]).cyl(1,.86,1.7,12,T.PN);f(0,1.02,.5,cvRx(Math.PI/2)).torus(.5,.03,12,3,T.GL,.85)}
   else if(L==='ostrova'){f(0,.15,0).box(3.4,.3,1.3,T.DK);f(0,1.15,-.15,cvRy(Math.PI/6),[2.1,1,.7]).cyl(1.05,.8,1.7,6,T.MD);f(0,1.1,.47,cvRy(Math.PI/4)).cyl(.3,0,.9,4,T.CR,.7)}
@@ -24106,8 +24125,10 @@ function capBrConsole(K,c){const{g,T,L,rn}=K,col=hexRGB(c.col),q=c.face?qLook(c.
   const d=f.sub(0,2.05,.3,cvRx(.3));d(0,0,0).box(4.3,.18,1.5,T.TR);d(0,.1,-.05).box(3.9,.03,1.1,T.SC,.15);
   for(let r=0;r<2;r++)for(let k=0;k<7;k++){const h=r===0&&k%3===0,a=k%5===2;d(-1.59+k*.53,.13,-.3+r*.42).box(.38,.03,.28,h?col:a?T.AM:[.32,.36,.42],h?.9:a?.7:.25)}
   d(0,.1,.7).box(4.26,.05,.06,col,.8);
-  const s=f.sub(0,3.35,-.5,cvRx(-.2));s(0,0,0).box(4,2.05,L==='pirate'?1:.2,L==='pirate'?T.mix[(c.z+40|0)%6]:T.TR);s(0,0,L==='pirate'?.51:.11).box(3.7,1.78,.04,mixC(T.SC,col,.1),.4);const zf=L==='pirate'?.54:.14;
-  s(0,.8,zf).box(3.7,.1,.04,col,.95);for(let i=0;i<4;i++){const w=.4+((i*7+c.x*3+60)%5)/5*1.1;s(-1.75+w/2,-.5-i*.1,zf).box(w,.05,.03,scaleC(col,.8),.85)}
+  // (user, 29 Nov 2026) the forward consoles under the windows (helm, weapons or hangar) carry a lower, shorter screen: its top
+  // sits half a metre under a standing eye (4.2 m), so the view out of the bow windows stays clear
+  const sk=c.face?CBS_FWD.k:1,s=f.sub(0,c.face?CBS_FWD.y:3.35,-.5,cvRx(-.2));s(0,0,0).box(4,2.05*sk,L==='pirate'?1:.2,L==='pirate'?T.mix[(c.z+40|0)%6]:T.TR);s(0,0,L==='pirate'?.51:.11).box(3.7,1.78*sk,.04,mixC(T.SC,col,.1),.4);const zf=L==='pirate'?.54:.14;
+  s(0,.8*sk,zf).box(3.7,.1,.04,col,.95);for(let i=0;i<4;i++){const w=.4+((i*7+c.x*3+60)%5)/5*1.1;s(-1.75+w/2,(-.5-i*.1)*sk,zf).box(w,.05,.03,scaleC(col,.8),.85)}
   s(1.45,-.6,zf).box(.5,.4,.03,scaleC(col,.5),.5);s(0,-1.05,.07).box(3.9,.08,.26,T.DK);
   if(L==='halcyon'){s(-2.6,.2,.05,cvRx(Math.PI/2)).torus(.42,.06,12,3,T.RB);s(-2.6,.2,.05,cvRx(Math.PI/2)).cyl(.4,.4,.06,12,mixC(T.SC,col,.4),.5);s(-2.6,.2,.1,cvRx(Math.PI/2)).torus(.22,.02,8,3,col,.95)}
   if(L==='varkesh'){s(0,1.2,.35,cvRx(.35)).box(4.5,.16,1.1,T.RB);for(const a of[-1,1])s(a*2.15,0,.3).box(.2,2.3,.8,T.RB)}

@@ -148,3 +148,16 @@ function cvConClick(ev){const b=ev.target.closest('[data-cv]');if(!b)return;cons
 (()=>{const s=document.createElement('style');s.textContent=`.cvcon{position:fixed;right:16px;top:440px;width:360px;max-height:calc(100vh - 460px);overflow:auto;z-index:40;background:rgba(10,13,18,.92);border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:10px 12px;font-size:13px;color:#dfe5ee}
 .cvcon[hidden]{display:none}.cvc-h{display:flex;align-items:center;gap:8px;margin-bottom:8px}.cvc-h b{flex:1;font-family:var(--f-display,inherit);letter-spacing:.06em;text-transform:uppercase}.cvc-hold{font-size:11px;opacity:.75}.cvc-hold.on{color:#ff9a4a;opacity:1}
 .cvc-tabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px}.cvc-body .kv{display:flex;gap:8px;align-items:center;margin:4px 0}.cvc-body .kv span{opacity:.7;min-width:96px}.cvc-body .kv b{flex:1;font-weight:600}.cvc-body .h3{margin:8px 0 4px}.cvc-row{display:flex;gap:4px;flex-wrap:wrap;margin:6px 0}.cvc-list{font-size:12px;opacity:.85;margin:4px 0 0 4px}`;document.head.appendChild(s)})();
+// ---- (user, 29 Nov 2026) "Unclaimed outpost is going to have to add a line: if the pilot is in a corvette they need to fit an
+// intel suite." Corvettes can't carry Control Markers; the Intel Suite is their claim marker. At a claimable outpost the
+// prompt (and the reminder flash) says so: fit one, it's recharging, or it's claiming now, with the claim's progress.
+function cvClaimWhy(P,o){if(!P||P.cls!=='corvette'||S.unb)return null;const pre=o.owner?'Defenses down. ':'Unclaimed outpost. ',nm=cvMod('intel')[1];
+  if(!cvHas(P,'intel'))return pre+`In a corvette, fit an ${nm} to claim it (Corvette modules, at a dock): Control Markers fly in fighters and bombers only.`;
+  if((P.cvCl||0)>S.T)return pre+`Your ${nm} is recharging: it claims again in ${Math.ceil(P.cvCl-S.T)} s.`;
+  const f=cvClaimSide(P,o);if(!f)return pre+`Your ${nm} claims for a power you're sworn to or one you founded.`;
+  const who=f==='player'?'you':FACTIONS[f]?FACTIONS[f].short:sideName(f),c=o.cap||{};
+  if(c.p>0&&c.side===f)return`${nm} claiming ${o.name} for ${who}: ${Math.min(99,Math.floor(c.p*100))}%`;
+  if(c.p>0&&c.side&&c.side!==f)return`${o.name}: ${sideName(c.side)} claiming ${Math.round(c.p*100)}%. Clear the ring to claim it for ${who}.`;
+  return`Hold the ring: your ${nm} claims ${o.name} for ${who} in ${CVI.claimT} s.`}
+{const o=opClaimPrompt;opClaimPrompt=function(P,op){try{const r=cvClaimWhy(P,op);if(r)return r}catch(e){console.error(e)}return o.apply(this,arguments)}}
+{const o=cbWhy;cbWhy=function(P,op){try{const r=cvClaimWhy(P,op);if(r)return r}catch(e){console.error(e)}return o.apply(this,arguments)}}
