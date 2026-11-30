@@ -24653,6 +24653,64 @@ function bmPayBy(f,amt){const got=transfer(f,'player',amt);if(got>0)transfer(f,'
 // every game, new or saved, gets the extra 250k once (the start value in 02_state stays 250k)
 {const o=migrate;migrate=function(){const r=o.apply(this,arguments);try{if(S&&!S.payV&&!S.training){S.payV=1;for(const f of FAC_IDS)S.econ.treasury[f]=(S.econ.treasury[f]||0)+250000;const l=ledger();S.ledger0={tot:l.tot,credits:l.credits}}}catch(e){}return r}}
 
+//@src 16zzzzzzk_shipsparts.js
+// ============================================================ every pilot flies a real hull and fits real parts (29 Nov 2026)
+// The user (29 Nov 2026): "All non-faction power pilots must buy a hull and fit it with parts. All powers pilots do not purchase
+// hulls but must install parts. This should increase supply and demand and makers more profitable. All parts should have an
+// increase in price to help make makers solvent. You can also increase their starting treasury but I want to see a line where at
+// least some companies are making money." And: "All things must come originally from Ore except credits and other abstract
+// concepts ... No background freebies except where mentioned specifically", "Player ships can be purchased with pure credits
+// (non capital vessels)". Economy design doc: claude.ai artifact 6fdd1aa0-0351-40da-b56f-47246396f015.
+//   Parts: makers' parts cost more (CE.markup 1.5 -> 2.5: a maker now keeps about 1.1x its materials' cost on a sale, was
+//          0.3x); a new or reborn maker starts with 25,000 cr (was 8,000); live makers in an old save get the difference once
+//          (minted, the ledger counts it).
+//   Power pilots: a power's pilots are its garrison fighters (2 part slots each: a weapon and a utility) and its merchants'
+//          freighters (1: a cargo module). Its muster pool is their fitted parts, and the powers' refits now buy toward that
+//          many (up to 8 a power every 5 minutes) instead of a flat 12-24 an hour; parts still wear out (CE.wear).
+//   Independents: their hulls are built at the yard, not handed out: a newcomer, an upgrade and a rebuy after a loss take the
+//          hull's materials (HULL_COST) from the yard's store (a freeport's warehouse, a power's stores at its capital) and
+//          pay its price; the starter hulls have materials now too (and an AI price of 1.5x their materials' value; the
+//          player's starters stay free, player ships are bought with credits). A hull traded in goes back to the yard's store;
+//          a hull shot down falls as debris where it died. No materials at the yard: no hull (a newcomer waits, a pilot
+//          who lost its ship retires). The hulls in service are on the ledger ("AI hulls in service").
+const SP={slotsFighter:2,slotsFreight:1,buyMax:8,markup:2.5,start:25000,purse:6000};
+for(const k of['interceptor','skiff','courier'])if(!HULL_COST[k]||!Object.keys(HULL_COST[k]).length)HULL_COST[k]=k==='skiff'?{plate:6,wire:3,coil:1}:{plate:6,wire:4,coil:1};
+CE.markup=SP.markup;CE.start=SP.start;if(typeof AIP==='object')AIP.max=SP.purse;
+function spMat(cls){return HULL_COST[cls]||{}}
+function spAiPrice(cls){if(!START_HULLS.includes(cls))return hullPrice(cls);let v=0;const m=spMat(cls);for(const k in m)v+=baseValue(k)*m[k];return Math.max(300,Math.round(v*1.5/50)*50)}
+function spYard(R){if(!R)return null;return R.owner==='neutral'?dStore(R):S.econ.stock[R.owner]||null}
+function spBuild(I,R,cls){const st=spYard(R),m=spMat(cls);if(!st||!haveIn(m,[st]))return false;takeFrom(m,[st]);I.hullMat={...m};return true}
+function spScrap(I,R){const st=spYard(R);if(I.hullMat&&st)inv.addAll(st,I.hullMat);I.hullMat={}}
+// ---- power pilots: how many part slots a power's ships fill, and the refit buying toward them
+function spSlots(f){let n=0;for(const key of grSites()){const R=S.stations[key.slice(2)];if(!R||R.owner!==f)continue;n+=(GR.n[R.kind]||0)*SP.slotsFighter}
+  n+=(S.traders||[]).filter(t=>t.side===f).length*SP.slotsFreight;return n}
+function spFitted(f){return Object.values((S.corpFit||{})[f]||{}).reduce((a,b)=>a+b,0)}
+{const o=ceRefitRate;ceRefitRate=function(f){const base=o.apply(this,arguments);try{const gap=Math.max(0,spSlots(f)-spFitted(f));return Math.min(SP.buyMax,gap)*3600/CE.refit.every}catch(e){return base}}}
+// ---- independents: hulls from the yard
+{const o=indNew;indNew=function(sid,role0){const R=S.stations[sid];const role=role0||'hauler';const cls=(IND.line[role]||IND.line.hauler)[0],st=spYard(R);
+  if(!st||!haveIn(spMat(cls),[st])||(S.econ.treasury.neutral||0)<IND.stake+spAiPrice(cls))return null;
+  const keep=IND.stake;IND.stake=keep+spAiPrice(cls);let I=null;try{I=o.apply(this,arguments)}finally{IND.stake=keep}
+  if(I){if(!spBuild(I,R,I.cls)){indRetire(I);return null}transfer(indW(I),'neutral',spAiPrice(I.cls))}return I}}
+{const o=indUpgrade;indUpgrade=function(I,R){const L=IND.line[I.role]||[],nx=L[L.indexOf(I.cls)+1],st=spYard(R);if(nx&&(!st||!haveIn(spMat(nx),[st])))return false;
+  const old={...(I.hullMat||{})};const r=o.apply(this,arguments);if(r){I.hullMat=old;spScrap(I,R);spBuild(I,R,I.cls)}return r}}
+{const o=indDown;indDown=function(I,cause,sid){const s=S.sectors[sid]||S.sectors[I.sector];if(I.hullMat){if(s)toDebris(s,I.hullMat);else inv.addAll(indStore(I),I.hullMat);I.hullMat={}}return o.apply(this,arguments)}}
+{const o=indRetire;indRetire=function(I){if(I.hullMat&&Object.keys(I.hullMat).length)inv.addAll(indStore(I),I.hullMat);I.hullMat={};return o.apply(this,arguments)}}
+{const o=indBack;indBack=function(I){const R=S.stations[I.port],lost=I.lost||I.cls,first=(IND.line[I.role]||[])[0],st=spYard(R);
+  const canLost=st&&haveIn(spMat(lost),[st]),canFirst=st&&haveIn(spMat(first),[st]);if(!canLost&&!canFirst){indRetire(I);return}
+  if(!canLost&&START_HULLS.includes(lost)===false){I.lost=first}
+  const r=o.apply(this,arguments);if(I.cls&&R&&I.st==='dock'&&indAll().includes(I)&&indAlive(I)&&!(I.hullMat&&Object.keys(I.hullMat).length)){if(START_HULLS.includes(I.cls)){const p=spAiPrice(I.cls);if(indPurse(I)<p||!spBuild(I,R,I.cls)){indRetire(I);return r}transfer(indW(I),'neutral',p)}else if(!spBuild(I,R,I.cls)){indRetire(I);return r}}return r}}
+// ---- the ledger: AI hulls in service
+{const o=ledger;ledger=function(){const r=o.apply(this,arguments);try{const L=r.L['AI hulls in service']=rawZ();for(const I of(S.ind&&S.ind.list)||[])if(I.hullMat)invVec(I.hullMat,L);for(const e of RAWS)r.tot[e]+=L[e]}catch(e){}return r}}
+// ---- old saves: the independents already flying get their hulls' materials recorded as built (minted into the ledger once,
+// the one time this is allowed: those hulls were made before materials counted), and live makers get the new start
+{const o=migrate;migrate=function(){const r=o.apply(this,arguments);try{if(S&&!S.spV&&!S.training){S.spV=1;
+  for(const I of(S.ind&&S.ind.list)||[])if(I.cls&&!I.hullMat)I.hullMat={...spMat(I.cls)};
+  if(S.corp&&S.T>120)for(const m in MAKERS){const c=ceOf(m);if(!c||c.dead)continue;const add=Math.max(0,SP.start-8000);S.econ.treasury[ceW(m)]=(S.econ.treasury[ceW(m)]||0)+add}
+  const l=ledger();S.ledger0={tot:l.tot,credits:l.credits}}}catch(e){console.error(e)}return r}}
+// the Compact capitalises the freeports' makers (25,000 cr each now) and stakes the independents: it starts with 350,000 cr
+// (was 150,000)
+{const o=neutralInit;neutralInit=function(){const r=o.apply(this,arguments);S.econ.treasury.neutral=(S.econ.treasury.neutral||0)+200000;return r}}
+
 //@src 16zzzzt_devgoods.js
 // ============================================================ developer panel: add any good (user, 25 Nov 2026)
 // ("add to the ctrl alt d screen the ability to select a good and a quantity to add to your currently docked location or
