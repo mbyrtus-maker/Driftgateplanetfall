@@ -4400,7 +4400,7 @@ The drive flares follow the recorded nozzles (`ex`), each sized by its nozzle, s
   on as one for 2.4 s, 90% of a torpedo's damage in all with torpedo multipliers on capitals and stations, a 14 s cooldown,
   and turning cut to 12% while it fires.
 
-## The Corvette (decided 29 Nov 2026, not built yet)
+## The Corvette (decided 29 Nov 2026; built 29 Nov 2026, see src/js/16zzzzzu_corvette.js and after)
 The biggest ship a pilot flies directly: about three fighter lengths, half an escort. One hull per line (Halcyon, Varkesh,
 Ostrova, the Unbound, the Brood, the Freehold line), always **three module sockets** (top and both flanks), no fourth: no
 upgrade adds one (user: "Keep it always at three"). Modules are real parts (built from components, bought, sold, kept in the
@@ -4494,11 +4494,16 @@ Brigand (Unbound, assigned config), Matron (Brood, assigned config), the eleven 
 (tools/previews/beyond_corvette.py, beyond_freehold_drone.py; sheets beyond_corvettes.png, beyond_corvette_pods.png,
 beyond_freehold_drone.png). Next: build them into the game.
 
-## Corvette modules: the full spec (decided with the user, 29 Nov 2026; NOT built yet)
+## Corvette modules: the full spec (decided with the user, 29 Nov 2026; built 29 Nov 2026)
 **The corvette** (every line, before small line differences): hull ~600, speed .75, turn 1.0, hold 40 t, radius ~53 (40 +20% then +10%, user 29 Nov 2026), twin
 forward guns (lasers on the Freehold line), no rack; one pilot seat plus one seat per Weapons or Payload Bay; ~20,000 cr; from
 Pilot level 8. Sold at the powers' shipyards, freeports and a player's own station (Orbital Shipyard); the Brigand only at
 Scrapheart Haven. Escorts are never sold to pilots.
+**Travel: gates only, no jump drive** (user, 29 Nov 2026: "Corvettes have to use gates and do not get to jump. Sounds right to
+me."). A corvette moves between systems as a fighter does, through the jump gates with the gate countdown; it has no drive of
+its own to spin up and jump, as escorts, destroyers and carriers do. The Engine Booster's "faster jump" is a 30% shorter gate
+countdown, nothing more. The Intel Suite's recon drones make one jump to a neighbouring system on their own; the corvette stays.
+A corvette on autopilot while its pilot is out in a berthed ship follows that pilot through the gates.
 **Modules** are a new item category, **Corvette Parts** (market group, fabrication tab, company filter); they fit only corvette
 sockets and nothing else fits a socket. **No grades**: each module is one fixed item. Mass: each point costs ~3% of speed,
 turn and boost. Two of a kind may stack; at most one Intel Suite and one Stealth Suite per ship.
