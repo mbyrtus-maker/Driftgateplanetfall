@@ -19,7 +19,7 @@ async def main():
     await ev("(()=>{undock();return 1})()");await pg.wait_for_timeout(1500)
     print('drones out',await ev("(W.player.drones||[]).filter(d=>d.alive).length"))
     print('console',await ev("(()=>{cvConToggle(true);const el=$('cvCon');return !el.hidden+' tabs '+[...el.querySelectorAll('[data-cv=tab]')].map(b=>b.textContent).join(',')})()"))
-    print('berth switch',await ev("(()=>{const b=document.querySelector('#cvCon [data-cv=berth]');b.click();return 'cap '+cvDroneCap(S.player)+' fighter berth '+cvFighterBerth(S.player)})()"))
+    print('berth switch',await ev("(()=>{cvConTab='hangar';cvConRender();const b=document.querySelector('#cvCon [data-cv=berth]');b.click();return 'cap '+cvDroneCap(S.player)+' fighter berth '+cvFighterBerth(S.player)})()"))
     # tender: a damaged friendly corvette beside us
     print('tender',await ev("(()=>{devCorvettes('',1,['weapons','cargo','intel'],true);const e=W.ents.filter(x=>x.cls==='corvette'&&x.order).slice(-1)[0];const p=W.player;e.x=p.x+150;e.y=p.y;e.z=p.z;e.hull=e.st.hull*.4;e.shield=0;W.cvT0=[e.hull,S.player.cvs];return 'set'})()"))
     print('h now',await ev("(()=>{const e=W.ents.filter(x=>x.cls==='corvette'&&x.order).slice(-1)[0];return Math.round(e.hull)+'/'+Math.round(e.st.hull)+' tendable '+cvTendable(W.player,e)+' d '+Math.round(d3(e,W.player))})()"))
