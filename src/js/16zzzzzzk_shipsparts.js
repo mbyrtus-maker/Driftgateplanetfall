@@ -80,8 +80,6 @@ function spPortsNear(sid){return FREEPORTS.map(F=>F.sid).filter(id=>isFreeF(S.st
 {const o=pjTick;pjTick=function(){try{if(indOn()&&!S.unb&&!NET.cl)for(const j of pjList()){if(j.state!=='open'||S.T<j.claimAt)continue;const R=S.stations[j.sid];if(!R||R.owner!=='player')continue;
       if(indTake(j))continue;const role=indRoleOfJob(j.kind);let I=null;for(const sid of spPortsNear(R.sid)){if(indHops(sid,R.sid)>8)break;I=indNew(sid,role);if(I)break}
       if(!I)j.claimAt=S.T+120}}catch(e){console.error(e)}return o.apply(this,arguments)}}
-// ---- troops come from colonies (user, 29 Nov 2026: "6 yes"): a corvette's Troop Bay no longer fills itself at every dock or
-// on first launch. Companies come aboard at a colony like any troop carrier's: your own colony's spaceport (Load), or a
-// power's colony that sells to pilots sworn to it (Buy). Colonies raise them from their population (pwTroopTick).
-{const o=refreshPlayerStats;refreshPlayerStats=function(){const P=S&&S.player,b=P?P.troops:null;const r=o.apply(this,arguments);try{if(P&&P.cls==='corvette'&&P.docked!=='col'&&(P.troops||0)>(b||0))P.troops=b||0}catch(e){}return r}}
-{const o=cvTroops;cvTroops=function(e){try{const P=S.player;if(e&&e.isPlayer&&P&&P.troops==null)P.troops=0}catch(err){}return o.apply(this,arguments)}}
+// ---- troops: colonies raise the companies the powers and planetary wars use (pwTroopTick). The exception (user, 29 Nov 2026):
+// "The assault bays and troop bay module come with troops for free this is an exception": an Assault Bay or a corvette's Troop
+// Bay is filled at docks, free, as before.
