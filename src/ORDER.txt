@@ -183,6 +183,7 @@ js/16zzzzzzc_cvberth.js
 js/16zzzzzzd_cvbridge.js
 js/16zzzzzze_cvleaders.js
 js/16zzzzzzf_capbridge.js
+js/16zzzzzzg_mapkey.js
 js/16zzzzt_devgoods.js
 js/17_main.js
 end.html
