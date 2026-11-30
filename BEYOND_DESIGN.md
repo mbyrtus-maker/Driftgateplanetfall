@@ -4651,3 +4651,8 @@ After the Brood retune Varkesh won 38% of galaxies (Halcyon 24, Ostrova 23). The
 Varkesh's Dominion hulls count in battles nobody watches through `FACTIONS.varkesh.tough`. 100 galaxies each: 1.06 gave
 Varkesh 33%, Halcyon 24, Ostrova 23, Brood 18; 1.0 gave Ostrova 31%, Varkesh 27, Halcyon 22, Brood 17, none 3. User: "Go
 with 1.0". Varkesh's perk now shows only in fights you're in (hull +25%, self-repair), not in off-screen battles.
+
+## Varkesh hull +25% -> +12% (30 Nov 2026)
+User: "Reduce Varkesh back down to 12% hull." Live (300 fights each, tools/calib_fights.py): Varkesh against perk-less ships
+58% (was 59%), its trait alone 58% (was 64%), against Halcyon 60% (was 64%), against Ostrova 62% (was 60%), the Brood
+against Varkesh 51% (was 56%). 100 galaxies: Halcyon 31%, Varkesh 28%, Ostrova 24%, Brood 15%, none 2%; median 6.6 h.
