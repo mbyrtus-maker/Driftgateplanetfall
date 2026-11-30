@@ -273,7 +273,7 @@ function cvBrMesh(P){const fac=S.unb?'pirate':P.faction,K=cvKit(null,fac)||cvFit
 
 // ---- standing up, walking, using a station
 function cvBrEnter(){const P=S.player,p=W.player;if(P.cls!=='corvette'||P.docked||W.dead||!p)return'Walk the bridge of your corvette in flight.';if(W.cvSeat)cvSeatLeave(true);cvConToggle(false);
-  W.cvBr={x:0,z:4.2,yaw:Math.PI,pitch:0,q:{...p.q},vx:p.vx,vy:p.vy,vz:p.vz,keys:{}};cam.snap=true;SFX.clunk();return'You stand up from the helm. W A S D walk, the mouse looks (click to capture it), E uses a station, Esc takes the helm again.'}
+  W.cvBr={x:0,z:4.2,yaw:Math.PI,pitch:0,q:{...p.q},vx:p.vx,vy:p.vy,vz:p.vz,keys:{}};cam.snap=true;SFX.clunk();return'You stand up from the helm. W A S D walk, the mouse looks (click to capture it), E uses a station, Esc or '+kb('cvleave')+' takes the helm again.'}
 function cvBrLeave(quiet){const B=W&&W.cvBr;if(!B)return;W.cvBr=null;try{if(document.pointerLockElement)document.exitPointerLock()}catch(e){}cvConToggle(false);cam.snap=true;if(!quiet){SFX.clunk();flash('Back at the helm.')}}
 function cvBrNear(){const B=W.cvBr;if(!B)return null;let best=null,bd=CVBR.use;for(const s of cvBrStations(S.player)){const d=Math.hypot(s.x-B.x,s.z-B.z);if(d<bd){bd=d;best=s}}return best}
 function cvBrUse(){const s=cvBrNear();if(!s)return;if(s.id==='helm'){cvBrLeave();return}if(s.id==='con'){cvConToggle(true);return}
@@ -284,6 +284,7 @@ function cvBrUse(){const s=cvBrNear();if(!s)return;if(s.id==='helm'){cvBrLeave()
 // input on the deck: our own key state (the game's flight keys are held off), mouse look
 addEventListener('keydown',ev=>{const B=W&&W.cvBr;if(!B||!running)return;const t=ev.target;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.tagName==='SELECT'))return;
   if(cvConOpen()&&ev.code!=='Escape'&&ev.code!=='KeyE')return;B.keys[ev.code]=true;
+  if(!ev.repeat&&keyOf(ev.code)==='Minus'){cvBrLeave();ev.stopImmediatePropagation();ev.preventDefault();return}
   if(!ev.repeat){if(ev.code==='Escape'){if(cvConOpen())cvConToggle(false);else cvBrLeave()}else if(ev.code==='KeyE'){if(cvConOpen())cvConToggle(false);else cvBrUse()}}
   if(!['F11','Tab'].includes(ev.code)){ev.stopImmediatePropagation();ev.preventDefault()}},true);
 addEventListener('keyup',ev=>{const B=W&&W.cvBr;if(B){B.keys[ev.code]=false;ev.stopImmediatePropagation()}},true);
@@ -305,14 +306,14 @@ function cvBrHide(e){return!!(W&&W.cvBr&&e===W.player)}
 {const o=drawOverlay;drawOverlay=function(){const B0=W&&W.cvBr;try{const h=$('hud');if(h)h.classList.toggle('cvdeck',!!B0)}catch(e){}if(!B0)return o.apply(this,arguments);const r=undefined;try{const B=W.cvBr,p=W.player;if(!p)return r;const c=octx;c.setTransform(DPR,0,0,DPR,0,0);c.clearRect(0,0,VW,VH);const near=cvBrNear();
   c.textAlign='center';for(const s of cvBrStations(S.player)){qRot(p.q,s.x,1.55,s.z,_u);const P2=proj(p.x+_u.x,p.y+_u.y,p.z+_u.z);if(P2.behind)continue;const on=near===s;c.font=`700 ${on?14:12}px "Saira Semi Condensed",sans-serif`;c.fillStyle=on?'#f0b24a':'rgba(220,228,240,.8)';c.fillText(s.name.toUpperCase(),P2.x,P2.y);c.font='500 11px "Saira Semi Condensed",sans-serif';c.fillStyle='rgba(200,210,225,.7)';c.fillText(s.sub,P2.x,P2.y+14)}
   c.fillStyle='rgba(240,240,240,.8)';c.fillRect(VW/2-1.5,VH/2-1.5,3,3);c.font='600 13px "Saira Semi Condensed",sans-serif';c.fillStyle='#f0b24a';
-  c.fillText(near?`E — ${near.id==='helm'?'take the helm':near.id==='con'?'use the module console':near.seat?'sit at the '+near.name:near.name}`:'W A S D walk · mouse looks (click to capture) · Esc takes the helm',VW/2,VH*.82);
+  c.fillText(near?`E — ${near.id==='helm'?'take the helm':near.id==='con'?'use the module console':near.seat?'sit at the '+near.name:near.name}`:`W A S D walk · mouse looks (click to capture) · Esc or ${kb('cvleave')} takes the helm`,VW/2,VH*.82);
   c.font='500 12px "Saira Semi Condensed",sans-serif';c.fillStyle='rgba(207,214,228,.85)';c.fillText(`Autopilot holding course · hull ${Math.round(p.hull/p.st.hull*100)}% · shield ${Math.round(p.shield/(p.st.sCap||1)*100)}%${S.player.cvHold?' · HOLD FIRE':''}`,VW/2,VH*.82+18)}catch(err){}return r}}
 // your helm guns are dark on the deck
 {const o=fire;fire=function(e){if(e&&e.isPlayer&&W&&W.cvBr)return;return o.apply(this,arguments)}}
 {const o=fireLaser;fireLaser=function(e){if(e&&e.isPlayer&&W&&W.cvBr)return;return o.apply(this,arguments)}}
 // the console's Crew tab: stand up and walk the bridge
 {const o=cvConRender;cvConRender=function(){o.apply(this,arguments);try{if(cvConTab!=='crew'||W.cvBr)return;const el=$('cvCon'),body=el&&el.querySelector('.cvc-body');if(!body||body.querySelector('[data-cv=walk]'))return;
-  body.insertAdjacentHTML('afterbegin',`<div class="kv"><span>Bridge</span><b>stand up from the helm and walk the deck</b><button class="btn sm" data-cv="walk">Walk the bridge</button></div>`);el.dataset.h=''}catch(e){}}}
+  body.insertAdjacentHTML('afterbegin',`<div class="kv"><span>Bridge</span><b>stand up from the helm and walk the deck</b><button class="btn sm" data-cv="walk">Walk the bridge <kbd>${kb('cvleave')}</kbd></button></div>`);el.dataset.h=''}catch(e){}}}
 {const o=cvConClick;cvConClick=function(ev){if(ev.target.closest('[data-cv="walk"]')){flash(cvBrEnter());return}return o.apply(this,arguments)}}
 // the console opened on the deck has every tab but Crew (you're already on your feet)
 {const o=cvConToggle;cvConToggle=function(on){if(on&&W&&W.cvBr&&cvConTab==='crew')cvConTab=null;return o.apply(this,arguments)}}
@@ -320,3 +321,9 @@ function cvBrHide(e){return!!(W&&W.cvBr&&e===W.player)}
 {const o=cvLaunchOwn;cvLaunchOwn=function(){if(W&&W.cvBr)cvBrLeave(true);return o.apply(this,arguments)}}
 // on the deck the flight HUD steps aside (the overlay above draws the deck's own)
 (()=>{const st=document.createElement('style');st.textContent='#hud.cvdeck #hBL,#hud.cvdeck #hBR,#hud.cvdeck #contacts,#hud.cvdeck #hTL,#hud.cvdeck #hML,#hud.cvdeck #hStory,#hud.cvdeck #hShip,#hud.cvdeck #hPx{visibility:hidden}';document.head.appendChild(st)})();
+// ---- (user, 29 Nov 2026) a dedicated key to leave the seat: at the helm it stands you up onto the deck; on the deck it takes
+// the helm again; in a gunner's seat it stands you up (back to the deck if you came from it). Rebindable (Corvette keys).
+(()=>{const G=KEY_ACTS.find(g=>g[0]==='Corvette');if(G&&!G[1].some(a=>a[0]==='cvleave'))G[1].unshift(['cvleave','Minus','Corvette: leave your seat (stand up onto the bridge), or sit back at the helm']);KEY_DEF.cvleave='Minus';keyRemap()})();
+function cvLeaveKey(){const P=S.player;if(!W||P.cls!=='corvette'||P.docked||W.dead)return false;if(W.cvSeat){cvSeatLeave();return true}if(W.cvBr){cvBrLeave();return true}flash(cvBrEnter());return true}
+addEventListener('keydown',ev=>{try{if(ev.repeat||ev.ctrlKey||ev.altKey||ev.metaKey||!running||!S||!W)return;const t=ev.target;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.tagName==='SELECT'||t.isContentEditable))return;
+  if(keyOf(ev.code)!=='Minus')return;if(cvLeaveKey()){ev.preventDefault();ev.stopImmediatePropagation()}}catch(e){console.error(e)}},true);
