@@ -24,13 +24,14 @@
 // to 8,000 cr in all (a fighter's job pays 1,400 to 2,600), so three or four jobs pay the ship off and the rest is profit. Dropping a job
 // keeps what its finished tasks paid. New tasks: Claim (Intel Suite: claim a named outpost for the issuer) and Ore delivery
 // (Mining Bay: bring the issuer a load of the ore it is short of, mined, to any of its stations).
-const CVJ={hop:4,bonus:.5,pay:{mkt:1400,mktHop:220,nrec:1300,lair:4000,surv:1900,capt:8000,troop:1600,ord:3300,road:3,roadDone:1200,claim:2000,claimHeld:3400,ore:1.2,oreBase:600,oreMax:2400,strike:5400},strikeN:5,
-  ordT:180,ordR:2500,roadN:300,goldXp:900,goldCr:2500,doneXp:250,xp:{mkt:120,nrec:150,lair:260,surv:200,capt:500,troop:300,ord:260,road:150,claim:220,ore:160,strike:400},slot:600};
+const CVJ={hop:4,bonus:.5,pay:{mkt:1400,mktHop:220,nrec:1300,lair:4000,surv:1900,capt:8000,troop:1600,ord:3300,road:3,roadDone:1200,claim:2000,claimHeld:3400,ore:1.2,oreBase:600,oreMax:2400,strike:5400,smug:3500},strikeN:5,
+  ordT:180,ordR:2500,roadN:300,goldXp:900,goldCr:2500,doneXp:250,xp:{mkt:120,nrec:150,lair:260,surv:200,capt:500,troop:300,ord:260,road:150,claim:220,ore:160,strike:400,smug:450},slot:600};
 JOB_TY.corv='Corvette';
 function cvJ(P){const j=P&&P.cvj;if(j&&!j.steps&&j.k){P.cvj={id:'old',f:j.f,title:cvJobName(j.k),steps:[j],T0:j.T0||S.T}}return P&&P.cvj||null}   // an old single-task job becomes a one-step job
-function cvJobName(k){return{mkt:'Market report',nrec:'Neighbour recon',lair:'Lair hunt',surv:'Extraction survey',capt:'Capture contract',troop:'Troop landing',ord:'Faction orders',road:'Roadside assistance',claim:'Claim',ore:'Ore delivery',strike:'Strike'}[k]}
-function cvJobNeeds(k){return{mkt:'intel',nrec:'intel',lair:'intel',surv:'prospector',capt:'troops',troop:'troops',ord:null,road:'tender',claim:'intel',ore:'mining',strike:'weapons'}[k]}
-function cvJobCombat(s){return['capt','troop','ord','strike'].includes(s.k)||(s.k==='claim'&&s.held)}   // (user, 29 Nov 2026) the higher the risk, the better the pay
+function cvJobName(k){return{mkt:'Market report',nrec:'Neighbour recon',lair:'Lair hunt',surv:'Extraction survey',capt:'Capture contract',troop:'Troop landing',ord:'Faction orders',road:'Roadside assistance',claim:'Claim',ore:'Ore delivery',strike:'Strike',smug:'Smuggling run'}[k]}
+function cvJobNeeds(k){return{mkt:'intel',nrec:'intel',lair:'intel',surv:'prospector',capt:'troops',troop:'troops',ord:null,road:'tender',claim:'intel',ore:'mining',strike:'weapons',smug:'smuggling'}[k]}
+function cvJobCombat(s){return['capt','troop','ord','strike'].includes(s.k)||(s.k==='claim'&&s.held)}
+function cvJobBlack(s){return s.k==='smug'}   // (user, 29 Nov 2026) the higher the risk, the better the pay
 function cvJobLater(k){return['mkt','nrec','lair','surv','ore'].includes(k)}   // paid when reported at the issuer's station
 // the tasks a station's power has for corvettes now (any fit: the job lists the modules)
 function cvJobPool(c,P){const out=[],f=c.owner,slot=Math.floor(S.T/CVJ.slot),near=Object.keys(HOP[P.sector]||{}).filter(s=>HOP[P.sector][s]>0&&HOP[P.sector][s]<=CVJ.hop&&DEF[s]);const pickS=(L,salt)=>L.length?L[(prHash(P.sector+salt+slot)>>>0)%L.length]:null;
@@ -47,17 +48,19 @@ function cvJobPool(c,P){const out=[],f=c.owner,slot=Math.floor(S.T/CVJ.slot),nea
   if(FAC_IDS.includes(f)||f==='neutral'){const st=(f==='neutral'?(S.stations[P.sector]||{}).stock:S.econ.stock[f])||{},L=['fe','cu','ir','xc'];const ore=L.slice().sort((a,b)=>(st[a]||0)-(st[b]||0))[(prHash(P.sector+'or'+slot)>>>0)%2];
     const amt=30+10*((prHash(P.sector+'am'+slot)>>>0)%4);out.push({k:'ore',f,sid:null,ore,amt,pay:Math.min(CVJ.pay.oreMax,Math.round(amt*baseValue(ore)*CVJ.pay.ore+CVJ.pay.oreBase))})}
   if(f==='neutral')out.push({k:'road',f:'neutral',sid:null,pay:CVJ.pay.roadDone});
+  if(f==='neutral')for(let i=0;i<3;i++){const L=cvSmugLeg(c,P,slot,i);if(L)out.push(L)}
   return out}
 // the jobs: the pool shuffled for this station and half hour, cut into two or three tasks each
 const CVJ_OFF={};
-function cvJobOffers(c,P){const f=c.owner,slot=Math.floor(S.T/CVJ.slot),pool=cvJobPool(c,P).map((t,i)=>({t,r:(prHash(c.id+':'+t.k+':'+slot)>>>0)})).sort((a,b)=>a.r-b.r).map(x=>x.t);const out=[];
+function cvJobOffers(c,P){const f=c.owner,slot=Math.floor(S.T/CVJ.slot),all=cvJobPool(c,P),smug=all.filter(cvJobBlack),pool=all.filter(t=>!cvJobBlack(t)).map((t,i)=>({t,r:(prHash(c.id+':'+t.k+':'+slot)>>>0)})).sort((a,b)=>a.r-b.r).map(x=>x.t);const out=[];
   for(let i=0;i<pool.length;){let n=pool.length-i;n=n<=3?n:n===4?2:3;const steps=pool.slice(i,i+n);i+=n;if(steps.length<2&&out.length){out[out.length-1].steps.push(...steps);continue}
     const id=`cvj:${f}:${c.id||P.sector}:${slot}:${out.length}`,kinds=steps.map(s=>s.k),th=steps.some(cvJobCombat)?'Combat contract':kinds.every(k=>['mkt','nrec','lair'].includes(k))?'Intel sweep':kinds.some(k=>['surv','claim','ore'].includes(k))?'Frontier contract':f==='neutral'?'Compact contract':'Field contract';
     out.push({id,f,title:th,steps:steps.map(s=>Object.assign({},s))})}
+  if(smug.length>=2)out.unshift({id:`cvj:${f}:${c.id||P.sector}:${slot}:bm`,f,title:'Black-market contract',steps:smug.map(s=>Object.assign({},s))});
   for(const J of out)CVJ_OFF[J.id]=J;return out}
 function cvJobSub(j){return j.k==='mkt'?`read the markets of ${DEF[j.sid].name} and report back`:j.k==='nrec'?`a recon drone on station over ${DEF[j.sid].name}`:j.k==='lair'?'find an Unbound Lair, anywhere':j.k==='surv'?`chart ${PLANETS[j.sid].name}'s ${PLANETS[j.sid].type==='gas'?'gas wells':'deposits'} with your Prospector`:
   j.k==='capt'?`capture a ${sideName(j.foe)} capital ship`:j.k==='troop'?`carry ${j.n} companies to the ground war at ${PLANETS[j.sid].name} and land them`:j.k==='ord'?`sail with a ${FACTIONS[j.f].short} capital ship for ${CVJ.ordT/60} minutes`:
-  j.k==='strike'?`destroy ${CVJ.strikeN} ${sideName(j.foe)} ships in ${DEF[j.sid].name}`:j.k==='claim'?`${j.held?'break and ':''}claim ${j.oname||'the outpost'} (${DEF[j.sid].name}) with your Intel Suite`:j.k==='ore'?`bring ${j.amt} t of ${ITEMS[j.ore].name} to any ${j.f==='neutral'?'freeport':FACTIONS[j.f].short+' station'}`:`repair ${CVJ.roadN} hull on independents' ships with your Tender`}
+  j.k==='smug'?`load a fixer's ${ITEMS[j.item].name} at ${S.stations[j.from].name} and smuggle it into ${S.stations[j.to].name} (${j.rating} heat with ${FACTIONS[j.f2].short} if caught)`:j.k==='strike'?`destroy ${CVJ.strikeN} ${sideName(j.foe)} ships in ${DEF[j.sid].name}`:j.k==='claim'?`${j.held?'break and ':''}claim ${j.oname||'the outpost'} (${DEF[j.sid].name}) with your Intel Suite`:j.k==='ore'?`bring ${j.amt} t of ${ITEMS[j.ore].name} to any ${j.f==='neutral'?'freeport':FACTIONS[j.f].short+' station'}`:`repair ${CVJ.roadN} hull on independents' ships with your Tender`}
 function cvJobTotal(J){return J.steps.reduce((a,s)=>a+(s.pay||0),0)}
 function cvJobBonus(J){return Math.round(cvJobTotal(J)*CVJ.bonus)}
 function cvStepPayTxt(s){return s.k==='road'?`${CVJ.pay.road} cr a hull point + ${fmt(s.pay)} cr`:`${fmt(s.pay)} cr`}
@@ -122,3 +125,28 @@ function cvRoadStep(){const J=cvJ(S.player);return J&&J.steps.find(s=>s.k==='roa
 {const o=renderDock;renderDock=function(){const r=o.apply(this,arguments);try{if(dockTab==='jobs'){for(const el of document.querySelectorAll('#dBody .jcard, #dBody .job, #dBody tr'))if(/^★ /.test((el.textContent||'').trim()))el.style.boxShadow='inset 3px 0 0 #f0c24a'}}catch(e){}return r}}
 // ---- the storyline: Act IV (Pilot level 8, when corvettes open) gains a step
 try{const A=ACTS.find(a=>a.n===4);if(A&&!A.steps.some(s=>s[0]==='iv_corv'))A.steps.push(['iv_corv','Fly a corvette with a module in every socket',700,P=>P.cls==='corvette'&&(cvKit(null,P.faction)||cvFit(P.cvm)).every(Boolean)])}catch(e){console.error(e)}
+// ---- (user, 29 Nov 2026) "Create corvette multi step black market runs. And these are the highest payouts of anything a
+// single pilot can earn." A Black-market contract (freeports only): two or three Smuggling runs, each a fixer's goods loaded
+// at a freeport (as much as the store holds and your hold takes) and carried into a power's station. A leg rides as a normal
+// black-market run (P.run): customs scans can find it (a Smuggling Bay hides it from most), and caught, it's lost and the
+// contract's bonus with it. Paid by the fixers on delivery: CVJ.pay.smug a jump over the chance of getting through (Light,
+// Heavy, Severe heat): with the completion bonus about 170k cr an hour expected, above a Heavy Hauler's black-market runs.
+function cvSmugLeg(c,P,slot,i){const fps=Object.keys(S.stations).filter(s=>{const R=S.stations[s];return R&&R.owner==='neutral'&&mkStock(R)&&HOP[P.sector]&&HOP[P.sector][s]!=null&&HOP[P.sector][s]<=3});if(!fps.length)return null;
+  const r=prHash(P.sector+':smug:'+slot+':'+i)>>>0,from=i===0&&fps.includes(P.sector)?P.sector:fps[r%fps.length],st=mkStock(S.stations[from]);
+  const goods=Object.keys(st).filter(k=>(RAWS.includes(k)||['plate','wire','coil','lattice'].includes(k))&&(st[k]||0)>=8);if(!goods.length)return null;
+  const dests=Object.keys(S.stations).filter(s=>{const D=S.stations[s];return D&&FAC_IDS.includes(D.owner)&&HOP[from]&&HOP[from][s]!=null&&HOP[from][s]>=1&&HOP[from][s]<=5});if(!dests.length)return null;
+  const to=dests[(r>>>4)%dests.length],f2=S.stations[to].owner,emb=FAC_IDS.some(g=>g!==f2&&(pairOf(f2,g)||{}).emb),core=S.stations[to].kind==='core',rating=emb?(core?'Severe':'Heavy'):core?'Heavy':'Light',h=HOP[from][to];
+  return{k:'smug',f:'neutral',sid:from,from,to,f2,item:goods[(r>>>8)%goods.length],rating,pay:Math.round(CVJ.pay.smug*h*bmK(rating)/10)*10}}
+// a leg loads when you dock at its freeport with no other run aboard
+function cvSmugLoad(){const P=S.player,J=cvJ(P);if(!J||P.run||P.docked!=='station')return;const s=J.steps.find(x=>x.k==='smug'&&!x.done&&!x.loaded&&x.from===P.sector);if(!s)return;
+  const st=mkStock(S.stations[s.from]),p=W&&W.player,room=p&&p.st?p.st.cargo-invMass(P.cargo):0,n=Math.min(st[s.item]||0,Math.floor(Math.max(0,room)/mass(s.item)));if(n<1){feed(`Smuggling run: no ${ITEMS[s.item].name} left here, or no room in your hold.`,'warn');return}
+  inv.take(st,s.item,n);inv.add(P.cargo,s.item,n);s.loaded=1;s.n=n;P.run={id:'cv'+J.id+':'+J.steps.indexOf(s),cvi:J.steps.indexOf(s),cvjid:J.id,item:s.item,n,f:s.f2,to:s.to,rating:s.rating,pay:0,cvj:1};P.route=s.to;
+  feed(`Smuggling run: ${n} ${ITEMS[s.item].name} loaded. Into ${S.stations[s.to].name}: ${s.rating} heat with ${FACTIONS[s.f2].short} if caught.`,'info')}
+// delivered: the goods go into the station's market, the leg is paid; a leg whose run was seized is lost
+{const o=openDock;openDock=function(){try{const P=S.player,R=P&&P.run,J=cvJ(P);if(R&&R.cvj&&J&&!NET.cl&&P.docked==='station'&&P.sector===R.to){const s=R.cvjid===J.id?J.steps[R.cvi]:null;const st=mkStock(S.stations[R.to]),n=inv.take(P.cargo,R.item,R.n);inv.add(st,R.item,n);P.run=null;
+    if(s){s.pay=Math.round(s.pay*n/Math.max(1,s.n));J.f='neutral';cvStepDone(P,s,`${n} ${ITEMS[R.item].name} into ${S.stations[R.to].name}`)}}cvSmugLoad()}catch(e){console.error(e)}return o.apply(this,arguments)}}
+{const o=cvJobTick;cvJobTick=function(){const r=o.apply(this,arguments);try{const P=S.player,J=cvJ(P);if(!J)return r;for(const s of J.steps)if(s.k==='smug'&&!s.done){if(s.loaded&&!(P.run&&P.run.cvj&&P.run.cvjid===J.id&&P.run.cvi===J.steps.indexOf(s))){s.done=1;s.lost=1;s.prog='seized: lost';J.lost=1;feed('Smuggling run lost: the contract pays nothing for it, and no bonus.','bad')}else s.prog=s.loaded?`aboard: dock at ${S.stations[s.to].name}`:`load at ${S.stations[s.from].name}`}
+  if(J.steps.every(x=>x.done)&&J.lost){P.cvj=null;feed(`${J.title} over: the finished legs stay paid.`,'info')}}catch(e){console.error(e)}return r}}
+// no completion bonus when a leg was lost
+{const o=cvJobBonus;cvJobBonus=function(J){return J&&J.lost?0:o.apply(this,arguments)}}
+{const o=dockAction;dockAction=function(act,arg){const r=o.apply(this,arguments);try{if(act==='cvjtake'&&cvJ(S.player))cvSmugLoad()}catch(e){console.error(e)}return r}}
