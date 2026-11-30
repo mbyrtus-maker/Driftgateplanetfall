@@ -12,7 +12,7 @@ async def main():
     ev=lambda c:pg.evaluate('c=>__dg.ev(c)',c)
     await ev("undock()");await pg.wait_for_timeout(800)
     print('plain corvette cap',await ev("(devCvMe('varkesh',['weapons','intel','payload']),pwCap())"))
-    print('troop bay',await ev("(devCvMe('varkesh',['weapons','troops','intel']),'cap '+pwCap()+' troops '+S.player.troops)"))
+    print('troop bay',await ev("(devCvMe('varkesh',['weapons','troops','troops']),'cap '+pwCap()+' troops '+S.player.troops)"))
     # an outpost system: jump to one with a held outpost, make its holder hostile and its shields down
     print(await ev("""(()=>{const o=Object.values(S.outposts)[0];S.player.sworn='varkesh';const sid=Object.keys(SECTOR_DEFS.reduce((a,d)=>a,{})).length?null:null;
       const id=Object.keys(S.outposts)[0],sec=(DEF[id]&&id)||o.sector||o.sid||(SECTOR_DEFS.find(d=>d.outpost===id||d.op===id)||{}).id;exitSector();S.player.sector=sec;enterSector(sec);return id+' → '+W.sid+' '+!!W.outpostEnt})()"""))

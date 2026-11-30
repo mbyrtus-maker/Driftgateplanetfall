@@ -22957,15 +22957,15 @@ function devCvUI(force){const box=$('devCvm');if(!box||(box.children.length&&!fo
 // build one of each now and then from their own stores (mass conserved, nothing created). A fitted module belongs to the ship:
 // fitted and removed free at any dock under Loadout, into and out of your hangar or vault; it goes into a stored ship's record
 // with it; when the corvette is destroyed its modules are blown into the wreck with the other fitted upgrades.
-// Stacking: three sockets, any module in any socket, but at most one Intel Suite, Stealth Suite, Mining Bay and Troop Bay on a
-// ship (user, 29 Nov 2026: a corvette does other hulls' roles slightly worse than the dedicated ships, never better).
+// Stacking: three sockets, any module in any socket, but at most one Intel Suite, Stealth Suite and Mining Bay on a
+// ship (Troop Bays stack, 3 companies each: user, 29 Nov 2026) (user, 29 Nov 2026: a corvette does other hulls' roles slightly worse than the dedicated ships, never better).
 // Mass: no grades; every module costs speed by its mass, about 3% a point (a Cargo Bay or Hangar Bay is heavy, a suite light).
 // The Engine Booster gives +20% speed, +25% afterburner and +15% turn; a Cargo Bay +80 t of hold.
 const CVF={pt:.03,
   rc:{weapons:{plate:4,coil:2,wire:2},payload:{plate:3,coil:2,wire:2},hangar:{plate:6,wire:2,coil:1},tender:{plate:3,wire:3,coil:2},troops:{plate:5,wire:2},
     cargo:{plate:6},smuggling:{plate:5,coil:2},intel:{wire:4,coil:3},stealth:{coil:4,wire:2,plate:1},booster:{plate:2,coil:3,wire:2},prospector:{wire:3,coil:2,plate:1},mining:{plate:4,wire:3,coil:2}},
   mass:{weapons:2,payload:2,hangar:3,tender:2,troops:3,cargo:2,smuggling:2,intel:1,stealth:1,booster:1,prospector:1,mining:2},
-  one:new Set(['intel','stealth','mining','troops']),cargo:80};
+  one:new Set(['intel','stealth','mining']),cargo:80};
 for(const[k,n]of CV.mods){const id='cv_'+k;ITEMS[id]={name:n,recipe:{...CVF.rc[k]},col:'#c9b48a',cvm:k};ITEM_ORDER.push(id);CRAFTABLE.push(id)}
 function cvId(k){return'cv_'+k}
 function cvMass(fit){return cvFit(fit).reduce((a,k)=>a+(k?CVF.mass[k]:0),0)}

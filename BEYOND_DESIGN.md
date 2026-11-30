@@ -4433,8 +4433,8 @@ Troop or Weapons Bay. Modules are visible pods on the hull.
   stations and depots, not colonies, and can't be put ashore as colony stock.
 - Slightly worse than the specialists (user, 29 Nov 2026): "I think it should do roles slightly worse than dedicated ships. So
   not quite fitting all those troops, not being able to charge blast mining, not being able to scan for ruins, it can do most
-  of the other ships but not some specialty roles." So: one Troop Bay a ship (3 companies, under every Assault Bay hauler:
-  5, 8 and 19 at grade 1); one Mining Bay a ship, its drones at .15 units/s each (.6 together, under a Heavy Miner's blast
+  of the other ships but not some specialty roles." So: 3 companies a Troop Bay, and Troop Bays stack (user: "Reset the troop
+  bay to 3 companies per module"; one bay is under every Assault Bay hauler: 5, 8 and 19 at grade 1); one Mining Bay a ship, its drones at .15 units/s each (.6 together, under a Heavy Miner's blast
   rate of about .69/s at grade 1 once their flying is counted), lasers only, no charges; no ruin finding (the Prospector
   finds wells and deposits only). Blast mining, ruins, beacons, limpets, seeder spotting, convoys and the pilot's own siege
   torpedoes stay with their hulls.
