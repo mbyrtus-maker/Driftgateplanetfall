@@ -198,9 +198,9 @@ function capBrSeats(K){const{g,T,L,rn,bx}=K;
   for(const s of[-1,1])cvBrChair(capFr(g,[10*s,0,8.7],cvRy(0),2.45),T,rn);
   const f=capFr(g,[0,.56,-6.2],cvRy(0),2.9);cvBrChair(f,T,rn);
   // the chair's wings: a taller back plate and arm panels
-  bx(0,3.2,-7.12,3,3.4,.12,L==='pirate'?T.mix[0]:T.TR);for(const k of[-1,1])bx(k*1.42,3.2,-7.06,.07,3,.05,L==='pirate'?T.AM:T.GL,.6);
+  bx(0,3.2,-7.75,3,3.4,.12,L==='pirate'?T.mix[0]:T.TR);for(const k of[-1,1])bx(k*1.42,3.2,-7.66,.07,3,.05,L==='pirate'?T.AM:T.GL,.6);   // (user) set back clear of the chair's back
   for(const a of[-1,1]){bx(a*.9,2.56,-5.7,.3,.06,.7,a<0?T.GL:T.AM,.8);
-    const c=a<0?T.GL:T.GR,p=capFr(g,[a*2.9,.56,-5.1],cvRy(-a*.5));
+    const c=a<0?T.GL:T.GR,p=capFr(g,[a*2.9,.56,-5.1],cvRy(-a*2.05));   // (user) turned in toward the command chair, on the slant
     if(L==='halcyon')p(0,.95,0).cyl(.5,.34,1.9,12,T.PN);else if(L==='ostrova')p(0,.95,0,cvRy(Math.PI/6)).cyl(.62,.4,1.9,6,T.MD);else if(L==='pirate')p(0,.95,0).box(1.2,1.9,.9,T.mix[a<0?2:4]);else p(0,.95,0).box(1.4,1.9,.9,T.MD);
     const sc=p.sub(0,2.05,0,cvRx(-.6));sc(0,0,0).box(1.3,1.05,.12,T.TR);sc(0,0,.07).box(1.15,.9,.03,mixC(T.SC,c,.15),.4);sc(0,.38,.09).box(1.15,.07,.03,c,.9);
     if(L==='varkesh')p(0,1.2,-.5).box(1.6,2.2,.16,T.RB);if(L==='ostrova')p(0,2.3,-.45).cyl(.14,0,.8,4,T.CR,.85);if(L==='freehold')p(0,1.6,.47).box(1.2,.06,.06,T.MT)}}
@@ -248,7 +248,7 @@ function capBrClsX(K){const{g,T,L,cls,rn,v,pc,bx,top,pipe,glow,H}=K,hi=mixC(T.GL
     for(let i=0;i<4;i++)for(const a of[-1,1]){const on=(i+(a>0?1:0))%4!==3;f(a*1.2,1.2-i*.85,.16,cvRz(Math.PI/4)).box(.36,.36,.03,on?T.GR:T.AM,.9)}f(0,-2.25,.15).box(3,.07,.03,T.AM,.9);
     // deck-view monitors hung from the deckhead over the crew row, tipped down
     for(const x of[-3.6,3.6]){const m=capFr(g,[x,8.2,12.6],qMul(cvRy(Math.PI),cvRx(.42),q0()));bx(x,9.6,12.9,.16,2.4,.16,T.MT);m(0,0,0).box(4.6,2.5,.3,bz);m(0,0,.17).box(4.2,2.1,.04,mixC(T.SC,T.GL,.1),.3);
-      m(0,-.1,.2,null).box(.9,1.9,.03,scaleC(T.GL,.4),.5);for(let i=0;i<4;i++)m(0,-.8+i*.5,.22).box(.06,.26,.03,hi,.95);for(const a of[-1,1]){m(a*.52,-.1,.22).box(.04,1.9,.03,T.AM,.9);m(a*1.5,.5-a*.3,.22).box(.5,.22,.03,T.GR,.9)}m(0,.92,.22).box(4,.06,.03,T.GL,.9)}
+      m(0,.92,.22).box(4,.06,.03,T.GL,.9)}   // the screens themselves are drawn live (cbs below)
     // traffic desks under the fore panes, each with an approach scope
     for(const s of[-1,1])for(const z of[5.4,10.1]){if(T.slit)continue;const d=capFr(g,[s*21.35,2.2,z],qMul(cvRy(-s*Math.PI/2),cvRx(.5),q0()));bx(s*21.5,1.1,z,.9,2.2,3.6,L==='pirate'?T.mix[4]:T.MD);d(0,0,0).box(3.8,.14,1.3,T.TR);d(0,.08,0).box(3.5,.03,1,T.SC,.15);d(-1,.11,0).cyl(.36,.36,.03,12,mixC(T.SC,T.GR,.4),.5);d(-1,.13,0).torus(.2,.02,10,3,T.GR,.95);
       for(let i=0;i<6;i++)d(.1+i*.3,.11,-.2+(i%2)*.36).box(.2,.03,.2,i%3?[.32,.36,.42]:T.AM,i%3?.25:.8)}
@@ -280,3 +280,25 @@ function capBrLight(d,T,glow){const sm=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);
     const f=(1-sh*(1-sm(0,3.5,dw)))*(1-.22*(1-sm(0,1.6,y))*(1-sm(0,6,dw)))*(1-(sh+.02)*sm(8.5,11,y));
     let r=0,gg=0,b=0;for(const[gx,gy,gz,c,k,rad]of glow){const q=k*Math.exp(-((x-gx)**2+(y-gy)**2+(z-gz)**2)/(rad*rad));r+=c[0]*q;gg+=c[1]*q;b+=c[2]*q}
     const l=(d[i+6]+d[i+7]+d[i+8])/3+.08;d[i+6]=d[i+6]*f+l*r;d[i+7]=d[i+7]*f+l*gg;d[i+8]=d[i+8]*f+l*b}}
+// ---- (user, 29 Nov 2026) the carrier's two ceiling screens show live information. Left (as you face the canopy): Alpha and
+// Bravo wing status. Right: green when there's no fighting near the ship, red in combat; the ship's missile and swarm pod
+// stores; and the state of every sub-target (point defence turrets, engines, shield generator, launch bay).
+// The screens hang at (+-3.6, 8.2, 12.6) in the bridge's frame, tipped down (the game's +x draws on the left).
+const CBS={x:3.6,y:8.2,z:12.6,w:4.2,h:2.1,tip:.42,R:3000,hitT:8};
+function cbsFrame(x){const q=qMul(cvRy(Math.PI),cvRx(CBS.tip),q0()),r={x:0,y:0,z:0},u={x:0,y:0,z:0},n={x:0,y:0,z:0};qRot(q,1,0,0,r);qRot(q,0,1,0,u);qRot(q,0,0,1,n);
+  return(px,py)=>[x+r.x*px+u.x*py+n.x*.24,CBS.y+r.y*px+u.y*py+n.y*.24,CBS.z+r.z*px+u.z*py+n.z*.24]}
+function cbsCombat(F){if(W.t-(F.lastHit||-99)<CBS.hitT)return true;for(const e of W.ents){if(e.type!=='ship'||!e.alive||!hostile('player',e.side)||mHid(e))continue;if(d3(e,F)<CBS.R)return true}return false}
+function cbsWing(F,T,g){const C=fctl(T),fly=(F.flights||[]).filter(p=>p.alive&&p.wg===g&&W.ents.includes(p)),out=sortiesOf(T).some(v=>v.wg===g),mis=(C.wm&&C.wm[g])||C.flights;
+  const hp=fly.length?Math.round(fly.reduce((a,p)=>a+p.hull/p.st.hull,0)/fly.length*100):null;return[`${WNAME[g].toUpperCase()} WING`,out?'ON SORTIE':`${fly.length} FLYING · ${String((WING_MIS[mis]||[mis])[0]).toUpperCase()}`,hp==null?(out?`${wgCount(F,g)} CRAFT AWAY`:'IN THE BAY'):`HULL ${hp}%`]}
+function cbsSubs(T){const L=[];for(const k of subKeys(T)){if(k==='pd'){let up=0;for(let i=0;i<SUBT.pdN;i++)if(subHp(T,'pd',i)>0)up++;L.push(`PD ${up}/${SUBT.pdN}`);continue}const h=subHp(T,k),m=subMax(T,k);L.push(`${{eng:'ENG',shd:'SHD',bay:'BAY',torp:'TRP'}[k]||k.toUpperCase()} ${h<=0?'OFF':Math.round(h/m*100)+'%'}`)}return L}
+{const o=bridgeScreens;bridgeScreens=function(c,B,F,O,C,T){const r=o.apply(this,arguments);try{if(!isCar(T))return r;const at=(x,y,z)=>{qRot(F.q,x,y,z,_u);return proj(O.x+_u.x,O.y+_u.y,O.z+_u.z)};
+  const quad=(P,col,al)=>{const A=[P(-CBS.w/2,-CBS.h/2),P(CBS.w/2,-CBS.h/2),P(CBS.w/2,CBS.h/2),P(-CBS.w/2,CBS.h/2)].map(v=>at(...v));if(A.some(a=>a.behind))return null;c.globalAlpha=al;c.fillStyle=col;c.beginPath();A.forEach((a,i)=>i?c.lineTo(a.x,a.y):c.moveTo(a.x,a.y));c.closePath();c.fill();return A};
+  const text=(P,lines,cols)=>{const C0=at(...P(0,0));if(C0.behind||C0.d>60)return;const fs=Math.max(7,Math.min(16,300/C0.d));c.globalAlpha=clamp(1.5-C0.d/45,.35,1);c.textAlign='center';
+    lines.forEach((l,i)=>{const Q=at(...P(0,CBS.h/2-.32-i*(CBS.h-.5)/Math.max(1,lines.length-1)));if(Q.behind)return;c.font=`${l.h?700:500} ${Math.round(fs*(l.h?1:.82))}px "JetBrains Mono",monospace`;c.fillStyle=l.c||cols;c.fillText(l.t,Q.x,Q.y+fs*.35)})};
+  // left: the wings
+  {const P=cbsFrame(CBS.x);quad(P,'#06121c',.92);const a=cbsWing(F,T,'A'),b=cbsWing(F,T,'B');text(P,[{t:a[0],h:1,c:WCOL.A},{t:a[1]},{t:a[2]},{t:b[0],h:1,c:WCOL.B},{t:b[1]},{t:b[2]}],'#cfe6f2')}
+  // right: combat state, stores, sub-targets
+  {const P=cbsFrame(-CBS.x),hot=cbsCombat(F),ld=T.load||{};quad(P,hot?'#5a0d0b':'#0b4a24',.9);const S2=cbsSubs(T),half=Math.ceil(S2.length/2);
+   text(P,[{t:hot?'IN COMBAT':'ALL CLEAR',h:1,c:hot?'#ff6a5a':'#7ff0a8'},{t:`MISSILES ${ld.missile||0} · SWARM ${ld.swarm||0}`},{t:S2.slice(0,half).join(' · ')},{t:S2.slice(half).join(' · ')}],'#e8f0f4')}
+  c.globalAlpha=1}catch(err){if(!cbsErr.n++)console.error(err)}return r}}
+const cbsErr={n:0};
