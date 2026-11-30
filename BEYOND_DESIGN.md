@@ -4578,3 +4578,35 @@ the Story's gold timed jobs (Phase 2).
 **Dev menu (Ctrl+Alt+D) for corvettes** (user, 29 Nov 2026): spawn enemy and friendly corvettes of any line (the Brigand and
 Matron too), choosing the three modules for each (Weapons variants, Payload loads, Hangar contents...), fully armed and
 loaded; and fly one yourself with a chosen fit. Built with the hull (stage 1-2), so every later stage can be tested at once.
+
+### Pay by activity and risk (decided and built, 29 Nov 2026)
+The user: "Early hauling should be just under mining. Mid game mining and hauling should be about equal, late game hauling
+should clearly be more profitable than mining." ... combat "is the most fun activity so we need to incentivize the other two
+over it in credits per hour ... combat needs to close the gap but be less than the other three. Hauling needs to be a bit
+better once you get that medium hauler ... Mining should be our average baseline economic activity." ... "Corvette jobs could
+include combat jobs. Those would be the highest. Reduce the payout on the jobs with lower risk." ... "The higher the risk the
+better the pay. For example a deep band scan in a gas giant should pay way more than a common band scan." ... "Hauling across
+deep space is more risk than mining close to home. Mining in deep space or for black market materials is higher risk." On
+hauling: "Both" (freight contracts and a lighter market retune). Targets agreed: deep work about 1.6 times its safe version.
+- **Measuring:** `tools/income/income.py` (mining and hauling in live galaxies: real ore cut, real buys and sells through the
+  dock in the right hull, the galaxy advanced by measured flight times; several galaxies averaged) and
+  `tools/income/combat.py` (the pilot's hull against a war-zone mix in the game's own world update; a pilot loses 40% of the
+  fights the AI hunter loses and breaks off rather than dying; repairs and a lost ship every two hours charged).
+- **Measured, thousand cr an hour (Light grade 1 / Medium grade 2 / Heavy grade 3 / Heavy grade 5):** safe mining 16 / 22 /
+  27 / 28 (the baseline); deep mining 22 / 36 / 46 / 51; safe hauling 13 / 29 / 36 / 42; deep hauling 28 / 48 / 41 / 61;
+  combat 12 / 18 / 20 / 23. Before: safe hauling 1 to 3, deep mining 2.5 to 3 times safe, combat about 5 to 7.
+- **Mining:** rare ores are hard: the pilot's mining laser cuts Xenocrystal at .35 and Aurorite and Nullite at .3 the rate.
+- **Hauling:** Freight jobs (Haul on the Jobs board): a power's (or the Compact's) real goods carried to another of its stations,
+  what the destination is short of and the origin can spare, paid per jump (24 × t^0.8 a jump, loads over 100 t counting as
+  their square root), 1.6 times through deep or contested space; can't be sold; several at once; dropped only at the origin.
+  The Light and Medium Haulers' market fees and price impact are lower (courier .025 and .85, freighter .01 and .45).
+- **Combat:** bounties pay 2.2 times (kill payouts only); claim jobs a quarter more (1,800 to 3,300 cr).
+- **Corvette tasks by risk:** low-risk tasks (market report, recon, survey, ore delivery, Lair hunt, roadside) about 35k an
+  hour with the completion bonus; combat tasks (capture 8,000, troop landing 1,600 a company, faction orders 3,300, a held
+  outpost's claim 3,400, and the new Strike: destroy five of an enemy's ships in a system it holds, 5,400, Weapons Bay) about
+  60k; jobs with any combat task show as Combat contracts. Estimated from task times, not yet measured in play.
+- **Survey data by risk:** gas wells pay by band (upper 450, middle 1,125, deep 2,250 cr), and any site in deep or contested
+  space 1.6 times more.
+- **Found and fixed while measuring:** freight that dumped a full hold of the origin's most plentiful goods into a small depot
+  crashed its price, and the hauler could buy it back and sell it at the core; consignments now carry only what the
+  destination is short of.

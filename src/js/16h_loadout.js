@@ -142,7 +142,7 @@ function mlCut(e,P,a,dt,sec,show){const need=LOAD.ml.e*dt;if(e.energy<need)retur
   // (user, 28 Nov 2026: "With the mining laser just forget the rings... Just give the mining laser 2x faster mining anywhere on
   // an asteroid. Leave the rings for the charges.") the beam cuts wherever it meets the rock, at LOAD.ml.k times the old ring rate
   if(!MUTE)W.beams.push({src:e,x:B.x,y:B.y,z:B.z,ttl:.06,col:'#7ad9a7',ml:1});if(!MUTE&&Math.random()<dt*10)fxSpark(B,'#ffe0b0',1);if(show)return'cut';
-  e.mlAcc=(e.mlAcc||0)+mlRate(P)*LOAD.ml.k*dt;while(e.mlAcc>=1){const k=mainOre(a);if(!k)break;if(mass(k)>e.st.cargo-invMass(P.cargo))return'full';e.mlAcc-=1;inv.take(a.ore,k,1);inv.add(P.cargo,k,1);a.lased=1}
+  e.mlAcc=(e.mlAcc||0)+mlRate(P)*LOAD.ml.k*dt*(typeof oreHard==='function'?oreHard(mainOre(a)):1);while(e.mlAcc>=1){const k=mainOre(a);if(!k)break;if(mass(k)>e.st.cargo-invMass(P.cargo))return'full';e.mlAcc-=1;inv.take(a.ore,k,1);inv.add(P.cargo,k,1);a.lased=1}
   if(oreTotal(a)<=0){removeAst(sec,a);return'done'}return'cut'}
 function mlSay(e,P,r){const T={energy:'Mining laser: not enough reactor energy.',aim:`Mining laser: point at the rock, within ${LOAD.ml.range} m.`,full:'Hold is full. Dock to unload.',done:'The rock is cut through: nothing left in it.'};if(T[r])ldSay(e,T[r],r!=='slow'&&r!=='aim')}
 // F with the mining laser picked: scoop chunks and clouds as before, otherwise cut the targeted rock along its ring

@@ -2643,7 +2643,7 @@ function payKill(e,src,at){const D=e.dmg||{},kp=at&&at.gk?at.gk:at&&at.src&&at.s
   for(const k in sh)runAs(isMe(k)?null:k,()=>{const f=bountyPayer(e.side,S.player),x=sh[k],pct=Math.round(x*100);if(k===killer)S.player.kills++;if(!f)return;weKill(e,x);
     const nm=`${e.side==='pirate'?'Unbound':FACTIONS[e.side]?fShort(e.side):'Brood'} ${killNoun(e)}`,part=x<.995?` Your damage: ${pct}%.`:'';
     if(e.role==='trader'&&e.tradeT&&e.tradeT.kind==='haul'){const got=transfer(f,'player',Math.round(raidBounty(e.tradeT)*x));weAdd(f,3*x);if(got)feed(`Convoy raid: +${fmt(got)} cr for cutting ${fShort(e.side)} supplies.${part}`,'good')}
-    const b=transfer(f,'player',Math.max(1,Math.round(bountyOf(e)*x)));if(!S.player.sworn)standWork(S.player,f,Math.min(3,bountyOf(e)*x/400),'');feed(`${nm} destroyed${k===killer?'':' (shared kill)'}.${b?` Bounty +${b} cr.`:''}${part}`,'good');if(e.side==='brood'&&e.role==='builder'){const c=transfer(f,'player',Math.round(CONTAIN.seeder*x));if(c)feed(`Containment order: Seeder killed before it planted. +${fmt(c)} cr.`,'good')}})}
+    const b=transfer(f,'player',Math.max(1,Math.round(bountyOf(e)*x*(typeof BOUNTY_K==='number'?BOUNTY_K:1))));if(!S.player.sworn)standWork(S.player,f,Math.min(3,bountyOf(e)*x/400),'');feed(`${nm} destroyed${k===killer?'':' (shared kill)'}.${b?` Bounty +${b} cr.`:''}${part}`,'good');if(e.side==='brood'&&e.role==='builder'){const c=transfer(f,'player',Math.round(CONTAIN.seeder*x));if(c)feed(`Containment order: Seeder killed before it planted. +${fmt(c)} cr.`,'good')}})}
 // containment orders, open to every faction pilot: a Seeder killed, a Bloom Node burned (more for a node that has rooted)
 const CONTAIN={seeder:600,young:900,node:1500,youngT:180};
 // where to catch a convoy: the first system on its remaining route you can reach in time (it spends ~45 s crossing each
@@ -10222,7 +10222,7 @@ function mlCut(e,P,a,dt,sec,show){const need=LOAD.ml.e*dt;if(e.energy<need)retur
   // (user, 28 Nov 2026: "With the mining laser just forget the rings... Just give the mining laser 2x faster mining anywhere on
   // an asteroid. Leave the rings for the charges.") the beam cuts wherever it meets the rock, at LOAD.ml.k times the old ring rate
   if(!MUTE)W.beams.push({src:e,x:B.x,y:B.y,z:B.z,ttl:.06,col:'#7ad9a7',ml:1});if(!MUTE&&Math.random()<dt*10)fxSpark(B,'#ffe0b0',1);if(show)return'cut';
-  e.mlAcc=(e.mlAcc||0)+mlRate(P)*LOAD.ml.k*dt;while(e.mlAcc>=1){const k=mainOre(a);if(!k)break;if(mass(k)>e.st.cargo-invMass(P.cargo))return'full';e.mlAcc-=1;inv.take(a.ore,k,1);inv.add(P.cargo,k,1);a.lased=1}
+  e.mlAcc=(e.mlAcc||0)+mlRate(P)*LOAD.ml.k*dt*(typeof oreHard==='function'?oreHard(mainOre(a)):1);while(e.mlAcc>=1){const k=mainOre(a);if(!k)break;if(mass(k)>e.st.cargo-invMass(P.cargo))return'full';e.mlAcc-=1;inv.take(a.ore,k,1);inv.add(P.cargo,k,1);a.lased=1}
   if(oreTotal(a)<=0){removeAst(sec,a);return'done'}return'cut'}
 function mlSay(e,P,r){const T={energy:'Mining laser: not enough reactor energy.',aim:`Mining laser: point at the rock, within ${LOAD.ml.range} m.`,full:'Hold is full. Dock to unload.',done:'The rock is cut through: nothing left in it.'};if(T[r])ldSay(e,T[r],r!=='slow'&&r!=='aim')}
 // F with the mining laser picked: scoop chunks and clouds as before, otherwise cut the targeted rock along its ring
@@ -23391,12 +23391,13 @@ function cvNpcFit(f){const st=S.econ&&S.econ.stock[f];if(!st)return null;const L
 // to 8,000 cr in all (a fighter's job pays 1,400 to 2,600), so three or four jobs pay the ship off and the rest is profit. Dropping a job
 // keeps what its finished tasks paid. New tasks: Claim (Intel Suite: claim a named outpost for the issuer) and Ore delivery
 // (Mining Bay: bring the issuer a load of the ore it is short of, mined, to any of its stations).
-const CVJ={hop:4,bonus:.5,pay:{mkt:1200,mktHop:150,nrec:1500,lair:2400,surv:1800,capt:5000,troop:600,ord:1600,road:3,roadDone:500,claim:1900,ore:1.2,oreBase:600,oreMax:2400},
-  ordT:180,ordR:2500,roadN:300,goldXp:900,goldCr:2500,doneXp:250,xp:{mkt:120,nrec:150,lair:260,surv:200,capt:500,troop:200,ord:180,road:150,claim:220,ore:160},slot:600};
+const CVJ={hop:4,bonus:.5,pay:{mkt:1400,mktHop:220,nrec:1300,lair:4000,surv:1900,capt:8000,troop:1600,ord:3300,road:3,roadDone:1200,claim:2000,claimHeld:3400,ore:1.2,oreBase:600,oreMax:2400,strike:5400},strikeN:5,
+  ordT:180,ordR:2500,roadN:300,goldXp:900,goldCr:2500,doneXp:250,xp:{mkt:120,nrec:150,lair:260,surv:200,capt:500,troop:300,ord:260,road:150,claim:220,ore:160,strike:400},slot:600};
 JOB_TY.corv='Corvette';
 function cvJ(P){const j=P&&P.cvj;if(j&&!j.steps&&j.k){P.cvj={id:'old',f:j.f,title:cvJobName(j.k),steps:[j],T0:j.T0||S.T}}return P&&P.cvj||null}   // an old single-task job becomes a one-step job
-function cvJobName(k){return{mkt:'Market report',nrec:'Neighbour recon',lair:'Lair hunt',surv:'Extraction survey',capt:'Capture contract',troop:'Troop landing',ord:'Faction orders',road:'Roadside assistance',claim:'Claim',ore:'Ore delivery'}[k]}
-function cvJobNeeds(k){return{mkt:'intel',nrec:'intel',lair:'intel',surv:'prospector',capt:'troops',troop:'troops',ord:null,road:'tender',claim:'intel',ore:'mining'}[k]}
+function cvJobName(k){return{mkt:'Market report',nrec:'Neighbour recon',lair:'Lair hunt',surv:'Extraction survey',capt:'Capture contract',troop:'Troop landing',ord:'Faction orders',road:'Roadside assistance',claim:'Claim',ore:'Ore delivery',strike:'Strike'}[k]}
+function cvJobNeeds(k){return{mkt:'intel',nrec:'intel',lair:'intel',surv:'prospector',capt:'troops',troop:'troops',ord:null,road:'tender',claim:'intel',ore:'mining',strike:'weapons'}[k]}
+function cvJobCombat(s){return['capt','troop','ord','strike'].includes(s.k)||(s.k==='claim'&&s.held)}   // (user, 29 Nov 2026) the higher the risk, the better the pay
 function cvJobLater(k){return['mkt','nrec','lair','surv','ore'].includes(k)}   // paid when reported at the issuer's station
 // the tasks a station's power has for corvettes now (any fit: the job lists the modules)
 function cvJobPool(c,P){const out=[],f=c.owner,slot=Math.floor(S.T/CVJ.slot),near=Object.keys(HOP[P.sector]||{}).filter(s=>HOP[P.sector][s]>0&&HOP[P.sector][s]<=CVJ.hop&&DEF[s]);const pickS=(L,salt)=>L.length?L[(prHash(P.sector+salt+slot)>>>0)%L.length]:null;
@@ -23408,7 +23409,8 @@ function cvJobPool(c,P){const out=[],f=c.owner,slot=Math.floor(S.T/CVJ.slot),nea
     const war=Object.keys(S.pw||{}).find(s=>{const w=S.pw[s];return w&&w.war&&w.war.att===f});const wh=typeof pwWh==='function'&&pwWh(f);if(war&&wh&&(wh.trp||0)>=2){const n=Math.min(3,wh.trp|0);out.push({k:'troop',f,sid:war,n,pay:CVJ.pay.troop*n})}
     if((S.frigates||[]).some(t=>t.side===f))out.push({k:'ord',f,sid:null,pay:CVJ.pay.ord});
     const ops=Object.values(S.outposts||{}).filter(o=>{const sid=o.sector||o.sid;return sid&&HOP[P.sector]&&HOP[P.sector][sid]!=null&&HOP[P.sector][sid]<=CVJ.hop&&o.owner!==f&&(!o.owner||hostile(f,o.owner))});
-    const op=ops.length?ops[(prHash(P.sector+'op'+slot)>>>0)%ops.length]:null;if(op)out.push({k:'claim',f,sid:op.sector||op.sid,oid:op.id,oname:op.name,pay:CVJ.pay.claim})}
+    const op=ops.length?ops[(prHash(P.sector+'op'+slot)>>>0)%ops.length]:null;if(op)out.push({k:'claim',f,sid:op.sector||op.sid,oid:op.id,oname:op.name,held:!!op.owner,pay:op.owner?CVJ.pay.claimHeld:CVJ.pay.claim});
+    const hs=Object.keys(DEF).filter(s=>HOP[P.sector]&&HOP[P.sector][s]!=null&&HOP[P.sector][s]<=CVJ.hop&&(()=>{const o=sectorOwner(s);return o&&o!==f&&(o==='pirate'||(FAC_IDS.includes(o)&&hostile(f,o)))})());const ss=hs.length?hs[(prHash(P.sector+'st'+slot)>>>0)%hs.length]:null;if(ss)out.push({k:'strike',f,sid:ss,foe:sectorOwner(ss),pay:CVJ.pay.strike})}
   if(FAC_IDS.includes(f)||f==='neutral'){const st=(f==='neutral'?(S.stations[P.sector]||{}).stock:S.econ.stock[f])||{},L=['fe','cu','ir','xc'];const ore=L.slice().sort((a,b)=>(st[a]||0)-(st[b]||0))[(prHash(P.sector+'or'+slot)>>>0)%2];
     const amt=30+10*((prHash(P.sector+'am'+slot)>>>0)%4);out.push({k:'ore',f,sid:null,ore,amt,pay:Math.min(CVJ.pay.oreMax,Math.round(amt*baseValue(ore)*CVJ.pay.ore+CVJ.pay.oreBase))})}
   if(f==='neutral')out.push({k:'road',f:'neutral',sid:null,pay:CVJ.pay.roadDone});
@@ -23417,12 +23419,12 @@ function cvJobPool(c,P){const out=[],f=c.owner,slot=Math.floor(S.T/CVJ.slot),nea
 const CVJ_OFF={};
 function cvJobOffers(c,P){const f=c.owner,slot=Math.floor(S.T/CVJ.slot),pool=cvJobPool(c,P).map((t,i)=>({t,r:(prHash(c.id+':'+t.k+':'+slot)>>>0)})).sort((a,b)=>a.r-b.r).map(x=>x.t);const out=[];
   for(let i=0;i<pool.length;){let n=pool.length-i;n=n<=3?n:n===4?2:3;const steps=pool.slice(i,i+n);i+=n;if(steps.length<2&&out.length){out[out.length-1].steps.push(...steps);continue}
-    const id=`cvj:${f}:${c.id||P.sector}:${slot}:${out.length}`,kinds=steps.map(s=>s.k),th=kinds.some(k=>['capt','troop','ord'].includes(k))?'Fleet contract':kinds.every(k=>['mkt','nrec','lair'].includes(k))?'Intel sweep':kinds.some(k=>['surv','claim','ore'].includes(k))?'Frontier contract':f==='neutral'?'Compact contract':'Field contract';
+    const id=`cvj:${f}:${c.id||P.sector}:${slot}:${out.length}`,kinds=steps.map(s=>s.k),th=steps.some(cvJobCombat)?'Combat contract':kinds.every(k=>['mkt','nrec','lair'].includes(k))?'Intel sweep':kinds.some(k=>['surv','claim','ore'].includes(k))?'Frontier contract':f==='neutral'?'Compact contract':'Field contract';
     out.push({id,f,title:th,steps:steps.map(s=>Object.assign({},s))})}
   for(const J of out)CVJ_OFF[J.id]=J;return out}
 function cvJobSub(j){return j.k==='mkt'?`read the markets of ${DEF[j.sid].name} and report back`:j.k==='nrec'?`a recon drone on station over ${DEF[j.sid].name}`:j.k==='lair'?'find an Unbound Lair, anywhere':j.k==='surv'?`chart ${PLANETS[j.sid].name}'s ${PLANETS[j.sid].type==='gas'?'gas wells':'deposits'} with your Prospector`:
   j.k==='capt'?`capture a ${sideName(j.foe)} capital ship`:j.k==='troop'?`carry ${j.n} companies to the ground war at ${PLANETS[j.sid].name} and land them`:j.k==='ord'?`sail with a ${FACTIONS[j.f].short} capital ship for ${CVJ.ordT/60} minutes`:
-  j.k==='claim'?`claim ${j.oname||'the outpost'} (${DEF[j.sid].name}) with your Intel Suite`:j.k==='ore'?`bring ${j.amt} t of ${ITEMS[j.ore].name} to any ${j.f==='neutral'?'freeport':FACTIONS[j.f].short+' station'}`:`repair ${CVJ.roadN} hull on independents' ships with your Tender`}
+  j.k==='strike'?`destroy ${CVJ.strikeN} ${sideName(j.foe)} ships in ${DEF[j.sid].name}`:j.k==='claim'?`${j.held?'break and ':''}claim ${j.oname||'the outpost'} (${DEF[j.sid].name}) with your Intel Suite`:j.k==='ore'?`bring ${j.amt} t of ${ITEMS[j.ore].name} to any ${j.f==='neutral'?'freeport':FACTIONS[j.f].short+' station'}`:`repair ${CVJ.roadN} hull on independents' ships with your Tender`}
 function cvJobTotal(J){return J.steps.reduce((a,s)=>a+(s.pay||0),0)}
 function cvJobBonus(J){return Math.round(cvJobTotal(J)*CVJ.bonus)}
 function cvStepPayTxt(s){return s.k==='road'?`${CVJ.pay.road} cr a hull point + ${fmt(s.pay)} cr`:`${fmt(s.pay)} cr`}
@@ -23430,7 +23432,7 @@ function cvModNm(k){const m=k&&cvMod(k);return m?m[1]:'any corvette'}
 function cvJobNeedTxt(J,P){const N=[...new Set(J.steps.map(s=>cvJobNeeds(s.k)).filter(Boolean))];return N.map(k=>`${cvMod(k)[1]} ${cvHas(P,k)?'✓':'✗'}`).join(' · ')||'any corvette'}
 function cvJobDetail(J,P,mine){const iss=J.f==='neutral'?'Freeport Compact':FACTIONS[J.f].name;let h=`<p class="note" style="margin:0 0 6px">${esc(J.title)} for the ${esc(iss)}: ${J.steps.length} tasks. Each pays its share when done${J.steps.some(s=>cvJobLater(s.k))?' (data and ore when you report at any of their stations)':''}; all of them pays ${fmt(cvJobBonus(J))} cr more. Dropping it keeps what finished tasks paid.</p>`;
   h+=J.steps.map((s,i)=>{const m=cvJobNeeds(s.k),have=!m||cvHas(P,m),st=mine?(s.done?'✓ done':s.got?'ready to report':s.prog||'to do'):(have?'':'needs a '+cvModNm(m));
-    return`<div class="cvjs${s.done?' done':''}"><div><b>${i+1}. ${esc(cvJobName(s.k))}</b><small class="${m&&!have?'miss':''}">${esc(cvModNm(m))}${m?(have?' ✓':' ✗'):''}</small></div><div>${esc(cvJobSub(s))}${st?`<small class="st">${esc(st)}</small>`:''}</div><div class="pay">${esc(cvStepPayTxt(s))}${s.done&&s.paid?`<small>paid</small>`:''}</div></div>`}).join('');
+    return`<div class="cvjs${s.done?' done':''}"><div><b>${i+1}. ${esc(cvJobName(s.k))}${cvJobCombat(s)?' <span style="color:#ff8a6a" title="combat: higher risk, higher pay">⚔</span>':''}</b><small class="${m&&!have?'miss':''}">${esc(cvModNm(m))}${m?(have?' ✓':' ✗'):''}</small></div><div>${esc(cvJobSub(s))}${st?`<small class="st">${esc(st)}</small>`:''}</div><div class="pay">${esc(cvStepPayTxt(s))}${s.done&&s.paid?`<small>paid</small>`:''}</div></div>`}).join('');
   h+=`<div class="cvjs tot"><div><b>All tasks done</b></div><div>completion bonus</div><div class="pay">${fmt(cvJobBonus(J))} cr</div></div>`;
   const miss=[...new Set(J.steps.map(s=>cvJobNeeds(s.k)).filter(k=>k&&!cvHas(P,k)))];if(miss.length)h+=`<p class="note" style="margin:8px 0 0">Fit ${miss.map(k=>esc(cvMod(k)[1])).join(' and ')} (Ship → corvette modules) for the ${miss.length>1?'tasks':'task'} that need${miss.length>1?'':'s'} ${miss.length>1?'them':'it'}: the job can be taken now and the rest done meanwhile.</p>`;return h}
 {const o=jobsList;jobsList=function(c,P,srcs){const out=o.apply(this,arguments);try{if(S.unb||S.training||!c||c.kind!=='station'||!P||P.cls!=='corvette')return out;const cur=cvJ(P);
@@ -23465,9 +23467,12 @@ function cvJobTick(){const P=S&&S.player;const J=cvJ(P);if(!J||NET.cl)return;con
   else if(j.k==='ord'){const was=j.lt;j.lt=S.T;if(was==null)continue;if(W&&W.player&&!P.docked&&W.ents.some(e=>e.alive&&e.tok&&e.side===f&&d3(e,W.player)<CVJ.ordR)){j.acc+=Math.max(0,Math.min(10,S.T-was));j.prog=`${Math.floor(j.acc)} of ${CVJ.ordT} s with the fleet`}if(j.acc>=CVJ.ordT)cvStepDone(P,j,`${CVJ.ordT/60} minutes with the ${FACTIONS[f].short} fleet`)}
   else if(j.k==='road'){j.prog=`${Math.floor(j.acc)} of ${CVJ.roadN} hull`;if(j.acc>=CVJ.roadN)cvStepDone(P,j,`${CVJ.roadN} hull repaired`)}
   else if(j.k==='claim'){const o=S.outposts&&S.outposts[j.oid];if(o&&o.owner===f&&j.mine)cvStepDone(P,j,`${o.name} claimed for ${sideName(f)}`);else if(o&&o.owner===f&&!j.mine){j.done=1;j.prog=`taken by someone else`;if(J.steps.every(x=>x.done))cvJobDone(P)}}
+  else if(j.k==='strike'){j.prog=`${j.acc||0} of ${CVJ.strikeN} destroyed`;if((j.acc||0)>=CVJ.strikeN)cvStepDone(P,j,`${CVJ.strikeN} ${sideName(j.foe)} ships destroyed in ${DEF[j.sid].name}`)}
   else if(j.k==='ore'){if(atIssuer){const R=S.stations[P.sector],st=R&&R.stock;if(st){const n=Math.min((P.cargo[j.ore]|0),j.amt-j.acc);if(n>0){inv.take(P.cargo,j.ore,n);inv.add(st,j.ore,n);j.acc+=n}}}j.prog=`${j.acc} of ${j.amt} t delivered`;if(j.acc>=j.amt)cvStepDone(P,j,`${j.amt} t of ${ITEMS[j.ore].name} delivered`)}}}
 {const o=strategicTick;strategicTick=function(){const r=o.apply(this,arguments);try{cvJobTick()}catch(e){console.error(e)}return r}}
 {const o=openDock;openDock=function(){const r=o.apply(this,arguments);try{if(cvJ(S.player))cvJobTick()}catch(e){console.error(e)}return r}}
+// Strike: your kills (your guns, gunners, drones) of the named side's ships in the named system
+{const o=killShip;killShip=function(e,src,at){try{const P=S.player,J=cvJ(P);if(J&&e&&e.type==='ship'&&e.alive&&W&&src&&(src===W.player||src.isPlayer||src.mom===W.player||src.cvGun||src.src===W.player)){for(const s of J.steps)if(s.k==='strike'&&!s.done&&W.sid===s.sid&&e.side===s.foe&&e.role!=='drone'){s.acc=(s.acc||0)+1;break}}}catch(err){}return o.apply(this,arguments)}}
 // Capture contract: your troops took a capital ship of the named enemy
 {const o=cvCapture;cvCapture=function(T){const old=T&&T.tok&&T.tok.side,r=o.apply(this,arguments);try{const P=S.player,J=cvJ(P);if(J)for(const s of J.steps)if(s.k==='capt'&&!s.done&&old===s.foe){cvStepDone(P,s,`a ${sideName(old)} capital ship taken`);break}}catch(e){}return r}}
 // Claim: the Intel Suite claims the named outpost for the job's power (cvClaimSide), and the task is done
@@ -24507,6 +24512,83 @@ function cvMineAct(a,arg){const P=S.player;if(a==='mnore'){P.cvOre=arg&&ORES.inc
     if(cvHas(P,'intel')){j.need=null;j.sub=base+` · your ${nm} claims it`;j.detail=()=>`<p class="note" style="margin:0">${esc(sh)} wants this outpost. Select the job, fly to it, break its defences if it's held, and hold position inside its ring for ${CVI.claimT} s: your ${esc(nm)} claims it for ${esc(sh)} (then takes ${CVI.claimCd/60} minutes to reset). ${esc(sh)} pays on the claim.</p>`}
     else{j.need=`Needs an ${nm} (a corvette module: Ship → corvette modules)`;j.sub=base+` · needs an ${nm}`;j.detail=()=>`<p class="note" style="margin:0">A corvette claims outposts with an ${esc(nm)}, not a Control Marker: fit one at a dock, then hold the outpost's ring for ${CVI.claimT} s.</p>`}}}catch(e){console.error(e)}return out}}
 {const o=cvClaimSide;cvClaimSide=function(P,op){try{const J=P&&P.job;if(J&&J.id&&cvHas(P,'intel')&&!((P.cvCl||0)>S.T)&&!S.unb){const m=String(J.id).match(/^cl:(.+):([a-z]+)$/);if(m&&m[1]===String(op.id)&&FAC_IDS.includes(m[2])&&op.owner!==m[2])return m[2]}}catch(e){}return o.apply(this,arguments)}}
+
+//@src 16zzzzzzj_paybal.js
+// ============================================================ pay by activity and risk (29 Nov 2026)
+// The user: "Early hauling should be just under mining. Mid game mining and hauling should be about equal, late game hauling
+// should clearly be more profitable than mining." ... "Combat ... is the most fun activity so we need to incentivize the other
+// two over it in credits per hour ... combat needs to close the gap but be less than the other three activities. Hauling needs
+// to be a bit better once you get that medium hauler ... Mining should be our average baseline economic activity." ... "The
+// higher the risk the better the pay." ... "Hauling across deep space is more risk than mining close to home. Mining in deep
+// space or for black market materials is higher risk." Measured with tools/income/income.py (credits an hour, in a live
+// galaxy, by hull, grade and risk); the targets, against safe mining as the baseline: deep work about 1.6 times its safe
+// version; safe hauling just under mining in a Light Hauler, ahead from the Medium, clearly ahead in a Heavy; combat just
+// under mining; corvette tasks on top, their combat tasks highest.
+// ---- mining: rare ores are hard. The pilot's mining laser cuts Xenocrystal, Aurorite and Nullite slower (oreHard), so
+// mining rare ore in deep space pays about 1.6 times safe mining at home, not three times.
+const ORE_HARD={xc:.35,au:.3,nu:.3};
+function oreHard(k){return ORE_HARD[k]||1}
+// ---- hauling: Freight (user: "Both": freight contracts as the steady earner, and a lighter market retune). A power's station
+// (and a freeport, for the Compact) offers consignments of its own goods for another of its stations: real goods, loaded from
+// its store into your hold, delivered into the other's store when you dock there (the ledger stays exact). Pay per jump,
+// growing with the load (FRT.a * t^FRT.p a jump), 1.6 times for a route through deep or contested space, from the issuer's
+// treasury. Offers are sized to your hold. Freight can't be sold; you can carry several at once if the hold takes them; a
+// consignment can be dropped only back where it was loaded (the goods go back). Lose the ship and it spills like any cargo.
+const FRT={slot:600,per:4,hop:4,hopFp:6,riskK:1.6,a:24,p:.8,big:100,keep:.25,want:2,sizes:[1,.75,.5,.3],min:6,stand:1};
+function frRisk(sid){const k=DEF[sid]&&DEF[sid].kind;return k==='deep'||k==='den'||k==='hive'||k==='contested'}
+function frPath(a,b){if(a===b)return[a];const prev={[a]:null},q=[a];while(q.length){const x=q.shift();for(const n of NEIGH[x]||[]){if(n in prev)continue;prev[n]=x;if(n===b){const p=[b];let y=x;while(y!=null){p.unshift(y);y=prev[y]}return p}q.push(n)}}return null}
+function frRisky(a,b){const p=frPath(a,b);return!!p&&p.some(frRisk)}
+function frPay(t,h,risky){const te=t<=FRT.big?t:FRT.big*Math.sqrt(t/FRT.big);return Math.round(h*FRT.a*Math.pow(Math.max(1,te),FRT.p)*(risky?FRT.riskK:1)/10)*10}   // above FRT.big t a load pays as its square root: a Heavy Hauler earns clearly more than a miner, not three times
+function frOk(R){return!!R&&(FAC_IDS.includes(R.owner)||R.owner==='neutral')&&!!mkStock(R)}
+function frs(P){return(P=P||S.player).frts||(P.frts=[])}
+function frRes(P,k){return frs(P).filter(x=>x.k===k).reduce((a,x)=>a+x.n,0)}
+const FR_OFF={};
+function frOffers(sid,P){const R=S.stations[sid];if(!frOk(R)||S.unb)return[];const f=R.owner,slot=Math.floor(S.T/FRT.slot),st=mkStock(R),cap=(W&&W.player&&W.player.st&&W.player.st.cargo)||CLASSES[P.cls].cargo||10;
+  const dests=Object.keys(S.stations).filter(b=>b!==sid&&frOk(S.stations[b])&&S.stations[b].owner===f&&HOP[sid][b]!=null&&HOP[sid][b]>0&&HOP[sid][b]<=(f==='neutral'?FRT.hopFp:FRT.hop));if(!dests.length)return[];
+  const goods=Object.keys(st).filter(k=>MK_TRADE.has(k)&&mass(k)>0&&(st[k]||0)>0);if(!goods.length)return[];const out=[];
+  // a consignment carries what the destination is short of and the origin can spare, no more than the shortfall: freight
+  // fills a need (it doesn't flood a depot's market for the hauler to buy back cheap)
+  const scA=mkSc(R);
+  for(let i=0;i<FRT.per;i++){const r=prHash(sid+':fr:'+slot+':'+i)>>>0,to=dests[r%dests.length],h=HOP[sid][to],tt=Math.max(FRT.min,Math.round(cap*FRT.sizes[i%FRT.sizes.length]));
+    const sb=mkStock(S.stations[to]),scB=mkSc(S.stations[to]),room=x=>Math.min(Math.floor((st[x]||0)-stockTarget(x)*scA*FRT.keep),Math.ceil(stockTarget(x)*scB*FRT.want-(sb[x]||0)));
+    const C=goods.filter(x=>room(x)>=Math.max(1,Math.ceil(FRT.min/mass(x)))).sort((x,y)=>room(y)*mass(y)-room(x)*mass(x));if(!C.length)continue;
+    const k=C[(r>>>5)%Math.min(3,C.length)],n=Math.min(room(k),Math.floor(tt/mass(k)));if(n<1)continue;
+    const t=Math.round(n*mass(k)),risky=frRisky(sid,to),id=`${sid}:${slot}:${i}`;const o={id,f,from:sid,to,k,n,t,h,risky,pay:frPay(t,h,risky)};FR_OFF[id]=o;out.push(o)}return out}
+function frTake(id){const P=S.player,o=FR_OFF[id];if(!o||P.sector!==o.from||P.docked!=='station')return'That consignment is gone.';if(frs(P).some(x=>x.id===id))return'You carry that one already.';
+  const R=S.stations[o.from],st=mkStock(R),n=Math.min(o.n,st[o.k]||0);if(n<1)return'The store has none of it left.';const p=W.player;if(holdFree(p,P)<n*mass(o.k))return`Not enough room: ${o.t} t needs ${o.t} t free in your hold.`;
+  inv.take(st,o.k,n);inv.add(P.cargo,o.k,n);const t=Math.round(n*mass(o.k)),pay=n===o.n?o.pay:frPay(t,o.h,o.risky);frs(P).push({...o,n,t,pay,T0:S.T});
+  return`✓ ${t} t of ${ITEMS[o.k].name} loaded for ${S.stations[o.to].name} (${o.h} jump${o.h>1?'s':''}). ${fmt(pay)} cr on delivery.`}
+function frDeliver(){const P=S.player;if(P.docked!=='station'||!frs(P).length)return;const L=frs(P).filter(x=>x.to===P.sector);if(!L.length)return;const R=S.stations[P.sector];if(!frOk(R))return;const st=mkStock(R);
+  for(const x of L){const have=Math.min(x.n,P.cargo[x.k]||0);if(have>0){inv.take(P.cargo,x.k,have);inv.add(st,x.k,have)}const pay=Math.round(x.pay*have/x.n),got=pay>0?payKey(pkey(),x.f,pay)||0:0;
+    P.frts=frs(P).filter(y=>y!==x);if(FAC_IDS.includes(x.f))try{standWork(P,x.f,FRT.stand,'freight')}catch(e){}try{xpAdd(P,Math.round(40+x.t*x.h*.15),'Freight','job')}catch(e){}
+    feed(have<x.n?`Freight delivered short: ${have} of ${x.n} ${ITEMS[x.k].name}. ${fmt(got)} cr.`:`✓ Freight delivered: ${x.t} t of ${ITEMS[x.k].name} to ${R.name}. ${fmt(got)} cr${x.risky?' (dangerous route)':''}.`,'good');SFX.coin&&SFX.coin()}}
+function frDrop(id){const P=S.player,x=frs(P).find(y=>y.id===id);if(!x)return'';if(P.sector!==x.from||P.docked!=='station')return`Bring it back to ${S.stations[x.from].name} to drop it, or deliver it.`;
+  const have=Math.min(x.n,P.cargo[x.k]||0);if(have>0){inv.take(P.cargo,x.k,have);inv.add(mkStock(S.stations[x.from]),x.k,have)}P.frts=frs(P).filter(y=>y!==x);return'Consignment dropped: the goods are back in the store.'}
+// freight can't be sold
+{const o=dockAction;dockAction=function(act,arg){const P=S&&S.player;
+  if(act==='frtake'){dockErr=frTake(arg);return}if(act==='frdrop'){dockErr=frDrop(arg);return}
+  if(act==='sell'&&P&&frs(P).length){const[k,n]=String(arg).split(':'),free=Math.max(0,(P.cargo[k]||0)-frRes(P,k));if(free<=0){dockErr=`That ${ITEMS[k]?ITEMS[k].name:k} is freight: deliver it.`;return}if(n==='all'||+n>free)arg=k+':'+free}
+  return o.call(this,act,arg)}}
+{const o=openDock;openDock=function(){try{frDeliver()}catch(e){console.error(e)}return o.apply(this,arguments)}}
+// the board: offers here (Haul), and your consignments
+{const o=jobsList;jobsList=function(c,P,srcs){const out=o.apply(this,arguments);try{if(S.unb||S.training||!c||c.kind!=='station')return out;const sid=P.sector;
+  for(const x of frs(P)){const h=HOP[sid]&&HOP[sid][x.to]!=null?HOP[sid][x.to]:0;out.push({id:'frm:'+x.id,by:x.f,sid:x.to,ty:'haul',title:`Your freight: ${x.t} t of ${esc(ITEMS[x.k].name)} to ${esc(S.stations[x.to].name)}`,sub:`${x.risky?'⚠ dangerous route · ':''}loaded at ${esc(S.stations[x.from].name)}`,hops:h,where:h?`${h} jump${h>1?'s':''}`:'here',payN:x.pay,pay:`${fmt(x.pay)} cr`,
+    btn:P.sector===x.from?['frdrop',x.id,'Drop it (unload here)']:null,detail:()=>`<p class="note" style="margin:0">Dock at ${esc(S.stations[x.to].name)} to deliver ${x.n} ${esc(ITEMS[x.k].name)}: ${fmt(x.pay)} cr from ${esc(sideName(x.f))}. It can't be sold, and it can be dropped only back at ${esc(S.stations[x.from].name)}.</p>`})}
+  for(const x of frOffers(sid,P)){if(frs(P).some(y=>y.id===x.id))continue;const toR=S.stations[x.to];out.push({id:'fr:'+x.id,by:x.f,sid:x.to,ty:'haul',title:`Freight: ${x.t} t of ${esc(ITEMS[x.k].name)} to ${esc(toR.name)}`,sub:`${x.risky?'⚠ through dangerous space (pays 1.6×) · ':''}${esc(sideName(x.f))} cargo, ${x.h} jump${x.h>1?'s':''}`,hops:x.h,where:`${x.h} jump${x.h>1?'s':''}`,payN:x.pay,pay:`${fmt(x.pay)} cr`,
+    btn:['frtake',x.id,'Load it'],detail:()=>`<p class="note" style="margin:0">Carry ${x.n} ${esc(ITEMS[x.k].name)} (${x.t} t) from ${esc(S.stations[x.from].name)} to ${esc(toR.name)} in ${esc(DEF[x.to].name)}${x.risky?', through deep or contested space':''}. Paid ${fmt(x.pay)} cr on delivery by ${esc(sideName(x.f))}. The goods are theirs: you can't sell them, and you can drop the job only here.</p>`})}}catch(e){console.error(e)}return out}}
+// ---- the lighter market retune (trade runs): a hauler's freight licence is cheaper and its lots move the local price less,
+// so buy-low, sell-high runs pay something again (about half what freight does); fighters and miners trade as before
+Object.assign(HAUL_FEE,{courier:.025,freighter:.01});Object.assign(HAUL_MK,{courier:.85,freighter:.45});   // the Heavy Hauler keeps its licence (.01, .26): its hold already moves the most
+// ---- combat: bounties pay BOUNTY_K times (the pilot's kill payouts only; standing gains and the depot kill bonus as before)
+// and claim jobs a quarter more. Measured with tools/income/combat.py (the pilot's hull against a war-zone mix, kills paid,
+// repairs, break-offs and a lost ship every two hours charged): about 14, 17, 24 and 20k cr an hour (Light Fighter grade 1,
+// Medium grade 2, Heavy grade 3 and 5), under safe mining at every stage: combat is the fun one, so it pays a little less.
+const BOUNTY_K=2.2;FB.job=FB.job.map(v=>Math.round(v*1.25/100)*100);
+// ---- survey data by risk (user: "a deep band scan in a gas giant should pay way more than a common band scan"): a well's
+// data pays more the deeper its band (upper ×1, middle ×2.5, deep ×5: 450, 1,125 and 2,250 cr), and every site in a deep or
+// contested system pays FRT.riskK more again
+const BAND_K=[1,2.5,5];
+prDataPay=function(L){return Math.round(L.reduce((a,o)=>{const s=o.s,base=s.m?PR.pay.well*(BAND_K[s.b|0]||1):PR.pay.dep;return a+base*(o.x&&frRisk(o.x.sid)?FRT.riskK:1)},0)/10)*10};
 
 //@src 16zzzzt_devgoods.js
 // ============================================================ developer panel: add any good (user, 25 Nov 2026)
