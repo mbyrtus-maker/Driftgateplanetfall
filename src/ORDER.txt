@@ -177,6 +177,7 @@ js/16zzzzzv_cvfit.js
 js/16zzzzzw_cvmods.js
 js/16zzzzzx_cvconsole.js
 js/16zzzzzy_cvcrew.js
+js/16zzzzzz_cvjobs.js
 js/16zzzzt_devgoods.js
 js/17_main.js
 end.html
