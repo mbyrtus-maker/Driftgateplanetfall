@@ -62,16 +62,33 @@ function spFitted(f){return Object.values((S.corpFit||{})[f]||{}).reduce((a,b)=>
 // Arrived, the hull goes back into the power's stores; shot down or caught by raiders, it falls as salvage where it was.
 // Hulls under way are on the ledger (S.trHull, "AI hulls in service").
 function spTrSrcs(f){return[S.econ.fleet[f],S.econ.stock[f]].filter(Boolean)}
-function spTrCheck(){S.trHull=S.trHull||{};const live=new Set();
-  for(const t of(S.traders||[]).slice()){if(!t||!FAC_IDS.includes(t.side)||t.own)continue;live.add(String(t.id));if(S.trHull[t.id])continue;
-    const cls=HULL_COST[t.cls]?t.cls:'freighter',m=HULL_COST[cls]||{};
-    if(takeFrom(m,spTrSrcs(t.side))){S.trHull[t.id]={f:t.side,kit:{...m},sid:t.sector}}
-    else{S.traders=S.traders.filter(x=>x!==t);const A=S.stations[t.from];const back=A&&A.owner===t.side?(()=>{try{return mkStock(A)}catch(e){return null}})():null;inv.addAll(back||S.econ.stock[t.side]||(S.econ.stock[t.side]={}),t.load||{});t.load={}}}
+// a run called off before it leaves: the goods go back onto the shelf they were bought from, and a freeport refunds what the
+// merchant paid it (the Compact sold them at its price plus 6%); nothing reaches the power's stores without being flown there
+function spTrCancel(t){S.traders=S.traders.filter(x=>x!==t);const A=S.stations[t.from];let back=null;try{back=A?mkStock(A):null}catch(e){}
+  const k=t.item,n=(t.load&&t.load[k])||0;if(A&&A.owner==='neutral'&&n>0){let pr=0;try{pr=Math.ceil(stPrice(A,k)*1.06)}catch(e){}if(pr>0)transfer('neutral',t.side,pr*n)}
+  if(A&&n>0&&A.mk)A.mk[k]=(A.mk[k]||0)+n;inv.addAll(back||(A?dStore(A):S.econ.stock[t.side]),t.load||{});t.load={}}
+// Each power has a merchant fleet: built hulls in a pool (S.trPool[f], counts by class), 8 freighters and 4 bulkers at the
+// start of a galaxy (part of its starting state, like its stations). A merchant setting off takes a hull from the pool (the
+// other class if its own is out); with the pool empty it builds one from the power's stores, and with no materials there the
+// run is called off. Arrived, the hull goes back into the pool; lost, its materials fall as salvage where it died.
+const SP_TRPOOL={freighter:8,bulker:4};
+function spTrPool(f){S.trPool=S.trPool||{};return S.trPool[f]||(S.trPool[f]={freighter:0,bulker:0})}
+function spTrCheck(){S.trHull=S.trHull||{};
+  for(const t of(S.traders||[]).slice()){if(!t||!FAC_IDS.includes(t.side)||t.own)continue;if(S.trHull[t.id])continue;
+    const pool=spTrPool(t.side),want=HULL_COST[t.cls]?t.cls:'freighter',alt=want==='bulker'?'freighter':'bulker';let cls=null;
+    if((pool[want]||0)>0)cls=want;else if((pool[alt]||0)>0)cls=alt;
+    if(cls){pool[cls]--;S.trHull[t.id]={f:t.side,cls,kit:{...HULL_COST[cls]},sid:t.sector}}
+    else if(takeFrom(HULL_COST[want]||{},spTrSrcs(t.side)))S.trHull[t.id]={f:t.side,cls:want,kit:{...HULL_COST[want]},sid:t.sector};
+    else spTrCancel(t)}
   for(const id in S.trHull){const H=S.trHull[id],t=(S.traders||[]).find(x=>String(x.id)===id);if(t){H.sid=t.sector;continue}
-    if(H.home)inv.addAll(S.econ.stock[H.f]||(S.econ.stock[H.f]={}),H.kit);else{const s=S.sectors[H.sid];if(s)toDebris(s,H.kit);else inv.addAll(S.econ.stock[H.f]||(S.econ.stock[H.f]={}),H.kit)}delete S.trHull[id]}}
+    if(H.home&&H.cls){const pool=spTrPool(H.f);pool[H.cls]=(pool[H.cls]||0)+1}
+    else if(H.home)inv.addAll(S.econ.stock[H.f]||(S.econ.stock[H.f]={}),H.kit);
+    else{const s=S.sectors[H.sid];if(s)toDebris(s,H.kit);else inv.addAll(S.econ.stock[H.f]||(S.econ.stock[H.f]={}),H.kit)}delete S.trHull[id]}}
 {const o=traderArrive;traderArrive=function(t){try{const H=S.trHull&&S.trHull[t.id];if(H)H.home=1}catch(e){}return o.apply(this,arguments)}}
 {const o=strategicTick;strategicTick=function(){const r=o.apply(this,arguments);try{if(!NET.cl&&S&&!S.training)spTrCheck()}catch(e){console.error(e)}return r}}
-{const o=ledger;ledger=function(){const r=o.apply(this,arguments);try{const L=r.L['AI hulls in service']||(r.L['AI hulls in service']=rawZ());for(const id in S.trHull||{})invVec(S.trHull[id].kit,L);const v=rawZ();for(const id in S.trHull||{})invVec(S.trHull[id].kit,v);for(const e of RAWS)r.tot[e]+=v[e]}catch(e){}return r}}
+{const o=ledger;ledger=function(){const r=o.apply(this,arguments);try{const L=r.L['AI hulls in service']||(r.L['AI hulls in service']=rawZ());const v=rawZ();for(const id in S.trHull||{})invVec(S.trHull[id].kit,v);for(const f in S.trPool||{})for(const c in S.trPool[f])for(let i=0;i<(S.trPool[f][c]||0);i++)invVec(HULL_COST[c]||{},v);for(const e of RAWS){L[e]+=v[e];r.tot[e]+=v[e]}}catch(e){}return r}}
+// the starting merchant fleets (new galaxies and saves from before 30 Nov 2026); the ledger is rebased with them
+{const o=migrate;migrate=function(){const r=o.apply(this,arguments);try{if(S&&!S.trPoolV&&!S.training){S.trPoolV=1;for(const f of FAC_IDS){const p=spTrPool(f);for(const c in SP_TRPOOL)p[c]=(p[c]||0)+SP_TRPOOL[c]}const l=ledger();S.ledger0={tot:l.tot,credits:l.credits}}}catch(e){console.error(e)}return r}}
 // ---- no one-off contractors (user, 29 Nov 2026: "the one off contractor should be an actual pilot with an actual hull"): a
 // posted job no free independent can take brings a new independent out of the nearest freeport that can build its hull (a
 // real pilot with a purse and a hull from the yard's materials); if none can, the job waits (2 minutes) instead of going to
@@ -83,3 +100,7 @@ function spPortsNear(sid){return FREEPORTS.map(F=>F.sid).filter(id=>isFreeF(S.st
 // ---- troops: colonies raise the companies the powers and planetary wars use (pwTroopTick). The exception (user, 29 Nov 2026):
 // "The assault bays and troop bay module come with troops for free this is an exception": an Assault Bay or a corvette's Troop
 // Bay is filled at docks, free, as before.
+// worn parts are scrapped, not blown apart: they still fall as salvage, but they don't feed the Brood's surge (which grows
+// from the war's wreckage; 30 to 100 worn parts an hour in the powers' space let the Brood win half the galaxies)
+{const o=ceRefit;ceRefit=function(){const k=STRAT_SURGE_SKIP;STRAT_SURGE_SKIP=true;try{return o.apply(this,arguments)}finally{STRAT_SURGE_SKIP=k}}}
+{const o=indWear;indWear=function(){const k=STRAT_SURGE_SKIP;STRAT_SURGE_SKIP=true;try{return o.apply(this,arguments)}finally{STRAT_SURGE_SKIP=k}}}
