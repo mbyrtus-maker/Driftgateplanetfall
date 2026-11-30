@@ -194,16 +194,17 @@ function capBrConsole(K,c){const{g,T,L,rn}=K,col=hexRGB(c.col),q=c.face?qLook(c.
   if(L==='freehold'){s(0,1.12,.05).box(4.2,.1,.5,T.TR);s(-1.6,1.2,.2).box(.5,.08,.2,T.AC,.6);for(const a of[-1,1])for(const y of[-.8,.8])s(a*1.93,y,.12).box(.08,.08,.04,T.MT)}
   if(L==='pirate'){s(1.2,1.5,.1,cvRz(-.07)).box(1.5,1,.9,T.mix[(c.x+31|0)%6]);s(1.2,1.5,.56,cvRz(-.07)).box(1.2,.72,.03,mixC(T.SC,T.GR,.5),.55);s(-1.5,1.12,.3,cvRz(.3)).box(.9,.05,.02,[.62,.6,.52]);f(-1.7,2.42,.5).cyl(.14,.11,.3,7,[.7,.7,.66])}}
 // ---- the crew seats behind helm and weapons, the command chair and its arm consoles
+const CBS_ARM={lift:0,yaw:2.05,tilt:-.6,scrY:2.6};   // (user) screens raised .55 m, their pedestals taller to match
 function capBrSeats(K){const{g,T,L,rn,bx}=K;
   for(const s of[-1,1])cvBrChair(capFr(g,[10*s,0,8.7],cvRy(0),2.45),T,rn);
   const f=capFr(g,[0,.56,-6.2],cvRy(0),2.9);cvBrChair(f,T,rn);
-  // the chair's wings: a taller back plate and arm panels
-  bx(0,3.2,-7.75,3,3.4,.12,L==='pirate'?T.mix[0]:T.TR);for(const k of[-1,1])bx(k*1.42,3.2,-7.66,.07,3,.05,L==='pirate'?T.AM:T.GL,.6);   // (user) set back clear of the chair's back
+  // the chair's arm panels
+  // (user, 29 Nov 2026) no panel behind the command chair
   for(const a of[-1,1]){bx(a*.9,2.56,-5.7,.3,.06,.7,a<0?T.GL:T.AM,.8);
-    const c=a<0?T.GL:T.GR,p=capFr(g,[a*2.9,.56,-5.1],cvRy(-a*2.05));   // (user) turned in toward the command chair, on the slant
-    if(L==='halcyon')p(0,.95,0).cyl(.5,.34,1.9,12,T.PN);else if(L==='ostrova')p(0,.95,0,cvRy(Math.PI/6)).cyl(.62,.4,1.9,6,T.MD);else if(L==='pirate')p(0,.95,0).box(1.2,1.9,.9,T.mix[a<0?2:4]);else p(0,.95,0).box(1.4,1.9,.9,T.MD);
-    const sc=p.sub(0,2.05,0,cvRx(-.6));sc(0,0,0).box(1.3,1.05,.12,T.TR);sc(0,0,.07).box(1.15,.9,.03,mixC(T.SC,c,.15),.4);sc(0,.38,.09).box(1.15,.07,.03,c,.9);
-    if(L==='varkesh')p(0,1.2,-.5).box(1.6,2.2,.16,T.RB);if(L==='ostrova')p(0,2.3,-.45).cyl(.14,0,.8,4,T.CR,.85);if(L==='freehold')p(0,1.6,.47).box(1.2,.06,.06,T.MT)}}
+    const c=a<0?T.GL:T.GR,p=capFr(g,[a*2.9,.56+CBS_ARM.lift,-5.1],cvRy(-a*CBS_ARM.yaw));   // (user) turned in toward the command chair on the slant, and raised
+    if(L==='halcyon')p(0,1.22,0).cyl(.5,.34,2.45,12,T.PN);else if(L==='ostrova')p(0,1.22,0,cvRy(Math.PI/6)).cyl(.62,.4,2.45,6,T.MD);else if(L==='pirate')p(0,1.22,0).box(1.2,2.45,.9,T.mix[a<0?2:4]);else p(0,1.22,0).box(1.4,2.45,.9,T.MD);
+    const sc=p.sub(0,CBS_ARM.scrY,0,cvRx(CBS_ARM.tilt));sc(0,0,0).box(1.3,1.05,.12,T.TR);sc(0,0,.07).box(1.15,.9,.03,mixC(T.SC,c,.15),.4);sc(0,.38,.09).box(1.15,.07,.03,c,.9);
+    if(L==='varkesh')p(0,1.45,-.5).box(1.6,2.7,.16,T.RB);if(L==='ostrova')p(0,2.85,-.45).cyl(.14,0,.8,4,T.CR,.85);if(L==='freehold')p(0,2.1,.47).box(1.2,.06,.06,T.MT)}}
 // ---- engineering's corner: the reactor column at (-19.5, -12.5) and the control bank against the aft bulkhead
 function capBrReactor(K){const{g,T,L,rn,bx,glow,H}=K,x=-19.5,z=-12.5,h=H>11?12.4:11,yq=cvRy;
   if(L==='halcyon'){g.set(x,h/2,z).cyl(1.25,1.25,h,12,mixC(T.GL,[1,1,1],.2),.85,false);for(const y of[.5,2.6,5.5,8.4,10.6]){g.set(x,y,z).cyl(1.75,1.75,y<1||y>10?1:.4,12,T.RB);g.set(x,y+.26,z).torus(1.78,.05,12,3,T.GL,.9)}for(let i=0;i<4;i++){const a=i/4*TAU+.4;g.set(x+Math.cos(a)*1.5,5.5,z+Math.sin(a)*1.5).cyl(.09,.09,10,6,T.RB,0,false)}glow.push([x,5,z,T.GL,.3,6])}
@@ -302,3 +303,52 @@ function cbsSubs(T){const L=[];for(const k of subKeys(T)){if(k==='pd'){let up=0;
    text(P,[{t:hot?'IN COMBAT':'ALL CLEAR',h:1,c:hot?'#ff6a5a':'#7ff0a8'},{t:`MISSILES ${ld.missile||0} · SWARM ${ld.swarm||0}`},{t:S2.slice(0,half).join(' · ')},{t:S2.slice(half).join(' · ')}],'#e8f0f4')}
   c.globalAlpha=1}catch(err){if(!cbsErr.n++)console.error(err)}return r}}
 const cbsErr={n:0};
+// ---- (user, 29 Nov 2026) the command chair's arm consoles show the course, if one is set, and the ship's status: green when
+// the system is clear, yellow when there are unknowns (contacts not identified: cloaked or masked signatures, or ships of
+// sides you're neither friends nor at war with), red when known enemies are here.
+function cbsArmFrame(a){const q=qMul(cvRy(-a*CBS_ARM.yaw),cvRx(CBS_ARM.tilt),q0()),r={x:0,y:0,z:0},u={x:0,y:0,z:0},n={x:0,y:0,z:0},o={x:0,y:0,z:0};qRot(q,1,0,0,r);qRot(q,0,1,0,u);qRot(q,0,0,1,n);
+  qRot(cvRy(-a*CBS_ARM.yaw),0,CBS_ARM.scrY,0,o);const cx=a*2.9+o.x,cy=.56+CBS_ARM.lift+o.y,cz=-5.1+o.z;return(px,py)=>[cx+r.x*px+u.x*py+n.x*.11,cy+r.y*px+u.y*py+n.y*.11,cz+r.z*px+u.z*py+n.z*.11]}
+function cbsStatus(F){let unk=false;for(const e of W.ents){if(e.type!=='ship'||!e.alive||e===F||e.isPlayer)continue;if(e.masked){unk=true;continue}if(hostile('player',e.side)){if(!mHid(e))return'red';continue}
+    if(!friendSide(e.side)&&e.side!=='player'&&!e.rp&&['patrol','raider','escort','strike','frigate','pirate','screen'].includes(e.role))unk=true}   // armed ships of a side you're neither friends nor at war with
+  const SE=W.stationEnt;if(SE&&hostile('player',SE.fac))return'red';return unk?'yellow':'green'}
+{const o=bridgeScreens;bridgeScreens=function(c,B,F,O,C,T){const r=o.apply(this,arguments);try{const at=(x,y,z)=>{qRot(F.q,x,y,z,_u);return proj(O.x+_u.x,O.y+_u.y,O.z+_u.z)};
+  const st=cbsStatus(F),col={green:'#1d7a3c',yellow:'#8f7a12',red:'#8f1d16'}[st],tc={green:'#7ff0a8',yellow:'#ffe27a',red:'#ff6a5a'}[st],word={green:'ALL CLEAR',yellow:'UNKNOWNS IN SYSTEM',red:'ENEMIES IN SYSTEM'}[st];
+  const crs=T.spin?`JUMPING → ${DEF[T.spin.to].name.toUpperCase()} ${Math.round(T.spin.p*100)}%`:T.dest&&T.dest!==T.sector?`COURSE → ${DEF[T.dest].name.toUpperCase()} · ${(HOP[T.dest]||{})[T.sector]||'?'} JUMPS`:C.movePt?`MOVING · ${fmt(Math.round(d3(C.movePt,F)))} M`:'NO COURSE SET';
+  for(const a of[-1,1]){const P=cbsArmFrame(a),w=1.15,h=.9,A=[P(-w/2,-h/2),P(w/2,-h/2),P(w/2,h/2),P(-w/2,h/2)].map(v=>{const q=at(...v);return{x:q.x,y:q.y,behind:q.behind}});if(A.some(x=>x.behind))continue;const C0=at(...P(0,0));if(C0.d>40)continue;
+    c.globalAlpha=.92;c.fillStyle=col;c.beginPath();A.forEach((x,i)=>i?c.lineTo(x.x,x.y):c.moveTo(x.x,x.y));c.closePath();c.fill();const fs=Math.max(6,Math.min(13,130/C0.d));c.textAlign='center';
+    const L=[[word,tc,700],[crs,'#e8f0f4',500]];L.forEach(([t,cl,wt],i)=>{const Q=at(...P(0,.18-i*.34));if(Q.behind)return;c.font=`${wt} ${Math.round(fs*(i?.8:1))}px "JetBrains Mono",monospace`;c.fillStyle=cl;c.fillText(t,Q.x,Q.y+fs*.35)})}
+  c.globalAlpha=1}catch(err){if(!cbsErr.n++)console.error(err)}return r}}
+// ---- (user, 29 Nov 2026) "Out of all the bridge windows the ship frame has disappeared. You should be able to see the capital
+// ship frame that sits forward from any bridge location based on the models." The bridge room sat at a fixed point in the
+// hull (BRIDGE.off), inside the model, where the hull's own faces are culled from within. Now it stands on the model: for
+// each hull, the room's deck is set just above the highest part of the hull under the room's footprint, a little aft of
+// amidships, so the bow, decks and towers forward show through the canopy and nothing of the hull pokes into the room.
+const CBO={z0:-.12,fx:23,fz0:-15,fz1:16.5,clear:.4};
+const CBO_C={};
+function capBrOffOf(F){const m=typeof capMdlKey==='function'&&capMdlKey(F),M=m&&MDL.ready&&MDL.i[m];if(!M||M.k!=='ship')return null;const k=F.st.radius*1.25,key=m+'|'+Math.round(k);if(CBO_C[key])return CBO_C[key];
+  const n=M.n,P=new Int16Array(MDL.b,M.o,n*9),s=1/32767,z0=CBO.z0*k;let top=-1e9,any=false;
+  for(let t=0;t<n;t++){for(let j=0;j<3;j++){const q=t*9+j*3,x=P[q]*s*k,y=P[q+1]*s*k,z=P[q+2]*s*k;if(Math.abs(x)<=CBO.fx&&z>=z0+CBO.fz0&&z<=z0+CBO.fz1){if(y>top)top=y;any=true}}}
+  if(!any){let hi=-1e9;for(let i=1;i<n*9;i+=3){const y=P[i]*s*k;if(y>hi)hi=y}top=hi}
+  return CBO_C[key]=[0,top+CBO.clear,z0]}
+{const o=bridgeOrigin;bridgeOrigin=function(F){const off=F&&capBrOffOf(F);if(!off)return o.apply(this,arguments);qRot(F.q,off[0],off[1],off[2],_u);return{x:F.x+_u.x,y:F.y+_u.y,z:F.z+_u.z}}}
+// ---- (user, 29 Nov 2026) "On the helm, when choosing plot a course show the galaxy map (so it all fits on one screen) and
+// then choose set course." The helm's course list is a galaxy map now: Plot a course swaps the system picture for the map;
+// click a system, then Set course (a neighbour is a single jump). Back returns to the system picture.
+function navGalSvg(B,t){const W2=1000,H2=1000,XY={};for(const d of SECTOR_DEFS)XY[d.id]=mapXY(d,W2,H2);   // the galaxy map's own layout
+  const X=d=>XY[d.id][0],Y=d=>XY[d.id][1],here=W.sid,pick=B.navPick,dest=t.dest&&t.dest!==t.sector?t.dest:null,r=W2/110;
+  let g=`<svg viewBox="0 0 ${W2} ${H2}" preserveAspectRatio="xMidYMid meet" style="width:100%;height:100%;display:block">`;
+  for(const[a,b]of LINKS){const A=DEF[a],Bd=DEF[b];if(A&&Bd)g+=`<line x1="${X(A)}" y1="${Y(A)}" x2="${X(Bd)}" y2="${Y(Bd)}" stroke="rgba(150,170,200,.28)" stroke-width="${r*.25}"/>`}
+  if(pick&&HOP[pick]&&HOP[pick][here]!=null){let cur=here;const path=[cur];for(let i=0;i<40&&cur!==pick;i++){cur=(NEIGH[cur]||[]).reduce((b,n)=>HOP[pick][n]<HOP[pick][b]?n:b,(NEIGH[cur]||[])[0]);path.push(cur)}
+    for(let i=1;i<path.length;i++)g+=`<line x1="${X(DEF[path[i-1]])}" y1="${Y(DEF[path[i-1]])}" x2="${X(DEF[path[i]])}" y2="${Y(DEF[path[i]])}" stroke="#f0b24a" stroke-width="${r*.5}"/>`}
+  for(const d of SECTOR_DEFS){let own=null;try{own=sectorOwner(d.id)}catch(e){}const col=own&&FACTIONS[own]?FACTIONS[own].col:own==='brood'?'#9fe07a':own==='pirate'?'#d8cd98':'#8a93a3',on=d.id===pick,me=d.id===here,ds=d.id===dest;
+    g+=`<g data-fc="navpick:${d.id}" style="cursor:pointer"><circle cx="${X(d)}" cy="${Y(d)}" r="${r*2.2}" fill="transparent"/><circle cx="${X(d)}" cy="${Y(d)}" r="${r*(me||on?1.15:.85)}" fill="${col}"/>`+
+      (me?`<circle cx="${X(d)}" cy="${Y(d)}" r="${r*1.8}" fill="none" stroke="#7ad9a7" stroke-width="${r*.3}"/>`:'')+(on?`<circle cx="${X(d)}" cy="${Y(d)}" r="${r*1.9}" fill="none" stroke="#f0b24a" stroke-width="${r*.35}"/>`:'')+(ds&&!on?`<circle cx="${X(d)}" cy="${Y(d)}" r="${r*1.8}" fill="none" stroke="#6fb7ff" stroke-width="${r*.3}" stroke-dasharray="${r*.6}"/>`:'')+
+      `<text x="${X(d)}" y="${Y(d)+r*3.1}" text-anchor="middle" font-size="${r*1.7}" fill="${on?'#f0b24a':me?'#7ad9a7':'rgba(220,228,240,.75)'}" font-family="Saira Semi Condensed,sans-serif">${esc(d.name)}</text></g>`}
+  return g+'</svg>'}
+function navCourseHtml(B,t){const cur=t.dest&&t.dest!==t.sector?t.dest:null;
+  if(!B.navGal)return`<div class="fbtns"><button class="btn pri" data-fc="navgal:1">Plot a course on the galaxy map</button>${cur?`<span class="note" style="margin:0">Course set: ${esc(DEF[cur].name)}</span>`:''}</div>`;
+  const p=B.navPick,j=p&&HOP[p]?HOP[p][W.sid]:null;
+  return`<p class="note" style="margin-top:0">Click a system on the map, then set the course.${cur?` Current course: <b>${esc(DEF[cur].name)}</b>.`:''}</p><div class="fbtns">`+(p&&p!==W.sid?`<button class="btn pri" data-fc="${j===1?'jump':'course'}:${p}">Set course → ${esc(DEF[p].name)} · ${j} jump${j===1?'':'s'}</button>`:`<button class="btn pri" disabled>Set course</button>`)+`<button class="btn" data-fc="navgal:0">Back to the system view</button></div>`}
+{const o=consoleAct;consoleAct=function(a){const B=W&&W.bridge;const[k,v]=String(a).split(':');if(B&&k==='navgal'){B.navGal=v==='1';B.navPick=null;renderConsole(true);return}if(B&&k==='navpick'){B.navPick=DEF[v]?v:null;renderConsole(true);return}
+  const r=o.apply(this,arguments);if(B&&(k==='course'||k==='jump')&&B.navGal){B.navGal=false;B.navPick=null;renderConsole(true)}return r}}
+(()=>{const st=document.createElement('style');st.textContent='.navgal{min-height:320px;background:rgba(4,10,18,.6);border:1px solid rgba(255,255,255,.08);border-radius:6px}';document.head.appendChild(st)})();
