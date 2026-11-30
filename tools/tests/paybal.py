@@ -31,5 +31,13 @@ async def main():
     print('rare ore hard',await ev("['fe','cu','ir','xc','au','nu'].map(k=>k+' '+oreHard(k)).join(', ')"))
     print('bounty',await ev("BOUNTY_K+' · claim jobs '+FB.job"))
     print('survey bands',await ev("(()=>{const sid=Object.keys(PLANETS).find(s=>PLANETS[s].type==='gas');const L=prSites(sid);const by=[0,1,2].map(b=>{const i=L.findIndex(s=>s.m&&s.b===b);return i<0?'-':prDataPay([{x:{sid,i},s:L[i]}])});return sid+' upper/middle/deep: '+by.join(' / ')+(frRisk(sid)?' (risky system)':'')})()"))
+    print('intel rates',await ev("'flip '+BCN_FLIP+' residual '+BCN_RES+'/min · mission '+BCN_MIS_PAY+' · anomaly '+ANOM_FEE+' · limpet '+JSON.stringify(PING_PAY)+' · seeder spot '+SPOT.pay+' · survey base '+JSON.stringify(PR.pay)+' bands '+BAND_K+' late '+SURV_LATE"))
+    print('survey first vs late',await ev("(()=>{const sid=Object.keys(PLANETS).find(s=>PLANETS[s].type!=='gas');const L=prSites(sid);const s=L[0];const kn=s.kn;s.kn={};const a=prDataPay([{x:{sid,i:0},s}]);s.kn={halcyon:1};const b=prDataPay([{x:{sid,i:0},s}]);s.kn=kn;return a+' then '+b})()"))
+    # a black-market run in a Hauler at a freeport: sized to the hold, paid by heat, delivered, ledger exact
+    fp=await ev("Object.keys(S.stations).find(s=>S.stations[s].owner==='neutral'&&S.stations[s].kind==='free')")
+    await ev(f"(()=>{{S.player.frts=[];exitSector();S.player.sector='{fp}';enterSector('{fp}');S.player.docked='station';S.player.cargo={{}};fixerTick();for(let i=0;i<30&&!(S.bm||[]).some(x=>x.from==='{fp}'&&!x.taken&&!x.kind);i++)fixerTick()}})()")
+    print('bm board',await ev("jobsList(dockCtx(),S.player,[]).filter(j=>String(j.id).startsWith('bmr:')).map(j=>String(j.title).replace(/<[^>]+>/g,'')+' | '+j.pay+' | '+String(j.sub).replace(/<[^>]+>/g,'').slice(-30)).join(' || ')"))
+    print('bm take',await ev("(()=>{const j=jobsList(dockCtx(),S.player,[]).find(j=>String(j.id).startsWith('bmr:'));if(!j)return'none';dockAction(j.btn[0],j.btn[1]);return dockErr+' | run '+JSON.stringify(S.player.run)})()"),await ev(LED))
+    print('bm deliver',await ev("(()=>{const R=S.player.run;if(!R)return'no run';const c0=S.player.credits;S.econ.treasury.neutral=Math.max(S.econ.treasury.neutral,1e6);exitSector();S.player.sector=R.to;enterSector(R.to);S.player.docked='station';openDock('home');return 'paid '+(S.player.credits-c0)+' of '+R.pay+' · run '+!!S.player.run})()"))
     print('errors',errs[:4]);await b.close()
 asyncio.run(main())

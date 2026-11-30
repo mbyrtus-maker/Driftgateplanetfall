@@ -4610,3 +4610,17 @@ hauling: "Both" (freight contracts and a lighter market retune). Targets agreed:
 - **Found and fixed while measuring:** freight that dumped a full hold of the origin's most plentiful goods into a small depot
   crashed its price, and the hauler could buy it back and sell it at the core; consignments now carry only what the
   destination is short of.
+- **Black-market runs and intel work (user, 29 Nov 2026):** measured first: black-market runs about 5k cr an hour (expected
+  value after the catch chance; a fixed 6 to 16 units whatever the hold), steady intel work about 5k, and a survey sweep of
+  every planet sold to all three powers about 160k an hour while it lasted. The user: black-market runs "~3x safe hauling";
+  intel "Steady below mining", the sweep capped. Built:
+  - Black-market runs are sized to your hold when you take them (as much of the goods as the fixer's freeport holds) and pay
+    5.2 × t^1.4 a jump over the chance of getting through: about 39, 64 and 102k cr an hour in the Light, Medium and Heavy
+    Hauler (the fixers' stocks cap a run at about 40, 55 and 85 t). This puts the Heavy Hauler's black-market work above
+    corvette combat tasks (about 60k).
+  - Steady intel work about 14k cr an hour, just under combat: beacon flips 250 cr (was 60), their residual 12 cr a minute
+    (4), beacon missions 250 (80), anomaly finds 450 (120), limpet bounties 1,500 on a carrier and 900 on an escort (500,
+    300), a Seeder spotted 700 (250).
+  - Survey data: 200 cr a deposit and 250 a well (upper band; middle ×2, deep ×3.5), ×1.6 in deep or contested space, in
+    full only to the first power to buy a site and a quarter to the others: a sweep of every planet now comes to about 31k cr
+    an hour while it lasts.

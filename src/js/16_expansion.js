@@ -175,7 +175,7 @@ function aceWantedHtml(P){if(!S.aces)return'';const L=S.aces.filter(A=>!A.ret&&p
 // The nine quiet systems hold faint signals only a scout's long-range radar picks up. Hold within range to scan one:
 // a derelict cache, a fragment of the Bloom logs, a drifting Aurorite shard, or (rarely) a lost capital hulk for miners.
 // Every gram of what they hold comes out of the outer drift and drifting debris, the recycling pools the ledger already keeps.
-const ANOM_R=320,ANOM_T=8,ANOM_LIFE=1500,ANOM_MAX=2,ANOM_FEE=120,HULK_LIFE=900;
+const ANOM_R=320,ANOM_T=8,ANOM_LIFE=1500,ANOM_MAX=2,ANOM_FEE=450,HULK_LIFE=900;
 const ANOM_KIND={cache:4,log:3,shard:1.8,hulk:1.2};
 const LORE=['Gatewright’s log: the rings were never ours. We found them already humming, already cold, already counting.',
   'Archive fragment, Ostrova: the first Bloom spore was catalogued as ‘inert mineral, faintly warm’. The cataloguer died that winter.',

@@ -104,7 +104,7 @@ function scoutThink(e,dt){const ai=e.ai;let th=null,bd=1400;for(const o of W.ent
 // station within BCN_R of it for BCN_T seconds flips it to its faction. The holder's side scans that system continuously,
 // and the pilot who flipped it is paid a one-off bonus plus a small residual every minute until another team's scout flips it.
 // Every credit comes out of the flipping faction's treasury, so the economy stays zero-sum.
-const BCN_R=250,BCN_T=10,BCN_FLIP=60,BCN_RES=4,BCN_EVERY=60,BCN_RES_T=600,BCN_LOCK=180,BCN_FADE=120;
+const BCN_R=250,BCN_T=10,BCN_FLIP=250,BCN_RES=12,BCN_EVERY=60,BCN_RES_T=600,BCN_LOCK=180,BCN_FADE=120;
 // A held beacon is secured for BCN_LOCK s after it is flipped or re-secured: nobody can flip it. Then it fades for BCN_FADE s:
 // an enemy scout can flip it, and a friendly scout can re-secure it (the same hold) for another BCN_LOCK s. If nobody does,
 // it lapses back to neutral, and its scan and residual stop.

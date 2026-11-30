@@ -72,5 +72,24 @@ const BOUNTY_K=2.2;FB.job=FB.job.map(v=>Math.round(v*1.25/100)*100);
 // ---- survey data by risk (user: "a deep band scan in a gas giant should pay way more than a common band scan"): a well's
 // data pays more the deeper its band (upper ×1, middle ×2.5, deep ×5: 450, 1,125 and 2,250 cr), and every site in a deep or
 // contested system pays FRT.riskK more again
-const BAND_K=[1,2.5,5];
-prDataPay=function(L){return Math.round(L.reduce((a,o)=>{const s=o.s,base=s.m?PR.pay.well*(BAND_K[s.b|0]||1):PR.pay.dep;return a+base*(o.x&&frRisk(o.x.sid)?FRT.riskK:1)},0)/10)*10};
+const BAND_K=[1,2,3.5];
+// (user, 29 Nov 2026: steady intel work below mining; the survey sweep capped) a site pays in full only to the first power to
+// buy it; once any power knows it, the others pay a quarter. Base rates 200 a deposit and 250 a well (upper band)
+Object.assign(PR.pay,{dep:200,well:250});const SURV_LATE=.25;
+prDataPay=function(L){return Math.round(L.reduce((a,o)=>{const s=o.s,base=s.m?PR.pay.well*(BAND_K[s.b|0]||1):PR.pay.dep,late=s.kn&&FAC_IDS.some(g=>s.kn[g])?SURV_LATE:1;return a+base*late*(o.x&&frRisk(o.x.sid)?FRT.riskK:1)},0)/10)*10};
+// ---- intel work (user, 29 Nov 2026: "Steady below mining"): steady scouting about 12 to 18k cr an hour, just under combat.
+// Beacon flips 250 cr (was 60), their residual 12 cr a minute (4), beacon missions 250 (80), anomaly finds 450 (120): set where
+// they're defined (06_events.js, 05_freeports_campaigns.js, 16_expansion.js). Limpet bounties and seeder spotting here.
+Object.assign(PING_PAY,{carrier:1500,escort:900});SPOT.pay=700;
+// ---- black-market runs (user, 29 Nov 2026: "~3x safe hauling"): a run is sized to your hold when you take it (as much of the
+// goods as the fixer's freeport holds and your hold takes) and paid by the heat it carries, so its expected value after the
+// chance of being caught is about three times safe hauling's, the trip back to a fixer counted. The fixers' stocks cap a run
+// (about 40, 55 and 85 t for the three haulers), so pay grows faster than the load: BMQ.r × t^BMQ.q a jump, over the chance
+// of getting through (1 - catch): measured (tools/income) about 39, 64 and 102k cr an hour (Light, Medium, Heavy Hauler)
+const BMQ={r:5.2,q:1.4};
+function bmK(r){const pc=(BMX.catch&&BMX.catch[r])||.2;return 1/(1-pc)}
+function bmFit(x,P){const R=S.stations[x.from],st=R?mkStock(R):{},p=W&&W.player,room=p&&p.st?p.st.cargo-invMass(P.cargo):0,n=Math.max(1,Math.min(st[x.item]||0,Math.floor(Math.max(room,0)/mass(x.item))));
+  const t=Math.round(n*mass(x.item)),h=HOP[x.from]&&HOP[x.from][x.to]||1;return{n,t,pay:Math.round(BMQ.r*Math.pow(Math.max(1,t),BMQ.q)*h*bmK(x.rating)/10)*10}}
+{const o=jobsList;jobsList=function(c,P,srcs){const out=o.apply(this,arguments);try{for(const j of out){if(!String(j.id).startsWith('bmr:'))continue;const x=(S.bm||[]).find(y=>'bmr:'+y.id===j.id);if(!x)continue;const F=bmFit(x,P);
+    j.title=`Black-market run: ${F.n} ${esc(ITEMS[x.item].name)} into ${esc(S.stations[x.to].name)}`;j.payN=F.pay;j.pay=`${fmt(F.pay)} cr`;j.sub+=` · sized to your hold (${F.t} t)`}}catch(e){console.error(e)}return out}}
+{const o=dockAction;dockAction=function(act,arg){if(act==='bmtake'&&S&&S.player&&!S.player.run){const x=(S.bm||[]).find(y=>String(y.id)===String(arg)&&!y.taken);if(x&&S.stations[x.to]&&S.player.sector===x.from){const F=bmFit(x,S.player);x.n=F.n;x.pay=F.pay}}return o.apply(this,arguments)}}

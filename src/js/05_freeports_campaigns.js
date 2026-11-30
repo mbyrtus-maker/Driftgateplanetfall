@@ -402,7 +402,7 @@ function resupHtml(P){const L=(S.frigates||[]).filter(t=>isCar(t)&&t.side!=='bro
   let h=`<div class="h3" style="margin-top:14px">Front-line resupply</div><p class="note" style="margin:0 0 8px">Fly these materials out and land on the carrier's flight deck: they unload straight into its store, so it can build fighters at once. Paid at the market rate from the treasury, times a front-line bonus (up to ×${RESUP_MAX}) when the carrier is outside friendly space, near hostiles or under fire: at home it only covers what the goods cost.</p>`;
   for(const t of L){const n=carNeed(t),fm=frontMul(t),j=HOP[P.sector][t.sector]||0,have=Object.keys(n).filter(k=>(P.cargo[k]||0)>0);h+=`<div class="opr"><div><b>${esc(t.name)}</b> · ${esc(DEF[t.sector].name)} (${j?j+' jump'+(j>1?'s':''):'here'})${fm>1.01?` · <b style="color:var(--amber)">front-line ×${fm.toFixed(1)}</b>`:''}<br><span>needs ${Object.keys(n).map(k=>`${n[k]} ${esc(ITEMS[k].name)}`).join(', ')}${have.length?` · <b style="color:var(--ok)">you're carrying ${have.map(k=>esc(ITEMS[k].name)).join(', ')}</b>`:''}</span></div></div>`}return h}
 // Missions: the faction's combat and strategic work — the campaign strike, operations you can join, and beacons to flip
-const BCN_MIS_N=3,BCN_MIS_PAY=80,BCN_MIS_T=900;
+const BCN_MIS_N=3,BCN_MIS_PAY=250,BCN_MIS_T=900;
 function bcnMissionsTick(){if(NET.cl||!S.beacons)return;S.bcnMis=S.bcnMis||{};
   for(const f of FAC_IDS){const L=(S.bcnMis[f]||[]).filter(m=>S.T<m.until&&S.beacons[m.sid]&&S.beacons[m.sid].owner!==f);
     if(L.length<BCN_MIS_N&&Math.random()<.5){const terr=territory(f),mv=S.plans&&S.plans[f]&&S.plans[f].mv,c=[];
