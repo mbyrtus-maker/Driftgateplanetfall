@@ -1592,14 +1592,16 @@ const STN={fdepot:{sMax:1200,hMax:2500,tur:2,dmg:11,range:1200},free:{sMax:3600,
 // (tuned for the 2-hour deadline and the 20-minute hold over 18 rounds of simulated galaxies)
 // (Planetfall, 24 Nov: brGraze 1.0 -> .8, the Brood had come back to 26-31% once it could feed its holdings directly again)
 const BAL={carFab:14,carAsk:30,hiveRegrow:240,aiEff:.7,brBuild:1.15,brOff:.55,brLevT:3300,brN:2,brHive:4,antiBrood:1.9,halProsp:.003125,halImp:.0015625,brGrazeCap:300,brGrazeN:5,brGraze:1.6,coal:.35,devGap:1,ext:{halcyon:1,varkesh:1,ostrova:1}};   // ext: each faction's station mining rate (Beyond: tuned 3 Nov 2026 with neutral leaders)
-const CAP_GATE=2700;   // faction carriers and escorts launch from minute 45 at the earliest (a build may start once it would finish by then)
-function capGateOK(f,dur){return f==='brood'||f==='pirate'||S.T+(dur||0)>=CAP_GATE}
+// capital ships come late (user, 1 Dec 2026: "Capitals late in the game"): every side's first launch from hour 3 (was minute 45,
+// with the Brood and the Unbound exempt); a build may start once it would finish by then
+const CAP_GATE=10800;
+function capGateOK(f,dur){return S.T+(dur||0)>=CAP_GATE}
 const CAP_SEAL={yard:2,carrier:3,escort:1},sealed=f=>f!=='brood'&&f!=='pirate',withSeal=(C,f,n)=>sealed(f)?{...C,seal:n}:C;
 const yardCost=f=>withSeal(YARD_COST,f,CAP_SEAL.yard),escCost=f=>withSeal(ESCORT_COST,f,CAP_SEAL.escort);
 const DEPOT_COST={frame:2},YARD_COST={frame:4,keel:4,lattice:4,plate:40},YARD_FEE=5000,YARD_TIME=180,FRIGATE_TIME=150;   // FRIGATE_TIME: a carrier's time in the slip (the 'frigbuild' event name is kept for old saves)
 // the Escort: a light capital ship. Smaller and cheaper than a frigate, hurt by ordinary guns and missiles but heavily built; no
 // main cannon, instead six anti-fighter batteries and twin torpedo launchers. Holds a system like a frigate, jumps faster.
-const ESCORT_COST={keel:1,lattice:2,core:1,wire:10,plate:24,coil:8,missile:2},ESCORT_TIME=90,ESC_CAP={player:3,halcyon:3,varkesh:3,ostrova:3,brood:3}   /* (user, 29 Nov 2026) every side: 1 carrier, 2 destroyers, 3 escorts */,ESC_HULL=3100,ESC_JUMP=1.7,ESC_TORP_CD=12,ESC_TORP_MUL=5;
+const ESCORT_COST={keel:1,lattice:2,core:1,wire:10,plate:24,coil:8,missile:2},ESCORT_TIME=90,ESC_CAP={player:3,halcyon:3,varkesh:3,ostrova:3,brood:3}   /* (user, 29 Nov 2026) every side: 1 carrier, 2 destroyers, 3 escorts */,ESC_HULL=3100,ESC_JUMP=1.7,ESC_TORP_CD=8,ESC_TORP_MUL=5;
 // capital rework test build: fleet carriers (one per faction, the Brood's is the Hive Ship) and escorts; no frigates.
 // Depots are captured by assault ships (carrier 3, escort 1) once breached; they land marines and fly back (some are shot down); constructors build cheap forward depots.
 const CAP_TEST=1,CARRIER_COST={keel:6,lattice:4,core:2,wire:12,frame:4,coil:10},CAR_HULL=5000,CAR_SHIELD=2400,CAR_WING=12,CAR_ASSAULT=3,ASSAULT_LD={plate:8,coil:3},FWD_COST={frame:1},CAR_NAMES=['Bastion','Harbinger','Citadel','Aegis','Ascendant','Bulwark','Meridian'];
@@ -2628,7 +2630,7 @@ function planOffensive(f){if(FACTIONS[f]&&f!=='brood'&&campBusy(f)){S.ai[f].next
   const lvl=isSt?(Rr.kind==='core'?4:2):o.level,sector=isSt?pk.st:o.sector,owner=isSt?Rr.owner:o.owner,name=isSt?Rr.name:o.name;
   const n=clamp(3+lvl+ri(0,1)+(f==='brood'?BAL.brN:0),4,f==='brood'?BRSW.max:8),tier=f==='pirate'?pirateTier():factionTier(f),role=f==='pirate'?'pirate':'patrol';
   const force={};let got=0;const srcs=[S.econ.fleet[f],S.econ.stock[f]];
-  const nb=isSt?Math.max(3,Math.floor(n/2)):owner?Math.max(1,Math.floor(n/3)):0,clsList=[];
+  const nb=isSt?Math.max(3,Math.floor(n/2)):0,clsList=[];   // bombers go where they are for: stations (and capitals); an outpost is taken by fighters (user, 1 Dec 2026)
   for(let i=0;i<n;i++){const want=i<nb?bmbPick(f,i,role,tier,srcs):pickFighter(role);let cl=want,ld=loadout(role,tier,cl);
     if(!haveIn(ld,srcs)){cl='striker';ld=loadout(role,tier,cl)}
     if(takeFrom(ld,srcs)){inv.addAll(force,ld);clsList.push(cl);got++}else break}
@@ -3061,7 +3063,7 @@ function drawWorksFx(t){if(!MDL.ready)return;for(const w of worksIn()){if(!w.par
 // attacked. Each level adds 2 bays and a heavier class: L1 Light Fighters (the free tier), L2 Medium, L3 Heavy Fighters and
 // Bombers, L4 Heavy Bombers. A fighter in a bay is its kit of goods held by the station, so the economy stays exact: launched,
 // the kit flies as the ship; shot down, it falls as debris; back in its bay, it is stored again.
-const HGR_CLS=[['interceptor'],['striker'],['heavy','heavy','bomber'],['gunboat']];
+const HGR_CLS=[['interceptor'],['striker'],['heavy','heavy','striker'],['heavy']];   // hangar fighters defend: no bombers (user, 1 Dec 2026)
 const HGR_NAME={interceptor:'Light Fighter',striker:'Medium Fighter',heavy:'Heavy Fighter',bomber:'Bomber',gunboat:'Heavy Bomber'};
 function hgLvl(R){return R&&R.kind==='depot'?(devOf(R).hangar||0):0}
 function hgCap(R){return 2*hgLvl(R)}
@@ -3381,7 +3383,7 @@ function campNew(f,P){let m=null;
 // launch the strike: a strike group against the outpost or depot, or a constructor convoy, built from the faction's own stores
 function campOffensive(f,m,mn){const isSt=!!m.st,Rr=isSt?S.stations[m.st]:null,o=isSt?null:S.outposts[m.out];if(isSt?!Rr||!hostile(f,Rr.owner):!o||o.owner===f)return'gone';
   const lvl=isSt?2:o.level,owner=isSt?Rr.owner:o.owner,bonus=Math.min(6,2*(m.boost||0)),n=clamp(4+lvl+ri(0,1)+bonus,4,11),tier=factionTier(f),force={},srcs=[campOf(f).res||(campOf(f).res={}),S.econ.fleet[f],S.econ.stock[f]],cls=[];let got=0;
-  const nb=isSt?Math.max(3,Math.floor(n/2)):owner?Math.max(1,Math.floor(n/3)):0;
+  const nb=isSt?Math.max(3,Math.floor(n/2)):0;
   for(let i=0;i<n;i++){let cl=i<nb?bmbPick(f,i,'patrol',tier,srcs):pickFighter('patrol'),ld=loadout('patrol',tier,cl);if(!haveIn(ld,srcs)){cl='striker';ld=loadout('patrol',tier,cl)}if(takeFrom(ld,srcs)){inv.addAll(force,ld);cls.push(cl);got++}else break}
   if(got<(mn||4)){inv.addAll(campOf(f).res,force);return null}
   if(isSt&&m.boost){const t=inv.take(S.econ.stock[f],'torpedo',6);if(t)inv.add(force,'torpedo',t)}
@@ -3896,7 +3898,8 @@ function planBuild(f){if(FACTIONS[f]&&campBusy(f))return;const terr=territory(f)
     const w=f==='brood'?(d.kind==='deep'?3:d.kind==='contested'?2:d.kind==='core'?0:1):d.home===f?12:d.kind==='deep'?3:d.kind==='contested'?1.4:d.kind==='hub'?1:.4;if(w>0)c.push([d.id,w])}
   if(!c.length)return;const st=S.econ.stock[f],fl=S.econ.fleet[f],srcs=[fl,st],CL=f==='brood'?BROOD_SEED:CONSTR_LD;const DC=f==='brood'?DEPOT_COST:FWD_COST;if(!haveIn(DC,[st])||!haveIn(CL,srcs))return;if(f!=='brood'&&!S.yards[f]&&(st.frame||0)-DC.frame<YARD_COST.frame)return;
   const sid=wpickArr(c),force={};takeFrom(DC,[st]);inv.addAll(force,DC);takeFrom(CL,srcs);inv.addAll(force,CL);
-  const tier=factionTier(f),cls=[];for(let i=0;i<3;i++){const cl=pickFighter('patrol'),ld=loadout('patrol',tier,cl);if(takeFrom(ld,srcs)){inv.addAll(force,ld);cls.push(cl)}}
+  // (user, 1 Dec 2026) good fighter escorts: four, heavier (was three patrol picks)
+  const tier=factionTier(f),cls=[];for(let i=0;i<4;i++){const cl=wpick({striker:2,heavy:2,interceptor:1}),ld=loadout('patrol',tier,cl);if(takeFrom(ld,srcs)){inv.addAll(force,ld);cls.push(cl)}}
   if(f==='brood'&&cls.length<SEED_GUARDS){inv.addAll(st,force);return}   // a Seeder never flies unguarded: everything goes back to stores until two guards can be kitted
   const ev={id:S.nextId++,type:'build',att:f,sector:sid,eta:S.T+80,stage:'inbound',force,n:cls.length,tier,cls,site:stationSite(sid),prog:0};S.events.push(ev);
   announce(ev)}
@@ -11604,7 +11607,7 @@ function bmLogos(){const SE=W&&W.stationEnt,R=SE&&SE.rec;if(!SE||!bmOwned(R)||!b
 // the Brood's Gullet) and a charged main gun: it charges, and while it charges its shields are down. Two assault ships.
 // The Unbound's carrier becomes the Ravager (approved model) and gains a charged main gun of its own; they build no sloops.
 const DST={hull:4200,shield:2000,pd:4,pdJit:1.25,   /* (user, 30 Nov 2026) 4 point-defence guns against the other capitals' 6, and a little less accurate (25% wider spread), so bombers get through */ assault:2,cap:2,   /* (user, 29 Nov 2026) two destroyers per side, was one */ costK:1.5,timeK:1.5,seal:2,lvl:4,range:2600,
-  gun:{charge:3,dmg:600,cd:4},maw:{charge:4,dmg:900,cd:7,len:2600,w:50},rav:{charge:3,dmg:500,cd:6},
+  gun:{charge:3,dmg:600,cd:6},   /* (user, 1 Dec 2026) slower main cannon, was cd 4 */ maw:{charge:4,dmg:900,cd:7,len:2600,w:50},rav:{charge:3,dmg:500,cd:6},
   names:['Resolute','Tempest','Sentinel','Vindicator','Retribution','Thunderer','Valiant','Relentless','Indomitable','Reckoning'],
   mdl:{halcyon:'dz_peregrine',varkesh:'dz_ironclad',ostrova:'dz_prism',pirate:'dz_ravager'},
   dname:{halcyon:'Peregrine',varkesh:'Ironclad',ostrova:'Prism',brood:'Gullet'}};
@@ -24957,7 +24960,7 @@ const BAL3={
   lance:1,           // the carrier's capital lance (220 a hit)
   wingTorp:1.75,        // torpedoes fired by a carrier's wing craft
   escPd:.85,           // an escort's point-defence shot (15 damage), against torpedoes and fighters alike
-  escTorpVs:{escort:25,frigate:.6}       // torpedoes fired by escorts (their capital torpedo bays), by target class (on top of TORP_VS)
+  escTorpVs:{escort:25}       // torpedoes fired by escorts (their capital torpedo bays), by target class (on top of TORP_VS)
 };
 // the powers' and the declared factions' weakness
 function bal3Perks(){for(const f of FAC_IDS){const F=FACTIONS[f];if(!F||!F.trait)continue;for(const k in F.trait){if(F.trait[k]<1)F.trait[k]=1-BAL3.perkDown;else if(F.trait[k]>1&&BAL3.perkUp[f])F.trait[k]=1+BAL3.perkUp[f]}
@@ -24977,6 +24980,27 @@ for(const k of['makeEscort','makeCarrier','makeDestroyer']){const o=globalThis[k
 // the Brood's numbers (user: "tune to the 20% target"): fewer and smaller offensives, slower building and grazing. Galaxy runs
 // (tools/galaxyfast.js, 1 Dec 2026): untouched, the Brood won 42% of 120 galaxies on the tuned build; with these, 29% of 70.
 BAL.brN=2;BAL.brGraze*=.6;BAL.brOff*=.6;BAL.brBuild*=.8;
+
+//@src 16zzzzzzzzzz_unblairs.js
+// ============================================================ the Unbound's forward lairs (1 Dec 2026)
+// The user: "Unbound should establish lairs further out from the Wrack so they can ambush away from Scrapheart." The galaxy runs
+// showed why they barely raided: every raid launched from the Wrack haven (3 jumps of reach) or a pirate capital, so the lanes
+// they could reach were few. Now the Unbound build up to ULR.max lairs of their own, paid from their stores like a pilot's Lair
+// (LAIR.cost), in quiet space (LAIR.kinds, no station, not a home system) at least ULR.minHop jumps from the Wrack, picked where
+// the most hostile convoy routes pass. Each is a raid and prowl source with the haven's reach. A lair is a record on S.unbLairs.
+// Open question for the user: it has no model in open space yet and nothing attacks it.
+const ULR={max:3,minHop:3,chance:.02,cool:900};
+function unbLairs(){return S.unbLairs=S.unbLairs||[]}
+function unbLairSpot(){const c=[];for(const d of SECTOR_DEFS){const id=d.id;if(d.home||!LAIR.kinds.includes(d.kind)||S.stations[id]||(HOP.wr&&(HOP.wr[id]??0)<ULR.minHop))continue;
+    if(unbLairs().some(L=>L.sid===id))continue;let w=1;for(const t of S.traders||[])if(t.kind==='haul'&&t.side!=='pirate'&&(t.path||[]).includes(id))w++;c.push([id,w])}
+  return c.length?wpickArr(c):null}
+function unbLairTick(){if(NET.cl||!S||S.training)return;const H=S.stations&&S.stations.wr;if(!H||H.owner!=='pirate')return;
+  if(unbLairs().length>=ULR.max||S.T<(S.unbLairT||0)||Math.random()>ULR.chance)return;const st=S.econ.stock.pirate;if(!st||!haveIn(LAIR.cost,[st]))return;
+  const sid=unbLairSpot();if(!sid)return;const fort={};takeFrom(LAIR.cost,[st]);inv.addAll(fort,LAIR.cost);
+  unbLairs().push({id:S.nextId++,sid,fort,T0:S.T});S.unbLairT=S.T+ULR.cool;if(covered(sid))feed(`Rumour: the Unbound have set up a lair in ${DEF[sid].name}.`,'warn')}
+{const o=strategicTick;strategicTick=function(){const r=o.apply(this,arguments);try{unbLairTick()}catch(e){console.error(e)}return r}}
+// a lair launches raids and prowls with the haven's reach (kits from the Unbound's stores)
+{const o=raidSources;raidSources=function(side){const L=o.apply(this,arguments);if(side==='pirate'&&S.econ&&S.econ.stock.pirate)for(const x of unbLairs())L.push({sid:x.sid,srcs:[S.econ.stock.pirate],cap:null,reach:RAID.reachHaven,deep:false});return L}}
 
 //@src 17_main.js
 // ============================================================ main loop

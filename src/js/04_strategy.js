@@ -405,7 +405,7 @@ function planOffensive(f){if(FACTIONS[f]&&f!=='brood'&&campBusy(f)){S.ai[f].next
   const lvl=isSt?(Rr.kind==='core'?4:2):o.level,sector=isSt?pk.st:o.sector,owner=isSt?Rr.owner:o.owner,name=isSt?Rr.name:o.name;
   const n=clamp(3+lvl+ri(0,1)+(f==='brood'?BAL.brN:0),4,f==='brood'?BRSW.max:8),tier=f==='pirate'?pirateTier():factionTier(f),role=f==='pirate'?'pirate':'patrol';
   const force={};let got=0;const srcs=[S.econ.fleet[f],S.econ.stock[f]];
-  const nb=isSt?Math.max(3,Math.floor(n/2)):owner?Math.max(1,Math.floor(n/3)):0,clsList=[];
+  const nb=isSt?Math.max(3,Math.floor(n/2)):0,clsList=[];   // bombers go where they are for: stations (and capitals); an outpost is taken by fighters (user, 1 Dec 2026)
   for(let i=0;i<n;i++){const want=i<nb?bmbPick(f,i,role,tier,srcs):pickFighter(role);let cl=want,ld=loadout(role,tier,cl);
     if(!haveIn(ld,srcs)){cl='striker';ld=loadout(role,tier,cl)}
     if(takeFrom(ld,srcs)){inv.addAll(force,ld);clsList.push(cl);got++}else break}

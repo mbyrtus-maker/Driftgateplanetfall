@@ -184,7 +184,7 @@ function drawWorksFx(t){if(!MDL.ready)return;for(const w of worksIn()){if(!w.par
 // attacked. Each level adds 2 bays and a heavier class: L1 Light Fighters (the free tier), L2 Medium, L3 Heavy Fighters and
 // Bombers, L4 Heavy Bombers. A fighter in a bay is its kit of goods held by the station, so the economy stays exact: launched,
 // the kit flies as the ship; shot down, it falls as debris; back in its bay, it is stored again.
-const HGR_CLS=[['interceptor'],['striker'],['heavy','heavy','bomber'],['gunboat']];
+const HGR_CLS=[['interceptor'],['striker'],['heavy','heavy','striker'],['heavy']];   // hangar fighters defend: no bombers (user, 1 Dec 2026)
 const HGR_NAME={interceptor:'Light Fighter',striker:'Medium Fighter',heavy:'Heavy Fighter',bomber:'Bomber',gunboat:'Heavy Bomber'};
 function hgLvl(R){return R&&R.kind==='depot'?(devOf(R).hangar||0):0}
 function hgCap(R){return 2*hgLvl(R)}
@@ -504,7 +504,7 @@ function campNew(f,P){let m=null;
 // launch the strike: a strike group against the outpost or depot, or a constructor convoy, built from the faction's own stores
 function campOffensive(f,m,mn){const isSt=!!m.st,Rr=isSt?S.stations[m.st]:null,o=isSt?null:S.outposts[m.out];if(isSt?!Rr||!hostile(f,Rr.owner):!o||o.owner===f)return'gone';
   const lvl=isSt?2:o.level,owner=isSt?Rr.owner:o.owner,bonus=Math.min(6,2*(m.boost||0)),n=clamp(4+lvl+ri(0,1)+bonus,4,11),tier=factionTier(f),force={},srcs=[campOf(f).res||(campOf(f).res={}),S.econ.fleet[f],S.econ.stock[f]],cls=[];let got=0;
-  const nb=isSt?Math.max(3,Math.floor(n/2)):owner?Math.max(1,Math.floor(n/3)):0;
+  const nb=isSt?Math.max(3,Math.floor(n/2)):0;
   for(let i=0;i<n;i++){let cl=i<nb?bmbPick(f,i,'patrol',tier,srcs):pickFighter('patrol'),ld=loadout('patrol',tier,cl);if(!haveIn(ld,srcs)){cl='striker';ld=loadout('patrol',tier,cl)}if(takeFrom(ld,srcs)){inv.addAll(force,ld);cls.push(cl);got++}else break}
   if(got<(mn||4)){inv.addAll(campOf(f).res,force);return null}
   if(isSt&&m.boost){const t=inv.take(S.econ.stock[f],'torpedo',6);if(t)inv.add(force,'torpedo',t)}

@@ -158,14 +158,16 @@ const STN={fdepot:{sMax:1200,hMax:2500,tur:2,dmg:11,range:1200},free:{sMax:3600,
 // (tuned for the 2-hour deadline and the 20-minute hold over 18 rounds of simulated galaxies)
 // (Planetfall, 24 Nov: brGraze 1.0 -> .8, the Brood had come back to 26-31% once it could feed its holdings directly again)
 const BAL={carFab:14,carAsk:30,hiveRegrow:240,aiEff:.7,brBuild:1.15,brOff:.55,brLevT:3300,brN:2,brHive:4,antiBrood:1.9,halProsp:.003125,halImp:.0015625,brGrazeCap:300,brGrazeN:5,brGraze:1.6,coal:.35,devGap:1,ext:{halcyon:1,varkesh:1,ostrova:1}};   // ext: each faction's station mining rate (Beyond: tuned 3 Nov 2026 with neutral leaders)
-const CAP_GATE=2700;   // faction carriers and escorts launch from minute 45 at the earliest (a build may start once it would finish by then)
-function capGateOK(f,dur){return f==='brood'||f==='pirate'||S.T+(dur||0)>=CAP_GATE}
+// capital ships come late (user, 1 Dec 2026: "Capitals late in the game"): every side's first launch from hour 3 (was minute 45,
+// with the Brood and the Unbound exempt); a build may start once it would finish by then
+const CAP_GATE=10800;
+function capGateOK(f,dur){return S.T+(dur||0)>=CAP_GATE}
 const CAP_SEAL={yard:2,carrier:3,escort:1},sealed=f=>f!=='brood'&&f!=='pirate',withSeal=(C,f,n)=>sealed(f)?{...C,seal:n}:C;
 const yardCost=f=>withSeal(YARD_COST,f,CAP_SEAL.yard),escCost=f=>withSeal(ESCORT_COST,f,CAP_SEAL.escort);
 const DEPOT_COST={frame:2},YARD_COST={frame:4,keel:4,lattice:4,plate:40},YARD_FEE=5000,YARD_TIME=180,FRIGATE_TIME=150;   // FRIGATE_TIME: a carrier's time in the slip (the 'frigbuild' event name is kept for old saves)
 // the Escort: a light capital ship. Smaller and cheaper than a frigate, hurt by ordinary guns and missiles but heavily built; no
 // main cannon, instead six anti-fighter batteries and twin torpedo launchers. Holds a system like a frigate, jumps faster.
-const ESCORT_COST={keel:1,lattice:2,core:1,wire:10,plate:24,coil:8,missile:2},ESCORT_TIME=90,ESC_CAP={player:3,halcyon:3,varkesh:3,ostrova:3,brood:3}   /* (user, 29 Nov 2026) every side: 1 carrier, 2 destroyers, 3 escorts */,ESC_HULL=3100,ESC_JUMP=1.7,ESC_TORP_CD=12,ESC_TORP_MUL=5;
+const ESCORT_COST={keel:1,lattice:2,core:1,wire:10,plate:24,coil:8,missile:2},ESCORT_TIME=90,ESC_CAP={player:3,halcyon:3,varkesh:3,ostrova:3,brood:3}   /* (user, 29 Nov 2026) every side: 1 carrier, 2 destroyers, 3 escorts */,ESC_HULL=3100,ESC_JUMP=1.7,ESC_TORP_CD=8,ESC_TORP_MUL=5;
 // capital rework test build: fleet carriers (one per faction, the Brood's is the Hive Ship) and escorts; no frigates.
 // Depots are captured by assault ships (carrier 3, escort 1) once breached; they land marines and fly back (some are shot down); constructors build cheap forward depots.
 const CAP_TEST=1,CARRIER_COST={keel:6,lattice:4,core:2,wire:12,frame:4,coil:10},CAR_HULL=5000,CAR_SHIELD=2400,CAR_WING=12,CAR_ASSAULT=3,ASSAULT_LD={plate:8,coil:3},FWD_COST={frame:1},CAR_NAMES=['Bastion','Harbinger','Citadel','Aegis','Ascendant','Bulwark','Meridian'];

@@ -4731,3 +4731,18 @@ Not reached: destroyer v escort (destroyer still wins every time; baseline 75%),
 time in 400 s (baseline: a coin flip in 2-3 min), a lone raider catches a freighter 5-18% (baseline 33%), the Unbound 1 on 1 about
 7-13%, freeports (nothing takes one), danger to lone ships (needs the systems' populations changed, not touched), corvettes
 (never measured).
+
+### Directions after the overnight run (user, 1 Dec 2026)
+- Carriers are distance fighters and do not close on capitals (reverted); their wing bombers carry torpedoes and hunt.
+- Destroyer main cannon slower (cooldown 6 s, was 4); escort torpedo reload 8 s (was 12); the x0.6 cut on escort torpedoes
+  against destroyers is removed. (Why escorts could never win: about 290 a hit against about 6,200 hull and shields, 10 shots
+  a minute at best, dead in about 60 s.)
+- The Unbound build up to 3 forward lairs (16zzzzzzzzzz_unblairs.js) at least 3 jumps from the Wrack, where hostile convoy
+  routes pass, paid from their stores (LAIR.cost); each launches raids and prowls with the haven's reach. No model in open space
+  yet and nothing attacks them: open question.
+- Constructor parties fly with four fighters, weighted to Medium and Heavy (was three patrol picks).
+- Capital ships come late: every side's first launch from hour 3 (CAP_GATE 10800, was minute 45 with the Brood and the
+  Unbound exempt).
+- Bombers are built for a purpose: offensives against outposts carry none (stations still half bombers), and depot hangars
+  hold fighters only.
+None of these has been measured yet; every live result before them is out of date for the classes they touch.

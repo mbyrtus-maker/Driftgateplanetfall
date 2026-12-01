@@ -17,7 +17,7 @@ const BAL3={
   lance:1,           // the carrier's capital lance (220 a hit)
   wingTorp:1.75,        // torpedoes fired by a carrier's wing craft
   escPd:.85,           // an escort's point-defence shot (15 damage), against torpedoes and fighters alike
-  escTorpVs:{escort:25,frigate:.6}       // torpedoes fired by escorts (their capital torpedo bays), by target class (on top of TORP_VS)
+  escTorpVs:{escort:25}       // torpedoes fired by escorts (their capital torpedo bays), by target class (on top of TORP_VS)
 };
 // the powers' and the declared factions' weakness
 function bal3Perks(){for(const f of FAC_IDS){const F=FACTIONS[f];if(!F||!F.trait)continue;for(const k in F.trait){if(F.trait[k]<1)F.trait[k]=1-BAL3.perkDown;else if(F.trait[k]>1&&BAL3.perkUp[f])F.trait[k]=1+BAL3.perkUp[f]}
