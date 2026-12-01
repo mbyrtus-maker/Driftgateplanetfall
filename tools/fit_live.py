@@ -81,7 +81,11 @@ def Lw(LF,Ew,El,Nw):r=min(.999,El/max(1e-9,Ew));return min(.95,LF['a']*(1-math.s
 def odds(LF,A,B):
   EA=E(LF,A,B);EB=E(LF,B,A);n=N(LF,A)+N(LF,B);cp=any('cap' in u for u in A+B)
   if cp:
-    lv=lambda u:LF['stc'][u['st']] if ('st' in u and u['st'] in LF['stc']) else val(LF,u)
+    def lv(u):
+      if 'st' in u and u['st'] in LF['stc']:
+        v=LF['stc'][u['st']]
+        return v[max(1,min(len(v)-1,u.get('lvl') or 1))] if isinstance(v,list) else v
+      return val(LF,u)
     a=sum(lv(u)*mul(LF,u,B) for u in A);b=sum(lv(u)*mul(LF,u,A) for u in B)
     p=1. if b<=0 else 0. if a<=0 else 1/(1+math.exp(-max(-30,min(30,LF.get('bc',1)*math.log(a/b)))))
   else:p=P(LF,EA,EB,n)
@@ -168,8 +172,10 @@ def fit_stations(D,LF):
   # was never measured: it takes a level-1 depot's
   meas={(k,lv) for k,lv in keys}
   L['st'].setdefault('bdepot',[0,16,16,16,16])
-  for k in ('outpost','depot','bdepot'):
+  for k,top in (('outpost',5),('depot',4),('bdepot',3)):
     got=[lv for kk,lv in meas if kk==k]
+    miss=[lv for lv in range(1,top+1) if lv not in got]
+    if miss:print('WARNING: no live fighter data for %s levels %s (must be measured, not guessed)'%(k,miss))
     for lv in range(1,len(L['st'][k])):
       if lv not in got and got:L['st'][k][lv]=L['st'][k][min(got,key=lambda g:abs(g-lv))]
   if ('fwd',None) not in meas:L['st']['fwd']=L['st']['depot'][1]
@@ -197,13 +203,24 @@ def fit_caps(D,LF):
   L=put(r.x);print('capitals v fighters: objective %.1f over %d rows'%(r.fun,len(rows)));return L
 def fit_stc(D,LF):
   rows=[r for r in D['sieges'] if any('cap' in u for u in r['A']) and r.get('n')]
-  kinds=sorted({r['kind'] for r in rows})
+  # a station's value against capital ships, by level where it has levels (depots, Brood depots, outposts: each level
+  # measured live, 1 Dec 2026)
+  def skey(r):
+    u=r['D'][0] if r.get('D') else {'st':r['kind'],'lvl':((r['lvl'] or [1])[0] or 1)}
+    return (u['st'],(u.get('lvl') or 1)) if u['st'] in ('depot','bdepot','outpost') else (u['st'],None)
+  kinds=sorted({skey(r) for r in rows},key=str)
   if not kinds:return LF
-  def dfn(r):return [{'st':r['kind'],'lvl':((r['lvl'] or [1])[0] or 1)}]+[{'side':'plain','cls':'striker','tier':2}]*int(round(r.get('gar') or 0))
+  def dfn(r):
+    if r.get('D'):return r['D']
+    return [{'st':r['kind'],'lvl':((r['lvl'] or [1])[0] or 1)}]+[{'side':'plain','cls':'striker','tier':2}]*int(round(r.get('gar') or 0))
   ck=sorted({capkey(u) for r in rows for u in r['A'] if 'cap' in u})
   def put(x):
     L=json.loads(json.dumps(LF))
-    for i,k in enumerate(kinds):L['stc'][k]=ex(x[i])
+    for i,(k,lv) in enumerate(kinds):
+      if lv is None:L['stc'][k]=ex(x[i])
+      else:
+        if not isinstance(L['stc'].get(k),list):L['stc'][k]=[0]*6
+        L['stc'][k][lv]=ex(x[i])
     for i,k in enumerate(ck):L['ch'][k]=ex(x[len(kinds)+i])
     return L
   def obj(x):
@@ -212,7 +229,14 @@ def fit_stc(D,LF):
   for s0 in (2.,3.,4.):
     q=minimize(obj,np.array([s0]*len(kinds)+[0.]*len(ck)),method='Nelder-Mead',options={'maxiter':40000,'maxfev':40000,'adaptive':True})
     if r is None or q.fun<r.fun:r=q
-  L=put(r.x);L['stc']['bdepot']=L['stc'].get('depot',1)   # no capital ship was measured against a Brood depot
+  L=put(r.x)
+  # a level that can't exist (a Brood depot tops out at 3, a depot at 4) keeps a zero; any level that can exist and was not
+  # measured is reported, not guessed
+  for k,top in (('depot',4),('bdepot',3),('outpost',5)):
+    v=L['stc'].get(k)
+    if isinstance(v,list):
+      miss=[lv for lv in range(1,top+1) if not v[lv]]
+      if miss:print('WARNING: no live capital-ship data for %s levels %s'%(k,miss))
   print('stations v capitals: objective %.1f over %d rows'%(r.fun,len(rows)),{k:round(v,2) for k,v in L['stc'].items()},{k:round(v,2) for k,v in L['ch'].items()});return L
 def capkey(u):return 'brood' if u['side']=='brood' and u['cap']=='carrier' else u['cap']
 def fit_rates(D,LF):

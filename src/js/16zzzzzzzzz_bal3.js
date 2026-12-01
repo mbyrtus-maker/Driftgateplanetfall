@@ -47,3 +47,6 @@ function brNoShSt(R){if(!R||R.owner!=='brood'||!(R.sMax>0)||!BAL3.brNoSh)return;
 {const o=applyDev;applyDev=function(R){const r=o.apply(this,arguments);brNoShSt(R);if(R&&R.owner==='brood'&&W&&W.stationEnt&&W.stationEnt.rec===R){W.stationEnt.sMax=0;W.stationEnt.shield=0}return r}}
 {const o=addStationEnt;addStationEnt=function(R){brNoShSt(R);const e=o.apply(this,arguments);if(e&&R&&R.owner==='brood'){e.sMax=0;e.shield=0}return e}}
 {const o=strategicTick;strategicTick=function(){try{for(const id in S.stations)brNoShSt(S.stations[id])}catch(e){}return o.apply(this,arguments)}}
+// a Brood outpost has no shield either: its shield goes into hull
+{const o=oStats;oStats=function(ob){const r=o.apply(this,arguments);if(ob&&ob.owner==='brood'&&BAL3.brNoSh&&r.sMax>0){r.hMax+=r.sMax*BAL3.brNoSh;r.sMax=0}return r}}
+{const o=strategicTick;strategicTick=function(){try{for(const id in S.outposts){const ob=S.outposts[id];if(ob&&ob.owner==='brood'&&ob.shield>0){ob.hull=Math.min(oStats(ob).hMax,(ob.hull||0)+ob.shield);ob.shield=0}}}catch(e){}return o.apply(this,arguments)}}

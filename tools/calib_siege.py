@@ -16,13 +16,17 @@ SETUP=r"""(()=>{running=false;exitSector();for(let i=0;i<360;i++){S.T+=10;strate
    return{id:S.nextId++,type:'offensive',att,target:t.target,st:t.st,sector:t.sector,force,cls:cls.slice(),n:cls.length,tier,stage:'inbound',eta:S.T,born:S.T}};
  window.SG_OUT=function(att,t){if(t.target){const o=S.outposts[t.target];return o.owner===att?1:0}const R=S.stations[t.st];if(!R)return 1;if(R.owner===att)return 1;
    return(R.hull<=1||(W&&W.stationEnt&&W.stationEnt.offline>W.t))?1:0};
- window.SG_PREP=function(t,opt){if(!opt||!t.st)return;const R=S.stations[t.st];if(!R||(R.kind!=='depot'&&R.kind!=='core'))return;const f=R.owner,tier=factionTier(f)||2,d=devOf(R);
+ window.SG_PREP=function(t,opt){if(!opt)return;
+   if(t.target){const o=S.outposts[t.target];if(!o)return;if(opt.lvl){o.level=opt.lvl;const s2=oStats(o);o.hull=s2.hMax;o.shield=s2.sMax}
+     if(opt.gar!=null){const key='O.'+t.target,f=o.owner,tier=factionTier(f)||2,n=opt.gar==='full'?1+(o.level||1):opt.gar;S.gar=S.gar||{};const ro=S.gar[key]={f,sid:o.sector,m:[],t:S.T+1e6,nid:1};for(let i=0;i<n;i++)ro.m.push({id:ro.nid++,c:'striker',t:tier,load:loadout('patrol',tier,'striker'),live:false,next:0})}
+     S.frigates=(S.frigates||[]).filter(x=>x.sector!==o.sector);return}
+   if(!t.st)return;const R=S.stations[t.st];if(!R||(R.kind!=='depot'&&R.kind!=='core'))return;const f=R.owner,tier=factionTier(f)||2,d=devOf(R);
    if(opt.bare&&R.kind==='core'){d.def=0;d.armor=0;applyDev(R);R.hull=R.hMax;R.shield=R.sMax}
    if(opt.lvl&&!R.fwd&&R.kind==='depot'){const k=opt.lvl-1;if(f==='brood'){const s3=3*k;d.def=Math.min(3,Math.ceil(s3/2));d.armor=Math.min(3,s3-d.def);d.hangar=0}else{d.def=k;d.armor=k;d.hangar=k}applyDev(R);R.hull=R.hMax;R.shield=R.sMax}
    if(opt.hg!=null&&R.kind==='depot'){const L=hgLvl(R),cap=hgCap(R),seq=[];for(let i=0;i<L;i++)seq.push(...HGR_CLS[i]);R.hg=[];const n=opt.hg==='full'?cap:Math.min(cap,opt.hg);for(let i=0;i<n&&seq.length;i++){const c=seq[i%seq.length];R.hg.push({cls:c,tier,load:loadout('patrol',tier,c)})}}
    if(opt.gar!=null){const key='S.'+t.st,st=grSite(key),n=opt.gar==='full'?grTarget(st):opt.gar;S.gar=S.gar||{};const ro=S.gar[key]={f,sid:t.st,m:[],t:S.T+1e6,nid:1};for(let i=0;i<n;i++)ro.m.push({id:ro.nid++,c:'striker',t:tier,load:loadout('patrol',tier,'striker'),live:false,next:0})}
    S.frigates=(S.frigates||[]).filter(x=>x.sector!==t.st)};   /* no parked capital ships: station, garrison and bays only */
- window.SG_LIVE=function(att,kind,def,cls,tier,maxT,opt){S=JSON.parse(_SNAP);W=null;for(const k in WORLDS)delete WORLDS[k];const t=SG_T(kind,def,att,opt);if(!t)return null;SG_PREP(t,opt);const D0=t.st&&typeof intelDefence==='function'?intelDefence(t.sector,att):null;
+ window.SG_LIVE=function(att,kind,def,cls,tier,maxT,opt){S=JSON.parse(_SNAP);W=null;for(const k in WORLDS)delete WORLDS[k];const t=SG_T(kind,def,att,opt);if(!t)return null;SG_PREP(t,opt);const D0=typeof intelDefence==='function'?intelDefence(t.sector,att):null;
    const CAPK={escort:makeEscort,destroyer:makeDestroyer,carrier:(f,sec,l,o)=>makeCarrier(f,sec,l,o,true)};const caps=cls.filter(c=>CAPK[c]),fcls=cls.filter(c=>!CAPK[c]);
    const ctoks=caps.map(c=>CAPK[c](att,t.sector,{},null).id);
    const ev=fcls.length?SG_EV(att,t,fcls,tier):{id:-1,stage:'none',cls:[]};if(fcls.length)S.events.push(ev);W=openWorld(t.sector);W.player=null;W.popT=1e9;if(fcls.length)engageOffensive(ev);const fl0=W.ents.filter(e=>e.tok&&ctoks.includes(e.tok.id)).reduce((a,e)=>a+(e.flights||[]).filter(f=>f.alive).length,0);const v0=invValue(ev.force)+cls.reduce((a,c)=>a+invValue(loadout('patrol',tier,c)),0);

@@ -39,7 +39,8 @@ function lfLw(Ew,El,Nw){const r=Math.min(.999,El/Math.max(1e-9,Ew));return Math.
 // the odds and the expected losses of a battle between unit lists A and B (no dice): {p, lossA, lossB} for each outcome
 // with capital ships in it, a fight is decided by summed (not square-law) strength: what kills a capital is how many
 // torpedoes reach it, not how many guns there are; P = 1 / (1 + (EB/EA)^bc)
-function lfLin(X,Y){let e=0;for(const u of X)e+=(u.st&&LF.stc[u.st]!=null?LF.stc[u.st]:lfVal(u))*lfMul(u,Y);return e}   // a station against capital ships: its own fitted value (LF.stc)
+function lfStc(u){const v=LF.stc[u.st];return Array.isArray(v)?v[Math.max(1,Math.min(v.length-1,u.lvl||1))]:v}
+function lfLin(X,Y){let e=0;for(const u of X)e+=(u.st&&LF.stc[u.st]!=null?lfStc(u):lfVal(u))*lfMul(u,Y);return e}   // a station against capital ships: its own fitted value (LF.stc)
 function lfOdds(A,B){const EA=lfE(A,B),EB=lfE(B,A),n=lfN(A)+lfN(B),cp=A.some(u=>u.cap)||B.some(u=>u.cap);let p;
   if(cp){const a=lfLin(A,B),b=lfLin(B,A);p=b<=0?1:a<=0?0:1/(1+Math.exp(-Math.max(-30,Math.min(30,(LF.bc||1)*Math.log(a/b)))))}else p=lfP(EA,EB,n);
   return{p,EA,EB,aWin:{a:lfLw(EA,EB,lfN(A)),b:LF.ll},bWin:{a:LF.ll,b:lfLw(EB,EA,lfN(B))}}}
