@@ -4704,3 +4704,6 @@ User: "I want a real live combat simulated galaxy ... without this everything el
 Every galaxy figure recorded before this note (win percentages, Brood share, median game length, from tools/fastsim.py and
 fastsim_diag.py) came from battles resolved by uncalibrated off-screen formulas and is void. Don't cite them. The live fight
 and siege measurements (calib_fights.py, calib_siege.py) stand. Replacement: galaxies where every battle is fought live.
+User (same day): "You can use the formulas derived from the live combat in your simulations after we complete the live
+simulations, but they should never revert to the previous formula." The old resolvers (resolveAbstract, resolveSiege, loseInv
+losses, raidOdds, prwSkirmishes, resolveCapHit token rolls) are to be deleted once the fitted model replaces them.
