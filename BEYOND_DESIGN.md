@@ -4759,3 +4759,4 @@ None of these has been measured yet; every live result before them is out of dat
 - (1 Dec 2026, user) Escorts get a main battery (DST.esc: 300 a shot, 1 s charge, 6 s cooldown; half the destroyer cannon), on
   top of their torpedoes and point defence. More Unbound patrols in deep space: prowl rate .04 (was .02), up to 8 out (was 5),
   deep systems weigh 6 in their pick (was 3), and each lair tries for a prowl at 4% a check (was 2%).
+- (1 Dec 2026, user) Escort main battery removed again: it is the fallback if faster torpedoes don't fix escorts against destroyers.
