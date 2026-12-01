@@ -40,8 +40,14 @@ function intelWant(f,sid,cand){S.intelReq=S.intelReq||{};const q=S.intelReq[f]=S
 {const o=sideEnd;sideEnd=function(f,P,ob,ok){if(ok&&ob&&ob.kind==='recon')try{intelRecord(f,ob.sector)}catch(e){}return o.apply(this,arguments)}}
 {const o=strategicTick;strategicTick=function(){const r=o.apply(this,arguments);try{scoutIntelTick()}catch(e){console.error(e)}return r}}
 // the smallest strike the model expects to win: fighters always at least half (and at least two), bombers only against a station
-function strikeSize(f,cand,tier,role,srcs,maxN){const sid=cand.st||S.outposts[cand.out].sector,D=(intelOf(f)[sid]||{}).D||[],isSt=!!cand.st;
-  for(let n=4;n<=maxN;n++){const nb=isSt?Math.floor(n/2):0,plan=[];for(let i=0;i<n;i++)plan.push(i<nb?bmbPick(f,i,role,tier,srcs):pickFighter(role));
-    const A=plan.map(c=>({side:f,cls:c,tier}));const p=D.length?lfOdds(A,D).p:1;if(p<INTEL.win)continue;
-    const need={};for(const c of plan)inv.addAll(need,loadout(role,tier,c));return haveIn(need,srcs)?plan:null}
+// the smallest strike (4..maxN ships, fighters at least half) the fitted model gives INTEL.win against what was last seen
+// there; null if none does. strikeSize also needs the stores to field it
+function strikePlan(f,cand,tier,role,srcs,maxN,minN){const sid=cand.st||S.outposts[cand.out].sector,D=(intelOf(f)[sid]||{}).D||[],isSt=!!cand.st;
+  for(let n=minN||4;n<=maxN;n++){const nb=isSt?Math.floor(n/2):0,plan=[];for(let i=0;i<n;i++)plan.push(i<nb?bmbPick(f,i,role,tier,srcs):pickFighter(role));
+    const A=plan.map(c=>({side:f,cls:c,tier}));const p=D.length?lfOdds(A,D).p:1;if(p>=INTEL.win)return plan}
   return null}
+function strikeSize(f,cand,tier,role,srcs,maxN){const plan=strikePlan(f,cand,tier,role,srcs,maxN);if(!plan)return null;
+  const need={};for(const c of plan)inv.addAll(need,loadout(role,tier,c));return haveIn(need,srcs)?plan:null}
+// campaign strikes (the powers' doctrine moves) and the Brood's surge go by the same rule (user, 1 Dec 2026): a fresh
+// look first, then the smallest group that wins; a target they can't win is dropped for another
+const INTEL_CAMP={wait:600};

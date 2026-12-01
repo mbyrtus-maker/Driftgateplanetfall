@@ -14,7 +14,7 @@ function setupOf(kind){const f={fights:'calib_fights.py',caps:'calib_caps.py',si
 function trialExpr(kind,j,k,o){const J=JSON.stringify;
   if(kind==='fights'){const[name,sa,ca,ta,sb,cb,tb,op]=j,oo=op||{};return`JSON.stringify(CAL(${J({side:sa,cls:ca,t:ta,plain:oo.plainA||0})},${J({side:sb,cls:cb,t:tb,plain:oo.plainB||0})},${o.maxt||240},${k}))`}
   if(kind==='caps'){const[name,sa,ua,sb,ub]=j;return`JSON.stringify(CAPS(${J({side:sa,units:ua})},${J({side:sb,units:ub})},${o.maxt||300},${k}))`}
-  if(kind==='siege'){const[name,att,tk,dfn,cls,tier]=j;return`JSON.stringify(SG_LIVE(${J(att)},${J(tk)},${J(dfn)},${J(cls)},${tier},${o.maxt||300}))`}
+  if(kind==='siege'){const[name,att,tk,dfn,cls,tier,op]=j;return`JSON.stringify(SG_LIVE(${J(att)},${J(tk)},${J(dfn)},${J(cls)},${tier},${o.maxt||300},${J(op||null)}))`}
   if(kind==='danger'){const[name,unit,side,sel,secs]=j;return`JSON.stringify(DG_RUN(${J(unit)},${J(side)},${J(sel)},${secs},${k}))`}}
 // the share each trial adds to (for the early stop)
 function mainShare(kind,r){if(!r)return null;if(kind==='fights')return r.aUp&&!r.bUp?1:r.bUp&&!r.aUp?0:(r.aLeft>r.bLeft?.5:0);
@@ -25,7 +25,7 @@ function aggregate(kind,j,R){const n=R.length,m=f=>Math.round(R.reduce((a,r)=>a+
   if(kind==='caps'){const has=(s,k)=>R[0][s][k]>0,win=(s,o)=>m(r=>(r[s].capsUp+r[s].fUp+r[s].merUp+r[s].merOut)>0&&(r[o].capsUp+r[o].fUp)===0?1:0);
     return{name,A_wins:win('A','B'),B_wins:win('B','A'),A_capsUp:has('A','caps')?m(r=>r.A.capsUp/r.A.caps):null,A_capHull:has('A','caps')?m(r=>r.A.capHull||0):null,B_capsUp:has('B','caps')?m(r=>r.B.capsUp/r.B.caps):null,B_capHull:has('B','caps')?m(r=>r.B.capHull||0):null,
       A_fLeft:has('A','fs')?m(r=>r.A.fUp/r.A.fs):null,B_fLeft:has('B','fs')?m(r=>r.B.fUp/r.B.fs):null,A_merSafe:has('A','mer')?m(r=>(r.A.merUp+r.A.merOut)/r.A.mer):null,secs:m(r=>r.t),n}}
-  if(kind==='siege'){const W=R.filter(r=>r.wing!=null);return{name,live_win:m(r=>r.won),live_alive:m(r=>r.alive/r.n),secs:m(r=>r.t),n,where:[...new Set(R.map(r=>r.where))].sort(),gar:m(r=>r.gar||0),sHull:m(r=>r.sh||0),capHull:R[0].capHull!=null?m(r=>r.capHull):null,lvl:[...new Set(R.map(r=>r.lvl))].sort(),wingLeft:W.length?Math.round(W.reduce((a,r)=>a+r.wing,0)/W.length*1000)/1000:null}}
+  if(kind==='siege'){const W=R.filter(r=>r.wing!=null);return{name,live_win:m(r=>r.won),live_alive:m(r=>r.alive/r.n),secs:m(r=>r.t),n,where:[...new Set(R.map(r=>r.where))].sort(),gar:m(r=>r.gar||0),sHull:m(r=>r.sh||0),capHull:R[0].capHull!=null?m(r=>r.capHull):null,lvl:[...new Set(R.map(r=>r.lvl))].sort(),D:R.find(r=>r.D0)?R.find(r=>r.D0).D0:undefined,wingLeft:W.length?Math.round(W.reduce((a,r)=>a+r.wing,0)/W.length*1000)/1000:null}}
   if(kind==='danger'){const[,unit,side,sel,secs]=j;return{name,unit,sel,secs,lost:m(r=>r.lost),n,where:[...new Set(R.map(r=>r.sid))].sort(),meanT:m(r=>r.t)}}}
 // ---------------------------------------------------------------- worker: one game, trials on request
 if(!isMainThread){const {load}=require('./nodegame.js');const {kind,tune,ts}=workerData;let g=null,gal=-1;

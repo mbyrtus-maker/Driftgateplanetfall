@@ -503,10 +503,14 @@ function campNew(f,P){let m=null;
   return m}
 // launch the strike: a strike group against the outpost or depot, or a constructor convoy, built from the faction's own stores
 function campOffensive(f,m,mn){const isSt=!!m.st,Rr=isSt?S.stations[m.st]:null,o=isSt?null:S.outposts[m.out];if(isSt?!Rr||!hostile(f,Rr.owner):!o||o.owner===f)return'gone';
-  const lvl=isSt?2:o.level,owner=isSt?Rr.owner:o.owner,bonus=Math.min(6,2*(m.boost||0)),n=clamp(4+lvl+ri(0,1)+bonus,4,11),tier=factionTier(f),force={},srcs=[campOf(f).res||(campOf(f).res={}),S.econ.fleet[f],S.econ.stock[f]],cls=[];let got=0;
-  const nb=isSt?Math.floor(n/2):0;   // fighters always at least half of a strike (user, 1 Dec 2026)
-  for(let i=0;i<n;i++){let cl=i<nb?bmbPick(f,i,'patrol',tier,srcs):pickFighter('patrol'),ld=loadout('patrol',tier,cl);if(!haveIn(ld,srcs)){cl='striker';ld=loadout('patrol',tier,cl)}if(takeFrom(ld,srcs)){inv.addAll(force,ld);cls.push(cl);got++}else break}
-  if(got<(mn||4)){inv.addAll(campOf(f).res,force);return null}
+  const owner=isSt?Rr.owner:o.owner,bonus=Math.min(6,2*(m.boost||0)),tier=factionTier(f),force={},srcs=[campOf(f).res||(campOf(f).res={}),S.econ.fleet[f],S.econ.stock[f]],cls=[];let got=0;
+  // scout first, then size by the fitted model (user, 1 Dec 2026): wait for a look (a recon order goes on the board), and
+  // drop a target no strike of up to 11 can win; pilots signed on and the reinforcement bonus come on top of the plan
+  const cand=isSt?{st:m.st}:{out:m.out};if(!intelFresh(f,m.sector)){intelWant(f,m.sector,cand);m.scoutT=m.scoutT||S.T;return S.T-m.scoutT>INTEL_CAMP.wait?'blind':'scout'}
+  const plan=strikePlan(f,cand,tier,'patrol',srcs,11);if(!plan)return'strong';
+  const n=Math.min(11+bonus,plan.length+bonus);
+  for(let i=0;i<n;i++){let cl=i<plan.length?plan[i]:pickFighter('patrol'),ld=loadout('patrol',tier,cl);if(!haveIn(ld,srcs)){cl='striker';ld=loadout('patrol',tier,cl)}if(takeFrom(ld,srcs)){inv.addAll(force,ld);cls.push(cl);got++}else break}
+  if(got<Math.max(mn||4,plan.length-(m.acc||[]).length)){inv.addAll(campOf(f).res,force);return null}
   if(isSt&&m.boost){const t=inv.take(S.econ.stock[f],'torpedo',6);if(t)inv.add(force,'torpedo',t)}
   const ev={id:S.nextId++,type:'offensive',att:f,target:isSt?null:m.out,st:isSt?m.st:undefined,stName:isSt?Rr.name:o.name,sector:m.sector,eta:S.T+70,force,n:got,tier,cls,stage:'inbound',camp:m.id};if(isSt)siegeLoads(ev,srcs);
   S.events.push(ev);announce(ev);return ev}
@@ -529,6 +533,9 @@ function campTick(){if(NET.cl||S.T<100)return;S.plans=S.plans||{};
       if(campDone(m)){campEnd(f,P,true);continue}
       m.boost=Math.max(m.boost||0,P.boost||0);const mn=Math.max(2,CAMP_MN-m.acc.length),ev=m.kind==='take'?campOffensive(f,m,mn):campBuild(f,m,mn);   // each pilot signed on stands in for a ship
       if(ev==='gone'){campEnd(f,P,campDone(m),'the target changed hands');continue}
+      if(ev==='scout'){m.brief=S.T+30;continue}
+      if(ev==='blind'){campEnd(f,P,false,'no scout report came in');continue}
+      if(ev==='strong'){campEnd(f,P,false,'the scouts judged it too strong');continue}
       if(!ev){if(++m.tries>8){campEnd(f,P,false,'the stores could not field it');continue}m.brief=S.T+30;continue}
       m.stage='active';m.evId=ev.id;m.until=S.T+600;
       if(m.acc.length){let far=0;for(const k of m.acc){const s=pSect(k);if(s)far=Math.max(far,HOP[m.sector][s])}ev.hold=S.T+Math.min(220,40*far+60)}

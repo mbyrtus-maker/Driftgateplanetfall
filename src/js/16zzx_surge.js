@@ -32,17 +32,22 @@ function surgeCraft(st,item,n){const r=ITEMS[item]&&ITEMS[item].recipe;if(!r)ret
 function surgeFit(ld,srcs,st){if(haveIn(ld,srcs))return true;for(const x in ld){let have=0;for(const s of srcs)have+=s[x]||0;if(have<ld[x])surgeCraft(st,x,(st[x]||0)+ld[x]-have)}return haveIn(ld,srcs)}
 {const o=ledger;ledger=function(){const r=o.apply(this,arguments);try{const L=r.L['Faction & Unbound stores'],v=invVec((S.surge&&S.surge.store)||{});for(const e of RAWS){L[e]+=v[e];r.tot[e]+=v[e]}}catch(e){}return r}}
 // the target: on the edge of Brood space, held by someone else, with something to take
-function surgeTarget(){const g=surgeOf(),c=[];for(const d of SECTOR_DEFS){const sid=d.id;if(broodHeld(sid)||!NEIGH[sid].some(n=>broodHeld(n)))continue;
+function surgeTargets(){const g=surgeOf(),c=[];for(const d of SECTOR_DEFS){const sid=d.id;if(broodHeld(sid)||!NEIGH[sid].some(n=>broodHeld(n)))continue;
     const R=S.stations[sid],oid=OUT_BY_SECTOR[sid],o=oid&&S.outposts[oid];let tgt=null;
     if(R&&R.kind!=='hive'&&R.owner!=='brood'&&fightsAt('brood',R.owner)&&!(R.grace>S.T))tgt={st:sid};else if(o&&o.owner!=='brood'&&o.owner!=='pirate')tgt={out:oid};if(!tgt)continue;
     if(S.events.some(e=>e.type==='offensive'&&e.stage!=='done'&&e.att==='brood'&&(tgt.st?e.st===sid:e.target===tgt.out)))continue;
     const sal=g.at[sid]||0,rich=R?invValue(storeOf(R)||{})*.05:(o?invValue(o.stock||{})*.05:0);c.push([{sid,tgt},1+sal+rich])}
-  if(!c.length)return null;c.sort((a,b)=>b[1]-a[1]);return c[0][0]}
-function surgeLaunch(){const g=surgeOf(),T=surgeTarget();if(!T)return false;const f='brood',tier=factionTier(f),role='patrol',srcs=[g.store,S.econ.fleet[f],S.econ.stock[f]].filter(Boolean);
+  if(!c.length)return null;c.sort((a,b)=>b[1]-a[1]);return c.map(x=>x[0])}
+// the surge too looks before it strikes (user, 1 Dec 2026): the richest target it has fresh intel on and can win with up to
+// SURGE.max; targets it hasn't seen get the Brood scout; none it can win and it waits
+function surgeTarget(){const L=surgeTargets();return L&&L[0]}
+function surgeLaunch(){const g=surgeOf(),L=surgeTargets()||[],f='brood',tier=factionTier(f),role='patrol',srcs=[g.store,S.econ.fleet[f],S.econ.stock[f]].filter(Boolean);let T=null,plan=null;
+  for(const x of L){if(!intelFresh(f,x.sid)){intelWant(f,x.sid,x.tgt);continue}plan=strikePlan(f,x.tgt,tier,role,srcs,SURGE.max,SURGE.min);if(plan){T=x;break}}
+  if(!T)return false;
   const isSt=!!T.tgt.st,Rr=isSt?S.stations[T.tgt.st]:null,o=isSt?null:S.outposts[T.tgt.out],lvl=isSt?(Rr.kind==='core'?4:2):o.level;
-  const base=clamp(3+lvl+1+BAL.brN,4,BRSW.max),n=clamp(Math.round(base*SURGE.k),SURGE.min,SURGE.max),nb=isSt?Math.max(4,Math.floor(n/2)):Math.max(2,Math.floor(n/3));
-  const force={},cls=[];let got=0;for(let i=0;i<n;i++){const want=i<nb?bmbPick(f,i,role,tier,srcs):pickFighter(role);let cl=want,ld=loadout(role,tier,cl);if(!surgeFit(ld,srcs,g.store)){cl='striker';ld=loadout(role,tier,cl);surgeFit(ld,srcs,g.store)}if(takeFrom(ld,srcs)){inv.addAll(force,ld);cls.push(cl);got++}else break}
-  if(got<SURGE.min){inv.addAll(g.store,force);return false}
+  const n=plan.length;
+  const force={},cls=[];let got=0;for(let i=0;i<n;i++){const want=plan[i];let cl=want,ld=loadout(role,tier,cl);if(!surgeFit(ld,srcs,g.store)){cl='striker';ld=loadout(role,tier,cl);surgeFit(ld,srcs,g.store)}if(takeFrom(ld,srcs)){inv.addAll(force,ld);cls.push(cl);got++}else break}
+  if(got<n){inv.addAll(g.store,force);return false}
   const ev={id:S.nextId++,type:'offensive',att:f,target:isSt?null:T.tgt.out,st:isSt?T.tgt.st:undefined,stName:isSt?Rr.name:o.name,sector:T.sid,eta:S.T+SURGE.warn,force,n:got,tier,cls,stage:'inbound',surge:1,trDone:1};
   S.events.push(ev);g.m=0;g.at={};g.last=S.T;g.live=ev.id;g.tev={st:ev.st,target:ev.target};
   allFeed(`☣ Brood surge: the Bloom is spilling toward ${DEF[T.sid].name}${isSt?` (${Rr.name})`:''}. ${got} Brood ships, 2 minutes.`,'bad');try{announce(ev)}catch(e){}return true}

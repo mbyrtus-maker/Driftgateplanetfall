@@ -4767,3 +4767,13 @@ None of these has been measured yet; every live result before them is out of dat
   target over for the next if it can't field that. Fighters are always at least half of a strike (offensives, campaign moves,
   hunter groups; was up to 60% bombers), bombers only against stations. (Why: 129 logged power attacks on Brood depots averaged
   4.6 ships, mostly bombers, into about 3.6 docked Brood fighters, and won 18%.)
+
+### Depots measured by level; the Brood depot its own key; every strike scouted and sized (1 Dec 2026)
+- Live depot fights at levels 1-4 with full garrison and hangar bays (tools/calib_jobs/dep_lv.json, the siege harness now
+  takes a level / garrison / bays option and records the defenders as the model sees them). A power's level-1 depot falls to
+  6 fighters and bombers every time; from level 2 it beats strikes of up to 14 outright, even with no garrison (hull ~98%
+  left). A forward depot falls at once. A Brood depot (levels 1-3) falls to 8 power ships 93-100% of the time, to 4 never.
+- The fitted model now has the depot by level and the Brood depot (bdepot) as its own key; drift 224 of 236 within tolerance.
+- Campaign strikes and the Brood surge now go by the intel rule: a fresh look first (campaign waits up to 10 min for one),
+  then the smallest winning group; a target none can win is dropped for another.
+- Destroyer point defence back to normal accuracy (4 guns kept) now torpedoes are faster.

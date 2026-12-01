@@ -1,0 +1,600 @@
+[
+[
+"power 6 (3 bombers) v depot L1 full",
+"varkesh",
+"depot",
+"*",
+[
+"striker",
+"interceptor",
+"striker",
+"bomber",
+"bomber",
+"bomber"
+],
+2,
+{
+"lvl": 1,
+"gar": "full",
+"hg": "full",
+"fwd": false
+}
+],
+[
+"power 10 (5 bombers) v depot L1 full",
+"varkesh",
+"depot",
+"*",
+[
+"striker",
+"interceptor",
+"striker",
+"interceptor",
+"striker",
+"bomber",
+"bomber",
+"bomber",
+"bomber",
+"bomber"
+],
+2,
+{
+"lvl": 1,
+"gar": "full",
+"hg": "full",
+"fwd": false
+}
+],
+[
+"power 6 (3 bombers) v depot L2 full",
+"varkesh",
+"depot",
+"*",
+[
+"striker",
+"interceptor",
+"striker",
+"bomber",
+"bomber",
+"bomber"
+],
+2,
+{
+"lvl": 2,
+"gar": "full",
+"hg": "full",
+"fwd": false
+}
+],
+[
+"power 10 (5 bombers) v depot L2 full",
+"varkesh",
+"depot",
+"*",
+[
+"striker",
+"interceptor",
+"striker",
+"interceptor",
+"striker",
+"bomber",
+"bomber",
+"bomber",
+"bomber",
+"bomber"
+],
+2,
+{
+"lvl": 2,
+"gar": "full",
+"hg": "full",
+"fwd": false
+}
+],
+[
+"power 6 (3 bombers) v depot L3 full",
+"varkesh",
+"depot",
+"*",
+[
+"striker",
+"interceptor",
+"striker",
+"bomber",
+"bomber",
+"bomber"
+],
+2,
+{
+"lvl": 3,
+"gar": "full",
+"hg": "full",
+"fwd": false
+}
+],
+[
+"power 10 (5 bombers) v depot L3 full",
+"varkesh",
+"depot",
+"*",
+[
+"striker",
+"interceptor",
+"striker",
+"interceptor",
+"striker",
+"bomber",
+"bomber",
+"bomber",
+"bomber",
+"bomber"
+],
+2,
+{
+"lvl": 3,
+"gar": "full",
+"hg": "full",
+"fwd": false
+}
+],
+[
+"power 6 (3 bombers) v depot L4 full",
+"varkesh",
+"depot",
+"*",
+[
+"striker",
+"interceptor",
+"striker",
+"bomber",
+"bomber",
+"bomber"
+],
+2,
+{
+"lvl": 4,
+"gar": "full",
+"hg": "full",
+"fwd": false
+}
+],
+[
+"power 10 (5 bombers) v depot L4 full",
+"varkesh",
+"depot",
+"*",
+[
+"striker",
+"interceptor",
+"striker",
+"interceptor",
+"striker",
+"bomber",
+"bomber",
+"bomber",
+"bomber",
+"bomber"
+],
+2,
+{
+"lvl": 4,
+"gar": "full",
+"hg": "full",
+"fwd": false
+}
+],
+[
+"power 6 (3 bombers) v depot L3 bare",
+"varkesh",
+"depot",
+"*",
+[
+"striker",
+"interceptor",
+"striker",
+"bomber",
+"bomber",
+"bomber"
+],
+2,
+{
+"lvl": 3,
+"gar": 0,
+"hg": 0,
+"fwd": false
+}
+],
+[
+"power 10 (5 bombers) v depot L3 bare",
+"varkesh",
+"depot",
+"*",
+[
+"striker",
+"interceptor",
+"striker",
+"interceptor",
+"striker",
+"bomber",
+"bomber",
+"bomber",
+"bomber",
+"bomber"
+],
+2,
+{
+"lvl": 3,
+"gar": 0,
+"hg": 0,
+"fwd": false
+}
+],
+[
+"power 6 (3 bombers) v forward depot full",
+"varkesh",
+"depot",
+"*",
+[
+"striker",
+"interceptor",
+"striker",
+"bomber",
+"bomber",
+"bomber"
+],
+2,
+{
+"gar": "full",
+"hg": "full",
+"fwd": true
+}
+],
+[
+"Brood 6 (3 bombers) v depot L1 full",
+"brood",
+"depot",
+"*",
+[
+"striker",
+"interceptor",
+"striker",
+"bomber",
+"bomber",
+"bomber"
+],
+2,
+{
+"lvl": 1,
+"gar": "full",
+"hg": "full",
+"fwd": false
+}
+],
+[
+"Brood 10 (5 bombers) v depot L1 full",
+"brood",
+"depot",
+"*",
+[
+"striker",
+"interceptor",
+"striker",
+"interceptor",
+"striker",
+"bomber",
+"bomber",
+"bomber",
+"bomber",
+"bomber"
+],
+2,
+{
+"lvl": 1,
+"gar": "full",
+"hg": "full",
+"fwd": false
+}
+],
+[
+"Brood 6 (3 bombers) v depot L2 full",
+"brood",
+"depot",
+"*",
+[
+"striker",
+"interceptor",
+"striker",
+"bomber",
+"bomber",
+"bomber"
+],
+2,
+{
+"lvl": 2,
+"gar": "full",
+"hg": "full",
+"fwd": false
+}
+],
+[
+"Brood 10 (5 bombers) v depot L2 full",
+"brood",
+"depot",
+"*",
+[
+"striker",
+"interceptor",
+"striker",
+"interceptor",
+"striker",
+"bomber",
+"bomber",
+"bomber",
+"bomber",
+"bomber"
+],
+2,
+{
+"lvl": 2,
+"gar": "full",
+"hg": "full",
+"fwd": false
+}
+],
+[
+"Brood 6 (3 bombers) v depot L3 full",
+"brood",
+"depot",
+"*",
+[
+"striker",
+"interceptor",
+"striker",
+"bomber",
+"bomber",
+"bomber"
+],
+2,
+{
+"lvl": 3,
+"gar": "full",
+"hg": "full",
+"fwd": false
+}
+],
+[
+"Brood 10 (5 bombers) v depot L3 full",
+"brood",
+"depot",
+"*",
+[
+"striker",
+"interceptor",
+"striker",
+"interceptor",
+"striker",
+"bomber",
+"bomber",
+"bomber",
+"bomber",
+"bomber"
+],
+2,
+{
+"lvl": 3,
+"gar": "full",
+"hg": "full",
+"fwd": false
+}
+],
+[
+"Brood 6 (3 bombers) v depot L4 full",
+"brood",
+"depot",
+"*",
+[
+"striker",
+"interceptor",
+"striker",
+"bomber",
+"bomber",
+"bomber"
+],
+2,
+{
+"lvl": 4,
+"gar": "full",
+"hg": "full",
+"fwd": false
+}
+],
+[
+"Brood 10 (5 bombers) v depot L4 full",
+"brood",
+"depot",
+"*",
+[
+"striker",
+"interceptor",
+"striker",
+"interceptor",
+"striker",
+"bomber",
+"bomber",
+"bomber",
+"bomber",
+"bomber"
+],
+2,
+{
+"lvl": 4,
+"gar": "full",
+"hg": "full",
+"fwd": false
+}
+],
+[
+"Brood 14 (7 bombers) v depot L4 full",
+"brood",
+"depot",
+"*",
+[
+"striker",
+"interceptor",
+"striker",
+"interceptor",
+"striker",
+"interceptor",
+"striker",
+"bomber",
+"bomber",
+"bomber",
+"bomber",
+"bomber",
+"bomber",
+"bomber"
+],
+2,
+{
+"lvl": 4,
+"gar": "full",
+"hg": "full",
+"fwd": false
+}
+],
+[
+"power 4 (2 bombers) v Brood depot L1 full",
+"varkesh",
+"depot",
+"brood",
+[
+"striker",
+"interceptor",
+"bomber",
+"bomber"
+],
+2,
+{
+"lvl": 1,
+"gar": "full"
+}
+],
+[
+"power 8 (4 bombers) v Brood depot L1 full",
+"varkesh",
+"depot",
+"brood",
+[
+"striker",
+"interceptor",
+"striker",
+"interceptor",
+"bomber",
+"bomber",
+"bomber",
+"bomber"
+],
+2,
+{
+"lvl": 1,
+"gar": "full"
+}
+],
+[
+"power 4 (2 bombers) v Brood depot L2 full",
+"varkesh",
+"depot",
+"brood",
+[
+"striker",
+"interceptor",
+"bomber",
+"bomber"
+],
+2,
+{
+"lvl": 2,
+"gar": "full"
+}
+],
+[
+"power 8 (4 bombers) v Brood depot L2 full",
+"varkesh",
+"depot",
+"brood",
+[
+"striker",
+"interceptor",
+"striker",
+"interceptor",
+"bomber",
+"bomber",
+"bomber",
+"bomber"
+],
+2,
+{
+"lvl": 2,
+"gar": "full"
+}
+],
+[
+"power 4 (2 bombers) v Brood depot L3 full",
+"varkesh",
+"depot",
+"brood",
+[
+"striker",
+"interceptor",
+"bomber",
+"bomber"
+],
+2,
+{
+"lvl": 3,
+"gar": "full"
+}
+],
+[
+"power 8 (4 bombers) v Brood depot L3 full",
+"varkesh",
+"depot",
+"brood",
+[
+"striker",
+"interceptor",
+"striker",
+"interceptor",
+"bomber",
+"bomber",
+"bomber",
+"bomber"
+],
+2,
+{
+"lvl": 3,
+"gar": "full"
+}
+],
+[
+"Unbound 6 (3 bombers) v depot L2 full",
+"pirate",
+"depot",
+"*",
+[
+"striker",
+"interceptor",
+"striker",
+"bomber",
+"bomber",
+"bomber"
+],
+2,
+{
+"lvl": 2,
+"gar": "full",
+"hg": "full",
+"fwd": false
+}
+]
+]

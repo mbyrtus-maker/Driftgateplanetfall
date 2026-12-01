@@ -5,7 +5,7 @@
 // line ship brought back (internal class 'frigate', shown as "destroyer"), with the approved models (Peregrine, Ironclad, Prism;
 // the Brood's Gullet) and a charged main gun: it charges, and while it charges its shields are down. Two assault ships.
 // The Unbound's carrier becomes the Ravager (approved model) and gains a charged main gun of its own; they build no sloops.
-const DST={hull:4200,shield:2000,pd:4,pdJit:1.25,   /* (user, 30 Nov 2026) 4 point-defence guns against the other capitals' 6, and a little less accurate (25% wider spread), so bombers get through */ assault:2,cap:2,   /* (user, 29 Nov 2026) two destroyers per side, was one */ costK:1.5,timeK:1.5,seal:2,lvl:4,range:2600,
+const DST={hull:4200,shield:2000,pd:4,pdJit:1,   /* (user, 30 Nov 2026) 4 point-defence guns against the other capitals' 6; (user, 1 Dec 2026) accuracy back to normal now torpedoes are faster (was 1.25, a 25% wider spread) */ assault:2,cap:2,   /* (user, 29 Nov 2026) two destroyers per side, was one */ costK:1.5,timeK:1.5,seal:2,lvl:4,range:2600,
   gun:{charge:3,dmg:600,cd:6},   /* (user, 1 Dec 2026) slower main cannon, was cd 4 */ maw:{charge:4,dmg:900,cd:7,len:2600,w:50},rav:{charge:3,dmg:500,cd:6},
   names:['Resolute','Tempest','Sentinel','Vindicator','Retribution','Thunderer','Valiant','Relentless','Indomitable','Reckoning'],
   mdl:{halcyon:'dz_peregrine',varkesh:'dz_ironclad',ostrova:'dz_prism',pirate:'dz_ravager'},

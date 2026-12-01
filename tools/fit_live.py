@@ -18,6 +18,10 @@ def parse_cap_units(side,units):
     else:
       k,c,t=u.split(':');U.append({'side':side,'cls':c,'tier':int(t),'raid':k=='r'})
   return U,mer
+def bd(D):
+  # a depot whose docked garrison is the Brood's is a Brood depot (bdepot)
+  if D and D[0].get('st')=='depot' and any(u.get('side')=='brood' for u in D[1:]):D=[dict(D[0],st='bdepot')]+D[1:]
+  return D
 def assemble(d):
   out={'fights':[],'caps':[],'sieges':[],'danger':[],'note':'means of live fights (worldUpdate), 30 Nov 2026; see the combat design doc'}
   def load(p):
@@ -36,7 +40,7 @@ def assemble(d):
       j=J[r['name']];A,ma=parse_cap_units(j[1],j[2]);B,mb=parse_cap_units(j[3],j[4])
       nm=r['name']+(' (A/B run)' if jf=='subab.json' else '')
       out['caps'].append({'name':nm,'A':A,'merA':ma,'B':B,'n':r.get('n',30),**{k:r.get(k) for k in ['A_wins','B_wins','A_capsUp','A_capHull','B_capsUp','B_capHull','A_fLeft','B_fLeft','A_merSafe','secs']}})
-  for jf,of in [('sg4.json','sg4_out.json'),('sg5.json','sg5_out.json')]:
+  for jf,of in [('sg4.json','sg4_out.json'),('sg5.json','sg5_out.json'),('dep_lv.json','dep_lv_out.json')]:
     J={j[0]:j for j in load(jf)}
     for r in load(of):
       j=J[r['name']];att,kind,dfn,cls,tier=j[1:6]
@@ -44,7 +48,7 @@ def assemble(d):
       for c in cls:
         if c in ('escort','carrier','destroyer'):A.append({'cap':'frigate' if c=='destroyer' else c,'side':att})
         else:A.append({'side':att,'cls':c,'tier':tier})
-      out['sieges'].append({'name':r['name'],'A':A,'kind':kind,'lvl':r.get('lvl'),'gar':r.get('gar',0),**{k:r.get(k) for k in ['live_win','live_alive','secs','n','sHull','capHull','wingLeft']}})
+      out['sieges'].append({'name':r['name'],'A':A,'kind':kind,'lvl':r.get('lvl'),'gar':r.get('gar',0),**({'D':bd([u for u in r['D'] if 'cap' not in u])} if r.get('D') else {}),**{k:r.get(k) for k in ['live_win','live_alive','secs','n','sHull','capHull','wingLeft']}})
   for r in load('dg1_out.json'):out['danger'].append(r)
   json.dump(out,open(DATA,'w'),indent=1);print('assembled',{k:len(v) for k,v in out.items() if isinstance(v,list)})
 # ---------------------------------------------------------------- the model (mirror of 04b_livefit.js)
@@ -125,15 +129,18 @@ def fit_pairs(D,LF):
 def fit_stations(D,LF):
   rows=[r for r in D['sieges'] if not any('cap' in u for u in r['A']) and r.get('n')]
   if not rows:return LF
-  kinds=sorted(set((r['kind'],tuple(r['lvl'] or [1])) for r in rows))
+  # a row measured with its defenders recorded (D: the station as the model sees it, its docked garrison and hangar
+  # fighters, 1 Dec 2026) fits the station's own level; older rows go by the level the harness reported
   keys=[]
-  for k,l in kinds:
+  for r in rows:
+    if r.get('D'):u=r['D'][0];keys.append((u['st'],(u.get('lvl') or 1) if u['st'] in ('outpost','depot','bdepot') else None));continue
+    k=r['kind']
     if k in ('outpost','depot'):
-      for lv in l:keys.append((k,lv or 1))
+      for lv in (r['lvl'] or [1]):keys.append((k,lv or 1))
     else:keys.append((k,None))
   keys=sorted(set(keys),key=str);hc=['bomber']
   def put(x):
-    L=json.loads(json.dumps(LF))
+    L=json.loads(json.dumps(LF));L['st'].setdefault('bdepot',[0,16,16,16,16])
     for i,(k,lv) in enumerate(keys):
       v=ex(x[i])
       if lv is None:L['st'][k]=v
@@ -143,6 +150,7 @@ def fit_stations(D,LF):
     for c in ('striker','interceptor','heavy'):L['h'][c]=ex(x[len(keys)+1])
     return L
   def dfn(r):
+    if r.get('D'):return r['D']
     lv=(r['lvl'] or [1]);lv=lv[0] if lv else 1
     st={'st':r['kind'],'lvl':lv or 1};g=int(round(r.get('gar') or 0))
     return [st]+[{'side':'plain','cls':'striker','tier':2}]*g
@@ -153,17 +161,18 @@ def fit_stations(D,LF):
     return s
   x0=[]
   for k,lv in keys:
-    v=LF['st'][k];x0.append(math.log(v[lv] if lv is not None else v))
+    v=LF['st'].get(k,[0,16,16,16,16]);x0.append(math.log(v[lv] if lv is not None else v))
   x0+=[0.,0.];r=minimize(obj,np.array(x0),method='Nelder-Mead',options={'maxiter':40000,'maxfev':40000,'adaptive':True})
   L=put(r.x)
   # levels never measured live take the nearest measured level's value (no evidence that they differ); a forward depot
   # was never measured: it takes a level-1 depot's
   meas={(k,lv) for k,lv in keys}
-  for k in ('outpost','depot'):
+  L['st'].setdefault('bdepot',[0,16,16,16,16])
+  for k in ('outpost','depot','bdepot'):
     got=[lv for kk,lv in meas if kk==k]
     for lv in range(1,len(L['st'][k])):
       if lv not in got and got:L['st'][k][lv]=L['st'][k][min(got,key=lambda g:abs(g-lv))]
-  L['st']['fwd']=L['st']['depot'][1]
+  if ('fwd',None) not in meas:L['st']['fwd']=L['st']['depot'][1]
   print('stations: objective %.1f over %d rows, keys %s'%(r.fun,len(rows),keys));return L
 def fit_caps(D,LF):
   rows=[c for c in D['caps'] if any('cap' in u for u in c['A']) and not any('cap' in u for u in c['B']) and not c['merA']]
@@ -203,7 +212,8 @@ def fit_stc(D,LF):
   for s0 in (2.,3.,4.):
     q=minimize(obj,np.array([s0]*len(kinds)+[0.]*len(ck)),method='Nelder-Mead',options={'maxiter':40000,'maxfev':40000,'adaptive':True})
     if r is None or q.fun<r.fun:r=q
-  L=put(r.x);print('stations v capitals: objective %.1f over %d rows'%(r.fun,len(rows)),{k:round(v,2) for k,v in L['stc'].items()},{k:round(v,2) for k,v in L['ch'].items()});return L
+  L=put(r.x);L['stc']['bdepot']=L['stc'].get('depot',1)   # no capital ship was measured against a Brood depot
+  print('stations v capitals: objective %.1f over %d rows'%(r.fun,len(rows)),{k:round(v,2) for k,v in L['stc'].items()},{k:round(v,2) for k,v in L['ch'].items()});return L
 def capkey(u):return 'brood' if u['side']=='brood' and u['cap']=='carrier' else u['cap']
 def fit_rates(D,LF):
   L=json.loads(json.dumps(LF));acc={}
