@@ -4716,7 +4716,8 @@ to them overnight, then a galaxy run for winner shares. Live fights only; levers
   Lancebreaker follows) stays 1; stations', outposts' and works' torpedo damage unchanged.
 - Destroyers: 4 point-defence guns (others 6), 25% wider spread (user). Escorts: 70% hull, PD shot x0.85.
 - Carriers: wing bombers carry 3 torpedoes and, on a hunt, go for hostile capitals first; a carrier closes on a hostile
-  capital within 6 km (it sat out of range, so carrier v carrier never resolved). Carriers have no lance (BAL3.lance unused).
+  capital within 6 km (reverted 1 Dec 2026, user: carriers are distance fighters and should not close; their wings do the
+  fighting). Carriers have no lance (BAL3.lance unused).
 - Part grades: one kit at every grade (the tier-1 kit's missing missile made a grade worth 78-85%); MK_LV .07/.15/.28/.41.
 - Bombers' guns x0.35, Heavy Bombers' x0.3 (no better than a Light Fighter against fighters).
 - Perks: weakness 3% (user: shrink the weakness first), strength Halcyon 25%, Varkesh 20%, Ostrova 12%. Declared factions

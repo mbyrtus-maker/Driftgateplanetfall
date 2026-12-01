@@ -164,8 +164,7 @@ function frigateThink(e,dt){const t=e.tok;if(!t||!S.frigates.includes(t)){e.role
   else{t.spin=null;e.charging=0}
   let T=null;
   if(C&&C.lanceMode==='target'&&C.tgt){const g=C.tgt;if(g.type==='works'?W.works.includes(g):g.type==='station'?W.stationEnt===g:g.type==='outpost'?(W.outpostEnt===g&&!g.o.breached):(g.alive&&W.ents.includes(g)))T=g;else C.tgt=null}
-  // (30 Nov 2026) a carrier closes on a hostile capital anywhere within 6 km; it used to sit out of range and its wing idle
-  if(!T&&(!C||C.lanceMode==='auto')){const SE=W.stationEnt;if(SE&&hostile(e.side,SE.fac))T=SE;if(W.works&&W.works.length){const wt=wkPickFor(e,!!T,C?.35:.5);if(wt)T=wt}let bd=e.cls==='carrier'?6000:2600;for(const o of W.ents)if(o.role==='frigate'&&o.alive&&o!==e&&hostE(e.side,o)){const d=d3(o,e);if(d<bd){bd=d;T=o}}if(!T){const OE=W.outpostEnt;if(OE&&OE.o.owner&&hostile(e.side,OE.o.owner)&&!OE.o.breached&&d3(OE,e)<2600)T=OE}}
+  if(!T&&(!C||C.lanceMode==='auto')){const SE=W.stationEnt;if(SE&&hostile(e.side,SE.fac))T=SE;if(W.works&&W.works.length){const wt=wkPickFor(e,!!T,C?.35:.5);if(wt)T=wt}let bd=2600;for(const o of W.ents)if(o.role==='frigate'&&o.alive&&o!==e&&hostE(e.side,o)){const d=d3(o,e);if(d<bd){bd=d;T=o}}if(!T){const OE=W.outpostEnt;if(OE&&OE.o.owner&&hostile(e.side,OE.o.owner)&&!OE.o.breached&&d3(OE,e)<2600)T=OE}}
   if(!T&&e.cls==='escort'&&(!C||C.lanceMode==='auto')){let bd=TORP_RANGE*.8;for(const o of W.ents)if(o.type==='ship'&&o.alive&&hostE(e.side,o)&&(o.cls==='bomber'||o.cls==='gunboat'||o.cls==='heavy')&&!mHid(o,e)&&!(o.isPlayer&&(S.player.docked||W.dead))){const d=d3(o,e);if(d<bd){bd=d;T=o}}}
   e.lanceT=T;
   if(C&&C.helm==='manual'){const mi=C.man&&performance.now()-C.man.at<800?C.man:{y:0,p:0},m=C.throttle*Math.min(1.6,pmul(t,'eng'));qRot(e.q,0,0,1,_f);qRot(e.q,1,0,0,_r);qRot(e.q,0,1,0,_u);
