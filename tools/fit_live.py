@@ -30,11 +30,12 @@ def assemble(d):
       A=[unit_f(j[1],c,j[3],o.get('plainA','')) for c in j[2]];B=[unit_f(j[4],c,j[6],o.get('plainB','')) for c in j[5]]
       n=400 if 'sides' in jf else 150
       out['fights'].append({'name':r['name'],'A':A,'B':B,'n':n,'pA':r['live_pA'],'lossA':r['lossA'],'lossB':r['lossB'],'secs':r['secs']})
-  for jf,of in [('cap1.json','cap1_out.json'),('cap2.json','cap2_out.json')]:
+  for jf,of in [('cap1.json','cap1_out.json'),('cap2.json','cap2_out.json'),('subab.json','subab_on.json')]:
     J={j[0]:j for j in load(jf)}
     for r in load(of):
       j=J[r['name']];A,ma=parse_cap_units(j[1],j[2]);B,mb=parse_cap_units(j[3],j[4])
-      out['caps'].append({'name':r['name'],'A':A,'merA':ma,'B':B,'n':r.get('n',30),**{k:r.get(k) for k in ['A_wins','B_wins','A_capsUp','A_capHull','B_capsUp','B_capHull','A_fLeft','B_fLeft','A_merSafe','secs']}})
+      nm=r['name']+(' (A/B run)' if jf=='subab.json' else '')
+      out['caps'].append({'name':nm,'A':A,'merA':ma,'B':B,'n':r.get('n',30),**{k:r.get(k) for k in ['A_wins','B_wins','A_capsUp','A_capHull','B_capsUp','B_capHull','A_fLeft','B_fLeft','A_merSafe','secs']}})
   for jf,of in [('sg4.json','sg4_out.json'),('sg5.json','sg5_out.json')]:
     J={j[0]:j for j in load(jf)}
     for r in load(of):

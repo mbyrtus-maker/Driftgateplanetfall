@@ -1,0 +1,1 @@
+(()=>{const so=subOpen;subOpen=function(E){return window._noSub?false:so(E)};const f0=fight;fight=function(e,t,dt){if(e&&e.npc&&!isBmb(e.cls)&&e.role!=='frigate'){window._noSub=1;try{return f0.apply(this,arguments)}finally{window._noSub=0}}return f0.apply(this,arguments)};return 'subsystem targeting off'})()

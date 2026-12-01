@@ -10,7 +10,7 @@ const D=JSON.parse(fs.readFileSync(path.join(__dirname,'live_combat_data.json'),
 const stub='const sideNorm=x=>x,DEF={},NEIGH={},OUT_BY_SECTOR={},S={},isEsc=t=>t.cls==="escort",isCar=t=>t.cls==="carrier",factionTier=()=>2;';
 const M=new Function(stub+src+';return{LF,lfE,lfN,lfP,lfLw,lfOdds,lfVal};')();
 const {LF,lfE,lfOdds}=M;
-const se=(p,n)=>Math.sqrt(Math.max(p*(1-p),.0025)/Math.max(1,n));
+const se=(p,n)=>{n=Math.max(1,n);const q=Math.min(Math.max(p,1/(n+1)),1-1/(n+1));return Math.sqrt(q*(1-q)/n)};   // a 30-of-30 result is not certainty
 let bad=0,rows=0;const out=[];
 function chk(kind,name,live,model,tol){rows++;const ok=Math.abs(live-model)<=tol;if(!ok)bad++;out.push(`${ok?'  ok ':'DRIFT'} ${kind.padEnd(8)} ${name.padEnd(46).slice(0,46)} live ${live.toFixed(2)}  model ${model.toFixed(2)}  (±${tol.toFixed(2)})`)}
 const capU=u=>u.cap?{cap:u.cap,side:u.side}:u;
