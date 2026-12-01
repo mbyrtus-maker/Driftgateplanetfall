@@ -248,6 +248,8 @@ function planBuild(f){if(FACTIONS[f]&&campBusy(f))return;const terr=territory(f)
     const w=f==='brood'?(d.kind==='deep'?3:d.kind==='contested'?2:d.kind==='core'?0:1):d.home===f?12:d.kind==='deep'?3:d.kind==='contested'?1.4:d.kind==='hub'?1:.4;if(w>0)c.push([d.id,w])}
   if(!c.length)return;const st=S.econ.stock[f],fl=S.econ.fleet[f],srcs=[fl,st],CL=f==='brood'?BROOD_SEED:CONSTR_LD;const DC=f==='brood'?DEPOT_COST:FWD_COST;if(!haveIn(DC,[st])||!haveIn(CL,srcs))return;if(f!=='brood'&&!S.yards[f]&&(st.frame||0)-DC.frame<YARD_COST.frame)return;
   const sid=wpickArr(c),force={};takeFrom(DC,[st]);inv.addAll(force,DC);takeFrom(CL,srcs);inv.addAll(force,CL);
+  // (user, 1 Dec 2026) a power's new depot goes in with a level-1 fighter hangar: the party carries its materials when the stores have them
+  if(f!=='brood'&&haveIn(DEV.hangar[0],[st])){takeFrom(DEV.hangar[0],[st]);inv.addAll(force,DEV.hangar[0])}
   // (user, 1 Dec 2026) good fighter escorts: four, heavier (was three patrol picks)
   const tier=factionTier(f),cls=[];for(let i=0;i<4;i++){const cl=wpick({striker:2,heavy:2,interceptor:1}),ld=loadout('patrol',tier,cl);if(takeFrom(ld,srcs)){inv.addAll(force,ld);cls.push(cl)}}
   if(f==='brood'&&cls.length<SEED_GUARDS){inv.addAll(st,force);return}   // a Seeder never flies unguarded: everything goes back to stores until two guards can be kitted
@@ -267,7 +269,7 @@ function buildTick(ev,T){const lw=liveIn(ev.sector),live=!!lw;if(lw&&W!==lw)retu
   if(Math.random()<buildRisk(ev.sector,ev.att)){const s=S.sectors[ev.sector];toDebris(s,{frame:inv.take(ev.force,'frame',ev.force.frame||0)});const CL=ev.att==='brood'?BROOD_SEED:CONSTR_LD;if(haveIn(CL,[ev.force])){takeFrom(CL,[ev.force]);toDebris(s,{...CL})}loseInv(ev.force,LF.ll,s);
     if(ev.att===S.player.sworn||covered(ev.sector))feed(`${ev.att==='brood'?'A Brood Seeder':sideAdj(ev.att)+' constructors'} were driven off in ${DEF[ev.sector].name}.`,ev.att==='brood'?'good':'news');finishBuild(ev);return}
   completeBuild(ev,ev.force)}
-function completeBuild(ev,src){const f=ev.att,DC=f==='brood'?DEPOT_COST:FWD_COST;if(!haveIn(DC,[src])){finishBuild(ev);return}takeFrom(DC,[src]);const Rr=makeStation(ev.sector,f,'depot',ev.site,{...DC});if(f!=='brood'){Rr.fwd=1;applyDev(Rr)}
+function completeBuild(ev,src){const f=ev.att,DC=f==='brood'?DEPOT_COST:FWD_COST;if(!haveIn(DC,[src])){finishBuild(ev);return}takeFrom(DC,[src]);const Rr=makeStation(ev.sector,f,'depot',ev.site,{...DC});if(f!=='brood'){Rr.fwd=1;const H=DEV.hangar[0];if(haveIn(H,[src])){takeFrom(H,[src]);inv.addAll(Rr.fort,H);devOf(Rr).hangar=1;if(Rr.wk&&Rr.wk.hangar!==undefined)Rr.wk.hangar+=WK_HP.hangar}applyDev(Rr)}
   if(f===S.player.sworn||covered(ev.sector))feed(f==='brood'?`⚠ A Bloom Node has taken root in ${DEF[ev.sector].name}.`:`${Rr.name} is online.`,f==='brood'?'bad':f===S.player.sworn?'good':'news');
   if(WORLDS[ev.sector])inW(WORLDS[ev.sector],()=>{W.scaffold=null;addStationEnt(Rr);fxBoom(Rr,180,sideCol(f))});finishBuild(ev)}
 function finishBuild(ev){ev.stage='done';prwHome(ev.att,ev.sector,ev.force);ev.force={}}

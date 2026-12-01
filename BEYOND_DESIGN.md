@@ -4750,3 +4750,9 @@ None of these has been measured yet; every live result before them is out of dat
   shipping lanes at random, which the user doesn't want unless lairs fail). Each lair now tries for its own raid (1% a check)
   or prowl (2%), and each raises the Unbound's cap on parties out at once by 2. Bombers keep striking depots (half of every
   offensive on a station, depots included).
+- (1 Dec 2026, user) Torpedoes 15% faster (speed 506, was 440; acceleration with it). The powers keep the Brood in check:
+  once the Brood holds 8 systems, or more than the planning power, Brood targets weigh x4 in its offensive picks and other
+  powers' x0.4 (BROOD_CHECK, 04_strategy.js). A power's new depot goes in with a level-1 fighter hangar; the construction
+  party carries the hangar's materials (DEV.hangar[0]) when the stores have them, and they go into the depot's fort.
+  (Galaxy logs before this: the Brood built 15 and razed 14 power depots a galaxy; each power razed under 2 Brood stations
+  while capturing 5-7 depots from the other powers.)

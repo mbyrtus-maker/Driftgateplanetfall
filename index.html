@@ -1410,14 +1410,14 @@ function shipStatsBase(fac,cls,T){
 const SHOT_SPD=1150,SHOT_TTL=.9,SHOT_RANGE=SHOT_SPD*SHOT_TTL*.9;
 const LASER_ROF=10,LASER_RANGE=820;
 const MISSILE_SPD=780,MISSILE_RANGE=2400,LOCK_CONE=.24;
-const TORP_SPD=440,TORP_RANGE=2700;
+const TORP_SPD=506,TORP_RANGE=2700;   /* (user, 1 Dec 2026) a little faster: +15% (was 440) */
 // torpedo damage (user, 30 Nov 2026): TORP_K scales every torpedo (the Lancebreaker's beam with it); TORP_VS is the extra
 // against each capital class, tuned live so a group of 4 fighters + 4 bombers kills an escort 60%, a destroyer 40% and a
 // carrier 20% of the time. Stations, outposts and works divide TORP_K back out: their torpedo damage is unchanged.
 let TORP_K=1;const TORP_VS={escort:45,frigate:3,carrier:11};   /* tuned live 30 Nov 2026 (was escort 5, destroyer 4, carrier 4) */
 const missileDmg=t=>80*MSL_K*(1+.2*mkL(t)),torpDmg=t=>160*TORP_K*(1+.2*(t-1)),swarmDmg=t=>24*SWARM_K*(1+.2*mkL(t)),SWARM_N=8,BARE_MUL=1.8,TORP_STATION=5,
   SPEED_K=.75, // every ship and missile flies at three quarters of the original pace (missiles keep their range)
-  MK={missile:{spd:780*SPEED_K,acc:520*SPEED_K,turn:3,ttl:8/SPEED_K,k:1},torpedo:{spd:440*SPEED_K,acc:220*SPEED_K,turn:1.25,ttl:13/SPEED_K,k:2.2},swarm:{spd:950*SPEED_K,acc:700*SPEED_K,turn:4.6,ttl:5/SPEED_K,k:.6}},lockTime=(t,torp)=>(torp?2.6:1.5)*(1-.07*(t-1));
+  MK={missile:{spd:780*SPEED_K,acc:520*SPEED_K,turn:3,ttl:8/SPEED_K,k:1},torpedo:{spd:TORP_SPD*SPEED_K,acc:253*SPEED_K,turn:1.25,ttl:13/SPEED_K,k:2.2},swarm:{spd:950*SPEED_K,acc:700*SPEED_K,turn:4.6,ttl:5/SPEED_K,k:.6}},lockTime=(t,torp)=>(torp?2.6:1.5)*(1-.07*(t-1));
 const rackItem=cls=>CLASSES[cls].torp?'torpedo':'missile';
 const rackCapC=(cls,t)=>CLASSES[cls].torp?2+t:Math.round((4+2*(t-1))*CLASSES[cls].rack);
 // missiles, torpedoes and swarm pods are magazines now: a hull carries a set number of shots, and once the magazine
@@ -2606,6 +2606,7 @@ function mineSkip(f){const st=FAC_IDS.includes(f)&&S.econ.stock[f];if(!st)return
 // targets near the Wrack, 1.2x next door down to 0.5x at the galaxy's edge; and a player's Depot weighs 0.5 like a power's
 // (it was 1.4, from Driftgate 1, where the player ran a faction)
 function pirNear(sec){const h=(HOP.wr&&HOP.wr[sec]!=null)?HOP.wr[sec]:9;return Math.max(.5,1.2-.1*h)}
+const BROOD_CHECK={n:8,up:4,down:.4};
 function planOffensive(f){if(FACTIONS[f]&&f!=='brood'&&campBusy(f)){S.ai[f].next=S.T+rnd(30,50);return}
   const terr=territory(f),busy=new Set(S.events.filter(e=>e.type==='offensive'&&e.stage!=='done'&&e.att===f).map(e=>e.st?'st:'+e.st:e.target)),c=[],pf=S.player.sworn;
   const adjOf=sec=>terr.has(sec)||NEIGH[sec].some(n=>terr.has(n)),hopTo=sec=>{let m=9;for(const t of terr)m=Math.min(m,HOP[t][sec]);return m},bw=sec=>{const h=hopTo(sec);return h<=1?1.6:h===2?1.1:h===3?.7:.4};
@@ -2625,6 +2626,9 @@ function planOffensive(f){if(FACTIONS[f]&&f!=='brood'&&campBusy(f)){S.ai[f].next
     else if(f===C.lead){for(const x of c){const sec=x[0].st||S.outposts[x[0].out].sector;if(!adjOf(sec))x[1]*=.15}S.ai[f].next+=35}
     for(let i=c.length-1;i>=0;i--)if(c[i][1]<=0)c.splice(i,1)}}
   {const F=S.ai[f]&&S.ai[f].focus;if(F&&S.T<F.until)for(const x of c){const ow=sideNorm(x[0].st?S.stations[x[0].st].owner:S.outposts[x[0].out].owner);if(ow===F.on)x[1]*=3}}
+  // (user, 1 Dec 2026) the powers keep the Brood in check: once it holds BROOD_CHECK.n systems, or more than this power does,
+  // Brood targets weigh BROOD_CHECK.up and the other powers' BROOD_CHECK.down
+  if(FACTIONS[f]&&f!=='brood'){const cc=controlCounts(),b=cc.brood||0;if(b>=BROOD_CHECK.n||b>(cc[f]||0))for(const x of c){const ow=sideNorm(x[0].st?S.stations[x[0].st].owner:S.outposts[x[0].out].owner);x[1]*=ow==='brood'?BROOD_CHECK.up:BROOD_CHECK.down}}
   if(!c.length)return;if(FACTIONS[f]&&f!=='brood'){const see=covOf(f);for(const x of c){const sec=x[0].st||S.outposts[x[0].out].sector;if(see.has(sec))x[1]*=1.4}}
   const pk=wpickArr(c),isSt=!!pk.st,Rr=isSt?S.stations[pk.st]:null,o=isSt?null:S.outposts[pk.out];
   const lvl=isSt?(Rr.kind==='core'?4:2):o.level,sector=isSt?pk.st:o.sector,owner=isSt?Rr.owner:o.owner,name=isSt?Rr.name:o.name;
@@ -3898,6 +3902,8 @@ function planBuild(f){if(FACTIONS[f]&&campBusy(f))return;const terr=territory(f)
     const w=f==='brood'?(d.kind==='deep'?3:d.kind==='contested'?2:d.kind==='core'?0:1):d.home===f?12:d.kind==='deep'?3:d.kind==='contested'?1.4:d.kind==='hub'?1:.4;if(w>0)c.push([d.id,w])}
   if(!c.length)return;const st=S.econ.stock[f],fl=S.econ.fleet[f],srcs=[fl,st],CL=f==='brood'?BROOD_SEED:CONSTR_LD;const DC=f==='brood'?DEPOT_COST:FWD_COST;if(!haveIn(DC,[st])||!haveIn(CL,srcs))return;if(f!=='brood'&&!S.yards[f]&&(st.frame||0)-DC.frame<YARD_COST.frame)return;
   const sid=wpickArr(c),force={};takeFrom(DC,[st]);inv.addAll(force,DC);takeFrom(CL,srcs);inv.addAll(force,CL);
+  // (user, 1 Dec 2026) a power's new depot goes in with a level-1 fighter hangar: the party carries its materials when the stores have them
+  if(f!=='brood'&&haveIn(DEV.hangar[0],[st])){takeFrom(DEV.hangar[0],[st]);inv.addAll(force,DEV.hangar[0])}
   // (user, 1 Dec 2026) good fighter escorts: four, heavier (was three patrol picks)
   const tier=factionTier(f),cls=[];for(let i=0;i<4;i++){const cl=wpick({striker:2,heavy:2,interceptor:1}),ld=loadout('patrol',tier,cl);if(takeFrom(ld,srcs)){inv.addAll(force,ld);cls.push(cl)}}
   if(f==='brood'&&cls.length<SEED_GUARDS){inv.addAll(st,force);return}   // a Seeder never flies unguarded: everything goes back to stores until two guards can be kitted
@@ -3917,7 +3923,7 @@ function buildTick(ev,T){const lw=liveIn(ev.sector),live=!!lw;if(lw&&W!==lw)retu
   if(Math.random()<buildRisk(ev.sector,ev.att)){const s=S.sectors[ev.sector];toDebris(s,{frame:inv.take(ev.force,'frame',ev.force.frame||0)});const CL=ev.att==='brood'?BROOD_SEED:CONSTR_LD;if(haveIn(CL,[ev.force])){takeFrom(CL,[ev.force]);toDebris(s,{...CL})}loseInv(ev.force,LF.ll,s);
     if(ev.att===S.player.sworn||covered(ev.sector))feed(`${ev.att==='brood'?'A Brood Seeder':sideAdj(ev.att)+' constructors'} were driven off in ${DEF[ev.sector].name}.`,ev.att==='brood'?'good':'news');finishBuild(ev);return}
   completeBuild(ev,ev.force)}
-function completeBuild(ev,src){const f=ev.att,DC=f==='brood'?DEPOT_COST:FWD_COST;if(!haveIn(DC,[src])){finishBuild(ev);return}takeFrom(DC,[src]);const Rr=makeStation(ev.sector,f,'depot',ev.site,{...DC});if(f!=='brood'){Rr.fwd=1;applyDev(Rr)}
+function completeBuild(ev,src){const f=ev.att,DC=f==='brood'?DEPOT_COST:FWD_COST;if(!haveIn(DC,[src])){finishBuild(ev);return}takeFrom(DC,[src]);const Rr=makeStation(ev.sector,f,'depot',ev.site,{...DC});if(f!=='brood'){Rr.fwd=1;const H=DEV.hangar[0];if(haveIn(H,[src])){takeFrom(H,[src]);inv.addAll(Rr.fort,H);devOf(Rr).hangar=1;if(Rr.wk&&Rr.wk.hangar!==undefined)Rr.wk.hangar+=WK_HP.hangar}applyDev(Rr)}
   if(f===S.player.sworn||covered(ev.sector))feed(f==='brood'?`⚠ A Bloom Node has taken root in ${DEF[ev.sector].name}.`:`${Rr.name} is online.`,f==='brood'?'bad':f===S.player.sworn?'good':'news');
   if(WORLDS[ev.sector])inW(WORLDS[ev.sector],()=>{W.scaffold=null;addStationEnt(Rr);fxBoom(Rr,180,sideCol(f))});finishBuild(ev)}
 function finishBuild(ev){ev.stage='done';prwHome(ev.att,ev.sector,ev.force);ev.force={}}

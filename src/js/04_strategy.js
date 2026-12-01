@@ -381,6 +381,7 @@ function mineSkip(f){const st=FAC_IDS.includes(f)&&S.econ.stock[f];if(!st)return
 // targets near the Wrack, 1.2x next door down to 0.5x at the galaxy's edge; and a player's Depot weighs 0.5 like a power's
 // (it was 1.4, from Driftgate 1, where the player ran a faction)
 function pirNear(sec){const h=(HOP.wr&&HOP.wr[sec]!=null)?HOP.wr[sec]:9;return Math.max(.5,1.2-.1*h)}
+const BROOD_CHECK={n:8,up:4,down:.4};
 function planOffensive(f){if(FACTIONS[f]&&f!=='brood'&&campBusy(f)){S.ai[f].next=S.T+rnd(30,50);return}
   const terr=territory(f),busy=new Set(S.events.filter(e=>e.type==='offensive'&&e.stage!=='done'&&e.att===f).map(e=>e.st?'st:'+e.st:e.target)),c=[],pf=S.player.sworn;
   const adjOf=sec=>terr.has(sec)||NEIGH[sec].some(n=>terr.has(n)),hopTo=sec=>{let m=9;for(const t of terr)m=Math.min(m,HOP[t][sec]);return m},bw=sec=>{const h=hopTo(sec);return h<=1?1.6:h===2?1.1:h===3?.7:.4};
@@ -400,6 +401,9 @@ function planOffensive(f){if(FACTIONS[f]&&f!=='brood'&&campBusy(f)){S.ai[f].next
     else if(f===C.lead){for(const x of c){const sec=x[0].st||S.outposts[x[0].out].sector;if(!adjOf(sec))x[1]*=.15}S.ai[f].next+=35}
     for(let i=c.length-1;i>=0;i--)if(c[i][1]<=0)c.splice(i,1)}}
   {const F=S.ai[f]&&S.ai[f].focus;if(F&&S.T<F.until)for(const x of c){const ow=sideNorm(x[0].st?S.stations[x[0].st].owner:S.outposts[x[0].out].owner);if(ow===F.on)x[1]*=3}}
+  // (user, 1 Dec 2026) the powers keep the Brood in check: once it holds BROOD_CHECK.n systems, or more than this power does,
+  // Brood targets weigh BROOD_CHECK.up and the other powers' BROOD_CHECK.down
+  if(FACTIONS[f]&&f!=='brood'){const cc=controlCounts(),b=cc.brood||0;if(b>=BROOD_CHECK.n||b>(cc[f]||0))for(const x of c){const ow=sideNorm(x[0].st?S.stations[x[0].st].owner:S.outposts[x[0].out].owner);x[1]*=ow==='brood'?BROOD_CHECK.up:BROOD_CHECK.down}}
   if(!c.length)return;if(FACTIONS[f]&&f!=='brood'){const see=covOf(f);for(const x of c){const sec=x[0].st||S.outposts[x[0].out].sector;if(see.has(sec))x[1]*=1.4}}
   const pk=wpickArr(c),isSt=!!pk.st,Rr=isSt?S.stations[pk.st]:null,o=isSt?null:S.outposts[pk.out];
   const lvl=isSt?(Rr.kind==='core'?4:2):o.level,sector=isSt?pk.st:o.sector,owner=isSt?Rr.owner:o.owner,name=isSt?Rr.name:o.name;

@@ -615,14 +615,14 @@ function shipStatsBase(fac,cls,T){
 const SHOT_SPD=1150,SHOT_TTL=.9,SHOT_RANGE=SHOT_SPD*SHOT_TTL*.9;
 const LASER_ROF=10,LASER_RANGE=820;
 const MISSILE_SPD=780,MISSILE_RANGE=2400,LOCK_CONE=.24;
-const TORP_SPD=440,TORP_RANGE=2700;
+const TORP_SPD=506,TORP_RANGE=2700;   /* (user, 1 Dec 2026) a little faster: +15% (was 440) */
 // torpedo damage (user, 30 Nov 2026): TORP_K scales every torpedo (the Lancebreaker's beam with it); TORP_VS is the extra
 // against each capital class, tuned live so a group of 4 fighters + 4 bombers kills an escort 60%, a destroyer 40% and a
 // carrier 20% of the time. Stations, outposts and works divide TORP_K back out: their torpedo damage is unchanged.
 let TORP_K=1;const TORP_VS={escort:45,frigate:3,carrier:11};   /* tuned live 30 Nov 2026 (was escort 5, destroyer 4, carrier 4) */
 const missileDmg=t=>80*MSL_K*(1+.2*mkL(t)),torpDmg=t=>160*TORP_K*(1+.2*(t-1)),swarmDmg=t=>24*SWARM_K*(1+.2*mkL(t)),SWARM_N=8,BARE_MUL=1.8,TORP_STATION=5,
   SPEED_K=.75, // every ship and missile flies at three quarters of the original pace (missiles keep their range)
-  MK={missile:{spd:780*SPEED_K,acc:520*SPEED_K,turn:3,ttl:8/SPEED_K,k:1},torpedo:{spd:440*SPEED_K,acc:220*SPEED_K,turn:1.25,ttl:13/SPEED_K,k:2.2},swarm:{spd:950*SPEED_K,acc:700*SPEED_K,turn:4.6,ttl:5/SPEED_K,k:.6}},lockTime=(t,torp)=>(torp?2.6:1.5)*(1-.07*(t-1));
+  MK={missile:{spd:780*SPEED_K,acc:520*SPEED_K,turn:3,ttl:8/SPEED_K,k:1},torpedo:{spd:TORP_SPD*SPEED_K,acc:253*SPEED_K,turn:1.25,ttl:13/SPEED_K,k:2.2},swarm:{spd:950*SPEED_K,acc:700*SPEED_K,turn:4.6,ttl:5/SPEED_K,k:.6}},lockTime=(t,torp)=>(torp?2.6:1.5)*(1-.07*(t-1));
 const rackItem=cls=>CLASSES[cls].torp?'torpedo':'missile';
 const rackCapC=(cls,t)=>CLASSES[cls].torp?2+t:Math.round((4+2*(t-1))*CLASSES[cls].rack);
 // missiles, torpedoes and swarm pods are magazines now: a hull carries a set number of shots, and once the magazine
