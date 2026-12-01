@@ -8,7 +8,7 @@
 //   right, the standing between the powers and the chronicle.
 // This replaces the whole allegianceHtml chain (rating, heat, declare, the Unbound, audience, marque and regent wrappers);
 // each piece is drawn here instead.
-const AL_PERK={halcyon:[['Ships','Shields +12% · Hull −12%'],['Perk','Trade Charter: buys freeport ore when short'],['Career','Hauling +20% (Freeport jobs) · Gannet']],
+const AL_PERK={halcyon:[['Ships','Shields +12% · Hull −12%'],['Perk','Trade Charter: buys freeport ore when short'],['Career','Hauling +20% (Freeport jobs) · Gannet'],['Dividend','+5% on all credits you earn']],
   varkesh:[['Ships','Hull +12% · Reactor −12%'],['Perk','Dominion hulls: self-repairing armour'],['Career','Mining +20% (Aurorite jobs) · Bombard']],
   ostrova:[['Ships','Weapons +12% · Shields −12%'],['Perk','Archive fleet: third escort, cheaper carriers'],['Career','Scout pay +40% · drive peek · Vesper']]};
 function alPerkHtml(f){const L=AL_PERK[f];if(!L)return`<div class="note" style="margin:4px 0 0">${String(FAC(f).traitText||'').split('<br>').map(esc).join('<br>')}</div>`;
@@ -48,3 +48,11 @@ allegianceHtml=function(P){P=P||S.player;relInit();let h='';
 // the button opens the Company screen on its Profile tab (on this screen only: nothing goes to the host)
 function coOpenProfile(){const el=$('company');if(!el||!S)return;coTab='profile';el.hidden=false;$('map').hidden=true;$('help').hidden=true;coErr='';renderCompany()}
 {const o=dockClick;dockClick=function(act,arg){if(act==='coprof'){coOpenProfile();return}return o.apply(this,arguments)}}
+// ---- the Charter dividend (user, 30 Nov 2026: "give Halcyon aligned players a credit bonus"): a pilot sworn to Halcyon is paid
+// 5% more on every credit it earns from a power, the Compact, the pirates or a maker (jobs, bounties, contracts, sales). Halcyon's
+// treasury pays the 5%, so the galaxy's credits stay conserved; nothing is paid when the treasury is empty. Payments from the
+// pilot's own company aren't earnings and don't count.
+const HAL_DIV=.05;let _halDiv=0;
+function halDivOk(from){return from&&from!=='player'&&!String(from).startsWith('co_')&&!String(from).startsWith('pil_')}
+{const o=transfer;transfer=function(from,to,n){const got=o.apply(this,arguments);try{if(!_halDiv&&to==='player'&&got>0&&halDivOk(from)&&swornOf(S.player)==='halcyon'){const b=Math.floor(got*HAL_DIV);if(b>0){_halDiv=1;try{o('halcyon','player',b)}finally{_halDiv=0}}}}catch(e){}return got}}
+{const o=payKey;payKey=function(k,f,n){let got;_halDiv++;try{got=o.apply(this,arguments)}finally{_halDiv--}try{if(!_halDiv&&got>0&&halDivOk(f)){const P=isMe(k)?S.player:(S.pilots&&S.pilots[k]);if(P&&P.sworn==='halcyon'){const b=Math.floor(got*HAL_DIV);if(b>0){_halDiv=1;try{o(k,'halcyon',b)}finally{_halDiv=0}}}}}catch(e){}return got}}

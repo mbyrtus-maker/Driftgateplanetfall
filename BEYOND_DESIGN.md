@@ -4671,3 +4671,9 @@ Ostrova at reactor +12% (before the swap): 45% against perk-less ships, lost 55%
 User: "Can we globally strengthen shields by a small margin?" `SHK.k` 1.1 (01_core.js, every ship's shield capacity). Live, 400
 fights each: against perk-less ships Halcyon 45%, Varkesh 52%, Ostrova 51% (control 49%); Varkesh v Halcyon 54%, Halcyon v
 Ostrova 49% (was 44%), Varkesh v Ostrova 50% (was 52%); Brood v Halcyon 41%, v Varkesh 42%, v Ostrova 48%.
+
+## Halcyon's Charter dividend (30 Nov 2026)
+User: "give Halcyon aligned players a credit bonus". A pilot sworn to Halcyon earns 5% more on every credit paid to it by a
+power, the Compact, the pirates or a maker (jobs, bounties, contracts, sales), paid from Halcyon's treasury (HAL_DIV,
+16zzzs_allegiance.js); its own company's payments don't count. Offsets Halcyon's ships being the slightly weaker line live
+(Varkesh beats Halcyon 54%).
