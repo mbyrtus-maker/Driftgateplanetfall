@@ -601,12 +601,14 @@ function vrLose(P,crate,s){const vr=vrOf(P.tune);for(const sl in vr){const id='v
 // every hull: MK_HULL gives heavy hulls (longer fights) a smaller step. Engines, holds, blast rigs and payload reloads keep their full steps.
 let MK_LV=[0,0,0.178,0.36,0.48,0.6],MK_K=1;const MK_HULL={interceptor:0.9,striker:0.76,heavy:[0.8,0.58],bomber:0.93,gunboat:0.87,wraith:0.52,raider:0.72,corsair:0.91,plunderer:0.48};const MK_TOP=5;/* Beyond: grades 1-5 (AI ships stay at grades 1-3); stronger steps so one grade is worth more than any one variant */let SWARM_K=.35,MSL_K=1;/* swarm micro-missiles were deciding dogfights on their own: now harassment more than a kill */const mkL=t=>MK_LV[clamp(Math.round(t),1,5)]*MK_K;
 function mkH(cls,t){const v=MK_HULL[cls];if(v==null)return(CLASSES[cls]&&CLASSES[cls].mkK)||1;return Array.isArray(v)?v[t>=3?1:0]:v}
+// every ship's shield capacity (30 Nov 2026: "globally strengthen shields by a small margin")
+const SHK={k:1.1};   // +10%: Halcyon v Ostrova 44% -> 49%, Varkesh v Ostrova 52% -> 50% (400 live fights each)
 function shipStatsBase(fac,cls,T){
   const t=s=>typeof T==='number'?T:T[s];
   const C=CLASSES[cls],F=(FACTIONS[fac]&&FACTIONS[fac].trait)||{},tr=k=>F[k]||1,c=s=>mkL(t(s))*mkH(cls,t(s));   // C.mkK evens out how much each hull gains per Mk
   return{thrust:225*SPEED_K*(C.acc||1)*(1+.16*(t('engine')-1))*tr('speed'),maxSpd:285*SPEED_K*C.speed*(1+.11*(t('engine')-1))*tr('speed'),turn:C.turn*(1+.06*(t('engine')-1)),
     eCap:110*(1+.25*c('power'))*tr('energy'),eRegen:22*(1+.22*c('power'))*tr('energy'),
-    sCap:172*C.shield*(1+.32*c('shield'))*tr('shield'),hull:2*C.hull*(1+.22*c('armor'))*tr('hull'),dr:.05*c('armor'),
+    sCap:172*C.shield*(1+.32*c('shield'))*tr('shield')*SHK.k,hull:2*C.hull*(1+.22*c('armor'))*tr('hull'),dr:.05*c('armor'),
     dmg:8*C.weapon*(1+.26*c('weapon'))*tr('dmg'),rof:5.5,shotCost:3.2*(1+.12*c('weapon')),
     drill:3.2*C.drill*(1+.3*(t('drill')-1)),cargo:Math.round(C.cargo*(1+.3*(t('cargo')-1))),reload:1-.15*((t('payload')||1)-1),radius:C.radius};
 }

@@ -4666,3 +4666,8 @@ reached interceptors, strikers or heavies. New trait key `dmg` (weapons) on the 
 Live, 400 fights each (tools/calib_fights.py, 4 v 4 tier 2): against perk-less ships Halcyon 49%, Varkesh 51%, Ostrova 47%
 (control 48%); Varkesh v Halcyon 54%, Ostrova v Halcyon 56%, Varkesh v Ostrova 52%; Brood v Halcyon 49%, v Varkesh 42%, v Ostrova 51%.
 Ostrova at reactor +12% (before the swap): 45% against perk-less ships, lost 55% to Halcyon and 58% to Varkesh.
+
+## Shields +10% for every ship (30 Nov 2026)
+User: "Can we globally strengthen shields by a small margin?" `SHK.k` 1.1 (01_core.js, every ship's shield capacity). Live, 400
+fights each: against perk-less ships Halcyon 45%, Varkesh 52%, Ostrova 51% (control 49%); Varkesh v Halcyon 54%, Halcyon v
+Ostrova 49% (was 44%), Varkesh v Ostrova 50% (was 52%); Brood v Halcyon 41%, v Varkesh 42%, v Ostrova 48%.
