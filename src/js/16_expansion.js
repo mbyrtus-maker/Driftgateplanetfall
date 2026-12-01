@@ -450,15 +450,15 @@ function raidVsDefense(r,sid,X){if(!X.D.length)return true;const B=lfBattle(lfFr
   else{if(fr)feed(`✔ The defence in ${DEF[sid].name} drove off ${art(raidWho(r.side)).toLowerCase()} ${raidWho(r.side)} raiding party.`,'good');raidHome(r)}
   return false}
 // the chance a raid of this strength catches a lone merchant of this hull before it jumps out (measured)
-function raidCatchP(r,t){if(r.lockK)return 1;const E=lfE(lfFromRaid(r),[]),C=LF.cat,k=(C.k||0)*(C[t.cls]||1)*(C.side[sideNorm(r.side)]||1);return 1-Math.exp(-k*Math.pow(E,C.m||1))}
+function raidCatchP(r,t,esc){if(r.lockK)return 1;const E=lfE(lfFromRaid(r),[]),C=LF.cat,k=(C.k||0)*(C[t.cls]||1)*(C.side[sideNorm(r.side)]||1)*(esc?(C.esc||{})[sideNorm(r.side)]||1:1);   // an escort's fight buys the convoy time to run (C.esc)return 1-Math.exp(-k*Math.pow(E,C.m||1))}
 function raidFight(r){const sid=r.sector;
   if(r.dep){const R=S.stations[r.dep];if(!R||!isDepotF(R))return false;
-    if(!raidVsDefense(r,sid,R.owner,R))return false;
+    if(!raidVsDefense(r,sid,raidDefense(r,sid,R.owner,R)))return false;
     inv.addAll(r.loot,raidGrab(dStore(R),RAID.carryDep,.4));
     if(friendSide(R.owner))feed(`⚠ ${raidWho(r.side)} raiders hit ${R.name} and got away with part of its stores.`,'bad');else if(covered(sid))feed(`${raidWho(r.side)} raiders hit ${R.name} in ${DEF[sid].name}.`,'news');raidHome(r);return true}
   const t=(S.traders||[]).find(x=>x.id===r.tgt);if(!t)return false;
-  if(!raidVsDefense(r,sid,sideNorm(t.side),null))return false;
-  if(Math.random()>=raidCatchP(r,t)){t.lfEsc=sid;if(friendSide(t.side))feed(`✔ A ${fShort(t.side)} supply convoy outran ${raidWho(r.side)} raiders in ${DEF[sid].name}.`,'good');return false}
+  const X=raidDefense(r,sid,sideNorm(t.side),null);if(!raidVsDefense(r,sid,X))return false;
+  if(Math.random()>=raidCatchP(r,t,X.D.length>0)){t.lfEsc=sid;if(friendSide(t.side))feed(`✔ A ${fShort(t.side)} supply convoy outran ${raidWho(r.side)} raiders in ${DEF[sid].name}.`,'good');return false}
   inv.addAll(r.loot,raidGrab(t.load,RAID.carry,.5));haulLost(t,sid,r.side);raidHome(r);return true}
 // a convoy jumps into a system: a raid waiting (or passing) there for it springs
 // (an escort a jump behind gets a moment to follow it in, so the fight happens in the open)

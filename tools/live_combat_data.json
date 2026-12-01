@@ -1905,6 +1905,578 @@
    "lossA": 0.69,
    "lossB": 0.7,
    "secs": 126
+  },
+  {
+   "name": "Halcyon v plain",
+   "A": [
+    {
+     "side": "halcyon",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "halcyon",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "halcyon",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "halcyon",
+     "cls": "interceptor",
+     "tier": 2
+    }
+   ],
+   "B": [
+    {
+     "side": "plain",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "plain",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "plain",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "plain",
+     "cls": "interceptor",
+     "tier": 2
+    }
+   ],
+   "n": 400,
+   "pA": 0.48,
+   "lossA": 0.67,
+   "lossB": 0.71,
+   "secs": 122
+  },
+  {
+   "name": "Varkesh v plain",
+   "A": [
+    {
+     "side": "varkesh",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "interceptor",
+     "tier": 2
+    }
+   ],
+   "B": [
+    {
+     "side": "plain",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "plain",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "plain",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "plain",
+     "cls": "interceptor",
+     "tier": 2
+    }
+   ],
+   "n": 400,
+   "pA": 0.52,
+   "lossA": 0.65,
+   "lossB": 0.73,
+   "secs": 126
+  },
+  {
+   "name": "Ostrova v plain",
+   "A": [
+    {
+     "side": "ostrova",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "ostrova",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "ostrova",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "ostrova",
+     "cls": "interceptor",
+     "tier": 2
+    }
+   ],
+   "B": [
+    {
+     "side": "plain",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "plain",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "plain",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "plain",
+     "cls": "interceptor",
+     "tier": 2
+    }
+   ],
+   "n": 400,
+   "pA": 0.47,
+   "lossA": 0.71,
+   "lossB": 0.71,
+   "secs": 114
+  },
+  {
+   "name": "Halcyon v Varkesh",
+   "A": [
+    {
+     "side": "halcyon",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "halcyon",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "halcyon",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "halcyon",
+     "cls": "interceptor",
+     "tier": 2
+    }
+   ],
+   "B": [
+    {
+     "side": "varkesh",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "interceptor",
+     "tier": 2
+    }
+   ],
+   "n": 400,
+   "pA": 0.41,
+   "lossA": 0.73,
+   "lossB": 0.66,
+   "secs": 131
+  },
+  {
+   "name": "Halcyon v Ostrova",
+   "A": [
+    {
+     "side": "halcyon",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "halcyon",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "halcyon",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "halcyon",
+     "cls": "interceptor",
+     "tier": 2
+    }
+   ],
+   "B": [
+    {
+     "side": "ostrova",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "ostrova",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "ostrova",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "ostrova",
+     "cls": "interceptor",
+     "tier": 2
+    }
+   ],
+   "n": 400,
+   "pA": 0.47,
+   "lossA": 0.69,
+   "lossB": 0.73,
+   "secs": 118
+  },
+  {
+   "name": "Varkesh v Ostrova",
+   "A": [
+    {
+     "side": "varkesh",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "interceptor",
+     "tier": 2
+    }
+   ],
+   "B": [
+    {
+     "side": "ostrova",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "ostrova",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "ostrova",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "ostrova",
+     "cls": "interceptor",
+     "tier": 2
+    }
+   ],
+   "n": 400,
+   "pA": 0.48,
+   "lossA": 0.71,
+   "lossB": 0.72,
+   "secs": 116
+  },
+  {
+   "name": "Brood v Halcyon",
+   "A": [
+    {
+     "side": "brood",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "interceptor",
+     "tier": 2
+    }
+   ],
+   "B": [
+    {
+     "side": "halcyon",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "halcyon",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "halcyon",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "halcyon",
+     "cls": "interceptor",
+     "tier": 2
+    }
+   ],
+   "n": 400,
+   "pA": 0.38,
+   "lossA": 0.72,
+   "lossB": 0.63,
+   "secs": 125
+  },
+  {
+   "name": "Brood v Varkesh",
+   "A": [
+    {
+     "side": "brood",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "interceptor",
+     "tier": 2
+    }
+   ],
+   "B": [
+    {
+     "side": "varkesh",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "interceptor",
+     "tier": 2
+    }
+   ],
+   "n": 400,
+   "pA": 0.45,
+   "lossA": 0.69,
+   "lossB": 0.7,
+   "secs": 130
+  },
+  {
+   "name": "Brood v Ostrova",
+   "A": [
+    {
+     "side": "brood",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "interceptor",
+     "tier": 2
+    }
+   ],
+   "B": [
+    {
+     "side": "ostrova",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "ostrova",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "ostrova",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "ostrova",
+     "cls": "interceptor",
+     "tier": 2
+    }
+   ],
+   "n": 400,
+   "pA": 0.43,
+   "lossA": 0.7,
+   "lossB": 0.7,
+   "secs": 111
+  },
+  {
+   "name": "Brood v plain",
+   "A": [
+    {
+     "side": "brood",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "interceptor",
+     "tier": 2
+    }
+   ],
+   "B": [
+    {
+     "side": "plain",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "plain",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "plain",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "plain",
+     "cls": "interceptor",
+     "tier": 2
+    }
+   ],
+   "n": 400,
+   "pA": 0.44,
+   "lossA": 0.69,
+   "lossB": 0.71,
+   "secs": 124
+  },
+  {
+   "name": "Unbound v plain",
+   "A": [
+    {
+     "side": "pirate",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "pirate",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "pirate",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "pirate",
+     "cls": "interceptor",
+     "tier": 2
+    }
+   ],
+   "B": [
+    {
+     "side": "plain",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "plain",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "plain",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "plain",
+     "cls": "interceptor",
+     "tier": 2
+    }
+   ],
+   "n": 400,
+   "pA": 0.06,
+   "lossA": 0.91,
+   "lossB": 0.26,
+   "secs": 127
   }
  ],
  "caps": [
@@ -3738,9 +4310,2916 @@
    "B_fLeft": 1.0,
    "A_merSafe": 0.37,
    "secs": 127.97
+  },
+  {
+   "name": "freighter v 3 Unbound t1",
+   "A": [],
+   "merA": "freighter",
+   "B": [
+    {
+     "side": "pirate",
+     "cls": "striker",
+     "tier": 1,
+     "raid": true
+    },
+    {
+     "side": "pirate",
+     "cls": "interceptor",
+     "tier": 1,
+     "raid": true
+    },
+    {
+     "side": "pirate",
+     "cls": "striker",
+     "tier": 1,
+     "raid": true
+    }
+   ],
+   "n": 30,
+   "A_wins": 0.03,
+   "B_wins": 0.97,
+   "A_capsUp": null,
+   "A_capHull": null,
+   "B_capsUp": null,
+   "B_capHull": null,
+   "A_fLeft": null,
+   "B_fLeft": 0.76,
+   "A_merSafe": 0.57,
+   "secs": 246.6
+  },
+  {
+   "name": "freighter v 3 Unbound t2",
+   "A": [],
+   "merA": "freighter",
+   "B": [
+    {
+     "side": "pirate",
+     "cls": "striker",
+     "tier": 2,
+     "raid": true
+    },
+    {
+     "side": "pirate",
+     "cls": "interceptor",
+     "tier": 2,
+     "raid": true
+    },
+    {
+     "side": "pirate",
+     "cls": "striker",
+     "tier": 2,
+     "raid": true
+    }
+   ],
+   "n": 30,
+   "A_wins": 0.03,
+   "B_wins": 0.97,
+   "A_capsUp": null,
+   "A_capHull": null,
+   "B_capsUp": null,
+   "B_capHull": null,
+   "A_fLeft": null,
+   "B_fLeft": 0.7,
+   "A_merSafe": 0.5,
+   "secs": 213.63
+  },
+  {
+   "name": "bulker v 3 Unbound t2",
+   "A": [],
+   "merA": "bulker",
+   "B": [
+    {
+     "side": "pirate",
+     "cls": "striker",
+     "tier": 2,
+     "raid": true
+    },
+    {
+     "side": "pirate",
+     "cls": "interceptor",
+     "tier": 2,
+     "raid": true
+    },
+    {
+     "side": "pirate",
+     "cls": "striker",
+     "tier": 2,
+     "raid": true
+    }
+   ],
+   "n": 30,
+   "A_wins": 0.03,
+   "B_wins": 0.97,
+   "A_capsUp": null,
+   "A_capHull": null,
+   "B_capsUp": null,
+   "B_capHull": null,
+   "A_fLeft": null,
+   "B_fLeft": 0.79,
+   "A_merSafe": 0.37,
+   "secs": 111.77
+  },
+  {
+   "name": "freighter v 3 power raiders t2",
+   "A": [],
+   "merA": "freighter",
+   "B": [
+    {
+     "side": "varkesh",
+     "cls": "interceptor",
+     "tier": 2,
+     "raid": true
+    },
+    {
+     "side": "varkesh",
+     "cls": "interceptor",
+     "tier": 2,
+     "raid": true
+    },
+    {
+     "side": "varkesh",
+     "cls": "striker",
+     "tier": 2,
+     "raid": true
+    }
+   ],
+   "n": 30,
+   "A_wins": 0.0,
+   "B_wins": 1.0,
+   "A_capsUp": null,
+   "A_capHull": null,
+   "B_capsUp": null,
+   "B_capHull": null,
+   "A_fLeft": null,
+   "B_fLeft": 0.96,
+   "A_merSafe": 0.07,
+   "secs": 67.87
+  },
+  {
+   "name": "freighter v 6 Brood t2",
+   "A": [],
+   "merA": "freighter",
+   "B": [
+    {
+     "side": "brood",
+     "cls": "striker",
+     "tier": 2,
+     "raid": true
+    },
+    {
+     "side": "brood",
+     "cls": "interceptor",
+     "tier": 2,
+     "raid": true
+    },
+    {
+     "side": "brood",
+     "cls": "striker",
+     "tier": 2,
+     "raid": true
+    },
+    {
+     "side": "brood",
+     "cls": "interceptor",
+     "tier": 2,
+     "raid": true
+    },
+    {
+     "side": "brood",
+     "cls": "striker",
+     "tier": 2,
+     "raid": true
+    },
+    {
+     "side": "brood",
+     "cls": "interceptor",
+     "tier": 2,
+     "raid": true
+    }
+   ],
+   "n": 30,
+   "A_wins": 0.0,
+   "B_wins": 1.0,
+   "A_capsUp": null,
+   "A_capHull": null,
+   "B_capsUp": null,
+   "B_capHull": null,
+   "A_fLeft": null,
+   "B_fLeft": 1.0,
+   "A_merSafe": 0.0,
+   "secs": 34.6
+  },
+  {
+   "name": "freighter + escort ship v 3 Unbound",
+   "A": [
+    {
+     "cap": "escort",
+     "side": "halcyon"
+    }
+   ],
+   "merA": "freighter",
+   "B": [
+    {
+     "side": "pirate",
+     "cls": "striker",
+     "tier": 2,
+     "raid": true
+    },
+    {
+     "side": "pirate",
+     "cls": "interceptor",
+     "tier": 2,
+     "raid": true
+    },
+    {
+     "side": "pirate",
+     "cls": "striker",
+     "tier": 2,
+     "raid": true
+    }
+   ],
+   "n": 30,
+   "A_wins": 1.0,
+   "B_wins": 0.0,
+   "A_capsUp": 1.0,
+   "A_capHull": 1.0,
+   "B_capsUp": null,
+   "B_capHull": null,
+   "A_fLeft": null,
+   "B_fLeft": 0.0,
+   "A_merSafe": 1.0,
+   "secs": 94.27
+  },
+  {
+   "name": "freighter + 2 patrol v 3 Unbound",
+   "A": [
+    {
+     "side": "halcyon",
+     "cls": "striker",
+     "tier": 2,
+     "raid": false
+    },
+    {
+     "side": "halcyon",
+     "cls": "interceptor",
+     "tier": 2,
+     "raid": false
+    }
+   ],
+   "merA": "freighter",
+   "B": [
+    {
+     "side": "pirate",
+     "cls": "striker",
+     "tier": 2,
+     "raid": true
+    },
+    {
+     "side": "pirate",
+     "cls": "interceptor",
+     "tier": 2,
+     "raid": true
+    },
+    {
+     "side": "pirate",
+     "cls": "striker",
+     "tier": 2,
+     "raid": true
+    }
+   ],
+   "n": 30,
+   "A_wins": 0.53,
+   "B_wins": 0.37,
+   "A_capsUp": null,
+   "A_capHull": null,
+   "B_capsUp": null,
+   "B_capHull": null,
+   "A_fLeft": 0.57,
+   "B_fLeft": 0.34,
+   "A_merSafe": 1.0,
+   "secs": 165.53
+  },
+  {
+   "name": "escort v 4f+6b",
+   "A": [
+    {
+     "cap": "escort",
+     "side": "halcyon"
+    }
+   ],
+   "merA": null,
+   "B": [
+    {
+     "side": "varkesh",
+     "cls": "striker",
+     "tier": 2,
+     "raid": false
+    },
+    {
+     "side": "varkesh",
+     "cls": "interceptor",
+     "tier": 2,
+     "raid": false
+    },
+    {
+     "side": "varkesh",
+     "cls": "striker",
+     "tier": 2,
+     "raid": false
+    },
+    {
+     "side": "varkesh",
+     "cls": "interceptor",
+     "tier": 2,
+     "raid": false
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2,
+     "raid": false
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2,
+     "raid": false
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2,
+     "raid": false
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2,
+     "raid": false
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2,
+     "raid": false
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2,
+     "raid": false
+    }
+   ],
+   "n": 30,
+   "A_wins": 0.73,
+   "B_wins": 0.27,
+   "A_capsUp": 0.73,
+   "A_capHull": 0.5,
+   "B_capsUp": null,
+   "B_capHull": null,
+   "A_fLeft": null,
+   "B_fLeft": 0.26,
+   "A_merSafe": null,
+   "secs": 101.57
+  },
+  {
+   "name": "destroyer v 2f+4b",
+   "A": [
+    {
+     "cap": "frigate",
+     "side": "halcyon"
+    }
+   ],
+   "merA": null,
+   "B": [
+    {
+     "side": "varkesh",
+     "cls": "striker",
+     "tier": 2,
+     "raid": false
+    },
+    {
+     "side": "varkesh",
+     "cls": "interceptor",
+     "tier": 2,
+     "raid": false
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2,
+     "raid": false
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2,
+     "raid": false
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2,
+     "raid": false
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2,
+     "raid": false
+    }
+   ],
+   "n": 30,
+   "A_wins": 0.6,
+   "B_wins": 0.4,
+   "A_capsUp": 0.6,
+   "A_capHull": 0.31,
+   "B_capsUp": null,
+   "B_capHull": null,
+   "A_fLeft": null,
+   "B_fLeft": 0.38,
+   "A_merSafe": null,
+   "secs": 96.33
+  },
+  {
+   "name": "destroyer v 4f+6b",
+   "A": [
+    {
+     "cap": "frigate",
+     "side": "halcyon"
+    }
+   ],
+   "merA": null,
+   "B": [
+    {
+     "side": "varkesh",
+     "cls": "striker",
+     "tier": 2,
+     "raid": false
+    },
+    {
+     "side": "varkesh",
+     "cls": "interceptor",
+     "tier": 2,
+     "raid": false
+    },
+    {
+     "side": "varkesh",
+     "cls": "striker",
+     "tier": 2,
+     "raid": false
+    },
+    {
+     "side": "varkesh",
+     "cls": "interceptor",
+     "tier": 2,
+     "raid": false
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2,
+     "raid": false
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2,
+     "raid": false
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2,
+     "raid": false
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2,
+     "raid": false
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2,
+     "raid": false
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2,
+     "raid": false
+    }
+   ],
+   "n": 30,
+   "A_wins": 0.07,
+   "B_wins": 0.93,
+   "A_capsUp": 0.07,
+   "A_capHull": 0.01,
+   "B_capsUp": null,
+   "B_capHull": null,
+   "A_fLeft": null,
+   "B_fLeft": 0.93,
+   "A_merSafe": null,
+   "secs": 27.6
+  },
+  {
+   "name": "carrier v 4f+6b",
+   "A": [
+    {
+     "cap": "carrier",
+     "side": "halcyon"
+    }
+   ],
+   "merA": null,
+   "B": [
+    {
+     "side": "varkesh",
+     "cls": "striker",
+     "tier": 2,
+     "raid": false
+    },
+    {
+     "side": "varkesh",
+     "cls": "interceptor",
+     "tier": 2,
+     "raid": false
+    },
+    {
+     "side": "varkesh",
+     "cls": "striker",
+     "tier": 2,
+     "raid": false
+    },
+    {
+     "side": "varkesh",
+     "cls": "interceptor",
+     "tier": 2,
+     "raid": false
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2,
+     "raid": false
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2,
+     "raid": false
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2,
+     "raid": false
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2,
+     "raid": false
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2,
+     "raid": false
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2,
+     "raid": false
+    }
+   ],
+   "n": 30,
+   "A_wins": 0.77,
+   "B_wins": 0.23,
+   "A_capsUp": 0.77,
+   "A_capHull": 0.47,
+   "B_capsUp": null,
+   "B_capHull": null,
+   "A_fLeft": 0.39,
+   "B_fLeft": 0.17,
+   "A_merSafe": null,
+   "secs": 78.17
+  },
+  {
+   "name": "Brood carrier v 4f+6b",
+   "A": [
+    {
+     "cap": "carrier",
+     "side": "brood"
+    }
+   ],
+   "merA": null,
+   "B": [
+    {
+     "side": "varkesh",
+     "cls": "striker",
+     "tier": 2,
+     "raid": false
+    },
+    {
+     "side": "varkesh",
+     "cls": "interceptor",
+     "tier": 2,
+     "raid": false
+    },
+    {
+     "side": "varkesh",
+     "cls": "striker",
+     "tier": 2,
+     "raid": false
+    },
+    {
+     "side": "varkesh",
+     "cls": "interceptor",
+     "tier": 2,
+     "raid": false
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2,
+     "raid": false
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2,
+     "raid": false
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2,
+     "raid": false
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2,
+     "raid": false
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2,
+     "raid": false
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2,
+     "raid": false
+    }
+   ],
+   "n": 30,
+   "A_wins": 0.87,
+   "B_wins": 0.13,
+   "A_capsUp": 0.87,
+   "A_capHull": 0.74,
+   "B_capsUp": null,
+   "B_capHull": null,
+   "A_fLeft": 0.55,
+   "B_fLeft": 0.09,
+   "A_merSafe": null,
+   "secs": 95.17
+  },
+  {
+   "name": "Brood carrier v escort",
+   "A": [
+    {
+     "cap": "carrier",
+     "side": "brood"
+    }
+   ],
+   "merA": null,
+   "B": [
+    {
+     "cap": "escort",
+     "side": "varkesh"
+    }
+   ],
+   "n": 30,
+   "A_wins": 0.0,
+   "B_wins": 0.0,
+   "A_capsUp": 1.0,
+   "A_capHull": 0.96,
+   "B_capsUp": 1.0,
+   "B_capHull": 1.0,
+   "A_fLeft": 0.0,
+   "B_fLeft": null,
+   "A_merSafe": null,
+   "secs": 400.0
+  },
+  {
+   "name": "Brood carrier v destroyer",
+   "A": [
+    {
+     "cap": "carrier",
+     "side": "brood"
+    }
+   ],
+   "merA": null,
+   "B": [
+    {
+     "cap": "frigate",
+     "side": "varkesh"
+    }
+   ],
+   "n": 30,
+   "A_wins": 0.0,
+   "B_wins": 1.0,
+   "A_capsUp": 0.0,
+   "A_capHull": 0.0,
+   "B_capsUp": 1.0,
+   "B_capHull": 1.0,
+   "A_fLeft": 0.0,
+   "B_fLeft": null,
+   "A_merSafe": null,
+   "secs": 162.9
+  },
+  {
+   "name": "2 escorts v destroyer",
+   "A": [
+    {
+     "cap": "escort",
+     "side": "halcyon"
+    },
+    {
+     "cap": "escort",
+     "side": "halcyon"
+    }
+   ],
+   "merA": null,
+   "B": [
+    {
+     "cap": "frigate",
+     "side": "varkesh"
+    }
+   ],
+   "n": 30,
+   "A_wins": 0.77,
+   "B_wins": 0.23,
+   "A_capsUp": 0.62,
+   "A_capHull": 0.48,
+   "B_capsUp": 0.23,
+   "B_capHull": 0.12,
+   "A_fLeft": null,
+   "B_fLeft": null,
+   "A_merSafe": null,
+   "secs": 110.03
+  },
+  {
+   "name": "3 Unbound raiders v 2 patrol",
+   "A": [
+    {
+     "side": "pirate",
+     "cls": "striker",
+     "tier": 2,
+     "raid": true
+    },
+    {
+     "side": "pirate",
+     "cls": "interceptor",
+     "tier": 2,
+     "raid": true
+    },
+    {
+     "side": "pirate",
+     "cls": "striker",
+     "tier": 2,
+     "raid": true
+    }
+   ],
+   "merA": null,
+   "B": [
+    {
+     "side": "halcyon",
+     "cls": "striker",
+     "tier": 2,
+     "raid": false
+    },
+    {
+     "side": "halcyon",
+     "cls": "interceptor",
+     "tier": 2,
+     "raid": false
+    }
+   ],
+   "n": 30,
+   "A_wins": 0.33,
+   "B_wins": 0.53,
+   "A_capsUp": null,
+   "A_capHull": null,
+   "B_capsUp": null,
+   "B_capHull": null,
+   "A_fLeft": 0.41,
+   "B_fLeft": 0.57,
+   "A_merSafe": null,
+   "secs": 150.1
+  },
+  {
+   "name": "3 Unbound raiders v 3 patrol",
+   "A": [
+    {
+     "side": "pirate",
+     "cls": "striker",
+     "tier": 2,
+     "raid": true
+    },
+    {
+     "side": "pirate",
+     "cls": "interceptor",
+     "tier": 2,
+     "raid": true
+    },
+    {
+     "side": "pirate",
+     "cls": "striker",
+     "tier": 2,
+     "raid": true
+    }
+   ],
+   "merA": null,
+   "B": [
+    {
+     "side": "halcyon",
+     "cls": "striker",
+     "tier": 2,
+     "raid": false
+    },
+    {
+     "side": "halcyon",
+     "cls": "interceptor",
+     "tier": 2,
+     "raid": false
+    },
+    {
+     "side": "halcyon",
+     "cls": "striker",
+     "tier": 2,
+     "raid": false
+    }
+   ],
+   "n": 30,
+   "A_wins": 0.03,
+   "B_wins": 0.9,
+   "A_capsUp": null,
+   "A_capHull": null,
+   "B_capsUp": null,
+   "B_capHull": null,
+   "A_fLeft": 0.07,
+   "B_fLeft": 0.88,
+   "A_merSafe": null,
+   "secs": 108.33
+  },
+  {
+   "name": "3 Unbound raiders t1 v 2 patrol",
+   "A": [
+    {
+     "side": "pirate",
+     "cls": "striker",
+     "tier": 1,
+     "raid": true
+    },
+    {
+     "side": "pirate",
+     "cls": "interceptor",
+     "tier": 1,
+     "raid": true
+    },
+    {
+     "side": "pirate",
+     "cls": "striker",
+     "tier": 1,
+     "raid": true
+    }
+   ],
+   "merA": null,
+   "B": [
+    {
+     "side": "halcyon",
+     "cls": "striker",
+     "tier": 2,
+     "raid": false
+    },
+    {
+     "side": "halcyon",
+     "cls": "interceptor",
+     "tier": 2,
+     "raid": false
+    }
+   ],
+   "n": 30,
+   "A_wins": 0.13,
+   "B_wins": 0.73,
+   "A_capsUp": null,
+   "A_capHull": null,
+   "B_capsUp": null,
+   "B_capHull": null,
+   "A_fLeft": 0.19,
+   "B_fLeft": 0.8,
+   "A_merSafe": null,
+   "secs": 171.33
+  },
+  {
+   "name": "3 power raiders v 2 patrol",
+   "A": [
+    {
+     "side": "varkesh",
+     "cls": "interceptor",
+     "tier": 2,
+     "raid": true
+    },
+    {
+     "side": "varkesh",
+     "cls": "interceptor",
+     "tier": 2,
+     "raid": true
+    },
+    {
+     "side": "varkesh",
+     "cls": "striker",
+     "tier": 2,
+     "raid": true
+    }
+   ],
+   "merA": null,
+   "B": [
+    {
+     "side": "halcyon",
+     "cls": "striker",
+     "tier": 2,
+     "raid": false
+    },
+    {
+     "side": "halcyon",
+     "cls": "interceptor",
+     "tier": 2,
+     "raid": false
+    }
+   ],
+   "n": 30,
+   "A_wins": 0.93,
+   "B_wins": 0.07,
+   "A_capsUp": null,
+   "A_capHull": null,
+   "B_capsUp": null,
+   "B_capHull": null,
+   "A_fLeft": 0.84,
+   "B_fLeft": 0.03,
+   "A_merSafe": null,
+   "secs": 73.33
+  },
+  {
+   "name": "3 power raiders v 3 patrol",
+   "A": [
+    {
+     "side": "varkesh",
+     "cls": "interceptor",
+     "tier": 2,
+     "raid": true
+    },
+    {
+     "side": "varkesh",
+     "cls": "interceptor",
+     "tier": 2,
+     "raid": true
+    },
+    {
+     "side": "varkesh",
+     "cls": "striker",
+     "tier": 2,
+     "raid": true
+    }
+   ],
+   "merA": null,
+   "B": [
+    {
+     "side": "halcyon",
+     "cls": "striker",
+     "tier": 2,
+     "raid": false
+    },
+    {
+     "side": "halcyon",
+     "cls": "interceptor",
+     "tier": 2,
+     "raid": false
+    },
+    {
+     "side": "halcyon",
+     "cls": "striker",
+     "tier": 2,
+     "raid": false
+    }
+   ],
+   "n": 30,
+   "A_wins": 0.43,
+   "B_wins": 0.47,
+   "A_capsUp": null,
+   "A_capHull": null,
+   "B_capsUp": null,
+   "B_capHull": null,
+   "A_fLeft": 0.38,
+   "B_fLeft": 0.47,
+   "A_merSafe": null,
+   "secs": 121.57
+  },
+  {
+   "name": "6 Brood raiders v 4 patrol",
+   "A": [
+    {
+     "side": "brood",
+     "cls": "striker",
+     "tier": 2,
+     "raid": true
+    },
+    {
+     "side": "brood",
+     "cls": "interceptor",
+     "tier": 2,
+     "raid": true
+    },
+    {
+     "side": "brood",
+     "cls": "striker",
+     "tier": 2,
+     "raid": true
+    },
+    {
+     "side": "brood",
+     "cls": "interceptor",
+     "tier": 2,
+     "raid": true
+    },
+    {
+     "side": "brood",
+     "cls": "striker",
+     "tier": 2,
+     "raid": true
+    },
+    {
+     "side": "brood",
+     "cls": "interceptor",
+     "tier": 2,
+     "raid": true
+    }
+   ],
+   "merA": null,
+   "B": [
+    {
+     "side": "halcyon",
+     "cls": "striker",
+     "tier": 2,
+     "raid": false
+    },
+    {
+     "side": "halcyon",
+     "cls": "interceptor",
+     "tier": 2,
+     "raid": false
+    },
+    {
+     "side": "halcyon",
+     "cls": "striker",
+     "tier": 2,
+     "raid": false
+    },
+    {
+     "side": "halcyon",
+     "cls": "interceptor",
+     "tier": 2,
+     "raid": false
+    }
+   ],
+   "n": 30,
+   "A_wins": 0.87,
+   "B_wins": 0.07,
+   "A_capsUp": null,
+   "A_capHull": null,
+   "B_capsUp": null,
+   "B_capHull": null,
+   "A_fLeft": 0.78,
+   "B_fLeft": 0.05,
+   "A_merSafe": null,
+   "secs": 95.8
+  },
+  {
+   "name": "carrier v escort (both hulls)",
+   "A": [
+    {
+     "cap": "carrier",
+     "side": "halcyon"
+    }
+   ],
+   "merA": null,
+   "B": [
+    {
+     "cap": "escort",
+     "side": "varkesh"
+    }
+   ],
+   "n": 30,
+   "A_wins": 0.0,
+   "B_wins": 0.0,
+   "A_capsUp": 1.0,
+   "A_capHull": 0.89,
+   "B_capsUp": 1.0,
+   "B_capHull": 1.0,
+   "A_fLeft": 0.05,
+   "B_fLeft": null,
+   "A_merSafe": null,
+   "secs": 400.0
+  },
+  {
+   "name": "carrier v destroyer",
+   "A": [
+    {
+     "cap": "carrier",
+     "side": "halcyon"
+    }
+   ],
+   "merA": null,
+   "B": [
+    {
+     "cap": "frigate",
+     "side": "varkesh"
+    }
+   ],
+   "n": 30,
+   "A_wins": 0.0,
+   "B_wins": 1.0,
+   "A_capsUp": 0.0,
+   "A_capHull": 0.0,
+   "B_capsUp": 1.0,
+   "B_capHull": 1.0,
+   "A_fLeft": 0.0,
+   "B_fLeft": null,
+   "A_merSafe": null,
+   "secs": 129.17
+  },
+  {
+   "name": "destroyer v destroyer (both hulls)",
+   "A": [
+    {
+     "cap": "frigate",
+     "side": "halcyon"
+    }
+   ],
+   "merA": null,
+   "B": [
+    {
+     "cap": "frigate",
+     "side": "varkesh"
+    }
+   ],
+   "n": 30,
+   "A_wins": 0.2,
+   "B_wins": 0.13,
+   "A_capsUp": 0.2,
+   "A_capHull": 0.03,
+   "B_capsUp": 0.13,
+   "B_capHull": 0.02,
+   "A_fLeft": null,
+   "B_fLeft": null,
+   "A_merSafe": null,
+   "secs": 90.93
+  },
+  {
+   "name": "destroyer v escort (both hulls)",
+   "A": [
+    {
+     "cap": "frigate",
+     "side": "halcyon"
+    }
+   ],
+   "merA": null,
+   "B": [
+    {
+     "cap": "escort",
+     "side": "varkesh"
+    }
+   ],
+   "n": 30,
+   "A_wins": 1.0,
+   "B_wins": 0.0,
+   "A_capsUp": 1.0,
+   "A_capHull": 0.9,
+   "B_capsUp": 0.0,
+   "B_capHull": 0.0,
+   "A_fLeft": null,
+   "B_fLeft": null,
+   "A_merSafe": null,
+   "secs": 75.07
   }
  ],
- "sieges": [],
- "danger": [],
+ "sieges": [
+  {
+   "name": "power 8 fighters v outpost",
+   "A": [
+    {
+     "side": "varkesh",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "interceptor",
+     "tier": 2
+    }
+   ],
+   "kind": "outpost",
+   "lvl": [
+    1
+   ],
+   "gar": 0.0,
+   "live_win": 1.0,
+   "live_alive": 1.0,
+   "secs": 61,
+   "n": 30,
+   "sHull": 0.4,
+   "capHull": null,
+   "wingLeft": null
+  },
+  {
+   "name": "power 4 (1 bomber) v outpost",
+   "A": [
+    {
+     "side": "varkesh",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    }
+   ],
+   "kind": "outpost",
+   "lvl": [
+    1
+   ],
+   "gar": 0.1,
+   "live_win": 0.83,
+   "live_alive": 0.82,
+   "secs": 79,
+   "n": 30,
+   "sHull": 0.4,
+   "capHull": null,
+   "wingLeft": null
+  },
+  {
+   "name": "power 6 (2 bombers) v outpost",
+   "A": [
+    {
+     "side": "varkesh",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    }
+   ],
+   "kind": "outpost",
+   "lvl": [
+    1
+   ],
+   "gar": 0.0,
+   "live_win": 1.0,
+   "live_alive": 0.96,
+   "secs": 56,
+   "n": 30,
+   "sHull": 0.4,
+   "capHull": null,
+   "wingLeft": null
+  },
+  {
+   "name": "power 8 (2 bombers) v outpost",
+   "A": [
+    {
+     "side": "varkesh",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    }
+   ],
+   "kind": "outpost",
+   "lvl": [
+    1
+   ],
+   "gar": 0.0,
+   "live_win": 1.0,
+   "live_alive": 1.0,
+   "secs": 46,
+   "n": 30,
+   "sHull": 0.4,
+   "capHull": null,
+   "wingLeft": null
+  },
+  {
+   "name": "Brood 2 v outpost",
+   "A": [
+    {
+     "side": "brood",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "interceptor",
+     "tier": 2
+    }
+   ],
+   "kind": "outpost",
+   "lvl": [
+    1
+   ],
+   "gar": 1.2,
+   "live_win": 0.13,
+   "live_alive": 0.13,
+   "secs": 90,
+   "n": 30,
+   "sHull": 0.89,
+   "capHull": null,
+   "wingLeft": null
+  },
+  {
+   "name": "Brood 4 v outpost",
+   "A": [
+    {
+     "side": "brood",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "interceptor",
+     "tier": 2
+    }
+   ],
+   "kind": "outpost",
+   "lvl": [
+    1
+   ],
+   "gar": 0.1,
+   "live_win": 0.73,
+   "live_alive": 0.72,
+   "secs": 114,
+   "n": 30,
+   "sHull": 0.49,
+   "capHull": null,
+   "wingLeft": null
+  },
+  {
+   "name": "Brood 8 v outpost",
+   "A": [
+    {
+     "side": "brood",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "interceptor",
+     "tier": 2
+    }
+   ],
+   "kind": "outpost",
+   "lvl": [
+    1
+   ],
+   "gar": 0.0,
+   "live_win": 1.0,
+   "live_alive": 1.0,
+   "secs": 63,
+   "n": 30,
+   "sHull": 0.4,
+   "capHull": null,
+   "wingLeft": null
+  },
+  {
+   "name": "power 4 (2 bombers) v depot",
+   "A": [
+    {
+     "side": "varkesh",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    }
+   ],
+   "kind": "depot",
+   "lvl": [
+    0,
+    1
+   ],
+   "gar": 0.8,
+   "live_win": 0.67,
+   "live_alive": 0.65,
+   "secs": 44,
+   "n": 30,
+   "sHull": 0.08,
+   "capHull": null,
+   "wingLeft": null
+  },
+  {
+   "name": "power 8 (3 bombers) v depot",
+   "A": [
+    {
+     "side": "varkesh",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    }
+   ],
+   "kind": "depot",
+   "lvl": [
+    0
+   ],
+   "gar": 0.5,
+   "live_win": 1.0,
+   "live_alive": 0.98,
+   "secs": 26,
+   "n": 30,
+   "sHull": 0.0,
+   "capHull": null,
+   "wingLeft": null
+  },
+  {
+   "name": "power 8 fighters v depot",
+   "A": [
+    {
+     "side": "varkesh",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "interceptor",
+     "tier": 2
+    }
+   ],
+   "kind": "depot",
+   "lvl": [
+    1
+   ],
+   "gar": 0.0,
+   "live_win": 0.0,
+   "live_alive": 0.0,
+   "secs": 215,
+   "n": 30,
+   "sHull": 1.0,
+   "capHull": null,
+   "wingLeft": null
+  },
+  {
+   "name": "Brood 8 (3 bombers) v depot",
+   "A": [
+    {
+     "side": "brood",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "bomber",
+     "tier": 2
+    }
+   ],
+   "kind": "depot",
+   "lvl": [
+    0
+   ],
+   "gar": 0.8,
+   "live_win": 1.0,
+   "live_alive": 0.98,
+   "secs": 23,
+   "n": 30,
+   "sHull": 0.0,
+   "capHull": null,
+   "wingLeft": null
+  },
+  {
+   "name": "power 8 (3 bombers) v capital station",
+   "A": [
+    {
+     "side": "varkesh",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    }
+   ],
+   "kind": "core",
+   "lvl": [
+    4
+   ],
+   "gar": 2.3,
+   "live_win": 0.0,
+   "live_alive": 0.0,
+   "secs": 62,
+   "n": 30,
+   "sHull": 1.0,
+   "capHull": null,
+   "wingLeft": null
+  },
+  {
+   "name": "power 16 (6 bombers) v capital station",
+   "A": [
+    {
+     "side": "varkesh",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    }
+   ],
+   "kind": "core",
+   "lvl": [
+    4
+   ],
+   "gar": 1.5,
+   "live_win": 0.0,
+   "live_alive": 0.0,
+   "secs": 118,
+   "n": 30,
+   "sHull": 0.96,
+   "capHull": null,
+   "wingLeft": null
+  },
+  {
+   "name": "escort v capital station",
+   "A": [
+    {
+     "cap": "escort",
+     "side": "varkesh"
+    }
+   ],
+   "kind": "core",
+   "lvl": [
+    4
+   ],
+   "gar": 1.7,
+   "live_win": 0.0,
+   "live_alive": 0.0,
+   "secs": 35,
+   "n": 30,
+   "sHull": 1.0,
+   "capHull": 0.0,
+   "wingLeft": null
+  },
+  {
+   "name": "2 escorts v capital station",
+   "A": [
+    {
+     "cap": "escort",
+     "side": "varkesh"
+    },
+    {
+     "cap": "escort",
+     "side": "varkesh"
+    }
+   ],
+   "kind": "core",
+   "lvl": [
+    4
+   ],
+   "gar": 0.8,
+   "live_win": 0.23,
+   "live_alive": 0.12,
+   "secs": 94,
+   "n": 30,
+   "sHull": 0.7,
+   "capHull": 0.09,
+   "wingLeft": null
+  },
+  {
+   "name": "destroyer v capital station",
+   "A": [
+    {
+     "cap": "frigate",
+     "side": "varkesh"
+    }
+   ],
+   "kind": "core",
+   "lvl": [
+    4
+   ],
+   "gar": 2.0,
+   "live_win": 0.1,
+   "live_alive": 0.1,
+   "secs": 71,
+   "n": 30,
+   "sHull": 0.9,
+   "capHull": 0.1,
+   "wingLeft": null
+  },
+  {
+   "name": "carrier v capital station",
+   "A": [
+    {
+     "cap": "carrier",
+     "side": "varkesh"
+    }
+   ],
+   "kind": "core",
+   "lvl": [
+    4
+   ],
+   "gar": 1.0,
+   "live_win": 0.0,
+   "live_alive": 0.1,
+   "secs": 150,
+   "n": 30,
+   "sHull": 1.0,
+   "capHull": 0.08,
+   "wingLeft": 0.01
+  },
+  {
+   "name": "2 destroyers + 8 (3 bombers) v capital station",
+   "A": [
+    {
+     "cap": "frigate",
+     "side": "varkesh"
+    },
+    {
+     "cap": "frigate",
+     "side": "varkesh"
+    },
+    {
+     "side": "varkesh",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    }
+   ],
+   "kind": "core",
+   "lvl": [
+    4
+   ],
+   "gar": 1.5,
+   "live_win": 0.7,
+   "live_alive": 0.21,
+   "secs": 144,
+   "n": 30,
+   "sHull": 0.18,
+   "capHull": 0.42,
+   "wingLeft": null
+  },
+  {
+   "name": "escort v depot",
+   "A": [
+    {
+     "cap": "escort",
+     "side": "varkesh"
+    }
+   ],
+   "kind": "depot",
+   "lvl": [
+    0,
+    1
+   ],
+   "gar": 0.2,
+   "live_win": 1.0,
+   "live_alive": 1.0,
+   "secs": 48,
+   "n": 30,
+   "sHull": 0.22,
+   "capHull": 0.9,
+   "wingLeft": null
+  },
+  {
+   "name": "destroyer v depot",
+   "A": [
+    {
+     "cap": "frigate",
+     "side": "varkesh"
+    }
+   ],
+   "kind": "depot",
+   "lvl": [
+    0,
+    1
+   ],
+   "gar": 0.1,
+   "live_win": 1.0,
+   "live_alive": 1.0,
+   "secs": 64,
+   "n": 30,
+   "sHull": 0.22,
+   "capHull": 0.91,
+   "wingLeft": null
+  },
+  {
+   "name": "carrier v depot",
+   "A": [
+    {
+     "cap": "carrier",
+     "side": "varkesh"
+    }
+   ],
+   "kind": "depot",
+   "lvl": [
+    1
+   ],
+   "gar": 0.0,
+   "live_win": 0.0,
+   "live_alive": 1.0,
+   "secs": 300,
+   "n": 30,
+   "sHull": 1.0,
+   "capHull": 1.0,
+   "wingLeft": 0.96
+  },
+  {
+   "name": "2 escorts v depot",
+   "A": [
+    {
+     "cap": "escort",
+     "side": "varkesh"
+    },
+    {
+     "cap": "escort",
+     "side": "varkesh"
+    }
+   ],
+   "kind": "depot",
+   "lvl": [
+    1
+   ],
+   "gar": 0.2,
+   "live_win": 1.0,
+   "live_alive": 1.0,
+   "secs": 28,
+   "n": 30,
+   "sHull": 0.33,
+   "capHull": 0.97,
+   "wingLeft": null
+  },
+  {
+   "name": "Brood carrier v depot",
+   "A": [
+    {
+     "cap": "carrier",
+     "side": "brood"
+    }
+   ],
+   "kind": "depot",
+   "lvl": [
+    1
+   ],
+   "gar": 0.0,
+   "live_win": 0.0,
+   "live_alive": 1.0,
+   "secs": 300,
+   "n": 30,
+   "sHull": 1.0,
+   "capHull": 1.0,
+   "wingLeft": 0.94
+  },
+  {
+   "name": "Brood carrier v outpost",
+   "A": [
+    {
+     "cap": "carrier",
+     "side": "brood"
+    }
+   ],
+   "kind": "outpost",
+   "lvl": [
+    1
+   ],
+   "gar": 0.2,
+   "live_win": 0.0,
+   "live_alive": 1.0,
+   "secs": 300,
+   "n": 20,
+   "sHull": 1.0,
+   "capHull": 1.0,
+   "wingLeft": 0.87
+  },
+  {
+   "name": "escort v outpost",
+   "A": [
+    {
+     "cap": "escort",
+     "side": "varkesh"
+    }
+   ],
+   "kind": "outpost",
+   "lvl": [
+    1
+   ],
+   "gar": 0.0,
+   "live_win": 0.0,
+   "live_alive": 1.0,
+   "secs": 300,
+   "n": 10,
+   "sHull": 0.0,
+   "capHull": 1.0,
+   "wingLeft": null
+  },
+  {
+   "name": "Unbound 3 v outpost",
+   "A": [
+    {
+     "side": "pirate",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "pirate",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "pirate",
+     "cls": "striker",
+     "tier": 2
+    }
+   ],
+   "kind": "outpost",
+   "lvl": [
+    1
+   ],
+   "gar": 1.4,
+   "live_win": 0.0,
+   "live_alive": 0.0,
+   "secs": 116,
+   "n": 20,
+   "sHull": 0.91,
+   "capHull": null,
+   "wingLeft": null
+  },
+  {
+   "name": "Unbound 3 v depot",
+   "A": [
+    {
+     "side": "pirate",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "pirate",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "pirate",
+     "cls": "striker",
+     "tier": 2
+    }
+   ],
+   "kind": "depot",
+   "lvl": [
+    1
+   ],
+   "gar": 0.4,
+   "live_win": 0.0,
+   "live_alive": 0.0,
+   "secs": 107,
+   "n": 30,
+   "sHull": 1.0,
+   "capHull": null,
+   "wingLeft": null
+  },
+  {
+   "name": "power 8 (3 bombers) v hive",
+   "A": [
+    {
+     "side": "varkesh",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    }
+   ],
+   "kind": "hive",
+   "lvl": [
+    0
+   ],
+   "gar": 2.9,
+   "live_win": 0.0,
+   "live_alive": 0.0,
+   "secs": 60,
+   "n": 30,
+   "sHull": 0.88,
+   "capHull": null,
+   "wingLeft": null
+  },
+  {
+   "name": "power 16 (6 bombers) v hive",
+   "A": [
+    {
+     "side": "varkesh",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    }
+   ],
+   "kind": "hive",
+   "lvl": [
+    0
+   ],
+   "gar": 2.1,
+   "live_win": 0.0,
+   "live_alive": 0.0,
+   "secs": 83,
+   "n": 30,
+   "sHull": 0.32,
+   "capHull": null,
+   "wingLeft": null
+  },
+  {
+   "name": "destroyer v hive",
+   "A": [
+    {
+     "cap": "frigate",
+     "side": "varkesh"
+    }
+   ],
+   "kind": "hive",
+   "lvl": [
+    0
+   ],
+   "gar": 3.7,
+   "live_win": 0.0,
+   "live_alive": 0.0,
+   "secs": 10,
+   "n": 30,
+   "sHull": 1.0,
+   "capHull": 0.0,
+   "wingLeft": null
+  },
+  {
+   "name": "carrier v hive",
+   "A": [
+    {
+     "cap": "carrier",
+     "side": "varkesh"
+    }
+   ],
+   "kind": "hive",
+   "lvl": [
+    0
+   ],
+   "gar": 0.9,
+   "live_win": 0.0,
+   "live_alive": 0.0,
+   "secs": 100,
+   "n": 30,
+   "sHull": 1.0,
+   "capHull": 0.0,
+   "wingLeft": 0.0
+  },
+  {
+   "name": "Brood 8 (3 bombers) v freeport",
+   "A": [
+    {
+     "side": "brood",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "bomber",
+     "tier": 2
+    }
+   ],
+   "kind": "free",
+   "lvl": [
+    0
+   ],
+   "gar": 0.0,
+   "live_win": 0.0,
+   "live_alive": 0.0,
+   "secs": 48,
+   "n": 30,
+   "sHull": 1.0,
+   "capHull": null,
+   "wingLeft": null
+  },
+  {
+   "name": "Brood carrier v freeport",
+   "A": [
+    {
+     "cap": "carrier",
+     "side": "brood"
+    }
+   ],
+   "kind": "free",
+   "lvl": [
+    0
+   ],
+   "gar": 0.0,
+   "live_win": 0.0,
+   "live_alive": 0.0,
+   "secs": 27,
+   "n": 30,
+   "sHull": 1.0,
+   "capHull": 0.0,
+   "wingLeft": 0.0
+  },
+  {
+   "name": "power 8 (3 bombers) v depot t3",
+   "A": [
+    {
+     "side": "varkesh",
+     "cls": "striker",
+     "tier": 3
+    },
+    {
+     "side": "varkesh",
+     "cls": "interceptor",
+     "tier": 3
+    },
+    {
+     "side": "varkesh",
+     "cls": "striker",
+     "tier": 3
+    },
+    {
+     "side": "varkesh",
+     "cls": "interceptor",
+     "tier": 3
+    },
+    {
+     "side": "varkesh",
+     "cls": "striker",
+     "tier": 3
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 3
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 3
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 3
+    }
+   ],
+   "kind": "depot",
+   "lvl": [
+    0
+   ],
+   "gar": 0.4,
+   "live_win": 1.0,
+   "live_alive": 1.0,
+   "secs": 21,
+   "n": 30,
+   "sHull": 0.0,
+   "capHull": null,
+   "wingLeft": null
+  },
+  {
+   "name": "power 8 (3 bombers) v outpost t1",
+   "A": [
+    {
+     "side": "varkesh",
+     "cls": "striker",
+     "tier": 1
+    },
+    {
+     "side": "varkesh",
+     "cls": "interceptor",
+     "tier": 1
+    },
+    {
+     "side": "varkesh",
+     "cls": "striker",
+     "tier": 1
+    },
+    {
+     "side": "varkesh",
+     "cls": "interceptor",
+     "tier": 1
+    },
+    {
+     "side": "varkesh",
+     "cls": "striker",
+     "tier": 1
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 1
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 1
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 1
+    }
+   ],
+   "kind": "outpost",
+   "lvl": [
+    1
+   ],
+   "gar": 0.0,
+   "live_win": 1.0,
+   "live_alive": 0.94,
+   "secs": 71,
+   "n": 10,
+   "sHull": 0.4,
+   "capHull": null,
+   "wingLeft": null
+  }
+ ],
+ "danger": [
+  {
+   "name": "scout in hive 60s",
+   "unit": "scout",
+   "sel": "hive",
+   "secs": 60,
+   "lost": 0.133,
+   "n": 30,
+   "where": [
+    "bl"
+   ],
+   "meanT": 54
+  },
+  {
+   "name": "scout by hostile outpost 60s",
+   "unit": "scout",
+   "sel": "hostout",
+   "secs": 60,
+   "lost": 0.1,
+   "n": 30,
+   "where": [
+    "ci",
+    "sh"
+   ],
+   "meanT": 57
+  },
+  {
+   "name": "scout by hostile depot 60s",
+   "unit": "scout",
+   "sel": "hoststation",
+   "secs": 60,
+   "lost": 0.067,
+   "n": 30,
+   "where": [
+    "av",
+    "br",
+    "bw",
+    "cd",
+    "ci",
+    "dl",
+    "fh",
+    "gs",
+    "ho",
+    "ih",
+    "ke",
+    "ll",
+    "mn",
+    "rh",
+    "sf",
+    "sh",
+    "tm"
+   ],
+   "meanT": 58
+  },
+  {
+   "name": "scout in den 60s",
+   "unit": "scout",
+   "sel": "den",
+   "secs": 60,
+   "lost": 0.2,
+   "n": 30,
+   "where": [
+    "wr"
+   ],
+   "meanT": 55
+  },
+  {
+   "name": "scout plain 60s (control)",
+   "unit": "scout",
+   "sel": "plain",
+   "secs": 60,
+   "lost": 0.0,
+   "n": 30,
+   "where": [
+    "br",
+    "cv",
+    "cw",
+    "dm",
+    "eb",
+    "ew",
+    "fh",
+    "gd",
+    "gw",
+    "hp",
+    "hr",
+    "hu",
+    "mn",
+    "mw",
+    "nv",
+    "pr",
+    "qs",
+    "rh",
+    "rm",
+    "sg",
+    "sk",
+    "sm"
+   ],
+   "meanT": 60
+  },
+  {
+   "name": "adv scout in hive 60s",
+   "unit": "scout2",
+   "sel": "hive",
+   "secs": 60,
+   "lost": 0.167,
+   "n": 30,
+   "where": [
+    "bl"
+   ],
+   "meanT": 53
+  },
+  {
+   "name": "build plain",
+   "unit": "build",
+   "sel": "plain",
+   "secs": 75,
+   "lost": 0.2,
+   "n": 30,
+   "where": [
+    "ci",
+    "dl",
+    "dm",
+    "eb",
+    "fh",
+    "gd",
+    "gw",
+    "ih",
+    "ll",
+    "nv",
+    "pr",
+    "qs",
+    "rh",
+    "rm",
+    "sg",
+    "sk",
+    "sm"
+   ],
+   "meanT": 73
+  },
+  {
+   "name": "build deep",
+   "unit": "build",
+   "sel": "deep",
+   "secs": 75,
+   "lost": 0.0,
+   "n": 20,
+   "where": [
+    "gd",
+    "rm",
+    "sk"
+   ],
+   "meanT": 71
+  },
+  {
+   "name": "build near Brood",
+   "unit": "build",
+   "sel": "broodnear",
+   "secs": 75,
+   "lost": 0.2,
+   "n": 30,
+   "where": [
+    "ae",
+    "bg",
+    "cd",
+    "gs",
+    "ld",
+    "sf",
+    "sr",
+    "ud"
+   ],
+   "meanT": 73
+  },
+  {
+   "name": "indep hauler through den",
+   "unit": "indhauler",
+   "sel": "den",
+   "secs": 90,
+   "lost": 0.333,
+   "n": 30,
+   "where": [
+    "wr"
+   ],
+   "meanT": 39
+  },
+  {
+   "name": "indep hauler near Brood/den",
+   "unit": "indhauler",
+   "sel": "broodnear",
+   "secs": 90,
+   "lost": 0.0,
+   "n": 30,
+   "where": [
+    "ae",
+    "bg",
+    "bw",
+    "cd",
+    "cv",
+    "gs",
+    "ld",
+    "rm",
+    "sf",
+    "sr",
+    "tm",
+    "ud"
+   ],
+   "meanT": 48
+  },
+  {
+   "name": "indep hauler plain (control)",
+   "unit": "indhauler",
+   "sel": "plain",
+   "secs": 90,
+   "lost": 0.0,
+   "n": 30,
+   "where": [
+    "av",
+    "br",
+    "bw",
+    "ci",
+    "cv",
+    "cw",
+    "dl",
+    "dm",
+    "eb",
+    "ew",
+    "fh",
+    "gd",
+    "gw",
+    "ho",
+    "hp",
+    "hr",
+    "hu",
+    "ih",
+    "ll",
+    "mn",
+    "mw",
+    "nv",
+    "of",
+    "os",
+    "pr",
+    "qs"
+   ],
+   "meanT": 48
+  },
+  {
+   "name": "indep hauler through Brood space",
+   "unit": "indhauler",
+   "sel": "broodheld",
+   "secs": 90,
+   "lost": 0.1,
+   "n": 20,
+   "where": [
+    "ae",
+    "ke",
+    "ud"
+   ],
+   "meanT": 47
+  }
+ ],
  "note": "means of live fights (worldUpdate), 30 Nov 2026; see the combat design doc"
 }
