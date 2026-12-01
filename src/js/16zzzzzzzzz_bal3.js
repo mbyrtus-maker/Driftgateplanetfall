@@ -1,0 +1,36 @@
+//@src 16zzzzzzzzz_bal3.js
+// ============================================================ the baselines' levers (30 Nov 2026)
+// The combat design doc's Baselines table (set by the user, 30 Nov 2026) says where live fights should land. These are the
+// levers the live tuning turns to get there; their values are set from live measurements (tools/simfast.js, the baseline
+// job lists in tools/baseline/), never from the off-screen model. Values tuned live overnight 30 Nov - 1 Dec 2026. Each lever and what moved it is in BEYOND_DESIGN.md.
+const BAL3={
+  perkDown:.03,      // a power's (and a declared faction's) weakness; its strength stays +12% (user: "smaller weakness")
+  broodK:.9,          // every Brood ship's hull and shields (user: "roughly 10% easier to kill: strength in numbers")
+  unbK:1.75,            // the Unbound hulls' (Raider, Corsair, Plunderer) guns and hull
+  bmbGun:.35,          // Bombers' guns (user: "no better than a Light Fighter against any fighter")
+  gbGun:.3,           // Heavy Bombers' guns (same baseline)
+  perkUp:{halcyon:.25,varkesh:.2},         // a power's strength, if +12% isn't enough to reach the baseline with the weakness shrunk (by faction)
+  capHull:{escort:.7,carrier:1,frigate:1},   // capital hull, by class
+  capShield:{escort:1,carrier:1,frigate:1}, // capital shields, by class
+  broodCar:1.2,        // the Brood carrier (Leviathan, 7000 hull) on top of broodK
+  merHull:.6,         // merchants' (freighter, bulker) hull
+  lance:1,           // the carrier's capital lance (220 a hit)
+  wingTorp:1.75,        // torpedoes fired by a carrier's wing craft
+  escPd:.85,           // an escort's point-defence shot (15 damage), against torpedoes and fighters alike
+  escTorpVs:{escort:25,frigate:.6}       // torpedoes fired by escorts (their capital torpedo bays), by target class (on top of TORP_VS)
+};
+// the powers' and the declared factions' weakness
+function bal3Perks(){for(const f of FAC_IDS){const F=FACTIONS[f];if(!F||!F.trait)continue;for(const k in F.trait){if(F.trait[k]<1)F.trait[k]=1-BAL3.perkDown;else if(F.trait[k]>1&&BAL3.perkUp[f])F.trait[k]=1+BAL3.perkUp[f]}
+    const pct=Math.round(BAL3.perkDown*100);if(F.traitText){F.traitText=F.traitText.replace(/−\d+%/,'−'+pct+'%');if(BAL3.perkUp[f])F.traitText=F.traitText.replace(/\+\d+%/,'+'+Math.round(BAL3.perkUp[f]*100)+'%')}}
+  try{if(typeof FH==='object'){FH.kd=BAL3.perkDown}}catch(e){}}
+bal3Perks();
+{const o=shipStatsBase;shipStatsBase=function(fac,cls,T){const s=o.apply(this,arguments);
+  if(fac==='brood'&&BAL3.broodK!==1){s.hull*=BAL3.broodK;s.sCap*=BAL3.broodK}
+  if((cls==='raider'||cls==='corsair'||cls==='plunderer')&&BAL3.unbK!==1){s.hull*=BAL3.unbK;s.dmg*=BAL3.unbK}
+  if(cls==='bomber'&&BAL3.bmbGun!==1)s.dmg*=BAL3.bmbGun;if(cls==='gunboat'&&BAL3.gbGun!==1)s.dmg*=BAL3.gbGun;
+  if(BAL3.capShield[cls]&&BAL3.capShield[cls]!==1)s.sCap*=BAL3.capShield[cls];
+  if((cls==='freighter'||cls==='bulker')&&BAL3.merHull!==1)s.hull*=BAL3.merHull;
+  return s}}
+{const o=capHullMax;capHullMax=function(t){let h=o.apply(this,arguments);const k=BAL3.capHull[t&&t.cls];if(k)h*=k;if(t&&t.side==='brood'){h*=BAL3.broodK;if(isCar(t))h*=BAL3.broodCar}return h}}
+// a capital ship is built at its full (levered) hull
+for(const k of['makeEscort','makeCarrier','makeDestroyer']){const o=globalThis[k]||eval(k);const w=function(){const t=o.apply(this,arguments);try{if(t)t.hull=capHullMax(t)}catch(e){}return t};try{eval(k+'=w')}catch(e){}}

@@ -1394,7 +1394,7 @@ function vrLose(P,crate,s){const vr=vrOf(P.tune);for(const sl in vr){const id='v
 // combat grade curve: how many old-style grade steps each grade is worth for hull, shields, armour, guns, energy and missiles, so an
 // upgrade is an edge, not a wall. Same pilot skill, same hull: Grade 1 beats grade 2 about 40% of the time and grade 3 about 35%, on
 // every hull: MK_HULL gives heavy hulls (longer fights) a smaller step. Engines, holds, blast rigs and payload reloads keep their full steps.
-let MK_LV=[0,0,0.178,0.36,0.48,0.6],MK_K=1;const MK_HULL={interceptor:0.9,striker:0.76,heavy:[0.8,0.58],bomber:0.93,gunboat:0.87,wraith:0.52,raider:0.72,corsair:0.91,plunderer:0.48};const MK_TOP=5;/* Beyond: grades 1-5 (AI ships stay at grades 1-3); stronger steps so one grade is worth more than any one variant */let SWARM_K=.35,MSL_K=1;/* swarm micro-missiles were deciding dogfights on their own: now harassment more than a kill */const mkL=t=>MK_LV[clamp(Math.round(t),1,5)]*MK_K;
+let MK_LV=[0,0,0.07,0.15,0.28,0.41],MK_K=1;   /* (30 Nov 2026, live) one grade up wins about 60%, grade 5 against grade 1 about 90% (baseline); was 0.178,0.36,0.48,0.6 */const MK_HULL={interceptor:0.9,striker:0.76,heavy:[0.8,0.58],bomber:0.93,gunboat:0.87,wraith:0.52,raider:0.72,corsair:0.91,plunderer:0.48};const MK_TOP=5;/* Beyond: grades 1-5 (AI ships stay at grades 1-3); stronger steps so one grade is worth more than any one variant */let SWARM_K=.35,MSL_K=1;/* swarm micro-missiles were deciding dogfights on their own: now harassment more than a kill */const mkL=t=>MK_LV[clamp(Math.round(t),1,5)]*MK_K;
 function mkH(cls,t){const v=MK_HULL[cls];if(v==null)return(CLASSES[cls]&&CLASSES[cls].mkK)||1;return Array.isArray(v)?v[t>=3?1:0]:v}
 // every ship's shield capacity (30 Nov 2026: "globally strengthen shields by a small margin")
 const SHK={k:1.1};   // +10%: Halcyon v Ostrova 44% -> 49%, Varkesh v Ostrova 52% -> 50% (400 live fights each)
@@ -1411,7 +1411,11 @@ const SHOT_SPD=1150,SHOT_TTL=.9,SHOT_RANGE=SHOT_SPD*SHOT_TTL*.9;
 const LASER_ROF=10,LASER_RANGE=820;
 const MISSILE_SPD=780,MISSILE_RANGE=2400,LOCK_CONE=.24;
 const TORP_SPD=440,TORP_RANGE=2700;
-const missileDmg=t=>80*MSL_K*(1+.2*mkL(t)),torpDmg=t=>160*(1+.2*(t-1)),swarmDmg=t=>24*SWARM_K*(1+.2*mkL(t)),SWARM_N=8,BARE_MUL=1.8,TORP_STATION=5,
+// torpedo damage (user, 30 Nov 2026): TORP_K scales every torpedo (the Lancebreaker's beam with it); TORP_VS is the extra
+// against each capital class, tuned live so a group of 4 fighters + 4 bombers kills an escort 60%, a destroyer 40% and a
+// carrier 20% of the time. Stations, outposts and works divide TORP_K back out: their torpedo damage is unchanged.
+let TORP_K=1;const TORP_VS={escort:45,frigate:3,carrier:11};   /* tuned live 30 Nov 2026 (was escort 5, destroyer 4, carrier 4) */
+const missileDmg=t=>80*MSL_K*(1+.2*mkL(t)),torpDmg=t=>160*TORP_K*(1+.2*(t-1)),swarmDmg=t=>24*SWARM_K*(1+.2*mkL(t)),SWARM_N=8,BARE_MUL=1.8,TORP_STATION=5,
   SPEED_K=.75, // every ship and missile flies at three quarters of the original pace (missiles keep their range)
   MK={missile:{spd:780*SPEED_K,acc:520*SPEED_K,turn:3,ttl:8/SPEED_K,k:1},torpedo:{spd:440*SPEED_K,acc:220*SPEED_K,turn:1.25,ttl:13/SPEED_K,k:2.2},swarm:{spd:950*SPEED_K,acc:700*SPEED_K,turn:4.6,ttl:5/SPEED_K,k:.6}},lockTime=(t,torp)=>(torp?2.6:1.5)*(1-.07*(t-1));
 const rackItem=cls=>CLASSES[cls].torp?'torpedo':'missile';
@@ -1617,7 +1621,9 @@ function carFullLoad(t){const f=t.side==='player'?sideNorm('player'):t.side;t.wi
 // where a capital rearms: its faction's shipyard system (or home); the Brood's at The Bloom
 function capBase(t){const f=t.side==='player'?sideNorm('player'):t.side;return f==='brood'?'bl':S.yards[f]?S.yards[f].sector:FAC_HOME(f)}
 // a carrier's wing craft are built to a simple deck pattern: plate and coil, no wire (wire is the scarcest component)
-function carKit(c){return c==='heavy'||isBmb(c)?{plate:6,coil:2}:c==='striker'?{plate:5,coil:1}:{plate:4,coil:1}}
+// (30 Nov 2026) a wing's bombers carry three torpedoes, as any bomber does: without them a carrier could not hurt another capital at all (live,
+// carrier against carrier did no damage in 5 minutes; the baseline is a coin flip in 3-5 minutes)
+function carKit(c){return isBmb(c)?{plate:6,coil:2,torpedo:3}:c==='heavy'?{plate:6,coil:2}:c==='striker'?{plate:5,coil:1}:{plate:4,coil:1}}
 function wingPick(f){return wpick(f==='brood'?{interceptor:2,striker:2,bomber:2}:{interceptor:1,striker:2,heavy:1.2,bomber:1.8})}
 // fill empty wing bays and assault bays from the faction's stores: the kits ride aboard, so the economy stays exact
 function capRefill(t){const f=t.side==='player'?sideNorm('player'):t.side,own=carOwned(t),st=own&&S.pilots&&S.pilots[t.owner]?S.pilots[t.owner].vault:S.econ.stock[f];if(!st)return;const srcs=own?[st]:[S.econ.fleet[f],st].filter(Boolean);
@@ -1970,7 +1976,9 @@ function pirateTier(){return S.outposts.wrack.owner==='pirate'?2:1}
 function loadout(role,t,cls){
   if(cls==='mite')return{...MITE.kit};   // a Mite is grown from a little ore, not fitted out
   if(role==='miner')return{plate:cls==='dredger'?4:2,wire:2,drone:(CLASSES[cls]||{}).drones||2};if(role==='hauler')return{plate:cls==='bulker'?6:4,wire:1,drone:(CLASSES[cls]||{}).drones||2};
-  const o=role==='pirate'?(t>=2?{plate:3,wire:2,coil:1,missile:1}:{plate:2,wire:2}):(t>=3?{plate:3,wire:2,coil:2,lattice:1,missile:2}:t===2?{plate:3,wire:2,coil:2,missile:1}:{plate:3,wire:2});
+  // one kit at every grade (30 Nov 2026): a ship's grade is its parts' grade, and the kit no longer grows with it. Live, the
+  // tier-1 kit's missing missile and the tier-3 kit's second one made a grade worth 78-85% instead of the baseline's 60%.
+  const o=role==='pirate'?{plate:3,wire:2,coil:1,missile:1}:{plate:3,wire:2,coil:2,missile:1};
   if(cls==='interceptor'){o.plate=Math.max(1,o.plate-1);if(o.missile)o.missile=1}
   else if(cls==='heavy'){o.plate+=2;o.coil=(o.coil||0)+1;if(o.missile)o.missile+=1}
   else if(cls==='bomber'){o.plate+=2;o.coil=(o.coil||0)+1;delete o.missile;o.torpedo=3}
@@ -3021,7 +3029,7 @@ function wkCollide(e,R){for(const w of worksIn())for(const c of w.col){const dx=
 function wkSegHit(w,ax,ay,az,bx,by,bz,pad){for(const c of w.col)if(segHit(ax,ay,az,bx,by,bz,c,c.r+(pad||0)))return c;return null}
 function wkShot(b,ox,oy,oz){for(const w of worksIn()){if(!hostile(b.side,w.fac))continue;const c=wkSegHit(w,ox,oy,oz,b.x,b.y,b.z,0);if(!c)continue;
     damageWorks(w,b.dmg,b.side,b.cap?'capital':'kinetic');fxSpark(b,'#ffd9a0',2);if(b.cap)fxBoom(b,50,'#ffd9a0');return true}return false}
-function wkBlast(m,tp,BR){for(const w of worksIn()){if(!hostile(m.side,w.fac))continue;if(w.col.some(c=>d3(c,m)<BR+c.r))damageWorks(w,m.dmg*(tp?TORP_STATION:1),m.side,m.kind)}}
+function wkBlast(m,tp,BR){for(const w of worksIn()){if(!hostile(m.side,w.fac))continue;if(w.col.some(c=>d3(c,m)<BR+c.r))damageWorks(w,m.dmg*(tp?TORP_STATION/TORP_K:1),m.side,m.kind)}}
 // drawing
 function wkMesh(name,fac){const key='wk'+name+fac;return MESH[key]||(MESH[key]=mdlMesh(name,fac,MDL.i[name].s))}
 function drawWorks(t){if(!MDL.ready)return;for(const w of worksIn()){const nm=WK_MDL[w.k],hg=w.k==='hangar';if((!hg&&!mdlHas(nm))||!w.parts)continue;const fac=w.fac,m=hg?hgMesh(fac):wkMesh(nm,fac),fr=wkHp(w)/wkMax(w),hurt=W.t-w.lastHit<.12,u=WKU[w.k];
@@ -4311,7 +4319,7 @@ function spawnNPC(role,side,initial,lead){
 // guard drones: carried in the hold as items, flown out as tiny escorts; whatever survives goes home with the ship
 function spawnFrigate(t,arrive){if(!W||t.live)return null;const side=t.side,fac=side==='player'?S.player.faction:side,tier=1;
   const cl=t.cls||'frigate',e=makeNPC('frigate',side,cl,tier,t.load,`frig:${t.id}:${side}`);t.load={};t.live=true;e.fac=fac;e.st={...shipStats(fac,cl,tier),hull:capHullMax(t)};e.hull=Math.min(t.hull,e.st.hull);e.shield=Math.min(t.shield||e.st.sCap,e.st.sCap);e.tok=t;e.wpn='kinetic';
-  e.turrets=(cl==='carrier'?[[0,.55,.55],[0,.55,-.45],[.6,0,.2],[-.6,0,.2],[0,-.5,.1],[0,-.5,-.5]]:cl==='escort'?[[0,.55,.55],[0,.55,-.45],[.6,0,.2],[-.6,0,.2],[0,-.5,.1],[0,-.5,-.5]]:[[0,.55,.55],[0,.55,-.45],[.6,0,0],[-.6,0,0],[0,-.5,.1]]).map(p=>({p,cool:rnd(.5)}));e.lanceCd=rnd(1,2);
+  e.turrets=(cl==='carrier'?[[0,.55,.55],[0,.55,-.45],[.6,0,.2],[-.6,0,.2],[0,-.5,.1],[0,-.5,-.5]]:cl==='escort'?[[0,.55,.55],[0,.55,-.45],[.6,0,.2],[-.6,0,.2],[0,-.5,.1],[0,-.5,-.5]]:[[0,.55,.55],[0,.55,-.45],[.6,0,0],[-.6,0,0],[0,-.5,.1]]).map(p=>({p,cool:rnd(.5)}));if(cl==='frigate'&&typeof DST==='object')e.turrets.length=Math.min(e.turrets.length,DST.pd);e.lanceCd=rnd(1,2);
   if(arrive){const g=pick(GATES[W.sid]);e.x=g.x*.9;e.y=g.y*.9;e.z=g.z*.9;fxWarp(e,sideCol(side));frigArriveFx(e)}else{const o=rdir(.3);e.x=o.x*1300;e.y=o.y*300;e.z=o.z*1300}
   faceInstant(e,-e.x,-e.y,-e.z);W.ents.push(e);e.flights=[];
   if(cl==='carrier'){const wg=t.wing||[];t.wing=[];wg.forEach((c,i)=>{const ld=carKit(c),got={};for(const k in ld){const m=Math.min(ld[k],e.load[k]||0);if(m>0)got[k]=inv.take(e.load,k,m)}const p=makeNPC('flight',side,c,factionTier(fac),got,e.home);p.fac=fac;p.mom=e;p.wg=i%2?'B':'A';p.ai.orb=i/Math.max(1,wg.length)*TAU;const o=rdir();p.x=e.x+o.x*200;p.y=e.y+o.y*200;p.z=e.z+o.z*200;qCopy(p.q,e.q);e.flights.push(p);W.ents.push(p)})}
@@ -4320,13 +4328,13 @@ function despawnFrigate(e){const t=e.tok;if(t){t.hull=e.hull;t.shield=e.shield;i
 function fireTorps(e,T){const tier=Math.max(1,e.tier||1);for(const o of[-1,1])launchMissile(e,T,tier,'torpedo',o*e.st.radius*.45,true)}   // escort launchers reload on a cooldown: no stores spent, none left as wreckage
 function fireLance(e,T){if(e.cls==='escort'){if(T&&T.type&&(T.type==='ship'?T.alive:true))fireTorps(e,T);return}qRot(e.q,0,0,1,_f);const r=e.st.radius,sx=e.x+_f.x*r*.9,sy=e.y+_f.y*r*.9+r*.3,sz=e.z+_f.z*r*.9,spd=820,lp=T.type==='ship'?leadPoint({x:sx,y:sy,z:sz,vx:0,vy:0,vz:0},T,spd):T;
   let dx=lp.x-sx,dy=lp.y-sy,dz=lp.z-sz;const l=hyp(dx,dy,dz)||1;dx/=l;dy/=l;dz/=l;
-  W.shots.push({x:sx,y:sy,z:sz,vx:dx*spd,vy:dy*spd,vz:dz*spd,dmg:220,side:e.side,src:e,ttl:3.4,col:sideCol(e.side),sty:'capital',cap:true});fxSpark({x:sx,y:sy,z:sz},'#ffe2b0',10);
+  W.shots.push({x:sx,y:sy,z:sz,vx:dx*spd,vy:dy*spd,vz:dz*spd,dmg:220*BAL3.lance,side:e.side,src:e,ttl:3.4,col:sideCol(e.side),sty:'capital',cap:true});fxSpark({x:sx,y:sy,z:sz},'#ffe2b0',10);
   const v=vAt(e);if(v>.05)SFX.lance(Math.min(1,v*1.3))}
 function frigTurrets(e,dt){mdlFrigTurrets(e);const R=e.st.radius*1.1,C=e.tok&&fOwn(e.tok)?fctl(e.tok):null,mode=C?C.pd:'torps',pm=pmul(e.tok,'pd');if(mode==='hold'||pm<=0)return;for(const tu of e.turrets){if((tu.jamOff||0)>W.t||tu.dead)continue;tu.cool-=dt*pm;if(tu.cool>0)continue;qRot(e.q,tu.p[0]*R,tu.p[1]*R,tu.p[2]*R,_u);const wp={x:e.x+_u.x,y:e.y+_u.y,z:e.z+_u.z};let t=null,bd=800;
     if(mode!=='fighters')for(const m of W.missiles)if(m.kind==='torpedo'&&m.tgt===e&&hostile(e.side,m.side)){const d=d3(m,wp);if(d<bd){bd=d;t=m}}
     if(!t){bd=e.cls==='escort'?1400:1150;for(const o of W.ents){if(o.type!=='ship'||!o.alive||o.role==='frigate'||o.role==='limpet'||!hostE(e.side,o))continue;if((o.isPlayer&&(S.player.docked||W.dead)||mHid(o,e)))continue;const d=d3(o,wp);if(d<bd){bd=d;t=o}}}
     if(!t&&mode==='fighters'){bd=800;for(const m of W.missiles)if(m.kind==='torpedo'&&m.tgt===e&&hostile(e.side,m.side)){const d=d3(m,wp);if(d<bd){bd=d;t=m}}}
-    if(t){const es=e.cls==='escort';tu.cool=es?.3:.42;turretShot(wp,t,1300,es?15:10,e.side,12,'pd');if(W.t-(e.pdSnd||0)>2.2&&W.t-(W.pdG||-9)>1.1){const v=vAt(e);if(v>.04){e.pdSnd=W.t;W.pdG=W.t;SFX.pd(Math.min(1,v*1.4))}}}else tu.cool=.3}}
+    if(t){const es=e.cls==='escort';tu.cool=es?.3:.42;turretShot(wp,t,1300,(es?15*BAL3.escPd:10),e.side,12,'pd',e.cls==='frigate'?DST.pdJit:1);if(W.t-(e.pdSnd||0)>2.2&&W.t-(W.pdG||-9)>1.1){const v=vAt(e);if(v>.04){e.pdSnd=W.t;W.pdG=W.t;SFX.pd(Math.min(1,v*1.4))}}}else tu.cool=.3}}
 function frigateThink(e,dt){const t=e.tok;if(!t||!S.frigates.includes(t)){e.role='leave';return}if(t.dummy){e.vx=e.vy=e.vz=0;e.thrusting=e.boosting=false;e.hull=e.st.hull;e.shield=e.st.sCap;return}t.hull=e.hull;t.shield=e.shield;if(jamDark(e)){e.charging=0;e.thrusting=false;return}const C=fOwn(t)?fctl(t):null;
   frigTurrets(e,dt);
   const nx=isCar(t)&&!fOwn(t)&&t.dest&&HOP[t.sector][t.dest]===1&&capSiegeAt(t.dest,t)?null:frigHop(t);   // an AI carrier stands off next door from a hostile station, as off-screen, and strikes it with Bravo
@@ -4337,7 +4345,8 @@ function frigateThink(e,dt){const t=e.tok;if(!t||!S.frigates.includes(t)){e.role
   else{t.spin=null;e.charging=0}
   let T=null;
   if(C&&C.lanceMode==='target'&&C.tgt){const g=C.tgt;if(g.type==='works'?W.works.includes(g):g.type==='station'?W.stationEnt===g:g.type==='outpost'?(W.outpostEnt===g&&!g.o.breached):(g.alive&&W.ents.includes(g)))T=g;else C.tgt=null}
-  if(!T&&(!C||C.lanceMode==='auto')){const SE=W.stationEnt;if(SE&&hostile(e.side,SE.fac))T=SE;if(W.works&&W.works.length){const wt=wkPickFor(e,!!T,C?.35:.5);if(wt)T=wt}let bd=2600;for(const o of W.ents)if(o.role==='frigate'&&o.alive&&o!==e&&hostE(e.side,o)){const d=d3(o,e);if(d<bd){bd=d;T=o}}if(!T){const OE=W.outpostEnt;if(OE&&OE.o.owner&&hostile(e.side,OE.o.owner)&&!OE.o.breached&&d3(OE,e)<2600)T=OE}}
+  // (30 Nov 2026) a carrier closes on a hostile capital anywhere within 6 km; it used to sit out of range and its wing idle
+  if(!T&&(!C||C.lanceMode==='auto')){const SE=W.stationEnt;if(SE&&hostile(e.side,SE.fac))T=SE;if(W.works&&W.works.length){const wt=wkPickFor(e,!!T,C?.35:.5);if(wt)T=wt}let bd=e.cls==='carrier'?6000:2600;for(const o of W.ents)if(o.role==='frigate'&&o.alive&&o!==e&&hostE(e.side,o)){const d=d3(o,e);if(d<bd){bd=d;T=o}}if(!T){const OE=W.outpostEnt;if(OE&&OE.o.owner&&hostile(e.side,OE.o.owner)&&!OE.o.breached&&d3(OE,e)<2600)T=OE}}
   if(!T&&e.cls==='escort'&&(!C||C.lanceMode==='auto')){let bd=TORP_RANGE*.8;for(const o of W.ents)if(o.type==='ship'&&o.alive&&hostE(e.side,o)&&(o.cls==='bomber'||o.cls==='gunboat'||o.cls==='heavy')&&!mHid(o,e)&&!(o.isPlayer&&(S.player.docked||W.dead))){const d=d3(o,e);if(d<bd){bd=d;T=o}}}
   e.lanceT=T;
   if(C&&C.helm==='manual'){const mi=C.man&&performance.now()-C.man.at<800?C.man:{y:0,p:0},m=C.throttle*Math.min(1.6,pmul(t,'eng'));qRot(e.q,0,0,1,_f);qRot(e.q,1,0,0,_r);qRot(e.q,0,1,0,_u);
@@ -4653,6 +4662,8 @@ function droneThink(e,dt){const ai=e.ai,M=e.mom;
   if(e.mis==='sortie'&&big){if(NET.cl)return;const ev=S.events.find(v=>v.id===e.sortie),g=ev&&W.ents.find(x=>x.type==='gate'&&x.to===ev.to);if(!g||ev.stage!=='gather'){e.mis=null;e.sortie=null}else{const d=steer(e,g.x,g.y,g.z,dt,false,1.1);faceTo(e,g,dt);e.thrusting=true;e.boosting=d>900;if(d<260)sortieDepart(M,e);return}}
   if(PM==='escort'&&big&&!e.mis&&carGuardHome(M)){if(NET.cl)return;const d=d3(e,M);if(d<M.st.radius+110){carStow(M,e);return}steer(e,M.x,M.y,M.z,dt,true);faceTo(e,M,dt);e.thrusting=true;return}   // a pilot's Guard wing waits aboard
   if(PM==='recall'){if(NET.cl)return;const d=d3(e,M);if(d<M.st.radius+110){carStow(M,e);return}steer(e,M.x,M.y,M.z,dt,true);faceTo(e,M,dt);e.thrusting=true;return}
+  // (30 Nov 2026) a hunting wing's bombers with torpedoes go for hostile capital ships first: a carrier's power is its wing
+  if(PM==='hunt'&&isBmb(e.cls)&&(e.load.torpedo||0)>0){let C=null,bd=6000;for(const o of W.ents)if(o.role==='frigate'&&o.alive&&hostE(e.side,o)){const d=d3(o,e);if(d<bd){bd=d;C=o}}if(C){ai.tgt=C;fight(e,C,dt);return}}
   if(PM==='hunt'){let T=ai.tgt&&ai.tgt.alive&&ai.tgt.type==='ship'&&W.ents.includes(ai.tgt)&&hostile(e.side,ai.tgt.side)?ai.tgt:null;
     if(!T||ai.t<=0){ai.t=.6+rnd(.3);T=null;let bd=1e9;for(const o of W.ents)if(o.type==='ship'&&o.alive&&o.role!=='frigate'&&hostE(e.side,o)&&!((o.isPlayer&&(S.player.docked||W.dead))||mHid(o,e))){const d=d3(o,e)*(isBmb(o.cls)?.6:1);if(d<bd){bd=d;T=o}}ai.tgt=T}
     if(T){fight(e,T,dt);return}}
@@ -5018,8 +5029,10 @@ function damageShip(e,dmg,srcSide,at,kind){
   if(!e.alive||e.inJump||e.ghost||(e.isPlayer&&(W.detach||W.t<(W.ejectT||0))))return;if(NET.cl){if(e.isPlayer){if(e.shield>0)shHitShip(e,at);return}e.lastHit=W.t;if(e.shield>0){e.shHitT=W.t;e.shHitA=.4;shHitShip(e,at);fxSpark(at||e,'#8fc8ff',3)}else fxSpark(at||e,'#ffd9a0',3);return}e.lastHit=W.t;e.lastHitBy=srcSide;if(e.role==='frigate'&&e.tok&&e.tok.pings)dmg*=limpetK(e.tok,srcSide);const h0=e.hull,s0=e.shield,rec=()=>dmgRec(e,srcSide,at,(s0-Math.max(0,e.shield))+(h0-Math.max(0,e.hull)));
   // escorts are light capitals: a torpedo that connects guts one (about 4 hits at grade 1, 2 at grade 5)
   if(e.stealth){if(e.isPlayer)stealthOff(true);else{e.stealth=false;e.masked=false;e.maskR=0;e.boot=W.t+BOOT_T;if(e.rp&&NET.host)netMsg(e.rp,'stealthoff')}}
-  if(e.cls==='escort'&&(kind||(at&&at.kind))==='torpedo'){dmg*=ESC_TORP_MUL;stat('torpHit')}
-  if(e.cls==='frigate'||e.cls==='carrier'){if(e.tok)e.tok.fightT=S.T;const k=kind||(at&&at.kind);if(k==='torpedo'){dmg*=4;stat('torpHit');stat('torpDmg',dmg)}else if(k!=='capital'){if(e.shield>0){e.shield=Math.max(0,e.shield-dmg*.6);e.shHitT=W.t;e.shHitA=.5;shHitShip(e,at);fxSpark(at||e,'#8fc8ff',3)}else{fxSpark(at||e,'#ffd9a0',2);e.hull-=dmg*capChip(k);if(srcSide==='player'&&W.t-(W.capT||-99)>8){W.capT=W.t;flash('Fighter weapons only chip capital-ship armour. It takes a lot of hits; torpedoes do the real damage.',true)}}rec();if(e.hull<=0)killShip(e,srcSide,at);return}}
+  if((kind||(at&&at.kind))==='torpedo'&&at&&at.src&&at.src.cls==='escort')dmg*=BAL3.escTorpVs[e.cls]||1;   // an escort's own capital torpedoes, by target class (BAL3)
+  if((kind||(at&&at.kind))==='torpedo'&&at&&at.src&&at.src.role==='flight')dmg*=BAL3.wingTorp;   // a carrier wing's torpedoes (BAL3)
+  if(e.cls==='escort'&&(kind||(at&&at.kind))==='torpedo'){dmg*=TORP_VS.escort;stat('torpHit')}
+  if(e.cls==='frigate'||e.cls==='carrier'){if(e.tok)e.tok.fightT=S.T;const k=kind||(at&&at.kind);if(k==='torpedo'){dmg*=TORP_VS[e.cls];stat('torpHit');stat('torpDmg',dmg)}else if(k!=='capital'){if(e.shield>0){e.shield=Math.max(0,e.shield-dmg*.6);e.shHitT=W.t;e.shHitA=.5;shHitShip(e,at);fxSpark(at||e,'#8fc8ff',3)}else{fxSpark(at||e,'#ffd9a0',2);e.hull-=dmg*capChip(k);if(srcSide==='player'&&W.t-(W.capT||-99)>8){W.capT=W.t;flash('Fighter weapons only chip capital-ship armour. It takes a lot of hits; torpedoes do the real damage.',true)}}rec();if(e.hull<=0)killShip(e,srcSide,at);return}}
   if(e.isPlayer&&at&&srcSide){let dx,dy,dz;if(at.src&&at.src.x!==undefined&&at.vx===undefined){dx=at.src.x-e.x;dy=at.src.y-e.y;dz=at.src.z-e.z}else if(at.vx!==undefined){dx=-at.vx;dy=-at.vy;dz=-at.vz}else{dx=at.x-e.x;dy=at.y-e.y;dz=at.z-e.z}
     const l=hyp(dx,dy,dz)||1;W.hitDirs=(W.hitDirs||[]).filter(h=>W.t-h.t<1.3);W.hitDirs.push({x:dx/l,y:dy/l,z:dz/l,t:W.t})}
   const sf=(kind==='laser'?1.25:kind==='kinetic'?.85:1)*tunedK(e,kind)*vsShK(e,at,kind)*(S.unb&&at&&MK[at.kind]&&(at.src===W.player||(at.src&&at.src.rp))&&!at.harp?1.25:1),hf=kind==='laser'?.75:kind==='kinetic'?1.15:1;
@@ -5380,16 +5393,16 @@ function stat(k,n){if(W){W.stats=W.stats||{};W.stats[k]=(W.stats[k]||0)+(n===und
 function killTorp(m,bySide){if(NET.cl)return;const i=W.missiles.indexOf(m);if(i<0)return;if(m.tgt&&m.tgt.role==='frigate')stat('torpShotDown');W.missiles.splice(i,1);toDebris(S.sectors[W.sid],m.inv);fxBoom(m,30,'#ffcf5a');if(bySide==='player')feed('Torpedo intercepted.','good')}
 function missileTgtValid(T){if(!T)return false;if(T.decoy)return T.life>0;if(T.masked&&!T.maskR)return false;   // stealth and lurkers keep a missile that's already inside their hidden radius
 if(T.type==='station')return W.stationEnt===T;if(T.type==='ship')return T.alive&&W.ents.includes(T)&&!(T.isPlayer&&(S.player.docked||W.dead));if(T.type==='outpost')return!!T.o.owner&&!T.o.breached;if(T.type==='works')return!!(W.works&&W.works.includes(T));return false}
-// torpedoes are siege weapons: their blast is built to crack hulls the size of a capital ship or a station, and a small ship
-// takes only TORP_SMALL of it, so a bomber can't torpedo its way through a dogfight
-const TORP_SMALL=.3;
+// torpedoes are siege weapons: their blast is built to crack hulls the size of a capital ship or a station. A small ship
+// takes none of it (user, 30 Nov 2026: "Torpedoes shouldn't hit fighters period"; was 0.3)
+const TORP_SMALL=0;
 function detonate(m,i){if(m.harp||m.jt){W.missiles.splice(i,1);toDebris(S.sectors[W.sid],m.inv||{});if(m.harp)harpHit(m);else jtHit(m);return}const s=S.sectors[W.sid],tp=m.kind==='torpedo',sw=m.kind==='swarm',BR=tp?110:sw?26:70;W.missiles.splice(i,1);fxBoom(m,tp?130:sw?28:55,m.col);if(tp)fxBoom(m,80,'#ffe2b0');
   for(const e of W.ents.slice()){if(e.type!=='ship'||!e.alive)continue;if(e.isPlayer&&(S.player.docked||W.dead))continue;if(!hostAt(m.side,m.src,e))continue;const d=d3(e,m);if(d<BR+e.st.radius){
     const bare=!tp&&e.shield<=e.st.sCap*.05,mul=bare?BARE_MUL:1;if(bare){fxSpark(e,'#ff9a6a',sw?3:8);if(m.side==='player'&&W.t-(W.bareT||-9)>1.5){W.bareT=W.t;flash('Shields down: missiles hit for ×1.8!')}}
     damageShip(e,(m.incend?(e.side==='brood'&&e.role==='builder'?1.5:.85):1)*m.dmg*mul*(d<e.st.radius+28?1:.45)*(tp&&e.role!=='frigate'?TORP_SMALL:1),m.side,m)}}
-  if(m.tgt&&m.tgt.type==='station'&&W.stationEnt===m.tgt&&hostile(m.side,m.tgt.fac)&&(d3(m.tgt,m)<240||(m.tgt.shield>0&&!m.tgt.offline&&bubIn(stBub(m.tgt),m.x,m.y,m.z,BR))))damageStation(m.tgt,m.dmg*(tp?TORP_STATION:1)*(m.incend&&m.tgt.fac==='brood'?1.5:1),m.side,m.kind,m.src);
+  if(m.tgt&&m.tgt.type==='station'&&W.stationEnt===m.tgt&&hostile(m.side,m.tgt.fac)&&(d3(m.tgt,m)<240||(m.tgt.shield>0&&!m.tgt.offline&&bubIn(stBub(m.tgt),m.x,m.y,m.z,BR))))damageStation(m.tgt,m.dmg*(tp?TORP_STATION/TORP_K:1)*(m.incend&&m.tgt.fac==='brood'?1.5:1),m.side,m.kind,m.src);
   if(W.works&&W.works.length)wkBlast(m,tp,BR);
-  const T=m.tgt;if(T&&T.type==='outpost'&&!T.o.breached&&T.o.owner&&hostile(m.side,T.o.owner)&&(d3(T,m)<(tp?230:170)||(T.o.shield>0&&W.outpostEnt===T&&bubIn(opBub(T),m.x,m.y,m.z,BR))))damageOutpost(T,m.dmg*(tp?3:1.5),m.side);
+  const T=m.tgt;if(T&&T.type==='outpost'&&!T.o.breached&&T.o.owner&&hostile(m.side,T.o.owner)&&(d3(T,m)<(tp?230:170)||(T.o.shield>0&&W.outpostEnt===T&&bubIn(opBub(T),m.x,m.y,m.z,BR))))damageOutpost(T,m.dmg*(tp?3/TORP_K:1.5),m.side);
   toDebris(s,m.inv)}
 function deployFlares(e){const fl=[];for(let i=0;i<3;i++){const d=rdir(),f={decoy:true,x:e.x,y:e.y,z:e.z,vx:e.vx*.4+d.x*120,vy:e.vy*.4+d.y*120,vz:e.vz*.4+d.z*120,life:3.2};W.decoys.push(f);fl.push(f)}
   const chance=Math.min(.95,(e.isPlayer||e.flares?.8:.6)*(1+.3*((CLASSES[e.cls].agile||1)-1)));for(const m of W.missiles)if(m.tgt===e&&d3(m,e)<1700&&Math.random()<chance*(m.kind==='torpedo'?.5:m.kind==='swarm'?.55:1))m.tgt=pick(fl);fxSpark(e,'#fff1c0',10)}
@@ -5860,7 +5873,7 @@ function physics(e,dt){if(e.inJump)return;
 // range: A + B*d + C*d² metres (d = range), one curve for ships and one for torpedoes. Tuned against a Light Fighter
 // strafing at 250 m/s for 80/60/40% hits at 600/900/1,200 m, and an inbound torpedo for 70/50/30%.
 let TUR={ship:[19.8,-.0126,1.52e-5],torp:[6.5,.0215,0]};
-function turretShot(from,t,spd,dmg,side,len,snd){if(!snd){const v=vAt(from);if(v>.08&&W.t-(W.turSnd||0)>.45){W.turSnd=W.t;SFX.turret(v*.8)}}const lp=leadPoint({x:from.x,y:from.y,z:from.z,vx:0,vy:0,vz:0},t,spd);const dd=d3(lp,from),TK=t&&t.kind==='torpedo'?TUR.torp:TUR.ship,jd=TK[0]+TK[1]*dd+TK[2]*dd*dd;let dx=lp.x-from.x+rnd(-jd,jd),dy=lp.y-from.y+rnd(-jd,jd),dz=lp.z-from.z+rnd(-jd,jd);const l=hyp(dx,dy,dz)||1;dx/=l;dy/=l;dz/=l;
+function turretShot(from,t,spd,dmg,side,len,snd,jk){if(!snd){const v=vAt(from);if(v>.08&&W.t-(W.turSnd||0)>.45){W.turSnd=W.t;SFX.turret(v*.8)}}const lp=leadPoint({x:from.x,y:from.y,z:from.z,vx:0,vy:0,vz:0},t,spd);const dd=d3(lp,from),TK=t&&t.kind==='torpedo'?TUR.torp:TUR.ship,jd=(TK[0]+TK[1]*dd+TK[2]*dd*dd)*(jk||1);let dx=lp.x-from.x+rnd(-jd,jd),dy=lp.y-from.y+rnd(-jd,jd),dz=lp.z-from.z+rnd(-jd,jd);const l=hyp(dx,dy,dz)||1;dx/=l;dy/=l;dz/=l;
   W.shots.push({x:from.x+dx*len,y:from.y+dy*len,z:from.z+dz*len,vx:dx*spd,vy:dy*spd,vz:dz*spd,dmg,side,src:null,ttl:Math.max(1,Math.min(1.6,dd/spd*1.15)),col:sideCol(side),sty:'turret',snd});return{x:dx,y:dy,z:dz}}
 function structUpdate(dt){
   const SE=W.stationEnt;hgLive(dt);
@@ -9456,7 +9469,10 @@ function subIsSt(R){return!!R&&!!R.kind&&R.owner!=='neutral'&&!!R.owner}
 function subRecOf(E){if(!E)return null;if(E.type==='station')return subIsSt(E.rec)?E.rec:null;return E.role==='frigate'&&subIsCap(E.tok)?E.tok:null}
 function subCapOf(rec){return rec&&rec.cls!==undefined&&!rec.kind}
 function subMax(rec,k){return(subCapOf(rec)?SUBT.cap:SUBT.st)[k]||0}
-function subTurN(rec){if(subCapOf(rec))return SUBT.pdN;const SE=W&&W.stationEnt;if(SE&&SE.rec===rec&&SE.turrets)return SE.turrets.length;if(rec.sub&&rec.sub.tur)return rec.sub.tur.length;const k=rec.fwd?STN.fdepot:STN[rec.kind];return k?k.tur:0}
+// how many point-defence guns a capital carries: destroyers fewer (user, 30 Nov 2026: "give them less point defense guns
+// that will make them more vulnerable"; DST.pd), every other capital SUBT.pdN
+function capPdN(rec){return rec&&isDst(rec)?DST.pd:SUBT.pdN}
+function subTurN(rec){if(subCapOf(rec))return capPdN(rec);const SE=W&&W.stationEnt;if(SE&&SE.rec===rec&&SE.turrets)return SE.turrets.length;if(rec.sub&&rec.sub.tur)return rec.sub.tur.length;const k=rec.fwd?STN.fdepot:STN[rec.kind];return k?k.tur:0}
 // the systems a capital or station has, in panel order
 function subKeys(rec){const br=subCapOf(rec)?rec.side==='brood':rec.owner==='brood';if(subCapOf(rec))return br?(isEsc(rec)?['pd','eng','torp']:['pd','eng','bay']):isEsc(rec)?['pd','eng','torp','shd','bay']:['pd','eng','shd','bay'];if(br)return['tur','shd'];return rec.kind==='depot'&&hgLvl(rec)>0?['tur','shd','bay','ring']:['tur','shd','ring']}
 function subHp(rec,k,i){const s=rec&&rec.sub,mx=subMax(rec,k);if(!s||s[k]===undefined)return mx;const v=s[k];return Array.isArray(v)?(v[i||0]===undefined?mx:v[i||0]):v}
@@ -9464,7 +9480,7 @@ function subHp(rec,k,i){const s=rec&&rec.sub,mx=subMax(rec,k);if(!s||s[k]===unde
 function subF(rec,k){if(!rec||!rec.sub)return 1;const h=subHp(rec,k),mx=subMax(rec,k);return h<=0?0:h<mx*.5?.5:1}
 function subOff(rec,k,i){return!!(rec&&rec.sub)&&subHp(rec,k,i)<=0}
 function subTurDown(rec){const k=subCapOf(rec)?'pd':'tur',n=subTurN(rec);if(!n||!rec||!rec.sub)return 0;let d=0;for(let i=0;i<n;i++)if(subHp(rec,k,i)<=0)d++;return d}
-function subInit(rec){if(rec.sub)return rec.sub;const s={},cap=subCapOf(rec);for(const k of subKeys(rec)){const mx=subMax(rec,k);s[k]=k==='pd'||k==='tur'?Array.from({length:cap?SUBT.pdN:subTurN(rec)},()=>mx):mx}return rec.sub=s}
+function subInit(rec){if(rec.sub)return rec.sub;const s={},cap=subCapOf(rec);for(const k of subKeys(rec)){const mx=subMax(rec,k);s[k]=k==='pd'||k==='tur'?Array.from({length:cap?capPdN(rec):subTurN(rec)},()=>mx):mx}return rec.sub=s}
 function subClean(rec){const s=rec.sub;if(!s)return;for(const k in s){const mx=subMax(rec,k),v=s[k];if(Array.isArray(v)?v.some(x=>x<mx):v<mx)return}delete rec.sub;delete rec.subHit}
 // shields down? (the only time systems can be hit)
 function subOpen(E){if(!E)return false;if(E.type==='station')return E.offline||E.shield<=0;return E.alive&&E.shield<=0}
@@ -9474,7 +9490,7 @@ function subLocal(E){if(E._subL&&E._subL.ok===MDL.ready)return E._subL.a;if(E.ty
     if(M&&M.sub&&E.fac!=='brood')for(const k of subKeys(rec))if(k!=='tur'&&M.sub[k])M.sub[k].forEach(m=>a.push({k,i:0,p:[m[0]*M.s,m[1]*M.s+3,m[2]*M.s],r:16*SUBT.hit[k]}))
     if(E.fac==='brood')a.push({k:'shd',i:0,p:BROOD_HEART.slice(),r:22})}
   else{const M=MDL.ready&&MDL.i[E.side==='brood'?BROOD_MDL[E.cls]:E.cls],R=E.st.radius*1.25,r=Math.max(13,E.st.radius*.15),tp=M&&(E.side==='brood'?M.sub&&M.sub.pd:M.tp);
-    if(tp&&tp.length)for(let i=0;i<SUBT.pdN;i++){const m=tp[i%tp.length];a.push({k:'pd',i,p:[m[0]*R,m[1]*R,m[2]*R],r})}
+    if(tp&&tp.length)for(let i=0;i<capPdN(rec);i++){const m=tp[i%tp.length];a.push({k:'pd',i,p:[m[0]*R,m[1]*R,m[2]*R],r})}
     if(M&&M.sub)for(const k of subKeys(rec))if(k!=='pd'&&M.sub[k])M.sub[k].forEach(m=>a.push({k,i:0,p:[m[0]*R,m[1]*R,m[2]*R],r:r*SUBT.hit[k]}))}
   E._subL={ok:MDL.ready,a};return a}
 function subWorldPts(E){const out=[];for(const s of subLocal(E)){qRot(E.q,s.p[0],s.p[1],s.p[2],_u);out.push({k:s.k,i:s.i,r:s.r,x:E.x+_u.x,y:E.y+_u.y,z:E.z+_u.z})}return out}
@@ -9649,7 +9665,7 @@ function carGuardWorld(){if(NET.cl||!W)return;for(const E of W.ents){if(E.role!=
 // works and Fighter hangar, L3 two of each, L4 three of each (the average of the three, hangar counted up to 3).
 function depotLevel(R){if(!R||R.kind!=='depot')return 0;if(R.fwd)return 1;const d=devOf(R);return Math.min(4,1+Math.floor(((d.def||0)+(d.armor||0)+Math.min(3,d.hangar||0))/3))}
 // the capital-vs-depot rebalance is switched on as a whole once tuned (BAL2.on); until then the old rules apply
-const BAL2={on:true,kExp:1,brk:.34,strikeK:2,coreGun:1.8,coreS:4100,coreH:8200,capK:[.2,.16,.123,.12],fK:[1,.4,.3,.5],sTime:240,mslK:1.5,
+const BAL2={on:true,kExp:1,brk:.34,strikeK:2,coreGun:2.43,coreS:5740,coreH:14350,   /* (30 Nov 2026, live) a strike fleet of a destroyer, 2 escorts and 4 fighters + 4 bombers takes a capital station about half the time (was 1.8, 4100, 8200: always) */ capK:[.2,.16,.123,.12],fK:[1,.4,.3,.5],sTime:240,mslK:1.5,
   escK:{1:4,2:3.8,3:3.6,4:3.5},depHit:[[130,250],[112,292],[96,276],[300,600]],range:[1600,1650,1700,1800]};
 // a depot's guns against capital ships and against craft, by level
 // a station's level for these tables: depots 1–4; core stations count as level 4 and grow from there with their own modules
@@ -11588,7 +11604,7 @@ function bmLogos(){const SE=W&&W.stationEnt,R=SE&&SE.rec;if(!SE||!bmOwned(R)||!b
 // line ship brought back (internal class 'frigate', shown as "destroyer"), with the approved models (Peregrine, Ironclad, Prism;
 // the Brood's Gullet) and a charged main gun: it charges, and while it charges its shields are down. Two assault ships.
 // The Unbound's carrier becomes the Ravager (approved model) and gains a charged main gun of its own; they build no sloops.
-const DST={hull:4200,shield:2000,assault:2,cap:2,   /* (user, 29 Nov 2026) two destroyers per side, was one */ costK:1.5,timeK:1.5,seal:2,lvl:4,range:2600,
+const DST={hull:4200,shield:2000,pd:4,pdJit:1.25,   /* (user, 30 Nov 2026) 4 point-defence guns against the other capitals' 6, and a little less accurate (25% wider spread), so bombers get through */ assault:2,cap:2,   /* (user, 29 Nov 2026) two destroyers per side, was one */ costK:1.5,timeK:1.5,seal:2,lvl:4,range:2600,
   gun:{charge:3,dmg:600,cd:4},maw:{charge:4,dmg:900,cd:7,len:2600,w:50},rav:{charge:3,dmg:500,cd:6},
   names:['Resolute','Tempest','Sentinel','Vindicator','Retribution','Thunderer','Valiant','Relentless','Indomitable','Reckoning'],
   mdl:{halcyon:'dz_peregrine',varkesh:'dz_ironclad',ostrova:'dz_prism',pirate:'dz_ravager'},
@@ -11618,7 +11634,7 @@ function dstMdl(fac,cls){if(cls==='frigate'&&DST.mdl[fac]&&fac!=='pirate')return
 {const o=shipMesh;shipMesh=function(fac,cls){const m=dstMdl(fac,cls);if(m&&mdlHas(m)){const key='dst'+fac+cls;if(MESH[key])return MESH[key];const L=new GB();L.seg([0,0,0],[0,0,0],[0,0,0]);return MESH[key]={hull:mdlMesh(m,fac,1),rim:L.upload(true),eng:engFix(m).map(e=>e.slice()),mdl:true}}return o.apply(this,arguments)}}
 // turrets on the models' own point-defence mounts (the Peregrine has eight: its middle pair stays bare, so six fire)
 {const o=mdlFrigTurrets;mdlFrigTurrets=function(e){const m=e&&!e._mt&&MDL.ready&&e.side!=='brood'&&e.turrets&&dstMdl(e.side==='pirate'?'pirate':e.fac,e.cls);const M=m&&MDL.i[m];if(M&&M.tp&&M.tp.length){e._mt=1;let tp=M.tp;if(tp.length===8)tp=tp.filter((_,i)=>i!==1&&i!==5);
-  const k=1.25/1.1;if(isDst(e.tok)&&e.turrets.length<tp.length)for(let i=e.turrets.length;i<tp.length;i++)e.turrets.push({p:[0,0,0],cool:rnd(.5)});e.turrets.forEach((tu,i)=>{const p=tp[i%tp.length];tu.p=[p[0]*k,p[1]*k,p[2]*k]});return}return o.apply(this,arguments)}}
+  const k=1.25/1.1;if(isDst(e.tok)&&e.turrets.length<tp.length)for(let i=e.turrets.length;i<tp.length;i++)e.turrets.push({p:[0,0,0],cool:rnd(.5)});e.turrets.forEach((tu,i)=>{const p=tp[i%tp.length];tu.p=[p[0]*k,p[1]*k,p[2]*k]});if(isDst(e.tok))e.turrets.length=Math.min(e.turrets.length,DST.pd);return}return o.apply(this,arguments)}}
 // ---- the charged main gun (destroyers, the Ravager) and the Brood's Maw Cannon
 function mgSpec(e){if(e.role!=='frigate'||!e.tok)return null;if(isDst(e.tok))return e.side==='brood'?DST.maw:DST.gun;if(isCar(e.tok)&&e.side==='pirate')return DST.rav;return null}
 function mgNose(e){qRot(e.q,0,0,1,_f);const r=e.st.radius;return{x:e.x+_f.x*r*.95,y:e.y+_f.y*r*.95+r*.1,z:e.z+_f.z*r*.95}}
@@ -22592,12 +22608,12 @@ FAC_MDL.freehold=Object.assign({},FH.mdl);DST.mdl.freehold='dz_arbiter';
 function fhFounder(P){P=P||S&&S.player;const F=P&&facFounder(P);if(F)return F;return allPilots().find(Q=>Q&&Q.decl)||null}
 function fhCol(){try{const F=fhFounder();return F?coCol(pkeyOf(F)):CO_DEF}catch(e){return'#f0b24a'}}
 function fhTrait(P){const F=fhFounder(P),t=F&&F.decl&&F.decl.trait;return t&&FH.TR[t.up]&&FH.TR[t.down]&&t.up!==t.down?t:null}
-function fhTraitText(t){return t?`${FH.TR[t.up]} +${Math.round(FH.k*100)}% · ${FH.TR[t.down]} −${Math.round(FH.k*100)}%`:'no brand trait yet'}
+function fhTraitText(t){return t?`${FH.TR[t.up]} +${Math.round(FH.k*100)}% · ${FH.TR[t.down]} −${Math.round((FH.kd||FH.k)*100)}%`:'no brand trait yet'}
 // a design for every class in the line: its model, the brand trait as its stat multipliers, and its slots with lasers for guns
 const FH_D={};
 function fhDesign(cls){const m=FH.mdl[cls];if(!m||!CLASSES[cls])return null;const t=fhTrait(),key=cls+'|'+(t?t.up+t.down:'');if(FH_D[key])return FH_D[key];
   const b=HULL_SLOTS[cls==='lodestar'?'bomber':cls]||{w:['gun','laser'],u:['land']};let w=b.w.map(k=>k==='gun'?'laser':k);if(cls==='lodestar')w=w.filter(k=>k!=='torpedo').concat(['laser']);
-  const d={m,name:FACTIONS.freehold.hulls[cls],w,u:b.u.slice(),txt:fhTraitText(t)};if(t){d[t.up]=1+FH.k;d[t.down]=1-FH.k;if(t.up==='energy')d.regen=1+FH.k;if(t.down==='energy')d.regen=1-FH.k;if(t.up==='speed')d.acc=1+FH.k;if(t.down==='speed')d.acc=1-FH.k}
+  const d={m,name:FACTIONS.freehold.hulls[cls],w,u:b.u.slice(),txt:fhTraitText(t)};if(t){d[t.up]=1+FH.k;d[t.down]=1-(FH.kd||FH.k);if(t.up==='energy')d.regen=1+FH.k;if(t.down==='energy')d.regen=1-(FH.kd||FH.k);if(t.up==='speed')d.acc=1+FH.k;if(t.down==='speed')d.acc=1-(FH.kd||FH.k)}
   return FH_D[key]=d}
 {const o=designOf;designOf=function(fac,cls){if(fac==='freehold')return fhDesign(cls);return o.apply(this,arguments)}}
 // ---- the brand trait, chosen when declaring (older declared factions pick it on the Allegiance tab)
@@ -22615,7 +22631,7 @@ CO_REMOTE.add('fhtrait');
   if(act==='fhtrait'){if(NET.cl){netSend({t:'act',act,arg});coErr='Working…';renderCompany();return}dockAction(act,arg);coErr=dockErr;renderCompany();return}return o.apply(this,arguments)}}
 function fhPicker(btnAct,lbl){const row=(s,cur)=>Object.keys(FH.TR).map(k=>`<button class="btn sm${cur===k?' pri':''}" type="button" data-co="fhpick" data-arg="${s}:${k}">${FH.TR[k]}</button>`).join(' ');
   const ok=fhPick.up&&fhPick.down&&fhPick.up!==fhPick.down;
-  return`<div class="note" style="margin:6px 0 4px">Your faction's ships are the Freehold line. Give them a brand trait: one strength (+${Math.round(FH.k*100)}%) and one weakness (−${Math.round(FH.k*100)}%).</div>
+  return`<div class="note" style="margin:6px 0 4px">Your faction's ships are the Freehold line. Give them a brand trait: one strength (+${Math.round(FH.k*100)}%) and one weakness (−${Math.round((FH.kd||FH.k)*100)}%).</div>
     <div style="margin:2px 0"><span class="note" style="display:inline-block;width:90px;margin:0">Strength</span> ${row('up',fhPick.up)}</div><div style="margin:2px 0 8px"><span class="note" style="display:inline-block;width:90px;margin:0">Weakness</span> ${row('down',fhPick.down)}</div>
     ${btnAct?`<button class="btn${ok?' pri':''}" type="button" data-co="${btnAct}" data-arg="${ok?fhPick.up+':'+fhPick.down:''}" ${ok?'':'disabled'}>${lbl}</button>`:''}`}
 {const o=allegianceHtml;allegianceHtml=function(P){P=P||S.player;let h=o.apply(this,arguments);if(!P||S.unb||S.training)return h;
@@ -23259,7 +23275,7 @@ function cvSmugHtml(c,P){const n=(S.econ.stock.pirate||{}).cv_smuggling||0,pr=cv
 //  - Prospector: a survey started from the console: about 20 s, then 3 minutes to reset. In a planet's system it finds every
 //    gas band well or ore deposit (sampled as a scout's probe or core sample would); the data is yours, as a scout's is.
 const CVI={radarR:3000,claimT:8,claimCd:120,rec:{n:2,go:12,on:90,re:120},pro:{t:20,cd:180},
-  ten:{R:400,hull:14,sh:25,en:25,max:100,unitHull:6,price:12},tro:{n:3,land:10,ok:.65,need:2,frac:.3,R:700},
+  ten:{R:400,hull:14,sh:25,en:25,max:100,unitHull:6,price:12},tro:{n:3,land:10,ok:{escort:.22,frigate:.15,carrier:.10},need:2,frac:.3,R:700},   /* (user, 30 Nov 2026) a company gets aboard an escort 22%, a destroyer 15%, a carrier 10% (was 65% on any) */
   stl:{R:900,Rt:1500,dur:120}};
 function cvHas(X,k){return!!X&&X.cls==='corvette'&&cvFit(X.cvm).includes(k)}
 function cvP(e){return e&&e.isPlayer?S.player:e&&e.rp&&S.pilots?S.pilots[e.rp]:e}
@@ -23305,7 +23321,7 @@ function cvTroops(e,dt){if(!e.isPlayer)return;const P=S.player;if(!cvHas(P,'troo
   if(!(P.troops>0)){if(W.t-(B.msg||-9)>8){B.msg=W.t;flash('No companies left aboard: they are replaced at docks.',true)}return}
   const why=cvCapRoom(T.tok);if(why){if(W.t-(B.msg||-9)>8){B.msg=W.t;flash(`Troops stand down: ${why}`,true)}return}
   if(B.t===0)flash(`Troops away: landing on ${shipLabel(T)}.`);B.t+=dt;if(B.t<CVI.tro.land)return;B.t=1e-6;P.troops--;
-  if(Math.random()<CVI.tro.ok){T.cvBoard=(T.cvBoard||0)+1;feed(`A company is aboard ${shipLabel(T)} (${T.cvBoard} of ${CVI.tro.need}).`,'good');if(T.cvBoard>=CVI.tro.need)cvCapture(T)}else feed(`A company was lost landing on ${shipLabel(T)}.`,'bad')}
+  if(Math.random()<(CVI.tro.ok[T.cls]||CVI.tro.ok.carrier)){T.cvBoard=(T.cvBoard||0)+1;feed(`A company is aboard ${shipLabel(T)} (${T.cvBoard} of ${CVI.tro.need}).`,'good');if(T.cvBoard>=CVI.tro.need)cvCapture(T)}else feed(`A company was lost landing on ${shipLabel(T)}.`,'bad')}
 function cvTroopMax(P){return cvFit(P.cvm).filter(k=>k==='troops').length*CVI.tro.n}
 function cvCapture(T){const t=T.tok;if(!t)return;const side=NET.on?S.player.faction:'player',old=t.side;t.side=side;if(NET.on)t.owner=curPid();else delete t.owner;t.dest=null;T.side=side;T.fac=side;T.cvBoard=0;if(T.ai){T.ai.tgt=null;T.ai.hunt=null}
   W.cvB={t:0};SFX.clunk();const nm=capName(t)+' '+t.name;flash(`★ ${nm} is yours. Order it from the galaxy map (M).`);feed(`★ Your troops took the ${sideName(old)} ${nm}.`,'good');try{if(FAC_IDS.includes(old))standAdd(old,-8,'you captured its capital ship',S.player)}catch(e){}}
@@ -24446,7 +24462,7 @@ function cbsFrame(x){const q=qMul(cvRy(Math.PI),cvRx(CBS.tip),q0()),r={x:0,y:0,z
 function cbsCombat(F){if(W.t-(F.lastHit||-99)<CBS.hitT)return true;for(const e of W.ents){if(e.type!=='ship'||!e.alive||!hostile('player',e.side)||mHid(e))continue;if(d3(e,F)<CBS.R)return true}return false}
 function cbsWing(F,T,g){const C=fctl(T),fly=(F.flights||[]).filter(p=>p.alive&&p.wg===g&&W.ents.includes(p)),out=sortiesOf(T).some(v=>v.wg===g),mis=(C.wm&&C.wm[g])||C.flights;
   const hp=fly.length?Math.round(fly.reduce((a,p)=>a+p.hull/p.st.hull,0)/fly.length*100):null;return[`${WNAME[g].toUpperCase()} WING`,out?'ON SORTIE':`${fly.length} FLYING · ${String((WING_MIS[mis]||[mis])[0]).toUpperCase()}`,hp==null?(out?`${wgCount(F,g)} CRAFT AWAY`:'IN THE BAY'):`HULL ${hp}%`]}
-function cbsSubs(T){const L=[];for(const k of subKeys(T)){if(k==='pd'){let up=0;for(let i=0;i<SUBT.pdN;i++)if(subHp(T,'pd',i)>0)up++;L.push(`PD ${up}/${SUBT.pdN}`);continue}const h=subHp(T,k),m=subMax(T,k);L.push(`${{eng:'ENG',shd:'SHD',bay:'BAY',torp:'TRP'}[k]||k.toUpperCase()} ${h<=0?'OFF':Math.round(h/m*100)+'%'}`)}return L}
+function cbsSubs(T){const L=[];for(const k of subKeys(T)){if(k==='pd'){let up=0;const n=capPdN(T);for(let i=0;i<n;i++)if(subHp(T,'pd',i)>0)up++;L.push(`PD ${up}/${n}`);continue}const h=subHp(T,k),m=subMax(T,k);L.push(`${{eng:'ENG',shd:'SHD',bay:'BAY',torp:'TRP'}[k]||k.toUpperCase()} ${h<=0?'OFF':Math.round(h/m*100)+'%'}`)}return L}
 {const o=bridgeScreens;bridgeScreens=function(c,B,F,O,C,T){const r=o.apply(this,arguments);try{if(!isCar(T))return r;const at=(x,y,z)=>{qRot(F.q,x,y,z,_u);return proj(O.x+_u.x,O.y+_u.y,O.z+_u.z)};
   const quad=(P,col,al)=>{const A=[P(-CBS.w/2,-CBS.h/2),P(CBS.w/2,-CBS.h/2),P(CBS.w/2,CBS.h/2),P(-CBS.w/2,CBS.h/2)].map(v=>at(...v));if(A.some(a=>a.behind))return null;c.globalAlpha=al;c.fillStyle=col;c.beginPath();A.forEach((a,i)=>i?c.lineTo(a.x,a.y):c.moveTo(a.x,a.y));c.closePath();c.fill();return A};
   const text=(P,lines,cols)=>{const C0=at(...P(0,0));if(C0.behind||C0.d>60)return;const fs=Math.max(7,Math.min(16,300/C0.d));c.globalAlpha=clamp(1.5-C0.d/45,.35,1);c.textAlign='center';
@@ -24922,6 +24938,43 @@ function devGood(P,k,n){P=P||S.player;n=Math.floor(+n);const I=ITEMS[k];
   return o.apply(this,arguments)}}
 {const o=hostRecv;hostRecv=function(L,m){if(m&&m.t==='devgd'){const c=MP.cl[L.peer],P=c&&c.ready&&S.pilots[c.pid];if(!P)return;if($('dev').hidden){netMsg(c.pid,'flash','Developer tools are off: the host has to open the developer panel (Ctrl+Alt+D) first.');return}
     const r=runAs(c.pid,()=>devGood(P,String(m.k||''),+m.n||0));sendPR(c,false,true);send(L,syncMsg(c));netMsg(c.pid,'flash',r||'');return}return o.apply(this,arguments)}}
+
+//@src 16zzzzzzzzz_bal3.js
+// ============================================================ the baselines' levers (30 Nov 2026)
+// The combat design doc's Baselines table (set by the user, 30 Nov 2026) says where live fights should land. These are the
+// levers the live tuning turns to get there; their values are set from live measurements (tools/simfast.js, the baseline
+// job lists in tools/baseline/), never from the off-screen model. Values tuned live overnight 30 Nov - 1 Dec 2026. Each lever and what moved it is in BEYOND_DESIGN.md.
+const BAL3={
+  perkDown:.03,      // a power's (and a declared faction's) weakness; its strength stays +12% (user: "smaller weakness")
+  broodK:.9,          // every Brood ship's hull and shields (user: "roughly 10% easier to kill: strength in numbers")
+  unbK:1.75,            // the Unbound hulls' (Raider, Corsair, Plunderer) guns and hull
+  bmbGun:.35,          // Bombers' guns (user: "no better than a Light Fighter against any fighter")
+  gbGun:.3,           // Heavy Bombers' guns (same baseline)
+  perkUp:{halcyon:.25,varkesh:.2},         // a power's strength, if +12% isn't enough to reach the baseline with the weakness shrunk (by faction)
+  capHull:{escort:.7,carrier:1,frigate:1},   // capital hull, by class
+  capShield:{escort:1,carrier:1,frigate:1}, // capital shields, by class
+  broodCar:1.2,        // the Brood carrier (Leviathan, 7000 hull) on top of broodK
+  merHull:.6,         // merchants' (freighter, bulker) hull
+  lance:1,           // the carrier's capital lance (220 a hit)
+  wingTorp:1.75,        // torpedoes fired by a carrier's wing craft
+  escPd:.85,           // an escort's point-defence shot (15 damage), against torpedoes and fighters alike
+  escTorpVs:{escort:25,frigate:.6}       // torpedoes fired by escorts (their capital torpedo bays), by target class (on top of TORP_VS)
+};
+// the powers' and the declared factions' weakness
+function bal3Perks(){for(const f of FAC_IDS){const F=FACTIONS[f];if(!F||!F.trait)continue;for(const k in F.trait){if(F.trait[k]<1)F.trait[k]=1-BAL3.perkDown;else if(F.trait[k]>1&&BAL3.perkUp[f])F.trait[k]=1+BAL3.perkUp[f]}
+    const pct=Math.round(BAL3.perkDown*100);if(F.traitText){F.traitText=F.traitText.replace(/−\d+%/,'−'+pct+'%');if(BAL3.perkUp[f])F.traitText=F.traitText.replace(/\+\d+%/,'+'+Math.round(BAL3.perkUp[f]*100)+'%')}}
+  try{if(typeof FH==='object'){FH.kd=BAL3.perkDown}}catch(e){}}
+bal3Perks();
+{const o=shipStatsBase;shipStatsBase=function(fac,cls,T){const s=o.apply(this,arguments);
+  if(fac==='brood'&&BAL3.broodK!==1){s.hull*=BAL3.broodK;s.sCap*=BAL3.broodK}
+  if((cls==='raider'||cls==='corsair'||cls==='plunderer')&&BAL3.unbK!==1){s.hull*=BAL3.unbK;s.dmg*=BAL3.unbK}
+  if(cls==='bomber'&&BAL3.bmbGun!==1)s.dmg*=BAL3.bmbGun;if(cls==='gunboat'&&BAL3.gbGun!==1)s.dmg*=BAL3.gbGun;
+  if(BAL3.capShield[cls]&&BAL3.capShield[cls]!==1)s.sCap*=BAL3.capShield[cls];
+  if((cls==='freighter'||cls==='bulker')&&BAL3.merHull!==1)s.hull*=BAL3.merHull;
+  return s}}
+{const o=capHullMax;capHullMax=function(t){let h=o.apply(this,arguments);const k=BAL3.capHull[t&&t.cls];if(k)h*=k;if(t&&t.side==='brood'){h*=BAL3.broodK;if(isCar(t))h*=BAL3.broodCar}return h}}
+// a capital ship is built at its full (levered) hull
+for(const k of['makeEscort','makeCarrier','makeDestroyer']){const o=globalThis[k]||eval(k);const w=function(){const t=o.apply(this,arguments);try{if(t)t.hull=capHullMax(t)}catch(e){}return t};try{eval(k+'=w')}catch(e){}}
 
 //@src 17_main.js
 // ============================================================ main loop

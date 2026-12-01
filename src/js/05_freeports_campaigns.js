@@ -152,7 +152,7 @@ function wkCollide(e,R){for(const w of worksIn())for(const c of w.col){const dx=
 function wkSegHit(w,ax,ay,az,bx,by,bz,pad){for(const c of w.col)if(segHit(ax,ay,az,bx,by,bz,c,c.r+(pad||0)))return c;return null}
 function wkShot(b,ox,oy,oz){for(const w of worksIn()){if(!hostile(b.side,w.fac))continue;const c=wkSegHit(w,ox,oy,oz,b.x,b.y,b.z,0);if(!c)continue;
     damageWorks(w,b.dmg,b.side,b.cap?'capital':'kinetic');fxSpark(b,'#ffd9a0',2);if(b.cap)fxBoom(b,50,'#ffd9a0');return true}return false}
-function wkBlast(m,tp,BR){for(const w of worksIn()){if(!hostile(m.side,w.fac))continue;if(w.col.some(c=>d3(c,m)<BR+c.r))damageWorks(w,m.dmg*(tp?TORP_STATION:1),m.side,m.kind)}}
+function wkBlast(m,tp,BR){for(const w of worksIn()){if(!hostile(m.side,w.fac))continue;if(w.col.some(c=>d3(c,m)<BR+c.r))damageWorks(w,m.dmg*(tp?TORP_STATION/TORP_K:1),m.side,m.kind)}}
 // drawing
 function wkMesh(name,fac){const key='wk'+name+fac;return MESH[key]||(MESH[key]=mdlMesh(name,fac,MDL.i[name].s))}
 function drawWorks(t){if(!MDL.ready)return;for(const w of worksIn()){const nm=WK_MDL[w.k],hg=w.k==='hangar';if((!hg&&!mdlHas(nm))||!w.parts)continue;const fac=w.fac,m=hg?hgMesh(fac):wkMesh(nm,fac),fr=wkHp(w)/wkMax(w),hurt=W.t-w.lastHit<.12,u=WKU[w.k];

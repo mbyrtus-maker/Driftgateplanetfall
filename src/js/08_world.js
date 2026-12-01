@@ -138,7 +138,7 @@ function spawnNPC(role,side,initial,lead){
 // guard drones: carried in the hold as items, flown out as tiny escorts; whatever survives goes home with the ship
 function spawnFrigate(t,arrive){if(!W||t.live)return null;const side=t.side,fac=side==='player'?S.player.faction:side,tier=1;
   const cl=t.cls||'frigate',e=makeNPC('frigate',side,cl,tier,t.load,`frig:${t.id}:${side}`);t.load={};t.live=true;e.fac=fac;e.st={...shipStats(fac,cl,tier),hull:capHullMax(t)};e.hull=Math.min(t.hull,e.st.hull);e.shield=Math.min(t.shield||e.st.sCap,e.st.sCap);e.tok=t;e.wpn='kinetic';
-  e.turrets=(cl==='carrier'?[[0,.55,.55],[0,.55,-.45],[.6,0,.2],[-.6,0,.2],[0,-.5,.1],[0,-.5,-.5]]:cl==='escort'?[[0,.55,.55],[0,.55,-.45],[.6,0,.2],[-.6,0,.2],[0,-.5,.1],[0,-.5,-.5]]:[[0,.55,.55],[0,.55,-.45],[.6,0,0],[-.6,0,0],[0,-.5,.1]]).map(p=>({p,cool:rnd(.5)}));e.lanceCd=rnd(1,2);
+  e.turrets=(cl==='carrier'?[[0,.55,.55],[0,.55,-.45],[.6,0,.2],[-.6,0,.2],[0,-.5,.1],[0,-.5,-.5]]:cl==='escort'?[[0,.55,.55],[0,.55,-.45],[.6,0,.2],[-.6,0,.2],[0,-.5,.1],[0,-.5,-.5]]:[[0,.55,.55],[0,.55,-.45],[.6,0,0],[-.6,0,0],[0,-.5,.1]]).map(p=>({p,cool:rnd(.5)}));if(cl==='frigate'&&typeof DST==='object')e.turrets.length=Math.min(e.turrets.length,DST.pd);e.lanceCd=rnd(1,2);
   if(arrive){const g=pick(GATES[W.sid]);e.x=g.x*.9;e.y=g.y*.9;e.z=g.z*.9;fxWarp(e,sideCol(side));frigArriveFx(e)}else{const o=rdir(.3);e.x=o.x*1300;e.y=o.y*300;e.z=o.z*1300}
   faceInstant(e,-e.x,-e.y,-e.z);W.ents.push(e);e.flights=[];
   if(cl==='carrier'){const wg=t.wing||[];t.wing=[];wg.forEach((c,i)=>{const ld=carKit(c),got={};for(const k in ld){const m=Math.min(ld[k],e.load[k]||0);if(m>0)got[k]=inv.take(e.load,k,m)}const p=makeNPC('flight',side,c,factionTier(fac),got,e.home);p.fac=fac;p.mom=e;p.wg=i%2?'B':'A';p.ai.orb=i/Math.max(1,wg.length)*TAU;const o=rdir();p.x=e.x+o.x*200;p.y=e.y+o.y*200;p.z=e.z+o.z*200;qCopy(p.q,e.q);e.flights.push(p);W.ents.push(p)})}
@@ -147,13 +147,13 @@ function despawnFrigate(e){const t=e.tok;if(t){t.hull=e.hull;t.shield=e.shield;i
 function fireTorps(e,T){const tier=Math.max(1,e.tier||1);for(const o of[-1,1])launchMissile(e,T,tier,'torpedo',o*e.st.radius*.45,true)}   // escort launchers reload on a cooldown: no stores spent, none left as wreckage
 function fireLance(e,T){if(e.cls==='escort'){if(T&&T.type&&(T.type==='ship'?T.alive:true))fireTorps(e,T);return}qRot(e.q,0,0,1,_f);const r=e.st.radius,sx=e.x+_f.x*r*.9,sy=e.y+_f.y*r*.9+r*.3,sz=e.z+_f.z*r*.9,spd=820,lp=T.type==='ship'?leadPoint({x:sx,y:sy,z:sz,vx:0,vy:0,vz:0},T,spd):T;
   let dx=lp.x-sx,dy=lp.y-sy,dz=lp.z-sz;const l=hyp(dx,dy,dz)||1;dx/=l;dy/=l;dz/=l;
-  W.shots.push({x:sx,y:sy,z:sz,vx:dx*spd,vy:dy*spd,vz:dz*spd,dmg:220,side:e.side,src:e,ttl:3.4,col:sideCol(e.side),sty:'capital',cap:true});fxSpark({x:sx,y:sy,z:sz},'#ffe2b0',10);
+  W.shots.push({x:sx,y:sy,z:sz,vx:dx*spd,vy:dy*spd,vz:dz*spd,dmg:220*BAL3.lance,side:e.side,src:e,ttl:3.4,col:sideCol(e.side),sty:'capital',cap:true});fxSpark({x:sx,y:sy,z:sz},'#ffe2b0',10);
   const v=vAt(e);if(v>.05)SFX.lance(Math.min(1,v*1.3))}
 function frigTurrets(e,dt){mdlFrigTurrets(e);const R=e.st.radius*1.1,C=e.tok&&fOwn(e.tok)?fctl(e.tok):null,mode=C?C.pd:'torps',pm=pmul(e.tok,'pd');if(mode==='hold'||pm<=0)return;for(const tu of e.turrets){if((tu.jamOff||0)>W.t||tu.dead)continue;tu.cool-=dt*pm;if(tu.cool>0)continue;qRot(e.q,tu.p[0]*R,tu.p[1]*R,tu.p[2]*R,_u);const wp={x:e.x+_u.x,y:e.y+_u.y,z:e.z+_u.z};let t=null,bd=800;
     if(mode!=='fighters')for(const m of W.missiles)if(m.kind==='torpedo'&&m.tgt===e&&hostile(e.side,m.side)){const d=d3(m,wp);if(d<bd){bd=d;t=m}}
     if(!t){bd=e.cls==='escort'?1400:1150;for(const o of W.ents){if(o.type!=='ship'||!o.alive||o.role==='frigate'||o.role==='limpet'||!hostE(e.side,o))continue;if((o.isPlayer&&(S.player.docked||W.dead)||mHid(o,e)))continue;const d=d3(o,wp);if(d<bd){bd=d;t=o}}}
     if(!t&&mode==='fighters'){bd=800;for(const m of W.missiles)if(m.kind==='torpedo'&&m.tgt===e&&hostile(e.side,m.side)){const d=d3(m,wp);if(d<bd){bd=d;t=m}}}
-    if(t){const es=e.cls==='escort';tu.cool=es?.3:.42;turretShot(wp,t,1300,es?15:10,e.side,12,'pd');if(W.t-(e.pdSnd||0)>2.2&&W.t-(W.pdG||-9)>1.1){const v=vAt(e);if(v>.04){e.pdSnd=W.t;W.pdG=W.t;SFX.pd(Math.min(1,v*1.4))}}}else tu.cool=.3}}
+    if(t){const es=e.cls==='escort';tu.cool=es?.3:.42;turretShot(wp,t,1300,(es?15*BAL3.escPd:10),e.side,12,'pd',e.cls==='frigate'?DST.pdJit:1);if(W.t-(e.pdSnd||0)>2.2&&W.t-(W.pdG||-9)>1.1){const v=vAt(e);if(v>.04){e.pdSnd=W.t;W.pdG=W.t;SFX.pd(Math.min(1,v*1.4))}}}else tu.cool=.3}}
 function frigateThink(e,dt){const t=e.tok;if(!t||!S.frigates.includes(t)){e.role='leave';return}if(t.dummy){e.vx=e.vy=e.vz=0;e.thrusting=e.boosting=false;e.hull=e.st.hull;e.shield=e.st.sCap;return}t.hull=e.hull;t.shield=e.shield;if(jamDark(e)){e.charging=0;e.thrusting=false;return}const C=fOwn(t)?fctl(t):null;
   frigTurrets(e,dt);
   const nx=isCar(t)&&!fOwn(t)&&t.dest&&HOP[t.sector][t.dest]===1&&capSiegeAt(t.dest,t)?null:frigHop(t);   // an AI carrier stands off next door from a hostile station, as off-screen, and strikes it with Bravo
@@ -164,7 +164,8 @@ function frigateThink(e,dt){const t=e.tok;if(!t||!S.frigates.includes(t)){e.role
   else{t.spin=null;e.charging=0}
   let T=null;
   if(C&&C.lanceMode==='target'&&C.tgt){const g=C.tgt;if(g.type==='works'?W.works.includes(g):g.type==='station'?W.stationEnt===g:g.type==='outpost'?(W.outpostEnt===g&&!g.o.breached):(g.alive&&W.ents.includes(g)))T=g;else C.tgt=null}
-  if(!T&&(!C||C.lanceMode==='auto')){const SE=W.stationEnt;if(SE&&hostile(e.side,SE.fac))T=SE;if(W.works&&W.works.length){const wt=wkPickFor(e,!!T,C?.35:.5);if(wt)T=wt}let bd=2600;for(const o of W.ents)if(o.role==='frigate'&&o.alive&&o!==e&&hostE(e.side,o)){const d=d3(o,e);if(d<bd){bd=d;T=o}}if(!T){const OE=W.outpostEnt;if(OE&&OE.o.owner&&hostile(e.side,OE.o.owner)&&!OE.o.breached&&d3(OE,e)<2600)T=OE}}
+  // (30 Nov 2026) a carrier closes on a hostile capital anywhere within 6 km; it used to sit out of range and its wing idle
+  if(!T&&(!C||C.lanceMode==='auto')){const SE=W.stationEnt;if(SE&&hostile(e.side,SE.fac))T=SE;if(W.works&&W.works.length){const wt=wkPickFor(e,!!T,C?.35:.5);if(wt)T=wt}let bd=e.cls==='carrier'?6000:2600;for(const o of W.ents)if(o.role==='frigate'&&o.alive&&o!==e&&hostE(e.side,o)){const d=d3(o,e);if(d<bd){bd=d;T=o}}if(!T){const OE=W.outpostEnt;if(OE&&OE.o.owner&&hostile(e.side,OE.o.owner)&&!OE.o.breached&&d3(OE,e)<2600)T=OE}}
   if(!T&&e.cls==='escort'&&(!C||C.lanceMode==='auto')){let bd=TORP_RANGE*.8;for(const o of W.ents)if(o.type==='ship'&&o.alive&&hostE(e.side,o)&&(o.cls==='bomber'||o.cls==='gunboat'||o.cls==='heavy')&&!mHid(o,e)&&!(o.isPlayer&&(S.player.docked||W.dead))){const d=d3(o,e);if(d<bd){bd=d;T=o}}}
   e.lanceT=T;
   if(C&&C.helm==='manual'){const mi=C.man&&performance.now()-C.man.at<800?C.man:{y:0,p:0},m=C.throttle*Math.min(1.6,pmul(t,'eng'));qRot(e.q,0,0,1,_f);qRot(e.q,1,0,0,_r);qRot(e.q,0,1,0,_u);
@@ -480,6 +481,8 @@ function droneThink(e,dt){const ai=e.ai,M=e.mom;
   if(e.mis==='sortie'&&big){if(NET.cl)return;const ev=S.events.find(v=>v.id===e.sortie),g=ev&&W.ents.find(x=>x.type==='gate'&&x.to===ev.to);if(!g||ev.stage!=='gather'){e.mis=null;e.sortie=null}else{const d=steer(e,g.x,g.y,g.z,dt,false,1.1);faceTo(e,g,dt);e.thrusting=true;e.boosting=d>900;if(d<260)sortieDepart(M,e);return}}
   if(PM==='escort'&&big&&!e.mis&&carGuardHome(M)){if(NET.cl)return;const d=d3(e,M);if(d<M.st.radius+110){carStow(M,e);return}steer(e,M.x,M.y,M.z,dt,true);faceTo(e,M,dt);e.thrusting=true;return}   // a pilot's Guard wing waits aboard
   if(PM==='recall'){if(NET.cl)return;const d=d3(e,M);if(d<M.st.radius+110){carStow(M,e);return}steer(e,M.x,M.y,M.z,dt,true);faceTo(e,M,dt);e.thrusting=true;return}
+  // (30 Nov 2026) a hunting wing's bombers with torpedoes go for hostile capital ships first: a carrier's power is its wing
+  if(PM==='hunt'&&isBmb(e.cls)&&(e.load.torpedo||0)>0){let C=null,bd=6000;for(const o of W.ents)if(o.role==='frigate'&&o.alive&&hostE(e.side,o)){const d=d3(o,e);if(d<bd){bd=d;C=o}}if(C){ai.tgt=C;fight(e,C,dt);return}}
   if(PM==='hunt'){let T=ai.tgt&&ai.tgt.alive&&ai.tgt.type==='ship'&&W.ents.includes(ai.tgt)&&hostile(e.side,ai.tgt.side)?ai.tgt:null;
     if(!T||ai.t<=0){ai.t=.6+rnd(.3);T=null;let bd=1e9;for(const o of W.ents)if(o.type==='ship'&&o.alive&&o.role!=='frigate'&&hostE(e.side,o)&&!((o.isPlayer&&(S.player.docked||W.dead))||mHid(o,e))){const d=d3(o,e)*(isBmb(o.cls)?.6:1);if(d<bd){bd=d;T=o}}ai.tgt=T}
     if(T){fight(e,T,dt);return}}

@@ -5,7 +5,7 @@
 // line ship brought back (internal class 'frigate', shown as "destroyer"), with the approved models (Peregrine, Ironclad, Prism;
 // the Brood's Gullet) and a charged main gun: it charges, and while it charges its shields are down. Two assault ships.
 // The Unbound's carrier becomes the Ravager (approved model) and gains a charged main gun of its own; they build no sloops.
-const DST={hull:4200,shield:2000,assault:2,cap:2,   /* (user, 29 Nov 2026) two destroyers per side, was one */ costK:1.5,timeK:1.5,seal:2,lvl:4,range:2600,
+const DST={hull:4200,shield:2000,pd:4,pdJit:1.25,   /* (user, 30 Nov 2026) 4 point-defence guns against the other capitals' 6, and a little less accurate (25% wider spread), so bombers get through */ assault:2,cap:2,   /* (user, 29 Nov 2026) two destroyers per side, was one */ costK:1.5,timeK:1.5,seal:2,lvl:4,range:2600,
   gun:{charge:3,dmg:600,cd:4},maw:{charge:4,dmg:900,cd:7,len:2600,w:50},rav:{charge:3,dmg:500,cd:6},
   names:['Resolute','Tempest','Sentinel','Vindicator','Retribution','Thunderer','Valiant','Relentless','Indomitable','Reckoning'],
   mdl:{halcyon:'dz_peregrine',varkesh:'dz_ironclad',ostrova:'dz_prism',pirate:'dz_ravager'},
@@ -35,7 +35,7 @@ function dstMdl(fac,cls){if(cls==='frigate'&&DST.mdl[fac]&&fac!=='pirate')return
 {const o=shipMesh;shipMesh=function(fac,cls){const m=dstMdl(fac,cls);if(m&&mdlHas(m)){const key='dst'+fac+cls;if(MESH[key])return MESH[key];const L=new GB();L.seg([0,0,0],[0,0,0],[0,0,0]);return MESH[key]={hull:mdlMesh(m,fac,1),rim:L.upload(true),eng:engFix(m).map(e=>e.slice()),mdl:true}}return o.apply(this,arguments)}}
 // turrets on the models' own point-defence mounts (the Peregrine has eight: its middle pair stays bare, so six fire)
 {const o=mdlFrigTurrets;mdlFrigTurrets=function(e){const m=e&&!e._mt&&MDL.ready&&e.side!=='brood'&&e.turrets&&dstMdl(e.side==='pirate'?'pirate':e.fac,e.cls);const M=m&&MDL.i[m];if(M&&M.tp&&M.tp.length){e._mt=1;let tp=M.tp;if(tp.length===8)tp=tp.filter((_,i)=>i!==1&&i!==5);
-  const k=1.25/1.1;if(isDst(e.tok)&&e.turrets.length<tp.length)for(let i=e.turrets.length;i<tp.length;i++)e.turrets.push({p:[0,0,0],cool:rnd(.5)});e.turrets.forEach((tu,i)=>{const p=tp[i%tp.length];tu.p=[p[0]*k,p[1]*k,p[2]*k]});return}return o.apply(this,arguments)}}
+  const k=1.25/1.1;if(isDst(e.tok)&&e.turrets.length<tp.length)for(let i=e.turrets.length;i<tp.length;i++)e.turrets.push({p:[0,0,0],cool:rnd(.5)});e.turrets.forEach((tu,i)=>{const p=tp[i%tp.length];tu.p=[p[0]*k,p[1]*k,p[2]*k]});if(isDst(e.tok))e.turrets.length=Math.min(e.turrets.length,DST.pd);return}return o.apply(this,arguments)}}
 // ---- the charged main gun (destroyers, the Ravager) and the Brood's Maw Cannon
 function mgSpec(e){if(e.role!=='frigate'||!e.tok)return null;if(isDst(e.tok))return e.side==='brood'?DST.maw:DST.gun;if(isCar(e.tok)&&e.side==='pirate')return DST.rav;return null}
 function mgNose(e){qRot(e.q,0,0,1,_f);const r=e.st.radius;return{x:e.x+_f.x*r*.95,y:e.y+_f.y*r*.95+r*.1,z:e.z+_f.z*r*.95}}

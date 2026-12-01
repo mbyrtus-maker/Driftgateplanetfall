@@ -954,7 +954,10 @@ function subIsSt(R){return!!R&&!!R.kind&&R.owner!=='neutral'&&!!R.owner}
 function subRecOf(E){if(!E)return null;if(E.type==='station')return subIsSt(E.rec)?E.rec:null;return E.role==='frigate'&&subIsCap(E.tok)?E.tok:null}
 function subCapOf(rec){return rec&&rec.cls!==undefined&&!rec.kind}
 function subMax(rec,k){return(subCapOf(rec)?SUBT.cap:SUBT.st)[k]||0}
-function subTurN(rec){if(subCapOf(rec))return SUBT.pdN;const SE=W&&W.stationEnt;if(SE&&SE.rec===rec&&SE.turrets)return SE.turrets.length;if(rec.sub&&rec.sub.tur)return rec.sub.tur.length;const k=rec.fwd?STN.fdepot:STN[rec.kind];return k?k.tur:0}
+// how many point-defence guns a capital carries: destroyers fewer (user, 30 Nov 2026: "give them less point defense guns
+// that will make them more vulnerable"; DST.pd), every other capital SUBT.pdN
+function capPdN(rec){return rec&&isDst(rec)?DST.pd:SUBT.pdN}
+function subTurN(rec){if(subCapOf(rec))return capPdN(rec);const SE=W&&W.stationEnt;if(SE&&SE.rec===rec&&SE.turrets)return SE.turrets.length;if(rec.sub&&rec.sub.tur)return rec.sub.tur.length;const k=rec.fwd?STN.fdepot:STN[rec.kind];return k?k.tur:0}
 // the systems a capital or station has, in panel order
 function subKeys(rec){const br=subCapOf(rec)?rec.side==='brood':rec.owner==='brood';if(subCapOf(rec))return br?(isEsc(rec)?['pd','eng','torp']:['pd','eng','bay']):isEsc(rec)?['pd','eng','torp','shd','bay']:['pd','eng','shd','bay'];if(br)return['tur','shd'];return rec.kind==='depot'&&hgLvl(rec)>0?['tur','shd','bay','ring']:['tur','shd','ring']}
 function subHp(rec,k,i){const s=rec&&rec.sub,mx=subMax(rec,k);if(!s||s[k]===undefined)return mx;const v=s[k];return Array.isArray(v)?(v[i||0]===undefined?mx:v[i||0]):v}
@@ -962,7 +965,7 @@ function subHp(rec,k,i){const s=rec&&rec.sub,mx=subMax(rec,k);if(!s||s[k]===unde
 function subF(rec,k){if(!rec||!rec.sub)return 1;const h=subHp(rec,k),mx=subMax(rec,k);return h<=0?0:h<mx*.5?.5:1}
 function subOff(rec,k,i){return!!(rec&&rec.sub)&&subHp(rec,k,i)<=0}
 function subTurDown(rec){const k=subCapOf(rec)?'pd':'tur',n=subTurN(rec);if(!n||!rec||!rec.sub)return 0;let d=0;for(let i=0;i<n;i++)if(subHp(rec,k,i)<=0)d++;return d}
-function subInit(rec){if(rec.sub)return rec.sub;const s={},cap=subCapOf(rec);for(const k of subKeys(rec)){const mx=subMax(rec,k);s[k]=k==='pd'||k==='tur'?Array.from({length:cap?SUBT.pdN:subTurN(rec)},()=>mx):mx}return rec.sub=s}
+function subInit(rec){if(rec.sub)return rec.sub;const s={},cap=subCapOf(rec);for(const k of subKeys(rec)){const mx=subMax(rec,k);s[k]=k==='pd'||k==='tur'?Array.from({length:cap?capPdN(rec):subTurN(rec)},()=>mx):mx}return rec.sub=s}
 function subClean(rec){const s=rec.sub;if(!s)return;for(const k in s){const mx=subMax(rec,k),v=s[k];if(Array.isArray(v)?v.some(x=>x<mx):v<mx)return}delete rec.sub;delete rec.subHit}
 // shields down? (the only time systems can be hit)
 function subOpen(E){if(!E)return false;if(E.type==='station')return E.offline||E.shield<=0;return E.alive&&E.shield<=0}
@@ -972,7 +975,7 @@ function subLocal(E){if(E._subL&&E._subL.ok===MDL.ready)return E._subL.a;if(E.ty
     if(M&&M.sub&&E.fac!=='brood')for(const k of subKeys(rec))if(k!=='tur'&&M.sub[k])M.sub[k].forEach(m=>a.push({k,i:0,p:[m[0]*M.s,m[1]*M.s+3,m[2]*M.s],r:16*SUBT.hit[k]}))
     if(E.fac==='brood')a.push({k:'shd',i:0,p:BROOD_HEART.slice(),r:22})}
   else{const M=MDL.ready&&MDL.i[E.side==='brood'?BROOD_MDL[E.cls]:E.cls],R=E.st.radius*1.25,r=Math.max(13,E.st.radius*.15),tp=M&&(E.side==='brood'?M.sub&&M.sub.pd:M.tp);
-    if(tp&&tp.length)for(let i=0;i<SUBT.pdN;i++){const m=tp[i%tp.length];a.push({k:'pd',i,p:[m[0]*R,m[1]*R,m[2]*R],r})}
+    if(tp&&tp.length)for(let i=0;i<capPdN(rec);i++){const m=tp[i%tp.length];a.push({k:'pd',i,p:[m[0]*R,m[1]*R,m[2]*R],r})}
     if(M&&M.sub)for(const k of subKeys(rec))if(k!=='pd'&&M.sub[k])M.sub[k].forEach(m=>a.push({k,i:0,p:[m[0]*R,m[1]*R,m[2]*R],r:r*SUBT.hit[k]}))}
   E._subL={ok:MDL.ready,a};return a}
 function subWorldPts(E){const out=[];for(const s of subLocal(E)){qRot(E.q,s.p[0],s.p[1],s.p[2],_u);out.push({k:s.k,i:s.i,r:s.r,x:E.x+_u.x,y:E.y+_u.y,z:E.z+_u.z})}return out}
@@ -1147,7 +1150,7 @@ function carGuardWorld(){if(NET.cl||!W)return;for(const E of W.ents){if(E.role!=
 // works and Fighter hangar, L3 two of each, L4 three of each (the average of the three, hangar counted up to 3).
 function depotLevel(R){if(!R||R.kind!=='depot')return 0;if(R.fwd)return 1;const d=devOf(R);return Math.min(4,1+Math.floor(((d.def||0)+(d.armor||0)+Math.min(3,d.hangar||0))/3))}
 // the capital-vs-depot rebalance is switched on as a whole once tuned (BAL2.on); until then the old rules apply
-const BAL2={on:true,kExp:1,brk:.34,strikeK:2,coreGun:1.8,coreS:4100,coreH:8200,capK:[.2,.16,.123,.12],fK:[1,.4,.3,.5],sTime:240,mslK:1.5,
+const BAL2={on:true,kExp:1,brk:.34,strikeK:2,coreGun:2.43,coreS:5740,coreH:14350,   /* (30 Nov 2026, live) a strike fleet of a destroyer, 2 escorts and 4 fighters + 4 bombers takes a capital station about half the time (was 1.8, 4100, 8200: always) */ capK:[.2,.16,.123,.12],fK:[1,.4,.3,.5],sTime:240,mslK:1.5,
   escK:{1:4,2:3.8,3:3.6,4:3.5},depHit:[[130,250],[112,292],[96,276],[300,600]],range:[1600,1650,1700,1800]};
 // a depot's guns against capital ships and against craft, by level
 // a station's level for these tables: depots 1–4; core stations count as level 4 and grow from there with their own modules

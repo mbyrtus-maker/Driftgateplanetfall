@@ -84,8 +84,10 @@ function damageShip(e,dmg,srcSide,at,kind){
   if(!e.alive||e.inJump||e.ghost||(e.isPlayer&&(W.detach||W.t<(W.ejectT||0))))return;if(NET.cl){if(e.isPlayer){if(e.shield>0)shHitShip(e,at);return}e.lastHit=W.t;if(e.shield>0){e.shHitT=W.t;e.shHitA=.4;shHitShip(e,at);fxSpark(at||e,'#8fc8ff',3)}else fxSpark(at||e,'#ffd9a0',3);return}e.lastHit=W.t;e.lastHitBy=srcSide;if(e.role==='frigate'&&e.tok&&e.tok.pings)dmg*=limpetK(e.tok,srcSide);const h0=e.hull,s0=e.shield,rec=()=>dmgRec(e,srcSide,at,(s0-Math.max(0,e.shield))+(h0-Math.max(0,e.hull)));
   // escorts are light capitals: a torpedo that connects guts one (about 4 hits at grade 1, 2 at grade 5)
   if(e.stealth){if(e.isPlayer)stealthOff(true);else{e.stealth=false;e.masked=false;e.maskR=0;e.boot=W.t+BOOT_T;if(e.rp&&NET.host)netMsg(e.rp,'stealthoff')}}
-  if(e.cls==='escort'&&(kind||(at&&at.kind))==='torpedo'){dmg*=ESC_TORP_MUL;stat('torpHit')}
-  if(e.cls==='frigate'||e.cls==='carrier'){if(e.tok)e.tok.fightT=S.T;const k=kind||(at&&at.kind);if(k==='torpedo'){dmg*=4;stat('torpHit');stat('torpDmg',dmg)}else if(k!=='capital'){if(e.shield>0){e.shield=Math.max(0,e.shield-dmg*.6);e.shHitT=W.t;e.shHitA=.5;shHitShip(e,at);fxSpark(at||e,'#8fc8ff',3)}else{fxSpark(at||e,'#ffd9a0',2);e.hull-=dmg*capChip(k);if(srcSide==='player'&&W.t-(W.capT||-99)>8){W.capT=W.t;flash('Fighter weapons only chip capital-ship armour. It takes a lot of hits; torpedoes do the real damage.',true)}}rec();if(e.hull<=0)killShip(e,srcSide,at);return}}
+  if((kind||(at&&at.kind))==='torpedo'&&at&&at.src&&at.src.cls==='escort')dmg*=BAL3.escTorpVs[e.cls]||1;   // an escort's own capital torpedoes, by target class (BAL3)
+  if((kind||(at&&at.kind))==='torpedo'&&at&&at.src&&at.src.role==='flight')dmg*=BAL3.wingTorp;   // a carrier wing's torpedoes (BAL3)
+  if(e.cls==='escort'&&(kind||(at&&at.kind))==='torpedo'){dmg*=TORP_VS.escort;stat('torpHit')}
+  if(e.cls==='frigate'||e.cls==='carrier'){if(e.tok)e.tok.fightT=S.T;const k=kind||(at&&at.kind);if(k==='torpedo'){dmg*=TORP_VS[e.cls];stat('torpHit');stat('torpDmg',dmg)}else if(k!=='capital'){if(e.shield>0){e.shield=Math.max(0,e.shield-dmg*.6);e.shHitT=W.t;e.shHitA=.5;shHitShip(e,at);fxSpark(at||e,'#8fc8ff',3)}else{fxSpark(at||e,'#ffd9a0',2);e.hull-=dmg*capChip(k);if(srcSide==='player'&&W.t-(W.capT||-99)>8){W.capT=W.t;flash('Fighter weapons only chip capital-ship armour. It takes a lot of hits; torpedoes do the real damage.',true)}}rec();if(e.hull<=0)killShip(e,srcSide,at);return}}
   if(e.isPlayer&&at&&srcSide){let dx,dy,dz;if(at.src&&at.src.x!==undefined&&at.vx===undefined){dx=at.src.x-e.x;dy=at.src.y-e.y;dz=at.src.z-e.z}else if(at.vx!==undefined){dx=-at.vx;dy=-at.vy;dz=-at.vz}else{dx=at.x-e.x;dy=at.y-e.y;dz=at.z-e.z}
     const l=hyp(dx,dy,dz)||1;W.hitDirs=(W.hitDirs||[]).filter(h=>W.t-h.t<1.3);W.hitDirs.push({x:dx/l,y:dy/l,z:dz/l,t:W.t})}
   const sf=(kind==='laser'?1.25:kind==='kinetic'?.85:1)*tunedK(e,kind)*vsShK(e,at,kind)*(S.unb&&at&&MK[at.kind]&&(at.src===W.player||(at.src&&at.src.rp))&&!at.harp?1.25:1),hf=kind==='laser'?.75:kind==='kinetic'?1.15:1;
@@ -446,16 +448,16 @@ function stat(k,n){if(W){W.stats=W.stats||{};W.stats[k]=(W.stats[k]||0)+(n===und
 function killTorp(m,bySide){if(NET.cl)return;const i=W.missiles.indexOf(m);if(i<0)return;if(m.tgt&&m.tgt.role==='frigate')stat('torpShotDown');W.missiles.splice(i,1);toDebris(S.sectors[W.sid],m.inv);fxBoom(m,30,'#ffcf5a');if(bySide==='player')feed('Torpedo intercepted.','good')}
 function missileTgtValid(T){if(!T)return false;if(T.decoy)return T.life>0;if(T.masked&&!T.maskR)return false;   // stealth and lurkers keep a missile that's already inside their hidden radius
 if(T.type==='station')return W.stationEnt===T;if(T.type==='ship')return T.alive&&W.ents.includes(T)&&!(T.isPlayer&&(S.player.docked||W.dead));if(T.type==='outpost')return!!T.o.owner&&!T.o.breached;if(T.type==='works')return!!(W.works&&W.works.includes(T));return false}
-// torpedoes are siege weapons: their blast is built to crack hulls the size of a capital ship or a station, and a small ship
-// takes only TORP_SMALL of it, so a bomber can't torpedo its way through a dogfight
-const TORP_SMALL=.3;
+// torpedoes are siege weapons: their blast is built to crack hulls the size of a capital ship or a station. A small ship
+// takes none of it (user, 30 Nov 2026: "Torpedoes shouldn't hit fighters period"; was 0.3)
+const TORP_SMALL=0;
 function detonate(m,i){if(m.harp||m.jt){W.missiles.splice(i,1);toDebris(S.sectors[W.sid],m.inv||{});if(m.harp)harpHit(m);else jtHit(m);return}const s=S.sectors[W.sid],tp=m.kind==='torpedo',sw=m.kind==='swarm',BR=tp?110:sw?26:70;W.missiles.splice(i,1);fxBoom(m,tp?130:sw?28:55,m.col);if(tp)fxBoom(m,80,'#ffe2b0');
   for(const e of W.ents.slice()){if(e.type!=='ship'||!e.alive)continue;if(e.isPlayer&&(S.player.docked||W.dead))continue;if(!hostAt(m.side,m.src,e))continue;const d=d3(e,m);if(d<BR+e.st.radius){
     const bare=!tp&&e.shield<=e.st.sCap*.05,mul=bare?BARE_MUL:1;if(bare){fxSpark(e,'#ff9a6a',sw?3:8);if(m.side==='player'&&W.t-(W.bareT||-9)>1.5){W.bareT=W.t;flash('Shields down: missiles hit for ×1.8!')}}
     damageShip(e,(m.incend?(e.side==='brood'&&e.role==='builder'?1.5:.85):1)*m.dmg*mul*(d<e.st.radius+28?1:.45)*(tp&&e.role!=='frigate'?TORP_SMALL:1),m.side,m)}}
-  if(m.tgt&&m.tgt.type==='station'&&W.stationEnt===m.tgt&&hostile(m.side,m.tgt.fac)&&(d3(m.tgt,m)<240||(m.tgt.shield>0&&!m.tgt.offline&&bubIn(stBub(m.tgt),m.x,m.y,m.z,BR))))damageStation(m.tgt,m.dmg*(tp?TORP_STATION:1)*(m.incend&&m.tgt.fac==='brood'?1.5:1),m.side,m.kind,m.src);
+  if(m.tgt&&m.tgt.type==='station'&&W.stationEnt===m.tgt&&hostile(m.side,m.tgt.fac)&&(d3(m.tgt,m)<240||(m.tgt.shield>0&&!m.tgt.offline&&bubIn(stBub(m.tgt),m.x,m.y,m.z,BR))))damageStation(m.tgt,m.dmg*(tp?TORP_STATION/TORP_K:1)*(m.incend&&m.tgt.fac==='brood'?1.5:1),m.side,m.kind,m.src);
   if(W.works&&W.works.length)wkBlast(m,tp,BR);
-  const T=m.tgt;if(T&&T.type==='outpost'&&!T.o.breached&&T.o.owner&&hostile(m.side,T.o.owner)&&(d3(T,m)<(tp?230:170)||(T.o.shield>0&&W.outpostEnt===T&&bubIn(opBub(T),m.x,m.y,m.z,BR))))damageOutpost(T,m.dmg*(tp?3:1.5),m.side);
+  const T=m.tgt;if(T&&T.type==='outpost'&&!T.o.breached&&T.o.owner&&hostile(m.side,T.o.owner)&&(d3(T,m)<(tp?230:170)||(T.o.shield>0&&W.outpostEnt===T&&bubIn(opBub(T),m.x,m.y,m.z,BR))))damageOutpost(T,m.dmg*(tp?3/TORP_K:1.5),m.side);
   toDebris(s,m.inv)}
 function deployFlares(e){const fl=[];for(let i=0;i<3;i++){const d=rdir(),f={decoy:true,x:e.x,y:e.y,z:e.z,vx:e.vx*.4+d.x*120,vy:e.vy*.4+d.y*120,vz:e.vz*.4+d.z*120,life:3.2};W.decoys.push(f);fl.push(f)}
   const chance=Math.min(.95,(e.isPlayer||e.flares?.8:.6)*(1+.3*((CLASSES[e.cls].agile||1)-1)));for(const m of W.missiles)if(m.tgt===e&&d3(m,e)<1700&&Math.random()<chance*(m.kind==='torpedo'?.5:m.kind==='swarm'?.55:1))m.tgt=pick(fl);fxSpark(e,'#fff1c0',10)}

@@ -26,7 +26,9 @@ function pirateTier(){return S.outposts.wrack.owner==='pirate'?2:1}
 function loadout(role,t,cls){
   if(cls==='mite')return{...MITE.kit};   // a Mite is grown from a little ore, not fitted out
   if(role==='miner')return{plate:cls==='dredger'?4:2,wire:2,drone:(CLASSES[cls]||{}).drones||2};if(role==='hauler')return{plate:cls==='bulker'?6:4,wire:1,drone:(CLASSES[cls]||{}).drones||2};
-  const o=role==='pirate'?(t>=2?{plate:3,wire:2,coil:1,missile:1}:{plate:2,wire:2}):(t>=3?{plate:3,wire:2,coil:2,lattice:1,missile:2}:t===2?{plate:3,wire:2,coil:2,missile:1}:{plate:3,wire:2});
+  // one kit at every grade (30 Nov 2026): a ship's grade is its parts' grade, and the kit no longer grows with it. Live, the
+  // tier-1 kit's missing missile and the tier-3 kit's second one made a grade worth 78-85% instead of the baseline's 60%.
+  const o=role==='pirate'?{plate:3,wire:2,coil:1,missile:1}:{plate:3,wire:2,coil:2,missile:1};
   if(cls==='interceptor'){o.plate=Math.max(1,o.plate-1);if(o.missile)o.missile=1}
   else if(cls==='heavy'){o.plate+=2;o.coil=(o.coil||0)+1;if(o.missile)o.missile+=1}
   else if(cls==='bomber'){o.plate+=2;o.coil=(o.coil||0)+1;delete o.missile;o.torpedo=3}

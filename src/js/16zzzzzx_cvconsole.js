@@ -21,7 +21,7 @@
 //  - Prospector: a survey started from the console: about 20 s, then 3 minutes to reset. In a planet's system it finds every
 //    gas band well or ore deposit (sampled as a scout's probe or core sample would); the data is yours, as a scout's is.
 const CVI={radarR:3000,claimT:8,claimCd:120,rec:{n:2,go:12,on:90,re:120},pro:{t:20,cd:180},
-  ten:{R:400,hull:14,sh:25,en:25,max:100,unitHull:6,price:12},tro:{n:3,land:10,ok:.65,need:2,frac:.3,R:700},
+  ten:{R:400,hull:14,sh:25,en:25,max:100,unitHull:6,price:12},tro:{n:3,land:10,ok:{escort:.22,frigate:.15,carrier:.10},need:2,frac:.3,R:700},   /* (user, 30 Nov 2026) a company gets aboard an escort 22%, a destroyer 15%, a carrier 10% (was 65% on any) */
   stl:{R:900,Rt:1500,dur:120}};
 function cvHas(X,k){return!!X&&X.cls==='corvette'&&cvFit(X.cvm).includes(k)}
 function cvP(e){return e&&e.isPlayer?S.player:e&&e.rp&&S.pilots?S.pilots[e.rp]:e}
@@ -67,7 +67,7 @@ function cvTroops(e,dt){if(!e.isPlayer)return;const P=S.player;if(!cvHas(P,'troo
   if(!(P.troops>0)){if(W.t-(B.msg||-9)>8){B.msg=W.t;flash('No companies left aboard: they are replaced at docks.',true)}return}
   const why=cvCapRoom(T.tok);if(why){if(W.t-(B.msg||-9)>8){B.msg=W.t;flash(`Troops stand down: ${why}`,true)}return}
   if(B.t===0)flash(`Troops away: landing on ${shipLabel(T)}.`);B.t+=dt;if(B.t<CVI.tro.land)return;B.t=1e-6;P.troops--;
-  if(Math.random()<CVI.tro.ok){T.cvBoard=(T.cvBoard||0)+1;feed(`A company is aboard ${shipLabel(T)} (${T.cvBoard} of ${CVI.tro.need}).`,'good');if(T.cvBoard>=CVI.tro.need)cvCapture(T)}else feed(`A company was lost landing on ${shipLabel(T)}.`,'bad')}
+  if(Math.random()<(CVI.tro.ok[T.cls]||CVI.tro.ok.carrier)){T.cvBoard=(T.cvBoard||0)+1;feed(`A company is aboard ${shipLabel(T)} (${T.cvBoard} of ${CVI.tro.need}).`,'good');if(T.cvBoard>=CVI.tro.need)cvCapture(T)}else feed(`A company was lost landing on ${shipLabel(T)}.`,'bad')}
 function cvTroopMax(P){return cvFit(P.cvm).filter(k=>k==='troops').length*CVI.tro.n}
 function cvCapture(T){const t=T.tok;if(!t)return;const side=NET.on?S.player.faction:'player',old=t.side;t.side=side;if(NET.on)t.owner=curPid();else delete t.owner;t.dest=null;T.side=side;T.fac=side;T.cvBoard=0;if(T.ai){T.ai.tgt=null;T.ai.hunt=null}
   W.cvB={t:0};SFX.clunk();const nm=capName(t)+' '+t.name;flash(`★ ${nm} is yours. Order it from the galaxy map (M).`);feed(`★ Your troops took the ${sideName(old)} ${nm}.`,'good');try{if(FAC_IDS.includes(old))standAdd(old,-8,'you captured its capital ship',S.player)}catch(e){}}

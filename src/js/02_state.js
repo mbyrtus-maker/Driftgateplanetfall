@@ -187,7 +187,9 @@ function carFullLoad(t){const f=t.side==='player'?sideNorm('player'):t.side;t.wi
 // where a capital rearms: its faction's shipyard system (or home); the Brood's at The Bloom
 function capBase(t){const f=t.side==='player'?sideNorm('player'):t.side;return f==='brood'?'bl':S.yards[f]?S.yards[f].sector:FAC_HOME(f)}
 // a carrier's wing craft are built to a simple deck pattern: plate and coil, no wire (wire is the scarcest component)
-function carKit(c){return c==='heavy'||isBmb(c)?{plate:6,coil:2}:c==='striker'?{plate:5,coil:1}:{plate:4,coil:1}}
+// (30 Nov 2026) a wing's bombers carry three torpedoes, as any bomber does: without them a carrier could not hurt another capital at all (live,
+// carrier against carrier did no damage in 5 minutes; the baseline is a coin flip in 3-5 minutes)
+function carKit(c){return isBmb(c)?{plate:6,coil:2,torpedo:3}:c==='heavy'?{plate:6,coil:2}:c==='striker'?{plate:5,coil:1}:{plate:4,coil:1}}
 function wingPick(f){return wpick(f==='brood'?{interceptor:2,striker:2,bomber:2}:{interceptor:1,striker:2,heavy:1.2,bomber:1.8})}
 // fill empty wing bays and assault bays from the faction's stores: the kits ride aboard, so the economy stays exact
 function capRefill(t){const f=t.side==='player'?sideNorm('player'):t.side,own=carOwned(t),st=own&&S.pilots&&S.pilots[t.owner]?S.pilots[t.owner].vault:S.econ.stock[f];if(!st)return;const srcs=own?[st]:[S.econ.fleet[f],st].filter(Boolean);

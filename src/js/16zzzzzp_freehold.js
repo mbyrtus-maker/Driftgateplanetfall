@@ -34,12 +34,12 @@ FAC_MDL.freehold=Object.assign({},FH.mdl);DST.mdl.freehold='dz_arbiter';
 function fhFounder(P){P=P||S&&S.player;const F=P&&facFounder(P);if(F)return F;return allPilots().find(Q=>Q&&Q.decl)||null}
 function fhCol(){try{const F=fhFounder();return F?coCol(pkeyOf(F)):CO_DEF}catch(e){return'#f0b24a'}}
 function fhTrait(P){const F=fhFounder(P),t=F&&F.decl&&F.decl.trait;return t&&FH.TR[t.up]&&FH.TR[t.down]&&t.up!==t.down?t:null}
-function fhTraitText(t){return t?`${FH.TR[t.up]} +${Math.round(FH.k*100)}% · ${FH.TR[t.down]} −${Math.round(FH.k*100)}%`:'no brand trait yet'}
+function fhTraitText(t){return t?`${FH.TR[t.up]} +${Math.round(FH.k*100)}% · ${FH.TR[t.down]} −${Math.round((FH.kd||FH.k)*100)}%`:'no brand trait yet'}
 // a design for every class in the line: its model, the brand trait as its stat multipliers, and its slots with lasers for guns
 const FH_D={};
 function fhDesign(cls){const m=FH.mdl[cls];if(!m||!CLASSES[cls])return null;const t=fhTrait(),key=cls+'|'+(t?t.up+t.down:'');if(FH_D[key])return FH_D[key];
   const b=HULL_SLOTS[cls==='lodestar'?'bomber':cls]||{w:['gun','laser'],u:['land']};let w=b.w.map(k=>k==='gun'?'laser':k);if(cls==='lodestar')w=w.filter(k=>k!=='torpedo').concat(['laser']);
-  const d={m,name:FACTIONS.freehold.hulls[cls],w,u:b.u.slice(),txt:fhTraitText(t)};if(t){d[t.up]=1+FH.k;d[t.down]=1-FH.k;if(t.up==='energy')d.regen=1+FH.k;if(t.down==='energy')d.regen=1-FH.k;if(t.up==='speed')d.acc=1+FH.k;if(t.down==='speed')d.acc=1-FH.k}
+  const d={m,name:FACTIONS.freehold.hulls[cls],w,u:b.u.slice(),txt:fhTraitText(t)};if(t){d[t.up]=1+FH.k;d[t.down]=1-(FH.kd||FH.k);if(t.up==='energy')d.regen=1+FH.k;if(t.down==='energy')d.regen=1-(FH.kd||FH.k);if(t.up==='speed')d.acc=1+FH.k;if(t.down==='speed')d.acc=1-(FH.kd||FH.k)}
   return FH_D[key]=d}
 {const o=designOf;designOf=function(fac,cls){if(fac==='freehold')return fhDesign(cls);return o.apply(this,arguments)}}
 // ---- the brand trait, chosen when declaring (older declared factions pick it on the Allegiance tab)
@@ -57,7 +57,7 @@ CO_REMOTE.add('fhtrait');
   if(act==='fhtrait'){if(NET.cl){netSend({t:'act',act,arg});coErr='Working…';renderCompany();return}dockAction(act,arg);coErr=dockErr;renderCompany();return}return o.apply(this,arguments)}}
 function fhPicker(btnAct,lbl){const row=(s,cur)=>Object.keys(FH.TR).map(k=>`<button class="btn sm${cur===k?' pri':''}" type="button" data-co="fhpick" data-arg="${s}:${k}">${FH.TR[k]}</button>`).join(' ');
   const ok=fhPick.up&&fhPick.down&&fhPick.up!==fhPick.down;
-  return`<div class="note" style="margin:6px 0 4px">Your faction's ships are the Freehold line. Give them a brand trait: one strength (+${Math.round(FH.k*100)}%) and one weakness (−${Math.round(FH.k*100)}%).</div>
+  return`<div class="note" style="margin:6px 0 4px">Your faction's ships are the Freehold line. Give them a brand trait: one strength (+${Math.round(FH.k*100)}%) and one weakness (−${Math.round((FH.kd||FH.k)*100)}%).</div>
     <div style="margin:2px 0"><span class="note" style="display:inline-block;width:90px;margin:0">Strength</span> ${row('up',fhPick.up)}</div><div style="margin:2px 0 8px"><span class="note" style="display:inline-block;width:90px;margin:0">Weakness</span> ${row('down',fhPick.down)}</div>
     ${btnAct?`<button class="btn${ok?' pri':''}" type="button" data-co="${btnAct}" data-arg="${ok?fhPick.up+':'+fhPick.down:''}" ${ok?'':'disabled'}>${lbl}</button>`:''}`}
 {const o=allegianceHtml;allegianceHtml=function(P){P=P||S.player;let h=o.apply(this,arguments);if(!P||S.unb||S.training)return h;

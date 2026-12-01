@@ -599,7 +599,7 @@ function vrLose(P,crate,s){const vr=vrOf(P.tune);for(const sl in vr){const id='v
 // combat grade curve: how many old-style grade steps each grade is worth for hull, shields, armour, guns, energy and missiles, so an
 // upgrade is an edge, not a wall. Same pilot skill, same hull: Grade 1 beats grade 2 about 40% of the time and grade 3 about 35%, on
 // every hull: MK_HULL gives heavy hulls (longer fights) a smaller step. Engines, holds, blast rigs and payload reloads keep their full steps.
-let MK_LV=[0,0,0.178,0.36,0.48,0.6],MK_K=1;const MK_HULL={interceptor:0.9,striker:0.76,heavy:[0.8,0.58],bomber:0.93,gunboat:0.87,wraith:0.52,raider:0.72,corsair:0.91,plunderer:0.48};const MK_TOP=5;/* Beyond: grades 1-5 (AI ships stay at grades 1-3); stronger steps so one grade is worth more than any one variant */let SWARM_K=.35,MSL_K=1;/* swarm micro-missiles were deciding dogfights on their own: now harassment more than a kill */const mkL=t=>MK_LV[clamp(Math.round(t),1,5)]*MK_K;
+let MK_LV=[0,0,0.07,0.15,0.28,0.41],MK_K=1;   /* (30 Nov 2026, live) one grade up wins about 60%, grade 5 against grade 1 about 90% (baseline); was 0.178,0.36,0.48,0.6 */const MK_HULL={interceptor:0.9,striker:0.76,heavy:[0.8,0.58],bomber:0.93,gunboat:0.87,wraith:0.52,raider:0.72,corsair:0.91,plunderer:0.48};const MK_TOP=5;/* Beyond: grades 1-5 (AI ships stay at grades 1-3); stronger steps so one grade is worth more than any one variant */let SWARM_K=.35,MSL_K=1;/* swarm micro-missiles were deciding dogfights on their own: now harassment more than a kill */const mkL=t=>MK_LV[clamp(Math.round(t),1,5)]*MK_K;
 function mkH(cls,t){const v=MK_HULL[cls];if(v==null)return(CLASSES[cls]&&CLASSES[cls].mkK)||1;return Array.isArray(v)?v[t>=3?1:0]:v}
 // every ship's shield capacity (30 Nov 2026: "globally strengthen shields by a small margin")
 const SHK={k:1.1};   // +10%: Halcyon v Ostrova 44% -> 49%, Varkesh v Ostrova 52% -> 50% (400 live fights each)
@@ -616,7 +616,11 @@ const SHOT_SPD=1150,SHOT_TTL=.9,SHOT_RANGE=SHOT_SPD*SHOT_TTL*.9;
 const LASER_ROF=10,LASER_RANGE=820;
 const MISSILE_SPD=780,MISSILE_RANGE=2400,LOCK_CONE=.24;
 const TORP_SPD=440,TORP_RANGE=2700;
-const missileDmg=t=>80*MSL_K*(1+.2*mkL(t)),torpDmg=t=>160*(1+.2*(t-1)),swarmDmg=t=>24*SWARM_K*(1+.2*mkL(t)),SWARM_N=8,BARE_MUL=1.8,TORP_STATION=5,
+// torpedo damage (user, 30 Nov 2026): TORP_K scales every torpedo (the Lancebreaker's beam with it); TORP_VS is the extra
+// against each capital class, tuned live so a group of 4 fighters + 4 bombers kills an escort 60%, a destroyer 40% and a
+// carrier 20% of the time. Stations, outposts and works divide TORP_K back out: their torpedo damage is unchanged.
+let TORP_K=1;const TORP_VS={escort:45,frigate:3,carrier:11};   /* tuned live 30 Nov 2026 (was escort 5, destroyer 4, carrier 4) */
+const missileDmg=t=>80*MSL_K*(1+.2*mkL(t)),torpDmg=t=>160*TORP_K*(1+.2*(t-1)),swarmDmg=t=>24*SWARM_K*(1+.2*mkL(t)),SWARM_N=8,BARE_MUL=1.8,TORP_STATION=5,
   SPEED_K=.75, // every ship and missile flies at three quarters of the original pace (missiles keep their range)
   MK={missile:{spd:780*SPEED_K,acc:520*SPEED_K,turn:3,ttl:8/SPEED_K,k:1},torpedo:{spd:440*SPEED_K,acc:220*SPEED_K,turn:1.25,ttl:13/SPEED_K,k:2.2},swarm:{spd:950*SPEED_K,acc:700*SPEED_K,turn:4.6,ttl:5/SPEED_K,k:.6}},lockTime=(t,torp)=>(torp?2.6:1.5)*(1-.07*(t-1));
 const rackItem=cls=>CLASSES[cls].torp?'torpedo':'missile';
