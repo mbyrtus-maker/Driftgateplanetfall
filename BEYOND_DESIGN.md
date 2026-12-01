@@ -4698,3 +4698,9 @@ changes. Changes tuned on such galaxy runs so far: Brood grazing/surges (30 Nov)
 ## Trade Charter 62.5% (30 Nov 2026)
 User: "Increase the trade charter by 25% of the 50": halProsp .003125, halImp .0015625 (62.5% of the original .005/.0025).
 Not tested in galaxy runs (off-screen battles are uncalibrated; see the rule above).
+
+## VOID: every galaxy win rate and game length above (30 Nov 2026)
+User: "I want a real live combat simulated galaxy ... without this everything else was trash, please delete or forget it."
+Every galaxy figure recorded before this note (win percentages, Brood share, median game length, from tools/fastsim.py and
+fastsim_diag.py) came from battles resolved by uncalibrated off-screen formulas and is void. Don't cite them. The live fight
+and siege measurements (calib_fights.py, calib_siege.py) stand. Replacement: galaxies where every battle is fought live.
