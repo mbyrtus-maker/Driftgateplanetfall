@@ -4746,3 +4746,7 @@ time in 400 s (baseline: a coin flip in 2-3 min), a lone raider catches a freigh
 - Bombers are built for a purpose: offensives against outposts carry none (stations still half bombers), and depot hangars
   hold fighters only.
 None of these has been measured yet; every live result before them is out of date for the classes they touch.
+- (1 Dec 2026, user) Lairs are the in-game answer to the Unbound spreading from the Wrack (rather than placing Unbound in the
+  shipping lanes at random, which the user doesn't want unless lairs fail). Each lair now tries for its own raid (1% a check)
+  or prowl (2%), and each raises the Unbound's cap on parties out at once by 2. Bombers keep striking depots (half of every
+  offensive on a station, depots included).
