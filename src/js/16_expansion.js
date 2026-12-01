@@ -1152,7 +1152,7 @@ function depotLevel(R){if(!R||R.kind!=='depot')return 0;if(R.fwd)return 1;const 
 // the capital-vs-depot rebalance is switched on as a whole once tuned (BAL2.on); until then the old rules apply
 const BAL2={on:true,kExp:1,brk:.34,strikeK:2,coreGun:2.52,coreS:5945,coreH:15170,   /* (30 Nov 2026, live) a strike fleet of a destroyer, 2 escorts and 4 fighters + 4 bombers takes a capital station about half the time (was 1.8, 4100, 8200: always) */ capK:[.2,.16,.123,.12],fK:[1,.4,.3,.5],sTime:240,mslK:1.5,
   escK:{1:4,2:3.8,3:3.6,4:3.5},depHit:[[130,250],[112,292],[96,276],[300,600]],range:[1600,1650,1700,1800],
-  depHk:[1,1,1,1],modPd:true,bmbWk:.45};   /* bmbWk: the chance a siege bomber takes the station's module works for 25-40 s instead of the station */   /* depHk: depot shield and hull by level; modPd: defence-module turrets shoot down torpedoes too */
+  depHk:[1,1.2,1.4,1.37],modPd:true,bmbWk:.45};   /* bmbWk: the chance a siege bomber takes the station's module works for 25-40 s instead of the station */   /* depHk: depot shield and hull by level; modPd: defence-module turrets shoot down torpedoes too */
 // a depot's guns against capital ships and against craft, by level
 // a station's level for these tables: depots 1–4; core stations count as level 4 and grow from there with their own modules
 function stationLevel(R){return!R?0:R.kind==='depot'?depotLevel(R):R.kind==='core'?4:0}
