@@ -3,7 +3,8 @@
 // The combat design doc's Baselines table (set by the user, 30 Nov 2026) says where live fights should land. These are the
 // levers the live tuning turns to get there; their values are set from live measurements (tools/simfast.js, the baseline
 // job lists in tools/baseline/), never from the off-screen model. Values tuned live overnight 30 Nov - 1 Dec 2026. Each lever and what moved it is in BEYOND_DESIGN.md.
-const BAL3={
+const BAL3={brNoSh:1,   /* (user, 1 Dec 2026) Brood ships and stations have no shields: hull + shield x this (1: the same total) */
+  
   perkDown:.03,      // a power's (and a declared faction's) weakness; its strength stays +12% (user: "smaller weakness")
   broodK:.9,          // every Brood ship's hull and shields (user: "roughly 10% easier to kill: strength in numbers")
   unbK:1.75,            // the Unbound hulls' (Raider, Corsair, Plunderer) guns and hull
@@ -26,6 +27,8 @@ function bal3Perks(){for(const f of FAC_IDS){const F=FACTIONS[f];if(!F||!F.trait
 bal3Perks();
 {const o=shipStatsBase;shipStatsBase=function(fac,cls,T){const s=o.apply(this,arguments);
   if(fac==='brood'&&BAL3.broodK!==1){s.hull*=BAL3.broodK;s.sCap*=BAL3.broodK}
+  // no Brood ship carries a shield (user, 1 Dec 2026): its shield goes into hull, which regrows
+  if(fac==='brood'&&BAL3.brNoSh&&s.sCap>0){s.hull+=s.sCap*BAL3.brNoSh;s.sCap=0}
   if((cls==='raider'||cls==='corsair'||cls==='plunderer')&&BAL3.unbK!==1){s.hull*=BAL3.unbK;s.dmg*=BAL3.unbK}
   if(cls==='bomber'&&BAL3.bmbGun!==1)s.dmg*=BAL3.bmbGun;if(cls==='gunboat'&&BAL3.gbGun!==1)s.dmg*=BAL3.gbGun;
   if(BAL3.capShield[cls]&&BAL3.capShield[cls]!==1)s.sCap*=BAL3.capShield[cls];
@@ -37,3 +40,10 @@ for(const k of['makeEscort','makeCarrier','makeDestroyer']){const o=globalThis[k
 // the Brood's numbers (user: "tune to the 20% target"): fewer and smaller offensives, slower building and grazing. Galaxy runs
 // (tools/galaxyfast.js, 1 Dec 2026): untouched, the Brood won 42% of 120 galaxies on the tuned build; with these, 29% of 70.
 BAL.brN=2;BAL.brGraze*=.6;BAL.brOff*=.6;BAL.brBuild*=.8;
+
+// no Brood station has a shield either (user, 1 Dec 2026): the shield goes into hull, every time the station's figures are set
+function brNoShSt(R){if(!R||R.owner!=='brood'||!(R.sMax>0)||!BAL3.brNoSh)return;const hR=R.hMax?R.hull/R.hMax:1;R.hMax=Math.round(R.hMax+R.sMax*BAL3.brNoSh);R.hull=R.hMax*hR;R.sMax=0;R.shield=0}
+{const o=makeStation;makeStation=function(){const R=o.apply(this,arguments);brNoShSt(R);return R}}
+{const o=applyDev;applyDev=function(R){const r=o.apply(this,arguments);brNoShSt(R);if(R&&R.owner==='brood'&&W&&W.stationEnt&&W.stationEnt.rec===R){W.stationEnt.sMax=0;W.stationEnt.shield=0}return r}}
+{const o=addStationEnt;addStationEnt=function(R){brNoShSt(R);const e=o.apply(this,arguments);if(e&&R&&R.owner==='brood'){e.sMax=0;e.shield=0}return e}}
+{const o=strategicTick;strategicTick=function(){try{for(const id in S.stations)brNoShSt(S.stations[id])}catch(e){}return o.apply(this,arguments)}}
