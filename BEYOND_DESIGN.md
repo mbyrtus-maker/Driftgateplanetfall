@@ -4686,3 +4686,11 @@ User: "The unbound. Each ship when built gets a random +12% strength and random 
 unbScav (16zzzzzg_unbjoin.js): one strength and one different weakness from hull, shields, reactor, weapons, speed, agility,
 kept through refits (docFit). Live, 400 fights: the Unbound still win 4% against perk-less ships (was 3%): their scrap hulls,
 not their perks, make them weak.
+
+## RULE: off-screen battles come only from live combat (30 Nov 2026)
+User: "Off-screen battles are not allowed to simulate EVER NOT EVER ALLOWED to simulate without the LIVE combat simulations."
+An off-screen battle may only be resolved by numbers measured in live combat simulations (tools/calib_fights.py,
+tools/calib_siege.py; the combat design doc, claude.ai artifact 6a37a7d1-8f35-45d1-aef5-3991e79b758b). Every off-screen
+formula is fitted to and checked against those live means; a fight type with no live measurement can't be resolved off-screen
+until it has one. Galaxy simulations (fastsim) that resolve battles with an uncalibrated formula are not evidence for balance
+changes. Changes tuned on such galaxy runs so far: Brood grazing/surges (30 Nov), Varkesh tough 1.12 -> 1.0, Trade Charter halved.
