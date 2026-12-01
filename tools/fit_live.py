@@ -87,7 +87,7 @@ def kl(obs,pred,n):   # binomial deviance (half): n x KL(observed share || model
 DEF_LF={'b0':3.2,'g':.3,'a':.7,'c':.2,'ll':.95,'q':{'striker':1,'interceptor':.4,'heavy':1.4,'gunboat':.5,'bomber':.9},'t':[0,.5,1,1.5,1.9,2.2],
   's':{'plain':1,'halcyon':1,'varkesh':1,'ostrova':1,'brood':1,'pirate':1},'h':{c:1 for c in FCLS},'cf':{c:1 for c in FCLS},
   'st':{'outpost':[0,4,5,6,7,8],'depot':[0,4,6,8,10],'fwd':3,'core':16,'hive':16,'free':8},'cap':{'escort':20,'carrier':16,'frigate':20,'brood':16},
-  'duel':{},'hit':{},'gun':{},'wing':{},'sor':{},'vs':{},'bc':1,'stc':{},'ch':{},'cat':{'k':.5,'m':1,'bulker':1,'freighter':1,'side':{}},'dz':{'scout':{},'scout2':{},'build':{},'ind':{}}}
+  'duel':{},'hit':{},'gun':{},'wing':{},'vs':{},'bc':1,'stc':{},'ch':{},'cat':{'k':.5,'m':1,'bulker':1,'freighter':1,'side':{}},'dz':{'scout':{},'scout2':{},'build':{},'ind':{}}}
 def fit_fighters(D,LF):
   rows=D['fights']+[c for c in D['caps'] if not any('cap' in u for u in c['A']+c['B']) and not c['merA']]
   sides=['halcyon','varkesh','ostrova','brood','pirate'];cl=['interceptor','heavy','gunboat','bomber'];ti=[1,3,4,5]
@@ -155,7 +155,16 @@ def fit_stations(D,LF):
   for k,lv in keys:
     v=LF['st'][k];x0.append(math.log(v[lv] if lv is not None else v))
   x0+=[0.,0.];r=minimize(obj,np.array(x0),method='Nelder-Mead',options={'maxiter':40000,'maxfev':40000,'adaptive':True})
-  L=put(r.x);print('stations: objective %.1f over %d rows, keys %s'%(r.fun,len(rows),keys));return L
+  L=put(r.x)
+  # levels never measured live take the nearest measured level's value (no evidence that they differ); a forward depot
+  # was never measured: it takes a level-1 depot's
+  meas={(k,lv) for k,lv in keys}
+  for k in ('outpost','depot'):
+    got=[lv for kk,lv in meas if kk==k]
+    for lv in range(1,len(L['st'][k])):
+      if lv not in got and got:L['st'][k][lv]=L['st'][k][min(got,key=lambda g:abs(g-lv))]
+  L['st']['fwd']=L['st']['depot'][1]
+  print('stations: objective %.1f over %d rows, keys %s'%(r.fun,len(rows),keys));return L
 def fit_caps(D,LF):
   rows=[c for c in D['caps'] if any('cap' in u for u in c['A']) and not any('cap' in u for u in c['B']) and not c['merA']]
   if not rows:return LF
@@ -213,9 +222,9 @@ def fit_rates(D,LF):
     if r['live_win']>=.999:lost=1
     add('hit',a+'>'+k,lost/secs/len(A))
     if r.get('capHull') is not None:add('gun',k+'>'+a,(1-r['capHull'])/secs)
-    if a=='carrier' and r.get('wingLeft') is not None:add('wing',k,(1-r['wingLeft'])/secs);add('sor',k,lost/secs/12)
+    if a=='carrier' and r.get('wingLeft') is not None:add('wing',k,(1-r['wingLeft'])/secs)
   for (tab,k),v in acc.items():L[tab][k]=round(sum(v)/len(v),6)
-  print('rates:',{t:L[t] for t in ['duel','hit','gun','wing','sor']});return L
+  print('rates:',{t:L[t] for t in ['duel','hit','gun','wing']});return L
 def fit_catch(D,LF):
   rows=[c for c in D['caps'] if c['merA'] and len(c['A'])==0 and c.get('A_merSafe') is not None]
   erows=[c for c in D['caps'] if c['merA'] and len(c['A'])>0 and c.get('A_merSafe') is not None]

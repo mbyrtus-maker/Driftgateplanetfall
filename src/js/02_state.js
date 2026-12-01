@@ -301,12 +301,18 @@ function sortieTick(){for(const ev of S.events){if(ev.type!=='sortie'||ev.stage=
         for(const c of ev.craft){const ld=carKit(c),got={};for(const k in ld){const m=Math.min(ld[k],ev.force[k]||0);if(m>0)got[k]=inv.take(ev.force,k,m)}const sg=ev.tgt==='st'&&!isBmb(c),e=makeNPC(sg?'strike':'raider',sd,c,factionTier(sd),got,'ev:'+ev.id);if(sg)e.ai.siege=1;e.fac=sd;e.sortieEv=ev.id;e.x=g.x*.93+rnd(-80,80);e.y=g.y*.93+rnd(-40,40);e.z=g.z*.93+rnd(-80,80);if(TE&&TE.type==='ship')e.ai.tgt=TE;fxWarp(e,sideCol(sd));W.ents.push(e)}})}}
     if(w&&ev.spawned){if(!BAL2.on)sortieLiveHit(ev,w,sd)}
     else{if(ev.spawned)ev.spawned=0;   // the system closed: the craft's kits are back in ev.force; survivors are what's left in ev.craft
-      // out of sight, by the live fit (04b_livefit.js): each craft hits the station at the measured per-craft rate and is shot
-      // down at the measured rate; against a capital ship the strike is one battle, fought when it arrives
+      // out of sight, by the live fit (04b_livefit.js): the strike is one battle against the station, its garrison and its
+      // hangar fighters, fought when it arrives (the same model as an offensive; a carrier's wing was never measured
+      // striking on its own as a rate)
       const Rs=S.stations[ev.to],lose=i=>{const c=ev.craft.splice(i,1)[0],ld=carKit(c),got={};for(const kk in ld){const m=Math.min(ld[kk],ev.force[kk]||0);if(m>0)got[kk]=inv.take(ev.force,kk,m)}toDebris(S.sectors[ev.to],got);ev.lost++};
-      if(ev.tgt==='st'&&Rs&&hostileStationAt(ev.to,sd)){distressCall(ev.to,Rs.name,Rs.owner,sd);const sk=lfStKey(Rs),d=(LF.sor[sk]||0)*ev.craft.length*Rs.hMax*10;Rs.shield=0;Rs.hull-=d;ev.dmg+=d;
-        if(Rs.hull<=0){if(Rs.kind==='depot'){if(Rs.owner!=='brood'&&sd!=='brood'&&ev.mode!=='raze'){const g=garrison(Rs);if(capLoads(ev.to,sd)>=g){useLoads(ev.to,sd,g,Rs);captureDepot(ev.to,sd)}else Rs.hull=1}else razeStation(ev.to,sd)}else if(Rs.kind==='free')razeStation(ev.to,'brood');else Rs.hull=1}
-        const pl=(LF.wing[sk]||0)*10;for(let i=ev.craft.length-1;i>=0;i--)if(Math.random()<pl)lose(i)}
+      if(ev.tgt==='st'&&Rs&&hostileStationAt(ev.to,sd)&&!ev.lfDone){ev.lfDone=1;distressCall(ev.to,Rs.name,Rs.owner,sd);
+        const A=ev.craft.map(c=>({side:sd,cls:c,tier:factionTier(sd)})),D=[lfStUnit(Rs)],gk='S.'+ev.to,gar=FACTIONS[Rs.owner]?grForce(gk,{}):[];
+        for(const x of gar){D.push({side:Rs.owner,cls:x.m.c||'striker',tier:x.m.t||factionTier(Rs.owner)});inv.addAll(x.m.load,x.kit)}for(const h of Rs.hg||[])D.push({side:Rs.owner,cls:h.cls||'striker',tier:h.tier||factionTier(Rs.owner)});
+        const B=lfBattle(A,D),s=S.sectors[ev.to];if(gar.length){const force={},ships=grForce(gk,force);grSettle(gk,ships,force,B.lossB,s)}if((Rs.hg||[]).length)Rs.hg=Rs.hg.filter(h=>{if(Math.random()<B.lossB){toDebris(s,h.load);return false}return true});
+        for(let i=ev.craft.length-1;i>=0;i--)if(Math.random()<B.lossA)lose(i);
+        if(B.aWon){ev.dmg+=Math.max(0,Rs.hull)+Math.max(0,Rs.shield);Rs.shield=0;Rs.hull=0;
+          if(Rs.kind==='depot'){if(Rs.owner!=='brood'&&sd!=='brood'&&ev.mode!=='raze'){const g=garrison(Rs);if(capLoads(ev.to,sd)>=g){useLoads(ev.to,sd,g,Rs);captureDepot(ev.to,sd)}else Rs.hull=1}else razeStation(ev.to,sd)}else if(Rs.kind==='free')razeStation(ev.to,'brood');else Rs.hull=1}
+        else ev.until=S.T}   // beaten off: the survivors turn for home
       else if(ev.tgt!=='st'&&!ev.lfDone){const o=frigatesIn(ev.to).find(x=>'c'+x.id===ev.tgt&&hostE(sd,x)&&!x.live);if(o){ev.lfDone=1;const h0=o.hull,B=lfCapFight(ev.craft.map(c=>({side:sd,cls:c,tier:factionTier(sd)})),[o],null,S.sectors[ev.to]);if(ev.force.torpedo)toDebris(S.sectors[ev.to],{torpedo:inv.take(ev.force,'torpedo',ev.force.torpedo)});ev.dmg+=Math.max(0,h0-o.hull);
           for(let i=ev.craft.length-1;i>=0;i--)if(Math.random()<B.lossA)lose(i);if(o.hull<=0)killFrigateToken(o,`by ${t?t.name+"'s":'a carrier'} strike`)}}}
     sortieReport(ev,t);

@@ -450,7 +450,7 @@ function raidVsDefense(r,sid,X){if(!X.D.length)return true;const B=lfBattle(lfFr
   else{if(fr)feed(`✔ The defence in ${DEF[sid].name} drove off ${art(raidWho(r.side)).toLowerCase()} ${raidWho(r.side)} raiding party.`,'good');raidHome(r)}
   return false}
 // the chance a raid of this strength catches a lone merchant of this hull before it jumps out (measured)
-function raidCatchP(r,t,esc){if(r.lockK)return 1;const E=lfE(lfFromRaid(r),[]),C=LF.cat,k=(C.k||0)*(C[t.cls]||1)*(C.side[sideNorm(r.side)]||1)*(esc?(C.esc||{})[sideNorm(r.side)]||1:1);   // an escort's fight buys the convoy time to run (C.esc)return 1-Math.exp(-k*Math.pow(E,C.m||1))}
+function raidCatchP(r,t,esc){if(r.lockK)return 1;const E=lfE(lfFromRaid(r),[]),C=LF.cat,k=(C.k||0)*(C[t.cls]||1)*(C.side[sideNorm(r.side)]||1)*(esc?(C.esc||{})[sideNorm(r.side)]||1:1);return 1-Math.exp(-k*Math.pow(E,C.m||1))}   // an escort's fight buys the convoy time to run (C.esc)
 function raidFight(r){const sid=r.sector;
   if(r.dep){const R=S.stations[r.dep];if(!R||!isDepotF(R))return false;
     if(!raidVsDefense(r,sid,raidDefense(r,sid,R.owner,R)))return false;
