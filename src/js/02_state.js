@@ -157,7 +157,7 @@ const STN={fdepot:{sMax:1200,hMax:2500,tur:2,dmg:11,range:1200},free:{sMax:3600,
 // balance levers, tuned by simulation so each of the four powers (the Brood included) wins about a quarter of galaxies
 // (tuned for the 2-hour deadline and the 20-minute hold over 18 rounds of simulated galaxies)
 // (Planetfall, 24 Nov: brGraze 1.0 -> .8, the Brood had come back to 26-31% once it could feed its holdings directly again)
-const BAL={carFab:14,carAsk:30,hiveRegrow:240,aiEff:.7,brBuild:1.15,brOff:.55,brLevT:3300,brN:2,brHive:4,antiBrood:1.9,halProsp:.005,halImp:.0025,brGrazeCap:300,brGrazeN:5,brGraze:1.6,coal:.35,devGap:1,ext:{halcyon:1,varkesh:1,ostrova:1}};   // ext: each faction's station mining rate (Beyond: tuned 3 Nov 2026 with neutral leaders)
+const BAL={carFab:14,carAsk:30,hiveRegrow:240,aiEff:.7,brBuild:1.15,brOff:.55,brLevT:3300,brN:2,brHive:4,antiBrood:1.9,halProsp:.0025,halImp:.00125,brGrazeCap:300,brGrazeN:5,brGraze:1.6,coal:.35,devGap:1,ext:{halcyon:1,varkesh:1,ostrova:1}};   // ext: each faction's station mining rate (Beyond: tuned 3 Nov 2026 with neutral leaders)
 const CAP_GATE=2700;   // faction carriers and escorts launch from minute 45 at the earliest (a build may start once it would finish by then)
 function capGateOK(f,dur){return f==='brood'||f==='pirate'||S.T+(dur||0)>=CAP_GATE}
 const CAP_SEAL={yard:2,carrier:3,escort:1},sealed=f=>f!=='brood'&&f!=='pirate',withSeal=(C,f,n)=>sealed(f)?{...C,seal:n}:C;

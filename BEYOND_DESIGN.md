@@ -4677,3 +4677,12 @@ User: "give Halcyon aligned players a credit bonus". A pilot sworn to Halcyon ea
 power, the Compact, the pirates or a maker (jobs, bounties, contracts, sales), paid from Halcyon's treasury (HAL_DIV,
 16zzzs_allegiance.js); its own company's payments don't count. Offsets Halcyon's ships being the slightly weaker line live
 (Varkesh beats Halcyon 54%).
+
+## Trade Charter halved; Unbound scavenged ships (30 Nov 2026)
+Halcyon's Trade Charter at half rate (BAL.halProsp .005 -> .0025, halImp .0025 -> .00125). 150 galaxies on the build with
+every change of 30 Nov (traits only, shields +10%, Ostrova weapons, halved Charter): Ostrova 34%, Varkesh 23%, Brood 22%,
+Halcyon 19%, none 1%; median 7.2 h, 90% by 22.3 h.
+User: "The unbound. Each ship when built gets a random +12% strength and random -12% weakness ... scavenged together ships."
+unbScav (16zzzzzg_unbjoin.js): one strength and one different weakness from hull, shields, reactor, weapons, speed, agility,
+kept through refits (docFit). Live, 400 fights: the Unbound still win 4% against perk-less ships (was 3%): their scrap hulls,
+not their perks, make them weak.

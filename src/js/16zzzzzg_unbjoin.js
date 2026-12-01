@@ -68,3 +68,15 @@ function ujRumFill(){if(NET.cl||!S||S.training||S.unb)return;S.bm=S.bm||[];let n
 {const o=strategicTick;strategicTick=function(){const r=o.apply(this,arguments);try{ujRumFill()}catch(e){console.error(e)}return r}}
 {const o=openDock;openDock=function(){try{const P=S&&S.player;if(P&&P.sector===WRACK.sid)ujRumFill()}catch(e){}return o.apply(this,arguments)}}
 {const o=jobsList;jobsList=function(c,P){const out=o.apply(this,arguments);try{if(c&&c.rum){const t=x=>/Rusty Tankard/.test(x.title||'')?0:1;out.sort((a,b)=>t(a)-t(b))}}catch(e){}return out}}
+// ---- scavenged ships (user, 30 Nov 2026: "The unbound. Each ship when built gets a random +12% strength and random -12%
+// weakness. This is because they are scavenged together ships."): every Unbound ship rolls one strength and one different
+// weakness from the six a declared faction chooses from (hull, shields, reactor, weapons, speed, agility), +12% / -12%,
+// when it's built. e.scav keeps the roll.
+const UNB_SCAV={k:.12,st:{hull:['hull'],shield:['sCap'],energy:['eCap','eRegen'],dmg:['dmg'],speed:['maxSpd','thrust'],turn:['turn']}};
+function unbScav(e,roll){if(!e||e.side!=='pirate'||(e.scav&&!roll)||!e.st)return e;const K=Object.keys(UNB_SCAV.st);let up=roll&&roll.up,dn=roll&&roll.down;
+  if(!up){up=K[Math.floor(Math.random()*K.length)];dn=up;while(dn===up)dn=K[Math.floor(Math.random()*K.length)]}e.st={...e.st};
+  for(const f of UNB_SCAV.st[up])if(typeof e.st[f]==='number')e.st[f]*=1+UNB_SCAV.k;for(const f of UNB_SCAV.st[dn])if(typeof e.st[f]==='number')e.st[f]*=1-UNB_SCAV.k;
+  if(roll){e.scav={up,down:dn};return e}e.hull=e.st.hull;e.shield=e.st.sCap;e.energy=e.st.eCap;e.scav={up,down:dn};return e}
+// a refit that rebuilds the stats (docFit) keeps the ship's scavenged roll
+{const o=docFit;docFit=function(e){const r=e&&e.scav;const before=e&&e.st;const out=o.apply(this,arguments);try{if(r&&e.st!==before){const h=e.hull/e.st.hull,sh=e.st.sCap?e.shield/e.st.sCap:1;unbScav(e,r);e.hull=e.st.hull*h;e.shield=e.st.sCap*sh}}catch(err){}return out}}
+{const o=makeNPC;makeNPC=function(role,side){const e=o.apply(this,arguments);try{if(side==='pirate')unbScav(e)}catch(err){}return e}}

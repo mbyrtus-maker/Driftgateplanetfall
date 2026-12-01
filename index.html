@@ -1587,7 +1587,7 @@ const STN={fdepot:{sMax:1200,hMax:2500,tur:2,dmg:11,range:1200},free:{sMax:3600,
 // balance levers, tuned by simulation so each of the four powers (the Brood included) wins about a quarter of galaxies
 // (tuned for the 2-hour deadline and the 20-minute hold over 18 rounds of simulated galaxies)
 // (Planetfall, 24 Nov: brGraze 1.0 -> .8, the Brood had come back to 26-31% once it could feed its holdings directly again)
-const BAL={carFab:14,carAsk:30,hiveRegrow:240,aiEff:.7,brBuild:1.15,brOff:.55,brLevT:3300,brN:2,brHive:4,antiBrood:1.9,halProsp:.005,halImp:.0025,brGrazeCap:300,brGrazeN:5,brGraze:1.6,coal:.35,devGap:1,ext:{halcyon:1,varkesh:1,ostrova:1}};   // ext: each faction's station mining rate (Beyond: tuned 3 Nov 2026 with neutral leaders)
+const BAL={carFab:14,carAsk:30,hiveRegrow:240,aiEff:.7,brBuild:1.15,brOff:.55,brLevT:3300,brN:2,brHive:4,antiBrood:1.9,halProsp:.0025,halImp:.00125,brGrazeCap:300,brGrazeN:5,brGraze:1.6,coal:.35,devGap:1,ext:{halcyon:1,varkesh:1,ostrova:1}};   // ext: each faction's station mining rate (Beyond: tuned 3 Nov 2026 with neutral leaders)
 const CAP_GATE=2700;   // faction carriers and escorts launch from minute 45 at the earliest (a build may start once it would finish by then)
 function capGateOK(f,dur){return f==='brood'||f==='pirate'||S.T+(dur||0)>=CAP_GATE}
 const CAP_SEAL={yard:2,carrier:3,escort:1},sealed=f=>f!=='brood'&&f!=='pirate',withSeal=(C,f,n)=>sealed(f)?{...C,seal:n}:C;
@@ -21650,6 +21650,18 @@ function ujRumFill(){if(NET.cl||!S||S.training||S.unb)return;S.bm=S.bm||[];let n
 {const o=strategicTick;strategicTick=function(){const r=o.apply(this,arguments);try{ujRumFill()}catch(e){console.error(e)}return r}}
 {const o=openDock;openDock=function(){try{const P=S&&S.player;if(P&&P.sector===WRACK.sid)ujRumFill()}catch(e){}return o.apply(this,arguments)}}
 {const o=jobsList;jobsList=function(c,P){const out=o.apply(this,arguments);try{if(c&&c.rum){const t=x=>/Rusty Tankard/.test(x.title||'')?0:1;out.sort((a,b)=>t(a)-t(b))}}catch(e){}return out}}
+// ---- scavenged ships (user, 30 Nov 2026: "The unbound. Each ship when built gets a random +12% strength and random -12%
+// weakness. This is because they are scavenged together ships."): every Unbound ship rolls one strength and one different
+// weakness from the six a declared faction chooses from (hull, shields, reactor, weapons, speed, agility), +12% / -12%,
+// when it's built. e.scav keeps the roll.
+const UNB_SCAV={k:.12,st:{hull:['hull'],shield:['sCap'],energy:['eCap','eRegen'],dmg:['dmg'],speed:['maxSpd','thrust'],turn:['turn']}};
+function unbScav(e,roll){if(!e||e.side!=='pirate'||(e.scav&&!roll)||!e.st)return e;const K=Object.keys(UNB_SCAV.st);let up=roll&&roll.up,dn=roll&&roll.down;
+  if(!up){up=K[Math.floor(Math.random()*K.length)];dn=up;while(dn===up)dn=K[Math.floor(Math.random()*K.length)]}e.st={...e.st};
+  for(const f of UNB_SCAV.st[up])if(typeof e.st[f]==='number')e.st[f]*=1+UNB_SCAV.k;for(const f of UNB_SCAV.st[dn])if(typeof e.st[f]==='number')e.st[f]*=1-UNB_SCAV.k;
+  if(roll){e.scav={up,down:dn};return e}e.hull=e.st.hull;e.shield=e.st.sCap;e.energy=e.st.eCap;e.scav={up,down:dn};return e}
+// a refit that rebuilds the stats (docFit) keeps the ship's scavenged roll
+{const o=docFit;docFit=function(e){const r=e&&e.scav;const before=e&&e.st;const out=o.apply(this,arguments);try{if(r&&e.st!==before){const h=e.hull/e.st.hull,sh=e.st.sCap?e.shield/e.st.sCap:1;unbScav(e,r);e.hull=e.st.hull*h;e.shield=e.st.sCap*sh}}catch(err){}return out}}
+{const o=makeNPC;makeNPC=function(role,side){const e=o.apply(this,arguments);try{if(side==='pirate')unbScav(e)}catch(err){}return e}}
 
 // ============================================================ Planetfall: ruins, wrecks and relics (More planet features doc, 26 Nov 2026)
 // Old sites from whoever built the gates. Ruins lie on solid worlds (two Small and sometimes a Large each), wrecks in the
