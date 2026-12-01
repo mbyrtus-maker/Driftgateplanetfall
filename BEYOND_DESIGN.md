@@ -4707,3 +4707,26 @@ and siege measurements (calib_fights.py, calib_siege.py) stand. Replacement: gal
 User (same day): "You can use the formulas derived from the live combat in your simulations after we complete the live
 simulations, but they should never revert to the previous formula." The old resolvers (resolveAbstract, resolveSiege, loseInv
 losses, raidOdds, prwSkirmishes, resolveCapHit token rolls) are to be deleted once the fitted model replaces them.
+
+## Balance to the baselines (overnight 30 Nov - 1 Dec 2026)
+The user set baselines for every area of combat (combat design doc, "Baselines" table) and asked for the game to be tuned
+to them overnight, then a galaxy run for winner shares. Live fights only; levers in `src/js/16zzzzzzzzz_bal3.js` plus:
+- Torpedoes: no damage to fighters (TORP_SMALL 0, user); per-class multipliers TORP_VS escort 45, destroyer 3, carrier 11
+  (were 5/4/4); escorts' own torpedoes x25 on escorts, x0.6 on destroyers; carrier wing torpedoes x1.75. TORP_K (base, which the
+  Lancebreaker follows) stays 1; stations', outposts' and works' torpedo damage unchanged.
+- Destroyers: 4 point-defence guns (others 6), 25% wider spread (user). Escorts: 70% hull, PD shot x0.85.
+- Carriers: wing bombers carry 3 torpedoes and, on a hunt, go for hostile capitals first; a carrier closes on a hostile
+  capital within 6 km (it sat out of range, so carrier v carrier never resolved). Carriers have no lance (BAL3.lance unused).
+- Part grades: one kit at every grade (the tier-1 kit's missing missile made a grade worth 78-85%); MK_LV .07/.15/.28/.41.
+- Bombers' guns x0.35, Heavy Bombers' x0.3 (no better than a Light Fighter against fighters).
+- Perks: weakness 3% (user: shrink the weakness first), strength Halcyon 25%, Varkesh 20%, Ostrova 12%. Declared factions
+  take the same 3% weakness (FH.kd).
+- Brood: every ship x0.9 hull and shields; the Leviathan x1.2 on top. Unbound hulls x1.75 guns and hull. Merchants x0.6 hull.
+- Capital station: hull 15170, shields 5945, guns x2.52 (were 8200, 4100, 1.8).
+- Boarding per company: escort 22%, destroyer 15%, carrier 10% (user).
+- tools/nodegame.js, simfast.js, galaxyfast.js: the game in Node with no browser (verified against Chromium on 7 matchups at
+  400 fights each), all cores, early stop, per-build cache. About 6x faster per fight.
+Not reached: destroyer v escort (destroyer still wins every time; baseline 75%), escort v escort resolves only about 60% of the
+time in 400 s (baseline: a coin flip in 2-3 min), a lone raider catches a freighter 5-18% (baseline 33%), the Unbound 1 on 1 about
+7-13%, freeports (nothing takes one), danger to lone ships (needs the systems' populations changed, not touched), corvettes
+(never measured).
