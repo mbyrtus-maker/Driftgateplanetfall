@@ -144,7 +144,9 @@ function wkRepair(){for(const id in S.stations){const R=S.stations[id];if(!R.wk|
   for(const key in S.yards||{}){const Y=S.yards[key];if(Y.hp===undefined||S.T-(Y.hit||-1e9)<90)continue;Y.hp+=WK_HP.yard*.04;if(Y.hp>=WK_HP.yard)delete Y.hp}}
 // AI: a frigate's lance and a siege bomber's torpedoes go to the structures part of the time
 function wkHostile(side){return worksIn().filter(w=>hostile(side,w.fac))}
-function wkPickFor(e,hasStation,chance){const ai=e.ai||(e.ai={});if(ai.wkT&&W.works.includes(ai.wkT)&&W.t<ai.wkUntil)return ai.wkT;ai.wkT=null;ai.wkUntil=W.t+rnd(25,40);
+// the choice holds for 25-40 s either way (1 Dec 2026: the roll was made every frame while the answer was 'the station', so
+// within a few frames every bomber and lance had gone to the works, whatever the chance)
+function wkPickFor(e,hasStation,chance){const ai=e.ai||(e.ai={});if(W.t<ai.wkUntil&&(!ai.wkT||W.works.includes(ai.wkT)))return ai.wkT||null;ai.wkT=null;ai.wkUntil=W.t+rnd(25,40);
   const L=wkHostile(e.side).filter(w=>d3(w,e)<4200);if(!L.length||(hasStation&&Math.random()>chance))return null;
   L.sort((a,b)=>(b.k==='yard'||b.k==='yardb'?2:b.k==='def'?1:0)-(a.k==='yard'||a.k==='yardb'?2:a.k==='def'?1:0)||d3(a,e)-d3(b,e));return ai.wkT=Math.random()<.6?L[0]:L[Math.floor(Math.random()*L.length)]}
 // physical presence: ships bounce off, shots and torpedoes stop on them

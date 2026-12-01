@@ -3036,7 +3036,9 @@ function wkRepair(){for(const id in S.stations){const R=S.stations[id];if(!R.wk|
   for(const key in S.yards||{}){const Y=S.yards[key];if(Y.hp===undefined||S.T-(Y.hit||-1e9)<90)continue;Y.hp+=WK_HP.yard*.04;if(Y.hp>=WK_HP.yard)delete Y.hp}}
 // AI: a frigate's lance and a siege bomber's torpedoes go to the structures part of the time
 function wkHostile(side){return worksIn().filter(w=>hostile(side,w.fac))}
-function wkPickFor(e,hasStation,chance){const ai=e.ai||(e.ai={});if(ai.wkT&&W.works.includes(ai.wkT)&&W.t<ai.wkUntil)return ai.wkT;ai.wkT=null;ai.wkUntil=W.t+rnd(25,40);
+// the choice holds for 25-40 s either way (1 Dec 2026: the roll was made every frame while the answer was 'the station', so
+// within a few frames every bomber and lance had gone to the works, whatever the chance)
+function wkPickFor(e,hasStation,chance){const ai=e.ai||(e.ai={});if(W.t<ai.wkUntil&&(!ai.wkT||W.works.includes(ai.wkT)))return ai.wkT||null;ai.wkT=null;ai.wkUntil=W.t+rnd(25,40);
   const L=wkHostile(e.side).filter(w=>d3(w,e)<4200);if(!L.length||(hasStation&&Math.random()>chance))return null;
   L.sort((a,b)=>(b.k==='yard'||b.k==='yardb'?2:b.k==='def'?1:0)-(a.k==='yard'||a.k==='yardb'?2:a.k==='def'?1:0)||d3(a,e)-d3(b,e));return ai.wkT=Math.random()<.6?L[0]:L[Math.floor(Math.random()*L.length)]}
 // physical presence: ships bounce off, shots and torpedoes stop on them
@@ -5491,7 +5493,7 @@ function npcThink(e,dt){
   if(ai.retireAt&&W.t>ai.retireAt&&!ai.tgt&&e.role==='patrol')e.role='leave';
   if(e.role==='pirate'&&e.life>220&&!ai.tgt&&DEF[W.sid].kind!=='den')e.role='leave';
   {const OEb=W.outpostEnt;
-    if(isBmb(e.cls)&&e.role==='strike'&&e.ai.siege){const SEb=W.stationEnt;if(SEb&&hostile(e.side,SEb.fac)&&(e.load.torpedo||0)>0){const bt=(W.works&&W.works.length&&wkPickFor(e,true,.45))||SEb;if(e.ai.btT!==bt){e.ai.btT=bt;e.ai.stand=null}bomberRun(e,bt,dt);return}}
+    if(isBmb(e.cls)&&e.role==='strike'&&e.ai.siege){const SEb=W.stationEnt;if(SEb&&hostile(e.side,SEb.fac)&&(e.load.torpedo||0)>0){const bt=(W.works&&W.works.length&&wkPickFor(e,true,BAL2.bmbWk))||SEb;if(e.ai.btT!==bt){e.ai.btT=bt;e.ai.stand=null}bomberRun(e,bt,dt);return}}
     if(isBmb(e.cls)&&e.role==='strike'&&!e.ai.siege&&!e.ai.hunter&&OEb&&OEb.o.owner&&hostile(e.side,OEb.o.owner)&&!OEb.o.breached&&(e.load.torpedo||0)>0){bomberRun(e,OEb,dt);return}
     if(combat&&OEb&&OEb.o.owner===e.side&&!(ai.tgt&&isBmb(ai.tgt.cls))){let bb=null,bd=2600;for(const o of W.ents)if(o.type==='ship'&&o.alive&&isBmb(o.cls)&&hostE(e.side,o)&&((o.load&&o.load.torpedo)||0)>0&&!(o.isPlayer&&(S.player.docked||W.dead))){const d=d3(o,OEb);if(d<bd){bd=d;bb=o}}if(bb)ai.tgt=bb}}
   if(isBmb(e.cls)&&ai.tgt&&(ai.tgt.role==='frigate'||ai.tgt.role==='og')&&ai.tgt.alive&&W.ents.includes(ai.tgt)&&(e.load.torpedo||0)>0){if(ai.stand&&d3(ai.stand,ai.tgt)>2300)ai.stand=null;bomberRun(e,ai.tgt,dt);return}
@@ -5907,7 +5909,7 @@ function structUpdate(dt){
     if(SE.shReboot&&W.t>SE.shReboot){SE.shReboot=0;if(!SE.offline&&!subOff(SE.rec,'shd')){SE.shield=Math.max(SE.shield,SE.sMax*.3);feed(`${SE.name}'s shield is back up.`,'news')}}
     if(!SE.offline&&!SE.shReboot&&W.t-SE.lastHit>6&&!storm)SE.shield=Math.min(SE.sMax,SE.shield+SE.sMax*.03*dt*subF(SE.rec,'shd'));
     if(!SE.offline)for(const[ti,tu]of SE.turrets.entries()){if(tu.dead)continue;tu.cool-=dt;if(tu.cool>0)continue;if(tu.mod&&SE.rec&&starving(SE.rec)){tu.cool=1;continue}qRot(SE.q,tu.p[0],tu.p[1],tu.p[2],_u);const wp={x:SE.x+_u.x,y:SE.y+_u.y,z:SE.z+_u.z};let t=null,bd=SE.range;
-      if(ti%2===0)for(const m of W.missiles)if(m.kind==='torpedo'&&(m.tgt===SE||(m.tgt&&m.tgt.type==='works'&&m.tgt.fac===SE.fac))&&hostile(SE.fac,m.side)){const d=d3(m,wp);if(d<Math.min(bd,700)){bd=d;t=m}}
+      if(ti%2===0&&(!tu.mod||BAL2.modPd))for(const m of W.missiles)if(m.kind==='torpedo'&&(m.tgt===SE||(m.tgt&&m.tgt.type==='works'&&m.tgt.fac===SE.fac))&&hostile(SE.fac,m.side)){const d=d3(m,wp);if(d<Math.min(bd,700)){bd=d;t=m}}
       if(!t)for(const e of W.ents){if(e.type!=='ship'||!e.alive||e.role==='limpet'||((e.isPlayer&&(S.player.docked||W.dead)||mHid(e,SE))))continue;if(!hostE(SE.fac,e))continue;const d=d3(e,wp);if(d<bd){bd=d;t=e}}
       if(t){tu.cool=SE.core?.45:.55;tu.aim=turretShot(wp,t,1300,STN[SE.kind||'core'].dmg*(1+.12*(SE.rec?devOf(SE.rec).def:0))*(t.role==='frigate'?3:1)*depGunK(SE,t),SE.fac,22);if(t.role==='frigate')W.shots[W.shots.length-1].cap=true}else tu.cool=.3}}
   if(SE)stMissiles(SE,dt);
@@ -9690,7 +9692,8 @@ function carGuardWorld(){if(NET.cl||!W)return;for(const E of W.ents){if(E.role!=
 function depotLevel(R){if(!R||R.kind!=='depot')return 0;if(R.fwd)return 1;const d=devOf(R);return Math.min(4,1+Math.floor(((d.def||0)+(d.armor||0)+Math.min(3,d.hangar||0))/3))}
 // the capital-vs-depot rebalance is switched on as a whole once tuned (BAL2.on); until then the old rules apply
 const BAL2={on:true,kExp:1,brk:.34,strikeK:2,coreGun:2.52,coreS:5945,coreH:15170,   /* (30 Nov 2026, live) a strike fleet of a destroyer, 2 escorts and 4 fighters + 4 bombers takes a capital station about half the time (was 1.8, 4100, 8200: always) */ capK:[.2,.16,.123,.12],fK:[1,.4,.3,.5],sTime:240,mslK:1.5,
-  escK:{1:4,2:3.8,3:3.6,4:3.5},depHit:[[130,250],[112,292],[96,276],[300,600]],range:[1600,1650,1700,1800]};
+  escK:{1:4,2:3.8,3:3.6,4:3.5},depHit:[[130,250],[112,292],[96,276],[300,600]],range:[1600,1650,1700,1800],
+  depHk:[1,1,1,1],modPd:true,bmbWk:.45};   /* bmbWk: the chance a siege bomber takes the station's module works for 25-40 s instead of the station */   /* depHk: depot shield and hull by level; modPd: defence-module turrets shoot down torpedoes too */
 // a depot's guns against capital ships and against craft, by level
 // a station's level for these tables: depots 1–4; core stations count as level 4 and grow from there with their own modules
 function stationLevel(R){return!R?0:R.kind==='depot'?depotLevel(R):R.kind==='core'?4:0}
@@ -9703,6 +9706,13 @@ function depGunK(SE,t){if(!BAL2.on||!SE.rec||SE.rec.fwd)return 1;const R=SE.rec,
 // core stations start as strong as a level-4 depot: shields and hull at least that, guns as many shots as ten depot mounts,
 // and a missile battery from the start; their own Defence platform and Hull & shield works add to that
 {const o=applyDev;applyDev=function(R){const r=o.apply(this,arguments);if(BAL2.on&&R&&R.kind==='core'){const d=devOf(R),f=1+.25*(d.armor||0),sR=R.sMax?R.shield/R.sMax:1,hR=R.hMax?R.hull/R.hMax:1;R.sMax=Math.round(BAL2.coreS*f);R.hMax=Math.round(BAL2.coreH*f);R.shield=R.sMax*sR;R.hull=R.hMax*hR}return r}}
+// every capital station has the tuned figures from the start, not only once a module is built (1 Dec 2026: a fresh one kept
+// the old 3200 / 9000)
+{const o=makeStation;makeStation=function(sid,owner,kind){const R=o.apply(this,arguments);if(R&&kind==='core'){R._b2=1;applyDev(R)}return R}}
+{const o=strategicTick;strategicTick=function(){try{for(const id in S.stations){const R=S.stations[id];if(R&&R.kind==='core'&&!R._b2){R._b2=1;applyDev(R)}}}catch(e){}return o.apply(this,arguments)}}
+// a depot's shield and hull by level (live-tuned, 1 Dec 2026: a level-4 depot about 80% of a capital station, levels 2-3 in
+// even steps from level 1); forward depots are not levelled
+{const o=applyDev;applyDev=function(R){const r=o.apply(this,arguments);if(BAL2.on&&R&&R.kind==='depot'&&!R.fwd&&R.owner!=='brood'){const k=BAL2.depHk[depotLevel(R)-1]||1;if(k!==1){const sR=R.sMax?R.shield/R.sMax:1,hR=R.hMax?R.hull/R.hMax:1;R.sMax=Math.round(R.sMax*k);R.hMax=Math.round(R.hMax*k);R.shield=R.sMax*sR;R.hull=R.hMax*hR}}return r}}
 {const o=stMissiles;stMissiles=function(SE,dt){if(BAL2.on&&SE&&SE.rec&&SE.rec.kind==='core'){const d=devOf(SE.rec);if((d.def||0)<2){const k=d.def;d.def=2;try{return o.apply(this,arguments)}finally{d.def=k}}}return o.apply(this,arguments)}}
 // a strike's weight: grows a little slower than its craft count (twelve craft are not twice six against a station's defences)
 function strikeK(pw){return BAL2.on?6*Math.pow(Math.max(0,pw)/6,BAL2.kExp)/5*BAL2.strikeK:pw/5}

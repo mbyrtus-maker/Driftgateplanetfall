@@ -1151,7 +1151,8 @@ function carGuardWorld(){if(NET.cl||!W)return;for(const E of W.ents){if(E.role!=
 function depotLevel(R){if(!R||R.kind!=='depot')return 0;if(R.fwd)return 1;const d=devOf(R);return Math.min(4,1+Math.floor(((d.def||0)+(d.armor||0)+Math.min(3,d.hangar||0))/3))}
 // the capital-vs-depot rebalance is switched on as a whole once tuned (BAL2.on); until then the old rules apply
 const BAL2={on:true,kExp:1,brk:.34,strikeK:2,coreGun:2.52,coreS:5945,coreH:15170,   /* (30 Nov 2026, live) a strike fleet of a destroyer, 2 escorts and 4 fighters + 4 bombers takes a capital station about half the time (was 1.8, 4100, 8200: always) */ capK:[.2,.16,.123,.12],fK:[1,.4,.3,.5],sTime:240,mslK:1.5,
-  escK:{1:4,2:3.8,3:3.6,4:3.5},depHit:[[130,250],[112,292],[96,276],[300,600]],range:[1600,1650,1700,1800]};
+  escK:{1:4,2:3.8,3:3.6,4:3.5},depHit:[[130,250],[112,292],[96,276],[300,600]],range:[1600,1650,1700,1800],
+  depHk:[1,1,1,1],modPd:true,bmbWk:.45};   /* bmbWk: the chance a siege bomber takes the station's module works for 25-40 s instead of the station */   /* depHk: depot shield and hull by level; modPd: defence-module turrets shoot down torpedoes too */
 // a depot's guns against capital ships and against craft, by level
 // a station's level for these tables: depots 1–4; core stations count as level 4 and grow from there with their own modules
 function stationLevel(R){return!R?0:R.kind==='depot'?depotLevel(R):R.kind==='core'?4:0}
@@ -1164,6 +1165,13 @@ function depGunK(SE,t){if(!BAL2.on||!SE.rec||SE.rec.fwd)return 1;const R=SE.rec,
 // core stations start as strong as a level-4 depot: shields and hull at least that, guns as many shots as ten depot mounts,
 // and a missile battery from the start; their own Defence platform and Hull & shield works add to that
 {const o=applyDev;applyDev=function(R){const r=o.apply(this,arguments);if(BAL2.on&&R&&R.kind==='core'){const d=devOf(R),f=1+.25*(d.armor||0),sR=R.sMax?R.shield/R.sMax:1,hR=R.hMax?R.hull/R.hMax:1;R.sMax=Math.round(BAL2.coreS*f);R.hMax=Math.round(BAL2.coreH*f);R.shield=R.sMax*sR;R.hull=R.hMax*hR}return r}}
+// every capital station has the tuned figures from the start, not only once a module is built (1 Dec 2026: a fresh one kept
+// the old 3200 / 9000)
+{const o=makeStation;makeStation=function(sid,owner,kind){const R=o.apply(this,arguments);if(R&&kind==='core'){R._b2=1;applyDev(R)}return R}}
+{const o=strategicTick;strategicTick=function(){try{for(const id in S.stations){const R=S.stations[id];if(R&&R.kind==='core'&&!R._b2){R._b2=1;applyDev(R)}}}catch(e){}return o.apply(this,arguments)}}
+// a depot's shield and hull by level (live-tuned, 1 Dec 2026: a level-4 depot about 80% of a capital station, levels 2-3 in
+// even steps from level 1); forward depots are not levelled
+{const o=applyDev;applyDev=function(R){const r=o.apply(this,arguments);if(BAL2.on&&R&&R.kind==='depot'&&!R.fwd&&R.owner!=='brood'){const k=BAL2.depHk[depotLevel(R)-1]||1;if(k!==1){const sR=R.sMax?R.shield/R.sMax:1,hR=R.hMax?R.hull/R.hMax:1;R.sMax=Math.round(R.sMax*k);R.hMax=Math.round(R.hMax*k);R.shield=R.sMax*sR;R.hull=R.hMax*hR}}return r}}
 {const o=stMissiles;stMissiles=function(SE,dt){if(BAL2.on&&SE&&SE.rec&&SE.rec.kind==='core'){const d=devOf(SE.rec);if((d.def||0)<2){const k=d.def;d.def=2;try{return o.apply(this,arguments)}finally{d.def=k}}}return o.apply(this,arguments)}}
 // a strike's weight: grows a little slower than its craft count (twelve craft are not twice six against a station's defences)
 function strikeK(pw){return BAL2.on?6*Math.pow(Math.max(0,pw)/6,BAL2.kExp)/5*BAL2.strikeK:pw/5}
