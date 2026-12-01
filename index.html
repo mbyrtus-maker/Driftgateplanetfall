@@ -11613,7 +11613,7 @@ function bmLogos(){const SE=W&&W.stationEnt,R=SE&&SE.rec;if(!SE||!bmOwned(R)||!b
 // the Brood's Gullet) and a charged main gun: it charges, and while it charges its shields are down. Two assault ships.
 // The Unbound's carrier becomes the Ravager (approved model) and gains a charged main gun of its own; they build no sloops.
 const DST={hull:4200,shield:2000,pd:4,pdJit:1.25,   /* (user, 30 Nov 2026) 4 point-defence guns against the other capitals' 6, and a little less accurate (25% wider spread), so bombers get through */ assault:2,cap:2,   /* (user, 29 Nov 2026) two destroyers per side, was one */ costK:1.5,timeK:1.5,seal:2,lvl:4,range:2600,
-  gun:{charge:3,dmg:600,cd:6},   /* (user, 1 Dec 2026) slower main cannon, was cd 4 */ maw:{charge:4,dmg:900,cd:7,len:2600,w:50},rav:{charge:3,dmg:500,cd:6},
+  esc:{charge:1,dmg:300,cd:6},   /* (user, 1 Dec 2026) the escort's main battery: half a destroyer cannon's punch, a short charge */ gun:{charge:3,dmg:600,cd:6},   /* (user, 1 Dec 2026) slower main cannon, was cd 4 */ maw:{charge:4,dmg:900,cd:7,len:2600,w:50},rav:{charge:3,dmg:500,cd:6},
   names:['Resolute','Tempest','Sentinel','Vindicator','Retribution','Thunderer','Valiant','Relentless','Indomitable','Reckoning'],
   mdl:{halcyon:'dz_peregrine',varkesh:'dz_ironclad',ostrova:'dz_prism',pirate:'dz_ravager'},
   dname:{halcyon:'Peregrine',varkesh:'Ironclad',ostrova:'Prism',brood:'Gullet'}};
@@ -11644,7 +11644,7 @@ function dstMdl(fac,cls){if(cls==='frigate'&&DST.mdl[fac]&&fac!=='pirate')return
 {const o=mdlFrigTurrets;mdlFrigTurrets=function(e){const m=e&&!e._mt&&MDL.ready&&e.side!=='brood'&&e.turrets&&dstMdl(e.side==='pirate'?'pirate':e.fac,e.cls);const M=m&&MDL.i[m];if(M&&M.tp&&M.tp.length){e._mt=1;let tp=M.tp;if(tp.length===8)tp=tp.filter((_,i)=>i!==1&&i!==5);
   const k=1.25/1.1;if(isDst(e.tok)&&e.turrets.length<tp.length)for(let i=e.turrets.length;i<tp.length;i++)e.turrets.push({p:[0,0,0],cool:rnd(.5)});e.turrets.forEach((tu,i)=>{const p=tp[i%tp.length];tu.p=[p[0]*k,p[1]*k,p[2]*k]});if(isDst(e.tok))e.turrets.length=Math.min(e.turrets.length,DST.pd);return}return o.apply(this,arguments)}}
 // ---- the charged main gun (destroyers, the Ravager) and the Brood's Maw Cannon
-function mgSpec(e){if(e.role!=='frigate'||!e.tok)return null;if(isDst(e.tok))return e.side==='brood'?DST.maw:DST.gun;if(isCar(e.tok)&&e.side==='pirate')return DST.rav;return null}
+function mgSpec(e){if(e.role!=='frigate'||!e.tok)return null;if(isDst(e.tok))return e.side==='brood'?DST.maw:DST.gun;if(isEsc(e.tok))return DST.esc;if(isCar(e.tok)&&e.side==='pirate')return DST.rav;return null}
 function mgNose(e){qRot(e.q,0,0,1,_f);const r=e.st.radius;return{x:e.x+_f.x*r*.95,y:e.y+_f.y*r*.95+r*.1,z:e.z+_f.z*r*.95}}
 function mgShot(e,G,T){const n=mgNose(e),spd=900,lp=T.type==='ship'?leadPoint({x:n.x,y:n.y,z:n.z,vx:0,vy:0,vz:0},T,spd):T;let dx=lp.x-n.x,dy=lp.y-n.y,dz=lp.z-n.z;const l=hyp(dx,dy,dz)||1;dx/=l;dy/=l;dz/=l;
   W.shots.push(gfxShot(e,{x:n.x,y:n.y,z:n.z,vx:dx*spd,vy:dy*spd,vz:dz*spd,dmg:G.dmg,side:e.side,src:e,ttl:3.4,col:sideCol(e.side),sty:'capital',cap:true,mg:1}));if(!MUTE){fxBoom(n,60,'#ffe2b0');const v=vAt(e);if(v>.05)SFX.lance(Math.min(1,v*1.5))}
@@ -14537,12 +14537,13 @@ function frBroodTick(){for(const id in S.stations){const R=S.stations[id];if(!fr
 // A prowl springs on any hostile convoy that comes through. Off-screen, raiders meeting a hostile garrison fight it by the
 // live fit (04b_livefit.js). And a power's offensive or build party, done, flies
 // home along the lanes as a tracked party instead of landing back in its warehouse.
-const PRW={rate:{fac:.012,brood:.008,pirate:.02},max:{fac:3,brood:2,pirate:5}};
+// (user, 1 Dec 2026) more Unbound patrols in deep space: their prowl rate x2 (was .02), up to 8 out (was 5), deep systems weigh 6 (was 3)
+const PRW={rate:{fac:.012,brood:.008,pirate:.04},max:{fac:3,brood:2,pirate:8}};
 RAID.max={...RAID.max,...PRW.max};
 {const o=popWants;popWants=function(){return o.apply(this,arguments).filter(w=>w[0]!=='raider'&&w[0]!=='pirate')}}
 // hunting grounds: where each side's raiders go looking
 function prwGrounds(side,src){const out=[];for(const d of SECTOR_DEFS){const id=d.id,h=HOP[src.sid][id];if(h===undefined||h<1||h>src.reach+1)continue;
-  if(side==='pirate'){if(!PIR_OK0.has(id)&&!(src.cap&&PIR_OK.has(id)))continue;const w={deep:3,void:2,hub:2,contested:2,frontier:1}[d.kind]||0;if(w)out.push([id,w])}
+  if(side==='pirate'){if(!PIR_OK0.has(id)&&!(src.cap&&PIR_OK.has(id)))continue;const w={deep:6,void:2,hub:2,contested:2,frontier:1}[d.kind]||0;if(w)out.push([id,w])}
   else if(side==='brood'){if(d.kind==='hive'||!broodNear(id)||territory('brood').has(id))continue;out.push([id,1])}
   else{const ow=sectorOwner(id);if(!ow||ow===side||!hostile(side,ow)||d.kind==='core')continue;out.push([id,d.kind==='frontier'||d.kind==='contested'?2:1])}}
   return out}
@@ -25009,7 +25010,7 @@ function unbLairTick(){if(NET.cl||!S||S.training)return;const H=S.stations&&S.st
 {const o=raidSources;raidSources=function(side){const L=o.apply(this,arguments);if(side==='pirate'&&S.econ&&S.econ.stock.pirate)for(const x of unbLairs())L.push({sid:x.sid,srcs:[S.econ.stock.pirate],cap:null,reach:RAID.reachHaven,deep:false});return L}}
 // each lair is its own raiding base: it tries for a raid (or a prowl) on its own, and every lair raises how many Unbound parties
 // can be out at once (RAID.max.pirate, PRW.max.pirate; +ULR.perMax each), so more lairs mean more raids, not only more reach
-ULR.perMax=2;ULR.raid=.01;ULR.prowl=.02;
+ULR.perMax=2;ULR.raid=.01;ULR.prowl=.04;
 {const o=raidDispatch;raidDispatch=function(){const x=o.apply(this,arguments);try{if(NET.cl||!S||S.T<300)return x;const Ls=unbLairs();if(!Ls.length)return x;
     const extra=ULR.perMax*Ls.length,mine=()=>(S.raids||[]).filter(r=>r.side==='pirate'&&!r.ret&&!r.strike).length;
     for(const Lr of Ls){if(mine()>=Math.max(RAID.max.pirate,PRW.max.pirate)+extra)break;if((S.raids||[]).some(r=>r.side==='pirate'&&r.src===Lr.sid&&S.T-r.T0<RAID.cool))continue;

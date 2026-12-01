@@ -7,12 +7,13 @@
 // A prowl springs on any hostile convoy that comes through. Off-screen, raiders meeting a hostile garrison fight it by the
 // live fit (04b_livefit.js). And a power's offensive or build party, done, flies
 // home along the lanes as a tracked party instead of landing back in its warehouse.
-const PRW={rate:{fac:.012,brood:.008,pirate:.02},max:{fac:3,brood:2,pirate:5}};
+// (user, 1 Dec 2026) more Unbound patrols in deep space: their prowl rate x2 (was .02), up to 8 out (was 5), deep systems weigh 6 (was 3)
+const PRW={rate:{fac:.012,brood:.008,pirate:.04},max:{fac:3,brood:2,pirate:8}};
 RAID.max={...RAID.max,...PRW.max};
 {const o=popWants;popWants=function(){return o.apply(this,arguments).filter(w=>w[0]!=='raider'&&w[0]!=='pirate')}}
 // hunting grounds: where each side's raiders go looking
 function prwGrounds(side,src){const out=[];for(const d of SECTOR_DEFS){const id=d.id,h=HOP[src.sid][id];if(h===undefined||h<1||h>src.reach+1)continue;
-  if(side==='pirate'){if(!PIR_OK0.has(id)&&!(src.cap&&PIR_OK.has(id)))continue;const w={deep:3,void:2,hub:2,contested:2,frontier:1}[d.kind]||0;if(w)out.push([id,w])}
+  if(side==='pirate'){if(!PIR_OK0.has(id)&&!(src.cap&&PIR_OK.has(id)))continue;const w={deep:6,void:2,hub:2,contested:2,frontier:1}[d.kind]||0;if(w)out.push([id,w])}
   else if(side==='brood'){if(d.kind==='hive'||!broodNear(id)||territory('brood').has(id))continue;out.push([id,1])}
   else{const ow=sectorOwner(id);if(!ow||ow===side||!hostile(side,ow)||d.kind==='core')continue;out.push([id,d.kind==='frontier'||d.kind==='contested'?2:1])}}
   return out}

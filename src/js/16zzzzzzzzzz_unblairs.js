@@ -20,7 +20,7 @@ function unbLairTick(){if(NET.cl||!S||S.training)return;const H=S.stations&&S.st
 {const o=raidSources;raidSources=function(side){const L=o.apply(this,arguments);if(side==='pirate'&&S.econ&&S.econ.stock.pirate)for(const x of unbLairs())L.push({sid:x.sid,srcs:[S.econ.stock.pirate],cap:null,reach:RAID.reachHaven,deep:false});return L}}
 // each lair is its own raiding base: it tries for a raid (or a prowl) on its own, and every lair raises how many Unbound parties
 // can be out at once (RAID.max.pirate, PRW.max.pirate; +ULR.perMax each), so more lairs mean more raids, not only more reach
-ULR.perMax=2;ULR.raid=.01;ULR.prowl=.02;
+ULR.perMax=2;ULR.raid=.01;ULR.prowl=.04;
 {const o=raidDispatch;raidDispatch=function(){const x=o.apply(this,arguments);try{if(NET.cl||!S||S.T<300)return x;const Ls=unbLairs();if(!Ls.length)return x;
     const extra=ULR.perMax*Ls.length,mine=()=>(S.raids||[]).filter(r=>r.side==='pirate'&&!r.ret&&!r.strike).length;
     for(const Lr of Ls){if(mine()>=Math.max(RAID.max.pirate,PRW.max.pirate)+extra)break;if((S.raids||[]).some(r=>r.side==='pirate'&&r.src===Lr.sid&&S.T-r.T0<RAID.cool))continue;

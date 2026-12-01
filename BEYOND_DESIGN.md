@@ -4756,3 +4756,6 @@ None of these has been measured yet; every live result before them is out of dat
   party carries the hangar's materials (DEV.hangar[0]) when the stores have them, and they go into the depot's fort.
   (Galaxy logs before this: the Brood built 15 and razed 14 power depots a galaxy; each power razed under 2 Brood stations
   while capturing 5-7 depots from the other powers.)
+- (1 Dec 2026, user) Escorts get a main battery (DST.esc: 300 a shot, 1 s charge, 6 s cooldown; half the destroyer cannon), on
+  top of their torpedoes and point defence. More Unbound patrols in deep space: prowl rate .04 (was .02), up to 8 out (was 5),
+  deep systems weigh 6 in their pick (was 3), and each lair tries for a prowl at 4% a check (was 2%).
