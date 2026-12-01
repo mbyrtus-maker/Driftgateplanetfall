@@ -24975,6 +24975,9 @@ bal3Perks();
 {const o=capHullMax;capHullMax=function(t){let h=o.apply(this,arguments);const k=BAL3.capHull[t&&t.cls];if(k)h*=k;if(t&&t.side==='brood'){h*=BAL3.broodK;if(isCar(t))h*=BAL3.broodCar}return h}}
 // a capital ship is built at its full (levered) hull
 for(const k of['makeEscort','makeCarrier','makeDestroyer']){const o=globalThis[k]||eval(k);const w=function(){const t=o.apply(this,arguments);try{if(t)t.hull=capHullMax(t)}catch(e){}return t};try{eval(k+'=w')}catch(e){}}
+// the Brood's numbers (user: "tune to the 20% target"): fewer and smaller offensives, slower building and grazing. Galaxy runs
+// (tools/galaxyfast.js, 1 Dec 2026): untouched, the Brood won 42% of 120 galaxies on the tuned build; with these, 29% of 70.
+BAL.brN=2;BAL.brGraze*=.6;BAL.brOff*=.6;BAL.brBuild*=.8;
 
 //@src 17_main.js
 // ============================================================ main loop
