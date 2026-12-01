@@ -192,5 +192,6 @@ js/16zzzzzzk_shipsparts.js
 js/16zzzzt_devgoods.js
 js/16zzzzzzzzz_bal3.js
 js/16zzzzzzzzzz_unblairs.js
+js/16zzzzzzzzzzz_intel.js
 js/17_main.js
 end.html

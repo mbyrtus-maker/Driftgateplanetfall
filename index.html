@@ -2630,15 +2630,22 @@ function planOffensive(f){if(FACTIONS[f]&&f!=='brood'&&campBusy(f)){S.ai[f].next
   // Brood targets weigh BROOD_CHECK.up and the other powers' BROOD_CHECK.down
   if(FACTIONS[f]&&f!=='brood'){const cc=controlCounts(),b=cc.brood||0;if(b>=BROOD_CHECK.n||b>(cc[f]||0))for(const x of c){const ow=sideNorm(x[0].st?S.stations[x[0].st].owner:S.outposts[x[0].out].owner);x[1]*=ow==='brood'?BROOD_CHECK.up:BROOD_CHECK.down}}
   if(!c.length)return;if(FACTIONS[f]&&f!=='brood'){const see=covOf(f);for(const x of c){const sec=x[0].st||S.outposts[x[0].out].sector;if(see.has(sec))x[1]*=1.4}}
-  const pk=wpickArr(c),isSt=!!pk.st,Rr=isSt?S.stations[pk.st]:null,o=isSt?null:S.outposts[pk.out];
-  const lvl=isSt?(Rr.kind==='core'?4:2):o.level,sector=isSt?pk.st:o.sector,owner=isSt?Rr.owner:o.owner,name=isSt?Rr.name:o.name;
-  const n=clamp(3+lvl+ri(0,1)+(f==='brood'?BAL.brN:0),4,f==='brood'?BRSW.max:8),tier=f==='pirate'?pirateTier():factionTier(f),role=f==='pirate'?'pirate':'patrol';
-  const force={};let got=0;const srcs=[S.econ.fleet[f],S.econ.stock[f]];
-  const nb=isSt?Math.max(3,Math.floor(n/2)):0,clsList=[];   // bombers go where they are for: stations (and capitals); an outpost is taken by fighters (user, 1 Dec 2026)
-  for(let i=0;i<n;i++){const want=i<nb?bmbPick(f,i,role,tier,srcs):pickFighter(role);let cl=want,ld=loadout(role,tier,cl);
-    if(!haveIn(ld,srcs)){cl='striker';ld=loadout(role,tier,cl)}
+  // (user, 1 Dec 2026) scout before you strike, then send enough to win: a target is only attacked on fresh intel (intelFresh);
+  // without it the side asks for a look (intelWant: a recon order on the jobs board for the powers, a scout sent either way) and
+  // tries another target. With intel, the strike is sized by the live-fitted model until it should win (INTEL.win), fighters
+  // escorting any bombers; a target it can't field enough for is passed over for the next.
+  const tier=f==='pirate'?pirateTier():factionTier(f),role=f==='pirate'?'pirate':'patrol',srcs=[S.econ.fleet[f],S.econ.stock[f]],maxN=f==='brood'?BRSW.max:f==='pirate'?8:INTEL.maxN;
+  const pool=c.slice();let pk=null,plan=null;
+  while(pool.length&&!plan){const pkd=wpickArr(pool),i=pool.findIndex(y=>y[0]===pkd);const x=pool.splice(i<0?0:i,1)[0];const cand=x[0],sid=cand.st||S.outposts[cand.out].sector;
+    if(f!=='pirate'&&!intelFresh(f,sid)){intelWant(f,sid,cand);continue}
+    plan=strikeSize(f,cand,tier,role,srcs,maxN);if(plan)pk=cand}
+  if(!plan){S.ai[f].next=S.T+rnd(25,45);return}
+  const isSt=!!pk.st,Rr=isSt?S.stations[pk.st]:null,o=isSt?null:S.outposts[pk.out];
+  const sector=isSt?pk.st:o.sector,name=isSt?Rr.name:o.name;
+  const force={},clsList=[];let got=0;
+  for(const want of plan){let cl=want,ld=loadout(role,tier,cl);if(!haveIn(ld,srcs)){cl='striker';ld=loadout(role,tier,cl)}
     if(takeFrom(ld,srcs)){inv.addAll(force,ld);clsList.push(cl);got++}else break}
-  if(got<4){inv.addAll(S.econ.stock[f],force);S.ai[f].next=S.T+rnd(25,45);return}
+  if(got<plan.length){inv.addAll(S.econ.stock[f],force);S.ai[f].next=S.T+rnd(25,45);return}
   const ev={id:S.nextId++,type:'offensive',att:f,target:isSt?null:pk.out,st:isSt?pk.st:undefined,stName:name,sector,eta:S.T+(f===pf?75:60),force,n:got,tier,cls:clsList,stage:'inbound'};if(isSt)siegeLoads(ev,srcs);
   S.events.push(ev);announce(ev);
 }
@@ -2730,7 +2737,7 @@ function threatTick(){const T=S.T;for(const f of FAC_IDS){const A=S.ai[f];if(!A)
     if(hm){const t=(S.frigates||[]).find(x=>x.id===hm.tok&&x.hull>0),st0=S.econ.stock[f],need=capNeed(f),srcs=[S.econ.fleet[f]].concat(!need||((st0.plate||0)>40&&(st0.coil||0)>12)?[st0]:[]),tier=factionTier(f);
       if(!t||!th.some(x=>x.t===t)&&!(t&&respSource(f,t.sector)&&respSource(f,t.sector).h<=2)){inv.addAll(S.econ.stock[f],hm.force);A.hm=null;continue}
       const nb=hm.cls.filter(c=>isBmb(c)).length;
-      for(let k=0;k<2&&hm.cls.length<hm.need;k++){const want=nb+k<Math.ceil(hm.need*.6)?bmbPick(f,nb+k,'patrol',tier,srcs):pickFighter('patrol'),ld=loadout('patrol',tier,want);if(takeFrom(ld,srcs)){inv.addAll(hm.force,ld);hm.cls.push(want)}else if(isBmb(want))break}
+      for(let k=0;k<2&&hm.cls.length<hm.need;k++){const want=nb+k<Math.floor(hm.need*.5)?bmbPick(f,nb+k,'patrol',tier,srcs):pickFighter('patrol'),ld=loadout('patrol',tier,want);if(takeFrom(ld,srcs)){inv.addAll(hm.force,ld);hm.cls.push(want)}else if(isBmb(want))break}
       const nb2=hm.cls.filter(c=>isBmb(c)).length;
       if(hm.cls.length>=hm.need||(T-hm.start>=150&&hm.cls.length>=4&&nb2>=2)||(T-hm.start>=240&&hm.cls.length>=3&&nb2>=2)){const src=respSource(f,t.sector);
         const ev={id:S.nextId++,type:'response',kind:'hunt',att:f,tok:t.id,tokName:t.name,sector:t.sector,eta:T+35+22*(src?src.h:2),force:hm.force,n:hm.cls.length,cls:hm.cls,tier,stage:'inbound',tries:0};S.events.push(ev);A.hm=null;
@@ -3387,7 +3394,7 @@ function campNew(f,P){let m=null;
 // launch the strike: a strike group against the outpost or depot, or a constructor convoy, built from the faction's own stores
 function campOffensive(f,m,mn){const isSt=!!m.st,Rr=isSt?S.stations[m.st]:null,o=isSt?null:S.outposts[m.out];if(isSt?!Rr||!hostile(f,Rr.owner):!o||o.owner===f)return'gone';
   const lvl=isSt?2:o.level,owner=isSt?Rr.owner:o.owner,bonus=Math.min(6,2*(m.boost||0)),n=clamp(4+lvl+ri(0,1)+bonus,4,11),tier=factionTier(f),force={},srcs=[campOf(f).res||(campOf(f).res={}),S.econ.fleet[f],S.econ.stock[f]],cls=[];let got=0;
-  const nb=isSt?Math.max(3,Math.floor(n/2)):0;
+  const nb=isSt?Math.floor(n/2):0;   // fighters always at least half of a strike (user, 1 Dec 2026)
   for(let i=0;i<n;i++){let cl=i<nb?bmbPick(f,i,'patrol',tier,srcs):pickFighter('patrol'),ld=loadout('patrol',tier,cl);if(!haveIn(ld,srcs)){cl='striker';ld=loadout('patrol',tier,cl)}if(takeFrom(ld,srcs)){inv.addAll(force,ld);cls.push(cl);got++}else break}
   if(got<(mn||4)){inv.addAll(campOf(f).res,force);return null}
   if(isSt&&m.boost){const t=inv.take(S.econ.stock[f],'torpedo',6);if(t)inv.add(force,'torpedo',t)}
@@ -25017,6 +25024,54 @@ ULR.perMax=2;ULR.raid=.01;ULR.prowl=.04;
       const src={sid:Lr.sid,srcs:[S.econ.stock.pirate],cap:null,reach:RAID.reachHaven,deep:false};
       if(Math.random()<ULR.raid){const pk=raidPick('pirate',[src]);if(pk){const kit=raidShips('pirate',src.srcs);if(kit)raidSend('pirate',pk,kit)}}
       else if(Math.random()<ULR.prowl){const G=prwGrounds('pirate',src);if(G.length){const kit=raidShips('pirate',src.srcs);if(kit){const r=raidSend('pirate',{src,tgt:null,dep:null,c:wpickArr(G)},kit);if(r){r.prowl=true;if(r.path.length===1&&r.state!=='wait'){r.state='wait';r.until=S.T+RAID.wait}}}}}}}catch(e){console.error(e)}return x}}
+
+//@src 16zzzzzzzzzzz_intel.js
+// ============================================================ scout before you strike (1 Dec 2026)
+// The user: "Powers should do scout intel runs to size the enemy before attacking. Brood should do the same. Then size the
+// attacking force appropriately; if they can't, choose another target until they find one they can win. Strike groups should
+// always have fighter escorts. Those scout intel runs can be jobs (not for the Brood)."
+// S.intel[side][sid] = {T, D}: when the side last saw that system and the defence it saw there (a station's guns, its docked
+// garrison and hangar, the owner's capital ships). A side sees what its sensors cover (covOf: its stations and their
+// neighbours, scouts, capital ships, beacons); the Brood sees its own space and its neighbours, its swarms out on the lanes and
+// its scouts. A completed recon order counts too. planOffensive (04_strategy.js) attacks only on fresh intel and sizes the
+// strike by the live-fitted model (strikeSize).
+const INTEL={fresh:900,req:300,win:.65,maxN:10,orders:2};
+function intelOf(f){S.intel=S.intel||{};return S.intel[f]||(S.intel[f]={})}
+function intelDefence(sid,att){const D=[],R=S.stations[sid],oid=OUT_BY_SECTOR[sid],o=oid&&S.outposts[oid];let owner=null;
+  if(R&&R.owner&&R.owner!==att){owner=R.owner;const u=lfStUnit(R);if(u)D.push(u);for(const h of R.hg||[])D.push({side:R.owner,cls:h.cls||'striker',tier:h.tier||factionTier(R.owner)})}
+  else if(o&&o.owner&&o.owner!==att){owner=o.owner;const u=lfOutUnit(o);if(u)D.push(u)}
+  if(!owner)return D;const key=R?'S.'+sid:'O.'+oid,ro=S.gar&&S.gar[key];
+  if(ro)for(const m of ro.m)if(!m.live)D.push({side:ro.f,cls:m.c||'striker',tier:m.t||factionTier(ro.f)});
+  for(const t of S.frigates||[])if(t.sector===sid&&!t.live&&t.hull>0&&sideNorm(t.side)===sideNorm(owner))D.push(lfCapUnit(t));
+  return D}
+function intelRecord(f,sid){intelOf(f)[sid]={T:S.T,D:intelDefence(sid,f)}}
+function intelFresh(f,sid){const x=intelOf(f)[sid];return!!x&&S.T-x.T<=INTEL.fresh}
+function broodSees(){const C=new Set();for(const t of territory('brood')){C.add(t);for(const n of NEIGH[t])C.add(n)}
+  for(const r of S.raids||[])if(r.side==='brood')C.add(r.sector);for(const t of S.scouts||[])if(t.side==='brood')C.add(t.sector);return C}
+function scoutIntelTick(){if(S.T%30)return;for(const f of FAC_IDS)for(const sid of covOf(f,true))intelRecord(f,sid);for(const sid of broodSees())intelRecord('brood',sid)}
+// no fresh intel on a target: post a recon order on the jobs board (the powers) and send a scout (everyone)
+function intelWant(f,sid,cand){S.intelReq=S.intelReq||{};const q=S.intelReq[f]=S.intelReq[f]||{};if(q[sid]>S.T)return;q[sid]=S.T+INTEL.req;
+  if(FACTIONS[f]&&f!=='brood'){const P=campOf(f),L=sideOf(P);if(L.filter(o=>o.stage==='active'&&o.intel).length<INTEL.orders&&!L.some(o=>o.stage==='active'&&o.kind==='recon'&&o.sector===sid)){
+      const T=cand.st?S.stations[cand.st]:S.outposts[cand.out];sideNew(f,P,'recon',{sector:sid,st:cand.st||null,out:cand.out||null,tgtName:T?T.name:null,until:S.T+600,intel:1},1)}}
+  let best=null,bd=99;for(const t of S.scouts||[])if(t.side===f&&!t.goal&&!t.ord){const d=HOP[t.sector][sid];if(d<bd){bd=d;best=t}}if(best)best.goal=sid}
+// a scout with a goal steps toward it each tick; on arrival its sensors record the system
+{const o=scoutsTick;scoutsTick=function(){
+  // the Brood keeps one scout of its own (a single drone grown from a plate)
+  if(S.econ&&S.econ.stock.brood&&!(S.scouts||[]).some(t=>t.side==='brood')&&haveIn({plate:1},[S.econ.stock.brood])){const hv=Object.keys(S.stations).find(k=>S.stations[k].kind==='hive'&&S.stations[k].owner==='brood');
+    if(hv){takeFrom({plate:1},[S.econ.stock.brood]);(S.scouts=S.scouts||[]).push({id:S.nextId++,side:'brood',sector:hv,load:{plate:1}})}}
+  const r=o.apply(this,arguments);
+  for(const t of S.scouts||[]){if(!t.goal||t.live||t.ord)continue;if(t.sector===t.goal){intelRecord(t.side,t.goal);t.goal=null;continue}
+    const nx=NEIGH[t.sector].slice().sort((a,b)=>HOP[a][t.goal]-HOP[b][t.goal])[0];if(nx&&HOP[nx][t.goal]<HOP[t.sector][t.goal]){t.sector=nx;if(WORLDS[nx])inW(WORLDS[nx],()=>spawnScout(t,true))}}
+  return r}}
+// a recon order completed: the faction has its look
+{const o=sideEnd;sideEnd=function(f,P,ob,ok){if(ok&&ob&&ob.kind==='recon')try{intelRecord(f,ob.sector)}catch(e){}return o.apply(this,arguments)}}
+{const o=strategicTick;strategicTick=function(){const r=o.apply(this,arguments);try{scoutIntelTick()}catch(e){console.error(e)}return r}}
+// the smallest strike the model expects to win: fighters always at least half (and at least two), bombers only against a station
+function strikeSize(f,cand,tier,role,srcs,maxN){const sid=cand.st||S.outposts[cand.out].sector,D=(intelOf(f)[sid]||{}).D||[],isSt=!!cand.st;
+  for(let n=4;n<=maxN;n++){const nb=isSt?Math.floor(n/2):0,plan=[];for(let i=0;i<n;i++)plan.push(i<nb?bmbPick(f,i,role,tier,srcs):pickFighter(role));
+    const A=plan.map(c=>({side:f,cls:c,tier}));const p=D.length?lfOdds(A,D).p:1;if(p<INTEL.win)continue;
+    const need={};for(const c of plan)inv.addAll(need,loadout(role,tier,c));return haveIn(need,srcs)?plan:null}
+  return null}
 
 //@src 17_main.js
 // ============================================================ main loop

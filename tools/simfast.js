@@ -47,6 +47,18 @@ const ckey=j=>path.join(CACHE,crypto.createHash('sha1').update(build+JSON.string
   for(const w of W)w.on('message',m=>{const f=wait[m.id];delete wait[m.id];f(m)});
   const run=(w,job,k,galaxy)=>new Promise(res=>{const id=++mid;wait[id]=res;w.postMessage({id,job,k,o,galaxy})});
   const res=[];
+  // sieges and danger runs: galaxy by galaxy, every job's trials in a galaxy before the next, so each worker builds each
+  // galaxy (a fresh game plus an hour of strategic ticks) once per run instead of once per job
+  if(kind==='siege'||kind==='danger'){const per=Math.max(1,Math.ceil(N/GALS)),todo=[],R={},E={};
+    for(const j of jobs){const ck=ckey(j);if(!NOCACHE&&fs.existsSync(ck)){const row=JSON.parse(fs.readFileSync(ck,'utf8'));row.cached=true;res.push(row);console.log(JSON.stringify(row));continue}todo.push(j);R[j[0]]=[];E[j[0]]=[]}
+    for(let g=0;g<GALS;g++){const q=[];for(const j of todo)for(let i=0;i<per;i++)q.push([j,i+g*7]);
+      // each worker takes the next trial as it frees up; the galaxy index makes a worker rebuild only when g moves on
+      await Promise.all(W.map(async w=>{while(q.length){const [j,k]=q.shift();const m=await run(w,j,k,g);if(m.err)E[j[0]].push(m.err);else if(m.r)R[j[0]].push(m.r)}}));
+      console.error(`galaxy ${g+1}/${GALS} done`)}
+    for(const j of todo){const L=R[j[0]];if(!L.length){console.log(JSON.stringify({name:j[0],error:E[j[0]][0]||'no trials'}));continue}
+      const row=aggregate(kind,j,L);const sh=L.map(r=>mainShare(kind,r)).filter(x=>x!=null),p=sh.reduce((a,b)=>a+b,0)/sh.length;row.se=Math.round(Math.sqrt(p*(1-p)/sh.length)*1000)/1000;row.stop='fixed';if(E[j[0]].length)row.errors=E[j[0]].slice(0,2);
+      res.push(row);console.log(JSON.stringify(row));if(!E[j[0]].length)fs.writeFileSync(ckey(j),JSON.stringify(row))}
+    fs.writeFileSync(OUT,JSON.stringify(res,null,0));console.log(`done ${jobs.length} jobs in ${Math.round((Date.now()-t0)/1000)} s, ${WK} workers, build ${build}`);for(const w of W)w.terminate();return}
   for(const j of jobs){const ck=ckey(j);if(!NOCACHE&&fs.existsSync(ck)){const row=JSON.parse(fs.readFileSync(ck,'utf8'));row.cached=true;res.push(row);console.log(JSON.stringify(row));continue}
     const R=[];let k=0,stop='max',errs=[];
     // siege and danger reload a fresh galaxy every N/GALS trials (as the Python harness did); fights and caps use one

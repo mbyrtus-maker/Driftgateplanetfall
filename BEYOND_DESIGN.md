@@ -4760,3 +4760,10 @@ None of these has been measured yet; every live result before them is out of dat
   top of their torpedoes and point defence. More Unbound patrols in deep space: prowl rate .04 (was .02), up to 8 out (was 5),
   deep systems weigh 6 in their pick (was 3), and each lair tries for a prowl at 4% a check (was 2%).
 - (1 Dec 2026, user) Escort main battery removed again: it is the fallback if faster torpedoes don't fix escorts against destroyers.
+- (1 Dec 2026, user) Scout before you strike (16zzzzzzzzzzz_intel.js): a side attacks only on intel no older than 15 minutes
+  (sensors: covOf; the Brood: its space and neighbours, its swarms, its own scout; completed recon orders). Without it the powers
+  post a recon order on the jobs board (at most 2 at a time) and send a scout; the Brood sends its scout. With it, planOffensive
+  sizes the strike by the live-fitted model to an expected 65% win, from 4 up to 10 ships (the Brood up to 16), and passes the
+  target over for the next if it can't field that. Fighters are always at least half of a strike (offensives, campaign moves,
+  hunter groups; was up to 60% bombers), bombers only against stations. (Why: 129 logged power attacks on Brood depots averaged
+  4.6 ships, mostly bombers, into about 3.6 docked Brood fighters, and won 18%.)

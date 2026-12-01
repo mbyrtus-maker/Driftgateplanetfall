@@ -14,13 +14,16 @@ const SETUP=`(()=>{window._g={won:null,n:{},err:[],cv:{}};galaxyWon=function(s,h
  {const o=captureDepot;captureDepot=function(sid,side){const from=S.stations[sid]&&S.stations[sid].owner;const r=o.apply(this,arguments);if(S.stations[sid]&&S.stations[sid].owner===side)G('depot taken',side,from);return r}}
  {const o=completeBuild;completeBuild=function(ev){const had=!!S.stations[ev.sector];const r=o.apply(this,arguments);if(!had&&S.stations[ev.sector])G('built',ev.att);return r}}
  {const o=razeStation;razeStation=function(sid,by){const from=S.stations[sid]&&S.stations[sid].owner;const r=o.apply(this,arguments);G('razed',by,from);return r}}
+ {const o=resolveAbstract;resolveAbstract=function(ev){const R=ev.st&&S.stations[ev.st],O=!ev.st&&S.outposts[ev.target],ow=sideNorm(R?R.owner:O&&O.owner)||'none',att=sideNorm(ev.att),k=att+'>'+ow+(R?':'+R.kind:':out');
+   const r=o.apply(this,arguments);const won=R?!S.stations[ev.st]||sideNorm(S.stations[ev.st].owner)!==ow||S.stations[ev.st].hull<=1:O&&sideNorm(O.owner)===att;_g.off=_g.off||{};const x=_g.off[k]=_g.off[k]||[0,0];x[0]++;if(won)x[1]++;return r}}
+ {const o=planOffensive;planOffensive=function(f){const n0=S.events.length;const r=o.apply(this,arguments);if(FACTIONS[f]&&f!=='brood'){const cc=controlCounts(),b=cc.brood||0;_g.chk=_g.chk||[0,0];_g.chk[0]++;if(b>=BROOD_CHECK.n||b>(cc[f]||0))_g.chk[1]++}return r}}
  const fe=frameErr;frameErr=function(w,e){if(_g.err.length<5)_g.err.push(w+': '+String(e&&e.message||e).slice(0,120));return fe.apply(this,arguments)};
  window._gRun=function(maxT){FEED.length=0;for(const k of Object.keys(WORLDS))delete WORLDS[k];W=null;newGame('halcyon',launchCls(),'Tester');S.player.name='Tester';startWith(S);running=false;exitSector();W=null;
-   _g.won=null;_g.n={};_g.cv={};_g.snap=[];_g.src={};_g.pr=0;let conv0=0;const seen=new Set();
+   _g.won=null;_g.n={};_g.cv={};_g.snap=[];_g.src={};_g.pr=0;_g.off={};_g.chk=[0,0];let conv0=0;const seen=new Set();
    while(S.T<maxT&&!_g.won){S.T+=10;try{strategicTick();updateEvents()}catch(e){if(_g.err.length<5)_g.err.push('tick: '+String(e.message).slice(0,160))}
      for(const t of S.traders||[])if(t.kind==='haul'&&!seen.has(t.id)){seen.add(t.id);conv0++}
      if(S.T%1800===0)_g.snap.push({t:S.T/60,c:controlCounts(),fr:(S.frigates||[]).length})}
-   return JSON.stringify({won:_g.won||[Math.round(S.T/60),'none','unfinished'],n:_g.n,convoys:conv0,lost:_g.cv,err:_g.err,snap:_g.snap,src:_g.src,lairs:(S.unbLairs||[]).length,praids:_g.pr||0})};
+   return JSON.stringify({won:_g.won||[Math.round(S.T/60),'none','unfinished'],n:_g.n,convoys:conv0,lost:_g.cv,err:_g.err,snap:_g.snap,src:_g.src,off:_g.off,chk:_g.chk,bd:(window._bd||[]).splice(0),lairs:(S.unbLairs||[]).length,praids:_g.pr||0})};
  return 1})()`;
 if(!isMainThread){const {load}=require('./nodegame.js');const g=load({quiet:true});
   setTimeout(()=>{g.ev("selFac='halcyon';document.getElementById('bLaunch').click()");g.ev("LEADT.mode='neutral';1");if(workerData.tune)g.ev(workerData.tune);g.ev(SETUP);

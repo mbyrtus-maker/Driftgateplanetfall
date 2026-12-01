@@ -405,15 +405,22 @@ function planOffensive(f){if(FACTIONS[f]&&f!=='brood'&&campBusy(f)){S.ai[f].next
   // Brood targets weigh BROOD_CHECK.up and the other powers' BROOD_CHECK.down
   if(FACTIONS[f]&&f!=='brood'){const cc=controlCounts(),b=cc.brood||0;if(b>=BROOD_CHECK.n||b>(cc[f]||0))for(const x of c){const ow=sideNorm(x[0].st?S.stations[x[0].st].owner:S.outposts[x[0].out].owner);x[1]*=ow==='brood'?BROOD_CHECK.up:BROOD_CHECK.down}}
   if(!c.length)return;if(FACTIONS[f]&&f!=='brood'){const see=covOf(f);for(const x of c){const sec=x[0].st||S.outposts[x[0].out].sector;if(see.has(sec))x[1]*=1.4}}
-  const pk=wpickArr(c),isSt=!!pk.st,Rr=isSt?S.stations[pk.st]:null,o=isSt?null:S.outposts[pk.out];
-  const lvl=isSt?(Rr.kind==='core'?4:2):o.level,sector=isSt?pk.st:o.sector,owner=isSt?Rr.owner:o.owner,name=isSt?Rr.name:o.name;
-  const n=clamp(3+lvl+ri(0,1)+(f==='brood'?BAL.brN:0),4,f==='brood'?BRSW.max:8),tier=f==='pirate'?pirateTier():factionTier(f),role=f==='pirate'?'pirate':'patrol';
-  const force={};let got=0;const srcs=[S.econ.fleet[f],S.econ.stock[f]];
-  const nb=isSt?Math.max(3,Math.floor(n/2)):0,clsList=[];   // bombers go where they are for: stations (and capitals); an outpost is taken by fighters (user, 1 Dec 2026)
-  for(let i=0;i<n;i++){const want=i<nb?bmbPick(f,i,role,tier,srcs):pickFighter(role);let cl=want,ld=loadout(role,tier,cl);
-    if(!haveIn(ld,srcs)){cl='striker';ld=loadout(role,tier,cl)}
+  // (user, 1 Dec 2026) scout before you strike, then send enough to win: a target is only attacked on fresh intel (intelFresh);
+  // without it the side asks for a look (intelWant: a recon order on the jobs board for the powers, a scout sent either way) and
+  // tries another target. With intel, the strike is sized by the live-fitted model until it should win (INTEL.win), fighters
+  // escorting any bombers; a target it can't field enough for is passed over for the next.
+  const tier=f==='pirate'?pirateTier():factionTier(f),role=f==='pirate'?'pirate':'patrol',srcs=[S.econ.fleet[f],S.econ.stock[f]],maxN=f==='brood'?BRSW.max:f==='pirate'?8:INTEL.maxN;
+  const pool=c.slice();let pk=null,plan=null;
+  while(pool.length&&!plan){const pkd=wpickArr(pool),i=pool.findIndex(y=>y[0]===pkd);const x=pool.splice(i<0?0:i,1)[0];const cand=x[0],sid=cand.st||S.outposts[cand.out].sector;
+    if(f!=='pirate'&&!intelFresh(f,sid)){intelWant(f,sid,cand);continue}
+    plan=strikeSize(f,cand,tier,role,srcs,maxN);if(plan)pk=cand}
+  if(!plan){S.ai[f].next=S.T+rnd(25,45);return}
+  const isSt=!!pk.st,Rr=isSt?S.stations[pk.st]:null,o=isSt?null:S.outposts[pk.out];
+  const sector=isSt?pk.st:o.sector,name=isSt?Rr.name:o.name;
+  const force={},clsList=[];let got=0;
+  for(const want of plan){let cl=want,ld=loadout(role,tier,cl);if(!haveIn(ld,srcs)){cl='striker';ld=loadout(role,tier,cl)}
     if(takeFrom(ld,srcs)){inv.addAll(force,ld);clsList.push(cl);got++}else break}
-  if(got<4){inv.addAll(S.econ.stock[f],force);S.ai[f].next=S.T+rnd(25,45);return}
+  if(got<plan.length){inv.addAll(S.econ.stock[f],force);S.ai[f].next=S.T+rnd(25,45);return}
   const ev={id:S.nextId++,type:'offensive',att:f,target:isSt?null:pk.out,st:isSt?pk.st:undefined,stName:name,sector,eta:S.T+(f===pf?75:60),force,n:got,tier,cls:clsList,stage:'inbound'};if(isSt)siegeLoads(ev,srcs);
   S.events.push(ev);announce(ev);
 }
@@ -505,7 +512,7 @@ function threatTick(){const T=S.T;for(const f of FAC_IDS){const A=S.ai[f];if(!A)
     if(hm){const t=(S.frigates||[]).find(x=>x.id===hm.tok&&x.hull>0),st0=S.econ.stock[f],need=capNeed(f),srcs=[S.econ.fleet[f]].concat(!need||((st0.plate||0)>40&&(st0.coil||0)>12)?[st0]:[]),tier=factionTier(f);
       if(!t||!th.some(x=>x.t===t)&&!(t&&respSource(f,t.sector)&&respSource(f,t.sector).h<=2)){inv.addAll(S.econ.stock[f],hm.force);A.hm=null;continue}
       const nb=hm.cls.filter(c=>isBmb(c)).length;
-      for(let k=0;k<2&&hm.cls.length<hm.need;k++){const want=nb+k<Math.ceil(hm.need*.6)?bmbPick(f,nb+k,'patrol',tier,srcs):pickFighter('patrol'),ld=loadout('patrol',tier,want);if(takeFrom(ld,srcs)){inv.addAll(hm.force,ld);hm.cls.push(want)}else if(isBmb(want))break}
+      for(let k=0;k<2&&hm.cls.length<hm.need;k++){const want=nb+k<Math.floor(hm.need*.5)?bmbPick(f,nb+k,'patrol',tier,srcs):pickFighter('patrol'),ld=loadout('patrol',tier,want);if(takeFrom(ld,srcs)){inv.addAll(hm.force,ld);hm.cls.push(want)}else if(isBmb(want))break}
       const nb2=hm.cls.filter(c=>isBmb(c)).length;
       if(hm.cls.length>=hm.need||(T-hm.start>=150&&hm.cls.length>=4&&nb2>=2)||(T-hm.start>=240&&hm.cls.length>=3&&nb2>=2)){const src=respSource(f,t.sector);
         const ev={id:S.nextId++,type:'response',kind:'hunt',att:f,tok:t.id,tokName:t.name,sector:t.sector,eta:T+35+22*(src?src.h:2),force:hm.force,n:hm.cls.length,cls:hm.cls,tier,stage:'inbound',tries:0};S.events.push(ev);A.hm=null;
