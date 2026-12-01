@@ -32,10 +32,10 @@
     }
    ],
    "n": 150,
-   "pA": 0.008,
-   "lossA": 0.975,
-   "lossB": 0.093,
-   "secs": 33.483
+   "pA": 0,
+   "lossA": 1,
+   "lossB": 0.077,
+   "secs": 23.9
   },
   {
    "name": "size 2 v 4",
@@ -74,10 +74,10 @@
     }
    ],
    "n": 150,
-   "pA": 0,
-   "lossA": 0.996,
-   "lossB": 0.146,
-   "secs": 47.25
+   "pA": 0.036,
+   "lossA": 0.985,
+   "lossB": 0.159,
+   "secs": 50.083
   },
   {
    "name": "size 3 v 4",
@@ -121,10 +121,10 @@
     }
    ],
    "n": 150,
-   "pA": 0.15,
-   "lossA": 0.881,
-   "lossB": 0.372,
-   "secs": 88.833
+   "pA": 0.133,
+   "lossA": 0.9,
+   "lossB": 0.407,
+   "secs": 95.467
   },
   {
    "name": "size 4 v 4",
@@ -173,10 +173,10 @@
     }
    ],
    "n": 150,
-   "pA": 0.547,
-   "lossA": 0.642,
-   "lossB": 0.751,
-   "secs": 114.433
+   "pA": 0.557,
+   "lossA": 0.664,
+   "lossB": 0.742,
+   "secs": 116.34
   },
   {
    "name": "size 5 v 4",
@@ -230,10 +230,10 @@
     }
    ],
    "n": 150,
-   "pA": 0.857,
-   "lossA": 0.409,
+   "pA": 0.873,
+   "lossA": 0.394,
    "lossB": 0.928,
-   "secs": 100.827
+   "secs": 98.2
   },
   {
    "name": "size 6 v 4",
@@ -292,10 +292,10 @@
     }
    ],
    "n": 150,
-   "pA": 0.975,
-   "lossA": 0.243,
-   "lossB": 0.99,
-   "secs": 78.517
+   "pA": 0.91,
+   "lossA": 0.282,
+   "lossB": 0.959,
+   "secs": 87.06
   },
   {
    "name": "size 8 v 4",
@@ -364,10 +364,10 @@
     }
    ],
    "n": 150,
-   "pA": 0.992,
-   "lossA": 0.142,
-   "lossB": 0.997,
-   "secs": 51.633
+   "pA": 1,
+   "lossA": 0.143,
+   "lossB": 1,
+   "secs": 53.183
   },
   {
    "name": "size 12 v 4",
@@ -456,10 +456,10 @@
     }
    ],
    "n": 150,
-   "pA": 0.983,
-   "lossA": 0.07,
-   "lossB": 0.992,
-   "secs": 44.167
+   "pA": 1,
+   "lossA": 0.067,
+   "lossB": 1,
+   "secs": 37.55
   },
   {
    "name": "size 8 v 8",
@@ -548,10 +548,10 @@
     }
    ],
    "n": 150,
-   "pA": 0.46,
-   "lossA": 0.717,
-   "lossB": 0.739,
-   "secs": 146.393
+   "pA": 0.49,
+   "lossA": 0.676,
+   "lossB": 0.737,
+   "secs": 148.3
   },
   {
    "name": "size 10 v 8",
@@ -650,10 +650,10 @@
     }
    ],
    "n": 150,
-   "pA": 0.907,
-   "lossA": 0.345,
-   "lossB": 0.969,
-   "secs": 122.34
+   "pA": 0.9,
+   "lossA": 0.327,
+   "lossB": 0.97,
+   "secs": 120.88
   },
   {
    "name": "size 12 v 8",
@@ -762,10 +762,10 @@
     }
    ],
    "n": 150,
-   "pA": 0.975,
-   "lossA": 0.224,
-   "lossB": 0.994,
-   "secs": 92.983
+   "pA": 0.944,
+   "lossA": 0.221,
+   "lossB": 0.99,
+   "secs": 97.833
   },
   {
    "name": "size 16 v 8",
@@ -894,10 +894,10 @@
     }
    ],
    "n": 150,
-   "pA": 0.983,
-   "lossA": 0.118,
-   "lossB": 0.996,
-   "secs": 75.817
+   "pA": 0.968,
+   "lossA": 0.116,
+   "lossB": 0.993,
+   "secs": 72.141
   },
   {
    "name": "size 2 v 1",
@@ -921,10 +921,10 @@
     }
    ],
    "n": 150,
-   "pA": 0.952,
-   "lossA": 0.306,
-   "lossB": 0.961,
-   "secs": 61.509
+   "pA": 0.873,
+   "lossA": 0.318,
+   "lossB": 0.91,
+   "secs": 70.86
   },
   {
    "name": "size 3 v 2",
@@ -958,10 +958,10 @@
     }
    ],
    "n": 150,
-   "pA": 0.897,
-   "lossA": 0.265,
-   "lossB": 0.932,
-   "secs": 75.967
+   "pA": 0.917,
+   "lossA": 0.28,
+   "lossB": 0.946,
+   "secs": 66.127
   },
   {
    "name": "size 6 v 3",
@@ -1015,10 +1015,10 @@
     }
    ],
    "n": 150,
-   "pA": 0.983,
-   "lossA": 0.14,
-   "lossB": 0.989,
-   "secs": 60.467
+   "pA": 1,
+   "lossA": 0.134,
+   "lossB": 1,
+   "secs": 44.317
   },
   {
    "name": "tier 1 v tier 2",
@@ -1067,10 +1067,10 @@
     }
    ],
    "n": 150,
-   "pA": 0.357,
-   "lossA": 0.719,
-   "lossB": 0.595,
-   "secs": 138.547
+   "pA": 0.34,
+   "lossA": 0.763,
+   "lossB": 0.594,
+   "secs": 129.513
   },
   {
    "name": "tier 2 v tier 2",
@@ -1119,10 +1119,10 @@
     }
    ],
    "n": 150,
-   "pA": 0.523,
-   "lossA": 0.691,
-   "lossB": 0.727,
-   "secs": 124.4
+   "pA": 0.437,
+   "lossA": 0.715,
+   "lossB": 0.666,
+   "secs": 120.14
   },
   {
    "name": "tier 3 v tier 2",
@@ -1171,10 +1171,10 @@
     }
    ],
    "n": 150,
-   "pA": 0.653,
-   "lossA": 0.59,
-   "lossB": 0.829,
-   "secs": 108.8
+   "pA": 0.707,
+   "lossA": 0.548,
+   "lossB": 0.83,
+   "secs": 103.813
   },
   {
    "name": "tier 4 v tier 2",
@@ -1223,10 +1223,10 @@
     }
    ],
    "n": 150,
-   "pA": 0.807,
-   "lossA": 0.491,
-   "lossB": 0.893,
-   "secs": 91.193
+   "pA": 0.763,
+   "lossA": 0.54,
+   "lossB": 0.867,
+   "secs": 94.12
   },
   {
    "name": "tier 5 v tier 2",
@@ -1275,10 +1275,10 @@
     }
    ],
    "n": 150,
-   "pA": 0.853,
-   "lossA": 0.402,
-   "lossB": 0.916,
-   "secs": 82.5
+   "pA": 0.807,
+   "lossA": 0.442,
+   "lossB": 0.882,
+   "secs": 86.38
   },
   {
    "name": "tier 1 v tier 1 (control)",
@@ -1327,10 +1327,10 @@
     }
    ],
    "n": 150,
-   "pA": 0.41,
-   "lossA": 0.7,
-   "lossB": 0.662,
-   "secs": 147.813
+   "pA": 0.473,
+   "lossA": 0.653,
+   "lossB": 0.706,
+   "secs": 140.86
   },
   {
    "name": "tier 5 v tier 5 (control)",
@@ -1379,10 +1379,10 @@
     }
    ],
    "n": 150,
-   "pA": 0.483,
-   "lossA": 0.735,
-   "lossB": 0.73,
-   "secs": 80.573
+   "pA": 0.467,
+   "lossA": 0.713,
+   "lossB": 0.732,
+   "secs": 81.827
   },
   {
    "name": "4 interceptor v 4 striker",
@@ -1431,10 +1431,10 @@
     }
    ],
    "n": 150,
-   "pA": 0.253,
-   "lossA": 0.842,
-   "lossB": 0.52,
-   "secs": 115.107
+   "pA": 0.283,
+   "lossA": 0.833,
+   "lossB": 0.519,
+   "secs": 110.64
   },
   {
    "name": "2 interceptor v 4 striker",
@@ -1475,8 +1475,8 @@
    "n": 150,
    "pA": 0,
    "lossA": 1,
-   "lossB": 0.113,
-   "secs": 43.967
+   "lossB": 0.094,
+   "secs": 38.933
   },
   {
    "name": "4 striker v 4 striker",
@@ -1525,10 +1525,10 @@
     }
    ],
    "n": 150,
-   "pA": 0.463,
-   "lossA": 0.722,
-   "lossB": 0.706,
-   "secs": 112.353
+   "pA": 0.423,
+   "lossA": 0.752,
+   "lossB": 0.655,
+   "secs": 109.193
   },
   {
    "name": "2 striker v 4 striker",
@@ -1567,10 +1567,10 @@
     }
    ],
    "n": 150,
-   "pA": 0.008,
-   "lossA": 0.994,
-   "lossB": 0.146,
-   "secs": 41.517
+   "pA": 0,
+   "lossA": 1,
+   "lossB": 0.147,
+   "secs": 41.717
   },
   {
    "name": "4 heavy v 4 striker",
@@ -1620,9 +1620,9 @@
    ],
    "n": 150,
    "pA": 0.63,
-   "lossA": 0.629,
-   "lossB": 0.827,
-   "secs": 106.153
+   "lossA": 0.647,
+   "lossB": 0.839,
+   "secs": 99.153
   },
   {
    "name": "2 heavy v 4 striker",
@@ -1661,10 +1661,10 @@
     }
    ],
    "n": 150,
-   "pA": 0.017,
-   "lossA": 0.982,
-   "lossB": 0.254,
-   "secs": 56.85
+   "pA": 0.029,
+   "lossA": 0.977,
+   "lossB": 0.249,
+   "secs": 52.671
   },
   {
    "name": "4 gunboat v 4 striker",
@@ -1713,10 +1713,10 @@
     }
    ],
    "n": 150,
-   "pA": 0.193,
-   "lossA": 0.867,
-   "lossB": 0.483,
-   "secs": 136.933
+   "pA": 0.183,
+   "lossA": 0.916,
+   "lossB": 0.456,
+   "secs": 129.84
   },
   {
    "name": "2 gunboat v 4 striker",
@@ -1756,9 +1756,9 @@
    ],
    "n": 150,
    "pA": 0,
-   "lossA": 0.991,
-   "lossB": 0.117,
-   "secs": 68.933
+   "lossA": 1,
+   "lossB": 0.126,
+   "secs": 53.55
   },
   {
    "name": "4 bomber v 4 striker",
@@ -1807,10 +1807,10 @@
     }
    ],
    "n": 150,
-   "pA": 0.187,
-   "lossA": 0.863,
-   "lossB": 0.434,
-   "secs": 135.967
+   "pA": 0.163,
+   "lossA": 0.897,
+   "lossB": 0.398,
+   "secs": 129.22
   },
   {
    "name": "2 bomber v 4 striker",
@@ -1850,9 +1850,9 @@
    ],
    "n": 150,
    "pA": 0,
-   "lossA": 0.997,
-   "lossB": 0.131,
-   "secs": 74.317
+   "lossA": 1,
+   "lossB": 0.084,
+   "secs": 60.717
   },
   {
    "name": "control: plain v plain",
@@ -1901,10 +1901,10 @@
     }
    ],
    "n": 400,
-   "pA": 0.486,
-   "lossA": 0.677,
-   "lossB": 0.71,
-   "secs": 120.443
+   "pA": 0.475,
+   "lossA": 0.692,
+   "lossB": 0.704,
+   "secs": 118.955
   },
   {
    "name": "Halcyon v plain",
@@ -1953,10 +1953,10 @@
     }
    ],
    "n": 400,
-   "pA": 0.556,
-   "lossA": 0.614,
-   "lossB": 0.766,
-   "secs": 129.42
+   "pA": 0.584,
+   "lossA": 0.603,
+   "lossB": 0.76,
+   "secs": 121.725
   },
   {
    "name": "Varkesh v plain",
@@ -2005,10 +2005,10 @@
     }
    ],
    "n": 400,
-   "pA": 0.507,
-   "lossA": 0.66,
-   "lossB": 0.729,
-   "secs": 130.928
+   "pA": 0.566,
+   "lossA": 0.637,
+   "lossB": 0.773,
+   "secs": 128.56
   },
   {
    "name": "Ostrova v plain",
@@ -2057,10 +2057,10 @@
     }
    ],
    "n": 400,
-   "pA": 0.515,
-   "lossA": 0.674,
-   "lossB": 0.74,
-   "secs": 113.463
+   "pA": 0.544,
+   "lossA": 0.67,
+   "lossB": 0.745,
+   "secs": 111.703
   },
   {
    "name": "Halcyon v Varkesh",
@@ -2109,10 +2109,10 @@
     }
    ],
    "n": 400,
-   "pA": 0.505,
-   "lossA": 0.639,
-   "lossB": 0.723,
-   "secs": 134.925
+   "pA": 0.48,
+   "lossA": 0.656,
+   "lossB": 0.683,
+   "secs": 132.123
   },
   {
    "name": "Halcyon v Ostrova",
@@ -2161,10 +2161,10 @@
     }
    ],
    "n": 400,
-   "pA": 0.455,
-   "lossA": 0.686,
-   "lossB": 0.708,
-   "secs": 119.068
+   "pA": 0.526,
+   "lossA": 0.637,
+   "lossB": 0.727,
+   "secs": 118.898
   },
   {
    "name": "Varkesh v Ostrova",
@@ -2213,10 +2213,10 @@
     }
    ],
    "n": 400,
-   "pA": 0.474,
-   "lossA": 0.701,
-   "lossB": 0.694,
-   "secs": 115.073
+   "pA": 0.489,
+   "lossA": 0.706,
+   "lossB": 0.715,
+   "secs": 118.518
   },
   {
    "name": "Brood v Halcyon",
@@ -2265,10 +2265,10 @@
     }
    ],
    "n": 400,
-   "pA": 0.226,
-   "lossA": 0.831,
-   "lossB": 0.503,
-   "secs": 114.915
+   "pA": 0.199,
+   "lossA": 0.854,
+   "lossB": 0.47,
+   "secs": 109.66
   },
   {
    "name": "Brood v Varkesh",
@@ -2317,10 +2317,10 @@
     }
    ],
    "n": 400,
-   "pA": 0.304,
-   "lossA": 0.79,
-   "lossB": 0.583,
-   "secs": 113.305
+   "pA": 0.279,
+   "lossA": 0.792,
+   "lossB": 0.57,
+   "secs": 114.55
   },
   {
    "name": "Brood v Ostrova",
@@ -2369,10 +2369,10 @@
     }
    ],
    "n": 400,
-   "pA": 0.311,
-   "lossA": 0.798,
-   "lossB": 0.6,
-   "secs": 106.365
+   "pA": 0.295,
+   "lossA": 0.809,
+   "lossB": 0.586,
+   "secs": 103.743
   },
   {
    "name": "Brood v plain",
@@ -2421,10 +2421,10 @@
     }
    ],
    "n": 400,
-   "pA": 0.33,
-   "lossA": 0.789,
-   "lossB": 0.611,
-   "secs": 114.805
+   "pA": 0.368,
+   "lossA": 0.762,
+   "lossB": 0.636,
+   "secs": 115.195
   },
   {
    "name": "Unbound v plain",
@@ -2473,10 +2473,10 @@
     }
    ],
    "n": 400,
-   "pA": 0.415,
-   "lossA": 0.677,
-   "lossB": 0.633,
-   "secs": 156.36
+   "pA": 0.444,
+   "lossA": 0.648,
+   "lossB": 0.662,
+   "secs": 159.973
   }
  ],
  "caps": [
@@ -2515,17 +2515,17 @@
      "raid": false
     }
    ],
-   "n": 30,
-   "A_wins": 1,
+   "n": 34,
+   "A_wins": 0.941,
    "B_wins": 0,
    "A_capsUp": 1,
    "A_capHull": 1,
    "B_capsUp": null,
    "B_capHull": null,
    "A_fLeft": null,
-   "B_fLeft": 0,
+   "B_fLeft": 0.015,
    "A_merSafe": null,
-   "secs": 103.533
+   "secs": 127.912
   },
   {
    "name": "escort v 8 fighters + 0 bombers",
@@ -2596,7 +2596,7 @@
    "A_fLeft": null,
    "B_fLeft": 0.007,
    "A_merSafe": null,
-   "secs": 141
+   "secs": 135.029
   },
   {
    "name": "escort v 12 fighters + 0 bombers",
@@ -2681,17 +2681,17 @@
      "raid": false
     }
    ],
-   "n": 30,
-   "A_wins": 0.967,
+   "n": 48,
+   "A_wins": 0.917,
    "B_wins": 0,
    "A_capsUp": 1,
-   "A_capHull": 0.988,
+   "A_capHull": 0.994,
    "B_capsUp": null,
    "B_capHull": null,
    "A_fLeft": null,
-   "B_fLeft": 0.003,
+   "B_fLeft": 0.007,
    "A_merSafe": null,
-   "secs": 153.667
+   "secs": 162.667
   },
   {
    "name": "escort v 4 fighters + 2 bombers",
@@ -2750,7 +2750,7 @@
    "A_fLeft": null,
    "B_fLeft": 0.066,
    "A_merSafe": null,
-   "secs": 124.667
+   "secs": 116.333
   },
   {
    "name": "escort v 6 fighters + 4 bombers",
@@ -2824,16 +2824,16 @@
     }
    ],
    "n": 60,
-   "A_wins": 0.45,
-   "B_wins": 0.55,
-   "A_capsUp": 0.45,
-   "A_capHull": 0.45,
+   "A_wins": 0.367,
+   "B_wins": 0.633,
+   "A_capsUp": 0.367,
+   "A_capHull": 0.367,
    "B_capsUp": null,
    "B_capHull": null,
    "A_fLeft": null,
-   "B_fLeft": 0.55,
+   "B_fLeft": 0.633,
    "A_merSafe": null,
-   "secs": 77.833
+   "secs": 57.233
   },
   {
    "name": "escort v 8 fighters + 4 bombers",
@@ -2919,16 +2919,16 @@
     }
    ],
    "n": 60,
-   "A_wins": 0.5,
-   "B_wins": 0.483,
-   "A_capsUp": 0.517,
-   "A_capHull": 0.516,
+   "A_wins": 0.417,
+   "B_wins": 0.567,
+   "A_capsUp": 0.433,
+   "A_capHull": 0.433,
    "B_capsUp": null,
    "B_capHull": null,
    "A_fLeft": null,
-   "B_fLeft": 0.485,
+   "B_fLeft": 0.565,
    "A_merSafe": null,
-   "secs": 83.05
+   "secs": 77.617
   },
   {
    "name": "carrier v 4 fighters + 0 bombers",
@@ -2965,17 +2965,17 @@
      "raid": false
     }
    ],
-   "n": 42,
-   "A_wins": 0.929,
+   "n": 30,
+   "A_wins": 1,
    "B_wins": 0,
    "A_capsUp": 1,
    "A_capHull": 1,
    "B_capsUp": null,
    "B_capHull": null,
-   "A_fLeft": 0.861,
-   "B_fLeft": 0.018,
+   "A_fLeft": 0.878,
+   "B_fLeft": 0,
    "A_merSafe": null,
-   "secs": 75.024
+   "secs": 76.5
   },
   {
    "name": "carrier v 8 fighters + 0 bombers",
@@ -3036,17 +3036,17 @@
      "raid": false
     }
    ],
-   "n": 34,
-   "A_wins": 0.941,
+   "n": 42,
+   "A_wins": 0.929,
    "B_wins": 0,
    "A_capsUp": 1,
    "A_capHull": 1,
    "B_capsUp": null,
    "B_capHull": null,
-   "A_fLeft": 0.689,
-   "B_fLeft": 0.007,
+   "A_fLeft": 0.671,
+   "B_fLeft": 0.009,
    "A_merSafe": null,
-   "secs": 128.794
+   "secs": 139.548
   },
   {
    "name": "carrier v 12 fighters + 0 bombers",
@@ -3131,17 +3131,17 @@
      "raid": false
     }
    ],
-   "n": 58,
-   "A_wins": 0.897,
+   "n": 30,
+   "A_wins": 0.967,
    "B_wins": 0,
    "A_capsUp": 1,
    "A_capHull": 1,
    "B_capsUp": null,
    "B_capHull": null,
-   "A_fLeft": 0.514,
-   "B_fLeft": 0.009,
+   "A_fLeft": 0.522,
+   "B_fLeft": 0.003,
    "A_merSafe": null,
-   "secs": 143.948
+   "secs": 146.833
   },
   {
    "name": "carrier v 4 fighters + 2 bombers",
@@ -3194,13 +3194,13 @@
    "A_wins": 0.967,
    "B_wins": 0,
    "A_capsUp": 1,
-   "A_capHull": 0.962,
+   "A_capHull": 0.984,
    "B_capsUp": null,
    "B_capHull": null,
-   "A_fLeft": 0.836,
+   "A_fLeft": 0.761,
    "B_fLeft": 0.006,
    "A_merSafe": null,
-   "secs": 99.733
+   "secs": 119.4
   },
   {
    "name": "carrier v 6 fighters + 4 bombers",
@@ -3274,16 +3274,16 @@
     }
    ],
    "n": 60,
-   "A_wins": 0.533,
+   "A_wins": 0.567,
    "B_wins": 0.4,
    "A_capsUp": 0.6,
-   "A_capHull": 0.439,
+   "A_capHull": 0.399,
    "B_capsUp": null,
    "B_capHull": null,
-   "A_fLeft": 0.4,
-   "B_fLeft": 0.368,
+   "A_fLeft": 0.389,
+   "B_fLeft": 0.373,
    "A_merSafe": null,
-   "secs": 111.917
+   "secs": 102.3
   },
   {
    "name": "carrier v 8 fighters + 4 bombers",
@@ -3369,16 +3369,16 @@
     }
    ],
    "n": 60,
-   "A_wins": 0.433,
-   "B_wins": 0.55,
-   "A_capsUp": 0.45,
-   "A_capHull": 0.316,
+   "A_wins": 0.417,
+   "B_wins": 0.5,
+   "A_capsUp": 0.5,
+   "A_capHull": 0.344,
    "B_capsUp": null,
    "B_capHull": null,
-   "A_fLeft": 0.257,
-   "B_fLeft": 0.529,
+   "A_fLeft": 0.288,
+   "B_fLeft": 0.478,
    "A_merSafe": null,
-   "secs": 83.583
+   "secs": 101.733
   },
   {
    "name": "destroyer v 4 fighters + 0 bombers",
@@ -3415,17 +3415,17 @@
      "raid": false
     }
    ],
-   "n": 30,
-   "A_wins": 0.967,
+   "n": 34,
+   "A_wins": 0.941,
    "B_wins": 0,
    "A_capsUp": 1,
    "A_capHull": 1,
    "B_capsUp": null,
    "B_capHull": null,
    "A_fLeft": null,
-   "B_fLeft": 0.008,
+   "B_fLeft": 0.015,
    "A_merSafe": null,
-   "secs": 168.2
+   "secs": 176.029
   },
   {
    "name": "destroyer v 8 fighters + 0 bombers",
@@ -3490,13 +3490,13 @@
    "A_wins": 0.941,
    "B_wins": 0,
    "A_capsUp": 1,
-   "A_capHull": 0.991,
+   "A_capHull": 0.992,
    "B_capsUp": null,
    "B_capHull": null,
    "A_fLeft": null,
    "B_fLeft": 0.007,
    "A_merSafe": null,
-   "secs": 186.676
+   "secs": 199.118
   },
   {
    "name": "destroyer v 12 fighters + 0 bombers",
@@ -3582,16 +3582,16 @@
     }
    ],
    "n": 60,
-   "A_wins": 0.8,
+   "A_wins": 0.733,
    "B_wins": 0,
    "A_capsUp": 1,
-   "A_capHull": 0.885,
+   "A_capHull": 0.895,
    "B_capsUp": null,
    "B_capHull": null,
    "A_fLeft": null,
-   "B_fLeft": 0.017,
+   "B_fLeft": 0.025,
    "A_merSafe": null,
-   "secs": 227.133
+   "secs": 223.65
   },
   {
    "name": "destroyer v 4 fighters + 2 bombers",
@@ -3640,17 +3640,17 @@
      "raid": false
     }
    ],
-   "n": 34,
-   "A_wins": 0.941,
+   "n": 30,
+   "A_wins": 0.967,
    "B_wins": 0,
    "A_capsUp": 1,
    "A_capHull": 0.8,
    "B_capsUp": null,
    "B_capHull": null,
    "A_fLeft": null,
-   "B_fLeft": 0.01,
+   "B_fLeft": 0.006,
    "A_merSafe": null,
-   "secs": 168.294
+   "secs": 169.9
   },
   {
    "name": "destroyer v 6 fighters + 4 bombers",
@@ -3724,16 +3724,16 @@
     }
    ],
    "n": 60,
-   "A_wins": 0.467,
-   "B_wins": 0.467,
-   "A_capsUp": 0.533,
-   "A_capHull": 0.097,
+   "A_wins": 0.417,
+   "B_wins": 0.483,
+   "A_capsUp": 0.517,
+   "A_capHull": 0.087,
    "B_capsUp": null,
    "B_capHull": null,
    "A_fLeft": null,
-   "B_fLeft": 0.46,
+   "B_fLeft": 0.478,
    "A_merSafe": null,
-   "secs": 113.9
+   "secs": 117.95
   },
   {
    "name": "destroyer v 8 fighters + 4 bombers",
@@ -3819,16 +3819,16 @@
     }
    ],
    "n": 60,
-   "A_wins": 0.483,
-   "B_wins": 0.5,
-   "A_capsUp": 0.5,
-   "A_capHull": 0.081,
+   "A_wins": 0.417,
+   "B_wins": 0.483,
+   "A_capsUp": 0.517,
+   "A_capHull": 0.108,
    "B_capsUp": null,
    "B_capHull": null,
    "A_fLeft": null,
-   "B_fLeft": 0.449,
+   "B_fLeft": 0.414,
    "A_merSafe": null,
-   "secs": 126.2
+   "secs": 137.05
   },
   {
    "name": "escort v escort",
@@ -3846,16 +3846,16 @@
     }
    ],
    "n": 60,
-   "A_wins": 0.217,
-   "B_wins": 0.217,
-   "A_capsUp": 0.783,
-   "A_capHull": 0.783,
-   "B_capsUp": 0.783,
-   "B_capHull": 0.783,
+   "A_wins": 0.267,
+   "B_wins": 0.25,
+   "A_capsUp": 0.75,
+   "A_capHull": 0.75,
+   "B_capsUp": 0.733,
+   "B_capHull": 0.733,
    "A_fLeft": null,
    "B_fLeft": null,
    "A_merSafe": null,
-   "secs": 235.017
+   "secs": 213.517
   },
   {
    "name": "destroyer v escort",
@@ -3876,13 +3876,13 @@
    "A_wins": 1,
    "B_wins": 0,
    "A_capsUp": 1,
-   "A_capHull": 0.882,
+   "A_capHull": 0.272,
    "B_capsUp": 0,
    "B_capHull": 0,
    "A_fLeft": null,
    "B_fLeft": null,
    "A_merSafe": null,
-   "secs": 60.233
+   "secs": 83.333
   },
   {
    "name": "carrier v escort",
@@ -3900,16 +3900,16 @@
     }
    ],
    "n": 60,
-   "A_wins": 0.4,
-   "B_wins": 0.083,
-   "A_capsUp": 0.917,
-   "A_capHull": 0.714,
-   "B_capsUp": 0.6,
-   "B_capHull": 0.6,
-   "A_fLeft": 0.4,
+   "A_wins": 0.5,
+   "B_wins": 0.25,
+   "A_capsUp": 0.75,
+   "A_capHull": 0.614,
+   "B_capsUp": 0.5,
+   "B_capHull": 0.5,
+   "A_fLeft": 0.5,
    "B_fLeft": null,
    "A_merSafe": null,
-   "secs": 179.65
+   "secs": 129.333
   },
   {
    "name": "destroyer v destroyer",
@@ -3926,17 +3926,17 @@
      "side": "varkesh"
     }
    ],
-   "n": 60,
-   "A_wins": 0.217,
-   "B_wins": 0.117,
-   "A_capsUp": 0.217,
-   "A_capHull": 0.029,
-   "B_capsUp": 0.117,
-   "B_capHull": 0.023,
+   "n": 54,
+   "A_wins": 0.093,
+   "B_wins": 0.204,
+   "A_capsUp": 0.093,
+   "A_capHull": 0.009,
+   "B_capsUp": 0.204,
+   "B_capHull": 0.022,
    "A_fLeft": null,
    "B_fLeft": null,
    "A_merSafe": null,
-   "secs": 90.117
+   "secs": 110.889
   },
   {
    "name": "carrier v carrier",
@@ -3956,14 +3956,14 @@
    "n": 60,
    "A_wins": 0.4,
    "B_wins": 0.4,
-   "A_capsUp": 0.5,
-   "A_capHull": 0.32,
-   "B_capsUp": 0.517,
-   "B_capHull": 0.305,
-   "A_fLeft": 0.265,
-   "B_fLeft": 0.254,
+   "A_capsUp": 0.6,
+   "A_capHull": 0.423,
+   "B_capsUp": 0.533,
+   "B_capHull": 0.37,
+   "A_fLeft": 0.326,
+   "B_fLeft": 0.283,
    "A_merSafe": null,
-   "secs": 91.017
+   "secs": 94.667
   },
   {
    "name": "freighter alone v 2 Unbound",
@@ -3984,16 +3984,16 @@
     }
    ],
    "n": 60,
-   "A_wins": 0.017,
-   "B_wins": 0.983,
+   "A_wins": 0,
+   "B_wins": 1,
    "A_capsUp": null,
    "A_capHull": null,
    "B_capsUp": null,
    "B_capHull": null,
    "A_fLeft": null,
-   "B_fLeft": 0.95,
-   "A_merSafe": 0.417,
-   "secs": 134.933
+   "B_fLeft": 0.983,
+   "A_merSafe": 0.533,
+   "secs": 135.917
   },
   {
    "name": "freighter alone v 4 Unbound",
@@ -4034,8 +4034,8 @@
    "B_capHull": null,
    "A_fLeft": null,
    "B_fLeft": 0.983,
-   "A_merSafe": 0.217,
-   "secs": 86.2
+   "A_merSafe": 0.3,
+   "secs": 97.867
   },
   {
    "name": "freighter + 2 escorts v 4 Unbound",
@@ -4081,16 +4081,16 @@
     }
    ],
    "n": 60,
-   "A_wins": 0.05,
-   "B_wins": 0.9,
+   "A_wins": 0.117,
+   "B_wins": 0.7,
    "A_capsUp": null,
    "A_capHull": null,
    "B_capsUp": null,
    "B_capHull": null,
-   "A_fLeft": 0.075,
-   "B_fLeft": 0.863,
-   "A_merSafe": 0.733,
-   "secs": 116.067
+   "A_fLeft": 0.217,
+   "B_fLeft": 0.725,
+   "A_merSafe": 0.417,
+   "secs": 173.617
   },
   {
    "name": "freighter + 2 escorts v 6 Unbound",
@@ -4148,16 +4148,16 @@
     }
    ],
    "n": 60,
-   "A_wins": 0.033,
-   "B_wins": 0.883,
+   "A_wins": 0.017,
+   "B_wins": 0.95,
    "A_capsUp": null,
    "A_capHull": null,
    "B_capsUp": null,
    "B_capHull": null,
-   "A_fLeft": 0.058,
-   "B_fLeft": 0.867,
-   "A_merSafe": 0.35,
-   "secs": 121.35
+   "A_fLeft": 0.033,
+   "B_fLeft": 0.897,
+   "A_merSafe": 0.333,
+   "secs": 123.033
   },
   {
    "name": "bulker + 2 escorts v 6 Unbound",
@@ -4215,16 +4215,16 @@
     }
    ],
    "n": 60,
-   "A_wins": 0.017,
-   "B_wins": 0.967,
+   "A_wins": 0.033,
+   "B_wins": 0.883,
    "A_capsUp": null,
    "A_capHull": null,
    "B_capsUp": null,
    "B_capHull": null,
-   "A_fLeft": 0.017,
-   "B_fLeft": 0.889,
-   "A_merSafe": 0.133,
-   "secs": 74.95
+   "A_fLeft": 0.067,
+   "B_fLeft": 0.811,
+   "A_merSafe": 0.15,
+   "secs": 111.333
   },
   {
    "name": "freighter + 2 escorts v 4 power raiders",
@@ -4271,15 +4271,15 @@
    ],
    "n": 60,
    "A_wins": 0.017,
-   "B_wins": 0.967,
+   "B_wins": 0.95,
    "A_capsUp": null,
    "A_capHull": null,
    "B_capsUp": null,
    "B_capHull": null,
    "A_fLeft": 0.025,
-   "B_fLeft": 0.908,
-   "A_merSafe": 0.567,
-   "secs": 102
+   "B_fLeft": 0.958,
+   "A_merSafe": 0.533,
+   "secs": 94
   },
   {
    "name": "freighter alone v 2 power raiders",
@@ -4308,8 +4308,8 @@
    "B_capHull": null,
    "A_fLeft": null,
    "B_fLeft": 1,
-   "A_merSafe": 0.3,
-   "secs": 112.633
+   "A_merSafe": 0.217,
+   "secs": 89.25
   },
   {
    "name": "freighter v 3 Unbound t1",
@@ -4336,16 +4336,16 @@
     }
    ],
    "n": 60,
-   "A_wins": 0.017,
-   "B_wins": 0.983,
+   "A_wins": 0.067,
+   "B_wins": 0.933,
    "A_capsUp": null,
    "A_capHull": null,
    "B_capsUp": null,
    "B_capHull": null,
    "A_fLeft": null,
-   "B_fLeft": 0.8,
-   "A_merSafe": 0.533,
-   "secs": 182.233
+   "B_fLeft": 0.678,
+   "A_merSafe": 0.783,
+   "secs": 208.117
   },
   {
    "name": "freighter v 3 Unbound t2",
@@ -4372,16 +4372,16 @@
     }
    ],
    "n": 60,
-   "A_wins": 0.017,
-   "B_wins": 0.983,
+   "A_wins": 0.05,
+   "B_wins": 0.95,
    "A_capsUp": null,
    "A_capHull": null,
    "B_capsUp": null,
    "B_capHull": null,
    "A_fLeft": null,
-   "B_fLeft": 0.789,
-   "A_merSafe": 0.333,
-   "secs": 141.067
+   "B_fLeft": 0.756,
+   "A_merSafe": 0.583,
+   "secs": 156.583
   },
   {
    "name": "bulker v 3 Unbound t2",
@@ -4408,16 +4408,16 @@
     }
    ],
    "n": 60,
-   "A_wins": 0.017,
-   "B_wins": 0.983,
+   "A_wins": 0,
+   "B_wins": 1,
    "A_capsUp": null,
    "A_capHull": null,
    "B_capsUp": null,
    "B_capHull": null,
    "A_fLeft": null,
-   "B_fLeft": 0.928,
-   "A_merSafe": 0.217,
-   "secs": 65.1
+   "B_fLeft": 0.95,
+   "A_merSafe": 0.417,
+   "secs": 68.45
   },
   {
    "name": "freighter v 3 power raiders t2",
@@ -4451,9 +4451,9 @@
    "B_capsUp": null,
    "B_capHull": null,
    "A_fLeft": null,
-   "B_fLeft": 0.894,
-   "A_merSafe": 0.25,
-   "secs": 109.883
+   "B_fLeft": 0.906,
+   "A_merSafe": 0.167,
+   "secs": 99.783
   },
   {
    "name": "freighter v 6 Brood t2",
@@ -4505,9 +4505,9 @@
    "B_capsUp": null,
    "B_capHull": null,
    "A_fLeft": null,
-   "B_fLeft": 1,
-   "A_merSafe": 0,
-   "secs": 30.767
+   "B_fLeft": 0.972,
+   "A_merSafe": 0.033,
+   "secs": 42.367
   },
   {
    "name": "freighter + escort ship v 3 Unbound",
@@ -4547,8 +4547,8 @@
    "B_capHull": null,
    "A_fLeft": null,
    "B_fLeft": 0,
-   "A_merSafe": 1,
-   "secs": 80.767
+   "A_merSafe": 0.967,
+   "secs": 107.433
   },
   {
    "name": "freighter + 2 patrol v 3 Unbound",
@@ -4587,17 +4587,17 @@
      "raid": true
     }
    ],
-   "n": 60,
-   "A_wins": 0.317,
-   "B_wins": 0.583,
+   "n": 30,
+   "A_wins": 0.467,
+   "B_wins": 0.4,
    "A_capsUp": null,
    "A_capHull": null,
    "B_capsUp": null,
    "B_capHull": null,
-   "A_fLeft": 0.317,
-   "B_fLeft": 0.511,
-   "A_merSafe": 0.867,
-   "secs": 165.317
+   "A_fLeft": 0.517,
+   "B_fLeft": 0.411,
+   "A_merSafe": 0.967,
+   "secs": 186.733
   },
   {
    "name": "escort v 4f+6b",
@@ -4671,16 +4671,16 @@
     }
    ],
    "n": 30,
-   "A_wins": 0,
-   "B_wins": 1,
-   "A_capsUp": 0,
-   "A_capHull": 0,
+   "A_wins": 0.033,
+   "B_wins": 0.967,
+   "A_capsUp": 0.033,
+   "A_capHull": 0.033,
    "B_capsUp": null,
    "B_capHull": null,
    "A_fLeft": null,
-   "B_fLeft": 1,
+   "B_fLeft": 0.967,
    "A_merSafe": null,
-   "secs": 13.333
+   "secs": 24.267
   },
   {
    "name": "destroyer v 2f+4b",
@@ -4730,16 +4730,16 @@
     }
    ],
    "n": 60,
-   "A_wins": 0.4,
-   "B_wins": 0.5,
-   "A_capsUp": 0.5,
-   "A_capHull": 0.132,
+   "A_wins": 0.5,
+   "B_wins": 0.433,
+   "A_capsUp": 0.567,
+   "A_capHull": 0.157,
    "B_capsUp": null,
    "B_capHull": null,
    "A_fLeft": null,
-   "B_fLeft": 0.517,
+   "B_fLeft": 0.444,
    "A_merSafe": null,
-   "secs": 104.817
+   "secs": 108.067
   },
   {
    "name": "destroyer v 4f+6b",
@@ -4820,9 +4820,9 @@
    "B_capsUp": null,
    "B_capHull": null,
    "A_fLeft": null,
-   "B_fLeft": 0.95,
+   "B_fLeft": 0.967,
    "A_merSafe": null,
-   "secs": 29.633
+   "secs": 24.733
   },
   {
    "name": "carrier v 4f+6b",
@@ -4896,16 +4896,16 @@
     }
    ],
    "n": 60,
-   "A_wins": 0.15,
-   "B_wins": 0.85,
-   "A_capsUp": 0.15,
-   "A_capHull": 0.101,
+   "A_wins": 0.2,
+   "B_wins": 0.8,
+   "A_capsUp": 0.2,
+   "A_capHull": 0.106,
    "B_capsUp": null,
    "B_capHull": null,
-   "A_fLeft": 0.103,
-   "B_fLeft": 0.81,
+   "A_fLeft": 0.146,
+   "B_fLeft": 0.752,
    "A_merSafe": null,
-   "secs": 55.417
+   "secs": 58.383
   },
   {
    "name": "Brood carrier v 4f+6b",
@@ -4978,17 +4978,17 @@
      "raid": false
     }
    ],
-   "n": 30,
-   "A_wins": 0.033,
-   "B_wins": 0.967,
-   "A_capsUp": 0.033,
-   "A_capHull": 0.03,
+   "n": 60,
+   "A_wins": 0.167,
+   "B_wins": 0.817,
+   "A_capsUp": 0.183,
+   "A_capHull": 0.173,
    "B_capsUp": null,
    "B_capHull": null,
-   "A_fLeft": 0.028,
-   "B_fLeft": 0.93,
+   "A_fLeft": 0.135,
+   "B_fLeft": 0.79,
    "A_merSafe": null,
-   "secs": 38.1
+   "secs": 63.217
   },
   {
    "name": "Brood carrier v escort",
@@ -5006,16 +5006,16 @@
     }
    ],
    "n": 60,
-   "A_wins": 0.433,
-   "B_wins": 0.283,
-   "A_capsUp": 0.717,
-   "A_capHull": 0.652,
-   "B_capsUp": 0.567,
-   "B_capHull": 0.567,
-   "A_fLeft": 0.433,
+   "A_wins": 0.533,
+   "B_wins": 0.45,
+   "A_capsUp": 0.55,
+   "A_capHull": 0.55,
+   "B_capsUp": 0.467,
+   "B_capHull": 0.467,
+   "A_fLeft": 0.533,
    "B_fLeft": null,
    "A_merSafe": null,
-   "secs": 154.717
+   "secs": 69.333
   },
   {
    "name": "Brood carrier v destroyer",
@@ -5033,16 +5033,16 @@
     }
    ],
    "n": 60,
-   "A_wins": 0.117,
-   "B_wins": 0.883,
-   "A_capsUp": 0.117,
-   "A_capHull": 0.109,
-   "B_capsUp": 0.883,
-   "B_capHull": 0.289,
-   "A_fLeft": 0.107,
+   "A_wins": 0.533,
+   "B_wins": 0.467,
+   "A_capsUp": 0.533,
+   "A_capHull": 0.532,
+   "B_capsUp": 0.467,
+   "B_capHull": 0.131,
+   "A_fLeft": 0.525,
    "B_fLeft": null,
    "A_merSafe": null,
-   "secs": 145.617
+   "secs": 101.567
   },
   {
    "name": "2 escorts v destroyer",
@@ -5063,17 +5063,17 @@
      "side": "varkesh"
     }
    ],
-   "n": 60,
-   "A_wins": 0.5,
-   "B_wins": 0.483,
-   "A_capsUp": 0.317,
-   "A_capHull": 0.187,
-   "B_capsUp": 0.5,
-   "B_capHull": 0.107,
+   "n": 30,
+   "A_wins": 1,
+   "B_wins": 0,
+   "A_capsUp": 1,
+   "A_capHull": 0.913,
+   "B_capsUp": 0,
+   "B_capHull": 0,
    "A_fLeft": null,
    "B_fLeft": null,
    "A_merSafe": null,
-   "secs": 133.75
+   "secs": 58.633
   },
   {
    "name": "3 Unbound raiders v 2 patrol",
@@ -5113,16 +5113,16 @@
     }
    ],
    "n": 60,
-   "A_wins": 0.6,
-   "B_wins": 0.267,
+   "A_wins": 0.717,
+   "B_wins": 0.217,
    "A_capsUp": null,
    "A_capHull": null,
    "B_capsUp": null,
    "B_capHull": null,
-   "A_fLeft": 0.6,
-   "B_fLeft": 0.275,
+   "A_fLeft": 0.706,
+   "B_fLeft": 0.208,
    "A_merSafe": null,
-   "secs": 150.217
+   "secs": 126.5
   },
   {
    "name": "3 Unbound raiders v 3 patrol",
@@ -5168,16 +5168,16 @@
     }
    ],
    "n": 60,
-   "A_wins": 0.317,
-   "B_wins": 0.583,
+   "A_wins": 0.2,
+   "B_wins": 0.717,
    "A_capsUp": null,
    "A_capHull": null,
    "B_capsUp": null,
    "B_capHull": null,
-   "A_fLeft": 0.278,
-   "B_fLeft": 0.483,
+   "A_fLeft": 0.211,
+   "B_fLeft": 0.661,
    "A_merSafe": null,
-   "secs": 172.567
+   "secs": 160.45
   },
   {
    "name": "3 Unbound raiders t1 v 2 patrol",
@@ -5217,16 +5217,16 @@
     }
    ],
    "n": 60,
-   "A_wins": 0.55,
-   "B_wins": 0.35,
+   "A_wins": 0.533,
+   "B_wins": 0.417,
    "A_capsUp": null,
    "A_capHull": null,
    "B_capsUp": null,
    "B_capHull": null,
-   "A_fLeft": 0.539,
-   "B_fLeft": 0.283,
+   "A_fLeft": 0.528,
+   "B_fLeft": 0.333,
    "A_merSafe": null,
-   "secs": 164.117
+   "secs": 153.9
   },
   {
    "name": "3 power raiders v 2 patrol",
@@ -5266,16 +5266,16 @@
     }
    ],
    "n": 60,
-   "A_wins": 0.783,
-   "B_wins": 0.183,
+   "A_wins": 0.733,
+   "B_wins": 0.217,
    "A_capsUp": null,
    "A_capHull": null,
    "B_capsUp": null,
    "B_capHull": null,
-   "A_fLeft": 0.761,
-   "B_fLeft": 0.175,
+   "A_fLeft": 0.7,
+   "B_fLeft": 0.225,
    "A_merSafe": null,
-   "secs": 95.2
+   "secs": 99.083
   },
   {
    "name": "3 power raiders v 3 patrol",
@@ -5321,16 +5321,16 @@
     }
    ],
    "n": 60,
-   "A_wins": 0.283,
-   "B_wins": 0.683,
+   "A_wins": 0.233,
+   "B_wins": 0.7,
    "A_capsUp": null,
    "A_capHull": null,
    "B_capsUp": null,
    "B_capHull": null,
-   "A_fLeft": 0.25,
-   "B_fLeft": 0.561,
+   "A_fLeft": 0.211,
+   "B_fLeft": 0.617,
    "A_merSafe": null,
-   "secs": 119.117
+   "secs": 122.333
   },
   {
    "name": "6 Brood raiders v 4 patrol",
@@ -5400,16 +5400,16 @@
     }
    ],
    "n": 60,
-   "A_wins": 0.817,
-   "B_wins": 0.133,
+   "A_wins": 0.883,
+   "B_wins": 0.083,
    "A_capsUp": null,
    "A_capHull": null,
    "B_capsUp": null,
    "B_capHull": null,
-   "A_fLeft": 0.672,
-   "B_fLeft": 0.054,
+   "A_fLeft": 0.708,
+   "B_fLeft": 0.042,
    "A_merSafe": null,
-   "secs": 114.233
+   "secs": 96.683
   },
   {
    "name": "carrier v escort (both hulls)",
@@ -5427,16 +5427,16 @@
     }
    ],
    "n": 60,
-   "A_wins": 0.417,
-   "B_wins": 0.1,
-   "A_capsUp": 0.9,
-   "A_capHull": 0.684,
-   "B_capsUp": 0.583,
-   "B_capHull": 0.583,
-   "A_fLeft": 0.417,
+   "A_wins": 0.517,
+   "B_wins": 0.217,
+   "A_capsUp": 0.783,
+   "A_capHull": 0.65,
+   "B_capsUp": 0.483,
+   "B_capHull": 0.483,
+   "A_fLeft": 0.517,
    "B_fLeft": null,
    "A_merSafe": null,
-   "secs": 227.033
+   "secs": 167.15
   },
   {
    "name": "carrier v destroyer",
@@ -5454,16 +5454,16 @@
     }
    ],
    "n": 60,
-   "A_wins": 0.4,
-   "B_wins": 0.6,
-   "A_capsUp": 0.4,
-   "A_capHull": 0.4,
-   "B_capsUp": 0.6,
-   "B_capHull": 0.157,
-   "A_fLeft": 0.367,
+   "A_wins": 0.583,
+   "B_wins": 0.417,
+   "A_capsUp": 0.583,
+   "A_capHull": 0.583,
+   "B_capsUp": 0.417,
+   "B_capHull": 0.105,
+   "A_fLeft": 0.571,
    "B_fLeft": null,
    "A_merSafe": null,
-   "secs": 101.467
+   "secs": 87.45
   },
   {
    "name": "destroyer v destroyer (both hulls)",
@@ -5481,16 +5481,16 @@
     }
    ],
    "n": 60,
-   "A_wins": 0.133,
-   "B_wins": 0.267,
-   "A_capsUp": 0.133,
-   "A_capHull": 0.02,
-   "B_capsUp": 0.267,
-   "B_capHull": 0.042,
+   "A_wins": 0.183,
+   "B_wins": 0.117,
+   "A_capsUp": 0.183,
+   "A_capHull": 0.018,
+   "B_capsUp": 0.117,
+   "B_capHull": 0.012,
    "A_fLeft": null,
    "B_fLeft": null,
    "A_merSafe": null,
-   "secs": 92.75
+   "secs": 112.783
   },
   {
    "name": "destroyer v escort (both hulls)",
@@ -5511,13 +5511,13 @@
    "A_wins": 1,
    "B_wins": 0,
    "A_capsUp": 1,
-   "A_capHull": 0.872,
+   "A_capHull": 0.298,
    "B_capsUp": 0,
    "B_capHull": 0,
    "A_fLeft": null,
    "B_fLeft": null,
    "A_merSafe": null,
-   "secs": 60.3
+   "secs": 83.267
   },
   {
    "name": "destroyer v 6f+4b (A/B run)",
@@ -5591,16 +5591,16 @@
     }
    ],
    "n": 60,
-   "A_wins": 0.4,
-   "B_wins": 0.4,
-   "A_capsUp": 0.6,
-   "A_capHull": 0.12,
+   "A_wins": 0.633,
+   "B_wins": 0.25,
+   "A_capsUp": 0.75,
+   "A_capHull": 0.156,
    "B_capsUp": null,
    "B_capHull": null,
    "A_fLeft": null,
-   "B_fLeft": 0.422,
+   "B_fLeft": 0.267,
    "A_merSafe": null,
-   "secs": 162.483
+   "secs": 176.033
   },
   {
    "name": "destroyer v 8f+4b (A/B run)",
@@ -5686,16 +5686,16 @@
     }
    ],
    "n": 60,
-   "A_wins": 0.333,
-   "B_wins": 0.45,
-   "A_capsUp": 0.55,
-   "A_capHull": 0.116,
+   "A_wins": 0.367,
+   "B_wins": 0.55,
+   "A_capsUp": 0.45,
+   "A_capHull": 0.088,
    "B_capsUp": null,
    "B_capHull": null,
    "A_fLeft": null,
-   "B_fLeft": 0.449,
+   "B_fLeft": 0.504,
    "A_merSafe": null,
-   "secs": 169.75
+   "secs": 136.417
   },
   {
    "name": "destroyer v 4f+6b (A/B run)",
@@ -5776,9 +5776,9 @@
    "B_capsUp": null,
    "B_capHull": null,
    "A_fLeft": null,
-   "B_fLeft": 0.95,
+   "B_fLeft": 0.967,
    "A_merSafe": null,
-   "secs": 29.633
+   "secs": 24.733
   },
   {
    "name": "escort v 8f+4b (A/B run)",
@@ -5864,16 +5864,16 @@
     }
    ],
    "n": 60,
-   "A_wins": 0.433,
-   "B_wins": 0.517,
-   "A_capsUp": 0.483,
-   "A_capHull": 0.483,
+   "A_wins": 0.383,
+   "B_wins": 0.5,
+   "A_capsUp": 0.5,
+   "A_capHull": 0.5,
    "B_capsUp": null,
    "B_capHull": null,
    "A_fLeft": null,
-   "B_fLeft": 0.521,
+   "B_fLeft": 0.51,
    "A_merSafe": null,
-   "secs": 99.25
+   "secs": 114.233
   },
   {
    "name": "carrier v 8f+4b (A/B run)",
@@ -5959,16 +5959,16 @@
     }
    ],
    "n": 60,
-   "A_wins": 0.517,
-   "B_wins": 0.45,
-   "A_capsUp": 0.55,
-   "A_capHull": 0.339,
+   "A_wins": 0.45,
+   "B_wins": 0.517,
+   "A_capsUp": 0.483,
+   "A_capHull": 0.32,
    "B_capsUp": null,
    "B_capHull": null,
-   "A_fLeft": 0.303,
-   "B_fLeft": 0.432,
+   "A_fLeft": 0.282,
+   "B_fLeft": 0.496,
    "A_merSafe": null,
-   "secs": 103.783
+   "secs": 96.25
   },
   {
    "name": "escort v 12f (A/B run)",
@@ -6053,17 +6053,17 @@
      "raid": false
     }
    ],
-   "n": 54,
-   "A_wins": 0.907,
+   "n": 60,
+   "A_wins": 0.8,
    "B_wins": 0,
    "A_capsUp": 1,
-   "A_capHull": 0.993,
+   "A_capHull": 0.989,
    "B_capsUp": null,
    "B_capHull": null,
    "A_fLeft": null,
-   "B_fLeft": 0.008,
+   "B_fLeft": 0.018,
    "A_merSafe": null,
-   "secs": 195.407
+   "secs": 198.3
   }
  ],
  "sieges": [
@@ -6116,11 +6116,11 @@
     1
    ],
    "gar": 0,
-   "live_win": 0.75,
-   "live_alive": 0.738,
-   "secs": 106.25,
-   "n": 20,
-   "sHull": 0.35,
+   "live_win": 1,
+   "live_alive": 1,
+   "secs": 60.6,
+   "n": 10,
+   "sHull": 0.4,
    "capHull": null,
    "wingLeft": null
   },
@@ -6152,12 +6152,12 @@
    "lvl": [
     1
    ],
-   "gar": 0.067,
+   "gar": 0,
    "live_win": 0.933,
-   "live_alive": 0.917,
-   "secs": 91.2,
+   "live_alive": 0.85,
+   "secs": 69.667,
    "n": 15,
-   "sHull": 0.422,
+   "sHull": 0.373,
    "capHull": null,
    "wingLeft": null
   },
@@ -6199,12 +6199,12 @@
    "lvl": [
     1
    ],
-   "gar": 0.2,
-   "live_win": 0.95,
-   "live_alive": 0.9,
-   "secs": 77.35,
+   "gar": 0.05,
+   "live_win": 1,
+   "live_alive": 0.958,
+   "secs": 52.4,
    "n": 20,
-   "sHull": 0.414,
+   "sHull": 0.4,
    "capHull": null,
    "wingLeft": null
   },
@@ -6258,9 +6258,9 @@
    ],
    "gar": 0,
    "live_win": 1,
-   "live_alive": 0.963,
-   "secs": 66.1,
-   "n": 10,
+   "live_alive": 0.975,
+   "secs": 49.6,
+   "n": 25,
    "sHull": 0.4,
    "capHull": null,
    "wingLeft": null
@@ -6283,12 +6283,12 @@
    "lvl": [
     1
    ],
-   "gar": 1.85,
+   "gar": 1.8,
    "live_win": 0,
    "live_alive": 0,
-   "secs": 66.8,
-   "n": 20,
-   "sHull": 1,
+   "secs": 68.6,
+   "n": 25,
+   "sHull": 0.996,
    "capHull": null,
    "wingLeft": null
   },
@@ -6320,12 +6320,12 @@
    "lvl": [
     1
    ],
-   "gar": 0.56,
-   "live_win": 0.48,
-   "live_alive": 0.44,
-   "secs": 92.48,
-   "n": 25,
-   "sHull": 0.603,
+   "gar": 0.15,
+   "live_win": 0.7,
+   "live_alive": 0.675,
+   "secs": 126.7,
+   "n": 20,
+   "sHull": 0.501,
    "capHull": null,
    "wingLeft": null
   },
@@ -6377,11 +6377,11 @@
    "lvl": [
     1
    ],
-   "gar": 0,
+   "gar": 0.08,
    "live_win": 1,
-   "live_alive": 0.994,
-   "secs": 55.95,
-   "n": 20,
+   "live_alive": 0.995,
+   "secs": 62.68,
+   "n": 25,
    "sHull": 0.4,
    "capHull": null,
    "wingLeft": null
@@ -6415,12 +6415,12 @@
     0,
     1
    ],
-   "gar": 0.767,
-   "live_win": 0.5,
-   "live_alive": 0.492,
-   "secs": 61.033,
+   "gar": 1.6,
+   "live_win": 0.167,
+   "live_alive": 0.167,
+   "secs": 55.133,
    "n": 30,
-   "sHull": 0.159,
+   "sHull": 0.419,
    "capHull": null,
    "wingLeft": null
   },
@@ -6470,14 +6470,15 @@
    ],
    "kind": "depot",
    "lvl": [
-    0
+    0,
+    1
    ],
-   "gar": 0.867,
-   "live_win": 1,
-   "live_alive": 0.983,
-   "secs": 24.867,
+   "gar": 0.7,
+   "live_win": 0.833,
+   "live_alive": 0.829,
+   "secs": 31.533,
    "n": 30,
-   "sHull": 0,
+   "sHull": 0.167,
    "capHull": null,
    "wingLeft": null
   },
@@ -6529,10 +6530,10 @@
    "lvl": [
     1
    ],
-   "gar": 0.167,
+   "gar": 0.067,
    "live_win": 0,
    "live_alive": 0,
-   "secs": 189.833,
+   "secs": 212.467,
    "n": 30,
    "sHull": 1,
    "capHull": null,
@@ -6586,10 +6587,10 @@
    "lvl": [
     0
    ],
-   "gar": 0.767,
+   "gar": 0.5,
    "live_win": 1,
-   "live_alive": 0.967,
-   "secs": 26.633,
+   "live_alive": 0.983,
+   "secs": 23.5,
    "n": 30,
    "sHull": 0,
    "capHull": null,
@@ -6643,12 +6644,12 @@
    "lvl": [
     4
    ],
-   "gar": 2.267,
+   "gar": 2.667,
    "live_win": 0,
    "live_alive": 0,
-   "secs": 63.5,
+   "secs": 61.067,
    "n": 30,
-   "sHull": 0.966,
+   "sHull": 0.996,
    "capHull": null,
    "wingLeft": null
   },
@@ -6740,12 +6741,12 @@
    "lvl": [
     4
    ],
-   "gar": 1.433,
+   "gar": 1.733,
    "live_win": 0,
    "live_alive": 0,
-   "secs": 117.8,
+   "secs": 95.333,
    "n": 30,
-   "sHull": 0.984,
+   "sHull": 0.986,
    "capHull": null,
    "wingLeft": null
   },
@@ -6762,12 +6763,12 @@
     4
    ],
    "gar": 1.833,
-   "live_win": 0,
-   "live_alive": 0,
-   "secs": 37.233,
+   "live_win": 0.133,
+   "live_alive": 0.133,
+   "secs": 47.967,
    "n": 30,
-   "sHull": 0.965,
-   "capHull": 0,
+   "sHull": 0.867,
+   "capHull": 0.133,
    "wingLeft": null
   },
   {
@@ -6786,13 +6787,13 @@
    "lvl": [
     4
    ],
-   "gar": 1.2,
-   "live_win": 0,
-   "live_alive": 0.017,
-   "secs": 69.133,
+   "gar": 1.133,
+   "live_win": 0.067,
+   "live_alive": 0.033,
+   "secs": 48.767,
    "n": 30,
-   "sHull": 0.884,
-   "capHull": 0.008,
+   "sHull": 0.708,
+   "capHull": 0.006,
    "wingLeft": null
   },
   {
@@ -6807,13 +6808,13 @@
    "lvl": [
     4
    ],
-   "gar": 2.367,
-   "live_win": 0.033,
-   "live_alive": 0.067,
-   "secs": 51,
+   "gar": 2.533,
+   "live_win": 0,
+   "live_alive": 0.1,
+   "secs": 56.033,
    "n": 30,
-   "sHull": 0.943,
-   "capHull": 0.04,
+   "sHull": 0.981,
+   "capHull": 0.063,
    "wingLeft": null
   },
   {
@@ -6828,13 +6829,13 @@
    "lvl": [
     4
    ],
-   "gar": 1.3,
+   "gar": 1.367,
    "live_win": 0,
    "live_alive": 0.1,
-   "secs": 136.067,
+   "secs": 111.1,
    "n": 30,
    "sHull": 1,
-   "capHull": 0.05,
+   "capHull": 0.072,
    "wingLeft": 0
   },
   {
@@ -6893,13 +6894,13 @@
    "lvl": [
     4
    ],
-   "gar": 1.4,
-   "live_win": 0.033,
-   "live_alive": 0.03,
-   "secs": 137.067,
+   "gar": 1.5,
+   "live_win": 0.167,
+   "live_alive": 0.053,
+   "secs": 134.433,
    "n": 30,
-   "sHull": 0.643,
-   "capHull": 0.074,
+   "sHull": 0.635,
+   "capHull": 0.196,
    "wingLeft": null
   },
   {
@@ -6915,13 +6916,13 @@
     0,
     1
    ],
-   "gar": 0.267,
-   "live_win": 0.933,
-   "live_alive": 0.933,
-   "secs": 50.567,
+   "gar": 0.3,
+   "live_win": 1,
+   "live_alive": 1,
+   "secs": 34.767,
    "n": 30,
-   "sHull": 0.199,
-   "capHull": 0.827,
+   "sHull": 0.165,
+   "capHull": 0.986,
    "wingLeft": null
   },
   {
@@ -6934,15 +6935,16 @@
    ],
    "kind": "depot",
    "lvl": [
+    0,
     1
    ],
-   "gar": 0.28,
-   "live_win": 0.48,
-   "live_alive": 0.48,
-   "secs": 88.72,
-   "n": 25,
-   "sHull": 0.447,
-   "capHull": 0.281,
+   "gar": 0.233,
+   "live_win": 0.8,
+   "live_alive": 0.8,
+   "secs": 85.7,
+   "n": 30,
+   "sHull": 0.253,
+   "capHull": 0.72,
    "wingLeft": null
   },
   {
@@ -6957,14 +6959,14 @@
    "lvl": [
     1
    ],
-   "gar": 0,
+   "gar": 0.067,
    "live_win": 0,
    "live_alive": 1,
    "secs": 300,
    "n": 30,
    "sHull": 1,
    "capHull": 1,
-   "wingLeft": 0.864
+   "wingLeft": 0.758
   },
   {
    "name": "2 escorts v depot",
@@ -6983,13 +6985,13 @@
     0,
     1
    ],
-   "gar": 0.067,
+   "gar": 0.3,
    "live_win": 1,
-   "live_alive": 0.983,
-   "secs": 42.867,
+   "live_alive": 1,
+   "secs": 28.533,
    "n": 30,
-   "sHull": 0.275,
-   "capHull": 0.864,
+   "sHull": 0.22,
+   "capHull": 0.955,
    "wingLeft": null
   },
   {
@@ -7002,17 +7004,16 @@
    ],
    "kind": "depot",
    "lvl": [
-    0,
     1
    ],
-   "gar": 0.133,
-   "live_win": 0.167,
+   "gar": 0.067,
+   "live_win": 0,
    "live_alive": 1,
-   "secs": 255.133,
+   "secs": 300,
    "n": 30,
-   "sHull": 0.833,
-   "capHull": 1,
-   "wingLeft": 0.836
+   "sHull": 1,
+   "capHull": 0.969,
+   "wingLeft": 0.547
   },
   {
    "name": "Brood carrier v outpost",
@@ -7030,10 +7031,10 @@
    "live_win": 0,
    "live_alive": 1,
    "secs": 300,
-   "n": 15,
+   "n": 10,
    "sHull": 1,
    "capHull": 1,
-   "wingLeft": 0.994
+   "wingLeft": 0.983
   },
   {
    "name": "escort v outpost",
@@ -7052,7 +7053,7 @@
    "live_alive": 1,
    "secs": 300,
    "n": 20,
-   "sHull": 0.031,
+   "sHull": 0,
    "capHull": 1,
    "wingLeft": null
   },
@@ -7079,12 +7080,12 @@
    "lvl": [
     1
    ],
-   "gar": 0.64,
+   "gar": 1,
    "live_win": 0,
-   "live_alive": 0.093,
-   "secs": 189.28,
-   "n": 25,
-   "sHull": 0.439,
+   "live_alive": 0.022,
+   "secs": 171.267,
+   "n": 15,
+   "sHull": 0.596,
    "capHull": null,
    "wingLeft": null
   },
@@ -7113,8 +7114,8 @@
    ],
    "gar": 1.2,
    "live_win": 0,
-   "live_alive": 0,
-   "secs": 103.133,
+   "live_alive": 0.033,
+   "secs": 122.9,
    "n": 30,
    "sHull": 1,
    "capHull": null,
@@ -7168,12 +7169,12 @@
    "lvl": [
     0
    ],
-   "gar": 3.233,
+   "gar": 2.833,
    "live_win": 0,
-   "live_alive": 0.017,
-   "secs": 88.8,
+   "live_alive": 0.008,
+   "secs": 77.333,
    "n": 30,
-   "sHull": 0.884,
+   "sHull": 0.894,
    "capHull": null,
    "wingLeft": null
   },
@@ -7265,12 +7266,12 @@
    "lvl": [
     0
    ],
-   "gar": 1.967,
+   "gar": 1.533,
    "live_win": 0,
-   "live_alive": 0.021,
-   "secs": 94.7,
+   "live_alive": 0.029,
+   "secs": 161.1,
    "n": 30,
-   "sHull": 0.336,
+   "sHull": 0.598,
    "capHull": null,
    "wingLeft": null
   },
@@ -7286,10 +7287,10 @@
    "lvl": [
     0
    ],
-   "gar": 3.833,
+   "gar": 3.9,
    "live_win": 0,
    "live_alive": 0,
-   "secs": 10.233,
+   "secs": 9.8,
    "n": 30,
    "sHull": 1,
    "capHull": 0,
@@ -7307,10 +7308,10 @@
    "lvl": [
     0
    ],
-   "gar": 1.333,
+   "gar": 1.3,
    "live_win": 0,
    "live_alive": 0,
-   "secs": 109.333,
+   "secs": 96.167,
    "n": 30,
    "sHull": 1,
    "capHull": 0,
@@ -7367,7 +7368,7 @@
    "gar": 0,
    "live_win": 0,
    "live_alive": 0,
-   "secs": 46.633,
+   "secs": 48.3,
    "n": 30,
    "sHull": 1,
    "capHull": null,
@@ -7388,7 +7389,7 @@
    "gar": 0,
    "live_win": 0,
    "live_alive": 0,
-   "secs": 26.233,
+   "secs": 27.033,
    "n": 30,
    "sHull": 1,
    "capHull": 0,
@@ -7440,15 +7441,14 @@
    ],
    "kind": "depot",
    "lvl": [
-    0,
-    1
+    0
    ],
-   "gar": 0.833,
-   "live_win": 0.833,
-   "live_alive": 0.825,
-   "secs": 46.267,
+   "gar": 0.867,
+   "live_win": 1,
+   "live_alive": 1,
+   "secs": 20.6,
    "n": 30,
-   "sHull": 0.162,
+   "sHull": 0,
    "capHull": null,
    "wingLeft": null
   },
@@ -7500,12 +7500,12 @@
    "lvl": [
     1
    ],
-   "gar": 0,
-   "live_win": 1,
-   "live_alive": 0.963,
-   "secs": 57.95,
-   "n": 20,
-   "sHull": 0.4,
+   "gar": 0.033,
+   "live_win": 0.933,
+   "live_alive": 0.896,
+   "secs": 79.267,
+   "n": 30,
+   "sHull": 0.391,
    "capHull": null,
    "wingLeft": null
   }
@@ -7516,13 +7516,13 @@
    "unit": "scout",
    "sel": "hive",
    "secs": 60,
-   "lost": 0.333,
+   "lost": 0.2,
    "n": 30,
    "where": [
     "bl"
    ],
-   "meanT": 46.7,
-   "se": 0.086,
+   "meanT": 53.8,
+   "se": 0.073,
    "stop": "max"
   },
   {
@@ -7531,9 +7531,10 @@
    "sel": "hostout",
    "secs": 60,
    "lost": 0,
-   "n": 5,
+   "n": 15,
    "where": [
-    "ci"
+    "ci",
+    "sh"
    ],
    "meanT": 60,
    "se": 0,
@@ -7544,24 +7545,30 @@
    "unit": "scout",
    "sel": "hoststation",
    "secs": 60,
-   "lost": 0.16,
-   "n": 25,
+   "lost": 0.1,
+   "n": 30,
    "where": [
     "av",
+    "bg",
     "br",
-    "cv",
+    "bw",
+    "ci",
     "dl",
     "fh",
+    "gd",
+    "gs",
     "ho",
+    "ih",
     "ke",
     "mn",
-    "rh",
+    "rm",
     "sf",
     "sh",
-    "tm"
+    "tm",
+    "ud"
    ],
-   "meanT": 54.68,
-   "se": 0.073,
+   "meanT": 57.2,
+   "se": 0.055,
    "stop": "max"
   },
   {
@@ -7569,13 +7576,13 @@
    "unit": "scout",
    "sel": "den",
    "secs": 60,
-   "lost": 0.2,
+   "lost": 0.3,
    "n": 30,
    "where": [
     "wr"
    ],
-   "meanT": 52.667,
-   "se": 0.073,
+   "meanT": 51.367,
+   "se": 0.084,
    "stop": "max"
   },
   {
@@ -7587,8 +7594,8 @@
    "n": 30,
    "where": [
     "av",
-    "bw",
-    "cv",
+    "br",
+    "ci",
     "cw",
     "dm",
     "ew",
@@ -7596,16 +7603,13 @@
     "ho",
     "hr",
     "ih",
-    "ke",
     "ll",
-    "mn",
     "mw",
     "nv",
     "pr",
     "qs",
-    "rh",
-    "rm",
-    "sh"
+    "sf",
+    "sm"
    ],
    "meanT": 60,
    "se": 0,
@@ -7616,13 +7620,13 @@
    "unit": "scout2",
    "sel": "hive",
    "secs": 60,
-   "lost": 0.1,
+   "lost": 0.233,
    "n": 30,
    "where": [
     "bl"
    ],
-   "meanT": 56.633,
-   "se": 0.055,
+   "meanT": 50.2,
+   "se": 0.077,
    "stop": "max"
   },
   {
@@ -7630,29 +7634,27 @@
    "unit": "build",
    "sel": "plain",
    "secs": 75,
-   "lost": 0.333,
+   "lost": 0.3,
    "n": 30,
    "where": [
-    "br",
-    "bw",
+    "ci",
+    "cv",
+    "dm",
     "eb",
-    "gd",
+    "fh",
     "gw",
-    "hu",
     "ih",
     "ke",
     "ll",
-    "mn",
     "nv",
     "pr",
     "qs",
-    "rm",
     "sf",
-    "sg",
+    "sh",
     "sm"
    ],
-   "meanT": 73.067,
-   "se": 0.086,
+   "meanT": 73.167,
+   "se": 0.084,
    "stop": "max"
   },
   {
@@ -7660,14 +7662,17 @@
    "unit": "build",
    "sel": "deep",
    "secs": 75,
-   "lost": 0,
-   "n": 15,
+   "lost": 0.067,
+   "n": 30,
    "where": [
+    "br",
     "gd",
-    "sk"
+    "mn",
+    "rm",
+    "tm"
    ],
-   "meanT": 70.8,
-   "se": 0,
+   "meanT": 71.7,
+   "se": 0.046,
    "stop": "max"
   },
   {
@@ -7675,21 +7680,21 @@
    "unit": "build",
    "sel": "broodnear",
    "secs": 75,
-   "lost": 0.1,
+   "lost": 0.3,
    "n": 30,
    "where": [
     "ae",
     "bg",
-    "bw",
     "cd",
-    "gw",
+    "dl",
+    "gd",
     "ld",
-    "rm",
-    "sf",
-    "sr"
+    "rh",
+    "sr",
+    "tm"
    ],
-   "meanT": 72.5,
-   "se": 0.055,
+   "meanT": 72.8,
+   "se": 0.084,
    "stop": "max"
   },
   {
@@ -7697,19 +7702,14 @@
    "unit": "indhauler",
    "sel": "broodheld",
    "secs": 90,
-   "lost": 0.24,
-   "n": 25,
+   "lost": 0.267,
+   "n": 15,
    "where": [
-    "ci",
-    "gs",
-    "ke",
     "ld",
-    "sh",
-    "sk",
     "ud"
    ],
-   "meanT": 47.72,
-   "se": 0.085,
+   "meanT": 36.533,
+   "se": 0.114,
    "stop": "max"
   },
   {
@@ -7717,13 +7717,13 @@
    "unit": "indhauler",
    "sel": "den",
    "secs": 90,
-   "lost": 0.267,
+   "lost": 0.333,
    "n": 30,
    "where": [
     "wr"
    ],
-   "meanT": 41.367,
-   "se": 0.081,
+   "meanT": 38.233,
+   "se": 0.086,
    "stop": "max"
   },
   {
@@ -7736,18 +7736,21 @@
    "where": [
     "ae",
     "bg",
-    "bw",
+    "br",
     "cd",
-    "cv",
-    "gd",
+    "cw",
+    "fh",
     "gs",
+    "hu",
+    "ld",
     "mn",
-    "rm",
     "sf",
+    "sk",
     "sr",
+    "tm",
     "ud"
    ],
-   "meanT": 51.1,
+   "meanT": 47.167,
    "se": 0,
    "stop": "max"
   },
@@ -7761,16 +7764,12 @@
    "where": [
     "av",
     "br",
-    "bw",
     "ci",
-    "cv",
     "cw",
-    "dl",
     "dm",
-    "eb",
     "ew",
-    "fh",
-    "gw",
+    "gd",
+    "ho",
     "hp",
     "hr",
     "hu",
@@ -7778,11 +7777,11 @@
     "ke",
     "ll",
     "mn",
-    "mw",
     "nv",
-    "of"
+    "os",
+    "qs"
    ],
-   "meanT": 49.667,
+   "meanT": 47.933,
    "se": 0,
    "stop": "max"
   }

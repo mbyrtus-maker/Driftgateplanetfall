@@ -6,16 +6,21 @@ const fs=require('fs'),path=require('path'),os=require('os');
 const {Worker,isMainThread,parentPort,workerData}=require('worker_threads');
 const SETUP=`(()=>{window._g={won:null,n:{},err:[],cv:{}};galaxyWon=function(s,how){_g.won=[Math.round(S.T/60),s,how||'hold'];S.won=s};
  const cnt=(name,fn)=>function(){_g.n[name]=(_g.n[name]||0)+1;return fn.apply(this,arguments)};
- resolveAbstract=cnt('offensive',resolveAbstract);resolveCapHit=cnt('hunter v capital',resolveCapHit);raidFight=cnt('raid',raidFight);
+ resolveAbstract=cnt('offensive',resolveAbstract);{const o=raidSend;raidSend=function(side){if(side==='pirate')_g.pr=(_g.pr||0)+1;return o.apply(this,arguments)}}resolveCapHit=cnt('hunter v capital',resolveCapHit);raidFight=cnt('raid',raidFight);
  const lb=lfBattle;lfBattle=function(A,B){_g.n.battles=(_g.n.battles||0)+1;return lb.apply(this,arguments)};
  const hl=haulLost;haulLost=function(t,sid,by){const k=sideNorm(by)||'?';_g.cv[k]=(_g.cv[k]||0)+1;return hl.apply(this,arguments)};
+ const G=(k,side,from)=>{const s=sideNorm(side)||'?';_g.src=_g.src||{};const o=_g.src[s]=_g.src[s]||{};o[k]=(o[k]||0)+1;if(from){o[k+'_from_'+(sideNorm(from)||'none')]=(o[k+'_from_'+(sideNorm(from)||'none')]||0)+1}};
+ {const o=capture;capture=function(op,side){const from=op&&op.owner;const r=o.apply(this,arguments);if(op&&op.owner===side&&from!==side)G('outpost',side,from);return r}}
+ {const o=captureDepot;captureDepot=function(sid,side){const from=S.stations[sid]&&S.stations[sid].owner;const r=o.apply(this,arguments);if(S.stations[sid]&&S.stations[sid].owner===side)G('depot taken',side,from);return r}}
+ {const o=completeBuild;completeBuild=function(ev){const had=!!S.stations[ev.sector];const r=o.apply(this,arguments);if(!had&&S.stations[ev.sector])G('built',ev.att);return r}}
+ {const o=razeStation;razeStation=function(sid,by){const from=S.stations[sid]&&S.stations[sid].owner;const r=o.apply(this,arguments);G('razed',by,from);return r}}
  const fe=frameErr;frameErr=function(w,e){if(_g.err.length<5)_g.err.push(w+': '+String(e&&e.message||e).slice(0,120));return fe.apply(this,arguments)};
  window._gRun=function(maxT){FEED.length=0;for(const k of Object.keys(WORLDS))delete WORLDS[k];W=null;newGame('halcyon',launchCls(),'Tester');S.player.name='Tester';startWith(S);running=false;exitSector();W=null;
-   _g.won=null;_g.n={};_g.cv={};_g.snap=[];let conv0=0;const seen=new Set();
+   _g.won=null;_g.n={};_g.cv={};_g.snap=[];_g.src={};_g.pr=0;let conv0=0;const seen=new Set();
    while(S.T<maxT&&!_g.won){S.T+=10;try{strategicTick();updateEvents()}catch(e){if(_g.err.length<5)_g.err.push('tick: '+String(e.message).slice(0,160))}
      for(const t of S.traders||[])if(t.kind==='haul'&&!seen.has(t.id)){seen.add(t.id);conv0++}
      if(S.T%1800===0)_g.snap.push({t:S.T/60,c:controlCounts(),fr:(S.frigates||[]).length})}
-   return JSON.stringify({won:_g.won||[Math.round(S.T/60),'none','unfinished'],n:_g.n,convoys:conv0,lost:_g.cv,err:_g.err,snap:_g.snap})};
+   return JSON.stringify({won:_g.won||[Math.round(S.T/60),'none','unfinished'],n:_g.n,convoys:conv0,lost:_g.cv,err:_g.err,snap:_g.snap,src:_g.src,lairs:(S.unbLairs||[]).length,praids:_g.pr||0})};
  return 1})()`;
 if(!isMainThread){const {load}=require('./nodegame.js');const g=load({quiet:true});
   setTimeout(()=>{g.ev("selFac='halcyon';document.getElementById('bLaunch').click()");g.ev("LEADT.mode='neutral';1");if(workerData.tune)g.ev(workerData.tune);g.ev(SETUP);
