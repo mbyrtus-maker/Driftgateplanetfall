@@ -4656,3 +4656,13 @@ with 1.0". Varkesh's perk now shows only in fights you're in (hull +25%, self-re
 User: "Reduce Varkesh back down to 12% hull." Live (300 fights each, tools/calib_fights.py): Varkesh against perk-less ships
 58% (was 59%), its trait alone 58% (was 64%), against Halcyon 60% (was 64%), against Ostrova 62% (was 60%), the Brood
 against Varkesh 51% (was 56%). 100 galaxies: Halcyon 31%, Varkesh 28%, Ostrova 24%, Brood 15%, none 2%; median 6.6 h.
+
+## Perks rebalanced: traits only, designs at baseline (30 Nov 2026)
+User: "Halcyon Shields +12 -12 hull, Varkesh +12 Hull -12 Reactor, Ostrava +12 reactor -12 shields", "faction powers stats across
+light medium and heavy should not vary outside of their faction stats and parts", then (option 3) Ostrova's strength swapped
+from reactor to weapons. Designs keep their model, name and parts (weapon slots, utilities); their stat multipliers are gone.
+Bug fixed: a class with a design was built without its faction's trait (shipStatsBase called with fac=null), so the traits never
+reached interceptors, strikers or heavies. New trait key `dmg` (weapons) on the powers' base stats.
+Live, 400 fights each (tools/calib_fights.py, 4 v 4 tier 2): against perk-less ships Halcyon 49%, Varkesh 51%, Ostrova 47%
+(control 48%); Varkesh v Halcyon 54%, Ostrova v Halcyon 56%, Varkesh v Ostrova 52%; Brood v Halcyon 49%, v Varkesh 42%, v Ostrova 51%.
+Ostrova at reactor +12% (before the swap): 45% against perk-less ships, lost 55% to Halcyon and 58% to Varkesh.

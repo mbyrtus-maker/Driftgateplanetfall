@@ -28,6 +28,7 @@ async def main():
     await pg.evaluate("document.getElementById('bLaunch').click()");await pg.wait_for_timeout(1500)
     ev=lambda c:pg.evaluate('c=>__dg.ev(c)',c)
     print('sector',await ev(SETUP),flush=True);res=[]
+    if os.environ.get('TUNE'):print('tune',await ev(open(os.environ['TUNE']).read()),flush=True)
     for j in JOBS:
       name,sa,ca,ta,sb,cb,tb=j[:7];o=j[7] if len(j)>7 else {};A={'side':sa,'cls':ca,'t':ta,'plain':o.get('plainA',0)};B={'side':sb,'cls':cb,'t':tb,'plain':o.get('plainB',0)}
       pred=json.loads(await ev(f"JSON.stringify(CALP({json.dumps(A)},{json.dumps(B)}))"))
