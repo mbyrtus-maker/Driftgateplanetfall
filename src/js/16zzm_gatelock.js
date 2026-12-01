@@ -61,7 +61,6 @@ let glRouting=false;
 function glUnbChance(){let p=GL.unbBase;if(dpHas('Cunning')||dpHas('Greedy'))p*=1.6;if(dpHas('Paranoid'))p*=.5;return Math.min(.9,p)}
 function glUnbTake(){const R=S.stations&&S.stations.wr;if(!R||havenDown())return false;const st=mkStock(R);if(!(st.glock>0))return false;inv.take(st,'glock',1);return true}
 function glUnbLock(t){const nx=t.path&&t.path[t.leg+1];if(!nx||glOf(t.sector,nx)||glWhyNot(t.sector,nx)||Math.random()>glUnbChance())return null;if(!glUnbTake())return null;const L=glPlace(t.sector,nx,'pirate');if(typeof L==='string'){inv.add(mkStock(S.stations.wr),'glock',1);return null}L.stage='set';L.hp=GL.hp;S.gateDown[L.key]=L.down=L.until=S.T+GL.hold;return L}
-{const o=raidOdds;raidOdds=function(r,sid,base,owner){const p=o.apply(this,arguments);return r&&r.lockK?Math.min(.95,p*r.lockK):p}}
 {const o=raidFight;raidFight=function(r){try{if(r&&r.side==='pirate'&&!r.dep&&!r.lockK){const t=(S.traders||[]).find(x=>x.id===r.tgt);if(t&&glUnbLock(t))r.lockK=1.25}}catch(err){}return o.apply(this,arguments)}}
 {const o=spawnTrader;spawnTrader=function(t,arrive){const e=o.apply(this,arguments);try{if(arrive&&!NET.cl&&t.kind==='haul'&&(S.raids||[]).some(r=>r.side==='pirate'&&r.tgt===t.id&&r.sector===t.sector)){const L=glUnbLock(t);if(L){L.stage='arm';L.t0=S.T;L.until=S.T+GL.arm+GL.hold;L.hp=GL.hp*.25;delete S.gateDown[L.key];L.down=null}}}catch(err){}return e}}
 // ---- a pilot sets one: F within 300 m of a gate with a kit in the hold

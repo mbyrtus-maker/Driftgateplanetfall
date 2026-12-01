@@ -5,9 +5,9 @@
 // waiting there a few minutes for whatever comes through (the Unbound out of the Wrack into the deep, the void, the hubs and
 // the contested systems; a power's raiders into an enemy's border systems; the Brood around its own territory), then home.
 // A prowl springs on any hostile convoy that comes through. Off-screen, raiders meeting a hostile garrison fight it by the
-// odds (the garrison cuts their chances and loses ships when it loses). And a power's offensive or build party, done, flies
+// live fit (04b_livefit.js). And a power's offensive or build party, done, flies
 // home along the lanes as a tracked party instead of landing back in its warehouse.
-const PRW={rate:{fac:.012,brood:.008,pirate:.02},max:{fac:3,brood:2,pirate:5},cut:.85,winLf:.4,loseLf:.1,skirmish:.5};
+const PRW={rate:{fac:.012,brood:.008,pirate:.02},max:{fac:3,brood:2,pirate:5}};
 RAID.max={...RAID.max,...PRW.max};
 {const o=popWants;popWants=function(){return o.apply(this,arguments).filter(w=>w[0]!=='raider'&&w[0]!=='pirate')}}
 // hunting grounds: where each side's raiders go looking
@@ -33,16 +33,9 @@ function prwCatch(){for(const r of S.raids||[]){if(!r.prowl||r.live||r.state!=='
 // ---- raiders against a garrison, off-screen
 function prwGar(sid,side){const L=[];for(const k in S.gar||{}){const ro=S.gar[k];if(ro.sid!==sid||!hostile(side,ro.f))continue;if(ro.m.some(m=>!m.live))L.push(k)}return L}
 function prwGarN(sid,side){let n=0;for(const k of prwGar(sid,side))n+=S.gar[k].m.filter(m=>!m.live).length;return n}
-{const o=raidOdds;raidOdds=function(r,sid){const p=o.apply(this,arguments);try{const n=prwGarN(sid,r.side);if(n)return clamp(p*Math.pow(PRW.cut,n),.05,.95)}catch(e){}return p}}
-function prwGarLoss(sid,side,lf){const s=S.sectors[sid];for(const k of prwGar(sid,side)){const force={},ships=grForce(k,force);grSettle(k,ships,force,lf,s)}}
-// a raid's fight at a convoy or depot: the garrison there loses ships when the raiders win, a few when they don't
-{const o=raidFight;raidFight=function(r){const sid=r&&r.sector,side=r&&r.side,n=sid?prwGarN(sid,side):0,had=S.raids.includes(r);const won=o.apply(this,arguments);
-  try{if(n&&!WORLDS[sid])prwGarLoss(sid,side,won?PRW.winLf:(had&&!S.raids.includes(r)?PRW.loseLf:0))}catch(e){console.error(e)}return won}}
-// a prowl waiting where a hostile garrison is: they fight it out
-function prwSkirmishes(){for(const r of (S.raids||[]).slice()){if(!r.prowl||r.live||r.state!=='wait'||r.skT>S.T||WORLDS[r.sector])continue;const n=prwGarN(r.sector,r.side);if(!n)continue;r.skT=S.T+60;
-  const win=Math.random()<raidOdds(r,r.sector,PRW.skirmish);
-  if(win){prwGarLoss(r.sector,r.side,PRW.winLf);raidAttrition(r,r.sector);if(covered(r.sector)&&prwGar(r.sector,r.side).some(k=>friendSide(S.gar[k].f)))feed(`⚠ ${raidWho(r.side)} raiders mauled the patrol in ${DEF[r.sector].name}.`,'bad')}
-  else{prwGarLoss(r.sector,r.side,PRW.loseLf);raidWipe(r,r.sector,prwGar(r.sector,r.side).some(k=>friendSide(S.gar[k].f))?`✔ The patrol in ${DEF[r.sector].name} broke up ${art(raidWho(r.side)).toLowerCase()} ${raidWho(r.side)} raiding party.`:null)}}}
+// a prowl waiting where a hostile garrison is: they fight it out, by the live fit (raidVsDefense, 16_expansion.js)
+function prwSkirmishes(){for(const r of (S.raids||[]).slice()){if(!r.prowl||r.live||r.state!=='wait'||r.skT>S.T||WORLDS[r.sector])continue;if(!prwGarN(r.sector,r.side))continue;r.skT=S.T+60;
+  const X=raidDefense(r,r.sector,null,null),fr=X.gk.some(k=>friendSide(S.gar[k].f));if(raidVsDefense(r,r.sector,X)&&fr&&covered(r.sector))feed(`⚠ ${raidWho(r.side)} raiders mauled the patrol in ${DEF[r.sector].name}.`,'bad')}}
 // ---- a force done with its work flies home: a tracked party along the lanes, unloading into its warehouse there
 function prwHome(side,sid,force){const home=homeOf(side);if(!force||!Object.keys(force).length)return null;
   if(!sid||sid===home||!(FAC_IDS.includes(side)||side==='brood'||side==='pirate')||!trPath(sid,home)){inv.addAll(S.econ.stock[side]||S.econ.stock.pirate,force);return null}
@@ -69,8 +62,3 @@ function prwStrikeHand(r){const ev=S.events.find(e=>e.id===r.strike);const i=S.r
 {const o=raidWipe;raidWipe=function(r,sid,msg){if(r&&r.strike){const ev=S.events.find(e=>e.id===r.strike);if(ev&&ev.stage!=='done'){ev.stage='done';ev.force={}}}return o.apply(this,arguments)}}
 // a strike group cut down on the way turns for home: the offensive is called off and the survivors are a plain party home
 {const o=raidHome;raidHome=function(r){if(r&&r.strike){const ev=S.events.find(e=>e.id===r.strike);if(ev&&ev.stage!=='done'){ev.stage='done';ev.force={}}r.strike=null;r.ret=true}return o.apply(this,arguments)}}
-// ---- Varkesh's tougher hulls count in these fights too (6 Nov 2026): a raid on a convoy, a depot or a garrison is a battle
-// nobody watches, so each side's toughK (FACTIONS[f].tough: Varkesh 1.0 since 30 Nov 2026, was 1.12) shifts the odds as it does in offensives and sieges
-function prwTough(p,att,def){const ka=toughK(att),kd=def?toughK(def):1;if(ka===kd)return p;const o=p/(1-p)*ka/kd;return clamp(o/(1+o),.05,.95)}
-{const o=raidOdds;raidOdds=function(r,sid,base,owner){const p=o.apply(this,arguments);try{let def=owner;if(!def){const g=prwGar(sid,r.side);if(g.length)def=S.gar[g[0]].f;else{const R=S.stations[sid];if(R&&r.dep===sid)def=R.owner}}return prwTough(p,r.side,def)}catch(e){return p}}}
-{const o=prwGarLoss;prwGarLoss=function(sid,side,lf){const s=S.sectors[sid];for(const k of prwGar(sid,side)){const force={},ships=grForce(k,force);grSettle(k,ships,force,lf/toughK(S.gar[k].f),s)}}}

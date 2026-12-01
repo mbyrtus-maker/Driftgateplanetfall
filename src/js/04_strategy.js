@@ -273,22 +273,28 @@ const force={};takeFrom(EC,[st]);inv.addAll(force,EC);S.events.push({id:S.nextId
     else if(!fOwn(t)&&!(t.call&&t.call.until>S.T)&&(!t.dest||t.dest===t.sector)&&Math.random()<.35)t.dest=frigOrders(t);
     if(t.live)continue;if(isCar(t)&&t.dest&&t.dest!==t.sector&&HOP[t.sector][t.dest]===1&&capSiegeAt(t.dest,t)){t.moveT=0;if(!fOwn(t)){const Rk=S.stations[t.dest].kind;if(Rk==='core'||Rk==='hive'){t.soT=t.soT||S.T;if(S.T-t.soT>600){t.dest=null;t.soT=0}}else t.soT=0}continue}const nx=frigHop(t);if(!nx){t.moveT=0;t.spin=null;continue}t.moveT=(t.moveT||0)+pmul(t,'eng');if(t.moveT<(isEsc(t)?1.2:2))continue;t.moveT=0;t.spin=null;t.jumpTo=null;t.sector=nx;t.hold=0;
     if(fOwn(t)&&t.sector===t.dest)feedTo(t.owner,`${t.name} has arrived in ${DEF[t.sector].name}.`,'info');if(WORLDS[nx])inW(WORLDS[nx],()=>spawnFrigate(t,true))}
-  // abstract fighting away from the player
-  for(const t of S.frigates.slice()){if(t.live||t.hull<=0)continue;const own=t.sector;let hit=0;
-    for(const o of frigatesIn(own))if(o!==t&&!o.live&&hostE(t.side,o))hit+=isEsc(o)?rnd(150,260):isCar(o)?wingPower(o)*rnd(40,70):rnd(250,420);
-    if(isCar(t)&&hit>0&&Math.random()<.08)wingLoseN(t,S.sectors[own]);
+  // fighting away from the player, at the live-measured rates (04b_livefit.js): hostile capitals in the same system trade
+  // damage; a hostile station's guns hit a capital in its system; a capital at war with a station's owner hits the station
+  // (a carrier through its wing's strike sortie). A strategic tick is 10 s of the measured rates.
+  const DT=10;
+  for(const t of S.frigates.slice()){if(t.live||t.hull<=0)continue;const own=t.sector,tk=lfCapKey(t),hM=capHullMax(t);let hit=0;
+    for(const o of frigatesIn(own))if(o!==t&&!o.live&&hostE(t.side,o))hit+=lfRate('duel',lfCapKey(o),tk)*hM*DT;
     // a carrier strikes its target from next door (or where it sits); escorts strike where they are
     const sid=isCar(t)&&t.dest&&HOP[t.sector][t.dest]===1&&capSiegeAt(t.dest,t)?t.dest:own;
-    const Rs=S.stations[sid];if(Rs&&hostileStationAt(sid,t.side)){if(sid===own)hit+=BAL2.on&&Rs.kind==='core'?rnd(...BAL2.depHit[3])*(1+.15*(devOf(Rs).def||0)):Rs.kind==='core'?150:Rs.kind==='hive'?200:BAL2.on&&Rs.kind==='depot'?(stLvHit(Rs),rnd(...BAL2.depHit[stLvRef(Rs)-1])):90;distressCall(sid,Rs.name,Rs.owner,t.side);
+    const Rs=S.stations[sid];if(Rs&&hostileStationAt(sid,t.side)){const sk=lfStKey(Rs);if(sid===own)hit+=lfRate('gun',sk,tk)*hM*DT;distressCall(sid,Rs.name,Rs.owner,t.side);
       // the station's guns fire on any hostile capital; the capital's strike on it needs a war between powers (capSiegeAt)
-      if(!capSiegeAt(sid,t)){}else if(isCar(t)&&BAL2.on){carStrikeOff(t,sid)}else if(!WORLDS[sid]){const k=isEsc(t)?.7:isCar(t)?wingPower(t)/5:1;if(isCar(t)&&Math.random()<.03)wingLoseN(t,S.sectors[sid]);
-        offReboot(Rs);if(Rs.shield>0){Rs.shield=Math.max(0,Rs.shield-700*k*(BAL2.on?BAL2.escK[stLvRef(Rs)]||1:1));if(Rs.shield<=0&&BAL2.on)Rs.shRb=S.T+20}else{Rs.hull-=rnd(320,420)*k*(BAL2.on?BAL2.escK[stLvRef(Rs)]||1:1);wkAbstractHit(sid,t.side,.3)}
+      if(!capSiegeAt(sid,t)){}else if(isCar(t)){carStrikeOff(t,sid)}else if(!WORLDS[sid]&&sid===own){
+        Rs.shield=0;Rs.hull-=lfRate('hit',tk,sk)*Rs.hMax*DT;
         if(Rs.hull<=0){if(Rs.kind==='depot'){if(Rs.owner!=='brood'&&t.side!=='brood'){const g=garrison(Rs),n=capLoads(sid,t.side);if(n>=g){useLoads(sid,t.side,g,Rs);captureDepot(sid,t.side)}else if(n>0||fOwn(t))Rs.hull=1;else razeStation(sid,t.side)}else razeStation(sid,t.side)}else if(Rs.kind==='free')razeStation(sid,'brood');else Rs.hull=1}}}
-    if(hit){t.fightT=S.T;t.hull-=hit/toughK(t.side);if(t.hull<=0)killFrigateToken(t,'in battle')}else t.hull=Math.min(capHullMax(t),t.hull+capHullMax(t)*.03)}
-  // outposts: a capital carrying an assault load takes an unguarded hostile outpost after a minute
-  for(const t of S.frigates){const own=t.side==='player'?'player':t.side;if(!(aAvail(t)>0)||frigatesIn(t.sector).some(o=>hostE(t.side,o))){t.hold=0;continue}
-    const oid=OUT_BY_SECTOR[t.sector],o=oid&&S.outposts[oid];if(!o||!o.owner||!(fOwn(t)?hostile(t.side,o.owner):fightsAt(t.side,o.owner))||(own==='player'&&!!S.player.sworn&&o.owner===S.player.sworn)||outLockBars(t.sector,own)){t.hold=0;continue}t.hold=(t.hold||0)+1;
-    if(t.hold>=6){aSend(t,t.sector,ASSAULT.outLoss);capture(o,own);t.hold=0}}}
+    if(isCar(t)&&hit>0&&(t.wing||[]).length){const lw=(sid===own&&Rs&&hostileStationAt(sid,t.side)?LF.wing[lfStKey(Rs)]:LF.wing.duel)||0;for(let i=t.wing.length-1;i>=0;i--)if(Math.random()<lw*DT)wingLose(t,S.sectors[own])}
+    if(hit){t.fightT=S.T;t.hull-=hit;if(t.hull<=0)killFrigateToken(t,'in battle')}else t.hull=Math.min(hM,t.hull+hM*.03)}
+  // outposts: a capital carrying an assault load breaks a hostile outpost's guns at the measured rate, then lands its assault
+  for(const t of S.frigates.slice()){const own=t.side==='player'?'player':t.side;if(t.live||t.hull<=0||!(aAvail(t)>0)||frigatesIn(t.sector).some(o=>hostE(t.side,o))){t.hold=0;continue}
+    const oid=OUT_BY_SECTOR[t.sector],o=oid&&S.outposts[oid];if(!o||!o.owner||WORLDS[t.sector]||!(fOwn(t)?hostile(t.side,o.owner):fightsAt(t.side,o.owner))||(own==='player'&&!!S.player.sworn&&o.owner===S.player.sworn)||outLockBars(t.sector,own)){t.hold=0;continue}
+    const os=oStats(o),tk=lfCapKey(t);if(o.hull==null)o.hull=os.hMax;o.shield=0;o.hull-=lfRate('hit',tk,'outpost')*os.hMax*DT;t.hull-=lfRate('gun','outpost',tk)*capHullMax(t)*DT;t.fightT=S.T;
+    if(t.hull<=0){killFrigateToken(t,`by the guns of ${o.name}`);continue}
+    if(o.hull<=0){aSend(t,t.sector,ASSAULT.outLoss);o.hull=os.hMax*.3;capture(o,own)}}
+}
 function killFrigateToken(t,how){capPingPay(t);toDebris(S.sectors[t.sector],t.load);t.load={};if(t.store){toDebris(S.sectors[t.sector],t.store);t.store={}}if(t.fab){toDebris(S.sectors[t.sector],t.fab.kit);t.fab=null}S.frigates=S.frigates.filter(x=>x!==t);if(friendSide(t.side)||covered(t.sector))feed(`${t.side==='player'?'Your '+capName(t):t.owner&&S.pilots&&S.pilots[t.owner]?S.pilots[t.owner].name+'\'s '+capName(t):t.side==='brood'?'A Brood '+broodCap(t):sideName(t.side)+' '+capName(t)} ${t.side==='brood'?'':t.name+' '}was destroyed ${how} in ${DEF[t.sector].name}.`,friendSide(t.side)?'bad':'good')}
 function frigOrders(t){let best=t.sector,bs=-1e9;const bro=t.side==='brood',bcc=bro?controlCounts():null,bmx=bro?Math.max(1,...FAC_IDS.map(k=>bcc[k]||0)):1;for(const d of SECTOR_DEFS){const h=HOP[d.id][t.sector];if(h>(bro?5:3))continue;let sc=-(bro?.55:.8)*h+rnd(0,1);const Rs=S.stations[d.id];
     if(bro){const ow=sideNorm(sectorOwner(d.id));if(FAC_IDS.includes(ow))sc+=2.5*(bcc[ow]||0)/bmx}   // Leviathans range further and go for the leading faction
@@ -410,13 +416,11 @@ function planOffensive(f){if(FACTIONS[f]&&f!=='brood'&&campBusy(f)){S.ai[f].next
 function loseInv(src,frac,s){const lost={};for(const k in src){const m=Math.min(src[k],Math.floor(src[k]*frac+Math.random()));if(m>0){inv.take(src,k,m);lost[k]=m}}toDebris(s,lost)}
 // ---- war effort: what human pilots do for their faction. Orders, supply-drive deliveries, campaign moves, beacon flips and
 // enemy ships shot down earn the faction points; the points fade (about 20 minutes to lose two thirds) and, while they last,
-// make the faction's fleets fight harder in the battles fought out of sight: outpost assaults, station sieges, hunter groups.
+// once made the faction's fleets fight harder out of sight; since 30 Nov 2026 it does not (never measured live).
 const WE={tau:1200,max:.8,scale:10,order:2,drive:.04,camp:4,beacon:2,bmission:3,kill:{og:6,mite:1/3,fighter:1,heavy:1.5,builder:3,hauler:1,miner:.5,drone:.1,escort:6,frigate:12}};
 function weFac(f){f=sideNorm(f);return FAC_IDS.includes(f)?f:null}
 function weAdd(f,pts){f=weFac(f);if(!f||!(pts>0)||!S)return;S.we=S.we||{};S.we[f]=(S.we[f]||0)+pts}
 function wePts(f){const g=weFac(f);return g&&S.we?(S.we[g]||0):0}
-function weBonus(f){return WE.max*(1-Math.exp(-wePts(f)/WE.scale))}
-function weMul(f){return 1+weBonus(f)}
 function weTick(){if(!S.we)return;const k=Math.exp(-10/WE.tau);for(const f in S.we){S.we[f]*=k;if(S.we[f]<.01)delete S.we[f]}}
 function weKill(e,sh=1){const wf=weSide(S.player);if(!wf||!hostile(wf,e.side))return;const K=WE.kill;let p=e.role==='frigate'?(e.cls==='escort'?K.escort:K.frigate):e.role==='builder'?K.builder:e.role==='hauler'||e.role==='trader'?K.hauler:e.role==='miner'?K.miner:e.role==='drone'||e.role==='flight'||e.role==='limpet'?K.drone:e.role==='og'?K.og:e.cls==='mite'?K.mite:(e.cls==='heavy'||isBmb(e.cls)?K.heavy:K.fighter);if(e.side==='pirate')p*=.5;weAdd(wf,p*sh)}
 // ---- kill credit. Every pilot who damaged a ship is paid their share of its bounty (and War effort) by damage dealt, so the
@@ -445,32 +449,34 @@ const CONTAIN={seeder:600,young:900,node:1500,youngT:180};
 function cvIntercept(t,from){const P=(t.path||[]).slice(t.leg);if(!P.length)return t.to;for(let i=0;i<P.length;i++)if((HOP[from][P[i]]??99)<=i+1)return P[i];
   return P.slice().sort((a,b)=>(HOP[from][a]??99)-(HOP[from][b]??99)||(a===t.to)-(b===t.to))[0]}
 function raidBounty(t){return Math.round((invValue(t.load||{})*.85+400)/10)*10}
-function weHtml(f){const b=Math.round(weBonus(f)*100);return` War effort: <b>${b?'+'+b+'%':'none'}</b> in battles fought out of sight${b?'':''} (pilots earn it with Orders, supply drives, campaign moves, beacon flips and kills; it fades over about 20 minutes).`}
-// Beyond: a power whose hulls are tougher (Varkesh) fights that much harder, and loses that much less, in battles nobody is
-// watching, as it does in the open (FACTIONS[f].tough)
-function toughK(f){return(FACTIONS[f]&&FACTIONS[f].tough)||1}
+function weHtml(f){const p=Math.round(wePts(f));return` War effort: <b>${p} pts</b> (pilots earn it with Orders, supply drives, campaign moves, beacon flips and kills; it fades over about 20 minutes). Since 30 Nov 2026 it no longer changes battles fought out of sight: those follow the live-measured fit.`}
+// off-screen offensives are decided by the live fit (04b_livefit.js): the attackers against the site's own guns, its garrison,
+// the patrols the owner tops it up with and, at a depot, its hangar fighters. No War effort or toughness multipliers: those
+// were never measured in a live fight.
+function lfDefenders(f,key,dforce,topup){const fl=S.econ.fleet[f],tier=factionTier(f),gar=grForce(key,dforce),U=lfFromGar(f,gar);
+  for(let i=0;i<topup;i++){const ld=loadout('patrol',tier);if(takeFrom(ld,[fl,S.econ.stock[f]])){inv.addAll(dforce,ld);U.push({side:f,cls:'striker',tier})}}return{gar,U}}
 function resolveAbstract(ev){
   if(ev.st){resolveSiege(ev);return}
   const o=S.outposts[ev.target],s=S.sectors[o.sector];if(o.owner&&!fightsAt(ev.att,o.owner)){finishOffensive(ev);return}
-  const att=invValue(ev.force)*clsF(ev.cls);let def=o.owner?300+o.level*260:120,dforce=null,gar=[];
-  if(FACTIONS[o.owner]){dforce={};const fl=S.econ.fleet[o.owner],warned=covOf(o.owner,true).has(o.sector);gar=grForce('O.'+ev.target,dforce);for(let i=0;i<(warned?1:0)+Math.max(0,(GR.topup?2:0)-gar.length);i++){const ld=loadout('patrol',factionTier(o.owner));if(takeFrom(ld,[fl,S.econ.stock[o.owner]]))inv.addAll(dforce,ld)}def+=invValue(dforce)}
-  const win=Math.random()<att*weMul(ev.att)*toughK(ev.att)/(att*weMul(ev.att)*toughK(ev.att)+def*1.1*(o.owner?weMul(o.owner)*toughK(o.owner):1));
-  loseInv(ev.force,(win?rnd(.15,.4):rnd(.45,.8))/toughK(ev.att),s);
-  if(dforce){const lf=(win?rnd(.5,.9):rnd(.2,.45))/toughK(o.owner);grSettle('O.'+ev.target,gar,dforce,lf,s);loseInv(dforce,lf,s);inv.addAll(S.econ.fleet[o.owner],dforce)}
+  const A=lfFromCls(ev.att,ev.cls,ev.tier),D=[],ou=lfOutUnit(o);if(ou)D.push(ou);let dforce=null,gar=[];
+  if(FACTIONS[o.owner]){dforce={};const warned=covOf(o.owner,true).has(o.sector),n0=(grRoster('O.'+ev.target)||{m:[]}).m.filter(m=>!m.live).length,x=lfDefenders(o.owner,'O.'+ev.target,dforce,(warned?1:0)+Math.max(0,(GR.topup?2:0)-n0));gar=x.gar;D.push(...x.U)}
+  const B=D.length?lfBattle(A,D):{aWon:true,lossA:0,lossB:0},win=B.aWon;
+  loseInv(ev.force,B.lossA,s);
+  if(dforce){grSettle('O.'+ev.target,gar,dforce,B.lossB,s);loseInv(dforce,B.lossB,s);inv.addAll(S.econ.fleet[o.owner],dforce)}
   const prev=o.owner;
   if(win)capture(o,ev.att);
   else{o.shield=oStats(o).sMax;if(prev==='player')feed(`Your ${o.name} held off the ${sideAdj(ev.att)} attack.`,'good');else if(covered(o.sector)||prev===S.player.sworn)feed(`${o.name} repelled ${art(sideAdj(ev.att)).toLowerCase()} ${sideAdj(ev.att)} assault.`,'news')}
   finishOffensive(ev);
 }
 function resolveSiege(ev){const Rr=S.stations[ev.st],s=S.sectors[ev.sector];if(!Rr||!fightsAt(ev.att,Rr.owner)){finishOffensive(ev);return}
-  const att=invValue(ev.force)*clsF(ev.cls);let def=(Rr.kind==='core'?2600:Rr.kind==='free'?2000:Rr.fwd?800:1300)*(1+.2*(devOf(Rr).def+devOf(Rr).armor)+.1*(devOf(Rr).hangar||0)),dforce=null,gar=[];
-  if(FACTIONS[Rr.owner]){dforce={};const fl=S.econ.fleet[Rr.owner],warned=covOf(Rr.owner,true).has(ev.sector);gar=grForce('S.'+ev.st,dforce);for(let i=0;i<(warned?1:0)+Math.max(0,(GR.topup?(Rr.kind==='core'?3:2):0)-gar.length);i++){const ld=loadout('patrol',factionTier(Rr.owner));if(takeFrom(ld,[fl,S.econ.stock[Rr.owner]]))inv.addAll(dforce,ld)}def+=invValue(dforce)}
-  const hgN=(Rr.hg||[]).length;if(hgN)def+=Rr.hg.reduce((a,h)=>a+invValue(h.load),0)*.6;   // hangar fighters scramble to defend their depot
-  const tor=ev.force.torpedo||0,win=Math.random()<att*weMul(ev.att)*toughK(ev.att)/(att*weMul(ev.att)*toughK(ev.att)+def*1.15*weMul(Rr.owner)*toughK(Rr.owner))*Math.min(1,tor/8),loud=friendSide(Rr.owner)||covered(ev.sector);
-  if(hgN){const lf=win?rnd(.6,.95):rnd(.15,.4);Rr.hg=Rr.hg.filter(h=>{if(Math.random()<lf){toDebris(s,h.load);return false}return true})}
-  loseInv(ev.force,(win?rnd(.2,.45):rnd(.45,.8))/toughK(ev.att),s);
-  if(dforce){const lf=(win?rnd(.5,.9):rnd(.2,.45))/toughK(Rr.owner);grSettle('S.'+ev.st,gar,dforce,lf,s);loseInv(dforce,lf,s);inv.addAll(S.econ.fleet[Rr.owner],dforce)}
-  if(win){const g=garrison(Rr),need={};for(const k in ASSAULT_LD)need[k]=ASSAULT_LD[k]*g;if(Rr.kind==='depot'&&ev.att!=='brood'&&ev.att!=='pirate'&&Rr.owner!=='brood'&&haveIn(need,[ev.force])){for(let i=0;i<g;i++)if(Math.random()<ASSAULT.depotLoss){const got={};takeFrom(ASSAULT_LD,[ev.force]);inv.addAll(got,ASSAULT_LD);toDebris(s,got)}captureDepot(ev.st,ev.att)}else if(Rr.kind==='depot'&&ev.att!=='brood'&&Rr.owner!=='brood'&&capLoads(ev.st,ev.att)>=g){useLoads(ev.st,ev.att,g,Rr);captureDepot(ev.st,ev.att)}else if(Rr.kind==='depot'||Rr.kind==='free')razeStation(ev.st,ev.att);else{wkAbstractHit(ev.st,ev.att,.6);const st=S.econ.stock[Rr.owner]||{},got={};for(const k in st){const m=Math.floor(st[k]*.1);if(m>0)got[k]=inv.take(st,k,m)}frShip(ev.att,ev.st,got,'plunder','plunder');Rr.hull=Math.max(1,Rr.hull*.4);
+  const A=lfFromCls(ev.att,ev.cls,ev.tier),D=[lfStUnit(Rr)];let dforce=null,gar=[];
+  if(FACTIONS[Rr.owner]){dforce={};const warned=covOf(Rr.owner,true).has(ev.sector),n0=(grRoster('S.'+ev.st)||{m:[]}).m.filter(m=>!m.live).length,x=lfDefenders(Rr.owner,'S.'+ev.st,dforce,(warned?1:0)+Math.max(0,(GR.topup?(Rr.kind==='core'?3:2):0)-n0));gar=x.gar;D.push(...x.U)}
+  for(const h of Rr.hg||[])D.push({side:Rr.owner,cls:h.cls||'striker',tier:h.tier||factionTier(Rr.owner)});   // hangar fighters scramble to defend their depot
+  const B=lfBattle(A,D),win=B.aWon,loud=friendSide(Rr.owner)||covered(ev.sector);
+  if((Rr.hg||[]).length)Rr.hg=Rr.hg.filter(h=>{if(Math.random()<B.lossB){toDebris(s,h.load);return false}return true});
+  loseInv(ev.force,B.lossA,s);
+  if(dforce){grSettle('S.'+ev.st,gar,dforce,B.lossB,s);loseInv(dforce,B.lossB,s);inv.addAll(S.econ.fleet[Rr.owner],dforce)}
+  if(win){const g=garrison(Rr),need={};for(const k in ASSAULT_LD)need[k]=ASSAULT_LD[k]*g;if(Rr.kind==='depot'&&ev.att!=='brood'&&ev.att!=='pirate'&&Rr.owner!=='brood'&&haveIn(need,[ev.force])){for(let i=0;i<g;i++)if(Math.random()<ASSAULT.depotLoss){const got={};takeFrom(ASSAULT_LD,[ev.force]);inv.addAll(got,ASSAULT_LD);toDebris(s,got)}captureDepot(ev.st,ev.att)}else if(Rr.kind==='depot'&&ev.att!=='brood'&&Rr.owner!=='brood'&&capLoads(ev.st,ev.att)>=g){useLoads(ev.st,ev.att,g,Rr);captureDepot(ev.st,ev.att)}else if(Rr.kind==='depot'||Rr.kind==='free')razeStation(ev.st,ev.att);else{const st=S.econ.stock[Rr.owner]||{},got={};for(const k in st){const m=Math.floor(st[k]*.1);if(m>0)got[k]=inv.take(st,k,m)}frShip(ev.att,ev.st,got,'plunder','plunder');Rr.hull=1;
       if(loud)feed(`${Rr.name} was battered by ${ev.att==='brood'?'the Brood':sideName(ev.att)}: ${invMass(got)} t of stores ${ev.att==='brood'?'devoured':'carried off'}.`,friendSide(Rr.owner)?'bad':'warn')}}
   else if(loud)feed(`${Rr.name} held off ${ev.att==='brood'?'a Brood swarm':art(sideAdj(ev.att)).toLowerCase()+' '+sideAdj(ev.att)+' assault'}.`,friendSide(Rr.owner)?'good':'news');
   finishOffensive(ev)}
@@ -523,12 +529,17 @@ function engageResponse(ev){ev.stage='engaged';ev.until=S.T+(ev.kind==='hunt'?30
   if(ev.kind==='hunt'){const t=F&&F.tok;if(t)ownerFeed(t,`⚠ ${Fs} hunter group jumped in: ${n} ships going for ${t.name}. Point defence to torpedoes!`,'bad');if(friendSide(ev.att))feed(`${Fs} hunter group (${n} ships) has jumped in after ${t?t.name:'the frigate'}.`,'good')}
   else if(ev.kind==='pilot'){feedTo(ev.pid||null,`${Fs} response wing on station: ${n} fighters ${P?'are forming up on you':'are sweeping the system'}.`,'good')}
   else if(friendSide(ev.att))feed(`${Fs} response wing (${n} ships) jumped in to defend ${DEF[ev.sector].name}.`,'good')}
-// no one watching: bombers trade torpedoes with point defence; fighters strip the shield first
-function resolveCapHit(ev,t){const s=S.sectors[ev.sector],nb=ev.cls.filter(c=>isBmb(c)).length,nf=ev.cls.length-nb,torps=ev.force.torpedo||0,Fs=FACTIONS[ev.att].short;
-  const scr=Math.min(2,frigatesIn(ev.sector).filter(o=>isEsc(o)&&!hostile(o.side,t.side)).length),cut=1-.35*scr;
-  t.shield=Math.max(0,(t.shield||0)-nf*rnd(150,260)*cut);const landed=Math.round(torps*rnd(.4,.68)*cut*weMul(ev.att)/weMul(t.side)),used=Math.min(torps,landed+Math.round(torps*.25));
-  if(used>0){inv.take(ev.force,'torpedo',used);toDebris(s,{torpedo:used})}
-  const dmg=landed*rnd(isEsc(t)?700:260,isEsc(t)?900:380)*(t.shield>0?.5:1);t.hull-=dmg;loseInv(ev.force,Math.min(.9,rnd(.25,.55)+.2*scr),s);
+// no one watching: a hunter group or response wing against a capital ship (and the friendly capitals screening it), by the
+// live fit. Capital units that lose are destroyed with the loser's share; a capital side that wins takes the winner's share of
+// its hull. The bombers' torpedoes are spent in the fight.
+function lfCapFight(A,caps,force,s){const D=caps.map(lfCapUnit),B=lfBattle(A,D);
+  if(force){if(force.torpedo)toDebris(s,{torpedo:inv.take(force,'torpedo',force.torpedo)});loseInv(force,B.lossA,s)}
+  for(const t of caps){const hM=capHullMax(t);if(B.aWon){if(Math.random()<B.lossB)t.hull=0;else t.hull=Math.min(t.hull,hM*.1)}else t.hull-=B.lossB*hM}
+  return B}
+function resolveCapHit(ev,t){const s=S.sectors[ev.sector],Fs=FACTIONS[ev.att].short;
+  const caps=[t,...frigatesIn(ev.sector).filter(o=>o!==t&&!o.live&&o.hull>0&&!hostile(o.side,t.side)&&hostE(ev.att,o))];
+  lfCapFight(lfFromCls(ev.att,ev.cls,ev.tier),caps,ev.force,s);
+  for(const o of caps.slice(1))if(o.hull<=0)killFrigateToken(o,`by ${art(Fs).toLowerCase()} ${Fs} hunter group`);
   const A=S.ai[ev.att];if(t.hull<=0){killFrigateToken(t,`by ${art(Fs).toLowerCase()} ${Fs} hunter group`);if(A)A.huntFail=0;return true}
   if(A&&ev.kind==='hunt')A.huntFail=(A.huntFail||0)+1;ownerFeed(t,`${t.name} beat off ${art(Fs).toLowerCase()} ${Fs} hunter group (hull ${Math.max(0,Math.round(t.hull/capHullMax(t)*100))}%).`,'good');return false}
 function responseTick(ev){const T=S.T;

@@ -390,7 +390,7 @@ function xOverlay(){if(!W||!W.player||!S||S.player.docked||W.dead||W.bridge||W.g
 // they came by and go for the freighter. Survivors carry their loot home (the rest of the cargo spills as salvage and debris).
 // The Unbound also hit depots on the edges of faction space; with a capital out they raid deep into faction frontiers.
 const RAID={hop:35,reach:2,reachHaven:3,reachCap:2,slack:30,wait:240,cool:150,rate:{fac:.009,brood:.005,pirate:.01,cap:.03},esc:.02,max:{fac:2,brood:1,pirate:3},
-  win:{freighter:.72,bulker:.62},depWin:.6,stnCut:.55,capCut:.35,carry:60,carryDep:60,lose:.35,outMode:'loot',depMode:'loot',disrupt:900,keep:{wire:12},keepFor:['missile','drone','swarm','tune','torpedo'],liveDep:90};
+  carry:60,carryDep:60,outMode:'loot',depMode:'loot',disrupt:900,keep:{wire:12},keepFor:['missile','drone','swarm','tune','torpedo'],liveDep:90};
 const PIR_OK0=new Set(SECTOR_DEFS.filter(d=>!d.home&&d.kind!=='hive').map(d=>d.id));
 // the three powers keep a reserve of conduit in the warehouse that munitions and extras won't eat into, so raiders and patrols can be fitted
 {const o=craftAbstract;craftAbstract=function(st,item){if(!RAID.keepFor.includes(item)||!S||!S.econ||!FAC_IDS.some(f=>f!=='brood'&&S.econ.stock[f]===st))return o.apply(this,arguments);const kp={};for(const k in RAID.keep){kp[k]=Math.min(st[k]||0,RAID.keep[k]);st[k]=(st[k]||0)-kp[k]}
@@ -429,25 +429,43 @@ function raidDispatch(){S.raids=S.raids||[];for(const side of[...FAC_IDS,'brood'
     // escorted convoys draw raiders more often; an Unbound capital on the hunt launches far more often than the haven
     let p=RAID.rate[kind];if(side==='pirate'&&srcL.some(s=>s.cap))p=RAID.rate.cap;if((S.traders||[]).some(t=>t.esc&&hostile(side,t.side)&&!raidTaken(t)&&srcL.some(s=>raidIntercept(s,t))))p+=RAID.esc;if(Math.random()>=p)continue;
     const pk=raidPick(side,srcL);if(!pk)continue;const kit=raidShips(side,pk.src.srcs);if(!kit)continue;raidSend(side,pk,kit)}}
-// off-screen fight: the raiders' odds fall where the target's own station guns or a capital cover it
-function raidOdds(r,sid,base,owner){let p=base*(1+.06*(r.ships.reduce((a,s)=>a+s.tier,0)/r.ships.length-1))*Math.min(1,r.ships.length/3);const R=S.stations[sid];if(R&&R.owner===owner)p*=RAID.stnCut;if(frigatesIn(sid).some(o=>sideNorm(o.side)===owner))p*=RAID.capCut;return clamp(p,.05,.95)}
 function raidGrab(from,room,frac){const got={};for(const k of Object.keys(from).filter(k=>from[k]>0).sort((a,b)=>baseValue(b)/mass(b)-baseValue(a)/mass(a))){const n=Math.min(Math.floor(from[k]*frac),Math.floor(room/mass(k)));if(n>0){got[k]=inv.take(from,k,n);room-=n*mass(k)}if(room<1)break}return got}
-function raidAttrition(r,sid){if(Math.random()<RAID.lose&&r.ships.length>1){const sh=r.ships.pop(),ld={};for(const k in sh.ld){const m=Math.min(sh.ld[k],r.kit[k]||0);if(m>0)ld[k]=inv.take(r.kit,k,m)}toDebris(S.sectors[sid],ld)}}
 function raidWipe(r,sid,msg){toDebris(S.sectors[sid],r.kit);toDebris(S.sectors[sid],r.loot);r.kit={};r.loot={};S.raids.splice(S.raids.indexOf(r),1);if(msg)feed(msg,'good')}
+// ---- off-screen raid fights, by the live fit (04b_livefit.js). The raiders first fight whatever defends the place: hostile
+// garrisons there, the owner's capital ships there and, at a depot, the depot's guns. Raiders that lose fall back with their
+// survivors. Raiders that win, or meet no defence, go for the convoy: it is caught with the measured chance for raiders of
+// that strength against that hull (a locked gate means it cannot run), else it escapes through the next gate.
+function raidLose(r,lf,sid){const s=S.sectors[sid];for(let i=r.ships.length-1;i>=0;i--)if(Math.random()<lf){const sh=r.ships.splice(i,1)[0],ld={};for(const k in sh.ld){const m=Math.min(sh.ld[k],r.kit[k]||0);if(m>0)ld[k]=inv.take(r.kit,k,m)}toDebris(s,ld)}}
+function raidDefense(r,sid,owner,st){const D=[],gk=prwGar(sid,r.side),caps=[];
+  for(const k of gk){const ro=S.gar[k];for(const m of ro.m)if(!m.live)D.push({side:ro.f,cls:m.c||'striker',tier:m.t||factionTier(ro.f)})}
+  for(const o of frigatesIn(sid))if(!o.live&&o.hull>0&&owner&&sideNorm(o.side)===owner&&hostE(r.side,o)){caps.push(o);D.push(lfCapUnit(o))}
+  if(st){const u=lfStUnit(st);if(u)D.push(u)}return{D,gk,caps}}
+// the fight against the defence; true when the raiders are still in it
+function raidVsDefense(r,sid,X){if(!X.D.length)return true;const B=lfBattle(lfFromRaid(r),X.D),s=S.sectors[sid];
+  raidLose(r,B.lossA,sid);for(const k of X.gk){const force={},ships=grForce(k,force);grSettle(k,ships,force,B.lossB,s)}
+  for(const o of X.caps){const hM=capHullMax(o);if(B.aWon){if(Math.random()<B.lossB)killFrigateToken(o,`by ${raidWho(r.side)} raiders`);else o.hull=Math.min(o.hull,hM*.1)}else o.hull-=B.lossB*hM}
+  if(B.aWon&&r.ships.length)return true;
+  const fr=X.gk.some(k=>friendSide(S.gar[k].f))||X.caps.some(o=>friendSide(o.side));
+  if(!r.ships.length)raidWipe(r,sid,fr?`✔ The defence in ${DEF[sid].name} broke up ${art(raidWho(r.side)).toLowerCase()} ${raidWho(r.side)} raiding party.`:null);
+  else{if(fr)feed(`✔ The defence in ${DEF[sid].name} drove off ${art(raidWho(r.side)).toLowerCase()} ${raidWho(r.side)} raiding party.`,'good');raidHome(r)}
+  return false}
+// the chance a raid of this strength catches a lone merchant of this hull before it jumps out (measured)
+function raidCatchP(r,t){if(r.lockK)return 1;const E=lfE(lfFromRaid(r),[]),C=LF.cat,k=(C.k||0)*(C[t.cls]||1)*(C.side[sideNorm(r.side)]||1);return 1-Math.exp(-k*Math.pow(E,C.m||1))}
 function raidFight(r){const sid=r.sector;
-  if(r.dep){const R=S.stations[r.dep];if(!R||!isDepotF(R))return false;const win=Math.random()<raidOdds(r,sid,RAID.depWin,'')*(frigatesIn(sid).some(o=>sideNorm(o.side)===R.owner)?RAID.capCut:1);
-    if(!win){raidWipe(r,sid,friendSide(R.owner)?`✔ ${R.name}'s guns broke up an ${raidWho(r.side)} raiding party.`:null);return false}
-    inv.addAll(r.loot,raidGrab(dStore(R),RAID.carryDep,.4));R.hull=Math.max(1,R.hull-R.hMax*.04);raidAttrition(r,sid);
+  if(r.dep){const R=S.stations[r.dep];if(!R||!isDepotF(R))return false;
+    if(!raidVsDefense(r,sid,R.owner,R))return false;
+    inv.addAll(r.loot,raidGrab(dStore(R),RAID.carryDep,.4));
     if(friendSide(R.owner))feed(`⚠ ${raidWho(r.side)} raiders hit ${R.name} and got away with part of its stores.`,'bad');else if(covered(sid))feed(`${raidWho(r.side)} raiders hit ${R.name} in ${DEF[sid].name}.`,'news');raidHome(r);return true}
-  const t=(S.traders||[]).find(x=>x.id===r.tgt);if(!t)return false;const win=Math.random()<raidOdds(r,sid,RAID.win[t.cls]||.65,t.side);
-  if(!win){raidWipe(r,sid,friendSide(t.side)?`✔ A ${fShort(t.side)} supply convoy fought off ${raidWho(r.side)} raiders in ${DEF[sid].name}.`:null);return false}
-  inv.addAll(r.loot,raidGrab(t.load,RAID.carry,.5));haulLost(t,sid,r.side);raidAttrition(r,sid);raidHome(r);return true}
+  const t=(S.traders||[]).find(x=>x.id===r.tgt);if(!t)return false;
+  if(!raidVsDefense(r,sid,sideNorm(t.side),null))return false;
+  if(Math.random()>=raidCatchP(r,t)){t.lfEsc=sid;if(friendSide(t.side))feed(`✔ A ${fShort(t.side)} supply convoy outran ${raidWho(r.side)} raiders in ${DEF[sid].name}.`,'good');return false}
+  inv.addAll(r.loot,raidGrab(t.load,RAID.carry,.5));haulLost(t,sid,r.side);raidHome(r);return true}
 // a convoy jumps into a system: a raid waiting (or passing) there for it springs
 // (an escort a jump behind gets a moment to follow it in, so the fight happens in the open)
-function raidMeet(t,prev){if(WORLDS[t.sector])return false;if(t.esc&&pSect(t.esc.k)===prev){t.escWait=S.T+25;return false}const r=(S.raids||[]).find(x=>x.tgt===t.id&&!x.live&&x.sector===t.sector&&x.state!=='home');if(!r)return false;return raidFight(r)}
+function raidMeet(t,prev){if(WORLDS[t.sector]||t.lfEsc===t.sector)return false;if(t.esc&&pSect(t.esc.k)===prev){t.escWait=S.T+25;return false}const r=(S.raids||[]).find(x=>x.tgt===t.id&&!x.live&&x.sector===t.sector&&x.state!=='home');if(!r)return false;return raidFight(r)}
 function raidHome(r){r.state='home';r.tgt=null;r.dep=null;const C=r.cap&&(S.frigates||[]).find(x=>x.id===r.cap);let to=C?C.sector:r.src;const R=S.stations[to];if(!C&&!(R&&R.owner===r.side))to=homeOf(r.side);r.dest=to;r.path=trPath(r.sector,to);r.leg=0;r.next=Math.max(r.next,S.T+RAID.hop*.5)}
 function raidStillOn(r){if(r.dep){const R=S.stations[r.dep];return!!(R&&isDepotF(R)&&hostile(r.side,R.owner))}const t=(S.traders||[]).find(x=>x.id===r.tgt);if(!t)return false;const i=t.path.indexOf(r.dest,t.leg);return i>=t.leg}
-function raidCatch(r){const t=r.tgt&&(S.traders||[]).find(x=>x.id===r.tgt);if(t&&t.sector===r.sector&&!t.live&&!WORLDS[r.sector]&&!(t.escWait>S.T)){if(raidFight(r))S.traders.splice(S.traders.indexOf(t),1);return true}return false}
+function raidCatch(r){const t=r.tgt&&(S.traders||[]).find(x=>x.id===r.tgt);if(t&&t.sector===r.sector&&!t.live&&!WORLDS[r.sector]&&!(t.escWait>S.T)&&t.lfEsc!==r.sector){if(raidFight(r))S.traders.splice(S.traders.indexOf(t),1);return true}return false}
 function raidArrive(r){if(r.state==='home'){raidUnload(r);return}if(r.dep&&!WORLDS[r.sector]){raidFight(r);return}r.state='wait';r.until=S.T+RAID.wait;raidCatch(r)}
 function raidUnload(r){const C=r.cap&&(S.frigates||[]).find(x=>x.id===r.cap&&x.sector===r.sector);let into=r.side==='pirate'?(C?(C.store=C.store||{}):S.econ.stock.pirate):S.econ.stock[r.side]||S.econ.stock.pirate;inv.addAll(into,r.kit);
   let lootTo=S.econ.stock[r.side]||S.econ.stock.pirate;if(r.side!=='pirate'){const R=S.stations[r.sector];if(R&&R.owner===r.side)lootTo=storeOf(R)||lootTo}

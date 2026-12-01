@@ -8,6 +8,7 @@ js/02_state.js
 js/02b_standing.js
 js/03_economy.js
 js/04_strategy.js
+js/04b_livefit.js
 js/05_freeports_campaigns.js
 js/06_events.js
 js/07_audio.js

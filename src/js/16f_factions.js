@@ -8,7 +8,7 @@
 //     Signature: the Bombard (converted Heavy Miner), a slow shell cannon whose shells also crack rock.
 //   Ostrova · scouting: +40% on all scouting pay; Seer, Oracle and Vesper shields hold 40% more and recharge 40% slower (AI too,
 //     and AI scouts are lost less often off-screen). Signature: the Vesper (converted Advanced Scout), a charged railgun.
-const FPK={fpJob:.2,auJob:.2,scoutPay:.4,wardHull:1.4,wardDmg:1.25,shCap:1.4,shReg:.6,scoutRisk:.75,fpRaid:.75};
+const FPK={fpJob:.2,auJob:.2,scoutPay:.4,wardHull:1.4,wardDmg:1.25,shCap:1.4,shReg:.6};
 const SIG={gannet:{base:'freighter',f:'halcyon',price:4000},bombard:{base:'dredger',f:'varkesh',price:6000},vesper:{base:'scout2',f:'ostrova',price:5000}};
 const SIG_OF={halcyon:'gannet',varkesh:'bombard',ostrova:'vesper'};
 const GAN={cells:12,recharge:2.5,k:.25,range:2400,cone:.6,maxT:6};
@@ -38,12 +38,9 @@ function wardMom(d){const m=d.mom;if(!m)return null;const f=m.isPlayer?S.player.
 function wardTick(){if(NET.cl||!W)return;for(const d of W.ents){if(d.role!=='drone'||!d.alive||d._wd||!d.mom||!d.st)continue;d._wd=1;const M=wardMom(d);if(!M||M.f!=='varkesh'||!(blHull(M.cls)))continue;
   d.st=Object.assign({},d.st,{hull:d.st.hull*FPK.wardHull,dmg:d.st.dmg*FPK.wardDmg});d.hull*=FPK.wardHull;d.ward=1}}
 
-// ---- Halcyon off-screen: AI convoys running to or from a Freeport count the Compact's escorts in a raid on them
+// ---- Freeport routes (the off-screen raid cut for Halcyon convoys on them was removed 30 Nov 2026: never measured live)
 function isFPsid(sid){const R=S.stations[sid];return!!R&&R.owner==='neutral'}
 function fpRoute(t){return!!t&&(isFPsid(t.from)||isFPsid(t.to)||String(t.key||'').startsWith('imp:'))}
-let RF_T=null;
-{const o=raidFight;raidFight=function(r){RF_T=r&&r.tgt?(S.traders||[]).find(x=>x.id===r.tgt)||null:null;try{return o.apply(this,arguments)}finally{RF_T=null}}}
-{const o=raidOdds;raidOdds=function(r,sid,base,owner){const p=o.apply(this,arguments);if(RF_T&&RF_T.side==='halcyon'&&owner==='halcyon'&&fpRoute(RF_T))return clamp(p*FPK.fpRaid,.05,.95);return p}}
 
 // ---- Halcyon pilots: a convoy to or from a Freeport gets one more escort (the Compact's charter), and can be called at a Freeport
 function fpConvoyOK(P){return P.sworn==='halcyon'&&(isFPsid(P.sector)||(P.route&&isFPsid(P.route)))}

@@ -1,0 +1,212 @@
+# Fit the off-screen combat model (src/js/04b_livefit.js) to the live measurements (30 Nov 2026).
+#   python3 tools/fit_live.py assemble <dir>   gather the calib_* job files and outputs in <dir> into tools/live_combat_data.json
+#   python3 tools/fit_live.py fit              fit LF from tools/live_combat_data.json and write it into 04b_livefit.js
+# The model here is a line-for-line mirror of lfVal / lfMul / lfE / lfN / lfP / lfLw; tools/drift_check.js runs the game's
+# own copy against the same data, so a mirror that drifts from the game is caught there.
+import json,math,os,sys,re
+import numpy as np
+def ex(v):return math.exp(max(-8.,min(8.,v)))
+from scipy.optimize import minimize
+HERE=os.path.dirname(os.path.abspath(__file__));DATA=os.path.join(HERE,'live_combat_data.json');JS=os.path.join(HERE,'..','src','js','04b_livefit.js')
+FCLS=['striker','interceptor','heavy','gunboat','bomber']
+def unit_f(side,cls,tier,plain=''):return {'side':'plain' if 't' in (plain or '') else side,'cls':cls,'tier':tier}
+def parse_cap_units(side,units):
+  U=[];mer=None
+  for u in units:
+    if u in ('escort','carrier','destroyer'):U.append({'cap':'frigate' if u=='destroyer' else u,'side':side})
+    elif u in ('freighter','bulker'):mer=u
+    else:
+      k,c,t=u.split(':');U.append({'side':side,'cls':c,'tier':int(t),'raid':k=='r'})
+  return U,mer
+def assemble(d):
+  out={'fights':[],'caps':[],'sieges':[],'danger':[],'note':'means of live fights (worldUpdate), 30 Nov 2026; see the combat design doc'}
+  def load(p):
+    p=os.path.join(d,p);return json.load(open(p)) if os.path.exists(p) else []
+  for jf,of in [('cal_shape.json','shape_now.json'),('cal_sides_now.json','sides_now.json')]:
+    J={j[0]:j for j in load(jf)}
+    for r in load(of):
+      j=J[r['name']];o=j[7] if len(j)>7 else {}
+      A=[unit_f(j[1],c,j[3],o.get('plainA','')) for c in j[2]];B=[unit_f(j[4],c,j[6],o.get('plainB','')) for c in j[5]]
+      n=400 if 'sides' in jf else 150
+      out['fights'].append({'name':r['name'],'A':A,'B':B,'n':n,'pA':r['live_pA'],'lossA':r['lossA'],'lossB':r['lossB'],'secs':r['secs']})
+  for jf,of in [('cap1.json','cap1_out.json'),('cap2.json','cap2_out.json')]:
+    J={j[0]:j for j in load(jf)}
+    for r in load(of):
+      j=J[r['name']];A,ma=parse_cap_units(j[1],j[2]);B,mb=parse_cap_units(j[3],j[4])
+      out['caps'].append({'name':r['name'],'A':A,'merA':ma,'B':B,'n':r.get('n',30),**{k:r.get(k) for k in ['A_wins','B_wins','A_capsUp','A_capHull','B_capsUp','B_capHull','A_fLeft','B_fLeft','A_merSafe','secs']}})
+  for jf,of in [('sg4.json','sg4_out.json'),('sg5.json','sg5_out.json')]:
+    J={j[0]:j for j in load(jf)}
+    for r in load(of):
+      j=J[r['name']];att,kind,dfn,cls,tier=j[1:6]
+      A=[];
+      for c in cls:
+        if c in ('escort','carrier','destroyer'):A.append({'cap':'frigate' if c=='destroyer' else c,'side':att})
+        else:A.append({'side':att,'cls':c,'tier':tier})
+      out['sieges'].append({'name':r['name'],'A':A,'kind':kind,'lvl':r.get('lvl'),'gar':r.get('gar',0),**{k:r.get(k) for k in ['live_win','live_alive','secs','n','sHull','capHull','wingLeft']}})
+  for r in load('dg1_out.json'):out['danger'].append(r)
+  json.dump(out,open(DATA,'w'),indent=1);print('assembled',{k:len(v) for k,v in out.items() if isinstance(v,list)})
+# ---------------------------------------------------------------- the model (mirror of 04b_livefit.js)
+def val(LF,u):
+  if 'st' in u:
+    v=LF['st'].get(u['st'],0)
+    if isinstance(v,list):return v[max(1,min(len(v)-1,u.get('lvl') or 1))]
+    return v
+  if 'cap' in u:return (LF['cap']['brood'] if u['side']=='brood' and u['cap']=='carrier' else LF['cap'][u['cap']])
+  t=LF['t'][max(1,min(len(LF['t'])-1,round(u.get('tier') or 1)))]
+  return LF['q'].get(u['cls'],1)*t*LF['s'].get(u['side'],1)
+def kind(u):return 's' if 'st' in u else 'c' if 'cap' in u else 'f'
+def mul(LF,u,Y):
+  if 'st' in u or 'cap' in u:return 1
+  w=m=0
+  for y in Y:
+    v=math.sqrt(val(LF,y));k=kind(y);w+=v;m+=v*(LF['h'].get(u['cls'],1) if k=='s' else LF['cf'].get(u['cls'],1) if k=='c' else 1)
+  return m/w if w else 1
+def E(LF,X,Y):return sum(math.sqrt(max(0,val(LF,u)*mul(LF,u,Y))) for u in X)
+def N(LF,X):return sum(math.sqrt(val(LF,u)) if ('st' in u or 'cap' in u) else 1 for u in X)
+def P(LF,EA,EB,n):
+  if EA<=0 and EB<=0:return .5
+  if EB<=0:return 1.
+  if EA<=0:return 0.
+  z=LF['b0']*max(1,n)**LF['g']*math.log(EA/EB);z=max(-30,min(30,z));return 1/(1+math.exp(-z))
+def Lw(LF,Ew,El,Nw):r=min(.999,El/max(1e-9,Ew));return min(.95,LF['a']*(1-math.sqrt(1-r*r))+LF['c']/max(1,Nw))
+def odds(LF,A,B):
+  EA=E(LF,A,B);EB=E(LF,B,A);n=N(LF,A)+N(LF,B);p=P(LF,EA,EB,n)
+  return p,p*Lw(LF,EA,EB,N(LF,A))+(1-p)*LF['ll'],(1-p)*Lw(LF,EB,EA,N(LF,B))+p*LF['ll']
+def kl(obs,pred,n):
+  o=min(max(obs,.5/n),1-.5/n);p=min(max(pred,1e-6),1-1e-6);return n*(o*math.log(o/p)+(1-o)*math.log((1-o)/(1-p)))
+DEF_LF={'b0':3.2,'g':.3,'a':.7,'c':.2,'ll':.95,'q':{'striker':1,'interceptor':.4,'heavy':1.4,'gunboat':.5,'bomber':.9},'t':[0,.5,1,1.5,1.9,2.2],
+  's':{'plain':1,'halcyon':1,'varkesh':1,'ostrova':1,'brood':1,'pirate':1},'h':{c:1 for c in FCLS},'cf':{c:1 for c in FCLS},
+  'st':{'outpost':[0,4,5,6,7,8],'depot':[0,4,6,8,10],'fwd':3,'core':16,'hive':16,'free':8},'cap':{'escort':20,'carrier':16,'frigate':20,'brood':16},
+  'capLw':.2,'duel':{},'hit':{},'gun':{},'wing':{},'sor':{},'cat':{'k':.5,'m':1,'bulker':1,'freighter':1,'side':{}},'dz':{'scout':{},'scout2':{},'build':{},'ind':{}}}
+def fit_fighters(D,LF):
+  rows=D['fights']+[c for c in D['caps'] if not any('cap' in u for u in c['A']+c['B']) and not c['merA']]
+  sides=['halcyon','varkesh','ostrova','brood','pirate'];cl=['interceptor','heavy','gunboat','bomber'];ti=[1,3,4,5]
+  def put(x):
+    L=json.loads(json.dumps(LF));L['b0'],L['g'],L['a'],L['c'],L['ll']=x[0],x[1],x[2],x[3],min(.99,max(.5,x[4]))
+    for i,k in enumerate(cl):L['q'][k]=ex(x[5+i])
+    for i,k in enumerate(ti):L['t'][k]=ex(x[9+i])
+    for i,k in enumerate(sides):L['s'][k]=ex(x[13+i])
+    return L
+  def obj(x):
+    L=put(x);s=0
+    for r in rows:
+      if 'pA' in r:p,la,lb=odds(L,r['A'],r['B']);s+=kl(r['pA'],p,r['n'])+r['n']*.25*((la-r['lossA'])**2+(lb-r['lossB'])**2)
+      else:
+        p,la,lb=odds(L,r['A'],r['B']);w=r['A_wins']+.5*(1-r['A_wins']-r['B_wins']);s+=kl(w,p,r['n'])
+    return s
+  x0=np.array([LF['b0'],LF['g'],LF['a'],LF['c'],LF['ll']]+[math.log(LF['q'][k]) for k in cl]+[math.log(LF['t'][k]) for k in ti]+[math.log(LF['s'][k]) for k in sides])
+  best=None
+  for it in range(3):
+    r=minimize(obj,x0 if best is None else best.x,method='Nelder-Mead',options={'maxiter':60000,'maxfev':60000,'xatol':1e-6,'fatol':1e-7,'adaptive':True})
+    if best is None or r.fun<best.fun:best=r
+  L=put(best.x);print('fighters: objective %.1f over %d rows'%(best.fun,len(rows)));return L
+def fit_stations(D,LF):
+  rows=[r for r in D['sieges'] if not any('cap' in u for u in r['A']) and r.get('n')]
+  if not rows:return LF
+  kinds=sorted(set((r['kind'],tuple(r['lvl'] or [1])) for r in rows))
+  keys=[]
+  for k,l in kinds:
+    if k in ('outpost','depot'):
+      for lv in l:keys.append((k,lv or 1))
+    else:keys.append((k,None))
+  keys=sorted(set(keys),key=str);hc=['bomber']
+  def put(x):
+    L=json.loads(json.dumps(LF))
+    for i,(k,lv) in enumerate(keys):
+      v=ex(x[i])
+      if lv is None:L['st'][k]=v
+      else:
+        arr=L['st'][k];arr[lv]=v
+    L['h']['bomber']=ex(x[len(keys)]);L['h']['gunboat']=L['h']['bomber'];return L
+  def dfn(r):
+    lv=(r['lvl'] or [1]);lv=lv[0] if lv else 1
+    st={'st':r['kind'],'lvl':lv or 1};g=int(round(r.get('gar') or 0))
+    return [st]+[{'side':'plain','cls':'striker','tier':2}]*g
+  def obj(x):
+    L=put(x);s=0
+    for r in rows:
+      p,la,lb=odds(L,r['A'],dfn(r));s+=kl(r['live_win'],p,r['n'])+r['n']*.25*(la-(1-r['live_alive']))**2
+    return s
+  x0=[]
+  for k,lv in keys:
+    v=LF['st'][k];x0.append(math.log(v[lv] if lv is not None else v))
+  x0.append(0.);r=minimize(obj,np.array(x0),method='Nelder-Mead',options={'maxiter':40000,'maxfev':40000,'adaptive':True})
+  L=put(r.x);print('stations: objective %.1f over %d rows, keys %s'%(r.fun,len(rows),keys));return L
+def fit_caps(D,LF):
+  rows=[c for c in D['caps'] if any('cap' in u for u in c['A']) and not any('cap' in u for u in c['B']) and not c['merA']]
+  if not rows:return LF
+  ck=['escort','carrier','frigate','brood']
+  def put(x):
+    L=json.loads(json.dumps(LF))
+    for i,k in enumerate(ck):L['cap'][k]=ex(x[i])
+    L['cf']['bomber']=ex(x[4]);L['cf']['gunboat']=L['cf']['bomber']
+    return L
+  def obj(x):
+    L=put(x);s=0
+    for r in rows:
+      p,la,lb=odds(L,r['A'],r['B']);w=r['A_wins']+.5*(1-r['A_wins']-r['B_wins']);s+=kl(w,p,r['n'])
+    return s
+  x0=np.array([math.log(LF['cap'][k]) for k in ck]+[0.]);r=minimize(obj,x0,method='Nelder-Mead',options={'maxiter':40000,'maxfev':40000,'adaptive':True})
+  L=put(r.x);print('capitals v fighters: objective %.1f over %d rows'%(r.fun,len(rows)));return L
+def capkey(u):return 'brood' if u['side']=='brood' and u['cap']=='carrier' else u['cap']
+def fit_rates(D,LF):
+  L=json.loads(json.dumps(LF));acc={}
+  def add(tab,k,v):acc.setdefault((tab,k),[]).append(v)
+  for r in D['caps']:
+    A=[u for u in r['A'] if 'cap' in u];B=[u for u in r['B'] if 'cap' in u]
+    if not A or not B or [u for u in r['A']+r['B'] if 'cap' not in u] or r['merA']:continue
+    secs=max(1,r['secs']);a=capkey(A[0]);b=capkey(B[0])
+    if r.get('B_capHull') is not None and len(set(capkey(u) for u in A))==1:add('duel',a+'>'+b,(1-r['B_capHull'])/secs/len(A))
+    if r.get('A_capHull') is not None and len(set(capkey(u) for u in B))==1:add('duel',b+'>'+a,(1-r['A_capHull'])/secs/len(B)*1.0)
+  for r in D['sieges']:
+    A=[u for u in r['A'] if 'cap' in u]
+    if not A or len(A)!=len(r['A']) or len(set(capkey(u) for u in A))!=1 or not r.get('n'):continue
+    a=capkey(A[0]);k=r['kind'];secs=max(1,r['secs'])
+    lost=1-(r.get('sHull') if r.get('sHull') is not None else (0 if r['live_win']>.5 else 1))
+    if r['live_win']>=.999:lost=1
+    add('hit',a+'>'+k,lost/secs/len(A))
+    if r.get('capHull') is not None:add('gun',k+'>'+a,(1-r['capHull'])/secs)
+    if a=='carrier' and r.get('wingLeft') is not None:add('wing',k,(1-r['wingLeft'])/secs);add('sor',k,lost/secs/12)
+  for (tab,k),v in acc.items():L[tab][k]=round(sum(v)/len(v),6)
+  print('rates:',{t:L[t] for t in ['duel','hit','gun','wing','sor']});return L
+def fit_catch(D,LF):
+  rows=[c for c in D['caps'] if c['merA'] and len(c['A'])==0 and c.get('A_merSafe') is not None]
+  if not rows:return LF
+  sides=sorted(set(u['side'] for r in rows for u in r['B']))
+  def put(x):
+    L=json.loads(json.dumps(LF));L['cat']['k']=ex(x[0]);L['cat']['m']=ex(x[1]);L['cat']['bulker']=ex(x[2]);L['cat']['freighter']=1
+    for i,s in enumerate(sides):L['cat']['side'][s]=1 if i==0 else ex(x[3+i-1])
+    return L
+  def pc(L,r):
+    e=E(L,r['B'],[]);c=L['cat'];k=c['k']*c.get(r['merA'],1)*c['side'].get(r['B'][0]['side'],1);return 1-math.exp(-k*e**c['m'])
+  def obj(x):
+    L=put(x);return sum(kl(1-r['A_merSafe'],pc(L,r),r['n']) for r in rows)
+  r=minimize(obj,np.zeros(2+len(sides)),method='Nelder-Mead',options={'maxiter':20000,'adaptive':True})
+  L=put(r.x);print('convoy catch: objective %.1f over %d rows'%(r.fun,len(rows)),L['cat']);return L
+def fit_danger(D,LF):
+  L=json.loads(json.dumps(LF))
+  for r in D['danger']:
+    u=r['unit'];sel=r['sel'];lost=min(.999,r['lost'])
+    if u in ('scout','scout2'):L['dz'][u][sel]=round(-math.log(1-lost)/max(1,r['secs']),6)
+    elif u=='build':L['dz']['build'][sel]=round(lost,4)
+    elif u=='indhauler':L['dz']['ind'][sel]=round(lost,4)
+  print('danger:',L['dz']);return L
+def rnd(o):
+  if isinstance(o,float):return float('%.4g'%o)
+  if isinstance(o,list):return [rnd(x) for x in o]
+  if isinstance(o,dict):return {k:rnd(v) for k,v in o.items()}
+  return o
+def js(o):
+  if isinstance(o,dict):return '{'+','.join((k if re.match(r'^[A-Za-z_]\w*$',k) else json.dumps(k))+':'+js(v) for k,v in o.items())+'}'
+  if isinstance(o,list):return '['+','.join(js(x) for x in o)+']'
+  if isinstance(o,float):s=('%.4g'%o);return s.replace('0.','.',1) if s.startswith('0.') else s
+  return json.dumps(o)
+def fit():
+  D=json.load(open(DATA));LF=json.loads(json.dumps(DEF_LF))
+  LF=fit_fighters(D,LF);LF=fit_stations(D,LF);LF=fit_caps(D,LF);LF=fit_rates(D,LF);LF=fit_catch(D,LF);LF=fit_danger(D,LF);LF=rnd(LF)
+  s=open(JS).read();a=s.index('// <LF-FIT>');b=s.index('// </LF-FIT>')
+  body='// <LF-FIT> generated by tools/fit_live.py from tools/live_combat_data.json; do not edit by hand\nconst LF='+js(LF)+';\n'
+  open(JS,'w').write(s[:a]+body+s[b:]);print('wrote LF into',JS)
+if __name__=='__main__':
+  if sys.argv[1]=='assemble':assemble(sys.argv[2])
+  else:fit()

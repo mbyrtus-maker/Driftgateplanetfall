@@ -25,7 +25,7 @@
 const IND={trade:true,need:0,cool:0,start:4,cap:6,max:18,arrive:[1200,2400],stake:1500,reserve:400,hop:45,pass:60,back:300,boardAge:480,minProfit:60,minPurse:300,
   mineT:{skiff:3,prospector:5,dredger:7},fill:.9,
   line:{fighter:['interceptor','striker','heavy'],miner:['skiff','prospector','dredger'],hauler:['courier','freighter','bulker']},
-  slots:{hauler:[['cargo']],miner:[['mlaser']],fighter:[['laser','gun']]},sys:{hauler:['cargo','engine','armor','shield'],miner:['drill','cargo','armor','shield'],fighter:['weapon','shield','armor','engine']},buys:3,risk:{brood:.06,den:.05,near:.015}};
+  slots:{hauler:[['cargo']],miner:[['mlaser']],fighter:[['laser','gun']]},sys:{hauler:['cargo','engine','armor','shield'],miner:['drill','cargo','armor','shield'],fighter:['weapon','shield','armor','engine']},buys:3};
 const IND_GOODS=['fe','cu','ir','xc','au','nu','plate','wire','coil','lattice','core','missile','drone'];
 const IND_FIRST=['Mara','Tobin','Ilse','Corvin','Neve','Bastian','Yara','Dorran','Petra','Halvard','Isolde','Rhett','Sunniva','Cato','Liesel','Emeric','Ondine','Ferris','Greta','Joss','Anouk','Silas','Thea','Wolf'];
 const IND_LAST=['Venn','Okafor','Brask','Lindqvist','Moreau','Kade','Szabo','Ferreira','Thorne','Abara','Kowal','Hesketh','Duval','Rourke','Vasquez','Ingram','Nakai','Sorel','Petrakis','Wyle'];
@@ -54,7 +54,7 @@ function indFly(e,I){const T=indGrades(I);if(T){e.st=shipStats(e.fac,e.cls,T);e.
 // a market an independent may use: the freeports always; a power's station unless the power counts it hostile
 function indMarketOK(I,R){if(!R)return false;if(R.owner==='neutral')return R.kind==='free';if(!FAC_IDS.includes(R.owner))return false;if(ptHas(I,'Smuggler'))return false;return(I.stand[R.owner]||0)>STAND.dock}
 // how dangerous a system is to fly through out of sight (Brood space, pirate dens, and next to them)
-function indDanger(sid){if(broodHeld(sid))return IND.risk.brood;if(DEF[sid]&&DEF[sid].kind==='den')return IND.risk.den;if((NEIGH[sid]||[]).some(n=>broodHeld(n)||(DEF[n]&&DEF[n].kind==='den')))return IND.risk.near;return 0}
+function indDanger(sid){return lfIndLoss(sid)}   // what independents fear on a route: the share measured live crossing that kind of system
 // a path: the shortest, or one that keeps out of danger (Safe Routes, Convoy Only), or a different one from last time (Route Changer)
 function indPath(I,a,b){if(a===b)return[a];const avoid=ptHas(I,'Safe Routes')||ptHas(I,'Convoy Only')||ptHas(I,'Edge Walker'),alt=ptHas(I,'Route Changer');
   if(avoid||alt){const cost=s=>1+(avoid?indDanger(s)*60:0)+(alt&&I.lastPath&&I.lastPath.includes(s)&&s!==a&&s!==b?2:0);const dist={[a]:0},prev={},open=[a];
@@ -157,7 +157,7 @@ function indTick(){if(!indOn()||!S.econ)return;indAll();const pass=S.T>=(S.ind.p
     if(S.T<r.next)continue;if(r.leg>=r.path.length-1){indArrive(I);continue}
     r.leg++;I.sector=r.path[r.leg];r.next=S.T+IND.hop*ptHopK(I);
     if(WORLDS[I.sector]){inW(WORLDS[I.sector],()=>indSpawn(I,true));continue}
-    const d=indDanger(I.sector)*ptRiskK(I);if(d>0&&Math.random()<d)indDownOff(I)}}
+    const d=lfIndLoss(I.sector);if(d>0&&Math.random()<d)indDownOff(I)}}   // the share measured live crossing this kind of system (04b_livefit.js)
 // fitted parts wear out as the fleets' and crews' do, falling as debris where the ship is
 function indWear(I){const s=S.sectors[I.sector];for(const id of Object.keys(I.kit||{})){let n=I.kit[id];while(n-->0)if(Math.random()<CE.wear*IND.pass/3600){inv.take(I.kit,id,1);if(s)toDebris(s,{[id]:1});else inv.addAll(indStore(I),{[id]:1})}}}
 // at the end of a route

@@ -301,13 +301,14 @@ function sortieTick(){for(const ev of S.events){if(ev.type!=='sortie'||ev.stage=
         for(const c of ev.craft){const ld=carKit(c),got={};for(const k in ld){const m=Math.min(ld[k],ev.force[k]||0);if(m>0)got[k]=inv.take(ev.force,k,m)}const sg=ev.tgt==='st'&&!isBmb(c),e=makeNPC(sg?'strike':'raider',sd,c,factionTier(sd),got,'ev:'+ev.id);if(sg)e.ai.siege=1;e.fac=sd;e.sortieEv=ev.id;e.x=g.x*.93+rnd(-80,80);e.y=g.y*.93+rnd(-40,40);e.z=g.z*.93+rnd(-80,80);if(TE&&TE.type==='ship')e.ai.tgt=TE;fxWarp(e,sideCol(sd));W.ents.push(e)}})}}
     if(w&&ev.spawned){if(!BAL2.on)sortieLiveHit(ev,w,sd)}
     else{if(ev.spawned)ev.spawned=0;   // the system closed: the craft's kits are back in ev.force; survivors are what's left in ev.craft
-      const pw=ev.craft.reduce((a,c)=>a+crPow(c),0)*(t&&fOwn(t)||BAL2.on?1:WING_K),k=strikeK(pw),Rs=S.stations[ev.to],caps=frigatesIn(ev.to).filter(o=>hostE(sd,o));
-      if(ev.tgt==='st'&&Rs&&hostileStationAt(ev.to,sd)){distressCall(ev.to,Rs.name,Rs.owner,sd);offReboot(Rs);if(Rs.shield>0){const d=Math.min(Rs.shield,700*k);Rs.shield-=d;ev.dmg+=d}else{const d=rnd(320,420)*k;Rs.hull-=d;ev.dmg+=d;wkAbstractHit(ev.to,sd,.3)}
-        if(Rs.hull<=0){if(Rs.kind==='depot'){if(Rs.owner!=='brood'&&sd!=='brood'&&ev.mode!=='raze'){const g=garrison(Rs);if(capLoads(ev.to,sd)>=g){useLoads(ev.to,sd,g,Rs);captureDepot(ev.to,sd)}else Rs.hull=1}else razeStation(ev.to,sd)}else if(Rs.kind==='free')razeStation(ev.to,'brood');else Rs.hull=1}}
-      else if(ev.tgt!=='st'){const o=caps.find(x=>'c'+x.id===ev.tgt);if(o){const d=pw*rnd(40,70);o.hull-=d;ev.dmg+=d;if(o.hull<=0)killFrigateToken(o,`by ${t?t.name+"'s":'a carrier'} strike`)}}
-      // the defences answer: station guns, hostile capitals' turrets and the local patrols
-      const pl=.008+(Rs&&hostileStationAt(ev.to,sd)?(Rs.kind==='core'?(BAL2.on?DEPOT_PL[3]*(1+.2*(devOf(Rs).def||0)):.03):Rs.kind==='hive'?.025:Rs.kind==='depot'&&BAL2.on?(stLvHit(Rs),DEPOT_PL[stLvRef(Rs)-1]):.012):0)+.02*caps.length;
-      for(let i=ev.craft.length-1;i>=0;i--)if(Math.random()<pl){const c=ev.craft.splice(i,1)[0],ld=carKit(c),got={};for(const kk in ld){const m=Math.min(ld[kk],ev.force[kk]||0);if(m>0)got[kk]=inv.take(ev.force,kk,m)}toDebris(S.sectors[ev.to],got);ev.lost++}}
+      // out of sight, by the live fit (04b_livefit.js): each craft hits the station at the measured per-craft rate and is shot
+      // down at the measured rate; against a capital ship the strike is one battle, fought when it arrives
+      const Rs=S.stations[ev.to],lose=i=>{const c=ev.craft.splice(i,1)[0],ld=carKit(c),got={};for(const kk in ld){const m=Math.min(ld[kk],ev.force[kk]||0);if(m>0)got[kk]=inv.take(ev.force,kk,m)}toDebris(S.sectors[ev.to],got);ev.lost++};
+      if(ev.tgt==='st'&&Rs&&hostileStationAt(ev.to,sd)){distressCall(ev.to,Rs.name,Rs.owner,sd);const sk=lfStKey(Rs),d=(LF.sor[sk]||0)*ev.craft.length*Rs.hMax*10;Rs.shield=0;Rs.hull-=d;ev.dmg+=d;
+        if(Rs.hull<=0){if(Rs.kind==='depot'){if(Rs.owner!=='brood'&&sd!=='brood'&&ev.mode!=='raze'){const g=garrison(Rs);if(capLoads(ev.to,sd)>=g){useLoads(ev.to,sd,g,Rs);captureDepot(ev.to,sd)}else Rs.hull=1}else razeStation(ev.to,sd)}else if(Rs.kind==='free')razeStation(ev.to,'brood');else Rs.hull=1}
+        const pl=(LF.wing[sk]||0)*10;for(let i=ev.craft.length-1;i>=0;i--)if(Math.random()<pl)lose(i)}
+      else if(ev.tgt!=='st'&&!ev.lfDone){const o=frigatesIn(ev.to).find(x=>'c'+x.id===ev.tgt&&hostE(sd,x)&&!x.live);if(o){ev.lfDone=1;const h0=o.hull,B=lfCapFight(ev.craft.map(c=>({side:sd,cls:c,tier:factionTier(sd)})),[o],null,S.sectors[ev.to]);if(ev.force.torpedo)toDebris(S.sectors[ev.to],{torpedo:inv.take(ev.force,'torpedo',ev.force.torpedo)});ev.dmg+=Math.max(0,h0-o.hull);
+          for(let i=ev.craft.length-1;i>=0;i--)if(Math.random()<B.lossA)lose(i);if(o.hull<=0)killFrigateToken(o,`by ${t?t.name+"'s":'a carrier'} strike`)}}}
     sortieReport(ev,t);
     const broken=BAL2.on?ev.craft.length<=(ev.n0||1)*BAL2.brk:ev.craft.length*2<=(ev.n0||1);
     if(S.T>=ev.until||!sortieTgtLive(ev)||!t||broken){if(w&&ev.spawned)inW(w,()=>{for(const e of W.ents.slice())if(e.sortieEv===ev.id&&e.alive){fxWarp(e,sideCol(e.side));despawn(e)}});ev.spawned=0;ev.stage='back';ev.until=S.T+SORTIE.back;

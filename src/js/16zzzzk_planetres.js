@@ -116,8 +116,9 @@ function prAiTick(f){const st=S.econ.stock[f];if(!st)return;const P=prAiPlanets(
     if(t.side!=='player'&&(S.player.sector===t.rbuild.sid||covered(t.rbuild.sid)))feed(`${sideName(t.side)} set up a rig on ${PLANETS[t.rbuild.sid].name}: ${prWhat(s)}.`,'info');return}}}catch(e){console.error(e)}return o.apply(this,arguments)}}
 function prMakeRig(owner,sid,s){const R={id:S.rigN=(S.rigN||1)+1,owner,sid,i:s.i,kit:{rigkit:1},silo:{},t:S.T,st:'running'};s.rig=R.id;s.kn[owner]=1;(S.rigs=S.rigs||[]).push(R);return R}
 function prKill(R,why){const s=prSiteOf(R),sec=S.sectors[R.sid];if(s)s.rig=null;if(sec){toDebris(sec,R.kit||{});toDebris(sec,R.silo||{})}R.kit={};R.silo={};S.rigs=S.rigs.filter(x=>x!==R);if(S.player.docked==='rig'&&S.player.rigId===R.id)S.player.rigId=null}
-// the Unbound raid player rigs nobody is watching (the powers' rigs keep guards, abstractly)
-function prRaids(){for(const R of S.rigs||[]){if(R.owner!=='player'||Math.random()>PR.raidP||invMass(R.silo)<40)continue;if(R.owner==='player'?S.player.sector===R.sid:covOf(R.owner,true).has(R.sid))continue;
+// the Unbound raid player rigs nobody is watching: only an Unbound party actually waiting in that system (a rig has no guns,
+// so there is no fight to decide; the powers' rigs keep guards)
+function prRaids(){for(const R of S.rigs||[]){if(R.owner!=='player'||Math.random()>PR.raidP||invMass(R.silo)<40)continue;if(!(S.raids||[]).some(r=>r.side==='pirate'&&r.sector===R.sid&&!r.live&&r.state==='wait'))continue;if(R.owner==='player'?S.player.sector===R.sid:covOf(R.owner,true).has(R.sid))continue;
   const got=raidGrab(R.silo,120,.5);if(!Object.keys(got).length)continue;pirLootTo(got,R.sid);if(R.owner==='player')feed(`☠ The Unbound raided your rig on ${PLANETS[R.sid].name}: ${invMass(got)} t taken from the silo.`,'bad')}}
 {const o=strategicTick;strategicTick=function(){const r=o.apply(this,arguments);try{if(!NET.cl&&S&&S.gasV){prInit();for(const R of(S.rigs||[]).slice())prRigWork(R);for(const R of(S.rigs||[]).slice())if(FAC_IDS.includes(R.owner))prAiLogistics(R);
   for(const f of FAC_IDS)prAiTick(f);prSettle();prRaids()}}catch(e){console.error(e)}return r}}
