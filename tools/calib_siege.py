@@ -17,7 +17,7 @@ SETUP=r"""(()=>{running=false;exitSector();for(let i=0;i<360;i++){S.T+=10;strate
  window.SG_OUT=function(att,t){if(t.target){const o=S.outposts[t.target];return o.owner===att?1:0}const R=S.stations[t.st];if(!R)return 1;if(R.owner===att)return 1;
    return(R.hull<=1||(W&&W.stationEnt&&W.stationEnt.offline>W.t))?1:0};
  window.SG_PREP=function(t,opt){if(!opt)return;
-   if(t.target){const o=S.outposts[t.target];if(!o)return;if(opt.lvl){o.level=opt.lvl;const s2=oStats(o);o.hull=s2.hMax;o.shield=s2.sMax}
+   if(t.target){const o=S.outposts[t.target];if(!o)return;if(opt.asBrood){o.owner='brood';o.shield=0;t.owner='brood'}if(opt.lvl){o.level=opt.lvl;const s2=oStats(o);o.hull=s2.hMax;o.shield=s2.sMax}
      if(opt.gar!=null){const key='O.'+t.target,f=o.owner,tier=factionTier(f)||2,n=opt.gar==='full'?1+(o.level||1):opt.gar;S.gar=S.gar||{};const ro=S.gar[key]={f,sid:o.sector,m:[],t:S.T+1e6,nid:1};for(let i=0;i<n;i++)ro.m.push({id:ro.nid++,c:'striker',t:tier,load:loadout('patrol',tier,'striker'),live:false,next:0})}
      S.frigates=(S.frigates||[]).filter(x=>x.sector!==o.sector);return}
    if(!t.st)return;const R=S.stations[t.st];if(!R||(R.kind!=='depot'&&R.kind!=='core'))return;const f=R.owner,tier=factionTier(f)||2,d=devOf(R);

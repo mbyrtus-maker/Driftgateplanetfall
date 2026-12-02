@@ -21,6 +21,7 @@ def parse_cap_units(side,units):
 def bd(D):
   # a depot whose docked garrison is the Brood's is a Brood depot (bdepot)
   if D and D[0].get('st')=='depot' and any(u.get('side')=='brood' for u in D[1:]):D=[dict(D[0],st='bdepot')]+D[1:]
+  if D and D[0].get('st')=='outpost' and any(u.get('side')=='brood' for u in D[1:]):D=[dict(D[0],st='boutpost')]+D[1:]
   return D
 def assemble(d):
   out={'fights':[],'caps':[],'sieges':[],'danger':[],'note':'means of live fights (worldUpdate), 30 Nov 2026; see the combat design doc'}
@@ -68,15 +69,15 @@ def mul(LF,u,Y):
     return c if (c is not None and any('st' in y for y in Y)) else 1
   w=m=0
   for y in Y:
-    v=math.sqrt(val(LF,y));k=kind(y);w+=v;m+=v*(LF['h'].get(u['cls'],1) if k=='s' else LF['cf'].get(u['cls'],1) if k=='c' else LF['vs'].get(u['side']+'>'+y['side'],1))
+    v=math.sqrt(val(LF,y));k=kind(y);w+=v;m+=v*(LF['h'].get(u['cls'],1)*LF.get('hs',{}).get(u['side'],1) if k=='s' else LF['cf'].get(u['cls'],1) if k=='c' else LF['vs'].get(u['side']+'>'+y['side'],1))
   return m/w if w else 1
 def E(LF,X,Y):return sum(math.sqrt(max(0,val(LF,u)*mul(LF,u,Y))) for u in X)
 def N(LF,X):return sum(math.sqrt(val(LF,u)) if ('st' in u or 'cap' in u) else 1 for u in X)
-def P(LF,EA,EB,n):
+def P(LF,EA,EB,n,k=1):
   if EA<=0 and EB<=0:return .5
   if EB<=0:return 1.
   if EA<=0:return 0.
-  z=LF['b0']*max(1,n)**LF['g']*math.log(EA/EB);z=max(-30,min(30,z));return 1/(1+math.exp(-z))
+  z=k*LF['b0']*max(1,n)**LF['g']*math.log(EA/EB);z=max(-30,min(30,z));return 1/(1+math.exp(-z))
 def Lw(LF,Ew,El,Nw):r=min(.999,El/max(1e-9,Ew));return min(.95,LF['a']*(1-math.sqrt(1-r*r))+LF['c']/max(1,Nw))
 def odds(LF,A,B):
   EA=E(LF,A,B);EB=E(LF,B,A);n=N(LF,A)+N(LF,B);cp=any('cap' in u for u in A+B)
@@ -88,7 +89,7 @@ def odds(LF,A,B):
       return val(LF,u)
     a=sum(lv(u)*mul(LF,u,B) for u in A);b=sum(lv(u)*mul(LF,u,A) for u in B)
     p=1. if b<=0 else 0. if a<=0 else 1/(1+math.exp(-max(-30,min(30,LF.get('bc',1)*math.log(a/b)))))
-  else:p=P(LF,EA,EB,n)
+  else:p=P(LF,EA,EB,n,LF.get('ss',1) if any('st' in u for u in A+B) else 1)
   return p,p*Lw(LF,EA,EB,N(LF,A))+(1-p)*LF['ll'],(1-p)*Lw(LF,EB,EA,N(LF,B))+p*LF['ll']
 def kl(obs,pred,n):   # binomial deviance (half): n x KL(observed share || model share), 0 log 0 = 0
   o=min(max(obs,0.),1.);p=min(max(pred,1e-9),1-1e-9);return n*((o*math.log(o/p) if o>0 else 0)+((1-o)*math.log((1-o)/(1-p)) if o<1 else 0))
@@ -137,14 +138,14 @@ def fit_stations(D,LF):
   # fighters, 1 Dec 2026) fits the station's own level; older rows go by the level the harness reported
   keys=[]
   for r in rows:
-    if r.get('D'):u=r['D'][0];keys.append((u['st'],(u.get('lvl') or 1) if u['st'] in ('outpost','depot','bdepot') else None));continue
+    if r.get('D'):u=r['D'][0];keys.append((u['st'],(u.get('lvl') or 1) if u['st'] in ('outpost','depot','bdepot','boutpost') else None));continue
     k=r['kind']
     if k in ('outpost','depot'):
       for lv in (r['lvl'] or [1]):keys.append((k,lv or 1))
     else:keys.append((k,None))
   keys=sorted(set(keys),key=str);hc=['bomber']
   def put(x):
-    L=json.loads(json.dumps(LF));L['st'].setdefault('bdepot',[0,16,16,16,16])
+    L=json.loads(json.dumps(LF));L['st'].setdefault('bdepot',[0,16,16,16,16]);L['st'].setdefault('boutpost',[0,1,1,1,1,1])
     for i,(k,lv) in enumerate(keys):
       v=ex(x[i])
       if lv is None:L['st'][k]=v
@@ -152,6 +153,10 @@ def fit_stations(D,LF):
         arr=L['st'][k];arr[lv]=v
     L['h']['bomber']=ex(x[len(keys)]);L['h']['gunboat']=L['h']['bomber']
     for c in ('striker','interceptor','heavy'):L['h'][c]=ex(x[len(keys)+1])
+    # a side's worth against stations, apart from its worth in a dogfight (live, 1 Dec 2026: shieldless Brood fighters with
+    # regrowing hulls hold up under station guns far better than their dogfight value says)
+    L['hs']={'brood':ex(x[len(keys)+2]),'pirate':ex(x[len(keys)+3])}
+    L['ss']=ex(x[len(keys)+4])
     return L
   def dfn(r):
     if r.get('D'):return r['D']
@@ -165,14 +170,18 @@ def fit_stations(D,LF):
     return s
   x0=[]
   for k,lv in keys:
-    v=LF['st'].get(k,[0,16,16,16,16]);x0.append(math.log(v[lv] if lv is not None else v))
-  x0+=[0.,0.];r=minimize(obj,np.array(x0),method='Nelder-Mead',options={'maxiter':40000,'maxfev':40000,'adaptive':True})
+    v=LF['st'].get(k,[0,16,16,16,16,16]);x0.append(math.log(v[lv] if lv is not None else v))
+  r=None
+  for s0 in (0.,.7,1.4):   # the siege steepness from several starts (Nelder-Mead stalls near 1)
+    q=minimize(obj,np.array(x0+[0.,0.,0.,0.,s0]),method='Nelder-Mead',options={'maxiter':60000,'maxfev':60000,'adaptive':True})
+    q=minimize(obj,q.x,method='Nelder-Mead',options={'maxiter':60000,'maxfev':60000,'adaptive':True})
+    if r is None or q.fun<r.fun:r=q
   L=put(r.x)
   # levels never measured live take the nearest measured level's value (no evidence that they differ); a forward depot
   # was never measured: it takes a level-1 depot's
   meas={(k,lv) for k,lv in keys}
-  L['st'].setdefault('bdepot',[0,16,16,16,16])
-  for k,top in (('outpost',5),('depot',4),('bdepot',3)):
+  L['st'].setdefault('bdepot',[0,16,16,16,16]);L['st'].setdefault('boutpost',[0,1,1,1,1,1])
+  for k,top in (('outpost',5),('depot',4),('bdepot',3),('boutpost',5)):
     got=[lv for kk,lv in meas if kk==k]
     miss=[lv for lv in range(1,top+1) if lv not in got]
     if miss:print('WARNING: no live fighter data for %s levels %s (must be measured, not guessed)'%(k,miss))
@@ -207,7 +216,7 @@ def fit_stc(D,LF):
   # measured live, 1 Dec 2026)
   def skey(r):
     u=r['D'][0] if r.get('D') else {'st':r['kind'],'lvl':((r['lvl'] or [1])[0] or 1)}
-    return (u['st'],(u.get('lvl') or 1)) if u['st'] in ('depot','bdepot','outpost') else (u['st'],None)
+    return (u['st'],(u.get('lvl') or 1)) if u['st'] in ('depot','bdepot','outpost','boutpost') else (u['st'],None)
   kinds=sorted({skey(r) for r in rows},key=str)
   if not kinds:return LF
   def dfn(r):
@@ -232,12 +241,12 @@ def fit_stc(D,LF):
   L=put(r.x)
   # a level that can't exist (a Brood depot tops out at 3, a depot at 4) keeps a zero; any level that can exist and was not
   # measured is reported, not guessed
-  for k,top in (('depot',4),('bdepot',3),('outpost',5)):
+  for k,top in (('depot',4),('bdepot',3),('outpost',5),('boutpost',5)):
     v=L['stc'].get(k)
     if isinstance(v,list):
       miss=[lv for lv in range(1,top+1) if not v[lv]]
       if miss:print('WARNING: no live capital-ship data for %s levels %s'%(k,miss))
-  print('stations v capitals: objective %.1f over %d rows'%(r.fun,len(rows)),{k:round(v,2) for k,v in L['stc'].items()},{k:round(v,2) for k,v in L['ch'].items()});return L
+  print('stations v capitals: objective %.1f over %d rows'%(r.fun,len(rows)),{k:([round(x,2) for x in v] if isinstance(v,list) else round(v,2)) for k,v in L['stc'].items()},{k:round(v,2) for k,v in L['ch'].items()});return L
 def capkey(u):return 'brood' if u['side']=='brood' and u['cap']=='carrier' else u['cap']
 def fit_rates(D,LF):
   L=json.loads(json.dumps(LF));acc={}
