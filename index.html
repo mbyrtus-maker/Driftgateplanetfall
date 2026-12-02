@@ -25498,6 +25498,14 @@ function brNoShSt(R){if(!R||R.owner!=='brood'||!(R.sMax>0)||!BAL3.brNoSh)return;
 
 // richer natural fields (03_economy.js ORE_K), applied once per galaxy before the first strategic tick
 {const o=strategicTick;strategicTick=function(){try{oreRichSweep()}catch(e){}return o.apply(this,arguments)}}
+// ---- economic perks (user, 2 Dec 2026): each power has an economic difference as well as its combat trait. Halcyon has its
+// Trade Charter (freeport prospectors and bulk buying, 04_strategy.js); Varkesh mines; Ostrova researches.
+//   Deep Drills (Varkesh): its stations, depots and outposts mine ECO.drill faster.
+//   Patient Research (Ostrova): from ECO.resT seconds it works one part grade beyond what its forges give (still capped at 3).
+const ECO={on:true,drill:1.2,resT:5400};
+{const o=mrWork;mrWork=function(key){const w=o.apply(this,arguments);if(!ECO.on||!w)return w;try{const st=mrSite(key);if(st&&st.owner==='varkesh')return w*ECO.drill}catch(e){}return w}}
+{const o=factionTier;factionTier=function(f){const t=o.apply(this,arguments);if(ECO.on&&f==='ostrova'&&S&&S.T>=ECO.resT)return Math.min(3,t+1);return t}}
+try{FACTIONS.varkesh.traitText+=' · Deep Drills: its stations, depots and outposts mine 20% faster';FACTIONS.ostrova.traitText+=' · Patient Research: from 90 minutes it works one part grade beyond its forges'}catch(e){}
 
 //@src 16zzzzzzzzzz_unblairs.js
 // ============================================================ the Unbound's forward lairs (1 Dec 2026)
