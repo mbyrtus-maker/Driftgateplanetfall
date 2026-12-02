@@ -4789,3 +4789,17 @@ The user: "On planets. Add a 'Hotel room' choice when docked on a planet dock. I
 - **The bed:** E lies down. In a single-player galaxy the clock runs 4 times faster (`step()` is run four times a frame, so the strategy, the events and every live world stay in step, nothing is skipped). Heat cools 3 times faster per game second: customs heat (`SM.cool`) and the Unbound's (`UNB_HEAT.cool`).
 - **Saves and multiplayer:** you stay docked (`'col'`) throughout and nothing of the room is in `S` or `W`, so the world runs as at any dock and a save made in the room loads at the dock. Multiplayer: the room is local to the screen; guests can't dock at colonies, so only the host can take one, and the bed's clock does not run fast in a shared galaxy (its heat bonus still applies).
 - **Not done:** no touch or controller walking (keyboard and mouse only); no story objective yet in The Silent Gates.
+
+### 2 Dec 2026: Brood back near 20%; economy and perks
+- Unbound toll target: 2% of convoys (user; was 20%). Any frontier world, a power's home frontier included, is fair game for
+  Unbound raids; only the powers' cores and the hive stay off limits (PIR_OK0).
+- Brood on its biomass economy (16zzzzzzzzzzzzz_biomass.js): depletion, colony grazing, a biomass build clock, a 5000 t store
+  with rot; upkeep 4.5 t a system as a steady tax (starvation dropped as a goal: at 0 upkeep the Brood won 59%, at 35 it won 0%).
+- Containment: Brood check at 7, Containment Accord at 8 (off below 6). 100 galaxies: Brood 18%, Halcyon 33%, Ostrova 25%,
+  Varkesh 20%.
+- Reseed 50/50: half a wreck's raw ore stays where it fell, half heads for the nearest capital (not the hive) and reseeds
+  outward. Ore fields: copper 1.5x, iridium, iron and xenocrystal 1.2x (natural rock, applied once).
+- Economic perks: Varkesh Deep Drills (its mining sites +20%), Ostrova Patient Research (one grade beyond its forges from 90
+  min); Halcyon keeps its Trade Charter. Player-faction economic perks agreed (to build): Lean Workshops (all fabrication 10%
+  less ore), Salvage Rights, Convoy Guild, Colonial Charter, Market Makers, Shipwright Guild, Gas Harvesters, Crew Academy;
+  one pick, permanent, chosen with the brand trait.
