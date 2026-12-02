@@ -189,7 +189,7 @@ function factionIndustry(f){
   else{craftAbstract(st,'lattice',1,8);if(S.T>200)craftAbstract(st,'core',1,2)}
   if(S.T>150){craftAbstract(st,'keel',1,8)}craftAbstract(st,'frame',1,f==='brood'?5:6);
   // while saving for a shipyard or carrier, skip the luxuries that eat coil, wire and iridium
-  if(f!=='brood')specStock(f,st,need);craftAbstract(st,'missile',2,need||war?24:40);   /* (user, 1 Dec 2026) 24 while saving for a capital or at war (was 8: one strike's worth) */craftAbstract(st,'torpedo',war?2:1,war?(need?14:36):need?4:14);if(f!=='brood'&&!need&&!war){craftAbstract(st,'drone',2,30);craftAbstract(st,'swarm',1,8);craftAbstract(st,'tune',1,10)}
+  if(f!=='brood')specStock(f,st,need);craftAbstract(st,'missile',2,need||war?24:40);   /* (user, 1 Dec 2026) 24 while saving for a capital or at war (was 8: one strike's worth) */craftAbstract(st,'torpedo',war?3:2,war?60:40);   /* (user, 2 Dec 2026) 40, 60 at war, no cut while saving (was 14, or 4 while saving: with a project nearly always pending, a power kept 4 torpedoes and couldn't field a strike) */if(f!=='brood'&&!need&&!war){craftAbstract(st,'drone',2,30);craftAbstract(st,'swarm',1,8);craftAbstract(st,'tune',1,10)}
   if(invValue(fl)<400+250*forgesOwned(f)){for(const[k,n,res]of[['plate',3,need?60:30],['wire',2,need?40:30],['coil',1,need?20:10],['lattice',1,need?12:2],['missile',1,6],['torpedo',1,4]])if((st[k]||0)>res)inv.add(fl,k,inv.take(st,k,n))}
 }
 // the Unbound salvage the debris that drifts into the Wrack (Hollow Verge, once the Relay's system, is an ordinary hub now)
@@ -288,12 +288,12 @@ const force={};takeFrom(EC,[st]);inv.addAll(force,EC);S.events.push({id:S.nextId
       if(!capSiegeAt(sid,t)){}else if(isCar(t)){carStrikeOff(t,sid)}else if(!WORLDS[sid]&&sid===own){
         Rs.shield=0;Rs.hull-=lfRate('hit',tk,sk)*Rs.hMax*DT;
         if(Rs.hull<=0){if(Rs.kind==='depot'){if(Rs.owner!=='brood'&&t.side!=='brood'){const g=garrison(Rs),n=capLoads(sid,t.side);if(n>=g){useLoads(sid,t.side,g,Rs);captureDepot(sid,t.side)}else if(n>0||fOwn(t))Rs.hull=1;else razeStation(sid,t.side)}else razeStation(sid,t.side)}else if(Rs.kind==='free')razeStation(sid,'brood');else Rs.hull=1}}}
-    if(isCar(t)&&hit>0&&(t.wing||[]).length){const lw=(sid===own&&Rs&&hostileStationAt(sid,t.side)?LF.wing[lfStKey(Rs)]:LF.wing.duel)||0;for(let i=t.wing.length-1;i>=0;i--)if(Math.random()<lw*DT)wingLose(t,S.sectors[own])}
+    if(isCar(t)&&hit>0&&(t.wing||[]).length){const lw=(sid===own&&Rs&&hostileStationAt(sid,t.side)?LF.wing[tk+'>'+lfStKey(Rs)]:LF.wing[tk+'>duel'])||0;for(let i=t.wing.length-1;i>=0;i--)if(Math.random()<lw*DT)wingLose(t,S.sectors[own])}
     if(hit){t.fightT=S.T;t.hull-=hit;if(t.hull<=0)killFrigateToken(t,'in battle')}else t.hull=Math.min(hM,t.hull+hM*.03)}
   // outposts: a capital carrying an assault load breaks a hostile outpost's guns at the measured rate, then lands its assault
   for(const t of S.frigates.slice()){const own=t.side==='player'?'player':t.side;if(t.live||t.hull<=0||!(aAvail(t)>0)||frigatesIn(t.sector).some(o=>hostE(t.side,o))){t.hold=0;continue}
     const oid=OUT_BY_SECTOR[t.sector],o=oid&&S.outposts[oid];if(!o||!o.owner||WORLDS[t.sector]||!(fOwn(t)?hostile(t.side,o.owner):fightsAt(t.side,o.owner))||(own==='player'&&!!S.player.sworn&&o.owner===S.player.sworn)||outLockBars(t.sector,own)){t.hold=0;continue}
-    const os=oStats(o),tk=lfCapKey(t);if(o.hull==null)o.hull=os.hMax;o.shield=0;o.hull-=lfRate('hit',tk,'outpost')*os.hMax*DT;t.hull-=lfRate('gun','outpost',tk)*capHullMax(t)*DT;t.fightT=S.T;
+    const os=oStats(o),tk=lfCapKey(t);if(o.hull==null)o.hull=os.hMax;o.shield=0;const ok=lfOutKey(o);o.hull-=lfRate('hit',tk,ok)*os.hMax*DT;t.hull-=lfRate('gun',ok,tk)*capHullMax(t)*DT;t.fightT=S.T;
     if(t.hull<=0){killFrigateToken(t,`by the guns of ${o.name}`);continue}
     if(o.hull<=0){aSend(t,t.sector,ASSAULT.outLoss);o.hull=os.hMax*.3;capture(o,own)}}
 }

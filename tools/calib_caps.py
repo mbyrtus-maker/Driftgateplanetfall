@@ -28,12 +28,13 @@ SETUP=r"""(()=>{running=false;exitSector();
   const sx=(seed%2)?-1:1;for(const [key,s] of [['A',-1],['B',1]]){let i=0;for(const e of grp[key]){if(e.mom)continue;e.x=1500*s*sx;e.y=(i++-grp[key].length/2)*150;e.z=9000;for(const f of e.flights||[]){f.x=e.x+80;f.y=e.y;f.z=e.z+80}}}
   const val=e=>(e.tok?8:1)*(e.st&&e.st.hull?1:0);const hp=e=>Math.max(0,e.hull)/Math.max(1,e.st.hull);
   const fighting=L=>L.filter(e=>e.alive&&e.hull>0&&!e.merchant).length,live=L=>L.filter(e=>e.alive&&e.hull>0).length;
+  const wn=L=>L.filter(e=>e.tok).reduce((a,e)=>a+(e.flights||[]).filter(f=>f.alive&&f.hull>0).length,0),wA0=wn(grp.A),wB0=wn(grp.B);   /* a carrier's wing (2 Dec 2026: duel wing losses measured live) */
   const dt=1/30;let x=0;while(x<maxT){W.popT=1e9;W.ents=W.ents.filter(e=>e.type==='gate'||keep.has(e)||!(e.npc||e.type==='ship'));worldUpdate(dt);x+=dt;
     const a=live(grp.A),b=live(grp.B);if(!a||!b)break;if(!fighting(grp.A)&&!fighting(grp.B))break}
   const sum=(L,f)=>L.reduce((s,e)=>s+f(e),0);
   const r={t:Math.round(x)};for(const k of['A','B']){const L=grp[k],caps=L.filter(e=>e.tok),mer=L.filter(e=>e.merchant),fs=L.filter(e=>!e.tok&&!e.merchant);
     r[k]={capsUp:caps.filter(e=>e.alive&&e.hull>0).length,caps:caps.length,capHull:caps.length?+(sum(caps,hp)/caps.length).toFixed(2):null,
-      fUp:fs.filter(e=>e.alive&&e.hull>0).length,fs:fs.length,merUp:mer.filter(e=>e.alive&&e.hull>0).length,merOut:mer.filter(e=>!e.alive&&e.hull>0).length,mer:mer.length}}
+      fUp:fs.filter(e=>e.alive&&e.hull>0).length,fs:fs.length,merUp:mer.filter(e=>e.alive&&e.hull>0).length,merOut:mer.filter(e=>!e.alive&&e.hull>0).length,mer:mer.length,wing:(k==='A'?wA0:wB0)?wn(L)/(k==='A'?wA0:wB0):null}}
   for(const k in WORLDS)delete WORLDS[k];W=null;return r};
  return sid})()"""
 async def main():

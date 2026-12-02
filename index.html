@@ -2425,7 +2425,7 @@ function factionIndustry(f){
   else{craftAbstract(st,'lattice',1,8);if(S.T>200)craftAbstract(st,'core',1,2)}
   if(S.T>150){craftAbstract(st,'keel',1,8)}craftAbstract(st,'frame',1,f==='brood'?5:6);
   // while saving for a shipyard or carrier, skip the luxuries that eat coil, wire and iridium
-  if(f!=='brood')specStock(f,st,need);craftAbstract(st,'missile',2,need||war?24:40);   /* (user, 1 Dec 2026) 24 while saving for a capital or at war (was 8: one strike's worth) */craftAbstract(st,'torpedo',war?2:1,war?(need?14:36):need?4:14);if(f!=='brood'&&!need&&!war){craftAbstract(st,'drone',2,30);craftAbstract(st,'swarm',1,8);craftAbstract(st,'tune',1,10)}
+  if(f!=='brood')specStock(f,st,need);craftAbstract(st,'missile',2,need||war?24:40);   /* (user, 1 Dec 2026) 24 while saving for a capital or at war (was 8: one strike's worth) */craftAbstract(st,'torpedo',war?3:2,war?60:40);   /* (user, 2 Dec 2026) 40, 60 at war, no cut while saving (was 14, or 4 while saving: with a project nearly always pending, a power kept 4 torpedoes and couldn't field a strike) */if(f!=='brood'&&!need&&!war){craftAbstract(st,'drone',2,30);craftAbstract(st,'swarm',1,8);craftAbstract(st,'tune',1,10)}
   if(invValue(fl)<400+250*forgesOwned(f)){for(const[k,n,res]of[['plate',3,need?60:30],['wire',2,need?40:30],['coil',1,need?20:10],['lattice',1,need?12:2],['missile',1,6],['torpedo',1,4]])if((st[k]||0)>res)inv.add(fl,k,inv.take(st,k,n))}
 }
 // the Unbound salvage the debris that drifts into the Wrack (Hollow Verge, once the Relay's system, is an ordinary hub now)
@@ -3419,8 +3419,8 @@ function campOffensive(f,m,mn){const isSt=!!m.st,Rr=isSt?S.stations[m.st]:null,o
   // scout first, then size by the fitted model (user, 1 Dec 2026): wait for a look (a recon order goes on the board), and
   // drop a target no strike of up to 11 can win; pilots signed on and the reinforcement bonus come on top of the plan
   const cand=isSt?{st:m.st}:{out:m.out};if(!intelFresh(f,m.sector)){intelWant(f,m.sector,cand);m.scoutT=m.scoutT||S.T;return S.T-m.scoutT>INTEL_CAMP.wait?'blind':'scout'}
-  const plan=strikePlan(f,cand,tier,'patrol',srcs,11);if(!plan)return'strong';
-  const n=Math.min(11+bonus,plan.length+bonus);
+  const plan=strikePlan(f,cand,tier,'patrol',srcs,INTEL.campMax);if(!plan)return'strong';
+  const n=Math.min(INTEL.campMax+bonus,plan.length+bonus);
   for(let i=0;i<n;i++){let cl=i<plan.length?plan[i]:pickFighter('patrol'),ld=loadout('patrol',tier,cl);if(!haveIn(ld,srcs)){cl='striker';ld=loadout('patrol',tier,cl)}if(takeFrom(ld,srcs)){inv.addAll(force,ld);cls.push(cl);got++}else break}
   if(got<Math.max(mn||4,plan.length-(m.acc||[]).length)){inv.addAll(campOf(f).res,force);return null}
   if(isSt&&m.boost){const t=inv.take(S.econ.stock[f],'torpedo',6);if(t)inv.add(force,'torpedo',t)}
@@ -25551,7 +25551,7 @@ ULR.perMax=2;ULR.raid=.01;ULR.prowl=.04;
 // neighbours, scouts, capital ships, beacons); the Brood sees its own space and its neighbours, its swarms out on the lanes and
 // its scouts. A completed recon order counts too. planOffensive (04_strategy.js) attacks only on fresh intel and sizes the
 // strike by the live-fitted model (strikeSize).
-const INTEL={fresh:900,req:300,win:.65,maxN:10,orders:2};
+const INTEL={fresh:900,req:300,win:.65,maxN:20,campMax:20,orders:2};   /* maxN, campMax: the largest strike a power plans (was 10, 11): mature depots need 12-15+ ships, so the powers stalled with wire and money unspent (user, 2 Dec 2026) */
 function intelOf(f){S.intel=S.intel||{};return S.intel[f]||(S.intel[f]={})}
 function intelDefence(sid,att){const D=[],R=S.stations[sid],oid=OUT_BY_SECTOR[sid],o=oid&&S.outposts[oid];let owner=null;
   if(R&&R.owner&&R.owner!==att){owner=R.owner;const u=lfStUnit(R);if(u)D.push(u);for(const h of R.hg||[])D.push({side:R.owner,cls:h.cls||'striker',tier:h.tier||factionTier(R.owner)})}
@@ -25597,6 +25597,22 @@ function strikeSize(f,cand,tier,role,srcs,maxN){const plan=strikePlan(f,cand,tie
 // campaign strikes (the powers' doctrine moves) and the Brood's surge go by the same rule (user, 1 Dec 2026): a fresh
 // look first, then the smallest group that wins; a target they can't win is dropped for another
 const INTEL_CAMP={wait:600};
+
+// ---- capitals join strikes (user, 2 Dec 2026: "Strikes should bring capitals"). A power's idle capital ships within
+// INTEL.capHop jumps of the target are counted when a strike is sized, and sent with it when it launches (a call keeps them on
+// it for INTEL.capCall seconds); in the siege the attacker's capitals in the system join the assault as before.
+INTEL.capHop=2;INTEL.capCall=900;
+let INTEL_CAPS=null;
+function intelCapsFor(f,sid){return(S.frigates||[]).filter(t=>t.side===f&&t.hull>0&&!fOwn(t)&&!(t.call&&t.call.until>S.T)&&!t.live&&HOP[t.sector][sid]<=INTEL.capHop&&!(isEsc(t)&&(t.aload||0)<1))}
+{const o=strikePlan;strikePlan=function(f,cand,tier,role,srcs,maxN,minN){if(!FAC_IDS.includes(f))return o.apply(this,arguments);const sid=cand.st||(S.outposts[cand.out]||{}).sector;const C=sid?intelCapsFor(f,sid):[];if(!C.length){INTEL_CAPS=null;return o.apply(this,arguments)}
+  const D=(intelOf(f)[sid]||{}).D||[],isSt=!!cand.st,CU=C.map(lfCapUnit);
+  for(let n=minN||4;n<=maxN;n++){const nb=isSt?Math.floor(n/2):0,plan=[];for(let i=0;i<n;i++)plan.push(i<nb?bmbPick(f,i,role,tier,srcs):pickFighter(role));
+    const A=[...plan.map(c=>({side:f,cls:c,tier})),...CU];const p=D.length?lfOdds(A,D).p:1;if(p>=INTEL.win){INTEL_CAPS={f,sid,ids:C.map(t=>t.id)};return plan}}
+  INTEL_CAPS=null;return null}}
+function intelSendCaps(f,n0){if(!INTEL_CAPS||INTEL_CAPS.f!==f)return;const ev=S.events.slice(n0).find(e=>e.type==='offensive'&&e.att===f);const X=INTEL_CAPS;INTEL_CAPS=null;if(!ev)return;
+  const sid=ev.st||(S.outposts[ev.target]||{}).sector;if(sid!==X.sid)return;let k=0;for(const t of S.frigates||[]){if(!X.ids.includes(t.id))continue;t.dest=sid;t.jumpTo=null;t.call={by:'strike',until:S.T+INTEL.capCall,sid};k++}if(k){ev.caps=k;S.capJoin=(S.capJoin||0)+k}}
+{const o=planOffensive;planOffensive=function(f){const n0=S.events.length;const r=o.apply(this,arguments);try{intelSendCaps(f,n0)}catch(e){console.error(e)}return r}}
+{const o=campOffensive;campOffensive=function(f,m){const n0=S.events.length;const r=o.apply(this,arguments);try{intelSendCaps(f,n0)}catch(e){console.error(e)}return r}}
 
 //@src 16zzzzzzzzzzzz_reseed.js
 // ============================================================ reseeding from the core outward (user, 1 Dec 2026)

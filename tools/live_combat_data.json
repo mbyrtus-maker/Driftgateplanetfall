@@ -19340,6 +19340,732 @@
    "sHull": 0,
    "capHull": null,
    "wingLeft": null
+  },
+  {
+   "name": "power 10 v Brood depot L3",
+   "live_win": 0.944,
+   "live_alive": 0.883,
+   "secs": 30.222,
+   "n": 54,
+   "where": [
+    "ae",
+    "br",
+    "cd",
+    "ld"
+   ],
+   "gar": 3.537,
+   "sHull": 0.005,
+   "capHull": null,
+   "lvl": [
+    3
+   ],
+   "D": [
+    {
+     "st": "bdepot",
+     "lvl": 3
+    },
+    {
+     "side": "brood",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "striker",
+     "tier": 2
+    }
+   ],
+   "wingLeft": null,
+   "se": 0.031,
+   "stop": "fixed",
+   "A": [
+    {
+     "side": "varkesh",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    }
+   ],
+   "kind": "depot"
+  },
+  {
+   "name": "power 14 v Brood depot L3",
+   "live_win": 1,
+   "live_alive": 0.958,
+   "secs": 25.907,
+   "n": 54,
+   "where": [
+    "ae",
+    "br",
+    "cd",
+    "ld"
+   ],
+   "gar": 3.093,
+   "sHull": 0,
+   "capHull": null,
+   "lvl": [
+    3
+   ],
+   "D": [
+    {
+     "st": "bdepot",
+     "lvl": 3
+    },
+    {
+     "side": "brood",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "striker",
+     "tier": 2
+    }
+   ],
+   "wingLeft": null,
+   "se": 0,
+   "stop": "fixed",
+   "A": [
+    {
+     "side": "varkesh",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    }
+   ],
+   "kind": "depot"
+  },
+  {
+   "name": "power 18 v Brood depot L3",
+   "live_win": 1,
+   "live_alive": 0.986,
+   "secs": 23.389,
+   "n": 54,
+   "where": [
+    "ae",
+    "br",
+    "cd",
+    "ld"
+   ],
+   "gar": 3.111,
+   "sHull": 0,
+   "capHull": null,
+   "lvl": [
+    3
+   ],
+   "D": [
+    {
+     "st": "bdepot",
+     "lvl": 3
+    },
+    {
+     "side": "brood",
+     "cls": "striker",
+     "tier": 1
+    },
+    {
+     "side": "brood",
+     "cls": "striker",
+     "tier": 1
+    },
+    {
+     "side": "brood",
+     "cls": "striker",
+     "tier": 1
+    },
+    {
+     "side": "brood",
+     "cls": "striker",
+     "tier": 1
+    }
+   ],
+   "wingLeft": null,
+   "se": 0,
+   "stop": "fixed",
+   "A": [
+    {
+     "side": "varkesh",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    }
+   ],
+   "kind": "depot"
+  },
+  {
+   "name": "power 22 v Brood depot L3",
+   "live_win": 1,
+   "live_alive": 0.985,
+   "secs": 23.556,
+   "n": 54,
+   "where": [
+    "ae",
+    "br",
+    "cd",
+    "ld"
+   ],
+   "gar": 2.741,
+   "sHull": 0,
+   "capHull": null,
+   "lvl": [
+    3
+   ],
+   "D": [
+    {
+     "st": "bdepot",
+     "lvl": 3
+    },
+    {
+     "side": "brood",
+     "cls": "striker",
+     "tier": 1
+    },
+    {
+     "side": "brood",
+     "cls": "striker",
+     "tier": 1
+    },
+    {
+     "side": "brood",
+     "cls": "striker",
+     "tier": 1
+    },
+    {
+     "side": "brood",
+     "cls": "striker",
+     "tier": 1
+    }
+   ],
+   "wingLeft": null,
+   "se": 0,
+   "stop": "fixed",
+   "A": [
+    {
+     "side": "varkesh",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    }
+   ],
+   "kind": "depot"
+  },
+  {
+   "name": "power 10 v Brood depot L2",
+   "live_win": 1,
+   "live_alive": 0.961,
+   "secs": 23.722,
+   "n": 54,
+   "where": [
+    "ae",
+    "br",
+    "cd",
+    "ld"
+   ],
+   "gar": 2.778,
+   "sHull": 0,
+   "capHull": null,
+   "lvl": [
+    2
+   ],
+   "D": [
+    {
+     "st": "bdepot",
+     "lvl": 2
+    },
+    {
+     "side": "brood",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "striker",
+     "tier": 2
+    }
+   ],
+   "wingLeft": null,
+   "se": 0,
+   "stop": "fixed",
+   "A": [
+    {
+     "side": "varkesh",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    }
+   ],
+   "kind": "depot"
+  },
+  {
+   "name": "power 12 v Brood depot L2",
+   "live_win": 1,
+   "live_alive": 0.974,
+   "secs": 23.852,
+   "n": 54,
+   "where": [
+    "ae",
+    "br",
+    "cd",
+    "ld"
+   ],
+   "gar": 2.481,
+   "sHull": 0,
+   "capHull": null,
+   "lvl": [
+    2
+   ],
+   "D": [
+    {
+     "st": "bdepot",
+     "lvl": 2
+    },
+    {
+     "side": "brood",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "striker",
+     "tier": 2
+    }
+   ],
+   "wingLeft": null,
+   "se": 0,
+   "stop": "fixed",
+   "A": [
+    {
+     "side": "varkesh",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    }
+   ],
+   "kind": "depot"
   }
  ],
  "danger": [

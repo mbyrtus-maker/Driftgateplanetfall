@@ -8,7 +8,7 @@
 // neighbours, scouts, capital ships, beacons); the Brood sees its own space and its neighbours, its swarms out on the lanes and
 // its scouts. A completed recon order counts too. planOffensive (04_strategy.js) attacks only on fresh intel and sizes the
 // strike by the live-fitted model (strikeSize).
-const INTEL={fresh:900,req:300,win:.65,maxN:10,orders:2};
+const INTEL={fresh:900,req:300,win:.65,maxN:20,campMax:20,orders:2};   /* maxN, campMax: the largest strike a power plans (was 10, 11): mature depots need 12-15+ ships, so the powers stalled with wire and money unspent (user, 2 Dec 2026) */
 function intelOf(f){S.intel=S.intel||{};return S.intel[f]||(S.intel[f]={})}
 function intelDefence(sid,att){const D=[],R=S.stations[sid],oid=OUT_BY_SECTOR[sid],o=oid&&S.outposts[oid];let owner=null;
   if(R&&R.owner&&R.owner!==att){owner=R.owner;const u=lfStUnit(R);if(u)D.push(u);for(const h of R.hg||[])D.push({side:R.owner,cls:h.cls||'striker',tier:h.tier||factionTier(R.owner)})}
@@ -54,3 +54,19 @@ function strikeSize(f,cand,tier,role,srcs,maxN){const plan=strikePlan(f,cand,tie
 // campaign strikes (the powers' doctrine moves) and the Brood's surge go by the same rule (user, 1 Dec 2026): a fresh
 // look first, then the smallest group that wins; a target they can't win is dropped for another
 const INTEL_CAMP={wait:600};
+
+// ---- capitals join strikes (user, 2 Dec 2026: "Strikes should bring capitals"). A power's idle capital ships within
+// INTEL.capHop jumps of the target are counted when a strike is sized, and sent with it when it launches (a call keeps them on
+// it for INTEL.capCall seconds); in the siege the attacker's capitals in the system join the assault as before.
+INTEL.capHop=2;INTEL.capCall=900;
+let INTEL_CAPS=null;
+function intelCapsFor(f,sid){return(S.frigates||[]).filter(t=>t.side===f&&t.hull>0&&!fOwn(t)&&!(t.call&&t.call.until>S.T)&&!t.live&&HOP[t.sector][sid]<=INTEL.capHop&&!(isEsc(t)&&(t.aload||0)<1))}
+{const o=strikePlan;strikePlan=function(f,cand,tier,role,srcs,maxN,minN){if(!FAC_IDS.includes(f))return o.apply(this,arguments);const sid=cand.st||(S.outposts[cand.out]||{}).sector;const C=sid?intelCapsFor(f,sid):[];if(!C.length){INTEL_CAPS=null;return o.apply(this,arguments)}
+  const D=(intelOf(f)[sid]||{}).D||[],isSt=!!cand.st,CU=C.map(lfCapUnit);
+  for(let n=minN||4;n<=maxN;n++){const nb=isSt?Math.floor(n/2):0,plan=[];for(let i=0;i<n;i++)plan.push(i<nb?bmbPick(f,i,role,tier,srcs):pickFighter(role));
+    const A=[...plan.map(c=>({side:f,cls:c,tier})),...CU];const p=D.length?lfOdds(A,D).p:1;if(p>=INTEL.win){INTEL_CAPS={f,sid,ids:C.map(t=>t.id)};return plan}}
+  INTEL_CAPS=null;return null}}
+function intelSendCaps(f,n0){if(!INTEL_CAPS||INTEL_CAPS.f!==f)return;const ev=S.events.slice(n0).find(e=>e.type==='offensive'&&e.att===f);const X=INTEL_CAPS;INTEL_CAPS=null;if(!ev)return;
+  const sid=ev.st||(S.outposts[ev.target]||{}).sector;if(sid!==X.sid)return;let k=0;for(const t of S.frigates||[]){if(!X.ids.includes(t.id))continue;t.dest=sid;t.jumpTo=null;t.call={by:'strike',until:S.T+INTEL.capCall,sid};k++}if(k){ev.caps=k;S.capJoin=(S.capJoin||0)+k}}
+{const o=planOffensive;planOffensive=function(f){const n0=S.events.length;const r=o.apply(this,arguments);try{intelSendCaps(f,n0)}catch(e){console.error(e)}return r}}
+{const o=campOffensive;campOffensive=function(f,m){const n0=S.events.length;const r=o.apply(this,arguments);try{intelSendCaps(f,n0)}catch(e){console.error(e)}return r}}

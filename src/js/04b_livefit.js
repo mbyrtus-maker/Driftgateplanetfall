@@ -24,13 +24,13 @@ function lfTier(t){t=Math.round(t||1);return LF.t[Math.max(1,Math.min(LF.t.lengt
 function lfSide(side){side=sideNorm(side);return LF.s[side]||1}
 // a fighter: {side, cls, tier}; a station: {st:kind, lvl}; a capital ship: {cap:kind, side}
 function lfVal(u){if(u.st)return LF.st[u.st]==null?0:Array.isArray(LF.st[u.st])?LF.st[u.st][Math.max(1,Math.min(LF.st[u.st].length-1,u.lvl||1))]:LF.st[u.st];
-  if(u.cap)return(u.side==='brood'&&u.cap==='carrier'?LF.cap.brood:LF.cap[u.cap])||0;
+  if(u.cap)return LF.cap[lfCapKeyU(u)]||0;
   return(LF.q[u.cls]||1)*lfTier(u.tier)*lfSide(u.side)}
 function lfKind(u){return u.st?'s':u.cap?'c':'f'}
 // how well u does against the enemy's mix: a fighter's multiplier against stations (h) and capitals (cf), weighted by the
 // enemy's own strength
 // (and a faction's perks against another's: the matchups measured head to head, LF.vs, beyond what each does against plain ships)
-function lfMul(u,Y){if(u.st)return 1;if(u.cap){const c=LF.ch[u.side==='brood'&&u.cap==='carrier'?'brood':u.cap];return c!=null&&Y.some(y=>y.st)?c:1}   // a capital's worth against a station (LF.ch)
+function lfMul(u,Y){if(u.st)return 1;if(u.cap){const c=LF.ch[lfCapKeyU(u)];return c!=null&&Y.some(y=>y.st)?c:1}   // a capital's worth against a station (LF.ch)
   let w=0,m=0;const us=sideNorm(u.side);for(const y of Y){const v=Math.sqrt(lfVal(y)),k=lfKind(y);w+=v;m+=v*(k==='s'?(LF.h[u.cls]||1)*((LF.hs||{})[us]||1):k==='c'?(LF.cf[u.cls]||1):(LF.vs[us+'>'+sideNorm(y.side)]||1))}return w?m/w:1}
 function lfE(X,Y){let e=0;for(const u of X)e+=Math.sqrt(lfVal(u)*lfMul(u,Y));return e}
 function lfN(X){let n=0;for(const u of X)n+=u.st||u.cap?Math.sqrt(lfVal(u)):1;return n}
@@ -58,8 +58,13 @@ function lfStUnit(R){if(!R)return null;if(R.kind==='depot')return R.fwd?{st:'fwd
 function lfOutUnit(o){return o&&o.owner?{st:o.owner==='brood'?'boutpost':'outpost',lvl:o.level||1}:null}   /* a Brood outpost (no shield) is its own key, measured live (1 Dec 2026) */
 // capital ships trading damage, and stations' guns: fraction of the target's hull per second (measured), x seconds
 function lfRate(tab,a,b){const r=LF[tab][a+'>'+b];return r==null?0:r}
-function lfCapKey(t){return t.side==='brood'&&isCar(t)?'brood':lfCapKind(t)}
-function lfStKey(R){return R.kind==='depot'?(R.fwd?'fwd':'depot'):R.kind}
+// a capital ship's key in the fitted tables: a Brood carrier (Leviathan) is 'brood', a Brood escort (Prowler, no shields) 'bescort';
+// each measured live in its own right (2 Dec 2026)
+function lfCapKeyU(u){return u.side==='brood'?(u.cap==='carrier'?'brood':'b'+u.cap):u.cap}
+function lfCapKey(t){return lfCapKeyU(lfCapUnit(t))}
+// a station's key in the capital-ship rate tables: kind and level, Brood depots and outposts their own (live, by level, 2 Dec 2026)
+function lfStKey(R){const u=lfStUnit(R);return u.lvl?u.st+u.lvl:u.st}
+function lfOutKey(o){const u=lfOutUnit(o);return u?u.st+u.lvl:'outpost1'}
 // a ship lost from a force with probability lf: the same as loseInv, but by whole ships, so a battle's loss share means ships
 function lfLoseShips(force,units,lf,s,side,tier){const left=[];for(const u of units){const ld=loadout(side==='pirate'?'pirate':'patrol',u.tier||tier,u.cls);if(Math.random()<lf){const got={};for(const k in ld){const m=Math.min(ld[k],force[k]||0);if(m>0)got[k]=inv.take(force,k,m)}toDebris(s,got)}else left.push(u)}return left}
 // ---- danger to lone non-combat units out of sight (scouts, constructor parties, independents crossing a system): the share

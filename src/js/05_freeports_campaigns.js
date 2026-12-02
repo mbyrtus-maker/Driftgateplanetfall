@@ -509,8 +509,8 @@ function campOffensive(f,m,mn){const isSt=!!m.st,Rr=isSt?S.stations[m.st]:null,o
   // scout first, then size by the fitted model (user, 1 Dec 2026): wait for a look (a recon order goes on the board), and
   // drop a target no strike of up to 11 can win; pilots signed on and the reinforcement bonus come on top of the plan
   const cand=isSt?{st:m.st}:{out:m.out};if(!intelFresh(f,m.sector)){intelWant(f,m.sector,cand);m.scoutT=m.scoutT||S.T;return S.T-m.scoutT>INTEL_CAMP.wait?'blind':'scout'}
-  const plan=strikePlan(f,cand,tier,'patrol',srcs,11);if(!plan)return'strong';
-  const n=Math.min(11+bonus,plan.length+bonus);
+  const plan=strikePlan(f,cand,tier,'patrol',srcs,INTEL.campMax);if(!plan)return'strong';
+  const n=Math.min(INTEL.campMax+bonus,plan.length+bonus);
   for(let i=0;i<n;i++){let cl=i<plan.length?plan[i]:pickFighter('patrol'),ld=loadout('patrol',tier,cl);if(!haveIn(ld,srcs)){cl='striker';ld=loadout('patrol',tier,cl)}if(takeFrom(ld,srcs)){inv.addAll(force,ld);cls.push(cl);got++}else break}
   if(got<Math.max(mn||4,plan.length-(m.acc||[]).length)){inv.addAll(campOf(f).res,force);return null}
   if(isSt&&m.boost){const t=inv.take(S.econ.stock[f],'torpedo',6);if(t)inv.add(force,'torpedo',t)}
