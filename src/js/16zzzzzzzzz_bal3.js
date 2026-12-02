@@ -50,3 +50,6 @@ function brNoShSt(R){if(!R||R.owner!=='brood'||!(R.sMax>0)||!BAL3.brNoSh)return;
 // a Brood outpost has no shield either: its shield goes into hull
 {const o=oStats;oStats=function(ob){const r=o.apply(this,arguments);if(ob&&ob.owner==='brood'&&BAL3.brNoSh&&r.sMax>0){r.hMax+=r.sMax*BAL3.brNoSh;r.sMax=0}return r}}
 {const o=strategicTick;strategicTick=function(){try{for(const id in S.outposts){const ob=S.outposts[id];if(ob&&ob.owner==='brood'&&ob.shield>0){ob.hull=Math.min(oStats(ob).hMax,(ob.hull||0)+ob.shield);ob.shield=0}}}catch(e){}return o.apply(this,arguments)}}
+
+// richer natural fields (03_economy.js ORE_K), applied once per galaxy before the first strategic tick
+{const o=strategicTick;strategicTick=function(){try{oreRichSweep()}catch(e){}return o.apply(this,arguments)}}
