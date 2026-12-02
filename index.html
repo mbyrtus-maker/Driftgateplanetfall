@@ -25644,7 +25644,7 @@ function rsRock(s,e,m){const c=s.ast.filter(a=>!a.comet&&a.ore[e]&&oreTotal(a)<1
 //     off as spores (the outer drift: the ledger stays exact).
 //   - Rot: biomass above the runway rots, BIO.rot of the excess a minute, to the same drift.
 //   - Starvation: upkeep that can't be paid kills garrison ships (their kits to the drift), then withers the outermost node.
-const BIO={on:true,sys:1.5,ship:.2,cap:3,run:25,floor:3000,rot:.05,col:.03,kMin:.31,kMax:1.15,cool:120};   /* floor: the runway is never below this (a small Brood must still be able to save for a Seeder) */
+const BIO={on:true,sys:4.5,ship:.6,cap:9,run:25,floor:5000,rot:.02,col:.03,kMin:.31,kMax:1.15,cool:120};   /* floor: the runway is never below this (a small Brood must still be able to save for a Seeder) */
 function bioStores(){const L=[S.econ.stock.brood,S.econ.fleet.brood];if(S.surge&&S.surge.store)L.push(S.surge.store);for(const R of bloomNodes()){const d=dStore(R);if(d)L.push(d)}return L.filter(Boolean)}
 function bioMassOf(st){let m=0;const v=invVec(st||{});for(const e of RAWS)m+=v[e]||0;return m}
 function bioMass(){let m=0;for(const s of bioStores())m+=bioMassOf(s);return m}
