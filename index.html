@@ -15616,7 +15616,7 @@ function indBoardHaul(I,R){if(!IND.trade||!indFree(R)||!indMarketOK(I,R))return 
     const gain=Math.round(c.reward*n/c.n)-pr*n;if(gain<IND.minProfit*.5)continue;if(!best||gain/(h+1)>best.sc)best={c,n,sc:gain/(h+1)}}
   return best}
 // a power's ore order left 8 minutes: a miner cuts that ore and carries it to the power's nearest station
-function indBoardOre(I){let best=null;for(const c of S.contracts||[]){if(c.st||c.ind||!(c.n>0)||!ORES.includes(c.item)||!FAC_IDS.includes(c.fac))continue;c.seen=c.seen||S.T;if(S.T-c.seen<IND.boardAge)continue;if((I.stand[c.fac]||0)<=STAND.dock)continue;
+function indBoardOre(I){let best=null;for(const c of S.contracts||[]){if(c.st||c.ind||!(c.n>0)||!ORES.includes(c.item)||!(FAC_IDS.includes(c.fac)||c.pq))continue;c.seen=c.seen||S.T;if(S.T-c.seen<IND.boardAge)continue;if(!c.pq&&(I.stand[c.fac]||0)<=STAND.dock)continue;
     const at=indMineSys(I,c.item);if(!at)continue;const h=indHops(I.sector,at);if(c.until&&c.until<S.T+IND.hop*(h*2+3)+600)continue;if(!best||c.reward>best.c.reward)best={c,at}}return best}
 function indOreIn(sid,k){const s=S.sectors[sid];if(!s)return 0;let n=0;for(const a of s.ast){if(a.comet)continue;n+=k?(a.ore[k]||0):oreTotal(a)}return n}
 // where a miner goes: home (Homebody), farther for richer rock (Prospector), dangerous space for rare ore (Rock Diver), else the
@@ -15663,7 +15663,7 @@ function indWear(I){const s=S.sectors[I.sector];for(const id of Object.keys(I.ki
 function indArrive(I){const r=I.run;if(!r){I.st='dock';return}
   if(r.k==='mine'){I.st='work';r.cut=0;return}
   const R=S.stations[I.sector];I.st='dock';I.idleT=S.T;I.run=null;
-  if(r.k==='board'){const c=(S.contracts||[]).find(x=>x.id===r.c);I.res=null;if(c&&R&&(c.st?c.st===R.sid:R.owner===c.fac)){const d=Math.min(c.n,I.hold[c.item]||0);if(d>0){const share=Math.round(c.reward*d/c.n);c.reward-=share;c.n-=d;inv.take(I.hold,c.item,d);inv.add((S.stations[c.st]&&storeOf(S.stations[c.st]))||S.econ.stock[c.fac]||storeOf(R),c.item,d);
+  if(r.k==='board'){const c=(S.contracts||[]).find(x=>x.id===r.c);I.res=null;if(c&&R&&(c.st?c.st===R.sid:R.owner===c.fac)){const d=Math.min(c.n,I.hold[c.item]||0);if(d>0){const share=Math.round(c.reward*d/c.n);c.reward-=share;c.n-=d;inv.take(I.hold,c.item,d);inv.add((S.stations[c.st]&&storeOf(S.stations[c.st]))||(c.dest&&S.stations[c.dest]&&storeOf(S.stations[c.dest]))||S.econ.stock[c.fac]||storeOf(R),c.item,d);
       if(c.blk&&c.st){const R2=S.stations[c.st];if(R2&&R2.hMax)R2.hull=Math.min(R2.hMax,(R2.hull||0)+R2.hMax*.1*d/(c.n0||d))}
       const got=transfer(c.fac,indW(I),share);I.earned+=got;I.jobs++;indWork(I,c.fac,STAND.contract+share/1500);if(c.n<=0)S.contracts.splice(S.contracts.indexOf(c),1)}}
     if(c)c.ind=null}
@@ -25703,8 +25703,8 @@ function bioTick(){if(!BIO.on||!S||S.training||S.unb||NET.cl)return;const m=Math
 //   - The project: whenever a power wants a shipyard, a carrier, a destroyer, an escort or station works at a station it
 //     stocks from its warehouse, that is its project (one at a time, in that order).
 //   - The reserve: the project's cost plus RES.opsH hours of normal operations (what it has been spending on finished goods,
-//     a running average). A project is only laid down once the warehouse can pay for it and still hold the operations share;
-//     until then the power is in saving mode (capNeed: the workshop's extras stop, imports go to what's short).
+//     a running average). What the warehouse holds above the operations share is moved into the project each minute (funding,
+//     below); until it is complete the power is in saving mode (capNeed: the workshop's extras stop, imports go to what's short).
 //   - Miners: each of its stations and depots works one extra miner while a project is pending.
 //   - Supply contracts: every minute it posts, for each ore it is short of (the raw ore its shortfall is made of), an order on
 //     the board: delivered to any of its docks, paid from its treasury. The price follows supply and demand: the ore's base
@@ -25717,7 +25717,7 @@ function resOf(f){S.res=S.res||{};return S.res[f]=S.res[f]||{acc:{},rate:{},t0:S
 function resStores(f){return[S.econ.stock[f],S.econ.fleet[f]].filter(Boolean)}
 function resHave(f,k){let n=0;for(const s of resStores(f))n+=s[k]||0;return n}
 function resOps(f){const r=resOf(f).rate,o={};for(const k of RES.goods){const v=Math.ceil((r[k]||0)*RES.opsH);if(v>0)o[k]=v}return o}
-function resNeed(f){const P=resOf(f).proj;if(!P)return null;const o={...resOps(f)};for(const k in P.cost)o[k]=(o[k]||0)+P.cost[k];return o}
+function resNeed(f){const P=resOf(f).proj;if(!P)return null;const o={...resOps(f)},L=resLeft(P);for(const k in L)o[k]=(o[k]||0)+L[k];return o}
 // ---- what it spends on finished goods (not the workshop turning one good into another, not the projects themselves)
 {const o=takeFrom;takeFrom=function(req,srcs){const r=o.apply(this,arguments);try{if(r&&!RES_IN&&S&&S.econ&&srcs){for(const f of FAC_IDS){if(!srcs.some(s=>s&&(s===S.econ.stock[f]||s===S.econ.fleet[f])))continue;const A=resOf(f).acc;for(const k of RES.goods)if(req[k]>0)A[k]=(A[k]||0)+req[k];break}}}catch(e){}return r}}
 {const o=factionIndustry;factionIndustry=function(){RES_IN++;try{return o.apply(this,arguments)}finally{RES_IN--}}}
@@ -25730,24 +25730,48 @@ function resWant(f){const T=S.T,ev=t=>S.events.some(e=>e.type===t&&e.att===f&&e.
   if(!ev('escbuild')&&facEsc(f).length<(ESC_CAP[f]||0)&&capGateOK(f,ESCORT_TIME+RES.lead))return{k:'esc',cost:escCostF(f)};
   let best=null;for(const id in S.stations){const R=S.stations[id];if(R.owner!==f||isDepotF(R))continue;for(const[k,w]of devPick(f,R)){const c=devNext(R,k);if(c&&(!best||w>best.w))best={w,R,dk:k,c}}}
   return best?{k:'dev',cost:best.c,sid:best.R.sid,dk:best.dk}:null}
-function resProjTick(){for(const f of FAC_IDS){const R=resOf(f),w=resWant(f);if(!w){R.proj=null;continue}const key=w.k+(w.sid?':'+w.sid+':'+w.dk:'');
-  if(!R.proj||R.proj.key!==key){R.proj={...w,key,since:S.T};if(f===S.player.sworn)feed(`${FACTIONS[f].short} is building a reserve for ${resName(R.proj)}.`,'info')}}}
+function resProjTick(){for(const f of FAC_IDS){const R=resOf(f);if(R.proj&&resProg(R.proj)>0&&resStillWanted(f,R.proj))continue;const w=resWant(f);if(!w){if(R.proj)resRefund(R.proj,S.econ.stock[f]);R.proj=null;continue}const key=w.k+(w.sid?':'+w.sid+':'+w.dk:'');
+  if(!R.proj||R.proj.key!==key){if(R.proj)resRefund(R.proj,S.econ.stock[f]);R.proj={...w,key,since:S.T,fund:{}};if(f===S.player.sworn)feed(`${FACTIONS[f].short} is building a reserve for ${resName(R.proj)}.`,'info')}}}
+// a project already being funded is kept while it can still be built (so its materials aren't shuffled between projects)
+function resStillWanted(f,P){const ev=t=>S.events.some(e=>e.type===t&&e.att===f&&e.stage!=='done');
+  if(P.k==='yard')return!S.yards[f]&&!ev('yardbuild');if(!S.yards[f])return false;if(P.k==='car')return!ev('frigbuild')&&facCar(f).length<1;if(P.k==='dst')return!ev('dstbuild')&&facDst(f).length<DST.cap;if(P.k==='esc')return!ev('escbuild')&&facEsc(f).length<(ESC_CAP[f]||0);
+  if(P.k==='dev'){const R=S.stations[P.sid];if(!R||R.owner!==f)return false;const c=devNext(R,P.dk);return!!c&&JSON.stringify(c)===JSON.stringify(P.cost)}return false}
 function resName(P){return P.k==='yard'?'a capital shipyard':P.k==='car'?'a carrier':P.k==='dst'?'a destroyer':P.k==='esc'?'an escort':`station works (${(DEV_TXT[P.dk]||[P.dk])[0]})`}
-// ---- the hold: while the yards and station works decide, a power's warehouse shows only what's above its operations share
-{const o=haveIn;haveIn=function(req,srcs){if(RES_HOLD&&srcs&&S&&S.econ){for(const f in RES_HOLD){if(!srcs.includes(S.econ.stock[f]))continue;const H=RES_HOLD[f];for(const k in req){if(!H[k])continue;let n=0;for(const s of srcs)n+=(s&&s[k])||0;if(n<req[k]+H[k])return false}}}return o.apply(this,arguments)}}
-function resHolding(fn){return function(){if(!RES.on)return fn.apply(this,arguments);const H={};for(const f of FAC_IDS)H[f]=resOps(f);RES_HOLD=H;RES_IN++;try{return fn.apply(this,arguments)}finally{RES_HOLD=null;RES_IN--}}}
-capitalTick=resHolding(capitalTick);devTick=resHolding(devTick);
-// saving mode while a project is pending (the workshop's extras stop; devTick keeps back half of the reserve)
-{const o=capNeed;capNeed=function(f){if(RES.on&&FAC_IDS.includes(f)){const n=resNeed(f);if(n)return n}return o.apply(this,arguments)}}
-// one more miner at its stations and depots while a project is pending
-{const o=mrTarget;mrTarget=function(st){const n=o.apply(this,arguments);try{if(RES.on&&st&&FAC_IDS.includes(st.owner)&&st.R&&resOf(st.owner).proj)return n+RES.mine}catch(e){}return n}}
+// ---- funding (user, 2 Dec 2026: "Have capitals and station works build with a progress bar. So as materials are pumped into
+// their project they are moved off the market and the progress bar increments accordingly."). Every minute a power moves what
+// its warehouse holds above its operations share into its project (P.fund: off the market, counted in the ledger as Projects);
+// the progress is the share of the project's value funded; at 100% it is laid down (a capital goes on its usual build timer,
+// station works go up at once). The yards and devTick no longer start a power's projects from its warehouse.
+let RES_BLOCK=0;
+{const o=haveIn;haveIn=function(req,srcs){if(RES_BLOCK&&RES.on&&srcs&&srcs.length===1&&S&&S.econ){for(const f of FAC_IDS)if(srcs[0]===S.econ.stock[f])return false}return o.apply(this,arguments)}}
+{const o=capitalTick;capitalTick=function(){RES_BLOCK++;RES_IN++;try{return o.apply(this,arguments)}finally{RES_BLOCK--;RES_IN--}}}
+{const o=devBuild;devBuild=function(R,k,srcs){if(RES.on&&RES_BLOCK&&R&&FAC_IDS.includes(R.owner)&&!isDepotF(R))return false;return o.apply(this,arguments)}}
+{const o=devTick;devTick=function(){RES_BLOCK++;RES_IN++;try{return o.apply(this,arguments)}finally{RES_BLOCK--;RES_IN--}}}
+function resVal(o){let v=0;for(const k in o)v+=baseValue(k)*o[k];return v}
+function resProg(P){if(!P||!P.cost)return 0;let a=0,b=0;for(const k in P.cost){const w=baseValue(k);b+=w*P.cost[k];a+=w*Math.min(P.cost[k],(P.fund&&P.fund[k])||0)}return b?a/b:1}
+function resLeft(P){const o={};for(const k in P.cost){const d=P.cost[k]-((P.fund&&P.fund[k])||0);if(d>0)o[k]=d}return o}
+function resFund(P,src,keep){P.fund=P.fund||{};for(const k in P.cost){const want=P.cost[k]-(P.fund[k]||0);if(want<=0)continue;const m=Math.min(want,Math.floor((src[k]||0)-((keep&&keep[k])||0)));if(m>0)inv.add(P.fund,k,inv.take(src,k,m))}}
+function resRefund(P,to){if(P&&P.fund){inv.addAll(to,P.fund);P.fund={}}}
+// lay a power's funded project down
+function resStart(f,P){const T=S.T,force={...P.fund};P.fund={};
+  if(P.k==='yard'){S.events.push({id:S.nextId++,type:'yardbuild',att:f,sector:yardHome(f),force,until:T+YARD_TIME,stage:'building'});if(covered(yardHome(f))||f===S.player.sworn)feed(`${FACTIONS[f].short} has begun building a capital shipyard at ${DEF[yardHome(f)].name}.`,'warn');return true}
+  const Y=S.yards[f];if(!Y){inv.addAll(S.econ.stock[f],force);return false}
+  if(P.k==='car'){S.events.push({id:S.nextId++,type:'frigbuild',t0:T,yard:f,att:f,sector:Y.sector,force,until:T+FRIGATE_TIME*(CAR_K[f]||1),stage:'building'});return true}
+  if(P.k==='esc'){S.events.push({id:S.nextId++,type:'escbuild',t0:T,yard:f,att:f,sector:Y.sector,force,until:T+ESCORT_TIME,stage:'building'});return true}
+  if(P.k==='dst'){S.events.push({id:S.nextId++,type:'dstbuild',t0:T,yard:f,att:f,sector:Y.sector,force,until:T+ESCORT_TIME*DST.timeK,stage:'building'});return true}
+  if(P.k==='dev'){const R=S.stations[P.sid];if(R&&R.owner===f&&devBuild(R,P.dk,[force])){inv.addAll(S.econ.stock[f],force);const lvl=devOf(R)[P.dk];if(friendSide(f)||covered(R.sid))feed(`${R.name} has ${lvl>1?'upgraded its':'added a'} ${DEV_TXT[P.dk][0]}${lvl>1?' to level '+lvl:''}.`,friendSide(f)?'info':'news');return true}inv.addAll(S.econ.stock[f],force);return false}
+  inv.addAll(S.econ.stock[f],force);return false}
+function resFundTick(){for(const f of FAC_IDS){const R=resOf(f),P=R.proj,st=S.econ.stock[f];if(!P||!st)continue;RES_IN++;try{resFund(P,st,resOps(f))}finally{RES_IN--}
+  if(resProg(P)>=1-1e-9){if(resStart(f,P))R.done=(R.done||0)+1;R.proj=null}}}
+// the projects' funds are on the ledger
+{const o=ledger;ledger=function(){const r=o.apply(this,arguments);try{const L=r.L['Projects']=rawZ();for(const f of FAC_IDS){const P=S.res&&S.res[f]&&S.res[f].proj;if(P&&P.fund)invVec(P.fund,L)}for(const Q of resPlayerQueues())for(const x of Q)if(x.fund)invVec(x.fund,L);for(const e of RAWS)r.tot[e]=(r.tot[e]||0)+L[e]}catch(e){console.error(e)}return r}}
 // ---- supply contracts
 function resShortRaw(f){const N=resNeed(f);if(!N)return null;const short={};for(const k in N){const d=N[k]-resHave(f,k);if(d>0)short[k]=d}
   const v=invVec(short),out={};for(const e of RES.ores){const d=Math.ceil((v[e]||0)-Math.max(0,resHave(f,e)-80));if(d>=RES.min)out[e]=d}return out}
 function resUnit(c,f,shortTot){const age=(S.T-c.t0)/600;return Math.ceil(baseValue(c.item)*Math.min(RES.pMax,1+Math.min(1,shortTot)+age*RES.ageK))}
 function resPrice(c){c.unit=c.unit||1;c.reward=Math.max(c.n,Math.round(c.unit*c.n))}
 function resContracts(){S.contracts=S.contracts||[];
-  for(const f of FAC_IDS){const sh=resOf(f).proj?resShortRaw(f):null,mine=S.contracts.filter(c=>c.sup&&c.fac===f);
+  for(const f of FAC_IDS){const sh=resOf(f).proj?resShortRaw(f):null,mine=S.contracts.filter(c=>c.sup&&!c.pq&&c.fac===f);
     for(const c of mine){if(!sh||!sh[c.item]||c.until<S.T){S.contracts.splice(S.contracts.indexOf(c),1)}}
     if(!sh)continue;const need=resNeed(f),tot=Object.values(invVec(need)).reduce((a,b)=>a+b,0)||1;
     for(const e in sh){let c=S.contracts.find(x=>x.sup&&x.fac===f&&x.item===e);const want=Math.min(RES.cap,sh[e]);
@@ -25755,15 +25779,64 @@ function resContracts(){S.contracts=S.contracts||[];
       else if(c.n<want){c.n=want;c.n0=Math.max(c.n0||0,want)}
       c.unit=resUnit(c,f,sh[e]/tot*RES.ores.length);resPrice(c)}}}
 // freeports sell into a supply order from their shelves when its price beats their own
-function resFreeports(){for(const c of S.contracts||[]){if(!c.sup||!(c.n>0))continue;const f=c.fac,to=S.econ.stock[f];if(!to)continue;
+function resFreeports(){for(const c of S.contracts||[]){if(!c.sup||!(c.n>0))continue;const f=c.fac,to=c.dest&&S.stations[c.dest]?storeOf(S.stations[c.dest]):S.econ.stock[f];if(!to)continue;
   for(const F of FREEPORTS){if(!(c.n>0))break;const R=S.stations[F.sid];if(!isFreeF(R))continue;const fs=dStore(R),av=Math.floor((fs[c.item]||0)-RES.fpKeep);if(av<1)continue;mkOf(R);
-    const ask=Math.ceil(stPrice(R,c.item));if(c.unit<ask)continue;const m=Math.min(av,c.n,Math.floor((S.econ.treasury[f]||0)/c.unit));if(m<1)continue;
+    const ask=Math.ceil(stPrice(R,c.item));if(c.unit<ask)continue;const purse=f==='player'?(S.player.credits||0):(S.econ.treasury[f]||0),m=Math.min(av,c.n,Math.floor(purse/c.unit));if(m<1)continue;
     const got=inv.take(fs,c.item,m);if(!got)continue;const paid=transfer(f,'neutral',c.unit*got);inv.add(to,c.item,got);R.mk[c.item]=(R.mk[c.item]||0)-got;
     c.n-=got;c.reward=Math.max(0,c.reward-paid);S.resFp=(S.resFp||0)+got}}
   S.contracts=(S.contracts||[]).filter(c=>!c.sup||c.n>0)}
 function resTick(){if(!RES.on||!S||NET.cl||S.training)return;const m=Math.floor(S.T/RES.every);if(S.resMin===m)return;S.resMin=m;
-  resRates();resProjTick();resContracts();resFreeports()}
+  resRates();resProjTick();resFundTick();resContracts();resFreeports();resPlayerTick()}
 {const o=strategicTick;strategicTick=function(){try{resTick()}catch(e){console.error(e)}return o.apply(this,arguments)}}
+// ============================================================ the player's faction queues projects (user, 2 Dec 2026)
+// "For a player faction, they can also 'queue' a stationworks project or capital prior to having the materials and the faction
+// will begin its project reserve just like the AI." "Also move station works and capital ships into the same build screen."
+// A declared faction's station can queue a capital ship (escort, destroyer, carrier), a building or station works (a
+// development module). The first project in the queue is funded each minute from that station's store (moved off the market
+// into the project, the progress bar its funded share); what it still lacks is posted as supply orders paid from your credits
+// for the parts it lacks (freeports sell into them from their shelves; anyone can deliver), into that station's store. The whole
+// queue is funded in order. Funded, a project is laid down as if you'd built it there.
+function resPlayerQueues(){const L=[];if(S&&S.player&&S.player.pq)L.push(S.player.pq);return L}
+function pqName(x){return x.kind==='esc'?'Escort':x.kind==='dst'?'Destroyer':x.kind==='car'?'Carrier':x.kind==='bld'?(STA.B[x.arg]||[x.arg])[0]:(DEV_TXT[x.arg]||[x.arg])[0]+' (station works)'}
+function pqCost(P,R,kind,arg){return kind==='esc'?escCost('player'):kind==='dst'?dstCost('player'):kind==='car'?carCostF('player'):kind==='bld'?{...STA.bcost}:kind==='dev'?devNext(R,arg):null}
+function pqAdd(P,R,kind,arg){if(!P.decl)return null;const c=pqCost(P,R,kind,arg);if(!c)return null;P.pq=P.pq||[];const same=P.pq.find(x=>x.sid===R.sid&&x.kind===kind&&x.arg===arg);if(same)return`${pqName(same)} is already queued at ${R.name}.`;
+  P.pq.push({id:S.nextId++,kind,arg,sid:R.sid,cost:c,fund:{},t0:S.T});return`✓ Queued at ${R.name}: ${pqName(P.pq[P.pq.length-1])}. Your faction is building a reserve for it; supply orders go up for what's missing, and it is laid down when funded.`}
+function pqCancel(P,id){const Q=P.pq||[],i=Q.findIndex(x=>String(x.id)===String(id));if(i<0)return'Not in the queue.';const x=Q.splice(i,1)[0],R=S.stations[x.sid];inv.addAll(R&&R.owner==='player'?R.stock:P.vault,x.fund||{});
+  S.contracts=(S.contracts||[]).filter(c=>c.pqx!==x.id);return`✓ ${pqName(x)} taken off the queue; its materials are back in the store.`}
+function pqLay(P,x,R){const Pp=Object.create(P);Pp.cargo=x.fund;let msg;
+  if(x.kind==='esc'||x.kind==='dst'||x.kind==='car')msg=capBuild(Pp,R,x.kind);else if(x.kind==='bld')msg=staBuild(Pp,R,x.arg);else if(x.kind==='dev')msg=devBuild(R,x.arg,[x.fund])?`✓ ${DEV_TXT[x.arg][0]} built (level ${devOf(R)[x.arg]}).`:'Not ready.';
+  return msg}
+function resPlayerTick(){const P=S.player;if(!P||!P.pq||!P.pq.length)return;S.contracts=S.contracts||[];
+  // fund the whole queue in order: the first takes what it needs from its station's store, the next what's left
+  for(const x of P.pq.slice()){const R=S.stations[x.sid];if(!R||R.owner!=='player'){pqCancel(P,x.id);continue}
+    if(x.kind==='dev'){const c=devNext(R,x.arg);if(!c){pqCancel(P,x.id);continue}x.cost=c}resFund(x,R.stock,null)}
+  for(const x of P.pq.slice()){const R=S.stations[x.sid];if(!R||resProg(x)<1-1e-9)continue;const msg=pqLay(P,x,R);
+    if(String(msg).startsWith('✓')){inv.addAll(R.stock,x.fund);P.pq.splice(P.pq.indexOf(x),1);S.contracts=S.contracts.filter(c=>c.pqx!==x.id);feed(`Project complete: ${msg.slice(2)}`,'good')}
+    else if(x.why!==msg){x.why=msg;feed(`${pqName(x)} at ${R.name} is funded but can't be laid down yet: ${msg}`,'warn')}}
+  // supply orders for the parts each project still lacks (your station doesn't turn ore into parts as a power's workshop does):
+  // freeports sell into them from their shelves, and anyone can deliver
+  for(const x of P.pq){const R=S.stations[x.sid];if(!R)continue;const left=resLeft(x),tot=resVal(x.cost)||1;
+    for(const c of S.contracts.filter(c=>c.pqx===x.id&&!(left[c.item]>(R.stock[c.item]||0))))S.contracts.splice(S.contracts.indexOf(c),1);
+    for(const k in left){const need=Math.ceil(left[k]-(R.stock[k]||0));if(need<1)continue;let c=S.contracts.find(y=>y.pqx===x.id&&y.item===k);
+      if(!c){c={id:S.nextId++,fac:'player',item:k,n:Math.min(RES.cap,need),n0:Math.min(RES.cap,need),t0:S.T,until:S.T+RES.life,sup:1,pq:1,pqx:x.id,dest:x.sid};S.contracts.push(c)}
+      else{c.n=Math.min(RES.cap,need);if(c.until<S.T){c.t0=S.T;c.until=S.T+RES.life}}
+      c.unit=resUnit(c,'player',resVal({[k]:need})/tot);resPrice(c)}}}
+// a capital or building you can't pay for yet is queued (a declared faction only)
+{const o=capBuild;capBuild=function(P,R,kind){const m=o.apply(this,arguments);if(RES.on&&P&&/^It needs/.test(m)&&P.decl&&R)return pqAdd(P,R,kind)||m;return m}}
+{const o=staBuild;staBuild=function(P,R,k){const m=o.apply(this,arguments);if(RES.on&&P&&/^A building needs/.test(m)&&P.decl&&R)return pqAdd(P,R,'bld',k)||m;return m}}
+// the station screen: buildings, capital ships and station works in one place, with the queue and its progress
+function pqBar(p){const w=Math.round(p*100);return`<span style="display:inline-block;width:120px;height:6px;background:rgba(255,255,255,.12);vertical-align:middle;margin:0 6px"><span style="display:block;width:${w}%;height:6px;background:var(--amber,#f0b24a)"></span></span>${w}%`}
+{const o=coDetail;coDetail=function(P,b){let h=o.apply(this,arguments);try{if(!RES.on||!b||!b.R||b.R.owner!=='player')return h;const R=b.R,srcs=[P.cargo,R.stock];
+  // a declared faction may press a building or capital it can't pay for yet: it is queued
+  if(P.decl)h=h.replace(/(<button class="btn sm" type="button" data-co="(?:stabld|capbld)" data-arg="[^"]*"[^>]*?) disabled>/g,'$1 title="Queue it: your faction builds the reserve">');
+  const Q=(P.pq||[]).filter(x=>x.sid===R.sid);let s=`<div class="lab" style="margin-top:14px">Station works · development modules</div><div class="act" style="flex-wrap:wrap;margin-top:6px">`;
+  for(const k of['store','prod','def','armor','hangar','life']){const c=devNext(R,k);if(!c)continue;const can=haveIn(c,srcs);s+=`<button class="btn sm" type="button" data-co="pqdev" data-arg="${R.sid}:${k}" title="${esc(Object.keys(c).map(i=>c[i]+' '+ITEMS[i].name).join(', '))}" ${can||P.decl?'':'disabled'}>${esc(DEV_TXT[k][0])} ${(devOf(R)[k]||0)+1}${can?'':' · queue'}</button>`}
+  s+=`</div>`;
+  if(Q.length){s+=`<div class="lab" style="margin-top:14px">Projects · funded from this store as materials come in</div>`;Q.forEach((x,i)=>{const ord=(S.contracts||[]).filter(c=>c.pqx===x.id);
+    s+=`<div style="margin:6px 0"><b>${esc(pqName(x))}</b>${i===0&&(P.pq[0]===x)?pqBar(resProg(x)):' <span class="note">waiting its turn</span>'} <button class="btn sm" type="button" data-co="pqcancel" data-arg="${x.id}">Cancel</button>${ord.length?`<div class="note">Supply orders: ${ord.map(c=>`${c.n} ${ITEMS[c.item].name} at ${c.unit} cr`).join(' · ')}</div>`:''}</div>`})}
+  else if(P.decl)s+=`<div class="note" style="margin-top:6px">Press a building, capital ship or station work you can't yet pay for to queue it: your faction funds it as materials come in.</div>`;
+  h+=s}catch(e){console.error(e)}return h}}
+{const o=coClick;coClick=function(act,arg){if(act==='pqdev'||act==='pqcancel'){const P=S.player;if(act==='pqcancel')coErr=pqCancel(P,arg);else{const[sid,k]=String(arg).split(':'),R=S.stations[sid];if(!R||R.owner!=='player'){coErr='Not your station.'}else{const c=devNext(R,k);if(!c)coErr='Nothing more to build there.';else if(haveIn(c,[P.cargo,R.stock])){coErr=devBuild(R,k,[R.stock,P.vault,P.cargo])?`✓ ${DEV_TXT[k][0]} built (level ${devOf(R)[k]}).`:'Not enough materials.'}else coErr=pqAdd(P,R,'dev',k)||'Declare a faction to queue projects.'}}renderCompany();return}return o.apply(this,arguments)}}
 
 //@src 17_main.js
 // ============================================================ main loop

@@ -4803,3 +4803,16 @@ The user: "On planets. Add a 'Hotel room' choice when docked on a planet dock. I
   min); Halcyon keeps its Trade Charter. Player-faction economic perks agreed (to build): Lean Workshops (all fabrication 10%
   less ore), Salvage Rights, Convoy Guild, Colonial Charter, Market Makers, Shipwright Guild, Gas Harvesters, Crew Academy;
   one pick, permanent, chosen with the brand trait.
+
+### Project reserves, funded projects and supply contracts (2 Dec 2026)
+- A power wanting a shipyard, carrier, destroyer, escort or station works (in that order) takes it on as its project. Every
+  minute what its warehouse holds above 15 minutes of normal operations (its running spend on finished goods) moves into the
+  project, off the market (ledger line Projects); the progress is the funded share of its value; at 100% it is laid down. Until
+  then the power is in saving mode and each of its stations and depots works one extra miner. The yards and devTick no longer
+  start a power's projects from its warehouse (16zzzzzzzzzzzzzz_reserve.js).
+- Supply contracts: for the raw ore its shortfall is made of, a power posts orders (delivered to any of its docks, paid from its
+  treasury). Price by supply and demand: base value x (1 + how short, + 10% per 10 min unfilled), up to 2.5x. Independents mine
+  them, the player delivers, freeports sell into them from their shelves when the price beats their own.
+- A declared player faction can queue capitals, buildings and station works at its stations; the queue is funded in order from
+  that station's store, orders go up for the missing parts, and a funded project is laid down there. Station works now sit on
+  the station screen with buildings and capital ships, with the queue and progress bars.

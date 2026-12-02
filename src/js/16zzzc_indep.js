@@ -117,7 +117,7 @@ function indBoardHaul(I,R){if(!IND.trade||!indFree(R)||!indMarketOK(I,R))return 
     const gain=Math.round(c.reward*n/c.n)-pr*n;if(gain<IND.minProfit*.5)continue;if(!best||gain/(h+1)>best.sc)best={c,n,sc:gain/(h+1)}}
   return best}
 // a power's ore order left 8 minutes: a miner cuts that ore and carries it to the power's nearest station
-function indBoardOre(I){let best=null;for(const c of S.contracts||[]){if(c.st||c.ind||!(c.n>0)||!ORES.includes(c.item)||!FAC_IDS.includes(c.fac))continue;c.seen=c.seen||S.T;if(S.T-c.seen<IND.boardAge)continue;if((I.stand[c.fac]||0)<=STAND.dock)continue;
+function indBoardOre(I){let best=null;for(const c of S.contracts||[]){if(c.st||c.ind||!(c.n>0)||!ORES.includes(c.item)||!(FAC_IDS.includes(c.fac)||c.pq))continue;c.seen=c.seen||S.T;if(S.T-c.seen<IND.boardAge)continue;if(!c.pq&&(I.stand[c.fac]||0)<=STAND.dock)continue;
     const at=indMineSys(I,c.item);if(!at)continue;const h=indHops(I.sector,at);if(c.until&&c.until<S.T+IND.hop*(h*2+3)+600)continue;if(!best||c.reward>best.c.reward)best={c,at}}return best}
 function indOreIn(sid,k){const s=S.sectors[sid];if(!s)return 0;let n=0;for(const a of s.ast){if(a.comet)continue;n+=k?(a.ore[k]||0):oreTotal(a)}return n}
 // where a miner goes: home (Homebody), farther for richer rock (Prospector), dangerous space for rare ore (Rock Diver), else the
@@ -164,7 +164,7 @@ function indWear(I){const s=S.sectors[I.sector];for(const id of Object.keys(I.ki
 function indArrive(I){const r=I.run;if(!r){I.st='dock';return}
   if(r.k==='mine'){I.st='work';r.cut=0;return}
   const R=S.stations[I.sector];I.st='dock';I.idleT=S.T;I.run=null;
-  if(r.k==='board'){const c=(S.contracts||[]).find(x=>x.id===r.c);I.res=null;if(c&&R&&(c.st?c.st===R.sid:R.owner===c.fac)){const d=Math.min(c.n,I.hold[c.item]||0);if(d>0){const share=Math.round(c.reward*d/c.n);c.reward-=share;c.n-=d;inv.take(I.hold,c.item,d);inv.add((S.stations[c.st]&&storeOf(S.stations[c.st]))||S.econ.stock[c.fac]||storeOf(R),c.item,d);
+  if(r.k==='board'){const c=(S.contracts||[]).find(x=>x.id===r.c);I.res=null;if(c&&R&&(c.st?c.st===R.sid:R.owner===c.fac)){const d=Math.min(c.n,I.hold[c.item]||0);if(d>0){const share=Math.round(c.reward*d/c.n);c.reward-=share;c.n-=d;inv.take(I.hold,c.item,d);inv.add((S.stations[c.st]&&storeOf(S.stations[c.st]))||(c.dest&&S.stations[c.dest]&&storeOf(S.stations[c.dest]))||S.econ.stock[c.fac]||storeOf(R),c.item,d);
       if(c.blk&&c.st){const R2=S.stations[c.st];if(R2&&R2.hMax)R2.hull=Math.min(R2.hMax,(R2.hull||0)+R2.hMax*.1*d/(c.n0||d))}
       const got=transfer(c.fac,indW(I),share);I.earned+=got;I.jobs++;indWork(I,c.fac,STAND.contract+share/1500);if(c.n<=0)S.contracts.splice(S.contracts.indexOf(c),1)}}
     if(c)c.ind=null}
