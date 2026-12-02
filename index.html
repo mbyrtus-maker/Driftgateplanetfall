@@ -1548,7 +1548,7 @@ function hostile(a,b){if(!a||!b||a===b)return false;if(S&&S.unb&&(a==='player'||
 let S=null,W=null,running=false;
 // truce zones: every Brood-held system (The Bloom included) and 30 s after its last node burns. Faction ships can't target or hurt
 // each other there; only the Brood is a target. STRAT marks the strategic layer, which keeps its own rules.
-let STRAT=false;const ACCORD_ON=7,ACCORD_OFF=5;   /* (user, 1 Dec 2026) containment begins at 6-7 systems (was 10, off below 8) */
+let STRAT=false;const ACCORD_ON=10,ACCORD_OFF=8;   /* (user, 2 Dec 2026) back to 10 / off below 8 (was 7/5 on 1 Dec) */
 function isFacSide(x){return x==='player'?!(S&&S.unb):FAC_IDS.includes(x)}
 function broodHeld(sid){return sectorOwner(sid)==='brood'||(DEF[sid]&&DEF[sid].kind==='hive')}
 function truceAt(sid){return broodHeld(sid)||(((S.truceT||{})[sid])||0)>S.T}
@@ -2617,7 +2617,7 @@ function mineSkip(f){const st=FAC_IDS.includes(f)&&S.econ.stock[f];if(!st)return
 // targets near the Wrack, 1.2x next door down to 0.5x at the galaxy's edge; and a player's Depot weighs 0.5 like a power's
 // (it was 1.4, from Driftgate 1, where the player ran a faction)
 function pirNear(sec){const h=(HOP.wr&&HOP.wr[sec]!=null)?HOP.wr[sec]:9;return Math.max(.5,1.2-.1*h)}
-const BROOD_CHECK={n:6,up:4,down:.4};   /* (user, 1 Dec 2026) containment from 6 systems (was 8) */
+const BROOD_CHECK={n:8,up:4,down:.4};   /* (user, 2 Dec 2026) back to 8 (was 6 on 1 Dec) */
 // (user, 1 Dec 2026) the Brood leaves the powers' capital stations alone until it holds BROOD_CORE_AT systems: a won raid on one hauls
 // off a tenth of the owner's stores, and sized strikes won two in three, about 22 a power a galaxy
 const BROOD_CORE_AT=12;
