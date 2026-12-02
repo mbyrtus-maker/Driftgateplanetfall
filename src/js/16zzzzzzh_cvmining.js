@@ -50,7 +50,7 @@ function cvMinerThink(d,dt){const M=d.mom,ai=d.ai,P=S.player,s=S.sectors[W.sid];
   const a=ai.ast;if(!a){ai.mst='idle';const o=ai.orb+W.t*.2;steer(d,M.x+Math.cos(o)*home,M.y+40,M.z+Math.sin(o)*home,dt,true);faceTo(d,M,dt);return}
   const r=astR(a),da=d3(d,a);if(da>r+70){steer(d,a.x,a.y,a.z,dt,true);faceTo(d,a,dt);d.thrusting=true;ai.mst='out';return}
   brake(d,dt);ai.mst='mining';if(faceTo(d,a,dt)<.35){d.mining=a;d.mineAcc=(d.mineAcc||0)+CVMB.rate*dt;
-    while(d.mineAcc>=1){d.mineAcc-=1;const k=want&&a.ore[want]>0?want:want?null:mainOre(a);if(!k||invMass(d.cargo)+mass(k)>CVMB.hold+1e-6)break;a.ore[k]--;if(!a.ore[k])delete a.ore[k];inv.add(d.cargo,k,1);
+    while(d.mineAcc>=1){d.mineAcc-=1;const k=want&&a.ore[want]>0?want:want?null:mainOre(a);if(!k||invMass(d.cargo)+mass(k)>CVMB.hold+1e-6)break;oreLift(a,k,d.cargo);
       if(oreTotal(a)<=0){removeAst(s,a);ai.ast=null;break}}}}
 {const o=droneThink;droneThink=function(e,dt){if(e&&e.cvMine){if(NET.cl)return;cvMinerThink(e,dt);return}return o.apply(this,arguments)}}
 // the guard drones' controller leaves the miners alone (the Hangar's drones follow drnCtl as before)

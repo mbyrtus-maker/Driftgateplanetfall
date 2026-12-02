@@ -1954,7 +1954,13 @@ function standAdd(f,n,why,P){P=P||S.player;if(!P||!P.stand||!STAND_POW.includes(
 // ============================================================ economy primitives
 function toDebris(s,o){const v=invVec(o);for(const e of RAWS)s.debris[e]+=v[e]}
 // skip: ores the buyer is already swimming in (left in the rocks so iron and copper keep flowing)
-function extract(s,n,noSeam,skip){const got={};let g=0;while(n>0&&s.ast.length&&g++<30){const a=pick(s.ast);if(a.comet||(noSeam&&a.seam))continue;const k=mainOre(a);if(!k){removeAst(s,a);continue}if(skip&&skip[k]&&g<24)continue;const m=Math.min(n,a.ore[k],ri(1,4));a.ore[k]-=m;if(a.ore[k]<=0)delete a.ore[k];n-=m;inv.add(got,k,m);if(oreTotal(a)<=0)removeAst(s,a)}return got}
+// (user, 1 Dec 2026) richer fields: a rock holds ORE_K times the ore of that kind (scaled once, oreRich), and a unit of mining work
+// lifts ORE_K times as much of it, so a field lasts as long as before and nothing is created (the ore is in the rock)
+const ORE_K={cu:1.5};
+// a live miner's unit of work on a rock lifts ORE_K of that ore (the fraction by chance)
+function oreLift(a,k,h){oreRich(a);const f=ORE_K[k]||1;let m=Math.floor(f)+(Math.random()<f%1?1:0);m=Math.min(m,a.ore[k]||0);a.ore[k]-=m;if(a.ore[k]<=0)delete a.ore[k];inv.add(h,k,m);return m}
+function oreRich(a){if(!a||a.oK)return;a.oK=1;for(const k in a.ore){const f=ORE_K[k];if(f&&f!==1)a.ore[k]=Math.round(a.ore[k]*f)}}
+function extract(s,n,noSeam,skip){const got={};let g=0;while(n>0&&s.ast.length&&g++<30){const a=pick(s.ast);if(a.comet||(noSeam&&a.seam))continue;oreRich(a);const k=mainOre(a);if(!k){removeAst(s,a);continue}if(skip&&skip[k]&&g<24)continue;const f=ORE_K[k]||1,m=Math.min(Math.ceil(n*f),a.ore[k],Math.max(1,Math.round(ri(1,4)*f)));a.ore[k]-=m;if(a.ore[k]<=0)delete a.ore[k];n-=m/f;inv.add(got,k,m);if(oreTotal(a)<=0)removeAst(s,a)}return got}
 function removeAst(s,a){const i=s.ast.indexOf(a);if(i>=0)s.ast.splice(i,1);if(W&&W.tgt&&W.tgt.ref===a)W.tgt=null}
 // zoned ores only re-form in their own fields: Aurorite in deep space, Vantium where it was first found
 function oreHere(e,id){const d=DEF[id];return GASES.includes(e)||e==='bm'?false:e==='xc'&&d.home?false:e==='au'?d.kind==='deep':e==='nu'?!!(d.ores&&d.ores.nu):true}
@@ -5548,7 +5554,7 @@ function npcThink(e,dt){
       const d=d3(a,e),r=astR(a);
       if(e.side!=='brood'&&blHull(e.cls)){npcBlast(e,a,dt,s);break}
       if(d>r+150){steer(e,a.x,a.y,a.z,dt,true);faceTo(e,a,dt)}
-      else{brake(e,dt);if(faceTo(e,a,dt)<.3){e.mining=a;e.mineAcc+=e.st.drill*dt*(e.side==='brood'?(a.wpt?2:1):BAL.aiEff)*(e.mrK||1);while(e.mineAcc>=1){e.mineAcc-=1;const k=mainOre(a);if(!k)break;a.ore[k]--;if(!a.ore[k])delete a.ore[k];inv.add(e.cargo,k,1);if(oreTotal(a)<=0){removeAst(s,a);ai.ast=null;break}}}}
+      else{brake(e,dt);if(faceTo(e,a,dt)<.3){e.mining=a;e.mineAcc+=e.st.drill*dt*(e.side==='brood'?(a.wpt?2:1):BAL.aiEff)*(e.mrK||1);while(e.mineAcc>=1){e.mineAcc-=1;const k=mainOre(a);if(!k)break;oreLift(a,k,e.cargo);if(oreTotal(a)<=0){removeAst(s,a);ai.ast=null;break}}}}
       break}
     case 'hauler':{const g=ai.dest,hit=W.t-e.lastHit<4,dock=g.type==='station'||g.type==='outpost';e.boosting=hit;if(!dock&&g.to!==undefined&&d3(e,g)<900){npcGateJump(e,g,dt,1);break}const d=steer(e,g.x,g.y,g.z,dt,dock,hit?1.15:.75);faceTo(e,g,dt);if(dock&&d<200){despawn(e);break}break}
     case 'leave':{const g=e.gj?e.gj.g:nearestGate(e);npcGateJump(e,g,dt,1);break}
@@ -5562,7 +5568,7 @@ function npcBlast(e,a,dt,s){const ai=e.ai,r=astR(a);let B=ai.bl;if(!B||B.a!==a.i
   if(B.st==='set'){const pts=blPts(a),left=pts.filter(p=>!B.pts.some(x=>d3(x,p)<1)),q=(left.length?left:pts).slice().sort((u,v)=>d3(u,e)-d3(v,e))[0],sx=q.x-a.x,sy=q.y-a.y,sz=q.z-a.z,sl=hyp(sx,sy,sz)||1,o={x:q.x+sx/sl*170,y:q.y+sy/sl*170,z:q.z+sz/sl*170};
     steer(e,o.x,o.y,o.z,dt,true,.7);if(d3(e,q)<320||B.t>7){brake(e,dt);if(faceTo(e,q,dt)<.15&&(B.cd||0)<=W.t){B.cd=W.t+.8;B.fired++;(W.npcBl=W.npcBl||[]).push({x:e.x,y:e.y,z:e.z,tx:q.x,ty:q.y,tz:q.z,t:0,T:Math.max(.2,d3(e,q)/BL.spd)});B.pts.push({x:q.x,y:q.y,z:q.z});if(B.fired>=B.n){B.st='clear';B.t=0}}}else faceTo(e,o,dt);return}
   if(B.st==='clear'){const dx=e.x-a.x,dy=e.y-a.y,dz=e.z-a.z,l=hyp(dx,dy,dz)||1;steer(e,a.x+dx/l*(r+330),a.y+dy/l*(r+330),a.z+dz/l*(r+330),dt,true,.8);faceTo(e,a,dt);if(l>r+280||B.t>6){B.st='det';B.t=0}return}
-  if(B.st==='det'){const got={},room=e.st.cargo-invMass(e.cargo);let m=0;while(e.mineAcc>=1){const k=mainOre(a);if(!k||m+mass(k)>room)break;e.mineAcc-=1;a.ore[k]--;if(!a.ore[k])delete a.ore[k];got[k]=(got[k]||0)+1;m+=mass(k)}
+  if(B.st==='det'){const got={},room=e.st.cargo-invMass(e.cargo);let m=0;while(e.mineAcc>=1){const k=mainOre(a);if(!k||m+mass(k)>room)break;e.mineAcc-=1;m+=mass(k)*oreLift(a,k,got)}
     inv.addAll(e.cargo,got);const gone=oreTotal(a)<=0;for(const q of B.pts)fxBoom(q,Math.min(90,r*.9),'#ffd9a0');if(!MUTE&&W.player&&d3(e,W.player)<3000)SFX.crack(vPil(e));
     const t=oreTotal({ore:got});if(t>0){const q=B.pts[0]||a,nx=q.x-a.x,ny=q.y-a.y,nz=q.z-a.z,nl=hyp(nx,ny,nz)||1,sp=rnd(6,10);(W.npcCh=W.npcCh||[]).push({id:S.nextId++,e,k:mainOre({ore:got})||'fe',cr:chunkR(t),x:q.x+nx/nl*8,y:q.y+ny/nl*8,z:q.z+nz/nl*8,vx:nx/nl*sp,vy:ny/nl*sp,vz:nz/nl*sp,until:W.t+14})}
     if(gone){removeAst(s,a);ai.ast=null}B.st='scoop';B.t=0;return}
@@ -14695,7 +14701,7 @@ function pjLeave(e,r){const j=pjJob(r);return j&&r.state!=='work'&&r.leg<r.path.
   const R=S.stations[r.depot],s=S.sectors[W.sid],need=j?j.n-r.cut:0,full=invMass(e.cargo)>=Math.min(e.st.cargo,need);
   if(full||need<=0){if(SE&&R){const d=steer(e,SE.x,SE.y,SE.z,dt,true);faceTo(e,SE,dt);if(d<160){const m=invMass(e.cargo);inv.addAll(R.stock,e.cargo);e.cargo={};r.cut+=m;if(r.cut>=j.n){r.done=true;e.role='leave';e.pjRun=null;pjRunEnd(r,true,`${Math.round(r.cut)} t cut`)}}}return}
   let a=e.ai.ast;if(!a||!s.ast.includes(a)){a=s.ast.filter(x=>!x.comet&&oreTotal(x)>0).sort((p,q)=>d3(p,e)-d3(q,e))[0];e.ai.ast=a}if(!a){pjRunEnd(r,true,`${Math.round(r.cut)} t cut (the rocks ran out)`);e.role='leave';e.pjRun=null;return}
-  const d=d3(a,e),rr=astR(a);if(d>rr+150){steer(e,a.x,a.y,a.z,dt,true);faceTo(e,a,dt);return}brake(e,dt);if(faceTo(e,a,dt)<.3){e.mining=a;e.mineAcc+=PJR.mine*dt;while(e.mineAcc>=1){e.mineAcc-=1;const k=mainOre(a);if(!k)break;a.ore[k]--;if(!a.ore[k])delete a.ore[k];inv.add(e.cargo,k,1);if(oreTotal(a)<=0){removeAst(s,a);e.ai.ast=null;break}}}return}
+  const d=d3(a,e),rr=astR(a);if(d>rr+150){steer(e,a.x,a.y,a.z,dt,true);faceTo(e,a,dt);return}brake(e,dt);if(faceTo(e,a,dt)<.3){e.mining=a;e.mineAcc+=PJR.mine*dt;while(e.mineAcc>=1){e.mineAcc-=1;const k=mainOre(a);if(!k)break;oreLift(a,k,e.cargo);if(oreTotal(a)<=0){removeAst(s,a);e.ai.ast=null;break}}}return}
   return o.apply(this,arguments)}}
 // the ship leaves the world: its hold goes back aboard the run; through a gate it's on its next hop, at the station it has arrived
 {const o=returnHome;returnHome=function(e){if(e&&e.pjRun){const r=pjRunOf(e.pjRun);if(r){inv.addAll(r.load,e.cargo);inv.addAll(r.load,e.load);e.cargo={};e.load={};r.live=false;
@@ -14762,7 +14768,7 @@ function crSpawn(r,arrive){if(r.live||!W)return;const P=lairOwner({pid:r.pid||'m
     let a=ai.ast;if(!a||oreTotal(a)<=0||!S.sectors[W.sid].ast.includes(a))a=ai.ast=crewRock(e,b);if(!a){e.job='idle';return}
     const r=astR(a)+CRW.mineGap,q=ai.mo||(ai.mo=rdir(.5)),tx=a.x+q.x*r,ty=a.y+q.y*r,tz=a.z+q.z*r,d=hyp(tx-e.x,ty-e.y,tz-e.z);
     if(d>40){steer(e,tx,ty,tz,dt,true);faceTo(e,d>400?{x:tx,y:ty,z:tz}:a,dt);return}brake(e,dt);faceTo(e,a,dt);e.mining=a;
-    e.mineAcc=(e.mineAcc||0)+DEP.mine[e.cls]/60*dt;const s=S.sectors[W.sid];while(e.mineAcc>=1){e.mineAcc-=1;const k=mainOre(a);if(!k)break;a.ore[k]--;if(!a.ore[k])delete a.ore[k];inv.add(e.cargo,k,1);if(oreTotal(a)<=0){removeAst(s,a);ai.ast=null;break}}return}}
+    e.mineAcc=(e.mineAcc||0)+DEP.mine[e.cls]/60*dt;const s=S.sectors[W.sid];while(e.mineAcc>=1){e.mineAcc-=1;const k=mainOre(a);if(!k)break;oreLift(a,k,e.cargo);if(oreTotal(a)<=0){removeAst(s,a);ai.ast=null;break}}return}}
   return o.apply(this,arguments)}}
 // a crew ship leaving the world takes its hold home to the depot (the system closing, or a job change)
 {const o=returnHome;returnHome=function(e){if(e&&e.crewId&&invMass(e.cargo)>0){const R=S.stations[e.crewR];if(R)inv.addAll(R.stock,e.cargo);else toDebris(S.sectors[W.sid],e.cargo);e.cargo={}}return o.apply(this,arguments)}}
@@ -15718,7 +15724,7 @@ function indRock(e,s,I){const L=s.ast.filter(x=>!x.comet&&oreTotal(x)>0);if(!L.l
     let a=ai.ast;if(!a||!s.ast.includes(a)||oreTotal(a)<=0){a=indRock(e,s,I);ai.ast=a}if(!a){inv.addAll(I.hold,e.cargo);e.cargo={};indMineDone(I);inv.addAll(e.cargo,I.hold);I.hold={};I.live=true;return}
     const d=d3(a,e),rr=astR(a);if(d>rr+150){steer(e,a.x,a.y,a.z,dt,true);faceTo(e,a,dt);return}brake(e,dt);
     if(faceTo(e,a,dt)<.3){e.mining=a;e.mineAcc+=(IND.mineT[I.cls]||3)/60*dt*(1+.15*(((indGrades(I)||{}).drill||1)-1));const want=r.want;
-      while(e.mineAcc>=1){e.mineAcc-=1;const k=want&&(a.ore[want]||0)>0?want:mainOre(a);if(!k)break;a.ore[k]--;if(!a.ore[k])delete a.ore[k];inv.add(e.cargo,k,1);if(oreTotal(a)<=0){removeAst(s,a);ai.ast=null;break}}}return}
+      while(e.mineAcc>=1){e.mineAcc-=1;const k=want&&(a.ore[want]||0)>0?want:mainOre(a);if(!k)break;oreLift(a,k,e.cargo);if(oreTotal(a)<=0){removeAst(s,a);ai.ast=null;break}}}return}
   e.boosting=flee||W.t-e.lastHit<5||ptHas(I,'Speed Demon');
   if(r.leg<r.path.length-1){const g=W.ents.find(x=>x.type==='gate'&&x.to===r.path[r.leg+1]);if(g){npcGateJump(e,g,dt,e.boosting?1.15:.8);return}}
   if(r.k==='mine'&&r.to===W.sid){I.st='work';r.cut=0;e.role='miner';return}
@@ -24682,7 +24688,7 @@ function cvMinerThink(d,dt){const M=d.mom,ai=d.ai,P=S.player,s=S.sectors[W.sid];
   const a=ai.ast;if(!a){ai.mst='idle';const o=ai.orb+W.t*.2;steer(d,M.x+Math.cos(o)*home,M.y+40,M.z+Math.sin(o)*home,dt,true);faceTo(d,M,dt);return}
   const r=astR(a),da=d3(d,a);if(da>r+70){steer(d,a.x,a.y,a.z,dt,true);faceTo(d,a,dt);d.thrusting=true;ai.mst='out';return}
   brake(d,dt);ai.mst='mining';if(faceTo(d,a,dt)<.35){d.mining=a;d.mineAcc=(d.mineAcc||0)+CVMB.rate*dt;
-    while(d.mineAcc>=1){d.mineAcc-=1;const k=want&&a.ore[want]>0?want:want?null:mainOre(a);if(!k||invMass(d.cargo)+mass(k)>CVMB.hold+1e-6)break;a.ore[k]--;if(!a.ore[k])delete a.ore[k];inv.add(d.cargo,k,1);
+    while(d.mineAcc>=1){d.mineAcc-=1;const k=want&&a.ore[want]>0?want:want?null:mainOre(a);if(!k||invMass(d.cargo)+mass(k)>CVMB.hold+1e-6)break;oreLift(a,k,d.cargo);
       if(oreTotal(a)<=0){removeAst(s,a);ai.ast=null;break}}}}
 {const o=droneThink;droneThink=function(e,dt){if(e&&e.cvMine){if(NET.cl)return;cvMinerThink(e,dt);return}return o.apply(this,arguments)}}
 // the guard drones' controller leaves the miners alone (the Hangar's drones follow drnCtl as before)

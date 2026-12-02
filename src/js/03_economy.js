@@ -2,7 +2,13 @@
 // ============================================================ economy primitives
 function toDebris(s,o){const v=invVec(o);for(const e of RAWS)s.debris[e]+=v[e]}
 // skip: ores the buyer is already swimming in (left in the rocks so iron and copper keep flowing)
-function extract(s,n,noSeam,skip){const got={};let g=0;while(n>0&&s.ast.length&&g++<30){const a=pick(s.ast);if(a.comet||(noSeam&&a.seam))continue;const k=mainOre(a);if(!k){removeAst(s,a);continue}if(skip&&skip[k]&&g<24)continue;const m=Math.min(n,a.ore[k],ri(1,4));a.ore[k]-=m;if(a.ore[k]<=0)delete a.ore[k];n-=m;inv.add(got,k,m);if(oreTotal(a)<=0)removeAst(s,a)}return got}
+// (user, 1 Dec 2026) richer fields: a rock holds ORE_K times the ore of that kind (scaled once, oreRich), and a unit of mining work
+// lifts ORE_K times as much of it, so a field lasts as long as before and nothing is created (the ore is in the rock)
+const ORE_K={cu:1.5};
+// a live miner's unit of work on a rock lifts ORE_K of that ore (the fraction by chance)
+function oreLift(a,k,h){oreRich(a);const f=ORE_K[k]||1;let m=Math.floor(f)+(Math.random()<f%1?1:0);m=Math.min(m,a.ore[k]||0);a.ore[k]-=m;if(a.ore[k]<=0)delete a.ore[k];inv.add(h,k,m);return m}
+function oreRich(a){if(!a||a.oK)return;a.oK=1;for(const k in a.ore){const f=ORE_K[k];if(f&&f!==1)a.ore[k]=Math.round(a.ore[k]*f)}}
+function extract(s,n,noSeam,skip){const got={};let g=0;while(n>0&&s.ast.length&&g++<30){const a=pick(s.ast);if(a.comet||(noSeam&&a.seam))continue;oreRich(a);const k=mainOre(a);if(!k){removeAst(s,a);continue}if(skip&&skip[k]&&g<24)continue;const f=ORE_K[k]||1,m=Math.min(Math.ceil(n*f),a.ore[k],Math.max(1,Math.round(ri(1,4)*f)));a.ore[k]-=m;if(a.ore[k]<=0)delete a.ore[k];n-=m/f;inv.add(got,k,m);if(oreTotal(a)<=0)removeAst(s,a)}return got}
 function removeAst(s,a){const i=s.ast.indexOf(a);if(i>=0)s.ast.splice(i,1);if(W&&W.tgt&&W.tgt.ref===a)W.tgt=null}
 // zoned ores only re-form in their own fields: Aurorite in deep space, Vantium where it was first found
 function oreHere(e,id){const d=DEF[id];return GASES.includes(e)||e==='bm'?false:e==='xc'&&d.home?false:e==='au'?d.kind==='deep':e==='nu'?!!(d.ores&&d.ores.nu):true}

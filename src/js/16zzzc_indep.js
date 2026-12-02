@@ -232,7 +232,7 @@ function indRock(e,s,I){const L=s.ast.filter(x=>!x.comet&&oreTotal(x)>0);if(!L.l
     let a=ai.ast;if(!a||!s.ast.includes(a)||oreTotal(a)<=0){a=indRock(e,s,I);ai.ast=a}if(!a){inv.addAll(I.hold,e.cargo);e.cargo={};indMineDone(I);inv.addAll(e.cargo,I.hold);I.hold={};I.live=true;return}
     const d=d3(a,e),rr=astR(a);if(d>rr+150){steer(e,a.x,a.y,a.z,dt,true);faceTo(e,a,dt);return}brake(e,dt);
     if(faceTo(e,a,dt)<.3){e.mining=a;e.mineAcc+=(IND.mineT[I.cls]||3)/60*dt*(1+.15*(((indGrades(I)||{}).drill||1)-1));const want=r.want;
-      while(e.mineAcc>=1){e.mineAcc-=1;const k=want&&(a.ore[want]||0)>0?want:mainOre(a);if(!k)break;a.ore[k]--;if(!a.ore[k])delete a.ore[k];inv.add(e.cargo,k,1);if(oreTotal(a)<=0){removeAst(s,a);ai.ast=null;break}}}return}
+      while(e.mineAcc>=1){e.mineAcc-=1;const k=want&&(a.ore[want]||0)>0?want:mainOre(a);if(!k)break;oreLift(a,k,e.cargo);if(oreTotal(a)<=0){removeAst(s,a);ai.ast=null;break}}}return}
   e.boosting=flee||W.t-e.lastHit<5||ptHas(I,'Speed Demon');
   if(r.leg<r.path.length-1){const g=W.ents.find(x=>x.type==='gate'&&x.to===r.path[r.leg+1]);if(g){npcGateJump(e,g,dt,e.boosting?1.15:.8);return}}
   if(r.k==='mine'&&r.to===W.sid){I.st='work';r.cut=0;e.role='miner';return}

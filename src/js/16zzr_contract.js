@@ -66,7 +66,7 @@ function pjLeave(e,r){const j=pjJob(r);return j&&r.state!=='work'&&r.leg<r.path.
   const R=S.stations[r.depot],s=S.sectors[W.sid],need=j?j.n-r.cut:0,full=invMass(e.cargo)>=Math.min(e.st.cargo,need);
   if(full||need<=0){if(SE&&R){const d=steer(e,SE.x,SE.y,SE.z,dt,true);faceTo(e,SE,dt);if(d<160){const m=invMass(e.cargo);inv.addAll(R.stock,e.cargo);e.cargo={};r.cut+=m;if(r.cut>=j.n){r.done=true;e.role='leave';e.pjRun=null;pjRunEnd(r,true,`${Math.round(r.cut)} t cut`)}}}return}
   let a=e.ai.ast;if(!a||!s.ast.includes(a)){a=s.ast.filter(x=>!x.comet&&oreTotal(x)>0).sort((p,q)=>d3(p,e)-d3(q,e))[0];e.ai.ast=a}if(!a){pjRunEnd(r,true,`${Math.round(r.cut)} t cut (the rocks ran out)`);e.role='leave';e.pjRun=null;return}
-  const d=d3(a,e),rr=astR(a);if(d>rr+150){steer(e,a.x,a.y,a.z,dt,true);faceTo(e,a,dt);return}brake(e,dt);if(faceTo(e,a,dt)<.3){e.mining=a;e.mineAcc+=PJR.mine*dt;while(e.mineAcc>=1){e.mineAcc-=1;const k=mainOre(a);if(!k)break;a.ore[k]--;if(!a.ore[k])delete a.ore[k];inv.add(e.cargo,k,1);if(oreTotal(a)<=0){removeAst(s,a);e.ai.ast=null;break}}}return}
+  const d=d3(a,e),rr=astR(a);if(d>rr+150){steer(e,a.x,a.y,a.z,dt,true);faceTo(e,a,dt);return}brake(e,dt);if(faceTo(e,a,dt)<.3){e.mining=a;e.mineAcc+=PJR.mine*dt;while(e.mineAcc>=1){e.mineAcc-=1;const k=mainOre(a);if(!k)break;oreLift(a,k,e.cargo);if(oreTotal(a)<=0){removeAst(s,a);e.ai.ast=null;break}}}return}
   return o.apply(this,arguments)}}
 // the ship leaves the world: its hold goes back aboard the run; through a gate it's on its next hop, at the station it has arrived
 {const o=returnHome;returnHome=function(e){if(e&&e.pjRun){const r=pjRunOf(e.pjRun);if(r){inv.addAll(r.load,e.cargo);inv.addAll(r.load,e.load);e.cargo={};e.load={};r.live=false;

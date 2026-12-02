@@ -49,7 +49,7 @@ function crSpawn(r,arrive){if(r.live||!W)return;const P=lairOwner({pid:r.pid||'m
     let a=ai.ast;if(!a||oreTotal(a)<=0||!S.sectors[W.sid].ast.includes(a))a=ai.ast=crewRock(e,b);if(!a){e.job='idle';return}
     const r=astR(a)+CRW.mineGap,q=ai.mo||(ai.mo=rdir(.5)),tx=a.x+q.x*r,ty=a.y+q.y*r,tz=a.z+q.z*r,d=hyp(tx-e.x,ty-e.y,tz-e.z);
     if(d>40){steer(e,tx,ty,tz,dt,true);faceTo(e,d>400?{x:tx,y:ty,z:tz}:a,dt);return}brake(e,dt);faceTo(e,a,dt);e.mining=a;
-    e.mineAcc=(e.mineAcc||0)+DEP.mine[e.cls]/60*dt;const s=S.sectors[W.sid];while(e.mineAcc>=1){e.mineAcc-=1;const k=mainOre(a);if(!k)break;a.ore[k]--;if(!a.ore[k])delete a.ore[k];inv.add(e.cargo,k,1);if(oreTotal(a)<=0){removeAst(s,a);ai.ast=null;break}}return}}
+    e.mineAcc=(e.mineAcc||0)+DEP.mine[e.cls]/60*dt;const s=S.sectors[W.sid];while(e.mineAcc>=1){e.mineAcc-=1;const k=mainOre(a);if(!k)break;oreLift(a,k,e.cargo);if(oreTotal(a)<=0){removeAst(s,a);ai.ast=null;break}}return}}
   return o.apply(this,arguments)}}
 // a crew ship leaving the world takes its hold home to the depot (the system closing, or a job change)
 {const o=returnHome;returnHome=function(e){if(e&&e.crewId&&invMass(e.cargo)>0){const R=S.stations[e.crewR];if(R)inv.addAll(R.stock,e.cargo);else toDebris(S.sectors[W.sid],e.cargo);e.cargo={}}return o.apply(this,arguments)}}
