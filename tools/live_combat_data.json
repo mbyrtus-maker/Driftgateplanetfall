@@ -17647,6 +17647,1699 @@
    "sHull": 0.079,
    "capHull": 1,
    "wingLeft": null
+  },
+  {
+   "name": "Brood 8 v capital station",
+   "A": [
+    {
+     "side": "brood",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "bomber",
+     "tier": 2
+    }
+   ],
+   "kind": "core",
+   "lvl": [
+    4
+   ],
+   "gar": 2.433,
+   "D": [
+    {
+     "st": "core"
+    },
+    {
+     "side": "halcyon",
+     "cls": "striker",
+     "tier": 1
+    },
+    {
+     "side": "halcyon",
+     "cls": "striker",
+     "tier": 1
+    },
+    {
+     "side": "halcyon",
+     "cls": "striker",
+     "tier": 1
+    }
+   ],
+   "live_win": 0,
+   "live_alive": 0,
+   "secs": 53.65,
+   "n": 60,
+   "sHull": 0.917,
+   "capHull": null,
+   "wingLeft": null
+  },
+  {
+   "name": "Brood 12 v capital station",
+   "A": [
+    {
+     "side": "brood",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "bomber",
+     "tier": 2
+    }
+   ],
+   "kind": "core",
+   "lvl": [
+    4
+   ],
+   "gar": 2.033,
+   "D": [
+    {
+     "st": "core"
+    },
+    {
+     "side": "halcyon",
+     "cls": "striker",
+     "tier": 1
+    },
+    {
+     "side": "halcyon",
+     "cls": "striker",
+     "tier": 1
+    },
+    {
+     "side": "halcyon",
+     "cls": "striker",
+     "tier": 1
+    }
+   ],
+   "live_win": 0,
+   "live_alive": 0,
+   "secs": 62.733,
+   "n": 60,
+   "sHull": 0.7,
+   "capHull": null,
+   "wingLeft": null
+  },
+  {
+   "name": "Brood 16 v capital station",
+   "A": [
+    {
+     "side": "brood",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "bomber",
+     "tier": 2
+    }
+   ],
+   "kind": "core",
+   "lvl": [
+    4
+   ],
+   "gar": 2,
+   "D": [
+    {
+     "st": "core"
+    },
+    {
+     "side": "halcyon",
+     "cls": "striker",
+     "tier": 1
+    },
+    {
+     "side": "halcyon",
+     "cls": "striker",
+     "tier": 1
+    },
+    {
+     "side": "halcyon",
+     "cls": "striker",
+     "tier": 1
+    }
+   ],
+   "live_win": 0.133,
+   "live_alive": 0.116,
+   "secs": 62.717,
+   "n": 60,
+   "sHull": 0.412,
+   "capHull": null,
+   "wingLeft": null
+  },
+  {
+   "name": "Brood 20 v capital station",
+   "A": [
+    {
+     "side": "brood",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "bomber",
+     "tier": 2
+    }
+   ],
+   "kind": "core",
+   "lvl": [
+    4
+   ],
+   "gar": 1.867,
+   "D": [
+    {
+     "st": "core"
+    },
+    {
+     "side": "halcyon",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "halcyon",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "halcyon",
+     "cls": "striker",
+     "tier": 2
+    }
+   ],
+   "live_win": 0.633,
+   "live_alive": 0.569,
+   "secs": 42.1,
+   "n": 60,
+   "sHull": 0.123,
+   "capHull": null,
+   "wingLeft": null
+  },
+  {
+   "name": "Brood 8 v capital station bare",
+   "A": [
+    {
+     "side": "brood",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "bomber",
+     "tier": 2
+    }
+   ],
+   "kind": "core",
+   "lvl": [
+    4
+   ],
+   "gar": 2.417,
+   "D": [
+    {
+     "st": "core"
+    },
+    {
+     "side": "halcyon",
+     "cls": "striker",
+     "tier": 1
+    },
+    {
+     "side": "halcyon",
+     "cls": "striker",
+     "tier": 1
+    },
+    {
+     "side": "halcyon",
+     "cls": "striker",
+     "tier": 1
+    }
+   ],
+   "live_win": 0,
+   "live_alive": 0,
+   "secs": 55.233,
+   "n": 60,
+   "sHull": 0.855,
+   "capHull": null,
+   "wingLeft": null
+  },
+  {
+   "name": "Brood 12 v capital station bare",
+   "A": [
+    {
+     "side": "brood",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "bomber",
+     "tier": 2
+    }
+   ],
+   "kind": "core",
+   "lvl": [
+    4
+   ],
+   "gar": 1.85,
+   "D": [
+    {
+     "st": "core"
+    },
+    {
+     "side": "halcyon",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "halcyon",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "halcyon",
+     "cls": "striker",
+     "tier": 2
+    }
+   ],
+   "live_win": 0,
+   "live_alive": 0,
+   "secs": 72.117,
+   "n": 60,
+   "sHull": 0.607,
+   "capHull": null,
+   "wingLeft": null
+  },
+  {
+   "name": "Brood 16 v capital station bare",
+   "A": [
+    {
+     "side": "brood",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "bomber",
+     "tier": 2
+    }
+   ],
+   "kind": "core",
+   "lvl": [
+    4
+   ],
+   "gar": 1.817,
+   "D": [
+    {
+     "st": "core"
+    },
+    {
+     "side": "halcyon",
+     "cls": "striker",
+     "tier": 1
+    },
+    {
+     "side": "halcyon",
+     "cls": "striker",
+     "tier": 1
+    },
+    {
+     "side": "halcyon",
+     "cls": "striker",
+     "tier": 1
+    }
+   ],
+   "live_win": 0.433,
+   "live_alive": 0.386,
+   "secs": 52.4,
+   "n": 60,
+   "sHull": 0.242,
+   "capHull": null,
+   "wingLeft": null
+  },
+  {
+   "name": "Brood 20 v capital station bare",
+   "A": [
+    {
+     "side": "brood",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "brood",
+     "cls": "bomber",
+     "tier": 2
+    }
+   ],
+   "kind": "core",
+   "lvl": [
+    4
+   ],
+   "gar": 1.817,
+   "D": [
+    {
+     "st": "core"
+    },
+    {
+     "side": "halcyon",
+     "cls": "striker",
+     "tier": 1
+    },
+    {
+     "side": "halcyon",
+     "cls": "striker",
+     "tier": 1
+    },
+    {
+     "side": "halcyon",
+     "cls": "striker",
+     "tier": 1
+    }
+   ],
+   "live_win": 0.767,
+   "live_alive": 0.697,
+   "secs": 39.667,
+   "n": 60,
+   "sHull": 0.098,
+   "capHull": null,
+   "wingLeft": null
+  },
+  {
+   "name": "power 16 v capital station",
+   "A": [
+    {
+     "side": "varkesh",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    }
+   ],
+   "kind": "core",
+   "lvl": [
+    4
+   ],
+   "gar": 2.15,
+   "D": [
+    {
+     "st": "core"
+    },
+    {
+     "side": "halcyon",
+     "cls": "striker",
+     "tier": 1
+    },
+    {
+     "side": "halcyon",
+     "cls": "striker",
+     "tier": 1
+    },
+    {
+     "side": "halcyon",
+     "cls": "striker",
+     "tier": 1
+    }
+   ],
+   "live_win": 0.117,
+   "live_alive": 0.097,
+   "secs": 67.067,
+   "n": 60,
+   "sHull": 0.456,
+   "capHull": null,
+   "wingLeft": null
+  },
+  {
+   "name": "power 20 v capital station",
+   "A": [
+    {
+     "side": "varkesh",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    }
+   ],
+   "kind": "core",
+   "lvl": [
+    4
+   ],
+   "gar": 2.1,
+   "D": [
+    {
+     "st": "core"
+    },
+    {
+     "side": "halcyon",
+     "cls": "striker",
+     "tier": 1
+    },
+    {
+     "side": "halcyon",
+     "cls": "striker",
+     "tier": 1
+    },
+    {
+     "side": "halcyon",
+     "cls": "striker",
+     "tier": 1
+    }
+   ],
+   "live_win": 0.5,
+   "live_alive": 0.454,
+   "secs": 59.55,
+   "n": 60,
+   "sHull": 0.215,
+   "capHull": null,
+   "wingLeft": null
+  },
+  {
+   "name": "power 24 v capital station",
+   "A": [
+    {
+     "side": "varkesh",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    }
+   ],
+   "kind": "core",
+   "lvl": [
+    4
+   ],
+   "gar": 2.083,
+   "D": [
+    {
+     "st": "core"
+    },
+    {
+     "side": "halcyon",
+     "cls": "striker",
+     "tier": 1
+    },
+    {
+     "side": "halcyon",
+     "cls": "striker",
+     "tier": 1
+    },
+    {
+     "side": "halcyon",
+     "cls": "striker",
+     "tier": 1
+    }
+   ],
+   "live_win": 0.85,
+   "live_alive": 0.794,
+   "secs": 40.067,
+   "n": 60,
+   "sHull": 0.075,
+   "capHull": null,
+   "wingLeft": null
+  },
+  {
+   "name": "power 12 v hive",
+   "A": [
+    {
+     "side": "varkesh",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    }
+   ],
+   "kind": "hive",
+   "lvl": [
+    0
+   ],
+   "gar": 2.517,
+   "D": [
+    {
+     "st": "hive"
+    },
+    {
+     "side": "brood",
+     "cls": "interceptor",
+     "tier": 1
+    },
+    {
+     "side": "brood",
+     "cls": "striker",
+     "tier": 1
+    },
+    {
+     "side": "brood",
+     "cls": "heavy",
+     "tier": 1
+    },
+    {
+     "side": "brood",
+     "cls": "striker",
+     "tier": 1
+    }
+   ],
+   "live_win": 0,
+   "live_alive": 0.031,
+   "secs": 90.383,
+   "n": 60,
+   "sHull": 0.41,
+   "capHull": null,
+   "wingLeft": null
+  },
+  {
+   "name": "power 20 v hive",
+   "A": [
+    {
+     "side": "varkesh",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    }
+   ],
+   "kind": "hive",
+   "lvl": [
+    0
+   ],
+   "gar": 2.733,
+   "D": [
+    {
+     "st": "hive"
+    },
+    {
+     "side": "brood",
+     "cls": "interceptor",
+     "tier": 1
+    },
+    {
+     "side": "brood",
+     "cls": "striker",
+     "tier": 1
+    },
+    {
+     "side": "brood",
+     "cls": "heavy",
+     "tier": 1
+    },
+    {
+     "side": "brood",
+     "cls": "striker",
+     "tier": 1
+    }
+   ],
+   "live_win": 1,
+   "live_alive": 0.912,
+   "secs": 26.45,
+   "n": 60,
+   "sHull": 0,
+   "capHull": null,
+   "wingLeft": null
+  },
+  {
+   "name": "power 28 v hive",
+   "A": [
+    {
+     "side": "varkesh",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "striker",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "interceptor",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    },
+    {
+     "side": "varkesh",
+     "cls": "bomber",
+     "tier": 2
+    }
+   ],
+   "kind": "hive",
+   "lvl": [
+    0
+   ],
+   "gar": 2.817,
+   "D": [
+    {
+     "st": "hive"
+    },
+    {
+     "side": "brood",
+     "cls": "striker",
+     "tier": 1
+    },
+    {
+     "side": "brood",
+     "cls": "striker",
+     "tier": 1
+    },
+    {
+     "side": "brood",
+     "cls": "heavy",
+     "tier": 1
+    },
+    {
+     "side": "brood",
+     "cls": "striker",
+     "tier": 1
+    }
+   ],
+   "live_win": 1,
+   "live_alive": 0.954,
+   "secs": 22.4,
+   "n": 60,
+   "sHull": 0,
+   "capHull": null,
+   "wingLeft": null
   }
  ],
  "danger": [
