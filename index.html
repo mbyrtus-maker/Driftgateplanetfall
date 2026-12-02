@@ -25530,8 +25530,11 @@ function intelDefence(sid,att){const D=[],R=S.stations[sid],oid=OUT_BY_SECTOR[si
   if(ro)for(const m of ro.m)if(!m.live)D.push({side:ro.f,cls:m.c||'striker',tier:m.t||factionTier(ro.f)});
   for(const t of S.frigates||[])if(t.sector===sid&&!t.live&&t.hull>0&&sideNorm(t.side)===sideNorm(owner))D.push(lfCapUnit(t));
   return D}
-function intelRecord(f,sid){intelOf(f)[sid]={T:S.T,D:intelDefence(sid,f)}}
-function intelFresh(f,sid){const x=intelOf(f)[sid];return!!x&&S.T-x.T<=INTEL.fresh}
+// a report is fresh for INTEL.fresh seconds and only while the site still has the owner that was seen (1 Dec 2026: a report from
+// before the Brood built a depot there read as an empty system, and a 4-ship strike went in at about 30% odds)
+function intelOwner(sid){const R=S.stations[sid],oid=OUT_BY_SECTOR[sid],o=oid&&S.outposts[oid];return(R&&R.owner)||(o&&o.owner)||null}
+function intelRecord(f,sid){intelOf(f)[sid]={T:S.T,D:intelDefence(sid,f),own:intelOwner(sid)}}
+function intelFresh(f,sid){const x=intelOf(f)[sid];return!!x&&S.T-x.T<=INTEL.fresh&&x.own===intelOwner(sid)}
 function broodSees(){const C=new Set();for(const t of territory('brood')){C.add(t);for(const n of NEIGH[t])C.add(n)}
   for(const r of S.raids||[])if(r.side==='brood')C.add(r.sector);for(const t of S.scouts||[])if(t.side==='brood')C.add(t.sector);return C}
 function scoutIntelTick(){if(S.T%30)return;for(const f of FAC_IDS)for(const sid of covOf(f,true))intelRecord(f,sid);for(const sid of broodSees())intelRecord('brood',sid)}
