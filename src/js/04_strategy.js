@@ -381,7 +381,7 @@ function mineSkip(f){const st=FAC_IDS.includes(f)&&S.econ.stock[f];if(!st)return
 // targets near the Wrack, 1.2x next door down to 0.5x at the galaxy's edge; and a player's Depot weighs 0.5 like a power's
 // (it was 1.4, from Driftgate 1, where the player ran a faction)
 function pirNear(sec){const h=(HOP.wr&&HOP.wr[sec]!=null)?HOP.wr[sec]:9;return Math.max(.5,1.2-.1*h)}
-const BROOD_CHECK={n:8,up:4,down:.4};
+const BROOD_CHECK={n:6,up:4,down:.4};   /* (user, 1 Dec 2026) containment from 6 systems (was 8) */
 // (user, 1 Dec 2026) the Brood leaves the powers' capital stations alone until it holds BROOD_CORE_AT systems: a won raid on one hauls
 // off a tenth of the owner's stores, and sized strikes won two in three, about 22 a power a galaxy
 const BROOD_CORE_AT=12;
