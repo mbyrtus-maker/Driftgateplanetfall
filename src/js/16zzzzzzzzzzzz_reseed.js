@@ -3,14 +3,14 @@
 // "When things are destroyed their salvage drops there but their ore debris starts reseeding core systems first and then
 // moves towards deep space as it reseeds." Only the physical salvage of live wrecks (crates, capital wrecks) stays where a ship
 // died. The raw debris of iron, copper, iridium and xenocrystal heads, hop by hop, for the nearest core system: every system
-// with a capital station or the Brood's hive. There it joins that system's reseed pool (sector.rsd), which re-forms as ore in the
+// with a capital station (not the Brood's hive: user, 1 Dec 2026, after the hive fed the Brood). There it joins that system's reseed pool (sector.rsd), which re-forms as ore in the
 // rock (where that ore occurs) and drifts outward, a hop at a time, away from the core and toward deep space, reseeding as it
 // goes; at the end of the line (no system further out) it re-forms whatever it is. Gold and nuclide keep their own routes (to
 // deep space, to the nuclide fields). Nothing is created or lost: debris only moves between pools and into the rock.
 const RS={ores:['fe','cu','ir','xc'],inK:.5,re:.06,out:.04};
 let rsMemo={T:-1,D:null};
-function rsCores(){const C=[];for(const id in S.stations){const R=S.stations[id];if(R&&(R.kind==='core'||R.kind==='hive'))C.push(id)}
-  if(!C.length)for(const d of SECTOR_DEFS)if(d.kind==='core'||d.kind==='hive')C.push(d.id);return C}
+function rsCores(){const C=[];for(const id in S.stations){const R=S.stations[id];if(R&&R.kind==='core')C.push(id)}
+  if(!C.length)for(const d of SECTOR_DEFS)if(d.kind==='core')C.push(d.id);return C}
 function rsMap(){if(rsMemo.T===S.T&&rsMemo.D)return rsMemo.D;const C=rsCores(),D={};for(const d of SECTOR_DEFS){let m=99;for(const c of C)m=Math.min(m,HOP[c][d.id]);D[d.id]=m}rsMemo={T:S.T,D};return D}
 function rsDeepH(id){let m=99;for(const x of DEEP)m=Math.min(m,HOP[x][id]);return m}
 function rsHold(s){const h={};for(const e of RS.ores){h[e]=s.debris[e]||0;s.debris[e]=0}return h}
