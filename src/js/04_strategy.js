@@ -382,6 +382,10 @@ function mineSkip(f){const st=FAC_IDS.includes(f)&&S.econ.stock[f];if(!st)return
 // (it was 1.4, from Driftgate 1, where the player ran a faction)
 function pirNear(sec){const h=(HOP.wr&&HOP.wr[sec]!=null)?HOP.wr[sec]:9;return Math.max(.5,1.2-.1*h)}
 const BROOD_CHECK={n:8,up:4,down:.4};
+// (user, 1 Dec 2026) the Brood leaves the powers' capital stations alone until it holds BROOD_CORE_AT systems: a won raid on one hauls
+// off a tenth of the owner's stores, and sized strikes won two in three, about 22 a power a galaxy
+const BROOD_CORE_AT=12;
+function broodCoreOK(){return(controlCounts().brood||0)>=BROOD_CORE_AT}
 function planOffensive(f){if(FACTIONS[f]&&f!=='brood'&&campBusy(f)){S.ai[f].next=S.T+rnd(30,50);return}
   const terr=territory(f),busy=new Set(S.events.filter(e=>e.type==='offensive'&&e.stage!=='done'&&e.att===f).map(e=>e.st?'st:'+e.st:e.target)),c=[],pf=S.player.sworn;
   const adjOf=sec=>terr.has(sec)||NEIGH[sec].some(n=>terr.has(n)),hopTo=sec=>{let m=9;for(const t of terr)m=Math.min(m,HOP[t][sec]);return m},bw=sec=>{const h=hopTo(sec);return h<=1?1.6:h===2?1.1:h===3?.7:.4};
@@ -392,7 +396,7 @@ function planOffensive(f){if(FACTIONS[f]&&f!=='brood'&&campBusy(f)){S.ai[f].next
     else if(f==='brood'){if(o.owner==='pirate')continue;w=(o.owner?1.6*bstr(o.owner):2.2)*bw(o.sector)}
     else{w=!o.owner?3:o.owner==='player'?2:o.owner==='brood'?3.4:o.owner==='pirate'?(id==='wrack'?.8:2):1.4;w*=adjOf(o.sector)?1.6:.3}
     c.push([{out:id},w])}
-  for(const sid in S.stations){const R=S.stations[sid];if(R.owner===f||(R.owner==='neutral'&&f!=='brood')||busy.has('st:'+sid)||R.kind==='hive'||!fightsAt(f,R.owner)||(R.grace&&R.grace>S.T))continue;const adj=adjOf(sid);let w=0;
+  for(const sid in S.stations){const R=S.stations[sid];if(R.owner===f||(R.owner==='neutral'&&f!=='brood')||busy.has('st:'+sid)||R.kind==='hive'||!fightsAt(f,R.owner)||(R.grace&&R.grace>S.T)||(f==='brood'&&R.kind==='core'&&!broodCoreOK()))continue;const adj=adjOf(sid);let w=0;
     if(f==='brood')w=R.kind==='core'?(adj?.5*bstr(R.owner):0):R.kind==='free'?1.8*bw(sid):2.6*bw(sid)*bstr(R.owner);
     else if(R.kind==='depot'){if(f==='pirate')w=DEF[sid].home&&R.owner!=='player'?0:.5*pirNear(sid);else w=(R.owner==='brood'?BAL.antiBrood:R.owner==='player'?1.2:DEF[sid].home?.15:.9)*(adj?1.4:.2)}
     if(w>0)c.push([{st:sid},w])}

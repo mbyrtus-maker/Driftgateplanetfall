@@ -34,7 +34,7 @@ function surgeFit(ld,srcs,st){if(haveIn(ld,srcs))return true;for(const x in ld){
 // the target: on the edge of Brood space, held by someone else, with something to take
 function surgeTargets(){const g=surgeOf(),c=[];for(const d of SECTOR_DEFS){const sid=d.id;if(broodHeld(sid)||!NEIGH[sid].some(n=>broodHeld(n)))continue;
     const R=S.stations[sid],oid=OUT_BY_SECTOR[sid],o=oid&&S.outposts[oid];let tgt=null;
-    if(R&&R.kind!=='hive'&&R.owner!=='brood'&&fightsAt('brood',R.owner)&&!(R.grace>S.T))tgt={st:sid};else if(o&&o.owner!=='brood'&&o.owner!=='pirate')tgt={out:oid};if(!tgt)continue;
+    if(R&&R.kind!=='hive'&&R.owner!=='brood'&&fightsAt('brood',R.owner)&&!(R.grace>S.T)&&(R.kind!=='core'||broodCoreOK()))tgt={st:sid};else if(o&&o.owner!=='brood'&&o.owner!=='pirate')tgt={out:oid};if(!tgt)continue;
     if(S.events.some(e=>e.type==='offensive'&&e.stage!=='done'&&e.att==='brood'&&(tgt.st?e.st===sid:e.target===tgt.out)))continue;
     const sal=g.at[sid]||0,rich=R?invValue(storeOf(R)||{})*.05:(o?invValue(o.stock||{})*.05:0);c.push([{sid,tgt},1+sal+rich])}
   if(!c.length)return null;c.sort((a,b)=>b[1]-a[1]);return c.map(x=>x[0])}
