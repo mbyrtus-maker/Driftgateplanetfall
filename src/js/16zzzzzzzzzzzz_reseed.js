@@ -20,7 +20,8 @@ function rsRock(s,e,m){const c=s.ast.filter(a=>!a.comet&&a.ore[e]&&oreTotal(a)<1
   else if(s.ast.length>60){const a=pick(s.ast.filter(a=>!a.comet))||s.ast[0];inv.add(a.ore,e,m)}
   else s.ast.push({id:S.nextId++,...newAstPos(s),ore:{[e]:m},seed:ri(1,1e9)})}
 // regrow: the old rule for every other ore; the reseed pool re-forms here where the ore occurs (anything, at the end of the line)
-{const o=regrow;regrow=function(s){const h=rsHold(s);try{o.apply(this,arguments)}finally{rsBack(s,h)}
+// (user, 2 Dec 2026) a system the Brood hold doesn't re-form at all: the grazed fields run dry (16zzzzzzzzzzzzz_biomass.js)
+{const o=regrow;regrow=function(s){if(typeof BIO!=='undefined'&&BIO.on&&broodHeld(s.id))return;const h=rsHold(s);try{o.apply(this,arguments)}finally{rsBack(s,h)}
   const P=s.rsd;if(!P)return;const D=rsMap(),end=!NEIGH[s.id].some(n=>D[n]>D[s.id]);
   for(const e of RS.ores){const p=P[e]||0;if(p<=0)continue;if(!oreHere(e,s.id)&&!end)continue;const m=Math.min(p,Math.max(1,Math.ceil(p*RS.re)));P[e]=p-m;rsRock(s,e,m)}}}
 // diffuse: raw debris moves toward the nearest core and joins its reseed pool there; the pool drifts outward toward deep space
