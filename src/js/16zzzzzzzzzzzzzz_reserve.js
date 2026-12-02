@@ -15,7 +15,7 @@
 //     value, raised by how far short the power is and by how long the order has gone unfilled (up to RES.pMax), lowered as it
 //     fills. The player and independent miners take them as any order; freeports sell into them from their shelves when the
 //     price beats their own. Goods and credits only move, so the ledger stays exact.
-const RES={on:true,opsH:.25,goods:['plate','wire','coil','missile','torpedo','frame','drone'],ores:['cu','fe','ir','xc'],every:60,cap:400,life:1800,pMax:2.5,ageK:.1,min:10,fpKeep:27,mine:1,lead:1800};
+const RES={on:true,share:.5,opsH:.25,goods:['plate','wire','coil','missile','torpedo','frame','drone'],ores:['cu','fe','ir','xc'],every:60,cap:400,life:1800,pMax:2.5,ageK:.1,min:10,fpKeep:27,mine:1,lead:1800};
 let RES_HOLD=null,RES_IN=0;
 function resOf(f){S.res=S.res||{};return S.res[f]=S.res[f]||{acc:{},rate:{},t0:S.T,proj:null}}
 function resStores(f){return[S.econ.stock[f],S.econ.fleet[f]].filter(Boolean)}
@@ -54,7 +54,10 @@ let RES_BLOCK=0;
 function resVal(o){let v=0;for(const k in o)v+=baseValue(k)*o[k];return v}
 function resProg(P){if(!P||!P.cost)return 0;let a=0,b=0;for(const k in P.cost){const w=baseValue(k);b+=w*P.cost[k];a+=w*Math.min(P.cost[k],(P.fund&&P.fund[k])||0)}return b?a/b:1}
 function resLeft(P){const o={};for(const k in P.cost){const d=P.cost[k]-((P.fund&&P.fund[k])||0);if(d>0)o[k]=d}return o}
-function resFund(P,src,keep){P.fund=P.fund||{};for(const k in P.cost){const want=P.cost[k]-(P.fund[k]||0);if(want<=0)continue;const m=Math.min(want,Math.floor((src[k]||0)-((keep&&keep[k])||0)));if(m>0)inv.add(P.fund,k,inv.take(src,k,m))}}
+// (user, 2 Dec 2026: "Projects take only part of the surplus, let's keep the galaxy hopping") a power's project draws at most
+// RES.share of what's above the operations share each minute; the rest stays for strikes and everything else. A player's queue
+// (no keep) takes what its station's store holds.
+function resFund(P,src,keep,share){P.fund=P.fund||{};for(const k in P.cost){const want=P.cost[k]-(P.fund[k]||0);if(want<=0)continue;const sur=(src[k]||0)-((keep&&keep[k])||0);const m=Math.min(want,Math.floor(share?sur*share:sur));if(m>0)inv.add(P.fund,k,inv.take(src,k,m))}}
 function resRefund(P,to){if(P&&P.fund){inv.addAll(to,P.fund);P.fund={}}}
 // lay a power's funded project down
 function resStart(f,P){const T=S.T,force={...P.fund};P.fund={};
@@ -65,13 +68,16 @@ function resStart(f,P){const T=S.T,force={...P.fund};P.fund={};
   if(P.k==='dst'){S.events.push({id:S.nextId++,type:'dstbuild',t0:T,yard:f,att:f,sector:Y.sector,force,until:T+ESCORT_TIME*DST.timeK,stage:'building'});return true}
   if(P.k==='dev'){const R=S.stations[P.sid];if(R&&R.owner===f&&devBuild(R,P.dk,[force])){inv.addAll(S.econ.stock[f],force);const lvl=devOf(R)[P.dk];if(friendSide(f)||covered(R.sid))feed(`${R.name} has ${lvl>1?'upgraded its':'added a'} ${DEV_TXT[P.dk][0]}${lvl>1?' to level '+lvl:''}.`,friendSide(f)?'info':'news');return true}inv.addAll(S.econ.stock[f],force);return false}
   inv.addAll(S.econ.stock[f],force);return false}
-function resFundTick(){for(const f of FAC_IDS){const R=resOf(f),P=R.proj,st=S.econ.stock[f];if(!P||!st)continue;RES_IN++;try{resFund(P,st,resOps(f))}finally{RES_IN--}
+function resFundTick(){for(const f of FAC_IDS){const R=resOf(f),P=R.proj,st=S.econ.stock[f];if(!P||!st)continue;RES_IN++;try{resFund(P,st,resOps(f),RES.share)}finally{RES_IN--}
   if(resProg(P)>=1-1e-9){if(resStart(f,P))R.done=(R.done||0)+1;R.proj=null}}}
 // the projects' funds are on the ledger
 {const o=ledger;ledger=function(){const r=o.apply(this,arguments);try{const L=r.L['Projects']=rawZ();for(const f of FAC_IDS){const P=S.res&&S.res[f]&&S.res[f].proj;if(P&&P.fund)invVec(P.fund,L)}for(const Q of resPlayerQueues())for(const x of Q)if(x.fund)invVec(x.fund,L);for(const e of RAWS)r.tot[e]=(r.tot[e]||0)+L[e]}catch(e){console.error(e)}return r}}
 // ---- supply contracts
 function resShortRaw(f){const N=resNeed(f);if(!N)return null;const short={};for(const k in N){const d=N[k]-resHave(f,k);if(d>0)short[k]=d}
-  const v=invVec(short),out={};for(const e of RES.ores){const d=Math.ceil((v[e]||0)-Math.max(0,resHave(f,e)-80));if(d>=RES.min)out[e]=d}return out}
+  // the workshop turns wire, plate and spare ore into what's short, so what it already holds counts first (2 Dec 2026: copper
+  // orders stayed up while 3,000 wire sat in the warehouse)
+  const ops=resOps(f),spare={};for(const k of['wire','plate','coil'])if(!short[k]){const x=resHave(f,k)-(ops[k]||0)-((N&&N[k])||0);if(x>0)spare[k]=x}
+  const v=invVec(short),sv=invVec(spare),out={};for(const e of RES.ores){const d=Math.ceil((v[e]||0)-(sv[e]||0)-Math.max(0,resHave(f,e)-80));if(d>=RES.min)out[e]=d}return out}
 function resUnit(c,f,shortTot){const age=(S.T-c.t0)/600;return Math.ceil(baseValue(c.item)*Math.min(RES.pMax,1+Math.min(1,shortTot)+age*RES.ageK))}
 function resPrice(c){c.unit=c.unit||1;c.reward=Math.max(c.n,Math.round(c.unit*c.n))}
 function resContracts(){S.contracts=S.contracts||[];
