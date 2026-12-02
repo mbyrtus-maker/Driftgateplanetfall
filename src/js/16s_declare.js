@@ -5,7 +5,7 @@
 // applies to you too: lead, and the three powers turn on you together. Losing your last Station ends the faction (you keep
 // your company). The powers' leaders send a founder proposals: an alliance when they think well of you, a demand for tribute
 // when they don't. Wars come slower than Driftgate 1's. The Brood starts slow and grows with every system it holds.
-const DECL={propEvery:600,tribute:2000,allyStand:40,demandStand:-20,brood:[[1,.31],[5,.6],[12,1.15]],hiveAt:4};
+const DECL={propEvery:600,tribute:2000,allyStand:40,demandStand:-20,brood:[[1,.31],[5,.6],[12,.6]],   /* (user, 1 Dec 2026) the Brood stops speeding up past 5 systems (was 1.15 at 12) */ hiveAt:4};
 REL.leadCool=[240,480];REL.pairCool=450;
 function myStations(P){return myDepots(P).filter(R=>R.pst)}
 function declOK(P){return!P.sworn&&!P.decl&&myStations(P).length>0&&!S.unb}
