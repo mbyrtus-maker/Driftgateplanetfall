@@ -17,9 +17,9 @@
 //     off as spores (the outer drift: the ledger stays exact).
 //   - Rot: biomass above the runway rots, BIO.rot of the excess a minute, to the same drift.
 //   - Starvation: upkeep that can't be paid kills garrison ships (their kits to the drift), then withers the outermost node.
-//   (user, 2 Dec 2026) starvation dropped: upkeep is 0 (no ship starves, no node withers); the Brood's turn at the lead is ended
-//   by the powers' containment instead. Depletion, colony grazing, the biomass clock and the rot above the 5000 t store remain.
-const BIO={on:true,sys:0,ship:0,cap:0,run:25,floor:5000,rot:.02,col:.03,kMin:.31,kMax:1.15,cool:120};   /* floor: the runway is never below this (a small Brood must still be able to save for a Seeder) */
+//   (user, 2 Dec 2026) starvation dropped as a goal: upkeep stays at 4.5 t a system as a steady tax (it never starved anything at
+//   that level; at 0 the Brood won 59%); the Brood's turn at the lead is ended by the powers' containment. Depletion, colony grazing, the biomass clock and the rot above the 5000 t store remain.
+const BIO={on:true,sys:4.5,ship:.6,cap:9,run:25,floor:5000,rot:.02,col:.03,kMin:.31,kMax:1.15,cool:120};   /* floor: the runway is never below this (a small Brood must still be able to save for a Seeder) */
 function bioStores(){const L=[S.econ.stock.brood,S.econ.fleet.brood];if(S.surge&&S.surge.store)L.push(S.surge.store);for(const R of bloomNodes()){const d=dStore(R);if(d)L.push(d)}return L.filter(Boolean)}
 function bioMassOf(st){let m=0;const v=invVec(st||{});for(const e of RAWS)m+=v[e]||0;return m}
 function bioMass(){let m=0;for(const s of bioStores())m+=bioMassOf(s);return m}
