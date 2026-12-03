@@ -54,8 +54,8 @@ SUBS={}  # sub-target points (model space) by system: 'eng','shd','torp','bay','
 # the depot's sub-targets: the ringed generator under the lower dome, its three small hangars and the corridors to them
 SUBS['depot']={'shd':[(0,-2.4,0)],'bay':[(math.sin(i*2.094)*4.0,0,math.cos(i*2.094)*4.0) for i in range(3)],'ring':[(math.sin(i*2.094)*2.4,0,math.cos(i*2.094)*2.4) for i in range(3)]}
 # the Brood capitals' organs (model space, from brood.py): spore sacs on the Hive Ship's back and spitter polyps on the Prowler's
-# flanks (point defence), drive vents, the Hive Ship's birthing pores (launch bay) and the Prowler's spore launchers (torpedo bays)
-SUBS['b_hive']={'pd': [(-0.22, 0.472, -0.36), (0.22, 0.472, -0.36), (-0.227, 0.488, -0.16), (0.227, 0.488, -0.16), (-0.22, 0.472, 0.04), (0.22, 0.472, 0.04)], 'eng': [(-0.06, 0, -1.0), (0.06, 0, -1.0)], 'bay': [(-0.521, -0.06, -0.6), (-0.591, -0.06, -0.4), (-0.618, -0.06, -0.2), (-0.606, -0.06, 0.0), (-0.55, -0.06, 0.2), (0.521, -0.06, -0.6), (0.591, -0.06, -0.4), (0.618, -0.06, -0.2), (0.606, -0.06, 0.0), (0.55, -0.06, 0.2)]}
+# flanks (point defence), drive vents, the Hive Ship's birthing wombs (launch bays) and the Prowler's spore launchers (torpedo bays)
+SUBS['b_hive']={'pd': [(-0.22, 0.472, -0.36), (0.22, 0.472, -0.36), (-0.227, 0.488, -0.16), (0.227, 0.488, -0.16), (-0.22, 0.472, 0.04), (0.22, 0.472, 0.04)], 'eng': [(-0.06, 0, -1.0), (0.06, 0, -1.0)], 'bay': [(0.68, -0.07, -0.48), (-0.728, -0.07, -0.16), (0.674, -0.07, 0.16), (-0.68, -0.07, -0.48), (0.728, -0.07, -0.16), (-0.674, -0.07, 0.16)]}   # (2 Dec 2026) the six birthing wombs (brood.py hive), in turn from side to side
 SUBS['b_prowler']={'pd': [(-0.252, 0.106, 0.395), (-0.252, 0.106, 0.035), (-0.219, 0.106, -0.325), (0.252, 0.106, 0.395), (0.252, 0.106, 0.035), (0.219, 0.106, -0.325)], 'eng': [(-0.05, 0, -0.98), (0.05, 0, -0.98)], 'torp': [(-0.27, -0.065, 0.84), (0.27, -0.065, 0.84)]}
 PTS={}  # explicit docking ports (model space) for models whose arm tips can't be found from the silhouette
 def rockbase():
@@ -142,11 +142,12 @@ def _mounted(mod_list,build,want_torp=False):
     # build a model while recording where its working parts go: point defence (pd), shield generators (shd), hangar mouths
     # (bay), deck spots (pt), drive vents (eng) and, on escorts, the torpedo tube caps (torp); all carried through finish()
     rec={'pd':[],'shd':[],'bay':[],'pt':[],'eng':[],'torp':[]};xf=[None];base=mod_list[0]
-    o={m:{k:getattr(m,k) for k in ('pd','shieldgen','mouth','spots','finish') if hasattr(m,k)} for m in mod_list}
+    o={m:{k:getattr(m,k) for k in ('pd','shieldgen','mouth','bayat','spots','finish') if hasattr(m,k)} for m in mod_list}
     O=o[base];Mc=_BHm.Mesh;ov,ob=Mc.vent,Mc.blob
     def pd(M,c,*a,**k):rec['pd'].append(np.array(c,float));return O['pd'](M,c,*a,**k)
     def sg(M,c,*a,**k):rec['shd'].append(np.array(c,float));return O['shieldgen'](M,c,*a,**k)
     def mo(M,c,*a,**k):rec['bay'].append(np.array(c,float));return O['mouth'](M,c,*a,**k)
+    def ba(M,c,*a,**k):rec['bay'].append(np.array(c,float));return O['bayat'](M,c,*a,**k) if 'bayat' in O else None   # (2 Dec 2026) a carrier's bay mouth: recorded, nothing drawn
     def sp(M,pts,r=.12,y=0):
         for x,z in pts:rec['pt'].append(np.array((x,y,z),float))
         return O['spots'](M,pts,r,y)
@@ -157,7 +158,7 @@ def _mounted(mod_list,build,want_torp=False):
     def blob(self,c,r,role,*a,**k):
         if want_torp and role==ACC and r<=.05 and c[2]>1.5:rec['torp'].append(np.array(c,float))
         return ob(self,c,r,role,*a,**k)
-    rep={'pd':pd,'shieldgen':sg,'mouth':mo,'spots':sp,'finish':fin}
+    rep={'pd':pd,'shieldgen':sg,'mouth':mo,'bayat':ba,'spots':sp,'finish':fin}
     for m in mod_list:
         for k in o[m]:setattr(m,k,rep[k])
     Mc.vent=vent;Mc.blob=blob

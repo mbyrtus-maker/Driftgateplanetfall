@@ -24,7 +24,7 @@ import math
 import numpy as np
 from beyond_hulls import Mesh,LIGHT,MID,DARK,ACC,GLASS,GLOW,WIN,loft,box,plate,ring,on_hull,loft_side,loft_top
 from beyond_work import finish,lights
-from beyond_capitals import tube,pd,spots,mouth,shieldgen,windows,sidewin,bore
+from beyond_capitals import tube,pd,spots,mouth,bayat,shieldgen,windows,sidewin,bore
 from beyond_recon import dish
 import beyond_freehold as FH
 from beyond_freehold import cut,inset
@@ -250,16 +250,20 @@ def homestead():
     H=[(-2.0,RR(.85,.3,.14)),(-1.7,RR(.9,.34,.15)),(.6,RR(.62,.3,.13)),(1.9,RR(.3,.18,.08,0,-.04)),(2.2,RR(.18,.1,.05,0,-.05))]
     loft(M,H,rr_role)                                                                                             # the wedge
     FH.band(M,H,1.72,1.8,ACC,.95);FH.seams(M,H,(1.3,.72,-1.72));windows(M,0,.24,-.03,2.205)
-    dy=lambda z:.345+(.305-.345)*(z+1.55)/2.1
-    plate(M,[(-.7,.345,-1.55),(.7,.345,-1.55),(.5,.305,.55),(-.5,.305,.55)],.012,MID,.95)                         # flight deck
-    for x,z in ((-.32,-1.15),(.32,-1.15),(-.28,-.3),(.28,-.3)):spots(M,[(x,z)],.13,dy(z)-.002)
+    # (2 Dec 2026) no flight deck: craft launch and land through the bays only. Where the deck lay stands a hangar hall, a
+    # ribbed armoured roof down the wedge's back with roof lights and a lit gallery, its mouth facing forward over the bow
+    # (a third bay beside the two in the side hulls' hangar blocks; bayat records it, the game sets its field door there)
+    HL=[(-1.62,RR(.48,.1,.05,0,.36)),(-1.42,RR(.62,.2,.08,0,.41)),(.42,RR(.47,.2,.08,0,.41)),(.62,RR(.44,.2,.07,0,.41))]
+    loft(M,HL,rr_role);bayat(M,(0,.41,.62))
+    FH.band(M,HL,.44,.52,ACC,.95);FH.band(M,HL,-1.4,-1.33,ACC,.95);FH.seams(M,HL,(-.95,-.5,-.05))
+    for k in range(4):
+        z0=-1.22+k*.45;on_hull(M,HL,z0,z0+.3,.12,.008,WIN,.95);on_hull(M,HL,z0-.05,z0+.35,.2,.004,LIGHT,1.03)       # roof lights in their frames
     for sx in (1,-1):
-        plate(M,[(sx*.7,.357,-1.55),(sx*.745,.357,-1.55),(sx*.545,.317,.55),(sx*.5,.317,.55)],.02,LIGHT,1.03)       # coamings
-        plate(M,[(sx*.6-.008,.354,-1.5),(sx*.6+.008,.354,-1.5),(sx*.44+.008,.316,.45),(sx*.44-.008,.316,.45)],.003,WIN,.9)   # guide lights
-    plate(M,[(-.7,.353,-1.57),(.7,.353,-1.57),(.7,.353,-1.53),(-.7,.353,-1.53)],.012,ACC,.95)                     # threshold bars
-    plate(M,[(-.5,.313,.53),(.5,.313,.53),(.5,.312,.57),(-.5,.312,.57)],.012,ACC,.95)
-    for z in (-.75,.1):plate(M,[(-.012,dy(z-.12)+.008,z-.12),(.012,dy(z-.12)+.008,z-.12),(.012,dy(z+.12)+.008,z+.12),(-.012,dy(z+.12)+.008,z+.12)],.003,ACC,.95)
-    on_hull(M,H,.68,1.25,.2,.03,LIGHT,1.0);on_hull(M,H,.8,1.12,.12,.036,DARK,.8)                                   # the bow: an elevator hatch
+        for z0,z1 in ((-1.25,-.65),(-.45,.25)):xs=sx*(loft_side(HL,(z0+z1)/2,.43)+.004);plate(M,[(xs,.415,z0),(xs,.415,z1),(xs,.45,z1),(xs,.45,z0)],.02,WIN,1.0)   # the hall's gallery
+        for z in (-1.1,-.3,.3):box(M,(sx*(loft_side(HL,z,.3)+.02),.3,z),(.08,.14,.12),MID,sh=.93)                  # buttresses to the wedge
+    plate(M,[(-.42,.625,.6),(.42,.625,.6),(.38,.64,.76),(-.38,.64,.76)],.03,LIGHT,.98)                             # a brow over the hall's mouth
+    for x in (-.3,.3):plate(M,[(x-.01,.318,.66),(x+.01,.318,.66),(x*.8+.01,.27,1.2),(x*.8-.01,.27,1.2)],.006,WIN,.9)   # guide lights down the bow
+    on_hull(M,H,.68,1.25,.2,.03,LIGHT,1.0);on_hull(M,H,.8,1.12,.12,.036,DARK,.8)                                   # the bow: an armoured apron before the hall's mouth
     on_hull(M,H,-1.96,-1.6,.5,.035,LIGHT,.98)
     for x in (-.25,0,.25):box(M,(x,.385,-1.78),(.17,.03,.22),DARK,(.9,.9),1.15)                                    # exhaust grilles aft of the deck
     for sx in (1,-1):

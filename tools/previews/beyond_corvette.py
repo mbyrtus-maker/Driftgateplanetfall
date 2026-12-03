@@ -68,12 +68,18 @@ def p_cargo(P):     # a container: ribbed sides, end frames in the company colou
     box(P,(0,.365,0),(.3,.01,.7),DARK,sh=1.1)
 def p_smuggling(P): # looks like a Cargo Bay on purpose (scans and eyes see a container), a darker false panel the only tell
     p_cargo(P);box(P,(0,.18,-.15),(W_POD+.035,.12,.22),DARK,sh=1.15)
-def p_hangar(P):    # a tall bay, its door forward: a dark mouth in a lit frame, a deck lip, a ribbed roof
-    housing(P,.42,taper=1.0)
-    box(P,(0,.2,L_POD/2+.005),(W_POD-.1,.3,.02),DARK,sh=1.5)
-    for sx in (1,-1):P.blob((sx*(W_POD/2-.06),.2,L_POD/2+.01),.018,WIN,sub=1,noise=0);P.blob((sx*(W_POD/2-.06),.06,L_POD/2+.01),.018,WIN,sub=1,noise=0)
-    box(P,(0,.04,L_POD/2+.06),(W_POD-.08,.02,.12),MID,sh=.9)
-    for z in (-.35,-.15,.05,.25):box(P,(0,.425,z),(W_POD-.06,.02,.04),MID,sh=.92)
+def p_hangar(P):    # (2 Dec 2026, the user: "the hangar module should be facing outward as if in top of the module") a tall bay
+                    # whose door is its roof, opening away from the hull: a slab-sided housing with a broad flat top for the
+                    # door (the game sets its field door and lit hangar there: BAY.pod in 16zzzzzzzzzzzzzzzzz_bays.js), lamps
+                    # at the door's corners, ribbed walls, a lit gallery port in each end. Its door was a dark mouth forward.
+    w,l=W_POD/2,L_POD/2
+    sec=lambda o=0.0:[(w+o,.02),(w+o,.33+o*.4),(w-.05+o*.4,.42+o),(-(w-.05)-o*.4,.42+o),(-w-o,.33+o*.4),(-w-o,.02)]
+    loft(P,[(-l,sec()),(l,sec())],lambda i,j:(MID,[1.0,1.05,1.1,1.05,1.0,.85][j]))
+    for z in (-l+.03,l-.09):loft(P,[(z,sec(.008)),(z+.06,sec(.008))],(ACC,.95),cap0=False,cap1=False)
+    for sx in (1,-1):
+        for z in (-.3,-.1,.1,.3):box(P,(sx*(w+.004),.18,z),(.02,.26,.05),LIGHT,sh=.92)
+        for sz in (1,-1):P.blob((sx*(w-.07),.428,sz*(l-.13)),.02,WIN,sub=1,noise=0)
+    for sz in (1,-1):box(P,(0,.2,sz*(l+.003)),(W_POD-.18,.07,.012),WIN,sh=1.0);box(P,(0,.09,sz*(l+.004)),(W_POD-.12,.03,.014),DARK,sh=1.2)
 def p_troops(P):    # a troop bay: a row of ports down each side, a dorsal assault hatch framed in the company colour
     housing(P,.32,taper=.92)
     for sx in (1,-1):

@@ -477,23 +477,33 @@ def hive():      # Hive Ship (the Brood carrier): a swollen brood-queen that gro
     body(M,list(zs),list(rx),list(ry),sides=20,segs=2,noise=.025)
     plates(M,list(zs[2:10]),list(rx[2:10]),list(ry[2:10]),n=7,lift=1.06)
     plates(M,list(zs[12:17]),list(rx[12:17]),list(ry[12:17]),n=4,lift=1.1,role=LIGHT)
-    # the brood cage: bone arches over the abdomen, glowing brood sacs swelling between them
+    # the brood cage: bone arches over the abdomen, glowing brood sacs swelling between them. (2 Dec 2026) The arches root in
+    # the flanks above the brood galleries (they ran on down across the birthing pores and hid them)
     for z in (-.66,-.46,-.26,-.06,.14,.32):
-        k=np.interp(z,zs,rx);h=np.interp(z,zs,ry);_arch(M,z,k,h,r=.028,lift=1.16)
+        k=np.interp(z,zs,rx);h=np.interp(z,zs,ry);A=np.linspace(.4,math.pi-.4,11);LF=[1.0,1.09,1.14]+[1.16]*5+[1.14,1.09,1.0]
+        M.tube([[math.cos(a)*k*l,math.sin(a)*h*l,z] for a,l in zip(A,LF)],[.028*(1.3 if q in (0,10) else 1) for q in range(11)],6,lambda i,j,n,p:(LIGHT,.9+.1*((i+j)%2)),cap0=True,cap1=True)
     for z in (-.56,-.36,-.16,.04,.23):
         k=np.interp(z,zs,rx);h=np.interp(z,zs,ry)
         for x in (-.22,0,.22):M.blob([x*k/.6,h*1.04-abs(x)*.25,z],.075+.02*(x==0),WIN,sub=1,squash=(1,.8,1.15))
-    # birthing pores down both flanks, a nymph craft half-out of some of them
+    # (2 Dec 2026) the Hive Ship is built round its brood: a swollen brood gallery down each flank, three birthing wombs
+    # opening out of it (the game stretches its veined membrane across each: SUBS['b_hive'] in build_models.py lists
+    # them), tusks splayed round every womb and brood sacs glowing between them. It had ten small pores.
+    WZ=(-.48,-.16,.16)
     def flank(s):
-        for i,z in enumerate((-.6,-.4,-.2,0.,.2)):
-            k=np.interp(z,zs,rx);c=[s*k*.97,-.06,z];_pore(M,c,[s,-.15,.1],.055)
-            if i in (1,3):
-                M.blob([s*(k+.08),-.08,z+.05],.05,MID,sub=1,squash=(.7,.5,1.6))
-                M.spine([s*(k+.08),-.08,z+.12],[s*.3,0,1],[s*.2,-.1,1],.08,.012,LIGHT,sides=4,segs=4)
+        gz=np.linspace(-.76,.4,11);gr=[.03,.08,.11,.125,.13,.13,.13,.125,.11,.08,.03]
+        M.tube([[s*float(np.interp(z,zs,rx))*.9,-.07,z] for z in gz],[(r,r*1.2) for r in gr],12,lambda i,j,n,p:((MID if n[1]>-.2 else DARK),.9+.08*(i%2)),cap0=True,cap1=True,noise=.03)
+        for z in WZ:
+            k=float(np.interp(z,zs,rx))*.9
+            M.tube([[s*(k+.03),-.07,z],[s*(k+.14),-.07,z],[s*(k+.17),-.07,z]],[(.165,.125),(.16,.12),(.135,.1)],14,lambda i,j,n,p:(DARK,.82+.08*(j%2)),cap0=False,cap1=True)
+            for sy,sz in ((1,1),(1,-1),(-1,1),(-1,-1)):
+                M.spine([s*(k+.1),-.07+sy*.1,z+sz*.14],[s,sy*.7,sz*.5],[s,sy*.15,sz*.25],.2,.024,LIGHT,sides=5,segs=6)
+        for z in (-.32,0.):
+            k=float(np.interp(z,zs,rx))*.9;M.blob([s*(k+.105),-.05,z],.05,WIN,sub=1,squash=(.7,1.1,1))
+            M.blob([s*(k+.08),-.17,z],.035,WIN,sub=1,squash=(.7,1,1))
         # fins beneath
         for z in (-.4,.15):fin(M,[s*.3,-.28,z],s,.45,.3)
-        # a membrane fin aft, framed by bone
-        a=np.array([s*.48,.02,-.55]);b=np.array([s*1.0,.06,-.95]);c2=np.array([s*.9,.04,-.55]);d=np.array([s*.55,.02,-.25])
+        # a membrane fin aft, framed by bone, carried above the wombs' way out
+        a=np.array([s*.46,.14,-.6]);b=np.array([s*1.0,.2,-1.0]);c2=np.array([s*.9,.18,-.6]);d=np.array([s*.52,.14,-.34])
         M.membrane([a,b,c2,d]);M.spine(a,[s,.05,-.6],[s,.05,-.8],.62,.02,LIGHT,segs=6)
     M.mirror(flank)
     # head: a crown of horns, mandibles, eyes and a glowing maw

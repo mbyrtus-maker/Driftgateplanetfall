@@ -6,6 +6,7 @@
 // Presentation only: no rule, price, permission or multiplayer message changes. What this file adds:
 //  - a bay at every docking port of a station, depot or outpost, on every capital ship (a carrier's two bow bays, an
 //    escort's and a destroyer's belly bay, the Ravager's, the Brood's membranes) and on a corvette's Hangar Bay module;
+//    (2 Dec 2026: the carriers have no flight deck and are built round their hangars, with more bays than two: BAY.car)
 //  - each bay is a collar set on the hull round a recessed mouth, a translucent glowing field across the mouth (a soft
 //    ripple and shimmer, brightest at its rim), and a lit hangar behind it: deck, lamps, ribs, a parked craft. The hangar
 //    is drawn only through the mouth (a stencil portal), so it can sit inside any hull without cutting the model. The
@@ -31,6 +32,15 @@ const BAY={proud:5,far:70,cull:420,ghostMax:24,st:null,
   // capital ships' bays, in model units: a ray from o along -n finds the hull; w, h half-sizes of the mouth, d its depth
   cap:{}};
 const _byq=q0(),_byq2=q0(),_byv={x:0,y:0,z:0},_byw={x:0,y:0,z:0,nx:0,ny:0,nz:1,ux:0,uy:1,uz:0,q:q0(),b:null},_byw2={x:0,y:0,z:0,nx:0,ny:0,nz:1,ux:0,uy:1,uz:0,q:q0(),b:null};
+// (2 Dec 2026) the carriers are built round their hangars, with no flight deck: a bay at each of the model's own 'bay'
+// points, in the order the model lists them (launches and landings take them in turn, so the order alternates sides).
+// Each entry: the way that mouth faces (n; forward when left out), its up (u) and its size where it differs.
+BAY.car={dz_sovereign:[{},{},{},{}],dz_bastille:[{},{},{}],dz_homestead:[{},{},{}],
+  dz_cathedral:[{},{n:[-1,0,0]},{},{n:[1,0,0]}],
+  dz_ravager:[{w:.09,h:.05,d:.26},{n:[0,-1,0],u:[1,0,0],w:.1,h:.055,d:.15}],
+  // (2 Dec 2026, the user) the Halcyon destroyer's bay opens aft under its stern, the Ostrova destroyer's downward from the
+  // gondola under its keel spar
+  dz_peregrine:[{n:[0,0,-1],w:.1,h:.055,d:.3}],dz_prism:[{n:[0,-1,0],u:[1,0,0],w:.13,h:.07,d:.16}]};
 function bayStyOf(fac){const f=fmFac(fac);return f==='pirate'?'pirate':f==='brood'?'brood':BAY.sty[f]?f:'free'}
 // ---- where the bays are
 // a model's surface along a ray (model units): the nearest hit, or -1
@@ -54,8 +64,9 @@ function bayCapMdl(e){if(!e||!e.tok)return null;if(e.side==='pirate')return isCa
 // a capital model's bay specs: the table's, else from the model's own 'bay' sub-target points (carriers: the bow doors;
 // escorts: the belly; the Hive Ship: its flank pores), else a belly bay forward of the keel
 function baySpecs(mk,e){if(BAY.cap[mk])return BAY.cap[mk];const M=MDL.i[mk],sb=M.sub&&M.sub.bay,car=e.tok&&isCar(e.tok),br=e.side==='brood';
+  if(sb&&sb.length&&!br&&BAY.car[mk]){const T=BAY.car[mk];return sb.slice(0,T.length).map((p,i)=>{const t=T[i]||{},n=t.n||[0,0,1];return{o:[p[0]-n[0]*.02,p[1]-n[1]*.02,p[2]-n[2]*.02],n,u:t.u||[0,1,0],w:t.w||.075,h:t.h||.042,d:t.d||.3}})}
   if(sb&&sb.length&&car&&!br)return sb.slice(0,2).map(p=>({o:[p[0],p[1],p[2]-.02],n:[0,0,1],u:[0,1,0],w:.075,h:.042,d:.3}));
-  if(sb&&sb.length&&br){const L=sb.filter(p=>p[0]<0),Rr=sb.filter(p=>p[0]>0),m=a=>a[Math.floor(a.length/2)];return[m(L),m(Rr)].filter(Boolean).map(p=>({o:[p[0]*.9,p[1],p[2]],n:[Math.sign(p[0]),0,0],u:[0,1,0],w:.085,h:.06,d:.2}))}
+  if(sb&&sb.length&&br)return sb.map(p=>({o:[p[0]*.9,p[1],p[2]],n:[Math.sign(p[0]),0,0],u:[0,1,0],w:.085,h:.06,d:.2}));
   if(sb&&sb.length)return[{o:[sb[0][0],sb[0][1]+.05,sb[0][2]],n:[0,-1,0],u:[1,0,0],w:.16,h:.085,d:.16}];
   return[{o:[0,-.05,br?.1:.2],n:[0,-1,0],u:[1,0,0],w:br?.14:.15,h:br?.1:.08,d:.15}]}
 function bayDescs(E){if(!E||!MDL.ready)return null;
@@ -76,8 +87,10 @@ function bayDescs(E){if(!E||!MDL.ready)return null;
   if(E.role!=='frigate'||!E.tok)return null;const mk=bayCapMdl(E);if(!mk)return null;const sty=bayStyOf(E.side==='pirate'?'pirate':E.fac),key=mk+sty+sc;if(E._bayK===key)return E._bayD;E._bayK=key;
   BAY.seat=BAY.seat||{};const SP=baySpecs(mk,E),ST=BAY.seat[mk]||(BAY.seat[mk]=SP.map(sp=>baySeat(mk,sp)));
   return E._bayD=SP.map((sp,i)=>bayMk(ST[i].p.map(v=>v*sc),sp.n,sp.u,sp.w*sc,sp.h*sc,sp.d*sc,sty,ST[i].zb*sc))}
-// the corvette's Hangar Bay pod, in the pod's own frame (base on y=0, nose +z): the mouth is its forward face
-BAY.pod={p:[0,.2,.66],n:[0,0,1],u:[0,1,0],w:.3,h:.15,d:.9,zb:.1};
+// the corvette's Hangar Bay pod, in the pod's own frame (base on y=0, nose +z). (2 Dec 2026, the user: "On the corvettes the
+// hangar module should be facing outward as if in top of the module.") The mouth is the pod's roof, opening away from the
+// hull along its socket's own way out (up on a dorsal socket, out to the side on a flank one); it was the pod's forward face.
+BAY.pod={p:[0,.428,0],n:[0,1,0],u:[1,0,0],w:.37,h:.15,d:.5,zb:.035};
 function bayHostQ(E){if(E.type==='outpost')return qMul(E.q||Q_ID,qAxis(0,1,0,W.t*.03,_byq2),_byq);return E.q||Q_ID}
 // bay i of host E in the world right now: mouth centre, outward normal, up, orientation
 function bayWorld(E,i,out){const D=bayDescs(E);if(!D||!D.length)return null;const b=D[((i|0)%D.length+D.length)%D.length],q=bayHostQ(E);out=out||_byw;

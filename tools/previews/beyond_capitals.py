@@ -4,7 +4,7 @@
 # Driftgate 1's two capitals set the working parts every design keeps (see DESIGN_NOTES "Capital ship models"):
 #   escort  - forward torpedo tubes, point-defence turrets on the flanks (3 a side), a bridge, a ventral assault bay, a shield
 #             generator, a main drive and auxiliaries, hull berths for docking
-#   carrier - a flight deck players land on from above (spots fore and aft), launch mouths at the bow, point-defence turrets,
+#   carrier - (2 Dec 2026) no flight deck: enclosed hangars with bay mouths as their doors (bayat), point-defence turrets,
 #             a bridge, a shield generator, several drives
 import math
 import numpy as np
@@ -61,6 +61,14 @@ def mouth(M,c,w,h,d=.25,proud=0.0):
     abox(M,(c[0],c[1],c[2]-d/2+proud),(w,h,d),DARK,(1,1),.6)
     for a,b in (((-w/2,-h/2),(w/2,-h/2)),((w/2,-h/2),(w/2,h/2)),((w/2,h/2),(-w/2,h/2)),((-w/2,h/2),(-w/2,-h/2))):
         tube(M,[(c[0]+a[0],c[1]+a[1],c[2]+.01),(c[0]+b[0],c[1]+b[1],c[2]+.01)],[.012,.012],WIN,1.0,4,cap0=False,cap1=False)
+def bayat(M,c):
+    # (2 Dec 2026) a hangar bay's mouth at c: nothing is drawn (the game sets its glowing field door and the lit hangar there,
+    # src/js/16zzzzzzzzzzzzzzzzz_bays.js); the pack's builder records the point as the model's 'bay' (tools/build_models.py)
+    return None
+def xloft(M,secs,role,cap0=True,cap1=True):
+    # as loft, but along x: secs = [(x,[(z,y),...])]
+    T=Mesh(1);loft(T,[(x,[(z,y) for z,y in pts]) for x,pts in secs],role,cap0,cap1)
+    for t,r in zip(T.T,T.R):M.T.append(np.array([[p[2],p[1],p[0]] for p in t],float)[[0,2,1]]);M.R.append(r)
 def shieldgen(M,c,r=.14,up=True):
     c=np.array(c,float);s=1 if up else -1;tube(M,[c-[0,s*r*.6,0],c],[r*.7,r*.6],DARK,.9,10);M.blob(tuple(c+[0,s*r*.15,0]),r,GLASS,sub=2,squash=(1,.65,1),noise=0)
     ring(M,tuple(c),r*1.1,.016,WIN,seg=18,sides=4,axis='y')
@@ -158,56 +166,61 @@ def shrike():    # escort: a long layered lens hull: a broad torpedo prow, a rai
     EB=[(-2.6,LENS(.36,.26)),(-2.3,LENS(.44,.31))]
     FH.band(M,EB,-2.36,-2.32,ACC,.95,lift=.005);FH.band(M,EB,-2.5,-2.46,DARK,1.2,lift=.004);FH.band(M,EB,-2.57,-2.54,DARK,1.2,lift=.004)
     return finish(M,3.6,1.0)
-def sovereign(): # carrier: a broad blended lens hull with a flat flight deck, twin hangar mouths in the bow, four engine booms aft
-                 # (no tail fins), a bridge pod beside the deck, turret sponsons and a shield generator
+def sovereign(): # carrier (2 Dec 2026: no flight deck, built round its hangars): a broad blended lens hull under a long glazed
+                 # hangar vault, a hangar gallery down each flank that runs aft into its engine boom, four bay mouths in a
+                 # row across the bow (two in the hull's blunt hangar prow either side of a beak, one at the head of each
+                 # gallery), the bridge pod on the vault's crown, turrets on the galleries, a shield generator, nine drives
     M=Mesh(112)
-    loft(M,[(-2.2,LENS(.7,.32)),(-1.5,LENS(1.1,.42)),(1.0,LENS(1.05,.42)),(1.9,LENS(.7,.32)),(2.3,LENS(.32,.18))],lens_role)
-    plate(M,[(-.62,.44,2.05),(.62,.44,2.05),(.7,.44,-1.2),(-.7,.44,-1.2)],.03,MID,.95)                               # flight deck
-    spots(M,[(-.3,1.35),(.3,1.35),(-.3,-.45),(.3,-.45)],.14,.46)
-    for x in (-.32,.32):plate(M,[(x-.012,.465,1.9),(x+.012,.465,1.9),(x+.012,.465,-1.1),(x-.012,.465,-1.1)],.003,WIN,.9)
-    for sx in (1,-1):mouth(M,(sx*.42,.05,2.28),.42,.26)
-    for sx in (1,-1):
-        loft(M,[(-1.6,[(a+sx*1.05,b) for a,b in LENS(.05,.05)]),(-1.3,[(a+sx*1.05,b) for a,b in LENS(.14,.14)]),(1.3,[(a+sx*1.05,b) for a,b in LENS(.14,.14)]),(1.6,[(a+sx*1.05,b) for a,b in LENS(.05,.05)])],lens_role)
-        for z in (-.9,-.1,.7):pd(M,(sx*1.1,.12,z),.07)
-        tube(M,[(sx*1.15,-.05,-1.0),(sx*1.15,-.05,-2.5),(sx*1.15,-.05,-2.65)],[.16,.2,.19],MID,.95,12,cap1=False);M.vent((sx*1.15,-.05,-2.65),.16)   # engine booms
-        for z in (-1.5,-2.1):ring(M,(sx*1.15,-.05,z),.205,.014,ACC,seg=18,sides=4)
-        M.blob((sx*1.2,.15,-1.5),.07,WIN,sub=1,noise=0)
-        tube(M,[(sx*.62,-.3,-.9),(sx*.62,-.3,-2.45),(sx*.62,-.3,-2.6)],[.13,.17,.16],MID,.95,12,cap1=False);M.vent((sx*.62,-.3,-2.6),.14)   # inner engine booms under the hull
-        for z in (-1.6,-2.15):ring(M,(sx*.62,-.3,z),.175,.012,ACC,seg=18,sides=4)
-        sidewin(M,sx*1.07,.08,-1.2,1.2)
-    bridge_halcyon(M,(.85,.42,-.6),1.1)                                                                             # bridge beside the deck
-    shieldgen(M,(0,.48,-1.75),.18)
-    loft(M,[(-2.36,LENS(.6,.29)),(-2.2,LENS(.7,.32))],(MID,.95))                                                    # engine block: five drives
-    for x in (0,.34,-.34):M.vent((x,.07,-2.37),.14)
-    for x in (.17,-.17):M.vent((x,-.12,-2.37),.11)
-    # ---- (29 Nov 2026) detail pass, to the Homestead's level: the flight deck dressed (lines, lifts, catapult rails, lights),
-    # galleries and deck braces along its edges, an island under the bridge pod with a mast and dish, plating seams and
-    # panels, bow bands and brows over the hangar mouths, banded sponsons, finned and collared engine booms, ventral bay
-    # doors. Nothing recorded moves.
     import beyond_freehold as FH
     from beyond_hulls import loft_side,loft_top,on_hull
     L=lambda w,h,dy=0.0,dx=0.0:[(a+dx,b+dy) for a,b in LENS(w,h)]
-    H=[(-2.2,LENS(.7,.32)),(-1.5,LENS(1.1,.42)),(1.0,LENS(1.05,.42)),(1.9,LENS(.7,.32)),(2.3,LENS(.32,.18))]
-    deckwork(M,.455,.62,-1.2,2.05,lifts=((-.36,.45,.3,.4),(.36,-.95,.26,.34)),cats=((-.18,.9,2.0),(.18,.9,2.0)))
-    for z in (-1.85,-1.5,-.9,-.3,.3,1.0,1.45,1.9):FH.band(M,H,z-.007,z+.007,DARK,1.25,lift=.003)
-    for z in (2.0,2.1):FH.band(M,H,z,z+.05,ACC,.95,lift=.005,js=(0,6))
-    for z0,z1,j0,j1,sh in ((-1.4,-.95,0,2,.92),(-.2,.25,4,6,.93),(.35,.95,0,2,1.04),(1.05,1.4,4,6,.92),(1.5,1.85,0,2,.93),(-1.45,-.95,4,6,1.04),(-1.4,.9,7,9,.88),(-1.4,.9,9,11,.9),(1.1,1.8,7,11,.88)):FH.band(M,H,z0,z1,LIGHT if j0<6 else MID,sh,lift=.005,js=(j0,j1))
+    H=[(-2.2,LENS(.7,.32)),(-1.5,LENS(1.1,.42)),(1.0,LENS(1.05,.42)),(1.75,LENS(.95,.39)),(2.12,LENS(.87,.36))]
+    loft(M,H,lens_role)                                                                                            # the hull: its bow is the lower hangar's face
+    B=[(1.45,L(.2,.3,.06)),(2.12,L(.17,.27,.05)),(2.36,L(.1,.16,.03)),(2.5,L(.02,.03,.01))];loft(M,B,lens_role);FH.band(M,B,2.14,2.2,ACC,.95,lift=.005,js=(0,6))        # the beak between the bow bays
+    V=[(-1.5,L(.3,.1,.36)),(-1.2,L(.6,.27,.36)),(1.15,L(.6,.27,.36)),(1.6,L(.42,.17,.34)),(1.85,L(.2,.06,.33))]
+    loft(M,V,lens_role)                                                                                            # the upper hangar's vault, where the flight deck lay
+    for k in range(6):
+        z0=-.98+k*.345;on_hull(M,V,z0,z0+.28,.1,.007,WIN,.95)                                                      # its lit roof lights
+        for sx in (1,-1):on_hull(M,V,z0,z0+.28,.022,.012,LIGHT,1.02,dx=sx*.125)
+    for z in (-1.02,-.675,-.33,.015,.36,.705,1.05):FH.band(M,V,z-.016,z+.016,LIGHT,1.04,lift=.012,js=(0,6))        # the vault's frames
+    for z0,z1 in ((-.98,-.7),(-.635,-.355),(-.29,-.01),(.055,.335),(.4,.68),(.745,1.025)):
+        for js in ((1,2),(4,5)):FH.band(M,V,z0+.03,z1-.03,WIN,.9,lift=.006,js=js)                                   # gallery windows along its flanks
+    FH.band(M,V,1.2,1.27,ACC,.95,lift=.006,js=(0,6));FH.band(M,V,-1.27,-1.21,ACC,.95,lift=.006,js=(0,6))
     for sx in (1,-1):
-        for z in (-1.0,-.35,.3,.95,1.6):box(M,(sx*.6,.38,z),(.06,.13,.1),MID,sh=.92)                         # braces under the deck's edge
-        box(M,(sx*.66,.425,.3),(.07,.02,3.0),LIGHT,sh=.97);box(M,(sx*.69,.445,.3),(.012,.03,3.0),ACC,sh=.9)     # an edge gallery and its rail
-        plate(M,[(sx*.2,.2,2.26),(sx*.64,.2,2.26),(sx*.6,.25,2.16),(sx*.24,.25,2.16)],.02,LIGHT,.97)             # a brow over the hangar mouth
-        for z in [1.45+.1*k for k in range(5)]:a=loft_side(H,z,.12)+.004;plate(M,[(sx*a,.105,z-.03),(sx*a,.105,z+.03),(sx*a,.135,z+.03),(sx*a,.135,z-.03)],.008,WIN,1.0)
-        S=[(-1.6,L(.05,.05,0,sx*1.05)),(-1.3,L(.14,.14,0,sx*1.05)),(1.3,L(.14,.14,0,sx*1.05)),(1.6,L(.05,.05,0,sx*1.05))]
-        for z in (-1.22,1.16):FH.band(M,S,z,z+.06,ACC,.95,lift=.004,js=(1,5))
-        for z in (-.5,.3):FH.band(M,S,z-.006,z+.006,DARK,1.25,lift=.002,js=(0,6))
+        bayat(M,(sx*.47,-.02,2.12))                                                                                # a bow bay
+        plate(M,[(sx*.22,.15,2.1),(sx*.74,.15,2.1),(sx*.7,.185,2.25),(sx*.26,.185,2.25)],.022,LIGHT,.97)           # its brow
+        plate(M,[(sx*.24,-.16,2.1),(sx*.72,-.16,2.1),(sx*.68,-.175,2.2),(sx*.28,-.175,2.2)],.018,MID,.95)          # and sill
+        for x in (.3,.47,.64):M.blob((sx*x,-.158,2.19),.014,WIN,sub=0,noise=0)
+        G=[(-1.5,L(.12,.1,-.03,sx*1.2)),(-1.15,L(.31,.25,0,sx*1.26)),(1.05,L(.31,.25,0,sx*1.26)),(1.3,L(.3,.24,0,sx*1.26))]
+        loft(M,G,lens_role)                                                                                        # a flank hangar gallery
+        bayat(M,(sx*1.26,-.01,1.3))                                                                                # the bay at its head
+        plate(M,[(sx*1.02,.165,1.28),(sx*1.5,.165,1.28),(sx*1.46,.195,1.42),(sx*1.06,.195,1.42)],.02,LIGHT,.97)
+        plate(M,[(sx*1.04,-.15,1.28),(sx*1.48,-.15,1.28),(sx*1.44,-.165,1.37),(sx*1.08,-.165,1.37)],.016,MID,.95)
+        for z in (-.9,-.1,.7):pd(M,(sx*1.26,.24,z),.07)
+        for z in (-1.08,1.12):FH.band(M,G,z,z+.06,ACC,.95,lift=.005,js=(0,6))
+        for z in (-.5,.3):FH.band(M,G,z-.006,z+.006,DARK,1.25,lift=.003,js=(0,6))
+        for z0 in (-.95,-.38,.42):
+            a=1.26+.31+.003;plate(M,[(sx*a,-.02,z0),(sx*a,-.02,z0+.42),(sx*a,.025,z0+.42),(sx*a,.025,z0)],.014,WIN,1.0)   # the gallery's ports
+        tube(M,[(sx*1.15,-.05,-1.0),(sx*1.15,-.05,-2.5),(sx*1.15,-.05,-2.65)],[.16,.2,.19],MID,.95,12,cap1=False);M.vent((sx*1.15,-.05,-2.65),.16)   # engine booms
+        for z in (-1.5,-2.1):ring(M,(sx*1.15,-.05,z),.205,.014,ACC,seg=18,sides=4)
+        tube(M,[(sx*.62,-.3,-.9),(sx*.62,-.3,-2.45),(sx*.62,-.3,-2.6)],[.13,.17,.16],MID,.95,12,cap1=False);M.vent((sx*.62,-.3,-2.6),.14)   # inner engine booms under the hull
+        for z in (-1.6,-2.15):ring(M,(sx*.62,-.3,z),.175,.012,ACC,seg=18,sides=4)
         for x,y,r,za in ((1.15,-.05,.2,-2.3),(.62,-.3,.17,-2.25)):
             ring(M,(sx*x,y,za),r*1.02,.016,MID,seg=18,sides=4);ring(M,(sx*x,y,za-.18),r*.99,.012,DARK,seg=18,sides=4)
         plate(M,[(sx*1.15,.12,-1.7),(sx*1.15,.5,-2.3),(sx*1.15,.5,-2.5),(sx*1.15,.12,-2.4)],.03,LIGHT,.98)     # a fin on the outer boom
         plate(M,[(sx*1.15,.38,-2.11),(sx*1.15,.503,-2.3),(sx*1.15,.503,-2.5),(sx*1.15,.36,-2.46)],.036,ACC,.95)
-        plate(M,[(sx*.1,-.297,-.6),(sx*.42,-.297,-.6),(sx*.42,-.297,.5),(sx*.1,-.297,.5)],.006,DARK,.7)        # ventral bay doors
-        plate(M,[(sx*.43,-.298,-.62),(sx*.45,-.298,-.62),(sx*.45,-.298,.52),(sx*.43,-.298,.52)],.008,ACC,.9)
-    box(M,(.85,.32,-.6),(.3,.2,.95),LIGHT,taper=(.8,.9),sh=.97);box(M,(.85,.33,-.6),(.31,.03,.7),WIN,taper=(.86,1));box(M,(.85,.25,-.6),(.32,.03,.9),ACC,taper=(.82,1),sh=.9)   # the island under the bridge pod
-    tube(M,[(.85,.6,-1.0),(.85,.74,-1.02)],[.012,.006],LIGHT,.9,5);box(M,(.85,.5,-1.0),(.12,.12,.14),MID,sh=.95)
+        for z in [1.45+.1*k for k in range(6)]:a=loft_side(H,z,.22)+.004;plate(M,[(sx*a,.205,z-.03),(sx*a,.205,z+.03),(sx*a,.235,z+.03),(sx*a,.235,z-.03)],.008,WIN,1.0)
+        box(M,(sx*.2,-.292,.1),(.05,.02,2.2),MID,sh=.85)                                                        # keel strakes
+    bridge_halcyon(M,(0,.6,-.78),1.05)                                                                             # the bridge on the vault's crown
+    box(M,(0,.62,-.86),(.3,.1,.62),LIGHT,taper=(.8,.9),sh=.97);box(M,(0,.6,-.86),(.32,.03,.6),ACC,taper=(.82,1),sh=.9)
+    tube(M,[(0,.86,-1.12),(0,1.04,-1.14)],[.012,.006],LIGHT,.9,5)
+    shieldgen(M,(0,.48,-1.75),.18)
+    loft(M,[(-2.36,LENS(.6,.29)),(-2.2,LENS(.7,.32))],(MID,.95))                                                    # engine block: five drives
+    for x in (0,.34,-.34):M.vent((x,.07,-2.37),.14)
+    for x in (.17,-.17):M.vent((x,-.12,-2.37),.11)
+    for z in (-1.85,-1.5,-.9,-.3,.3,1.0,1.45,1.9):FH.band(M,H,z-.007,z+.007,DARK,1.25,lift=.003)
+    for z in (1.98,2.06):FH.band(M,H,z,z+.04,ACC,.95,lift=.005,js=(0,6))
+    for z0,z1,j0,j1,sh in ((-1.4,-.95,0,2,.92),(.35,.95,0,1,1.04),(1.5,1.85,0,2,.93),(-1.45,-.95,4,6,1.04),(.35,.95,5,6,1.04),(-1.4,.9,7,9,.88),(-1.4,.9,9,11,.9),(1.1,1.8,7,11,.88)):FH.band(M,H,z0,z1,LIGHT if j0<6 else MID,sh,lift=.005,js=(j0,j1))
     EB=[(-2.36,LENS(.6,.29)),(-2.2,LENS(.7,.32))];FH.band(M,EB,-2.25,-2.21,ACC,.95,lift=.005)
     for x in (-.5,.5):M.blob((x,.47,-1.6),.03,WIN,sub=0,noise=0)
     return finish(M,4.6,1.0)
@@ -265,53 +278,57 @@ def vanguard():  # escort: a clean armoured smoothed-hex hull, a chisel prow wit
     for x in (-.16,-.08,0,.08,.16):on_hull(M,EB,-2.52,-2.26,.014,.055,DARK,dx=x)
     tube(M,[(.14,.36,-1.45),(.14,.7,-1.5)],[.012,.006],LIGHT,.9,5)
     return finish(M,3.6,1.0)
-def bastille():  # carrier: a smooth slab fortress, a railed flight deck, hangar mouths in a blunt bow, turret pylons standing off the hull on two beams each,
-                 # a stepped bridge aft, armour bands, an eight-drive engine block
+def bastille():  # carrier (2 Dec 2026: no flight deck, built round its hangars): a slab fortress with an armoured hangar citadel
+                 # on its roof; its blunt bow is a gatehouse, two lower-hangar gates either side of a pier and the citadel's
+                 # gate above and behind them; turret pylons standing off the hull on two beams each, a stepped bridge
+                 # aft on a plinth, armour bands, an eight-drive engine block
     M=Mesh(122)
-    loft(M,[(-2.3,SMH(1.0,.5)),(1.75,SMH(1.0,.5)),(2.25,SMH(.85,.4,-.04))],smh_role)                               # slab hull
-    plate(M,[(-.78,.5,2.05),(.78,.5,2.05),(.78,.5,-1.25),(-.78,.5,-1.25)],.03,DARK,.95)                              # flight deck
-    spots(M,[(-.35,1.4),(.35,1.4),(-.35,-.5),(.35,-.5)],.15,.51)
+    import beyond_freehold as FH
+    from beyond_hulls import loft_side,loft_top,on_hull,heatvent
+    H=[(-2.3,SMH(1.0,.5)),(1.75,SMH(1.0,.5)),(2.25,SMH(.85,.4,-.04))]
+    loft(M,H,smh_role)                                                                                             # slab hull
+    C=[(-.72,SMH(.5,.15,.6)),(-.52,SMH(.66,.21,.66)),(1.55,SMH(.66,.21,.66)),(1.8,SMH(.6,.2,.66))]
+    loft(M,C,smh_role)                                                                                             # the upper hangar's citadel, where the flight deck lay
+    bayat(M,(.45,-.04,2.25));bayat(M,(0,.67,1.8));bayat(M,(-.45,-.04,2.25))                                        # the three gates
     for sx in (1,-1):
-        loft(M,[(-1.3,[(a+sx*.82,b+.56) for a,b in SMH(.04,.04)]),(1.95,[(a+sx*.82,b+.56) for a,b in SMH(.04,.04)])],(ACC,.95))   # deck rail
-        mouth(M,(sx*.45,.0,2.26),.48,.3,proud=.02)                                                                # (its face .03 clear of the bow, not .01)
         loft(M,[(-1.9,[(a+sx*1.5,b-.04) for a,b in SMH(.08,.1)]),(-1.6,[(a+sx*1.5,b-.04) for a,b in SMH(.18,.24)]),(1.4,[(a+sx*1.5,b-.04) for a,b in SMH(.18,.24)]),(1.7,[(a+sx*1.5,b-.04) for a,b in SMH(.08,.1)])],smh_role)   # turret pylon, standing off the hull
-        for z in (1.05,-1.35):abox(M,(sx*1.17,-.04,z),(.62,.15,.24),MID,(1,1),.95);abox(M,(sx*1.17,-.04,z),(.58,.19,.07),ACC,(1,1),.95)   # beams to the hull, fore and aft (collar prouder, as the Vanguard's)
+        for z in (1.05,-1.35):abox(M,(sx*1.17,-.04,z),(.62,.15,.24),MID,(1,1),.95);abox(M,(sx*1.17,-.04,z),(.58,.19,.07),ACC,(1,1),.95)
         for z in (-1.2,-.4,.4,1.1):pd(M,(sx*1.53,.2,z),.075,MID)
         sidewin(M,sx*1.0,.1,-1.8,1.6)
-    # armour bands. (7 Nov 2026) Built as tall as the hull, their tops lay in its top face, .015 under the flight deck's surface,
-    # and showed through the deck in amber flicker at range; their bellies lay flush on its belly. The tops now tuck under the
-    # deck inside the hull (the bands look the same everywhere they show) and the bellies stand just proud of it.
+        abox(M,(sx*.45,.2,2.26),(.62,.08,.14),MID,(.94,.9),.95)                                                    # an armoured brow over each lower gate
+        abox(M,(sx*.45,-.27,2.25),(.56,.05,.1),DARK,(.94,.9),.9)                                                   # and a sill under it
+        for x in (.3,.45,.6):M.blob((sx*x,-.245,2.3),.016,GLOW,sub=0,noise=0)
+        for k,(z0,z1) in enumerate(((-.42,-.02),(.08,.48),(.58,.98),(1.08,1.48))):                                 # the citadel: bolted plates, a lit slit
+            FH.band(M,C,z0,z1,LIGHT,.9+.06*(k%2),lift=.014,js=(0,1) if sx>0 else (4,5))
+            FH.band(M,C,z0,z1,MID,.94,lift=.012,js=(1,2) if sx>0 else (3,4))
+            plate(M,[(sx*.667,.645,z0+.06),(sx*.667,.645,z1-.06),(sx*.667,.675,z1-.06),(sx*.667,.675,z0+.06)],.034,WIN,1.0)
+        box(M,(sx*.86,.39,.35),(.12,.03,3.0),LIGHT,sh=.95)                                                    # a gallery on the shoulder
+        for z in (-.3,.5,1.3):box(M,(sx*.74,.47,z),(.08,.1,.22),MID,sh=.9)                                    # buttresses from the shoulder to the citadel
+        PY=[(-1.9,SMH(.08,.1,-.04)),(-1.6,SMH(.18,.24,-.04)),(1.4,SMH(.18,.24,-.04)),(1.7,SMH(.08,.1,-.04))];PY=[(z,[(a+sx*1.5,b) for a,b in P]) for z,P in PY]
+        for z in (-1.55,1.28):FH.band(M,PY,z,z+.07,ACC,.95,lift=.005,js=(1,4))
+        for z0,z1 in ((-.95,-.6),(-.15,.2),(.62,.9)):FH.band(M,PY,z0,z1,LIGHT,.92,lift=.008,js=(1,4))
+        heatvent(M,(sx*.62,.42,-1.75),w=.16,l=.3)                                                             # heat vents on the quarters
+        box(M,(sx*.3,.515,2.0),(.03,.02,.3),ACC,sh=.95)                                                       # guide strips on the glacis before the upper gate
+        for z in (1.9,2.0,2.1):M.blob((sx*.3,.527,z),.014,GLOW,sub=0,noise=0)
+    abox(M,(0,-.05,2.24),(.14,.62,.22),MID,(.9,.86),.92);abox(M,(0,-.05,2.3),(.06,.5,.12),ACC,(1,.9),.95)          # the pier between the lower gates
+    abox(M,(0,.9,1.76),(.6,.07,.2),MID,(.94,.9),.95)                                                               # the upper gate's brow
     band=lambda w:[(w,0),(w*.82,.35),(.5,.47),(-.5,.47),(-w*.82,.35),(-w,0),(-w*.82,-.3),(-w*.4,-.44),(w*.4,-.44),(w*.82,-.3)]
     for z in (-1.8,-.9,0,.9):loft(M,[(z-.05,band(1.03)),(z+.05,band(1.03))],(ACC,.95))
-    bridge_varkesh(M,(0,.5,-1.75),1.35)
+    for z in (0,.9):loft(M,[(z-.05,SMH(.68,.225,.66)),(z+.05,SMH(.68,.225,.66))],(ACC,.95))                        # the bands carried over the citadel
+    for z in (-.2,.45,1.25):heatvent(M,(0,.87,z),w=.2,l=.3)                                                        # heat sinks along its roof
+    loft(M,[(-2.25,SMH(.34,.1,.53)),(-1.25,SMH(.34,.1,.53))],smh_role)                                             # the bridge's plinth
+    bridge_varkesh(M,(0,.6,-1.75),1.35)
     shieldgen(M,(0,.6,-.95),.16)
     loft(M,[(-2.65,SMH(.85,.42)),(-2.3,SMH(1.0,.5))],smh_role)                                                       # engine block
     for x in (-.6,-.2,.2,.6):
         for y in (-.15,.15):M.vent((x,y,-2.67),.12)
-    lights(M,[(.6,.3,2.3),(-.6,.3,2.3)],.045)
-    # ---- (29 Nov 2026) detail pass, to the Homestead's level: the flight deck dressed (lines, lifts, catapult rails, lights),
-    # stanchions under the deck rails and galleries on the shoulders, bolted armour plates and seams on the slab, brows
-    # over the hangar mouths, banded turret pylons, heat vents on the quarters and a heat-sink bank over the drives (no
-    # stacks), a mast, ventral bay doors. Nothing recorded moves.
-    import beyond_freehold as FH
-    from beyond_hulls import loft_side,loft_top,on_hull,heatvent
-    H=[(-2.3,SMH(1.0,.5)),(1.75,SMH(1.0,.5)),(2.25,SMH(.85,.4,-.04))]
-    deckwork(M,.515,.78,-1.25,2.05,lifts=((-.45,.45,.34,.44),(.45,-.95,.3,.36)),cats=((-.2,.9,2.0),(.2,.9,2.0)),glow=GLOW)
+    lights(M,[(.72,.3,2.28),(-.72,.3,2.28)],.04)
     for z in (-1.35,-.45,.45,1.35,1.78):FH.band(M,H,z-.008,z+.008,DARK,1.25,lift=.003)
     for k,(z0,z1) in enumerate(((-2.25,-1.87),(-1.73,-1.4),(-1.3,-.97),(-.83,-.5),(-.4,-.07),(.07,.4),(.5,.83),(.97,1.3),(1.4,1.72))):
         for js,sh in (((0,1),.9+.06*(k%2)),((4,5),.9+.06*(k%2)),((5,6),.92),((9,10),.92)):FH.band(M,H,z0,z1,LIGHT if js[0] in (0,4) else MID,sh,lift=.014,js=js)
         for sx in (1,-1):
             for z in (z0+.05,z1-.05):P=FH.sec_at(H,z);M.blob((sx*(P[0][0]+P[1][0])/2+sx*.012,(P[0][1]+P[1][1])/2,z),.018,DARK,sub=0,noise=0)
-    for sx in (1,-1):
-        for z in (-1.2,-.6,0,.6,1.2,1.8):box(M,(sx*.82,.52,z),(.03,.1,.03),MID,sh=.9)                        # rail stanchions
-        box(M,(sx*.86,.39,.35),(.12,.03,3.0),LIGHT,sh=.95)                                                    # a gallery on the shoulder
-        abox(M,(sx*.45,.2,2.14),(.6,.1,.2),MID,(.92,.8),.95)                                                   # an armoured brow over the hangar mouth
-        PY=[(-1.9,SMH(.08,.1,-.04)),(-1.6,SMH(.18,.24,-.04)),(1.4,SMH(.18,.24,-.04)),(1.7,SMH(.08,.1,-.04))];PY=[(z,[(a+sx*1.5,b) for a,b in P]) for z,P in PY]
-        for z in (-1.55,1.28):FH.band(M,PY,z,z+.07,ACC,.95,lift=.005,js=(1,4))
-        for z0,z1 in ((-.95,-.6),(-.15,.2),(.62,.9)):FH.band(M,PY,z0,z1,LIGHT,.92,lift=.008,js=(1,4))
-        heatvent(M,(sx*.62,.42,-1.75),w=.16,l=.3)                                                             # heat vents on the quarters
-        box(M,(sx*.32,-.432,-.3),(.03,.02,1.0),ACC,sh=.9)
-    box(M,(0,-.43,-.3),(.6,.012,1.0),DARK,sh=.7);box(M,(0,-.434,-.3),(.014,.012,1.0),MID,sh=.8)                   # ventral bay doors
+    box(M,(0,-.43,-.3),(.5,.012,1.6),DARK,sh=.8);box(M,(0,-.436,-.3),(.06,.012,1.6),MID,sh=.85)                    # a keel plate
     EB=[(-2.65,SMH(.85,.42)),(-2.3,SMH(1.0,.5))]
     loft(M,[(-2.37,SMH(1.01,.508)),(-2.32,SMH(1.01,.508))],(ACC,.95))
     on_hull(M,EB,-2.6,-2.4,.3,.006,GLOW,.7)
@@ -367,17 +384,38 @@ def lantern():   # escort: a long faceted spire hull in three sections, two turr
     for y in (.56,.66):ring(M,(0,y,.61),.04-.012*(y>.6),.007,ACC,seg=10,sides=4,axis='y')
     crystal(M,.75,1.0,.035,.04,0,.36)
     return finish(M,3.6,1.0)
-def cathedral(): # carrier: a smooth, great crystal-veined hull with a flight deck along its back, hangar mouths in the bow, two horizontal
-                 # rings round the hull fore and aft carrying turrets and crystal holds, a spire bridge, a drive cluster
+def cathedral(): # carrier (2 Dec 2026: no flight deck, built round its hangars): a great crystal-veined hull under a glazed nave
+                 # roof, a west front in the bow with two arched hangar portals under a prow spire, a transept on each
+                 # flank with a third and fourth portal in its gable end, two horizontal rings round the hull fore and aft
+                 # carrying turrets and crystal holds, a spire bridge, a drive cluster
     M=Mesh(132)
+    import beyond_freehold as FH
     OCT=lambda w,h,dy=0:[(math.cos(a)*w,math.sin(a)*h+dy) for a in np.linspace(PI/8,2*PI+PI/8,8,endpoint=False)]
     oct_role=lambda i,j:([LIGHT,LIGHT,LIGHT,MID,MID,DARK,DARK,MID][j],[1,.97,1,.95,.9,.85,.85,.92][j])
-    loft(M,[(-2.4,OCT(.5,.36)),(-1.9,OCT(.85,.55)),(1.4,OCT(.82,.54)),(2.1,OCT(.5,.34)),(2.45,OCT(.18,.12))],oct_role)   # smooth great hull
+    H=[(-2.4,OCT(.5,.36)),(-1.9,OCT(.85,.55)),(1.4,OCT(.82,.54)),(2.0,OCT(.74,.47))]
+    loft(M,H,oct_role)                                                                                             # the great hull: its bow is the west front
+    loft(M,[(1.45,OCT(.2,.2,.32)),(2.0,OCT(.16,.19,.32)),(2.3,OCT(.09,.11,.32)),(2.52,OCT(.012,.014,.32))],oct_role)   # the prow spire over the portals
+    ZC=-.125
+    tr_role=lambda i,j:(LIGHT,1.0) if i<0 else ([DARK,LIGHT,MID,MID,LIGHT][j],[.85,.97,.95,.9,.92][j])
     for sx in (1,-1):
         for k in range(2):plate(M,[(sx*.8,-.05+k*.14,1.6),(sx*.8,.05+k*.14,1.6),(sx*.79,.05+k*.14,-1.6),(sx*.79,-.05+k*.14,-1.6)],.01,WIN,.85)   # crystal veins
-        mouth(M,(sx*.3,-.02,2.3),.3,.2)
-    plate(M,[(-.46,.51,1.4),(.46,.51,1.4),(.46,.51,-.95),(-.46,.51,-.95)],.03,MID,.95)                          # flight deck along the back
-    spots(M,[(-.22,1.0),(.22,1.0),(-.22,-.45),(.22,-.45)],.13,.53)
+        xloft(M,[(sx*.5,[(ZC-.44,-.39),(ZC+.44,-.39),(ZC+.44,.2),(ZC,.53),(ZC-.44,.2)]),(sx*1.0,[(ZC-.42,-.38),(ZC+.42,-.38),(ZC+.42,.19),(ZC,.5),(ZC-.42,.19)])],tr_role)   # a transept
+        xloft(M,[(sx*.97,[(ZC-.45,-.4),(ZC+.45,-.4),(ZC+.45,.21),(ZC,.55),(ZC-.45,.21)]),(sx*1.012,[(ZC-.45,-.4),(ZC+.45,-.4),(ZC+.45,.21),(ZC,.55),(ZC-.45,.21)])],lambda i,j:(ACC,.95),cap0=False,cap1=False)   # its gable's rim
+        M.blob((sx*1.0,.58,ZC),.05,GLASS,sub=1,squash=(.8,1.5,.8),noise=0)
+        for z in (ZC-.445,ZC+.445):plate(M,[(sx*.66,-.14,z),(sx*.92,-.14,z),(sx*.92,.08,z),(sx*.66,.08,z)],.014,WIN,.9)
+    bayat(M,(.36,-.05,2.0));bayat(M,(-1.0,-.08,ZC));bayat(M,(-.36,-.05,2.0));bayat(M,(1.0,-.08,ZC))                 # the four portals
+    S=lambda w,h:[(w,.48),(0,.48+h),(-w,.48),(0,.42)]
+    NV=[(-.95,S(.34,.26)),(1.25,S(.34,.26)),(1.62,S(.16,.08))]
+    loft(M,NV,lambda i,j:(MID,.97) if j<2 else (DARK,.8))                                                           # the nave roof, where the flight deck lay
+    P=lambda sx,f,z,o=.004:(sx*(.34*(1-f)+o*.6),.48+.26*f+o*.8,z)
+    for k in range(6):
+        z0=-.88+k*.35
+        for sx in (1,-1):plate(M,[P(sx,.14,z0),P(sx,.14,z0+.27),P(sx,.82,z0+.27),P(sx,.82,z0)],.014,WIN if k%2 else GLASS,.9 if k%2 else 1.2)   # its crystal panes
+    for k in range(7):
+        z=-.915+k*.35
+        for sx in (1,-1):plate(M,[P(sx,0,z-.02,.012),P(sx,0,z+.02,.012),P(sx,1,z+.02,.012),P(sx,1,z-.02,.012)],.02,LIGHT,1.0)                    # rafters between them
+    tube(M,[(0,.745,-.95),(0,.745,1.25)],[.026,.026],LIGHT,1.0,6);tube(M,[(0,.745,1.25),(0,.57,1.62)],[.026,.02],LIGHT,1.0,6)
+    for z in (-.95,-.2,.5,1.25):M.blob((0,.775,z),.035,ACC,sub=1,squash=(.8,1.6,.8),noise=0)
     for z0 in (1.2,-1.45):                                                                                         # two horizontal rings round the hull, fore and aft
         R=1.25;ring(M,(0,0,z0),R,.06,ACC,seg=48,sides=6,axis='y')
         for sx in (1,-1):
@@ -387,28 +425,20 @@ def cathedral(): # carrier: a smooth, great crystal-veined hull with a flight de
     bridge_ostrova(M,(0,.5,-1.55),1.4)
     shieldgen(M,(0,.56,-1.12),.13)
     for k in range(3):a=PI/2+k*2*PI/3;M.vent((math.cos(a)*.3,math.sin(a)*.22,-2.42),.14)
-    lights(M,[(.3,-.1,2.4),(-.3,-.1,2.4)],.045)
-    # ---- (29 Nov 2026) detail pass, to the Homestead's level: the flight deck dressed (lines, lifts, catapult rails, crystal
-    # edge lights), flying buttresses from the hull's shoulders to the deck's edges, crystal panels in the facets and seams
-    # at the hull's joins, a reactor glow and crystal nodes on both rings, prow crystals, crystal tail fins and a drive
-    # collar, lit ports, a mast, ventral bay doors. Nothing recorded moves.
-    import beyond_freehold as FH
-    H=[(-2.4,OCT(.5,.36)),(-1.9,OCT(.85,.55)),(1.4,OCT(.82,.54)),(2.1,OCT(.5,.34)),(2.45,OCT(.18,.12))]
-    deckwork(M,.525,.46,-.95,1.4,lifts=((-.24,.3,.22,.3),(.24,-.72,.2,.26)),cats=((-.12,.6,1.36),(.12,.6,1.36)))
+    lights(M,[(.6,.3,2.02),(-.6,.3,2.02)],.04)
     for z in (-1.9,1.4):FH.band(M,H,z-.03,z+.03,ACC,.95,lift=.007)
     for z in (-1.2,-.5,.2,.9,1.75):FH.band(M,H,z-.007,z+.007,DARK,1.25,lift=.003)
-    FH.band(M,H,-2.37,-2.32,ACC,.95,lift=.006)
+    FH.band(M,H,1.93,1.99,ACC,.95,lift=.007);FH.band(M,H,-2.37,-2.32,ACC,.95,lift=.006)
     for z0,z1 in ((-1.82,-1.27),(-1.13,-.57),(-.43,.13),(.27,.83),(.97,1.33),(1.48,1.7)):
         for js in ((0,1),(2,3)):FH.band(M,H,z0+.05,z1-.05,WIN,.88,lift=.006,js=js)
         for js in ((4,5),(6,7)):FH.band(M,H,z0+.05,z1-.05,GLASS,1.2,lift=.006,js=js)
         FH.band(M,H,z0,z1,MID,.86,lift=.005,js=(5,6))
     for sx in (1,-1):
-        for z in (-.8,-.2,.4,1.0):plate(M,[(sx*.36,.512,z),(sx*.46,.512,z),(sx*.74,.24,z),(sx*.62,.24,z)],.04,LIGHT,.97)   # flying buttresses
+        for z in (-.8,.62,1.1):plate(M,[(sx*.28,.5,z),(sx*.38,.5,z),(sx*.74,.24,z),(sx*.62,.24,z)],.04,LIGHT,.97)   # flying buttresses from the hull's shoulders to the nave's eaves
         for z in [1.55+.1*k for k in range(4)]+[-2.3+.1*k for k in range(3)]:x=FH.sec_at(H,z)[0][0]+.005;plate(M,[(sx*x,-.02,z-.03),(sx*x,-.02,z+.03),(sx*x,.03,z+.03),(sx*x,.03,z-.03)],.008,WIN,1.0)
-        crystal(M,1.55,2.25,.06,.07,sx*.26,.33)                                                               # prow crystals
+        crystal(M,1.62,2.3,.07,.08,sx*.56,.3)                                                                  # pinnacles at the west front's corners
         box(M,(sx*.27,-.512,-.2),(.024,.014,.9),ACC,sh=.9)
         for z0 in (1.2,-1.45):M.blob((sx*.8,0,z0),.09,MID,sub=1,squash=(1,1,1.4),noise=0)
-    box(M,(0,-.51,-.2),(.52,.008,.9),DARK,sh=.7)
     for z0 in (1.2,-1.45):
         ring(M,(0,0,z0),1.17,.018,GLOW,seg=48,sides=4,axis='y')
         a=PI/2 if z0<0 else -PI/2;M.blob((0,0,z0+math.sin(a)*1.25),.085,GLASS,sub=1,squash=(1.5,1,1),noise=0)   # a crystal node on each ring's inboard arc
@@ -474,8 +504,19 @@ def peregrine(): # destroyer: a lens hull that splits into two prongs round a sp
         plate(M,[(sx*.56,.1,-1.75),(sx*.62,.5,-2.3),(sx*.62,.5,-2.45),(sx*.56,.1,-2.35)],.03,LIGHT,.98)       # a canted fin on the nacelle
         plate(M,[(sx*.603,.39,-2.15),(sx*.62,.503,-2.3),(sx*.62,.503,-2.45),(sx*.6,.37,-2.41)],.036,ACC,.95)
         for z in (-.75,-.35,.05):M.blob((sx*.17,loft_top(CB,z,.17)+.004,z),.012,WIN,sub=0,noise=0)
-        plate(M,[(sx*.2,-.243,-.25),(sx*.2,-.243,.35),(sx*.17,-.243,.35),(sx*.17,-.243,-.25)],.008,ACC,.9)   # the ventral bay's frame
-    plate(M,[(-.17,-.24,-.25),(.17,-.24,-.25),(.17,-.24,.35),(-.17,-.24,.35)],.006,DARK,.7);plate(M,[(-.006,-.244,-.25),(.006,-.244,-.25),(.006,-.244,.35),(-.006,-.244,.35)],.006,MID,.8)
+        box(M,(sx*.18,-.245,.05),(.03,.014,.6),MID,sh=.85)                                                         # keel strakes
+    # (2 Dec 2026, the user: "Halcyon destroyer hangar bay opening move to the back") the hangar: a block under the stern,
+    # below the main drive, its mouth opening aft (bayat records it; the game sets its field door there). The belly door
+    # amidships is gone.
+    SB=lambda w,dz=0.0:[(w,-.25),(w,-.5),(w-.06,-.57),(-(w-.06),-.57),(-w,-.5),(-w,-.25),(-(w-.1),-.19),(w-.1,-.19)]
+    SH=[(-2.45,SB(.31)),(-1.6,SB(.31)),(-1.2,[(a*.5,b*.55-.08) for a,b in SB(.31)])]
+    loft(M,SH,lambda i,j:(LIGHT if j in (0,4) else MID,[1.0,.94,.85,.94,1.0,.97,.92,.97][j]))
+    bayat(M,(0,-.39,-2.45))
+    for z in (-2.4,-1.7):loft(M,[(z,SB(.318)),(z+.06,SB(.318))],(ACC,.95),cap0=False,cap1=False)
+    for sx in (1,-1):
+        plate(M,[(sx*.314,-.34,-2.2),(sx*.314,-.34,-1.8),(sx*.314,-.3,-1.8),(sx*.314,-.3,-2.2)],.012,WIN,1.0)
+        M.blob((sx*.26,-.2,-2.47),.022,WIN,sub=1,noise=0)
+    plate(M,[(-.28,-.2,-2.44),(.28,-.2,-2.44),(.24,-.17,-2.56),(-.24,-.17,-2.56)],.02,LIGHT,.97)                   # a heat shield between the drive and the bay
     for z in (-.95,-.6,-.2,.15):FH.band(M,CB,z,z+.03,ACC,.9,lift=.005)
     M.blob((0,loft_top(H,.45)-.01,.45),.07,MID,sub=1,squash=(1,.5,1.4),noise=0);M.blob((0,loft_top(CB,.3)-.006,.3),.04,MID,sub=1,squash=(1,.5,1.3),noise=0)
     tube(M,[(0,loft_top(H,.62)-.01,.62),(0,.6,.6)],[.014,.007],LIGHT,.9,5);ring(M,(0,.52,.604),.035,.007,ACC,seg=10,sides=4,axis='y')
@@ -499,8 +540,9 @@ def giant_gun(M,c):
     tube(M,[(x,y+.15,z+1.5),(x,y+.15,z+1.72)],[.09,.09],MID,.95,8,cap1=False);bore(M,(x,y+.15,z+1.72),.09,n=8)
     for zz in (1.56,1.64):ring(M,(x,y+.15,z+zz),.092,.012,DARK,seg=12,sides=4)
     plate(M,[(x-.12,y+.2885,z+.15),(x+.12,y+.2885,z+.15),(x+.12,y+.2935,z-.15),(x-.12,y+.2935,z-.15)],.012,ACC,.9)   # (7 Nov 2026) laid on the housing's slope: flat, it crossed the housing's top at 1 degree and flickered
-def ironclad():  # destroyer: an armoured smoothed-hex hull on a flared armour belt, two giant main guns on the centreline (the second
-                 # raised to fire over the first), a stepped bridge behind them, heat vents, a four-drive block
+def ironclad():  # destroyer: an armoured smoothed-hex hull on a flared armour belt, one giant main gun on the centreline (the
+                 # Annihilator; (2 Dec 2026, the user) it carried a second, raised behind the first: an armoured magazine
+                 # house with heat sinks stands there now), a stepped bridge behind, heat vents, a four-drive block
     M=Mesh(123)
     loft(M,[(-2.3,SMH(.48,.34)),(1.2,SMH(.48,.34)),(1.9,SMH(.34,.24,-.03)),(2.35,SMH(.14,.08,-.06))],smh_role)     # hull
     loft(M,[(-2.2,SMH(.42,.1,-.2)),(-1.9,SMH(.62,.16,-.18)),(1.3,SMH(.62,.16,-.18)),(1.85,SMH(.4,.1,-.2))],smh_role)   # flared armour belt
@@ -508,8 +550,11 @@ def ironclad():  # destroyer: an armoured smoothed-hex hull on a flared armour b
         loft(M,[(-1.85,[(a+sx*.6,b-.03) for a,b in SMH(.03,.02)]),(1.3,[(a+sx*.6,b-.03) for a,b in SMH(.03,.02)])],(ACC,.95))   # belt trim
         for z in (-1.4,-.6,.25):pd(M,(sx*.56,-.02,z),.07,MID)
         sidewin(M,sx*.485,.12,-1.9,1.0)
-    giant_gun(M,(0,.34,.75))                                                                                       # two giant main guns, the second raised to fire over the first
-    abox(M,(0,.43,-.35),(.72,.2,.95),MID,(1,1),.95);giant_gun(M,(0,.54,-.35))
+    giant_gun(M,(0,.34,.75))                                                                                       # the one giant main gun
+    abox(M,(0,.43,-.35),(.72,.2,.95),MID,(1,1),.95)                                                                # the magazine house behind it
+    abox(M,(0,.55,-.38),(.44,.08,.7),MID,(.9,.9),.9);abox(M,(0,.5,-.35),(.76,.05,.1),ACC,(1,1),.95)
+    from beyond_hulls import heatvent as _hv
+    for z in (-.58,-.2):_hv(M,(0,.59,z),w=.2,l=.26)
     bridge_varkesh(M,(0,.34,-1.35),1.0)
     stacks(M,(0,.34,-1.95),2,.24,.26)
     shieldgen(M,(0,-.36,-.4),.12,up=False)
@@ -585,8 +630,17 @@ def prism():     # destroyer: a faceted hull carrying three long spars (two abov
         for js in ((4,5),(6,7)):FH.band(M,H,z0+.04,z1-.04,GLASS,1.2,lift=.004,js=js)
     for sx in (1,-1):
         for z in [-2.2+.09*k for k in range(4)]:x=FH.sec_at(H,z)[0][0]+.005;plate(M,[(sx*x,-.02,z-.028),(sx*x,-.02,z+.028),(sx*x,.02,z+.028),(sx*x,.02,z-.028)],.008,WIN,1.0)
-        box(M,(sx*.17,-.352,-.9),(.02,.012,.5),ACC,sh=.9)
-    box(M,(0,-.35,-.9),(.32,.008,.5),DARK,sh=.7)
+    # (2 Dec 2026, the user: "ostrava destroyer move to the bottom") the hangar: a faceted gondola slung under the keel spar
+    # aft, its mouth in its flat bottom opening downward (bayat records it; the game sets its field door there). The bay
+    # hung across the narrow spar forward; the belly door on the hull is gone.
+    GD=lambda w,k=1.0:[(w*k,-.56),(w*k,-.76),((w-.07)*k,-.83),(-(w-.07)*k,-.83),(-w*k,-.76),(-w*k,-.56),(-(w-.1)*k,-.46),((w-.1)*k,-.46)]
+    GS=[(-1.62,[(a,b*.6-.2) for a,b in GD(.27,.4)]),(-1.4,GD(.27)),(-.56,GD(.27)),(-.34,[(a,b*.6-.24) for a,b in GD(.27,.4)])]
+    loft(M,GS,lambda i,j:([LIGHT,MID,DARK,MID,LIGHT,LIGHT,MID,LIGHT][j],[.97,.9,.8,.9,.97,1,.95,1][j]))
+    bayat(M,(0,-.83,-.98))
+    for z in (-1.4,-.62):loft(M,[(z,GD(.278)),(z+.06,GD(.278))],(ACC,.95),cap0=False,cap1=False)
+    for sx in (1,-1):
+        plate(M,[(sx*.273,-.64,-1.25),(sx*.273,-.64,-.7),(sx*.273,-.6,-.7),(sx*.273,-.6,-1.25)],.012,WIN,.9)
+        for z in (-1.33,-.63):M.blob((sx*.2,-.835,z),.02,WIN,sub=1,noise=0)
     for a in (PI/6,5*PI/6,3*PI/2):
         ca,sa=math.cos(a),math.sin(a)
         for z in (-.42,.2,.82):ring(M,(ca*.62,sa*.62,z),.132,.014,ACC,seg=12,sides=4)

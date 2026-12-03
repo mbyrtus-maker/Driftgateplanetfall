@@ -41,7 +41,7 @@ function capBerth(T,n){const R=T.st.radius,k=[[.55,.32,.1],[-.55,.32,.1],[.4,.38
 // ---- the carrier's own craft land before it jumps
 {const o=droneThink;droneThink=function(e,dt){const M=e.mom;
   if(e.def){defThink(e,dt);return}
-  if(!NET.cl&&e.role==='flight'&&M&&M.alive&&W.ents.includes(M)&&capSpin(M)&&e.mis!=='sortie'){const d=d3(e,M);if(d<M.st.radius+110){carStow(M,e);return}steer(e,M.x,M.y,M.z,dt,true);faceTo(e,M,dt);e.thrusting=true;return}
+  if(!NET.cl&&e.role==='flight'&&M&&M.alive&&W.ents.includes(M)&&capSpin(M)&&e.mis!=='sortie'){carHome(e,M,dt);return}
   return o.apply(this,arguments)}}
 // ---- the defence set
 function capDefOK(t){return!!t&&isCar(t)&&t.side!=='brood'&&t.side!=='pirate'}

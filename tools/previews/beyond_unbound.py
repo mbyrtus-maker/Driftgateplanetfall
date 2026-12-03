@@ -10,7 +10,7 @@ import numpy as np
 from beyond_hulls import Mesh,LIGHT,MID,DARK,ACC,GLASS,GLOW,WIN,loft,box,plate,barrel,ring,LENS,HEX,lens_role,hex_role,drivebox,loft_top
 from beyond_work import finish,crystal,abox,lights,STAR
 from beyond_recon import dish,SMH,smh_role,seat
-from beyond_capitals import tube,pd,bridge_varkesh,giant_gun,bore
+from beyond_capitals import tube,pd,bayat,bridge_varkesh,giant_gun,bore
 PI=math.pi
 OCT=lambda w,h,dx=0,dy=0:[(math.cos(a)*w+dx,math.sin(a)*h+dy) for a in np.linspace(PI/8,2*PI+PI/8,8,endpoint=False)]
 def oct_role(i,j):return ([LIGHT,LIGHT,LIGHT,MID,MID,DARK,DARK,MID][j],[.95,.92,.95,.9,.85,.8,.8,.88][j])
@@ -152,7 +152,8 @@ def ravager():
     # capital (destroyer class): three faction hulls welded end to end, a Varkesh chisel prow with ram spikes, a Halcyon lens
     # midsection, an Ostrova faceted stern inside a halo carrying turrets; a salvaged Halcyon rail cannon along the spine with
     # glowing accelerator rings, a Varkesh giant gun on top, a stepped Varkesh bridge with a Halcyon dish; a Halcyon turret sponson
-    # to port and a Varkesh turret pylon to starboard; mismatched drives
+    # to port and a Varkesh turret pylon to starboard; mismatched drives; a salvaged hangar hull under the keel (a jaw bay
+    # forward, a drop bay through its belly)
     M=Mesh(406)
     var_slab(M,[(.85,.42,.32),(1.7,.36,.26),(2.3,.14,.1),(2.45,.03,.03)],smooth=True)                                # Varkesh prow
     hal_pod(M,[(-.9,.5,.34),(.0,.56,.38),(.9,.46,.34)]);weld(M,.88,SMH(.42,.32))                                     # Halcyon midsection
@@ -177,15 +178,25 @@ def ravager():
     spikes(M,[(.16,-.1,2.25),(-.16,-.1,2.25),(.25,.05,2.0),(-.25,.05,2.0)],(0,0,1),.25,.04)
     for c,n in (((.2,.36,.3),(0,1,0)),((-.3,.32,-.5),(-.4,1,0)),((.35,-.2,1.3),(.5,-1,0)),((-.35,.1,-2.0),(-1,.3,0))):patch(M,c,.22,.4,n)
     lights(M,[(.2,-.15,2.0),(-.2,-.15,2.0)],.04)
-    # every capital role in one hull (2 Nov 2026): a ventral hangar for its small plundered wing, and two boarding pinnaces
-    abox(M,(0,-.38,.15),(.56,.2,1.15),DARK,(.85,.9),.72)                                                              # Varkesh hangar keel
-    weld(M,-.42,at(HEX(.29,.11),0,-.38));weld(M,.72,at(HEX(.25,.1),0,-.38))
-    plate(M,[(-.17,-.487,-.3),(.17,-.487,-.3),(.17,-.487,.5),(-.17,-.487,.5)],.004,DARK,.22)                          # open bay doors
-    for x in (-.19,.19):plate(M,[(x-.012,-.49,-.32),(x+.012,-.49,-.32),(x+.012,-.49,.52),(x-.012,-.49,.52)],.006,ACC,.95)
-    for x in (-.19,.19):
-        for z in (-.32,.52):M.blob((x,-.495,z),.022,WIN,sub=1,noise=0)
-    for x in (-.24,.24):plate(M,[(x,-.47,-.28),(x*1.55,-.6,-.28),(x*1.55,-.6,.48),(x,-.47,.48)],.012,MID,.8)       # bay doors hinged open
-    for x in (-.1,0,.1):M.blob((x,-.47,.1),.03,WIN,sub=1,noise=0)
+    # (2 Dec 2026) built round its hangar: a salvaged Varkesh hangar hull welded under the keel for the plundered wings, its
+    # forward end cut open into a jaw under the prow (one bay) and a drop bay cut through its belly aft (the other); bayat
+    # records both, the game sets its flickering field doors there. Plates off other wrecks patch its walls. It had a
+    # small keel box with painted bay doors.
+    KS=lambda w:[(w,-.62),(w,-.34),(w*.7,-.2),(-w*.7,-.2),(-w,-.34),(-w,-.62)]
+    KH=[(-.84,KS(.2)),(-.62,KS(.33)),(.72,KS(.33)),(.8,KS(.31))]
+    loft(M,KH,lambda i,j:(DARK,[.74,.8,.86,.8,.72,.6][j]))                                                         # the hangar hull
+    for z in (-.6,.7):loft(M,[(z-.012,KS(.345)),(z+.012,KS(.345))],(ACC,.85),cap0=False,cap1=False)                # welds
+    bayat(M,(0,-.45,.8));bayat(M,(0,-.62,-.3))                                                                     # the jaw, the drop bay
+    for sx in (1,-1):
+        plate(M,[(sx*.32,-.63,.78),(sx*.32,-.3,.78),(sx*.39,-.36,1.0),(sx*.39,-.6,.96)],.02,MID,.8)                # the jaw's cheeks
+        tube(M,[(sx*.2,-.615,.78),(sx*.22,-.66,1.0)],[.03,.002],DARK,.9,5,cap0=True,cap1=False)                    # teeth on its lower lip
+        plate(M,[(sx*.19-.012,-.624,-.62),(sx*.19+.012,-.624,-.62),(sx*.19+.012,-.624,.02),(sx*.19-.012,-.624,.02)],.008,ACC,.95)   # the drop bay's rails
+        for z in (-.62,.02):M.blob((sx*.19,-.63,z),.022,WIN,sub=1,noise=0)
+    plate(M,[(-.3,-.26,.79),(.3,-.26,.79),(.26,-.22,1.02),(-.2,-.22,.98)],.02,LIGHT,.9)                            # a lens-hull offcut as the jaw's brow
+    plate(M,[(.334,-.56,-.3),(.334,-.36,-.34),(.334,-.36,.3),(.334,-.58,.24)],.014,LIGHT,.92)                      # patches: Halcyon plating to starboard
+    plate(M,[(-.334,-.5,.1),(-.334,-.38,.08),(-.334,-.38,.56),(-.334,-.52,.6)],.014,MID,.8)
+    for z in (-.4,-.2,0):plate(M,[(-.334,-.47,z-.07),(-.334,-.47,z+.07),(-.334,-.41,z+.07),(-.334,-.41,z-.07)],.012,WIN,.85)   # Ostrova crystal ports to port
+    for x in (-.12,.12):M.blob((x,-.2,.86),.03,WIN,sub=1,noise=0)
     for side in (-1,1):pinnace(M,(side*.78,-.02,-1.2),side)
     return finish(M,4.0,1.0)
 def pinnace(M,c,side,k=1.6):

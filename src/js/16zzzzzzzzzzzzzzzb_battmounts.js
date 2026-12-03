@@ -29,9 +29,14 @@ const BATT_MT={
   b_prowler:{sty:'brood',s:.08,m:[{o:[0,0,.62],n:[0,1,0],r:1},{o:[0,0,-.62],n:[0,1,0],r:-1}]},
   dz_peregrine:{sty:'halcyon',s:.07,m:[{o:[0,0,.24],n:[0,1,0],r:1},{o:[0,0,-.2],n:[0,1,0],r:1},{o:[0,0,-.87],n:[0,1,0],r:-1}]},
   dz_ironclad:{sty:'varkesh',s:.07,m:[{o:[.135,0,.44],n:[0,1,0],r:1},{o:[-.135,0,.44],n:[0,1,0],r:1},{o:[0,0,-.8],n:[0,1,0],r:-1}]},
-  dz_prism:{sty:'ostrova',s:.078,m:[{o:[0,0,0],n:[0,1,0],r:1},{o:[0,0,-.38],n:[0,1,0],r:-1},{o:[0,0,0],n:[0,-1,0],r:1,c:1}]},
-  dz_ravager:{sty:'pirate',s:.07,m:[{o:[.27,0,0],n:[0,1,0],r:1},{o:[-.25,0,0],n:[0,1,0],r:1},{o:[0,0,.42],n:[0,-1,0],r:1}]},
-  b_gullet:{sty:'brood',s:.088,m:[{o:[0,0,-.35],n:[.6,.8,0],r:1},{o:[0,0,-.35],n:[-.6,.8,0],r:1},{o:[0,0,-.1],n:[0,-1,0],r:1}]}};
+  // (2 Dec 2026, the user: the Ostrova batteries "should either all be on pylons or all on hull") the Prism's three ride its
+  // three spars, one each, between the spar's two point-defence turrets; two stood on the hull's back and one on the keel spar
+  dz_prism:{sty:'ostrova',s:.078,m:[{o:[0,0,0],n:[.866,.5,0],r:1,c:1},{o:[0,0,0],n:[-.866,.5,0],r:1,c:1},{o:[0,0,0],n:[0,-1,0],r:1,c:1}]},
+  // (2 Dec 2026) the Ravager's third stood under the prow, across the way out of its hangar's jaw: it hangs under the hangar
+  // hull now, between the jaw and the drop bay
+  dz_ravager:{sty:'pirate',s:.07,m:[{o:[.27,0,0],n:[0,1,0],r:1},{o:[-.25,0,0],n:[0,1,0],r:1},{o:[-.006,0,.15],n:[0,-1,0],r:1}]},
+  // (2 Dec 2026) the Gullet's ventral cannon stood on the rim of its belly membrane (its bay): it grows further aft now
+  b_gullet:{sty:'brood',s:.088,m:[{o:[0,0,-.35],n:[.6,.8,0],r:1},{o:[0,0,-.35],n:[-.6,.8,0],r:1},{o:[0,0,-.5],n:[0,-1,0],r:1}]}};
 // the turret's own measures, in turret units (the mount's s turns them into model units): the deck lies BATT_G.deck under
 // the pivot, the muzzle BATT_G.len ahead of it
 const BATT_G={deck:.6,len:3.5,slew:1.6,low:-.04,rec:.45};

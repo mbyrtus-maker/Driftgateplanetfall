@@ -207,6 +207,9 @@ function carEnt(t){const w=WORLDS[t.sector];return w&&w.ents.find(e=>e.tok===t&&
 function carHave(t){const away=sortiesOf(t).reduce((a,v)=>a+v.craft.length+(v.stage==='gather'?0:0),0);if(t.live){const e=carEnt(t);if(e)return carWingNow(e,WORLDS[t.sector]).length+away}return(t.wing||[]).length+away}
 function carWingNow(e,w){return(e.flights||[]).filter(p=>p.alive&&w&&w.ents.includes(p)).map(p=>p.cls).concat(e.bay||[])}
 // a craft lands and waits in the hangar (its kit goes back aboard); launching takes the kit back out
+// a craft coming home to its carrier: it flies to the ship and is taken aboard when it is close (16zzzzzzzzzzzzzzzzzz_baydock.js
+// brings it to a bay mouth instead)
+function carHome(e,M,dt){const d=d3(e,M);if(d<M.st.radius+110){carStow(M,e);return}steer(e,M.x,M.y,M.z,dt,true);faceTo(e,M,dt);e.thrusting=true}
 function carStow(M,p){inv.addAll(M.load,p.load||{});p.load={};const i=W.ents.indexOf(p);if(i>=0)W.ents.splice(i,1);p.alive=false;M.flights=(M.flights||[]).filter(x=>x!==p);(M.bay=M.bay||[]).push(p.cls);if(W.tgt&&W.tgt.ref===p)W.tgt=null}
 const WINGS=['A','B','C'],WNAME={A:'Alpha',B:'Bravo',C:'Charlie'},WCOL={A:'#f0b24a',B:'#6fd3ff',C:'#9dff8a'};   /* three wings of 6 (user, 2 Dec 2026) */
 // the wing a craft joins: the one asked for, else the smaller of the two (craft flying, plus craft out on that wing's strike)

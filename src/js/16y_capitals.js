@@ -38,7 +38,11 @@ function dstMdl(fac,cls){if(cls==='frigate'&&DST.mdl[fac]&&fac!=='pirate')return
   const k=1.25/1.1;if(isDst(e.tok)&&e.turrets.length<tp.length)for(let i=e.turrets.length;i<tp.length;i++)e.turrets.push({p:[0,0,0],cool:rnd(.5)});e.turrets.forEach((tu,i)=>{const p=tp[i%tp.length];tu.p=[p[0]*k,p[1]*k,p[2]*k]});if(isDst(e.tok))e.turrets.length=Math.min(e.turrets.length,DST.pd);return}return o.apply(this,arguments)}}
 // ---- the charged main gun (destroyers, the Ravager) and the Brood's Maw Cannon
 function mgSpec(e){if(e.role!=='frigate'||!e.tok)return null;if(isDst(e.tok))return e.side==='brood'?DST.maw:DST.gun;if(isCar(e.tok)&&e.side==='pirate')return DST.rav;return null}
-function mgNose(e){qRot(e.q,0,0,1,_f);const r=e.st.radius;return{x:e.x+_f.x*r*.95,y:e.y+_f.y*r*.95+r*.1,z:e.z+_f.z*r*.95}}
+// (2 Dec 2026, the user) the Ironclad's one giant gun and the Prism's held crystal are their Annihilators: the charge builds
+// and the shot leaves at the model's own gun point (the gun's muzzle, the crystal's tip)
+const DST_MUZ={dz_ironclad:1,dz_prism:1};
+function mgMdl(e){if(!e||!e.tok||e.side==='brood'||e.side==='pirate'||!isDst(e.tok)||typeof MDL==='undefined'||!MDL.ready)return null;const m=DST.mdl[typeof fmFac==='function'?fmFac(e.fac):e.fac];return m&&DST_MUZ[m]&&MDL.i[m]&&MDL.i[m].g&&MDL.i[m].g.length?m:null}
+function mgNose(e){const m=mgMdl(e);if(m){const g=MDL.i[m].g[0],k=e.st.radius*1.25;qRot(e.q,g[0]*k,g[1]*k,g[2]*k,_f);return{x:e.x+_f.x,y:e.y+_f.y,z:e.z+_f.z}}qRot(e.q,0,0,1,_f);const r=e.st.radius;return{x:e.x+_f.x*r*.95,y:e.y+_f.y*r*.95+r*.1,z:e.z+_f.z*r*.95}}
 function mgShot(e,G,T){const n=mgNose(e),spd=900,lp=T.type==='ship'?leadPoint({x:n.x,y:n.y,z:n.z,vx:0,vy:0,vz:0},T,spd):T;let dx=lp.x-n.x,dy=lp.y-n.y,dz=lp.z-n.z;const l=hyp(dx,dy,dz)||1;dx/=l;dy/=l;dz/=l;
   W.shots.push(gfxShot(e,{x:n.x,y:n.y,z:n.z,vx:dx*spd,vy:dy*spd,vz:dz*spd,dmg:G.dmg,side:e.side,src:e,ttl:3.4,col:sideCol(e.side),sty:'capital',cap:true,mg:1}));if(!MUTE){fxBoom(n,60,'#ffe2b0');const v=vAt(e);if(v>.05)SFX.lance(Math.min(1,v*1.5))}
   qRot(e.q,0,0,1,_f);e.vx-=_f.x*8;e.vy-=_f.y*8;e.vz-=_f.z*8}
