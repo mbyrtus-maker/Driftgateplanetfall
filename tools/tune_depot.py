@@ -4,6 +4,7 @@
 # The hangar's bays are left empty (user: "that hangar can make that smaller, that's fine"): its fighters lower these further.
 # Each knob is found by bisection on live fights (tools/simfast.js siege); nothing is modelled.
 #   python3 tools/tune_depot.py [rounds] [trials] [workers]
+TD = __import__('os').environ.get('TUNE_DIR', '/tmp')
 import json, math, os, subprocess, sys
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 R = int(sys.argv[1]) if len(sys.argv) > 1 else 6
@@ -19,9 +20,9 @@ C = [  # name, knob, level index, modules, target escort win
   ('L4 platform', 'platK', 3, {'def': 3, 'armor': 3, 'hangar': 3}, .10)]
 lo = {c[0]: math.log(.01) for c in C}; hi = {c[0]: math.log(1.5) for c in C}
 hist = {c[0]: [] for c in C}
-os.makedirs('/tmp/tune', exist_ok=True)
-if os.path.exists('/tmp/tune/hist.json'):   # resume: replay the rounds already run
-  hist = json.load(open('/tmp/tune/hist.json'))
+os.makedirs(TD + '/tune', exist_ok=True)
+if os.path.exists(TD + '/tune/hist.json'):   # resume: replay the rounds already run
+  hist = json.load(open(TD + '/tune/hist.json'))
   for nm, knob, i, dev, tg in C:
     for k, w, *_ in hist[nm]:
       if (w > tg) if tg < 1 else (w >= .97): lo[nm] = math.log(k)
@@ -31,9 +32,9 @@ for rd in range(len(hist[C[0][0]]), R):
   for nm, knob, i, dev, tg in C:
     k = math.exp((lo[nm] + hi[nm]) / 2); v = [1, 1, 1, 1]; v[i] = round(k, 4)
     jobs.append([f'{nm} k={v[i]}', 'varkesh', 'depot', '*', ['escort'], 2, {'dev': dev, 'gar': 'full', 'hg': 0, 'fwd': False, 'doc': 'N', 'bal': {knob: v}}])
-  jf = f'/tmp/tune/r{rd}.json'; of = f'/tmp/tune/r{rd}_out.json'
+  jf = TD + f'/tune/r{rd}.json'; of = TD + f'/tune/r{rd}_out.json'
   json.dump(jobs, open(jf, 'w'))
-  subprocess.run(['node', 'tools/simfast.js', 'siege', jf, of, '--workers', WK, '--n', N, '--min', N, '--gals', '1'], stdout=open(f'/tmp/tune/r{rd}.log', 'w'), stderr=subprocess.STDOUT, check=True)
+  subprocess.run(['node', 'tools/simfast.js', 'siege', jf, of, '--workers', WK, '--n', N, '--min', N, '--gals', '1'], stdout=open(TD + f'/tune/r{rd}.log', 'w'), stderr=subprocess.STDOUT, check=True)
   out = {r['name']: r for r in json.load(open(of))}
   for (nm, knob, i, dev, tg), j in zip(C, jobs):
     r = out[j[0]]; w = r['live_win']; k = j[6]['bal'][knob][i]
@@ -42,5 +43,5 @@ for rd in range(len(hist[C[0][0]]), R):
     if (w > tg) if tg < 1 else (w >= .97): lo[nm] = math.log(k)
     else: hi[nm] = math.log(k)
   print(f'round {rd + 1}:', '  '.join(f'{c[0]} k={hist[c[0]][-1][0]} win={hist[c[0]][-1][1]}' for c in C), flush=True)
-  json.dump(hist, open('/tmp/tune/hist.json', 'w'), indent=1)
+  json.dump(hist, open(TD + '/tune/hist.json', 'w'), indent=1)
 print('DONE', flush=True)
