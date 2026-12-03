@@ -134,13 +134,11 @@ kbd{font-family:var(--f-mono);font-size:10px;padding:1px 4px;border:1px solid va
 .mini i{position:absolute;inset:0 auto 0 0}
 #hPrompt{left:50%;transform:translateX(-50%);bottom:calc(330px + env(safe-area-inset-bottom,0px));text-align:center;font-size:14px;letter-spacing:.04em;max-width:min(560px,calc(100% - 32px))}
 #hPrompt span{display:inline-block;background:rgba(5,7,13,.75);border:1px solid var(--line-hi);padding:6px 12px}
-#hKeysNow{left:50%;transform:translateX(-50%);bottom:calc(298px + env(safe-area-inset-bottom,0px));display:flex;gap:12px;flex-wrap:wrap;justify-content:center;font-size:12px;color:var(--dim);letter-spacing:.03em;max-width:min(640px,calc(100% - 32px))}#hKeysNow:empty{display:none}#hKeysNow kbd{color:var(--ivory);margin-right:4px}#hud.ckscope #hKeysNow{bottom:calc(min(34vh,300px) - 32px + env(safe-area-inset-bottom,0px))}@media (max-width:760px){#hKeysNow{display:none}}
+#hKeysNow{left:50%;transform:translateX(-50%);bottom:calc(298px + env(safe-area-inset-bottom,0px));display:flex;gap:12px;flex-wrap:wrap;justify-content:center;font-size:12px;color:var(--dim);letter-spacing:.03em;max-width:min(640px,calc(100% - 32px))}#hKeysNow:empty{display:none}#hKeysNow kbd{color:var(--ivory);margin-right:4px}@media (max-width:760px){#hKeysNow{display:none}}
 /* Planetfall: on a bright planet surface the HUD text gets a dark edge */
 #hud.pfs .sec-name,#hud.pfs .sec-sub,#hud.pfs .cr,#hud.pfs .shipname,#hud.pfs .bar,#hud.pfs .flight,#hud.pfs .cds,#hud.pfs #hKeysNow,#hud.pfs .netchip{text-shadow:0 0 3px rgba(0,0,0,.95),0 1px 2px rgba(0,0,0,.9)}
 #hud.pfs .lfeed,#hud.pfs .lnews,#hud.pfs .comms{background:rgba(5,7,13,.82)}
 #hPrompt span.alert{border-color:var(--danger);color:var(--danger)}
-@media(min-width:700px){#hud.ckm #hBL>div{display:none}}
-#hud.ckscope #hPrompt{bottom:calc(min(34vh,300px) + env(safe-area-inset-bottom,0px))}
 #feed{display:none!important}
 .fd{font-size:12.5px;line-height:1.35;background:linear-gradient(90deg,rgba(5,7,13,.8),rgba(5,7,13,0));padding:3px 10px 3px 8px;border-left:2px solid var(--line-hi)}
 .fd.good{border-left-color:var(--ok)}.fd.bad{border-left-color:var(--danger)}.fd.warn{border-left-color:var(--amber)}.fd.news{color:var(--dim)}

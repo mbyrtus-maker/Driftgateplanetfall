@@ -8,7 +8,6 @@ let hudFitT=0;function hudFit(){const n=performance.now();if(n-hudFitT<250)retur
 function hudFitNow(){const cr=$('contacts'),br=$('hBR');if(!cr||!br||cr.offsetParent===null)return;const top=cr.getBoundingClientRect().top,b=br.getBoundingClientRect().top,h=Math.max(90,Math.floor(b-top-10));if(cr._mh!==h){cr._mh=h;cr.style.maxHeight=h+'px';cr.style.overflow='hidden'}}
 function hudUpdate(){hudFit();
   if(apOn!==apSaid){apSaid=apOn;say(apOn?'Engaging autopilot':'Disengaging autopilot')}
-  $('hud').classList.toggle('ckm',cam.mode==='cockpit'&&!S.player.docked&&!W.bridge);$('hud').classList.toggle('ckscope',cam.mode==='cockpit'&&!S.player.docked&&!W.bridge&&!!(CK_CLS[S.player.cls]||{}).bubble);
   const P=S.player,p=W.player,d=DEF[W.sid],oid=OUT_BY_SECTOR[W.sid],o=oid&&S.outposts[oid];
   $('hSec').textContent=d.name;
   {const Rs=S.stations[W.sid];$('hSub').textContent=(d.home?`${FACTIONS[d.home].short} ${d.kind==='core'?'core space':'frontier'}`:d.kind==='den'?'Unbound territory':d.kind==='hub'?'Junction':d.kind==='hive'?'Brood hive':d.kind==='deep'?'Deep space':d.kind==='void'?'Quiet space':'Contested')+(Rs?` · ${Rs.name}`:'')+(o?` · ${o.name}: ${o.owner?sideName(o.owner):'unclaimed'}`:'')+(!Rs&&!o?' · no station':'')}

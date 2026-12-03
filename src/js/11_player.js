@@ -296,7 +296,7 @@ function dockingUpdate(dt){const D=W.docking,p=W.player,E=D.E;pbuildTick(dt);
   if(D.st>=1&&D.st<5&&D.t>=2+.65*D.st){D.st++;SFX.dockClank(D.st)}
   if(D.t>=DOCK_T){W.docking=null;dockHydStop(true);SFX.dockSeal();
     if(D.port!=null)W.dockPort=D.port;if(D.berth!=null)S.player.bslot=D.berth;if(D.kind==='frigate')enterBridge(E);else if(D.kind==='turret'){if(!enterSeat(E))flash('Boarding failed.',true)}else finishDock(E)}}
-function drawDocking(c){const D=W.docking;if(!D)return;const k=Math.min(1,D.t/DOCK_T),w=Math.min(320,VW*.6),x=VW/2-w/2,y=VH*.72;
+function drawDocking(c){const D=W.docking;if(!D)return;const k=Math.min(1,D.t/DOCK_T),w=Math.min(320,VW*.6),x=VW/2-w/2,y=ckDashOn()?CK.topPx-40:VH*.72;
   c.fillStyle='rgba(4,10,18,.65)';c.fillRect(x-10,y-26,w+20,46);c.fillStyle='rgba(111,183,255,.25)';c.fillRect(x,y,w,8);c.fillStyle='#6fb7ff';c.fillRect(x,y,w*k,8);
   c.font='700 13px "Big Shoulders Display",sans-serif';c.textAlign='center';c.fillStyle='#cfe6ff';
   c.fillText(`${D.kind==='turret'?'BOARDING TURRET':D.berth!=null&&carBay(D.E)?(D.t<2?'LANDING · LINING UP OVER THE FLIGHT DECK':'LANDING · SETTING DOWN ON THE DECK'):D.berth!=null?(D.t<2?'DOCKING · LINING UP ON THE HULL':'DOCKING · HULL CLAMPS DRAWING YOU IN'):D.port!=null?(D.t<2?'DOCKING · LINING UP ON THE ARM':'DOCKING · ARM CLAMPS DRAWING YOU IN'):D.t<2?'DOCKING · ALIGNING OVER HANGAR':'DOCKING · LOWERING INTO HANGAR'}  ${Math.max(0,DOCK_T-D.t).toFixed(1)} s  ·  E TO ABORT`,VW/2,y-9)}
