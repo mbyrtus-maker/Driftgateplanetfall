@@ -490,9 +490,9 @@ function resolveSiege(ev){const Rr=S.stations[ev.st],s=S.sectors[ev.sector];if(!
   if(FACTIONS[Rr.owner]){dforce={};const warned=covOf(Rr.owner,true).has(ev.sector),n0=(grRoster('S.'+ev.st)||{m:[]}).m.filter(m=>!m.live).length,x=lfDefenders(Rr.owner,'S.'+ev.st,dforce,(warned?1:0)+Math.max(0,(GR.topup?(Rr.kind==='core'?3:2):0)-n0));gar=x.gar;D.push(...x.U)}
   for(const h of Rr.hg||[])D.push({side:Rr.owner,cls:h.cls||'striker',tier:h.tier||factionTier(Rr.owner)});   // hangar fighters scramble to defend their depot
   // the attacker's capital ships in the system join the assault (they draw the guns while the bombers go in)
-  const caps=(S.frigates||[]).filter(t=>t.sector===ev.sector&&!t.live&&t.hull>0&&sideNorm(t.side)===sideNorm(ev.att)&&capSiegeAt(ev.sector,t));for(const t of caps)A.push(lfCapUnit(t));
+  const caps=capGroupPick(ev.att,(S.frigates||[]).filter(t=>t.sector===ev.sector&&!t.live&&t.hull>0&&!isCar(t)&&sideNorm(t.side)===sideNorm(ev.att)&&capSiegeAt(ev.sector,t)));   /* a carrier never joins the assault: it stands off next door and sends its wings as sorties (user, 2 Dec 2026) */for(const t of caps)A.push(lfCapUnit(t));
   const B=lfBattle(A,D),win=B.aWon,loud=friendSide(Rr.owner)||covered(ev.sector);
-  for(const t of caps){const hM=capHullMax(t);if(win)t.hull-=B.lossA*hM;else if(Math.random()<B.lossA)t.hull=0;else t.hull=Math.min(t.hull,hM*.1);if(t.hull<=0)killFrigateToken(t,`assaulting ${Rr.name}`)}
+  for(const t of caps){const hM=capHullMax(t);t.hull-=B.lossC*hM;if(t.hull<=0)killFrigateToken(t,`assaulting ${Rr.name}`)}
   if((Rr.hg||[]).length)Rr.hg=Rr.hg.filter(h=>{if(Math.random()<B.lossB){toDebris(s,h.load);return false}return true});
   loseInv(ev.force,B.lossA,s);
   if(dforce){grSettle('S.'+ev.st,gar,dforce,B.lossB,s);loseInv(dforce,B.lossB,s);inv.addAll(S.econ.fleet[Rr.owner],dforce)}

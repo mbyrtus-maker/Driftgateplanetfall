@@ -9,7 +9,16 @@ JOBS=json.load(open(sys.argv[1]));N=int(sys.argv[2]);OUT=sys.argv[3];MAXT=float(
 SETUP=r"""(()=>{running=false;exitSector();for(let i=0;i<360;i++){S.T+=10;strategicTick();updateEvents()}
  window._SNAP=JSON.stringify(S);
  window.SG_T=function(kind,def,att,opt){opt=opt||{};const ok=f=>f!==att&&(def==='*'?FAC_IDS.includes(f):def==='any'?!!f:f===def);let t=null;
-   if(kind==='outpost'){const o=Object.values(S.outposts).filter(o=>ok(o.owner)&&!outLockBars(o.sector,att)).sort((a,b)=>String(a.id).localeCompare(String(b.id)))[0];t=o?{target:o.id,sector:o.sector,owner:o.owner}:null}
+   if(kind==='outpost'){const byId=(a,b)=>String(a.id).localeCompare(String(b.id));let o=Object.values(S.outposts).filter(o=>ok(o.owner)&&!outLockBars(o.sector,att)).sort(byId)[0];
+     /* (2 Dec 2026) a galaxy an hour in has few outposts, and most are locked by a station in their system: when no open hostile
+        outpost exists, an open one (no station lock) is handed to the defender, as asBrood already does; level and garrison are set
+        by SG_PREP as usual. Without this most outpost jobs got 0-4 trials */
+     if(!o){const dfn=def==='*'||def==='any'?FAC_IDS.find(f=>f!==att):def;
+       /* the galaxy has four outposts and each sits in a system with a station: in the game an outpost can be attacked only once
+          that station is gone, so the harness razes the system's depot (the game's own razeStation) and hands the outpost over */
+       o=Object.values(S.outposts).filter(o=>{const R=S.stations[o.sector];return!outLock(o.sector)||(R&&R.kind==='depot')}).sort(byId)[0];
+       if(o&&dfn){if(outLock(o.sector))razeStation(o.sector,att);if(outLock(o.sector))o=null;else{o.owner=dfn;const s2=oStats(o);o.hull=s2.hMax;o.shield=s2.sMax}}else o=null}
+     t=o?{target:o.id,sector:o.sector,owner:o.owner}:null}
    else{const R=Object.values(S.stations).filter(R=>R&&ok(R.owner)&&R.kind===kind&&(opt.fwd==null||!!R.fwd===!!opt.fwd)).sort((a,b)=>String(a.sid).localeCompare(String(b.sid)))[0];t=R?{st:R.sid,sector:R.sid,owner:R.owner}:null}
    if(t&&isPow(att)&&isPow(t.owner)){const P=pairOf(att,t.owner);if(P)P.war=1}return t};
  window.SG_EV=function(att,t,cls,tier){const force={};for(const c of cls)inv.addAll(force,loadout(att==='pirate'?'pirate':'patrol',tier,c));
@@ -29,9 +38,11 @@ SETUP=r"""(()=>{running=false;exitSector();for(let i=0;i<360;i++){S.T+=10;strate
  window.SG_LIVE=function(att,kind,def,cls,tier,maxT,opt){S=JSON.parse(_SNAP);W=null;for(const k in WORLDS)delete WORLDS[k];const t=SG_T(kind,def,att,opt);if(!t)return null;SG_PREP(t,opt);const D0=typeof intelDefence==='function'?intelDefence(t.sector,att):null;
    const CAPK={escort:makeEscort,destroyer:makeDestroyer,carrier:(f,sec,l,o)=>makeCarrier(f,sec,l,o,true)};const caps=cls.filter(c=>CAPK[c]),fcls=cls.filter(c=>!CAPK[c]);
    const ctoks=caps.map(c=>CAPK[c](att,t.sector,{},null).id);
-   const ev=fcls.length?SG_EV(att,t,fcls,tier):{id:-1,stage:'none',cls:[]};if(fcls.length)S.events.push(ev);W=openWorld(t.sector);W.player=null;W.popT=1e9;if(fcls.length)engageOffensive(ev);const fl0=W.ents.filter(e=>e.tok&&ctoks.includes(e.tok.id)).reduce((a,e)=>a+(e.flights||[]).filter(f=>f.alive).length,0);const v0=invValue(ev.force)+cls.reduce((a,c)=>a+invValue(loadout('patrol',tier,c)),0);
-   const dt=1/30;let x=0,won=0;while(x<maxT){W.popT=1e9;worldUpdate(dt);x+=dt;if(x%1<dt){S.T+=1;updateEvents()}if(SG_OUT(att,t)){won=1;break}if(fcls.length&&ev.stage==='done'&&!ctoks.length)break;if(ctoks.length&&!W.ents.some(e=>e.tok&&ctoks.includes(e.tok.id)&&e.alive&&e.hull>0)&&(!fcls.length||ev.stage==='done'))break}
-   const alive=W.ents.filter(e=>e.npc&&((e.evId===ev.id&&ev.id>=0)||(e.tok&&ctoks.includes(e.tok.id)))&&e.alive&&e.hull>0).length;const R2=t.st&&S.stations[t.st],o2=t.target&&S.outposts[t.target],sh=R2?Math.max(0,R2.hull)/Math.max(1,R2.hMax||1):o2?Math.max(0,o2.hull||0)/Math.max(1,oStats(o2).hMax):0;
+   let ev,so=null;if(opt&&opt.sortie&&fcls.length){const nb=NEIGH[t.sector].find(n=>!S.stations[n]||!hostileStationAt(n,att))||NEIGH[t.sector][0],car=makeCarrier(att,nb,{},null,true),force={};for(const c of fcls)inv.addAll(force,carKit(c));
+     so={id:S.nextId++,type:'sortie',wg:null,car:car.id,side:att,from:nb,to:t.sector,sector:t.sector,tgt:'st',craft:fcls.slice(),force,pending:0,stage:'strike',until:S.T+(BAL2.on?BAL2.sTime:SORTIE.time),start:S.T,lost:0,dmg:0,n0:fcls.length,mode:att!=='brood'?'cap':'raze'};S.events.push(so);ev={id:-1,stage:'none',cls:[]}}
+   else{ev=fcls.length?SG_EV(att,t,fcls,tier):{id:-1,stage:'none',cls:[]};if(fcls.length)S.events.push(ev)}W=openWorld(t.sector);W.player=null;W.popT=1e9;if(fcls.length&&!so)engageOffensive(ev);const fl0=W.ents.filter(e=>e.tok&&ctoks.includes(e.tok.id)).reduce((a,e)=>a+(e.flights||[]).filter(f=>f.alive).length,0);const v0=invValue(ev.force)+cls.reduce((a,c)=>a+invValue(loadout('patrol',tier,c)),0);
+   const dt=1/30;let x=0,won=0;while(x<maxT){W.popT=1e9;worldUpdate(dt);x+=dt;if(x%1<dt){S.T+=1;updateEvents();if(so)sortieTick()}if(SG_OUT(att,t)){won=1;break}if(fcls.length&&!so&&ev.stage==='done'&&!ctoks.length)break;if(so&&so.stage!=='strike')break;if(ctoks.length&&!W.ents.some(e=>e.tok&&ctoks.includes(e.tok.id)&&e.alive&&e.hull>0)&&(!fcls.length||ev.stage==='done'))break}
+   const alive=so?so.craft.length:W.ents.filter(e=>e.npc&&((e.evId===ev.id&&ev.id>=0)||(e.tok&&ctoks.includes(e.tok.id)))&&e.alive&&e.hull>0).length;const R2=t.st&&S.stations[t.st],o2=t.target&&S.outposts[t.target],sh=R2?Math.max(0,R2.hull)/Math.max(1,R2.hMax||1):o2?Math.max(0,o2.hull||0)/Math.max(1,oStats(o2).hMax):0;
    const cE=W.ents.filter(e=>e.tok&&ctoks.includes(e.tok.id)),capHull=ctoks.length?ctoks.map(id=>{const e=cE.find(x=>x.tok.id===id);return e&&e.alive?Math.max(0,e.hull)/e.st.hull:0}).reduce((a,b)=>a+b,0)/ctoks.length:null;
    const fl1=cE.reduce((a,e)=>a+(e.flights||[]).filter(f=>f.alive&&f.hull>0).length,0);return{D0,sh,capHull,wing:fl0?fl1/fl0:null,lvl:R2&&typeof stationLevel==='function'?stationLevel(R2):(o2?o2.level:0),won,t:Math.round(x),alive,n:cls.length,owner:t.owner,where:t.sector,lock:t.target?outLockBars(t.sector,att):false,gar:(S.gar&&S.gar[(t.target?'O.'+t.target:'S.'+t.st)]||{m:[]}).m.length}};
  window.SG_ABS=function(att,kind,def,cls,tier){if(cls.some(c=>c==='escort'||c==='destroyer'||c==='carrier'))return{won:0,lost:0,skip:1};S=JSON.parse(_SNAP);W=null;for(const k in WORLDS)delete WORLDS[k];const t=SG_T(kind,def,att);if(!t)return null;

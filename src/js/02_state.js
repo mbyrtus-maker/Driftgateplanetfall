@@ -312,7 +312,7 @@ function sortieTick(){for(const ev of S.events){if(ev.type!=='sortie'||ev.stage=
       if(ev.tgt==='st'&&Rs&&hostileStationAt(ev.to,sd)&&!ev.lfDone){ev.lfDone=1;distressCall(ev.to,Rs.name,Rs.owner,sd);
         const A=ev.craft.map(c=>({side:sd,cls:c,tier:factionTier(sd)})),D=[lfStUnit(Rs)],gk='S.'+ev.to,gar=FACTIONS[Rs.owner]?grForce(gk,{}):[];
         for(const x of gar){D.push({side:Rs.owner,cls:x.m.c||'striker',tier:x.m.t||factionTier(Rs.owner)});inv.addAll(x.m.load,x.kit)}for(const h of Rs.hg||[])D.push({side:Rs.owner,cls:h.cls||'striker',tier:h.tier||factionTier(Rs.owner)});
-        const B=lfBattle(A,D),s=S.sectors[ev.to];if(gar.length){const force={},ships=grForce(gk,force);grSettle(gk,ships,force,B.lossB,s)}if((Rs.hg||[]).length)Rs.hg=Rs.hg.filter(h=>{if(Math.random()<B.lossB){toDebris(s,h.load);return false}return true});
+        const B=lfBattle(A,D,{sortie:1}),s=S.sectors[ev.to];if(gar.length){const force={},ships=grForce(gk,force);grSettle(gk,ships,force,B.lossB,s)}if((Rs.hg||[]).length)Rs.hg=Rs.hg.filter(h=>{if(Math.random()<B.lossB){toDebris(s,h.load);return false}return true});
         for(let i=ev.craft.length-1;i>=0;i--)if(Math.random()<B.lossA)lose(i);
         if(B.aWon){ev.dmg+=Math.max(0,Rs.hull)+Math.max(0,Rs.shield);Rs.shield=0;Rs.hull=0;
           if(Rs.kind==='depot'){if(Rs.owner!=='brood'&&sd!=='brood'&&ev.mode!=='raze'){const g=garrison(Rs);if(capLoads(ev.to,sd)>=g){useLoads(ev.to,sd,g,Rs);captureDepot(ev.to,sd)}else Rs.hull=1}else razeStation(ev.to,sd)}else if(Rs.kind==='free')razeStation(ev.to,'brood');else Rs.hull=1}

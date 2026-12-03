@@ -60,7 +60,8 @@ const INTEL_CAMP={wait:600};
 // it for INTEL.capCall seconds); in the siege the attacker's capitals in the system join the assault as before.
 INTEL.capHop=2;INTEL.capCall=900;
 let INTEL_CAPS=null;
-function intelCapsFor(f,sid){return(S.frigates||[]).filter(t=>t.side===f&&t.hull>0&&!fOwn(t)&&!(t.call&&t.call.until>S.T)&&!t.live&&HOP[t.sector][sid]<=INTEL.capHop&&!(isEsc(t)&&(t.aload||0)<1))}
+function intelCapsFor(f,sid){return capGroupPick(f,intelCapsAll(f,sid))}
+function intelCapsAll(f,sid){return(S.frigates||[]).filter(t=>t.side===f&&t.hull>0&&!isCar(t)&&!fOwn(t)&&!(t.call&&t.call.until>S.T)&&!t.live&&HOP[t.sector][sid]<=INTEL.capHop&&!(isEsc(t)&&(t.aload||0)<1))}
 {const o=strikePlan;strikePlan=function(f,cand,tier,role,srcs,maxN,minN){if(!FAC_IDS.includes(f))return o.apply(this,arguments);const sid=cand.st||(S.outposts[cand.out]||{}).sector;const C=sid?intelCapsFor(f,sid):[];if(!C.length){INTEL_CAPS=null;return o.apply(this,arguments)}
   const D=(intelOf(f)[sid]||{}).D||[],isSt=!!cand.st,CU=C.map(lfCapUnit);
   for(let n=minN||4;n<=maxN;n++){const nb=isSt?Math.floor(n/2):0,plan=[];for(let i=0;i<n;i++)plan.push(i<nb?bmbPick(f,i,role,tier,srcs):pickFighter(role));

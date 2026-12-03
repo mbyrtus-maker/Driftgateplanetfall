@@ -27,7 +27,12 @@ STEPS = [  # 1. the whole existing suite, on this build
     # 2. gaps: capitals by station level, Brood capitals, escort v hive, gunboats and heavies
     ('siege', 'gap2_s.json', 's2_out.json', S), ('caps', 'gap2_c.json', 'c2_out.json', C),
     # 3. gaps: faction pairs head to head, convoy raiders, Unbound and freeport sieges, destroyer v carrier
-    ('fights', 'gap3_f.json', 'f3_out.json', F), ('caps', 'gap3_c.json', 'c3_out.json', C), ('siege', 'gap3_s.json', 's3_out.json', S)]
+    ('fights', 'gap3_f.json', 'f3_out.json', F), ('caps', 'gap3_c.json', 'c3_out.json', C), ('siege', 'gap3_s.json', 's3_out.json', S),
+    # 4. every outpost job and every thin job again: the harness now opens an outpost the way the game does (2 Dec 2026)
+    ('siege', 'redo_s.json', 'r_out.json', S),
+    # 5. every station fight again with losses by outcome, plus capital groups, carrier sorties, Unbound at every level, depot L4
+    #    and freeports (2 Dec 2026, evening): station fights are now looked up from these live results
+    ('siege', 'all2_s.json', 's4_out.json', S)]
 for i, (kind, jobs, out, opt) in enumerate(STEPS, 1):
     dst = os.path.join(OUT, out)
     if os.path.exists(dst) and os.path.getsize(dst) > 2: print(f'[{i}/{len(STEPS)}] {out} already done'); continue
@@ -36,12 +41,15 @@ for i, (kind, jobs, out, opt) in enumerate(STEPS, 1):
     rc = sh(['node', 'tools/simfast.js', kind, 'tools/calib_jobs/' + jobs, tmp, '--workers', W] + opt, dst + '.log')
     if rc != 0 or not os.path.exists(tmp): sys.exit(f'step failed: see {dst}.log')
     os.replace(tmp, dst); print('    ' + open(dst + '.log').read().strip().splitlines()[-1], flush=True)
-print('assembling, fitting (about 25 min), checking', flush=True)
+print('assembling, building the live station tables, fitting the dogfight part (a few minutes), checking', flush=True)
 if os.path.exists('tools/live_combat_data.json'): shutil.copy('tools/live_combat_data.json', os.path.join(OUT, 'live_combat_data.before.json'))
 sh([PY, 'tools/fit_live.py', 'assemble2', OUT])
-sh([PY, 'tools/fit_live.py', 'fit'], os.path.join(OUT, 'fit.log'))
+print('    (the refit prints nothing until it finishes)',flush=True)
+sh([PY, '-u', 'tools/fit_live.py', 'fit'], os.path.join(OUT, 'fit.log'))
+sh(['node', 'tools/build_siege_table.js'], os.path.join(OUT, 'tables.log'))
+sh([PY, 'tools/build.py'])
 sh(['node', 'tools/drift_check.js'], os.path.join(OUT, 'drift.log'))
 sh([PY, 'tools/coverage.py'], os.path.join(OUT, 'coverage.log'))
 print(open(os.path.join(OUT, 'drift.log')).read().strip().splitlines()[-1])
 print(open(os.path.join(OUT, 'coverage.log')).read())
-print('Done. Send me the live_out folder (zip it) and src/js/04b_livefit.js.')
+print('Done. Tell me; I can read the live_out folder and the model file from here.')
