@@ -87,7 +87,7 @@ function lfOutUnit(o){return o&&o.owner?{st:o.owner==='brood'?'boutpost':'outpos
 function lfRate(tab,a,b){const r=LF[tab][a+'>'+b];return r==null?0:r}
 // a capital ship's key in the fitted tables: a Brood carrier (Leviathan) is 'brood', a Brood escort (Prowler, no shields) 'bescort';
 // each measured live in its own right (2 Dec 2026)
-function lfCapKeyU(u){return u.side==='brood'?(u.cap==='carrier'?'brood':'b'+u.cap):u.cap}
+function lfCapKeyU(u){return u.side==='brood'?(u.cap==='carrier'?'brood':'b'+u.cap):sideNorm(u.side)==='pirate'&&u.cap==='carrier'&&LF.cap&&LF.cap.ravager!=null?'ravager':u.cap}   /* the Ravager: its own key, measured live (3 Dec 2026); a carrier until its tests are in */
 function lfCapKey(t){return lfCapKeyU(lfCapUnit(t))}
 // a station's key in the capital-ship rate tables: kind and level, Brood depots and outposts their own (live, by level, 2 Dec 2026)
 function lfStKey(R){const u=lfStUnit(R);return u.lvl?u.st+u.lvl:u.st}

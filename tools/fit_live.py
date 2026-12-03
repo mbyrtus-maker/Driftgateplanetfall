@@ -197,7 +197,7 @@ def fit_stations(D,LF):
 def fit_caps(D,LF):
   rows=[c for c in D['caps'] if any('cap' in u for u in c['A']) and not any('cap' in u for u in c['B']) and not c['merA']]
   if not rows:return LF
-  ck=[k for k in ('escort','carrier','frigate','brood','bescort') if any('cap' in u and capkey(u)==k for r in rows for u in r['A'])]
+  ck=[k for k in ('escort','carrier','frigate','brood','bescort','ravager') if any('cap' in u and capkey(u)==k for r in rows for u in r['A'])]
   CX=[c for c in ('heavy','gunboat') if any(u.get('cls')==c for r in rows for u in r['B'])]
   n0=len(ck)
   def put(x):
@@ -255,7 +255,7 @@ def fit_stc(D,LF):
       miss=[lv for lv in range(1,top+1) if not v[lv]]
       if miss:print('WARNING: no live capital-ship data for %s levels %s'%(k,miss))
   print('stations v capitals: objective %.1f over %d rows'%(r.fun,len(rows)),{k:([round(x,2) for x in v] if isinstance(v,list) else round(v,2)) for k,v in L['stc'].items()},{k:round(v,2) for k,v in L['ch'].items()});return L
-def capkey(u):return ('brood' if u['cap']=='carrier' else 'b'+u['cap']) if u['side']=='brood' else u['cap']
+def capkey(u):return ('brood' if u['cap']=='carrier' else 'b'+u['cap']) if u['side']=='brood' else 'ravager' if u['side']=='pirate' and u['cap']=='carrier' else u['cap']   # the Ravager: its own key (3 Dec 2026)
 def rkey(r):
   # a station's key in the capital-ship rate tables: its kind and level, as the game asks (lfStRateKey)
   u=r['D'][0] if r.get('D') else {'st':r['kind'],'lvl':((r['lvl'] or [1])[0] or 1)}
@@ -270,7 +270,7 @@ def fit_rates(D,LF):
     if r.get('B_capHull') is not None and len(set(capkey(u) for u in A))==1:add('duel',a+'>'+b,(1-r['B_capHull'])/secs/len(A))
     if r.get('A_capHull') is not None and len(set(capkey(u) for u in B))==1:add('duel',b+'>'+a,(1-r['A_capHull'])/secs/len(B)*1.0)
     for sd,X in (('A',A),('B',B)):
-      if r.get(sd+'_wingLeft') is not None and any(capkey(u) in ('carrier','brood') for u in X):add('wing',capkey([u for u in X if capkey(u) in ('carrier','brood')][0])+'>duel',(1-r[sd+'_wingLeft'])/secs)   # a carrier's wing lost per second in a capital duel (live)
+      if r.get(sd+'_wingLeft') is not None and any(capkey(u) in ('carrier','brood','ravager') for u in X):add('wing',capkey([u for u in X if capkey(u) in ('carrier','brood','ravager')][0])+'>duel',(1-r[sd+'_wingLeft'])/secs)   # a carrier's wing lost per second in a capital duel (live)
   for r in D['sieges']:
     A=[u for u in r['A'] if 'cap' in u]
     if not A or len(A)!=len(r['A']) or len(set(capkey(u) for u in A))!=1 or not r.get('n'):continue
@@ -279,7 +279,7 @@ def fit_rates(D,LF):
     if r['live_win']>=.999:lost=1
     add('hit',a+'>'+k,lost/secs/len(A))
     if r.get('capHull') is not None:add('gun',k+'>'+a,(1-r['capHull'])/secs)
-    if a in ('carrier','brood') and r.get('wingLeft') is not None:add('wing',a+'>'+k,(1-r['wingLeft'])/secs)   # by carrier and station
+    if a in ('carrier','brood','ravager') and r.get('wingLeft') is not None:add('wing',a+'>'+k,(1-r['wingLeft'])/secs)   # by carrier and station
   for (tab,k),v in acc.items():L[tab][k]=round(sum(v)/len(v),6)
   print('rates:',{t:L[t] for t in ['duel','hit','gun','wing']});return L
 def fit_catch(D,LF):
@@ -349,7 +349,7 @@ def assemble2(d):
       A=[unit_f(j[1],c,j[3],o.get('plainA','')) for c in j[2]];B=[unit_f(j[4],c,j[6],o.get('plainB','')) for c in j[5]]
       if o.get('aceA') and A:A[0]=dict(A[0],ace=1,tier=4)
       out['fights'].append({'name':r['name'],'A':A,'B':B,'n':r['n'],'pA':r['live_pA'],'lossA':r['lossA'],'lossB':r['lossB'],'secs':r['secs'],'build':r.get('build')})
-  CP=[('night_c.json','c5_out.json',''),('subab.json','subab_out.json',' (A/B run)')] if load('c5_out.json') else [('full_c.json','c_out.json',''),('subab.json','subab_out.json',' (A/B run)'),('gap2_c.json','c2_out.json',''),('gap3_c.json','c3_out.json','')]
+  CP=[('night_c.json','c5_out.json',''),('subab.json','subab_out.json',' (A/B run)'),('rav_c.json','c6_out.json','')] if load('c5_out.json') else [('full_c.json','c_out.json',''),('subab.json','subab_out.json',' (A/B run)'),('gap2_c.json','c2_out.json',''),('gap3_c.json','c3_out.json','')]
   for jf,of,sfx in CP:
     JJ={j[0]:j for j in J(jf)}
     for r in load(of):
