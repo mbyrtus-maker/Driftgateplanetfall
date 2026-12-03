@@ -84,3 +84,17 @@ function escJink(e,dt){const t=e.tok;if(!t||!isEsc(t)||!e.alive)return;for(const
     let px=dx/l-_f.x,py=dy/l-_f.y,pz=dz/l-_f.z;const pl=hyp(px,py,pz);if(pl<1e-3){px=_f.y;py=-_f.x;pz=0}else{px/=pl;py/=pl;pz/=pl}
     const a=(e.st.speed||300)*ANNI.jink*dt;e.vx+=px*a;e.vy+=py*a;e.vz+=pz*a;e.thrusting=true;return}}
 {const o=frigateThink;frigateThink=function(e,dt){const r=o.apply(this,arguments);try{if(!NET.cl&&e.tok&&!fOwn(e.tok))escJink(e,dt)}catch(err){}return r}}
+// ---- faction traits on capital ships (user, 2 Dec 2026): a power's capitals carry its trait as its fighters do. Shields already
+// came from shipStats (trait and the faction's shield tech); now the hull does too (Halcyon -12%, Varkesh +12%), the destroyer's
+// shield (a fixed 2,000 before) follows the trait and tech the same way, and the capitals' weapons (main batteries, the
+// Annihilator, torpedoes) carry the damage trait (Ostrova +12%). Live, Halcyon's escort beat Varkesh's 87% of the time with its
+// shield bonus and no hull penalty; this puts both sides of every trait on every capital.
+function capTrait(side,k){const f=FACTIONS[sideNorm(side)];return(f&&f.trait&&f.trait[k])||1}
+{const o=capHullMax;capHullMax=function(t){return o.apply(this,arguments)*(t?capTrait(t.side,'hull'):1)}}
+{const o=spawnFrigate;spawnFrigate=function(t,arrive){const e=o.apply(this,arguments);try{if(e&&isDst(t)&&t.side!=='brood'){const f=sideNorm(t.side),tier=e.tier||factionTier(f);
+    const k=shipStatsBase(f,'frigate',tier).sCap/shipStatsBase('neutral','frigate',1).sCap,sc=DST.shield*k,was=e.st.sCap||1;e.st={...e.st,sCap:sc};e.shield=Math.min(sc,(e.shield||0)*sc/was)}}catch(err){}return e}}
+function capDmgScale(e,fn,args){const n0=W.shots.length,m0=W.missiles?W.missiles.length:0;const r=fn.apply(null,args);const k=capTrait(e.side,'dmg');
+  if(k!==1){for(let i=n0;i<W.shots.length;i++)if(W.shots[i].src===e&&W.shots[i].dmg)W.shots[i].dmg*=k;if(W.missiles)for(let i=m0;i<W.missiles.length;i++){const m=W.missiles[i];if(m&&(m.src===e||m.owner===e)&&m.dmg)m.dmg*=k}}return r}
+{const o=battShot;battShot=function(e){return e&&e.role==='frigate'?capDmgScale(e,o,arguments):o.apply(this,arguments)}}
+{const o=mgShot;mgShot=function(e){return e&&e.role==='frigate'?capDmgScale(e,o,arguments):o.apply(this,arguments)}}
+{const o=fireLance;fireLance=function(e){return e&&e.role==='frigate'?capDmgScale(e,o,arguments):o.apply(this,arguments)}}
