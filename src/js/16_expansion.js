@@ -1191,7 +1191,7 @@ function sortieLiveFlow(dt){if(!BAL2.on||NET.cl||!W)return;for(const ev of S.eve
 const DEPOT_PL=[.004,.035,.06,.11];
 // carriers strike a depot next door through the same strike as a pilot's (live or off-screen alike): one wing (6 craft)
 // against L1–L2, both wings against L3–L4; at most one strike at a time, 150 s apart
-function carWingsFor(R){return stationLevel(R)>=2?CAR_WING:SORTIE.wing}
+function carWingsFor(R){if(!R||R.kind!=='depot'||R.fwd)return R&&R.fwd?SORTIE.wing:CAR_WING;const L=stationLevel(R);return L>=4?CAR_WING:L>=2?2*SORTIE.wing:SORTIE.wing}   /* (user, 2 Dec 2026) three wings: one against L1, two against L2-L3, all three against L4, a capital station, the hive or a freeport */
 function carStrikeOff(t,sid){if(t.live)return;const Rs=S.stations[sid];if(!Rs||!capSiegeAt(sid,t))return;
   if(sortiesOf(t).length||S.T<(t.sorT||0))return;const n=Math.min((t.wing||[]).length,carWingsFor(Rs));if(n<AICAR.minCraft)return;
   const craft=t.wing.splice(0,n),force={};for(const c of craft){const ld=carKit(c);for(const k in ld){const m=Math.min(ld[k],t.load[k]||0);if(m>0)inv.addAll(force,{[k]:inv.take(t.load,k,m)})}}

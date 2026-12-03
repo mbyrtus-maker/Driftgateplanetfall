@@ -55,10 +55,10 @@ function capSig(L){let e=0,d=0;for(const u of L){const k=u.cap;if(k==='escort')e
 // the largest listed group a side can make from these capital ships (tokens); carriers never join: they sortie from next door
 function capGroupPick(side,T){const g=sideNorm(side)==='brood'?'brood':'pow',E=T.filter(t=>isEsc(t)),Dd=T.filter(t=>!isEsc(t)&&!isCar(t));
   for(const sig of CAPG[g]){const nd=(sig.match(/D/g)||[]).length,ne=(sig.match(/E/g)||[]).length;if(Dd.length>=nd&&E.length>=ne)return[...Dd.slice(0,nd),...E.slice(0,ne)]}return[]}
-function lfFv(u){return(LF.q[u.cls]||1)*lfTier(u.tier)*lfSide(u.side)}
+function lfFv(u){return u.ace&&typeof LS!=='undefined'&&LS.ace?LS.ace:(LF.q[u.cls]||1)*lfTier(u.tier)*lfSide(u.side)}   /* a named ace: its own live value (LS.ace, from live dogfights) */
 function lfAt(P,d,i){if(d<=P[0][0])return P[0][i];for(let j=1;j<P.length;j++)if(d<=P[j][0]){const a=P[j-1],b=P[j];return b[0]===a[0]?b[i]:a[i]+(b[i]-a[i])*(d-a[0])/(b[0]-a[0])}return P[P.length-1][i]}
 function lfSiege(A,B,o){const st=B.find(u=>u.st);if(!st||typeof LS==='undefined')return null;const k=st.lvl&&['depot','bdepot','outpost','boutpost'].includes(st.st)?st.st+st.lvl:st.st;
-  const a0=A.find(u=>!u.st)||{},sd=sideNorm(a0.side),g=sd==='brood'||sd==='pirate'?sd:'pow',sig=o&&o.sortie?'S':capSig(A.filter(u=>u.cap)),P=((LS.T[k]||{})[g]||{})[sig];
+  const a0=A.find(u=>!u.st)||{},sd=sideNorm(a0.side),g0=sd==='brood'||sd==='pirate'?sd:'pow',dc=o&&o.doc!=null?o.doc:typeof rtDoc==='function'?rtDoc(sd):'N',g=g0==='brood'?g0:g0+':'+(dc||'N')+(A.some(u=>u.ace)?'*':''),sig=o&&o.sortie?'S':capSig(A.filter(u=>u.cap)),P=((LS.T[k]||{})[g]||{})[sig];
   if(!P){if(typeof S!=='undefined'){S.lfMiss=S.lfMiss||{};const w=g+(sig?'+'+sig:'')+'>'+k;S.lfMiss[w]=(S.lfMiss[w]||0)+1}return null}
   let d=0;for(const u of A)if(!u.st&&!u.cap)d+=lfFv(u);for(const u of B)if(!u.st)d-=u.cap?(LF.cap[lfCapKeyU(u)]||0):lfFv(u);
   const at=i=>lfAt(P,d,i);return{p:at(1),EA:d,EB:0,aWin:{a:at(2),b:at(4),c:at(6)},bWin:{a:at(3),b:at(5),c:at(7)},live:1}}
@@ -68,9 +68,14 @@ function lfOdds(A,B,o){if(B.some(u=>u.st)){const r=lfSiege(A,B,o);if(r)return r}
 // fight it: {aWon, lossA, lossB} (loss = fraction of each side's ships lost)
 function lfBattle(A,B,opt){const o=lfOdds(A,B,opt),aWon=Math.random()<o.p,L=aWon?o.aWin:o.bWin;return{aWon,p:o.p,lossA:L.a,lossB:L.b,lossC:L.c==null?L.a:L.c,EA:o.EA,EB:o.EB}}
 // units from the shapes the game keeps forces in
-function lfFromCls(side,cls,tier){return(cls||[]).map(c=>({side,cls:c,tier}))}
+// (2 Dec 2026) live, an ace leads 7% of the groups that spawn (aceMaybeLead: patrols, raiders, pirates, strike groups, from 5 min
+// in, while one of the side's aces is free); an assault or raid decided out of sight gets one as often (LF_ACE, set by the
+// resolvers below), and is then decided by its side's ace-led live table
+let LF_ACE=false;const LF_ACE_P=.07;
+function lfAceRoll(side){try{return!xNoAce&&S.T>=300&&!!S.aces&&aceAvail(side).length>0&&Math.random()<LF_ACE_P}catch(e){return false}}
+function lfFromCls(side,cls,tier){const L=(cls||[]).map(c=>({side,cls:c,tier}));if(LF_ACE&&L.length){L[0].ace=1;L[0].tier=4}return L}
 function lfFromGar(f,ships){return ships.map(x=>({side:f,cls:x.m.c||'striker',tier:x.m.t||factionTier(f)}))}
-function lfFromRaid(r){return r.ships.map(s=>({side:r.side,cls:s.cls,tier:s.tier}))}
+function lfFromRaid(r){const L=r.ships.map(s=>({side:r.side,cls:s.cls,tier:s.tier}));if(lfAceRoll(r.side)&&L.length){L[0].ace=1;L[0].tier=4}return L}
 function lfCapKind(t){return isEsc(t)?'escort':isCar(t)?'carrier':'frigate'}
 function lfCapUnit(t){return{cap:lfCapKind(t),side:t.side}}
 // a Brood depot is its own key (bdepot): its levels are armour and guns without a hangar, and live it falls far more

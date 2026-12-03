@@ -7,12 +7,12 @@ import asyncio,json,sys,os
 from playwright.async_api import async_playwright
 GAME='file://'+os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','index.html'))
 JOBS=json.load(open(sys.argv[1]));N=int(sys.argv[2]);OUT=sys.argv[3];MAXT=float(os.environ.get('MAXT','240'))
-SETUP=r"""(()=>{running=false;exitSector();
+SETUP=r"""(()=>{running=false;exitSector();xNoAce=true;
  const sid=SECTOR_DEFS.map(d=>d.id).find(id=>!S.stations[id]&&!OUT_BY_SECTOR[id]&&!(DEF[id].kind==='den'));
  if(!window._calRg){window._calRg=1;const o=vkRegen;vkRegen=function(e){return!(e&&e.noRegen)&&o.apply(this,arguments)}}
  const mk=(side,cls,t,pl)=>{pl=pl||'';const kit=loadout('patrol',t,cls);const F=FACTIONS[side],tr=F&&F.trait,dz=DESIGN[side];if(pl.includes('t')&&F)F.trait={};if(pl.includes('d')&&dz)DESIGN[side]={};let e;try{e=makeNPC('patrol',side,cls,t,{...kit},null)}finally{if(F)F.trait=tr;if(dz)DESIGN[side]=dz}if(pl.includes('r'))e.noRegen=1;e.kit0={...kit};return e};
  window.CAL=function(A0,B0,maxT,seed){W=openWorld(sid);W.player=null;W.ents=W.ents.filter(e=>!e.npc&&e.type!=='ship');W.popT=1e9;
-  const sx=(seed%2)?-1:1;const A=A0.cls.map((c,i)=>{const e=mk(A0.side,c,A0.t,A0.plain);e.x=-1500*sx;e.y=(i-A0.cls.length/2)*120;e.z=9000;return e});
+  const sx=(seed%2)?-1:1;const A=A0.cls.map((c,i)=>{const e=mk(A0.side,c,A0.t,A0.plain);e.x=-1500*sx;e.y=(i-A0.cls.length/2)*120;e.z=9000;return e});if(A0.ace&&A[0])aceBoost(A[0],{id:'HACE',side:A0.side,name:'Test Ace',nick:'Ace'});
   const B=B0.cls.map((c,i)=>{const e=mk(B0.side,c,B0.t,B0.plain);e.x=1500*sx;e.y=(i-B0.cls.length/2)*120;e.z=9000;return e});
   const all=new Set([...A,...B]);if(seed%4<2)W.ents.push(...A,...B);else W.ents.push(...B,...A);const dt=1/30;let t=0;const up=L=>L.filter(e=>e.alive&&e.hull>0).length;
   while(t<maxT&&up(A)&&up(B)){W.popT=1e9;W.ents=W.ents.filter(e=>all.has(e)||!(e.npc||e.type==='ship'));worldUpdate(dt);t+=dt}

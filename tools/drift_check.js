@@ -24,6 +24,6 @@ for(const r of D.caps){const A=r.A.map(capU),B=r.B.map(capU),capA=A.some(u=>u.ca
   if(capA&&capB)continue;   // capital duels are rates, fitted directly
   const w=r.A_wins+.5*(1-r.A_wins-r.B_wins),o=lfOdds(A,B);chk(capA||capB?'cap v f':'fight',r.name,w,o.p,Math.max(.08,2.5*se(w,r.n)))}
 for(const r of D.sieges){if(!r.n)continue;const capA=r.A.some(u=>u.cap),fA=r.A.some(u=>!u.cap);const lv=(r.lvl||[1])[0]||1;let Dd=[{st:r.kind,lvl:lv}];for(let i=0;i<Math.round(r.gar||0);i++)Dd.push({side:'plain',cls:'striker',tier:2});if(r.D)Dd=r.D;
-  const o=lfOdds(r.A,Dd,{sortie:r.sortie});chk(r.sortie?'sortie':capA?'siege c':'siege',r.name,r.live_win,o.p,Math.max(.08,2.5*se(r.live_win,r.n)));
+  const o=lfOdds(r.A,Dd,{sortie:r.sortie,doc:r.doc||'N'});chk(r.sortie?'sortie':capA?'siege c':'siege',r.name,r.live_win,o.p,Math.max(.08,2.5*se(r.live_win,r.n)));
   if(r.live_alive!=null)chk('siege ls',r.name,1-r.live_alive,o.p*o.aWin.a+(1-o.p)*o.bWin.a,.12)}   /* attacker share lost, live */
 console.log(out.join('\n'));console.log(`\n${rows} checks, ${bad} drifted`);process.exit(bad?1:0);

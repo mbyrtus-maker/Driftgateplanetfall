@@ -1604,7 +1604,7 @@ const DEPOT_COST={frame:2},YARD_COST={frame:4,keel:4,lattice:4,plate:40},YARD_FE
 const ESCORT_COST={keel:1,lattice:2,core:1,wire:10,plate:24,coil:8,missile:2},ESCORT_TIME=90,ESC_CAP={player:3,halcyon:3,varkesh:3,ostrova:3,brood:3}   /* (user, 29 Nov 2026) every side: 1 carrier, 2 destroyers, 3 escorts */,ESC_HULL=3100,ESC_JUMP=1.7,ESC_TORP_CD=8,ESC_TORP_MUL=5;
 // capital rework test build: fleet carriers (one per faction, the Brood's is the Hive Ship) and escorts; no frigates.
 // Depots are captured by assault ships (carrier 3, escort 1) once breached; they land marines and fly back (some are shot down); constructors build cheap forward depots.
-const CAP_TEST=1,CARRIER_COST={keel:6,lattice:4,core:2,wire:12,frame:4,coil:10},CAR_HULL=5000,CAR_SHIELD=2400,CAR_WING=12,CAR_ASSAULT=3,ASSAULT_LD={plate:8,coil:3},FWD_COST={frame:1},CAR_NAMES=['Bastion','Harbinger','Citadel','Aegis','Ascendant','Bulwark','Meridian'];
+const CAP_TEST=1,CARRIER_COST={keel:6,lattice:4,core:2,wire:12,frame:4,coil:10},CAR_HULL=5000,CAR_SHIELD=2400,CAR_WING=18,CAR_ASSAULT=3,ASSAULT_LD={plate:8,coil:3},FWD_COST={frame:1},CAR_NAMES=['Bastion','Harbinger','Citadel','Aegis','Ascendant','Bulwark','Meridian'];
 function isEsc(t){return!!t&&t.cls==='escort'}
 function isCar(t){return!!t&&t.cls==='carrier'}
 function capName(t){if(t&&t.side==='pirate')return isEsc(t)?'sloop':isCar(t)?'destroyer':'frigate';return isEsc(t)?'escort':isCar(t)?'carrier':'frigate'}
@@ -1642,7 +1642,7 @@ function carHave(t){const away=sortiesOf(t).reduce((a,v)=>a+v.craft.length+(v.st
 function carWingNow(e,w){return(e.flights||[]).filter(p=>p.alive&&w&&w.ents.includes(p)).map(p=>p.cls).concat(e.bay||[])}
 // a craft lands and waits in the hangar (its kit goes back aboard); launching takes the kit back out
 function carStow(M,p){inv.addAll(M.load,p.load||{});p.load={};const i=W.ents.indexOf(p);if(i>=0)W.ents.splice(i,1);p.alive=false;M.flights=(M.flights||[]).filter(x=>x!==p);(M.bay=M.bay||[]).push(p.cls);if(W.tgt&&W.tgt.ref===p)W.tgt=null}
-const WINGS=['A','B'],WNAME={A:'Alpha',B:'Bravo'},WCOL={A:'#f0b24a',B:'#6fd3ff'};
+const WINGS=['A','B','C'],WNAME={A:'Alpha',B:'Bravo',C:'Charlie'},WCOL={A:'#f0b24a',B:'#6fd3ff',C:'#9dff8a'};   /* three wings of 6 (user, 2 Dec 2026) */
 // the wing a craft joins: the one asked for, else the smaller of the two (craft flying, plus craft out on that wing's strike)
 function wgCount(M,wg){let n=(M.flights||[]).filter(p=>p.alive&&p.wg===wg).length;if(M.tok)for(const ev of sortiesOf(M.tok))if(ev.wg===wg)n+=ev.craft.length;return n}
 function wgPick(M){return wgCount(M,'B')<wgCount(M,'A')?'B':'A'}
@@ -2891,10 +2891,10 @@ function capSig(L){let e=0,d=0;for(const u of L){const k=u.cap;if(k==='escort')e
 // the largest listed group a side can make from these capital ships (tokens); carriers never join: they sortie from next door
 function capGroupPick(side,T){const g=sideNorm(side)==='brood'?'brood':'pow',E=T.filter(t=>isEsc(t)),Dd=T.filter(t=>!isEsc(t)&&!isCar(t));
   for(const sig of CAPG[g]){const nd=(sig.match(/D/g)||[]).length,ne=(sig.match(/E/g)||[]).length;if(Dd.length>=nd&&E.length>=ne)return[...Dd.slice(0,nd),...E.slice(0,ne)]}return[]}
-function lfFv(u){return(LF.q[u.cls]||1)*lfTier(u.tier)*lfSide(u.side)}
+function lfFv(u){return u.ace&&typeof LS!=='undefined'&&LS.ace?LS.ace:(LF.q[u.cls]||1)*lfTier(u.tier)*lfSide(u.side)}   /* a named ace: its own live value (LS.ace, from live dogfights) */
 function lfAt(P,d,i){if(d<=P[0][0])return P[0][i];for(let j=1;j<P.length;j++)if(d<=P[j][0]){const a=P[j-1],b=P[j];return b[0]===a[0]?b[i]:a[i]+(b[i]-a[i])*(d-a[0])/(b[0]-a[0])}return P[P.length-1][i]}
 function lfSiege(A,B,o){const st=B.find(u=>u.st);if(!st||typeof LS==='undefined')return null;const k=st.lvl&&['depot','bdepot','outpost','boutpost'].includes(st.st)?st.st+st.lvl:st.st;
-  const a0=A.find(u=>!u.st)||{},sd=sideNorm(a0.side),g=sd==='brood'||sd==='pirate'?sd:'pow',sig=o&&o.sortie?'S':capSig(A.filter(u=>u.cap)),P=((LS.T[k]||{})[g]||{})[sig];
+  const a0=A.find(u=>!u.st)||{},sd=sideNorm(a0.side),g0=sd==='brood'||sd==='pirate'?sd:'pow',dc=o&&o.doc!=null?o.doc:typeof rtDoc==='function'?rtDoc(sd):'N',g=g0==='brood'?g0:g0+':'+(dc||'N')+(A.some(u=>u.ace)?'*':''),sig=o&&o.sortie?'S':capSig(A.filter(u=>u.cap)),P=((LS.T[k]||{})[g]||{})[sig];
   if(!P){if(typeof S!=='undefined'){S.lfMiss=S.lfMiss||{};const w=g+(sig?'+'+sig:'')+'>'+k;S.lfMiss[w]=(S.lfMiss[w]||0)+1}return null}
   let d=0;for(const u of A)if(!u.st&&!u.cap)d+=lfFv(u);for(const u of B)if(!u.st)d-=u.cap?(LF.cap[lfCapKeyU(u)]||0):lfFv(u);
   const at=i=>lfAt(P,d,i);return{p:at(1),EA:d,EB:0,aWin:{a:at(2),b:at(4),c:at(6)},bWin:{a:at(3),b:at(5),c:at(7)},live:1}}
@@ -2904,9 +2904,14 @@ function lfOdds(A,B,o){if(B.some(u=>u.st)){const r=lfSiege(A,B,o);if(r)return r}
 // fight it: {aWon, lossA, lossB} (loss = fraction of each side's ships lost)
 function lfBattle(A,B,opt){const o=lfOdds(A,B,opt),aWon=Math.random()<o.p,L=aWon?o.aWin:o.bWin;return{aWon,p:o.p,lossA:L.a,lossB:L.b,lossC:L.c==null?L.a:L.c,EA:o.EA,EB:o.EB}}
 // units from the shapes the game keeps forces in
-function lfFromCls(side,cls,tier){return(cls||[]).map(c=>({side,cls:c,tier}))}
+// (2 Dec 2026) live, an ace leads 7% of the groups that spawn (aceMaybeLead: patrols, raiders, pirates, strike groups, from 5 min
+// in, while one of the side's aces is free); an assault or raid decided out of sight gets one as often (LF_ACE, set by the
+// resolvers below), and is then decided by its side's ace-led live table
+let LF_ACE=false;const LF_ACE_P=.07;
+function lfAceRoll(side){try{return!xNoAce&&S.T>=300&&!!S.aces&&aceAvail(side).length>0&&Math.random()<LF_ACE_P}catch(e){return false}}
+function lfFromCls(side,cls,tier){const L=(cls||[]).map(c=>({side,cls:c,tier}));if(LF_ACE&&L.length){L[0].ace=1;L[0].tier=4}return L}
 function lfFromGar(f,ships){return ships.map(x=>({side:f,cls:x.m.c||'striker',tier:x.m.t||factionTier(f)}))}
-function lfFromRaid(r){return r.ships.map(s=>({side:r.side,cls:s.cls,tier:s.tier}))}
+function lfFromRaid(r){const L=r.ships.map(s=>({side:r.side,cls:s.cls,tier:s.tier}));if(lfAceRoll(r.side)&&L.length){L[0].ace=1;L[0].tier=4}return L}
 function lfCapKind(t){return isEsc(t)?'escort':isCar(t)?'carrier':'frigate'}
 function lfCapUnit(t){return{cap:lfCapKind(t),side:t.side}}
 // a Brood depot is its own key (bdepot): its levels are armour and guns without a hangar, and live it falls far more
@@ -4507,7 +4512,7 @@ function hangarHtml(F,t,C,B){const fly=(F.flights||[]).filter(p=>p.alive&&W.ents
   for(const p of fly.slice().sort((a,b)=>String(a.wg).localeCompare(String(b.wg)))){const m=p.mis||wingMis(t,p),hp=Math.round(p.hull/p.st.hull*100);h+=`<div class="opr" style="display:block"><div style="display:flex;justify-content:space-between;gap:8px"><b><span style="color:${WCOL[p.wg]||'inherit'}">${p.wg?WNAME[p.wg]+' · ':''}</span>${esc(CLASSES[p.cls].name)}</b><span>${hp}% hull · ${fmt(Math.round(d3(p,F)))} m · ${m==='sortie'?'on the strike next door':WING_MIS[m]?WING_MIS[m][0]:m}${p.mis?'':' (wing)'}</span></div><div class="fbtns" style="margin-top:6px">${misB(p.mis,'pm:'+p.id+':')}${p.mis?`<button class="btn sm" data-fc="pm:${p.id}:def">Follow wing</button>`:''}${p.mis!=='sortie'?`<button class="btn sm" data-fc="wsw:${p.id}">Move to ${WNAME[p.wg==='A'?'B':'A']}</button>`:''}</div></div>`}
   bay.forEach(c=>{h+=`<div class="opr" style="display:flex;justify-content:space-between;align-items:center"><div><b>${esc(CLASSES[c].name)}</b><br><span>In the hangar · repaired and rearmed</span></div><button class="btn sm" data-fc="hl:${c}">Launch</button></div>`});
   h+=`</div><div>${sortieHtml(t,f,tot)}<div class="h3" style="margin-top:12px">Strike target here</div><p class="note" style="margin-top:0">Pick a target in this system and the wing goes after it (Strike). Fighter guns only chip capital ships; they're best against fighters and bombers.</p><div class="kv"><span>Target</span><b>${T?esc(fTgtName(T))+' · '+fmt(Math.round(d3(T,F)))+' m':'none: Strike takes the nearest hostile'}</b></div>`;
-  {const sg=B.swg==='A'||B.swg==='B'?B.swg:'all',WT=C.wt||{},on=(e,g)=>{const x=WT[g];return x===e&&x.alive},by=e=>WINGS.filter(g=>on(e,g)||(!WT[g]&&T===e&&wm(g)==='attack'));
+  {const sg=WINGS.includes(B.swg)?B.swg:'all',WT=C.wt||{},on=(e,g)=>{const x=WT[g];return x===e&&x.alive},by=e=>WINGS.filter(g=>on(e,g)||(!WT[g]&&T===e&&wm(g)==='attack'));
   h+=`<div class="fbtns" style="margin:6px 0"><span class="note" style="margin:0">Strike with:</span>${WINGS.map(g=>`<button class="btn sm" data-fc="swg:${g}" aria-pressed="${sg===g}" style="border-color:${WCOL[g]}">${WNAME[g]}</button>`).join('')}<button class="btn sm" data-fc="swg:all" aria-pressed="${sg==='all'}">Both wings</button></div>`;
   h+=list.length?list.map((e,i)=>{const w=by(e),sel=sg==='all'?w.length===2:w.includes(sg);return`<div class="opr ${e.role==='frigate'||isBmb(e.cls)?'defend':''}${w.length?' tsel':''}"><div><b>${esc(fTgtName(e))}</b><br><span>${CLASSES[e.cls].name} · ${fmt(Math.round(d3(e,F)))} m${w.length?' · '+w.map(g=>`<b style="color:${WCOL[g]}">${WNAME[g]}</b>`).join(' + ')+' striking':''}</span></div><button class="btn" data-fc="wtgt:${i}" ${sel?'aria-pressed="true"':''}>${sel?'Striking ✓':sg==='all'?'Strike':'Strike with '+WNAME[sg]}</button></div>`}).join(''):'<p class="note">No hostile ships in sensor range.</p>'}
   h+=`<div class="h3" style="margin-top:12px">Point defence</div><p class="note" style="margin-top:0">The carrier's own turrets. Torpedoes are what can really hurt it.</p><div class="fbtns"><button class="btn" data-fc="pd:torps" aria-pressed="${C.pd==='torps'}">Torpedoes first</button><button class="btn" data-fc="pd:fighters" aria-pressed="${C.pd==='fighters'}">Fighters first</button><button class="btn" data-fc="pd:hold" aria-pressed="${C.pd==='hold'}">Hold fire</button></div></div></div>`;
@@ -9776,7 +9781,7 @@ function sortieLiveFlow(dt){if(!BAL2.on||NET.cl||!W)return;for(const ev of S.eve
 const DEPOT_PL=[.004,.035,.06,.11];
 // carriers strike a depot next door through the same strike as a pilot's (live or off-screen alike): one wing (6 craft)
 // against L1–L2, both wings against L3–L4; at most one strike at a time, 150 s apart
-function carWingsFor(R){return stationLevel(R)>=2?CAR_WING:SORTIE.wing}
+function carWingsFor(R){if(!R||R.kind!=='depot'||R.fwd)return R&&R.fwd?SORTIE.wing:CAR_WING;const L=stationLevel(R);return L>=4?CAR_WING:L>=2?2*SORTIE.wing:SORTIE.wing}   /* (user, 2 Dec 2026) three wings: one against L1, two against L2-L3, all three against L4, a capital station, the hive or a freeport */
 function carStrikeOff(t,sid){if(t.live)return;const Rs=S.stations[sid];if(!Rs||!capSiegeAt(sid,t))return;
   if(sortiesOf(t).length||S.T<(t.sorT||0))return;const n=Math.min((t.wing||[]).length,carWingsFor(Rs));if(n<AICAR.minCraft)return;
   const craft=t.wing.splice(0,n),force={};for(const c of craft){const ld=carKit(c);for(const k in ld){const m=Math.min(ld[k],t.load[k]||0);if(m>0)inv.addAll(force,{[k]:inv.take(t.load,k,m)})}}
@@ -25886,6 +25891,93 @@ function pqBar(p){const w=Math.round(p*100);return`<span style="display:inline-b
   else if(P.decl)s+=`<div class="note" style="margin-top:6px">Press a building, capital ship or station work you can't yet pay for to queue it: your faction funds it as materials come in.</div>`;
   h+=s}catch(e){console.error(e)}return h}}
 {const o=coClick;coClick=function(act,arg){if(act==='pqdev'||act==='pqcancel'){const P=S.player;if(act==='pqcancel')coErr=pqCancel(P,arg);else{const[sid,k]=String(arg).split(':'),R=S.stations[sid];if(!R||R.owner!=='player'){coErr='Not your station.'}else{const c=devNext(R,k);if(!c)coErr='Nothing more to build there.';else if(haveIn(c,[P.cargo,R.stock])){coErr=devBuild(R,k,[R.stock,P.vault,P.cargo])?`✓ ${DEV_TXT[k][0]} built (level ${devOf(R)[k]}).`:'Not enough materials.'}else coErr=pqAdd(P,R,'dev',k)||'Declare a faction to queue projects.'}}renderCompany();return}return o.apply(this,arguments)}}
+
+//@src 16zzzzzzzzzzzzzzz_battery.js
+// ============================================================ main batteries and the Annihilator (user, 2 Dec 2026)
+// The user: "for destroyers and escorts we need to add main battle cannons. They can look different for each race but they need
+// to do the same damage and timing. The Escort will get two and the destroyer will get 3, the corvette need a module that gives
+// it 1." And: "The destroyer has an annihilator cannon that should do massive damage, these are just main batteries."
+//  - A main battery: 300 a hit, one shot every 7 s, range 2.6 km; a ship's batteries fire in turn (7 s / their number apart), so
+//    one battery leaves a station a second of shield regen each cycle (it regenerates 6 s after the last hit) and two or more
+//    keep it down. They fire at the ship's capital target (station, its works, a capital ship, an outpost), never at fighters.
+//    Every race the same; only the colour of the shot is the side's.
+//  - The Annihilator (the destroyer's charged main gun, 16y_capitals.js DST.gun): 3,000 a hit, 3 s charge with the shields down,
+//    12 s to reload (was 600 and 6 s). The Brood Gullet's maw scales the same way (900 -> 4,500, 7 s -> 14 s).
+//  - A corvette's Weapons Bay can mount a main battery (Gun: Main battery).
+const BATT={dmg:300,cd:7,range:2600,spd:900,n:{escort:2,frigate:3}};
+DST.gun.dmg=3000;DST.gun.cd=12;DST.maw.dmg=4500;DST.maw.cd=14;
+CLASSES.frigate.desc='Capital ship: the line ship, built round the Annihilator, a charged siege cannon, with three main batteries.';
+function battTarget(e,R){const T=e.lanceT,ok=x=>x&&(x.type==='station'?W.stationEnt===x&&hostile(e.side,x.fac):x.type==='works'?W.works.includes(x)&&hostile(e.side,x.fac):x.type==='outpost'?W.outpostEnt===x&&!x.o.breached&&x.o.owner&&hostile(e.side,x.o.owner):x.role==='frigate'&&x.alive&&W.ents.includes(x)&&hostE(e.side,x));
+  if(ok(T)&&d3(T,e)<R)return T;let best=null,bd=R;for(const o of W.ents)if(o.role==='frigate'&&o!==e&&ok(o)){const d=d3(o,e);if(d<bd){bd=d;best=o}}if(best)return best;
+  const SE=W.stationEnt;if(ok(SE)&&d3(SE,e)<R)return SE;const OE=W.outpostEnt;if(ok(OE)&&d3(OE,e)<R)return OE;return null}
+function battShot(e,from,T){const lp=T.type==='ship'?leadPoint({x:from.x,y:from.y,z:from.z,vx:0,vy:0,vz:0},T,BATT.spd):T;let dx=lp.x-from.x,dy=lp.y-from.y,dz=lp.z-from.z;const l=hyp(dx,dy,dz)||1;dx/=l;dy/=l;dz/=l;
+  W.shots.push(gfxShot(e,{x:from.x,y:from.y,z:from.z,vx:dx*BATT.spd,vy:dy*BATT.spd,vz:dz*BATT.spd,dmg:BATT.dmg,side:e.side,src:e,ttl:3.4,col:sideCol(e.side),sty:'capital',cap:true,mg:1}));
+  if(!MUTE){fxSpark(from,'#ffe2b0',4);const v=vAt(e);if(v>.05)SFX.kinetic(Math.min(1,v*1.2))}}
+function battTick(e,dt){const t=e.tok,n=BATT.n[t&&t.cls];if(!n||jamDark(e))return;const C=t&&fOwn(t)?fctl(t):null;if(C&&C.lanceMode==='hold')return;
+  if(!e.batt||e.batt.length!==n)e.batt=Array.from({length:n},(_,i)=>({cd:BATT.cd*i/n+rnd(.3)}));
+  for(let i=0;i<n;i++){const b=e.batt[i];b.cd-=dt;if(b.cd>0)continue;const T=battTarget(e,BATT.range);if(!T){b.cd=.5;continue}
+    const tp=e.turrets&&e.turrets.length?e.turrets[i%e.turrets.length]:null;let from=e;if(tp&&tp.p){qRot(e.q,0,0,1,_f);qRot(e.q,1,0,0,_r);qRot(e.q,0,1,0,_u);const r=e.st.radius,p=tp.p;from={x:e.x+(_r.x*p[0]+_u.x*p[1]+_f.x*p[2])*r,y:e.y+(_r.y*p[0]+_u.y*p[1]+_f.y*p[2])*r,z:e.z+(_r.z*p[0]+_u.z*p[1]+_f.z*p[2])*r}}
+    battShot(e,from,T);b.cd=BATT.cd}}
+{const o=frigateThink;frigateThink=function(e,dt){const r=o.apply(this,arguments);try{if(!NET.cl&&e.alive&&e.role==='frigate'&&e.tok&&S.frigates.includes(e.tok)&&!e.tok.dummy)battTick(e,dt)}catch(err){if(!battTick.err++)console.error(err)}return r}}
+battTick.err=0;
+// the corvette's Weapons Bay: a main battery
+CVM.opt.weapons.push(['mbc','Main battery']);
+{const o=cvGun;cvGun=function(e,i,S0,G,dt){const k=cvOpt(e.isPlayer?S.player:e,i,'weapons');if(k!=='mbc')return o.apply(this,arguments);G.cd-=dt;if(G.cd>0)return;
+  const T=battTarget(e,BATT.range);if(!T){G.cd=.5;return}battShot(e,S0,T);G.cd=BATT.cd}}
+// the bridge console names the destroyer's gun
+{const o=renderConsole;renderConsole=function(full){const r=o.apply(this,arguments);try{const B=W&&W.bridge,t=B&&B.f&&B.f.tok;if(B&&B.panel==='wpn'&&isDst(t)){const h=[...$('fcBody').querySelectorAll('.h3')].find(x=>x.textContent==='Main gun');if(h)h.textContent='Annihilator'}}catch(e){}return r}}
+
+//@src 16zzzzzzzzzzzzzzzz_retreat.js
+// ============================================================ assaults retreat below 40% (user, 2 Dec 2026)
+// The user: "the AI needs to % assignment chance of victory as it takes losses, if it falls below 40% all forces should retreat."
+// In a live assault (an offensive on a station or outpost, or a carrier's sortie), every time an attacker is lost the attacker
+// re-reckons its chance of winning from the live tables (lfOdds: the ships it has left, fighters and its escort/destroyer group,
+// against what still defends: the station or outpost, its fighters and any defending capital ship). Below RETREAT.p, every
+// force in the assault withdraws: the fighters and bombers run for the gate, the sortie turns for home, the capital ships jump
+// to the nearest system without a hostile station. The live tables are measured from the start of a fight against a whole
+// station, so while the station is under RETREAT.press of its hull the assault presses on (it is close to falling).
+// The live combat runs (tools/calib_siege.py) run with this rule, so the off-screen tables carry it.
+const RETREAT={p:.4,press:.5,ace:.1,min:.2,max:.6,
+  // (user, 2 Dec 2026: "Traits may affect this. Vengeful etc." and "Will affect Aces as well") a power's line moves with its
+  // leader's traits, the Unbound's with their captain's; the Brood never retreats
+  trait:{Vengeful:-.1,Zealous:-.15,Ruthless:-.1,Ambitious:-.05,Cautious:.1,Wary:.05,Patient:.05,Opportunist:.05,Isolationist:.05,
+    Bloodthirsty:-.1,Gallant:-.05,Greedy:.05,Cunning:.05,Paranoid:.1}};
+// the line an attacker retreats at (null: never). The live harness forces a doctrine's line (RT_FORCE).
+function rtLine(side){side=sideNorm(side);if(side==='brood')return null;if(typeof RT_FORCE!=='undefined'&&RT_FORCE!=null)return RT_FORCE;
+  const T=side==='pirate'?((typeof dpOf==='function'&&dpOf())||{}).traits||[]:(leaderOf(side)||{}).traits||[];let p=RETREAT.p;for(const t of T)p+=RETREAT.trait[t]||0;return clamp(p,RETREAT.min,RETREAT.max)}
+// a doctrine: Bold (the line at 30% or under), Standard, Cautious (50% or over); each has its own live tables
+function rtDoc(side){const l=rtLine(side);return l==null?'':l<=.3+1e-9?'B':l>=.5-1e-9?'C':'N'}
+let RT_FORCE=null;
+function rtDefence(att){const D=[],SE=W.stationEnt,OE=W.outpostEnt;let owner=null,frac=1;
+  if(SE&&hostile(att,SE.fac)){D.push(lfStUnit(SE.rec));owner=SE.fac;frac=(SE.hull||0)/Math.max(1,SE.hMax||(SE.rec&&SE.rec.hMax)||1)}
+  else if(OE&&OE.o.owner&&hostile(att,OE.o.owner)&&!OE.o.breached){D.push(lfOutUnit(OE.o));owner=OE.o.owner;frac=(OE.o.hull||0)/Math.max(1,oStats(OE.o).hMax)}
+  if(!owner)return null;
+  for(const e of W.ents){if(!e.alive||e.isPlayer)continue;if(sideNorm(e.side)!==sideNorm(owner))continue;
+    if(e.role==='frigate'&&e.tok&&!isCar(e.tok))D.push(lfCapUnit(e.tok));else if(e.type==='ship'&&e.npc&&e.role!=='leave'&&e.role!=='flee'&&e.cls&&!e.mom)D.push({side:owner,cls:e.cls,tier:e.tier||factionTier(owner)})}
+  return{D,frac}}
+function rtCaps(att){return W.ents.filter(e=>e.alive&&e.role==='frigate'&&e.tok&&!isCar(e.tok)&&sideNorm(e.side)===sideNorm(att)&&!fOwn(e.tok))}
+function rtWithdrawCaps(att){for(const e of rtCaps(att)){const t=e.tok,to=NEIGH[W.sid].find(n=>!hostileStationAt(n,att))||NEIGH[W.sid][0];t.dest=to;t.jumpTo=null;t.call=null;t.rtT=S.T}}
+function rtCheck(){if(NET.cl||!W)return;for(const ev of S.events){
+    const off=ev.type==='offensive'&&ev.stage==='engaged'&&ev.sector===W.sid,so=ev.type==='sortie'&&ev.stage==='strike'&&ev.to===W.sid&&ev.tgt==='st';if(!off&&!so)continue;
+    const att=off?ev.att:sortieSide(ev),F=W.ents.filter(e=>e.npc&&e.alive&&(off?e.evId===ev.id:e.sortieEv===ev.id)&&e.role!=='flee'&&e.role!=='leave');
+    const n=F.length;if(ev.rtN==null){ev.rtN=n;continue}if(n>=ev.rtN)continue;ev.rtN=n;if(!n)continue;
+    const X=rtDefence(att);if(!X||X.frac<RETREAT.press)continue;
+    const A=[...F.map(e=>({side:att,cls:e.cls,tier:e.tier||factionTier(att),ace:e.aceId?1:0})),...(off?capGroupPick(att,rtCaps(att).map(e=>e.tok)).map(lfCapUnit):[])];
+    const line=rtLine(att);if(line==null)continue;const ace=F.some(e=>e.aceId);
+    const p=lfOdds(A,X.D,so?{sortie:1}:undefined).p;ev.rtP=p;if(p>=line-(ace?RETREAT.ace:0))continue;   /* an ace in the group steadies it: 10 points lower */
+    // retreat: everyone in this assault
+    ev.retreat=S.T;for(const e of F){const fx=e.pt&&typeof PT_FX!=='undefined'&&PT_FX[e.pt];if(fx&&fx.stay)continue;e.role='flee';e.ai.tgt=null}if(F[0]&&F[0].grp)F[0].grp.fleeing=true;
+    if(off)rtWithdrawCaps(att);else ev.until=S.T;
+    const who=att==='pirate'?'Unbound':att==='brood'?'Brood':fShort(att),where=off?evName(ev):DEF[ev.to].name;
+    if(friendSide(att)||covered(W.sid))feed(`The ${who} assault on ${where} is called off: ${Math.round(p*100)}% chance left. All forces withdrawing.`,friendSide(att)?'warn':'news')}}
+{const o=worldUpdate;worldUpdate=function(){const r=o.apply(this,arguments);try{if(W&&(W.rtT=(W.rtT||0)-(arguments[0]||1/30))<=0){W.rtT=.5;rtCheck()}}catch(err){if(!rtCheck.err++)console.error(err)}return r}}
+rtCheck.err=0;
+// the old rule (a group of three or more breaks at two ships left) no longer applies to assault groups: they go by the odds
+{const o=groupsUpdate;groupsUpdate=function(){for(const id in W.groups){const g=W.groups[id];if(g.role==='strike'&&!g.fleeing)g._rt=g.n0,g.n0=0}const r=o.apply(this,arguments);for(const id in W.groups){const g=W.groups[id];if(g._rt!=null){g.n0=g._rt;delete g._rt}}return r}}
+
+// out of sight, an ace leads an assault as often as it would live (see lfFromCls)
+{const o=resolveSiege;resolveSiege=function(ev){LF_ACE=lfAceRoll(ev.att);try{return o.apply(this,arguments)}finally{LF_ACE=false}}}
+{const o=resolveAbstract;resolveAbstract=function(ev){if(ev.st)return o.apply(this,arguments);LF_ACE=lfAceRoll(ev.att);try{return o.apply(this,arguments)}finally{LF_ACE=false}}}
 
 //@src 17_main.js
 // ============================================================ main loop

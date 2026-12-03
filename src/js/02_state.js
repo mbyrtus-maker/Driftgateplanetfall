@@ -170,7 +170,7 @@ const DEPOT_COST={frame:2},YARD_COST={frame:4,keel:4,lattice:4,plate:40},YARD_FE
 const ESCORT_COST={keel:1,lattice:2,core:1,wire:10,plate:24,coil:8,missile:2},ESCORT_TIME=90,ESC_CAP={player:3,halcyon:3,varkesh:3,ostrova:3,brood:3}   /* (user, 29 Nov 2026) every side: 1 carrier, 2 destroyers, 3 escorts */,ESC_HULL=3100,ESC_JUMP=1.7,ESC_TORP_CD=8,ESC_TORP_MUL=5;
 // capital rework test build: fleet carriers (one per faction, the Brood's is the Hive Ship) and escorts; no frigates.
 // Depots are captured by assault ships (carrier 3, escort 1) once breached; they land marines and fly back (some are shot down); constructors build cheap forward depots.
-const CAP_TEST=1,CARRIER_COST={keel:6,lattice:4,core:2,wire:12,frame:4,coil:10},CAR_HULL=5000,CAR_SHIELD=2400,CAR_WING=12,CAR_ASSAULT=3,ASSAULT_LD={plate:8,coil:3},FWD_COST={frame:1},CAR_NAMES=['Bastion','Harbinger','Citadel','Aegis','Ascendant','Bulwark','Meridian'];
+const CAP_TEST=1,CARRIER_COST={keel:6,lattice:4,core:2,wire:12,frame:4,coil:10},CAR_HULL=5000,CAR_SHIELD=2400,CAR_WING=18,CAR_ASSAULT=3,ASSAULT_LD={plate:8,coil:3},FWD_COST={frame:1},CAR_NAMES=['Bastion','Harbinger','Citadel','Aegis','Ascendant','Bulwark','Meridian'];
 function isEsc(t){return!!t&&t.cls==='escort'}
 function isCar(t){return!!t&&t.cls==='carrier'}
 function capName(t){if(t&&t.side==='pirate')return isEsc(t)?'sloop':isCar(t)?'destroyer':'frigate';return isEsc(t)?'escort':isCar(t)?'carrier':'frigate'}
@@ -208,7 +208,7 @@ function carHave(t){const away=sortiesOf(t).reduce((a,v)=>a+v.craft.length+(v.st
 function carWingNow(e,w){return(e.flights||[]).filter(p=>p.alive&&w&&w.ents.includes(p)).map(p=>p.cls).concat(e.bay||[])}
 // a craft lands and waits in the hangar (its kit goes back aboard); launching takes the kit back out
 function carStow(M,p){inv.addAll(M.load,p.load||{});p.load={};const i=W.ents.indexOf(p);if(i>=0)W.ents.splice(i,1);p.alive=false;M.flights=(M.flights||[]).filter(x=>x!==p);(M.bay=M.bay||[]).push(p.cls);if(W.tgt&&W.tgt.ref===p)W.tgt=null}
-const WINGS=['A','B'],WNAME={A:'Alpha',B:'Bravo'},WCOL={A:'#f0b24a',B:'#6fd3ff'};
+const WINGS=['A','B','C'],WNAME={A:'Alpha',B:'Bravo',C:'Charlie'},WCOL={A:'#f0b24a',B:'#6fd3ff',C:'#9dff8a'};   /* three wings of 6 (user, 2 Dec 2026) */
 // the wing a craft joins: the one asked for, else the smaller of the two (craft flying, plus craft out on that wing's strike)
 function wgCount(M,wg){let n=(M.flights||[]).filter(p=>p.alive&&p.wg===wg).length;if(M.tok)for(const ev of sortiesOf(M.tok))if(ev.wg===wg)n+=ev.craft.length;return n}
 function wgPick(M){return wgCount(M,'B')<wgCount(M,'A')?'B':'A'}
