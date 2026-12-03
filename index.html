@@ -23101,7 +23101,7 @@ function cvFitHtml(c,P){const F=cvFit(P.cvm),srcs=[P.cargo,c.storage],pts=cvMass
   h+=`<p class="note" style="margin:0 0 10px">Three sockets; fitting and removing are free at any dock. Modules come from your hold and ${esc(c.storageName.toLowerCase())} and go back to your ${esc(c.storageName.toLowerCase())}. One Intel Suite and one Stealth Suite to a ship. Mass ${pts} (speed −${Math.round(Math.min(.4,pts*CVF.pt)*100)}%).</p>`;
   F.forEach((k,i)=>{const have=CV_KEYS.filter(m=>countIn(cvId(m),srcs)>0&&!cvCanFit(F,i,m));
     h+=`<div class="kv" style="align-items:center;gap:8px;margin:4px 0"><span>Socket ${i+1}${i===0?' (spine)':i===1?' (port)':' (starboard)'}</span><b style="flex:1">${k?esc(cvMod(k)[1])+` <span class="mass" style="margin:0">${esc(cvMod(k)[2])} · mass ${CVF.mass[k]}</span>`:'<span style="opacity:.5">Empty</span>'}</b>`+
-      (k?`<button class="btn sm" data-act="cvrm" data-arg="${i}">Remove</button>`:'')+
+      (k?`<button class="btn sm" data-act="cvrm" data-arg="${i}">Remove</button>`+[0,1,2].filter(j=>j!==i).map(j=>`<button class="btn sm" data-act="cvmove" data-arg="${i}:${j}" title="Move to socket ${j+1}${F[j]?', swapping with the '+esc(cvMod(F[j])[1]):''}">→ ${j+1}</button>`).join(''):'')+
       (have.length?`<select class="cvsel" data-i="${i}" aria-label="Module for socket ${i+1}">${have.map(m=>`<option value="${m}">${esc(cvMod(m)[1])} (${countIn(cvId(m),srcs)})</option>`).join('')}</select><button class="btn sm" data-act="cvfit" data-arg="${i}:" data-cvsel="${i}">${k?'Swap':'Fit'}</button>`:'')+`</div>`+(k&&typeof cvOptHtml==='function'?cvOptHtml(i,k,P):'')});
   if(!CV_KEYS.some(m=>countIn(cvId(m),srcs)>0))h+=`<p class="note" style="margin:8px 0 0">No modules in your hold or ${esc(c.storageName.toLowerCase())}. Buy them in the Market under Corvette Parts, or fabricate them (Trade → Fabricate → Corvette Parts).</p>`;
   if(typeof cvStoreHtml==='function')h+=cvStoreHtml(c,P);
@@ -23113,6 +23113,14 @@ function cvFitDo(P,c,act,arg){const F=cvFit(P.cvm),srcs=[P.cargo,c.storage];
   if(act==='cvrm'){const i=+arg;if(!(i>=0&&i<3)||!F[i])return'Nothing fitted there.';inv.add(c.storage,cvId(F[i]),1);const n=cvMod(F[i])[1];F[i]=null;P.cvm=F;refreshPlayerStats();return`✓ ${n} removed to your ${c.storageName.toLowerCase()}.`}
   const[a,k]=String(arg).split(':'),i=+a;if(!(i>=0&&i<3))return'No such socket.';const why=cvCanFit(F,i,k);if(why)return why;if(!takeFrom({[cvId(k)]:1},srcs))return`No ${cvMod(k)[1]} in your hold or ${c.storageName.toLowerCase()}.`;
   const old=F[i];if(old)inv.add(c.storage,cvId(old),1);F[i]=k;P.cvm=F;refreshPlayerStats();return`✓ ${cvMod(k)[1]} fitted in socket ${i+1}${old?`; the ${cvMod(old)[1]} went to your ${c.storageName.toLowerCase()}`:''}.`}
+// (3 Dec 2026, user: "choose where each module is slotted in layout") move a fitted module to another socket, swapping with whatever
+// is there; its gun or load choice, ammunition and berths go with it. Free at any dock, like fitting.
+function cvMove(P,i,j){if(!(i>=0&&i<3&&j>=0&&j<3)||i===j)return'No such socket.';const F=cvFit(P.cvm);if(!F[i])return'Nothing fitted there.';
+  const sw=a=>{if(!Array.isArray(a))return a;const b=a.slice();while(b.length<3)b.push(null);[b[i],b[j]]=[b[j],b[i]];return b};
+  P.cvm=sw(F);P.cvo=sw(P.cvo||[null,null,null]);P.cva=sw(P.cva||[0,0,0]);if(P.cvb)P.cvb=sw(P.cvb);refreshPlayerStats();
+  return`✓ ${cvMod(F[i])[1]} moved to socket ${j+1}${F[j]?`; the ${cvMod(F[j])[1]} went to socket ${i+1}`:''}.`}
+{const o=dockAction;dockAction=function(act,arg){if(act==='cvmove'&&S&&S.player){const P=S.player;if(P.cls!=='corvette'||!P.docked){dockErr='Move modules on a corvette at a dock.';return}if(!cvSockets(P.faction)){dockErr='This corvette has no sockets.';return}
+    const[a,b]=String(arg).split(':').map(Number);dockErr=cvMove(P,a,b);return}return o.apply(this,arguments)}}
 {const o=dockAction;dockAction=function(act,arg){if((act==='cvfit'||act==='cvrm')&&S&&S.player){const P=S.player;if(P.cls!=='corvette'||!P.docked){dockErr='Fit modules to a corvette at a dock.';return}if(!cvSockets(P.faction)){dockErr='This corvette has no sockets.';return}
     const c=dockCtx();if(!c||!c.storage){dockErr='Nowhere to store modules here.';return}dockErr=cvFitDo(P,c,act,arg);return}return o.apply(this,arguments)}}
 
