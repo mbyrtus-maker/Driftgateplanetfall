@@ -1,0 +1,438 @@
+[
+[
+"escort v new depot L0",
+"varkesh",
+"depot",
+"*",
+[
+"escort"
+],
+2,
+{
+"dev": {
+"def": 0,
+"armor": 0,
+"hangar": 0
+},
+"gar": 0,
+"hg": 0,
+"fwd": false,
+"doc": "N"
+}
+],
+[
+"destroyer v new depot L0",
+"varkesh",
+"depot",
+"*",
+[
+"destroyer"
+],
+2,
+{
+"dev": {
+"def": 0,
+"armor": 0,
+"hangar": 0
+},
+"gar": 0,
+"hg": 0,
+"fwd": false,
+"doc": "N"
+}
+],
+[
+"escort+destroyer v new depot L0",
+"varkesh",
+"depot",
+"*",
+[
+"escort",
+"destroyer"
+],
+2,
+{
+"dev": {
+"def": 0,
+"armor": 0,
+"hangar": 0
+},
+"gar": 0,
+"hg": 0,
+"fwd": false,
+"doc": "N"
+}
+],
+[
+"Brood escort v new depot L0",
+"brood",
+"depot",
+"*",
+[
+"escort"
+],
+2,
+{
+"dev": {
+"def": 0,
+"armor": 0,
+"hangar": 0
+},
+"gar": 0,
+"hg": 0,
+"fwd": false,
+"doc": "N"
+}
+],
+[
+"Ravager v new depot L0",
+"pirate",
+"depot",
+"*",
+[
+"carrier"
+],
+2,
+{
+"dev": {
+"def": 0,
+"armor": 0,
+"hangar": 0
+},
+"gar": 0,
+"hg": 0,
+"fwd": false,
+"doc": "N"
+}
+],
+[
+"power 2 craft v new depot L0",
+"varkesh",
+"depot",
+"*",
+[
+"striker",
+"bomber"
+],
+2,
+{
+"dev": {
+"def": 0,
+"armor": 0,
+"hangar": 0
+},
+"gar": 0,
+"hg": 0,
+"fwd": false,
+"doc": "N"
+}
+],
+[
+"Brood 2 craft v new depot L0",
+"brood",
+"depot",
+"*",
+[
+"striker",
+"bomber"
+],
+2,
+{
+"dev": {
+"def": 0,
+"armor": 0,
+"hangar": 0
+},
+"gar": 0,
+"hg": 0,
+"fwd": false,
+"doc": "N"
+}
+],
+[
+"Unbound 2 craft v new depot L0",
+"pirate",
+"depot",
+"*",
+[
+"striker",
+"bomber"
+],
+2,
+{
+"dev": {
+"def": 0,
+"armor": 0,
+"hangar": 0
+},
+"gar": 0,
+"hg": 0,
+"fwd": false,
+"doc": "N"
+}
+],
+[
+"power 4 craft v new depot L0",
+"varkesh",
+"depot",
+"*",
+[
+"striker",
+"interceptor",
+"bomber",
+"bomber"
+],
+2,
+{
+"dev": {
+"def": 0,
+"armor": 0,
+"hangar": 0
+},
+"gar": 0,
+"hg": 0,
+"fwd": false,
+"doc": "N"
+}
+],
+[
+"Brood 4 craft v new depot L0",
+"brood",
+"depot",
+"*",
+[
+"striker",
+"interceptor",
+"bomber",
+"bomber"
+],
+2,
+{
+"dev": {
+"def": 0,
+"armor": 0,
+"hangar": 0
+},
+"gar": 0,
+"hg": 0,
+"fwd": false,
+"doc": "N"
+}
+],
+[
+"Unbound 4 craft v new depot L0",
+"pirate",
+"depot",
+"*",
+[
+"striker",
+"interceptor",
+"bomber",
+"bomber"
+],
+2,
+{
+"dev": {
+"def": 0,
+"armor": 0,
+"hangar": 0
+},
+"gar": 0,
+"hg": 0,
+"fwd": false,
+"doc": "N"
+}
+],
+[
+"power 8 craft v new depot L0",
+"varkesh",
+"depot",
+"*",
+[
+"striker",
+"interceptor",
+"striker",
+"interceptor",
+"bomber",
+"bomber",
+"bomber",
+"bomber"
+],
+2,
+{
+"dev": {
+"def": 0,
+"armor": 0,
+"hangar": 0
+},
+"gar": 0,
+"hg": 0,
+"fwd": false,
+"doc": "N"
+}
+],
+[
+"Brood 8 craft v new depot L0",
+"brood",
+"depot",
+"*",
+[
+"striker",
+"interceptor",
+"striker",
+"interceptor",
+"bomber",
+"bomber",
+"bomber",
+"bomber"
+],
+2,
+{
+"dev": {
+"def": 0,
+"armor": 0,
+"hangar": 0
+},
+"gar": 0,
+"hg": 0,
+"fwd": false,
+"doc": "N"
+}
+],
+[
+"Unbound 8 craft v new depot L0",
+"pirate",
+"depot",
+"*",
+[
+"striker",
+"interceptor",
+"striker",
+"interceptor",
+"bomber",
+"bomber",
+"bomber",
+"bomber"
+],
+2,
+{
+"dev": {
+"def": 0,
+"armor": 0,
+"hangar": 0
+},
+"gar": 0,
+"hg": 0,
+"fwd": false,
+"doc": "N"
+}
+],
+[
+"power 16 craft v new depot L0",
+"varkesh",
+"depot",
+"*",
+[
+"striker",
+"interceptor",
+"striker",
+"interceptor",
+"bomber",
+"bomber",
+"bomber",
+"bomber",
+"striker",
+"interceptor",
+"striker",
+"interceptor",
+"bomber",
+"bomber",
+"bomber",
+"bomber"
+],
+2,
+{
+"dev": {
+"def": 0,
+"armor": 0,
+"hangar": 0
+},
+"gar": 0,
+"hg": 0,
+"fwd": false,
+"doc": "N"
+}
+],
+[
+"Brood 16 craft v new depot L0",
+"brood",
+"depot",
+"*",
+[
+"striker",
+"interceptor",
+"striker",
+"interceptor",
+"bomber",
+"bomber",
+"bomber",
+"bomber",
+"striker",
+"interceptor",
+"striker",
+"interceptor",
+"bomber",
+"bomber",
+"bomber",
+"bomber"
+],
+2,
+{
+"dev": {
+"def": 0,
+"armor": 0,
+"hangar": 0
+},
+"gar": 0,
+"hg": 0,
+"fwd": false,
+"doc": "N"
+}
+],
+[
+"Unbound 16 craft v new depot L0",
+"pirate",
+"depot",
+"*",
+[
+"striker",
+"interceptor",
+"striker",
+"interceptor",
+"bomber",
+"bomber",
+"bomber",
+"bomber",
+"striker",
+"interceptor",
+"striker",
+"interceptor",
+"bomber",
+"bomber",
+"bomber",
+"bomber"
+],
+2,
+{
+"dev": {
+"def": 0,
+"armor": 0,
+"hangar": 0
+},
+"gar": 0,
+"hg": 0,
+"fwd": false,
+"doc": "N"
+}
+]
+]

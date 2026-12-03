@@ -363,7 +363,7 @@ def assemble2(d):
   # nocut_s (3 Dec 2026, user: "Remove the cut"): every capital-ship station job again with depot guns at full strength on
   # capitals, plus the corrected Brood-depot batch; its rows replace night_s rows of the same name
   nocut={r['name'] for r in load('s6_out.json')}
-  SG=([('night_s.json','s5_out.json')]+([('nocut_s.json','s6_out.json')] if nocut else [])) if load('s5_out.json') else [('all2_s.json','s4_out.json')] if load('s4_out.json') else [('full_s.json','s_out.json'),('gap2_s.json','s2_out.json'),('gap3_s.json','s3_out.json'),('redo_s.json','r_out.json')]
+  SG=([('night_s.json','s5_out.json')]+([('nocut_s.json','s6_out.json')] if nocut else [])+([('l0_s.json','s7_out.json')] if load('s7_out.json') else [])) if load('s5_out.json') else [('all2_s.json','s4_out.json')] if load('s4_out.json') else [('full_s.json','s_out.json'),('gap2_s.json','s2_out.json'),('gap3_s.json','s3_out.json'),('redo_s.json','r_out.json')]
   for jf,of in SG:
     JJ={j[0]:j for j in J(jf)}
     for r in load(of):
