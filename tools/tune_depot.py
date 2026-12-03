@@ -1,6 +1,7 @@
 # Live tuning (user, 3 Dec 2026): how hard a depot's guns hit capital ships, set so that one escort takes a depot
 #   without a Defence platform: L1 100%, L2 80%, L3 60%     (BAL2.capK)
 #   with a Defence platform:    L1 70%,  L2 50%, L3 30%, L4 10%   (BAL2.platK; an L4 depot always has a platform)
+# The hangar's bays are left empty (user: "that hangar can make that smaller, that's fine"): its fighters lower these further.
 # Each knob is found by bisection on live fights (tools/simfast.js siege); nothing is modelled.
 #   python3 tools/tune_depot.py [rounds] [trials] [workers]
 import json, math, os, subprocess, sys
@@ -19,11 +20,17 @@ C = [  # name, knob, level index, modules, target escort win
 lo = {c[0]: math.log(.01) for c in C}; hi = {c[0]: math.log(1.5) for c in C}
 hist = {c[0]: [] for c in C}
 os.makedirs('/tmp/tune', exist_ok=True)
-for rd in range(R):
+if os.path.exists('/tmp/tune/hist.json'):   # resume: replay the rounds already run
+  hist = json.load(open('/tmp/tune/hist.json'))
+  for nm, knob, i, dev, tg in C:
+    for k, w, *_ in hist[nm]:
+      if (w > tg) if tg < 1 else (w >= .97): lo[nm] = math.log(k)
+      else: hi[nm] = math.log(k)
+for rd in range(len(hist[C[0][0]]), R):
   jobs = []
   for nm, knob, i, dev, tg in C:
     k = math.exp((lo[nm] + hi[nm]) / 2); v = [1, 1, 1, 1]; v[i] = round(k, 4)
-    jobs.append([f'{nm} k={v[i]}', 'varkesh', 'depot', '*', ['escort'], 2, {'dev': dev, 'gar': 'full', 'hg': 'full', 'fwd': False, 'doc': 'N', 'bal': {knob: v}}])
+    jobs.append([f'{nm} k={v[i]}', 'varkesh', 'depot', '*', ['escort'], 2, {'dev': dev, 'gar': 'full', 'hg': 0, 'fwd': False, 'doc': 'N', 'bal': {knob: v}}])
   jf = f'/tmp/tune/r{rd}.json'; of = f'/tmp/tune/r{rd}_out.json'
   json.dump(jobs, open(jf, 'w'))
   subprocess.run(['node', 'tools/simfast.js', 'siege', jf, of, '--workers', WK, '--n', N, '--min', N, '--gals', '1'], stdout=open(f'/tmp/tune/r{rd}.log', 'w'), stderr=subprocess.STDOUT, check=True)
