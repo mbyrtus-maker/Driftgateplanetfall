@@ -273,7 +273,7 @@ const force={};takeFrom(EC,[st]);inv.addAll(force,EC);S.events.push({id:S.nextId
   for(const t of S.frigates){if(!t.live&&t.sector===capBase(t))capRefill(t);
     if(!fOwn(t)&&isEsc(t)&&t.side!=='brood'&&t.sector!==capBase(t)&&(t.aload||0)<1&&capCanRefill(t))t.dest=capBase(t);
     else if(!fOwn(t)&&!(t.call&&t.call.until>S.T)&&(!t.dest||t.dest===t.sector)&&Math.random()<.35)t.dest=frigOrders(t);
-    if(t.live)continue;if(isCar(t)&&t.dest&&t.dest!==t.sector&&HOP[t.sector][t.dest]===1&&capSiegeAt(t.dest,t)){t.moveT=0;if(!fOwn(t)){const Rk=S.stations[t.dest].kind;if(Rk==='core'||Rk==='hive'){t.soT=t.soT||S.T;if(S.T-t.soT>600){t.dest=null;t.soT=0}}else t.soT=0}continue}const nx=frigHop(t);if(!nx){t.moveT=0;t.spin=null;continue}t.moveT=(t.moveT||0)+pmul(t,'eng');if(t.moveT<(isEsc(t)?1.2:2))continue;t.moveT=0;t.spin=null;t.jumpTo=null;t.sector=nx;t.hold=0;
+    if(t.live)continue;if(isCar(t)&&t.side!=='pirate'&&t.dest&&t.dest!==t.sector&&HOP[t.sector][t.dest]===1&&capSiegeAt(t.dest,t)){t.moveT=0;if(!fOwn(t)){const Rk=S.stations[t.dest].kind;if(Rk==='core'||Rk==='hive'){t.soT=t.soT||S.T;if(S.T-t.soT>600){t.dest=null;t.soT=0}}else t.soT=0}continue}const nx=frigHop(t);if(!nx){t.moveT=0;t.spin=null;continue}t.moveT=(t.moveT||0)+pmul(t,'eng');if(t.moveT<(isEsc(t)?1.2:2))continue;t.moveT=0;t.spin=null;t.jumpTo=null;t.sector=nx;t.hold=0;
     if(fOwn(t)&&t.sector===t.dest)feedTo(t.owner,`${t.name} has arrived in ${DEF[t.sector].name}.`,'info');if(WORLDS[nx])inW(WORLDS[nx],()=>spawnFrigate(t,true))}
   // fighting away from the player, at the live-measured rates (04b_livefit.js): hostile capitals in the same system trade
   // damage; a hostile station's guns hit a capital in its system; a capital at war with a station's owner hits the station
@@ -282,7 +282,7 @@ const force={};takeFrom(EC,[st]);inv.addAll(force,EC);S.events.push({id:S.nextId
   for(const t of S.frigates.slice()){if(t.live||t.hull<=0)continue;const own=t.sector,tk=lfCapKey(t),hM=capHullMax(t);let hit=0;
     for(const o of frigatesIn(own))if(o!==t&&!o.live&&hostE(t.side,o))hit+=lfRate('duel',lfCapKey(o),tk)*hM*DT;
     // a carrier strikes its target from next door (or where it sits); escorts strike where they are
-    const sid=isCar(t)&&t.dest&&HOP[t.sector][t.dest]===1&&capSiegeAt(t.dest,t)?t.dest:own;
+    const sid=isCar(t)&&t.side!=='pirate'&&t.dest&&HOP[t.sector][t.dest]===1&&capSiegeAt(t.dest,t)?t.dest:own;   /* (user, 3 Dec 2026) the Ravager doesn't hang back: it jumps into the system it attacks */
     const Rs=S.stations[sid];if(Rs&&hostileStationAt(sid,t.side)){const sk=lfStKey(Rs);if(sid===own)hit+=lfRate('gun',sk,tk)*hM*DT;distressCall(sid,Rs.name,Rs.owner,t.side);
       // the station's guns fire on any hostile capital; the capital's strike on it needs a war between powers (capSiegeAt)
       if(!capSiegeAt(sid,t)){}else if(isCar(t)){carStrikeOff(t,sid)}else if(!WORLDS[sid]&&sid===own){

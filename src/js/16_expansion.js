@@ -661,7 +661,7 @@ function capKind(t){return t.side==='brood'?broodCap(t):capName(t)}
 function capStatus(t){const R=S.stations[t.sector];
   if(frigatesIn(t.sector).some(o=>o!==t&&hostE(t.side,o)))return{tx:'in battle',bad:1};
   if(hostileStationAt(t.sector,t.side))return{tx:'besieging '+R.name,bad:1};
-  if(isCar(t)&&t.dest&&HOP[t.sector][t.dest]===1&&hostileStationAt(t.dest,t.side))return{tx:'striking '+S.stations[t.dest].name,bad:1};
+  if(isCar(t)&&t.side!=='pirate'&&t.dest&&HOP[t.sector][t.dest]===1&&hostileStationAt(t.dest,t.side))return{tx:'striking '+S.stations[t.dest].name,bad:1};
   if(S.T-(t.fightT||-1e9)<30)return{tx:'under attack',bad:1};
   if(t.dest&&t.dest!==t.sector)return{tx:'under way to '+DEF[t.dest].name};
   if(t.sector===capBaseSafe(t)&&(t.hull<capHullMax(t)*.98||(isEsc(t)&&(t.aload||0)<1)))return{tx:'refitting'};
