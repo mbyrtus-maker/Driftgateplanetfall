@@ -16,8 +16,11 @@ def job(n, L, k):
   return [f'{n} craft v depot L{L} k={v[L - 1]}', 'varkesh', 'depot', '*', F[n], 2, {'lvl': L, 'gar': 'full', 'hg': 'full', 'fwd': False, 'doc': 'N', 'bal': {'fK': v}}]
 def run(jobs, tag):
   jf = TD + f'/tunef/{tag}.json'; of = TD + f'/tunef/{tag}_out.json'; json.dump(jobs, open(jf, 'w'))
-  subprocess.run(['node', 'tools/simfast.js', 'siege', jf, of, '--workers', WK, '--n', N, '--min', N, '--gals', '1'], stdout=open(TD + f'/tunef/{tag}.log', 'w'), stderr=subprocess.STDOUT, check=True)
-  return {r['name']: r['live_win'] for r in json.load(open(of))}
+  subprocess.run(['node', 'tools/simfast.js', 'siege', jf, of, '--workers', WK, '--n', N, '--min', N, '--gals', '3'], stdout=open(TD + f'/tunef/{tag}.log', 'w'), stderr=subprocess.STDOUT, check=True)
+  w = {r['name']: r['live_win'] for r in json.load(open(of)) if 'live_win' in r}
+  miss = [j for j in jobs if j[0] not in w]
+  if miss and tag[-1] != 'x': w.update(run(miss, tag + 'x'))   # a galaxy with no fitting depot gives no trials: run those again once
+  return w
 os.makedirs(TD + '/tunef', exist_ok=True)
 lo = {L: math.log(.02) for L in range(1, 5)}; hi = {L: math.log(4) for L in range(1, 5)}; hist = {L: [] for L in range(1, 5)}
 for rd in range(R):

@@ -34,8 +34,12 @@ for rd in range(len(hist[C[0][0]]), R):
     jobs.append([f'{nm} k={v[i]}', 'varkesh', 'depot', '*', ['escort'], 2, {'dev': dev, 'gar': 'full', 'hg': 0, 'fwd': False, 'doc': 'N', 'bal': {knob: v}}])
   jf = TD + f'/tune/r{rd}.json'; of = TD + f'/tune/r{rd}_out.json'
   json.dump(jobs, open(jf, 'w'))
-  subprocess.run(['node', 'tools/simfast.js', 'siege', jf, of, '--workers', WK, '--n', N, '--min', N, '--gals', '1'], stdout=open(TD + f'/tune/r{rd}.log', 'w'), stderr=subprocess.STDOUT, check=True)
-  out = {r['name']: r for r in json.load(open(of))}
+  subprocess.run(['node', 'tools/simfast.js', 'siege', jf, of, '--workers', WK, '--n', N, '--min', N, '--gals', '3'], stdout=open(TD + f'/tune/r{rd}.log', 'w'), stderr=subprocess.STDOUT, check=True)
+  out = {r['name']: r for r in json.load(open(of)) if 'live_win' in r}
+  miss = [j for j in jobs if j[0] not in out]
+  if miss:   # a galaxy with no fitting depot gives no trials: run those again once
+    json.dump(miss, open(jf + '.x', 'w')); subprocess.run(['node', 'tools/simfast.js', 'siege', jf + '.x', of + '.x', '--workers', WK, '--n', N, '--min', N, '--gals', '3'], stdout=open(TD + f'/tune/r{rd}x.log', 'w'), stderr=subprocess.STDOUT, check=True)
+    out.update({r['name']: r for r in json.load(open(of + '.x')) if 'live_win' in r})
   for (nm, knob, i, dev, tg), j in zip(C, jobs):
     r = out[j[0]]; w = r['live_win']; k = j[6]['bal'][knob][i]
     hist[nm].append((k, w, r.get('capHull'), r.get('n')))
