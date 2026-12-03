@@ -26,7 +26,7 @@ for a,b in itertools.combinations(POW+['pirate','brood'],2):need(tuple(sorted((a
 SG=[r for r in D['sieges'] if r.get('n')]
 # station fights: the live tables (tools/build_siege_table.js) the game can ask for, by station, attacker and capital group
 src=open(os.path.join(HERE,'..','src','js','04b_livefit.js')).read();import re
-m=re.search(r'const LS=(\{.*?\});\n',src);LS=json.loads(m.group(1)) if m else {'T':{}}
+m=re.search(r'const LS=(\{.*?\});\r?\n',src);LS=json.loads(m.group(1)) if m else {'T':{}}
 PS=[k+str(l) for k,t in (('depot',4),('bdepot',3)) for l in range(1,t+1)]+['fwd','core','hive']
 PO=['outpost%d'%l for l in range(1,6)]+['boutpost%d'%l for l in range(1,6)]
 BS=['depot%d'%l for l in range(1,5)]+['fwd','core','free'];BO=['outpost%d'%l for l in range(1,6)]
