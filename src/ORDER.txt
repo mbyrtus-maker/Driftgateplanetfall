@@ -198,6 +198,7 @@ js/16zzzzzzzzzzzz_reseed.js
 js/16zzzzzzzzzzzzz_biomass.js
 js/16zzzzzzzzzzzzzz_reserve.js
 js/16zzzzzzzzzzzzzzz_battery.js
+js/16zzzzzzzzzzzzzzzb_battmounts.js
 js/16zzzzzzzzzzzzzzzz_retreat.js
 js/16zzzzzzzzzzzzzzzzz_unbraid.js
 js/17_main.js
