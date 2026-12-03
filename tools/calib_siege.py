@@ -33,10 +33,11 @@ SETUP=r"""(()=>{running=false;exitSector();xNoAce=true;for(let i=0;i<360;i++){S.
    if(!t.st)return;const R=S.stations[t.st];if(!R||(R.kind!=='depot'&&R.kind!=='core'))return;const f=R.owner,tier=factionTier(f)||2,d=devOf(R);
    if(opt.bare&&R.kind==='core'){d.def=0;d.armor=0;applyDev(R);R.hull=R.hMax;R.shield=R.sMax}
    if(opt.lvl&&!R.fwd&&R.kind==='depot'){const k=opt.lvl-1;if(f==='brood'){const s3=3*k;d.def=Math.min(3,Math.ceil(s3/2));d.armor=Math.min(3,s3-d.def);d.hangar=0}else{d.def=k;d.armor=k;d.hangar=k}applyDev(R);R.hull=R.hMax;R.shield=R.sMax}
+   if(opt.dev&&!R.fwd&&R.kind==='depot'){Object.assign(d,opt.dev);applyDev(R);R.hull=R.hMax;R.shield=R.sMax}   // a depot built module by module (3 Dec 2026)
    if(opt.hg!=null&&R.kind==='depot'){const L=hgLvl(R),cap=hgCap(R),seq=[];for(let i=0;i<L;i++)seq.push(...HGR_CLS[i]);R.hg=[];const n=opt.hg==='full'?cap:Math.min(cap,opt.hg);for(let i=0;i<n&&seq.length;i++){const c=seq[i%seq.length];R.hg.push({cls:c,tier,load:loadout('patrol',tier,c)})}}
    if(opt.gar!=null){const key='S.'+t.st,st=grSite(key),n=opt.gar==='full'?grTarget(st):opt.gar;S.gar=S.gar||{};const ro=S.gar[key]={f,sid:t.st,m:[],t:S.T+1e6,nid:1};for(let i=0;i<n;i++)ro.m.push({id:ro.nid++,c:'striker',t:tier,load:loadout('patrol',tier,'striker'),live:false,next:0})}
    S.frigates=(S.frigates||[]).filter(x=>x.sector!==t.st)};   /* no parked capital ships: station, garrison and bays only */
- window.SG_LIVE=function(att,kind,def,cls,tier,maxT,opt){S=JSON.parse(_SNAP);W=null;for(const k in WORLDS)delete WORLDS[k];const t=SG_T(kind,def,att,opt);if(!t)return null;SG_PREP(t,opt);const D0=typeof intelDefence==='function'?intelDefence(t.sector,att):null;
+ window.SG_LIVE=function(att,kind,def,cls,tier,maxT,opt){if(opt&&opt.bal)for(const k in opt.bal)BAL2[k]=opt.bal[k];S=JSON.parse(_SNAP);W=null;for(const k in WORLDS)delete WORLDS[k];const t=SG_T(kind,def,att,opt);if(!t)return null;SG_PREP(t,opt);const D0=typeof intelDefence==='function'?intelDefence(t.sector,att):null;
    const CAPK={escort:makeEscort,destroyer:makeDestroyer,carrier:(f,sec,l,o)=>makeCarrier(f,sec,l,o,true)};const caps=cls.filter(c=>CAPK[c]),fcls=cls.filter(c=>!CAPK[c]);
    const ctoks=caps.map(c=>CAPK[c](att,t.sector,{},null).id);
    let ev,so=null;if(opt&&opt.sortie&&fcls.length){const nb=NEIGH[t.sector].find(n=>!S.stations[n]||!hostileStationAt(n,att))||NEIGH[t.sector][0],car=makeCarrier(att,nb,{},null,true),force={};for(const c of fcls)inv.addAll(force,carKit(c));
