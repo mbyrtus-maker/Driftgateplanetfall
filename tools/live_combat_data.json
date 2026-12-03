@@ -9888,7 +9888,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "power 8 (3 bombers) v depot",
@@ -9959,7 +9961,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "power 8 fighters v depot",
@@ -10035,7 +10039,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "Brood 8 (3 bombers) v depot",
@@ -10106,7 +10112,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "power 8 (3 bombers) v capital station",
@@ -10191,7 +10199,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "power 16 (6 bombers) v capital station",
@@ -10316,7 +10326,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "escort v capital station",
@@ -10365,7 +10377,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "2 escorts v capital station",
@@ -10418,7 +10432,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "destroyer v capital station",
@@ -10467,7 +10483,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "carrier v capital station",
@@ -10516,7 +10534,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "2 destroyers + 8 (3 bombers) v capital station",
@@ -10609,7 +10629,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "escort v depot",
@@ -10649,7 +10671,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "destroyer v depot",
@@ -10689,7 +10713,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "carrier v depot",
@@ -10728,7 +10754,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "2 escorts v depot",
@@ -10778,7 +10806,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "Brood carrier v depot",
@@ -10824,7 +10854,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "Unbound 3 v depot",
@@ -10881,7 +10913,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "power 8 (3 bombers) v hive",
@@ -10971,7 +11005,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "power 16 (6 bombers) v hive",
@@ -11101,7 +11137,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "destroyer v hive",
@@ -11155,7 +11193,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "carrier v hive",
@@ -11209,7 +11249,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "Brood 8 (3 bombers) v freeport",
@@ -11279,7 +11321,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "Brood carrier v freeport",
@@ -11313,7 +11357,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "power 8 (3 bombers) v depot t3",
@@ -11389,7 +11435,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "power 5 v depot L1 full",
@@ -11455,7 +11503,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "power 6 v depot L1 full",
@@ -11527,7 +11577,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "power 8 v depot L1 full",
@@ -11609,7 +11661,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "Brood 5 v depot L1 full",
@@ -11675,7 +11729,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "Brood 8 v depot L1 full",
@@ -11756,7 +11812,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "escort v depot L1 full",
@@ -11802,7 +11860,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "destroyer v depot L1 full",
@@ -11848,7 +11908,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "carrier v depot L1 full",
@@ -11893,7 +11955,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "escort+escort v depot L1 full",
@@ -11943,7 +12007,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "destroyer+escort+escort v depot L1 full",
@@ -11997,7 +12063,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "power 7 v depot L2 full",
@@ -12090,7 +12158,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "power 9 v depot L2 full",
@@ -12193,7 +12263,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "power 12 v depot L2 full",
@@ -12311,7 +12383,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "Brood 7 v depot L2 full",
@@ -12404,7 +12478,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "Brood 12 v depot L2 full",
@@ -12521,7 +12597,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "escort v depot L2 full",
@@ -12583,7 +12661,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "destroyer v depot L2 full",
@@ -12644,7 +12724,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "carrier v depot L2 full",
@@ -12704,7 +12786,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "escort+escort v depot L2 full",
@@ -12770,7 +12854,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "destroyer+escort+escort v depot L2 full",
@@ -12840,7 +12926,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "power 10 v depot L3 full",
@@ -12964,7 +13052,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "power 12 v depot L3 full",
@@ -13098,7 +13188,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "power 15 v depot L3 full",
@@ -13247,7 +13339,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "Brood 10 v depot L3 full",
@@ -13371,7 +13465,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "Brood 15 v depot L3 full",
@@ -13519,7 +13615,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "escort v depot L3 full",
@@ -13596,7 +13694,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "destroyer v depot L3 full",
@@ -13671,7 +13771,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "carrier v depot L3 full",
@@ -13746,7 +13848,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "escort+escort v depot L3 full",
@@ -13828,7 +13932,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "destroyer+escort+escort v depot L3 full",
@@ -13914,7 +14020,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "power 13 v depot L4 full",
@@ -14069,7 +14177,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "power 15 v depot L4 full",
@@ -14234,7 +14344,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "power 18 v depot L4 full",
@@ -14414,7 +14526,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "Brood 13 v depot L4 full",
@@ -14568,7 +14682,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "Brood 18 v depot L4 full",
@@ -14746,7 +14862,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "escort v depot L4 full",
@@ -14838,7 +14956,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "destroyer v depot L4 full",
@@ -14928,7 +15048,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "carrier v depot L4 full",
@@ -15018,7 +15140,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "escort+escort v depot L4 full",
@@ -15116,7 +15240,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "destroyer+escort+escort v depot L4 full",
@@ -15218,7 +15344,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "power 3 v forward depot",
@@ -15268,7 +15396,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "power 4 v forward depot",
@@ -15324,7 +15454,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "power 6 v forward depot",
@@ -15390,7 +15522,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "escort v forward depot",
@@ -15430,7 +15564,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "destroyer v forward depot",
@@ -15470,7 +15606,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "power 16 v capital station bare",
@@ -15595,7 +15733,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "power 20 v capital station bare",
@@ -15740,7 +15880,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "power 24 v capital station bare",
@@ -15905,7 +16047,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "power 4 v Brood depot L1",
@@ -15966,7 +16110,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "power 6 v Brood depot L1",
@@ -16037,7 +16183,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "power 8 v Brood depot L1",
@@ -16118,7 +16266,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "escort v Brood depot L1",
@@ -16163,7 +16313,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "destroyer v Brood depot L1",
@@ -16209,7 +16361,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "carrier v Brood depot L1",
@@ -16254,7 +16408,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "escort+escort v Brood depot L1",
@@ -16303,7 +16459,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "power 4 v Brood depot L2",
@@ -16369,7 +16527,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "power 6 v Brood depot L2",
@@ -16445,7 +16605,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "power 8 v Brood depot L2",
@@ -16531,7 +16693,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "escort v Brood depot L2",
@@ -16582,7 +16746,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "destroyer v Brood depot L2",
@@ -16633,7 +16799,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "carrier v Brood depot L2",
@@ -16683,7 +16851,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "escort+escort v Brood depot L2",
@@ -16737,7 +16907,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "power 4 v Brood depot L3",
@@ -16808,7 +16980,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "power 6 v Brood depot L3",
@@ -16889,7 +17063,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "power 8 v Brood depot L3",
@@ -16980,7 +17156,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "escort v Brood depot L3",
@@ -17036,7 +17214,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "destroyer v Brood depot L3",
@@ -17091,7 +17271,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "carrier v Brood depot L3",
@@ -17146,7 +17328,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "escort+escort v Brood depot L3",
@@ -17205,7 +17389,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "Unbound 6 v depot L2 full",
@@ -17291,7 +17477,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "Brood 8 v capital station",
@@ -17376,7 +17564,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "Brood 12 v capital station",
@@ -17481,7 +17671,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "Brood 16 v capital station",
@@ -17606,7 +17798,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "Brood 20 v capital station",
@@ -17751,7 +17945,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "Brood 8 v capital station bare",
@@ -17836,7 +18032,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "Brood 12 v capital station bare",
@@ -17941,7 +18139,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "Brood 16 v capital station bare",
@@ -18066,7 +18266,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "Brood 20 v capital station bare",
@@ -18211,7 +18413,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "power 16 v capital station",
@@ -18336,7 +18540,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "power 20 v capital station",
@@ -18481,7 +18687,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "power 24 v capital station",
@@ -18646,7 +18854,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "power 12 v hive",
@@ -18756,7 +18966,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "power 20 v hive",
@@ -18886,7 +19098,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "power 28 v hive",
@@ -19056,7 +19270,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "power 10 v Brood depot L3",
@@ -19158,7 +19374,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "power 14 v Brood depot L3",
@@ -19279,7 +19497,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "power 18 v Brood depot L3",
@@ -19420,7 +19640,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "power 22 v Brood depot L3",
@@ -19581,7 +19803,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "power 10 v Brood depot L2",
@@ -19677,7 +19901,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "power 12 v Brood depot L2",
@@ -19783,7 +20009,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "halcyon 8 v depot L2 full",
@@ -19881,7 +20109,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "halcyon 10 v depot L2 full",
@@ -19989,7 +20219,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "halcyon 12 v depot L2 full",
@@ -20107,7 +20339,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "halcyon 16 v capital station",
@@ -20232,7 +20466,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "halcyon 20 v capital station",
@@ -20377,7 +20613,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "halcyon 24 v capital station",
@@ -20542,7 +20780,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "ostrova 8 v depot L2 full",
@@ -20640,7 +20880,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "ostrova 10 v depot L2 full",
@@ -20748,7 +20990,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "ostrova 12 v depot L2 full",
@@ -20866,7 +21110,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "ostrova 16 v capital station",
@@ -20991,7 +21237,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "ostrova 20 v capital station",
@@ -21136,7 +21384,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "ostrova 24 v capital station",
@@ -21301,7 +21551,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "power 6+escort v depot L3 full",
@@ -21409,7 +21661,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "power 6+destroyer v depot L3 full",
@@ -21517,7 +21771,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "power 6+carrier v depot L3 full",
@@ -21624,7 +21880,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "power 8+escort v depot L4 full",
@@ -21758,7 +22016,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "power 8+destroyer v depot L4 full",
@@ -21892,7 +22152,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "power 8+carrier v depot L4 full",
@@ -22023,7 +22285,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "power 6+escort v Brood depot L3",
@@ -22093,7 +22357,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "power 6+destroyer v Brood depot L3",
@@ -22164,7 +22430,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "power 12+escort v capital station",
@@ -22273,7 +22541,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "power 12+destroyer v capital station",
@@ -22382,7 +22652,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "power 12+carrier v capital station",
@@ -22491,7 +22763,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "power 16+destroyer v capital station",
@@ -22620,7 +22894,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "power 12+escort+escort v capital station",
@@ -22733,7 +23009,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "power 9 v Brood depot L3",
@@ -22815,7 +23093,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "Brood 8 v depot L2 full",
@@ -22913,7 +23193,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "Brood 12 v depot L2 full",
@@ -23030,7 +23312,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "Brood 16 v depot L2 full",
@@ -23167,7 +23451,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "Brood 8 v depot L3 full",
@@ -23280,7 +23566,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "Brood 12 v depot L3 full",
@@ -23413,7 +23701,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "Brood 16 v depot L3 full",
@@ -23565,7 +23855,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "Brood 8 v depot L4 full",
@@ -23693,7 +23985,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "Brood 12 v depot L4 full",
@@ -23842,7 +24136,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "Brood 16 v depot L4 full",
@@ -24012,7 +24308,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "Brood 6 v forward depot",
@@ -24077,7 +24375,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "Brood 10 v forward depot",
@@ -24162,7 +24462,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "power t4 8 v depot L3 full",
@@ -24276,7 +24578,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "power t4 10 v depot L3 full",
@@ -24400,7 +24704,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "power t4 12 v depot L3 full",
@@ -24534,7 +24840,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "power t4 12 v capital station",
@@ -24639,7 +24947,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "power t4 16 v capital station",
@@ -24764,7 +25074,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "Brood carrier v depot L1 full",
@@ -24809,7 +25121,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "Brood carrier v depot L2 full",
@@ -24869,7 +25183,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "Brood carrier v depot L3 full",
@@ -24944,7 +25260,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "Brood carrier v depot L4 full",
@@ -25034,7 +25352,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "Brood carrier v forward depot",
@@ -25073,7 +25393,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "Brood carrier v capital station",
@@ -25122,7 +25444,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "Brood escort v depot L1 full",
@@ -25168,7 +25492,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "Brood escort v depot L2 full",
@@ -25229,7 +25555,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "Brood escort v depot L3 full",
@@ -25305,7 +25633,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "Brood escort v depot L4 full",
@@ -25395,7 +25725,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "Brood escort v forward depot",
@@ -25435,7 +25767,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "Brood escort v capital station",
@@ -25484,7 +25818,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "power 8 (4 gunboats) v depot L2 full",
@@ -25582,7 +25918,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "power 10 (5 gunboats) v depot L3 full",
@@ -25706,7 +26044,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "power 8 (4 heavy+4 bomber) v depot L2 full",
@@ -25804,7 +26144,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "power 10 (5 heavy+5 bomber) v depot L3 full",
@@ -25928,7 +26270,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "power 16 (8 gunboats) v capital station",
@@ -26053,7 +26397,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "Unbound 4 v depot L1 full",
@@ -26114,7 +26460,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "Unbound 6 v depot L1 full",
@@ -26185,7 +26533,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "Unbound 8 v outpost L1",
@@ -26266,7 +26616,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "Unbound 8 v outpost L2",
@@ -26352,7 +26704,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "Unbound 8 v depot L1 full",
@@ -26433,7 +26787,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "power 8 fighters v outpost",
@@ -26514,7 +26870,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "power 4 (1 bomber) v outpost",
@@ -26575,7 +26933,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "power 6 (2 bombers) v outpost",
@@ -26636,7 +26996,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "power 8 (2 bombers) v outpost",
@@ -26717,7 +27079,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "Brood 2 v outpost",
@@ -26768,7 +27132,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "Brood 4 v outpost",
@@ -26829,7 +27195,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "Brood 8 v outpost",
@@ -26910,7 +27278,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "Brood carrier v outpost",
@@ -26955,7 +27325,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "escort v outpost",
@@ -27000,7 +27372,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "Unbound 3 v outpost",
@@ -27056,7 +27430,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "power 3 fighters v outpost L1",
@@ -27112,7 +27488,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "power 5 fighters v outpost L1",
@@ -27178,7 +27556,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "power 8 fighters v outpost L1",
@@ -27259,7 +27639,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "power 6 (3 bombers) v outpost L1",
@@ -27330,7 +27712,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "Brood 4 v outpost L1",
@@ -27391,7 +27775,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "Brood 8 v outpost L1",
@@ -27472,7 +27858,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "escort v outpost L1",
@@ -27517,7 +27905,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "destroyer v outpost L1",
@@ -27562,7 +27952,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "power 3 fighters v outpost L2",
@@ -27624,7 +28016,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "power 5 fighters v outpost L2",
@@ -27696,7 +28090,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "power 8 fighters v outpost L2",
@@ -27783,7 +28179,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "power 6 (3 bombers) v outpost L2",
@@ -27860,7 +28258,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "Brood 4 v outpost L2",
@@ -27927,7 +28327,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "Brood 8 v outpost L2",
@@ -28014,7 +28416,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "escort v outpost L2",
@@ -28064,7 +28468,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "destroyer v outpost L2",
@@ -28114,7 +28520,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "power 3 fighters v outpost L3",
@@ -28180,7 +28588,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "power 5 fighters v outpost L3",
@@ -28257,7 +28667,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "power 8 fighters v outpost L3",
@@ -28349,7 +28761,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "power 6 (3 bombers) v outpost L3",
@@ -28431,7 +28845,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "Brood 4 v outpost L3",
@@ -28503,7 +28919,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "Brood 8 v outpost L3",
@@ -28595,7 +29013,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "escort v outpost L3",
@@ -28650,7 +29070,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "destroyer v outpost L3",
@@ -28705,7 +29127,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "power 3 fighters v outpost L4",
@@ -28776,7 +29200,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "power 5 fighters v outpost L4",
@@ -28858,7 +29284,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "power 8 fighters v outpost L4",
@@ -28955,7 +29383,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "power 6 (3 bombers) v outpost L4",
@@ -29042,7 +29472,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "Brood 4 v outpost L4",
@@ -29118,7 +29550,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "Brood 8 v outpost L4",
@@ -29215,7 +29649,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "escort v outpost L4",
@@ -29275,7 +29711,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "destroyer v outpost L4",
@@ -29335,7 +29773,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "power 3 fighters v outpost L5",
@@ -29411,7 +29851,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "power 5 fighters v outpost L5",
@@ -29497,7 +29939,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "power 8 fighters v outpost L5",
@@ -29599,7 +30043,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "power 6 (3 bombers) v outpost L5",
@@ -29691,7 +30137,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "Brood 4 v outpost L5",
@@ -29772,7 +30220,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "Brood 8 v outpost L5",
@@ -29874,7 +30324,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "escort v outpost L5",
@@ -29939,7 +30391,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "destroyer v outpost L5",
@@ -30004,7 +30458,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "power 3 fighters v Brood outpost L1",
@@ -30060,7 +30516,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "power 5 fighters v Brood outpost L1",
@@ -30126,7 +30584,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "power 8 fighters v Brood outpost L1",
@@ -30207,7 +30667,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "power 6 (3 bombers) v Brood outpost L1",
@@ -30278,7 +30740,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "escort v Brood outpost L1",
@@ -30323,7 +30787,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "power 3 fighters v Brood outpost L2",
@@ -30385,7 +30851,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "power 5 fighters v Brood outpost L2",
@@ -30457,7 +30925,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "power 8 fighters v Brood outpost L2",
@@ -30544,7 +31014,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "power 6 (3 bombers) v Brood outpost L2",
@@ -30621,7 +31093,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "escort v Brood outpost L2",
@@ -30671,7 +31145,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "power 3 fighters v Brood outpost L3",
@@ -30737,7 +31213,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "power 5 fighters v Brood outpost L3",
@@ -30814,7 +31292,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "power 8 fighters v Brood outpost L3",
@@ -30905,7 +31385,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "power 6 (3 bombers) v Brood outpost L3",
@@ -30987,7 +31469,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "escort v Brood outpost L3",
@@ -31042,7 +31526,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "power 3 fighters v Brood outpost L4",
@@ -31113,7 +31599,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "power 5 fighters v Brood outpost L4",
@@ -31195,7 +31683,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "power 8 fighters v Brood outpost L4",
@@ -31292,7 +31782,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "power 6 (3 bombers) v Brood outpost L4",
@@ -31379,7 +31871,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "escort v Brood outpost L4",
@@ -31439,7 +31933,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "power 3 fighters v Brood outpost L5",
@@ -31515,7 +32011,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "power 5 fighters v Brood outpost L5",
@@ -31601,7 +32099,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "power 8 fighters v Brood outpost L5",
@@ -31703,7 +32203,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "power 6 (3 bombers) v Brood outpost L5",
@@ -31795,7 +32297,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "escort v Brood outpost L5",
@@ -31860,7 +32364,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "halcyon 4 v outpost L3",
@@ -31932,7 +32438,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "halcyon 6 v outpost L3",
@@ -32014,7 +32522,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "ostrova 4 v outpost L3",
@@ -32086,7 +32596,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "ostrova 6 v outpost L3",
@@ -32168,7 +32680,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "power 10 fighters v outpost L5",
@@ -32280,7 +32794,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "power 12 fighters v outpost L5",
@@ -32402,7 +32918,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "power 10 fighters v Brood outpost L4",
@@ -32509,7 +33027,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "power 12 fighters v Brood outpost L4",
@@ -32626,7 +33146,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "power 10 fighters v Brood outpost L5",
@@ -32738,7 +33260,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "power 12 fighters v Brood outpost L5",
@@ -32860,7 +33384,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "power 14 fighters v Brood outpost L5",
@@ -32992,7 +33518,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "Brood 6 v outpost L4",
@@ -33079,7 +33607,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "Brood 10 v outpost L4",
@@ -33186,7 +33716,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "Brood 6 v outpost L5",
@@ -33278,7 +33810,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "Brood 10 v outpost L5",
@@ -33390,7 +33924,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "destroyer v Brood outpost L1",
@@ -33435,7 +33971,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "destroyer v Brood outpost L2",
@@ -33485,7 +34023,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "destroyer v Brood outpost L3",
@@ -33540,7 +34080,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "destroyer v Brood outpost L4",
@@ -33600,7 +34142,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "destroyer v Brood outpost L5",
@@ -33665,7 +34209,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "carrier v outpost L1",
@@ -33710,7 +34256,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "carrier v outpost L2",
@@ -33760,7 +34308,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "carrier v outpost L3",
@@ -33815,7 +34365,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "carrier v outpost L4",
@@ -33875,7 +34427,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "carrier v outpost L5",
@@ -33940,7 +34494,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "carrier v Brood outpost L1",
@@ -33985,7 +34541,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "carrier v Brood outpost L2",
@@ -34035,7 +34593,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "carrier v Brood outpost L3",
@@ -34090,7 +34650,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "carrier v Brood outpost L4",
@@ -34150,7 +34712,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "carrier v Brood outpost L5",
@@ -34215,7 +34779,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "escort v hive",
@@ -34269,7 +34835,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "Brood carrier v outpost L1",
@@ -34314,7 +34882,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "Brood carrier v outpost L2",
@@ -34364,7 +34934,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "Brood carrier v outpost L3",
@@ -34419,7 +34991,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "Brood carrier v outpost L4",
@@ -34479,7 +35053,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "Brood carrier v outpost L5",
@@ -34544,7 +35120,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "Brood escort v outpost L1",
@@ -34589,7 +35167,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "Brood escort v outpost L2",
@@ -34639,7 +35219,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "Brood escort v outpost L3",
@@ -34694,7 +35276,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "Brood escort v outpost L4",
@@ -34754,7 +35338,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "Brood escort v outpost L5",
@@ -34819,7 +35405,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "Brood escort v freeport",
@@ -34853,7 +35441,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "power 6 heavy v outpost L3",
@@ -34935,7 +35525,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "Unbound 4 v outpost L1",
@@ -34996,7 +35588,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "Unbound 4 v outpost L2",
@@ -35062,7 +35656,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "Unbound 6 v outpost L1",
@@ -35133,7 +35729,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   },
   {
    "name": "Unbound 6 v outpost L2",
@@ -35209,7 +35807,9 @@
    "garLeft_lost": null,
    "capHull_won": null,
    "capHull_lost": null,
-   "sortie": null
+   "sortie": null,
+   "doc": null,
+   "ace": null
   }
  ],
  "danger": [

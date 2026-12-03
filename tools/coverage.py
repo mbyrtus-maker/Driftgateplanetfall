@@ -30,12 +30,16 @@ m=re.search(r'const LS=(\{.*?\});\n',src);LS=json.loads(m.group(1)) if m else {'
 PS=[k+str(l) for k,t in (('depot',4),('bdepot',3)) for l in range(1,t+1)]+['fwd','core','hive']
 PO=['outpost%d'%l for l in range(1,6)]+['boutpost%d'%l for l in range(1,6)]
 BS=['depot%d'%l for l in range(1,5)]+['fwd','core','free'];BO=['outpost%d'%l for l in range(1,6)]
-REQ=[('pow',sig,k) for sig in ('','E','EE','D','DE','DEE') for k in PS+PO]+[('pow','S',k) for k in PS]+\
+# powers and Unbound: one table per doctrine (B bold, N standard, C cautious), and ace-led (*) for assaults; sorties have no ace
+UK=['outpost%d'%l for l in range(1,6)]+['depot%d'%l for l in range(1,5)]+['fwd']
+REQ=[('pow:'+d+a,sig,k) for d in 'BNC' for a in ('','*') for sig in ('','E','EE','D','DE','DEE') for k in PS+PO]+[('pow:'+d,'S',k) for d in 'BNC' for k in PS]+\
     [('brood',sig,k) for sig in ('','E','EE') for k in BS+BO]+[('brood','S',k) for k in BS]+\
-    [('pirate','',k) for k in ['outpost%d'%l for l in range(1,6)]+['depot%d'%l for l in range(1,5)]+['fwd']]
+    [('pirate:'+d+a,'',k) for d in 'BNC' for a in ('','*') for k in UK]
+need(LS.get('ace'),'an ace\'s live value (ace dogfights)')
 for g,sig,k in REQ:
   P=LS['T'].get(k,{}).get(g,{}).get(sig)
-  what='%s%s against %s'%({'pow':'powers','brood':'Brood','pirate':'Unbound'}[g],(' with '+('a carrier sortie' if sig=='S' else 'capitals '+sig)) if sig else ' fighters',k)
+  gg=g.split(':')[0];dd=g.split(':')[1] if ':' in g else '';tag=({'B':' (bold)','N':'','C':' (cautious)'}.get(dd.rstrip('*'),'')+(' ace-led' if dd.endswith('*') else ''))
+  what='%s%s%s against %s'%({'pow':'powers','brood':'Brood','pirate':'Unbound'}[gg],tag,(' with '+('a carrier sortie' if sig=='S' else 'capitals '+sig)) if sig else ' fighters',k)
   need(P,'station table: '+what)
   if P:
     W=[p[1] for p in P]

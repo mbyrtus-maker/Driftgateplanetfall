@@ -21,9 +21,9 @@ function battShot(e,from,T){const lp=T.type==='ship'?leadPoint({x:from.x,y:from.
   if(!MUTE){fxSpark(from,'#ffe2b0',4);const v=vAt(e);if(v>.05)SFX.kinetic(Math.min(1,v*1.2))}}
 function battTick(e,dt){const t=e.tok,n=BATT.n[t&&t.cls];if(!n||jamDark(e))return;const C=t&&fOwn(t)?fctl(t):null;if(C&&C.lanceMode==='hold')return;
   if(!e.batt||e.batt.length!==n)e.batt=Array.from({length:n},(_,i)=>({cd:BATT.cd*i/n+rnd(.3)}));
-  for(let i=0;i<n;i++){const b=e.batt[i];b.cd-=dt;if(b.cd>0)continue;const T=battTarget(e,BATT.range);if(!T){b.cd=.5;continue}
+  for(let i=0;i<n;i++){const b=e.batt[i];b.cd-=dt;if(b.cd>0)continue;const st=battState(t,i);if(!st){b.cd=1;continue}const T=battTarget(e,BATT.range);if(!T){b.cd=.5;continue}
     const tp=e.turrets&&e.turrets.length?e.turrets[i%e.turrets.length]:null;let from=e;if(tp&&tp.p){qRot(e.q,0,0,1,_f);qRot(e.q,1,0,0,_r);qRot(e.q,0,1,0,_u);const r=e.st.radius,p=tp.p;from={x:e.x+(_r.x*p[0]+_u.x*p[1]+_f.x*p[2])*r,y:e.y+(_r.y*p[0]+_u.y*p[1]+_f.y*p[2])*r,z:e.z+(_r.z*p[0]+_u.z*p[1]+_f.z*p[2])*r}}
-    battShot(e,from,T);b.cd=BATT.cd}}
+    battShot(e,from,T);b.cd=BATT.cd/st}}
 {const o=frigateThink;frigateThink=function(e,dt){const r=o.apply(this,arguments);try{if(!NET.cl&&e.alive&&e.role==='frigate'&&e.tok&&S.frigates.includes(e.tok)&&!e.tok.dummy)battTick(e,dt)}catch(err){if(!battTick.err++)console.error(err)}return r}}
 battTick.err=0;
 // the corvette's Weapons Bay: a main battery
@@ -32,3 +32,36 @@ CVM.opt.weapons.push(['mbc','Main battery']);
   const T=battTarget(e,BATT.range);if(!T){G.cd=.5;return}battShot(e,S0,T);G.cd=BATT.cd}}
 // the bridge console names the destroyer's gun
 {const o=renderConsole;renderConsole=function(full){const r=o.apply(this,arguments);try{const B=W&&W.bridge,t=B&&B.f&&B.f.tok;if(B&&B.panel==='wpn'&&isDst(t)){const h=[...$('fcBody').querySelectorAll('.h3')].find(x=>x.textContent==='Main gun');if(h)h.textContent='Annihilator'}}catch(e){}return r}}
+// ---- stations' main batteries (user, 2 Dec 2026: "Depots and stations can build weapons platforms, they should include main
+// batteries as well"): one per Defence platform level on a depot, capital station or player base (up to three), two on a
+// player station with its Defence platform. The same gun as a ship's (300 a hit, 7 s, 2.6 km, firing in turn), at hostile
+// capital ships only; silent while the station is offline, or while its works are starved (as its platform turrets are).
+function stBattN(SE){const R=SE&&SE.rec;if(!R||SE.fac==='brood'||SE.kind==='hive')return 0;let n=0;try{n=(devOf(R).def||0)}catch(e){}if(typeof hasB==='function'&&hasB(R,'defence'))n=Math.max(n,2);return Math.min(3,n)}
+function stBattTick(dt){const SE=W.stationEnt;if(!SE||SE.offline)return;const n=stBattN(SE);if(!n){SE.batt=null;return}
+  if(SE.rec&&typeof starving==='function'&&starving(SE.rec))return;
+  if(!SE.batt||SE.batt.length!==n)SE.batt=Array.from({length:n},(_,i)=>({cd:BATT.cd*i/n+rnd(.3)}));
+  for(let i=0;i<n;i++){const b=SE.batt[i];b.cd-=dt;if(b.cd>0)continue;const sst=battState(SE.rec,i);if(!sst){b.cd=1;continue}let T=null,bd=BATT.range;for(const o of W.ents)if(o.role==='frigate'&&o.alive&&hostE(SE.fac,o)){const d=d3(o,SE);if(d<bd){bd=d;T=o}}
+    if(!T){b.cd=.5;continue}const M=typeof stBattMounts==='function'?stBattMounts(SE):null;battShot(SE,M&&M[i]?M[i]:SE,T);b.cd=BATT.cd/sst}}
+{const o=worldUpdate;worldUpdate=function(dt){const r=o.apply(this,arguments);try{if(!NET.cl&&W)stBattTick(dt||1/30)}catch(err){if(!stBattTick.err++)console.error(err)}return r}}
+stBattTick.err=0;
+// ---- main batteries as sub-targets (user, 2 Dec 2026: "These should also be a subtarget type for fighters and small craft"):
+// each battery its own target once the shield is down, like a point-defence turret (900 on a ship, 1,200 on a station); below
+// half it fires at half rate, at zero it is silent until repaired. Destroyers join the sub-target system for it (point defence,
+// engines, shield generator and batteries; they have no launch bay; the Brood Gullet has no shield generator).
+SUBT.cap.batt=900;SUBT.st.batt=1200;SUBT.nm.batt='Main battery';SUBT.bnm.batt='Spine cannon';SUBT.hit.batt=1.1;
+function stBattNRec(R){if(!R||R.owner==='brood'||R.kind==='hive')return 0;let n=0;try{n=devOf(R).def||0}catch(e){}if(typeof hasB==='function'&&hasB(R,'defence'))n=Math.max(n,2);return Math.min(3,n)}
+function battN(rec){return!rec?0:subCapOf(rec)?(BATT.n[rec.cls]||0):stBattNRec(rec)}
+function battState(rec,i){if(!rec||!rec.sub||!rec.sub.batt)return 1;const v=Array.isArray(rec.sub.batt)?rec.sub.batt[i]:rec.sub.batt;if(v===undefined)return 1;const mx=subMax(rec,'batt');return v<=0?0:v<mx*.5?.5:1}
+{const o=subIsCap;subIsCap=function(t){return o.apply(this,arguments)||(!!t&&isDst(t)&&!t.dummy)}}
+{const o=subKeys;subKeys=function(rec){let K=o.apply(this,arguments);if(subCapOf(rec)&&isDst(rec))K=rec.side==='brood'?['pd','eng']:['pd','eng','shd'];if(battN(rec)>0&&!K.includes('batt'))K=[...K,'batt'];return K}}
+function battArr(rec){if(rec.sub&&battN(rec)>0&&!Array.isArray(rec.sub.batt)){const mx=subMax(rec,'batt'),v=rec.sub.batt;rec.sub.batt=Array.from({length:battN(rec)},()=>v===undefined?mx:v)}}
+{const o=subInit;subInit=function(rec){const r=o.apply(this,arguments);battArr(rec);return r}}
+{const o=subDamage;subDamage=function(E,s){const rec=subRecOf(E);if(rec&&s&&s.k==='batt'){subInit(rec);battArr(rec)}return o.apply(this,arguments)}}
+{const o=subName;subName=function(rec,k,i){if(k==='batt'){const br=subCapOf(rec)?rec.side==='brood':rec.owner==='brood';return`${(br?SUBT.bnm:SUBT.nm).batt} ${(i||0)+1}`}return o.apply(this,arguments)}}
+// where each battery sits on the model (the design's mounts when it gives them, else the ship's turret positions)
+{const o=subLocal;subLocal=function(E){const a=o.apply(this,arguments);try{const rec=subRecOf(E),n=battN(rec);if(n&&!a.some(s=>s.k==='batt')){
+    const L=E.type==='station'?(typeof stBattMountsLocal==='function'?stBattMountsLocal(E):null):(typeof battMountsLocal==='function'?battMountsLocal(E):null);
+    for(let i=0;i<n;i++){let p=L&&L[i];if(!p){if(E.type==='station'){const T=(E.turrets||[]).filter(t=>t.mod);p=T.length?T[i%T.length].p.slice():[0,0,0]}else{const tu=E.turrets&&E.turrets[i%Math.max(1,E.turrets.length)];p=tu&&tu.p?tu.p.map(x=>x*E.st.radius):[0,0,0]}}
+      a.push({k:'batt',i,p,r:Math.max(14,(E.st&&E.st.radius||100)*.15)*SUBT.hit.batt})}}}catch(e){}return a}}
+// the panel counts batteries like turrets
+{const o=subPanel;subPanel=function(T){let h=o.apply(this,arguments);try{const rec=subRecOf(T),n=battN(rec);if(n&&h){let up=0;for(let i=0;i<n;i++)if(battState(rec,i)>0)up++;const nm=subName(rec,'batt',0).replace(/ 1$/,'');const re=new RegExp(nm.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+' (out|\\d+%)');h=h.replace(re,`${nm}s ${up}/${n}`)}}catch(e){}return h}}

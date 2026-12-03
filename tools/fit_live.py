@@ -98,6 +98,7 @@ DEF_LF={'b0':3.2,'g':.3,'a':.7,'c':.2,'ll':.95,'q':{'striker':1,'interceptor':.4
   'st':{'outpost':[0,4,5,6,7,8],'depot':[0,4,6,8,10],'fwd':3,'core':16,'hive':16,'free':8},'cap':{'escort':20,'carrier':16,'frigate':20,'brood':16},
   'duel':{},'hit':{},'gun':{},'wing':{},'vs':{},'bc':1,'stc':{},'ch':{},'cat':{'k':.5,'m':1,'bulker':1,'freighter':1,'side':{}},'dz':{'scout':{},'scout2':{},'build':{},'ind':{}}}
 def fit_fighters(D,LF):
+  D=dict(D,fights=[r for r in D['fights'] if not any(u.get('ace') for u in r['A']+r['B'])])   # ace dogfights: an ace's value is read off them directly (build_siege_table.js)
   rows=D['fights']+[c for c in D['caps'] if not any('cap' in u for u in c['A']+c['B']) and not c['merA']]
   sides=['halcyon','varkesh','ostrova','brood','pirate'];cl=['interceptor','heavy','gunboat','bomber'];ti=[1,3,4,5]
   def put(x):
@@ -120,7 +121,7 @@ def fit_fighters(D,LF):
     if best is None or r.fun<best.fun:best=r
   L=put(best.x);print('fighters: objective %.1f over %d rows'%(best.fun,len(rows)));return L
 def fit_pairs(D,LF):
-  rows=[r for r in D['fights'] if len({u['side'] for u in r['A']})==1 and len({u['side'] for u in r['B']})==1 and r['A'][0]['side']!='plain' and r['B'][0]['side']!='plain' and r['A'][0]['side']!=r['B'][0]['side']]
+  rows=[r for r in D['fights'] if not any(u.get('ace') for u in r['A']+r['B']) and len({u['side'] for u in r['A']})==1 and len({u['side'] for u in r['B']})==1 and r['A'][0]['side']!='plain' and r['B'][0]['side']!='plain' and r['A'][0]['side']!=r['B'][0]['side']]
   pairs=sorted({tuple(sorted((r['A'][0]['side'],r['B'][0]['side']))) for r in rows})
   if not pairs:return LF
   def put(x):
@@ -341,13 +342,15 @@ def assemble2(d):
   J=lambda f:json.load(open(os.path.join(os.path.dirname(DATA),'calib_jobs',f)))
   def load(p):
     p=os.path.join(d,p);return json.load(open(p)) if os.path.exists(p) else []
-  for jf,of in [('full_f.json','f_out.json'),('gap3_f.json','f3_out.json')]:
+  for jf,of in [('full_f.json','f_out.json'),('gap3_f.json','f3_out.json'),('night_f.json','f5_out.json')]:
     JJ={j[0]:j for j in J(jf)}
     for r in load(of):
       j=JJ[r['name']];o=j[7] if len(j)>7 else {}
       A=[unit_f(j[1],c,j[3],o.get('plainA','')) for c in j[2]];B=[unit_f(j[4],c,j[6],o.get('plainB','')) for c in j[5]]
+      if o.get('aceA') and A:A[0]=dict(A[0],ace=1,tier=4)
       out['fights'].append({'name':r['name'],'A':A,'B':B,'n':r['n'],'pA':r['live_pA'],'lossA':r['lossA'],'lossB':r['lossB'],'secs':r['secs'],'build':r.get('build')})
-  for jf,of,sfx in [('full_c.json','c_out.json',''),('subab.json','subab_out.json',' (A/B run)'),('gap2_c.json','c2_out.json',''),('gap3_c.json','c3_out.json','')]:
+  CP=[('night_c.json','c5_out.json',''),('subab.json','subab_out.json',' (A/B run)')] if load('c5_out.json') else [('full_c.json','c_out.json',''),('subab.json','subab_out.json',' (A/B run)'),('gap2_c.json','c2_out.json',''),('gap3_c.json','c3_out.json','')]
+  for jf,of,sfx in CP:
     JJ={j[0]:j for j in J(jf)}
     for r in load(of):
       j=JJ[r['name']];A,ma=parse_cap_units(j[1],j[2]);B,mb=parse_cap_units(j[3],j[4])
@@ -357,16 +360,19 @@ def assemble2(d):
   redo={r['name'] for r in load('r_out.json')}
   # all2_s (2 Dec 2026, evening): every siege job again, with losses by outcome, capital groups and carrier sorties; when its
   # output is there it is the only siege source
-  SG=[('all2_s.json','s4_out.json')] if load('s4_out.json') else [('full_s.json','s_out.json'),('gap2_s.json','s2_out.json'),('gap3_s.json','s3_out.json'),('redo_s.json','r_out.json')]
+  SG=[('night_s.json','s5_out.json')] if load('s5_out.json') else [('all2_s.json','s4_out.json')] if load('s4_out.json') else [('full_s.json','s_out.json'),('gap2_s.json','s2_out.json'),('gap3_s.json','s3_out.json'),('redo_s.json','r_out.json')]
   for jf,of in SG:
     JJ={j[0]:j for j in J(jf)}
     for r in load(of):
-      if of not in ('r_out.json','s4_out.json') and r['name'] in redo:continue
+      if of not in ('r_out.json','s4_out.json','s5_out.json') and r['name'] in redo:continue
       j=JJ[r['name']];att,kind,dfn,cls,tier=j[1:6];A=[]
       for c in cls:
         if c in ('escort','carrier','destroyer'):A.append({'cap':'frigate' if c=='destroyer' else c,'side':att})
         else:A.append({'side':att,'cls':c,'tier':tier})
-      out['sieges'].append({'name':r['name'],'A':A,'kind':kind,'lvl':r.get('lvl'),'gar':r.get('gar',0),**({'D':bd([u for u in r['D'] if 'cap' not in u])} if r.get('D') else {}),**{k:r.get(k) for k in ['live_win','live_alive','secs','n','sHull','capHull','wingLeft','n_won','alive_won','alive_lost','garLeft_won','garLeft_lost','capHull_won','capHull_lost']},'sortie':((j[6] if len(j)>6 else None) or {}).get('sortie')})
+      if ((j[6] if len(j)>6 else None) or {}).get('ace'):
+        for u in A:
+          if 'cap' not in u:u.update(ace=1,tier=4);break
+      out['sieges'].append({'name':r['name'],'A':A,'kind':kind,'lvl':r.get('lvl'),'gar':r.get('gar',0),**({'D':bd([u for u in r['D'] if 'cap' not in u])} if r.get('D') else {}),**{k:r.get(k) for k in ['live_win','live_alive','secs','n','sHull','capHull','wingLeft','n_won','alive_won','alive_lost','garLeft_won','garLeft_lost','capHull_won','capHull_lost']},'sortie':((j[6] if len(j)>6 else None) or {}).get('sortie'),'doc':((j[6] if len(j)>6 else None) or {}).get('doc'),'ace':((j[6] if len(j)>6 else None) or {}).get('ace')})
   for r in load('d_out.json'):out['danger'].append(r)
   json.dump(out,open(DATA,'w'),indent=1);print('assembled',{k:len(v) for k,v in out.items() if isinstance(v,list)})
 if __name__=='__main__':
