@@ -7,7 +7,7 @@
 // Exchange decks on pylons over the rooftops.
 // The rule: open-air business keeps its open pads and indoor business moves into towers. The Spaceport and the Market deck
 // stay as they are at every colony, and so do rigs, the hidden market and landing on open ground. In a City and a Metropolis
-// the Shipyard and the Exchange each become a tall tower in the midtown with a hangar bay partway up its face: the same
+// the Shipyard and the Exchange each become a tall tower in the midtown with a hangar bay high on its face: the same
 // collar, glowing field and lit hangar as the bays in space (16zzzzzzzzzzzzzzzzz_bays.js), in the colony owner's own style.
 // An Outpost and a Town have no tower: they keep pads only.
 //  - the tower is built in the owner's style: Halcyon a pale round tower with teal light, Varkesh a dark buttressed keep
@@ -27,7 +27,12 @@
 //    down at the end of the lane and stands off the mouth: "Arrived at the bay. Press E to dock."
 // Graphics and docking position only: who may land, the speed limit, what each pad offers, prices and messages between
 // games are the colony pads' own (coDock, coDockNow, dockCtx are called as they were).
-const LBY={hw:36,hh:17,d:110,hz:12,zb:7,min:104,max:136,seek:1400,clear:560,lane:100,capM:70,mark:2600,off:60,
+// (3 Dec 2026, the user: "move the bays in towers up higher on the tower") the bay stood halfway up its tower; it stands
+// LBY.up of the way up now (about two thirds), under the crown. Everything that goes by the mouth reads the one height
+// (T.by): the pad's point, the way in and out, the autopilot's stand, the ledge and booms, the solid housing, the lane kept
+// low in front. Each tower keeps its design; what stood where the bay now is steps aside: the Halcyon upper light ring and
+// the Ostrova halos ride just above and below the portal, the port tower's banner and the elevator's mark hang under the ledge.
+const LBY={up:.66,hw:36,hh:17,d:110,hz:12,zb:7,min:104,max:136,seek:1400,clear:560,lane:100,capM:70,mark:2600,off:60,
   at:[0,0,.34,.27],H:[0,0,[0,0,300,0],[0,0,400,500]],n:{yard:'Shipyard bay',exch:'Exchange bay'}};
 const LBY_N=[[1,0],[0,1],[-1,0],[0,-1]],LBY_M={};
 const _lbw={x:0,y:0,z:0,nx:0,ny:0,nz:1,ux:0,uy:1,uz:0,q:q0(),b:null},_lbI={x:0,y:0,z:0},_lbq={x:0,y:0,z:0,w:1},_lbq2={x:0,y:0,z:0,w:1},_lbTn=new Float32Array(3),_lbEm=new Float32Array(3);
@@ -49,7 +54,7 @@ function lbFacePen(c,L,T,fi,out){const K=L.cfg,sid=c.sid,n=LBY_N[fi],lim=T.g+T.b
   for(const A of K.arcs)if(lbInLane(T,A.x,A.z,n,A.w*.6))pen+=5000;if(lbInLane(T,c.x,c.z,n,150))pen+=5000;if(lbInLane(T,K.pad.x,K.pad.z,n,160))pen+=2000;for(const o of out)if(lbInLane(T,o.x,o.z,n,o.s))pen+=5000;
   return pen-120*((T.x-c.x)*n[0]+(T.z-c.z)*n[1])/(hyp(T.x-c.x,T.z-c.z)||1)}
 function lbPlan(c,L){const K=L.cfg,st=c.stage,out=[];if(st<2||!MDL.ready)return out;const sid=c.sid,gas=K.gas,pad=K.pad;
-  for(let i=2;i<=st;i++){const a=K.pa+i*TAU/(st+1),dd=K.R*LBY.at[i],tx=c.x+Math.cos(a)*dd,tz=c.z+Math.sin(a)*dd,H=LBY.H[st][i],by=clamp(H*.5,140,250);let best=null;
+  for(let i=2;i<=st;i++){const a=K.pa+i*TAU/(st+1),dd=K.R*LBY.at[i],tx=c.x+Math.cos(a)*dd,tz=c.z+Math.sin(a)*dd,H=LBY.H[st][i],by=clamp(H*LBY.up,150,H-110);let best=null;
     for(const b of L.B){const dq=hyp(b.x-tx,b.z-tz),s=Math.min(b.w,b.d,LBY.max);if(dq>LBY.seek||s<LBY.min)continue;if(b.zn==='agri'||b.zn==='port'||b.zn==='out')continue;
       if(hyp(b.x-pad.x,b.z-pad.z)<1200||Math.abs(b.x)>PF.EDGE-900||Math.abs(b.z)>PF.EDGE-900)continue;if(out.some(T=>hyp(T.x-b.x,T.z-b.z)<900))continue;
       const f=coFoot(sid,b.x,b.z,s,s),steep=gas?0:f.hi-f.mn;if(steep>60)continue;const wet=!gas&&coSea(sid)&&f.hi<=4.01;
@@ -101,7 +106,7 @@ const LBY_ART={
   halcyon(g,q,T,C){const a=T.s/2,H=T.H,by=T.by,hw=LBY.hw,hh=LBY.hh,zf=a+LBY.hz,PL=[.86,.88,.9],P2=[.7,.74,.78],TL=[.45,.95,.9],GL=[.42,.62,.72],WC=[.74,.9,1];
     lbCyl(g,0,0,a*1.18,a*1.04,T.lo-T.g,16,16,P2,0,true);lbCyl(g,0,0,a*.92,a*.78,16,H*.86,16,PL);
     for(let k=1;k<=9;k++){const u=k/10,yy=16+(H*.86-16)*u,r=a*(.92-.14*u)+.9;if(Math.abs(yy-by)<hh+30)continue;lbCyl(q,0,0,r,r-.1,yy-4,yy+4,16,k%3?WC:TL,.85)}
-    for(const u of[.3,.74]){const yy=H*u,r=a*(.92-.14*(yy-16)/(H*.86-16))+2.4;lbCyl(g,0,0,r,r,yy-3,yy+3,16,C.fc,.45,true)}
+    for(const u of[.3,.74]){const yy=u>.5?Math.max(H*u,by+hh+26):H*u,r=a*(.92-.14*(yy-16)/(H*.86-16))+2.4;lbCyl(g,0,0,r,r,yy-3,yy+3,16,C.fc,.45,true)}
     lbCyl(g,0,0,a*.78,a*1.04,H*.86,H*.9,16,P2);lbCyl(g,0,0,a*1.04,a*1.04,H*.9,H*.935,16,GL,.2);lbCyl(q,0,0,a*1.04+.8,a*1.04+.8,H*.906,H*.929,16,WC,.9);
     g.set(0,H*.935,0,null,a*1.02,H*.075,a*1.02).sphere(1,6,16,GL,.22);g.T=null;lbCyl(g,0,0,3,.7,H*1.0,H*1.12,6,P2);lbBox(g,0,H*1.12+2.5,0,5,5,5,[1,.2,.15],1);
     // the blister the bay sits in: a block with round ends, teal trim above and below
@@ -124,7 +129,7 @@ const LBY_ART={
   // Ostrova: a faceted spire that ends in a crystal, a halo ring round it, two crystal pylons, lancet windows
   ostrova(g,q,T,C){const a=T.s/2,H=T.H,by=T.by,hw=LBY.hw,hh=LBY.hh,zf=a+LBY.hz,ST=[.6,.58,.66],S2=[.44,.42,.52],CR=[.62,.56,.98],VL=[.78,.68,1];
     lbCyl(g,0,0,a*1.2,a*1.02,T.lo-T.g,18,6,S2,0,true);lbCyl(g,0,0,a*.96,a*.6,18,H*.7,6,ST);lbCyl(g,0,0,a*.6,.6,H*.7,H*1.1,6,CR,.3);lbBox(g,0,H*1.1+2,0,4,4,4,[1,.2,.15],1);
-    lbCyl(g,0,0,a*.64,a*.64,H*.7-4,H*.7+2,6,C.fc,.5,true);g.set(0,H*.8,0,null,1,1,1).torus(a*1.25,2.4,36,5,VL,.95);g.T=null;g.set(0,H*.6,0,null,1,1,1).torus(a*1.05,1.4,36,4,VL,.9);g.T=null;
+    lbCyl(g,0,0,a*.64,a*.64,H*.7-4,H*.7+2,6,C.fc,.5,true);g.set(0,Math.max(H*.8,by+hh+58),0,null,1,1,1).torus(a*1.25,2.4,36,5,VL,.95);g.T=null;g.set(0,Math.min(H*.6,by-hh-34),0,null,1,1,1).torus(a*1.05,1.4,36,4,VL,.9);g.T=null;
     for(const s of[-1,1]){lbCyl(g,s*a*1.55,0,10,.4,T.lo-T.g+10,H*.52,5,CR,.3);lbCyl(g,s*a*1.55,0,15,12,T.lo-T.g,14,6,S2,0,true)}
     // lancets on the six faces
     for(let fc=0;fc<6;fc++){const t=Math.PI/2+fc*Math.PI/3,qy=qAxis(0,1,0,-fc*Math.PI/3,q0());for(const k of[-1,1]){const y0=34,y1=H*.62,ym=(y0+y1)/2;if(fc===0)continue;
@@ -139,7 +144,7 @@ const LBY_ART={
     const nb=Math.round(H/42);for(let k=1;k<=nb;k++){const yy=20+(H*.88-20)*k/nb;lbBox(g,0,yy,0,w*.95,3.4,w*.95,DK);const ym=yy-(H*.88-20)/nb*.5;if(Math.abs(ym-by)<hh+26)continue;lbBox(q,0,ym,0,w*.9+1.2,7,w*.9+1.2,k%3?WW:WC,.55+.3*((k*7)%3)/3)}
     lbBox(g,0,H*.905,0,w*.7,H*.05,w*.7,W2);lbBox(g,-w*.2,H*.93+H*.06,-w*.1,6,H*.12,6,DK);lbBox(g,-w*.2+w*.3,H*1.03,-w*.1,w*.95,3.5,4,AM,.15);lbBox(g,-w*.2-w*.12,H*1.03-4,-w*.1,12,8,8,DK);lbMast(g,-w*.2,-w*.1,H*1.05,16);
     for(const s of[-1,1])lbCyl(g,s*w*.2,w*.18,9,9,H*.93,H*.93+16,10,[.8,.8,.77],0,true);
-    lbBox(g,0,by+hh+16+H*.13,a*.9+.6,hw*.8,H*.24,1,C.fc,.4);
+    lbBox(g,0,by-hh-34-H*.12,a*.9+.6,hw*.8,H*.24,1,C.fc,.4);
     lbHouse(g,T,20,16,MT);lbBox(g,0,by+hh+22,zf+16,7,6,44,DK);lbBox(g,0,by+hh+17,zf+34,3,4,3,AM,1);
     for(const s of[-1,1]){lbBox(g,s*(a*.9+14),by-hh-4,0,28,3,w*.5,DK);const cc=[[.75,.3,.22],[.25,.45,.7],[.8,.7,.25]];for(let k=0;k<3;k++)lbBox(g,s*(a*.9+14),by-hh+2.5+(k===2?7:0),(k===2?-.5:k-.5)*18,11,7,15,cc[(k+(s>0?1:0))%3])}
     lbFit(g,T,{deck:DK,rail:MT,lamp:[.95,.95,.88]})},
@@ -152,7 +157,7 @@ const LBY_ART={
     lbBox(q,0,H*.85,0,w*1.24+1.2,5,w*.78+1.2,WW,.7);for(let k=0;k<5;k++){const yy=30+k*(H*.72-30)/5;if(Math.abs(yy-by)<hh+30)continue;lbBox(q,0,yy,a*.25,w*.62+1.2,4,w*.74+1.2,WW,.6)}
     // the wind wheel on the ridge
     lbBox(g,w*.4,H*.98+12,0,2,24,2,TM);for(let k=0;k<6;k++)lbBox(g,w*.4,H*.98+24,1.6,2.4,22,.6,[.82,.8,.74],0,qAxis(0,0,1,k*Math.PI/6,q0()));lbMast(g,-w*.4,0,H*.98,14);
-    lbBox(g,0,H*.62,a*.25+w*.37+.6,w*.3,5,1,C.fc,.4);
+    lbBox(g,0,Math.min(H*.62,by-hh-36),a*.25+w*.37+.6,w*.3,5,1,C.fc,.4);
     lbHouse(g,T,18,14,TM);{const x=hw+24,y1=by+hh+22,y0=y1-9,z0=zf,z1=zf+22;g.T=null;g.quad([-x,y1,z0],[x,y1,z0],[x,y0,z1],[-x,y0,z1],RF,0,[0,y0-20,z0]);g.quad([-x,y1-.8,z0],[x,y1-.8,z0],[x,y0-.8,z1],[-x,y0-.8,z1],TM,0,[0,y1+20,z1])}
     for(const s of[-1,1])lbBox(g,s*(hw+12),by+hh+4,zf+1.5,3,4,3,WW,1);lbFit(g,T,{deck:TM,rail:[.5,.42,.34],lamp:[1,.86,.6]})},
   // the Unbound: tiers of patched scrap stacked askew, scaffold poles, a wrecked hull through the top, string lights
