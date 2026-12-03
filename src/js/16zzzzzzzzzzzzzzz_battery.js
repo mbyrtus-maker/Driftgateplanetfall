@@ -105,3 +105,10 @@ function capDmgScale(e,fn,args){const n0=W.shots.length,m0=W.missiles?W.missiles
 // the Annihilator's charge no longer drops the destroyer's shield: whatever the gun does, the shield is left as it was (it regenerates
 // and takes hits as usual). The Brood Gullet has no shield either way.
 {const o=mgTick;mgTick=function(e){const sh=e.shield,br=e.side==='brood';const r=o.apply(this,arguments);if(!br&&e.tok&&isDst(e.tok))e.shield=sh;return r}}
+// (3 Dec 2026, user: "Corvette main battery module limit 1") one main battery per corvette: a second Weapons Bay can't take it,
+// and on an older fit with two only the first counts (the other falls back to the bay's default gun)
+{const o=cvOpt;cvOpt=function(x,i,k){const v=o.apply(this,arguments);if(v!=='mbc'||k!=='weapons')return v;let F=null;try{F=cvFit(x&&x.cvm)}catch(e){}
+  if(F)for(let j=0;j<i;j++)if(F[j]==='weapons'&&o.call(this,x,j,'weapons')==='mbc')return CVM.opt.weapons[0][0];return v}}
+{const o=dockAction;dockAction=function(act,arg){if(act==='cvopt'&&S&&S.player){const P=S.player,[a,v]=String(arg).split(':'),i=+a;
+  if(v==='mbc'){let F=null;try{F=cvFit(P.cvm)}catch(e){}if(F&&F.some((k,j)=>j!==i&&k==='weapons'&&cvOpt(P,j,'weapons')==='mbc')){dockErr='One main battery per corvette: another Weapons Bay already carries it.';return}}}
+  return o.apply(this,arguments)}}
