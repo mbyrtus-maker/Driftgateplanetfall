@@ -199,5 +199,6 @@ js/16zzzzzzzzzzzzz_biomass.js
 js/16zzzzzzzzzzzzzz_reserve.js
 js/16zzzzzzzzzzzzzzz_battery.js
 js/16zzzzzzzzzzzzzzzz_retreat.js
+js/16zzzzzzzzzzzzzzzzz_bays.js
 js/17_main.js
 end.html
