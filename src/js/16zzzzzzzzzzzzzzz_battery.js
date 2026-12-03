@@ -66,3 +66,21 @@ function battArr(rec){if(rec.sub&&battN(rec)>0&&!Array.isArray(rec.sub.batt)){co
       a.push({k:'batt',i,p,r:Math.max(14,(E.st&&E.st.radius||100)*.15)*SUBT.hit.batt})}}}catch(e){}return a}}
 // the panel counts batteries like turrets
 {const o=subPanel;subPanel=function(T){let h=o.apply(this,arguments);try{const rec=subRecOf(T),n=battN(rec);if(n&&h){let up=0;for(let i=0;i<n;i++)if(battState(rec,i)>0)up++;const nm=subName(rec,'batt',0).replace(/ 1$/,'');const re=new RegExp(nm.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+' (out|\\d+%)');h=h.replace(re,`${nm}s ${up}/${n}`)}}catch(e){}return h}}
+// ---- the Annihilator is a spinal gun (user, 2 Dec 2026: "Escorts should be faster and more maneuverable (slightly) than destroyers
+// it should be hard to line up the annihilator cannon on one"): it starts its charge only with the target inside ANNI.cone of the
+// bow, and fires straight along the bow when the charge ends (no free aim, no lead): the destroyer must swing its whole hull
+// (turn .32 against an escort's .62). Live, an escort that finds a destroyer's bow on it while it charges jinks out of the line.
+const ANNI={cone:.97,jink:.9};
+{const o=mgTick;mgTick=function(e,G,dt,manual,C){const t=e.tok;if(!(t&&isDst(t))||e.side==='brood'||manual)return o.apply(this,arguments);
+  const m=e.mg;const T=e.lanceT;
+  // before a charge starts, hold it until the bow is on the target
+  if(m&&m.ch<=0&&m.cd<=0&&T){qRot(e.q,0,0,1,_f);const dx=T.x-e.x,dy=T.y-e.y,dz=T.z-e.z,l=hyp(dx,dy,dz)||1;if((dx*_f.x+dy*_f.y+dz*_f.z)/l<ANNI.cone)return}
+  return o.apply(this,arguments)}}
+{const o=mgShot;mgShot=function(e,G,T){const t=e.tok;if(t&&isDst(t)&&e.side!=='brood'){qRot(e.q,0,0,1,_f);const n=mgNose(e),R=2600;return o.call(this,e,G,{x:n.x+_f.x*R,y:n.y+_f.y*R,z:n.z+_f.z*R})}return o.apply(this,arguments)}}
+// escorts dodge a charging bow
+function escJink(e,dt){const t=e.tok;if(!t||!isEsc(t)||!e.alive)return;for(const d of W.ents){if(d.role!=='frigate'||!d.alive||!d.tok||!isDst(d.tok)||!d.mg||!(d.mg.ch>0)||!hostE(e.side,d))continue;
+    qRot(d.q,0,0,1,_f);const dx=e.x-d.x,dy=e.y-d.y,dz=e.z-d.z,l=hyp(dx,dy,dz)||1;if(l>DST.range+400||(dx*_f.x+dy*_f.y+dz*_f.z)/l<.9)continue;
+    // sideways, away from the line of the bow
+    let px=dx/l-_f.x,py=dy/l-_f.y,pz=dz/l-_f.z;const pl=hyp(px,py,pz);if(pl<1e-3){px=_f.y;py=-_f.x;pz=0}else{px/=pl;py/=pl;pz/=pl}
+    const a=(e.st.speed||300)*ANNI.jink*dt;e.vx+=px*a;e.vy+=py*a;e.vz+=pz*a;e.thrusting=true;return}}
+{const o=frigateThink;frigateThink=function(e,dt){const r=o.apply(this,arguments);try{if(!NET.cl&&e.tok&&!fOwn(e.tok))escJink(e,dt)}catch(err){}return r}}
