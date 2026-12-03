@@ -1153,7 +1153,7 @@ function carGuardWorld(){if(NET.cl||!W)return;for(const E of W.ents){if(E.role!=
 // works and Fighter hangar, L3 two of each, L4 three of each (the average of the three, hangar counted up to 3).
 function depotLevel(R){if(!R||R.kind!=='depot')return 0;if(R.fwd)return 1;const d=devOf(R);return Math.min(4,1+Math.floor(((d.def||0)+(d.armor||0)+Math.min(3,d.hangar||0))/3))}
 // the capital-vs-depot rebalance is switched on as a whole once tuned (BAL2.on); until then the old rules apply
-const BAL2={on:true,kExp:1,brk:.34,strikeK:2,coreGun:2.52,coreS:5945,coreH:15170,   /* (30 Nov 2026, live) a strike fleet of a destroyer, 2 escorts and 4 fighters + 4 bombers takes a capital station about half the time (was 1.8, 4100, 8200: always) */ capK:[1,1,1,1],platK:[1,1,1,1],coreCapK:.12,   /* (3 Dec 2026) depot guns against capitals by level, without and with a Defence platform: tuned live (see depGunK); were .2, .16, .123, .12 */ fK:[1,.4,.3,.5],sTime:240,mslK:1.5,
+const BAL2={on:true,kExp:1,brk:.34,strikeK:2,coreGun:2.52,coreS:5945,coreH:15170,   /* (30 Nov 2026, live) a strike fleet of a destroyer, 2 escorts and 4 fighters + 4 bombers takes a capital station about half the time (was 1.8, 4100, 8200: always) */ capK:[1,1,1,1],platK:[1,1,1,1],coreCapK:.12,coreFK:.5,   /* (3 Dec 2026) depot guns against capitals by level, without and with a Defence platform: tuned live (see depGunK); were .2, .16, .123, .12 */ fK:[1,.4,.3,.5],sTime:240,mslK:1.5,
   escK:{1:4,2:3.8,3:3.6,4:3.5},depHit:[[130,250],[112,292],[96,276],[300,600]],range:[1600,1650,1700,1800],
   depHk:[1,1.2,1.4,1.37],modPd:true,bmbWk:.45};   /* bmbWk: the chance a siege bomber takes the station's module works for 25-40 s instead of the station */   /* depHk: depot shield and hull by level; modPd: defence-module turrets shoot down torpedoes too */
 // a depot's guns against capital ships and against craft, by level
@@ -1169,7 +1169,7 @@ function stLvHit(R){if(R){stLvRef(R);R._lvT=S.T}}
 // and 10% at L4, which always has one): capK by level without a platform, platK with one. A capital station keeps its
 // own (coreCapK x coreGun, as before).
 function depGunK(SE,t){if(!BAL2.on||!SE.rec||SE.rec.fwd)return 1;const R=SE.rec,L=stLvRef(R)-1;R._lvT=S.T;if(L<0)return 1;
-  if(t.role!=='frigate'){const k=BAL2.fK[L];return R.kind==='core'?k*BAL2.coreGun:k}
+  if(t.role!=='frigate')return R.kind==='core'?BAL2.coreFK*BAL2.coreGun:BAL2.fK[L];   /* against craft: fK by depot level, tuned live (3 Dec 2026) to the user's targets for 4, 8 and 16 craft; a capital station keeps its own */
   if(R.kind==='core')return BAL2.coreCapK*BAL2.coreGun;return((devOf(R).def||0)>0?BAL2.platK:BAL2.capK)[L]}
 // core stations start as strong as a level-4 depot: shields and hull at least that, guns as many shots as ten depot mounts,
 // and a missile battery from the start; their own Defence platform and Hull & shield works add to that
