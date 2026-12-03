@@ -17,7 +17,8 @@ function unbRaidNote(name,got,owner){const t=invMass(got);if(friendSide(owner)||
 // when the hull breaks: the stores are carried off and the raiders withdraw, the station left as it is, its shield rebooting
 {const o=damageStation;damageStation=function(E,dmg,by){const R=E&&E.rec;if(!R||NET.cl||sideNorm(by)!=='pirate'||R.kind==='hive'||R.owner==='brood')return o.apply(this,arguments);
   const sh0=E.shield||0,r=o.apply(this,arguments);
-  if(sh0>0&&(E.shield||0)<=0&&R.hull>1&&S.stations[R.sid]===R&&!(R.raidT&&S.T-R.raidT<60)){R.raidT=S.T;const got=unbPlunder(R);unbWithdraw();unbRaidNote(R.name,got,R.owner);return r}
+  // their jammers hold the station's defences down (dark: no shield, no guns) while they load up and get away; the hull is untouched
+  if(sh0>0&&(E.shield||0)<=0&&R.hull>1&&S.stations[R.sid]===R&&!(R.raidT&&S.T-R.raidT<60)){R.raidT=S.T;E.offline=Math.max(E.offline||0,W.t+UNBRAID.dark);const got=unbPlunder(R);unbWithdraw();unbRaidNote(R.name,got,R.owner);return r}
   if(R.hull<=1&&S.stations[R.sid]===R&&!(E.offline>W.t+UNBRAID.dark-1)&&!(R.raidT&&S.T-R.raidT<60)){R.hull=Math.max(1,R.hull);R.raidT=S.T;E.offline=Math.max(E.offline||0,W.t+UNBRAID.dark);const got=unbPlunder(R);unbWithdraw();unbRaidNote(R.name,got,R.owner)}return r}}
 // the hull-zero rule razes a depot: when the Unbound strike the last blow, keep it standing (the raid above takes over)
 {const o=razeStation;razeStation=function(sid,by){if(sideNorm(by)==='pirate'){const R=S.stations[sid];if(R&&R.owner!=='brood'&&R.kind!=='hive'){R.hull=Math.max(1,R.hull||0);if(!(R.raidT&&S.T-R.raidT<60)){R.raidT=S.T;const got=unbPlunder(R);if(W&&W.sid===sid){if(W.stationEnt&&W.stationEnt.rec===R)W.stationEnt.offline=Math.max(W.stationEnt.offline||0,W.t+UNBRAID.dark);unbWithdraw();unbRaidNote(R.name,got,R.owner)}}return}}return o.apply(this,arguments)}}
@@ -34,8 +35,12 @@ function unbRaidNote(name,got,owner){const t=invMass(got);if(friendSide(owner)||
 // valuable first), shipped to the Unbound as plunder; the raiders then leave it be (it is no longer their target) and it sails
 // on with the rest. Out of sight the same (raidFight). Other raiders, powers at war and the Brood, still destroy haulers.
 {const o=damageShip;damageShip=function(e,dmg,srcSide){const r=o.apply(this,arguments);try{if(e&&!NET.cl&&!e.yielded&&e.alive&&(e.role==='hauler'||e.role==='trader')&&sideNorm(srcSide)==='pirate'&&(e.shield||0)<=0){
-    e.yielded=W.t;const got=raidGrab(e.load||{},RAID.carry,1);if(Object.keys(got).length)frShip('pirate',W.sid,got,'plunder','plunder');S.robbed=(S.robbed||0)+1;
+    e.yielded=W.t;   /* jammed: its guns stay down for UNBRAID.dark s while the raiders get away (user, 3 Dec 2026; shellFire below) */
+    const got=raidGrab(e.load||{},RAID.carry,1);if(Object.keys(got).length)frShip('pirate',W.sid,got,'plunder','plunder');S.robbed=(S.robbed||0)+1;
     for(const x of W.ents)if(x.ai&&x.ai.tgt===e&&sideNorm(x.side)==='pirate')x.ai.tgt=null;
     if(e.ai)e.ai.evade={from:null,until:W.t+20,jk:rnd(0,TAU)};
     if(friendSide(e.side)||W===LW)feed(`A ${fShort(e.side)} freighter heaved to and handed ${invMass(got)} t of cargo to Unbound raiders.`,friendSide(e.side)?'warn':'news')}}catch(err){}return r}}
 {const o=hostE;hostE=function(a,e){if(e&&e.yielded&&sideNorm(a)==='pirate')return false;return o.apply(this,arguments)}}
+
+// a robbed hauler's guns stay jammed while the raiders get away (user, 3 Dec 2026)
+for(const nm of['shellFire','fire']){const o=window[nm]||(nm==='fire'?fire:shellFire);const f=function(e){if(e&&e.yielded&&!e.isPlayer&&W.t-e.yielded<UNBRAID.dark)return;return o.apply(this,arguments)};if(nm==='fire')fire=f;else shellFire=f}
