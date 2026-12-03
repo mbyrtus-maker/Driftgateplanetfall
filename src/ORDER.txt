@@ -203,5 +203,6 @@ js/16zzzzzzzzzzzzzzzz_retreat.js
 js/16zzzzzzzzzzzzzzzzz_unbraid.js
 js/16zzzzzzzzzzzzzzzzz_bays.js
 js/16zzzzzzzzzzzzzzzzzz_baydock.js
+js/16zzzzzzzzzzzzzzzzzzz_bays2.js
 js/17_main.js
 end.html

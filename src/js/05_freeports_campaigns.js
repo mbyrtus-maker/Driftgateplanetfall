@@ -223,8 +223,7 @@ function hgMesh(fac){const key='hgr'+fac;if(MESH[key])return MESH[key];const g=n
   g.set(0,0,0).box(u*1.7,u*.55,u*1.25,M);g.set(0,u*.31,0).box(u*1.6,u*.08,u*1.02,L);
   for(let i=-2;i<=2;i++)g.set(i*u*.36,0,0).box(u*.07,u*.63,u*1.32,D);
   g.set(u*.86,0,0).box(u*.04,u*.38,u*.92,[.03,.035,.045]);
-  g.set(u*.88,u*.21,0).box(u*.05,u*.04,u*.98,A,.6);g.set(u*.88,-u*.21,0).box(u*.05,u*.04,u*.98,A,.6);
-  for(const z of[-1,1])g.set(u*.88,0,z*u*.48).box(u*.05,u*.46,u*.04,A,.6);
+  // (2 Dec 2026) the lit frame round the mouth gave way to the hall's bay collar (16zzzzzzzzzzzzzzzzzzz_bays2.js)
   g.set(u*1.3,-u*.24,0).box(u*.9,u*.04,u*.74,D);
   for(let i=0;i<5;i++)for(const z of[-1,1])g.set(u*(.95+i*.17),-u*.21,z*u*.31).box(u*.05,u*.02,u*.05,F,.9);
   g.set(-u*.5,u*.45,u*.3).cyl(u*.025,u*.02,u*.22,6,D);g.set(-u*.5,u*.57,u*.3).sphere(u*.04,4,8,A,.5);

@@ -187,7 +187,7 @@ function bayDraw(){if(!W||!MDL.ready||!W.player)return;if(BAY.st===null)BAY.st=!
   for(const B of BAY_L){mModel(MM,B.x,B.y,B.z,B.q,1,1,1);const dim=B.E.type==='outpost'&&B.E.o.breached;drawMesh(bayFrameMesh(B.b.sty,B.b.w,B.b.h,B.b.zb),MM,dim?[.55,.5,.5]:ONE3)}
   if(FX)for(const g of FX)if(g.on)bayDrawShip(g.fac,g.cls,g.e,g.x,g.y,g.z,g.q,g.sc);
   BAY_L.sort((a,b)=>b.dist-a.dist);const PF=bayProg();let ref=0;
-  for(const B of BAY_L){const b=B.b,sty=BAY.sty[b.sty];if(B.cs<.02)continue;const mouth=bayMouthMesh(b.sty,b.w,b.h),portal=BAY.st&&B.dist<b.w*BAY.far&&ref<250,off=B.E.type==='station'&&B.E.offline||B.E.type==='outpost'&&B.E.o.breached||B.E.type==='ship'&&B.E.tok&&subOff(B.E.tok,'bay');
+  for(const B of BAY_L){const b=B.b,sty=BAY.sty[b.sty];if(B.cs<.02)continue;const mouth=bayMouthMesh(b.sty,b.w,b.h),portal=BAY.st&&B.dist<b.w*BAY.far&&ref<250,off=B.E.type==='station'&&B.E.offline||B.E.type==='outpost'&&B.E.o.breached||B.E.type==='ship'&&B.E.tok&&subOff(B.E.tok,'bay')||!!B.E.bayOff;
     mModel(MM,B.x,B.y,B.z,B.q,1,1,1);
     // nearer and squarer: a thinner veil
     const kd=clamp((B.dist-b.w*7)/(b.w*BAY.far*.75),0,1),ka=1-clamp(B.cs,0,1),veil=clamp((sty.mode>=.75?.5:.16)+.56*kd*(2-kd)+.3*ka*ka,0,.92),glow=(.6+.7*kd)*(off?.25:1);
@@ -247,7 +247,7 @@ function bayCapHas(F){return!!(F&&F.type==='ship'&&F.role==='frigate'&&bayDescs(
 // ---- drawings of ships flying into a bay (the game has already taken the ship in)
 function bayGhost(E,src,fac,cls,ent){if(!W||W!==LW||!E||!src||!src.st)return;const i=bayNearest(E,src);if(i<0)return;const L=W.bayFx||(W.bayFx=[]);if(L.length>=BAY.ghostMax)L.shift();const sc=src.st.radius*1.25,w=bayWorld(E,i,_byw),dist=hyp(w.x-src.x,w.y-src.y,w.z-src.z);
   L.push({E,i,fac,cls,e:ent||null,sc,ox:src.x-E.x,oy:src.y-E.y,oz:src.z-E.z,q0:qCopy(q0(),src.q),q:qCopy(q0(),src.q),x:src.x,y:src.y,z:src.z,t:0,dur:clamp(dist/150,1.1,2.6),on:1})}
-function bayFxTick(dt){const L=W&&W.bayFx;if(!L||!L.length)return;for(let k=L.length-1;k>=0;k--){const g=L[k],E=g.E;g.t+=dt;const live=E&&(E.type==='ship'?E.alive&&W.ents.includes(E):(E===W.stationEnt||E===W.outpostEnt)),w=live&&bayWorld(E,g.i,_byw);if(!w||g.t>=g.dur){L.splice(k,1);continue}
+function bayFxTick(dt){const L=W&&W.bayFx;if(!L||!L.length)return;for(let k=L.length-1;k>=0;k--){const g=L[k],E=g.E;g.t+=dt;const live=E&&(E.type==='ship'?E.alive&&W.ents.includes(E):(E===W.stationEnt||E===W.outpostEnt||bay2Live(E))),w=live&&bayWorld(E,g.i,_byw);if(!w||g.t>=g.dur){L.splice(k,1);continue}
     const u=g.t/g.dur,s=u*u*(3-2*u),fa=g.sc*1.6+w.b.w*.8;bayIn(w,g.sc,_byI);const ax=E.x+g.ox,ay=E.y+g.oy,az=E.z+g.oz,cx=w.x+w.nx*fa,cy=w.y+w.ny*fa,cz=w.z+w.nz*fa,a=(1-s)*(1-s),b=2*s*(1-s),c=s*s;
     g.x=a*ax+b*cx+c*_byI.x;g.y=a*ay+b*cy+c*_byI.y;g.z=a*az+b*cz+c*_byI.z;qCopy(g.q,g.q0);qSlerp(g.q,qLook(-w.nx,-w.ny,-w.nz,w.ux,w.uy,w.uz,_byq),Math.min(1,u*2.2))}}
 // a ship the game removes beside a dock (a hauler delivering, a miner coming home, a pilot's run ending, recalled drones)
