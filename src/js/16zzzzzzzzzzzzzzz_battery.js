@@ -98,3 +98,7 @@ function capDmgScale(e,fn,args){const n0=W.shots.length,m0=W.missiles?W.missiles
 {const o=battShot;battShot=function(e){return e&&e.role==='frigate'?capDmgScale(e,o,arguments):o.apply(this,arguments)}}
 {const o=mgShot;mgShot=function(e){return e&&e.role==='frigate'?capDmgScale(e,o,arguments):o.apply(this,arguments)}}
 {const o=fireLance;fireLance=function(e){return e&&e.role==='frigate'?capDmgScale(e,o,arguments):o.apply(this,arguments)}}
+// ---- (user, 2 Dec 2026: "allow shields to stay up while an annihilator cannon is firing it was good lore but terrible for balance")
+// the Annihilator's charge no longer drops the destroyer's shield: whatever the gun does, the shield is left as it was (it regenerates
+// and takes hits as usual). The Brood Gullet has no shield either way.
+{const o=mgTick;mgTick=function(e){const sh=e.shield,br=e.side==='brood';const r=o.apply(this,arguments);if(!br&&e.tok&&isDst(e.tok))e.shield=sh;return r}}

@@ -3,7 +3,7 @@
 // Driftgate 1 v255 removed its frigates, but their code paths survive wherever a capital isn't an escort or a carrier: the lance,
 // the stand-off from a station, the line-ship orders (frigOrders), the hardest-hitting abstract fight. Beyond's destroyer is that
 // line ship brought back (internal class 'frigate', shown as "destroyer"), with the approved models (Peregrine, Ironclad, Prism;
-// the Brood's Gullet) and a charged main gun: it charges, and while it charges its shields are down. Two assault ships.
+// the Brood's Gullet) and a charged main gun (the Annihilator). (Its charge no longer drops the shields: user, 2 Dec 2026.) Two assault ships.
 // The Unbound's carrier becomes the Ravager (approved model) and gains a charged main gun of its own; they build no sloops.
 const DST={hull:4200,shield:2000,pd:4,pdJit:1,   /* (user, 30 Nov 2026) 4 point-defence guns against the other capitals' 6; (user, 1 Dec 2026) accuracy back to normal now torpedoes are faster (was 1.25, a 25% wider spread) */ assault:2,cap:2,   /* (user, 29 Nov 2026) two destroyers per side, was one */ costK:1.5,timeK:1.5,seal:2,lvl:4,range:2600,
   gun:{charge:3,dmg:600,cd:6},   /* (user, 1 Dec 2026) slower main cannon, was cd 4 */ maw:{charge:4,dmg:900,cd:7,len:2600,w:50},rav:{charge:3,dmg:500,cd:6},
@@ -69,7 +69,7 @@ function mgTick(e,G,dt,manual,C){const m=e.mg||(e.mg={cd:rnd(1,3),ch:0}),t=e.tok
   if(e.side==='brood'&&isDst(t)&&e.lanceT&&!(e.mg&&e.mg.ch>0))faceTo(e,e.lanceT,dt);
   mgTick(e,G,dt,manual,C);if(isDst(t)){t.shield=e.shield;e.lanceCd=e.mg.ch>0?e.mg.ch:Math.max(0,e.mg.cd)}}}
 // the bridge's weapons console describes the main gun (it reads the time to the next shot from lanceCd)
-{const o=renderConsole;renderConsole=function(full){const r=o.apply(this,arguments);try{const B=W&&W.bridge,t=B&&B.f&&B.f.tok;if(B&&B.panel==='wpn'&&isDst(t)){const h=[...$('fcBody').querySelectorAll('.h3')].find(x=>x.textContent==='Capital battery');if(h){h.textContent='Main gun';const n=h.nextElementSibling;const ch=B.f.mg&&B.f.mg.ch>0;if(n)n.innerHTML=`A charged shot that cracks station, depot, outpost and capital-ship hulls (${DST.gun.dmg} a hit). It charges for ${DST.gun.charge} s before each shot, and <b>while it charges your shields are down</b>. Range 2.6 km, ${DST.gun.cd} s to reload at full power.${ch?' <b class="amber">Charging: shields down.</b>':''}`}}}catch(err){}return r}}
+{const o=renderConsole;renderConsole=function(full){const r=o.apply(this,arguments);try{const B=W&&W.bridge,t=B&&B.f&&B.f.tok;if(B&&B.panel==='wpn'&&isDst(t)){const h=[...$('fcBody').querySelectorAll('.h3')].find(x=>x.textContent==='Capital battery');if(h){h.textContent='Main gun';const n=h.nextElementSibling;const ch=B.f.mg&&B.f.mg.ch>0;if(n)n.innerHTML=`A charged shot that cracks station, depot, outpost and capital-ship hulls (${DST.gun.dmg} a hit). It charges for ${DST.gun.charge} s before each shot. Range 2.6 km, ${DST.gun.cd} s to reload at full power.${ch?' <b class="amber">Charging.</b>':''}`}}}catch(err){}return r}}
 // ---- who builds them: one per power (and the Brood), at the capital yard, once the yard is up
 {const o=capitalTick;capitalTick=function(){const r=o.apply(this,arguments);try{dstTick()}catch(err){console.error(err)}return r}}
 function dstTick(){if(NET.cl||!S||S.training)return;const T=S.T;
