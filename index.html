@@ -9601,7 +9601,7 @@ function carGuardWorld(){if(NET.cl||!W)return;for(const E of W.ents){if(E.role!=
 // works and Fighter hangar, L3 two of each, L4 three of each (the average of the three, hangar counted up to 3).
 function depotLevel(R){if(!R||R.kind!=='depot')return 0;if(R.fwd)return 1;const d=devOf(R);return Math.min(4,1+Math.floor(((d.def||0)+(d.armor||0)+Math.min(3,d.hangar||0))/3))}
 // the capital-vs-depot rebalance is switched on as a whole once tuned (BAL2.on); until then the old rules apply
-const BAL2={on:true,kExp:1,brk:.34,strikeK:2,coreGun:2.52,coreS:5945,coreH:15170,   /* (30 Nov 2026, live) a strike fleet of a destroyer, 2 escorts and 4 fighters + 4 bombers takes a capital station about half the time (was 1.8, 4100, 8200: always) */ capK:[1,1,1,1],platK:[1,1,1,1],coreCapK:.12,coreFK:.5,   /* (3 Dec 2026) depot guns against capitals by level, without and with a Defence platform: tuned live (see depGunK); were .2, .16, .123, .12 */ fK:[1,.4,.3,.5],sTime:240,mslK:1.5,
+const BAL2={on:true,kExp:1,brk:.34,strikeK:2,coreGun:2.52,coreS:5945,coreH:15170,   /* (30 Nov 2026, live) a strike fleet of a destroyer, 2 escorts and 4 fighters + 4 bombers takes a capital station about half the time (was 1.8, 4100, 8200: always) */ capK:[0.212,0.2292,0.1676,0.1676],platK:[0.0137,0.1225,0.1225,0.056],coreCapK:.12,coreFK:.5,   /* (3 Dec 2026) depot guns against capitals by level, without and with a Defence platform: tuned live (see depGunK); were .2, .16, .123, .12 */ fK:[0.0357,0.0217,0.0217,0.2828],sTime:240,mslK:1.5,
   escK:{1:4,2:3.8,3:3.6,4:3.5},depHit:[[130,250],[112,292],[96,276],[300,600]],range:[1600,1650,1700,1800],
   depHk:[1,1.2,1.4,1.37],modPd:true,bmbWk:.45};   /* bmbWk: the chance a siege bomber takes the station's module works for 25-40 s instead of the station */   /* depHk: depot shield and hull by level; modPd: defence-module turrets shoot down torpedoes too */
 // a depot's guns against capital ships and against craft, by level
@@ -26223,8 +26223,12 @@ function unbWithdraw(){for(const e of W.ents)if(e.npc&&e.alive&&sideNorm(e.side)
   for(const ev of S.events)if(ev.type==='offensive'&&ev.att==='pirate'&&ev.sector===W.sid&&ev.stage==='engaged')ev.raided=S.T}
 function unbRaidNote(name,got,owner){const t=invMass(got);if(friendSide(owner)||covered(W.sid))feed(`Unbound raiders broke ${name}${t?` and carried off ${t} t of stores`:''}, then withdrew.`,friendSide(owner)?'bad':'news')}
 // live: a station the Unbound break is raided, not razed
+// (3 Dec 2026, user: "the Unbound should drop the shields, raid and leave") the raid comes when they take the shield down, not
+// when the hull breaks: the stores are carried off and the raiders withdraw, the station left as it is, its shield rebooting
 {const o=damageStation;damageStation=function(E,dmg,by){const R=E&&E.rec;if(!R||NET.cl||sideNorm(by)!=='pirate'||R.kind==='hive'||R.owner==='brood')return o.apply(this,arguments);
-  const r=o.apply(this,arguments);if(R.hull<=1&&S.stations[R.sid]===R&&!(E.offline>W.t+UNBRAID.dark-1)&&!(R.raidT&&S.T-R.raidT<60)){R.hull=Math.max(1,R.hull);R.raidT=S.T;E.offline=Math.max(E.offline||0,W.t+UNBRAID.dark);const got=unbPlunder(R);unbWithdraw();unbRaidNote(R.name,got,R.owner)}return r}}
+  const sh0=E.shield||0,r=o.apply(this,arguments);
+  if(sh0>0&&(E.shield||0)<=0&&R.hull>1&&S.stations[R.sid]===R&&!(R.raidT&&S.T-R.raidT<60)){R.raidT=S.T;const got=unbPlunder(R);unbWithdraw();unbRaidNote(R.name,got,R.owner);return r}
+  if(R.hull<=1&&S.stations[R.sid]===R&&!(E.offline>W.t+UNBRAID.dark-1)&&!(R.raidT&&S.T-R.raidT<60)){R.hull=Math.max(1,R.hull);R.raidT=S.T;E.offline=Math.max(E.offline||0,W.t+UNBRAID.dark);const got=unbPlunder(R);unbWithdraw();unbRaidNote(R.name,got,R.owner)}return r}}
 // the hull-zero rule razes a depot: when the Unbound strike the last blow, keep it standing (the raid above takes over)
 {const o=razeStation;razeStation=function(sid,by){if(sideNorm(by)==='pirate'){const R=S.stations[sid];if(R&&R.owner!=='brood'&&R.kind!=='hive'){R.hull=Math.max(1,R.hull||0);if(!(R.raidT&&S.T-R.raidT<60)){R.raidT=S.T;const got=unbPlunder(R);if(W&&W.sid===sid){if(W.stationEnt&&W.stationEnt.rec===R)W.stationEnt.offline=Math.max(W.stationEnt.offline||0,W.t+UNBRAID.dark);unbWithdraw();unbRaidNote(R.name,got,R.owner)}}return}}return o.apply(this,arguments)}}
 // live: an outpost the Unbound breach is stripped, not taken
