@@ -1,6 +1,6 @@
 //@src 12_render.js
 // ============================================================ WebGL renderer
-const G=glc.getContext('webgl',{antialias:true,alpha:false})||glc.getContext('experimental-webgl');
+const G=glc.getContext('webgl',{antialias:true,alpha:false,stencil:true})||glc.getContext('experimental-webgl');
 const ovc=$('ov'),octx=ovc.getContext('2d');
 let VW=0,VH=0,DPR=1;
 function shader(type,src){const s=G.createShader(type);G.shaderSource(s,src);G.compileShader(s);if(!G.getShaderParameter(s,G.COMPILE_STATUS))throw new Error(G.getShaderInfoLog(s));return s}
