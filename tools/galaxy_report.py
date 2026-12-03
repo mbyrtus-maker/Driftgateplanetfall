@@ -11,7 +11,8 @@ p('  powers: Halcyon %.0f%%  Varkesh %.0f%%  Ostrova %.0f%%  (spread %.0f points
 hr=[g['won'][0]/60 for g in G if g['won'][1]!='none'];p('  finished games end at hour %.1f on average'%(st.mean(hr) if hr else 0))
 cv=sum(g.get('convoys',0) for g in G);lo=collections.Counter()
 for g in G:lo.update(g.get('lost') or {})
-p('CONVOYS %d; lost to: %s; Unbound toll %.1f%% (target 2%%)'%(cv,dict(lo),100*lo.get('pirate',0)/max(1,cv)))
+rb=sum(((g.get('bd') or [{}])[-1] or {}).get('robbed',0) for g in G)
+p('CONVOYS %d; destroyed by: %s; robbed by the Unbound %d; Unbound toll %.1f%% of convoys robbed (target 2%%)'%(cv,dict(lo),rb,100*rb/max(1,cv)))
 S=[[x for x in g.get('bd') or [] if x.get('k')=='snap'] for g in G];errs=[x for g in G for x in g.get('bd') or [] if 'err' in x]
 if errs:p('TRACKER ERRORS',errs[:3])
 F=['halcyon','varkesh','ostrova']

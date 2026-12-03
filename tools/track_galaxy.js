@@ -34,6 +34,6 @@
          caps:(S.frigates||[]).filter(t=>t.hull>0&&t.side===f).length,proj:pj}}
      const CL={};for(const c of S.cols||[]){const f=coSide(c.owner),x=CL[f]=CL[f]||{n:0,pop:0,st:[0,0,0,0],short:0,block:0};x.n++;x.pop+=c.pop;x.st[c.stage]++;if(c.shortT>0)x.short++;if(coBlocked(c))x.block++}
      const open={};for(const c of S.contracts||[])inc(open,jkind(c));
-     _bd.push({k:'snap',T:S.T,P,CL,open,jobs:{...C.jobs},col:{...C.col},brood:cc.brood||0,bcaps:(S.frigates||[]).filter(t=>t.hull>0&&t.side==='brood').length,joined:S.capJoin||0,
+     _bd.push({k:'snap',T:S.T,robbed:S.robbed||0,P,CL,open,jobs:{...C.jobs},col:{...C.col},brood:cc.brood||0,bcaps:(S.frigates||[]).filter(t=>t.hull>0&&t.side==='brood').length,joined:S.capJoin||0,
        built:{...C.built},lost:{...C.lost},craft:{...C.craft},strike:{...C.strike},proj:{...C.proj}})}}catch(e){if(_bd.length<5)_bd.push({err:String(e)})}return r};
  return 'track'})()
