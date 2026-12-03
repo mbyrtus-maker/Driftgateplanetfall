@@ -41,7 +41,7 @@ const DEV={
   hangar:[{plate:22,wire:12,coil:4},{plate:32,wire:18,coil:8,lattice:1},{plate:44,wire:24,coil:12,lattice:2},{plate:60,wire:30,coil:16,lattice:4,frame:1}]};
 const DEV_TXT={life:['Life support','houses the crew for more modules (2 more per level) and burns supplies every cycle'],store:['Storage facility','larger stores: more ore on hand, faster restocking'],
   prod:['Production module','level 1: fabricate Lattice and Cores here · level 2: build hulls here'],def:['Defence platform','two more turret mounts per level, harder hitting · level 2+: a missile battery'],armor:['Hull & shield works','+25% station hull and shields per level'],
-  hangar:['Fighter hangar','depots only: builds fighters from station stores and launches them when the depot is attacked · 2 bays and +10% depot hull and shields per level · L1 Light Fighters · L2 Medium · L3 Heavy Fighters and Bombers · L4 Heavy Bombers']};
+  hangar:['Fighter hangar','depots only: builds fighters from station stores and launches them when the depot is attacked · 2 bays and +10% depot hull and shields per level · L1 Light Fighters · L2 Medium Fighters · L3 and L4 Heavy Fighters (hangars build no bombers)']};
 const DEV_KEYS=['life','store','prod','def','armor','hangar'];
 function devOf(R){return R.dev||(R.dev={life:0,store:0,prod:0,def:0,armor:0,hangar:0})}   // nothing is pre-built: every module is earned with materials
 function devUsed(R){const d=devOf(R);return d.store+d.prod+d.def+d.armor+(d.hangar||0)}
@@ -183,8 +183,8 @@ function drawWorksFx(t){if(!MDL.ready)return;for(const w of worksIn()){if(!w.par
     for(let i=0;i<10;i++){const a=i/10*TAU+t*.7;wkSlipPt(w,Math.cos(a)*sc*.26,Math.sin(a)*sc*.3,zf,p);sprite(p.x,p.y,p.z,(5+Math.random()*7),[1,.88,.6],.5+Math.random()*.5)}
     wkSlipPt(w,0,0,zf,p);sprite(p.x,p.y,p.z,sc*.55,[1,.75,.45],.12+.05*Math.sin(t*20))}}
 // ---- fighter hangar (depots): builds fighters from the station's stores into its bays and scrambles them when the depot is
-// attacked. Each level adds 2 bays and a heavier class: L1 Light Fighters (the free tier), L2 Medium, L3 Heavy Fighters and
-// Bombers, L4 Heavy Bombers. A fighter in a bay is its kit of goods held by the station, so the economy stays exact: launched,
+// attacked. Each level adds 2 bays: L1 Light Fighters (the free tier), L2 Medium, L3 and L4 Heavy Fighters, the strongest a
+// hangar builds (user, 3 Dec 2026: no Heavy Bombers). A fighter in a bay is its kit of goods held by the station, so the economy stays exact: launched,
 // the kit flies as the ship; shot down, it falls as debris; back in its bay, it is stored again.
 const HGR_CLS=[['interceptor'],['striker'],['heavy','heavy','striker'],['heavy']];   // hangar fighters defend: no bombers (user, 1 Dec 2026)
 const HGR_NAME={interceptor:'Light Fighter',striker:'Medium Fighter',heavy:'Heavy Fighter',bomber:'Bomber',gunboat:'Heavy Bomber'};
