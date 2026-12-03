@@ -16,8 +16,11 @@ function coPads(c){const L=CO_L[c.id];if(!L||!L.grid)return[];const key=L.key;if
       if(Math.abs(x)>lim||Math.abs(z)>lim)continue;let top=-1e9;const g=gas?coDeck(c.sid,x,z):coGround(c.sid,x,z);for(let gx=Math.floor((x-160)/200);gx<=Math.floor((x+160)/200);gx++)for(let gz=Math.floor((z-160)/200);gz<=Math.floor((z+160)/200);gz++){for(const b of L.grid.get(gx+','+gz)||[])if(b.x1>x-110&&b.x0<x+110&&b.z1>z-110&&b.z0<z+110)top=Math.max(top,b.y1)}
       const y=Math.max(g+90,top+45);if(!best||y<best.y)best={x,z,y,g}}
     if(best)P.push({i,...PAD_K[i],x:best.x,y:PF.Y+best.y,z:best.z,g:best.g})}
+  // (3 Dec 2026) a City's and a Metropolis's Shipyard and Exchange are hangar bays in towers (16zzzzzzzzzzzzzzzzzzzz_landbays.js):
+  // their pad's point is the bay mouth, and they have no deck, pylon or kiosk
+  try{if(typeof lbPadsFix==='function')lbPadsFix(c,L,P)}catch(e){console.error(e)}
   // the decks are solid where they stand (the pylon and the kiosk), clear above
-  if(!L.padsPut){L.padsPut=1;for(const p of P){if(p.main)continue;const put=(x0,x1,z0,z1,y0,y1)=>{for(let gx=Math.floor(x0/200);gx<=Math.floor(x1/200);gx++)for(let gz=Math.floor(z0/200);gz<=Math.floor(z1/200);gz++){const k=gx+','+gz;let a=L.grid.get(k);if(!a)L.grid.set(k,a=[]);a.push({x0,x1,z0,z1,y0,y1})}};
+  if(!L.padsPut){L.padsPut=1;for(const p of P){if(p.main||p.bay)continue;const put=(x0,x1,z0,z1,y0,y1)=>{for(let gx=Math.floor(x0/200);gx<=Math.floor(x1/200);gx++)for(let gz=Math.floor(z0/200);gz<=Math.floor(z1/200);gz++){const k=gx+','+gz;let a=L.grid.get(k);if(!a)L.grid.set(k,a=[]);a.push({x0,x1,z0,z1,y0,y1})}};
     const y=p.y-PF.Y;put(p.x-14,p.x+14,p.z-14,p.z+14,(p.g||0)-20,y-6);put(p.x+60,p.x+84,p.z-12,p.z+12,y-6,y+34)}}
   PAD_C[c.id]={key,P};return P}
 function coPadMesh(c){const L=CO_L[c.id],P=coPads(c),key='pads:'+(L&&L.key)+':'+c.owner;if(PAD_C[c.id].M&&PAD_C[c.id].mk===key)return PAD_C[c.id].M;
@@ -27,7 +30,7 @@ function coPadMesh(c){const L=CO_L[c.id],P=coPads(c),key='pads:'+(L&&L.key)+':'+
   // pylon and the cone stop short of the deck. Nothing left for the depth buffer to confuse at any range.)
   const ann=(r0,r1,yy,cl,em,up)=>{const n=24;for(let k=0;k<n;k++){const a=k/n*TAU,b=(k+1)/n*TAU,ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b),Ia=[ca*r0,yy,sa*r0],Ib=[cb*r0,yy,sb*r0],Oa=[ca*r1,yy,sa*r1],Ob=[cb*r1,yy,sb*r1];
     if(up){if(r0>0)g.tri(Ia,Oa,Ob,cl,em,[0,0,0]),g.tri(Ia,Ob,Ib,cl,em,[0,0,0]);else g.tri([0,yy,0],Oa,Ob,cl,em,[0,0,0])}else{if(r0>0)g.tri(Ia,Ob,Oa,cl,em,[0,0,0]),g.tri(Ia,Ib,Ob,cl,em,[0,0,0]);else g.tri([0,yy,0],Ob,Oa,cl,em,[0,0,0])}}};
-  for(const p of P){if(p.main)continue;const y=p.y-PF.Y,col=p.col||fc;g.T=null;
+  for(const p of P){if(p.main||p.bay)continue;const y=p.y-PF.Y,col=p.col||fc;g.T=null;
     const pb=(p.g||0)-20,pt=y-10;g.set(p.x,(pb+pt)/2,p.z);g.cyl(12,16,pt-pb,10,D,.03);g.set(p.x,y-14.5,p.z);g.cyl(70,26,20,20,H,.05);
     g.set(p.x,y-2,p.z);g.cyl(78,78,4,24,D,.05,false);g.set(p.x,0,p.z);ann(0,34,y,D,.05,true);ann(34,60,y,col,.45,true);ann(60,78,y,D,.05,true);ann(0,78,y-4,D,.05,false);
     for(let k=0;k<16;k++){const a=k/16*TAU;g.set(p.x+Math.cos(a)*74,y+1.6,p.z+Math.sin(a)*74);g.box(3,3,3,Wn,1)}
@@ -56,4 +59,4 @@ const PAD_TXT={port:'The spaceport: the colony\'s needs, its supply route and it
   return`<div class="rcard"><div class="rt"><span>${esc(C.name)} · ${esc(PAD_K.find(x=>x.k===c.pad).n)}</span><span class="rv">${coStage(C)} · ${coPop(C)} people</span></div><div class="note" style="margin:6px 0">${PAD_TXT[c.pad]} The tabs above have what's here.</div><div class="note" style="margin:0">Landing pads at ${esc(C.name)}: ${L.map(q=>q.n).join(' · ')}. The spaceport has the colony's needs and its supply route.</div></div>`}return o.apply(this,arguments)}}
 // HUD: every pad marked, and the dock prompt names the pad
 {const o=pfHud;pfHud=function(){const r=o.apply(this,arguments);try{const c0=octx,p=W&&W.player;if(!p||S.player.docked||W.dead||W.coAnim||!pfIn(p)||!pfSurf(W.sid))return r;const c=coOf(W.sid);if(!c)return r;c0.save();
-  for(const q of coPads(c)){if(q.main)continue;prMark(c0,q.x,q.y+50,q.z,'rgba(236,228,207,.85)',q.n,8)}const n=coNear();if(n){c0.font='600 12px "JetBrains Mono",monospace';c0.textAlign='left';c0.fillStyle='rgba(236,228,207,.95)';c0.fillText(`${kb('act')}: land at the ${n.pad.n.toLowerCase()}`,VW/2+150,VH/2+110)}c0.restore()}catch(e){console.error(e)}return r}}
+  for(const q of coPads(c)){if(q.main||q.bay)continue;prMark(c0,q.x,q.y+50,q.z,'rgba(236,228,207,.85)',q.n,8)}const n=coNear();if(n){c0.font='600 12px "JetBrains Mono",monospace';c0.textAlign='left';c0.fillStyle='rgba(236,228,207,.95)';c0.fillText(n.pad.bay?`${kb('act')}: dock at the ${n.pad.bn.toLowerCase()}`:`${kb('act')}: land at the ${n.pad.n.toLowerCase()}`,VW/2+150,VH/2+110)}c0.restore()}catch(e){console.error(e)}return r}}

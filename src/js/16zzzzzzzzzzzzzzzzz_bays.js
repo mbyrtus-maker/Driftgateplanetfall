@@ -184,20 +184,20 @@ function bayDraw(){if(!W||!MDL.ready||!W.player)return;if(BAY.st===null)BAY.st=!
       BAY_L.push({E,i,b,x:w.x,y:w.y,z:w.z,nx:w.nx,ny:w.ny,nz:w.nz,ux:w.ux,uy:w.uy,uz:w.uz,q:qCopy(q0(),w.q),dist,cs:(dx*w.nx+dy*w.ny+dz*w.nz)/dist})}}
   const FX=W.bayFx&&W.bayFx.length?W.bayFx:null;if(!BAY_L.length&&!FX)return;
   useMesh();
-  for(const B of BAY_L){mModel(MM,B.x,B.y,B.z,B.q,1,1,1);const dim=B.E.type==='outpost'&&B.E.o.breached;drawMesh(bayFrameMesh(B.b.sty,B.b.w,B.b.h,B.b.zb),MM,dim?[.55,.5,.5]:ONE3)}
+  for(const B of BAY_L){mModel(MM,B.x,B.y,B.z,B.q,1,1,1);const dim=B.E.type==='outpost'&&B.E.o.breached;drawMesh(bayFrameMesh(B.b.sty,B.b.w,B.b.h,B.b.zb),MM,dim?[.55,.5,.5]:(B.E.bayTn||ONE3),B.E.bayEm)}
   if(FX)for(const g of FX)if(g.on)bayDrawShip(g.fac,g.cls,g.e,g.x,g.y,g.z,g.q,g.sc);
   BAY_L.sort((a,b)=>b.dist-a.dist);const PF=bayProg();let ref=0;
   for(const B of BAY_L){const b=B.b,sty=BAY.sty[b.sty];if(B.cs<.02)continue;const mouth=bayMouthMesh(b.sty,b.w,b.h),portal=BAY.st&&B.dist<b.w*BAY.far&&ref<250,off=B.E.type==='station'&&B.E.offline||B.E.type==='outpost'&&B.E.o.breached||B.E.type==='ship'&&B.E.tok&&subOff(B.E.tok,'bay')||!!B.E.bayOff;
     mModel(MM,B.x,B.y,B.z,B.q,1,1,1);
     // nearer and squarer: a thinner veil
-    const kd=clamp((B.dist-b.w*7)/(b.w*BAY.far*.75),0,1),ka=1-clamp(B.cs,0,1),veil=clamp((sty.mode>=.75?.5:.16)+.56*kd*(2-kd)+.3*ka*ka,0,.92),glow=(.6+.7*kd)*(off?.25:1);
+    const kd=clamp((B.dist-b.w*7)/(b.w*BAY.far*.75),0,1),ka=1-clamp(B.cs,0,1),veil=clamp((sty.mode>=.75?.5:.16)+.56*kd*(2-kd)+.3*ka*ka,0,.92),hk=B.E.bayK==null?1:B.E.bayK,glow=(.6+.7*kd)*(off?.25:1)*hk;   // (3 Dec 2026) a bay in a planet's air takes the haze of its distance: bayTn, bayEm, bayK
     if(portal){ref++;G.enable(G.STENCIL_TEST);if(ref===1){G.stencilMask(255);G.clearStencil(0);G.clear(G.STENCIL_BUFFER_BIT)}
       G.colorMask(false,false,false,false);G.depthMask(false);G.stencilFunc(G.ALWAYS,ref,255);G.stencilOp(G.KEEP,G.KEEP,G.REPLACE);drawMesh(mouth,MM);
       G.stencilFunc(G.EQUAL,ref,255);G.stencilOp(G.KEEP,G.KEEP,G.KEEP);G.depthMask(true);G.depthFunc(G.ALWAYS);G.depthRange(1,1);drawMesh(mouth,MM);G.depthRange(0,1);G.depthFunc(G.LEQUAL);G.colorMask(true,true,true,true);
       // the hangar: lit from its own ceiling, whatever the sun is doing outside
       const lk=off?.35:1;_byL[0]=B.ux*.85+B.nx*.5;_byL[1]=B.uy*.85+B.ny*.5;_byL[2]=B.uz*.85+B.nz*.5;const ll=hyp(_byL[0],_byL[1],_byL[2])||1;G.uniform3f(PM.u.uL,_byL[0]/ll,_byL[1]/ll,_byL[2]/ll);
       _byS[0]=(.5+.4*sty.lamp[0])*lk;_byS[1]=(.5+.4*sty.lamp[1])*lk;_byS[2]=(.5+.4*sty.lamp[2])*lk;_byA[0]=(.3+.14*sty.lamp[0])*lk;_byA[1]=(.3+.14*sty.lamp[1])*lk;_byA[2]=(.3+.14*sty.lamp[2])*lk;G.uniform3fv(PM.u.uSun,_byS);G.uniform3fv(PM.u.uAmb,_byA);
-      const im=bayInteriorMesh(b.sty,b.w,b.h,b.d);drawMesh(im,MM,off?[.45,.45,.5]:ONE3);
+      const im=bayInteriorMesh(b.sty,b.w,b.h,b.d);drawMesh(im,MM,off?[.45,.45,.5]:(B.E.bayTn||ONE3),B.E.bayEm);
       // a craft parked on the deck, in the line's own design
       try{const pf=b.sty==='free'?null:b.sty,pm=pf&&shipMesh(pf,'interceptor');if(pm&&pm.hull){const ps=b.h*.62,px=im.X*.5,py=im.yF+ps*.36,pz=-b.d*.6;qRot(B.q,px,py,pz,_byv);qMul(B.q,qAxis(0,1,0,.5,_byq2),_byq);mModel(_byMM,B.x+_byv.x,B.y+_byv.y,B.z+_byv.z,_byq,ps,ps,ps);drawMesh(pm.hull,_byMM)}}catch(err){}
       // ships on their way in or out show inside the mouth
@@ -210,7 +210,7 @@ function bayDraw(){if(!W||!MDL.ready||!W.player)return;if(BAY.st===null)BAY.st=!
     if(portal){G.colorMask(false,false,false,false);G.depthMask(true);G.depthFunc(G.ALWAYS);drawMesh(mouth,MM);G.depthFunc(G.LEQUAL);G.colorMask(true,true,true,true);G.disable(G.STENCIL_TEST)}
     G.depthMask(true);
     // the light the field throws: a soft halo off the mouth
-    if(!off&&B.dist<b.w*BAY.cull*.6){const c=sty.c,pl=.75+.25*Math.sin(t*1.3+B.i);sprite(B.x+B.nx*b.h*.6,B.y+B.ny*b.h*.6,B.z+B.nz*b.h*.6,b.w*2.3,c,.13*pl*clamp(B.cs*2,0,1))}}
+    if(!off&&B.dist<b.w*BAY.cull*.6){const c=sty.c,pl=.75+.25*Math.sin(t*1.3+B.i);sprite(B.x+B.nx*b.h*.6,B.y+B.ny*b.h*.6,B.z+B.nz*b.h*.6,b.w*2.3,c,.13*pl*clamp(B.cs*2,0,1)*hk)}}
   G.disable(G.STENCIL_TEST);G.depthFunc(G.LEQUAL);G.depthMask(true);G.disable(G.BLEND);G.colorMask(true,true,true,true);useMesh()}
 {const o=drawBerthed;drawBerthed=function(){const r=o.apply(this,arguments);try{bayDraw()}catch(e){if(!bayDraw.err){bayDraw.err=1;console.error(e)}try{G.disable(G.STENCIL_TEST);G.depthRange(0,1);G.depthFunc(G.LEQUAL);G.depthMask(true);G.disable(G.BLEND);G.colorMask(true,true,true,true);useMesh()}catch(e2){}}return r}}
 // the old docking collar at a port gives way to the bay: its line of approach lights stays
