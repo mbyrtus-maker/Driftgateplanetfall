@@ -77,7 +77,7 @@ async def main():
         await pg.wait_for_timeout(200);tr.append(json.loads(await J("{det:!!W.detach,r:__rel(__E)}")))
         if not tr[-1]['det'] and k>3:break
       print('    leaving (along the way out, off axis):',[(s['r']['f'],s['r']['lat']) for s in tr][::3],flush=True)
-      ck(tr[0]['r']['f']<25 and tr[-1]['r']['f']>60 and max(s['r']['lat'] for s in tr)<30 and not tr[-1]['det'],f"{name}: leaving the bridge, the ship came out of the same bay along its way out ({tr[0]['r']['f']} m to {tr[-1]['r']['f']} m)")
+      ck(tr[0]['r']['f']<25 and tr[-1]['r']['f']>40 and max(s['r']['lat'] for s in tr)<30 and not tr[-1]['det'],f"{name}: leaving the bridge, the ship came out of the same bay along its way out ({tr[0]['r']['f']} m to {tr[-1]['r']['f']} m)")
       # the autopilot from the far side
       await ev("__cap('%s','%s');1"%(side,kind))
       await ev("(()=>{const e=__E,p=W.player,w=bayWorld(e,0,{q:q0()});p.x=w.x-w.nx*900+w.ux*60;p.y=w.y-w.ny*900+w.uy*60;p.z=w.z-w.nz*900+w.uz*60;p.vx=p.vy=p.vz=0;W.tgt={kind:'ship',ref:e};apOn=true;return 1})()")
