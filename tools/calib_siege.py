@@ -23,7 +23,8 @@ SETUP=r"""(()=>{running=false;exitSector();xNoAce=true;for(let i=0;i<360;i++){S.
    if(t&&isPow(att)&&isPow(t.owner)){const P=pairOf(att,t.owner);if(P)P.war=1}return t};
  window.SG_EV=function(att,t,cls,tier){const force={};for(const c of cls)inv.addAll(force,loadout(att==='pirate'?'pirate':'patrol',tier,c));
    return{id:S.nextId++,type:'offensive',att,target:t.target,st:t.st,sector:t.sector,force,cls:cls.slice(),n:cls.length,tier,stage:'inbound',eta:S.T,born:S.T}};
- window.SG_OUT=function(att,t){if(t.target){const o=S.outposts[t.target];return o.owner===att?1:0}const R=S.stations[t.st];if(!R)return 1;if(R.owner===att)return 1;
+ window.SG_OUT=function(att,t){if(att==='pirate'){if(t.target){const o=S.outposts[t.target];return o&&o.raidT!=null?1:0}const R=S.stations[t.st];return R&&R.raidT!=null?1:0}   /* the Unbound raid: a raid is their win (user, 2 Dec 2026) */
+  if(t.target){const o=S.outposts[t.target];return o.owner===att?1:0}const R=S.stations[t.st];if(!R)return 1;if(R.owner===att)return 1;
    return(R.hull<=1||(W&&W.stationEnt&&W.stationEnt.offline>W.t))?1:0};
  window.SG_PREP=function(t,opt){if(!opt)return;
    if(t.target){const o=S.outposts[t.target];if(!o)return;if(opt.asBrood){o.owner='brood';o.shield=0;t.owner='brood'}if(opt.lvl){o.level=opt.lvl;const s2=oStats(o);o.hull=s2.hMax;o.shield=s2.sMax}

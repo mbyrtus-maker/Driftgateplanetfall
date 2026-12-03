@@ -461,6 +461,7 @@ function raidFight(r){const sid=r.sector;
   const t=(S.traders||[]).find(x=>x.id===r.tgt);if(!t)return false;
   const X=raidDefense(r,sid,sideNorm(t.side),null);if(!raidVsDefense(r,sid,X))return false;
   if(Math.random()>=raidCatchP(r,t,X.D.length>0)){t.lfEsc=sid;if(friendSide(t.side))feed(`✔ A ${fShort(t.side)} supply convoy outran ${raidWho(r.side)} raiders in ${DEF[sid].name}.`,'good');return false}
+  if(sideNorm(r.side)==='pirate'){const got=raidGrab(t.load,RAID.carry,1);inv.addAll(r.loot,got);t.robbed=(t.robbed||0)+1;S.robbed=(S.robbed||0)+1;if(friendSide(t.side))feed(`Unbound raiders stopped a ${fShort(t.side)} supply convoy in ${DEF[sid].name} and took ${invMass(got)} t of its cargo. It sails on with the rest.`,'warn');raidHome(r);return false}   /* (user, 2 Dec 2026) the Unbound steal cargo; they don't kill haulers */
   inv.addAll(r.loot,raidGrab(t.load,RAID.carry,.5));haulLost(t,sid,r.side);raidHome(r);return true}
 // a convoy jumps into a system: a raid waiting (or passing) there for it springs
 // (an escort a jump behind gets a moment to follow it in, so the fight happens in the open)

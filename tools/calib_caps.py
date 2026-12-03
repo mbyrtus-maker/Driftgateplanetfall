@@ -34,7 +34,7 @@ SETUP=r"""(()=>{running=false;exitSector();
   const sum=(L,f)=>L.reduce((s,e)=>s+f(e),0);
   const r={t:Math.round(x)};for(const k of['A','B']){const L=grp[k],caps=L.filter(e=>e.tok),mer=L.filter(e=>e.merchant),fs=L.filter(e=>!e.tok&&!e.merchant);
     r[k]={capsUp:caps.filter(e=>e.alive&&e.hull>0).length,caps:caps.length,capHull:caps.length?+(sum(caps,hp)/caps.length).toFixed(2):null,
-      fUp:fs.filter(e=>e.alive&&e.hull>0).length,fs:fs.length,merUp:mer.filter(e=>e.alive&&e.hull>0).length,merOut:mer.filter(e=>!e.alive&&e.hull>0).length,mer:mer.length,wing:(k==='A'?wA0:wB0)?wn(L)/(k==='A'?wA0:wB0):null}}
+      fUp:fs.filter(e=>e.alive&&e.hull>0).length,fs:fs.length,merUp:mer.filter(e=>e.alive&&e.hull>0&&!e.yielded).length,merOut:mer.filter(e=>!e.alive&&e.hull>0&&!e.yielded).length,merRob:mer.filter(e=>e.yielded).length,mer:mer.length,wing:(k==='A'?wA0:wB0)?wn(L)/(k==='A'?wA0:wB0):null}}
   for(const k in WORLDS)delete WORLDS[k];W=null;return r};
  return sid})()"""
 async def main():
