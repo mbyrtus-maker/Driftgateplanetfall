@@ -23,12 +23,13 @@ function battTick(e,dt){const t=e.tok,n=BATT.n[t&&t.cls];if(!n||jamDark(e))retur
   if(!e.batt||e.batt.length!==n)e.batt=Array.from({length:n},(_,i)=>({cd:BATT.cd*i/n+rnd(.3)}));
   for(let i=0;i<n;i++){const b=e.batt[i];b.cd-=dt;if(b.cd>0)continue;const T=battTarget(e,BATT.range);if(!T){b.cd=.5;continue}
     const tp=e.turrets&&e.turrets.length?e.turrets[i%e.turrets.length]:null;let from=e;if(tp&&tp.p){qRot(e.q,0,0,1,_f);qRot(e.q,1,0,0,_r);qRot(e.q,0,1,0,_u);const r=e.st.radius,p=tp.p;from={x:e.x+(_r.x*p[0]+_u.x*p[1]+_f.x*p[2])*r,y:e.y+(_r.y*p[0]+_u.y*p[1]+_f.y*p[2])*r,z:e.z+(_r.z*p[0]+_u.z*p[1]+_f.z*p[2])*r}}
+    {const M=typeof battMounts==='function'?battMounts(e):null;if(M&&M[i])from=M[i]}
     battShot(e,from,T);b.cd=BATT.cd}}
 {const o=frigateThink;frigateThink=function(e,dt){const r=o.apply(this,arguments);try{if(!NET.cl&&e.alive&&e.role==='frigate'&&e.tok&&S.frigates.includes(e.tok)&&!e.tok.dummy)battTick(e,dt)}catch(err){if(!battTick.err++)console.error(err)}return r}}
 battTick.err=0;
 // the corvette's Weapons Bay: a main battery
 CVM.opt.weapons.push(['mbc','Main battery']);
 {const o=cvGun;cvGun=function(e,i,S0,G,dt){const k=cvOpt(e.isPlayer?S.player:e,i,'weapons');if(k!=='mbc')return o.apply(this,arguments);G.cd-=dt;if(G.cd>0)return;
-  const T=battTarget(e,BATT.range);if(!T){G.cd=.5;return}battShot(e,S0,T);G.cd=BATT.cd}}
+  const T=battTarget(e,BATT.range);if(!T){G.cd=.5;return}const M=typeof battMounts==='function'?battMounts(e):null,m=M&&M.find(p=>p.sock===i);battShot(e,m||S0,T);G.cd=BATT.cd}}
 // the bridge console names the destroyer's gun
 {const o=renderConsole;renderConsole=function(full){const r=o.apply(this,arguments);try{const B=W&&W.bridge,t=B&&B.f&&B.f.tok;if(B&&B.panel==='wpn'&&isDst(t)){const h=[...$('fcBody').querySelectorAll('.h3')].find(x=>x.textContent==='Main gun');if(h)h.textContent='Annihilator'}}catch(e){}return r}}
