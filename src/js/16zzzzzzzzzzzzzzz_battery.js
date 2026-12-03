@@ -10,7 +10,10 @@
 //  - The Annihilator (the destroyer's charged main gun, 16y_capitals.js DST.gun): 3,000 a hit, 3 s charge with the shields down,
 //    12 s to reload (was 600 and 6 s). The Brood Gullet's maw scales the same way (900 -> 4,500, 7 s -> 14 s).
 //  - A corvette's Weapons Bay can mount a main battery (Gun: Main battery).
-const BATT={dmg:300,cd:7,range:2600,spd:900,n:{escort:2,frigate:3}};
+const BATT={dmg:300,cd:7,range:2600,spd:900,n:{escort:2,frigate:3},side:{pirate:{carrier:3}}};
+// (3 Dec 2026, the user: the Ravager's batteries "should be armed it's an exception ship") the Unbound's Ravager is a carrier token
+// but carries three working main batteries, like a destroyer
+function battCnt(side,cls){const x=BATT.side[side];return(x&&x[cls])||BATT.n[cls]||0}
 DST.gun.dmg=3000;DST.gun.cd=12;DST.maw.dmg=4500;DST.maw.cd=14;
 CLASSES.frigate.desc='Capital ship: the line ship, built round the Annihilator, a charged siege cannon, with three main batteries.';
 function battTarget(e,R){const T=e.lanceT,ok=x=>x&&(x.type==='station'?W.stationEnt===x&&hostile(e.side,x.fac):x.type==='works'?W.works.includes(x)&&hostile(e.side,x.fac):x.type==='outpost'?W.outpostEnt===x&&!x.o.breached&&x.o.owner&&hostile(e.side,x.o.owner):x.role==='frigate'&&x.alive&&W.ents.includes(x)&&hostE(e.side,x));
@@ -19,7 +22,7 @@ function battTarget(e,R){const T=e.lanceT,ok=x=>x&&(x.type==='station'?W.station
 function battShot(e,from,T){const lp=T.type==='ship'?leadPoint({x:from.x,y:from.y,z:from.z,vx:0,vy:0,vz:0},T,BATT.spd):T;let dx=lp.x-from.x,dy=lp.y-from.y,dz=lp.z-from.z;const l=hyp(dx,dy,dz)||1;dx/=l;dy/=l;dz/=l;
   W.shots.push(gfxShot(e,{x:from.x,y:from.y,z:from.z,vx:dx*BATT.spd,vy:dy*BATT.spd,vz:dz*BATT.spd,dmg:BATT.dmg,side:e.side,src:e,ttl:3.4,col:sideCol(e.side),sty:'capital',cap:true,mg:1}));
   if(!MUTE){fxSpark(from,'#ffe2b0',4);const v=vAt(e);if(v>.05)SFX.kinetic(Math.min(1,v*1.2))}}
-function battTick(e,dt){const t=e.tok,n=BATT.n[t&&t.cls];if(!n||jamDark(e))return;const C=t&&fOwn(t)?fctl(t):null;if(C&&C.lanceMode==='hold')return;
+function battTick(e,dt){const t=e.tok,n=t?battCnt(e.side,t.cls):0;if(!n||jamDark(e))return;const C=t&&fOwn(t)?fctl(t):null;if(C&&C.lanceMode==='hold')return;
   if(!e.batt||e.batt.length!==n)e.batt=Array.from({length:n},(_,i)=>({cd:BATT.cd*i/n+rnd(.3)}));
   for(let i=0;i<n;i++){const b=e.batt[i];b.cd-=dt;if(b.cd>0)continue;const st=battState(t,i);if(!st){b.cd=1;continue}const T=battTarget(e,BATT.range);if(!T){b.cd=.5;continue}
     const tp=e.turrets&&e.turrets.length?e.turrets[i%e.turrets.length]:null;let from=e;if(tp&&tp.p){qRot(e.q,0,0,1,_f);qRot(e.q,1,0,0,_r);qRot(e.q,0,1,0,_u);const r=e.st.radius,p=tp.p;from={x:e.x+(_r.x*p[0]+_u.x*p[1]+_f.x*p[2])*r,y:e.y+(_r.y*p[0]+_u.y*p[1]+_f.y*p[2])*r,z:e.z+(_r.z*p[0]+_u.z*p[1]+_f.z*p[2])*r}}
@@ -51,7 +54,7 @@ stBattTick.err=0;
 // engines, shield generator and batteries; they have no launch bay; the Brood Gullet has no shield generator).
 SUBT.cap.batt=900;SUBT.st.batt=1200;SUBT.nm.batt='Main battery';SUBT.bnm.batt='Spine cannon';SUBT.hit.batt=1.1;
 function stBattNRec(R){if(!R||R.owner==='brood'||R.kind==='hive')return 0;let n=0;try{n=devOf(R).def||0}catch(e){}if(typeof hasB==='function'&&hasB(R,'defence'))n=Math.max(n,2);return Math.min(3,n)}
-function battN(rec){return!rec?0:subCapOf(rec)?(BATT.n[rec.cls]||0):stBattNRec(rec)}
+function battN(rec){return!rec?0:subCapOf(rec)?battCnt(rec.side,rec.cls):stBattNRec(rec)}
 function battState(rec,i){if(!rec||!rec.sub||!rec.sub.batt)return 1;const v=Array.isArray(rec.sub.batt)?rec.sub.batt[i]:rec.sub.batt;if(v===undefined)return 1;const mx=subMax(rec,'batt');return v<=0?0:v<mx*.5?.5:1}
 {const o=subIsCap;subIsCap=function(t){return o.apply(this,arguments)||(!!t&&isDst(t)&&!t.dummy)}}
 {const o=subKeys;subKeys=function(rec){let K=o.apply(this,arguments);if(subCapOf(rec)&&isDst(rec))K=rec.side==='brood'?['pd','eng']:['pd','eng','shd'];if(battN(rec)>0&&!K.includes('batt'))K=[...K,'batt'];return K}}

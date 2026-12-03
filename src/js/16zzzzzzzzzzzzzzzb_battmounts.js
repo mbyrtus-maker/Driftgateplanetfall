@@ -72,7 +72,7 @@ function battSeats(name){if(name in BATT_SEATS)return BATT_SEATS[name];const D=B
 // which model a capital ship is drawn from, and how many batteries it shows
 function battMdl(e){const t=e&&e.tok;if(!t||e.role!=='frigate'||e.type!=='ship')return null;if(e.side==='brood')return BROOD_MDL[e.cls]||null;
   if(e.side==='pirate')return isCar(t)?DST.mdl.pirate:null;const F=fmFac(e.fac);return isDst(t)?DST.mdl[F]||null:isEsc(t)?(FAC_MDL[F]&&FAC_MDL[F].escort)||null:null}
-function battShown(e){const t=e&&e.tok;if(!t)return 0;return BATT.n[t.cls]||(BATT_SHOW[e.side]&&BATT_SHOW[e.side][t.cls])||0}
+function battShown(e){const t=e&&e.tok;if(!t)return 0;return battCnt(e.side,t.cls)||(BATT_SHOW[e.side]&&BATT_SHOW[e.side][t.cls])||0}
 // a corvette's battery sockets: every Weapons Bay set to Main battery. The bay's pod keeps its cradle and body; its own small
 // turret (every face of the pod that reaches above BATT_CV.top, in the pod's units) gives way to the battery, which stands on the pod's roof.
 const BATT_CV={s:.2,top:.118};
