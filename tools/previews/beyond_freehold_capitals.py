@@ -250,20 +250,14 @@ def homestead():
     H=[(-2.0,RR(.85,.3,.14)),(-1.7,RR(.9,.34,.15)),(.6,RR(.62,.3,.13)),(1.9,RR(.3,.18,.08,0,-.04)),(2.2,RR(.18,.1,.05,0,-.05))]
     loft(M,H,rr_role)                                                                                             # the wedge
     FH.band(M,H,1.72,1.8,ACC,.95);FH.seams(M,H,(1.3,.72,-1.72));windows(M,0,.24,-.03,2.205)
-    # (2 Dec 2026) no flight deck: craft launch and land through the bays only. Where the deck lay stands a hangar hall, a
-    # ribbed armoured roof down the wedge's back with roof lights and a lit gallery, its mouth facing forward over the bow
-    # (a third bay beside the two in the side hulls' hangar blocks; bayat records it, the game sets its field door there)
-    HL=[(-1.62,RR(.48,.1,.05,0,.36)),(-1.42,RR(.62,.2,.08,0,.41)),(.42,RR(.47,.2,.08,0,.41)),(.62,RR(.44,.2,.07,0,.41))]
-    loft(M,HL,rr_role);bayat(M,(0,.41,.62))
-    FH.band(M,HL,.44,.52,ACC,.95);FH.band(M,HL,-1.4,-1.33,ACC,.95);FH.seams(M,HL,(-.95,-.5,-.05))
-    for k in range(4):
-        z0=-1.22+k*.45;on_hull(M,HL,z0,z0+.3,.12,.008,WIN,.95);on_hull(M,HL,z0-.05,z0+.35,.2,.004,LIGHT,1.03)       # roof lights in their frames
-    for sx in (1,-1):
-        for z0,z1 in ((-1.25,-.65),(-.45,.25)):xs=sx*(loft_side(HL,(z0+z1)/2,.43)+.004);plate(M,[(xs,.415,z0),(xs,.415,z1),(xs,.45,z1),(xs,.45,z0)],.02,WIN,1.0)   # the hall's gallery
-        for z in (-1.1,-.3,.3):box(M,(sx*(loft_side(HL,z,.3)+.02),.3,z),(.08,.14,.12),MID,sh=.93)                  # buttresses to the wedge
-    plate(M,[(-.42,.625,.6),(.42,.625,.6),(.38,.64,.76),(-.38,.64,.76)],.03,LIGHT,.98)                             # a brow over the hall's mouth
-    for x in (-.3,.3):plate(M,[(x-.01,.318,.66),(x+.01,.318,.66),(x*.8+.01,.27,1.2),(x*.8-.01,.27,1.2)],.006,WIN,.9)   # guide lights down the bow
-    on_hull(M,H,.68,1.25,.2,.03,LIGHT,1.0);on_hull(M,H,.8,1.12,.12,.036,DARK,.8)                                   # the bow: an armoured apron before the hall's mouth
+    # (2 Dec 2026) no flight deck: craft launch and land through the two bays in the side hulls' hangar blocks. Where the
+    # deck lay the wedge's back is plated over: a low armoured roof in the hull's own line with roof lights (the user, the
+    # same day, of a taller hangar hall first built here: "too bulky on top")
+    HL=[(-1.6,RR(.5,.03,.014,0,.335)),(-1.45,RR(.66,.045,.02,0,.345)),(.4,RR(.47,.045,.02,0,.31)),(.58,RR(.4,.03,.014,0,.3))]
+    loft(M,HL,rr_role)
+    FH.band(M,HL,.38,.45,ACC,.95);FH.band(M,HL,-1.42,-1.35,ACC,.95);FH.seams(M,HL,(-.95,-.5,-.05))
+    for k in range(4):z0=-1.22+k*.45;on_hull(M,HL,z0,z0+.3,.12,.006,WIN,.95);on_hull(M,HL,z0-.05,z0+.35,.2,.003,LIGHT,1.03)   # roof lights in their frames
+    on_hull(M,H,.68,1.25,.2,.03,LIGHT,1.0);on_hull(M,H,.8,1.12,.12,.036,DARK,.8)                                   # the bow: an elevator hatch
     on_hull(M,H,-1.96,-1.6,.5,.035,LIGHT,.98)
     for x in (-.25,0,.25):box(M,(x,.385,-1.78),(.17,.03,.22),DARK,(.9,.9),1.15)                                    # exhaust grilles aft of the deck
     for sx in (1,-1):

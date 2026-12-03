@@ -35,7 +35,7 @@ const _byq=q0(),_byq2=q0(),_byv={x:0,y:0,z:0},_byw={x:0,y:0,z:0,nx:0,ny:0,nz:1,u
 // (2 Dec 2026) the carriers are built round their hangars, with no flight deck: a bay at each of the model's own 'bay'
 // points, in the order the model lists them (launches and landings take them in turn, so the order alternates sides).
 // Each entry: the way that mouth faces (n; forward when left out), its up (u) and its size where it differs.
-BAY.car={dz_sovereign:[{},{},{},{}],dz_bastille:[{},{},{}],dz_homestead:[{},{},{}],
+BAY.car={dz_sovereign:[{},{},{},{}],dz_bastille:[{},{},{}],dz_homestead:[{},{}],
   dz_cathedral:[{},{n:[-1,0,0]},{},{n:[1,0,0]}],
   dz_ravager:[{w:.09,h:.05,d:.26},{n:[0,-1,0],u:[1,0,0],w:.1,h:.055,d:.15}],
   // (2 Dec 2026, the user) the Halcyon destroyer's bay opens aft under its stern, the Ostrova destroyer's downward from the
