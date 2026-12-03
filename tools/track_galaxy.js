@@ -1,7 +1,7 @@
 // Galaxy tracker (user, 2 Dec 2026): copper storage, treasuries, systems, capitals built and lost, and shortages, per power,
 // every galaxy. Loaded with galaxyfast.js --tune; it notices a new galaxy (game time going back) and starts fresh.
-(()=>{window._bd=window._bd||[];let T0=-1,nx=0,seen=new Map(),C=null;
- const fresh=()=>{nx=0;seen=new Map();C={built:{},lost:{},craft:{},strike:{},proj:{},joined:0}};fresh();
+(()=>{window._bd=window._bd||[];let JS=new Map(),T0=-1,nx=0,seen=new Map(),C=null;
+ const fresh=()=>{nx=0;seen=new Map();C={built:{},lost:{},craft:{},strike:{},proj:{},jobs:{},col:{},joined:0};JS=new Map()};fresh();
  const inc=(o,k,n)=>{o[k]=(o[k]||0)+(n||1)};
  const facOf=st=>{for(const f of FAC_IDS)if(S.econ.stock[f]===st)return f;return null};
  const capT=t=>isEsc(t)?'escort':isCar(t)?'carrier':'destroyer';
@@ -12,8 +12,16 @@
  {const o=strikeSize;strikeSize=function(f,cand,tier,role,srcs,maxN){const r=o.apply(this,arguments);try{if(!r&&FAC_IDS.includes(f)){const pl=strikePlan(f,cand,tier,role,srcs,maxN);
    if(!pl)inc(C.strike,f+':no strike within '+maxN+' wins');else{const need={};for(const c of pl)inv.addAll(need,loadout(role,tier,c));let any=0;
      for(const k in need){let h=0;for(const s of srcs)h+=(s&&s[k])||0;if(h<need[k]){inc(C.strike,f+':short of '+k);any=1}}if(!any)inc(C.strike,f+':other')}}}catch(e){}return r}}
+ // ---- jobs (contracts on the board): posted, filled (gone before its deadline, or partly delivered), expired, by kind and poster
+ const jkind=c=>c.car?'carrier haul':c.sup?'project supply':c.cont?'containment supply':c.blk?'blockade run':c.fac==='neutral'?'freeport order':c.fac==='player'?'player order':'faction order';
+ const jobScan=()=>{const now=new Map();for(const c of S.contracts||[])now.set(c.id,c);
+   for(const [id,c] of now)if(!JS.has(id)){const k=jkind(c);inc(C.jobs,k+':posted');inc(C.jobs,k+':reward',c.reward||0);JS.set(id,{k,n0:c.n0||c.n||0,n:c.n||0,until:c.until||0})}else JS.get(id).n=c.n||0;
+   for(const [id,j] of JS)if(!now.has(id)){const got=j.n0-j.n;if(j.n<=0||S.T<j.until-15)inc(C.jobs,j.k+':filled');else if(got>0)inc(C.jobs,j.k+':part');else inc(C.jobs,j.k+':expired');JS.delete(id)}};
+ // ---- colonies: tax paid to the owner, what each colony made (food, ore or gas, parts), and how many are short or blockaded
+ {const o=coMint;coMint=function(c,n){try{inc(C.col,coSide(c.owner)+':tax',n)}catch(e){}return o.apply(this,arguments)}}
+ {const o=coTick;coTick=function(c){const b={...c.store};const r=o.apply(this,arguments);try{const f=coSide(c.owner);for(const k in c.store){const d=(c.store[k]||0)-(b[k]||0);if(d>0)inc(C.col,f+':made '+k,d)}}catch(e){}return r}}
  const os=strategicTick;strategicTick=function(){const r=os.apply(this,arguments);try{
-   if(S.T<T0)fresh();T0=S.T;
+   if(S.T<T0)fresh();T0=S.T;jobScan();
    const now=new Map();for(const t of S.frigates||[])if(t.hull>0)now.set(t.id,t);
    for(const [id,t] of now)if(!seen.has(id))inc(C.built,sideNorm(t.side)+':'+capT(t));
    for(const [id,t] of seen)if(!now.has(id))inc(C.lost,sideNorm(t.side)+':'+capT(t));
@@ -24,6 +32,8 @@
        let pj=null;try{const R=resOf(f).proj;if(R)pj=[R.k,+resProg(R).toFixed(2)]}catch(e){}
        P[f]={cu:Math.round((st.cu||0)+(fl.cu||0)),wire:Math.round((st.wire||0)+(fl.wire||0)),cr:Math.round(S.econ.treasury[f]||0),sys:cc[f]||0,
          caps:(S.frigates||[]).filter(t=>t.hull>0&&t.side===f).length,proj:pj}}
-     _bd.push({k:'snap',T:S.T,P,brood:cc.brood||0,bcaps:(S.frigates||[]).filter(t=>t.hull>0&&t.side==='brood').length,joined:S.capJoin||0,
+     const CL={};for(const c of S.cols||[]){const f=coSide(c.owner),x=CL[f]=CL[f]||{n:0,pop:0,st:[0,0,0,0],short:0,block:0};x.n++;x.pop+=c.pop;x.st[c.stage]++;if(c.shortT>0)x.short++;if(coBlocked(c))x.block++}
+     const open={};for(const c of S.contracts||[])inc(open,jkind(c));
+     _bd.push({k:'snap',T:S.T,P,CL,open,jobs:{...C.jobs},col:{...C.col},brood:cc.brood||0,bcaps:(S.frigates||[]).filter(t=>t.hull>0&&t.side==='brood').length,joined:S.capJoin||0,
        built:{...C.built},lost:{...C.lost},craft:{...C.craft},strike:{...C.strike},proj:{...C.proj}})}}catch(e){if(_bd.length<5)_bd.push({err:String(e)})}return r};
  return 'track'})()

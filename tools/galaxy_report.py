@@ -35,6 +35,14 @@ p('  capitals sent with strikes: %.1f per galaxy'%(sum(x.get('joined',0) for x i
 for k,t in (('craft','WORKSHOP SHORTAGES (stopped below stock target for lack of an input; times per galaxy)'),('proj','PROJECT SHORTAGES (half-hours a funded project was short of this; per galaxy)'),('strike','STRIKES NOT SENT (per galaxy)')):
   p('\n'+t);c=tot(k)
   for kk,v in c.most_common(25):p('  %-40s %8.1f'%(kk,v/n))
+p('\nJOBS per galaxy (kind: posted, filled, part-filled, expired, reward posted)');c=tot('jobs')
+for k in sorted({x.split(':')[0] for x in c}):p('  %-20s posted %6.1f  filled %6.1f  part %5.1f  expired %6.1f  reward %9.0f cr'%(k,c[k+':posted']/n,c[k+':filled']/n,c[k+':part']/n,c[k+':expired']/n,c[k+':reward']/n))
+p('  open on the board by hour (all kinds, mean):  '+'  '.join('%gh %.1f'%(h,st.mean(sum(x.get('open',{}).values()) for x in by[h])) for h in sorted(by)))
+p('\nCOLONIES (per galaxy: tax to the owner, and what the colonies made)');c=tot('col')
+for f in sorted({x.split(':')[0] for x in c}):p('  %-9s tax %8.0f cr   made: %s'%(f,c[f+':tax']/n,', '.join('%s %.0f t'%(x.split(':made ')[1],c[x]/n) for x in sorted(c) if x.startswith(f+':made '))))
+p('  by hour, per power: colonies / thousand people / short / blockaded')
+for h in sorted(by):
+  X=by[h];p('  %4.1fh  '%h+'  '.join('%s %.1f/%.0fk/%.1f/%.1f'%(f[:3],st.mean(x.get('CL',{}).get(f,{}).get('n',0) for x in X),st.mean(x.get('CL',{}).get(f,{}).get('pop',0) for x in X),st.mean(x.get('CL',{}).get(f,{}).get('short',0) for x in X),st.mean(x.get('CL',{}).get(f,{}).get('block',0) for x in X)) for f in F))
 p('\nOFFENSIVES (attacker>owner:kind  launched / won, per galaxy)');o=collections.defaultdict(lambda:[0,0])
 for g in G:
   for k,v in (g.get('off') or {}).items():o[k][0]+=v[0];o[k][1]+=v[1]
