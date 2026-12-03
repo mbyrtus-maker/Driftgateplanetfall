@@ -28,7 +28,7 @@ for h in sorted(by):
 last=[s[-1] for s in S if s]
 def tot(k):
   c=collections.Counter()
-  for x in last:c.update(x[k])
+  for x in last:c.update(x.get(k) or {})
   return c
 p('\nCAPITALS per galaxy (side:type)');b=tot('built');l=tot('lost')
 for k in sorted(set(b)|set(l)):p('  %-22s built %5.1f   lost %5.1f'%(k,b[k]/n,l[k]/n))
