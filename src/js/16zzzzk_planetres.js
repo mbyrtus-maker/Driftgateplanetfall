@@ -267,6 +267,6 @@ function rdAmbition(){if(!rdOn()||NET.cl)return;if(S.T<(S.rdAmbT||0))return;S.rd
 // once every 30 minutes, while the patron has well over the grant to spare. Credits only: the parts still come by freighter.
 // (balance, 24 Nov: with parts bought and hauled, not conjured, most makers were too poor to start a grade 3 project by 2 h)
 const RD_GR={every:1800,keep:15000,k:5,pad:300};
-function rdGrant(m,g){const c=ceOf(m);if(!c||!RD.cost[g]||S.T<(c.grT||0))return 0;const sp=c.ceo==='Innovator'?1:c.ceo==='Cautious'?6:RD.spare,need=Math.ceil(RD.cost[g]+sp*ceUpkeep(m)+ceReserve(m)-ceT(m)+RD_GR.pad);if(need<=0)return 0;
+function rdGrant(m,g){const c=ceOf(m);if(!c||!RD.cost[g]||S.T<(c.grT||0))return 0;const sp=c.ceo==='Innovator'?1:c.ceo==='Cautious'?6:RD.spare,need=Math.ceil(RD.cost[g]+sp*ceUpkeep(m)+ceResBase(m)-ceT(m)+RD_GR.pad);if(need<=0)return 0;
   const pat=ceHomeWallet(m),T=S.econ.treasury[pat]||0;if(T<RD_GR.keep+need*RD_GR.k)return 0;c.grT=S.T+RD_GR.every;const n=transfer(pat,ceW(m),need);c.grant=(c.grant||0)+n;return n}
 {const o=strategicTick;strategicTick=function(){const r=o.apply(this,arguments);try{if(S&&!S.training){rdAmbition();for(const m in MAKERS){const c=ceOf(m),P=c&&c.rd;if(P&&P.stage==='trials'&&P.until>S.T+1e5&&S.T-(P.flyAt=P.flyAt||S.T)>1800)rdLaunch(m)}}}catch(e){console.error(e)}return r}}

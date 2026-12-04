@@ -33,7 +33,7 @@
 //     sale. 30 to 60 minutes later a new company opens at the same home, capitalised by the home, making the same kinds of
 //     part under a new name, with a new CEO and small fresh traits.
 const CE={floor0:.6,floorH:3,markup:1.5,shut:7200,start:8000,dues:.15,floor:1.15,base:60,lineF:.5,lineMin:10,shelf:1,cap:4,struggleH:2,reborn:[1800,3600],review:900,window:2700,twCool:1800,twMax:3,twStep:[.02,.04],trCap:.25,magCap:2,
-  refit:{peace:12,tension:16,war:24,every:300,keep:3000,away:.35},wear:.5,div:.4,divHome:.6,grace:7200,
+  refit:{peace:12,tension:16,war:24,every:300,keep:3000,away:.35,fp:1},wear:.5,div:.4,divHome:.6,grace:7200,
   ceos:['Penny-pincher','Premium','Innovator','Expansionist','Cautious','Generous','Discounter','Restless']};
 const CE_KSTAT={gun:['dmg','ammo'],laser:['dmg','e'],missile:['mag','lock'],torpedo:['mag','lock'],charge:['mag'],mlaser:['ml','e'],cargo:['cargo'],scanner:['scan'],dronec:['dh','dd']};
 const CE_BAD={e:1,lock:1};   // stats where a rise is a weakness
@@ -71,7 +71,7 @@ function ceApply(){if(S&&S.corp&&!NET.cl)for(const m in S.corp)if(S.corp[m]&&!S.
       I.name=c&&c.short&&c.short!==d.short?D.name.replace(d.short,c.short):D.name;I.trTxt=id.startsWith('mq_')?`${MAKERS[m].name}: standard.`:(trText(I.tr)?`${MAKERS[m].name}: ${trText(I.tr)}.`:`${MAKERS[m].name}: standard.`);
       const tw=c&&c.ln&&c.ln[id]&&c.ln[id].tw;if(tw)I.trTxt+=` Revised ${tw===1?'once':tw===2?'twice':tw+' times'}.`}}}
 function ceInit(){if(S.corp||NET.cl||S.training)return;S.corp={};for(const m in MAKERS){const home=ceHomeWallet(m);S.corp[m]={logo:m,ceo:pick(CE.ceos),ceoT:0,ln:{},tr:{},sales:[],hist:[],E:0,px:0,pxH:[],div:0,gen:1,inc:0,cost:0};
-    transfer(home,ceW(m),CE.start);S.corp[m].store={...CE_STOCK};if(S.ledger0){const v=invVec(CE_STOCK);for(const e of RAWS)S.ledger0.tot[e]+=v[e]}}ceApply()}
+    transfer(home,ceW(m),CE.start+ceRdRes(m));S.corp[m].store={...CE_STOCK};if(S.ledger0){const v=invVec(CE_STOCK);for(const e of RAWS)S.ledger0.tot[e]+=v[e]}}ceApply()}
 // (user, 8 Nov 2026) "Double the makers' starting treasury. Give the makers some components to start with." A maker starts with 8,000 cr and
 // its own store of components (made with the galaxy), which its works use before buying off the market; its supply runs land there too
 const CE_STOCK={plate:60,wire:40,coil:20};
@@ -91,7 +91,14 @@ function ceSale(m,id,n,paid,wallet,sid){if(!S.corp||!(paid>0))return;const c=ceO
   try{const spent=c0-P.credits,n=n0-(c.market[k]||0);if(spent>0&&n>0)ceSale(I.maker,k,n,spent,wl,P.sector)}catch(e){console.error(e)}return r}}
 // ---- the works: prudent, and paying for their components
 function ceSold(m,id,span){const c=ceOf(m);let n=0;for(const x of c.sales)if(x[1]===id&&x[0]>S.T-span)n+=x[2];return n}
-function ceReserve(m){const c=ceOf(m);return(c.ceo==='Penny-pincher'?5:c.ceo==='Cautious'?6:1)*ceUpkeep(m)}
+function ceResBase(m){const c=ceOf(m);return(c.ceo==='Penny-pincher'?5:c.ceo==='Cautious'?6:1)*ceUpkeep(m)}
+// (user, 4 Dec 2026) "Companies should hold enough reserve to cover an R&D project per line": a maker starts with, and keeps back
+// from its works' buying, its freight and its dividends, the cost of the next grade's R&D on every line it makes (a line at
+// grade 5, or with no grades, counts nothing). R&D itself draws on that reserve. A maker that fails after a grade upgrade:
+// "then it's just business".
+function ceRdRes(m){let r=0;for(const id of MK_LINE[m]||[]){if(!ITEMS[id+'_g2'])continue;const g=(typeof rdLineG==='function'?rdLineG(m,id):1)+1;if(g<=5&&RD_COST_OF(g))r+=RD_COST_OF(g)}return r}
+function RD_COST_OF(g){return typeof RD==='object'&&RD.cost?RD.cost[g]||0:0}
+function ceReserve(m){return ceResBase(m)+ceRdRes(m)}
 makersTick=function(){if(NET.cl||!S||S.training||S.unb)return;S.mkT=S.mkT||0;if(S.T<S.mkT)return;S.mkT=S.T+MK_WORKS.every;
   if(!S.corpConv){try{corpConvert()}catch(e){}S.corpConv=1}
   for(const m in MAKERS){const R=mkAtHome(m);if(!R)continue;if(S.corp&&!ceAlive(m))continue;const st=mkStock(R);
@@ -112,11 +119,11 @@ function ceMinute(){const T=S.T;for(const m in MAKERS){const c=ceOf(m);if(!c)con
     const str=ceT(m)<CE.struggleH*ceUpkeep(m);if(str&&!c.str){c.str=1;ceNews(m,`is in trouble: under ${CE.struggleH} hours of running costs left (${fmt(ceT(m))} cr).`)}else if(!str&&c.str&&ceT(m)>CE.struggleH*1.5*ceUpkeep(m))c.str=0}}
 function ceFail(m,why){const c=ceOf(m);if(c.rd){if(c.rd.proto)inv.addAll(ceStore(m),c.rd.proto);c.rd=null}c.dead=1;c.str=0;c.floorH=0;c.vals=0;c.px0=0;c.reborn=S.T+rnd(...CE.reborn);const left=ceT(m);if(left>0)transfer(ceW(m),ceHostWallet(m),left);
   ceNews(m,why==='floor'?`has been liquidated after ${CE.floorH} hours with its shares on the floor. Its works are closed and what it made stays on sale; a new company will take them over.`:`has failed. Its works are closed; what it made stays on sale, and its shares are worthless.`,true)}
-function ceReborn(m){const c=ceOf(m),home=ceHomeWallet(m);if((S.econ.treasury[home]||0)<CE.start){c.reborn=S.T+300;return}const old=MAKERS[m].name;
+function ceReborn(m){const c=ceOf(m),home=ceHomeWallet(m);if((S.econ.treasury[home]||0)<CE.start+ceRdRes(m)){c.reborn=S.T+300;return}const old=MAKERS[m].name;
   let nm,sh,i=0;do{sh=pick(CE_NAMES[0]);nm=`${sh} ${pick(CE_NAMES[1])}`;i++}while(i<20&&Object.values(MAKERS).some(x=>x.short===sh));
   c.name=nm;c.short=sh;c.dead=0;c.gen=(c.gen||1)+1;c.logo=ceNewLogo(m);c.ceo=pick(CE.ceos);c.ceoT=S.T;c.ln={};c.tr={};c.sales=[];c.E=0;c.iv=0;c.mar=0;c.up=0;c.px0=0;c.floorH=0;c.pxH=[];c.inc=0;c.cost=0;
   for(const id of ceTrLines(m)){const ks=CE_KSTAT[ITEMS[id].part];if(!ks)continue;const s=ks[0],tr={};tr[s]=s==='mag'?1:(CE_BAD[s]?-1:1)*Math.round(rnd(.04,.08)*100)/100;ceBalance(tr,ITEMS[id].part);c.tr[id]=tr}
-  transfer(home,ceW(m),CE.start);ceApply();ceNews(m,`opens at ${DEF[mkHomeSid(m)].name} in the works ${old} left, under CEO trait ${c.ceo}. Its new mark: ${MK_LOGO[c.logo].n}.`,true)}
+  transfer(home,ceW(m),CE.start+ceRdRes(m));ceApply();ceNews(m,`opens at ${DEF[mkHomeSid(m)].name} in the works ${old} left, under CEO trait ${c.ceo}. Its new mark: ${MK_LOGO[c.logo].n}.`,true)}
 // ---- tweaks
 function ceBalance(tr,kind){const ks=CE_KSTAT[kind]||[];let good=0,bad=0;for(const k in tr){const v=(k==='mag'?tr[k]*.1:tr[k])*(CE_BAD[k]?-1:1);if(v>0)good+=v;else bad-=v}
   const need=good*.5-bad;if(need<=.001)return tr;const w=ks.find(k=>k!=='mag'&&!((tr[k]||0)*(CE_BAD[k]?-1:1)>0))||'speed';const sg=CE_BAD[w]?1:-1;tr[w]=Math.round(((tr[w]||0)+sg*need)*100)/100;return tr}
@@ -145,7 +152,7 @@ function ceLeads(){const u={};for(const m in MAKERS){const c=ceOf(m);if(!c||c.de
 function ceHour(){const LEAD=ceLeads();for(const m in MAKERS){const c=ceOf(m);if(!c||c.dead)continue;c.lead=LEAD[m]||0;const cf=c.inc-c.cost,p=(c.mar||0)-(c.up||0);c.inc=0;c.cost=0;c.mar=0;c.up=0;c.E=c.E?c.E*.6+p*.4:p;if(!c.rd)c.iv=Math.round((c.iv||0)*(c.lead?.95:.8));c.hist.push([S.T,p,ceT(m)]);if(c.hist.length>48)c.hist.shift();
     let sv=0;for(const sid in S.stations){const R=S.stations[sid];if(!R)continue;let st;try{st=mkStock(R)}catch(e){continue}for(const id of MK_LINE[m])for(let g=1;g<=5;g++){const gid=g>1?`${id}_g${g}`:id;if(st[gid])sv+=st[gid]*ceComp(mkHomeSid(m),gid)}}
     const px=Math.max(1,(ceT(m)+sv+(c.iv||0)+8*c.E)/100*(1+Math.min(.45,.15*c.lead)));c.px=px;c.pxH.push(Math.round(px*10)/10);if(c.pxH.length>48)c.pxH.shift();
-    if(p>0&&!c.str){const k=c.ceo==='Generous'?1.5:c.ceo==='Cautious'?.6:1,d=Math.floor(p*CE.div*k);if(d>0){const a=transfer(ceW(m),ceHomeWallet(m),Math.floor(d*CE.divHome)),b=transfer(ceW(m),'neutral',d-Math.floor(d*CE.divHome));c.div+=a+b}}
+    if(p>0&&!c.str){const k=c.ceo==='Generous'?1.5:c.ceo==='Cautious'?.6:1,d=Math.min(Math.floor(p*CE.div*k),Math.max(0,Math.floor(ceT(m)-ceReserve(m))));if(d>0){const a=transfer(ceW(m),ceHomeWallet(m),Math.floor(d*CE.divHome)),b=transfer(ceW(m),'neutral',d-Math.floor(d*CE.divHome));c.div+=a+b}}
     const H=c.pxH,n=H.length;if(n>=3&&S.T-c.ceoT>=CE.grace&&H[n-1]<H[n-2]*.95&&H[n-2]<H[n-3]*.95){const old=c.ceo;c.ceo=pick(CE.ceos.filter(x=>x!==old));c.ceoT=S.T;ceNews(m,`'s board has replaced its CEO after two hours of shares falling 5% or more: out goes a ${old}, in comes a ${c.ceo}.`)}}
   ceFloor()}
 // (user, 8 Nov 2026) "if a company's stock is on the floor long enough it's liquidated and a new maker created". The floor is
