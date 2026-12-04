@@ -1,7 +1,7 @@
 // Galaxy tracker (user, 2 Dec 2026): copper storage, treasuries, systems, capitals built and lost, and shortages, per power,
 // every galaxy. Loaded with galaxyfast.js --tune; it notices a new galaxy (game time going back) and starts fresh.
 (()=>{window._bd=window._bd||[];let JS=new Map(),T0=-1,nx=0,seen=new Map(),C=null;
- const fresh=()=>{nx=0;seen=new Map();C={built:{},lost:{},craft:{},strike:{},proj:{},jobs:{},col:{},comp:{},joined:0};JS=new Map()};fresh();
+ const fresh=()=>{nx=0;seen=new Map();C={built:{},lost:{},craft:{},strike:{},proj:{},jobs:{},col:{},comp:{},cl:{},joined:0};JS=new Map()};fresh();
  const inc=(o,k,n)=>{o[k]=(o[k]||0)+(n||1)};
  const facOf=st=>{for(const f of FAC_IDS)if(S.econ.stock[f]===st)return f;return null};
  const capT=t=>isEsc(t)?'escort':isCar(t)?'carrier':'destroyer';
@@ -31,9 +31,11 @@
  const rec=(o,k,n,dir)=>{if(!(n>0)||!COMP.has(k))return;const w=SM.get(o);if(!w)return;const [f,place]=w.split('|');inc(C.comp,f+'|'+k+'|'+dir+'|'+who()+(place==='warehouse'?'':' @'+place),n)};
  {const a0=inv.add;inv.add=function(o,k,n){if(n>0&&SM.size&&COMP.has(k))rec(o,k,n,'in');return a0.apply(this,arguments)}}
  {const t0=inv.take;inv.take=function(o,k,n){const got=t0.apply(this,arguments);if(got>0&&SM.size&&COMP.has(k))rec(o,k,got,'out');return got}}
+ // (4 Dec 2026) capital lives: how long each lived, and whether another capital of its side was in its system when it died
+ {const ok=killFrigateToken;killFrigateToken=function(t,how){try{const k=sideNorm(t.side)+':'+capT(t);inc(C.cl,k+':n');inc(C.cl,k+':age',Math.max(0,S.T-(t._b==null?S.T:t._b)));if(frigatesIn(t.sector).some(o=>o!==t&&o.side===t.side&&o.hull>0))inc(C.cl,k+':mates')}catch(e){}return ok.apply(this,arguments)}}
  const os=strategicTick;strategicTick=function(){try{smRefresh()}catch(e){}const r=os.apply(this,arguments);try{
    if(S.T<T0)fresh();T0=S.T;jobScan();
-   const now=new Map();for(const t of S.frigates||[])if(t.hull>0)now.set(t.id,t);
+   const now=new Map();for(const t of S.frigates||[])if(t.hull>0){now.set(t.id,t);if(t._b==null)t._b=S.T}
    for(const [id,t] of now)if(!seen.has(id))inc(C.built,sideNorm(t.side)+':'+capT(t));
    for(const [id,t] of seen)if(!now.has(id))inc(C.lost,sideNorm(t.side)+':'+capT(t));
    seen=now;
@@ -50,5 +52,5 @@
      const MK={};try{for(const m in MAKERS){const c=S.corp&&S.corp[m],R=mkAtHome(m),st=R?mkStock(R):null;let u=0;for(const x of(c&&c.sales)||[])u+=x[2];let sh=0;if(st)for(const id of(typeof MK_LINE!=='undefined'&&MK_LINE[m])||[])sh+=st[id]||0;
        MK[m]={cr:Math.round(S.econ.treasury[ceW(m)]||0),inc:Math.round((c&&c.inc)||0),cost:Math.round((c&&c.cost)||0),mar:Math.round((c&&c.mar)||0),sold:u,shelf:sh,home:!!R,dead:!!(c&&c.dead)}}}catch(e){}
      window._bd.push({k:'snap',T:S.T,robbed:S.robbed||0,P,CL,open,jobs:{...C.jobs},col:{...C.col},brood:cc.brood||0,bcaps:(S.frigates||[]).filter(t=>t.hull>0&&t.side==='brood').length,joined:S.capJoin||0,
-       built:{...C.built},MK,comp:{...C.comp},lost:{...C.lost},craft:{...C.craft},strike:{...C.strike},proj:{...C.proj}})}}catch(e){if(window._bd.length<5)window._bd.push({err:String(e)})}return r};
+       built:{...C.built},MK,comp:{...C.comp},cl:{...C.cl},lost:{...C.lost},craft:{...C.craft},strike:{...C.strike},proj:{...C.proj}})}}catch(e){if(window._bd.length<5)window._bd.push({err:String(e)})}return r};
  return 'track'})()

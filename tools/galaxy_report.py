@@ -33,6 +33,10 @@ def tot(k):
 p('\nCAPITALS per galaxy (side:type)');b=tot('built');l=tot('lost')
 for k in sorted(set(b)|set(l)):p('  %-22s built %5.1f   lost %5.1f'%(k,b[k]/n,l[k]/n))
 p('  capitals sent with strikes: %.1f per galaxy'%(sum(x.get('joined',0) for x in last)/n))
+c=tot('cl')
+for k in sorted({x.rsplit(':',1)[0] for x in c}):
+  m=c[k+':n']
+  if m:p('  %-22s killed %5.1f per galaxy: lived %.1f min on average, %.0f%% died with another capital of its side beside it'%(k,m/n,c[k+':age']/m/60,100*c[k+':mates']/m))
 for k,t in (('craft','WORKSHOP SHORTAGES (stopped below stock target for lack of an input; times per galaxy)'),('proj','PROJECT SHORTAGES (half-hours a funded project was short of this; per galaxy)'),('strike','STRIKES NOT SENT (per galaxy)')):
   p('\n'+t);c=tot(k)
   for kk,v in c.most_common(25):p('  %-40s %8.1f'%(kk,v/n))
