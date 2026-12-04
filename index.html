@@ -24902,7 +24902,7 @@ function spPortsNear(sid){return FREEPORTS.map(F=>F.sid).filter(id=>isFreeF(S.st
 //    Each in five finishes, by the world's type.
 //  - The bed: E lies down. The galaxy's clock runs HTL.warp times faster (step() is run that many times a frame) and both
 //    kinds of heat (customs heat, 16l_smuggling.js; the Unbound's, 01_core.js) cool HTL.cool times faster per game second.
-const HTL={fee:100,eye:1.66,sitEye:1.1,body:.35,walk:3.1,use:2,F2:3.4,warp:4,cool:3,alt:62,off:112,pitch:.5,shelf:[1.9,1.35,2.45,.8],n:.07,far:700};
+const HTL={sky:900,fee:100,eye:1.66,sitEye:1.1,body:.35,walk:3.1,use:2,F2:3.4,warp:4,cool:3,alt:62,off:112,pitch:.5,shelf:[1.9,1.35,2.45,.8],n:.07,far:700};
 let HT=null,HT_FORCE=null;
 const HT_ERR={n:0};
 function htErr(e){if(HT_ERR.n++<3)console.error(e)}
@@ -25098,8 +25098,12 @@ function htSite(c,L){const P=S.player;let q=null,main=true;try{const Lp=coPads(c
   const a0=Math.atan2(q.z-c.z,q.x-c.x),grid=CO_L[c.id]&&CO_L[c.id].grid;
   const hit=(x,z,y)=>{if(!grid)return 0;let top=0;for(let gx=Math.floor((x-24)/200);gx<=Math.floor((x+24)/200);gx++)for(let gz=Math.floor((z-24)/200);gz<=Math.floor((z+24)/200);gz++)for(const b of grid.get(gx+','+gz)||[])if(b.x1>x-24&&b.x0<x+24&&b.z1>z-24&&b.z0<z+24&&b.y1>y-16)top=Math.max(top,b.y1);return top};
   let best=null;for(const da of[0,.5,-.5,1,-1,1.6,-1.6,2.4,-2.4,Math.PI]){const a=a0+da,x=q.x+Math.cos(a)*HTL.off,z=q.z+Math.sin(a)*HTL.off,y=q.y-PF.Y+HTL.alt,t=hit(x,z,y);if(!t){best={x,z,y,t:0};break}if(!best||t<best.t)best={x,z,y,t}}
-  if(best.t)best.y=best.t+18;let gy=0;try{gy=pfGas(c.sid)?coDeck(c.sid,best.x,best.z):coGround(c.sid,best.x,best.z)}catch(e){}
-  return{O:{x:best.x,y:PF.Y+best.y,z:best.z},pad:q,main,drop:clamp(best.y-gy+8,10,600),yaw:Math.atan2(c.x-best.x,c.z-best.z)-L.aim}}
+  if(best.t)best.y=best.t+18;
+  // (3 Dec 2026, user: "They should be top floor rooms") the room is the top floor of its tower: it stands level with the tallest
+  // towers within HTL.sky m, so the windows look out across the skyline
+  if(grid){let top=0;for(const a of grid.values())for(const b of a){const x=(b.x0+b.x1)/2,z=(b.z0+b.z1)/2;if(hyp(x-best.x,z-best.z)<HTL.sky)top=Math.max(top,b.y1)}if(top+6>best.y)best.y=top+6}
+  let gy=0;try{gy=pfGas(c.sid)?coDeck(c.sid,best.x,best.z):coGround(c.sid,best.x,best.z)}catch(e){}
+  return{O:{x:best.x,y:PF.Y+best.y,z:best.z},pad:q,main,drop:clamp(best.y-gy+8,10,2000),yaw:Math.atan2(c.x-best.x,c.z-best.z)-L.aim}}
 // ---- what stands outside (drawn with the world): the tower under the room, the pad's apron, and the lights of both
 function htExt(H,c){const g=new GB(),q=new GB(),L=H.L,O=H.O,p=H.pad,px=p.x-O.x,py=p.y-O.y,pz=p.z-O.z,MT=[.42,.43,.46],rn=cvBrRng(31+c.id*7);
   g.set(0,-H.drop/2-.34,0,H.q).box(2*L.X+3.4,H.drop,2*L.Z+3.4,[.5,.52,.56]);for(let k=1;k<Math.min(40,H.drop/4.2);k++)q.set(0,-.3-k*4.2,0,H.q).box(2*L.X+3.5,1.1,2*L.Z+3.5,[1,.84,.55],.9);
