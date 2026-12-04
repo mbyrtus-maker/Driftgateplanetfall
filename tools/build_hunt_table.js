@@ -12,7 +12,7 @@ const src=fs.readFileSync(JS,'utf8');const LF=eval('('+src.match(/const LF=(\{[\
 const tierV=t=>LF.t[Math.max(1,Math.min(LF.t.length-1,Math.round(t||1)))];
 const J={};for(const f of['hunt_c.json','hunt_cw.json']){const p=path.join(__dirname,'calib_jobs',f);if(fs.existsSync(p))for(const j of JSON.parse(fs.readFileSync(p,'utf8')))J[j[0]]=j}
 const R=[].concat(...process.argv.slice(2).map(f=>JSON.parse(fs.readFileSync(f,'utf8'))));const T={};
-const sigOf=u=>{const w=u.find(c=>/^carrier:w\d+$/.test(c));if(w)return'C@'+w.split(':w')[1];return u.map(c=>c==='carrier'?'C':c==='destroyer'?'D':'E').sort().join('')};
+const sigOf=u=>{const w=u.find(c=>/^carrier:w\d+$/.test(c));return u.map(c=>/^carrier/.test(c)?'C':c==='destroyer'?'D':'E').sort().join('')+(w?'@'+w.split(':w')[1]:'')};   /* CE@6: a carrier with 6 craft aboard and an escort */
 for(const r of R){const j=J[r.name];if(!j||!r.n)continue;const sig=sigOf(j[2]);let d=0;for(const s of j[4]){const[,cls,t]=s.split(':');d+=(LF.q[cls]||1)*tierV(+t)*(LF.s[j[3]]||1)}
   const hw=r.B_wins,cw=1-hw,hullWin=cw>0?Math.max(0,Math.min(1,1-r.A_capHull/cw)):1,hl=1-(r.B_fLeft==null?1:r.B_fLeft);
   (T[sig]=T[sig]||[]).push({d,n:r.n,hw,hullWin,hl})}
