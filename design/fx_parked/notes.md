@@ -59,3 +59,8 @@ model. Whether the Unbound ever salvage Freehold hulls is a design question for 
   `loop_brood.gif`, `loop_unbound.gif`
 - Scratch scripts: `work/fxlib.py` (model loading, renderer), `work/effects.py` (the six effects), `work/sheet_*.py`,
   `work/gifs.py`. Run with `python3 work/sheet_varkesh.py` etc. from `/tmp/fxmock/work`.
+
+## Change noted for when this is unparked (user, 3 Dec 2026)
+Player faction: the energy pulse does not wash over the whole hull. It travels only along the ship's lit energy-bar strips (the
+light bars on the hull), as a bright segment running down each bar and back. The rest of the hull stays as it is. The mock in
+sheet_player.png / loop_player.gif shows the old whole-hull band and needs redoing this way.
