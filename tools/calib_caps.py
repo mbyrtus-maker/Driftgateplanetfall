@@ -17,7 +17,7 @@ SETUP=r"""(()=>{running=false;exitSector();
  window.CAPS=function(A0,B0,maxT,seed){S=JSON.parse(_CSNAP);for(const k in WORLDS)delete WORLDS[k];W=null;const sid=_CSID;
   const toks={A:[],B:[]};
   for(const [key,X] of [['A',A0],['B',B0]])for(const u of X.units){let t=null;
-    if(u==='escort')t=makeEscort(X.side,sid,{},null);else if(u==='carrier')t=makeCarrier(X.side,sid,{},null,true);else if(u==='destroyer')t=makeDestroyer(X.side,sid,{},null);
+    if(u==='escort')t=makeEscort(X.side,sid,{},null);else if(u==='carrier')t=makeCarrier(X.side,sid,{},null,true);else if(/^carrier:w\d+$/.test(u)){const n=+u.split(':w')[1],oc=carFullLoad;carFullLoad=function(t){oc.apply(this,arguments);t.wing.length=Math.min(t.wing.length,n)};try{t=makeCarrier(X.side,sid,{},null,true)}finally{carFullLoad=oc}}   /* (4 Dec 2026) a carrier with only n craft aboard (the rest out on a strike) */else if(u==='destroyer')t=makeDestroyer(X.side,sid,{},null);
     if(t)toks[key].push(t.id)}
   const w=openWorld(sid);W=w;W.player=null;W.popT=1e9;
   const keep=new Set();const grp={A:[],B:[]};const gates=W.ents.filter(e=>e.type==='gate');

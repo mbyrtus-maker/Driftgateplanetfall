@@ -4,13 +4,15 @@
 // C carrier, D destroyer, E escort). Each point: [d, hunters win, capital hull lost when the capitals win, hunters lost when the
 // capitals win, hunters lost when the hunters win], live means; d = the hunters' dogfight value (class x tier x side, as the
 // station tables); hunters' wins made non-decreasing in d. The game interpolates between points and holds the ends.
-//   node tools/build_hunt_table.js /path/hunt_out.json
+// (4 Dec 2026) also hunt_cw.json: a lone carrier with 0, 6 or 12 craft aboard (the rest out on a strike): tables C@0, C@6,
+// C@12 (C = all 18 aboard); the game interpolates between them by the craft aboard.
+//   node tools/build_hunt_table.js /path/hunt_out.json [/path/hunt_cw_out.json]
 const fs=require('fs'),path=require('path');const ROOT=path.join(__dirname,'..'),JS=path.join(ROOT,'src/js/04b_livefit.js');
 const src=fs.readFileSync(JS,'utf8');const LF=eval('('+src.match(/const LF=(\{[\s\S]*?\});\r?\n/)[1]+')');
 const tierV=t=>LF.t[Math.max(1,Math.min(LF.t.length-1,Math.round(t||1)))];
-const jobs=JSON.parse(fs.readFileSync(path.join(__dirname,'calib_jobs/hunt_c.json'),'utf8')),J={};for(const j of jobs)J[j[0]]=j;
-const R=JSON.parse(fs.readFileSync(process.argv[2],'utf8'));const T={};
-const sigOf=u=>u.map(c=>c==='carrier'?'C':c==='destroyer'?'D':'E').sort().join('');
+const J={};for(const f of['hunt_c.json','hunt_cw.json']){const p=path.join(__dirname,'calib_jobs',f);if(fs.existsSync(p))for(const j of JSON.parse(fs.readFileSync(p,'utf8')))J[j[0]]=j}
+const R=[].concat(...process.argv.slice(2).map(f=>JSON.parse(fs.readFileSync(f,'utf8'))));const T={};
+const sigOf=u=>{const w=u.find(c=>/^carrier:w\d+$/.test(c));if(w)return'C@'+w.split(':w')[1];return u.map(c=>c==='carrier'?'C':c==='destroyer'?'D':'E').sort().join('')};
 for(const r of R){const j=J[r.name];if(!j||!r.n)continue;const sig=sigOf(j[2]);let d=0;for(const s of j[4]){const[,cls,t]=s.split(':');d+=(LF.q[cls]||1)*tierV(+t)*(LF.s[j[3]]||1)}
   const hw=r.B_wins,cw=1-hw,hullWin=cw>0?Math.max(0,Math.min(1,1-r.A_capHull/cw)):1,hl=1-(r.B_fLeft==null?1:r.B_fLeft);
   (T[sig]=T[sig]||[]).push({d,n:r.n,hw,hullWin,hl})}

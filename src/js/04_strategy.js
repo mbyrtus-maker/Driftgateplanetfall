@@ -559,7 +559,11 @@ function engageResponse(ev){ev.stage='engaged';ev.until=S.T+(ev.kind==='hunt'?30
 // (user, 4 Dec 2026) decided by live tables (LH: hunter groups against capital groups, tools/build_hunt_table.js) where one
 // covers the capital group; the fitted model only where none does
 function lfHunt(A,caps){if(typeof LH==='undefined')return null;const sig=caps.map(t=>isCar(t)?'C':isEsc(t)?'E':'D').sort().join(''),P=LH[sig];if(!P)return null;
-  let d=0;for(const u of A)d+=lfFv(u);const at=i=>{if(d<=P[0][0])return P[0][i];for(let j=1;j<P.length;j++)if(d<=P[j][0]){const a=P[j-1],b=P[j];return b[0]===a[0]?b[i]:a[i]+(b[i]-a[i])*(d-a[0])/(b[0]-a[0])}return P[P.length-1][i]};
+  let d=0;for(const u of A)d+=lfFv(u);const atP=(P,i)=>{if(d<=P[0][0])return P[0][i];for(let j=1;j<P.length;j++)if(d<=P[j][0]){const a=P[j-1],b=P[j];return b[0]===a[0]?b[i]:a[i]+(b[i]-a[i])*(d-a[0])/(b[0]-a[0])}return P[P.length-1][i]};
+  // (4 Dec 2026) a lone carrier fights with the craft it has aboard (the rest may be out on a strike): live tables with 0, 6, 12
+  // and all 18 aboard, blended by the craft aboard
+  let at=i=>atP(P,i);if(sig==='C'&&LH['C@0']){const n=Math.max(0,Math.min(CAR_WING,(caps[0].wing||[]).length)),K=[[0,LH['C@0']],[6,LH['C@6']],[12,LH['C@12']],[CAR_WING,P]].filter(x=>x[1]);
+    let lo=K[0],hi=K[K.length-1];for(let j=1;j<K.length;j++)if(n<=K[j][0]){lo=K[j-1];hi=K[j];break}const f=hi[0]===lo[0]?0:(n-lo[0])/(hi[0]-lo[0]);at=i=>atP(lo[1],i)+(atP(hi[1],i)-atP(lo[1],i))*f}
   const aWon=Math.random()<at(1);return{aWon,p:at(1),lossA:aWon?at(4):at(3),lossB:aWon?1:at(2),live:1}}
 function lfCapFight(A,caps,force,s){const D=caps.map(lfCapUnit),L=lfHunt(A,caps),B=L||lfBattle(A,D);
   if(L){if(force){if(force.torpedo)toDebris(s,{torpedo:inv.take(force,'torpedo',force.torpedo)});loseInv(force,B.lossA,s)}for(const t of caps){const hM=capHullMax(t);if(B.aWon)t.hull=0;else t.hull-=B.lossB*hM}return B}
