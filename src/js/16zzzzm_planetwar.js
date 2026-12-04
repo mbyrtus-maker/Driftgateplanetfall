@@ -55,7 +55,8 @@ function pwStart(c,att,ph){const w=pwOf(c.sid);if(w.war)return w.war;const def=c
   if(FAC_IDS.includes(att))pwSendTr(att,c,PW_T.send,true);
   feed(att==='rebels'?`⚑ Rebellion on ${PLANETS[c.sid].name}: ${c.name} has risen against ${pwSideName(def)}.`:ph==='siege'?`⚔ ${pwSideName(att)} ${att==='player'?'are':'is'} besieging the gate of ${PLANETS[c.sid].name} (${c.name}, held by ${pwSideName(def)}).`:`⚔ ${pwSideName(att)} landed on ${PLANETS[c.sid].name}.`,def==='player'||att==='player'?'bad':'warn');
   if(ph==='ground')pwLand(c,w);return w.war}
-function pwEnd(c,w,why,kind){feed(why,kind||'info');w.war=null;w.cool=S.T+PW.cool;const P=S.player;if(P.pwm&&P.pwm.sid===c.sid){feed(`Air support on ${PLANETS[c.sid].name} is over: the fighting has stopped.`,'info');P.pwm=null}}
+function pwEnd(c,w,why,kind){feed(why,kind||'info');try{if(w.war&&w.war.as&&Object.keys(w.war.as).some(k=>w.war.as[k]>0))pwWithdraw(c,w.war)}catch(e){console.error(e)}w.war=null;   /* (4 Dec 2026) a lifted siege's staged supplies go home (they were dropped: the ledger drift in medicine and food) */
+  w.cool=S.T+PW.cool;const P=S.player;if(P.pwm&&P.pwm.sid===c.sid){feed(`Air support on ${PLANETS[c.sid].name} is over: the fighting has stopped.`,'info');P.pwm=null}}
 // the attacker lands its troops and supplies (a power from its pool and its warehouse)
 function pwLand(c,w){const W2=w.war,A=W2.att;W2.tg=S.T;if(FAC_IDS.includes(A)){const n=inv.take(W2.as,'trp',W2.z.length*5);if(n>0){for(let i=0;i<n;i++)W2.z[i%W2.z.length].a+=1}
     const st=S.econ.stock[A]||{},load={};for(const k of['food','med']){const q=Math.min(st[k]||0,Math.ceil(n*(k==='food'?3:1)));if(q>0)load[k]=inv.take(st,k,q)}

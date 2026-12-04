@@ -20127,7 +20127,8 @@ function pwStart(c,att,ph){const w=pwOf(c.sid);if(w.war)return w.war;const def=c
   if(FAC_IDS.includes(att))pwSendTr(att,c,PW_T.send,true);
   feed(att==='rebels'?`⚑ Rebellion on ${PLANETS[c.sid].name}: ${c.name} has risen against ${pwSideName(def)}.`:ph==='siege'?`⚔ ${pwSideName(att)} ${att==='player'?'are':'is'} besieging the gate of ${PLANETS[c.sid].name} (${c.name}, held by ${pwSideName(def)}).`:`⚔ ${pwSideName(att)} landed on ${PLANETS[c.sid].name}.`,def==='player'||att==='player'?'bad':'warn');
   if(ph==='ground')pwLand(c,w);return w.war}
-function pwEnd(c,w,why,kind){feed(why,kind||'info');w.war=null;w.cool=S.T+PW.cool;const P=S.player;if(P.pwm&&P.pwm.sid===c.sid){feed(`Air support on ${PLANETS[c.sid].name} is over: the fighting has stopped.`,'info');P.pwm=null}}
+function pwEnd(c,w,why,kind){feed(why,kind||'info');try{if(w.war&&w.war.as&&Object.keys(w.war.as).some(k=>w.war.as[k]>0))pwWithdraw(c,w.war)}catch(e){console.error(e)}w.war=null;   /* (4 Dec 2026) a lifted siege's staged supplies go home (they were dropped: the ledger drift in medicine and food) */
+  w.cool=S.T+PW.cool;const P=S.player;if(P.pwm&&P.pwm.sid===c.sid){feed(`Air support on ${PLANETS[c.sid].name} is over: the fighting has stopped.`,'info');P.pwm=null}}
 // the attacker lands its troops and supplies (a power from its pool and its warehouse)
 function pwLand(c,w){const W2=w.war,A=W2.att;W2.tg=S.T;if(FAC_IDS.includes(A)){const n=inv.take(W2.as,'trp',W2.z.length*5);if(n>0){for(let i=0;i<n;i++)W2.z[i%W2.z.length].a+=1}
     const st=S.econ.stock[A]||{},load={};for(const k of['food','med']){const q=Math.min(st[k]||0,Math.ceil(n*(k==='food'?3:1)));if(q>0)load[k]=inv.take(st,k,q)}
@@ -21340,7 +21341,7 @@ function loyJoin(c,side){const was=c.owner;c.owner=side;c._own=side;c.fav={};c.r
   const who=side==='player'?(S.player.decl?S.player.decl.name:'you'):sideName(side);
   allFeed(`⚑ ${c.name} on ${PLANETS[c.sid].name} leaves the Freeport Compact and joins ${who}.`,side==='player'?'good':'news');try{chron(`${c.name} joined ${who}.`)}catch(e){}}
 function loyBreak(c){const was=c.owner;c.owner='neutral';c._own='neutral';c.fav={};c.route=null;c.loy=50;c._uSet=c.unrest=.5;c.lowLoyT=0;
-  try{const w=pwOf(c.sid);w.holder=null;if(w.war)w.war=null}catch(e){}
+  try{const w=pwOf(c.sid);w.holder=null;if(w.war){pwWithdraw(c,w.war);w.war=null}}catch(e){}
   allFeed(`⚑ ${c.name} on ${PLANETS[c.sid].name} has broken away from ${was==='player'?'you':sideName(was)} and joined the Freeport Compact.`,was==='player'?'bad':'news');try{chron(`${c.name} broke away and joined the Freeport Compact.`)}catch(e){}}
 function loyFav(c,side,cr){if(!side||c.owner!=='neutral'||!(cr>0))return;c.fav=c.fav||{};c.fav[side]=Math.min(100,(c.fav[side]||0)+cr/LOY.favCr);if(c.fav[side]>=LOY.joinFav)loyJoin(c,side)}
 // ---- the colony's ten seconds, with loyalty

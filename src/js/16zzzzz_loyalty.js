@@ -26,7 +26,7 @@ function loyJoin(c,side){const was=c.owner;c.owner=side;c._own=side;c.fav={};c.r
   const who=side==='player'?(S.player.decl?S.player.decl.name:'you'):sideName(side);
   allFeed(`⚑ ${c.name} on ${PLANETS[c.sid].name} leaves the Freeport Compact and joins ${who}.`,side==='player'?'good':'news');try{chron(`${c.name} joined ${who}.`)}catch(e){}}
 function loyBreak(c){const was=c.owner;c.owner='neutral';c._own='neutral';c.fav={};c.route=null;c.loy=50;c._uSet=c.unrest=.5;c.lowLoyT=0;
-  try{const w=pwOf(c.sid);w.holder=null;if(w.war)w.war=null}catch(e){}
+  try{const w=pwOf(c.sid);w.holder=null;if(w.war){pwWithdraw(c,w.war);w.war=null}}catch(e){}
   allFeed(`⚑ ${c.name} on ${PLANETS[c.sid].name} has broken away from ${was==='player'?'you':sideName(was)} and joined the Freeport Compact.`,was==='player'?'bad':'news');try{chron(`${c.name} broke away and joined the Freeport Compact.`)}catch(e){}}
 function loyFav(c,side,cr){if(!side||c.owner!=='neutral'||!(cr>0))return;c.fav=c.fav||{};c.fav[side]=Math.min(100,(c.fav[side]||0)+cr/LOY.favCr);if(c.fav[side]>=LOY.joinFav)loyJoin(c,side)}
 // ---- the colony's ten seconds, with loyalty
