@@ -44,6 +44,15 @@ for f in sorted({x.split(':')[0] for x in c}):p('  %-9s tax %8.0f cr   made: %s'
 p('  by hour, per power: colonies / thousand people / short / blockaded')
 for h in sorted(by):
   X=by[h];p('  %4.1fh  '%h+'  '.join('%s %.1f/%.0fk/%.1f/%.1f'%(f[:3],st.mean(x.get('CL',{}).get(f,{}).get('n',0) for x in X),st.mean(x.get('CL',{}).get(f,{}).get('pop',0) for x in X),st.mean(x.get('CL',{}).get(f,{}).get('short',0) for x in X),st.mean(x.get('CL',{}).get(f,{}).get('block',0) for x in X)) for f in F))
+p('\nMAKERS (corporations; mean over galaxies at each hour: wallet cr, units sold so far, parts on the home shelf; how many galaxies have the maker failed or lost its home)')
+for m in sorted({k for X in by.values() for x in X for k in (x.get('MK') or {})}):
+  row=[]
+  for h in sorted(by):
+    X=[x['MK'][m] for x in by[h] if x.get('MK') and m in x['MK']]
+    if X:row.append('%gh %.0fk/%.0f/%.0f'%(h,st.mean(v['cr'] for v in X)/1000,st.mean(v['sold'] for v in X),st.mean(v['shelf'] for v in X)))
+  L=[x['MK'][m] for x in last if x.get('MK') and m in x['MK']]
+  p('  %-4s %s'%(m,'  '.join(row[::4]+([row[-1]] if row and (len(row)-1)%4 else []))))
+  if L:p('       at the end: income %.0f cr, costs %.0f cr, margin %.0f cr, sold %.0f units; failed in %d, home lost in %d of %d'%(st.mean(v['inc'] for v in L),st.mean(v['cost'] for v in L),st.mean(v['mar'] for v in L),st.mean(v['sold'] for v in L),sum(v['dead'] for v in L),sum(not v['home'] for v in L),len(L)))
 p('\nOFFENSIVES (attacker>owner:kind  launched / won, per galaxy)');o=collections.defaultdict(lambda:[0,0])
 for g in G:
   for k,v in (g.get('off') or {}).items():o[k][0]+=v[0];o[k][1]+=v[1]

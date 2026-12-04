@@ -34,6 +34,10 @@
          caps:(S.frigates||[]).filter(t=>t.hull>0&&t.side===f).length,proj:pj}}
      const CL={};for(const c of S.cols||[]){const f=coSide(c.owner),x=CL[f]=CL[f]||{n:0,pop:0,st:[0,0,0,0],short:0,block:0};x.n++;x.pop+=c.pop;x.st[c.stage]++;if(c.shortT>0)x.short++;if(coBlocked(c))x.block++}
      const open={};for(const c of S.contracts||[])inc(open,jkind(c));
-     _bd.push({k:'snap',T:S.T,robbed:S.robbed||0,P,CL,open,jobs:{...C.jobs},col:{...C.col},brood:cc.brood||0,bcaps:(S.frigates||[]).filter(t=>t.hull>0&&t.side==='brood').length,joined:S.capJoin||0,
-       built:{...C.built},lost:{...C.lost},craft:{...C.craft},strike:{...C.strike},proj:{...C.proj}})}}catch(e){if(_bd.length<5)_bd.push({err:String(e)})}return r};
+     // makers (user, 3 Dec 2026: the makers' check): each corporation's wallet, income, costs, margin, units sold, stock on its home
+     // shelf, whether its home station is still its own, and whether it has failed
+     const MK={};try{for(const m in MAKERS){const c=S.corp&&S.corp[m],R=mkAtHome(m),st=R?mkStock(R):null;let u=0;for(const x of(c&&c.sales)||[])u+=x[2];let sh=0;if(st)for(const id of(typeof MK_LINE!=='undefined'&&MK_LINE[m])||[])sh+=st[id]||0;
+       MK[m]={cr:Math.round(S.econ.treasury[ceW(m)]||0),inc:Math.round((c&&c.inc)||0),cost:Math.round((c&&c.cost)||0),mar:Math.round((c&&c.mar)||0),sold:u,shelf:sh,home:!!R,dead:!!(c&&c.dead)}}}catch(e){}
+     window._bd.push({k:'snap',T:S.T,robbed:S.robbed||0,P,CL,open,jobs:{...C.jobs},col:{...C.col},brood:cc.brood||0,bcaps:(S.frigates||[]).filter(t=>t.hull>0&&t.side==='brood').length,joined:S.capJoin||0,
+       built:{...C.built},MK,lost:{...C.lost},craft:{...C.craft},strike:{...C.strike},proj:{...C.proj}})}}catch(e){if(window._bd.length<5)window._bd.push({err:String(e)})}return r};
  return 'track'})()
