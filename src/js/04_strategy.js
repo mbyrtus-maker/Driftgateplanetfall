@@ -556,7 +556,13 @@ function engageResponse(ev){ev.stage='engaged';ev.until=S.T+(ev.kind==='hunt'?30
 // no one watching: a hunter group or response wing against a capital ship (and the friendly capitals screening it), by the
 // live fit. Capital units that lose are destroyed with the loser's share; a capital side that wins takes the winner's share of
 // its hull. The bombers' torpedoes are spent in the fight.
-function lfCapFight(A,caps,force,s){const D=caps.map(lfCapUnit),B=lfBattle(A,D);
+// (user, 4 Dec 2026) decided by live tables (LH: hunter groups against capital groups, tools/build_hunt_table.js) where one
+// covers the capital group; the fitted model only where none does
+function lfHunt(A,caps){if(typeof LH==='undefined')return null;const sig=caps.map(t=>isCar(t)?'C':isEsc(t)?'E':'D').sort().join(''),P=LH[sig];if(!P)return null;
+  let d=0;for(const u of A)d+=lfFv(u);const at=i=>{if(d<=P[0][0])return P[0][i];for(let j=1;j<P.length;j++)if(d<=P[j][0]){const a=P[j-1],b=P[j];return b[0]===a[0]?b[i]:a[i]+(b[i]-a[i])*(d-a[0])/(b[0]-a[0])}return P[P.length-1][i]};
+  const aWon=Math.random()<at(1);return{aWon,p:at(1),lossA:aWon?at(4):at(3),lossB:aWon?1:at(2),live:1}}
+function lfCapFight(A,caps,force,s){const D=caps.map(lfCapUnit),L=lfHunt(A,caps),B=L||lfBattle(A,D);
+  if(L){if(force){if(force.torpedo)toDebris(s,{torpedo:inv.take(force,'torpedo',force.torpedo)});loseInv(force,B.lossA,s)}for(const t of caps){const hM=capHullMax(t);if(B.aWon)t.hull=0;else t.hull-=B.lossB*hM}return B}
   if(force){if(force.torpedo)toDebris(s,{torpedo:inv.take(force,'torpedo',force.torpedo)});loseInv(force,B.lossA,s)}
   for(const t of caps){const hM=capHullMax(t);if(B.aWon){if(Math.random()<B.lossB)t.hull=0;else t.hull=Math.min(t.hull,hM*.1)}else t.hull-=B.lossB*hM}
   return B}

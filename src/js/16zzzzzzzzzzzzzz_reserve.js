@@ -27,18 +27,27 @@ function resNeed(f){const P=resOf(f).proj;if(!P)return null;const o={...resOps(f
 {const o=factionIndustry;factionIndustry=function(){RES_IN++;try{return o.apply(this,arguments)}finally{RES_IN--}}}
 function resRates(){for(const f of FAC_IDS){const R=resOf(f),dt=S.T-R.t0;if(dt<600)continue;const h=dt/3600;for(const k of RES.goods){const now=(R.acc[k]||0)/h;R.rate[k]=R.rate[k]==null?now:R.rate[k]*.5+now*.5}R.acc={};R.t0=S.T}}
 // ---- the project a power wants next (its preconditions as the yards and devTick have them, affordability aside)
+function resEscFirst(f){const R=resOf(f),ev=S.events.some(e=>e.type==='escbuild'&&e.att===f&&e.stage!=='done'),n=facEsc(f).length+(ev?1:0),cap=ESC_CAP[f]||0;
+  if(n>=cap||(R.escLaid||0)>=cap){R.escDone=1}if(n>=cap)return false;return!R.escDone||R.lastCap==='car'||R.lastCap==='dst'}   /* the first fill ends once cap escorts have been laid down, alive or not (escorts dying as they came stalled every carrier and destroyer) */
 function resWant(f){const T=S.T,ev=t=>S.events.some(e=>e.type===t&&e.att===f&&e.stage!=='done');
   if(!S.yards[f]){if(T>300&&!ev('yardbuild'))return{k:'yard',cost:yardCost(f)};return null}
+  // (user, 4 Dec 2026) escorts first, once: a power fills its escort cap (ESC_CAP, 3) before its first carrier or destroyer;
+  // after that an escort comes next whenever the last capital laid down was a carrier or a destroyer and the power is below
+  // the cap ("Escorts have better fighter cover for destroyers and better firepower for carriers": the galaxy runs had carriers
+  // and destroyers rebuilt so constantly that escorts, last in line, came 1-2 a galaxy)
+  const RR=resOf(f),escShort=resEscFirst(f);
+  if(escShort){if(!ev('escbuild')&&capGateOK(f,ESCORT_TIME+RES.lead))return{k:'esc',cost:escCostF(f)};}
+  else{
   if(!ev('frigbuild')&&facCar(f).length<1&&capGateOK(f,FRIGATE_TIME+RES.lead))return{k:'car',cost:carCostF(f)};
-  if(typeof dstCost==='function'&&!ev('dstbuild')&&facDst(f).length<DST.cap&&capGateOK(f,ESCORT_TIME*DST.timeK+RES.lead))return{k:'dst',cost:dstCost(f)};
-  if(!ev('escbuild')&&facEsc(f).length<(ESC_CAP[f]||0)&&capGateOK(f,ESCORT_TIME+RES.lead))return{k:'esc',cost:escCostF(f)};
+  if(typeof dstCost==='function'&&!ev('dstbuild')&&facDst(f).length<DST.cap&&capGateOK(f,ESCORT_TIME*DST.timeK+RES.lead))return{k:'dst',cost:dstCost(f)};}
   let best=null;for(const id in S.stations){const R=S.stations[id];if(R.owner!==f||isDepotF(R))continue;for(const[k,w]of devPick(f,R)){const c=devNext(R,k);if(c&&(!best||w>best.w))best={w,R,dk:k,c}}}
   return best?{k:'dev',cost:best.c,sid:best.R.sid,dk:best.dk}:null}
 function resProjTick(){for(const f of FAC_IDS){const R=resOf(f);if(R.proj&&resProg(R.proj)>0&&resStillWanted(f,R.proj))continue;const w=resWant(f);if(!w){if(R.proj)resRefund(R.proj,S.econ.stock[f]);R.proj=null;continue}const key=w.k+(w.sid?':'+w.sid+':'+w.dk:'');
   if(!R.proj||R.proj.key!==key){if(R.proj)resRefund(R.proj,S.econ.stock[f]);R.proj={...w,key,since:S.T,fund:{}};if(f===S.player.sworn)feed(`${FACTIONS[f].short} is building a reserve for ${resName(R.proj)}.`,'info')}}}
 // a project already being funded is kept while it can still be built (so its materials aren't shuffled between projects)
 function resStillWanted(f,P){const ev=t=>S.events.some(e=>e.type===t&&e.att===f&&e.stage!=='done');
-  if(P.k==='yard')return!S.yards[f]&&!ev('yardbuild');if(!S.yards[f])return false;if(P.k==='car')return!ev('frigbuild')&&facCar(f).length<1;if(P.k==='dst')return!ev('dstbuild')&&facDst(f).length<DST.cap;if(P.k==='esc')return!ev('escbuild')&&facEsc(f).length<(ESC_CAP[f]||0);
+  if(P.k==='yard')return!S.yards[f]&&!ev('yardbuild');if(!S.yards[f])return false;const escShort=resEscFirst(f);   /* escorts first (user, 4 Dec 2026): a carrier or destroyer being funded gives way */
+  if(P.k==='car')return!escShort&&!ev('frigbuild')&&facCar(f).length<1;if(P.k==='dst')return!escShort&&!ev('dstbuild')&&facDst(f).length<DST.cap;if(P.k==='esc')return!ev('escbuild')&&facEsc(f).length<(ESC_CAP[f]||0);
   if(P.k==='dev'){const R=S.stations[P.sid];if(!R||R.owner!==f)return false;const c=devNext(R,P.dk);return!!c&&JSON.stringify(c)===JSON.stringify(P.cost)}return false}
 function resName(P){return P.k==='yard'?'a capital shipyard':P.k==='car'?'a carrier':P.k==='dst'?'a destroyer':P.k==='esc'?'an escort':`station works (${(DEV_TXT[P.dk]||[P.dk])[0]})`}
 // ---- funding (user, 2 Dec 2026: "Have capitals and station works build with a progress bar. So as materials are pumped into
@@ -63,6 +72,7 @@ function resRefund(P,to){if(P&&P.fund){inv.addAll(to,P.fund);P.fund={}}}
 function resStart(f,P){const T=S.T,force={...P.fund};P.fund={};
   if(P.k==='yard'){S.events.push({id:S.nextId++,type:'yardbuild',att:f,sector:yardHome(f),force,until:T+YARD_TIME,stage:'building'});if(covered(yardHome(f))||f===S.player.sworn)feed(`${FACTIONS[f].short} has begun building a capital shipyard at ${DEF[yardHome(f)].name}.`,'warn');return true}
   const Y=S.yards[f];if(!Y){inv.addAll(S.econ.stock[f],force);return false}
+  if(P.k==='car'||P.k==='dst'||P.k==='esc')resOf(f).lastCap=P.k;if(P.k==='esc')resOf(f).escLaid=(resOf(f).escLaid||0)+1;
   if(P.k==='car'){S.events.push({id:S.nextId++,type:'frigbuild',t0:T,yard:f,att:f,sector:Y.sector,force,until:T+FRIGATE_TIME*(CAR_K[f]||1),stage:'building'});return true}
   if(P.k==='esc'){S.events.push({id:S.nextId++,type:'escbuild',t0:T,yard:f,att:f,sector:Y.sector,force,until:T+ESCORT_TIME,stage:'building'});return true}
   if(P.k==='dst'){S.events.push({id:S.nextId++,type:'dstbuild',t0:T,yard:f,att:f,sector:Y.sector,force,until:T+ESCORT_TIME*DST.timeK,stage:'building'});return true}
