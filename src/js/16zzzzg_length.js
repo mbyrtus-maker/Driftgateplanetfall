@@ -15,7 +15,7 @@
 //                    this off on 8 Nov 2026, so it is 0 in every setting and only war checks try it)
 // The values are tuned by war checks (BEYOND_DESIGN.md "Game length"); a tune file sets LEN_SET.std.* or LEN_SET.long.*.
 const LEN_SET={legacy:{quiet:0,full:0,bq:1,floor:0,hold:600,need:20,tempo:1,truce:0},
-  std:{quiet:0,full:0,bq:1,floor:21600,hold:1800,need:24,tempo:1,truce:0},
+  std:{quiet:0,full:0,bq:1,floor:21600,hold:1800,need:24,tempo:1,truce:1,truceAt:20},   /* (user, 4 Dec 2026) the truce against a leader back on in Standard, trial: it forms at 20 systems, ends at 18 or fewer (galaxy run: 76% of games ended by hour 7, the hour-5 leader winning 66%) */
   long:{quiet:0,full:0,bq:1,floor:36000,hold:3600,need:24,tempo:1,truce:0}};
 const LEN={...LEN_SET.legacy};
 let LEN_NEW='std';
@@ -33,7 +33,7 @@ try{setInterval(()=>{try{if(S&&NET.cl)lenApply()}catch(e){}},3000)}catch(e){}
 // the galaxy map's line under "Galaxy control"
 function lenMapNote(){const k=lenKey();if(k==='legacy')return'';return` · ${LEN_INFO[k][0]} length${LEN.floor>S.T?` · no win before hour ${Math.round(LEN.floor/3600)}`:''}`}
 function lenKey(){return S&&!S.training&&S.glen&&LEN_SET[S.glen]?S.glen:'legacy'}
-function lenApply(){Object.assign(LEN,LEN_SET[lenKey()]);WIN_TIME=LEN.hold;VIC_NEED=LEN.need;TRUCE_POWERS=!!LEN.truce}
+function lenApply(){Object.assign(LEN,LEN_SET[lenKey()]);LEN.truceAt=LEN_SET[lenKey()].truceAt||0;WIN_TIME=LEN.hold;VIC_NEED=LEN.need;TRUCE_POWERS=!!LEN.truce}
 {const o=newGame;newGame=function(){const r=o.apply(this,arguments);try{if(S&&!S.training&&!S.glen)S.glen=LEN_NEW;lenApply()}catch(e){console.error(e)}return r}}
 {const o=migrate;migrate=function(){const r=o.apply(this,arguments);try{lenApply()}catch(e){}return r}}
 // the Brood's quiet opening

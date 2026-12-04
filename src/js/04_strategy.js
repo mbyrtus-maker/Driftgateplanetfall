@@ -328,7 +328,8 @@ function coalNames(m){const n=m.map(f=>FACTIONS[f].short);return n.length>1?n.sl
 // (8 Nov 2026, the user) no truce against a power or your declared faction at 20 systems: only the Containment Accord
 // against the Brood remains. TRUCE_POWERS=false skips the truce; a saved truce against a power is dropped.
 let TRUCE_POWERS=false;   // (a galaxy's length setting may switch it: LEN.truce in 16zzzzg_length.js; off in every setting unless the user agrees)
-function coalTick(){if(!TRUCE_POWERS){S.ffa=null;if(S.coal&&S.coal.lead!=='brood')S.coal=null}const n=controlCounts();let lead=null,best=0;for(const k in n){if(k==='pirate')continue;if(n[k]>best){best=n[k];lead=k}}
+function coalTick(){const TON=(typeof LEN!=='undefined'&&LEN.truceAt)||VIC_NEED;   /* (user, 4 Dec 2026) the truce can form before the win count (Standard: at 20) */
+  if(!TRUCE_POWERS){S.ffa=null;if(S.coal&&S.coal.lead!=='brood')S.coal=null}const n=controlCounts();let lead=null,best=0;for(const k in n){if(k==='pirate')continue;if(n[k]>best){best=n[k];lead=k}}
   const C=S.coal,pf=S.player.sworn,nb=n.brood||0;
   if(nb>=ACCORD_ON&&!(C&&C.lead==='brood')){S.ffa=null;S.coal={lead:'brood',mem:[...FAC_IDS],since:S.T,accord:1};if(running&&!STRAT_SIM())SFX.accord();feed(`⚠ The Containment Accord: the Brood holds ${nb} systems. Halcyon, Varkesh and Ostrova stop fighting each other everywhere and turn their fleets on the Bloom until it is pushed back below ${ACCORD_OFF}.`,'bad');return}
   // a faction passing the truce's leader while that leader still holds 7 breaks the truce: a free-for-all, and the leader's
@@ -336,12 +337,12 @@ function coalTick(){if(!TRUCE_POWERS){S.ffa=null;if(S.coal&&S.coal.lead!=='brood
   if(S.ffa){const F=S.ffa;if((n[F.by]||0)>(n[F.hold]||0)&&(n[F.hold]||0)>=VIC_NEED)return;S.ffa=null;feed((n[F.hold]||0)>=VIC_NEED?`${sideName(F.hold)} is level again at ${n[F.hold]} systems: the truce against it re-forms.`:`${sideName(F.hold)} has dropped to ${n[F.hold]||0} systems: the free-for-all is over.`,'news')}
   if(C&&C.lead!=='brood'&&(n[C.lead]||0)>=VIC_NEED){let by=null;for(const k of FAC_IDS)if(k!==C.lead&&(n[k]||0)>(n[C.lead]||0)&&(!by||n[k]>n[by]))by=k;
     if(by){S.coal=null;S.ffa={by,hold:C.lead,T:S.T};feed(`⚔ ${sideName(by)} has passed ${sideName(C.lead)}, ${n[by]} systems to ${n[C.lead]}: the truce is broken and it's every faction for itself. ${sideName(C.lead)}'s clock keeps running.`,by===pf||C.lead===pf?'warn':'news');return}}
-  if(C){const m=n[C.lead]||0;if(C.lead==='brood'?m<ACCORD_OFF:m<=VIC_NEED-2){S.coal=null;feed(`The truce against ${C.lead==='brood'?'the Brood':sideName(C.lead)} has collapsed: ${m} systems is no longer a threat. ${coalNames(C.mem)} go back to their own wars.`,'news')}
-    else if(C.lead==='brood'||!(lead&&lead!==C.lead&&best>=VIC_NEED&&best>m&&m<VIC_NEED))return}   // the truce stays on its leader while that leader still holds 7
+  if(C){const m=n[C.lead]||0;if(C.lead==='brood'?m<ACCORD_OFF:m<=TON-2){S.coal=null;feed(`The truce against ${C.lead==='brood'?'the Brood':sideName(C.lead)} has collapsed: ${m} systems is no longer a threat. ${coalNames(C.mem)} go back to their own wars.`,'news')}
+    else if(C.lead==='brood'||!(lead&&lead!==C.lead&&best>=TON&&best>m&&m<TON))return}   // the truce stays on its leader while that leader still holds 7
   if(S.victory&&S.victory.side!=='brood'&&(n[S.victory.side]||0)===best)lead=S.victory.side;   // a tie: the truce goes after the side on the clock
-  if(!lead||best<VIC_NEED)return;if(!TRUCE_POWERS&&lead!=='brood')return;const mem=FAC_IDS.filter(f=>f!==lead);if(!mem.length)return;S.coal={lead,mem,since:S.T};
+  if(!lead||best<TON)return;if(!TRUCE_POWERS&&lead!=='brood')return;const mem=FAC_IDS.filter(f=>f!==lead);if(!mem.length)return;S.coal={lead,mem,since:S.T};
   if(lead==='brood')feed(`⚠ The Brood holds ${best} systems. ${coalNames(mem)} have set aside their war to stop the Bloom: their fleets hold fire on each other and turn on the Brood.`,'bad');
-  else feed(`${coalNames(mem)} have called a truce to stop ${lead==='player'?(S.player.decl||{}).name||'your faction':FACTIONS[lead].name} (${best} of ${VIC_NEED} systems). Their fleets now hold fire on each other and go after ${lead==='player'?'you':FACTIONS[lead].short}.${lead===pf||lead==='player'?' The galaxy is coming for you.':mem.includes(pf)?` ${FAC(pf).short} is in the truce: their ships won't fire on you and your guns won't touch theirs.`:''}`,lead===pf?'bad':'warn')}
+  else feed(`${coalNames(mem)} have called a truce to stop ${lead==='player'?(S.player.decl||{}).name||'your faction':FACTIONS[lead].name} (${best} systems; ${VIC_NEED} wins). Their fleets now hold fire on each other and go after ${lead==='player'?'you':FACTIONS[lead].short}.${lead===pf||lead==='player'?' The galaxy is coming for you.':mem.includes(pf)?` ${FAC(pf).short} is in the truce: their ships won't fire on you and your guns won't touch theirs.`:''}`,lead===pf?'bad':'warn')}
 // the deadline: if no one has held 7 systems for 20 minutes by two hours of game time, the faction holding the most systems wins.
 // Ties go to most stations and depots, then most capital ships, then the richest stores.
 // the Brood takes a galaxy only by holding 7 systems, never on the deadline count: it stays aggressive and spreads, and the
