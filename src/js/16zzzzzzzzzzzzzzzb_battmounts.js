@@ -251,7 +251,7 @@ function battDraw(TM,x,y,z,nx,ny,nz,aim,s,rec,tint,em){const d=aim.x*nx+aim.y*ny
 function battDead(rec,i){try{return typeof battState==='function'&&rec&&battState(rec,i)===0}catch(e){return false}}
 function battPalFac(e){return e.side==='pirate'?'pirate':e.side==='brood'?'brood':fmFac(e.fac)}
 function battDrawShip(e){const B=battOf(e);if(!B)return;const k=e.st.radius*1.25;if(!inView(e.x,e.y,e.z,k*2))return;
-  let A=e._ba;if(!A||A.aim.length!==B.L.length||W.t-A.tt>.25){const T=e._bT||(typeof battTarget==='function'?battTarget(e,BATT.range):null);A=battState0(e,B.L.length);A.T=T;A.tt=W.t}
+  let A=e._ba;if(!A||A.aim.length!==B.L.length||W.t-A.tt>.25){const T=e._bT||(typeof battTarget==='function'?battTarget(e,battRng(e)):null);A=battState0(e,B.L.length);A.T=T;A.tt=W.t}
   const cv=e.cls==='corvette';A=battAimUpd(e,B.L,k,A.T,i=>cv?(e.cvg&&e.cvg[B.L[i].sock]?e.cvg[B.L[i].sock].cd:0):(e.batt&&e.batt[i]?e.batt[i].cd:0));
   const TM=battMesh(B.sty,battPalFac(e)),hurt=W.t-e.lastHit<.08?[.35,.25,.15]:ZERO3;
   for(let i=0;i<B.L.length;i++){const m=B.L[i];battPivot(e,m,k,_bw);qRot(e.q,m.n[0],m.n[1],m.n[2],_bn);battDraw(TM,_bw.x,_bw.y,_bw.z,_bn.x,_bn.y,_bn.z,A.aim[i],m.s*k,A.rec[i],battDead(e.tok,i)?BATT_DEAD:ONE3,hurt)}}

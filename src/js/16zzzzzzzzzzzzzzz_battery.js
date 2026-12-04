@@ -13,6 +13,9 @@
 const BATT={dmg:300,cd:7,range:2600,spd:900,n:{escort:2,frigate:3},side:{pirate:{carrier:3}}};
 // (3 Dec 2026, the user: the Ravager's batteries "should be armed it's an exception ship") the Unbound's Ravager is a carrier token
 // but carries three working main batteries, like a destroyer
+// (3 Dec 2026, user: "Ravager weapons should not out range depots and stations") the Ravager's batteries reach 1,150 m, inside
+// every station's guns (forward depot 1,200, depot 1,300, capital station and freeport 1,500)
+BATT.ravR=1150;function battRng(e){return e&&sideNorm(e.side)==='pirate'&&e.tok&&e.tok.cls==='carrier'?BATT.ravR:BATT.range}
 function battCnt(side,cls){const x=BATT.side[side];return(x&&x[cls])||BATT.n[cls]||0}
 DST.gun.dmg=3000;DST.gun.cd=12;DST.maw.dmg=4500;DST.maw.cd=14;
 CLASSES.frigate.desc='Capital ship: the line ship, built round the Annihilator, a charged siege cannon, with three main batteries.';
@@ -24,7 +27,7 @@ function battShot(e,from,T){const lp=T.type==='ship'?leadPoint({x:from.x,y:from.
   if(!MUTE){fxSpark(from,'#ffe2b0',4);const v=vAt(e);if(v>.05)SFX.kinetic(Math.min(1,v*1.2))}}
 function battTick(e,dt){const t=e.tok,n=t?battCnt(e.side,t.cls):0;if(!n||jamDark(e))return;const C=t&&fOwn(t)?fctl(t):null;if(C&&C.lanceMode==='hold')return;
   if(!e.batt||e.batt.length!==n)e.batt=Array.from({length:n},(_,i)=>({cd:BATT.cd*i/n+rnd(.3)}));
-  for(let i=0;i<n;i++){const b=e.batt[i];b.cd-=dt;if(b.cd>0)continue;const st=battState(t,i);if(!st){b.cd=1;continue}const T=battTarget(e,BATT.range);if(!T){b.cd=.5;continue}
+  for(let i=0;i<n;i++){const b=e.batt[i];b.cd-=dt;if(b.cd>0)continue;const st=battState(t,i);if(!st){b.cd=1;continue}const T=battTarget(e,battRng(e));if(!T){b.cd=.5;continue}
     const tp=e.turrets&&e.turrets.length?e.turrets[i%e.turrets.length]:null;let from=e;if(tp&&tp.p){qRot(e.q,0,0,1,_f);qRot(e.q,1,0,0,_r);qRot(e.q,0,1,0,_u);const r=e.st.radius,p=tp.p;from={x:e.x+(_r.x*p[0]+_u.x*p[1]+_f.x*p[2])*r,y:e.y+(_r.y*p[0]+_u.y*p[1]+_f.y*p[2])*r,z:e.z+(_r.z*p[0]+_u.z*p[1]+_f.z*p[2])*r}}
     {const M=typeof battMounts==='function'?battMounts(e):null;if(M&&M[i])from=M[i]}
     battShot(e,from,T);b.cd=BATT.cd/st}}
@@ -33,7 +36,7 @@ battTick.err=0;
 // the corvette's Weapons Bay: a main battery
 CVM.opt.weapons.push(['mbc','Main battery']);
 {const o=cvGun;cvGun=function(e,i,S0,G,dt){const k=cvOpt(e.isPlayer?S.player:e,i,'weapons');if(k!=='mbc')return o.apply(this,arguments);G.cd-=dt;if(G.cd>0)return;
-  const T=battTarget(e,BATT.range);if(!T){G.cd=.5;return}const M=typeof battMounts==='function'?battMounts(e):null,m=M&&M.find(p=>p.sock===i);battShot(e,m||S0,T);G.cd=BATT.cd}}
+  const T=battTarget(e,battRng(e));if(!T){G.cd=.5;return}const M=typeof battMounts==='function'?battMounts(e):null,m=M&&M.find(p=>p.sock===i);battShot(e,m||S0,T);G.cd=BATT.cd}}
 // the bridge console names the destroyer's gun
 {const o=renderConsole;renderConsole=function(full){const r=o.apply(this,arguments);try{const B=W&&W.bridge,t=B&&B.f&&B.f.tok;if(B&&B.panel==='wpn'&&isDst(t)){const h=[...$('fcBody').querySelectorAll('.h3')].find(x=>x.textContent==='Main gun');if(h)h.textContent='Annihilator'}}catch(e){}return r}}
 // ---- stations' main batteries (user, 2 Dec 2026: "Depots and stations can build weapons platforms, they should include main
