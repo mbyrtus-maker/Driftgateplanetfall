@@ -309,10 +309,12 @@ function htTrafPos(o,t,P){const e=u=>u*u*(3-2*u);
     else if(u<.62){P.x=o.sx;P.z=o.sz;P.y=o.sy}else if(u<.7){const k=e((u-.62)/.08);P.x=o.sx;P.z=o.sz;P.y=o.sy+(hy-o.sy)*k}else{const k=(u-.7)/.3,k2=k*k;P.x=o.sx+(o.bx-o.sx)*k2;P.z=o.sz+(o.bz-o.sz)*k2;P.y=hy+o.alt*k2}}
   else{P.x=o.x;P.y=o.y;P.z=o.z}return P}
 // ---- going in and coming out
-function htOpenOK(){return!!(S&&W&&S.player&&S.player.docked==='col'&&!NET.cl&&!S.training)}
-function htEnter(){const P=S.player,c=P&&P.docked==='col'?coById(P.colId):null;if(HT)return'';if(!c||!W||!W.player)return'A hotel room is taken at a colony\'s pad.';if(NET.cl)return'Colonies are run from the host\'s game.';if(CTX&&CTX!==NET.me)return'The hotel is for the pilot at the dock.';
+function htOpenOK(){return!!(S&&W&&S.player&&S.player.docked==='col'&&!S.training)}
+function htEnter(){const P=S.player,c=P&&P.docked==='col'?coById(P.colId):null;if(HT)return'';if(!c||!W||!W.player)return'A hotel room is taken at a colony\'s pad.';if(CTX&&CTX!==NET.me)return'The hotel is for the pilot at the dock.';
   if(P.credits<HTL.fee)return`A hotel room is ${HTL.fee} cr a stay; you have ${fmt(P.credits)} cr.`;
-  const to=FAC_IDS.includes(c.owner)?c.owner:'neutral',got=transfer('player',to,HTL.fee);if(got<HTL.fee){if(got)transfer(to,'player',got);return`A hotel room is ${HTL.fee} cr a stay.`}
+  const to=FAC_IDS.includes(c.owner)?c.owner:'neutral';
+  if(NET.cl)netSend({t:'hotel',col:c.id});   /* a guest: the host takes the fee from the guest's purse (htNetHost below) */
+  else{const got=transfer('player',to,HTL.fee);if(got<HTL.fee){if(got)transfer(to,'player',got);return`A hotel room is ${HTL.fee} cr a stay.`}}
   const li=htPick(c),L=HT_LAY[li],Pl=htPlan(li),st=htSite(c,L);
   HT={li,L,cid:c.id,sid:c.sid,ty:PLANETS[c.sid].type,O:st.O,pad:st.pad,main:st.main,drop:st.drop,q:qAxis(0,1,0,st.yaw,q0()),ryaw:st.yaw,x:L.spawn[0],z:L.spawn[1],y:0,on:'g',yaw:L.spawn[2],pitch:0,keys:{},mode:'walk',panel:null,bob:0,beacons:[],t0:S.T,paid:to,mx:-1,my:-1,flash:0};
   {const d=HT.pad,dx=d.x-HT.O.x,dy=d.y-HT.O.y,dz=d.z-HT.O.z,cy=Math.cos(-st.yaw),sy=Math.sin(-st.yaw);HT.padL={x:dx*cy+dz*sy,y:dy,z:-dx*sy+dz*cy}}
@@ -511,3 +513,33 @@ function htCardHtml(c,P){const C=c.col,L=HT_LAY[htPick(C)],to=FAC_IDS.includes(C
   return`<div class="rcard" style="margin-top:12px"><div class="rt"><span>Hotel · ${esc(L.name)}</span><span class="num amber">${HTL.fee} cr</span></div><div class="note" style="margin:0">A two-storey room over the pad: glass on two walls looking out on ${esc(C.name)}, your trophies, a sectional by the fire, a console for your company and the news, and a bed upstairs where time passes faster and heat cools. Paid to ${esc(to)}. The door brings you back here.</div><div class="act"><button class="btn pri" type="button" data-act="hotel">Hotel room · ${HTL.fee} cr</button></div></div>`}
 {const o=homeHtml;homeHtml=function(c,P,srcs,p){let h=o.apply(this,arguments);try{if(c&&c.kind==='col'&&c.col&&htOpenOK()&&P===S.player&&!(CTX&&CTX!==NET.me))h+=htCardHtml(c,P)}catch(e){htErr(e)}return h}}
 {const o=dockClick;dockClick=function(act,arg){if(act==='hotel'){dockErr='';let m='';try{m=htEnter()}catch(e){htErr(e);m='The hotel is closed just now.'}if(m){dockErr=m;try{renderDock()}catch(e){}}return}return o.apply(this,arguments)}}
+
+// ---------------------------------------------------------------------------------------------------------------------------
+// Guests (3 Dec 2026, user: "Guests should be able to use the hotel"). A guest lands at a colony's pad (the host checks it, as
+// at a station), and at the colony the guest's dock shows the hotel (the colony's own business stays with the host's game).
+// The room is drawn on the guest's own screen as for anyone; the host takes the 100 cr from the guest's purse to the colony's
+// owner (counted credits) and, while the guest lies on the bed, cools the guest's heat HTL.cool times faster. The galaxy's
+// clock never runs fast in multiplayer.
+{const o=coDockNow;coDockNow=function(c){const r=o.apply(this,arguments);try{if(NET.cl&&W&&W.player){const p=W.player;netSend({t:'dock',d:'col',col:c.id,x:p.x,y:p.y,z:p.z})}}catch(e){htErr(e)}return r}}
+{const o=undock;undock=function(){const was=S&&S.player&&S.player.docked==='col';const r=o.apply(this,arguments);try{if(was&&NET.cl&&W&&W.player){const p=W.player;netSend({t:'undock',x:p.x,y:p.y,z:p.z,vx:p.vx||0,vy:p.vy||0,vz:p.vz||0,q:[p.q.x,p.q.y,p.q.z,p.q.w]})}}catch(e){htErr(e)}return r}}
+{const o=homeHtml;homeHtml=function(c,P,srcs,p){if(NET.cl&&c&&c.kind==='col'&&c.col&&P===S.player){let h=`<div class="note">${esc(c.col.name)}'s own business is run from the host's game. You can take a room here.</div>`;try{if(htOpenOK())h+=htCardHtml(c,P)}catch(e){htErr(e)}return h}return o.apply(this,arguments)}}
+// the guest tells the host when it lies down and gets up
+let htRestSent=false;
+function htRestSync(){if(!NET.cl)return;const on=htResting();if(on!==htRestSent){htRestSent=on;netSend({t:'rest',on:on?1:0})}}
+{const o=htTick;htTick=function(dt){const r=o.apply(this,arguments);try{htRestSync()}catch(e){htErr(e)}return r}}
+{const o=htLeave;htLeave=function(){const r=o.apply(this,arguments);try{htRestSync()}catch(e){htErr(e)}return r}}
+// host: a guest landing at a colony, paying for a room, resting
+{const o=hDock;hDock=function(c,m){if(!(m&&m.d==='col'))return o.apply(this,arguments);const pid=c.pid,P=S.pilots[pid],e=MP.rp[pid],C=coById(+m.col);
+  let ok=!!(P&&e&&C&&C.sid===P.sector&&!(C.owner!=='player'&&hostile(P.sworn||'player',C.owner)));
+  if(ok){if(isFinite(+m.x)&&isFinite(+m.y)&&isFinite(+m.z)&&hyp(e.x-m.x,e.y-m.y,e.z-m.z)<2500){e.x=+m.x;e.y=+m.y;e.z=+m.z}const q=coPos(C);ok=d3(q,e)<2500}
+  if(!ok){send(c.L,{t:'nodock'});return}
+  despawnRP(pid,true);P.docked='col';P.colId=C.id;P.vx=P.vy=P.vz=0;delete MP.inp[pid];if(MP.hook)delete MP.hook[pid];netRoster()}}
+{const o=hUndock;hUndock=function(pid,m){const P=S.pilots[pid];if(P){P.htRest=0;if(P.docked==='col')P.colId=null}return o.apply(this,arguments)}}
+{const o=hostRecv;hostRecv=function(L,m){const c=MP.cl[L.peer],P=c&&S&&S.pilots[c.pid];
+  if(m&&P&&m.t==='hotel'){const C=coById(+m.col);if(!(C&&P.docked==='col'&&P.colId===C.id)){send(L,{t:'htno',err:'You are not at that colony any more.'});return}
+    const to=FAC_IDS.includes(C.owner)?C.owner:'neutral';let got=0;runAs(c.pid,()=>{got=S.player.credits>=HTL.fee?transfer('player',to,HTL.fee):0;if(got&&got<HTL.fee){transfer(to,'player',got);got=0}});
+    if(!got){send(L,{t:'htno',err:`A hotel room is ${HTL.fee} cr a stay.`});return}try{sendPR(c,false,true)}catch(e){}return}
+  if(m&&P&&m.t==='rest'){P.htRest=m.on&&P.docked==='col'?1:0;return}
+  return o.apply(this,arguments)}}
+{const o=clientRecv;clientRecv=function(m){if(m&&m.t==='htno'){try{if(HT)htLeave(true);dockErr=m.err||'';if(S&&S.player&&S.player.docked&&!$('dock').hidden)renderDock();flash(m.err||'No room.',true)}catch(e){htErr(e)}return}return o.apply(this,arguments)}}
+{const o=scanStep;scanStep=function(dt){const r=o.apply(this,arguments);try{if(NET.host&&S&&S.pilots)for(const pid in S.pilots){const P=S.pilots[pid];if(!P||!P.htRest||P.docked!=='col'||!P.heat)continue;const h=P.heat;for(const f in h){h[f]=Math.max(0,h[f]-SM.cool*(HTL.cool-1)*dt);if(!h[f])delete h[f]}}}catch(e){htErr(e)}return r}}

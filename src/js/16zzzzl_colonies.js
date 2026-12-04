@@ -125,7 +125,7 @@ function coFoundHere(viaF){const P=S.player,p=W&&W.player;if(p&&!NET.cl&&(P.carg
 function coNear(){const p=W&&W.player;if(!p||!pfIn(p)||!pfSurf(W.sid))return null;const c=coOf(W.sid);if(!c)return null;const q=coPos(c),d=hyp(q.x-p.x,q.y-p.y,q.z-p.z);return d<=CO.dockR?{c,d}:null}
 {const o=dockChoice;dockChoice=function(){const r=o.apply(this,arguments);try{const n=coNear();if(n&&!S.player.docked&&(!r||r.k==='land'||(r.k==='rig'&&n.d<r.d)))return{k:'col',e:n.c,d:n.d}}catch(e){}return r}}
 {const o=tryDock;tryDock=function(){try{if(!(W&&W.docking)){const ch=dockChoice();if(ch&&ch.k==='col')return coDock(ch.e)}}catch(e){console.error(e)}return o.apply(this,arguments)}}
-function coDock(c){const P=S.player,p=W.player;if(NET.cl){flash('Colonies are run from the host\'s game.',true);return false}if(hyp(p.vx,p.vy,p.vz)>260){flash('Too fast for the colony\'s pad. Slow below 260 m/s.',true);return false}
+function coDock(c){const P=S.player,p=W.player;   /* a guest lands too (3 Dec 2026, user: guests should be able to use the hotel); the host checks the landing (hDock, 16zzzzzzzh_hotel.js) */if(hyp(p.vx,p.vy,p.vz)>260){flash('Too fast for the colony\'s pad. Slow below 260 m/s.',true);return false}
   if(c.owner!=='player'&&hostile('player',c.owner)){flash(`${c.name} won't let a hostile ship land.`,true);return false}
   if(p.stealth){p.stealth=false;p.masked=false;p.maskR=0}if(p.landed)p.landed=null;recallPlayerDrones();W.tgt=null;coLandStart(c);return true}
 function coDockNow(c){const P=S.player,p=W.player;const q=coPos(c);p.x=q.x;p.y=q.y+(p.st.radius||12)+2;p.z=q.z;p.vx=p.vy=p.vz=0;
