@@ -2808,6 +2808,8 @@ function lfHunt(A,caps){if(typeof LH==='undefined')return null;const sig=caps.ma
   // live tables with 0, 6, 12 and all 18 aboard (C@n, CE@n), blended by the craft aboard
   let at=i=>atP(P,i);const car=caps.find(isCar);if(car&&LH[sig+'@0']){const n=Math.max(0,Math.min(CAR_WING,(car.wing||[]).length)),K=[[0,LH[sig+'@0']],[6,LH[sig+'@6']],[12,LH[sig+'@12']],[CAR_WING,P]].filter(x=>x[1]);
     let lo=K[0],hi=K[K.length-1];for(let j=1;j<K.length;j++)if(n<=K[j][0]){lo=K[j-1];hi=K[j];break}const f=hi[0]===lo[0]?0:(n-lo[0])/(hi[0]-lo[0]);at=i=>atP(lo[1],i)+(atP(hi[1],i)-atP(lo[1],i))*f}
+  // (4 Dec 2026) flak batteries: blended toward the live flak table (every capital fitted, LH[sig+'+F']) by the share fitted
+  const PF=LH[sig+'+F'],fk=PF?caps.filter(t=>typeof cupHas==='function'&&cupHas(t,'flak')).length/caps.length:0;if(fk>0){const a0=at;at=i=>a0(i)+(atP(PF,i)-a0(i))*fk}
   const aWon=Math.random()<at(1);return{aWon,p:at(1),lossA:aWon?at(4):at(3),lossB:aWon?1:at(2),live:1}}
 function lfCapFight(A,caps,force,s){const D=caps.map(lfCapUnit),L=lfHunt(A,caps),B=L||lfBattle(A,D);
   if(L){if(force){if(force.torpedo)toDebris(s,{torpedo:inv.take(force,'torpedo',force.torpedo)});loseInv(force,B.lossA,s)}for(const t of caps){const hM=capHullMax(t);if(B.aWon)t.hull=0;else t.hull-=B.lossB*hM}return B}

@@ -16,9 +16,9 @@ SETUP=r"""(()=>{running=false;exitSector();
  window._CSNAP=JSON.stringify(S);window._CSID=sid;
  window.CAPS=function(A0,B0,maxT,seed){S=JSON.parse(_CSNAP);for(const k in WORLDS)delete WORLDS[k];W=null;const sid=_CSID;
   const toks={A:[],B:[]};
-  for(const [key,X] of [['A',A0],['B',B0]])for(const u of X.units){let t=null;
+  for(const [key,X] of [['A',A0],['B',B0]])for(const u0 of X.units){let t=null;const fl=/\+flak$/.test(u0),u=fl?u0.slice(0,-5):u0;   /* (4 Dec 2026) a capital with a flak battery: unit+flak */
     if(u==='escort')t=makeEscort(X.side,sid,{},null);else if(u==='carrier')t=makeCarrier(X.side,sid,{},null,true);else if(/^carrier:w\d+$/.test(u)){const n=+u.split(':w')[1],oc=carFullLoad;carFullLoad=function(t){oc.apply(this,arguments);t.wing.length=Math.min(t.wing.length,n)};try{t=makeCarrier(X.side,sid,{},null,true)}finally{carFullLoad=oc}}   /* (4 Dec 2026) a carrier with only n craft aboard (the rest out on a strike) */else if(u==='destroyer')t=makeDestroyer(X.side,sid,{},null);
-    if(t)toks[key].push(t.id)}
+    if(t&&fl)t.up={flak:1};if(t)toks[key].push(t.id)}
   const w=openWorld(sid);W=w;W.player=null;W.popT=1e9;
   const keep=new Set();const grp={A:[],B:[]};const gates=W.ents.filter(e=>e.type==='gate');
   for(const e of W.ents){if(e.tok){const k=toks.A.includes(e.tok.id)?'A':toks.B.includes(e.tok.id)?'B':null;if(k){grp[k].push(e);keep.add(e);for(const f of e.flights||[]){grp[k].push(f);keep.add(f)}}}}
