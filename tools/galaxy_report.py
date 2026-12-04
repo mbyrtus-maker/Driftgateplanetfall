@@ -48,6 +48,24 @@ for f in sorted({x.split(':')[0] for x in c}):p('  %-9s tax %8.0f cr   made: %s'
 p('  by hour, per power: colonies / thousand people / short / blockaded')
 for h in sorted(by):
   X=by[h];p('  %4.1fh  '%h+'  '.join('%s %.1f/%.0fk/%.1f/%.1f'%(f[:3],st.mean(x.get('CL',{}).get(f,{}).get('n',0) for x in X),st.mean(x.get('CL',{}).get(f,{}).get('pop',0) for x in X),st.mean(x.get('CL',{}).get(f,{}).get('short',0) for x in X),st.mean(x.get('CL',{}).get(f,{}).get('block',0) for x in X)) for f in F))
+# ---- gas (4 Dec 2026)
+c=tot('gas')
+if c:
+  p('\nGAS (per galaxy, per power)')
+  p('  jobs (kind:band  posted / taken by a pilot / done by the power after the wait / gone untaken):')
+  for k in sorted({'|'.join(x.split('|')[2:3]) for x in c if x.split('|')[1]=='job'}):
+    p('    %-16s '%k+'   '.join('%s %.1f/%.1f/%.1f/%.1f'%(f[:3],*[c['%s|job|%s|%s'%(f,k,o)]/n for o in ('posted','pilot','ai','gone')]) for f in F))
+  p('  convoys (sent / arrived / gas units home):')
+  for k in sorted({x.split('|')[2] for x in c if x.split('|')[1]=='cv'}):
+    p('    %-22s '%k+'   '.join('%s %.1f/%.1f/%.0f'%(f[:3],*[c['%s|cv|%s|%s'%(f,k,o)]/n for o in ('sent','arrived','gas')]) for f in F))
+  p('  warehouse gas in / out, by gas:')
+  for f in F:p('    %-9s '%f+'  '.join('%s %.0f/%.0f'%(g,c['%s|wh|%s|in'%(f,g)]/n,c['%s|wh|%s|out'%(f,g)]/n) for g in ('hy','nt','kr','sv','hl')))
+  p('  by hour, per power: bands known (U M D) / rigs by band (U M D) / gas in the warehouse, loose + built into parts / fleet tier')
+  for h in sorted(by):
+    X=[x for x in by[h] if all('gas' in x['P'][f] for f in F)]
+    if not X:continue
+    def gm(f,k,i=None):return st.mean((x['P'][f]['gas'][k][i] if i is not None else x['P'][f]['gas'][k]) for x in X)
+    p('  %4.1fh  '%h+'  '.join('%s %s / %s / %.0f+%.0f / %.1f'%(f[:3],' '.join('%.1f'%gm(f,'kb',i) for i in range(3)),' '.join('%.1f'%gm(f,'rb',i) for i in range(3)),gm(f,'loose'),gm(f,'inParts'),gm(f,'tier')) for f in F))
 p('\nMAKERS (corporations; mean over galaxies at each hour: wallet cr, units sold so far, parts on the home shelf; how many galaxies have the maker failed or lost its home)')
 for m in sorted({k for X in by.values() for x in X for k in (x.get('MK') or {})}):
   row=[]
