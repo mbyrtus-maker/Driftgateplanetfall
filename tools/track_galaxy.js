@@ -1,7 +1,7 @@
 // Galaxy tracker (user, 2 Dec 2026): copper storage, treasuries, systems, capitals built and lost, and shortages, per power,
 // every galaxy. Loaded with galaxyfast.js --tune; it notices a new galaxy (game time going back) and starts fresh.
 (()=>{window._bd=window._bd||[];let GJS=new Map(),GAI=new Set(),JS=new Map(),T0=-1,nx=0,seen=new Map(),C=null;
- const fresh=()=>{nx=0;seen=new Map();C={built:{},lost:{},craft:{},strike:{},proj:{},jobs:{},col:{},comp:{},cl:{},gas:{},joined:0};JS=new Map();GJS=new Map();GAI=new Set()};fresh();
+ const fresh=()=>{nx=0;seen=new Map();C={built:{},lost:{},craft:{},strike:{},proj:{},jobs:{},col:{},comp:{},cl:{},gas:{},mks:{},joined:0};JS=new Map();GJS=new Map();GAI=new Set()};fresh();
  const inc=(o,k,n)=>{o[k]=(o[k]||0)+(n||1)};
  const facOf=st=>{for(const f of FAC_IDS)if(S.econ.stock[f]===st)return f;return null};
  const capT=t=>isEsc(t)?'escort':isCar(t)?'carrier':'destroyer';
@@ -26,7 +26,7 @@
  const COMP=new Set(Object.keys(ITEMS).filter(k=>ITEMS[k].recipe));let SM=new Map();
  const smRefresh=()=>{SM=new Map();for(const f of FAC_IDS){if(S.econ.stock[f])SM.set(S.econ.stock[f],f+'|warehouse');if(S.econ.fleet&&S.econ.fleet[f])SM.set(S.econ.fleet[f],f+'|fleet');const P=S.res&&S.res[f]&&S.res[f].proj;if(P&&P.fund)SM.set(P.fund,f+'|project')}
    for(const id in S.stations){const R=S.stations[id];if(R&&FAC_IDS.includes(R.owner)&&isDepotF(R))SM.set(dStore(R),R.owner+'|depot')}};
- const SKIP=new Set(['rec','who','add','take','addAll','takeFrom','apply','call','eval','anonymous','<anonymous>','Object.<anonymous>','inv.add','inv.take','inv.addAll','Object.add','Object.take','Object.addAll','Array.forEach','forEach','f','o']);
+ const SKIP=new Set(['rec','who','ceSale','mkBuyOne','add','take','addAll','takeFrom','apply','call','eval','anonymous','<anonymous>','Object.<anonymous>','inv.add','inv.take','inv.addAll','Object.add','Object.take','Object.addAll','Array.forEach','forEach','f','o']);
  const who=()=>{const st=new Error().stack.split('\n');for(let i=2;i<st.length;i++){const m=st[i].match(/at (?:Object\.)?([\w$.<>]+) \(/);if(m&&!SKIP.has(m[1])&&!/^inv\./.test(m[1]))return m[1].replace(/^window\./,'');const a=st[i].match(/^\s*at [^\s(]*index\.html[^:]*:(\d+):\d+\)?$/);if(a)return'L'+a[1]}return'?'};   /* (4 Dec 2026) an unnamed function: its line in the game's scripts (galaxy_report.py names it) */
  const rec=(o,k,n,dir)=>{if(!(n>0)||!COMP.has(k))return;const w=SM.get(o);if(!w)return;const [f,place]=w.split('|');inc(C.comp,f+'|'+k+'|'+dir+'|'+who()+(place==='warehouse'?'':' @'+place),n)};
  {const a0=inv.add;inv.add=function(o,k,n){if(n>0&&SM.size&&COMP.has(k))rec(o,k,n,'in');return a0.apply(this,arguments)}}
@@ -47,6 +47,10 @@
  {const o=haulArrive;haulArrive=function(t){try{const p=String(t&&t.key||'').split(':')[0];if(GCV[p]&&FAC_IDS.includes(t.side)){inc(C.gas,t.side+'|cv|'+GCV[p]+'|arrived');let g=0;for(const k of GASES)g+=(t.load&&t.load[k])||0;if(g)inc(C.gas,t.side+'|cv|'+GCV[p]+'|gas',g)}}catch(e){}return o.apply(this,arguments)}}
  {const a0=inv.add;inv.add=function(o,k,n){try{if(n>0&&GASES.includes(k)){const f=facOf(o);if(f)inc(C.gas,f+'|wh|'+k+'|in',n)}}catch(e){}return a0.apply(this,arguments)}}
  {const t0=inv.take;inv.take=function(o,k,n){const got=t0.apply(this,arguments);try{if(got>0&&GASES.includes(k)){const f=facOf(o);if(f)inc(C.gas,f+'|wh|'+k+'|out',got)}}catch(e){}return got}}
+ // ---- makers (user, 4 Dec 2026: "research freeport makers"): each failure's cause (out of cash for upkeep, or wound up at the
+ // share-price floor), and sales by buyer (the function that paid: a power's refit, an AI pilot, an independent, a job...)
+ if(typeof ceFail==='function'){const o=ceFail;ceFail=function(m,why){try{inc(C.mks,m+'|fail|'+(why||'cash'))}catch(e){}return o.apply(this,arguments)}}
+ if(typeof ceSale==='function'){const o=ceSale;ceSale=function(m,id,n,paid){try{if(paid>0){const w=who();inc(C.mks,m+'|sale|'+w,paid);inc(C.mks,m+'|units|'+w,n||1)}}catch(e){}return o.apply(this,arguments)}}
  const os=strategicTick;strategicTick=function(){try{smRefresh()}catch(e){}const r=os.apply(this,arguments);try{
    if(S.T<T0)fresh();T0=S.T;jobScan();try{gjScan()}catch(e){}
    const now=new Map();for(const t of S.frigates||[])if(t.hull>0){now.set(t.id,t);if(t._b==null)t._b=S.T}
@@ -68,5 +72,5 @@
      const MK={};try{for(const m in MAKERS){const c=S.corp&&S.corp[m],R=mkAtHome(m),st=R?mkStock(R):null;let u=0;for(const x of(c&&c.sales)||[])u+=x[2];let sh=0;if(st)for(const id of(typeof MK_LINE!=='undefined'&&MK_LINE[m])||[])sh+=st[id]||0;
        MK[m]={cr:Math.round(S.econ.treasury[ceW(m)]||0),inc:Math.round((c&&c.inc)||0),cost:Math.round((c&&c.cost)||0),mar:Math.round((c&&c.mar)||0),sold:u,shelf:sh,home:!!R,dead:!!(c&&c.dead)}}}catch(e){}
      window._bd.push({k:'snap',T:S.T,robbed:S.robbed||0,P,CL,open,jobs:{...C.jobs},col:{...C.col},brood:cc.brood||0,bcaps:(S.frigates||[]).filter(t=>t.hull>0&&t.side==='brood').length,joined:S.capJoin||0,
-       built:{...C.built},MK,comp:{...C.comp},cl:{...C.cl},gas:{...C.gas},lost:{...C.lost},craft:{...C.craft},strike:{...C.strike},proj:{...C.proj}})}}catch(e){if(window._bd.length<5)window._bd.push({err:String(e)})}return r};
+       built:{...C.built},MK,comp:{...C.comp},cl:{...C.cl},gas:{...C.gas},mks:{...C.mks},lost:{...C.lost},craft:{...C.craft},strike:{...C.strike},proj:{...C.proj}})}}catch(e){if(window._bd.length<5)window._bd.push({err:String(e)})}return r};
  return 'track'})()

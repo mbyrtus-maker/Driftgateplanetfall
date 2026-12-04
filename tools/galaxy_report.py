@@ -48,6 +48,14 @@ for f in sorted({x.split(':')[0] for x in c}):p('  %-9s tax %8.0f cr   made: %s'
 p('  by hour, per power: colonies / thousand people / short / blockaded')
 for h in sorted(by):
   X=by[h];p('  %4.1fh  '%h+'  '.join('%s %.1f/%.0fk/%.1f/%.1f'%(f[:3],st.mean(x.get('CL',{}).get(f,{}).get('n',0) for x in X),st.mean(x.get('CL',{}).get(f,{}).get('pop',0) for x in X),st.mean(x.get('CL',{}).get(f,{}).get('short',0) for x in X),st.mean(x.get('CL',{}).get(f,{}).get('block',0) for x in X)) for f in F))
+# ---- makers' failures by cause, and who pays them (4 Dec 2026)
+c=tot('mks')
+if c:
+  p('\nMAKERS: failures by cause, and income by buyer (cr per galaxy)')
+  for m in sorted({x.split('|')[0] for x in c}):
+    fl=', '.join('%s %d'%(x.split('|')[2],c[x]) for x in sorted(c) if x.startswith(m+'|fail|'))
+    sl=sorted(((x.split('|')[2],c[x]) for x in c if x.startswith(m+'|sale|')),key=lambda y:-y[1])
+    p('  %-4s failed: %-22s income: %s'%(m,fl or 'none',', '.join('%s %.0f'%(k,v/n) for k,v in sl[:6])))
 # ---- gas (4 Dec 2026)
 c=tot('gas')
 if c:
