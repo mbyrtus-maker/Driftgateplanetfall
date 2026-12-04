@@ -2517,7 +2517,7 @@ const force={};takeFrom(EC,[st]);inv.addAll(force,EC);S.events.push({id:S.nextId
   for(const t of S.frigates){if(!t.live&&t.sector===capBase(t))capRefill(t);
     if(!fOwn(t)&&isEsc(t)&&t.side!=='brood'&&t.sector!==capBase(t)&&(t.aload||0)<1&&capCanRefill(t))t.dest=capBase(t);
     else if(!fOwn(t)&&!(t.call&&t.call.until>S.T)&&(!t.dest||t.dest===t.sector)&&Math.random()<.35)t.dest=frigOrders(t);
-    if(t.live)continue;if(isCar(t)&&t.side!=='pirate'&&t.dest&&t.dest!==t.sector&&HOP[t.sector][t.dest]===1&&capSiegeAt(t.dest,t)){t.moveT=0;if(!fOwn(t)){const Rk=S.stations[t.dest].kind;if(Rk==='core'||Rk==='hive'){t.soT=t.soT||S.T;if(S.T-t.soT>600){t.dest=null;t.soT=0}}else t.soT=0}continue}const nx=frigHop(t);if(!nx){t.moveT=0;t.spin=null;continue}t.moveT=(t.moveT||0)+pmul(t,'eng');if(t.moveT<(isEsc(t)?1.2:2))continue;t.moveT=0;t.spin=null;t.jumpTo=null;t.sector=nx;t.hold=0;
+    if(t.live)continue;if(isCar(t)&&t.side!=='pirate'&&t.dest&&t.dest!==t.sector&&HOP[t.sector][t.dest]===1&&capSiegeAt(t.dest,t)){t.moveT=0;if(!fOwn(t)){const Rk=S.stations[t.dest].kind;if(Rk==='core'||Rk==='hive'){t.soT=t.soT||S.T;if(S.T-t.soT>600){t.dest=null;t.soT=0}}else t.soT=0}continue}const nx=frigHop(t);if(!nx){t.moveT=0;t.spin=null;continue}t.moveT=(t.moveT||0)+pmul(t,'eng')*(typeof capJumpK==='function'?capJumpK(t):1);if(t.moveT<(isEsc(t)?1.2:2))continue;t.moveT=0;t.spin=null;t.jumpTo=null;t.sector=nx;t.hold=0;
     if(fOwn(t)&&t.sector===t.dest)feedTo(t.owner,`${t.name} has arrived in ${DEF[t.sector].name}.`,'info');if(WORLDS[nx])inW(WORLDS[nx],()=>spawnFrigate(t,true))}
   // fighting away from the player, at the live-measured rates (04b_livefit.js): hostile capitals in the same system trade
   // damage; a hostile station's guns hit a capital in its system; a capital at war with a station's owner hits the station
@@ -4440,7 +4440,7 @@ function frigTurrets(e,dt){mdlFrigTurrets(e);const R=e.st.radius*1.1,C=e.tok&&fO
 function frigateThink(e,dt){const t=e.tok;if(!t||!S.frigates.includes(t)){e.role='leave';return}if(t.dummy){e.vx=e.vy=e.vz=0;e.thrusting=e.boosting=false;e.hull=e.st.hull;e.shield=e.st.sCap;return}t.hull=e.hull;t.shield=e.shield;if(jamDark(e)){e.charging=0;e.thrusting=false;return}const C=fOwn(t)?fctl(t):null;
   frigTurrets(e,dt);
   const nx=isCar(t)&&t.side!=='pirate'&&!fOwn(t)&&t.dest&&HOP[t.sector][t.dest]===1&&capSiegeAt(t.dest,t)?null:frigHop(t);   // an AI carrier stands off next door from a hostile station, as off-screen, and strikes it with Bravo; the Ravager jumps in (user, 3 Dec 2026)
-  if(nx){if(!t.spin||t.spin.to!==nx)t.spin={to:nx,p:0};t.spin.p+=dt/JUMP_TIME*pmul(t,'eng')*(isEsc(t)?ESC_JUMP:1);e.charging=t.spin.p;drumTick(e,t.spin.p,dt);if(Math.random()<.3)fxSpark({x:e.x+rnd(-80,80),y:e.y+rnd(-40,40),z:e.z+rnd(-80,80)},'#bfe0ff',2);
+  if(nx){if(!t.spin||t.spin.to!==nx)t.spin={to:nx,p:0};t.spin.p+=dt/JUMP_TIME*pmul(t,'eng')*(isEsc(t)?ESC_JUMP:1)*(typeof capJumpK==='function'?capJumpK(t):1);e.charging=t.spin.p;drumTick(e,t.spin.p,dt);if(Math.random()<.3)fxSpark({x:e.x+rnd(-80,80),y:e.y+rnd(-40,40),z:e.z+rnd(-80,80)},'#bfe0ff',2);
     if(t.spin.p>=1){t.spin=null;t.jumpTo=null;e.charging=0;e.drumT=0;{const v=vAt(e);if(v>.03)SFX.fjump(Math.min(1,v*1.4))}fxWarp(e,sideCol(e.side));fxBoom(e,220,'#bfe0ff');
       if(W.bridge&&W.bridge.f===e){W.pendingFJump={tok:t,to:nx};return}
       t.sector=nx;t.hold=0;t.moveT=0;despawnFrigate(e);if(fOwn(t))feedTo(t.owner,`${t.name} jumped to ${DEF[nx].name}.`,'info');if(t.owner&&NET.host&&!WORLDS[nx]&&Object.values(S.pilots||{}).some(P=>P.docked==='bridge'&&P.bridgeId===t.id))openWorld(nx);else if(WORLDS[nx])inW(WORLDS[nx],()=>spawnFrigate(t,true));return}}
@@ -4483,7 +4483,7 @@ function bridgeNear(){const B=W.bridge;if(!B||B.seat)return null;let best=null,b
 function bridgeUpdate(dt){const B=W.bridge,F=B.f,p=W.player;if(!F.alive){bridgeEject(F);return}if(NET.cl&&!W.ents.includes(F)){freeLook();MP.fjB={id:F.tokId,keep:{x:B.x,z:B.z,yaw:B.yaw,pitch:B.pitch,seat:B.seat,fy:B.fy},at:performance.now()};closeConsole();W.bridge=null;return}
   if(!W.ents.includes(F)){bridgeEject(F);return}
   p.x=F.x;p.y=F.y-F.st.radius*.5;p.z=F.z;p.vx=F.vx;p.vy=F.vy;p.vz=F.vz;p.shield=p.st.sCap;
-  bridgeAmb(dt,F);if(NET.cl){const T=F.tok;if(T&&T.spin){if(B.spinRef!==T.spin){B.spinRef=T.spin;B.spinP=T.spin.p}else B.spinP+=dt/JUMP_TIME*pmul(T,'eng');drumTick(F,B.spinP,dt)}}
+  bridgeAmb(dt,F);if(NET.cl){const T=F.tok;if(T&&T.spin){if(B.spinRef!==T.spin){B.spinRef=T.spin;B.spinP=T.spin.p}else B.spinP+=dt/JUMP_TIME*pmul(T,'eng')*(isEsc(T)?ESC_JUMP:1)*(typeof capJumpK==='function'?capJumpK(T):1);drumTick(F,B.spinP,dt)}}
   {const T=F.tok,sp=T&&T.spin?(NET.cl?(B.spinP||T.spin.p):T.spin.p):0;if(sp>.88||FJFX){const k=Math.min(1,dt*3);B.yaw+=(Math.round(B.yaw/TAU)*TAU-B.yaw)*k;B.pitch+=(0-B.pitch)*k}}
   if(B.panel){B.vx=B.vz=0;return}
   const lk=lookLocked(),si=lk?keyLook():steerInput();B.yaw+=si.yaw*1.8*dt;B.pitch=clamp(B.pitch-si.pitch*1.4*dt,-1.2,1.2);
@@ -27377,6 +27377,50 @@ function coDomeTick(c){if(!c||!(FAC_IDS.includes(c.owner)||c.owner==='player'))r
     const f=c.owner,pr=coDomePrice(k),T=S.econ.treasury,can=Math.min(n,Math.floor((T[f]||0)/pr));if(can<=0){dockErr=`${sideName(f)} can't pay right now.`;return}
     inv.take(P.cargo,k,can);inv.add(D.got,k,can);transfer(f,'player',can*pr);standAdd(f,Math.min(3,can*.05),'you supplied its biodome',P);dockErr=`✓ Sold ${can} ${ITEMS[k].name} to ${c.name}'s biodome for ${fmt(can*pr)} cr.`;return}
   return o.apply(this,arguments)}}
+
+// ============================================================ capital upgrades: flak and jump drives (user, 4 Dec 2026)
+// The user picked "Flak and jump. Players as well." Two upgrades a capital ship (carrier, destroyer, escort) can carry, built
+// from gas and parts at a yard (both slots can be filled):
+//   Jump drive tuning: the jump drive spins up CUP.jump.k times as fast (the live spin-up, and the hops out of sight).
+//   Flak battery: every CUP.flak.cd seconds a burst at the nearest hostile fighter or bomber within CUP.flak.r, its lead point;
+//     every hostile small craft within CUP.flak.ar of the burst takes CUP.flak.dmg. Never at capitals or stations.
+//   The powers fit them at their yards when the warehouse holds the materials (jump drives first: they need no retuning).
+//   You fit them to your own capital ships (docked at a station in their system, Overview) and a corvette's Weapons Bay can
+//   mount the flak battery.
+// The materials go aboard (t.upMat, in the ledger) and fall as debris with the ship. Off-screen fights measure flak only once a
+// live batch has measured it (until then a flak ship fights out of sight as one without).
+const CUP={jump:{k:1.35,cost:{hy:40,coil:20,plate:20},name:'Jump drive tuning'},flak:{cost:{nt:20,hy:20,plate:30,coil:10},name:'Flak battery',cd:2,r:1500,ar:120,dmg:70,spd:1400},cls:['carrier','escort','frigate']};
+function cupOK(t){return!!t&&CUP.cls.includes(t.cls)}
+function cupHas(t,k){return!!(t&&t.up&&t.up[k])}
+function capJumpK(t){return cupHas(t,'jump')?CUP.jump.k:1}
+function cupFit(t,k,src){if(!cupOK(t)||cupHas(t,k)||!CUP[k])return false;const c=CUP[k].cost;for(const i in c)if((src[i]||0)<c[i])return false;t.upMat=t.upMat||{};for(const i in c)inv.add(t.upMat,i,inv.take(src,i,c[i]));(t.up=t.up||{})[k]=1;return true}
+// the powers fit them at their yards
+function cupAiTick(){for(const t of S.frigates||[]){if(!cupOK(t)||!FAC_IDS.includes(t.side)||fOwn(t)||t.live||t.sector!==capBase(t))continue;const st=S.econ.stock[t.side];if(!st)continue;
+  for(const k of['jump','flak']){if(cupHas(t,k))continue;const c=CUP[k].cost;let ok=true;for(const i in c)if((st[i]||0)<c[i]+20)ok=false;if(ok){cupFit(t,k,st);break}}}}
+{const o=strategicTick;strategicTick=function(){const r=o.apply(this,arguments);try{if(!NET.cl&&S&&!S.training)cupAiTick()}catch(e){console.error(e)}return r}}
+// the ledger, and the wreck
+{const o=ledger;ledger=function(){const r=o.apply(this,arguments);try{const L=r.L['Fleets in muster']||(r.L['Fleets in muster']=rawZ());for(const t of S.frigates||[])if(t.upMat){const v=invVec(t.upMat);for(const e of RAWS){L[e]+=v[e];r.tot[e]+=v[e]}}}catch(e){console.error(e)}return r}}
+{const o=killFrigateToken;killFrigateToken=function(t,how){try{if(t&&t.upMat){toDebris(S.sectors[t.sector],t.upMat);t.upMat={};t.up={}}}catch(e){}return o.apply(this,arguments)}}
+// ---- flak, live
+function flakTarget(e,R){let best=null,bd=R;for(const o of W.ents){if(!o.alive||o.type!=='ship'||o.tok||o.role==='frigate'||o.role==='drone'||o.role==='limpet'||!hostE(e.side,o))continue;const d=d3(o,e);if(d<bd){bd=d;best=o}}return best}
+function flakBurst(e,T){const F=CUP.flak,lp=leadPoint({x:e.x,y:e.y,z:e.z,vx:0,vy:0,vz:0},T,F.spd);let n=0;
+  for(const o of W.ents){if(!o.alive||o.type!=='ship'||o.tok||o.role==='frigate'||!hostE(e.side,o))continue;if(hyp(o.x-lp.x,o.y-lp.y,o.z-lp.z)<F.ar){damageShip(o,F.dmg,e.side,{x:lp.x,y:lp.y,z:lp.z,src:e},'flak');n++}}
+  if(!MUTE&&W.player&&d3(e,W.player)<6000){try{fxBoom(lp,26,'#ffcf8a')}catch(err){}}return n}
+function flakTick(e,dt,from){e.flakCd=(e.flakCd||rnd(CUP.flak.cd))-dt;if(e.flakCd>0)return;const T=flakTarget(e,CUP.flak.r);if(!T){e.flakCd=.5;return}flakBurst(from||e,T);e.flakCd=CUP.flak.cd}
+{const o=frigateThink;frigateThink=function(e,dt){const r=o.apply(this,arguments);try{if(!NET.cl&&e.alive&&e.tok&&cupHas(e.tok,'flak')&&!jamDark(e))flakTick(e,dt)}catch(err){}return r}}
+// a corvette's Weapons Bay can mount the flak battery
+try{CVM.opt.weapons.push(['flak','Flak battery'])}catch(e){}
+{const o=cvGun;cvGun=function(e,i,S0,G,dt){const k=cvOpt(e.isPlayer?S.player:e,i,'weapons');if(k!=='flak')return o.apply(this,arguments);G.cd-=dt;if(G.cd>0)return;const T=flakTarget(e,CUP.flak.r);if(!T){G.cd=.5;return}flakBurst(e,T);G.cd=CUP.flak.cd}}
+// ---- your own capital ships: fitted at a station in their system (the Overview)
+{const o=homeHtml;homeHtml=function(c,P,srcs,p){let h=o.apply(this,arguments);try{if(!c||c.kind!=='station'||!P)return h;const mine=(S.frigates||[]).filter(t=>fMine(t)&&cupOK(t)&&t.sector===P.sector);if(!mine.length)return h;
+  let d=`<div class="rcard"><div class="rt"><span>Capital upgrades</span><span class="rv">${mine.length} ship${mine.length>1?'s':''} here</span></div><div class="note" style="margin:6px 0">${esc(CUP.jump.name)}: spins up ${Math.round((CUP.jump.k-1)*100)}% faster. ${esc(CUP.flak.name)}: bursts at hostile fighters within ${(CUP.flak.r/1000).toFixed(1)} km. Built from your hold.</div>`;
+  for(const t of mine){d+=`<div class="act" style="margin:4px 0"><b style="min-width:140px;display:inline-block">${esc(t.name||CLASSES[t.cls].name)}</b>`;for(const k of['jump','flak']){const cost=Object.entries(CUP[k].cost).map(([i,n])=>`${n} ${ITEMS[i].name}`).join(', ');
+      d+=cupHas(t,k)?`<span class="note" style="margin-right:10px">✓ ${esc(CUP[k].name)}</span>`:`<button class="btn sm" data-act="capup" data-arg="${t.id}:${k}" title="${esc(cost)}">Fit ${esc(CUP[k].name)}</button>`}d+=`</div>`}
+  h+=d+`</div>`}catch(e){console.error(e)}return h}}
+{const o=dockAction;dockAction=function(act,arg){if(act!=='capup')return o.apply(this,arguments);if(NET.cl){netSend({t:'act',act,arg});return}const P=S.player,[id,k]=String(arg).split(':'),t=(S.frigates||[]).find(x=>String(x.id)===id);
+  if(!t||!fMine(t)||t.sector!==P.sector||!CUP[k]){dockErr='That ship isn\'t here.';return}if(cupHas(t,k)){dockErr='Fitted already.';return}
+  if(!cupFit(t,k,P.cargo)){dockErr=`${CUP[k].name} needs ${Object.entries(CUP[k].cost).map(([i,n])=>`${n} ${ITEMS[i].name}`).join(', ')} in your hold.`;return}dockErr=`✓ ${CUP[k].name} fitted to ${t.name||CLASSES[t.cls].name}.`;try{renderDock()}catch(e){}}}
+try{CO_REMOTE.add('capup')}catch(e){}
 
 //@src 16zzzzzzzzzzzzzzzzzzzz_cockpit.js
 // ============================================================ the cockpit view, rebuilt (2 Dec 2026)
