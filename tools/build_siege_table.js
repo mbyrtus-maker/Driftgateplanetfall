@@ -17,7 +17,7 @@ const tierV=t=>LF.t[Math.max(1,Math.min(LF.t.length-1,Math.round(t||1)))];
 let ACE=null;const fv=u=>u.ace&&ACE?ACE:(LF.q[u.cls]||1)*tierV(u.tier)*(LF.s[side(u.side)]||1);
 const ckey=u=>u.side==='brood'?(u.cap==='carrier'?'brood':'b'+u.cap):u.cap;
 const skey=u=>u.lvl&&['depot','bdepot','outpost','boutpost'].includes(u.st)?u.st+u.lvl:u.st;
-const sigOf=r=>{if(r.sortie)return'S';let e=0,d=0,c=0;for(const u of r.A)if(u.cap){if(u.cap==='escort')e++;else if(u.cap==='frigate'||u.cap==='destroyer')d++;else c++}return c?null:'D'.repeat(d)+'E'.repeat(e)};
+const sigOf=r=>{if(r.sortie)return'S';let e=0,d=0,c=0,rv=0;for(const u of r.A)if(u.cap){if(u.cap==='escort')e++;else if(u.cap==='frigate'||u.cap==='destroyer')d++;else if(u.cap==='carrier'&&u.side==='pirate')rv++;else c++}return c?null:'R'.repeat(rv)+'D'.repeat(d)+'E'.repeat(e)};   // R: the Ravager (3 Dec 2026)
 {const AF=D.fights.filter(r=>r.A.length===1&&r.A[0].ace);const est=[];const bySide={};for(const r of AF)(bySide[r.A[0].side]=bySide[r.A[0].side]||[]).push(r);
   for(const sd in bySide){const P=bySide[sd].sort((a,b)=>a.B.length-b.B.length);let n50=null;for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i];if(a.pA>=.5&&b.pA<.5){n50=a.B.length+(a.pA-.5)/(a.pA-b.pA)*(b.B.length-a.B.length);break}}
     if(n50==null&&P.length)n50=P[P.length-1].pA>=.5?P[P.length-1].B.length:P[0].B.length;const q=(LF.q.striker||1)*tierV(P[0].B[0].tier)*(LF.s[side(P[0].B[0].side)]||1);if(n50)est.push(n50*n50*q)}

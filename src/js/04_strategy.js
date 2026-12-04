@@ -285,7 +285,9 @@ const force={};takeFrom(EC,[st]);inv.addAll(force,EC);S.events.push({id:S.nextId
     const sid=isCar(t)&&t.side!=='pirate'&&t.dest&&HOP[t.sector][t.dest]===1&&capSiegeAt(t.dest,t)?t.dest:own;   /* (user, 3 Dec 2026) the Ravager doesn't hang back: it jumps into the system it attacks */
     const Rs=S.stations[sid];if(Rs&&hostileStationAt(sid,t.side)){const sk=lfStKey(Rs);if(sid===own)hit+=lfRate('gun',sk,tk)*hM*DT;distressCall(sid,Rs.name,Rs.owner,t.side);
       // the station's guns fire on any hostile capital; the capital's strike on it needs a war between powers (capSiegeAt)
-      if(!capSiegeAt(sid,t)){}else if(isCar(t)&&t.side==='pirate'&&!WORLDS[sid]&&sid===own){carStrikeOff(t,sid);Rs.shield=0;Rs.hull-=lfRate('hit',tk,sk)*Rs.hMax*DT;if(Rs.hull<=0)razeStation(sid,t.side)}   /* the Ravager in the system: its wings, its batteries and its gun at the live rate; broken, the station is raided (16zzzzzzzzzzzzzzzzz_unbraid.js), never taken */
+      if(!capSiegeAt(sid,t)){}else if(isCar(t)&&t.side==='pirate'&&!WORLDS[sid]&&sid===own){   /* (3 Dec 2026) the Ravager in the system: one raid, decided by its live table (LS, sig R) like any assault; then it moves on */
+        t.ravT=t.ravT||{};if(!(t.ravT[sid]>S.T-180)){t.ravT[sid]=S.T;const B=lfBattle([{cap:'carrier',side:'pirate'}],intelDefence(sid,t.side),{doc:typeof rtDoc==='function'?rtDoc('pirate'):'N'});
+          t.hull-=B.lossC*hM;if(B.aWon){Rs.hull=0;razeStation(sid,t.side)}if(t.hull>0){t.dest=null}}}   /* the Ravager in the system: its wings, its batteries and its gun at the live rate; broken, the station is raided (16zzzzzzzzzzzzzzzzz_unbraid.js), never taken */
       else if(isCar(t)){carStrikeOff(t,sid)}else if(!WORLDS[sid]&&sid===own){
         Rs.shield=0;Rs.hull-=lfRate('hit',tk,sk)*Rs.hMax*DT;
         if(Rs.hull<=0){if(Rs.kind==='depot'){if(Rs.owner!=='brood'&&t.side!=='brood'){const g=garrison(Rs),n=capLoads(sid,t.side);if(n>=g){useLoads(sid,t.side,g,Rs);captureDepot(sid,t.side)}else if(n>0||fOwn(t))Rs.hull=1;else razeStation(sid,t.side)}else razeStation(sid,t.side)}else if(Rs.kind==='free')razeStation(sid,'brood');else Rs.hull=1}}}
