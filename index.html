@@ -19837,19 +19837,44 @@ function coBuild(c){const L=coLay(c);if(L.mesh)return L.mesh;const K=L.cfg,sid=c
     if(gas){cyl(S,x,z,r*1.05,r*1.1,y-16,y,20,DK,.05,.8,FD);cyl(S,x,z,r*.25,r*1.05,y-70,y-16,12,MT,.04,.55,0);cyl(Q,x,z,r*.15,r*.25,y-82,y-70,10,CY,.9,1,0)}
     else if(sea&&f.hi<=4.01)cyl(S,x,z,r*1.08,r*1.12,-9,y,20,FD,.04,.8,scaleC(FD,1.12));
     else cyl(S,x,z,r*1.06,r*1.06,f.lo,y,20,FD,.05,.66,scaleC(FD,1.1));
-    cyl(S,x,z,r*1.02,r,y,y+10,20,WA[0],.08,.7,0);ann(S,x,y+10.5,z,0,r*.98,20,GRN,.05);
-    for(let k=0;k<7;k++){const a=k/7*TAU+D.a,rr=r*(.25+.5*coRnd(c.id,40+D.i,k));cyl(S,x+Math.cos(a)*rr,z+Math.sin(a)*rr,r*.07,r*.02,y+10,y+10+r*(.18+.12*coRnd(c.id,50+D.i,k)),6,scaleC(GRN,.8),.04,.8,0)}
-    dome(S,x,y+10,z,r,6,20,[.55,.74,.68],.16,.7);for(const t of[.3,.65,1.0]){const rr=Math.cos(t)*r+1.5,yy=y+10+Math.sin(t)*r*.7;cyl(Q,x,z,rr+2.5,rr-2.5,yy-2.5,yy+2.5,20,[.72,1,.82],.75,1,0)}
-    cyl(S,x,z,r*.08,r*.06,y+10+r*.7,y+10+r*.7+18,8,fc,.5,1,1);lamp(x,y+10+r*.7+20,z,5,[.6,1,.7]);
-    for(const[q,hh]of[[1,.25],[.8,.5],[.5,.68]])put(x-r*q,x+r*q,z-r*q,z+r*q,gas?y-70:f.lo,y+10+r*hh)}
+    // glass on a geodesic frame (user, 4 Dec 2026, "more transparent and slicker"): a metal base ring with airlocks, the garden
+    // on its floor (lawn, a ring path, a pond, a lit pavilion, trees), light struts, and clear panes. The panes go to the
+    // tile's glass list (cur.G), which coDraw blends over the opaque tiles; a tile with a dome keeps its near version far off.
+    {const yb=y+9,yf=yb+.6,sy=.8,Rn=(i,k)=>coRnd(c.id,60+D.i*9+i,k),LM=[.8,.82,.86],PTH=[.8,.76,.66],GL=cur.G||(cur.G={a:new Float32Array(4096),n:0});cur.keep=1;
+      cyl(S,x,z,r*1.05,r*1.03,y,yb,24,LM,.1,.8,0);ann(S,x,yb,z,r*.95,r*1.03,24,scaleC(LM,1.08),.1);cyl(Q,x,z,r*1.056,r*1.046,y+3,y+6,24,[.7,1,.85],.8,1,0);
+      for(let k=0;k<4;k++){const a=D.a+k*TAU/4+.4;fr(S,x+Math.cos(a)*r*1.06,z+Math.sin(a)*r*1.06,r*.14,r*.14,r*.12,r*.12,y,yb+r*.07,LM,.1,.8,scaleC(LM,.9))}
+      ann(S,x,yf,z,0,r*.95,24,mixC(GRN,[.3,.62,.26],.6),.3);ann(S,x,yf+.5,z,r*.5,r*.56,24,PTH,.3);
+      const pa=D.a+2.1,px=x+Math.cos(pa)*r*.27,pz=z+Math.sin(pa)*r*.27,va=D.a-1,vx=x+Math.cos(va)*r*.28,vz=z+Math.sin(va)*r*.28;
+      ann(S,px,yf+.8,pz,0,r*.17,14,[.25,.52,.72],.45);ann(S,px,yf+.6,pz,r*.17,r*.2,14,PTH,.3);
+      box(S,vx,vz,r*.2,r*.14,yf,yf+r*.07,[.92,.92,.9],.15,.85,0);box(Q,vx,vz,r*.2+1,r*.14+1,yf+r*.02,yf+r*.05,WW,.85,1,0);box(S,vx,vz,r*.24,r*.18,yf+r*.07,yf+r*.08,LM,.1,1,LM);
+      for(let k=0;k<8;k++){const a=D.a+k*TAU/8;lamp(x+Math.cos(a)*r*.53,yf+5,z+Math.sin(a)*r*.53,3,WP)}
+      for(let k=0;k<26;k++){const a=Rn(k,1)*TAU,rr=r*(.1+.8*Math.sqrt(Rn(k,2))),tx=x+Math.cos(a)*rr,tz=z+Math.sin(a)*rr;
+        if(hyp(tx-px,tz-pz)<r*.25||hyp(tx-vx,tz-vz)<r*.2||Math.abs(rr-r*.53)<r*.06)continue;
+        const h=Math.min(Math.sqrt(Math.max(0,r*r-rr*rr))*sy*.8,r*(.1+.22*Rn(k,3))),w=h*(.3+.2*Rn(k,4)),gc=scaleC(mixC(GRN,[.16,.5,.2],.75),.75+.5*Rn(k,5));
+        cyl(S,tx,tz,w*.14,w*.1,yf,yf+h*.4,5,[.36,.27,.2],.2,.8,0);
+        if(Rn(k,6)<.35)cyl(S,tx,tz,w*.8,0,yf+h*.25,yf+h,6,gc,.3,.7,0);
+        else{cyl(S,tx,tz,w*.6,w,yf+h*.35,yf+h*.62,6,gc,.3,.7,0);cyl(S,tx,tz,w,w*.25,yf+h*.62,yf+h,6,scaleC(gc,1.12),.3,.85,1)}}
+      // the frame: rings of points, each ring half a step round from the one below, stitched into triangles
+      const nl=5,RG=[];for(let i=0;i<nl;i++){const t=i/nl*Math.PI/2,m=Math.max(5,Math.round(18*Math.cos(t))),ring=[];for(let j=0;j<m;j++){const a=D.a+(j+(i%2)*.5)/m*TAU;ring.push([x+Math.cos(a)*Math.cos(t)*r,yb+Math.sin(t)*r*sy,z+Math.sin(a)*Math.cos(t)*r])}RG.push(ring)}
+      const top=[x,yb+r*sy,z],sw=r*.0055,strut=(A,B)=>{const mx=(A[0]+B[0])/2-x,my=((A[1]+B[1])/2-yb)/sy,mz=(A[2]+B[2])/2-z,ml=hyp(mx,my,mz)||1,nx=mx/ml,ny=my/ml,nz=mz/ml,dx=B[0]-A[0],dy=B[1]-A[1],dz=B[2]-A[2];
+          let sx=dy*nz-dz*ny,s2=dz*nx-dx*nz,s3=dx*ny-dy*nx;const sl=hyp(sx,s2,s3)||1;sx*=sw/sl;s2*=sw/sl;s3*=sw/sl;const ox=nx*sw,oy=ny*sw,oz=nz*sw;
+          Qd(S,A[0]-sx+ox,A[1]-s2+oy,A[2]-s3+oz,A[0]+sx+ox,A[1]+s2+oy,A[2]+s3+oz,B[0]+sx+ox,B[1]+s2+oy,B[2]+s3+oz,B[0]-sx+ox,B[1]-s2+oy,B[2]-s3+oz,nx,ny,nz,LM,1,1,.3);
+          Qd(S,A[0]-ox,A[1]-oy,A[2]-oz,A[0]+ox,A[1]+oy,A[2]+oz,B[0]+ox,B[1]+oy,B[2]+oz,B[0]-ox,B[1]-oy,B[2]-oz,sx/sw,s2/sw,s3/sw,LM,.9,.9,.3)},
+        pane=(A,B,C)=>{let nx=(B[1]-A[1])*(C[2]-A[2])-(B[2]-A[2])*(C[1]-A[1]),ny=(B[2]-A[2])*(C[0]-A[0])-(B[0]-A[0])*(C[2]-A[2]),nz=(B[0]-A[0])*(C[1]-A[1])-(B[1]-A[1])*(C[0]-A[0]);const l=hyp(nx,ny,nz)||1,s=(nx*(A[0]-x)+ny*(A[1]-yb)+nz*(A[2]-z)<0?-1:1)/l;
+          T3(GL,A[0],A[1],A[2],B[0],B[1],B[2],C[0],C[1],C[2],nx*s,ny*s,nz*s,scaleC([.72,.88,.94],.8+.35*coRnd(c.id,GL.n,D.i)),0)};
+      for(let i=0;i<nl;i++){const A=RG[i],m=A.length;for(let j=0;j<m;j++)if(i)strut(A[j],A[(j+1)%m]);
+        if(i===nl-1){for(let j=0;j<m;j++){pane(A[j],A[(j+1)%m],top);strut(A[j],top)}break}
+        const B=RG[i+1],n=B.length,oa=(i%2)*.5,ob=((i+1)%2)*.5;let a=0,b=0;while(a<m||b<n){if(a<m&&(b>=n||(a+1+oa)/m<=(b+1+ob)/n)){pane(A[a%m],A[(a+1)%m],B[b%n]);a++}else{pane(B[b%n],B[(b+1)%n],A[a%m]);b++}strut(A[a%m],B[b%n])}}
+      cyl(S,x,z,r*.03,r*.02,top[1]-1,top[1]+8,8,fc,.5,1,1);lamp(x,top[1]+8,z,4,[.6,1,.7])}
+    for(const[q,hh]of[[1,.25],[.8,.5],[.5,.78]])put(x-r*q,x+r*q,z-r*q,z+r*q,gas?y-70:f.lo,y+10+r*hh)}
   // ---- the far version of each tile (optimisation pass, 23 Nov): one box per solid block, a lit band on the tall ones
-  for(const h of CH.values()){h.FS={a:new Float32Array(4096),n:0};h.FQ={a:new Float32Array(2048),n:0};for(const b of h.B){const w=b[1]-b[0],d=b[3]-b[2],ht=b[5]-b[4];if(ht<6||w<4||d<4)continue;const cx=(b[0]+b[1])/2,cz=(b[2]+b[3])/2,hh=((cx*13.1+cz*7.7)|0)&3;
+  for(const h of CH.values()){h.FS={a:new Float32Array(4096),n:0};h.FQ={a:new Float32Array(2048),n:0};if(h.keep)continue;for(const b of h.B){const w=b[1]-b[0],d=b[3]-b[2],ht=b[5]-b[4];if(ht<6||w<4||d<4)continue;const cx=(b[0]+b[1])/2,cz=(b[2]+b[3])/2,hh=((cx*13.1+cz*7.7)|0)&3;
     box(h.FS,cx,cz,w,d,b[4],b[5],WA[hh%WA.length]||WA[0],.06,.72,RF);if(ht>45){const n=ht>200?3:ht>100?2:1;for(let k=1;k<=n;k++){const yy=b[4]+ht*(k/(n+1));box(h.FQ,cx,cz,w+1.2,d+1.2,yy-Math.min(6,ht*.03),yy+Math.min(6,ht*.03),k%2?WW:WC,.85,1,0)}}}}
   // ---- one buffer: each tile's walls, then its lights
-  let tot=0;for(const h of CH.values())tot+=h.S.n+h.Q.n+h.FS.n+h.FQ.n;const arr=new Float32Array(tot),ch=[];let o=0;
+  let tot=0;for(const h of CH.values())tot+=h.S.n+h.Q.n+h.FS.n+h.FQ.n+(h.G?h.G.n:0);const arr=new Float32Array(tot),ch=[];let o=0;
   for(const h of CH.values()){if(!(h.S.n+h.Q.n))continue;arr.set(h.S.a.subarray(0,h.S.n),o);const s0=o/10;o+=h.S.n;arr.set(h.Q.a.subarray(0,h.Q.n),o);const q0=o/10;o+=h.Q.n;if(h.y0>h.y1){h.y0=0;h.y1=100}
-    arr.set(h.FS.a.subarray(0,h.FS.n),o);const f0=o/10;o+=h.FS.n;arr.set(h.FQ.a.subarray(0,h.FQ.n),o);const fq0=o/10;o+=h.FQ.n;
-    ch.push({x:h.x,y:(h.y0+h.y1)/2,z:h.z,r:hyp(h.r,(h.y1-h.y0)/2)+30,s0,sn:h.S.n/10,q0,qn:h.Q.n/10,f0,fn:h.FS.n/10,fq0,fqn:h.FQ.n/10})}
+    arr.set(h.FS.a.subarray(0,h.FS.n),o);const f0=o/10;o+=h.FS.n;arr.set(h.FQ.a.subarray(0,h.FQ.n),o);const fq0=o/10;o+=h.FQ.n;const g0=o/10,gn=h.G?h.G.n/10:0;if(gn){arr.set(h.G.a.subarray(0,h.G.n),o);o+=h.G.n}
+    const kp=h.keep;ch.push({x:h.x,y:(h.y0+h.y1)/2,z:h.z,r:hyp(h.r,(h.y1-h.y0)/2)+30,s0,sn:h.S.n/10,q0,qn:h.Q.n/10,f0:kp?s0:f0,fn:kp?h.S.n/10:h.FS.n/10,fq0:kp?q0:fq0,fqn:kp?h.Q.n/10:h.FQ.n/10,g0,gn})}
   const buf=G.createBuffer();G.bindBuffer(G.ARRAY_BUFFER,buf);G.bufferData(G.ARRAY_BUFFER,arr,G.STATIC_DRAW);curMesh=null;
   L.grid=grid;L.mesh={buf,n:tot/10,mode:G.TRIANGLES,ch};return L.mesh}
 // drawn tile by tile: each takes the haze of its distance (the terrain's fog), and its lights are dark glass by day
@@ -19857,11 +19882,15 @@ const CO_GLASS=[.17,.24,.34],_coFw={x:0,y:0,z:1};
 // in front of the camera? (from the camera's own orientation: the docked camera doesn't refresh the renderer's view axes)
 function coSee(x,y,z,r){return(x-cam.x)*_coFw.x+(y-cam.y)*_coFw.y+(z-cam.z)*_coFw.z>-r}
 function coFogAt(x,y,z){const Lk=W&&W.pfLook;return Lk?Math.min(.94,1-Math.exp(-hyp(x-cam.x,y-cam.y,z-cam.z)*Lk.fog)):0}
-let CO_LOD=3200;
+let CO_LOD=3200;const CO_DOME_A=.22;
 function coDraw(c){const M=coBuild(c),Lk=W.pfLook,hz=Lk?Lk.hor:ZERO3,lk=pfSm(.3,.8,Lk?Lk.night:0),u=PM.u;qRot(cam.q,0,0,1,_coFw);useMesh();mModel(MM,0,PF.Y,0,_coq0,1,1,1);G.uniformMatrix4fv(u.uM,false,typeof crM==='function'?crM(MM):MM);G.uniform1f(u.uA,1);G.bindBuffer(G.ARRAY_BUFFER,M.buf);attribs([3,3,4],10);
   const tk=.12+.88*lk,gk=(1-lk)*(Lk?.4+.6*(1-clamp(Lk.night,0,1)):1),g0=CO_GLASS[0]*gk,g1=CO_GLASS[1]*gk,g2=CO_GLASS[2]*gk;
   for(const h0 of M.ch){if(!coSee(h0.x,PF.Y+h0.y,h0.z,h0.r))continue;const F=coFogAt(h0.x,PF.Y+h0.y,h0.z),k=1-F,far=hyp(h0.x-cam.x,PF.Y+h0.y-cam.y,h0.z-cam.z)-h0.r>CO_LOD,h=far?{sn:h0.fn,s0:h0.f0,qn:h0.fqn,q0:h0.fq0}:h0;
     if(h.sn){G.uniform3f(u.uEm,hz[0]*F,hz[1]*F,hz[2]*F);G.uniform3f(u.uTint,k,k,k);G.drawArrays(G.TRIANGLES,h.s0,h.sn)}if(h.qn){const Fq=F*(1-.6*lk),kq=(1-Fq)*tk*(1+.7*lk*F);G.uniform3f(u.uEm,hz[0]*Fq+g0*k,hz[1]*Fq+g1*k,hz[2]*Fq+g2*k);G.uniform3f(u.uTint,kq,kq,kq);G.enable(G.POLYGON_OFFSET_FILL);G.polygonOffset(-1.5,-6);G.drawArrays(G.TRIANGLES,h.q0,h.qn);G.disable(G.POLYGON_OFFSET_FILL)}}
+  // the biodomes' glass: blended over the opaque tiles, no depth written (the shader's colour is premultiplied by uA)
+  let gl=0;for(const h of M.ch){if(!h.gn||!coSee(h.x,PF.Y+h.y,h.z,h.r))continue;if(!gl){gl=1;G.enable(G.BLEND);G.blendFunc(G.ONE,G.ONE_MINUS_SRC_ALPHA);G.depthMask(false);G.uniform1f(u.uA,CO_DOME_A)}
+    const F=coFogAt(h.x,PF.Y+h.y,h.z),k=1-F,s=F+.35*k;G.uniform3f(u.uEm,hz[0]*s,hz[1]*s,hz[2]*s);G.uniform3f(u.uTint,k,k,k);G.drawArrays(G.TRIANGLES,h.g0,h.gn)}
+  if(gl){G.disable(G.BLEND);G.depthMask(true);G.uniform1f(u.uA,1)}
   curMesh=null}
 // the ground it covers is tinted by district (and the terrain mesh is rebuilt when the colony's footprint changes)
 const CO_URB={};
@@ -27430,6 +27459,37 @@ try{CVM.opt.weapons.push(['flak','Flak battery'])}catch(e){}
   if(!t||!fMine(t)||t.sector!==P.sector||!CUP[k]){dockErr='That ship isn\'t here.';return}if(cupHas(t,k)){dockErr='Fitted already.';return}
   if(!cupFit(t,k,P.cargo)){dockErr=`${CUP[k].name} needs ${Object.entries(cupCost(k,P.cargo)).map(([i,n])=>`${n} ${ITEMS[i].name}`).join(', ')} in your hold.`;return}dockErr=`✓ ${CUP[k].name} fitted to ${t.name||CLASSES[t.cls].name}.`;try{renderDock()}catch(e){}}}
 try{CO_REMOTE.add('capup')}catch(e){}
+
+// ============================================================ the look of a flak burst (user, 4 Dec 2026)
+// "WWII flak, but colour them according to the gas they are exploding with": a short sharp flash and a fiery core in the
+// gas's colour, a few sparks, then a dark lumpy puff of smoke that hangs for a few seconds and swells a little, with a
+// faint tint of the gas. Sized to the burst's damage radius (CUP.flak.ar).
+// Smoke cannot be drawn as light (the game's particles are additive), so every particle of a burst rides in W.fx black
+// (the ordinary pass adds nothing for it; it moves, ages and dies there like any other) and one extra pass after the scene
+// draws them: the smoke blobs first darken what is behind them, then add their own dim tinted grey, and the burst's own
+// light (f.lc) goes on top, so the fiery core shows through its smoke.
+// Display only: nothing here touches the simulation. 31 particles a burst (the plain explosion it replaces was 47).
+const FLAK_FX={blk:[0,0,0],n:9,max:400};
+function fxFlak(lp,gas){if(!W)return;const R=CUP.flak.ar,col=hexRGB(ITEMS[gas]&&ITEMS[gas].col||'#ffcf8a'),hot=mixC(col,[1,1,1],.6),fire=mixC(col,[1,.55,.2],.25),K=FLAK_FX.blk;
+  try{SFX.boom(26,vAt(lp))}catch(e){}
+  W.fx.push({x:lp.x,y:lp.y,z:lp.z,vx:0,vy:0,vz:0,life:.22,max:.22,c:K,lc:hot,sz:R*.85,flash:true});
+  W.fx.push({x:lp.x,y:lp.y,z:lp.z,vx:0,vy:0,vz:0,life:.8,max:.8,c:K,lc:fire,sz:R*.5,flash:true});
+  for(let i=0;i<8;i++){const d=rdir(),v=rnd(8,R*.35);W.fx.push({x:lp.x+d.x*R*.08,y:lp.y+d.y*R*.08,z:lp.z+d.z*R*.08,vx:d.x*v,vy:d.y*v,vz:d.z*v,life:rnd(.5,1.1),max:1.1,c:K,lc:i&1?fire:col,sz:rnd(R*.1,R*.2)})}
+  for(let i=0;i<12;i++){const d=rdir(),v=rnd(R,R*2.6);W.fx.push({x:lp.x,y:lp.y,z:lp.z,vx:d.x*v,vy:d.y*v,vz:d.z*v,life:rnd(.2,.55),max:.55,c:K,lc:hot,sz:rnd(2.5,5)})}
+  // the puff: overlapping blobs, the middle ones densest; a lobe or two thrown further out makes it lumpy
+  let live=0;for(const f of W.fx)if(f.sm)live++;if(live>FLAK_FX.max)return;
+  const sm=mixC([.32,.32,.34],col,.3),dk=[1-col[0]*.3,1-col[1]*.3,1-col[2]*.3];
+  for(let i=0;i<FLAK_FX.n;i++){const d=rdir(),far=i>=FLAK_FX.n-3,o=far?rnd(R*.4,R*.75):rnd(0,R*.32),v=rnd(4,far?26:14),L=rnd(3.2,5.2);
+    W.fx.push({x:lp.x+d.x*o,y:lp.y+d.y*o,z:lp.z+d.z*o,vx:d.x*v,vy:d.y*v+3,vz:d.z*v,life:L,max:L,c:K,sz:far?rnd(R*.2,R*.32):rnd(R*.34,R*.52),gr:rnd(3,8),sm,dk,a0:far?.65:.9})}}
+// the smoke pass
+function flakSmokeDraw(){if(!W||!W.fx||!W.fx.length||!G)return;if(typeof HT!=='undefined'&&HT)return;let n=0;
+  for(let pass=0;pass<3;pass++){for(const f of W.fx){if(pass<2?!f.sm:!f.lc)continue;const age=f.max-f.life;
+      if(!n){n=1;G.enable(G.DEPTH_TEST);G.depthFunc(G.LEQUAL);G.depthMask(false);G.enable(G.BLEND)}
+      if(pass===2){const a=f.life/f.max;if(f.flash)sprite(f.x,f.y,f.z,f.sz*(1.3-a*.6),f.lc,a*.8);else sprite(f.x,f.y,f.z,f.sz,f.lc,a);continue}
+      const a=f.a0*Math.min(1,age/.3)*Math.min(1,f.life/(f.max*.55));if(a>.01)sprite(f.x,f.y,f.z,f.sz+f.gr*age,pass?f.sm:f.dk,pass?a*.24:a*1.8)}
+    if(!n)return;G.blendFunc(pass?G.ONE:G.ZERO,pass?G.ONE:G.ONE_MINUS_SRC_COLOR);flushBB()}
+  G.blendFunc(G.ONE,G.ONE);G.disable(G.BLEND);G.depthMask(true)}
+{const o=draw3D;draw3D=function(){const r=o.apply(this,arguments);try{flakSmokeDraw()}catch(e){}return r}}
 
 //@src 16zzzzzzzzzzzzzzzzzzzz_cockpit.js
 // ============================================================ the cockpit view, rebuilt (2 Dec 2026)
