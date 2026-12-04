@@ -1965,7 +1965,9 @@ function oreLift(a,k,h){const f=ORE_K[k]||1;let m=Math.floor(f)+(Math.random()<f
 // a factor only ever raises the rock: lowered or removed, the ore already in the rock stays (the ledger must not lose it) and only
 // the mining rate drops
 function oreRichSweep(){S.oreK=S.oreK||{};const d={};let any=false;for(const k of new Set([...Object.keys(ORE_K),...Object.keys(S.oreK)])){const now=ORE_K[k]||1,was=S.oreK[k]||1;if(now<was-1e-9){if(now===1)delete S.oreK[k];else S.oreK[k]=now;continue}const r=now/was;if(Math.abs(r-1)>1e-9){d[k]=r;any=true}}if(!any)return;
-  for(const id in S.sectors)for(const a of S.sectors[id].ast||[])for(const k in d)if(a.ore&&a.ore[k])a.ore[k]=Math.round(a.ore[k]*d[k]);for(const k in d)S.oreK[k]=ORE_K[k]}
+  const add={};for(const id in S.sectors)for(const a of S.sectors[id].ast||[])for(const k in d)if(a.ore&&a.ore[k]){const v=Math.round(a.ore[k]*d[k]);add[k]=(add[k]||0)+v-a.ore[k];a.ore[k]=v}for(const k in d)S.oreK[k]=ORE_K[k];
+  // (3 Dec 2026) richer fields are a change to the galaxy, like a migration: the ledger's baseline takes the new ore, so it stays exact
+  if(S.ledger0&&S.ledger0.tot)for(const k in add)S.ledger0.tot[k]=(S.ledger0.tot[k]||0)+add[k]}
 function extract(s,n,noSeam,skip){const got={};let g=0;while(n>0&&s.ast.length&&g++<30){const a=pick(s.ast);if(a.comet||(noSeam&&a.seam))continue;const k=mainOre(a);if(!k){removeAst(s,a);continue}if(skip&&skip[k]&&g<24)continue;const f=ORE_K[k]||1,m=Math.min(Math.ceil(n*f),a.ore[k],Math.max(1,Math.round(ri(1,4)*f)));a.ore[k]-=m;if(a.ore[k]<=0)delete a.ore[k];n-=m/f;inv.add(got,k,m);if(oreTotal(a)<=0)removeAst(s,a)}return got}
 function removeAst(s,a){const i=s.ast.indexOf(a);if(i>=0)s.ast.splice(i,1);if(W&&W.tgt&&W.tgt.ref===a)W.tgt=null}
 // zoned ores only re-form in their own fields: Aurorite in deep space, Vantium where it was first found
