@@ -25713,7 +25713,7 @@ function bioTick(){if(!BIO.on||!S||S.training||S.unb||NET.cl)return;const m=Math
 //     value, raised by how far short the power is and by how long the order has gone unfilled (up to RES.pMax), lowered as it
 //     fills. The player and independent miners take them as any order; freeports sell into them from their shelves when the
 //     price beats their own. Goods and credits only move, so the ledger stays exact.
-const RES={on:true,share:.5,opsH:.25,goods:['plate','wire','coil','missile','torpedo','frame','drone'],ores:['cu','fe','ir','xc'],every:60,cap:400,life:1800,pMax:2.5,ageK:.1,min:10,fpKeep:27,mine:1,lead:1800};
+const RES={near:.9,stuck:1200,on:true,share:.5,opsH:.25,goods:['plate','wire','coil','missile','torpedo','frame','drone'],ores:['cu','fe','ir','xc'],every:60,cap:400,life:1800,pMax:2.5,ageK:.1,min:10,fpKeep:27,mine:1,lead:1800};
 let RES_HOLD=null,RES_IN=0;
 function resOf(f){S.res=S.res||{};return S.res[f]=S.res[f]||{acc:{},rate:{},t0:S.T,proj:null}}
 function resStores(f){return[S.econ.stock[f],S.econ.fleet[f]].filter(Boolean)}
@@ -25766,7 +25766,17 @@ function resStart(f,P){const T=S.T,force={...P.fund};P.fund={};
   if(P.k==='dst'){S.events.push({id:S.nextId++,type:'dstbuild',t0:T,yard:f,att:f,sector:Y.sector,force,until:T+ESCORT_TIME*DST.timeK,stage:'building'});return true}
   if(P.k==='dev'){const R=S.stations[P.sid];if(R&&R.owner===f&&devBuild(R,P.dk,[force])){inv.addAll(S.econ.stock[f],force);const lvl=devOf(R)[P.dk];if(friendSide(f)||covered(R.sid))feed(`${R.name} has ${lvl>1?'upgraded its':'added a'} ${DEV_TXT[P.dk][0]}${lvl>1?' to level '+lvl:''}.`,friendSide(f)?'info':'news');return true}inv.addAll(S.econ.stock[f],force);return false}
   inv.addAll(S.econ.stock[f],force);return false}
-function resFundTick(){for(const f of FAC_IDS){const R=resOf(f),P=R.proj,st=S.econ.stock[f];if(!P||!st)continue;RES_IN++;try{resFund(P,st,resOps(f),RES.share)}finally{RES_IN--}
+// (3 Dec 2026, user: the galaxy run showed projects stuck at 73-95% for hours, one missing a few coil while the power held
+// dozens: what counts as on hand (warehouse and fleet stores, resHave) is what the project can draw on, so no supply order went
+// up, yet funding drew only on the warehouse, half the surplus at a time rounded down, so the last units never moved; and the
+// operations share kept every new coil for strikes that were short of it anyway.) Now: a project draws on the warehouse and then
+// the fleet stores; at least one unit moves when there is any surplus; and a project that is 90% funded, or has gone RES.stuck
+// seconds without progress, takes what it lacks even from the operations share, so it gets laid down.
+function resFundF(f,P){const ops=resOps(f),stores=resStores(f),pr=resProg(P),late=pr>=RES.near||(P.lastP!=null&&pr<=P.lastP+1e-9&&S.T-(P.lastT||P.since||S.T)>=RES.stuck);
+  P.fund=P.fund||{};for(const k in P.cost){let want=P.cost[k]-(P.fund[k]||0);if(want<=0)continue;const have=resHave(f,k),sur=late?have:have-(ops[k]||0);if(sur<=0)continue;
+    let m=Math.min(want,late?sur:Math.max(1,Math.floor(sur*RES.share)));for(const src of stores){if(m<=0)break;const got=inv.take(src,k,Math.min(m,src[k]||0));if(got>0){inv.add(P.fund,k,got);m-=got}}}
+  const p2=resProg(P);if(P.lastP==null||p2>P.lastP+1e-9){P.lastP=p2;P.lastT=S.T}}
+function resFundTick(){for(const f of FAC_IDS){const R=resOf(f),P=R.proj,st=S.econ.stock[f];if(!P||!st)continue;RES_IN++;try{resFundF(f,P)}finally{RES_IN--}
   if(resProg(P)>=1-1e-9){if(resStart(f,P))R.done=(R.done||0)+1;R.proj=null}}}
 // the projects' funds are on the ledger
 {const o=ledger;ledger=function(){const r=o.apply(this,arguments);try{const L=r.L['Projects']=rawZ();for(const f of FAC_IDS){const P=S.res&&S.res[f]&&S.res[f].proj;if(P&&P.fund)invVec(P.fund,L)}for(const Q of resPlayerQueues())for(const x of Q)if(x.fund)invVec(x.fund,L);for(const e of RAWS)r.tot[e]=(r.tot[e]||0)+L[e]}catch(e){console.error(e)}return r}}
@@ -25845,6 +25855,21 @@ function pqBar(p){const w=Math.round(p*100);return`<span style="display:inline-b
   else if(P.decl)s+=`<div class="note" style="margin-top:6px">Press a building, capital ship or station work you can't yet pay for to queue it: your faction funds it as materials come in.</div>`;
   h+=s}catch(e){console.error(e)}return h}}
 {const o=coClick;coClick=function(act,arg){if(act==='pqdev'||act==='pqcancel'){const P=S.player;if(act==='pqcancel')coErr=pqCancel(P,arg);else{const[sid,k]=String(arg).split(':'),R=S.stations[sid];if(!R||R.owner!=='player'){coErr='Not your station.'}else{const c=devNext(R,k);if(!c)coErr='Nothing more to build there.';else if(haveIn(c,[P.cargo,R.stock])){coErr=devBuild(R,k,[R.stock,P.vault,P.cargo])?`✓ ${DEV_TXT[k][0]} built (level ${devOf(R)[k]}).`:'Not enough materials.'}else coErr=pqAdd(P,R,'dev',k)||'Declare a faction to queue projects.'}}renderCompany();return}return o.apply(this,arguments)}}
+
+// ---- freeport requests the pilots leave (3 Dec 2026, user: "Doesn't the AI freeport compacts build haulers if missions aren't
+// taken on by pilots within a certain time frame?"): a freeport request nobody has taken for FPO.wait seconds goes by the
+// Compact's own freighter from another freeport's shelf (or the Compact's stores) holding the goods; the request comes off the
+// board. Goods only move (a convoy that can be raided), so the ledger stays exact.
+const FPO={wait:300};
+function fpoTick(){if(NET.cl||!S||!S.contracts)return;for(const c of S.contracts.slice()){if(c.fac!=='neutral'||c.sup||c.blk||c.ind||c.pq||!ITEMS[c.item]||!(c.n>0))continue;
+    const R=S.stations[c.st];if(!R||!isFreeF(R))continue;c.seen=c.seen||S.T;if(S.T-c.seen<FPO.wait||(c.n0&&c.n<c.n0))continue;
+    if((S.traders||[]).some(t=>t.kind==='haul'&&t.key==='fpo:'+c.id))continue;
+    let src=null,from=null;for(const F of FREEPORTS){if(F.sid===c.st)continue;const B=S.stations[F.sid];if(!isFreeF(B))continue;const st=dStore(B);if((st[c.item]||0)>=c.n*2){src=st;from=F.sid;break}}
+    if(!src){const N=S.econ.stock.neutral;const h=fpNear(c.st);if(N&&(N[c.item]||0)>=c.n&&h&&h.sid!==c.st){src=N;from=h.sid}}
+    if(!src||!from||!trPath(from,c.st))continue;const n=inv.take(src,c.item,c.n);if(n<=0)continue;
+    const t=haulSend('neutral',from,c.st,{[c.item]:n},'fpo:'+c.id,`the Compact's own run for ${R.name}'s request`);if(!t){inv.add(src,c.item,n);continue}
+    S.contracts.splice(S.contracts.indexOf(c),1);if(covered(c.st))feed(`No pilot took ${R.name}'s request: the Freeport Compact is sending its own freighter with ${n} ${ITEMS[c.item].name}.`,'info')}}
+{const o=strategicTick;strategicTick=function(){const r=o.apply(this,arguments);try{fpoTick()}catch(e){console.error(e)}return r}}
 
 //@src 16zzzzzzzzzzzzzzz_battery.js
 // ============================================================ main batteries and the Annihilator (user, 2 Dec 2026)
