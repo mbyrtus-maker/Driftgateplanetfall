@@ -245,7 +245,7 @@ const LS_RATE={core:.8,free:.7,depot:.5,hive:.6};
 function lifeTick(){S.drift=S.drift||rawZ();const D=S.drift;
   for(const id in S.stations){const R=S.stations[id],d=devOf(R),need=(R.kind==='hive'?1:Math.max(1,d.life))*(LS_RATE[R.kind]||1)*(1+.12*devUsed(R));R.ls=(R.ls||0)+need;
     const src=storeOf(R);if(!src)continue;let short=false;
-    while(R.ls>=1){const cyc=(R.lsN=(R.lsN||0)+1)%4,k=cyc===3?'ir':cyc%2?'cu':'fe',k2=k==='fe'?'cu':'fe';const got=inv.take(src,k,1)?k:inv.take(src,k2,1)?k2:null;if(!got){short=true;break}D[got]++;R.ls--}
+    while(R.ls>=1){const cyc=(R.lsN=(R.lsN||0)+1)%4,k=cyc===3?'ir':cyc%2?'cu':'fe',k2=k==='fe'?'cu':'fe';const a=inv.take(src,k,1),b=a<1?inv.take(src,k2,1-a):0;D[k]+=a;D[k2]+=b;if(a+b<1-1e-9){R.ls-=a+b;short=true;break}R.ls--}   /* (4 Dec 2026) the drift books what was taken: a store holding a fraction used to count a whole unit */
     if(short){if(!R.starve||S.T-R.starve>120){if(R.owner==='player'||(!!S.player.sworn&&R.owner===S.player.sworn&&Math.random()<.2))feed(`${R.name} is short of ore for life support: its production and missile battery are offline until it's restocked.`,'warn')}R.starve=S.T;R.ls=Math.min(R.ls,3)}else R.starve=0}
   driftSeed()}
 function fieldMass(s){let m=0;for(const a of s.ast)if(!a.comet)m+=oreTotal(a);return m}

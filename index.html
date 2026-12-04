@@ -3209,7 +3209,7 @@ const LS_RATE={core:.8,free:.7,depot:.5,hive:.6};
 function lifeTick(){S.drift=S.drift||rawZ();const D=S.drift;
   for(const id in S.stations){const R=S.stations[id],d=devOf(R),need=(R.kind==='hive'?1:Math.max(1,d.life))*(LS_RATE[R.kind]||1)*(1+.12*devUsed(R));R.ls=(R.ls||0)+need;
     const src=storeOf(R);if(!src)continue;let short=false;
-    while(R.ls>=1){const cyc=(R.lsN=(R.lsN||0)+1)%4,k=cyc===3?'ir':cyc%2?'cu':'fe',k2=k==='fe'?'cu':'fe';const got=inv.take(src,k,1)?k:inv.take(src,k2,1)?k2:null;if(!got){short=true;break}D[got]++;R.ls--}
+    while(R.ls>=1){const cyc=(R.lsN=(R.lsN||0)+1)%4,k=cyc===3?'ir':cyc%2?'cu':'fe',k2=k==='fe'?'cu':'fe';const a=inv.take(src,k,1),b=a<1?inv.take(src,k2,1-a):0;D[k]+=a;D[k2]+=b;if(a+b<1-1e-9){R.ls-=a+b;short=true;break}R.ls--}   /* (4 Dec 2026) the drift books what was taken: a store holding a fraction used to count a whole unit */
     if(short){if(!R.starve||S.T-R.starve>120){if(R.owner==='player'||(!!S.player.sworn&&R.owner===S.player.sworn&&Math.random()<.2))feed(`${R.name} is short of ore for life support: its production and missile battery are offline until it's restocked.`,'warn')}R.starve=S.T;R.ls=Math.min(R.ls,3)}else R.starve=0}
   driftSeed()}
 function fieldMass(s){let m=0;for(const a of s.ast)if(!a.comet)m+=oreTotal(a);return m}
@@ -25561,6 +25561,9 @@ function unbLairTick(){if(NET.cl||!S||S.training)return;const H=S.stations&&S.st
   if(unbLairs().length>=ULR.max||S.T<(S.unbLairT||0)||Math.random()>ULR.chance)return;const st=S.econ.stock.pirate;if(!st||!haveIn(LAIR.cost,[st]))return;
   const sid=unbLairSpot();if(!sid)return;const fort={};takeFrom(LAIR.cost,[st]);inv.addAll(fort,LAIR.cost);
   unbLairs().push({id:S.nextId++,sid,fort,T0:S.T});S.unbLairT=S.T+ULR.cool;if(covered(sid))feed(`Rumour: the Unbound have set up a lair in ${DEF[sid].name}.`,'warn')}
+// (4 Dec 2026) the ledger counts a lair's fort (its Depot Frame and plate): it was left out, and each lair the Unbound set up
+// showed as 240 units of iron, copper and iridium gone (the galaxy runs' "stray copper drift")
+{const o=ledger;ledger=function(){const r=o.apply(this,arguments);try{const L=r.L.Stations;for(const x of S.unbLairs||[]){const v=invVec(x.fort||{});for(const e of RAWS){L[e]+=v[e];r.tot[e]+=v[e]}}}catch(e){}return r}}
 {const o=strategicTick;strategicTick=function(){const r=o.apply(this,arguments);try{unbLairTick()}catch(e){console.error(e)}return r}}
 // a lair launches raids and prowls with the haven's reach (kits from the Unbound's stores)
 {const o=raidSources;raidSources=function(side){const L=o.apply(this,arguments);if(side==='pirate'&&S.econ&&S.econ.stock.pirate)for(const x of unbLairs())L.push({sid:x.sid,srcs:[S.econ.stock.pirate],cap:null,reach:RAID.reachHaven,deep:false});return L}}
