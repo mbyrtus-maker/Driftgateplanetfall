@@ -57,5 +57,19 @@ p('\nOFFENSIVES (attacker>owner:kind  launched / won, per galaxy)');o=collection
 for g in G:
   for k,v in (g.get('off') or {}).items():o[k][0]+=v[0];o[k][1]+=v[1]
 for k,v in sorted(o.items(),key=lambda x:-x[1][0])[:20]:p('  %-28s %7.1f / %6.1f  (%d%%)'%(k,v[0]/n,v[1]/n,round(100*v[1]/max(1,v[0]))))
+p('\nCOMPONENT LEDGER (per galaxy, per power: every made good into and out of its stores, by what moved it; @fleet/@depot/@project = those stores, otherwise the warehouse)')
+c=tot('comp');items=sorted({k.split('|')[1] for k in c})
+for it in items:
+  tin=sum(v for k,v in c.items() if k.split('|')[1]==it and k.split('|')[2]=='in');tout=sum(v for k,v in c.items() if k.split('|')[1]==it and k.split('|')[2]=='out')
+  if tin+tout<n:continue
+  p('  %s: in %.0f, out %.0f per galaxy (all powers)'%(it,tin/n,tout/n))
+  for d in ('in','out'):
+    ag=collections.Counter()
+    for k,v in c.items():
+      f,i,dd,lab=k.split('|',3)
+      if i==it and dd==d:ag[lab]+=v
+    p('    %-4s '%d+', '.join('%s %.0f'%(l,v/n) for l,v in ag.most_common(10)))
+  per={f:(sum(v for k,v in c.items() if k.startswith(f+'|'+it+'|in|'))/n,sum(v for k,v in c.items() if k.startswith(f+'|'+it+'|out|'))/n) for f in ('halcyon','varkesh','ostrova')}
+  p('    by power (in/out): '+'  '.join('%s %.0f/%.0f'%(f[:3],a,b) for f,(a,b) in per.items()))
 txt='\n'.join(out);print(txt)
 if len(sys.argv)>2:open(sys.argv[2],'w').write(txt+'\n')
