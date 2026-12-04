@@ -33,6 +33,7 @@ const WK=+opt('workers',os.cpus().length),tune=opt('tune',null)?fs.readFileSync(
 (async()=>{const t0=Date.now(),res=[];let next=0,mid=0;
   await Promise.all(Array.from({length:WK},()=>new Promise(done=>{const w=new Worker(__filename,{workerData:{tune}});
     const go=()=>{if(next>=GAMES){w.terminate();done();return}next++;w.postMessage({id:++mid,maxT:Math.round(H*3600)})};
-    w.on('message',m=>{if(m.ready){go();return}res.push(m.r);fs.writeFileSync(OUT,JSON.stringify(res));const r=m.r;console.log(res.length,JSON.stringify(r.won),'convoys',r.convoys,'lost',JSON.stringify(r.lost),r.err&&r.err.length?r.err[0]:'');go()})})));
+    w.on('message',m=>{if(m.ready){go();return}{const bd=(m.r&&m.r.bd)||[];let last=-1;bd.forEach((x,i)=>{if(x&&x.comp)last=i});bd.forEach((x,i)=>{if(x&&x.comp&&i!==last)delete x.comp})}   /* (4 Dec 2026) the component ledger is cumulative: only a galaxy's last snapshot keeps it (500 galaxies with it in every snapshot passed the string limit) */
+      res.push(m.r);fs.writeFileSync(OUT,JSON.stringify(res));const r=m.r;console.log(res.length,JSON.stringify(r.won),'convoys',r.convoys,'lost',JSON.stringify(r.lost),r.err&&r.err.length?r.err[0]:'');go()})})));
   const c={};for(const r of res)c[r.won[1]]=(c[r.won[1]]||0)+1;const n=res.length;
   console.log(`${n} galaxies in ${Math.round((Date.now()-t0)/1000)} s | `+Object.entries(c).sort((x,y)=>y[1]-x[1]).map(([k,v])=>`${k} ${v} (${Math.round(100*v/n)}%)`).join(' '))})();
