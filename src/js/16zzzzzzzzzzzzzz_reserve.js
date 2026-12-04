@@ -172,3 +172,15 @@ function fpoTick(){if(NET.cl||!S||!S.contracts)return;for(const c of S.contracts
     const t=haulSend('neutral',from,c.st,{[c.item]:n},'fpo:'+c.id,`the Compact's own run for ${R.name}'s request`);if(!t){inv.add(src,c.item,n);continue}
     S.contracts.splice(S.contracts.indexOf(c),1);if(covered(c.st))feed(`No pilot took ${R.name}'s request: the Freeport Compact is sending its own freighter with ${n} ${ITEMS[c.item].name}.`,'info')}}
 {const o=strategicTick;strategicTick=function(){const r=o.apply(this,arguments);try{fpoTick()}catch(e){console.error(e)}return r}}
+
+// ---- a carrier's order nobody has taken for CAR_JOB.wait seconds (user, 4 Dec 2026): the power buys the goods from a freeport's
+// shelf at the order's price (paid to the Compact) and ships them to the order's dock in its own convoy (a real, raidable
+// convoy); the order comes off the board
+function carJobTick(){if(NET.cl||!S||!S.contracts)return;for(const c of S.contracts.slice()){if(!c.car||!c.st||c.ind||!(c.n>0)||!ITEMS[c.item]||!FAC_IDS.includes(c.fac))continue;
+    c.t0=c.t0||S.T;if(S.T-c.t0<CAR_JOB.wait||(c.n0&&c.n<c.n0))continue;const D=S.stations[c.st];if(!D||D.owner!==c.fac)continue;
+    // the freeport whose shelf holds the most of it (a shelf rarely holds a whole carrier's order: part of it goes, the rest stays up)
+    if(haulBusy('carjob:'+c.id)||S.T<(c.cjT||0))continue;c.cjT=S.T+120;let F=null,best=0;for(const x of FREEPORTS){const B=S.stations[x.sid];if(!isFreeF(B)||!trPath(x.sid,c.st))continue;const q=dStore(B)[c.item]||0;if(q>best){best=q;F=x.sid}}
+    const n0=Math.min(c.n,best);if(!F||n0<Math.min(c.n,CAR_JOB.min))continue;const price=Math.round(c.reward*n0/c.n);if((S.econ.treasury[c.fac]||0)<price)continue;
+    const n=inv.take(dStore(S.stations[F]),c.item,n0);if(n<=0)continue;const t=haulSend(c.fac,F,c.st,{[c.item]:n},'carjob:'+c.id,`supplies for the carrier ${c.carName||''}`.trim());
+    if(!t){inv.add(dStore(S.stations[F]),c.item,n);continue}const paid=transfer(c.fac,'neutral',price);c.reward=Math.max(0,c.reward-paid);c.n-=n;if(c.n<=0)S.contracts.splice(S.contracts.indexOf(c),1)}}
+{const o=strategicTick;strategicTick=function(){const r=o.apply(this,arguments);try{carJobTick()}catch(e){console.error(e)}return r}}

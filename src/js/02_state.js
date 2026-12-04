@@ -220,8 +220,13 @@ function carLaunch(M,cls,wg){const ld=carKit(cls),got={};for(const k in ld){cons
   const p=makeNPC('flight',M.side,cls,factionTier(M.fac),got,M.home);p.fac=M.fac;p.mom=M;p.wg=wg||wgPick(M);p.ai.orb=Math.random()*TAU;p.x=M.x;p.y=M.y-M.st.radius*.3;p.z=M.z;qCopy(p.q,M.q);(M.flights=M.flights||[]).push(p);W.ents.push(p);return p}
 function carShipping(t){return haulBusy('car:'+t.id)}
 function carSay(t,msg){if(!(friendSide(t.side)||covered(t.sector)))return;if(S.T-(t.sayT||-99)<60)return;t.sayT=S.T;feed(msg,friendSide(t.side)?'info':'news')}
+const CAR_JOB={life:1800,wait:480,min:10};
 function carOrder(t,f,need){if(S.contracts.some(c=>c.car===t.id))return;let item=null,n=0;for(const k in need){if(need[k]>0){item=k;n=need[k];break}}if(!item)return;
-  const reward=Math.ceil(baseValue(item)*n*1.8/10)*10;S.contracts.push({id:S.nextId++,fac:f,item,n,reward,until:S.T+600,car:t.id,carName:t.name});
+  // (user, 4 Dec 2026) a carrier's order names a dock: the power's station or depot nearest the carrier, where its supply
+  // ships load for the carrier; it stays up CAR_JOB.life seconds, so independents (who take only orders with a destination) and
+  // the Compact's own freighter (carJobTick, 16zzzzzzzzzzzzzz_reserve.js) can fill it as well as a pilot
+  let st=null,bh=1e9;for(const id in S.stations){const R=S.stations[id];if(!R||R.owner!==f||!(isDepotF(R)||id===FAC_HOME(f)))continue;const h=(HOP[id]&&HOP[id][t.sector])||0;if(h<bh){bh=h;st=id}}
+  const reward=Math.ceil(baseValue(item)*n*1.8/10)*10;S.contracts.push({id:S.nextId++,fac:f,item,n,n0:n,reward,until:S.T+CAR_JOB.life,car:t.id,carName:t.name,st:st||undefined,t0:S.T});
   if(f===S.player.sworn)feed(`The carrier ${t.name} needs ${n} ${ITEMS[item].name} to build fighters. Order posted: ${fmt(reward)} cr for delivery to any ${FACTIONS[f].short} dock.`,'info')}
 // what the carrier wants on hand: kits for its empty bays plus a little spare
 // the carrier always works to fill its store completely: kits for a full wing and a full set of assault ships
