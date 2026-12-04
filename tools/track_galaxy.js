@@ -27,7 +27,7 @@
  const smRefresh=()=>{SM=new Map();for(const f of FAC_IDS){if(S.econ.stock[f])SM.set(S.econ.stock[f],f+'|warehouse');if(S.econ.fleet&&S.econ.fleet[f])SM.set(S.econ.fleet[f],f+'|fleet');const P=S.res&&S.res[f]&&S.res[f].proj;if(P&&P.fund)SM.set(P.fund,f+'|project')}
    for(const id in S.stations){const R=S.stations[id];if(R&&FAC_IDS.includes(R.owner)&&isDepotF(R))SM.set(dStore(R),R.owner+'|depot')}};
  const SKIP=new Set(['rec','who','add','take','addAll','takeFrom','apply','call','eval','anonymous','<anonymous>','Object.<anonymous>','inv.add','inv.take','inv.addAll','Object.add','Object.take','Object.addAll','Array.forEach','forEach','f','o']);
- const who=()=>{const st=new Error().stack.split('\n');for(let i=2;i<st.length;i++){const m=st[i].match(/at (?:Object\.)?([\w$.<>]+) \(/);if(m&&!SKIP.has(m[1])&&!/^inv\./.test(m[1]))return m[1].replace(/^window\./,'')}return'?'};
+ const who=()=>{const st=new Error().stack.split('\n');for(let i=2;i<st.length;i++){const m=st[i].match(/at (?:Object\.)?([\w$.<>]+) \(/);if(m&&!SKIP.has(m[1])&&!/^inv\./.test(m[1]))return m[1].replace(/^window\./,'');const a=st[i].match(/^\s*at [^\s(]*index\.html[^:]*:(\d+):\d+\)?$/);if(a)return'L'+a[1]}return'?'};   /* (4 Dec 2026) an unnamed function: its line in the game's scripts (galaxy_report.py names it) */
  const rec=(o,k,n,dir)=>{if(!(n>0)||!COMP.has(k))return;const w=SM.get(o);if(!w)return;const [f,place]=w.split('|');inc(C.comp,f+'|'+k+'|'+dir+'|'+who()+(place==='warehouse'?'':' @'+place),n)};
  {const a0=inv.add;inv.add=function(o,k,n){if(n>0&&SM.size&&COMP.has(k))rec(o,k,n,'in');return a0.apply(this,arguments)}}
  {const t0=inv.take;inv.take=function(o,k,n){const got=t0.apply(this,arguments);if(got>0&&SM.size&&COMP.has(k))rec(o,k,got,'out');return got}}

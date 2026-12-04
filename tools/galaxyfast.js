@@ -23,7 +23,7 @@ const SETUP=`(()=>{window._g={won:null,n:{},err:[],cv:{}};galaxyWon=function(s,h
    while(S.T<maxT&&!_g.won){S.T+=10;try{strategicTick();updateEvents()}catch(e){if(_g.err.length<5)_g.err.push('tick: '+String(e.message).slice(0,160))}
      for(const t of S.traders||[])if(t.kind==='haul'&&!seen.has(t.id)){seen.add(t.id);conv0++}
      if(S.T%1800===0)_g.snap.push({t:S.T/60,c:controlCounts(),fr:(S.frigates||[]).length})}
-   return JSON.stringify({won:_g.won||[Math.round(S.T/60),'none','unfinished'],n:_g.n,convoys:conv0,lost:_g.cv,err:_g.err,snap:_g.snap,src:_g.src,off:_g.off,chk:_g.chk,bd:(window._bd||[]).splice(0),lairs:(S.unbLairs||[]).length,praids:_g.pr||0})};
+   return JSON.stringify({won:_g.won||[Math.round(S.T/60),'none','unfinished'],n:_g.n,convoys:conv0,lost:_g.cv,err:_g.err,snap:_g.snap,src:_g.src,off:_g.off,chk:_g.chk,bd:(window._bd||[]).splice(0),lairs:(S.unbLairs||[]).length,praids:_g.pr||0,led:(()=>{try{const l=ledger(),b=[];for(const e of RAWS)if(!(Math.abs(l.tot[e]-S.ledger0.tot[e])<1e-6))b.push(e+':'+(l.tot[e]-S.ledger0.tot[e]).toFixed(3));if(Math.abs(l.credits-S.ledger0.credits)>1e-6)b.push('cr:'+(l.credits-S.ledger0.credits).toFixed(3));return b.length?'DRIFT '+b.join(' '):'exact'}catch(e){return'err '+e}})()})};   /* (4 Dec 2026) the ledger at each galaxy's end */
  return 1})()`;
 if(!isMainThread){const {load}=require('./nodegame.js');const g=load({quiet:true});
   setTimeout(()=>{g.ev("selFac='halcyon';document.getElementById('bLaunch').click()");g.ev("LEADT.mode='neutral';1");if(workerData.tune)g.ev(workerData.tune);g.ev(SETUP);
@@ -34,6 +34,6 @@ const WK=+opt('workers',os.cpus().length),tune=opt('tune',null)?fs.readFileSync(
   await Promise.all(Array.from({length:WK},()=>new Promise(done=>{const w=new Worker(__filename,{workerData:{tune}});
     const go=()=>{if(next>=GAMES){w.terminate();done();return}next++;w.postMessage({id:++mid,maxT:Math.round(H*3600)})};
     w.on('message',m=>{if(m.ready){go();return}{const bd=(m.r&&m.r.bd)||[];let last=-1;bd.forEach((x,i)=>{if(x&&x.comp)last=i});bd.forEach((x,i)=>{if(x&&x.comp&&i!==last)delete x.comp})}   /* (4 Dec 2026) the component ledger is cumulative: only a galaxy's last snapshot keeps it (500 galaxies with it in every snapshot passed the string limit) */
-      res.push(m.r);fs.writeFileSync(OUT,JSON.stringify(res));const r=m.r;console.log(res.length,JSON.stringify(r.won),'convoys',r.convoys,'lost',JSON.stringify(r.lost),r.err&&r.err.length?r.err[0]:'');go()})})));
+      res.push(m.r);fs.writeFileSync(OUT,JSON.stringify(res));const r=m.r;console.log(res.length,JSON.stringify(r.won),r.led&&r.led!=='exact'?r.led:'','convoys',r.convoys,'lost',JSON.stringify(r.lost),r.err&&r.err.length?r.err[0]:'');go()})})));
   const c={};for(const r of res)c[r.won[1]]=(c[r.won[1]]||0)+1;const n=res.length;
   console.log(`${n} galaxies in ${Math.round((Date.now()-t0)/1000)} s | `+Object.entries(c).sort((x,y)=>y[1]-x[1]).map(([k,v])=>`${k} ${v} (${Math.round(100*v/n)}%)`).join(' '))})();

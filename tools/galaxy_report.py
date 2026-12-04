@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Summary of a galaxy run with tools/track_galaxy.js: winners, Unbound toll, and per power by hour copper, wire, treasury,
 # systems and capitals; capitals built and lost; shortages.   python3 tools/galaxy_report.py galaxy_out/galaxies.json
-import json,sys,collections,statistics as st
+import re,json,sys,collections,statistics as st
 G=json.load(open(sys.argv[1]));n=len(G);out=[]
 p=lambda *a:out.append(' '.join(str(x) for x in a))
 W=collections.Counter(g['won'][1] for g in G)
@@ -57,6 +57,26 @@ p('\nOFFENSIVES (attacker>owner:kind  launched / won, per galaxy)');o=collection
 for g in G:
   for k,v in (g.get('off') or {}).items():o[k][0]+=v[0];o[k][1]+=v[1]
 for k,v in sorted(o.items(),key=lambda x:-x[1][0])[:20]:p('  %-28s %7.1f / %6.1f  (%d%%)'%(k,v[0]/n,v[1]/n,round(100*v[1]/max(1,v[0]))))
+# (4 Dec 2026) an unnamed function is recorded by its line in the game's scripts (as tools/nodegame.js joins them): name it
+# after the nearest named function above it, marked ~
+_SRC=None
+def lname(lab):
+  global _SRC
+  m=re.match(r'^L(\d+)(.*)$',lab)
+  if not m:return lab
+  if _SRC is None:
+    try:
+      h=open('index.html',encoding='utf8').read();_SRC='\n'.join(t for a,t in re.findall(r'<script([^>]*)>([\s\S]*?)</script>',h) if 'type=' not in a).split('\n')
+    except Exception:_SRC=[]
+  L=int(m.group(1))-1
+  for i in range(min(L,len(_SRC)-1),max(-1,L-400),-1):
+    x=_SRC[i];c=x[:x.find('inv.')] if i==L and 'inv.' in x else x
+    f=re.findall(r'function (\w+)\(|(\w+)=function\(',c)
+    if f:return(f[-1][0] or f[-1][1])+'~'+m.group(2)
+  return lab
+p('\nLEDGER at each galaxy\'s end: %d exact, %d drifted'%(sum(1 for r in G if r.get('led')=='exact'),sum(1 for r in G if r.get('led') and r.get('led')!='exact')))
+for i,r in enumerate(G):
+  if r.get('led') and r.get('led')!='exact':p('  galaxy %d (%s): %s'%(i+1,r['won'][1],r['led']))
 p('\nCOMPONENT LEDGER (per galaxy, per power: every made good into and out of its stores, by what moved it; @fleet/@depot/@project = those stores, otherwise the warehouse)')
 c=tot('comp');items=sorted({k.split('|')[1] for k in c})
 for it in items:
@@ -67,7 +87,7 @@ for it in items:
     ag=collections.Counter()
     for k,v in c.items():
       f,i,dd,lab=k.split('|',3)
-      if i==it and dd==d:ag[lab]+=v
+      if i==it and dd==d:ag[lname(lab)]+=v
     p('    %-4s '%d+', '.join('%s %.0f'%(l,v/n) for l,v in ag.most_common(10)))
   per={f:(sum(v for k,v in c.items() if k.startswith(f+'|'+it+'|in|'))/n,sum(v for k,v in c.items() if k.startswith(f+'|'+it+'|out|'))/n) for f in ('halcyon','varkesh','ostrova')}
   p('    by power (in/out): '+'  '.join('%s %.0f/%.0f'%(f[:3],a,b) for f,(a,b) in per.items()))

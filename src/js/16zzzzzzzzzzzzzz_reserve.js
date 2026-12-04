@@ -172,15 +172,20 @@ function pqBar(p){const w=Math.round(p*100);return`<span style="display:inline-b
 // taken on by pilots within a certain time frame?"): a freeport request nobody has taken for FPO.wait seconds goes by the
 // Compact's own freighter from another freeport's shelf (or the Compact's stores) holding the goods; the request comes off the
 // board. Goods only move (a convoy that can be raided), so the ledger stays exact.
-const FPO={wait:300};
+const FPO={wait:300,full:1.25,part:.5};
 function fpoTick(){if(NET.cl||!S||!S.contracts)return;for(const c of S.contracts.slice()){if(c.fac!=='neutral'||c.sup||c.blk||c.ind||c.pq||!ITEMS[c.item]||!(c.n>0))continue;
     const R=S.stations[c.st];if(!R||!isFreeF(R))continue;c.seen=c.seen||S.T;if(S.T-c.seen<FPO.wait||(c.n0&&c.n<c.n0))continue;
     if((S.traders||[]).some(t=>t.kind==='haul'&&t.key==='fpo:'+c.id))continue;
-    let src=null,from=null;for(const F of FREEPORTS){if(F.sid===c.st)continue;const B=S.stations[F.sid];if(!isFreeF(B))continue;const st=dStore(B);if((st[c.item]||0)>=c.n*2){src=st;from=F.sid;break}}
+    // (4 Dec 2026) the shelf holding the most, once it has FPO.full times the request; short of that, FPO.part of the best
+    // shelf goes and the rest of the request stays on the board (most requests used to expire waiting for twice the stock)
+    let src=null,from=null,best=0,bst=null,bfrom=null;for(const F of FREEPORTS){if(F.sid===c.st)continue;const B=S.stations[F.sid];if(!isFreeF(B)||!trPath(F.sid,c.st))continue;const st=dStore(B),h=st[c.item]||0;if(h>best){best=h;bst=st;bfrom=F.sid}}
+    let want=c.n;if(best>=c.n*FPO.full){src=bst;from=bfrom}
     if(!src){const N=S.econ.stock.neutral;const h=fpNear(c.st);if(N&&(N[c.item]||0)>=c.n&&h&&h.sid!==c.st){src=N;from=h.sid}}
-    if(!src||!from||!trPath(from,c.st))continue;const n=inv.take(src,c.item,c.n);if(n<=0)continue;
-    const t=haulSend('neutral',from,c.st,{[c.item]:n},'fpo:'+c.id,`the Compact's own run for ${R.name}'s request`);if(!t){inv.add(src,c.item,n);continue}
-    S.contracts.splice(S.contracts.indexOf(c),1);if(covered(c.st))feed(`No pilot took ${R.name}'s request: the Freeport Compact is sending its own freighter with ${n} ${ITEMS[c.item].name}.`,'info')}}
+    if(!src&&bst&&Math.floor(best*FPO.part)>=Math.max(1,Math.ceil(c.n*.25))){src=bst;from=bfrom;want=Math.min(c.n,Math.floor(best*FPO.part))}
+    if(!src||!from||!trPath(from,c.st))continue;const n=inv.take(src,c.item,want);if(n<=0)continue;
+    const t=haulSend('neutral',from,c.st,{[c.item]:n},'fpo:'+c.id+(n<c.n?':'+S.T:''),`the Compact's own run for ${R.name}'s request`);if(!t){inv.add(src,c.item,n);continue}
+    if(n>=c.n)S.contracts.splice(S.contracts.indexOf(c),1);else{c.n-=n;c.n0=c.n;c.seen=S.T}
+    if(covered(c.st))feed(`No pilot took ${R.name}'s request: the Freeport Compact is sending its own freighter with ${n} ${ITEMS[c.item].name}.`,'info')}}
 {const o=strategicTick;strategicTick=function(){const r=o.apply(this,arguments);try{fpoTick()}catch(e){console.error(e)}return r}}
 
 // ---- a carrier's order nobody has taken for CAR_JOB.wait seconds (user, 4 Dec 2026): the power buys the goods from a freeport's
@@ -194,3 +199,18 @@ function carJobTick(){if(NET.cl||!S||!S.contracts)return;for(const c of S.contra
     const n=inv.take(dStore(S.stations[F]),c.item,n0);if(n<=0)continue;const t=haulSend(c.fac,F,c.st,{[c.item]:n},'carjob:'+c.id,`supplies for the carrier ${c.carName||''}`.trim());
     if(!t){inv.add(dStore(S.stations[F]),c.item,n);continue}const paid=transfer(c.fac,'neutral',price);c.reward=Math.max(0,c.reward-paid);c.n-=n;if(c.n<=0)S.contracts.splice(S.contracts.indexOf(c),1)}}
 {const o=strategicTick;strategicTick=function(){const r=o.apply(this,arguments);try{carJobTick()}catch(e){console.error(e)}return r}}
+
+// ---- a power's colony short of what its warehouse can't send (4 Dec 2026: the galaxy runs showed Halcyon's first colony, on a
+// rock world with no Biomass to farm, out of food by hour 5 and stuck at about 21k people while the farming colonies grew on;
+// the freeports' shelves held their food untouched): the power buys it from the nearest freeport's shelf that can spare it (the
+// shelf keeps COB.keep), pays the Compact COB.markup times its value, and ships it in its own convoy. Goods only move.
+const COB={keep:40,markup:1.3};
+function coBuyTick(){if(NET.cl||!S||!S.cols)return;for(const c of S.cols){const f=c.owner;if(!FAC_IDS.includes(f)||coBlocked(c)||haulBusy('cob:'+c.id))continue;
+    const st=S.econ.stock[f];if(!st)continue;const load={};let cost=0,F=null;
+    for(const k of coNeeds(c)){if(coHours(c,k)>=CO.aiHrs)continue;const need=Math.ceil(coRate(c,k)*CO.aiFill)-(c.store[k]||0)-Math.max(0,(st[k]||0)-8);if(need<=0)continue;
+      if(!F){let bh=99;for(const x of FREEPORTS){const B=S.stations[x.sid];if(!isFreeF(B)||!trPath(x.sid,c.sid)||(dStore(B)[k]||0)<=COB.keep)continue;const h=HOP[x.sid][c.sid];if(h<bh){bh=h;F=x.sid}}}
+      if(!F)continue;const n=Math.min(need,Math.max(0,Math.floor((dStore(S.stations[F])[k]||0)-COB.keep)));if(n>0){load[k]=n;cost+=Math.ceil(baseValue(k)*COB.markup)*n}}
+    if(!F||!Object.keys(load).length||(S.econ.treasury[f]||0)<cost)continue;const sh=dStore(S.stations[F]),got={};for(const k in load){const n=inv.take(sh,k,load[k]);if(n>0)got[k]=n}
+    if(!Object.keys(got).length)continue;const t=haulSend(f,F,c.sid,got,'cob:'+c.id,'colony supplies');if(!t){inv.addAll(sh,got);continue}t.colId=c.id;
+    let p=0;for(const k in got)p+=Math.ceil(baseValue(k)*COB.markup)*got[k];transfer(f,'neutral',p)}}
+{const o=strategicTick;strategicTick=function(){const r=o.apply(this,arguments);try{coBuyTick()}catch(e){console.error(e)}return r}}

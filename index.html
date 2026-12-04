@@ -19468,7 +19468,7 @@ function coFoundHere(viaF){const P=S.player,p=W&&W.player;if(p&&!NET.cl&&(P.carg
 function coNear(){const p=W&&W.player;if(!p||!pfIn(p)||!pfSurf(W.sid))return null;const c=coOf(W.sid);if(!c)return null;const q=coPos(c),d=hyp(q.x-p.x,q.y-p.y,q.z-p.z);return d<=CO.dockR?{c,d}:null}
 {const o=dockChoice;dockChoice=function(){const r=o.apply(this,arguments);try{const n=coNear();if(n&&!S.player.docked&&(!r||r.k==='land'||(r.k==='rig'&&n.d<r.d)))return{k:'col',e:n.c,d:n.d}}catch(e){}return r}}
 {const o=tryDock;tryDock=function(){try{if(!(W&&W.docking)){const ch=dockChoice();if(ch&&ch.k==='col')return coDock(ch.e)}}catch(e){console.error(e)}return o.apply(this,arguments)}}
-function coDock(c){const P=S.player,p=W.player;if(NET.cl){flash('Colonies are run from the host\'s game.',true);return false}if(hyp(p.vx,p.vy,p.vz)>260){flash('Too fast for the colony\'s pad. Slow below 260 m/s.',true);return false}
+function coDock(c){const P=S.player,p=W.player;   /* a guest lands too (3 Dec 2026, user: guests should be able to use the hotel); the host checks the landing (hDock, 16zzzzzzzh_hotel.js) */if(hyp(p.vx,p.vy,p.vz)>260){flash('Too fast for the colony\'s pad. Slow below 260 m/s.',true);return false}
   if(c.owner!=='player'&&hostile('player',c.owner)){flash(`${c.name} won't let a hostile ship land.`,true);return false}
   if(p.stealth){p.stealth=false;p.masked=false;p.maskR=0}if(p.landed)p.landed=null;recallPlayerDrones();W.tgt=null;coLandStart(c);return true}
 function coDockNow(c){const P=S.player,p=W.player;const q=coPos(c);p.x=q.x;p.y=q.y+(p.st.radius||12)+2;p.z=q.z;p.vx=p.vy=p.vz=0;
@@ -25208,10 +25208,12 @@ function htTrafPos(o,t,P){const e=u=>u*u*(3-2*u);
     else if(u<.62){P.x=o.sx;P.z=o.sz;P.y=o.sy}else if(u<.7){const k=e((u-.62)/.08);P.x=o.sx;P.z=o.sz;P.y=o.sy+(hy-o.sy)*k}else{const k=(u-.7)/.3,k2=k*k;P.x=o.sx+(o.bx-o.sx)*k2;P.z=o.sz+(o.bz-o.sz)*k2;P.y=hy+o.alt*k2}}
   else{P.x=o.x;P.y=o.y;P.z=o.z}return P}
 // ---- going in and coming out
-function htOpenOK(){return!!(S&&W&&S.player&&S.player.docked==='col'&&!NET.cl&&!S.training)}
-function htEnter(){const P=S.player,c=P&&P.docked==='col'?coById(P.colId):null;if(HT)return'';if(!c||!W||!W.player)return'A hotel room is taken at a colony\'s pad.';if(NET.cl)return'Colonies are run from the host\'s game.';if(CTX&&CTX!==NET.me)return'The hotel is for the pilot at the dock.';
+function htOpenOK(){return!!(S&&W&&S.player&&S.player.docked==='col'&&!S.training)}
+function htEnter(){const P=S.player,c=P&&P.docked==='col'?coById(P.colId):null;if(HT)return'';if(!c||!W||!W.player)return'A hotel room is taken at a colony\'s pad.';if(CTX&&CTX!==NET.me)return'The hotel is for the pilot at the dock.';
   if(P.credits<HTL.fee)return`A hotel room is ${HTL.fee} cr a stay; you have ${fmt(P.credits)} cr.`;
-  const to=FAC_IDS.includes(c.owner)?c.owner:'neutral',got=transfer('player',to,HTL.fee);if(got<HTL.fee){if(got)transfer(to,'player',got);return`A hotel room is ${HTL.fee} cr a stay.`}
+  const to=FAC_IDS.includes(c.owner)?c.owner:'neutral';
+  if(NET.cl)netSend({t:'hotel',col:c.id});   /* a guest: the host takes the fee from the guest's purse (htNetHost below) */
+  else{const got=transfer('player',to,HTL.fee);if(got<HTL.fee){if(got)transfer(to,'player',got);return`A hotel room is ${HTL.fee} cr a stay.`}}
   const li=htPick(c),L=HT_LAY[li],Pl=htPlan(li),st=htSite(c,L);
   HT={li,L,cid:c.id,sid:c.sid,ty:PLANETS[c.sid].type,O:st.O,pad:st.pad,main:st.main,drop:st.drop,q:qAxis(0,1,0,st.yaw,q0()),ryaw:st.yaw,x:L.spawn[0],z:L.spawn[1],y:0,on:'g',yaw:L.spawn[2],pitch:0,keys:{},mode:'walk',panel:null,bob:0,beacons:[],t0:S.T,paid:to,mx:-1,my:-1,flash:0};
   {const d=HT.pad,dx=d.x-HT.O.x,dy=d.y-HT.O.y,dz=d.z-HT.O.z,cy=Math.cos(-st.yaw),sy=Math.sin(-st.yaw);HT.padL={x:dx*cy+dz*sy,y:dy,z:-dx*sy+dz*cy}}
@@ -25410,6 +25412,36 @@ function htCardHtml(c,P){const C=c.col,L=HT_LAY[htPick(C)],to=FAC_IDS.includes(C
   return`<div class="rcard" style="margin-top:12px"><div class="rt"><span>Hotel · ${esc(L.name)}</span><span class="num amber">${HTL.fee} cr</span></div><div class="note" style="margin:0">A two-storey room over the pad: glass on two walls looking out on ${esc(C.name)}, your trophies, a sectional by the fire, a console for your company and the news, and a bed upstairs where time passes faster and heat cools. Paid to ${esc(to)}. The door brings you back here.</div><div class="act"><button class="btn pri" type="button" data-act="hotel">Hotel room · ${HTL.fee} cr</button></div></div>`}
 {const o=homeHtml;homeHtml=function(c,P,srcs,p){let h=o.apply(this,arguments);try{if(c&&c.kind==='col'&&c.col&&htOpenOK()&&P===S.player&&!(CTX&&CTX!==NET.me))h+=htCardHtml(c,P)}catch(e){htErr(e)}return h}}
 {const o=dockClick;dockClick=function(act,arg){if(act==='hotel'){dockErr='';let m='';try{m=htEnter()}catch(e){htErr(e);m='The hotel is closed just now.'}if(m){dockErr=m;try{renderDock()}catch(e){}}return}return o.apply(this,arguments)}}
+
+// ---------------------------------------------------------------------------------------------------------------------------
+// Guests (3 Dec 2026, user: "Guests should be able to use the hotel"). A guest lands at a colony's pad (the host checks it, as
+// at a station), and at the colony the guest's dock shows the hotel (the colony's own business stays with the host's game).
+// The room is drawn on the guest's own screen as for anyone; the host takes the 100 cr from the guest's purse to the colony's
+// owner (counted credits) and, while the guest lies on the bed, cools the guest's heat HTL.cool times faster. The galaxy's
+// clock never runs fast in multiplayer.
+{const o=coDockNow;coDockNow=function(c){const r=o.apply(this,arguments);try{if(NET.cl&&W&&W.player){const p=W.player;netSend({t:'dock',d:'col',col:c.id,x:p.x,y:p.y,z:p.z})}}catch(e){htErr(e)}return r}}
+{const o=undock;undock=function(){const was=S&&S.player&&S.player.docked==='col';const r=o.apply(this,arguments);try{if(was&&NET.cl&&W&&W.player){const p=W.player;netSend({t:'undock',x:p.x,y:p.y,z:p.z,vx:p.vx||0,vy:p.vy||0,vz:p.vz||0,q:[p.q.x,p.q.y,p.q.z,p.q.w]})}}catch(e){htErr(e)}return r}}
+{const o=homeHtml;homeHtml=function(c,P,srcs,p){if(NET.cl&&c&&c.kind==='col'&&c.col&&P===S.player){let h=`<div class="note">${esc(c.col.name)}'s own business is run from the host's game. You can take a room here.</div>`;try{if(htOpenOK())h+=htCardHtml(c,P)}catch(e){htErr(e)}return h}return o.apply(this,arguments)}}
+// the guest tells the host when it lies down and gets up
+let htRestSent=false;
+function htRestSync(){if(!NET.cl)return;const on=htResting();if(on!==htRestSent){htRestSent=on;netSend({t:'rest',on:on?1:0})}}
+{const o=htTick;htTick=function(dt){const r=o.apply(this,arguments);try{htRestSync()}catch(e){htErr(e)}return r}}
+{const o=htLeave;htLeave=function(){const r=o.apply(this,arguments);try{htRestSync()}catch(e){htErr(e)}return r}}
+// host: a guest landing at a colony, paying for a room, resting
+{const o=hDock;hDock=function(c,m){if(!(m&&m.d==='col'))return o.apply(this,arguments);const pid=c.pid,P=S.pilots[pid],e=MP.rp[pid],C=coById(+m.col);
+  let ok=!!(P&&e&&C&&C.sid===P.sector&&!(C.owner!=='player'&&hostile(P.sworn||'player',C.owner)));
+  if(ok){if(isFinite(+m.x)&&isFinite(+m.y)&&isFinite(+m.z)&&hyp(e.x-m.x,e.y-m.y,e.z-m.z)<2500){e.x=+m.x;e.y=+m.y;e.z=+m.z}const q=coPos(C);ok=d3(q,e)<2500}
+  if(!ok){send(c.L,{t:'nodock'});return}
+  despawnRP(pid,true);P.docked='col';P.colId=C.id;P.vx=P.vy=P.vz=0;delete MP.inp[pid];if(MP.hook)delete MP.hook[pid];netRoster()}}
+{const o=hUndock;hUndock=function(pid,m){const P=S.pilots[pid];if(P){P.htRest=0;if(P.docked==='col')P.colId=null}return o.apply(this,arguments)}}
+{const o=hostRecv;hostRecv=function(L,m){const c=MP.cl[L.peer],P=c&&S&&S.pilots[c.pid];
+  if(m&&P&&m.t==='hotel'){const C=coById(+m.col);if(!(C&&P.docked==='col'&&P.colId===C.id)){send(L,{t:'htno',err:'You are not at that colony any more.'});return}
+    const to=FAC_IDS.includes(C.owner)?C.owner:'neutral';let got=0;runAs(c.pid,()=>{got=S.player.credits>=HTL.fee?transfer('player',to,HTL.fee):0;if(got&&got<HTL.fee){transfer(to,'player',got);got=0}});
+    if(!got){send(L,{t:'htno',err:`A hotel room is ${HTL.fee} cr a stay.`});return}try{sendPR(c,false,true)}catch(e){}return}
+  if(m&&P&&m.t==='rest'){P.htRest=m.on&&P.docked==='col'?1:0;return}
+  return o.apply(this,arguments)}}
+{const o=clientRecv;clientRecv=function(m){if(m&&m.t==='htno'){try{if(HT)htLeave(true);dockErr=m.err||'';if(S&&S.player&&S.player.docked&&!$('dock').hidden)renderDock();flash(m.err||'No room.',true)}catch(e){htErr(e)}return}return o.apply(this,arguments)}}
+{const o=scanStep;scanStep=function(dt){const r=o.apply(this,arguments);try{if(NET.host&&S&&S.pilots)for(const pid in S.pilots){const P=S.pilots[pid];if(!P||!P.htRest||P.docked!=='col'||!P.heat)continue;const h=P.heat;for(const f in h){h[f]=Math.max(0,h[f]-SM.cool*(HTL.cool-1)*dt);if(!h[f])delete h[f]}}}catch(e){htErr(e)}return r}}
 
 //@src 16zzzzt_devgoods.js
 // ============================================================ developer panel: add any good (user, 25 Nov 2026)
@@ -25886,15 +25918,20 @@ function pqBar(p){const w=Math.round(p*100);return`<span style="display:inline-b
 // taken on by pilots within a certain time frame?"): a freeport request nobody has taken for FPO.wait seconds goes by the
 // Compact's own freighter from another freeport's shelf (or the Compact's stores) holding the goods; the request comes off the
 // board. Goods only move (a convoy that can be raided), so the ledger stays exact.
-const FPO={wait:300};
+const FPO={wait:300,full:1.25,part:.5};
 function fpoTick(){if(NET.cl||!S||!S.contracts)return;for(const c of S.contracts.slice()){if(c.fac!=='neutral'||c.sup||c.blk||c.ind||c.pq||!ITEMS[c.item]||!(c.n>0))continue;
     const R=S.stations[c.st];if(!R||!isFreeF(R))continue;c.seen=c.seen||S.T;if(S.T-c.seen<FPO.wait||(c.n0&&c.n<c.n0))continue;
     if((S.traders||[]).some(t=>t.kind==='haul'&&t.key==='fpo:'+c.id))continue;
-    let src=null,from=null;for(const F of FREEPORTS){if(F.sid===c.st)continue;const B=S.stations[F.sid];if(!isFreeF(B))continue;const st=dStore(B);if((st[c.item]||0)>=c.n*2){src=st;from=F.sid;break}}
+    // (4 Dec 2026) the shelf holding the most, once it has FPO.full times the request; short of that, FPO.part of the best
+    // shelf goes and the rest of the request stays on the board (most requests used to expire waiting for twice the stock)
+    let src=null,from=null,best=0,bst=null,bfrom=null;for(const F of FREEPORTS){if(F.sid===c.st)continue;const B=S.stations[F.sid];if(!isFreeF(B)||!trPath(F.sid,c.st))continue;const st=dStore(B),h=st[c.item]||0;if(h>best){best=h;bst=st;bfrom=F.sid}}
+    let want=c.n;if(best>=c.n*FPO.full){src=bst;from=bfrom}
     if(!src){const N=S.econ.stock.neutral;const h=fpNear(c.st);if(N&&(N[c.item]||0)>=c.n&&h&&h.sid!==c.st){src=N;from=h.sid}}
-    if(!src||!from||!trPath(from,c.st))continue;const n=inv.take(src,c.item,c.n);if(n<=0)continue;
-    const t=haulSend('neutral',from,c.st,{[c.item]:n},'fpo:'+c.id,`the Compact's own run for ${R.name}'s request`);if(!t){inv.add(src,c.item,n);continue}
-    S.contracts.splice(S.contracts.indexOf(c),1);if(covered(c.st))feed(`No pilot took ${R.name}'s request: the Freeport Compact is sending its own freighter with ${n} ${ITEMS[c.item].name}.`,'info')}}
+    if(!src&&bst&&Math.floor(best*FPO.part)>=Math.max(1,Math.ceil(c.n*.25))){src=bst;from=bfrom;want=Math.min(c.n,Math.floor(best*FPO.part))}
+    if(!src||!from||!trPath(from,c.st))continue;const n=inv.take(src,c.item,want);if(n<=0)continue;
+    const t=haulSend('neutral',from,c.st,{[c.item]:n},'fpo:'+c.id+(n<c.n?':'+S.T:''),`the Compact's own run for ${R.name}'s request`);if(!t){inv.add(src,c.item,n);continue}
+    if(n>=c.n)S.contracts.splice(S.contracts.indexOf(c),1);else{c.n-=n;c.n0=c.n;c.seen=S.T}
+    if(covered(c.st))feed(`No pilot took ${R.name}'s request: the Freeport Compact is sending its own freighter with ${n} ${ITEMS[c.item].name}.`,'info')}}
 {const o=strategicTick;strategicTick=function(){const r=o.apply(this,arguments);try{fpoTick()}catch(e){console.error(e)}return r}}
 
 // ---- a carrier's order nobody has taken for CAR_JOB.wait seconds (user, 4 Dec 2026): the power buys the goods from a freeport's
@@ -25908,6 +25945,21 @@ function carJobTick(){if(NET.cl||!S||!S.contracts)return;for(const c of S.contra
     const n=inv.take(dStore(S.stations[F]),c.item,n0);if(n<=0)continue;const t=haulSend(c.fac,F,c.st,{[c.item]:n},'carjob:'+c.id,`supplies for the carrier ${c.carName||''}`.trim());
     if(!t){inv.add(dStore(S.stations[F]),c.item,n);continue}const paid=transfer(c.fac,'neutral',price);c.reward=Math.max(0,c.reward-paid);c.n-=n;if(c.n<=0)S.contracts.splice(S.contracts.indexOf(c),1)}}
 {const o=strategicTick;strategicTick=function(){const r=o.apply(this,arguments);try{carJobTick()}catch(e){console.error(e)}return r}}
+
+// ---- a power's colony short of what its warehouse can't send (4 Dec 2026: the galaxy runs showed Halcyon's first colony, on a
+// rock world with no Biomass to farm, out of food by hour 5 and stuck at about 21k people while the farming colonies grew on;
+// the freeports' shelves held their food untouched): the power buys it from the nearest freeport's shelf that can spare it (the
+// shelf keeps COB.keep), pays the Compact COB.markup times its value, and ships it in its own convoy. Goods only move.
+const COB={keep:40,markup:1.3};
+function coBuyTick(){if(NET.cl||!S||!S.cols)return;for(const c of S.cols){const f=c.owner;if(!FAC_IDS.includes(f)||coBlocked(c)||haulBusy('cob:'+c.id))continue;
+    const st=S.econ.stock[f];if(!st)continue;const load={};let cost=0,F=null;
+    for(const k of coNeeds(c)){if(coHours(c,k)>=CO.aiHrs)continue;const need=Math.ceil(coRate(c,k)*CO.aiFill)-(c.store[k]||0)-Math.max(0,(st[k]||0)-8);if(need<=0)continue;
+      if(!F){let bh=99;for(const x of FREEPORTS){const B=S.stations[x.sid];if(!isFreeF(B)||!trPath(x.sid,c.sid)||(dStore(B)[k]||0)<=COB.keep)continue;const h=HOP[x.sid][c.sid];if(h<bh){bh=h;F=x.sid}}}
+      if(!F)continue;const n=Math.min(need,Math.max(0,Math.floor((dStore(S.stations[F])[k]||0)-COB.keep)));if(n>0){load[k]=n;cost+=Math.ceil(baseValue(k)*COB.markup)*n}}
+    if(!F||!Object.keys(load).length||(S.econ.treasury[f]||0)<cost)continue;const sh=dStore(S.stations[F]),got={};for(const k in load){const n=inv.take(sh,k,load[k]);if(n>0)got[k]=n}
+    if(!Object.keys(got).length)continue;const t=haulSend(f,F,c.sid,got,'cob:'+c.id,'colony supplies');if(!t){inv.addAll(sh,got);continue}t.colId=c.id;
+    let p=0;for(const k in got)p+=Math.ceil(baseValue(k)*COB.markup)*got[k];transfer(f,'neutral',p)}}
+{const o=strategicTick;strategicTick=function(){const r=o.apply(this,arguments);try{coBuyTick()}catch(e){console.error(e)}return r}}
 
 //@src 16zzzzzzzzzzzzzzz_battery.js
 // ============================================================ main batteries and the Annihilator (user, 2 Dec 2026)
@@ -27070,6 +27122,44 @@ function lbHud(c0){const p=W&&W.player;if(!p||S.player.docked||W.dead||!pfIn(p)|
     c0.strokeStyle=col;c0.lineWidth=1.6;c0.globalAlpha=.9;c0.beginPath();c0.moveTo(x,y-s);c0.lineTo(x+s,y);c0.lineTo(x,y+s);c0.lineTo(x-s,y);c0.closePath();c0.stroke();
     c0.font='700 11px "Saira Semi Condensed",sans-serif';c0.textAlign='center';c0.fillStyle=col;c0.fillText(`${q.bn.toUpperCase()} · ${Math.round(d)} m${inr?' · IN RANGE':''}`,x,y-s-6)}c0.restore()}
 {const o=pfHud;pfHud=function(){const r=o.apply(this,arguments);try{lbHud(octx)}catch(e){if(!lbHud.err){lbHud.err=1;console.error(e)}}return r}}
+
+// ============================================================ capital groups (4 Dec 2026)
+// The live hunt fights (04b_livefit.js, LH) show a lone escort or destroyer dies to 6-12 hunters, while a destroyer with an
+// escort beside it survives 12 and one with two escorts loses 3 of 100 against 16. The powers' AI used to spread its capitals
+// apart (frigOrders marks a system that already holds one of its own down), so they flew alone and lived about 6 minutes.
+// Now each power's carriers and destroyers lead, and its escorts are assigned to them, up to CG.per each:
+//  - an assigned escort goes where its lead is, or into the system its carrier strikes from next door (refitting at the yard still comes first: capitalTick's own rule);
+//  - a lead waits for its escort to catch up before each jump, up to CG.wait seconds;
+//  - a new lead waits at its yard for an escort (one standing free, one on the slip, or the one the slip builds next) up to CG.yard seconds;
+//  - an escort with no lead to join waits at its yard for one (answering distress calls) up to CG.idle seconds: the slip
+//    builds one ship at a time, and an escort that sortied alone died before the next was finished.
+// Off-screen, capitals in one system already fight as one group (capGroupPick, lfHunt), so a pair gets the pair's live odds.
+// Player-owned capitals and the Brood's and the Unbound's are untouched.
+const CG={per:2,wait:300,yard:600,idle:1800};
+function cgSide(t){return!!t&&FAC_IDS.includes(t.side)&&!fOwn(t)&&t.hull>0}
+function cgLead(t){return cgSide(t)&&!isEsc(t)}
+function cgIdle(e){return!!e.cgE0&&S.T-e.cgE0<CG.idle&&!(e.call&&e.call.until>S.T)}
+function cgEscOf(L){return S.frigates.filter(e=>e.grp===L.id&&isEsc(e)&&cgSide(e))}
+function cgAssign(){const byId={};for(const t of S.frigates)byId[t.id]=t;
+  for(const e of S.frigates){if(!isEsc(e)||!cgSide(e))continue;const L=e.grp!=null&&byId[e.grp];if(L&&cgLead(L)&&L.side===e.side)continue;e.grp=null;
+    let best=null,bs=1e9;for(const L2 of S.frigates){if(!cgLead(L2)||L2.side!==e.side)continue;const n=cgEscOf(L2).length;if(n>=CG.per)continue;const s=n*100+(HOP[e.sector][L2.sector]||0);if(s<bs){bs=s;best=L2}}
+    if(best)e.grp=best.id}}
+function cgPre(){if(NET.cl||!S||!S.frigates)return;cgAssign();const byId={};for(const t of S.frigates)byId[t.id]=t;
+  for(const e of S.frigates){if(!isEsc(e)||!cgSide(e)||e.live)continue;
+    if(e.grp==null){e.cgE0=e.cgE0||S.T;if(cgIdle(e)&&e.sector!==capBase(e))e.dest=capBase(e);continue}e.cgE0=0;
+    const L=byId[e.grp];if(!L)continue;const to=isCar(L)&&L.dest&&L.dest!==L.sector&&HOP[L.sector][L.dest]===1&&capSiegeAt(L.dest,L)?L.dest:L.sector;   /* a carrier strikes from next door: its escorts go in */
+    if(e.sector!==to||(e.dest&&e.dest!==to)){e.dest=to;e.call=null}}
+  for(const L of S.frigates){if(!cgLead(L)||L.live)continue;const E=cgEscOf(L),here=E.some(e=>e.sector===L.sector);
+    if(here){L.cgW=0;L.cgY=1;continue}
+    // a new lead at its yard waits for an escort: one assigned, one standing free, or one on the slip
+    if(!L.cgY){L.cgT0=L.cgT0||S.T;const slip=S.events.some(v=>v.type==='escbuild'&&v.att===L.side&&v.stage!=='done'),free=S.frigates.some(e=>isEsc(e)&&cgSide(e)&&e.side===L.side&&e.grp==null),next=facEsc(L.side).length<(ESC_CAP[L.side]||0);   /* the slip builds an escort after each lead while below the cap */
+      if((E.length||slip||free||next)&&S.T-L.cgT0<CG.yard&&!(L.call&&L.call.until>S.T)){L.moveT=-1;continue}L.cgY=1}
+    // underway: wait for an assigned escort that is on its way, at most CG.wait seconds at a time
+    if(E.length&&L.dest&&L.dest!==L.sector&&E.some(e=>HOP[e.sector][L.sector]<=3&&!(e.sector===capBase(e)&&(e.aload||0)<1))){L.cgW=L.cgW||S.T;if(S.T-L.cgW<CG.wait){L.moveT=-1;continue}}
+    else L.cgW=0}}
+{const o=capitalTick;capitalTick=function(){try{cgPre()}catch(err){console.error(err)}return o.apply(this,arguments)}}
+// a lead's orders: other leads of its side still spread out, its own escorts don't count against a system
+{const o=frigOrders;frigOrders=function(t){if(isEsc(t)&&cgSide(t)){if(t.grp!=null){const L=S.frigates.find(x=>x.id===t.grp);if(L)return L.sector}else if(cgIdle(t))return capBase(t)}return o.apply(this,arguments)}}
 
 //@src 16zzzzzzzzzzzzzzzzzzzz_cockpit.js
 // ============================================================ the cockpit view, rebuilt (2 Dec 2026)
