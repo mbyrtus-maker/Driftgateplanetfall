@@ -35,6 +35,7 @@ if(!isMainThread){const {load}=require('./nodegame.js');const {kind,tune,ts}=wor
   return}
 // ---------------------------------------------------------------- main
 const argv=process.argv.slice(2),kind=argv[0],jobs=JSON.parse(fs.readFileSync(argv[1],'utf8')),OUT=argv[2];
+{const seen=new Set();for(const j of jobs){if(seen.has(j[0])){console.error('two jobs share the name '+JSON.stringify(j[0])+': their trials would be pooled; rename one');process.exit(2)}seen.add(j[0])}}   // (3 Dec 2026)
 const opt=(k,d)=>{const i=argv.indexOf('--'+k);return i<0?d:(argv[i+1]===undefined||argv[i+1].startsWith('--')?true:argv[i+1])};
 const N=+opt('n',200),MIN=+opt('min',40),EPS=+opt('eps',.05),WK=+opt('workers',Math.max(1,os.cpus().length)),GALS=+opt('gals',3),NOCACHE=!!opt('nocache',false);
 const o={maxt:opt('maxt',null)};if(o.maxt)o.maxt=+o.maxt;

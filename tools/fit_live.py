@@ -363,6 +363,7 @@ def assemble2(d):
   # nocut_s (3 Dec 2026, user: "Remove the cut"): every capital-ship station job again with depot guns at full strength on
   # capitals, plus the corrected Brood-depot batch; its rows replace night_s rows of the same name
   nocut={r['name'] for r in load('s6_out.json')}
+  bdn={j[0] for j in J('bdepot_fix.json')}
   unb={r['name'] for r in load('s8_out.json')}
   ftr={r['name'] for r in load('s9_out.json')}
   SG=([('night_s.json','s5_out.json')]+([('nocut_s.json','s6_out.json')] if nocut else [])+([('l0_s.json','s7_out.json')] if load('s7_out.json') else [])+([('unb_s.json','s8_out.json')] if load('s8_out.json') else [])+([('ftr_s.json','s9_out.json')] if load('s9_out.json') else [])) if load('s5_out.json') else [('all2_s.json','s4_out.json')] if load('s4_out.json') else [('full_s.json','s_out.json'),('gap2_s.json','s2_out.json'),('gap3_s.json','s3_out.json'),('redo_s.json','r_out.json')]
@@ -370,7 +371,11 @@ def assemble2(d):
     JJ={j[0]:j for j in J(jf)}
     for r in load(of):
       if of not in ('r_out.json','s4_out.json','s5_out.json') and r['name'] in redo:continue
-      if of=='s5_out.json' and r['name'] in nocut:continue
+      # (3 Dec 2026) nocut_s held each corrected Brood-depot job twice under one name (with its old forward-depot twin): simfast
+      # pooled the two, so those s6 rows are mixed; keep the s5 forward-depot rows, drop the pooled ones (the Brood depots are
+      # measured again under their own names in ftr_s)
+      if of=='s6_out.json' and r['name'] in bdn:continue
+      if of=='s5_out.json' and r['name'] in nocut and r['name'] not in bdn:continue
       if of in ('s5_out.json','s6_out.json','s7_out.json') and r['name'] in unb:continue
       if of=='s5_out.json' and r['name'] in ftr:continue   # craft v depots again with the tuned depot guns (3 Dec 2026)   # the Unbound raid on a dropped shield (3 Dec 2026) replaces these
       j=JJ[r['name']];att,kind,dfn,cls,tier=j[1:6];A=[]
