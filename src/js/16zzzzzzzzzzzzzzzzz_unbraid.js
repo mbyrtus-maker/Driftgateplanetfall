@@ -13,12 +13,10 @@ function unbWithdraw(){for(const e of W.ents)if(e.npc&&e.alive&&sideNorm(e.side)
   for(const ev of S.events)if(ev.type==='offensive'&&ev.att==='pirate'&&ev.sector===W.sid&&ev.stage==='engaged')ev.raided=S.T}
 function unbRaidNote(name,got,owner){const t=invMass(got);if(friendSide(owner)||covered(W.sid))feed(`Unbound raiders broke ${name}${t?` and carried off ${t} t of stores`:''}, then withdrew.`,friendSide(owner)?'bad':'news')}
 // live: a station the Unbound break is raided, not razed
-// (3 Dec 2026, user: "the Unbound should drop the shields, raid and leave") the raid comes when they take the shield down, not
-// when the hull breaks: the stores are carried off and the raiders withdraw, the station left as it is, its shield rebooting
+// (3 Dec 2026) briefly the raid came when the shield dropped; the user then settled it: "shields and hull have to be broken to raid".
+// The raid comes when the hull breaks (as on 2 Dec); their jammers then hold the station dark while they load up and leave.
 {const o=damageStation;damageStation=function(E,dmg,by){const R=E&&E.rec;if(!R||NET.cl||sideNorm(by)!=='pirate'||R.kind==='hive'||R.owner==='brood')return o.apply(this,arguments);
   const sh0=E.shield||0,r=o.apply(this,arguments);
-  // their jammers hold the station's defences down (dark: no shield, no guns) while they load up and get away; the hull is untouched
-  if(sh0>0&&(E.shield||0)<=0&&R.hull>1&&S.stations[R.sid]===R&&!(R.raidT&&S.T-R.raidT<60)){R.raidT=S.T;E.offline=Math.max(E.offline||0,W.t+UNBRAID.dark);const got=unbPlunder(R);unbWithdraw();unbRaidNote(R.name,got,R.owner);return r}
   if(R.hull<=1&&S.stations[R.sid]===R&&!(E.offline>W.t+UNBRAID.dark-1)&&!(R.raidT&&S.T-R.raidT<60)){R.hull=Math.max(1,R.hull);R.raidT=S.T;E.offline=Math.max(E.offline||0,W.t+UNBRAID.dark);const got=unbPlunder(R);unbWithdraw();unbRaidNote(R.name,got,R.owner)}return r}}
 // the hull-zero rule razes a depot: when the Unbound strike the last blow, keep it standing (the raid above takes over)
 {const o=razeStation;razeStation=function(sid,by){if(sideNorm(by)==='pirate'){const R=S.stations[sid];if(R&&R.owner!=='brood'&&R.kind!=='hive'){R.hull=Math.max(1,R.hull||0);if(!(R.raidT&&S.T-R.raidT<60)){R.raidT=S.T;const got=unbPlunder(R);if(W&&W.sid===sid){if(W.stationEnt&&W.stationEnt.rec===R)W.stationEnt.offline=Math.max(W.stationEnt.offline||0,W.t+UNBRAID.dark);unbWithdraw();unbRaidNote(R.name,got,R.owner)}}return}}return o.apply(this,arguments)}}
