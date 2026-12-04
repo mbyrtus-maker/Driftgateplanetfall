@@ -1,0 +1,1780 @@
+GALAXIES 45
+WINNERS halcyon 29%, varkesh 29%, ostrova 22%, brood 18%, none 2%
+  powers: Halcyon 29%  Varkesh 29%  Ostrova 22%  (spread 7 points)
+  finished games end at hour 8.6 on average
+CONVOYS 379126; destroyed by: {'halcyon': 992, 'varkesh': 948, 'ostrova': 868, 'brood': 207}; robbed by the Unbound 3806; Unbound toll 1.0% of convoys robbed (target 2%)
+
+PER POWER BY HOUR (mean over galaxies still running at that hour)
+ hour games | halcyon                                | varkesh                                | ostrova                                | Brood sys caps
+            | cu   wire   treasury  sys caps         | cu   wire   treasury  sys caps         | cu   wire   treasury  sys caps        
+  0.0    45 |   81    174    447667   2.5  0.0       |   80    204    447778   2.5  0.0       |   80    204    447457   2.5  0.0       |   1.0  0.0
+  0.5    45 |   80    219    428211   4.0  0.0       |   80    237    439828   4.2  0.0       |   80    171    436896   4.6  0.0       |   2.9  0.0
+  1.0    45 |   80    191    413656   7.3  0.0       |   80    277    438178   7.0  0.0       |   80    205    432613   6.5  0.0       |   3.3  0.1
+  1.5    45 |   81    289    413493   8.4  0.0       |   80    354    441381   8.1  0.0       |   80    266    432709   7.2  0.0       |   3.5  0.3
+  2.0    45 |   81    363    416569   9.4  0.0       |   80    403    446668   8.8  0.0       |   80    259    436108   7.5  0.0       |   4.6  0.5
+  2.5    45 |   81    517    415767  11.5  0.0       |   81    452    450521   9.5  0.0       |   80    336    436216   9.1  0.0       |   5.0  0.4
+  3.0    45 |   81    749    418548  12.3  0.2       |   81    589    453534  10.1  0.1       |   81    527    430903  10.4  0.2       |   5.6  0.5
+  3.5    45 |   81   1020    419137  12.5  0.3       |   82    807    454334  10.9  0.1       |   81    740    426418  10.7  0.2       |   6.1  0.6
+  4.0    45 |   81   1192    421566  12.3  0.3       |   81    946    457630  11.4  0.3       |   81    935    422669  11.3  0.3       |   7.0  0.6
+  4.5    45 |   80   1434    417686  12.8  0.4       |   81   1139    459036  10.8  0.4       |   81   1097    417103  12.2  0.3       |   7.2  0.6
+  5.0    45 |   81   1402    415443  12.7  0.6       |   81    991    461396  10.2  0.6       |   81    984    412391  12.5  0.7       |   7.2  0.5
+  5.5    45 |   81   1190    411677  12.4  0.5       |   81    877    463633  10.2  0.5       |   80    898    402185  12.7  0.8       |   7.3  0.4
+  6.0    45 |   81   1043    414087  12.2  0.6       |   80    737    467580  10.3  0.5       |   80    761    396819  13.0  0.6       |   7.1  0.3
+  6.5    30 |   80   1083    389537  15.8  0.7       |   79    846    470053  12.1  0.9       |   81    729    376855  13.0  0.8       |   1.2  0.0
+  7.0    26 |   81    762    383603  15.7  0.8       |   82    684    489436  12.1  0.5       |   81    544    365668  13.3  0.6       |   1.2  0.0
+  7.5    25 |   81    735    384271  14.8  0.5       |   79    576    497355  13.0  0.6       |   80    534    358499  14.0  0.6       |   1.1  0.0
+  8.0    21 |   80    462    392658  14.3  0.8       |   80    527    513132  14.3  1.0       |   79    497    368241  13.2  0.5       |   1.2  0.0
+  8.5    15 |   81    424    376552  14.4  0.7       |   80    617    513934  15.1  0.5       |   80    398    374542  12.1  0.9       |   1.1  0.0
+  9.0    14 |   80    305    388050  15.9  0.6       |   81    424    517633  13.7  0.6       |   80    262    383894  12.5  0.7       |   1.1  0.0
+  9.5    12 |   76    220    387017  13.0  0.8       |   77    438    519105  19.0  1.4       |   79    247    394174  10.0  0.4       |   1.1  0.0
+ 10.0    10 |   81     96    410700  13.6  0.9       |   77    312    553030  16.0  1.4       |   73    142    398353  12.8  1.1       |   1.1  0.0
+ 10.5     9 |   72     43    435013  14.7  0.9       |   79    275    583004  13.8  0.7       |   80    147    411906  13.8  0.4       |   1.0  0.0
+ 11.0     8 |   79     58    468936  13.2  0.8       |   74    177    625526  14.1  0.9       |   79    120    420969  14.0  0.6       |   1.1  0.0
+ 11.5     6 |   74     64    496934  16.2  0.5       |   81    248    661371  12.6  1.3       |   76     36    425365  12.8  0.8       |   1.0  0.0
+ 12.0     5 |   78     20    549458  16.7  1.0       |   78    137    718337  15.1  0.4       |   76     39    456432   8.2  0.8       |   1.0  0.0
+ 12.5     5 |   78    110    626849  14.9  0.6       |   75    212    772743  14.6  0.8       |   81     14    531844  12.0  1.6       |   1.2  0.0
+ 13.0     5 |   71     49    745339  13.5  0.6       |   77    173    821445  15.0  1.4       |   66     27    616961  14.4  0.8       |   1.0  0.0
+ 13.5     5 |   81     57    854603  14.7  1.0       |   80    105    878193  15.5  0.4       |   75    124    725192  11.6  0.4       |   1.0  0.0
+ 14.0     5 |   81     37    969285  15.9  0.8       |   79     41    941716  14.4  1.4       |   76     98    855446  12.6  0.6       |   1.2  0.0
+ 14.5     4 |   82     44   1114736  12.5  1.5       |   78     42    968074  15.8  0.5       |   78     44    969489  14.5  0.5       |   1.0  0.0
+ 15.0     4 |   79     43   1224798  12.2  0.5       |   74     66   1042476  17.8  0.2       |   81     62   1143858  12.6  0.2       |   1.5  0.0
+ 15.5     3 |   78      2   1291136  16.2  0.3       |   72     18   1110852  11.3  0.3       |   74     16   1386395  13.5  0.3       |   1.7  0.0
+ 16.0     2 |   76      1   1464795  10.0  0.5       |   82      0   1285744  14.2  1.0       |   66      4   1588152  18.5  0.5       |   1.0  0.0
+ 16.5     2 |   64      0   1564601  12.0  1.5       |   70      0   1398694  14.8  1.0       |   70      5   1813529  14.8  0.5       |   1.5  0.0
+ 17.0     2 |   67      0   1675674  13.8  1.0       |   70      2   1524880  13.8  0.5       |   61     61   2057267  14.2  1.0       |   1.5  0.0
+ 17.5     2 |   78     86   1803966  12.2  1.0       |   74      0   1628648  14.8  1.5       |   82    256   2282243  14.2  0.5       |   1.0  0.0
+ 18.0     2 |   78      0   1933634   9.0  1.0       |   78      0   1736324  15.8  1.0       |   69      0   2507040  15.2  0.5       |   1.5  0.0
+ 18.5     2 |   80      3   2062301   9.0  1.0       |   81     22   1835979  15.0  1.0       |   80     12   2722356  18.8  1.0       |   1.0  0.0
+ 19.0     2 |   78      1   2197260   8.5  0.0       |   81     10   1966849  14.5  0.5       |   72      0   2931796  15.8  1.0       |   1.5  0.0
+ 19.5     2 |   58      0   2328240   7.0  1.0       |   80     68   2075277  15.5  1.0       |   78      0   3144125  17.8  0.5       |   1.0  0.0
+ 20.0     2 |   82      8   2459291   9.0  1.0       |   82      2   2174742  17.5  1.5       |   82      0   3379966  15.2  0.5       |   1.0  0.0
+ 20.5     2 |   72      0   2581920   7.0  1.0       |   78      4   2293411  20.0  1.0       |   82      1   3589506  15.2  0.0       |   1.0  0.0
+ 21.0     1 |   81      2   2756433  15.5  1.0       |   82      0   2251700  10.5  0.0       |   79      0   3855301  17.0  2.0       |   1.0  0.0
+ 21.5     1 |   82     59   2875213  14.5  1.0       |   83      0   2378870   8.5  2.0       |   75      0   4066112  19.0  1.0       |   1.0  0.0
+ 22.0     1 |   81      1   3012980  12.5  0.0       |   81      0   2493562  13.0  2.0       |   82      1   4302518  18.0  0.0       |   1.0  0.0
+ 22.5     1 |   72      1   3138066  13.5  0.0       |   81      0   2575499  21.5  1.0       |   76      0   4564417   5.5  1.0       |   1.0  0.0
+ 23.0     1 |   74      0   3276531  12.5  1.0       |   81      0   2685152  13.5  1.0       |   77      0   4806220  15.5  1.0       |   1.0  0.0
+ 23.5     1 |   34      0   3387548  14.5  1.0       |   83      1   2795629  13.0  1.0       |   60      0   5055116  16.5  0.0       |   1.0  0.0
+
+CAPITALS per galaxy (side:type)
+  brood:carrier          built   0.3   lost   0.2
+  brood:escort           built   6.0   lost   5.8
+  halcyon:carrier        built   4.6   lost   4.2
+  halcyon:destroyer      built   0.6   lost   0.5
+  halcyon:escort         built   7.2   lost   6.9
+  ostrova:carrier        built   4.6   lost   4.3
+  ostrova:destroyer      built   0.6   lost   0.5
+  ostrova:escort         built   7.2   lost   7.1
+  pirate:carrier         built   4.0   lost   3.8
+  varkesh:carrier        built   5.0   lost   4.6
+  varkesh:destroyer      built   0.6   lost   0.5
+  varkesh:escort         built   7.8   lost   7.6
+  capitals sent with strikes: 11.6 per galaxy
+  brood:carrier          killed   0.2 per galaxy: lived 83.7 min on average, 0% died with another capital of its side beside it
+  brood:escort           killed   5.8 per galaxy: lived 12.9 min on average, 3% died with another capital of its side beside it
+  halcyon:carrier        killed   4.2 per galaxy: lived 17.6 min on average, 1% died with another capital of its side beside it
+  halcyon:destroyer      killed   0.5 per galaxy: lived 20.6 min on average, 0% died with another capital of its side beside it
+  halcyon:escort         killed   6.9 per galaxy: lived 13.5 min on average, 23% died with another capital of its side beside it
+  ostrova:carrier        killed   4.3 per galaxy: lived 18.5 min on average, 1% died with another capital of its side beside it
+  ostrova:destroyer      killed   0.5 per galaxy: lived 21.4 min on average, 10% died with another capital of its side beside it
+  ostrova:escort         killed   7.1 per galaxy: lived 11.7 min on average, 16% died with another capital of its side beside it
+  pirate:carrier         killed   3.8 per galaxy: lived 15.2 min on average, 0% died with another capital of its side beside it
+  varkesh:carrier        killed   4.6 per galaxy: lived 15.6 min on average, 0% died with another capital of its side beside it
+  varkesh:destroyer      killed   0.5 per galaxy: lived 22.9 min on average, 8% died with another capital of its side beside it
+  varkesh:escort         killed   7.6 per galaxy: lived 13.0 min on average, 20% died with another capital of its side beside it
+
+WORKSHOP SHORTAGES (stopped below stock target for lack of an input; times per galaxy)
+  halcyon:cpack needs nt                     2466.5
+  varkesh:fcore needs hl                     2363.7
+  ostrova:fcore needs hl                     2156.5
+  varkesh:cpack needs nt                     2075.8
+  ostrova:cpack needs nt                     1989.3
+  ostrova:pcell needs kr                     1986.7
+  ostrova:catal needs sv                     1960.2
+  varkesh:catal needs sv                     1869.4
+  halcyon:pcell needs kr                     1802.4
+  varkesh:pcell needs kr                     1775.4
+  halcyon:fcore needs hl                     1749.2
+  halcyon:catal needs sv                     1700.8
+  ostrova:med needs kr                       1246.1
+  ostrova:med needs sv                       1225.6
+  varkesh:med needs sv                       1142.6
+  halcyon:med needs kr                       1097.6
+  varkesh:med needs kr                       1023.8
+  halcyon:med needs sv                        996.1
+  varkesh:keel needs nu                       950.2
+  ostrova:keel needs plate                    821.6
+  halcyon:keel needs plate                    733.7
+  halcyon:keel needs nu                       695.2
+  varkesh:keel needs plate                    667.2
+  ostrova:keel needs nu                       417.2
+  varkesh:keel needs coil                     411.1
+
+PROJECT SHORTAGES (half-hours a funded project was short of this; per galaxy)
+  ostrova:fe                                   14.0
+  halcyon:fe                                   13.3
+  varkesh:fe                                   12.8
+  ostrova:cu                                   10.6
+  halcyon:ir                                   10.5
+  varkesh:cu                                   10.1
+  ostrova:ir                                   10.1
+  halcyon:cu                                    9.7
+  varkesh:ir                                    9.1
+
+STRIKES NOT SENT (per galaxy)
+  varkesh:short of coil                      2805.3
+  halcyon:short of plate                     2595.4
+  halcyon:short of coil                      2420.7
+  varkesh:short of plate                     2355.3
+  ostrova:short of plate                     2315.8
+  ostrova:short of coil                      1704.2
+  halcyon:short of wire                      1066.8
+  varkesh:short of wire                      1033.3
+  ostrova:short of wire                       945.7
+  halcyon:short of missile                    410.6
+  ostrova:short of missile                    340.6
+  varkesh:short of missile                    219.1
+  varkesh:short of torpedo                     10.5
+  halcyon:short of torpedo                     10.4
+  varkesh:other                                 7.6
+  halcyon:other                                 7.0
+  ostrova:other                                 5.9
+  varkesh:no strike within 20 wins              2.2
+  halcyon:no strike within 20 wins              2.0
+  ostrova:short of lattice                      0.2
+  ostrova:short of torpedo                      0.1
+  ostrova:no strike within 20 wins              0.1
+
+JOBS per galaxy (kind: posted, filled, part-filled, expired, reward posted)
+  blockade run         posted  343.6  filled  308.7  part  13.5  expired   18.1  reward    758069 cr
+  carrier haul         posted   18.5  filled    3.5  part  10.3  expired    3.0  reward     97974 cr
+  containment supply   posted   78.0  filled   45.9  part   8.6  expired   21.8  reward     80760 cr
+  freeport order       posted  249.4  filled  114.8  part  87.4  expired   41.3  reward    391225 cr
+  project supply       posted  215.5  filled  164.9  part  17.6  expired   26.0  reward    644276 cr
+  open on the board by hour (all kinds, mean):  0h 0.0  0.5h 14.4  1h 15.5  1.5h 16.2  2h 17.3  2.5h 17.9  3h 17.6  3.5h 16.6  4h 16.9  4.5h 16.8  5h 18.3  5.5h 19.1  6h 18.8  6.5h 19.8  7h 19.3  7.5h 19.2  8h 19.7  8.5h 20.0  9h 20.4  9.5h 20.2  10h 20.9  10.5h 19.8  11h 19.6  11.5h 19.5  12h 20.2  12.5h 18.0  13h 18.6  13.5h 18.4  14h 19.2  14.5h 19.0  15h 16.2  15.5h 16.7  16h 16.0  16.5h 19.5  17h 19.0  17.5h 15.0  18h 15.0  18.5h 20.0  19h 17.5  19.5h 18.0  20h 18.0  20.5h 18.0  21h 17.0  21.5h 20.0  22h 18.0  22.5h 20.0  23h 19.0  23.5h 20.0
+
+COLONIES (per galaxy: tax to the owner, and what the colonies made)
+  halcyon   tax   376296 cr   made: fe 224 t, food 1 t, ir 0 t, nu 0 t, plate 28 t, xc 2 t
+  neutral   tax     3515 cr   made: food 1 t, nu 1 t, xc 2 t
+  ostrova   tax   454407 cr   made: cu 103 t, food 272 t, ir 149 t, nu 3 t, wire 23 t, xc 16 t
+  varkesh   tax   337139 cr   made: cu 233 t, fe 0 t, food 273 t, ir 5 t, nu 5 t, wire 49 t, xc 5 t
+  by hour, per power: colonies / thousand people / short / blockaded
+   0.0h  hal 1.0/8k/0.0/0.0  var 1.0/8k/0.0/0.0  ost 1.0/8k/0.0/0.0
+   0.5h  hal 1.0/9k/0.0/0.0  var 1.0/9k/0.0/0.0  ost 1.0/9k/0.0/0.0
+   1.0h  hal 1.0/10k/0.0/0.0  var 1.0/10k/0.0/0.0  ost 1.0/10k/0.0/0.0
+   1.5h  hal 1.0/11k/0.0/0.0  var 1.0/11k/0.0/0.0  ost 1.0/11k/0.0/0.0
+   2.0h  hal 1.1/12k/0.0/0.0  var 1.2/12k/0.0/0.0  ost 1.0/12k/0.0/0.0
+   2.5h  hal 1.2/14k/0.0/0.1  var 1.2/14k/0.0/0.1  ost 1.0/13k/0.0/0.0
+   3.0h  hal 1.2/15k/0.0/0.1  var 1.3/15k/0.0/0.1  ost 1.2/15k/0.0/0.0
+   3.5h  hal 1.2/16k/0.0/0.0  var 1.3/17k/0.0/0.1  ost 1.2/16k/0.0/0.1
+   4.0h  hal 1.2/18k/0.0/0.1  var 1.4/18k/0.0/0.1  ost 1.3/18k/0.0/0.1
+   4.5h  hal 1.2/20k/0.0/0.1  var 1.3/20k/0.0/0.2  ost 1.3/20k/0.0/0.1
+   5.0h  hal 1.2/22k/0.0/0.1  var 1.4/22k/0.0/0.0  ost 1.3/22k/0.0/0.1
+   5.5h  hal 1.1/24k/0.0/0.1  var 1.3/24k/0.0/0.1  ost 1.3/24k/0.0/0.0
+   6.0h  hal 1.1/26k/0.0/0.1  var 1.2/27k/0.0/0.0  ost 1.3/27k/0.0/0.1
+   6.5h  hal 1.1/29k/0.0/0.0  var 1.3/30k/0.0/0.1  ost 1.3/30k/0.0/0.2
+   7.0h  hal 1.1/32k/0.0/0.0  var 1.3/33k/0.0/0.1  ost 1.4/33k/0.0/0.2
+   7.5h  hal 1.1/35k/0.0/0.0  var 1.3/36k/0.0/0.1  ost 1.4/36k/0.0/0.2
+   8.0h  hal 1.0/38k/0.0/0.0  var 1.4/40k/0.0/0.1  ost 1.4/40k/0.0/0.1
+   8.5h  hal 1.1/43k/0.0/0.0  var 1.5/45k/0.0/0.1  ost 1.5/45k/0.0/0.3
+   9.0h  hal 1.1/47k/0.0/0.0  var 1.6/49k/0.0/0.1  ost 1.6/49k/0.0/0.2
+   9.5h  hal 1.1/52k/0.0/0.1  var 1.9/55k/0.0/0.0  ost 1.6/54k/0.0/0.2
+  10.0h  hal 1.1/57k/0.0/0.1  var 2.0/61k/0.0/0.2  ost 1.5/57k/0.0/0.1
+  10.5h  hal 1.1/63k/0.0/0.1  var 1.9/67k/0.0/0.2  ost 1.6/63k/0.0/0.2
+  11.0h  hal 1.1/70k/0.0/0.1  var 1.9/73k/0.0/0.5  ost 1.8/71k/0.0/0.2
+  11.5h  hal 1.0/76k/0.0/0.0  var 1.8/81k/0.0/0.3  ost 1.7/78k/0.0/0.0
+  12.0h  hal 1.0/84k/0.0/0.0  var 1.6/86k/0.0/0.2  ost 1.8/86k/0.0/0.2
+  12.5h  hal 1.0/93k/0.0/0.0  var 1.6/94k/0.0/0.0  ost 2.0/96k/0.0/0.2
+  13.0h  hal 1.0/100k/0.0/0.0  var 1.8/105k/0.0/0.2  ost 1.8/105k/0.0/0.2
+  13.5h  hal 1.0/102k/0.0/0.0  var 1.8/116k/0.0/0.0  ost 1.8/115k/0.0/0.2
+  14.0h  hal 1.0/102k/0.0/0.0  var 2.0/129k/0.0/0.0  ost 1.6/126k/0.0/0.4
+  14.5h  hal 1.0/103k/0.0/0.0  var 2.2/144k/0.0/0.2  ost 1.5/137k/0.0/0.0
+  15.0h  hal 1.0/103k/0.0/0.0  var 2.2/159k/0.0/0.2  ost 1.5/152k/0.0/0.0
+  15.5h  hal 1.0/103k/0.0/0.0  var 2.0/173k/0.0/0.7  ost 1.7/168k/0.0/0.0
+  16.0h  hal 1.0/106k/0.0/0.0  var 1.5/188k/0.0/0.0  ost 2.0/186k/0.0/0.0
+  16.5h  hal 1.0/106k/0.0/0.0  var 1.5/204k/0.0/0.0  ost 2.0/204k/0.0/0.5
+  17.0h  hal 1.5/111k/0.0/0.0  var 1.5/204k/0.0/0.0  ost 1.5/202k/0.0/0.0
+  17.5h  hal 1.5/113k/0.0/0.0  var 1.5/205k/0.0/0.0  ost 1.5/202k/0.0/0.0
+  18.0h  hal 1.5/113k/0.0/0.5  var 1.5/205k/0.0/0.0  ost 1.5/202k/0.0/0.0
+  18.5h  hal 1.5/113k/0.0/0.5  var 1.5/206k/0.0/0.5  ost 1.5/202k/0.0/0.0
+  19.0h  hal 1.5/114k/0.0/0.5  var 1.5/207k/0.0/0.5  ost 1.5/202k/0.0/0.0
+  19.5h  hal 1.0/107k/0.0/0.0  var 1.5/207k/0.0/0.5  ost 2.0/210k/0.0/0.5
+  20.0h  hal 1.0/107k/0.0/0.0  var 1.5/206k/0.0/0.5  ost 2.0/211k/0.0/0.5
+  20.5h  hal 1.0/107k/0.0/0.0  var 2.5/211k/0.5/0.5  ost 1.5/209k/0.0/0.0
+  21.0h  hal 1.0/106k/0.0/0.0  var 2.0/207k/0.0/1.0  ost 2.0/220k/0.0/0.0
+  21.5h  hal 1.0/108k/0.0/0.0  var 2.0/208k/0.0/1.0  ost 2.0/222k/0.0/0.0
+  22.0h  hal 1.0/110k/0.0/0.0  var 2.0/209k/0.0/0.0  ost 2.0/225k/0.0/0.0
+  22.5h  hal 1.0/113k/0.0/0.0  var 1.0/200k/0.0/0.0  ost 3.0/237k/0.0/2.0
+  23.0h  hal 1.0/113k/0.0/0.0  var 1.0/200k/0.0/0.0  ost 3.0/240k/0.0/0.0
+  23.5h  hal 1.0/114k/0.0/0.0  var 2.0/202k/0.0/0.0  ost 3.0/245k/0.0/0.0
+
+MAKERS: failures by cause, and income by buyer (cr per galaxy)
+  ad   failed: cash 3                 income: ceRefit 69446, indShop 25407
+  bl   failed: cash 3                 income: ceRefit 63237, indShop 28522
+  cp   failed: cash 13, floor 6       income: ceRefit 53138, indShop 22793
+  cr   failed: cash 51, floor 8       income: ceRefit 45761, indShop 10189
+  ewd  failed: cash 59                income: ceRefit 32637, indShop 13704
+  hf   failed: cash 3                 income: ceRefit 48890, indShop 42109
+  mg   failed: cash 1                 income: ceRefit 64085, indShop 39556
+  mwa  failed: cash 53, floor 6       income: ceRefit 54953, indShop 7626
+  qs   failed: cash 29, floor 12      income: ceRefit 34802, indShop 10377
+  sw   failed: cash 2                 income: ceRefit 60512, indShop 39463
+  tcy  failed: cash 2                 income: indShop 59865, ceRefit 47811
+  wf   failed: cash 20, floor 7       income: ceRefit 58019, indShop 7177
+
+GAS (per galaxy, per power)
+  jobs (kind:band  posted / taken by a pilot / done by the power after the wait / gone untaken):
+    del:deep         hal 5.8/0.0/5.6/0.0   var 2.1/0.0/2.0/0.0   ost 4.4/0.0/4.2/0.0
+    del:middle       hal 5.8/0.0/5.5/0.0   var 9.3/0.0/8.9/0.0   ost 6.1/0.0/5.6/0.0
+    del:upper        hal 19.4/0.0/18.7/0.0   var 18.1/0.0/17.4/0.0   ost 18.0/0.0/17.4/0.1
+    pros:deep        hal 4.2/0.0/4.1/0.0   var 4.1/0.0/4.0/0.0   ost 4.5/0.0/4.4/0.0
+    pros:middle      hal 5.1/0.0/5.1/0.0   var 5.1/0.0/5.0/0.0   ost 4.7/0.0/4.7/0.0
+    rig:deep         hal 1.0/0.0/1.0/0.0   var 0.5/0.0/0.4/0.0   ost 0.7/0.0/0.7/0.0
+    rig:middle       hal 0.9/0.0/0.9/0.0   var 1.6/0.0/1.5/0.1   ost 1.7/0.0/1.7/0.0
+  convoys (sent / arrived / gas units home):
+    probe run              hal 8.6/8.1/0   var 8.6/8.1/0   ost 8.2/7.5/0
+    rig kit                hal 1.8/1.7/0   var 1.8/1.6/0   ost 1.7/1.5/0
+    rig kit (upper band)   hal 1.7/1.8/0   var 1.7/1.8/0   ost 3.1/3.2/0
+    rig output             hal 16.1/15.0/2997   var 15.9/14.8/2905   ost 15.2/13.9/2817
+    rig supplies           hal 67.1/56.8/0   var 63.1/51.8/0   ost 80.8/56.3/0
+  warehouse gas in / out, by gas:
+    halcyon   hy 1246/875  nt 1417/1462  kr 9176/8996  sv 435/204  hl 10692/10571
+    varkesh   hy 1094/797  nt 1607/1619  kr 476/194  sv 4523/4399  hl 5914/5877
+    ostrova   hy 1026/799  nt 2618/2627  kr 344/162  sv 6287/6133  hl 8309/8238
+  by hour, per power: bands known (U M D) / rigs by band (U M D) / gas in the warehouse, loose + built into parts / fleet tier
+   0.0h  hal 1.0 0.0 0.0 / 0.0 0.0 0.0 / 108+308 / 1.0  var 1.0 0.0 0.0 / 0.0 0.0 0.0 / 108+308 / 1.0  ost 1.0 0.0 0.0 / 0.0 0.0 0.0 / 108+308 / 1.0
+   0.5h  hal 1.0 1.0 0.0 / 1.0 0.0 0.0 / 53+341 / 2.2  var 1.0 0.9 0.0 / 1.0 0.0 0.0 / 62+343 / 1.5  ost 1.0 0.9 0.0 / 1.0 0.0 0.0 / 66+344 / 1.4
+   1.0h  hal 1.0 1.0 0.8 / 1.0 0.0 0.0 / 52+309 / 1.9  var 1.0 1.0 0.8 / 1.0 0.0 0.0 / 76+329 / 1.8  ost 1.0 1.0 0.7 / 1.0 0.0 0.0 / 57+334 / 1.6
+   1.5h  hal 1.0 1.0 1.0 / 1.0 0.0 0.0 / 95+326 / 1.9  var 1.0 1.0 0.9 / 1.0 0.0 0.0 / 118+350 / 1.8  ost 1.0 1.0 0.9 / 1.0 0.0 0.0 / 147+357 / 2.5
+   2.0h  hal 1.0 1.0 1.0 / 1.2 0.0 0.1 / 72+281 / 1.8  var 1.0 1.0 1.0 / 1.2 0.0 0.0 / 81+308 / 1.8  ost 1.0 1.0 1.0 / 1.0 0.0 0.0 / 88+329 / 2.5
+   2.5h  hal 1.0 1.0 1.0 / 1.4 0.1 0.2 / 92+260 / 1.9  var 1.0 1.0 1.0 / 1.3 0.2 0.0 / 96+285 / 1.9  ost 1.0 1.0 1.0 / 1.2 0.0 0.0 / 101+290 / 2.4
+   3.0h  hal 1.0 1.0 1.0 / 1.5 0.2 0.4 / 103+256 / 1.9  var 1.0 1.0 1.0 / 1.4 0.4 0.0 / 114+258 / 1.7  ost 1.0 1.0 1.0 / 1.3 0.1 0.1 / 87+262 / 2.4
+   3.5h  hal 1.0 1.0 1.0 / 1.6 0.4 0.5 / 149+251 / 1.8  var 1.0 1.0 1.0 / 1.5 0.6 0.1 / 137+267 / 1.9  ost 1.0 1.0 1.0 / 1.5 0.4 0.1 / 90+253 / 2.4
+   4.0h  hal 1.0 1.0 1.0 / 1.6 0.5 0.6 / 227+291 / 1.9  var 1.0 1.0 1.0 / 1.6 0.9 0.1 / 173+295 / 1.8  ost 1.0 1.0 1.0 / 1.6 0.6 0.2 / 134+268 / 2.5
+   4.5h  hal 1.0 1.0 1.0 / 1.7 0.6 0.7 / 288+296 / 1.9  var 1.0 1.0 1.0 / 1.6 1.0 0.2 / 211+318 / 1.7  ost 1.0 1.0 1.0 / 1.5 0.8 0.3 / 173+305 / 2.6
+   5.0h  hal 1.0 1.0 1.0 / 1.7 0.7 0.8 / 412+332 / 1.9  var 1.0 1.0 1.0 / 1.6 1.1 0.2 / 308+352 / 1.7  ost 1.0 1.0 1.0 / 1.6 0.8 0.4 / 238+326 / 2.6
+   5.5h  hal 1.0 1.0 1.0 / 1.8 0.7 0.8 / 530+364 / 1.8  var 1.0 1.0 1.0 / 1.6 1.2 0.3 / 380+360 / 1.7  ost 1.0 1.0 1.0 / 1.5 0.9 0.5 / 301+346 / 2.7
+   6.0h  hal 1.0 1.0 1.0 / 1.8 0.7 0.8 / 595+369 / 1.8  var 1.0 1.0 1.0 / 1.6 1.2 0.3 / 437+377 / 1.8  ost 1.0 1.0 1.0 / 1.5 0.9 0.5 / 348+356 / 2.5
+   6.5h  hal 1.0 1.0 1.0 / 1.9 0.9 0.9 / 723+407 / 2.0  var 1.0 1.0 1.0 / 1.9 1.6 0.3 / 724+477 / 1.8  ost 1.0 1.0 1.0 / 1.9 1.1 0.6 / 526+437 / 2.6
+   7.0h  hal 1.0 1.0 1.0 / 2.0 0.9 0.9 / 808+441 / 2.1  var 1.0 1.0 1.0 / 2.0 1.6 0.3 / 801+496 / 1.8  ost 1.0 1.0 1.0 / 1.9 1.0 0.7 / 629+470 / 2.7
+   7.5h  hal 1.0 1.0 1.0 / 2.0 1.0 0.9 / 926+464 / 2.0  var 1.0 1.0 1.0 / 2.0 1.6 0.4 / 952+534 / 2.0  ost 1.0 1.0 1.0 / 1.9 1.1 0.7 / 782+480 / 2.6
+   8.0h  hal 1.0 1.0 1.0 / 2.0 1.0 0.8 / 1032+486 / 2.0  var 1.0 1.0 1.0 / 2.0 1.6 0.4 / 1149+554 / 2.1  ost 1.0 1.0 1.0 / 2.0 1.1 0.8 / 911+503 / 2.5
+   8.5h  hal 1.0 1.0 1.0 / 1.9 1.1 0.8 / 1040+505 / 2.0  var 1.0 1.0 1.0 / 2.0 1.5 0.4 / 1138+537 / 2.3  ost 1.0 1.0 1.0 / 1.9 1.0 0.9 / 1079+525 / 2.5
+   9.0h  hal 1.0 1.0 1.0 / 1.9 1.1 0.8 / 1168+497 / 1.9  var 1.0 1.0 1.0 / 2.0 1.5 0.4 / 1238+516 / 2.3  ost 1.0 1.0 1.0 / 1.9 1.0 0.9 / 1051+509 / 2.6
+   9.5h  hal 1.0 1.0 1.0 / 1.9 1.1 0.8 / 1179+485 / 1.9  var 1.0 1.0 1.0 / 2.0 1.5 0.4 / 1243+509 / 2.4  ost 1.0 1.0 1.0 / 1.9 0.9 0.9 / 1185+528 / 2.5
+  10.0h  hal 1.0 1.0 1.0 / 1.9 1.0 0.9 / 1250+506 / 2.0  var 1.0 1.0 1.0 / 2.0 1.4 0.6 / 1318+496 / 2.1  ost 1.0 1.0 1.0 / 1.9 0.8 1.0 / 1169+476 / 2.8
+  10.5h  hal 1.0 1.0 1.0 / 1.9 0.9 1.0 / 1381+514 / 2.1  var 1.0 1.0 1.0 / 2.0 1.4 0.6 / 1375+536 / 2.0  ost 1.0 1.0 1.0 / 1.9 0.8 1.0 / 1219+513 / 2.6
+  11.0h  hal 1.0 1.0 1.0 / 1.9 0.9 1.0 / 1318+496 / 2.1  var 1.0 1.0 1.0 / 2.0 1.4 0.6 / 1430+472 / 1.9  ost 1.0 1.0 1.0 / 1.9 0.9 1.0 / 1058+488 / 2.6
+  11.5h  hal 1.0 1.0 1.0 / 2.0 0.8 1.0 / 1341+474 / 2.2  var 1.0 1.0 1.0 / 2.0 1.5 0.5 / 1264+454 / 2.0  ost 1.0 1.0 1.0 / 1.8 0.8 1.0 / 958+490 / 2.7
+  12.0h  hal 1.0 1.0 1.0 / 2.0 0.6 1.0 / 1309+512 / 2.4  var 1.0 1.0 1.0 / 2.0 1.6 0.4 / 1209+455 / 1.8  ost 1.0 1.0 1.0 / 1.8 0.6 1.2 / 790+495 / 2.6
+  12.5h  hal 1.0 1.0 1.0 / 2.0 0.8 1.0 / 1395+509 / 2.0  var 1.0 1.0 1.0 / 2.0 1.6 0.4 / 1393+491 / 1.6  ost 1.0 1.0 1.0 / 1.8 0.6 1.2 / 981+496 / 2.8
+  13.0h  hal 1.0 1.0 1.0 / 2.0 0.8 1.0 / 1508+520 / 1.2  var 1.0 1.0 1.0 / 2.0 1.6 0.4 / 1500+489 / 1.8  ost 1.0 1.0 1.0 / 1.8 0.6 1.2 / 1034+476 / 3.0
+  13.5h  hal 1.0 1.0 1.0 / 2.0 0.8 1.0 / 1499+485 / 1.4  var 1.0 1.0 1.0 / 2.0 1.6 0.4 / 1490+513 / 2.0  ost 1.0 1.0 1.0 / 1.8 0.6 1.2 / 1194+508 / 3.0
+  14.0h  hal 1.0 1.0 1.0 / 2.0 0.8 1.0 / 1534+502 / 2.0  var 1.0 1.0 1.0 / 2.0 1.6 0.4 / 1458+523 / 1.4  ost 1.0 1.0 1.0 / 1.8 0.6 1.2 / 1169+479 / 2.8
+  14.5h  hal 1.0 1.0 1.0 / 2.0 0.5 1.2 / 1627+475 / 2.0  var 1.0 1.0 1.0 / 2.0 1.8 0.2 / 1340+542 / 2.2  ost 1.0 1.0 1.0 / 1.8 0.8 1.0 / 1142+511 / 2.5
+  15.0h  hal 1.0 1.0 1.0 / 2.0 0.5 1.2 / 1747+506 / 2.0  var 1.0 1.0 1.0 / 2.0 1.8 0.2 / 1422+541 / 2.2  ost 1.0 1.0 1.0 / 1.8 0.8 1.0 / 1074+502 / 2.5
+  15.5h  hal 1.0 1.0 1.0 / 2.0 0.7 1.3 / 1621+509 / 2.3  var 1.0 1.0 1.0 / 2.0 1.7 0.3 / 1434+529 / 2.0  ost 1.0 1.0 1.0 / 1.7 0.7 1.0 / 1265+497 / 2.7
+  16.0h  hal 1.0 1.0 1.0 / 2.0 1.0 1.0 / 1816+456 / 2.5  var 1.0 1.0 1.0 / 2.0 1.5 0.5 / 1303+468 / 1.0  ost 1.0 1.0 1.0 / 1.5 0.5 1.0 / 1078+473 / 3.0
+  16.5h  hal 1.0 1.0 1.0 / 2.0 1.0 1.0 / 1792+432 / 2.5  var 1.0 1.0 1.0 / 2.0 1.5 0.5 / 1064+506 / 1.5  ost 1.0 1.0 1.0 / 1.5 0.5 1.0 / 611+509 / 3.0
+  17.0h  hal 1.0 1.0 1.0 / 2.0 1.0 1.0 / 1724+472 / 2.0  var 1.0 1.0 1.0 / 2.0 1.5 0.5 / 924+517 / 2.0  ost 1.0 1.0 1.0 / 1.5 0.5 1.0 / 506+550 / 3.0
+  17.5h  hal 1.0 1.0 1.0 / 2.0 1.0 1.0 / 1368+434 / 2.0  var 1.0 1.0 1.0 / 2.0 1.5 0.5 / 904+540 / 2.0  ost 1.0 1.0 1.0 / 1.5 0.5 1.0 / 634+482 / 3.0
+  18.0h  hal 1.0 1.0 1.0 / 2.0 1.0 1.0 / 1286+489 / 1.5  var 1.0 1.0 1.0 / 2.0 1.5 0.5 / 1052+580 / 2.0  ost 1.0 1.0 1.0 / 1.5 0.5 1.0 / 715+475 / 3.0
+  18.5h  hal 1.0 1.0 1.0 / 2.0 1.0 1.0 / 1490+493 / 2.0  var 1.0 1.0 1.0 / 2.0 1.5 0.5 / 1076+538 / 1.5  ost 1.0 1.0 1.0 / 1.5 0.5 1.0 / 597+574 / 3.0
+  19.0h  hal 1.0 1.0 1.0 / 2.0 1.0 1.0 / 1314+500 / 1.5  var 1.0 1.0 1.0 / 2.0 1.5 0.5 / 839+532 / 1.5  ost 1.0 1.0 1.0 / 1.5 0.5 1.0 / 838+526 / 3.0
+  19.5h  hal 1.0 1.0 1.0 / 2.0 1.0 1.0 / 1238+536 / 1.0  var 1.0 1.0 1.0 / 2.0 1.5 0.5 / 894+593 / 1.5  ost 1.0 1.0 1.0 / 1.5 0.5 1.0 / 676+504 / 3.0
+  20.0h  hal 1.0 1.0 1.0 / 2.0 1.0 1.0 / 1244+498 / 1.0  var 1.0 1.0 1.0 / 2.0 1.5 0.5 / 1146+636 / 2.0  ost 1.0 1.0 1.0 / 1.5 0.5 1.0 / 877+488 / 3.0
+  20.5h  hal 1.0 1.0 1.0 / 2.0 1.0 1.0 / 1518+502 / 1.0  var 1.0 1.0 1.0 / 2.0 1.5 0.5 / 1466+626 / 2.0  ost 1.0 1.0 1.0 / 1.5 0.5 1.0 / 1034+570 / 3.0
+  21.0h  hal 1.0 1.0 1.0 / 2.0 1.0 1.0 / 1658+490 / 1.0  var 1.0 1.0 1.0 / 2.0 1.0 1.0 / 1792+607 / 1.0  ost 1.0 1.0 1.0 / 2.0 1.0 1.0 / 1518+639 / 3.0
+  21.5h  hal 1.0 1.0 1.0 / 2.0 1.0 1.0 / 1904+538 / 1.0  var 1.0 1.0 1.0 / 2.0 1.0 1.0 / 1860+578 / 1.0  ost 1.0 1.0 1.0 / 2.0 1.0 1.0 / 1379+611 / 3.0
+  22.0h  hal 1.0 1.0 1.0 / 2.0 1.0 1.0 / 1988+503 / 1.0  var 1.0 1.0 1.0 / 2.0 1.0 1.0 / 1876+528 / 2.0  ost 1.0 1.0 1.0 / 2.0 1.0 1.0 / 952+641 / 3.0
+  22.5h  hal 1.0 1.0 1.0 / 2.0 1.0 1.0 / 2171+527 / 1.0  var 1.0 1.0 1.0 / 2.0 1.0 1.0 / 1884+515 / 3.0  ost 1.0 1.0 1.0 / 2.0 1.0 1.0 / 904+642 / 2.0
+  23.0h  hal 1.0 1.0 1.0 / 2.0 1.0 1.0 / 2143+466 / 1.0  var 1.0 1.0 1.0 / 2.0 1.0 1.0 / 1863+477 / 3.0  ost 1.0 1.0 1.0 / 2.0 1.0 1.0 / 1205+634 / 3.0
+  23.5h  hal 1.0 1.0 1.0 / 2.0 1.0 1.0 / 2312+452 / 1.0  var 1.0 1.0 1.0 / 2.0 1.0 1.0 / 1791+431 / 3.0  ost 1.0 1.0 1.0 / 2.0 1.0 1.0 / 1462+646 / 3.0
+
+MAKERS (corporations; mean over galaxies at each hour: wallet cr, units sold so far, parts on the home shelf; how many galaxies have the maker failed or lost its home)
+  ad   0h 26k/3/13  2h 16k/24/14  4h 9k/23/11  6h 9k/23/10  8h 14k/25/9  10h 21k/26/8  12h 15k/22/8  14h 17k/26/7  16h 6k/32/4  18h 7k/20/6  20h 24k/22/10  22h 35k/26/7  23.5h 32k/38/8
+       at the end: income 3660 cr, costs 3705 cr, margin 2183 cr, sold 22 units; failed in 1, home lost in 0 of 45
+  bl   0h 26k/2/13  2h 17k/23/12  4h 10k/22/7  6h 7k/21/6  8h 7k/24/6  10h 8k/22/5  12h 12k/22/6  14h 12k/19/7  16h 19k/18/8  18h 20k/20/6  20h 10k/17/6  22h 5k/17/0  23.5h 9k/22/0
+       at the end: income 3406 cr, costs 3785 cr, margin 2074 cr, sold 19 units; failed in 1, home lost in 0 of 45
+  cp   0h 27k/7/19  2h 19k/36/9  4h 7k/33/11  6h 10k/31/17  8h 15k/33/18  10h 19k/39/18  12h 14k/34/25  14h 12k/30/30  16h 29k/20/20  18h 24k/39/25  20h 10k/40/26  22h 22k/22/20  23.5h 15k/38/26
+       at the end: income 2373 cr, costs 2937 cr, margin 1092 cr, sold 30 units; failed in 3, home lost in 0 of 45
+  cr   0h 26k/6/10  2h 14k/34/8  4h 8k/28/11  6h 12k/17/13  8h 9k/22/15  10h 20k/25/17  12h 29k/21/20  14h 14k/18/21  16h 12k/26/16  18h 14k/16/20  20h 19k/26/20  22h 20k/48/23  23.5h 0k/34/24
+       at the end: income 1653 cr, costs 2735 cr, margin 748 cr, sold 19 units; failed in 8, home lost in 0 of 45
+  ewd  0h 26k/4/18  2h 13k/25/9  4h 7k/21/15  6h 8k/17/18  8h 9k/19/21  10h 13k/26/21  12h 15k/16/25  14h 7k/21/30  16h 7k/19/26  18h 11k/18/22  20h 13k/29/27  22h 26k/33/34  23.5h 24k/29/27
+       at the end: income 1370 cr, costs 2480 cr, margin 601 cr, sold 17 units; failed in 7, home lost in 0 of 45
+  hf   0h 25k/2/14  2h 14k/26/13  4h 7k/25/16  6h 8k/23/15  8h 7k/25/15  10h 13k/27/16  12h 22k/31/17  14h 12k/26/15  16h 13k/30/15  18h 6k/29/18  20h 9k/36/16  22h 3k/23/19  23.5h 4k/34/18
+       at the end: income 3689 cr, costs 4073 cr, margin 2295 cr, sold 22 units; failed in 1, home lost in 0 of 45
+  mg   0h 26k/3/16  2h 19k/28/12  4h 13k/23/10  6h 10k/23/8  8h 11k/27/6  10h 19k/29/6  12h 21k/24/6  14h 24k/30/7  16h 26k/28/4  18h 17k/24/4  20h 19k/25/3  22h 15k/11/8  23.5h 19k/14/7
+       at the end: income 2978 cr, costs 4740 cr, margin 1863 cr, sold 20 units; failed in 0, home lost in 0 of 45
+  mwa  0h 27k/7/10  2h 12k/35/7  4h 8k/27/11  6h 11k/22/12  8h 12k/33/13  10h 11k/25/17  12h 14k/31/18  14h 23k/28/20  16h 23k/28/18  18h 5k/34/24  20h 22k/12/20  22h 14k/26/28  23.5h 12k/34/29
+       at the end: income 1429 cr, costs 2409 cr, margin 611 cr, sold 23 units; failed in 7, home lost in 0 of 45
+  qs   0h 26k/4/16  2h 16k/24/11  4h 3k/24/19  6h 9k/18/23  8h 9k/20/26  10h 10k/22/28  12h 12k/16/26  14h 19k/20/26  16h 16k/30/28  18h 0k/32/33  20h 20k/14/24  22h 11k/24/23  23.5h 0k/23/25
+       at the end: income 1120 cr, costs 1707 cr, margin 525 cr, sold 20 units; failed in 7, home lost in 0 of 45
+  sw   0h 26k/2/16  2h 13k/26/15  4h 8k/25/19  6h 9k/25/19  8h 10k/28/19  10h 19k/29/20  12h 14k/29/20  14h 12k/30/18  16h 6k/30/16  18h 4k/26/16  20h 6k/29/16  22h 9k/33/16  23.5h 4k/29/16
+       at the end: income 3368 cr, costs 4403 cr, margin 2079 cr, sold 24 units; failed in 1, home lost in 0 of 45
+  tcy  0h 26k/3/16  2h 16k/27/14  4h 9k/24/12  6h 7k/24/11  8h 8k/30/11  10h 10k/28/12  12h 9k/31/11  14h 14k/32/12  16h 16k/36/12  18h 22k/29/12  20h 12k/24/10  22h 5k/30/15  23.5h 3k/20/15
+       at the end: income 4874 cr, costs 4964 cr, margin 3077 cr, sold 24 units; failed in 1, home lost in 0 of 45
+  wf   0h 27k/6/11  2h 17k/30/8  4h 6k/30/13  6h 10k/22/14  8h 11k/26/14  10h 10k/32/16  12h 10k/38/17  14h 7k/22/21  16h 9k/12/15  18h 20k/22/14  20h 17k/18/12  22h 14k/31/12  23.5h 9k/33/21
+       at the end: income 1148 cr, costs 2065 cr, margin 497 cr, sold 21 units; failed in 4, home lost in 0 of 45
+
+OFFENSIVES (attacker>owner:kind  launched / won, per galaxy)
+  varkesh>halcyon:depot           34.2 /   15.6  (46%)
+  ostrova>halcyon:depot           33.0 /   16.4  (50%)
+  halcyon>ostrova:depot           32.0 /   16.0  (50%)
+  halcyon>varkesh:depot           30.5 /   16.4  (54%)
+  varkesh>ostrova:depot           29.1 /   14.2  (49%)
+  ostrova>varkesh:depot           27.3 /   14.4  (53%)
+  brood>varkesh:depot             16.9 /   12.5  (74%)
+  brood>halcyon:depot             16.5 /   12.0  (73%)
+  brood>ostrova:depot             15.9 /   11.4  (72%)
+  pirate>halcyon:depot            13.1 /    1.6  (12%)
+  varkesh>brood:depot             12.5 /    6.7  (54%)
+  pirate>varkesh:depot            11.5 /    1.4  (12%)
+  ostrova>brood:depot             10.6 /    5.8  (55%)
+  halcyon>brood:depot             10.3 /    6.0  (58%)
+  pirate>ostrova:depot             9.6 /    1.3  (13%)
+  pirate>halcyon:out               9.2 /    0.0  (0%)
+  halcyon>pirate:haven             9.1 /    9.1  (100%)
+  brood>halcyon:core               8.7 /    5.8  (67%)
+  brood>varkesh:core               8.6 /    6.2  (72%)
+  brood>ostrova:core               8.1 /    4.8  (59%)
+
+LEDGER at each galaxy's end: 45 exact, 0 drifted
+
+COMPONENT LEDGER (per galaxy, per power: every made good into and out of its stores, by what moved it; @fleet/@depot/@project = those stores, otherwise the warehouse)
+  acell: in 475, out 385 per galaxy (all powers)
+    in   cmpCraft 415, haulArrive 54, rdLaunch 4, rdCraftFor 1, raidUnload @depot 1, spTrCancel 0, mfjLand 0, raidUnload 0
+    out  rdSysFit~ 243, unbPlunder 94, resolveSiege 32, rdUnstick 5, mfjLift 4, rdLaunch 4, rdTick 2, pirTick @depot 0
+    by power (in/out): hal 155/126  var 79/45  ost 242/214
+  catal: in 108, out 100 per galaxy (all powers)
+    in   craftAbstract 96, haulArrive 6, rdLaunch 5, spTrCancel 1
+    out  rdSysFit~ 55, unbPlunder 12, coAiLogistics 9, rdUnstick 9, rdTick 7, rdLaunch 5, mfjLift 1
+    by power (in/out): hal 36/34  var 35/32  ost 36/34
+  coil: in 24367, out 23806 per galaxy (all powers)
+    in   craftAbstract 11563, raidUnload 7996, haulArrive @depot 2153, campResBack 535, resFundF @project 373, haulArrive 284, dispatchResponse 264, factionIndustry @fleet 230, resolveSiege @fleet 205, threatTick 161
+    out  craftAbstract 3835, planOffensive 3278, dispatchResponse 2560, threatTick 1753, depotAsk 1388, frAsk 1245, grKit @depot 1185, campRes 966, planBuild 804, rdSysFit~ 790
+    by power (in/out): hal 8345/8137  var 8238/8061  ost 7784/7608
+  colkit: in 3, out 2 per galaxy (all powers)
+    in   craftAbstract 3, spTrCancel 0
+    out  coAiFound 2
+    by power (in/out): hal 1/0  var 1/1  ost 1/0
+  core: in 87, out 74 per galaxy (all powers)
+    in   craftAbstract 82, resFundF @project 3, rdLaunch 1, resRefund 0, rdCraftFor 0
+    out  resFundF 58, rdSysFit~ 9, rdTick 4, rdUnstick 2, rdLaunch 1
+    by power (in/out): hal 28/24  var 31/26  ost 29/24
+  cpack: in 1273, out 1316 per galaxy (all powers)
+    in   craftAbstract 1187, rdLaunch 58, haulArrive 23, spTrCancel 4, mfjLand 1, raidUnload @depot 0
+    out  rdSysFit~ 788, mfjLift 261, rdUnstick 76, rdLaunch 62, unbPlunder 47, prBurn 38, rdTick 35, resolveSiege 10, pirTick @depot 0, mfjLift @depot 0
+    by power (in/out): hal 383/400  var 459/472  ost 431/444
+  cv_booster: in 3, out 0 per galaxy (all powers)
+    in   craftAbstract 3
+    out  
+    by power (in/out): hal 1/0  var 1/0  ost 1/0
+  cv_cargo: in 3, out 0 per galaxy (all powers)
+    in   craftAbstract 3
+    out  
+    by power (in/out): hal 1/0  var 1/0  ost 1/0
+  cv_hangar: in 3, out 0 per galaxy (all powers)
+    in   craftAbstract 3
+    out  
+    by power (in/out): hal 1/0  var 1/0  ost 1/0
+  cv_intel: in 3, out 0 per galaxy (all powers)
+    in   craftAbstract 3
+    out  
+    by power (in/out): hal 1/0  var 1/0  ost 1/0
+  cv_mining: in 3, out 0 per galaxy (all powers)
+    in   craftAbstract 3
+    out  
+    by power (in/out): hal 1/0  var 1/0  ost 1/0
+  cv_payload: in 3, out 0 per galaxy (all powers)
+    in   craftAbstract 3
+    out  
+    by power (in/out): hal 1/0  var 1/0  ost 1/0
+  cv_prospector: in 3, out 0 per galaxy (all powers)
+    in   craftAbstract 3
+    out  
+    by power (in/out): hal 1/0  var 1/0  ost 1/0
+  cv_stealth: in 3, out 0 per galaxy (all powers)
+    in   craftAbstract 3
+    out  
+    by power (in/out): hal 1/0  var 1/0  ost 1/0
+  cv_tender: in 3, out 0 per galaxy (all powers)
+    in   craftAbstract 3
+    out  
+    by power (in/out): hal 1/0  var 1/0  ost 1/0
+  cv_troops: in 3, out 0 per galaxy (all powers)
+    in   craftAbstract 3
+    out  
+    by power (in/out): hal 1/0  var 1/0  ost 1/0
+  cv_weapons: in 3, out 0 per galaxy (all powers)
+    in   craftAbstract 3
+    out  
+    by power (in/out): hal 1/0  var 1/0  ost 1/0
+  drone: in 295, out 191 per galaxy (all powers)
+    in   craftAbstract 145, haulArrive @depot 105, haulArrive 32, spTrCancel 10, raidUnload @depot 3, indSell @depot 1, spTrCancel @depot 0, raidUnload 0
+    out  frAsk 161, unbPlunder 13, pirTick @depot 10, tradersTick 3, resolveSiege 2, raidGrab @depot 1, mrKit @depot 0
+    by power (in/out): hal 85/55  var 109/69  ost 101/67
+  fcell: in 736, out 725 per galaxy (all powers)
+    in   craftAbstract 650, haulArrive 57, spTrCancel 28, raidUnload @depot 0, raidUnload 0
+    out  prBurn 490, unbPlunder 104, coAiLogistics 90, resolveSiege 41, pirTick @depot 0
+    by power (in/out): hal 253/246  var 253/249  ost 231/230
+  fcore: in 11, out 8 per galaxy (all powers)
+    in   craftAbstract 10, rdLaunch 1
+    out  rdSysFit~ 4, rdTick 2, rdUnstick 1, rdLaunch 1
+    by power (in/out): hal 4/2  var 4/3  ost 4/3
+  food: in 156, out 255 per galaxy (all powers)
+    in   haulArrive 132, spTrCancel 23, raidUnload @depot 1
+    out  coAiLogistics 107, unbPlunder 80, coAiFound 46, pwLand 10, resolveSiege 7, loyAiCourt 4, pirTick @depot 0
+    by power (in/out): hal 20/72  var 60/81  ost 76/102
+  frame: in 377, out 321 per galaxy (all powers)
+    in   craftAbstract 264, haulArrive @depot 50, resFundF @project 34, campResBack 17, haulArrive 8, spTrCancel 4, raidUnload 1, spTrCancel @depot 0
+    out  planBuild 105, resFundF 70, depotAsk 63, devTick @depot 42, campRes 25, craftAbstract 12, pirTick @depot 1, tfAi 1, campBuild 1, devBuild @depot 0
+    by power (in/out): hal 128/108  var 126/108  ost 123/104
+  keel: in 186, out 127 per galaxy (all powers)
+    in   craftAbstract 145, resFundF @project 41, resRefund 0
+    out  resFundF 127
+    by power (in/out): hal 60/41  var 65/44  ost 61/41
+  lattice: in 1762, out 1659 per galaxy (all powers)
+    in   craftAbstract 697, factionIndustry @fleet 514, raidUnload 387, haulArrive @depot 81, threatTick 21, campResBack 17, haulArrive 16, rdLaunch 10, dispatchResponse 9, resFundF @project 5
+    out  factionIndustry 514, planOffensive @fleet 210, threatTick @fleet 182, resFundF 126, rdSysFit~ 107, depotAsk 95, craftAbstract 82, campOffensive @fleet 73, planOffensive 56, dispatchResponse @fleet 29
+    by power (in/out): hal 608/574  var 587/552  ost 567/533
+  matrix: in 348, out 346 per galaxy (all powers)
+    in   rdCraftFor 326, rdLaunch 21
+    out  rdSysFit~ 274, rdUnstick 31, rdLaunch 21, rdTick 20, mfjLift 1
+    by power (in/out): hal 114/113  var 119/118  ost 115/115
+  med: in 257, out 274 per galaxy (all powers)
+    in   craftAbstract 157, spTrCancel 62, haulArrive 37, raidUnload @depot 0, raidUnload 0
+    out  coAiLogistics 200, unbPlunder 64, resolveSiege 4, pwLand 4, loyAiCourt 1, pirTick @depot 0
+    by power (in/out): hal 70/75  var 110/115  ost 77/84
+  missile: in 7870, out 7620 per galaxy (all powers)
+    in   raidUnload 3139, craftAbstract 2082, haulArrive @depot 1044, factionIndustry @fleet 733, campResBack 228, haulArrive 143, dispatchResponse 119, indArrive @depot 103, resolveSiege @fleet 103, resFundF @project 49
+    out  dispatchResponse 1108, planOffensive 972, factionIndustry 733, depotAsk 718, grKit @depot 638, frAsk 572, campRes 456, dispatchResponse @fleet 275, planBuild 223, threatTick 221
+    by power (in/out): hal 2715/2634  var 2663/2571  ost 2492/2416
+  mp_ad_laser: in 13, out 15 per galaxy (all powers)
+    in   rdSysFit~ 12, spTrCancel 1
+    out  mfjLift 10, rdLaunch 3, ceRefit 2, ceRefit @depot 0, rdLaunch @depot 0
+    by power (in/out): hal 0/0  var 0/0  ost 13/15
+  mp_ad_laser_g2: in 20, out 19 per galaxy (all powers)
+    in   rdSysFit~ 18, spTrCancel 2, rdLaunch 1, raidUnload @depot 0, rdFlyHome 0
+    out  mfjLift 16, ceRefit 2, rdLaunch 1, ceRefit @depot 0
+    by power (in/out): hal 0/0  var 0/0  ost 20/19
+  mp_ad_laser_g3: in 7, out 7 per galaxy (all powers)
+    in   rdSysFit~ 6, rdLaunch 0, spTrCancel 0, rdFlyHome 0
+    out  mfjLift 6, ceRefit 1, rdLaunch 0
+    by power (in/out): hal 0/0  var 0/0  ost 7/7
+  mp_ad_laser_g4: in 1, out 1 per galaxy (all powers)
+    in   rdSysFit~ 1, rdLaunch 0, spTrCancel 0
+    out  mfjLift 1, ceRefit 0
+    by power (in/out): hal 0/0  var 0/0  ost 1/1
+  mp_bl_laser: in 13, out 15 per galaxy (all powers)
+    in   rdSysFit~ 12, spTrCancel 1, raidUnload @depot 0
+    out  mfjLift 10, rdLaunch 3, ceRefit 2, ceRefit @depot 0, rdLaunch @depot 0
+    by power (in/out): hal 13/15  var 0/0  ost 0/0
+  mp_bl_laser_g2: in 20, out 19 per galaxy (all powers)
+    in   rdSysFit~ 18, rdLaunch 1, spTrCancel 1, raidUnload @depot 0, rdFlyHome 0
+    out  mfjLift 14, ceRefit 3, rdLaunch 1, ceRefit @depot 0, rdLaunch @depot 0
+    by power (in/out): hal 20/19  var 0/0  ost 0/0
+  mp_bl_laser_g3: in 6, out 6 per galaxy (all powers)
+    in   rdSysFit~ 6, rdLaunch 0, spTrCancel 0, rdFlyHome 0
+    out  mfjLift 5, ceRefit 0, rdLaunch 0
+    by power (in/out): hal 6/6  var 0/0  ost 0/0
+  mp_bl_laser_g4: in 2, out 2 per galaxy (all powers)
+    in   rdSysFit~ 2, rdFlyHome 0, rdLaunch 0, spTrCancel 0
+    out  mfjLift 2, ceRefit 0, rdLaunch 0
+    by power (in/out): hal 2/2  var 0/0  ost 0/0
+  mp_cp_charge: in 11, out 8 per galaxy (all powers)
+    in   mfjLand 11
+    out  ceRefit 7, rdLaunch 2, mfjLift 0
+    by power (in/out): hal 4/3  var 4/3  ost 4/3
+  mp_cp_charge_g2: in 2, out 2 per galaxy (all powers)
+    in   mfjLand 2
+    out  ceRefit 1, rdLaunch 0
+    by power (in/out): hal 1/0  var 1/1  ost 1/0
+  mp_cp_charge_g3: in 1, out 1 per galaxy (all powers)
+    in   mfjLand 1
+    out  ceRefit 1, mfjLift 0
+    by power (in/out): hal 0/0  var 0/0  ost 0/0
+  mp_cp_dronec: in 8, out 6 per galaxy (all powers)
+    in   mfjLand 8
+    out  ceRefit 3, rdLaunch 2, ceRefit @depot 0, rdLaunch @depot 0, mfjLift 0
+    by power (in/out): hal 3/2  var 2/2  ost 3/2
+  mp_cp_dronec_g2: in 1, out 1 per galaxy (all powers)
+    in   mfjLand 1
+    out  ceRefit 1, rdLaunch 0
+    by power (in/out): hal 1/0  var 0/0  ost 0/0
+  mp_cp_mlaser: in 8, out 6 per galaxy (all powers)
+    in   mfjLand 8
+    out  ceRefit 4, rdLaunch 2, mfjLift 0
+    by power (in/out): hal 3/2  var 3/2  ost 3/2
+  mp_cp_mlaser_g2: in 3, out 2 per galaxy (all powers)
+    in   mfjLand 3
+    out  ceRefit 2, rdLaunch 1
+    by power (in/out): hal 1/1  var 1/1  ost 1/1
+  mp_cp_mlaser_g3: in 1, out 1 per galaxy (all powers)
+    in   mfjLand 1
+    out  ceRefit 1
+    by power (in/out): hal 0/0  var 0/0  ost 0/0
+  mp_cp_scanner: in 10, out 6 per galaxy (all powers)
+    in   mfjLand 10
+    out  ceRefit 6, rdLaunch 1, mfjLift 0
+    by power (in/out): hal 3/2  var 3/2  ost 4/3
+  mp_cp_scanner_g2: in 1, out 1 per galaxy (all powers)
+    in   mfjLand 1
+    out  ceRefit 1, rdLaunch 0
+    by power (in/out): hal 1/0  var 0/0  ost 0/0
+  mp_cr_gun: in 10, out 9 per galaxy (all powers)
+    in   mfjLand 10
+    out  ceRefit 5, rdLaunch 4, mfjLift 0, ceRefit @depot 0
+    by power (in/out): hal 3/3  var 4/3  ost 3/3
+  mp_cr_gun_g2: in 4, out 3 per galaxy (all powers)
+    in   mfjLand 4
+    out  ceRefit 2, rdLaunch 1, mfjLift 0
+    by power (in/out): hal 1/1  var 1/1  ost 1/1
+  mp_cr_gun_g3: in 1, out 0 per galaxy (all powers)
+    in   mfjLand 1
+    out  ceRefit 0, rdLaunch 0
+    by power (in/out): hal 0/0  var 0/0  ost 0/0
+  mp_cr_laser: in 12, out 10 per galaxy (all powers)
+    in   mfjLand 12
+    out  ceRefit 6, rdLaunch 4, mfjLift 0, ceRefit @depot 0
+    by power (in/out): hal 5/4  var 3/3  ost 5/4
+  mp_cr_laser_g2: in 3, out 2 per galaxy (all powers)
+    in   mfjLand 3
+    out  ceRefit 1, rdLaunch 1, mfjLift 0
+    by power (in/out): hal 1/1  var 1/0  ost 1/1
+  mp_cr_laser_g3: in 1, out 0 per galaxy (all powers)
+    in   mfjLand 1
+    out  ceRefit 0, rdLaunch 0, mfjLift 0
+    by power (in/out): hal 0/0  var 0/0  ost 0/0
+  mp_cr_missile: in 11, out 9 per galaxy (all powers)
+    in   mfjLand 11
+    out  ceRefit 7, rdLaunch 2, mfjLift 0, ceRefit @depot 0
+    by power (in/out): hal 4/3  var 4/3  ost 4/3
+  mp_cr_missile_g2: in 2, out 1 per galaxy (all powers)
+    in   mfjLand 2
+    out  ceRefit 1, rdLaunch 0, mfjLift 0
+    by power (in/out): hal 1/0  var 1/0  ost 1/0
+  mp_ewd_cargo: in 7, out 6 per galaxy (all powers)
+    in   mfjLand 7
+    out  rdLaunch 4, ceRefit 2, rdLaunch @depot 0, mfjLift 0
+    by power (in/out): hal 3/2  var 2/2  ost 2/2
+  mp_ewd_cargo_g2: in 5, out 3 per galaxy (all powers)
+    in   mfjLand 5
+    out  ceRefit 2, rdLaunch 1, mfjLift 0
+    by power (in/out): hal 2/1  var 1/1  ost 1/1
+  mp_ewd_cargo_g3: in 1, out 0 per galaxy (all powers)
+    in   mfjLand 1
+    out  ceRefit 0, rdLaunch 0, mfjLift 0
+    by power (in/out): hal 0/0  var 0/0  ost 0/0
+  mp_hf_charge: in 15, out 14 per galaxy (all powers)
+    in   rdSysFit~ 14, spTrCancel 1, raidUnload @depot 0
+    out  mfjLift 11, ceRefit 2, rdLaunch 2, ceRefit @depot 0
+    by power (in/out): hal 0/0  var 15/14  ost 0/0
+  mp_hf_charge_g2: in 17, out 15 per galaxy (all powers)
+    in   rdSysFit~ 15, spTrCancel 1, rdLaunch 1, rdFlyHome 0, raidUnload @depot 0
+    out  mfjLift 12, ceRefit 2, rdLaunch 1, pirTick @depot 0, ceRefit @depot 0, rdLaunch @depot 0
+    by power (in/out): hal 0/0  var 17/15  ost 0/0
+  mp_hf_charge_g3: in 7, out 7 per galaxy (all powers)
+    in   rdSysFit~ 7, rdLaunch 0, spTrCancel 0, rdFlyHome 0
+    out  mfjLift 6, rdLaunch 1, ceRefit 1
+    by power (in/out): hal 0/0  var 7/7  ost 0/0
+  mp_hf_charge_g4: in 3, out 2 per galaxy (all powers)
+    in   rdSysFit~ 2, rdFlyHome 0, spTrCancel 0, rdLaunch 0
+    out  mfjLift 2, rdLaunch 0, ceRefit 0
+    by power (in/out): hal 0/0  var 3/2  ost 0/0
+  mp_mg_gun: in 12, out 14 per galaxy (all powers)
+    in   rdSysFit~ 11, spTrCancel 1, raidUnload @depot 0
+    out  mfjLift 9, rdLaunch 3, ceRefit 2, ceRefit @depot 0, rdLaunch @depot 0, pirTick @depot 0
+    by power (in/out): hal 0/0  var 11/14  ost 0/0
+  mp_mg_gun_g2: in 19, out 18 per galaxy (all powers)
+    in   rdSysFit~ 18, rdLaunch 1, spTrCancel 1, raidUnload @depot 0, rdFlyHome 0
+    out  mfjLift 14, ceRefit 2, rdLaunch 2, ceRefit @depot 0, pirTick @depot 0
+    by power (in/out): hal 0/0  var 19/18  ost 0/0
+  mp_mg_gun_g3: in 10, out 9 per galaxy (all powers)
+    in   rdSysFit~ 9, rdLaunch 0, spTrCancel 0, rdFlyHome 0
+    out  mfjLift 8, ceRefit 1, rdLaunch 1
+    by power (in/out): hal 0/0  var 10/9  ost 0/0
+  mp_mg_gun_g4: in 3, out 2 per galaxy (all powers)
+    in   rdSysFit~ 3, rdFlyHome 0, rdLaunch 0, spTrCancel 0
+    out  mfjLift 2, ceRefit 0, rdLaunch 0
+    by power (in/out): hal 0/0  var 3/2  ost 0/0
+  mp_mg_missile: in 12, out 15 per galaxy (all powers)
+    in   rdSysFit~ 12, spTrCancel 1, raidUnload @depot 0
+    out  mfjLift 10, rdLaunch 2, ceRefit 2, ceRefit @depot 0, rdLaunch @depot 0, pirTick @depot 0
+    by power (in/out): hal 0/0  var 12/15  ost 0/0
+  mp_mg_missile_g2: in 15, out 13 per galaxy (all powers)
+    in   rdSysFit~ 13, rdLaunch 1, spTrCancel 1, rdFlyHome 0, raidUnload @depot 0
+    out  mfjLift 11, ceRefit 2, rdLaunch 1, ceRefit @depot 0
+    by power (in/out): hal 0/0  var 15/13  ost 0/0
+  mp_mg_missile_g3: in 2, out 2 per galaxy (all powers)
+    in   rdSysFit~ 2, rdFlyHome 0, rdLaunch 0, spTrCancel 0
+    out  mfjLift 2, ceRefit 0, rdLaunch 0
+    by power (in/out): hal 0/0  var 2/2  ost 0/0
+  mp_mwa_gun: in 10, out 8 per galaxy (all powers)
+    in   mfjLand 10
+    out  ceRefit 4, rdLaunch 3, mfjLift 0
+    by power (in/out): hal 3/2  var 4/3  ost 3/2
+  mp_mwa_gun_g2: in 3, out 2 per galaxy (all powers)
+    in   mfjLand 3
+    out  ceRefit 2, rdLaunch 0, mfjLift 0
+    by power (in/out): hal 1/1  var 1/1  ost 1/1
+  mp_mwa_laser: in 12, out 9 per galaxy (all powers)
+    in   mfjLand 12
+    out  ceRefit 7, rdLaunch 2, ceRefit @depot 0, pirTick @depot 0, mfjLift 0
+    by power (in/out): hal 4/4  var 4/3  ost 4/3
+  mp_mwa_laser_g2: in 2, out 2 per galaxy (all powers)
+    in   mfjLand 2
+    out  ceRefit 1, rdLaunch 0
+    by power (in/out): hal 1/1  var 1/1  ost 1/0
+  mp_mwa_missile: in 9, out 6 per galaxy (all powers)
+    in   mfjLand 9
+    out  ceRefit 5, rdLaunch 1, ceRefit @depot 0, mfjLift 0
+    by power (in/out): hal 3/2  var 3/2  ost 3/2
+  mp_mwa_missile_g2: in 1, out 1 per galaxy (all powers)
+    in   mfjLand 1
+    out  ceRefit 1, mfjLift 0
+    by power (in/out): hal 0/0  var 0/0  ost 0/0
+  mp_mwa_torpedo: in 12, out 8 per galaxy (all powers)
+    in   mfjLand 12
+    out  ceRefit 8, rdLaunch 0, ceRefit @depot 0, mfjLift 0
+    by power (in/out): hal 4/2  var 5/3  ost 4/2
+  mp_qs_cargo: in 4, out 3 per galaxy (all powers)
+    in   mfjLand 4
+    out  rdLaunch 2, ceRefit 1, mfjLift 0, ceRefit @depot 0
+    by power (in/out): hal 1/1  var 2/1  ost 1/1
+  mp_qs_cargo_g2: in 3, out 2 per galaxy (all powers)
+    in   mfjLand 3
+    out  ceRefit 2, rdLaunch 0, mfjLift 0
+    by power (in/out): hal 1/1  var 1/1  ost 1/1
+  mp_qs_land: in 8, out 4 per galaxy (all powers)
+    in   mfjLand 8
+    out  ceRefit 4, mfjLift 0, pirTick @depot 0, ceRefit @depot 0
+    by power (in/out): hal 3/2  var 2/1  ost 3/2
+  mp_sw_mlaser: in 18, out 17 per galaxy (all powers)
+    in   rdSysFit~ 16, spTrCancel 2, raidUnload @depot 0
+    out  mfjLift 14, rdLaunch 2, ceRefit 1, ceRefit @depot 0
+    by power (in/out): hal 0/0  var 0/0  ost 18/17
+  mp_sw_mlaser_g2: in 14, out 13 per galaxy (all powers)
+    in   rdSysFit~ 13, spTrCancel 1, rdLaunch 1, raidUnload @depot 0, rdFlyHome 0, raidUnload 0
+    out  mfjLift 11, ceRefit 1, rdLaunch 1, ceRefit @depot 0
+    by power (in/out): hal 0/0  var 0/0  ost 14/13
+  mp_sw_mlaser_g3: in 3, out 3 per galaxy (all powers)
+    in   rdSysFit~ 3, spTrCancel 0, rdLaunch 0, rdFlyHome 0
+    out  mfjLift 2, rdLaunch 0, ceRefit 0
+    by power (in/out): hal 0/0  var 0/0  ost 3/3
+  mp_sw_mlaser_g4: in 1, out 1 per galaxy (all powers)
+    in   rdSysFit~ 1, spTrCancel 0, rdLaunch 0
+    out  mfjLift 1, rdLaunch 0, ceRefit 0
+    by power (in/out): hal 0/0  var 0/0  ost 1/1
+  mp_sw_scanner: in 12, out 14 per galaxy (all powers)
+    in   rdSysFit~ 11, spTrCancel 1, raidUnload @depot 0
+    out  mfjLift 9, ceRefit 2, rdLaunch 2, ceRefit @depot 0, rdLaunch @depot 0, pirTick @depot 0
+    by power (in/out): hal 0/0  var 0/0  ost 12/14
+  mp_sw_scanner_g2: in 12, out 11 per galaxy (all powers)
+    in   rdSysFit~ 10, spTrCancel 1, rdLaunch 1, rdFlyHome 0, raidUnload @depot 0
+    out  mfjLift 9, ceRefit 2, rdLaunch 1, ceRefit @depot 0
+    by power (in/out): hal 0/0  var 0/0  ost 12/11
+  mp_sw_scanner_g3: in 6, out 5 per galaxy (all powers)
+    in   rdSysFit~ 5, spTrCancel 0, rdLaunch 0, rdFlyHome 0
+    out  mfjLift 4, ceRefit 1, rdLaunch 0
+    by power (in/out): hal 0/0  var 0/0  ost 6/5
+  mp_sw_scanner_g4: in 1, out 1 per galaxy (all powers)
+    in   rdSysFit~ 1, rdFlyHome 0, rdLaunch 0, spTrCancel 0
+    out  mfjLift 1, rdLaunch 0, ceRefit 0
+    by power (in/out): hal 0/0  var 0/0  ost 1/1
+  mp_tcy_cargo: in 8, out 11 per galaxy (all powers)
+    in   rdSysFit~ 8, spTrCancel 0
+    out  mfjLift 7, rdLaunch 2, ceRefit 1, rdLaunch @depot 0, ceRefit @depot 0
+    by power (in/out): hal 8/11  var 0/0  ost 0/0
+  mp_tcy_cargo_g2: in 19, out 18 per galaxy (all powers)
+    in   rdSysFit~ 17, rdLaunch 1, spTrCancel 1, raidUnload @depot 0, raidUnload 0
+    out  mfjLift 15, rdLaunch 2, ceRefit 2, ceRefit @depot 0
+    by power (in/out): hal 19/18  var 0/0  ost 0/0
+  mp_tcy_cargo_g3: in 10, out 9 per galaxy (all powers)
+    in   rdSysFit~ 9, rdLaunch 1, spTrCancel 0, rdFlyHome 0
+    out  mfjLift 8, rdLaunch 1, ceRefit 0
+    by power (in/out): hal 10/9  var 0/0  ost 0/0
+  mp_tcy_cargo_g4: in 2, out 2 per galaxy (all powers)
+    in   rdSysFit~ 2, rdLaunch 0, rdFlyHome 0, spTrCancel 0
+    out  mfjLift 2, ceRefit 0, rdLaunch 0
+    by power (in/out): hal 2/2  var 0/0  ost 0/0
+  mp_tcy_dronec: in 17, out 19 per galaxy (all powers)
+    in   rdSysFit~ 16, spTrCancel 1, raidUnload @depot 0
+    out  mfjLift 14, rdLaunch 3, ceRefit 2, ceRefit @depot 0, rdLaunch @depot 0
+    by power (in/out): hal 17/18  var 0/0  ost 0/0
+  mp_tcy_dronec_g2: in 17, out 16 per galaxy (all powers)
+    in   rdSysFit~ 16, rdLaunch 1, spTrCancel 0, raidUnload @depot 0, rdFlyHome 0
+    out  mfjLift 14, ceRefit 1, rdLaunch 1, ceRefit @depot 0, rdLaunch @depot 0
+    by power (in/out): hal 17/16  var 0/0  ost 0/0
+  mp_tcy_dronec_g3: in 5, out 4 per galaxy (all powers)
+    in   rdSysFit~ 4, rdLaunch 0, rdFlyHome 0, spTrCancel 0
+    out  mfjLift 4, rdLaunch 0, ceRefit 0
+    by power (in/out): hal 5/4  var 0/0  ost 0/0
+  mp_tcy_dronec_g4: in 1, out 1 per galaxy (all powers)
+    in   rdSysFit~ 1, rdLaunch 0, rdFlyHome 0
+    out  mfjLift 1, rdLaunch 0, ceRefit 0
+    by power (in/out): hal 1/1  var 0/0  ost 0/0
+  mp_wf_missile: in 10, out 7 per galaxy (all powers)
+    in   mfjLand 10
+    out  ceRefit 5, rdLaunch 2, mfjLift 0, ceRefit @depot 0
+    by power (in/out): hal 3/2  var 3/2  ost 3/2
+  mp_wf_missile_g2: in 4, out 3 per galaxy (all powers)
+    in   mfjLand 4
+    out  ceRefit 3, rdLaunch 0
+    by power (in/out): hal 1/1  var 1/1  ost 1/1
+  mp_wf_torpedo: in 12, out 8 per galaxy (all powers)
+    in   mfjLand 12
+    out  ceRefit 7, rdLaunch 0, mfjLift 0, ceRefit @depot 0
+    by power (in/out): hal 4/2  var 4/3  ost 4/3
+  mp_wf_torpedo_g2: in 1, out 0 per galaxy (all powers)
+    in   mfjLand 1
+    out  ceRefit 0, rdLaunch 0
+    by power (in/out): hal 0/0  var 0/0  ost 0/0
+  mq_ad_gun: in 10, out 13 per galaxy (all powers)
+    in   rdSysFit~ 9, spTrCancel 1
+    out  mfjLift 9, rdLaunch 3, ceRefit 1, rdLaunch @depot 0, ceRefit @depot 0
+    by power (in/out): hal 0/0  var 0/0  ost 10/12
+  mq_ad_gun_g2: in 12, out 12 per galaxy (all powers)
+    in   rdSysFit~ 10, spTrCancel 1, rdLaunch 1, rdFlyHome 0, raidUnload @depot 0, raidUnload 0
+    out  mfjLift 9, rdLaunch 2, ceRefit 1
+    by power (in/out): hal 0/0  var 0/0  ost 12/12
+  mq_ad_gun_g3: in 10, out 10 per galaxy (all powers)
+    in   rdSysFit~ 9, rdLaunch 1, rdFlyHome 0, spTrCancel 0
+    out  mfjLift 8, rdLaunch 1, ceRefit 1
+    by power (in/out): hal 0/0  var 0/0  ost 10/10
+  mq_ad_gun_g4: in 5, out 4 per galaxy (all powers)
+    in   rdSysFit~ 4, rdLaunch 0, rdFlyHome 0, spTrCancel 0
+    out  mfjLift 3, ceRefit 0, rdLaunch 0
+    by power (in/out): hal 0/0  var 0/0  ost 5/4
+  mq_ad_gun_g5: in 1, out 1 per galaxy (all powers)
+    in   rdSysFit~ 1, spTrCancel 0, rdFlyHome 0, rdLaunch 0
+    out  mfjLift 1
+    by power (in/out): hal 0/0  var 0/0  ost 1/1
+  mq_ad_laser: in 13, out 15 per galaxy (all powers)
+    in   rdSysFit~ 12, spTrCancel 1
+    out  mfjLift 10, rdLaunch 3, ceRefit 2, rdLaunch @depot 0, ceRefit @depot 0
+    by power (in/out): hal 0/0  var 0/0  ost 13/15
+  mq_ad_laser_g2: in 14, out 13 per galaxy (all powers)
+    in   rdSysFit~ 12, spTrCancel 1, rdLaunch 1, rdFlyHome 0, raidUnload @depot 0
+    out  mfjLift 10, ceRefit 2, rdLaunch 1, rdLaunch @depot 0
+    by power (in/out): hal 0/0  var 0/0  ost 14/13
+  mq_ad_laser_g3: in 5, out 4 per galaxy (all powers)
+    in   rdSysFit~ 4, rdLaunch 0, spTrCancel 0, rdFlyHome 0
+    out  mfjLift 3, rdLaunch 1, ceRefit 0
+    by power (in/out): hal 0/0  var 0/0  ost 5/4
+  mq_ad_laser_g4: in 2, out 1 per galaxy (all powers)
+    in   rdSysFit~ 1, rdLaunch 0, rdFlyHome 0, spTrCancel 0
+    out  mfjLift 1, ceRefit 0, rdLaunch 0
+    by power (in/out): hal 0/0  var 0/0  ost 2/1
+  mq_ad_missile: in 12, out 14 per galaxy (all powers)
+    in   rdSysFit~ 11, spTrCancel 1
+    out  mfjLift 10, rdLaunch 2, ceRefit 2, ceRefit @depot 0, rdLaunch @depot 0
+    by power (in/out): hal 0/0  var 0/0  ost 12/14
+  mq_ad_missile_g2: in 12, out 11 per galaxy (all powers)
+    in   rdSysFit~ 10, rdLaunch 1, spTrCancel 1, rdFlyHome 0, raidUnload @depot 0
+    out  mfjLift 9, ceRefit 1, rdLaunch 1, ceRefit @depot 0
+    by power (in/out): hal 0/0  var 0/0  ost 12/11
+  mq_ad_missile_g3: in 5, out 5 per galaxy (all powers)
+    in   rdSysFit~ 5, rdLaunch 0, rdFlyHome 0, spTrCancel 0
+    out  mfjLift 4, ceRefit 0, rdLaunch 0
+    by power (in/out): hal 0/0  var 0/0  ost 5/5
+  mq_ad_missile_g4: in 1, out 1 per galaxy (all powers)
+    in   rdSysFit~ 1, rdFlyHome 0, spTrCancel 0, rdLaunch 0
+    out  mfjLift 1, ceRefit 0, rdLaunch 0
+    by power (in/out): hal 0/0  var 0/0  ost 1/1
+  mq_ad_torpedo: in 15, out 15 per galaxy (all powers)
+    in   rdSysFit~ 14, spTrCancel 1
+    out  mfjLift 11, ceRefit 2, rdLaunch 1, ceRefit @depot 0, pirTick @depot 0, rdLaunch @depot 0
+    by power (in/out): hal 0/0  var 0/0  ost 15/15
+  mq_ad_torpedo_g2: in 4, out 4 per galaxy (all powers)
+    in   rdSysFit~ 4, rdLaunch 0, spTrCancel 0, rdFlyHome 0
+    out  mfjLift 3, ceRefit 1, rdLaunch 0
+    by power (in/out): hal 0/0  var 0/0  ost 4/4
+  mq_ad_torpedo_g3: in 1, out 1 per galaxy (all powers)
+    in   rdSysFit~ 1, rdLaunch 0
+    out  mfjLift 1, ceRefit 0, rdLaunch 0
+    by power (in/out): hal 0/0  var 0/0  ost 1/1
+  mq_bl_gun: in 9, out 12 per galaxy (all powers)
+    in   rdSysFit~ 9, spTrCancel 1
+    out  mfjLift 8, rdLaunch 3, ceRefit 1, rdLaunch @depot 0, ceRefit @depot 0, pirTick @depot 0, raidGrab @depot 0
+    by power (in/out): hal 9/12  var 0/0  ost 0/0
+  mq_bl_gun_g2: in 13, out 13 per galaxy (all powers)
+    in   rdSysFit~ 11, spTrCancel 1, rdLaunch 1, raidUnload @depot 0, rdFlyHome 0
+    out  mfjLift 10, rdLaunch 2, ceRefit 1, ceRefit @depot 0
+    by power (in/out): hal 13/13  var 0/0  ost 0/0
+  mq_bl_gun_g3: in 13, out 12 per galaxy (all powers)
+    in   rdSysFit~ 11, spTrCancel 1, rdLaunch 1, rdFlyHome 0
+    out  mfjLift 10, rdLaunch 1, ceRefit 1
+    by power (in/out): hal 13/12  var 0/0  ost 0/0
+  mq_bl_gun_g4: in 5, out 4 per galaxy (all powers)
+    in   rdSysFit~ 4, rdLaunch 0, spTrCancel 0, rdFlyHome 0
+    out  mfjLift 4, ceRefit 0, rdLaunch 0
+    by power (in/out): hal 5/4  var 0/0  ost 0/0
+  mq_bl_laser: in 12, out 15 per galaxy (all powers)
+    in   rdSysFit~ 11, spTrCancel 1, raidUnload @depot 0
+    out  mfjLift 9, rdLaunch 3, ceRefit 2, rdLaunch @depot 0, ceRefit @depot 0
+    by power (in/out): hal 12/15  var 0/0  ost 0/0
+  mq_bl_laser_g2: in 16, out 15 per galaxy (all powers)
+    in   rdSysFit~ 14, rdLaunch 1, spTrCancel 1, rdFlyHome 0, raidUnload @depot 0
+    out  mfjLift 11, ceRefit 3, rdLaunch 1, ceRefit @depot 0
+    by power (in/out): hal 16/15  var 0/0  ost 0/0
+  mq_bl_laser_g3: in 5, out 4 per galaxy (all powers)
+    in   rdSysFit~ 4, rdLaunch 0, rdFlyHome 0, spTrCancel 0
+    out  mfjLift 4, ceRefit 0, rdLaunch 0
+    by power (in/out): hal 5/4  var 0/0  ost 0/0
+  mq_bl_laser_g4: in 1, out 1 per galaxy (all powers)
+    in   rdSysFit~ 1, rdLaunch 0, spTrCancel 0
+    out  mfjLift 1, rdLaunch 0, ceRefit 0
+    by power (in/out): hal 1/1  var 0/0  ost 0/0
+  mq_bl_missile: in 11, out 12 per galaxy (all powers)
+    in   rdSysFit~ 10, spTrCancel 0, raidUnload @depot 0
+    out  mfjLift 8, rdLaunch 2, ceRefit 1, ceRefit @depot 0, rdLaunch @depot 0, pirTick @depot 0
+    by power (in/out): hal 10/12  var 0/0  ost 0/0
+  mq_bl_missile_g2: in 11, out 10 per galaxy (all powers)
+    in   rdSysFit~ 10, rdLaunch 1, spTrCancel 1
+    out  mfjLift 8, ceRefit 1, rdLaunch 1
+    by power (in/out): hal 11/10  var 0/0  ost 0/0
+  mq_bl_missile_g3: in 4, out 4 per galaxy (all powers)
+    in   rdSysFit~ 4, rdLaunch 0, spTrCancel 0, rdFlyHome 0
+    out  mfjLift 3, ceRefit 0, rdLaunch 0
+    by power (in/out): hal 4/4  var 0/0  ost 0/0
+  mq_bl_missile_g4: in 2, out 2 per galaxy (all powers)
+    in   rdSysFit~ 1, rdFlyHome 0, rdLaunch 0, spTrCancel 0
+    out  mfjLift 1, rdLaunch 0, ceRefit 0
+    by power (in/out): hal 2/2  var 0/0  ost 0/0
+  mq_bl_torpedo: in 16, out 16 per galaxy (all powers)
+    in   rdSysFit~ 15, spTrCancel 1, raidUnload @depot 0
+    out  mfjLift 12, ceRefit 3, rdLaunch 1, ceRefit @depot 0, rdLaunch @depot 0
+    by power (in/out): hal 16/16  var 0/0  ost 0/0
+  mq_bl_torpedo_g2: in 6, out 5 per galaxy (all powers)
+    in   rdSysFit~ 5, rdLaunch 0, spTrCancel 0, raidUnload @depot 0, rdFlyHome 0
+    out  mfjLift 4, ceRefit 1, rdLaunch 0, pirTick @depot 0, ceRefit @depot 0
+    by power (in/out): hal 6/5  var 0/0  ost 0/0
+  mq_bl_torpedo_g3: in 1, out 1 per galaxy (all powers)
+    in   rdSysFit~ 1, rdLaunch 0, rdFlyHome 0
+    out  mfjLift 1, ceRefit 0, rdLaunch 0
+    by power (in/out): hal 1/1  var 0/0  ost 0/0
+  mq_cp_bdev: in 5, out 2 per galaxy (all powers)
+    in   mfjLand 5
+    out  ceRefit 2, ceRefit @depot 0, mfjLift 0
+    by power (in/out): hal 2/1  var 1/0  ost 2/1
+  mq_cp_cargo: in 3, out 3 per galaxy (all powers)
+    in   mfjLand 3
+    out  rdLaunch 2, ceRefit 1
+    by power (in/out): hal 1/1  var 1/1  ost 1/1
+  mq_cp_cargo_g2: in 2, out 1 per galaxy (all powers)
+    in   mfjLand 2
+    out  ceRefit 1, rdLaunch 0, mfjLift 0
+    by power (in/out): hal 1/1  var 0/0  ost 1/0
+  mq_cp_charge: in 7, out 5 per galaxy (all powers)
+    in   mfjLand 7
+    out  ceRefit 4, rdLaunch 1
+    by power (in/out): hal 3/2  var 2/2  ost 2/2
+  mq_cp_charge_g2: in 2, out 2 per galaxy (all powers)
+    in   mfjLand 2
+    out  ceRefit 1, rdLaunch 0, mfjLift 0
+    by power (in/out): hal 1/1  var 1/1  ost 1/0
+  mq_cp_charge_g3: in 1, out 0 per galaxy (all powers)
+    in   mfjLand 1
+    out  ceRefit 0
+    by power (in/out): hal 0/0  var 0/0  ost 0/0
+  mq_cp_cscan: in 4, out 2 per galaxy (all powers)
+    in   mfjLand 4
+    out  ceRefit 2, mfjLift 0
+    by power (in/out): hal 1/1  var 1/0  ost 1/1
+  mq_cp_dronec: in 3, out 2 per galaxy (all powers)
+    in   mfjLand 3
+    out  rdLaunch 1, ceRefit 1, ceRefit @depot 0, mfjLift 0, rdLaunch @depot 0
+    by power (in/out): hal 1/1  var 1/1  ost 1/1
+  mq_cp_dronec_g2: in 3, out 2 per galaxy (all powers)
+    in   mfjLand 3
+    out  ceRefit 1, rdLaunch 1
+    by power (in/out): hal 1/1  var 1/1  ost 1/1
+  mq_cp_dronec_g3: in 1, out 1 per galaxy (all powers)
+    in   mfjLand 1
+    out  ceRefit 0, rdLaunch 0, mfjLift 0
+    by power (in/out): hal 0/0  var 0/0  ost 0/0
+  mq_cp_hide: in 6, out 3 per galaxy (all powers)
+    in   mfjLand 6
+    out  ceRefit 3, rdLaunch 0
+    by power (in/out): hal 2/1  var 2/1  ost 2/1
+  mq_cp_hook: in 5, out 2 per galaxy (all powers)
+    in   mfjLand 5
+    out  ceRefit 2
+    by power (in/out): hal 2/1  var 2/1  ost 2/1
+  mq_cp_jammer: in 5, out 2 per galaxy (all powers)
+    in   mfjLand 5
+    out  ceRefit 2, rdLaunch 0, mfjLift 0
+    by power (in/out): hal 2/1  var 2/1  ost 2/1
+  mq_cp_land: in 7, out 3 per galaxy (all powers)
+    in   mfjLand 7
+    out  ceRefit 3, mfjLift 0
+    by power (in/out): hal 2/1  var 2/1  ost 2/1
+  mq_cp_lrack: in 5, out 2 per galaxy (all powers)
+    in   mfjLand 5
+    out  ceRefit 2, rdLaunch 0
+    by power (in/out): hal 2/1  var 1/1  ost 1/1
+  mq_cp_mlaser: in 8, out 5 per galaxy (all powers)
+    in   mfjLand 8
+    out  ceRefit 4, rdLaunch 1
+    by power (in/out): hal 3/2  var 2/2  ost 3/2
+  mq_cp_mlaser_g2: in 2, out 1 per galaxy (all powers)
+    in   mfjLand 2
+    out  ceRefit 1, rdLaunch 0
+    by power (in/out): hal 1/0  var 1/0  ost 1/0
+  mq_cp_scanner: in 7, out 4 per galaxy (all powers)
+    in   mfjLand 7
+    out  ceRefit 3, rdLaunch 1, rdLaunch @depot 0
+    by power (in/out): hal 2/1  var 2/1  ost 3/2
+  mq_cp_scanner_g2: in 1, out 1 per galaxy (all powers)
+    in   mfjLand 1
+    out  ceRefit 1, rdLaunch 0, mfjLift 0
+    by power (in/out): hal 0/0  var 0/0  ost 0/0
+  mq_cr_gun: in 8, out 6 per galaxy (all powers)
+    in   mfjLand 8
+    out  ceRefit 3, rdLaunch 3, mfjLift 0, ceRefit @depot 0
+    by power (in/out): hal 3/2  var 3/2  ost 3/2
+  mq_cr_gun_g2: in 3, out 2 per galaxy (all powers)
+    in   mfjLand 3
+    out  ceRefit 2, rdLaunch 1, mfjLift 0
+    by power (in/out): hal 1/1  var 1/1  ost 1/1
+  mq_cr_gun_g3: in 1, out 1 per galaxy (all powers)
+    in   mfjLand 1
+    out  ceRefit 0, mfjLift 0
+    by power (in/out): hal 0/0  var 0/0  ost 0/0
+  mq_cr_laser: in 9, out 7 per galaxy (all powers)
+    in   mfjLand 9
+    out  ceRefit 4, rdLaunch 3, mfjLift 0
+    by power (in/out): hal 4/3  var 2/2  ost 3/2
+  mq_cr_laser_g2: in 3, out 2 per galaxy (all powers)
+    in   mfjLand 3
+    out  ceRefit 2, rdLaunch 0, mfjLift 0
+    by power (in/out): hal 1/1  var 1/1  ost 1/1
+  mq_cr_missile: in 8, out 6 per galaxy (all powers)
+    in   mfjLand 8
+    out  ceRefit 4, rdLaunch 2, ceRefit @depot 0, mfjLift 0, rdLaunch @depot 0
+    by power (in/out): hal 3/2  var 3/2  ost 3/2
+  mq_cr_missile_g2: in 2, out 1 per galaxy (all powers)
+    in   mfjLand 2
+    out  ceRefit 1, rdLaunch 0, mfjLift 0
+    by power (in/out): hal 1/0  var 1/0  ost 1/0
+  mq_cr_torpedo: in 9, out 6 per galaxy (all powers)
+    in   mfjLand 9
+    out  ceRefit 5, rdLaunch 1, mfjLift 0
+    by power (in/out): hal 3/2  var 3/2  ost 3/2
+  mq_cr_torpedo_g2: in 1, out 0 per galaxy (all powers)
+    in   mfjLand 1
+    out  ceRefit 0, rdLaunch 0, mfjLift 0
+    by power (in/out): hal 0/0  var 0/0  ost 0/0
+  mq_ewd_bdev: in 7, out 3 per galaxy (all powers)
+    in   mfjLand 7
+    out  ceRefit 3, rdLaunch 0, mfjLift 0
+    by power (in/out): hal 3/1  var 2/1  ost 2/1
+  mq_ewd_cargo: in 7, out 6 per galaxy (all powers)
+    in   mfjLand 7
+    out  rdLaunch 4, ceRefit 2, mfjLift 0
+    by power (in/out): hal 3/2  var 2/2  ost 2/2
+  mq_ewd_cargo_g2: in 3, out 2 per galaxy (all powers)
+    in   mfjLand 3
+    out  ceRefit 1, rdLaunch 1, mfjLift 0
+    by power (in/out): hal 1/1  var 1/1  ost 1/1
+  mq_ewd_cscan: in 6, out 2 per galaxy (all powers)
+    in   mfjLand 6
+    out  ceRefit 2, rdLaunch 0, mfjLift 0
+    by power (in/out): hal 2/1  var 2/1  ost 2/1
+  mq_ewd_dronec: in 7, out 6 per galaxy (all powers)
+    in   mfjLand 7
+    out  rdLaunch 4, ceRefit 2, ceRefit @depot 0
+    by power (in/out): hal 2/2  var 2/2  ost 2/2
+  mq_ewd_dronec_g2: in 4, out 3 per galaxy (all powers)
+    in   mfjLand 4
+    out  rdLaunch 2, ceRefit 1, mfjLift 0
+    by power (in/out): hal 1/1  var 1/1  ost 1/1
+  mq_ewd_dronec_g3: in 1, out 1 per galaxy (all powers)
+    in   mfjLand 1
+    out  ceRefit 0, mfjLift 0
+    by power (in/out): hal 0/0  var 0/0  ost 0/0
+  mq_ewd_hide: in 8, out 4 per galaxy (all powers)
+    in   mfjLand 8
+    out  ceRefit 3, rdLaunch 0, mfjLift 0
+    by power (in/out): hal 2/1  var 3/1  ost 2/1
+  mq_ewd_hook: in 7, out 3 per galaxy (all powers)
+    in   mfjLand 7
+    out  ceRefit 3, mfjLift 0, rdLaunch 0
+    by power (in/out): hal 2/1  var 2/1  ost 2/1
+  mq_ewd_jammer: in 8, out 4 per galaxy (all powers)
+    in   mfjLand 8
+    out  ceRefit 4, rdLaunch 0, mfjLift 0
+    by power (in/out): hal 3/1  var 3/1  ost 3/1
+  mq_ewd_land: in 8, out 4 per galaxy (all powers)
+    in   mfjLand 8
+    out  ceRefit 4, ceRefit @depot 0
+    by power (in/out): hal 3/1  var 3/1  ost 3/1
+  mq_ewd_lrack: in 7, out 3 per galaxy (all powers)
+    in   mfjLand 7
+    out  ceRefit 3, mfjLift 0, ceRefit @depot 0
+    by power (in/out): hal 2/1  var 2/1  ost 2/1
+  mq_ewd_scanner: in 9, out 7 per galaxy (all powers)
+    in   mfjLand 9
+    out  ceRefit 4, rdLaunch 3, rdLaunch @depot 0, ceRefit @depot 0, mfjLift 0
+    by power (in/out): hal 3/2  var 3/2  ost 3/2
+  mq_ewd_scanner_g2: in 2, out 1 per galaxy (all powers)
+    in   mfjLand 2
+    out  ceRefit 1, rdLaunch 0, mfjLift 0
+    by power (in/out): hal 1/0  var 1/0  ost 1/0
+  mq_hf_cargo: in 7, out 9 per galaxy (all powers)
+    in   rdSysFit~ 6, spTrCancel 0, raidUnload 0
+    out  mfjLift 6, rdLaunch 2, ceRefit 1, rdLaunch @depot 0, ceRefit @depot 0
+    by power (in/out): hal 0/0  var 7/9  ost 0/0
+  mq_hf_cargo_g2: in 10, out 9 per galaxy (all powers)
+    in   rdSysFit~ 8, rdLaunch 1, spTrCancel 1, rdFlyHome 0
+    out  mfjLift 7, rdLaunch 1, ceRefit 0
+    by power (in/out): hal 0/0  var 10/9  ost 0/0
+  mq_hf_cargo_g3: in 8, out 7 per galaxy (all powers)
+    in   rdSysFit~ 7, rdLaunch 0, spTrCancel 0, rdFlyHome 0
+    out  mfjLift 6, rdLaunch 1, ceRefit 0
+    by power (in/out): hal 0/0  var 8/7  ost 0/0
+  mq_hf_cargo_g4: in 3, out 2 per galaxy (all powers)
+    in   rdSysFit~ 2, rdFlyHome 0, rdLaunch 0, spTrCancel 0
+    out  mfjLift 2, rdLaunch 0, ceRefit 0
+    by power (in/out): hal 0/0  var 3/2  ost 0/0
+  mq_hf_charge: in 18, out 17 per galaxy (all powers)
+    in   rdSysFit~ 17, spTrCancel 1, raidUnload @depot 0
+    out  mfjLift 13, ceRefit 3, rdLaunch 1, pirTick @depot 0
+    by power (in/out): hal 0/0  var 18/17  ost 0/0
+  mq_hf_charge_g2: in 9, out 8 per galaxy (all powers)
+    in   rdSysFit~ 8, rdLaunch 1, spTrCancel 0, rdFlyHome 0, raidUnload @depot 0
+    out  mfjLift 6, ceRefit 1, rdLaunch 1, ceRefit @depot 0
+    by power (in/out): hal 0/0  var 9/8  ost 0/0
+  mq_hf_charge_g3: in 4, out 3 per galaxy (all powers)
+    in   rdSysFit~ 3, rdLaunch 0, spTrCancel 0, rdFlyHome 0
+    out  mfjLift 3, ceRefit 0, rdLaunch 0
+    by power (in/out): hal 0/0  var 4/3  ost 0/0
+  mq_hf_charge_g4: in 1, out 1 per galaxy (all powers)
+    in   rdSysFit~ 1, rdFlyHome 0, spTrCancel 0
+    out  mfjLift 1, rdLaunch 0, ceRefit 0
+    by power (in/out): hal 0/0  var 1/1  ost 0/0
+  mq_hf_dronec: in 8, out 10 per galaxy (all powers)
+    in   rdSysFit~ 7, spTrCancel 1
+    out  mfjLift 6, rdLaunch 2, ceRefit 1, rdLaunch @depot 0, ceRefit @depot 0
+    by power (in/out): hal 0/0  var 8/9  ost 0/0
+  mq_hf_dronec_g2: in 11, out 10 per galaxy (all powers)
+    in   rdSysFit~ 9, rdLaunch 1, spTrCancel 1, rdFlyHome 0, raidUnload @depot 0
+    out  mfjLift 8, rdLaunch 2, ceRefit 1, rdLaunch @depot 0
+    by power (in/out): hal 0/0  var 11/10  ost 0/0
+  mq_hf_dronec_g3: in 9, out 8 per galaxy (all powers)
+    in   rdSysFit~ 8, rdLaunch 1, spTrCancel 0, rdFlyHome 0
+    out  mfjLift 7, rdLaunch 1, ceRefit 0
+    by power (in/out): hal 0/0  var 9/8  ost 0/0
+  mq_hf_dronec_g4: in 3, out 2 per galaxy (all powers)
+    in   rdSysFit~ 2, rdFlyHome 0, spTrCancel 0, rdLaunch 0
+    out  mfjLift 2, rdLaunch 0, ceRefit 0
+    by power (in/out): hal 0/0  var 3/2  ost 0/0
+  mq_hf_land: in 12, out 12 per galaxy (all powers)
+    in   rdSysFit~ 11, spTrCancel 1
+    out  mfjLift 10, ceRefit 2, ceRefit @depot 0
+    by power (in/out): hal 0/0  var 12/12  ost 0/0
+  mq_hf_scanner: in 9, out 11 per galaxy (all powers)
+    in   rdSysFit~ 9, spTrCancel 0
+    out  mfjLift 8, rdLaunch 2, ceRefit 1, ceRefit @depot 0, rdLaunch @depot 0
+    by power (in/out): hal 0/0  var 9/11  ost 0/0
+  mq_hf_scanner_g2: in 8, out 7 per galaxy (all powers)
+    in   rdSysFit~ 7, rdLaunch 1, spTrCancel 0, rdFlyHome 0
+    out  mfjLift 6, rdLaunch 1, ceRefit 0
+    by power (in/out): hal 0/0  var 8/7  ost 0/0
+  mq_hf_scanner_g3: in 3, out 3 per galaxy (all powers)
+    in   rdSysFit~ 3, rdLaunch 0, spTrCancel 0, rdFlyHome 0
+    out  mfjLift 2, rdLaunch 0, ceRefit 0
+    by power (in/out): hal 0/0  var 3/3  ost 0/0
+  mq_hf_scanner_g4: in 1, out 1 per galaxy (all powers)
+    in   rdSysFit~ 0, rdLaunch 0, spTrCancel 0, rdFlyHome 0
+    out  mfjLift 0, ceRefit 0, rdLaunch 0
+    by power (in/out): hal 0/0  var 1/1  ost 0/0
+  mq_mg_gun: in 10, out 11 per galaxy (all powers)
+    in   rdSysFit~ 9, spTrCancel 0, raidUnload @depot 0
+    out  mfjLift 7, rdLaunch 3, ceRefit 1, rdLaunch @depot 0, ceRefit @depot 0
+    by power (in/out): hal 0/0  var 10/11  ost 0/0
+  mq_mg_gun_g2: in 15, out 14 per galaxy (all powers)
+    in   rdSysFit~ 13, spTrCancel 1, rdLaunch 1, rdFlyHome 0, raidUnload @depot 0, raidUnload 0
+    out  mfjLift 11, ceRefit 2, rdLaunch 2, ceRefit @depot 0, rdLaunch @depot 0
+    by power (in/out): hal 0/0  var 15/14  ost 0/0
+  mq_mg_gun_g3: in 11, out 11 per galaxy (all powers)
+    in   rdSysFit~ 10, rdLaunch 0, spTrCancel 0, rdFlyHome 0
+    out  mfjLift 9, rdLaunch 1, ceRefit 1
+    by power (in/out): hal 0/0  var 11/11  ost 0/0
+  mq_mg_gun_g4: in 4, out 4 per galaxy (all powers)
+    in   rdSysFit~ 4, rdLaunch 0, spTrCancel 0, rdFlyHome 0
+    out  mfjLift 3, rdLaunch 0, ceRefit 0
+    by power (in/out): hal 0/0  var 4/4  ost 0/0
+  mq_mg_gun_g5: in 1, out 1 per galaxy (all powers)
+    in   rdSysFit~ 0, rdFlyHome 0, rdLaunch 0, spTrCancel 0
+    out  mfjLift 1
+    by power (in/out): hal 0/0  var 1/1  ost 0/0
+  mq_mg_laser: in 10, out 12 per galaxy (all powers)
+    in   rdSysFit~ 9, spTrCancel 0, raidUnload @depot 0
+    out  mfjLift 8, rdLaunch 2, ceRefit 2, ceRefit @depot 0, rdLaunch @depot 0
+    by power (in/out): hal 0/0  var 10/12  ost 0/0
+  mq_mg_laser_g2: in 13, out 12 per galaxy (all powers)
+    in   rdSysFit~ 11, rdLaunch 1, spTrCancel 1, raidUnload @depot 0, rdFlyHome 0, raidUnload 0
+    out  mfjLift 10, ceRefit 1, rdLaunch 1, ceRefit @depot 0, pirTick @depot 0, rdLaunch @depot 0
+    by power (in/out): hal 0/0  var 13/12  ost 0/0
+  mq_mg_laser_g3: in 6, out 6 per galaxy (all powers)
+    in   rdSysFit~ 6, rdLaunch 0, spTrCancel 0, rdFlyHome 0
+    out  mfjLift 5, ceRefit 1, rdLaunch 0
+    by power (in/out): hal 0/0  var 6/6  ost 0/0
+  mq_mg_laser_g4: in 1, out 1 per galaxy (all powers)
+    in   rdSysFit~ 1, rdLaunch 0, rdFlyHome 0, spTrCancel 0
+    out  mfjLift 1, ceRefit 0, rdLaunch 0
+    by power (in/out): hal 0/0  var 1/1  ost 0/0
+  mq_mg_missile: in 13, out 15 per galaxy (all powers)
+    in   rdSysFit~ 13, spTrCancel 0, raidUnload @depot 0
+    out  mfjLift 10, ceRefit 2, rdLaunch 2, ceRefit @depot 0, rdLaunch @depot 0
+    by power (in/out): hal 0/0  var 13/15  ost 0/0
+  mq_mg_missile_g2: in 11, out 10 per galaxy (all powers)
+    in   rdSysFit~ 10, rdLaunch 1, spTrCancel 0, raidUnload @depot 0
+    out  mfjLift 8, ceRefit 1, rdLaunch 1, mfjLift @depot 0, ceRefit @depot 0
+    by power (in/out): hal 0/0  var 11/10  ost 0/0
+  mq_mg_missile_g3: in 3, out 3 per galaxy (all powers)
+    in   rdSysFit~ 3, rdLaunch 0, rdFlyHome 0, spTrCancel 0
+    out  mfjLift 2, ceRefit 0, rdLaunch 0
+    by power (in/out): hal 0/0  var 3/3  ost 0/0
+  mq_mg_torpedo: in 14, out 14 per galaxy (all powers)
+    in   rdSysFit~ 13, spTrCancel 1, raidUnload @depot 0
+    out  mfjLift 10, ceRefit 3, rdLaunch 1, ceRefit @depot 0, pirTick @depot 0, rdLaunch @depot 0
+    by power (in/out): hal 0/0  var 14/14  ost 0/0
+  mq_mg_torpedo_g2: in 5, out 4 per galaxy (all powers)
+    in   rdSysFit~ 4, rdLaunch 0, spTrCancel 0, rdFlyHome 0, raidUnload @depot 0
+    out  mfjLift 3, ceRefit 1, rdLaunch 0, ceRefit @depot 0
+    by power (in/out): hal 0/0  var 5/4  ost 0/0
+  mq_mg_torpedo_g3: in 1, out 1 per galaxy (all powers)
+    in   rdSysFit~ 1, rdLaunch 0, spTrCancel 0, rdFlyHome 0
+    out  mfjLift 1, rdLaunch 0, ceRefit 0
+    by power (in/out): hal 0/0  var 1/1  ost 0/0
+  mq_mwa_charge: in 7, out 4 per galaxy (all powers)
+    in   mfjLand 7
+    out  ceRefit 3, rdLaunch 1
+    by power (in/out): hal 2/2  var 3/2  ost 2/1
+  mq_mwa_charge_g2: in 1, out 1 per galaxy (all powers)
+    in   mfjLand 1
+    out  ceRefit 0, rdLaunch 0
+    by power (in/out): hal 1/0  var 0/0  ost 0/0
+  mq_mwa_gun: in 8, out 5 per galaxy (all powers)
+    in   mfjLand 8
+    out  ceRefit 3, rdLaunch 2, mfjLift 0
+    by power (in/out): hal 3/2  var 3/2  ost 2/1
+  mq_mwa_gun_g2: in 3, out 2 per galaxy (all powers)
+    in   mfjLand 3
+    out  ceRefit 2, rdLaunch 0
+    by power (in/out): hal 1/1  var 1/1  ost 1/1
+  mq_mwa_laser: in 10, out 7 per galaxy (all powers)
+    in   mfjLand 10
+    out  ceRefit 5, rdLaunch 1, ceRefit @depot 0
+    by power (in/out): hal 4/3  var 3/2  ost 3/2
+  mq_mwa_laser_g2: in 1, out 1 per galaxy (all powers)
+    in   mfjLand 1
+    out  ceRefit 1, rdLaunch 0, mfjLift 0
+    by power (in/out): hal 0/0  var 0/0  ost 0/0
+  mq_mwa_missile: in 9, out 6 per galaxy (all powers)
+    in   mfjLand 9
+    out  ceRefit 5, rdLaunch 1, ceRefit @depot 0, mfjLift 0
+    by power (in/out): hal 3/2  var 3/2  ost 3/2
+  mq_mwa_missile_g2: in 1, out 1 per galaxy (all powers)
+    in   mfjLand 1
+    out  ceRefit 1, rdLaunch 0
+    by power (in/out): hal 0/0  var 0/0  ost 0/0
+  mq_mwa_mlaser: in 8, out 5 per galaxy (all powers)
+    in   mfjLand 8
+    out  ceRefit 4, rdLaunch 1, mfjLift 0
+    by power (in/out): hal 2/2  var 3/2  ost 2/2
+  mq_mwa_mlaser_g2: in 1, out 1 per galaxy (all powers)
+    in   mfjLand 1
+    out  ceRefit 1, rdLaunch 0, mfjLift 0
+    by power (in/out): hal 1/0  var 1/0  ost 0/0
+  mq_mwa_torpedo: in 9, out 6 per galaxy (all powers)
+    in   mfjLand 9
+    out  ceRefit 5, rdLaunch 0, ceRefit @depot 0
+    by power (in/out): hal 3/2  var 3/2  ost 3/2
+  mq_qs_bdev: in 7, out 3 per galaxy (all powers)
+    in   mfjLand 7
+    out  ceRefit 3, rdLaunch 0, mfjLift 0
+    by power (in/out): hal 3/1  var 2/1  ost 3/1
+  mq_qs_cargo: in 7, out 5 per galaxy (all powers)
+    in   mfjLand 7
+    out  rdLaunch 4, ceRefit 2, mfjLift 0, ceRefit @depot 0, rdLaunch @depot 0
+    by power (in/out): hal 2/2  var 2/2  ost 2/2
+  mq_qs_cargo_g2: in 6, out 4 per galaxy (all powers)
+    in   mfjLand 6
+    out  ceRefit 3, rdLaunch 1, mfjLift 0
+    by power (in/out): hal 2/2  var 2/1  ost 2/1
+  mq_qs_cargo_g3: in 1, out 0 per galaxy (all powers)
+    in   mfjLand 1
+    out  ceRefit 0, mfjLift 0
+    by power (in/out): hal 0/0  var 0/0  ost 0/0
+  mq_qs_cscan: in 8, out 3 per galaxy (all powers)
+    in   mfjLand 8
+    out  ceRefit 3, mfjLift 0
+    by power (in/out): hal 3/1  var 2/1  ost 2/1
+  mq_qs_dronec: in 6, out 6 per galaxy (all powers)
+    in   mfjLand 6
+    out  rdLaunch 4, ceRefit 2, rdLaunch @depot 0, mfjLift 0, ceRefit @depot 0
+    by power (in/out): hal 2/2  var 2/2  ost 2/2
+  mq_qs_dronec_g2: in 5, out 3 per galaxy (all powers)
+    in   mfjLand 5
+    out  ceRefit 2, rdLaunch 1, mfjLift 0
+    by power (in/out): hal 2/1  var 2/1  ost 2/1
+  mq_qs_dronec_g3: in 1, out 0 per galaxy (all powers)
+    in   mfjLand 1
+    out  ceRefit 0, mfjLift 0
+    by power (in/out): hal 0/0  var 0/0  ost 0/0
+  mq_qs_hide: in 8, out 4 per galaxy (all powers)
+    in   mfjLand 8
+    out  ceRefit 3, mfjLift 0, rdLaunch 0
+    by power (in/out): hal 3/1  var 3/1  ost 3/1
+  mq_qs_hook: in 8, out 4 per galaxy (all powers)
+    in   mfjLand 8
+    out  ceRefit 3, mfjLift 0
+    by power (in/out): hal 3/1  var 2/1  ost 3/1
+  mq_qs_jammer: in 8, out 3 per galaxy (all powers)
+    in   mfjLand 8
+    out  ceRefit 3, rdLaunch 0, mfjLift 0
+    by power (in/out): hal 3/1  var 3/1  ost 3/1
+  mq_qs_lrack: in 8, out 4 per galaxy (all powers)
+    in   mfjLand 8
+    out  ceRefit 4, mfjLift 0, rdLaunch 0
+    by power (in/out): hal 3/2  var 3/1  ost 3/1
+  mq_qs_scanner: in 9, out 7 per galaxy (all powers)
+    in   mfjLand 9
+    out  ceRefit 4, rdLaunch 3, mfjLift 0
+    by power (in/out): hal 3/2  var 3/2  ost 3/2
+  mq_qs_scanner_g2: in 3, out 2 per galaxy (all powers)
+    in   mfjLand 3
+    out  ceRefit 1, rdLaunch 0, mfjLift 0
+    by power (in/out): hal 1/0  var 1/1  ost 1/1
+  mq_sw_bdev: in 12, out 12 per galaxy (all powers)
+    in   rdSysFit~ 12, spTrCancel 1, raidUnload @depot 0
+    out  mfjLift 10, ceRefit 2, ceRefit @depot 0, rdLaunch 0
+    by power (in/out): hal 0/0  var 0/0  ost 12/12
+  mq_sw_cargo: in 6, out 9 per galaxy (all powers)
+    in   rdSysFit~ 6, spTrCancel 0
+    out  mfjLift 6, rdLaunch 2, ceRefit 1, ceRefit @depot 0, rdLaunch @depot 0
+    by power (in/out): hal 0/0  var 0/0  ost 6/9
+  mq_sw_cargo_g2: in 9, out 9 per galaxy (all powers)
+    in   rdSysFit~ 7, spTrCancel 1, rdLaunch 1, raidUnload @depot 0, rdFlyHome 0
+    out  mfjLift 7, rdLaunch 1, ceRefit 0, ceRefit @depot 0
+    by power (in/out): hal 0/0  var 0/0  ost 9/9
+  mq_sw_cargo_g3: in 7, out 6 per galaxy (all powers)
+    in   rdSysFit~ 6, rdLaunch 1, spTrCancel 0, rdFlyHome 0
+    out  mfjLift 5, rdLaunch 1, ceRefit 0
+    by power (in/out): hal 0/0  var 0/0  ost 7/6
+  mq_sw_cargo_g4: in 3, out 2 per galaxy (all powers)
+    in   rdSysFit~ 2, rdLaunch 0, spTrCancel 0, rdFlyHome 0
+    out  mfjLift 2, rdLaunch 0, ceRefit 0
+    by power (in/out): hal 0/0  var 0/0  ost 3/2
+  mq_sw_dronec: in 6, out 7 per galaxy (all powers)
+    in   rdSysFit~ 5, spTrCancel 1
+    out  mfjLift 5, rdLaunch 1, ceRefit 1, rdLaunch @depot 0, pirTick @depot 0
+    by power (in/out): hal 0/0  var 0/0  ost 6/7
+  mq_sw_dronec_g2: in 12, out 12 per galaxy (all powers)
+    in   rdSysFit~ 10, rdLaunch 1, spTrCancel 1, rdFlyHome 0, raidUnload @depot 0, raidUnload 0
+    out  mfjLift 9, rdLaunch 1, ceRefit 1, pirTick @depot 0, ceRefit @depot 0
+    by power (in/out): hal 0/0  var 0/0  ost 12/12
+  mq_sw_dronec_g3: in 11, out 10 per galaxy (all powers)
+    in   rdSysFit~ 9, spTrCancel 1, rdLaunch 1, rdFlyHome 0
+    out  mfjLift 9, rdLaunch 1, ceRefit 0
+    by power (in/out): hal 0/0  var 0/0  ost 11/10
+  mq_sw_dronec_g4: in 3, out 3 per galaxy (all powers)
+    in   rdSysFit~ 3, rdLaunch 0, rdFlyHome 0, spTrCancel 0
+    out  mfjLift 3, ceRefit 0, rdLaunch 0
+    by power (in/out): hal 0/0  var 0/0  ost 3/3
+  mq_sw_land: in 11, out 11 per galaxy (all powers)
+    in   rdSysFit~ 10, spTrCancel 1, raidUnload 0, raidUnload @depot 0
+    out  mfjLift 10, ceRefit 1, ceRefit @depot 0
+    by power (in/out): hal 0/0  var 0/0  ost 11/11
+  mq_sw_lrack: in 13, out 12 per galaxy (all powers)
+    in   rdSysFit~ 12, spTrCancel 1, raidUnload @depot 0
+    out  mfjLift 10, ceRefit 1, ceRefit @depot 0, pirTick @depot 0
+    by power (in/out): hal 0/0  var 0/0  ost 13/12
+  mq_sw_mlaser: in 16, out 14 per galaxy (all powers)
+    in   rdSysFit~ 15, spTrCancel 1, raidUnload @depot 0
+    out  mfjLift 11, ceRefit 2, rdLaunch 1, ceRefit @depot 0
+    by power (in/out): hal 0/0  var 0/0  ost 16/14
+  mq_sw_mlaser_g2: in 8, out 7 per galaxy (all powers)
+    in   rdSysFit~ 7, spTrCancel 1, rdLaunch 0, rdFlyHome 0
+    out  mfjLift 6, ceRefit 1, rdLaunch 0
+    by power (in/out): hal 0/0  var 0/0  ost 8/7
+  mq_sw_mlaser_g3: in 4, out 3 per galaxy (all powers)
+    in   rdSysFit~ 3, rdLaunch 0, spTrCancel 0, rdFlyHome 0
+    out  mfjLift 3, ceRefit 0, rdLaunch 0
+    by power (in/out): hal 0/0  var 0/0  ost 4/3
+  mq_sw_mlaser_g4: in 1, out 1 per galaxy (all powers)
+    in   rdSysFit~ 1, rdLaunch 0, rdFlyHome 0, spTrCancel 0
+    out  mfjLift 0, ceRefit 0, rdLaunch 0
+    by power (in/out): hal 0/0  var 0/0  ost 1/1
+  mq_sw_scanner: in 12, out 13 per galaxy (all powers)
+    in   rdSysFit~ 12, spTrCancel 1, raidUnload @depot 0
+    out  mfjLift 9, ceRefit 2, rdLaunch 1, ceRefit @depot 0, rdLaunch @depot 0
+    by power (in/out): hal 0/0  var 0/0  ost 12/13
+  mq_sw_scanner_g2: in 5, out 4 per galaxy (all powers)
+    in   rdSysFit~ 4, rdLaunch 0, spTrCancel 0, raidUnload @depot 0, rdFlyHome 0
+    out  mfjLift 3, ceRefit 1, rdLaunch 0, ceRefit @depot 0
+    by power (in/out): hal 0/0  var 0/0  ost 5/4
+  mq_sw_scanner_g3: in 1, out 1 per galaxy (all powers)
+    in   rdSysFit~ 1, rdLaunch 0, spTrCancel 0
+    out  mfjLift 1, ceRefit 0, rdLaunch 0
+    by power (in/out): hal 0/0  var 0/0  ost 1/1
+  mq_sw_scanner_g4: in 1, out 1 per galaxy (all powers)
+    in   rdSysFit~ 1, spTrCancel 0, rdLaunch 0, rdFlyHome 0
+    out  mfjLift 0, ceRefit 0, rdLaunch 0
+    by power (in/out): hal 0/0  var 0/0  ost 1/1
+  mq_tcy_cargo: in 7, out 10 per galaxy (all powers)
+    in   rdSysFit~ 7, spTrCancel 0
+    out  mfjLift 7, rdLaunch 2, ceRefit 1, ceRefit @depot 0, rdLaunch @depot 0
+    by power (in/out): hal 7/10  var 0/0  ost 0/0
+  mq_tcy_cargo_g2: in 12, out 11 per galaxy (all powers)
+    in   rdSysFit~ 10, rdLaunch 1, spTrCancel 0, rdFlyHome 0, raidUnload @depot 0
+    out  mfjLift 8, ceRefit 2, rdLaunch 1
+    by power (in/out): hal 12/11  var 0/0  ost 0/0
+  mq_tcy_cargo_g3: in 8, out 8 per galaxy (all powers)
+    in   rdSysFit~ 7, rdLaunch 1, spTrCancel 0, rdFlyHome 0
+    out  mfjLift 6, rdLaunch 1, ceRefit 1
+    by power (in/out): hal 8/8  var 0/0  ost 0/0
+  mq_tcy_cargo_g4: in 3, out 2 per galaxy (all powers)
+    in   rdSysFit~ 3, rdLaunch 0, rdFlyHome 0
+    out  mfjLift 2, rdLaunch 0, ceRefit 0
+    by power (in/out): hal 3/2  var 0/0  ost 0/0
+  mq_tcy_cargo_g5: in 1, out 1 per galaxy (all powers)
+    in   rdSysFit~ 1, rdFlyHome 0, spTrCancel 0, rdLaunch 0
+    out  mfjLift 1
+    by power (in/out): hal 1/1  var 0/0  ost 0/0
+  mq_tcy_dronec: in 8, out 10 per galaxy (all powers)
+    in   rdSysFit~ 8, spTrCancel 0, raidUnload @depot 0
+    out  mfjLift 7, rdLaunch 2, ceRefit 1, ceRefit @depot 0, rdLaunch @depot 0
+    by power (in/out): hal 8/10  var 0/0  ost 0/0
+  mq_tcy_dronec_g2: in 15, out 14 per galaxy (all powers)
+    in   rdSysFit~ 13, spTrCancel 1, rdLaunch 1, raidUnload @depot 0
+    out  mfjLift 12, ceRefit 1, rdLaunch 1, ceRefit @depot 0, pirTick @depot 0, rdLaunch @depot 0
+    by power (in/out): hal 15/14  var 0/0  ost 0/0
+  mq_tcy_dronec_g3: in 6, out 6 per galaxy (all powers)
+    in   rdSysFit~ 6, rdLaunch 0, spTrCancel 0, rdFlyHome 0
+    out  mfjLift 5, rdLaunch 1, ceRefit 0
+    by power (in/out): hal 6/6  var 0/0  ost 0/0
+  mq_tcy_dronec_g4: in 2, out 2 per galaxy (all powers)
+    in   rdSysFit~ 2, rdLaunch 0, rdFlyHome 0, spTrCancel 0
+    out  mfjLift 2, rdLaunch 0, ceRefit 0
+    by power (in/out): hal 2/2  var 0/0  ost 0/0
+  mq_tcy_land: in 12, out 12 per galaxy (all powers)
+    in   rdSysFit~ 11, spTrCancel 1, raidUnload @depot 0
+    out  mfjLift 10, ceRefit 2, ceRefit @depot 0
+    by power (in/out): hal 12/12  var 0/0  ost 0/0
+  mq_tcy_scanner: in 11, out 12 per galaxy (all powers)
+    in   rdSysFit~ 10, spTrCancel 1
+    out  mfjLift 9, rdLaunch 2, ceRefit 2, ceRefit @depot 0, rdLaunch @depot 0, pirTick @depot 0
+    by power (in/out): hal 11/12  var 0/0  ost 0/0
+  mq_tcy_scanner_g2: in 8, out 7 per galaxy (all powers)
+    in   rdSysFit~ 7, rdLaunch 1, spTrCancel 0, rdFlyHome 0, raidUnload @depot 0
+    out  mfjLift 5, ceRefit 1, rdLaunch 0, rdLaunch @depot 0
+    by power (in/out): hal 8/7  var 0/0  ost 0/0
+  mq_tcy_scanner_g3: in 2, out 2 per galaxy (all powers)
+    in   rdSysFit~ 2, rdLaunch 0, spTrCancel 0, rdFlyHome 0
+    out  mfjLift 2, ceRefit 0, rdLaunch 0
+    by power (in/out): hal 2/2  var 0/0  ost 0/0
+  mq_wf_charge: in 5, out 3 per galaxy (all powers)
+    in   mfjLand 5
+    out  ceRefit 2, rdLaunch 2, mfjLift 0
+    by power (in/out): hal 2/1  var 2/1  ost 2/1
+  mq_wf_charge_g2: in 3, out 3 per galaxy (all powers)
+    in   mfjLand 3
+    out  ceRefit 2, rdLaunch 1, mfjLift 0
+    by power (in/out): hal 1/1  var 1/1  ost 1/1
+  mq_wf_charge_g3: in 1, out 1 per galaxy (all powers)
+    in   mfjLand 1
+    out  ceRefit 1, rdLaunch 0
+    by power (in/out): hal 0/0  var 0/0  ost 0/0
+  mq_wf_gun: in 8, out 7 per galaxy (all powers)
+    in   mfjLand 8
+    out  ceRefit 4, rdLaunch 3, ceRefit @depot 0
+    by power (in/out): hal 2/2  var 3/2  ost 2/2
+  mq_wf_gun_g2: in 3, out 2 per galaxy (all powers)
+    in   mfjLand 3
+    out  ceRefit 1, rdLaunch 1
+    by power (in/out): hal 1/1  var 1/1  ost 1/1
+  mq_wf_gun_g3: in 1, out 1 per galaxy (all powers)
+    in   mfjLand 1
+    out  ceRefit 0, rdLaunch 0, mfjLift 0
+    by power (in/out): hal 0/0  var 0/0  ost 0/0
+  mq_wf_laser: in 9, out 8 per galaxy (all powers)
+    in   mfjLand 9
+    out  ceRefit 5, rdLaunch 3, mfjLift 0
+    by power (in/out): hal 3/3  var 3/2  ost 3/2
+  mq_wf_laser_g2: in 3, out 2 per galaxy (all powers)
+    in   mfjLand 3
+    out  ceRefit 2, rdLaunch 0, mfjLift 0
+    by power (in/out): hal 1/1  var 1/1  ost 1/1
+  mq_wf_missile: in 10, out 7 per galaxy (all powers)
+    in   mfjLand 10
+    out  ceRefit 5, rdLaunch 1, mfjLift 0, ceRefit @depot 0, rdLaunch @depot 0
+    by power (in/out): hal 3/2  var 4/2  ost 3/2
+  mq_wf_missile_g2: in 3, out 2 per galaxy (all powers)
+    in   mfjLand 3
+    out  ceRefit 2, rdLaunch 0
+    by power (in/out): hal 1/1  var 1/1  ost 1/1
+  mq_wf_mlaser: in 9, out 6 per galaxy (all powers)
+    in   mfjLand 9
+    out  ceRefit 5, rdLaunch 1, mfjLift 0
+    by power (in/out): hal 3/2  var 4/2  ost 3/2
+  mq_wf_mlaser_g2: in 2, out 1 per galaxy (all powers)
+    in   mfjLand 2
+    out  ceRefit 1, rdLaunch 0
+    by power (in/out): hal 0/0  var 1/0  ost 1/0
+  mq_wf_torpedo: in 12, out 7 per galaxy (all powers)
+    in   mfjLand 12
+    out  ceRefit 7, rdLaunch 0, mfjLift 0, ceRefit @depot 0
+    by power (in/out): hal 4/2  var 4/3  ost 4/2
+  optic: in 349, out 250 per galaxy (all powers)
+    in   cmpCraft 297, haulArrive 44, rdCraftFor 5, rdLaunch 2, raidUnload @depot 1, mfjLand 0, spTrCancel 0, raidUnload 0
+    out  rdSysFit~ 116, unbPlunder 80, resolveSiege 42, mfjLift 5, rdUnstick 3, rdLaunch 2, rdTick 1, pirTick @depot 0
+    by power (in/out): hal 83/46  var 139/108  ost 127/96
+  pcell: in 80, out 74 per galaxy (all powers)
+    in   craftAbstract 57, haulArrive 21, spTrCancel 2, raidUnload @depot 0
+    out  unbPlunder 42, prBurn 16, coAiLogistics 13, resolveSiege 3, pirTick @depot 0
+    by power (in/out): hal 27/25  var 27/23  ost 27/26
+  plate: in 58475, out 56901 per galaxy (all powers)
+    in   craftDown 32392, raidUnload 12832, haulArrive @depot 4650, factionIndustry @fleet 1395, haulArrive 1172, campResBack 882, spTrCancel 756, indSell @depot 739, indArrive @depot 668, resFundF @project 568
+    out  craftAbstract 9307, planOffensive 5123, depotAsk 3913, dispatchResponse 3498, tradersTick 3062, prAiLogistics 2947, rdSysFit~ 2880, threatTick 2519, planBuild 2084, devBuild @depot 1718
+    by power (in/out): hal 20209/19517  var 20265/19771  ost 18001/17614
+  pt_bdev: in 1, out 0 per galaxy (all powers)
+    in   haulArrive @depot 1, spTrCancel 1, stdBuild @depot 0, haulArrive 0
+    out  pirTick @depot 0
+    by power (in/out): hal 0/0  var 1/0  ost 1/0
+  pt_cargo: in 1, out 0 per galaxy (all powers)
+    in   stdBuild @depot 1, haulArrive @depot 0, spTrCancel 0
+    out  pirTick @depot 0
+    by power (in/out): hal 0/0  var 1/0  ost 0/0
+  pt_charge: in 2, out 0 per galaxy (all powers)
+    in   stdBuild @depot 1, haulArrive @depot 0, spTrCancel 0, haulArrive 0
+    out  pirTick @depot 0
+    by power (in/out): hal 1/0  var 1/0  ost 1/0
+  pt_cscan: in 1, out 0 per galaxy (all powers)
+    in   haulArrive @depot 1, spTrCancel 1, stdBuild @depot 0, haulArrive 0
+    out  pirTick @depot 0
+    by power (in/out): hal 0/0  var 0/0  ost 1/0
+  pt_dronec: in 2, out 0 per galaxy (all powers)
+    in   haulArrive @depot 1, spTrCancel 0, stdBuild @depot 0, haulArrive 0
+    out  pirTick @depot 0
+    by power (in/out): hal 1/0  var 1/0  ost 1/0
+  pt_gun: in 3, out 1 per galaxy (all powers)
+    in   stdBuild @depot 2, haulArrive @depot 0, haulArrive 0, spTrCancel 0
+    out  pirTick @depot 1
+    by power (in/out): hal 1/0  var 1/0  ost 1/0
+  pt_hide: in 1, out 0 per galaxy (all powers)
+    in   stdBuild @depot 1, spTrCancel 0, haulArrive @depot 0
+    out  pirTick @depot 0
+    by power (in/out): hal 0/0  var 1/0  ost 0/0
+  pt_hook: in 1, out 0 per galaxy (all powers)
+    in   stdBuild @depot 1, haulArrive @depot 0, spTrCancel 0
+    out  pirTick @depot 0
+    by power (in/out): hal 0/0  var 0/0  ost 0/0
+  pt_jammer: in 2, out 0 per galaxy (all powers)
+    in   haulArrive @depot 1, stdBuild @depot 0, spTrCancel 0, haulArrive 0
+    out  pirTick @depot 0
+    by power (in/out): hal 1/0  var 0/0  ost 1/0
+  pt_land: in 2, out 0 per galaxy (all powers)
+    in   stdBuild @depot 2, haulArrive @depot 0, spTrCancel 0, haulArrive 0
+    out  pirTick @depot 0
+    by power (in/out): hal 1/0  var 1/0  ost 1/0
+  pt_laser: in 2, out 0 per galaxy (all powers)
+    in   stdBuild @depot 2, haulArrive @depot 0, spTrCancel 0, haulArrive 0
+    out  pirTick @depot 0
+    by power (in/out): hal 1/0  var 1/0  ost 1/0
+  pt_lrack: in 1, out 0 per galaxy (all powers)
+    in   stdBuild @depot 1, haulArrive @depot 0, spTrCancel 0, haulArrive 0
+    out  pirTick @depot 0
+    by power (in/out): hal 0/0  var 0/0  ost 0/0
+  pt_mlaser: in 2, out 0 per galaxy (all powers)
+    in   stdBuild @depot 1, haulArrive @depot 1, spTrCancel 0
+    out  pirTick @depot 0
+    by power (in/out): hal 1/0  var 1/0  ost 1/0
+  pt_msl: in 2, out 0 per galaxy (all powers)
+    in   stdBuild @depot 2, haulArrive @depot 0, spTrCancel 0, haulArrive 0
+    out  pirTick @depot 0
+    by power (in/out): hal 1/0  var 1/0  ost 1/0
+  pt_scan: in 2, out 0 per galaxy (all powers)
+    in   stdBuild @depot 1, haulArrive @depot 1, spTrCancel 0, haulArrive 0
+    out  pirTick @depot 0
+    by power (in/out): hal 1/0  var 1/0  ost 1/0
+  pt_smask: in 1, out 0 per galaxy (all powers)
+    in   spTrCancel 1, haulArrive @depot 0, haulArrive 0, stdBuild @depot 0
+    out  pirTick @depot 0
+    by power (in/out): hal 0/0  var 0/0  ost 0/0
+  pt_torp: in 2, out 0 per galaxy (all powers)
+    in   stdBuild @depot 1, haulArrive @depot 0, spTrCancel 0, haulArrive 0
+    out  pirTick @depot 0
+    by power (in/out): hal 1/0  var 1/0  ost 1/0
+  rigkit: in 9, out 12 per galaxy (all powers)
+    in   craftAbstract 9, spTrCancel 0
+    out  prAiTick 7, gjAiTakeOver 5
+    by power (in/out): hal 3/3  var 3/4  ost 4/5
+  seal: in 109, out 78 per galaxy (all powers)
+    in   traderArrive 88, resFundF @project 21, raidUnload @depot 0, resRefund 0
+    out  resFundF 78
+    by power (in/out): hal 36/25  var 38/27  ost 35/26
+  swarm: in 34, out 23 per galaxy (all powers)
+    in   craftAbstract 34
+    out  scoutsTick 23
+    by power (in/out): hal 10/7  var 12/8  ost 12/8
+  sy_ad_power: in 53, out 43 per galaxy (all powers)
+    in   rdSysFit~ 33, mfjLand @depot 16, spTrCancel 2, mfjLand 1, haulArrive 0, raidUnload @depot 0
+    out  mfjLift 31, ceRefit @depot 8, ceRefit 3, pirTick @depot 1, rdLaunch @depot 0, rdLaunch 0, raidGrab @depot 0
+    by power (in/out): hal 0/1  var 1/1  ost 51/41
+  sy_ad_power_g2: in 2, out 2 per galaxy (all powers)
+    in   rdSysFit~ 1, mfjLand @depot 0, spTrCancel 0, rdLaunch 0, spTrCancel @depot 0
+    out  mfjLift 1, ceRefit 0, ceRefit @depot 0, pirTick @depot 0, rdLaunch @depot 0, mfjLift @depot 0, rdLaunch 0
+    by power (in/out): hal 0/0  var 0/0  ost 2/2
+  sy_ad_power_g3: in 1, out 1 per galaxy (all powers)
+    in   rdSysFit~ 0, mfjLand @depot 0, rdLaunch 0
+    out  mfjLift 0, rdLaunch @depot 0, ceRefit @depot 0, rdLaunch 0, ceRefit 0
+    by power (in/out): hal 0/0  var 0/0  ost 1/1
+  sy_ad_shield: in 45, out 38 per galaxy (all powers)
+    in   rdSysFit~ 28, mfjLand @depot 14, spTrCancel 3, mfjLand 1
+    out  mfjLift 28, ceRefit @depot 5, ceRefit 2, rdLaunch @depot 1, rdLaunch 1, pirTick @depot 1
+    by power (in/out): hal 0/1  var 0/1  ost 44/36
+  sy_ad_shield_g2: in 6, out 5 per galaxy (all powers)
+    in   rdSysFit~ 4, mfjLand @depot 2, rdLaunch 0, spTrCancel 0, mfjLand 0, rdFlyHome 0
+    out  mfjLift 4, ceRefit @depot 1, rdLaunch 0, ceRefit 0, rdLaunch @depot 0, pirTick @depot 0
+    by power (in/out): hal 0/0  var 0/0  ost 6/5
+  sy_ad_shield_g3: in 2, out 2 per galaxy (all powers)
+    in   rdSysFit~ 1, mfjLand @depot 0, rdLaunch 0, rdFlyHome 0, spTrCancel 0
+    out  mfjLift 1, ceRefit 0, ceRefit @depot 0, rdLaunch 0, rdLaunch @depot 0
+    by power (in/out): hal 0/0  var 0/0  ost 2/2
+  sy_bl_shield: in 62, out 53 per galaxy (all powers)
+    in   rdSysFit~ 38, mfjLand @depot 21, spTrCancel 2, mfjLand 1, raidUnload @depot 0
+    out  mfjLift 36, ceRefit @depot 11, ceRefit 4, rdLaunch @depot 1, pirTick @depot 1, rdLaunch 0
+    by power (in/out): hal 61/50  var 0/2  ost 1/1
+  sy_bl_shield_g2: in 4, out 3 per galaxy (all powers)
+    in   rdSysFit~ 2, mfjLand @depot 1, rdLaunch 0, spTrCancel 0, mfjLand 0
+    out  mfjLift 2, ceRefit @depot 0, ceRefit 0, rdLaunch @depot 0, rdLaunch 0, pirTick @depot 0, mfjLift @depot 0
+    by power (in/out): hal 4/3  var 0/0  ost 0/0
+  sy_bl_shield_g3: in 1, out 1 per galaxy (all powers)
+    in   rdSysFit~ 1, mfjLand @depot 0, rdLaunch 0, rdFlyHome 0
+    out  mfjLift 1, ceRefit @depot 0, ceRefit 0
+    by power (in/out): hal 1/1  var 0/0  ost 0/0
+  sy_cp_cargo: in 4, out 2 per galaxy (all powers)
+    in   mfjLand 4
+    out  ceRefit 2, ceRefit @depot 0
+    by power (in/out): hal 1/1  var 1/1  ost 1/1
+  sy_cp_drill: in 3, out 2 per galaxy (all powers)
+    in   mfjLand 3
+    out  ceRefit 2, ceRefit @depot 0, mfjLift 0
+    by power (in/out): hal 1/1  var 1/1  ost 1/1
+  sy_cr_engine: in 8, out 5 per galaxy (all powers)
+    in   mfjLand 8
+    out  ceRefit 5, mfjLift 0, rdLaunch 0, rdLaunch @depot 0, pirTick @depot 0, ceRefit @depot 0
+    by power (in/out): hal 3/2  var 2/1  ost 2/1
+  sy_cr_shield: in 9, out 5 per galaxy (all powers)
+    in   mfjLand 9
+    out  ceRefit 5, rdLaunch 0, ceRefit @depot 0, mfjLift 0
+    by power (in/out): hal 3/2  var 3/1  ost 3/1
+  sy_cr_shield_g2: in 1, out 0 per galaxy (all powers)
+    in   mfjLand 1
+    out  ceRefit 0, rdLaunch 0, mfjLift 0
+    by power (in/out): hal 0/0  var 0/0  ost 0/0
+  sy_ewd_engine: in 7, out 4 per galaxy (all powers)
+    in   mfjLand 7
+    out  ceRefit 3, rdLaunch 0, mfjLift 0, ceRefit @depot 0
+    by power (in/out): hal 3/2  var 2/1  ost 2/1
+  sy_ewd_power: in 5, out 3 per galaxy (all powers)
+    in   mfjLand 5
+    out  ceRefit 2, mfjLift 0, rdLaunch 0, ceRefit @depot 0
+    by power (in/out): hal 2/1  var 1/1  ost 2/1
+  sy_hf_armor: in 33, out 28 per galaxy (all powers)
+    in   rdSysFit~ 23, mfjLand @depot 8, spTrCancel 1, mfjLand 1, raidUnload @depot 0
+    out  mfjLift 21, ceRefit @depot 4, ceRefit 2, rdLaunch 1, rdLaunch @depot 0, pirTick @depot 0, mfjLift @depot 0
+    by power (in/out): hal 0/1  var 32/27  ost 0/1
+  sy_hf_armor_g2: in 5, out 5 per galaxy (all powers)
+    in   rdSysFit~ 4, mfjLand @depot 1, rdLaunch 0, spTrCancel 0, raidUnload @depot 0, rdFlyHome 0
+    out  mfjLift 3, ceRefit 0, ceRefit @depot 0, rdLaunch @depot 0, rdLaunch 0, pirTick @depot 0
+    by power (in/out): hal 0/0  var 5/5  ost 0/0
+  sy_hf_armor_g3: in 1, out 1 per galaxy (all powers)
+    in   rdSysFit~ 1, mfjLand @depot 0, rdFlyHome 0, spTrCancel 0, rdLaunch 0
+    out  mfjLift 1, rdLaunch @depot 0, ceRefit 0, rdLaunch 0, ceRefit @depot 0
+    by power (in/out): hal 0/0  var 1/1  ost 0/0
+  sy_hf_cargo: in 37, out 30 per galaxy (all powers)
+    in   rdSysFit~ 25, mfjLand @depot 10, spTrCancel 1, mfjLand 1, raidUnload @depot 0
+    out  mfjLift 23, ceRefit @depot 5, ceRefit 2, pirTick @depot 0, rdLaunch 0, mfjLift @depot 0, rdLaunch @depot 0
+    by power (in/out): hal 0/1  var 36/28  ost 0/1
+  sy_hf_cargo_g2: in 1, out 1 per galaxy (all powers)
+    in   rdSysFit~ 0, rdLaunch 0
+    out  mfjLift 0, rdLaunch 0, ceRefit 0
+    by power (in/out): hal 0/0  var 1/1  ost 0/0
+  sy_hf_cargo_g3: in 1, out 0 per galaxy (all powers)
+    in   rdSysFit~ 1, rdLaunch 0, mfjLand @depot 0, spTrCancel 0
+    out  mfjLift 0, ceRefit 0
+    by power (in/out): hal 0/0  var 1/0  ost 0/0
+  sy_hf_drill: in 35, out 29 per galaxy (all powers)
+    in   rdSysFit~ 24, mfjLand @depot 9, spTrCancel 1, mfjLand 1, raidUnload @depot 0
+    out  mfjLift 22, ceRefit @depot 5, ceRefit 2, pirTick @depot 0, rdLaunch 0
+    by power (in/out): hal 0/1  var 35/28  ost 0/1
+  sy_hf_drill_g2: in 1, out 1 per galaxy (all powers)
+    in   rdSysFit~ 1, mfjLand @depot 0, rdLaunch 0, rdFlyHome 0
+    out  mfjLift 1, rdLaunch 0, ceRefit 0, rdLaunch @depot 0
+    by power (in/out): hal 0/0  var 1/1  ost 0/0
+  sy_hf_drill_g3: in 1, out 1 per galaxy (all powers)
+    in   rdSysFit~ 1, mfjLand @depot 0, rdLaunch 0, spTrCancel 0
+    out  mfjLift 1, ceRefit 0, ceRefit @depot 0, rdLaunch 0, pirTick @depot 0
+    by power (in/out): hal 0/0  var 1/1  ost 0/0
+  sy_mg_weapon: in 50, out 40 per galaxy (all powers)
+    in   rdSysFit~ 32, mfjLand @depot 15, spTrCancel 1, mfjLand 1, raidUnload @depot 0
+    out  mfjLift 29, ceRefit @depot 7, ceRefit 3, rdLaunch @depot 0, rdLaunch 0, pirTick @depot 0
+    by power (in/out): hal 1/1  var 49/38  ost 1/1
+  sy_mg_weapon_g2: in 4, out 4 per galaxy (all powers)
+    in   rdSysFit~ 3, mfjLand @depot 1, rdLaunch 0, spTrCancel 0, mfjLand 0
+    out  mfjLift 3, ceRefit @depot 1, ceRefit 0, pirTick @depot 0, rdLaunch 0
+    by power (in/out): hal 0/0  var 4/3  ost 0/0
+  sy_mwa_payload_g2: in 5, out 4 per galaxy (all powers)
+    in   mfjLand 5
+    out  ceRefit 2, rdLaunch 2, mfjLift 0, ceRefit @depot 0
+    by power (in/out): hal 2/2  var 2/1  ost 1/1
+  sy_mwa_payload_g3: in 1, out 0 per galaxy (all powers)
+    in   mfjLand 1
+    out  ceRefit 0, mfjLift 0
+    by power (in/out): hal 0/0  var 0/0  ost 0/0
+  sy_qs_armor: in 5, out 3 per galaxy (all powers)
+    in   mfjLand 5
+    out  ceRefit 3, mfjLift 0, rdLaunch 0, ceRefit @depot 0
+    by power (in/out): hal 2/1  var 2/1  ost 1/1
+  sy_qs_armor_g2: in 1, out 0 per galaxy (all powers)
+    in   mfjLand 1
+    out  ceRefit 0, rdLaunch 0
+    by power (in/out): hal 0/0  var 0/0  ost 0/0
+  sy_qs_cargo: in 4, out 2 per galaxy (all powers)
+    in   mfjLand 4
+    out  ceRefit 2, mfjLift 0, rdLaunch 0, ceRefit @depot 0
+    by power (in/out): hal 2/1  var 1/1  ost 1/1
+  sy_sw_power: in 35, out 29 per galaxy (all powers)
+    in   rdSysFit~ 24, mfjLand @depot 9, spTrCancel 1, mfjLand 0, raidUnload @depot 0
+    out  mfjLift 21, ceRefit @depot 4, ceRefit 3, pirTick @depot 0, rdLaunch 0, rdLaunch @depot 0
+    by power (in/out): hal 0/0  var 0/1  ost 35/28
+  sy_sw_power_g2: in 4, out 3 per galaxy (all powers)
+    in   rdSysFit~ 2, mfjLand @depot 1, spTrCancel 0, rdLaunch 0, mfjLand 0
+    out  mfjLift 2, ceRefit @depot 0, ceRefit 0, rdLaunch 0
+    by power (in/out): hal 0/0  var 0/0  ost 4/3
+  sy_sw_weapon: in 34, out 29 per galaxy (all powers)
+    in   rdSysFit~ 23, mfjLand @depot 9, spTrCancel 2, mfjLand 0, raidUnload @depot 0
+    out  mfjLift 21, ceRefit @depot 4, ceRefit 3, rdLaunch 0, pirTick @depot 0, rdLaunch @depot 0
+    by power (in/out): hal 0/1  var 0/1  ost 33/27
+  sy_sw_weapon_g2: in 4, out 3 per galaxy (all powers)
+    in   rdSysFit~ 3, mfjLand @depot 1, rdLaunch 0, spTrCancel 0, mfjLand 0, raidUnload @depot 0
+    out  mfjLift 2, ceRefit @depot 0, ceRefit 0, rdLaunch 0, rdLaunch @depot 0
+    by power (in/out): hal 0/0  var 0/0  ost 4/3
+  sy_sw_weapon_g3: in 1, out 1 per galaxy (all powers)
+    in   rdSysFit~ 1, rdLaunch 0, mfjLand @depot 0, spTrCancel 0
+    out  mfjLift 1, rdLaunch 0, rdLaunch @depot 0, ceRefit 0
+    by power (in/out): hal 0/0  var 0/0  ost 1/1
+  sy_sw_weapon_g4: in 1, out 0 per galaxy (all powers)
+    in   rdSysFit~ 0, rdLaunch 0, spTrCancel 0, mfjLand @depot 0
+    out  mfjLift 0, ceRefit 0
+    by power (in/out): hal 0/0  var 0/0  ost 1/0
+  sy_tcy_armor: in 45, out 37 per galaxy (all powers)
+    in   rdSysFit~ 29, mfjLand @depot 14, spTrCancel 1, mfjLand 1, raidUnload @depot 0, raidUnload 0
+    out  mfjLift 27, ceRefit @depot 6, ceRefit 2, pirTick @depot 1, rdLaunch 0, rdLaunch @depot 0, mfjLift @depot 0
+    by power (in/out): hal 44/35  var 0/1  ost 0/1
+  sy_tcy_armor_g2: in 2, out 2 per galaxy (all powers)
+    in   rdSysFit~ 2, mfjLand @depot 0, rdLaunch 0, mfjLand 0, spTrCancel 0
+    out  mfjLift 1, rdLaunch @depot 0, ceRefit 0, ceRefit @depot 0, rdLaunch 0, pirTick @depot 0
+    by power (in/out): hal 2/2  var 0/0  ost 0/0
+  sy_tcy_armor_g3: in 1, out 1 per galaxy (all powers)
+    in   rdSysFit~ 0, mfjLand @depot 0, rdFlyHome 0, rdLaunch 0
+    out  mfjLift 0, ceRefit 0, ceRefit @depot 0, rdLaunch 0, rdLaunch @depot 0
+    by power (in/out): hal 1/1  var 0/0  ost 0/0
+  sy_tcy_engine: in 52, out 43 per galaxy (all powers)
+    in   rdSysFit~ 34, mfjLand @depot 16, spTrCancel 1, mfjLand 1, raidUnload @depot 0
+    out  mfjLift 30, ceRefit @depot 7, ceRefit 4, pirTick @depot 1, rdLaunch 0, rdLaunch @depot 0, mfjLift @depot 0
+    by power (in/out): hal 51/41  var 0/1  ost 0/1
+  sy_tcy_engine_g2: in 1, out 1 per galaxy (all powers)
+    in   rdSysFit~ 1, mfjLand @depot 0, rdLaunch 0, spTrCancel 0
+    out  mfjLift 0, ceRefit 0, rdLaunch @depot 0, ceRefit @depot 0
+    by power (in/out): hal 1/1  var 0/0  ost 0/0
+  sy_wf_payload_g2: in 4, out 4 per galaxy (all powers)
+    in   mfjLand 4
+    out  rdLaunch 2, ceRefit 2, mfjLift 0, ceRefit @depot 0
+    by power (in/out): hal 1/1  var 2/2  ost 2/1
+  sy_wf_payload_g3: in 2, out 1 per galaxy (all powers)
+    in   mfjLand 2
+    out  ceRefit 1, rdLaunch 0, mfjLift 0
+    by power (in/out): hal 1/0  var 1/0  ost 1/0
+  sy_wf_weapon: in 7, out 3 per galaxy (all powers)
+    in   mfjLand 7
+    out  ceRefit 3, rdLaunch 0, mfjLift 0, ceRefit @depot 0
+    by power (in/out): hal 2/1  var 2/1  ost 2/1
+  sy_wf_weapon_g2: in 1, out 0 per galaxy (all powers)
+    in   mfjLand 1
+    out  ceRefit 0, mfjLift 0, rdLaunch 0
+    by power (in/out): hal 0/0  var 0/0  ost 0/0
+  torpedo: in 5174, out 5041 per galaxy (all powers)
+    in   raidUnload 2255, craftAbstract 1731, factionIndustry @fleet 760, threatTick 129, campResBack 109, haulArrive 69, ogTick @fleet 67, dispatchResponse 48, sortieHome 2, prwHome 2
+    out  planOffensive 1241, threatTick 927, factionIndustry 760, campOffensive 712, planOffensive @fleet 329, threatTick @fleet 290, unbPlunder 206, dispatchResponse 166, campOffensive @fleet 118, resolveSiege 76
+    by power (in/out): hal 1760/1717  var 1793/1749  ost 1620/1576
+  trp: in 62, out 31 per galaxy (all powers)
+    in   haulArrive 44, pwTroopShip 14, spTrCancel 3, spTrCancel @depot 1
+    out  pwSendTr 25, unbPlunder 6
+    by power (in/out): hal 18/8  var 22/11  ost 22/11
+  tune: in 24, out 3 per galaxy (all powers)
+    in   craftAbstract 23, haulArrive 0
+    out  unbPlunder 3
+    by power (in/out): hal 7/1  var 8/1  ost 8/1
+  v_cautery: in 4, out 0 per galaxy (all powers)
+    in   craftAbstract 4
+    out  
+    by power (in/out): hal 1/0  var 1/0  ost 1/0
+  v_faraday: in 4, out 0 per galaxy (all powers)
+    in   craftAbstract 4
+    out  
+    by power (in/out): hal 1/0  var 1/0  ost 1/0
+  v_fastboot: in 4, out 0 per galaxy (all powers)
+    in   craftAbstract 4
+    out  
+    by power (in/out): hal 1/0  var 1/0  ost 1/0
+  v_hazetune: in 4, out 0 per galaxy (all powers)
+    in   craftAbstract 4
+    out  
+    by power (in/out): hal 1/0  var 1/0  ost 1/0
+  v_incendiary: in 4, out 0 per galaxy (all powers)
+    in   craftAbstract 4
+    out  
+    by power (in/out): hal 1/0  var 1/0  ost 1/0
+  v_scentbaf: in 4, out 0 per galaxy (all powers)
+    in   craftAbstract 4
+    out  
+    by power (in/out): hal 1/0  var 1/0  ost 1/0
+  v_sealed: in 4, out 0 per galaxy (all powers)
+    in   craftAbstract 4
+    out  
+    by power (in/out): hal 1/0  var 1/0  ost 1/0
+  v_shredder: in 4, out 0 per galaxy (all powers)
+    in   craftAbstract 4
+    out  
+    by power (in/out): hal 1/0  var 1/0  ost 1/0
+  v_snapback: in 4, out 0 per galaxy (all powers)
+    in   craftAbstract 4
+    out  
+    by power (in/out): hal 1/0  var 1/0  ost 1/0
+  v_sporeseal: in 4, out 0 per galaxy (all powers)
+    in   craftAbstract 4
+    out  
+    by power (in/out): hal 1/0  var 1/0  ost 1/0
+  v_tcutter: in 4, out 0 per galaxy (all powers)
+    in   craftAbstract 4
+    out  
+    by power (in/out): hal 1/0  var 1/0  ost 1/0
+  vane: in 262, out 158 per galaxy (all powers)
+    in   cmpCraft 212, haulArrive 49, raidUnload @depot 0, rdCraftFor 0, rdLaunch 0
+    out  unbPlunder 87, rdSysFit~ 35, resolveSiege 34, mfjLift 2, rdUnstick 0, rdLaunch 0, pirTick @depot 0
+    by power (in/out): hal 108/76  var 75/40  ost 79/43
+  vplate: in 376, out 285 per galaxy (all powers)
+    in   cmpCraft 316, haulArrive 56, rdLaunch 2, rdCraftFor 1, raidUnload @depot 1, spTrCancel 0, mfjLand 0, raidUnload 0
+    out  rdSysFit~ 147, unbPlunder 95, mfjLift 23, resolveSiege 15, rdUnstick 2, rdLaunch 2, rdTick 1, pirTick @depot 0
+    by power (in/out): hal 111/80  var 183/156  ost 82/49
+  wire: in 55062, out 53425 per galaxy (all powers)
+    in   craftDown 41283, raidUnload 6179, haulArrive @depot 2398, factionIndustry @fleet 1242, haulArrive 810, indSell @depot 717, campResBack 526, craftDown @depot 319, rdCraftFor 241, dispatchResponse 225
+    out  craftAbstract 27337, tradersTick 2571, rdSysFit~ 2346, planOffensive 2119, dispatchResponse 1898, depotAsk 1713, unbPlunder 1459, factionIndustry 1242, frAsk 1211, planBuild 1175
+    by power (in/out): hal 19146/18382  var 18482/18157  ost 17433/16886
