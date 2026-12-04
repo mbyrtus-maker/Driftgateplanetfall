@@ -3,7 +3,8 @@
 // escort beside it survives 12 and one with two escorts loses 3 of 100 against 16. The powers' AI used to spread its capitals
 // apart (frigOrders marks a system that already holds one of its own down), so they flew alone and lived about 6 minutes.
 // Now each power's carriers and destroyers lead, and its escorts are assigned to them, up to CG.per each:
-//  - an assigned escort goes where its lead is, or into the system its carrier strikes from next door (refitting at the yard still comes first: capitalTick's own rule);
+//  - an assigned escort goes where its lead is, or into the system its carrier strikes from next door, and back to the
+//    carrier when it calls for help (a hunter group inbound on it) (refitting at the yard still comes first: capitalTick's own rule);
 //  - a lead waits for its escort to catch up before each jump, up to CG.wait seconds;
 //  - a new lead waits at its yard for an escort (one standing free, one on the slip, or the one the slip builds next) up to CG.yard seconds;
 //  - an escort with no lead to join waits at its yard for one (answering distress calls) up to CG.idle seconds: the slip
@@ -14,6 +15,8 @@ const CG={per:2,wait:300,yard:600,idle:1800};
 function cgSide(t){return!!t&&FAC_IDS.includes(t.side)&&!fOwn(t)&&t.hull>0}
 function cgLead(t){return cgSide(t)&&!isEsc(t)}
 function cgIdle(e){return!!e.cgE0&&S.T-e.cgE0<CG.idle&&!(e.call&&e.call.until>S.T)}
+// (user, 4 Dec 2026) a lead with a hunter group inbound calls for help: its escorts striking next door head back to it
+function cgDistress(L){return S.events.some(v=>v.type==='response'&&v.kind==='hunt'&&v.stage==='inbound'&&v.tok===L.id)}
 function cgEscOf(L){return S.frigates.filter(e=>e.grp===L.id&&isEsc(e)&&cgSide(e))}
 function cgAssign(){const byId={};for(const t of S.frigates)byId[t.id]=t;
   for(const e of S.frigates){if(!isEsc(e)||!cgSide(e))continue;const L=e.grp!=null&&byId[e.grp];if(L&&cgLead(L)&&L.side===e.side)continue;e.grp=null;
@@ -22,7 +25,7 @@ function cgAssign(){const byId={};for(const t of S.frigates)byId[t.id]=t;
 function cgPre(){if(NET.cl||!S||!S.frigates)return;cgAssign();const byId={};for(const t of S.frigates)byId[t.id]=t;
   for(const e of S.frigates){if(!isEsc(e)||!cgSide(e)||e.live)continue;
     if(e.grp==null){e.cgE0=e.cgE0||S.T;if(cgIdle(e)&&e.sector!==capBase(e))e.dest=capBase(e);continue}e.cgE0=0;
-    const L=byId[e.grp];if(!L)continue;const to=isCar(L)&&L.dest&&L.dest!==L.sector&&HOP[L.sector][L.dest]===1&&capSiegeAt(L.dest,L)?L.dest:L.sector;   /* a carrier strikes from next door: its escorts go in */
+    const L=byId[e.grp];if(!L)continue;const sos=cgDistress(L);const to=sos?L.sector:isCar(L)&&L.dest&&L.dest!==L.sector&&HOP[L.sector][L.dest]===1&&capSiegeAt(L.dest,L)?L.dest:L.sector;   /* a carrier strikes from next door: its escorts go in */
     if(e.sector!==to||(e.dest&&e.dest!==to)){e.dest=to;e.call=null}}
   for(const L of S.frigates){if(!cgLead(L)||L.live)continue;const E=cgEscOf(L),here=E.some(e=>e.sector===L.sector);
     if(here){L.cgW=0;L.cgY=1;continue}
