@@ -153,16 +153,200 @@ def rock_mouth(M,rk,d,w=.9,h=.5,hint=(0,1,0)):
     put(M,B,rk.surf(d,.06),frame_y(d,hint))
 
 # ------------------------------------------------------------------ LAIR
+# (4 Dec 2026) the Lair's docking bay: a real hangar cut into the rock. The game draws a Lair turned (lairDrawB in
+# src/js/16x_bases.js: qAxis(.2,1,.1,.6), normalised); LAIR_R is that turn, so the bay is cut level in the world: its
+# mouth looks along the horizon (2 degrees up) and its deck lies flat, in space and on a surface Lair alike.
+def _lair_turn():
+    s=math.sin(.3);q=np.array([.2*s,1*s,.1*s,math.cos(.3)]);x,y,z,w=q/np.linalg.norm(q)
+    return np.array([[1-2*(y*y+z*z),2*(x*y-z*w),2*(x*z+y*w)],[2*(x*y+z*w),1-2*(x*x+z*z),2*(y*z-x*w)],[2*(x*z-y*w),2*(y*z+x*w),1-2*(x*x+y*y)]])
+LAIR_R=_lair_turn()
+LAIR_BAY_YAW=-.2657     # the bay's heading in the world, about +y from +x (the side the old flat mouth was on)
+def _cut_prism(M,O,u,v,n,poly,back):
+    # open the mesh's skin where a prism passes through it: every triangle no further than `back` behind O (along n) loses
+    # the part of it inside the convex section poly (counter-clockwise in (u,v)); the rest is kept, re-cut into triangles
+    T=[];R=[];P2=[np.array(p,float) for p in poly];k=len(P2)
+    lo=np.min(P2,0);hi=np.max(P2,0)
+    for t,r in zip(M.T,M.R):
+        t=np.array(t,float);q=np.stack([(t-O)@u,(t-O)@v],1)
+        if ((t-O)@n).mean()<-back or (q.max(0)<lo).any() or (q.min(0)>hi).any():T.append(t);R.append(r);continue
+        ins=[(t[i],q[i]) for i in range(3)];keep=[]
+        for i in range(k):
+            a=P2[i];e=P2[(i+1)%k]-a;inn=[];out=[];m=len(ins)
+            for j in range(m):
+                (p3,p2),(q3,q2)=ins[j],ins[(j+1)%m];cp=e[0]*(p2[1]-a[1])-e[1]*(p2[0]-a[0]);cq=e[0]*(q2[1]-a[1])-e[1]*(q2[0]-a[0])
+                (inn if cp>=0 else out).append((p3,p2))
+                if (cp>=0)!=(cq>=0):f=cp/(cp-cq);x=(p3+(q3-p3)*f,p2+(q2-p2)*f);inn.append(x);out.append(x)
+            if len(out)>2:keep.append(out)
+            ins=inn
+            if len(ins)<3:break
+        for pg in keep:
+            for j in range(1,len(pg)-1):
+                tri=np.array([pg[0][0],pg[j][0],pg[j+1][0]])
+                if np.linalg.norm(np.cross(tri[1]-tri[0],tri[2]-tri[0]))>1e-7:T.append(tri);R.append(r)
+    M.T=T;M.R=R
+def rock_bay(M,rk,level=1):
+    # Cuts the hangar into rock rk (already built into M) and fits it out. Level 1: a mouth 38 m wide with a blast-door
+    # frame, a deck with a lit lane and guide strips down each side, ribs, lamps, the stash at the back. Level 2: a wider
+    # mouth opening into a chamber: the workshop to port (bench, machine tool, a welding arm), a gantry crane overhead with
+    # a load on its hook, and the forge glowing deep in to starboard. Outside: an apron, lead-in light booms either side
+    # and strobes on the frame's corners. Returns the points the game wants (model units): the mouth, the way it faces,
+    # its up, the lead-in lamps from the outermost in, the bay's middle and (level 2) the forge mouth.
+    L2=level>=2
+    wd=np.array([math.cos(LAIR_BAY_YAW)*math.cos(.035),math.sin(.035),math.sin(LAIR_BAY_YAW)*math.cos(.035)])
+    n=LAIR_R.T@wd;v=LAIR_R.T@np.array([0,1.,0]);v-=n*(v@n);v/=np.linalg.norm(v);u=np.cross(v,n)
+    hw,yf,top,ch,t=(.72,-.36,.34,.14,.17) if L2 else (.5,-.33,.19,.1,.14)             # the mouth: half-width, deck, lintel, corner cut, frame
+    sec=lambda hw_,top_,ch_:[(-hw_,yf),(hw_,yf),(hw_,top_-ch_),(hw_-ch_,top_),(-hw_+ch_,top_),(-hw_,top_-ch_)]
+    mouth=sec(hw,top,ch);outer=[(-hw-t,yf-t),(hw+t,yf-t),(hw+t,top+t-ch),(hw+t-ch,top+t),(-hw-t+ch,top+t),(-hw-t,top+t-ch)]
+    # the frame's face stands just proud of the highest rock round the mouth; its skirt runs back into the rock
+    V=np.array(M.T,float).reshape(-1,3);a_=V@u;b_=V@v;c_=V@n
+    near=(c_>0)&(abs(a_)<hw+t+.05)&(b_>yf-t-.05)&(b_<top+t+.05)
+    F=float(c_[near].max())+.03;skirt=F-float(c_[near].min())+.12;O=n*F
+    _cut_prism(M,O,u,v,n,sec(hw+.1,top+.08,ch),F)        # a little wider than the mouth, behind the frame's face: no rock skin left in the hangar
+    B=Mesh(77);Z=np.array
+    def quad(p,q,r,s,role,sh,face):
+        # a quad whose lit side looks toward `face` (a direction)
+        P=[Z(x,float) for x in (p,q,r,s)];nn=np.cross(P[1]-P[0],P[2]-P[0])
+        if nn@Z(face,float)<0:P=P[::-1]
+        B.T.append(Z([P[0],P[1],P[2]]));B.R.append((role,sh));B.T.append(Z([P[0],P[2],P[3]]));B.R.append((role,sh))
+    # ---- the blast-door frame: face, skirt, lit lip, the two door leaves drawn back into the jambs, hazard blocks
+    for j in range(6):
+        k=(j+1)%6;quad((*outer[j],0),(*outer[k],0),(*mouth[k],0),(*mouth[j],0),MID,[.82,.95,1.0,1.05,1.0,.95][j],(0,0,1))
+    loft(B,[(-skirt,outer),(0,outer)],lambda i,j:(MID,[.7,.85,.9,.95,.9,.85][j]),cap0=False,cap1=False)
+    for j in range(6):
+        k=(j+1)%6;tube(B,[(*mouth[j],.012),(*mouth[k],.012)],[.016,.016],WIN,1.7,4,cap0=False,cap1=False)
+    for sx in (1,-1):
+        box(B,(sx*(hw-.035),(yf+top)/2-.01,-.06),(.07,top-yf-.04,.05),LIGHT,sh=.75)                # a door leaf's edge
+        box(B,(sx*(hw-.074),(yf+top)/2-.01,-.06),(.016,top-yf-.07,.066),ACC)
+        for y in (yf-t*.5,top+t*.5-ch*.3):box(B,(sx*(hw+t*.55-(ch*.35 if y>0 else 0)),y,.006),(t*.5,t*.28,.012),ACC,sh=.95)   # hazard blocks
+        box(B,(sx*(hw+t*.5),(yf+top)/2,.006),(.052,(top-yf)*.52,.012),DARK)                          # jamb recess
+        box(B,(sx*(hw+t*.5),(yf+top)/2,.017),(.012,(top-yf)*.42,.02),WIN,sh=2.0)                   # jamb light
+    box(B,(0,top+t*.55,.008),(hw*.9,t*.34,.016),DARK);box(B,(0,top+t*.55,.02),(hw*.62,t*.12,.022),GLOW,sh=.9)   # lintel sign bar
+    g=np.random.default_rng(5+level);k=0;Bk=Mesh(78)
+    for (x0,y0),(x1,y1),m in (((-hw-t,top+t),(hw+t,top+t),4 if L2 else 3),((hw+t,yf-t*.2),(hw+t,top+t),2),((-hw-t,yf-t*.2),(-hw-t,top+t),2),((-hw-t*.4,yf-t),(hw+t*.4,yf-t),3 if L2 else 2)):
+        for i in range(m):
+            f=(i+.5)/m+g.uniform(-.08,.08);r=g.uniform(.24,.34)*(1.15 if L2 else 1);x=x0+(x1-x0)*f;y=y0+(y1-y0)*f
+            ox,oy=(0,r*.45) if y0==y1 and y0>0 else (0,-r*.45) if y0==y1 else (math.copysign(r*.45,x0),0)
+            Bk.blob((x+ox,y+oy,-r*.55-.05-g.uniform(0,.06)),r,ROCKD if k%3==0 else ROCK,sub=1,squash=(1.15,.85,.65),noise=.28);k+=1
+    _cut_prism(Bk,np.zeros(3),Z([1.,0,0]),Z([0,1.,0]),Z([0,0,1.]),outer,9);B.T+=Bk.T;B.R+=Bk.R      # none of it inside the frame or the hangar
+    # ---- the hangar: lip, then the chamber (level 2 widens and rises behind the doors)
+    lip=.14 if L2 else .12;D=1.95 if L2 else 1.3
+    S=[(0,hw,top,ch),(-lip,hw,top,ch)]
+    if L2:S+=[(-lip,hw+.07,top+.05,ch),(-.5,.82,.47,.17),(-.9,1.0,.55,.2),(-1.2,1.0,.55,.2),(-1.6,1.0,.55,.2),(-D,1.0,.55,.2)]
+    else:S+=[(-lip,hw+.07,top+.05,ch),(-.5,hw+.07,top+.05,ch),(-.9,hw+.07,top+.05,ch),(-D,hw+.07,top+.05,ch)]
+    hwc,topc,chc=S[-1][1:];W=lambda z:np.interp(-z,[-s[0] for s in S[2:]],[s[1] for s in S[2:]])       # the chamber's half-width at depth z
+    TOPZ=lambda z:np.interp(-z,[-s[0] for s in S[2:]],[s[2] for s in S[2:]])
+    for i in range(len(S)-1):
+        A=[(x,y,S[i][0]) for x,y in sec(*S[i][1:])];C=[(x,y,S[i+1][0]) for x,y in sec(*S[i+1][1:])];mid=Z([0,(yf+top)/2,(S[i][0]+S[i+1][0])/2])
+        for j in range(6):
+            k=(j+1)%6;f=mid-(Z(A[j])+Z(A[k])+Z(C[j])+Z(C[k]))/4
+            if i==0:r,sh=(MID,[.6,.75,.8,.85,.8,.75][j])                                             # the lip, inside the frame
+            elif j==0:r,sh=(WIN,1.0+.12*(i%2))                                                      # the deck: softly lit
+            elif j==3:r,sh=(DARK,.75)
+            else:r,sh=(DARK,[0,1.0,1.15,0,1.15,1.0][j]+.12*(i%2))
+            if abs(S[i][0]-S[i+1][0])<1e-6:f=(0,0,-1);r,sh=DARK,.6                                   # the step behind the frame
+            quad(A[j],A[k],C[k],C[j],r,sh,f)
+    P=[(x,y,-D) for x,y in sec(hwc,topc,chc)]                                                        # the back wall
+    for j in range(1,5):quad(P[0],P[j],P[j+1],P[0],DARK,.95,(0,0,1))
+    # ---- deck: a centre lane, guide strips down each side, a pad ring
+    for z0,z1 in zip([s[0] for s in S[1:-1]],[s[0] for s in S[2:]]):
+        if z0-z1<1e-6:continue
+        for sx in (1,-1):
+            a0,a1=sx*(W(z0)-.05),sx*(W(z1)-.05)
+            for dx,role,sh,dy in ((0,WIN,2.3,.012),(-sx*.035,ACC,.8,.006)):                         # guide strip and its amber kerb
+                quad((a0+dx-.014,yf+dy,z0),(a0+dx+.014,yf+dy,z0),(a1+dx+.014,yf+dy,z1),(a1+dx-.014,yf+dy,z1),role,sh,(0,1,0))
+            b0,b1=sx*(W(z0)-.004),sx*(W(z1)-.004);hy0=yf+(TOPZ(z0)-yf)*.5;hy1=yf+(TOPZ(z1)-yf)*.5      # wall strips at half height
+            quad((b0,hy0-.018,z0),(b0,hy0+.018,z0),(b1,hy1+.018,z1),(b1,hy1-.018,z1),WIN,2.1,(-sx,0,0))
+    nd=9 if L2 else 6
+    for i in range(nd):
+        z=-lip-.06-(D-lip-.5)*i/(nd-1);box(B,(0,yf+.005,z),(.035,.01,.09),GLOW)                       # centre-line dashes
+    box(B,(0,yf+.004,.02-lip/2),(hw*1.9,.008,.03),ACC,sh=.9)                                          # threshold bar
+    pz=-.62 if L2 else -.6;ring(B,(0,yf+.008,pz),.2 if L2 else .17,.011,ACC,seg=18,sides=4,axis='y')
+    for a in range(4):box(B,(math.cos(a*PI/2+PI/4)*.11,yf+.005,pz+math.sin(a*PI/2+PI/4)*.11),(.03,.01,.03),WIN,sh=1.2)
+    # ---- ribs and ceiling lamps
+    for z in ((-.42,-.78,-1.14,-1.5,-1.86) if L2 else (-.34,-.66,-.98)):
+        w_=float(W(z));tp=float(TOPZ(z));c_=chc if L2 else ch;c_=min(c_,.2)
+        for sx in (1,-1):
+            box(B,(sx*(w_-.02),(yf+tp-c_)/2,z),(.04,tp-c_-yf,.05),MID,sh=.7)
+            tube(B,[(sx*(w_-.02),tp-c_,z),(sx*(w_-c_),tp-.02,z)],[.025,.025],MID,.7,4,cap0=False,cap1=False)
+        box(B,(0,tp-.02,z),(2*(w_-c_),.04,.05),MID,sh=.7)
+        for x in ((-.45,0,.45) if L2 else (-.25,.25)):box(B,(x,tp-.012,z+.16),(.16,.02,.07),WIN,sh=2.4)
+    # ---- the back wall's glow panel and the stash
+    if not L2:
+        box(B,(0,yf+.2,-D+.012),(.56,.34,.024),MID,sh=.8)                                             # the stash vault's door
+        for x in (-.14,0,.14):box(B,(x,yf+.2,-D+.03),(.012,.3,.012),DARK)
+        box(B,(0,yf+.39,-D+.02),(.5,.025,.02),ACC);box(B,(.2,yf+.2,-D+.035),(.03,.05,.012),GLOW)
+        box(B,(0,topc-.07,-D+.01),(.9,.06,.02),WIN,sh=1.3)
+        for c in ((-.4,yf+.075,-D+.3),(-.4,yf+.225,-D+.3),(-.42,yf+.075,-D+.62)):container(B,c,(.19,.15,.3),MID)
+        for c in ((.42,-D+.2),(.3,-D+.16),(.44,-D+.42)):
+            drum(B,(c[0],yf,c[1]),(c[0],yf+.17,c[1]),.055,LIGHT,8,bands=(.5,))                        # fuel and coolant drums
+        tube(B,[(.5,yf+.3,-.75),(.3,yf+.34,-.75),(.2,yf+.24,-.72)],[.014,.012,.01],LIGHT,.9,5);B.blob((.2,yf+.23,-.72),.022,WIN,sub=1,noise=0)   # a service arm
+        box(B,(.52,yf+.3,-.75),(.05,.08,.08),MID)
+    else:
+        # workshop, to port: a bench, a machine tool with its screen, a tool wall, a welding arm over a work piece
+        box(B,(-.74,yf+.06,-1.25),(.2,.12,.6),MID,sh=.85);box(B,(-.74,yf+.125,-1.25),(.22,.014,.62),LIGHT,sh=.8)
+        box(B,(-.66,yf+.17,-.86),(.24,.34,.26),MID,sh=.95);box(B,(-.535,yf+.23,-.86),(.012,.12,.16),GLASS);box(B,(-.535,yf+.1,-.86),(.012,.03,.18),ACC)
+        for z in (-.93,-.86,-.79):box(B,(-.533,yf+.32,z),(.012,.018,.022),WIN,sh=1.5)
+        drum(B,(-.72,yf+.2,-1.42),(-.72,yf+.2,-1.14),.045,LIGHT,8);box(B,(-.72,yf+.17,-1.08),(.12,.1,.06),DARK)   # a lathe on the bench
+        box(B,(-.985,yf+.42,-1.3),(.02,.3,.7),MID,sh=.6)                                              # tool wall
+        for i in range(5):box(B,(-.97,yf+.34+.045*(i%3),-1.58+i*.14),(.014,.03,.09),(ACC,LIGHT,WIN)[i%3],sh=1.0)
+        tube(B,[(-.42,yf,-1.5),(-.42,yf+.22,-1.5),(-.3,yf+.34,-1.42),(-.2,yf+.2,-1.36)],[.03,.022,.018,.012],LIGHT,.9,6);B.blob((-.42,yf+.22,-1.5),.035,ACC,sub=1,noise=0)
+        B.blob((-.2,yf+.19,-1.36),.028,WIN,sub=1,noise=0)                                             # the weld
+        box(B,(-.16,yf+.07,-1.32),(.3,.02,.24),DARK);box(B,(-.16,yf+.1,-1.32),(.24,.04,.05),MID,sh=.8)   # the cradle under the hook
+        for x in (-.28,-.04):box(B,(x,yf+.03,-1.32),(.02,.06,.2),DARK)
+        # gantry crane: rails under the roof, a bridge, a trolley, a load on the hook
+        gy=topc-.13
+        for sx in (1,-1):
+            box(B,(sx*.84,gy,-1.2),(.05,.05,1.34),MID,sh=.9)
+            for z in (-.6,-1.2,-1.8):box(B,(sx*.9,gy+.03,z),(.16,.03,.04),DARK)
+        box(B,(0,gy+.01,-1.3),(1.72,.07,.1),ACC,sh=.85);box(B,(0,gy+.01,-1.3),(1.5,.086,.116),MID,sh=.85)
+        for sx in (1,-1):box(B,(sx*.84,gy,-1.3),(.09,.09,.16),DARK)
+        box(B,(-.16,gy-.05,-1.3),(.14,.06,.14),DARK);box(B,(-.16,gy-.085,-1.3),(.04,.02,.04),WIN,sh=2.0)
+        tube(B,[(-.16,gy-.08,-1.3),(-.16,gy-.24,-1.3)],[.008,.008],LIGHT,.9,4)
+        box(B,(-.16,gy-.3,-1.3),(.2,.12,.3),LIGHT,sh=.9,taper=(.7,.8));box(B,(-.16,gy-.3,-1.46),(.12,.07,.02),GLOW,sh=.8);box(B,(-.16,gy-.235,-1.3),(.21,.014,.12),ACC)   # an engine on the hook
+        # the forge, deep in to starboard: a furnace set into the back wall, its mouth and seams glowing, a hood and stack, a crucible
+        fx,fz=.5,-D+.17
+        box(B,(fx,yf+.26,fz),(.56,.52,.34),DARK,sh=1.2)
+        box(B,(fx,yf+.2,fz+.172),(.3,.22,.012),GLOW,sh=1.15);box(B,(fx,yf+.335,fz+.176),(.36,.05,.02),MID,sh=.8)   # the mouth and its lintel
+        for sx in (1,-1):box(B,(fx+sx*.18,yf+.19,fz+.176),(.05,.36,.02),MID,sh=.8)
+        box(B,(fx,yf+.045,fz+.2),(.4,.09,.07),MID,sh=.7);box(B,(fx,yf+.092,fz+.2),(.3,.006,.05),GLOW,sh=.7)   # the hearth
+        for y in (yf+.4,yf+.46):box(B,(fx,y,fz+.172),(.46,.012,.012),GLOW,sh=.8)                     # seams
+        box(B,(fx,yf+.6,fz),(.44,.16,.3),MID,sh=.7,taper=(1,1));tube(B,[(fx,yf+.66,fz),(fx,topc-.01,fz)],[.08,.07],MID,.75,7,cap0=False,cap1=False)
+        ring(B,(fx,yf+.74,fz),.082,.012,ACC,seg=10,sides=4,axis='y')
+        drum(B,(fx-.36,yf,fz+.42),(fx-.36,yf+.12,fz+.42),.07,DARK,8);B.blob((fx-.36,yf+.12,fz+.42),.058,GLOW,sub=1,squash=(1,.3,1),noise=0)   # the crucible
+        box(B,(fx,yf+.004,fz+.45),(.62,.006,.5),GLOW,sh=.3);box(B,(fx,yf+.011,fz+.32),(.4,.006,.22),GLOW,sh=.5)   # its light on the deck
+        box(B,(fx,yf+.5,-D+.004),(.9,.9,.006),GLOW,sh=.16)                                           # and up the back wall
+        box(B,(-.45,topc-.1,-D+.01),(.8,.06,.02),WIN,sh=1.3)
+        for c in ((.8,yf+.075,-.72),(.8,yf+.225,-.72),(.78,yf+.075,-1.08)):container(B,c,(.19,.15,.3),MID)   # the stash, to starboard by the doors
+    # ---- outside: the apron, lead-in light booms, strobes on the frame's corners
+    ap=.3 if L2 else .24
+    box(B,(0,yf-.041,ap/2-.02),(2*hw+.04,.07,ap+.04),MID,sh=.8);box(B,(0,yf-.008,ap-.008),(2*hw+.07,.048,.044),ACC)
+    for sx in (1,-1):box(B,(sx*(hw-.03),yf-.012,ap/2),(.022,.044,ap*.8),WIN,sh=2.3)
+    lamps=[];bl=1.15 if L2 else .9
+    for sx in (1,-1):
+        a=Z([sx*(hw+t*.55),yf-t*.55,-.02]);b=Z([sx*(hw+t*.55+.3),yf-t*.55,bl])
+        tube(B,[a,b],[.022,.014],DARK,.9,5);tube(B,[a+(0,0,.02),a+(0,0,.1)],[.045,.03],MID,.85,6)
+        for f in (1.0,.72,.44):
+            q=a+(b-a)*f;tube(B,[q,q+(0,.05,0)],[.009,.009],LIGHT,.9,4,cap0=False);B.blob(tuple(q+(0,.062,0)),.028,WIN,sub=1,noise=0);lamps.append(q+(0,.062,0))
+        q=Z([sx*(hw+t*.5),top+t*.5-ch*.3,.03]);B.blob(tuple(q),.034,WIN,sub=1,noise=0)
+    Rm=np.stack([u,v,n],1);put(M,B,O,Rm)
+    w3=lambda q:O+Rm@Z(q,float)
+    # the chamber must stay inside the rock (the rock's facets lie a little inside its smooth surface: keep a margin)
+    for z,hw_,tp_,c_ in S[2:]:
+        for x,y in sec(hw_,tp_,c_):
+            if z>-skirt+.1 and abs(x)<hw+t and y<top+t:continue                                        # inside the frame's own housing
+            q=(w3((x,y,z-(.05 if z==-D else 0)))-rk.c)/(rk.R*rk.q);r=np.linalg.norm(q)
+            if r>rk.rad(q/r)-.03:print('rock_bay: the chamber breaks the rock at',(round(x,2),round(y,2),z),round(float(rk.rad(q/r)-r),3))
+    L=[lamps[i+3*k] for i in range(3) for k in range(2)]                                              # outermost pair first
+    return {'m':w3((0,(yf+top)/2,0)),'d':n,'u':v,'st':[w3(q) for q in L],'in':w3((0,(yf+topc)/2,-D*.55)),'w':hw,'h':(top-yf)/2,**({'fg':w3((.5,yf+.2,-D+.36))} if L2 else {})}
 def lair(level=1):
-    # a large asteroid with a base hidden in it: level 1 a single hangar, a hatch and a whip antenna;
-    # level 2 a second berth, a forge vent glowing in a crack, a stash of containers clamped to the rock, a dish
+    # a large asteroid with a base hidden in it: level 1 a hangar cut into the rock (rock_bay), a hatch and a whip antenna;
+    # level 2 a bigger bay with the workshop and forge inside, a forge vent glowing in a crack, a stash of containers
+    # clamped to the rock, a dish. M.bay keeps the bay's points for the pack (tools/build_models.py)
     M=Mesh(201);rk=Rock((0,0,0),2.0,21);rk.build(M)
-    d=np.array([1,-.05,.35]);rock_mouth(M,rk,d,1.0,.55)
+    M.bay=rock_bay(M,rk,level)
     p=rk.surf((.2,1,.3),.05);B=Mesh();plate(B,[(-.18,0,-.18),(.18,0,-.18),(.18,0,.18),(-.18,0,.18)],.05,DARK,.8);ring(B,(0,.03,0),.13,.015,ACC,seg=14,sides=4,axis='y');put(M,B,p,frame_y((.2,1,.3)))
     p=rk.surf((-.3,1,-.2),.04);tube(M,[p,p+[0,.9,0]],[.025,.01],LIGHT,.9,4);M.blob(tuple(p+[0,.9,0]),.035,WIN,sub=1,noise=0)
-    floods(M,[rk.surf((1,.25,.6),-.02),rk.surf((1,-.35,.05),-.02)],.04)
     if level>=2:
-        rock_mouth(M,rk,np.array([.55,-.1,1]),.75,.42,(0,1,0))
         for k,(dx,dz) in enumerate(((-.6,-.4),(-.85,.1),(-.55,.45))):               # forge vent: a glowing crack
             p=rk.surf((dx,.55,dz),.02);M.blob(tuple(p),.16,GLOW,sub=1,squash=(1.3,.35,.6),noise=.1)
         dd=np.array([-.4,.2,-1.]);dd/=np.linalg.norm(dd);B=Mesh()                    # stash: three containers on a clamp frame
@@ -172,7 +356,7 @@ def lair(level=1):
         put(M,B,rk.surf(dd,.12),frame_y(dd,(1,0,0)))
         p=rk.surf((.3,1,-.5),.04);tube(M,[p,p+[0,.35,0]],[.04,.03],LIGHT,.9,6);dish(M,p+[0,.42,0],.28)
         dd=np.array([-1,.1,.4]);p=rk.surf(dd,.05);radiator(M,p,p+np.array([-1.,.0,.35]),.4,2)
-        floods(M,[rk.surf((.65,.3,1),-.02),rk.surf((-.7,.6,-.2),-.02),rk.surf((.2,-1,.3),-.02)],.045)
+        floods(M,[rk.surf((-.7,.6,-.2),-.02),rk.surf((.2,-1,.3),-.02)],.045)
     return M
 
 # ------------------------------------------------------------------ DEPOT

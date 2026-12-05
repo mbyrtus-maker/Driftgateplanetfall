@@ -57,5 +57,17 @@ function bmTurrets(R){const T=bmSeats(R);if(T)return T.map(t=>t.p);
 // a base that changes shape (a new level or building, or a new design) re-seats its turrets
 {const o=worldUpdate;worldUpdate=function(dt){const r=o.apply(this,arguments);try{const SE=W&&W.stationEnt,R=SE&&SE.rec;if(SE&&SE._bmShape&&bmOwned(R)){const sh=bmShape(R);if(sh!==SE._bmShape)SE._mt=0}}catch(err){}return r}}
 // Lairs: the rock with the hangar cut into it, and its beacon above
+// (4 Dec 2026) the docking bay is part of the Lair's model now (rock_bay in tools/previews/beyond_stations.py: the mouth is
+// cut level for the turn below, so keep the two in step). The pack keeps the bay's points in model units (MDL.i.by_lairN.bay:
+// m mouth, d facing, st lead-in lamps from the outermost pair in, in the hangar's middle, fg the level 2 forge). Drawn on
+// top of the model here: the lead-in lamps flash in turn toward the mouth, a soft light stands in the hangar, and a level 2
+// Lair's forge flickers warm deep in. Presentation only: docking is as it was (lairNear, within 260 m of the Lair).
+const _lairBv={x:0,y:0,z:0};
+function lairBayFx(L,q){const M=MDL.i['by_lair'+((L.lvl||1)>=2?2:1)],B=M&&M.bay;if(!B||!B.st)return;const K=BM.K.lair,t=W.t,n=B.st.length>>1,up=!(L.build>S.T);
+  for(let i=0;i<B.st.length;i++){const p=B.st[i],on=up&&((t*1.3-(i>>1)/n)%1+1)%1<.24;qRot(q,p[0]*K,p[1]*K,p[2]*K,_lairBv);sprite(L.x+_lairBv.x,L.y+_lairBv.y,L.z+_lairBv.z,on?7.5:3,[.78,.95,1],on?.95:.45)}
+  if(!up)return;
+  if(B.in){qRot(q,B.in[0]*K,B.in[1]*K,B.in[2]*K,_lairBv);sprite(L.x+_lairBv.x,L.y+_lairBv.y,L.z+_lairBv.z,30,[.5,.66,.78],.34)}
+  if(B.fg){const f=.8+.12*Math.sin(t*9.1)+.08*Math.sin(t*23.7+1.3);qRot(q,B.fg[0]*K,B.fg[1]*K,B.fg[2]*K,_lairBv);
+    sprite(L.x+_lairBv.x,L.y+_lairBv.y,L.z+_lairBv.z,13*f,[1,.5,.14],.8);sprite(L.x+_lairBv.x,L.y+_lairBv.y,L.z+_lairBv.z,34,[1,.42,.1],.2*f)}}
 {const o=lairDrawB;lairDrawB=function(){if(!bmReady())return o.apply(this,arguments);const k=curPid()||'me';for(const L of(S.lairs||[])){if(L.sid!==W.sid||L.hull<=0||L.pid!==k||!inView(L.x,L.y,L.z,140))continue;
-  qAxis(.2,1,.1,.6,_xq);qNorm(_xq);mModel(MM,L.x,L.y,L.z,_xq,1,1,1);drawMesh(bmLair(L.lvl||1,'player'),MM);sprite(L.x,L.y+100,L.z,10+3*Math.sin(W.t*3),L.build>S.T?[.9,.6,.3]:[.85,.8,.55],.6)}}}
+  qAxis(.2,1,.1,.6,_xq);qNorm(_xq);mModel(MM,L.x,L.y,L.z,_xq,1,1,1);drawMesh(bmLair(L.lvl||1,'player'),MM);lairBayFx(L,_xq);sprite(L.x,L.y+100,L.z,10+3*Math.sin(W.t*3),L.build>S.T?[.9,.6,.3]:[.85,.8,.55],.6)}}}
