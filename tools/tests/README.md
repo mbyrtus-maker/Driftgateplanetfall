@@ -129,3 +129,4 @@ Tests of faction behaviour open the page with `?sworn=halcyon`, which starts a p
 
 Run them before publishing a change that touches what they cover; training.py after any change to lessons or the dock.
 `tools/old/` holds one-off patch scripts from before the source split: history only, not to be run again.
+| mp_lairroom.py | A guest walks its Lair (two pages over the faked link; `python3 tools/tests/mp_lairroom.py $PWD/index.html`): the Lair built and docked at, "Walk the Lair" on the Overview, the guest on the deck with its own ship in the bay, the scrub-tags bench stashing stolen goods on the host, the cargo area's stash tab over the room, lying on the bed (the host cools the guest's heat, the clock does not run fast), the boarding steps, launching; ledger exact |
