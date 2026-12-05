@@ -241,11 +241,12 @@ BASE_MODELS={'by_lair1':lambda:_BS.lair(1),'by_lair2':lambda:_BS.lair(2),   # by
 for _k,_f in BASE_MODELS.items():MODELS[_k]=('base',(lambda f:lambda:f().out())(_f))
 # (4 Dec 2026) the Lairs' docking bay (rock_bay in beyond_stations.py): each Lair's entry carries 'bay', in model units (the
 # game draws a Lair at BM.K.lair times these): m the mouth's centre, d the way it faces, u its up, w and h the mouth's
-# half-width and half-height, st the lead-in lamps (outermost pair first), in the hangar's middle, fg (level 2) the forge mouth
+# half-width and half-height, st the lead-in lamps (outermost pair first), in the hangar's middle, dp how deep the hangar runs
+# back from the mouth, fg (level 2) the forge mouth
 def _lairm(lvl):
     def g():
         M=_BS.lair(lvl);b=M.bay;r=lambda v:[round(float(x),4) for x in v]
-        EXTRA['by_lair%d'%lvl]={'bay':{'m':r(b['m']),'d':r(b['d']),'u':r(b['u']),'w':round(b['w'],4),'h':round(b['h'],4),'st':[r(q) for q in b['st']],'in':r(b['in']),**({'fg':r(b['fg'])} if 'fg' in b else {})}}
+        EXTRA['by_lair%d'%lvl]={'bay':{'m':r(b['m']),'d':r(b['d']),'u':r(b['u']),'w':round(b['w'],4),'h':round(b['h'],4),'st':[r(q) for q in b['st']],'in':r(b['in']),'dp':round(b['dp'],4),**({'fg':r(b['fg'])} if 'fg' in b else {})}}
         return M.out()
     return g
 for _l in (1,2):MODELS['by_lair%d'%_l]=('base',_lairm(_l))

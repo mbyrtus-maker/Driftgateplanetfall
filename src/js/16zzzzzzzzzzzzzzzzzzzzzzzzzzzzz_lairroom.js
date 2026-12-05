@@ -37,14 +37,14 @@ function lrOwner(L){return!!L&&L.pid===pkeyOf(S.player)}
 function lrOpenOK(){return!!(S&&W&&W.player&&S.player&&!S.training&&lrLairOf(S.player))}
 // ---- the plan of a level: sizes, where you can walk (rects at a floor height; a ramp is the stair), what is solid, the stations
 // (4 Dec 2026, user: "don't shrink hulls") every hull stands at its true size, so the hangar is sized to the largest hull in it
-// (dm: half-width, half-length, top, rounded up to 2 m). Up to a Light Fighter it is the model's own bay; for a larger hull
-// the deck, the roof and the mouth grow to hold it (Pl.big: the mouth is then wider than the model's, so the model's apron and
-// lead-in lamps are left out of the view and the door looks straight out on the system)
+// (dm: half-width, half-length, top, rounded up to 2 m). (5 Dec 2026) The door is always the model's own mouth (61 m wide,
+// sized so ordinary hulls pass clean; the user: "a little clipping is fine" for the largest), so the apron and the lead-in
+// lamps outside are always in the view; a hull wider or taller than the door simply stands in a hangar bigger than its door.
 function lrDims(hulls){let hw=0,hl=0,top=0;for(const h of hulls)if(h){hw=Math.max(hw,h.hw);hl=Math.max(hl,h.hl);top=Math.max(top,h.top)}const up=v=>Math.ceil(v/2)*2;return{hw:up(hw),hl:up(hl),top:up(top)}}
 function lrPlan(lv,dm){dm=dm||{hw:0,hl:0,top:0};const key=lv+'|'+dm.hw+'|'+dm.hl+'|'+dm.top;if(LR_PLAN[key])return LR_PLAN[key];const two=lv>=2,K=BM.K.lair,M=MDL.i['by_lair'+(two?2:1)],B=M&&M.bay||{w:two?.72:.5,h:two?.35:.26};
-  const shw=Math.max(14.8,dm.hw+1.2),shl=Math.max(two?17:15,dm.hl+1.5),X=two?2*shw+8.4:shw+6.7,D=two?2*shl+40:2*shl+19,mw0=B.w*K-.5,mh0=2*B.h*K-.5,mw=Math.max(mw0,shw+1),mh=Math.max(mh0,dm.top+3),big=mw>mw0+.01||mh>mh0+.01,
+  const shw=Math.max(14.8,dm.hw+1.2),shl=Math.max(two?17:15,dm.hl+1.5),mw=B.w*K-.5,mh=2*B.h*K-.5,X=Math.max(two?2*shw+8.4:shw+6.7,mw+3),D=two?2*shl+40:2*shl+19,
     HH=Math.max(two?34.5:21.5,mh+(two?8:1.8),dm.top+7),ox=X-38,oz=74-D,ch=(two?5.3:3.8)+.5,F=LRM.F,b=LRM.body,cw=two?8:7,cd=two?14:12,bd=9,zc0=-D-.6,zc1=-D-cd,zb1=zc1-.4,zb0=zb1-bd;
-  const P={key,lv,two,X,D,HH,mw,mh,ch,F,cw,cd,zc0,zc1,zb0,zb1,big,ox,oz,ctlH:5,bedH:3.2,bunkD:12};
+  const P={key,lv,two,X,D,HH,mw,mh,ch,F,cw,cd,zc0,zc1,zb0,zb1,ox,oz,ctlH:5,bedH:3.2,bunkD:12};
   P.ship=two?{x:shw+1.2,z:-(shl+17),hw:shw,hl:shl}:{x:0,z:-(shl+11),hw:shw,hl:shl};P.berth=two?{x:-(shw+1.2),z:-(shl+17),hw:shw,hl:shl}:null;
   P.stair={x0:-X+.3,x1:-X+2.5,foot:-D+5+(two?16:14),top:-D+5};P.gx1=two?X-26:X;
   const S0=P.stair,ramp=z=>F*clamp((S0.foot-z)/(S0.foot-S0.top),0,1);
@@ -251,12 +251,12 @@ function lrUnit(k){const key='lr_'+k;if(MESH[key])return MESH[key];const g=new G
 // of the Lair's own model, what stands outside the mouth: the apron, the lead-in booms, the rocks round the frame. While you
 // walk the Lair, bmLair hands back that part of whatever mesh it would have drawn (so it keeps the company's colours)
 let LR_OUT=0;
-function lrOutMesh(m,lv){if(LR&&LR.Pl.big){if(!MESH.lr_none){const g=new GB();g.d=[0,0,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0];MESH.lr_none=g.upload()}return MESH.lr_none}if(m._lrOut)return m._lrOut;const B=MDL.i['by_lair'+(lv>=2?2:1)].bay,K=BM.K.lair,d=m.data,o=[],c=[B.m[0]*K,B.m[1]*K,B.m[2]*K],n=B.d;if(!d)return m;
+function lrOutMesh(m,lv){if(m._lrOut)return m._lrOut;const B=MDL.i['by_lair'+(lv>=2?2:1)].bay,K=BM.K.lair,d=m.data,o=[],c=[B.m[0]*K,B.m[1]*K,B.m[2]*K],n=B.d;if(!d)return m;
   for(let i=0;i+30<=d.length;i+=30){let far=-1e9;for(let j=0;j<3;j++){const a=i+j*10;far=Math.max(far,(d[a]-c[0])*n[0]+(d[a+1]-c[1])*n[1]+(d[a+2]-c[2])*n[2])}if(far>.6)for(let j=0;j<30;j++)o.push(d[i+j])}
   const g=new GB();g.d=o.length?o:[0,0,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0];return m._lrOut=g.upload()}
 {const o=bmLair;bmLair=function(lvl,fac){const m=o.apply(this,arguments);if(!LR_OUT||!m)return m;try{return lrOutMesh(m,lvl)}catch(e){lrErr(e);return m}}}
 {const o=lairDrawB;lairDrawB=function(){const H=LR;if(!H||!H.bay||W.sid!==H.sid)return o.apply(this,arguments);LR_OUT=1;try{return o.apply(this,arguments)}finally{LR_OUT=0}}}
-{const o=lairBayFx;lairBayFx=function(L,q){const H=LR;if(!H||H.lid!==L.id)return o.apply(this,arguments);const M=MDL.i['by_lair'+(H.lv>=2?2:1)],B=M&&M.bay;if(!B||!B.st||H.Pl.big)return;const K=BM.K.lair,t=W.t,n=B.st.length>>1;
+{const o=lairBayFx;lairBayFx=function(L,q){const H=LR;if(!H||H.lid!==L.id)return o.apply(this,arguments);const M=MDL.i['by_lair'+(H.lv>=2?2:1)],B=M&&M.bay;if(!B||!B.st)return;const K=BM.K.lair,t=W.t,n=B.st.length>>1;
   for(let i=0;i<B.st.length;i++){const p=B.st[i],on=((t*1.3-(i>>1)/n)%1+1)%1<.24;qRot(q,p[0]*K,p[1]*K,p[2]*K,_lairBv);sprite(L.x+_lairBv.x,L.y+_lairBv.y,L.z+_lairBv.z,on?7.5:3,[.78,.95,1],on?.95:.45)}}}
 // ---- going in and coming out
 function lrFrame(L,lv){const M=MDL.i['by_lair'+(lv>=2?2:1)],B=M&&M.bay;
@@ -542,3 +542,28 @@ function lvSweep(){if(!S||S.unb||NET.cl)return;
   if(NET.host&&S.pilots)for(const pid in S.pilots){const P=S.pilots[pid];if(!P||P.docked!=='lair')continue;if(!runAs(pid,()=>lvLost(S.player)))continue;P.docked=null;P.lairId=null;P.lrRest=0;try{spawnRP(pid)}catch(e){}const c=readyCl().find(x=>x.pid===pid);if(c){send(c.L,{t:'kick'});sendPR(c,false,true)}netRoster()}
   const P=S.player;if(P&&W&&W.player&&lvLost(P)){try{undock();flash('The Lair is gone: you are back in space.',true)}catch(e){lrErr(e)}}}
 {const o=scanStep;scanStep=function(dt){const r=o.apply(this,arguments);try{lvSweep()}catch(e){lrErr(e)}return r}}
+
+// ---------------------------------------------------------------------------------------------------------------------------
+// Flying in through the mouth (5 Dec 2026, user: a hull flying into a Lair must not pass through the rock). Docking used to
+// slide the ship straight from wherever it was to the Lair's centre, through the rock. Now it flies the bay's axis: clear of
+// the rock if it starts beside or behind it, to a point in front of the mouth, then nose-first along the deck into the hangar
+// (as far in as the hangar is deep: a hull longer than the hangar goes out of sight with its stern still in the door).
+// Launching puts it back in front of the mouth, heading out. The Unbound's Lairs of the first game keep the old slide.
+function lrAxisPath(L,p,ox,oy,oz){const lv=(L.lvl||1)>=2?2:1,fr=lrFrame(L,lv);if(!fr.bay)return null;const B=MDL.i['by_lair'+lv].bay,K=BM.K.lair,h=lrMine()||{y:6,hl:p.st.radius*1.25,hw:p.st.radius*1.25},dep=(B.dp||1.3)*K;
+  const qi={x:-fr.q.x,y:-fr.q.y,z:-fr.q.z,w:fr.q.w},s={x:0,y:0,z:0};qRot(qi,ox-fr.O.x,oy-fr.O.y,oz-fr.O.z,s);
+  const az=h.hl+40,zr=Math.min(h.hl+5,Math.max(dep-h.hl-3,dep*.5)),pts=[[s.x,s.y,s.z]];
+  if(s.z<az-1){const Rc=115+Math.max(h.hw,h.hl)*.6;let dx=s.x,dy=s.y-h.y,rl=Math.hypot(dx,dy);if(L.surf&&dy<0){dy=Math.abs(dy)+1;rl=Math.hypot(dx,dy)}if(rl<1){dx=1;dy=0;rl=1}
+    const k=Math.max(1,Rc/rl),x1=dx*k,y1=h.y+dy*k;if(k>1.001)pts.push([x1,y1,s.z]);pts.push([x1,y1,az])}
+  pts.push([0,h.y,az]);pts.push([0,h.y,-zr]);
+  const W3=pts.map(a=>{const v={x:0,y:0,z:0};qRot(fr.q,a[0],a[1],a[2],v);return{x:fr.O.x+v.x,y:fr.O.y+v.y,z:fr.O.z+v.z}}),seg=[];let T=0;
+  for(let i=1;i<W3.length;i++){const d=d3(W3[i-1],W3[i]),last=i===W3.length-1,dur=Math.max(last?1.2:.45,d/(last?75:170));seg.push({a:W3[i-1],b:W3[i],t0:T,dur,last});T+=dur}
+  const n={x:0,y:0,z:0},u={x:0,y:0,z:0};qRot(fr.q,0,0,-1,n);qRot(fr.q,0,1,0,u);return{seg,T,qIn:qLook(n.x,n.y,n.z,u.x,u.y,u.z,q0())}}
+{const o=lairInUpdate;lairInUpdate=function(dt){const D=W.lairIn,p=W.player;if(D&&D.L&&!(S.lairs||[]).includes(D.L)){const L2=(S.lairs||[]).find(x=>x.id===D.L.id);if(L2)D.L=L2}const L=D&&D.L;if(!L||S.unb||!bmReady())return o.apply(this,arguments);
+  if(W.dead||!p.alive||!(L.hull>0)||!(S.lairs||[]).includes(L)){W.lairIn=null;return}
+  try{if(!D.path)D.path=lrAxisPath(L,p,D.ox,D.oy,D.oz)}catch(e){lrErr(e);D.path=null}if(!D.path)return o.apply(this,arguments);
+  D.t+=dt;const P=D.path,sm=k=>k*k*(3-2*k);let g=P.seg[P.seg.length-1];for(const q of P.seg)if(D.t<q.t0+q.dur){g=q;break}
+  const k=sm(clamp((D.t-g.t0)/g.dur,0,1));p.x=g.a.x+(g.b.x-g.a.x)*k;p.y=g.a.y+(g.b.y-g.a.y)*k;p.z=g.a.z+(g.b.z-g.a.z)*k;p.vx=p.vy=p.vz=0;p.wx=p.wy=p.wz=0;p.thrusting=true;p.boosting=false;p.mining=null;
+  const i=P.seg.indexOf(g);if(i>=P.seg.length-2)qSlerp(p.q,P.qIn,Math.min(1,dt*3.5));else faceTo(p,g.b,dt*3);
+  if(D.t>=P.T){W.lairIn=null;p.thrusting=false;lairDock(L)}}}
+// launching: out of the mouth (the dock's own undock picks a direction with rdir: for a Lair it is the way the bay faces)
+{const o=undock;undock=function(){const P=S&&S.player;if(!P||P.docked!=='lair'||S.unb||typeof lairOut!=='function')return o.apply(this,arguments);const keep=rdir;rdir=function(){return lairOut()};try{return o.apply(this,arguments)}finally{rdir=keep}}}

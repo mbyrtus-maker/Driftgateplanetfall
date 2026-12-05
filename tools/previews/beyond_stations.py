@@ -194,7 +194,11 @@ def rock_bay(M,rk,level=1):
     L2=level>=2
     wd=np.array([math.cos(LAIR_BAY_YAW)*math.cos(.035),math.sin(.035),math.sin(LAIR_BAY_YAW)*math.cos(.035)])
     n=LAIR_R.T@wd;v=LAIR_R.T@np.array([0,1.,0]);v-=n*(v@n);v/=np.linalg.norm(v);u=np.cross(v,n)
-    hw,yf,top,ch,t=(.72,-.36,.34,.14,.17) if L2 else (.5,-.33,.19,.1,.14)             # the mouth: half-width, deck, lintel, corner cut, frame
+    # (5 Dec 2026, user: a big hull must not fly in through the rock, but "don't make it so big that it's the entire face of the
+    # roid. A little clipping is fine") one mouth for both levels, 61 m wide and 32 m high: every ordinary hull passes
+    # clean (the widest, the Heavy Miner, is 58 m); the Heavy Hauler and the corvette brush its edges. Level 1's hangar is
+    # deeper than it was (66 m), so a hull is inside before it is out of sight.
+    hw,yf,top,ch,t=(.8,-.44,.4,.15,.17) if L2 else (.8,-.44,.4,.14,.15)               # the mouth: half-width, deck, lintel, corner cut, frame
     sec=lambda hw_,top_,ch_:[(-hw_,yf),(hw_,yf),(hw_,top_-ch_),(hw_-ch_,top_),(-hw_+ch_,top_),(-hw_,top_-ch_)]
     mouth=sec(hw,top,ch);outer=[(-hw-t,yf-t),(hw+t,yf-t),(hw+t,top+t-ch),(hw+t-ch,top+t),(-hw-t+ch,top+t),(-hw-t,top+t-ch)]
     # the frame's face stands just proud of the highest rock round the mouth; its skirt runs back into the rock
@@ -229,10 +233,10 @@ def rock_bay(M,rk,level=1):
             Bk.blob((x+ox,y+oy,-r*.55-.05-g.uniform(0,.06)),r,ROCKD if k%3==0 else ROCK,sub=1,squash=(1.15,.85,.65),noise=.28);k+=1
     _cut_prism(Bk,np.zeros(3),Z([1.,0,0]),Z([0,1.,0]),Z([0,0,1.]),outer,9);B.T+=Bk.T;B.R+=Bk.R      # none of it inside the frame or the hangar
     # ---- the hangar: lip, then the chamber (level 2 widens and rises behind the doors)
-    lip=.14 if L2 else .12;D=1.95 if L2 else 1.3
+    lip=.14 if L2 else .12;D=1.95 if L2 else 1.75
     S=[(0,hw,top,ch),(-lip,hw,top,ch)]
-    if L2:S+=[(-lip,hw+.07,top+.05,ch),(-.5,.82,.47,.17),(-.9,1.0,.55,.2),(-1.2,1.0,.55,.2),(-1.6,1.0,.55,.2),(-D,1.0,.55,.2)]
-    else:S+=[(-lip,hw+.07,top+.05,ch),(-.5,hw+.07,top+.05,ch),(-.9,hw+.07,top+.05,ch),(-D,hw+.07,top+.05,ch)]
+    if L2:S+=[(-lip,hw+.07,top+.05,ch),(-.5,.9,.5,.17),(-.9,1.0,.55,.2),(-1.2,1.0,.55,.2),(-1.6,1.0,.55,.2),(-D,1.0,.55,.2)]
+    else:S+=[(-lip,hw+.07,top+.05,ch),(-.5,hw+.07,top+.05,ch),(-.9,hw+.07,top+.05,ch),(-1.3,hw+.07,top+.05,ch),(-D,hw+.07,top+.05,ch)]
     hwc,topc,chc=S[-1][1:];W=lambda z:np.interp(-z,[-s[0] for s in S[2:]],[s[1] for s in S[2:]])       # the chamber's half-width at depth z
     TOPZ=lambda z:np.interp(-z,[-s[0] for s in S[2:]],[s[2] for s in S[2:]])
     for i in range(len(S)-1):
@@ -256,20 +260,20 @@ def rock_bay(M,rk,level=1):
                 quad((a0+dx-.014,yf+dy,z0),(a0+dx+.014,yf+dy,z0),(a1+dx+.014,yf+dy,z1),(a1+dx-.014,yf+dy,z1),role,sh,(0,1,0))
             b0,b1=sx*(W(z0)-.004),sx*(W(z1)-.004);hy0=yf+(TOPZ(z0)-yf)*.5;hy1=yf+(TOPZ(z1)-yf)*.5      # wall strips at half height
             quad((b0,hy0-.018,z0),(b0,hy0+.018,z0),(b1,hy1+.018,z1),(b1,hy1-.018,z1),WIN,2.1,(-sx,0,0))
-    nd=9 if L2 else 6
+    nd=9 if L2 else 8
     for i in range(nd):
         z=-lip-.06-(D-lip-.5)*i/(nd-1);box(B,(0,yf+.005,z),(.035,.01,.09),GLOW)                       # centre-line dashes
     box(B,(0,yf+.004,.02-lip/2),(hw*1.9,.008,.03),ACC,sh=.9)                                          # threshold bar
     pz=-.62 if L2 else -.6;ring(B,(0,yf+.008,pz),.2 if L2 else .17,.011,ACC,seg=18,sides=4,axis='y')
     for a in range(4):box(B,(math.cos(a*PI/2+PI/4)*.11,yf+.005,pz+math.sin(a*PI/2+PI/4)*.11),(.03,.01,.03),WIN,sh=1.2)
     # ---- ribs and ceiling lamps
-    for z in ((-.42,-.78,-1.14,-1.5,-1.86) if L2 else (-.34,-.66,-.98)):
+    for z in ((-.42,-.78,-1.14,-1.5,-1.86) if L2 else (-.34,-.66,-.98,-1.3,-1.62)):
         w_=float(W(z));tp=float(TOPZ(z));c_=chc if L2 else ch;c_=min(c_,.2)
         for sx in (1,-1):
             box(B,(sx*(w_-.02),(yf+tp-c_)/2,z),(.04,tp-c_-yf,.05),MID,sh=.7)
             tube(B,[(sx*(w_-.02),tp-c_,z),(sx*(w_-c_),tp-.02,z)],[.025,.025],MID,.7,4,cap0=False,cap1=False)
         box(B,(0,tp-.02,z),(2*(w_-c_),.04,.05),MID,sh=.7)
-        for x in ((-.45,0,.45) if L2 else (-.25,.25)):box(B,(x,tp-.012,z+.16),(.16,.02,.07),WIN,sh=2.4)
+        for x in ((-.45,0,.45) if L2 else (-.4,.4)):box(B,(x,tp-.012,z+.16),(.16,.02,.07),WIN,sh=2.4)
     # ---- the back wall's glow panel and the stash
     if not L2:
         box(B,(0,yf+.2,-D+.012),(.56,.34,.024),MID,sh=.8)                                             # the stash vault's door
@@ -337,7 +341,7 @@ def rock_bay(M,rk,level=1):
             q=(w3((x,y,z-(.05 if z==-D else 0)))-rk.c)/(rk.R*rk.q);r=np.linalg.norm(q)
             if r>rk.rad(q/r)-.03:print('rock_bay: the chamber breaks the rock at',(round(x,2),round(y,2),z),round(float(rk.rad(q/r)-r),3))
     L=[lamps[i+3*k] for i in range(3) for k in range(2)]                                              # outermost pair first
-    return {'m':w3((0,(yf+top)/2,0)),'d':n,'u':v,'st':[w3(q) for q in L],'in':w3((0,(yf+topc)/2,-D*.55)),'w':hw,'h':(top-yf)/2,**({'fg':w3((.5,yf+.2,-D+.36))} if L2 else {})}
+    return {'dp':D,'m':w3((0,(yf+top)/2,0)),'d':n,'u':v,'st':[w3(q) for q in L],'in':w3((0,(yf+topc)/2,-D*.55)),'w':hw,'h':(top-yf)/2,**({'fg':w3((.5,yf+.2,-D+.36))} if L2 else {})}
 def lair(level=1):
     # a large asteroid with a base hidden in it: level 1 a hangar cut into the rock (rock_bay), a hatch and a whip antenna;
     # level 2 a bigger bay with the workshop and forge inside, a forge vent glowing in a crack, a stash of containers

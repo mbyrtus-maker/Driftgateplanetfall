@@ -61,7 +61,8 @@ function bmTurrets(R){const T=bmSeats(R);if(T)return T.map(t=>t.p);
 // cut level for the turn below, so keep the two in step). The pack keeps the bay's points in model units (MDL.i.by_lairN.bay:
 // m mouth, d facing, st lead-in lamps from the outermost pair in, in the hangar's middle, fg the level 2 forge). Drawn on
 // top of the model here: the lead-in lamps flash in turn toward the mouth, a soft light stands in the hangar, and a level 2
-// Lair's forge flickers warm deep in. Presentation only: docking is as it was (lairNear, within 260 m of the Lair).
+// Lair's forge flickers warm deep in. (5 Dec 2026) One mouth for both levels now, 61 m by 32 m (the pack's bay.dp is how deep
+// the hangar runs); a docking ship flies in along the bay's axis and launches out of it (16zzzzzzzzzzzzzzzzzzzzzzzzzzzzz_lairroom.js).
 const _lairBv={x:0,y:0,z:0};
 function lairBayFx(L,q){const M=MDL.i['by_lair'+((L.lvl||1)>=2?2:1)],B=M&&M.bay;if(!B||!B.st)return;const K=BM.K.lair,t=W.t,n=B.st.length>>1,up=!(L.build>S.T);
   for(let i=0;i<B.st.length;i++){const p=B.st[i],on=up&&((t*1.3-(i>>1)/n)%1+1)%1<.24;qRot(q,p[0]*K,p[1]*K,p[2]*K,_lairBv);sprite(L.x+_lairBv.x,L.y+_lairBv.y,L.z+_lairBv.z,on?7.5:3,[.78,.95,1],on?.95:.45)}
