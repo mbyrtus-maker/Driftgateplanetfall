@@ -27547,6 +27547,8 @@ function lbInv(R){const o={};const a=x=>{for(const k in x||{})o[k]=(o[k]||0)+x[k
 // a destroyed Lair: the berthed ship goes with it, its materials drifting as salvage
 {const o=lairWorldB;lairWorldB=function(dt){const before=(S.lairs||[]).filter(L=>L.berth||L.berthIn);const r=o.apply(this,arguments);
   try{for(const L of before)if(!(S.lairs||[]).includes(L)){const s=S.sectors[L.sid];for(const R of[L.berth,L.berthIn&&L.berthIn.rec])if(R){toDebris(s,lbInv(R));keyFeed(L.pid,`✕ Your ${CLASSES[R.cls].name} went down with the Lair.`,'bad')}L.berth=null;L.berthIn=null}}catch(e){console.error(e)}return r}}
+// for the Lair's crew bunk room (level 2): the crews you employ at your depots, by name, hull and job
+function lairCrews(P){const k=pkeyOf(P),o=[];for(const sid in S.stations||{}){const R=S.stations[sid];if(!R||R.owner!=='player'||R.kind!=='depot'||(R.pid||'me')!==k)continue;for(const c of R.crew||[])o.push({name:c.name,cls:c.cls,job:c.job,at:DEF[sid]?DEF[sid].name:sid})}return o}
 
 //@src 16zzzzzzzzzzzzzzzzzzzz_cockpit.js
 // ============================================================ the cockpit view, rebuilt (2 Dec 2026)
