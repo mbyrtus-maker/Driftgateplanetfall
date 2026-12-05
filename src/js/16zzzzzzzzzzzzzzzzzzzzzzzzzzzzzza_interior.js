@@ -15,15 +15,15 @@
 const IW={F:5,gh:4.2,wt:.4};
 let IW_FORCE=null;
 const IW_SETS={
-  company:{nm:'company works',wall:[.3,.32,.36],trim:[.2,.21,.24],floor:[.2,.21,.235],ceil:[.15,.16,.18],metal:[.34,.36,.4],dark:[.07,.075,.085],lightC:[1,.86,.68],lightK:.9,amb:.5,hK:1,vary:.07,dado:1.1,pipes:1,ribs:1,wood:[.4,.3,.2]},
-  companyHi:{nm:'company finish',wall:[.56,.55,.53],trim:[.3,.3,.33],floor:[.3,.29,.28],ceil:[.42,.42,.44],metal:[.5,.5,.52],dark:[.08,.08,.09],lightC:[1,.9,.74],lightK:1,amb:.6,hK:1.12,vary:.03,dado:1.1,panels:1,plants:1,banners:1,wood:[.5,.36,.22]},
-  halcyon:{nm:'Halcyon',wall:[.84,.86,.88],trim:[.62,.7,.72],floor:[.66,.7,.72],ceil:[.88,.9,.92],metal:[.75,.78,.8],dark:[.12,.16,.18],lightC:[.86,1,.97],lightK:1,amb:.68,hK:1.25,vary:.02,dado:.9,curves:1,glass:1,banners:1,plants:1,panels:1,wood:[.8,.78,.72],
+  company:{nm:'company works',wall:[.24,.27,.32],trim:[.13,.14,.17],floor:[.13,.14,.16],ceil:[.11,.12,.14],metal:[.3,.33,.38],dark:[.06,.065,.075],lightC:[.82,.93,1],lightK:.95,amb:.5,hK:1,vary:.05,dado:1.1,pipes:1,ribs:1,holo:1,wood:[.4,.3,.2]},
+  companyHi:{nm:'company finish',wall:[.46,.49,.54],trim:[.2,.22,.26],floor:[.14,.15,.17],ceil:[.3,.32,.36],metal:[.44,.46,.5],dark:[.07,.07,.08],lightC:[.92,.97,1],lightK:.85,amb:.5,hK:1.12,vary:.02,holo:1,dado:1.1,panels:1,plants:1,banners:1,wood:[.5,.36,.22]},
+  halcyon:{nm:'Halcyon',wall:[.66,.69,.72],trim:[.4,.5,.53],floor:[.24,.29,.32],ceil:[.6,.63,.66],metal:[.62,.66,.69],dark:[.1,.14,.16],lightC:[.8,1,.96],lightK:.7,amb:.46,hK:1.25,vary:.02,dado:.9,curves:1,glass:1,banners:1,plants:1,panels:1,holo:1,wood:[.8,.78,.72],
     names:{conc:'Charter concourse',market:'Market floor',tavern:'Charter lounge',plaza:'Banking floor'}},
   varkesh:{nm:'Varkesh',wall:[.3,.27,.25],trim:[.17,.15,.14],floor:[.2,.18,.17],ceil:[.14,.12,.11],metal:[.36,.33,.31],dark:[.06,.05,.05],lightC:[1,.5,.2],lightK:.95,amb:.4,hK:.82,vary:.08,dado:1.3,rivets:1,ribs:1,blast:1,notices:1,wood:[.3,.26,.22],
     names:{conc:'Muster hall',market:'Quartermaster stores',tavern:'Mess hall',plaza:'Drill yard'}},
-  ostrova:{nm:'Ostrova',wall:[.17,.16,.2],trim:[.6,.45,.2],floor:[.13,.12,.15],ceil:[.1,.09,.13],metal:[.55,.42,.2],dark:[.05,.04,.07],lightC:[.72,.56,1],lightK:.85,amb:.42,hK:1.5,vary:.05,dado:1.4,arches:1,stacks:1,wood:[.3,.2,.14],
+  ostrova:{nm:'Ostrova',wall:[.17,.16,.2],trim:[.6,.45,.2],floor:[.13,.12,.15],ceil:[.1,.09,.13],metal:[.55,.42,.2],dark:[.05,.04,.07],lightC:[.72,.56,1],lightK:.85,amb:.42,hK:1.5,vary:.05,dado:1.4,arches:1,stacks:1,holo:1,wood:[.3,.2,.14],
     names:{conc:'Reading hall',market:'Archive exchange',tavern:'Refectory',plaza:'Drive shrine'}},
-  freeport:{nm:'freeport',wall:[.36,.33,.3],trim:[.25,.3,.33],floor:[.24,.23,.22],ceil:[.19,.19,.2],metal:[.4,.4,.4],dark:[.07,.07,.08],lightC:[1,.82,.9],lightK:.9,amb:.52,hK:1,vary:.2,dado:1.1,patch:1,neon:1,pipes:1,stalls:1,wood:[.42,.32,.22],
+  freeport:{nm:'freeport',wall:[.28,.27,.28],trim:[.16,.19,.22],floor:[.15,.15,.16],ceil:[.13,.13,.15],metal:[.36,.37,.39],dark:[.06,.06,.07],lightC:[.9,.86,1],lightK:.9,amb:.5,holo:1,hK:1,vary:.2,dado:1.1,patch:1,neon:1,pipes:1,stalls:1,wood:[.42,.32,.22],
     names:{conc:'The crossways',market:'Bazaar',tavern:'Cantina',plaza:'Market square'}},
   unbound:{nm:'Unbound',wall:[.3,.24,.2],trim:[.18,.14,.12],floor:[.22,.19,.17],ceil:[.13,.11,.1],metal:[.34,.28,.22],dark:[.06,.05,.045],lightC:[1,.72,.4],lightK:.78,amb:.36,hK:.95,vary:.25,dado:1.2,patch:1,scrap:1,hang:1,wood:[.34,.24,.16],
     names:{conc:'The gut',market:'Fence row',tavern:'The Rusty Tankard',plaza:'Salvage yard'}}};
@@ -32,7 +32,7 @@ const IW_SETS={
 function iwStyle(owner,rich,pid){let k=owner==='player'?'company':owner==='neutral'?'freeport':owner==='pirate'?'unbound':IW_SETS[owner]?owner:'freeport';if(IW_FORCE&&IW_SETS[IW_FORCE])k=IW_FORCE;
   let acc=[.9,.7,.3];try{acc=hexRGB(owner==='player'?coCol(pid||'me'):sideCol(owner))}catch(e){}if(IW_FORCE&&IW_FORCE!=='company')try{acc=hexRGB(sideCol(IW_FORCE==='freeport'?'neutral':IW_FORCE==='unbound'?'pirate':IW_FORCE))}catch(e){}
   const B=IW_SETS[k],s=Object.assign({},B,{key:k,acc,rich:0});
-  if(k==='company'&&rich>0){const H=IW_SETS.companyHi,t=clamp(rich,0,1);for(const f of['wall','trim','floor','ceil','metal','lightC','wood'])s[f]=mixC(B[f],H[f],t);s.amb=B.amb+(H.amb-B.amb)*t;s.hK=B.hK+(H.hK-B.hK)*t;s.vary=B.vary+(H.vary-B.vary)*t;s.pipes=t<.45;s.ribs=t<.7;s.panels=t>=.3;s.plants=t>=.3;s.banners=1;s.rich=t}
+  if(k==='company'&&rich>0){s.holo=1;const H=IW_SETS.companyHi,t=clamp(rich,0,1);for(const f of['wall','trim','floor','ceil','metal','lightC','wood'])s[f]=mixC(B[f],H[f],t);s.amb=B.amb+(H.amb-B.amb)*t;s.hK=B.hK+(H.hK-B.hK)*t;s.vary=B.vary+(H.vary-B.vary)*t;s.pipes=t<.45;s.ribs=t<.7;s.panels=t>=.3;s.plants=t>=.3;s.banners=1;s.rich=t}
   return s}
 function iwName(S0,k,def){return S0.names&&S0.names[k]||def}
 // ---- the plan builder
@@ -60,7 +60,7 @@ function iwPlan(S0,seed){const b=LRM.body,P={S:S0,seed:seed||7,zones:[],sol:[],r
   P.person=(o)=>P.npc.push(Object.assign({ph:P.npc.length*1.37,sp:1.1},o));
   return P}
 // what a prop takes up on the floor: [half-width, half-depth] before its turn
-const IW_SOL={workbench:[1.6,.5],bench:[1,.3],facade:[6,5],flag:[.15,.15],depboard:[2.6,.15],machine:[1.3,1],forge:[1.6,1.4],console:[.9,.45],table:[.75,.75],bar:[2,.45],bed:[1.1,.85],desk:[1.1,.55],bunk:[1.05,.55],planter:[.8,.8],stall:[1.5,.9],shelf:[1.6,.35],shrine:[1,1],
+const IW_SOL={container:[1.25,3.05],loader:[.95,1.6],holobase:[1.2,1.2],workbench:[1.6,.5],bench:[1,.3],facade:[6,5],flag:[.15,.15],depboard:[2.6,.15],machine:[1.3,1],forge:[1.6,1.4],console:[.9,.45],table:[.75,.75],bar:[2,.45],bed:[1.1,.85],desk:[1.1,.55],bunk:[1.05,.55],planter:[.8,.8],stall:[1.5,.9],shelf:[1.6,.35],shrine:[1,1],
   locker:[.5,.3],sofa:[1.2,.5],maptable:[1,1],gunseat:[.8,.9],prefab:[3,2.2],lamppost:[.2,.2],tree:[.5,.5],fount:[1.6,1.6],crates:[1.1,1.1],board:[0,0],rack:[0,0],tram:[1.5,5]};
 function iwClear(R,sd,a,m){for(const q of R.gaps[sd])if(a>q[0]-(m||.7)&&a<q[1]+(m||.7))return false;return true}
 // ---- the mesh of a plan
@@ -73,7 +73,7 @@ function iwBuild(P){const g=new GB(),gl=new GB(),S0=P.S,rn=cvBrRng(9000+(P.seed|
   const bx=(x,y,z,w,h,d,col,em,q)=>g.set(x,y,z,q).box(w,h,d,col,em);
   const lamp=(x,y,z,k,rad,R)=>{const c=S0.lightC;k*=.42;if(R&&R.sky){bx(x,y,z,.5,.12,.5,c,1);glow.push([x,y-.8,z,c,k*S0.lightK,rad]);return}
     if(S0.hang){const dl=.9+rn()*.8;bx(x,y-dl/2,z,.03,dl,.03,BLK);bx(x,y-dl-.12,z,.26,.24,.26,c,1);bx(x,y-dl+.04,z,.4,.07,.4,DK);glow.push([x,y-dl-.6,z,c,k*S0.lightK,rad]);return}
-    if(S0.curves||S0.panels){bx(x,y-.03,z,1.5,.05,.34,c,1)}else if(S0.arches){bx(x,y-.5,z,.05,1,.05,S0.trim);bx(x,y-1.05,z,.3,.34,.3,c,1)}else{bx(x,y-.08,z,.5,.16,.5,c,1);bx(x,y+.04,z,.66,.1,.66,DK)}
+    if(S0.curves||S0.panels){bx(x,y-.03,z,2.4,.05,.26,c,1);bx(x,y-.03,z,.26,.05,2.4,c,1)}else if(!S0.rivets&&!S0.arches){bx(x,y-.04,z,2.6,.06,.2,c,1);bx(x,y-.02,z,2.8,.05,.4,DK)}else if(S0.arches){bx(x,y-.5,z,.05,1,.05,S0.trim);bx(x,y-1.05,z,.3,.34,.3,c,1)}else{bx(x,y-.08,z,.5,.16,.5,c,1);bx(x,y+.04,z,.66,.1,.66,DK)}
     glow.push([x,y-(S0.arches?1.5:.6),z,c,k*S0.lightK,rad])};
   // ---- the shell of each room
   const wall=(R,sd)=>{if(R.no[sd])return;const hz=sd==='n'||sd==='s',a0=hz?R.x0:R.z0,a1=hz?R.x1:R.z1,f=sd==='n'?R.z0:sd==='s'?R.z1:sd==='w'?R.x0:R.x1,N=sd==='n'?[0,0,-1]:sd==='s'?[0,0,1]:sd==='w'?[-1,0,0]:[1,0,0],
@@ -93,7 +93,15 @@ function iwBuild(P){const g=new GB(),gl=new GB(),S0=P.S,rn=cvBrRng(9000+(P.seed|
     for(const sd of'nsew'){if(R.no[sd])continue;const hz=sd==='n'||sd==='s',a0=hz?R.x0:R.z0,a1=hz?R.x1:R.z1,L=a1-a0;
       const along=(sp,fn)=>{const n=Math.max(1,Math.round(L/sp));for(let i=0;i<n;i++){const a=a0+L*(i+.5)/n;if(iwClear(R,sd,a))fn(a,i)}};
       const wb=(a,dd,y,ww,hh,th,col,em)=>{const p=at(R,sd,a,dd);if(hz)bx(p[0],y,p[1],ww,hh,th,col,em);else bx(p[0],y,p[1],th,hh,ww,col,em)};
-      // ribs: columns up the walls, heavier with the armour works
+      // (5 Dec 2026, user: "doesn't look very futuristic") a line of light at the foot of every wall in the owner's colour and a
+      // cove of light at its head; panes of light with running lines on the walls of the larger rooms
+      const N=sd==='n'?[0,0,-1]:sd==='s'?[0,0,1]:sd==='w'?[-1,0,0]:[1,0,0];
+      {const G0=R.gaps[sd].filter(q=>q[2]<=y0+.3).sort((p,r)=>p[0]-r[0]).concat([[a1,a1]]),fc=S0.rivets?scaleC(S0.lightC,.9):S0.scrap?null:ACC,cc=S0.hang||S0.arches?null:S0.lightC;let c=a0;
+        if(fc)for(const q of G0){if(q[0]-c>.5)wb((c+q[0])/2,.05,y0+.07,q[0]-c-.2,.05,.06,fc,S0.rivets?.7:.85);c=q[1]}
+        if(cc&&!R.gaps[sd].some(q=>q[3]>=y1-.3))wb((a0+a1)/2,.07,y1-.09,L-.3,.06,.1,cc,1)}
+      if(S0.holo&&L>9&&R.h>3.2&&!R.nopane)along(big?10:7,(a,i)=>{if(i%2)return;const p=at(R,sd,a,.12),yy=y0+2.05,w=1.7,hh=1,C=S0.arches?S0.lightC:mixC(ACC,[.5,.85,1],.45);gl.T=null;
+        const Q=hz?[[p[0]-w/2,yy-hh/2,p[1]],[p[0]+w/2,yy-hh/2,p[1]],[p[0]+w/2,yy+hh/2,p[1]],[p[0]-w/2,yy+hh/2,p[1]]]:[[p[0],yy-hh/2,p[1]-w/2],[p[0],yy-hh/2,p[1]+w/2],[p[0],yy+hh/2,p[1]+w/2],[p[0],yy+hh/2,p[1]-w/2]];gl.quad(Q[0],Q[1],Q[2],Q[3],scaleC(C,3),1,[p[0]-N[0]*50,yy,p[1]-N[2]*50]);
+        wb(a,.12,yy+hh/2,w,.03,.03,C,1);wb(a,.12,yy-hh/2,w,.03,.03,C,1);for(let k=0;k<4;k++)wb(a-.25+rn()*.3,.13,yy+.3-k*.2,.5+rn()*.7,.035,.02,C,.9);wb(a,.03,yy,w+.16,hh+.16,.04,DK);glow.push([p[0]-N[0]*.8,yy,p[1]-N[2]*.8,C,.16,2.6])});
       if(S0.ribs||arm)along(big?9:6,(a)=>{const t=.34+.22*arm;wb(a,t/2,y0+R.h/2,.5+.25*arm,R.h,t,v(MT));if(arm>=2)wb(a,t+.03,y0+1.2,.7+.25*arm,.5,.06,[.95,.64,.1],.25);if(arm>=3)wb(a,t/2+.2,y0+R.h-.4,1.6,.5,t+.4,v(S0.trim))});
       if(S0.pipes&&L>5){for(const[yy,r]of[[R.h-.5,.09],[R.h-.75,.06]]){let c=a0;const G=R.gaps[sd].filter(q=>q[3]>y0+yy-.2).sort((p,q)=>p[0]-q[0]);for(const q of G.concat([[a1,a1]])){if(q[0]-c>.3)wb((c+q[0])/2,r+.03,y0+yy,q[0]-c,r*2,r*2,yy>R.h-.6?v(MT):scaleC(ACC,.5));c=q[1]}}
         along(7,(a)=>wb(a+1.2,.16,y0+R.h-.5,.3,.34,.3,scaleC(ACC,.7)))}
@@ -107,6 +115,7 @@ function iwBuild(P){const g=new GB(),gl=new GB(),S0=P.S,rn=cvBrRng(9000+(P.seed|
       if(S0.banners&&(big||R.banner)&&R.h>3.6)along(big?8:5,(a)=>{const hh=Math.min(3.2,R.h-2);wb(a,.05,y1-.5-hh/2,1,hh,.04,scaleC(ACC,.85),.08);wb(a,.07,y1-.5-hh/2,.5,.5,.03,[.92,.9,.84],.15);wb(a,.06,y1-.45,1.2,.08,.08,S0.trim)});
       if(S0.stacks&&R.stk&&L>6)along(4,(a)=>{for(let k=0;k<Math.floor((R.h-.6)/.62);k++){wb(a,.2,y0+.3+k*.62,2.6,.05,.4,S0.wood);for(let j=0;j<7;j++)if(rn()<.85)wb(a-1.1+j*.36,.2,y0+.56+k*.62,.26,.42,.3,v([[.4,.18,.16],[.2,.25,.4],[.5,.42,.2],[.2,.34,.26]][Math.floor(rn()*4)],.2))}});
     }
+    if(big&&!R.nofl&&!S0.scrap){const lx=w>=d,n=Math.floor((lx?w:d)/3.2);for(let i=1;i<n;i++){const u=i/n;for(const o of[-.28,.28])bx(lx?R.x0+w*u:R.x0+w*(.5+o),y0+.012,lx?R.z0+d*(.5+o):R.z0+d*u,lx?1.2:.1,.02,lx?.1:1.2,S0.rivets?scaleC(S0.lightC,.8):S0.lightC,.75)}}
     if(S0.ribs&&big&&!R.nobeam){const n=Math.round(d/9);for(let i=1;i<n;i++)bx((R.x0+R.x1)/2,y1-.45,R.z0+d*i/n,w,.9,.6,v(MT))}
     if(S0.arches&&big){const n=Math.round(d/8);for(let i=1;i<n;i++){bx((R.x0+R.x1)/2,y1-.3,R.z0+d*i/n,w,.2,.2,S0.trim)}}
     if(S0.curves&&big){const n=Math.round(d/8);for(let i=1;i<n;i++)bx((R.x0+R.x1)/2,y1-.06,R.z0+d*i/n,w,.05,.12,ACC,.6)}
@@ -124,6 +133,10 @@ function iwBuild(P){const g=new GB(),gl=new GB(),S0=P.S,rn=cvBrRng(9000+(P.seed|
     for(const s of[-1,1]){if(hz)bx(D.c+s*(D.w/2+.12),D.y+h/2,D.z,.24,h,t,col);else bx(D.x,D.y+h/2,D.c+s*(D.w/2+.12),t,h,.24,col)}
     if(hz){bx(D.c,D.top+.12,D.z,D.w+.48,.24,t,col);bx(D.c,D.y+.01,D.z,D.w,.02,t,S0.trim);if(S0.blast||D.A.arm>=2)bx(D.c,D.top+.34,D.z,D.w+.3,.2,t+.06,[.95,.64,.1],.2)}
     else{bx(D.x,D.top+.12,D.c,t,.24,D.w+.48,col);bx(D.x,D.y+.01,D.c,t,.02,D.w,S0.trim);if(S0.blast||D.A.arm>=2)bx(D.x,D.top+.34,D.c,t+.06,.2,D.w+.3,[.95,.64,.1],.2)}
+    {const gc=D.lock?[1,.35,.25]:S0.rivets?S0.lightC:mixC(ACC,[.6,.9,1],.4),bw=Math.max(2.6,Math.min(D.w+.4,5)),by=D.top+.62;for(const s of[-1,1]){if(hz)bx(D.c+s*(D.w/2-.02),D.y+h/2,D.z,.04,h,t+.04,gc,.9);else bx(D.x,D.y+h/2,D.c+s*(D.w/2-.02),t+.04,h,.04,gc,.9)}
+      for(const o of[-1,1]){const R2=o<0?(D.ax==='s'||D.ax==='e'?D.A:D.B):(D.ax==='s'||D.ax==='e'?D.B:D.A),lab=R2===D.A?D.la:D.lb;if(!lab||R2.sky&&!lab)continue;if(by+.4>R2.y+R2.h&&!R2.sky)continue;const off=o*(t/2+.07);
+        if(hz){bx(D.c,by,D.z+off,bw,.56,.07,BLK);bx(D.c,by,D.z+off+o*.04,bw-.12,.44,.02,scaleC(gc,.22),.9);bx(D.c,by+.3,D.z+off,bw,.04,.09,gc,1);bx(D.c,by-.3,D.z+off,bw,.04,.09,gc,1)}
+        else{bx(D.x+off,by,D.c,.07,.56,bw,BLK);bx(D.x+off+o*.04,by,D.c,.02,.44,bw-.12,scaleC(gc,.22),.9);bx(D.x+off,by+.3,D.c,.09,.04,bw,gc,1);bx(D.x+off,by-.3,D.c,.09,.04,bw,gc,1)}}}
     if(D.lock){const c=[1,.3,.2];if(hz){bx(D.c+D.w/2+.12,D.y+1.5,D.z+t/2+.01,.1,.16,.03,c,1);bx(D.c+D.w/2+.12,D.y+1.5,D.z-t/2-.01,.1,.16,.03,c,1)}else{bx(D.x+t/2+.01,D.y+1.5,D.c+D.w/2+.12,.03,.16,.1,c,1);bx(D.x-t/2-.01,D.y+1.5,D.c+D.w/2+.12,.03,.16,.1,c,1)}}}
   for(const Sh of P.shut){const R=Sh.R,p=at(R,Sh.side,Sh.c,.08),hz=Sh.side==='n'||Sh.side==='s';if(hz){bx(p[0],R.y+1.45,p[1],Sh.w,2.9,.12,v(MT,.04));for(let i=0;i<7;i++)bx(p[0],R.y+.3+i*.4,p[1],Sh.w,.05,.16,DK);bx(p[0],R.y+3,p[1],Sh.w+.4,.2,.2,[.95,.64,.1],.2)}
     else{bx(p[0],R.y+1.45,p[1],.12,2.9,Sh.w,v(MT,.04));for(let i=0;i<7;i++)bx(p[0],R.y+.3+i*.4,p[1],.16,.05,Sh.w,DK);bx(p[0],R.y+3,p[1],.2,.2,Sh.w+.4,[.95,.64,.1],.2)}}
@@ -131,9 +144,12 @@ function iwBuild(P){const g=new GB(),gl=new GB(),S0=P.S,rn=cvBrRng(9000+(P.seed|
     const ln=Math.hypot(St.zt-St.zf,St.y1-St.y0),an=Math.atan2(St.y1-St.y0,St.zt-St.zf),q=qAxis(1,0,0,-an,q0());for(const s of[-1,1]){bx(xm+s*(w/2-.08),(St.y0+St.y1)/2+.95,(St.zf+St.zt)/2,.06,.06,ln,S0.trim,0,q);bx(xm+s*(w/2-.08),(St.y0+St.y1)/2-.3,(St.zf+St.zt)/2,.08,.3,ln,DK,0,q)}
     glow.push([xm,(St.y0+St.y1)/2+2.4,(St.zf+St.zt)/2,S0.lightC,.5,6])}
   for(const k of P.kiosks)lrKioskMesh(g,k[0],k[2],k[1],k[3],glow,mixC(ACC,[.5,.9,1],.5));
+  // a holo label over every station: a pane of light with its name on it (the overlay writes the name), in the station's colour
+  for(const s of P.st){if(s.kiosk||s.nolabel||s.id==='bed')continue;const q=cvRy(Math.atan2(s.x-s.a[0],s.z-s.a[1])),y=s.y+(s.ly||2.2),c=s.hc||mixC(ACC,[.55,.9,1],.55),w=Math.max(1.5,Math.min(4.2,(s.label||s.name).length*.165+.5));
+    gl.set(s.a[0],y,s.a[1],q).box(w,.5,.02,scaleC(c,2.4),1);gl.T=null;g.set(s.a[0],y+.27,s.a[1],q).box(w,.03,.03,c,1);g.set(s.a[0],y-.27,s.a[1],q).box(w,.03,.03,c,1);g.set(s.a[0],y-.27-.12,s.a[1],q).box(.03,.24,.03,c,.8);g.T=null}
   try{iwProps(g,gl,P,glow,fires,rn,v)}catch(e){lrErr(e)}
   if(P.extra)try{P.extra(g,gl,glow,fires,{bx,sheet,lamp,v,rn})}catch(e){lrErr(e)}
-  lrBake(g.d,glow,P.amb===undefined?S0.amb:P.amb);const rm=g.upload();rm.glass=gl.upload();rm.fires=fires;return rm}
+  lrBake(g.d,glow,P.amb===undefined?S0.amb:P.amb);const rm=g.upload();rm.glass=gl.upload();rm.fires=fires;if(P.field)rm.field=lrFieldMesh(P.field.mw,P.field.mh,P.field.z,P.field.c);return rm}
 // ---- the outside of a building that stands on a street: outward walls with the room's own doorways, upper storeys with lit
 // windows, a roof and its owner's crown (a dome, bastions, a spire, a neon board, welded plates)
 function iwCrown(K,x,y,z,w,d,big){const{bx,g,S0,rn,glow}=K,k=S0.key,m=Math.min(w,d),A=S0.acc;
@@ -169,7 +185,9 @@ function iwProps(g,gl,P,glow,fires,rn,v){const S0=P.S,ACC=S0.acc,MT=S0.metal,DK=
     case'forge':{B(0,1.2,0,3.2,2.4,2.8,v([.28,.24,.22]));B(0,2.9,0,1.2,1,1.2,DK);B(0,3.9,0,.8,1.2,.8,BLK);B(0,.9,1.42,1.6,.9,.06,BLK);const w=W(0,.62,1.5);fires.push({x:w[0],y:w[1],z:w[2],w:.5});GL(0,1,2.2,[1,.5,.15],.9,4.5);B(1.9,.45,.8,.6,.9,.6,MT);break}
     case'console':{B(0,.5,0,1.8,1,.8,v(MT));B(0,1.25,-.18,1.7,.6,.06,BLK,0);f(0,1.25,-.14,cvRx(-.2)).box(1.56,.5,.02,a.c||ACC,.75);B(0,1.02,.2,1.5,.04,.34,DK);for(let i=0;i<5;i++)B(-.6+i*.3,1.05,.2,.14,.03,.1,[[.3,1,.5],[1,.7,.2],[.4,.7,1]][i%3],1);GL(0,1.4,.8,a.c||ACC,.35,2.6);break}
     case'bigscreen':{const w=a.w||4,h=a.h||2.2;B(0,a.y0||1.9,0,w+.2,h+.2,.08,BLK);B(0,a.y0||1.9,.05,w,h,.02,a.c||[.08,.14,.26],.55);GL(0,a.y0||1.9,1.2,a.c||[.4,.6,.9],.3,4);break}
-    case'board':{const w=a.w||2.4;B(0,1.75,0,w,1.5,.06,WD);B(0,1.75,.04,w-.2,1.3,.02,a.c||[.82,.78,.66],a.em||0);for(let i=0;i<(a.n||6);i++)B(-w/2+.4+(i%4)*(w-.8)/3,2.05-Math.floor(i/4)*.6,.06,.4,.46,.01,v([.9,.86,.74],.12));break}
+    case'board':{const w=a.w||2.4,tc=a.c?mixC(a.c,ACC,.3):mixC(ACC,[.6,.9,1],.5);B(0,1.75,0,w,1.5,.06,S0.scrap?WD:BLK);B(0,1.75,.04,w-.14,1.36,.02,[.05,.07,.1],.25);B(0,2.47,.05,w-.14,.04,.03,tc,1);
+      for(let i=0;i<(a.n||6);i++){const cx=-w/2+.42+(i%4)*(w-.84)/3,cy=2.08-Math.floor(i/4)*.62;B(cx,cy,.055,.42,.5,.012,[.1,.14,.2],.3);B(cx,cy+.16,.065,.32,.035,.01,tc,.9);for(let k=0;k<3;k++)B(cx-.04+rn()*.04,cy+.04-k*.09,.065,.2+rn()*.12,.02,.01,[.7,.8,.9],.6)}
+      GL(0,1.8,.9,tc,.18,2.4);break}
     case'table':{B(0,.74,0,1.3,.06,1.3,WD);B(0,.37,0,.14,.74,.14,MT);B(0,.03,0,.6,.06,.6,MT);const n=a.n===undefined?3:a.n;for(let i=0;i<n;i++){const an=i/n*TAU+.4;B(Math.cos(an)*1.05,.24,Math.sin(an)*1.05,.4,.48,.4,S0.rich>.4||S0.curves?scaleC(ACC,.6):MT)}if(a.mug){B(.2,.83,.1,.1,.14,.1,[.7,.6,.3]);B(-.3,.82,-.2,.1,.12,.1,[.5,.55,.6])}break}
     case'longtable':{const L=a.len||5;B(0,.74,0,L,.07,1,WD);for(const s of[-1,1]){B(s*(L/2-.3),.37,0,.1,.74,.8,MT);B(0,.42,s*.85,L,.06,.36,WD);B(s*(L/2-.3),.21,.85,.08,.42,.3,MT);B(s*(L/2-.3),.21,-.85,.08,.42,.3,MT)}break}
     case'bar':{const L=a.len||4,top=S0.rich>.4||S0.curves?[.2,.18,.16]:WD;B(0,.55,0,L,1.1,.6,v(S0.trim));B(0,1.13,.05,L+.2,.07,.8,top);B(0,.1,.42,L,.06,.12,S0.metal);for(let i=0;i<Math.floor(L/1.1);i++)B(-L/2+.6+i*1.1,.38,.95,.36,.76,.36,MT);
@@ -206,6 +224,9 @@ function iwProps(g,gl,P,glow,fires,rn,v){const S0=P.S,ACC=S0.acc,MT=S0.metal,DK=
     case'bench':{B(0,.45,0,2,.08,.5,WD);B(0,.8,-.22,2,.5,.06,WD);for(const s of[-1,1])B(s*.9,.22,0,.08,.45,.5,MT);break}
     case'flag':{B(0,4,0,.1,8,.1,MT);B(.9,7,0,1.7,1.1,.04,scaleC(ACC,.9),.15);break}
     case'depboard':{const w=a.w||5;B(0,2.4,0,w+.3,2.6,.12,BLK);B(0,2.4,.07,w,2.3,.02,[.06,.1,.18],.5);for(const s of[-1,1])B(s*w*.45,.6,0,.14,1.2,.14,MT);GL(0,2.4,1.4,[.4,.6,.9],.35,4);break}
+    case'container':{const c=a.c||CR[(a.i||0)%5],L=a.len||6;B(0,1.3,0,2.4,2.6,L,v(c,.06));for(let i=0;i<Math.floor(L/.6);i++)B(1.21,1.3,-L/2+.3+i*.6,.03,2.3,.12,scaleC(c,.7));for(let i=0;i<Math.floor(L/.6);i++)B(-1.21,1.3,-L/2+.3+i*.6,.03,2.3,.12,scaleC(c,.7));B(0,1.3,L/2+.01,2.2,2.4,.03,scaleC(c,.8));B(.5,1.3,L/2+.04,.05,1.8,.03,MT);B(-.5,1.3,L/2+.04,.05,1.8,.03,MT);B(0,2.63,0,2.44,.06,L+.04,scaleC(c,.6));B(.9,2.2,L/2+.05,.3,.2,.02,ACC,.8);break}
+    case'loader':{const Y=[.9,.66,.12];B(0,.75,-.3,1.5,.9,2.2,v(Y,.05));B(0,1.6,-.9,1.4,.9,.9,[.16,.17,.2]);B(0,1.75,-.55,1.2,.5,.04,[.3,.5,.6],.35);for(const sx of[-1,1]){B(sx*.8,.35,.5,.3,.7,.7,BLK);B(sx*.8,.35,-1.1,.3,.7,.7,BLK);B(sx*.45,1.5,.95,.1,3,.12,MT);B(sx*.4,.12,1.9,.14,.08,1.6,MT)}B(0,2.9,.95,1,.1,.12,MT);B(0,.6,1.05,1.1,.9,.08,MT);B(0,2.15,-.9,.2,.16,.2,[1,.6,.1],1);B(0,1.24,-1.42,1.2,.1,.04,[1,.2,.15],.8);GL(0,2,.5,[1,.7,.2],.2,2.5);break}
+    case'holobase':{f(0,.2,0).cyl(1.1,1.25,.4,14,v(MT));f(0,.42,0).cyl(.95,.95,.05,16,BLK);f(0,.46,0).torus(.8,.03,18,4,ACC,1);f(0,.46,0).torus(.45,.02,14,4,[.5,.9,1],1);for(let i=0;i<4;i++){const an=i/4*TAU+.4;B(Math.cos(an)*1.02,.5,Math.sin(an)*1.02,.1,.3,.1,[.5,.9,1],1)}GL(0,1.6,0,[.4,.8,1],.5,3.5);break}
     case'pillar':{f(0,(a.h||6)/2,0).cyl(a.r||.5,a.r||.5,a.h||6,S0.arches||S0.curves?12:4,S0.arches?v(S0.wall,.04):S0.curves?[.9,.91,.93]:v(MT));f(0,.2,0).cyl((a.r||.5)+.2,(a.r||.5)+.2,.4,8,S0.trim);f(0,(a.h||6)-.2,0).cyl((a.r||.5)+.2,(a.r||.5)+.2,.4,8,S0.trim);break}
     case'cradle':{const w=a.w||4,d=a.d||6;for(const s of[-1,1]){B(s*w*.6,.25,0,.5,.5,d*1.2,MT);B(s*w*.6,.7,d*.4,.4,.5,.4,HZ,.2);B(s*w*.6,.7,-d*.4,.4,.5,.4,HZ,.2)}break}
     case'rackframe':{const w=a.w||6,hh=a.h||6,d=a.d||8;for(const sx of[-1,1])for(const sz of[-1,1])B(sx*w,hh/2,sz*d,.3,hh,.3,MT);for(const yy of a.ys||[hh]){B(0,yy,-d,2*w,.24,.3,MT);B(0,yy,d,2*w,.24,.3,MT);for(const sx of[-1,1])B(sx*w,yy,0,.3,.24,2*d,MT);B(0,yy-.2,0,.5,.3,2*d,DK)}B(0,.012,d+.8,2*w,.02,.2,HZ,.4);break}
@@ -247,9 +268,9 @@ function iwSite(def){const site={def,rooms:def.names||{},coolTxt:def.coolTxt,coo
   return site}
 // going in: the frame (where the place stands and which way +z looks), then the Lair's own walk takes over
 function iwEnter(site,o){if(LR)return'';const H={site,dk:o.dk,O:o.O,q:o.q,sid:o.sid,x:2e9,z:0,y:0,yaw:0,pitch:0,keys:{},mode:'walk',panel:null,bob:0,mx:-1,my:-1,sel:o.sid,room:'',t0:S.T,mapT:-9,bay:false,lv:2,L:o.L||{sid:o.sid,stash:{}}};Object.assign(H,o.x||{});
-  LR=H;try{site.refresh(H)}catch(e){LR=null;throw e}
+  if(LR_LAST&&LR_LAST.k===lrPlaceKey(H)&&LR_LAST.dist)H.dist=LR_LAST.dist;LR=H;try{site.refresh(H);lrResume(H)}catch(e){LR=null;throw e}
   $('dock').hidden=true;try{$('hud').classList.add('htroom')}catch(e){}cam.snap=true;try{SFX.clunk&&SFX.clunk()}catch(e){}htLock();
-  flash((o.hello||'On foot.')+' W A S D walk (Shift runs), the mouse looks, E uses what you stand at. Q is the quick menu: every screen here, one key away.');return''}
+  flash((o.hello||'On foot.')+' W A S D walk (Shift runs), the mouse looks, E uses what you stand at. Q brings the dock menu back; the ☰ button and the kiosks list every screen here.');return''}
 // ---- the overlay of a site: screens, signs, door names, stations, people's names, the top line and the prompt
 function iwOverlay(H,def){const c=octx,P=S.player,p=W.player,Pl=H.Pl,o={x:0,y:0,d:0,behind:false},SF='"Saira Semi Condensed",sans-serif';c.setTransform(DPR,0,0,DPR,0,0);c.clearRect(0,0,VW,VH);
   if(H.flash>0){c.fillStyle=`rgba(225,232,255,${.35*clamp(H.flash/.3,0,1)})`;c.fillRect(0,0,VW,VH)}
@@ -258,24 +279,30 @@ function iwOverlay(H,def){const c=octx,P=S.player,p=W.player,Pl=H.Pl,o={x:0,y:0,
   c.setTransform(DPR,0,0,DPR,0,0);c.textAlign='center';
   if(walk){
     for(const s of Pl.signs){if(s.room&&s.room!==H.room)continue;if(Math.abs(s.y-H.y)>(s.far?40:6))continue;const q=lrProj(H,s.x,s.y,s.z,o);if(q.behind||q.d>(s.far||26)||q.d<1.2)continue;c.font=`700 ${s.big?15:12}px ${SF}`;c.fillStyle=s.col||'rgba(236,228,207,.85)';c.fillText(String(s.t).toUpperCase(),q.x,q.y);if(s.t2){c.font=`500 11px ${SF}`;c.fillStyle='rgba(200,210,225,.75)';c.fillText(typeof s.t2==='function'?s.t2(H):s.t2,q.x,q.y+14)}}
-    for(const D of Pl.doors){if(D.A.id!==H.room&&D.B.id!==H.room)continue;const q=lrProj(H,D.x,D.top+.25,D.z,o);if(q.behind||q.d>24||q.d<1.5)continue;const t=D.A.id===H.room?D.la:D.lb;if(!t)continue;c.font=`600 11px ${SF}`;c.fillStyle=D.lock&&!H.priv?'rgba(255,140,120,.85)':'rgba(200,210,225,.7)';c.fillText((t+(D.lock?(H.priv?'':' · owner and officers only'):'')).toUpperCase(),q.x,q.y)}
+    for(const D of Pl.doors){if(D.A.id!==H.room&&D.B.id!==H.room)continue;const q=lrProj(H,D.x,D.top+.5,D.z,o);if(q.behind||q.d>46||q.d<1.5)continue;const t=D.A.id===H.room?D.la:D.lb;if(!t)continue;c.font=`700 ${q.d<14?15:q.d<28?13:11}px ${SF}`;c.fillStyle=D.lock&&!H.priv?'rgba(255,150,130,.95)':'rgba(225,240,255,.95)';c.fillText((t+(D.lock?(H.priv?'':' · owner and officers only'):'')).toUpperCase(),q.x,q.y)}
     for(const Sh of Pl.shut){if(Sh.R.id!==H.room)continue;const hz=Sh.side==='n'||Sh.side==='s',x=hz?Sh.c:(Sh.side==='w'?Sh.R.x0:Sh.R.x1),z=hz?(Sh.side==='n'?Sh.R.z0:Sh.R.z1):Sh.c,q=lrProj(H,x,Sh.R.y+3.4,z,o);if(q.behind||q.d>30)continue;c.font=`600 11px ${SF}`;c.fillStyle='rgba(240,178,74,.7)';c.fillText(Sh.txt.toUpperCase(),q.x,q.y)}
     for(const n of(H.guests||[])){if(n._x===undefined)continue;const q=lrProj(H,n._x,n._y+1.98,n._z,o);if(q.behind||q.d>30)continue;c.font=`700 12px ${SF}`;c.fillStyle='#bfe9ff';c.fillText(n.name,q.x,q.y);c.font=`500 10px ${SF}`;c.fillStyle='rgba(200,210,225,.75)';c.fillText(n.sub||'pilot',q.x,q.y+12)}
     if(def.signs)try{def.signs(H,c,o,SF)}catch(e){lrErr(e)}}
   const near=lrNear();
-  if(walk)for(const s of H.st||[]){if(Math.abs(s.y-H.y)>2.6||(s.room&&H.room&&s.room!==H.room&&!s.wide))continue;const q=lrProj(H,s.a[0],s.y+(s.id==='bed'?1.3:s.ly||2.2),s.a[1],o);if(q.behind||q.d>(s.wide||22))continue;const on=near===s;c.font=`700 ${on?14:12}px ${SF}`;c.fillStyle=on?'#f0b24a':s.shut?'rgba(170,176,190,.6)':'rgba(220,228,240,.85)';c.fillText(s.name.toUpperCase(),q.x,q.y);c.font=`500 11px ${SF}`;c.fillStyle='rgba(200,210,225,.7)';c.fillText(s.shut?s.why:s.sub,q.x,q.y+14)}
+  if(walk)for(const s of H.st||[]){if(Math.abs(s.y-H.y)>2.6||(s.room&&H.room&&s.room!==H.room&&!s.wide))continue;const q=lrProj(H,s.a[0],s.y+(s.id==='bed'?1.3:s.ly||2.2)-.06,s.a[1],o);if(q.behind||q.d>(s.wide||30))continue;const on=near===s;c.font=`700 ${on?15:q.d<16?13:11}px ${SF}`;c.fillStyle=on?'#ffd27a':s.shut?'rgba(170,176,190,.6)':s.hcs||'rgba(235,245,255,.95)';c.fillText((s.label||s.name).toUpperCase(),q.x,q.y);if(q.d<12||on){c.font=`500 11px ${SF}`;c.fillStyle='rgba(200,210,225,.75)';c.fillText(s.shut?s.why:s.sub,q.x,q.y+25)}}
   if(!H.panel){c.fillStyle='rgba(240,240,240,.75)';c.fillRect(VW/2-1.5,VH/2-1.5,3,3)}
   c.font=`600 13px ${SF}`;c.fillStyle='rgba(236,228,207,.92)';let ti='';try{ti=def.title(H)}catch(e){}c.fillText(`${ti} · ${(H.site.rooms[H.room]||'').toLowerCase()}`,VW/2,28);
   if(H.panel)return;c.fillStyle='#f0b24a';let pr;
-  if(H.mode==='lie')pr='E — get up';else pr=near?(near.shut?`${near.name}: ${near.why}`:`E — ${near.name.toLowerCase()}: ${near.sub}`):'W A S D walk (Shift runs) · the mouse looks · E uses what you stand at · Q quick menu (every screen here)';
+  if(H.mode==='lie')pr='E — get up';else pr=near?(near.shut?`${near.name}: ${near.why}`:`E — ${near.name.toLowerCase()}: ${near.sub}`):'W A S D walk (Shift runs) · the mouse looks · E uses what you stand at · Q the dock menu · ☰ every screen here';
   c.fillText(pr,VW/2,VH*.84);c.font=`500 12px ${SF}`;c.fillStyle='rgba(207,214,228,.85)';
   let ln='';try{ln=H.mode==='lie'?`Resting · ${NET.on?'':`the galaxy's clock ×${LRM.warp} · `}heat cools ${H.site.coolTxt||''} · ${lrHeatLine(P)} · rested ${fmtT(Math.max(0,S.T-(H.lieT||S.T)))}`:def.status(H)}catch(e){}c.fillText(ln,VW/2,VH*.84+18)}
 // ---- the quick-menu button (every walk-around interior; the Lair too)
 function iwFastBtn(on){let b=document.getElementById('lrFastBtn');if(!on){if(b)b.hidden=true;return}
-  if(!b){b=document.createElement('button');b.id='lrFastBtn';b.type='button';b.className='btn pri';b.innerHTML='☰ Quick menu <kbd>Q</kbd>';b.title='Every room and screen you may use here: pick one to be taken to it';
+  if(!b){b=document.createElement('button');b.id='lrFastBtn';b.type='button';b.className='btn pri';b.innerHTML='☰ Quick list';b.title='Every room and screen you may use here: pick one to be taken to it';
     b.style.cssText='position:absolute;right:16px;top:16px;z-index:6';b.addEventListener('click',ev=>{ev.stopPropagation();try{if(LR&&!LR.panel)lrFast(false);else if(HT&&!HT.panel&&HT.mode==='walk')htPanel('fast')}catch(e){lrErr(e)}});b.addEventListener('mousedown',ev=>ev.stopPropagation());htHost().appendChild(b)}
   b.hidden=false}
-{const o=drawOverlay;drawOverlay=function(){const r=o.apply(this,arguments);try{iwFastBtn(!!(W&&S&&S.player&&((LR&&!LR.panel&&LR.mode==='walk')||(HT&&!HT.panel&&HT.mode==='walk'))))}catch(e){}return r}}
+{const o=drawOverlay;drawOverlay=function(){const r=o.apply(this,arguments);try{iwFastBtn(!!(W&&S&&S.player&&((LR&&!LR.panel&&LR.mode==='walk')||(HT&&!HT.panel&&HT.mode==='walk'))));iwMini()}catch(e){}return r}}
+// the dock menu, minimised while you walk: the place's name and the way back (Q, or a click)
+function iwMini(){let el=document.getElementById('lrMini');const on=!!(W&&S&&S.player&&(LR||HT));if(!on){if(el)el.hidden=true;return}let nm='';
+  try{if(LR)nm=LR.site?String(LR.site.def.title(LR)).split(' · ').slice(0,2).join(' · '):`${lrOwner(LR.L)?'Your Lair':'A Lair'} · ${DEF[LR.L.sid].name}`;else{const c=coById(HT.cid);nm=`${c?c.name:'Colony'} · hotel room`}}catch(e){}
+  if(!el){el=document.createElement('button');el.id='lrMini';el.type='button';el.title='Bring the dock menu back';el.style.cssText='position:absolute;left:14px;top:14px;z-index:6;text-align:left;background:rgba(8,10,16,.88);border:1px solid rgba(240,178,74,.55);border-radius:8px;padding:7px 12px;color:#ece4cf;cursor:pointer;font:inherit;max-width:280px';
+    el.addEventListener('click',ev=>{ev.stopPropagation();try{if(LR)lrMenu();else if(HT)htLeave()}catch(e){lrErr(e)}});el.addEventListener('mousedown',ev=>ev.stopPropagation());htHost().appendChild(el)}
+  const h=`<div style="font-size:11px;letter-spacing:.08em;opacity:.7">DOCK MENU · MINIMISED</div><div style="font-weight:700;font-size:14px;margin:1px 0 2px">${esc(nm)}</div><div style="font-size:12px;color:#f0b24a"><kbd>Q</kbd> menu</div>`;if(el._h!==h){el.innerHTML=h;el._h=h}el.hidden=false}
 // a system's traffic and threats in words (the taverns' rumours, the command centres' boards)
 function iwTrafficLine(sid){let n=0,th=0;try{const T=lrTraffic(sid);n=T.length;th=T.filter(e=>e.th).length}catch(e){}return{n,th}}
 // a test's check: every station can be walked to from where you start (a flood over the floor, as lrTry walks it)

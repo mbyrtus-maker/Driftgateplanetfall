@@ -67,7 +67,7 @@ function lrPlan(lv,dm){dm=dm||{hw:0,hl:0,top:0};const key=lv+'|'+dm.hw+'|'+dm.hl
   if(two){P.table={x:-1.2,z:(zc0+zc1)/2+.6};so(P.table.x,P.table.z,1,1,F)}
   so(-cw+.75,zc0-1.6,.5,1.1,F);
   // the quarters: the bed along the back wall, the console desk by the door
-  P.bed={x:-2.6,z:zb0+1.25,yaw:Math.PI/2};so(P.bed.x,P.bed.z,1.15,.85,F);P.con={x:4.2,z:zb0+2.6};so(P.con.x+.3,P.con.z,.45,.85,F);so(-4.45,zb1-1.2,.4,.7,F);
+  P.bed={x:-3.8,z:zb0+1.25,yaw:Math.PI/2,ex:-4.25,lie:Math.PI/2};P.newsQ={x0:-1.2,x1:2.4,y0:F+1.15,y1:F+2.65,z:zb0+.5};so(P.bed.x,P.bed.z,1.15,.85,F);P.con={x:4.2,z:zb0+2.6};so(P.con.x+.3,P.con.z,.45,.85,F);so(-4.45,zb1-1.2,.4,.7,F);
   if(two){P.bunks=[];for(const sx of[1,-1])for(const z of[-D-3.4,-D-8.6])for(const up of[0,1])P.bunks.push({x:sx*6.85,z,y:up?1.95:.45,sx});
     for(const sx of[1,-1])for(const z of[-D-3.4,-D-8.6])so(sx*6.85,z,1.05,1.15,0);so(0,-D-6.2,.8,.5,0)}
   P.kiosks=[[P.term.x+3.2,P.term.z-.6,0,0,1],[2.6,zc0-1.1,F,Math.PI,2],[-.6,zb1-.9,F,Math.PI,3]];if(two)P.kiosks.push([2.6,zc0-1.1,0,Math.PI,4]);
@@ -93,7 +93,10 @@ function lrStations(H){const Pl=H.Pl,F=Pl.F,L=H.L,own=lrOwner(L),st=[],me=H.me||
     S1('shop',Pl.shop.x,Pl.shop.z,0,'Workshop',own?'fabricate parts · the forge':'the owner\'s workshop',{shut:!own});
     S1('map',Pl.table.x,Pl.table.z+1.5,F,'Map table','pick a neighbouring system for the big map')}
   S1('up',Pl.up.x-1.1,Pl.up.z,F,'Lair console',Pl.two?'level 2 · what the Lair has':'upgrade the Lair to level 2',{shut:!own});
-  S1('bed',Pl.bed.x,Pl.bed.z+1.3,F,'Bed','lie down and pass the time');S1('con',Pl.con.x-.9,Pl.con.z,F,'Console','company screen · general news');
+  S1('bed',Pl.bed.x+.4,Pl.bed.z+1.3,F,'Bed','lie down and pass the time');S1('con',Pl.con.x-.9,Pl.con.z,F,'Console','the Company screen: your company and this Lair');S1('news',.6,Pl.zb0+2.1,F,'News screen','the galaxy\'s news');
+  {const A={ramp:[H.rampAt.x,H.rampAt.z],term:[Pl.term.x,Pl.term.z-.5],cargo:[Pl.cargo.x,Pl.cargo.z],scrub:[Pl.scrub.x+.6,Pl.scrub.z],up:[Pl.up.x+.4,Pl.up.z],bed:[Pl.bed.x,Pl.bed.z],con:[Pl.con.x+.4,Pl.con.z],news:[.6,Pl.zb0]};if(Pl.two){A.berth=[Pl.bterm.x,Pl.bterm.z-.5];A.map=[Pl.table.x,Pl.table.z];A.shop=[Pl.shop.x-4,Pl.shop.z-11]}for(const s of st)if(A[s.id])s.a=A[s.id];
+    const LB={term:['Ship · layout & fit',3.45],cargo:['Cargo',3.4],scrub:['Scrub tags',2.6],berth:['Second berth',2.9],shop:['Workshop',3.2],map:['Map table',2.2],up:['Lair console',3.25],con:['Company',2.25],news:['News',2.95],ramp:['Boarding steps',2.6]};for(const s of st)if(LB[s.id]){s.label=LB[s.id][0];s.ly=LB[s.id][1]}
+    {const c=st.find(s=>s.id==='cargo');if(c)c.a=[Pl.cargo.x-Pl.cargo.hw-.3,Pl.cargo.z];const b=st.find(s=>s.id==='scrub');if(b)b.a=[Pl.scrub.x-.2,Pl.scrub.z]}}
   for(const k of Pl.kiosks)S1('kiosk'+k[4],k[0]-Math.sin(k[3])*-.9,k[1]+Math.cos(k[3])*.9,k[2],'Kiosk','every screen of the Lair, from here',{kiosk:1,a:[k[0],k[1]]});
   return st}
 // ---- the mesh. Rock is a sheet of facets pushed into the wall (flat at its edges so sheets meet); steel is boxes; the
@@ -133,7 +136,7 @@ function lrBuild(Pl,surf){const lv=Pl.lv;Pl.sol=Pl.sol.filter(s=>s[5]!=='c');con
     for(let y=1.2;y<mh-ch;y+=3)bx(s*(mw+.9),y,-1.02,1.8,.6,.05,HZ,.25);glow.push([s*(mw-1),4,-3,CY,.3,8])}
   bx(0,mh+.9,-.5,2*mw+3.6,1.8,1,ST);bx(0,mh+.9,-1.02,mw*1.2,.5,.06,WM,.85);glow.push([0,mh-2,-4,WM,.25,14]);
   // the pressure curtain across the mouth (added as light)
-  gl.T=null;gl.quad([-mw,0,-.9],[mw,0,-.9],[mw,mh,-.9],[-mw,mh,-.9],[.35,.6,.8],1,[0,0,-60]);
+  const FLD={mw,mh,z:-.9};
   // ribs: columns up both walls and a beam across the roof, a lamp on each column and one hung from each beam
   {const n=Math.round(D/(two?10.5:9));for(let i=1;i<n;i++){const z=-D*i/n;for(const s of[-1,1]){bx(s*(X-.4),HH/2,z,.8,HH,.9,v(ST));bx(s*(X-.9),HH/2,z,.25,HH,.3,STD);lamp(s*(X-1.5),two?8.5:7,z,WM,.95,two?13:10);bx(s*(X-.95),(two?8.5:7)+.3,z,1.1,.14,.14,STD)}
       bx(0,HH-.55,z,2*X,1.1,.9,v(ST));bx(0,HH-1.25,z,2*X,.3,.3,STD);
@@ -227,7 +230,7 @@ function lrBuild(Pl,surf){const lv=Pl.lv;Pl.sol=Pl.sol.filter(s=>s[5]!=='c');con
     for(const x of[x0+.2,x1-.2])for(const z of[z0+.2,z1-.2])bx(x,F+h/2,z,.3,h,.3,ST);for(const z of[z0+4,z0+8])bx(0,y1-.12,z,2*cw,.24,.3,ST);
     const q=Pl.mapQ;bx((q.x0+q.x1)/2,(q.y0+q.y1)/2,q.z-.07,q.x1-q.x0+.3,q.y1-q.y0+.3,.1,BLK);bx((q.x0+q.x1)/2,(q.y0+q.y1)/2,q.z-.02,q.x1-q.x0,q.y1-q.y0,.02,[.02,.05,.08],.6);bx((q.x0+q.x1)/2,q.y1+.2,q.z-.05,q.x1-q.x0+.3,.05,.1,CY,.9);
     glow.push([(q.x0+q.x1)/2,F+2.4,q.z+2.4,[.4,.65,1],.5,5.5]);
-    const u=Pl.up;bx(u.x+.3,F+.5,u.z,.7,1,2.6,v(PNL));bx(u.x+.02,F+1.22,u.z,.07,.62,2.2,BLK,0,cvRz(.45));bx(u.x-.02,F+1.225,u.z,.02,.52,2.05,HZ,.75,cvRz(.45));bx(u.x+.62,F+2.3,u.z,.08,1.3,2.4,BLK);bx(u.x+.57,F+2.3,u.z,.02,1.2,2.3,[.5,.3,.06],.5);glow.push([u.x-.6,F+1.6,u.z,HZ,.35,3]);
+    const u=Pl.up;bx(u.x+.3,F+.5,u.z,.7,1,2.6,v(PNL));bx(u.x+.18,F+1.03,u.z,.56,.05,2.3,BLK);bx(u.x+.18,F+1.06,u.z,.42,.012,2.1,[.9,.6,.15],.55);for(let i=0;i<6;i++)bx(u.x+.02,F+1.07,u.z-.9+i*.36,.1,.014,.22,i%2?CY:[.3,.95,.5],.9);bx(u.x+.62,F+2.05,u.z,.08,1.5,2.4,BLK);bx(u.x+.575,F+2.05,u.z,.02,1.38,2.28,[.5,.3,.06],.5);bx(u.x+.56,F+2.82,u.z,.04,.04,2.4,HZ,.9);bx(u.x-.06,F+.08,u.z,.04,.04,2.6,HZ,.8);glow.push([u.x-.6,F+1.6,u.z,HZ,.35,3]);
     bx(u.x-.9,F+.3,u.z+.3,.5,.06,.5,STD);bx(u.x-.9,F+.15,u.z+.3,.08,.3,.08,ST);
     // racks of blinking gear by the hangar wall, a bench under the windows
     bx(-cw+.75,F+1.1,z1-1.6,.9,2.2,2,v([.16,.17,.2]));for(let i=0;i<14;i++)bx(-cw+1.215,F+.4+(i%7)*.26,z1-2.3+Math.floor(i/7)*1.2+.2*(i%3),.02,.06,.12,i%3?[.3,.95,.5]:[1,.6,.2],1);
@@ -238,14 +241,56 @@ function lrBuild(Pl,surf){const lv=Pl.lv;Pl.sol=Pl.sol.filter(s=>s[5]!=='c');con
   {const x0=-5,x1=5,z0=zb0,z1=zb1,h=Pl.bedH,y1=F+h;floor(x0,x1,z0,z1,F,[.24,.2,.17],1.4);bx(0,F-.28,(z0+z1)/2,10.8,.5,z1-z0+.6,STD);ceil(x0,x1,z0,z1,y1,RKD,1.8,.3);
     rock([x1,F,z0],[0,0,z1-z0],[0,h,0],[1,0,0],.35);rock([x0,F,z0],[0,0,z1-z0],[0,h,0],[-1,0,0],.35);rock([x0,F,z0],[x1-x0,0,0],[0,h,0],[0,0,-1],.35);
     for(const z of[z0+.15,z1-.15])bx(0,y1-.12,z,10,.24,.3,ST);bx(0,F+.012,(z0+z1)/2-.3,4.4,.02,3.2,v([.36,.16,.13],.05));
-    const b=Pl.bed;bx(b.x,F+.22,b.z,2.3,.44,1.7,v(STD));bx(b.x,F+.52,b.z,2.2,.2,1.6,[.7,.68,.64]);bx(b.x+.8,F+.68,b.z,.5,.14,1.1,[.86,.85,.82]);bx(b.x-.4,F+.64,b.z,1.4,.08,1.62,v([.42,.2,.16],.06));bx(b.x+1.2,F+.75,b.z,.1,1.1,1.7,v(WD));
-    bx(b.x+1.6,F+.35,b.z+.2,.5,.7,.5,v(WD));lamp(b.x+1.6,F+1.05,b.z+.2,[1,.7,.4],.9,3.6,.22);
+    const b=Pl.bed;bx(b.x,F+.22,b.z,2.3,.44,1.7,v(STD));bx(b.x,F+.52,b.z,2.2,.2,1.6,[.7,.68,.64]);bx(b.x-.8,F+.68,b.z,.5,.14,1.1,[.86,.85,.82]);bx(b.x+.4,F+.64,b.z,1.4,.08,1.62,v([.42,.2,.16],.06));bx(b.x-1.14,F+.75,b.z,.1,1.1,1.7,v(WD));bx(b.x-1.08,F+1.36,b.z,.04,.05,1.6,[1,.7,.4],.9);bx(b.x,F+.03,b.z,2.4,.03,1.8,[.3,.7,.9],.5);
+    bx(b.x-.85,F+.35,b.z+1.25,.5,.7,.5,v(WD));lamp(b.x-.85,F+1.05,b.z+1.25,[1,.7,.4],.9,3.6,.22);
     const c=Pl.con;bx(c.x+.3,F+.76,c.z,.8,.08,1.7,v(WD));for(const s of[-1,1])bx(c.x+.3,F+.38,c.z+s*.78,.7,.76,.08,STD);bx(c.x+.55,F+1.3,c.z,.07,.75,1.2,BLK);bx(c.x+.51,F+1.3,c.z,.02,.66,1.1,[.4,.8,.95],.8);bx(c.x+.3,F+.83,c.z,.3,.03,.9,STD);
     bx(c.x-.45,F+.3,c.z,.5,.06,.5,STD);bx(c.x-.45,F+.15,c.z,.08,.3,.08,ST);glow.push([c.x-.3,F+1.4,c.z,[.4,.8,.95],.4,2.6]);
-    bx(-4.45,F+1,z1-1.2,.8,2,1.4,v([.26,.3,.34],.06));bx(-4.03,F+1.2,z1-1.2,.03,.3,.06,BLK);bx(.5,F+1.9,z0+.42,1.9,1.1,.05,BLK);bx(.5,F+1.9,z0+.45,1.8,1,.02,[.1,.16,.3],.6);
+    bx(-4.45,F+1,z1-1.2,.8,2,1.4,v([.26,.3,.34],.06));bx(-4.03,F+1.2,z1-1.2,.03,.3,.06,BLK);{const q=Pl.newsQ;bx((q.x0+q.x1)/2,(q.y0+q.y1)/2,q.z-.06,q.x1-q.x0+.2,q.y1-q.y0+.2,.06,BLK);bx((q.x0+q.x1)/2,(q.y0+q.y1)/2,q.z-.02,q.x1-q.x0,q.y1-q.y0,.02,[.03,.06,.12],.6);bx((q.x0+q.x1)/2,q.y1+.14,q.z-.04,q.x1-q.x0+.2,.04,.06,CY,.9);glow.push([(q.x0+q.x1)/2,F+1.8,q.z+1.4,[.4,.6,.9],.3,3])}
     lamp(1,y1-.2,(z0+z1)/2,[1,.8,.55],.55,4.5,.35)}
   for(const k of Pl.kiosks)lrKioskMesh(g,k[0],k[2],k[1],k[3],glow);
-  lrBake(g.d,glow,surf?.52:.46);const rm=g.upload();rm.glass=gl.upload();rm.fires=fires;return rm}
+  try{lrFuture(Pl,{bx,glow,gl,CY,WM,HZ,ST,STD})}catch(e){lrErr(e)}
+  lrBake(g.d,glow,surf?.52:.46);const rm=g.upload();rm.glass=gl.upload();rm.fires=fires;rm.field=lrFieldMesh(FLD.mw,FLD.mh,FLD.z);return rm}
+// (5 Dec 2026, user: the bay door shield "doesn't read as a shield") the field across a bay mouth, as the exterior bays show
+// it: a faint pane you see out through, a rim that brightens to the frame, slow bands of shimmer rising through it
+function lrFieldMesh(mw,mh,z,col){const a=new GB(),r=new GB(),C=col||[.45,.8,1],K=[0,0,-60];a.quad([-mw,0,z],[mw,0,z],[mw,mh,z],[-mw,mh,z],C,1,K);
+  const B=[[.18,1],[.5,.5],[1.1,.24],[2.2,.1],[4,.04]];let e=0;for(const[w,k]of B){const c=scaleC(C,k),i0=e,i1=Math.min(e+w,mw*.45,mh*.45);
+    r.quad([-mw+i0,mh-i1,z],[mw-i0,mh-i1,z],[mw-i0,mh-i0,z],[-mw+i0,mh-i0,z],c,1,K);r.quad([-mw+i0,i0,z],[mw-i0,i0,z],[mw-i0,i1,z],[-mw+i0,i1,z],scaleC(c,.6),1,K);
+    for(const s of[-1,1])r.quad([s*(mw-i0),i1,z],[s*(mw-i1),i1,z],[s*(mw-i1),mh-i1,z],[s*(mw-i0),mh-i1,z],c,1,K);e=i1}
+  return{pane:a.upload(),rim:r.upload(),mw,mh,z}}
+function lrFieldDraw(H,F,rel,t){rel(0,0,0);drawMesh(F.pane,MM,ONE3,ZERO3,.045+.012*Math.sin(t*1.7));drawMesh(F.rim,MM,ONE3,ZERO3,.6+.1*Math.sin(t*2.3)+.04*Math.sin(t*11.3));
+  const cube=htUnit('cube'),c=[.45,.8,1];for(let i=0;i<5;i++){const u=(t*.07+i/5)%1;rel(0,u*F.mh,F.z,H.q,2*F.mw,.35+.5*(i%2),.02);drawMesh(cube,MM,c,ZERO3,.05*Math.sin(Math.PI*u))}}
+// (5 Dec 2026, user: "needs the same futuristic pass") lines of light let into the Lair's rock and steel: strips along the hangar
+// walls and the deck's edges, slots up the ribs, coves in the rooms, a lit frame round the berths, holo panes over the stations
+function lrFuture(Pl,K){const{bx,glow,gl,CY,WM,HZ}=K,{X,D,HH,F,two,cw,zc0,zc1,zb0,zb1}=Pl,TL=[.4,.9,1];
+  for(const s of[-1,1]){bx(s*(X-.62),1.05,-D/2,.07,.07,D-5,CY,.9);bx(s*(X-.62),HH*.45+.32,-D/2,.07,.07,D-5,CY,.7);bx(s*(X-1.5),.012,-D/2,.14,.02,D-7,CY,.85);
+    const n=Math.round(D/(two?10.5:9));for(let i=1;i<n;i++){const z=-D*i/n;bx(s*(X-.84),HH*.3,z,.05,HH*.34,.12,TL,.8);glow.push([s*(X-2),2.2,z,CY,.14,5])}}
+  for(const sp of[Pl.ship,Pl.berth])if(sp){const w=sp.hw+.6,l=sp.hl+.6;for(const s of[-1,1]){bx(sp.x+s*w,.014,sp.z,.1,.02,2*l,TL,.8);bx(sp.x,.014,sp.z+s*l,2*w,.02,.1,TL,.8)}for(const sx of[-1,1])for(const sz of[-1,1]){bx(sp.x+sx*w,.02,sp.z+sz*l,.5,.03,.5,HZ,.9)}}
+  const pane=(x,y,z,w,h,c)=>{gl.T=null;gl.quad([x-w/2,y-h/2,z],[x+w/2,y-h/2,z],[x+w/2,y+h/2,z],[x-w/2,y+h/2,z],c,1,[x,y,z-60]);gl.quad([x-w/2,y-h/2,z],[x+w/2,y-h/2,z],[x+w/2,y+h/2,z],[x-w/2,y+h/2,z],c,1,[x,y,z+60]);bx(x,y+h/2,z,w,.03,.03,c,1);bx(x,y-h/2,z,w,.03,.03,c,1)};
+  const AM=[1,.62,.15],lab=(x,y,z,w,c,side)=>{if(side){gl.T=null;const a=[x,y-.25,z-w/2],b=[x,y-.25,z+w/2],d=[x,y+.25,z+w/2],e=[x,y+.25,z-w/2];gl.quad(a,b,d,e,scaleC(c,2.2),1,[x-60,y,z]);gl.quad(a,b,d,e,scaleC(c,2.2),1,[x+60,y,z]);bx(x,y+.27,z,.03,.03,w,c,1);bx(x,y-.27,z,.03,.03,w,c,1)}else pane(x,y,z,w,.5,scaleC(c,1))};
+  lab(Pl.term.x,3.45,Pl.term.z-.5,3,AM);if(Pl.bterm)lab(Pl.bterm.x,2.9,Pl.bterm.z-.5,2.4,TL);{const c=Pl.cargo;lab(c.x-c.hw-.3,3.4,c.z,2,[.8,1,.4],1);lab(Pl.scrub.x-.2,2.6,Pl.scrub.z,2.8,TL,1)}
+  lab(Pl.up.x+.2,F+3.25,Pl.up.z,2.6,[1,.75,.3],1);lab(Pl.con.x+.2,F+2.25,Pl.con.z,2,TL,1);lab(.6,F+2.95,Pl.zb0+.6,2.2,TL);if(Pl.table)lab(Pl.table.x,F+2.2,Pl.table.z,2,TL);if(Pl.shop)lab(Pl.shop.x-4,3.2,Pl.shop.z-11,2.4,TL);
+  // the control room and the quarters: coves at the ceiling, lines at the floor
+  const room=(x0,x1,z0,z1,y,h,c,k)=>{for(const s of[0,1]){const x=s?x1-.1:x0+.1,z=s?z1-.1:z0+.1;bx(x,y+h-.1,(z0+z1)/2,.06,.06,z1-z0-.6,c,k);bx((x0+x1)/2,y+h-.1,z,x1-x0-.6,.06,.06,c,k);bx(x,y+.05,(z0+z1)/2,.05,.05,z1-z0-.6,c,k*.7)}};
+  room(-cw,cw,zc1,zc0,F,Pl.ctlH,[.6,.85,1],.9);room(-5,5,zb0+.5,zb1,F,Pl.bedH,[1,.75,.5],.7);if(two)room(-8,8,-D-Pl.bunkD,zc0,0,3.2,[.6,.85,1],.7);
+  bx(Pl.up.x+.3,F+.04,Pl.up.z,.74,.04,2.64,[.9,.6,.15],.7);
+  // the stair: a line of light up its rail
+  {const S0=Pl.stair,ln=Math.hypot(S0.foot-S0.top,F),an=Math.atan2(F,S0.foot-S0.top);bx(S0.x1-.05,F/2+.2,(S0.foot+S0.top)/2,.05,.05,ln,TL,.9,qAxis(1,0,0,an,q0()))}}
+// (5 Dec 2026, user: "Ship terminal needs something to indicate what it is") over every ship terminal (layout and fit) your
+// own hull stands as an amber schematic, tipped toward you and rocking slowly, its mounts marked by pulsing points and a scan
+// line passing along it: a different colour and form from the shipyard's turning blue catalogue of hulls
+const LR_FITC=new Float32Array([1,.6,.14]),LR_FITM=new Float32Array([.7,1,.9]),_lrfq={x:0,y:0,z:0,w:1},_lrfq2={x:0,y:0,z:0,w:1},_lrfv={x:0,y:0,z:0};
+function lrFitHolo(H,rel,t,o){const p=W.player;if(!p||!MDL.ready||hyp(o.x-H.x,o.z-H.z)>55||Math.abs((o.y||0)-H.y)>8)return;let m=null;try{m=shipMesh(meshFac(p),p.cls)}catch(e){}if(!m||!m.hull)return;
+  const b=lrBox(m.hull),s=(o.r||.95)/Math.max(b[0],b[2],.2),yaw=(o.yaw||0)+.7+.35*Math.sin(t*.45);qMul(qAxis(0,1,0,yaw,_lrfq),qAxis(1,0,0,.38,_lrfq2),_lrfq2);qMul(H.q,_lrfq2,_lrfq);
+  rel(o.x,o.y,o.z,_lrfq,s);drawMesh(m.hull,MM,LR_FITC,ZERO3,.42+.05*Math.sin(t*7));
+  const cube=htUnit('cube'),ring=htUnit('ring'),ym=(b[1]+b[3])/2,M=[[0,ym,b[2]*.92],[0,ym,-b[2]*.9],[b[0]*.8,ym,0],[-b[0]*.8,ym,0],[0,b[1],-b[2]*.2],[b[0]*.4,b[3],b[2]*.3],[-b[0]*.4,b[3],b[2]*.3]];
+  M.forEach((q,i)=>{qRot(_lrfq2,q[0]*s,q[1]*s,q[2]*s,_lrfv);const k=.5+.5*Math.sin(t*3+i*1.3);rel(o.x+_lrfv.x,o.y+_lrfv.y,o.z+_lrfv.z,_lrfq,.05+.03*k);drawMesh(cube,MM,LR_FITM,ZERO3,.9);rel(o.x+_lrfv.x,o.y+_lrfv.y,o.z+_lrfv.z,_lrfq,.13+.05*k);drawMesh(ring,MM,LR_FITM,ZERO3,.7*(1-k*.5))});
+  {const u=(t*.25)%1,z=(u*2-1)*b[2]*s;qRot(_lrfq2,0,0,z,_lrfv);rel(o.x+_lrfv.x,o.y+_lrfv.y,o.z+_lrfv.z,_lrfq,2.2*b[0]*s+.1,1.3*(b[1]-b[3])*s+.1,.012);drawMesh(cube,MM,LR_FITC,ZERO3,.1)}
+  rel(o.x,o.y-(o.r||.95)*.75,o.z,H.q,(o.r||.95)*1.05);drawMesh(ring,MM,LR_FITC,ZERO3,.8);rel(o.x,o.y-(o.r||.95)*.75,o.z,H.q,(o.r||.95)*.7);drawMesh(ring,MM,LR_FITC,ZERO3,.4)}
+let LR_NEWS={t:-9,L:[]};
+function lrNewsLines(){if(S.T-LR_NEWS.t>3||S.T<LR_NEWS.t){LR_NEWS.t=S.T;try{LR_NEWS.L=newsReportItems().slice(0,6)}catch(e){LR_NEWS.L=[]}}return LR_NEWS.L}
+function lrNewsScreen(c,w,h,SF){c.fillStyle='#050912';c.fillRect(0,0,w,h);c.textAlign='left';c.fillStyle='#f0d28c';c.font=`700 30px ${SF}`;c.fillText('GALAXY NEWS',16,38);c.fillStyle='rgba(159,180,207,.9)';c.font=`500 17px ${SF}`;c.fillText('newest first · E at the screen for the full report',250,36);const L=lrNewsLines();
+  if(!L.length){c.fillStyle='#8c93a3';c.font=`500 22px ${SF}`;c.fillText('No news yet.',16,84)}
+  L.forEach((n,i)=>{const y=80+i*38;let col='#9fb4cf';try{col=sideCol(n.f)}catch(e){}c.fillStyle=col;c.font=`700 19px ${SF}`;c.fillText(String(n.who||'').toUpperCase().slice(0,16),16,y);c.fillStyle='#dfe5f0';c.font=`500 19px ${SF}`;c.fillText(String(n.msg||'').replace(/<[^>]+>/g,'').slice(0,70),200,y)})}
 // unit meshes for the live parts: the boarding steps
 function lrUnit(k){const key='lr_'+k;if(MESH[key])return MESH[key];const g=new GB(),ST=[.5,.52,.56],Y=[.8,.6,.12];
   if(k==='steps'){for(let i=0;i<6;i++)g.set(-.3-i*.32,.14+i*.26,0).box(.34,.06,1,ST);g.set(-1.1,.75,.52).box(2.2,.08,.05,Y,0);g.set(-1.1,.75,-.52).box(2.2,.08,.05,Y,0);
@@ -270,10 +315,17 @@ function lrFrame(L,lv){const M=MDL.i['by_lair'+(lv>=2?2:1)],B=M&&M.bay;
 function lrEnter(){const P=S.player,L=lrLairOf(P);if(LR)return'';if(!L||!W||!W.player)return'Dock at your Lair to walk it.';if(S.training)return'Not during training.';if(CTX&&CTX!==NET.me)return'The Lair is walked by the pilot at the dock.';
   const lv=(L.lvl||1)>=2?2:1,me=lrMine(),bs=lrBerthed(L),Pl=lrPlan(lv,lrDims([me,bs])),fr=lrFrame(L,lv);
   LR={L,lid:L.id,lv,Pl,sid:L.sid,surf:!!L.surf,bay:fr.bay,O:fr.O,q:fr.q,x:0,z:0,y:0,yaw:0,pitch:0,keys:{},mode:'walk',panel:null,bob:0,mx:-1,my:-1,sel:L.sid,room:'hangar',t0:S.T,mapT:-9};
-  LR.me=me;lrStations(LR);LR.x=LR.rampAt.x+3.4;LR.z=LR.rampAt.z+1.6;LR.yaw=-.5;
+  LR.me=me;lrStations(LR);LR.x=LR.rampAt.x+3.4;LR.z=LR.rampAt.z+1.6;LR.yaw=-.5;try{lrResume(LR)}catch(e){}
   $('dock').hidden=true;try{$('hud').classList.add('htroom')}catch(e){}cam.snap=true;try{SFX.clunk&&SFX.clunk()}catch(e){}htLock();
-  flash('Your Lair. W A S D walk (Shift runs), the mouse looks (click to capture it), E uses what you stand at. Q is the quick menu: every screen here, one key away. The boarding steps take you back to the dock.');return''}
-function lrFreeMeshes(H){for(const m of[H.rm,H.rm&&H.rm.glass])if(m)try{G.deleteBuffer(m.buf)}catch(e){}H.rm=null}
+  flash('Your Lair. W A S D walk (Shift runs), the mouse looks (click to capture it), E uses what you stand at. Q brings the dock menu back; the ☰ button lists every screen here.');return''}
+// (5 Dec 2026, user) the dock menu and the walk are two views of one place: "Walk around" on the dock puts you on your feet and
+// leaves a small panel top left; Q (or a click on that panel) brings the full dock menu straight back, and "Walk around" from
+// there puts you where you stood. The quick list of stations stays on the on-screen button and the kiosks.
+let LR_LAST=null;
+function lrPlaceKey(H){return H.site?(H.dk==='col'?'col:'+H.cid:'st:'+H.sid):'lair:'+H.lid}
+function lrMenu(){const H=LR;if(!H)return;if(H.mode!=='walk')lrStand();if(H.panel)lrPanel(null);LR_LAST={k:lrPlaceKey(H),x:H.x,z:H.z,y:H.y,yaw:H.yaw,dist:H.dist};lrLeave(true);try{if($('dock').hidden)openDock('home')}catch(e){}flash('The dock menu. "Walk around" puts you back where you stood.')}
+function lrResume(H){const L=LR_LAST;if(!L||L.k!==lrPlaceKey(H)||!H.Pl)return;const f=lrFloorAt(H.Pl,L.x,L.z,L.y);if(f&&lrFreeAt(H,L.x,L.z,f.y)){H.x=L.x;H.z=L.z;H.y=f.y;H.yaw=L.yaw;H.room=f.room}}
+function lrFreeMeshes(H){for(const m of[H.rm,H.rm&&H.rm.glass,H.rm&&H.rm.field&&H.rm.field.pane,H.rm&&H.rm.field&&H.rm.field.rim])if(m)try{G.deleteBuffer(m.buf)}catch(e){}H.rm=null}
 function lrLeave(quiet){const H=LR;if(!H)return;LR=null;htFree();lrPanelHide();try{$('hud').classList.remove('htroom')}catch(e){}try{lrFreeMeshes(H)}catch(e){}cam.snap=true;
   try{if(H.panel==='co'){$('company').hidden=true;$('map').hidden=true;$('help').hidden=true}}catch(e){}
   const at=S&&S.player&&S.player.docked===(H.dk||'lair')&&W&&W.player;
@@ -294,7 +346,8 @@ function lrUseS(s){const H=LR;if(!H||!s)return;
     const n=H.site&&H.site.coolTxt||`${LRM.cool} times faster again`;flash(NET.on?`You lie down. Heat cools ${n} while you rest. E gets you up.`:`You lie down. The galaxy's clock runs ${LRM.warp} times faster and heat cools ${n} while you rest. E gets you up.`);return}
   if(H.site){H.site.use(H,s);return}
   if(s.id==='term'){lrDock('upg');return}if(s.id==='cargo'){lrDock('storage');return}if(s.id==='shop'){lrDock('fab');return}
-  lrPanel(s.id==='con'?'menu':s.id)}
+  if(s.id==='con'){lrPanel('co');if(LR)LR.viaMenu=false;return}
+  lrPanel(s.id)}
 // ---- the quick menu (5 Dec 2026, user: "walking is nice but the dock menu gave fast access"): Q (or the Quick menu button, or
 // a kiosk in any room) lists every station you may use here. From Q or the button, picking one stands you at it, facing it,
 // with its screen open; from a kiosk the screen opens where you stand. Closing the screen leaves you on your feet there.
@@ -303,7 +356,7 @@ function lrFast(kiosk){const H=LR;if(!H)return;if(H.mode!=='walk')lrStand();H.fa
 function lrFastGo(i){const H=LR;if(!H)return;const s=lrFastList(H)[i];if(!s)return;const k=H.fastK;lrPanel(null);
   if(!k){H.x=s.sx===undefined?s.x:s.sx;H.z=s.sz===undefined?s.z:s.sz;H.y=s.y;const f=lrFloorAt(H.Pl,H.x,H.z,H.y);if(f)H.room=f.room;const a=s.a||[s.x,s.z];if(Math.hypot(a[0]-H.x,a[1]-H.z)>.05)H.yaw=Math.atan2(a[0]-H.x,a[1]-H.z);H.pitch=-.08;cam.snap=true}
   lrUseS(s)}
-function lrFastHtml(H){const L=lrFastList(H),RN=H.site&&H.site.rooms||{hangar:'The bay',gallery:'The bay',ctl:'Control room',bed:'Quarters',bunk:'Crew bunk room'};let h=`<div class="c-title" style="font-size:19px">Quick menu</div><div class="c-sub" style="margin:4px 0 10px">${H.fastK?'This kiosk opens any screen here, where you stand.':'Pick a station: you are taken to it and its screen opens.'}</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;text-align:left">`;
+function lrFastHtml(H){const L=lrFastList(H),RN=H.site&&H.site.rooms||{hangar:'The bay',gallery:'The bay',ctl:'Control room',bed:'Quarters',bunk:'Crew bunk room'};let h=`<div class="c-title" style="font-size:19px">Quick list</div><div class="c-sub" style="margin:4px 0 10px">${H.fastK?'This kiosk opens any screen here, where you stand.':'Pick a station: you are taken to it and its screen opens.'}</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;text-align:left">`;
   L.forEach((s,i)=>{h+=`<button class="btn sm" type="button" data-lr="fast" data-arg="${i}" style="text-align:left;white-space:normal"><b>${esc(s.name)}</b>${i<9?` <kbd>${i+1}</kbd>`:''}<br><span class="note" style="margin:0">${esc(RN[s.room]||'')}${s.sub?' · '+esc(s.sub):''}</span></button>`});
   return h+`</div><div class="act" style="justify-content:center;margin-top:10px"><button class="btn" type="button" data-lr="x">Close <kbd>E</kbd></button></div>`}
 // a kiosk: a pedestal with a tilted pane and a lit crown (the same in every walkable interior)
@@ -343,11 +396,11 @@ function lrPanelHtml(k){if(k==='fast')return lrFastHtml(LR);if(LR.site&&k!=='men
   return''}
 function lrPanelDraw(){const H=LR;if(!H||!H.panel||H.panel==='dock'||H.panel==='co'||H.panel==='news')return;const el=lrPanelEl('lrMenu',lrPanelHtml(H.panel));el.className='';
   el.style.cssText='position:absolute;left:50%;top:58%;transform:translate(-50%,-50%);z-index:6;background:rgba(8,10,16,.93);border:1px solid rgba(240,178,74,.55);border-radius:10px;padding:16px 20px;min-width:340px;max-width:min(640px,92vw);text-align:center'}
-function lrPanel(k){const H=LR;if(!H)return;lrPanelHide();if(H.panel==='co'&&k!=='co')try{$('company').hidden=true;$('map').hidden=true;$('help').hidden=true}catch(e){}
+function lrPanel(k){const H=LR;if(!H)return;if(k==='menu')k=null;lrPanelHide();if(H.panel==='co'&&k!=='co')try{$('company').hidden=true;$('map').hidden=true;$('help').hidden=true}catch(e){}
   if(H.panel==='dock'&&k!=='dock')try{$('dock').hidden=true}catch(e){}
   H.panel=k;if(!k){htLock();return}htFree();H.keys={};dockErr='';
   if(k==='news'){let h='';try{h=newsReportHtml(S.player)}catch(e){h='<div class="empty">No news yet.</div>'}
-    const el=lrPanelEl('lrNews',`<div class="console"><div class="c-head"><div><div class="c-title">General news</div><div class="c-sub">The quarters' console · the galaxy's news, newest first</div></div><button class="btn" type="button" data-lr="menu">Back <kbd>E</kbd></button></div><div class="c-body">${h}</div></div>`);el.className='sheet'}
+    const el=lrPanelEl('lrNews',`<div class="console"><div class="c-head"><div><div class="c-title">General news</div><div class="c-sub">The galaxy's news, newest first</div></div><button class="btn" type="button" data-lr="x">Close <kbd>E</kbd></button></div><div class="c-body">${h}</div></div>`);el.className='sheet'}
   else if(k==='co'){H.viaMenu=true;try{if($('company').hidden)toggleCompany();if($('company').hidden)H.panel=null}catch(e){lrErr(e);H.panel=null}if(!H.panel)htLock()}
   else lrPanelDraw()}
 function lrPanelAct(a,arg){const H=LR;if(!H)return;const P=S.player,L=H.L;
@@ -366,7 +419,7 @@ addEventListener('keydown',ev=>{const H=LR;if(!H||!running)return;if(htTyping(ev
   if(H.panel==='co'){if(c==='Escape'){try{$('company').hidden=true;$('map').hidden=true;$('help').hidden=true}catch(e){}lrPanel(H.viaMenu?'menu':null);ev.stopImmediatePropagation();ev.preventDefault()}return}
   ev.stopImmediatePropagation();ev.preventDefault();if(ev.repeat)return;
   if(H.panel){const d=/^(Digit|Numpad)([1-9])$/.exec(c);if(c==='Escape'||c==='KeyE')lrPanel(H.panel==='news'?'menu':null);else if(d)lrPanelKey(+d[2]);return}
-  H.keys[c]=true;if(c==='KeyE'||c==='Enter')lrUse();else if(c==='KeyQ')lrFast(false);else if(c==='Escape'&&H.mode!=='walk')lrStand()},true);
+  H.keys[c]=true;if(c==='KeyE'||c==='Enter')lrUse();else if(c==='KeyQ')lrMenu();else if(c==='Escape'&&H.mode!=='walk')lrStand()},true);
 addEventListener('keyup',ev=>{const H=LR;if(!H)return;H.keys[ev.code]=false;if(H.panel!=='co'&&H.panel!=='dock')ev.stopImmediatePropagation()},true);
 addEventListener('blur',()=>{if(LR)LR.keys={}});
 addEventListener('mousemove',ev=>{const H=LR;if(!H)return;if(H.panel)return;const lock=!!document.pointerLockElement,k=.0024*(lock?1:1.4);H.mx=lock?-1:ev.clientX;H.my=lock?-1:ev.clientY;
@@ -432,7 +485,7 @@ function lrDrawRoom(){const H=LR,Pl=H.Pl,t=W.t,cr0=CAMREL;if(!H.rm)H.rm=H.site?H
     G.uniform3f(PM.u.uSun,.3,.28,.25);G.uniform3f(PM.u.uAmb,.6,.6,.6);
     if(H.rampAt){const k=clamp(((H.me?H.me.y:1.6)-.2)/1.56,.5,2.4);rel(H.rampAt.x+1.6,0,H.rampAt.z,H.q,1,k,1);drawMesh(lrUnit('steps'),MM)}
     // added as light: the pressure curtain and the window glass, the forge's fire
-    G.enable(G.BLEND);G.blendFunc(G.ONE,G.ONE);G.depthMask(false);rel(0,0,0);drawMesh(H.rm.glass,MM,ONE3,ZERO3,.035+.008*Math.sin(t*2.1));
+    G.enable(G.BLEND);G.blendFunc(G.ONE,G.ONE);G.depthMask(false);rel(0,0,0);drawMesh(H.rm.glass,MM,ONE3,ZERO3,.035+.008*Math.sin(t*2.1));if(H.rm.field)lrFieldDraw(H,H.rm.field,rel,t);{const fo=H.site?H.Pl.fit:{x:Pl.term.x,y:2.25,z:Pl.term.z-.6,r:.8};if(fo)try{lrFitHolo(H,rel,t,fo)}catch(e){lrErr(e)}}
     const flame=htUnit('flame'),disc=htUnit('disc'),cube=htUnit('cube'),c=[1,.45,.12],c2=[1,.85,.5];
     for(const fi of H.rm.fires){const pu=1+.1*Math.sin(t*5.3)+.06*Math.sin(t*13.7);rel(fi.x-.6,.02,fi.z,H.q,1.6,1,1.3);drawMesh(disc,MM,c,ZERO3,.16*pu);
       for(let i=0;i<5;i++){const u=(i-2)/2,zz=fi.z+u*fi.w,hh=.35+.3*(.5+.5*Math.sin(t*3.1+i*1.7))+.08*Math.sin(t*9.3+i*2.3);rel(fi.x,fi.y,zz,H.q,.26,hh,.26);drawMesh(flame,MM,c,ZERO3,.4);rel(fi.x,fi.y,zz,H.q,.12,hh*.7,.12);drawMesh(flame,MM,c2,ZERO3,.55)}
@@ -466,8 +519,19 @@ function lrMapDraw(H){const sid=H.sel,cv=H.mapCv||(H.mapCv=document.createElemen
 function lrProj(H,x,y,z,o){qRot(H.q,x,y,z,_lrv);const dx=H.O.x+_lrv.x-cam.x,dy=H.O.y+_lrv.y-cam.y,dz=H.O.z+_lrv.z-cam.z;qRot(cam.q,1,0,0,_lrP2);const rx=-(dx*_lrP2.x+dy*_lrP2.y+dz*_lrP2.z);qRot(cam.q,0,1,0,_lrP2);const uy=dx*_lrP2.x+dy*_lrP2.y+dz*_lrP2.z;qRot(cam.q,0,0,1,_lrP2);const fz=dx*_lrP2.x+dy*_lrP2.y+dz*_lrP2.z;
   const f=1/Math.tan(cam.fov*Math.PI/360);o.behind=fz<.15;o.d=hyp(dx,dy,dz);const w=Math.max(fz,.15);o.x=(rx*f/(VW/VH)/w+1)/2*VW;o.y=(1-uy*f/w)/2*VH;return o}
 // a flat screen in the room: a (top left), b (top right), c (bottom left) as the reader sees them; fn draws on it in w by h
-function lrScreen(H,a,b,c0,w,h,fn){const A=lrProj(H,a[0],a[1],a[2],{}),B=lrProj(H,b[0],b[1],b[2],{}),C=lrProj(H,c0[0],c0[1],c0[2],{});if(A.behind||B.behind||C.behind)return false;
-  if((B.x-A.x)*(C.y-A.y)-(B.y-A.y)*(C.x-A.x)<=0)return false;const c=octx;c.save();c.setTransform(DPR*(B.x-A.x)/w,DPR*(B.y-A.y)/w,DPR*(C.x-A.x)/h,DPR*(C.y-A.y)/h,DPR*A.x,DPR*A.y);c.beginPath();c.rect(0,0,w,h);c.clip();try{fn(c,w,h)}catch(e){lrErr(e)}c.restore();return true}
+// (5 Dec 2026, user: "the live map changes angle when the player moves") a screen used to be laid on with one affine map of
+// its three corners, so its picture slid against its frame as you moved. It is drawn once into its own canvas and laid on in
+// tiles, each from its own projected corners, so it sits in true perspective and stays put on its wall
+const LR_SCV={};
+function lrScreen(H,a,b,c0,w,h,fn){const A=lrProj(H,a[0],a[1],a[2],{}),B=lrProj(H,b[0],b[1],b[2],{}),C=lrProj(H,c0[0],c0[1],c0[2],{}),D=lrProj(H,b[0]+c0[0]-a[0],b[1]+c0[1]-a[1],b[2]+c0[2]-a[2],{});
+  if((A.behind&&B.behind&&C.behind&&D.behind)||Math.min(A.d,B.d,C.d,D.d)>90)return false;const k=w+'x'+h;let cv=LR_SCV[k];if(!cv){cv=LR_SCV[k]=document.createElement('canvas');cv.width=w;cv.height=h}
+  // facing: the reader's side of the screen (a to b runs left to right, a to c top to bottom)
+  {const ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],vx=c0[0]-a[0],vy=c0[1]-a[1],vz=c0[2]-a[2],nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;qRot(H.q,nx,ny,nz,_lrv);const e=lrEye(H,_lrP);qRot(H.q,a[0]-e.x,a[1]-e.y,a[2]-e.z,_lrP2);if(_lrv.x*_lrP2.x+_lrv.y*_lrP2.y+_lrv.z*_lrP2.z<=0)return false}
+  const c2=cv.getContext('2d');c2.setTransform(1,0,0,1,0,0);c2.clearRect(0,0,w,h);try{fn(c2,w,h)}catch(e){lrErr(e)}
+  const NX=Math.max(4,Math.min(12,Math.round(w/90))),NY=Math.max(3,Math.min(10,Math.round(h/90))),P=[];for(let j=0;j<=NY;j++)for(let i=0;i<=NX;i++){const u=i/NX,v=j/NY;P.push(lrProj(H,a[0]+(b[0]-a[0])*u+(c0[0]-a[0])*v,a[1]+(b[1]-a[1])*u+(c0[1]-a[1])*v,a[2]+(b[2]-a[2])*u+(c0[2]-a[2])*v,{}))}
+  const c=octx,cw=w/NX,ch=h/NY;c.save();for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const p0=P[j*(NX+1)+i],p1=P[j*(NX+1)+i+1],p2=P[(j+1)*(NX+1)+i],p3=P[(j+1)*(NX+1)+i+1];if(p0.behind||p1.behind||p2.behind||p3.behind)continue;
+      c.setTransform(DPR*(p1.x-p0.x)/cw,DPR*(p1.y-p0.y)/cw,DPR*(p2.x-p0.x)/ch,DPR*(p2.y-p0.y)/ch,DPR*p0.x,DPR*p0.y);c.drawImage(cv,i*cw,j*ch,cw,ch,0,0,cw+.8,ch+.8)}
+  c.restore();return true}
 function lrHeatLine(P){try{return htHeatLine(P)}catch(e){return''}}
 function lrOverlay(){if(LR.site){LR.site.overlay(LR);return}const H=LR,c=octx,P=S.player,p=W.player,Pl=H.Pl,L=H.L,F=Pl.F,o={x:0,y:0,d:0,behind:false},SF='"Saira Semi Condensed",sans-serif';c.setTransform(DPR,0,0,DPR,0,0);c.clearRect(0,0,VW,VH);
   if(H.flash>0){c.fillStyle=`rgba(225,232,255,${.35*clamp(H.flash/.3,0,1)})`;c.fillRect(0,0,VW,VH)}
@@ -484,7 +548,8 @@ function lrOverlay(){if(LR.site){LR.site.overlay(LR);return}const H=LR,c=octx,P=
       c.fillStyle=I.live?'#7fe3a0':'#f0b24a';c.fillText(I.live?'● LIVE':'● TRACKED',x,130);c.fillStyle='#cfd6e4';c.fillText(`${I.n||0} ship${I.n===1?'':'s'}`,x+190,130);c.fillStyle=I.th?'#ff8f6b':'#8c93a3';c.fillText(`${I.th||0} threat${I.th===1?'':'s'}`,x+310,130);
       c.fillStyle='#9fb4cf';c.font=`600 22px ${SF}`;c.fillText(Pl.two?'NEIGHBOURS · AT THE MAP TABLE':'NEIGHBOURS · NEEDS LEVEL 2',x,196);c.font=`500 26px ${SF}`;
       (NEIGH[L.sid]||[]).slice(0,9).forEach((s,i)=>{const y=236+i*36;c.fillStyle=H.sel===s?'#f0b24a':Pl.two?'#cfd6e4':'#6b7385';c.fillText(`${H.sel===s?'▸ ':''}${DEF[s].name}`,x,y);if(Pl.two){c.textAlign='right';c.fillText(String(lrTraffic(s).length),w-14,y);c.textAlign='left'}})})}
-  c.textAlign='center';
+  if(H.room==='bed'&&H.panel!=='dock'&&H.panel!=='co'&&H.panel!=='news'){const q=Pl.newsQ;lrScreen(H,[q.x0,q.y1,q.z],[q.x1,q.y1,q.z],[q.x0,q.y0,q.z],760,316,(c,w,h)=>lrNewsScreen(c,w,h,SF))}
+  c.setTransform(DPR,0,0,DPR,0,0);c.textAlign='center';
   // the bunk room's plaques: one per crew you employ at your depots
   if(Pl.two&&H.room==='bunk'&&walk){let cr=[];try{cr=lrOwner(L)?lairCrews(P):[]}catch(e){}Pl.bunks.forEach((b,i)=>{const q=lrProj(H,b.x-b.sx*1.05,b.y+.55,b.z,o);if(q.behind||q.d>9)return;const m=cr[i];c.font=`700 12px ${SF}`;c.fillStyle=m?'#f0d28c':'rgba(160,168,182,.7)';c.fillText(m?String(m.name||'Crew').toUpperCase():'EMPTY BUNK',q.x,q.y);
       if(m){c.font=`500 11px ${SF}`;c.fillStyle='rgba(215,222,235,.9)';let hn=m.cls;try{hn=hullName(P.faction,m.cls)||CLASSES[m.cls].name}catch(e){}c.fillText(`${hn} · ${m.job||'idle'} · ${m.at}`,q.x,q.y+14)}})
@@ -495,7 +560,7 @@ function lrOverlay(){if(LR.site){LR.site.overlay(LR);return}const H=LR,c=octx,P=
     if(Pl.berth){const R=lrOwner(L)?lairBerthRec(L):null;let bn='';try{if(R)bn=`${hullName(P.faction,R.cls)} · ${CLASSES[R.cls].name}`}catch(e){bn=R?String(R.cls):''}
       sg(Pl.berth,H.bs,R?bn.toUpperCase():lrOwner(L)&&L.berthIn?'ON ITS WAY':'EMPTY BERTH',R?'berthed':lrOwner(L)&&L.berthIn?`arrives in about ${Math.max(1,Math.ceil((L.berthIn.eta-S.T)/60))} min`:'the second berth',R?'#bfe9ff':'rgba(200,208,222,.8)')}}
   // stations
-  const near=lrNear();if(walk){for(const s of H.st||[]){if(Math.abs(s.y-H.y)>2.6)continue;if((s.y>1)!==(H.y>2.5)&&H.room!=='hangar')continue;const q=lrProj(H,s.x,s.y+(s.id==='bed'?1.3:2.25),s.z,o);if(q.behind||q.d>(s.y>1||H.room==='bunk'?12:46))continue;const on=near===s;c.font=`700 ${on?14:12}px ${SF}`;c.fillStyle=on?'#f0b24a':s.shut?'rgba(170,176,190,.6)':'rgba(220,228,240,.8)';c.fillText(s.name.toUpperCase(),q.x,q.y);c.font=`500 11px ${SF}`;c.fillStyle='rgba(200,210,225,.7)';c.fillText(s.sub,q.x,q.y+14)}
+  const near=lrNear();if(walk){for(const s of H.st||[]){if(Math.abs(s.y-H.y)>2.6)continue;if((s.y>1)!==(H.y>2.5)&&H.room!=='hangar')continue;const q=lrProj(H,s.a?s.a[0]:s.x,s.y+(s.id==='bed'?1.3:s.ly||2.25)-.06,s.a?s.a[1]:s.z,o);if(q.behind||q.d>(s.y>1||H.room==='bunk'?12:46))continue;const on=near===s;c.font=`700 ${on?15:13}px ${SF}`;c.fillStyle=on?'#ffd27a':s.shut?'rgba(170,176,190,.6)':'rgba(235,245,255,.95)';c.fillText((s.label||s.name).toUpperCase(),q.x,q.y);c.font=`500 11px ${SF}`;c.fillStyle='rgba(200,210,225,.7)';c.fillText(s.sub,q.x,q.y+14)}
     const S0=Pl.stair,up=H.y>2.5,q=lrProj(H,S0.x1-.6,(up?F:0)+2.2,up?S0.top+.4:S0.foot-.4,o);if(!q.behind&&q.d<40&&(H.room==='hangar'||H.room==='gallery')){c.font=`600 11px ${SF}`;c.fillStyle='rgba(200,210,225,.6)';c.fillText(up?'STAIRS DOWN · THE DECK':'STAIRS · CONTROL ROOM',q.x,q.y)}
     const dr=(x,y,z,t)=>{const q=lrProj(H,x,y,z,o);if(!q.behind&&q.d<30&&q.d>1.5){c.font=`600 11px ${SF}`;c.fillStyle='rgba(200,210,225,.6)';c.fillText(t,q.x,q.y)}};
     if(H.room==='gallery')dr(0,F+2.95,-Pl.D,'CONTROL ROOM');if(H.room==='ctl'){dr(3,F+2.65,Pl.zc1+.1,'QUARTERS');dr(0,F+2.65,Pl.zc0-.1,'THE BAY')}if(H.room==='bed')dr(3,F+2.65,Pl.zb1-.1,'CONTROL ROOM');
@@ -506,13 +571,13 @@ function lrOverlay(){if(LR.site){LR.site.overlay(LR);return}const H=LR,c=octx,P=
   c.fillText(`${lrOwner(L)?'Your Lair':'A Lair'} · ${DEF[L.sid].name} · level ${H.lv} · ${RN[H.room]||''}`,VW/2,28);
   if(H.panel)return;c.fillStyle='#f0b24a';let pr;
   if(H.mode==='lie')pr='E — get up';
-  else pr=near?(near.shut?`${near.name}: the Lair owner's to use`:`E — ${({ramp:'the boarding steps: back to the dock screen',term:'use the terminal (layout and fit)',cargo:'open the cargo area (hold and stash)',scrub:'use the scrub-tags bench',berth:'use the berth\'s terminal',shop:'use the workshop (fabricate)',map:'use the map table',up:'use the Lair console',bed:'lie down on the bed',con:'use the console (company screen, general news)'})[near.id]||'use the kiosk: every screen of the Lair'}`):'W A S D walk (Shift runs) · the mouse looks (click captures it, Esc frees it) · E uses what you stand at · Q quick menu (every screen here)';
+  else pr=near?(near.shut?`${near.name}: the Lair owner's to use`:`E — ${({ramp:'the boarding steps: back to the dock screen',term:'use the terminal (layout and fit)',cargo:'open the cargo area (hold and stash)',scrub:'use the scrub-tags bench',berth:'use the berth\'s terminal',shop:'use the workshop (fabricate)',map:'use the map table',up:'use the Lair console',bed:'lie down on the bed',con:'use the console (the Company screen)',news:'read the news'})[near.id]||'use the kiosk: every screen of the Lair'}`):'W A S D walk (Shift runs) · the mouse looks (click captures it, Esc frees it) · E uses what you stand at · Q the dock menu · ☰ every screen here';
   c.fillText(pr,VW/2,VH*.84);c.font=`500 12px ${SF}`;c.fillStyle='rgba(207,214,228,.85)';
   if(H.mode==='lie')c.fillText(`Resting · ${NET.on?'':`the galaxy's clock ×${LRM.warp} · `}lying low ×${LAIR_B.cool}, the bed ×${LRM.cool} again · ${lrHeatLine(P)} · rested ${fmtT(Math.max(0,S.T-(H.lieT||S.T)))}`,VW/2,VH*.84+18);
   else c.fillText(`${fmt(P.credits)} cr · hold ${invMass(P.cargo)}/${p?p.st.cargo:0} t · stash ${invMass(L.stash)}/${lairStash(L)} t · ${lrHeatLine(P)}`,VW/2,VH*.84+18)}
 {const o=drawOverlay;drawOverlay=function(){const H=LR;if(!H||!W||!S||!S.player)return o.apply(this,arguments);try{const h=$('hud');if(h&&!h.classList.contains('htroom'))h.classList.add('htroom')}catch(e){}try{lrOverlay()}catch(e){lrErr(e)}}}
 // ---- the dock: "Walk the Lair" on the Overview at your Lair; a way back to your feet while a station has the dock open
-function lrCardHtml(L,vis){const two=(L.lvl||1)>=2;if(vis)return`<div class="rcard" style="margin-top:12px"><div class="rt"><span>The Lair · on foot</span><span class="rv">visiting</span></div><div class="note" style="margin:0">You are a visitor here: your ship is repaired and can rearm. Step off onto the bay deck and walk the Lair: the control room's map, the quarters' bed and console are open to you; the stash, the scrub-tags bench, the berth, the workshop and the Lair console are its owner's.</div><div class="act"><button class="btn pri" type="button" data-act="lairwalk">Walk the Lair</button></div></div>`;return`<div class="rcard" style="margin-top:12px"><div class="rt"><span>The Lair · on foot</span><span class="rv">level ${L.lvl||1}</span></div><div class="note" style="margin:0">Step off your ship onto the bay deck: the cargo area and the scrub-tags bench, the terminal for your ship's fit${two?', the second berth, the workshop and forge, the crew bunk room':''}, and up the stairs the control room with its live map and your quarters. The boarding steps bring you back here.</div><div class="act"><button class="btn pri" type="button" data-act="lairwalk">Walk the Lair</button></div></div>`}
+function lrCardHtml(L,vis){const two=(L.lvl||1)>=2;if(vis)return`<div class="rcard" style="margin-top:12px"><div class="rt"><span>The Lair · on foot</span><span class="rv">visiting</span></div><div class="note" style="margin:0">You are a visitor here: your ship is repaired and can rearm. Step off onto the bay deck and walk the Lair: the control room's map, the quarters' bed and console are open to you; the stash, the scrub-tags bench, the berth, the workshop and the Lair console are its owner's.</div><div class="act"><button class="btn pri" type="button" data-act="lairwalk">Walk around</button></div></div>`;return`<div class="rcard" style="margin-top:12px"><div class="rt"><span>The Lair · on foot</span><span class="rv">level ${L.lvl||1}</span></div><div class="note" style="margin:0">Step off your ship onto the bay deck: the cargo area and the scrub-tags bench, the terminal for your ship's fit${two?', the second berth, the workshop and forge, the crew bunk room':''}, and up the stairs the control room with its live map and your quarters. The boarding steps bring you back here.</div><div class="act"><button class="btn pri" type="button" data-act="lairwalk">Walk around</button></div></div>`}
 {const o=homeHtml;homeHtml=function(c,P,srcs,p){let h=o.apply(this,arguments);try{if(c&&(c.lairRec||c.lairVisit)&&!LR&&lrOpenOK()&&P===S.player&&!(CTX&&CTX!==NET.me))h+=lrCardHtml(c.lairRec||c.lairVisit,!c.lairRec)}catch(e){lrErr(e)}return h}}
 {const o=dockClick;dockClick=function(act,arg){if(act==='lairwalk'){dockErr='';let m='';try{m=lrEnter()}catch(e){lrErr(e);LR=null;m='The Lair\'s deck is closed just now.'}if(m){dockErr=m;try{renderDock()}catch(e){}}return}
   if(act==='lrback'){if(LR)lrPanel(null);return}return o.apply(this,arguments)}}

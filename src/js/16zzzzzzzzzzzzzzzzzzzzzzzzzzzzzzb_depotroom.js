@@ -79,10 +79,10 @@ function drPlan(H){const R=H.R,P0=S.player,d=devOf(R),pub=R.owner!=='player',big
   const hg=P.room('hangar',N.hangar,-X,X,-D,0,0,HH,{cell:2.8,arm:d.armor||0,lsp:15,lk:1,lr:17,no:{n:1},nolamp:1});hg.gaps.s.push([-mw,mw,0,mh]);
   const ship={x:0,z:-(shl+11)};P.ship=ship;P.hulls.push({sp:ship,h:H.me});P.dyn.push([ship.x,ship.z,me.lw,me.ll]);
   P.rampAt={x:ship.x+me.lw+1.5,z:ship.z+Math.min(me.hl*.5,me.ll*.6)};P.dyn.push([P.rampAt.x,P.rampAt.z,1.35,.6]);
-  P.stn('ramp',P.rampAt.x+2.3,P.rampAt.z,0,P.rampAt.x,P.rampAt.z,'Boarding steps','back aboard: the dock screen',{ly:2.6});
-  const T=(id,k,x,z,y,yaw,name,sub,o,a)=>{P.prop(k,x,z,y,yaw,a);return P.stn(id,x+Math.sin(yaw)*1.2,z+Math.cos(yaw)*1.2,y,x,z,name,sub,o)};
-  const tz=ship.z+shl+4.2;T('term','console',0,tz,0,0,'Ship terminal','your ship\'s layout and fit',{tab:'upg'});T('yardt','console',-3,tz,0,0,'Shipyard terminal',own?`hulls and your stored ships · Hangar ${shipsCount(P0)}/${BAY_MAX}`:'the shipyard',{tab:'ship'});P.kiosk(3.2,tz,0,0);
-  P.term={x:0,z:tz};
+  P.stn('ramp',P.rampAt.x+2.3,P.rampAt.z,0,P.rampAt.x,P.rampAt.z,'Boarding steps','back aboard: the dock screen',{ly:2.6,nolabel:1});
+  const T=(id,k,x,z,y,yaw,name,sub,o,a)=>{P.prop(k,x,z,y,yaw,a);return P.stn(id,x+Math.sin(yaw)*1.2,z+Math.cos(yaw)*1.2,y,x,z,name,sub,Object.assign({ly:k==='board'?2.95:k==='machine'||k==='forge'?3.2:k==='bar'?3.45:2.2},o))};
+  const tz=-D+2.6;T('term','console',-4.2,tz,0,0,'Ship terminal','your ship\'s layout and fit',{tab:'upg',label:'Ship · layout & fit',ly:3.5,hc:[1,.62,.15],hcs:'#ffc878'});P.fit={x:-4.2,y:2.3,z:tz-.35};T('yardt','console',-8,tz+2.4,0,0,'Shipyard terminal',own?`hulls and your stored ships · Hangar ${shipsCount(P0)}/${BAY_MAX}`:'the shipyard',{tab:'ship',label:'Shipyard',ly:4.4,hc:[.3,.8,1],hcs:'#9fe8ff'});P.kiosk(4.2,tz,0,0);
+  P.prop('holobase',-8,tz-.2,0,0,{});P.holo={x:-8,y:2.3,z:tz-.2};P.term={x:-4.2,z:tz};
   // your stored ships on cradles by the walls
   st.forEach((x,i)=>{const sp={x:(i===1?-1:1)*(X-1.6-sw),z:i<2?-(sl+8):-(3*sl+14)};P.hulls.push({sp,h:x.h});P.dyn.push([sp.x,sp.z,x.h.lw,x.h.ll]);P.prop('cradle',sp.x,sp.z,0,0,{w:Math.max(2,x.h.lw),d:x.h.ll});
     let hn=x.r.cls;try{hn=hullName(P0.faction,x.r.cls)||CLASSES[x.r.cls].name}catch(e){}P.sign(sp.x,x.h.top+1.4,sp.z,hn,{t2:pub?'your ship, stored here':pst?'your private bay':'stored here',far:60,col:'#bfe9ff'})});
@@ -94,24 +94,26 @@ function drPlan(H){const R=H.R,P0=S.player,d=devOf(R),pub=R.owner!=='player',big
   else P.prop('outline',-18,-D+6,0,0,{w:10,d:8}),P.sign(-18,1.4,-D+6,'Rack bay',{t2:'needs a Fighter Hangar module',far:26});
   P.hgSig='';P.hullsNow=Hh=>{const L=Hh.R.hg||[],sig=L.map(h=>h.cls).join(',');if(sig!==P.hgSig||!P.hgHulls){P.hgSig=sig;P.hgHulls=P.hulls.slice();L.forEach((h,i)=>{const rk=P.racks[i],hh=rk&&drHull(h.cls);if(hh)P.hgHulls.push({sp:rk,h:Object.assign({},hh,{y:hh.y+rk.y})})})}return P.hgHulls};
   // the cargo area by the door: pallets by the Storage level, crates by the store's tonnage (live)
-  P.stacks=[];{const n=2+2*(d.store||0),cx=X-3.4;for(let i=0;i<n;i++){const x=cx-(i%2)*3.4,z=-5-Math.floor(i/2)*3.4;P.prop('pallet',x,z,0,0,{w:2.9,d:2.9});P.so(x,z,1.45,1.45,0);P.stacks.push({x,z,y:.16,cols:2,rows:2,lay:3})}
+  P.stacks=[];{const n=2+2*(d.store||0),cx=X-3.4;for(let i=0;i<n;i++){const x=cx-(i%2)*3.4,z=-5-Math.floor(i/2)*3.4;P.prop('pallet',x,z,0,0,{w:2.9,d:2.9,n:i%3===2?2:4});P.so(x,z,1.45,1.45,0);P.stacks.push({x,z,y:1.28,cols:2,rows:2,lay:2})}
+    {const zE=-5-Math.ceil(n/2)*3.4-1.2;P.prop('container',cx+.9,zE-3.2,0,0,{i:1});P.prop('container',cx+.9,zE-3.2,2.66,0,{i:3});P.prop('container',cx-2,zE-3.2,0,0,{i:4});P.prop('container',cx-11.2,-3.9,0,Math.PI/2,{i:0,len:6,sw:1.25,sd:3.05});P.prop('loader',cx-9.6,-9.5,0,2.3,{});
+      P.prop('shelf',X-.55,zE-10.5,0,-Math.PI/2,{len:6,h:3.6,fill:.9});P.prop('crates',-(X-3.6),-5.2,0,.4,{n:11});P.prop('container',-(X-2.4),-11.5,0,0,{i:2});}
     for(let i=n;i<8;i++)P.prop('outline',cx-(i%2)*3.4,-5-Math.floor(i/2)*3.4,0,0,{w:2.9,d:2.9});
-    P.stackOf=()=>invMass(H.R.stock)/Math.max(1,drStoreCap(H.R));T('cargo','console',cx-6.6,-6.5,0,-Math.PI/2,'Cargo area',!pub&&role!=='guest'?'your hold and the Depot\'s store':'your hold and your vault here',{tab:'storage'})}
+    P.stackOf=()=>invMass(H.R.stock)/Math.max(1,drStoreCap(H.R));T('cargo','console',cx-6.6,-6.5,0,-Math.PI/2,'Cargo area',!pub&&role!=='guest'?'your hold and the Depot\'s store':'your hold and your vault here',{tab:'storage',label:'Cargo',ly:2.5,hc:[.75,1,.4],hcs:'#d8ff9a'})}
   // ---- behind the hangar: the service passage, the tavern, the workshop
   P.room('spine',N.spine,-W0,W0+3,zs0,zs1,0,3.4,{arm:d.armor||0});P.door('hangar','spine',0,3,{top:3});
   const tav=P.room('tavern',N.tavern,-W0,-2,pst?deep:tz0,q,0,Math.min(4.4,IW.gh*S0.hK),{arm:d.armor||0,banner:pst});P.door('spine','tavern',-10,2.4);
   const cf=P.room('craft',N.craft,2,W0,B('forge')?deep:tz0,q,0,4.4,{arm:d.armor||0});P.door('spine','craft',10,2.4);
   // the tavern: tables and the bar by Life support
   {const life=d.life||0,z0=tav.z0,nt=2+2*life+(pst?4+lvl:0),rows=pst?5:3;let k=0;const seats=[];
-    for(let i=0;i<nt;i++){const x=-W0+5.5+(i%3)*3.9,z=q-3.4-Math.floor(i/3)*3.6;if(z<z0+5.5)break;P.prop('table',x,z,0,i*.7,{mug:1});seats.push([x,z]);k++}
-    if(life>=1||pst){const L=pst?9:5;T('barkeep','bar',-W0+2+L/2,z0+2.4,0,0,pst?'The bar · rumours':'The bar',pst?'what the traders say of the neighbouring systems':'the traffic the crews talk about',{panel:'rumour',len:L,ly:2.4},{len:L});P.person({x:-W0+2+L/2,z:z0+1.5,yaw:0,tint:scaleC(S0.acc,.8),room:'tavern'})}
+    {const rows=Math.ceil(nt/3),room=(q-4.5)-(z0+6.2),sp=rows>1?Math.min(4.2,Math.max(3.3,room/(rows-1))):0;for(let i=0;i<nt;i++){const x=-W0+4.2+(i%3)*3.7,z=z0+6.2+Math.floor(i/3)*sp;if(z>q-3.2)break;P.prop('table',x,z,0,i*.7,{mug:1});seats.push([x,z]);k++}}
+    if(life>=1||pst){const L=pst?8:5;T('barkeep','bar',-W0+2+L/2,z0+2.4,0,0,pst?'The bar · rumours':'The bar',pst?'what the traders say of the neighbouring systems':'the traffic the crews talk about',{panel:'rumour',len:L,ly:2.4},{len:L});P.person({x:-W0+2+L/2,z:z0+1.5,yaw:0,tint:scaleC(S0.acc,.8),room:'tavern'})}
     else{P.prop('outline',-W0+5,z0+2.2,0,0,{w:5,d:1.4});P.sign(-W0+5,1.3,z0+2.2,'Bar',{t2:'needs Life support',room:'tavern'})}
     T('jobs','board',-2.12,q-4,0,-Math.PI/2,'Job board','the work on offer here',{tab:'jobs',alt:hav?'marks':'bmjobs'},{n:8});
     T('post','board',-2.12,q-7.4,0,-Math.PI/2,'Posting desk','post a job from this base · the crews\' work',{tab:'manage',hsub:'post',perm:'off'},{n:3,c:[.7,.74,.8]});
     if(pst)T('bounty','board',-2.12,q-10.8,0,-Math.PI/2,'Bounty board','contracts and marks',{tab:hav?'wanted':'bmjobs',alt:'jobs'},{n:6,c:[.8,.66,.6]});
     T('hire','console',-W0+.7,q-3,0,Math.PI/2,'Hire corner',pub?'pilots for hire':'the pilots who fly from here',pub?{tab:'hire',alt:'home'}:{panel:'hire'});
     P.prop('bigscreen',-W0+.12,q-8,0,Math.PI/2,{w:3.6,h:2});P.stn('news',-W0+2,q-8,0,-W0,q-8,'News screen','the galaxy\'s news',{panel:'news'});P.kiosk(-4,q-1,0,Math.PI);
-    for(let i=0;i<Math.min(life,pst?2:3);i++){P.prop('bunk',-3.6-i*2.4,z0+1.2,0,0,{});P.prop('locker',-2.5,z0+3+i*.95,0,-Math.PI/2,{})}
+    for(let i=0;i<Math.min(life,2);i++){P.prop('bunk',-3.4,z0+1.2+i*1.5,0,0,{});P.prop('locker',-2.5,z0+4+i*.95,0,-Math.PI/2,{})}
     const np=Math.min(seats.length*2,2+2*life+(pst?4+2*lvl:0));for(let i=0;i<np;i++){const s=seats[i%seats.length],an=(i<seats.length?0:1)/3*TAU+.4+(i%seats.length)*.7;P.person({x:s[0]+Math.cos(an)*1.05,z:s[1]+Math.sin(an)*1.05,yaw:Math.atan2(-Math.cos(an),-Math.sin(an)),sit:1,room:'tavern'})}
     for(let i=0;i<4;i++)P.gspots.push([-5-i*1.3,q-12.6+((i%2)*.9)]);
     if(pst&&lvl>=2)P.prop('sofa',-4,q-14.5,0,-Math.PI/2,{})}
@@ -131,7 +133,7 @@ function drPlan(H){const R=H.R,P0=S.player,d=devOf(R),pub=R.owner!=='player',big
   T('desk','desk',9,q-8,F,-Math.PI/2,'Company desk','the company, this base and its market',{panel:'desk',perm:'off'});P.prop('rug',6,q-8,F,0,{w:5,d:4});P.prop('sofa',3,tz0+1,F,0,{});P.prop('shelf',W0-.5,q-3,F,-Math.PI/2,{len:3,h:2.2,fill:.6});
   if(pst){P.prop('planter',1.4,q-1.4,F,0,{});P.prop('planter',W0-1.4,tz0+1.4,F,0,{});if(lvl>=3)P.prop('statue',10,tz0+1.4,F,0,{})}
   P.screen([W0-.12,F+3.4,q-10.4],[W0-.12,F+3.4,q-5.6],[W0-.12,F+1.3,q-10.4],480,210,(c,w,h,Hh,SF)=>drLogoScreen(c,w,h,Hh.R,SF),'office');
-  P.prop('bed',-8.6,tz0+6.4,F,0,{});P.bed={x:-8.6,z:tz0+6.4,y:F,ex:-9.05,ez:tz0+6.4,lie:Math.PI/2};P.stn('bed',-8.6,tz0+8.2,F,-8.6,tz0+6.4,'Bed','lie down: heat cools faster',{perm:pst?'off':'all'});P.prop('locker',-.9,tz0+6,F,-Math.PI/2,{});P.prop('rug',-6,q-3,F,0,{w:4,d:3});if(pst)P.prop('planter',-10,q-1.2,F,0,{});
+  P.prop('bed',-9.72,tz0+6.4,F,0,{});P.bed={x:-9.72,z:tz0+6.4,y:F,ex:-10.17,ez:tz0+6.4,lie:Math.PI/2};P.stn('bed',-9.4,tz0+8.2,F,-9.72,tz0+6.4,'Bed','lie down: heat cools faster',{perm:pst?'off':'all'});P.prop('locker',-.9,tz0+6,F,-Math.PI/2,{});P.prop('rug',-6,q-3,F,0,{w:4,d:3});if(pst)P.prop('planter',-10,q-1.2,F,0,{});
   // the command centre: the big map, the map table, the defence board, the upgrade console; a console more per Defence level
   T('map','maptable',0,-D+5,F2,0,'Map table','this system, or a neighbour one jump away',{panel:'map',perm:pst?'off':'all'});
   T('up','console',-6,-D+1,F2,0,'Upgrade console',pst?'the Station\'s buildings and modules':'modules · raise to a Station',{panel:'up',perm:'off'});
@@ -153,8 +155,8 @@ function drPlan(H){const R=H.R,P0=S.player,d=devOf(R),pub=R.owner!=='player',big
     // people: traders and pilots on their rounds, more with the level; an officer from level 3
     const lane=CW-5.6;for(let i=0;i<3+2*lvl;i++){const s=i%2?-1:1,a=cz0+3+(i*7.3)%38,b=cz1-3-(i*5.1)%30;P.person({path:[[s*lane,a],[s*lane,b],[s*(lane-1.4),b],[s*(lane-1.4),a]],sp:.9+(i%4)*.2,room:'conc'})}
     if(lvl>=3)P.person({x:3.4,z:cz1-4,yaw:Math.PI*.9,tint:scaleC(S0.acc,1.1),sc:1.04,room:'conc'});
-    const wing=(k,id,sx,zz0,body)=>{const x0=sx<0?-CW-.4-22:CW+.4,x1=x0+22,zm=zz0+10;if(!B(k)){P.shutter('conc',sx<0?'w':'e',zm,4,pub?'Closed':`${STA.B[k][0]} · berth open`);return}
-      const Rm=P.room(id,N[id],x0,x1,zz0,zz0+20,0,Math.min(7,(5+.3*lvl)*Math.max(1,S0.hK*.9)),{banner:1});P.door('conc',id,zm,4,{top:3.2});body(Rm,sx<0?x1:x0,sx)};
+    const wing=(k,id,sx,zz0,body,ww,wd)=>{ww=ww||22;wd=wd||20;const x0=sx<0?-CW-.4-ww:CW+.4,x1=x0+ww,zm=zz0+10;if(!B(k)){P.shutter('conc',sx<0?'w':'e',zm,4,pub?'Closed':`${STA.B[k][0]} · berth open`);return}
+      const Rm=P.room(id,N[id],x0,x1,zm-wd/2,zm+wd/2,0,Math.min(7,(5+.3*lvl)*Math.max(1,S0.hK*.9)),{banner:1});P.door('conc',id,zm,4,{top:3.2});body(Rm,sx<0?x1:x0,sx)};
     wing('market','market',-1,cz1-22,(Rm,xd,sx)=>{for(let i=0;i<6;i++){const x=Rm.x0+4+(i%3)*6.5,z=Rm.z0+(i<3?2.2:17.8);P.prop('stall',x,z,0,i<3?0:Math.PI,{i});P.person({x,z:z+(i<3?-1.3:1.3),yaw:i<3?0:Math.PI,room:'market'})}
       T('mkt','console',Rm.x0+1,Rm.z0+10,0,Math.PI/2,'Trading desk',pub?'the market here':'what this base buys and sells',pub?{tab:hav?'fence':'market',alt:'trade'}:{tab:'manage',hsub:'market',perm:'off'});P.prop('bigscreen',Rm.x0+.12,Rm.z0+5,0,Math.PI/2,{w:4,h:2.2,c:[.1,.22,.16]});P.stn('runs',Rm.x0+2,Rm.z0+5,0,Rm.x0,Rm.z0+5,'Price board','best runs from here',{tab:'trade'});
       for(let i=0;i<6;i++)P.person({path:[[Rm.x0+4+i*2.6,Rm.z0+5],[Rm.x0+6+i*2.2,Rm.z0+15],[Rm.x1-3,Rm.z0+10]],sp:.8+i*.12,room:'market'})});
@@ -163,10 +165,10 @@ function drPlan(H){const R=H.R,P0=S.player,d=devOf(R),pub=R.owner!=='player',big
     wing('defence','defence',-1,cz0+2,(Rm)=>{Rm.gaps.w.push([Rm.z0+2,Rm.z1-2,1,3.6,1]);for(let i=0;i<3;i++)P.prop('gunseat',Rm.x0+2.6,Rm.z0+4+i*6,0,-Math.PI/2,{});T('guns','console',Rm.x0+12,Rm.z0+1,0,0,'Gunnery board','the guns: +50% with this platform',{panel:'def'});
       for(let i=0;i<2;i++)P.person({x:Rm.x0+3.4,z:Rm.z0+4+i*12,yaw:-Math.PI/2,sit:1,room:'defence',tint:scaleC(S0.acc,.9)});P.sign(Rm.x0+1,4.3,Rm.z0+10,'Gun deck',{t2:'the batteries stand outside this glass',room:'defence'})});
     wing('hangar','crew',1,cz0+2,(Rm)=>{const cr=(R.crew||[]).slice(-2),hs=cr.map(c=>drHull(c.cls)).filter(Boolean);let dw=10,dl=10,dt=8;for(const h of hs){dw=Math.max(dw,h.hw+2);dl=Math.max(dl,h.hl+2);dt=Math.max(dt,h.top+4)}
-      for(let i=0;i<2;i++){P.prop('bunk',Rm.x0+2+i*5,Rm.z0+1,0,0,{});P.prop('locker',Rm.x0+4+i*5,Rm.z0+.5,0,0,{})}P.prop('table',Rm.x0+6,Rm.z0+6,0,0,{mug:1});T('crewc','console',Rm.x0+15,Rm.z0+1,0,0,'Crew roster','the pilots who fly from here',{tab:'manage',hsub:'crews',perm:'off'});
-      const zm=(Rm.z0+Rm.z1)/2,Ld=Math.max(20,2*(2*dl+2)+2);Rm.gaps.e.push([Rm.z0+2,Rm.z1-2,1,Math.min(Rm.h-.6,4),1]);const dk=P.room('deck2','Second deck',Rm.x1+.4,Rm.x1+.4+2*dw+6,zm-Ld/2,zm+Ld/2,-3,dt+4,{nozone:1,no:{w:1},cell:3,lsp:12,bare:1});
+      for(let i=0;i<2;i++){P.prop('bunk',Rm.x0+1.6+i*2.5,Rm.z0+.9,0,0,{});P.prop('locker',Rm.x0+6.2+i*1,Rm.z0+.5,0,0,{})}P.prop('table',Rm.x0+3,Rm.z1-2.2,0,0,{mug:1});T('crewc','console',Rm.x0+8.6,Rm.z1-.7,0,Math.PI,'Crew roster','the pilots who fly from here',{tab:'manage',hsub:'crews',perm:'off'});
+      const zm=(Rm.z0+Rm.z1)/2,Ld=Math.max(20,2*(2*dl+2)+2);Rm.gaps.e.push([Rm.z0+1.2,Rm.z1-1.2,1,Math.min(Rm.h-.6,4),1]);const dk=P.room('deck2','Second deck',Rm.x1+.4,Rm.x1+.4+2*dw+6,zm-Ld/2,zm+Ld/2,-3,dt+4,{nozone:1,no:{w:1},cell:3,lsp:12,bare:1});
       hs.forEach((h,i)=>{const sp={x:dk.x0+dw+3,z:zm+(hs.length>1?(i?1:-1)*(dl+1):0)};P.hulls.push({sp,h:Object.assign({},h,{y:h.y-3})});P.prop('cradle',sp.x,sp.z,-3,0,{w:h.lw,d:h.ll})});
-      P.sign(Rm.x1-1,4.4,zm,'Second deck',{t2:cr.length?cr.map(c=>c.name).join(' · '):'no crews yet',room:'crew'});for(let i=0;i<Math.min(2,cr.length);i++)P.person({x:Rm.x0+5.2+i*1.6,z:Rm.z0+6+(i?-1:1),yaw:i?0:Math.PI,sit:1,room:'crew'})});
+      P.sign(Rm.x1-1,4.4,zm,'Second deck',{t2:cr.length?cr.map(c=>c.name).join(' · '):'no crews yet',room:'crew'});for(let i=0;i<Math.min(2,cr.length);i++)P.person({x:Rm.x0+3+(i?1.05:-1.05),z:Rm.z1-2.2,yaw:i?-Math.PI/2:Math.PI/2,sit:1,room:'crew'})},11,10);
     // the shipyard: an overlook over the slip, the hull laid down there at its true size
     if(B('yard')){const ev=drSlip(R),cls=ev&&ev.type==='frigbuild'?'carrier':'escort',sh=drHull(cls)||{hw:40,hl:80,top:30,y:12},SW=Math.max(CW+8,sh.hw+14),SL=2*sh.hl+30,sy=-Math.min(14,Math.max(6,sh.top*.3));
       const ov=P.room('yard',N.yard,-CW,CW,cz0-7.4,cz0-.4,0,5,{bare:0});P.door('conc','yard',0,5,{top:3.4});ov.gaps.n.push([-CW+1,CW-1,.9,4.3,1]);
@@ -182,7 +184,6 @@ function drPlan(H){const R=H.R,P0=S.player,d=devOf(R),pub=R.owner!=='player',big
     const bw=(x0,x1,y0,y1)=>{if(x1-x0>.05&&y1-y0>.05)sheet([x0,y0,-D],[x1-x0,0,0],[0,y1-y0,0],[0,0,-1],0,2.6,wc)};bw(-X,-10.3,0,HH);bw(10.3,X,0,HH);bw(-10.3,-1.5,0,F2-.5);bw(1.5,10.3,0,F2-.5);bw(-1.5,1.5,3,F2-.5);bw(-10.3,10.3,F2+5.1,HH);
     bx(0,F2-.29,-D+5.15,20.8,.5,10.4,v(ST));bx(0,F2+4.89,-D+5.15,20.8,.5,10.4,v(ST));for(const s of[-1,1]){bx(s*10.22,F2+2.3,-D+5.15,.3,5.1,10.4,v(ST));bx(s*9,F2/2-.25,-D+9.6,.4,F2-.5,.4,S0.trim);bx(s*9.75,F2+2.35,-D+10.22,.6,2.9,.3,v(ST))}
     bx(0,F2+.2,-D+10.22,20.6,1.4,.3,v(ST));bx(0,F2+4.45,-D+10.22,20.6,1.3,.3,v(ST));bx(0,F2-.62,-D+10.2,12,.16,.06,S0.acc,.8);
-    gl.T=null;gl.quad([-mw,0,-.9],[mw,0,-.9],[mw,mh,-.9],[-mw,mh,-.9],[.35,.6,.8],1,[0,0,-60]);
     for(let z=-4;z>-D+rackD+8;z-=4){for(const s of[-1,1])bx(s*(mw-3.2),.012,z,.3,.02,2.1,CY,.92);bx(0,.012,z,.16,.02,1.6,WM,.8)}bx(0,.012,-2.3,2*mw,.02,.32,HZ,.55);
     for(const s of[-1,1]){bx(s*(mw+.9),mh/2,-.5,1.8,mh,1,ST);bx(s*(mw+.05),mh/2,-.5,.12,mh,.5,CY,.85);glow.push([s*(mw-1),4,-3,CY,.3,8])}bx(0,mh+.9,-.5,2*mw+3.6,1.8,1,ST);bx(0,mh+.9,-1.02,mw*1.2,.5,.06,S0.acc,.85);
     {const n=Math.max(2,Math.round(D/15)),m=Math.max(2,Math.round(X/11));for(let i=0;i<n;i++)for(let j=0;j<m;j++){const x=-X+2*X*(j+.5)/m,z=-D*(i+.5)/n;if(Math.abs(x)<10.5&&z<-D+10.5)continue;bx(x,HH-2,z,.07,4,.07,[.05,.05,.06]);lamp(x,HH-4,z,1,19)}
@@ -190,6 +191,7 @@ function drPlan(H){const R=H.R,P0=S.player,d=devOf(R),pub=R.owner!=='player',big
     if(pst)for(const s of[-1,1])bx(s*(shw+3.2),.012,-D*.45,.16,.02,Math.min(30,D*.5),S0.acc,.7);
     bx(W0+3.3,F-.15,q-13.4,5.8,.3,2.4,v(ST));bx(W0+4.8,F2-.15,q-.6,2.8,.3,1.2,v(ST));bx(W0+3.2,F2/2+.5,q-6.7,.2,F2+1,11,v(S0.trim));
     for(let i=0;i<(d.armor||0);i++)for(const s of[-1,1])bx(s*(X-.5-i*.15),HH*.3+i*3,-D/2,.5,1.2,D-4,v(S0.trim))};
+  P.field={mw,mh,z:-.9,c:mixC(S0.acc,[.45,.8,1],.6)};
   P.spawn=[P.rampAt.x+3.4,P.rampAt.z+1.6,-.5,0];
   return P}
 // ---- screens in the rooms
@@ -233,6 +235,12 @@ function iwUnitCrate(){const key='iw_crate';if(MESH[key])return MESH[key];const 
 const DR_CT=[[.42,.33,.2],[.24,.33,.3],[.36,.36,.38],[.45,.24,.16],[.2,.27,.4]].map(c=>new Float32Array(c));
 function drStacks(H,rel,L,fill){if(!L||!L.length)return;const m=iwUnitCrate(),per=L[0].cols*L[0].rows*L[0].lay,n=Math.round(clamp(fill,0,1)*per*L.length);G.uniform3f(PM.u.uSun,.2,.19,.17);G.uniform3f(PM.u.uAmb,.5,.5,.5);
   for(let i=0;i<n;i++){const s=L[i%L.length],j=Math.floor(i/L.length),c=j%s.cols,r=Math.floor(j/s.cols)%s.rows,l=Math.floor(j/(s.cols*s.rows));if(hyp(s.x-H.x,s.z-H.z)>70)continue;rel(s.x+(c-(s.cols-1)/2)*1.25,s.y+l*1.12,s.z+(r-(s.rows-1)/2)*1.25,H.q,1);drawMesh(m,MM,DR_CT[(i*7+j)%5])}}
+// the shipyard terminal's hologram: the hulls on offer, one after another, turning over the projector (light only)
+const DR_HOLO=['interceptor','striker','heavy','prospector','freighter','bulker','scout'],_drq={x:0,y:0,z:0,w:1},_drq2={x:0,y:0,z:0,w:1},DR_HC=new Float32Array([.25,.75,1]);
+function drHolo(H,rel,t){const o=H.Pl.holo;if(hyp(o.x-H.x,o.z-H.z)>60||!MDL.ready)return;const L=DR_HOLO.filter(c=>CLASSES[c]),u=t/7,cls=L[Math.floor(u)%L.length],f=u-Math.floor(u),fade=Math.min(1,f*6,(1-f)*6);let m=null;try{m=shipMesh(S.player.faction,cls)}catch(e){}if(!m||!m.hull)return;
+  const b=lrBox(m.hull),s=1.25/Math.max(b[0],b[2],.2);qMul(H.q,qAxis(0,1,0,t*.5,_drq),_drq2);G.enable(G.BLEND);G.blendFunc(G.ONE,G.ONE);G.depthMask(false);
+  try{rel(o.x,o.y+.12*Math.sin(t*1.3),o.z,_drq2,s);drawMesh(m.hull,MM,DR_HC,ZERO3,(.5+.06*Math.sin(t*9))*fade);rel(o.x,.5,o.z,H.q,.8,.004,.8);drawMesh(htUnit('disc'),MM,DR_HC,ZERO3,.35)}finally{G.disable(G.BLEND);G.depthMask(true)}
+  H.holoCls=cls}
 // ---- the site
 const DR_SITE=iwSite({coolTxt:`${LRM.cool} times faster`,
   alive:H=>{const P=S.player,R=drAny(P);if(!R||R.sid!==H.sid)return false;H.R=R;return true},
@@ -243,10 +251,10 @@ const DR_SITE=iwSite({coolTxt:`${LRM.cool} times faster`,
   use:(H,s)=>{if(s.id==='news'){lrPanel('news');return true}if(s.tab&&s.alt){lrDock(s.tab);if(dockTab!==s.tab&&H.panel==='dock')try{dockTab=s.alt;renderDock()}catch(e){}return true}return false},
   panelHtml:drPanelHtml,panelAct:drPanelAct,panelKey:drPanelKey,
   tick:H=>{if(!(S.T-(H.gT||-9)<1)){H.gT=S.T;const me=drKey(pkeyOf(S.player)),G0=[];try{for(const r of MP.roster||[]){if(!NET.on||r[0]===me||r[3]!==H.sid||!r[4])continue;const Q=S.pilots&&S.pilots[r[0]];if(Q&&Q.docked==='col')continue;const sp=H.Pl.gspots[G0.length];if(!sp)break;let col=[.7,.8,.9];try{col=hexRGB(coCol(r[0]))}catch(e){}G0.push({x:sp[0],z:sp[1],y:0,yaw:Math.PI*.3*G0.length,name:String(r[1]||'pilot'),sub:r[0]===drKey(H.R.pid)?'the owner':'visiting pilot',tint:mixC(col,[.8,.8,.8],.4),room:'tavern'})}}catch(e){}H.guests=G0}},
-  live:(H,rel,t)=>{const Pl=H.Pl,R=H.R;try{drStacks(H,rel,Pl.stacks,Pl.stackOf())}catch(e){lrErr(e)}if(Pl.wstacks)try{drStacks(H,rel,Pl.wstacks,invMass(R.stock)/Math.max(1,drStoreCap(R)))}catch(e){lrErr(e)}}});
+  live:(H,rel,t)=>{const Pl=H.Pl,R=H.R;if(Pl.holo)try{drHolo(H,rel,t)}catch(e){lrErr(e)}try{drStacks(H,rel,Pl.stacks,Pl.stackOf())}catch(e){lrErr(e)}if(Pl.wstacks)try{drStacks(H,rel,Pl.wstacks,invMass(R.stock)/Math.max(1,drStoreCap(R)))}catch(e){lrErr(e)}}});
 function drEnter(){const P=S.player,R=drAny(P);if(LR)return'';if(!R||!W||!W.player)return'Dock at a station to walk it.';if(S.training)return'Not during training.';if(CTX&&CTX!==NET.me)return'The walk is for the pilot at the dock.';
   const fr=drFrame(R),role=drRole(R,P);return iwEnter(DR_SITE,{dk:'station',O:fr.O,q:fr.q,sid:R.sid,x:{R},hello:R.owner!=='player'?`${R.name}, on foot.`:`${role==='owner'?'Your':drOwnerName(R)+'\'s'} ${R.pst?'Station':'Depot'}, on foot.`})}
 // ---- the dock: the walk on the Overview; the way back to your feet
-function drCardHtml(R,role){const what=R.pst?'Station':'Depot';if(R.owner!=='player')return`<div class="rcard" style="margin-top:12px"><div class="rt"><span>${esc(R.name)} · on foot</span><span class="rv">${esc(sideName(R.owner))}</span></div><div class="note" style="margin:0">Step off onto the hangar deck: the concourse and its wings, the tavern and its boards, the market. <b>Q</b> (or a kiosk in any room) lists every screen you may use and takes you to it; this dock screen stays as it is.</div><div class="act"><button class="btn pri" type="button" data-act="depotwalk">Walk the station</button></div></div>`;return`<div class="rcard" style="margin-top:12px"><div class="rt"><span>The ${what} · on foot</span><span class="rv">${role==='owner'?'yours':role==='officer'?'officer':'visiting'}</span></div><div class="note" style="margin:0">Step off onto the hangar deck: ${R.pst?'the public concourse and its wings, the tavern, ':'the tavern, the workshop, '}${role==='guest'&&R.pst?'the hangar\'s public berths':'the office and quarters upstairs, the command centre over the hangar'}. <b>Q</b> (or a kiosk in any room) lists every screen you may use and takes you to it; this dock screen stays as it is.</div><div class="act"><button class="btn pri" type="button" data-act="depotwalk">Walk the ${what}</button></div></div>`}
+function drCardHtml(R,role){const what=R.pst?'Station':'Depot';if(R.owner!=='player')return`<div class="rcard" style="margin-top:12px"><div class="rt"><span>${esc(R.name)} · on foot</span><span class="rv">${esc(sideName(R.owner))}</span></div><div class="note" style="margin:0">Step off onto the hangar deck: the concourse and its wings, the tavern and its boards, the market. <b>Q</b> brings this dock menu back at any time; the ☰ button and the kiosks list every screen you may use.</div><div class="act"><button class="btn pri" type="button" data-act="depotwalk">Walk around</button></div></div>`;return`<div class="rcard" style="margin-top:12px"><div class="rt"><span>The ${what} · on foot</span><span class="rv">${role==='owner'?'yours':role==='officer'?'officer':'visiting'}</span></div><div class="note" style="margin:0">Step off onto the hangar deck: ${R.pst?'the public concourse and its wings, the tavern, ':'the tavern, the workshop, '}${role==='guest'&&R.pst?'the hangar\'s public berths':'the office and quarters upstairs, the command centre over the hangar'}. <b>Q</b> brings this dock menu back at any time; the ☰ button and the kiosks list every screen you may use.</div><div class="act"><button class="btn pri" type="button" data-act="depotwalk">Walk around</button></div></div>`}
 {const o=homeHtml;homeHtml=function(c,P,srcs,p){let h=o.apply(this,arguments);try{if(c&&c.kind==='station'&&!LR&&P===S.player&&drOpenOK()&&!(CTX&&CTX!==NET.me)){const R=drAny(P);h+=drCardHtml(R,drRole(R,P))}}catch(e){lrErr(e)}return h}}
 {const o=dockClick;dockClick=function(act,arg){if(act==='depotwalk'){dockErr='';let m='';try{m=drEnter()}catch(e){lrErr(e);LR=null;m='The deck is closed just now.'}if(m){dockErr=m;try{renderDock()}catch(e){}}return}return o.apply(this,arguments)}}

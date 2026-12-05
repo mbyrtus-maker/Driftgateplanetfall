@@ -311,18 +311,19 @@ function htTrafPos(o,t,P){const e=u=>u*u*(3-2*u);
 // ---- going in and coming out
 function htOpenOK(){return!!(S&&W&&S.player&&S.player.docked==='col'&&!S.training)}
 function htEnter(){const P=S.player,c=P&&P.docked==='col'?coById(P.colId):null;if(HT)return'';if(!c||!W||!W.player)return'A hotel room is taken at a colony\'s pad.';if(CTX&&CTX!==NET.me)return'The hotel is for the pilot at the dock.';
-  if(P.credits<HTL.fee)return`A hotel room is ${HTL.fee} cr a stay; you have ${fmt(P.credits)} cr.`;
+  // (5 Dec 2026, user) the room is paid once a stay: coming back to it during the same dock visit is free (P.htStay, cleared on lifting off)
+  const paid=P.htStay===c.id;if(!paid&&P.credits<HTL.fee)return`A hotel room is ${HTL.fee} cr a stay; you have ${fmt(P.credits)} cr.`;
   const to=FAC_IDS.includes(c.owner)?c.owner:'neutral';
   if(NET.cl)netSend({t:'hotel',col:c.id});   /* a guest: the host takes the fee from the guest's purse (htNetHost below) */
-  else{const got=transfer('player',to,HTL.fee);if(got<HTL.fee){if(got)transfer(to,'player',got);return`A hotel room is ${HTL.fee} cr a stay.`}}
+  else if(!paid){const got=transfer('player',to,HTL.fee);if(got<HTL.fee){if(got)transfer(to,'player',got);return`A hotel room is ${HTL.fee} cr a stay.`}P.htStay=c.id}
   const li=htPick(c),L=HT_LAY[li],Pl=htPlan(li),st=htSite(c,L);
   HT={li,L,cid:c.id,sid:c.sid,ty:PLANETS[c.sid].type,O:st.O,pad:st.pad,main:st.main,drop:st.drop,q:qAxis(0,1,0,st.yaw,q0()),ryaw:st.yaw,x:L.spawn[0],z:L.spawn[1],y:0,on:'g',yaw:L.spawn[2],pitch:0,keys:{},mode:'walk',panel:null,bob:0,beacons:[],t0:S.T,paid:to,mx:-1,my:-1,flash:0};
   {const d=HT.pad,dx=d.x-HT.O.x,dy=d.y-HT.O.y,dz=d.z-HT.O.z,cy=Math.cos(-st.yaw),sy=Math.sin(-st.yaw);HT.padL={x:dx*cy+dz*sy,y:dy,z:-dx*sy+dz*cy}}
   try{const grid=CO_L[c.id]&&CO_L[c.id].grid;if(grid){const seen=new Set(),B=[];for(const a of grid.values())for(const b of a){if(seen.has(b))continue;seen.add(b);const x=(b.x0+b.x1)/2,z=(b.z0+b.z1)/2,d=hyp(x-HT.O.x,z-HT.O.z);if(d<1500&&d>60&&b.y1-b.y0>45&&b.x1-b.x0<200)B.push([d,x,PF.Y+b.y1+2,z])}
     B.sort((a,b)=>a[0]-b[0]);for(const b of B.slice(0,36))HT.beacons.push([b[1],b[2],b[3],4+Math.min(8,b[0]/120)])}}catch(e){htErr(e)}
   $('dock').hidden=true;try{$('hud').classList.add('htroom')}catch(e){}cam.snap=true;try{SFX.clunk&&SFX.clunk()}catch(e){}htLock();
-  feed(`You take a room at ${c.name}: the ${L.name} (${HTL.fee} cr to ${to==='neutral'?'the Freeport Compact':sideName(to)}).`,'info');
-  flash('Your room. W A S D walk, the mouse looks (click to capture it), E uses what you stand at, Q is the quick menu. The door takes you back to your ship.');return''}
+  if(!paid)feed(`You take a room at ${c.name}: the ${L.name} (${HTL.fee} cr to ${to==='neutral'?'the Freeport Compact':sideName(to)}).`,'info');
+  flash('Your room. W A S D walk, the mouse looks (click to capture it), E uses what you stand at. Q (or the door) brings the dock menu back.');return''}
 function htLock(){try{const g=$('gl');if(g&&g.requestPointerLock&&!document.pointerLockElement){const r=g.requestPointerLock();if(r&&r.catch)r.catch(()=>{})}}catch(e){}}
 function htFree(){try{if(document.pointerLockElement)document.exitPointerLock()}catch(e){}}
 function htFreeMeshes(H){for(const m of[H.rm,H.rm&&H.rm.glass,H.rm&&H.rm.smoke,H.rm&&H.rm.holo,H.rm&&H.rm.sheen,H.tm,H.ext&&H.ext.solid,H.ext&&H.ext.lights])if(m)try{G.deleteBuffer(m.buf)}catch(e){}}
@@ -367,7 +368,7 @@ addEventListener('keydown',ev=>{const H=HT;if(!H||!running)return;if(htTyping(ev
   if(H.panel==='co'){if(c==='Escape'){try{$('company').hidden=true;$('map').hidden=true;$('help').hidden=true}catch(e){}htPanel(H.viaMenu?'menu':null);ev.stopImmediatePropagation();ev.preventDefault()}return}
   ev.stopImmediatePropagation();ev.preventDefault();if(ev.repeat)return;
   if(H.panel){if(c==='Escape'||c==='KeyE')htPanel(H.panel==='news'?'menu':null);else if(H.panel==='menu'&&(c==='Digit1'||c==='Numpad1'))htPanel('co');else if(H.panel==='menu'&&(c==='Digit2'||c==='Numpad2'))htPanel('news');else if(H.panel==='fast'){const d=/^(Digit|Numpad)([1-9])$/.exec(c);if(d)htFastGo(+d[2]-1)}return}
-  H.keys[c]=true;if(c==='KeyE'||c==='Enter')htUse();else if(c==='KeyQ'&&H.mode==='walk')htPanel('fast');else if(c==='Escape'&&H.mode!=='walk')htStand()},true);
+  H.keys[c]=true;if(c==='KeyE'||c==='Enter')htUse();else if(c==='KeyQ'&&H.mode==='walk')htLeave();else if(c==='Escape'&&H.mode!=='walk')htStand()},true);
 addEventListener('keyup',ev=>{const H=HT;if(!H)return;H.keys[ev.code]=false;if(H.panel!=='co')ev.stopImmediatePropagation()},true);
 addEventListener('blur',()=>{if(HT)HT.keys={}});
 addEventListener('mousemove',ev=>{const H=HT;if(!H)return;if(H.panel)return;const lock=!!document.pointerLockElement,k=.0024*(lock?1:1.4);H.mx=lock?-1:ev.clientX;H.my=lock?-1:ev.clientY;
@@ -516,7 +517,7 @@ function htOverlay(){const H=HT,c=octx,P=S.player,p=W.player,L=H.L,Pl=htPlan(H.l
 (()=>{try{const st=document.createElement('style');st.textContent='#hud.htroom #hBL,#hud.htroom #hBR,#hud.htroom #contacts,#hud.htroom #hTL,#hud.htroom #hML,#hud.htroom #hStory,#hud.htroom #hShip,#hud.htroom #hPx,#hud.htroom #cmd{visibility:hidden}';document.head.appendChild(st)}catch(e){}})();
 // ---- the dock: the choice on a colony's Overview, at every pad
 function htCardHtml(c,P){const C=c.col,L=HT_LAY[htPick(C)],to=FAC_IDS.includes(C.owner)?sideName(C.owner):'the Freeport Compact';
-  return`<div class="rcard" style="margin-top:12px"><div class="rt"><span>Hotel · ${esc(L.name)}</span><span class="num amber">${HTL.fee} cr</span></div><div class="note" style="margin:0">A two-storey room over the pad: glass on two walls looking out on ${esc(C.name)}, your trophies, a sectional by the fire, a console for your company and the news, and a bed upstairs where time passes faster and heat cools. Paid to ${esc(to)}. The door brings you back here.</div><div class="act"><button class="btn pri" type="button" data-act="hotel">Hotel room · ${HTL.fee} cr</button></div></div>`}
+  return`<div class="rcard" style="margin-top:12px"><div class="rt"><span>Hotel · ${esc(L.name)}</span><span class="num amber">${HTL.fee} cr</span></div><div class="note" style="margin:0">A two-storey room over the pad: glass on two walls looking out on ${esc(C.name)}, your trophies, a sectional by the fire, a console for your company and the news, and a bed upstairs where time passes faster and heat cools. Paid to ${esc(to)}. The door brings you back here.</div><div class="act"><button class="btn pri" type="button" data-act="hotel">${P&&P.htStay===C.id?'Walk around · room paid for this stay':`Walk around · room ${HTL.fee} cr a stay`}</button></div></div>`}
 {const o=homeHtml;homeHtml=function(c,P,srcs,p){let h=o.apply(this,arguments);try{if(c&&c.kind==='col'&&c.col&&htOpenOK()&&P===S.player&&!(CTX&&CTX!==NET.me))h+=htCardHtml(c,P)}catch(e){htErr(e)}return h}}
 {const o=dockClick;dockClick=function(act,arg){if(act==='hotel'){dockErr='';let m='';try{m=htEnter()}catch(e){htErr(e);m='The hotel is closed just now.'}if(m){dockErr=m;try{renderDock()}catch(e){}}return}return o.apply(this,arguments)}}
 
@@ -527,7 +528,7 @@ function htCardHtml(c,P){const C=c.col,L=HT_LAY[htPick(C)],to=FAC_IDS.includes(C
 // owner (counted credits) and, while the guest lies on the bed, cools the guest's heat HTL.cool times faster. The galaxy's
 // clock never runs fast in multiplayer.
 {const o=coDockNow;coDockNow=function(c){const r=o.apply(this,arguments);try{if(NET.cl&&W&&W.player){const p=W.player;netSend({t:'dock',d:'col',col:c.id,x:p.x,y:p.y,z:p.z})}}catch(e){htErr(e)}return r}}
-{const o=undock;undock=function(){const was=S&&S.player&&S.player.docked==='col';const r=o.apply(this,arguments);try{if(was&&NET.cl&&W&&W.player){const p=W.player;netSend({t:'undock',x:p.x,y:p.y,z:p.z,vx:p.vx||0,vy:p.vy||0,vz:p.vz||0,q:[p.q.x,p.q.y,p.q.z,p.q.w]})}}catch(e){htErr(e)}return r}}
+{const o=undock;undock=function(){const was=S&&S.player&&S.player.docked==='col';try{if(S&&S.player)S.player.htStay=null}catch(e){}const r=o.apply(this,arguments);try{if(was&&NET.cl&&W&&W.player){const p=W.player;netSend({t:'undock',x:p.x,y:p.y,z:p.z,vx:p.vx||0,vy:p.vy||0,vz:p.vz||0,q:[p.q.x,p.q.y,p.q.z,p.q.w]})}}catch(e){htErr(e)}return r}}
 {const o=homeHtml;homeHtml=function(c,P,srcs,p){if(NET.cl&&c&&c.kind==='col'&&c.col&&P===S.player){let h=`<div class="note">${esc(c.col.name)}'s own business is run from the host's game. You can take a room here.</div>`;try{if(htOpenOK())h+=htCardHtml(c,P)}catch(e){htErr(e)}return h}return o.apply(this,arguments)}}
 // the guest tells the host when it lies down and gets up
 let htRestSent=false;
@@ -540,11 +541,12 @@ function htRestSync(){if(!NET.cl)return;const on=htResting();if(on!==htRestSent)
   if(ok){if(isFinite(+m.x)&&isFinite(+m.y)&&isFinite(+m.z)&&hyp(e.x-m.x,e.y-m.y,e.z-m.z)<2500){e.x=+m.x;e.y=+m.y;e.z=+m.z}const q=coPos(C);ok=d3(q,e)<2500}
   if(!ok){send(c.L,{t:'nodock'});return}
   despawnRP(pid,true);P.docked='col';P.colId=C.id;P.vx=P.vy=P.vz=0;delete MP.inp[pid];if(MP.hook)delete MP.hook[pid];netRoster()}}
-{const o=hUndock;hUndock=function(pid,m){const P=S.pilots[pid];if(P){P.htRest=0;if(P.docked==='col')P.colId=null}return o.apply(this,arguments)}}
+{const o=hUndock;hUndock=function(pid,m){const P=S.pilots[pid];if(P){P.htRest=0;P.htStay=null;if(P.docked==='col')P.colId=null}return o.apply(this,arguments)}}
 {const o=hostRecv;hostRecv=function(L,m){const c=MP.cl[L.peer],P=c&&S&&S.pilots[c.pid];
   if(m&&P&&m.t==='hotel'){const C=coById(+m.col);if(!(C&&P.docked==='col'&&P.colId===C.id)){send(L,{t:'htno',err:'You are not at that colony any more.'});return}
+    if(P.htStay===C.id)return;
     const to=FAC_IDS.includes(C.owner)?C.owner:'neutral';let got=0;runAs(c.pid,()=>{got=S.player.credits>=HTL.fee?transfer('player',to,HTL.fee):0;if(got&&got<HTL.fee){transfer(to,'player',got);got=0}});
-    if(!got){send(L,{t:'htno',err:`A hotel room is ${HTL.fee} cr a stay.`});return}try{sendPR(c,false,true)}catch(e){}return}
+    if(!got){send(L,{t:'htno',err:`A hotel room is ${HTL.fee} cr a stay.`});return}P.htStay=C.id;try{sendPR(c,false,true)}catch(e){}return}
   if(m&&P&&m.t==='rest'){P.htRest=m.on&&P.docked==='col'?1:0;return}
   return o.apply(this,arguments)}}
 {const o=clientRecv;clientRecv=function(m){if(m&&m.t==='htno'){try{if(HT)htLeave(true);dockErr=m.err||'';if(S&&S.player&&S.player.docked&&!$('dock').hidden)renderDock();flash(m.err||'No room.',true)}catch(e){htErr(e)}return}return o.apply(this,arguments)}}
