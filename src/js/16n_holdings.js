@@ -22,8 +22,26 @@ function lairSpot(P){if(!W||!W.player)return{why:'Launch first.'};const p=W.play
   if(lairsOf(P).length>=LAIR_B.max)return{why:`You have ${LAIR_B.max} Lairs, the most one pilot can keep.`};let a=null,bd=LAIR_B.rockR;for(const r of S.sectors[W.sid].ast){if(r.comet||r.rift||oreTotal(r)<LAIR_B.rockMin)continue;const d=d3(r,p)-astR(r);if(d<bd){bd=d;a=r}}
   if(!a)return{why:`Fly within ${LAIR_B.rockR} m of a large asteroid.`};if(!haveIn(LAIR_B.cost,[P.cargo]))return{why:`You need ${lackText(LAIR_B.cost,P.cargo)} in your hold.`,a};return{a}}
 function lairBuildB(){const P=S.player,sp=lairSpot(P);if(!sp.a||sp.why){flash(sp.why||'No spot for a Lair here.',true);return sp.why||''}if(NET.cl){const p=W.player;netSend({t:'lairb',sid:W.sid,x:p.x,y:p.y,z:p.z});return'✓ Building…'}return lairMake(P,sp.a)}
-function lairMake(P,a){const force={};takeFrom(LAIR_B.cost,[P.cargo]);inv.addAll(force,LAIR_B.cost);const o=rdir(.3),R=astR(a)+120;
-  const L={id:S.nextId++,pid:pkeyOf(P),sid:W.sid,x:Math.round(a.x+o.x*R),y:Math.round(a.y+o.y*R),z:Math.round(a.z+o.z*R),stash:{},fort:force,hull:LAIR_B.hull,seen:{},lvl:1,build:S.T+LAIR_B.build};(S.lairs=S.lairs||[]).push(L);
+// (4 Dec 2026, user) the bay faces open space. The Lair's model is always drawn turned the same way (lairDrawB, 16x_bases.js:
+// qAxis(.2,1,.1,.6)), so its bay mouth looks one way in the world: lairOut(). A Lair's place round its rock used to be random
+// (rdir), which could leave the mouth staring into the rock 120 m off; now the Lair stands on the side of the rock its mouth
+// points away from. If another rock sits in front of the mouth there, or another pilot's Lair has the spot, it stands further out along the same line. Lairs in older
+// saves are moved to the matching spot round their rock when the galaxy loads (lairFace), if the rock is still where it was.
+const LAIR_OUT=[.9447,-.0201,.3272];
+function lairOut(){let d=LAIR_OUT;try{const B=MDL.i.by_lair1&&MDL.i.by_lair1.bay;if(B&&B.d)d=B.d}catch(e){}const q=qNorm(qAxis(.2,1,.1,.6,q0())),v={x:0,y:0,z:0};qRot(q,d[0],d[1],d[2],v);const l=Math.hypot(v.x,v.y,v.z)||1;return{x:v.x/l,y:v.y/l,z:v.z/l}}
+// the spot: out from the rock along the mouth's line, at the first distance (120 m off the rock, then further out) where no other
+// Lair stands and no other rock sits in front of the mouth (within 600 m ahead and its own radius of the line) or on the spot
+function lairPlace(sid,a,skip){const o=lairOut(),s=S.sectors[sid],R0=astR(a)+120;let first=null;
+  for(const dR of[0,160,320,520,760,1040]){const R=R0+dR,x=Math.round(a.x+o.x*R),y=Math.round(a.y+o.y*R),z=Math.round(a.z+o.z*R),q={x,y,z};if(!first)first=q;
+    if((S.lairs||[]).some(L=>L!==skip&&L.sid===sid&&L.hull>0&&!L.surf&&Math.hypot(L.x-x,L.y-y,L.z-z)<280))continue;
+    let ok=true;for(const r of s&&s.ast||[]){if(r===a)continue;const dx=r.x-x,dy=r.y-y,dz=r.z-z,rr=astR(r),t=dx*o.x+dy*o.y+dz*o.z,lat=Math.sqrt(Math.max(0,dx*dx+dy*dy+dz*dz-t*t));
+      if(Math.hypot(dx,dy,dz)<rr+110||(t>0&&t<600+rr&&lat<rr+60)){ok=false;break}}
+    if(ok)return q}
+  return first}
+function lairFace(){for(const L of S.lairs||[]){if(L.out||L.surf||!(L.hull>0))continue;L.out=1;const s=S.sectors&&S.sectors[L.sid];if(!s||!s.ast)continue;let a=null,bd=20;for(const r of s.ast){if(r.comet||r.rift)continue;const d=Math.abs(d3(r,L)-(astR(r)+120));if(d<bd){bd=d;a=r}}if(!a)continue;const q=lairPlace(L.sid,a,L);L.x=q.x;L.y=q.y;L.z=q.z}}
+{const o=migrate;migrate=function(){const r=o.apply(this,arguments);try{if(S&&!S.unb)lairFace()}catch(e){console.error(e)}return r}}
+function lairMake(P,a){const force={};takeFrom(LAIR_B.cost,[P.cargo]);inv.addAll(force,LAIR_B.cost);const q=lairPlace(W.sid,a,null);
+  const L={id:S.nextId++,pid:pkeyOf(P),sid:W.sid,x:q.x,y:q.y,z:q.z,out:1,stash:{},fort:force,hull:LAIR_B.hull,seen:{},lvl:1,build:S.T+LAIR_B.build};(S.lairs=S.lairs||[]).push(L);
   const msg=`⛏ Building your Lair beside the rock (${LAIR_B.build} s). It's hidden from every power until one of their scouts finds it.`;keyFeed(L.pid,msg,'good');return msg}
 // host / single player, every frame in a loaded system: scouts find Lairs; ships of a power that found one wear it down
 function lairWorldB(dt){const Ls=(S.lairs||[]).filter(L=>L.sid===W.sid&&L.hull>0);if(!Ls.length)return;
