@@ -184,6 +184,31 @@ def _cut_prism(M,O,u,v,n,poly,back):
                 tri=np.array([pg[0][0],pg[j][0],pg[j+1][0]])
                 if np.linalg.norm(np.cross(tri[1]-tri[0],tri[2]-tri[0]))>1e-7:T.append(tri);R.append(r)
     M.T=T;M.R=R
+def _carve_mouth(M,u,v,n,rect,F,bev=.5,slope=.95):
+    # (5 Dec 2026, user: the Lair's bay looked like "small rocks glued around it rather than the asteroid forming around it")
+    # the asteroid itself is cut back round the mouth: its skin is made finer there, then every point of it in front of the
+    # frame's plane is pressed down to a bevel that starts at the frame's edge (rect, in (u,v)) and climbs away from it at
+    # `slope` until it meets the rock's own surface. One continuous rock, with a chamfered recess the frame sits in.
+    x0,x1,y0,y1=rect
+    def sd(a,b):
+        dx=max(x0-a,0,a-x1);dy=max(y0-b,0,b-y1)
+        if dx>0 or dy>0:return math.hypot(dx,dy)
+        return -min(a-x0,x1-a,b-y0,y1-b)
+    for _ in range(2):
+        T=[];R=[]
+        for t,r in zip(M.T,M.R):
+            t=np.array(t,float);c=t.mean(0)
+            if c@n>0 and sd(c@u,c@v)<bev+.55:
+                m=[(t[i]+t[(i+1)%3])/2 for i in range(3)]
+                for tri in ((t[0],m[0],m[2]),(m[0],t[1],m[1]),(m[2],m[1],t[2]),(m[0],m[1],m[2])):T.append(np.array(tri));R.append(r)
+            else:T.append(t);R.append(r)
+        M.T=T;M.R=R
+    for t in M.T:
+        for i in range(3):
+            c=t[i]@n
+            if c<=0:continue
+            lim=F+.025+max(0.,sd(t[i]@u,t[i]@v))*slope
+            if c>lim:t[i]=t[i]-n*(c-lim)
 def rock_bay(M,rk,level=1):
     # Cuts the hangar into rock rk (already built into M) and fits it out. Level 1: a mouth 38 m wide with a blast-door
     # frame, a deck with a lit lane and guide strips down each side, ribs, lamps, the stash at the back. Level 2: a wider
@@ -204,7 +229,10 @@ def rock_bay(M,rk,level=1):
     # the frame's face stands just proud of the highest rock round the mouth; its skirt runs back into the rock
     V=np.array(M.T,float).reshape(-1,3);a_=V@u;b_=V@v;c_=V@n
     near=(c_>0)&(abs(a_)<hw+t+.05)&(b_>yf-t-.05)&(b_<top+t+.05)
-    F=float(c_[near].max())+.03;skirt=F-float(c_[near].min())+.12;O=n*F
+    # the frame's face sits at the lowest rock round the mouth (it used to stand proud of the highest), and the rock is cut
+    # back to it in a bevel: the mouth is a recess in one asteroid
+    F=float(c_[near].min())-.04;skirt=.3;O=n*F
+    M.T=[np.array(x,float) for x in M.T];_carve_mouth(M,u,v,n,(-hw-t,hw+t,yf-t,top+t),F)
     _cut_prism(M,O,u,v,n,sec(hw+.1,top+.08,ch),F)        # a little wider than the mouth, behind the frame's face: no rock skin left in the hangar
     B=Mesh(77);Z=np.array
     def quad(p,q,r,s,role,sh,face):
@@ -225,13 +253,7 @@ def rock_bay(M,rk,level=1):
         box(B,(sx*(hw+t*.5),(yf+top)/2,.006),(.052,(top-yf)*.52,.012),DARK)                          # jamb recess
         box(B,(sx*(hw+t*.5),(yf+top)/2,.017),(.012,(top-yf)*.42,.02),WIN,sh=2.0)                   # jamb light
     box(B,(0,top+t*.55,.008),(hw*.9,t*.34,.016),DARK);box(B,(0,top+t*.55,.02),(hw*.62,t*.12,.022),GLOW,sh=.9)   # lintel sign bar
-    g=np.random.default_rng(5+level);k=0;Bk=Mesh(78)
-    for (x0,y0),(x1,y1),m in (((-hw-t,top+t),(hw+t,top+t),4 if L2 else 3),((hw+t,yf-t*.2),(hw+t,top+t),2),((-hw-t,yf-t*.2),(-hw-t,top+t),2),((-hw-t*.4,yf-t),(hw+t*.4,yf-t),3 if L2 else 2)):
-        for i in range(m):
-            f=(i+.5)/m+g.uniform(-.08,.08);r=g.uniform(.24,.34)*(1.15 if L2 else 1);x=x0+(x1-x0)*f;y=y0+(y1-y0)*f
-            ox,oy=(0,r*.45) if y0==y1 and y0>0 else (0,-r*.45) if y0==y1 else (math.copysign(r*.45,x0),0)
-            Bk.blob((x+ox,y+oy,-r*.55-.05-g.uniform(0,.06)),r,ROCKD if k%3==0 else ROCK,sub=1,squash=(1.15,.85,.65),noise=.28);k+=1
-    _cut_prism(Bk,np.zeros(3),Z([1.,0,0]),Z([0,1.,0]),Z([0,0,1.]),outer,9);B.T+=Bk.T;B.R+=Bk.R      # none of it inside the frame or the hangar
+    g=np.random.default_rng(5+level);k=0
     # ---- the hangar: lip, then the chamber (level 2 widens and rises behind the doors)
     lip=.14 if L2 else .12;D=1.95 if L2 else 1.75
     S=[(0,hw,top,ch),(-lip,hw,top,ch)]

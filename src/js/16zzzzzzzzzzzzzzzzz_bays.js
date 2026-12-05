@@ -123,6 +123,12 @@ function bayFrameMesh(sty,w,h,zb){const key='byf'+sty+Math.round(w*8)+'_'+Math.r
     g.quad([a[0],a[1],zf],[b[0],b[1],zf],[b1[0],b1[1],zf],[a1[0],a1[1],zf],scaleC(face,sh),0,[mx,my,-1e4]);
     g.quad([a1[0],a1[1],zf],[b1[0],b1[1],zf],[b2[0],b2[1],-zb],[a2[0],a2[1],-zb],scaleC(side,sh),0,[0,0,-zb*.5-h]);
     g.quad([a[0],a[1],0],[b[0],b[1],0],[b[0],b[1],zf],[a[0],a[1],zf],rim,.85,[mx*4,my*4,zf/2])}
+  // (5 Dec 2026, user: "The bays at Varkesh Hold look hollow from a view of the back angle") the collar was an open shell: seen
+  // from the side or behind you looked into it. It is closed now: a back plate across the whole collar, a wall behind the
+  // mouth (the hangar and the field are only drawn from the front, over it), and a sleeve from the mouth back to the plate
+  {const bk=scaleC(side,.55),zm=-Math.min(zb*.5,h*.06)-.01;g.T=null;for(let i=0;i<n;i++){const j=(i+1)%n,a=O[i],b=O[j],a2=O2[i],b2=O2[j];
+      g.tri([0,0,-zb],[a2[0],a2[1],-zb],[b2[0],b2[1],-zb],bk,0,[0,0,1e4]);g.tri([0,0,zm],[a[0],a[1],zm],[b[0],b[1],zm],scaleC(bk,.5),0,[0,0,-1e4]);
+      g.quad([a[0],a[1],zm],[b[0],b[1],zm],[b[0],b[1],-zb],[a[0],a[1],-zb],bk,0,[(a[0]+b[0])*2,(a[1]+b[1])*2,-zb/2]);g.quad([a[0],a[1],0],[b[0],b[1],0],[b[0],b[1],zm],[a[0],a[1],zm],scaleC(bk,.5),0,[(a[0]+b[0])*2,(a[1]+b[1])*2,0])}}
   const lamp=S0.lamp;
   if(sty==='halcyon'){for(const s of[-1,1]){g.set(s*(w+t*1.2),0,zf).sphere(h*.14,6,8,lamp,1);g.set(s*(w+t*1.2),0,zf*.4).box(h*.22,h*.5,zf,C.lt,0)}
     for(const s of[-1,1])g.set(0,s*(h+t*.55),zf+.01*h).box(w*.9,h*.07,h*.04,C.gl,.9)}

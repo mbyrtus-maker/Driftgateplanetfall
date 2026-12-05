@@ -34,7 +34,7 @@ async def main():
     chk('walking the level 2 Lair',m=='in' and r['in'] and r['lv']==2,r)
     await ev("(()=>{const H=LR;H.x=H.Pl.ship.x-9;H.z=-22;H.y=0;H.yaw=.1;H.pitch=.1;H.room='hangar';return 1})()");await shot('lair_bay_mouth_field',2500)
     await ev("(()=>{const H=LR;H.x=H.Pl.ship.x-9;H.z=-H.Pl.D+12;H.y=0;H.yaw=.25;H.pitch=.14;H.room='hangar';return 1})()");await shot('lair_hangar',1500)
-    await ev("(()=>{const H=LR,t=H.Pl.term;H.x=t.x+1.8;H.z=t.z+4;H.y=0;H.yaw=Math.atan2(t.x-H.x,t.z-.5-H.z);H.pitch=.14;H.room='hangar';return 1})()");await shot('lair_ship_terminal',1500)
+    await ev("(()=>{const H=LR,t=H.Pl.term;H.x=t.x-2.5;H.z=t.z+7;H.y=0;H.yaw=Math.atan2(t.x+1-H.x,t.z-.5-H.z);H.pitch=.1;H.room='hangar';return 1})()");await shot('lair_ship_terminal',1500)
     await ev("(()=>{const H=LR,Pl=H.Pl;H.x=-1.5;H.z=Pl.zc0-2.5;H.y=Pl.F;H.yaw=Math.PI+.35;H.pitch=.05;H.room='ctl';return 1})()");await shot('lair_map_from_the_door',1500)
     await ev("(()=>{const H=LR,Pl=H.Pl;H.x=5;H.z=Pl.zc1+3.2;H.y=Pl.F;H.yaw=Math.PI+1.05;H.pitch=.05;H.room='ctl';return 1})()");await shot('lair_map_from_the_side',1200)
     await ev("(()=>{const H=LR,Pl=H.Pl;H.x=Pl.up.x-2.6;H.z=Pl.up.z-1.2;H.y=Pl.F;H.yaw=1.2;H.pitch=-.15;H.room='ctl';return 1})()");await shot('lair_console',1200)

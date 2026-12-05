@@ -80,10 +80,17 @@ async def body(K):
   chk('the guest applies to join',r['apps']==['clipid1'],{'err':e,'r':r})
   r=json.loads(await Hh("(()=>{dockAction('fapp','clipid1:y');const a=dockErr;const P=%s;return JSON.stringify({a,fmem:P.fmem,rank:(fjMem(S.player).clipid1||{}).rank})})()"%HP));await K.wait(2500)
   chk('the host accepts: a Recruit',r['rank']==1 and bool(r['fmem']),r)
+  # the rank reaches the guest with its pilot record: a frame of the host's, which headless can take a second or more over
+  for i in range(40):
+    if await G("(S.player.frank|0)>=1"):break
+    await K.wait(500)
   r=json.loads(await G("(()=>{const R=drRec(S.player);return JSON.stringify({frank:S.player.frank,role:drRole(R,S.player)})})()"))
   chk('a Recruit is still a plain guest here',r['role']=='guest' and r['frank']==1,r)
   r=json.loads(await Hh("(()=>{dockAction('fjrank','clipid1:3');return JSON.stringify({m:dockErr,rank:fjMem(S.player).clipid1.rank,html:allegianceHtml(S.player).includes('data-co=\"fjrank\"')})})()"));await K.wait(3000)
   chk('the founder promotes the guest to Officer (Allegiance roster: Promote)',r['rank']==3 and r['html'],r)
+  for i in range(40):
+    if await G("(S.player.frank|0)>=3"):break
+    await K.wait(500)
   r=json.loads(await G("(()=>{const H=LR;H.site.refresh(H);const R=drRec(S.player),rc=iwReach(H),c=dockCtx();return JSON.stringify({frank:S.player.frank,role:drRole(R,S.player),shut:H.st.filter(s=>s.shut).map(s=>s.id),rooms:rc.rooms,miss:rc.miss,own:!!c.ownBase,bo:!!c.baseOwner,store:c.storageName})})()"))
   chk('the Officer: every station open, the private rooms open, the owner\'s store and screens',r['frank']==3 and r['role']=='officer' and r['shut']==[] and all(k in r['rooms'] for k in('office','bed','cc','conc')) and r['miss']==[] and r['own'] and not r['bo'] and r['store']!='Vault',r)
   r=json.loads(await G("(()=>{const H=LR,s=H.st.find(s=>s.id==='desk');H.x=s.x;H.z=s.z;H.y=s.y;lrUse();const html=document.getElementById('lrMenu').innerHTML;lrPanelKey(1);const p=H.panel;lrPanel(null);return JSON.stringify({desk:html.includes('the owner\\'s'),co:html.includes('data-lr=\"co\"'),p})})()"))

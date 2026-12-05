@@ -95,6 +95,7 @@ function cwPlan(H){const c=H.c,P0=S.player,st=c.stage,role=cwRole(c,P0),mine=c.o
       const sq=P.room('square',N.square,-15,15,L+.4,L+30.4,0,10,OUT);P.door('street','square',0,12,{la:'',lb:''});const zq=L+15.4;
       P.prop(S0.key==='ostrova'?'shrine':S0.key==='varkesh'?'flag':S0.key==='unbound'?'crates':'fount',0,zq,0,0,{n:9});if(S0.key==='varkesh')for(let i=0;i<8;i++)P.person({x:-5.25+(i%4)*3.5,z:zq+4+Math.floor(i/4)*2,yaw:Math.PI,tint:scaleC(ACC,.7),room:'square'});
       for(const s of[-1,1]){fac(s*21.4,zq,s>0?-Math.PI/2:Math.PI/2,30,12,14+8*st,1);P.prop('bench',s*6.4,zq+6,0,s>0?-Math.PI/2:Math.PI/2,{});P.prop('lamppost',s*13.6,L+3,0,s>0?Math.PI:0,{h:6});P.prop('lamppost',s*13.6,L+28,0,s>0?Math.PI:0,{h:6})}
+      for(let i=0;i<1+st;i++){const x=-9+i*6,z=L+22+((i*5)%3);P.person({x,z,yaw:Math.PI/2,act:'talk',room:'square'});P.person({x:x+1.1,z:z+.15,yaw:-Math.PI/2,act:'talk',room:'square'})}
       fac(0,L+36.8,Math.PI,42,12,18+12*st,1);walk('square',[[-10,L+4],[10,L+5],[10,L+26],[-10,L+25]],Math.ceil(pop*.4));P.kiosk(11,L+2.4,0,0);
       P.sign(0,7.5,zq,c.name,{t2:`${coStage(c)} · ${PLANETS[c.sid].name} · ${sideName(c.owner==='player'?'player':c.owner)}`,big:1,far:80,col:'#f0d28c'});
       if(D.length>1)tram(-11.5,L+15.4,0)}

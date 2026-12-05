@@ -58,8 +58,10 @@ function lrPlan(lv,dm){dm=dm||{hw:0,hl:0,top:0};const key=lv+'|'+dm.hw+'|'+dm.hl
   // the cargo area and the scrub bench along the left wall
   P.cargo=two?{x:X-3.4,z:P.ship.z-1,hw:3.2,hd:8}:{x:X-2.8,z:P.ship.z-3,hw:2.6,hd:6.5};P.scrub={x:P.cargo.x+.6,z:P.cargo.z-P.cargo.hd-3.4};
   so(P.cargo.x,P.cargo.z,P.cargo.hw,P.cargo.hd);so(P.scrub.x+.6,P.scrub.z,1.3,1.5);
-  P.term={x:P.ship.x,z:P.ship.z+P.ship.hl+4.2};so(P.term.x,P.term.z-.5,.5,.35);so(P.term.x-2.9,P.term.z-.9,1.5,.2);
-  if(two){P.bterm={x:P.berth.x,z:P.berth.z+P.berth.hl+4.2};so(P.bterm.x,P.bterm.z-.5,.5,.35);
+  // (5 Dec 2026, user: "they need to be underneath the control deck") the bay's terminals stand at the back, under the gallery,
+  // facing the bay: the ship terminal and its status board to one side of the centre, the berth's terminal to the other
+  P.term={x:3.6,z:-D+2.5};so(P.term.x,P.term.z-.5,.5,.35);so(P.term.x+2.9,P.term.z-.9,1.5,.2);
+  if(two){P.bterm={x:-6.6,z:-D+2.5};so(P.bterm.x,P.bterm.z-.5,.5,.35);
     P.shop={x:26+ox,z:-61+oz};P.forge={x:32.5+ox,z:-69.5+oz};so(22+ox,-72.6+oz,4.4,.8);so(20+ox,-64.5+oz,1.6,1.1);so(29.5+ox,-60+oz,1.9,1.3);so(P.forge.x,P.forge.z,2.2,2.2);so(36.6+ox,-62+oz,.9,3.2);so(27.2+ox,-70.5+oz,.7,.5)}
   // the control room: the upgrade console on the left wall, the map table (level 2) in the middle
   P.up={x:cw-1.05,z:(zc0+zc1)/2+1};so(P.up.x+.25,P.up.z,.6,1.3,F);
@@ -70,7 +72,7 @@ function lrPlan(lv,dm){dm=dm||{hw:0,hl:0,top:0};const key=lv+'|'+dm.hw+'|'+dm.hl
   P.bed={x:-3.8,z:zb0+1.25,yaw:Math.PI/2,ex:-4.25,lie:Math.PI/2};P.newsQ={x0:-1.2,x1:2.4,y0:F+1.15,y1:F+2.65,z:zb0+.5};so(P.bed.x,P.bed.z,1.15,.85,F);P.con={x:4.2,z:zb0+2.6};so(P.con.x+.3,P.con.z,.45,.85,F);so(-4.45,zb1-1.2,.4,.7,F);
   if(two){P.bunks=[];for(const sx of[1,-1])for(const z of[-D-3.4,-D-8.6])for(const up of[0,1])P.bunks.push({x:sx*6.85,z,y:up?1.95:.45,sx});
     for(const sx of[1,-1])for(const z of[-D-3.4,-D-8.6])so(sx*6.85,z,1.05,1.15,0);so(0,-D-6.2,.8,.5,0)}
-  P.kiosks=[[P.term.x+3.2,P.term.z-.6,0,0,1],[2.6,zc0-1.1,F,Math.PI,2],[-.6,zb1-.9,F,Math.PI,3]];if(two)P.kiosks.push([2.6,zc0-1.1,0,Math.PI,4]);
+  P.kiosks=[[-3.4,-D+1.9,0,0,1],[2.6,zc0-1.1,F,Math.PI,2],[-.6,zb1-.9,F,Math.PI,3]];if(two)P.kiosks.push([2.6,zc0-1.1,0,Math.PI,4]);
   for(const k of P.kiosks)so(k[0],k[1],.4,.35,k[2]);
   return LR_PLAN[key]=P}
 // the hull standing on a cradle: its mesh, how big it is drawn (true size if the spot holds it) and what it takes up
@@ -175,7 +177,7 @@ function lrBuild(Pl,surf){const lv=Pl.lv;Pl.sol=Pl.sol.filter(s=>s[5]!=='c');con
   const termAt=(t,col)=>{bx(t.x,.55,t.z-.5,.5,1.1,.4,v(PNL));bx(t.x,1.22,t.z-.42,1.05,.62,.07,BLK,0,cvRx(-.5));bx(t.x,1.225,t.z-.385,.95,.52,.02,col,.8,cvRx(-.5));bx(t.x,.04,t.z-.5,1.1,.08,.9,STD);glow.push([t.x,1.5,t.z+.3,col,.3,3])};
   termAt(Pl.term,[.45,.9,.85]);
   // the status board beside it: a dark pane on two masts (the overlay writes on it)
-  {const t=Pl.term;for(const s of[-1,1])bx(t.x-2.9+s*1.4,1.5,t.z-.9,.1,3,.1,ST);bx(t.x-2.9,2.15,t.z-.9,2.9,1.75,.08,BLK);bx(t.x-2.9,2.15,t.z-.87,2.8,1.65,.02,[.03,.07,.09],.5);bx(t.x-2.9,3.08,t.z-.9,2.9,.06,.12,CY,.8)}
+  {const t=Pl.term;for(const s of[-1,1])bx(t.x+2.9+s*1.4,1.5,t.z-.9,.1,3,.1,ST);bx(t.x+2.9,2.15,t.z-.9,2.9,1.75,.08,BLK);bx(t.x+2.9,2.15,t.z-.87,2.8,1.65,.02,[.03,.07,.09],.5);bx(t.x+2.9,3.08,t.z-.9,2.9,.06,.12,CY,.8)}
   // ---- the cargo area: racks against the wall, stacked crates, a painted box on the deck; beside it the scrub bench
   {const c=Pl.cargo,x0=c.x-c.hw,x1=c.x+c.hw,z0=c.z-c.hd,z1=c.z+c.hd;
     for(const sz of[-1,1])bx(c.x,.012,c.z+sz*(c.hd+.4),2*c.hw+.8,.02,.2,HZ,.4);bx(x0-.4,.012,c.z,.2,.02,2*c.hd+.8,HZ,.4);
@@ -492,6 +494,7 @@ function lrDrawRoom(){const H=LR,Pl=H.Pl,t=W.t,cr0=CAMREL;if(!H.rm)H.rm=H.site?H
     const hull=(sp,h)=>{if(!h)return;rel(sp.x,h.y,sp.z,H.q,h.s);drawMesh(h.m.hull,MM);if(h.m.rim)drawMesh(h.m.rim,MM)};
     if(MDL.ready){if(H.site)for(const e of H.site.hulls(H))hull(e.sp,e.h);else{hull(Pl.ship,H.me);if(Pl.berth)hull(Pl.berth,H.bs)}}
     if(H.site&&H.site.live)try{H.site.live(H,rel,t)}catch(e){lrErr(e)}
+    if(!H.site&&typeof iwBots==='function')try{iwBots(H,rel,t)}catch(e){lrErr(e)}
     G.uniform3f(PM.u.uSun,.3,.28,.25);G.uniform3f(PM.u.uAmb,.6,.6,.6);
     if(H.rampAt){const k=clamp(((H.me?H.me.y:1.6)-.2)/1.56,.5,2.4);rel(H.rampAt.x+1.6,0,H.rampAt.z,H.q,1,k,1);drawMesh(lrUnit('steps'),MM)}
     // added as light: the pressure curtain and the window glass, the forge's fire
@@ -547,7 +550,7 @@ function lrOverlay(){if(LR.site){LR.site.overlay(LR);return}const H=LR,c=octx,P=
   if(H.flash>0){c.fillStyle=`rgba(225,232,255,${.35*clamp(H.flash/.3,0,1)})`;c.fillRect(0,0,VW,VH)}
   const walk=H.mode==='walk'&&!H.panel;
   // the status board by the terminal: your ship, as it stands (repairs and rearming are done on docking)
-  if(p&&H.room==='hangar'&&H.y<1&&!H.panel){const t=Pl.term,z=t.z-.84;lrScreen(H,[t.x-4.3,2.98,z],[t.x-1.5,2.98,z],[t.x-4.3,1.33,z],560,330,(c,w,h)=>{const R=htShipLines(P,p);c.textAlign='left';c.fillStyle='#bfe9ff';c.font=`700 30px ${SF}`;c.fillText(R.nm.toUpperCase().slice(0,30),18,40);
+  if(p&&H.room==='hangar'&&H.y<1&&!H.panel){const t=Pl.term,z=t.z-.84;lrScreen(H,[t.x+1.5,2.98,z],[t.x+4.3,2.98,z],[t.x+1.5,1.33,z],560,330,(c,w,h)=>{const R=htShipLines(P,p);c.textAlign='left';c.fillStyle='#bfe9ff';c.font=`700 30px ${SF}`;c.fillText(R.nm.toUpperCase().slice(0,30),18,40);
       c.font=`500 19px ${SF}`;c.fillStyle='rgba(190,215,235,.85)';c.fillText(`IN THE BAY · REPAIRED AND REARMED ON DOCKING`,18,68);
       R.rows.forEach((r,i)=>{const y=112+i*38;c.font=`600 21px ${SF}`;c.fillStyle='rgba(200,220,240,.9)';c.fillText(r[0],18,y);c.fillStyle='rgba(255,255,255,.12)';c.fillRect(120,y-17,210,18);c.fillStyle=r[3];c.fillRect(120,y-17,210*r[1]/100,18);c.fillStyle='rgba(225,235,245,.95)';c.fillText(`${r[1]}%  ${r[2]}`,344,y)});
       c.font=`500 19px ${SF}`;c.fillStyle='rgba(160,200,220,.85)';c.fillText(`Stash ${invMass(L.stash)} / ${lairStash(L)} t · ${lrHeatLine(P)}`,18,270);c.fillText('Umbilicals: fuel ✓ coolant ✓ data ✓',18,298)})}

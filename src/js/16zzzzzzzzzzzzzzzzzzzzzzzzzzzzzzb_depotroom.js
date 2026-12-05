@@ -31,8 +31,8 @@ function drOwnerName(R){try{const O=baseOwnerP(R);if(!NET.cl&&O&&O.name)return O
 function drOpenOK(){return!!(S&&W&&W.player&&S.player&&!S.training&&drAny(S.player))}
 // ---- faction ranks: the founder promotes and demotes (FJ.ranks; rank 3 is Officer). Each member's rank is stamped on its own
 // record (P.frank) by the host, so a guest's screen knows its own rank
-function fjSetRank(F,k,r){if(!F||!F.decl)return'You lead no faction.';const M=fjMem(F),m=M[k];if(!m)return'No such member.';r=clamp(Math.round(+r)||1,1,4);m.rank=r;const Q=fjPilot(k);if(Q)Q.frank=r;keyFeed(k,`${F.decl.name}: you are a ${FJ.ranks[r]} now.`,'info');return`✓ ${m.name} is a ${FJ.ranks[r]} now.`}
-function fjStamp(){if(NET.cl||!S||S.unb)return;for(const Q of allPilots()){if(!Q)continue;if(!Q.fmem){if(Q.frank)delete Q.frank;continue}const F=facFounder(Q),m=F&&F.decl&&fjMem(F)[pkeyOf(Q)];const r=m?m.rank||1:0;if((Q.frank|0)!==r)Q.frank=r}}
+function fjSetRank(F,k,r){if(!F||!F.decl)return'You lead no faction.';const M=fjMem(F),m=M[k];if(!m)return'No such member.';r=clamp(Math.round(+r)||1,1,4);m.rank=r;const Q=fjPilot(k);if(Q)Q.frank=r;try{const c=NET.host&&readyCl().find(x=>x.pid===k);if(c)sendPR(c,false,true)}catch(e){}keyFeed(k,`${F.decl.name}: you are a ${FJ.ranks[r]} now.`,'info');return`✓ ${m.name} is a ${FJ.ranks[r]} now.`}
+function fjStamp(){if(NET.cl||!S||S.unb)return;for(const Q of allPilots()){if(!Q)continue;if(!Q.fmem){if(Q.frank)delete Q.frank;continue}const F=facFounder(Q),m=F&&F.decl&&fjMem(F)[pkeyOf(Q)];const r=m?m.rank||1:0;if((Q.frank|0)!==r){Q.frank=r;try{const k=pkeyOf(Q),c=NET.host&&readyCl().find(x=>x.pid===k);if(c)sendPR(c,false,true)}catch(e){}}}}
 // the host's own docking reaches the roster at once (the guests' taverns and cantinas show who is in)
 let DR_RK='';
 function drRosterSync(){if(!NET.host||!S||!S.player)return;const P=S.player,k=P.sector+':'+(P.docked||'')+':'+(P.colId||'');if(k!==DR_RK){DR_RK=k;try{netRoster()}catch(e){}}}
@@ -102,6 +102,8 @@ function drPlan(H){const R=H.R,P0=S.player,d=devOf(R),pub=R.owner!=='player',big
   // the bay's working clutter along its walls and its shell (the kit's hangar pass), clear of the cargo area, the freight by
   // the mouth, the stored ships, the racks and where you step off your ship
   {const zE=-5-Math.ceil((2+2*(d.store||0))/2)*3.4-1.2,keep=[{s:1,z0:zE-15,z1:0,tall:0},{s:-1,z0:-16,z1:0},{s:1,z0:ship.z-4,z1:ship.z+shl*.5+7}];st.forEach((x,i)=>{const zc=i<2?-(sl+8):-(3*sl+14);keep.push({s:i===1?-1:1,z0:zc-sl-1,z1:zc+sl+1,tall:1})});
+    // hangar crew: one carrying freight along the lane's edge, one at the terminals, two talking by the ship (a station; a Depot with life support)
+    if(pst||(d.life||0)>=1){P.person({path:[[mw-5,-6],[mw-5,-D+rackD+12]],sp:1,role:'crew',act:'carry',room:'hangar'});P.person({x:-1.2,z:-D+5,yaw:Math.PI,role:'crew',act:'work',room:'hangar'});if(pst){P.person({x:-(shw+5),z:ship.z+3,yaw:.4,role:'crew',act:'talk',room:'hangar'});P.person({x:-(shw+4.6),z:ship.z+4.3,yaw:.4+Math.PI,role:'pilot',act:'talk',room:'hangar'})}}
     if(hgL)keep.push({s:0,z0:-D,z1:-D+rackD+1,tall:1});P.hgc={X,D,HH,mw,mh,S:S0,keep,back:Math.max(12,rackD+2)};iwHangar(P,P.hgc)}
   // ---- behind the hangar: the service passage, the tavern, the workshop
   P.room('spine',N.spine,-W0,W0+3,zs0,zs1,0,3.4,{arm:d.armor||0});P.door('hangar','spine',0,3,{top:3});
@@ -159,6 +161,7 @@ function drPlan(H){const R=H.R,P0=S.player,d=devOf(R),pub=R.owner!=='player',big
     // people: traders and pilots on their rounds, more with the level; an officer from level 3
     const lane=CW-5.6;for(let i=0;i<3+2*lvl;i++){const s=i%2?-1:1,a=cz0+3+(i*7.3)%38,b=cz1-3-(i*5.1)%30;P.person({path:[[s*lane,a],[s*lane,b],[s*(lane-1.4),b],[s*(lane-1.4),a]],sp:.9+(i%4)*.2,room:'conc'})}
     if(lvl>=3)P.person({x:3.4,z:cz1-4,yaw:Math.PI*.9,tint:scaleC(S0.acc,1.1),sc:1.04,room:'conc'});
+    for(let i=0;i<Math.min(3,lvl);i++){const x=(i%2?-1:1)*(CW-7.6),z=zc-14+i*13;P.person({x,z,yaw:Math.PI/2,act:'talk',room:'conc'});P.person({x:x+1.1,z:z+.2,yaw:-Math.PI/2,act:'talk',room:'conc'})}
     const wing=(k,id,sx,zz0,body,ww,wd)=>{ww=ww||22;wd=wd||20;const x0=sx<0?-CW-.4-ww:CW+.4,x1=x0+ww,zm=zz0+10;if(!B(k)){P.shutter('conc',sx<0?'w':'e',zm,4,pub?'Closed':`${STA.B[k][0]} · berth open`);return}
       const Rm=P.room(id,N[id],x0,x1,zm-wd/2,zm+wd/2,0,Math.min(7,(5+.3*lvl)*Math.max(1,S0.hK*.9)),{banner:1});P.door('conc',id,zm,4,{top:3.2});body(Rm,sx<0?x1:x0,sx)};
     wing('market','market',-1,cz1-22,(Rm,xd,sx)=>{for(let i=0;i<6;i++){const x=Rm.x0+4+(i%3)*6.5,z=Rm.z0+(i<3?2.2:17.8);P.prop('stall',x,z,0,i<3?0:Math.PI,{i});P.person({x,z:z+(i<3?-1.3:1.3),yaw:i<3?0:Math.PI,room:'market'})}
@@ -176,15 +179,17 @@ function drPlan(H){const R=H.R,P0=S.player,d=devOf(R),pub=R.owner!=='player',big
     // the shipyard: an overlook over the slip, the hull laid down there at its true size
     if(B('yard')){const ev=drSlip(R),cls=ev&&ev.type==='frigbuild'?'carrier':'escort',sh=drHull(cls)||{hw:40,hl:80,top:30,y:12},SW=Math.max(CW+8,sh.hw+14),SL=2*sh.hl+30,sy=-Math.min(14,Math.max(6,sh.top*.3));
       const ov=P.room('yard',N.yard,-CW,CW,cz0-7.4,cz0-.4,0,5,{bare:0});P.door('conc','yard',0,5,{top:3.4});ov.gaps.n.push([-CW+1,CW-1,.9,4.3,1]);
-      P.room('slip','Slip',-SW,SW,cz0-7.8-SL,cz0-7.8,sy,sh.top-sy+16,{nozone:1,no:{s:1},cell:5,lsp:26,lk:1.1,lr:30,bare:1,dado:0});
-      const sp={x:0,z:cz0-7.8-SL/2};P.slip={sp,h:Object.assign({},sh,{y:sh.y+sy}),cls};for(const s of[-1,1])for(let i=0;i<3;i++)P.prop('scaffold',s*(sh.hw+5),sp.z+(i-1)*sh.hl*.6,sy,0,{w:5,h:Math.max(8,sh.top+4),d:sh.hl*.45});
-      P.prop('cradle',0,sp.z,sy,0,{w:Math.max(4,sh.lw||6),d:sh.hl*1.4});T('slipc','console',-4,cz0-6.3,0,0,'Slip console','capital ships: Escorts from level 3, a Carrier at 5',{panel:'slip'});
-      P.sign(0,4.6,cz0-7.2,'The slip',{t2:Hh=>{const e=drSlip(Hh.R);return e?`${e.type==='escbuild'?'An Escort':'A Carrier'} on the slip · ${fmtT(Math.max(0,e.until-S.T))} to launch`:'empty: nothing laid down'},room:'yard',big:1});
-      const hn=P.hullsNow;P.hullsNow=Hh=>{const L=hn(Hh),e=drSlip(Hh.R);return e&&P.slip&&((e.type==='frigbuild')===(P.slip.cls==='carrier'))?L.concat([P.slip]):L}}
+      // (5 Dec 2026, user: the slip "needs to more directly look like the orbital shipyards, lots of open space, girders around
+      // the construction, robots") the slip is open void: a cage of girders round the hull (the yard building's own colours),
+      // the hull part built by how far the build has come, its blueprint in light over it, and the yard's robots at work
+      const VX=sh.hw+90,VL=2*sh.hl+170,zc0=cz0-7.8-VL/2;P.room('slip','Slip',-VX,VX,cz0-7.8-VL,cz0-7.8,sy-80,sh.top+190,{nozone:1,no:{s:1},cell:60,nolamp:1,bare:1,dado:0,void:1});
+      const sp={x:0,z:zc0};P.slip={sp,h:Object.assign({},sh,{y:sh.y+sy+6}),cls};P.yard={x:0,z:zc0,y0:sy+2,hw:sh.hw+7,hl:sh.hl+9,hh:Math.max(14,sh.top+9),hull:sh};
+      T('slipc','console',-4,cz0-6.3,0,0,'Slip console','capital ships: Escorts from level 3, a Carrier at 5',{panel:'slip'});
+      P.sign(0,4.6,cz0-7.2,'The slip',{t2:Hh=>{const e=drSlip(Hh.R);return e?`${e.type==='escbuild'?'An Escort':'A Carrier'} on the slip · ${Math.round(drSlipP(e)*100)}% built · ${fmtT(Math.max(0,e.until-S.T))} to launch`:'empty: the yard\'s robots stand idle'},room:'yard',big:1})}
     else P.shutter('conc','n',0,5,pub?'Closed':'Shipyard · berth open')}
   // ---- what the room builder can't say in rooms: the hangar's back wall round the command centre, the centre's shell, the
   // mouth's curtain, the deck markings, the stair landings
-  P.extra=(g,gl,glow,fires,K)=>{try{iwHangarShell(g,gl,glow,K,P.hgc)}catch(e){lrErr(e)}const{bx,sheet,lamp,v}=K,ST=S0.metal,WM=S0.lightC,CY=[.72,.93,1],wc=S0.wall;
+  P.extra=(g,gl,glow,fires,K)=>{try{iwHangarShell(g,gl,glow,K,P.hgc)}catch(e){lrErr(e)}if(P.yard)try{drYardCage(g,Object.assign({glow},K),P.yard,S0)}catch(e){lrErr(e)}const{bx,sheet,lamp,v}=K,ST=S0.metal,WM=S0.lightC,CY=[.72,.93,1],wc=S0.wall;
     const bw=(x0,x1,y0,y1)=>{if(x1-x0>.05&&y1-y0>.05)sheet([x0,y0,-D],[x1-x0,0,0],[0,y1-y0,0],[0,0,-1],0,2.6,wc)};bw(-X,-10.3,0,HH);bw(10.3,X,0,HH);bw(-10.3,-1.5,0,F2-.5);bw(1.5,10.3,0,F2-.5);bw(-1.5,1.5,3,F2-.5);bw(-10.3,10.3,F2+5.1,HH);
     bx(0,F2-.29,-D+5.15,20.8,.5,10.4,v(ST));bx(0,F2+4.89,-D+5.15,20.8,.5,10.4,v(ST));for(const s of[-1,1]){bx(s*10.22,F2+2.3,-D+5.15,.3,5.1,10.4,v(ST));bx(s*9,F2/2-.25,-D+9.6,.4,F2-.5,.4,S0.trim);bx(s*9.75,F2+2.35,-D+10.22,.6,2.9,.3,v(ST))}
     bx(0,F2+.2,-D+10.22,20.6,1.4,.3,v(ST));bx(0,F2+4.45,-D+10.22,20.6,1.3,.3,v(ST));bx(0,F2-.62,-D+10.2,12,.16,.06,S0.acc,.8);
@@ -246,6 +251,39 @@ function drHolo(H,rel,t){const o=H.Pl.holo;if(hyp(o.x-H.x,o.z-H.z)>60||!MDL.read
   const b=lrBox(m.hull),s=1.25/Math.max(b[0],b[2],.2);qMul(H.q,qAxis(0,1,0,t*.5,_drq),_drq2);G.enable(G.BLEND);G.blendFunc(G.ONE,G.ONE);G.depthMask(false);
   try{rel(o.x,o.y+.12*Math.sin(t*1.3),o.z,_drq2,s);drawMesh(m.hull,MM,DR_HC,ZERO3,(.5+.06*Math.sin(t*9))*fade);rel(o.x,.5,o.z,H.q,.8,.004,.8);drawMesh(htUnit('disc'),MM,DR_HC,ZERO3,.35)}finally{G.disable(G.BLEND);G.depthMask(true)}
   H.holoCls=cls}
+// ---- the orbital yard beyond the overlook's glass
+function drSlipP(e){return e?clamp((S.T-(e.t0||S.T))/Math.max(1,e.until-(e.t0||S.T)),0,1):0}
+// the cage: rings of box girders round the hull, longerons along its length, braces, node plates in hazard yellow, work lights,
+// a spine gantry overhead, a docking arm back to the overlook; far points of light in the void
+function drYardCage(g,K,Y,S0){const{bx,rn,glow}=K,GD=[.2,.22,.26],GL2=[.3,.33,.38],HZ=[.95,.72,.1],AC=S0.acc,LT=[1,.95,.8],x=Y.x,z=Y.z,y0=Y.y0,w=Y.hw,l=Y.hl,h=Y.hh,n=Math.max(4,Math.round(2*l/26)),th=Math.max(.7,w*.03);
+  for(let i=0;i<=n;i++){const zz=z-l+2*l*i/n;for(const s of[-1,1]){bx(x+s*w,y0+h/2,zz,th,h,th,GD);for(let y=y0+4;y<y0+h;y+=8)bx(x+s*w,y,zz,th+.3,.5,th+.3,i&1?HZ:GL2,i&1?.15:0)}bx(x,y0,zz,2*w,th,th,GD);bx(x,y0+h,zz,2*w,th,th,GD);
+    for(const s of[-1,1])for(const yy of[y0,y0+h]){bx(x+s*w,yy,zz,th*1.8,th*1.8,th*1.8,HZ,.2)}bx(x,y0+h-th,zz,2,.3,.6,LT,1);glow.push([x,y0+h-4,zz,LT,.5,22]);for(const s of[-1,1]){bx(x+s*(w-th),y0+h*.5,zz,.3,2,.6,LT,1)}}
+  for(const s of[-1,1])for(const yy of[y0,y0+h/2,y0+h])bx(x+s*w,yy,z,th*.8,th*.8,2*l,GL2);bx(x,y0+h+th*1.5,z,th*1.6,th*1.6,2*l+10,GD);bx(x,y0+h+th*2.4,z,.3,.2,2*l+10,AC,.8);
+  for(let i=0;i<n;i++){const z1=z-l+2*l*i/n,z2=z-l+2*l*(i+1)/n,len=Math.hypot(z2-z1,h/2),an=Math.atan2(h/2,z2-z1);for(const s of[-1,1])g.set(x+s*w,y0+h*(i&1?.75:.25),(z1+z2)/2,qAxis(1,0,0,(i&1?1:-1)*an,q0())).box(th*.45,th*.45,len,GL2)}g.T=null;
+  // the arm back to the overlook, a control cab on the frame
+  bx(x,y0+h*.5,z+l+ (Y.arm||20)/2,th,th,(Y.arm||20),GD);bx(x+w+2.5,y0+h*.6,z+l*.5,4,3,6,GL2);bx(x+w+.45,y0+h*.6,z+l*.5,.1,1.6,4.6,[.4,.8,1],.7);
+  for(let i=0;i<260;i++){const a=rn()*TAU,e=(rn()-.35)*1.6,R=Y.hl+70+rn()*10,c=.5+rn()*.5;bx(x+Math.cos(a)*Math.cos(e)*(Y.hw+80),y0+h/2+Math.sin(e)*90,z-Math.abs(Math.sin(a))*R*.2-R*.75*Math.abs(Math.cos(a))+R*.5,.5,.5,.5,[c,c,c*1.1],1)}}
+function drYardBot(){const key='dr_bot';if(MESH[key])return MESH[key];const g=new GB(),B=[.75,.76,.8],D=[.16,.17,.2],Y=[.95,.72,.1];g.set(0,0,0).box(1,.7,1.3,B);g.set(0,.42,0).box(.7,.16,.9,D);g.set(0,.05,.68).box(.5,.3,.06,[.3,.9,1],1);for(const s of[-1,1]){g.set(s*.62,0,.1).box(.24,.24,1,D);g.set(s*.62,-.3,.75,cvRx(.5)).box(.12,.12,.9,Y);g.set(s*.62,-.52,1.15).box(.16,.16,.16,D)}g.set(0,0,-.72).box(.6,.4,.16,D);g.set(0,0,-.82).box(.4,.24,.04,[.4,.7,1],1);g.set(0,.56,-.3).box(.08,.3,.08,D);g.set(0,.74,-.3).box(.12,.08,.12,[1,.3,.2],1);g.T=null;return MESH[key]=g.upload()}
+const DR_YB=new Float32Array([1,1,1]),DR_YW=new Float32Array([1,.85,.5]),DR_YS=new Float32Array([.3,.8,1]),_dyq={x:0,y:0,z:0,w:1},_dyq2={x:0,y:0,z:0,w:1};
+function drYardLive(H,rel,t){const Pl=H.Pl,Y=Pl.yard,e=drSlip(H.R),S0=Pl.slip,on=!!e&&((e.type==='frigbuild')===(S0.cls==='carrier')),p=on?drSlipP(e):0,h=S0.h,bot=drYardBot(),cube=htUnit('cube'),sc=Math.max(2.2,Y.hw*.07),N=12;Pl.yardNow={on,p};
+  G.uniform3f(PM.u.uSun,.7,.66,.6);G.uniform3f(PM.u.uAmb,.3,.3,.33);
+  // the hull so far: the share of its plating the build has reached
+  if(on&&MDL.ready&&h.m){rel(S0.sp.x,h.y,S0.sp.z,H.q,h.s);const m=h.m.hull,k=Math.floor(m.n*clamp(.06+.94*p,0,1)/3)*3;drawMeshRange(m,MM,ONE3,ZERO3,1,0,k)}
+  const zf=Y.z+Y.hl*.8-1.6*Y.hl*p,spot=(i)=>{const a=i*2.4,s=i&1?1:-1;return[Y.x+s*(Y.hull.hw*(.35+.4*((i*7)%5)/5)+1.5),Y.y0+Y.hh*(.3+.4*((i*3)%4)/4),zf+((i*5)%7-3)*Y.hl*.05,s]},dockAt=(i)=>{const s=i&1?1:-1,n=Math.floor(i/2);return[Y.x+s*(Y.hw-sc*.9),Y.y0+Y.hh*.5+((n%3)-1)*Y.hh*.28,Y.z-Y.hl+2*Y.hl*((n*2+1)/N)]};
+  const B=[];for(let i=0;i<N;i++){let x,y,z,yaw=0,job='idle';const d=dockAt(i);
+    if(!on||i>=10){x=d[0];y=d[1];z=d[2];yaw=(i&1?-1:1)*Math.PI/2}
+    else if(i<4){const s=spot(i);x=s[0]+.3*Math.sin(t*.7+i);y=s[1]+.3*Math.sin(t*.9+i*2);z=s[2];yaw=-s[3]*Math.PI/2;job='weld'}
+    else if(i<8){const u=(t*.035+i*.25)%1,k=u<.5?u*2:2-u*2,s=i&1?1:-1;x=Y.x+s*(Y.hw-sc*1.2);y=Y.y0+Y.hh*(i<6?.5:1)-(i<6?0:sc);z=Y.z+Y.hl-(Y.z+Y.hl-zf)*k;yaw=u<.5?Math.PI:0;job=u<.5?'carry':'back'}
+    else{const s=i&1?1:-1;x=Y.x+s*(Y.hull.hw+6);y=Y.y0+Y.hh*.8+Math.sin(t*.5+i);z=zf-Y.hl*.18+Math.sin(t*.3+i)*Y.hl*.1;yaw=-s*Math.PI/2;job='scan'}
+    qMul(H.q,qAxis(0,1,0,yaw,_dyq),_dyq2);rel(x,y,z,_dyq2,sc);drawMesh(bot,MM,DR_YB);if(job==='carry'){rel(x,y-sc*.75,z,_dyq2,sc*1.6,sc*.1,sc*1.1);drawMesh(cube,MM,DR_YB)}B.push([x,y,z,job,yaw])}
+  // light: the blueprint over the hull, the scanners' fans, the welders' arcs and sparks
+  G.enable(G.BLEND);G.blendFunc(G.ONE,G.ONE);G.depthMask(false);
+  try{if(on&&MDL.ready&&h.m){rel(S0.sp.x,h.y,S0.sp.z,H.q,h.s);drawMesh(h.m.hull,MM,DR_YS,ZERO3,.1+.03*Math.sin(t*2))}
+    for(let i=0;i<B.length;i++){const b=B[i];if(b[3]==='weld'){const s=b[4]<0?1:-1,ax=b[0]-s*sc*1.3,fl=.5+.5*Math.sin(t*31+i*7)*Math.sin(t*17+i);rel(ax,b[1]-sc*.5,b[2],H.q,sc*(.25+.3*fl));drawMesh(cube,MM,DR_YW,ZERO3,.9);
+        for(let k=0;k<5;k++){const u=(t*(1.3+k*.2)+k*.37+i)%1;rel(ax+Math.sin(k*2.1+i)*u*sc*.8,b[1]-sc*.5-u*u*sc*1.6,b[2]+Math.cos(k*1.7)*u*sc*.8,H.q,sc*.07);drawMesh(cube,MM,DR_YW,ZERO3,.9*(1-u))}}
+      else if(b[3]==='scan'){const s=b[4]<0?1:-1,len=Math.abs(b[0]-Y.x)*.9;rel(b[0]-s*len/2,b[1]-len*.12,b[2],H.q,len,.05,sc*(1.5+Math.sin(t*1.7+i)));drawMesh(cube,MM,DR_YS,ZERO3,.12);rel(b[0]-s*len/2,b[1]-len*.12,b[2]+Math.sin(t*1.1+i)*sc*2,H.q,len,sc*1.2,.04);drawMesh(cube,MM,DR_YS,ZERO3,.1)}
+      else if(b[3]==='idle'){rel(b[0],b[1]+sc*.75,b[2],H.q,sc*.14);drawMesh(cube,MM,DR_YW,ZERO3,(t*.6+i*.3)%1<.15?.9:.12)}}
+  }finally{G.disable(G.BLEND);G.depthMask(true)}}
 // ---- the site
 const DR_SITE=iwSite({coolTxt:`${LRM.cool} times faster`,
   alive:H=>{const P=S.player,R=drAny(P);if(!R||R.sid!==H.sid)return false;H.R=R;return true},
@@ -256,7 +294,7 @@ const DR_SITE=iwSite({coolTxt:`${LRM.cool} times faster`,
   use:(H,s)=>{if(s.id==='news'){lrPanel('news');return true}if(s.tab&&s.alt){lrDock(s.tab);if(dockTab!==s.tab&&H.panel==='dock')try{dockTab=s.alt;renderDock()}catch(e){}return true}return false},
   panelHtml:drPanelHtml,panelAct:drPanelAct,panelKey:drPanelKey,
   tick:H=>{if(!(S.T-(H.gT||-9)<1)){H.gT=S.T;const me=drKey(pkeyOf(S.player)),G0=[];try{for(const r of MP.roster||[]){if(!NET.on||r[0]===me||r[3]!==H.sid||!r[4])continue;const Q=S.pilots&&S.pilots[r[0]];if(Q&&Q.docked==='col')continue;const sp=H.Pl.gspots[G0.length];if(!sp)break;let col=[.7,.8,.9];try{col=hexRGB(coCol(r[0]))}catch(e){}G0.push({x:sp[0],z:sp[1],y:0,yaw:Math.PI*.3*G0.length,name:String(r[1]||'pilot'),sub:r[0]===drKey(H.R.pid)?'the owner':'visiting pilot',tint:mixC(col,[.8,.8,.8],.4),room:'tavern'})}}catch(e){}H.guests=G0}},
-  live:(H,rel,t)=>{const Pl=H.Pl,R=H.R;if(Pl.holo)try{drHolo(H,rel,t)}catch(e){lrErr(e)}try{drStacks(H,rel,Pl.stacks,Pl.stackOf())}catch(e){lrErr(e)}if(Pl.wstacks)try{drStacks(H,rel,Pl.wstacks,invMass(R.stock)/Math.max(1,drStoreCap(R)))}catch(e){lrErr(e)}}});
+  live:(H,rel,t)=>{const Pl=H.Pl,R=H.R;if(Pl.holo)try{drHolo(H,rel,t)}catch(e){lrErr(e)}if(Pl.yard&&(H.room==='yard'||H.room==='conc'))try{drYardLive(H,rel,t)}catch(e){lrErr(e)}try{drStacks(H,rel,Pl.stacks,Pl.stackOf())}catch(e){lrErr(e)}if(Pl.wstacks)try{drStacks(H,rel,Pl.wstacks,invMass(R.stock)/Math.max(1,drStoreCap(R)))}catch(e){lrErr(e)}}});
 function drEnter(){const P=S.player,R=drAny(P);if(LR)return'';if(!R||!W||!W.player)return'Dock at a station to walk it.';if(S.training)return'Not during training.';if(CTX&&CTX!==NET.me)return'The walk is for the pilot at the dock.';
   const fr=drFrame(R),role=drRole(R,P);return iwEnter(DR_SITE,{dk:'station',O:fr.O,q:fr.q,sid:R.sid,x:{R},hello:R.owner!=='player'?`${R.name}, on foot.`:`${role==='owner'?'Your':drOwnerName(R)+'\'s'} ${R.pst?'Station':'Depot'}, on foot.`})}
 // ---- the dock: the walk on the Overview; the way back to your feet
