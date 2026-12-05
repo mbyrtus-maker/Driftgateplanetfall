@@ -60,7 +60,7 @@ function iwPlan(S0,seed){const b=LRM.body,P={S:S0,seed:seed||7,zones:[],sol:[],r
   P.person=(o)=>P.npc.push(Object.assign({ph:P.npc.length*1.37,sp:1.1},o));
   return P}
 // what a prop takes up on the floor: [half-width, half-depth] before its turn
-const IW_SOL={container:[1.25,3.05],loader:[.95,1.6],holobase:[1.2,1.2],workbench:[1.6,.5],bench:[1,.3],facade:[6,5],flag:[.15,.15],depboard:[2.6,.15],machine:[1.3,1],forge:[1.6,1.4],console:[.9,.45],table:[.75,.75],bar:[2,.45],bed:[1.1,.85],desk:[1.1,.55],bunk:[1.05,.55],planter:[.8,.8],stall:[1.5,.9],shelf:[1.6,.35],shrine:[1,1],
+const IW_SOL={chg:[.5,.45],genset:[1.05,.6],cyls:[.8,.35],toolcart:[.65,.4],lockers:[1.45,.3],rollstairs:[.6,1.5],scissor:[1.05,.65],reel:[.5,.75],rover:[.65,.95],barrels:[.7,.7],platform:[2.05,1.55],worklight:[.2,.2],container:[1.25,3.05],loader:[.95,1.6],holobase:[1.2,1.2],workbench:[1.6,.5],bench:[1,.3],facade:[6,5],flag:[.15,.15],depboard:[2.6,.15],machine:[1.3,1],forge:[1.6,1.4],console:[.9,.45],table:[.75,.75],bar:[2,.45],bed:[1.1,.85],desk:[1.1,.55],bunk:[1.05,.55],planter:[.8,.8],stall:[1.5,.9],shelf:[1.6,.35],shrine:[1,1],
   locker:[.5,.3],sofa:[1.2,.5],maptable:[1,1],gunseat:[.8,.9],prefab:[3,2.2],lamppost:[.2,.2],tree:[.5,.5],fount:[1.6,1.6],crates:[1.1,1.1],board:[0,0],rack:[0,0],tram:[1.5,5]};
 function iwClear(R,sd,a,m){for(const q of R.gaps[sd])if(a>q[0]-(m||.7)&&a<q[1]+(m||.7))return false;return true}
 // ---- the mesh of a plan
@@ -170,6 +170,47 @@ function iwExt(R,K){const{bx,sheet,v,S0}=K,o=.34,eh=R.h+.5+(R.up||0),y0=R.y,y1=R
     if(hz)bx((a0+a1)/2,y1+.15,f,a1-a0+.3,.3,.3,S0.trim);else bx(f,y1+.15,(a0+a1)/2,.3,.3,a1-a0+.3,S0.trim)}
   if(R.dome)return;sheet([R.x0-o,y1,R.z0-o],[R.x1-R.x0+2*o,0,0],[0,0,R.z1-R.z0+2*o],[0,-1,0],0,4,S0.trim);
   iwCrown(K,(R.x0+R.x1)/2,y1,(R.z0+R.z1)/2,R.x1-R.x0,R.z1-R.z0,(R.up||0)>6)}
+// ---- (5 Dec 2026, user: the hangar art pass) a bay's working clutter and its shell. iwHangar (plan time) stands clusters of
+// kit along both side walls, each in a painted square, clear of what the plan says to keep clear (c.keep: {s: side or 0, z0,
+// z1}); iwHangarShell (build time) dresses the bay itself: a lit grid in the dark deck with marker lights down the lane, a
+// hazard sill and a bright rim round the mouth, tall wall panels with a line of light and big risers, a truss grid with
+// recessed light panels, ducts and hanging cables, a gantry with its grab, and a walkway with railings along each wall.
+const IW_HG=[[['chg',.7,-1.7,0],['chg',.7,-.5,0],['toolcart',2,1.5,.4],['worklight',2.7,-2.7,.5],['bay',1.9,.2,0,{w:3,d:6}]],
+  [['genset',1,-1,0],['cyls',.62,1.7,0],['cones',2.7,.6,0],['hatch',2.4,-2.2,0]],
+  [['scissor',1.7,-.8,0],['barrels',1,2.2,0],['bay',1.7,-.8,0,{w:3,d:3.6}]],
+  [['lockers',.5,-.9,0],['reel',1.3,2.1,0],['cones',2.6,-2.4,0],['worklight',2.6,2.9,-.5]],
+  [['rollstairs',1.4,-1.7,0],['rover',2,1.3,.5],['bay',2,1.3,0,{w:2.6,d:3.4}]],
+  [['platform',1.9,0,0],['barrels',1,3,0],['chg',.7,-3,0]]];
+function iwHangar(P,c){const{X,D}=c,free=(s,z)=>!c.keep.some(k=>(!k.s||k.s===s)&&z+3.4>k.z0&&z-3.4<k.z1);let n=0;
+  for(const s of[1,-1])for(let z=-5.5,i=0;z>-D+(c.back||6)+3.4;z-=7.6,i++){if(!free(s,z))continue;const T=IW_HG[(prHash('hg'+P.seed)+(n++)*5+(s>0?0:3))%IW_HG.length];
+    for(const[k,w,du,yr,a]of T)P.prop(k,s*(X-w),z+du,0,(s>0?-Math.PI/2:Math.PI/2)+yr,Object.assign({},a||{}))}}
+function iwHangarShell(g,gl,glow,K,c){const{bx,v,rn}=K,S0=c.S,{X,D,HH,mw,mh}=c,k=S0.key,LC=S0.lightC,DK=S0.dark,MT=S0.metal,HZ=[.95,.72,.1],BK=[.05,.05,.06],hard=k==='varkesh',scr=k==='unbound',
+    strip=hard?[1,.5,.2]:k==='ostrova'?[.7,.5,1]:k==='halcyon'?[.5,1,.95]:scr?[1,.7,.35]:c.lair?[.5,.9,1]:mixC(S0.acc,[.6,.9,1],.5),RIM=hard?[1,.75,.5]:k==='ostrova'?[.85,.75,1]:[.8,.97,1],back=c.back||8;
+  // the deck: a lit grid, marker lights down the lane, a hazard sill at the mouth
+  if(!scr){const sp=8;for(let x=-Math.floor((X-2)/sp)*sp;x<=X-2;x+=sp)bx(x,.011,-D/2,.05,.02,D-3,strip,.3);for(let z=-sp;z>-D+2;z-=sp)bx(0,.011,z,2*X-3,.02,.05,strip,.3)}
+  for(let z=-6;z>-D+back;z-=8)for(const s of[-1,1]){const x=s*(mw-2.2);bx(x,.22,z,.12,.44,.12,BK);bx(x,.48,z,.15,.08,.15,[1,.6,.2],1);glow.push([x,.6,z,[1,.6,.2],.12,1.7])}
+  for(let x=-mw+.6,i=0;x<mw;x+=1.2,i++)bx(x,.013,-1.55,.62,.02,.5,i&1?HZ:BK,i&1?.3:0);
+  if(!c.lair){for(const s of[-1,1]){bx(s*(mw-.2),mh/2,-.74,.4,mh,.3,RIM,1);g.set(s*(mw-1.05),mh-1.05,-.74,qAxis(0,0,1,s*Math.PI/4,q0())).box(.4,3,.3,RIM,1);g.T=null;glow.push([s*(mw-2.5),mh*.5,-3,RIM,.35,9])}bx(0,mh-.2,-.74,2*mw,.4,.3,RIM,1);bx(0,.03,-.74,2*mw,.06,.3,RIM,.9);glow.push([0,mh-2,-4,RIM,.3,12])}
+  // the walls: tall panels with a line of light, risers with collars (the Unbound: welded plates)
+  const n=Math.max(2,Math.round(D/7)),ph=Math.min(HH-3,11);
+  if(!c.lair)for(let i=0;i<n;i++){const z=-D*(i+.5)/n;for(const s of[-1,1]){const x=s*(X-.14);bx(x,ph/2+.6,z,.16,ph,3.6,v(scaleC(S0.wall,hard?.7:.85),.04));
+      if(!scr){bx(x-s*.1,ph/2+.6,z,.05,ph-1.6,.14,strip,.95);glow.push([x-s*1.2,3,z,strip,.12,4])}else bx(x-s*.1,ph*.4,z+.8,.05,1.6+rn()*2,1.8,v([.42,.27,.17],.15));
+      if(hard)for(const yy of[.9,ph])bx(x-s*.1,yy,z,.06,.5,3.6,i&1?HZ:BK,.15)}}
+  for(let i=0;i<n;i+=2){const z=-D*(i+.5)/n+2.7;if(z<-D+back||c.lair&&z<-D+14)continue;for(const s of c.lair?[1]:[-1,1]){const px=s*(X-.8),pr=hard?.5:.36,pc=k==='ostrova'?S0.trim:v(MT,.05),top=Math.min(HH*.76,13);g.set(px,top/2,z).cyl(pr,pr,top,8,pc);g.T=null;bx(px-s*.9,top,z,2.2,pr*1.8,pr*1.8,pc);for(const yy of[1.6,top*.6])bx(px,yy,z,pr*2.3,.16,pr*2.3,DK)}}
+  // overhead: trusses, recessed light panels, ducts, cables, the gantry and its grab
+  if(!c.lair){const ty=HH-1.1,m=Math.max(2,Math.round(X/7));for(let i=1;i<n;i++){const z=-D*i/n;bx(0,ty,z,2*X,.14,.14,BK);bx(0,ty-.9,z,2*X,.1,.1,BK);for(let x=-X+1.5;x<X;x+=3)bx(x,ty-.45,z,.06,.9,.06,BK)}
+    for(let j=1;j<m;j++){const x=-X+2*X*j/m;bx(x,ty,-D/2,.14,.14,D,BK);bx(x,ty-.9,-D/2,.1,.1,D,BK)}
+    for(let i=0;i<n;i++)for(let j=0;j<m;j++){if((i+j)&1)continue;const x=-X+2*X*(j+.5)/m,z=-D*(i+.5)/n;bx(x,HH-.22,z,2.6,.1,2.6,BK);bx(x,HH-.3,z,2.2,.06,2.2,LC,1);glow.push([x,HH-3.5,z,LC,.42*S0.lightK*(scr?.5:1),15])}
+    for(const s of[-1,1]){g.set(s*(X-2.3),HH-2.5,-D/2,cvRx(Math.PI/2)).cyl(.7,.7,D-4,10,v(MT,.05));g.T=null;for(let z=-4;z>-D+3;z-=6)bx(s*(X-2.3),HH-2.5,z,1.56,1.56,.2,DK)}
+    for(let i=0;i<10;i++){const x=(rn()*2-1)*(X-5),z=-3-rn()*(D-8),len=1.5+rn()*3;if(Math.abs(x)<10.6&&z<-D+11)continue;bx(x,HH-1.6-len/2,z,.04,len,.04,BK);if(scr||i%3===0){bx(x,HH-1.6-len,z,.24,.22,.24,[1,.8,.5],1);glow.push([x,HH-2.4-len,z,[1,.75,.45],.3,6])}}
+    const gz=-D*.3,gy=HH-3.4,YB=hard?[.5,.4,.18]:[.85,.62,.1],tx=2;bx(0,gy,gz,2*X-1.6,.7,.5,v(YB,.05));bx(0,gy,gz+1.4,2*X-1.6,.7,.5,v(YB,.05));for(const s of[-1,1]){bx(s*(X-.7),gy-.6,-D/2,.4,.3,D-4,MT);bx(s*(X-.9),gy,gz+.7,.5,.9,2,DK)}
+    for(let x=-X+2,i=0;x<X-2;x+=1.6,i++)if(i&1)bx(x,gy,gz-.26,.8,.7,.02,BK);bx(tx,gy-.5,gz+.7,1.8,.5,1.9,DK);bx(tx+.95,gy-.5,gz+.7,.06,.3,.3,[1,.6,.1],1);for(const a of[-.6,.6])for(const b of[.3,1.1])bx(tx+a,gy-1.55,gz+b,.03,1.6,.03,BK);
+    bx(tx,gy-2.4,gz+.7,1.9,.24,1.2,v(YB,.05));for(const a of[-.85,.85])bx(tx+a,gy-2.85,gz+.7,.18,.8,1.2,DK)}
+  // a walkway along each wall, with its railing and a ladder
+  if(!c.lair){const my=c.mez||6.4;for(const s of[-1,1]){const cuts=c.keep.filter(q=>q.tall&&(!q.s||q.s===s)).sort((a,b)=>b.z1-a.z1);let z1=-7;const segs=[];for(const q of cuts.concat([{z0:-D+back,z1:-D+back-1}])){if(z1-q.z1>6)segs.push([z1,q.z1+.5]);z1=Math.min(z1,q.z0-.5)}
+      for(const[a,b]of segs){const zc=(a+b)/2,len=a-b,x=s*(X-1.05);bx(x,my,zc,1.8,.12,len,v(MT,.04));bx(s*(X-1.95),my+.08,zc,.1,.06,len,HZ,.25);bx(s*(X-1.95),my+1.05,zc,.05,.05,len,HZ);bx(s*(X-1.95),my+.58,zc,.03,.03,len,MT);for(let z=a;z>=b;z-=2)bx(s*(X-1.95),my+.55,z,.05,1,.05,HZ);
+        for(let z=a-1;z>=b;z-=4){g.set(s*(X-.9),my-.75,z,qAxis(0,0,1,s*.75,q0())).box(.08,2,.08,DK);g.T=null}bx(x,my-.08,zc,.06,.04,len,strip,.6);
+        for(const o of[-.25,.25])bx(s*(X-2.1),my/2+.5,b+.6+o,.05,my+1,.05,MT);for(let y=.4;y<my;y+=.36)bx(s*(X-2.1),y,b+.6,.04,.04,.5,MT)}}}}
 // ---- props, in the plan's style
 function iwProps(g,gl,P,glow,fires,rn,v){const S0=P.S,ACC=S0.acc,MT=S0.metal,DK=S0.dark,WD=S0.wood,BLK=[.05,.055,.065],HZ=[.95,.64,.1],CR=[[.42,.33,.2],[.24,.33,.3],[.36,.36,.38],[.45,.24,.16],[.2,.27,.4]];
   for(const p of P.props){const q=cvRy(p.yaw),a=p.a,y=p.y,T={x:0,y:0,z:0};
@@ -227,6 +268,24 @@ function iwProps(g,gl,P,glow,fires,rn,v){const S0=P.S,ACC=S0.acc,MT=S0.metal,DK=
     case'container':{const c=a.c||CR[(a.i||0)%5],L=a.len||6;B(0,1.3,0,2.4,2.6,L,v(c,.06));for(let i=0;i<Math.floor(L/.6);i++)B(1.21,1.3,-L/2+.3+i*.6,.03,2.3,.12,scaleC(c,.7));for(let i=0;i<Math.floor(L/.6);i++)B(-1.21,1.3,-L/2+.3+i*.6,.03,2.3,.12,scaleC(c,.7));B(0,1.3,L/2+.01,2.2,2.4,.03,scaleC(c,.8));B(.5,1.3,L/2+.04,.05,1.8,.03,MT);B(-.5,1.3,L/2+.04,.05,1.8,.03,MT);B(0,2.63,0,2.44,.06,L+.04,scaleC(c,.6));B(.9,2.2,L/2+.05,.3,.2,.02,ACC,.8);break}
     case'loader':{const Y=[.9,.66,.12];B(0,.75,-.3,1.5,.9,2.2,v(Y,.05));B(0,1.6,-.9,1.4,.9,.9,[.16,.17,.2]);B(0,1.75,-.55,1.2,.5,.04,[.3,.5,.6],.35);for(const sx of[-1,1]){B(sx*.8,.35,.5,.3,.7,.7,BLK);B(sx*.8,.35,-1.1,.3,.7,.7,BLK);B(sx*.45,1.5,.95,.1,3,.12,MT);B(sx*.4,.12,1.9,.14,.08,1.6,MT)}B(0,2.9,.95,1,.1,.12,MT);B(0,.6,1.05,1.1,.9,.08,MT);B(0,2.15,-.9,.2,.16,.2,[1,.6,.1],1);B(0,1.24,-1.42,1.2,.1,.04,[1,.2,.15],.8);GL(0,2,.5,[1,.7,.2],.2,2.5);break}
     case'holobase':{f(0,.2,0).cyl(1.1,1.25,.4,14,v(MT));f(0,.42,0).cyl(.95,.95,.05,16,BLK);f(0,.46,0).torus(.8,.03,18,4,ACC,1);f(0,.46,0).torus(.45,.02,14,4,[.5,.9,1],1);for(let i=0;i<4;i++){const an=i/4*TAU+.4;B(Math.cos(an)*1.02,.5,Math.sin(an)*1.02,.1,.3,.1,[.5,.9,1],1)}GL(0,1.6,0,[.4,.8,1],.5,3.5);break}
+    // ---- (5 Dec 2026, user: the hangar art pass) the working kit of a bay, in clusters along its walls
+    case'chg':{const BD=S0.scrap?mixC(MT,[.42,.27,.17],.5):v(MT,.06),SC=[.3,1,.7];B(0,1.1,0,.8,2.2,.7,BD);B(0,2.25,0,.86,.1,.76,DK);B(0,1.55,.36,.5,.5,.02,BLK);B(0,1.55,.375,.4,.38,.01,SC,.9);B(0,.95,.36,.34,.12,.03,HZ,.4);B(0,.3,.36,.6,.3,.02,DK);B(.46,.6,.2,.06,1,.06,BLK);B(.46,.12,.55,.06,.06,.7,BLK);B(-.3,2.4,0,.08,.2,.08,ACC,1);GL(0,1.5,.9,SC,.2,1.8);break}
+    case'genset':{const YL=S0.rivets?[.5,.42,.2]:[.85,.6,.12];B(0,.75,0,2,1.2,1.1,v(YL,.06));B(0,1.38,0,2.06,.1,1.16,DK);B(-.5,.85,.56,.6,.5,.02,BLK);B(-.5,.85,.57,.5,.4,.01,[.3,1,.7],.8);for(let i=0;i<4;i++)B(.5,.5+i*.2,.56,.7,.06,.02,DK);B(.8,1.7,-.3,.14,.6,.14,DK);for(const s of[-1,1])B(0,.07,s*.45,2.1,.14,.12,DK);B(.95,.35,.56,.1,.1,.02,[1,.3,.2],1);GL(-.5,.9,1.1,[.3,1,.7],.15,1.6);break}
+    case'cyls':{B(0,.95,-.28,1.5,.07,.07,MT);B(0,.4,-.28,1.5,.07,.07,MT);for(const sx of[-1,1])B(sx*.74,.7,-.28,.07,1.4,.07,MT);[[.75,.3,.2],[.3,.5,.7],[.7,.7,.72]].forEach((c,i)=>{f(i*.46-.46,.75,0).cyl(.2,.2,1.5,8,v(c,.06));f(i*.46-.46,1.56,0).cyl(.1,.16,.14,6,DK);B(i*.46-.46,1.1,.2,.2,.14,.02,[.9,.9,.85])});break}
+    case'toolcart':{const RD=S0.curves?[.2,.6,.62]:[.72,.2,.15];B(0,.72,0,1.2,.5,.66,v(RD,.05));B(0,1,0,1.26,.05,.7,DK);for(let i=0;i<3;i++)B(0,.56+i*.15,.34,1.1,.02,.02,BLK);B(.66,.95,0,.04,.5,.5,MT);for(const sx of[-1,1])for(const sz of[-1,1])B(sx*.5,.22,sz*.26,.12,.44,.12,BLK);B(-.3,1.07,.05,.4,.08,.14,MT);B(.25,1.08,-.1,.14,.1,.3,HZ);break}
+    case'lockers':{for(let i=0;i<3;i++){B(i*.96-.96,1.05,0,.92,2.1,.56,v(mixC(MT,ACC,.12),.05));B(i*.96-.96,1.05,.29,.02,2,.01,DK);for(let k=0;k<3;k++)B(i*.96-.96-.2,1.75-k*.08,.29,.3,.03,.01,BLK);B(i*.96-.66,1.2,.29,.05,.14,.02,i===1?[1,.3,.2]:[.3,1,.5],1)}B(0,2.14,0,2.96,.06,.6,DK);break}
+    case'rollstairs':{for(let i=0;i<7;i++)B(0,.2+i*.3,-1.2+i*.34,.9,.06,.36,v(MT,.04));B(0,2.06,1.35,1,.07,.6,v(MT,.04));for(const sx of[-1,1]){f(sx*.48,1.55,-.05,cvRx(-.72)).box(.05,.05,3,HZ);B(sx*.48,2.6,1.35,.05,1.1,.05,HZ);B(sx*.48,3.1,1.35,.05,.05,.6,HZ);B(sx*.48,1,1.55,.06,2,.06,MT);B(sx*.48,.1,-1.3,.14,.2,.14,BLK);B(sx*.48,.1,1.5,.14,.2,.14,BLK)}break}
+    case'scissor':{const YL=[.88,.62,.12];B(0,.3,0,2,.4,1.2,v(YL,.05));for(const sx of[-1,1])for(const sz of[-1,1])B(sx*.8,.14,sz*.5,.3,.28,.2,BLK);for(const sz of[-1,1])for(const k of[0,1])for(const d of[-1,1])f(0,1+k*.9,sz*.45,qAxis(0,0,1,d*.5,q0())).box(1.9,.08,.08,k?MT:DK);B(0,2.42,0,2.1,.12,1.3,v(MT,.04));for(const sx of[-1,1])for(const sz of[-1,1])B(sx*1,2.95,sz*.6,.05,1,.05,YL);for(const sz of[-1,1])B(0,3.44,sz*.6,2.05,.05,.05,YL);for(const sx of[-1,1])B(sx*1,3.44,0,.05,.05,1.2,YL);B(.5,2.75,0,.5,.5,.4,v(CR[2],.1));break}
+    case'reel':{const qz=qAxis(0,0,1,Math.PI/2,q0());for(const sx of[-1,1])f(sx*.4,.72,0,qz).cyl(.72,.72,.08,12,v(WD,.06));f(0,.72,0,qz).cyl(.42,.42,.74,10,BLK);f(0,.72,0,qz).cyl(.2,.2,.9,6,MT);B(0,.05,.5,.6,.1,.2,WD);B(0,.05,-.5,.6,.1,.2,WD);break}
+    case'rover':{const BD=S0.scrap?mixC(MT,[.42,.27,.17],.5):v(mixC(MT,[.2,.22,.26],.5),.05);B(0,.52,0,1.2,.36,1.8,BD);B(0,.76,-.3,1,.16,.9,DK);B(0,.36,0,1.24,.06,1.84,HZ,.15);B(0,1.15,.5,.1,.66,.1,MT);B(0,1.56,.55,.42,.3,.5,[.85,.86,.9]);B(0,1.56,.81,.2,.2,.02,[.3,.8,1],1);B(-.3,1.02,-.5,.03,.5,.03,BLK);for(const sx of[-1,1])for(const sz of[-1,1])B(sx*.66,.26,sz*.6,.22,.52,.52,BLK);for(const sx of[-1,1])B(sx*.4,.56,.91,.16,.1,.02,[1,.9,.7],1);break}
+    case'hatch':{B(0,.016,0,1.6,.03,1.6,DK);f(0,.04,0).torus(.58,.04,12,3,MT);B(0,.04,0,.5,.03,.08,MT);for(const sx of[-1,1])for(const sz of[-1,1]){B(sx*.72,.034,sz*.5,.14,.01,.5,HZ,.3);B(sx*.5,.034,sz*.72,.5,.01,.14,HZ,.3)}break}
+    case'barrels':{const C=S0.scrap?[[.42,.27,.17],[.3,.3,.3]]:[[.2,.4,.6],[.7,.25,.15],[.75,.6,.15],[.3,.32,.36]];[[-.35,-.3],[.35,-.3],[-.35,.4],[.38,.42]].forEach((q,i)=>{const c=v(C[i%C.length],.08);f(q[0],.45,q[1]).cyl(.3,.3,.9,8,c);f(q[0],.45,q[1]).cyl(.32,.32,.06,8,DK);f(q[0],.86,q[1]).cyl(.32,.32,.05,8,DK);if(i===1)B(q[0],.6,q[1]+.31,.22,.22,.01,HZ,.3)});break}
+    case'cones':{[[-.5,0],[.1,.4],[.6,-.2]].forEach(q=>{B(q[0],.03,q[1],.36,.05,.36,BLK);f(q[0],.33,q[1]).cyl(.15,.03,.56,6,[1,.45,.1],.25);f(q[0],.36,q[1]).cyl(.11,.08,.1,6,[.95,.95,.9],.3)});break}
+    case'worklight':{B(0,.95,0,.05,1.9,.05,MT);for(let i=0;i<3;i++){const an=i/3*TAU;f(Math.cos(an)*.3,.3,Math.sin(an)*.3,qAxis(Math.sin(an),0,-Math.cos(an),.5,q0())).box(.04,.7,.04,MT)}B(0,1.95,.04,.56,.5,.1,DK);B(0,1.95,.1,.48,.42,.02,[1,.93,.75],1);GL(0,1.7,1.4,[1,.75,.45],.7,5.5);break}
+    case'platform':{B(0,2.2,0,4,.14,3,v(MT,.04));for(const sx of[-1,1])for(const sz of[-1,1])B(sx*1.9,1.1,sz*1.4,.14,2.2,.14,MT);for(const sx of[-1,1])f(sx*1.9,1.1,0,qAxis(1,0,0,.95,q0())).box(.06,3.4,.06,DK);B(0,2.3,1.5,4,.08,.1,HZ,.2);for(let i=0;i<5;i++)B(-2+i*1,2.29,1.52,.5,.1,.04,BLK);
+      for(const sx of[-1,1]){B(sx*2,2.8,0,.05,1.1,.05,HZ);B(sx*2,3.3,0,.05,.05,3,HZ);B(sx*2,2.8,-1.45,.05,1.1,.05,HZ)}B(0,3.3,-1.48,4,.05,.05,HZ);crate(-1.1,2.27,-.5,1.1,1.05,1.1,CR[0]);crate(.2,2.27,-.6,1.1,1.05,1.1,CR[4]);crate(-.5,3.32,-.55,1.1,1.05,1.1,CR[1]);crate(1.3,2.27,.3,.9,.8,.9,CR[3]);
+      for(const sx of[-.25,.25])B(1.55+sx,1.2,1.62,.05,2.4,.05,MT);for(let i=0;i<7;i++)B(1.55,.3+i*.32,1.62,.5,.04,.04,MT);B(-1,.5,.2,1.2,1,1,v(CR[2],.1));GL(0,1.4,.5,S0.lightC,.25,3);break}
+    case'bay':{const w=a.w||3,d=a.d||4,c=a.c||ACC;for(const s of[-1,1]){B(s*w/2,.012,0,.06,.02,d,c,.6);B(0,.012,s*d/2,w,.02,.06,c,.6)}for(const sx of[-1,1])for(const sz of[-1,1]){B(sx*(w/2-.3),.014,sz*(d/2-.05),.6,.02,.16,HZ,.5);B(sx*(w/2-.05),.014,sz*(d/2-.3),.16,.02,.6,HZ,.5)}break}
     case'pillar':{f(0,(a.h||6)/2,0).cyl(a.r||.5,a.r||.5,a.h||6,S0.arches||S0.curves?12:4,S0.arches?v(S0.wall,.04):S0.curves?[.9,.91,.93]:v(MT));f(0,.2,0).cyl((a.r||.5)+.2,(a.r||.5)+.2,.4,8,S0.trim);f(0,(a.h||6)-.2,0).cyl((a.r||.5)+.2,(a.r||.5)+.2,.4,8,S0.trim);break}
     case'cradle':{const w=a.w||4,d=a.d||6;for(const s of[-1,1]){B(s*w*.6,.25,0,.5,.5,d*1.2,MT);B(s*w*.6,.7,d*.4,.4,.5,.4,HZ,.2);B(s*w*.6,.7,-d*.4,.4,.5,.4,HZ,.2)}break}
     case'rackframe':{const w=a.w||6,hh=a.h||6,d=a.d||8;for(const sx of[-1,1])for(const sz of[-1,1])B(sx*w,hh/2,sz*d,.3,hh,.3,MT);for(const yy of a.ys||[hh]){B(0,yy,-d,2*w,.24,.3,MT);B(0,yy,d,2*w,.24,.3,MT);for(const sx of[-1,1])B(sx*w,yy,0,.3,.24,2*d,MT);B(0,yy-.2,0,.5,.3,2*d,DK)}B(0,.012,d+.8,2*w,.02,.2,HZ,.4);break}

@@ -249,6 +249,10 @@ function lrBuild(Pl,surf){const lv=Pl.lv;Pl.sol=Pl.sol.filter(s=>s[5]!=='c');con
     lamp(1,y1-.2,(z0+z1)/2,[1,.8,.55],.55,4.5,.35)}
   for(const k of Pl.kiosks)lrKioskMesh(g,k[0],k[2],k[1],k[3],glow);
   try{lrFuture(Pl,{bx,glow,gl,CY,WM,HZ,ST,STD})}catch(e){lrErr(e)}
+  // (5 Dec 2026, the hangar art pass) the bay's working clutter along the rock, its deck grid and marker lights, risers
+  try{const S0=Object.assign({},IW_SETS.company,{key:'lair',acc:[.95,.64,.1],lightC:WM,metal:ST,dark:STD,wall:RK,trim:STD,wood:WD,rich:0}),P2=iwPlan(S0,9100+lv),sh=Pl.ship,c=Pl.cargo,S1=Pl.stair,
+      keep=[{s:1,z0:Pl.scrub.z-4,z1:0},{s:-1,z0:S1.top-3,z1:S1.foot+3},{s:0,z0:-D,z1:-D+8},{s:1,z0:sh.z-4,z1:sh.z+sh.hl*.5+7}];if(two)keep.push({s:1,z0:-D,z1:Pl.shop.z+8});
+    const C={X,D,HH,mw,mh,S:S0,keep,back:10,lair:1};iwHangar(P2,C);iwProps(g,gl,P2,glow,fires,rn,v);for(const q of P2.sol)Pl.sol.push([q[0],q[1],q[2],q[3],q[4],'c']);iwHangarShell(g,gl,glow,{bx,v,rn},C)}catch(e){lrErr(e)}
   lrBake(g.d,glow,surf?.52:.46);const rm=g.upload();rm.glass=gl.upload();rm.fires=fires;rm.field=lrFieldMesh(FLD.mw,FLD.mh,FLD.z);return rm}
 // (5 Dec 2026, user: the bay door shield "doesn't read as a shield") the field across a bay mouth, as the exterior bays show
 // it: a faint pane you see out through, a rim that brightens to the frame, slow bands of shimmer rising through it

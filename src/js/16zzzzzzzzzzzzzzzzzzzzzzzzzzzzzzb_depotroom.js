@@ -76,7 +76,7 @@ function drPlan(H){const R=H.R,P0=S.player,d=devOf(R),pub=R.owner!=='player',big
     pass:'Concourse passage',conc:nm('conc','Concourse'),market:nm('market','Market wing'),store:'External storage',defence:'Defence platform',crew:'Hangar wing',yard:'Shipyard overlook'};
   const N=P.names;
   // ---- the hangar
-  const hg=P.room('hangar',N.hangar,-X,X,-D,0,0,HH,{cell:2.8,arm:d.armor||0,lsp:15,lk:1,lr:17,no:{n:1},nolamp:1});hg.gaps.s.push([-mw,mw,0,mh]);
+  const hg=P.room('hangar',N.hangar,-X,X,-D,0,0,HH,{fcol:scaleC(S0.floor,.62),nofl:1,cell:2.8,arm:d.armor||0,lsp:15,lk:1,lr:17,no:{n:1},nolamp:1});hg.gaps.s.push([-mw,mw,0,mh]);
   const ship={x:0,z:-(shl+11)};P.ship=ship;P.hulls.push({sp:ship,h:H.me});P.dyn.push([ship.x,ship.z,me.lw,me.ll]);
   P.rampAt={x:ship.x+me.lw+1.5,z:ship.z+Math.min(me.hl*.5,me.ll*.6)};P.dyn.push([P.rampAt.x,P.rampAt.z,1.35,.6]);
   P.stn('ramp',P.rampAt.x+2.3,P.rampAt.z,0,P.rampAt.x,P.rampAt.z,'Boarding steps','back aboard: the dock screen',{ly:2.6,nolabel:1});
@@ -99,6 +99,10 @@ function drPlan(H){const R=H.R,P0=S.player,d=devOf(R),pub=R.owner!=='player',big
       P.prop('shelf',X-.55,zE-10.5,0,-Math.PI/2,{len:6,h:3.6,fill:.9});P.prop('crates',-(X-3.6),-5.2,0,.4,{n:11});P.prop('container',-(X-2.4),-11.5,0,0,{i:2});}
     for(let i=n;i<8;i++)P.prop('outline',cx-(i%2)*3.4,-5-Math.floor(i/2)*3.4,0,0,{w:2.9,d:2.9});
     P.stackOf=()=>invMass(H.R.stock)/Math.max(1,drStoreCap(H.R));T('cargo','console',cx-6.6,-6.5,0,-Math.PI/2,'Cargo area',!pub&&role!=='guest'?'your hold and the Depot\'s store':'your hold and your vault here',{tab:'storage',label:'Cargo',ly:2.5,hc:[.75,1,.4],hcs:'#d8ff9a'})}
+  // the bay's working clutter along its walls and its shell (the kit's hangar pass), clear of the cargo area, the freight by
+  // the mouth, the stored ships, the racks and where you step off your ship
+  {const zE=-5-Math.ceil((2+2*(d.store||0))/2)*3.4-1.2,keep=[{s:1,z0:zE-15,z1:0,tall:0},{s:-1,z0:-16,z1:0},{s:1,z0:ship.z-4,z1:ship.z+shl*.5+7}];st.forEach((x,i)=>{const zc=i<2?-(sl+8):-(3*sl+14);keep.push({s:i===1?-1:1,z0:zc-sl-1,z1:zc+sl+1,tall:1})});
+    if(hgL)keep.push({s:0,z0:-D,z1:-D+rackD+1,tall:1});P.hgc={X,D,HH,mw,mh,S:S0,keep,back:Math.max(12,rackD+2)};iwHangar(P,P.hgc)}
   // ---- behind the hangar: the service passage, the tavern, the workshop
   P.room('spine',N.spine,-W0,W0+3,zs0,zs1,0,3.4,{arm:d.armor||0});P.door('hangar','spine',0,3,{top:3});
   const tav=P.room('tavern',N.tavern,-W0,-2,pst?deep:tz0,q,0,Math.min(4.4,IW.gh*S0.hK),{arm:d.armor||0,banner:pst});P.door('spine','tavern',-10,2.4);
@@ -180,13 +184,13 @@ function drPlan(H){const R=H.R,P0=S.player,d=devOf(R),pub=R.owner!=='player',big
     else P.shutter('conc','n',0,5,pub?'Closed':'Shipyard · berth open')}
   // ---- what the room builder can't say in rooms: the hangar's back wall round the command centre, the centre's shell, the
   // mouth's curtain, the deck markings, the stair landings
-  P.extra=(g,gl,glow,fires,K)=>{const{bx,sheet,lamp,v}=K,ST=S0.metal,WM=S0.lightC,CY=[.72,.93,1],wc=S0.wall;
+  P.extra=(g,gl,glow,fires,K)=>{try{iwHangarShell(g,gl,glow,K,P.hgc)}catch(e){lrErr(e)}const{bx,sheet,lamp,v}=K,ST=S0.metal,WM=S0.lightC,CY=[.72,.93,1],wc=S0.wall;
     const bw=(x0,x1,y0,y1)=>{if(x1-x0>.05&&y1-y0>.05)sheet([x0,y0,-D],[x1-x0,0,0],[0,y1-y0,0],[0,0,-1],0,2.6,wc)};bw(-X,-10.3,0,HH);bw(10.3,X,0,HH);bw(-10.3,-1.5,0,F2-.5);bw(1.5,10.3,0,F2-.5);bw(-1.5,1.5,3,F2-.5);bw(-10.3,10.3,F2+5.1,HH);
     bx(0,F2-.29,-D+5.15,20.8,.5,10.4,v(ST));bx(0,F2+4.89,-D+5.15,20.8,.5,10.4,v(ST));for(const s of[-1,1]){bx(s*10.22,F2+2.3,-D+5.15,.3,5.1,10.4,v(ST));bx(s*9,F2/2-.25,-D+9.6,.4,F2-.5,.4,S0.trim);bx(s*9.75,F2+2.35,-D+10.22,.6,2.9,.3,v(ST))}
     bx(0,F2+.2,-D+10.22,20.6,1.4,.3,v(ST));bx(0,F2+4.45,-D+10.22,20.6,1.3,.3,v(ST));bx(0,F2-.62,-D+10.2,12,.16,.06,S0.acc,.8);
     for(let z=-4;z>-D+rackD+8;z-=4){for(const s of[-1,1])bx(s*(mw-3.2),.012,z,.3,.02,2.1,CY,.92);bx(0,.012,z,.16,.02,1.6,WM,.8)}bx(0,.012,-2.3,2*mw,.02,.32,HZ,.55);
-    for(const s of[-1,1]){bx(s*(mw+.9),mh/2,-.5,1.8,mh,1,ST);bx(s*(mw+.05),mh/2,-.5,.12,mh,.5,CY,.85);glow.push([s*(mw-1),4,-3,CY,.3,8])}bx(0,mh+.9,-.5,2*mw+3.6,1.8,1,ST);bx(0,mh+.9,-1.02,mw*1.2,.5,.06,S0.acc,.85);
-    {const n=Math.max(2,Math.round(D/15)),m=Math.max(2,Math.round(X/11));for(let i=0;i<n;i++)for(let j=0;j<m;j++){const x=-X+2*X*(j+.5)/m,z=-D*(i+.5)/n;if(Math.abs(x)<10.5&&z<-D+10.5)continue;bx(x,HH-2,z,.07,4,.07,[.05,.05,.06]);lamp(x,HH-4,z,1,19)}
+    for(const s of[-1,1]){bx(s*(mw+.9),mh/2,-.5,1.8,mh,1,ST);}bx(0,mh+.9,-.5,2*mw+3.6,1.8,1,ST);bx(0,mh+.9,-1.02,mw*1.2,.5,.06,S0.acc,.85);
+    {const n=Math.max(2,Math.round(D/15)),m=Math.max(2,Math.round(X/11));for(let i=0;i<n;i++)for(let j=0;j<m;j++){const x=-X+2*X*(j+.5)/m,z=-D*(i+.5)/n;if(Math.abs(x)<10.5&&z<-D+10.5)continue}
       for(const s of[-1,1])for(let i=0;i<n;i++)lamp(s*(X-1.2),7.5,-D*(i+.5)/n,.8,11)}
     if(pst)for(const s of[-1,1])bx(s*(shw+3.2),.012,-D*.45,.16,.02,Math.min(30,D*.5),S0.acc,.7);
     bx(W0+3.3,F-.15,q-13.4,5.8,.3,2.4,v(ST));bx(W0+4.8,F2-.15,q-.6,2.8,.3,1.2,v(ST));bx(W0+3.2,F2/2+.5,q-6.7,.2,F2+1,11,v(S0.trim));
