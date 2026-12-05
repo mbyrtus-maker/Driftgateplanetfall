@@ -51,7 +51,7 @@ function iwPlan(S0,seed){const b=LRM.body,P={S:S0,seed:seed||7,zones:[],sol:[],r
   P.shutter=(a,side,c,w,txt)=>{P.shut.push({R:P.rooms[a],side,c,w:w||3,txt})};
   // a stair: a ramp along z from the foot (zf, y0) to the top (zt, y1) in the strip x0..x1
   P.stair=(room,x0,x1,zf,zt,y0,y1,lock)=>{const lo=Math.min(zf,zt)-.7,hi=Math.max(zf,zt)+.7;P.zone(room,x0+.3,x1-.3,lo,hi,0,lock,z=>y0+(y1-y0)*clamp((z-zf)/(zt-zf),0,1));P.stairs.push({x0,x1,zf,zt,y0,y1})};
-  P.prop=(k,x,z,y,yaw,a)=>{P.props.push({k,x,z,y:y||0,yaw:yaw||0,a:a||{}});const s=IW_SOL[k];if(s){const sw=Math.abs(Math.sin(yaw||0))>.7,m=a&&a.len?a.len/2:0;let hw=m||s[0],hd=s[1];if(a&&a.sw){hw=a.sw;hd=a.sd}P.so(x,z,sw?hd:hw,sw?hw:hd,y||0)}};
+  P.prop=(k,x,z,y,yaw,a)=>{P.props.push({k,x,z,y:y||0,yaw:yaw||0,a:a||{}});if(k==='bar'){const sw=Math.abs(Math.sin(yaw||0))>.7,L=(a&&a.len||4)/2;P.so(x-Math.sin(yaw||0)*1.3,z-Math.cos(yaw||0)*1.3,sw?.3:L,sw?L:.3,y||0)}const s=IW_SOL[k];if(s){const sw=Math.abs(Math.sin(yaw||0))>.7,m=a&&a.len?a.len/2:0;let hw=m||s[0],hd=s[1];if(a&&a.sw){hw=a.sw;hd=a.sd}P.so(x,z,sw?hd:hw,sw?hw:hd,y||0)}};
   // a station: where you stand (x, z, y) and what you face (ax, az)
   P.stn=(id,x,z,y,ax,az,name,sub,o)=>{const f=lrFloorAt(P,x,z,y||0),s=Object.assign({id,x,z,y:y||0,a:[ax,az],name,sub,perm:'all',room:f?f.room:''},o||{});P.st.push(s);return s};
   P.kiosk=(x,z,y,yaw)=>{const n=P.kiosks.length+1;P.kiosks.push([x,z,y||0,yaw||0,n]);P.so(x,z,.4,.35,y||0);P.stn('kiosk'+n,x+Math.sin(yaw||0)*.95,z+Math.cos(yaw||0)*.95,y||0,x,z,'Kiosk','every screen you may use here, from where you stand',{kiosk:1})};
@@ -60,7 +60,7 @@ function iwPlan(S0,seed){const b=LRM.body,P={S:S0,seed:seed||7,zones:[],sol:[],r
   P.person=(o)=>P.npc.push(Object.assign({ph:P.npc.length*1.37,sp:1.1},o));
   return P}
 // what a prop takes up on the floor: [half-width, half-depth] before its turn
-const IW_SOL={chg:[.5,.45],genset:[1.05,.6],cyls:[.8,.35],toolcart:[.65,.4],lockers:[1.45,.3],rollstairs:[.6,1.5],scissor:[1.05,.65],reel:[.5,.75],rover:[.65,.95],barrels:[.7,.7],platform:[2.05,1.55],worklight:[.2,.2],container:[1.25,3.05],loader:[.95,1.6],holobase:[1.2,1.2],workbench:[1.6,.5],bench:[1,.3],facade:[6,5],flag:[.15,.15],depboard:[2.6,.15],machine:[1.3,1],forge:[1.6,1.4],console:[.9,.45],table:[.75,.75],bar:[2,.45],bed:[1.1,.85],desk:[1.1,.55],bunk:[1.05,.55],planter:[.8,.8],stall:[1.5,.9],shelf:[1.6,.35],shrine:[1,1],
+const IW_SOL={kegs:[.75,.45],drinkcrates:[.7,.4],booth:[1.1,.75],toolrack:[1,.2],cabinet:[.6,.3],servers:[.75,.4],infopost:[.35,.35],chg:[.5,.45],genset:[1.05,.6],cyls:[.8,.35],toolcart:[.65,.4],lockers:[1.45,.3],rollstairs:[.6,1.5],scissor:[1.05,.65],reel:[.5,.75],rover:[.65,.95],barrels:[.7,.7],platform:[2.05,1.55],worklight:[.2,.2],container:[1.25,3.05],loader:[.95,1.6],holobase:[1.2,1.2],workbench:[1.6,.5],bench:[1,.3],facade:[6,5],flag:[.15,.15],depboard:[2.6,.15],machine:[1.3,1],forge:[1.6,1.4],console:[.9,.45],table:[.75,.75],bar:[2,.45],bed:[1.1,.85],desk:[1.1,.55],bunk:[1.05,.55],planter:[.8,.8],stall:[1.5,.9],shelf:[1.6,.35],shrine:[1,1],
   locker:[.5,.3],sofa:[1.2,.5],maptable:[1,1],gunseat:[.8,.9],prefab:[3,2.2],lamppost:[.2,.2],tree:[.5,.5],fount:[1.6,1.6],crates:[1.1,1.1],board:[0,0],rack:[0,0],tram:[1.5,5]};
 function iwClear(R,sd,a,m){for(const q of R.gaps[sd])if(a>q[0]-(m||.7)&&a<q[1]+(m||.7))return false;return true}
 // ---- the mesh of a plan
@@ -90,6 +90,7 @@ function iwBuild(P){const g=new GB(),gl=new GB(),S0=P.S,rn=cvBrRng(9000+(P.seed|
   const dress=R=>{const w=R.x1-R.x0,d=R.z1-R.z0,y0=R.y,y1=R.y+R.h,big=w*d>420,arm=R.arm||0;
     if(!R.sky&&!R.nolamp){const sp=R.lsp||(big?11:6),nx=Math.max(1,Math.round(w/sp)),nz=Math.max(1,Math.round(d/sp));for(let i=0;i<nx;i++)for(let j=0;j<nz;j++)lamp(R.x0+w*(i+.5)/nx,y1-.04,R.z0+d*(j+.5)/nz,R.lk||.85,R.lr||Math.max(4.5,Math.min(sp*1.05,R.h*1.5+2)),R)}
     if(R.bare||R.sky)return;
+    if(R.use)try{iwRoomTop(R,{bx,g,gl,glow,S0,rn,v})}catch(e){lrErr(e)}
     for(const sd of'nsew'){if(R.no[sd])continue;const hz=sd==='n'||sd==='s',a0=hz?R.x0:R.z0,a1=hz?R.x1:R.z1,L=a1-a0;
       const along=(sp,fn)=>{const n=Math.max(1,Math.round(L/sp));for(let i=0;i<n;i++){const a=a0+L*(i+.5)/n;if(iwClear(R,sd,a))fn(a,i)}};
       const wb=(a,dd,y,ww,hh,th,col,em)=>{const p=at(R,sd,a,dd);if(hz)bx(p[0],y,p[1],ww,hh,th,col,em);else bx(p[0],y,p[1],th,hh,ww,col,em)};
@@ -137,6 +138,7 @@ function iwBuild(P){const g=new GB(),gl=new GB(),S0=P.S,rn=cvBrRng(9000+(P.seed|
       for(const o of[-1,1]){const R2=o<0?(D.ax==='s'||D.ax==='e'?D.A:D.B):(D.ax==='s'||D.ax==='e'?D.B:D.A),lab=R2===D.A?D.la:D.lb;if(!lab||R2.sky&&!lab)continue;if(by+.4>R2.y+R2.h&&!R2.sky)continue;const off=o*(t/2+.07);
         if(hz){bx(D.c,by,D.z+off,bw,.56,.07,BLK);bx(D.c,by,D.z+off+o*.04,bw-.12,.44,.02,scaleC(gc,.22),.9);bx(D.c,by+.3,D.z+off,bw,.04,.09,gc,1);bx(D.c,by-.3,D.z+off,bw,.04,.09,gc,1)}
         else{bx(D.x+off,by,D.c,.07,.56,bw,BLK);bx(D.x+off+o*.04,by,D.c,.02,.44,bw-.12,scaleC(gc,.22),.9);bx(D.x+off,by+.3,D.c,.09,.04,bw,gc,1);bx(D.x+off,by-.3,D.c,.09,.04,bw,gc,1)}}}
+    {const n=Math.max(2,Math.round(D.w/.5));for(let i=0;i<n;i++){if(i&1)continue;const a=D.c-D.w/2+D.w*(i+.5)/n;for(const o of[-1,1]){if(hz)bx(a,D.y+.013,D.z+o*(t/2+.22),D.w/n,.02,.3,[.95,.72,.1],.3);else bx(D.x+o*(t/2+.22),D.y+.013,a,.3,.02,D.w/n,[.95,.72,.1],.3)}}}
     if(D.lock){const c=[1,.3,.2];if(hz){bx(D.c+D.w/2+.12,D.y+1.5,D.z+t/2+.01,.1,.16,.03,c,1);bx(D.c+D.w/2+.12,D.y+1.5,D.z-t/2-.01,.1,.16,.03,c,1)}else{bx(D.x+t/2+.01,D.y+1.5,D.c+D.w/2+.12,.03,.16,.1,c,1);bx(D.x-t/2-.01,D.y+1.5,D.c+D.w/2+.12,.03,.16,.1,c,1)}}}
   for(const Sh of P.shut){const R=Sh.R,p=at(R,Sh.side,Sh.c,.08),hz=Sh.side==='n'||Sh.side==='s';if(hz){bx(p[0],R.y+1.45,p[1],Sh.w,2.9,.12,v(MT,.04));for(let i=0;i<7;i++)bx(p[0],R.y+.3+i*.4,p[1],Sh.w,.05,.16,DK);bx(p[0],R.y+3,p[1],Sh.w+.4,.2,.2,[.95,.64,.1],.2)}
     else{bx(p[0],R.y+1.45,p[1],.12,2.9,Sh.w,v(MT,.04));for(let i=0;i<7;i++)bx(p[0],R.y+.3+i*.4,p[1],.16,.05,Sh.w,DK);bx(p[0],R.y+3,p[1],.2,.2,Sh.w+.4,[.95,.64,.1],.2)}}
@@ -211,6 +213,45 @@ function iwHangarShell(g,gl,glow,K,c){const{bx,v,rn}=K,S0=c.S,{X,D,HH,mw,mh}=c,k
       for(const[a,b]of segs){const zc=(a+b)/2,len=a-b,x=s*(X-1.05);bx(x,my,zc,1.8,.12,len,v(MT,.04));bx(s*(X-1.95),my+.08,zc,.1,.06,len,HZ,.25);bx(s*(X-1.95),my+1.05,zc,.05,.05,len,HZ);bx(s*(X-1.95),my+.58,zc,.03,.03,len,MT);for(let z=a;z>=b;z-=2)bx(s*(X-1.95),my+.55,z,.05,1,.05,HZ);
         for(let z=a-1;z>=b;z-=4){g.set(s*(X-.9),my-.75,z,qAxis(0,0,1,s*.75,q0())).box(.08,2,.08,DK);g.T=null}bx(x,my-.08,zc,.06,.04,len,strip,.6);
         for(const o of[-.25,.25])bx(s*(X-2.1),my/2+.5,b+.6+o,.05,my+1,.05,MT);for(let y=.4;y<my;y+=.36)bx(s*(X-2.1),y,b+.6,.04,.04,.5,MT)}}}}
+// ---- (5 Dec 2026, batch 7: "push that style onto all the walk-around screens") every room with a use keeps that use's kit along
+// its walls. iwFit runs when a plan is finished: for each such room it walks the walls and stands small clusters wherever
+// nothing is in the way: clear of doors and windows, of everything already placed, of where you stand at a station and what
+// you face there, of screens, people and stairs. Every prop it stands is solid and hugs its wall, so the floor stays open.
+const IW_USE={tavern:['kegs','drinkcrates','booth','vend','barrels','booth','cabinet'],shop:['toolrack','toolcart','cyls','genset','chg','lockers','toolrack','barrels','worklight'],office:['cabinet','planter','servers','cabinet'],bed:['cabinet','locker','planter'],
+  cc:['servers','cabinet','servers','chg'],conc:['bench','planter','infopost','vend','bench','chg'],market:['drinkcrates','barrels','kegs','shelf','vend','cabinet'],store:['barrels','toolcart','cyls','lockers','genset','reel'],crew:['lockers','cabinet'],
+  hall:['bench','vend','infopost','planter','chg','bench'],defence:['servers','lockers','cyls','cabinet'],yard:['toolcart','servers','chg','toolrack'],admin:['cabinet','servers','planter','bench','cabinet'],exch:['servers','infopost','bench','planter','servers'],lobby:['planter','bench','vend']};
+const IW_GAP={conc:5.5,hall:4.5,exch:4,lobby:3,office:3,bed:3.2,admin:3};
+function iwFit(P,uses){for(const id in uses){const R=P.rooms[id];if(!R)continue;R.use=uses[id];const L=IW_USE[R.use];if(!L||R.sky)continue;const gap=IW_GAP[R.use]||2.2;let n=prHash('fit'+P.seed+id)%L.length;
+    const st=P.st.filter(s=>Math.abs(s.y-R.y)<1),sc=P.screens.map(q=>({x:(q.a[0]+q.b[0])/2,z:(q.a[2]+q.b[2])/2,y:q.c[1],r:Math.hypot(q.a[0]-q.b[0],q.a[2]-q.b[2])/2})).filter(q=>Math.abs(q.y-R.y)<3),D=P.doors.filter(d=>d.A===R||d.B===R);
+    const ok=(x,z,hw,hd)=>{const dr=(px,pz,m)=>Math.abs(px-x)<hw+m&&Math.abs(pz-z)<hd+m;
+      for(const q of P.sol)if(Math.abs(q[4]-R.y)<.6&&Math.abs(q[0]-x)<q[2]+hw+.35&&Math.abs(q[1]-z)<q[3]+hd+.35)return false;
+      for(const s of st)if(dr(s.x,s.z,1.25)||dr(s.a[0],s.a[1],.9))return false;for(const d of D)if(dr(d.x,d.z,1.5+d.w/2))return false;for(const q of sc)if(dr(q.x,q.z,q.r+.3))return false;
+      for(const q of P.npc){const px=q.path?q.path[0][0]:q.x,pz=q.path?q.path[0][1]:q.z;if(Math.abs((q.y||0)-R.y)<1&&dr(px,pz,.8))return false}
+      for(const q of P.props)if(Math.abs(q.y-R.y)<1&&dr(q.x,q.z,(q.a.w?q.a.w/2:q.a.len?q.a.len/2:.7)+.3))return false;
+      for(const q of P.stairs)if(x+hw>q.x0-.5&&x-hw<q.x1+.5&&z+hd>Math.min(q.zf,q.zt)-.5&&z-hd<Math.max(q.zf,q.zt)+.5)return false;return true};
+    for(const sd of'nwse'){if(R.no[sd])continue;const hz=sd==='n'||sd==='s',a0=(hz?R.x0:R.z0)+1,a1=(hz?R.x1:R.z1)-1,yaw=sd==='n'?0:sd==='s'?Math.PI:sd==='w'?Math.PI/2:-Math.PI/2;let a=a0,run=0;
+      while(a<a1){const k=L[n%L.length],F=IW_SOL[k]||[.6,.4],hw=F[0],hd=F[1],c=a+hw;if(c+hw>a1)break;
+        if(!R.gaps[sd].some(q=>c+hw>q[0]-1.1&&c-hw<q[1]+1.1)){const dd=hd+.1,x=hz?c:(sd==='w'?R.x0+dd:R.x1-dd),z=hz?(sd==='n'?R.z0+dd:R.z1-dd):c;
+          if(ok(x,z,hz?hw:hd,hz?hd:hw)){P.prop(k,x,z,R.y,yaw,{fit:1});n++;run++;a=c+hw+(run%3?.3:gap);continue}}
+        a+=.9;run=0}}}}
+// the head of a room with a use: slim trusses with recessed light panels between them, a duct and a cable tray along a wall,
+// short drops of cable, upright lines of light on the walls, and in the tallest halls a railed gallery along each long wall
+function iwRoomTop(R,K){const{bx,g,gl,glow,S0,rn,v}=K,u=R.use,w=R.x1-R.x0,d=R.z1-R.z0,y1=R.y+R.h,BK=[.05,.05,.06],k=S0.key,soft=u==='office'||u==='bed'||u==='lobby'||u==='admin',HZ=[.95,.72,.1],
+    tc=k==='halcyon'?[.8,.84,.86]:k==='ostrova'?S0.trim:BK,strip=k==='varkesh'?[1,.5,.2]:k==='ostrova'?[.7,.5,1]:k==='halcyon'?[.5,1,.95]:k==='unbound'?[1,.7,.35]:mixC(S0.acc,[.6,.9,1],.5);if(R.h<3.3)return;
+  const sp=soft?5:3.6,nx=Math.max(1,Math.round(w/sp)),nz=Math.max(1,Math.round(d/sp)),ty=y1-.26;
+  if(!soft||R.h>=3.8){for(let i=1;i<nx;i++)bx(R.x0+w*i/nx,ty,(R.z0+R.z1)/2,.08,.16,d-.3,tc);for(let j=1;j<nz;j++)bx((R.x0+R.x1)/2,ty,R.z0+d*j/nz,w-.3,.16,.08,tc)}
+  if(!soft&&k!=='ostrova'){const lx=w>=d,L=(lx?w:d)-1.2,r=R.h>=5?.3:.2,py=y1-.5-r,pz=lx?R.z1-.6-r:R.x1-.6-r,gaps=R.gaps[lx?'s':'e'];if(!gaps.some(q=>q[3]>py-r-.1)){if(lx)bx((R.x0+R.x1)/2,py,pz,L,r*2,r*2,v(S0.metal,.04));else bx(pz,py,(R.z0+R.z1)/2,r*2,r*2,L,v(S0.metal,.04));
+      for(let a=1;a<L;a+=2.4){if(lx)bx(R.x0+.6+a,py,pz,.12,r*2+.1,r*2+.1,BK);else bx(pz,py,R.z0+.6+a,r*2+.1,r*2+.1,.12,BK)}}
+    if(u==='cc'||u==='shop'||u==='defence'||u==='yard'||u==='store'){const tz=lx?R.z0+.5:R.x0+.5,g2=R.gaps[lx?'n':'w'];if(!g2.some(q=>q[3]>y1-1)){if(lx)bx((R.x0+R.x1)/2,y1-.72,tz,L,.05,.4,BK);else bx(tz,y1-.72,(R.z0+R.z1)/2,.4,.05,L,BK);
+        for(let a=.8;a<L;a+=1.1){const c=[[.75,.2,.15],[.2,.4,.7],[.8,.65,.2]][Math.floor(rn()*3)],dl=.2+rn()*.5;if(lx)bx(R.x0+.6+a,y1-.72-dl/2,tz+.1,.03,dl,.03,c);else bx(tz+.1,y1-.72-dl/2,R.z0+.6+a,.03,dl,.03,c)}}}}
+  if(!soft&&R.h>=4)for(let i=0;i<Math.min(8,Math.round(w*d/40));i++){const x=R.x0+1.5+rn()*(w-3),z=R.z0+1.5+rn()*(d-3),dl=.3+rn()*(R.h>5?1.2:.5);bx(x,y1-dl/2,z,.03,dl,.03,BK);if(i%2===0)bx(x,y1-dl-.06,z,.1,.1,.1,strip,1)}
+  // upright lines of light on the walls
+  for(const sd of'nsew'){if(R.no[sd])continue;const hz=sd==='n'||sd==='s',a0=hz?R.x0:R.z0,a1=hz?R.x1:R.z1,L=a1-a0,n=Math.max(1,Math.round(L/(soft?6:4.2)));for(let i=0;i<n;i++){const a=a0+L*(i+.5)/n+1.05;if(a>a1-.4||!iwClear(R,sd,a,.5))continue;const y0=R.y+S0.dado+.25,hh=R.h-S0.dado-.9;if(hh<1)continue;
+      const f=sd==='n'?R.z0+.05:sd==='s'?R.z1-.05:sd==='w'?R.x0+.05:R.x1-.05;if(hz)bx(a,y0+hh/2,f,.07,hh,.05,strip,.9);else bx(f,y0+hh/2,a,.05,hh,.07,strip,.9)}}
+  // a railed gallery along each long wall of the tallest halls
+  if((u==='conc'||u==='exch')&&R.h>=7&&w*d>420){const my=R.y+4.5,lx=w>=d;for(const s of[0,1]){const sd=lx?(s?'s':'n'):(s?'e':'w');if(R.gaps[sd].some(q=>q[3]>my-.4))continue;const f=lx?(s?R.z1-.9:R.z0+.9):(s?R.x1-.9:R.x0+.9),e=lx?(s?R.z1-1.75:R.z0+1.75):(s?R.x1-1.75:R.x0+1.75),a0=(lx?R.x0:R.z0)+1.5,a1=(lx?R.x1:R.z1)-1.5,m=(a0+a1)/2,L=a1-a0;
+      const B2=(c,y,th,hh,col,em)=>{if(lx)bx(m,y,c,L,hh,th,col,em);else bx(c,y,m,th,hh,L,col,em)};B2(f,my,1.7,.12,v(S0.metal,.04));B2(e,my+.07,.1,.06,HZ,.25);B2(e,my+1.05,.05,.05,k==='halcyon'||k==='ostrova'?S0.trim:HZ);B2(e,my+.55,.03,.9,[.4,.6,.7],.12);B2(f,my-.09,.06,.04,strip,.7);
+      for(let a=a0;a<=a1;a+=2.5){if(lx){bx(a,my+.55,e,.05,1,.05,tc);g.set(a,my-.7,f+(s?.5:-.5),qAxis(1,0,0,(s?-1:1)*.75,q0())).box(.07,1.9,.07,BK)}else{bx(e,my+.55,a,.05,1,.05,tc);g.set(f+(s?.5:-.5),my-.7,a,qAxis(0,0,1,(s?1:-1)*.75,q0())).box(.07,1.9,.07,BK)}g.T=null}}}}
 // ---- props, in the plan's style
 function iwProps(g,gl,P,glow,fires,rn,v){const S0=P.S,ACC=S0.acc,MT=S0.metal,DK=S0.dark,WD=S0.wood,BLK=[.05,.055,.065],HZ=[.95,.64,.1],CR=[[.42,.33,.2],[.24,.33,.3],[.36,.36,.38],[.45,.24,.16],[.2,.27,.4]];
   for(const p of P.props){const q=cvRy(p.yaw),a=p.a,y=p.y,T={x:0,y:0,z:0};
@@ -285,6 +326,14 @@ function iwProps(g,gl,P,glow,fires,rn,v){const S0=P.S,ACC=S0.acc,MT=S0.metal,DK=
     case'platform':{B(0,2.2,0,4,.14,3,v(MT,.04));for(const sx of[-1,1])for(const sz of[-1,1])B(sx*1.9,1.1,sz*1.4,.14,2.2,.14,MT);for(const sx of[-1,1])f(sx*1.9,1.1,0,qAxis(1,0,0,.95,q0())).box(.06,3.4,.06,DK);B(0,2.3,1.5,4,.08,.1,HZ,.2);for(let i=0;i<5;i++)B(-2+i*1,2.29,1.52,.5,.1,.04,BLK);
       for(const sx of[-1,1]){B(sx*2,2.8,0,.05,1.1,.05,HZ);B(sx*2,3.3,0,.05,.05,3,HZ);B(sx*2,2.8,-1.45,.05,1.1,.05,HZ)}B(0,3.3,-1.48,4,.05,.05,HZ);crate(-1.1,2.27,-.5,1.1,1.05,1.1,CR[0]);crate(.2,2.27,-.6,1.1,1.05,1.1,CR[4]);crate(-.5,3.32,-.55,1.1,1.05,1.1,CR[1]);crate(1.3,2.27,.3,.9,.8,.9,CR[3]);
       for(const sx of[-.25,.25])B(1.55+sx,1.2,1.62,.05,2.4,.05,MT);for(let i=0;i<7;i++)B(1.55,.3+i*.32,1.62,.5,.04,.04,MT);B(-1,.5,.2,1.2,1,1,v(CR[2],.1));GL(0,1.4,.5,S0.lightC,.25,3);break}
+    // ---- (5 Dec 2026, batch 7) what each kind of room keeps along its walls
+    case'kegs':{const qz=qAxis(0,0,1,Math.PI/2,q0());for(const[lx,ly]of[[-.38,.36],[.38,.36],[0,1.02]]){f(lx,ly,0,qz).cyl(.36,.36,.8,10,v(S0.scrap?[.4,.3,.2]:[.5,.52,.56],.06));for(const o of[-.3,.3])f(lx+0,ly,0,qz).cyl(.375,.375,.06,10,DK);B(lx,ly,.41,.12,.12,.03,ACC,.6)}B(0,.03,0,1.6,.06,.9,WD);break}
+    case'drinkcrates':{const C=[[.2,.45,.3],[.55,.3,.2],[.25,.35,.55]];for(let i=0;i<5;i++){const lx=(i%2)*.7-.35,ly=Math.floor(i/2)*.42;if(i===4){B(0,.84+.2,0,.62,.4,.5,v(C[2],.08));for(let k=0;k<6;k++)B(-.2+(k%3)*.2,1.3,-.1+Math.floor(k/3)*.2,.07,.16,.07,[.3,.7,.4],.3);break}B(lx,ly+.2,0,.64,.4,.5,v(C[i%3],.08));B(lx,ly+.2,.26,.4,.12,.01,[.9,.88,.8])}break}
+    case'booth':{const c=scaleC(ACC,.5);B(0,.24,-.5,2.1,.48,.5,c);B(0,.75,-.7,2.1,.7,.12,scaleC(ACC,.42));B(0,.72,.1,1.5,.06,.7,WD);B(0,.36,.1,.12,.72,.12,MT);for(const sx of[-1,1])B(sx*1.06,.5,-.3,.06,1,.9,S0.trim);B(.3,.8,.1,.1,.12,.1,[.7,.6,.3]);B(0,1.14,-.74,2,.04,.04,ACC,.9);break}
+    case'toolrack':{B(0,1.5,-.12,1.9,1.5,.06,DK);B(0,2.27,-.1,1.96,.05,.1,ACC,.8);for(let i=0;i<7;i++)B(-.78+i*.26,1.9-((i*3)%4)*.12,-.06,.07,.4+((i*5)%3)*.14,.05,i%3?MT:[.75,.25,.15]);for(let i=0;i<4;i++)B(-.6+i*.4,1.12,-.06,.26,.1,.07,i%2?HZ:MT);B(0,.45,0,1.9,.9,.36,v(MT,.05));B(0,.92,0,1.96,.05,.4,DK);for(let i=0;i<3;i++)B(-.6+i*.6,.5,.19,.5,.2,.01,BLK);break}
+    case'cabinet':{B(0,.8,0,1.2,1.6,.56,v(S0.rich>.4||S0.curves?mixC(S0.wall,[.8,.8,.82],.3):MT,.04));for(let i=0;i<4;i++){B(0,.24+i*.38,.285,1.1,.02,.01,DK);B(0,.38+i*.38,.29,.3,.04,.02,ACC,.5)}B(0,1.63,0,1.26,.05,.6,DK);B(-.3,1.76,0,.3,.2,.24,v(CR[0],.1));break}
+    case'servers':{for(const sx of[-.4,.4]){B(sx,1.05,0,.74,2.1,.76,v([.13,.14,.17],.04));B(sx,1.05,.385,.6,1.9,.01,BLK);for(let i=0;i<12;i++)B(sx-.2+(i%4)*.13,.4+Math.floor(i/4)*.55,.39,.05,.05,.01,[[.3,1,.5],[1,.6,.2],[.4,.7,1]][(i+(sx>0?1:0))%3],1);B(sx,2.13,0,.76,.05,.78,ACC,.7)}GL(0,1.2,.9,[.3,.8,.6],.14,2);break}
+    case'infopost':{f(0,.9,0).cyl(.16,.22,1.8,8,v(MT,.04));f(0,.05,0).cyl(.34,.34,.1,10,DK);f(0,1.84,0).cyl(.3,.3,.05,10,ACC,1);gl.set(p.x,y+2.5,p.z,q).box(.9,1.1,.02,scaleC(mixC(ACC,[.5,.9,1],.5),2.2),1);gl.T=null;B(0,3.06,0,.9,.03,.03,ACC,1);B(0,1.94,0,.9,.03,.03,ACC,1);GL(0,2.4,.6,ACC,.2,2.4);break}
     case'bay':{const w=a.w||3,d=a.d||4,c=a.c||ACC;for(const s of[-1,1]){B(s*w/2,.012,0,.06,.02,d,c,.6);B(0,.012,s*d/2,w,.02,.06,c,.6)}for(const sx of[-1,1])for(const sz of[-1,1]){B(sx*(w/2-.3),.014,sz*(d/2-.05),.6,.02,.16,HZ,.5);B(sx*(w/2-.05),.014,sz*(d/2-.3),.16,.02,.6,HZ,.5)}break}
     case'pillar':{f(0,(a.h||6)/2,0).cyl(a.r||.5,a.r||.5,a.h||6,S0.arches||S0.curves?12:4,S0.arches?v(S0.wall,.04):S0.curves?[.9,.91,.93]:v(MT));f(0,.2,0).cyl((a.r||.5)+.2,(a.r||.5)+.2,.4,8,S0.trim);f(0,(a.h||6)-.2,0).cyl((a.r||.5)+.2,(a.r||.5)+.2,.4,8,S0.trim);break}
     case'cradle':{const w=a.w||4,d=a.d||6;for(const s of[-1,1]){B(s*w*.6,.25,0,.5,.5,d*1.2,MT);B(s*w*.6,.7,d*.4,.4,.5,.4,HZ,.2);B(s*w*.6,.7,-d*.4,.4,.5,.4,HZ,.2)}break}

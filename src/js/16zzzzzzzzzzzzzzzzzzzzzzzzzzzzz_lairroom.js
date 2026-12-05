@@ -252,7 +252,13 @@ function lrBuild(Pl,surf){const lv=Pl.lv;Pl.sol=Pl.sol.filter(s=>s[5]!=='c');con
   // (5 Dec 2026, the hangar art pass) the bay's working clutter along the rock, its deck grid and marker lights, risers
   try{const S0=Object.assign({},IW_SETS.company,{key:'lair',acc:[.95,.64,.1],lightC:WM,metal:ST,dark:STD,wall:RK,trim:STD,wood:WD,rich:0}),P2=iwPlan(S0,9100+lv),sh=Pl.ship,c=Pl.cargo,S1=Pl.stair,
       keep=[{s:1,z0:Pl.scrub.z-4,z1:0},{s:-1,z0:S1.top-3,z1:S1.foot+3},{s:0,z0:-D,z1:-D+8},{s:1,z0:sh.z-4,z1:sh.z+sh.hl*.5+7}];if(two)keep.push({s:1,z0:-D,z1:Pl.shop.z+8});
-    const C={X,D,HH,mw,mh,S:S0,keep,back:10,lair:1};iwHangar(P2,C);iwProps(g,gl,P2,glow,fires,rn,v);for(const q of P2.sol)Pl.sol.push([q[0],q[1],q[2],q[3],q[4],'c']);iwHangarShell(g,gl,glow,{bx,v,rn},C)}catch(e){lrErr(e)}
+    const C={X,D,HH,mw,mh,S:S0,keep,back:10,lair:1};iwHangar(P2,C);
+    // (batch 7) the rooms' own kit: racks and a charging pillar in the control room, a cabinet and a planter in the quarters,
+    // lockers in the bunk room; a cable tray and slim trusses over the control room
+    {const zm=(zc0+zc1)/2;P2.prop('cabinet',cw-.42,zc1+1.5,F,-Math.PI/2,{});P2.prop('chg',-cw+.57,zm-.4,F,Math.PI/2,{});P2.prop('servers',-cw+.52,zm-2.4,F,Math.PI/2,{});P2.prop('cabinet',4.6,zb1-1.5,F,-Math.PI/2,{});P2.prop('planter',-4.1,zb0+4.9,F,0,{});
+      if(two){P2.prop('lockers',0,-D-Pl.bunkD+.42,0,0,{});P2.prop('cabinet',-4.6,-D-Pl.bunkD+.42,0,0,{})}
+      const y1=F+Pl.ctlH;bx(-cw+.5,y1-.7,zm,.4,.05,cd-1.4,BLK);for(let z=zc1+1;z<zc0-1;z+=1.1){const dl=.2+rn()*.5;bx(-cw+.6,y1-.7-dl/2,z,.03,dl,.03,[[.75,.2,.15],[.2,.4,.7],[.8,.65,.2]][Math.floor(rn()*3)])}
+      for(let x=-cw+3.5;x<cw-1;x+=3.5)bx(x,y1-.3,zm,.07,.14,cd-.6,BLK);for(const z of[zc1+.3,zc0-.3])for(let i=0;i<5;i++)if(i&1)bx(-2+i*1,F+.013,z,.5,.02,.3,HZ,.3)}iwProps(g,gl,P2,glow,fires,rn,v);for(const q of P2.sol)Pl.sol.push([q[0],q[1],q[2],q[3],q[4],'c']);iwHangarShell(g,gl,glow,{bx,v,rn},C)}catch(e){lrErr(e)}
   lrBake(g.d,glow,surf?.52:.46);const rm=g.upload();rm.glass=gl.upload();rm.fires=fires;rm.field=lrFieldMesh(FLD.mw,FLD.mh,FLD.z);return rm}
 // (5 Dec 2026, user: the bay door shield "doesn't read as a shield") the field across a bay mouth, as the exterior bays show
 // it: a faint pane you see out through, a rim that brightens to the frame, slow bands of shimmer rising through it

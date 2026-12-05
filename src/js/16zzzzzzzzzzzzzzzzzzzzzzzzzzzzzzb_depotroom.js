@@ -195,6 +195,7 @@ function drPlan(H){const R=H.R,P0=S.player,d=devOf(R),pub=R.owner!=='player',big
     if(pst)for(const s of[-1,1])bx(s*(shw+3.2),.012,-D*.45,.16,.02,Math.min(30,D*.5),S0.acc,.7);
     bx(W0+3.3,F-.15,q-13.4,5.8,.3,2.4,v(ST));bx(W0+4.8,F2-.15,q-.6,2.8,.3,1.2,v(ST));bx(W0+3.2,F2/2+.5,q-6.7,.2,F2+1,11,v(S0.trim));
     for(let i=0;i<(d.armor||0);i++)for(const s of[-1,1])bx(s*(X-.5-i*.15),HH*.3+i*3,-D/2,.5,1.2,D-4,v(S0.trim))};
+  try{iwFit(P,{tavern:'tavern',craft:'shop',office:'office',bed:'bed',cc:'cc',conc:'conc',market:'market',store:'store',defence:'defence',crew:'crew',yard:'yard'})}catch(e){lrErr(e)}
   P.field={mw,mh,z:-.9,c:mixC(S0.acc,[.45,.8,1],.6)};
   P.spawn=[P.rampAt.x+3.4,P.rampAt.z+1.6,-.5,0];
   return P}

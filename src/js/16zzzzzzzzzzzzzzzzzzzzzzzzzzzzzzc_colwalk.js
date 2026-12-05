@@ -125,6 +125,7 @@ function cwPlan(H){const c=H.c,P0=S.player,st=c.stage,role=cwRole(c,P0),mine=c.o
     walk('lower',[[-9,3],[9,4],[9,27],[-9,26]],Math.ceil(pop*.5));walk('terE',[[16.5,2],[16.5,28]],3);walk('terW',[[-16.5,28],[-16.5,2]],3);walk('bridge',[[-12,15],[12,15]],2);
     tram(-7,3.2,-Math.PI/2);tE.gaps.w.push([17.2,19.7,F,F+2.7]);tW.gaps.e.push([17.2,19.7,F,F+2.7]);P.kiosk(6,2.4,0,0);P.kiosk(16.5,13,F,-Math.PI/2);P.sign(0,9,15,'The Heights',{t2:`${c.name} · the skyline from the bridge`,big:1,far:80,col:'#f0d28c'});
     P.extra=(g,gl,glow,fires,K)=>{const{bx}=K;for(const s of[-1,1]){bx(s*12,F-.22,18.4,3.4,.4,2.8,S0.metal);bx(s*23.2,F+8,15,6.6,.5,3,S0.metal);bx(s*23.2,F+9,15,6.6,.06,.1,ACC,.8)}};P.spawn=[4,6,0,0]}
+  try{iwFit(P,{hall:'hall',cantina:'tavern',lobby:'lobby',markt:'market',admin:'admin',exch:'exch',cyard:'yard'})}catch(e){lrErr(e)}
   return P}
 // ---- screens
 function cwBoard(c,w,h,H,SF){const C=H.c;c.fillStyle='#060a12';c.fillRect(0,0,w,h);c.textAlign='left';c.fillStyle='#f0d28c';c.font=`700 30px ${SF}`;c.fillText(`${C.name.toUpperCase()} · ARRIVALS AND DEPARTURES`.slice(0,40),14,34);let T=[];try{T=lrTraffic(C.sid).filter(e=>!e.me).slice(0,5)}catch(e){}

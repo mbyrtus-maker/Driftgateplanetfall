@@ -249,6 +249,8 @@ function htBuild(li,ty,oc){const L=HT_LAY[li],Pl=htPlan(li),T=HT_PAL[ty]||HT_PAL
     else{P2('nx',1.2,1.9,1.6,.9,[T.AC,T.GL,scaleC(T.HL,.8),T.PL]);P2('nx',-3.2,F+1.9,1.4,.9,[scaleC(T.HL,.8),T.AC,T.GL,T.AC]);P2('nz',2.6,F+1.9,1.6,.8,[T.PL,T.AC,scaleC(T.HL,.8),T.GL]);P2('nz',-.6,1.9,.8,.9,[T.GL,T.AC,scaleC(T.HL,.8)])}}
   if(L.stair.ax==='x'){bx(1.8,.56,-3.6,2.2,.36,.44,v(T.WD,.02));bx(1.8,.745,-3.6,2.1,.008,.36,DK);bx(1.8,.372,-3.59,2.12,.012,.4,T.GL,.9);bx(1.2,.86,-3.6,.05,.22,.05,T.AC,.5);g.set(2.3,.84,-3.6).torus(.08,.014,12,3,T.HL,.9);glow.push([1.8,.2,-3.4,T.GL,.12,1.4])}
   else{bx(-6.55,.56,.6,.44,.36,2.2,v(T.WD,.02));bx(-6.55,.745,.6,.36,.008,2.1,DK);bx(-6.54,.372,.6,.4,.012,2.12,T.GL,.9);bx(-6.55,.86,.1,.05,.22,.05,T.AC,.5);g.set(-6.55,.84,1.2).torus(.08,.014,12,3,T.HL,.9);glow.push([-6.35,.2,.6,T.GL,.12,1.4])}
+  // (5 Dec 2026, batch 7) the ceiling in the style of the other interiors: slim dark fins with panels of light let in between them
+  try{for(let i=-1;i<=1;i++)bx(i*X*.55,H-.1,0,.07,.16,2*Z-.4,DK);for(const z of[-Z*.5,Z*.5])bx(0,H-.1,z,2*X-.4,.16,.07,DK);for(const sx of[-1,1])for(const sz of[-1,1])bx(sx*X*.28,H-.05,sz*Z*.5+sz*.9,1.5,.04,.5,T.LT||[1,.95,.85],1)}catch(e){htErr(e)}
   htBake(g.d,L,glow);const m=g.upload();m.glass=gl.upload();m.smoke=sm.upload();m.holo=ho.upload();m.sheen=sh.upload();m.fires=fires;return m}
 // ---- unit meshes for the live parts: a flame tongue, a spark, a glow, a ring
 function htUnit(k){const key='ht_'+k;if(MESH[key])return MESH[key];const g=new GB(),Wt=[1,1,1];
