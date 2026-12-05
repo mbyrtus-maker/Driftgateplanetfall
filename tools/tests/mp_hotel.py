@@ -7,6 +7,9 @@ from mpkit import run
 
 async def body(K):
   G,Hh,chk=K.G,K.Hh,K.check
+  # (5 Dec 2026) headless Chromium with a captured cursor eats memory until the page is killed (as mp_lairroom.py notes): the
+  # room is tested without capturing it
+  await G("(()=>{htLock=function(){};return 1})()")
   await K.undock();await K.wait(1500)
   sid=await Hh("(()=>{const c=(S.cols||[]).find(c=>FAC_IDS.includes(c.owner)&&!hostile(S.pilots.clipid1.sworn||'player',c.owner))||(S.cols||[])[0];return c.sid})()")
   cid=await Hh("(()=>(S.cols||[]).find(c=>c.sid===%s).id)()"%json.dumps(sid))

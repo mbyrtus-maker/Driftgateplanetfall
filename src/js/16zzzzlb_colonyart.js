@@ -31,6 +31,11 @@ const CO_WPAL={rock:{w:[[.74,.75,.78],[.62,.64,.69],[.78,.73,.66]],g:[.42,.5,.34
   jungle:{w:[[.8,.8,.75],[.64,.66,.66],[.74,.76,.7]],g:[.27,.4,.25],rf:[.6,.56,.46],gr:.45,dome:.1,fd:[.42,.43,.42]},
   ocean:{w:[[.84,.85,.86],[.66,.7,.74],[.76,.8,.82]],g:[.32,.52,.36],rf:[.5,.6,.68],gr:.3,dome:.15,fd:[.47,.49,.52]},
   gas:{w:[[.74,.76,.8],[.58,.62,.68],[.68,.7,.76]],g:[.4,.55,.5],rf:[.5,.54,.62],gr:.1,dome:.45,fd:[.38,.4,.44]}};
+// the style a colony is built in: its owner's (a pilot's colony keeps the plain build in the company's colour)
+function coFacSty(o){return o==='halcyon'||o==='varkesh'||o==='ostrova'?o:o==='neutral'?'freeport':o==='pirate'?'unbound':''}
+const CO_FPAL={halcyon:{to:[.95,.97,.98],k:.82,rf:[.55,.8,.82]},varkesh:{to:[.3,.25,.23],k:.88,rf:[.3,.22,.18],fd:.7},ostrova:{to:[.24,.22,.32],k:.88,rf:[.62,.48,.24],fd:.75},unbound:{to:[.45,.3,.2],k:.85,rf:[.4,.25,.16],fd:.8}};
+function coFacPal(P,FS){if(!FS)return P;const o=Object.assign({},P);if(FS==='freeport'){const T=[[.74,.5,.36],[.42,.56,.62],[.76,.7,.44]];o.w=P.w.map((c,i)=>mixC(c,T[i%3],.78));return o}
+  const F=CO_FPAL[FS];if(!F)return P;o.w=P.w.map(c=>mixC(c,F.to,F.k));o.rf=F.rf;if(F.fd)o.fd=scaleC(P.fd,F.fd);return o}
 function coRnd(id,i,k){let h=Math.imul(id*2654435761^i*40503^k*2246822519,1597334677)>>>0;h^=h>>>15;h=Math.imul(h,2246822519)>>>0;h^=h>>>13;return(h>>>0)/4294967296}
 function coSea(sid){return PLANETS[sid].type==='ocean'}
 // the ground as the terrain mesh draws it: two flat triangles a cell (the diagonal runs from +x to +z)
@@ -79,7 +84,7 @@ function coZone(K,x,z){const d=hyp(x-K.x,z-K.z),t=d/K.R,dp=hyp(x-K.pad.x,z-K.pad
       zn=k==='ind'?(t>.38?'ind':'res'):k==='agri'?(K.agri?(t>.5?'agri':'res'):s===3&&t>.38?'ind':'res'):'res'}}
   return{zn,t,d,dp,hb}}
 // the layout: lots on a jittered grid; a lot is built when its rank is under the density of its district
-function coLay(c){const key=c.id+':'+c.stage+':'+c.x+':'+c.z+':'+(c.domes||0);const L0=CO_L[c.id];if(L0&&L0.key===key)return L0;const WILD=(typeof prSites==='function'?prSites(c.sid):[]);if(L0&&L0.mesh){try{G.deleteBuffer(L0.mesh.buf)}catch(e){}}
+function coLay(c){const key=c.id+':'+c.stage+':'+c.x+':'+c.z+':'+(c.domes||0)+':'+coFacSty(c.owner);const L0=CO_L[c.id];if(L0&&L0.key===key)return L0;const WILD=(typeof prSites==='function'?prSites(c.sid):[]);if(L0&&L0.mesh){try{G.deleteBuffer(L0.mesh.buf)}catch(e){}}
   const K=coCfg(c),st=c.stage,R=CO_R[st],HM=CO_HMAX[st],id=c.id,B=[];
   const n=Math.ceil(CO_R[3]/CO_SP),N=2*n+1;for(let j=-n;j<=n;j++)for(let i=-n;i<=n;i++){const li=(j+n)*N+(i+n),x=c.x+(i+(coRnd(id,li,1)-.5)*.24)*CO_SP,z=c.z+(j+(coRnd(id,li,2)-.5)*.24)*CO_SP;
     if(Math.abs(x)>PF.EDGE-200||Math.abs(z)>PF.EDGE-200)continue;const Z=coZone(K,x,z),t=Z.t,zn=Z.zn;if(Z.d>R)continue;if(Z.dp<CO_PAD.w*1.1)continue;if(Z.d<(st?245:165))continue;
@@ -99,7 +104,7 @@ function coLay(c){const key=c.id+':'+c.stage+':'+c.x+':'+c.z+':'+(c.domes||0);co
 // the mesh, in world x/z with y relative to the surface datum (PF.Y): tiles, each with its walls (S) and its lights (Q)
 function coBuild(c){const L=coLay(c);if(L.mesh)return L.mesh;const K=L.cfg,sid=c.sid,id=c.id,st=c.stage,gas=K.gas,sea=K.sea,HM=CO_HMAX[st];
   const fc=rgb(sideCol(c.owner==='player'?'player':c.owner)||'#8c91a5'),fa=mixC(fc,[.72,.72,.74],.42);
-  const PAL=CO_WPAL[K.ty]||CO_WPAL.rock,WA=PAL.w,FD=PAL.fd,GRN=PAL.g,GLS=[.4,.52,.64],DK=[.3,.32,.36],MT=[.46,.48,.52],RF=[.56,.57,.6],TK=[.8,.8,.77],RD=[1,.22,.16],AM=[1,.78,.42],WW=[1,.84,.54],WC=[.74,.87,1],WP=[1,.95,.84],PK=[1,.5,.82],OR=[1,.55,.2],CY=[.5,.85,1],ROAD=[.34,.35,.38];
+  const FS=coFacSty(c.owner),PAL=coFacPal(CO_WPAL[K.ty]||CO_WPAL.rock,FS),WA=PAL.w,FD=PAL.fd,GRN=PAL.g,GLS=[.4,.52,.64],DK=[.3,.32,.36],MT=[.46,.48,.52],RF=[.56,.57,.6],TK=[.8,.8,.77],RD=[1,.22,.16],AM=[1,.78,.42],WW=[1,.84,.54],WC=[.74,.87,1],WP=[1,.95,.84],PK=[1,.5,.82],OR=[1,.55,.2],CY=[.5,.85,1],ROAD=[.34,.35,.38];
   const grid=new Map(),CH=new Map();let S=null,Q=null,cur=null;
   const use=(x,z)=>{const cx=Math.floor((x+PF.HALF)/CO_CH),cz=Math.floor((z+PF.HALF)/CO_CH),k=cx+cz*64;let h=CH.get(k);if(!h)CH.set(k,h={S:{a:new Float32Array(16384),n:0},Q:{a:new Float32Array(8192),n:0},x:(cx+.5)*CO_CH-PF.HALF,z:(cz+.5)*CO_CH-PF.HALF,y0:1e9,y1:-1e9,r:CO_CH*.71,B:[]});S=h.S;Q=h.Q;cur=h};
   const ext=(x,z,y0,y1,rad)=>{if(y0<cur.y0)cur.y0=y0;if(y1>cur.y1)cur.y1=y1;const r=hyp(x-cur.x,z-cur.z)+rad;if(r>cur.r)cur.r=r};
@@ -225,6 +230,28 @@ function coBuild(c){const L=coLay(c);if(L.mesh)return L.mesh;const K=L.cfg,sid=c
     beam(S,x-.26*w,1.8,z-.24*d,x+.26*w,1.8,z-.24*d,5,1.6,FD,.04);beam(S,x,1.8,z-.24*d,x,1.8,z+.25*d,5,1.6,FD,.04);ext(x,z,-8,8,w*.7)};
   // ---- every lot
   const flatZ={ind:1,agri:1,port:1,out:1};
+  // ---- (5 Dec 2026, user: colony exteriors follow their owner's style in architecture, not just colour) each power builds
+  // its own silhouette on the same lots: Halcyon white drums under glass domes with a teal ring; Varkesh corner bastions, a
+  // battered plinth, stacks with a furnace light; Ostrova dark spires with brass collars and a violet lamp; the freeports
+  // roof billboards in neon, containers and aerials; the Unbound welded hull plates, lean-tos and hung lamps. Nothing here
+  // is solid or moves a lot, so pads, tower bays, avenues and collision are as they were.
+  const facTop=(b,f,y)=>{if(!FS)return;const zn=b.zn,tall=zn==='core'||zn==='mid';if(!(tall||zn==='res'||zn==='out'||zn==='port'))return;const li=b.li,r=R1(li,71);if(!tall&&r>(zn==='res'?.4:.6))return;if(gas&&!tall)return;
+    const x=b.x,z=b.z,w=b.w,d=b.d,h=b.h,top=y+h,m=Math.min(w,d),big=tall&&h>=70;
+    if(FS==='halcyon'){const rr=m*(tall?.34:.27),dy=tall?4:1.5;if(tall)cyl(S,x,z,rr,rr,top-3,top+dy,12,[.93,.95,.97],.08,.8,0);dome(S,x,top+dy,z,rr,tall?3:2,tall?12:8,[.5,.84,.86],.18,.7);if(tall)cyl(Q,x,z,rr+1.2,rr+1.2,top+.6,top+2.4,12,[.4,1,.95],.8,1,0);
+      if(big)for(const sx of[-1,1])cyl(S,x+sx*w*.36,z,m*.07,m*.07,top-2,top+h*.08+6,8,[.93,.95,.97],.08,.85,[.5,.84,.86])}
+    else if(FS==='varkesh'){const t=tall?Math.min(16,8+h*.04):7,DKI=[.2,.16,.15];for(const sx of[-1,1])for(const sz of[-1,1])box(S,x+sx*w*.4,z+sz*d*.4,w*.22,d*.22,top-t,top+t*.8,DKI,.03,.8);
+      fr(S,x,z,w*1.16,d*1.16,w*1.02,d*1.02,f.lo,y+Math.min(16,h*.3),[.31,.27,.25],.03,.7,0);
+      if(r<.3||big){const sx=x+w*.2,sz=z-d*.2,sh=t*2.4+12;cyl(S,sx,sz,m*.08,m*.055,top-2,top+sh,8,[.18,.15,.14],.03,.8,1);lamp(sx,top+sh,sz,Math.max(4,m*.07),OR)}
+      if(tall)fr(Q,x,z,w+1.8,d+1.8,w+1.8,d+1.8,top-t-3,top-t-1.4,OR,.7,1,0)}
+    else if(FS==='ostrova'){const sh=Math.max(38,h*(tall?.6:.9)),bw=w*(tall?.34:.3),bd=d*(tall?.34:.3),ST=[.21,.2,.26],BR=[.72,.54,.22];
+      fr(S,x,z,bw*1.3,bd*1.3,bw*1.3,bd*1.3,top-3,top+2,BR,.1,.9,BR);fr(S,x,z,bw,bd,.6,.6,top+2,top+2+sh,ST,.04,.8,0);lamp(x,top+2+sh,z,Math.max(2.5,m*.03),[.75,.55,1]);
+      if(tall){for(const sx of[-1,1])for(const sz of[-1,1])fr(S,x+sx*w*.42,z+sz*d*.42,w*.1,d*.1,.4,.4,top-2,top+sh*.45,ST,.04,.8,0);fr(Q,x,z,w+1.6,d+1.6,w+1.6,d+1.6,top-6,top-4.8,[.7,.5,1],.7,1,0)}}
+    else if(FS==='freeport'){const c1=[PK,CY,AM,[.5,1,.45]][Math.floor(R1(li,72)*4)%4],bh=Math.max(13,Math.min(26,h*.2));box(S,x,z-d*.46,w*.7,1.2,top,top+bh+2,DK,.03,.9);fr(Q,x,z-d*.46-.9,w*.64,.5,w*.64,.5,top+1.5,top+bh+1,c1,.85,1,0);fr(Q,x,z-d*.46+.9,w*.64,.5,w*.64,.5,top+1.5,top+bh+1,c1,.85,1,0);
+      for(let i=0;i<3;i++)box(S,x+(R1(li,73+i)-.5)*w*.6,z+R1(li,76+i)*d*.3,m*.2,m*.1,top,top+m*.09*(1+i%2),[[.75,.32,.2],[.2,.5,.6],[.8,.65,.2]][(i+Math.floor(r*9))%3],.05,.85);
+      if(tall)mast(x+w*.3,z+d*.3,top,10+h*.05)}
+    else if(FS==='unbound'){const RU=[.44,.27,.16],RU2=[.3,.22,.17];
+      for(let i=0;i<(tall?4:2);i++){const sd=Math.floor(R1(li,80+i)*4),ox=sd===0?w*.52:sd===1?-w*.52:(R1(li,84+i)-.5)*w*.5,oz=sd===2?d*.52:sd===3?-d*.52:(R1(li,88+i)-.5)*d*.5,pw=sd<2?6:w*(.3+.3*R1(li,90+i)),pd=sd<2?d*(.3+.3*R1(li,90+i)):6,y0=y+h*(.15+.5*R1(li,92+i));box(S,x+ox,z+oz,pw,pd,y0,y0+h*(.18+.2*R1(li,94+i)),i%2?RU:RU2,.03,.85)}
+      fr(S,x-w*.2,z+d*.1,w*.5,d*.5,w*.36,d*.54,top,top+Math.max(9,h*.2),RU2,.04,.85,RU);box(S,x+w*.3,z-d*.3,.8,.8,top,top+3,DK,.03,.9);lamp(x+w*.3,top+3,z-d*.3,Math.max(2.4,m*.025),AM)}};
   for(const b of L.B){const f=coFoot(sid,b.x,b.z,b.w,b.d),wet=sea&&f.hi<=4.01,zn=b.zn,k=b.k;let steep=gas?0:f.hi-f.mn;b.wet=wet;b.py=f.hi;
     if(flatZ[zn]&&steep>48){b.w*=.6;b.d*=.6;const f2=coFoot(sid,b.x,b.z,b.w,b.d);f.lo=f2.lo;f.hi=f2.hi;f.mn=f2.mn;steep=f.hi-f.mn;b.py=f.hi;if(steep>48){b.skip=1;continue}}
     if(!flatZ[zn]&&steep>64){const tall=zn==='core'||zn==='mid';for(const q of tall?[.78]:[.56,.6]){b.w*=q;b.d*=q;const f2=coFoot(sid,b.x,b.z,b.w,b.d);f.lo=f2.lo;f.hi=f2.hi;f.mn=f2.mn;steep=f.hi-f.mn;b.py=f.hi;if(steep<=64)break}if(steep>(tall?190:130)){b.skip=1;continue}}
@@ -233,6 +260,7 @@ function coBuild(c){const L=coLay(c);if(L.mesh)return L.mesh;const K=L.cfg,sid=c
       const P=f.hi;fr(S,b.x,b.z,b.w*.3,b.d*.3,b.w+8,b.d+8,P-36,P,DK,.05,.5,FD);fr(Q,b.x,b.z,b.w*.16,b.d*.16,b.w*.3,b.d*.3,P-44,P-36,CY,.9,1,0);put(b.x-b.w/2-4,b.x+b.w/2+4,b.z-b.d/2-4,b.z+b.d/2+4,P-36,P);f.lo=P-2;y=P+.6}
     else if(wet&&zn!=='agri'){// a deck on the water with a lit waterline
       box(S,b.x,b.z,b.w+8,b.d+8,-9,3.6,FD,.04,.8,scaleC(FD,1.12));if(b.t<.6)fr(Q,b.x,b.z,b.w+9.4,b.d+9.4,b.w+9.4,b.d+9.4,1.4,2.9,AM,.75,1,0);y=4.2}
+    facTop(b,f,y);
     if(zn==='core'||zn==='mid')tower(b,f,y);
     else if(zn==='res')resi(b,f,y,k);
     else if(zn==='ind'){if(k<.28)tanks(b,f,y);else if(k<.5)factory(b,f,y);else if(k<.64)cooling(b,f,y);else if(k<.8)refinery(b,f,y);else yard(b,f,y)}

@@ -1,7 +1,7 @@
 # Colony art: each stage on a rock world, and colonies on ice, jungle, ocean and gas-giant worlds, by day and at night, from
 # the air, from mid height and from between the towers; landing and take-off frames; tower collision.
 # Screenshots to /tmp/coart_*.png (DG_OUT). Run under flock /tmp/dgbeyond-browser.lock. Arguments filter the shots by name
-# (e.g. `rock_s3 ocean`); `land` runs the landing, take-off and collision part. DG_HUD=1 keeps the HUD in the pictures.
+# (e.g. `rock_s3 ocean`); DG_OWNER=<halcyon|varkesh|ostrova|neutral|pirate|player> builds the colony as that owner's; `land` runs the landing, take-off and collision part. DG_HUD=1 keeps the HUD in the pictures.
 import asyncio,json,os,sys
 from playwright.async_api import async_playwright
 GAME='file://'+os.path.abspath(os.environ.get('DG_GAME',os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..','index.html')))
@@ -12,7 +12,7 @@ GO="""((sid)=>{const P=S.player;if(P.docked)undock();exitSector();P.sector=sid;P
 HOOK="""(()=>{if(window._coHook)return 1;window._coHook=1;const o=updateCamera;updateCamera=function(dt){const r=o.apply(this,arguments);const C=window._CAM;if(C){cam.x=C.x;cam.y=C.y;cam.z=C.z;qLook(C.lx-C.x,C.ly-C.y,C.lz-C.z,0,1,0,cam.q);qRot(cam.q,1,0,0,cX);qRot(cam.q,0,1,0,cY);qRot(cam.q,0,0,1,cZ)}return r};return 1})()"""
 # set a colony's stage, time a full rebuild, place the camera: A.cam=[dx,dz,agl] and A.look=[dx,dz,agl] are relative to the
 # colony's centre (or to its pad when A.pad), heights above the highest ground near that spot; A.night picks the darkest hour
-SHOT="""((A)=>{let c=coOf(A.sid);if(!c)c=coMake('halcyon',A.sid,2,0,{});c.stage=A.stage;c.pop=[3,12,40,120][A.stage];
+SHOT="""((A)=>{let c=coOf(A.sid);if(!c)c=coMake('halcyon',A.sid,2,0,{});c.stage=A.stage;c.pop=[3,12,40,120][A.stage];if(A.owner)c.owner=A.owner;
   if(window._dT){S.T-=window._dT;window._dT=0}
   if(A.night){let best=0,bk=9;for(let d=0;d<PF.DAY;d+=40){S.T+=d;const k=pfDay(A.sid).y;S.T-=d;if(k<bk){bk=k;best=d}}S.T+=best;window._dT=best}
   else{let best=0,bk=-9;for(let d=0;d<PF.DAY;d+=40){S.T+=d;const D=pfDay(A.sid),k=D.y>.75?1-Math.abs(D.y-.8):D.y-1;S.T-=d;if(k>bk){bk=k;best=d}}S.T+=best;window._dT=best}
@@ -77,6 +77,7 @@ async def main():
       name=A['name']
       if only and not any(o in name for o in only):continue
       if cur!=A['sid']:await ev(GO+f"('{A['sid']}')");cur=A['sid']
+      A['owner']=os.environ.get('DG_OWNER') or None
       info=await ev(SHOT+'('+json.dumps(A)+')')
       if not HUD:await ev(HIDE)
       await W(2.2);f=f"{OUT}/coart_{name}.png";await pg.screenshot(path=f);print(name,info,f,flush=True)

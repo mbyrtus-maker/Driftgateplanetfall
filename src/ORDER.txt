@@ -214,6 +214,9 @@ js/16zzzzzzzzzzzzzzzzzzzzzzzzzz_capup.js
 js/16zzzzzzzzzzzzzzzzzzzzzzzzzzz_flakfx.js
 js/16zzzzzzzzzzzzzzzzzzzzzzzzzzzz_lairberth.js
 js/16zzzzzzzzzzzzzzzzzzzzzzzzzzzzz_lairroom.js
+js/16zzzzzzzzzzzzzzzzzzzzzzzzzzzzzza_interior.js
+js/16zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzb_depotroom.js
+js/16zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzc_colwalk.js
 js/16zzzzzzzzzzzzzzzzzzzz_cockpit.js
 js/17_main.js
 end.html

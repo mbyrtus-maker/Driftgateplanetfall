@@ -4856,3 +4856,39 @@ The user: "the cockpit interior view rarely gets used because it lacks informati
 - **Cost:** frame and dash are painted once per layout into a canvas, the displays about six times a second into another; a frame draws two images, the radar picture and the glass.
 - **Small screens** (under 900 × 520, and touch): the canopy frame over a low dash only; the flight HUD stays as it is.
 - Not shown in the cockpit (press V for them): the Command panel's quick-key list and the story panel's full objective list (its current line is on the navigation display).
+
+### Walk-around interiors: the Depot, the Station, every power's stations, the colonies; fast mode (Planetfall, 5 Dec 2026)
+The user approved a four-stage build on the Lair's walk (uncommitted for review; this note says what was built and decided).
+- **The kit** (`…za_interior.js`): a place is a PLAN (rooms, doors between rooms that share a wall, stairs, props, stations,
+  kiosks, signs, screens, people) built into one mesh with baked lamps, in a STYLE SET (`IW_SETS`: company, companyHi,
+  halcyon, varkesh, ostrova, freeport, unbound). A new style is one more entry. The Lair's walk hands any place that is not a
+  Lair to a "site" (`LR.site`); nothing of a walk is in `S` or `W`, and every screen is one of the dock's own tabs or actions.
+- **Fast mode** (every walk-around interior, the hotel too): **Q** or the on-screen "Quick menu" button lists every station
+  the pilot may use (shut ones are left off); picking one stands you at it, facing it, its screen open. A kiosk in every room
+  (E) opens the same list and the screen opens where you stand. The plain dock screen is unchanged. The controls hint and the
+  entry message name Q.
+- **Depot** (`…zb_depotroom.js`): hangar (your ship, stored ships on cradles, the Fighter Hangar's racks showing `R.hg`, so a
+  fighter `hgLive` launches leaves its rack; ship and shipyard terminals; cargo area whose crates follow the store's tonnage
+  live), tavern (job board, posting, hire corner, news, the bar), workshop (fabricate, Works), office and quarters (company
+  desk, the bed: heat cools as at the Lair), command centre over the hangar (live map, map table for the neighbours, defence
+  board, upgrade console with "Raise to a Station"). Rooms follow the modules: outlines until a module is built.
+- **Station**: the same core behind a door only the owner and officers pass, the tavern doubled, and a public concourse with
+  a wing per building (shipyard overlook over the slip with the hull laid down at true size, market wing, external storage,
+  defence gun deck, hangar wing with the extra crews' ships); the Forge makes the workshop a hall. Finishes, garden and
+  people rise with the level. No fees for visitors.
+- **Who may use what**: owner everything; an **Officer** (a member of the owner's declared faction at rank Officer or above,
+  or a pilot the owner let run the base) everything but the Company screen (name, brand, colour); other guests the tavern,
+  jobs, news, fabricating from their own hold and vault, their own ship, the map. The host checks every dock action against
+  the same roles. *Decision:* ranks existed (`FJ.ranks`) but nothing set them, so the founder's roster (Allegiance) now has
+  Promote and Demote (`fjrank`), and each member's rank is stamped on its own record (`P.frank`).
+  *Changed behaviour:* a pilot docked at another pilot's Depot used to see and use the owner's store and modules; a plain
+  guest now has its own vault there and the owner's actions are refused.
+- **Every power's stations, freeports and Unbound havens** are walkable as visitors in their own style set (the Brood has no
+  interiors). **Colony exteriors** follow the owner in architecture, not just colour (`facTop` in `16zzzzlb_colonyart.js`):
+  Halcyon domes, Varkesh bastions and stacks, Ostrova spires, freeport billboards and containers, Unbound welded plates.
+- **Colonies** (`…zc_colwalk.js`): one district at a time under the real sky, weather and air traffic, on a spot of the real
+  colony; tram stops (stations, so on the quick menu) reach the others. Outpost: pad yard and prefab modules. Town: terminal
+  hall, main street (cantina, hotel, market hall and stalls, colony hall, biodome park where the colony has domes), square.
+  City: + the Exchange district (trading floor, Shipyard gallery over its slips). Metropolis: + the Heights (two-level plaza,
+  sky bridge, garden). Every colony is walkable; the colony hall opens only to its owner and their officers.
+- Not done: the storyline objective for these features (the Pilot XP design doc) is still to be written.

@@ -322,7 +322,7 @@ function htEnter(){const P=S.player,c=P&&P.docked==='col'?coById(P.colId):null;i
     B.sort((a,b)=>a[0]-b[0]);for(const b of B.slice(0,36))HT.beacons.push([b[1],b[2],b[3],4+Math.min(8,b[0]/120)])}}catch(e){htErr(e)}
   $('dock').hidden=true;try{$('hud').classList.add('htroom')}catch(e){}cam.snap=true;try{SFX.clunk&&SFX.clunk()}catch(e){}htLock();
   feed(`You take a room at ${c.name}: the ${L.name} (${HTL.fee} cr to ${to==='neutral'?'the Freeport Compact':sideName(to)}).`,'info');
-  flash('Your room. W A S D walk, the mouse looks (click to capture it), E uses what you stand at. The door takes you back to your ship.');return''}
+  flash('Your room. W A S D walk, the mouse looks (click to capture it), E uses what you stand at, Q is the quick menu. The door takes you back to your ship.');return''}
 function htLock(){try{const g=$('gl');if(g&&g.requestPointerLock&&!document.pointerLockElement){const r=g.requestPointerLock();if(r&&r.catch)r.catch(()=>{})}}catch(e){}}
 function htFree(){try{if(document.pointerLockElement)document.exitPointerLock()}catch(e){}}
 function htFreeMeshes(H){for(const m of[H.rm,H.rm&&H.rm.glass,H.rm&&H.rm.smoke,H.rm&&H.rm.holo,H.rm&&H.rm.sheen,H.tm,H.ext&&H.ext.solid,H.ext&&H.ext.lights])if(m)try{G.deleteBuffer(m.buf)}catch(e){}}
@@ -351,17 +351,23 @@ function htPanel(k){const H=HT;if(!H)return;htPanelHide();if(H.panel==='co'&&k!=
   if(!k){htLock();return}htFree();H.keys={};
   if(k==='menu'){const el=htPanelEl('htMenu',`<div class="c-title" style="font-size:19px">Room console</div><div class="c-sub" style="margin:4px 0 12px">Your company's books, or the galaxy's news.</div><div class="act" style="justify-content:center;gap:8px;flex-wrap:wrap"><button class="btn pri" type="button" data-ht="co">Company screen <kbd>1</kbd></button><button class="btn pri" type="button" data-ht="news">General news <kbd>2</kbd></button><button class="btn" type="button" data-ht="x">Close <kbd>E</kbd></button></div>`);
     el.className='';el.style.cssText='position:absolute;left:50%;top:60%;transform:translate(-50%,-50%);z-index:6;background:rgba(8,10,16,.93);border:1px solid rgba(240,178,74,.55);border-radius:10px;padding:16px 20px;min-width:320px;max-width:92vw;text-align:center'}
+  else if(k==='fast'){const st=htPlan(H.li).st;const el=htPanelEl('htMenu',`<div class="c-title" style="font-size:19px">Quick menu</div><div class="c-sub" style="margin:4px 0 10px">Pick one: you are taken to it.</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;text-align:left">${st.map((s,i)=>{const n=HT_FN[s.id]||[s.id,''];return`<button class="btn sm" type="button" data-ht="fast:${i}" style="text-align:left;white-space:normal"><b>${n[0]}</b> <kbd>${i+1}</kbd><br><span class="note" style="margin:0">${n[1]}</span></button>`}).join('')}</div><div class="act" style="justify-content:center;margin-top:10px"><button class="btn" type="button" data-ht="x">Close <kbd>E</kbd></button></div>`);
+    el.className='';el.style.cssText='position:absolute;left:50%;top:60%;transform:translate(-50%,-50%);z-index:6;background:rgba(8,10,16,.93);border:1px solid rgba(240,178,74,.55);border-radius:10px;padding:16px 20px;min-width:340px;max-width:92vw;text-align:center'}
   else if(k==='news'){let h='';try{h=newsReportHtml(S.player)}catch(e){h='<div class="empty">No news yet.</div>'}
     const el=htPanelEl('htNews',`<div class="console"><div class="c-head"><div><div class="c-title">General news</div><div class="c-sub">The room's console · the galaxy's news, newest first</div></div><button class="btn" type="button" data-ht="menu">Back <kbd>E</kbd></button></div><div class="c-body">${h}</div></div>`);el.className='sheet'}
   else if(k==='co'){H.viaMenu=true;try{if($('company').hidden)toggleCompany();if($('company').hidden)H.panel=null}catch(e){htErr(e);H.panel=null}if(!H.panel)htLock()}}
-function htPanelAct(a){if(!HT)return;htPanel(a==='x'?null:a)}
+function htPanelAct(a){if(!HT)return;if(String(a).startsWith('fast:')){htFastGo(+String(a).slice(5));return}htPanel(a==='x'?null:a)}
+// (5 Dec 2026) the quick menu, as in every walk-around interior: Q (or the on-screen button) lists what the room has; picking
+// one stands you at it and uses it
+const HT_FN={door:['The door','back to your ship: the dock screen'],couch:['The sectional','sit by the fire'],bed:['The bed','lie down and pass the time'],con:['Room console','company screen · general news']};
+function htFastGo(i){const H=HT;if(!H)return;const s=htPlan(H.li).st[i];htPanel(null);if(!s)return;H.x=s.x;H.z=s.z;H.on=s.fl?'u':'g';H.y=s.fl?HTL.F2:0;htUse()}
 // ---- input in the room: our own key state (the dock's and the flight keys are held off), mouse look
 function htTyping(ev){const t=ev.target;return!!(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.tagName==='SELECT'||t.isContentEditable))}
 addEventListener('keydown',ev=>{const H=HT;if(!H||!running)return;if(htTyping(ev))return;const c=ev.code;if(/^F\d+$/.test(c))return;if(ev.ctrlKey||ev.metaKey||ev.altKey){ev.stopImmediatePropagation();return}
   if(H.panel==='co'){if(c==='Escape'){try{$('company').hidden=true;$('map').hidden=true;$('help').hidden=true}catch(e){}htPanel(H.viaMenu?'menu':null);ev.stopImmediatePropagation();ev.preventDefault()}return}
   ev.stopImmediatePropagation();ev.preventDefault();if(ev.repeat)return;
-  if(H.panel){if(c==='Escape'||c==='KeyE')htPanel(H.panel==='news'?'menu':null);else if(H.panel==='menu'&&(c==='Digit1'||c==='Numpad1'))htPanel('co');else if(H.panel==='menu'&&(c==='Digit2'||c==='Numpad2'))htPanel('news');return}
-  H.keys[c]=true;if(c==='KeyE'||c==='Enter')htUse();else if(c==='Escape'&&H.mode!=='walk')htStand()},true);
+  if(H.panel){if(c==='Escape'||c==='KeyE')htPanel(H.panel==='news'?'menu':null);else if(H.panel==='menu'&&(c==='Digit1'||c==='Numpad1'))htPanel('co');else if(H.panel==='menu'&&(c==='Digit2'||c==='Numpad2'))htPanel('news');else if(H.panel==='fast'){const d=/^(Digit|Numpad)([1-9])$/.exec(c);if(d)htFastGo(+d[2]-1)}return}
+  H.keys[c]=true;if(c==='KeyE'||c==='Enter')htUse();else if(c==='KeyQ'&&H.mode==='walk')htPanel('fast');else if(c==='Escape'&&H.mode!=='walk')htStand()},true);
 addEventListener('keyup',ev=>{const H=HT;if(!H)return;H.keys[ev.code]=false;if(H.panel!=='co')ev.stopImmediatePropagation()},true);
 addEventListener('blur',()=>{if(HT)HT.keys={}});
 addEventListener('mousemove',ev=>{const H=HT;if(!H)return;if(H.panel)return;const lock=!!document.pointerLockElement,k=.0024*(lock?1:1.4);H.mx=lock?-1:ev.clientX;H.my=lock?-1:ev.clientY;

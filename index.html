@@ -19606,6 +19606,11 @@ const CO_WPAL={rock:{w:[[.74,.75,.78],[.62,.64,.69],[.78,.73,.66]],g:[.42,.5,.34
   jungle:{w:[[.8,.8,.75],[.64,.66,.66],[.74,.76,.7]],g:[.27,.4,.25],rf:[.6,.56,.46],gr:.45,dome:.1,fd:[.42,.43,.42]},
   ocean:{w:[[.84,.85,.86],[.66,.7,.74],[.76,.8,.82]],g:[.32,.52,.36],rf:[.5,.6,.68],gr:.3,dome:.15,fd:[.47,.49,.52]},
   gas:{w:[[.74,.76,.8],[.58,.62,.68],[.68,.7,.76]],g:[.4,.55,.5],rf:[.5,.54,.62],gr:.1,dome:.45,fd:[.38,.4,.44]}};
+// the style a colony is built in: its owner's (a pilot's colony keeps the plain build in the company's colour)
+function coFacSty(o){return o==='halcyon'||o==='varkesh'||o==='ostrova'?o:o==='neutral'?'freeport':o==='pirate'?'unbound':''}
+const CO_FPAL={halcyon:{to:[.95,.97,.98],k:.82,rf:[.55,.8,.82]},varkesh:{to:[.3,.25,.23],k:.88,rf:[.3,.22,.18],fd:.7},ostrova:{to:[.24,.22,.32],k:.88,rf:[.62,.48,.24],fd:.75},unbound:{to:[.45,.3,.2],k:.85,rf:[.4,.25,.16],fd:.8}};
+function coFacPal(P,FS){if(!FS)return P;const o=Object.assign({},P);if(FS==='freeport'){const T=[[.74,.5,.36],[.42,.56,.62],[.76,.7,.44]];o.w=P.w.map((c,i)=>mixC(c,T[i%3],.78));return o}
+  const F=CO_FPAL[FS];if(!F)return P;o.w=P.w.map(c=>mixC(c,F.to,F.k));o.rf=F.rf;if(F.fd)o.fd=scaleC(P.fd,F.fd);return o}
 function coRnd(id,i,k){let h=Math.imul(id*2654435761^i*40503^k*2246822519,1597334677)>>>0;h^=h>>>15;h=Math.imul(h,2246822519)>>>0;h^=h>>>13;return(h>>>0)/4294967296}
 function coSea(sid){return PLANETS[sid].type==='ocean'}
 // the ground as the terrain mesh draws it: two flat triangles a cell (the diagonal runs from +x to +z)
@@ -19654,7 +19659,7 @@ function coZone(K,x,z){const d=hyp(x-K.x,z-K.z),t=d/K.R,dp=hyp(x-K.pad.x,z-K.pad
       zn=k==='ind'?(t>.38?'ind':'res'):k==='agri'?(K.agri?(t>.5?'agri':'res'):s===3&&t>.38?'ind':'res'):'res'}}
   return{zn,t,d,dp,hb}}
 // the layout: lots on a jittered grid; a lot is built when its rank is under the density of its district
-function coLay(c){const key=c.id+':'+c.stage+':'+c.x+':'+c.z+':'+(c.domes||0);const L0=CO_L[c.id];if(L0&&L0.key===key)return L0;const WILD=(typeof prSites==='function'?prSites(c.sid):[]);if(L0&&L0.mesh){try{G.deleteBuffer(L0.mesh.buf)}catch(e){}}
+function coLay(c){const key=c.id+':'+c.stage+':'+c.x+':'+c.z+':'+(c.domes||0)+':'+coFacSty(c.owner);const L0=CO_L[c.id];if(L0&&L0.key===key)return L0;const WILD=(typeof prSites==='function'?prSites(c.sid):[]);if(L0&&L0.mesh){try{G.deleteBuffer(L0.mesh.buf)}catch(e){}}
   const K=coCfg(c),st=c.stage,R=CO_R[st],HM=CO_HMAX[st],id=c.id,B=[];
   const n=Math.ceil(CO_R[3]/CO_SP),N=2*n+1;for(let j=-n;j<=n;j++)for(let i=-n;i<=n;i++){const li=(j+n)*N+(i+n),x=c.x+(i+(coRnd(id,li,1)-.5)*.24)*CO_SP,z=c.z+(j+(coRnd(id,li,2)-.5)*.24)*CO_SP;
     if(Math.abs(x)>PF.EDGE-200||Math.abs(z)>PF.EDGE-200)continue;const Z=coZone(K,x,z),t=Z.t,zn=Z.zn;if(Z.d>R)continue;if(Z.dp<CO_PAD.w*1.1)continue;if(Z.d<(st?245:165))continue;
@@ -19674,7 +19679,7 @@ function coLay(c){const key=c.id+':'+c.stage+':'+c.x+':'+c.z+':'+(c.domes||0);co
 // the mesh, in world x/z with y relative to the surface datum (PF.Y): tiles, each with its walls (S) and its lights (Q)
 function coBuild(c){const L=coLay(c);if(L.mesh)return L.mesh;const K=L.cfg,sid=c.sid,id=c.id,st=c.stage,gas=K.gas,sea=K.sea,HM=CO_HMAX[st];
   const fc=rgb(sideCol(c.owner==='player'?'player':c.owner)||'#8c91a5'),fa=mixC(fc,[.72,.72,.74],.42);
-  const PAL=CO_WPAL[K.ty]||CO_WPAL.rock,WA=PAL.w,FD=PAL.fd,GRN=PAL.g,GLS=[.4,.52,.64],DK=[.3,.32,.36],MT=[.46,.48,.52],RF=[.56,.57,.6],TK=[.8,.8,.77],RD=[1,.22,.16],AM=[1,.78,.42],WW=[1,.84,.54],WC=[.74,.87,1],WP=[1,.95,.84],PK=[1,.5,.82],OR=[1,.55,.2],CY=[.5,.85,1],ROAD=[.34,.35,.38];
+  const FS=coFacSty(c.owner),PAL=coFacPal(CO_WPAL[K.ty]||CO_WPAL.rock,FS),WA=PAL.w,FD=PAL.fd,GRN=PAL.g,GLS=[.4,.52,.64],DK=[.3,.32,.36],MT=[.46,.48,.52],RF=[.56,.57,.6],TK=[.8,.8,.77],RD=[1,.22,.16],AM=[1,.78,.42],WW=[1,.84,.54],WC=[.74,.87,1],WP=[1,.95,.84],PK=[1,.5,.82],OR=[1,.55,.2],CY=[.5,.85,1],ROAD=[.34,.35,.38];
   const grid=new Map(),CH=new Map();let S=null,Q=null,cur=null;
   const use=(x,z)=>{const cx=Math.floor((x+PF.HALF)/CO_CH),cz=Math.floor((z+PF.HALF)/CO_CH),k=cx+cz*64;let h=CH.get(k);if(!h)CH.set(k,h={S:{a:new Float32Array(16384),n:0},Q:{a:new Float32Array(8192),n:0},x:(cx+.5)*CO_CH-PF.HALF,z:(cz+.5)*CO_CH-PF.HALF,y0:1e9,y1:-1e9,r:CO_CH*.71,B:[]});S=h.S;Q=h.Q;cur=h};
   const ext=(x,z,y0,y1,rad)=>{if(y0<cur.y0)cur.y0=y0;if(y1>cur.y1)cur.y1=y1;const r=hyp(x-cur.x,z-cur.z)+rad;if(r>cur.r)cur.r=r};
@@ -19800,6 +19805,28 @@ function coBuild(c){const L=coLay(c);if(L.mesh)return L.mesh;const K=L.cfg,sid=c
     beam(S,x-.26*w,1.8,z-.24*d,x+.26*w,1.8,z-.24*d,5,1.6,FD,.04);beam(S,x,1.8,z-.24*d,x,1.8,z+.25*d,5,1.6,FD,.04);ext(x,z,-8,8,w*.7)};
   // ---- every lot
   const flatZ={ind:1,agri:1,port:1,out:1};
+  // ---- (5 Dec 2026, user: colony exteriors follow their owner's style in architecture, not just colour) each power builds
+  // its own silhouette on the same lots: Halcyon white drums under glass domes with a teal ring; Varkesh corner bastions, a
+  // battered plinth, stacks with a furnace light; Ostrova dark spires with brass collars and a violet lamp; the freeports
+  // roof billboards in neon, containers and aerials; the Unbound welded hull plates, lean-tos and hung lamps. Nothing here
+  // is solid or moves a lot, so pads, tower bays, avenues and collision are as they were.
+  const facTop=(b,f,y)=>{if(!FS)return;const zn=b.zn,tall=zn==='core'||zn==='mid';if(!(tall||zn==='res'||zn==='out'||zn==='port'))return;const li=b.li,r=R1(li,71);if(!tall&&r>(zn==='res'?.4:.6))return;if(gas&&!tall)return;
+    const x=b.x,z=b.z,w=b.w,d=b.d,h=b.h,top=y+h,m=Math.min(w,d),big=tall&&h>=70;
+    if(FS==='halcyon'){const rr=m*(tall?.34:.27),dy=tall?4:1.5;if(tall)cyl(S,x,z,rr,rr,top-3,top+dy,12,[.93,.95,.97],.08,.8,0);dome(S,x,top+dy,z,rr,tall?3:2,tall?12:8,[.5,.84,.86],.18,.7);if(tall)cyl(Q,x,z,rr+1.2,rr+1.2,top+.6,top+2.4,12,[.4,1,.95],.8,1,0);
+      if(big)for(const sx of[-1,1])cyl(S,x+sx*w*.36,z,m*.07,m*.07,top-2,top+h*.08+6,8,[.93,.95,.97],.08,.85,[.5,.84,.86])}
+    else if(FS==='varkesh'){const t=tall?Math.min(16,8+h*.04):7,DKI=[.2,.16,.15];for(const sx of[-1,1])for(const sz of[-1,1])box(S,x+sx*w*.4,z+sz*d*.4,w*.22,d*.22,top-t,top+t*.8,DKI,.03,.8);
+      fr(S,x,z,w*1.16,d*1.16,w*1.02,d*1.02,f.lo,y+Math.min(16,h*.3),[.31,.27,.25],.03,.7,0);
+      if(r<.3||big){const sx=x+w*.2,sz=z-d*.2,sh=t*2.4+12;cyl(S,sx,sz,m*.08,m*.055,top-2,top+sh,8,[.18,.15,.14],.03,.8,1);lamp(sx,top+sh,sz,Math.max(4,m*.07),OR)}
+      if(tall)fr(Q,x,z,w+1.8,d+1.8,w+1.8,d+1.8,top-t-3,top-t-1.4,OR,.7,1,0)}
+    else if(FS==='ostrova'){const sh=Math.max(38,h*(tall?.6:.9)),bw=w*(tall?.34:.3),bd=d*(tall?.34:.3),ST=[.21,.2,.26],BR=[.72,.54,.22];
+      fr(S,x,z,bw*1.3,bd*1.3,bw*1.3,bd*1.3,top-3,top+2,BR,.1,.9,BR);fr(S,x,z,bw,bd,.6,.6,top+2,top+2+sh,ST,.04,.8,0);lamp(x,top+2+sh,z,Math.max(2.5,m*.03),[.75,.55,1]);
+      if(tall){for(const sx of[-1,1])for(const sz of[-1,1])fr(S,x+sx*w*.42,z+sz*d*.42,w*.1,d*.1,.4,.4,top-2,top+sh*.45,ST,.04,.8,0);fr(Q,x,z,w+1.6,d+1.6,w+1.6,d+1.6,top-6,top-4.8,[.7,.5,1],.7,1,0)}}
+    else if(FS==='freeport'){const c1=[PK,CY,AM,[.5,1,.45]][Math.floor(R1(li,72)*4)%4],bh=Math.max(13,Math.min(26,h*.2));box(S,x,z-d*.46,w*.7,1.2,top,top+bh+2,DK,.03,.9);fr(Q,x,z-d*.46-.9,w*.64,.5,w*.64,.5,top+1.5,top+bh+1,c1,.85,1,0);fr(Q,x,z-d*.46+.9,w*.64,.5,w*.64,.5,top+1.5,top+bh+1,c1,.85,1,0);
+      for(let i=0;i<3;i++)box(S,x+(R1(li,73+i)-.5)*w*.6,z+R1(li,76+i)*d*.3,m*.2,m*.1,top,top+m*.09*(1+i%2),[[.75,.32,.2],[.2,.5,.6],[.8,.65,.2]][(i+Math.floor(r*9))%3],.05,.85);
+      if(tall)mast(x+w*.3,z+d*.3,top,10+h*.05)}
+    else if(FS==='unbound'){const RU=[.44,.27,.16],RU2=[.3,.22,.17];
+      for(let i=0;i<(tall?4:2);i++){const sd=Math.floor(R1(li,80+i)*4),ox=sd===0?w*.52:sd===1?-w*.52:(R1(li,84+i)-.5)*w*.5,oz=sd===2?d*.52:sd===3?-d*.52:(R1(li,88+i)-.5)*d*.5,pw=sd<2?6:w*(.3+.3*R1(li,90+i)),pd=sd<2?d*(.3+.3*R1(li,90+i)):6,y0=y+h*(.15+.5*R1(li,92+i));box(S,x+ox,z+oz,pw,pd,y0,y0+h*(.18+.2*R1(li,94+i)),i%2?RU:RU2,.03,.85)}
+      fr(S,x-w*.2,z+d*.1,w*.5,d*.5,w*.36,d*.54,top,top+Math.max(9,h*.2),RU2,.04,.85,RU);box(S,x+w*.3,z-d*.3,.8,.8,top,top+3,DK,.03,.9);lamp(x+w*.3,top+3,z-d*.3,Math.max(2.4,m*.025),AM)}};
   for(const b of L.B){const f=coFoot(sid,b.x,b.z,b.w,b.d),wet=sea&&f.hi<=4.01,zn=b.zn,k=b.k;let steep=gas?0:f.hi-f.mn;b.wet=wet;b.py=f.hi;
     if(flatZ[zn]&&steep>48){b.w*=.6;b.d*=.6;const f2=coFoot(sid,b.x,b.z,b.w,b.d);f.lo=f2.lo;f.hi=f2.hi;f.mn=f2.mn;steep=f.hi-f.mn;b.py=f.hi;if(steep>48){b.skip=1;continue}}
     if(!flatZ[zn]&&steep>64){const tall=zn==='core'||zn==='mid';for(const q of tall?[.78]:[.56,.6]){b.w*=q;b.d*=q;const f2=coFoot(sid,b.x,b.z,b.w,b.d);f.lo=f2.lo;f.hi=f2.hi;f.mn=f2.mn;steep=f.hi-f.mn;b.py=f.hi;if(steep<=64)break}if(steep>(tall?190:130)){b.skip=1;continue}}
@@ -19808,6 +19835,7 @@ function coBuild(c){const L=coLay(c);if(L.mesh)return L.mesh;const K=L.cfg,sid=c
       const P=f.hi;fr(S,b.x,b.z,b.w*.3,b.d*.3,b.w+8,b.d+8,P-36,P,DK,.05,.5,FD);fr(Q,b.x,b.z,b.w*.16,b.d*.16,b.w*.3,b.d*.3,P-44,P-36,CY,.9,1,0);put(b.x-b.w/2-4,b.x+b.w/2+4,b.z-b.d/2-4,b.z+b.d/2+4,P-36,P);f.lo=P-2;y=P+.6}
     else if(wet&&zn!=='agri'){// a deck on the water with a lit waterline
       box(S,b.x,b.z,b.w+8,b.d+8,-9,3.6,FD,.04,.8,scaleC(FD,1.12));if(b.t<.6)fr(Q,b.x,b.z,b.w+9.4,b.d+9.4,b.w+9.4,b.d+9.4,1.4,2.9,AM,.75,1,0);y=4.2}
+    facTop(b,f,y);
     if(zn==='core'||zn==='mid')tower(b,f,y);
     else if(zn==='res')resi(b,f,y,k);
     else if(zn==='ind'){if(k<.28)tanks(b,f,y);else if(k<.5)factory(b,f,y);else if(k<.64)cooling(b,f,y);else if(k<.8)refinery(b,f,y);else yard(b,f,y)}
@@ -22650,7 +22678,7 @@ for(const a of['fjoin','fapp','fleave','fkick','fban'])CO_REMOTE.add(a);
     d+=`<div class="h3" style="margin-top:14px">${esc(P.decl.name)}: roster</div>`;
     if(apps.length)for(const a of apps)d+=row(`✉ ${esc(a.name)} applies to join · ${fmtT(a.until-S.T)}`,btn('fapp',a.k+':y','Accept',true)+btn('fapp',a.k+':n','Turn down'));
     const ks=Object.keys(M);if(!ks.length&&!apps.length)d+=`<p class="note" style="margin:0 0 6px">No members yet. Other pilots in this galaxy can apply from their Allegiance tab; you accept or turn them down here.</p>`;
-    for(const k of ks){const m=M[k],on=!!fjPilot(k);d+=row(`${esc(m.name)} · ${FJ.ranks[m.rank]||'Recruit'}${on?'':' · away'}`,btn('fkick',k,'Remove')+btn('fban',k,'Remove and bar'))}}
+    for(const k of ks){const m=M[k],on=!!fjPilot(k);d+=row(`${esc(m.name)} · ${FJ.ranks[m.rank]||'Recruit'}${on?'':' · away'}`,((m.rank||1)<4?btn('fjrank',k+':'+((m.rank||1)+1),'Promote to '+FJ.ranks[(m.rank||1)+1]):'')+((m.rank||1)>1?btn('fjrank',k+':'+((m.rank||1)-1),'Demote'):'')+btn('fkick',k,'Remove')+btn('fban',k,'Remove and bar'))}}
   else if(P.fmem){const F=facFounder(P);d+=`<div class="h3" style="margin-top:14px">Your faction</div>`+row(F?`You fly for ${esc(F.decl.name)} (founded by ${esc(F.name||'its founder')}) as a ${FJ.ranks[(fjMem(F)[pkeyOf(P)]||{}).rank||1]}. What you do counts toward its standing with the powers, and its enemies are yours.`:'Your faction is gone.',btn('fleave','','Leave'))}
   else if(!P.sworn){const L=fjFounders().filter(F=>F!==P);if(L.length){d+=`<div class="h3" style="margin-top:14px">Player factions</div><p class="note" style="margin:0 0 6px">Apply to fly for another pilot's declared faction; its founder accepts or turns you down. You can leave whenever you like.</p>`;
     for(const F of L){const why=fjCanJoin(P,F),n=Object.keys(fjMem(F)).length;d+=row(`${esc(F.decl.name)} · founded by ${esc(F.name||'a pilot')} · ${n} member${n===1?'':'s'} · ${controlCounts().player||0} systems`,why?`<span class="note" style="margin:0">${esc(why)}</span>`:btn('fjoin',pkeyOf(F),'Apply to join',true))}}}
@@ -25318,7 +25346,7 @@ function htEnter(){const P=S.player,c=P&&P.docked==='col'?coById(P.colId):null;i
     B.sort((a,b)=>a[0]-b[0]);for(const b of B.slice(0,36))HT.beacons.push([b[1],b[2],b[3],4+Math.min(8,b[0]/120)])}}catch(e){htErr(e)}
   $('dock').hidden=true;try{$('hud').classList.add('htroom')}catch(e){}cam.snap=true;try{SFX.clunk&&SFX.clunk()}catch(e){}htLock();
   feed(`You take a room at ${c.name}: the ${L.name} (${HTL.fee} cr to ${to==='neutral'?'the Freeport Compact':sideName(to)}).`,'info');
-  flash('Your room. W A S D walk, the mouse looks (click to capture it), E uses what you stand at. The door takes you back to your ship.');return''}
+  flash('Your room. W A S D walk, the mouse looks (click to capture it), E uses what you stand at, Q is the quick menu. The door takes you back to your ship.');return''}
 function htLock(){try{const g=$('gl');if(g&&g.requestPointerLock&&!document.pointerLockElement){const r=g.requestPointerLock();if(r&&r.catch)r.catch(()=>{})}}catch(e){}}
 function htFree(){try{if(document.pointerLockElement)document.exitPointerLock()}catch(e){}}
 function htFreeMeshes(H){for(const m of[H.rm,H.rm&&H.rm.glass,H.rm&&H.rm.smoke,H.rm&&H.rm.holo,H.rm&&H.rm.sheen,H.tm,H.ext&&H.ext.solid,H.ext&&H.ext.lights])if(m)try{G.deleteBuffer(m.buf)}catch(e){}}
@@ -25347,17 +25375,23 @@ function htPanel(k){const H=HT;if(!H)return;htPanelHide();if(H.panel==='co'&&k!=
   if(!k){htLock();return}htFree();H.keys={};
   if(k==='menu'){const el=htPanelEl('htMenu',`<div class="c-title" style="font-size:19px">Room console</div><div class="c-sub" style="margin:4px 0 12px">Your company's books, or the galaxy's news.</div><div class="act" style="justify-content:center;gap:8px;flex-wrap:wrap"><button class="btn pri" type="button" data-ht="co">Company screen <kbd>1</kbd></button><button class="btn pri" type="button" data-ht="news">General news <kbd>2</kbd></button><button class="btn" type="button" data-ht="x">Close <kbd>E</kbd></button></div>`);
     el.className='';el.style.cssText='position:absolute;left:50%;top:60%;transform:translate(-50%,-50%);z-index:6;background:rgba(8,10,16,.93);border:1px solid rgba(240,178,74,.55);border-radius:10px;padding:16px 20px;min-width:320px;max-width:92vw;text-align:center'}
+  else if(k==='fast'){const st=htPlan(H.li).st;const el=htPanelEl('htMenu',`<div class="c-title" style="font-size:19px">Quick menu</div><div class="c-sub" style="margin:4px 0 10px">Pick one: you are taken to it.</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;text-align:left">${st.map((s,i)=>{const n=HT_FN[s.id]||[s.id,''];return`<button class="btn sm" type="button" data-ht="fast:${i}" style="text-align:left;white-space:normal"><b>${n[0]}</b> <kbd>${i+1}</kbd><br><span class="note" style="margin:0">${n[1]}</span></button>`}).join('')}</div><div class="act" style="justify-content:center;margin-top:10px"><button class="btn" type="button" data-ht="x">Close <kbd>E</kbd></button></div>`);
+    el.className='';el.style.cssText='position:absolute;left:50%;top:60%;transform:translate(-50%,-50%);z-index:6;background:rgba(8,10,16,.93);border:1px solid rgba(240,178,74,.55);border-radius:10px;padding:16px 20px;min-width:340px;max-width:92vw;text-align:center'}
   else if(k==='news'){let h='';try{h=newsReportHtml(S.player)}catch(e){h='<div class="empty">No news yet.</div>'}
     const el=htPanelEl('htNews',`<div class="console"><div class="c-head"><div><div class="c-title">General news</div><div class="c-sub">The room's console · the galaxy's news, newest first</div></div><button class="btn" type="button" data-ht="menu">Back <kbd>E</kbd></button></div><div class="c-body">${h}</div></div>`);el.className='sheet'}
   else if(k==='co'){H.viaMenu=true;try{if($('company').hidden)toggleCompany();if($('company').hidden)H.panel=null}catch(e){htErr(e);H.panel=null}if(!H.panel)htLock()}}
-function htPanelAct(a){if(!HT)return;htPanel(a==='x'?null:a)}
+function htPanelAct(a){if(!HT)return;if(String(a).startsWith('fast:')){htFastGo(+String(a).slice(5));return}htPanel(a==='x'?null:a)}
+// (5 Dec 2026) the quick menu, as in every walk-around interior: Q (or the on-screen button) lists what the room has; picking
+// one stands you at it and uses it
+const HT_FN={door:['The door','back to your ship: the dock screen'],couch:['The sectional','sit by the fire'],bed:['The bed','lie down and pass the time'],con:['Room console','company screen · general news']};
+function htFastGo(i){const H=HT;if(!H)return;const s=htPlan(H.li).st[i];htPanel(null);if(!s)return;H.x=s.x;H.z=s.z;H.on=s.fl?'u':'g';H.y=s.fl?HTL.F2:0;htUse()}
 // ---- input in the room: our own key state (the dock's and the flight keys are held off), mouse look
 function htTyping(ev){const t=ev.target;return!!(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.tagName==='SELECT'||t.isContentEditable))}
 addEventListener('keydown',ev=>{const H=HT;if(!H||!running)return;if(htTyping(ev))return;const c=ev.code;if(/^F\d+$/.test(c))return;if(ev.ctrlKey||ev.metaKey||ev.altKey){ev.stopImmediatePropagation();return}
   if(H.panel==='co'){if(c==='Escape'){try{$('company').hidden=true;$('map').hidden=true;$('help').hidden=true}catch(e){}htPanel(H.viaMenu?'menu':null);ev.stopImmediatePropagation();ev.preventDefault()}return}
   ev.stopImmediatePropagation();ev.preventDefault();if(ev.repeat)return;
-  if(H.panel){if(c==='Escape'||c==='KeyE')htPanel(H.panel==='news'?'menu':null);else if(H.panel==='menu'&&(c==='Digit1'||c==='Numpad1'))htPanel('co');else if(H.panel==='menu'&&(c==='Digit2'||c==='Numpad2'))htPanel('news');return}
-  H.keys[c]=true;if(c==='KeyE'||c==='Enter')htUse();else if(c==='Escape'&&H.mode!=='walk')htStand()},true);
+  if(H.panel){if(c==='Escape'||c==='KeyE')htPanel(H.panel==='news'?'menu':null);else if(H.panel==='menu'&&(c==='Digit1'||c==='Numpad1'))htPanel('co');else if(H.panel==='menu'&&(c==='Digit2'||c==='Numpad2'))htPanel('news');else if(H.panel==='fast'){const d=/^(Digit|Numpad)([1-9])$/.exec(c);if(d)htFastGo(+d[2]-1)}return}
+  H.keys[c]=true;if(c==='KeyE'||c==='Enter')htUse();else if(c==='KeyQ'&&H.mode==='walk')htPanel('fast');else if(c==='Escape'&&H.mode!=='walk')htStand()},true);
 addEventListener('keyup',ev=>{const H=HT;if(!H)return;H.keys[ev.code]=false;if(H.panel!=='co')ev.stopImmediatePropagation()},true);
 addEventListener('blur',()=>{if(HT)HT.keys={}});
 addEventListener('mousemove',ev=>{const H=HT;if(!H)return;if(H.panel)return;const lock=!!document.pointerLockElement,k=.0024*(lock?1:1.4);H.mx=lock?-1:ev.clientX;H.my=lock?-1:ev.clientY;
@@ -27641,6 +27675,8 @@ function lrPlan(lv,dm){dm=dm||{hw:0,hl:0,top:0};const key=lv+'|'+dm.hw+'|'+dm.hl
   P.bed={x:-2.6,z:zb0+1.25,yaw:Math.PI/2};so(P.bed.x,P.bed.z,1.15,.85,F);P.con={x:4.2,z:zb0+2.6};so(P.con.x+.3,P.con.z,.45,.85,F);so(-4.45,zb1-1.2,.4,.7,F);
   if(two){P.bunks=[];for(const sx of[1,-1])for(const z of[-D-3.4,-D-8.6])for(const up of[0,1])P.bunks.push({x:sx*6.85,z,y:up?1.95:.45,sx});
     for(const sx of[1,-1])for(const z of[-D-3.4,-D-8.6])so(sx*6.85,z,1.05,1.15,0);so(0,-D-6.2,.8,.5,0)}
+  P.kiosks=[[P.term.x+3.2,P.term.z-.6,0,0,1],[2.6,zc0-1.1,F,Math.PI,2],[-.6,zb1-.9,F,Math.PI,3]];if(two)P.kiosks.push([2.6,zc0-1.1,0,Math.PI,4]);
+  for(const k of P.kiosks)so(k[0],k[1],.4,.35,k[2]);
   return LR_PLAN[key]=P}
 // the hull standing on a cradle: its mesh, how big it is drawn (true size if the spot holds it) and what it takes up
 function lrBox(m){if(m._lrb)return m._lrb;const d=m.data,b=[1,.3,1,-.3];if(d&&d.length>30){let x=0,z=0,y0=9,y1=-9;for(let i=0;i<d.length;i+=10){x=Math.max(x,Math.abs(d[i]));z=Math.max(z,Math.abs(d[i+2]));y0=Math.min(y0,d[i+1]);y1=Math.max(y1,d[i+1])}b[0]=x;b[1]=y1;b[2]=z;b[3]=y0}return m._lrb=b}
@@ -27652,7 +27688,7 @@ function lrMine(){const p=W.player;try{return lrHull(meshFac(p),p.cls,p.st.radiu
 function lrBerthed(L){const P=S.player;if((L.lvl||1)<2||!lrOwner(L))return null;const R=lairBerthRec(L);if(!R)return null;
   try{let fac=P.faction;try{fac=meshFac({side:'player',fac:W.player.fac,cls:R.cls,tiers:R.tiers,tune:R.tune})}catch(e){}return lrHull(fac,R.cls,shipStats(P.faction,R.cls,R.tiers,R.tune).radius)}catch(e){lrErr(e);return null}}
 // the stations of the place as it stands now (they follow the level, your hull's size and who you are)
-function lrStations(H){const Pl=H.Pl,F=Pl.F,L=H.L,own=lrOwner(L),st=[],me=H.me||{hw:6,hl:8,lw:1.6,ll:6};const S1=(id,x,z,y,name,sub,o)=>st.push(Object.assign({id,x,z,y,name,sub},o||{}));
+function lrStations(H){const Pl=H.Pl,F=Pl.F,L=H.L,own=lrOwner(L),st=[],me=H.me||{hw:6,hl:8,lw:1.6,ll:6};const S1=(id,x,z,y,name,sub,o)=>{const f=lrFloorAt(Pl,x,z,y);st.push(Object.assign({id,x,z,y,name,sub,room:f?f.room:'hangar'},o||{}))};
   H.rampAt={x:Pl.ship.x+me.lw+1.5,z:Pl.ship.z+Math.min(me.hl*.5,me.ll*.6)};
   S1('ramp',H.rampAt.x+2.3,H.rampAt.z,0,'Boarding steps','back aboard: the dock screen');
   S1('term',Pl.term.x,Pl.term.z+.7,0,'Terminal','your ship\'s layout and fit');
@@ -27663,6 +27699,7 @@ function lrStations(H){const Pl=H.Pl,F=Pl.F,L=H.L,own=lrOwner(L),st=[],me=H.me||
     S1('map',Pl.table.x,Pl.table.z+1.5,F,'Map table','pick a neighbouring system for the big map')}
   S1('up',Pl.up.x-1.1,Pl.up.z,F,'Lair console',Pl.two?'level 2 · what the Lair has':'upgrade the Lair to level 2',{shut:!own});
   S1('bed',Pl.bed.x,Pl.bed.z+1.3,F,'Bed','lie down and pass the time');S1('con',Pl.con.x-.9,Pl.con.z,F,'Console','company screen · general news');
+  for(const k of Pl.kiosks)S1('kiosk'+k[4],k[0]-Math.sin(k[3])*-.9,k[1]+Math.cos(k[3])*.9,k[2],'Kiosk','every screen of the Lair, from here',{kiosk:1,a:[k[0],k[1]]});
   return st}
 // ---- the mesh. Rock is a sheet of facets pushed into the wall (flat at its edges so sheets meet); steel is boxes; the
 // work lights are baked into the colours (lrBake), so a lamp throws a warm pool on the rock and the deck
@@ -27812,6 +27849,7 @@ function lrBuild(Pl,surf){const lv=Pl.lv;Pl.sol=Pl.sol.filter(s=>s[5]!=='c');con
     bx(c.x-.45,F+.3,c.z,.5,.06,.5,STD);bx(c.x-.45,F+.15,c.z,.08,.3,.08,ST);glow.push([c.x-.3,F+1.4,c.z,[.4,.8,.95],.4,2.6]);
     bx(-4.45,F+1,z1-1.2,.8,2,1.4,v([.26,.3,.34],.06));bx(-4.03,F+1.2,z1-1.2,.03,.3,.06,BLK);bx(.5,F+1.9,z0+.42,1.9,1.1,.05,BLK);bx(.5,F+1.9,z0+.45,1.8,1,.02,[.1,.16,.3],.6);
     lamp(1,y1-.2,(z0+z1)/2,[1,.8,.55],.55,4.5,.35)}
+  for(const k of Pl.kiosks)lrKioskMesh(g,k[0],k[2],k[1],k[3],glow);
   lrBake(g.d,glow,surf?.52:.46);const rm=g.upload();rm.glass=gl.upload();rm.fires=fires;return rm}
 // unit meshes for the live parts: the boarding steps
 function lrUnit(k){const key='lr_'+k;if(MESH[key])return MESH[key];const g=new GB(),ST=[.5,.52,.56],Y=[.8,.6,.12];
@@ -27839,24 +27877,44 @@ function lrEnter(){const P=S.player,L=lrLairOf(P);if(LR)return'';if(!L||!W||!W.p
   LR={L,lid:L.id,lv,Pl,sid:L.sid,surf:!!L.surf,bay:fr.bay,O:fr.O,q:fr.q,x:0,z:0,y:0,yaw:0,pitch:0,keys:{},mode:'walk',panel:null,bob:0,mx:-1,my:-1,sel:L.sid,room:'hangar',t0:S.T,mapT:-9};
   LR.me=me;lrStations(LR);LR.x=LR.rampAt.x+3.4;LR.z=LR.rampAt.z+1.6;LR.yaw=-.5;
   $('dock').hidden=true;try{$('hud').classList.add('htroom')}catch(e){}cam.snap=true;try{SFX.clunk&&SFX.clunk()}catch(e){}htLock();
-  flash('Your Lair. W A S D walk (Shift runs), the mouse looks (click to capture it), E uses what you stand at. The boarding steps take you back to the dock.');return''}
+  flash('Your Lair. W A S D walk (Shift runs), the mouse looks (click to capture it), E uses what you stand at. Q is the quick menu: every screen here, one key away. The boarding steps take you back to the dock.');return''}
 function lrFreeMeshes(H){for(const m of[H.rm,H.rm&&H.rm.glass])if(m)try{G.deleteBuffer(m.buf)}catch(e){}H.rm=null}
 function lrLeave(quiet){const H=LR;if(!H)return;LR=null;htFree();lrPanelHide();try{$('hud').classList.remove('htroom')}catch(e){}try{lrFreeMeshes(H)}catch(e){}cam.snap=true;
   try{if(H.panel==='co'){$('company').hidden=true;$('map').hidden=true;$('help').hidden=true}}catch(e){}
-  const at=S&&S.player&&S.player.docked==='lair'&&W&&W.player;
+  const at=S&&S.player&&S.player.docked===(H.dk||'lair')&&W&&W.player;
   if(at&&!quiet){try{SFX.clunk&&SFX.clunk()}catch(e){}$('dock').hidden=true;openDock('home');flash('Back aboard, in the bay.')}
   else if(at&&$('dock').hidden){try{openDock('home')}catch(e){}}else if(at){try{renderDock()}catch(e){}}}
 function lrResting(){return!!(LR&&LR.mode==='lie')}
 // ---- the stations, and using them
 function lrNear(){const H=LR;if(!H||H.mode!=='walk')return null;let best=null,bd=LRM.use;for(const s of H.st||[]){if(Math.abs(s.y-H.y)>1.4)continue;const d=hyp(s.x-H.x,s.z-H.z);if(d<bd){bd=d;best=s}}return best}
 function lrStand(){const H=LR;if(!H||H.mode==='walk')return;H.mode='walk';if(H.back){H.x=H.back.x;H.z=H.back.z;H.yaw=H.back.yaw}H.pitch=0;H.back=null;const d=Math.max(0,S.T-(H.lieT||S.T));flash(`You get up. ${d>=60?`You rested ${fmtT(d)} of the galaxy's time.`:''}`);try{lrRestSync()}catch(e){}}
-function lrUse(){const H=LR;if(!H)return;if(H.mode!=='walk'){lrStand();return}const s=lrNear();if(!s)return;
-  if(s.shut){flash('That is the Lair owner\'s to use.',true);return}
+function lrUse(){const H=LR;if(!H)return;if(H.mode!=='walk'){lrStand();return}const s=lrNear();if(!s)return;lrUseS(s)}
+// using a station (where you stand, or picked from the quick menu or a kiosk). H.site is the place's own code when it is not
+// a Lair (the Depot: 16zzzzzzzzzzzzzzzzzzzzzzzzzzzzzz_depotroom.js)
+function lrUseS(s){const H=LR;if(!H||!s)return;
+  if(s.shut){flash(s.why||'That is the Lair owner\'s to use.',true);return}
   if(s.id==='ramp'){lrLeave();return}
+  if(s.kiosk){lrFast(true);return}
+  if(s.id==='bed'){H.back={x:H.x,z:H.z,yaw:H.yaw};H.mode='lie';H.yaw=H.by=H.Pl.bed.lie===undefined?-Math.PI/2:H.Pl.bed.lie;H.pitch=H.bp=.04;H.lieT=S.T;try{lrRestSync()}catch(e){}
+    const n=H.site&&H.site.coolTxt||`${LRM.cool} times faster again`;flash(NET.on?`You lie down. Heat cools ${n} while you rest. E gets you up.`:`You lie down. The galaxy's clock runs ${LRM.warp} times faster and heat cools ${n} while you rest. E gets you up.`);return}
+  if(H.site){H.site.use(H,s);return}
   if(s.id==='term'){lrDock('upg');return}if(s.id==='cargo'){lrDock('storage');return}if(s.id==='shop'){lrDock('fab');return}
-  if(s.id==='bed'){H.back={x:H.x,z:H.z,yaw:H.yaw};H.mode='lie';H.yaw=H.by=-Math.PI/2;H.pitch=H.bp=.04;H.lieT=S.T;try{lrRestSync()}catch(e){}
-    flash(NET.on?`You lie down. Heat cools ${LRM.cool} times faster again while you rest. E gets you up.`:`You lie down. The galaxy's clock runs ${LRM.warp} times faster and heat cools ${LRM.cool} times faster again while you rest. E gets you up.`);return}
   lrPanel(s.id==='con'?'menu':s.id)}
+// ---- the quick menu (5 Dec 2026, user: "walking is nice but the dock menu gave fast access"): Q (or the Quick menu button, or
+// a kiosk in any room) lists every station you may use here. From Q or the button, picking one stands you at it, facing it,
+// with its screen open; from a kiosk the screen opens where you stand. Closing the screen leaves you on your feet there.
+function lrFastList(H){return(H.st||[]).filter(s=>!s.shut&&!s.kiosk)}
+function lrFast(kiosk){const H=LR;if(!H)return;if(H.mode!=='walk')lrStand();H.fastK=!!kiosk;lrPanel('fast')}
+function lrFastGo(i){const H=LR;if(!H)return;const s=lrFastList(H)[i];if(!s)return;const k=H.fastK;lrPanel(null);
+  if(!k){H.x=s.sx===undefined?s.x:s.sx;H.z=s.sz===undefined?s.z:s.sz;H.y=s.y;const f=lrFloorAt(H.Pl,H.x,H.z,H.y);if(f)H.room=f.room;const a=s.a||[s.x,s.z];if(Math.hypot(a[0]-H.x,a[1]-H.z)>.05)H.yaw=Math.atan2(a[0]-H.x,a[1]-H.z);H.pitch=-.08;cam.snap=true}
+  lrUseS(s)}
+function lrFastHtml(H){const L=lrFastList(H),RN=H.site&&H.site.rooms||{hangar:'The bay',gallery:'The bay',ctl:'Control room',bed:'Quarters',bunk:'Crew bunk room'};let h=`<div class="c-title" style="font-size:19px">Quick menu</div><div class="c-sub" style="margin:4px 0 10px">${H.fastK?'This kiosk opens any screen here, where you stand.':'Pick a station: you are taken to it and its screen opens.'}</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;text-align:left">`;
+  L.forEach((s,i)=>{h+=`<button class="btn sm" type="button" data-lr="fast" data-arg="${i}" style="text-align:left;white-space:normal"><b>${esc(s.name)}</b>${i<9?` <kbd>${i+1}</kbd>`:''}<br><span class="note" style="margin:0">${esc(RN[s.room]||'')}${s.sub?' · '+esc(s.sub):''}</span></button>`});
+  return h+`</div><div class="act" style="justify-content:center;margin-top:10px"><button class="btn" type="button" data-lr="x">Close <kbd>E</kbd></button></div>`}
+// a kiosk: a pedestal with a tilted pane and a lit crown (the same in every walkable interior)
+function lrKioskMesh(g,x,y,z,yaw,glow,col){const q=cvRy(yaw||0),C=col||[.35,.85,1],f=(a,b,c,lq)=>{const v={x:0,y:0,z:0};qRot(q,a,b,c,v);return g.set(x+v.x,y+v.y,z+v.z,lq?qMul(q,lq,q0()):q)};
+  f(0,.05,0).box(.7,.1,.6,[.16,.17,.2]);f(0,.6,-.05).box(.34,1.1,.26,[.24,.26,.3]);f(0,1.28,.02,cvRx(-.45)).box(.74,.5,.06,[.05,.055,.07]);f(0,1.285,.055,cvRx(-.45)).box(.64,.4,.02,C,.85);
+  f(0,1.62,-.12).box(.8,.05,.12,C,.9);for(const sx of[-1,1])f(sx*.38,1.3,-.1).box(.04,.66,.05,[.3,.32,.36]);if(glow){const v={x:0,y:0,z:0};qRot(q,0,1.4,.5,v);glow.push([x+v.x,y+v.y,z+v.z,C,.3,2.6])}}
 // the dock itself, on one of its tabs, over the room
 function lrDock(tab){const H=LR;if(!H)return;lrPanelHide();H.panel='dock';H.keys={};htFree();try{$('dock').hidden=true;openDock(tab);dockTab=tab;renderDock()}catch(e){lrErr(e)}}
 function lrAct(act,arg){dockErr='';try{dockClick(act,String(arg===undefined?'':arg))}catch(e){lrErr(e);dockErr='That did not work.'}const H=LR;if(H&&H.panel&&H.panel!=='dock'&&H.panel!=='co')lrPanelDraw()}
@@ -27866,7 +27924,7 @@ function lrPanelEl(id,html){let el=document.getElementById(id);if(!el||!el.datas
   if(el._h!==html){el.innerHTML=html;el._h=html}el.hidden=false;return el}
 function lrPanelHide(){for(const id of['lrMenu','lrNews'])try{const el=document.getElementById(id);if(el&&el.dataset&&el.dataset.lrp==='1')el.hidden=true}catch(e){}}
 function lrStolen(P){const o=[];for(const k in P.stol||{}){const n=Math.min(stolTot(P,k),P.cargo[k]||0);if(n>0&&ITEMS[k])o.push({k,n,all:P.cargo[k]||0,by:Object.keys(P.stol[k]).filter(f=>P.stol[k][f]>0)})}return o}
-function lrPanelHtml(k){const H=LR,P=S.player,L=H.L,HN=c=>esc(FAC(P.faction).hulls[c]||CLASSES[c].name),T=(t,s)=>`<div class="c-title" style="font-size:19px">${t}</div><div class="c-sub" style="margin:4px 0 12px">${s}</div>`,
+function lrPanelHtml(k){if(k==='fast')return lrFastHtml(LR);if(LR.site&&k!=='menu')return LR.site.panelHtml(LR,k);const H=LR,P=S.player,L=H.L,HN=c=>esc(FAC(P.faction).hulls[c]||CLASSES[c].name),T=(t,s)=>`<div class="c-title" style="font-size:19px">${t}</div><div class="c-sub" style="margin:4px 0 12px">${s}</div>`,
     X=`<button class="btn" type="button" data-lr="x">Close <kbd>E</kbd></button>`,msg=dockErr?`<div class="note" style="margin:10px 0 0;color:${/^✓|🧺/.test(dockErr)?'var(--good,#7fe3a0)':'var(--amber)'}">${esc(dockErr)}</div>`:'';
   if(k==='menu')return T('Quarters console','Your company\'s books, or the galaxy\'s news.')+`<div class="act" style="justify-content:center;gap:8px;flex-wrap:wrap"><button class="btn pri" type="button" data-lr="co">Company screen <kbd>1</kbd></button><button class="btn pri" type="button" data-lr="news">General news <kbd>2</kbd></button>${X}</div>`;
   if(k==='scrub'){const st=lrStolen(P),room=lairStash(L)-invMass(L.stash),lt=L.lt||[];
@@ -27898,13 +27956,13 @@ function lrPanel(k){const H=LR;if(!H)return;lrPanelHide();if(H.panel==='co'&&k!=
   else if(k==='co'){H.viaMenu=true;try{if($('company').hidden)toggleCompany();if($('company').hidden)H.panel=null}catch(e){lrErr(e);H.panel=null}if(!H.panel)htLock()}
   else lrPanelDraw()}
 function lrPanelAct(a,arg){const H=LR;if(!H)return;const P=S.player,L=H.L;
-  if(a==='x'){lrPanel(null);return}if(a==='menu'||a==='co'||a==='news'){lrPanel(a);return}
+  if(a==='x'){lrPanel(null);return}if(a==='menu'||a==='co'||a==='news'){lrPanel(a);return}if(a==='fast'){lrFastGo(+arg);return}if(H.site){H.site.panelAct(H,a,arg);return}
   if(a==='sel'){if(arg===L.sid||(H.lv>=2&&(NEIGH[L.sid]||[]).includes(arg))){H.sel=arg;H.mapT=-9}lrPanel(null);return}
   if(!lrOwner(L))return;
   if(a==='scrub1'){lrAct('mv',arg+':in:all');return}
   if(a==='scruball'){const st=lrStolen(P),out=[];for(const s of st){lrAct('mv',s.k+':in:all');if(dockErr)out.push(dockErr)}dockErr=out.join(' ');lrPanelDraw();return}
   if(a==='swap'){lrAct('lbswap',L.id);return}if(a==='order'){lrAct('lborder',arg);return}if(a==='lairup'){lrAct('lairup',L.id);return}}
-function lrPanelKey(n){const H=LR,k=H.panel;if(k==='menu')lrPanel(n===1?'co':n===2?'news':k);else if(k==='scrub'&&n===1)lrPanelAct('scruball');else if(k==='berth'&&n===1&&H.L.berth)lrPanelAct('swap');
+function lrPanelKey(n){const H=LR,k=H.panel;if(k==='fast'){lrFastGo(n-1);return}if(H.site&&k!=='menu'){H.site.panelKey(H,n);return}if(k==='menu')lrPanel(n===1?'co':n===2?'news':k);else if(k==='scrub'&&n===1)lrPanelAct('scruball');else if(k==='berth'&&n===1&&H.L.berth)lrPanelAct('swap');
   else if(k==='up'&&n===1&&(H.L.lvl||1)<2)lrPanelAct('lairup');else if(k==='map'){const N=[H.L.sid,...(NEIGH[H.L.sid]||[])];if(N[n-1])lrPanelAct('sel',N[n-1])}}
 // ---- input in the Lair: our own key state (the dock's and the flight keys are held off), mouse look
 addEventListener('keydown',ev=>{const H=LR;if(!H||!running)return;if(htTyping(ev))return;const c=ev.code;if(/^F\d+$/.test(c))return;
@@ -27913,16 +27971,16 @@ addEventListener('keydown',ev=>{const H=LR;if(!H||!running)return;if(htTyping(ev
   if(H.panel==='co'){if(c==='Escape'){try{$('company').hidden=true;$('map').hidden=true;$('help').hidden=true}catch(e){}lrPanel(H.viaMenu?'menu':null);ev.stopImmediatePropagation();ev.preventDefault()}return}
   ev.stopImmediatePropagation();ev.preventDefault();if(ev.repeat)return;
   if(H.panel){const d=/^(Digit|Numpad)([1-9])$/.exec(c);if(c==='Escape'||c==='KeyE')lrPanel(H.panel==='news'?'menu':null);else if(d)lrPanelKey(+d[2]);return}
-  H.keys[c]=true;if(c==='KeyE'||c==='Enter')lrUse();else if(c==='Escape'&&H.mode!=='walk')lrStand()},true);
+  H.keys[c]=true;if(c==='KeyE'||c==='Enter')lrUse();else if(c==='KeyQ')lrFast(false);else if(c==='Escape'&&H.mode!=='walk')lrStand()},true);
 addEventListener('keyup',ev=>{const H=LR;if(!H)return;H.keys[ev.code]=false;if(H.panel!=='co'&&H.panel!=='dock')ev.stopImmediatePropagation()},true);
 addEventListener('blur',()=>{if(LR)LR.keys={}});
 addEventListener('mousemove',ev=>{const H=LR;if(!H)return;if(H.panel)return;const lock=!!document.pointerLockElement,k=.0024*(lock?1:1.4);H.mx=lock?-1:ev.clientX;H.my=lock?-1:ev.clientY;
   H.yaw-=(ev.movementX||0)*k;H.pitch=clamp(H.pitch-(ev.movementY||0)*k,-1.3,1.3);
   if(H.mode!=='walk'){H.yaw=clamp(H.yaw,H.by-.8,H.by+.8);H.pitch=clamp(H.pitch,H.bp-.5,H.bp+.6)}ev.stopImmediatePropagation()},true);
 addEventListener('mousedown',ev=>{const H=LR;if(!H||H.panel)return;const g=$('gl');if(ev.target===g||ev.target===$('ov')){htLock();ev.stopImmediatePropagation();ev.preventDefault()}},true);
-{const o=ejectReset;ejectReset=function(){if(LR&&!LR.panel&&S&&S.player&&S.player.docked==='lair')return;return o.apply(this,arguments)}}
+{const o=ejectReset;ejectReset=function(){if(LR&&!LR.panel&&S&&S.player&&S.player.docked===(LR.dk||'lair'))return;return o.apply(this,arguments)}}
 // ---- each step: walk the deck, the stairs and the rooms
-function lrFloorAt(Pl,x,z,y){let best=null,room=null;for(const Z of Pl.zones){if(x<Z[0]||x>Z[1]||z<Z[2]||z>Z[3])continue;const zy=Z.ramp?Z.ramp(z):Z.y;if(Math.abs(zy-y)>.55)continue;if(Z.ramp)return{y:zy,room:Z.room};if(best===null||Math.abs(zy-y)<Math.abs(best-y)){best=zy;room=Z.room}}return best===null?null:{y:best,room}}
+function lrFloorAt(Pl,x,z,y){let best=null,room=null;for(const Z of Pl.zones){if(x<Z[0]||x>Z[1]||z<Z[2]||z>Z[3])continue;if(Z.lock&&LR&&LR.Pl===Pl&&!LR.priv)continue;const zy=Z.ramp?Z.ramp(z):Z.y;if(Math.abs(zy-y)>.55)continue;if(Z.ramp)return{y:zy,room:Z.room};if(best===null||Math.abs(zy-y)<Math.abs(best-y)){best=zy;room=Z.room}}return best===null?null:{y:best,room}}
 function lrFreeAt(H,x,z,y){const b=LRM.body;for(const s of H.Pl.sol){if(Math.abs(s[4]-y)>=.45)continue;if(Math.abs(x-s[0])<s[2]+b&&Math.abs(z-s[1])<s[3]+b)return false}
   if(y<.45)for(const s of H.dyn||[])if(Math.abs(x-s[0])<s[2]+b&&Math.abs(z-s[1])<s[3]+b)return false;return true}
 function lrTry(H,x,z){const f=lrFloorAt(H.Pl,x,z,H.y);if(!f||!lrFreeAt(H,x,z,f.y))return false;H.x=x;H.z=z;H.y=f.y;H.room=f.room;return true}
@@ -27934,22 +27992,24 @@ function lrRefresh(H){const P=S.player,p=W.player,L=H.L,lv=(L.lvl||1)>=2?2:1,key
   H.st=lrStations(H);H.dyn=[];const sp=H.Pl.ship;if(H.me)H.dyn.push([sp.x,sp.z,H.me.lw,H.me.ll]);H.dyn.push([H.rampAt.x,H.rampAt.z,1.35,.6]);
   if(H.bs){const b=H.Pl.berth;H.dyn.push([b.x,b.z,H.bs.lw,H.bs.ll])}
   if(H.y<.45&&(H.x>1e8||!lrFloorAt(H.Pl,H.x,H.z,0)||!lrFreeAt(H,H.x,H.z,0))){H.x=H.rampAt.x+3.4;H.z=H.rampAt.z+1.6}}
-function lrTick(dt){const H=LR;if(!H)return;const P=S&&S.player,L=S&&(S.lairs||[]).find(x=>x.id===H.lid);   /* a guest's copy of the Lair is a new object after every sync */
-  if(!P||!L||!W||!W.player||P.docked!=='lair'||P.lairId!==H.lid||W.dead||L.hull<=0){lrLeave(true);return}H.L=L;
-  lrRefresh(H);
+function lrTick(dt){const H=LR;if(!H)return;const P=S&&S.player;
+  if(H.site){if(!P||!W||!W.player||W.dead||!H.site.alive(H)){lrLeave(true);return}H.site.refresh(H)}
+  else{const L=S&&(S.lairs||[]).find(x=>x.id===H.lid);   /* a guest's copy of the Lair is a new object after every sync */
+    if(!P||!L||!W||!W.player||P.docked!=='lair'||P.lairId!==H.lid||W.dead||L.hull<=0){lrLeave(true);return}H.L=L;
+    lrRefresh(H)}
   {const dk=!$('dock').hidden;if(H.panel==='dock'){if(!dk){H.panel=null;htLock()}}else if(dk){lrLeave(true);return}}
   {let open=false;try{open=!$('company').hidden||!$('map').hidden||!$('help').hidden}catch(e){}if(H.panel==='co'){if(!open)lrPanel(H.viaMenu?'menu':null)}else if(open&&H.panel!=='dock'){lrPanelHide();H.panel='co';H.viaMenu=false;H.keys={};htFree()}}
   if(H.flash>0)H.flash-=dt;
   if(H.panel&&H.panel!=='dock'&&H.panel!=='co'&&H.panel!=='news'&&(H.pT=(H.pT||0)+dt)>.5){H.pT=0;const el=document.getElementById('lrMenu');if(!(el&&el.matches(':hover')))lrPanelDraw()}
   if(H.panel||H.mode!=='walk')return;
   const K=H.keys,f=(K.KeyW||K.ArrowUp?1:0)-(K.KeyS||K.ArrowDown?1:0),s=(K.KeyD?1:0)-(K.KeyA?1:0);if(K.ArrowLeft)H.yaw+=1.8*dt;if(K.ArrowRight)H.yaw-=1.8*dt;if(!f&&!s)return;
-  const sy=Math.sin(H.yaw),cy=Math.cos(H.yaw),v=LRM.walk*(H.room==='hangar'||H.room==='gallery'?1:.75)*(K.ShiftLeft||K.ShiftRight?LRM.run:1)*Math.min(dt,.1)*((f&&s)?.71:1),nx=H.x+(sy*f-cy*s)*v,nz=H.z+(cy*f+sy*s)*v;
+  const sy=Math.sin(H.yaw),cy=Math.cos(H.yaw),v=LRM.walk*(H.room==='hangar'||H.room==='gallery'||H.room==='hall'?1:.75)*(K.ShiftLeft||K.ShiftRight?LRM.run:1)*Math.min(dt,.1)*((f&&s)?.71:1),nx=H.x+(sy*f-cy*s)*v,nz=H.z+(cy*f+sy*s)*v;
   if(!lrTry(H,nx,nz)&&!lrTry(H,nx,H.z))lrTry(H,H.x,nz);H.bob+=dt*8}
 // the bed's clock: the whole step run LRM.warp times a frame, single player only (as the hotel's bed)
 {const o=step;step=function(dt){const r=o.apply(this,arguments);try{if(LR){if(lrResting()&&!NET.on&&S&&running&&W&&!S.won)for(let i=1;i<LRM.warp&&LR&&lrResting();i++)o.call(this,dt);if(LR)lrTick(dt)}}catch(e){lrErr(e)}return r}}
 // heat cools LRM.cool times faster again while you lie on the bed (on top of lying low at a Lair)
 {const o=scanStep;scanStep=function(dt){const r=o.apply(this,arguments);try{if(!NET.cl&&S&&!S.unb){const cool=P=>{const h=P&&P.heat;if(!h)return;for(const f in h){h[f]=Math.max(0,h[f]-SM.cool*(LRM.cool-1)*dt);if(!h[f])delete h[f]}};
-    if(lrResting())cool(S.player);if(NET.host&&S.pilots)for(const pid in S.pilots){const P=S.pilots[pid];if(P&&P.lrRest&&P.docked==='lair')cool(P)}}}catch(e){lrErr(e)}return r}}
+    if(lrResting()){cool(S.player);if(LR.site&&LR.site.cool2)cool(S.player)}if(NET.host&&S.pilots)for(const pid in S.pilots){const P=S.pilots[pid];if(P&&P.lrRest&&(P.docked==='lair'||P.docked==='station')){cool(P);if(P.docked==='station')cool(P)}}}}catch(e){lrErr(e)}return r}}
 // any other way out of the bay (launching, a new sector, a new game, quitting) ends the walk
 {const o=undock;undock=function(){if(LR)lrLeave(true);return o.apply(this,arguments)}}
 {const o=enterSector;enterSector=function(){if(LR)lrLeave(true);return o.apply(this,arguments)}}
@@ -27957,22 +28017,23 @@ function lrTick(dt){const H=LR;if(!H)return;const P=S&&S.player,L=S&&(S.lairs||[
 {const o=quitGame;quitGame=function(){if(LR)lrLeave(true);return o.apply(this,arguments)}}
 // ---- the camera at your eyes
 const _lrv={x:0,y:0,z:0},_lrq={x:0,y:0,z:0,w:1},_lrq2={x:0,y:0,z:0,w:1},_lrP={x:0,y:0,z:0},_lrP2={x:0,y:0,z:0};
-function lrEye(H,o){if(H.mode==='lie'){const b=H.Pl.bed;o.x=b.x+.45;o.y=H.Pl.F+1.02;o.z=b.z}else{o.x=H.x;o.y=H.y+LRM.eye+Math.sin(H.bob||0)*.025;o.z=H.z}return o}
+function lrEye(H,o){if(H.mode==='lie'){const b=H.Pl.bed;o.x=b.ex===undefined?b.x+.45:b.ex;o.y=(b.y===undefined?H.Pl.F:b.y)+1.02;o.z=b.ez===undefined?b.z:b.ez}else{o.x=H.x;o.y=H.y+LRM.eye+Math.sin(H.bob||0)*.025;o.z=H.z}return o}
 {const o=updateCamera;updateCamera=function(dt){const r=o.apply(this,arguments);try{const H=LR;if(H&&W){const e=lrEye(H,_lrP);qRot(H.q,e.x,e.y,e.z,_lrv);cam.x=H.O.x+_lrv.x;cam.y=H.O.y+_lrv.y;cam.z=H.O.z+_lrv.z;
     qMul(H.q,qAxis(0,1,0,H.yaw,_lrq),_lrq2);qMul(_lrq2,qAxis(1,0,0,-H.pitch,_lrq),cam.q);cam.fov=cam.fovBase||62}}catch(e){lrErr(e)}return r}}
 // ---- drawing (after the world, depth cleared): the place, the ships on their cradles, the boarding steps, the forge's fire
 const LR_P=new Float32Array(16),LR_V=new Float32Array(16),LR_VP=new Float32Array(16);
-function lrDrawRoom(){const H=LR,Pl=H.Pl,t=W.t,cr0=CAMREL;if(!H.rm)H.rm=lrBuild(H.Pl,H.surf);if(!H.st)lrRefresh(H);
+function lrDrawRoom(){const H=LR,Pl=H.Pl,t=W.t,cr0=CAMREL;if(!H.rm)H.rm=H.site?H.site.build(H):lrBuild(H.Pl,H.surf);if(!H.st){if(H.site)H.site.refresh(H);else lrRefresh(H)}
   const f=1/Math.tan(cam.fov*Math.PI/360),n=LRM.n,fa=LRM.far;LR_P.fill(0);LR_P[0]=f/(VW/VH);LR_P[5]=f;LR_P[10]=(fa+n)/(n-fa);LR_P[11]=-1;LR_P[14]=2*fa*n/(n-fa);for(let i=0;i<16;i++)LR_V[i]=V[i];LR_V[12]=LR_V[13]=LR_V[14]=0;mMul(LR_VP,LR_P,LR_V);
   G.clear(G.DEPTH_BUFFER_BIT);G.enable(G.DEPTH_TEST);G.depthMask(true);G.depthFunc(G.LEQUAL);G.disable(G.BLEND);G.useProgram(PM.p);G.uniformMatrix4fv(PM.u.uVP,false,LR_VP);CAMREL=false;curMesh=null;
   try{const fl=1+.014*Math.sin(t*5.3)+.008*Math.sin(t*13.7);qRot(H.q,.25,.9,.35,_lrv);
-    G.uniform3f(PM.u.uL,_lrv.x,_lrv.y,_lrv.z);G.uniform3f(PM.u.uSun,.2,.19,.17);G.uniform3f(PM.u.uAmb,.78*fl,.77*fl,.76*fl);
+    G.uniform3f(PM.u.uL,_lrv.x,_lrv.y,_lrv.z);G.uniform3f(PM.u.uSun,.2,.19,.17);G.uniform3f(PM.u.uAmb,.78*fl,.77*fl,.76*fl);if(H.site&&H.site.light)try{H.site.light(H,fl)}catch(e){lrErr(e)}
     const rel=(x,y,z,q,sx,sy,sz)=>{qRot(H.q,x,y,z,_lrv);mModel(MM,H.O.x+_lrv.x-cam.x,H.O.y+_lrv.y-cam.y,H.O.z+_lrv.z-cam.z,q||H.q,sx||1,sy||sx||1,sz||sx||1)};
     rel(0,0,0);drawMesh(H.rm,MM);
     // the ships: yours on its cradle, the berthed one beside it; the boarding steps at your hull
     G.uniform3f(PM.u.uSun,.62,.58,.5);G.uniform3f(PM.u.uAmb,.36,.35,.35);
     const hull=(sp,h)=>{if(!h)return;rel(sp.x,h.y,sp.z,H.q,h.s);drawMesh(h.m.hull,MM);if(h.m.rim)drawMesh(h.m.rim,MM)};
-    if(MDL.ready){hull(Pl.ship,H.me);if(Pl.berth)hull(Pl.berth,H.bs)}
+    if(MDL.ready){if(H.site)for(const e of H.site.hulls(H))hull(e.sp,e.h);else{hull(Pl.ship,H.me);if(Pl.berth)hull(Pl.berth,H.bs)}}
+    if(H.site&&H.site.live)try{H.site.live(H,rel,t)}catch(e){lrErr(e)}
     G.uniform3f(PM.u.uSun,.3,.28,.25);G.uniform3f(PM.u.uAmb,.6,.6,.6);
     if(H.rampAt){const k=clamp(((H.me?H.me.y:1.6)-.2)/1.56,.5,2.4);rel(H.rampAt.x+1.6,0,H.rampAt.z,H.q,1,k,1);drawMesh(lrUnit('steps'),MM)}
     // added as light: the pressure curtain and the window glass, the forge's fire
@@ -28013,7 +28074,7 @@ function lrProj(H,x,y,z,o){qRot(H.q,x,y,z,_lrv);const dx=H.O.x+_lrv.x-cam.x,dy=H
 function lrScreen(H,a,b,c0,w,h,fn){const A=lrProj(H,a[0],a[1],a[2],{}),B=lrProj(H,b[0],b[1],b[2],{}),C=lrProj(H,c0[0],c0[1],c0[2],{});if(A.behind||B.behind||C.behind)return false;
   if((B.x-A.x)*(C.y-A.y)-(B.y-A.y)*(C.x-A.x)<=0)return false;const c=octx;c.save();c.setTransform(DPR*(B.x-A.x)/w,DPR*(B.y-A.y)/w,DPR*(C.x-A.x)/h,DPR*(C.y-A.y)/h,DPR*A.x,DPR*A.y);c.beginPath();c.rect(0,0,w,h);c.clip();try{fn(c,w,h)}catch(e){lrErr(e)}c.restore();return true}
 function lrHeatLine(P){try{return htHeatLine(P)}catch(e){return''}}
-function lrOverlay(){const H=LR,c=octx,P=S.player,p=W.player,Pl=H.Pl,L=H.L,F=Pl.F,o={x:0,y:0,d:0,behind:false},SF='"Saira Semi Condensed",sans-serif';c.setTransform(DPR,0,0,DPR,0,0);c.clearRect(0,0,VW,VH);
+function lrOverlay(){if(LR.site){LR.site.overlay(LR);return}const H=LR,c=octx,P=S.player,p=W.player,Pl=H.Pl,L=H.L,F=Pl.F,o={x:0,y:0,d:0,behind:false},SF='"Saira Semi Condensed",sans-serif';c.setTransform(DPR,0,0,DPR,0,0);c.clearRect(0,0,VW,VH);
   if(H.flash>0){c.fillStyle=`rgba(225,232,255,${.35*clamp(H.flash/.3,0,1)})`;c.fillRect(0,0,VW,VH)}
   const walk=H.mode==='walk'&&!H.panel;
   // the status board by the terminal: your ship, as it stands (repairs and rearming are done on docking)
@@ -28050,7 +28111,7 @@ function lrOverlay(){const H=LR,c=octx,P=S.player,p=W.player,Pl=H.Pl,L=H.L,F=Pl.
   c.fillText(`${lrOwner(L)?'Your Lair':'A Lair'} · ${DEF[L.sid].name} · level ${H.lv} · ${RN[H.room]||''}`,VW/2,28);
   if(H.panel)return;c.fillStyle='#f0b24a';let pr;
   if(H.mode==='lie')pr='E — get up';
-  else pr=near?(near.shut?`${near.name}: the Lair owner's to use`:`E — ${({ramp:'the boarding steps: back to the dock screen',term:'use the terminal (layout and fit)',cargo:'open the cargo area (hold and stash)',scrub:'use the scrub-tags bench',berth:'use the berth\'s terminal',shop:'use the workshop (fabricate)',map:'use the map table',up:'use the Lair console',bed:'lie down on the bed',con:'use the console (company screen, general news)'})[near.id]}`):'W A S D walk (Shift runs) · the mouse looks (click captures it, Esc frees it) · E uses what you stand at';
+  else pr=near?(near.shut?`${near.name}: the Lair owner's to use`:`E — ${({ramp:'the boarding steps: back to the dock screen',term:'use the terminal (layout and fit)',cargo:'open the cargo area (hold and stash)',scrub:'use the scrub-tags bench',berth:'use the berth\'s terminal',shop:'use the workshop (fabricate)',map:'use the map table',up:'use the Lair console',bed:'lie down on the bed',con:'use the console (company screen, general news)'})[near.id]||'use the kiosk: every screen of the Lair'}`):'W A S D walk (Shift runs) · the mouse looks (click captures it, Esc frees it) · E uses what you stand at · Q quick menu (every screen here)';
   c.fillText(pr,VW/2,VH*.84);c.font=`500 12px ${SF}`;c.fillStyle='rgba(207,214,228,.85)';
   if(H.mode==='lie')c.fillText(`Resting · ${NET.on?'':`the galaxy's clock ×${LRM.warp} · `}lying low ×${LAIR_B.cool}, the bed ×${LRM.cool} again · ${lrHeatLine(P)} · rested ${fmtT(Math.max(0,S.T-(H.lieT||S.T)))}`,VW/2,VH*.84+18);
   else c.fillText(`${fmt(P.credits)} cr · hold ${invMass(P.cargo)}/${p?p.st.cargo:0} t · stash ${invMass(L.stash)}/${lairStash(L)} t · ${lrHeatLine(P)}`,VW/2,VH*.84+18)}
@@ -28060,13 +28121,13 @@ function lrCardHtml(L,vis){const two=(L.lvl||1)>=2;if(vis)return`<div class="rca
 {const o=homeHtml;homeHtml=function(c,P,srcs,p){let h=o.apply(this,arguments);try{if(c&&(c.lairRec||c.lairVisit)&&!LR&&lrOpenOK()&&P===S.player&&!(CTX&&CTX!==NET.me))h+=lrCardHtml(c.lairRec||c.lairVisit,!c.lairRec)}catch(e){lrErr(e)}return h}}
 {const o=dockClick;dockClick=function(act,arg){if(act==='lairwalk'){dockErr='';let m='';try{m=lrEnter()}catch(e){lrErr(e);LR=null;m='The Lair\'s deck is closed just now.'}if(m){dockErr=m;try{renderDock()}catch(e){}}return}
   if(act==='lrback'){if(LR)lrPanel(null);return}return o.apply(this,arguments)}}
-{const o=renderDock;renderDock=function(){const r=o.apply(this,arguments);try{if(LR&&LR.panel==='dock'){const t=$('dTabs');if(t&&!t.querySelector('[data-act="lrback"]'))t.insertAdjacentHTML('afterbegin','<div class="act" style="margin:0 0 8px"><button class="btn pri sm" type="button" data-act="lrback">◀ Back to the Lair\'s deck <kbd>Esc</kbd></button></div>')}}catch(e){lrErr(e)}return r}}
+{const o=renderDock;renderDock=function(){const r=o.apply(this,arguments);try{if(LR&&LR.panel==='dock'){const t=$('dTabs');if(t&&!t.querySelector('[data-act="lrback"]'))t.insertAdjacentHTML('afterbegin','<div class="act" style="margin:0 0 8px"><button class="btn pri sm" type="button" data-act="lrback">◀ Back on foot <kbd>Esc</kbd></button></div>')}}catch(e){lrErr(e)}return r}}
 // ---- guests: lying down tells the host, which cools that pilot's heat faster (scanStep above)
 let lrRestSent=false;
 function lrRestSync(){if(!NET.cl)return;const on=lrResting();if(on!==lrRestSent){lrRestSent=on;netSend({t:'lrrest',on:on?1:0})}}
 {const o=lrTick;lrTick=function(dt){const r=o.apply(this,arguments);try{lrRestSync()}catch(e){lrErr(e)}return r}}
 {const o=lrLeave;lrLeave=function(){const r=o.apply(this,arguments);try{lrRestSync()}catch(e){lrErr(e)}return r}}
-{const o=hostRecv;hostRecv=function(L,m){if(m&&m.t==='lrrest'){const c=MP.cl[L.peer],P=c&&S&&S.pilots[c.pid];if(P)P.lrRest=m.on&&P.docked==='lair'?1:0;return}return o.apply(this,arguments)}}
+{const o=hostRecv;hostRecv=function(L,m){if(m&&m.t==='lrrest'){const c=MP.cl[L.peer],P=c&&S&&S.pilots[c.pid];if(P)P.lrRest=m.on&&(P.docked==='lair'||P.docked==='station')?1:0;return}return o.apply(this,arguments)}}
 {const o=hUndock;hUndock=function(pid,m){const P=S.pilots[pid];if(P)P.lrRest=0;return o.apply(this,arguments)}}
 
 // ---------------------------------------------------------------------------------------------------------------------------
@@ -28138,6 +28199,717 @@ function lrAxisPath(L,p,ox,oy,oz){const lv=(L.lvl||1)>=2?2:1,fr=lrFrame(L,lv);if
   if(D.t>=P.T){W.lairIn=null;p.thrusting=false;lairDock(L)}}}
 // launching: out of the mouth (the dock's own undock picks a direction with rdir: for a Lair it is the way the bay faces)
 {const o=undock;undock=function(){const P=S&&S.player;if(!P||P.docked!=='lair'||S.unb||typeof lairOut!=='function')return o.apply(this,arguments);const keep=rdir;rdir=function(){return lairOut()};try{return o.apply(this,arguments)}finally{rdir=keep}}}
+
+//@src 16zzzzzzzzzzzzzzzzzzzzzzzzzzzzzza_interior.js
+// ============================================================ walk-around interiors: the shared kit (user, 5 Dec 2026)
+// The Lair's walk (16zzzzzzzzzzzzzzzzzzzzzzzzzzzzz_lairroom.js) hands a place that is not a Lair to a "site" (LR.site). This file
+// is the kit every such place is built from: the Depot and the Station (…zb_depotroom.js) and the colonies (…zc_colwalk.js).
+//  - A PLAN is rooms (boxes on a floor height), doors between rooms that share a wall, stairs (ramps), props, stations
+//    (things you use with E), kiosks, signs, screens and people. iwPlan() is the builder; iwBuild() turns a plan into one mesh
+//    with the lamps baked in (lrBake), in the plan's STYLE SET.
+//  - A STYLE SET (IW_SETS) is the materials and the dressing of a place: wall, trim, floor and ceiling colours, the lamps, how
+//    high the rooms stand, and which dressing goes on the walls (pipes, ribs, rivets, arches, coves, panels, neon, patches,
+//    banners, planters). iwStyle(owner, rich) picks the set of whoever owns the place; props read the same set, so a new
+//    style is one more entry in IW_SETS.
+//  - Stations carry who may use them (perm: 'all', 'off' the owner and officers, 'own' the owner) and what they open: a dock
+//    tab (the dock itself over the room, as at the Lair), a panel, or the site's own action. Nothing here holds goods or credits.
+//  - Fast mode (lrFast in the Lair's file): Q, the on-screen button or a kiosk lists every station you may use.
+const IW={F:5,gh:4.2,wt:.4};
+let IW_FORCE=null;
+const IW_SETS={
+  company:{nm:'company works',wall:[.3,.32,.36],trim:[.2,.21,.24],floor:[.2,.21,.235],ceil:[.15,.16,.18],metal:[.34,.36,.4],dark:[.07,.075,.085],lightC:[1,.86,.68],lightK:.9,amb:.5,hK:1,vary:.07,dado:1.1,pipes:1,ribs:1,wood:[.4,.3,.2]},
+  companyHi:{nm:'company finish',wall:[.56,.55,.53],trim:[.3,.3,.33],floor:[.3,.29,.28],ceil:[.42,.42,.44],metal:[.5,.5,.52],dark:[.08,.08,.09],lightC:[1,.9,.74],lightK:1,amb:.6,hK:1.12,vary:.03,dado:1.1,panels:1,plants:1,banners:1,wood:[.5,.36,.22]},
+  halcyon:{nm:'Halcyon',wall:[.84,.86,.88],trim:[.62,.7,.72],floor:[.66,.7,.72],ceil:[.88,.9,.92],metal:[.75,.78,.8],dark:[.12,.16,.18],lightC:[.86,1,.97],lightK:1,amb:.68,hK:1.25,vary:.02,dado:.9,curves:1,glass:1,banners:1,plants:1,panels:1,wood:[.8,.78,.72],
+    names:{conc:'Charter concourse',market:'Market floor',tavern:'Charter lounge',plaza:'Banking floor'}},
+  varkesh:{nm:'Varkesh',wall:[.3,.27,.25],trim:[.17,.15,.14],floor:[.2,.18,.17],ceil:[.14,.12,.11],metal:[.36,.33,.31],dark:[.06,.05,.05],lightC:[1,.5,.2],lightK:.95,amb:.4,hK:.82,vary:.08,dado:1.3,rivets:1,ribs:1,blast:1,notices:1,wood:[.3,.26,.22],
+    names:{conc:'Muster hall',market:'Quartermaster stores',tavern:'Mess hall',plaza:'Drill yard'}},
+  ostrova:{nm:'Ostrova',wall:[.17,.16,.2],trim:[.6,.45,.2],floor:[.13,.12,.15],ceil:[.1,.09,.13],metal:[.55,.42,.2],dark:[.05,.04,.07],lightC:[.72,.56,1],lightK:.85,amb:.42,hK:1.5,vary:.05,dado:1.4,arches:1,stacks:1,wood:[.3,.2,.14],
+    names:{conc:'Reading hall',market:'Archive exchange',tavern:'Refectory',plaza:'Drive shrine'}},
+  freeport:{nm:'freeport',wall:[.36,.33,.3],trim:[.25,.3,.33],floor:[.24,.23,.22],ceil:[.19,.19,.2],metal:[.4,.4,.4],dark:[.07,.07,.08],lightC:[1,.82,.9],lightK:.9,amb:.52,hK:1,vary:.2,dado:1.1,patch:1,neon:1,pipes:1,stalls:1,wood:[.42,.32,.22],
+    names:{conc:'The crossways',market:'Bazaar',tavern:'Cantina',plaza:'Market square'}},
+  unbound:{nm:'Unbound',wall:[.3,.24,.2],trim:[.18,.14,.12],floor:[.22,.19,.17],ceil:[.13,.11,.1],metal:[.34,.28,.22],dark:[.06,.05,.045],lightC:[1,.72,.4],lightK:.78,amb:.36,hK:.95,vary:.25,dado:1.2,patch:1,scrap:1,hang:1,wood:[.34,.24,.16],
+    names:{conc:'The gut',market:'Fence row',tavern:'The Rusty Tankard',plaza:'Salvage yard'}}};
+// the style of a place: its owner's set, in the owner's colour. rich (0..1) lifts the company's working metal toward finished
+// panels (a Station rising with its level)
+function iwStyle(owner,rich,pid){let k=owner==='player'?'company':owner==='neutral'?'freeport':owner==='pirate'?'unbound':IW_SETS[owner]?owner:'freeport';if(IW_FORCE&&IW_SETS[IW_FORCE])k=IW_FORCE;
+  let acc=[.9,.7,.3];try{acc=hexRGB(owner==='player'?coCol(pid||'me'):sideCol(owner))}catch(e){}if(IW_FORCE&&IW_FORCE!=='company')try{acc=hexRGB(sideCol(IW_FORCE==='freeport'?'neutral':IW_FORCE==='unbound'?'pirate':IW_FORCE))}catch(e){}
+  const B=IW_SETS[k],s=Object.assign({},B,{key:k,acc,rich:0});
+  if(k==='company'&&rich>0){const H=IW_SETS.companyHi,t=clamp(rich,0,1);for(const f of['wall','trim','floor','ceil','metal','lightC','wood'])s[f]=mixC(B[f],H[f],t);s.amb=B.amb+(H.amb-B.amb)*t;s.hK=B.hK+(H.hK-B.hK)*t;s.vary=B.vary+(H.vary-B.vary)*t;s.pipes=t<.45;s.ribs=t<.7;s.panels=t>=.3;s.plants=t>=.3;s.banners=1;s.rich=t}
+  return s}
+function iwName(S0,k,def){return S0.names&&S0.names[k]||def}
+// ---- the plan builder
+function iwPlan(S0,seed){const b=LRM.body,P={S:S0,seed:seed||7,zones:[],sol:[],rooms:{},rl:[],doors:[],stairs:[],props:[],st:[],kiosks:[],npc:[],signs:[],screens:[],hulls:[],dyn:[],gspots:[],shut:[]};
+  P.room=(id,name,x0,x1,z0,z1,y,h,o)=>{const R=Object.assign({id,name,x0,x1,z0,z1,y:y||0,h:h||IW.gh,gaps:{n:[],s:[],e:[],w:[]},no:{}},o||{});P.rooms[id]=R;P.rl.push(R);if(!R.nozone)P.zone(id,x0+b,x1-b,z0+b,z1-b,R.y,R.lock);return R};
+  P.zone=(room,x0,x1,z0,z1,y,lock,ramp)=>{const Z=[x0,x1,z0,z1];Z.y=y||0;Z.room=room;if(lock)Z.lock=1;if(ramp)Z.ramp=ramp;P.zones.push(Z);return Z};
+  P.so=(x,z,hw,hd,y)=>P.sol.push([x,z,hw,hd,y||0]);
+  // a door between two rooms that share a wall: c along the wall, w wide; o.lock: only the owner and officers pass
+  P.door=(a,b2,c,w,o)=>{const A=P.rooms[a],B=P.rooms[b2];o=o||{};w=w||2.2;const y=o.y===undefined?Math.max(A.y,B.y):o.y,top=y+(o.top||2.7);let ax;
+    if(Math.abs(A.x1-B.x0)<1.2)ax='e';else if(Math.abs(B.x1-A.x0)<1.2)ax='w';else if(Math.abs(A.z1-B.z0)<1.2)ax='s';else ax='n';
+    const op={e:'w',w:'e',s:'n',n:'s'}[ax];A.gaps[ax].push([c-w/2,c+w/2,y,top]);B.gaps[op].push([c-w/2,c+w/2,y,top]);let Z,m;
+    if(ax==='e'){Z=[A.x1-b-.15,B.x0+b+.15,c-w/2+.3,c+w/2-.3];m=[(A.x1+B.x0)/2,c]}else if(ax==='w'){Z=[B.x1-b-.15,A.x0+b+.15,c-w/2+.3,c+w/2-.3];m=[(B.x1+A.x0)/2,c]}
+    else if(ax==='s'){Z=[c-w/2+.3,c+w/2-.3,A.z1-b-.15,B.z0+b+.15];m=[c,(A.z1+B.z0)/2]}else{Z=[c-w/2+.3,c+w/2-.3,B.z1-b-.15,A.z0+b+.15];m=[c,(B.z1+A.z0)/2]}
+    P.zone(o.lock?b2:a,Z[0],Z[1],Z[2],Z[3],y,o.lock);P.doors.push({A,B,ax,c,w,y,top,x:m[0],z:m[1],lock:o.lock,open:o.open,la:o.la===undefined?B.name:o.la,lb:o.lb===undefined?A.name:o.lb});};
+  // a shut doorway (a wing not yet built): a shutter on A's wall with a sign
+  P.shutter=(a,side,c,w,txt)=>{P.shut.push({R:P.rooms[a],side,c,w:w||3,txt})};
+  // a stair: a ramp along z from the foot (zf, y0) to the top (zt, y1) in the strip x0..x1
+  P.stair=(room,x0,x1,zf,zt,y0,y1,lock)=>{const lo=Math.min(zf,zt)-.7,hi=Math.max(zf,zt)+.7;P.zone(room,x0+.3,x1-.3,lo,hi,0,lock,z=>y0+(y1-y0)*clamp((z-zf)/(zt-zf),0,1));P.stairs.push({x0,x1,zf,zt,y0,y1})};
+  P.prop=(k,x,z,y,yaw,a)=>{P.props.push({k,x,z,y:y||0,yaw:yaw||0,a:a||{}});const s=IW_SOL[k];if(s){const sw=Math.abs(Math.sin(yaw||0))>.7,m=a&&a.len?a.len/2:0;let hw=m||s[0],hd=s[1];if(a&&a.sw){hw=a.sw;hd=a.sd}P.so(x,z,sw?hd:hw,sw?hw:hd,y||0)}};
+  // a station: where you stand (x, z, y) and what you face (ax, az)
+  P.stn=(id,x,z,y,ax,az,name,sub,o)=>{const f=lrFloorAt(P,x,z,y||0),s=Object.assign({id,x,z,y:y||0,a:[ax,az],name,sub,perm:'all',room:f?f.room:''},o||{});P.st.push(s);return s};
+  P.kiosk=(x,z,y,yaw)=>{const n=P.kiosks.length+1;P.kiosks.push([x,z,y||0,yaw||0,n]);P.so(x,z,.4,.35,y||0);P.stn('kiosk'+n,x+Math.sin(yaw||0)*.95,z+Math.cos(yaw||0)*.95,y||0,x,z,'Kiosk','every screen you may use here, from where you stand',{kiosk:1})};
+  P.sign=(x,y,z,t,o)=>P.signs.push(Object.assign({x,y,z,t},o||{}));
+  P.screen=(a,b2,c,w,h,fn,room)=>P.screens.push({a,b:b2,c,w,h,fn,room});
+  P.person=(o)=>P.npc.push(Object.assign({ph:P.npc.length*1.37,sp:1.1},o));
+  return P}
+// what a prop takes up on the floor: [half-width, half-depth] before its turn
+const IW_SOL={workbench:[1.6,.5],bench:[1,.3],facade:[6,5],flag:[.15,.15],depboard:[2.6,.15],machine:[1.3,1],forge:[1.6,1.4],console:[.9,.45],table:[.75,.75],bar:[2,.45],bed:[1.1,.85],desk:[1.1,.55],bunk:[1.05,.55],planter:[.8,.8],stall:[1.5,.9],shelf:[1.6,.35],shrine:[1,1],
+  locker:[.5,.3],sofa:[1.2,.5],maptable:[1,1],gunseat:[.8,.9],prefab:[3,2.2],lamppost:[.2,.2],tree:[.5,.5],fount:[1.6,1.6],crates:[1.1,1.1],board:[0,0],rack:[0,0],tram:[1.5,5]};
+function iwClear(R,sd,a,m){for(const q of R.gaps[sd])if(a>q[0]-(m||.7)&&a<q[1]+(m||.7))return false;return true}
+// ---- the mesh of a plan
+function iwBuild(P){const g=new GB(),gl=new GB(),S0=P.S,rn=cvBrRng(9000+(P.seed||7)*31),glow=[],fires=[];let sid=0;
+  const ACC=S0.acc,MT=S0.metal,DK=S0.dark,BLK=[.05,.055,.065],v=(c,a)=>scaleC(c,1-(a===undefined?S0.vary:a)+rn()*(a===undefined?S0.vary:a)*2);
+  const hsh=(i,j,s)=>{let h=(Math.imul(i,374761393)+Math.imul(j,668265263)+Math.imul(s,1274126177))|0;h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967296};
+  const sheet=(P0,U,V,N,amp,cell,col,vr)=>{const nu=Math.max(1,Math.round(Math.hypot(U[0],U[1],U[2])/cell)),nv=Math.max(1,Math.round(Math.hypot(V[0],V[1],V[2])/cell)),s=++sid;
+    const pt=(i,j)=>{const e=(i===0||j===0||i===nu||j===nv)?0:amp*(.1+.9*hsh(i,j,s)),a=i/nu,b=j/nv;return[P0[0]+U[0]*a+V[0]*b+N[0]*e,P0[1]+U[1]*a+V[1]*b+N[1]*e,P0[2]+U[2]*a+V[2]*b+N[2]*e]};
+    g.T=null;for(let i=0;i<nu;i++)for(let j=0;j<nv;j++){const a=pt(i,j),b=pt(i+1,j),c=pt(i+1,j+1),d=pt(i,j+1),k=[a[0]+N[0]*300,a[1]+N[1]*300,a[2]+N[2]*300],cc=v(col,vr);g.tri(a,b,c,cc,0,k);g.tri(a,c,d,cc,0,k)}};
+  const bx=(x,y,z,w,h,d,col,em,q)=>g.set(x,y,z,q).box(w,h,d,col,em);
+  const lamp=(x,y,z,k,rad,R)=>{const c=S0.lightC;k*=.42;if(R&&R.sky){bx(x,y,z,.5,.12,.5,c,1);glow.push([x,y-.8,z,c,k*S0.lightK,rad]);return}
+    if(S0.hang){const dl=.9+rn()*.8;bx(x,y-dl/2,z,.03,dl,.03,BLK);bx(x,y-dl-.12,z,.26,.24,.26,c,1);bx(x,y-dl+.04,z,.4,.07,.4,DK);glow.push([x,y-dl-.6,z,c,k*S0.lightK,rad]);return}
+    if(S0.curves||S0.panels){bx(x,y-.03,z,1.5,.05,.34,c,1)}else if(S0.arches){bx(x,y-.5,z,.05,1,.05,S0.trim);bx(x,y-1.05,z,.3,.34,.3,c,1)}else{bx(x,y-.08,z,.5,.16,.5,c,1);bx(x,y+.04,z,.66,.1,.66,DK)}
+    glow.push([x,y-(S0.arches?1.5:.6),z,c,k*S0.lightK,rad])};
+  // ---- the shell of each room
+  const wall=(R,sd)=>{if(R.no[sd])return;const hz=sd==='n'||sd==='s',a0=hz?R.x0:R.z0,a1=hz?R.x1:R.z1,f=sd==='n'?R.z0:sd==='s'?R.z1:sd==='w'?R.x0:R.x1,N=sd==='n'?[0,0,-1]:sd==='s'?[0,0,1]:sd==='w'?[-1,0,0]:[1,0,0],
+      y0=R.y,y1=R.y+R.h,amp=R.rock?.8:0,cell=R.rock?3:Math.max(1.5,R.cell||1.8),da=R.dado===0||R.rock?0:S0.dado,wc=R.wcol||S0.wall,dc=R.dcol||S0.trim;
+    const one=(a,b,ya,yb,col)=>{if(b-a<.03||yb-ya<.03)return;if(hz)sheet([a,ya,f],[b-a,0,0],[0,yb-ya,0],N,amp,cell,col);else sheet([f,ya,a],[0,0,b-a],[0,yb-ya,0],N,amp,cell,col)};
+    const seg=(a,b,ya,yb)=>{if(da&&ya<=y0+.01&&yb>y0+da+.4){one(a,b,ya,y0+da,dc);one(a,b,y0+da,yb,wc)}else one(a,b,ya,yb,ya<y0+da-.01&&da?dc:wc)};
+    let c=a0;for(const q of R.gaps[sd].slice().sort((p,r)=>p[0]-r[0])){seg(c,q[0],y0,y1);seg(q[0],q[1],y0,q[2]);seg(q[0],q[1],q[3],y1);
+      if(q[4]){const p=hz?[[q[0],q[2],f],[q[1],q[2],f],[q[1],q[3],f],[q[0],q[3],f]]:[[f,q[2],q[0]],[f,q[2],q[1]],[f,q[3],q[1]],[f,q[3],q[0]]];gl.T=null;gl.quad(p[0],p[1],p[2],p[3],[.4,.62,.8],1,[p[0][0]-N[0]*50,p[0][1],p[0][2]-N[2]*50]);
+        const n=Math.max(1,Math.round((q[1]-q[0])/3.2));for(let i=0;i<=n;i++){const a=q[0]+(q[1]-q[0])*i/n;if(hz)bx(a,(q[2]+q[3])/2,f,.09,q[3]-q[2],.14,S0.trim);else bx(f,(q[2]+q[3])/2,a,.14,q[3]-q[2],.09,S0.trim)}
+        if(hz){bx((q[0]+q[1])/2,q[2],f,q[1]-q[0],.1,.18,S0.trim);bx((q[0]+q[1])/2,q[3],f,q[1]-q[0],.1,.18,S0.trim)}else{bx(f,q[2],(q[0]+q[1])/2,.18,.1,q[1]-q[0],S0.trim);bx(f,q[3],(q[0]+q[1])/2,.18,.1,q[1]-q[0],S0.trim)}}
+      c=q[1]}seg(c,a1,y0,y1)};
+  // a point a little way in from a wall: along a, d metres into the room
+  const at=(R,sd,a,d)=>sd==='n'?[a,R.z0+d]:sd==='s'?[a,R.z1-d]:sd==='w'?[R.x0+d,a]:[R.x1-d,a];
+  const dress=R=>{const w=R.x1-R.x0,d=R.z1-R.z0,y0=R.y,y1=R.y+R.h,big=w*d>420,arm=R.arm||0;
+    if(!R.sky&&!R.nolamp){const sp=R.lsp||(big?11:6),nx=Math.max(1,Math.round(w/sp)),nz=Math.max(1,Math.round(d/sp));for(let i=0;i<nx;i++)for(let j=0;j<nz;j++)lamp(R.x0+w*(i+.5)/nx,y1-.04,R.z0+d*(j+.5)/nz,R.lk||.85,R.lr||Math.max(4.5,Math.min(sp*1.05,R.h*1.5+2)),R)}
+    if(R.bare||R.sky)return;
+    for(const sd of'nsew'){if(R.no[sd])continue;const hz=sd==='n'||sd==='s',a0=hz?R.x0:R.z0,a1=hz?R.x1:R.z1,L=a1-a0;
+      const along=(sp,fn)=>{const n=Math.max(1,Math.round(L/sp));for(let i=0;i<n;i++){const a=a0+L*(i+.5)/n;if(iwClear(R,sd,a))fn(a,i)}};
+      const wb=(a,dd,y,ww,hh,th,col,em)=>{const p=at(R,sd,a,dd);if(hz)bx(p[0],y,p[1],ww,hh,th,col,em);else bx(p[0],y,p[1],th,hh,ww,col,em)};
+      // ribs: columns up the walls, heavier with the armour works
+      if(S0.ribs||arm)along(big?9:6,(a)=>{const t=.34+.22*arm;wb(a,t/2,y0+R.h/2,.5+.25*arm,R.h,t,v(MT));if(arm>=2)wb(a,t+.03,y0+1.2,.7+.25*arm,.5,.06,[.95,.64,.1],.25);if(arm>=3)wb(a,t/2+.2,y0+R.h-.4,1.6,.5,t+.4,v(S0.trim))});
+      if(S0.pipes&&L>5){for(const[yy,r]of[[R.h-.5,.09],[R.h-.75,.06]]){let c=a0;const G=R.gaps[sd].filter(q=>q[3]>y0+yy-.2).sort((p,q)=>p[0]-q[0]);for(const q of G.concat([[a1,a1]])){if(q[0]-c>.3)wb((c+q[0])/2,r+.03,y0+yy,q[0]-c,r*2,r*2,yy>R.h-.6?v(MT):scaleC(ACC,.5));c=q[1]}}
+        along(7,(a)=>wb(a+1.2,.16,y0+R.h-.5,.3,.34,.3,scaleC(ACC,.7)))}
+      if(S0.rivets){for(const yy of[S0.dado,2.5])if(yy<R.h-.4)along(1.6,(a)=>wb(a,.03,y0+yy,.1,.1,.06,DK));along(4.5,(a)=>wb(a+2.2,.02,y0+R.h/2,.06,R.h,.04,DK))}
+      if(S0.arches)along(Math.max(4,R.h*.9),(a)=>{wb(a-1.6,.12,y0+R.h*.42,.16,R.h*.84,.16,S0.trim);wb(a+1.6,.12,y0+R.h*.42,.16,R.h*.84,.16,S0.trim);wb(a,.12,y0+R.h*.84,3.36,.16,.16,S0.trim);wb(a,.1,y0+R.h*.84+.3,1.8,.12,.14,S0.trim);wb(a,.06,y0+R.h*.5,.12,R.h*.5,.04,S0.lightC,.7);glow.push([...((p)=>[p[0],y0+R.h*.5,p[1]])(at(R,sd,a,.5)),S0.lightC,.22,3.2])});
+      if(S0.curves){let c=a0;for(const q of R.gaps[sd].slice().sort((p,r)=>p[0]-r[0]).concat([[a1,a1,0,0]])){if(q[0]-c>.3){wb((c+q[0])/2,.03,y0+S0.dado+.03,q[0]-c,.05,.04,ACC,.75);wb((c+q[0])/2,.2,y1-.2,q[0]-c,.4,.4,S0.wall)}c=q[1]}}
+      if(S0.panels&&!S0.curves){along(3,(a)=>wb(a+1.5,.02,y0+R.h/2+S0.dado/2,.04,R.h-S0.dado,.03,S0.trim));let c=a0;for(const q of R.gaps[sd].slice().sort((p,r)=>p[0]-r[0]).concat([[a1,a1,0,0]])){if(q[0]-c>.3)wb((c+q[0])/2,.03,y0+S0.dado+.02,q[0]-c,.06,.04,ACC,.3);c=q[1]}}
+      if(S0.neon&&L>4)along(5.5,(a,i)=>{const c=[[1,.25,.6],[.3,.9,1],[1,.8,.2],[.5,1,.4]][(i+sid)%4],yy=y0+2.3+rn()*Math.max(.2,R.h-3.2),ln=1+rn()*1.6;wb(a,.06,yy,ln,.1,.06,c,1);if(rn()<.5)wb(a,.06,yy+.3,ln*.6,.08,.06,c,1);glow.push([...((p)=>[p[0],yy,p[1]])(at(R,sd,a,.6)),c,.3,3])});
+      if(S0.patch)along(3.4,(a)=>{if(rn()<.75){const ww=1.2+rn()*1.6,hh=.8+rn()*1.6;wb(a,.03,y0+.6+hh/2+rn()*(R.h-hh-1),ww,hh,.06,v(mixC(S0.wall,S0.scrap?[.42,.26,.16]:ACC,rn()*.35),.2));if(S0.scrap&&rn()<.5)wb(a,.07,y0+1.5+rn(),ww*.9,.07,.05,DK)}});
+      if(S0.notices&&L>6)along(8,(a)=>{wb(a,.03,y0+1.9,1.1,.8,.04,[.75,.7,.6]);wb(a,.05,y0+2.1,.9,.1,.02,[.6,.15,.1]);for(let i=0;i<3;i++)wb(a,.05,y0+1.9-i*.14,.8,.04,.02,BLK)});
+      if(S0.banners&&(big||R.banner)&&R.h>3.6)along(big?8:5,(a)=>{const hh=Math.min(3.2,R.h-2);wb(a,.05,y1-.5-hh/2,1,hh,.04,scaleC(ACC,.85),.08);wb(a,.07,y1-.5-hh/2,.5,.5,.03,[.92,.9,.84],.15);wb(a,.06,y1-.45,1.2,.08,.08,S0.trim)});
+      if(S0.stacks&&R.stk&&L>6)along(4,(a)=>{for(let k=0;k<Math.floor((R.h-.6)/.62);k++){wb(a,.2,y0+.3+k*.62,2.6,.05,.4,S0.wood);for(let j=0;j<7;j++)if(rn()<.85)wb(a-1.1+j*.36,.2,y0+.56+k*.62,.26,.42,.3,v([[.4,.18,.16],[.2,.25,.4],[.5,.42,.2],[.2,.34,.26]][Math.floor(rn()*4)],.2))}});
+    }
+    if(S0.ribs&&big&&!R.nobeam){const n=Math.round(d/9);for(let i=1;i<n;i++)bx((R.x0+R.x1)/2,y1-.45,R.z0+d*i/n,w,.9,.6,v(MT))}
+    if(S0.arches&&big){const n=Math.round(d/8);for(let i=1;i<n;i++){bx((R.x0+R.x1)/2,y1-.3,R.z0+d*i/n,w,.2,.2,S0.trim)}}
+    if(S0.curves&&big){const n=Math.round(d/8);for(let i=1;i<n;i++)bx((R.x0+R.x1)/2,y1-.06,R.z0+d*i/n,w,.05,.12,ACC,.6)}
+  };
+  for(const R of P.rl){const cell=R.cell||(Math.max(R.x1-R.x0,R.z1-R.z0)>44?3.2:1.9),y1=R.y+R.h;
+    if(!R.nofloor)sheet([R.x0,R.y,R.z0],[R.x1-R.x0,0,0],[0,0,R.z1-R.z0],[0,-1,0],0,cell,R.fcol||S0.floor,.06);
+    if(!R.sky&&!R.dome)sheet([R.x0,y1,R.z0],[R.x1-R.x0,0,0],[0,0,R.z1-R.z0],[0,1,0],R.rock?1.2:0,cell,R.ccol||S0.ceil,.05);
+    for(const sd of'nsew')wall(R,sd);dress(R);
+    if(R.dome){const xm=(R.x0+R.x1)/2,zm=(R.z0+R.z1)/2,ya=y1+R.dome,C=[.45,.7,.8];gl.T=null;for(const[a,b]of[[[R.x0,y1,R.z0],[R.x1,y1,R.z0]],[[R.x1,y1,R.z0],[R.x1,y1,R.z1]],[[R.x1,y1,R.z1],[R.x0,y1,R.z1]],[[R.x0,y1,R.z1],[R.x0,y1,R.z0]]])gl.tri(a,b,[xm,ya,zm],C,1,[xm,-50,zm]);
+      for(const[x,z]of[[R.x0,R.z0],[R.x1,R.z0],[R.x1,R.z1],[R.x0,R.z1],[xm,R.z0],[xm,R.z1],[R.x0,zm],[R.x1,zm]]){const dx=xm-x,dz=zm-z,l=Math.hypot(dx,dz,R.dome),q=qLook(dx,R.dome,dz,0,1,0,q0());bx((x+xm)/2,(y1+ya)/2,(z+zm)/2,.14,.14,l,S0.trim,0,q)}}
+    if(R.slab){bx((R.x0+R.x1)/2,R.y-.22,(R.z0+R.z1)/2,R.x1-R.x0,.4,R.z1-R.z0,v(MT,.04));for(const sd of R.rail||[]){const hz=sd==='n'||sd==='s',f=sd==='n'?R.z0:sd==='s'?R.z1:sd==='w'?R.x0:R.x1,a0=hz?R.x0:R.z0,a1=hz?R.x1:R.z1;let c=a0;for(const q of R.gaps[sd].slice().sort((p,r)=>p[0]-r[0]).concat([[a1,a1]])){if(q[0]-c>.2){const m=(c+q[0])/2,L=q[0]-c;if(hz){bx(m,R.y+1.05,f,L,.07,.07,S0.trim);bx(m,R.y+.55,f,L,.9,.03,[.4,.6,.7],.15)}else{bx(f,R.y+1.05,m,.07,.07,L,S0.trim);bx(f,R.y+.55,m,.03,.9,L,[.4,.6,.7],.15)}}c=q[1]}}}
+    if(R.ext)iwExt(R,{g,gl,bx,sheet,v,rn,glow,S0})}
+  // ---- door frames, shutters, stairs
+  for(const D of P.doors){const hz=D.ax==='n'||D.ax==='s',t=.55+(D.A.arm||0)*.12,col=D.lock?scaleC(ACC,.8):S0.blast?v(MT):S0.trim,h=D.top-D.y;
+    for(const s of[-1,1]){if(hz)bx(D.c+s*(D.w/2+.12),D.y+h/2,D.z,.24,h,t,col);else bx(D.x,D.y+h/2,D.c+s*(D.w/2+.12),t,h,.24,col)}
+    if(hz){bx(D.c,D.top+.12,D.z,D.w+.48,.24,t,col);bx(D.c,D.y+.01,D.z,D.w,.02,t,S0.trim);if(S0.blast||D.A.arm>=2)bx(D.c,D.top+.34,D.z,D.w+.3,.2,t+.06,[.95,.64,.1],.2)}
+    else{bx(D.x,D.top+.12,D.c,t,.24,D.w+.48,col);bx(D.x,D.y+.01,D.c,t,.02,D.w,S0.trim);if(S0.blast||D.A.arm>=2)bx(D.x,D.top+.34,D.c,t+.06,.2,D.w+.3,[.95,.64,.1],.2)}
+    if(D.lock){const c=[1,.3,.2];if(hz){bx(D.c+D.w/2+.12,D.y+1.5,D.z+t/2+.01,.1,.16,.03,c,1);bx(D.c+D.w/2+.12,D.y+1.5,D.z-t/2-.01,.1,.16,.03,c,1)}else{bx(D.x+t/2+.01,D.y+1.5,D.c+D.w/2+.12,.03,.16,.1,c,1);bx(D.x-t/2-.01,D.y+1.5,D.c+D.w/2+.12,.03,.16,.1,c,1)}}}
+  for(const Sh of P.shut){const R=Sh.R,p=at(R,Sh.side,Sh.c,.08),hz=Sh.side==='n'||Sh.side==='s';if(hz){bx(p[0],R.y+1.45,p[1],Sh.w,2.9,.12,v(MT,.04));for(let i=0;i<7;i++)bx(p[0],R.y+.3+i*.4,p[1],Sh.w,.05,.16,DK);bx(p[0],R.y+3,p[1],Sh.w+.4,.2,.2,[.95,.64,.1],.2)}
+    else{bx(p[0],R.y+1.45,p[1],.12,2.9,Sh.w,v(MT,.04));for(let i=0;i<7;i++)bx(p[0],R.y+.3+i*.4,p[1],.16,.05,Sh.w,DK);bx(p[0],R.y+3,p[1],.2,.2,Sh.w+.4,[.95,.64,.1],.2)}}
+  for(const St of P.stairs){const n=Math.max(4,Math.round(Math.abs(St.y1-St.y0)/.25)),xm=(St.x0+St.x1)/2,w=St.x1-St.x0;for(let i=0;i<n;i++){const u=(i+.5)/n,z=St.zf+(St.zt-St.zf)*u,y=St.y0+(St.y1-St.y0)*u;bx(xm,y-.14,z,w-.1,.1,Math.abs(St.zt-St.zf)/n+.04,v(MT,.04))}
+    const ln=Math.hypot(St.zt-St.zf,St.y1-St.y0),an=Math.atan2(St.y1-St.y0,St.zt-St.zf),q=qAxis(1,0,0,-an,q0());for(const s of[-1,1]){bx(xm+s*(w/2-.08),(St.y0+St.y1)/2+.95,(St.zf+St.zt)/2,.06,.06,ln,S0.trim,0,q);bx(xm+s*(w/2-.08),(St.y0+St.y1)/2-.3,(St.zf+St.zt)/2,.08,.3,ln,DK,0,q)}
+    glow.push([xm,(St.y0+St.y1)/2+2.4,(St.zf+St.zt)/2,S0.lightC,.5,6])}
+  for(const k of P.kiosks)lrKioskMesh(g,k[0],k[2],k[1],k[3],glow,mixC(ACC,[.5,.9,1],.5));
+  try{iwProps(g,gl,P,glow,fires,rn,v)}catch(e){lrErr(e)}
+  if(P.extra)try{P.extra(g,gl,glow,fires,{bx,sheet,lamp,v,rn})}catch(e){lrErr(e)}
+  lrBake(g.d,glow,P.amb===undefined?S0.amb:P.amb);const rm=g.upload();rm.glass=gl.upload();rm.fires=fires;return rm}
+// ---- the outside of a building that stands on a street: outward walls with the room's own doorways, upper storeys with lit
+// windows, a roof and its owner's crown (a dome, bastions, a spire, a neon board, welded plates)
+function iwCrown(K,x,y,z,w,d,big){const{bx,g,S0,rn,glow}=K,k=S0.key,m=Math.min(w,d),A=S0.acc;
+  if(k==='halcyon'){g.set(x,y+.3,z).cyl(m*.3,m*.3,.6,12,[.93,.95,.97]);g.set(x,y+.6,z,null,1,.7,1).sphere(m*.28,5,12,[.5,.84,.86],.2);bx(x,y+.75,z,m*.66,.1,m*.66,[.4,1,.95],.8)}
+  else if(k==='varkesh'){for(const sx of[-1,1])for(const sz of[-1,1])bx(x+sx*w*.42,y+.9,z+sz*d*.42,w*.18,2.6,d*.18,[.2,.16,.15]);if(big){g.set(x+w*.2,y+3,z-d*.2).cyl(m*.05,m*.07,6,8,[.18,.15,.14]);bx(x+w*.2,y+6.2,z-d*.2,m*.1,.4,m*.1,[1,.55,.2],1)}}
+  else if(k==='ostrova'){bx(x,y+.4,z,w*.4,.8,d*.4,S0.trim);g.set(x,y+.8+m*.5,z).cyl(m*.17,.05,m,4,[.21,.2,.26]);bx(x,y+.9+m,z,.3,.3,.3,[.75,.55,1],1)}
+  else if(k==='freeport'){const c=[[1,.5,.82],[.5,.85,1],[1,.78,.42],[.5,1,.45]][Math.floor(rn()*4)];bx(x,y+1.6,z+d*.4,w*.6,2.6,.2,[.1,.1,.12]);bx(x,y+1.6,z+d*.4+.12,w*.52,2,.05,c,1);bx(x-w*.2,y+.6,z-d*.1,1.8,1.2,1.2,[.75,.32,.2]);bx(x+w*.2,y+.5,z-d*.2,1.6,1,1.2,[.2,.5,.6]);bx(x+w*.35,y+2.5,z-d*.35,.08,5,.08,S0.metal)}
+  else if(k==='unbound'){bx(x-w*.15,y+1,z,w*.4,2,d*.5,[.3,.22,.17]);bx(x+w*.5,y-2,z,.3,3,d*.5,[.44,.27,.16]);bx(x+w*.3,y+1.6,z-d*.3,.06,3.2,.06,[.1,.1,.1]);bx(x+w*.3,y+3.3,z-d*.3,.3,.3,.3,S0.lightC,1)}
+  else{bx(x,y+.5,z,w*.3,1,d*.3,S0.trim);bx(x,y+1.1,z,w*.34,.12,d*.34,A,.7)}}
+function iwWinRows(K,hz,f,a0,a1,y0,y1,out){const{bx,rn,S0}=K,n=Math.max(1,Math.floor((a1-a0)/2.6)),rows=Math.max(0,Math.floor((y1-y0)/3.1)),WC=[[1,.84,.54],[.74,.87,1],[1,.95,.84]];
+  for(let r=0;r<rows;r++)for(let i=0;i<n;i++){if(rn()<.3)continue;const a=a0+(a1-a0)*(i+.5)/n,y=y0+1.7+r*3.1,c=WC[Math.floor(rn()*3)],e=rn()<.6?.75:.12;if(hz)bx(a,y,f+out*.03,1.5,1.5,.05,e>.5?c:[.2,.26,.32],e);else bx(f+out*.03,y,a,.05,1.5,1.5,e>.5?c:[.2,.26,.32],e)}}
+function iwExt(R,K){const{bx,sheet,v,S0}=K,o=.34,eh=R.h+.5+(R.up||0),y0=R.y,y1=R.y+eh,wc=R.ecol||mixC(S0.wall,S0.trim,.25),cell=3;
+  for(const sd of'nsew'){if(R.noext&&R.noext[sd])continue;const hz=sd==='n'||sd==='s',a0=(hz?R.x0:R.z0)-o,a1=(hz?R.x1:R.z1)+o,f=sd==='n'?R.z0-o:sd==='s'?R.z1+o:sd==='w'?R.x0-o:R.x1+o,N=sd==='n'?[0,0,1]:sd==='s'?[0,0,-1]:sd==='w'?[1,0,0]:[-1,0,0],out=sd==='n'||sd==='w'?-1:1;
+    const one=(a,b,ya,yb,col)=>{if(b-a<.03||yb-ya<.03)return;if(hz)sheet([a,ya,f],[b-a,0,0],[0,yb-ya,0],N,0,cell,col||wc);else sheet([f,ya,a],[0,0,b-a],[0,yb-ya,0],N,0,cell,col||wc)};
+    let c=a0;for(const q of R.gaps[sd].slice().sort((p,r)=>p[0]-r[0])){one(c,q[0],y0,y1);one(q[0],q[1],y0,q[2]);one(q[0],q[1],q[3],y1);const m=(q[0]+q[1])/2,L=q[1]-q[0];if(!q[4]){if(hz)bx(m,q[3]+.45,f+out*.06,L+1.2,.5,.1,S0.acc,.8);else bx(f+out*.06,q[3]+.45,m,.1,.5,L+1.2,S0.acc,.8)}c=q[1]}one(c,a1,y0,y1);
+    if(hz)bx((a0+a1)/2,y0+S0.dado*.5,f+out*.02,a1-a0,S0.dado,.05,S0.trim);else bx(f+out*.02,y0+S0.dado*.5,(a0+a1)/2,.05,S0.dado,a1-a0,S0.trim);
+    if(R.up)iwWinRows(K,hz,f,a0+.6,a1-.6,R.y+R.h+.4,y1-.3,out);
+    if(hz)bx((a0+a1)/2,y1+.15,f,a1-a0+.3,.3,.3,S0.trim);else bx(f,y1+.15,(a0+a1)/2,.3,.3,a1-a0+.3,S0.trim)}
+  if(R.dome)return;sheet([R.x0-o,y1,R.z0-o],[R.x1-R.x0+2*o,0,0],[0,0,R.z1-R.z0+2*o],[0,-1,0],0,4,S0.trim);
+  iwCrown(K,(R.x0+R.x1)/2,y1,(R.z0+R.z1)/2,R.x1-R.x0,R.z1-R.z0,(R.up||0)>6)}
+// ---- props, in the plan's style
+function iwProps(g,gl,P,glow,fires,rn,v){const S0=P.S,ACC=S0.acc,MT=S0.metal,DK=S0.dark,WD=S0.wood,BLK=[.05,.055,.065],HZ=[.95,.64,.1],CR=[[.42,.33,.2],[.24,.33,.3],[.36,.36,.38],[.45,.24,.16],[.2,.27,.4]];
+  for(const p of P.props){const q=cvRy(p.yaw),a=p.a,y=p.y,T={x:0,y:0,z:0};
+    const f=(lx,ly,lz,lq)=>{qRot(q,lx,ly,lz,T);return g.set(p.x+T.x,y+T.y+ly*0,p.z+T.z,lq?qMul(q,lq,q0()):q)},B=(lx,ly,lz,w,h,d,col,em)=>f(lx,ly,lz).box(w,h,d,col,em),W=(lx,ly,lz)=>{qRot(q,lx,ly,lz,T);return[p.x+T.x,y+ly,p.z+T.z]},GL=(lx,ly,lz,c,k,r)=>{const w=W(lx,ly,lz);glow.push([w[0],w[1],w[2],c,k,r])};
+    const crate=(lx,ly,lz,w,h,d,col)=>{B(lx,ly+h/2,lz,w,h,d,v(col,.1));B(lx,ly+h-.04,lz,w+.05,.07,d+.05,scaleC(col,.6));B(lx,ly+.05,lz,w+.05,.08,d+.05,scaleC(col,.6))};
+    switch(p.k){
+    case'crates':{const n=a.n||3;for(let i=0;i<n;i++){const lx=(i%3-1)*1.25*(a.sp||1),lz=(Math.floor(i/3)%3-1)*1.25*(a.sp||1),ly=Math.floor(i/9)*1.12;crate(lx,ly,lz,1.1,1.05,1.1,S0.scrap?mixC(CR[i%5],[.4,.25,.15],.5):CR[(i*7+P.seed)%5])}break}
+    case'pallet':{B(0,.08,0,a.w||2.6,.16,a.d||2.6,WD);const n=a.n||0,cols=Math.max(1,Math.floor((a.w||2.6)/1.25)),rows=Math.max(1,Math.floor((a.d||2.6)/1.25));for(let i=0;i<n;i++){const c=i%cols,r=Math.floor(i/cols)%rows,l=Math.floor(i/(cols*rows));crate((c-(cols-1)/2)*1.25,.16+l*1.12,(r-(rows-1)/2)*1.25,1.1,1.05,1.1,CR[(i*3+c)%5])}break}
+    case'outline':{const w=a.w||2.6,d=a.d||2;for(const s of[-1,1]){B(s*w/2,.012,0,.08,.02,d,HZ,.35);B(0,.012,s*d/2,w,.02,.08,HZ,.35)}break}
+    case'workbench':{B(0,.9,0,3.2,.08,1,WD);for(const sx of[-1,1])for(const sz of[-1,1])B(sx*1.5,.45,sz*.42,.08,.9,.08,MT);B(0,.3,0,3,.05,.8,MT);if(a.tools){B(-.9,1.02,.1,.5,.16,.3,[.6,.2,.15]);B(.6,1,0,.3,.12,.5,MT);B(1.2,1.25,-.3,.08,.6,.08,BLK);B(1.2,1.55,-.1,.3,.1,.3,S0.lightC,1);GL(1.2,1.4,.2,S0.lightC,.35,2.4)}break}
+    case'machine':{const t=a.t||0,c=[[.3,.36,.42],[.4,.36,.28],[.28,.38,.34]][t%3];B(0,1.1,0,2.6,2.2,2,v(c));B(0,2.3,0,2.2,.2,1.6,DK);B(0,1.4,1.02,1.4,.8,.05,BLK);B(0,1.4,1.05,1.2,.6,.02,ACC,.7);B(-.95,.7,1.02,.3,.3,.06,HZ,.5);B(.95,2.6,0,.3,.8,.3,MT);B(.95,3.05,0,.5,.12,.5,DK);
+      for(let i=0;i<3;i++)B(-1+i*.3,2.45,.6,.12,.12,.12,[.3,1,.5],1);GL(0,1.6,1.8,ACC,.4,3);break}
+    case'forge':{B(0,1.2,0,3.2,2.4,2.8,v([.28,.24,.22]));B(0,2.9,0,1.2,1,1.2,DK);B(0,3.9,0,.8,1.2,.8,BLK);B(0,.9,1.42,1.6,.9,.06,BLK);const w=W(0,.62,1.5);fires.push({x:w[0],y:w[1],z:w[2],w:.5});GL(0,1,2.2,[1,.5,.15],.9,4.5);B(1.9,.45,.8,.6,.9,.6,MT);break}
+    case'console':{B(0,.5,0,1.8,1,.8,v(MT));B(0,1.25,-.18,1.7,.6,.06,BLK,0);f(0,1.25,-.14,cvRx(-.2)).box(1.56,.5,.02,a.c||ACC,.75);B(0,1.02,.2,1.5,.04,.34,DK);for(let i=0;i<5;i++)B(-.6+i*.3,1.05,.2,.14,.03,.1,[[.3,1,.5],[1,.7,.2],[.4,.7,1]][i%3],1);GL(0,1.4,.8,a.c||ACC,.35,2.6);break}
+    case'bigscreen':{const w=a.w||4,h=a.h||2.2;B(0,a.y0||1.9,0,w+.2,h+.2,.08,BLK);B(0,a.y0||1.9,.05,w,h,.02,a.c||[.08,.14,.26],.55);GL(0,a.y0||1.9,1.2,a.c||[.4,.6,.9],.3,4);break}
+    case'board':{const w=a.w||2.4;B(0,1.75,0,w,1.5,.06,WD);B(0,1.75,.04,w-.2,1.3,.02,a.c||[.82,.78,.66],a.em||0);for(let i=0;i<(a.n||6);i++)B(-w/2+.4+(i%4)*(w-.8)/3,2.05-Math.floor(i/4)*.6,.06,.4,.46,.01,v([.9,.86,.74],.12));break}
+    case'table':{B(0,.74,0,1.3,.06,1.3,WD);B(0,.37,0,.14,.74,.14,MT);B(0,.03,0,.6,.06,.6,MT);const n=a.n===undefined?3:a.n;for(let i=0;i<n;i++){const an=i/n*TAU+.4;B(Math.cos(an)*1.05,.24,Math.sin(an)*1.05,.4,.48,.4,S0.rich>.4||S0.curves?scaleC(ACC,.6):MT)}if(a.mug){B(.2,.83,.1,.1,.14,.1,[.7,.6,.3]);B(-.3,.82,-.2,.1,.12,.1,[.5,.55,.6])}break}
+    case'longtable':{const L=a.len||5;B(0,.74,0,L,.07,1,WD);for(const s of[-1,1]){B(s*(L/2-.3),.37,0,.1,.74,.8,MT);B(0,.42,s*.85,L,.06,.36,WD);B(s*(L/2-.3),.21,.85,.08,.42,.3,MT);B(s*(L/2-.3),.21,-.85,.08,.42,.3,MT)}break}
+    case'bar':{const L=a.len||4,top=S0.rich>.4||S0.curves?[.2,.18,.16]:WD;B(0,.55,0,L,1.1,.6,v(S0.trim));B(0,1.13,.05,L+.2,.07,.8,top);B(0,.1,.42,L,.06,.12,S0.metal);for(let i=0;i<Math.floor(L/1.1);i++)B(-L/2+.6+i*1.1,.38,.95,.36,.76,.36,MT);
+      B(0,1.5,-1.3,L,3,.3,v(S0.trim));for(let k=0;k<3;k++){B(0,1.2+k*.55,-1.1,L-.2,.04,.3,WD);for(let i=0;i<Math.floor(L/.28);i++)if(rn()<.8)B(-L/2+.25+i*.28,1.36+k*.55,-1.1,.09,.28,.09,[[.3,.7,.4],[.8,.5,.2],[.5,.6,.9],[.8,.3,.3]][Math.floor(rn()*4)],.35)}
+      if(S0.rich>.3||S0.curves||S0.neon)B(0,2.95,-1.12,L,.06,.06,ACC,1);GL(0,2,.4,S0.lightC,.5,4);break}
+    case'bed':{B(0,.3,0,2.2,.3,1.6,v(S0.rich>.4?WD:MT));B(0,.52,0,2.1,.18,1.5,[.8,.78,.72]);B(-.8,.66,0,.5,.12,1.1,[.9,.9,.88]);B(.3,.63,0,1.4,.06,1.52,scaleC(ACC,.6));B(-1.12,.7,0,.08,1.1,1.6,S0.rich>.4?WD:MT);break}
+    case'bunk':{for(const yy of[.4,1.9]){B(0,yy,0,2.05,.1,1,MT);B(0,yy+.12,0,1.95,.14,.9,[.6,.6,.56]);B(-.75,yy+.24,0,.4,.1,.7,[.85,.85,.82]);B(.3,yy+.21,0,1.2,.05,.92,scaleC(ACC,.5))}for(const sx of[-1,1])for(const sz of[-1,1])B(sx*1,1.2,sz*.48,.07,2.4,.07,MT);B(1.06,1.15,0,.05,1.5,.4,MT);break}
+    case'locker':{B(0,1,0,.9,2,.5,v(MT));B(0,1,.26,.02,1.9,.01,DK);B(.2,1.2,.27,.06,.14,.02,BLK);break}
+    case'desk':{B(0,.76,0,2.2,.07,1,S0.rich>.4?WD:v(MT));B(-.9,.38,0,.3,.76,.9,S0.trim);B(.9,.38,0,.3,.76,.9,S0.trim);B(0,1.22,-.3,1.1,.6,.04,BLK);f(0,1.22,-.27,cvRx(-.12)).box(1,.5,.02,ACC,.7);B(.75,.85,.2,.2,.12,.14,[.7,.6,.3]);B(0,.3,1,.6,.6,.6,scaleC(ACC,.5));B(0,.8,1.28,.6,.7,.08,scaleC(ACC,.5));GL(0,1.3,.6,ACC,.3,2.4);break}
+    case'sofa':{B(0,.3,0,2.4,.4,.9,scaleC(ACC,.55));B(0,.7,-.38,2.4,.5,.16,scaleC(ACC,.5));for(const s of[-1,1])B(s*1.15,.5,0,.14,.5,.9,scaleC(ACC,.45));break}
+    case'rug':{B(0,.012,0,a.w||3,.02,a.d||2,scaleC(ACC,.45));B(0,.016,0,(a.w||3)-.4,.02,(a.d||2)-.4,scaleC(ACC,.3));break}
+    case'planter':{B(0,.3,0,1.5,.6,1.5,S0.curves?[.8,.82,.84]:v(S0.trim));B(0,.6,0,1.3,.04,1.3,[.2,.14,.1]);for(let i=0;i<7;i++){const an=i/7*TAU,r=.3+rn()*.25,hh=.5+rn()*.7;f(Math.cos(an)*r,.6+hh/2,Math.sin(an)*r,cvRx((rn()-.5)*.5)).box(.08,hh,.3,v([.18,.5,.24],.2))}B(0,1.3,0,.5,.5,.5,v([.2,.55,.26],.2));break}
+    case'tree':{B(0,.25,0,1,.5,1,v(S0.trim));B(0,1.4,0,.16,2,.16,[.3,.22,.15]);for(let i=0;i<5;i++){const an=i/5*TAU;B(Math.cos(an)*.5,2.5+rn()*.4,Math.sin(an)*.5,.9,.7,.9,v([.16,.46,.22],.25))}B(0,3.1,0,1,.8,1,v([.2,.52,.26],.2));break}
+    case'grass':{B(0,.05,0,a.w||4,.1,a.d||4,v([.16,.4,.2],.1));for(let i=0;i<(a.n||10);i++){const lx=(rn()-.5)*((a.w||4)-.4),lz=(rn()-.5)*((a.d||4)-.4);B(lx,.25,lz,.3,.4,.3,v([.2,.5,.24],.3));if(rn()<.3)B(lx,.5,lz,.12,.12,.12,[[1,.8,.3],[.9,.4,.6],[.8,.8,1]][i%3],.3)}break}
+    case'fount':{f(0,.3,0).cyl(1.6,1.6,.6,12,S0.curves?[.8,.82,.85]:v(S0.trim));f(0,.56,0).cyl(1.4,1.4,.1,12,[.2,.5,.7],.35);f(0,1,0).cyl(.2,.3,1.4,8,S0.trim);f(0,1.75,0).cyl(.5,.2,.14,8,S0.trim);GL(0,1.2,0,[.4,.7,1],.4,4);break}
+    case'banner':{const hh=a.h||3;B(0,hh/2+(a.y0||1.4),0,1.2,hh,.04,scaleC(ACC,.85),.1);B(0,hh+(a.y0||1.4)+.05,0,1.4,.08,.08,S0.trim);B(0,hh/2+(a.y0||1.4)+.4,.03,.6,.6,.02,[.92,.9,.84],.2);break}
+    case'stall':{const c=[[.8,.3,.25],[.25,.5,.75],[.8,.65,.2],[.3,.65,.4],[.6,.35,.7]][(a.i||0)%5];B(0,.5,0,2.8,1,1.4,v(S0.scrap?[.34,.26,.2]:S0.trim));B(0,1.03,0,3,.06,1.6,WD);for(const sx of[-1,1])B(sx*1.4,1.5,-.7,.07,3,.07,MT);B(0,2.8,-.1,3.2,.06,1.9,S0.curves?[.9,.92,.94]:v(c,.1));B(0,2.6,.82,3.2,.34,.04,S0.curves?scaleC(ACC,.9):c,S0.neon?.6:.1);
+      for(let i=0;i<6;i++)B(-1.1+i*.44,1.2,(i%2)*.3-.1,.3,.26,.3,v(CR[(i+(a.i||0))%5],.2));if(S0.neon){B(0,3.1,.4,2,.1,.06,[c[0],c[1],c[2]],1);GL(0,2.6,1.4,c,.35,3.2)}if(S0.hang||S0.scrap){B(1.2,2.3,.6,.03,.6,.03,BLK);B(1.2,1.95,.6,.2,.2,.2,S0.lightC,1);GL(1.2,1.8,.8,S0.lightC,.4,3)}break}
+    case'shelf':{const hh=a.h||2.4,L=a.len||3.2;for(const s of[-1,1])B(s*L/2,hh/2,0,.08,hh,.6,MT);for(let k=0;k<Math.floor(hh/.6);k++){B(0,.2+k*.6,0,L,.05,.6,MT);for(let i=0;i<Math.floor(L/.5);i++)if(rn()<(a.fill===undefined?.8:a.fill))B(-L/2+.35+i*.5,.42+k*.6,0,.4,.38,.46,v(S0.stacks?[.34,.2,.16]:CR[(i+k)%5],.2))}break}
+    case'shrine':{f(0,.2,0).cyl(1,1.15,.4,8,S0.trim);f(0,1.2,0).cyl(.34,.5,1.6,8,v(S0.wall,.04));f(0,2.35,0).torus(.55,.05,14,4,S0.trim);f(0,2.35,0,cvRx(Math.PI/2)).torus(.55,.05,14,4,S0.trim);f(0,2.35,0).sphere(.24,6,8,S0.lightC,1);GL(0,2.4,0,S0.lightC,.8,5);break}
+    case'maptable':{f(0,.45,0).cyl(.9,1,.9,10,v(MT));f(0,.93,0).cyl(1.05,1.05,.06,14,BLK);f(0,.97,0).cyl(.92,.92,.02,14,[.2,.5,.8],.8);GL(0,1.4,0,[.3,.6,1],.5,3.2);break}
+    case'gunseat':{B(0,.3,0,1.2,.6,1.4,v(MT));B(0,.9,-.4,.9,1,.2,DK);B(0,.55,.1,.8,.14,.8,[.2,.2,.24]);B(0,1.2,.9,1.4,.8,.08,BLK);f(0,1.2,.86,cvRx(.15)).box(1.26,.66,.02,[.9,.35,.2],.7);for(const s of[-1,1])B(s*.55,.95,.5,.1,.3,.1,HZ,.3);GL(0,1.3,.2,[1,.4,.2],.3,2.4);break}
+    case'scaffold':{const w=a.w||6,hh=a.h||8,d=a.d||2;for(const sx of[-1,1])for(const sz of[-1,1])B(sx*w/2,hh/2,sz*d/2,.12,hh,.12,HZ);for(let yy=2.5;yy<hh;yy+=2.5){B(0,yy,0,w,.08,d,MT);for(const sz of[-1,1])B(0,yy+1,sz*d/2,w,.05,.05,HZ)}break}
+    case'fence':{const L=a.len||6;for(let i=0;i<=Math.round(L/2);i++)B(-L/2+i*2,.55,0,.07,1.1,.07,HZ);B(0,1.05,0,L,.05,.05,HZ);B(0,.6,0,L,.04,.04,MT);break}
+    case'lamppost':{B(0,(a.h||5)/2,0,.14,a.h||5,.14,MT);B(.5,(a.h||5),0,1.1,.1,.2,MT);B(.9,(a.h||5)-.1,0,.5,.1,.3,S0.lightC,1);GL(.9,(a.h||5)-1.2,0,S0.lightC,(a.k||.9)*S0.lightK,a.r||9);break}
+    case'flood':{B(0,(a.h||7)/2,0,.2,a.h||7,.2,MT);for(const s of[-1,1])f(s*.4,(a.h||7)+.1,0,cvRx(.5)).box(.6,.4,.3,[1,.97,.9],1);GL(0,(a.h||7)-2,1.5,[1,.97,.9],1.1,a.r||14);break}
+    case'prefab':{const c=v(S0.wall,.05);B(0,1.5,0,6,3,4.4,c);B(0,3.08,0,6.3,.16,4.7,S0.trim);B(0,1.1,2.22,1.2,2.2,.06,DK);B(1.9,1.8,2.22,1.2,.7,.05,[.5,.7,.9],.5);B(-2.2,3.6,0,.5,.9,.5,MT);for(const sx of[-1,1])for(const sz of[-1,1])B(sx*2.7,-.05,sz*1.9,.4,.3,.4,DK);B(0,2.75,2.25,2.4,.3,.04,ACC,.5);GL(0,2,3.2,S0.lightC,.4,4);break}
+    case'catwalk':{const L=a.len||8;B(0,-.06,0,a.w||2,.1,L,v(MT,.04));for(const s of[-1,1]){B(s*((a.w||2)/2),.5,0,.05,1,L,HZ,0);B(s*((a.w||2)/2),1,0,.07,.07,L,HZ)}break}
+    case'tram':{B(0,1.5,0,2.6,2.4,9,S0.curves?[.9,.92,.94]:v(S0.metal));B(0,1.9,0,2.64,.9,8,[.2,.3,.4],.35);B(0,.2,0,2.2,.3,8.4,DK);B(0,2.76,0,2.2,.12,8.6,scaleC(ACC,.9),.2);for(const s of[-1,1])B(0,1.2,s*4.52,1.6,.5,.04,ACC,.7);B(0,-.05,0,.5,.1,40,DK);GL(0,2,5.5,S0.lightC,.5,6);break}
+    case'facade':{const w=a.w||12,d=a.d||10,hh=a.h||12,c=v(mixC(S0.wall,S0.trim,.25+.3*rn()),.08),K={bx:(x2,y2,z2,w2,h2,d2,col,em)=>g.set(x2,y2,z2).box(w2,h2,d2,col,em),g,S0,rn,glow};B(0,hh/2,0,w,hh,d,c);B(0,hh+.15,0,w+.3,.3,d+.3,S0.trim);B(0,S0.dado/2,d/2+.02,w,S0.dado,.05,S0.trim);
+      {const sw=Math.abs(Math.sin(p.yaw))>.7,fx=p.x+Math.sin(p.yaw)*(d/2),fz=p.z+Math.cos(p.yaw)*(d/2),out=(sw?Math.sin(p.yaw):Math.cos(p.yaw))>0?1:-1;iwWinRows(K,!sw,sw?fx:fz,(sw?p.z:p.x)-w/2+.6,(sw?p.z:p.x)+w/2-.6,y+(a.shop?3.2:.4),y+hh-.3,out)}
+      if(a.shop){B(0,1.5,d/2+.03,w*.6,2.4,.05,[.2,.3,.4],.35);B(0,3,d/2+.3,w*.7,.12,.7,scaleC(ACC,.8),S0.neon?.5:.1);if(S0.neon)B(0,3.6,d/2+.1,w*.4,.5,.06,[[1,.25,.6],[.3,.9,1],[1,.8,.2]][Math.floor(rn()*3)],1)}
+      iwCrown(K,p.x,y+hh+.3,p.z,sw?d:w,sw?w:d,hh>16);break}
+    case'bench':{B(0,.45,0,2,.08,.5,WD);B(0,.8,-.22,2,.5,.06,WD);for(const s of[-1,1])B(s*.9,.22,0,.08,.45,.5,MT);break}
+    case'flag':{B(0,4,0,.1,8,.1,MT);B(.9,7,0,1.7,1.1,.04,scaleC(ACC,.9),.15);break}
+    case'depboard':{const w=a.w||5;B(0,2.4,0,w+.3,2.6,.12,BLK);B(0,2.4,.07,w,2.3,.02,[.06,.1,.18],.5);for(const s of[-1,1])B(s*w*.45,.6,0,.14,1.2,.14,MT);GL(0,2.4,1.4,[.4,.6,.9],.35,4);break}
+    case'pillar':{f(0,(a.h||6)/2,0).cyl(a.r||.5,a.r||.5,a.h||6,S0.arches||S0.curves?12:4,S0.arches?v(S0.wall,.04):S0.curves?[.9,.91,.93]:v(MT));f(0,.2,0).cyl((a.r||.5)+.2,(a.r||.5)+.2,.4,8,S0.trim);f(0,(a.h||6)-.2,0).cyl((a.r||.5)+.2,(a.r||.5)+.2,.4,8,S0.trim);break}
+    case'cradle':{const w=a.w||4,d=a.d||6;for(const s of[-1,1]){B(s*w*.6,.25,0,.5,.5,d*1.2,MT);B(s*w*.6,.7,d*.4,.4,.5,.4,HZ,.2);B(s*w*.6,.7,-d*.4,.4,.5,.4,HZ,.2)}break}
+    case'rackframe':{const w=a.w||6,hh=a.h||6,d=a.d||8;for(const sx of[-1,1])for(const sz of[-1,1])B(sx*w,hh/2,sz*d,.3,hh,.3,MT);for(const yy of a.ys||[hh]){B(0,yy,-d,2*w,.24,.3,MT);B(0,yy,d,2*w,.24,.3,MT);for(const sx of[-1,1])B(sx*w,yy,0,.3,.24,2*d,MT);B(0,yy-.2,0,.5,.3,2*d,DK)}B(0,.012,d+.8,2*w,.02,.2,HZ,.4);break}
+    case'statue':{f(0,.5,0).cyl(.8,.9,1,8,S0.trim);f(0,2.2,0).cyl(.1,.5,2.4,6,S0.curves?[.9,.91,.93]:v(MT));f(0,3.6,0).sphere(.4,6,8,ACC,.4);GL(0,3.6,0,ACC,.4,4);break}
+    case'vend':{B(0,1,0,1,2,.7,v(S0.trim));B(0,1.2,.36,.8,1.2,.02,[.3,.8,.9],.6);GL(0,1.2,1,[.3,.8,.9],.25,2.2);break}
+    case'holo':{f(0,.3,0).cyl(.7,.8,.6,10,v(MT));f(0,.62,0).cyl(.6,.6,.04,12,ACC,.9);GL(0,1.4,0,ACC,.5,3.5);break}
+    }}}
+// ---- people: one pale figure, tinted where it stands (standing, walking a beat, or seated)
+function iwFig(k){const key='iw_fig'+k;if(MESH[key])return MESH[key];const g=new GB(),C=[.8,.8,.82],D=[.4,.4,.44],SK=[1.25,1.05,.9];
+  if(k==='sit'){g.set(0,.62,0).box(.44,.2,.5,D);g.set(0,1,-.06).box(.44,.6,.24,C);g.set(0,1.44,-.06).box(.22,.24,.22,SK);for(const s of[-1,1]){g.set(s*.13,.6,.3).box(.15,.16,.46,D);g.set(s*.13,.3,.5).box(.14,.6,.15,D);g.set(s*.28,1,.08).box(.1,.5,.14,C)}}
+  else{for(const s of[-1,1]){g.set(s*.12,.44,0).box(.16,.88,.2,D);g.set(s*.29,1.14,0).box(.1,.62,.14,C)}g.set(0,1.18,0).box(.44,.62,.25,C);g.set(0,1.64,0).box(.22,.25,.22,SK);g.set(0,1.5,0).box(.12,.08,.12,SK)}
+  return MESH[key]=g.upload()}
+const IW_TINT=[[.5,.56,.66],[.66,.5,.4],[.42,.6,.5],[.7,.66,.5],[.5,.44,.6],[.62,.62,.64],[.7,.42,.38],[.36,.5,.7]];
+const _iwq={x:0,y:0,z:0,w:1},_iwq2={x:0,y:0,z:0,w:1},_iwt=new Float32Array(3);
+function iwPersonAt(n,t,o){if(!n.path){o.x=n.x;o.z=n.z;o.y=n.y||0;o.yaw=n.yaw||0;return o}const p=n.path;let L=0;const seg=[];for(let i=1;i<p.length;i++){const d=hyp(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);seg.push(d);L+=d}
+  let u=((t*n.sp+n.ph*7)%(2*L)+2*L)%(2*L),back=false;if(u>L){u=2*L-u;back=true}let i=0;while(i<seg.length-1&&u>seg[i]){u-=seg[i];i++}const k=seg[i]?clamp(u/seg[i],0,1):0;
+  o.x=p[i][0]+(p[i+1][0]-p[i][0])*k;o.z=p[i][1]+(p[i+1][1]-p[i][1])*k;o.y=n.y||0;o.yaw=Math.atan2(p[i+1][0]-p[i][0],p[i+1][1]-p[i][1])+(back?Math.PI:0);return o}
+function iwPeople(H,rel,t){const L=(H.Pl.npc||[]).concat(H.guests||[]),o={};G.uniform3f(PM.u.uSun,.3,.28,.25);G.uniform3f(PM.u.uAmb,.62,.62,.62);
+  for(let i=0;i<L.length;i++){const n=L[i];if(n.room&&H.Pl.far&&!H.Pl.far(H.room,n.room))continue;iwPersonAt(n,t,o);if(Math.abs(o.y-H.y)>7||hyp(o.x-H.x,o.z-H.z)>90)continue;const c=n.tint||IW_TINT[(i*5+3)%IW_TINT.length];_iwt[0]=c[0];_iwt[1]=c[1];_iwt[2]=c[2];
+    qMul(H.q,qAxis(0,1,0,o.yaw,_iwq),_iwq2);const bob=n.path?Math.abs(Math.sin(t*5+n.ph*3))*.03:0;rel(o.x,o.y+bob-(n.sit?.14:0),o.z,_iwq2,n.sc||1);drawMesh(iwFig(n.sit?'sit':'std'),MM,_iwt);n._x=o.x;n._z=o.z;n._y=o.y}}
+// ---- the site: what the Lair's walk asks of a place. def gives: alive(H), key(H), plan(H), role(H), title(H), and may give
+// use(H,s), panelHtml/panelAct/panelKey, live(H,rel,t), overlay(H,c,o), light(H), names (room names), coolTxt, cool2
+function iwSite(def){const site={def,rooms:def.names||{},coolTxt:def.coolTxt,cool2:def.cool2};
+  site.alive=H=>{try{return!!def.alive(H)}catch(e){lrErr(e);return false}};
+  site.refresh=H=>{const key=def.key(H);if(H.key!==key||!H.Pl){H.key=key;if(H.rm)try{lrFreeMeshes(H)}catch(e){}H.me=lrMine();H.Pl=def.plan(H);H.st=H.Pl.st;H.rampAt=H.Pl.rampAt||null;site.rooms=H.Pl.names||def.names||{};
+      if(H.x>1e8||!lrFloorAt(H.Pl,H.x,H.z,H.y)){const s=H.Pl.spawn;H.x=s[0];H.z=s[1];H.y=s[3]||0;H.yaw=s[2]||0;const f=lrFloorAt(H.Pl,H.x,H.z,H.y);H.room=f?f.room:H.room}}
+    H.dyn=H.Pl.dyn;const role=def.role(H);H.role=role;H.priv=role!=='guest';
+    for(const s of H.st){const ok=s.perm==='all'||(s.perm==='off'&&role!=='guest')||(s.perm==='own'&&role==='owner');s.shut=!ok||!!s.off;if(s.shut)s.why=s.off||(s.perm==='own'?'That is the owner\'s alone.':'That is for the owner and the officers.')}
+    if(def.tick)try{def.tick(H)}catch(e){lrErr(e)}};
+  site.build=H=>iwBuild(H.Pl);
+  site.hulls=H=>H.Pl.hullsNow?H.Pl.hullsNow(H):H.Pl.hulls;
+  site.live=(H,rel,t)=>{iwPeople(H,rel,t);if(def.live)def.live(H,rel,t)};
+  site.use=(H,s)=>{if(def.use&&def.use(H,s))return;if(s.tab){if(s.hsub)try{coHSub=s.hsub}catch(e){}lrDock(s.tab);return}if(s.panel)lrPanel(s.panel)};
+  site.panelHtml=(H,k)=>{try{return def.panelHtml?def.panelHtml(H,k):''}catch(e){lrErr(e);return'<div class="note">That screen is out just now.</div><div class="act" style="justify-content:center"><button class="btn" type="button" data-lr="x">Close <kbd>E</kbd></button></div>'}};
+  site.panelAct=(H,a,arg)=>{try{if(def.panelAct)def.panelAct(H,a,arg)}catch(e){lrErr(e)}};
+  site.panelKey=(H,n)=>{try{if(def.panelKey)def.panelKey(H,n)}catch(e){lrErr(e)}};
+  site.overlay=H=>iwOverlay(H,def);
+  site.light=def.light||null;
+  return site}
+// going in: the frame (where the place stands and which way +z looks), then the Lair's own walk takes over
+function iwEnter(site,o){if(LR)return'';const H={site,dk:o.dk,O:o.O,q:o.q,sid:o.sid,x:2e9,z:0,y:0,yaw:0,pitch:0,keys:{},mode:'walk',panel:null,bob:0,mx:-1,my:-1,sel:o.sid,room:'',t0:S.T,mapT:-9,bay:false,lv:2,L:o.L||{sid:o.sid,stash:{}}};Object.assign(H,o.x||{});
+  LR=H;try{site.refresh(H)}catch(e){LR=null;throw e}
+  $('dock').hidden=true;try{$('hud').classList.add('htroom')}catch(e){}cam.snap=true;try{SFX.clunk&&SFX.clunk()}catch(e){}htLock();
+  flash((o.hello||'On foot.')+' W A S D walk (Shift runs), the mouse looks, E uses what you stand at. Q is the quick menu: every screen here, one key away.');return''}
+// ---- the overlay of a site: screens, signs, door names, stations, people's names, the top line and the prompt
+function iwOverlay(H,def){const c=octx,P=S.player,p=W.player,Pl=H.Pl,o={x:0,y:0,d:0,behind:false},SF='"Saira Semi Condensed",sans-serif';c.setTransform(DPR,0,0,DPR,0,0);c.clearRect(0,0,VW,VH);
+  if(H.flash>0){c.fillStyle=`rgba(225,232,255,${.35*clamp(H.flash/.3,0,1)})`;c.fillRect(0,0,VW,VH)}
+  const walk=H.mode==='walk'&&!H.panel,nopanel=H.panel!=='dock'&&H.panel!=='co'&&H.panel!=='news';
+  if(nopanel)for(const s of Pl.screens){if(s.room&&s.room!==H.room&&!(s.rooms&&s.rooms.includes(H.room)))continue;lrScreen(H,s.a,s.b,s.c,s.w,s.h,(cc,w,h)=>s.fn(cc,w,h,H,SF))}
+  c.setTransform(DPR,0,0,DPR,0,0);c.textAlign='center';
+  if(walk){
+    for(const s of Pl.signs){if(s.room&&s.room!==H.room)continue;if(Math.abs(s.y-H.y)>(s.far?40:6))continue;const q=lrProj(H,s.x,s.y,s.z,o);if(q.behind||q.d>(s.far||26)||q.d<1.2)continue;c.font=`700 ${s.big?15:12}px ${SF}`;c.fillStyle=s.col||'rgba(236,228,207,.85)';c.fillText(String(s.t).toUpperCase(),q.x,q.y);if(s.t2){c.font=`500 11px ${SF}`;c.fillStyle='rgba(200,210,225,.75)';c.fillText(typeof s.t2==='function'?s.t2(H):s.t2,q.x,q.y+14)}}
+    for(const D of Pl.doors){if(D.A.id!==H.room&&D.B.id!==H.room)continue;const q=lrProj(H,D.x,D.top+.25,D.z,o);if(q.behind||q.d>24||q.d<1.5)continue;const t=D.A.id===H.room?D.la:D.lb;if(!t)continue;c.font=`600 11px ${SF}`;c.fillStyle=D.lock&&!H.priv?'rgba(255,140,120,.85)':'rgba(200,210,225,.7)';c.fillText((t+(D.lock?(H.priv?'':' · owner and officers only'):'')).toUpperCase(),q.x,q.y)}
+    for(const Sh of Pl.shut){if(Sh.R.id!==H.room)continue;const hz=Sh.side==='n'||Sh.side==='s',x=hz?Sh.c:(Sh.side==='w'?Sh.R.x0:Sh.R.x1),z=hz?(Sh.side==='n'?Sh.R.z0:Sh.R.z1):Sh.c,q=lrProj(H,x,Sh.R.y+3.4,z,o);if(q.behind||q.d>30)continue;c.font=`600 11px ${SF}`;c.fillStyle='rgba(240,178,74,.7)';c.fillText(Sh.txt.toUpperCase(),q.x,q.y)}
+    for(const n of(H.guests||[])){if(n._x===undefined)continue;const q=lrProj(H,n._x,n._y+1.98,n._z,o);if(q.behind||q.d>30)continue;c.font=`700 12px ${SF}`;c.fillStyle='#bfe9ff';c.fillText(n.name,q.x,q.y);c.font=`500 10px ${SF}`;c.fillStyle='rgba(200,210,225,.75)';c.fillText(n.sub||'pilot',q.x,q.y+12)}
+    if(def.signs)try{def.signs(H,c,o,SF)}catch(e){lrErr(e)}}
+  const near=lrNear();
+  if(walk)for(const s of H.st||[]){if(Math.abs(s.y-H.y)>2.6||(s.room&&H.room&&s.room!==H.room&&!s.wide))continue;const q=lrProj(H,s.a[0],s.y+(s.id==='bed'?1.3:s.ly||2.2),s.a[1],o);if(q.behind||q.d>(s.wide||22))continue;const on=near===s;c.font=`700 ${on?14:12}px ${SF}`;c.fillStyle=on?'#f0b24a':s.shut?'rgba(170,176,190,.6)':'rgba(220,228,240,.85)';c.fillText(s.name.toUpperCase(),q.x,q.y);c.font=`500 11px ${SF}`;c.fillStyle='rgba(200,210,225,.7)';c.fillText(s.shut?s.why:s.sub,q.x,q.y+14)}
+  if(!H.panel){c.fillStyle='rgba(240,240,240,.75)';c.fillRect(VW/2-1.5,VH/2-1.5,3,3)}
+  c.font=`600 13px ${SF}`;c.fillStyle='rgba(236,228,207,.92)';let ti='';try{ti=def.title(H)}catch(e){}c.fillText(`${ti} · ${(H.site.rooms[H.room]||'').toLowerCase()}`,VW/2,28);
+  if(H.panel)return;c.fillStyle='#f0b24a';let pr;
+  if(H.mode==='lie')pr='E — get up';else pr=near?(near.shut?`${near.name}: ${near.why}`:`E — ${near.name.toLowerCase()}: ${near.sub}`):'W A S D walk (Shift runs) · the mouse looks · E uses what you stand at · Q quick menu (every screen here)';
+  c.fillText(pr,VW/2,VH*.84);c.font=`500 12px ${SF}`;c.fillStyle='rgba(207,214,228,.85)';
+  let ln='';try{ln=H.mode==='lie'?`Resting · ${NET.on?'':`the galaxy's clock ×${LRM.warp} · `}heat cools ${H.site.coolTxt||''} · ${lrHeatLine(P)} · rested ${fmtT(Math.max(0,S.T-(H.lieT||S.T)))}`:def.status(H)}catch(e){}c.fillText(ln,VW/2,VH*.84+18)}
+// ---- the quick-menu button (every walk-around interior; the Lair too)
+function iwFastBtn(on){let b=document.getElementById('lrFastBtn');if(!on){if(b)b.hidden=true;return}
+  if(!b){b=document.createElement('button');b.id='lrFastBtn';b.type='button';b.className='btn pri';b.innerHTML='☰ Quick menu <kbd>Q</kbd>';b.title='Every room and screen you may use here: pick one to be taken to it';
+    b.style.cssText='position:absolute;right:16px;top:16px;z-index:6';b.addEventListener('click',ev=>{ev.stopPropagation();try{if(LR&&!LR.panel)lrFast(false);else if(HT&&!HT.panel&&HT.mode==='walk')htPanel('fast')}catch(e){lrErr(e)}});b.addEventListener('mousedown',ev=>ev.stopPropagation());htHost().appendChild(b)}
+  b.hidden=false}
+{const o=drawOverlay;drawOverlay=function(){const r=o.apply(this,arguments);try{iwFastBtn(!!(W&&S&&S.player&&((LR&&!LR.panel&&LR.mode==='walk')||(HT&&!HT.panel&&HT.mode==='walk'))))}catch(e){}return r}}
+// a system's traffic and threats in words (the taverns' rumours, the command centres' boards)
+function iwTrafficLine(sid){let n=0,th=0;try{const T=lrTraffic(sid);n=T.length;th=T.filter(e=>e.th).length}catch(e){}return{n,th}}
+// a test's check: every station can be walked to from where you start (a flood over the floor, as lrTry walks it)
+function iwReach(H){const Pl=H.Pl,seen=new Set(),Q=[],st=.5,key=(x,z,y)=>Math.round(x/st)+','+Math.round(z/st)+','+Math.round(y*2),sv={x:H.x,z:H.z,y:H.y,room:H.room};
+  const push=(x,z,y)=>{const k=key(x,z,y);if(seen.has(k))return;seen.add(k);Q.push([x,z,y])};push(Pl.spawn[0],Pl.spawn[1],Pl.spawn[3]||0);const rooms=new Set();
+  while(Q.length&&seen.size<400000){const[x,z,y]=Q.pop();for(const[dx,dz]of[[st,0],[-st,0],[0,st],[0,-st]]){const f=lrFloorAt(Pl,x+dx,z+dz,y);if(!f||!lrFreeAt(H,x+dx,z+dz,f.y))continue;rooms.add(f.room);push(x+dx,z+dz,f.y)}}
+  const miss=[];for(const s of H.st){let ok=false;for(const[dx,dz]of[[0,0],[st,0],[-st,0],[0,st],[0,-st],[st,st],[-st,-st],[st,-st],[-st,st]])if(seen.has(key(s.x+dx,s.z+dz,s.y))){ok=true;break}if(!ok)miss.push(s.id)}
+  Object.assign(H,sv);return{cells:seen.size,rooms:[...rooms],miss}}
+
+//@src 16zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzb_depotroom.js
+// ============================================================ the Depot and the Station, on foot (user, 5 Dec 2026)
+// Docked at a pilot's Depot or Station, "Walk the Depot" on the Overview puts you on the hangar deck. Built from the interior
+// kit (…za_interior.js) on the Lair's walk; every screen is one of the dock's own tabs or actions, so nothing new holds goods.
+//  DEPOT  hangar (your ship at true size, your stored ships on cradles by the walls, the Fighter Hangar's fighters in racks at
+//         the back: the racks show R.hg, so a fighter that hgLive launches leaves its rack; the ship terminal, the shipyard
+//         terminal, the cargo area by the door, the mouth looking out on the system) · service passage · tavern (job board,
+//         posting, hire corner, news) · workshop (fabricate, Works) · stairs · office (company desk) and quarters (the bed)
+//         · command centre over the hangar (live map, map table for the neighbours, defence board, upgrade console).
+//         Build-out: every room follows the modules (devOf): Production puts machines on the workshop floor (painted outlines
+//         until then), Fighter Hangar adds a rack column a level, Storage adds pallets (their crates follow the store's
+//         tonnage, live), Defence adds consoles to the command centre, Life support adds tables, the bar and bunks, Armor
+//         thickens the ribs and door frames.
+//  STATION the same core behind a locked door (office, quarters, command centre: the owner and officers), the tavern doubled
+//         and public, and a public concourse with a wing per building: shipyard overlook over the slip (the hull laid down
+//         there at true size), market wing, external storage warehouse, defence gunnery deck, hangar wing (the two extra
+//         crews' quarters and their ships). The Forge makes the workshop a full hall. Finishes rise with the level.
+//  WHO    owner: everything. Officer (a member of the owner's declared faction at rank Officer or above, or a pilot the owner
+//         let run the base): everything but the company desk's Company screen (name, brand, colour). Other guests: walk every
+//         room of a Depot (a Station's private rooms stay shut), and use the tavern, jobs, news, fabricating from their own
+//         hold and vault, their own ship's fit, repairs and rearming, and the command centre's map. The host checks every
+//         dock action against the same roles (dockAction below).
+const DRM={W:18,TD:16};
+function drRec(P){if(!P||P.docked!=='station'||!S||S.unb)return null;const R=S.stations[P.sector];return R&&R.owner==='player'&&R.kind==='depot'&&R.hull>0?R:null}
+// any station you can walk: a pilot's Depot or Station, a power's station or depot, a freeport, an Unbound haven (not the Brood's)
+function drAny(P){if(!P||P.docked!=='station'||!S||S.unb)return null;const R=S.stations[P.sector];return R&&R.hull>0&&R.kind!=='hive'&&R.owner!=='brood'?R:null}
+function drKey(k){k=k||'me';if(k==='me'&&NET.on){if(!NET.cl)return NET.me||'me';const r=MP.roster&&MP.roster[0];return r&&r[0]||'me'}return k}
+function drRole(R,P){P=P||S.player;if(R.owner!=='player')return'guest';const me=drKey(pkeyOf(P)),ow=drKey(R.pid);if(me===ow)return'owner';try{if(baseAcc(R,P))return'officer'}catch(e){}
+  if(P.fmem&&drKey(P.fmem)===ow&&(P.frank|0)>=3)return'officer';return'guest'}
+function drOwnerName(R){try{const O=baseOwnerP(R);if(!NET.cl&&O&&O.name)return O.name}catch(e){}try{return lvName(drKey(R.pid))}catch(e){}return'another pilot'}
+function drOpenOK(){return!!(S&&W&&W.player&&S.player&&!S.training&&drAny(S.player))}
+// ---- faction ranks: the founder promotes and demotes (FJ.ranks; rank 3 is Officer). Each member's rank is stamped on its own
+// record (P.frank) by the host, so a guest's screen knows its own rank
+function fjSetRank(F,k,r){if(!F||!F.decl)return'You lead no faction.';const M=fjMem(F),m=M[k];if(!m)return'No such member.';r=clamp(Math.round(+r)||1,1,4);m.rank=r;const Q=fjPilot(k);if(Q)Q.frank=r;keyFeed(k,`${F.decl.name}: you are a ${FJ.ranks[r]} now.`,'info');return`✓ ${m.name} is a ${FJ.ranks[r]} now.`}
+function fjStamp(){if(NET.cl||!S||S.unb)return;for(const Q of allPilots()){if(!Q)continue;if(!Q.fmem){if(Q.frank)delete Q.frank;continue}const F=facFounder(Q),m=F&&F.decl&&fjMem(F)[pkeyOf(Q)];const r=m?m.rank||1:0;if((Q.frank|0)!==r)Q.frank=r}}
+// the host's own docking reaches the roster at once (the guests' taverns and cantinas show who is in)
+let DR_RK='';
+function drRosterSync(){if(!NET.host||!S||!S.player)return;const P=S.player,k=P.sector+':'+(P.docked||'')+':'+(P.colId||'');if(k!==DR_RK){DR_RK=k;try{netRoster()}catch(e){}}}
+{const o=scanStep;scanStep=function(dt){const r=o.apply(this,arguments);try{fjStamp();drRosterSync()}catch(e){lrErr(e)}return r}}
+{const o=dockAction;dockAction=function(act,arg){if(act==='fjrank'){const s=String(arg),i=s.lastIndexOf(':');dockErr=fjSetRank(S.player,s.slice(0,i),s.slice(i+1));return}return o.apply(this,arguments)}}
+CO_REMOTE.add('fjrank');
+{const o=coClick;coClick=function(act,arg){if(act==='fjrank'){if(NET.cl){netSend({t:'act',act,arg});coErr='Working…';renderCompany();return}dockAction(act,arg);coErr=dockErr;renderCompany();return}return o.apply(this,arguments)}}
+// ---- the dock at another pilot's Depot: a guest keeps its own vault there and has none of the owner's screens; an officer
+// has the owner's
+const DR_OWN=new Set(['dev','uxdev','uxmk','uxhire','mkset','staup','stabld','capbld','depotup','yardbuild','escbuild','frigbuild','hgguard','crewhire','crewjob','crewfire','crewq','pjpost','pjcancel','feeset','fort','baseacc','work']);
+const DR_PROXY=new Set(['crewhire','crewjob','crewfire','pjpost','pjcancel','feeset','mkset','hgguard','staup','stabld','capbld']);
+{const o=dockCtx;dockCtx=function(){const c=o.apply(this,arguments);try{const P=S.player,R=drRec(P);if(R&&c&&c.kind==='station'){const role=drRole(R,P);c.drRole=role;
+      if(role==='guest'){c.storage=P.vault;c.storageName='Vault';c.works=false;c.hulls=false;c.drGuest=true;delete c.ownBase;delete c.baseOwner;c.sub=`Visiting ${drOwnerName(R)}'s ${R.pst?'Station':'Depot'} · ${DEF[R.sid].name} · your own hold and vault`}
+      else if(role==='officer'){c.ownBase=true;delete c.baseOwner;c.sub=`${drOwnerName(R)}'s ${R.pst?'Station':'Depot'} · ${DEF[R.sid].name} · you are an officer here`}}}catch(e){lrErr(e)}return c}}
+{const o=dockTabsX;dockTabsX=function(tabs,c,P){const r=o.apply(this,arguments);try{if(c&&c.drRole==='guest'){for(let i=tabs.length-1;i>=0;i--)if(['works','bjobs','bco','manage'].includes(tabs[i][0]))tabs.splice(i,1);if(!tabs.some(t=>t[0]==='jobs'))tabs.splice(Math.min(tabs.length,2),0,['jobs','Jobs'])}}catch(e){}return r}}
+function drArgBase(act,arg){try{return baseOfArg(act,arg)}catch(e){return null}}
+{const o=dockAction;dockAction=function(act,arg){try{const P=S.player,R=drRec(P);if(R){const role=drRole(R,P);
+      if(role==='guest'&&DR_OWN.has(act)){dockErr=`Not your base: it is ${drOwnerName(R)}'s to run. A guest uses the tavern, jobs, news, its own hold, vault and ship here.`;return}
+      if(role==='officer'&&act==='baseacc'){dockErr='Only the owner sets who can run this base.';return}
+      if(role==='officer'&&DR_PROXY.has(act)&&!NET.cl){const T=drArgBase(act,arg);if(!T||T===R){const O=baseOwnerP(R);if(O&&O!==P){const g=S.player;S.player=O;try{o.apply(this,arguments)}finally{S.player=g}
+            if(String(dockErr).startsWith('✓'))keyFeed(R.pid||'me',`${P.name||'An officer'} at ${R.name}: ${String(dockErr).replace(/^✓ /,'')}`,'info');return}}}}}catch(e){lrErr(e)}return o.apply(this,arguments)}}
+// ---- hulls on the deck
+function drHull(cls,tiers,tune){const P=S.player;try{let fac=P.faction;try{fac=meshFac({side:'player',fac:W.player.fac,cls,tiers:tiers||{},tune:tune||{}})}catch(e){}let rad=CLASSES[cls]&&CLASSES[cls].radius||12;try{rad=shipStats(P.faction,cls,tiers||{},tune||{}).radius}catch(e){}return lrHull(fac,cls,rad)}catch(e){lrErr(e);return null}}
+function drStored(R,P){return(P.ships||[]).filter(r=>r&&(!r.at||r.at===R.sid)).slice(0,BAY_MAX)}
+function drSlip(R){try{if(R.owner!=='player')return S.events.find(e=>(e.type==='escbuild'||e.type==='frigbuild')&&e.sector===R.sid&&e.stage==='building'&&e.att===R.owner)||null;const k=yardKeyOf(R);return S.events.find(e=>(e.type==='escbuild'||e.type==='frigbuild')&&e.att===k&&e.stage==='building')||null}catch(e){return null}}
+function drFrame(R){const SE=W.stationEnt,c=SE||R,a=(prHash('drf'+R.sid)%6283)/1000,dx=Math.cos(a),dz=Math.sin(a),rad=(SE&&SE.st&&SE.st.radius)||220;
+  return{O:{x:(c.x||0)+dx*(rad*.9+60),y:(c.y||0)-6,z:(c.z||0)+dz*(rad*.9+60)},q:qLook(dx,0,dz,0,1,0,q0())}}
+function drStoreCap(R){return 240*(1+(devOf(R).store||0))+(hasB(R,'storage')?600:0)}
+// ---- the plan
+function drPlan(H){const R=H.R,P0=S.player,d=devOf(R),pub=R.owner!=='player',big=pub&&R.kind!=='depot',pst=!!R.pst||pub,lvl=pub?(big?5:2):pst?staLvl(R):0,B=k=>pub?(big||k==='market'||k==='storage'):pst&&hasB(R,k),role=drRole(R,P0),own=role==='owner'||pub,F=IW.F,F2=2*IW.F,W0=DRM.W,hav=R.owner==='pirate';
+  const S0=iwStyle(R.owner,pub?0:pst?.3+.14*lvl:0,R.pid||'me'),P=iwPlan(S0,prHash('dr'+R.sid)%997),HZ=[.95,.64,.1],nm=(k,def)=>iwName(S0,k,def);
+  const me=H.me||{hw:6,hl:8,lw:1.6,ll:6,top:5,y:1.5},st=own?drStored(R,P0).map(r=>({r,h:drHull(r.cls,r.tiers,r.tune)})).filter(x=>x.h):[];
+  const hgL=d.hangar||0,fcl=['interceptor','striker','heavy'].filter(c=>CLASSES[c]).slice(0,Math.max(1,Math.min(3,hgL))),fh=fcl.map(c=>drHull(c)).filter(Boolean);
+  let fw=6,fl=7,ft=4;for(const h of fh){fw=Math.max(fw,h.hw+.8);fl=Math.max(fl,h.hl+.8);ft=Math.max(ft,h.top-.95+1.2)}
+  let sw=0,sl=0,stop=0;for(const x of st){sw=Math.max(sw,x.h.hw+1);sl=Math.max(sl,x.h.hl+1);stop=Math.max(stop,x.h.top)}
+  const shw=Math.max(14.8,me.hw+1.2),shl=Math.max(15,me.hl+1.5),up=v=>Math.ceil(v/2)*2,cols=Math.ceil(hgL/2);
+  const X=up(Math.max(shw+6.7+(st.length?2*sw+3:0),24,hgL?11.5+cols*(2*fw+2)+1:0)),rackD=hgL?2*fl+6:0,D=up(Math.max(2*shl+19,(st.length>=3?2:1)*(2*sl+5)+12)+rackD+6),HH=up(Math.max(21.5,me.top+7,stop+5,F2+7,hgL?2*ft+7:0));
+  const mw=Math.min(X-1.4,Math.max(shw+4,22)),mh=Math.min(HH-2.5,Math.max(13,me.top+4));
+  const zs1=-D-.4,zs0=-D-4,q=zs0-.4,tz0=q-DRM.TD,deep=tz0-14.4,lock=pst;
+  P.names={hangar:pst?'Hangar · public berths':'Hangar',spine:'Service passage',tavern:nm('tavern',pst?'Station tavern':'Tavern'),craft:B('forge')?'Forge hall':'Workshop',stair:'Stairs',office:'Office',bed:'Quarters',hallu:'Upper passage',cc:'Command centre',
+    pass:'Concourse passage',conc:nm('conc','Concourse'),market:nm('market','Market wing'),store:'External storage',defence:'Defence platform',crew:'Hangar wing',yard:'Shipyard overlook'};
+  const N=P.names;
+  // ---- the hangar
+  const hg=P.room('hangar',N.hangar,-X,X,-D,0,0,HH,{cell:2.8,arm:d.armor||0,lsp:15,lk:1,lr:17,no:{n:1},nolamp:1});hg.gaps.s.push([-mw,mw,0,mh]);
+  const ship={x:0,z:-(shl+11)};P.ship=ship;P.hulls.push({sp:ship,h:H.me});P.dyn.push([ship.x,ship.z,me.lw,me.ll]);
+  P.rampAt={x:ship.x+me.lw+1.5,z:ship.z+Math.min(me.hl*.5,me.ll*.6)};P.dyn.push([P.rampAt.x,P.rampAt.z,1.35,.6]);
+  P.stn('ramp',P.rampAt.x+2.3,P.rampAt.z,0,P.rampAt.x,P.rampAt.z,'Boarding steps','back aboard: the dock screen',{ly:2.6});
+  const T=(id,k,x,z,y,yaw,name,sub,o,a)=>{P.prop(k,x,z,y,yaw,a);return P.stn(id,x+Math.sin(yaw)*1.2,z+Math.cos(yaw)*1.2,y,x,z,name,sub,o)};
+  const tz=ship.z+shl+4.2;T('term','console',0,tz,0,0,'Ship terminal','your ship\'s layout and fit',{tab:'upg'});T('yardt','console',-3,tz,0,0,'Shipyard terminal',own?`hulls and your stored ships · Hangar ${shipsCount(P0)}/${BAY_MAX}`:'the shipyard',{tab:'ship'});P.kiosk(3.2,tz,0,0);
+  P.term={x:0,z:tz};
+  // your stored ships on cradles by the walls
+  st.forEach((x,i)=>{const sp={x:(i===1?-1:1)*(X-1.6-sw),z:i<2?-(sl+8):-(3*sl+14)};P.hulls.push({sp,h:x.h});P.dyn.push([sp.x,sp.z,x.h.lw,x.h.ll]);P.prop('cradle',sp.x,sp.z,0,0,{w:Math.max(2,x.h.lw),d:x.h.ll});
+    let hn=x.r.cls;try{hn=hullName(P0.faction,x.r.cls)||CLASSES[x.r.cls].name}catch(e){}P.sign(sp.x,x.h.top+1.4,sp.z,hn,{t2:pub?'your ship, stored here':pst?'your private bay':'stored here',far:60,col:'#bfe9ff'})});
+  P.sign(0,(me.top||5)+1.8,ship.z,(()=>{try{return`${hullName(P0.faction,P0.cls)} · ${CLASSES[P0.cls].name}`}catch(e){return String(P0.cls)}})(),{t2:pst&&(pub||role!=='owner')?'public berth 1':'your ship',far:70,col:'#bfe9ff'});
+  if(pst){P.sign(-mw*.5,5,-6,'Public berths',{t2:'visiting pilots',far:60,big:1});for(const s of[-1,1])P.prop('fence',s*(shw+3.2),-D*.45,0,Math.PI/2,{len:Math.min(30,D*.5),sw:.01,sd:.01})}
+  // the Fighter Hangar's racks at the back: a column of two for each level
+  P.racks=[];for(let j=0;j<hgL;j++){const s=j%2?-1:1,i=Math.floor(j/2),x=s*(11.5+(i+.5)*(2*fw+2)),z=-D+fl+2.6;P.prop('rackframe',x,z,0,0,{w:fw,d:fl,h:2*ft+1.6,ys:[ft+.6,2*ft+1.5]});P.racks.push({x,z,y:0},{x,z,y:ft-.1});P.so(x-fw,z,.3,fl,0);P.so(x+fw,z,.3,fl,0)}
+  if(hgL)P.sign(0,3.4,-D+2*fl+6,'Fighter racks',{t2:Hh=>{const R2=Hh.R,o=WORLDS[R2.sid]?WORLDS[R2.sid].ents.filter(e=>e.hgSid===R2.sid&&e.alive).length:0;return`${(R2.hg||[]).length} ready${o?` · ${o} launched`:''} · ${hgCap(R2)} bays`},far:50,big:1});
+  else P.prop('outline',-18,-D+6,0,0,{w:10,d:8}),P.sign(-18,1.4,-D+6,'Rack bay',{t2:'needs a Fighter Hangar module',far:26});
+  P.hgSig='';P.hullsNow=Hh=>{const L=Hh.R.hg||[],sig=L.map(h=>h.cls).join(',');if(sig!==P.hgSig||!P.hgHulls){P.hgSig=sig;P.hgHulls=P.hulls.slice();L.forEach((h,i)=>{const rk=P.racks[i],hh=rk&&drHull(h.cls);if(hh)P.hgHulls.push({sp:rk,h:Object.assign({},hh,{y:hh.y+rk.y})})})}return P.hgHulls};
+  // the cargo area by the door: pallets by the Storage level, crates by the store's tonnage (live)
+  P.stacks=[];{const n=2+2*(d.store||0),cx=X-3.4;for(let i=0;i<n;i++){const x=cx-(i%2)*3.4,z=-5-Math.floor(i/2)*3.4;P.prop('pallet',x,z,0,0,{w:2.9,d:2.9});P.so(x,z,1.45,1.45,0);P.stacks.push({x,z,y:.16,cols:2,rows:2,lay:3})}
+    for(let i=n;i<8;i++)P.prop('outline',cx-(i%2)*3.4,-5-Math.floor(i/2)*3.4,0,0,{w:2.9,d:2.9});
+    P.stackOf=()=>invMass(H.R.stock)/Math.max(1,drStoreCap(H.R));T('cargo','console',cx-6.6,-6.5,0,-Math.PI/2,'Cargo area',!pub&&role!=='guest'?'your hold and the Depot\'s store':'your hold and your vault here',{tab:'storage'})}
+  // ---- behind the hangar: the service passage, the tavern, the workshop
+  P.room('spine',N.spine,-W0,W0+3,zs0,zs1,0,3.4,{arm:d.armor||0});P.door('hangar','spine',0,3,{top:3});
+  const tav=P.room('tavern',N.tavern,-W0,-2,pst?deep:tz0,q,0,Math.min(4.4,IW.gh*S0.hK),{arm:d.armor||0,banner:pst});P.door('spine','tavern',-10,2.4);
+  const cf=P.room('craft',N.craft,2,W0,B('forge')?deep:tz0,q,0,4.4,{arm:d.armor||0});P.door('spine','craft',10,2.4);
+  // the tavern: tables and the bar by Life support
+  {const life=d.life||0,z0=tav.z0,nt=2+2*life+(pst?4+lvl:0),rows=pst?5:3;let k=0;const seats=[];
+    for(let i=0;i<nt;i++){const x=-W0+5.5+(i%3)*3.9,z=q-3.4-Math.floor(i/3)*3.6;if(z<z0+5.5)break;P.prop('table',x,z,0,i*.7,{mug:1});seats.push([x,z]);k++}
+    if(life>=1||pst){const L=pst?9:5;T('barkeep','bar',-W0+2+L/2,z0+2.4,0,0,pst?'The bar · rumours':'The bar',pst?'what the traders say of the neighbouring systems':'the traffic the crews talk about',{panel:'rumour',len:L,ly:2.4},{len:L});P.person({x:-W0+2+L/2,z:z0+1.5,yaw:0,tint:scaleC(S0.acc,.8),room:'tavern'})}
+    else{P.prop('outline',-W0+5,z0+2.2,0,0,{w:5,d:1.4});P.sign(-W0+5,1.3,z0+2.2,'Bar',{t2:'needs Life support',room:'tavern'})}
+    T('jobs','board',-2.12,q-4,0,-Math.PI/2,'Job board','the work on offer here',{tab:'jobs',alt:hav?'marks':'bmjobs'},{n:8});
+    T('post','board',-2.12,q-7.4,0,-Math.PI/2,'Posting desk','post a job from this base · the crews\' work',{tab:'manage',hsub:'post',perm:'off'},{n:3,c:[.7,.74,.8]});
+    if(pst)T('bounty','board',-2.12,q-10.8,0,-Math.PI/2,'Bounty board','contracts and marks',{tab:hav?'wanted':'bmjobs',alt:'jobs'},{n:6,c:[.8,.66,.6]});
+    T('hire','console',-W0+.7,q-3,0,Math.PI/2,'Hire corner',pub?'pilots for hire':'the pilots who fly from here',pub?{tab:'hire',alt:'home'}:{panel:'hire'});
+    P.prop('bigscreen',-W0+.12,q-8,0,Math.PI/2,{w:3.6,h:2});P.stn('news',-W0+2,q-8,0,-W0,q-8,'News screen','the galaxy\'s news',{panel:'news'});P.kiosk(-4,q-1,0,Math.PI);
+    for(let i=0;i<Math.min(life,pst?2:3);i++){P.prop('bunk',-3.6-i*2.4,z0+1.2,0,0,{});P.prop('locker',-2.5,z0+3+i*.95,0,-Math.PI/2,{})}
+    const np=Math.min(seats.length*2,2+2*life+(pst?4+2*lvl:0));for(let i=0;i<np;i++){const s=seats[i%seats.length],an=(i<seats.length?0:1)/3*TAU+.4+(i%seats.length)*.7;P.person({x:s[0]+Math.cos(an)*1.05,z:s[1]+Math.sin(an)*1.05,yaw:Math.atan2(-Math.cos(an),-Math.sin(an)),sit:1,room:'tavern'})}
+    for(let i=0;i<4;i++)P.gspots.push([-5-i*1.3,q-12.6+((i%2)*.9)]);
+    if(pst&&lvl>=2)P.prop('sofa',-4,q-14.5,0,-Math.PI/2,{})}
+  // the workshop: a bare bench until Production; a machine a level; the forge hall
+  {const pr=d.prod||0,z0=cf.z0;P.prop('workbench',6,q-1.2,0,Math.PI,{tools:pr>=1});
+    if(pr>=1||pub)T('fab','machine',W0-1.8,q-5,0,-Math.PI/2,'Fabricator','fabricate parts, Lattice and Cores',{tab:'fab'},{t:0});else{P.prop('outline',W0-1.8,q-5,0,0,{w:2.2,d:2.8});P.stn('fab',W0-3.4,q-5,0,W0-1.8,q-5,'Fabricator bay','a bare bench until Production',{off:'Needs a Production module (level 1).'})}
+    if(pr>=2||big){T('hullline','machine',W0-1.8,q-10,0,-Math.PI/2,'Hull line','build hulls here',{tab:'ship'},{t:1});P.prop('scaffold',10,q-11,0,0,{w:5,h:3.6,d:3})}else{P.prop('outline',W0-1.8,q-10,0,0,{w:2.2,d:2.8});P.sign(W0-1.8,1.3,q-10,'Hull line',{t2:'needs Production level 2',room:'craft'})}
+    T('works','console',3.2,q-8,0,Math.PI/2,'Works console','the modules of this base',{tab:'manage',hsub:'modules',perm:'off'});P.kiosk(4,q-1,0,Math.PI);P.prop('crates',5,q-13.5,0,.3,{n:2+pr*2});
+    if(B('forge')){T('forge','forge',10,z0+2.4,0,0,'Forge','no fee: smelt and fabricate',{tab:'fab'});P.prop('machine',W0-1.8,tz0-4,0,-Math.PI/2,{t:2});P.prop('machine',W0-1.8,tz0-9,0,-Math.PI/2,{t:1});P.prop('longtable',7,tz0-6,0,Math.PI/2,{len:6});P.prop('crates',4.5,z0+5,0,0,{n:6});P.person({x:8.2,z:tz0-6,yaw:-Math.PI/2,room:'craft'});P.person({x:10,z:z0+4.4,yaw:Math.PI,room:'craft'})}}
+  // ---- the stairs, the office and quarters, the command centre
+  P.room('stair',N.stair,W0+.4,W0+6.2,q-14.6,q,0,F2+4.4,{nozone:1,bare:1,lsp:5,lk:.7,dado:0});P.door('spine','stair',W0+1.7,2,{lock,la:pst?'Private · stairs':'Stairs',lb:N.spine});
+  P.zone('stair',W0+.75,W0+2.9,q-1.5,q-.3,0,lock);P.stair('stair',W0+.4,W0+3,q-1.2,q-12.2,0,F,lock);P.zone('stair',W0+.75,W0+5.85,q-14.25,q-12.2,F,lock);P.stair('stair',W0+3.4,W0+6.2,q-12.2,q-1.2,F,F2,lock);P.zone('stair',W0+3.75,W0+5.85,q-1.2,q-.35,F2,lock);
+  const of=P.room('office',N.office,.2,W0,tz0,q,F,4.2,{lock,banner:1});P.door('office','stair',q-13.3,2,{lock,la:'Stairs',lb:N.office});
+  P.room('bed',N.bed,-11,-.2,tz0+5,q,F,4.2,{lock});P.door('office','bed',q-4,2,{lock});
+  P.room('hallu',N.hallu,-10.5,W0+6.2,zs0,zs1,F2,3.2,{lock,bare:1});P.door('hallu','stair',W0+4.8,2,{lock,la:'Stairs',lb:N.hallu});
+  const cc=P.room('cc',N.cc,-10,10,-D,-D+10,F2,4.6,{lock,lsp:7});P.door('hallu','cc',0,2.2,{lock});cc.gaps.s.push([-9.4,9.4,F2+.9,F2+3.8,1]);
+  T('desk','desk',9,q-8,F,-Math.PI/2,'Company desk','the company, this base and its market',{panel:'desk',perm:'off'});P.prop('rug',6,q-8,F,0,{w:5,d:4});P.prop('sofa',3,tz0+1,F,0,{});P.prop('shelf',W0-.5,q-3,F,-Math.PI/2,{len:3,h:2.2,fill:.6});
+  if(pst){P.prop('planter',1.4,q-1.4,F,0,{});P.prop('planter',W0-1.4,tz0+1.4,F,0,{});if(lvl>=3)P.prop('statue',10,tz0+1.4,F,0,{})}
+  P.screen([W0-.12,F+3.4,q-10.4],[W0-.12,F+3.4,q-5.6],[W0-.12,F+1.3,q-10.4],480,210,(c,w,h,Hh,SF)=>drLogoScreen(c,w,h,Hh.R,SF),'office');
+  P.prop('bed',-8.6,tz0+6.4,F,0,{});P.bed={x:-8.6,z:tz0+6.4,y:F,ex:-9.05,ez:tz0+6.4,lie:Math.PI/2};P.stn('bed',-8.6,tz0+8.2,F,-8.6,tz0+6.4,'Bed','lie down: heat cools faster',{perm:pst?'off':'all'});P.prop('locker',-.9,tz0+6,F,-Math.PI/2,{});P.prop('rug',-6,q-3,F,0,{w:4,d:3});if(pst)P.prop('planter',-10,q-1.2,F,0,{});
+  // the command centre: the big map, the map table, the defence board, the upgrade console; a console more per Defence level
+  T('map','maptable',0,-D+5,F2,0,'Map table','this system, or a neighbour one jump away',{panel:'map',perm:pst?'off':'all'});
+  T('up','console',-6,-D+1,F2,0,'Upgrade console',pst?'the Station\'s buildings and modules':'modules · raise to a Station',{panel:'up',perm:'off'});
+  T('defb','console',6,-D+1,F2,0,'Defence console','guns, battery, fighter wings',{panel:'def',perm:pst?'off':'all'});P.kiosk(3,-D+1,F2,0);
+  for(let i=0;i<Math.min(4,d.def||0);i++)P.prop('console',-7.5+i*5,-D+8.8,F2,Math.PI,{c:[.9,.4,.25]});for(let i=Math.min(4,d.def||0);i<4;i++)P.prop('outline',-7.5+i*5,-D+8.8,F2,0,{w:1.8,d:.8});
+  P.mapQ={a:[-9.86,F2+4.2,-D+8.2],b:[-9.86,F2+4.2,-D+2.6],c:[-9.86,F2+.6,-D+8.2]};
+  P.screen(P.mapQ.a,P.mapQ.b,P.mapQ.c,870,560,(c,w,h,Hh,SF)=>drMapScreen(c,w,h,Hh,Hh.R,SF),'cc');
+  P.screen([9.86,F2+4.2,-D+2.6],[9.86,F2+4.2,-D+8.2],[9.86,F2+.6,-D+2.6],870,560,(c,w,h,Hh,SF)=>drDefScreen(c,w,h,Hh,Hh.R,SF),'cc');
+  // ---- the Station: the public concourse and a wing for each building
+  if(pst){const CW=10+lvl,cz1=deep-.4,cz0=cz1-46,ch=Math.min(9,(6+.5*lvl)*Math.max(1,S0.hK*.9));
+    P.room('pass',N.pass,-1.6,1.6,deep,q,0,3.4,{bare:1});P.door('spine','pass',0,2.2,{la:N.conc});
+    P.room('conc',N.conc,-CW,CW,cz0,cz1,0,ch,{banner:1,cell:2.4});P.door('pass','conc',0,2.2,{la:N.conc,lb:'Hangar · private rooms'});P.door('tavern','conc',-7,2.6);if(B('forge'))P.door('craft','conc',7,2.6);
+    const zc=(cz0+cz1)/2;P.kiosk(2.6,cz1-1.2,0,Math.PI);P.sign(0,ch-1,cz1-6,R.name,{big:1,far:60,t2:pub?sideName(R.owner):`level ${lvl} of 5 · ${drOwnerName(R)}`,col:'#f0d28c'});
+    // the garden: planters at once, grass and trees from level 2, the fountain from 4
+    for(const s of[-1,1])for(let i=0;i<1+Math.floor(lvl/2);i++)P.prop('planter',s*(CW-1.6),zc-12+i*12,0,0,{});
+    if(lvl>=2){P.prop('grass',0,zc,0,0,{w:Math.min(7,CW-5),d:12,n:8+lvl*3});for(const dz of[-4,4])P.prop('tree',0,zc+dz,0,0,{});P.so(0,zc,Math.min(7,CW-5)/2,6,0)}else P.prop('outline',0,zc,0,0,{w:5,d:10});
+    if(lvl>=4){P.prop('fount',0,zc-12,0,0,{});P.prop('fount',0,zc+12,0,0,{})}if(lvl>=3)for(const s of[-1,1])for(const dz of[-9,9])P.prop('sofa',s*(CW-4.4),zc+dz,0,s>0?-Math.PI/2:Math.PI/2,{});
+    if(lvl>=5)for(const s of[-1,1])for(const dz of[-18,0,18])P.prop('pillar',s*(CW-3),zc+dz,0,0,{h:ch,r:.45});
+    // people: traders and pilots on their rounds, more with the level; an officer from level 3
+    const lane=CW-5.6;for(let i=0;i<3+2*lvl;i++){const s=i%2?-1:1,a=cz0+3+(i*7.3)%38,b=cz1-3-(i*5.1)%30;P.person({path:[[s*lane,a],[s*lane,b],[s*(lane-1.4),b],[s*(lane-1.4),a]],sp:.9+(i%4)*.2,room:'conc'})}
+    if(lvl>=3)P.person({x:3.4,z:cz1-4,yaw:Math.PI*.9,tint:scaleC(S0.acc,1.1),sc:1.04,room:'conc'});
+    const wing=(k,id,sx,zz0,body)=>{const x0=sx<0?-CW-.4-22:CW+.4,x1=x0+22,zm=zz0+10;if(!B(k)){P.shutter('conc',sx<0?'w':'e',zm,4,pub?'Closed':`${STA.B[k][0]} · berth open`);return}
+      const Rm=P.room(id,N[id],x0,x1,zz0,zz0+20,0,Math.min(7,(5+.3*lvl)*Math.max(1,S0.hK*.9)),{banner:1});P.door('conc',id,zm,4,{top:3.2});body(Rm,sx<0?x1:x0,sx)};
+    wing('market','market',-1,cz1-22,(Rm,xd,sx)=>{for(let i=0;i<6;i++){const x=Rm.x0+4+(i%3)*6.5,z=Rm.z0+(i<3?2.2:17.8);P.prop('stall',x,z,0,i<3?0:Math.PI,{i});P.person({x,z:z+(i<3?-1.3:1.3),yaw:i<3?0:Math.PI,room:'market'})}
+      T('mkt','console',Rm.x0+1,Rm.z0+10,0,Math.PI/2,'Trading desk',pub?'the market here':'what this base buys and sells',pub?{tab:hav?'fence':'market',alt:'trade'}:{tab:'manage',hsub:'market',perm:'off'});P.prop('bigscreen',Rm.x0+.12,Rm.z0+5,0,Math.PI/2,{w:4,h:2.2,c:[.1,.22,.16]});P.stn('runs',Rm.x0+2,Rm.z0+5,0,Rm.x0,Rm.z0+5,'Price board','best runs from here',{tab:'trade'});
+      for(let i=0;i<6;i++)P.person({path:[[Rm.x0+4+i*2.6,Rm.z0+5],[Rm.x0+6+i*2.2,Rm.z0+15],[Rm.x1-3,Rm.z0+10]],sp:.8+i*.12,room:'market'})});
+    wing('storage','store',1,cz1-22,(Rm)=>{P.wstacks=[];for(let i=0;i<10;i++){const x=Rm.x0+4+(i%5)*3.8,z=Rm.z0+(i<5?4:15);P.prop('pallet',x,z,0,0,{w:3.2,d:3.2});P.so(x,z,1.6,1.6,0);P.wstacks.push({x,z,y:.16,cols:2,rows:2,lay:4})}
+      T('wh','console',Rm.x0+11,Rm.z0+10,0,-Math.PI/2,'Warehouse terminal',pub?'your vault here':'the store · traders take and bring twice the lot',{tab:'storage',perm:pub?'all':'off'});P.prop('shelf',Rm.x1-.5,Rm.z0+10,0,-Math.PI/2,{len:8,h:3.6});P.person({path:[[Rm.x0+3,Rm.z0+9.5],[Rm.x1-3,Rm.z0+9.5]],sp:1,room:'store'})});
+    wing('defence','defence',-1,cz0+2,(Rm)=>{Rm.gaps.w.push([Rm.z0+2,Rm.z1-2,1,3.6,1]);for(let i=0;i<3;i++)P.prop('gunseat',Rm.x0+2.6,Rm.z0+4+i*6,0,-Math.PI/2,{});T('guns','console',Rm.x0+12,Rm.z0+1,0,0,'Gunnery board','the guns: +50% with this platform',{panel:'def'});
+      for(let i=0;i<2;i++)P.person({x:Rm.x0+3.4,z:Rm.z0+4+i*12,yaw:-Math.PI/2,sit:1,room:'defence',tint:scaleC(S0.acc,.9)});P.sign(Rm.x0+1,4.3,Rm.z0+10,'Gun deck',{t2:'the batteries stand outside this glass',room:'defence'})});
+    wing('hangar','crew',1,cz0+2,(Rm)=>{const cr=(R.crew||[]).slice(-2),hs=cr.map(c=>drHull(c.cls)).filter(Boolean);let dw=10,dl=10,dt=8;for(const h of hs){dw=Math.max(dw,h.hw+2);dl=Math.max(dl,h.hl+2);dt=Math.max(dt,h.top+4)}
+      for(let i=0;i<2;i++){P.prop('bunk',Rm.x0+2+i*5,Rm.z0+1,0,0,{});P.prop('locker',Rm.x0+4+i*5,Rm.z0+.5,0,0,{})}P.prop('table',Rm.x0+6,Rm.z0+6,0,0,{mug:1});T('crewc','console',Rm.x0+15,Rm.z0+1,0,0,'Crew roster','the pilots who fly from here',{tab:'manage',hsub:'crews',perm:'off'});
+      const zm=(Rm.z0+Rm.z1)/2,Ld=Math.max(20,2*(2*dl+2)+2);Rm.gaps.e.push([Rm.z0+2,Rm.z1-2,1,Math.min(Rm.h-.6,4),1]);const dk=P.room('deck2','Second deck',Rm.x1+.4,Rm.x1+.4+2*dw+6,zm-Ld/2,zm+Ld/2,-3,dt+4,{nozone:1,no:{w:1},cell:3,lsp:12,bare:1});
+      hs.forEach((h,i)=>{const sp={x:dk.x0+dw+3,z:zm+(hs.length>1?(i?1:-1)*(dl+1):0)};P.hulls.push({sp,h:Object.assign({},h,{y:h.y-3})});P.prop('cradle',sp.x,sp.z,-3,0,{w:h.lw,d:h.ll})});
+      P.sign(Rm.x1-1,4.4,zm,'Second deck',{t2:cr.length?cr.map(c=>c.name).join(' · '):'no crews yet',room:'crew'});for(let i=0;i<Math.min(2,cr.length);i++)P.person({x:Rm.x0+5.2+i*1.6,z:Rm.z0+6+(i?-1:1),yaw:i?0:Math.PI,sit:1,room:'crew'})});
+    // the shipyard: an overlook over the slip, the hull laid down there at its true size
+    if(B('yard')){const ev=drSlip(R),cls=ev&&ev.type==='frigbuild'?'carrier':'escort',sh=drHull(cls)||{hw:40,hl:80,top:30,y:12},SW=Math.max(CW+8,sh.hw+14),SL=2*sh.hl+30,sy=-Math.min(14,Math.max(6,sh.top*.3));
+      const ov=P.room('yard',N.yard,-CW,CW,cz0-7.4,cz0-.4,0,5,{bare:0});P.door('conc','yard',0,5,{top:3.4});ov.gaps.n.push([-CW+1,CW-1,.9,4.3,1]);
+      P.room('slip','Slip',-SW,SW,cz0-7.8-SL,cz0-7.8,sy,sh.top-sy+16,{nozone:1,no:{s:1},cell:5,lsp:26,lk:1.1,lr:30,bare:1,dado:0});
+      const sp={x:0,z:cz0-7.8-SL/2};P.slip={sp,h:Object.assign({},sh,{y:sh.y+sy}),cls};for(const s of[-1,1])for(let i=0;i<3;i++)P.prop('scaffold',s*(sh.hw+5),sp.z+(i-1)*sh.hl*.6,sy,0,{w:5,h:Math.max(8,sh.top+4),d:sh.hl*.45});
+      P.prop('cradle',0,sp.z,sy,0,{w:Math.max(4,sh.lw||6),d:sh.hl*1.4});T('slipc','console',-4,cz0-6.3,0,0,'Slip console','capital ships: Escorts from level 3, a Carrier at 5',{panel:'slip'});
+      P.sign(0,4.6,cz0-7.2,'The slip',{t2:Hh=>{const e=drSlip(Hh.R);return e?`${e.type==='escbuild'?'An Escort':'A Carrier'} on the slip · ${fmtT(Math.max(0,e.until-S.T))} to launch`:'empty: nothing laid down'},room:'yard',big:1});
+      const hn=P.hullsNow;P.hullsNow=Hh=>{const L=hn(Hh),e=drSlip(Hh.R);return e&&P.slip&&((e.type==='frigbuild')===(P.slip.cls==='carrier'))?L.concat([P.slip]):L}}
+    else P.shutter('conc','n',0,5,pub?'Closed':'Shipyard · berth open')}
+  // ---- what the room builder can't say in rooms: the hangar's back wall round the command centre, the centre's shell, the
+  // mouth's curtain, the deck markings, the stair landings
+  P.extra=(g,gl,glow,fires,K)=>{const{bx,sheet,lamp,v}=K,ST=S0.metal,WM=S0.lightC,CY=[.72,.93,1],wc=S0.wall;
+    const bw=(x0,x1,y0,y1)=>{if(x1-x0>.05&&y1-y0>.05)sheet([x0,y0,-D],[x1-x0,0,0],[0,y1-y0,0],[0,0,-1],0,2.6,wc)};bw(-X,-10.3,0,HH);bw(10.3,X,0,HH);bw(-10.3,-1.5,0,F2-.5);bw(1.5,10.3,0,F2-.5);bw(-1.5,1.5,3,F2-.5);bw(-10.3,10.3,F2+5.1,HH);
+    bx(0,F2-.29,-D+5.15,20.8,.5,10.4,v(ST));bx(0,F2+4.89,-D+5.15,20.8,.5,10.4,v(ST));for(const s of[-1,1]){bx(s*10.22,F2+2.3,-D+5.15,.3,5.1,10.4,v(ST));bx(s*9,F2/2-.25,-D+9.6,.4,F2-.5,.4,S0.trim);bx(s*9.75,F2+2.35,-D+10.22,.6,2.9,.3,v(ST))}
+    bx(0,F2+.2,-D+10.22,20.6,1.4,.3,v(ST));bx(0,F2+4.45,-D+10.22,20.6,1.3,.3,v(ST));bx(0,F2-.62,-D+10.2,12,.16,.06,S0.acc,.8);
+    gl.T=null;gl.quad([-mw,0,-.9],[mw,0,-.9],[mw,mh,-.9],[-mw,mh,-.9],[.35,.6,.8],1,[0,0,-60]);
+    for(let z=-4;z>-D+rackD+8;z-=4){for(const s of[-1,1])bx(s*(mw-3.2),.012,z,.3,.02,2.1,CY,.92);bx(0,.012,z,.16,.02,1.6,WM,.8)}bx(0,.012,-2.3,2*mw,.02,.32,HZ,.55);
+    for(const s of[-1,1]){bx(s*(mw+.9),mh/2,-.5,1.8,mh,1,ST);bx(s*(mw+.05),mh/2,-.5,.12,mh,.5,CY,.85);glow.push([s*(mw-1),4,-3,CY,.3,8])}bx(0,mh+.9,-.5,2*mw+3.6,1.8,1,ST);bx(0,mh+.9,-1.02,mw*1.2,.5,.06,S0.acc,.85);
+    {const n=Math.max(2,Math.round(D/15)),m=Math.max(2,Math.round(X/11));for(let i=0;i<n;i++)for(let j=0;j<m;j++){const x=-X+2*X*(j+.5)/m,z=-D*(i+.5)/n;if(Math.abs(x)<10.5&&z<-D+10.5)continue;bx(x,HH-2,z,.07,4,.07,[.05,.05,.06]);lamp(x,HH-4,z,1,19)}
+      for(const s of[-1,1])for(let i=0;i<n;i++)lamp(s*(X-1.2),7.5,-D*(i+.5)/n,.8,11)}
+    if(pst)for(const s of[-1,1])bx(s*(shw+3.2),.012,-D*.45,.16,.02,Math.min(30,D*.5),S0.acc,.7);
+    bx(W0+3.3,F-.15,q-13.4,5.8,.3,2.4,v(ST));bx(W0+4.8,F2-.15,q-.6,2.8,.3,1.2,v(ST));bx(W0+3.2,F2/2+.5,q-6.7,.2,F2+1,11,v(S0.trim));
+    for(let i=0;i<(d.armor||0);i++)for(const s of[-1,1])bx(s*(X-.5-i*.15),HH*.3+i*3,-D/2,.5,1.2,D-4,v(S0.trim))};
+  P.spawn=[P.rampAt.x+3.4,P.rampAt.z+1.6,-.5,0];
+  return P}
+// ---- screens in the rooms
+function drLogoScreen(c,w,h,R,SF){const col=R.owner==='player'?coCol(R.pid||'me'):sideCol(R.owner);c.fillStyle='#0a0d16';c.fillRect(0,0,w,h);c.strokeStyle=col;c.lineWidth=4;c.strokeRect(4,4,w-8,h-8);let li=0,nm=R.name;try{const O=baseOwnerP(R);if(O&&O.co){li=O.co.logo|0}const N=S.brandOf&&S.brandOf[R.pid||'me'],B=N!=null&&S.brands&&S.brands[N];if(B&&B.name)nm=B.name;if(B&&B.logo!=null)li=B.logo|0}catch(e){}
+  try{const L=CO_LOGO[li]||CO_LOGO[0];c.save();c.translate(h/2+10,h/2);c.scale(h*.36,h*.36);c.fillStyle=col;c.fill(new Path2D(L.d));c.restore()}catch(e){}
+  c.textAlign='left';c.fillStyle='#ece4cf';c.font=`700 34px ${SF}`;c.fillText(String(nm).toUpperCase().slice(0,18),h+30,h/2-6);c.font=`500 20px ${SF}`;c.fillStyle='#9fb4cf';c.fillText(`${R.pst?'Station · level '+staLvl(R):'Depot · level '+depLvl(R)} · ${DEF[R.sid].name}`,h+30,h/2+26)}
+function drMapScreen(c,w,h,H,R,SF){if(W.t-H.mapT>.5||W.t<H.mapT){H.mapT=W.t;try{lrMapDraw(H)}catch(e){lrErr(e)}}if(H.mapCv)c.drawImage(H.mapCv,0,0,h,h);const I=H.mapInfo||{},x=h+18;c.textAlign='left';
+  c.fillStyle='#ece4cf';c.font=`700 40px ${SF}`;c.fillText(DEF[H.sel].name.toUpperCase().slice(0,16),x,50);c.font=`500 24px ${SF}`;c.fillStyle='#9fb4cf';c.fillText(H.sel===R.sid?'this system':'one jump away',x,84);
+  c.fillStyle=I.live?'#7fe3a0':'#f0b24a';c.fillText(I.live?'● LIVE':'● TRACKED',x,124);c.fillStyle='#cfd6e4';c.fillText(`${I.n||0} ships`,x+150,124);c.fillStyle=I.th?'#ff8f6b':'#8c93a3';c.fillText(`${I.th||0} threats`,x,156);
+  c.fillStyle='#9fb4cf';c.font=`600 20px ${SF}`;c.fillText('NEIGHBOURS · AT THE MAP TABLE',x,206);c.font=`500 24px ${SF}`;
+  (NEIGH[R.sid]||[]).slice(0,9).forEach((s,i)=>{const y=242+i*34;c.fillStyle=H.sel===s?'#f0b24a':'#cfd6e4';c.fillText(`${H.sel===s?'▸ ':''}${DEF[s].name}`.slice(0,18),x,y);c.textAlign='right';c.fillText(String(iwTrafficLine(s).n),w-14,y);c.textAlign='left'})}
+function drDefInfo(R){const d=devOf(R),SE=W.stationEnt&&W.sid===R.sid?W.stationEnt:null,out=WORLDS[R.sid]?WORLDS[R.sid].ents.filter(e=>e.hgSid===R.sid&&e.alive).length:0,hit=SE?W.t-(SE.lastHit||-99):99,T=iwTrafficLine(R.sid);
+  return{tur:2+2*(d.def||0),bat:(d.def||0)>=2,plat:hasB(R,'defence'),ready:(R.hg||[]).length,out,cap:hgCap(R),hull:Math.round(R.hull/R.hMax*100),sh:R.sMax?Math.round(R.shield/R.sMax*100):0,siege:hit<30,th:T.th,arm:d.armor||0,grace:R.grace>S.T?R.grace-S.T:0}}
+function drDefScreen(c,w,h,H,R,SF){const I=drDefInfo(R);c.fillStyle='#07090f';c.fillRect(0,0,w,h);c.textAlign='left';c.fillStyle=I.siege?'#ff5d4f':I.th?'#f0b24a':'#7fe3a0';c.font=`700 46px ${SF}`;c.fillText(I.siege?'⚠ UNDER ATTACK':I.th?`${I.th} THREAT${I.th===1?'':'S'} IN THE SYSTEM`:'ALL QUIET',24,58);
+  const row=(i,a,b,col)=>{const y=126+i*58;c.font=`600 30px ${SF}`;c.fillStyle='#9fb4cf';c.fillText(a,24,y);c.fillStyle=col||'#ece4cf';c.fillText(b,330,y)};
+  row(0,'HULL',`${I.hull}%`,I.hull<50?'#ff8f6b':null);row(1,'SHIELD',`${I.sh}%`);row(2,'TURRETS',`${I.tur} mounts${I.plat?' · platform +50%':''}`);row(3,'MISSILE BATTERY',I.bat?'armed':'needs Defence level 2',I.bat?null:'#8c93a3');
+  row(4,'FIGHTER WINGS',I.cap?`${I.ready} ready · ${I.out} out · ${I.cap} bays`:'no Fighter Hangar',I.cap?null:'#8c93a3');row(5,'ARMOUR WORKS',`level ${I.arm}`);if(I.grace)row(6,'SAFE FROM STRIKES',fmtT(I.grace),'#7ad9a7')}
+// ---- the panels
+function drPanelHtml(H,k){const R=H.R,P=S.player,role=H.role,T=(t,s)=>`<div class="c-title" style="font-size:19px">${t}</div><div class="c-sub" style="margin:4px 0 12px">${s}</div>`,X=`<button class="btn" type="button" data-lr="x">Close <kbd>E</kbd></button>`,
+    msg=dockErr?`<div class="note" style="margin:10px 0 0;color:${/^✓/.test(dockErr)?'var(--good,#7fe3a0)':'var(--amber)'}">${esc(dockErr)}</div>`:'',act=(b)=>`<div class="act" style="justify-content:center;gap:8px;flex-wrap:wrap">${b}</div>`;
+  if(k==='map'){const N=[R.sid,...(NEIGH[R.sid]||[])];return T('Map table','The big map shows one system: this one, or a neighbour one jump away.')+act(N.map((s,i)=>`<button class="btn${H.sel===s?' pri':''}" type="button" data-lr="sel" data-arg="${s}">${esc(DEF[s].name)}${s===R.sid?' (here)':''} · ${iwTrafficLine(s).n} <kbd>${i+1}</kbd></button>`).join(''))+`<div class="act" style="justify-content:center;margin-top:10px">${X}</div>`}
+  if(k==='rumour'){const N=[R.sid,...(NEIGH[R.sid]||[])];return T(R.pst?'The bar · rumours':'The bar','What the crews and traders say of the lanes round here.')+`<div style="text-align:left">${N.map(s=>{const t=iwTrafficLine(s);return`<div class="note" style="margin:3px 0"><b>${esc(DEF[s].name)}</b>${s===R.sid?' (here)':''}: ${t.n?`${t.n} ship${t.n===1?'':'s'} about`:'quiet'}${t.th?` · <span style="color:var(--amber)">${t.th} threat${t.th===1?'':'s'}</span>`:''}</div>`}).join('')}</div>`+act(X)}
+  if(k==='hire'){const cr=R.crew||[];let h=T('Hire corner',`${cr.length}/${crewCap(R)} crews fly from ${esc(R.name)}.`)+`<div style="text-align:left">${cr.map(q=>`<div class="note" style="margin:3px 0"><b>${esc(q.name)}</b> · ${esc(CLASSES[q.cls].name)} · ${esc(q.job||'idle')}</div>`).join('')||'<div class="note" style="margin:0">No crews fly from here yet.</div>'}</div>`;
+    return h+(role==='guest'?`<div class="note" style="margin:8px 0">These pilots fly for ${esc(drOwnerName(R))}. Wingmen of your own are hired at your power's stations.</div>`+act(X):act(`<button class="btn pri" type="button" data-lr="go" data-arg="manage:crews">Hire and set crews <kbd>1</kbd></button>${X}`))}
+  if(k==='desk'){return T('Company desk',`${esc(R.name)} · ${R.pst?'Station, level '+staLvl(R):'Depot, level '+depLvl(R)} · store ${invMass(R.stock)} t`)+act(`${role==='owner'?`<button class="btn pri" type="button" data-lr="co">Company screen · name, brand, colour <kbd>1</kbd></button>`:`<button class="btn" type="button" disabled title="the owner's alone">Company screen · the owner's</button>`}<button class="btn pri" type="button" data-lr="go" data-arg="manage:status">This base <kbd>2</kbd></button><button class="btn pri" type="button" data-lr="go" data-arg="manage:market">Its market <kbd>3</kbd></button><button class="btn" type="button" data-lr="go" data-arg="patron:">Patronage <kbd>4</kbd></button>${X}`)}
+  if(k==='def'){const I=drDefInfo(R);return T('Defence',I.siege?'<span style="color:var(--danger,#ff5d4f)">⚠ Under attack.</span>':I.th?`${I.th} threat${I.th===1?'':'s'} in the system.`:'All quiet.')+`<div style="text-align:left" class="note">Hull ${I.hull}% · shield ${I.sh}%<br>Turrets: ${I.tur} mounts${I.plat?' · Defence platform +50%':''}<br>Missile battery: ${I.bat?'armed':'needs Defence level 2'}<br>Fighter wings: ${I.cap?`${I.ready} ready, ${I.out} out, ${I.cap} bays`:'no Fighter Hangar'}<br>Armour works: level ${I.arm}</div>`+act((role!=='guest'?`<button class="btn pri" type="button" data-lr="go" data-arg="manage:modules">Modules <kbd>1</kbd></button>`:'')+X)}
+  if(k==='up'){const d=devOf(R),can=kitOr(STA.cost,[P.cargo,R.stock],'kit_station');let h=T('Upgrade console',`${esc(R.name)} · ${R.pst?'Station, level '+staLvl(R)+' of 5':'Depot'} · modules ${devUsed(R)}/${devCap(R)}`)+`<div style="text-align:left" class="note">${DEV_KEYS.map(x=>`${esc(DEV_TXT[x][0])}: level ${d[x]||0}`).join(' · ')}${R.pst?`<br>Buildings: ${(R.bld||[]).map(b=>esc(STA.B[b][0])).join(', ')||'none yet'}`:''}</div>`;
+    return h+act(`<button class="btn pri" type="button" data-lr="go" data-arg="manage:modules">Modules${R.pst?' and buildings':''} <kbd>1</kbd></button>${R.pst?'':`<button class="btn pri" type="button" data-lr="staup"${can?'':' disabled title="needs a Station Kit in your hold or the store"'}>Raise to a Station <kbd>2</kbd></button>`}${X}`)+msg}
+  if(k==='slip'){const e=drSlip(R),lv=staLvl(R),sr=[P.cargo,R.stock];let h=T('Slip console',e?`${e.type==='escbuild'?'An Escort':'A Carrier'} is on the slip: ${fmtT(Math.max(0,e.until-S.T))} to launch.`:'The slip is empty.');
+    if(role==='guest')return h+act(X);if(typeof capRight==='function'&&!capRight(baseOwnerP(R)||P))h+=`<div class="note" style="margin:0 0 8px">${esc(CAP_RIGHT_MSG)}</div>`;let oe=false,oc=false;try{oe=lv>=3&&haveIn(escCost('player'),sr);oc=lv>=5&&haveIn(carCostF('player'),sr)}catch(x){}
+    return h+act(`<button class="btn pri" type="button" data-lr="cap" data-arg="esc"${oe&&!e?'':' disabled'}>Lay down an Escort (level 3) <kbd>1</kbd></button><button class="btn pri" type="button" data-lr="cap" data-arg="car"${oc&&!e?'':' disabled'}>Lay down a Carrier (level 5) <kbd>2</kbd></button>${X}`)+msg}
+  return''}
+function drGo(H,arg){const[tab,sub]=String(arg).split(':');if(sub)try{coHSub=sub}catch(e){}lrDock(tab)}
+function drPanelAct(H,a,arg){const R=H.R;if(a==='sel'){if(arg===R.sid||(NEIGH[R.sid]||[]).includes(arg)){H.sel=arg;H.mapT=-9}lrPanel(null);return}if(a==='go'){if(H.role==='guest')return;drGo(H,arg);return}
+  if(H.role==='guest')return;if(a==='staup'){lrAct('staup',R.sid);return}if(a==='cap'){lrAct('capbld',R.sid+':'+arg);return}}
+function drPanelKey(H,n){const k=H.panel,R=H.R;if(k==='map'){const N=[R.sid,...(NEIGH[R.sid]||[])];if(N[n-1])drPanelAct(H,'sel',N[n-1])}else if(k==='hire'&&n===1)drPanelAct(H,'go','manage:crews');
+  else if(k==='desk'){if(n===1&&H.role==='owner')lrPanel('co');else if(n>=2&&n<=4)drPanelAct(H,'go',['manage:status','manage:market','patron:'][n-2])}else if(k==='def'&&n===1)drPanelAct(H,'go','manage:modules');
+  else if(k==='up'){if(n===1)drPanelAct(H,'go','manage:modules');else if(n===2&&!R.pst)drPanelAct(H,'staup')}else if(k==='slip'&&n<=2)drPanelAct(H,'cap',n===1?'esc':'car')}
+// ---- crates that follow the store, live
+function iwUnitCrate(){const key='iw_crate';if(MESH[key])return MESH[key];const g=new GB();g.set(0,.52,0).box(1.1,1.05,1.1,[.8,.8,.8]);g.set(0,1.01,0).box(1.16,.07,1.16,[.45,.45,.45]);g.set(0,.05,0).box(1.16,.08,1.16,[.45,.45,.45]);return MESH[key]=g.upload()}
+const DR_CT=[[.42,.33,.2],[.24,.33,.3],[.36,.36,.38],[.45,.24,.16],[.2,.27,.4]].map(c=>new Float32Array(c));
+function drStacks(H,rel,L,fill){if(!L||!L.length)return;const m=iwUnitCrate(),per=L[0].cols*L[0].rows*L[0].lay,n=Math.round(clamp(fill,0,1)*per*L.length);G.uniform3f(PM.u.uSun,.2,.19,.17);G.uniform3f(PM.u.uAmb,.5,.5,.5);
+  for(let i=0;i<n;i++){const s=L[i%L.length],j=Math.floor(i/L.length),c=j%s.cols,r=Math.floor(j/s.cols)%s.rows,l=Math.floor(j/(s.cols*s.rows));if(hyp(s.x-H.x,s.z-H.z)>70)continue;rel(s.x+(c-(s.cols-1)/2)*1.25,s.y+l*1.12,s.z+(r-(s.rows-1)/2)*1.25,H.q,1);drawMesh(m,MM,DR_CT[(i*7+j)%5])}}
+// ---- the site
+const DR_SITE=iwSite({coolTxt:`${LRM.cool} times faster`,
+  alive:H=>{const P=S.player,R=drAny(P);if(!R||R.sid!==H.sid)return false;H.R=R;return true},
+  key:H=>{const R=H.R,d=devOf(R),P=S.player,role=drRole(R,P);return[R.owner,R.kind,R.pst?1:0,(R.bld||[]).join(''),DEV_KEYS.map(k=>d[k]||0).join(''),P.cls,role,role==='owner'||R.owner!=='player'?drStored(R,P).map(r=>r.cls).join(','):'',(R.crew||[]).slice(-2).map(c=>c.cls).join(','),drSlip(R)?drSlip(R).type:'',R.owner==='player'?coCol(R.pid||'me'):'',IW_FORCE||''].join('|')},
+  plan:drPlan,role:H=>drRole(H.R,S.player),
+  title:H=>H.R.owner!=='player'?`${H.R.name} · ${sideName(H.R.owner)} · ${DEF[H.R.sid].name}`:`${H.role==='owner'?'Your':drOwnerName(H.R)+'\'s'} ${H.R.pst?'Station':'Depot'} · ${DEF[H.R.sid].name}${H.role==='officer'?' · officer':H.role==='guest'?' · visiting':''}`,
+  status:H=>{const P=S.player,p=W.player,R=H.R;return`${fmt(P.credits)} cr · hold ${invMass(P.cargo)}/${p?p.st.cargo:0} t · ${H.role==='guest'||R.owner!=='player'?`vault ${invMass(P.vault||{})} t`:`store ${invMass(R.stock)} t`} · ${lrHeatLine(P)}`},
+  use:(H,s)=>{if(s.id==='news'){lrPanel('news');return true}if(s.tab&&s.alt){lrDock(s.tab);if(dockTab!==s.tab&&H.panel==='dock')try{dockTab=s.alt;renderDock()}catch(e){}return true}return false},
+  panelHtml:drPanelHtml,panelAct:drPanelAct,panelKey:drPanelKey,
+  tick:H=>{if(!(S.T-(H.gT||-9)<1)){H.gT=S.T;const me=drKey(pkeyOf(S.player)),G0=[];try{for(const r of MP.roster||[]){if(!NET.on||r[0]===me||r[3]!==H.sid||!r[4])continue;const Q=S.pilots&&S.pilots[r[0]];if(Q&&Q.docked==='col')continue;const sp=H.Pl.gspots[G0.length];if(!sp)break;let col=[.7,.8,.9];try{col=hexRGB(coCol(r[0]))}catch(e){}G0.push({x:sp[0],z:sp[1],y:0,yaw:Math.PI*.3*G0.length,name:String(r[1]||'pilot'),sub:r[0]===drKey(H.R.pid)?'the owner':'visiting pilot',tint:mixC(col,[.8,.8,.8],.4),room:'tavern'})}}catch(e){}H.guests=G0}},
+  live:(H,rel,t)=>{const Pl=H.Pl,R=H.R;try{drStacks(H,rel,Pl.stacks,Pl.stackOf())}catch(e){lrErr(e)}if(Pl.wstacks)try{drStacks(H,rel,Pl.wstacks,invMass(R.stock)/Math.max(1,drStoreCap(R)))}catch(e){lrErr(e)}}});
+function drEnter(){const P=S.player,R=drAny(P);if(LR)return'';if(!R||!W||!W.player)return'Dock at a station to walk it.';if(S.training)return'Not during training.';if(CTX&&CTX!==NET.me)return'The walk is for the pilot at the dock.';
+  const fr=drFrame(R),role=drRole(R,P);return iwEnter(DR_SITE,{dk:'station',O:fr.O,q:fr.q,sid:R.sid,x:{R},hello:R.owner!=='player'?`${R.name}, on foot.`:`${role==='owner'?'Your':drOwnerName(R)+'\'s'} ${R.pst?'Station':'Depot'}, on foot.`})}
+// ---- the dock: the walk on the Overview; the way back to your feet
+function drCardHtml(R,role){const what=R.pst?'Station':'Depot';if(R.owner!=='player')return`<div class="rcard" style="margin-top:12px"><div class="rt"><span>${esc(R.name)} · on foot</span><span class="rv">${esc(sideName(R.owner))}</span></div><div class="note" style="margin:0">Step off onto the hangar deck: the concourse and its wings, the tavern and its boards, the market. <b>Q</b> (or a kiosk in any room) lists every screen you may use and takes you to it; this dock screen stays as it is.</div><div class="act"><button class="btn pri" type="button" data-act="depotwalk">Walk the station</button></div></div>`;return`<div class="rcard" style="margin-top:12px"><div class="rt"><span>The ${what} · on foot</span><span class="rv">${role==='owner'?'yours':role==='officer'?'officer':'visiting'}</span></div><div class="note" style="margin:0">Step off onto the hangar deck: ${R.pst?'the public concourse and its wings, the tavern, ':'the tavern, the workshop, '}${role==='guest'&&R.pst?'the hangar\'s public berths':'the office and quarters upstairs, the command centre over the hangar'}. <b>Q</b> (or a kiosk in any room) lists every screen you may use and takes you to it; this dock screen stays as it is.</div><div class="act"><button class="btn pri" type="button" data-act="depotwalk">Walk the ${what}</button></div></div>`}
+{const o=homeHtml;homeHtml=function(c,P,srcs,p){let h=o.apply(this,arguments);try{if(c&&c.kind==='station'&&!LR&&P===S.player&&drOpenOK()&&!(CTX&&CTX!==NET.me)){const R=drAny(P);h+=drCardHtml(R,drRole(R,P))}}catch(e){lrErr(e)}return h}}
+{const o=dockClick;dockClick=function(act,arg){if(act==='depotwalk'){dockErr='';let m='';try{m=drEnter()}catch(e){lrErr(e);LR=null;m='The deck is closed just now.'}if(m){dockErr=m;try{renderDock()}catch(e){}}return}return o.apply(this,arguments)}}
+
+//@src 16zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzc_colwalk.js
+// ============================================================ colonies, on foot (user, 5 Dec 2026): "the most expansive and public"
+// Docked at a colony, "Walk the colony" on the Overview takes you through the spaceport's terminal hall onto its streets.
+// Built from the interior kit (…za_interior.js) on the Lair's walk, under the open sky: the world is drawn as always (the
+// colony's own skyline, the planet's sky at its hour, its weather), then the district you stand in is drawn over it in the
+// owner's style set. Air traffic passes overhead and storms fall as they do past the hotel's windows (the hotel's own code).
+//  - You walk ONE DISTRICT at a time; the tram stops (stations, so they are on the quick menu too) take you to the others.
+//    Each district stands on its own spot of the real colony (cwSpot: clear of the towers, or decked over them), so the
+//    skyline round you is the colony's own.
+//      Outpost     the pad yard: prefab modules round it (cantina, colony hall), stalls, a hotel pod, floodlights, catwalks.
+//      Town        the Spaceport district: terminal hall, main street (cantina, hotel, market hall and street stalls, colony
+//                  hall, the biodome park where the colony has domes) and the town square.
+//      City        + the Exchange district by tram: plaza, the Exchange's trading floor, the Shipyard gallery over its slips.
+//      Metropolis  + the Heights by tram: a two-level plaza with a sky bridge, terraces and the sky garden.
+//  - Every colony is walkable, whoever owns it. The colony hall (the administrator's office: this base, crews, jobs,
+//    upgrades, the store) opens only to the colony's owner and its officers (faction rank Officer or above).
+//  - Every screen is one of the dock's own tabs; the hotel is the hotel (its fee as always). Nothing here holds goods or credits.
+const CW_C={},CW_DN={port:'Spaceport district',exchange:'Exchange district',heights:'The Heights'};
+function cwCol(P){return P&&P.docked==='col'&&S&&!S.unb?coById(P.colId):null}
+function cwRole(c,P){P=P||S.player;if(!c||c.owner!=='player')return'guest';const ow=drKey(c.pid),me=drKey(pkeyOf(P));if(me===ow)return'owner';if(P.fmem&&drKey(P.fmem)===ow&&(P.frank|0)>=3)return'officer';return'guest'}
+function cwDists(c){return c.stage>=3?['port','exchange','heights']:c.stage>=2?['port','exchange']:['port']}
+function cwOpenOK(){return!!(S&&W&&W.player&&S.player&&!S.training&&cwCol(S.player))}
+// a spot for a district: near (cx, cz), about r0 out toward a0, where the least stands in a square of hw; if anything stands
+// there the district is a deck over it
+function cwSpot(c,cx,cz,r0,a0,hw){try{coBuild(c)}catch(e){}const L=CO_L[c.id],grid=L&&L.grid;
+  const top=(x,z)=>{let t=0;if(grid)for(let gx=Math.floor((x-hw)/200);gx<=Math.floor((x+hw)/200);gx++)for(let gz=Math.floor((z-hw)/200);gz<=Math.floor((z+hw)/200);gz++)for(const b of grid.get(gx+','+gz)||[])if(b.x1>x-hw&&b.x0<x+hw&&b.z1>z-hw&&b.z0<z+hw)t=Math.max(t,b.y1);return t};
+  let best=null;for(const da of[0,.5,-.5,1,-1,1.6,-1.6,2.4,-2.4,Math.PI])for(const k of[1,1.4]){const a=a0+da,x=cx+Math.cos(a)*r0*k,z=cz+Math.sin(a)*r0*k;if(Math.abs(x)>PF.EDGE-300||Math.abs(z)>PF.EDGE-300)continue;const t=top(x,z);let gy=0;
+      try{gy=pfGas(c.sid)?coDeck(c.sid,x,z):Math.max(coGround(c.sid,x,z),coGround(c.sid,x+60,z+60),coGround(c.sid,x-60,z-60),coGround(c.sid,x+60,z-60),coGround(c.sid,x-60,z+60))}catch(e){}
+      const y=Math.max(gy+2,t?t+2:-1e9),sc=t+Math.abs(da)*5+(k>1?3:0);if(!best||sc<best.sc)best={x,z,y,sc,a,t}}
+  return best||{x:cx,z:cz,y:60,a:a0,t:0}}
+function cwFrame(c,dist,P){const pi=P.colPad||0,key=c.id+':'+c.stage+':'+dist+':'+pi+':'+c.x+':'+c.z,C=CW_C[key];if(C)return C;let q=null;try{const Lp=coPads(c);if(Lp[pi])q={x:Lp[pi].x,y:Lp[pi].y,z:Lp[pi].z}}catch(e){}if(!q)q=coPos(c);
+  const pa=Math.atan2(c.z-q.z,c.x-q.x),R=CO_R[c.stage]||1500;let s;
+  if(dist==='port')s=cwSpot(c,q.x,q.z,170,pa,90);else if(dist==='exchange')s=cwSpot(c,c.x,c.z,Math.max(420,R*.11),pa+2.2,70);else s=cwSpot(c,c.x,c.z,Math.max(900,R*.2),pa-2,80);
+  const fx=dist==='port'?s.x-q.x:c.x-s.x,fz=dist==='port'?s.z-q.z:c.z-s.z,yaw=Math.atan2(fx,fz);
+  return CW_C[key]={O:{x:s.x,y:PF.Y+s.y,z:s.z},q:qAxis(0,1,0,yaw,q0()),yaw,pad:q,deck:s.t>0}}
+function cwHull(fac,cls){try{const f=fac==='player'?S.player.faction:fac==='neutral'||!FACTIONS[fac]?S.player.faction:fac;let rad=CLASSES[cls]&&CLASSES[cls].radius||14;try{rad=shipStats(f,cls,{},{}).radius}catch(e){}return lrHull(f,cls,rad)}catch(e){lrErr(e);return null}}
+function cwGoods(c){let s='';try{s=coNeeds(c).slice(0,4).map(k=>ITEMS[k].name).join(' · ')}catch(e){}return s}
+// ---- the plan of the district you stand in
+function cwPlan(H){const c=H.c,P0=S.player,st=c.stage,role=cwRole(c,P0),mine=c.owner==='player',S0=iwStyle(c.owner,mine?.2+.22*st:0,c.pid||'me'),P=iwPlan(S0,prHash('cw'+c.id+H.dist)%997),D=cwDists(c),nm=(k,d)=>iwName(S0,k,d);
+  const fr=cwFrame(c,H.dist,P0);H.O=fr.O;H.q=fr.q;H.ryaw=fr.yaw;H.tr=null;cam.snap=true;{const d=fr.pad,dx=d.x-H.O.x,dy=d.y-H.O.y,dz=d.z-H.O.z,cy=Math.cos(-fr.yaw),sy=Math.sin(-fr.yaw);H.padL={x:dx*cy+dz*sy,y:dy,z:-dx*sy+dz*cy}}
+  const pave=mixC(S0.floor,[.36,.36,.38],.55),OUT={sky:1,no:{n:1,s:1,e:1,w:1},fcol:pave,cell:3.6,nolamp:1,dado:0},pop=clamp(Math.round(4+(c.pop||1)*.5+st*4),4,44),ACC=S0.acc,hK=Math.max(.9,Math.min(1.25,S0.hK));
+  const T=(id,k,x,z,y,yaw,name,sub,o,a)=>{P.prop(k,x,z,y,yaw,a);return P.stn(id,x+Math.sin(yaw)*1.2,z+Math.cos(yaw)*1.2,y,x,z,name,sub,o)};
+  const fac=(x,z,yaw,w,d,h,shop)=>P.prop('facade',x,z,0,yaw,{w,d,h,shop,sw:w/2,sd:d/2});
+  const walk=(room,pts,n)=>{for(let i=0;i<n;i++){const o=(i%5-2)*.5;P.person({path:pts.map(p=>[p[0]+o,p[1]+((i*3)%7-3)*.4]),sp:.8+(i%5)*.14,ph:i*2.3,room})}};
+  const tram=(x,z,yaw)=>{P.prop('tram',x,z,0,yaw,{sw:1.5,sd:5});P.sign(x,4,z,'Tram',{t2:'the other districts',big:1,far:50});const sx=Math.sin(yaw+Math.PI/2),sz=Math.cos(yaw+Math.PI/2),ax=Math.sin(yaw),az=Math.cos(yaw);let i=0;
+    for(const d of D){if(d===H.dist)continue;const k=i*2.4-1.2;P.stn('tram_'+d,x+sx*2.7+ax*k,z+sz*2.7+az*k,0,x+ax*k,z+az*k,'Tram · '+CW_DN[d],'ride to the '+CW_DN[d],{tram:d,wide:30});i++}};
+  P.names={hall:'Spaceport hall',yard:'Pad yard',street:nm('street','Main street'),cantina:nm('tavern','Cantina'),lobby:'Hotel lobby',markt:nm('market','Market hall'),admin:'Colony hall',park:c.domes>0?'Biodome park':'Sky garden',square:nm('plaza',st>=2?'Port square':'Town square'),
+    plaza:nm('plaza','Exchange plaza'),exch:'Exchange floor',cyard:'Shipyard gallery',lower:'Lower plaza',terE:'East terrace',terW:'West terrace',bridge:'Sky bridge'};
+  const N=P.names;P.amb=.82;
+  const adminRoom=(x0,x1,z0,z1,h,dc,side)=>{const A=P.room('admin',N.admin,x0,x1,z0,z1,0,h,{ext:1,up:st?5+3*st:0,lock:1,banner:1});P.door(side,'admin',dc,2.4,{lock:1,la:mine?'Colony hall · administration':'Colony hall',lb:''});const xm=(x0+x1)/2,w=x1-x0;
+    T('admin','desk',x0+3,(z0+z1)/2,0,Math.PI/2,'Administrator\'s desk','the colony: supplies and its route',{tab:'home',perm:'off'});T('acrew','console',xm,z0+1,0,0,'Crew office','the colony\'s crews',{tab:'manage',hsub:'crews',perm:'off'});
+    T('ajobs','console',xm+3,z0+1,0,0,'Jobs office','post jobs from here',{tab:'manage',hsub:'post',perm:'off'});T('aup','console',xm,z1-1,0,Math.PI,'Works office','upgrades',{tab:'manage',hsub:'modules',perm:'off'});T('astore','console',xm+3,z1-1,0,Math.PI,'Stores office','the colony\'s store',{tab:'storage',perm:'off'});
+    if(!mine)for(const s of P.st)if(/^a(dmin|crew|jobs|up|store)$/.test(s.id))s.off='This colony\'s administration is its owner\'s.'};
+  const cantina=(x0,x1,z0,z1,side,dc,big)=>{const Rm=P.room('cantina',N.cantina,x0,x1,z0,z1,0,Math.min(5,4.4*hK),{ext:1,up:big?4+3*st:0,banner:1}),zm=(z0+z1)/2,L=Math.min(8,z1-z0-6);P.door(side,'cantina',dc,2.4);
+    T('barkeep','bar',x1-1.8,zm,0,-Math.PI/2,'The bar · rumours','what they say of the lanes round here',{panel:'rumour',ly:2.4},{len:L});P.person({x:x1-.9,z:zm,yaw:-Math.PI/2,tint:scaleC(ACC,.8),room:'cantina'});
+    T('jobs','board',x0+4,z0+.12,0,0,'Job board','the work on offer here',{tab:'bmjobs',alt:'jobs'},{n:8});T('hire','board',x0+8,z0+.12,0,0,'Hiring board','recruits for your crews are taken aboard here',{tab:'home'},{n:4,c:[.7,.74,.8]});
+    P.prop('bigscreen',x0+5,z1-.12,0,Math.PI,{w:3.6,h:2});P.stn('news',x0+5,z1-2,0,x0+5,z1,'News screen','the galaxy\'s news',{panel:'news'});P.kiosk(x0+1.2,dc-3.4,0,Math.PI/2);
+    let k=0;const seats=[];for(let j=0;j<4;j++)for(let i=0;i<Math.max(1,Math.floor((x1-x0-6)/3.8));i++){const x=x0+3.2+i*3.8,z=z0+4.5+j*3.7;if(z>z1-4.6||k>=3+3*st||Math.abs(z-dc)<1.6&&x<x0+4)continue;P.prop('table',x,z,0,k*.7,{mug:1});seats.push([x,z]);k++}
+    for(let i=0;i<Math.min(seats.length*2,3+st*4+Math.floor(pop/6));i++){const s=seats[i%seats.length],an=(i<seats.length?0:1)/3*TAU+.4+(i%seats.length)*.7;P.person({x:s[0]+Math.cos(an)*1.05,z:s[1]+Math.sin(an)*1.05,yaw:Math.atan2(-Math.cos(an),-Math.sin(an)),sit:1,room:'cantina'})}
+    for(let i=0;i<4;i++)P.gspots.push([x1-3.4,zm-L/2+1+i*1.5]);return Rm};
+  const parkIn=(Rm,dome)=>{const xm=(Rm.x0+Rm.x1)/2,zm=(Rm.z0+Rm.z1)/2,w=Rm.x1-Rm.x0,d=Rm.z1-Rm.z0;for(const[fx,fz]of[[.25,.25],[.75,.25],[.25,.75],[.75,.75]]){const x=Rm.x0+w*fx,z=Rm.z0+d*fz;P.prop('grass',x,z,0,0,{w:w*.34,d:d*.34,n:14});P.prop('tree',x,z,0,0,{});P.prop('tree',x+2.4,z-1.6,0,0,{})}
+    P.prop(S0.key==='ostrova'?'shrine':'fount',xm,zm,0,0,{});for(const s of[-1,1]){P.prop('bench',xm+s*3.4,zm,0,s>0?-Math.PI/2:Math.PI/2,{});P.prop('planter',xm,zm+s*5,0,0,{})}P.kiosk(Rm.x1-1.2,zm+4,0,-Math.PI/2);
+    P.sign(xm,5,zm,dome?'Biodome park':'Sky garden',{t2:dome?`under glass · ${c.domes} dome${c.domes===1?'':'s'} round ${c.name}`:'open to the sky',big:1,far:40,room:'park'});walk('park',[[Rm.x0+2,Rm.z0+2],[Rm.x1-2,Rm.z0+2.5],[Rm.x1-2.5,Rm.z1-2],[Rm.x0+2.5,Rm.z1-2.5]],3+st)};
+  if(H.dist==='port'){
+    // ---- the terminal hall: the way back to your ship, the board, ship services
+    P.room('hall',N.hall,-9,9,-22,-2,0,Math.min(7,6*hK),{ext:1,up:st>=2?10:st?4:0,banner:1,noext:{n:1}});
+    T('ship','console',0,-20.6,0,0,'Gate to the pad','back aboard: the dock screen',{leave:1});P.prop('depboard',-5,-21.6,0,0,{w:5});P.stn('board',-5,-19.6,0,-5,-21.6,'Arrivals and departures','who is in the system',{panel:'board'});
+    P.screen([-7.5,3.55,-21.5],[-2.5,3.55,-21.5],[-7.5,1.25,-21.5],600,276,(cc,w,h,Hh,SF)=>cwBoard(cc,w,h,Hh,SF),'hall');
+    T('svc','console',7.8,-12,0,-Math.PI/2,'Ship services','your ship\'s fit',{tab:'upg'});P.kiosk(6,-4.2,0,Math.PI);for(let i=0;i<3;i++){P.prop('bench',-6,-14+i*4,0,Math.PI/2,{});if(i<1+st)P.person({x:-5.6,z:-14+i*4,yaw:Math.PI/2,sit:1,room:'hall'})}
+    if(S0.plants)P.prop('planter',7.4,-19,0,0,{});walk('hall',[[2,-18],[2,-4]],1+st);
+    if(st===0){
+      // ---- an Outpost: prefab modules round the pad yard
+      P.room('yard',N.yard,-16,16,-1.6,30,0,9,OUT);P.door('hall','yard',0,4,{top:3.4,la:N.yard,lb:N.hall});
+      cantina(16.4,28.4,3,17,'yard',10,false);adminRoom(-28.4,-16.4,4,16,3.4,10,'yard');
+      P.prop('prefab',-9,25,0,Math.PI,{sw:3,sd:2.2});P.stn('hotel',-9,21.6,0,-9,25,'Hotel pod',`a room for ${HTL.fee} cr`,{hotel:1});P.prop('prefab',8,25,0,Math.PI,{sw:3,sd:2.2});
+      for(let i=0;i<2;i++){P.prop('stall',-3+i*5,23,0,Math.PI,{i});P.person({x:-3+i*5,z:24.2,yaw:Math.PI,room:'yard'})}P.stn('market',0,20.6,0,-0.5,23,'Market stalls','the outpost\'s trade · '+cwGoods(c),{tab:'trade',wide:26});
+      for(const[x,z]of[[-15,0],[15,0],[-15,29],[15,29]])P.prop('flood',x,z,0,x>0?Math.PI:0,{h:8});P.prop('catwalk',-12,10,.02,0,{len:14,w:1.6,sw:.01,sd:.01});P.prop('crates',11,3,0,.3,{n:5});P.prop('crates',-12,22,0,.6,{n:3});P.kiosk(4,2,0,0);
+      walk('yard',[[-5,2],[-6,18],[5,19],[6,3]],pop);P.sign(0,6,14,c.name,{t2:`Outpost · ${PLANETS[c.sid].name}`,big:1,far:60,col:'#f0d28c'})}
+    else{
+      // ---- a Town and up: the main street and the square
+      const L=st>=2?92:72;P.room('street',N.street,-7,7,-1.6,L,0,10,OUT);P.door('hall','street',0,4,{top:3.4,la:N.street,lb:N.hall});
+      cantina(7.4,23.4,6,26,'street',16,true);
+      const lb=P.room('lobby',N.lobby,7.4,17.4,30.4,40.4,0,3.8,{ext:1,up:9+7*st,banner:1});P.door('street','lobby',35.4,2.4);T('hotel','desk',14.6,35.4,0,-Math.PI/2,'Hotel desk',`a room for ${HTL.fee} cr`,{hotel:1});P.prop('sofa',10,31.4,0,0,{});if(S0.plants||st>=2)P.prop('planter',9,39,0,0,{});
+      const mk=P.room('markt',N.markt,7.4,27.4,44.8,68.8,0,Math.min(6.5,5.5*hK),{ext:1,up:st>=2?6:0,banner:1});P.door('street','markt',56.8,4,{top:3.4});
+      for(let i=0;i<6;i++){const x=12+(i%3)*5,z=i<3?47:66.6;P.prop('stall',x,z,0,i<3?0:Math.PI,{i});P.person({x,z:z+(i<3?-1.3:1.3),yaw:i<3?0:Math.PI,room:'markt'})}
+      T('market','console',25.8,54,0,-Math.PI/2,'Market desk','the colony\'s market · '+cwGoods(c),{tab:'trade'});T('supply','console',25.8,60,0,-Math.PI/2,'Supply office','sell the colony what it needs',{tab:'home'});walk('markt',[[10,52],[22,52],[22,61],[10,61]],3+2*st);
+      for(let i=0;i<3;i++){const z=46+i*7.2;if(Math.abs(z-56.8)<3.4)continue;P.prop('stall',4.9,z,0,-Math.PI/2,{i:i+3});P.person({x:6.1,z,yaw:-Math.PI/2,room:'street'})}P.sign(4.9,3.6,50,'Street food',{t2:PLANETS[c.sid].type+' specialities',room:'street'});
+      adminRoom(-23.4,-7.4,6,24,Math.min(5,4.6*hK),15,'street');
+      if(c.domes>0){const pk=P.room('park',N.park,-35.4,-7.4,28.4,58.4,0,8,{ext:1,dome:7,fcol:mixC(pave,[.2,.4,.24],.35),nolamp:1,bare:1,lk:.5});P.door('street','park',43.4,4,{top:3.4});parkIn(pk,true);P.prop('lamppost',-9,30,0,Math.PI/2,{h:5});P.prop('lamppost',-9,57,0,Math.PI/2,{h:5})}
+      else fac(-13.4,43.4,Math.PI/2,30,12,10+6*st,1);
+      fac(13.4,(69.6+L)/2,-Math.PI/2,L-69.6,12,9+5*st,1);fac(-13.4,(59.2+L)/2,Math.PI/2,L-59.2,12,12+6*st,1);fac(-15,-12,Math.PI/2,20,11,8+5*st,0);fac(15,-12,-Math.PI/2,20,11,10+5*st,0);fac(22.4,35.4,-Math.PI/2,9.6,9.2,16+7*st,0);
+      for(let z=4;z<L;z+=13)for(const s of[-1,1]){if(s>0&&z>44&&z<70)continue;P.prop('lamppost',s*6.4,z,0,s>0?Math.PI:0,{h:5.5,k:.8})}
+      for(let z=10;z<L;z+=22)P.prop(S0.plants?'planter':'bench',-5.6,z+3,0,Math.PI/2,{});if(S0.banners||S0.key==='varkesh')for(let z=8;z<L;z+=18)P.prop('flag',6.2,z+5,0,0,{});
+      walk('street',[[-3.5,1],[-3.5,L-2]],Math.ceil(pop*.5));walk('street',[[1,L-2],[1,1]],Math.floor(pop*.5));
+      const sq=P.room('square',N.square,-15,15,L+.4,L+30.4,0,10,OUT);P.door('street','square',0,12,{la:'',lb:''});const zq=L+15.4;
+      P.prop(S0.key==='ostrova'?'shrine':S0.key==='varkesh'?'flag':S0.key==='unbound'?'crates':'fount',0,zq,0,0,{n:9});if(S0.key==='varkesh')for(let i=0;i<8;i++)P.person({x:-5.25+(i%4)*3.5,z:zq+4+Math.floor(i/4)*2,yaw:Math.PI,tint:scaleC(ACC,.7),room:'square'});
+      for(const s of[-1,1]){fac(s*21.4,zq,s>0?-Math.PI/2:Math.PI/2,30,12,14+8*st,1);P.prop('bench',s*6.4,zq+6,0,s>0?-Math.PI/2:Math.PI/2,{});P.prop('lamppost',s*13.6,L+3,0,s>0?Math.PI:0,{h:6});P.prop('lamppost',s*13.6,L+28,0,s>0?Math.PI:0,{h:6})}
+      fac(0,L+36.8,Math.PI,42,12,18+12*st,1);walk('square',[[-10,L+4],[10,L+5],[10,L+26],[-10,L+25]],Math.ceil(pop*.4));P.kiosk(11,L+2.4,0,0);
+      P.sign(0,7.5,zq,c.name,{t2:`${coStage(c)} · ${PLANETS[c.sid].name} · ${sideName(c.owner==='player'?'player':c.owner)}`,big:1,far:80,col:'#f0d28c'});
+      if(D.length>1)tram(-11.5,L+15.4,0)}
+    P.spawn=[0,-16,0,0]}
+  else if(H.dist==='exchange'){
+    // ---- the Exchange district: the plaza, the trading floor in its tower, the Shipyard gallery over the slips
+    P.room('plaza',N.plaza,-18,18,0,36,0,12,OUT);const ex=P.room('exch',N.exch,-14,14,36.4,58.4,0,Math.min(9.5,8*hK),{ext:1,up:34+22*(st-2),banner:1,cell:2.4});P.door('plaza','exch',0,5,{top:3.8});
+    T('exch','console',0,45,0,Math.PI,'Trading desk','the Exchange: the colony\'s market',{tab:'trade'});for(const s of[-1,1])for(let i=0;i<3;i++){P.prop('console',s*8,42+i*5,0,s>0?-Math.PI/2:Math.PI/2,{c:[.3,.9,.6]});P.person({x:s*6.7,z:42+i*5,yaw:s>0?Math.PI/2:-Math.PI/2,room:'exch'})}
+    P.prop('bigscreen',0,58.28,0,Math.PI,{w:12,h:3.4,y0:4.6,c:[.06,.16,.12]});P.screen([6,6.3,58.2],[-6,6.3,58.2],[6,2.9,58.2],900,255,(cc,w,h,Hh,SF)=>cwPrices(cc,w,h,Hh,SF),'exch');P.kiosk(11,38,0,0);walk('exch',[[-4,39],[4,40],[5,55],[-5,54]],5+2*st);
+    if(S0.plants)for(const s of[-1,1])P.prop('planter',s*12.4,57,0,0,{});
+    const hs=['freighter','heavy','bulker','interceptor'].filter(k=>CLASSES[k]).slice(0,2).map(k=>cwHull(c.owner,k)).filter(Boolean);let hw=10,hl=12,ht=8;for(const h of hs){hw=Math.max(hw,h.hw+2);hl=Math.max(hl,h.hl+2);ht=Math.max(ht,h.top+5)}
+    const cy=P.room('cyard',N.cyard,18.4,26.4,4,32,0,5,{ext:1,noext:{e:1},up:20+10*(st-2)});P.door('plaza','cyard',18,4,{top:3.4});cy.gaps.e.push([6,30,.9,4.3,1]);const SL=Math.max(28,hs.length*(2*hl+3)+4);
+    P.room('cslip','Slips',26.8,26.8+2*hw+8,18-SL/2,18+SL/2,-4,ht+8,{nozone:1,no:{w:1},cell:4,lsp:14,lk:1.1,bare:1,dado:0});hs.forEach((h,i)=>{const sp={x:26.8+hw+4,z:18+(hs.length>1?(i?1:-1)*(hl+1.5):0)};P.hulls.push({sp,h:Object.assign({},h,{y:h.y-4})});P.prop('cradle',sp.x,sp.z,-4,0,{w:Math.max(2,h.lw),d:h.ll});P.prop('scaffold',sp.x-h.hw-2,sp.z,-4,0,{w:3,h:h.top+3,d:h.hl})});
+    T('yard','console',25.2,18,0,-Math.PI/2,'Shipyard desk','hulls on the slips · the yard',{tab:'ship'});P.sign(25,4.6,18,'The slips',{t2:'hulls building for '+sideName(c.owner==='player'?'player':c.owner),room:'cyard'});
+    P.prop(S0.key==='ostrova'?'shrine':'statue',0,18,0,0,{});for(const s of[-1,1])for(const z of[8,28]){P.prop('lamppost',s*16.6,z,0,s>0?Math.PI:0,{h:7});P.prop(S0.plants?'planter':'bench',s*6,z,0,0,{})}
+    fac(-24.4,18,Math.PI/2,36,12,30+14*(st-2),1);fac(0,-6.4,0,60,12,22+8*(st-2),1);fac(-22.3,47,Math.PI/2,22,15,44+20*(st-2),0);
+    walk('plaza',[[-12,3],[12,4],[12,32],[-12,31]],Math.ceil(pop*.6));walk('plaza',[[0,3],[0,33]],Math.ceil(pop*.3));tram(-13.5,7,0);P.kiosk(13,2.4,0,0);
+    P.sign(0,8,18,N.plaza,{t2:`${c.name} · ${coStage(c)}`,big:1,far:80,col:'#f0d28c'});P.spawn=[-9,8,.4,0]}
+  else{
+    // ---- the Heights: a two-level plaza, a sky bridge between its terraces, the garden
+    P.room('lower',N.lower,-20,20,0,30,0,14,OUT);const F=5;
+    const tE=P.room('terE',N.terE,13,20,0,30,F,10,Object.assign({},OUT,{slab:1,rail:['w']})),tW=P.room('terW',N.terW,-20,-13,0,30,F,10,Object.assign({},OUT,{slab:1,rail:['e']}));
+    P.room('bridge',N.bridge,-13,13,13,17,F,10,Object.assign({},OUT,{slab:1,rail:['n','s']}));P.door('terE','bridge',15,3.4,{la:'',lb:''});P.door('terW','bridge',15,3.4,{la:'',lb:''});
+    for(const s of[-1,1]){const x0=s>0?10.4:-13,x1=s>0?13:-10.4;P.stair(s>0?'terE':'terW',x0,x1,28.6,19,0,F);P.zone(s>0?'terE':'terW',Math.min(x0,s*13.8)+.3,Math.max(x1,s*13.8)-.3,17.3,19.6,F);P.sign((x0+x1)/2,2.6,29,'Stairs · terrace',{room:'lower'})}
+    const pk=P.room('park',N.park,-16,16,30.4,58.4,0,9,c.domes>0?{ext:1,dome:8,fcol:mixC(pave,[.2,.4,.24],.35),nolamp:1,bare:1}:Object.assign({},OUT,{fcol:mixC(pave,[.2,.4,.24],.35)}));P.door('lower','park',0,6,{top:3.6});parkIn(pk,c.domes>0);
+    P.prop('fount',0,8,0,0,{});for(const s of[-1,1]){P.prop('pillar',s*13.4,6,0,0,{h:F-.4,r:.4});P.prop('pillar',s*13.4,24,0,0,{h:F-.4,r:.4});for(const x of[-9,9])P.prop('pillar',x,15,0,0,{h:F-.4,r:.35});P.prop('bench',s*16.5,8,F,s>0?-Math.PI/2:Math.PI/2,{});P.prop('planter',s*18.6,27,F,0,{});P.prop('lamppost',s*19.2,3,F,s>0?Math.PI:0,{h:4.5});P.prop('lamppost',s*19.2,15,F,s>0?Math.PI:0,{h:4.5});P.prop('lamppost',s*8,2,0,0,{h:6})}
+    fac(-27,15,Math.PI/2,34,13,60,1);fac(27,15,-Math.PI/2,34,13,72,1);fac(0,-7,0,44,13,48,1);fac(-25,45,Math.PI/2,26,16,90,0);fac(25,45,-Math.PI/2,26,16,80,0);
+    walk('lower',[[-9,3],[9,4],[9,27],[-9,26]],Math.ceil(pop*.5));walk('terE',[[16.5,2],[16.5,28]],3);walk('terW',[[-16.5,28],[-16.5,2]],3);walk('bridge',[[-12,15],[12,15]],2);
+    tram(-7,3.2,-Math.PI/2);tE.gaps.w.push([17.2,19.7,F,F+2.7]);tW.gaps.e.push([17.2,19.7,F,F+2.7]);P.kiosk(6,2.4,0,0);P.kiosk(16.5,13,F,-Math.PI/2);P.sign(0,9,15,'The Heights',{t2:`${c.name} · the skyline from the bridge`,big:1,far:80,col:'#f0d28c'});
+    P.extra=(g,gl,glow,fires,K)=>{const{bx}=K;for(const s of[-1,1]){bx(s*12,F-.22,18.4,3.4,.4,2.8,S0.metal);bx(s*23.2,F+8,15,6.6,.5,3,S0.metal);bx(s*23.2,F+9,15,6.6,.06,.1,ACC,.8)}};P.spawn=[4,6,0,0]}
+  return P}
+// ---- screens
+function cwBoard(c,w,h,H,SF){const C=H.c;c.fillStyle='#060a12';c.fillRect(0,0,w,h);c.textAlign='left';c.fillStyle='#f0d28c';c.font=`700 30px ${SF}`;c.fillText(`${C.name.toUpperCase()} · ARRIVALS AND DEPARTURES`.slice(0,40),14,34);let T=[];try{T=lrTraffic(C.sid).filter(e=>!e.me).slice(0,5)}catch(e){}
+  c.font=`500 22px ${SF}`;T.forEach((e,i)=>{c.fillStyle='#cfd6e4';c.fillText(`${e.name||(e.big?'capital ship':e.kind==='traders'?'freighter':'ship')}`.slice(0,24),14,72+i*30);c.fillStyle=e.th?'#ff8f6b':'#7fe3a0';c.fillText(e.th?'HOSTILE · HOLD':e.live?'IN THE SYSTEM':'ON THE LANES',330,72+i*30)});if(!T.length){c.fillStyle='#8c93a3';c.fillText('No ships in the system.',14,72)}
+  c.fillStyle='#9fb4cf';c.font=`500 20px ${SF}`;let wx='';try{wx=htWxLine(H)}catch(e){}c.fillText(`${wx} · ${coStage(C)}, ${coPop(C)} people`.slice(0,64),14,h-14)}
+function cwPrices(c,w,h,H,SF){const C=H.c;c.fillStyle='#04100a';c.fillRect(0,0,w,h);c.textAlign='left';c.fillStyle='#7fe3a0';c.font=`700 34px ${SF}`;c.fillText(`${C.name.toUpperCase()} EXCHANGE`,16,40);let ns=[];try{ns=coNeeds(C)}catch(e){}
+  c.font=`500 26px ${SF}`;ns.slice(0,10).forEach((k,i)=>{const x=16+(i%2)*440,y=84+Math.floor(i/2)*34;let hr=0,pr=0;try{hr=coHours(C,k);pr=coPrice(C,k)}catch(e){}c.fillStyle='#cfe8d6';c.fillText(ITEMS[k].name.slice(0,16),x,y);c.fillStyle=hr<1?'#ff8f6b':hr<3?'#f0b24a':'#7fe3a0';c.fillText(`${C.store[k]||0} t${C.owner==='player'?'':' · '+fmt(pr)+' cr'}`,x+230,y)})}
+// ---- panels
+function cwPanelHtml(H,k){const c=H.c,T=(t,s)=>`<div class="c-title" style="font-size:19px">${t}</div><div class="c-sub" style="margin:4px 0 12px">${s}</div>`,X=`<div class="act" style="justify-content:center;margin-top:10px"><button class="btn" type="button" data-lr="x">Close <kbd>E</kbd></button></div>`;
+  if(k==='rumour'){const N=[c.sid,...(NEIGH[c.sid]||[])];return T('The bar · rumours','What the crews and traders say of the lanes round here.')+`<div style="text-align:left">${N.map(s=>{const t=iwTrafficLine(s);return`<div class="note" style="margin:3px 0"><b>${esc(DEF[s].name)}</b>${s===c.sid?' (overhead)':''}: ${t.n?`${t.n} ship${t.n===1?'':'s'} about`:'quiet'}${t.th?` · <span style="color:var(--amber)">${t.th} threat${t.th===1?'':'s'}</span>`:''}</div>`}).join('')}</div>`+X}
+  if(k==='board'){let L=[];try{L=lrTraffic(c.sid).filter(e=>!e.me)}catch(e){}let wx='';try{wx=htWxLine(H)}catch(e){}return T('Arrivals and departures',`${esc(c.name)} · ${esc(PLANETS[c.sid].name)} · ${esc(wx)}`)+`<div style="text-align:left">${L.slice(0,12).map(e=>`<div class="note" style="margin:3px 0">${esc(e.name||(e.big?'A capital ship':'A ship'))} · ${e.th?'<span style="color:var(--amber)">hostile</span>':e.live?'in the system':'on the lanes'}</div>`).join('')||'<div class="note" style="margin:0">No ships in the system.</div>'}</div>`+X}
+  return''}
+// ---- the sky over the streets: your ship on its pad, the hotel's air traffic, the storm
+const CW_UP=46,_cwP={x:0,y:0,z:0},_cwP2={x:0,y:0,z:0},_cwv={x:0,y:0,z:0},_cwq={x:0,y:0,z:0,w:1},_cwq2={x:0,y:0,z:0,w:1};
+function cwDrawWorld(H){const c=H.c,p=W.player;if(!c)return;useMesh();if(!CAMREL)return;CAMREL=false;
+  try{const t=W.t,Lk=W.pfLook,hz=Lk?Lk.hor:ZERO3,tn=new Float32Array(3),em=new Float32Array(3);
+    try{if(p&&MDL.ready){const sc=p.st.radius*1.25,m=shipMesh(meshFac(p),p.cls,p);if(m&&m.hull){htMM(H,p.x,p.y,p.z,p.q,sc);drawMesh(m.hull,MM);if(m.rim)drawMesh(m.rim,MM)}}}catch(e){lrErr(e)}
+    if(!H.tr){H.L={X:14,Z:14,aim:0};H.tr=htTraffic(H,c)}
+    for(const o of H.tr){if(o.k===3)continue;const Q=htTrafPos(o,t,_cwP),N=htTrafPos(o,t+.3,_cwP2),up=o.k===2?0:CW_UP;let yaw=o.yaw||0,pt=0;const dx=N.x-Q.x,dy=N.y-Q.y,dz=N.z-Q.z,hl=hyp(dx,dz);if(hl>.4){yaw=Math.atan2(dx,dz);o.hd=yaw;pt=clamp(Math.atan2(dy,hl),-.4,.4)}else yaw=o.hd||0;
+      qRot(H.q,Q.x,Q.y+up,Q.z,_cwv);const wx=H.O.x+_cwv.x,wy=H.O.y+_cwv.y,wz=H.O.z+_cwv.z;o.wx=wx;o.wy=wy;o.wz=wz;if(!coSee(wx,wy,wz,20))continue;qMul(H.q,qAxis(0,1,0,yaw,_cwq),_cwq2);if(pt)qMul(_cwq2,qAxis(1,0,0,-pt,_cwq),_cwq2);
+      const Fg=coFogAt(wx,wy,wz),k=1-Fg;tn[0]=o.tint[0]*k;tn[1]=o.tint[1]*k;tn[2]=o.tint[2]*k;em[0]=hz[0]*Fg;em[1]=hz[1]*Fg;em[2]=hz[2]*Fg;htMM(H,wx,wy,wz,_cwq2,1);drawMesh(htCraft(o.m),MM,tn,em)}
+  }finally{CAMREL=true;curMesh=null}
+  try{const t=W.t,ni=htNight();for(const o of H.tr||[]){if(o.wx===undefined||o.k===3||!coSee(o.wx,o.wy,o.wz,10))continue;const d=hyp(o.wx-cam.x,o.wy-cam.y,o.wz-cam.z);if(d<9)continue;sprite(o.wx,o.wy,o.wz,2.2+d*.012,[1,.95,.8],(.15+.75*ni)*((t*1.3+o.ph*7)%1<.12?1:.45))}htWeather(H,t)}catch(e){lrErr(e)}}
+{const o=pfScene;pfScene=function(){const r=o.apply(this,arguments);try{const H=LR;if(H&&H.site===CW_SITE&&H.c&&W&&pfSurf(W.sid)&&cam.y<PF.Y/2){useMesh();G.enable(G.DEPTH_TEST);G.depthMask(true);G.disable(G.BLEND);cwDrawWorld(H);useMesh()}}catch(e){lrErr(e);try{useMesh()}catch(e2){}}return r}}
+// ---- the site
+const CW_SITE=iwSite({coolTxt:`${LRM.cool} times faster`,
+  alive:H=>{const P=S.player,c=cwCol(P);if(!c||c.id!==H.cid||W.sid!==c.sid)return false;H.c=c;if(!cwDists(c).includes(H.dist))H.dist='port';return true},
+  key:H=>{const c=H.c,P=S.player;return[c.id,c.stage,c.owner,c.domes||0,H.dist,P.colPad||0,cwRole(c,P),c.owner==='player'?coCol(c.pid||'me'):'',Math.round((c.pop||0)/8),IW_FORCE||''].join('|')},
+  plan:cwPlan,role:H=>cwRole(H.c,S.player),
+  title:H=>`${H.c.name} · ${coStage(H.c)} · ${CW_DN[H.dist]}${H.role==='owner'?' · yours':H.role==='officer'?' · officer':''}`,
+  status:H=>{const P=S.player,p=W.player;let wx='';try{wx=htWxLine(H)}catch(e){}return`${fmt(P.credits)} cr · hold ${invMass(P.cargo)}/${p?p.st.cargo:0} t · ${wx}`},
+  use:(H,s)=>{if(s.leave){lrLeave();return true}if(s.id==='news'){lrPanel('news');return true}
+    if(s.tram){H.dist=s.tram;H.x=2e9;H.y=0;H.flash=.3;try{SFX.clunk&&SFX.clunk()}catch(e){}flash(`The tram: ${CW_DN[s.tram]}.`);return true}
+    if(s.hotel){lrLeave(true);let m='';try{m=htEnter()}catch(e){lrErr(e);m='The hotel is closed just now.'}if(m){dockErr=m;try{if($('dock').hidden)openDock('home');else renderDock()}catch(e){}flash(m,true)}return true}
+    if(s.tab&&s.alt){lrDock(s.tab);if(dockTab!==s.tab&&H.panel==='dock')try{dockTab=s.alt;renderDock()}catch(e){}return true}return false},
+  panelHtml:cwPanelHtml,
+  tick:H=>{if(!(S.T-(H.gT||-9)<1)){H.gT=S.T;const me=drKey(pkeyOf(S.player)),G0=[];try{if(NET.on&&H.dist==='port')for(const r of MP.roster||[]){if(r[0]===me||r[3]!==H.sid||!r[4])continue;const Q=S.pilots&&S.pilots[r[0]];if(Q&&Q.docked==='col'&&Q.colId!=null&&Q.colId!==H.cid)continue;const sp=H.Pl.gspots[G0.length];if(!sp)break;let col=[.7,.8,.9];try{col=hexRGB(coCol(r[0]))}catch(e){}G0.push({x:sp[0],z:sp[1],y:0,yaw:-Math.PI/2,name:String(r[1]||'pilot'),sub:'pilot',tint:mixC(col,[.8,.8,.8],.4),room:'cantina'})}}catch(e){}H.guests=G0}},
+  light:(H,fl)=>{const ni=htNight(),day=1-ni,st=htStorm(H)?.65:1,Lk=W.pfLook,Ld=Lk?Lk.L:{x:.3,y:.8,z:.3},sc=Lk&&Lk.sunC?Lk.sunC:[1,1,1],k=.5*day*st,a=(.44+.5*day*st)*fl;G.uniform3f(PM.u.uL,Ld.x,Ld.y,Ld.z);G.uniform3f(PM.u.uSun,sc[0]*k,sc[1]*k,sc[2]*k);G.uniform3f(PM.u.uAmb,a,a,a*1.02)}});
+function cwEnter(){const P=S.player,c=cwCol(P);if(LR||HT)return'';if(!c||!W||!W.player)return'Land at a colony to walk it.';if(S.training)return'Not during training.';if(CTX&&CTX!==NET.me)return'The walk is for the pilot at the dock.';
+  try{coBuild(c)}catch(e){}const fr=cwFrame(c,'port',P);return iwEnter(CW_SITE,{dk:'col',O:fr.O,q:fr.q,sid:c.sid,x:{c,cid:c.id,dist:'port'},hello:`${c.name}: the ${CW_DN.port.toLowerCase()}, on foot.`})}
+function cwCardHtml(c,role){const D=cwDists(c);return`<div class="rcard" style="margin-top:12px"><div class="rt"><span>${esc(c.name)} · on foot</span><span class="rv">${esc(coStage(c))}${role==='owner'?' · yours':role==='officer'?' · officer':''}</span></div><div class="note" style="margin:0">Step off through the terminal hall onto the streets: the cantina, the market, the hotel${c.stage?', the square':''}${c.domes>0&&c.stage?', the biodome park':''}${D.length>1?`; the tram runs to ${D.slice(1).map(d=>'the '+CW_DN[d]).join(' and ')}`:''}. The colony hall is its owner's and their officers'. <b>Q</b> (or a kiosk) lists every place and screen and takes you to it; this dock screen stays as it is.</div><div class="act"><button class="btn pri" type="button" data-act="colwalk">Walk the colony</button></div></div>`}
+{const o=homeHtml;homeHtml=function(c,P,srcs,p){let h=o.apply(this,arguments);try{if(c&&c.kind==='col'&&c.col&&!LR&&!HT&&P===S.player&&cwOpenOK()&&!(CTX&&CTX!==NET.me))h+=cwCardHtml(c.col,cwRole(c.col,P))}catch(e){lrErr(e)}return h}}
+{const o=dockClick;dockClick=function(act,arg){if(act==='colwalk'){dockErr='';let m='';try{m=cwEnter()}catch(e){lrErr(e);LR=null;m='The streets are closed just now.'}if(m){dockErr=m;try{renderDock()}catch(e){}}return}return o.apply(this,arguments)}}
 
 //@src 16zzzzzzzzzzzzzzzzzzzz_cockpit.js
 // ============================================================ the cockpit view, rebuilt (2 Dec 2026)
