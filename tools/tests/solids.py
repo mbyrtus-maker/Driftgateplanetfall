@@ -28,6 +28,20 @@ async def main():
     for k in json.loads(await ev("JSON.stringify(Object.keys(IW_SETS))")):
       await ev("(()=>{IW_FORCE=%s;return 1})()"%json.dumps(k));await pg.wait_for_timeout(1800);res[k]=json.loads(await ev("JSON.stringify(LR?iwSolidAudit(LR).bad:{gone:1})"))
     await ev("(()=>{IW_FORCE=null;if(LR)lrLeave(true);return 1})()");chk('the same in every style of station',all(not v for v in res.values()),res)
+    # the shape audit (no list of props needed): nothing drawn at body height stands in open standing room (the one allowance:
+    # a seat or stand drawn right where you must stand to use a station, where a block would shut the station off). Stations, the
+    # boarded ship, a colony at its largest, the hotel there, and the Lair.
+    GEO="(()=>{if(!LR)return JSON.stringify({no:1});const a=iwGeoAudit(LR);let reach=null;try{const r=iwReach(LR);reach=(r.cut||r.unreached||[]).length}catch(e){}const st=LR.st||[];const o={checked:a.checked,bad:a.bad.filter(b=>!st.some(q=>Math.hypot(q.x-b[0],q.z-b[1])<1.2)),atStations:a.bad.length,reach,auto:LR.Pl.sol.filter(q=>q[5]==='a').length};lrLeave(true);return JSON.stringify(o)})()"
+    for name,go in [('a freeport station',"dockClick('depotwalk','')"),('the boarded escort',"dockClick('bdex','')")]:
+      await ev("(()=>{if($('dock').hidden)openDock('home');%s;return 1})()"%go);await pg.wait_for_timeout(3000);r=json.loads(await ev(GEO));chk(name+', by shape: nothing drawn can be walked through',not r.get('no') and r['checked']>50 and not r['bad'],r)
+    await ev("""(()=>{const P=S.player;undock();exitSector();P.sector='hp';P.docked=null;enterSector('hp');pfToSurf(W.player);let c=coOf('hp');if(!c)c=coMake('halcyon','hp',2,0,{});P.stand=P.stand||{};P.stand.halcyon=30;c.stage=3;c.pop=120;delete CO_L[c.id];delete CO_K[c.id];coUrbSync(W.sid);coBuild(c);coDockNow(c);dockTab='home';renderDock();dockClick('colwalk','');return 1})()""");await pg.wait_for_timeout(3500)
+    r=json.loads(await ev("(()=>{const a=LR?iwSolidAudit(LR).bad:{no:1};return JSON.stringify(a)})()"));chk('a colony: no prop can be walked through',not r,r)
+    r=json.loads(await ev(GEO));chk('a colony, by shape',not r.get('no') and r['checked']>50 and not r['bad'],r)
+    await ev("(()=>{if($('dock').hidden)openDock('home');try{htEnter()}catch(e){}return 1})()");await pg.wait_for_timeout(3500)
+    r=json.loads(await ev("(()=>{if(!HT)return JSON.stringify({no:1});const a=htGeoAudit();htLeave(true);return JSON.stringify(a)})()"));chk('the hotel, by shape',not r.get('no') and r.get('checked',0)>50 and not r['bad'],r)
+    await ev("""(()=>{const P=S.player;if(P.docked)undock();P.rp=5000;const sid=SECTOR_DEFS.map(d=>d.id).find(id=>!S.stations[id]&&canBuildIn(id,'player')&&S.sectors[id].ast.filter(a=>oreTotal(a)>=60&&!a.rift).length>=3);exitSector();P.sector=sid;P.docked=null;enterSector(sid);
+      const a=S.sectors[sid].ast.filter(r=>oreTotal(r)>=60&&!r.rift)[0],e=W.player;e.x=a.x+astR(a)+200;e.y=a.y;e.z=a.z;devLedger(()=>{P.cargo={frame:1,plate:6}});lairBuildB();const L=lairsOf(P)[0];S.T=L.build+1;lairWorldB(.1);devLedger(()=>{L.lvl=2});lairDock(L);return 1})()""");await pg.wait_for_timeout(1500)
+    await ev("(()=>{try{lrEnter()}catch(e){}return 1})()");await pg.wait_for_timeout(3500);r=json.loads(await ev(GEO));chk('the Lair, by shape',not r.get('no') and r['checked']>50 and not r['bad'],r)
     chk('no errors',not errs,errs[:4]);await b.close()
   print('FAILED: '+', '.join(fails) if fails else 'ALL OK',flush=True);sys.exit(1 if fails else 0)
 asyncio.run(main())

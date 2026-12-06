@@ -289,7 +289,7 @@ function bdGunMesh(k){const key='bd_gun2_'+k;if(MESH[key])return MESH[key];const
   g.T=null;return MESH[key]=g.upload()}
 const BD_DRC=new Float32Array([.55,.6,.68]);const _bgv={x:0,y:0,z:0},_bgq={x:0,y:0,z:0,w:1},_bgq2={x:0,y:0,z:0,w:1},_bgc=new Float32Array(3),BD_ARM=new Float32Array([.5,.54,.6]);
 function bdView(H,rel,t){const B=H.bd;if(!B)return;const cube=htUnit('cube');
-  if(B.drone){try{const D=B.drone,q={x:0,y:0,z:0,w:1},q2={x:0,y:0,z:0,w:1};qAxis(0,1,0,H.yaw,q);qMul(H.q,q,q2);G.uniform3f(PM.u.uSun,.3,.28,.25);G.uniform3f(PM.u.uAmb,.42,.42,.44);{const yw=Math.hypot(D.vx||0,D.vz||0)>.6?Math.atan2(D.vx,D.vz):H.yaw;D.yw=D.yw===undefined?yw:D.yw+Math.atan2(Math.sin(yw-D.yw),Math.cos(yw-D.yw))*.12;const fx=Math.sin(D.yw),fz=Math.cos(D.yw),af=((D.ax||0)*fx+(D.az||0)*fz),al=((D.ax||0)*fz-(D.az||0)*fx);qAxis(0,1,0,D.yw,q);qMul(q,qAxis(1,0,0,clamp(af*.012,-.3,.3),q2),q);qMul(q,qAxis(0,0,1,clamp(-al*.014,-.4,.4),q2),q);qMul(H.q,q,q2)}rel(D.x,D.y,D.z,q2,.7);drawMesh(iwBotMesh('drone',bdDroneStyle()),MM,D.offT?[.25,.25,.28]:BD_DRC)}catch(e){}}
+  if(B.drone){try{const D=B.drone,q={x:0,y:0,z:0,w:1},q2={x:0,y:0,z:0,w:1};qAxis(0,1,0,H.yaw,q);qMul(H.q,q,q2);G.uniform3f(PM.u.uSun,.3,.28,.25);G.uniform3f(PM.u.uAmb,.42,.42,.44);{const yw=Math.hypot(D.vx||0,D.vz||0)>.6?Math.atan2(D.vx,D.vz):H.yaw;D.yw=D.yw===undefined?yw:D.yw+Math.atan2(Math.sin(yw-D.yw),Math.cos(yw-D.yw))*.12;const fx=Math.sin(D.yw),fz=Math.cos(D.yw),af=((D.ax||0)*fx+(D.az||0)*fz),al=((D.ax||0)*fz-(D.az||0)*fx);qAxis(0,1,0,D.yw,q);qMul(q,qAxis(1,0,0,clamp(af*.012,-.3,.3),q2),q);qMul(q,qAxis(0,0,1,clamp(-al*.014,-.4,.4),q2),q);qMul(H.q,q,q2)}if(typeof IW_ART==='object'&&IW_ART.on){rel(D.x,D.y,D.z,q2,1);drawMesh(bdDroneMesh2('body'),MM,D.offT?[.3,.3,.33]:ONE3);if(!D.offT)for(const sx of[-1,1])for(const sz of[-1,1]){const v={x:0,y:0,z:0},qb={x:0,y:0,z:0,w:1};qRot(q,sx*.27,.03,sz*.2,v);qMul(q2,qAxis(0,1,0,t*38*sx*sz,qb),qb);rel(D.x+v.x,D.y+v.y,D.z+v.z,qb,1);drawMesh(bdDroneMesh2('blade'),MM,ONE3)}}else{rel(D.x,D.y,D.z,q2,.7);drawMesh(iwBotMesh('drone',bdDroneStyle()),MM,D.offT?[.25,.25,.28]:BD_DRC)}}catch(e){}}
   for(const N of B.nades){if(N.done)continue;const P=bdNadePos(N,t);qMul(H.q,qAxis(.6,.3,.74,(t-(N.t0||0))*9,_bgq),_bgq2);rel(P[0],P[1]+.06,P[2],_bgq2,1.5);drawMesh(bdGrenMesh(N.gk||(N.k==='flash'?'stun':N.k)),MM,ONE3)}
   // beams (light)
   G.enable(G.BLEND);G.blendFunc(G.ONE,G.ONE);G.depthMask(false);
@@ -298,6 +298,11 @@ function bdView(H,rel,t){const B=H.bd;if(!B)return;const cube=htUnit('cube');
   for(const N of B.nades){if(!N.done)continue;const k=clamp((t-N.bt)/.5,0,1);rel(N.x,N.y===undefined?1:Math.max(.6,N.y),N.z,H.q,(N.k==='flash'?1.2:N.k==='emp'?3:2.6)*(.3+k));_bgc[0]=N.k==='emp'?.3:1;_bgc[1]=N.k==='flash'?1:.6;_bgc[2]=N.k==='flash'||N.k==='emp'?1:.2;drawMesh(cube,MM,_bgc,ZERO3,.8*(1-k))}
   for(const C of B.clouds||[]){const a=clamp((C.until-t)/1.5,0,1)*clamp((t-C.t0)/.6,0,1);for(let i=0;i<7;i++){const an=i*.9+t*.25,r=BRD.gren.gasR*(.25+.1*(i%3));rel(C.x+Math.cos(an)*r*.8,.7+.35*(i%3),C.z+Math.sin(an)*r*.8,H.q,1.9+.4*Math.sin(t+i));_bgc[0]=.3;_bgc[1]=.5;_bgc[2]=.15;drawMesh(cube,MM,_bgc,ZERO3,.11*a)}}
   G.disable(G.BLEND);G.depthMask(true);if(B.down)return;
+  // (the sample sheet) old and new machines side by side, standing in the room
+  if(B.lineup2&&typeof IW_ART==='object'){const on0=IW_ART.on,S1=Object.assign({},IW_SETS.freeport,{key:'freeport',acc:[.95,.64,.1]}),L=B.lineup2,put=(m,x,y,z,sc,yw)=>{qMul(H.q,qAxis(0,1,0,yw===undefined?.5:yw,_bgq),_bgq2);rel(L[0]+x,y,L[1]+z,_bgq2,sc||1);drawMesh(m,MM,ONE3)};G.uniform3f(PM.u.uSun,.4,.38,.35);G.uniform3f(PM.u.uAmb,.6,.6,.62);
+    IW_ART.on=false;put(bdRobotMesh(),-4.6,0,0,1);put(iwBotMesh('drone',bdDroneStyle()),-2,1.25,.6,.9);put(iwBotMesh('drone',S1),-.3,1.25,.6,1.2);put(iwBotMesh('rc',S1),-.3,0,1.6,1.2);
+    IW_ART.on=true;put(bdRobotMesh(),2.3,0,0,1);put(bdDroneMesh2('body'),4.6,1.25,.6,1.3);for(const sx of[-1,1])for(const sz of[-1,1]){const v={x:0,y:0,z:0};qRot(qAxis(0,1,0,.5,_bgq),sx*.27*1.3,.03*1.3,sz*.2*1.3,v);put(bdDroneMesh2('blade'),4.6+v.x,1.25+v.y,.6+v.z,1.3,t*30)}put(iwBotMesh('drone',S1),6.3,1.25,.6,1.2);put(iwBotMesh('rc',S1),6.3,0,1.6,1.2);IW_ART.on=on0}
+  if(B.hide)return;
   // the carbine and arms, in the eye's own frame, over everything
   G.clear(G.DEPTH_BUFFER_BIT);G.uniform3f(PM.u.uSun,.5,.48,.45);G.uniform3f(PM.u.uAmb,.55,.55,.57);
   const sw=B.swap>0?1-B.swap/BRD.swapT:-1,dip=sw>=0?Math.sin(Math.PI*clamp(sw*1.15,0,1))*.16:0,md=B.medT>0?Math.sin(Math.PI*(1-B.medT/BRD.medT))*.3:0,bob=Math.sin(H.bob||0)*.006,tilt=sw>=0?Math.sin(Math.PI*clamp(sw*1.15,0,1))*.5:0;
@@ -313,7 +318,7 @@ function bdView(H,rel,t){const B=H.bd;if(!B)return;const cube=htUnit('cube');
   // heat on the vents (light)
   const h=B.heat/BRD.heatMax;if(h>.03){G.enable(G.BLEND);G.blendFunc(G.ONE,G.ONE);G.depthMask(false);at(gx,gy,gz,_bgq2,VS);_bgc[0]=1;_bgc[1]=.5-.3*h;_bgc[2]=.1;drawMesh(bdGunMesh('vent'),MM,_bgc,ZERO3,h*(B.lock>0?.7+.3*Math.sin(t*14):1));G.disable(G.BLEND);G.depthMask(true)}}
 // ---- the HUD: sight, hit marker, armour and health, heat and cells, medkits
-function bdHud(H,c,SF,near){const B=H.bd;if(!B)return;const t=W.t,cx=VW/2,cy=VH/2;
+function bdHud(H,c,SF,near){const B=H.bd;if(!B||B.hide)return;const t=W.t,cx=VW/2,cy=VH/2;
   if(t-B.hurt<BRD.hurtT){const k=1-(t-B.hurt)/BRD.hurtT,g=c.createRadialGradient(cx,cy,VH*.3,cx,cy,VH*.75);g.addColorStop(0,'rgba(255,40,30,0)');g.addColorStop(1,`rgba(255,40,30,${.5*k})`);c.fillStyle=g;c.fillRect(0,0,VW,VH)}
   if(B.down){c.fillStyle='rgba(0,0,0,.55)';c.fillRect(0,0,VW,VH);c.textAlign='center';c.fillStyle='#ff8f6b';c.font=`700 30px ${SF}`;c.fillText('YOU ARE DOWN',cx,cy-10);c.font=`500 14px ${SF}`;c.fillStyle='#ece4cf';c.fillText(H.site.def.downTxt||'',cx,cy+18);return}
   // the sight opens with heat; the hit marker
@@ -366,7 +371,7 @@ function bdDrillPlan(H){const S0=iwStyle('player',0,pkeyOf(S.player)),P=iwPlan(S
   P.extra=(g,gl,glow,fires,K)=>{const{bx,v}=K,C=[[.42,.33,.2],[.24,.33,.3],[.36,.36,.38],[.2,.27,.4]];P.cv.forEach(([x,z,w,d,h],i)=>{bx(x,h/2,z,w,h,d,v(C[i%4],.08));bx(x,h-.03,z,w+.06,.06,d+.06,[.1,.1,.12]);bx(x,.05,z,w+.06,.08,d+.06,[.1,.1,.12]);if(h<1.5)bx(x,h+.02,z,w*.6,.02,d*.6,[.95,.72,.1],.3)});
     for(let z=-4;z>-28;z-=4)bx(0,.012,z,.12,.02,1.4,S0.lightC,.6);bx(0,2.6,-29.9,6,1.2,.06,[.05,.06,.08]);bx(0,2.6,-29.86,5.6,.9,.02,[.5,.2,.15],.5)};
   P.stn('exit',0,-1.4,0,0,0,'Way out','end the drill',{leave:1,ly:2.6});P.sign(0,3.4,-29.6,'Range',{t2:'a basic guard: light armour, slow to react',far:40,big:1});
-  P.spawn=[0,-3,Math.PI,0];return P}
+  if(typeof IW_ART==='object'&&IW_ART.sheet){const K=[['console',0],['table',0],['longtable',Math.PI/2],['crates',0],['lockers',0],['workbench',0],['machine',0],['cabinet',0],['bed',0],['desk',0],['servers',0],['genset',0]];K.forEach((q,i)=>{const row=i<6?0:1,x=-8.2+(i%6)*3.3;P.prop(q[0],x,row?-27.4:-23.6,0,q[1],q[0]==='table'?{n:3,mug:1}:q[0]==='longtable'?{len:2.6}:{})})}P.spawn=[0,-3,Math.PI,0];return P}
 const BD_DRILL=iwSite({combat:1,names:{drill:'Boarding drill'},
   alive:H=>!!(S.player&&S.player.docked==='station'&&S.player.sector===H.sid),key:H=>'drill',plan:bdDrillPlan,role:H=>'owner',
   title:H=>'Boarding drill',status:H=>'',

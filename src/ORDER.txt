@@ -218,6 +218,7 @@ js/16zzzzzzzzzzzzzzzzzzzzzzzzzzzzzza_interior.js
 js/16zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzb_depotroom.js
 js/16zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzc_colwalk.js
 js/16zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzd_boarding.js
+js/16zzzzzzzzzzzzzzzzzzzzzzzzzzzzzze_propart.js
 js/16zzzzzzzzzzzzzzzzzzzz_cockpit.js
 js/17_main.js
 end.html

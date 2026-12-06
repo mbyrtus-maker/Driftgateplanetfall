@@ -268,8 +268,9 @@ function iwRoomTop(R,K){const{bx,g,gl,glow,S0,rn,v}=K,u=R.use,w=R.x1-R.x0,d=R.z1
 // ---- props, in the plan's style
 function iwProps(g,gl,P,glow,fires,rn,v){const S0=P.S,ACC=S0.acc,MT=S0.metal,DK=S0.dark,WD=S0.wood,BLK=[.05,.055,.065],HZ=[.95,.64,.1],CR=[[.42,.33,.2],[.24,.33,.3],[.36,.36,.38],[.45,.24,.16],[.2,.27,.4]];
   for(const p of P.props){const q=cvRy(p.yaw),a=p.a,y=p.y,T={x:0,y:0,z:0};
-    const f=(lx,ly,lz,lq)=>{qRot(q,lx,ly,lz,T);return g.set(p.x+T.x,y+T.y+ly*0,p.z+T.z,lq?qMul(q,lq,q0()):q)},B=(lx,ly,lz,w,h,d,col,em)=>f(lx,ly,lz).box(w,h,d,col,em),W=(lx,ly,lz)=>{qRot(q,lx,ly,lz,T);return[p.x+T.x,y+ly,p.z+T.z]},GL=(lx,ly,lz,c,k,r)=>{const w=W(lx,ly,lz);glow.push([w[0],w[1],w[2],c,k,r])};
+    const f=(lx,ly,lz,lq)=>{qRot(q,lx,ly,lz,T);return g.set(p.x+T.x,y+T.y+ly*0,p.z+T.z,lq?qMul(q,lq,q0()):q)},B=(lx,ly,lz,w,h,d,col,em)=>typeof IW_ART==='object'&&IW_ART.on?f(lx,ly,lz).cbox(w,h,d,col,em):f(lx,ly,lz).box(w,h,d,col,em),W=(lx,ly,lz)=>{qRot(q,lx,ly,lz,T);return[p.x+T.x,y+ly,p.z+T.z]},GL=(lx,ly,lz,c,k,r)=>{const w=W(lx,ly,lz);glow.push([w[0],w[1],w[2],c,k,r])};
     const crate=(lx,ly,lz,w,h,d,col)=>{B(lx,ly+h/2,lz,w,h,d,v(col,.1));B(lx,ly+h-.04,lz,w+.05,.07,d+.05,scaleC(col,.6));B(lx,ly+.05,lz,w+.05,.08,d+.05,scaleC(col,.6))};
+    if(typeof IW_ART==='object'&&IW_ART.on&&IW_ART.draw[p.k]){IW_ART.draw[p.k]({g,gl,p,a,f,B,W,GL,S0,v,rn});g.T=null;continue}
     switch(p.k){
     case'crates':{const n=a.n||3;for(let i=0;i<n;i++){const lx=(i%3-1)*1.25*(a.sp||1),lz=(Math.floor(i/3)%3-1)*1.25*(a.sp||1),ly=Math.floor(i/9)*1.12;crate(lx,ly,lz,1.1,1.05,1.1,S0.scrap?mixC(CR[i%5],[.4,.25,.15],.5):CR[(i*7+P.seed)%5])}break}
     case'pallet':{B(0,.08,0,a.w||2.6,.16,a.d||2.6,WD);const n=a.n||0,cols=Math.max(1,Math.floor((a.w||2.6)/1.25)),rows=Math.max(1,Math.floor((a.d||2.6)/1.25));for(let i=0;i<n;i++){const c=i%cols,r=Math.floor(i/cols)%rows,l=Math.floor(i/(cols*rows));crate((c-(cols-1)/2)*1.25,.16+l*1.12,(r-(rows-1)/2)*1.25,1.1,1.05,1.1,CR[(i*3+c)%5])}break}
@@ -578,3 +579,21 @@ const IW_FLAT={outline:1,rug:1,grass:1,bay:1,board:1,rack:1,bigscreen:1};
 function iwWalkInto(H,p){const f=lrFloorAt(H.Pl,p.x,p.z,p.y);if(!f||Math.abs(f.y-p.y)>.6)return false;const sv=[H.x,H.z,H.y,H.room];let got=false;for(let a=0;a<8&&!got;a++)for(const r of[1.2,2,3,4.5]){const x=p.x+Math.cos(a*Math.PI/4)*r,z=p.z+Math.sin(a*Math.PI/4)*r,g=lrFloorAt(H.Pl,x,z,f.y);if(!g||Math.abs(g.y-f.y)>.3||!lrFreeAt(H,x,z,g.y))continue;H.x=x;H.z=z;H.y=g.y;let ok=true;for(let i=0;i<80&&ok;i++){const dx=p.x-H.x,dz=p.z-H.z,d=Math.hypot(dx,dz);if(d<.12){got=true;break}ok=lrTry(H,H.x+dx/d*Math.min(.1,d),H.z+dz/d*Math.min(.1,d))}break}
   H.x=sv[0];H.z=sv[1];H.y=sv[2];H.room=sv[3];return got}
 function iwSolidAudit(H){const bad={},kinds={};for(const p of H.Pl.props||[]){kinds[p.k]=1;if(IW_FLAT[p.k])continue;if(iwWalkInto(H,p))bad[p.k]=(bad[p.k]||0)+1}return{bad,kinds:Object.keys(kinds).length,props:(H.Pl.props||[]).length}}
+
+// ---- a second audit, by the drawn shape itself (it needs no list of props, so it covers the Lair and the hotel too): any
+// drawn corner at body height (0.35 to 1.4 m above the deck) in open standing room, with standing room all round it, belongs
+// to something you could walk through. Returns the places, gathered to one a metre.
+function iwGeoAudit(H){const d=H.rm&&H.rm.data;if(!d)return{err:'no mesh'};const st=(x,z,y)=>{const f=lrFloorAt(H.Pl,x,z,y);return!!f&&Math.abs(f.y-y)<.5&&lrFreeAt(H,x,z,f.y)?f:null},seen={},out=[];let n=0;
+  for(let i=0;i<d.length;i+=10){const x=d[i],y=d[i+1],z=d[i+2];if(d[i+9]>.5)continue;const f=lrFloorAt(H.Pl,x,z,y);if(!f)continue;const h=y-f.y;if(h<.35||h>1.4)continue;n++;if(!lrFreeAt(H,x,z,f.y))continue;let all=true;for(const[a,b]of[[.3,0],[-.3,0],[0,.3],[0,-.3],[.21,.21],[-.21,.21],[.21,-.21],[-.21,-.21]])if(!st(x+a,z+b,f.y)){all=false;break}if(!all)continue;
+    const k=Math.round(x)+'|'+Math.round(z)+'|'+Math.round(f.y);if(!seen[k]){seen[k]=1;out.push([Math.round(x*10)/10,Math.round(z*10)/10,Math.round(f.y*10)/10,f.room||''])}}return{checked:n,bad:out}}
+function htGeoAudit(){const H=HT;if(!H||!H.rm||!H.rm.data)return{err:'no hotel'};const d=H.rm.data,L=H.L,Pl=htPlan(H.li),S0=L.stair,ax=S0.ax==='x',st=(x,z)=>Math.abs(x)<L.X-.4&&Math.abs(z)<L.Z-.4&&htFreeAt(L,x,z,Pl.g),seen={},out=[];let n=0;
+  for(let i=0;i<d.length;i+=10){const x=d[i],y=d[i+1],z=d[i+2];if(y<.35||y>1.4)continue;const l=ax?z:x;if(l>=S0.lo-.4&&l<=S0.hi+.4)continue;n++;if(!st(x,z))continue;let all=true;for(const[a,b]of[[.3,0],[-.3,0],[0,.3],[0,-.3]])if(!st(x+a,z+b)){all=false;break}if(!all)continue;const k=Math.round(x)+'|'+Math.round(z);if(!seen[k]){seen[k]=1;out.push([Math.round(x*10)/10,Math.round(z*10)/10])}}return{checked:n,bad:out}}
+
+// "Either it's there or it isn't": whatever the shape audit still finds once a place is built is made solid where it stands
+// (a post, a rib, a leg that was drawn without a block of its own), so nothing drawn at body height can be walked through.
+function iwAutoSolid(H){const Pl=H.Pl;if(!H.rm||!H.rm.data||Pl._autoFor===H.rm)return 0;Pl._autoFor=H.rm;Pl.sol=Pl.sol.filter(q=>q[5]!=='a');let n=0;for(let pass=0;pass<5;pass++){const a=iwGeoAudit(H);if(!a.bad||!a.bad.length)break;for(const b of a.bad){const near=(H.st||[]).some(q=>Math.abs((q.y||0)-b[2])<1&&Math.hypot(q.x-b[0],q.z-b[1])<1.2);Pl.sol.push([b[0],b[1],near?.14:.3,near?.14:.3,b[2],'a',near?1:0]);n++}}
+  // never at the cost of a place you must be able to stand: if a station can no longer be reached, the blocks beside stations go again
+  try{if(H.st&&H.st.length&&Pl.spawn){for(const hs of[.06,.02]){if(!iwReach(H).miss.length)break;for(const q of Pl.sol)if(q[5]==='a'&&q[6]){q[2]=hs;q[3]=hs}}if(iwReach(H).miss.length){Pl.sol=Pl.sol.filter(q=>!(q[5]==='a'&&q[6]));Pl._kept=1}}}catch(e){}Pl._nav=null;return n}
+{const o=lrDrawRoom;lrDrawRoom=function(){const had=LR&&LR.rm;const r=o.apply(this,arguments);try{if(LR&&LR.rm&&(!had||LR.Pl._autoFor!==LR.rm))iwAutoSolid(LR)}catch(e){lrErr(e)}return r}}
+function htAutoSolid(){const H=HT;if(!H||!H.rm||H._autoFor===H.rm)return 0;H._autoFor=H.rm;const Pl=htPlan(H.li);let n=0;for(let pass=0;pass<5;pass++){const a=htGeoAudit();if(!a.bad||!a.bad.length)break;for(const b of a.bad){if(!Pl.g.some(q=>q[4]==='a'&&q[0]===b[0]&&q[1]===b[1])){Pl.g.push([b[0],b[1],.3,.3,'a']);n++}}}return n}
+{const o=step;step=function(dt){const r=o.apply(this,arguments);try{if(HT&&HT.rm&&HT._autoFor!==HT.rm)htAutoSolid()}catch(e){}return r}}
