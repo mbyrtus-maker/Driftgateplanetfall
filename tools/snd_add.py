@@ -35,8 +35,8 @@ EXTRA={
  'alarmL':('alarm-451404.mp3',4.0,2.0,.005,.02,('rms',.1)),
  # hacking: a working texture and a harsher glitch
  'hkLoop':('hacking_glitching-98305.mp3',0.5,1.2,.05,.05,('rms',.1)),'hkGl':('hacking_glitching-98305.mp3',3.3,0.45,.004,.08,('rms',.12)),
- # boarding music: the main body of the user's track (0.85 s to 34.4 s), mono at 64 kbit; the game restarts it over its own dying last second
- 'bdMusic':('boarding_music_total-war-epic-action-513669.mp3',0.85,33.55,.01,.3,('rms',.12),{'sr':44100,'br':'64k'}),
+ # boarding music: the main body of the user's track (0.85 s to 34.4 s), stereo at 128 kbit and 44.1 kHz, the track's own rate, so nothing is resampled (the first cut, mono at 64 kbit, was grainy: user, 5 Dec 2026); the game restarts it over its own dying last second
+ 'bdMusic':('boarding_music_total-war-epic-action-513669.mp3',0.85,33.55,.01,.3,('rms',.12),{'sr':44100,'br':'128k','ch':2}),
 }
 # clips whose timing matters keep their leading quiet; the beeps lose theirs
 KEEP_LEAD={'hjump','alarmL','hkLoop','bdMusic','rbHum'}
@@ -44,10 +44,10 @@ def find(d,end):
   for f in sorted(os.listdir(d)):
     if f.endswith(end):return os.path.join(d,f)
   raise FileNotFoundError(end+' in '+d)
-def load(f,SR=SR):
-  r=subprocess.run(['ffmpeg','-v','quiet','-i',f,'-ac','1','-ar',str(SR),'-f','f32le','-'],capture_output=True,check=True);return np.frombuffer(r.stdout,np.float32).copy()
+def load(f,SR=SR,ch=1):
+  r=subprocess.run(['ffmpeg','-v','quiet','-i',f,'-ac',str(ch),'-ar',str(SR),'-f','f32le','-'],capture_output=True,check=True);return np.frombuffer(r.stdout,np.float32).copy().reshape(-1,ch)
 def enc(x,SR=SR,br='48k'):
-  p=subprocess.run(['ffmpeg','-v','quiet','-f','f32le','-ar',str(SR),'-ac','1','-i','-','-c:a','libmp3lame','-b:a',br,'-f','mp3','-'],input=x.astype(np.float32).tobytes(),capture_output=True,check=True);return p.stdout
+  p=subprocess.run(['ffmpeg','-v','quiet','-f','f32le','-ar',str(SR),'-ac',str(x.shape[1]),'-i','-','-c:a','libmp3lame','-b:a',br,'-f','mp3','-'],input=x.astype(np.float32).tobytes(),capture_output=True,check=True);return p.stdout
 def main(d):
   SR0=SR_BASE
   h=open(PACK).read();m=re.match(r'(<script[^>]*>)(.*)(</script>)\s*$',h,re.S);pack=json.loads(m.group(2))
@@ -55,10 +55,10 @@ def main(d):
     end,st,du,fi,fo,lv=E[:6];O=E[6] if len(E)>6 else {};SR=O.get('sr',SR0)
     try:f=find(d,end)
     except FileNotFoundError:print(k,'source not in',d,': kept as it is');continue
-    x=load(f,SR);a=int(st*SR);x=x[a:a+int(du*SR)].copy()
+    x=load(f,SR,O.get('ch',1));a=int(st*SR);x=x[a:a+int(du*SR)].copy()
     if k not in KEEP_LEAD:
-      nz=np.where(np.abs(x)>.01)[0];x=x[max(0,nz[0]-20):] if len(nz) else x
-    n=max(1,int(fi*SR));x[:n]*=np.linspace(0,1,n);n=max(1,min(len(x),int(fo*SR)));x[-n:]*=np.linspace(1,0,n)**1.5
+      nz=np.where(np.abs(x).max(axis=1)>.01)[0];x=x[max(0,nz[0]-20):] if len(nz) else x
+    n=max(1,int(fi*SR));x[:n]*=np.linspace(0,1,n)[:,None];n=max(1,min(len(x),int(fo*SR)));x[-n:]*=(np.linspace(1,0,n)**1.5)[:,None]
     seg=x if lv[0]=='rms' else x[int(lv[1]*SR):int(lv[2]*SR)]
     x=x*(lv[-1]/(np.sqrt((seg**2).mean())+1e-9));pk=np.abs(x).max()
     if pk>.97:x*=.97/pk

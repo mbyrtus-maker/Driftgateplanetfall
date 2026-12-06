@@ -38,8 +38,12 @@ async def main():
     chk('the dock offers the boarding exercise',await pg.locator('#dock [data-act="bdex"]').count()==1)
     await start()
     r=json.loads(await ev("(()=>{const H=LR,B=H.bd,rc=iwReach(H);return JSON.stringify({rooms:rc.rooms,guards:B.foes.filter(f=>f.k==='guard').length,robot:B.foes.filter(f=>f.k==='robot').length,key:B.foes.filter(f=>f.key).length,allies:B.allies.length,share:B.allies[0].share,A:B.A,G:B.G,style:H.Pl.S.key,gates:Object.keys(H.gates).filter(k=>!H.gates[k].open).length})})()"))
-    chk('aboard: the garrison (guards, an officer with the key, one robot), your soldiers standing for your companies, three doors shut',r['rooms']==['breach'] and r['guards']==10 and r['robot']==1 and r['key']==1 and r['allies']==6 and abs(r['share']*6-4)<1e-6 and r['A']==4 and abs(r['G']-4)<1e-6 and r['gates']==3,r)
+    chk('aboard: the garrison (guards, an officer with the key, one robot), your soldiers standing for your companies, three doors shut',r['rooms']==['breach'] and r['guards']==14 and r['robot']==1 and r['key']==1 and r['allies']==6 and abs(r['share']*6-4)<1e-6 and r['A']==4 and abs(r['G']-4)<1e-6 and r['gates']==3,r)
     await ev("(()=>{const H=LR;H.x=0;H.z=-1.2;H.yaw=Math.PI;H.pitch=-.05;return 1})()");await shot('1_breach_with_your_soldiers.png',1800)
+    # nothing repeats nonstop: twenty seconds standing in the breach, the garrison awake and firing at soldiers and drone working, and no one sound is called for more than a sane number of times
+    await ev("(()=>{window.__s0=Object.assign({},BD_SND);window.__st0=W.t;BRD.drone.see=__see[3];LR.bd.hp=1e7;return 1})()");await until('W.t-__st0>20',240)
+    r=json.loads(await ev("(()=>{const o={};for(const k in BD_SND)o[k]=BD_SND[k]-(__s0[k]||0);BRD.drone.see=0;LR.bd.hp=BRD.hp;return JSON.stringify(o)})()"));worst=max(r.values()) if r else 0
+    chk('twenty idle seconds aboard: no sound is called for more than 8 times (no beeping on a timer)',worst<=8 and r.get('droneScan',0)<=3,r)
     # the breach cleared: the bulkhead opens, the garrison loses its share
     await ev("(%s)('breach')"%kill);await until('LR.gates.g0.open')
     r=json.loads(await ev("(()=>{const H=LR,B=H.bd;return JSON.stringify({open:H.gates.g0.open,G:B.G,rooms:iwReach(H).rooms})})()"))
@@ -70,12 +74,25 @@ async def main():
     # ---- again: a failed hack, the alarm, the torch; soldiers lost; going down
     await start();await ev("(%s)('breach')"%kill);await until('LR.gates.g0.open')
     r=json.loads(await ev("(()=>{const H=LR,B=H.bd,s=H.st.find(s=>s.id==='g1'),G0=B.G;H.x=s.x;H.z=s.z;H.room='mess';lrUseS(s);const n=H.hack.tries;for(let i=0;i<n;i++){const w=H.hack.code.map(x=>x%4+1);for(const d of w)bdHackKey(H,d)}return JSON.stringify({alarm:!!B.alarm,sealed:[!!H.gates.g1.sealed,!!H.gates.g2.sealed],open:!!H.gates.g1.open,dG:B.G/G0,alert:B.foes.filter(f=>!f.dead&&f.seen).length})})()"))
-    chk('out of tries: the alarm goes, the doors still shut are sealed, every guard is alert, the garrison rallies 10%',r['alarm'] and r['sealed']==[True,True] and not r['open'] and abs(r['dG']-1.1)<1e-6 and r['alert']==9,r)
+    chk('out of tries: the alarm goes, the doors still shut are sealed, every guard is alert, the garrison rallies 10%',r['alarm'] and r['sealed']==[True,True] and not r['open'] and abs(r['dG']-1.1)<1e-6 and r['alert']==12,r)
     await shot('6_alarm_sealed_door.png',600)
-    r0=json.loads(await ev("(()=>{const H=LR,s=H.st.find(s=>s.id==='g1');lrUseS(s);const f=!!H.bd.cut;bdKey(H,'KeyT');return JSON.stringify({f,t:!!H.bd.cut})})()"));chk('a sealed door ignores F; T starts the torch',not r0['f'] and r0['t'],r0);await until('LR.bd.cut&&LR.bd.cut.t>3',90);await shot('7_cutting_with_the_torch.png',0)
-    await ev("(()=>{const H=LR;H.x=-4;H.z=-16;return 1})()");await until('!LR.bd.cut',20);a=await ev("LR.gates.g1.open")
-    await ev("(()=>{const H=LR,s=H.st.find(s=>s.id==='g1');H.x=s.x;H.z=s.z;bdKey(H,'KeyT');return 1})()");ok=await until('LR.gates.g1.open',180)
-    chk('the torch cuts a sealed door if you stay by it (walk away and it stops)',not a and ok)
+    # the alarm brings reinforcements, out of the garrison
+    g0=await ev("LR.bd.G");ok=await until("LR.bd.foes.filter(f=>f.rf).length>=2",60)
+    r=json.loads(await ev("(()=>{const H=LR,B=H.bd,L=B.foes.filter(f=>f.rf),G1=B.G;bdHurtFoe(H,L[0],9999);return JSON.stringify({n:L.length,rooms:L.map(f=>f.room),fig:L.every(f=>!!f.n),waves:B.waves,G1,G2:B.G,share:BRD.reinf.share*B.G0/B.n0,cleared:Object.keys(B.clear)})})()"))
+    chk('a few seconds into the alarm a wave arrives in a compartment not yet cleared; it adds nothing to the garrison, and one put down takes its share off',ok and r['n']==2 and r['waves']==1 and all(x not in r['cleared'] for x in r['rooms']) and abs(r['G1']-g0)<1e-9 and abs(r['G1']-r['G2']-r['share'])<1e-9,r)
+    await ev("(()=>{const H=LR,f=H.bd.foes.find(f=>f.rf&&!f.dead);H.x=f.x+1.5;H.z=f.z+6;H.yaw=Math.atan2(f.x-H.x,f.z-H.z);H.pitch=-.05;return 1})()");await shot('14_reinforcements_arrive.png',900)
+    r=json.loads(await ev("(()=>{const H=LR,B=H.bd,s=H.st.find(s=>s.id==='sec');lrUseS(s);for(const d of H.hack.code.slice())bdHackKey(H,d);const w=B.waves;return JSON.stringify({alarm:!!B.alarm,sealed:!!H.gates.g1.sealed,w})})()"))
+    await ev("(()=>{window.__t2=W.t;return 1})()");await until('W.t-__t2>BRD.reinf.every+3',240);w2=await ev("LR.bd.waves")
+    chk('the security console silences the alarm: no more waves (the sealed doors stay sealed)',not r['alarm'] and r['sealed'] and w2==r['w'],{'r':r,'w2':w2})
+    await ev("(()=>{const H=LR,s=H.st.find(s=>s.id==='g1');H.x=s.x;H.z=s.z;H.room='mess';H.yaw=Math.PI;return 1})()")
+    trace="(()=>{clearInterval(window.__tr);window.__tr=setInterval(()=>{try{const H=LR,c=H&&H.bd&&H.bd.cut;if(!c||!window.__trace){return}const p=bdCutAt(c,c.d+.1),D=c.D,e=bdEye(H),x=c.ns?D.x+p[0]:D.x+c.sd*.12,z=c.ns?D.z+c.sd*.12:D.z+p[0],y=D.y+p[1]+(window.__off||0);H.yaw=Math.atan2(x-e[0],z-e[2]);H.pitch=Math.atan2(y-e[1],Math.hypot(x-e[0],z-e[2]));H.bd.trig=true}catch(x){}},20);return 1})()"
+    r0=json.loads(await ev("(()=>{const H=LR,s=H.st.find(s=>s.id==='g1');lrUseS(s);const f=!!H.bd.cut;bdKey(H,'KeyT');const c=H.bd.cut;return JSON.stringify({f,t:!!c,len:c&&c.len,frame:c&&c.P===BRD.torch.frame})})()"));chk('a sealed door ignores F; T lights the torch and marks the cut line (the whole frame on a sealed door)',not r0['f'] and r0['t'] and r0['frame'] and r0['len']>5,r0)
+    await ev("(()=>{window.__t1=W.t;return 1})()");await until('W.t-__t1>2',40);d0=await ev("LR.bd.cut.d");chk('lit but not traced, nothing is cut',d0==0,d0)
+    await ev(trace);await ev("(()=>{window.__trace=1;window.__off=.8;LR.bd.trig=true;window.__t1=W.t;return 1})()");await until('W.t-__t1>2',40);d1=await ev("LR.bd.cut.d");chk('fire held off the line cuts nothing',d1==0,d1)
+    await ev("(()=>{window.__off=0;return 1})()");await until('LR.bd.cut&&LR.bd.cut.d>1.6',120);await ev("(()=>{window.__trace=0;LR.bd.trig=false;return 1})()");await shot('7_cutting_with_the_torch.png',300)
+    d2=await ev("LR.bd.cut.d");await ev("(()=>{const H=LR;H.x=-4;H.z=-16;return 1})()");await until('!LR.bd.cut',20);a=await ev("LR.gates.g1.open")
+    await ev("(()=>{const H=LR,s=H.st.find(s=>s.id==='g1');H.x=s.x;H.z=s.z;bdKey(H,'KeyT');window.__trace=1;return 1})()");ok=await until('LR.gates.g1.open',240);await ev("(()=>{window.__trace=0;if(LR)LR.bd.trig=false;return 1})()")
+    chk('tracing the line with fire held cuts along it; walking away puts the torch out; tracing all of it drops the panel',d2>1.6 and not a and ok,{'d':d2})
     r=json.loads(await ev("(()=>{const H=LR,B=H.bd,a=B.allies[0],A0=B.A;bdHurtAlly(H,a,999);return JSON.stringify({dead:a.dead,dA:A0-B.A,share:a.share})})()"))
     chk('a soldier lost is its share of your companies lost',r['dead'] and abs(r['dA']-r['share'])<1e-9,r)
     # ---- orders to the fire teams (all quiet: nobody can see anybody yet)
@@ -104,9 +121,16 @@ async def main():
     r=json.loads(await ev("(()=>{const H=LR,B=H.bd,D=B.drone,n0=BD_DUCKED;SFX.boom(100,1);SFX.mineOn();const d1=BD_DUCKED-n0;SFX.clunk();return JSON.stringify({drone:!!D,near:Math.hypot(D.x-H.x,D.z-H.z)<5,ducked:d1,after:BD_DUCKED-n0})})()"))
     chk('your drone rides with you; on foot the world outside is not heard (blasts, mining), the door clunk still is',r['drone'] and r['near'] and r['ducked']==2 and r['after']==2,r)
     await ev("(()=>{BRD.drone.see=__see[3];const H=LR;H.x=0;H.z=-14;return 1})()");ok=await until("LR.bd.foes.some(f=>!f.dead&&W.t-(f.mark||-9)<1)",60);chk('the drone marks what it can see (health, armour and whether they know)',ok);await shot('11_drone_marks.png',600)
+    r=json.loads(await ev("(()=>{const H=LR,B=H.bd;H.x=0;H.z=-13.5;H.room='mess';H.yaw=Math.PI;H.pitch=.05;H.keys.KeyV=true;return JSON.stringify({g:B.gren,sel:B.gsel})})()"));await until('LR.bd.cook>0',20)
+    chk('you carry 2 frag, 1 EMP, 1 stun; holding V brings one up',r['g']=={'frag':2,'emp':1,'stun':1} and r['sel']=='frag',r);await shot('13_grenades_hud_and_throw_arc.png',400)
+    r=json.loads(await ev("(()=>{const H=LR,B=H.bd,P=bdThrowPath(H),L=P[P.length-1];H.keys.KeyV=false;bdNadeTick(H);return JSON.stringify({land:[L[0],L[2]],n:B.gren.frag,fly:B.nades.filter(N=>N.mine&&!N.done).length,cook:B.cook})})()"))
+    ok=await until("LR.bd.nades.every(N=>!N.mine)||LR.bd.nades.some(N=>N.mine&&N.done)",40)
+    chk('letting go throws it along the arc shown (one frag spent); it goes off on its fuse',r['n']==1 and r['fly']==1 and r['cook']<0 and r['land'][1]<-17 and ok and await ev("BD_SND.frag>0"),r)
+    r=json.loads(await ev("(()=>{const H=LR,B=H.bd,rb=B.foes.find(f=>f.k==='robot');bdKey(H,'KeyX');const sel=B.gsel,x0=H.x,z0=H.z,rm=H.room;rb.off=false;H.secDone=false;H.x=rb.x;H.z=rb.z+5;H.yaw=Math.PI;H.pitch=-.1;H.keys.KeyV=true;bdNadeTick(H);H.keys.KeyV=false;bdNadeTick(H);const N=B.nades.find(N=>N.k==='emp');N.t=W.t;bdNadeTick(H);H.x=x0;H.z=z0;H.room=rm;return JSON.stringify({sel,emp:B.gren.emp,off:!!rb.off,back:rb.empT-W.t,stun:B.gren.stun})})()"))
+    chk('X changes the type; the EMP shuts the robot down for a while (it comes back)',r['sel']=='emp' and r['emp']==0 and r['off'] and 10<r['back']<=18,r)
     await ev("(()=>{const H=LR;H.bd.heat=0;H.bd.lock=0;bdShoot(H);window.__sx=H.x;return 1})()")
     for i in range(8):await ev("(()=>{LR.x=__sx+((%d%%2)?1.2:0);return 1})()"%i);await pg.wait_for_timeout(700)
-    r=json.loads(await ev("JSON.stringify(BD_SND)"));need=['fire','door','hackKey','hackBad','alarm','torch','step','order','drone','fall','flashbang']
+    r=json.loads(await ev("JSON.stringify(BD_SND)"));need=['fire','door','hackKey','hackBad','alarm','torch','step','order','droneScan','fall','flashbang','nade','frag','emp']
     chk('on-foot sounds are called for: carbine, doors, hacking, alarm, torch, footsteps, orders, drone, a body falling, the flash',all(r.get(k,0)>0 for k in need),{k:r.get(k,0) for k in need})
     r=json.loads(await ev("JSON.stringify({zip:!!JSON.parse(document.getElementById('sndpack').textContent).d.zip,kinds:Object.keys(BD_LAS)})"));chk('the laser zip is in the sound pack, with a variant per weapon (and for guards and the robot)',r['zip'] and all(k in r['kinds'] for k in['carbine','pistol','rifle','shotgun','guard','robot']),r)
     # a live exchange: guards and soldiers fire on each other
