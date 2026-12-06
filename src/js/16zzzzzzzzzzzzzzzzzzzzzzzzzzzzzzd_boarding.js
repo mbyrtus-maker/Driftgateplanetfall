@@ -18,6 +18,17 @@ const BRD={
   hp:100,armor:60,medkits:2,medHeal:55,medT:1.2,crouchEye:-.62,crouchSpd:.5,leanX:.55,leanRoll:.03   /* (user, 5 Dec 2026) a head peek: the view slides sideways and stays level; was .16, which read as a tilt */,leanSpd:.55,sprint:1,
   // the carbine
   dmg:24,rof:5.5,heatShot:7.5,heatMax:100,ventWait:.7,vent:16,overheatT:4.5,cells:3,swapT:1.3,range:90,spread:.004,spreadHot:.02,
+  // STEP 2 (6 Dec 2026): one main weapon. All are lasers on the same heat rules (fire heats, rest vents, R swaps the cell).
+  // The carbine's own numbers are the line above; each other weapon lists what differs. Untuned.
+  wpn:{carbine:{name:'Carbine',auto:1,snd:'carbine'},
+    pistols:{name:'Dual pistols',auto:1,snd:'pistol',dmg:13,rof:9,heatShot:4.2,cells:4,swapT:.9,range:55,spread:.012,spreadHot:.03},
+    psword:{name:'Pistol and sword',auto:0,snd:'silenced',silent:1,dmg:26,rof:3.2,heatShot:9,cells:3,swapT:.9,range:60,spread:.005,spreadHot:.012,sword:{reach:2.3,cone:.55,finish:.4,cd:.7}   /* the pistol is silenced; the sword only takes down the unaware, the stunned or one taken from behind, and finishes one at or under this share of health */},
+    rifle:{name:'Rifle',auto:0,snd:'rifle',dmg:78,rof:1.15,heatShot:27,cells:3,swapT:1.8,range:170,spread:.0006,spreadHot:.003,overheatT:5},
+    shotgun:{name:'Shotgun',auto:0,snd:'shotgun',dmg:11,pellets:8,rof:1.35,heatShot:30,cells:3,swapT:1.6,range:26,spread:.055,spreadHot:.07}},
+  wpnOrder:['carbine','pistols','psword','rifle','shotgun'],
+  // weapon upgrades, three levels each, kept per weapon: what a level adds
+  upg:{max:3,dmg:{name:'Damage',k:.12},rof:{name:'Rate of fire',k:.08},heat:{name:'Heat build-up',k:-.1},cell:{name:'Spare cells',add:1},cool:{name:'Cooling',vent:.2,lock:-.1,swap:-.1}},
+  noiseR:16,   /* an unsilenced shot is heard by the garrison this near in the same compartment */
   // a basic guard
   g:{hideT:1.6,peekT:.45,relocate:3,noCov:.08,   /* (user: "enemies are too easy") were 2.4, .7, 3, .15 */ accGain:.07,accMax:.9,   /* aim tightens for every second they have had you in sight, up to this */ fallAt:3,   /* a guard alone in a room with this many of you in it falls back to the next */    /* cover drill: seconds hidden between bursts, the pause before firing once out, bursts before moving to other cover, the share of guards too green to use cover */
     hp:60,armor:25,dmg:22,   /* (user, 5 Dec 2026: "methodical and lethal") a few hits put anyone down; was 9. Untuned. */ rof:1.6,burst:3,rest:1.7,react:.55,acc:.6,   /* were 1.1 and .55 */ accCrouch:.6,accFar:28,see:45,fov:.35,hear:14,step:.3,spd:2.6,   /* was 1.6: with real routes and acceleration they need a proper walk */ r:.36,h:1.8},
@@ -48,7 +59,12 @@ const BRD={
   // drawing
   beamT:.09,hitT:.18,hurtT:.4};
 let BD_LAST=null;
-function bdNew(H){return{hol:false,holA:0,shield:BRD.shield,hp:BRD.hp,armor:BRD.armor,heat:0,lock:0,cells:BRD.cells,swap:0,med:BRD.medkits,medT:0,lastShot:-9,lastHurt:-9,fireT:0,trig:false,lean:0,crouch:0,fx:[],hit:-9,hurt:-9,kick:0,t:W.t,down:false,kills:0,shots:0,msg:'',msgT:0,foes:[],drone:BRD.drone.on?{x:H.x,y:BRD.drone.h,z:H.z,vx:0,vz:0,hp:BRD.drone.hp,free:true,mode:'following',next:0,hum:0}:null,teams:[{order:{k:'follow',n:0}},{order:{k:'follow',n:0}}],sel:2,ordN:0,flash:BRD.breach.flash,frag:BRD.breach.frag,nades:[],clouds:[],gren:{[bdGrenPick()]:BRD.gren.stack},gsel:bdGrenPick(),cook:-1}}
+function bdFoot(){const P=S.player;if(!P.foot)P.foot={wpn:'carbine',upg:{}};if(!BRD.wpn[P.foot.wpn])P.foot.wpn='carbine';if(!P.foot.upg)P.foot.upg={};return P.foot}
+// the weapon in hand with its upgrades applied
+function bdW(B){const k=B&&BRD.wpn[B.wpn]?B.wpn:'carbine',o=BRD.wpn[k],u=(B&&B.upg)||{},U=BRD.upg,g=n=>o[n]===undefined?BRD[n]:o[n],L=n=>Math.min(U.max,u[n]||0);
+  return{key:k,name:o.name,auto:o.auto,snd:o.snd,silent:!!o.silent,pellets:o.pellets||1,sword:o.sword,dmg:g('dmg')*(1+U.dmg.k*L('dmg')),rof:g('rof')*(1+U.rof.k*L('rof')),heatShot:g('heatShot')*(1+U.heat.k*L('heat')),cells:g('cells')+U.cell.add*L('cell'),vent:g('vent')*(1+U.cool.vent*L('cool')),ventWait:g('ventWait'),overheatT:g('overheatT')*(1+U.cool.lock*L('cool')),swapT:g('swapT')*(1+U.cool.swap*L('cool')),range:g('range'),spread:g('spread'),spreadHot:g('spreadHot')}}
+function bdNew(H){const B=bdNew0(H),F=bdFoot();B.wpn=F.wpn;B.upg=F.upg[F.wpn]||{};B.cells=bdW(B).cells;B.side=1;B.swing=-9;B.takedowns=0;return B}
+function bdNew0(H){return{hol:false,holA:0,shield:BRD.shield,hp:BRD.hp,armor:BRD.armor,heat:0,lock:0,cells:BRD.cells,swap:0,med:BRD.medkits,medT:0,lastShot:-9,lastHurt:-9,fireT:0,trig:false,lean:0,crouch:0,fx:[],hit:-9,hurt:-9,kick:0,t:W.t,down:false,kills:0,shots:0,msg:'',msgT:0,foes:[],drone:BRD.drone.on?{x:H.x,y:BRD.drone.h,z:H.z,vx:0,vz:0,hp:BRD.drone.hp,free:true,mode:'following',next:0,hum:0}:null,teams:[{order:{k:'follow',n:0}},{order:{k:'follow',n:0}}],sel:2,ordN:0,flash:BRD.breach.flash,frag:BRD.breach.frag,nades:[],clouds:[],gren:{[bdGrenPick()]:BRD.gren.stack},gsel:bdGrenPick(),cook:-1}}
 function bdSay(B,m){B.msg=m;B.msgT=W.t}
 // the one grenade type you carry: chosen before you go (the dock button, or G at the boarding choice), remembered
 function bdGrenPick(set){const O=BRD.gren.order;try{if(set){localStorage.setItem('dgplanetfall.bdgren',set);return set}const v=localStorage.getItem('dgplanetfall.bdgren');if(O.includes(v))return v}catch(e){}return bdGrenPick.v&&!set?bdGrenPick.v:'frag'}
@@ -58,7 +74,7 @@ const BD_SND={};
 // The laser: one zip (the user's clip, "zip" in the sound pack) reshaped per weapon by pitch, length, filter and layering,
 // with a little chance in every shot. The carbine is the clip as it is; the others are ready for their weapons. A guard's
 // and the robot's are darker, so friend and foe tell apart by ear. Each has a synth stand-in until the pack has loaded.
-const BD_LAS={carbine:{r:1,v:.5,syn:[1500,320,.07,'sawtooth']},pistol:{r:1.5,v:.42,len:.07,hp:1100,syn:[2100,700,.05,'sawtooth']},rifle:{r:.66,v:.6,lp:2600,tail:.3,syn:[900,160,.16,'sawtooth']},shotgun:{r:.85,v:.34,lay:[1,.8,1.22,.93],gap:.012,lp:3200,syn:[700,120,.12,'square']},
+const BD_LAS={carbine:{r:1,v:.5,syn:[1500,320,.07,'sawtooth']},pistol:{r:1.5,v:.42,len:.07,hp:1100,syn:[2100,700,.05,'sawtooth']},silenced:{r:1.2,v:.13,len:.05,lp:1000,syn:[500,200,.04,'sine']},rifle:{r:.66,v:.6,lp:2600,tail:.3,syn:[900,160,.16,'sawtooth']},shotgun:{r:.85,v:.34,lay:[1,.8,1.22,.93],gap:.012,lp:3200,syn:[700,120,.12,'square']},
   soldier:{r:1.13,v:.36,syn:[1250,380,.07,'sawtooth']},guard:{r:.8,v:.42,bp:1150,syn:[820,210,.09,'sawtooth']},robot:{r:.48,v:.6,lp:950,lay:[1,1.04],gap:.02,syn:[300,80,.13,'square']},drone:{r:1.95,v:.25,len:.05,hp:1600,syn:[2100,1100,.05,'triangle']},
   // the drone and the robots (the user's robot sounds), pitched by kind: your drone light and quick, the security robot heavy
   dHum:{clip:'rbHum',r:1.7,v:.07,syn:[330,318,.3,'sine']},dWhir:{clip:'rbWhir',r:1.6,v:.12},dChirp:{clip:'rbChirp',r:1.5,v:.14},dScan:{clip:'rbScan',r:1.3,v:.2,syn:[1200,700,.2,'sine']},dHurt:{clip:'rbDown',r:1.4,v:.25},
@@ -75,7 +91,7 @@ function bdLaser(kind,v){const L=BD_LAS[kind];if(!L)return;const b=SND.b[L.clip|
     const vol=L.v*v*(1+.1*(Math.random()*2-1));g.gain.setValueAtTime(vol,t);if(L.len)g.gain.exponentialRampToValueAtTime(.0001,t+L.len);n.connect(g);g.connect(AU.sx);
     if(L.tail){const d=c.createDelay(.5),fb=c.createGain(),dl=c.createBiquadFilter();d.delayTime.value=.055;fb.gain.value=.45;dl.type='lowpass';dl.frequency.value=1400;g.connect(d);d.connect(dl);dl.connect(fb);fb.connect(d);dl.connect(AU.sx);setTimeout(()=>{try{fb.gain.value=0;d.disconnect();dl.disconnect()}catch(e){}},(dur+L.tail+.4)*1000)}
     s.start(t);s.stop(t+dur+.02)})}
-const BD_SFX={fire:v=>bdLaser('carbine',v),foeFire:v=>bdLaser('guard',v),allyFire:v=>bdLaser('soldier',v),robotFire:v=>{bdLaser('robot',v);rumble(900,.1,.05*v)},droneFire:v=>bdLaser('drone',v),
+const BD_SFX={fire:v=>{bdLaser(BD_FIRE,v);if(BD_FIRE==='rifle')thump(140,50,.2,.1*v)},sword:v=>{hiss(.18,.05*v);thump(900,300,.12,.03*v,'sine')},foeFire:v=>bdLaser('guard',v),allyFire:v=>bdLaser('soldier',v),robotFire:v=>{bdLaser('robot',v);rumble(900,.1,.05*v)},droneFire:v=>bdLaser('drone',v),
   hit:v=>thump(560,170,.05,.07*v,'triangle'),hurt:v=>{thump(150,48,.16,.16*v);rumble(700,.12,.09*v)},armor:v=>thump(900,300,.06,.08*v,'square'),fall:v=>{thump(110,45,.2,.08*v);rumble(400,.15,.05*v)},
   vent:v=>{bdLaser('vent',v);hiss(.7,.035*v)},overheat:v=>{bdLaser('overheat',v);hiss(1.6,.06*v)},swapOut:v=>{thump(320,110,.07,.1*v);rumble(1800,.05,.05*v)},swapIn:v=>{thump(180,90,.06,.1*v);thump(240,720,.3,.035*v,'sine')},dry:v=>thump(200,150,.04,.05*v,'square'),med:v=>hiss(.5,.03*v),
   step:v=>{thump(96,52,.08,.045*v);rumble(520,.05,.03*v,1.4)},stepGrate:v=>{thump(180,90,.05,.035*v,'triangle');rumble(1900,.05,.028*v,2)},stepSoft:v=>rumble(300,.08,.035*v),
@@ -93,21 +109,33 @@ function bdAim(H){const cp=Math.cos(H.pitch);return[Math.sin(H.yaw)*cp,Math.sin(
 // (user: "the lasers lag behind me when I'm moving") a beam is drawn for a few frames, and its near end used to stay where the
 // muzzle was when it was fired. Its near end is now wherever its shooter's muzzle is on the frame it is drawn (yours: the
 // drawn carbine's own muzzle; a guard's, a soldier's or the robot's: where they stand now).
-function bdMuzzle(H){const e=bdEye(H),d=bdAim(H),lx=Math.cos(H.yaw),lz=-Math.sin(H.yaw),k=H.bd?H.bd.kick:0;return[e[0]+lx*-.19+d[0]*(.98-k*.03),e[1]-.19+d[1]*.98,e[2]+lz*-.19+d[2]*(.98-k*.03)]}
-function bdBeamFrom(H,q){if(q.me)return bdMuzzle(H);if(q.src)return[q.src.x,(q.src.y||0)+q.sh,q.src.z];return q.a}
+function bdMuzzle(H,sx){const e=bdEye(H),d=bdAim(H),lx=Math.cos(H.yaw),lz=-Math.sin(H.yaw),k=H.bd?H.bd.kick:0,o=sx===undefined?-.19:sx,L=BD_MUZ[H.bd&&H.bd.wpn]||.98;return[e[0]+lx*o+d[0]*(L-k*.03),e[1]-.19+d[1]*L,e[2]+lz*o+d[2]*(L-k*.03)]}
+const BD_MUZ={carbine:.98,pistols:.72,psword:.8,rifle:1.2,shotgun:.98};
+function bdBeamFrom(H,q){if(q.me)return bdMuzzle(H,q.sx);if(q.src)return[q.src.x,(q.src.y||0)+q.sh,q.src.z];return q.a}
 // the carbine: one shot along the sight. Returns what it struck
-function bdShoot(H){const B=H.bd,e=bdEye(H),d=bdAim(H),sp=BRD.spread+(BRD.spreadHot-BRD.spread)*B.heat/BRD.heatMax;d[0]+=(Math.random()-.5)*2*sp;d[1]+=(Math.random()-.5)*2*sp;d[2]+=(Math.random()-.5)*2*sp;
-  let best=BRD.range,hit=null;for(const f of B.foes){if(f.dead||f.off)continue;const fx=f.x-e[0],fz=f.z-e[2],t=(fx*d[0]+fz*d[2])/Math.max(1e-6,d[0]*d[0]+d[2]*d[2]);if(t<=0||t>best)continue;const px=e[0]+d[0]*t,pz=e[2]+d[2]*t,py=e[1]+d[1]*t;if(Math.hypot(px-f.x,pz-f.z)>f.r||py<f.y||py>f.y+f.h)continue;best=t;hit=f}
-  // how far the beam gets before a wall or cover
-  let L=best;{const n=Math.ceil(best/.22);for(let i=2;i<n;i++){const u=i*.22;if(bdBlocked(H,e[0]+d[0]*u,e[1]+d[1]*u,e[2]+d[2]*u)){L=u;hit=null;break}}}
-  B.fx.push({me:1,a:bdMuzzle(H),b:[e[0]+d[0]*L,e[1]+d[1]*L,e[2]+d[2]*L],t:W.t,c:[1,.45,.2]});
-  B.heat+=BRD.heatShot;B.lastShot=W.t;B.kick=1;B.shots++;B.vented=false;bdSnd('fire');
-  if(hit){bdHurtFoe(H,hit,BRD.dmg);B.hit=W.t}
-  if(B.heat>=BRD.heatMax){B.heat=BRD.heatMax;B.lock=BRD.overheatT;B.trig=false;bdSnd('overheat');bdSay(B,'OVERHEAT: the carbine is venting')}
-  return hit}
+function bdShoot(H){const B=H.bd,W0=bdW(B),e=bdEye(H),d0=bdAim(H),sp=W0.spread+(W0.spreadHot-W0.spread)*B.heat/BRD.heatMax;let any=null;
+  if(B.wpn==='pistols')B.side=-B.side;const sx=B.wpn==='pistols'?B.side*-.19:undefined;
+  for(let pl=0;pl<W0.pellets;pl++){const d=[d0[0]+(Math.random()-.5)*2*sp,d0[1]+(Math.random()-.5)*2*sp,d0[2]+(Math.random()-.5)*2*sp];
+    let best=W0.range,hit=null;for(const f of B.foes){if(f.dead||f.off)continue;const fx=f.x-e[0],fz=f.z-e[2],t=(fx*d[0]+fz*d[2])/Math.max(1e-6,d[0]*d[0]+d[2]*d[2]);if(t<=0||t>best)continue;const px=e[0]+d[0]*t,pz=e[2]+d[2]*t,py=e[1]+d[1]*t;if(Math.hypot(px-f.x,pz-f.z)>f.r||py<f.y||py>f.y+f.h)continue;best=t;hit=f}
+    // how far the beam gets before a wall or cover
+    let L=best;{const n=Math.ceil(best/.22);for(let i=2;i<n;i++){const u=i*.22;if(bdBlocked(H,e[0]+d[0]*u,e[1]+d[1]*u,e[2]+d[2]*u)){L=u;hit=null;break}}}
+    B.fx.push({me:1,sx,w:W0.pellets>1?.018:B.wpn==='rifle'?.05:undefined,a:bdMuzzle(H,sx),b:[e[0]+d[0]*L,e[1]+d[1]*L,e[2]+d[2]*L],t:W.t,c:W0.silent?[.5,.25,.12]:B.wpn==='rifle'?[1,.6,.35]:[1,.45,.2]});
+    if(hit){bdHurtFoe(H,hit,W0.dmg);B.hit=W.t;any=hit}}
+  B.heat+=W0.heatShot;B.lastShot=W.t;B.kick=B.wpn==='rifle'||B.wpn==='shotgun'?1.8:1;B.shots++;B.vented=false;BD_FIRE=W0.snd;bdSnd('fire');if(!W0.auto)B.trig=false;
+  // an unsilenced shot is heard
+  if(!W0.silent){const rm=bdRoomAt(H,H.x,H.z);for(const f of B.foes)if(!f.dead&&!f.off&&!f.seen&&f.room===rm&&Math.hypot(f.x-H.x,f.z-H.z)<BRD.noiseR&&BRD[f.k==='robot'?'r':'g'].see>0){f.seen=true;f.alertT=Math.min(f.alertT,W.t+BRD[f.k==='robot'?'r':'g'].react)}}
+  if(B.heat>=BRD.heatMax){B.heat=BRD.heatMax;B.lock=W0.overheatT;B.trig=false;bdSnd('overheat');bdSay(B,'OVERHEAT: the '+W0.name.toLowerCase()+' is venting')}
+  return any}
+// the sword (right mouse button, or J): takedowns and finishers only. One in reach and in front of you who is unaware, stunned
+// or has his back to you goes down without a sound; one already badly hurt is finished. Anyone else sees it coming.
+function bdSword(H){const B=H.bd,W0=bdW(B),K=W0.sword,t=W.t;if(!K||B.down||B.hol||t-B.swing<K.cd)return null;B.swing=t;bdSnd('sword');const d=bdAim(H);let tg=null,bd=K.reach;
+  for(const f of B.foes){if(f.dead||f.k==='robot')continue;const dx=f.x-H.x,dz=f.z-H.z,L=Math.hypot(dx,dz);if(L<bd&&(dx*d[0]+dz*d[2])/Math.max(.01,L)>K.cone){bd=L;tg=f}}
+  if(!tg)return null;const back=Math.sin(tg.yaw)*(H.x-tg.x)+Math.cos(tg.yaw)*(H.z-tg.z)<-.2*bd,how=!tg.seen?'unaware':t<(tg.stunT||0)?'stunned':back?'from behind':tg.hp<=BRD.g.hp*K.finish?'finisher':null;
+  if(!how){bdSay(B,'He sees it coming: the sword is for takedowns and finishers');return null}tg.hp=0;tg.armor=0;bdHurtFoe(H,tg,1);B.takedowns++;B.hit=t;bdSay(B,how==='finisher'?'Finisher':'Takedown ('+how+')');return tg}
+let BD_FIRE='carbine';
 function bdHurtFoe(H,f,dmg){bdSnd(f.armor>0?'armor':'hit',bdVol(f.x,f.z));const a=Math.min(f.armor,dmg*.6);f.armor-=a;f.hp-=dmg-a;f.seen=true;f.alertT=Math.min(f.alertT,W.t+.25);if(f.hp<=0){f.dead=true;f.deadT=W.t;f.cv=null;f.crouch=0;if(f.rf){const B=H.bd;B.G=Math.max(0,B.G-BRD.reinf.share*B.G0/(B.n0||14))}bdSnd('fall',bdVol(f.x,f.z));H.bd.kills++;if(f.n&&f.n.fig)f.n.fig.act='idle';if(f.key){H.bd.drop={x:f.x,z:f.z}}}}
 function bdHurtMe(H,dmg){const B=H.bd;if(B.down)return;const sh=Math.min(B.shield,dmg);B.shield-=sh;dmg-=sh;bdSnd(dmg>0?'hurt':'armor');const a=Math.min(B.armor,dmg*BRD.armorAbs);B.armor-=a;B.hp-=dmg-a;B.lastHurt=B.hurt=W.t;if(B.hp<=0){B.hp=0;B.down=true;B.downT=W.t;B.trig=false}}
-function bdSwap(H){const B=H.bd;if(B.swap>0||B.down)return false;if(B.cells<=0){bdSnd('dry');bdSay(B,'No spare cells: let it vent');return false}B.cells--;B.swap=BRD.swapT;B.trig=false;bdSnd('swapOut');return true}
+function bdSwap(H){const B=H.bd;if(B.swap>0||B.down)return false;if(B.cells<=0){bdSnd('dry');bdSay(B,'No spare cells: let it vent');return false}B.cells--;B.swapT0=bdW(B).swapT;B.swap=B.swapT0;B.trig=false;bdSnd('swapOut');return true}
 function bdMed(H){const B=H.bd;if(B.medT>0||B.down||B.med<=0||B.hp>=BRD.hp)return false;B.med--;B.medT=BRD.medT;bdSnd('med');return true}
 // a guard
 function bdGuard(H,x,z,yaw,o){const G0=BRD.g,n={x,z,y:H.Pl.rooms[o&&o.room||H.room]?H.Pl.rooms[o&&o.room||H.room].y:0,yaw,role:'guard',act:'idle',sp:1,ph:x*.7+z,room:o&&o.room||''};
@@ -229,9 +257,9 @@ function bdTick(H){const B=H.bd;if(!B)return;const t=W.t,dt=clamp(t-B.t,0,.1);B.
   // holstered (Y): the carbine goes down and away over a third of a second; no firing; a slightly freer stride
   B.holA+=clamp((B.hol?1:0)-B.holA,-dt*3.2,dt*3.2);H.spd*=1+BRD.holsterSpd*B.holA;
   // the carbine
-  if(B.swap>0){B.swap-=dt;if(B.swap<=0){B.swap=0;B.heat=0;B.lock=0;bdSnd('swapIn')}}
-  else if(B.lock>0){B.lock-=dt;B.heat=BRD.heatMax*clamp(B.lock/BRD.overheatT,0,1);if(B.lock<=0){B.lock=0;B.heat=0}}
-  else{if(B.trig&&!B.hol&&B.holA<.15&&!B.cut&&!B.down&&!H.panel&&B.medT<=0&&B.cook<0&&t-B.lastShot>=1/BRD.rof)bdShoot(H);if(t-B.lastShot>BRD.ventWait){if(!B.vented&&B.heat>BRD.heatMax*.25){B.vented=true;bdSnd('vent')}B.heat=Math.max(0,B.heat-BRD.vent*dt)}}
+  const W0=bdW(B);if(B.swap>0){B.swap-=dt;if(B.swap<=0){B.swap=0;B.heat=0;B.lock=0;bdSnd('swapIn')}}
+  else if(B.lock>0){B.lock-=dt;B.heat=BRD.heatMax*clamp(B.lock/W0.overheatT,0,1);if(B.lock<=0){B.lock=0;B.heat=0}}
+  else{if(B.trig&&!B.hol&&B.holA<.15&&!B.cut&&!B.down&&!H.panel&&B.medT<=0&&B.cook<0&&t-B.lastShot>=1/W0.rof)bdShoot(H);if(t-B.lastShot>W0.ventWait){if(!B.vented&&B.heat>BRD.heatMax*.25){B.vented=true;bdSnd('vent')}B.heat=Math.max(0,B.heat-W0.vent*dt)}}
   B.kick=Math.max(0,B.kick-dt*9);
   if(B.medT>0){B.medT-=dt;if(B.medT<=0){B.medT=0;B.hp=Math.min(BRD.hp,B.hp+BRD.medHeal)}}
   if(!B.down&&t-B.lastHurt>BRD.shieldWait&&B.shield<BRD.shield)B.shield=Math.min(BRD.shield,B.shield+BRD.shieldRegen*dt);
@@ -243,9 +271,9 @@ function bdTorch(H){const B=H.bd,s=lrNear();if(B.down||!H.gates)return;if(B.cut)
 // a point of the cut line, d metres along it, as [u across the door, v up it]; and where your aim meets the door
 function bdCutAt(c,d){d=clamp(d,0,c.len);let i=1;while(i<c.L.length-1&&c.L[i]<d)i++;const k=(d-c.L[i-1])/Math.max(1e-6,c.L[i]-c.L[i-1]);return[c.P[i-1][0]+(c.P[i][0]-c.P[i-1][0])*k,c.P[i-1][1]+(c.P[i][1]-c.P[i-1][1])*k]}
 function bdCutAim(H,c){const e=bdEye(H),d=bdAim(H),D=c.D,f=c.ns?D.z+c.sd*.12:D.x+c.sd*.12,den=c.ns?d[2]:d[0];if(Math.abs(den)<1e-4)return null;const u=(f-(c.ns?e[2]:e[0]))/den;if(u<=0||u>6)return null;return[(c.ns?e[0]+d[0]*u-D.x:e[2]+d[2]*u-D.z),e[1]+d[1]*u-D.y]}
-function bdKey(H,c){const B=H.bd;const dg=/^(Digit|Numpad)([1-7])$/.exec(c);if(B.allies&&B.allies.length&&!B.down){if(dg){bdOrder(H,BRD.ord.keys[+dg[2]-1]);return}if(c==='Tab'){B.sel=(B.sel+1)%3;bdSnd('order');bdSay(B,'Orders go to: '+(B.sel===2?'both teams':BRD.ord.teams[B.sel].toLowerCase()));return}if(c==='KeyG'){bdGo(H);return}}if(c==='KeyY'){if(!B.down){B.hol=!B.hol;B.trig=false;bdSnd(B.hol?'swapOut':'swapIn',.6);bdSay(B,B.hol?'Weapon holstered':'Weapon drawn')}return}if(c==='KeyT'){bdTorch(H);return}if(c==='KeyZ'||c==='KeyB'){bdDroneKey(H,c);return}if(c==='KeyR')bdSwap(H);else if(c==='KeyH')bdMed(H);else if(c==='KeyF'||c==='Enter'){const s=lrNear();if(s&&!B.down)lrUseS(s)}else if(c==='Escape'&&H.site.def.bdEsc)H.site.def.bdEsc(H)}
+function bdKey(H,c){const B=H.bd;const dg=/^(Digit|Numpad)([1-7])$/.exec(c);if(B.allies&&B.allies.length&&!B.down){if(dg){bdOrder(H,BRD.ord.keys[+dg[2]-1]);return}if(c==='Tab'){B.sel=(B.sel+1)%3;bdSnd('order');bdSay(B,'Orders go to: '+(B.sel===2?'both teams':BRD.ord.teams[B.sel].toLowerCase()));return}if(c==='KeyG'){bdGo(H);return}}if(c==='KeyY'){if(!B.down){B.hol=!B.hol;B.trig=false;bdSnd(B.hol?'swapOut':'swapIn',.6);bdSay(B,B.hol?'Weapon holstered':'Weapon drawn')}return}if(c==='KeyJ'){bdSword(H);return}if(c==='KeyT'){bdTorch(H);return}if(c==='KeyZ'||c==='KeyB'){bdDroneKey(H,c);return}if(c==='KeyR')bdSwap(H);else if(c==='KeyH')bdMed(H);else if(c==='KeyF'||c==='Enter'){const s=lrNear();if(s&&!B.down)lrUseS(s)}else if(c==='Escape'&&H.site.def.bdEsc)H.site.def.bdEsc(H)}
 addEventListener('mouseup',ev=>{const H=LR;if(H&&H.bd&&ev.button===0)H.bd.trig=false;if(H&&H.bd&&ev.button===1)H.keys.MouseMid=false},true);
-addEventListener('blur',()=>{if(LR&&LR.bd)LR.bd.trig=false});
+addEventListener('blur',()=>{if(LR&&LR.bd)LR.bd.trig=false});addEventListener('contextmenu',ev=>{if(LR&&LR.bd)ev.preventDefault()},true);
 // ---- the view model: the carbine and your arms, drawn last over the room; the beams
 // (user, 5 Dec 2026: "arm and gun too boxy, make them look sleeker") every part of the carbine is a side profile pushed out
 // to a width with its edges bevelled, so nothing reads as a plain box; the arms are tapered round sleeves with a plate and a
@@ -281,6 +309,36 @@ function bdGunMesh(k){const key='bd_gun2_'+k;if(MESH[key])return MESH[key];const
     g.set(0,.053,.49).box(.014,.004,.2,[.04,.04,.05]);for(const sd of[-1,1]){g.set(sd*.0345,.02,.13).box(.002,.005,.3,A,.8);g.set(sd*.0345,-.012,.02).box(.002,.004,.12,C,.6)}
     g.set(0,.079,.1).box(.022,.01,.34,D);bdExt(g,[[-.02,.084],[.09,.084],[.075,.118],[-.005,.118]],.03,.008,D);g.set(0,.101,.088).box(.016,.016,.002,C,.9);g.set(0,.101,-.018).box(.018,.018,.002,[.1,.3,.35],.4);g.set(0,.092,.255).box(.006,.018,.012,D);
     g.set(0,.02,-.06).box(.07,.02,.05,[.05,.05,.06])}
+  else if(k==='gun_pistol'||k==='gun_pistolS'){
+    // a compact pistol: a raked slide over a dark rail, a swept grip, a short emitter; the silenced one carries a suppressor
+    bdExt(g,[[-.1,-.03],[.15,-.03],[.19,-.005],[.19,.04],[.14,.062],[-.07,.062],[-.1,.04]],.046,.012,M);bdExt(g,[[.02,-.03],[.15,-.03],[.14,-.056],[.03,-.056]],.036,.008,D);
+    bdExt(g,[[-.09,-.03],[-.02,-.03],[-.045,-.165],[-.115,-.155]],.04,.012,D);bdExt(g,[[-.02,-.035],[.05,-.035],[.045,-.05],[-.01,-.078]],.012,.003,M2);
+    g.set(0,.018,.2,rx).cyl(.012,.013,.03,8,D);g.set(0,.064,.03).box(.012,.004,.16,[.04,.04,.05]);for(const sd of[-1,1])g.set(sd*.0235,.02,.05).box(.002,.004,.2,k==='gun_pistolS'?C:A,.8);g.set(0,.07,-.06).box(.012,.012,.02,D);g.set(0,.068,.15).box(.006,.01,.012,D);
+    if(k==='gun_pistolS'){g.set(0,.018,.29,rx).cyl(.023,.023,.16,8,[.07,.07,.08]);for(const z of[.23,.29,.35])g.set(0,.018,z,rx).cyl(.0245,.0245,.008,8,[.16,.17,.2]);g.set(0,.018,.372,rx).cyl(.012,.012,.004,8,[.3,.5,.6],.5)}else g.set(0,.018,.217,rx).cyl(.009,.009,.004,8,A,.9)}
+  else if(k==='vent_pistol'){g.set(0,.067,.03).box(.008,.003,.15,[1,1,1],1);g.set(0,.018,.22,rx).cyl(.008,.008,.004,8,[1,1,1],1)}
+  else if(k==='gun_rifle'){
+    // the rifle: a long receiver and a slim shroud to a long barrel, a scope on a rail, a fixed stock with a cheek piece
+    bdExt(g,[[-.13,-.045],[.34,-.05],[.42,-.02],[.42,.04],[.34,.074],[-.03,.074],[-.13,.045]],.062,.014,M);
+    bdExt(g,[[-.12,.05],[-.12,-.04],[-.3,-.085],[-.46,-.1],[-.47,.045],[-.3,.06]],.05,.012,D);bdExt(g,[[-.4,.045],[-.2,.06],[-.2,.085],[-.38,.08]],.04,.01,M2);bdExt(g,[[-.45,-.105],[-.485,-.105],[-.49,.05],[-.46,.05]],.058,.012,M2);
+    bdExt(g,[[-.075,-.04],[-.01,-.04],[-.045,-.175],[-.105,-.165]],.042,.012,D);bdExt(g,[[-.01,-.045],[.075,-.045],[.07,-.06],[.0,-.085]],.014,.003,M2);bdExt(g,[[.22,-.045],[.34,-.045],[.33,-.09],[.23,-.09]],.056,.012,M2);
+    bdExt(g,[[.42,-.025],[.82,-.012],[.88,.005],[.88,.03],[.82,.045],[.42,.05]],.04,.012,M2);for(const sd of[-1,1])for(let i=0;i<7;i++)g.set(sd*.0195,.014,.47+i*.052,cvRx(-.5)).box(.004,.04,.012,[.03,.03,.04]);
+    g.set(0,.016,1.0,rx).cyl(.009,.011,.26,8,D);g.set(0,.016,1.13,rx).cyl(.016,.016,.05,8,D);g.set(0,.016,1.157,rx).cyl(.009,.009,.005,8,A,.9);
+    g.set(0,.079,.14).box(.02,.01,.4,D);for(const z of[.04,.24])g.set(0,.098,z).box(.02,.03,.03,D);g.set(0,.13,.14,rx).cyl(.027,.027,.28,10,D);g.set(0,.13,.3,rx).cyl(.034,.027,.05,10,D);g.set(0,.13,-.02,rx).cyl(.027,.031,.04,10,D);g.set(0,.13,.327,rx).cyl(.028,.028,.004,10,[.3,.8,1],.7);g.set(0,.162,.14).box(.014,.012,.03,M2);
+    for(const sd of[-1,1]){g.set(sd*.032,.02,.14).box(.002,.005,.32,A,.8);g.set(sd*.032,-.012,.02).box(.002,.004,.12,C,.6)}g.set(0,-.03,.6).box(.012,.03,.05,D)}
+  else if(k==='vent_rifle'){for(const sd of[-1,1])for(let i=0;i<7;i++)g.set(sd*.022,.014,.47+i*.052,cvRx(-.5)).box(.003,.035,.009,[1,1,1],1);g.set(0,.016,1.162,rx).cyl(.008,.008,.004,8,[1,1,1],1)}
+  else if(k==='gun_shotgun'){
+    // the shotgun: a deep receiver, a broad emitter block with three lenses, a pump fore-end, a short thick stock
+    bdExt(g,[[-.12,-.05],[.3,-.056],[.34,-.03],[.34,.05],[.3,.082],[-.04,.082],[-.12,.05]],.08,.016,M);
+    bdExt(g,[[-.11,.052],[-.11,-.045],[-.24,-.08],[-.36,-.1],[-.38,.02],[-.24,.055]],.06,.014,D);bdExt(g,[[-.35,-.105],[-.39,-.105],[-.4,.03],[-.36,.03]],.07,.012,M2);
+    bdExt(g,[[-.075,-.045],[-.01,-.045],[-.045,-.18],[-.105,-.17]],.044,.012,D);bdExt(g,[[-.01,-.05],[.075,-.05],[.07,-.065],[.0,-.09]],.014,.003,M2);
+    bdExt(g,[[.34,-.04],[.62,-.04],[.67,-.018],[.67,.045],[.62,.064],[.34,.064]],.11,.02,M2);bdExt(g,[[.38,-.045],[.57,-.045],[.55,-.092],[.4,-.092]],.074,.014,D);for(let i=0;i<4;i++)g.set(0,-.07,.42+i*.04).box(.078,.03,.008,[.03,.03,.04]);
+    for(const x of[-.034,0,.034]){g.set(x,.012,.675,rx).cyl(.015,.015,.02,8,D);g.set(x,.012,.687,rx).cyl(.011,.011,.004,8,A,.9)}for(const sd of[-1,1]){for(let i=0;i<4;i++)g.set(sd*.0555,.012,.4+i*.06,cvRx(-.5)).box(.004,.05,.016,[.03,.03,.04]);g.set(sd*.041,.03,.1).box(.002,.006,.34,A,.8)}
+    g.set(0,.088,.1).box(.03,.01,.3,D);g.set(0,.1,.2).box(.008,.02,.014,D);g.set(0,.098,-.02).box(.02,.018,.012,D)}
+  else if(k==='vent_shotgun'){for(const x of[-.034,0,.034])g.set(x,.012,.692,rx).cyl(.01,.01,.004,8,[1,1,1],1);for(const sd of[-1,1])for(let i=0;i<4;i++)g.set(sd*.058,.012,.4+i*.06,cvRx(-.5)).box(.003,.045,.012,[1,1,1],1)}
+  else if(k==='sword'){
+    // the sword: a wrapped grip and a short guard, a single-edged blade with a lit cutting edge
+    g.set(0,0,-.07,rx).cyl(.017,.019,.15,8,D);g.set(0,0,-.15,rx).cyl(.024,.017,.02,8,M2);for(const z of[-.12,-.085,-.05,-.015])g.set(0,0,z,rx).cyl(.0195,.0195,.008,8,[.2,.21,.24]);g.T=null;bdExt(g,[[.0,-.05],[.03,-.05],[.03,.04],[.0,.04]],.03,.008,M2);
+    bdExt(g,[[.03,-.026],[.66,-.022],[.78,.018],[.6,.026],[.03,.03]],.012,.004,[.74,.77,.82]);g.set(0,-.025,.345).box(.005,.004,.62,C,.9);g.set(0,.012,.3).box(.014,.006,.4,[.2,.21,.24])}
   else if(k==='vent'){for(const sd of[-1,1])for(let i=0;i<5;i++)g.set(sd*.027,.012,.41+i*.042,cvRx(-.5)).box(.003,.04,.009,[1,1,1],1);g.set(0,.056,.49).box(.01,.003,.19,[1,1,1],1);g.set(0,.016,.77,rx).cyl(.01,.01,.004,8,[1,1,1],1)}
   else if(k==='cell'){g.set(0,0,0).cyl(.027,.03,.12,10,[.16,.18,.22]);g.set(0,-.004,.0).cyl(.031,.031,.07,10,[1,1,1],1,false);g.set(0,.045,0).cyl(.032,.032,.012,10,[.16,.18,.22]);g.set(0,-.045,0).cyl(.032,.032,.012,10,[.16,.18,.22]);g.set(0,.064,0).cyl(.034,.03,.014,10,A)}
   else if(k==='arm'){const S1=[.72,.74,.78],S2=[.3,.32,.36];
@@ -307,19 +365,25 @@ function bdView(H,rel,t){const B=H.bd;if(!B)return;const cube=htUnit('cube');
   if(B.hide)return;
   // the carbine and arms, in the eye's own frame, over everything
   G.clear(G.DEPTH_BUFFER_BIT);G.uniform3f(PM.u.uSun,.5,.48,.45);G.uniform3f(PM.u.uAmb,.55,.55,.57);
-  const sw=B.swap>0?1-B.swap/BRD.swapT:-1,dip=sw>=0?Math.sin(Math.PI*clamp(sw*1.15,0,1))*.16:0,md=B.medT>0?Math.sin(Math.PI*(1-B.medT/BRD.medT))*.3:0,bob=Math.sin(H.bob||0)*.006,tilt=sw>=0?Math.sin(Math.PI*clamp(sw*1.15,0,1))*.5:0;
+  const sw=B.swap>0?1-B.swap/(B.swapT0||BRD.swapT):-1,dip=sw>=0?Math.sin(Math.PI*clamp(sw*1.15,0,1))*.16:0,md=B.medT>0?Math.sin(Math.PI*(1-B.medT/BRD.medT))*.3:0,bob=Math.sin(H.bob||0)*.006,tilt=sw>=0?Math.sin(Math.PI*clamp(sw*1.15,0,1))*.5:0;
   const at=(x,y,z,q,sx,sy,sz)=>{qRot(cam.q,x,y,z,_bgv);mModel(MM,_bgv.x,_bgv.y,_bgv.z,q||cam.q,sx||1,sy||sx||1,sz||sx||1)};
   // in the eye's frame +z is ahead, +x to the left, +y up
   _bgq2.x=cam.q.x;_bgq2.y=cam.q.y;_bgq2.z=cam.q.z;_bgq2.w=cam.q.w;if(tilt)qMul(_bgq2,qAxis(0,0,1,-tilt,_bgq),_bgq2);if(B.kick)qMul(_bgq2,qAxis(1,0,0,-B.kick*.05,_bgq),_bgq2);
   if(B.holA>=.98)return;
-  const VS=.7,gx=-.19+B.holA*.1,gy=-.2-dip-md+bob-B.holA*.6,gz=.5-B.kick*.03-B.holA*.12;if(B.holA>0)qMul(_bgq2,qAxis(1,0,0,B.holA*.9,_bgq),_bgq2);at(gx,gy,gz,_bgq2,VS);drawMesh(bdGunMesh('gun'),MM);
-  at(gx-.015,gy-.07,gz-.09,_bgq2,VS);drawMesh(bdGunMesh('arm'),MM,BD_ARM);qMul(_bgq2,qAxis(0,1,0,-.55,_bgq),_bgq);at(gx+.09,gy-.065,gz+.11,_bgq,VS);drawMesh(bdGunMesh('arm'),MM,BD_ARM);
+  const VS=.7,gx=-.19+B.holA*.1,gy=-.2-dip-md+bob-B.holA*.6,gz=.5-B.kick*.03-B.holA*.12;if(B.holA>0)qMul(_bgq2,qAxis(1,0,0,B.holA*.9,_bgq),_bgq2);bdViewGun(H,B,t,at,gx,gy,gz,VS,sw);
   if(B.cook>=0){qMul(_bgq2,qAxis(0,0,1,-.25,_bgq),_bgq);at(.13,-.15+bob,.4,_bgq,1.45);drawMesh(bdGrenMesh(B.gsel),MM,ONE3)}
   if(B.lineup){BRD.gren.order.forEach((k,i)=>{qMul(cam.q,qAxis(0,1,0,t*.8+i,_bgq),_bgq);at(.3-i*.2,.02,.62,_bgq,1.9);drawMesh(bdGrenMesh(k),MM,ONE3)})}
-  // the cell: seated and humming; in a swap the spent one drops out dim and a fresh one comes up
-  {let cy=-.13,cz=.26,glow=.55+.25*Math.sin(t*9),dim=1;if(sw>=0){if(sw<.4){cy-=sw/.4*.5;dim=.15;glow=.1}else{cy-=(1-(sw-.4)/.6)*.3;glow=1}}qRot(_bgq2,0,cy*VS,cz*VS,_bgv);const ox=_bgv.x,oy=_bgv.y,oz=_bgv.z;qRot(cam.q,gx,gy,gz,_bgv);mModel(MM,_bgv.x+ox,_bgv.y+oy,_bgv.z+oz,_bgq2,VS,VS,VS);_bgc[0]=.4*dim+.6*glow*.3;_bgc[1]=.9*glow;_bgc[2]=glow;drawMesh(bdGunMesh('cell'),MM,_bgc)}
-  // heat on the vents (light)
-  const h=B.heat/BRD.heatMax;if(h>.03){G.enable(G.BLEND);G.blendFunc(G.ONE,G.ONE);G.depthMask(false);at(gx,gy,gz,_bgq2,VS);_bgc[0]=1;_bgc[1]=.5-.3*h;_bgc[2]=.1;drawMesh(bdGunMesh('vent'),MM,_bgc,ZERO3,h*(B.lock>0?.7+.3*Math.sin(t*14):1));G.disable(G.BLEND);G.depthMask(true)}}
+}
+// every weapon in the hand: the gun (two for the dual pistols; the silenced pistol and the sword), the arms, the cell (seated and
+// humming; in a swap the spent one drops out dim and a fresh one comes up) and, as light, the heat on its vents
+const BD_VW={carbine:{m:'gun',v:'vent',cell:[-.13,.26,1],two:1},rifle:{m:'gun_rifle',v:'vent_rifle',cell:[-.13,.3,1],two:1,fwd:.08},shotgun:{m:'gun_shotgun',v:'vent_shotgun',cell:[-.14,.2,1.15],two:1},pistols:{m:'gun_pistol',v:'vent_pistol',cell:[-.2,-.065,.55],dual:1},psword:{m:'gun_pistolS',v:'vent_pistol',cell:[-.2,-.065,.55],sword:1}};
+function bdViewGun(H,B,t,at,gx,gy,gz,VS,sw){const V=BD_VW[B.wpn]||BD_VW.carbine,h=B.heat/BRD.heatMax,guns=V.dual?[[gx+.03,B.side>0?1:0],[-gx-.03,B.side<0?1:0]]:[[gx,1]],kz=B.kick*.03;if(V.dual||V.sword){gy+=.045;gz-=.04}
+  for(const[x,kk]of guns){const z=gz+(kk?0:kz);at(x,gy,z,_bgq2,VS);drawMesh(bdGunMesh(V.m),MM);at(x-.015,gy-.07,z-.09,_bgq2,VS);drawMesh(bdGunMesh('arm'),MM,BD_ARM);
+    {let cy=V.cell[0],cz=V.cell[1],glow=.55+.25*Math.sin(t*9),dim=1;if(sw>=0){if(sw<.4){cy-=sw/.4*.5;dim=.15;glow=.1}else{cy-=(1-(sw-.4)/.6)*.3;glow=1}}qRot(_bgq2,0,cy*VS,cz*VS,_bgv);const ox=_bgv.x,oy=_bgv.y,oz=_bgv.z;qRot(cam.q,x,gy,z,_bgv);mModel(MM,_bgv.x+ox,_bgv.y+oy,_bgv.z+oz,_bgq2,VS*V.cell[2],VS*V.cell[2],VS*V.cell[2]);_bgc[0]=.4*dim+.6*glow*.3;_bgc[1]=.9*glow;_bgc[2]=glow;drawMesh(bdGunMesh('cell'),MM,_bgc)}}
+  if(V.two){qMul(_bgq2,qAxis(0,1,0,-.55,_bgq),_bgq);at(gx+.09,gy-.065,gz+.11+(V.fwd||0),_bgq,VS);drawMesh(bdGunMesh('arm'),MM,BD_ARM)}
+  if(V.sword){const u=clamp((t-B.swing)/.32,0,1),k=u<1?Math.sin(Math.PI*u):0,sq={x:0,y:0,z:0,w:1};at(-gx+.03-k*.16,gy-.05+k*.1,gz-.06+k*.12,_bgq2,VS);drawMesh(bdGunMesh('arm'),MM,BD_ARM);
+    qMul(_bgq2,qAxis(0,0,1,-.25-k*1.1,_bgq),sq);qMul(sq,qAxis(1,0,0,-1.15+k*1.25,_bgq),sq);at(-gx+.03-k*.16,gy-.03+k*.1,gz-.02+k*.12,sq,VS);drawMesh(bdGunMesh('sword'),MM)}
+  if(h>.03){G.enable(G.BLEND);G.blendFunc(G.ONE,G.ONE);G.depthMask(false);for(const[x,kk]of guns){at(x,gy,gz+(kk?0:kz),_bgq2,VS);_bgc[0]=1;_bgc[1]=.5-.3*h;_bgc[2]=.1;drawMesh(bdGunMesh(V.v),MM,_bgc,ZERO3,h*(B.lock>0?.7+.3*Math.sin(t*14):1))}G.disable(G.BLEND);G.depthMask(true)}}
 // ---- the HUD: sight, hit marker, armour and health, heat and cells, medkits
 function bdHud(H,c,SF,near){const B=H.bd;if(!B||B.hide)return;const t=W.t,cx=VW/2,cy=VH/2;
   if(t-B.hurt<BRD.hurtT){const k=1-(t-B.hurt)/BRD.hurtT,g=c.createRadialGradient(cx,cy,VH*.3,cx,cy,VH*.75);g.addColorStop(0,'rgba(255,40,30,0)');g.addColorStop(1,`rgba(255,40,30,${.5*k})`);c.fillStyle=g;c.fillRect(0,0,VW,VH)}
@@ -357,10 +421,12 @@ function bdHud(H,c,SF,near){const B=H.bd;if(!B||B.hide)return;const t=W.t,cx=VW/
     c.font=`600 11px ${SF}`;c.fillStyle='rgba(236,228,207,.95)';c.fillText(D.offT?`OFFLINE ${Math.ceil(D.offT-t)} s`:D.mode.toUpperCase()+(D.free?'':' · HOLDING FIRE'),x+88,y+20);
     c.font=`500 10px ${SF}`;c.fillStyle='rgba(207,214,228,.8)';c.fillText('marks what it sees · fires on alerted guards',x-10,y+34);c.fillText(`Z scout / recall · B fire ${D.free?'on':'off'} · storage 0/${K.store}`,x-10,y+47)}
   const hx=VW-262,tC=B.lock>0?'#ff5d4f':h>.7?'#f0b24a':'#ffd27a';ic('heat',hx-16,VH-69,tC);bar(hx,VH-74,196,h,tC,B.lock>0?B.lock.toFixed(1)+' s':B.swap>0?'swap':Math.round(h*100)+'%');
-  ic('cell',hx-16,VH-39,'#7fe9ff');for(let i=0;i<Math.max(B.cells,BRD.cells);i++){c.fillStyle=i<B.cells?'#7fe9ff':'rgba(255,255,255,.14)';c.fillRect(hx+i*16,VH-46,11,12)}c.fillStyle='rgba(207,214,228,.7)';c.font=`600 10px ${SF}`;c.textAlign='left';c.fillText('R',hx+Math.max(B.cells,BRD.cells)*16+6,VH-36);
-  if(B.lock>0){c.fillStyle='#ff5d4f';c.font=`700 11px ${SF}`;c.textAlign='right';c.fillText('OVERHEAT',hx+196,VH-80)}
+  ic('cell',hx-16,VH-39,'#7fe9ff');{const W1=bdW(B),nc=Math.max(B.cells,W1.cells);for(let i=0;i<nc;i++){c.fillStyle=i<B.cells?'#7fe9ff':'rgba(255,255,255,.14)';c.fillRect(hx+i*16,VH-46,11,12)}c.fillStyle='rgba(207,214,228,.7)';c.font=`600 10px ${SF}`;c.textAlign='left';c.fillText('R',hx+nc*16+6,VH-36);
+    // the weapon in hand, and its upgrade levels
+    c.font=`700 11px ${SF}`;c.fillStyle='rgba(236,228,207,.9)';c.fillText(W1.name.toUpperCase()+(W1.silent?' · SILENCED':''),hx,VH-84);const u=B.upg||{},L=['dmg','rof','heat','cell','cool'].filter(k=>u[k]>0).map(k=>BRD.upg[k].name.toLowerCase()+' '+'I'.repeat(Math.min(3,u[k]))).join(' · ');if(L){c.font=`500 10px ${SF}`;c.fillStyle='rgba(159,232,192,.85)';c.fillText(L,hx,VH-96)}}
+  if(B.lock>0){c.fillStyle='#ff5d4f';c.font=`700 11px ${SF}`;c.textAlign='right';c.fillText('OVERHEAT',hx+196,VH-84)}
   c.textAlign='center';if(B.msg&&t-B.msgT<2.5){c.fillStyle='#ffb07a';c.font=`700 14px ${SF}`;c.fillText(B.msg,cx,cy+70)}
-  c.font=`500 12px ${SF}`;c.fillStyle='rgba(207,214,228,.85)';c.fillText(near&&!near.shut?`F — ${near.name.toLowerCase()}: ${near.sub}`:'W A S D · Shift sprint · C crouch · Q / E peek · hold the mouse to fire · R swap cell · H medkit · V grenade · Z / B drone · Y holster · F use'+(H.gates?' · T torch':'')+(H.site.def.bdEsc?' · Esc leave':''),cx,VH-14);
+  c.font=`500 12px ${SF}`;c.fillStyle='rgba(207,214,228,.85)';c.fillText(near&&!near.shut?`F — ${near.name.toLowerCase()}: ${near.sub}`:'W A S D · Shift sprint · C crouch · Q / E peek · hold the mouse to fire · R swap cell · H medkit · V grenade · Z / B drone · Y holster · F use'+(B.wpn==='psword'?' · right mouse (or J): sword':'')+(H.gates?' · T torch':'')+(H.site.def.bdEsc?' · Esc leave':''),cx,VH-14);
   // what the drone has marked: health, armour, and whether they know you are there
   {const o={};for(const f of B.foes){if(f.dead||!(t-(f.mark||-9)<BRD.drone.markT))continue;const K=f.k==='robot'?BRD.r:BRD.g;lrProj(H,f.x,f.y+(f.crouch?1.2:K.h)+.25,f.z,o);if(o.behind)continue;const w=46,x=o.x-w/2,y=o.y-14;c.fillStyle='rgba(8,10,16,.75)';c.fillRect(x-1,y-1,w+2,9);c.fillStyle='#7fe3a0';c.fillRect(x,y,w*clamp(f.hp/K.hp,0,1),3);c.fillStyle='#6fb7ff';c.fillRect(x,y+4,w*clamp(f.armor/K.armor,0,1),3);
       c.font=`700 10px ${SF}`;c.textAlign='center';const st=f.off?'OFF':f.seen?'ALERT':'UNAWARE';c.fillStyle=f.off?'#9aa3b5':f.seen?'#ff6a5a':'#d8d2bd';c.fillText((f.k==='robot'?'ROBOT · ':'')+st,o.x,y-4)}}
@@ -373,13 +439,14 @@ function bdDrillPlan(H){const S0=iwStyle('player',0,pkeyOf(S.player)),P=iwPlan(S
   crate(-3,-8,3,1.2,1.1);crate(4,-12,1.2,3,1.1);crate(-5,-17,1.3,1.3,2.4);crate(2.5,-20,3.4,1.2,1.1);crate(7,-6,1.3,1.3,2.4);crate(-8,-13,1.2,2.6,1.1);
   P.extra=(g,gl,glow,fires,K)=>{const{bx,v}=K,C=[[.42,.33,.2],[.24,.33,.3],[.36,.36,.38],[.2,.27,.4]];P.cv.forEach(([x,z,w,d,h],i)=>{if(typeof IW_ART==='object'&&IW_ART.on&&IW_ART.crate){IW_ART.crate({f:(a,b,c)=>g.set(a,b,c)},x,0,z,w,h,d,v(C[i%4],.08),i%3===2?i+1:i);g.T=null;if(h<1.5)bx(x,h+.045,z,w*.5,.012,d*.5,[.95,.72,.1],.3);return}bx(x,h/2,z,w,h,d,v(C[i%4],.08));bx(x,h-.03,z,w+.06,.06,d+.06,[.1,.1,.12]);bx(x,.05,z,w+.06,.08,d+.06,[.1,.1,.12]);if(h<1.5)bx(x,h+.02,z,w*.6,.02,d*.6,[.95,.72,.1],.3)});
     for(let z=-4;z>-28;z-=4)bx(0,.012,z,.12,.02,1.4,S0.lightC,.6);bx(0,2.6,-29.9,6,1.2,.06,[.05,.06,.08]);bx(0,2.6,-29.86,5.6,.9,.02,[.5,.2,.15],.5)};
-  P.stn('exit',0,-1.4,0,0,0,'Way out','end the drill',{leave:1,ly:2.6});P.sign(0,3.4,-29.6,'Range',{t2:'a basic guard: light armour, slow to react',far:40,big:1});
+  P.stn('exit',0,-1.4,0,0,0,'Way out','end the drill',{leave:1,ly:2.6});P.prop('lockers',7.2,-1.2,0,Math.PI,{});P.stn('rack',7.2,-2.5,0,7.2,-1.2,'Weapon rack','take the next weapon',{rack:1,ly:2.5});P.prop('workbench',-7,-1.2,0,Math.PI,{tools:1});P.stn('bench',-7,-2.5,0,-7,-1.2,'Armourer\'s bench','drill only: try this weapon at the next upgrade level',{bench:1,ly:2.2});P.sign(0,3.4,-29.6,'Range',{t2:'a basic guard: light armour, slow to react',far:40,big:1});
   if(typeof IW_ART==='object'&&IW_ART.sheet){const K=[['console',0],['table',0],['longtable',Math.PI/2],['crates',0],['lockers',0],['workbench',0],['machine',0],['cabinet',0],['bed',0],['desk',0],['servers',0],['genset',0]];K.forEach((q,i)=>{const row=i<6?0:1,x=-8.2+(i%6)*3.3;P.prop(q[0],x,row?-27.4:-23.6,0,q[1],q[0]==='table'?{n:3,mug:1}:q[0]==='longtable'?{len:2.6}:{})})}P.spawn=[0,-3,Math.PI,0];return P}
 const BD_DRILL=iwSite({combat:1,names:{drill:'Boarding drill'},
   alive:H=>!!(S.player&&S.player.docked==='station'&&S.player.sector===H.sid),key:H=>'drill',plan:bdDrillPlan,role:H=>'owner',
   title:H=>'Boarding drill',status:H=>'',
-  use:(H,s)=>{if(s.leave){lrLeave();return true}return false},
-  onKey:bdKey,onMouse:(H,b,dn)=>{if(b===0&&H.bd)H.bd.trig=true;if(b===1)H.keys.MouseMid=true},
+  use:(H,s)=>{if(s.leave){lrLeave();return true}const B=H.bd;if(s.rack&&B){const O=BRD.wpnOrder,F=bdFoot();F.wpn=O[(O.indexOf(B.wpn)+1)%O.length];B.wpn=F.wpn;B.upg=F.upg[F.wpn]||{};B.cells=bdW(B).cells;B.heat=0;B.lock=0;B.swap=0;bdSnd('swapIn');bdSay(B,bdW(B).name);return true}
+    if(s.bench&&B){const l=((B.benchL||0)+1)%(BRD.upg.max+1);B.benchL=l;B.upg={dmg:l,rof:l,heat:l,cell:l,cool:l};B.cells=bdW(B).cells;bdSnd('order');bdSay(B,l?'Every upgrade at level '+l+' (drill only)':'Upgrades off');return true}return false},
+  onKey:bdKey,onMouse:(H,b,dn)=>{if(b===0&&H.bd)H.bd.trig=true;if(b===1)H.keys.MouseMid=true;if(b===2&&H.bd)bdSword(H)},
   tick:H=>{if(!H.bd){H.bd=bdNew(H);bdGuard(H,-2,-25,0,{room:'drill'})}bdTick(H)},
   bdTick:(H,dt)=>{const B=H.bd;
     // the drill starts over: when you go down, or a few seconds after the guard does
@@ -568,7 +635,7 @@ function bdShipHud(H,c,SF){const t=W.t,B=H.bd,M=H.mis,al=B.allies.filter(a=>!a.d
     if(t<(B.blind||0)){c.fillStyle=`rgba(255,255,255,${clamp((B.blind-t)/1.5,0,1)*.85})`;c.fillRect(0,0,VW,VH)}}
   if(B.cut){const k=B.cut.d/B.cut.len,w=260;c.fillStyle='rgba(8,10,16,.7)';c.fillRect(VW/2-w/2-2,VH/2+38,w+4,14);c.fillStyle='#ffb07a';c.fillRect(VW/2-w/2,VH/2+40,w*k,10);c.fillStyle='#ece4cf';c.font=`600 11px ${SF}`;c.fillText(B.cut.on?'CUTTING':'TORCH LIT · hold fire and trace the marked line',VW/2,VH/2+34)}}
 const BD_SHIP=iwSite({combat:1,alive:H=>!!H.mis&&H.mis.alive(H),key:H=>'ship',plan:bdShipPlan,role:H=>'owner',
-  title:H=>`${H.mis.name} · ${H.mis.ex?'boarding exercise':'boarding'}`,status:H=>'',use:bdShipUse,onKey:bdKey,onMouse:(H,b,dn)=>{if(b===0&&H.bd)H.bd.trig=true;if(b===1)H.keys.MouseMid=true},
+  title:H=>`${H.mis.name} · ${H.mis.ex?'boarding exercise':'boarding'}`,status:H=>'',use:bdShipUse,onKey:bdKey,onMouse:(H,b,dn)=>{if(b===0&&H.bd)H.bd.trig=true;if(b===1)H.keys.MouseMid=true;if(b===2&&H.bd)bdSword(H)},
   panelHtml:(H,k)=>k==='hack'?bdHackHtml(H):k==='prize'?bdPrizeHtml(H):'',panelAct:(H,a,arg)=>{if(a==='hk')bdHackKey(H,+arg);else if(a==='pz'){if(arg==='keep'&&!bdKeepOK(H.bd.A).ok)return;bdEnd(H,'win',arg==='keep')}},panelKey:(H,n)=>{if(H.panel==='hack')bdHackKey(H,n)},
   tick:H=>{if(!H.bd){const M=H.mis,B=H.bd=bdNew(H);B.A=M.A;B.G=B.G0=M.G;B.clear={};B.trail=[];B.allies=[];H.gates={g0:{},g1:{},g2:{}};
       for(const q of H.Pl.foes){if(q.k==='robot'){const R0=BRD.r;B.foes.push({x:q.x,z:q.z,y:0,yaw:q.yaw,hp:R0.hp,armor:R0.armor,r:R0.r,h:R0.h,dead:false,seen:false,alertT:1e9,nextShot:0,burst:0,k:'robot',room:q.room})}else{const f=bdGuard(H,q.x,q.z,q.yaw,{room:q.room});f.key=q.key;if(q.role)f.n.role=q.role}}
@@ -585,8 +652,8 @@ function bdExercise(){const P=S.player;if(LR||HT)return'';if(!P||P.docked!=='sta
   const R=S.stations[P.sector],fr=drFrame(R),own=['varkesh','ostrova','halcyon','pirate'][Math.floor(S.T/60)%4],mis={ex:1,owner:own,name:'Training hulk '+(FACTIONS[own]?FACTIONS[own].short:'Unbound'),tier:0,A:4,G:ASB.gar.frigate*(.4+.4),alive:H=>S.player.docked==='station'&&S.player.sector===H.sid,
     done:o=>{try{if($('dock').hidden)openDock('home')}catch(e){}flash(o.res==='win'?`Exercise over: you took the helm with ${o.A.toFixed(1)} of 4 companies left.`:o.res==='down'?'Exercise over: you went down. On a real boarding you would wake in a cell.':'Exercise ended.')}};
   return iwEnter(BD_SHIP,{dk:'station',O:fr.O,q:fr.q,sid:R.sid,x:{mis},hello:'Boarding exercise: clear the breach, get through the doors, take the helm.'})}
-{const o=homeHtml;homeHtml=function(c,P,srcs,p){let h=o.apply(this,arguments);try{if(c&&c.kind==='station'&&!LR&&P===S.player&&drOpenOK()&&!(CTX&&CTX!==NET.me))h=h.replace('<button class="btn" type="button" data-act="bddrill">Run the boarding drill</button>','<button class="btn" type="button" data-act="bddrill">Run the boarding drill</button><button class="btn" type="button" data-act="bdex">Boarding exercise: an escort</button><button class="btn" type="button" data-act="bdgren" title="The one grenade type you carry on foot">Grenades: '+BRD.gren.names[bdGrenPick()][0]+BRD.gren.names[bdGrenPick()].slice(1).toLowerCase()+' ▸</button>')}catch(e){lrErr(e)}return h}}
-{const o=dockClick;dockClick=function(act,arg){if(act==='bdgren'){bdGrenNext();try{renderDock()}catch(e){}return}if(act==='bdex'){dockErr='';let m='';try{m=bdExercise()}catch(e){lrErr(e);LR=null;m='The hulk is not rigged just now.'}if(m){dockErr=m;try{renderDock()}catch(e){}}return}return o.apply(this,arguments)}}
+{const o=homeHtml;homeHtml=function(c,P,srcs,p){let h=o.apply(this,arguments);try{if(c&&c.kind==='station'&&!LR&&P===S.player&&drOpenOK()&&!(CTX&&CTX!==NET.me))h=h.replace('<button class="btn" type="button" data-act="bddrill">Run the boarding drill</button>','<button class="btn" type="button" data-act="bddrill">Run the boarding drill</button><button class="btn" type="button" data-act="bdex">Boarding exercise: an escort</button><button class="btn" type="button" data-act="bdwpn" title="The one main weapon you carry on foot (all five are on issue for now; the locker and the vendors come next)">Weapon: '+BRD.wpn[bdFoot().wpn].name+' ▸</button><button class="btn" type="button" data-act="bdgren" title="The one grenade type you carry on foot">Grenades: '+BRD.gren.names[bdGrenPick()][0]+BRD.gren.names[bdGrenPick()].slice(1).toLowerCase()+' ▸</button>')}catch(e){lrErr(e)}return h}}
+{const o=dockClick;dockClick=function(act,arg){if(act==='bdwpn'){const O=BRD.wpnOrder,F=bdFoot();F.wpn=O[(O.indexOf(F.wpn)+1)%O.length];try{renderDock()}catch(e){}return}if(act==='bdgren'){bdGrenNext();try{renderDock()}catch(e){}return}if(act==='bdex'){dockErr='';let m='';try{m=bdExercise()}catch(e){lrErr(e);LR=null;m='The hulk is not rigged just now.'}if(m){dockErr=m;try{renderDock()}catch(e){}}return}return o.apply(this,arguments)}}
 
 // ============================================================ stage 3: the real thing, from the Assault Bay (5 Dec 2026)
 // Close on a crippled hostile ESCORT with companies aboard and press the boarding key: the choice comes up. "Send companies" is
@@ -656,7 +723,7 @@ function bdRansom(){const C=W&&W.bdCell;if(!C)return;const P=S.player,to=S.econ.
 // ---- the screen: the choice at the hull, and the cell
 {const o=drawOverlay;drawOverlay=function(){const r=o.apply(this,arguments);try{if(!S||!W||LR)return r;const c=octx;
   if(W.bdAsk&&W.bdAsk.e.tok){const A=W.bdAsk,n=S.player.troops,w=560,x=VW/2-w/2,y=128;c.save();c.fillStyle='rgba(8,10,16,.82)';c.fillRect(x,y,w,102);c.strokeStyle='rgba(255,180,120,.7)';c.strokeRect(x+.5,y+.5,w-1,101);c.textAlign='center';c.font='700 14px "JetBrains Mono",monospace';c.fillStyle='#ffd9a0';c.fillText(`BOARD ${A.e.tok.name.toUpperCase()} · ${n} COMPAN${n===1?'Y':'IES'}`,VW/2,y+22);
-    c.font='600 13px "JetBrains Mono",monospace';c.fillStyle='#ece4cf';c.fillText('[1]  Send companies: they fight it out without you',VW/2,y+44);c.fillStyle='#7fe3a0';c.fillText('[2]  Go with them: board her on foot',VW/2,y+62);c.font='500 11px "JetBrains Mono",monospace';c.fillStyle='rgba(159,232,192,.85)';c.fillText(`with you: carbine · ${BRD.gren.stack} ${BRD.gren.names[bdGrenPick()].toLowerCase()} grenades ([G] changes the type) · ${BRD.drone.name} ${BRD.drone.kind}`,VW/2,y+79);c.font='500 11px "JetBrains Mono",monospace';c.fillStyle='rgba(236,228,207,.6)';c.fillText(`Esc calls it off · ${Math.max(0,Math.ceil(BRD.askT-(W.t-A.t0)))} s`,VW/2,y+95);c.restore()}
+    c.font='600 13px "JetBrains Mono",monospace';c.fillStyle='#ece4cf';c.fillText('[1]  Send companies: they fight it out without you',VW/2,y+44);c.fillStyle='#7fe3a0';c.fillText('[2]  Go with them: board her on foot',VW/2,y+62);c.font='500 11px "JetBrains Mono",monospace';c.fillStyle='rgba(159,232,192,.85)';c.fillText(`with you: ${BRD.wpn[bdFoot().wpn].name.toLowerCase()} · ${BRD.gren.stack} ${BRD.gren.names[bdGrenPick()].toLowerCase()} grenades ([G] changes the type) · ${BRD.drone.name} ${BRD.drone.kind}`,VW/2,y+79);c.font='500 11px "JetBrains Mono",monospace';c.fillStyle='rgba(236,228,207,.6)';c.fillText(`Esc calls it off · ${Math.max(0,Math.ceil(BRD.askT-(W.t-A.t0)))} s`,VW/2,y+95);c.restore()}
   bdCellShow()}catch(e){lrErr(e)}return r}}
 // the cell is a page of its own over everything (the flight HUD's panels would show through a drawn one)
 function bdCellShow(){let el=document.getElementById('bdCell');const C=W&&W.bdCell;if(!C){if(el&&el.style.display!=='none'){el.hidden=true;el.style.display='none'}return}
@@ -667,10 +734,10 @@ function bdCellShow(){let el=document.getElementById('bdCell');const C=W&&W.bdCe
 <button class="btn pri" type="button" data-pay="1" style="margin-top:26px;font-size:15px">Pay ${fmt(pay)} cr and go free <kbd>Enter</kbd></button></div>`}}
 // ---- a save made mid-boarding keeps the fight
 function bdSnap(H){const B=H.bd,X=W.bdOn,r2=v=>Math.round(v*100)/100;return{st:{tok:X.st.tok,n:X.st.n,A:B.A,G:B.G},G0:B.G0,share:B.allies.length?B.allies[0].share:0,
-  me:{x:r2(H.x),z:r2(H.z),yaw:r2(H.yaw),pitch:r2(H.pitch),room:H.room,sh:r2(B.shield),hp:r2(B.hp),armor:r2(B.armor),heat:r2(B.heat),cells:B.cells,med:B.med,kills:B.kills},
+  me:{x:r2(H.x),z:r2(H.z),yaw:r2(H.yaw),pitch:r2(H.pitch),room:H.room,sh:r2(B.shield),hp:r2(B.hp),armor:r2(B.armor),heat:r2(B.heat),cells:B.cells,med:B.med,kills:B.kills,wpn:B.wpn},
   gates:JSON.parse(JSON.stringify(H.gates)),clear:Object.assign({},B.clear),alarm:!!B.alarm,key:!!B.key,drop:B.drop||null,robotOut:B.robotOut||0,secDone:!!H.secDone,
   waves:B.waves||0,alarmOff:!!B.alarmOff,foes:B.foes.map(f=>({room:f.room,rf:f.rf?1:0,x:r2(f.x),z:r2(f.z),yaw:r2(f.yaw),hp:r2(f.hp),armor:r2(f.armor),dead:!!f.dead,off:!!f.off,seen:!!f.seen})),allies:B.allies.map(a=>({x:r2(a.x),z:r2(a.z),hp:r2(a.hp),dead:!!a.dead}))}}
-function bdRestore(H,V){const B=H.bd,t=W.t;B.G0=V.G0;B.A=V.st.A;B.G=V.st.G;Object.assign(B,{shield:V.me.sh===undefined?BRD.shield:V.me.sh,hp:V.me.hp,armor:V.me.armor,heat:V.me.heat,cells:V.me.cells,med:V.me.med,kills:V.me.kills||0,alarm:V.alarm,key:V.key,drop:V.drop,robotOut:V.robotOut});B.clear=Object.assign({},V.clear);H.gates=JSON.parse(JSON.stringify(V.gates));H.secDone=V.secDone;
+function bdRestore(H,V){const B=H.bd,t=W.t;if(V.me.wpn&&BRD.wpn[V.me.wpn]){B.wpn=V.me.wpn;B.upg=bdFoot().upg[B.wpn]||{}}B.G0=V.G0;B.A=V.st.A;B.G=V.st.G;Object.assign(B,{shield:V.me.sh===undefined?BRD.shield:V.me.sh,hp:V.me.hp,armor:V.me.armor,heat:V.me.heat,cells:V.me.cells,med:V.me.med,kills:V.me.kills||0,alarm:V.alarm,key:V.key,drop:V.drop,robotOut:V.robotOut});B.clear=Object.assign({},V.clear);H.gates=JSON.parse(JSON.stringify(V.gates));H.secDone=V.secDone;
   H.x=V.me.x;H.z=V.me.z;H.yaw=V.me.yaw;H.pitch=V.me.pitch;if(V.me.room)H.room=V.me.room;
   B.waves=V.waves||0;B.alarmOff=!!V.alarmOff;if(B.alarm)B.waveT=t+BRD.reinf.every;V.foes.forEach((v,i)=>{let f=B.foes[i];if(!f&&v.rf){f=bdGuard(H,v.x,v.z,v.yaw,{room:v.room});f.rf=1}if(!f)return;Object.assign(f,{x:v.x,z:v.z,yaw:v.yaw,hp:v.hp,armor:v.armor,dead:v.dead,off:v.off,seen:v.seen});if(v.dead)f.deadT=t-9;if(v.seen)f.alertT=t+1;if(f.n){f.n.x=f.x;f.n.z=f.z;f.n.yaw=f.yaw}});
   V.allies.forEach((v,i)=>{const a=B.allies[i];if(!a)return;a.x=v.x;a.z=v.z;a.hp=v.hp;a.dead=v.dead;if(v.dead)a.deadT=t-9;a.n.x=a.x;a.n.z=a.z});B.trail=[[H.x,H.z]];B.trN=1;bdSay(B,'Back in the fight where you left it')}
