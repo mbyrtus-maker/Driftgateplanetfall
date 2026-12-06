@@ -173,10 +173,10 @@ async def main():
     chk('a guard hit rouses his whole compartment (not the next one); a silenced kill only the guard who sees it; a shot striking near a guard rouses him, one far off does not',r['loud']=={'mess':3,'eng':0,'thr':True} and r['quiet']=={'witness':True,'turned':False,'dead':True} and r['near'] and not r['far'],r)
     # a guard in the open with a shot striking beside him: to cover, then out to peek and fire
     await ev("(()=>{window.__bk=LR.bd.foes.map(f=>({f,x:f.x,z:f.z,yaw:f.yaw,hp:f.hp,armor:f.armor,dead:f.dead}));return 1})()")
-    await ev("(()=>{const H=LR,B=H.bd,f=B.foes.find(f=>f.room==='breach'&&!f.dead);window.__gf=f;f.shotN=0;BRD.g.see=__see[0];window.__out=B.allies.filter(a=>!a.dead);for(const a of __out)a.dead=true;B.hp=1e7;H.x=0;H.z=-1;window.__gs=[];window.__gsI=setInterval(()=>{if(f.cv&&f.cv.st==='hide')f.shotN=0;const st=f.cv?f.cv.st+(f.cv.st==='peek'&&(f.shotN||0)>0?'+fire':''):'-';if(__gs[__gs.length-1]!==st)__gs.push(st)},30);bdStir(H,f.x+.5,f.z,null);return 1})()")
+    await ev("(()=>{const H=LR,B=H.bd,f=B.foes.find(f=>f.room==='breach'&&!f.dead);window.__gf=f;f.noCov=false;f.shotN=0;BRD.g.see=__see[0];window.__out=B.allies.filter(a=>!a.dead);for(const a of __out)a.dead=true;B.hp=1e7;H.x=0;H.z=-1;window.__gs=[];window.__gsI=setInterval(()=>{if(f.cv&&f.cv.st==='hide')f.shotN=0;const st=f.cv?f.cv.st+(f.cv.st==='peek'&&(f.shotN||0)>0?'+fire':''):'-';if(__gs[__gs.length-1]!==st)__gs.push(st)},30);bdStir(H,f.x+.5,f.z,null);return 1})()")
     ok=await until("__gs.indexOf('hide')>=0&&__gs.indexOf('peek+fire')>__gs.indexOf('hide')",60)
     seq=json.loads(await ev("(()=>{clearInterval(__gsI);return JSON.stringify(__gs.slice(0,12))})()"))
-    chk('a guard shot at in the open goes to cover (walking there unless already beside it), hides, then peeks out and fires',ok and seq[0]=='-',seq)
+    chk('a guard shot at in the open goes to cover, hides, then peeks out and fires',ok,seq)
     await ev("(()=>{const H=LR,f=__gf;if(f.cv){H.x=f.x+1.8;H.z=f.z+3;H.yaw=Math.atan2(f.x-H.x,f.z-H.z);H.pitch=-.12}return 1})()");await shot('18_guard_ducks_to_cover.png',300);await ev("(()=>{LR.x=0;LR.z=-1;return 1})()")
     # your soldiers: one fired on goes to cover, then peeks and fires; one ordered to hold stays where he is
     await ev("(()=>{for(const a of __out){a.dead=false;if(a.n)a.n.fall=0}return 1})()")

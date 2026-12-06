@@ -420,11 +420,19 @@ function iwSuit(L){const key='iwp3|'+L.style+'|'+L.role+'|'+L.vi+'|'+L.C.map(v=>
 // joint angles of an activity at time t (ph: the person's own phase). s*: shoulders forward, a*: arms out, e*: elbows, h*: hips forward, k*: knees
 function iwPose(act,t,ph){const P={dy:0,lean:0,sway:0,hy:0,hp:0,sL:0,sR:0,aL:.07,aR:.07,eL:.32,eR:.32,hL:.04,hR:.04,kL:.1,kR:.1,seat:0,tw:0},S=Math.sin,u=t+ph;
   if(act==='still')return P;
-  if(act==='walk'||act==='carry'){const w=u,a=S(w);P.hL=.4*a;P.hR=-.4*a;P.kL=.12+Math.max(0,-S(w+.9))*1.05;P.kR=.12+Math.max(0,S(w+.9))*1.05;P.dy=-.03+.03*Math.abs(Math.cos(w));P.lean=.06;P.tw=.08*a;
-    if(act==='carry'){P.sL=P.sR=.75;P.eL=P.eR=1.1;P.aL=P.aR=-.08;P.lean=-.04}else{P.sL=-.36*a;P.sR=.36*a;P.eL=.5+.55*Math.max(0,-a);P.eR=.5+.55*Math.max(0,a)}return P}
+  if(act==='walk'||act==='carry'){const w=u,a=S(w);P.hL=.44*a+.04;P.hR=-.44*a+.04;P.kL=.1+Math.max(0,-S(w+.75))*1.15;P.kR=.1+Math.max(0,S(w+.75))*1.15;P.dy=-.035+.035*Math.abs(Math.cos(w));P.lean=.07;P.tw=.11*a;P.sway=.035*Math.cos(w);P.hy=-.08*a;
+    if(act==='carry'){P.sL=P.sR=.75;P.eL=P.eR=1.1;P.aL=P.aR=-.08;P.lean=-.04}else{P.sL=-.4*a;P.sR=.4*a;P.eL=.45+.6*Math.max(0,-a);P.eR=.45+.6*Math.max(0,a);P.aL=P.aR=.1}return P}
   const br=S(u*1.1)*.012;P.dy=br;P.hy=.5*S(u*.31)+.25*S(u*.83+1);P.hp=.06*S(u*.5);
   if(act==='sit'||act==='drink'){P.seat=1;P.hL=P.hR=1.5;P.kL=P.kR=1.45;P.lean=.08+.03*S(u*.4);P.sL=.5;P.sR=.5;P.eL=1.15;P.eR=1.15;P.aL=P.aR=.12;
     if(act==='drink'){const c=(u*.16)%1,k=c<.12?c/.12:c<.3?1:c<.42?1-(c-.3)/.12:0;P.sR=.5+.55*k;P.eR=1.15+1.1*k;P.hp-=.18*k;P.hy*=1-k}return P}
+  // reactions. t here is the time since the act began (iwAnim sees to that)
+  if(act==='stagger'){const d=Math.exp(-t*.9),w=S(t*7);P.lean=.3*d+.05;P.sway=.3*w*d;P.dy=-.1*d;P.aL=P.aR=.55*d+.1;P.sL=-.3*w*d;P.sR=.3*w*d;P.eL=P.eR=.7;P.hL=.35*Math.max(0,w)*d+.15;P.hR=.35*Math.max(0,-w)*d+.15;P.kL=.7*Math.max(0,w)*d+.4;P.kR=.7*Math.max(0,-w)*d+.4;P.hp=.3*d;P.hy=.3*S(t*4)*d;P.tw=.2*w*d;return P}
+  if(act==='blinded'){const w=S(t*5.5);P.lean=-.12;P.sway=.14*w;P.dy=-.08;P.sR=1.35;P.eR=2.0;P.aR=-.25;P.sL=.5+.2*w;P.eL=1.2;P.aL=.5;P.hp=.35;P.hy=-.3;P.hL=.25*Math.max(0,w)+.1;P.hR=.25*Math.max(0,-w)+.1;P.kL=.5*Math.max(0,w)+.35;P.kR=.5*Math.max(0,-w)+.35;P.tw=.15*w;return P}
+  if(act==='knockdown'||act==='getup'){const lie={dy:0,lean:-.05,sway:0,hy:.5,hp:-.2,sL:-.5,sR:-.3,aL:1.1,aR:.9,eL:.5,eR:.9,hL:.25,hR:.6,kL:.5,kR:1.2,seat:0,tw:.25,bp:-1.5,lift:.13},
+      air={dy:.12,lean:-.3,sway:.1,hy:0,hp:-.5,sL:-1.1,sR:-.9,aL:1.0,aR:1.2,eL:.4,eR:.5,hL:.9,hR:.5,kL:1.1,kR:.6,seat:0,tw:.2,bp:-.8,lift:.3},mix=(a,b,k)=>{for(const f in a)P[f]=a[f]+((b[f]||0)-a[f])*k;return P},sm=k=>k*k*(3-2*k);
+    if(act==='knockdown'){const k=clamp(t/.5,0,1);if(k<.5)return mix(Object.assign({bp:0,lift:0},P),air,sm(k*2));return mix(air,lie,sm(k*2-1))}
+    const prop={dy:-.5,lean:.45,sway:.1,hy:0,hp:.2,sL:-.7,sR:.2,aL:.5,aR:.2,eL:.3,eR:.9,hL:1.3,hR:1.0,kL:1.7,kR:1.5,seat:0,tw:0,bp:-.55,lift:.05},kn={dy:-.5,lean:.35,sway:0,hy:0,hp:.1,sL:.3,sR:.9,aL:.1,aR:.1,eL:.8,eR:.9,hL:1.35,hR:.35,kL:1.75,kR:1.9,seat:0,tw:0,bp:0,lift:0},
+      up=Object.assign({bp:0,lift:0},iwPose('idle',0,0)),k=clamp(t/1.5,0,1);if(k<.35)return mix(lie,prop,sm(k/.35));if(k<.65)return mix(prop,kn,sm((k-.35)/.3));return mix(kn,up,sm((k-.65)/.35))}
   if(act==='crouch'){P.dy=-.5;P.lean=.3;P.hL=1.35;P.kL=1.75;P.hR=.35;P.kR=1.9;P.sR=1.0;P.eR=.7;P.aR=-.1;P.sL=.9;P.eL=.9;P.aL=-.3;P.hy=0;P.hp=-.1;return P}
   if(act==='aim'){P.lean=.12;P.dy=-.05;P.sR=.95;P.eR=.62;P.aR=-.2;P.sL=1.02;P.eL=.72;P.aL=-.42;P.hy=0;P.hp=0;P.hL=.34;P.kL=.5;P.hR=-.16;P.kR=.3;return P}
   if(act==='bar'){P.lean=.3;P.sL=P.sR=.62;P.eL=P.eR=1.25;P.aL=P.aR=.22;P.hL=.12;P.kR=.12;P.hy*=.7;return P}
@@ -433,10 +441,41 @@ function iwPose(act,t,ph){const P={dy:0,lean:0,sway:0,hy:0,hp:0,sL:0,sR:0,aL:.07
   if(act==='wave'){const c=(u*.11)%1,k=c<.08?c/.08:c<.3?1:c<.38?1-(c-.3)/.08:0;P.sway=.05*S(u*.45);P.sR=.3*k;P.aR=.07+2.3*k;P.eR=.12+(.5+.5*S(u*9))*k;P.hL=.05*S(u*.45);return P}
   // idle: the weight shifts from foot to foot, the head looks round
   {const w=S(u*.37);P.sway=.07*w;P.hL=.06*Math.max(0,w);P.kL=.14*Math.max(0,w);P.hR=.06*Math.max(0,-w);P.kR=.14*Math.max(0,-w);P.hL+=.04;P.hR+=.04;P.kL+=.1;P.kR+=.1;P.sL=.05*S(u*.6);P.sR=-.05*S(u*.6);P.eL=.38;P.eR=.38;if(ph%3>2){P.sL=P.sR=-.35;P.eL=P.eR=.5;P.aL=P.aR=-.12}}return P}
+// ---- (6 Dec 2026, user: "movement of guards and allies is still really stiff") every figure's pose is eased, never snapped:
+// from one act to the next over about a quarter of a second; the stride keeps step with the ground actually covered (so feet
+// do not slide) and lengthens into a run; the body leans into its turns and its starts and stops; a figure aiming while it
+// moves keeps its upper body on its aim and steps with its legs the way it is going; any hit can add a flinch.
+// HOOKS for the game's logic (set on n.fig): act = 'stagger' | 'blinded' | 'knockdown' | 'getup' | 'ready' | 'raise' | 'aimfire' | 'lower' (as well as the old ones);
+// armed = true/false (guards and your soldiers are by default); aimP = how far up or down the target is (radians); shot = the time of a shot (taken from H.bd.fx by itself); n._mz = where the drawn muzzle is, in the place's frame (null when no weapon is drawn);
+// flinch = the time (W.t) of a hit; kdir = the way a knockdown throws the body (a yaw; default straight back).
+const IW_ANIM={blend:.1,hold:.035,stride:4.6,run:3.2,flinchT:.32},_iwPF=['dy','lean','sway','hy','hp','sL','sR','aL','aR','eL','eR','hL','hR','kL','kR','tw','bp','lift'];
+function iwAnim(n,F,o,t){const A=F.an||(F.an={P:null,t:t,act:'',t0:t,x:o.x,z:o.z,yaw:o.yaw,sp:0,wph:(n.ph||0)*2,rate:0,acc:0}),dt=t-A.t,ok=dt>0&&dt<.5,act=F.act;if(A.act!==act){A.prev=A.act;A.act=act;A.t0=t}
+  // how it is moving: speed, the way it goes, how fast it turns
+  let sp=A.sp,mvYaw=o.yaw;if(ok){const dx=o.x-A.x,dz=o.z-A.z,d=Math.hypot(dx,dz),v=d/dt,k=Math.min(1,dt*9);A.acc+=((v-A.sp)/Math.max(dt,.016)-A.acc)*Math.min(1,dt*5);A.sp+=(v-A.sp)*k;sp=A.sp;if(d>1e-4){mvYaw=Math.atan2(dx,dz);A.mv=mvYaw}else if(A.mv!==undefined)mvYaw=A.mv;
+    A.wph+=d*IW_ANIM.stride;const dy=Math.atan2(Math.sin(o.yaw-A.yaw),Math.cos(o.yaw-A.yaw));A.rate+=(dy/dt-A.rate)*Math.min(1,dt*6)}A.x=o.x;A.z=o.z;A.yaw=o.yaw;A.t=t;
+  const timed=act==='stagger'||act==='blinded'||act==='knockdown'||act==='getup',walk=act==='walk'||act==='carry',base=act==='ready'||act==='lower'?'idle':act==='raise'||act==='aimfire'?'aim':act,
+    armed=F._armed=F.armed!==undefined?!!F.armed:(F.L.role==='guard'||F.L.style==='ally'||base==='aim'||act==='crouch');let P;
+  if(timed)P=iwPose(act,t-A.t0,0);else if(walk)P=iwPose(act,A.wph,0);else P=iwPose(base,t,F.ph);
+  // an armed figure carries its weapon at the low ready (both hands, muzzle down and forward); 'lower' lets it hang to vent
+  if(armed&&!timed&&act!=='carry'&&(base==='idle'||walk||base==='still'||base==='talk')){const b=walk?.05*Math.sin(A.wph*2):0;if(act==='lower'){P.sR=-.05;P.eR=.45;P.aR=.05;P.sL=.05;P.eL=.5;P.aL=.1;P.hp=.25;P.lean+=.05}else{P.sR=.12+b;P.eR=.95;P.aR=-.22;P.sL=.5+b;P.eL=.95;P.aL=-.48}}
+  // at the aim: the arms follow the target up and down (F.aimP, radians), and each shot kicks
+  if(base==='aim'||act==='crouch'){const ap=clamp(F.aimP||0,-.7,.7);P.sR+=ap;P.sL+=ap;P.hp-=ap*.5;if(F.shot!==undefined){const u=(t-F.shot)/.13;if(u>=0&&u<1){const k=1-u;P.sR+=.1*k;P.sL+=.07*k;P.eR+=.14*k;P.lean-=.05*k;P.hp-=.05*k}}}
+  if(walk){const m=clamp(sp/1.7,.55,1.7),run=clamp((sp-IW_ANIM.run)/1.5,0,1);P.hL=(P.hL-.04)*m+.04;P.hR=(P.hR-.04)*m+.04;P.sL*=m*(1+run*.6);P.sR*=m*(1+run*.6);P.lean+=.05*(m-1)+.12*run;P.eL+=.5*run;P.eR+=.5*run;P.kL*=1+.25*run;P.kR*=1+.25*run}
+  // aiming (or crouched) on the move: the legs of a walk under the aiming body, turned the way it is going
+  else if((base==='aim')&&sp>.45){const Wk=iwPose('walk',A.wph,0),m=clamp(sp/1.7,.5,1.3);P.hL=(Wk.hL-.04)*m+.1;P.hR=(Wk.hR-.04)*m+.1;P.kL=Wk.kL+.15;P.kR=Wk.kR+.15;P.dy=Wk.dy-.05;P.tw=clamp(Math.atan2(Math.sin(mvYaw-o.yaw),Math.cos(mvYaw-o.yaw)),-1,1);if(Math.abs(P.tw)>.99){P.hL=-P.hL+.2;P.hR=-P.hR+.2;P.tw=0}}
+  // into turns, starts and stops
+  if(!timed&&!P.seat){P.sway+=clamp(-A.rate*.035*Math.min(1,sp/1.5+.3),-.14,.14);P.lean+=clamp(A.acc*.012,-.1,.14)}
+  if(P.bp===undefined){P.bp=0;P.lift=0}if(act==='knockdown'||act==='getup'){}
+  // a hit: the body jerks back and the head ducks, then recovers
+  if(F.flinch!==undefined){const u=(t-F.flinch)/IW_ANIM.flinchT;if(u>=0&&u<1){const k=Math.sin(Math.PI*Math.sqrt(u)),sg=((F.flinch*977)%2|0)?1:-1;P.lean-=.22*k;P.sway+=.16*k*sg;P.hp+=.3*k;P.tw+=.25*k*sg;P.dy-=.05*k;P.aL+=.2*k;P.aR+=.2*k}}
+  // eased, never snapped (slower just after a change of act; quick while one act runs, so a stride keeps its snap)
+  if(!A.P||!ok||P.seat!==A.P.seat){A.P=Object.assign({},P);return A.P}const tau=timed?.03:t-A.t0<.4?IW_ANIM.blend:IW_ANIM.hold,k=1-Math.exp(-dt/tau),Q=A.P;for(const f of _iwPF)Q[f]+=((P[f]||0)-(Q[f]||0))*k;Q.seat=P.seat;return Q}
+// sparks (an EMP on a robot or drone, a cut cable): call while the effect lasts, with its age in seconds
+function iwFxSparks(H,rel,x,y,z,age,n){const cube=htUnit('cube');G.enable(G.BLEND);G.blendFunc(G.ONE,G.ONE);G.depthMask(false);for(let i=0;i<(n||8);i++){const u=(age*(1.6+i*.23)+i*.37)%1,a=i*2.4+Math.floor(age*(1.6+i*.23)+i*.37)*1.9,r=.15+u*.55;rel(x+Math.cos(a)*r,y+.25*Math.sin(a*1.7)+u*.5-u*u*.9,z+Math.sin(a)*r,H.q,.035*(1-u)+.012);_iwC[0]=.6;_iwC[1]=.85;_iwC[2]=1;drawMesh(cube,MM,_iwC,ZERO3,1-u)}G.disable(G.BLEND);G.depthMask(true)}
 // where each part's joint is, and how it is turned (in the place's own frame): 11 parts
 const _iwJ=[];
 function iwJoints(o,P,sc,qy,bw){bw=(bw||1)*sc;const J=_iwJ.length?_iwJ:(()=>{for(let i=0;i<11;i++)_iwJ.push({k:'',x:0,y:0,z:0,q:{x:0,y:0,z:0,w:1}});return _iwJ})(),v={x:0,y:0,z:0},Rx=a=>qAxis(1,0,0,a,{x:0,y:0,z:0,w:1}),Rz=a=>qAxis(0,0,1,a,{x:0,y:0,z:0,w:1});
-  const qR=P.tw?qMul(qy,qAxis(0,1,0,P.tw,{x:0,y:0,z:0,w:1}),{x:0,y:0,z:0,w:1}):qy,py=o.y+(P.seat?Math.max(.52,.44*sc+.1):(.92+P.dy)*sc);let n=0;const put=(k,x,y,z,q)=>{const j=J[n++];j.k=k;j.x=x;j.y=y;j.z=z;j.q.x=q.x;j.q.y=q.y;j.q.z=q.z;j.q.w=q.w;return j};
+  let ox=o.x,oz=o.z,py=(P.seat?Math.max(.52,.44*sc+.1):(.92+P.dy)*sc);if(P.bp){qy=qMul(qy,Rx(P.bp),{x:0,y:0,z:0,w:1});qRot(qy,0,py,0,v);ox+=v.x;oz+=v.z;py=v.y+Math.abs(Math.sin(P.bp))*.12*sc}py+=o.y+(P.lift||0);const qR=P.tw?qMul(qy,qAxis(0,1,0,P.tw,{x:0,y:0,z:0,w:1}),{x:0,y:0,z:0,w:1}):qy;o={x:ox,y:o.y,z:oz};let n=0;const put=(k,x,y,z,q)=>{const j=J[n++];j.k=k;j.x=x;j.y=y;j.z=z;j.q.x=q.x;j.q.y=q.y;j.q.z=q.z;j.q.w=q.w;return j};
   put('pelvis',o.x,py,o.z,qR);const qT=qMul(qy,qMul(Rz(P.sway),Rx(P.lean),{x:0,y:0,z:0,w:1}),{x:0,y:0,z:0,w:1});qRot(qR,0,.1*sc,0,v);const tx=o.x+v.x,ty=py+v.y,tz=o.z+v.z;put('torso',tx,ty,tz,qT);
   qRot(qT,0,.58*sc,0,v);put('head',tx+v.x,ty+v.y,tz+v.z,qMul(qT,qMul(qAxis(0,1,0,P.hy,{x:0,y:0,z:0,w:1}),Rx(P.hp),{x:0,y:0,z:0,w:1}),{x:0,y:0,z:0,w:1}));
   for(const s of[1,-1]){const L=s>0,qU=qMul(qT,qMul(Rz(s*(L?P.aL:P.aR)),Rx(-(L?P.sL:P.sR)),{x:0,y:0,z:0,w:1}),{x:0,y:0,z:0,w:1});qRot(qT,s*.275*bw,.47*sc,0,v);const sx=tx+v.x,sy=ty+v.y,sz=tz+v.z;put(L?'uarmL':'uarmR',sx,sy,sz,qU);
@@ -461,15 +500,25 @@ const _iwo=[],_iwq={x:0,y:0,z:0,w:1},_iwq2={x:0,y:0,z:0,w:1},_iwq3={x:0,y:0,z:0,
 function iwPeople(H,rel,t){if(IW_PPL.tfix!=null)t=IW_PPL.tfix;const t0=performance.now(),L=(H.Pl.npc||[]).concat(H.guests||[]),V=[];G.uniform3f(PM.u.uSun,.34,.32,.3);G.uniform3f(PM.u.uAmb,.62,.62,.63);
   for(let i=0;i<L.length;i++){const n=L[i],o=_iwo[i]||(_iwo[i]={});iwPersonAt(n,t,o);n._x=o.x;n._z=o.z;n._y=o.y;const dy=Math.abs(o.y-H.y),d=hyp(o.x-H.x,o.z-H.z);if(dy>9||d>IW_PPL.far)continue;o.d=d+dy*2;o.n=n;o.i=i;V.push(o)}
   V.sort((a,b)=>a.d-b.d);let na=0;
+  // a shot just fired by a figure (the fight keeps its beams in H.bd.fx): its kick and its muzzle flash
+  if(H.bd&&H.bd.fx)for(const q of H.bd.fx){const nn=q.src&&q.src.n;if(nn&&nn.fig&&!(nn.fig.shot>=q.t))nn.fig.shot=q.t}
   for(const o of V){const n=o.n,F=n.fig||iwCast(H,n,o.i),M=iwSuit(F.L),sc=F.sc,qy=qAxis(0,1,0,o.yaw,_iwq);
     if(n.fall){qMul(H.q,qMul(qy,qAxis(1,0,0,-n.fall*Math.PI/2,_iwq3),_iwq3),_iwq2);rel(o.x,o.y+.16*n.fall,o.z,_iwq2,sc*(F.bw||1),sc,sc*(F.bw||1));drawMesh(M.std,MM,F.tint);continue}
-    if(na<IW_PPL.cap&&o.d<IW_PPL.near){na++;const act=F.act,P=iwPose(act,act==='walk'||act==='carry'?(n.wph!==undefined?n.wph:t*n.sp*3.4):t,act==='walk'||act==='carry'?(n.wph!==undefined?0:n.ph*2):F.ph),J=iwJoints(o,P,sc,qy,F.bw),sw=sc*(F.bw||1);
+    if(na<IW_PPL.cap&&o.d<IW_PPL.near){na++;const act=F.act,P=iwAnim(n,F,o,t),J=iwJoints(o,P,sc,act==='knockdown'&&F.kdir!==undefined?qAxis(0,1,0,F.kdir+Math.PI,_iwq):qy,F.bw),sw=sc*(F.bw||1);
       for(let j=0;j<11;j++){const p=J[j];qMul(H.q,p.q,_iwq2);rel(p.x,p.y,p.z,_iwq2,sw,sc,sw);drawMesh(M[p.k],MM,F.tint)}
       if(act==='carry'){const a=J[4],b=J[7];qMul(H.q,qy,_iwq2);const v={x:0,y:0,z:0};qRot(qy,0,-.05,.42*sc,v);rel((a.x+b.x)/2+v.x,(a.y+b.y)/2+v.y-.1,(a.z+b.z)/2+v.z,_iwq2,.42*sc);drawMesh(iwUnitCrate(),MM,DR_CT[o.i%5])}
-      if(act==='aim'||act==='crouch'){const p=J[8],v={x:0,y:0,z:0};qRot(p.q,0,-.36*sc,.16*sc,v);qMul(H.q,p.q,_iwq2);rel(p.x+v.x,p.y+v.y,p.z+v.z,_iwq2,.07*sc,.6*sc,.1*sc);_iwC[0]=.12;_iwC[1]=.12;_iwC[2]=.14;drawMesh(htUnit('cube'),MM,_iwC)}
+      if(F._armed&&act!=='knockdown'){const p=J[8],v={x:0,y:0,z:0},qg=qMul(p.q,qAxis(1,0,0,Math.PI/2,_iwq3),_iwq3);qRot(p.q,0,-.3*sc,.035*sc,v);const gx=p.x+v.x,gy=p.y+v.y,gz=p.z+v.z;qMul(H.q,qg,_iwq2);rel(gx,gy,gz,_iwq2,sc);drawMesh(iwGunMesh(F.L),MM,ONE3);
+        qRot(qg,0,.055*sc,IW_GUN_MZ*sc,v);const mz=n._mz||(n._mz=[0,0,0]);mz[0]=gx+v.x;mz[1]=gy+v.y;mz[2]=gz+v.z;
+        if(F.shot!==undefined&&t-F.shot>=0&&t-F.shot<.07){const k=1-(t-F.shot)/.07;G.enable(G.BLEND);G.blendFunc(G.ONE,G.ONE);G.depthMask(false);rel(mz[0],mz[1],mz[2],_iwq2,.07*sc*(.6+k),.07*sc*(.6+k),.2*sc*(.6+k));_iwC[0]=1;_iwC[1]=.6;_iwC[2]=.35;drawMesh(htUnit('cube'),MM,_iwC,ZERO3,k);G.disable(G.BLEND);G.depthMask(true)}}else n._mz=null;
       if(act==='drink'){const p=J[7],v={x:0,y:0,z:0};qRot(p.q,0,-.36*sc,.07*sc,v);qMul(H.q,p.q,_iwq2);rel(p.x+v.x,p.y+v.y,p.z+v.z,_iwq2,.07*sc,.11*sc,.07*sc);_iwC[0]=.8;_iwC[1]=.7;_iwC[2]=.35;drawMesh(htUnit('cube'),MM,_iwC)}}
+    else if(F.act==='knockdown'){qMul(H.q,qMul(qy,qAxis(1,0,0,-Math.PI/2,_iwq3),_iwq3),_iwq2);rel(o.x,o.y+.16,o.z,_iwq2,sc*(F.bw||1),sc,sc*(F.bw||1));drawMesh(M.std,MM,F.tint)}
     else{qMul(H.q,qy,_iwq2);const bob=n.path?Math.abs(Math.sin(t*n.sp*3.4+n.ph*2))*.03:0;rel(o.x,o.y+bob,o.z,_iwq2,sc*(F.bw||1),sc,sc*(F.bw||1));drawMesh(M[F.sit?'sit':'std'],MM,F.tint)}}
   IW_PPL.ms=IW_PPL.ms*.95+(performance.now()-t0)*.05;IW_PPL.n=V.length;IW_PPL.anim=na}
+// a figure's long gun, in its makers' colours: z ahead along the barrel, the grip at the origin; its muzzle is IW_GUN_MZ ahead
+const IW_GUN_MZ=.6;
+function iwGunMesh(L){const key='iwgun|'+L.style+'|'+L.C.map(v=>Math.round(v*15)).join('');if(MESH[key])return MESH[key];const g=new GB(),D=[.09,.09,.11],M=L.style==='halcyon'?[.8,.82,.85]:L.style==='ostrova'?[.22,.2,.3]:L.style==='unbound'?[.4,.3,.22]:[.3,.32,.36],rx=qAxis(1,0,0,Math.PI/2,{x:0,y:0,z:0,w:1});
+  g.set(0,.05,.12).box(.05,.09,.34,M);g.set(0,.035,-.14).box(.04,.07,.2,D);g.set(0,.02,-.25).box(.045,.11,.04,D);g.set(0,-.03,.02,qAxis(1,0,0,.3,{x:0,y:0,z:0,w:1})).box(.035,.1,.045,D);g.set(0,-.01,.2).box(.04,.05,.09,D);g.set(0,.055,.42,rx).cyl(.02,.024,.3,6,D);g.set(0,.055,.585,rx).cyl(.026,.026,.03,6,D);g.set(0,.055,.602,rx).cyl(.014,.014,.004,6,L.C,1);
+  g.set(0,.105,.1).box(.02,.02,.14,D);for(const s of[-1,1])g.set(s*.026,.06,.14).box(.003,.012,.26,L.C,.8);g.T=null;return MESH[key]=g.upload()}
 // ---- (5 Dec 2026, user: "Add flying drones and low to the ground RC robots to add more life") small machines about the place:
 // drones that drift between points overhead, hover, turn a scanning fan on things or carry a parcel; and low robots on the
 // floor (cleaners, couriers, little carts, maintenance bots) that run from point to point and stop a while at each. Each
