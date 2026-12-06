@@ -13,6 +13,7 @@ fails=[]
 def chk(name,ok,info=''):
   print(('ok   ' if ok else 'FAIL ')+name+(' · '+str(info) if info!='' else ''),flush=True)
   if not ok:fails.append(name)
+BRDX=.55
 async def main():
   async with async_playwright() as p:
     b=await p.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']);pg=await b.new_page(viewport={'width':1400,'height':860});errs=[]
@@ -51,17 +52,20 @@ async def main():
     chk('R swaps the cell: one spare spent, heat to nothing, the lock cleared',r['ok'] and r['c']==1 and r2['heat']<1 and r2['lock']==0 and r2['swap']==0,{'r':r,'r2':r2})
     # stance: real keys
     await pg.keyboard.down('c');await until('LR.ey<-.6');a=json.loads(await ev("JSON.stringify({ey:LR.ey,spd:LR.spd})"));await pg.keyboard.up('c')
-    await pg.keyboard.down('e');await until('Math.abs(LR.roll)>.15');l=json.loads(await ev("JSON.stringify({ex:LR.ex,ez:LR.ez,roll:LR.roll})"));await shot('4_lean_right.png',0);await pg.keyboard.up('e');await pg.wait_for_timeout(500)
-    chk('C crouches (the eye drops, you slow); E leans (the eye moves aside, the view tips)',a['ey']<-.5 and a['spd']<.6 and abs(l['ex'])+abs(l['ez'])>.4 and abs(l['roll'])>.1,{'c':a,'e':l})
+    await pg.keyboard.down('e');await until('Math.hypot(LR.ex,LR.ez)>BRD.leanX*.97');l=json.loads(await ev("JSON.stringify({ex:LR.ex,ez:LR.ez,roll:LR.roll})"));await shot('4_lean_right.png',0);await pg.keyboard.up('e');await pg.wait_for_timeout(500)
+    chk('C crouches (the eye drops, you slow); E leans (the eye moves aside, the view tips)',a['ey']<-.5 and a['spd']<.6 and abs(l['ex'])+abs(l['ez'])>.4 and abs(l['roll'])<=.031,{'c':a,'e':l})
+    # the peek stops short of a wall and of tall cover (the eye never goes through either)
+    w=json.loads(await ev("(()=>{const H=LR,x0=H.x,z0=H.z,y0=H.yaw,R=H.Pl.rooms[H.room];H.yaw=Math.PI;H.z=(R.z0+R.z1)/2;H.x=R.x1-.75;H.keys.KeyQ=false;H.keys.KeyE=true;H.bd.lean=1;bdTick(H);const a=Math.hypot(H.ex,H.ez),inA=!!lrFloorAt(H.Pl,H.x+H.ex,H.z+H.ez,H.y);H.x=R.x0+.75;H.keys.KeyQ=true;H.keys.KeyE=false;H.bd.lean=-1;bdTick(H);const b=Math.hypot(H.ex,H.ez),inB=!!lrFloorAt(H.Pl,H.x+H.ex,H.z+H.ez,H.y);H.keys.KeyE=false;H.keys.KeyQ=false;H.bd.lean=0;H.x=x0;H.z=z0;H.yaw=y0;bdTick(H);return JSON.stringify({a,b,inA,inB,min:Math.min(a,b)})})()"))
+    chk('against a wall the peek is cut short (both sides) and the eye stays in the room',max(w['a'],w['b'])<BRDX*.8 and w['inA'] and w['inB'],w)
     # cover: behind the low crate at (-3,-8) the guard at (-2,-25) is hidden when you crouch, seen standing; behind the tall one, leaning shows it
     r=json.loads(await ev("""(()=>{const H=LR,B=H.bd,f=B.foes[0];f.x=-3;f.z=-25;const m=[f.x,f.y+1.45,f.z],see=()=>bdLOS(H,m,bdEye(H));H.x=-3;H.z=-6.6;H.yaw=Math.PI;H.ex=H.ez=0;
       H.ey=0;const stand=see();H.ey=BRD.crouchEye;const crouch=see();H.ey=0;f.x=-5;f.z=-25;H.x=-5;H.z=-15.6;const behind=see();H.ex=BRD.leanX+.35;const lean=see();H.ex=0;return JSON.stringify({stand,crouch,behind,lean})})()"""))
     chk('cover: standing sees over a low crate, crouching hides; a tall crate hides, leaning out shows',r['stand'] and not r['crouch'] and not r['behind'] and r['lean'],r)
     await ev("(()=>{const H=LR;H.x=-3;H.z=-6.3;H.yaw=Math.PI;H.keys.KeyC=true;return 1})()");await shot('5_crouched_behind_cover.png',900);await ev("(()=>{LR.keys.KeyC=false;return 1})()")
     # shooting the guard: aim at its chest and hold the real mouse button
-    await ev("(()=>{const H=LR,B=H.bd,f=B.foes[0];f.x=0;f.z=-16;f.n.x=0;f.n.z=-16;H.x=0;H.z=-4;H.yaw=Math.PI;H.pitch=-.03;B.heat=0;B.lastShot=-9;window.__s=BRD.spread;BRD.spread=0;BRD.spreadHot=0;return 1})()");await pg.wait_for_timeout(400);await shot('6_guard_in_the_sight.png',300)
-    await pg.mouse.move(700,430);await pg.wait_for_timeout(300);await ev("(()=>{LR.yaw=Math.PI;LR.pitch=-.03;return 1})()");await pg.mouse.down();await until('LR.bd.foes[0].dead');await pg.mouse.up();await until('(LR.bd.foes[0].n.fall||0)>.9',20)
-    r=json.loads(await ev("(()=>{const B=LR.bd,f=B.foes[0];return JSON.stringify({dead:f.dead,kills:B.kills,shots:B.shots,fall:f.n.fall||0,trig:B.trig})})()"))
+    await ev("(()=>{const H=LR,B=H.bd,f=B.foes[0];window.__acc=BRD.g.acc;BRD.g.acc=0;f.noCov=true;f.cv=null;f.crouch=0;f.x=0;f.z=-16;f.n.x=0;f.n.z=-16;H.x=0;H.z=-4;H.yaw=Math.PI;H.pitch=-.03;B.heat=0;B.lastShot=-9;window.__s=BRD.spread;BRD.spread=0;BRD.spreadHot=0;return 1})()");await pg.wait_for_timeout(400);await shot('6_guard_in_the_sight.png',300)
+    await pg.mouse.move(700,430);await pg.wait_for_timeout(300);await ev("(()=>{const H=LR,f=H.bd.foes[0];H.yaw=Math.PI;H.pitch=-.03;H.x=0;H.z=-4;window.__st=BRD.g.step;BRD.g.step=0;f.x=0;f.z=-16;f.cv=null;f.crouch=0;f.noCov=true;return JSON.stringify([f.dead,f.hp,H.bd.down,H.bd.hp])})()");await pg.mouse.down();await until('LR.bd.foes[0].dead');await pg.mouse.up();await until('(LR.bd.foes[0].n.fall||0)>.9',20)
+    r=json.loads(await ev("(()=>{const B=LR.bd,f=B.foes[0];BRD.g.acc=__acc;BRD.g.step=__st;return JSON.stringify({dead:f.dead,kills:B.kills,shots:B.shots,fall:f.n.fall||0,trig:B.trig})})()"))
     chk('holding the mouse fires; the guard goes down (hit markers on the way)',r['dead'] and r['kills']==1 and not r['trig'],r);await shot('7_guard_down.png',0)
     # (user: "the lasers lag behind me when I'm moving") fire while strafing with the real keys: on every later frame the beam's
     # near end is at the muzzle of the carbine as it stands then, not where it was fired

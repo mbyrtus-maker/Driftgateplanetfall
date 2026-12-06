@@ -418,6 +418,7 @@ function iwPose(act,t,ph){const P={dy:0,lean:0,sway:0,hy:0,hp:0,sL:0,sR:0,aL:.07
   const br=S(u*1.1)*.012;P.dy=br;P.hy=.5*S(u*.31)+.25*S(u*.83+1);P.hp=.06*S(u*.5);
   if(act==='sit'||act==='drink'){P.seat=1;P.hL=P.hR=1.5;P.kL=P.kR=1.45;P.lean=.08+.03*S(u*.4);P.sL=.5;P.sR=.5;P.eL=1.15;P.eR=1.15;P.aL=P.aR=.12;
     if(act==='drink'){const c=(u*.16)%1,k=c<.12?c/.12:c<.3?1:c<.42?1-(c-.3)/.12:0;P.sR=.5+.55*k;P.eR=1.15+1.1*k;P.hp-=.18*k;P.hy*=1-k}return P}
+  if(act==='crouch'){P.dy=-.5;P.lean=.3;P.hL=1.35;P.kL=1.75;P.hR=.35;P.kR=1.9;P.sR=1.0;P.eR=.7;P.aR=-.1;P.sL=.9;P.eL=.9;P.aL=-.3;P.hy=0;P.hp=-.1;return P}
   if(act==='aim'){P.lean=.06;P.sR=1.45;P.eR=.12;P.aR=-.14;P.sL=1.25;P.eL=.55;P.aL=-.4;P.hy=0;P.hp=0;P.hL=.12;P.hR=-.1;P.kR=.1;return P}
   if(act==='bar'){P.lean=.3;P.sL=P.sR=.62;P.eL=P.eR=1.25;P.aL=P.aR=.22;P.hL=.12;P.kR=.12;P.hy*=.7;return P}
   if(act==='work'){P.lean=.1;P.sL=.75+.08*S(u*3.1);P.sR=.75+.08*S(u*2.3+1);P.eL=.9+.25*S(u*4.3);P.eR=.9+.25*S(u*3.7+2);P.hy*=.3;P.hp=.2;return P}
@@ -458,7 +459,7 @@ function iwPeople(H,rel,t){if(IW_PPL.tfix!=null)t=IW_PPL.tfix;const t0=performan
     if(na<IW_PPL.cap&&o.d<IW_PPL.near){na++;const act=F.act,P=iwPose(act,act==='walk'||act==='carry'?t*n.sp*3.4:t,act==='walk'||act==='carry'?n.ph*2:F.ph),J=iwJoints(o,P,sc,qy,F.bw),sw=sc*(F.bw||1);
       for(let j=0;j<11;j++){const p=J[j];qMul(H.q,p.q,_iwq2);rel(p.x,p.y,p.z,_iwq2,sw,sc,sw);drawMesh(M[p.k],MM,F.tint)}
       if(act==='carry'){const a=J[4],b=J[7];qMul(H.q,qy,_iwq2);const v={x:0,y:0,z:0};qRot(qy,0,-.05,.42*sc,v);rel((a.x+b.x)/2+v.x,(a.y+b.y)/2+v.y-.1,(a.z+b.z)/2+v.z,_iwq2,.42*sc);drawMesh(iwUnitCrate(),MM,DR_CT[o.i%5])}
-      if(act==='aim'){const p=J[8],v={x:0,y:0,z:0};qRot(p.q,0,-.36*sc,.16*sc,v);qMul(H.q,p.q,_iwq2);rel(p.x+v.x,p.y+v.y,p.z+v.z,_iwq2,.07*sc,.6*sc,.1*sc);_iwC[0]=.12;_iwC[1]=.12;_iwC[2]=.14;drawMesh(htUnit('cube'),MM,_iwC)}
+      if(act==='aim'||act==='crouch'){const p=J[8],v={x:0,y:0,z:0};qRot(p.q,0,-.36*sc,.16*sc,v);qMul(H.q,p.q,_iwq2);rel(p.x+v.x,p.y+v.y,p.z+v.z,_iwq2,.07*sc,.6*sc,.1*sc);_iwC[0]=.12;_iwC[1]=.12;_iwC[2]=.14;drawMesh(htUnit('cube'),MM,_iwC)}
       if(act==='drink'){const p=J[7],v={x:0,y:0,z:0};qRot(p.q,0,-.36*sc,.07*sc,v);qMul(H.q,p.q,_iwq2);rel(p.x+v.x,p.y+v.y,p.z+v.z,_iwq2,.07*sc,.11*sc,.07*sc);_iwC[0]=.8;_iwC[1]=.7;_iwC[2]=.35;drawMesh(htUnit('cube'),MM,_iwC)}}
     else{qMul(H.q,qy,_iwq2);const bob=n.path?Math.abs(Math.sin(t*n.sp*3.4+n.ph*2))*.03:0;rel(o.x,o.y+bob,o.z,_iwq2,sc*(F.bw||1),sc,sc*(F.bw||1));drawMesh(M[F.sit?'sit':'std'],MM,F.tint)}}
   IW_PPL.ms=IW_PPL.ms*.95+(performance.now()-t0)*.05;IW_PPL.n=V.length;IW_PPL.anim=na}
