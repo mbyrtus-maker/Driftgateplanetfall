@@ -46,7 +46,7 @@ function iwPlan(S0,seed){const b=LRM.body,P={S:S0,seed:seed||7,zones:[],sol:[],r
     const op={e:'w',w:'e',s:'n',n:'s'}[ax];A.gaps[ax].push([c-w/2,c+w/2,y,top]);B.gaps[op].push([c-w/2,c+w/2,y,top]);let Z,m;
     if(ax==='e'){Z=[A.x1-b-.15,B.x0+b+.15,c-w/2+.3,c+w/2-.3];m=[(A.x1+B.x0)/2,c]}else if(ax==='w'){Z=[B.x1-b-.15,A.x0+b+.15,c-w/2+.3,c+w/2-.3];m=[(B.x1+A.x0)/2,c]}
     else if(ax==='s'){Z=[c-w/2+.3,c+w/2-.3,A.z1-b-.15,B.z0+b+.15];m=[c,(A.z1+B.z0)/2]}else{Z=[c-w/2+.3,c+w/2-.3,B.z1-b-.15,A.z0+b+.15];m=[c,(B.z1+A.z0)/2]}
-    P.zone(o.lock?b2:a,Z[0],Z[1],Z[2],Z[3],y,o.lock);P.doors.push({A,B,ax,c,w,y,top,x:m[0],z:m[1],lock:o.lock,open:o.open,la:o.la===undefined?B.name:o.la,lb:o.lb===undefined?A.name:o.lb});};
+    {const Zd=P.zone(o.lock?b2:a,Z[0],Z[1],Z[2],Z[3],y,o.lock);if(o.gate)Zd.gate=o.gate}P.doors.push({gate:o.gate,A,B,ax,c,w,y,top,x:m[0],z:m[1],lock:o.lock,open:o.open,la:o.la===undefined?B.name:o.la,lb:o.lb===undefined?A.name:o.lb});};
   // a shut doorway (a wing not yet built): a shutter on A's wall with a sign
   P.shutter=(a,side,c,w,txt)=>{P.shut.push({R:P.rooms[a],side,c,w:w||3,txt})};
   // a stair: a ramp along z from the foot (zf, y0) to the top (zt, y1) in the strip x0..x1
@@ -479,7 +479,7 @@ function iwBotMesh(kind,S0){const k=S0.key,key='iwbot|'+kind+'|'+k+'|'+S0.acc.ma
     g.set(0,.2,l*.5+.005).box(w*.6,.05,.02,LT,1);g.set(0,.36,-.1).box(.03,.14,.03,D);g.set(0,.44,-.1).box(.05,.04,.05,k==='ostrova'?[.7,.5,1]:[1,.6,.15],1);if(k==='ostrova'){g.set(0,.31,-.06).box(w*.7,.02,l*.5,S0.trim)}if(scr){g.set(.1,.3,.1).box(.14,.1,.16,[.3,.3,.3]);g.set(-w*.5,.22,0).box(.03,.1,l*.6,[.82,.36,.12])}}
   g.T=null;return MESH[key]=g.upload()}
 function iwBotRooms(H){if(H.site)return H.Pl.rl.filter(R=>!R.nozone).map(R=>({R,use:R.use||(R.id==='hangar'?'hangar':R.sky?'street':'')}));const Pl=H.Pl;return[{R:{id:'hangar',x0:-Pl.X,x1:Pl.X,z0:-Pl.D,z1:-3,y:0,h:12},use:'hangar'}]}
-function iwBotsMake(H){const L=[],rn=cvBrRng(4711+(H.Pl.seed||H.lid||1)*13);for(const{R,use}of iwBotRooms(H)){const N=IW_BOTN[use];if(!N)continue;const ar=(R.x1-R.x0)*(R.z1-R.z0),k=clamp(ar/500,.5,1.4);
+function iwBotsMake(H){if(H.site&&H.site.def.combat)return[];const L=[],rn=cvBrRng(4711+(H.Pl.seed||H.lid||1)*13);for(const{R,use}of iwBotRooms(H)){const N=IW_BOTN[use];if(!N)continue;const ar=(R.x1-R.x0)*(R.z1-R.z0),k=clamp(ar/500,.5,1.4);
     for(let kind=0;kind<2;kind++)for(let i=0;i<Math.round(N[kind]*k)&&L.length<IW_BOT.cap;i++){const pts=[];let tries=0;while(pts.length<(kind?3:4)&&tries++<40){const x=R.x0+1.4+rn()*(R.x1-R.x0-2.8),z=R.z0+1.4+rn()*(R.z1-R.z0-2.8);if(kind){const f=lrFloorAt(H.Pl,x,z,R.y);if(!f||Math.abs(f.y-R.y)>.1||!lrFreeAt(H,x,z,R.y))continue;
             const q=pts[pts.length-1];if(q){let ok=true;for(let u=.1;u<1;u+=.1){const px=q[0]+(x-q[0])*u,pz=q[1]+(z-q[1])*u;if(!lrFloorAt(H.Pl,px,pz,R.y)||!lrFreeAt(H,px,pz,R.y)){ok=false;break}}if(!ok)continue}}pts.push([x,z,kind?0:Math.min(2.3+rn()*2.2,Math.max(2.3,(R.h||5)-1))])}
         if(pts.length<2)continue;const seg=[];let T=0;for(let j=0;j<pts.length;j++){const a=pts[j],b=pts[(j+1)%pts.length],len=hyp(b[0]-a[0],b[1]-a[1]),mv=len/(kind?1.5+rn():1.1+rn()*.8),dw=kind?1.5+rn()*4:1+rn()*3;seg.push([T,mv,dw]);T+=mv+dw}

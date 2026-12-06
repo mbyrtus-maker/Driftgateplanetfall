@@ -63,11 +63,16 @@ async def main():
     await pg.mouse.move(700,430);await pg.wait_for_timeout(300);await ev("(()=>{LR.yaw=Math.PI;LR.pitch=-.03;return 1})()");await pg.mouse.down();await until('LR.bd.foes[0].dead');await pg.mouse.up();await until('(LR.bd.foes[0].n.fall||0)>.9',20)
     r=json.loads(await ev("(()=>{const B=LR.bd,f=B.foes[0];return JSON.stringify({dead:f.dead,kills:B.kills,shots:B.shots,fall:f.n.fall||0,trig:B.trig})})()"))
     chk('holding the mouse fires; the guard goes down (hit markers on the way)',r['dead'] and r['kills']==1 and not r['trig'],r);await shot('7_guard_down.png',0)
+    # (user: "the lasers lag behind me when I'm moving") fire while strafing with the real keys: on every later frame the beam's
+    # near end is at the muzzle of the carbine as it stands then, not where it was fired
+    await ev("(()=>{const H=LR,B=H.bd;H.x=-6;H.z=-4;H.yaw=Math.PI;H.pitch=0;B.heat=0;B.lastShot=-9;BRD.beamT=3;window.__lag=[];const o=H.site.def.post;H.site.def.post=function(H2,rel,t){const r=o.apply(this,arguments);const q=H2.bd.fx.find(q=>q.me);if(q){const m=bdMuzzle(H2);__lag.push([Math.hypot(q.a[0]-m[0],q.a[1]-m[1],q.a[2]-m[2]),H2.x])}return r};return 1})()")
+    await pg.keyboard.down('d');await pg.wait_for_timeout(400);await ev("(()=>{bdShoot(LR);return 1})()");await until('__lag.length>=6',30);await pg.keyboard.up('d')
+    r=json.loads(await ev("(()=>{const L=__lag;BRD.beamT=.09;return JSON.stringify({n:L.length,off:Math.max(...L.map(x=>x[0])),moved:Math.abs(L[L.length-1][1]-L[0][1])})})()"))
+    chk('firing while strafing: the beam stays at the muzzle as you move',r['n']>=6 and r['moved']>.5 and r['off']<.01,r)
+    await ev("(()=>{LR.bd.fx=[];return 1})()")
     # the guard shoots back: armour first, then health
     await ev("(()=>{BRD.g.see=__g;const H=LR,B=H.bd;H.Pl.npc=H.Pl.npc.filter(n=>n.role!=='guard');H.bd=bdNew(H);const f=bdGuard(H,0,-12,0,{room:'drill'});H.x=0;H.z=-4;H.yaw=Math.PI;return 1})()")
-    for i in range(40):
-      await pg.wait_for_timeout(500)
-      if await ev("LR.bd.armor<BRD.armor"):break
+    await until('LR.bd.armor<BRD.armor',120)
     r=json.loads(await ev("JSON.stringify({armor:LR.bd.armor,hp:LR.bd.hp,seen:LR.bd.foes[0].seen})"));chk('the guard sees you, takes its time, and its hits come off armour first',r['armor']<60 and r['hp']==100 and r['seen'],r);await shot('8_under_fire.png',0)
     r=json.loads(await ev("(()=>{const H=LR,B=H.bd;BRD.g.see=0;B.armor=0;bdHurtMe(H,40);const h0=B.hp;const ok=bdMed(H);return JSON.stringify({h0,ok,med:B.med})})()"));await until('LR.bd.medT===0')
     h=await ev("LR.bd.hp");chk('with no armour left health goes; H uses a medkit',r['h0']==60 and r['ok'] and r['med']==1 and h==100,{'r':r,'hp':h})
