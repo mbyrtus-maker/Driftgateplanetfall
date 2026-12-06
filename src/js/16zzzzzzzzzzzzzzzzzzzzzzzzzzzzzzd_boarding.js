@@ -28,14 +28,25 @@ const BRD={
   wpnOrder:['carbine','pistols','psword','rifle','shotgun'],
   // weapon upgrades, three levels each, kept per weapon: what a level adds
   upg:{max:3,dmg:{name:'Damage',k:.12},rof:{name:'Rate of fire',k:.08},heat:{name:'Heat build-up',k:-.1},cell:{name:'Spare cells',add:1},cool:{name:'Cooling',vent:.2,lock:-.1,swap:-.1}},
+  // armour, light to heavy: its points, the share it takes of what gets past the shield, and how it slows you
+  armorT:{light:{name:'Light armour',armor:35,abs:.4,spd:1.06},medium:{name:'Medium armour',armor:60,abs:.5,spd:1},heavy:{name:'Heavy armour',armor:100,abs:.6,spd:.9}},
+  // two utility slots, one item each (never the same item twice, so never two stacks of grenades). A slow cutting torch is always carried.
+  util:{slots:2,order:['grenade','medkit','shield','torch','hackkit','keyring','disguise','silencer','cloner','breach','turret'],
+    grenade:{name:'Grenades',sub:'one stack of one type'},medkit:{name:'Medkits',sub:'the only way to mend health',n:2},shield:{name:'Personal shield',sub:'takes hits first and comes back'},
+    torch:{name:'Plasma torch',sub:'cuts doors much faster',k:2.5},hackkit:{name:'Hacking kit',sub:'more tries at every lock',tries:2},keyring:{name:'Key ring',sub:'opens crew bulkheads'},
+    disguise:{name:'Disguise',sub:'guards know you only up close, until you fire (not robots)',near:4},silencer:{name:'Silencer',sub:'your weapon is not heard; a little less damage',dmg:.9},
+    cloner:{name:'Card cloner',sub:'copies the officer\'s key from behind him, unnoticed',reach:3},breach:{name:'Breaching charges',sub:'blow a door open: fast and loud',n:2,fuse:2,hear:30},
+    turret:{name:'Deployable turret',sub:'set it down and it covers the room',n:1,dmg:9,rof:3,acc:.6,see:30,life:60,reach:7}},
+  // what guards notice: a shot striking within this of them, how near they notice even with their back turned, seconds they stay wary with nobody in sight, seconds before a roused guard calls the rest of his compartment
+  stir:{impact:6,close:3,wary:8,call:2},
   noiseR:16,   /* an unsilenced shot is heard by the garrison this near in the same compartment */
   // a basic guard
-  g:{hideT:1.6,peekT:.45,relocate:3,noCov:.08,   /* (user: "enemies are too easy") were 2.4, .7, 3, .15 */ accGain:.07,accMax:.9,   /* aim tightens for every second they have had you in sight, up to this */ fallAt:3,   /* a guard alone in a room with this many of you in it falls back to the next */    /* cover drill: seconds hidden between bursts, the pause before firing once out, bursts before moving to other cover, the share of guards too green to use cover */
+  g:{exposed:.5,   /* seconds a unit in cover stays seen by its threat before it gives that cover up (also your soldiers) */ hideT:1.6,peekT:.45,relocate:3,noCov:.08,   /* (user: "enemies are too easy") were 2.4, .7, 3, .15 */ accGain:.07,accMax:.9,   /* aim tightens for every second they have had you in sight, up to this */ fallAt:3,   /* a guard alone in a room with this many of you in it falls back to the next */    /* cover drill: seconds hidden between bursts, the pause before firing once out, bursts before moving to other cover, the share of guards too green to use cover */
     hp:60,armor:25,dmg:22,   /* (user, 5 Dec 2026: "methodical and lethal") a few hits put anyone down; was 9. Untuned. */ rof:1.6,burst:3,rest:1.7,react:.55,acc:.6,   /* were 1.1 and .55 */ accCrouch:.6,accFar:28,see:45,fov:.35,hear:14,step:.3,spd:2.6,   /* was 1.6: with real routes and acceleration they need a proper walk */ r:.36,h:1.8},
   // STAGE 2 ---- the security robot (immune to stun and disguise when those exist; a hack at the security console shuts it down)
   r:{turn:1.7,walk:1.1,   /* the robot's turn rate (it turns on the spot) and its walk */ hp:300,armor:200,   /* were 170 and 90: hard to put down with the carbine; hack the console or use an EMP */ dmg:24,   /* was 12: lethal, as above */ rof:3,burst:5,rest:1.3,react:.6,acc:.6,accCrouch:.7,accFar:30,see:45,fov:-.2,hear:20,step:0,spd:0,r:.6,h:2.1},
   // your companies on the deck: soldiers shown for the companies you brought, what each can take and deal
-  ally:{hideT:1.4,peekT:.4,relocate:99,burst:3,   /* your soldiers' cover drill */ per:1.5,max:6,hp:70,dmg:22,   /* was 10: lethal, as above */ rof:1.1,acc:.45,see:40,spd:3.6},
+  ally:{underFire:5,   /* seconds a soldier keeps to cover after being shot at */ hideT:1.4,peekT:.4,relocate:99,burst:3,   /* your soldiers' cover drill */ per:1.5,max:6,hp:70,dmg:22,   /* was 10: lethal, as above */ rof:1.1,acc:.45,see:40,spd:3.6},
   // the boarding battle: what each thing you do takes off the garrison's strength (a share of what is left)
   shift:{room:.15,robot:.2,alarm:-.1},
   // the garrison on an escort: guards in each compartment (breach, mess, engineering, bridge); the officer carries the key
@@ -59,11 +70,15 @@ const BRD={
   // drawing
   beamT:.09,hitT:.18,hurtT:.4};
 let BD_LAST=null;
-function bdFoot(){const P=S.player;if(!P.foot)P.foot={wpn:'carbine',upg:{}};if(!BRD.wpn[P.foot.wpn])P.foot.wpn='carbine';if(!P.foot.upg)P.foot.upg={};return P.foot}
+function bdFoot(){const P=S.player;if(!P.foot)P.foot={wpn:'carbine',upg:{}};const F=P.foot,U=BRD.util;if(!BRD.wpn[F.wpn])F.wpn='carbine';if(!F.upg)F.upg={};if(!BRD.armorT[F.armor])F.armor='medium';if(!Array.isArray(F.util))F.util=['medkit','grenade'];F.util=F.util.filter((k,i,a)=>U[k]&&U.order.includes(k)&&a.indexOf(k)===i).slice(0,U.slots);return F}
+function bdHas(B,k){return!!(B&&B.util&&B.util.includes(k))}
 // the weapon in hand with its upgrades applied
 function bdW(B){const k=B&&BRD.wpn[B.wpn]?B.wpn:'carbine',o=BRD.wpn[k],u=(B&&B.upg)||{},U=BRD.upg,g=n=>o[n]===undefined?BRD[n]:o[n],L=n=>Math.min(U.max,u[n]||0);
-  return{key:k,name:o.name,auto:o.auto,snd:o.snd,silent:!!o.silent,pellets:o.pellets||1,sword:o.sword,dmg:g('dmg')*(1+U.dmg.k*L('dmg')),rof:g('rof')*(1+U.rof.k*L('rof')),heatShot:g('heatShot')*(1+U.heat.k*L('heat')),cells:g('cells')+U.cell.add*L('cell'),vent:g('vent')*(1+U.cool.vent*L('cool')),ventWait:g('ventWait'),overheatT:g('overheatT')*(1+U.cool.lock*L('cool')),swapT:g('swapT')*(1+U.cool.swap*L('cool')),range:g('range'),spread:g('spread'),spreadHot:g('spreadHot')}}
-function bdNew(H){const B=bdNew0(H),F=bdFoot();B.wpn=F.wpn;B.upg=F.upg[F.wpn]||{};B.cells=bdW(B).cells;B.side=1;B.swing=-9;B.takedowns=0;return B}
+  const sil=!o.silent&&bdHas(B,'silencer');return{key:k,name:o.name,auto:o.auto,snd:sil?'silenced':o.snd,silent:!!o.silent||sil,pellets:o.pellets||1,sword:o.sword,dmg:g('dmg')*(1+U.dmg.k*L('dmg'))*(sil?BRD.util.silencer.dmg:1),rof:g('rof')*(1+U.rof.k*L('rof')),heatShot:g('heatShot')*(1+U.heat.k*L('heat')),cells:g('cells')+U.cell.add*L('cell'),vent:g('vent')*(1+U.cool.vent*L('cool')),ventWait:g('ventWait'),overheatT:g('overheatT')*(1+U.cool.lock*L('cool')),swapT:g('swapT')*(1+U.cool.swap*L('cool')),range:g('range'),spread:g('spread'),spreadHot:g('spreadHot')}}
+function bdNew(H){const B=bdNew0(H),F=bdFoot();B.wpn=F.wpn;B.upg=F.upg[F.wpn]||{};B.side=1;B.swing=-9;B.takedowns=0;bdKit(B,F.util,F.armor);return B}
+// what the two utility slots and the armour give you
+function bdKit(B,util,armor){const U=BRD.util,T=BRD.armorT[armor]||BRD.armorT.medium;B.util=util.slice();B.arm=BRD.armorT[armor]?armor:'medium';B.armorMax=T.armor;B.armor=T.armor;B.abs=T.abs;B.aspd=T.spd;B.shieldMax=bdHas(B,'shield')?BRD.shield:0;B.shield=B.shieldMax;B.med=bdHas(B,'medkit')?U.medkit.n:0;
+  if(bdHas(B,'grenade')){const k=bdGrenPick();B.gren={[k]:BRD.gren.stack};B.gsel=k}else B.gren={};B.charges=bdHas(B,'breach')?U.breach.n:0;B.turrets=bdHas(B,'turret')?U.turret.n:0;B.blown=false;B.cells=bdW(B).cells}
 function bdNew0(H){return{hol:false,holA:0,shield:BRD.shield,hp:BRD.hp,armor:BRD.armor,heat:0,lock:0,cells:BRD.cells,swap:0,med:BRD.medkits,medT:0,lastShot:-9,lastHurt:-9,fireT:0,trig:false,lean:0,crouch:0,fx:[],hit:-9,hurt:-9,kick:0,t:W.t,down:false,kills:0,shots:0,msg:'',msgT:0,foes:[],drone:BRD.drone.on?{x:H.x,y:BRD.drone.h,z:H.z,vx:0,vz:0,hp:BRD.drone.hp,free:true,mode:'following',next:0,hum:0}:null,teams:[{order:{k:'follow',n:0}},{order:{k:'follow',n:0}}],sel:2,ordN:0,flash:BRD.breach.flash,frag:BRD.breach.frag,nades:[],clouds:[],gren:{[bdGrenPick()]:BRD.gren.stack},gsel:bdGrenPick(),cook:-1}}
 function bdSay(B,m){B.msg=m;B.msgT=W.t}
 // the one grenade type you carry: chosen before you go (the dock button, or G at the boarding choice), remembered
@@ -102,7 +117,14 @@ const BD_SFX={fire:v=>{bdLaser(BD_FIRE,v);if(BD_FIRE==='rifle')thump(140,50,.2,.
 function bdSnd(k,v){BD_SND[k]=(BD_SND[k]||0)+1;if(MUTE||!auOK()||!AU.on.sfx)return;v=v===undefined?1:v;if(v<.03)return;try{BD_SFX[k](v)}catch(e){}}
 function bdVol(x,z){const H=LR;if(!H)return 1;return 1/(1+Math.pow(Math.hypot(x-H.x,z-H.z)/9,1.5))}
 // ---- seeing and shooting through the room: a wall (no floor there) or a cover box taller than the line stops it
-function bdBlocked(H,x,y,z){const Pl=H.Pl;if(!lrFloorAt(Pl,x,z,H.y))return true;for(const c of Pl.cover||[])if(Math.abs(x-c.x)<c.hw&&Math.abs(z-c.z)<c.hd&&y<c.y+c.h&&y>c.y-.1)return true;return false}
+// what stops a beam, a look or a throw (6 Dec 2026, user: "doorways are blocking shots they shouldn't"): the walls as they are
+// drawn (a room's own rectangle up to its ceiling), a doorway's full opening up to its head unless its door is shut, cover
+// crates, and solid props up to their height. (Walking keeps its own narrower test, a body's width off everything: bdBlockedW.)
+function bdBlockedW(H,x,y,z){const Pl=H.Pl;if(!lrFloorAt(Pl,x,z,H.y))return true;for(const c of Pl.cover||[])if(Math.abs(x-c.x)<c.hw&&Math.abs(z-c.z)<c.hd&&y<c.y+c.h&&y>c.y-.1)return true;return false}
+function bdInDoor(H,x,y,z){for(const D of H.Pl.doors||[]){if(D.gate&&H.gates&&H.gates[D.gate]&&!H.gates[D.gate].open)continue;if(D.gate&&!H.gates)continue;if(y<D.y-.1||y>D.top)continue;const ns=D.ax==='n'||D.ax==='s';if(ns?(Math.abs(x-D.c)<D.w/2&&Math.abs(z-D.z)<.7):(Math.abs(z-D.c)<D.w/2&&Math.abs(x-D.x)<.7))return true}return false}
+function bdBlocked(H,x,y,z){const Pl=H.Pl;let open=false;if(Pl.rooms){for(const id in Pl.rooms){const R=Pl.rooms[id];if(x>=R.x0&&x<=R.x1&&z>=R.z0&&z<=R.z1&&y>=R.y-.2&&y<=R.y+R.h){open=true;break}}if(!open)open=bdInDoor(H,x,y,z)}else open=!!lrFloorAt(Pl,x,z,H.y);if(!open)return true;
+  for(const c of Pl.cover||[])if(Math.abs(x-c.x)<c.hw&&Math.abs(z-c.z)<c.hd&&y<c.y+c.h&&y>c.y-.1)return true;
+  for(const q of Pl.sol)if(q.h&&Math.abs(x-q[0])<q[2]&&Math.abs(z-q[1])<q[3]&&y>=q[4]-.1&&y<q[4]+q.h)return true;return false}
 function bdLOS(H,a,b){const dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2],L=Math.hypot(dx,dy,dz),n=Math.max(1,Math.ceil(L/.22));for(let i=1;i<n;i++){const u=i/n;if(bdBlocked(H,a[0]+dx*u,a[1]+dy*u,a[2]+dz*u))return false}return true}
 function bdEye(H){const e=lrEye(H,{x:0,y:0,z:0});return[e.x,e.y,e.z]}
 function bdAim(H){const cp=Math.cos(H.pitch);return[Math.sin(H.yaw)*cp,Math.sin(H.pitch),Math.cos(H.yaw)*cp]}
@@ -110,7 +132,7 @@ function bdAim(H){const cp=Math.cos(H.pitch);return[Math.sin(H.yaw)*cp,Math.sin(
 // muzzle was when it was fired. Its near end is now wherever its shooter's muzzle is on the frame it is drawn (yours: the
 // drawn carbine's own muzzle; a guard's, a soldier's or the robot's: where they stand now).
 function bdMuzzle(H,sx){const e=bdEye(H),d=bdAim(H),lx=Math.cos(H.yaw),lz=-Math.sin(H.yaw),k=H.bd?H.bd.kick:0,o=sx===undefined?-.19:sx,L=BD_MUZ[H.bd&&H.bd.wpn]||.98;return[e[0]+lx*o+d[0]*(L-k*.03),e[1]-.19+d[1]*L,e[2]+lz*o+d[2]*(L-k*.03)]}
-const BD_MUZ={carbine:.98,pistols:.72,psword:.8,rifle:1.2,shotgun:.98};
+const BD_MUZ={carbine:.98,pistols:.72,psword:.92,rifle:1.2,shotgun:.98};
 function bdBeamFrom(H,q){if(q.me)return bdMuzzle(H,q.sx);if(q.src)return[q.src.x,(q.src.y||0)+q.sh,q.src.z];return q.a}
 // the carbine: one shot along the sight. Returns what it struck
 function bdShoot(H){const B=H.bd,W0=bdW(B),e=bdEye(H),d0=bdAim(H),sp=W0.spread+(W0.spreadHot-W0.spread)*B.heat/BRD.heatMax;let any=null;
@@ -119,9 +141,10 @@ function bdShoot(H){const B=H.bd,W0=bdW(B),e=bdEye(H),d0=bdAim(H),sp=W0.spread+(
     let best=W0.range,hit=null;for(const f of B.foes){if(f.dead||f.off)continue;const fx=f.x-e[0],fz=f.z-e[2],t=(fx*d[0]+fz*d[2])/Math.max(1e-6,d[0]*d[0]+d[2]*d[2]);if(t<=0||t>best)continue;const px=e[0]+d[0]*t,pz=e[2]+d[2]*t,py=e[1]+d[1]*t;if(Math.hypot(px-f.x,pz-f.z)>f.r||py<f.y||py>f.y+f.h)continue;best=t;hit=f}
     // how far the beam gets before a wall or cover
     let L=best;{const n=Math.ceil(best/.22);for(let i=2;i<n;i++){const u=i*.22;if(bdBlocked(H,e[0]+d[0]*u,e[1]+d[1]*u,e[2]+d[2]*u)){L=u;hit=null;break}}}
+    BD_LOUD=!W0.silent;if(pl===0&&!hit)try{bdStir(H,e[0]+d[0]*L,e[2]+d[2]*L,null)}catch(x){}
     B.fx.push({me:1,sx,w:W0.pellets>1?.018:B.wpn==='rifle'?.05:undefined,a:bdMuzzle(H,sx),b:[e[0]+d[0]*L,e[1]+d[1]*L,e[2]+d[2]*L],t:W.t,c:W0.silent?[.5,.25,.12]:B.wpn==='rifle'?[1,.6,.35]:[1,.45,.2]});
-    if(hit){bdHurtFoe(H,hit,W0.dmg);B.hit=W.t;any=hit}}
-  B.heat+=W0.heatShot;B.lastShot=W.t;B.kick=B.wpn==='rifle'||B.wpn==='shotgun'?1.8:1;B.shots++;B.vented=false;BD_FIRE=W0.snd;bdSnd('fire');if(!W0.auto)B.trig=false;
+    if(hit){bdHurtFoe(H,hit,W0.dmg);B.hit=W.t;any=hit}}BD_LOUD=true;
+  B.blown=true;B.heat+=W0.heatShot;B.lastShot=W.t;B.kick=B.wpn==='rifle'||B.wpn==='shotgun'?1.8:1;B.shots++;B.vented=false;BD_FIRE=W0.snd;bdSnd('fire');if(!W0.auto)B.trig=false;
   // an unsilenced shot is heard
   if(!W0.silent){const rm=bdRoomAt(H,H.x,H.z);for(const f of B.foes)if(!f.dead&&!f.off&&!f.seen&&f.room===rm&&Math.hypot(f.x-H.x,f.z-H.z)<BRD.noiseR&&BRD[f.k==='robot'?'r':'g'].see>0){f.seen=true;f.alertT=Math.min(f.alertT,W.t+BRD[f.k==='robot'?'r':'g'].react)}}
   if(B.heat>=BRD.heatMax){B.heat=BRD.heatMax;B.lock=W0.overheatT;B.trig=false;bdSnd('overheat');bdSay(B,'OVERHEAT: the '+W0.name.toLowerCase()+' is venting')}
@@ -131,10 +154,16 @@ function bdShoot(H){const B=H.bd,W0=bdW(B),e=bdEye(H),d0=bdAim(H),sp=W0.spread+(
 function bdSword(H){const B=H.bd,W0=bdW(B),K=W0.sword,t=W.t;if(!K||B.down||B.hol||t-B.swing<K.cd)return null;B.swing=t;bdSnd('sword');const d=bdAim(H);let tg=null,bd=K.reach;
   for(const f of B.foes){if(f.dead||f.k==='robot')continue;const dx=f.x-H.x,dz=f.z-H.z,L=Math.hypot(dx,dz);if(L<bd&&(dx*d[0]+dz*d[2])/Math.max(.01,L)>K.cone){bd=L;tg=f}}
   if(!tg)return null;const back=Math.sin(tg.yaw)*(H.x-tg.x)+Math.cos(tg.yaw)*(H.z-tg.z)<-.2*bd,how=!tg.seen?'unaware':t<(tg.stunT||0)?'stunned':back?'from behind':tg.hp<=BRD.g.hp*K.finish?'finisher':null;
-  if(!how){bdSay(B,'He sees it coming: the sword is for takedowns and finishers');return null}tg.hp=0;tg.armor=0;bdHurtFoe(H,tg,1);B.takedowns++;B.hit=t;bdSay(B,how==='finisher'?'Finisher':'Takedown ('+how+')');return tg}
+  if(!how){bdSay(B,'He sees it coming: the sword is for takedowns and finishers');return null}tg.hp=0;tg.armor=0;BD_LOUD=false;bdHurtFoe(H,tg,1);BD_LOUD=true;B.takedowns++;B.hit=t;bdSay(B,how==='finisher'?'Finisher':'Takedown ('+how+')');return tg}
 let BD_FIRE='carbine';
-function bdHurtFoe(H,f,dmg){bdSnd(f.armor>0?'armor':'hit',bdVol(f.x,f.z));const a=Math.min(f.armor,dmg*.6);f.armor-=a;f.hp-=dmg-a;f.seen=true;f.alertT=Math.min(f.alertT,W.t+.25);if(f.hp<=0){f.dead=true;f.deadT=W.t;f.cv=null;f.crouch=0;if(f.rf){const B=H.bd;B.G=Math.max(0,B.G-BRD.reinf.share*B.G0/(B.n0||14))}bdSnd('fall',bdVol(f.x,f.z));H.bd.kills++;if(f.n&&f.n.fig)f.n.fig.act='idle';if(f.key){H.bd.drop={x:f.x,z:f.z}}}}
-function bdHurtMe(H,dmg){const B=H.bd;if(B.down)return;const sh=Math.min(B.shield,dmg);B.shield-=sh;dmg-=sh;bdSnd(dmg>0?'hurt':'armor');const a=Math.min(B.armor,dmg*BRD.armorAbs);B.armor-=a;B.hp-=dmg-a;B.lastHurt=B.hurt=W.t;if(B.hp<=0){B.hp=0;B.down=true;B.downT=W.t;B.trig=false}}
+// what a guard notices (6 Dec 2026, user: "guards just stand around while others nearby get shot at"): a comrade hit or dropped,
+// or a shot striking near. A loud shot rouses the compartment; a silenced one, or the sword, only those who see it happen.
+let BD_LOUD=true;
+function bdStir(H,x,z,victim){const B=H.bd,t=W.t,K=BRD.stir,rm=bdRoomAt(H,x,z);for(const f of B.foes){if(f===victim||f.dead||f.off)continue;const G0=f.k==='robot'?BRD.r:BRD.g;if(!(G0.see>0))continue;const dx=x-f.x,dz=z-f.z,d=Math.hypot(dx,dz);if(d>G0.see)continue;
+    let dy=Math.atan2(dx,dz)-f.yaw;while(dy>Math.PI)dy-=TAU;while(dy<-Math.PI)dy+=TAU;const sees=(BD_LOUD||Math.cos(dy)>G0.fov||d<K.close)&&bdLOS(H,[f.x,f.y+1.45,f.z],[x,1.2,z]);
+    if(!(victim?(sees||(BD_LOUD&&f.room===rm)):(d<K.impact&&sees)))continue;if(!f.seen){f.seen=true;f.alertT=Math.min(f.alertT,t+G0.react);f.burst=G0.burst}f.lost=t+K.wary;f.thr=bdEye(H);if(!f.called&&!f.callT)f.callT=t+K.call}}
+function bdHurtFoe(H,f,dmg){try{bdStir(H,f.x,f.z,f)}catch(e){}bdSnd(f.armor>0?'armor':'hit',bdVol(f.x,f.z));const a=Math.min(f.armor,dmg*.6);f.armor-=a;f.hp-=dmg-a;f.seen=true;f.alertT=Math.min(f.alertT,W.t+.25);if(f.hp<=0){f.dead=true;f.deadT=W.t;f.cv=null;f.crouch=0;if(f.rf){const B=H.bd;B.G=Math.max(0,B.G-BRD.reinf.share*B.G0/(B.n0||14))}bdSnd('fall',bdVol(f.x,f.z));H.bd.kills++;if(f.n&&f.n.fig)f.n.fig.act='idle';if(f.key){H.bd.drop={x:f.x,z:f.z}}}}
+function bdHurtMe(H,dmg){const B=H.bd;if(B.down)return;const sh=Math.min(B.shield,dmg);B.shield-=sh;dmg-=sh;bdSnd(dmg>0?'hurt':'armor');const a=Math.min(B.armor,dmg*(B.abs===undefined?BRD.armorAbs:B.abs));B.armor-=a;B.hp-=dmg-a;B.lastHurt=B.hurt=W.t;if(B.hp<=0){B.hp=0;B.down=true;B.downT=W.t;B.trig=false}}
 function bdSwap(H){const B=H.bd;if(B.swap>0||B.down)return false;if(B.cells<=0){bdSnd('dry');bdSay(B,'No spare cells: let it vent');return false}B.cells--;B.swapT0=bdW(B).swapT;B.swap=B.swapT0;B.trig=false;bdSnd('swapOut');return true}
 function bdMed(H){const B=H.bd;if(B.medT>0||B.down||B.med<=0||B.hp>=BRD.hp)return false;B.med--;B.medT=BRD.medT;bdSnd('med');return true}
 // a guard
@@ -192,23 +221,25 @@ function bdGait(u,n,dt,aimYaw){const mv=Math.hypot(u.x-(u.gx===undefined?u.x:u.g
 // one step of the drill. True while the unit is out of cover and may fire (or has no cover to use).
 function bdCoverStep(H,u,K,room,th,dt,team){const t=W.t;let cv=u.cv;
   if(!cv){u.crouch=0;u.pose=null;if(u.noCov||t<(u.cvT||0))return true;u.cvT=t+1.2;cv=u.cv=bdCoverPick(H,u,room,th,team,u.cvSkip);if(!cv)return true}
-  if(cv.st==='go'){u.crouch=0;u.pose='walk';if(bdGoTo(H,u,cv.p.x,cv.p.z,dt,K.spd*(u.flank?1.5:1))){cv.st='hide';cv.until=t+K.hideT*(.3+Math.random()*.5)}else if(t-cv.t0>7){u.cv=null;u.cvT=t+2}return false}
+  if(cv.st==='go'){u.crouch=0;u.pose='walk';if(bdGoTo(H,u,cv.p.x,cv.p.z,dt,K.spd*(u.flank?1.5:1))){cv.st='hide';cv.ex=0;cv.until=t+K.hideT*(.3+Math.random()*.5)}else if(t-cv.t0>7){u.cv=null;u.cvT=t+2}return false}
   if(cv.st==='hide'){bdWalk(H,u,cv.p.x,cv.p.z,3,dt);u.crouch=cv.low?1:0;u.pose=cv.low?'crouch':'idle';
-    if(bdLOS(H,[cv.p.x,cv.low?.8:1.5,cv.p.z],th)){u.cvSkip=cv.p.c;u.cv=null;u.cvT=t+.3;u.crouch=0;u.pose=null;return true}
+    if(bdLOS(H,[cv.p.x,cv.low?.8:1.5,cv.p.z],th)){cv.ex=(cv.ex||0)+dt;if(cv.ex>BRD.g.exposed){u.cvSkip=cv.p.c;u.cv=null;u.cvT=t+.3;u.crouch=0;u.pose=null;return true}}else cv.ex=0;
     if(t>cv.until){cv.st='peek';cv.pt=t;u.burst=K.burst;u.burstDone=false;u.nextShot=Math.max(u.nextShot||0,t+K.peekT)}return false}
   u.crouch=0;u.pose='aim';const at=bdWalk(H,u,cv.q.x,cv.q.z,3,dt);
-  if(u.burstDone||t-cv.pt>K.peekT+K.burst/K.rof+2.5){u.burstDone=false;cv.n++;if(cv.n>=(u.flank?1:u.sup?99:K.relocate)){u.cvSkip=cv.p.c;u.cv=null;u.cvT=t+.2}else{cv.st='hide';cv.until=t+K.hideT*(u.sup?.35:1)*(.6+Math.random()*.8)}return false}
+  if(u.burstDone||t-cv.pt>K.peekT+K.burst/K.rof+2.5){u.burstDone=false;cv.n++;if(cv.n>=(u.flank?1:u.sup?99:K.relocate)){u.cvSkip=cv.p.c;u.cv=null;u.cvT=t+.2}else{cv.st='hide';cv.ex=0;cv.until=t+K.hideT*(u.sup?.35:1)*(.6+Math.random()*.8)}return false}
   return at||cv.low}
 function bdFoeTick(H,f,dt){const B=H.bd,rb=f.k==='robot',G0=rb?BRD.r:BRD.g,n=f.n,t=W.t;if(f.dead){if(n)n.fall=clamp((t-f.deadT)/.5,0,1);return}if(f.off)return;
   if(f.noCov===undefined)f.noCov=rb||Math.random()<G0.noCov;
   if(t<(f.stunT||0)){f.tg=null;f.pickT=f.stunT;if(n){if(n.fig)n.fig.act='crouch';n.x=f.x;n.z=f.z;n.yaw=f.yaw}f.crouch=0;f.h=G0.h;return}
+  if(f.callT&&t>f.callT){f.callT=0;f.called=true;if(f.seen)for(const o of B.foes)if(o!==f&&!o.dead&&!o.off&&o.room===f.room&&!o.seen){o.seen=true;o.alertT=Math.min(o.alertT,t+BRD.g.react);o.burst=BRD.g.burst;o.lost=t+BRD.stir.wary;o.thr=f.thr;o.called=true}}
   const up=[f.x,f.y+(rb?1.5:1.45),f.z];
   // who it shoots at: you, or one of your soldiers it can see (looked at afresh a few times a second; a guard down behind
   // a crate still knows where you were)
-  if(t>(f.pickT||0)){f.pickT=t+.4;f.tg=null;const C=[],e=bdEye(H),dx=e[0]-f.x,dz=e[2]-f.z,d=Math.hypot(dx,dz);let dy=Math.atan2(dx,dz)-f.yaw;while(dy>Math.PI)dy-=TAU;while(dy<-Math.PI)dy+=TAU;
-    if(!B.down&&d<G0.see&&(f.seen||B.alarm||Math.cos(dy)>G0.fov||d<G0.hear)&&bdLOS(H,up,e))C.push({me:1,w:2});
+  if(t>(f.pickT||0)){f.pickT=t+.4;const prev=f.tg;f.tg=null;const C=[],e=bdEye(H),dx=e[0]-f.x,dz=e[2]-f.z,d=Math.hypot(dx,dz);let dy=Math.atan2(dx,dz)-f.yaw;while(dy>Math.PI)dy-=TAU;while(dy<-Math.PI)dy+=TAU;
+    const dis=!rb&&!B.blown&&bdHas(B,'disguise');if(!B.down&&d<(dis?Math.min(G0.see,BRD.util.disguise.near):G0.see)&&(f.seen||B.alarm||Math.cos(dy)>G0.fov||d<G0.hear)&&bdLOS(H,up,e)){C.push({me:1,w:2});if(dis){B.blown=true;bdSay(B,'Your disguise is seen through')}}
     for(const a of B.allies||[])if(!a.dead&&Math.hypot(a.x-f.x,a.z-f.z)<G0.see&&bdLOS(H,up,[a.x,bdHead(a),a.z]))C.push({a,w:1});
-    if(C.length){let w=0;for(const c of C)w+=c.w;let r=Math.random()*w;for(const c of C){r-=c.w;if(r<=0){f.tg=c;break}}}}
+    // (6 Dec 2026) a guard keeps the one he is fighting while he can still see him, so his cover stays good against him
+    {const keep=prev&&C.find(c=>prev.me?c.me:c.a===prev.a);if(keep)f.tg=keep;else if(C.length){let w=0;for(const c of C)w+=c.w;let r=Math.random()*w;for(const c of C){r-=c.w;if(r<=0){f.tg=c;break}}}}}
   const c=f.tg;let pose='idle';f.mvd=false;
   if(c&&!(c.a&&c.a.dead)&&!(c.me&&B.down)){const p=c.me?bdEye(H):[c.a.x,bdHead(c.a),c.a.z],dx=p[0]-f.x,dz=p[2]-f.z,d=Math.hypot(dx,dz),to=Math.atan2(dx,dz);let dy=to-f.yaw;while(dy>Math.PI)dy-=TAU;while(dy<-Math.PI)dy+=TAU;
     if(!f.seen||f.alertT>1e8){f.seen=true;f.alertT=t+G0.react;f.burst=G0.burst;if(rb)bdSnd('robotSee',bdVol(f.x,f.z))}f.lost=t;f.thr=p;f.aimY=to;if(rb)f.yaw+=clamp(dy,-G0.turn*dt,G0.turn*dt);if(bdLOS(H,up,p))f.seeT=(f.seeT||0)+dt;else f.seeT=Math.max(0,(f.seeT||0)-dt*.5);
@@ -221,13 +252,13 @@ function bdFoeTick(H,f,dt){const B=H.bd,rb=f.k==='robot',G0=rb?BRD.r:BRD.g,n=f.n
     if(rb&&!f.fall){if(bdLOS(H,up,p)){f.noLos=t;f.path=null}else if(t-(f.noLos||0)>1.5){const R=H.Pl.rooms[f.room];if(R)bdGoTo(H,f,clamp(p[0],R.x0+1.2,R.x1-1.2),clamp(p[2],R.z0+1.5,R.z1-1.5),dt,G0.walk)}}
     {let fy=to-f.yaw;while(fy>Math.PI)fy-=TAU;while(fy<-Math.PI)fy+=TAU;f.faced=Math.abs(fy)<(rb?.3:1.1)}
     if(can&&f.faced&&t>f.nextShot&&bdLOS(H,mz,p)){f.seeT=(f.seeT||0)+0;const pr=Math.min(G0.accMax||1,G0.acc+(G0.accGain||0)*(f.seeT||0))*(c.me&&B.crouch>.5?G0.accCrouch:1)*clamp(1.2-d/G0.accFar*.6,.25,1),hit=Math.random()<pr,o=hit?[0,0,0]:[(Math.random()-.5)*1.4,(Math.random()-.2)*.9,(Math.random()-.5)*1.4];
-      B.fx.push({src:f,sh:mz[1]-f.y,a:mz,b:[p[0]+o[0],p[1]-.25+o[1],p[2]+o[2]],t,c:rb?[1,.2,.5]:[1,.25,.2]});bdSnd(rb?'robotFire':'foeFire',bdVol(f.x,f.z));if(hit){if(c.me)bdHurtMe(H,G0.dmg);else bdHurtAlly(H,c.a,G0.dmg)}f.burst--;f.nextShot=t+(f.burst>0?1/G0.rof:G0.rest);
+      B.fx.push({src:f,sh:mz[1]-f.y,a:mz,b:[p[0]+o[0],p[1]-.25+o[1],p[2]+o[2]],t,c:rb?[1,.2,.5]:[1,.25,.2]});bdSnd(rb?'robotFire':'foeFire',bdVol(f.x,f.z));f.shotN=(f.shotN||0)+1;if(c.a)c.a.fireT=t;if(hit){if(c.me)bdHurtMe(H,G0.dmg);else bdHurtAlly(H,c.a,G0.dmg)}f.burst--;f.nextShot=t+(f.burst>0?1/G0.rof:G0.rest);
       if(f.burst<=0){f.burst=G0.burst;f.burstDone=true;
         // no cover to use: now and then a step to one side in the open
         if(!f.cv&&Math.random()<G0.step){const a=to+(Math.random()<.5?1:-1)*Math.PI/2,nx=f.x+Math.sin(a)*1.6,nz=f.z+Math.cos(a)*1.6;if(lrFloorAt(H.Pl,nx,nz,H.y)&&lrFreeAt(H,nx,nz,H.y)){f.x=nx;f.z=nz}}}}}
   else{if(f.seen&&t-(f.lost||0)>4&&!B.alarm){f.seen=false;f.alertT=1e9;f.cv=null;f.crouch=0;f.pose=null}
     // behind cover with nobody in sight: keep the drill going against where you were last seen
-    if(f.seen&&!rb&&f.thr&&f.cv){bdCoverStep(H,f,G0,f.room,f.thr,dt,B.foes);pose=f.pose||'aim'}else pose=f.seen?'aim':'idle'}
+    if(f.seen&&!rb&&f.thr){bdCoverStep(H,f,G0,f.room,f.thr,dt,B.foes);pose=f.pose||'aim'}else pose=f.seen?'aim':'idle'}
   f.h=f.crouch?1:G0.h;{const mvg=bdGait(f,n,dt,c&&f.seen&&!rb?f.aimY:null);if(n&&n.fig)n.fig.act=f.crouch?'crouch':mvg&&pose!=='aim'?'walk':pose==='walk'?'idle':pose;if(!c)f.aimY=null}}
 // ---- your drone: it rides at your shoulder, marks what it can see and fires on guards who already know you are there
 // Z sends it to scout where you aim (it marks from there, then comes back; Z again recalls it); B toggles weapons free / marking only
@@ -252,26 +283,35 @@ function bdTick(H){const B=H.bd;if(!B)return;const t=W.t,dt=clamp(t-B.t,0,.1);B.
   const cr=!B.down&&(K.KeyC||K.ControlLeft)?1:0,ln=B.down?0:(K.KeyE?1:0)-(K.KeyQ?1:0);B.crouch+=clamp(cr-B.crouch,-dt*7,dt*7);B.lean+=clamp(ln-B.lean,-dt*9,dt*9);
   {const le=B.lean*B.lean*(3-2*Math.abs(B.lean))*Math.sign(B.lean);let lx=le*BRD.leanX;const rx=-Math.cos(H.yaw),rz=Math.sin(H.yaw);
     // don't lean the eye through a wall
-    {const ey=1.6+B.crouch*BRD.crouchEye;for(let i=0;i<6&&lx!==0&&(bdBlocked(H,H.x+rx*lx*1.3,ey,H.z+rz*lx*1.3)||bdBlocked(H,H.x+rx*lx*.65,ey,H.z+rz*lx*.65));i++)lx*=.7;if(Math.abs(lx)<.04)lx=0}
+    {const ey=1.6+B.crouch*BRD.crouchEye;for(let i=0;i<6&&lx!==0&&(bdBlockedW(H,H.x+rx*lx*1.3,ey,H.z+rz*lx*1.3)||bdBlockedW(H,H.x+rx*lx*.65,ey,H.z+rz*lx*.65));i++)lx*=.7;if(Math.abs(lx)<.04)lx=0}
     H.ex=rx*lx;H.ez=rz*lx;H.ey=B.crouch*BRD.crouchEye-(B.down?clamp((t-B.downT)/.6,0,1)*1.2:0);H.roll=-le*BRD.leanRoll;H.spd=B.down?0:(1-(1-BRD.crouchSpd)*B.crouch)*(1-(1-BRD.leanSpd)*Math.abs(B.lean))}
   // holstered (Y): the carbine goes down and away over a third of a second; no firing; a slightly freer stride
-  B.holA+=clamp((B.hol?1:0)-B.holA,-dt*3.2,dt*3.2);H.spd*=1+BRD.holsterSpd*B.holA;
+  B.holA+=clamp((B.hol?1:0)-B.holA,-dt*3.2,dt*3.2);H.spd*=(1+BRD.holsterSpd*B.holA)*(B.aspd||1);
   // the carbine
   const W0=bdW(B);if(B.swap>0){B.swap-=dt;if(B.swap<=0){B.swap=0;B.heat=0;B.lock=0;bdSnd('swapIn')}}
   else if(B.lock>0){B.lock-=dt;B.heat=BRD.heatMax*clamp(B.lock/W0.overheatT,0,1);if(B.lock<=0){B.lock=0;B.heat=0}}
   else{if(B.trig&&!B.hol&&B.holA<.15&&!B.cut&&!B.down&&!H.panel&&B.medT<=0&&B.cook<0&&t-B.lastShot>=1/W0.rof)bdShoot(H);if(t-B.lastShot>W0.ventWait){if(!B.vented&&B.heat>BRD.heatMax*.25){B.vented=true;bdSnd('vent')}B.heat=Math.max(0,B.heat-W0.vent*dt)}}
   B.kick=Math.max(0,B.kick-dt*9);
   if(B.medT>0){B.medT-=dt;if(B.medT<=0){B.medT=0;B.hp=Math.min(BRD.hp,B.hp+BRD.medHeal)}}
-  if(!B.down&&t-B.lastHurt>BRD.shieldWait&&B.shield<BRD.shield)B.shield=Math.min(BRD.shield,B.shield+BRD.shieldRegen*dt);
-  B.units=B.foes.concat(B.allies||[],[{x:H.x,z:H.z}]);for(const f of B.foes)bdFoeTick(H,f,dt);bdNadeTick(H);if(B.allies)bdAllyTick(H,dt);bdDroneTick(H,dt);
+  {const sm=B.shieldMax===undefined?BRD.shield:B.shieldMax;if(!B.down&&t-B.lastHurt>BRD.shieldWait&&B.shield<sm)B.shield=Math.min(sm,B.shield+BRD.shieldRegen*dt)}
+  B.units=B.foes.concat(B.allies||[],[{x:H.x,z:H.z}]);for(const f of B.foes)bdFoeTick(H,f,dt);bdNadeTick(H);if(B.allies)bdAllyTick(H,dt);bdDroneTick(H,dt);bdTurretTick(H);
   B.fx=B.fx.filter(q=>t-q.t<BRD.beamT);
   if(H.site.def.bdTick)H.site.def.bdTick(H,dt)}
-function bdTorch(H){const B=H.bd,s=lrNear();if(B.down||!H.gates)return;if(B.cut){B.cut=null;bdSay(B,'Torch off');return}if(!s||!s.gate||H.gates[s.gate].open){bdSay(B,'The torch cuts doors: stand at a door lock');return}const D=H.Pl.doors.find(d=>d.gate===s.gate),g=H.gates[s.gate],K=BRD.torch,P=(g.sealed||K.heavy[s.gate]?K.frame:K.lock),L=[0];for(let i=1;i<P.length;i++)L.push(L[i-1]+Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]));
+// U: the card cloner (beside the officer while he has not noticed you), else the turret, set down where you aim
+function bdUtilKey(H){const B=H.bd,U=BRD.util,t=W.t;if(B.down)return;
+  if(bdHas(B,'cloner')&&!B.key){const f=B.foes.find(f=>f.key&&!f.dead&&Math.hypot(f.x-H.x,f.z-H.z)<U.cloner.reach);if(f){if(f.seen){bdSay(B,'He has seen you: no cloning his card now');return}B.key=true;bdSnd('hackOk');bdSay(B,'Card cloned: you have the officer\'s key');return}if(!bdHas(B,'turret')){bdSay(B,'Card cloner: get within '+U.cloner.reach+' m of the officer, unnoticed');return}}
+  if(bdHas(B,'turret')){if(B.turrets<=0){bdSay(B,'No turret left');return}const p=bdAimPoint(H),d=Math.hypot(p.x-H.x,p.z-H.z),k=d>U.turret.reach?U.turret.reach/d:1;B.turrets--;B.turret={x:H.x+(p.x-H.x)*k,z:H.z+(p.z-H.z)*k,y:0,yaw:H.yaw,until:t+U.turret.life,next:t+.6};bdSnd('door',.5);bdSay(B,'Turret down');return}
+  bdSay(B,'Nothing in your utility slots to use here')}
+function bdTurretTick(H){const B=H.bd,T=B.turret,K=BRD.util.turret,t=W.t;if(!T)return;if(t>T.until){B.turret=null;bdSay(B,'The turret has run down');return}let tg=null,bd=K.see;for(const f of B.foes){if(f.dead||f.off)continue;const d=Math.hypot(f.x-T.x,f.z-T.z);if(d<bd&&bdLOS(H,[T.x,.9,T.z],[f.x,f.y+(f.crouch?.8:1.2),f.z])){bd=d;tg=f}}
+  if(!tg)return;T.yaw=Math.atan2(tg.x-T.x,tg.z-T.z);if(t<T.next)return;T.next=t+1/K.rof;const hit=Math.random()<K.acc;B.fx.push({w:.02,src:T,sh:.9,a:[T.x,.9,T.z],b:[tg.x+(hit?0:(Math.random()-.5)),tg.y+1.1,tg.z+(hit?0:(Math.random()-.5))],t,c:[.5,.9,1]});bdSnd('allyFire',bdVol(T.x,T.z));if(hit)bdHurtFoe(H,tg,K.dmg)}
+function bdTurretMesh(){const key='bd_turret';if(MESH[key])return MESH[key];const g=new GB(),D=[.1,.11,.13],M=[.5,.53,.58],C=[.3,.9,1];for(let i=0;i<3;i++){const a=i/3*TAU;g.set(Math.cos(a)*.22,.2,Math.sin(a)*.22,qMul(cvRy(-a),qAxis(0,0,1,.55,q0()),q0())).box(.05,.5,.05,D)}
+  g.set(0,.48,0).cyl(.07,.1,.2,8,D);g.set(0,.72,0).box(.26,.2,.3,M);g.set(0,.72,.3,cvRx(Math.PI/2)).cyl(.03,.03,.34,8,D);g.set(0,.72,.47,cvRx(Math.PI/2)).cyl(.04,.04,.03,8,C,.8);g.set(0,.84,-.05).box(.1,.04,.12,D);g.set(.135,.74,.05).box(.01,.06,.12,C,.8);g.set(-.135,.74,.05).box(.01,.06,.12,C,.8);g.T=null;return MESH[key]=g.upload()}
+function bdTorch(H){const B=H.bd,s=lrNear();if(B.down||!H.gates)return;if(B.charges>0&&!B.charge&&s&&s.gate&&!H.gates[s.gate].open){B.charges--;B.charge={id:s.gate,t:W.t+BRD.util.breach.fuse,x:s.a[0],z:s.a[1]};bdSnd('nade');bdSay(B,'Breaching charge set: stand clear');return}if(B.cut){B.cut=null;bdSay(B,'Torch off');return}if(!s||!s.gate||H.gates[s.gate].open){bdSay(B,'The torch cuts doors: stand at a door lock');return}const D=H.Pl.doors.find(d=>d.gate===s.gate),g=H.gates[s.gate],K=BRD.torch,P=(g.sealed||K.heavy[s.gate]?K.frame:K.lock),L=[0];for(let i=1;i<P.length;i++)L.push(L[i-1]+Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]));
   B.cut={id:s.gate,t:0,d:0,P,L,len:L[L.length-1],D,x:s.a[0],z:s.a[1],ns:D.ax==='n'||D.ax==='s',sd:(D.ax==='n'||D.ax==='s')?Math.sign(H.z-D.z)||1:Math.sign(H.x-D.x)||1};bdSay(B,'Torch lit: hold fire and trace the marked line (T puts it out)')}
 // a point of the cut line, d metres along it, as [u across the door, v up it]; and where your aim meets the door
 function bdCutAt(c,d){d=clamp(d,0,c.len);let i=1;while(i<c.L.length-1&&c.L[i]<d)i++;const k=(d-c.L[i-1])/Math.max(1e-6,c.L[i]-c.L[i-1]);return[c.P[i-1][0]+(c.P[i][0]-c.P[i-1][0])*k,c.P[i-1][1]+(c.P[i][1]-c.P[i-1][1])*k]}
 function bdCutAim(H,c){const e=bdEye(H),d=bdAim(H),D=c.D,f=c.ns?D.z+c.sd*.12:D.x+c.sd*.12,den=c.ns?d[2]:d[0];if(Math.abs(den)<1e-4)return null;const u=(f-(c.ns?e[2]:e[0]))/den;if(u<=0||u>6)return null;return[(c.ns?e[0]+d[0]*u-D.x:e[2]+d[2]*u-D.z),e[1]+d[1]*u-D.y]}
-function bdKey(H,c){const B=H.bd;const dg=/^(Digit|Numpad)([1-7])$/.exec(c);if(B.allies&&B.allies.length&&!B.down){if(dg){bdOrder(H,BRD.ord.keys[+dg[2]-1]);return}if(c==='Tab'){B.sel=(B.sel+1)%3;bdSnd('order');bdSay(B,'Orders go to: '+(B.sel===2?'both teams':BRD.ord.teams[B.sel].toLowerCase()));return}if(c==='KeyG'){bdGo(H);return}}if(c==='KeyY'){if(!B.down){B.hol=!B.hol;B.trig=false;bdSnd(B.hol?'swapOut':'swapIn',.6);bdSay(B,B.hol?'Weapon holstered':'Weapon drawn')}return}if(c==='KeyJ'){bdSword(H);return}if(c==='KeyT'){bdTorch(H);return}if(c==='KeyZ'||c==='KeyB'){bdDroneKey(H,c);return}if(c==='KeyR')bdSwap(H);else if(c==='KeyH')bdMed(H);else if(c==='KeyF'||c==='Enter'){const s=lrNear();if(s&&!B.down)lrUseS(s)}else if(c==='Escape'&&H.site.def.bdEsc)H.site.def.bdEsc(H)}
+function bdKey(H,c){const B=H.bd;const dg=/^(Digit|Numpad)([1-7])$/.exec(c);if(B.allies&&B.allies.length&&!B.down){if(dg){bdOrder(H,BRD.ord.keys[+dg[2]-1]);return}if(c==='Tab'){B.sel=(B.sel+1)%3;bdSnd('order');bdSay(B,'Orders go to: '+(B.sel===2?'both teams':BRD.ord.teams[B.sel].toLowerCase()));return}if(c==='KeyG'){bdGo(H);return}}if(c==='KeyY'){if(!B.down){B.hol=!B.hol;B.trig=false;bdSnd(B.hol?'swapOut':'swapIn',.6);bdSay(B,B.hol?'Weapon holstered':'Weapon drawn')}return}if(c==='KeyJ'){bdSword(H);return}if(c==='KeyU'){bdUtilKey(H);return}if(c==='KeyT'){bdTorch(H);return}if(c==='KeyZ'||c==='KeyB'){bdDroneKey(H,c);return}if(c==='KeyR')bdSwap(H);else if(c==='KeyH')bdMed(H);else if(c==='KeyF'||c==='Enter'){const s=lrNear();if(s&&!B.down)lrUseS(s)}else if(c==='Escape'&&H.site.def.bdEsc)H.site.def.bdEsc(H)}
 addEventListener('mouseup',ev=>{const H=LR;if(H&&H.bd&&ev.button===0)H.bd.trig=false;if(H&&H.bd&&ev.button===1)H.keys.MouseMid=false},true);
 addEventListener('blur',()=>{if(LR&&LR.bd)LR.bd.trig=false});addEventListener('contextmenu',ev=>{if(LR&&LR.bd)ev.preventDefault()},true);
 // ---- the view model: the carbine and your arms, drawn last over the room; the beams
@@ -314,7 +354,7 @@ function bdGunMesh(k){const key='bd_gun2_'+k;if(MESH[key])return MESH[key];const
     bdExt(g,[[-.1,-.03],[.15,-.03],[.19,-.005],[.19,.04],[.14,.062],[-.07,.062],[-.1,.04]],.046,.012,M);bdExt(g,[[.02,-.03],[.15,-.03],[.14,-.056],[.03,-.056]],.036,.008,D);
     bdExt(g,[[-.09,-.03],[-.02,-.03],[-.045,-.165],[-.115,-.155]],.04,.012,D);bdExt(g,[[-.02,-.035],[.05,-.035],[.045,-.05],[-.01,-.078]],.012,.003,M2);
     g.set(0,.018,.2,rx).cyl(.012,.013,.03,8,D);g.set(0,.064,.03).box(.012,.004,.16,[.04,.04,.05]);for(const sd of[-1,1])g.set(sd*.0235,.02,.05).box(.002,.004,.2,k==='gun_pistolS'?C:A,.8);g.set(0,.07,-.06).box(.012,.012,.02,D);g.set(0,.068,.15).box(.006,.01,.012,D);
-    if(k==='gun_pistolS'){g.set(0,.018,.29,rx).cyl(.023,.023,.16,8,[.07,.07,.08]);for(const z of[.23,.29,.35])g.set(0,.018,z,rx).cyl(.0245,.0245,.008,8,[.16,.17,.2]);g.set(0,.018,.372,rx).cyl(.012,.012,.004,8,[.3,.5,.6],.5)}else g.set(0,.018,.217,rx).cyl(.009,.009,.004,8,A,.9)}
+    if(k==='gun_pistolS'){g.set(0,.018,.225,rx).cyl(.018,.03,.03,10,[.16,.17,.2]);g.set(0,.018,.345,rx).cyl(.034,.034,.21,10,[.3,.32,.36]);for(const z of[.27,.31,.35,.39,.43])g.set(0,.018,z,rx).cyl(.0365,.0365,.012,10,[.07,.07,.08]);g.set(0,.018,.455,rx).cyl(.034,.026,.012,10,[.07,.07,.08]);g.set(0,.018,.463,rx).cyl(.012,.012,.004,8,[.3,.6,.7],.6);g.set(0,.054,.34).box(.008,.004,.16,C,.7)}else g.set(0,.018,.217,rx).cyl(.009,.009,.004,8,A,.9)}
   else if(k==='vent_pistol'){g.set(0,.067,.03).box(.008,.003,.15,[1,1,1],1);g.set(0,.018,.22,rx).cyl(.008,.008,.004,8,[1,1,1],1)}
   else if(k==='gun_rifle'){
     // the rifle: a long receiver and a slim shroud to a long barrel, a scope on a rail, a fixed stock with a cheek piece
@@ -343,13 +383,15 @@ function bdGunMesh(k){const key='bd_gun2_'+k;if(MESH[key])return MESH[key];const
   else if(k==='cell'){g.set(0,0,0).cyl(.027,.03,.12,10,[.16,.18,.22]);g.set(0,-.004,.0).cyl(.031,.031,.07,10,[1,1,1],1,false);g.set(0,.045,0).cyl(.032,.032,.012,10,[.16,.18,.22]);g.set(0,-.045,0).cyl(.032,.032,.012,10,[.16,.18,.22]);g.set(0,.064,0).cyl(.034,.03,.014,10,A)}
   else if(k==='arm'){const S1=[.72,.74,.78],S2=[.3,.32,.36];
     // sleeve: two tapered round segments, a forearm plate with a lit seam, a cuff
-    g.set(0,0,-.2,rx).cyl(.058,.047,.3,12,S1);g.set(0,0,-.37,rx).cyl(.064,.058,.06,12,S2);g.set(0,.012,-.16,rx).cyl(.05,.043,.17,12,S2);g.set(0,.058,-.16).box(.012,.004,.14,C,.7);g.set(0,0,-.045,rx).cyl(.049,.044,.03,12,[.08,.08,.1]);
+    g.set(0,0,-.2,rx).cyl(.058,.047,.3,12,S1);g.set(0,0,-.37,rx).cyl(.064,.058,.06,12,S2);g.set(0,-.012,-.425,null,1,.95,1).sphere(.07,5,9,[.1,.1,.12]);g.set(0,-.17,-.52,cvRx(.56)).cyl(.076,.066,.34,12,S1);g.set(0,-.2,-.535,cvRx(.56)).cyl(.08,.074,.12,12,S2);g.set(0,-.33,-.62,cvRx(.56)).cyl(.09,.08,.08,12,S2);g.set(0,.012,-.16,rx).cyl(.05,.043,.17,12,S2);g.set(0,.058,-.16).box(.012,.004,.14,C,.7);g.set(0,0,-.045,rx).cyl(.049,.044,.03,12,[.08,.08,.1]);
     // glove: a round palm, four fingers wrapped across the grip, the thumb over the top
     g.set(0,-.005,.01,null,1,.82,1.15).sphere(.046,6,10,[.1,.1,.12]);for(let i=0;i<4;i++){g.set(0,.026-i*.021,.058,rz).cyl(.0115,.0115,.074,7,[.13,.13,.16]);g.set(.036,.026-i*.021,.04,cvRx(Math.PI/2)).cyl(.011,.011,.04,7,[.13,.13,.16])}g.set(-.03,.04,.03,cvRx(1.1)).cyl(.013,.011,.06,7,[.13,.13,.16]);g.set(0,.035,-.01).box(.05,.012,.04,S2)}
   g.T=null;return MESH[key]=g.upload()}
 const BD_DRC=new Float32Array([.55,.6,.68]);const _bgv={x:0,y:0,z:0},_bgq={x:0,y:0,z:0,w:1},_bgq2={x:0,y:0,z:0,w:1},_bgc=new Float32Array(3),BD_ARM=new Float32Array([.5,.54,.6]);
 function bdView(H,rel,t){const B=H.bd;if(!B)return;const cube=htUnit('cube');
   if(B.drone){try{const D=B.drone,q={x:0,y:0,z:0,w:1},q2={x:0,y:0,z:0,w:1};qAxis(0,1,0,H.yaw,q);qMul(H.q,q,q2);G.uniform3f(PM.u.uSun,.3,.28,.25);G.uniform3f(PM.u.uAmb,.42,.42,.44);{const yw=Math.hypot(D.vx||0,D.vz||0)>.6?Math.atan2(D.vx,D.vz):H.yaw;D.yw=D.yw===undefined?yw:D.yw+Math.atan2(Math.sin(yw-D.yw),Math.cos(yw-D.yw))*.12;const fx=Math.sin(D.yw),fz=Math.cos(D.yw),af=((D.ax||0)*fx+(D.az||0)*fz),al=((D.ax||0)*fz-(D.az||0)*fx);qAxis(0,1,0,D.yw,q);qMul(q,qAxis(1,0,0,clamp(af*.012,-.3,.3),q2),q);qMul(q,qAxis(0,0,1,clamp(-al*.014,-.4,.4),q2),q);qMul(H.q,q,q2)}if(typeof IW_ART==='object'&&IW_ART.on){rel(D.x,D.y,D.z,q2,1);drawMesh(bdDroneMesh2('body'),MM,D.offT?[.3,.3,.33]:BD_DRC);if(!D.offT)for(const sx of[-1,1])for(const sz of[-1,1]){const v={x:0,y:0,z:0},qb={x:0,y:0,z:0,w:1};qRot(q,sx*.27,.03,sz*.2,v);qMul(q2,qAxis(0,1,0,t*38*sx*sz,qb),qb);rel(D.x+v.x,D.y+v.y,D.z+v.z,qb,1);drawMesh(bdDroneMesh2('blade'),MM,BD_DRC)}}else{rel(D.x,D.y,D.z,q2,.7);drawMesh(iwBotMesh('drone',bdDroneStyle()),MM,D.offT?[.25,.25,.28]:BD_DRC)}}catch(e){}}
+  if(B.turret){const T=B.turret;qMul(H.q,qAxis(0,1,0,T.yaw,_bgq),_bgq2);rel(T.x,0,T.z,_bgq2,1);drawMesh(bdTurretMesh(),MM,ONE3)}
+  if(B.charge){const C=B.charge;rel(C.x,1.2,C.z,H.q,.2,.14,.12);drawMesh(cube,MM,(t*6%1)<.5?[1,.3,.2]:[.3,.3,.32],(t*6%1)<.5?[1,.2,.1]:ZERO3)}
   for(const N of B.nades){if(N.done)continue;const P=bdNadePos(N,t);qMul(H.q,qAxis(.6,.3,.74,(t-(N.t0||0))*9,_bgq),_bgq2);rel(P[0],P[1]+.06,P[2],_bgq2,1.5);drawMesh(bdGrenMesh(N.gk||(N.k==='flash'?'stun':N.k)),MM,ONE3)}
   // beams (light)
   G.enable(G.BLEND);G.blendFunc(G.ONE,G.ONE);G.depthMask(false);
@@ -381,8 +423,9 @@ function bdViewGun(H,B,t,at,gx,gy,gz,VS,sw){const V=BD_VW[B.wpn]||BD_VW.carbine,
   for(const[x,kk]of guns){const z=gz+(kk?0:kz);at(x,gy,z,_bgq2,VS);drawMesh(bdGunMesh(V.m),MM);at(x-.015,gy-.07,z-.09,_bgq2,VS);drawMesh(bdGunMesh('arm'),MM,BD_ARM);
     {let cy=V.cell[0],cz=V.cell[1],glow=.55+.25*Math.sin(t*9),dim=1;if(sw>=0){if(sw<.4){cy-=sw/.4*.5;dim=.15;glow=.1}else{cy-=(1-(sw-.4)/.6)*.3;glow=1}}qRot(_bgq2,0,cy*VS,cz*VS,_bgv);const ox=_bgv.x,oy=_bgv.y,oz=_bgv.z;qRot(cam.q,x,gy,z,_bgv);mModel(MM,_bgv.x+ox,_bgv.y+oy,_bgv.z+oz,_bgq2,VS*V.cell[2],VS*V.cell[2],VS*V.cell[2]);_bgc[0]=.4*dim+.6*glow*.3;_bgc[1]=.9*glow;_bgc[2]=glow;drawMesh(bdGunMesh('cell'),MM,_bgc)}}
   if(V.two){qMul(_bgq2,qAxis(0,1,0,-.55,_bgq),_bgq);at(gx+.09,gy-.065,gz+.11+(V.fwd||0),_bgq,VS);drawMesh(bdGunMesh('arm'),MM,BD_ARM)}
-  if(V.sword){const u=clamp((t-B.swing)/.32,0,1),k=u<1?Math.sin(Math.PI*u):0,sq={x:0,y:0,z:0,w:1};at(-gx+.03-k*.16,gy-.05+k*.1,gz-.06+k*.12,_bgq2,VS);drawMesh(bdGunMesh('arm'),MM,BD_ARM);
-    qMul(_bgq2,qAxis(0,0,1,-.25-k*1.1,_bgq),sq);qMul(sq,qAxis(1,0,0,-1.15+k*1.25,_bgq),sq);at(-gx+.03-k*.16,gy-.03+k*.1,gz-.02+k*.12,sq,VS);drawMesh(bdGunMesh('sword'),MM)}
+  // the sword in the off hand: carried low at the hip, point forward and up across the view; the swing draws it up and across
+  if(V.sword){const u=clamp((t-B.swing)/.34,0,1),k=u<1?Math.sin(Math.PI*u)*Math.sin(Math.PI*u*.5+.4)*1.15:0,sq={x:0,y:0,z:0,w:1},hx=-gx+.03-k*.13,hy=gy-.07+k*.11,hz=gz-.1+k*.16;at(hx+.01,hy-.03,hz-.07,_bgq2,VS);drawMesh(bdGunMesh('arm'),MM,BD_ARM);
+    qMul(_bgq2,qAxis(0,1,0,-.2-k*.95,_bgq),sq);qMul(sq,qAxis(1,0,0,-.2+k*.45,_bgq),sq);qMul(sq,qAxis(0,0,1,.35+k*.85,_bgq),sq);at(hx,hy,hz,sq,VS);drawMesh(bdGunMesh('sword'),MM)}
   if(h>.03){G.enable(G.BLEND);G.blendFunc(G.ONE,G.ONE);G.depthMask(false);for(const[x,kk]of guns){at(x,gy,gz+(kk?0:kz),_bgq2,VS);_bgc[0]=1;_bgc[1]=.5-.3*h;_bgc[2]=.1;drawMesh(bdGunMesh(V.v),MM,_bgc,ZERO3,h*(B.lock>0?.7+.3*Math.sin(t*14):1))}G.disable(G.BLEND);G.depthMask(true)}}
 // ---- the HUD: sight, hit marker, armour and health, heat and cells, medkits
 function bdHud(H,c,SF,near){const B=H.bd;if(!B||B.hide)return;const t=W.t,cx=VW/2,cy=VH/2;
@@ -401,9 +444,10 @@ function bdHud(H,c,SF,near){const B=H.bd;if(!B||B.hide)return;const t=W.t,cx=VW/
     else if(k==='heat'){c.moveTo(0,-9);c.bezierCurveTo(1,-4,7,-2,6,3.5);c.bezierCurveTo(5.5,7.5,2,9,0,9);c.bezierCurveTo(-2,9,-5.5,7.5,-6,3.5);c.bezierCurveTo(-6.4,0,-3.5,-1,-3,-4);c.bezierCurveTo(-1.5,-3,-.5,-6,0,-9);c.fill();c.fillStyle='rgba(8,10,16,.75)';c.beginPath();c.moveTo(0,0);c.bezierCurveTo(3,3,2.5,7,0,7);c.bezierCurveTo(-2.5,7,-3,3,0,0);c.fill()}
     else if(k==='cell'){c.rect(-4.5,-6,9,14);c.stroke();c.beginPath();c.rect(-2,-8.6,4,2.6);c.rect(-2.4,-3.5,4.8,9);c.fill()}
     c.restore()};
-  const sC='#7fe9ff',aC='#c9b27a',hC=B.hp<35?'#ff5d4f':'#7fe3a0';ic('shield',38,VH-99,sC);bar(54,VH-104,196,B.shield/BRD.shield,sC,''+Math.ceil(B.shield));ic('armor',38,VH-69,aC);bar(54,VH-74,196,B.armor/BRD.armor,aC,''+Math.ceil(B.armor));ic('hp',38,VH-39,hC);bar(54,VH-44,196,B.hp/BRD.hp,hC,''+Math.ceil(B.hp));
-  {const mx=316,mC=B.medT>0?'#ffd27a':B.med>0?'#ece4cf':'rgba(236,228,207,.35)';ic('med',mx,VH-54,mC);c.fillStyle=mC;c.font=`700 14px ${SF}`;c.textAlign='left';c.fillText('× '+B.med,mx+14,VH-49);c.font=`600 10px ${SF}`;c.fillStyle='rgba(207,214,228,.7)';c.fillText(B.medT>0?'using…':'H',mx+14,VH-36)}
-  {const k=B.gsel,n=B.gren[k]||0,col=n>0?(k==='frag'?'#c3cf8f':k==='emp'?'#7fc8ff':k==='stun'?'#bfe2ff':'#b9e07a'):'rgba(236,228,207,.3)',x=398,y=VH-54;c.save();c.translate(x,y);c.fillStyle=col;c.strokeStyle=col;c.lineWidth=1.6;c.lineJoin='round';
+  const sC='#7fe9ff',aC='#c9b27a',hC=B.hp<35?'#ff5d4f':'#7fe3a0';if(B.shieldMax!==0){ic('shield',38,VH-99,sC);bar(54,VH-104,196,B.shield/(B.shieldMax||BRD.shield),sC,''+Math.ceil(B.shield))}ic('armor',38,VH-69,aC);bar(54,VH-74,196,B.armor/(B.armorMax||BRD.armor),aC,''+Math.ceil(B.armor));
+  if(B.util){const U=BRD.util,y=B.shieldMax!==0?VH-124:VH-94;c.font=`600 10px ${SF}`;c.textAlign='left';c.fillStyle='rgba(207,214,228,.8)';c.fillText((BRD.armorT[B.arm]||{name:''}).name.toUpperCase()+'  ·  '+B.util.map(k=>U[k].name+(k==='breach'?' ×'+B.charges+' (T)':k==='turret'?' ×'+B.turrets+' (U)':k==='cloner'?' (U)':'')).join('  ·  ').toUpperCase(),28,y)}ic('hp',38,VH-39,hC);bar(54,VH-44,196,B.hp/BRD.hp,hC,''+Math.ceil(B.hp));
+  if(!B.util||bdHas(B,'medkit')||B.med>0){const mx=316,mC=B.medT>0?'#ffd27a':B.med>0?'#ece4cf':'rgba(236,228,207,.35)';ic('med',mx,VH-54,mC);c.fillStyle=mC;c.font=`700 14px ${SF}`;c.textAlign='left';c.fillText('× '+B.med,mx+14,VH-49);c.font=`600 10px ${SF}`;c.fillStyle='rgba(207,214,228,.7)';c.fillText(B.medT>0?'using…':'H',mx+14,VH-36)}
+  if(!B.util||bdHas(B,'grenade')){const k=B.gsel,n=B.gren[k]||0,col=n>0?(k==='frag'?'#c3cf8f':k==='emp'?'#7fc8ff':k==='stun'?'#bfe2ff':'#b9e07a'):'rgba(236,228,207,.3)',x=398,y=VH-54;c.save();c.translate(x,y);c.fillStyle=col;c.strokeStyle=col;c.lineWidth=1.6;c.lineJoin='round';
     // the fuse head and spoon, then the body in its own shape
     c.beginPath();c.rect(-3,-13,6,4);c.fill();c.beginPath();c.moveTo(-3,-12);c.lineTo(-8,-10);c.lineTo(-8,-2);c.stroke();c.beginPath();
     if(k==='frag'){c.moveTo(-3.5,-8);c.lineTo(3.5,-8);c.lineTo(7,-4);c.lineTo(7,4);c.lineTo(3.5,8);c.lineTo(-3.5,8);c.lineTo(-7,4);c.lineTo(-7,-4);c.closePath();c.stroke();c.beginPath();c.moveTo(-7,0);c.lineTo(7,0);c.stroke()}
@@ -426,7 +470,7 @@ function bdHud(H,c,SF,near){const B=H.bd;if(!B||B.hide)return;const t=W.t,cx=VW/
     c.font=`700 11px ${SF}`;c.fillStyle='rgba(236,228,207,.9)';c.fillText(W1.name.toUpperCase()+(W1.silent?' · SILENCED':''),hx,VH-84);const u=B.upg||{},L=['dmg','rof','heat','cell','cool'].filter(k=>u[k]>0).map(k=>BRD.upg[k].name.toLowerCase()+' '+'I'.repeat(Math.min(3,u[k]))).join(' · ');if(L){c.font=`500 10px ${SF}`;c.fillStyle='rgba(159,232,192,.85)';c.fillText(L,hx,VH-96)}}
   if(B.lock>0){c.fillStyle='#ff5d4f';c.font=`700 11px ${SF}`;c.textAlign='right';c.fillText('OVERHEAT',hx+196,VH-84)}
   c.textAlign='center';if(B.msg&&t-B.msgT<2.5){c.fillStyle='#ffb07a';c.font=`700 14px ${SF}`;c.fillText(B.msg,cx,cy+70)}
-  c.font=`500 12px ${SF}`;c.fillStyle='rgba(207,214,228,.85)';c.fillText(near&&!near.shut?`F — ${near.name.toLowerCase()}: ${near.sub}`:'W A S D · Shift sprint · C crouch · Q / E peek · hold the mouse to fire · R swap cell · H medkit · V grenade · Z / B drone · Y holster · F use'+(B.wpn==='psword'?' · right mouse (or J): sword':'')+(H.gates?' · T torch':'')+(H.site.def.bdEsc?' · Esc leave':''),cx,VH-14);
+  c.font=`500 12px ${SF}`;c.fillStyle='rgba(207,214,228,.85)';c.fillText(near&&!near.shut?`F — ${near.name.toLowerCase()}: ${near.sub}`:'W A S D · Shift sprint · C crouch · Q / E peek · hold the mouse to fire · R swap cell · H medkit · V grenade · Z / B drone · Y holster · F use'+(B.wpn==='psword'?' · right mouse (or J): sword':'')+(bdHas(B,'turret')||bdHas(B,'cloner')?' · U utility':'')+(H.gates?' · T torch':'')+(H.site.def.bdEsc?' · Esc leave':''),cx,VH-14);
   // what the drone has marked: health, armour, and whether they know you are there
   {const o={};for(const f of B.foes){if(f.dead||!(t-(f.mark||-9)<BRD.drone.markT))continue;const K=f.k==='robot'?BRD.r:BRD.g;lrProj(H,f.x,f.y+(f.crouch?1.2:K.h)+.25,f.z,o);if(o.behind)continue;const w=46,x=o.x-w/2,y=o.y-14;c.fillStyle='rgba(8,10,16,.75)';c.fillRect(x-1,y-1,w+2,9);c.fillStyle='#7fe3a0';c.fillRect(x,y,w*clamp(f.hp/K.hp,0,1),3);c.fillStyle='#6fb7ff';c.fillRect(x,y+4,w*clamp(f.armor/K.armor,0,1),3);
       c.font=`700 10px ${SF}`;c.textAlign='center';const st=f.off?'OFF':f.seen?'ALERT':'UNAWARE';c.fillStyle=f.off?'#9aa3b5':f.seen?'#ff6a5a':'#d8d2bd';c.fillText((f.k==='robot'?'ROBOT · ':'')+st,o.x,y-4)}}
@@ -513,7 +557,9 @@ function bdAllyTick(H,dt){const B=H.bd,t=W.t,A0=BRD.ally,tr=B.trail;if(!tr.lengt
       if(O.door){const D=O.door,sl=(ti%2?1:-1)*(D.w/2+.55),bk=.8+.8*Math.floor(ti/2);a.sx=D.ns?D.x+sl:D.x+D.sd*bk;a.sz=D.ns?D.z+D.sd*bk:D.z+sl;if(!lrFloorAt(H.Pl,a.sx,a.sz,H.y)||bdBlocked(H,a.sx,.5,a.sz)){a.sx=D.ns?D.x+sl*.5:D.x+D.sd*(bk+.6);a.sz=D.ns?D.z+D.sd*(bk+.6):D.z+sl*.5}}
       if(O.k==='clear'||O.door){const R=H.Pl.rooms[O.room],pts=bdCoverPts(H,O.room),p=pts.length?pts[(i*5+3)%pts.length]:null;a.dx=p?p.x:R?(R.x0+R.x1)/2+((i%3)-1)*1.5:O.x;a.dz=p?p.z:R?(R.z0+R.z1)/2+((i%2)-.5)*2:O.z}}
     const near=()=>{let b=null,bd=1e9;for(const f of live){const d=Math.hypot(f.x-a.x,f.z-a.z);if(d<bd){bd=d;b=f}}return b};
-    if(O.k==='follow'){
+    // shot at in the open: to the nearest cover first (unless told to hold, or stacked at a door)
+    if(O.k!=='hold'&&!O.door&&t-(a.fireT||-99)<BRD.ally.underFire)drill=true;
+    else if(O.k==='follow'){
       // each soldier walks your own path point by point (so never through a wall), stopping a little further back than the one ahead
       const goal=(B.trN||0)-1-i*2;if(a.wi==null)a.wi=Math.max(base,goal-6);if(a.wi<base)a.wi=base;
       if(a.wi<=goal){const tg=tr[a.wi-base],dx=tg[0]-a.x,dz=tg[1]-a.z,d=Math.hypot(dx,dz);
@@ -528,10 +574,11 @@ function bdAllyTick(H,dt){const B=H.bd,t=W.t,A0=BRD.ally,tr=B.trail;if(!tr.lengt
       else{if(!a.arr){if(!a.inP){a.inP=true;a.path=null}a.arr=bdAllyGo(H,a,a.dx,a.dz,dt);moving=!a.arr}else drill=true}}
     else if(O.k==='cover')drill=true;
     // the cover drill, against the nearest of the garrison still standing
-    if(drill){const f=near();if(f){const room=bdRoomAt(H,a.x,a.z);can=bdCoverStep(H,a,A0,room,[f.x,f.y+1.4,f.z],dt,B.allies);moving=a.pose==='walk'}else{a.cv=null;a.crouch=0;a.pose=null}}
+    // (following you under fire, they take cover in the room you are in, so they keep up rather than hang back)
+    if(drill){const f=near();if(f){const room=(O.k==='follow'&&bdRoomAt(H,H.x,H.z))||bdRoomAt(H,a.x,a.z);can=bdCoverStep(H,a,A0,room,[f.x,f.y+1.4,f.z],dt,B.allies);moving=a.pose==='walk'}else{a.cv=null;a.crouch=0;a.pose=null}}
     // fire on a guard it can see
     if(t>a.pickT){a.pickT=t+.5;a.tg=null;let bd=A0.see;for(const f of live){const dd=Math.hypot(f.x-a.x,f.z-a.z);if(dd<bd&&bdLOS(H,[a.x,1.4,a.z],[f.x,f.y+(f.crouch?.8:1.2),f.z])){bd=dd;a.tg=f}}}
-    const f=a.tg,eng=f&&!f.dead&&!f.off;if(eng){if(!a.crouch)a.yaw=Math.atan2(f.x-a.x,f.z-a.z);if(can&&!a.crouch&&t>a.next){a.next=t+1/A0.rof*(.7+Math.random()*.6);const hit=Math.random()<A0.acc;B.fx.push({src:a,sh:1.4,a:[a.x,1.4,a.z],b:[f.x+(hit?0:(Math.random()-.5)*1.2),f.y+1.2,f.z+(hit?0:(Math.random()-.5)*1.2)],t,c:[.4,.9,1]});bdSnd('allyFire',bdVol(a.x,a.z));if(hit)bdHurtFoe(H,f,A0.dmg);a.burst=(a.burst||A0.burst)-1;if(a.burst<=0){a.burst=A0.burst;a.burstDone=true}}}
+    const f=a.tg,eng=f&&!f.dead&&!f.off;if(eng){if(!a.crouch)a.yaw=Math.atan2(f.x-a.x,f.z-a.z);if(can&&!a.crouch&&t>a.next){a.next=t+1/A0.rof*(.7+Math.random()*.6);const hit=Math.random()<A0.acc;B.fx.push({src:a,sh:1.4,a:[a.x,1.4,a.z],b:[f.x+(hit?0:(Math.random()-.5)*1.2),f.y+1.2,f.z+(hit?0:(Math.random()-.5)*1.2)],t,c:[.4,.9,1]});bdSnd('allyFire',bdVol(a.x,a.z));a.shotN=(a.shotN||0)+1;if(hit)bdHurtFoe(H,f,A0.dmg);a.burst=(a.burst||A0.burst)-1;if(a.burst<=0){a.burst=A0.burst;a.burstDone=true}}}
     a.state=O.door&&!O.go?(a.stk?'stacked':'stacking'):moving?'moving':drill&&a.cv?(a.cv.st==='peek'?'firing':'in cover'):eng?'firing':O.k==='hold'||a.arr?'holding':'with you';
     {const mvg=bdGait(a,n,dt,eng&&!a.crouch?Math.atan2(f.x-a.x,f.z-a.z):O.door&&a.stk&&!O.go?Math.atan2(O.door.x-a.x,O.door.z-a.z):null);n.fig.act=a.crouch?'crouch':mvg?'walk':a.pose==='aim'||eng?'aim':'idle'}}}
 function bdRobotMesh(){const key='bd_robot';if(MESH[key])return MESH[key];const g=new GB(),B=[.3,.32,.36],D=[.12,.12,.14],R=[1,.2,.15];for(const s of[-1,1]){g.set(s*.34,.75,-.12,cvRx(.35)).box(.2,.8,.24,D);g.set(s*.34,.3,.08,cvRx(-.4)).box(.18,.7,.2,B);g.set(s*.34,.05,.16).box(.3,.1,.5,D);g.set(s*.62,1.45,.25).box(.2,.24,.9,D);g.set(s*.62,1.45,.75).box(.08,.08,.2,R,.6);g.set(s*.5,1.5,-.05).box(.16,.36,.4,B)}
@@ -573,8 +620,8 @@ function bdWave(H){const B=H.bd,K=BRD.reinf,ord=['breach','mess','eng','bridge']
     const f=bdGuard(H,x,z,0,{room});f.rf=1;f.seen=true;f.alertT=W.t+.6;f.burst=BRD.g.burst;f.thr=bdEye(H);if(room!==me){const M=H.Pl.rooms[me];if(M)f.fall={room:me,x:clamp(H.x,M.x0+1,M.x1-1),z:clamp(H.z,M.z0+1,M.z1-1)};f.fell=true}made++}
   if(made){bdSnd('alarm');bdSay(B,'Reinforcements: '+((H.Pl.names&&H.Pl.names[room])||room).toLowerCase())}}
 function bdGateOpen(H,id,why){const g=H.gates[id];if(!g||g.open)return;g.open=true;g.sealed=false;bdSnd('door');bdSay(H.bd,why||'Door open')}
-function bdAlarm(H){const B=H.bd;if(B.alarm)return;B.alarm=true;B.waveT=W.t+BRD.reinf.first;bdSnd('alarm');for(const id in H.gates)if(!H.gates[id].open)H.gates[id].sealed=true;for(const f of B.foes)if(!f.dead&&!f.off){f.seen=true;f.alertT=Math.min(f.alertT,W.t+.4)}B.G*=1-BRD.shift.alarm;bdSay(B,'ALARM: the doors are sealed. Cut them with the torch.')}
-function bdHackStart(H,what,tier){const K=BRD.hack,n=K.len[tier],code=[];for(let i=0;i<n;i++)code.push(1+Math.floor(Math.random()*K.sym));H.hack={what,tier,code,tries:K.tries[tier],guess:[],log:[]};lrPanel('hack')}
+function bdAlarm(H){const B=H.bd;if(B.alarm)return;B.alarm=true;B.blown=true;B.waveT=W.t+BRD.reinf.first;bdSnd('alarm');for(const id in H.gates)if(!H.gates[id].open)H.gates[id].sealed=true;for(const f of B.foes)if(!f.dead&&!f.off){f.seen=true;f.alertT=Math.min(f.alertT,W.t+.4)}B.G*=1-BRD.shift.alarm;bdSay(B,'ALARM: the doors are sealed. Cut them with the torch.')}
+function bdHackStart(H,what,tier){const K=BRD.hack,n=K.len[tier],code=[];for(let i=0;i<n;i++)code.push(1+Math.floor(Math.random()*K.sym));H.hack={what,tier,code,tries:K.tries[tier]+(bdHas(H.bd,'hackkit')?BRD.util.hackkit.tries:0),guess:[],log:[]};lrPanel('hack')}
 function bdHackKey(H,d){const Q=H.hack;if(!Q||d<1||d>BRD.hack.sym)return;bdSnd('hackKey');Q.guess.push(d);if(Q.guess.length<Q.code.length){lrPanelDraw();return}
   const g=Q.guess,c=Q.code;let ex=0,inx=0;const cu=[],gu=[];for(let i=0;i<c.length;i++){if(g[i]===c[i])ex++;else{cu.push(c[i]);gu.push(g[i])}}for(const x of gu){const j=cu.indexOf(x);if(j>=0){inx++;cu.splice(j,1)}}Q.log.push({g:g.slice(),ex,inx});Q.guess=[];Q.tries--;
   if(ex===c.length){const w=Q.what;H.hack=null;lrPanel(null);bdSnd('hackOk');if(w==='sec'){const r=H.bd.foes.find(f=>f.k==='robot'&&!f.dead);if(r){r.off=true;bdSnd('robotOff',bdVol(r.x,r.z));bdSay(H.bd,'The security robot is shut down')}if(H.bd.alarm){H.bd.alarm=false;H.bd.alarmOff=true;bdSay(H.bd,'Security console: robot shut down, alarm silenced (sealed doors stay sealed)')}H.secDone=true}else bdGateOpen(H,w,'Lock open');return}
@@ -586,6 +633,7 @@ function bdHackHtml(H){const Q=H.hack;if(!Q)return'';const SY=['','▲','■','�
 function bdShipUse(H,s){const B=H.bd,M=H.mis;if(s.retreat){bdEnd(H,'retreat');return true}
   if(s.gate){const g=H.gates[s.gate];if(g.open){bdSay(B,'It is open');return true}
     if(g.sealed){bdSnd('doorNo');bdSay(B,'Sealed by the alarm: T cuts it with the torch');return true}
+    if(s.gate==='g0'&&bdHas(B,'keyring')){bdGateOpen(H,'g0','Your key ring opens the bulkhead');return true}
     if(s.gate==='g0'){bdSnd('doorNo');bdSay(B,'The bulkhead opens when this compartment is clear · T cuts it with the torch');return true}
     if(s.gate==='g2'&&B.key){bdGateOpen(H,'g2','The key opens the bridge door');return true}
     // a lock: the hacking puzzle (the bridge door's is a tier harder, and the officer's key spares you it)
@@ -602,11 +650,12 @@ function bdShipTick(H,dt){const B=H.bd,t=W.t;
   // the torch: it cuts only while you hold fire with your aim on the line, just ahead of where the seam has reached
   if(B.cut){const c=B.cut,g=H.gates[c.id],K=BRD.torch;c.on=false;if(g.open||B.down||Math.hypot(c.x-H.x,c.z-H.z)>BRD.torchR){B.cut=null;if(!g.open&&!B.down)bdSay(B,'Too far from the door: the torch is out')}
     else if(B.trig&&!H.panel){const a=bdCutAim(H,c);let ok=false;if(a)for(const dd of[0,.12,.24]){const p=bdCutAt(c,c.d+dd);if(Math.hypot(a[0]-p[0],a[1]-p[1])<K.tol){ok=true;break}}
-      if(ok){c.on=true;c.d+=K.spd*dt;c.t=c.d/c.len*BRD.torchT;if(t>(c.snd||0)){c.snd=t+.13;bdSnd('torch')}
+      if(ok){c.on=true;c.d+=K.spd*dt*(bdHas(B,'torch')?BRD.util.torch.k:1);c.t=c.d/c.len*BRD.torchT;if(t>(c.snd||0)){c.snd=t+.13;bdSnd('torch')}
         if(c.d>=c.len){B.cut=null;bdGateOpen(H,c.id,'Cut through: the panel drops');const D=c.D;for(const f of B.foes)if(!f.dead&&!f.off&&Math.hypot(f.x-D.x,f.z-D.z)<16){f.seen=true;f.alertT=Math.min(f.alertT,t+.3)}}}
       else if(t>(c.offS||0)){c.offS=t+1.2;bdSay(B,'Off the line: bring the torch back to the bright mark')}}}
   {const K=BRD.reinf,r=B.foes.find(f=>f.k==='robot');if(r&&!r.dead&&!r.off&&!B.alarm&&!B.alarmOff&&(r.seeT||0)>K.robotT){bdSay(B,'The robot has raised the alarm');bdAlarm(H)}
     if(B.alarm&&t>(B.waveT||1e9)&&(B.waves||0)<K.max&&!B.down)bdWave(H)}
+  if(B.charge&&t>=B.charge.t){const C=B.charge;B.charge=null;B.blown=true;bdSnd('frag',bdVol(C.x,C.z));bdGateOpen(H,C.id,'The door is blown');for(const f of B.foes)if(!f.dead&&!f.off&&Math.hypot(f.x-C.x,f.z-C.z)<BRD.util.breach.hear){f.seen=true;f.alertT=Math.min(f.alertT,t+.4)}if(Math.hypot(H.x-C.x,H.z-C.z)<2.2)bdHurtMe(H,30)}
   if(B.alarm&&!SND.b.alarmL&&t>(B.alarmS||0)){B.alarmS=t+2;try{if(!MUTE&&auOK()&&AU.on.sfx)BD_SFX.alarm(.6)}catch(e){}}
   {const r=B.foes.find(f=>f.k==='robot');if(r&&!r.dead&&!r.off&&r.seen&&r.tg&&t>(r.stepS||0)){r.stepS=t+2.2;bdSnd('robotStep',bdVol(r.x,r.z))}}
   if(B.down&&t-B.downT>BRD.downT)bdEnd(H,'down')}
@@ -734,10 +783,10 @@ function bdCellShow(){let el=document.getElementById('bdCell');const C=W&&W.bdCe
 <button class="btn pri" type="button" data-pay="1" style="margin-top:26px;font-size:15px">Pay ${fmt(pay)} cr and go free <kbd>Enter</kbd></button></div>`}}
 // ---- a save made mid-boarding keeps the fight
 function bdSnap(H){const B=H.bd,X=W.bdOn,r2=v=>Math.round(v*100)/100;return{st:{tok:X.st.tok,n:X.st.n,A:B.A,G:B.G},G0:B.G0,share:B.allies.length?B.allies[0].share:0,
-  me:{x:r2(H.x),z:r2(H.z),yaw:r2(H.yaw),pitch:r2(H.pitch),room:H.room,sh:r2(B.shield),hp:r2(B.hp),armor:r2(B.armor),heat:r2(B.heat),cells:B.cells,med:B.med,kills:B.kills,wpn:B.wpn},
+  me:{x:r2(H.x),z:r2(H.z),yaw:r2(H.yaw),pitch:r2(H.pitch),room:H.room,sh:r2(B.shield),hp:r2(B.hp),armor:r2(B.armor),heat:r2(B.heat),cells:B.cells,med:B.med,kills:B.kills,wpn:B.wpn,util:B.util,arm:B.arm},
   gates:JSON.parse(JSON.stringify(H.gates)),clear:Object.assign({},B.clear),alarm:!!B.alarm,key:!!B.key,drop:B.drop||null,robotOut:B.robotOut||0,secDone:!!H.secDone,
   waves:B.waves||0,alarmOff:!!B.alarmOff,foes:B.foes.map(f=>({room:f.room,rf:f.rf?1:0,x:r2(f.x),z:r2(f.z),yaw:r2(f.yaw),hp:r2(f.hp),armor:r2(f.armor),dead:!!f.dead,off:!!f.off,seen:!!f.seen})),allies:B.allies.map(a=>({x:r2(a.x),z:r2(a.z),hp:r2(a.hp),dead:!!a.dead}))}}
-function bdRestore(H,V){const B=H.bd,t=W.t;if(V.me.wpn&&BRD.wpn[V.me.wpn]){B.wpn=V.me.wpn;B.upg=bdFoot().upg[B.wpn]||{}}B.G0=V.G0;B.A=V.st.A;B.G=V.st.G;Object.assign(B,{shield:V.me.sh===undefined?BRD.shield:V.me.sh,hp:V.me.hp,armor:V.me.armor,heat:V.me.heat,cells:V.me.cells,med:V.me.med,kills:V.me.kills||0,alarm:V.alarm,key:V.key,drop:V.drop,robotOut:V.robotOut});B.clear=Object.assign({},V.clear);H.gates=JSON.parse(JSON.stringify(V.gates));H.secDone=V.secDone;
+function bdRestore(H,V){const B=H.bd,t=W.t;if(V.me.wpn&&BRD.wpn[V.me.wpn]){B.wpn=V.me.wpn;B.upg=bdFoot().upg[B.wpn]||{}}B.G0=V.G0;B.A=V.st.A;B.G=V.st.G;if(V.me.util)bdKit(B,V.me.util,V.me.arm);Object.assign(B,{shield:V.me.sh===undefined?BRD.shield:V.me.sh,hp:V.me.hp,armor:V.me.armor,heat:V.me.heat,cells:V.me.cells,med:V.me.med,kills:V.me.kills||0,alarm:V.alarm,key:V.key,drop:V.drop,robotOut:V.robotOut});B.clear=Object.assign({},V.clear);H.gates=JSON.parse(JSON.stringify(V.gates));H.secDone=V.secDone;
   H.x=V.me.x;H.z=V.me.z;H.yaw=V.me.yaw;H.pitch=V.me.pitch;if(V.me.room)H.room=V.me.room;
   B.waves=V.waves||0;B.alarmOff=!!V.alarmOff;if(B.alarm)B.waveT=t+BRD.reinf.every;V.foes.forEach((v,i)=>{let f=B.foes[i];if(!f&&v.rf){f=bdGuard(H,v.x,v.z,v.yaw,{room:v.room});f.rf=1}if(!f)return;Object.assign(f,{x:v.x,z:v.z,yaw:v.yaw,hp:v.hp,armor:v.armor,dead:v.dead,off:v.off,seen:v.seen});if(v.dead)f.deadT=t-9;if(v.seen)f.alertT=t+1;if(f.n){f.n.x=f.x;f.n.z=f.z;f.n.yaw=f.yaw}});
   V.allies.forEach((v,i)=>{const a=B.allies[i];if(!a)return;a.x=v.x;a.z=v.z;a.hp=v.hp;a.dead=v.dead;if(v.dead)a.deadT=t-9;a.n.x=a.x;a.n.z=a.z});B.trail=[[H.x,H.z]];B.trN=1;bdSay(B,'Back in the fight where you left it')}
@@ -792,3 +841,18 @@ function bdPubPost(H,rel,t){const B=H.pubB;if(!B||H.bd)return;const dt=clamp(t-(
   if(!B.hol&&!H.pubHome&&t-(H.pubWarn||0)>9){H.pubWarn=t;flash('Security is watching you: holster your weapon ('+'Y'+').',true)}}
 function bdPubDraw(H){if(!H||H.bd||(H.site&&H.site.def.combat))return false;const home=!H.site&&H===LR;if(!H.pubB){H.pubB=bdNew(H);H.pubB.drone=null;H.pubB.hol=true;H.pubB.holA=1;H.pubB.t=W.t;H.pubHome=home;if(H.site){const d=H.site.def;if(!d.post)d.post=bdPubPost}}
   const B=H.pubB;B.hol=!B.hol;bdSnd(B.hol?'swapOut':'swapIn',.6);if(!B.hol){H.pubWarn=W.t;flash(H.pubHome?'Weapon drawn (your own Lair: nobody minds). Y holsters it.':'Weapon drawn. Security: weapons stay holstered here. Put it away (Y).',!H.pubHome)}else flash('Weapon holstered.');return true}
+
+// ============================================================ STEP 2, stage 2: the loadout locker (6 Dec 2026)
+// In your quarters (the Lair's, a Depot's or Station's): one main weapon, armour light to heavy, two utility slots and, when
+// grenades are in one of them, their type. Everything is on issue until the vendors open (stage 4); nothing costs anything yet.
+function bdLockerHtml(H){const F=bdFoot(),U=BRD.util,W0=bdW({wpn:F.wpn,upg:F.upg[F.wpn]||{},util:F.util}),T=BRD.armorT[F.armor],B=(arg,txt,on,ttl)=>`<button class="btn sm${on?' pri':''}" type="button" data-lr="lo" data-arg="${arg}"${ttl?` title="${esc(ttl)}"`:''}>${esc(txt)}</button>`,R=(lab,h)=>`<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:0 0 9px"><span class="lab" style="min-width:86px;text-align:left">${lab}</span>${h}</div>`;
+  let h=`<div class="c-title" style="font-size:19px">Loadout locker</div><div class="c-sub" style="margin:4px 0 12px">What you carry on foot: one main weapon, your armour, two utility items. Everything here is on issue for now.</div>`;
+  h+=R('Weapon',BRD.wpnOrder.map(k=>B('w:'+k,BRD.wpn[k].name,F.wpn===k)).join(''));
+  h+=`<div class="note" style="margin:-4px 0 10px 92px;text-align:left">${Math.round(W0.dmg*W0.pellets)} damage${W0.pellets>1?' ('+W0.pellets+' beams)':''} · ${W0.rof.toFixed(1)} shots a second · ${Math.floor(BRD.heatMax/W0.heatShot)} shots to overheat · ${W0.cells} spare cells${W0.silent?' · silenced':''}${W0.sword?' · sword: takedowns and finishers':''}</div>`;
+  h+=R('Armour',Object.keys(BRD.armorT).map(k=>B('a:'+k,BRD.armorT[k].name.replace(' armour',''),F.armor===k)).join('')+`<span class="note" style="margin:0 0 0 6px">${T.armor} points · takes ${Math.round(T.abs*100)}% of a hit · ${T.spd===1?'normal pace':T.spd>1?'+'+Math.round((T.spd-1)*100)+'% pace':'−'+Math.round((1-T.spd)*100)+'% pace'}</span>`);
+  for(let i=0;i<U.slots;i++){h+=R('Utility '+(i+1),U.order.map(k=>B('u'+i+':'+k,U[k].name,F.util[i]===k,U[k].sub)).join(''));h+=`<div class="note" style="margin:-4px 0 10px 92px;text-align:left">${F.util[i]?esc(U[F.util[i]].name+': '+U[F.util[i]].sub):'empty'}</div>`}
+  if(F.util.includes('grenade'))h+=R('Grenade type',BRD.gren.order.map(k=>B('g:'+k,BRD.gren.names[k][0]+BRD.gren.names[k].slice(1).toLowerCase(),bdGrenPick()===k)).join('')+`<span class="note" style="margin:0 0 0 6px">a stack of ${BRD.gren.stack}</span>`);
+  return h+`<div class="note" style="margin:6px 0 0">A slow cutting torch is always in your kit. Without medkits health does not mend; without the personal shield there is only your armour.</div><div class="act" style="justify-content:center;margin-top:10px"><button class="btn" type="button" data-lr="x">Close <kbd>E</kbd></button></div>`}
+function bdLockerAct(arg){const F=bdFoot(),U=BRD.util,[a,k]=String(arg).split(':');if(a==='w'&&BRD.wpn[k])F.wpn=k;else if(a==='a'&&BRD.armorT[k])F.armor=k;else if(a==='g'&&BRD.gren.order.includes(k)){bdGrenPick.v=k;bdGrenPick(k)}
+  else if(/^u\d$/.test(a)&&U[k]&&U.order.includes(k)){const i=+a[1];if(i<U.slots){const j=F.util.indexOf(k);if(j>=0&&j!==i){F.util[j]=F.util[i];F.util[i]=k}else F.util[i]=k;F.util=F.util.filter(Boolean)}}
+  bdFoot();try{if(LR&&LR.pubB)LR.pubB=null;if(HT&&HT.pubB)HT.pubB=null}catch(e){}try{bdSnd('order')}catch(e){}}

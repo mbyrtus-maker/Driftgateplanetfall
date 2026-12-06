@@ -23,6 +23,11 @@ async def main():
     for name,go in [('a freeport station',"dockClick('depotwalk','')"),('the boarded escort',"dockClick('bdex','')"),('the drill room',"dockClick('bddrill','')")]:
       await ev("(()=>{if($('dock').hidden)openDock('home');%s;return 1})()"%go);await pg.wait_for_timeout(2500)
       r=json.loads(await ev(AUD));chk(name+': no prop can be walked through',not r.get('no') and not r['bad'],r)
+    # beams and sight pass every open doorway of a station, edge to edge
+    await ev("(()=>{if($('dock').hidden)openDock('home');dockClick('depotwalk','');return 1})()");await pg.wait_for_timeout(2500)
+    r=json.loads(await ev("""(()=>{const H=LR,y0=H.y,bad=[];let n=0;for(const D of H.Pl.doors){if(D.lock||D.gate)continue;const ns=D.ax==='n'||D.ax==='s';H.y=D.y;for(const u of[0,D.w/2-.12,-D.w/2+.12]){n++;const a=ns?[D.c+u,D.y+1.5,D.z+1.3]:[D.x+1.3,D.y+1.5,D.c+u],b=ns?[D.c+u,D.y+1.5,D.z-1.3]:[D.x-1.3,D.y+1.5,D.c+u];if(!bdLOS(H,a,b))bad.push([D.la,D.ax,u])}
+        const a=ns?[D.c,D.top+.3,D.z+1.3]:[D.x+1.3,D.top+.3,D.c],b=ns?[D.c,D.top+.3,D.z-1.3]:[D.x-1.3,D.top+.3,D.c];if(bdLOS(H,a,b))bad.push([D.la,'head'])}H.y=y0;lrLeave(true);return JSON.stringify({n,bad:bad.slice(0,8)})})()"""))
+    chk('a station: beams pass every open doorway (both ways the doors run) edge to edge, and not over its head',r['n']>=12 and not r['bad'],r)
     # every style of station (the powers', the company's, a freeport, the Unbound)
     await ev("(()=>{if($('dock').hidden)openDock('home');dockClick('depotwalk','');return 1})()");await pg.wait_for_timeout(2000);res={}
     for k in json.loads(await ev("JSON.stringify(Object.keys(IW_SETS))")):

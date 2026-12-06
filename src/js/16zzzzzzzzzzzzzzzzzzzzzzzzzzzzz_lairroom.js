@@ -95,8 +95,8 @@ function lrStations(H){const Pl=H.Pl,F=Pl.F,L=H.L,own=lrOwner(L),st=[],me=H.me||
     S1('shop',Pl.shop.x,Pl.shop.z,0,'Workshop',own?'fabricate parts · the forge':'the owner\'s workshop',{shut:!own});
     S1('map',Pl.table.x,Pl.table.z+1.5,F,'Map table','pick a neighbouring system for the big map')}
   S1('up',Pl.up.x-1.1,Pl.up.z,F,'Lair console',Pl.two?'level 2 · what the Lair has':'upgrade the Lair to level 2',{shut:!own});
-  S1('bed',Pl.bed.x+.4,Pl.bed.z+1.3,F,'Bed','lie down and pass the time');S1('con',Pl.con.x-.9,Pl.con.z,F,'Console','the Company screen: your company and this Lair');S1('news',.6,Pl.zb0+2.1,F,'News screen','the galaxy\'s news');
-  {const A={ramp:[H.rampAt.x,H.rampAt.z],term:[Pl.term.x,Pl.term.z-.5],cargo:[Pl.cargo.x,Pl.cargo.z],scrub:[Pl.scrub.x+.6,Pl.scrub.z],up:[Pl.up.x+.4,Pl.up.z],bed:[Pl.bed.x,Pl.bed.z],con:[Pl.con.x+.4,Pl.con.z],news:[.6,Pl.zb0]};if(Pl.two){A.berth=[Pl.bterm.x,Pl.bterm.z-.5];A.map=[Pl.table.x,Pl.table.z];A.shop=[Pl.shop.x-4,Pl.shop.z-11]}for(const s of st)if(A[s.id])s.a=A[s.id];
+  S1('bed',Pl.bed.x+.4,Pl.bed.z+1.3,F,'Bed','lie down and pass the time');if(own)S1('lockr',-3.4,Pl.zb1-1.2,F,'Loadout locker','your weapon, armour and utility items on foot');S1('con',Pl.con.x-.9,Pl.con.z,F,'Console','the Company screen: your company and this Lair');S1('news',.6,Pl.zb0+2.1,F,'News screen','the galaxy\'s news');
+  {const A={ramp:[H.rampAt.x,H.rampAt.z],term:[Pl.term.x,Pl.term.z-.5],cargo:[Pl.cargo.x,Pl.cargo.z],scrub:[Pl.scrub.x+.6,Pl.scrub.z],up:[Pl.up.x+.4,Pl.up.z],bed:[Pl.bed.x,Pl.bed.z],lockr:[-4.45,Pl.zb1-1.2],con:[Pl.con.x+.4,Pl.con.z],news:[.6,Pl.zb0]};if(Pl.two){A.berth=[Pl.bterm.x,Pl.bterm.z-.5];A.map=[Pl.table.x,Pl.table.z];A.shop=[Pl.shop.x-4,Pl.shop.z-11]}for(const s of st)if(A[s.id])s.a=A[s.id];
     const LB={term:['Ship · layout & fit',3.45],cargo:['Cargo',3.4],scrub:['Scrub tags',2.6],berth:['Second berth',2.9],shop:['Workshop',3.2],map:['Map table',2.2],up:['Lair console',3.25],con:['Company',2.25],news:['News',2.95],ramp:['Boarding steps',2.6]};for(const s of st)if(LB[s.id]){s.label=LB[s.id][0];s.ly=LB[s.id][1]}
     {const c=st.find(s=>s.id==='cargo');if(c)c.a=[Pl.cargo.x-Pl.cargo.hw-.3,Pl.cargo.z];const b=st.find(s=>s.id==='scrub');if(b)b.a=[Pl.scrub.x-.2,Pl.scrub.z]}}
   for(const k of Pl.kiosks)S1('kiosk'+k[4],k[0]-Math.sin(k[3])*-.9,k[1]+Math.cos(k[3])*.9,k[2],'Kiosk','every screen of the Lair, from here',{kiosk:1,a:[k[0],k[1]]});
@@ -357,6 +357,7 @@ function lrUseS(s){const H=LR;if(!H||!s)return;
   if(s.kiosk){lrFast(true);return}
   if(s.id==='bed'){H.back={x:H.x,z:H.z,yaw:H.yaw};H.mode='lie';H.yaw=H.by=H.Pl.bed.lie===undefined?-Math.PI/2:H.Pl.bed.lie;H.pitch=H.bp=.04;H.lieT=S.T;try{lrRestSync()}catch(e){}
     const n=H.site&&H.site.coolTxt||`${LRM.cool} times faster again`;flash(NET.on?`You lie down. Heat cools ${n} while you rest. E gets you up.`:`You lie down. The galaxy's clock runs ${LRM.warp} times faster and heat cools ${n} while you rest. E gets you up.`);return}
+  if(s.id==='lockr'){lrPanel('loadout');return}
   if(H.site){H.site.use(H,s);return}
   if(s.id==='term'){lrDock('upg');return}if(s.id==='cargo'){lrDock('storage');return}if(s.id==='shop'){lrDock('fab');return}
   if(s.id==='con'){lrPanel('co');if(LR)LR.viaMenu=false;return}
@@ -385,7 +386,7 @@ function lrPanelEl(id,html){let el=document.getElementById(id);if(!el||!el.datas
   if(el._h!==html){el.innerHTML=html;el._h=html}el.hidden=false;return el}
 function lrPanelHide(){for(const id of['lrMenu','lrNews'])try{const el=document.getElementById(id);if(el&&el.dataset&&el.dataset.lrp==='1')el.hidden=true}catch(e){}}
 function lrStolen(P){const o=[];for(const k in P.stol||{}){const n=Math.min(stolTot(P,k),P.cargo[k]||0);if(n>0&&ITEMS[k])o.push({k,n,all:P.cargo[k]||0,by:Object.keys(P.stol[k]).filter(f=>P.stol[k][f]>0)})}return o}
-function lrPanelHtml(k){if(k==='fast')return lrFastHtml(LR);if(LR.site&&k!=='menu')return LR.site.panelHtml(LR,k);const H=LR,P=S.player,L=H.L,HN=c=>esc(FAC(P.faction).hulls[c]||CLASSES[c].name),T=(t,s)=>`<div class="c-title" style="font-size:19px">${t}</div><div class="c-sub" style="margin:4px 0 12px">${s}</div>`,
+function lrPanelHtml(k){if(k==='fast')return lrFastHtml(LR);if(k==='loadout')return bdLockerHtml(LR);if(LR.site&&k!=='menu')return LR.site.panelHtml(LR,k);const H=LR,P=S.player,L=H.L,HN=c=>esc(FAC(P.faction).hulls[c]||CLASSES[c].name),T=(t,s)=>`<div class="c-title" style="font-size:19px">${t}</div><div class="c-sub" style="margin:4px 0 12px">${s}</div>`,
     X=`<button class="btn" type="button" data-lr="x">Close <kbd>E</kbd></button>`,msg=dockErr?`<div class="note" style="margin:10px 0 0;color:${/^✓|🧺/.test(dockErr)?'var(--good,#7fe3a0)':'var(--amber)'}">${esc(dockErr)}</div>`:'';
   if(k==='menu')return T('Quarters console','Your company\'s books, or the galaxy\'s news.')+`<div class="act" style="justify-content:center;gap:8px;flex-wrap:wrap"><button class="btn pri" type="button" data-lr="co">Company screen <kbd>1</kbd></button><button class="btn pri" type="button" data-lr="news">General news <kbd>2</kbd></button>${X}</div>`;
   if(k==='scrub'){const st=lrStolen(P),room=lairStash(L)-invMass(L.stash),lt=L.lt||[];
@@ -417,7 +418,7 @@ function lrPanel(k){const H=LR;if(!H)return;if(k==='menu')k=null;lrPanelHide();i
   else if(k==='co'){H.viaMenu=true;try{if($('company').hidden)toggleCompany();if($('company').hidden)H.panel=null}catch(e){lrErr(e);H.panel=null}if(!H.panel)htLock()}
   else lrPanelDraw()}
 function lrPanelAct(a,arg){const H=LR;if(!H)return;const P=S.player,L=H.L;
-  if(a==='x'){lrPanel(null);return}if(a==='menu'||a==='co'||a==='news'){lrPanel(a);return}if(a==='fast'){lrFastGo(+arg);return}if(H.site){H.site.panelAct(H,a,arg);return}
+  if(a==='x'){lrPanel(null);return}if(a==='lo'){try{bdLockerAct(arg)}catch(e){lrErr(e)}lrPanelDraw();return}if(a==='menu'||a==='co'||a==='news'){lrPanel(a);return}if(a==='fast'){lrFastGo(+arg);return}if(H.site){H.site.panelAct(H,a,arg);return}
   if(a==='sel'){if(arg===L.sid||(H.lv>=2&&(NEIGH[L.sid]||[]).includes(arg))){H.sel=arg;H.mapT=-9}lrPanel(null);return}
   if(!lrOwner(L))return;
   if(a==='scrub1'){lrAct('mv',arg+':in:all');return}

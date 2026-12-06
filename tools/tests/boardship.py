@@ -22,6 +22,7 @@ async def main():
     await pg.evaluate("document.getElementById('mpName').value='Tester'");await pg.evaluate("document.getElementById('bLaunch').click()");await pg.wait_for_timeout(1500)
     await pg.wait_for_function('window.__dg&&__dg.ev("!!(S&&S.player)")',timeout=30000)
     ev=lambda c:pg.evaluate('c=>__dg.ev(c)',c)
+    await ev("(()=>{bdFoot().util=['shield','grenade'];return 1})()")
     async def shot(n,w=900):
       if OUT:await pg.wait_for_timeout(w);await pg.screenshot(path=os.path.join(OUT,n))
     async def until(cond,secs=60):
@@ -41,9 +42,11 @@ async def main():
     chk('aboard: the garrison (guards, an officer with the key, one robot), your soldiers standing for your companies, three doors shut',r['rooms']==['breach'] and r['guards']==14 and r['robot']==1 and r['key']==1 and r['allies']==6 and abs(r['share']*6-4)<1e-6 and r['A']==4 and abs(r['G']-4)<1e-6 and r['gates']==3,r)
     await ev("(()=>{const H=LR;H.x=0;H.z=-1.2;H.yaw=Math.PI;H.pitch=-.05;return 1})()");await shot('1_breach_with_your_soldiers.png',1800)
     # nothing repeats nonstop: twenty seconds standing in the breach, the garrison awake and firing at soldiers and drone working, and no one sound is called for more than a sane number of times
-    await ev("(()=>{window.__s0=Object.assign({},BD_SND);window.__st0=W.t;BRD.drone.see=__see[3];LR.bd.hp=1e7;return 1})()");await until('W.t-__st0>20',240)
-    r=json.loads(await ev("(()=>{const o={};for(const k in BD_SND)o[k]=BD_SND[k]-(__s0[k]||0);BRD.drone.see=0;LR.bd.hp=BRD.hp;return JSON.stringify(o)})()"));worst=max(r.values()) if r else 0
-    chk('twenty idle seconds aboard: no sound is called for more than 8 times (no beeping on a timer)',worst<=8 and r.get('droneScan',0)<=3,r)
+    # (the breach guards saw you in the moment before the checks blinded them: calm them, or the drone rightly fires on them)
+    await ev("(()=>{for(const f of LR.bd.foes){f.seen=false;f.alertT=1e9;f.thr=null;f.cv=null;f.tg=null;f.callT=0}window.__s0=Object.assign({},BD_SND);window.__st0=W.t;BRD.drone.see=__see[3];LR.bd.hp=1e7;return 1})()");await until('W.t-__st0>20',240)
+    r=json.loads(await ev("(()=>{const o={};for(const k in BD_SND)o[k]=BD_SND[k]-(__s0[k]||0);BRD.drone.see=0;LR.bd.hp=BRD.hp;o._alert=LR.bd.foes.filter(f=>!f.dead&&f.seen).length;o._drof=BRD.drone.rof;return JSON.stringify(o)})()"))
+    worst=max([v for k,v in r.items() if not k.startswith('_')] or [0])
+    chk('twenty idle seconds aboard (nobody alerted): no sound is called for more than 8 times (no beeping on a timer); the drone holds its fire on guards who do not know you',worst<=8 and r.get('droneScan',0)<=3 and r.get('droneFire',0)==0,r)
     # the breach cleared: the bulkhead opens, the garrison loses its share
     await ev("(%s)('breach')"%kill);await until('LR.gates.g0.open')
     r=json.loads(await ev("(()=>{const H=LR,B=H.bd;return JSON.stringify({open:H.gates.g0.open,G:B.G,rooms:iwReach(H).rooms})})()"))
@@ -142,17 +145,61 @@ async def main():
     await until('LR.bd.allies.filter(a=>!a.dead&&a.z<-11).length>=3',90)
     ok=await until("LR.bd.foes.some(f=>f.room==='mess'&&(f.dead||f.hp<BRD.g.hp||f.armor<BRD.g.armor))&&(LR.bd.allies.some(a=>a.dead&&a!==LR.bd.allies[0]||!a.dead&&a.hp<BRD.ally.hp)||LR.bd.shield<BRD.shield||LR.bd.armor<BRD.armor)",150);await ev('(()=>{LR.bd.hp=BRD.hp;return 1})()');await shot('8_firefight_in_the_mess.png',0);await ev('(()=>{if(LR)LR.bd.hp=1e7;return 1})()')
     chk('your soldiers follow you through the bulkhead and trade fire with the guards',ok and await ev("LR.bd.allies.filter(a=>!a.dead&&a.z<-11).length>=3"),await ev("JSON.stringify({allies:LR.bd.allies.filter(a=>!a.dead).map(a=>[Math.round(a.x),Math.round(a.z),Math.round(a.hp)])})"))
-    await ev("(()=>{window.__cv={};const o=bdFoeTick;window.__cvN=0;return 1})()")
+    # watched in the page every 30 ms (a crouch behind a low crate can be short)
+    await ev("(()=>{window.__cvs={};window.__cvI=setInterval(()=>{if(!LR||!LR.bd)return;for(const f of LR.bd.foes)if(!f.dead&&f.k!=='robot'&&f.cv){__cvs[f.cv.st+(f.crouch?'-crouched':'')]=1;if(f.cv.st!=='go'){const c=f.cv.p.c;window.__cvg=Math.max(window.__cvg||0,Math.max(Math.abs(f.x-c.x)-c.hw,Math.abs(f.z-c.z)-c.hd))}}},30);return 1})()")
     seen=set()
     for i in range(240):
-      for st in json.loads(await ev("JSON.stringify(LR?LR.bd.foes.filter(f=>!f.dead&&f.k!=='robot'&&f.cv).map(f=>f.cv.st+(f.crouch?'-crouched':'')):[])")):seen.add(st)
+      seen=set(json.loads(await ev("JSON.stringify(Object.keys(__cvs))")))
       if {'hide','peek'}<={x.split('-')[0] for x in seen} and any('crouched' in x for x in seen):break
       await pg.wait_for_timeout(250)
-    r=json.loads(await ev("JSON.stringify(LR.bd.foes.filter(f=>!f.dead&&f.cv&&f.cv.st!=='go').map(f=>{const c=f.cv.p.c;return Math.max(Math.abs(f.x-c.x)-c.hw,Math.abs(f.z-c.z)-c.hd)}))"))
+    await ev("(()=>{clearInterval(__cvI);return 1})()")
+    r=json.loads(await ev("JSON.stringify([window.__cvg||0])"))
     chk('alerted guards use cover: they go to a crate, hide (crouched behind a low one), and come out to fire',{'hide','peek'}<={x.split('-')[0] for x in seen} and any('crouched' in x for x in seen) and all(d<1.2 for d in r),{'seen':sorted(seen),'gap':r})
     await ev("(()=>{const H=LR,f=H.bd.foes.find(f=>!f.dead&&f.cv&&f.cv.st!=='go');if(f){H.x=f.x+2.2;H.z=f.z+3.4;H.yaw=Math.atan2(f.x-H.x,f.z-H.z);H.pitch=-.1}H.bd.hp=BRD.hp;return 1})()");await shot('12_guard_in_cover.png',700);await ev('(()=>{if(LR)LR.bd.hp=1e7;return 1})()')
     await ev("(()=>{bdHurtMe(LR,1e9);return 1})()");await until('!LR',60)
     r=json.loads(await ev("JSON.stringify({out:!LR,last:BD_LAST,docked:S.player.docked})"));chk('going down ends it as a loss for you (the exercise: no stakes)',r['out'] and r['last']['res']=='down' and r['docked']=='station',r)
+    # ---- step 2, stage 2: the utility items at work aboard
+    await start()
+    # shots go through open doorways at their full width and stop at walls, door heads, shut doors and solid props
+    r=json.loads(await ev("""(()=>{const H=LR,out=[];for(const D of H.Pl.doors){const g=H.gates[D.gate],L=(u,y)=>bdLOS(H,[D.c+u,y,D.z+1.6],[D.c+u,y,D.z-1.6]),shut=L(0,1.5);g.open=true;H.Pl._nav=null;
+        out.push({shut,mid:L(0,1.5),edgeA:L(D.w/2-.12,1.5),edgeB:L(-D.w/2+.12,2.4),head:L(0,D.top+.25),wall:L(D.w/2+.5,1.5)});g.open=false}
+      const m=H.Pl.props.find(p=>p.k==='machine'),c=H.Pl.props.find(p=>p.k==='console');return JSON.stringify({out,machine:bdBlocked(H,m.x,1.6,m.z),overConsole:bdBlocked(H,c.x,1.5,c.z),inConsole:bdBlocked(H,c.x,.6,c.z)})})()"""))
+    chk('beams pass every open doorway edge to edge and up to its head; a shut door, the wall beside it and the head above it stop them; a tall machine stops them, a console only below its top',len(r['out'])==3 and all((not d['shut']) and d['mid'] and d['edgeA'] and d['edgeB'] and (not d['head']) and (not d['wall']) for d in r['out']) and r['machine'] and not r['overConsole'] and r['inConsole'],r)
+    # guards notice what happens round them
+    r=json.loads(await ev("""(()=>{const H=LR,B=H.bd,M=B.foes.filter(f=>f.room==='mess'&&f.k!=='robot'),E=B.foes.filter(f=>f.room==='eng'),calm=()=>{for(const f of B.foes){f.seen=false;f.alertT=1e9;f.thr=null;f.cv=null;f.callT=0;f.called=false;f.lost=0}};BRD.g.see=__see[0];
+      bdHurtFoe(H,M[0],5);const loud={mess:M.slice(1).filter(f=>f.seen).length,eng:E.filter(f=>f.seen).length,thr:!!M[1].thr};calm();
+      const v=M.find(f=>f.x>5),w=M.find(f=>f.x===4),x=M.find(f=>f.x<-4);w.yaw=Math.atan2(v.x-w.x,v.z-w.z);x.yaw=Math.atan2(x.x-v.x,x.z-v.z);BD_LOUD=false;bdHurtFoe(H,v,999);BD_LOUD=true;const quiet={witness:w.seen,turned:x.seen,dead:!!v.dead};v.dead=false;v.hp=BRD.g.hp;v.armor=BRD.g.armor;if(v.n)v.n.fall=0;B.kills--;calm();
+      w.yaw=Math.atan2(v.x-w.x,v.z-w.z);BD_LOUD=false;bdStir(H,w.x+1,w.z+2,null);const near=w.seen;bdStir(H,x.x,x.z+12,null);BD_LOUD=true;const far=x.seen;calm();BRD.g.see=0;return JSON.stringify({loud,quiet,near,far})})()"""))
+    chk('a guard hit rouses his whole compartment (not the next one); a silenced kill only the guard who sees it; a shot striking near a guard rouses him, one far off does not',r['loud']=={'mess':3,'eng':0,'thr':True} and r['quiet']=={'witness':True,'turned':False,'dead':True} and r['near'] and not r['far'],r)
+    # a guard in the open with a shot striking beside him: to cover, then out to peek and fire
+    await ev("(()=>{window.__bk=LR.bd.foes.map(f=>({f,x:f.x,z:f.z,yaw:f.yaw,hp:f.hp,armor:f.armor,dead:f.dead}));return 1})()")
+    await ev("(()=>{const H=LR,B=H.bd,f=B.foes.find(f=>f.room==='breach'&&!f.dead);window.__gf=f;f.shotN=0;BRD.g.see=__see[0];window.__out=B.allies.filter(a=>!a.dead);for(const a of __out)a.dead=true;B.hp=1e7;H.x=0;H.z=-1;window.__gs=[];window.__gsI=setInterval(()=>{if(f.cv&&f.cv.st==='hide')f.shotN=0;const st=f.cv?f.cv.st+(f.cv.st==='peek'&&(f.shotN||0)>0?'+fire':''):'-';if(__gs[__gs.length-1]!==st)__gs.push(st)},30);bdStir(H,f.x+.5,f.z,null);return 1})()")
+    ok=await until("__gs.indexOf('hide')>=0&&__gs.indexOf('peek+fire')>__gs.indexOf('hide')",60)
+    seq=json.loads(await ev("(()=>{clearInterval(__gsI);return JSON.stringify(__gs.slice(0,12))})()"))
+    chk('a guard shot at in the open goes to cover (walking there unless already beside it), hides, then peeks out and fires',ok and seq[0]=='-',seq)
+    await ev("(()=>{const H=LR,f=__gf;if(f.cv){H.x=f.x+1.8;H.z=f.z+3;H.yaw=Math.atan2(f.x-H.x,f.z-H.z);H.pitch=-.12}return 1})()");await shot('18_guard_ducks_to_cover.png',300);await ev("(()=>{LR.x=0;LR.z=-1;return 1})()")
+    # your soldiers: one fired on goes to cover, then peeks and fires; one ordered to hold stays where he is
+    await ev("(()=>{for(const a of __out){a.dead=false;if(a.n)a.n.fall=0}return 1})()")
+    await ev("(()=>{const H=LR,B=H.bd;BRD.ally.see=__see[2];for(const f of B.foes)if(!f.dead)f.hp=1e6;for(const o of B.allies)if(!o.dead)o.hp=1e6;const a=B.allies.find(a=>!a.dead);window.__sa=a;a.shotN=0;a.fireT=W.t;window.__ss=[];window.__ssI=setInterval(()=>{a.fireT=W.t;if(a.cv&&a.cv.st==='hide')a.shotN=0;const st=a.cv?a.cv.st+(a.cv.st==='peek'&&(a.shotN||0)>0?'+fire':''):'-';if(__ss[__ss.length-1]!==st)__ss.push(st)},30);return 1})()")
+    s1=await until("__ss.indexOf('hide')>=0&&__ss.indexOf('peek+fire')>__ss.indexOf('hide')",60)
+    sseq=json.loads(await ev("(()=>{clearInterval(__ssI);return JSON.stringify(__ss.slice(0,12))})()"));s2=s3=True
+    r=json.loads(await ev("""(()=>{const H=LR,B=H.bd,a=__sa,h=B.allies.find(o=>!o.dead&&o!==a&&(o.team||0)!==(a.team||0))||B.allies.find(o=>!o.dead&&o!==a);B.sel=h.team||0;bdOrder(H,'hold');B.sel=2;window.__ha=h;window.__hx=[h.x,h.z];window.__ht=W.t;return JSON.stringify({team:h.team||0})})()"""))
+    await until("(__ha.fireT=W.t,W.t-__ht>4)",40)
+    r=json.loads(await ev("JSON.stringify({cv:!!__ha.cv,moved:Math.hypot(__ha.x-__hx[0],__ha.z-__hx[1]),st:__ha.state})"))
+    chk('a soldier fired on goes to cover, hides, then peeks and fires; one told to hold stays put under fire',s1 and s2 and s3 and not r['cv'] and r['moved']<.3,{'seq':sseq,'hold':r})
+    await ev("(()=>{for(const o of __bk){Object.assign(o.f,{x:o.x,z:o.z,yaw:o.yaw,hp:o.hp,armor:o.armor,dead:o.dead,path:null,vx:0,vz:0});if(o.f.n){o.f.n.fall=0;o.f.n.x=o.x;o.f.n.z=o.z}}for(const o of LR.bd.allies)if(!o.dead)o.hp=Math.min(o.hp,BRD.ally.hp);return 1})()")
+    await ev("(()=>{BRD.g.see=0;BRD.ally.see=0;const B=LR.bd;B.hp=BRD.hp;B.sel=2;bdOrder(LR,'follow');for(const f of B.foes){f.seen=false;f.alertT=1e9;f.thr=null;f.cv=null;f.tg=null;f.crouch=0}return 1})()")
+    r=json.loads(await ev("(()=>{const H=LR,B=H.bd;B.util=['disguise','keyring'];B.blown=false;BRD.g.see=__see[0];H.x=0;H.z=-.8;H.yaw=Math.PI;window.__t3=W.t;return JSON.stringify({d:Math.min(...B.foes.map(f=>Math.hypot(f.x-H.x,f.z-H.z)))})})()"))
+    await until('W.t-__t3>3',60);b0=await ev("LR.bd.blown");await ev("(()=>{LR.x=0;LR.z=-3.6;return 1})()");ok=await until('LR.bd.blown',40);await ev("(()=>{BRD.g.see=0;return 1})()")
+    chk('disguise: at five metres the guards do not know you; up close they do',r['d']>4 and b0 is False and ok,{'r':r,'b0':b0})
+    r=json.loads(await ev("""(()=>{const H=LR,B=H.bd,g0=H.st.find(s=>s.id==='g0'),g1=H.st.find(s=>s.id==='g1');lrUseS(g0);const key=!!H.gates.g0.open;B.util=['hackkit','breach'];B.charges=2;H.x=g1.x;H.z=g1.z;H.room='mess';lrUseS(g1);const tries=H.hack.tries;lrPanel(null);
+      bdKey(H,'KeyT');return JSON.stringify({key,tries,charge:!!B.charge,left:B.charges,cut:!!B.cut})})()"""));ok=await until('LR.gates.g1.open',40)
+    chk('key ring opens the bulkhead; the hacking kit gives two more tries; T sets a breaching charge that blows the door',r['key'] and r['tries']==7 and r['charge'] and r['left']==1 and not r['cut'] and ok,r)
+    r=json.loads(await ev("""(()=>{const H=LR,B=H.bd,o=B.foes.find(f=>f.key);B.util=['cloner','turret'];B.turrets=1;o.seen=true;H.x=o.x+1.5;H.z=o.z+1.5;H.room='eng';bdKey(H,'KeyU');const seen=B.key||!!B.turret;B.turret=null;B.turrets=1;o.seen=false;o.alertT=1e9;bdKey(H,'KeyU');const key=B.key;
+      H.x=0;H.z=-31;H.yaw=Math.PI;H.pitch=-.3;bdKey(H,'KeyU');const T=B.turret;return JSON.stringify({seen,key,turret:!!T,left:B.turrets,tz:T&&T.z})})()"""))
+    ok=await until("BD_SND.allyFire>0&&LR.bd.fx.some(q=>q.src===LR.bd.turret)||LR.bd.foes.some(f=>f.room==='eng'&&(f.dead||f.hp<(f.k==='robot'?BRD.r.hp:BRD.g.hp)||f.armor<(f.k==='robot'?BRD.r.armor:BRD.g.armor)))",60)
+    chk('U: the card cloner copies the key from an officer who has not seen you; the turret is set down where you aim and opens fire',not r['seen'] and r['key'] and r['turret'] and r['left']==0 and r['tz']<-32 and ok,r);await shot('17_turret_in_engineering.png',600)
+    await ev("(()=>{if(LR)lrLeave(true);return 1})()")
     led=await ev(LED);chk('ledger exact',led=='exact',led);chk('no errors',not errs,errs[:5]);await b.close()
   print('FAILED: '+', '.join(fails) if fails else 'ALL OK',flush=True);sys.exit(1 if fails else 0)
 asyncio.run(main())

@@ -51,7 +51,8 @@ function iwPlan(S0,seed){const b=LRM.body,P={S:S0,seed:seed||7,zones:[],sol:[],r
   P.shutter=(a,side,c,w,txt)=>{P.shut.push({R:P.rooms[a],side,c,w:w||3,txt})};
   // a stair: a ramp along z from the foot (zf, y0) to the top (zt, y1) in the strip x0..x1
   P.stair=(room,x0,x1,zf,zt,y0,y1,lock)=>{const lo=Math.min(zf,zt)-.7,hi=Math.max(zf,zt)+.7;P.zone(room,x0+.3,x1-.3,lo,hi,0,lock,z=>y0+(y1-y0)*clamp((z-zf)/(zt-zf),0,1));P.stairs.push({x0,x1,zf,zt,y0,y1})};
-  P.prop=(k,x,z,y,yaw,a)=>{P.props.push({k,x,z,y:y||0,yaw:yaw||0,a:a||{}});if(k==='bar'){const sw=Math.abs(Math.sin(yaw||0))>.7,L=(a&&a.len||4)/2;P.so(x-Math.sin(yaw||0)*1.3,z-Math.cos(yaw||0)*1.3,sw?.3:L,sw?L:.3,y||0)}// (user, 5 Dec 2026: "don't put objects you can walk through in the space") the props whose size comes with them block too
+  P.prop=(k,x,z,y,yaw,a)=>{const n0=P.sol.length;P.prop0(k,x,z,y,yaw,a);const hh=IW_SOLH[k]===undefined?1:IW_SOLH[k];for(let i=n0;i<P.sol.length;i++)P.sol[i].h=k==='pillar'||k==='scaffold'?((a&&a.h)||6):k==='shelf'&&a&&a.h?a.h:hh};
+  P.prop0=(k,x,z,y,yaw,a)=>{P.props.push({k,x,z,y:y||0,yaw:yaw||0,a:a||{}});if(k==='bar'){const sw=Math.abs(Math.sin(yaw||0))>.7,L=(a&&a.len||4)/2;P.so(x-Math.sin(yaw||0)*1.3,z-Math.cos(yaw||0)*1.3,sw?.3:L,sw?L:.3,y||0)}// (user, 5 Dec 2026: "don't put objects you can walk through in the space") the props whose size comes with them block too
     {const sw=Math.abs(Math.sin(yaw||0))>.7,bx=(hw,hd)=>P.so(x,z,sw?hd:hw,sw?hw:hd,y||0);if(k==='pillar')P.so(x,z,(a&&a.r)||.35,(a&&a.r)||.35,y||0);else if(k==='longtable')bx(((a&&a.len)||5)/2,1.02);else if(k==='scaffold')bx(((a&&a.w)||3)/2,((a&&a.d)||2)/2);else if(k==='vend')bx(.5,.4);else if(k==='cones')bx(.45,.25);else if(k==='fence')bx(((a&&a.len)||2)/2,.1)}
     const s=IW_SOL[k];if(s){const sw=Math.abs(Math.sin(yaw||0))>.7,m=a&&a.len?a.len/2:0;let hw=m||s[0],hd=s[1];if(a&&a.sw){hw=a.sw;hd=a.sd}P.so(x,z,sw?hd:hw,sw?hw:hd,y||0)}};
   // a station: where you stand (x, z, y) and what you face (ax, az)
@@ -62,6 +63,8 @@ function iwPlan(S0,seed){const b=LRM.body,P={S:S0,seed:seed||7,zones:[],sol:[],r
   P.person=(o)=>P.npc.push(Object.assign({ph:P.npc.length*1.37,sp:1.1},o));
   return P}
 // what a prop takes up on the floor: [half-width, half-depth] before its turn
+// how tall each solid prop stands (1 m where not listed): what a beam must clear
+const IW_SOLH={lockers:2.1,locker:2,machine:2.3,servers:2.1,container:2.6,cabinet:1.6,forge:3.4,vend:2,bunk:2.3,toolrack:2,depboard:2.5,tram:3,facade:9,prefab:3,platform:.6,rollstairs:2,scissor:1.6,loader:2,genset:1.4,holobase:.5,flag:4,lamppost:4,infopost:1.6,worklight:2,tree:.55,planter:.7,fount:.8,cones:.6,fence:1.2,bar:1.15,booth:1.1,stall:2.2,shrine:2,gunseat:1.3,chg:1.6,kegs:1.1,rover:1.2,reel:1.3,cyls:1.5,bed:.7,sofa:.8,bench:.9};
 const IW_SOL={kegs:[.75,.45],drinkcrates:[.7,.4],booth:[1.1,.75],toolrack:[1,.2],cabinet:[.6,.3],servers:[.75,.4],infopost:[.35,.35],chg:[.5,.45],genset:[1.05,.6],cyls:[.8,.35],toolcart:[.65,.4],lockers:[1.45,.3],rollstairs:[.6,1.5],scissor:[1.05,.65],reel:[.5,.75],rover:[.65,.95],barrels:[.7,.7],platform:[2.05,1.55],worklight:[.2,.2],container:[1.25,3.05],loader:[.95,1.6],holobase:[1.2,1.2],workbench:[1.6,.5],bench:[1,.3],facade:[6,5],flag:[.15,.15],depboard:[2.6,.15],machine:[1.3,1],forge:[1.6,1.4],console:[.9,.45],table:[.75,.75],bar:[2,.45],bed:[1.1,.85],desk:[1.1,.55],bunk:[1.05,.55],planter:[.8,.8],stall:[1.5,.9],shelf:[1.6,.35],shrine:[1,1],
   locker:[.5,.3],sofa:[1.2,.5],maptable:[1,1],gunseat:[.8,.9],prefab:[3,2.2],lamppost:[.2,.2],tree:[.5,.5],fount:[1.6,1.6],crates:[1.1,1.1],board:[0,0],rack:[0,0],tram:[1.5,5]};
 function iwClear(R,sd,a,m){for(const q of R.gaps[sd])if(a>q[0]-(m||.7)&&a<q[1]+(m||.7))return false;return true}
@@ -402,34 +405,34 @@ function iwPart(g,k,L,o){const q=o?o.q:q0(),T={x:0,y:0,z:0},limb=k==='farm'||k==
     else{SP(0,.19,0,.105,.13,.115,L.S);B(0,.21,.112,.12,.025,.01,[.1,.08,.08]);if(r==='officer'){B(0,.33,0,.24,.07,.25,L.A);B(0,.3,.14,.2,.02,.1,D);B(0,.33,.127,.08,.04,.01,C,.5)}else if(L.style==='ostrova'&&r==='civ'){SP(0,.21,-.04,.14,.16,.14,L.A)}
       else if(L.vi%4===2){B(0,.32,-.01,.22,.06,.24,scaleC(L.B,1.2));B(0,.3,.13,.2,.02,.08,scaleC(L.B,1.2))}else{SP(0,.25,-.025,.115,.1,.12,L.Hh)}}}
   else if(k==='uarmL'||k==='uarmR'){const sx=k==='uarmL'?1:-1;B(0,-.15,0,.12*fat,.3,.13*fat,A);if(heavy||r==='pilot')SP(sx*.01,-.02,0,.095*fat,.075,.1*fat,r==='guard'?L.D:Bc);if(r==='crew')B(0,-.2,0,.13*fat,.04,.14*fat,C,.2);if(L.style==='unbound'){if(sx>0)B(.02,-.03,0,.2,.12,.2,[.5,.52,.55]);else B(0,-.16,0,.135,.05,.145,[.75,.72,.62]);B(sx*.065,-.2,0,.02,.12,.1,L.mis[(L.vi+4)%5])}}
-  else if(k==='farm'){B(0,-.13,0,.1*fat,.26,.11*fat,r==='bar'||(r==='civ'&&L.vi%3===0)?L.S:A2);B(0,-.25,0,.115*fat,.04,.125*fat,r==='civ'||r==='bar'?A2:Bc);const gl=r==='civ'||r==='bar'||r==='officer'?L.S:D;SP(0,-.32,.005,heavy?.075:.06,.065,heavy?.08:.065,gl)}
+  else if(k==='farm'){SP(0,.0,-.012,heavy?.078:.066,.07,heavy?.085:.072,r==='civ'||r==='bar'?A2:D);B(0,-.13,0,.1*fat,.26,.11*fat,r==='bar'||(r==='civ'&&L.vi%3===0)?L.S:A2);B(0,-.25,0,.115*fat,.04,.125*fat,r==='civ'||r==='bar'?A2:Bc);const gl=r==='civ'||r==='bar'||r==='officer'?L.S:D;SP(0,-.32,.005,heavy?.075:.06,.065,heavy?.08:.065,gl)}
   else if(k==='thigh'){B(0,-.21,0,.15*fat,.42,.17*fat,r==='civ'||r==='bar'?scaleC(Bc,1.3):A2);if(heavy||r==='pilot')B(0,-.4,.07,.12,.1,.05,r==='crew'?[.95,.72,.1]:Bc);if(L.style==='unbound'){B(.02,-.18,.09,.1,.12,.02,L.mis[(L.vi+3)%5]);B(0,-.3,0,.16,.03,.18,[.75,.72,.62])}}
-  else if(k==='shin'){B(0,-.2,0,.13*fat,.4,.15*fat,r==='civ'||r==='bar'?scaleC(Bc,1.3):A);B(0,-.34,0,.15*fat,.14,.17*fat,D);SP(0,-.43,.045,.085*fat,.06,.15*fat,D);if(heavy)B(0,-.47,.04,.17,.03,.3,[.2,.2,.22]);if(L.style==='unbound'){B(0,-.1,.08,.12,.14,.03,[.5,.52,.55]);B(0,-.26,0,.14,.03,.16,[.75,.72,.62])}}
+  else if(k==='shin'){SP(0,.0,.03,.085*fat,.085,.095*fat,r==='civ'||r==='bar'?scaleC(Bc,1.05):D);if(heavy||r==='pilot')B(0,-.02,.085,.11,.13,.03,r==='crew'?[.95,.72,.1]:Bc);B(0,-.2,0,.13*fat,.4,.15*fat,r==='civ'||r==='bar'?scaleC(Bc,1.3):A);B(0,-.34,0,.15*fat,.14,.17*fat,D);SP(0,-.43,.045,.085*fat,.06,.15*fat,D);if(heavy)B(0,-.47,.04,.17,.03,.3,[.2,.2,.22]);if(L.style==='unbound'){B(0,-.1,.08,.12,.14,.03,[.5,.52,.55]);B(0,-.26,0,.14,.03,.16,[.75,.72,.62])}}
   function f2(B2,C2){B2(.1,.42,.132,.08,.03,.01,C2,.6);B2(.1,.37,.132,.08,.03,.01,[.9,.85,.6],.3)}}
 // smooth shading: corners that meet at less than about 55 degrees share a normal, so prisms and balls read as round
 function iwSmooth(g){const d=g.d,M=new Map(),n=d.length/10;for(let i=0;i<n;i++){const o=i*10,k=Math.round(d[o]*500)+','+Math.round(d[o+1]*500)+','+Math.round(d[o+2]*500);let a=M.get(k);if(!a)M.set(k,a=[]);a.push(o)}
   const out=new Float32Array(n*3);for(const a of M.values())for(const o of a){let x=0,y=0,z=0;for(const p of a)if(d[o+3]*d[p+3]+d[o+4]*d[p+4]+d[o+5]*d[p+5]>.57){x+=d[p+3];y+=d[p+4];z+=d[p+5]}const l=Math.hypot(x,y,z)||1,i=o/10*3;out[i]=x/l;out[i+1]=y/l;out[i+2]=z/l}
   for(let i=0;i<n;i++){d[i*10+3]=out[i*3];d[i*10+4]=out[i*3+1];d[i*10+5]=out[i*3+2]}}
-function iwSuit(L){const key='iwp2|'+L.style+'|'+L.role+'|'+L.vi+'|'+L.C.map(v=>Math.round(v*15)).join('');if(MESH[key])return MESH[key];const M={};for(const k of['pelvis','torso','head','uarmL','uarmR','farm','thigh','shin']){const g=new GB();iwPart(g,k,L,null);g.T=null;iwSmooth(g);M[k]=g.upload()}
+function iwSuit(L){const key='iwp3|'+L.style+'|'+L.role+'|'+L.vi+'|'+L.C.map(v=>Math.round(v*15)).join('');if(MESH[key])return MESH[key];const M={};for(const k of['pelvis','torso','head','uarmL','uarmR','farm','thigh','shin']){const g=new GB();iwPart(g,k,L,null);g.T=null;iwSmooth(g);M[k]=g.upload()}
   // the merged figures for the far crowd: standing and seated
   for(const pose of['std','sit']){const g=new GB(),J=iwJoints({x:0,y:0,z:0,yaw:0},iwPose(pose==='sit'?'sit':'still',0,0),1,q0());for(const j of J)iwPart(g,j.k,L,j);g.T=null;iwSmooth(g);M[pose]=g.upload()}
   return MESH[key]=M}
 // joint angles of an activity at time t (ph: the person's own phase). s*: shoulders forward, a*: arms out, e*: elbows, h*: hips forward, k*: knees
-function iwPose(act,t,ph){const P={dy:0,lean:0,sway:0,hy:0,hp:0,sL:0,sR:0,aL:.07,aR:.07,eL:.12,eR:.12,hL:0,hR:0,kL:0,kR:0,seat:0,tw:0},S=Math.sin,u=t+ph;
+function iwPose(act,t,ph){const P={dy:0,lean:0,sway:0,hy:0,hp:0,sL:0,sR:0,aL:.07,aR:.07,eL:.32,eR:.32,hL:.04,hR:.04,kL:.1,kR:.1,seat:0,tw:0},S=Math.sin,u=t+ph;
   if(act==='still')return P;
-  if(act==='walk'||act==='carry'){const w=u,a=S(w);P.hL=.4*a;P.hR=-.4*a;P.kL=Math.max(0,-S(w+.9))*.65;P.kR=Math.max(0,S(w+.9))*.65;P.dy=-.03+.03*Math.abs(Math.cos(w));P.lean=.06;P.tw=.08*a;
-    if(act==='carry'){P.sL=P.sR=.75;P.eL=P.eR=1.1;P.aL=P.aR=-.08;P.lean=-.04}else{P.sL=-.36*a;P.sR=.36*a;P.eL=.25+.25*Math.max(0,-a);P.eR=.25+.25*Math.max(0,a)}return P}
+  if(act==='walk'||act==='carry'){const w=u,a=S(w);P.hL=.4*a;P.hR=-.4*a;P.kL=.12+Math.max(0,-S(w+.9))*1.05;P.kR=.12+Math.max(0,S(w+.9))*1.05;P.dy=-.03+.03*Math.abs(Math.cos(w));P.lean=.06;P.tw=.08*a;
+    if(act==='carry'){P.sL=P.sR=.75;P.eL=P.eR=1.1;P.aL=P.aR=-.08;P.lean=-.04}else{P.sL=-.36*a;P.sR=.36*a;P.eL=.5+.55*Math.max(0,-a);P.eR=.5+.55*Math.max(0,a)}return P}
   const br=S(u*1.1)*.012;P.dy=br;P.hy=.5*S(u*.31)+.25*S(u*.83+1);P.hp=.06*S(u*.5);
   if(act==='sit'||act==='drink'){P.seat=1;P.hL=P.hR=1.5;P.kL=P.kR=1.45;P.lean=.08+.03*S(u*.4);P.sL=.5;P.sR=.5;P.eL=1.15;P.eR=1.15;P.aL=P.aR=.12;
     if(act==='drink'){const c=(u*.16)%1,k=c<.12?c/.12:c<.3?1:c<.42?1-(c-.3)/.12:0;P.sR=.5+.55*k;P.eR=1.15+1.1*k;P.hp-=.18*k;P.hy*=1-k}return P}
   if(act==='crouch'){P.dy=-.5;P.lean=.3;P.hL=1.35;P.kL=1.75;P.hR=.35;P.kR=1.9;P.sR=1.0;P.eR=.7;P.aR=-.1;P.sL=.9;P.eL=.9;P.aL=-.3;P.hy=0;P.hp=-.1;return P}
-  if(act==='aim'){P.lean=.06;P.sR=1.45;P.eR=.12;P.aR=-.14;P.sL=1.25;P.eL=.55;P.aL=-.4;P.hy=0;P.hp=0;P.hL=.12;P.hR=-.1;P.kR=.1;return P}
+  if(act==='aim'){P.lean=.12;P.dy=-.05;P.sR=.95;P.eR=.62;P.aR=-.2;P.sL=1.02;P.eL=.72;P.aL=-.42;P.hy=0;P.hp=0;P.hL=.34;P.kL=.5;P.hR=-.16;P.kR=.3;return P}
   if(act==='bar'){P.lean=.3;P.sL=P.sR=.62;P.eL=P.eR=1.25;P.aL=P.aR=.22;P.hL=.12;P.kR=.12;P.hy*=.7;return P}
   if(act==='work'){P.lean=.1;P.sL=.75+.08*S(u*3.1);P.sR=.75+.08*S(u*2.3+1);P.eL=.9+.25*S(u*4.3);P.eR=.9+.25*S(u*3.7+2);P.hy*=.3;P.hp=.2;return P}
   if(act==='talk'){const g1=Math.max(0,S(u*.9)),g2=Math.max(0,S(u*.63+2));P.sway=.04*S(u*.5);P.sR=.35*g1;P.eR=.3+1.3*g1+.2*S(u*5)*g1;P.aR=.1+.25*g1;P.sL=.2*g2;P.eL=.3+.9*g2;P.hy=.2*S(u*.4);P.hp=.08*S(u*2.2);return P}
   if(act==='wave'){const c=(u*.11)%1,k=c<.08?c/.08:c<.3?1:c<.38?1-(c-.3)/.08:0;P.sway=.05*S(u*.45);P.sR=.3*k;P.aR=.07+2.3*k;P.eR=.12+(.5+.5*S(u*9))*k;P.hL=.05*S(u*.45);return P}
   // idle: the weight shifts from foot to foot, the head looks round
-  {const w=S(u*.37);P.sway=.07*w;P.hL=.06*Math.max(0,w);P.kL=.14*Math.max(0,w);P.hR=.06*Math.max(0,-w);P.kR=.14*Math.max(0,-w);P.sL=.05*S(u*.6);P.sR=-.05*S(u*.6);P.eL=.18;P.eR=.18;if(ph%3>2){P.sL=P.sR=-.35;P.eL=P.eR=.5;P.aL=P.aR=-.12}}return P}
+  {const w=S(u*.37);P.sway=.07*w;P.hL=.06*Math.max(0,w);P.kL=.14*Math.max(0,w);P.hR=.06*Math.max(0,-w);P.kR=.14*Math.max(0,-w);P.hL+=.04;P.hR+=.04;P.kL+=.1;P.kR+=.1;P.sL=.05*S(u*.6);P.sR=-.05*S(u*.6);P.eL=.38;P.eR=.38;if(ph%3>2){P.sL=P.sR=-.35;P.eL=P.eR=.5;P.aL=P.aR=-.12}}return P}
 // where each part's joint is, and how it is turned (in the place's own frame): 11 parts
 const _iwJ=[];
 function iwJoints(o,P,sc,qy,bw){bw=(bw||1)*sc;const J=_iwJ.length?_iwJ:(()=>{for(let i=0;i<11;i++)_iwJ.push({k:'',x:0,y:0,z:0,q:{x:0,y:0,z:0,w:1}});return _iwJ})(),v={x:0,y:0,z:0},Rx=a=>qAxis(1,0,0,a,{x:0,y:0,z:0,w:1}),Rz=a=>qAxis(0,0,1,a,{x:0,y:0,z:0,w:1});

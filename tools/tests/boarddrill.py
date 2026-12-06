@@ -23,6 +23,7 @@ async def main():
     await pg.evaluate("document.getElementById('mpName').value='Tester'");await pg.evaluate("document.getElementById('bLaunch').click()");await pg.wait_for_timeout(1500)
     await pg.wait_for_function('window.__dg&&__dg.ev("!!(S&&S.player)")',timeout=30000)
     ev=lambda c:pg.evaluate('c=>__dg.ev(c)',c)
+    await ev("(()=>{bdFoot().util=['shield','medkit'];return 1})()")
     async def shot(n,w=900):
       if OUT:await pg.wait_for_timeout(w);await pg.screenshot(path=os.path.join(OUT,n))
     await ev("(()=>{htLock=function(){};return 1})()")
@@ -81,6 +82,18 @@ async def main():
     r=json.loads(await ev("""(()=>{const H=LR,B=H.bd,a=bdW(B);B.upg={dmg:3,rof:3,heat:3,cell:3,cool:3};const b=bdW(B);B.upg={dmg:9};const c=bdW(B);B.upg={};const st=H.st.find(s=>s.id==='bench');lrUseS(st);const l1=B.upg.dmg,c1=B.cells;B.upg={};B.benchL=0;B.cells=a.cells;
       return JSON.stringify({dmg:b.dmg/a.dmg,rof:b.rof/a.rof,heat:b.heatShot/a.heatShot,cells:b.cells-a.cells,vent:b.vent/a.vent,swap:b.swapT/a.swapT,cap:c.dmg/a.dmg,l1,c1,saved:JSON.stringify(S.player.foot.upg)})})()"""))
     chk('weapon upgrades, three levels each: damage, rate of fire, heat build-up, spare cells, cooling (capped at three; the bench tries them in the drill without keeping them)',abs(r['dmg']-1.36)<1e-6 and abs(r['rof']-1.24)<1e-6 and abs(r['heat']-.7)<1e-6 and r['cells']==3 and abs(r['vent']-1.6)<1e-6 and abs(r['swap']-.7)<1e-6 and abs(r['cap']-1.36)<1e-6 and r['l1']==1 and r['c1']==4 and r['saved']=='{}',r)
+    # ---- step 2, stage 2: armour, the two utility slots, the locker
+    r=json.loads(await ev("""(()=>{const H=LR,B0=H.bd,F=bdFoot(),sv=JSON.stringify(F),mk=(u,a)=>{F.util=u;F.armor=a;const B=bdNew(H);return B};
+      const hv=mk(['grenade','silencer'],'heavy'),lt=mk(['medkit','torch'],'light'),dup=mk(['grenade','grenade','medkit','shield'],'nonsense');
+      H.bd=hv;bdHurtMe(H,50);const took={armor:100-hv.armor,hp:100-hv.hp};H.bd=B0;Object.assign(F,JSON.parse(sv));
+      return JSON.stringify({hv:{armor:hv.armorMax,abs:hv.abs,spd:hv.aspd,sh:hv.shieldMax,med:hv.med,gren:Object.values(hv.gren)[0]||0,silent:bdW(hv).silent,dmg:bdW(hv).dmg},lt:{armor:lt.armorMax,spd:lt.aspd,med:lt.med,gren:Object.keys(lt.gren).length,silent:bdW(lt).silent},took,dup:dup.util,arm:dup.arm})})()"""))
+    chk('armour light to heavy (points, share of a hit, pace); two utility slots give what is in them and nothing else; never the same item twice',r['hv']=={'armor':100,'abs':.6,'spd':.9,'sh':0,'med':0,'gren':3,'silent':True,'dmg':24*.9} and r['lt']=={'armor':35,'spd':1.06,'med':2,'gren':0,'silent':False} and r['took']=={'armor':30,'hp':20} and r['dup']==['grenade','medkit'] and r['arm']=='medium',r)
+    r=json.loads(await ev("""(()=>{const F=bdFoot(),sv=JSON.stringify(F);lrPanel('loadout');const el=document.getElementById('lrMenu'),n=el.querySelectorAll('[data-lr=lo]').length,click=a=>el.querySelector('[data-arg="'+a+'"]').click();
+      click('w:rifle');click('a:heavy');click('u0:shield');click('u1:shield');const a=JSON.stringify(bdFoot().util);click('u0:grenade');const g=!!document.getElementById('lrMenu').querySelector('[data-arg="g:emp"]');const out={n,w:F.wpn,arm:F.armor,a,b:bdFoot().util,g,txt:document.getElementById('lrMenu').textContent.slice(0,40)};
+      Object.assign(F,JSON.parse(sv));lrPanel(null);return JSON.stringify(out)})()"""))
+    chk('the loadout locker panel: weapon, armour, the two utility slots (an item moves rather than doubling), grenade type when grenades are carried',r['n']>=30 and r['w']=='rifle' and r['arm']=='heavy' and r['a']=='["medkit","shield"]' and r['b']==['grenade','shield'] and r['g'],r)
+    if OUT:
+      await ev("(()=>{lrPanel('loadout');return 1})()");await shot('locker_panel.png',700);await ev("(()=>{lrPanel(null);const H=LR,B=H.bd;B.util=['turret','breach'];B.turrets=1;B.charges=2;H.x=0;H.z=-4;H.yaw=Math.PI;H.pitch=-.2;bdUtilKey(H);return 1})()");await shot('turret_down.png',900);await ev("(()=>{const B=LR.bd;B.turret=null;B.util=['shield','medkit'];return 1})()")
     if OUT:
       for k in['pistols','psword','rifle','shotgun','carbine']:
         await ev("(()=>{const H=LR,B=H.bd;B.wpn=%s;B.upg={};B.cells=bdW(B).cells;B.heat=k==='rifle'?70:20;B.lastShot=W.t+30;H.x=0;H.z=-4;H.yaw=Math.PI;H.pitch=-.03;return 1})()".replace('k===',"'%s'===")%(json.dumps(k),k));await shot('w_%s.png'%k,1300)

@@ -139,7 +139,7 @@ function drPlan(H){const R=H.R,P0=S.player,d=devOf(R),pub=R.owner!=='player',big
   T('desk','desk',9,q-8,F,-Math.PI/2,'Company desk','the company, this base and its market',{panel:'desk',perm:'off'});P.prop('rug',6,q-8,F,0,{w:5,d:4});P.prop('sofa',3,tz0+1,F,0,{});P.prop('shelf',W0-.5,q-3,F,-Math.PI/2,{len:3,h:2.2,fill:.6});
   if(pst){P.prop('planter',1.4,q-1.4,F,0,{});P.prop('planter',W0-1.4,tz0+1.4,F,0,{});if(lvl>=3)P.prop('statue',10,tz0+1.4,F,0,{})}
   P.screen([W0-.12,F+3.4,q-10.4],[W0-.12,F+3.4,q-5.6],[W0-.12,F+1.3,q-10.4],480,210,(c,w,h,Hh,SF)=>drLogoScreen(c,w,h,Hh.R,SF),'office');
-  P.prop('bed',-9.72,tz0+6.4,F,0,{});P.bed={x:-9.72,z:tz0+6.4,y:F,ex:-10.17,ez:tz0+6.4,lie:Math.PI/2};P.stn('bed',-9.4,tz0+8.2,F,-9.72,tz0+6.4,'Bed','lie down: heat cools faster',{perm:pst?'off':'all'});P.prop('locker',-.9,tz0+6,F,-Math.PI/2,{});P.prop('rug',-6,q-3,F,0,{w:4,d:3});if(pst)P.prop('planter',-10,q-1.2,F,0,{});
+  P.prop('bed',-9.72,tz0+6.4,F,0,{});P.bed={x:-9.72,z:tz0+6.4,y:F,ex:-10.17,ez:tz0+6.4,lie:Math.PI/2};P.stn('bed',-9.4,tz0+8.2,F,-9.72,tz0+6.4,'Bed','lie down: heat cools faster',{perm:pst?'off':'all'});P.prop('locker',-.9,tz0+6,F,-Math.PI/2,{});P.stn('lockr',-1.9,tz0+6,F,-.9,tz0+6,'Loadout locker','your weapon, armour and utility items on foot',{});P.prop('rug',-6,q-3,F,0,{w:4,d:3});if(pst)P.prop('planter',-10,q-1.2,F,0,{});
   // the command centre: the big map, the map table, the defence board, the upgrade console; a console more per Defence level
   T('map','maptable',0,-D+5,F2,0,'Map table','this system, or a neighbour one jump away',{panel:'map',perm:pst?'off':'all'});
   T('up','console',-6,-D+1,F2,0,'Upgrade console',pst?'the Station\'s buildings and modules':'modules · raise to a Station',{panel:'up',perm:'off'});
