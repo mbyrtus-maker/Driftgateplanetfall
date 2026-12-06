@@ -6,7 +6,7 @@
 // combat drone and the ambient drones and floor robots are reshaped. Collision is unchanged (the shapes keep their footprints).
 // Original designs; the user's drone references were for qualities only (white shells, dark joints, ducted rotors with lit
 // rings, light bars, walkers and crawlers).
-const IW_ART={on:true,   /* (user, 5 Dec 2026) approved: on everywhere */ sheet:false,bevel:.03,draw:{},build:0,maxDim:5,minDim:.09};
+const IW_ART={on:true,   /* (user, 5 Dec 2026) approved: on everywhere */ sheet:false,bevel:.03,draw:{},build:0,maxDim:5,minDim:.12};
 // a box with every edge and corner cut back by b: 6 faces, 12 edge strips, 8 corners
 GB.prototype.cbox=function(w,h,d,col,em,b){const m=Math.min(w,h,d);if(b===undefined)b=Math.min(IW_ART.bevel,m*.22);if(m<.05||b<.004)return(this.box0||this.box).call(this,w,h,d,col,em);const x=w/2,y=h/2,z=d/2,c=[0,0,0],e=scaleC(col,.86);
   for(const s of[-1,1]){this.quad([s*x,-y+b,-z+b],[s*x,y-b,-z+b],[s*x,y-b,z-b],[s*x,-y+b,z-b],col,em,c);this.quad([-x+b,s*y,-z+b],[x-b,s*y,-z+b],[x-b,s*y,z-b],[-x+b,s*y,z-b],col,em,c);this.quad([-x+b,-y+b,s*z],[x-b,-y+b,s*z],[x-b,y-b,s*z],[-x+b,y-b,s*z],col,em,c)}
@@ -130,7 +130,25 @@ IW_ART.truss=o=>{const{bx,R,nx,nz,ty,w,d,tc,strip}=o;if(nx*nz>110)return;for(let
   if(R.h>=4.6){for(let i=1;i<nx;i++){bx(R.x0+w*i/nx,ty-.5,(R.z0+R.z1)/2,.05,.06,d-.6,tc);for(let j=1;j<nz;j++)bx(R.x0+w*i/nx,ty-.26,R.z0+d*j/nz,.04,.5,.04,tc)}}};
 IW_ART.draw.pillar=X=>{const{f,a,S0,v}=X,r=a.r||.5,h=a.h||6,MT=S0.metal,lit=IW_ART.lit(S0);
   if(S0.arches||S0.curves){const c=S0.arches?v(S0.wall,.04):[.9,.91,.93];f(0,h/2,0).cyl(r,r,h,12,c);f(0,.12,0).cyl(r+.24,r+.24,.24,12,S0.trim);f(0,.34,0).cyl(r+.1,r+.2,.2,12,S0.trim);f(0,h-.12,0).cyl(r+.24,r+.24,.24,12,S0.trim);f(0,h-.34,0).cyl(r+.2,r+.1,.2,12,S0.trim);f(0,2.3,0).cyl(r+.025,r+.025,.06,12,lit,.8,false);return}
-  const e=r-.06,c=v(MT);f(0,.15,0).cbox(2*r+.3,.3,2*r+.3,S0.trim,0,.06);f(0,h-.15,0).cbox(2*r+.3,.3,2*r+.3,S0.trim,0,.06);for(const sx of[-1,1])for(const sz of[-1,1])f(sx*e,h/2,sz*e).cbox(.11,h-.5,.11,c,0,.025);
-  const n=Math.max(2,Math.round((h-.6)/1.3)),st=(h-.6)/n,dl=Math.hypot(2*e,st),an=Math.atan2(2*e,st);for(let k=0;k<=n;k++){const y=.3+k*st;if(k>0&&k<n)for(const s of[-1,1]){f(0,y,s*e).box(2*e,.05,.05,c);f(s*e,y,0).box(.05,.05,2*e,c)}
-    if(k<n){const sg=k%2?1:-1,ym=y+st/2;for(const s of[-1,1]){f(0,ym,s*e,qAxis(0,0,1,sg*an,q0())).box(.04,dl,.04,scaleC(c,.8));f(s*e,ym,0,qAxis(1,0,0,sg*an,q0())).box(.04,dl,.04,scaleC(c,.8))}}}
-  f(0,2.3,0).box(2*e+.14,.05,2*e+.14,lit,.7)};
+  const e=r-.04,c=v(MT),B0=(GB.prototype.box0||GB.prototype.box);f(0,.2,0).cbox(2*r+.36,.4,2*r+.36,S0.trim,0,.08);f(0,h-.2,0).cbox(2*r+.36,.4,2*r+.36,S0.trim,0,.08);for(const sx of[-1,1])for(const sz of[-1,1])B0.call(f(sx*e,h/2,sz*e),.16,h-.8,.16,c);
+  const n=Math.max(2,Math.round((h-.8)/2.2)),st=(h-.8)/n,dl=Math.hypot(2*e,st),an=Math.atan2(2*e,st);for(let k=0;k<n;k++){const y=.4+k*st,sg=k%2?1:-1,ym=y+st/2;if(k>0)B0.call(f(0,y,0),2*e+.16,.1,2*e+.16,scaleC(c,.85));
+    for(const s of[-1,1]){B0.call(f(0,ym,s*e,qAxis(0,0,1,sg*an,q0())),.08,dl,.06,scaleC(c,.8));B0.call(f(s*e,ym,0,qAxis(1,0,0,sg*an,q0())),.06,dl,.08,scaleC(c,.8))}}
+  f(0,2.3,0).box(2*e+.2,.06,2*e+.2,lit,.7)};
+
+// ---- pass 4 (6 Dec 2026): the Lair's own shell, kept a hideout cut into rock (steel set into stone, nothing panelled over).
+// Each rib gets a footing, a lit recess up its face and a gusset to its roof beam; each roof beam a lower chord on a zigzag web;
+// a thin line of light along the wall rails; framed doors with a lit panel; a skirting and a lit band round the control room.
+IW_ART.lair=o=>{const{bx,g,Pl,ST,STD,PNL,CY,WM,BLK}=o,{X,D,HH,two,cw,F,zc0,zc1}=Pl,B0=GB.prototype.box0,pb=(x,y,z,w,h,d,col,em,q)=>{B0.call(g.set(x,y,z,q),w,h,d,col,em);g.T=null};
+  const n=Math.round(D/(two?10.5:9));for(let i=1;i<n;i++){const z=-D*i/n;for(const s of[-1,1]){bx(s*(X-.5),.3,z,1.3,.6,1.4,STD);pb(s*(X-1.06),4.2,z,.04,5.6,.1,CY,.7);pb(s*(X-1.04),4.2,z,.05,5.9,.24,BLK);
+      pb(s*(X-2),HH-2.3,z,.22,3.6,.3,ST,0,qAxis(0,0,1,s*.78,q0()))}
+    // the roof beam's web
+    const yb=HH-2.7,L=2*X-7;pb(0,yb,z,L,.2,.24,STD);const m=Math.max(4,Math.round(L/4.5)),w=L/m,dl=Math.hypot(w,1.45),an=Math.atan2(w,1.45);for(let k=0;k<m;k++)pb(-L/2+(k+.5)*w,yb+.72,z,.1,dl,.12,STD,0,qAxis(0,0,1,(k%2?1:-1)*an,q0()))}
+  for(const s of[-1,1])pb(s*(X-.42),HH*.45,-D/2,.03,.07,D-3,CY,.55);
+  // doors: the back wall's (to the control room upstairs; at level 2 the bunk room under it), and the quarters door
+  const door=(xc,w,y,top,z,face)=>{for(const s of[-1,1]){bx(xc+s*(w/2+.12),y+(top-y)/2,z,.24,top-y,.3,ST);pb(xc+s*(w/2-.1),top-.1,z,.34,.1,.32,ST,0,qAxis(0,0,1,s*Math.PI/4,q0()));pb(xc+s*(w/2+.12),y+1.35,z+face*.16,.15,.3,.02,BLK);pb(xc+s*(w/2+.12),y+1.4,z+face*.17,.09,.1,.012,[.35,1,.6],1)}bx(xc,top+.12,z,w+.48,.24,.3,ST)};
+  door(0,2.2,F,F+2.4,-D+.12,1);if(two)door(0,2.4,0,2.4,-D+.12,1);try{door(3,1.4,F,F+2.3,zc1+(zc1>zc0?-.02:.02),zc1>zc0?-1:1)}catch(e){}
+  // the control room: a skirting and a lit band along its two side walls
+  {const z0=Math.min(zc0,zc1),z1=Math.max(zc0,zc1),L=z1-z0-.6,zm=(z0+z1)/2;for(const s of[-1,1]){pb(s*(cw-.02),F+.08,zm,.04,.16,L,STD);pb(s*(cw-.02),F+2.5,zm,.04,.17,L,STD);pb(s*(cw-.045),F+2.5,zm,.02,.03,L-.3,CY,.75)}}};
+// the filing cabinet: a chamfered carcass, set-in drawer fronts each with a shaped pull and a label light
+IW_ART.draw.cabinet=X=>{const{f,S0,v}=X,MT=S0.metal,c=v(S0.rich>.4||S0.curves?mixC(S0.wall,[.8,.8,.82],.3):MT,.04);f(0,.8,0).cbox(1.2,1.6,.56,c,0,.05);f(0,1.63,0).cbox(1.26,.06,.6,S0.dark,0,.02);f(0,.04,0).cbox(1.1,.08,.5,S0.dark,0,.02);
+  for(let i=0;i<4;i++){const y=.3+i*.37;f(0,y,.283).cbox(1.06,.31,.02,scaleC(c,.9),0,.008);f(0,y+.04,.3).cbox(.34,.04,.03,[.6,.62,.66],0,.01);f(-.4,y+.09,.296).box(.1,.04,.006,S0.acc,.6)}f(-.3,1.76,0).cbox(.3,.2,.24,v([.42,.33,.2],.1),0,.03)};

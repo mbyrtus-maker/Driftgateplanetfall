@@ -261,6 +261,7 @@ function lrBuild(Pl,surf){const lv=Pl.lv;Pl.sol=Pl.sol.filter(s=>s[5]!=='c');con
       if(two){P2.prop('lockers',0,-D-Pl.bunkD+.42,0,0,{});P2.prop('cabinet',-4.6,-D-Pl.bunkD+.42,0,0,{})}
       const y1=F+Pl.ctlH;bx(-cw+.5,y1-.7,zm,.4,.05,cd-1.4,BLK);for(let z=zc1+1;z<zc0-1;z+=1.1){const dl=.2+rn()*.5;bx(-cw+.6,y1-.7-dl/2,z,.03,dl,.03,[[.75,.2,.15],[.2,.4,.7],[.8,.65,.2]][Math.floor(rn()*3)])}
       for(let x=-cw+3.5;x<cw-1;x+=3.5)bx(x,y1-.3,zm,.07,.14,cd-.6,BLK);for(const z of[zc1+.3,zc0-.3])for(let i=0;i<5;i++)if(i&1)bx(-2+i*1,F+.013,z,.5,.02,.3,HZ,.3)}iwProps(g,gl,P2,glow,fires,rn,v);for(const q of P2.sol)Pl.sol.push([q[0],q[1],q[2],q[3],q[4],'c']);iwHangarShell(g,gl,glow,{bx,v,rn},C)}catch(e){lrErr(e)}
+  if(typeof IW_ART==='object'&&IW_ART.on&&IW_ART.lair)try{IW_ART.lair({bx,g,glow,Pl,ST,STD,PNL,CY,WM,HZ,BLK})}catch(e){lrErr(e)}
   lrBake(g.d,glow,surf?.52:.46);const rm=g.upload();rm.glass=gl.upload();rm.fires=fires;rm.field=lrFieldMesh(FLD.mw,FLD.mh,FLD.z);return rm}
 // (5 Dec 2026, user: the bay door shield "doesn't read as a shield") the field across a bay mouth, as the exterior bays show
 // it: a faint pane you see out through, a rim that brightens to the frame, slow bands of shimmer rising through it
