@@ -431,13 +431,13 @@ addEventListener('keydown',ev=>{const H=LR;if(!H||!running)return;if(htTyping(ev
   if(H.panel==='co'){if(c==='Escape'){try{$('company').hidden=true;$('map').hidden=true;$('help').hidden=true}catch(e){}lrPanel(H.viaMenu?'menu':null);ev.stopImmediatePropagation();ev.preventDefault()}return}
   ev.stopImmediatePropagation();ev.preventDefault();if(ev.repeat)return;
   if(H.panel){const d=/^(Digit|Numpad)([1-9])$/.exec(c);if(c==='Escape'||c==='KeyE')lrPanel(H.panel==='news'?'menu':null);else if(d)lrPanelKey(+d[2]);return}
-  H.keys[c]=true;if(c==='KeyE'||c==='Enter')lrUse();else if(c==='KeyQ')lrMenu();else if(c==='Escape'&&H.mode!=='walk')lrStand()},true);
+  H.keys[c]=true;if(H.site&&H.site.def&&H.site.def.onKey){try{H.site.def.onKey(H,c)}catch(e){lrErr(e)}return}if(c==='KeyE'||c==='Enter')lrUse();else if(c==='KeyQ')lrMenu();else if(c==='Escape'&&H.mode!=='walk')lrStand()},true);
 addEventListener('keyup',ev=>{const H=LR;if(!H)return;H.keys[ev.code]=false;if(H.panel!=='co'&&H.panel!=='dock')ev.stopImmediatePropagation()},true);
 addEventListener('blur',()=>{if(LR)LR.keys={}});
 addEventListener('mousemove',ev=>{const H=LR;if(!H)return;if(H.panel)return;const lock=!!document.pointerLockElement,k=.0024*(lock?1:1.4);H.mx=lock?-1:ev.clientX;H.my=lock?-1:ev.clientY;
   H.yaw-=(ev.movementX||0)*k;H.pitch=clamp(H.pitch-(ev.movementY||0)*k,-1.3,1.3);
   if(H.mode!=='walk'){H.yaw=clamp(H.yaw,H.by-.8,H.by+.8);H.pitch=clamp(H.pitch,H.bp-.5,H.bp+.6)}ev.stopImmediatePropagation()},true);
-addEventListener('mousedown',ev=>{const H=LR;if(!H||H.panel)return;const g=$('gl');if(ev.target===g||ev.target===$('ov')){htLock();ev.stopImmediatePropagation();ev.preventDefault()}},true);
+addEventListener('mousedown',ev=>{const H=LR;if(!H||H.panel)return;const g=$('gl');if(ev.target===g||ev.target===$('ov')){if(H.site&&H.site.def&&H.site.def.onMouse)try{H.site.def.onMouse(H,ev.button,1)}catch(e){lrErr(e)}htLock();ev.stopImmediatePropagation();ev.preventDefault()}},true);
 {const o=ejectReset;ejectReset=function(){if(LR&&!LR.panel&&S&&S.player&&S.player.docked===(LR.dk||'lair'))return;return o.apply(this,arguments)}}
 // ---- each step: walk the deck, the stairs and the rooms
 function lrFloorAt(Pl,x,z,y){let best=null,room=null;for(const Z of Pl.zones){if(x<Z[0]||x>Z[1]||z<Z[2]||z>Z[3])continue;if(Z.lock&&LR&&LR.Pl===Pl&&!LR.priv)continue;const zy=Z.ramp?Z.ramp(z):Z.y;if(Math.abs(zy-y)>.55)continue;if(Z.ramp)return{y:zy,room:Z.room};if(best===null||Math.abs(zy-y)<Math.abs(best-y)){best=zy;room=Z.room}}return best===null?null:{y:best,room}}
@@ -463,7 +463,7 @@ function lrTick(dt){const H=LR;if(!H)return;const P=S&&S.player;
   if(H.panel&&H.panel!=='dock'&&H.panel!=='co'&&H.panel!=='news'&&(H.pT=(H.pT||0)+dt)>.5){H.pT=0;const el=document.getElementById('lrMenu');if(!(el&&el.matches(':hover')))lrPanelDraw()}
   if(H.panel||H.mode!=='walk')return;
   const K=H.keys,f=(K.KeyW||K.ArrowUp?1:0)-(K.KeyS||K.ArrowDown?1:0),s=(K.KeyD?1:0)-(K.KeyA?1:0);if(K.ArrowLeft)H.yaw+=1.8*dt;if(K.ArrowRight)H.yaw-=1.8*dt;if(!f&&!s)return;
-  const sy=Math.sin(H.yaw),cy=Math.cos(H.yaw),v=LRM.walk*(H.room==='hangar'||H.room==='gallery'||H.room==='hall'?1:.75)*(K.ShiftLeft||K.ShiftRight?LRM.run:1)*Math.min(dt,.1)*((f&&s)?.71:1),nx=H.x+(sy*f-cy*s)*v,nz=H.z+(cy*f+sy*s)*v;
+  const sy=Math.sin(H.yaw),cy=Math.cos(H.yaw),v=LRM.walk*(H.room==='hangar'||H.room==='gallery'||H.room==='hall'?1:.75)*(K.ShiftLeft||K.ShiftRight?LRM.run:1)*(H.spd===undefined?1:H.spd)*Math.min(dt,.1)*((f&&s)?.71:1),nx=H.x+(sy*f-cy*s)*v,nz=H.z+(cy*f+sy*s)*v;
   if(!lrTry(H,nx,nz)&&!lrTry(H,nx,H.z))lrTry(H,H.x,nz);H.bob+=dt*8}
 // the bed's clock: the whole step run LRM.warp times a frame, single player only (as the hotel's bed)
 {const o=step;step=function(dt){const r=o.apply(this,arguments);try{if(LR){if(lrResting()&&!NET.on&&S&&running&&W&&!S.won)for(let i=1;i<LRM.warp&&LR&&lrResting();i++)o.call(this,dt);if(LR)lrTick(dt)}}catch(e){lrErr(e)}return r}}
@@ -477,9 +477,9 @@ function lrTick(dt){const H=LR;if(!H)return;const P=S&&S.player;
 {const o=quitGame;quitGame=function(){if(LR)lrLeave(true);return o.apply(this,arguments)}}
 // ---- the camera at your eyes
 const _lrv={x:0,y:0,z:0},_lrq={x:0,y:0,z:0,w:1},_lrq2={x:0,y:0,z:0,w:1},_lrP={x:0,y:0,z:0},_lrP2={x:0,y:0,z:0};
-function lrEye(H,o){if(H.mode==='lie'){const b=H.Pl.bed;o.x=b.ex===undefined?b.x+.45:b.ex;o.y=(b.y===undefined?H.Pl.F:b.y)+1.02;o.z=b.ez===undefined?b.z:b.ez}else{o.x=H.x;o.y=H.y+LRM.eye+Math.sin(H.bob||0)*.025;o.z=H.z}return o}
+function lrEye(H,o){if(H.mode==='lie'){const b=H.Pl.bed;o.x=b.ex===undefined?b.x+.45:b.ex;o.y=(b.y===undefined?H.Pl.F:b.y)+1.02;o.z=b.ez===undefined?b.z:b.ez}else{o.x=H.x+(H.ex||0);o.y=H.y+LRM.eye+Math.sin(H.bob||0)*.025+(H.ey||0);o.z=H.z+(H.ez||0)}return o}
 {const o=updateCamera;updateCamera=function(dt){const r=o.apply(this,arguments);try{const H=LR;if(H&&W){const e=lrEye(H,_lrP);qRot(H.q,e.x,e.y,e.z,_lrv);cam.x=H.O.x+_lrv.x;cam.y=H.O.y+_lrv.y;cam.z=H.O.z+_lrv.z;
-    qMul(H.q,qAxis(0,1,0,H.yaw,_lrq),_lrq2);qMul(_lrq2,qAxis(1,0,0,-H.pitch,_lrq),cam.q);cam.fov=cam.fovBase||62}}catch(e){lrErr(e)}return r}}
+    qMul(H.q,qAxis(0,1,0,H.yaw,_lrq),_lrq2);qMul(_lrq2,qAxis(1,0,0,-H.pitch,_lrq),cam.q);if(H.roll){qMul(cam.q,qAxis(0,0,1,H.roll,_lrq),_lrq2);cam.q.x=_lrq2.x;cam.q.y=_lrq2.y;cam.q.z=_lrq2.z;cam.q.w=_lrq2.w}cam.fov=cam.fovBase||62}}catch(e){lrErr(e)}return r}}
 // ---- drawing (after the world, depth cleared): the place, the ships on their cradles, the boarding steps, the forge's fire
 const LR_P=new Float32Array(16),LR_V=new Float32Array(16),LR_VP=new Float32Array(16);
 function lrDrawRoom(){const H=LR,Pl=H.Pl,t=W.t,cr0=CAMREL;if(!H.rm)H.rm=H.site?H.site.build(H):lrBuild(H.Pl,H.surf);if(!H.st){if(H.site)H.site.refresh(H);else lrRefresh(H)}
@@ -503,6 +503,7 @@ function lrDrawRoom(){const H=LR,Pl=H.Pl,t=W.t,cr0=CAMREL;if(!H.rm)H.rm=H.site?H
     for(const fi of H.rm.fires){const pu=1+.1*Math.sin(t*5.3)+.06*Math.sin(t*13.7);rel(fi.x-.6,.02,fi.z,H.q,1.6,1,1.3);drawMesh(disc,MM,c,ZERO3,.16*pu);
       for(let i=0;i<5;i++){const u=(i-2)/2,zz=fi.z+u*fi.w,hh=.35+.3*(.5+.5*Math.sin(t*3.1+i*1.7))+.08*Math.sin(t*9.3+i*2.3);rel(fi.x,fi.y,zz,H.q,.26,hh,.26);drawMesh(flame,MM,c,ZERO3,.4);rel(fi.x,fi.y,zz,H.q,.12,hh*.7,.12);drawMesh(flame,MM,c2,ZERO3,.55)}
       for(let i=0;i<6;i++){const u=(t*(.35+i*.06)+i*.37)%1;rel(fi.x-.1-u*.5,fi.y+.2+u*1.1,fi.z+Math.sin(i*2.4)*fi.w,H.q,.02);drawMesh(cube,MM,c2,ZERO3,.9*(1-u))}}
+    if(H.site&&H.site.def&&H.site.def.post)try{H.site.def.post(H,rel,t)}catch(e){lrErr(e)}
   }finally{G.depthMask(true);G.disable(G.BLEND);CAMREL=cr0;curMesh=null}}
 {const o=draw3D;draw3D=function(){const r=o.apply(this,arguments);try{if(LR&&W&&G)lrDrawRoom()}catch(e){lrErr(e)}return r}}
 // ---- the control room's map: one system from above. Its gates, rocks, planet, station, outpost and your Lair; the ships

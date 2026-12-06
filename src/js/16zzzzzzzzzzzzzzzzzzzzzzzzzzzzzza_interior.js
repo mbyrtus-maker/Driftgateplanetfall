@@ -418,6 +418,7 @@ function iwPose(act,t,ph){const P={dy:0,lean:0,sway:0,hy:0,hp:0,sL:0,sR:0,aL:.07
   const br=S(u*1.1)*.012;P.dy=br;P.hy=.5*S(u*.31)+.25*S(u*.83+1);P.hp=.06*S(u*.5);
   if(act==='sit'||act==='drink'){P.seat=1;P.hL=P.hR=1.5;P.kL=P.kR=1.45;P.lean=.08+.03*S(u*.4);P.sL=.5;P.sR=.5;P.eL=1.15;P.eR=1.15;P.aL=P.aR=.12;
     if(act==='drink'){const c=(u*.16)%1,k=c<.12?c/.12:c<.3?1:c<.42?1-(c-.3)/.12:0;P.sR=.5+.55*k;P.eR=1.15+1.1*k;P.hp-=.18*k;P.hy*=1-k}return P}
+  if(act==='aim'){P.lean=.06;P.sR=1.45;P.eR=.12;P.aR=-.14;P.sL=1.25;P.eL=.55;P.aL=-.4;P.hy=0;P.hp=0;P.hL=.12;P.hR=-.1;P.kR=.1;return P}
   if(act==='bar'){P.lean=.3;P.sL=P.sR=.62;P.eL=P.eR=1.25;P.aL=P.aR=.22;P.hL=.12;P.kR=.12;P.hy*=.7;return P}
   if(act==='work'){P.lean=.1;P.sL=.75+.08*S(u*3.1);P.sR=.75+.08*S(u*2.3+1);P.eL=.9+.25*S(u*4.3);P.eR=.9+.25*S(u*3.7+2);P.hy*=.3;P.hp=.2;return P}
   if(act==='talk'){const g1=Math.max(0,S(u*.9)),g2=Math.max(0,S(u*.63+2));P.sway=.04*S(u*.5);P.sR=.35*g1;P.eR=.3+1.3*g1+.2*S(u*5)*g1;P.aR=.1+.25*g1;P.sL=.2*g2;P.eL=.3+.9*g2;P.hy=.2*S(u*.4);P.hp=.08*S(u*2.2);return P}
@@ -453,9 +454,11 @@ function iwPeople(H,rel,t){if(IW_PPL.tfix!=null)t=IW_PPL.tfix;const t0=performan
   for(let i=0;i<L.length;i++){const n=L[i],o=_iwo[i]||(_iwo[i]={});iwPersonAt(n,t,o);n._x=o.x;n._z=o.z;n._y=o.y;const dy=Math.abs(o.y-H.y),d=hyp(o.x-H.x,o.z-H.z);if(dy>9||d>IW_PPL.far)continue;o.d=d+dy*2;o.n=n;o.i=i;V.push(o)}
   V.sort((a,b)=>a.d-b.d);let na=0;
   for(const o of V){const n=o.n,F=n.fig||iwCast(H,n,o.i),M=iwSuit(F.L),sc=F.sc,qy=qAxis(0,1,0,o.yaw,_iwq);
+    if(n.fall){qMul(H.q,qMul(qy,qAxis(1,0,0,-n.fall*Math.PI/2,_iwq3),_iwq3),_iwq2);rel(o.x,o.y+.16*n.fall,o.z,_iwq2,sc*(F.bw||1),sc,sc*(F.bw||1));drawMesh(M.std,MM,F.tint);continue}
     if(na<IW_PPL.cap&&o.d<IW_PPL.near){na++;const act=F.act,P=iwPose(act,act==='walk'||act==='carry'?t*n.sp*3.4:t,act==='walk'||act==='carry'?n.ph*2:F.ph),J=iwJoints(o,P,sc,qy,F.bw),sw=sc*(F.bw||1);
       for(let j=0;j<11;j++){const p=J[j];qMul(H.q,p.q,_iwq2);rel(p.x,p.y,p.z,_iwq2,sw,sc,sw);drawMesh(M[p.k],MM,F.tint)}
       if(act==='carry'){const a=J[4],b=J[7];qMul(H.q,qy,_iwq2);const v={x:0,y:0,z:0};qRot(qy,0,-.05,.42*sc,v);rel((a.x+b.x)/2+v.x,(a.y+b.y)/2+v.y-.1,(a.z+b.z)/2+v.z,_iwq2,.42*sc);drawMesh(iwUnitCrate(),MM,DR_CT[o.i%5])}
+      if(act==='aim'){const p=J[8],v={x:0,y:0,z:0};qRot(p.q,0,-.36*sc,.16*sc,v);qMul(H.q,p.q,_iwq2);rel(p.x+v.x,p.y+v.y,p.z+v.z,_iwq2,.07*sc,.6*sc,.1*sc);_iwC[0]=.12;_iwC[1]=.12;_iwC[2]=.14;drawMesh(htUnit('cube'),MM,_iwC)}
       if(act==='drink'){const p=J[7],v={x:0,y:0,z:0};qRot(p.q,0,-.36*sc,.07*sc,v);qMul(H.q,p.q,_iwq2);rel(p.x+v.x,p.y+v.y,p.z+v.z,_iwq2,.07*sc,.11*sc,.07*sc);_iwC[0]=.8;_iwC[1]=.7;_iwC[2]=.35;drawMesh(htUnit('cube'),MM,_iwC)}}
     else{qMul(H.q,qy,_iwq2);const bob=n.path?Math.abs(Math.sin(t*n.sp*3.4+n.ph*2))*.03:0;rel(o.x,o.y+bob,o.z,_iwq2,sc*(F.bw||1),sc,sc*(F.bw||1));drawMesh(M[F.sit?'sit':'std'],MM,F.tint)}}
   IW_PPL.ms=IW_PPL.ms*.95+(performance.now()-t0)*.05;IW_PPL.n=V.length;IW_PPL.anim=na}
@@ -533,6 +536,7 @@ function iwOverlay(H,def){const c=octx,P=S.player,p=W.player,Pl=H.Pl,o={x:0,y:0,
   if(walk)for(const s of H.st||[]){if(Math.abs(s.y-H.y)>2.6||(s.room&&H.room&&s.room!==H.room&&!s.wide))continue;const q=lrProj(H,s.a[0],s.y+(s.id==='bed'?1.3:s.ly||2.2)-.06,s.a[1],o);if(q.behind||q.d>(s.wide||30))continue;const on=near===s;c.font=`700 ${on?15:q.d<16?13:11}px ${SF}`;c.fillStyle=on?'#ffd27a':s.shut?'rgba(170,176,190,.6)':s.hcs||'rgba(235,245,255,.95)';c.fillText((s.label||s.name).toUpperCase(),q.x,q.y);if(q.d<12||on){c.font=`500 11px ${SF}`;c.fillStyle='rgba(200,210,225,.75)';c.fillText(s.shut?s.why:s.sub,q.x,q.y+25)}}
   if(!H.panel){c.fillStyle='rgba(240,240,240,.75)';c.fillRect(VW/2-1.5,VH/2-1.5,3,3)}
   c.font=`600 13px ${SF}`;c.fillStyle='rgba(236,228,207,.92)';let ti='';try{ti=def.title(H)}catch(e){}c.fillText(`${ti} · ${(H.site.rooms[H.room]||'').toLowerCase()}`,VW/2,28);
+  if(def.hud){try{def.hud(H,c,SF,near)}catch(e){lrErr(e)}return}
   if(H.panel)return;c.fillStyle='#f0b24a';let pr;
   if(H.mode==='lie')pr='E — get up';else pr=near?(near.shut?`${near.name}: ${near.why}`:`E — ${near.name.toLowerCase()}: ${near.sub}`):'W A S D walk (Shift runs) · the mouse looks · E uses what you stand at · Q the dock menu · ☰ every screen here';
   c.fillText(pr,VW/2,VH*.84);c.font=`500 12px ${SF}`;c.fillStyle='rgba(207,214,228,.85)';
@@ -542,9 +546,9 @@ function iwFastBtn(on){let b=document.getElementById('lrFastBtn');if(!on){if(b)b
   if(!b){b=document.createElement('button');b.id='lrFastBtn';b.type='button';b.className='btn pri';b.innerHTML='☰ Quick list';b.title='Every room and screen you may use here: pick one to be taken to it';
     b.style.cssText='position:absolute;right:16px;top:16px;z-index:6';b.addEventListener('click',ev=>{ev.stopPropagation();try{if(LR&&!LR.panel)lrFast(false);else if(HT&&!HT.panel&&HT.mode==='walk')htPanel('fast')}catch(e){lrErr(e)}});b.addEventListener('mousedown',ev=>ev.stopPropagation());htHost().appendChild(b)}
   b.hidden=false}
-{const o=drawOverlay;drawOverlay=function(){const r=o.apply(this,arguments);try{iwFastBtn(!!(W&&S&&S.player&&((LR&&!LR.panel&&LR.mode==='walk')||(HT&&!HT.panel&&HT.mode==='walk'))));iwMini()}catch(e){}return r}}
+{const o=drawOverlay;drawOverlay=function(){const r=o.apply(this,arguments);try{const cb=!!(LR&&LR.site&&LR.site.def.combat);iwFastBtn(!cb&&!!(W&&S&&S.player&&((LR&&!LR.panel&&LR.mode==='walk')||(HT&&!HT.panel&&HT.mode==='walk'))));iwMini(cb)}catch(e){}return r}}
 // the dock menu, minimised while you walk: the place's name and the way back (Q, or a click)
-function iwMini(){let el=document.getElementById('lrMini');const on=!!(W&&S&&S.player&&(LR||HT));if(!on){if(el)el.hidden=true;return}let nm='';
+function iwMini(off){let el=document.getElementById('lrMini');const on=!off&&!!(W&&S&&S.player&&(LR||HT));if(!on){if(el)el.hidden=true;return}let nm='';
   try{if(LR)nm=LR.site?String(LR.site.def.title(LR)).split(' · ').slice(0,2).join(' · '):`${lrOwner(LR.L)?'Your Lair':'A Lair'} · ${DEF[LR.L.sid].name}`;else{const c=coById(HT.cid);nm=`${c?c.name:'Colony'} · hotel room`}}catch(e){}
   if(!el){el=document.createElement('button');el.id='lrMini';el.type='button';el.title='Bring the dock menu back';el.style.cssText='position:absolute;left:14px;top:14px;z-index:6;text-align:left;background:rgba(8,10,16,.88);border:1px solid rgba(240,178,74,.55);border-radius:8px;padding:7px 12px;color:#ece4cf;cursor:pointer;font:inherit;max-width:280px';
     el.addEventListener('click',ev=>{ev.stopPropagation();try{if(LR)lrMenu();else if(HT)htLeave()}catch(e){lrErr(e)}});el.addEventListener('mousedown',ev=>ev.stopPropagation());htHost().appendChild(el)}

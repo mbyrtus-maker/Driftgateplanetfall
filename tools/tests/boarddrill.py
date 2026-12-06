@@ -1,0 +1,80 @@
+# usage: python3 tools/tests/boarddrill.py   (DG_OUT=<folder> keeps screenshots)
+# Boarding on foot, stage 1: the combat core in the drill room (5 Dec 2026). The drill offered at a station; the carbine
+# (heat a shot, venting, overheat lock, cell swap: heat to nothing, a cell spent); crouch and lean move the eye; cover stops
+# sight and shots (crouched behind a low crate the guard is hidden, leaning out it is not); shots put the guard down; the
+# guard's shots take armour first, then health; a medkit heals; health mends out of combat; going down restarts the drill;
+# real keys (C, Q, E, R, mouse) work. Ledger exact.
+import asyncio,json,os,sys
+from playwright.async_api import async_playwright
+GAME='file://'+os.path.abspath(os.environ.get('DG_GAME',os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..','index.html')))
+OUT=os.environ.get('DG_OUT')
+LED="""(()=>{const l=ledger();let b=[];for(const e of RAWS)if(Math.abs(l.tot[e]-S.ledger0.tot[e])>1e-6)b.push(e);if(Math.abs(l.credits-S.ledger0.credits)>1e-6)b.push('cr');return b.length?'DRIFT '+b.join(' '):'exact'})()"""
+fails=[]
+def chk(name,ok,info=''):
+  print(('ok   ' if ok else 'FAIL ')+name+(' · '+str(info) if info!='' else ''),flush=True)
+  if not ok:fails.append(name)
+async def main():
+  async with async_playwright() as p:
+    b=await p.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']);pg=await b.new_page(viewport={'width':1400,'height':860});errs=[]
+    pg.on('pageerror',lambda e:errs.append(str(e)))
+    pg.on('console',lambda m:errs.append('console: '+m.text[:300]) if m.type=='error' and 'Failed to load resource' not in m.text else None)
+    await pg.goto(GAME+'?name=Tester',wait_until='domcontentloaded');await pg.wait_for_function('window.__dg&&__dg.ev("MDL.ready")',timeout=120000)
+    await pg.evaluate("document.getElementById('mpName').value='Tester'");await pg.evaluate("document.getElementById('bLaunch').click()");await pg.wait_for_timeout(1500)
+    await pg.wait_for_function('window.__dg&&__dg.ev("!!(S&&S.player)")',timeout=30000)
+    ev=lambda c:pg.evaluate('c=>__dg.ev(c)',c)
+    async def shot(n,w=900):
+      if OUT:await pg.wait_for_timeout(w);await pg.screenshot(path=os.path.join(OUT,n))
+    await ev("(()=>{htLock=function(){};return 1})()")
+    # headless frames are slow and the game's clock steps a tenth of a second a frame: wait on the game, not the wall clock
+    async def until(cond,secs=60):
+      for i in range(int(secs*4)):
+        if await ev(cond):return True
+        await pg.wait_for_timeout(250)
+      return False
+    await ev("(()=>{dockTab='home';renderDock();return 1})()")
+    n=await pg.locator('#dock [data-act="bddrill"]').count();chk('the dock offers the boarding drill',n==1)
+    await pg.locator('#dock [data-act="bddrill"]').first.click();await pg.wait_for_timeout(2500)
+    r=json.loads(await ev("JSON.stringify({in:!!LR,bd:!!(LR&&LR.bd),foes:LR&&LR.bd?LR.bd.foes.length:0,hp:LR&&LR.bd&&LR.bd.hp})"))
+    chk('in the drill room with the carbine and one guard',r['in'] and r['bd'] and r['foes']==1 and r['hp']==100,r)
+    # hold the guard still and blind for the weapon checks
+    await ev("(()=>{window.__g=BRD.g.see;BRD.g.see=0;return 1})()")
+    await ev("(()=>{const H=LR;H.x=0;H.z=-3;H.yaw=Math.PI;H.pitch=0;return 1})()");await shot('1_drill_room.png',1500)
+    r=json.loads(await ev("(()=>{const H=LR,B=H.bd,h0=B.heat;H.yaw=0;bdShoot(H);return JSON.stringify({d:B.heat-h0,shots:B.shots,fx:B.fx.length})})()"))
+    chk('a shot heats the carbine',abs(r['d']-7.5)<.01 and r['fx']==1,r)
+    await until('LR.bd.heat<1');h=await ev("LR.bd.heat");chk('left alone it vents',h<1,h)
+    r=json.loads(await ev("(()=>{const H=LR,B=H.bd;B.lastShot=-9;let n=0;while(B.lock<=0&&n<40){bdShoot(H);n++}return JSON.stringify({n,lock:B.lock,heat:B.heat})})()"))
+    chk('at full heat it locks for a long forced vent',r['lock']==4.5 and r['n']==14,r)
+    r=json.loads(await ev("(()=>{const H=LR,B=H.bd,s0=B.shots;B.trig=true;bdTick(H);return JSON.stringify({fired:B.shots-s0})})()"));chk('locked, it will not fire',r['fired']==0,r)
+    await shot('2_overheat.png',300)
+    r=json.loads(await ev("(()=>{const H=LR,B=H.bd;B.trig=false;const c0=B.cells,ok=bdSwap(H);return JSON.stringify({ok,c:c0-B.cells,swap:B.swap})})()"));await until('LR.bd.swap<.8');await shot('3_cell_swap.png',0);await until('LR.bd.swap===0')
+    r2=json.loads(await ev("JSON.stringify({heat:LR.bd.heat,lock:LR.bd.lock,swap:LR.bd.swap})"))
+    chk('R swaps the cell: one spare spent, heat to nothing, the lock cleared',r['ok'] and r['c']==1 and r2['heat']<1 and r2['lock']==0 and r2['swap']==0,{'r':r,'r2':r2})
+    # stance: real keys
+    await pg.keyboard.down('c');await until('LR.ey<-.6');a=json.loads(await ev("JSON.stringify({ey:LR.ey,spd:LR.spd})"));await pg.keyboard.up('c')
+    await pg.keyboard.down('e');await until('Math.abs(LR.roll)>.15');l=json.loads(await ev("JSON.stringify({ex:LR.ex,ez:LR.ez,roll:LR.roll})"));await shot('4_lean_right.png',0);await pg.keyboard.up('e');await pg.wait_for_timeout(500)
+    chk('C crouches (the eye drops, you slow); E leans (the eye moves aside, the view tips)',a['ey']<-.5 and a['spd']<.6 and abs(l['ex'])+abs(l['ez'])>.4 and abs(l['roll'])>.1,{'c':a,'e':l})
+    # cover: behind the low crate at (-3,-8) the guard at (-2,-25) is hidden when you crouch, seen standing; behind the tall one, leaning shows it
+    r=json.loads(await ev("""(()=>{const H=LR,B=H.bd,f=B.foes[0];f.x=-3;f.z=-25;const m=[f.x,f.y+1.45,f.z],see=()=>bdLOS(H,m,bdEye(H));H.x=-3;H.z=-6.6;H.yaw=Math.PI;H.ex=H.ez=0;
+      H.ey=0;const stand=see();H.ey=BRD.crouchEye;const crouch=see();H.ey=0;f.x=-5;f.z=-25;H.x=-5;H.z=-15.6;const behind=see();H.ex=BRD.leanX+.35;const lean=see();H.ex=0;return JSON.stringify({stand,crouch,behind,lean})})()"""))
+    chk('cover: standing sees over a low crate, crouching hides; a tall crate hides, leaning out shows',r['stand'] and not r['crouch'] and not r['behind'] and r['lean'],r)
+    await ev("(()=>{const H=LR;H.x=-3;H.z=-6.3;H.yaw=Math.PI;H.keys.KeyC=true;return 1})()");await shot('5_crouched_behind_cover.png',900);await ev("(()=>{LR.keys.KeyC=false;return 1})()")
+    # shooting the guard: aim at its chest and hold the real mouse button
+    await ev("(()=>{const H=LR,B=H.bd,f=B.foes[0];f.x=0;f.z=-16;f.n.x=0;f.n.z=-16;H.x=0;H.z=-4;H.yaw=Math.PI;H.pitch=-.03;B.heat=0;B.lastShot=-9;window.__s=BRD.spread;BRD.spread=0;BRD.spreadHot=0;return 1})()");await pg.wait_for_timeout(400);await shot('6_guard_in_the_sight.png',300)
+    await pg.mouse.move(700,430);await pg.wait_for_timeout(300);await ev("(()=>{LR.yaw=Math.PI;LR.pitch=-.03;return 1})()");await pg.mouse.down();await until('LR.bd.foes[0].dead');await pg.mouse.up();await until('(LR.bd.foes[0].n.fall||0)>.9',20)
+    r=json.loads(await ev("(()=>{const B=LR.bd,f=B.foes[0];return JSON.stringify({dead:f.dead,kills:B.kills,shots:B.shots,fall:f.n.fall||0,trig:B.trig})})()"))
+    chk('holding the mouse fires; the guard goes down (hit markers on the way)',r['dead'] and r['kills']==1 and not r['trig'],r);await shot('7_guard_down.png',0)
+    # the guard shoots back: armour first, then health
+    await ev("(()=>{BRD.g.see=__g;const H=LR,B=H.bd;H.Pl.npc=H.Pl.npc.filter(n=>n.role!=='guard');H.bd=bdNew(H);const f=bdGuard(H,0,-12,0,{room:'drill'});H.x=0;H.z=-4;H.yaw=Math.PI;return 1})()")
+    for i in range(40):
+      await pg.wait_for_timeout(500)
+      if await ev("LR.bd.armor<BRD.armor"):break
+    r=json.loads(await ev("JSON.stringify({armor:LR.bd.armor,hp:LR.bd.hp,seen:LR.bd.foes[0].seen})"));chk('the guard sees you, takes its time, and its hits come off armour first',r['armor']<60 and r['hp']==100 and r['seen'],r);await shot('8_under_fire.png',0)
+    r=json.loads(await ev("(()=>{const H=LR,B=H.bd;BRD.g.see=0;B.armor=0;bdHurtMe(H,40);const h0=B.hp;const ok=bdMed(H);return JSON.stringify({h0,ok,med:B.med})})()"));await until('LR.bd.medT===0')
+    h=await ev("LR.bd.hp");chk('with no armour left health goes; H uses a medkit',r['h0']==60 and r['ok'] and r['med']==1 and h==100,{'r':r,'hp':h})
+    await ev("(()=>{const H=LR,B=H.bd;B.hp=50;B.lastHurt=W.t-BRD.regenWait-.1;return 1})()");await until('LR.bd.hp>52');h=await ev("LR.bd.hp");chk('out of combat health mends slowly',50<h<75,h)
+    await ev("(()=>{bdHurtMe(LR,500);return 1})()");await pg.wait_for_timeout(700);d=await ev("LR.bd.down");await shot('9_down.png',0);await until('!LR.bd.down')
+    r=json.loads(await ev("JSON.stringify({down:LR.bd.down,hp:LR.bd.hp,in:!!LR})"));chk('going down restarts the drill (no stakes)',d and not r['down'] and r['hp']==100 and r['in'],r)
+    await pg.keyboard.press('Escape');await pg.wait_for_timeout(800);chk('Esc leaves: back at the dock',await ev("!LR&&!$('dock').hidden&&S.player.docked==='station'"))
+    led=await ev(LED);chk('ledger exact',led=='exact',led);chk('no errors',not errs,errs[:5]);await b.close()
+  print('FAILED: '+', '.join(fails) if fails else 'ALL OK',flush=True);sys.exit(1 if fails else 0)
+asyncio.run(main())
