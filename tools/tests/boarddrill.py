@@ -62,6 +62,11 @@ async def main():
       H.ey=0;const stand=see();H.ey=BRD.crouchEye;const crouch=see();H.ey=0;f.x=-5;f.z=-25;H.x=-5;H.z=-15.6;const behind=see();H.ex=BRD.leanX+.35;const lean=see();H.ex=0;return JSON.stringify({stand,crouch,behind,lean})})()"""))
     chk('cover: standing sees over a low crate, crouching hides; a tall crate hides, leaning out shows',r['stand'] and not r['crouch'] and not r['behind'] and r['lean'],r)
     await ev("(()=>{const H=LR;H.x=-3;H.z=-6.3;H.yaw=Math.PI;H.keys.KeyC=true;return 1})()");await shot('5_crouched_behind_cover.png',900);await ev("(()=>{LR.keys.KeyC=false;return 1})()")
+    # holster (Y): the weapon goes away, nothing fires; Y again draws it
+    r=json.loads(await ev("(()=>{const H=LR,B=H.bd;const d0=B.hol;bdKey(H,'KeyY');return JSON.stringify({d0,hol:B.hol})})()"));await until('LR.bd.holA>.97',30)
+    n=json.loads(await ev("(()=>{const H=LR,B=H.bd;B.heat=0;B.lock=0;B.lastShot=-9;const s0=B.shots;B.trig=true;window.__h0=s0;return JSON.stringify({spd:H.spd})})()"));await pg.wait_for_timeout(1500)
+    r2=json.loads(await ev("(()=>{const H=LR,B=H.bd;const fired=B.shots-__h0;B.trig=false;bdKey(H,'KeyY');return JSON.stringify({fired,hol:B.hol,spd:H.spd})})()"));await until('LR.bd.holA<.03',30)
+    chk('boarding starts with the weapon drawn; Y holsters it (no firing, a slightly freer stride) and Y draws it again',r['d0'] is False and r['hol'] is True and r2['fired']==0 and r2['hol'] is False and r2['spd']>1.05,{'r':r,'r2':r2})
     # shooting the guard: aim at its chest and hold the real mouse button
     await ev("(()=>{const H=LR,B=H.bd,f=B.foes[0];window.__acc=BRD.g.acc;BRD.g.acc=0;f.noCov=true;f.cv=null;f.crouch=0;f.x=0;f.z=-16;f.n.x=0;f.n.z=-16;H.x=0;H.z=-4;H.yaw=Math.PI;H.pitch=-.03;B.heat=0;B.lastShot=-9;window.__s=BRD.spread;BRD.spread=0;BRD.spreadHot=0;return 1})()");await pg.wait_for_timeout(400);await shot('6_guard_in_the_sight.png',300)
     await pg.mouse.move(700,430);await pg.wait_for_timeout(300);await ev("(()=>{const H=LR,f=H.bd.foes[0];H.yaw=Math.PI;H.pitch=-.03;H.x=0;H.z=-4;window.__st=BRD.g.step;BRD.g.step=0;f.x=0;f.z=-16;f.cv=null;f.crouch=0;f.noCov=true;return JSON.stringify([f.dead,f.hp,H.bd.down,H.bd.hp])})()");await pg.mouse.down();await until('LR.bd.foes[0].dead');await pg.mouse.up();await until('(LR.bd.foes[0].n.fall||0)>.9',20)

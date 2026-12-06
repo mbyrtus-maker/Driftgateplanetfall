@@ -370,7 +370,7 @@ addEventListener('keydown',ev=>{const H=HT;if(!H||!running)return;if(htTyping(ev
   if(H.panel==='co'){if(c==='Escape'){try{$('company').hidden=true;$('map').hidden=true;$('help').hidden=true}catch(e){}htPanel(H.viaMenu?'menu':null);ev.stopImmediatePropagation();ev.preventDefault()}return}
   ev.stopImmediatePropagation();ev.preventDefault();if(ev.repeat)return;
   if(H.panel){if(c==='Escape'||c==='KeyE')htPanel(H.panel==='news'?'menu':null);else if(H.panel==='menu'&&(c==='Digit1'||c==='Numpad1'))htPanel('co');else if(H.panel==='menu'&&(c==='Digit2'||c==='Numpad2'))htPanel('news');else if(H.panel==='fast'){const d=/^(Digit|Numpad)([1-9])$/.exec(c);if(d)htFastGo(+d[2]-1)}return}
-  H.keys[c]=true;if(c==='KeyE'||c==='Enter')htUse();else if(c==='KeyQ'&&H.mode==='walk')htLeave();else if(c==='Escape'&&H.mode!=='walk')htStand()},true);
+  H.keys[c]=true;if(c==='KeyE'||c==='Enter')htUse();else if(c==='KeyY'&&H.mode==='walk'&&typeof bdPubDraw==='function'){try{bdPubDraw(H)}catch(e){htErr(e)}}else if(c==='KeyQ'&&H.mode==='walk')htLeave();else if(c==='Escape'&&H.mode!=='walk')htStand()},true);
 addEventListener('keyup',ev=>{const H=HT;if(!H)return;H.keys[ev.code]=false;if(H.panel!=='co')ev.stopImmediatePropagation()},true);
 addEventListener('blur',()=>{if(HT)HT.keys={}});
 addEventListener('mousemove',ev=>{const H=HT;if(!H)return;if(H.panel)return;const lock=!!document.pointerLockElement,k=.0024*(lock?1:1.4);H.mx=lock?-1:ev.clientX;H.my=lock?-1:ev.clientY;
@@ -478,6 +478,7 @@ function htDrawRoom(){const H=HT,L=H.L,t=W.t,F=HTL.F2,Lk=W.pfLook,ni=htNight(),d
         for(const[w,a,cc]of[[r*1.3,.3,c],[r*.7,.4,c],[r*.34,.55,c2]]){const ww=w*pu;rel(fi.x,fi.y,fi.z,H.q,ww,h*.74,ww);drawMesh(flame,MM,cc,ZERO3,a);rel(fi.x,fi.y+h,fi.z,_htq2,ww,h*.74,ww);drawMesh(flame,MM,cc,ZERO3,a)}
         for(let i=0;i<4;i++){const u=(t*.28+i/4+ph)%1,k=Math.sin(u*Math.PI),rr=r*(1.12-.6*k);rel(fi.x,fi.y+u*h,fi.z,H.q,rr,1.6,rr);drawMesh(ring,MM,c,ZERO3,.3+.5*k)}
         for(let i=0;i<6;i++){const u=(t*(.2+i*.03)+i*.37+ph)%1,a=i*1.9+t*1.7;rel(fi.x+Math.cos(a)*r*.85,fi.y+u*h,fi.z+Math.sin(a)*r*.85,H.q,.012+.006*(i%2));drawMesh(cube,MM,c2,ZERO3,.9*Math.sin(u*Math.PI))}}}
+    if(H.pubB&&typeof bdPubPost==='function')try{bdPubPost(H,()=>{},t)}catch(e){htErr(e)}
   }finally{G.depthMask(true);G.disable(G.BLEND);CAMREL=cr0;curMesh=null}}
 {const o=draw3D;draw3D=function(){const r=o.apply(this,arguments);try{if(HT&&W&&G)htDrawRoom()}catch(e){htErr(e)}return r}}
 // ---- the overlay: names where things stand, the trophy you look at, the ship's board, the prompt, the weather and the hour

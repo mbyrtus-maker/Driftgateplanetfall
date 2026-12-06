@@ -431,7 +431,7 @@ addEventListener('keydown',ev=>{const H=LR;if(!H||!running)return;if(htTyping(ev
   if(H.panel==='co'){if(c==='Escape'){try{$('company').hidden=true;$('map').hidden=true;$('help').hidden=true}catch(e){}lrPanel(H.viaMenu?'menu':null);ev.stopImmediatePropagation();ev.preventDefault()}return}
   ev.stopImmediatePropagation();ev.preventDefault();if(ev.repeat)return;
   if(H.panel){const d=/^(Digit|Numpad)([1-9])$/.exec(c);if(c==='Escape'||c==='KeyE')lrPanel(H.panel==='news'?'menu':null);else if(d)lrPanelKey(+d[2]);return}
-  H.keys[c]=true;if(H.site&&H.site.def&&H.site.def.onKey){try{H.site.def.onKey(H,c)}catch(e){lrErr(e)}return}if(c==='KeyE'||c==='Enter')lrUse();else if(c==='KeyQ')lrMenu();else if(c==='Escape'&&H.mode!=='walk')lrStand()},true);
+  H.keys[c]=true;if(H.site&&H.site.def&&H.site.def.onKey){try{H.site.def.onKey(H,c)}catch(e){lrErr(e)}return}if(c==='KeyE'||c==='Enter')lrUse();else if(c==='KeyQ')lrMenu();else if(c==='KeyY'&&typeof bdPubDraw==='function'){try{bdPubDraw(H)}catch(e){lrErr(e)}}else if(c==='Escape'&&H.mode!=='walk')lrStand()},true);
 addEventListener('keyup',ev=>{const H=LR;if(!H)return;H.keys[ev.code]=false;if(H.panel!=='co'&&H.panel!=='dock')ev.stopImmediatePropagation()},true);
 addEventListener('blur',()=>{if(LR)LR.keys={}});
 addEventListener('mousemove',ev=>{const H=LR;if(!H)return;if(H.panel)return;const lock=!!document.pointerLockElement,k=.0024*(lock?1:1.4);H.mx=lock?-1:ev.clientX;H.my=lock?-1:ev.clientY;
@@ -504,6 +504,7 @@ function lrDrawRoom(){const H=LR,Pl=H.Pl,t=W.t,cr0=CAMREL;if(!H.rm)H.rm=H.site?H
       for(let i=0;i<5;i++){const u=(i-2)/2,zz=fi.z+u*fi.w,hh=.35+.3*(.5+.5*Math.sin(t*3.1+i*1.7))+.08*Math.sin(t*9.3+i*2.3);rel(fi.x,fi.y,zz,H.q,.26,hh,.26);drawMesh(flame,MM,c,ZERO3,.4);rel(fi.x,fi.y,zz,H.q,.12,hh*.7,.12);drawMesh(flame,MM,c2,ZERO3,.55)}
       for(let i=0;i<6;i++){const u=(t*(.35+i*.06)+i*.37)%1;rel(fi.x-.1-u*.5,fi.y+.2+u*1.1,fi.z+Math.sin(i*2.4)*fi.w,H.q,.02);drawMesh(cube,MM,c2,ZERO3,.9*(1-u))}}
     if(H.site&&H.site.def&&H.site.def.post)try{H.site.def.post(H,rel,t)}catch(e){lrErr(e)}
+    if(!H.site&&H.pubB&&typeof bdPubPost==='function')try{bdPubPost(H,rel,t)}catch(e){lrErr(e)}
   }finally{G.depthMask(true);G.disable(G.BLEND);CAMREL=cr0;curMesh=null}}
 {const o=draw3D;draw3D=function(){const r=o.apply(this,arguments);try{if(LR&&W&&G)lrDrawRoom()}catch(e){lrErr(e)}return r}}
 // ---- the control room's map: one system from above. Its gates, rocks, planet, station, outpost and your Lair; the ships
