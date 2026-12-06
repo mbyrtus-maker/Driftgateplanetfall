@@ -2,7 +2,7 @@
 # Boarding on foot, stage 1: the combat core in the drill room (5 Dec 2026). The drill offered at a station; the carbine
 # (heat a shot, venting, overheat lock, cell swap: heat to nothing, a cell spent); crouch and lean move the eye; cover stops
 # sight and shots (crouched behind a low crate the guard is hidden, leaning out it is not); shots put the guard down; the
-# guard's shots take armour first, then health; a medkit heals; health mends out of combat; going down restarts the drill;
+# guard's shots take the shield first, then armour and health; a medkit heals; only the shield comes back; going down restarts the drill;
 # real keys (C, Q, E, R, mouse) work. Ledger exact.
 import asyncio,json,os,sys
 from playwright.async_api import async_playwright
@@ -76,11 +76,11 @@ async def main():
     await ev("(()=>{LR.bd.fx=[];return 1})()")
     # the guard shoots back: armour first, then health
     await ev("(()=>{BRD.g.see=__g;const H=LR,B=H.bd;H.Pl.npc=H.Pl.npc.filter(n=>n.role!=='guard');H.bd=bdNew(H);const f=bdGuard(H,0,-12,0,{room:'drill'});H.x=0;H.z=-4;H.yaw=Math.PI;return 1})()")
-    await until('LR.bd.armor<BRD.armor',120)
-    r=json.loads(await ev("JSON.stringify({armor:LR.bd.armor,hp:LR.bd.hp,seen:LR.bd.foes[0].seen})"));chk('the guard sees you, takes its time, and its hits come off armour first',r['armor']<60 and r['hp']==100 and r['seen'],r);await shot('8_under_fire.png',0)
-    r=json.loads(await ev("(()=>{const H=LR,B=H.bd;BRD.g.see=0;B.armor=0;bdHurtMe(H,40);const h0=B.hp;const ok=bdMed(H);return JSON.stringify({h0,ok,med:B.med})})()"));await until('LR.bd.medT===0')
-    h=await ev("LR.bd.hp");chk('with no armour left health goes; H uses a medkit',r['h0']==60 and r['ok'] and r['med']==1 and h==100,{'r':r,'hp':h})
-    await ev("(()=>{const H=LR,B=H.bd;B.hp=50;B.lastHurt=W.t-BRD.regenWait-.1;return 1})()");await until('LR.bd.hp>52');h=await ev("LR.bd.hp");chk('out of combat health mends slowly',50<h<75,h)
+    await until('LR.bd.shield<BRD.shield',120)
+    r=json.loads(await ev("JSON.stringify({sh:LR.bd.shield,armor:LR.bd.armor,hp:LR.bd.hp,seen:LR.bd.foes[0].seen})"));chk('the guard sees you, takes its time, and its hits come off the shield first',r['sh']<50 and r['armor']==60 and r['hp']==100 and r['seen'],r);await shot('8_under_fire.png',0)
+    r=json.loads(await ev("(()=>{const H=LR,B=H.bd;BRD.g.see=0;B.shield=10;B.armor=60;B.hp=100;bdHurtMe(H,50);const a={sh:B.shield,armor:B.armor,hp:B.hp};B.armor=0;B.shield=0;bdHurtMe(H,20);const h0=B.hp;const ok=bdMed(H);return JSON.stringify({a,h0,ok,med:B.med})})()"));await until('LR.bd.medT===0')
+    h=await ev("LR.bd.hp");chk('past the shield armour takes half of what gets through and wears away; with neither, health takes it all; H uses a medkit',r['a']=={'sh':0,'armor':40,'hp':80} and r['h0']==60 and r['ok'] and r['med']==1 and h==100,{'r':r,'hp':h})
+    await ev("(()=>{const H=LR,B=H.bd;B.hp=50;B.armor=20;B.shield=0;B.lastHurt=W.t-BRD.shieldWait-.1;return 1})()");await until('LR.bd.shield>=BRD.shield',60);r=json.loads(await ev("JSON.stringify({hp:LR.bd.hp,armor:LR.bd.armor,sh:LR.bd.shield})"));chk('out of fire the shield comes back; health and armour do not',r['hp']==50 and r['armor']==20 and r['sh']==50,r);await shot('9_hud_shield_and_drone.png',300)
     await ev("(()=>{bdHurtMe(LR,500);return 1})()");await pg.wait_for_timeout(700);d=await ev("LR.bd.down");await shot('9_down.png',0);await until('!LR.bd.down')
     r=json.loads(await ev("JSON.stringify({down:LR.bd.down,hp:LR.bd.hp,in:!!LR})"));chk('going down restarts the drill (no stakes)',d and not r['down'] and r['hp']==100 and r['in'],r)
     await pg.keyboard.press('Escape');await pg.wait_for_timeout(800);chk('Esc leaves: back at the dock',await ev("!LR&&!$('dock').hidden&&S.player.docked==='station'"))

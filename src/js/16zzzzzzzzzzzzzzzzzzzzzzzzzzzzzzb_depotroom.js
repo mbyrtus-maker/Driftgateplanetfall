@@ -87,7 +87,7 @@ function drPlan(H){const R=H.R,P0=S.player,d=devOf(R),pub=R.owner!=='player',big
   st.forEach((x,i)=>{const sp={x:(i===1?-1:1)*(X-1.6-sw),z:i<2?-(sl+8):-(3*sl+14)};P.hulls.push({sp,h:x.h});P.dyn.push([sp.x,sp.z,x.h.lw,x.h.ll]);P.prop('cradle',sp.x,sp.z,0,0,{w:Math.max(2,x.h.lw),d:x.h.ll});
     let hn=x.r.cls;try{hn=hullName(P0.faction,x.r.cls)||CLASSES[x.r.cls].name}catch(e){}P.sign(sp.x,x.h.top+1.4,sp.z,hn,{t2:pub?'your ship, stored here':pst?'your private bay':'stored here',far:60,col:'#bfe9ff'})});
   P.sign(0,(me.top||5)+1.8,ship.z,(()=>{try{return`${hullName(P0.faction,P0.cls)} · ${CLASSES[P0.cls].name}`}catch(e){return String(P0.cls)}})(),{t2:pst&&(pub||role!=='owner')?'public berth 1':'your ship',far:70,col:'#bfe9ff'});
-  if(pst){P.sign(-mw*.5,5,-6,'Public berths',{t2:'visiting pilots',far:60,big:1});for(const s of[-1,1])P.prop('fence',s*(shw+3.2),-D*.45,0,Math.PI/2,{len:Math.min(30,D*.5),sw:.01,sd:.01})}
+  if(pst){P.sign(-mw*.5,5,-6,'Public berths',{t2:'visiting pilots',far:60,big:1});for(const s of[-1,1])P.prop('fence',s*(shw+3.2),-D*.45,0,Math.PI/2,{len:Math.min(30,D*.5),sw:Math.min(30,D*.5)/2,sd:.1})}
   // the Fighter Hangar's racks at the back: a column of two for each level
   P.racks=[];for(let j=0;j<hgL;j++){const s=j%2?-1:1,i=Math.floor(j/2),x=s*(11.5+(i+.5)*(2*fw+2)),z=-D+fl+2.6;P.prop('rackframe',x,z,0,0,{w:fw,d:fl,h:2*ft+1.6,ys:[ft+.6,2*ft+1.5]});P.racks.push({x,z,y:0},{x,z,y:ft-.1});P.so(x-fw,z,.3,fl,0);P.so(x+fw,z,.3,fl,0)}
   if(hgL)P.sign(0,3.4,-D+2*fl+6,'Fighter racks',{t2:Hh=>{const R2=Hh.R,o=WORLDS[R2.sid]?WORLDS[R2.sid].ents.filter(e=>e.hgSid===R2.sid&&e.alive).length:0;return`${(R2.hg||[]).length} ready${o?` · ${o} launched`:''} · ${hgCap(R2)} bays`},far:50,big:1});

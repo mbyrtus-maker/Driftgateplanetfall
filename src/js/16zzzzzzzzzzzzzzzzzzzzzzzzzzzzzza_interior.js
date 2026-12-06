@@ -51,7 +51,9 @@ function iwPlan(S0,seed){const b=LRM.body,P={S:S0,seed:seed||7,zones:[],sol:[],r
   P.shutter=(a,side,c,w,txt)=>{P.shut.push({R:P.rooms[a],side,c,w:w||3,txt})};
   // a stair: a ramp along z from the foot (zf, y0) to the top (zt, y1) in the strip x0..x1
   P.stair=(room,x0,x1,zf,zt,y0,y1,lock)=>{const lo=Math.min(zf,zt)-.7,hi=Math.max(zf,zt)+.7;P.zone(room,x0+.3,x1-.3,lo,hi,0,lock,z=>y0+(y1-y0)*clamp((z-zf)/(zt-zf),0,1));P.stairs.push({x0,x1,zf,zt,y0,y1})};
-  P.prop=(k,x,z,y,yaw,a)=>{P.props.push({k,x,z,y:y||0,yaw:yaw||0,a:a||{}});if(k==='bar'){const sw=Math.abs(Math.sin(yaw||0))>.7,L=(a&&a.len||4)/2;P.so(x-Math.sin(yaw||0)*1.3,z-Math.cos(yaw||0)*1.3,sw?.3:L,sw?L:.3,y||0)}const s=IW_SOL[k];if(s){const sw=Math.abs(Math.sin(yaw||0))>.7,m=a&&a.len?a.len/2:0;let hw=m||s[0],hd=s[1];if(a&&a.sw){hw=a.sw;hd=a.sd}P.so(x,z,sw?hd:hw,sw?hw:hd,y||0)}};
+  P.prop=(k,x,z,y,yaw,a)=>{P.props.push({k,x,z,y:y||0,yaw:yaw||0,a:a||{}});if(k==='bar'){const sw=Math.abs(Math.sin(yaw||0))>.7,L=(a&&a.len||4)/2;P.so(x-Math.sin(yaw||0)*1.3,z-Math.cos(yaw||0)*1.3,sw?.3:L,sw?L:.3,y||0)}// (user, 5 Dec 2026: "don't put objects you can walk through in the space") the props whose size comes with them block too
+    {const sw=Math.abs(Math.sin(yaw||0))>.7,bx=(hw,hd)=>P.so(x,z,sw?hd:hw,sw?hw:hd,y||0);if(k==='pillar')P.so(x,z,(a&&a.r)||.35,(a&&a.r)||.35,y||0);else if(k==='longtable')bx(((a&&a.len)||4)/2,.5);else if(k==='scaffold')bx(((a&&a.w)||3)/2,((a&&a.d)||2)/2);else if(k==='vend')bx(.5,.4);else if(k==='cones')bx(.45,.25);else if(k==='fence')bx(((a&&a.len)||2)/2,.1)}
+    const s=IW_SOL[k];if(s){const sw=Math.abs(Math.sin(yaw||0))>.7,m=a&&a.len?a.len/2:0;let hw=m||s[0],hd=s[1];if(a&&a.sw){hw=a.sw;hd=a.sd}P.so(x,z,sw?hd:hw,sw?hw:hd,y||0)}};
   // a station: where you stand (x, z, y) and what you face (ax, az)
   P.stn=(id,x,z,y,ax,az,name,sub,o)=>{const f=lrFloorAt(P,x,z,y||0),s=Object.assign({id,x,z,y:y||0,a:[ax,az],name,sub,perm:'all',room:f?f.room:''},o||{});P.st.push(s);return s};
   P.kiosk=(x,z,y,yaw)=>{const n=P.kiosks.length+1;P.kiosks.push([x,z,y||0,yaw||0,n]);P.so(x,z,.4,.35,y||0);P.stn('kiosk'+n,x+Math.sin(yaw||0)*.95,z+Math.cos(yaw||0)*.95,y||0,x,z,'Kiosk','every screen you may use here, from where you stand',{kiosk:1})};
@@ -449,14 +451,14 @@ function iwCast(H,n,i){const Pl=H.Pl,S0=Pl.S,R=Pl.rooms[n.room]||{},u=R.use||n.r
   const bd=iwBody(style,h);n.fig={L:iwLivery(style,role,h%4,acc),act,sc:(n.sc||1)*bd[1],bw:bd[0]/bd[1],tint:new Float32Array([.9+.2*r1,.9+.2*r2,.9+.2*((h>>20)%100)/100]),ph:(h%628)/100,sit:act==='sit'||act==='drink'};return n.fig}
 function iwPersonAt(n,t,o){if(!n.path){o.x=n.x;o.z=n.z;o.y=n.y||0;o.yaw=n.yaw||0;return o}const p=n.path;let L=0;const seg=[];for(let i=1;i<p.length;i++){const d=hyp(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);seg.push(d);L+=d}
   let u=((t*n.sp+n.ph*7)%(2*L)+2*L)%(2*L),back=false;if(u>L){u=2*L-u;back=true}let i=0;while(i<seg.length-1&&u>seg[i]){u-=seg[i];i++}const k=seg[i]?clamp(u/seg[i],0,1):0;
-  o.x=p[i][0]+(p[i+1][0]-p[i][0])*k;o.z=p[i][1]+(p[i+1][1]-p[i][1])*k;o.y=n.y||0;o.yaw=Math.atan2(p[i+1][0]-p[i][0],p[i+1][1]-p[i][1])+(back?Math.PI:0);return o}
+  o.x=p[i][0]+(p[i+1][0]-p[i][0])*k;o.z=p[i][1]+(p[i+1][1]-p[i][1])*k;o.y=n.y||0;{const yw=Math.atan2(p[i+1][0]-p[i][0],p[i+1][1]-p[i][1])+(back?Math.PI:0);if(n._yw===undefined||Math.abs(t-(n._yt||0))>.5)n._yw=yw;else n._yw+=Math.atan2(Math.sin(yw-n._yw),Math.cos(yw-n._yw))*Math.min(1,Math.abs(t-n._yt)*7);n._yt=t;o.yaw=n._yw}return o}
 const _iwo=[],_iwq={x:0,y:0,z:0,w:1},_iwq2={x:0,y:0,z:0,w:1},_iwq3={x:0,y:0,z:0,w:1},_iwC=new Float32Array([1,1,1]);
 function iwPeople(H,rel,t){if(IW_PPL.tfix!=null)t=IW_PPL.tfix;const t0=performance.now(),L=(H.Pl.npc||[]).concat(H.guests||[]),V=[];G.uniform3f(PM.u.uSun,.34,.32,.3);G.uniform3f(PM.u.uAmb,.62,.62,.63);
   for(let i=0;i<L.length;i++){const n=L[i],o=_iwo[i]||(_iwo[i]={});iwPersonAt(n,t,o);n._x=o.x;n._z=o.z;n._y=o.y;const dy=Math.abs(o.y-H.y),d=hyp(o.x-H.x,o.z-H.z);if(dy>9||d>IW_PPL.far)continue;o.d=d+dy*2;o.n=n;o.i=i;V.push(o)}
   V.sort((a,b)=>a.d-b.d);let na=0;
   for(const o of V){const n=o.n,F=n.fig||iwCast(H,n,o.i),M=iwSuit(F.L),sc=F.sc,qy=qAxis(0,1,0,o.yaw,_iwq);
     if(n.fall){qMul(H.q,qMul(qy,qAxis(1,0,0,-n.fall*Math.PI/2,_iwq3),_iwq3),_iwq2);rel(o.x,o.y+.16*n.fall,o.z,_iwq2,sc*(F.bw||1),sc,sc*(F.bw||1));drawMesh(M.std,MM,F.tint);continue}
-    if(na<IW_PPL.cap&&o.d<IW_PPL.near){na++;const act=F.act,P=iwPose(act,act==='walk'||act==='carry'?t*n.sp*3.4:t,act==='walk'||act==='carry'?n.ph*2:F.ph),J=iwJoints(o,P,sc,qy,F.bw),sw=sc*(F.bw||1);
+    if(na<IW_PPL.cap&&o.d<IW_PPL.near){na++;const act=F.act,P=iwPose(act,act==='walk'||act==='carry'?(n.wph!==undefined?n.wph:t*n.sp*3.4):t,act==='walk'||act==='carry'?(n.wph!==undefined?0:n.ph*2):F.ph),J=iwJoints(o,P,sc,qy,F.bw),sw=sc*(F.bw||1);
       for(let j=0;j<11;j++){const p=J[j];qMul(H.q,p.q,_iwq2);rel(p.x,p.y,p.z,_iwq2,sw,sc,sw);drawMesh(M[p.k],MM,F.tint)}
       if(act==='carry'){const a=J[4],b=J[7];qMul(H.q,qy,_iwq2);const v={x:0,y:0,z:0};qRot(qy,0,-.05,.42*sc,v);rel((a.x+b.x)/2+v.x,(a.y+b.y)/2+v.y-.1,(a.z+b.z)/2+v.z,_iwq2,.42*sc);drawMesh(iwUnitCrate(),MM,DR_CT[o.i%5])}
       if(act==='aim'||act==='crouch'){const p=J[8],v={x:0,y:0,z:0};qRot(p.q,0,-.36*sc,.16*sc,v);qMul(H.q,p.q,_iwq2);rel(p.x+v.x,p.y+v.y,p.z+v.z,_iwq2,.07*sc,.6*sc,.1*sc);_iwC[0]=.12;_iwC[1]=.12;_iwC[2]=.14;drawMesh(htUnit('cube'),MM,_iwC)}
@@ -493,7 +495,7 @@ function iwBots(H,rel,t){const key=(H.key||'')+'|'+(H.Pl.key||'');if(H.botK!==ke
     if(Math.abs(b.y-H.y)>9)continue;const dx=x-H.x,dz=z-H.z,d=hyp(dx,dz);if(d>IW_BOT.far)continue;
     // one that comes within a stride of you swerves round (a drone lifts over your head)
     if(d<1.3&&Math.abs(b.y-H.y)<1){if(b.kind){const f=(1.3-d)/Math.max(d,.05);x+=dx*f;z+=dz*f}else y=Math.max(y,H.y+2.3)}
-    if(!b.kind)y+=.08*Math.sin(t*2.1+b.ph);qMul(H.q,qAxis(0,1,0,yaw,_ibq),_ibq2);if(!b.kind&&!still)qMul(_ibq2,qAxis(1,0,0,.16,_ibq),_ibq2);rel(x,y,z,_ibq2,1);drawMesh(iwBotMesh(b.kind?'rc':'drone',S0),MM);n++;
+    if(!b.kind)y+=.08*Math.sin(t*2.1+b.ph);{const dy0=b._yw===undefined||Math.abs(t-(b._yt||0))>.5?0:Math.atan2(Math.sin(yaw-b._yw),Math.cos(yaw-b._yw));if(b._yw===undefined||Math.abs(t-(b._yt||0))>.5)b._yw=yaw;else b._yw+=dy0*Math.min(1,Math.abs(t-b._yt)*(b.kind?5:3.5));b._yt=t;b._bk=dy0}qMul(H.q,qAxis(0,1,0,b._yw,_ibq),_ibq2);if(!b.kind){if(!still)qMul(_ibq2,qAxis(1,0,0,.16*Math.sin(Math.PI*k0),_ibq),_ibq2);qMul(_ibq2,qAxis(0,0,1,clamp(-b._bk*.6,-.35,.35),_ibq),_ibq2)}rel(x,y,z,_ibq2,1);drawMesh(iwBotMesh(b.kind?'rc':'drone',S0),MM);n++;
     if(b.job===1&&d<35){if(b.kind){rel(x,y+.42,z,_ibq2,.3,.22,.34);drawMesh(iwUnitCrate(),MM,DR_CT[n%5])}else{rel(x,y-.28,z,_ibq2,.2,.18,.2);drawMesh(iwUnitCrate(),MM,DR_CT[n%5])}}
     if(!b.kind&&b.job===2&&still&&d<35)beams.push([x,y,z,yaw])}
   if(beams.length){G.enable(G.BLEND);G.blendFunc(G.ONE,G.ONE);G.depthMask(false);try{const cube=htUnit('cube');for(const q of beams){const h=q[1]-(H.y<q[1]-6?q[1]-6:0);qMul(H.q,qAxis(0,1,0,q[3]+Math.sin(t*1.3)*.5,_ibq),_ibq2);rel(q[0],q[1]-1.1,q[2],_ibq2,.9,2.2,.03);drawMesh(cube,MM,_ibc,ZERO3,.12)}}finally{G.disable(G.BLEND);G.depthMask(true)}}
@@ -570,3 +572,9 @@ function iwLineup(H,style,act){const roles=['crew','pilot','pilot','civ','civ','
 // a test's check: nothing of the mesh stands in a doorway (between its jambs, from ankle to head height, through the wall)
 function iwDoorBlock(H){const d=H.rm&&H.rm.data,out=[];if(!d)return['no mesh'];for(const D of H.Pl.doors){const hz=D.ax==='n'||D.ax==='s',hw=D.w/2-.2;let n=0;for(let i=0;i<d.length;i+=10){const y=d[i+1];if(y<D.y+.2||y>D.y+Math.min(2,D.top-D.y-.3))continue;const a=hz?d[i]-D.c:d[i+2]-D.c,b=hz?d[i+2]-D.z:d[i]-D.x;if(Math.abs(a)<hw&&Math.abs(b)<.6)n++}
     if(n)out.push(D.A.id+'>'+D.B.id+':'+n)}return out}
+
+const IW_FLAT={outline:1,rug:1,grass:1,bay:1,board:1,rack:1,bigscreen:1};
+// walk at a prop from the nearest free spot beside it: true if you can reach its middle
+function iwWalkInto(H,p){const f=lrFloorAt(H.Pl,p.x,p.z,p.y);if(!f||Math.abs(f.y-p.y)>.6)return false;const sv=[H.x,H.z,H.y,H.room];let got=false;for(let a=0;a<8&&!got;a++)for(const r of[1.2,2,3,4.5]){const x=p.x+Math.cos(a*Math.PI/4)*r,z=p.z+Math.sin(a*Math.PI/4)*r,g=lrFloorAt(H.Pl,x,z,f.y);if(!g||Math.abs(g.y-f.y)>.3||!lrFreeAt(H,x,z,g.y))continue;H.x=x;H.z=z;H.y=g.y;let ok=true;for(let i=0;i<80&&ok;i++){const dx=p.x-H.x,dz=p.z-H.z,d=Math.hypot(dx,dz);if(d<.12){got=true;break}ok=lrTry(H,H.x+dx/d*Math.min(.1,d),H.z+dz/d*Math.min(.1,d))}break}
+  H.x=sv[0];H.z=sv[1];H.y=sv[2];H.room=sv[3];return got}
+function iwSolidAudit(H){const bad={},kinds={};for(const p of H.Pl.props||[]){kinds[p.k]=1;if(IW_FLAT[p.k])continue;if(iwWalkInto(H,p))bad[p.k]=(bad[p.k]||0)+1}return{bad,kinds:Object.keys(kinds).length,props:(H.Pl.props||[]).length}}
