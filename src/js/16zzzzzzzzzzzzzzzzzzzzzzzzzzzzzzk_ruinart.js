@@ -37,6 +37,13 @@ function wkArtDress(P,g,glow,K){const wk=P.wk,S0=P.S,B0=GB.prototype.box0,rn=cvB
   ord.forEach((id,ri)=>{const R=P.rooms[id];if(!R||R.par)return;const x0=R.x0,x1=R.x1,z0=R.z0,z1=R.z1,y=R.y||0,h=R.h||3.6,len=z1-z0,wd=x1-x0,cx=(x0+x1)/2,cz=(z0+z1)/2,last=ri===ord.length-1,W=s=>s>0?x1:x0;
     // nothing against a wall where the layout's own props or stations stand
     const free=(s,z,r)=>!(P.props||[]).some(p=>Math.abs(p.x-W(s))<2&&Math.abs(p.z-z)<r+1.3)&&!(P.st||[]).some(q=>Math.abs(q.x-W(s))<2.2&&Math.abs(q.z-z)<r+1);
+    if(last){   // the data core's mount on the far wall (its light is drawn while the core is unread: wkArtPost)
+      const kx=cx+2.3,kz=z0;P._wkCore=[kx,y+1.35,kz+.2,wk.ruin?1:0];
+      if(wk.ruin){bx(kx,y+1.35,kz+.06,.9,1.3,.12,scaleC(S0.wall,.55));bx(kx,y+.66,kz+.16,1,.1,.3,scaleC(S0.wall,1.2));bx(kx,y+2.04,kz+.16,1,.1,.3,scaleC(S0.wall,1.2));for(const s of[-1,1])bx(kx+s*.46,y+1.35,kz+.14,.1,1.3,.24,scaleC(S0.wall,1.1));
+        g.set(kx,y+1.35,kz+.2,cvRx(Math.PI/2)).torus(.28,.03,12,3,[.42,.34,.2]);g.set(kx,y+1.35,kz+.2).cyl(.1,0,.26,4,[.16,.2,.22]);g.set(kx,y+1.09,kz+.2).cyl(0,.1,.26,4,[.16,.2,.22])}
+      else{bx(kx,y+1.35,kz+.07,.8,1.1,.14,[.1,.1,.12]);bx(kx,y+1.35,kz+.15,.6,.9,.04,scaleC(S0.metal,.6));for(const s of[-1,1])bx(kx+s*.36,y+1.35,kz+.16,.06,1,.1,[.07,.075,.09]);
+        g.set(kx,y+1.35,kz+.3,cvRx(Math.PI/2)).cyl(.14,.14,.3,8,[.2,.22,.26]);g.set(kx,y+1.35,kz+.46,cvRx(Math.PI/2)).cyl(.16,.16,.03,8,[.07,.075,.09]);bx(kx,y+1.35,kz+.5,.04,.2,.03,[.5,.5,.52]);for(let k=0;k<3;k++)bx(kx-.2+k*.2,y+.92,kz+.18,.1,.04,.012,[[1,.7,.2],[.3,.9,.5],[.2,.07,.06]][k],k<2?.6:0);
+        for(let k=0;k<3;k++)bx(kx+.5+k*.06,y+1.1-k*.2,kz+.08,.03,.6,.03,[[.5,.3,.15],[.15,.2,.3],[.07,.075,.09]][k])}}
     if(wk.ruin){const ST=S0.wall,LT=scaleC(ST,1.25);
       for(const s of[-1,1]){const i=-s;let k=0;for(let z=z1-1.6;z>z0+1.2;z-=3.1,k++){if(!free(s,z,.5))continue;const broke=rn()<.4,hh=broke?1+rn()*1.4:h;
           bx(W(s)+i*.17,y+hh/2,z,.34,hh,.56,v(LT));bx(W(s)+i*.2,y+.12,z,.44,.24,.7,v(scaleC(ST,.9)));if(broke){bx(W(s)+i*.17,y+hh+.06,z+.05,.3,.14,.4,v(LT),0,cvRx(.3));bx(W(s)+i*.3,y+.1,z+.6+rn()*.3,.36,.2,.3,v(LT),0,cvRy(rn()*2))}else bx(W(s)+i*.2,y+h-.14,z,.44,.28,.7,v(scaleC(ST,.9)));
@@ -84,6 +91,9 @@ function wkArtDress(P,g,glow,K){const wk=P.wk,S0=P.S,B0=GB.prototype.box0,rn=cvB
 const _wkc=new Float32Array(3);
 function wkArtPost(H,rel,t){const P=H.Pl;if(!P||!P.wk)return;const cube=htUnit('cube');
   for(const s of P._wkSpk||[]){const u=(t*WKART.spark*(.6+(s[3]%1)*.8)+s[3])%1;if(u<.22){iwFxSparks(H,rel,s[0],s[1],s[2],u*4,6);G.enable(G.BLEND);G.blendFunc(G.ONE,G.ONE);G.depthMask(false);rel(s[0],s[1],s[2],H.q,.05+.04*Math.sin(u*90));_wkc[0]=.7;_wkc[1]=.85;_wkc[2]=1;drawMesh(cube,MM,_wkc,ZERO3,1-u/.22);G.disable(G.BLEND);G.depthMask(true)}}
+  // the data core, unread: lit and turning slowly in its mount
+  try{const c=P._wkCore;if(c&&wkCoreFor(S.player,H.mis)){const col=c[3]?WKART.glyph[(P.wk.seed||0)%3]:[.35,.85,1],p=.65+.35*Math.sin(t*2.4);G.enable(G.BLEND);G.blendFunc(G.ONE,G.ONE);G.depthMask(false);_wkc[0]=col[0];_wkc[1]=col[1];_wkc[2]=col[2];
+      qAxis(0,1,0,t*.9,_emq);qMul(H.q,_emq,_emq2);rel(c[0],c[1]+(c[3]?.04*Math.sin(t*1.3):0),c[2]+(c[3]?0:.14),_emq2,c[3]?.14:.2,c[3]?.34:.16,c[3]?.14:.2);drawMesh(cube,MM,_wkc,ZERO3,p);rel(c[0],c[1],c[2]+(c[3]?0:.14),H.q,.5,.5,.03);drawMesh(cube,MM,_wkc,ZERO3,p*.22);G.disable(G.BLEND);G.depthMask(true)}}catch(e){}
   const T=H.traps||[];if(!T.length)return;G.enable(G.BLEND);G.blendFunc(G.ONE,G.ONE);G.depthMask(false);
   for(const x of T){if(!x.armed)continue;const R=P.rooms[x.room];
     if(x.kind==='mine'){const b=(t*.8+x.x)%1<.12?1:.12;rel(x.x,.03,x.z,H.q,.035);_wkc[0]=1;_wkc[1]=.2;_wkc[2]=.1;drawMesh(cube,MM,_wkc,ZERO3,b*.8);rel(x.x,.012,x.z,H.q,.7,.01,.7);_wkc[0]=.2;_wkc[1]=.12;_wkc[2]=.08;drawMesh(cube,MM,_wkc,ZERO3,.16)}
@@ -92,3 +102,40 @@ function wkArtPost(H,rel,t){const P=H.Pl;if(!P||!P.wk)return;const cube=htUnit('
       for(let k=0;k<3;k++){rel(x.x,.5+k*.5,x.z,H.q,.03,.3,.03);drawMesh(cube,MM,_wkc,ZERO3,p*.6)}rel(x.x,2.1,x.z,H.q,.12);drawMesh(cube,MM,_wkc,ZERO3,p)}}
   G.disable(G.BLEND);G.depthMask(true)}
 for(const HK of['post']){const o=BD_WRK.def[HK];BD_WRK.def[HK]=function(H,rel,t){const r=o?o.apply(this,arguments):undefined;try{if(typeof IW_ART==='object'&&IW_ART.on)wkArtPost(H,rel,t)}catch(e){}return r}}
+
+// ---- (7 Dec 2026) the torch: in a ruin or a derelict your suit lamp throws a cone of light where you look (12_render.js: uTP,
+// uTD, uTC). Set with the site's own light each frame; off again whenever the mesh shader is next set up, and for what you hold.
+const WKTORCH={on:1,col:[1.9,1.8,1.55]},_wkt={x:0,y:0,z:0};
+{const o=BD_WRK.light;BD_WRK.light=function(H,fl){if(o)o.apply(this,arguments);try{if(WKTORCH.on&&typeof IW_ART==='object'&&IW_ART.on&&PM.u.uTC&&!(H.bd&&H.bd.down)){qRot(cam.q,0,0,1,_wkt);G.uniform3f(PM.u.uTP,cam.x,cam.y-.12,cam.z);G.uniform3f(PM.u.uTD,_wkt.x,_wkt.y,_wkt.z);const k=.92+.08*Math.sin(W.t*31)*Math.sin(W.t*7.3);G.uniform3f(PM.u.uTC,WKTORCH.col[0]*k,WKTORCH.col[1]*k,WKTORCH.col[2]*k)}}catch(e){}}}
+{const o=useMesh;useMesh=function(){const r=o.apply(this,arguments);try{if(PM.u.uTC)G.uniform3f(PM.u.uTC,0,0,0)}catch(e){}return r}}
+{const o=bdViewGun;bdViewGun=function(H){if(H&&H.site===BD_WRK&&PM.u.uTC){let sv=null;try{sv=G.getUniform(PM.p,PM.u.uTC);G.uniform3f(PM.u.uTC,sv[0]*.12,sv[1]*.12,sv[2]*.12)}catch(e){}try{return o.apply(this,arguments)}finally{try{if(sv)G.uniform3f(PM.u.uTC,sv[0],sv[1],sv[2])}catch(e){}}}return o.apply(this,arguments)}}
+// ---- the cartographer (npc.chart) and a rival crew (a foe's n.role 'rival'): suits, and the cartographer's chart stand
+{const o=IW_ART.folk;IW_ART.folk=function(H,n){if(n.chart)return{role:'civ',vi:2,kit:'carto',act:'papers'};if(n.role==='rival')return{role:'pilot',vi:0,style:'lair',kit:'rival',armed:1};return o.apply(this,arguments)}}
+{const o=IW_ART.kit;IW_ART.kit=function(k,L,B,SP){const K=L.kit;if(K!=='carto'&&K!=='rival')return o.apply(this,arguments);const D=L.D,BR=[.75,.62,.3],LE=[.36,.26,.16],PA=[.86,.84,.78];
+  if(K==='carto'){if(k==='torso'){B(0,.28,.128,.36,.42,.012,[.26,.34,.38]);B(.04,.34,.14,.44,.035,.02,LE);B(-.1,.4,.137,.1,.06,.01,PA);for(let i=0;i<3;i++)B(-.14+i*.035,.46,.14,.015,.07,.012,[[.2,.4,.7],[.7,.2,.2],[.1,.1,.1]][i]);
+      B(.1,.34,-.18,.085,.62,.085,[.5,.4,.25]);B(.1,.66,-.18,.1,.04,.1,BR);B(.1,.03,-.18,.1,.04,.1,BR);B(-.06,.4,-.17,.07,.5,.07,[.3,.36,.4]);B(-.06,.66,-.17,.085,.03,.085,BR)}
+    if(k==='head'){B(0,.275,.13,.22,.015,.12,[.2,.55,.35],.25);B(0,.28,.0,.22,.03,.22,D);SP(.05,.215,.125,.03,.03,.02,BR,.2)}
+    if(k==='pelvis'){B(-.24,-.04,.02,.1,.24,.24,LE);B(-.24,.12,.02,.05,.05,.32,PA);B(-.24,.12,-.06,.05,.05,.28,[.8,.76,.66]);B(.2,-.02,.06,.04,.14,.04,BR)}return}
+  // a rival crew: salvagers' rigs, not a garrison's plate: a respirator and amber goggles, a hazard-striped chest rig, a red shoulder cloth, a cutter's tanks on the back
+  const HZ=[.95,.72,.1],RD=[.7,.16,.12],RG=[.14,.15,.17];
+  if(k==='head'){SP(0,.13,.13,.075,.065,.06,RG);for(const s of[-1,1]){SP(s*.085,.12,.1,.04,.04,.04,[.4,.4,.42]);SP(s*.055,.225,.14,.045,.04,.03,[1,.7,.2],.6)}B(0,.36,0,.05,.03,.3,RD)}
+  if(k==='torso'){B(0,.3,.135,.38,.32,.04,RG);for(let i=0;i<4;i++)B(-.135+i*.09,.42,.158,.05,.07,.012,i%2?RG:HZ,i%2?0:.3);for(const s of[-1,1]){B(s*.1,.2,.165,.11,.12,.05,[.3,.28,.22]);B(s*.13,.5,.05,.05,.1,.28,HZ,.15)}
+    B(-.09,.3,-.2,.13,.46,.13,[.5,.52,.55]);B(.09,.3,-.2,.13,.46,.13,RD);B(0,.56,-.2,.3,.05,.14,RG);B(0,.08,-.2,.3,.06,.16,RG);B(.2,.44,-.02,.05,.3,.05,[.2,.2,.22])}
+  if(k==='uarmL'){B(.01,-.06,0,.17,.14,.18,RD);B(.07,-.2,0,.012,.1,.1,HZ,.3)}if(k==='uarmR')B(0,-.2,0,.135,.05,.145,HZ,.25);
+  if(k==='pelvis'){B(0,.1,0,.4,.06,.27,RG);B(.2,-.04,.04,.1,.14,.1,[.3,.28,.22]);B(-.21,-.06,.02,.05,.2,.16,[.55,.5,.4]);B(-.24,-.06,.02,.02,.14,.1,RG)}
+  if(k==='thigh')B(0,-.3,0,.165,.05,.185,HZ,.2)}}
+Object.assign(IW_SOL,{chartstand:[.55,.3]});Object.assign(IW_SOLH,{chartstand:1.9});
+IW_ART.draw.chartstand=X=>{const B0=GB.prototype.box0,{f,S0}=X,WD=[.34,.26,.17],D=[.07,.075,.09],BR=[.75,.62,.3],lit=[.5,.85,1];
+  for(const s of[-1,1]){B0.call(f(s*.5,.95,-.12,cvRx(-.12)),.05,1.9,.05,WD);B0.call(f(s*.5,.5,.14,cvRx(.3)),.04,1,.04,WD)}B0.call(f(0,.95,0),1.1,.05,.26,WD);B0.call(f(0,.3,0),1.04,.04,.4,WD);
+  // the chart: a dark sheet of stars, lanes between them, a few sites ringed
+  B0.call(f(0,1.45,-.08,cvRx(-.12)),1.06,.86,.03,D);B0.call(f(0,1.45,-.06,cvRx(-.12)),.98,.78,.012,[.05,.08,.13],.25);
+  const st=[[-.34,.24],[-.1,.3],[.2,.2],[.38,.02],[.1,-.05],[-.2,0],[-.38,-.2],[0,-.28],[.3,-.26]];for(let i=0;i<st.length;i++){const[x,y]=st[i];B0.call(f(x,1.45+y,-.05-y*.12),.035,.035,.012,i%4===0?[1,.75,.3]:lit,.9);if(i){const[x0,y0]=st[i-1],dx=x-x0,dy=y-y0,l=Math.hypot(dx,dy);if(l<.42)B0.call(f((x+x0)/2,1.45+(y+y0)/2,-.052-(y+y0)*.06,qAxis(0,0,1,Math.atan2(dy,dx),q0())),l,.01,.01,[.3,.5,.6],.5)}}
+  for(const[x,y]of[[.2,.2],[-.38,-.2]])for(const[ox,oy,w,h]of[[0,.07,.16,.012],[0,-.07,.16,.012],[.07,0,.012,.16],[-.07,0,.012,.16]])B0.call(f(x+ox,1.45+y+oy,-.048-(y+oy)*.12),w,h,.012,[1,.4,.3],.9);
+  B0.call(f(0,1.93,-.14),.5,.05,.08,D);B0.call(f(0,1.9,-.1),.4,.02,.04,[1,.9,.7],.9);
+  // rolled charts in the rack below, a brass instrument on the shelf
+  for(let i=0;i<5;i++)f(-.4+i*.2,.62,.02,cvRx(.35)).cyl(.045,.045,.6,6,i%2?[.86,.84,.78]:[.5,.4,.25]);f(.3,1.03,.02).cyl(.07,.09,.1,8,BR);f(.3,1.12,.02).cyl(.012,.012,.1,5,BR);B0.call(f(-.25,1,.02,cvRy(.3)),.3,.04,.2,[.86,.84,.78]);X.g.T=null};
+{const o=iwBuild;iwBuild=function(P){try{if(typeof IW_ART==='object'&&IW_ART.on&&!P._ctX){P._ctX=1;for(const n of(P.npc||[]).filter(n=>n.chart)){const R=P.rooms[n.room];if(!R)continue;const y=n.y||0,c=Math.cos(n.yaw||0),s=Math.sin(n.yaw||0);
+        for(const sd of[1,-1]){const x=n.x-c*1.35*sd-s*.15,z=n.z+s*1.35*sd-c*.15,sw=Math.abs(s)>.7,hx=sw?.3:.55,hz=sw?.55:.3;
+          if(x-hx<R.x0+.3||x+hx>R.x1-.3||z-hz<R.z0+.3||z+hz>R.z1-.3)continue;if(P.sol.some(q=>Math.abs((q[4]||0)-y)<2&&Math.abs(q[0]-x)<q[2]+hx+.55&&Math.abs(q[1]-z)<q[3]+hz+.55))continue;
+          if((P.st||[]).some(q=>Math.abs((q.y||0)-y)<2&&Math.hypot(q.x-x,q.z-z)<1.5)||(P.npc||[]).some(q=>q!==n&&Math.abs((q.y||0)-y)<2&&(q.path?q.path.some(w=>Math.hypot(w[0]-x,w[1]-z)<1.4):Math.hypot(q.x-x,q.z-z)<1.2)))continue;
+          if((P.doors||[]).some(D=>Math.hypot((D.x||0)-x,(D.z||0)-z)<2.6)||(P.props||[]).some(q=>Math.abs((q.y||0)-y)<2&&Math.hypot(q.x-x,q.z-z)<1.5))continue;P.prop('chartstand',x,z,y,n.yaw||0,{});break}}}}catch(e){lrErr(e)}return o.apply(this,arguments)}}

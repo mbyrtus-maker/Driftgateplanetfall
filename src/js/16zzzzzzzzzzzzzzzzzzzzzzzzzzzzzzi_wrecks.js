@@ -108,45 +108,56 @@ function wkWreckUse(H,s){const B=H.bd,M=H.mis;if(s.retreat){bdEnd(H,'retreat');r
 // the caches as stations (placed when the plan is built)
 function wkWreckPlan(H){const P=bdShipPlan(H),M=H.mis;for(const c of M.lay.caches){if(c.last)continue;P.prop('crates',c.x,c.z,0,0,{n:2});P.stn('wkc'+c.i,c.x-1.4,c.z,0,c.x,c.z,'Cache','what is left in it: E to search',{wkCache:c.i,ly:2})}P.names=P.names||{};return P}
 // ---- the loot panel: take what you can carry
-function wkLootHtml(H){const M=H.mis,ci=H.wkCi,C=wkCacheAt(H,ci),P=S.player,bag=wkBag(P),cap=wkCap(P,H.bd),used=invMass(bag),items=wkCacheInv(M.src[ci]);
+// what the loot panel shows: from the site itself, or (a co-op guest) from the host's last word
+function wkLootData(H){const M=H.mis,ci=H.wkCi,C=wkCacheAt(H,ci),P=S.player;if(H.mirror){const X=(H.cg&&H.cg.wk)||{c:[],bag:{},cap:WKW.carry.me};return{C,items:(X.c[ci]||[]).map(([k,n])=>[k,n]),bag:X.bag||{},cap:X.cap||WKW.carry.me,tok:C&&C.last&&X.tok?{what:X.tok,gname:'your giver'}:null,core:!!(C&&C.last&&X.core)}}
+  return{C,items:wkCacheInv(M.src[ci]).map(x=>[x[1],x[2]]),bag:wkBag(P),cap:wkCap(P,H.bd),tok:C&&C.last?wkTokOf(H):null,core:!!(C&&C.last&&wkCoreOf(H))}}
+function wkLootHtml(H){const M=H.mis,D=wkLootData(H),C=D.C,cap=D.cap,used=invMass(D.bag),items=D.items;
   let h=`<div class="c-title" style="font-size:19px">${C&&C.last?(M.tgt.ru?'The last chamber':'The core'):'A cache'}</div><div class="c-sub" style="margin:4px 0 10px">You carry ${fmt(Math.round(used*10)/10)} of ${cap} t (you ${WKW.carry.me} t, your drone the rest). What you take goes to your base when you get out.</div><div style="text-align:left;max-height:46vh;overflow:auto">`;
-  if(!items.length&&!(C&&C.last&&(wkTokOf(H)||wkCoreOf(H))))h+='<div class="note">Empty: picked clean.</div>';
-  for(const[o,k,n]of items){const m=mass(k),fit=m>0?Math.floor((cap-used+1e-9)/m):n,can=Math.min(n,fit);h+=`<div style="display:flex;gap:8px;align-items:center;margin:0 0 4px"><span style="flex:1">${esc(ITEMS[k]?ITEMS[k].name:k)} × ${n}</span><span class="note" style="margin:0">${m?m+' t each':'weightless'}</span><button class="btn sm${can>0?' pri':''}" type="button" data-lr="wkt" data-arg="${k}|1"${can>0?'':' disabled'}>Take 1</button><button class="btn sm" type="button" data-lr="wkt" data-arg="${k}|${can}"${can>1?'':' disabled'}>Take ${can>1?can:'all'}</button></div>`}
-  if(C&&C.last){const a=wkTokOf(H);if(a)h+=`<div style="display:flex;gap:8px;align-items:center;margin:8px 0 4px"><span style="flex:1">The ${esc(a.what||'record')} ${esc(a.gname)} wants</span><button class="btn sm pri" type="button" data-lr="wkt" data-arg="@tok|1">Take it</button></div>`;
-    if(wkCoreOf(H))h+=`<div style="display:flex;gap:8px;align-items:center;margin:8px 0 4px"><span style="flex:1">A data core, still warm</span><button class="btn sm pri" type="button" data-lr="wkt" data-arg="@core|1">Read it</button></div>`}
+  if(!items.length&&!D.tok&&!D.core)h+='<div class="note">Empty: picked clean.</div>';
+  for(const[k,n]of items){const m=mass(k),fit=m>0?Math.floor((cap-used+1e-9)/m):n,can=Math.min(n,fit);h+=`<div style="display:flex;gap:8px;align-items:center;margin:0 0 4px"><span style="flex:1">${esc(ITEMS[k]?ITEMS[k].name:k)} × ${n}</span><span class="note" style="margin:0">${m?m+' t each':'weightless'}</span><button class="btn sm${can>0?' pri':''}" type="button" data-lr="wkt" data-arg="${k}|1"${can>0?'':' disabled'}>Take 1</button><button class="btn sm" type="button" data-lr="wkt" data-arg="${k}|${can}"${can>1?'':' disabled'}>Take ${can>1?can:'all'}</button></div>`}
+  if(D.tok)h+=`<div style="display:flex;gap:8px;align-items:center;margin:8px 0 4px"><span style="flex:1">The ${esc(D.tok.what||'record')} ${esc(D.tok.gname)} wants</span><button class="btn sm pri" type="button" data-lr="wkt" data-arg="@tok|1">Take it</button></div>`;
+  if(D.core)h+=`<div style="display:flex;gap:8px;align-items:center;margin:8px 0 4px"><span style="flex:1">A data core, still warm</span><button class="btn sm pri" type="button" data-lr="wkt" data-arg="@core|1">Read it</button></div>`;
   return h+`</div>${dockErr?`<div class="note" style="margin:8px 0 0">${esc(dockErr)}</div>`:''}<div class="act" style="justify-content:center;margin-top:10px"><button class="btn" type="button" data-lr="x">Close <kbd>E</kbd></button></div>`}
-function wkTokOf(H){const P=S.player,a=(P.asg||[]).find(x=>x.id===H.mis.asg);return a&&a.state==='open'&&!(P.wkTok||{})[a.id]?a:null}
-function wkCoreOf(H){const P=S.player,k=wkTgtKey(H.mis.tgt);return wkRng('core'+k)()<WKW.coreP&&!(P.wkCore||{})[k]}
-function wkTake(H,arg){const[k,ns]=String(arg).split('|'),M=H.mis,P=S.player,bag=wkBag(P);
-  if(k==='@tok'){const a=wkTokOf(H);if(a){(P.wkTok=P.wkTok||{})[a.id]=1;dockErr=`You have the ${a.what||'record'}: get it out.`}return}
-  if(k==='@core'){(P.wkCore=P.wkCore||{})[wkTgtKey(M.tgt)]=1;const pl={k:'wk:'+wkTgtKey(M.tgt),sid:W.sid,name:wkTgtName(M.tgt)};const c=wkRumour(P,pl,'dealer',3);if(c){wkLeadAdd(P,c,'core',pl,true);dockErr=`The core still holds a log: "${c.txt}" · in your journal`}else dockErr='The core is scrambled: nothing you can read.';return}
-  const it=wkCacheInv(M.src[H.wkCi]).find(x=>x[1]===k);if(!it){dockErr='Not in this cache.';return}const m=mass(k),cap=wkCap(P,H.bd),fit=m>0?Math.floor((cap-invMass(bag)+1e-9)/m):it[2],n=Math.min(+ns||1,it[2],fit);if(n<=0){dockErr='You can\'t carry any more.';return}
-  const got=inv.take(it[0],k,n);inv.add(bag,k,got);dockErr=`✓ ${got} ${ITEMS[k]?ITEMS[k].name:k}`;try{if(M.tgt.wr){const w=wkWreckOf(M.tgt.sid,M.tgt.wr);if(w)for(const p of w.pts)p.last=oreTotal(p)}}catch(e){}}
+// the record a pilot's own salvage assignment wants from this site (each pilot their own)
+function wkTokFor(P,M){const t=M&&M.tgt;if(!t||!t.ru)return null;const a=(P.asg||[]).find(x=>x.state==='open'&&x.kind==='salvage'&&x.tgt&&x.tgt.ru===t.ru);return a&&!(P.wkTok||{})[a.id]?a:null}
+function wkTokOf(H){return wkTokFor(S.player,H.mis)}
+function wkCoreFor(P,M){const k=wkTgtKey(M.tgt);return wkRng('core'+k)()<WKW.coreP&&!(P.wkCore||{})[k]}
+function wkCoreOf(H){return wkCoreFor(S.player,H.mis)}
+function wkTake(H,arg){dockErr=wkTakeP(S.player,H.mis,H.wkCi,arg,wkCap(S.player,H.bd))}
+// a pilot takes from a cache (the host does it for a guest, in runAs): what fits in what they carry
+function wkTakeP(P,M,ci,arg,cap){let dockErr='';const[k,ns]=String(arg).split('|'),bag=wkBag(P);
+  if(k==='@tok'){const a=wkTokFor(P,M);if(a){(P.wkTok=P.wkTok||{})[a.id]=1;dockErr=`You have the ${a.what||'record'}: get it out.`}return dockErr}
+  if(k==='@core'){if(!wkCoreFor(P,M))return'Nothing there.';(P.wkCore=P.wkCore||{})[wkTgtKey(M.tgt)]=1;const pl={k:'wk:'+wkTgtKey(M.tgt),sid:W.sid,name:wkTgtName(M.tgt)};const c=wkRumour(P,pl,'dealer',3);if(c){wkLeadAdd(P,c,'core',pl,true);dockErr=`The core still holds a log: "${c.txt}" · in your journal`}else dockErr='The core is scrambled: nothing you can read.';return dockErr}
+  if(k==='@core'||k==='@tok')return dockErr;const it=M.src[ci]&&wkCacheInv(M.src[ci]).find(x=>x[1]===k);if(!it)return'Not in this cache.';const m=mass(k),fit=m>0?Math.floor((cap-invMass(bag)+1e-9)/m):it[2],n=Math.min(+ns||1,it[2],fit);if(n<=0)return'You can\'t carry any more.';
+  const got=inv.take(it[0],k,n);inv.add(bag,k,got);dockErr=`✓ ${got} ${ITEMS[k]?ITEMS[k].name:k}`;try{if(M.tgt.wr){const w=wkWreckOf(M.tgt.sid,M.tgt.wr);if(w)for(const p of w.pts)p.last=oreTotal(p)}}catch(e){}return dockErr}
 // ---- coming out
 function wkBase(P){const k=pkeyOf(P),L=(S.lairs||[]).find(x=>x&&(x.pid||'me')===k&&!x.dead);if(L)return{kind:'lair',L,sid:L.sid,name:'your Lair\'s stash'};
   const R=Object.values(S.stations).find(R=>R&&R.owner==='player'&&(R.pid||'me')===k&&R.hull>0);if(R)return{kind:'store',R,sid:R.sid,name:`your ${R.pst?'Station':'Depot'}'s store`};
   const v=P.vaultAt||P.home;return v&&S.stations[v]?{kind:'vault',key:v,sid:v,name:`your vault at ${S.stations[v].name}`}:null}
-function wkReturn(M,load){const t=M.tgt;if(t.ru){const s=ruById(t.ru);if(s){inv.addAll(s.loot,load);return}}const w=wkWreckOf(t.sid,t.wr);if(w&&w.pts.length){inv.addAll(w.pts[w.pts.length-1].ore,load);return}toDebris(S.sectors[(t.sid||W.sid)],invVec(load))}
-function wkDeliver(P,M){const bag=wkBag(P),m=invMass(bag),n=Object.keys(bag).length;if(!n)return'';const load=Object.assign({},bag);for(const k in bag)delete bag[k];const B=wkBase(P),from=W.sid;
+function wkReturn(M,load){const t=M.tgt;if(t.ru){const s=ruById(t.ru);if(s){inv.addAll(s.loot,load);if(invMass(load)>0||Object.keys(load).length)s.spent=0;return}}const w=wkWreckOf(t.sid,t.wr);if(w&&w.pts.length){inv.addAll(w.pts[w.pts.length-1].ore,load);return}toDebris(S.sectors[(t.sid||W.sid)],invVec(load))}
+function wkDeliver(P,M,ship){const bag=wkBag(P),m=invMass(bag),n=Object.keys(bag).length;if(!n)return'';const load=Object.assign({},bag);for(const k in bag)delete bag[k];const B=wkBase(P),from=W.sid;
   const path=B?trPath(from,B.sid):null;if(B&&path){const t=haulSend('neutral',from,B.sid,load,'wk:'+S.nextId,`${P.name||'a pilot'}'s finds`,null);if(t){t.own={k:pkeyOf(P),to:B.kind==='vault'?B.key:(P.vaultAt||P.home||B.sid),from:B.sid,wk:B.kind==='lair'?{lair:B.L.id}:B.kind==='store'?{st:B.R.sid}:null};const j=Math.max(0,HOP[from][B.sid]||0),fee=Math.min(P.credits,shipFee(m,j));if(fee>0)transfer('player','neutral',fee);
       return`Your finds (${fmt(Math.round(m))} t) go by a Compact freighter to ${B.name}${fee?` for ${fmt(fee)} cr`:''}.`}}
   // no route or no base: your own ship takes what fits; the rest stays where you found it
-  const p=W.player,room=Math.max(0,(p?p.st.cargo:0)-invMass(P.cargo)),take={};let used=0;for(const k of Object.keys(load).sort((a,b)=>baseValue(b)/Math.max(.1,mass(b))-baseValue(a)/Math.max(.1,mass(a)))){const mk=mass(k),c=mk>0?Math.min(load[k],Math.floor((room-used)/mk)):load[k];if(c>0){take[k]=c;used+=c*mk;load[k]-=c}}
+  const p=ship||W.player,room=Math.max(0,(p&&p.st?p.st.cargo:0)-invMass(P.cargo)),take={};let used=0;for(const k of Object.keys(load).sort((a,b)=>baseValue(b)/Math.max(.1,mass(b))-baseValue(a)/Math.max(.1,mass(a)))){const mk=mass(k),c=mk>0?Math.min(load[k],Math.floor((room-used)/mk)):load[k];if(c>0){take[k]=c;used+=c*mk;load[k]-=c}}
   inv.addAll(P.cargo,take);for(const k in load)if(!(load[k]>0))delete load[k];if(Object.keys(load).length)wkReturn(M,load);return`Your finds went into your hold${Object.keys(load).length?'; what did not fit stays behind':''}.`}
 {const o=shipArrive;shipArrive=function(t){const o2=t&&t.own&&t.own.wk;if(o2){const P=isMe(t.own.k)?S.player:S.pilots&&S.pilots[t.own.k];if(P){if(o2.lair){const L=(S.lairs||[]).find(x=>x.id===o2.lair);if(L){inv.addAll(L.stash,t.load);t.load={};keyFeed(t.own.k,`📦 Your finds reached your Lair's stash: ${haulWhat(t)}.`,'good');return}}
     if(o2.st){const R=S.stations[o2.st];if(R&&R.owner==='player'){inv.addAll(storeOf(R),t.load);t.load={};keyFeed(t.own.k,`📦 Your finds reached ${R.name}'s store.`,'good');return}}}}return o.apply(this,arguments)}}
-function wkWreckDone(o){const P=S.player;const M=(o&&o.mis)||wkWreckDone.M;W.wkOn=null;if(!M)return;let msg='';
-  if(o.res==='down'){const bag=wkBag(P),load=Object.assign({},bag);for(const k in bag)delete bag[k];if(Object.keys(load).length)wkReturn(M,load);for(const a of P.asg||[])if(P.wkTok&&P.wkTok[a.id])delete P.wkTok[a.id];
+// one pilot's way out: 'down' drops what they carried back into the site; otherwise their finds go to their base and a record completes their assignment
+function wkFinish(P,M,res,ship){let msg='';
+  if(res==='down'){const bag=wkBag(P),load=Object.assign({},bag);for(const k in bag)delete bag[k];if(Object.keys(load).length)wkReturn(M,load);for(const a of P.asg||[])if(P.wkTok&&P.wkTok[a.id])delete P.wkTok[a.id];
     msg=`You came to back aboard your ship: your drone dragged you out. What you carried is still in ${wkTgtName(M.tgt)}.`}
-  else{msg=wkDeliver(P,M);for(const a of P.asg||[])if(a.state==='open'&&a.kind==='salvage'&&P.wkTok&&P.wkTok[a.id]){delete P.wkTok[a.id];a.state='done';a.doneT=S.T;msg+=` You have the ${a.what||'record'} for ${a.gname}: report to them at ${a.at}.`}}
+  else{msg=wkDeliver(P,M,ship);for(const a of P.asg||[])if(a.state==='open'&&a.kind==='salvage'&&P.wkTok&&P.wkTok[a.id]){delete P.wkTok[a.id];a.state='done';a.doneT=S.T;msg+=` You have the ${a.what||'record'} for ${a.gname}: report to them at ${a.at}.`}}
+  return msg}
+function wkWreckDone(o){const P=S.player;const M=(o&&o.mis)||wkWreckDone.M;W.wkOn=null;if(!M)return;let msg=wkFinish(P,M,o.res,W.player);
   // a site emptied on foot is spent; a wreck stripped to nothing breaks up
   const t=M.tgt;if(t.ru){const s=ruById(t.ru);if(s&&!Object.keys(s.loot||{}).some(k=>s.loot[k]>0))s.spent=1}else{const w=wkWreckOf(t.sid,t.wr);if(w&&!w.pts.some(p=>oreTotal(p)>0))try{wreckGone(S.sectors[t.sid],w,'empty')}catch(e){}}
   try{if(msg)feed(msg,o.res==='down'?'warn':'good');flash(msg)}catch(e){}}
 {const o=bdEnd;bdEnd=function(H,res,keep){if(H&&H.mis&&H.mis.wreck){const M=H.mis;wkWreckDone.M=M;const r=o.apply(this,arguments);wkWreckDone.M=null;return r}return o.apply(this,arguments)}}
 function wkWreckHud(H,c,SF){const B=H.bd,M=H.mis,P=S.player,t=W.t;c.textAlign='center';c.font=`600 12px ${SF}`;c.fillStyle='rgba(236,228,207,.9)';const live=B.foes.filter(f=>!f.dead&&!f.off).length,riv=B.foes.filter(f=>f.rival&&!f.dead).length;
-  c.fillText(`CARRYING ${Math.round(invMass(wkBag(P))*10)/10} / ${wkCap(P,B)} t   ·   ${live?live+' hostile'+(live===1?'':'s'):'quiet'}${riv?` · RIVAL CREW ${riv}`:''}${(P.wkTok&&M.asg&&P.wkTok[M.asg])?'   ·   RECORD IN HAND':''}`,VW/2,92);
+  const X=H.mirror?((H.cg&&H.cg.wk)||{}):null,bagT=X?invMass(X.bag||{}):invMass(wkBag(P)),capT=X?(X.cap||WKW.carry.me):wkCap(P,B);c.fillText(`CARRYING ${Math.round(bagT*10)/10} / ${capT} t   ·   ${live?live+' hostile'+(live===1?'':'s'):'quiet'}${riv?` · RIVAL CREW ${riv}`:''}${(!H.mirror&&(P.asg||[]).some(a=>a.state==='open'&&P.wkTok&&P.wkTok[a.id]))?'   ·   RECORD IN HAND':''}`,VW/2,92);
   if(B.alarm){c.fillStyle=(t*2%1)<.5?'#ff5d4f':'#ff9a8a';c.font=`700 13px ${SF}`;c.fillText('ALARM · doors sealed',VW/2,128)}
-  c.font=`600 13px ${SF}`;c.fillStyle='#f0d28c';c.fillText(bdObjective(H),VW/2,110);
+  c.font=`600 13px ${SF}`;c.fillStyle='#f0d28c';c.fillText(H.mirror?((H.cg&&H.cg.ob)||''):bdObjective(H),VW/2,110);
   // traps your drone has marked (a stand-in mark: Fable's to draw properly)
   for(const x of H.traps||[]){if(!x.armed||!x.seen)continue;const q={};lrProj(H,x.x,.15,x.z,q);if(q.behind||q.d>14)continue;c.fillStyle='#ff6a4a';c.font=`700 12px ${SF}`;c.fillText('⚠ TRAP',q.x,q.y)}}
 const BD_WRK=iwSite(Object.assign({},BD_SHIP.def,{plan:wkWreckPlan,title:H=>`${H.mis.name} · on foot`,use:wkWreckUse,

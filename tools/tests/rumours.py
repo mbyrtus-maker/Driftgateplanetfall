@@ -79,6 +79,21 @@ async def stage2(pg,ev,chk,shot):
     return JSON.stringify({t1,t2,paid:c0-P.credits,msg:dockErr,rel:P.leads[0]&&P.leads[0].src==='contact'?WK.rel[P.leads[0].rel][0]:null})})()"""))
   chk('a contact\'s jobs grow with the relationship (tier 1, then 2 after two jobs); at tier 2 their rumours are free and "good"',r.get('t1')==1 and r.get('t2')==2 and r.get('paid')==0 and r.get('rel') in ('good','solid'),r)
   led=await ev(LED);chk('ledger exact at the end of stage 2',led=='exact',led)
+  # ---- stolen blueprints from a back-room dealer (galaxy-seeded); building one's Pattern brings heat with the power it was lifted from
+  r=json.loads(await ev("""(()=>{const P=S.player;P.credits=Math.max(P.credits,20000);const pl=vdPlaceK('st:mw'),v=vdVendors(pl).find(v=>v.kind==='black');let k=0,it=null;while(!(it=vdStock(pl,v).find(x=>x.key.startsWith('bs:')))&&k++<40)S.T+=VND.restock;if(!it)return JSON.stringify({none:1});
+    const g=S.gseed;S.gseed=g+11;const other=JSON.stringify(vdStock(pl,v).filter(x=>x.key.startsWith('bs:')));S.gseed=g;
+    const c0=P.credits,t0=S.econ.treasury[vdPayee(pl)];dockAction('vdbuy',pl.k+'|'+v.i+'|'+it.key);const msg=dockErr,id=it.key.split(':')[1],f=it.key.split(':')[2],left=vdStock(pl,v).find(x=>x.key===it.key).qty;
+    const R=S.stations[P.sector],ow=R.owner;R.owner='player';devLedger(()=>{for(const q in PATT_R)inv.add(P.cargo,q,PATT_R[q])});const h0=heatOf(f,P);dockAction('rubuild','p'+id);const b=dockErr;R.owner=ow;
+    return JSON.stringify({it,msg,paid:c0-P.credits,got:S.econ.treasury[vdPayee(pl)]-t0,left,bp:P.cargo['bps_'+id]||0,built:P.cargo['v_p'+id]||0,b,heat:heatOf(f,P)-h0,other:other!==JSON.stringify([it])})})()"""))
+  chk('a back-room dealer sells a stolen blueprint now and then (which, and from whom, by the galaxy seed): one copy, paid to the dealer\'s patron; its Pattern builds at a Station of your own, with heat from the power it was stolen from',
+      r.get('it') and r['paid']==r['it']['price']==r['got'] and r['left']==0 and r['bp']==1 and r['built']==1 and r['heat']>0 and r['other'],r)
+  led=await ev(LED);chk('ledger exact after a stolen blueprint and its build',led=='exact',led)
+  # ---- the storyline: the step 5 objectives in their acts, counted from what was done above
+  r=json.loads(await ev("""(()=>{const P=S.player,st=id=>{const q=ACTS.flatMap(a=>a.steps).find(s=>s[0]===id);return q?stStepVal(P,q).ok:'missing'};const ct=wkContacts().find(c=>c.pat==='halcyon'),a={id:S.nextId++,key:'t|courier|0|9',gid:ct.id,gname:ct.name,gkind:'contact',payer:'halcyon',kind:'courier',tgt:{st:'hp',who:'x'},sid:'hp',pay:100,at:'x',atK:'st:hp',atSid:'hp',T:S.T,state:'done'};P.asg.push(a);P.wkRel[ct.id]={done:1};wkSettle(P,a);
+    return JSON.stringify({i_rum:st('i_rum'),i_asg:st('i_asg'),v_asg:st('v_asg'),v_dealer:st('v_dealer'),iv_contact:st('iv_contact'),acts:ACTS.filter(A=>A.steps.some(s=>/^(i_rum|i_asg|ii_chart|ii_walk|iii_board|iv_contact|v_asg|v_dealer)$/.test(s[0]))).map(A=>A.n),ready2:ACTS[1].ready.map(x=>x[2]||0)})})()"""))
+  chk('the storyline: hear a rumour and take an assignment (Act I), a contact who trusts you (Act IV), an official\'s assignment paid face to face and a roaming dealer found (Act V) all count; Act II\'s cash covers a chart',
+      r['i_rum'] is True and r['i_asg'] is True and r['v_asg'] is True and r['v_dealer'] is True and r['iv_contact'] is True and r['acts']==[1,2,3,4,5] and 3300 in r['ready2'],r)
+  led=await ev(LED);chk('ledger exact after the storyline checks',led=='exact',led)
   await ev("(()=>{warWith=__ww;return 1})()")
 async def main():
   async with async_playwright() as p:
@@ -124,8 +139,8 @@ async def main():
     r=json.loads(await ev("""(()=>{const H=LR,P=S.player;const d=wkDealers().find(d=>d.route.includes('mw'));if(!d)return JSON.stringify({none:1,ds:wkDealers().map(d=>d.route)});let k=0;while(wkDealerSid(d)!=='mw'&&k++<20)S.T+=WK.dwell;
       H.site.refresh(H);const s=H.st.find(x=>x.wkDealer===d.id);if(!s)return JSON.stringify({noStation:1,T:S.T});H.x=s.x;H.z=s.z;H.y=s.y;lrUseS(s);const talk=H.panel==='wkdlg'&&document.getElementById('lrMenu').innerHTML.includes(d.name);
       const c0=P.credits,n0=P.leads.length;lrPanelAct('wkd','1');const paid=c0-P.credits,added=P.leads.length-n0;lrPanelAct('wkd','0');const ven=H.panel==='vendor'&&vdVendors(vdPlace(H)).some(v=>v.i===3&&v.dl===d.id)&&document.getElementById('lrMenu').innerHTML.includes(d.name);
-      lrPanel(null);S.T+=WK.dwell;H.site.refresh(H);const gone=!H.st.some(x=>x.wkDealer===d.id);const reach=(()=>{const q=iwReach(H);return(q.cut||q.unreached||[]).length})();return JSON.stringify({d:d.name,talk,paid,added,ven,gone,reach})})()"""))
-    chk('a roaming black-market dealer keeps a table here this hour: she talks, sells a rumour (250 cr), shows black-market wares; then she moves on',r.get('talk') and r.get('paid')==250 and r.get('added')==1 and r.get('ven') and r.get('gone') and r.get('reach')==0,r)
+      const pl3=vdPlace(H),v3=vdVendors(pl3).find(v=>v.i===3),it3=vdStock(pl3,v3).filter(x=>x.qty!==0&&!vdOwned(bdFoot(),x.key)).sort((a,b)=>a.price-b.price)[0];let bought=0;if(it3){const c3=P.credits;dockClick('vdbuy',pl3.k+'|3|'+it3.key);bought=c3-P.credits}lrPanel(null);S.T+=WK.dwell;H.site.refresh(H);const gone=!H.st.some(x=>x.wkDealer===d.id);const reach=(()=>{const q=iwReach(H);return(q.cut||q.unreached||[]).length})();return JSON.stringify({d:d.name,talk,paid,added,ven,gone,reach,bought})})()"""))
+    chk('a roaming black-market dealer keeps a table here this hour: she talks, sells a rumour (250 cr), shows black-market wares (a buy, paid to the dealer\'s patron); then the dealer moves on',r.get('talk') and r.get('paid')==250 and r.get('added')==1 and r.get('ven') and r.get('bought',0)>0 and r.get('gone') and r.get('reach')==0,r)
     led=await ev(LED);chk('ledger exact after the dealers',led=='exact',led)
     # ---- the journal on foot (J) and in the dock
     await pg.keyboard.press('KeyJ');await pg.wait_for_timeout(300)

@@ -6081,8 +6081,9 @@ function program(vs,fs,attrs){const p=G.createProgram();G.attachShader(p,shader(
 let PM,PB,PP,PS,PSH;
 function initGL(){
   G.disable(G.DITHER);
-  PM=program(`attribute vec3 aP;attribute vec3 aN;attribute vec4 aC;uniform mat4 uM,uVP;varying vec3 vN;varying vec4 vC;void main(){vec4 w=uM*vec4(aP,1.);vN=(uM*vec4(aN,0.)).xyz;vC=aC;gl_Position=uVP*w;}`,
-    `precision mediump float;uniform vec3 uL,uSun,uAmb,uEm,uTint;uniform float uA;varying vec3 vN;varying vec4 vC;void main(){vec3 n=vN/(length(vN)+1e-5);float d=max(dot(n,uL),0.);float b=max(dot(n,-uL),0.);vec3 c=vC.rgb*uTint;vec3 lit=c*(uAmb+uSun*d+uAmb*.6*b);vec3 col=mix(lit,c,vC.a)+uEm;gl_FragColor=vec4(col*uA,uA);}`,['aP','aN','aC']);
+  PM=program(`attribute vec3 aP;attribute vec3 aN;attribute vec4 aC;uniform mat4 uM,uVP;uniform vec3 uTP;varying vec3 vN;varying vec4 vC;varying vec3 vT;void main(){vec4 w=uM*vec4(aP,1.);vN=(uM*vec4(aN,0.)).xyz;vC=aC;vT=w.xyz-uTP;gl_Position=uVP*w;}`,
+    // (graphics, 7 Dec 2026) a hand torch: a cone of light from uTP along uTD, colour uTC (all zero, as they are unless set: off). 16…k_ruinart.js
+    `precision mediump float;uniform vec3 uL,uSun,uAmb,uEm,uTint,uTD,uTC;uniform float uA;varying vec3 vN;varying vec4 vC;varying vec3 vT;void main(){vec3 n=vN/(length(vN)+1e-5);float d=max(dot(n,uL),0.);float b=max(dot(n,-uL),0.);vec3 c=vC.rgb*uTint;vec3 lit=c*(uAmb+uSun*d+uAmb*.6*b);if(uTC.r+uTC.g+uTC.b>0.){float dl=length(vT)+1e-4;vec3 tv=vT/dl;float cn=smoothstep(.8,.95,dot(tv,uTD));float at=1./(1.+.03*dl+.006*dl*dl);lit+=c*uTC*at*(cn*(.3+.7*max(dot(n,-tv),0.))+.05);}vec3 col=mix(lit,c,vC.a)+uEm;gl_FragColor=vec4(col*uA,uA);}`,['aP','aN','aC']);
   PB=program(`attribute vec3 aP;attribute vec4 aC;attribute vec2 aU;uniform mat4 uVP;varying vec4 vC;varying vec2 vU;void main(){vC=aC;vU=aU;gl_Position=uVP*vec4(aP,1.);}`,
     `precision mediump float;varying vec4 vC;varying vec2 vU;void main(){float f=max(0.,1.-length(vU));f*=f;gl_FragColor=vec4(vC.rgb*f*vC.a,1.);}`,['aP','aC','aU']);
   PP=program(`attribute vec3 aP;attribute vec4 aC;attribute float aS;uniform mat4 uVP;uniform vec3 uOff;uniform float uPx;varying vec4 vC;void main(){vC=aC;gl_Position=uVP*vec4(aP+uOff,1.);gl_PointSize=aS*uPx;}`,
@@ -28860,8 +28861,8 @@ function iwCast(H,n,i){const Pl=H.Pl,S0=Pl.S,R=Pl.rooms[n.room]||{},u=R.use||n.r
   if(!role){if(n.name)role='pilot';else if(n.sc>1)role='officer';else if(u==='tavern')role=n.tint&&!n.sit&&!n.path?'bar':r1<.45?'pilot':r1<.8?'civ':'crew';else if(u==='shop'||u==='yard'||u==='store'||u==='hangar'||u==='crew')role='crew';else if(u==='defence'||(n.tint&&u==='square'))role='guard';
     else if(u==='market'||u==='markt'||u==='exch')role=r1<.8?'civ':'pilot';else role=r1<.5?'civ':r1<.72?'pilot':r1<.84?'crew':r1<.93?'guard':'officer'}
   if(!act){if(n.name)act='wave';else if(n.sit)act=r2<.5?'drink':'sit';else if(n.path)act=role==='crew'&&r2<.5?'carry':'walk';else if(role==='bar')act='bar';else if(u==='shop'||u==='exch'||u==='defence')act='work';else act=r2<.35?'talk':'idle'}
-  let acc=S0.acc;if(n.name&&n.tint)acc=n.tint;const style=n.name?'company':S0.key==='lair'?'lair':S0.key;
-  const bd=iwBody(style,h);n.fig={L:Object.assign(iwLivery(style,role,lk&&lk.vi!==undefined?lk.vi:h%4,acc),lk?{kit:lk.kit}:{}),act,sc:(n.sc||1)*bd[1],bw:bd[0]/bd[1],tint:new Float32Array([.9+.2*r1,.9+.2*r2,.9+.2*((h>>20)%100)/100]),ph:(h%628)/100,sit:act==='sit'||act==='drink'||act==='sitwork'};return n.fig}
+  let acc=S0.acc;if(n.name&&n.tint)acc=n.tint;const style=lk&&lk.style?lk.style:n.name?'company':S0.key==='lair'?'lair':S0.key;
+  const bd=iwBody(style,h);n.fig={L:Object.assign(iwLivery(style,role,lk&&lk.vi!==undefined?lk.vi:h%4,acc),lk?{kit:lk.kit}:{}),act,sc:(n.sc||1)*bd[1],bw:bd[0]/bd[1],tint:new Float32Array([.9+.2*r1,.9+.2*r2,.9+.2*((h>>20)%100)/100]),ph:(h%628)/100,sit:act==='sit'||act==='drink'||act==='sitwork'};if(lk&&lk.armed)n.fig.armed=true;return n.fig}
 function iwPersonAt(n,t,o){if(!n.path){o.x=n.x;o.z=n.z;o.y=n.y||0;o.yaw=n.yaw||0;return o}const p=n.path;let L=0;const seg=[];for(let i=1;i<p.length;i++){const d=hyp(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);seg.push(d);L+=d}
   let u=((t*n.sp+n.ph*7)%(2*L)+2*L)%(2*L),back=false;if(u>L){u=2*L-u;back=true}let i=0;while(i<seg.length-1&&u>seg[i]){u-=seg[i];i++}const k=seg[i]?clamp(u/seg[i],0,1):0;
   o.x=p[i][0]+(p[i+1][0]-p[i][0])*k;o.z=p[i][1]+(p[i+1][1]-p[i][1])*k;o.y=n.y||0;{const yw=Math.atan2(p[i+1][0]-p[i][0],p[i+1][1]-p[i][1])+(back?Math.PI:0);if(n._yw===undefined||Math.abs(t-(n._yt||0))>.5)n._yw=yw;else n._yw+=Math.atan2(Math.sin(yw-n._yw),Math.cos(yw-n._yw))*Math.min(1,Math.abs(t-n._yt)*7);n._yt=t;o.yaw=n._yw}return o}
@@ -32248,45 +32249,56 @@ function wkWreckUse(H,s){const B=H.bd,M=H.mis;if(s.retreat){bdEnd(H,'retreat');r
 // the caches as stations (placed when the plan is built)
 function wkWreckPlan(H){const P=bdShipPlan(H),M=H.mis;for(const c of M.lay.caches){if(c.last)continue;P.prop('crates',c.x,c.z,0,0,{n:2});P.stn('wkc'+c.i,c.x-1.4,c.z,0,c.x,c.z,'Cache','what is left in it: E to search',{wkCache:c.i,ly:2})}P.names=P.names||{};return P}
 // ---- the loot panel: take what you can carry
-function wkLootHtml(H){const M=H.mis,ci=H.wkCi,C=wkCacheAt(H,ci),P=S.player,bag=wkBag(P),cap=wkCap(P,H.bd),used=invMass(bag),items=wkCacheInv(M.src[ci]);
+// what the loot panel shows: from the site itself, or (a co-op guest) from the host's last word
+function wkLootData(H){const M=H.mis,ci=H.wkCi,C=wkCacheAt(H,ci),P=S.player;if(H.mirror){const X=(H.cg&&H.cg.wk)||{c:[],bag:{},cap:WKW.carry.me};return{C,items:(X.c[ci]||[]).map(([k,n])=>[k,n]),bag:X.bag||{},cap:X.cap||WKW.carry.me,tok:C&&C.last&&X.tok?{what:X.tok,gname:'your giver'}:null,core:!!(C&&C.last&&X.core)}}
+  return{C,items:wkCacheInv(M.src[ci]).map(x=>[x[1],x[2]]),bag:wkBag(P),cap:wkCap(P,H.bd),tok:C&&C.last?wkTokOf(H):null,core:!!(C&&C.last&&wkCoreOf(H))}}
+function wkLootHtml(H){const M=H.mis,D=wkLootData(H),C=D.C,cap=D.cap,used=invMass(D.bag),items=D.items;
   let h=`<div class="c-title" style="font-size:19px">${C&&C.last?(M.tgt.ru?'The last chamber':'The core'):'A cache'}</div><div class="c-sub" style="margin:4px 0 10px">You carry ${fmt(Math.round(used*10)/10)} of ${cap} t (you ${WKW.carry.me} t, your drone the rest). What you take goes to your base when you get out.</div><div style="text-align:left;max-height:46vh;overflow:auto">`;
-  if(!items.length&&!(C&&C.last&&(wkTokOf(H)||wkCoreOf(H))))h+='<div class="note">Empty: picked clean.</div>';
-  for(const[o,k,n]of items){const m=mass(k),fit=m>0?Math.floor((cap-used+1e-9)/m):n,can=Math.min(n,fit);h+=`<div style="display:flex;gap:8px;align-items:center;margin:0 0 4px"><span style="flex:1">${esc(ITEMS[k]?ITEMS[k].name:k)} × ${n}</span><span class="note" style="margin:0">${m?m+' t each':'weightless'}</span><button class="btn sm${can>0?' pri':''}" type="button" data-lr="wkt" data-arg="${k}|1"${can>0?'':' disabled'}>Take 1</button><button class="btn sm" type="button" data-lr="wkt" data-arg="${k}|${can}"${can>1?'':' disabled'}>Take ${can>1?can:'all'}</button></div>`}
-  if(C&&C.last){const a=wkTokOf(H);if(a)h+=`<div style="display:flex;gap:8px;align-items:center;margin:8px 0 4px"><span style="flex:1">The ${esc(a.what||'record')} ${esc(a.gname)} wants</span><button class="btn sm pri" type="button" data-lr="wkt" data-arg="@tok|1">Take it</button></div>`;
-    if(wkCoreOf(H))h+=`<div style="display:flex;gap:8px;align-items:center;margin:8px 0 4px"><span style="flex:1">A data core, still warm</span><button class="btn sm pri" type="button" data-lr="wkt" data-arg="@core|1">Read it</button></div>`}
+  if(!items.length&&!D.tok&&!D.core)h+='<div class="note">Empty: picked clean.</div>';
+  for(const[k,n]of items){const m=mass(k),fit=m>0?Math.floor((cap-used+1e-9)/m):n,can=Math.min(n,fit);h+=`<div style="display:flex;gap:8px;align-items:center;margin:0 0 4px"><span style="flex:1">${esc(ITEMS[k]?ITEMS[k].name:k)} × ${n}</span><span class="note" style="margin:0">${m?m+' t each':'weightless'}</span><button class="btn sm${can>0?' pri':''}" type="button" data-lr="wkt" data-arg="${k}|1"${can>0?'':' disabled'}>Take 1</button><button class="btn sm" type="button" data-lr="wkt" data-arg="${k}|${can}"${can>1?'':' disabled'}>Take ${can>1?can:'all'}</button></div>`}
+  if(D.tok)h+=`<div style="display:flex;gap:8px;align-items:center;margin:8px 0 4px"><span style="flex:1">The ${esc(D.tok.what||'record')} ${esc(D.tok.gname)} wants</span><button class="btn sm pri" type="button" data-lr="wkt" data-arg="@tok|1">Take it</button></div>`;
+  if(D.core)h+=`<div style="display:flex;gap:8px;align-items:center;margin:8px 0 4px"><span style="flex:1">A data core, still warm</span><button class="btn sm pri" type="button" data-lr="wkt" data-arg="@core|1">Read it</button></div>`;
   return h+`</div>${dockErr?`<div class="note" style="margin:8px 0 0">${esc(dockErr)}</div>`:''}<div class="act" style="justify-content:center;margin-top:10px"><button class="btn" type="button" data-lr="x">Close <kbd>E</kbd></button></div>`}
-function wkTokOf(H){const P=S.player,a=(P.asg||[]).find(x=>x.id===H.mis.asg);return a&&a.state==='open'&&!(P.wkTok||{})[a.id]?a:null}
-function wkCoreOf(H){const P=S.player,k=wkTgtKey(H.mis.tgt);return wkRng('core'+k)()<WKW.coreP&&!(P.wkCore||{})[k]}
-function wkTake(H,arg){const[k,ns]=String(arg).split('|'),M=H.mis,P=S.player,bag=wkBag(P);
-  if(k==='@tok'){const a=wkTokOf(H);if(a){(P.wkTok=P.wkTok||{})[a.id]=1;dockErr=`You have the ${a.what||'record'}: get it out.`}return}
-  if(k==='@core'){(P.wkCore=P.wkCore||{})[wkTgtKey(M.tgt)]=1;const pl={k:'wk:'+wkTgtKey(M.tgt),sid:W.sid,name:wkTgtName(M.tgt)};const c=wkRumour(P,pl,'dealer',3);if(c){wkLeadAdd(P,c,'core',pl,true);dockErr=`The core still holds a log: "${c.txt}" · in your journal`}else dockErr='The core is scrambled: nothing you can read.';return}
-  const it=wkCacheInv(M.src[H.wkCi]).find(x=>x[1]===k);if(!it){dockErr='Not in this cache.';return}const m=mass(k),cap=wkCap(P,H.bd),fit=m>0?Math.floor((cap-invMass(bag)+1e-9)/m):it[2],n=Math.min(+ns||1,it[2],fit);if(n<=0){dockErr='You can\'t carry any more.';return}
-  const got=inv.take(it[0],k,n);inv.add(bag,k,got);dockErr=`✓ ${got} ${ITEMS[k]?ITEMS[k].name:k}`;try{if(M.tgt.wr){const w=wkWreckOf(M.tgt.sid,M.tgt.wr);if(w)for(const p of w.pts)p.last=oreTotal(p)}}catch(e){}}
+// the record a pilot's own salvage assignment wants from this site (each pilot their own)
+function wkTokFor(P,M){const t=M&&M.tgt;if(!t||!t.ru)return null;const a=(P.asg||[]).find(x=>x.state==='open'&&x.kind==='salvage'&&x.tgt&&x.tgt.ru===t.ru);return a&&!(P.wkTok||{})[a.id]?a:null}
+function wkTokOf(H){return wkTokFor(S.player,H.mis)}
+function wkCoreFor(P,M){const k=wkTgtKey(M.tgt);return wkRng('core'+k)()<WKW.coreP&&!(P.wkCore||{})[k]}
+function wkCoreOf(H){return wkCoreFor(S.player,H.mis)}
+function wkTake(H,arg){dockErr=wkTakeP(S.player,H.mis,H.wkCi,arg,wkCap(S.player,H.bd))}
+// a pilot takes from a cache (the host does it for a guest, in runAs): what fits in what they carry
+function wkTakeP(P,M,ci,arg,cap){let dockErr='';const[k,ns]=String(arg).split('|'),bag=wkBag(P);
+  if(k==='@tok'){const a=wkTokFor(P,M);if(a){(P.wkTok=P.wkTok||{})[a.id]=1;dockErr=`You have the ${a.what||'record'}: get it out.`}return dockErr}
+  if(k==='@core'){if(!wkCoreFor(P,M))return'Nothing there.';(P.wkCore=P.wkCore||{})[wkTgtKey(M.tgt)]=1;const pl={k:'wk:'+wkTgtKey(M.tgt),sid:W.sid,name:wkTgtName(M.tgt)};const c=wkRumour(P,pl,'dealer',3);if(c){wkLeadAdd(P,c,'core',pl,true);dockErr=`The core still holds a log: "${c.txt}" · in your journal`}else dockErr='The core is scrambled: nothing you can read.';return dockErr}
+  if(k==='@core'||k==='@tok')return dockErr;const it=M.src[ci]&&wkCacheInv(M.src[ci]).find(x=>x[1]===k);if(!it)return'Not in this cache.';const m=mass(k),fit=m>0?Math.floor((cap-invMass(bag)+1e-9)/m):it[2],n=Math.min(+ns||1,it[2],fit);if(n<=0)return'You can\'t carry any more.';
+  const got=inv.take(it[0],k,n);inv.add(bag,k,got);dockErr=`✓ ${got} ${ITEMS[k]?ITEMS[k].name:k}`;try{if(M.tgt.wr){const w=wkWreckOf(M.tgt.sid,M.tgt.wr);if(w)for(const p of w.pts)p.last=oreTotal(p)}}catch(e){}return dockErr}
 // ---- coming out
 function wkBase(P){const k=pkeyOf(P),L=(S.lairs||[]).find(x=>x&&(x.pid||'me')===k&&!x.dead);if(L)return{kind:'lair',L,sid:L.sid,name:'your Lair\'s stash'};
   const R=Object.values(S.stations).find(R=>R&&R.owner==='player'&&(R.pid||'me')===k&&R.hull>0);if(R)return{kind:'store',R,sid:R.sid,name:`your ${R.pst?'Station':'Depot'}'s store`};
   const v=P.vaultAt||P.home;return v&&S.stations[v]?{kind:'vault',key:v,sid:v,name:`your vault at ${S.stations[v].name}`}:null}
-function wkReturn(M,load){const t=M.tgt;if(t.ru){const s=ruById(t.ru);if(s){inv.addAll(s.loot,load);return}}const w=wkWreckOf(t.sid,t.wr);if(w&&w.pts.length){inv.addAll(w.pts[w.pts.length-1].ore,load);return}toDebris(S.sectors[(t.sid||W.sid)],invVec(load))}
-function wkDeliver(P,M){const bag=wkBag(P),m=invMass(bag),n=Object.keys(bag).length;if(!n)return'';const load=Object.assign({},bag);for(const k in bag)delete bag[k];const B=wkBase(P),from=W.sid;
+function wkReturn(M,load){const t=M.tgt;if(t.ru){const s=ruById(t.ru);if(s){inv.addAll(s.loot,load);if(invMass(load)>0||Object.keys(load).length)s.spent=0;return}}const w=wkWreckOf(t.sid,t.wr);if(w&&w.pts.length){inv.addAll(w.pts[w.pts.length-1].ore,load);return}toDebris(S.sectors[(t.sid||W.sid)],invVec(load))}
+function wkDeliver(P,M,ship){const bag=wkBag(P),m=invMass(bag),n=Object.keys(bag).length;if(!n)return'';const load=Object.assign({},bag);for(const k in bag)delete bag[k];const B=wkBase(P),from=W.sid;
   const path=B?trPath(from,B.sid):null;if(B&&path){const t=haulSend('neutral',from,B.sid,load,'wk:'+S.nextId,`${P.name||'a pilot'}'s finds`,null);if(t){t.own={k:pkeyOf(P),to:B.kind==='vault'?B.key:(P.vaultAt||P.home||B.sid),from:B.sid,wk:B.kind==='lair'?{lair:B.L.id}:B.kind==='store'?{st:B.R.sid}:null};const j=Math.max(0,HOP[from][B.sid]||0),fee=Math.min(P.credits,shipFee(m,j));if(fee>0)transfer('player','neutral',fee);
       return`Your finds (${fmt(Math.round(m))} t) go by a Compact freighter to ${B.name}${fee?` for ${fmt(fee)} cr`:''}.`}}
   // no route or no base: your own ship takes what fits; the rest stays where you found it
-  const p=W.player,room=Math.max(0,(p?p.st.cargo:0)-invMass(P.cargo)),take={};let used=0;for(const k of Object.keys(load).sort((a,b)=>baseValue(b)/Math.max(.1,mass(b))-baseValue(a)/Math.max(.1,mass(a)))){const mk=mass(k),c=mk>0?Math.min(load[k],Math.floor((room-used)/mk)):load[k];if(c>0){take[k]=c;used+=c*mk;load[k]-=c}}
+  const p=ship||W.player,room=Math.max(0,(p&&p.st?p.st.cargo:0)-invMass(P.cargo)),take={};let used=0;for(const k of Object.keys(load).sort((a,b)=>baseValue(b)/Math.max(.1,mass(b))-baseValue(a)/Math.max(.1,mass(a)))){const mk=mass(k),c=mk>0?Math.min(load[k],Math.floor((room-used)/mk)):load[k];if(c>0){take[k]=c;used+=c*mk;load[k]-=c}}
   inv.addAll(P.cargo,take);for(const k in load)if(!(load[k]>0))delete load[k];if(Object.keys(load).length)wkReturn(M,load);return`Your finds went into your hold${Object.keys(load).length?'; what did not fit stays behind':''}.`}
 {const o=shipArrive;shipArrive=function(t){const o2=t&&t.own&&t.own.wk;if(o2){const P=isMe(t.own.k)?S.player:S.pilots&&S.pilots[t.own.k];if(P){if(o2.lair){const L=(S.lairs||[]).find(x=>x.id===o2.lair);if(L){inv.addAll(L.stash,t.load);t.load={};keyFeed(t.own.k,`📦 Your finds reached your Lair's stash: ${haulWhat(t)}.`,'good');return}}
     if(o2.st){const R=S.stations[o2.st];if(R&&R.owner==='player'){inv.addAll(storeOf(R),t.load);t.load={};keyFeed(t.own.k,`📦 Your finds reached ${R.name}'s store.`,'good');return}}}}return o.apply(this,arguments)}}
-function wkWreckDone(o){const P=S.player;const M=(o&&o.mis)||wkWreckDone.M;W.wkOn=null;if(!M)return;let msg='';
-  if(o.res==='down'){const bag=wkBag(P),load=Object.assign({},bag);for(const k in bag)delete bag[k];if(Object.keys(load).length)wkReturn(M,load);for(const a of P.asg||[])if(P.wkTok&&P.wkTok[a.id])delete P.wkTok[a.id];
+// one pilot's way out: 'down' drops what they carried back into the site; otherwise their finds go to their base and a record completes their assignment
+function wkFinish(P,M,res,ship){let msg='';
+  if(res==='down'){const bag=wkBag(P),load=Object.assign({},bag);for(const k in bag)delete bag[k];if(Object.keys(load).length)wkReturn(M,load);for(const a of P.asg||[])if(P.wkTok&&P.wkTok[a.id])delete P.wkTok[a.id];
     msg=`You came to back aboard your ship: your drone dragged you out. What you carried is still in ${wkTgtName(M.tgt)}.`}
-  else{msg=wkDeliver(P,M);for(const a of P.asg||[])if(a.state==='open'&&a.kind==='salvage'&&P.wkTok&&P.wkTok[a.id]){delete P.wkTok[a.id];a.state='done';a.doneT=S.T;msg+=` You have the ${a.what||'record'} for ${a.gname}: report to them at ${a.at}.`}}
+  else{msg=wkDeliver(P,M,ship);for(const a of P.asg||[])if(a.state==='open'&&a.kind==='salvage'&&P.wkTok&&P.wkTok[a.id]){delete P.wkTok[a.id];a.state='done';a.doneT=S.T;msg+=` You have the ${a.what||'record'} for ${a.gname}: report to them at ${a.at}.`}}
+  return msg}
+function wkWreckDone(o){const P=S.player;const M=(o&&o.mis)||wkWreckDone.M;W.wkOn=null;if(!M)return;let msg=wkFinish(P,M,o.res,W.player);
   // a site emptied on foot is spent; a wreck stripped to nothing breaks up
   const t=M.tgt;if(t.ru){const s=ruById(t.ru);if(s&&!Object.keys(s.loot||{}).some(k=>s.loot[k]>0))s.spent=1}else{const w=wkWreckOf(t.sid,t.wr);if(w&&!w.pts.some(p=>oreTotal(p)>0))try{wreckGone(S.sectors[t.sid],w,'empty')}catch(e){}}
   try{if(msg)feed(msg,o.res==='down'?'warn':'good');flash(msg)}catch(e){}}
 {const o=bdEnd;bdEnd=function(H,res,keep){if(H&&H.mis&&H.mis.wreck){const M=H.mis;wkWreckDone.M=M;const r=o.apply(this,arguments);wkWreckDone.M=null;return r}return o.apply(this,arguments)}}
 function wkWreckHud(H,c,SF){const B=H.bd,M=H.mis,P=S.player,t=W.t;c.textAlign='center';c.font=`600 12px ${SF}`;c.fillStyle='rgba(236,228,207,.9)';const live=B.foes.filter(f=>!f.dead&&!f.off).length,riv=B.foes.filter(f=>f.rival&&!f.dead).length;
-  c.fillText(`CARRYING ${Math.round(invMass(wkBag(P))*10)/10} / ${wkCap(P,B)} t   ·   ${live?live+' hostile'+(live===1?'':'s'):'quiet'}${riv?` · RIVAL CREW ${riv}`:''}${(P.wkTok&&M.asg&&P.wkTok[M.asg])?'   ·   RECORD IN HAND':''}`,VW/2,92);
+  const X=H.mirror?((H.cg&&H.cg.wk)||{}):null,bagT=X?invMass(X.bag||{}):invMass(wkBag(P)),capT=X?(X.cap||WKW.carry.me):wkCap(P,B);c.fillText(`CARRYING ${Math.round(bagT*10)/10} / ${capT} t   ·   ${live?live+' hostile'+(live===1?'':'s'):'quiet'}${riv?` · RIVAL CREW ${riv}`:''}${(!H.mirror&&(P.asg||[]).some(a=>a.state==='open'&&P.wkTok&&P.wkTok[a.id]))?'   ·   RECORD IN HAND':''}`,VW/2,92);
   if(B.alarm){c.fillStyle=(t*2%1)<.5?'#ff5d4f':'#ff9a8a';c.font=`700 13px ${SF}`;c.fillText('ALARM · doors sealed',VW/2,128)}
-  c.font=`600 13px ${SF}`;c.fillStyle='#f0d28c';c.fillText(bdObjective(H),VW/2,110);
+  c.font=`600 13px ${SF}`;c.fillStyle='#f0d28c';c.fillText(H.mirror?((H.cg&&H.cg.ob)||''):bdObjective(H),VW/2,110);
   // traps your drone has marked (a stand-in mark: Fable's to draw properly)
   for(const x of H.traps||[]){if(!x.armed||!x.seen)continue;const q={};lrProj(H,x.x,.15,x.z,q);if(q.behind||q.d>14)continue;c.fillStyle='#ff6a4a';c.font=`700 12px ${SF}`;c.fillText('⚠ TRAP',q.x,q.y)}}
 const BD_WRK=iwSite(Object.assign({},BD_SHIP.def,{plan:wkWreckPlan,title:H=>`${H.mis.name} · on foot`,use:wkWreckUse,
@@ -32390,6 +32402,13 @@ function wkArtDress(P,g,glow,K){const wk=P.wk,S0=P.S,B0=GB.prototype.box0,rn=cvB
   ord.forEach((id,ri)=>{const R=P.rooms[id];if(!R||R.par)return;const x0=R.x0,x1=R.x1,z0=R.z0,z1=R.z1,y=R.y||0,h=R.h||3.6,len=z1-z0,wd=x1-x0,cx=(x0+x1)/2,cz=(z0+z1)/2,last=ri===ord.length-1,W=s=>s>0?x1:x0;
     // nothing against a wall where the layout's own props or stations stand
     const free=(s,z,r)=>!(P.props||[]).some(p=>Math.abs(p.x-W(s))<2&&Math.abs(p.z-z)<r+1.3)&&!(P.st||[]).some(q=>Math.abs(q.x-W(s))<2.2&&Math.abs(q.z-z)<r+1);
+    if(last){   // the data core's mount on the far wall (its light is drawn while the core is unread: wkArtPost)
+      const kx=cx+2.3,kz=z0;P._wkCore=[kx,y+1.35,kz+.2,wk.ruin?1:0];
+      if(wk.ruin){bx(kx,y+1.35,kz+.06,.9,1.3,.12,scaleC(S0.wall,.55));bx(kx,y+.66,kz+.16,1,.1,.3,scaleC(S0.wall,1.2));bx(kx,y+2.04,kz+.16,1,.1,.3,scaleC(S0.wall,1.2));for(const s of[-1,1])bx(kx+s*.46,y+1.35,kz+.14,.1,1.3,.24,scaleC(S0.wall,1.1));
+        g.set(kx,y+1.35,kz+.2,cvRx(Math.PI/2)).torus(.28,.03,12,3,[.42,.34,.2]);g.set(kx,y+1.35,kz+.2).cyl(.1,0,.26,4,[.16,.2,.22]);g.set(kx,y+1.09,kz+.2).cyl(0,.1,.26,4,[.16,.2,.22])}
+      else{bx(kx,y+1.35,kz+.07,.8,1.1,.14,[.1,.1,.12]);bx(kx,y+1.35,kz+.15,.6,.9,.04,scaleC(S0.metal,.6));for(const s of[-1,1])bx(kx+s*.36,y+1.35,kz+.16,.06,1,.1,[.07,.075,.09]);
+        g.set(kx,y+1.35,kz+.3,cvRx(Math.PI/2)).cyl(.14,.14,.3,8,[.2,.22,.26]);g.set(kx,y+1.35,kz+.46,cvRx(Math.PI/2)).cyl(.16,.16,.03,8,[.07,.075,.09]);bx(kx,y+1.35,kz+.5,.04,.2,.03,[.5,.5,.52]);for(let k=0;k<3;k++)bx(kx-.2+k*.2,y+.92,kz+.18,.1,.04,.012,[[1,.7,.2],[.3,.9,.5],[.2,.07,.06]][k],k<2?.6:0);
+        for(let k=0;k<3;k++)bx(kx+.5+k*.06,y+1.1-k*.2,kz+.08,.03,.6,.03,[[.5,.3,.15],[.15,.2,.3],[.07,.075,.09]][k])}}
     if(wk.ruin){const ST=S0.wall,LT=scaleC(ST,1.25);
       for(const s of[-1,1]){const i=-s;let k=0;for(let z=z1-1.6;z>z0+1.2;z-=3.1,k++){if(!free(s,z,.5))continue;const broke=rn()<.4,hh=broke?1+rn()*1.4:h;
           bx(W(s)+i*.17,y+hh/2,z,.34,hh,.56,v(LT));bx(W(s)+i*.2,y+.12,z,.44,.24,.7,v(scaleC(ST,.9)));if(broke){bx(W(s)+i*.17,y+hh+.06,z+.05,.3,.14,.4,v(LT),0,cvRx(.3));bx(W(s)+i*.3,y+.1,z+.6+rn()*.3,.36,.2,.3,v(LT),0,cvRy(rn()*2))}else bx(W(s)+i*.2,y+h-.14,z,.44,.28,.7,v(scaleC(ST,.9)));
@@ -32437,6 +32456,9 @@ function wkArtDress(P,g,glow,K){const wk=P.wk,S0=P.S,B0=GB.prototype.box0,rn=cvB
 const _wkc=new Float32Array(3);
 function wkArtPost(H,rel,t){const P=H.Pl;if(!P||!P.wk)return;const cube=htUnit('cube');
   for(const s of P._wkSpk||[]){const u=(t*WKART.spark*(.6+(s[3]%1)*.8)+s[3])%1;if(u<.22){iwFxSparks(H,rel,s[0],s[1],s[2],u*4,6);G.enable(G.BLEND);G.blendFunc(G.ONE,G.ONE);G.depthMask(false);rel(s[0],s[1],s[2],H.q,.05+.04*Math.sin(u*90));_wkc[0]=.7;_wkc[1]=.85;_wkc[2]=1;drawMesh(cube,MM,_wkc,ZERO3,1-u/.22);G.disable(G.BLEND);G.depthMask(true)}}
+  // the data core, unread: lit and turning slowly in its mount
+  try{const c=P._wkCore;if(c&&wkCoreFor(S.player,H.mis)){const col=c[3]?WKART.glyph[(P.wk.seed||0)%3]:[.35,.85,1],p=.65+.35*Math.sin(t*2.4);G.enable(G.BLEND);G.blendFunc(G.ONE,G.ONE);G.depthMask(false);_wkc[0]=col[0];_wkc[1]=col[1];_wkc[2]=col[2];
+      qAxis(0,1,0,t*.9,_emq);qMul(H.q,_emq,_emq2);rel(c[0],c[1]+(c[3]?.04*Math.sin(t*1.3):0),c[2]+(c[3]?0:.14),_emq2,c[3]?.14:.2,c[3]?.34:.16,c[3]?.14:.2);drawMesh(cube,MM,_wkc,ZERO3,p);rel(c[0],c[1],c[2]+(c[3]?0:.14),H.q,.5,.5,.03);drawMesh(cube,MM,_wkc,ZERO3,p*.22);G.disable(G.BLEND);G.depthMask(true)}}catch(e){}
   const T=H.traps||[];if(!T.length)return;G.enable(G.BLEND);G.blendFunc(G.ONE,G.ONE);G.depthMask(false);
   for(const x of T){if(!x.armed)continue;const R=P.rooms[x.room];
     if(x.kind==='mine'){const b=(t*.8+x.x)%1<.12?1:.12;rel(x.x,.03,x.z,H.q,.035);_wkc[0]=1;_wkc[1]=.2;_wkc[2]=.1;drawMesh(cube,MM,_wkc,ZERO3,b*.8);rel(x.x,.012,x.z,H.q,.7,.01,.7);_wkc[0]=.2;_wkc[1]=.12;_wkc[2]=.08;drawMesh(cube,MM,_wkc,ZERO3,.16)}
@@ -32445,6 +32467,217 @@ function wkArtPost(H,rel,t){const P=H.Pl;if(!P||!P.wk)return;const cube=htUnit('
       for(let k=0;k<3;k++){rel(x.x,.5+k*.5,x.z,H.q,.03,.3,.03);drawMesh(cube,MM,_wkc,ZERO3,p*.6)}rel(x.x,2.1,x.z,H.q,.12);drawMesh(cube,MM,_wkc,ZERO3,p)}}
   G.disable(G.BLEND);G.depthMask(true)}
 for(const HK of['post']){const o=BD_WRK.def[HK];BD_WRK.def[HK]=function(H,rel,t){const r=o?o.apply(this,arguments):undefined;try{if(typeof IW_ART==='object'&&IW_ART.on)wkArtPost(H,rel,t)}catch(e){}return r}}
+
+// ---- (7 Dec 2026) the torch: in a ruin or a derelict your suit lamp throws a cone of light where you look (12_render.js: uTP,
+// uTD, uTC). Set with the site's own light each frame; off again whenever the mesh shader is next set up, and for what you hold.
+const WKTORCH={on:1,col:[1.9,1.8,1.55]},_wkt={x:0,y:0,z:0};
+{const o=BD_WRK.light;BD_WRK.light=function(H,fl){if(o)o.apply(this,arguments);try{if(WKTORCH.on&&typeof IW_ART==='object'&&IW_ART.on&&PM.u.uTC&&!(H.bd&&H.bd.down)){qRot(cam.q,0,0,1,_wkt);G.uniform3f(PM.u.uTP,cam.x,cam.y-.12,cam.z);G.uniform3f(PM.u.uTD,_wkt.x,_wkt.y,_wkt.z);const k=.92+.08*Math.sin(W.t*31)*Math.sin(W.t*7.3);G.uniform3f(PM.u.uTC,WKTORCH.col[0]*k,WKTORCH.col[1]*k,WKTORCH.col[2]*k)}}catch(e){}}}
+{const o=useMesh;useMesh=function(){const r=o.apply(this,arguments);try{if(PM.u.uTC)G.uniform3f(PM.u.uTC,0,0,0)}catch(e){}return r}}
+{const o=bdViewGun;bdViewGun=function(H){if(H&&H.site===BD_WRK&&PM.u.uTC){let sv=null;try{sv=G.getUniform(PM.p,PM.u.uTC);G.uniform3f(PM.u.uTC,sv[0]*.12,sv[1]*.12,sv[2]*.12)}catch(e){}try{return o.apply(this,arguments)}finally{try{if(sv)G.uniform3f(PM.u.uTC,sv[0],sv[1],sv[2])}catch(e){}}}return o.apply(this,arguments)}}
+// ---- the cartographer (npc.chart) and a rival crew (a foe's n.role 'rival'): suits, and the cartographer's chart stand
+{const o=IW_ART.folk;IW_ART.folk=function(H,n){if(n.chart)return{role:'civ',vi:2,kit:'carto',act:'papers'};if(n.role==='rival')return{role:'pilot',vi:0,style:'lair',kit:'rival',armed:1};return o.apply(this,arguments)}}
+{const o=IW_ART.kit;IW_ART.kit=function(k,L,B,SP){const K=L.kit;if(K!=='carto'&&K!=='rival')return o.apply(this,arguments);const D=L.D,BR=[.75,.62,.3],LE=[.36,.26,.16],PA=[.86,.84,.78];
+  if(K==='carto'){if(k==='torso'){B(0,.28,.128,.36,.42,.012,[.26,.34,.38]);B(.04,.34,.14,.44,.035,.02,LE);B(-.1,.4,.137,.1,.06,.01,PA);for(let i=0;i<3;i++)B(-.14+i*.035,.46,.14,.015,.07,.012,[[.2,.4,.7],[.7,.2,.2],[.1,.1,.1]][i]);
+      B(.1,.34,-.18,.085,.62,.085,[.5,.4,.25]);B(.1,.66,-.18,.1,.04,.1,BR);B(.1,.03,-.18,.1,.04,.1,BR);B(-.06,.4,-.17,.07,.5,.07,[.3,.36,.4]);B(-.06,.66,-.17,.085,.03,.085,BR)}
+    if(k==='head'){B(0,.275,.13,.22,.015,.12,[.2,.55,.35],.25);B(0,.28,.0,.22,.03,.22,D);SP(.05,.215,.125,.03,.03,.02,BR,.2)}
+    if(k==='pelvis'){B(-.24,-.04,.02,.1,.24,.24,LE);B(-.24,.12,.02,.05,.05,.32,PA);B(-.24,.12,-.06,.05,.05,.28,[.8,.76,.66]);B(.2,-.02,.06,.04,.14,.04,BR)}return}
+  // a rival crew: salvagers' rigs, not a garrison's plate: a respirator and amber goggles, a hazard-striped chest rig, a red shoulder cloth, a cutter's tanks on the back
+  const HZ=[.95,.72,.1],RD=[.7,.16,.12],RG=[.14,.15,.17];
+  if(k==='head'){SP(0,.13,.13,.075,.065,.06,RG);for(const s of[-1,1]){SP(s*.085,.12,.1,.04,.04,.04,[.4,.4,.42]);SP(s*.055,.225,.14,.045,.04,.03,[1,.7,.2],.6)}B(0,.36,0,.05,.03,.3,RD)}
+  if(k==='torso'){B(0,.3,.135,.38,.32,.04,RG);for(let i=0;i<4;i++)B(-.135+i*.09,.42,.158,.05,.07,.012,i%2?RG:HZ,i%2?0:.3);for(const s of[-1,1]){B(s*.1,.2,.165,.11,.12,.05,[.3,.28,.22]);B(s*.13,.5,.05,.05,.1,.28,HZ,.15)}
+    B(-.09,.3,-.2,.13,.46,.13,[.5,.52,.55]);B(.09,.3,-.2,.13,.46,.13,RD);B(0,.56,-.2,.3,.05,.14,RG);B(0,.08,-.2,.3,.06,.16,RG);B(.2,.44,-.02,.05,.3,.05,[.2,.2,.22])}
+  if(k==='uarmL'){B(.01,-.06,0,.17,.14,.18,RD);B(.07,-.2,0,.012,.1,.1,HZ,.3)}if(k==='uarmR')B(0,-.2,0,.135,.05,.145,HZ,.25);
+  if(k==='pelvis'){B(0,.1,0,.4,.06,.27,RG);B(.2,-.04,.04,.1,.14,.1,[.3,.28,.22]);B(-.21,-.06,.02,.05,.2,.16,[.55,.5,.4]);B(-.24,-.06,.02,.02,.14,.1,RG)}
+  if(k==='thigh')B(0,-.3,0,.165,.05,.185,HZ,.2)}}
+Object.assign(IW_SOL,{chartstand:[.55,.3]});Object.assign(IW_SOLH,{chartstand:1.9});
+IW_ART.draw.chartstand=X=>{const B0=GB.prototype.box0,{f,S0}=X,WD=[.34,.26,.17],D=[.07,.075,.09],BR=[.75,.62,.3],lit=[.5,.85,1];
+  for(const s of[-1,1]){B0.call(f(s*.5,.95,-.12,cvRx(-.12)),.05,1.9,.05,WD);B0.call(f(s*.5,.5,.14,cvRx(.3)),.04,1,.04,WD)}B0.call(f(0,.95,0),1.1,.05,.26,WD);B0.call(f(0,.3,0),1.04,.04,.4,WD);
+  // the chart: a dark sheet of stars, lanes between them, a few sites ringed
+  B0.call(f(0,1.45,-.08,cvRx(-.12)),1.06,.86,.03,D);B0.call(f(0,1.45,-.06,cvRx(-.12)),.98,.78,.012,[.05,.08,.13],.25);
+  const st=[[-.34,.24],[-.1,.3],[.2,.2],[.38,.02],[.1,-.05],[-.2,0],[-.38,-.2],[0,-.28],[.3,-.26]];for(let i=0;i<st.length;i++){const[x,y]=st[i];B0.call(f(x,1.45+y,-.05-y*.12),.035,.035,.012,i%4===0?[1,.75,.3]:lit,.9);if(i){const[x0,y0]=st[i-1],dx=x-x0,dy=y-y0,l=Math.hypot(dx,dy);if(l<.42)B0.call(f((x+x0)/2,1.45+(y+y0)/2,-.052-(y+y0)*.06,qAxis(0,0,1,Math.atan2(dy,dx),q0())),l,.01,.01,[.3,.5,.6],.5)}}
+  for(const[x,y]of[[.2,.2],[-.38,-.2]])for(const[ox,oy,w,h]of[[0,.07,.16,.012],[0,-.07,.16,.012],[.07,0,.012,.16],[-.07,0,.012,.16]])B0.call(f(x+ox,1.45+y+oy,-.048-(y+oy)*.12),w,h,.012,[1,.4,.3],.9);
+  B0.call(f(0,1.93,-.14),.5,.05,.08,D);B0.call(f(0,1.9,-.1),.4,.02,.04,[1,.9,.7],.9);
+  // rolled charts in the rack below, a brass instrument on the shelf
+  for(let i=0;i<5;i++)f(-.4+i*.2,.62,.02,cvRx(.35)).cyl(.045,.045,.6,6,i%2?[.86,.84,.78]:[.5,.4,.25]);f(.3,1.03,.02).cyl(.07,.09,.1,8,BR);f(.3,1.12,.02).cyl(.012,.012,.1,5,BR);B0.call(f(-.25,1,.02,cvRy(.3)),.3,.04,.2,[.86,.84,.78]);X.g.T=null};
+{const o=iwBuild;iwBuild=function(P){try{if(typeof IW_ART==='object'&&IW_ART.on&&!P._ctX){P._ctX=1;for(const n of(P.npc||[]).filter(n=>n.chart)){const R=P.rooms[n.room];if(!R)continue;const y=n.y||0,c=Math.cos(n.yaw||0),s=Math.sin(n.yaw||0);
+        for(const sd of[1,-1]){const x=n.x-c*1.35*sd-s*.15,z=n.z+s*1.35*sd-c*.15,sw=Math.abs(s)>.7,hx=sw?.3:.55,hz=sw?.55:.3;
+          if(x-hx<R.x0+.3||x+hx>R.x1-.3||z-hz<R.z0+.3||z+hz>R.z1-.3)continue;if(P.sol.some(q=>Math.abs((q[4]||0)-y)<2&&Math.abs(q[0]-x)<q[2]+hx+.55&&Math.abs(q[1]-z)<q[3]+hz+.55))continue;
+          if((P.st||[]).some(q=>Math.abs((q.y||0)-y)<2&&Math.hypot(q.x-x,q.z-z)<1.5)||(P.npc||[]).some(q=>q!==n&&Math.abs((q.y||0)-y)<2&&(q.path?q.path.some(w=>Math.hypot(w[0]-x,w[1]-z)<1.4):Math.hypot(q.x-x,q.z-z)<1.2)))continue;
+          if((P.doors||[]).some(D=>Math.hypot((D.x||0)-x,(D.z||0)-z)<2.6)||(P.props||[]).some(q=>Math.abs((q.y||0)-y)<2&&Math.hypot(q.x-x,q.z-z)<1.5))continue;P.prop('chartstand',x,z,y,n.yaw||0,{});break}}}}catch(e){lrErr(e)}return o.apply(this,arguments)}}
+
+// ============================================================ STEP 5 in the pilot storyline (CLAUDE.md: every new pilot-facing feature gets a story
+// objective in the act where a pilot first meets it, with its hull and cash needs in the act's "Getting ready" list). 7 Dec 2026.
+// The steps join the existing acts of "The Silent Gates" (16zzzzzq_story.js); they are counted from story events (stEv) raised
+// by the walk-around code. An act already finished stays finished (its done flag is kept), so no saved pilot is set back.
+//   Act I   (Varga, the Compact)    hear a rumour in a cantina; take an assignment face to face.
+//   Act II  (Oyelaran, the ruins)   buy a location, code or route from a cartographer; walk a ruin and carry a find out.
+//   Act III (the deep bands)        board a wreck on foot and bring its salvage out.
+//   Act IV  (your company)          work for a contact until they trust you (tier 2).
+//   Act V   (the powers' offers)    finish a power official's assignment, paid face to face; find a roaming dealer and buy.
+// Getting ready: no hull is needed on foot; Act II's cash rises by a cartographer's chart (about 800 cr) to 3,300.
+(function(){const A=n=>ACTS.find(a=>a.n===n),add=(n,step,at)=>{const a=A(n);if(!a||a.steps.some(s=>s[0]===step[0]))return;if(at==null)a.steps.push(step);else a.steps.splice(at,0,step)};
+  add(1,['i_rum','On foot in a cantina, hear a rumour: listen in on the talk, or buy the barkeep a drink',400,P=>stCt(P,'rumour')>=1]);
+  add(1,['i_asg','Take an assignment face to face from someone you meet on foot',400,P=>stCt(P,'asg')>=1]);
+  add(2,['ii_chart','Buy a ruin\'s location, an access code or a safe route from a cartographer',400,P=>stCt(P,'chart')>=1]);
+  add(2,['ii_walk','Go into a ruin on foot (the mining key beside it) and carry a find out to your base',1000,P=>stCt(P,'wkruin')>=1]);
+  add(3,['iii_board','Board a wreck on foot and bring its salvage out',1000,P=>stCt(P,'wkwreck')>=1]);
+  add(4,['iv_contact','Work for a contact until they trust you with bigger jobs',700,P=>stCt(P,'ctier2')>=1]);
+  add(5,['v_asg','Finish an assignment for a power\'s duty officer or liaison and collect your pay face to face',900,P=>stCt(P,'asgdone:official')+stCt(P,'asgdone:sworn')>=1]);
+  add(5,['v_dealer','Track down a roaming black-market dealer and buy from them',600,P=>stCt(P,'dlbuy')>=1]);
+  const r=A(2)&&A(2).ready.find(x=>/Have 2,500 cr/.test(x[0]));if(r){r[0]='Have 3,300 cr (2,500, and about 800 for a cartographer\'s chart)';r[1]=P=>P.credits>=3300;r[2]=3300}})();
+// the events
+{const o=wkSettle;wkSettle=function(P,a,how){const r=o.apply(this,arguments);try{if(a.state==='paid'){stEv(P,'asgdone:'+a.gkind);const R=(P.wkRel||{})[a.gid];if(a.gkind==='contact'&&R&&R.done>=2)stEv(P,'ctier2')}}catch(e){}return r}}
+{const o=wkChartBuy;wkChartBuy=function(arg){const r=o.apply(this,arguments);try{if(/^✓/.test(r||''))stEv(S.player,'chart')}catch(e){}return r}}
+{const o=vdBuy;vdBuy=function(arg){const r=o.apply(this,arguments);try{if(/^✓/.test(r||'')&&String(arg).split('|')[1]==='3')stEv(S.player,'dlbuy')}catch(e){}return r}}
+{const o=wkDeliver;wkDeliver=function(P,M){const had=Object.keys(wkBag(P)).length;const r=o.apply(this,arguments);try{if(had&&M&&M.tgt){const s=M.tgt.ru?ruById(M.tgt.ru):null;stEv(P,s&&s.sid&&pfSolid(s.sid)&&s.sz!=='C'?'wkruin':'wkwreck')}}catch(e){}return r}}
+
+// ============================================================ STEP 5b: co-op guests in a ruin or wreck walk (7 Dec 2026)
+// The coordinator's brief: guests join the host's walk of the same site; each pilot their own bag; the host runs the fight.
+// Built on the co-op boarding (16…dd_bdcoop.js): the host's game runs the robots, scavengers, rivals, traps and doors; a guest
+// walks their own body in a copy of the same interior (the layout is sent with the join) and sends their place, aim and shots
+// (the boarding's own messages). What differs:
+//  - The host's walk is announced to pilots in the same system ('wkco'); a guest close to the host's ship (WKC.joinR) presses the
+//    mining key to go in. In a shared galaxy a guest never walks a site alone: the host leads the way in.
+//  - Loot: a guest opens a cache with F; the host takes for them, under their own name (runAs), into THEIR bag (P.wkBag on their
+//    pilot record, counted by the ledger), up to what THEY can carry; their own salvage record and their own data core. The
+//    caches' contents and the guest's bag come back with the host's snapshot.
+//  - Leaving: a guest's way out (the tube, a lost link, or the host's walk ending) sends their finds by freighter to THEIR base,
+//    or (down) drops them back into the site; their armour wears and their supplies are spent, as on a boarding. No companies.
+//  - Traps fire for a guest's step too.
+const WKC={co:3,joinR:1500};
+// ---- the host
+function wkcAnnounce(H,on){if(!NET.host)return;const X=W.wkOn,m=on&&X&&H&&H.mis?{t:'wkco',on:1,wk:wkTgtKey(H.mis.tgt),sec:W.sid,name:H.mis.name,host:S.player.name||MP.name,x:X.x,y:X.y,z:X.z}:{t:'wkco',on:0};
+  for(const c of readyCl()){const P=S.pilots[c.pid];if(!on||P&&P.sector===W.sid)send(c.L,m)}}
+function wkcJoin(c,m){const H=LR,pid=c.pid,P=bdcFrom(c),no=s=>send(c.L,{t:'bdno',m:s});if(!P)return;
+  if(!H||!H.bd||!H.mis||!H.mis.wreck||H.mirror||H.bd.down)return no('The host is not inside anything just now.');if(m.wk!==wkTgtKey(H.mis.tgt))return no('The host is inside somewhere else.');
+  if(P.sector!==W.sid||P.docked)return no('Come alongside first.');const X=W.wkOn,ge=W.ents.find(e=>e.rp===pid&&e.alive);if(X&&ge&&hyp(ge.x-X.x,ge.y-X.y,ge.z-X.z)>WKC.joinR)return no('Come closer to the site first.');
+  H.bd.mates=H.bd.mates||{};if(H.bd.mates[pid])return;
+  const gs=BRD.gren.order.includes(m.gsel)?m.gsel:'frag',og=bdGrenPick;let B2=null;bdGrenPick=()=>gs;try{const Hm=Object.create(H);runAs(pid,()=>{B2=bdNew(Hm)})}finally{bdGrenPick=og}B2.drone=null;B2.dst=[];
+  const sp=H.Pl.spawn,k=Object.keys(H.bd.mates).length+1,x=sp[0]+(k%2?1.4:-1.4),z=sp[1]+.2;let col=[.6,.7,.8];try{col=hexRGB(coCol(pid))}catch(e){}
+  const L=iwLivery('ally','pilot',1,col);L.A=mixC(col,[.45,.47,.52],.3);L.B=scaleC(col,.6);
+  const nn={x,z,y:0,yaw:Math.PI,name:String(P.name||'pilot'),sub:'with you',sp:1,ph:k*2.1,fig:{L,act:'ready',sc:1,bw:1,tint:new Float32Array([1,1,1]),ph:k,sit:false}};
+  const M={pid,mate:1,name:nn.name,x,z,y:0,yaw:Math.PI,pitch:0,crouch:0,ex:0,ez:0,ey:0,B:B2,A:0,n0:0,dead:false,down:false,nn,n:nn,lastU:W.t,lastShot:-9,fxq:[],evq:[],seen:{},coT:0,c,wk:1};
+  H.bd.mates[pid]=M;H.guests=(H.guests||[]).concat([nn]);const Mi=H.mis;
+  send(c.L,{t:'bdin',wk:1,M:{wreck:1,name:Mi.name,owner:Mi.owner,tier:Mi.tier||0,lay:Mi.lay,tgt:Mi.tgt},n:0,x,z,host:S.player.name||MP.name});bdSay(H.bd,`${nn.name} is inside with you`);bdSnd('order')}
+{const o=bdcJoin;bdcJoin=function(c,m){if(m&&m.wk){wkcJoin(c,m);return}return o.apply(this,arguments)}}
+// a guest's way out: their finds, their kit, their message
+function wkcSettle(H,M,how){const P=S.pilots[M.pid];if(!P||M.done)return;M.done=1;let msg='';const ship=W.ents.find(e=>e.rp===M.pid);
+  runAs(M.pid,()=>{try{const F=bdFoot();if(M.B.armorMax)F.ac[M.B.arm]=clamp(M.B.armor/M.B.armorMax,0,1);bdSpent(M.B)}catch(e){lrErr(e)}try{msg=wkFinish(S.player,H.mis,M.down?'down':'out',ship)}catch(e){lrErr(e)}});
+  try{send(M.c.L,{t:'bdend',res:M.down?'down':'win',left:0,msg:msg||`You are back aboard your ship from ${H.mis.name}.`})}catch(e){}}
+{const o=bdcSettle;bdcSettle=function(H,M,lost,how){if(H&&H.mis&&H.mis.wreck){wkcSettle(H,M,how);return}return o.apply(this,arguments)}}
+function wkSiteTidy(M){const t=M.tgt;if(t.ru){const s=ruById(t.ru);if(s)s.spent=Object.keys(s.loot||{}).some(k=>s.loot[k]>0)?0:1}else{const w=wkWreckOf(t.sid,t.wr);if(w&&!w.pts.some(p=>oreTotal(p)>0))try{wreckGone(S.sectors[t.sid],w,'empty')}catch(e){}}}
+// the host's walk ends: every guest comes out with it
+{const o=bdEnd;bdEnd=function(H,res,keep){const wr=!!(H&&H.mis&&H.mis.wreck&&!H.mirror),mates=wr&&H.bd&&H.bd.mates?bdMates(H.bd):[];const r=o.apply(this,arguments);
+  if(wr){try{if(BDC_END&&BDC_END.H===H)BDC_END=null;for(const M of mates)wkcSettle(H,M,res);if(mates.length)wkSiteTidy(H.mis)}catch(e){lrErr(e)}}return r}}
+{const o=lrLeave;lrLeave=function(){const H=LR;try{if(NET.host&&H&&H.mis&&H.mis.wreck&&!H.mirror)wkcAnnounce(H,false)}catch(e){lrErr(e)}return o.apply(this,arguments)}}
+// the host's tick: tell the system, run the guests (the boarding's own), traps under a guest's feet
+{const d=BD_WRK.def,o=d.bdTick;d.bdTick=function(H,dt){if(H.mirror)return;const r=o.apply(this,arguments);try{if(NET.host&&H.mis&&H.mis.wreck){if(W.t>(H.wkcCo||0)){H.wkcCo=W.t+WKC.co;wkcAnnounce(H,true)}
+    for(const M of bdMates(H.bd)){if(M.down)continue;for(const x of H.traps||[])if(x.armed&&Math.hypot(x.x-M.x,x.z-M.z)<WKW.trapR){x.armed=0;if(x.kind==='mine'){bdSnd('frag',bdVol(x.x,x.z));bdBlast(H,x.x,x.z,WKW.mine.R,WKW.mine.dmg);bdSay(H.bd,`${M.name} stepped on a mine!`)}else{bdSay(H.bd,`${M.name} hit a tripwire: the doors slam shut`);bdAlarm(H)}}}
+    bdcHostTick(H,dt)}}catch(e){lrErr(e)}return r}}
+// what a guest is sent: the boarding's snapshot, and the caches, their bag, their record, their core, the marked traps
+{const o=bdcSnap;bdcSnap=function(H,M){const out=o.apply(this,arguments);try{if(H.mis&&H.mis.wreck){const P=S.pilots[M.pid];let cap=WKW.carry.me,tok=null,core=false;runAs(M.pid,()=>{cap=wkCap(S.player,null);const a=wkTokFor(S.player,H.mis);tok=a?(a.what||'record'):null;core=wkCoreFor(S.player,H.mis)});
+    out.wk={c:H.mis.lay.caches.map((c,i)=>wkCacheInv(H.mis.src[i]).map(x=>[x[1],x[2]])),bag:(P&&P.wkBag)||{},cap,tok,core,tr:(H.traps||[]).filter(x=>x.armed&&x.seen).map(x=>[bdcR(x.x),bdcR(x.z)])}}}catch(e){lrErr(e)}return out}}
+// a guest takes from a cache: the host does it for them, in their name, if they stand at it
+{const o=hostRecv;hostRecv=function(L,m){try{if(m&&m.t==='wkt'){const c=MP.cl[L.peer];if(!c||!c.ready)return;const H=LR,M=H&&H.bd&&H.bd.mates&&H.bd.mates[c.pid];if(!M||M.down||!H.mis||!H.mis.wreck)return;
+      const ci=+m.ci,C=H.mis.lay.caches[ci];if(!C)return;const st=H.st.find(q=>q.wkCache===ci||(C.last&&q.helm));if(st&&Math.hypot(st.x-M.x,st.z-M.z)>4){send(c.L,{t:'wkmsg',m:'Too far from the cache.'});return}
+      if(H.bd.foes.some(f=>f.room===C.room&&!f.dead&&!f.off&&f.k!=='robot')){send(c.L,{t:'wkmsg',m:'Not with them still here.'});return}
+      let r='';runAs(c.pid,()=>{r=wkTakeP(S.player,H.mis,ci,String(m.a||''),wkCap(S.player,null))});send(c.L,{t:'wkmsg',m:r});return}}catch(e){lrErr(e)}return o.apply(this,arguments)}}
+// ---- the guest
+function wkcCanJoin(){const on=MP.wkco,p=W&&W.player,P=S&&S.player;if(!NET.cl||!on||!on.on||!p||!P||P.docked||W.dead||LR||on.sec!==W.sid)return null;return hyp(p.x-on.x,p.y-on.y,p.z-on.z)<WKC.joinR?on:null}
+function wkcJoinKey(){const on=wkcCanJoin();if(on){netSend({t:'bdjoin',wk:on.wk,gsel:bdGrenPick()});flash('Going in after '+on.host+'…');return true}return false}
+// in a shared galaxy a guest goes in only with the host
+{const o=wkWreckEnter;wkWreckEnter=function(t){if(NET.cl){if(!wkcJoinKey())flash('In a shared galaxy the host leads the way in: they go first, you follow.',true);return true}return o.apply(this,arguments)}}
+{const o=asbKey;asbKey=function(){try{if(NET.cl&&W&&!LR&&!W.bdAsk&&wkcJoinKey())return true}catch(e){lrErr(e)}return o.apply(this,arguments)}}
+addEventListener('keydown',e=>{try{if(e.repeat||!NET.cl||!S||!W||!W.player||LR)return;const tg=e.target;if(tg&&(tg.tagName==='INPUT'||tg.tagName==='TEXTAREA'||tg.isContentEditable))return;if(!$('dock').hidden)return;if(e.code!==(KEYB.mine||KEY_DEF.mine))return;if(wkcJoinKey()){e.preventDefault();e.stopImmediatePropagation()}}catch(err){lrErr(err)}},true);
+{const o=clientRecv;clientRecv=function(m){try{if(m&&m.t==='wkco'){MP.wkco=m.on?m:null;if(m.on&&!(MP.wkcoT>performance.now())&&S&&S.player&&!S.player.docked&&!LR){MP.wkcoT=performance.now()+60000;feed(`⌖ ${m.host} has gone into ${m.name}: come alongside and press ${kb('mine')} to follow.`,'warn')}return}
+    if(m&&m.t==='wkmsg'){if(LR&&LR.mirror){dockErr=m.m||'';try{lrPanelDraw()}catch(e){}}return}}catch(e){lrErr(e)}return o.apply(this,arguments)}}
+{const o=bdcEnter;bdcEnter=function(m){if(m&&m.wk){wkcEnter(m);return}return o.apply(this,arguments)}}
+function wkcEnter(m){const p=W&&W.player;if(!p||LR){netSend({t:'bdleave'});return}W.wkOn={x:p.x,y:p.y,z:p.z,sid:W.sid,coop:1};p.vx=p.vy=p.vz=0;
+  const mis={coop:1,wreck:1,tgt:m.M.tgt,lay:m.M.lay,src:[],kind:'wreck',lvl:0,owner:m.M.owner,name:m.M.name,tier:m.M.tier,A:0,G:0,host:m.host,keys:[],alive:()=>!!(W&&W.wkOn&&NET.cl&&MP.host),done:()=>{}};let r='x';
+  try{r=iwEnter(BD_WRK,{dk:'board',O:{x:p.x,y:p.y+BD_UP,z:p.z},q:{x:0,y:0,z:0,w:1},sid:W.sid,x:{mis,mirror:true,cg:{t:0,shots:[],fig:{},pl:{},start:[m.x,m.z]}},hello:`Inside ${m.M.name} with ${m.host}. ${m.host} works the doors and consoles; you fight and carry your own finds (F at a cache).`})}catch(err){lrErr(err);LR=null}
+  if(r!==''||!LR){W.wkOn=null;netSend({t:'bdleave'});return}LR.x=m.x;LR.z=m.z}
+// the guest's copy: nobody in it thinks; the host's word moves them
+{const d=BD_WRK.def,o=d.tick;d.tick=function(H){if(!H.mirror)return o.apply(this,arguments);if(!H.bd){const M=H.mis,B=H.bd=bdNew(H);B.A=0;B.G=B.G0=1;B.clear={};B.trail=[];B.allies=[];B.drone=null;B.dst=[];B.sq=0;H.gates={};for(const D of H.Pl.doors)if(D.gate)H.gates[D.gate]={};H.guests=[];H.traps=[]}bdTick(H)}}
+{const d=BD_WRK.def,o=d.use;d.use=function(H,s){if(H.mirror){if(s.retreat){netSend({t:'bdleave'});bdSay(H.bd,'Heading out…');return true}
+    if(s.wkCache!==undefined||s.helm){H.wkCi=s.helm?H.mis.lay.caches.findIndex(c=>c.last):s.wkCache;dockErr='';lrPanel('wkloot');return true}bdSay(H.bd,`${H.mis.host} works the doors and consoles`);return true}return o.apply(this,arguments)}}
+{const d=BD_WRK.def,o=d.panelAct;d.panelAct=function(H,a,arg){if(H.mirror){if(a==='wkt'){netSend({t:'wkt',ci:H.wkCi,a:String(arg)});dockErr='…';lrPanelDraw()}return}return o.apply(this,arguments)}}
+{const o=bdcApply;bdcApply=function(H,m){const r=o.apply(this,arguments);try{if(m.wk&&H.mis&&H.mis.wreck){H.cg.wk=m.wk;H.traps=(m.wk.tr||[]).map(([x,z])=>({x,z,armed:1,seen:1}));if(H.panel==='wkloot'&&!(H.cg.wkDrawT>W.t)){H.cg.wkDrawT=W.t+.5;lrPanelDraw()}}}catch(e){lrErr(e)}return r}}
+
+// ============================================================ STEP 5c: rival crews that take loot (7 Dec 2026)
+// The coordinator's brief: "they race you to caches and empty them if they get there first. Loot stays real (moved, not created or
+// destroyed), and you can get it back by beating them." Built on the rival crew of 16…i_wrecks.js:
+//  - A rival crew is a real independent pilot's crew (S.ind: its captain, an independent in this system); what they take
+//    goes into that pilot's hold (I.hold, counted by the ledger), so if they get away with it, it is theirs to sell like any of
+//    their cargo. With no independent pilot in the system, the crew's take is kept in S.wkRiv (counted under Ruins) and stays in the site.
+//  - They come in behind you and make for the nearest cache that still holds something and that no other rival has claimed; they
+//    cut through a locked door in WKR.cutT seconds; at a cache they strip it in WKR.lootT seconds (everything in it), then make
+//    for the next. Each rival carries what he took (f.carry).
+//  - Put one down and he drops his pack where he falls: a cache of its own ("Rival's pack", F to search) holding what he carried,
+//    moved back out of his captain's hold (S.wkDrops, counted under Ruins). What nobody picks up goes back into the site when the
+//    walk ends. A rival still standing when the walk ends gets away: his take stays in his captain's hold.
+// UNTUNED (WKR). Co-op guests don't see the dropped packs (their copy of the layout is the one they joined); the host can take them.
+const WKR={lootT:5,cutT:6,reach:2.6};
+function wkRivHold(M){if(M.rivInd!=null){const I=((S.ind&&S.ind.list)||[]).find(x=>x.id===M.rivInd&&!x.dead);if(I)return I.hold=I.hold||{}}S.wkRiv=S.wkRiv||{};return S.wkRiv[wkTgtKey(M.tgt)]=S.wkRiv[wkTgtKey(M.tgt)]||{}}
+function wkDropsOf(M){S.wkDrops=S.wkDrops||{};return S.wkDrops[wkTgtKey(M.tgt)]=S.wkDrops[wkTgtKey(M.tgt)]||[]}
+{const o=ledger;ledger=function(){const r=o.apply(this,arguments);try{const L=r.L['Ruins']||(r.L['Ruins']=rawZ());const v=rawZ();for(const k in S.wkRiv||{})invVec(S.wkRiv[k],v);for(const k in S.wkDrops||{})for(const d of S.wkDrops[k])invVec(d.inv,v);for(const e of RAWS){L[e]+=v[e];r.tot[e]+=v[e]}}catch(e){console.error(e)}return r}}
+// a dropped pack is a cache like any other
+{const o=wkCacheInv;wkCacheInv=function(src){if(src&&src.drop!=null){const d=(((S.wkDrops||{})[src.key])||[]).find(x=>x.id===src.drop);return d?Object.keys(d.inv).sort().filter(k=>d.inv[k]>0).map(k=>[d.inv,k,d.inv[k]]):[]}return o.apply(this,arguments)}}
+// the crew's captain: an independent pilot of this galaxy
+{const o=wkWreckTick;wkWreckTick=function(H,dt){const M=H.mis;if(M&&M.rival&&!H.wkRiv&&M.rivInd==null){const L=((S.ind&&S.ind.list)||[]).filter(I=>I&&!I.dead&&I.sector===W.sid).sort((a,b)=>a.id-b.id);M.rivInd=L.length?L[Math.floor(wkRng('riv'+wkTgtKey(M.tgt))()*L.length)].id:-1}
+  const r=o.apply(this,arguments);try{wkRivTick(H,dt)}catch(e){lrErr(e)}return r}}
+function wkRivName(M){const I=((S.ind&&S.ind.list)||[]).find(x=>x.id===M.rivInd);return I?`${I.name}'s crew`:'the rival crew'}
+function wkRivTick(H,dt){const B=H.bd,M=H.mis;if(!B||!M||!H.wkRiv)return;const C=M.lay.caches;
+  for(const f of B.foes){if(!f.rival)continue;f.carry=f.carry||{};
+    // put down: his pack falls where he lies
+    if(f.dead){if(!f.dropped){f.dropped=1;if(Object.keys(f.carry).length)wkRivDrop(H,f)}continue}if(f.off)continue;
+    // a locked door in his way: cut through it
+    for(const D of H.Pl.doors){const g=D.gate&&H.gates[D.gate];if(!g||g.open)continue;if(Math.hypot(D.x-f.x,D.z-f.z)<3){f.cutT=(f.cutT||0)+dt;if(f.cutT>=WKR.cutT){f.cutT=0;bdGateOpen(H,D.gate,`${wkRivName(M)} cut through a door`)}}}
+    // the next cache: the nearest that still holds something and no other rival has claimed
+    let c=f.wkTgt!=null?C[f.wkTgt]:null;if(!c||!wkCacheInv(M.src[c.i]).length){f.wkTgt=null;let best=null,bd=1e9;for(const q of C){if(q.drop!=null||!wkCacheInv(M.src[q.i]).length)continue;if(B.foes.some(o=>o!==f&&o.rival&&!o.dead&&o.wkTgt===q.i))continue;const d=Math.hypot(q.x-f.x,q.z-f.z);if(d<bd){bd=d;best=q}}
+      if(best){f.wkTgt=best.i;f.lootT=0;f.fall={room:best.room,x:best.x,z:best.z};f.fell=true;f.path=null}c=best}
+    if(!c)continue;if(Math.hypot(c.x-f.x,c.z-f.z)>WKR.reach){if(!f.fall)f.fall={room:c.room,x:c.x,z:c.z};continue}
+    f.lootT=(f.lootT||0)+dt;if(f.lootT<WKR.lootT)continue;f.lootT=0;
+    // he strips it: everything in it, out of the site into his captain's hold
+    const hold=wkRivHold(M);let n=0;for(const[o2,k,q]of wkCacheInv(M.src[c.i])){const got=inv.take(o2,k,q);inv.add(hold,k,got);inv.add(f.carry,k,got);n+=got}
+    if(n){bdSay(B,`${wkRivName(M)} stripped the ${c.last?'last chamber':'cache in the '+((H.Pl.names[c.room]||'').toLowerCase())}`);bdSnd('doorNo',bdVol(c.x,c.z))}f.wkTgt=null}}
+function wkRivDrop(H,f){const M=H.mis,hold=wkRivHold(M),d={id:S.nextId++,inv:{}};for(const k in f.carry){const got=inv.take(hold,k,f.carry[k]);inv.add(d.inv,k,got)}f.carry={};if(!Object.keys(d.inv).length)return;wkDropsOf(M).push(d);
+  const i=M.lay.caches.length,x=f.x,z=f.z,room=bdRoomAt(H,x,z)||f.room;M.lay.caches.push({i,room,x,z,drop:d.id});M.src.push({drop:d.id,key:wkTgtKey(M.tgt)});
+  const fx=[[1.2,0],[-1.2,0],[0,1.2],[0,-1.2]].map(([a,b])=>[x+a,z+b]).find(([a,b])=>lrFloorAt(H.Pl,a,b,0))||[x,z];H.Pl.stn('wkc'+i,fx[0],fx[1],0,x,z,'Rival\'s pack','what he took: F to search',{wkCache:i,ly:1.6});
+  bdSay(H.bd,'He dropped his pack: what he took is in it')}
+// the walk ends: packs nobody picked up go back into the site; a rival still standing got away with his take
+{const o=bdEnd;bdEnd=function(H,res,keep){const M=H&&H.mis&&H.mis.wreck&&!H.mirror?H.mis:null;const r=o.apply(this,arguments);if(M)try{wkRivSettle(M,H)}catch(e){lrErr(e)}return r}}
+function wkRivSettle(M,H){const k=wkTgtKey(M.tgt),D=(S.wkDrops||{})[k];if(D){for(const d of D)if(Object.keys(d.inv).length)wkReturn(M,d.inv);delete S.wkDrops[k]}
+  const R=(S.wkRiv||{})[k];if(R){if(Object.keys(R).length)wkReturn(M,R);delete S.wkRiv[k]}
+  const away=H&&H.bd?H.bd.foes.filter(f=>f.rival&&!f.dead&&f.carry&&Object.keys(f.carry).length):[];if(away.length&&M.rivInd!=null&&M.rivInd>=0)try{feed(`${wkRivName(M)} got away with what they took from ${M.name}.`,'warn')}catch(e){}}
+
+// ============================================================ STEP 5d: stolen blueprints from the black market (7 Dec 2026)
+// The coordinator's brief: "Stolen blueprints for sale from back-room dealers (galaxy-seeded, priced, ledger exact). Use the existing
+// blueprint system if there is one; flag it if not." The design doc: "Blueprints: legal (makers' offices, licensed vendors) or
+// stolen (black market; using them brings heat with the maker)."
+// The game's one blueprint system is the builders' relics (16zzzzze_ruins.js): a relic's blueprint (bp_<relic>) builds its Pattern
+// copy at a Station of your own. There is no blueprint system for makers' parts yet (flagged). So a stolen blueprint here is a
+// copy of a relic Pattern blueprint lifted from a power's archive: item bps_<relic> ("Stolen blueprint: ..."), weightless, no
+// material (a blueprint is information: the ledger counts no goods for it). It builds the Pattern exactly as bp_ does, and each
+// build brings heat (smHeat) with the power it was stolen from. FLAGGED for the user: the copy is made from nothing, like the
+// vendors' gear (an economy exception covers on-foot gear only); credits move exactly (to the dealer's patron).
+// Which dealer has which stolen blueprint, and from whom, comes from the galaxy seed: a black-market vendor (a back-room dealer or
+// a roaming dealer) has one in stock WKB.p of the time per restock, one copy. UNTUNED (WKB).
+const WKB={p:.4,price:3800,heat:15};
+(function(){for(const id in RELICS){ITEMS['bps_'+id]={name:'Stolen blueprint: '+RELICS[id].name,recipe:{},col:'#c8a0ff'};ITEM_ORDER.push('bps_'+id)}})();
+function wkBpsOffer(pl,v){if(!pl||!v||v.kind!=='black')return null;const per=Math.floor(S.T/VND.restock),r=wkRng('bps|'+pl.k+'|'+v.i+'|'+per);if(r()>=WKB.p)return null;
+  const ids=Object.keys(RELICS).sort(),id=ids[Math.floor(r()*ids.length)],f=FAC_IDS[Math.floor(r()*FAC_IDS.length)];return{id,f}}
+{const o=vdStock;vdStock=function(pl,v){const out=o.apply(this,arguments);try{const q=wkBpsOffer(pl,v);if(q){const key='bs:'+q.id+':'+q.f,sold=((S.vend||{})[pl.k+'|'+v.i]||{})[key]||0;
+      out.push({key,label:`Stolen blueprint: ${RELICS[q.id].name} (lifted from ${sideName(q.f)}'s archive)`,grp:'Stolen blueprints',price:WKB.price,qty:Math.max(0,1-sold)})}}catch(e){lrErr(e)}return out}}
+// buying one: the vendors' own purchase (cash to the dealer's patron, one copy), then the blueprint into your hold
+{const o=vdBuy;vdBuy=function(arg){const key=String(arg).split('|')[2]||'',r=o.apply(this,arguments);try{if(/^✓/.test(r||'')&&key.startsWith('bs:')){const[,id,f]=key.split(':'),P=S.player;inv.add(P.cargo,'bps_'+id,1);(P.bpsFrom=P.bpsFrom||{})[id]=f;return r+' The blueprint is in your hold: build its Pattern at a Station of your own (expect heat with '+sideName(f)+').'}}catch(e){lrErr(e)}return r}}
+// it is not sold on a market (like the builders' own blueprints)
+{const o=holdSellable;holdSellable=function(c,P){return o.apply(this,arguments).filter(k=>!/^bps_/.test(k))}}
+// building from it: the Pattern, as from the real blueprint, and heat with the power it was stolen from
+function wkBpsHave(P,c,id){return countIn('bps_'+id,[P.cargo,(c&&c.storage)||{}])>0}
+{const o=ruBuild;ruBuild=function(P,v){const c=dockCtx(),V=VARIANTS[v];if(V&&V.spec==='pattern'){const id=v.slice(1),srcs=[P.cargo,(c&&c.storage)||{}];if(!countIn('bp_'+id,srcs)&&wkBpsHave(P,c,id)){
+    inv.add(P.cargo,'bp_'+id,1);let r;try{r=o.apply(this,arguments)}finally{inv.take(P.cargo,'bp_'+id,1)}if(/^✓/.test(r||'')){const f=(P.bpsFrom||{})[id]||FAC_IDS[0];smHeat(P,f,WKB.heat,'built from a stolen blueprint');r+=` Built from a stolen blueprint: ${sideName(f)} will hear of it.`}return r}}return o.apply(this,arguments)}}
+{const o=ruBpHtml;ruBpHtml=function(c,P){let h=o.apply(this,arguments);try{const L=Object.keys(RELICS).filter(id=>wkBpsHave(P,c,id)&&!countIn('bp_'+id,[P.cargo,(c&&c.storage)||{}]));if(!L.length||!c||c.kind!=='station'||!S.stations[P.sector]||S.stations[P.sector].owner!=='player')return h;const srcs=[P.cargo,c.storage||{}];
+    h+=`<div class="rcard"><div class="rt"><span>Stolen blueprints</span><span class="rv">${L.length}</span></div>${L.map(id=>{const v='p'+id;return`<div style="display:flex;gap:8px;align-items:center;margin:4px 0"><span style="flex:1">${esc(VARIANTS[v].name)} <span class="note" style="margin:0">(${Object.keys(PATT_R).map(k=>`${PATT_R[k]} ${ITEMS[k].name}`).join(', ')}) · heat with ${esc(sideName((P.bpsFrom||{})[id]||FAC_IDS[0]))}</span></span><button class="btn sm" type="button" data-act="rubuild" data-arg="${v}" ${haveIn(PATT_R,srcs)?'':'disabled'}>Build</button></div>`}).join('')}</div>`}catch(e){lrErr(e)}return h}}
 
 //@src 16zzzzzzzzzzzzzzzzzzzz_cockpit.js
 // ============================================================ the cockpit view, rebuilt (2 Dec 2026)

@@ -5108,3 +5108,28 @@ Files: `src/js/16…g_rumours.js`, `16…h_assign.js`, `16…i_wrecks.js`. Tests
 - Not built yet / flagged: co-op joining a ruin or wreck walk (bags are per pilot already; the walk itself is single-pilot);
   rivals taking loot (they only fight); stolen blueprints for sale (the makers' blueprint system is a separate design); the story
   objectives for these features in the Pilot XP doc's storyline; mystery cases (step 7); the ancient-vault hunt chain (step 8).
+
+### Walk around step 5, round 2: storyline steps, co-op walks, rival crews that take loot, stolen blueprints (7 Dec 2026, Opus; for the user to agree and tune)
+Files: `src/js/16…l_wkstory.js`, `16…m_wkcoop.js`, `16…n_wkrival.js`, `16…o_wkbps.js`. Tests: `rumours.py`, `walkruins.py`,
+new `mp_wreck.py`. Untuned: `WKC`, `WKR`, `WKB`.
+- **Storyline** (CLAUDE.md's rule; added to the game's own acts, the design doc untouched): Act I hear a rumour on foot, take an
+  assignment face to face; Act II buy from a cartographer, walk a ruin and carry a find out; Act III board a wreck on foot; Act IV a
+  contact who trusts you (tier 2); Act V an official's or liaison's assignment paid face to face, buy from a roaming dealer. Act
+  II's Getting-ready cash 2,500 -> 3,300 (a chart). A finished act stays finished.
+- **Co-op walks**: the host's walk of a ruin or wreck is announced to pilots in the system; a guest within 1.5 km of the host's
+  ship presses the mining key and follows in (in a shared galaxy a guest never walks a site alone). Built on co-op boarding: the
+  host runs the fight; each guest their own body, shots, medkits. Each pilot their own bag: a guest's take (F at a cache) is done
+  by the host in their name, into their bag, up to what they carry; their own salvage record and data core. Leaving (the tube, a
+  lost link, or the host's walk ending) sends a guest's finds to their own base (down: back into the site); their armour wears and
+  supplies are spent. Traps fire under a guest's feet too. Not yet: guests can't see packs a rival drops after they joined.
+- **Rival crews that take loot**: the crew is a real independent pilot's (one in the system; else its take is held in the site,
+  `S.wkRiv`). Each rival races for the nearest cache still holding something that no other has claimed, cuts through a locked door
+  in 6 s, strips a cache in 5 s (everything, out of the site into the captain's hold) and goes on. Put one down: he drops his pack
+  (a cache of its own, `S.wkDrops`, counted under Ruins) with what he took, moved back out of the hold. Packs nobody takes go back
+  into the site when the walk ends; a rival still standing gets away with his take (in his captain's hold, to sell as any cargo).
+- **Stolen blueprints**: the only blueprint system is the builders' relic Patterns (bp_ builds a Pattern at your own Station), so a
+  stolen blueprint is a copy of one, lifted from a power's archive: `bps_<relic>`, one at a time from a black-market vendor (back-room
+  or roaming dealer) 40% of restocks, which and from whom by the galaxy seed, 3,800 cr to the dealer's patron. It builds the Pattern
+  as bp_ does; each build brings 15 heat with that power. **Flag for the user:** the copy is made from nothing (a blueprint has no
+  material, so the ledger is untouched, but no economy exception covers it); and there is no makers'-part blueprint system yet
+  ("legal blueprints at makers' offices" and maker heat need that design first).

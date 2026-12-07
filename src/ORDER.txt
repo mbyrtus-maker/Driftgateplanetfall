@@ -229,6 +229,10 @@ js/16zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzh_assign.js
 js/16zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzi_wrecks.js
 js/16zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzj_folkart.js
 js/16zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzk_ruinart.js
+js/16zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzl_wkstory.js
+js/16zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzm_wkcoop.js
+js/16zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzn_wkrival.js
+js/16zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzo_wkbps.js
 js/16zzzzzzzzzzzzzzzzzzzz_cockpit.js
 js/17_main.js
 end.html

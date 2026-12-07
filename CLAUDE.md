@@ -12,6 +12,7 @@
 - **Exception (the user, 28 Nov 2026): free starter miners.** A new Depot (a player's or a power's) and a Station you upgrade to start with 3 Light Miners made from nothing, and each new Brood Bloom Node grows 6 grazers the same way, to fast-track the galaxy ("We are breaking our economy time for this so we can fast track the galaxy a little"). The ore they mine is real rock as always.
 
 - **Exception (the user, 6 Dec 2026): on-foot gear at vendors.** Vendors on foot stock on-foot gear (weapons, upgrades, armour, utilities, drones) from nothing; the player pays cash for it ("Vendors stock it from nothing and you pay for it. We may tie it into the economy later."). The credits still move exactly (to the vendor's owner), so the ledger stays exact.
+- **Exception (the user, 7 Dec 2026): stolen blueprints.** Back-room and roaming black-market dealers sell stolen blueprint copies made from nothing (the user chose "Add an exception"). As with on-foot vendor gear, the credits still move exactly (to the dealer's owner), so the ledger stays exact.
 
 ## Settled findings (read before stating a cause)
 Causes and decisions the user has confirmed or corrected. They override anything older in `BEYOND_DESIGN.md`. **Before you state why something happened, look it up here or in the design notes; don't go from memory or an earlier summary.** When the user corrects a finding, add or fix it here in the same turn, and mark the old claim where it stands in `BEYOND_DESIGN.md` with a one-line *Superseded: …* note.
