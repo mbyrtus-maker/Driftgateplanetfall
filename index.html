@@ -33560,13 +33560,14 @@ function dkPost(H,rel,t){const P=H.Pl,L=P&&P.lay;if(!L||!L.deads)return;const cu
 // stairs (hatched, an arrow up or down) and lifts (a square, the car's dot on the deck it is at) that link the decks, doors
 // (a tick: amber locked, red sealed by the lockdown, blinking amber jammed open; nothing when open), and the alarm panels
 // of compartments you have been in (red when ringing, grey-blue when dead). K cycles small, large, off. Reads only.
-const DKM={mode:1,w:[0,250,430],key:'KeyK',pad:8,gap:6};
+const DKM={mode:1,w:[0,250,430],key:'KeyK',pad:8,gap:6,foot:112};
 function dkMap(H,c,SF){const P=H.Pl,L=P&&P.lay,B=H.bd;if(!L||!B||B.hide||!DKM.mode||!P.rooms)return;const t=W.t,decks=P.decks&&P.decks.length?P.decks:[0],seen=H._dkSeen||(H._dkSeen={});if(H.room)seen[H.room]=1;
   const yAt=o=>{if(o.y)return o.y;try{const R=P.rooms[bdRoomAt(H,o.x,o.z)];return R&&!L.rooms.find(r=>r.id===R.id&&(r.stair||r.lift))?R.y||0:(o.y||0)}catch(e){return 0}};const dOf=y=>{let b=0;decks.forEach((v,i)=>{if(Math.abs(v-y)<Math.abs(decks[b]-y))b=i});return b};let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const r of L.rooms){x0=Math.min(x0,r.x0);x1=Math.max(x1,r.x1);z0=Math.min(z0,r.z0);z1=Math.max(z1,r.z1)}
   // the long axis (z) across the panel, the bow of the route to the right
-  const Wp=DKM.w[DKM.mode],k=(Wp-DKM.pad*2)/(z1-z0),dh=(x1-x0)*k,n=decks.length,Hp=n*(dh+DKM.gap)+DKM.pad*2+14,px=VW-28-Wp,py=104,my=dOf(H.y),big=DKM.mode===2;
+  // as wide as the mode allows, but never taller than the space between the DECK n OF m line and the weapon readout
+  const n=decks.length,py=104,maxH=VH-DKM.foot-py,k=Math.min((DKM.w[DKM.mode]-DKM.pad*2)/(z1-z0),(maxH-DKM.pad*2-14-n*DKM.gap)/(n*(x1-x0))),Wp=Math.max(120,(z1-z0)*k+DKM.pad*2),dh=(x1-x0)*k,Hp=n*(dh+DKM.gap)+DKM.pad*2+14,px=VW-28-Wp,my=dOf(H.y),big=DKM.mode===2;
   const X=z=>px+DKM.pad+(z1-z)*k,Y=(x,d)=>py+14+DKM.pad+(n-1-d)*(dh+DKM.gap)+(x-x0)*k;
-  c.save();c.fillStyle='rgba(8,12,22,.72)';c.fillRect(px,py,Wp,Hp);c.strokeStyle='rgba(120,140,170,.45)';c.lineWidth=1;c.strokeRect(px+.5,py+.5,Wp-1,Hp-1);c.font=`600 10px ${SF}`;c.textAlign='left';c.fillStyle='rgba(207,214,228,.8)';c.fillText('DECK MAP',px+DKM.pad,py+12);c.textAlign='right';c.fillStyle='rgba(207,214,228,.45)';c.fillText('K',px+Wp-DKM.pad,py+12);
+  c.save();c.fillStyle='rgba(8,12,22,.9)';c.fillRect(px,py,Wp,Hp);c.strokeStyle='rgba(120,140,170,.45)';c.lineWidth=1;c.strokeRect(px+.5,py+.5,Wp-1,Hp-1);c.font=`600 10px ${SF}`;c.textAlign='left';c.fillStyle='rgba(207,214,228,.8)';c.fillText('DECK MAP',px+DKM.pad,py+12);c.textAlign='right';c.fillStyle='rgba(207,214,228,.45)';c.fillText('K',px+Wp-DKM.pad,py+12);
   for(let d=0;d<n;d++){const on=d===my,a=on?1:.45;c.globalAlpha=a;c.font=`700 9px ${SF}`;c.textAlign='left';c.fillStyle='#9fb4d6';if(n>1)c.fillText(String(d+1),px+2,Y(x0,d)+9);
     for(const r of L.rooms){const lo=r.stair?dOf(Math.min(r.stair.y0,r.stair.y1)):r.lift?dOf(Math.min(r.lift.y0,r.lift.y1)):dOf(r.y||0),hi=r.stair?dOf(Math.max(r.stair.y0,r.stair.y1)):r.lift?dOf(Math.max(r.lift.y0,r.lift.y1)):lo;if(d<lo||d>hi)continue;
       const rx=X(r.z1),ry=Y(r.x0,d),rw=(r.z1-r.z0)*k,rh=(r.x1-r.x0)*k,here=H.room===r.id,obj=P.obj&&P.obj.room===r.id;
