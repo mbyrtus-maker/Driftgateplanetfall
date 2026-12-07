@@ -42,7 +42,8 @@ async def main():
     # hold the guard still and blind for the weapon checks
     await ev("(()=>{window.__g=BRD.g.see;BRD.g.see=0;return 1})()")
     await ev("(()=>{const H=LR;H.x=0;H.z=-3;H.yaw=Math.PI;H.pitch=0;return 1})()");await shot('1_drill_room.png',1500)
-    r=json.loads(await ev("(()=>{const H=LR,B=H.bd,h0=B.heat;H.yaw=0;bdShoot(H);return JSON.stringify({d:B.heat-h0,shots:B.shots,fx:B.fx.length})})()"))
+    # (7 Dec 2026) count your own beams: your combat drone fires at the guard too, so B.fx may already hold its beam
+    r=json.loads(await ev("(()=>{const H=LR,B=H.bd,h0=B.heat,n0=B.fx.filter(q=>q.me).length;H.yaw=0;bdShoot(H);return JSON.stringify({d:B.heat-h0,shots:B.shots,fx:B.fx.filter(q=>q.me).length-n0})})()"))
     chk('a shot heats the carbine',abs(r['d']-7.5)<.01 and r['fx']==1,r)
     await until('LR.bd.heat<1');h=await ev("LR.bd.heat");chk('left alone it vents',h<1,h)
     r=json.loads(await ev("(()=>{const H=LR,B=H.bd;B.lastShot=-9;let n=0;while(B.lock<=0&&n<40){bdShoot(H);n++}return JSON.stringify({n,lock:B.lock,heat:B.heat})})()"))
