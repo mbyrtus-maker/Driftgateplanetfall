@@ -68,7 +68,7 @@ const BRD={
   // hacking: symbols, code length by tier, tries; the torch
   hack:{sym:4,len:[3,4,5],tries:[5,6,7]},torchT:9,torchR:2.8,downT:3,
   // the torch: you trace the marked line with it (hold fire). Metres a second, how far off the line still cuts, and each door's line: round the lock, or the whole frame for the bridge door and any door the alarm has sealed
-  torch:{spd:.55,tol:.3,lock:[[-.45,.75],[-.45,1.65],[.45,1.65],[.45,.75],[-.45,.75]],frame:[[-.95,.25],[-.95,2.35],[.95,2.35],[.95,.25]],heavy:{g2:1}},
+  torch:{spd:.55,tol:.3,lock:[[-.45,.75],[-.45,1.65],[.45,1.65],[.45,.75],[-.45,.75]],frame:[[-.95,.25],[-.95,2.35],[.95,2.35],[.95,.25]],heavy:{key:1}},   /* the frame line for these kinds of door (the layout's door kinds: bulk, lock, key) */
   // the alarm sends defenders from the garrison's other compartments to where you are (none are made: they are the garrison's
   // own, and only those with a way through to you can come): seconds to the first wave and between waves, defenders a wave, waves at most; a robot that has had you in sight this long raises the alarm itself
   reinf:{first:5,every:25,size:3,max:3,robotT:4},
@@ -302,6 +302,7 @@ function bdFoeTick(H,f,dt){const B=H.bd,rb=f.k==='robot',G0=rb?BRD.r:BRD.g,n=f.n
   if(t>(f.pickT||0)){f.pickT=t+.4;const prev=f.tg;f.tg=null;const C=[],e=bdEye(H),dx=e[0]-f.x,dz=e[2]-f.z,d=Math.hypot(dx,dz);let dy=Math.atan2(dx,dz)-f.yaw;while(dy>Math.PI)dy-=TAU;while(dy<-Math.PI)dy+=TAU;
     const dis=!rb&&!B.blown&&bdHas(B,'disguise');if(!B.down&&d<(dis?Math.min(G0.see,BRD.util.disguise.near):G0.see)&&(f.seen||B.alarm||Math.cos(dy)>G0.fov||d<G0.hear)&&bdLOS(H,up,e)){C.push({me:1,w:2});if(dis){B.blown=true;bdSay(B,'Your disguise is seen through')}}
     for(const a of B.allies||[])if(!a.dead&&Math.hypot(a.x-f.x,a.z-f.z)<G0.see&&bdLOS(H,up,[a.x,bdHead(a),a.z]))C.push({a,w:1});
+    for(const a of bdMates(B))if(!a.dead&&Math.hypot(a.x-f.x,a.z-f.z)<G0.see&&bdLOS(H,up,[a.x,bdHead(a),a.z]))C.push({a,w:2});
     // (6 Dec 2026) a guard keeps the one he is fighting while he can still see him, so his cover stays good against him
     {const keep=prev&&C.find(c=>prev.me?c.me:c.a===prev.a);if(keep)f.tg=keep;else if(C.length){let w=0;for(const c of C)w+=c.w;let r=Math.random()*w;for(const c of C){r-=c.w;if(r<=0){f.tg=c;break}}}}}
   const c=f.tg;let pose='idle';f.mvd=false;
@@ -310,7 +311,7 @@ function bdFoeTick(H,f,dt){const B=H.bd,rb=f.k==='robot',G0=rb?BRD.r:BRD.g,n=f.n
     // in pairs: of the guards awake in a room, every other one keeps your heads down (short rests, stays put) while the rest work round to other cover after each burst
     if(!rb&&t>(f.roleT||0)){f.roleT=t+2;const L=B.foes.filter(o=>o.room===f.room&&!o.dead&&o.k!=='robot'&&o.seen);f.sup=L.indexOf(f)%2===0&&L.length>1;f.flank=!f.sup&&L.length>1;
       // alone and outnumbered: fall back to the next compartment, if its door is open
-      if(L.length===1&&!f.fell){let n=B.down?0:(bdRoomAt(H,H.x,H.z)===f.room?1:0);for(const a of B.allies||[])if(!a.dead&&bdRoomAt(H,a.x,a.z)===f.room)n++;if(n>=G0.fallAt){const ord=['breach','mess','eng','bridge'],nx=ord[ord.indexOf(f.room)+1],R=nx&&H.Pl.rooms[nx];if(R&&bdPath(H,f.x,f.z,(R.x0+R.x1)/2,(R.z0+R.z1)/2)){f.fell=true;f.fall={room:nx,x:(R.x0+R.x1)/2,z:(R.z0+R.z1)/2};f.cv=null;f.crouch=0;f.path=null}}}}
+      if(L.length===1&&!f.fell){let n=B.down?0:(bdRoomAt(H,H.x,H.z)===f.room?1:0);for(const a of B.allies||[])if(!a.dead&&bdRoomAt(H,a.x,a.z)===f.room)n++;if(n>=G0.fallAt){const nx=bdFallTo(H,f.room),R=nx&&H.Pl.rooms[nx];if(R&&bdPath(H,f.x,f.z,(R.x0+R.x1)/2,(R.z0+R.z1)/2)){f.fell=true;f.fall={room:nx,x:(R.x0+R.x1)/2,z:(R.z0+R.z1)/2};f.cv=null;f.crouch=0;f.path=null}}}}
     if(f.fall){const F=f.fall;f.pose='walk';if(bdAllyGo(H,f,F.x,F.z,dt,G0.spd*1.6)||bdRoomAt(H,f.x,f.z)===F.room&&Math.hypot(f.x-F.x,f.z-F.z)<3){f.room=F.room;f.fall=null;f.cv=null;f.cvT=0;f.pose=null}f.h=G0.h;bdGait(f,n,dt,null);if(n&&n.fig)n.fig.act='walk';return}
     const can=t>f.alertT&&(rb||bdCoverStep(H,f,G0,f.room,p,dt,B.foes));pose=f.pose||'aim';const mz=[f.x,f.y+(rb?1.5:1.45),f.z];
     if(rb&&!f.fall){if(bdLOS(H,up,p)){f.noLos=t;f.path=null}else if(t-(f.noLos||0)>1.5){const R=H.Pl.rooms[f.room];if(R)bdGoTo(H,f,clamp(p[0],R.x0+1.2,R.x1-1.2),clamp(p[2],R.z0+1.5,R.z1-1.5),dt,G0.walk)}}
@@ -352,8 +353,8 @@ function bdDroneKey(H,c){const B=H.bd,D=B.drone;if(!D||B.down)return;if(D.offT){
     B.wall={x,z,nx:dx/d,nz:dz/d,hw:K.w/2,h:K.h,until:t+K.wallT};B.wallCd=t+K.wallT+K.cd;bdSnd('door',.4);bdSay(B,`${K.name}: wall up for ${Math.round(K.wallT)} s`);return}
   if(k==='hacker'&&H.gates){const rb=B.foes.find(f=>f.k==='robot'&&!f.dead&&!f.off&&!(f.turned>t)&&Math.hypot(f.x-bdAimPoint(H).x,f.z-bdAimPoint(H).z)<3.5&&Math.hypot(f.x-H.x,f.z-H.z)<K.reach);
     if(rb){D.chan={f:rb,until:t+K.chan};bdSnd('hackKey');bdSay(B,`${K.name}: into the robot's head (${K.chan} s)`);return}
-    const st=bdAimStation(H,K.reach,s=>s.sec&&!H.secDone||s.gate&&s.gate!=='g0'&&H.gates[s.gate]&&!H.gates[s.gate].open&&!H.gates[s.gate].sealed);
-    if(st){const what=st.sec?'sec':st.gate,M=H.mis||{tier:0},tier=Math.min(2,(M.tier||0)+(what==='g1'?0:1));if(!H.hack||H.hack.what!==what)bdHackStart(H,what,tier);else lrPanel('hack');bdSay(B,`${K.name}: hacking it from here`);return}}
+    const st=bdAimStation(H,K.reach,s=>s.sec&&!H.secDone||s.gate&&bdGK(H,s.gate)!=='bulk'&&H.gates[s.gate]&&!H.gates[s.gate].open&&!H.gates[s.gate].sealed);
+    if(st){const what=st.sec?'sec':st.gate,M=H.mis||{tier:0},tier=Math.min(2,(M.tier||0)+(what!=='sec'&&bdGK(H,what)==='lock'?0:1));if(!H.hack||H.hack.what!==what)bdHackStart(H,what,tier);else lrPanel('hack');bdSay(B,`${K.name}: hacking it from here`);return}}
   if(k==='saboteur'&&H.gates){const st=bdAimStation(H,K.reach,s=>s.gate&&H.gates[s.gate]&&!H.gates[s.gate].open);
     if(st){if(D.charges<=0){bdSay(B,`${K.name}: no charges left`);return}if(B.charge||D.plant){bdSay(B,`${K.name}: one charge at a time`);return}D.plant={id:st.gate,x:st.a[0],z:st.a[1],until:t+K.plant};bdSnd('droneWhir');bdSay(B,`${K.name}: planting a charge on the door`);return}}
   if(D.scout){D.scout=null;bdSnd('droneWhir');bdSay(B,'Drone: recalled')}else{const p=bdAimPoint(H);D.scout={x:p.x,z:p.z,until:t+(K.scoutT||BRD.drone.scoutT)};bdSnd('droneWhir');bdSay(B,'Drone: scouting where you aimed')}}
@@ -406,7 +407,7 @@ function bdTick(H){const B=H.bd;if(!B)return;const t=W.t,dt=clamp(t-B.t,0,.1);B.
   B.kick=Math.max(0,B.kick-dt*9);
   if(B.medT>0){B.medT-=dt;if(B.medT<=0){B.medT=0;B.hp=Math.min(BRD.hp,B.hp+BRD.medHeal)}}
   {const sm=B.shieldMax===undefined?BRD.shield:B.shieldMax;if(!B.down&&t-B.lastHurt>BRD.shieldWait&&B.shield<sm)B.shield=Math.min(sm,B.shield+BRD.shieldRegen*dt)}
-  B.units=B.foes.concat(B.allies||[],[{x:H.x,z:H.z}]);if(H.mis&&t>(B.wakeT||0)){B.wakeT=t+.5;try{bdWake(H)}catch(e){}}for(const f of B.foes)if(!f.zz)bdFoeTick(H,f,dt);bdNadeTick(H);if(B.allies)bdAllyTick(H,dt);bdDroneTick(H,dt);bdTurretTick(H);
+  B.units=B.foes.concat(B.allies||[],[{x:H.x,z:H.z}]);if(H.mirror){try{bdcMirrorTick(H,dt)}catch(e){lrErr(e)}}else{if(H.mis&&t>(B.wakeT||0)){B.wakeT=t+.5;try{bdWake(H)}catch(e){}}for(const f of B.foes)if(!f.zz)bdFoeTick(H,f,dt);bdNadeTick(H);if(B.allies)bdAllyTick(H,dt);bdDroneTick(H,dt);bdTurretTick(H)}
   B.fx=B.fx.filter(q=>t-q.t<BRD.beamT);
   if(H.site.def.bdTick)H.site.def.bdTick(H,dt)}
 // U: the card cloner (beside the officer while he has not noticed you), else the turret, set down where you aim
@@ -418,7 +419,7 @@ function bdTurretTick(H){const B=H.bd,T=B.turret,K=BRD.util.turret,t=W.t;if(!T)r
   if(!tg)return;T.yaw=Math.atan2(tg.x-T.x,tg.z-T.z);if(t<T.next)return;T.next=t+1/K.rof;const hit=Math.random()<K.acc;B.fx.push({w:.02,src:T,sh:.9,a:[T.x,.9,T.z],b:[tg.x+(hit?0:(Math.random()-.5)),tg.y+1.1,tg.z+(hit?0:(Math.random()-.5))],t,c:[.5,.9,1]});bdSnd('allyFire',bdVol(T.x,T.z));if(hit)bdHurtFoe(H,tg,K.dmg)}
 function bdTurretMesh(){const key='bd_turret';if(MESH[key])return MESH[key];const g=new GB(),D=[.1,.11,.13],M=[.5,.53,.58],C=[.3,.9,1];for(let i=0;i<3;i++){const a=i/3*TAU;g.set(Math.cos(a)*.22,.2,Math.sin(a)*.22,qMul(cvRy(-a),qAxis(0,0,1,.55,q0()),q0())).box(.05,.5,.05,D)}
   g.set(0,.48,0).cyl(.07,.1,.2,8,D);g.set(0,.72,0).box(.26,.2,.3,M);g.set(0,.72,.3,cvRx(Math.PI/2)).cyl(.03,.03,.34,8,D);g.set(0,.72,.47,cvRx(Math.PI/2)).cyl(.04,.04,.03,8,C,.8);g.set(0,.84,-.05).box(.1,.04,.12,D);g.set(.135,.74,.05).box(.01,.06,.12,C,.8);g.set(-.135,.74,.05).box(.01,.06,.12,C,.8);g.T=null;return MESH[key]=g.upload()}
-function bdTorch(H){const B=H.bd,s=lrNear();if(B.down||!H.gates)return;if(B.charges>0&&!B.charge&&s&&s.gate&&!H.gates[s.gate].open){B.charges--;B.charge={id:s.gate,t:W.t+BRD.util.breach.fuse,x:s.a[0],z:s.a[1]};bdSnd('nade');bdSay(B,'Breaching charge set: stand clear');return}if(B.cut){B.cut=null;bdSay(B,'Torch off');return}if(!s||!s.gate||H.gates[s.gate].open){bdSay(B,'The torch cuts doors: stand at a door lock');return}const D=H.Pl.doors.find(d=>d.gate===s.gate),g=H.gates[s.gate],K=BRD.torch,P=(g.sealed||K.heavy[s.gate]?K.frame:K.lock),L=[0];for(let i=1;i<P.length;i++)L.push(L[i-1]+Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]));
+function bdTorch(H){const B=H.bd,s=lrNear();if(B.down||!H.gates)return;if(B.charges>0&&!B.charge&&s&&s.gate&&!H.gates[s.gate].open){B.charges--;B.charge={id:s.gate,t:W.t+BRD.util.breach.fuse,x:s.a[0],z:s.a[1]};bdSnd('nade');bdSay(B,'Breaching charge set: stand clear');return}if(B.cut){B.cut=null;bdSay(B,'Torch off');return}if(!s||!s.gate||H.gates[s.gate].open){bdSay(B,'The torch cuts doors: stand at a door lock');return}const D=H.Pl.doors.find(d=>d.gate===s.gate),g=H.gates[s.gate],K=BRD.torch,P=(g.sealed||K.heavy[bdGK(H,s.gate)]?K.frame:K.lock),L=[0];for(let i=1;i<P.length;i++)L.push(L[i-1]+Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]));
   B.cut={id:s.gate,t:0,d:0,P,L,len:L[L.length-1],D,x:s.a[0],z:s.a[1],ns:D.ax==='n'||D.ax==='s',sd:(D.ax==='n'||D.ax==='s')?Math.sign(H.z-D.z)||1:Math.sign(H.x-D.x)||1};bdSay(B,'Torch lit: hold fire and trace the marked line (T puts it out)')}
 // a point of the cut line, d metres along it, as [u across the door, v up it]; and where your aim meets the door
 function bdCutAt(c,d){d=clamp(d,0,c.len);let i=1;while(i<c.L.length-1&&c.L[i]<d)i++;const k=(d-c.L[i-1])/Math.max(1e-6,c.L[i]-c.L[i-1]);return[c.P[i-1][0]+(c.P[i][0]-c.P[i-1][0])*k,c.P[i-1][1]+(c.P[i][1]-c.P[i-1][1])*k]}
@@ -661,6 +662,7 @@ function bdBlast0(H,x,z,R,dmg){const B=H.bd,K=BRD.blast,t=W.t,at=d=>dmg*(1-(1-K.
     push=(u,d)=>{const dir=Math.atan2(u.x-x,u.z-z);if(d<K.knockR)bdReact(H,u,'knockdown',dir,K.imp*(1-.5*d/K.knockR));else bdReact(H,u,'stagger',dir,K.imp*.25*(1-d/K.stagR))};
   for(const f of B.foes){if(f.dead)continue;const d=Math.hypot(f.x-x,f.z-z);if(d>=Math.max(R,K.stagR)||!bdLOS(H,o,[f.x,f.y+1,f.z]))continue;if(d<R)bdHurtFoe(H,f,at(d));if(!f.dead&&f.k!=='robot'&&d<K.stagR)push(f,d)}
   for(const a of B.allies||[]){if(a.dead)continue;const d=Math.hypot(a.x-x,a.z-z);if(d>=Math.max(R,K.stagR)||!bdLOS(H,o,[a.x,1,a.z]))continue;if(d<R)bdHurtAlly(H,a,at(d));if(!a.dead&&d<K.stagR)push(a,d)}
+  for(const a of bdMates(B)){if(a.dead)continue;const d=Math.hypot(a.x-x,a.z-z);if(d<R&&bdLOS(H,o,[a.x,1,a.z]))bdHurtAlly(H,a,at(d))}
   {const d=Math.hypot(H.x-x,H.z-z);if(d<Math.max(R,K.stagR)&&bdLOS(H,o,bdEye(H))){if(d<R)bdHurtMe(H,at(d));const k=1-d/K.stagR;if(k>0){B.shoveT=t;B.shoveK=k;B.shoveDir=Math.atan2(H.x-x,H.z-z);H.pitch=clamp(H.pitch+.06*k,-1.45,1.45)}
     if(d<K.knockR){const dir=Math.atan2(H.x-x,H.z-z),v=K.imp*(1-.5*d/K.knockR);B.kvx=Math.sin(dir)*v;B.kvz=Math.cos(dir)*v;B.stumT=t+K.stumble}}}}
 function bdNadeTick(H){const B=H.bd,t=W.t,K=BRD.breach;
@@ -674,7 +676,7 @@ function bdNadeTick(H){const B=H.bd,t=W.t,K=BRD.breach;
     else if(N.k==='emp'){bdSnd('emp',bdVol(N.x,N.z));if(Math.hypot(H.x-N.x,H.z-N.z)<BRD.gren.empR&&B.shield>0){B.shield=0;B.lastHurt=t;bdSay(B,'The EMP has emptied your shield')}{const D=B.drone;if(D&&!D.offT&&Math.hypot(D.x-N.x,D.z-N.z)<BRD.gren.empR){D.offT=t+BRD.gren.empT;D.spk=t;D.hp=0;D.scout=null;bdSay(B,'Your drone was caught in the EMP: offline for '+BRD.gren.empT+' s')}}for(const f of B.foes)if(!f.dead&&f.k==='robot'&&!f.off&&Math.hypot(f.x-N.x,f.z-N.z)<BRD.gren.empR){f.off=true;f.empT=t+BRD.gren.empT;f.spk=t;f.tg=null;bdSnd('robotOff',bdVol(f.x,f.z));bdSay(B,'EMP: the security robot is down for '+BRD.gren.empT+' s')}}
     else{bdSnd('frag',bdVol(N.x,N.z));bdBlast(H,N.x,N.z,K.fragR,K.fragDmg)}}
   // gas hangs where it burst: everyone in it who breathes is hurt twice a second and left coughing
-  for(const C of B.clouds){if(t<C.next)continue;C.next=t+.5;const R=BRD.gren.gasR,d=BRD.gren.gasDps*.5;for(const f of B.foes)if(!f.dead&&f.k!=='robot'&&Math.hypot(f.x-C.x,f.z-C.z)<R){bdHurtFoe(H,f,d);f.stunT=Math.max(f.stunT||0,t+.9);f.cv=null}for(const a of B.allies||[])if(!a.dead&&Math.hypot(a.x-C.x,a.z-C.z)<R)bdHurtAlly(H,a,d);if(Math.hypot(H.x-C.x,H.z-C.z)<R)bdHurtMe(H,d)}
+  for(const C of B.clouds){if(t<C.next)continue;C.next=t+.5;const R=BRD.gren.gasR,d=BRD.gren.gasDps*.5;for(const f of B.foes)if(!f.dead&&f.k!=='robot'&&Math.hypot(f.x-C.x,f.z-C.z)<R){bdHurtFoe(H,f,d);f.stunT=Math.max(f.stunT||0,t+.9);f.cv=null}for(const a of(B.allies||[]).concat(bdMates(B)))if(!a.dead&&Math.hypot(a.x-C.x,a.z-C.z)<R)bdHurtAlly(H,a,d);if(Math.hypot(H.x-C.x,H.z-C.z)<R)bdHurtMe(H,d)}
   B.clouds=B.clouds.filter(C=>t<C.until);
   // a robot knocked out by an EMP comes back
   for(const f of B.foes)if(f.empT&&t>f.empT&&f.off&&!f.dead&&!H.secDone){f.off=false;f.empT=0;f.seen=true;f.alertT=t+1}
@@ -716,34 +718,44 @@ function bdAllyTick(H,dt){const B=H.bd,t=W.t,A0=BRD.ally,tr=B.trail;if(!tr.lengt
 function bdRobotMesh(){const key='bd_robot';if(MESH[key])return MESH[key];const g=new GB(),B=[.3,.32,.36],D=[.12,.12,.14],R=[1,.2,.15];for(const s of[-1,1]){g.set(s*.34,.75,-.12,cvRx(.35)).box(.2,.8,.24,D);g.set(s*.34,.3,.08,cvRx(-.4)).box(.18,.7,.2,B);g.set(s*.34,.05,.16).box(.3,.1,.5,D);g.set(s*.62,1.45,.25).box(.2,.24,.9,D);g.set(s*.62,1.45,.75).box(.08,.08,.2,R,.6);g.set(s*.5,1.5,-.05).box(.16,.36,.4,B)}
   g.set(0,1.4,0).box(.8,.8,.6,B);g.set(0,1.05,0).box(.5,.3,.4,D);g.set(0,1.95,.05).box(.5,.3,.46,D);g.set(0,1.97,.29).box(.42,.1,.02,R,1);g.set(0,1.45,.31).box(.3,.3,.02,[.95,.72,.1],.4);g.set(.2,2.2,-.1).box(.03,.3,.03,D);g.T=null;return MESH[key]=g.upload()}
 function bdCrate(P,x,z,w,d,h){bdCover(P,x,z,w/2,d/2,h);(P.cv=P.cv||[]).push([x,z,w,d,h])}
-function bdShipPlan(H){const M=H.mis,S0=iwStyle(M.owner,0,'me'),P=iwPlan(S0,prHash('bd'+M.name)%997),nm=M.name;P.names={breach:'Boarding breach',mess:'Crew mess',eng:'Engineering',bridge:'Bridge'};
-  P.room('breach','Boarding breach',-5,5,-12,0,0,3.6,{cell:2});P.room('mess','Crew mess',-7,7,-28.4,-12.4,0,3.6,{cell:2});P.room('eng','Engineering',-8,8,-46.8,-28.8,0,4.2,{cell:2});P.room('bridge','Bridge',-6,6,-59.2,-47.2,0,3.8,{cell:2});
-  P.door('breach','mess',0,2.4,{gate:'g0',la:'Crew mess',lb:'Breach'});P.door('mess','eng',3,2.4,{gate:'g1',la:'Engineering',lb:'Crew mess'});P.door('eng','bridge',-3,2.4,{gate:'g2',la:'Bridge',lb:'Engineering'});
-  for(const[id,u]of[['mess','tavern'],['eng','shop'],['bridge','cc'],['breach','store']])P.rooms[id].use=u;
+// ---- STEP 4 (6 Dec 2026): every boarding is built from a LAYOUT (bdLayout, 16…db_bdlayout.js): its compartments in route order,
+// the doors between them (each with its kind: 'bulk' opens when the compartment before it is clear, 'lock' is hacked, 'key'
+// wants the officer's key or a harder hack; none is an open doorway), cover, posts, the robots, the security console, the
+// objective (the helm, or a station's command console), the officer's compartment, the boarding tube and where you start.
+// Nothing below names a compartment or a door: the escort's breach, crew mess, engineering and bridge are one layout of many.
+function bdGK(H,id){const D=H&&H.Pl&&H.Pl.gk;return D&&D[id]||(id==='g0'?'bulk':id==='g2'?'key':'lock')}
+// where a guard left alone falls back to: the next compartment along the main route (from a side room: the one after its parent)
+function bdFallTo(H,room){const Pl=H.Pl,m=Pl.main||Pl.ord||[],R=Pl.rooms[room],i=m.indexOf(R&&R.par||room);return i>=0?m[i+1]:undefined}
+// the door into a compartment (each has one: the layouts are trees from the breach)
+function bdDoorIn(Pl,room){return(Pl.doors||[]).find(d=>d.B&&d.B.id===room&&d.A&&d.A.id!==room)||null}
+function bdShipPlan(H){const M=H.mis,L=M.lay||(M.lay=bdLayout(M)),S0=iwStyle(M.owner,0,'me'),P=iwPlan(S0,prHash('bd'+M.name)%997);P.lay=L;P.names={};P.gk={};P.ord=L.rooms.map(r=>r.id);P.main=L.rooms.filter(r=>!r.par).map(r=>r.id);P.keyRoom=L.keyRoom;P.obj=L.obj;P.gw={};
+  for(const r of L.rooms){P.names[r.id]=r.name;P.room(r.id,r.name,r.x0,r.x1,r.z0,r.z1,0,r.h,{cell:2});P.gw[r.id]=r.gw;if(r.par)P.rooms[r.id].par=r.par}
+  for(const d of L.doors){P.door(d.a,d.b,d.c,d.w||2.4,{gate:d.gate,la:d.la,lb:d.lb});const D=P.doors[P.doors.length-1];D.L=d;if(d.clearMsg)D.clearMsg=d.clearMsg;if(d.gate)P.gk[d.gate]=d.kind}
+  for(const r of L.rooms)if(r.use)P.rooms[r.id].use=r.use;
   // cover
-  bdCrate(P,-2.6,-5,1.6,1,1.1);bdCrate(P,2.8,-8,1.2,1.2,2.2);
-  bdCrate(P,-3.5,-17,3,1,1.05);bdCrate(P,3.5,-21,3,1,1.05);bdCrate(P,-5.5,-24.5,1.2,1.2,2.2);bdCrate(P,1,-15.2,1.2,1.2,1.1);
-  bdCrate(P,-4,-33,1.4,2.4,1.1);bdCrate(P,5.5,-32.4,1.6,1.2,2.4);bdCrate(P,0,-38,3.4,1.2,1.1);bdCrate(P,-6,-41,1.4,1.4,2.4);bdCrate(P,5,-42,2.6,1,1.1);
-  bdCrate(P,-2.2,-51,2.6,.9,1.1);bdCrate(P,3,-52.5,2.2,.9,1.1);
+  for(const c of L.crates)bdCrate(P,c[0],c[1],c[2],c[3],c[4]);
+  // the hangar's craft: their hulls stand in as cover (a crate if the model is not there)
+  for(const c of L.craft||[]){const h=bdCraftHull(M.owner,c.cls);if(!h){bdCrate(P,c.x,c.z,3,5,1.3);continue}const sp={x:c.x,z:c.z};P.hulls.push({sp,h});bdCover(P,c.x,c.z,clamp(h.lw||h.hw*.6,.9,2.6),clamp(h.ll||h.hl*.6,1.4,4.6),1.3)}
   // the garrison
   // the garrison is placed when the boarding starts (bdGarrison: all of it, by BRD.gar); these are extra posts it can use
-  P.foes=[{room:'eng',x:1,z:-43.5,yaw:0,k:'robot'}];P.posts={breach:[[3,-9.5],[-3,-10.5],[0,-6]],mess:[[-4.5,-19],[4,-23.5],[-2,-26.5],[5.5,-17]],eng:[[-5,-36],[6,-44],[-2,-40.5]],bridge:[[-3,-54],[3.5,-55.5],[0,-57.5],[-4.5,-57]]};
-  // stations: the way back, the three doors, the security console, the helm
-  P.stn('retreat',0,-1.5,0,0,0,'Boarding tube',M.ex?'end the exercise':'fall back to your ship',{retreat:1,ly:2.6});
-  P.stn('g0',1.9,-10.9,0,1.9,-12,'Bulkhead','opens when this compartment is clear · T: torch, then trace the line',{gate:'g0',ly:2.3});
-  P.stn('g1',4.9,-27.3,0,4.9,-28.4,'Door lock','F: hack it · T: cut it',{gate:'g1',ly:2.3});
-  P.stn('g2',-1.1,-45.7,0,-1.1,-46.8,'Bridge door','F: the officer\'s key, or hack it · T: cut it',{gate:'g2',ly:2.3});
-  P.prop('console',-7.2,-30.6,0,Math.PI/2,{c:[.9,.3,.3]});P.stn('sec',-6,-30.6,0,-7.2,-30.6,'Security console','hack it: shut the robot down',{sec:1,ly:2.3});
-  P.prop('console',0,-58.4,0,0,{});P.stn('helm',0,-57.2,0,0,-58.4,'Helm','take the ship',{helm:1,ly:2.3});
-  for(const x of[-4,4])P.prop('console',x,-58.5,0,0,{c:[.4,.7,1]});P.prop('bigscreen',0,-59.08,0,0,{w:8,h:1.6,y0:2.7});
-  P.prop('longtable',-3.5,-21.5,0,Math.PI/2,{len:4});P.prop('machine',7,-37,0,-Math.PI/2,{t:1});P.prop('machine',-7,-37.5,0,Math.PI/2,{t:2});
-  P.extra=(g,gl,glow,fires,K)=>{const{bx,v}=K,C2=[[.42,.33,.2],[.24,.33,.3],[.36,.36,.38],[.2,.27,.4]];P.cv.forEach(([x,z,w,d,h],i)=>{if(typeof IW_ART==='object'&&IW_ART.on&&IW_ART.crate){IW_ART.crate({f:(a,b,c)=>g.set(a,b,c)},x,0,z,w,h,d,v(i%3?S0.metal:C2[i%4],.08),i);g.T=null;if(h<1.5)bx(x,h+.045,z,w*.5,.012,d*.5,[.95,.72,.1],.3);return}bx(x,h/2,z,w,h,d,v(i%3?S0.metal:C2[i%4],.08));bx(x,h-.03,z,w+.06,.06,d+.06,[.1,.1,.12]);bx(x,.05,z,w+.06,.08,d+.06,[.1,.1,.12]);if(h<1.5)bx(x,h+.02,z,w*.6,.02,d*.6,[.95,.72,.1],.3)});
-    // the breach: a cut ring in the hull with your boarding tube beyond it
-    g.set(0,1.5,-.08,cvRx(Math.PI/2)).torus(1.5,.14,14,5,[1,.5,.15],1);g.set(0,1.5,-.03,cvRx(Math.PI/2)).cyl(1.42,1.42,.04,14,[.02,.02,.03]);g.T=null;glow.push([0,1.6,-1.2,[1,.5,.2],.9,5]);for(let i=0;i<7;i++)bx(-1.4+i*.5+Math.sin(i*5)*.2,.05,-.5-((i*7)%4)*.2,.3,.08,.24,v(S0.metal,.2))};
-  P.spawn=[0,-2.6,Math.PI,0];return P}
+  P.foes=(L.robots||[]).map(r=>({room:r.room,x:r.x,z:r.z,yaw:r.yaw||0,k:'robot',face:r.face}));P.posts=L.posts||{};
+  // stations: the way back, the doors, the security console, the objective
+  P.stn('retreat',L.retreat[0],L.retreat[1],0,L.retreat[2],L.retreat[3],L.retreat[4]||'Boarding tube',M.ex?'end the exercise':'fall back to your ship',{retreat:1,ly:2.6});
+  for(const d of L.doors)if(d.gate){const s=d.stn,k=d.kind;P.stn(d.gate,s[0],s[1],0,s[2],s[3],d.sname||(k==='bulk'?'Bulkhead':k==='key'?'Officer\'s door':'Door lock'),d.ssub||(k==='bulk'?'opens when this compartment is clear · T: torch, then trace the line':k==='key'?'F: the officer\'s key, or hack it · T: cut it':'F: hack it · T: cut it'),{gate:d.gate,ly:2.3})}
+  if(L.sec){const q=L.sec;P.prop('console',q.p[0],q.p[1],0,q.p[2],{c:[.9,.3,.3]});P.stn('sec',q.x,q.z,0,q.p[0],q.p[1],'Security console',(L.robots||[]).length>1?'hack it: shut the robots down':'hack it: shut the robot down',{sec:1,ly:2.3})}
+  {const q=L.obj;P.prop('console',q.p[0],q.p[1],0,q.p[2],q.pa||{});P.stn('helm',q.x,q.z,0,q.p[0],q.p[1],q.name||'Helm',q.sub||'take the ship',{helm:1,ly:2.3})}
+  for(const q of L.props||[])P.prop(q[0],q[1],q[2],q[3]||0,q[4]||0,q[5]||{});
+  P.extra=(g,gl,glow,fires,K)=>{const{bx,v}=K,C2=[[.42,.33,.2],[.24,.33,.3],[.36,.36,.38],[.2,.27,.4]];(P.cv||[]).forEach(([x,z,w,d,h],i)=>{if(typeof IW_ART==='object'&&IW_ART.on&&IW_ART.crate){IW_ART.crate({f:(a,b,c)=>g.set(a,b,c)},x,0,z,w,h,d,v(i%3?S0.metal:C2[i%4],.08),i);g.T=null;if(h<1.5)bx(x,h+.045,z,w*.5,.012,d*.5,[.95,.72,.1],.3);return}bx(x,h/2,z,w,h,d,v(i%3?S0.metal:C2[i%4],.08));bx(x,h-.03,z,w+.06,.06,d+.06,[.1,.1,.12]);bx(x,.05,z,w+.06,.08,d+.06,[.1,.1,.12]);if(h<1.5)bx(x,h+.02,z,w*.6,.02,d*.6,[.95,.72,.1],.3)});
+    // the breach: a cut ring in the hull with your boarding tube beyond it (a station's boarding is a docking collar: the same ring for now)
+    const r=L.ring||[0,0];g.set(r[0],1.5,r[1]-.08,cvRx(Math.PI/2)).torus(1.5,.14,14,5,[1,.5,.15],1);g.set(r[0],1.5,r[1]-.03,cvRx(Math.PI/2)).cyl(1.42,1.42,.04,14,[.02,.02,.03]);g.T=null;glow.push([r[0],1.6,r[1]-1.2,[1,.5,.2],.9,5]);for(let i=0;i<7;i++)bx(r[0]-1.4+i*.5+Math.sin(i*5)*.2,.05,r[1]-.5-((i*7)%4)*.2,.3,.08,.24,v(S0.metal,.2));
+    // the layout's own dressing (none for the escort)
+    if(L.dress)try{L.dress(g,K,S0)}catch(e){lrErr(e)}};
+  P.spawn=L.spawn.slice();return P}
+// a craft on a hangar deck, in the owner's own design where the model pack has it
+function bdCraftHull(owner,cls,len){len=len||9;let fac=owner;try{fac=meshFac({side:owner,fac:owner,cls,tiers:{},tune:{}})}catch(e){}try{const h0=lrHull(fac,cls,1);if(h0&&h0.hl>0)return lrHull(fac,cls,len/2/h0.hl)}catch(e){}return null}
 // a wave of reinforcements: from the nearest compartment you can reach and have not cleared (its far end, where the crew
 // hatch is); they come for you. They are the garrison's own: nothing is added to it, and each one put down takes its share off.
-function bdWave(H){const B=H.bd,K=BRD.reinf,ord=['breach','mess','eng','bridge'],me=bdRoomAt(H,H.x,H.z)||H.room,M=H.Pl.rooms[me];B.waves=(B.waves||0)+1;B.waveT=W.t+K.every;if(!M)return;
+function bdWave(H){const B=H.bd,K=BRD.reinf,ord=H.Pl.ord,me=bdRoomAt(H,H.x,H.z)||H.room,M=H.Pl.rooms[me];B.waves=(B.waves||0)+1;B.waveT=W.t+K.every;if(!M)return;
   // the nearest compartments first; only those with a way through to you
   const mi=ord.indexOf(me),pool=B.foes.filter(f=>!f.dead&&!f.off&&f.k!=='robot'&&!f.fall&&f.room!==me&&!f.key).sort((a,b)=>Math.abs(ord.indexOf(a.room)-mi)-Math.abs(ord.indexOf(b.room)-mi)||Math.hypot(a.x-H.x,a.z-H.z)-Math.hypot(b.x-H.x,b.z-H.z));let sent=0,from='';
   for(const f of pool){if(sent>=K.size)break;if(!bdPath(H,f.x,f.z,H.x,H.z))continue;f.seen=true;f.alertT=W.t+.6;f.burst=BRD.g.burst;f.thr=bdEye(H);f.zz=false;f.post=null;f.cv=null;f.crouch=0;
@@ -754,23 +766,34 @@ function bdAlarm(H){const B=H.bd;if(B.alarm)return;B.alarm=true;B.blown=true;B.w
 function bdHackStart(H,what,tier){const K=BRD.hack,n=K.len[tier],code=[];for(let i=0;i<n;i++)code.push(1+Math.floor(Math.random()*K.sym));const hd=H.bd&&H.bd.drone&&H.bd.drone.k==='hacker'&&!H.bd.drone.offT;H.hack={what,tier,code,tries:K.tries[tier]+(bdHas(H.bd,'hackkit')?BRD.util.hackkit.tries:0)+(hd?1:0),guess:[],log:[],first:hd?code[0]:0};lrPanel('hack')}
 function bdHackKey(H,d){const Q=H.hack;if(!Q||d<1||d>BRD.hack.sym)return;bdSnd('hackKey');Q.guess.push(d);if(Q.guess.length<Q.code.length){lrPanelDraw();return}
   const g=Q.guess,c=Q.code;let ex=0,inx=0;const cu=[],gu=[];for(let i=0;i<c.length;i++){if(g[i]===c[i])ex++;else{cu.push(c[i]);gu.push(g[i])}}for(const x of gu){const j=cu.indexOf(x);if(j>=0){inx++;cu.splice(j,1)}}Q.log.push({g:g.slice(),ex,inx});Q.guess=[];Q.tries--;
-  if(ex===c.length){const w=Q.what;H.hack=null;lrPanel(null);bdSnd('hackOk');if(w==='sec'){const r=H.bd.foes.find(f=>f.k==='robot'&&!f.dead);if(r){r.off=true;bdSnd('robotOff',bdVol(r.x,r.z));bdSay(H.bd,'The security robot is shut down')}if(H.bd.alarm){H.bd.alarm=false;H.bd.alarmOff=true;bdSay(H.bd,'Security console: robot shut down, alarm silenced (sealed doors stay sealed)')}H.secDone=true}else bdGateOpen(H,w,'Lock open');return}
+  if(ex===c.length){const w=Q.what;H.hack=null;lrPanel(null);bdSnd('hackOk');if(w==='sec'){const rs=H.bd.foes.filter(f=>f.k==='robot'&&!f.dead);for(const r of rs){r.off=true;r.empT=0;bdSnd('robotOff',bdVol(r.x,r.z))}if(rs.length)bdSay(H.bd,rs.length>1?'The security robots are shut down':'The security robot is shut down');if(H.bd.alarm){H.bd.alarm=false;H.bd.alarmOff=true;bdSay(H.bd,'Security console: robot shut down, alarm silenced (sealed doors stay sealed)')}H.secDone=true}else bdGateOpen(H,w,'Lock open');return}
   if(Q.tries<=0){H.hack=null;lrPanel(null);bdSnd('hackBad');bdAlarm(H);return}bdSnd('hackBad',.5);lrPanelDraw()}
 function bdHackHtml(H){const Q=H.hack;if(!Q)return'';const SY=['','▲','■','●','◆'],CO=['','#7fe9ff','#ffd27a','#ff8f6b','#9fe89f'],sym=d=>`<span style="color:${CO[d]};font-size:22px;margin:0 3px">${SY[d]}</span>`;
   let h=`<div class="c-title" style="font-size:19px">${Q.what==='sec'?'Security console':'Door lock'} · tier ${Q.tier+1}</div><div class="c-sub" style="margin:4px 0 10px">Find the ${Q.code.length}-symbol code. After each try: <b>✓</b> right symbol in the right place, <b>~</b> right symbol in the wrong place. Run out of tries and the alarm goes.</div>`;
   h+=`${Q.first?`<div class="note" style="margin:0 0 8px">${esc(BRD.drones.hacker.name)} reads the first symbol: ${sym(Q.first)}</div>`:''}<div style="text-align:left;min-height:60px">${Q.log.map(l=>`<div>${l.g.map(sym).join('')} <span class="note" style="margin:0 0 0 10px">✓ ${l.ex} · ~ ${l.inx}</span></div>`).join('')}<div>${Q.guess.map(sym).join('')}${'<span style="opacity:.3;font-size:22px;margin:0 3px">_</span>'.repeat(Q.code.length-Q.guess.length)}</div></div>`;
   h+=`<div class="act" style="justify-content:center;gap:8px;margin-top:10px">${[1,2,3,4].slice(0,BRD.hack.sym).map(d=>`<button class="btn pri" type="button" data-lr="hk" data-arg="${d}">${sym(d)} <kbd>${d}</kbd></button>`).join('')}</div><div class="note" style="margin:10px 0 0">Tries left: <b>${Q.tries}</b> · the fight goes on round you · <kbd>Esc</kbd> steps back (the lock keeps what you learned)</div>`;return h}
 function bdShipUse(H,s){const B=H.bd,M=H.mis;if(s.retreat){bdEnd(H,'retreat');return true}
-  if(s.gate){const g=H.gates[s.gate];if(g.open){bdSay(B,'It is open');return true}
+  if(s.gate){const g=H.gates[s.gate],k=bdGK(H,s.gate);if(g.open){bdSay(B,'It is open');return true}
     if(g.sealed){bdSnd('doorNo');bdSay(B,'Sealed by the alarm: T cuts it with the torch');return true}
-    if(s.gate==='g0'&&bdHas(B,'keyring')){bdGateOpen(H,'g0','Your key ring opens the bulkhead');return true}
-    if(s.gate==='g0'){bdSnd('doorNo');bdSay(B,'The bulkhead opens when this compartment is clear · T cuts it with the torch');return true}
-    if(s.gate==='g2'&&B.key){bdGateOpen(H,'g2','The key opens the bridge door');return true}
-    // a lock: the hacking puzzle (the bridge door's is a tier harder, and the officer's key spares you it)
-    if(s.gate==='g2'&&(!H.hack||H.hack.what!=='g2'))bdSay(B,'No key: hacking the lock (the officer in engineering carries the key)');
-    if(!H.hack||H.hack.what!==s.gate)bdHackStart(H,s.gate,Math.min(2,M.tier+(s.gate==='g2'?1:0)));else lrPanel('hack');return true}
-  if(s.sec){if(H.secDone){bdSay(B,'The robot is already shut down');return true}if(!H.hack||H.hack.what!=='sec')bdHackStart(H,'sec',Math.min(2,M.tier+1));else lrPanel('hack');return true}
-  if(s.helm){if(B.foes.some(f=>f.room==='bridge'&&!f.dead&&!f.off)){bdSay(B,'Clear the bridge first');return true}if(M.real){lrPanel('prize');return true}bdEnd(H,'win');return true}return false}
+    if(k==='bulk'&&bdHas(B,'keyring')){bdGateOpen(H,s.gate,'Your key ring opens the bulkhead');return true}
+    if(k==='bulk'){bdSnd('doorNo');bdSay(B,'The bulkhead opens when this compartment is clear · T cuts it with the torch');return true}
+    const D=H.Pl.doors.find(d=>d.gate===s.gate),dn=(D&&D.la||'the door').toLowerCase();
+    if(k==='key'&&B.key){bdGateOpen(H,s.gate,'The key opens the '+dn+' door');return true}
+    // a lock: the hacking puzzle (a key door's is a tier harder, and the officer's key spares you it)
+    if(k==='key'&&(!H.hack||H.hack.what!==s.gate))bdSay(B,'No key: hacking the lock (the officer in '+((H.Pl.names[H.Pl.keyRoom]||'').toLowerCase())+' carries the key)');
+    if(!H.hack||H.hack.what!==s.gate)bdHackStart(H,s.gate,Math.min(2,M.tier+(k==='key'?1:0)));else lrPanel('hack');return true}
+  if(s.sec){if(H.secDone){bdSay(B,bdRobots(B).length>1?'The robots are already shut down':'The robot is already shut down');return true}if(!H.hack||H.hack.what!=='sec')bdHackStart(H,'sec',Math.min(2,M.tier+1));else lrPanel('hack');return true}
+  if(s.helm){const O=H.Pl.obj||{};if(B.foes.some(f=>f.room===O.room&&!f.dead&&!f.off)){bdSay(B,O.clearTxt||`Clear the ${(H.Pl.names[O.room]||'bridge').toLowerCase()} first`);return true}if(M.real){lrPanel('prize');return true}bdEnd(H,'win');return true}return false}
+// the line at the top: the next shut door along the main route, then the objective's compartment, then the objective
+function bdObjective(H){const B=H.bd,Pl=H.Pl,O=Pl.obj||{},nr=n=>(n||'').toLowerCase();
+  for(const D of Pl.doors){if(!D.gate||!H.gates[D.gate]||H.gates[D.gate].open)continue;if(D.B.par)continue;const d=D.L||{},k=bdGK(H,D.gate);
+    if(k==='bulk')return!B.clear[D.A.id]?(d.obClear||`Clear the ${nr(D.A.name)}`):(d.obOpen||'Open the bulkhead');
+    if(k==='lock')return d.ob||`${D.B.name}: hack the door lock (or cut it)`;
+    const nrb=bdRobots(B).length;return B.key?`Open the ${nr(D.la)} door with the key`:`${D.la} door: take the officer's key (or cut it)${nrb?` · the security console shuts the robot${nrb>1?'s':''} down`:''}`}
+  return!B.clear[O.room]?(O.clearObj||`Clear the ${nr(Pl.names[O.room])}`):(O.useTxt||'Take the helm')}
+// (STAGE 5) the co-op pilots aboard (the host's fight only; empty otherwise)
+function bdMates(B){return B&&B.mates?Object.values(B.mates):[]}
+function bdRobots(B){return B.foes.filter(f=>f.k==='robot')}
 // the garrison's strength in companies: its defenders still standing, four to a company, with the robot's loss and the alarm's rally
 function bdGarG(B){const n=B.foes.filter(f=>f.k!=='robot'&&!f.dead).length;return n/BRD.co.size*(B.robotOut?1-BRD.shift.robot:1)*(B.rallied?1-BRD.shift.alarm:1)}
 // a squad of your soldiers at the breach (n of them, split between the two fire teams); 'join': they come up to you first
@@ -780,14 +803,14 @@ function bdSquad(H,n,join,team){const B=H.bd;let col=[.6,.7,.8];try{col=hexRGB(c
 // the whole garrison at its posts (6 Dec 2026, user: "They should already be in defensive positions since we're boarding"): the
 // defenders of each compartment (BRD.gar) take, in turn, the cover that hides them from the way in, posts either side of that
 // doorway, overwatch at the far end, then the rest of the room; every one faces the way in, ready (crouched behind a low crate)
-function bdGarrison(H,G){const K=BRD.gar,Pl=H.Pl,ord=['breach','mess','eng','bridge'],N=Math.max(1,Math.round(G*BRD.co.size)),Wt=ord.map(r=>K.w[r]||1),ws=Wt.reduce((a,b)=>a+b,0),raw=Wt.map(w=>N*w/ws),cnt=raw.map(Math.floor);
+function bdGarrison(H,G){const K=BRD.gar,Pl=H.Pl,ord=Pl.ord,N=Math.max(1,Math.round(G*BRD.co.size)),Wt=ord.map(r=>Pl.gw&&Pl.gw[r]!=null?Pl.gw[r]:K.w[r]||1),ws=Wt.reduce((a,b)=>a+b,0),raw=Wt.map(w=>N*w/ws),cnt=raw.map(Math.floor);
   raw.map((v,i)=>[v-cnt[i],i]).sort((a,b)=>b[0]-a[0]).slice(0,N-cnt.reduce((a,b)=>a+b,0)).forEach(q=>cnt[q[1]]++);
-  // the officer with the key is always in engineering
-  if(!cnt[2]){const m=cnt.indexOf(Math.max(...cnt));cnt[m]--;cnt[2]++}
+  // the officer with the key is always in his compartment (the layout's keyRoom)
+  {const ki=ord.indexOf(Pl.keyRoom);if(ki>=0&&!cnt[ki]){const m=cnt.indexOf(Math.max(...cnt));cnt[m]--;cnt[ki]++}}
   const free=(x,z,R,got)=>x>R.x0+.8&&x<R.x1-.8&&z>R.z0+.8&&z<R.z1-.8&&!!lrFloorAt(Pl,x,z,R.y)&&!bdBlocked(H,x,.5,z)&&!bdBlocked(H,x,1.3,z)&&got.every(q=>Math.hypot(q.x-x,q.z-z)>=K.space);
   ord.forEach((room,ri)=>{const R=Pl.rooms[room],n=cnt[ri];if(!R||!n)return;
     // the way in: the doorway from the compartment before (the breach: your boarding tube)
-    const D=(Pl.doors||[]).find(d=>d.B&&d.B.id===room&&d.A&&ord.indexOf(d.A.id)===ri-1),ex=D?D.x:Pl.spawn[0],ez=D?D.z:Pl.spawn[1],th=[ex,1.5,ez],inz=Math.sign(((R.z0+R.z1)/2)-ez)||-1,got=[],face=(x,z)=>Math.atan2(ex-x,ez-z),
+    const D=bdDoorIn(Pl,room),ex=D?D.x:Pl.spawn[0],ez=D?D.z:Pl.spawn[1],th=[ex,1.5,ez],inz=Math.sign(((R.z0+R.z1)/2)-ez)||-1,got=[],face=(x,z)=>Math.atan2(ex-x,ez-z),
       add=(x,z,low,role)=>{if(got.length<n&&free(x,z,R,got))got.push({x,z,low:!!low,role,yaw:face(x,z)})};
     const nOver=Math.round(n*K.over),nDoor=Math.ceil(n*K.door);
     for(const c of bdCoverPts(H,room).slice().sort((a,b)=>Math.hypot(a.x-ex,a.z-ez)-Math.hypot(b.x-ex,b.z-ez))){if(got.length>=n-nOver)break;if(!bdLOS(H,[c.x,c.low?.8:1.5,c.z],th))add(c.x,c.z,c.low,'cover')}
@@ -795,28 +818,29 @@ function bdGarrison(H,G){const K=BRD.gar,Pl=H.Pl,ord=['breach','mess','eng','bri
     for(let k=0;got.length<n&&k<8;k++)add((R.x0+R.x1)/2+((k%3)-1)*2.2,(inz<0?R.z0+1.4:R.z1-1.4)-inz*1.2*Math.floor(k/3),false,'over');
     for(const q of(Pl.posts&&Pl.posts[room])||[])add(q[0],q[1],false,'hold');
     for(let k=0;got.length<n&&k<400;k++){const u=(k*.618034)%1,v=(k*.381966+.5)%1;add(R.x0+1+u*(R.x1-R.x0-2),R.z0+1+v*(R.z1-R.z0-2),false,'hold')}
-    got.forEach((q,i)=>{const f=bdGuard(H,q.x,q.z,q.yaw,{room});f.post=q;f.crouch=q.low?1:0;f.n.act=q.low?'crouch':'ready';if(f.n.fig)f.n.fig.act=f.n.act;if(room==='eng'&&!H.bd.foes.some(o=>o.key)&&q.role!=='door'){f.key=1;f.n.role='officer'}});
-    if(room==='eng'&&!H.bd.foes.some(o=>o.key)){const f=H.bd.foes.find(o=>o.room==='eng'&&o.k!=='robot');if(f){f.key=1;f.n.role='officer'}}});
+    got.forEach((q,i)=>{const f=bdGuard(H,q.x,q.z,q.yaw,{room});f.post=q;f.crouch=q.low?1:0;f.n.act=q.low?'crouch':'ready';if(f.n.fig)f.n.fig.act=f.n.act;if(room===Pl.keyRoom&&!H.bd.foes.some(o=>o.key)&&q.role!=='door'){f.key=1;f.n.role='officer'}});
+    if(room===Pl.keyRoom&&!H.bd.foes.some(o=>o.key)){const f=H.bd.foes.find(o=>o.room===room&&o.k!=='robot');if(f){f.key=1;f.n.role='officer'}}});
   return N}
 // who is thought for (BRD.gar.live): the defenders in your compartment, those open to it, those your soldiers are in, and any
 // on the move, and those alerted near you; past the cap the nearest. The rest stand at their posts, counted, until you come near (f.zz).
 function bdWake(H){const B=H.bd,K=BRD.gar,Pl=H.Pl;if(!H.gates||!Pl.rooms||!H.mis){for(const f of B.foes)f.zz=false;return}
-  const near=new Set([bdRoomAt(H,H.x,H.z)||H.room]);for(const a of B.allies||[])if(!a.dead)near.add(bdRoomAt(H,a.x,a.z));
+  const near=new Set([bdRoomAt(H,H.x,H.z)||H.room]);for(const a of(B.allies||[]).concat(bdMates(B)))if(!a.dead)near.add(bdRoomAt(H,a.x,a.z));
   for(const id of[...near])for(const D of Pl.doors||[]){if(D.gate&&H.gates[D.gate]&&!H.gates[D.gate].open)continue;if(D.A&&D.B){if(D.A.id===id)near.add(D.B.id);if(D.B.id===id)near.add(D.A.id)}}
   const cand=[];for(const f of B.foes){if(f.dead||f.off){f.zz=false;continue}if(f.fall||f.inv&&W.t<f.inv.until||f.seen&&near.has(f.room)){f.zz=false;continue}if(near.has(f.room))cand.push(f);else f.zz=true}
   const busy=B.foes.filter(f=>!f.dead&&!f.off&&!f.zz&&(f.seen||f.fall)).length,room=Math.max(0,K.live-busy);cand.sort((a,b)=>Math.hypot(a.x-H.x,a.z-H.z)-Math.hypot(b.x-H.x,b.z-H.z));cand.forEach((f,i)=>f.zz=i>=room)}
 // N: the next company called aboard now (not waiting for those aboard to fall), as team Charlie, while you have companies left
 function bdCall(H){const B=H.bd,K=BRD.co,t=W.t;if(!B.allies||!H.mis||B.down)return;if(B.callT){bdSay(B,`The next company is already on its way: ${Math.ceil(B.callT-t)} s`);return}
-  if(t<(B.callCd||0)){bdSay(B,`You can call again in ${Math.ceil(B.callCd-t)} s`);return}const aboard=B.allies.filter(a=>!a.dead).length,n=Math.min(K.size,Math.round((B.A-aboard/K.size)*K.size+1e-6));
+  if(t<(B.callCd||0)){bdSay(B,`You can call again in ${Math.ceil(B.callCd-t)} s`);return}const aboard=B.allies.filter(a=>!a.dead&&!a.pid).length,n=Math.min(K.size,Math.round((B.A-aboard/K.size)*K.size+1e-6));
   if(n<=0){bdSnd('doorNo');bdSay(B,'No companies left to call');return}B.callT=t+K.callT;B.callN=n;B.callCd=t+K.callCd;bdSnd('order');bdSay(B,`Next company called: ${n} soldier${n===1?'':'s'} aboard in ${K.callT} s, as team Charlie`)}
 function bdShipTick(H,dt){const B=H.bd,t=W.t;
   // compartments cleared, the robot out of action: the garrison's strength falls
-  for(const id of['breach','mess','eng','bridge']){if(B.clear[id])continue;if(!B.foes.some(f=>f.room===id&&f.k!=='robot'&&!f.dead)){B.clear[id]=1;bdSay(B,`${H.Pl.names[id]} clear`);if(id==='breach'&&!H.gates.g0.sealed)bdGateOpen(H,'g0','Breach clear: the bulkhead opens')}}
-  {const r=B.foes.find(f=>f.k==='robot');if(r&&!B.robotOut&&(r.dead||r.off||r.turned>t))B.robotOut=1}
+  // a bulkhead opens when the compartment before it is clear
+  for(const id of H.Pl.ord){if(B.clear[id])continue;if(!B.foes.some(f=>f.room===id&&f.k!=='robot'&&!f.dead)){B.clear[id]=1;bdSay(B,`${H.Pl.names[id]} clear`);for(const D of H.Pl.doors)if(D.gate&&D.A&&D.A.id===id&&bdGK(H,D.gate)==='bulk'&&H.gates[D.gate]&&!H.gates[D.gate].sealed)bdGateOpen(H,D.gate,D.clearMsg||`${H.Pl.names[id]} clear: the bulkhead opens`)}}
+  {const rs=bdRobots(B);if(rs.length&&!B.robotOut&&rs.every(r=>r.dead||r.off||r.turned>t))B.robotOut=1}
   B.G=bdGarG(B);
   // your squad all down: the next company comes aboard through the breach, while you have companies left
   if(B.callT&&t>=B.callT){const n=B.callN;B.callT=0;B.callN=0;while(B.teams.length<3)B.teams.push({order:{k:'follow',n:0}});B.sq=(B.sq||0)+1;bdSquad(H,n,true,2);bdSnd('order');bdSay(B,`Team Charlie is aboard: ${n} soldier${n===1?'':'s'}`)}
-  {const live=B.allies.some(a=>!a.dead),n=Math.min(BRD.co.size,Math.round(B.A*BRD.co.size+1e-6));
+  {const live=B.allies.some(a=>!a.dead&&!a.pid),n=Math.min(BRD.co.size,Math.round(B.A*BRD.co.size+1e-6));
     if(!live&&n>0&&!B.down&&!B.callT){if(!B.coT){B.coT=t+BRD.co.nextT;bdSay(B,'Your squad is down: the next company is coming aboard')}else if(t>=B.coT){B.coT=0;B.sq=(B.sq||0)+1;bdSquad(H,n,true);bdSnd('order');bdSay(B,`The next company is aboard: ${n} soldier${n===1?'':'s'}`)}}else B.coT=0}
   if(B.drop&&Math.hypot(B.drop.x-H.x,B.drop.z-H.z)<1.6){B.drop=null;B.key=true;bdSnd('pickup');bdSay(B,'You have the officer\'s key')}
   // the torch
@@ -826,11 +850,11 @@ function bdShipTick(H,dt){const B=H.bd,t=W.t;
       if(ok){c.on=true;c.d+=K.spd*dt*(bdHas(B,'torch')?BRD.util.torch.k:1);c.t=c.d/c.len*BRD.torchT;if(t>(c.snd||0)){c.snd=t+.13;bdSnd('torch')}
         if(c.d>=c.len){B.cut=null;bdGateOpen(H,c.id,'Cut through: the panel drops');const D=c.D;for(const f of B.foes)if(!f.dead&&!f.off&&Math.hypot(f.x-D.x,f.z-D.z)<16){f.seen=true;f.alertT=Math.min(f.alertT,t+.3)}}}
       else if(t>(c.offS||0)){c.offS=t+1.2;bdSay(B,'Off the line: bring the torch back to the bright mark')}}}
-  {const K=BRD.reinf,r=B.foes.find(f=>f.k==='robot');if(r&&!r.dead&&!r.off&&!B.alarm&&!B.alarmOff&&(r.seeT||0)>K.robotT){bdSay(B,'The robot has raised the alarm');bdAlarm(H)}
+  {const K=BRD.reinf,r=bdRobots(B).find(r=>!r.dead&&!r.off&&(r.seeT||0)>K.robotT);if(r&&!B.alarm&&!B.alarmOff){bdSay(B,'The robot has raised the alarm');bdAlarm(H)}
     if(B.alarm&&t>(B.waveT||1e9)&&(B.waves||0)<K.max&&!B.down)bdWave(H)}
   if(B.charge&&t>=B.charge.t){const C=B.charge;B.charge=null;B.blown=true;bdSnd('frag',bdVol(C.x,C.z));bdGateOpen(H,C.id,'The door is blown');for(const f of B.foes)if(!f.dead&&!f.off&&Math.hypot(f.x-C.x,f.z-C.z)<BRD.util.breach.hear){f.seen=true;f.alertT=Math.min(f.alertT,t+.4)}if(Math.hypot(H.x-C.x,H.z-C.z)<2.2)bdHurtMe(H,30)}
   if(B.alarm&&!SND.b.alarmL&&t>(B.alarmS||0)){B.alarmS=t+2;try{if(!MUTE&&auOK()&&AU.on.sfx)BD_SFX.alarm(.6)}catch(e){}}
-  {const r=B.foes.find(f=>f.k==='robot');if(r&&!r.dead&&!r.off&&r.seen&&r.tg&&t>(r.stepS||0)){r.stepS=t+2.2;bdSnd('robotStep',bdVol(r.x,r.z))}}
+  for(const r of bdRobots(B))if(!r.dead&&!r.off&&r.seen&&r.tg&&t>(r.stepS||0)){r.stepS=t+2.2;bdSnd('robotStep',bdVol(r.x,r.z))}
   if(B.down&&t-B.downT>BRD.downT)bdEnd(H,'down')}
 function bdShipLive(H,rel,t){const B=H.bd;if(!B)return;const cube=htUnit('cube');G.uniform3f(PM.u.uSun,.3,.28,.25);G.uniform3f(PM.u.uAmb,.6,.6,.6);
   // the doors that are shut: a slab in the frame (red when sealed, amber when locked)
@@ -843,10 +867,10 @@ function bdShipLive(H,rel,t){const B=H.bd;if(!B)return;const cube=htUnit('cube')
       {const p=bdCutAt(c,c.d),f=c.on?1+.5*Math.sin(t*40):.5;at(p[0],p[1],.1*f,.1*f,[1,1,.8],[1,.9,.6]);if(c.on)for(let j=0;j<5;j++){const a=(t*13+j*1.7)%1,an=j*2.4+t*3;at(p[0]+Math.cos(an)*a*.35,p[1]-a*.5+Math.sin(an)*a*.15,.025,.025,[1,.8,.4],[1,.7,.3])}}}}
   for(const f of B.foes)if(f.k==='robot'){const q={x:0,y:0,z:0,w:1},q2={x:0,y:0,z:0,w:1};qAxis(0,1,0,f.yaw,q);const rd=f.dead&&typeof iwRobotDie==='function'?iwRobotDie(t-f.deadT):null;if(rd){qMul(q,qAxis(1,0,0,rd[0],q2),q);qMul(q,qAxis(0,0,1,rd[1],q2),q)}else if(f.dead||f.off)qMul(q,qAxis(1,0,0,f.dead?.9:.35,q2),q);else if(f.wph)qMul(q,qAxis(0,0,1,.045*Math.sin(f.wph),q2),q);qMul(H.q,q,q2);if(rd&&rd[3])try{iwFxSparks(H,rel,f.x,f.y+1.1-rd[2],f.z,t-f.deadT,9)}catch(e){}rel(f.x,f.y-(rd?rd[2]:f.dead?.5:0)+(f.dead||f.off?0:.035*Math.abs(Math.sin(f.wph||0))),f.z,q2,1);drawMesh(bdRobotMesh(),MM,f.dead||f.off?[.4,.4,.42]:ONE3);if(f.off&&f.spk&&t-f.spk<BRD.gren.empT&&typeof iwFxSparks==='function')try{iwFxSparks(H,rel,f.x,f.y+1.7,f.z,t-f.spk,10)}catch(e){}}
   if(B.drop){rel(B.drop.x,.25+.08*Math.sin(t*4),B.drop.z,H.q,.22,.08,.3);drawMesh(cube,MM,[1,.85,.3],[.5,.4,.1])}}
-function bdShipHud(H,c,SF){const t=W.t,B=H.bd,M=H.mis,sq=B.allies.filter(a=>!a.dead||(a.sq||0)===(B.sq||0)),al=B.allies.filter(a=>!a.dead).length,gn=B.foes.filter(f=>f.k!=='robot'&&!f.dead).length,more=Math.max(0,Math.ceil(B.A-al/BRD.co.size-(B.callN||0)/BRD.co.size-1e-6));c.textAlign='center';c.font=`600 12px ${SF}`;c.fillStyle='rgba(236,228,207,.9)';
+function bdShipHud(H,c,SF){const t=W.t,B=H.bd,M=H.mis,sq=B.allies.filter(a=>!a.dead||(a.sq||0)===(B.sq||0)),al=B.allies.filter(a=>!a.dead&&!a.pid).length,gn=B.foes.filter(f=>f.k!=='robot'&&!f.dead).length,more=Math.max(0,Math.ceil(B.A-al/BRD.co.size-(B.callN||0)/BRD.co.size-1e-6));c.textAlign='center';c.font=`600 12px ${SF}`;c.fillStyle='rgba(236,228,207,.9)';
   c.fillText(`YOUR COMPANIES ${(+B.A.toFixed(2))} · ${al} SOLDIER${al===1?'':'S'} ABOARD${B.callT?` · called company in ${Math.max(0,Math.ceil(B.callT-t))} s`:B.coT?` · next company in ${Math.max(0,Math.ceil(B.coT-t))} s`:more?` · ${more} more to call (N${t<(B.callCd||0)?` in ${Math.ceil(B.callCd-t)} s`:''})`:''}   ·   GARRISON ${gn} defender${gn===1?'':'s'} (${Math.round(B.G/B.G0*100)}%)${B.key?'   ·   KEY':''}`,VW/2,92);
   if(B.alarm){c.fillStyle=(W.t*2%1)<.5?'#ff5d4f':'#ff9a8a';c.font=`700 13px ${SF}`;c.fillText('ALARM · doors sealed',VW/2,128)}
-  const ob=!B.clear.breach?'Clear the breach compartment':!H.gates.g0.open?'Open the bulkhead':!H.gates.g1.open?'Engineering: hack the door lock (or cut it)':!H.gates.g2.open?(B.key?'Open the bridge door with the key':'Bridge door: take the officer\'s key (or cut it) · the security console shuts the robot down'):!B.clear.bridge?'Clear the bridge':'Take the helm';
+  const ob=bdObjective(H);
   c.font=`600 13px ${SF}`;c.fillStyle='#f0d28c';c.fillText(ob,VW/2,110);
   // the team panel: each fire team's order, every soldier's health and what they are doing; the keys
   {const x=28;let y=150;c.textAlign='left';
@@ -858,10 +882,10 @@ function bdShipHud(H,c,SF){const t=W.t,B=H.bd,M=H.mis,sq=B.allies.filter(a=>!a.d
   if(B.cut){const k=B.cut.d/B.cut.len,w=260;c.fillStyle='rgba(8,10,16,.7)';c.fillRect(VW/2-w/2-2,VH/2+38,w+4,14);c.fillStyle='#ffb07a';c.fillRect(VW/2-w/2,VH/2+40,w*k,10);c.fillStyle='#ece4cf';c.font=`600 11px ${SF}`;c.fillText(B.cut.on?'CUTTING':'TORCH LIT · hold fire and trace the marked line',VW/2,VH/2+34)}}
 const BD_SHIP=iwSite({combat:1,alive:H=>!!H.mis&&H.mis.alive(H),key:H=>'ship',plan:bdShipPlan,role:H=>'owner',
   title:H=>`${H.mis.name} · ${H.mis.ex?'boarding exercise':'boarding'}`,status:H=>'',use:bdShipUse,onKey:bdKey,onMouse:(H,b,dn)=>{if(b===0&&H.bd)H.bd.trig=true;if(b===1)H.keys.MouseMid=true;if(b===2&&H.bd)bdSword(H)},
-  panelHtml:(H,k)=>k==='hack'?bdHackHtml(H):k==='prize'?bdPrizeHtml(H):'',panelAct:(H,a,arg)=>{if(a==='hk')bdHackKey(H,+arg);else if(a==='pz'){if(arg==='keep'&&!bdKeepOK(H.bd.A).ok)return;bdEnd(H,'win',arg==='keep')}},panelKey:(H,n)=>{if(H.panel==='hack')bdHackKey(H,n)},
-  tick:H=>{if(!H.bd){const M=H.mis,B=H.bd=bdNew(H);B.A=M.A;B.G=B.G0=M.G;B.clear={};B.trail=[];B.allies=[];H.gates={g0:{},g1:{},g2:{}};
-      // the robot at its post, facing the way in; then the whole garrison (four to a company) at its posts
-      for(const q of H.Pl.foes)if(q.k==='robot'){const R0=BRD.r,D=H.Pl.doors.find(d=>d.gate==='g1');B.foes.push({x:q.x,z:q.z,y:0,yaw:D?Math.atan2(D.x-q.x,D.z-q.z):q.yaw,hp:R0.hp,armor:R0.armor,r:R0.r,h:R0.h,dead:false,seen:false,alertT:1e9,nextShot:0,burst:0,k:'robot',room:q.room})}
+  panelHtml:(H,k)=>k==='hack'?bdHackHtml(H):k==='prize'?bdPrizeHtml(H):'',panelAct:(H,a,arg)=>{if(a==='hk')bdHackKey(H,+arg);else if(a==='pz'){if(arg==='keep'&&!(H.mis.st&&H.mis.st.sid)&&!bdKeepOK(H.bd.A).ok)return;bdEnd(H,'win',arg==='keep')}},panelKey:(H,n)=>{if(H.panel==='hack')bdHackKey(H,n)},
+  tick:H=>{if(!H.bd){const M=H.mis,B=H.bd=bdNew(H);B.A=M.A;B.G=B.G0=M.G;B.clear={};B.trail=[];B.allies=[];H.gates={};for(const D of H.Pl.doors)if(D.gate)H.gates[D.gate]={};
+      // the robots at their posts, facing the way in; then the whole garrison (four to a company) at its posts
+      for(const q of H.Pl.foes)if(q.k==='robot'){const R0=BRD.r,D=H.Pl.doors.find(d=>d.gate===q.face)||bdDoorIn(H.Pl,q.room);B.foes.push({x:q.x,z:q.z,y:0,yaw:D?Math.atan2(D.x-q.x,D.z-q.z):q.yaw,hp:R0.hp,armor:R0.armor,r:R0.r,h:R0.h,dead:false,seen:false,alertT:1e9,nextShot:0,burst:0,k:'robot',room:q.room})}
       const N=bdGarrison(H,M.snap&&M.snap.G0?M.snap.G0:M.G);B.G0=N/BRD.co.size;B.G=bdGarG(B);B.sq=0;
       // your first squad: one company's four (fewer if less than a company is left)
       bdSquad(H,M.snap?M.snap.allies.length:Math.max(1,Math.min(BRD.co.size,Math.round(M.A*BRD.co.size+1e-6))),false)
@@ -871,12 +895,12 @@ const BD_SHIP=iwSite({combat:1,alive:H=>!!H.mis&&H.mis.alive(H),key:H=>'ship',pl
 // how a boarding ends: 'win' (you took the helm), 'retreat' (back down the tube), 'down' (you fell). H.mis.done(result, B) settles it
 function bdEnd(H,res,keep){const M=H.mis,B=H.bd;if(M&&M.real&&B.armorMax){const F=bdFoot();F.ac[B.arm]=clamp(B.armor/B.armorMax,0,1);try{bdSpent(B)}catch(e){lrErr(e)}}const out={res,A:B.A,G:B.G,alive:B.allies.filter(a=>!a.dead).length};if(keep)out.keep=1;BD_LAST=out;lrLeave(true);try{M.done(out)}catch(e){lrErr(e)}}
 // the exercise: a training escort alongside the station, four companies of the station's own, no stakes
-function bdExercise(){const P=S.player;if(LR||HT)return'';if(!P||P.docked!=='station'||!W||!W.player)return'The exercise is run at a station.';if(S.training)return'Not during training.';if(CTX&&CTX!==NET.me)return'The exercise is for the pilot at the dock.';
-  const R=S.stations[P.sector],fr=drFrame(R),own=['varkesh','ostrova','halcyon','pirate'][Math.floor(S.T/60)%4],mis={ex:1,owner:own,name:'Training hulk '+(FACTIONS[own]?FACTIONS[own].short:'Unbound'),tier:0,A:4,G:ASB.gar.frigate*(.4+.4),alive:H=>S.player.docked==='station'&&S.player.sector===H.sid,
+function bdExercise(kind){const xk=BD_EXK[kind]?kind:'escort',K=BD_EXK[xk];kind=K.kind;const P=S.player;if(LR||HT)return'';if(!P||P.docked!=='station'||!W||!W.player)return'The exercise is run at a station.';if(S.training)return'Not during training.';if(CTX&&CTX!==NET.me)return'The exercise is for the pilot at the dock.';
+  const R=S.stations[P.sector],fr=drFrame(R),own=['varkesh','ostrova','halcyon','pirate'][Math.floor(S.T/60)%4],mis={ex:1,kind,lvl:K.lvl||0,owner:own,name:(K.lvl!==undefined?'Training base ':'Training hulk ')+(FACTIONS[own]?FACTIONS[own].short:'Unbound'),tier:0,A:4,G:K.g()*(.4+.4),alive:H=>S.player.docked==='station'&&S.player.sector===H.sid,
     done:o=>{try{if($('dock').hidden)openDock('home')}catch(e){}flash(o.res==='win'?`Exercise over: you took the helm with ${o.A.toFixed(1)} of 4 companies left.`:o.res==='down'?'Exercise over: you went down. On a real boarding you would wake in a cell.':'Exercise ended.')}};
   return iwEnter(BD_SHIP,{dk:'station',O:fr.O,q:fr.q,sid:R.sid,x:{mis},hello:'Boarding exercise: four companies, four soldiers each; one squad goes in with you and the next follows when it falls. Clear the breach, get through the doors, take the helm.'})}
-{const o=homeHtml;homeHtml=function(c,P,srcs,p){let h=o.apply(this,arguments);try{if(c&&c.kind==='station'&&!LR&&P===S.player&&drOpenOK()&&!(CTX&&CTX!==NET.me))h=h.replace('<button class="btn" type="button" data-act="bddrill">Run the boarding drill</button>','<button class="btn" type="button" data-act="bddrill">Run the boarding drill</button><button class="btn" type="button" data-act="bdex">Boarding exercise: an escort</button><button class="btn" type="button" data-act="bdwpn" title="The one main weapon you carry on foot (all five are on issue for now; the locker and the vendors come next)">Weapon: '+BRD.wpn[bdFoot().wpn].name+' ▸</button><button class="btn" type="button" data-act="bdgren" title="The one grenade type you carry on foot">Grenades: '+BRD.gren.names[bdGrenPick()][0]+BRD.gren.names[bdGrenPick()].slice(1).toLowerCase()+' ▸</button>')}catch(e){lrErr(e)}return h}}
-{const o=dockClick;dockClick=function(act,arg){if(act==='bdwpn'){const F=bdFoot(),O=BRD.wpnOrder.filter(k=>F.own.w[k]);F.wpn=O[(O.indexOf(F.wpn)+1)%O.length];try{renderDock()}catch(e){}return}if(act==='bdgren'){bdGrenNext();try{renderDock()}catch(e){}return}if(act==='bdex'){dockErr='';let m='';try{m=bdExercise()}catch(e){lrErr(e);LR=null;m='The hulk is not rigged just now.'}if(m){dockErr=m;try{renderDock()}catch(e){}}return}return o.apply(this,arguments)}}
+{const o=homeHtml;homeHtml=function(c,P,srcs,p){let h=o.apply(this,arguments);try{if(c&&c.kind==='station'&&!LR&&P===S.player&&drOpenOK()&&!(CTX&&CTX!==NET.me))h=h.replace('<button class="btn" type="button" data-act="bddrill">Run the boarding drill</button>','<button class="btn" type="button" data-act="bddrill">Run the boarding drill</button><button class="btn" type="button" data-act="bdex">Boarding exercise: '+BD_EXK[bdExKind()].a+'</button><button class="btn" type="button" data-act="bdexk" title="The hull or base the exercise is run in">Exercise: '+BD_EXK[bdExKind()].n+' ▸</button><button class="btn" type="button" data-act="bdwpn" title="The one main weapon you carry on foot (all five are on issue for now; the locker and the vendors come next)">Weapon: '+BRD.wpn[bdFoot().wpn].name+' ▸</button><button class="btn" type="button" data-act="bdgren" title="The one grenade type you carry on foot">Grenades: '+BRD.gren.names[bdGrenPick()][0]+BRD.gren.names[bdGrenPick()].slice(1).toLowerCase()+' ▸</button>')}catch(e){lrErr(e)}return h}}
+{const o=dockClick;dockClick=function(act,arg){if(act==='bdwpn'){const F=bdFoot(),O=BRD.wpnOrder.filter(k=>F.own.w[k]);F.wpn=O[(O.indexOf(F.wpn)+1)%O.length];try{renderDock()}catch(e){}return}if(act==='bdgren'){bdGrenNext();try{renderDock()}catch(e){}return}if(act==='bdexk'){const O=Object.keys(BD_EXK);bdExKind.v=O[(O.indexOf(bdExKind())+1)%O.length];try{renderDock()}catch(e){}return}if(act==='bdex'){dockErr='';let m='';try{m=bdExercise(bdExKind())}catch(e){lrErr(e);LR=null;m='The hulk is not rigged just now.'}if(m){dockErr=m;try{renderDock()}catch(e){}}return}return o.apply(this,arguments)}}
 
 // ============================================================ stage 3: the real thing, from the Assault Bay (5 Dec 2026)
 // Close on a crippled hostile ESCORT with companies aboard and press the boarding key: the choice comes up. "Send companies" is
@@ -891,42 +915,81 @@ function bdExercise(){const P=S.player;if(LR||HT)return'';if(!P||P.docked!=='sta
 // A save made mid-boarding keeps the fight: where you and everyone stood, the doors, the alarm, the key, health, heat, cells.
 // her compartments are drawn well clear of her hull model and its shield and damage effects, which would otherwise show through the walls
 const BD_UP=2600;
-function bdCanWalk(t){return!!(t&&t.k==='frigate'&&t.e&&t.e.tok&&isEsc(t.e.tok)&&t.e.side!=='brood'&&!NET.on&&!S.training)}
-function bdKeepOK(A){const mine=(S.frigates||[]).filter(t=>fMine(t)&&isEsc(t)).length;if(mine>=ESC_CAP.player)return{ok:false,why:`You already keep ${ESC_CAP.player} escorts: no berth for another.`};if(Math.floor(A)<BRD.keepCrew)return{ok:false,why:`She needs ${BRD.keepCrew} compan${BRD.keepCrew===1?'y':'ies'} to crew her: you have too few left.`};return{ok:true,why:`${BRD.keepCrew} compan${BRD.keepCrew===1?'y stays':'ies stay'} aboard as her crew · escorts ${mine+1} of ${ESC_CAP.player}`}}
-function bdPrizeHtml(H){const B=H.bd,K=bdKeepOK(B.A),P=S.player,T=S.econ.treasury,prize=Math.min(ASB.prize,T[P.sworn||'neutral']||0),left=Math.max(0,Math.floor(B.A));
+// (STEP 4) any crippled hostile capital ship can be walked: escorts, destroyers, carriers (not the Brood's living ships)
+function bdExKind(){return BD_EXK[bdExKind.v]?bdExKind.v:'escort'}
+// what the exercise can be run in: the three capital ships, a Depot and a Station of each level (today's garrison values for each)
+const BD_EXK={escort:{kind:'escort',n:'Escort',a:'an escort',g:()=>ASB.gar.escort},destroyer:{kind:'destroyer',n:'Destroyer',a:'a destroyer',g:()=>ASB.gar.destroyer},carrier:{kind:'carrier',n:'Carrier',a:'a carrier',g:()=>ASB.gar.carrier},
+  depot:{kind:'depot',lvl:0,n:'Depot',a:'a depot',g:()=>ASB.gar.depot},station1:{kind:'station',lvl:1,n:'Station 1',a:'a level 1 station',g:()=>ASB.gar.station[0]},station2:{kind:'station',lvl:2,n:'Station 2',a:'a level 2 station',g:()=>ASB.gar.station[1]},
+  station3:{kind:'station',lvl:3,n:'Station 3',a:'a level 3 station',g:()=>ASB.gar.station[2]},station4:{kind:'station',lvl:4,n:'Station 4',a:'a level 4 station',g:()=>ASB.gar.station[3]},station5:{kind:'station',lvl:5,n:'Station 5',a:'a level 5 station',g:()=>ASB.gar.station[4]}};
+// (STEP 4 STAGE 3) and a hostile station or depot with its shields down, by the same rules as sending companies (an unsworn pilot
+// can only take back their own fallen base)
+function bdCanWalk(t){if(!t||!t.e||NET.cl||S.training)return false;if(t.k==='frigate')return!!(t.e.tok&&t.e.side!=='brood');
+  if(t.k==='core'||t.k==='depot'){const R=t.e.rec;return!!(R&&R.owner!=='brood'&&R.owner!=='neutral'&&R.hull>0)}return false}
+// the target of a boarding: a capital ship by its token, a station or depot by its system
+function bdTgtEnt(st){if(st.sid){const E=W.stationEnt;return E&&E.rec&&E.rec.sid===st.sid&&E.rec.hull>0&&E.rec.owner!=='player'?E:null}return W.ents.find(x=>x.alive&&x.role==='frigate'&&x.tok&&x.tok.id===st.tok&&x.side!=='player')||null}
+function bdTgtName(e){return e?e.tok?e.tok.name:e.rec?e.rec.name:e.name||'the target':'the target'}
+function bdTgtSide(e){return e?e.rec?e.rec.owner:e.side:'neutral'}
+function bdKeepOK(A,tok){if(tok===undefined&&W&&W.bdOn&&W.bdOn.e)tok=W.bdOn.e.tok;if(tok&&!isEsc(tok)&&typeof cvCapRoom==='function'){const why=cvCapRoom(tok);if(why)return{ok:false,why:'No berth for her: '+why};if(Math.floor(A)<BRD.keepCrew)return{ok:false,why:`She needs ${BRD.keepCrew} compan${BRD.keepCrew===1?'y':'ies'} to crew her: you have too few left.`};return{ok:true,why:`${BRD.keepCrew} compan${BRD.keepCrew===1?'y stays':'ies stay'} aboard as her crew`}}const mine=(S.frigates||[]).filter(t=>fMine(t)&&isEsc(t)).length;if(mine>=ESC_CAP.player)return{ok:false,why:`You already keep ${ESC_CAP.player} escorts: no berth for another.`};if(Math.floor(A)<BRD.keepCrew)return{ok:false,why:`She needs ${BRD.keepCrew} compan${BRD.keepCrew===1?'y':'ies'} to crew her: you have too few left.`};return{ok:true,why:`${BRD.keepCrew} compan${BRD.keepCrew===1?'y stays':'ies stay'} aboard as her crew · escorts ${mine+1} of ${ESC_CAP.player}`}}
+function bdPrizeHtml(H){if(H.mis.st&&H.mis.st.sid)return bdBasePrizeHtml(H);const B=H.bd,K=bdKeepOK(B.A),P=S.player,T=S.econ.treasury,prize=Math.min(ASB.prize,T[P.sworn||'neutral']||0),left=Math.max(0,Math.floor(B.A));
   return`<div class="c-title" style="font-size:19px">${esc(H.mis.name)} is yours</div><div class="c-sub" style="margin:4px 0 12px">The bridge is taken with ${left} of ${H.mis.st.n} compan${H.mis.st.n===1?'y':'ies'} left. What becomes of her?</div>
 <div class="act" style="justify-content:center;gap:10px;flex-wrap:wrap"><button class="btn pri" type="button" data-lr="pz" data-arg="keep"${K.ok?'':' disabled'}>Keep her</button><button class="btn" type="button" data-lr="pz" data-arg="scuttle">Scuttle her · prize ${fmt(prize)} cr</button></div>
 <div class="note" style="margin:10px 0 0">Keep: ${esc(K.why)}. She joins your fleet as she is, hull and all.<br>Scuttle: a prize crew sinks her; prize money ${P.sworn?'from '+esc(sideName(P.sworn)):'from the Compact prize court'}.</div>`}
+function bdBasePrizeHtml(H){const B=H.bd,P=S.player,E=W.bdOn&&W.bdOn.e,R=E&&E.rec,left=Math.max(0,Math.floor(B.A)),k=H.mis.st.tk||'depot',T=S.econ.treasury,pay=P.sworn?Math.min(ASB.pay[k]||0,T[P.sworn]||0):0,was=!!(R&&R.was&&!P.sworn),what=k==='core'?'station':R&&R.pst?'station':'depot';
+  const keep=was?`It is yours again: your ${R.pst?'station':'depot'} comes back to you.`:`Keep it: it becomes your company's ${k==='core'?'level 5 Station':R&&R.pst?'Station':'Depot'}, buildings, modules and store as they are (its owners will not forget).`;
+  return`<div class="c-title" style="font-size:19px">${esc(H.mis.name)} is taken</div><div class="c-sub" style="margin:4px 0 12px">The command centre is yours with ${left} of ${H.mis.st.n} compan${H.mis.st.n===1?'y':'ies'} left; they stay aboard to hold it.</div>
+<div class="act" style="justify-content:center;gap:10px;flex-wrap:wrap"><button class="btn pri" type="button" data-lr="pz" data-arg="${was?'take':'keep'}">${was?'Take it back':'Keep it for your company'}</button>${P.sworn&&!(R&&R.was&&!P.sworn)?`<button class="btn" type="button" data-lr="pz" data-arg="take">Hand it to ${esc(sideName(P.sworn))} · ${fmt(pay)} cr</button>`:''}</div>
+<div class="note" style="margin:10px 0 0">${keep}${P.sworn?`<br>Hand it over: the ${what} flies ${esc(sideName(P.sworn))}'s flag, which pays ${fmt(pay)} cr and thinks better of you.`:''}</div>`}
 // ---- the choice at the hull
 let bdAsbSend=null;
-function bdAskPick(k){const A=W&&W.bdAsk;if(!A)return false;W.bdAsk=null;if(k==='cancel'){flash('Boarding called off.');return true}const n=asbNear();if(!n||n.t.e!==A.e||n.d>Math.max(120,n.t.r*.6)){flash('Out of reach: close on her hull again.',true);return true}
-  if(k==='go'){if(!bdBoardGo(n.t))flash('The boarding tube would not seal: try again.',true);return true}return bdAsbSend.apply(null,[])}
+// is the choice still good: the target still in reach (an Assault Bay at her hull; a corvette's troop bay within its landing range)
+function bdAskTgt(A){if(!A||!A.e)return null;if(A.cv&&A.e.role==='frigate'){const p=W.player;return typeof cvBoardable==='function'&&p&&cvBoardable(p,A.e)?{k:'frigate',e:A.e}:null}const n=asbNear();return n&&n.t.e===A.e&&n.d<=Math.max(120,n.t.r*.6)?n.t:null}
+function bdAskPick(k){const A=W&&W.bdAsk;if(!A)return false;W.bdAsk=null;if(k==='cancel'){flash('Boarding called off.');return true}const t=bdAskTgt(A);if(!t){flash(A.cv?'Out of reach: bring her within your troop bay\'s range again.':'Out of reach: close on her hull again.',true);return true}
+  if(k==='go'){if(!bdBoardGo(t))flash('The boarding tube would not seal: try again.',true);return true}
+  // a corvette sends its companies at a capital ship its own way: the troop bay's landings (the target is set and they go)
+  if(A.cv&&t.k==='frigate'){W.tgt={kind:'ship',ref:t.e};flash('Troops away: your troop bay lands its companies.');return true}return bdAsbSend.apply(null,[])}
 {const o=asbKey;bdAsbSend=o;asbKey=function(){const p=W&&W.player,P=S.player;if(W&&(W.bdOn||W.bdCell))return true;if(W&&W.bdAsk)return bdAskPick('send');
-  if(!p||P.docked||W.dead||NET.on||pfIn(p)||W.asb||LR)return o.apply(this,arguments);const n=asbNear();if(!n||n.d>Math.max(120,n.t.r*.6)||!(P.troops>0)||!bdCanWalk(n.t))return o.apply(this,arguments);
+  if(!p||P.docked||W.dead||NET.cl||pfIn(p)||W.asb||LR)return o.apply(this,arguments);const n=asbNear();if(!n||n.d>Math.max(120,n.t.r*.6)||!(P.troops>0)||!bdCanWalk(n.t))return o.apply(this,arguments);
   const t=n.t,rv=hyp(p.vx-(t.e.vx||0),p.vy-(t.e.vy||0),p.vz-(t.e.vz||0));if(rv>ASB.relV)return o.apply(this,arguments);
   W.bdAsk={e:t.e,t0:W.t};SFX.ping&&SFX.ping();return true}}
 addEventListener('keydown',e=>{try{if(!S||!W||!W.player||LR)return;const t=e.target;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.isContentEditable))return;
   if(W.bdCell){if(e.code==='Enter'||e.code==='NumpadEnter'){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)bdRansom()}else if(!/^F\d+$/.test(e.code)){e.preventDefault();e.stopImmediatePropagation()}return}
   if(!W.bdAsk||e.repeat)return;if(e.code==='KeyG'){e.preventDefault();e.stopImmediatePropagation();bdGrenNext();W.bdAsk.t0=W.t;return}const k=e.code==='Digit1'||e.code==='Numpad1'?'send':e.code==='Digit2'||e.code==='Numpad2'?'go':e.code==='Escape'?'cancel':null;if(!k)return;e.preventDefault();e.stopImmediatePropagation();bdAskPick(k)}catch(err){lrErr(err)}},true);
 // ---- going aboard
-function bdBoardGo(t){const P=S.player,e=t.e,n0=P.troops;if(!(n0>0)||!e||!e.alive||!e.tok)return false;const st={tok:e.tok.id,n:n0,A:n0,G:ASB.gar.frigate*(.4+e.hull/e.st.hull)};P.troops=0;if(bdBoardEnter(st,null))return true;P.troops=n0;return false}
-function bdBoardEnter(st,snap){const e=W.ents.find(x=>x.alive&&x.role==='frigate'&&x.tok&&x.tok.id===st.tok),p=W.player;if(!e||!p||LR)return false;
+function bdBoardGo(t){const P=S.player,e=t.e,n0=P.troops;if(!(n0>0)||!e)return false;let st;
+  if(t.k==='frigate'){if(!e.alive||!e.tok)return false;st={tok:e.tok.id,n:n0,A:n0,G:asbGarOf(t)*(.4+e.hull/e.st.hull),kind:asbCapKind(e.tok)}}
+  else{const R=e.rec;if(!R)return false;const core=t.k==='core';st={sid:R.sid,tk:t.k,n:n0,A:n0,G:asbGarOf(t)*(.4+R.hull/R.hMax),kind:core||R.pst?'station':'depot',lvl:core?5:asbStaLvl(R)}}P.troops=0;if(bdBoardEnter(st,null))return true;P.troops=n0;return false}
+function bdBoardEnter(st,snap){const e=bdTgtEnt(st),p=W.player;if(!e||!p||LR)return false;const nm=bdTgtName(e),base=!!st.sid;
   W.bdOn={e,st,off:{x:p.x-e.x,y:p.y-e.y,z:p.z-e.z}};W.tgt=null;
-  const mis={real:1,st,snap,owner:e.side,name:e.tok.name,tier:0,A:st.A,G:st.G,alive:()=>!!(W&&W.bdOn&&W.bdOn.e.alive&&!S.player.docked),done:o=>bdBoardDone(o)};let m='x';
-  try{m=iwEnter(BD_SHIP,{dk:'board',O:{x:e.x,y:e.y+BD_UP,z:e.z},q:{x:e.q.x,y:e.q.y,z:e.q.z,w:e.q.w},sid:W.sid,x:{mis},hello:`Aboard ${e.tok.name} with ${st.n} compan${st.n===1?'y':'ies'}, four soldiers to a company: one squad goes in with you, the next follows when it falls. Clear the breach, get through the doors, take the helm.`})}catch(err){lrErr(err);LR=null}
+  const mis={real:1,st,snap,kind:st.kind||'escort',lvl:st.lvl||0,owner:bdTgtSide(e),name:nm,tier:0,A:st.A,G:st.G,alive:()=>!!(W&&W.bdOn&&(base?bdTgtEnt(st)===W.bdOn.e:W.bdOn.e.alive)&&!S.player.docked),done:o=>bdBoardDone(o)};let m='x';
+  try{m=iwEnter(BD_SHIP,{dk:'board',O:{x:e.x,y:e.y+BD_UP,z:e.z},q:{x:e.q.x,y:e.q.y,z:e.q.z,w:e.q.w},sid:W.sid,x:{mis},hello:`Aboard ${nm} with ${st.n} compan${st.n===1?'y':'ies'}, four soldiers to a company: one squad goes in with you, the next follows when it falls. ${base?'Clear the hangar, get through the doors, take the command console.':'Clear the breach, get through the doors, take the helm.'}`})}catch(err){lrErr(err);LR=null}
   if(m!==''||!LR){W.bdOn=null;return false}return true}
 function bdPush(e){const p=W&&W.player;if(!p||!e)return;let dx=p.x-e.x,dy=p.y-e.y,dz=p.z-e.z;const d=Math.hypot(dx,dy,dz)||1;p.vx=(e.vx||0)+dx/d*45;p.vy=(e.vy||0)+dy/d*45;p.vz=(e.vz||0)+dz/d*45;cam.snap=true}
 // ---- how it comes out
-function bdBoardDone(o){const X=W&&W.bdOn;if(!X||X.fin)return;X.fin=1;const P=S.player,e=X.e,st=X.st,name=e.tok?e.tok.name:'the escort';delete P.bdSave;let A=o.A,G=o.G;const co=n=>`${n} compan${n===1?'y':'ies'}`;
-  if(o.res==='win'){bdPrize(X,Math.max(0,Math.floor(A)),o.keep?'keep':'scuttle','');return}
+function bdBoardDone(o){const X=W&&W.bdOn;if(!X||X.fin)return;X.fin=1;const P=S.player,e=X.e,st=X.st,name=e.tok?e.tok.name:e.rec?e.rec.name:'the escort',side=bdTgtSide(e);delete P.bdSave;let A=o.A,G=o.G;const co=n=>`${n} compan${n===1?'y':'ies'}`;
+  if(o.res==='win'){if(st.sid){bdBaseWin(X,Math.max(0,Math.floor(A)),'',!!o.keep);return}bdPrize(X,Math.max(0,Math.floor(A)),o.keep?'keep':'scuttle','');return}
   if(o.res==='down'){
     // your companies fight on without you: today's exchange, with what each side has left
     for(let i=0;i<40&&A>0&&G>0;i++){const a=A,g=G;A-=g*.3*(.6+Math.random()*.8);G-=a*.3*(.6+Math.random()*.8)}
-    if(G>0){W.bdCell={name,side:e.side,n:st.n,e};P.bdSave={cell:1,name,side:e.side,n:st.n};feed(`✕ The boarding of ${name} failed: you went down and your ${co(st.n)} were lost. You are a prisoner.`,'bad');return}
+    if(G>0){W.bdCell={name,side,n:st.n,e};P.bdSave={cell:1,name,side,n:st.n};feed(`✕ The boarding of ${name} failed: you went down and your ${co(st.n)} were lost. You are a prisoner.`,'bad');return}
+    if(st.sid){const R=e.rec;bdBaseWin(X,Math.max(0,Math.floor(A)),'You went down, but your companies took it and carried you out. ',!(P.sworn||R&&R.was));return}
     bdPrize(X,Math.max(0,Math.floor(A)),'scuttle','You went down, but your companies took her and carried you out. ');return}
   const left=Math.max(0,Math.floor(A));P.troops=Math.min(pwCap(),left);W.bdOn=null;bdPush(e);feed(`Your companies fell back from ${name}: ${left} of ${st.n} came home.`,'warn')}
+// a station or depot taken: as when companies take it (asbBaseWin): your own fallen base comes back, any other goes to your sworn
+// power, which pays for it; your companies stay aboard to hold it, as they do today
+function bdBaseWin(X,left,pre,keep){const P=S.player,e=X.e;W.bdOn=null;bdPush(e);if(pre)feed(pre,'good');try{if(keep&&e.rec&&e.rec.was)fallRetake(e.rec,P);else if(keep&&e.rec)bdKeepBase(e.rec,P);else asbBaseWin({k:X.st.tk||'depot',e},P)}catch(err){lrErr(err)}}
+// (the user, 6 Dec 2026) keep a stormed base for your company: it becomes yours as a Depot or Station you built would be, with
+// its level, buildings, modules and store; a power's capital (a core station) becomes a level 5 Station. Its old owner thinks
+// less of you, as when it goes to a power; no power pays. Goods only change hands (a power depot's store becomes the base's own).
+const BD_KEEP_BLD=['storage','defence','hangar','market','forge'];
+function bdKeepBase(R,P){const sid=R.sid,prev=R.owner,core=R.kind==='core';
+  if(core){R.kind='depot';R.pst=1;R.bld=BD_KEEP_BLD.slice();R.hMax=Math.round(R.hMax)}
+  R.stock=R.stock||{};inv.addAll(R.stock,dStore(R));R.store={};R.owner='player';R.pid=pkeyOf(P);R.sell={};R.buy={};R.crew=[];R.eco=R.eco||[];delete R.was;devOf(R);
+  R.name=`${DEF[sid].name} ${R.pst?'Station':'Depot'}`;R.hull=Math.round(R.hMax*.33);R.shield=0;if(S.distress)S.distress=S.distress.filter(d=>d.sid!==sid);try{sectorOwnerReset()}catch(e){}
+  if(FAC_IDS.includes(prev))try{standHit(P,prev,60,'station')}catch(e){}
+  feed(`✓ ${R.name} is yours: your companies hold it for your company${R.pst?` (a level ${staLvl(R)} Station)`:''}. ${fmt(invMass(R.stock))} t in its store.`,'good');try{chron&&chron(`A contractor's company took ${core?'a capital station':'a '+(R.pst?'station':'depot')} in ${DEF[sid].name} from ${sideName(prev)}.`,'',[prev])}catch(e){}
+  try{fallSwap(sid,R,'player')}catch(e){lrErr(e)}}
 function bdPrize(X,left,how,pre){const P=S.player,e=X.e,t=e.tok,name=t?t.name:'the escort';W.bdOn=null;
-  if(how==='keep'&&t&&bdKeepOK(left).ok){const at={x:e.x,y:e.y,z:e.z,q:{x:e.q.x,y:e.q.y,z:e.q.z,w:e.q.w}},hull=e.hull,from=e.side;despawnFrigate(e);t.side='player';delete t.owner;delete t.cmd;delete t.call;t.dest=null;t.jumpTo=null;t.ctl=null;t.crew={};t.hold=0;t.hull=hull;t.shield=0;t.prize={from,T:S.T};
+  if(how==='keep'&&t&&bdKeepOK(left,t).ok){const at={x:e.x,y:e.y,z:e.z,q:{x:e.q.x,y:e.q.y,z:e.q.z,w:e.q.w}},hull=e.hull,from=e.side;despawnFrigate(e);t.side='player';delete t.owner;delete t.cmd;delete t.call;t.dest=null;t.jumpTo=null;t.ctl=null;t.crew={};t.hold=0;t.hull=hull;t.shield=0;t.prize={from,T:S.T};
     spawnFrigate(t,false);const ne=W.ents.find(x=>x.alive&&x.tok===t);if(ne){ne.x=at.x;ne.y=at.y;ne.z=at.z;ne.vx=ne.vy=ne.vz=0;qCopy(ne.q,at.q);ne.hull=Math.min(ne.st.hull,hull);ne.shield=0}
     P.troops=Math.min(pwCap(),left-BRD.keepCrew);bdPush(ne||e);feed(`✓ ${pre}${name} is yours: ${BRD.keepCrew} compan${BRD.keepCrew===1?'y':'ies'} crew her. She needs a yard. Order her from the galaxy map (M).`,'good');return}
   const T=S.econ.treasury,payer=P.sworn||'neutral',prize=Math.min(ASB.prize,T[payer]||0);T[payer]-=prize;P.credits+=prize;P.troops=Math.min(pwCap(),left);bdPush(e);try{damageShip(e,e.hull+e.shield+1e5,'player',e,'kinetic')}catch(err){}
@@ -937,16 +1000,17 @@ function bdRansom(){const C=W&&W.bdCell;if(!C)return;const P=S.player,to=S.econ.
 // ---- the hold: while you are aboard (or in the cell) your ship rides her hull, and neither ship takes damage
 {const o=playerUpdate;playerUpdate=function(dt){const X=W&&W.bdOn,p=W&&W.player;
   if(X&&p){try{const e=X.e;p.x=e.x+X.off.x;p.y=e.y+X.off.y;p.z=e.z+X.off.z;p.vx=e.vx||0;p.vy=e.vy||0;p.vz=e.vz||0;
-      if(LR&&LR.mis&&LR.mis.real){const H=LR;H.O.x=e.x;H.O.y=e.y+BD_UP;H.O.z=e.z;if(H.bd){X.st.A=H.bd.A;X.st.G=H.bd.G}}
+      if(LR&&LR.mis&&(LR.mis.real||LR.mis.coop)){const H=LR;H.O.x=e.x;H.O.y=e.y+BD_UP;H.O.z=e.z;if(H.bd&&!X.coop){X.st.A=H.bd.A;X.st.G=H.bd.G}}
+      else if(X.coop){W.bdOn=null}
       else if(!W.bdCell&&!X.fin)bdBoardDone({res:'retreat',A:X.st.A,G:X.st.G})}catch(err){lrErr(err)}return}
-  try{if(W){if(W.bdAsk){const n=asbNear();if(W.t-W.bdAsk.t0>BRD.askT||!n||n.t.e!==W.bdAsk.e||n.d>Math.max(120,n.t.r*.6))W.bdAsk=null}
+  try{if(W){if(W.bdAsk){if(W.t-W.bdAsk.t0>BRD.askT||!bdAskTgt(W.bdAsk))W.bdAsk=null}
     const P=S&&S.player;if(P&&P.bdSave&&p&&!LR&&!W.bdCell&&!NET.on&&running)bdResume()}}catch(err){lrErr(err)}
   return o.apply(this,arguments)}}
 {const o=damageShip;damageShip=function(e){const X=W&&W.bdOn;if(X&&(e===X.e||e===W.player))return;return o.apply(this,arguments)}}
 // ---- the screen: the choice at the hull, and the cell
 {const o=drawOverlay;drawOverlay=function(){const r=o.apply(this,arguments);try{if(!S||!W||LR)return r;const c=octx;
-  if(W.bdAsk&&W.bdAsk.e.tok){const A=W.bdAsk,n=S.player.troops,w=560,x=VW/2-w/2,y=128;c.save();c.fillStyle='rgba(8,10,16,.82)';c.fillRect(x,y,w,118);c.strokeStyle='rgba(255,180,120,.7)';c.strokeRect(x+.5,y+.5,w-1,117);c.textAlign='center';c.font='700 14px "JetBrains Mono",monospace';c.fillStyle='#ffd9a0';c.fillText(`BOARD ${A.e.tok.name.toUpperCase()} · ${n} COMPAN${n===1?'Y':'IES'}`,VW/2,y+22);
-    c.font='600 13px "JetBrains Mono",monospace';c.fillStyle='#ece4cf';c.fillText('[1]  Send companies: they fight it out without you',VW/2,y+44);c.fillStyle='#7fe3a0';c.fillText('[2]  Go with them: board her on foot',VW/2,y+62);c.font='500 11px "JetBrains Mono",monospace';c.fillStyle='rgba(236,228,207,.8)';c.fillText(`four soldiers to a company: one squad of ${Math.min(BRD.co.size,n*BRD.co.size)} goes in with you, the next follows when it falls`,VW/2,y+78);c.font='500 11px "JetBrains Mono",monospace';c.fillStyle='rgba(159,232,192,.85)';c.fillText(`with you: ${BRD.wpn[bdFoot().wpn].name.toLowerCase()} · ${BRD.gren.stack} ${BRD.gren.names[bdGrenPick()].toLowerCase()} grenades ([G] changes the type) · ${BRD.drone.name} ${BRD.drone.kind}`,VW/2,y+95);c.font='500 11px "JetBrains Mono",monospace';c.fillStyle='rgba(236,228,207,.6)';c.fillText(`Esc calls it off · ${Math.max(0,Math.ceil(BRD.askT-(W.t-A.t0)))} s`,VW/2,y+111);c.restore()}
+  if(W.bdAsk&&W.bdAsk.e&&!W.cvBr&&!W.bdAsk.coop){const A=W.bdAsk,n=S.player.troops,w=560,x=VW/2-w/2,y=128;c.save();c.fillStyle='rgba(8,10,16,.82)';c.fillRect(x,y,w,118);c.strokeStyle='rgba(255,180,120,.7)';c.strokeRect(x+.5,y+.5,w-1,117);c.textAlign='center';c.font='700 14px "JetBrains Mono",monospace';c.fillStyle='#ffd9a0';c.fillText(`BOARD ${bdTgtName(A.e).toUpperCase()} · ${n} COMPAN${n===1?'Y':'IES'}${A.cv?' · TROOP BAY':''}`,VW/2,y+22);
+    c.font='600 13px "JetBrains Mono",monospace';c.fillStyle='#ece4cf';c.fillText(A.cv&&A.e.role==='frigate'?'[1]  Send companies: the troop bay lands them':'[1]  Send companies: they fight it out without you',VW/2,y+44);c.fillStyle='#7fe3a0';c.fillText(A.e.rec?'[2]  Go with them: storm it on foot':'[2]  Go with them: board her on foot',VW/2,y+62);c.font='500 11px "JetBrains Mono",monospace';c.fillStyle='rgba(236,228,207,.8)';c.fillText(`four soldiers to a company: one squad of ${Math.min(BRD.co.size,n*BRD.co.size)} goes in with you, the next follows when it falls`,VW/2,y+78);c.font='500 11px "JetBrains Mono",monospace';c.fillStyle='rgba(159,232,192,.85)';c.fillText(`with you: ${BRD.wpn[bdFoot().wpn].name.toLowerCase()} · ${BRD.gren.stack} ${BRD.gren.names[bdGrenPick()].toLowerCase()} grenades ([G] changes the type) · ${BRD.drone.name} ${BRD.drone.kind}`,VW/2,y+95);c.font='500 11px "JetBrains Mono",monospace';c.fillStyle='rgba(236,228,207,.6)';c.fillText(`Esc calls it off · ${Math.max(0,Math.ceil(BRD.askT-(W.t-A.t0)))} s`,VW/2,y+111);c.restore()}
   bdCellShow()}catch(e){lrErr(e)}return r}}
 // the cell is a page of its own over everything (the flight HUD's panels would show through a drawn one)
 function bdCellShow(){let el=document.getElementById('bdCell');const C=W&&W.bdCell;if(!C){if(el&&el.style.display!=='none'){el.hidden=true;el.style.display='none'}return}
@@ -956,7 +1020,7 @@ function bdCellShow(){let el=document.getElementById('bdCell');const C=W&&W.bdCe
 <div style="margin-top:14px">${esc(FACTIONS[C.side]?FACTIONS[C.side].short:C.side==='pirate'?'The Unbound':'Her captain')} will put you back aboard your ship for a ransom of ${fmt(BRD.ransom)} cr.</div>${pay<BRD.ransom?`<div style="opacity:.8">You have ${fmt(pay)} cr: they will take what you have.</div>`:''}
 <button class="btn pri" type="button" data-pay="1" style="margin-top:26px;font-size:15px">Pay ${fmt(pay)} cr and go free <kbd>Enter</kbd></button></div>`}}
 // ---- a save made mid-boarding keeps the fight
-function bdSnap(H){const B=H.bd,X=W.bdOn,r2=v=>Math.round(v*100)/100;return{st:{tok:X.st.tok,n:X.st.n,A:B.A,G:B.G},G0:B.G0,sq:B.sq||0,rallied:!!B.rallied,coT:B.coT?Math.max(0,B.coT-W.t):0,callT:B.callT?Math.max(0,B.callT-W.t):0,callN:B.callN||0,callCd:B.callCd?Math.max(0,B.callCd-W.t):0,kit0:B.kit0||null,
+function bdSnap(H){const B=H.bd,X=W.bdOn,r2=v=>Math.round(v*100)/100;return{st:Object.assign({},X.st,{A:B.A,G:B.G,kind:X.st.kind||'escort'}),G0:B.G0,sq:B.sq||0,rallied:!!B.rallied,coT:B.coT?Math.max(0,B.coT-W.t):0,callT:B.callT?Math.max(0,B.callT-W.t):0,callN:B.callN||0,callCd:B.callCd?Math.max(0,B.callCd-W.t):0,kit0:B.kit0||null,
   me:{x:r2(H.x),z:r2(H.z),yaw:r2(H.yaw),pitch:r2(H.pitch),room:H.room,sh:r2(B.shield),hp:r2(B.hp),armor:r2(B.armor),heat:r2(B.heat),cells:B.cells,med:B.med,kills:B.kills,wpn:B.wpn,util:B.util,arm:B.arm},
   gates:JSON.parse(JSON.stringify(H.gates)),clear:Object.assign({},B.clear),alarm:!!B.alarm,key:!!B.key,drop:B.drop||null,robotOut:B.robotOut||0,secDone:!!H.secDone,
   waves:B.waves||0,alarmOff:!!B.alarmOff,foes:B.foes.map(f=>({room:f.room,rf:f.rf?1:0,x:r2(f.x),z:r2(f.z),yaw:r2(f.yaw),hp:r2(f.hp),armor:r2(f.armor),dead:!!f.dead,off:!!f.off,seen:!!f.seen})),allies:B.allies.map(a=>({x:r2(a.x),z:r2(a.z),hp:r2(a.hp),dead:!!a.dead,sq:a.sq||0,team:a.team||0}))}}
@@ -966,8 +1030,8 @@ function bdRestore(H,V){const B=H.bd,t=W.t;if(V.me.wpn&&BRD.wpn[V.me.wpn]){B.wpn
   B.sq=V.sq||0;B.rallied=!!V.rallied;if(V.kit0)B.kit0=V.kit0;if(V.coT)B.coT=t+V.coT;if(V.callT){B.callT=t+V.callT;B.callN=V.callN}if(V.callCd)B.callCd=t+V.callCd;for(const v of V.allies)while(B.teams.length<=(v.team||0))B.teams.push({order:{k:'follow',n:0}});V.allies.forEach((v,i)=>{const a=B.allies[i];if(!a)return;a.x=v.x;a.z=v.z;a.hp=v.hp;a.dead=v.dead;a.sq=v.sq||0;if(v.team!==undefined)a.team=v.team;a.join=false;if(v.dead)a.deadT=t-9;a.n.x=a.x;a.n.z=a.z});B.trail=[[H.x,H.z]];B.trN=1;bdSay(B,'Back in the fight where you left it')}
 {const o=serialize;serialize=function(){try{const P=S&&S.player;if(P&&!NET.on){if(LR&&LR.bd&&LR.mis&&LR.mis.real&&W&&W.bdOn&&!LR.bd.down)P.bdSave=bdSnap(LR);else if(!(W&&W.bdCell)&&!(P.bdSave&&!W.bdOn&&!LR))delete P.bdSave}}catch(e){lrErr(e)}return o.apply(this,arguments)}}
 function bdResume(){const P=S.player,V=P.bdSave,p=W.player;if(!V||P.docked||W.dead)return;if(V.cell){W.bdCell={name:V.name,side:V.side,n:V.n,e:null};return}
-  const e=W.ents.find(x=>x.alive&&x.role==='frigate'&&x.tok&&x.tok.id===V.st.tok&&x.side!=='player');let ok=false;
-  if(e){const r=e.st.radius*.9+p.st.radius;p.x=e.x+r;p.y=e.y;p.z=e.z;p.vx=p.vy=p.vz=0;try{ok=bdBoardEnter({tok:V.st.tok,n:V.st.n,A:V.st.A,G:V.st.G},V)}catch(err){lrErr(err)}}
+  const e=bdTgtEnt(V.st);let ok=false;
+  if(e){const r=(e.st?e.st.radius:e.r||120)*.9+p.st.radius;p.x=e.x+r;p.y=e.y;p.z=e.z;p.vx=p.vy=p.vz=0;try{ok=bdBoardEnter(Object.assign({},V.st,{kind:V.st.kind||'escort'}),V)}catch(err){lrErr(err)}}
   if(!ok){delete P.bdSave;const left=Math.max(0,Math.floor(V.st.A));P.troops=Math.min(pwCap(),left);feed(`The boarding could not be picked up again: your ${left} compan${left===1?'y':'ies'} fell back to your ship.`,'warn')}}
 
 // ============================================================ sound indoors (5 Dec 2026)

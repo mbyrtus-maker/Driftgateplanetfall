@@ -12,9 +12,15 @@
 //    for eight seconds. Win and the station or depot flies your sworn power's flag, the outpost is yours (or your power's), the
 //    capital ship is taken as a prize and scuttled (prize money). Lose and the companies are lost.
 //  - Colonies: land beside a drop zone and press F, as before.
-const ASB={hauls:['courier','freighter','bulker'],per:12,gradeK:.25,relV:80,fight:8,gar:{core:12,depot:6,outpost:4,frigate:5},prize:4000,pay:{core:6000,depot:3000,outpost:1500},alertGap:60};
+const ASB={hauls:['courier','freighter','bulker'],per:12,gradeK:.25,relV:80,fight:8,gar:{core:12,depot:6,outpost:4,frigate:5,escort:5,destroyer:5,carrier:5,station:[6,6,6,6,6]},prize:4000,pay:{core:6000,depot:3000,outpost:1500},alertGap:60};
 UTIL.abay={name:'Assault Bay',desc:'Haulers only: a troop deck in the hold. Carries about a company per 12 t of hold (a quarter more each grade), to storm gates, board stations, depots, outposts and crippled capital ships, and land at colony drop zones.'};
 PART.abay='pt_abay';PART_RC.abay={plate:6,wire:3,coil:1};PART_COL.abay='#ff9a6b';ITEMS.pt_abay={name:UTIL.abay.name,recipe:PART_RC.abay,col:PART_COL.abay,part:'abay'};ITEM_ORDER.push('pt_abay');CRAFTABLE.push('pt_abay');try{BR_PLAIN.push('abay')}catch(e){}
+// (STEP 4, 6 Dec 2026) the garrison by target type, all in ASB.gar: today every capital ship is 5 (the old 'frigate' value) and a
+// player-built Station counts as a depot (6) at every level; the user's proposed ladders (escort 3 / destroyer 5 / carrier 8;
+// Station 8 to 16 by level) wait for live test battles. Multiplied by (0.4 + hull left) as before.
+function asbCapKind(tok){return!tok?'frigate':isEsc(tok)?'escort':isCar(tok)?'carrier':'destroyer'}
+function asbStaLvl(R){try{return R&&R.pst?clamp(staLvl(R)|0,1,5):0}catch(e){return 0}}
+function asbGarOf(t){const G=ASB.gar;if(t.k==='frigate'){const v=G[asbCapKind(t.e&&t.e.tok)];return v!=null?v:G.frigate}if(t.k==='depot'){const R=t.e&&t.e.rec,l=asbStaLvl(R);if(l&&G.station&&G.station[l-1]!=null)return G.station[l-1]}return G[t.k]}
 function asbHauler(P){return ASB.hauls.includes((P||S.player).cls)}
 pwCap=function(){const p=W&&W.player,P=S.player;if(!p||!fitHas(P,'abay')||!asbHauler(P))return 0;const g=fitUG(P,'abay')||1;return Math.max(1,Math.floor((p.st.cargo||10)/ASB.per*(1+ASB.gradeK*(g-1))))};
 // troops without a bay can't board (load them only into a fitted hauler)
@@ -37,13 +43,16 @@ function asbKey(){const p=W&&W.player,P=S.player;if(!p||P.docked||W.dead||NET.cl
   const n0=P.troops;P.troops=0;W.asb={t,n:n0,t0:W.t};SFX.clunk&&SFX.clunk();flash(`Boarding ${t.name}: ${n0} compan${n0===1?'y':'ies'} away.`);return true}
 function asbTick(){const B=W&&W.asb;if(!B)return;const t=B.t,p=W.player;if(Math.random()<.3&&t.e){const a=Math.random()*TAU;fxSpark&&fxSpark({x:t.e.x+Math.cos(a)*t.r*.8,y:t.e.y+(Math.random()-.5)*t.r*.5,z:t.e.z+Math.sin(a)*t.r*.8},'#ffd9a0',6)}
   if(W.t-B.t0<ASB.fight)return;W.asb=null;const P=S.player;
-  const hk=t.k==='frigate'?t.e.hull/t.e.st.hull:t.k==='outpost'?.6:(t.e.rec?t.e.rec.hull/t.e.rec.hMax:.5);let A=B.n,G=ASB.gar[t.k]*(.4+hk);
+  const hk=t.k==='frigate'?t.e.hull/t.e.st.hull:t.k==='outpost'?.6:(t.e.rec?t.e.rec.hull/t.e.rec.hMax:.5);let A=B.n,G=asbGarOf(t)*(.4+hk);
   for(let i=0;i<40&&A>0&&G>0;i++){const a=A,g=G;A-=g*.3*(.6+Math.random()*.8);G-=a*.3*(.6+Math.random()*.8)}
   if(G>0){feed(`✕ The boarding of ${t.name} failed: your ${B.n} compan${B.n===1?'y':'ies'} were lost.`,'bad');return}
   const left=Math.max(0,Math.floor(A));
   if(t.k==='frigate'){const e=t.e,T=S.econ.treasury,payer=P.sworn||'neutral',prize=Math.min(ASB.prize,T[payer]||0);T[payer]-=prize;P.credits+=prize;try{damageShip(e,e.hull+e.shield+1e5,'player',e,'kinetic')}catch(err){}feed(`✓ Your troops took ${t.name}: a prize crew scuttled her. Prize money ${fmt(prize)} cr${P.sworn?' from '+sideName(P.sworn):' from the Compact prize court'}.`,'good');P.troops=Math.min(pwCap(),left);return}
   if(t.k==='outpost'){const o=t.e.o,prev=o.owner;capture(o,P.sworn||'player');if(P.sworn){const T=S.econ.treasury,q=Math.min(ASB.pay.outpost,T[P.sworn]||0);T[P.sworn]-=q;P.credits+=q;if(q)feed(`${sideName(P.sworn)} paid ${fmt(q)} cr for the outpost.`,'good')}if(FAC_IDS.includes(prev))standHit(P,prev,40,'outpost');feed(`✓ Your troops took ${o.name}${P.sworn?' for '+sideName(P.sworn):''}.`,'good');return}
-  const R=t.e.rec,prev=R.owner;if(R.was&&!P.sworn){fallRetake(R,P);feed(`✓ Your troops retook your ${R.pst?'station':'depot'} in ${DEF[R.sid].name}.`,'good');return}
+  asbBaseWin(t,P)}
+// a station or depot taken (by the eight-second fight, or on foot from its command console): your own fallen base comes back to you;
+// any other goes to your sworn power, which pays for it
+function asbBaseWin(t,P){const R=t.e.rec,prev=R.owner;if(R.was&&!P.sworn){fallRetake(R,P);feed(`✓ Your troops retook your ${R.pst?'station':'depot'} in ${DEF[R.sid].name}.`,'good');return}
   captureDepot(R.sid,P.sworn);{const T=S.econ.treasury,q=Math.min(ASB.pay[t.k]||0,T[P.sworn]||0);T[P.sworn]-=q;P.credits+=q;if(q)feed(`${sideName(P.sworn)} paid ${fmt(q)} cr for the ${t.k==='core'?'station':'depot'}.`,'good')}if(FAC_IDS.includes(prev))standHit(P,prev,60,'station');standWork(P,P.sworn,15,'station taken');feed(`✓ Your troops took ${R.name} for ${sideName(P.sworn)}.`,'good')}
 {const o=pwKey;pwKey=function(){try{if(asbKey())return true}catch(e){console.error(e)}return o.apply(this,arguments)}}
 {const o=playerUpdate;playerUpdate=function(dt){const r=o.apply(this,arguments);try{if(W&&W.player&&!NET.cl){W.asbA=(W.asbA||0)+dt;if(W.asbA>1){W.asbA=0;asbAlertTick()}asbTick()}}catch(e){console.error(e)}return r}}

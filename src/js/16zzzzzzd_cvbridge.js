@@ -136,6 +136,8 @@ function cvBrBuild(g,line,pal,K){const R=CVBR.room,H=R.h,X=R.x,Z=R.z,T=cvBrSty(l
   const top=(x,y,z,w,d,col,em)=>Qd([x-w/2,y,z-d/2],[x+w/2,y,z-d/2],[x+w/2,y,z+d/2],[x-w/2,y,z+d/2],col,em,[x,-50,z]);
   const pipe=(x,y,z,r,len,col,em)=>g.set(x,y,z,cvRx(Math.PI/2)).cyl(r,r,len,6,col,em,false);
   const PF=T.prof,xc=PF[PF.length-1][0],[w0,w1]=T.win,seams=[];
+  // (graphics, 6 Dec 2026) a Troop Bay's socket is a hatchway into its compartment (IW_ART.troopBay): the wall opens there
+  T.tb=[0,1,2].map(i=>typeof IW_ART!=='undefined'&&IW_ART.on&&IW_ART.troopBay&&K[i]==='troops'?1:0);const tbS=s=>T.tb[s>0?1:2];
   for(let i=0;i<CVBR_RZ.length-1;i++){const a=CVBR_RZ[i],b=CVBR_RZ[i+1],n=Math.round((b-a)/1.15);for(let j=0;j<n;j++)seams.push([a+(b-a)*j/n,a+(b-a)*(j+1)/n,i])}
   // deck: plates, a grated walkway from the helm aft and across to the side stations, lit edges
   bx(0,-.1,0,X*2+.4,.14,Z*2+.4,T.DK);
@@ -146,13 +148,14 @@ function cvBrBuild(g,line,pal,K){const R=CVBR.room,H=R.h,X=R.x,Z=R.z,T=cvBrSty(l
   else for(let i=0;i<26;i++){const a=rn()*TAU,r=.3+rn()*.5;g.set((rn()-.5)*7.6,.01,(rn()-.5)*11.5,cvRy(a),1,.04,.7).sphere(r,3,7,v(T.WK,.2))}
   // walls: the cross-section skinned panel by panel, the forward bay open as side windows where the line has them
   for(const[za,zb,sp]of seams)for(const s of[1,-1]){const sw=sp===3&&T.sideWin[s>0?0:1];
-    for(let i=0;i<PF.length-1;i++){const[x0,y0]=PF[i],[x1,y1]=PF[i+1],ym=(y0+y1)/2;if(sw&&ym>1.05&&ym<2.45)continue;if(sp===3&&T.slit&&ym>1.05&&ym<2.45){for(const[a,b]of[[y0,T.slit[0]],[T.slit[1],y1]])Qd([s*x0,a,za],[s*x0,a,zb],[s*x0,b,zb],[s*x0,b,za],pc(T.PN),0,[s*40,1.5,(za+zb)/2]);continue}
+    for(let i=0;i<PF.length-1;i++){const[x0,y0]=PF[i],[x1,y1]=PF[i+1],ym=(y0+y1)/2;if(sw&&ym>1.05&&ym<2.45)continue;if(tbS(s)&&sp===1&&za>-2.8&&zb<-.4&&ym<2.45)continue;if(sp===3&&T.slit&&ym>1.05&&ym<2.45){for(const[a,b]of[[y0,T.slit[0]],[T.slit[1],y1]])Qd([s*x0,a,za],[s*x0,a,zb],[s*x0,b,zb],[s*x0,b,za],pc(T.PN),0,[s*40,1.5,(za+zb)/2]);continue}
       Qd([s*x0,y0,za],[s*x0,y0,zb],[s*x1,y1,zb],[s*x1,y1,za],pc(ym<1.05?T.LO:ym<2.45?T.PN:T.UP),0,[s*40,1.5,(za+zb)/2])}
     Qd([s*xc,H,za],[s*xc,H,zb],[0,H,zb],[0,H,za],v(T.CE),0,[0,50,0]);
     if(!sw&&!o&&!(sp===3&&T.slit)&&!(sp===1&&za<-.7&&zb>-2.5))bx(s*(X-.012),1.75,(za+zb)/2,.024,1.2,zb-za-.12,pc(scaleC(T.PN,L==='freehold'?.9:1.04)))}
   for(const s of[1,-1]){const sw=T.sideWin[s>0?0:1];
-    bx(s*(X-.035),1.05,sw?-1.65:0,.07,.07,sw?9.9:Z*2,o?T.RB:T.TR);bx(s*(X-.035),2.45,sw?-1.65:0,.07,.07,sw?9.9:Z*2,o?T.RB:T.TR);
-    if(!o)bx(s*(X-.08),.98,sw?-1.65:0,.012,.03,sw?9.9:Z*2,T.AC,.65);
+    const rl=(x,y,w,h,col,em)=>{const z1=sw?3.3:Z;if(tbS(s)){bx(x,y,(-Z-2.75)/2,w,h,Z-2.75,col,em);bx(x,y,(z1-.45)/2,w,h,z1+.45,col,em)}else bx(x,y,sw?-1.65:0,w,h,sw?9.9:Z*2,col,em)};
+    rl(s*(X-.035),1.05,.07,.07,o?T.RB:T.TR);bx(s*(X-.035),2.45,sw?-1.65:0,.07,.07,sw?9.9:Z*2,o?T.RB:T.TR);
+    if(!o)rl(s*(X-.08),.98,.012,.03,T.AC,.65);
     if(sw){bx(s*(X-.02),1.02,4.95,.2,.1,3.3,o?T.RB:T.TR);bx(s*(X-.02),2.48,4.95,.2,.1,3.3,o?T.RB:T.TR);for(const z of[4.4,5.5])bx(s*(X-.03),1.75,z,.1,1.4,o?.14:.07,o?T.RB:T.TR,0,o?cvRx(z>5?.12:-.12):null)}
     bx(s*(X-.1),1.75,Z-.1,.22,1.5,.22,o?T.RB:T.TR)}
   // ribs and deckhead beams on the cross-section
@@ -166,7 +169,7 @@ function cvBrBuild(g,line,pal,K){const R=CVBR.room,H=R.h,X=R.x,Z=R.z,T=cvBrSty(l
   for(const[mx,mw,lean]of T.mull)bx(mx,(w0+w1)/2,Z-.02,mw,(w1-w0)*1.04,o?.2:.14,o?T.RB:T.TR,0,cvRz(lean));
   if(!o){const f=cvFr(g,[0,w1+.29,Z-.4],cvRx(.8));f(0,-.04,0).box(2.4,.05,.5,T.TR);for(let i=0;i<14;i++)f(-1.04+i*.16,-.075,(i%2)*.12-.06).box(.09,.02,.07,i%4===0?T.AM:i%5===2?T.GL:[.28,.3,.34],i%4===0||i%5===2?.85:.2)}
   // aft bulkhead: plates, the hatch to starboard, lockers to port, a status board over the spine station
-  bx(0,H/2,-Z-.1,X*2+.4,H,.2,T.LO);
+  if(T.tb[0]){for(const s of[-1,1])bx(s*(X+.2+.75)/2,H/2,-Z-.1,X+.2-.75,H,.2,T.LO);bx(0,(H+2.15)/2,-Z-.1,1.5,H-2.15,.2,T.LO)}else bx(0,H/2,-Z-.1,X*2+.4,H,.2,T.LO);
   for(let i=0;i<8;i++){const w=X/4,x=-X+w*(i+.5);if(Math.abs(x)<1||o)continue;bx(x,1.75,-Z+.012,w-.1,1.3,.024,pc(T.PN));bx(x,.5,-Z+.012,w-.1,.9,.024,pc(T.LO))}
   if(o){g.set(2.9,1.15,-Z+.05,cvRx(Math.PI/2)).torus(.85,.2,10,5,T.RB);g.set(2.9,1.15,-Z+.03,cvRx(Math.PI/2)).cyl(.8,.8,.04,10,T.DK);for(let i=0;i<5;i++)g.set(2.9,1.15,-Z+.07,cvRz(i/5*Math.PI)).box(1.5,.05,.03,scaleC(T.PN,.6));
     for(let i=0;i<7;i++){const r=.16+rn()*.14;g.set(-3.6+rn()*1.6,r*.8,-Z+.3+rn()*.3).sphere(r,5,8,mixC(T.PN,T.GL,.35+rn()*.3),.45)}}
@@ -182,9 +185,9 @@ function cvBrBuild(g,line,pal,K){const R=CVBR.room,H=R.h,X=R.x,Z=R.z,T=cvBrSty(l
   // side walls between the stations: displays, pipework, a breaker cabinet, a jump seat
   cvBrWalls(g,T,rn,bx,pipe);
   cvBrHelm(g,T,rn);cvBrTable(g,T,rn);
-  const pos=[[0,-5.2,Math.PI,1.4],[3.6,-1.6,Math.PI/2,1],[-3.6,-1.6,-Math.PI/2,1]];for(let i=0;i<3;i++)cvBrGunner(g,T,rn,pos[i][0],pos[i][1],pos[i][2],pos[i][3],K[i]);
+  const pos=[[0,-5.2,Math.PI,1.4],[3.6,-1.6,Math.PI/2,1],[-3.6,-1.6,-Math.PI/2,1]];for(let i=0;i<3;i++)if(T.tb[i])IW_ART.troopBay(g,T,rn,i);else cvBrGunner(g,T,rn,pos[i][0],pos[i][1],pos[i][2],pos[i][3],K[i]);
   cvBrExtras(g,T,rn,bx,top,pipe);
-  const glow=[[0,1.5,.2,T.GL,.24,3],[0,1.1,5.7,T.GL,.2,2.5],[0,1.75,6.6,[.55,.65,.9],.3,5]];for(let i=0;i<3;i++)if(K[i])glow.push([pos[i][0]*1.15,1.3,pos[i][1]*1.1,cvBrModCol(K[i],T),.3,2.2]);
+  const glow=[[0,1.5,.2,T.GL,.24,3],[0,1.1,5.7,T.GL,.2,2.5],[0,1.75,6.6,[.55,.65,.9],.3,5]];for(let i=0;i<3;i++)if(T.tb[i]){const c=IW_ART.troopBayAt(i);glow.push([c[0],1.9,c[1],T.LT,.42,3.4],[c[2],1.6,c[3],[1,.3,.22],.3,2])}else if(K[i])glow.push([pos[i][0]*1.15,1.3,pos[i][1]*1.1,cvBrModCol(K[i],T),.3,2.2]);
   cvBrLight(g.d,T,glow);return T}
 function cvBrLamps(g,T,rn,bx,top){const H=CVBR.room.h,L=T.line,xc=T.prof[T.prof.length-1][0];
   if(L==='halcyon'){for(const[z,r]of[[.2,1.25],[4.6,.75],[-4.6,.75]]){g.set(0,H-.05,z).torus(r,.07,24,3,T.RB);g.set(0,H-.1,z).torus(r,.035,24,3,T.LT,1)}
@@ -242,7 +245,7 @@ function cvBrExtras(g,T,rn,bx,top,pipe){const R=CVBR.room,X=R.x,Z=R.z,H=R.h,L=T.
   if(L==='pirate'){   // plate welded over a pane, patches, crates, a barrel, a line of salvaged lamps
     bx(-3.6,(w0+w1)/2,Z-.03,2,1.5,.06,T.mix[0],0,cvRz(.03));bx(-3.6,1.8,Z-.07,1.3,.1,.02,T.DK);for(const[px,py]of[[-4.4,1.2],[-2.75,1.25],[-4.4,2.3],[-2.75,2.32]])bx(px,py,Z-.07,.06,.06,.03,T.MT);
     bx(.7,1.7,Z-.05,.05,1.5,.05,T.MT,0,cvRz(.9));
-    for(let i=0;i<14;i++){const s=i%2?1:-1,z=-6+rn()*9,y=.4+rn()*2.2;bx(s*(X-.02),y,z,.03,.3+rn()*.5,.4+rn()*.7,v0(T,rn),0,cvRx((rn()-.5)*.3))}
+    for(let i=0;i<14;i++){const s=i%2?1:-1,z=-6+rn()*9,y=.4+rn()*2.2;if(T.tb&&T.tb[s>0?1:2]&&z>-3.4&&z<.2){rn();rn();rn();rn();continue}bx(s*(X-.02),y,z,.03,.3+rn()*.5,.4+rn()*.7,v0(T,rn),0,cvRx((rn()-.5)*.3))}
     bx(-4.05,.35,-6.05,.9,.7,.9,T.mix[2]);bx(-3.9,1,-6.1,.7,.6,.7,T.mix[0],0,cvRy(.3));bx(-3.2,.25,-5.95,.6,.5,.6,T.mix[3],0,cvRy(-.2));for(const y of[.2,.5])bx(-4.05,y,-5.59,.92,.04,.012,T.DK);
     g.set(-4.15,.45,-5.25).cyl(.3,.3,.9,10,[.3,.36,.34]);for(const y of[.2,.7])g.set(-4.15,y,-5.25).torus(.3,.02,10,3,T.MT);
     for(let i=0;i<10;i++){const z=-6.2+i*.5;bx(X-.06,2.62-Math.sin(i/9*Math.PI)*.14,z,.02,.02,.5,[.1,.1,.1]);g.set(X-.07,2.56-Math.sin(i/9*Math.PI)*.14,z).sphere(.04,4,6,[T.AM,T.RD,T.GR,[.5,.7,1]][i%4],1)}
@@ -331,17 +334,20 @@ function cvBrOff(){const P=S&&S.player,fac=S&&S.unb?'pirate':P&&P.faction,F=fmFa
 // your own hull is drawn with the room's box cut out of it (triangles split down to the box's edge), so no plate comes through
 // the floor or the consoles. Other views of your ship keep the whole hull.
 function cvDeckMesh(fac,fit){const base=cvMesh(fac,fit),p=W&&W.player;if(!base||!p)return base;const off=cvBrOff(),k=p.st.radius*1.25,R=CVBR.room,
-  bx=[(R.x+.25)/k,(off[1]-.15)/k,(Math.max(off[1]+R.h+1.5,(off[3]||0)+2))/k,(off[2]-R.z-.25)/k,(off[2]+R.z+.25)/k],key='cvdk'+fmFac(fac)+cvFit(fit).join(',')+'|'+bx.map(v=>v.toFixed(4)).join(',');
+  bx=[(R.x+.25)/k,(off[1]-.15)/k,(Math.max(off[1]+R.h+1.5,(off[3]||0)+2))/k,(off[2]-R.z-.25)/k,(off[2]+R.z+.25)/k],key='cvdk'+fmFac(fac)+cvFit(fit).join(',')+(typeof IW_ART!=='undefined'&&IW_ART.on?'b':'')+'|'+bx.map(v=>v.toFixed(4)).join(',');
   if(MESH[key])return MESH[key];const F=fmFac(fac),m=CV.mdl[F]||FAC_MDL[F]&&FAC_MDL[F].corvette,H=MDL.i[m],f=cvFit(fit),pal=mdlPal(F==='wraith'?'wraith':F),g=mdlTris(m,F,1,new GB());
   if(H.so&&H.sn)H.so.forEach((q,i)=>{const kk=f[i],sn=H.sn[i];if(!kk||!sn||!mdlHas('cvp_'+kk))return;const n=[sn[0],sn[1],sn[2]],sc=sn[3];cvPart(g,'cvp_'+kk,pal,cvRot(n),sc,[q[0]+n[0]*.03*sc,q[1]+n[1]*.03*sc,q[2]+n[2]*.03*sc])});
-  const D=g.d,out=[],inB=(x,y,z)=>Math.abs(x)<bx[0]&&y>bx[1]&&y<bx[2]&&z>bx[3]&&z<bx[4];
+  let D=g.d,out=[],B6=[-bx[0],bx[0],bx[1],bx[2],bx[3],bx[4]];const inB=(x,y,z)=>x>B6[0]&&x<B6[1]&&y>B6[2]&&y<B6[3]&&z>B6[4]&&z<B6[5];
   const cut=(v,dep)=>{let lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];for(let j=0;j<3;j++)for(let a=0;a<3;a++){const w=v[j*10+a];if(w<lo[a])lo[a]=w;if(w>hi[a])hi[a]=w}
-    if(hi[0]<=-bx[0]||lo[0]>=bx[0]||hi[1]<=bx[1]||lo[1]>=bx[2]||hi[2]<=bx[3]||lo[2]>=bx[4]){for(const x of v)out.push(x);return}
+    if(hi[0]<=B6[0]||lo[0]>=B6[1]||hi[1]<=B6[2]||lo[1]>=B6[3]||hi[2]<=B6[4]||lo[2]>=B6[5]){for(const x of v)out.push(x);return}
     if(inB(v[0],v[1],v[2])&&inB(v[10],v[11],v[12])&&inB(v[20],v[21],v[22]))return;
     if(dep>=6){const cx=(v[0]+v[10]+v[20])/3,cy=(v[1]+v[11]+v[21])/3,cz=(v[2]+v[12]+v[22])/3;if(!inB(cx,cy,cz))for(const x of v)out.push(x);return}
     const V=j=>v.slice(j*10,j*10+10),M=(a,b)=>a.map((x,i)=>i<3?(x+b[i])/2:x),A=V(0),B=V(1),C=V(2),ab=M(A,B),bc=M(B,C),ca=M(C,A);
     for(const t of[[A,ab,ca],[ab,B,bc],[ca,bc,C],[ab,bc,ca]])cut([].concat(...t),dep+1)};
-  for(let i=0;i<D.length;i+=30)cut(D.slice(i,i+30),0);g.d=out;
+  for(let i=0;i<D.length;i+=30)cut(D.slice(i,i+30),0);
+  // (graphics) a Troop Bay's compartment stands outside the room's box: the hull is cut clear of it too
+  try{if(typeof IW_ART!=='undefined'&&IW_ART.on&&IW_ART.troopBayBox)for(let i=0;i<3;i++)if(f[i]==='troops'){const q=IW_ART.troopBayBox(i);D=out;out=[];B6=[q[0]/k,q[1]/k,(off[1]-.15)/k,(off[1]+3.3)/k,(off[2]+q[2])/k,(off[2]+q[3])/k];for(let j=0;j<D.length;j+=30)cut(D.slice(j,j+30),0)}}catch(e){}
+  g.d=out;
   return MESH[key]={hull:g.upload(),rim:base.rim,eng:base.eng,mdl:true}}
 {const o=shipMesh;shipMesh=function(fac,cls,e){if(e&&W&&W.cvBr&&e===W.player&&cls==='corvette'){try{const m=cvDeckMesh(fac,S.player.cvm);if(m)return m}catch(err){if(!cvConErr.n++)console.error(err)}}return o.apply(this,arguments)}}
 {const o=updateCamera;updateCamera=function(dt){const r=o.apply(this,arguments);try{const B=W&&W.cvBr,p=W&&W.player;if(B&&p){const bob=Math.sin(B.bob||0)*.03;const oo=cvBrOff();qRot(p.q,B.x+oo[0],CVBR.eye+bob+oo[1],B.z+oo[2],_u);cam.x=p.x+_u.x;cam.y=p.y+_u.y;cam.z=p.z+_u.z;

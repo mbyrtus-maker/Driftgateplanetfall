@@ -4996,3 +4996,43 @@ The user approved a four-stage build on the Lair's walk (uncommitted for review;
   (the owner's treasury over 60,000 cr) takes 10% off and adds stock. Stock is fresh every 30 game minutes; what you buy is gone
   until then.
 - Multiplayer: a guest's purchase runs on the host like other dock actions; on-foot kit is single-player for now (boarding on foot is).
+
+### Boarding on foot, step 4: layouts by target type, bases, the corvette's troop bay, co-op squads (6 Dec 2026, built by Opus; to be agreed and tuned live by the user)
+- **Layouts** (`src/js/16…db_bdlayout.js`, `bdLayout`): every boarding interior is a layout (compartments in route order,
+  doors with kinds: `bulk` opens when the compartment before it is clear, `lock` is hacked, `key` wants the officer's key or a
+  harder hack, none is an open doorway; cover, posts, robots, the security console, the objective, the officer's compartment).
+  The fight's code reads the layout; nothing names a room. The escort's layout is the hand-built one, unchanged.
+- **Destroyer** (6): breach, crew quarters, armoury, engineering (robot, console, officer), gun deck, bridge; bulkhead, two
+  locks, the bridge's key door. **Carrier** (8): breach, crew mess, hangar deck (30 x 38 m, parked fighters in the owner's
+  design as cover, a robot), flight control, engineering (robot, console, officer), magazine, CIC, bridge. "Go with them" works
+  on any crippled hostile capital ship (not the Brood's); keeping her needs a berth by the capital limits (1 carrier, 2
+  destroyers, 3 escorts).
+- **Depots and Stations** (the Assault Bay's choice at a hostile base with its shields down; an unsworn pilot only at their own
+  fallen base, as today): hangar -> service passage (tavern off it) -> workshop (a Depot) or the concourse and its wings
+  (market, storage, defence, hangar wing, yard overlook by level; a garden promenade from level 4) -> the private passage
+  (key door) -> office -> command passage (level 3+) -> command centre, whose command console takes it. A Depot is 7
+  compartments, a level 5 Station 14 (the longest). Taken: your own fallen base comes back to you, any other goes to your sworn
+  power, which pays for it, exactly as when companies take it (`asbBaseWin`). **Keep it for your company** (the user, 6 Dec
+  2026): at the command console the choice is keep it (it becomes your company's Depot or Station with its level, buildings,
+  modules and store, its old owner's standing hit as when it goes to a power, nobody pays; a power's capital core becomes a level
+  5 Station: storage, defence, hangar, market, forge) or, when sworn, hand it to your power (paid, as today). Unsworn pilots can
+  now storm any hostile base (to keep it). Your own fallen base comes back to you either way.
+- **Reach**: a base's Assault Bay reach is already measured from its radius (240 m: max(120, 0.6 x 240) beyond it), well
+  outside its collision (55 m + your hull); a core station boards from 77 m of its centre (tested). The earlier note of an
+  unreachable core was the test rig's (its shields came back).
+- **Garrisons** (`ASB.gar`, one constants object): today's values per type (escort, destroyer, carrier 5, the old 'frigate'
+  value; core 12; depot 6; `station[level]` 6 each, a Station counting as a depot today), x (0.4 + hull left). The proposed
+  ladders (escort 3 / destroyer 5 / carrier 8; Station 8 to 16 by level) wait for the user's live battles.
+- **Corvette troop bay** (`16…dc_bdcorv.js`): on the bridge walk the troop module's socket is the troop bay hatch; E there
+  with a target in reach brings the Assault Bay's choice (1: the troop bay's own landings on a capital, the eight-second
+  fight at a base; 2: on foot with the troop bay's companies).
+- **Co-op squads** (`16…dd_bdcoop.js`): the host boards; guests in the same system are told and join at the hull (F, then 2),
+  each in their own body with their own loadout (the locker's changes now reach the host), in a copy of the same interior.
+  Host-authoritative: the host's game runs every guard and soldier; a guest sends their place, aim, shots, grenades and
+  medkits, the host shoots and hurts for them and sends back the fight about 8 times a second. Each pilot's companies are
+  their own (a guest's soldiers come aboard four at a time and take the host's orders; a loss is a quarter of the guest's
+  company); each pilot's kit comes from their own stock; the prize is the host's call and the host's. The host works the
+  doors, hacks, orders and drone; guests fight, throw grenades, use medkits and can fall back. A downed guest is carried out
+  if it is won; if the host goes down and the companies lose, guests' companies are lost and a downed guest pays the ransom.
+- **Exercise**: the dock's exercise button now cycles the hull (escort, destroyer, carrier, depot, Station 1 to 5).
+- Tests: `boardlayouts.py`, `boardmore.py`, `mp_board.py`.
