@@ -27974,7 +27974,7 @@ function lrUseS(s){const H=LR;if(!H||!s)return;
   if(s.kiosk){lrFast(true);return}
   if(s.id==='bed'){H.back={x:H.x,z:H.z,yaw:H.yaw};H.mode='lie';H.yaw=H.by=H.Pl.bed.lie===undefined?-Math.PI/2:H.Pl.bed.lie;H.pitch=H.bp=.04;H.lieT=S.T;try{lrRestSync()}catch(e){}
     const n=H.site&&H.site.coolTxt||`${LRM.cool} times faster again`;flash(NET.on?`You lie down. Heat cools ${n} while you rest. E gets you up.`:`You lie down. The galaxy's clock runs ${LRM.warp} times faster and heat cools ${n} while you rest. E gets you up.`);return}
-  if(s.id==='lockr'){lrPanel('loadout');return}
+  if(s.id==='lockr'){if(H.R&&typeof drRole==='function'&&drRole(H.R)==='guest'){flash('That is not your locker.');return}lrPanel('loadout');return}
   if(H.site){H.site.use(H,s);return}
   if(s.id==='term'){lrDock('upg');return}if(s.id==='cargo'){lrDock('storage');return}if(s.id==='shop'){lrDock('fab');return}
   if(s.id==='con'){lrPanel('co');if(LR)LR.viaMenu=false;return}
@@ -29513,14 +29513,14 @@ const BRD={
   // drawing
   beamT:.09,hitT:.18,hurtT:.4};
 let BD_LAST=null;
-function bdFoot(){const P=S.player;if(!P.foot)P.foot={wpn:'carbine',upg:{}};const F=P.foot,U=BRD.util;if(!BRD.wpn[F.wpn])F.wpn='carbine';if(!F.upg)F.upg={};if(!BRD.armorT[F.armor])F.armor='medium';if(!Array.isArray(F.util))F.util=['medkit','grenade'];F.util=F.util.filter((k,i,a)=>U[k]&&U.order.includes(k)&&a.indexOf(k)===i).slice(0,U.slots);return F}
+function bdFoot(){const P=S.player;if(!P.foot)P.foot={wpn:'carbine',upg:{}};const F=P.foot,U=BRD.util;if(!BRD.wpn[F.wpn])F.wpn='carbine';if(!F.upg)F.upg={};if(!BRD.armorT[F.armor])F.armor='medium';if(!F.ac||typeof F.ac!=='object')F.ac={};for(const k in BRD.armorT)F.ac[k]=clamp(F.ac[k]===undefined?1:+F.ac[k]||0,0,1);if(F.drone!=='none')F.drone='combat';if(!Array.isArray(F.util))F.util=['medkit','grenade'];F.util=F.util.filter((k,i,a)=>U[k]&&U.order.includes(k)&&a.indexOf(k)===i).slice(0,U.slots);return F}
 function bdHas(B,k){return!!(B&&B.util&&B.util.includes(k))}
 // the weapon in hand with its upgrades applied
 function bdW(B){const k=B&&BRD.wpn[B.wpn]?B.wpn:'carbine',o=BRD.wpn[k],u=(B&&B.upg)||{},U=BRD.upg,g=n=>o[n]===undefined?BRD[n]:o[n],L=n=>Math.min(U.max,u[n]||0);
   const sil=!o.silent&&bdHas(B,'silencer');return{key:k,name:o.name,auto:o.auto,snd:sil?'silenced':o.snd,silent:!!o.silent||sil,pellets:o.pellets||1,sword:o.sword,dmg:g('dmg')*(1+U.dmg.k*L('dmg'))*(sil?BRD.util.silencer.dmg:1),rof:g('rof')*(1+U.rof.k*L('rof')),heatShot:g('heatShot')*(1+U.heat.k*L('heat')),cells:g('cells')+U.cell.add*L('cell'),vent:g('vent')*(1+U.cool.vent*L('cool')),ventWait:g('ventWait'),overheatT:g('overheatT')*(1+U.cool.lock*L('cool')),swapT:g('swapT')*(1+U.cool.swap*L('cool')),range:g('range'),spread:g('spread'),spreadHot:g('spreadHot')}}
-function bdNew(H){const B=bdNew0(H),F=bdFoot();B.wpn=F.wpn;B.upg=F.upg[F.wpn]||{};B.side=1;B.swing=-9;B.takedowns=0;bdKit(B,F.util,F.armor);return B}
+function bdNew(H){const B=bdNew0(H),F=bdFoot();if(F.drone==='none')B.drone=null;B.wpn=F.wpn;B.upg=F.upg[F.wpn]||{};B.side=1;B.swing=-9;B.takedowns=0;bdKit(B,F.util,F.armor);return B}
 // what the two utility slots and the armour give you
-function bdKit(B,util,armor){const U=BRD.util,T=BRD.armorT[armor]||BRD.armorT.medium;B.util=util.slice();B.arm=BRD.armorT[armor]?armor:'medium';B.armorMax=T.armor;B.armor=T.armor;B.abs=T.abs;B.aspd=T.spd;B.shieldMax=bdHas(B,'shield')?BRD.shield:0;B.shield=B.shieldMax;B.med=bdHas(B,'medkit')?U.medkit.n:0;
+function bdKit(B,util,armor){const U=BRD.util,T=BRD.armorT[armor]||BRD.armorT.medium;B.util=util.slice();B.arm=BRD.armorT[armor]?armor:'medium';B.armorMax=T.armor;B.armor=T.armor*(S.player.foot&&S.player.foot.ac?S.player.foot.ac[B.arm]:1);B.abs=T.abs;B.aspd=T.spd;B.shieldMax=bdHas(B,'shield')?BRD.shield:0;B.shield=B.shieldMax;B.med=bdHas(B,'medkit')?U.medkit.n:0;
   if(bdHas(B,'grenade')){const k=bdGrenPick();B.gren={[k]:BRD.gren.stack};B.gsel=k}else B.gren={};B.charges=bdHas(B,'breach')?U.breach.n:0;B.turrets=bdHas(B,'turret')?U.turret.n:0;B.blown=false;B.cells=bdW(B).cells}
 function bdNew0(H){return{hol:false,holA:0,shield:BRD.shield,hp:BRD.hp,armor:BRD.armor,heat:0,lock:0,cells:BRD.cells,swap:0,med:BRD.medkits,medT:0,lastShot:-9,lastHurt:-9,fireT:0,trig:false,lean:0,crouch:0,fx:[],hit:-9,hurt:-9,kick:0,t:W.t,down:false,kills:0,shots:0,msg:'',msgT:0,foes:[],drone:BRD.drone.on?{x:H.x,y:BRD.drone.h,z:H.z,vx:0,vz:0,hp:BRD.drone.hp,free:true,mode:'following',next:0,hum:0}:null,teams:[{order:{k:'follow',n:0}},{order:{k:'follow',n:0}}],sel:2,ordN:0,flash:BRD.breach.flash,frag:BRD.breach.frag,nades:[],clouds:[],gren:{[bdGrenPick()]:BRD.gren.stack},gsel:bdGrenPick(),cook:-1}}
 function bdSay(B,m){B.msg=m;B.msgT=W.t}
@@ -30213,7 +30213,7 @@ const BD_SHIP=iwSite({combat:1,alive:H=>!!H.mis&&H.mis.alive(H),key:H=>'ship',pl
     bdTick(H)},
   bdTick:bdShipTick,live:bdShipLive,bdHud:bdShipHud,downTxt:'Your soldiers fight on without you…',hud:bdHud,post:bdView});
 // how a boarding ends: 'win' (you took the helm), 'retreat' (back down the tube), 'down' (you fell). H.mis.done(result, B) settles it
-function bdEnd(H,res,keep){const M=H.mis,B=H.bd,out={res,A:B.A,G:B.G,alive:B.allies.filter(a=>!a.dead).length};if(keep)out.keep=1;BD_LAST=out;lrLeave(true);try{M.done(out)}catch(e){lrErr(e)}}
+function bdEnd(H,res,keep){const M=H.mis,B=H.bd;if(M&&M.real&&B.armorMax){const F=bdFoot();F.ac[B.arm]=clamp(B.armor/B.armorMax,0,1)}const out={res,A:B.A,G:B.G,alive:B.allies.filter(a=>!a.dead).length};if(keep)out.keep=1;BD_LAST=out;lrLeave(true);try{M.done(out)}catch(e){lrErr(e)}}
 // the exercise: a training escort alongside the station, four companies of the station's own, no stakes
 function bdExercise(){const P=S.player;if(LR||HT)return'';if(!P||P.docked!=='station'||!W||!W.player)return'The exercise is run at a station.';if(S.training)return'Not during training.';if(CTX&&CTX!==NET.me)return'The exercise is for the pilot at the dock.';
   const R=S.stations[P.sector],fr=drFrame(R),own=['varkesh','ostrova','halcyon','pirate'][Math.floor(S.T/60)%4],mis={ex:1,owner:own,name:'Training hulk '+(FACTIONS[own]?FACTIONS[own].short:'Unbound'),tier:0,A:4,G:ASB.gar.frigate*(.4+.4),alive:H=>S.player.docked==='station'&&S.player.sector===H.sid,
@@ -30367,11 +30367,12 @@ function bdLockerHtml(H){const F=bdFoot(),U=BRD.util,W0=bdW({wpn:F.wpn,upg:F.upg
   let h=`<div class="c-title" style="font-size:19px">Loadout locker</div><div class="c-sub" style="margin:4px 0 12px">What you carry on foot: one main weapon, your armour, two utility items. Everything here is on issue for now.</div>`;
   h+=R('Weapon',BRD.wpnOrder.map(k=>B('w:'+k,BRD.wpn[k].name,F.wpn===k)).join(''));
   h+=`<div class="note" style="margin:-4px 0 10px 92px;text-align:left">${Math.round(W0.dmg*W0.pellets)} damage${W0.pellets>1?' ('+W0.pellets+' beams)':''} · ${W0.rof.toFixed(1)} shots a second · ${Math.floor(BRD.heatMax/W0.heatShot)} shots to overheat · ${W0.cells} spare cells${W0.silent?' · silenced':''}${W0.sword?' · sword: takedowns and finishers':''}</div>`;
-  h+=R('Armour',Object.keys(BRD.armorT).map(k=>B('a:'+k,BRD.armorT[k].name.replace(' armour',''),F.armor===k)).join('')+`<span class="note" style="margin:0 0 0 6px">${T.armor} points · takes ${Math.round(T.abs*100)}% of a hit · ${T.spd===1?'normal pace':T.spd>1?'+'+Math.round((T.spd-1)*100)+'% pace':'−'+Math.round((1-T.spd)*100)+'% pace'}</span>`);
+  h+=R('Armour',Object.keys(BRD.armorT).map(k=>B('a:'+k,BRD.armorT[k].name.replace(' armour',''),F.armor===k)).join('')+`<span class="note" style="margin:0 0 0 6px">${T.armor} points · takes ${Math.round(T.abs*100)}% of a hit · ${T.spd===1?'normal pace':T.spd>1?'+'+Math.round((T.spd-1)*100)+'% pace':'−'+Math.round((1-T.spd)*100)+'% pace'} · condition ${Math.round(F.ac[F.armor]*100)}%</span>`+(F.ac[F.armor]<1?B('r:'+F.armor,'Repair it',false,'free here in your own quarters'):''));
+  h+=R('Drone',B('d:combat',BRD.drone.name+' · '+BRD.drone.kind,F.drone==='combat')+B('d:none','None',F.drone==='none'));
   for(let i=0;i<U.slots;i++){h+=R('Utility '+(i+1),U.order.map(k=>B('u'+i+':'+k,U[k].name,F.util[i]===k,U[k].sub)).join(''));h+=`<div class="note" style="margin:-4px 0 10px 92px;text-align:left">${F.util[i]?esc(U[F.util[i]].name+': '+U[F.util[i]].sub):'empty'}</div>`}
   if(F.util.includes('grenade'))h+=R('Grenade type',BRD.gren.order.map(k=>B('g:'+k,BRD.gren.names[k][0]+BRD.gren.names[k].slice(1).toLowerCase(),bdGrenPick()===k)).join('')+`<span class="note" style="margin:0 0 0 6px">a stack of ${BRD.gren.stack}</span>`);
-  return h+`<div class="note" style="margin:6px 0 0">A slow cutting torch is always in your kit. Without medkits health does not mend; without the personal shield there is only your armour.</div><div class="act" style="justify-content:center;margin-top:10px"><button class="btn" type="button" data-lr="x">Close <kbd>E</kbd></button></div>`}
-function bdLockerAct(arg){const F=bdFoot(),U=BRD.util,[a,k]=String(arg).split(':');if(a==='w'&&BRD.wpn[k])F.wpn=k;else if(a==='a'&&BRD.armorT[k])F.armor=k;else if(a==='g'&&BRD.gren.order.includes(k)){bdGrenPick.v=k;bdGrenPick(k)}
+  return h+`<div class="note" style="margin:6px 0 0">A slow cutting torch is always in your kit. Without medkits health does not mend; without the personal shield there is only your armour. Armour worn down on a boarding stays worn until you repair it here.</div><div class="act" style="justify-content:center;margin-top:10px"><button class="btn" type="button" data-lr="x">Close <kbd>E</kbd></button></div>`}
+function bdLockerAct(arg){const F=bdFoot(),U=BRD.util,[a,k]=String(arg).split(':');if(a==='w'&&BRD.wpn[k])F.wpn=k;else if(a==='a'&&BRD.armorT[k])F.armor=k;else if(a==='r'&&BRD.armorT[k])F.ac[k]=1;else if(a==='d'&&(k==='combat'||k==='none'))F.drone=k;else if(a==='g'&&BRD.gren.order.includes(k)){bdGrenPick.v=k;bdGrenPick(k)}
   else if(/^u\d$/.test(a)&&U[k]&&U.order.includes(k)){const i=+a[1];if(i<U.slots){const j=F.util.indexOf(k);if(j>=0&&j!==i){F.util[j]=F.util[i];F.util[i]=k}else F.util[i]=k;F.util=F.util.filter(Boolean)}}
   bdFoot();try{if(LR&&LR.pubB)LR.pubB=null;if(HT&&HT.pubB)HT.pubB=null}catch(e){}try{bdSnd('order')}catch(e){}}
 

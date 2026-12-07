@@ -357,7 +357,7 @@ function lrUseS(s){const H=LR;if(!H||!s)return;
   if(s.kiosk){lrFast(true);return}
   if(s.id==='bed'){H.back={x:H.x,z:H.z,yaw:H.yaw};H.mode='lie';H.yaw=H.by=H.Pl.bed.lie===undefined?-Math.PI/2:H.Pl.bed.lie;H.pitch=H.bp=.04;H.lieT=S.T;try{lrRestSync()}catch(e){}
     const n=H.site&&H.site.coolTxt||`${LRM.cool} times faster again`;flash(NET.on?`You lie down. Heat cools ${n} while you rest. E gets you up.`:`You lie down. The galaxy's clock runs ${LRM.warp} times faster and heat cools ${n} while you rest. E gets you up.`);return}
-  if(s.id==='lockr'){lrPanel('loadout');return}
+  if(s.id==='lockr'){if(H.R&&typeof drRole==='function'&&drRole(H.R)==='guest'){flash('That is not your locker.');return}lrPanel('loadout');return}
   if(H.site){H.site.use(H,s);return}
   if(s.id==='term'){lrDock('upg');return}if(s.id==='cargo'){lrDock('storage');return}if(s.id==='shop'){lrDock('fab');return}
   if(s.id==='con'){lrPanel('co');if(LR)LR.viaMenu=false;return}

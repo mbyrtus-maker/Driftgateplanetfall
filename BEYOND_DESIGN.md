@@ -4930,3 +4930,21 @@ The user approved a four-stage build on the Lair's walk (uncommitted for review;
 - **Smoother walking**: walkers no longer slow at every corner of a route, only at its end; they turn for the next leg up to
   0.9 m before a corner when the way is clear; turning is limited to 5 rad/s (was 8). The figures take speed and turning from
   the movement itself.
+
+### Boarding on foot, step 2 stage 2: armour, the personal shield, two utility slots, the loadout locker (6 Dec 2026)
+- **Armour, light to heavy** (`BRD.armorT`): light 35 points, takes 40% of what gets past the shield, +6% pace; medium 60, 50%,
+  normal pace; heavy 100, 60%, -10% pace. It wears: its condition (per tier) is kept with the pilot. A real boarding leaves it as
+  worn as it came out; the drill and the exercise do not wear it. It is repaired at the loadout locker in your own quarters,
+  free for now (no cash moves, so the ledger is untouched; once vendors exist a repair may want parts).
+- **The personal shield is a utility item** (`BRD.util.shield`). A pilot without it has no shield at all, only armour and
+  health; the shield bar is not shown. Health never mends by itself; medkits (a utility item, 2) or later the medic drone do.
+- **Two utility slots**, one item each, never the same item twice (so grenades are one stack of one type): grenades, medkits,
+  personal shield, plasma torch (cuts 2.5x faster; a slow torch is always carried), hacking kit (+2 tries), key ring (opens the
+  crew bulkhead), disguise (guards know you only within 4 m until you fire; not robots), silencer (for any weapon: unheard, 10%
+  less damage), card cloner (U beside an officer who has not noticed you: his key), breaching charges (2; T at a door: a 2 s fuse,
+  loud), deployable turret (1; U sets it where you aim, 60 s).
+- **The loadout locker** stands in your quarters in your Lair (owner only), your Depot and your Station (a guest in someone
+  else's base cannot use it). It sets the main weapon, the drone (the combat drone or none until the other drone types come),
+  the armour (with its condition and a repair), the two utility slots and the grenade type. The choice is saved with the pilot
+  and every boarding (drill, exercise, real) uses it. Everything is on issue for now: vendors (cash only) are the next stage
+  and wait on the user's decision about where their stock comes from.

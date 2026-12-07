@@ -92,6 +92,10 @@ async def main():
       click('w:rifle');click('a:heavy');click('u0:shield');click('u1:shield');const a=JSON.stringify(bdFoot().util);click('u0:grenade');const g=!!document.getElementById('lrMenu').querySelector('[data-arg="g:emp"]');const out={n,w:F.wpn,arm:F.armor,a,b:bdFoot().util,g,txt:document.getElementById('lrMenu').textContent.slice(0,40)};
       Object.assign(F,JSON.parse(sv));lrPanel(null);return JSON.stringify(out)})()"""))
     chk('the loadout locker panel: weapon, armour, the two utility slots (an item moves rather than doubling), grenade type when grenades are carried',r['n']>=30 and r['w']=='rifle' and r['arm']=='heavy' and r['a']=='["medkit","shield"]' and r['b']==['grenade','shield'] and r['g'],r)
+    r=json.loads(await ev("""(()=>{const F=bdFoot(),sv=JSON.stringify(F);F.armor='heavy';F.ac.heavy=.4;lrPanel('loadout');const el=()=>document.getElementById('lrMenu'),rep=!!el().querySelector('[data-arg="r:heavy"]');
+      const B1=bdNew(LR);el().querySelector('[data-arg="r:heavy"]').click();const fixed=bdFoot().ac.heavy;el().querySelector('[data-arg="d:none"]').click();const B2=bdNew(LR);el().querySelector('[data-arg="d:combat"]').click();const B3=bdNew(LR);
+      const o={rep,worn:B1.armor,fixed,none:B2.drone===null,back:!!B3.drone,drone:F.drone};Object.assign(F,JSON.parse(sv));lrPanel(null);return JSON.stringify(o)})()"""))
+    chk('armour comes aboard as worn as it is; the locker repairs it (free, in your quarters); the drone slot carries the combat drone or none',r['rep'] and abs(r['worn']-40)<1e-6 and r['fixed']==1 and r['none'] and r['back'] and r['drone']=='combat',r)
     if OUT:
       await ev("(()=>{lrPanel('loadout');return 1})()");await shot('locker_panel.png',700);await ev("(()=>{lrPanel(null);const H=LR,B=H.bd;B.util=['turret','breach'];B.turrets=1;B.charges=2;H.x=0;H.z=-4;H.yaw=Math.PI;H.pitch=-.2;bdUtilKey(H);return 1})()");await shot('turret_down.png',900);await ev("(()=>{const B=LR.bd;B.turret=null;B.util=['shield','medkit'];return 1})()")
     if OUT:

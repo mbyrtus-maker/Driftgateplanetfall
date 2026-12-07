@@ -40,6 +40,8 @@ async def main():
     m=await ev("(()=>{try{dockClick('depotwalk','');return LR?'in':dockErr}catch(e){return 'err '+e.stack}})()");await pg.wait_for_timeout(2500)
     r=json.loads(await ev("JSON.stringify({in:!!LR,site:!!(LR&&LR.site),role:LR&&LR.role,room:LR&&LR.room,dock:!$('dock').hidden,st:LR?LR.st.map(s=>s.id+(s.shut?'!':'')):null,btn:!!document.getElementById('lrFastBtn')&&!document.getElementById('lrFastBtn').hidden})"))
     chk('on the hangar deck of the bare Depot, the quick-menu button showing',m=='in' and r['in'] and r['site'] and r['role']=='owner' and r['room']=='hangar' and not r['dock'] and r['btn'],r)
+    r=json.loads(await ev("(()=>{const H=LR,s=H.st.find(s=>s.id==='lockr');if(!s)return JSON.stringify({s:false});lrUseS(s);const el=document.getElementById('lrMenu'),o={s:true,panel:H.panel,txt:el&&!el.hidden?el.textContent.slice(0,15):''};lrPanel(null);return JSON.stringify(o)})()"))
+    chk('the loadout locker stands in your quarters and opens the loadout panel',r['s'] and r['panel']=='loadout' and 'Loadout' in r['txt'],r)
     r=json.loads(await ev("JSON.stringify(iwReach(LR))"))
     chk('every station of the bare Depot can be walked to',r['miss']==[] and all(k in r['rooms'] for k in('hangar','spine','tavern','craft','stair','office','bed','hallu','cc')),r)
     chk('the bare workshop: the fabricator bay is shut until Production',await ev("LR.st.find(s=>s.id==='fab').shut===true"))
