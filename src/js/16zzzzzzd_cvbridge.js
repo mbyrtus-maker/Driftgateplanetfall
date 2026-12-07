@@ -300,7 +300,7 @@ addEventListener('mousedown',ev=>{const B=W&&W.cvBr;if(!B||cvConOpen())return;co
 {const o=worldUpdate;worldUpdate=function(dt){const r=o.apply(this,arguments);try{const B=W&&W.cvBr,p=W&&W.player;if(B){if(!p||S.player.cls!=='corvette'||S.player.docked||W.dead||!p.alive){cvBrLeave(true);return r}
     qCopy(p.q,B.q);p.vx=B.vx;p.vy=B.vy;p.vz=B.vz;if(cvConOpen())return r;const K=B.keys,f=(K.KeyW||K.ArrowUp?1:0)-(K.KeyS||K.ArrowDown?1:0),s=(K.KeyD?1:0)-(K.KeyA?1:0);
     if(K.ArrowLeft)B.yaw+=1.8*dt;if(K.ArrowRight)B.yaw-=1.8*dt;const sy=Math.sin(B.yaw),cy=Math.cos(B.yaw),v=CVBR.walk*dt*((f&&s)?.71:1);
-    let nx=B.x+(sy*f-cy*s)*v,nz=B.z+(cy*f+sy*s)*v;const R=CVBR.room;nx=clamp(nx,-R.x+.6,R.x-.6);nz=clamp(nz,-R.z+.6,R.z-.6);
+    let nx=B.x+(sy*f-cy*s)*v,nz=B.z+(cy*f+sy*s)*v;{const q=cvBrWalkOK(B,nx,nz);nx=q[0];nz=q[1]}
     for(const[x0,z0,hw,hd]of cvBrSolids(S.unb?'pirate':S.player.faction)){const hw2=hw+CVBR.body,hd2=hd+CVBR.body;if(Math.abs(nx-x0)<hw2&&Math.abs(nz-z0)<hd2){if(Math.abs(B.x-x0)>=hw2)nx=B.x;else nz=B.z}}
     if(Math.hypot(nx-B.x,nz-B.z)>0)B.bob=(B.bob||0)+dt*8;B.x=nx;B.z=nz}}catch(err){console.error(err)}return r}}
 // the camera at your eyes; your hull hidden around you (12_render.js asks cvBrHide)

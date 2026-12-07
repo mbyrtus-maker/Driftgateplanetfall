@@ -306,7 +306,7 @@ IW_ART.shipDress=(P,g,glow,K)=>{const L=P.lay,S0=P.S,MT=S0.metal,DK=S0.dark,lit=
       // deck paint: the lit centre lane, a marked spot under every craft, hazard edging; chevrons on the walls; the deckhead's girders and light bars
       bx(cx,y+.012,cz,.3,.02,len-3,lit,.8);for(const s of[-1,1])bx(cx+s*2.6,y+.012,cz,.14,.02,len-3,[.9,.9,.85],.5);
       for(const c of L.craft||[]){for(const s of[-1,1]){bx(c.x+s*3.4,y+.013,c.z,.14,.02,8.6,HZ,.45);bx(c.x,y+.013,c.z+s*4.3,6.8,.02,.14,HZ,.45)}bx(c.x,y+.013,c.z,1.2,.02,.16,[.9,.9,.85],.5);bx(c.x,y+.013,c.z,.16,.02,1.2,[.9,.9,.85],.5);gp([c.x,y+5,c.z,S0.lightC||[1,.95,.85],.6,11])}
-      for(let z=z1-3;z>z0+2;z-=5.5){bx(cx,y+h-.5,z,x1-x0-.3,.7,.4,v(MT));bx(cx,y+h-1.3,z,x1-x0-2,.14,.14,DK);for(let x=x0+2;x<x1-1;x+=3.2)bx(x,y+h-.9,z,.08,.8,.08,DK,0,qAxis(0,0,1,((Math.round(x)%2)?.6:-.6),q0()));for(const s of[-1,1])bx(cx+s*(x1-x0)*.25,y+h-1.45,z,3.2,.08,.5,S0.lightC||[1,.95,.85],1)}
+      for(let z=z1-3;z>z0+2;z-=5.5){bx(cx,y+h-.5,z,x1-x0-.3,.7,.4,v(LT?scaleC(S0.trim,.8):MT));bx(cx,y+h-1.3,z,x1-x0-2,.14,.14,DK);for(let x=x0+2;x<x1-1;x+=3.2)bx(x,y+h-.9,z,.08,.8,.08,DK,0,qAxis(0,0,1,((Math.round(x)%2)?.6:-.6),q0()));for(const s of[-1,1])bx(cx+s*(x1-x0)*.25,y+h-1.45,z,LT?2.2:3.2,.08,LT?.3:.5,S0.lightC||[1,.95,.85],LT?.7:1)}
       along(5.5,4,(s,wx,z,i)=>{for(let k=0;k<3;k++)bx(wx+i*.04,y+1.2+k*.5,z,.04,.14,2.6,k%2?BLK:HZ,k%2?0:.3,qAxis(1,0,0,.5,q0()));bx(wx+i*.2,y+h*.5,z+2.7,.4,h,.5,v(MT));bx(wx+i*.42,y+3,z+2.7,.04,1.6,.14,lit,.8)});
       // the far end: flight control's windows look down the deck from over the door
       bx(cx,y+h-2.3,z0+.2,(x1-x0)*.62,1.5,.3,DK);bx(cx,y+h-2.3,z0+.37,(x1-x0)*.6,1.2,.04,[.3,.55,.7],.55);for(let k=-3;k<=3;k++)bx(cx+k*(x1-x0)*.085,y+h-2.3,z0+.4,.08,1.3,.06,MT);bx(cx,y+h-1.4,z0+.4,(x1-x0)*.5,.1,.05,lit,1);
@@ -314,7 +314,7 @@ IW_ART.shipDress=(P,g,glow,K)=>{const L=P.lay,S0=P.S,MT=S0.metal,DK=S0.dark,lit=
       bx(x0+.14,y+3,cz+len*.18,.22,5.6,11,v(scaleC(MT,.8)));for(let k=0;k<5;k++)bx(x0+.27,y+.8+k*1.1,cz+len*.18,.04,.08,10.6,DK);for(const s of[-1,1])bx(x0+.28,y+3,cz+len*.18+s*5.6,.06,5.8,.2,HZ,.4);bx(x0+.28,y+5.95,cz+len*.18,.06,.16,11.2,[1,.4,.25],.9)}
     else if(id==='flight'){
       // the windows over the hangar (the wall you came in by), status boards down both sides, a ring of repeaters overhead
-      bx(cx,y+2.2,z1-.06,(x1-x0)*.7,1.2,.08,DK);bx(cx,y+2.2,z1-.12,(x1-x0)*.68,1,.03,[.3,.55,.7],.6);for(let k=-3;k<=3;k++)bx(cx+k*(x1-x0)*.097,y+2.2,z1-.14,.06,1.1,.05,MT);
+      for(const s of[1.62,2.78])bx(cx,y+s,z1-.06,(x1-x0)*.7,.1,.1,DK);for(let k=-3;k<=3;k++)bx(cx+k*(x1-x0)*.097,y+2.2,z1-.14,.06,1.1,.05,MT);
       along(2.4,1.8,(s,wx,z,i)=>{bx(wx+i*.05,y+1.9,z,.06,1,1.7,BLK);bx(wx+i*.09,y+1.9,z,.02,.86,1.56,[.06,.14,.2],.5);for(let k=0;k<5;k++)bx(wx+i*.105,y+2.2-k*.15,z-.1+((k*37)%5)*.05,.01,.05,.9+((k*13)%4)*.12,[[.3,1,.5],[1,.7,.2],[.4,.8,1]][k%3],.9)});
       cy(cx,y+h-.5,cz,1.6,1.6,.1,12,DK);for(let k=0;k<6;k++){const a=k/6*TAU;bx(cx+Math.cos(a)*1.5,y+h-.85,cz+Math.sin(a)*1.5,.7,.45,.06,BLK,0,cvRy(-a+Math.PI/2));bx(cx+Math.cos(a)*1.46,y+h-.85,cz+Math.sin(a)*1.46,.6,.36,.02,lit,.7,cvRy(-a+Math.PI/2))}gp([cx,y+2.3,cz,lit,.4,7])}
     else if(id==='magazine'){
@@ -424,3 +424,162 @@ function iwMessTables(L){if(!L||!L.rooms||L._mess)return L;L._mess=1;const D=MES
     for(const c of put)L.props.push(['longtable',+c[0].toFixed(2),+c[1].toFixed(2),0,c[2],{len:D.len,mess:1}])}
   return L}
 {const o=bdLayout;bdLayout=function(M){const L=o.apply(this,arguments);try{if(IW_ART.on&&L&&(L.kind==='escort'||L.kind==='destroyer'||L.kind==='carrier'))iwMessTables(L)}catch(e){lrErr(e)}return L}}
+
+// ============================================================ the heavy laser emplacement (graphics, 6 Dec 2026)
+// The boarding's manned emplacement (BRD.emp, a foe with f.emp): a twin-barrel heavy laser on a pivot mount behind an armoured
+// shield plate, a gunner's seat and grips behind the breech, glowing emitters, cooling fins. Parts: the base (fixed), the top
+// (turntable, yoke and shield: turns with f.yaw), the seat, the cradle (breech, fins, grips, sight: elevates on the trunnion),
+// a barrel (drawn twice, each recoils on its own shot), the lit parts (tinted by state) and the fins again for the heat glow.
+// States, all read from what the boarding already keeps: traverse (f.yaw), firing (f.shotN; yours: B.lastShot), heat (counted
+// here from the shots; yours: B.heat), shut down (f.off: barrels droop, lamps out, sparks), wrecked (f.dead: slumped, askew,
+// sparks and smoke), turned or captured (the lamps go your colour), and manned by you (the gun is drawn at your eyes: grips,
+// arms, the sight; the base and seat stay where they stand). Draw only. EMPG: every size and rate in one place.
+const EMPG={ty:1.42,bx:.17,bl:1.25,rec:.11,recT:.16,flT:.07,heatShot:.1,cool:.22,hot:.72,droop:.24,slump:.52,eye:[0,-.4,1.32],el:.4};
+IW_ART.empMesh=(part,S0)=>{const sk=S0.key||S0.nm||'x',key='emp4_'+part+'_'+sk;if(MESH[key])return MESH[key];const g=new GB(),B0=GB.prototype.box0||GB.prototype.box,E=EMPG;
+  const MT=S0.metal,DK=S0.dark,TR=S0.trim,AC=S0.acc||[.8,.5,.2],lum=(MT[0]+MT[1]+MT[2])/3,AR=lum>.5?scaleC(MT,.8):mixC(MT,TR,.5),D2=[.07,.075,.09],HZ=[.95,.72,.1],W1=[1,1,1];
+  const rx=cvRx(Math.PI/2),bx=(x,y,z,w,h,d,c,em,q)=>{B0.call(g.set(x,y,z,q),w,h,d,c,em)},cz=(x,y,z,r0,r1,len,n,c,em)=>g.set(x,y,z,rx).cyl(r0,r1,len,n,c,em),
+    line=sk==='halcyon'?'h':sk==='varkesh'?'v':sk==='ostrova'?'o':sk==='unbound'||sk==='lair'?'p':'f';
+  if(part==='base'){g.set(0,.04,0).cyl(.8,.74,.08,8,DK);g.set(0,.1,0).cyl(.62,.56,.06,8,scaleC(MT,.7));g.set(0,.44,0).cyl(.4,.3,.62,8,AR);g.set(0,.77,0).cyl(.46,.4,.06,10,DK);
+    for(let i=0;i<8;i++){const a=(i+.5)/8*TAU;g.set(Math.cos(a)*.68,.09,Math.sin(a)*.68).cyl(.035,.035,.04,6,[.6,.62,.66])}for(let i=0;i<4;i++){const a=i/4*TAU+.4;bx(Math.cos(a)*.42,.3,Math.sin(a)*.42,.1,.44,.26,scaleC(AR,.8),0,cvRy(-a+Math.PI/2))}
+    // the power feed: a cell bank at its foot and a cable up to the ring
+    bx(-.5,.24,-.42,.3,.32,.26,scaleC(MT,.6));bx(-.5,.42,-.42,.24,.04,.2,D2);bx(-.5,.26,-.555,.2,.1,.012,W1,0);g.set(-.36,.5,-.3,qAxis(0,0,1,.5,q0())).cyl(.035,.035,.5,6,D2);
+    for(let i=-5;i<=5;i++){const a=i*.21;bx(Math.sin(a)*.72,.085,Math.cos(a)*.72,.1,.012,.07,i%2?D2:HZ,i%2?0:.35,cvRy(a))}}
+  else if(part==='top'){g.set(0,.84,0).cyl(.44,.44,.08,10,scaleC(MT,.75));g.set(0,.9,0).cyl(.36,.3,.1,10,AR);
+    for(const s of[-1,1]){bx(s*.34,1.18,-.02,.09,.62,.3,AR);bx(s*.34,E.ty,0,.12,.2,.22,scaleC(MT,.7));g.set(s*.41,E.ty,0,qAxis(0,0,1,Math.PI/2,q0())).cyl(.07,.07,.04,8,[.6,.62,.66]);bx(s*.3,1.0,.2,.08,.3,.34,scaleC(AR,.85),0,cvRx(-.5))}
+    // the shield: a lower plate and two cheeks, the middle open over the barrels for the sight line; braced back to the yoke
+    const sz=.56;if(line==='h'){for(let i=-4;i<=4;i++){const a=i*.2,x=Math.sin(a)*.85,z=sz-.3+Math.cos(a)*.38,ctr=Math.abs(i)<2;bx(x,ctr?1.05:1.3,z,.19,ctr?.52:.84,.05,i%2?AR:scaleC(AR,1.06),0,cvRy(a));if(!ctr)bx(x,1.73,z-.01,.19,.03,.06,AC,.5,cvRy(a))}}
+    else if(line==='o'){for(const s of[-1,1]){bx(s*.56,1.3,sz-.06,.52,.88,.06,AR,0,cvRy(s*.32));bx(s*.9,1.24,sz-.24,.3,.7,.05,scaleC(AR,.85),0,cvRy(s*.8));g.set(s*.6,1.84,sz-.08).cyl(.05,0,.22,4,AC,.7)}bx(0,1.0,sz,.6,.42,.06,scaleC(AR,1.05))}
+    else{for(const s of[-1,1]){bx(s*.58,1.3,sz,.5,.86,.07,AR,0,line==='v'?cvRy(s*.22):null);bx(s*.86,1.28,sz-.1,.16,.76,.07,scaleC(AR,.85),0,cvRy(s*.7));bx(s*.58,1.72,sz-.03,.5,.06,.12,scaleC(AR,.7),0,line==='v'?cvRy(s*.22):null)
+        if(line==='v'){bx(s*.58,1.5,sz+.04,.3,.05,.02,D2,0,cvRy(s*.22));for(let k=0;k<3;k++)bx(s*(.42+k*.16),.98,sz+.045,.09,.14,.012,k%2?D2:HZ,k%2?0:.35,cvRy(s*.22))}
+        if(line==='p'){bx(s*.6,1.25+s*.1,sz+.045,.34,.4,.02,[[.42,.24,.15],[.3,.36,.34]][s>0?0:1],0,qAxis(0,0,1,s*.12,q0()));for(const[px,py]of[[.42,1.62],[.76,1.6],[.44,1.0],[.74,1.02]])bx(s*px,py,sz+.05,.04,.04,.02,[.6,.62,.66])}}
+      bx(0,1.02,sz,.66,.46,.07,scaleC(AR,1.05))}
+    for(const s of[-1,1]){bx(s*.44,1.46,.3,.04,.04,.56,scaleC(MT,.6),0,cvRy(-s*.25));bx(s*.3,1.26,sz-.04,.05,.5,.04,D2)}bx(0,1.27,sz+.045,.5,.03,.012,AC,.5);for(const s of[-1,1])bx(s*.3,1.5,.02,.012,.3,.2,AC,.35)}
+  else if(part==='seat'){bx(0,.86,-.42,.12,.08,.6,scaleC(MT,.6));bx(0,.72,-.72,.1,.3,.1,scaleC(MT,.6));bx(0,.9,-.74,.42,.07,.4,DK);bx(0,.95,-.74,.36,.04,.34,scaleC(AC,.45));bx(0,1.2,-.93,.38,.5,.07,DK,0,cvRx(-.12));bx(0,1.2,-.9,.3,.4,.03,scaleC(AC,.45),0,cvRx(-.12));
+    for(const s of[-1,1]){bx(s*.2,.6,-.42,.14,.03,.2,D2);bx(s*.2,.72,-.5,.03,.26,.03,scaleC(MT,.6),0,cvRx(.5))}}
+  else if(part==='cradle'){   // origin: the trunnion; +z down the barrels
+    bx(0,0,.02,.56,.3,.62,AR);bx(0,.17,-.02,.42,.06,.5,scaleC(MT,.7));bx(0,-.17,.05,.4,.06,.46,D2);bx(0,0,-.32,.46,.24,.06,scaleC(MT,.6));
+    for(const s of[-1,1]){cz(s*E.bx,0,.36,.12,.12,.12,8,scaleC(MT,.6));bx(s*.3,0,.0,.05,.2,.4,scaleC(MT,.7))}
+    // grips: two handles on a bar behind the breech, thumb triggers; the sight: a post and ring over the breech
+    bx(0,-.02,-.42,.5,.035,.035,D2);for(const s of[-1,1]){bx(s*.22,-.05,-.5,.04,.04,.2,D2);bx(s*.22,-.1,-.6,.05,.17,.05,[.16,.15,.14],0,cvRx(.3));bx(s*.22,.0,-.62,.035,.03,.035,AC,.4)}
+    bx(0,.26,.12,.03,.14,.03,D2);g.set(0,.36,.12,rx).torus(.045,.008,10,3,D2);bx(0,.36,.12,.012,.012,.012,AC,.9);bx(0,.24,.3,.02,.1,.02,D2);bx(0,.3,.3,.012,.03,.012,AC,.6)}
+  else if(part==='fins'){   // the cooling fins along the breech's flanks and over its top (drawn again, lit, for the heat)
+    for(const s of[-1,1])for(let k=0;k<6;k++)bx(s*.345,0,-.18+k*.085,.07,.26,.022,scaleC(MT,.55));for(let k=0;k<5;k++)bx(0,.22,-.2+k*.08,.34,.05,.02,scaleC(MT,.55))}
+  else if(part==='barrel'){   // origin: on the trunnion's axis at the barrel's own line; from the breech out to the emitter
+    cz(0,0,.62,.085,.085,.5,8,scaleC(MT,.62));cz(0,0,.98,.1,.1,.34,8,AR);for(let k=0;k<5;k++)cz(0,0,.84+k*.065,.125,.125,.018,8,D2);cz(0,0,1.17,.11,.085,.06,8,D2);
+    if(line==='o')for(let k=0;k<4;k++){const a=k/4*TAU+.78;g.set(Math.cos(a)*.1,Math.sin(a)*.1,1.2,rx).cyl(.022,0,.16,4,AC,.6)}else if(line==='h')g.set(0,0,1.16,rx).torus(.115,.014,10,3,AC,.5);else if(line==='v')for(const s of[-1,1])bx(s*.115,0,1.05,.03,.1,.3,D2);
+    else if(line==='p')bx(.02,.09,.9,.05,.03,.3,[.42,.24,.15])}
+  else if(part==='lit'){   // white: tinted by the state. the emitter lenses, the charge windows down the breech, the yoke's lamp
+    for(const s of[-1,1]){cz(s*E.bx,0,1.21,.062,.045,.03,8,W1);bx(s*.286,.02,.02,.012,.07,.3,W1);cz(s*E.bx,0,.44,.092,.092,.03,8,W1)}bx(0,.2,-.26,.2,.03,.03,W1)}
+  else if(part==='flare'){for(let k=0;k<3;k++)bx(0,0,.1,.32,.025,.025,W1,0,qAxis(0,0,1,k*Math.PI/3,q0()));g.set(0,0,.12,rx).cyl(.06,0,.42,6,W1);g.set(0,0,0).sphere(.08,4,6,W1)}
+  return MESH[key]=g.upload()};
+const _emq={x:0,y:0,z:0,w:1},_emq2={x:0,y:0,z:0,w:1},_emq3={x:0,y:0,z:0,w:1},_emc=new Float32Array(3),_eme=new Float32Array(3),_emv={x:0,y:0,z:0};
+// the lamps' colour by state: the crew's red, yours when captured or turned, out when shut down or wrecked
+IW_ART.empLamp=(f,t)=>{if(f.dead)return[.06,.06,.07,0];if(f.captured)return[.3,.75,1,1];if(f.turned>t)return[.3,.75,1,.55+.45*Math.sin(t*23)];if(f.off)return[.2,.07,.06,.04];return[1,.26,.2,.8+.2*Math.sin(t*5+f.x)]};
+// the draw-side state: heat counted from the shots, each barrel's last shot, the elevation eased to the target
+IW_ART.empState=(f,t)=>{const E=EMPG,s=f._g||(f._g={t,heat:0,n:f.shotN|0,sh:[-9,-9],el:0});const dt=clamp(t-s.t,0,.2);s.t=t;const n=f.shotN|0;if(n!==s.n){s.sh[n&1]=t;s.heat=Math.min(1.15,s.heat+E.heatShot*Math.max(1,n-s.n));s.n=n}
+  s.heat=Math.max(0,s.heat-E.cool*dt*(s.heat>E.hot?1.5:1));let el=0;if(f.dead)el=-E.slump*IW_ART.empDrop((t-(f.deadT||t))/.7);else if(f.off&&!f.captured)el=-E.droop;else if(f.thr&&f.tg)el=clamp(Math.atan2(f.thr[1]-E.ty,Math.max(1,Math.hypot(f.thr[0]-f.x,f.thr[2]-f.z))),-E.el,E.el);
+  s.el=f.dead?el:s.el+(el-s.el)*Math.min(1,dt*(f.off?2.2:7));return s};
+// the fall of a dead weight on its trunnion: down past the stop, a bounce, rest
+IW_ART.empDrop=u=>{u=clamp(u,0,1.6);return u<1?u*u:1+.16*Math.exp(-(u-1)*5)*Math.sin((u-1)*18)};
+// the gun's upper works at a place and attitude (q: the frame's, already with the yaw and the elevation's base): cradle, fins, barrels, lamps, heat, flare
+IW_ART.empGun=(put,q,S0,t,o)=>{const E=EMPG,M=IW_ART.empMesh,tint=o.tint||ONE3;put(0,0,0);drawMesh(M('cradle',S0),MM,tint);drawMesh(M('fins',S0),MM,tint);
+  for(let i=0;i<2;i++){const s=i?1:-1,a=t-o.sh[i],u=a/E.recT,k=a>=0&&a<E.recT?(u<.2?u/.2:1-(u-.2)/.8)*E.rec:0;put(s*E.bx,0,-k);drawMesh(M('barrel',S0),MM,tint)}
+  const L=o.lamp;_emc[0]=L[0];_emc[1]=L[1];_emc[2]=L[2];_eme[0]=L[0]*L[3];_eme[1]=L[1]*L[3];_eme[2]=L[2]*L[3];put(0,0,0);drawMesh(M('lit',S0),MM,_emc,_eme);
+  const h=clamp(o.heat,0,1);let fl=0;for(let i=0;i<2;i++)if(t-o.sh[i]>=0&&t-o.sh[i]<E.flT)fl=1;if(h<.04&&!fl)return;
+  G.enable(G.BLEND);G.blendFunc(G.ONE,G.ONE);G.depthMask(false);
+  if(h>=.04){const hot=h>E.hot?(.75+.25*Math.sin(t*17)):1;_emc[0]=1;_emc[1]=.45-.25*h;_emc[2]=.08;put(0,0,0);drawMesh(M('fins',S0),MM,_emc,ZERO3,h*hot);if(h>.3)for(let i=0;i<2;i++){put((i?1:-1)*E.bx,0,0);drawMesh(M('barrel',S0),MM,_emc,ZERO3,(h-.3)*.8)}
+    // over the limit: vapour off the fins
+    if(h>E.hot){const cube=htUnit('cube');for(let j=0;j<7;j++){const u=(t*(.7+j*.11)+j*.37)%1;put((j%3-1)*.2+Math.sin(j*2.1+t)*.04,.26+u*.7,-.2+(j%4)*.12,.05+u*.1);_emc[0]=_emc[1]=_emc[2]=.5;drawMesh(cube,MM,_emc,ZERO3,(1-u)*.35*(h-E.hot)/(1-E.hot+.15))}}}
+  for(let i=0;i<2;i++){const a=t-o.sh[i];if(a<0||a>=E.flT)continue;const u=a/E.flT;_emc[0]=Math.min(1,L[0]+.25);_emc[1]=Math.min(1,L[1]+.25);_emc[2]=Math.min(1,L[2]+.25);put((i?1:-1)*E.bx,0,E.bl,.7+u*.9,(i*1.3+o.sh[i]*7)%1*Math.PI);drawMesh(M('flare',S0),MM,_emc,ZERO3,1-u*.7)}
+  G.disable(G.BLEND);G.depthMask(true)};
+// in the deck's world (bdView): rel(x,y,z,q,scale) places a mesh in the room
+IW_ART.empDraw=(H,rel,f,t)=>{const E=EMPG,S0=H.Pl.S,M=IW_ART.empMesh,s=IW_ART.empState(f,t),mine=H.manEmp===f,dead=f.dead,down=dead||f.off&&!f.captured,tint=dead?[.42,.42,.45]:down?[.72,.72,.76]:ONE3;
+  qAxis(0,1,0,f.yaw0||0,_emq);qMul(H.q,_emq,_emq2);rel(f.x,f.y||0,f.z,_emq2,1);drawMesh(M('base',S0),MM,dead?tint:ONE3);
+  // wrecked: the upper works knocked askew on the ring
+  const yw=f.yaw+(dead?.22*IW_ART.empDrop((t-(f.deadT||t))/.5):0),roll=dead?.07*IW_ART.empDrop((t-(f.deadT||t))/.5):0;qAxis(0,1,0,yw,_emq);if(roll)qMul(_emq,qAxis(0,0,1,roll,_emq3),_emq);
+  qMul(H.q,_emq,_emq2);rel(f.x,f.y||0,f.z,_emq2,1);drawMesh(M('seat',S0),MM,tint);
+  if(!mine){drawMesh(M('top',S0),MM,tint);qMul(_emq,qAxis(1,0,0,-s.el,_emq3),_emq);const qL={x:_emq.x,y:_emq.y,z:_emq.z,w:_emq.w},qW={x:0,y:0,z:0,w:1};qMul(H.q,qL,qW);
+    const py=(f.y||0)+E.ty-(roll?.02:0);
+    IW_ART.empGun((x,y,z,sc,spin)=>{qRot(qL,x,y,z,_emv);let q=qW;if(spin){q=_emq2;qMul(qW,qAxis(0,0,1,spin,_emq3),_emq2)}rel(f.x+_emv.x,py+_emv.y,f.z+_emv.z,q,sc||1)},qW,S0,t,{sh:s.sh,heat:s.heat,lamp:IW_ART.empLamp(f,t),tint})}
+  if(typeof iwFxSparks==='function'){if(dead){const a=t-(f.deadT||t);iwFxSparks(H,rel,f.x,1.25,f.z,a,a<3?10:4)}else if(f.off&&!f.captured&&f.spk&&t-f.spk<BRD.gren.empT)iwFxSparks(H,rel,f.x,1.5,f.z,t-f.spk,7);else if(f.turned>t)iwFxSparks(H,rel,f.x,1.1,f.z,t,3)}
+  // wrecked: smoke up from the breech
+  if(dead){const cube=htUnit('cube'),a=t-(f.deadT||t);G.enable(G.BLEND);G.blendFunc(G.SRC_ALPHA,G.ONE_MINUS_SRC_ALPHA);G.depthMask(false);for(let j=0;j<6;j++){const u=(a*(.35+j*.05)+j*.29)%1;rel(f.x+Math.sin(j*2.3+a*.6)*.15*u,1.5+u*1.5,f.z+Math.cos(j*1.7+a*.5)*.15*u,H.q,.14+u*.3);_emc[0]=_emc[1]=_emc[2]=.12;drawMesh(cube,MM,_emc,ZERO3,(1-u)*.4*Math.min(1,a))}G.disable(G.BLEND);G.depthMask(true)}};
+// at your eyes, when you man it (in place of the weapon in your hands): the gun rides the view, your hands on the grips
+IW_ART.empView=(H,B,t,at)=>{const E=EMPG,S0=H.Pl.S,M=IW_ART.empMesh,f=H.manEmp,q=_bgq2,ex=E.eye[0],ey=E.eye[1],ez=E.eye[2]-B.kick*.035,sh=B._esh||(B._esh=[-9,-9,-1]);
+  if(B.lastShot!==sh[2]){sh[2]=B.lastShot;sh[(B.shots|0)&1]=t}
+  at(ex,ey-E.ty,ez,q,1);drawMesh(M('top',S0),MM);
+  IW_ART.empGun((x,y,z,sc,spin)=>{let qq=q;if(spin){qq=_emq2;qMul(q,qAxis(0,0,1,spin,_emq3),_emq2)}qRot(q,x,y,z,_emv);qRot(cam.q,ex,ey,ez,_bgv);mModel(MM,_bgv.x+_emv.x,_bgv.y+_emv.y,_bgv.z+_emv.z,qq,sc||1,sc||1,sc||1)},q,S0,t,{sh,heat:B.heat/BRD.heatMax,lamp:[.3,.75,1,B.lock>0?.3+.3*Math.sin(t*14):1]});
+  // your arms to the grips
+  for(const s of[-1,1]){qMul(q,qAxis(0,1,0,s*.1,_emq3),_emq2);qRot(q,s*.22-.015*.7,-.1-.07*.7+.03,-.6-.09*.7,_emv);qRot(cam.q,ex,ey,ez,_bgv);mModel(MM,_bgv.x+_emv.x,_bgv.y+_emv.y,_bgv.z+_emv.z,_emq2,.7,.7,.7);drawMesh(bdGunMesh('arm'),MM,BD_ARM)}};
+{const o=bdViewGun;bdViewGun=function(H,B,t,at){if(IW_ART.on&&B&&B.wpn==='emp'&&H.manEmp){try{IW_ART.empView(H,B,t,at)}catch(e){lrErr(e)}return}return o.apply(this,arguments)}}
+
+// ============================================================ the shops and the dealer's back room (graphics, 6 Dec 2026)
+// The rooms 16…f_vendors.js places (gunshop, kitshop, backroom) dressed for what they are. A shop: its window and awning on
+// the concourse side of the wall, racks of laser weapons (the gunsmith) or shelves of kit (the outfitter) down the walls,
+// armour on stands by the door, display cases, track lights. The back room: no lamps but one bare bulb, a cot, contraband
+// cases open on the deck, bottles, a board of notes, pipes overhead, smoke off an ashtray, a guard by the door. The standing
+// pieces are props with the interiors' own collision (IW_SOL below); the rest is on a wall, the deck or the deckhead.
+Object.assign(IW_SOL,{armourstand:[.32,.28],dispcase:[.75,.34],shelfunit:[.8,.28],cot:[.95,.42],contra:[.6,.42]});Object.assign(IW_SOLH,{armourstand:1.9,dispcase:1.05,shelfunit:2,cot:.5,contra:.8});
+// a rack gun in three plain boxes (the shops hang a lot of them)
+IW_ART.gunLo=(f,x,y,z,len,col)=>{const B0=GB.prototype.box0,D=[.09,.09,.11];B0.call(f(x,y,z),len*.5,.09,.05,col);B0.call(f(x+len*.4,y+.012,z),len*.4,.035,.035,D);B0.call(f(x-len*.36,y-.03,z),len*.26,.11,.045,D)};
+IW_ART.draw.armourstand=X=>{const B0=GB.prototype.box0,{f,S0,v,a}=X,MT=S0.metal,D=[.09,.09,.11],k=(a&&a.t)|0,A=[[.32,.36,.42],[.5,.46,.36],[.2,.22,.26]][k%3],T=mixC(A,S0.acc,.35);
+  f(0,.03,0).cyl(.3,.3,.06,8,D);f(0,.55,0).cyl(.03,.03,1,6,MT);B0.call(f(0,1.28,0),.46,.5,.26,A,0,.06);B0.call(f(0,1.3,.135),.3,.3,.03,T,0,.02);B0.call(f(0,1.0,0),.4,.12,.24,scaleC(A,.8),0,.03);
+  for(const s of[-1,1]){B0.call(f(s*.3,1.46,0),.18,.14,.26,T,0,.04);B0.call(f(s*.31,1.22,0),.11,.36,.13,scaleC(A,.85),0,.03);B0.call(f(s*.12,.84,.02),.15,.22,.2,scaleC(A,.9),0,.03)}
+  f(0,1.72,0).sphere(.13,5,8,scaleC(A,.9));B0.call(f(0,1.72,.1),.16,.05,.06,k%2?[.3,.8,1]:S0.acc,.5);f(0,1.58,0).cyl(.05,.05,.08,6,D);B0.call(f(0,.1,.31),.2,.1,.012,[.9,.88,.8],.3,cvRx(-.5))};
+IW_ART.draw.dispcase=X=>{const B0=GB.prototype.box0,{f,S0,v,a}=X,MT=S0.metal,lit=IW_ART.lit(S0),D=[.09,.09,.11];B0.call(f(0,.36,0),1.5,.72,.66,v(scaleC(MT,.7)),0,.03);B0.call(f(0,.04,0),1.4,.08,.58,D,0,.02);B0.call(f(0,.74,0),1.42,.03,.58,[.16,.14,.2]);
+  for(const sx of[-1,1])for(const sz of[-1,1])B0.call(f(sx*.72,.9,sz*.3),.03,.3,.03,MT);B0.call(f(0,1.05,0),1.5,.03,.66,MT);for(const sz of[-1,1])B0.call(f(0,.9,sz*.315),1.4,.26,.012,[.35,.55,.62],.18);B0.call(f(0,1.03,0),1.3,.012,.5,lit,.7);
+  if(a&&a.kit){f(-.4,.84,0).sphere(.11,4,7,[.3,.34,.4]);B0.call(f(.05,.8,0),.3,.08,.2,[.36,.33,.24],0,.02);f(.48,.82,.02).cyl(.05,.05,.12,6,[.3,.8,1],.4)}
+  else{IW_ART.gunLo(X.f,-.3,.81,.1,.5,MT);IW_ART.gunLo(X.f,.32,.81,-.1,.42,scaleC(S0.acc,.7));for(let k=0;k<3;k++)B0.call(f(-.1+k*.09,.8,-.16),.05,.07,.03,[.3,.8,1],.6)}};
+IW_ART.draw.shelfunit=X=>{const B0=GB.prototype.box0,{f,S0,v}=X,MT=S0.metal,D=[.09,.09,.11];for(const s of[-1,1])B0.call(f(s*.78,1,0),.05,2,.5,v(scaleC(MT,.7)),0,.015);B0.call(f(0,1,-.26),1.56,2,.03,scaleC(MT,.5));
+  for(let k=0;k<4;k++){const y=.14+k*.52;B0.call(f(0,y,0),1.56,.04,.5,MT);for(let j=0;j<3;j++){const x=-.5+j*.5,q=(k*3+j)%5;if(q===0)B0.call(f(x,y+.15,0),.34,.26,.3,[.3,.33,.24],0,.04);else if(q===1)f(x,y+.13,0).sphere(.12,4,7,[.32,.36,.42]);else if(q===2){B0.call(f(x,y+.1,0),.36,.16,.3,[.24,.26,.3],0,.03);B0.call(f(x,y+.185,.1),.2,.012,.06,[.3,.8,1],.5)}else if(q===3)for(const o of[-.1,.1])f(x+o,y+.12,0).cyl(.06,.06,.2,6,o>0?[.7,.3,.2]:[.8,.8,.76]);else B0.call(f(x,y+.07,0),.4,.1,.34,[.36,.31,.22],0,.02)}}
+  B0.call(f(0,2.02,0),1.6,.04,.52,D)};
+IW_ART.draw.cot=X=>{const B0=GB.prototype.box0,{f,S0,v}=X,MT=scaleC(S0.metal,.6);for(const sx of[-1,1])for(const sz of[-1,1])B0.call(f(sx*.86,.16,sz*.34),.04,.32,.04,MT);B0.call(f(0,.32,0),1.84,.04,.76,MT);B0.call(f(0,.38,0),1.8,.1,.72,[.36,.34,.3],0,.03);
+  B0.call(f(.3,.445,.02,cvRy(.06)),1.1,.05,.7,[.3,.24,.2],0,.02);B0.call(f(-.7,.47,0),.36,.1,.5,[.6,.58,.52],0,.04);B0.call(f(.2,.09,.1),.5,.18,.3,[.2,.2,.22],0,.03)};
+IW_ART.draw.contra=X=>{const B0=GB.prototype.box0,{f,S0,v}=X,D=[.09,.09,.11],C=[.26,.28,.24];B0.call(f(-.25,.2,0),.66,.4,.76,C,0,.03);B0.call(f(-.25,.41,0),.6,.02,.7,[.05,.05,.06]);for(let k=0;k<3;k++)f(-.42+k*.17,.44,(k%2)*.1-.05).cyl(.05,.05,.3,6,[.3,.8,1],.5,false);
+  B0.call(f(-.25,.62,-.38,cvRx(-.35)),.66,.04,.5,C,0,.01);B0.call(f(.34,.14,.1,cvRy(.2)),.44,.28,.5,[.33,.3,.22],0,.03);B0.call(f(.34,.29,.1,cvRy(.2)),.38,.02,.44,[.05,.05,.06]);for(let k=0;k<4;k++)B0.call(f(.24+(k%2)*.2,.32,(k>>1)*.2,cvRy(.2)),.14,.05,.14,[[.8,.7,.3],[.7,.3,.3]][k%2],.25);
+  B0.call(f(.36,.44,.12,cvRy(.2)),.3,.02,.2,[.75,.72,.6],0,.005);B0.call(f(-.25,.2,.385),.2,.12,.012,[.7,.2,.15])};
+// a room's own frame: its middle on the deck, +z towards its door (yaw: the way the counter or the dealer faces)
+IW_ART.vdFrame=(P,id)=>{const R=P.rooms[id];if(!R)return null;let yaw=null;if(id==='backroom'){const n=(P.npc||[]).find(n=>n.dealer);if(n)yaw=n.yaw}else{const p=(P.props||[]).find(p=>(p.k==='gearshop'||p.k==='droneshop')&&p.x>R.x0&&p.x<R.x1&&p.z>R.z0&&p.z<R.z1);if(p)yaw=p.yaw}
+  if(yaw===null)return null;const s=Math.sin(yaw),c=Math.cos(yaw),cx=(R.x0+R.x1)/2,cz=(R.z0+R.z1)/2,ns=Math.abs(c)>.7,hw=(ns?R.x1-R.x0:R.z1-R.z0)/2,hd=(ns?R.z1-R.z0:R.x1-R.x0)/2;return{R,yaw,s,c,cx,cz,hw,hd,y:R.y||0,h:R.h||3.2,W:(lx,lz)=>[cx+lx*c+lz*s,cz-lx*s+lz*c]}};
+// the standing pieces, once per plan, before it is built (clear of the door, the counter and the way between)
+IW_ART.vdProps=P=>{if(P._vdX)return;P._vdX=1;const put=(F,k,lx,lz,dy,a)=>{const p=F.W(lx,lz);P.prop(k,p[0],p[1],F.y,F.yaw+dy,a||{})},HP=Math.PI/2;
+  for(const id of['gunshop','kitshop']){const F=IW_ART.vdFrame(P,id);if(!F)continue;const kit=id==='kitshop';
+    for(const s of[-1,1]){put(F,'armourstand',s*(F.hw-.55),F.hd-.6,-s*HP,{t:kit?(s>0?1:2):(s>0?0:2)});put(F,kit?'shelfunit':'dispcase',s*(F.hw-(kit?.4:.46)),F.hd-2.05,-s*HP,{kit})}}
+  const F=IW_ART.vdFrame(P,'backroom');if(F){F.R.nolamp=1;put(F,'cot',-(F.hw-.54),F.hd-1.55,HP);put(F,'contra',F.hw-.56,F.hd-1.5,-HP);
+    const g=F.W(F.hw-.75,F.hd-.5);P.person({x:g[0],z:g[1],y:F.y,yaw:F.yaw+Math.PI+.5,role:'guard',act:'idle',room:'backroom',scenery:1})}};
+// the fixed dressing (walls, deck, deckhead), built with the room
+IW_ART.vdDress=(P,g,glow,K)=>{const S0=P.S,MT=S0.metal,DK=S0.dark,AC=S0.acc,lit=IW_ART.lit(S0),B0=GB.prototype.box0,D=[.07,.075,.09],LT=(S0.wall[0]+S0.wall[1]+S0.wall[2])/3>.55,gk=LT?.4:1;
+  for(const id of['gunshop','kitshop','backroom']){const F=IW_ART.vdFrame(P,id);if(!F)continue;const f=cvFr(g,[F.cx,F.y,F.cz],cvRy(F.yaw)),bx=(x,y,z,w,h,d,c,em,q)=>{B0.call(f(x,y,z,q),w,h,d,c,em)},hw=F.hw,hd=F.hd,h=F.h,kit=id==='kitshop';
+    if(id==='backroom'){
+      // one bare bulb on a flex, pipes and a duct overhead, a rug, a board of notes, a bottle shelf, the ashtray on the cases
+      bx(0,h-.4,-.3,.012,.8,.012,D);f(0,h-.86,-.3).sphere(.06,4,6,[1,.85,.55],1);f(0,h-.78,-.3).cyl(.035,.05,.07,6,D);glow.push([F.cx,F.y+1.4,F.cz,[1,1,1],-(LT?.6:.42),Math.max(hw,hd)+1.6]);glow.push([F.W(0,-.3)[0],F.y+h-.9,F.W(0,-.3)[1],[1,.72,.4],.5,3.2]);
+      for(const[x,r,c]of[[-1.6,.07,[.42,.24,.15]],[-1.35,.045,MT],[1.9,.09,scaleC(MT,.6)]])f(x,h-.16,0,cvRx(Math.PI/2)).cyl(r,r,hd*2-.1,6,c,0,false);bx(.8,h-.16,.4,.5,.24,hd*2-1.4,scaleC(MT,.5));for(const z of[-1,1.3])bx(.8,h-.3,z,.36,.03,.3,D);
+      bx(0,.012,.1,2.2,.016,1.5,[.3,.16,.14]);bx(0,.014,.1,1.9,.016,1.2,[.36,.22,.16]);for(const s of[-1,1])bx(s*1.02,.016,.1,.05,.016,1.4,[.5,.4,.25]);
+      bx(-1.0,1.6,-hd+.03,1.1,.75,.04,[.3,.22,.16]);for(let k=0;k<7;k++)bx(-1.4+((k*37)%9)*.1,1.36+((k*53)%5)*.11,-hd+.055,.16+(k%3)*.05,.13,.012,[[.85,.82,.7],[.75,.8,.85],[.9,.8,.5]][k%3],.15,qAxis(0,0,1,((k*7)%5-2)*.07,q0()));bx(-.75,1.78,-hd+.06,.03,.03,.012,[.8,.2,.15],.5);
+      bx(hw-.1,1.5,-hd+1.1,.18,.04,1,[.3,.22,.16]);for(let k=0;k<5;k++){const c=[[.2,.4,.25],[.5,.3,.15],[.25,.3,.45],[.6,.55,.4],[.2,.4,.25]][k];f(hw-.1,1.63,-hd+.7+k*.2).cyl(.035,.04,.2,6,c);f(hw-.1,1.77,-hd+.7+k*.2).cyl(.014,.014,.08,5,c)}
+      // a short strip valance over the door inside (above head height: nothing hangs in the doorway), a stain or two on the walls
+      for(let k=0;k<7;k++)bx(-.72+k*.24,h-.3-(k%3)*.05,hd-.06,.14,.5+(k%3)*.1,.012,k%2?[.3,.2,.16]:[.36,.24,.18]);bx(-hw+.03,1.1,-.8,.02,.9,.7,scaleC(S0.wall,.75));bx(hw-.03,.6,.2,.02,.5,1.1,scaleC(S0.wall,.78));
+      const a=F.W(hw-.56,hd-1.5);P._vdSmoke=[a[0],F.y+.52,a[1]];const q=F.W(hw-.9,hd-1.55);g.set(q[0],F.y+.47,q[1]).cyl(.07,.05,.03,7,D);g.set(q[0]+.02,F.y+.49,q[1]).cyl(.012,.012,.07,5,[1,.5,.2],.9);P._vdSmoke=[q[0],F.y+.52,q[1]];continue}
+    // a shop: the window and awning on the concourse side, either side of the door
+    const zo=hd+.4+.03;for(const s of[-1,1]){const x=s*(hw*.6),wp=F.W(x,zo+.7);if((P.props||[]).some(q=>Math.abs((q.y||0)-F.y)<2&&Math.hypot(q.x-wp[0],q.z-wp[1])<1.7)||(P.st||[]).some(q=>Math.hypot(q.x-wp[0],q.z-wp[1])<1.5))continue;bx(x,1.62,zo,1.9,1.5,.06,DK);bx(x,1.62,zo+.035,1.74,1.34,.012,[.1,.16,.2],.35);bx(x,.84,zo+.05,1.96,.08,.16,MT);
+      if(kit){f(x-.45,1.42,zo+.05).sphere(.14,4,7,[.32,.36,.42]);bx(x-.45,1.18,zo+.05,.2,.2,.03,scaleC(MT,.6));bx(x+.2,1.3,zo+.05,.4,.5,.03,[.3,.33,.24]);bx(x+.2,1.6,zo+.05,.3,.1,.03,[.36,.31,.22]);f(x+.62,1.9,zo+.06,cvRy(.5)).cyl(.14,.14,.05,6,[.25,.27,.3]);bx(x+.62,1.9,zo+.09,.06,.06,.012,[.3,.8,1],.9)}
+      else for(let k=0;k<3;k++){const yy=1.2+k*.36,X=(a,b,c)=>f(x+a,b,zo+.05);IW_ART.gunLo(X,(k%2?.12:-.12),yy,0,1.05-.15*k,k%2?scaleC(AC,.7):MT);for(const o of[-.4,.4])bx(x+o,yy-.07,zo+.05,.03,.03,.06,MT)}
+      bx(x,2.34,zo+.01,1.74,.03,.03,lit,.9);glow.push([F.W(x,zo+.6)[0],F.y+1.7,F.W(x,zo+.6)[1],lit,.3*gk,2.6])}
+    bx(0,2.62,zo+.22,hw*2-.2,.08,.5,scaleC(AC,.75),0,cvRx(.35));for(let k=0;k<8;k++)bx(-hw+.5+k*(hw*2-1)/7,2.52,zo+.44,.3,.1,.02,k%2?scaleC(AC,.5):[.9,.88,.8],.15,cvRx(.35));
+    // inside: track lights, a runner from the door to the counter, the walls' racks or shelves, a board of prices by the door
+    for(const s of[-1,1]){bx(s*1.6,h-.08,.4,.06,.06,hd*2-1.6,D);for(const z of[-1.2,.4,2])if(z<hd-.4){f(s*1.6,h-.17,z).cyl(.07,.1,.14,7,D);f(s*1.6,h-.25,z).cyl(.08,.08,.012,7,lit,1)}}
+    bx(0,.012,hd-1.6,1.3,.016,2.6,scaleC(AC,.45));for(const s of[-1,1])bx(s*.6,.014,hd-1.6,.05,.016,2.6,lit,.4);
+    for(const s of[-1,1]){const wx=s*(hw-.04),i=-s;
+      if(kit){for(let k=0;k<2;k++){const z=-hd+.8+k*1.15;bx(wx,1.9,z,.06,.9,.9,DK);bx(wx+i*.05,1.9,z,.03,.76,.76,[.08,.14,.2],.4);f(wx+i*.08,2.0,z).sphere(.13,4,7,[.32,.36,.42]);bx(wx+i*.08,1.68,z,.03,.2,.4,[.3,.33,.24])}}
+      else for(let k=0;k<2;k++){const z=-hd+.9+k*1.5;bx(wx,1.7,z,.06,1.5,1.3,scaleC(mixC(S0.trim,[.3,.32,.36],.5),.9));for(let j=0;j<3;j++){const yy=1.2+j*.42,X=(a,b,c)=>f(wx+i*.1,b,z+a,cvRy(Math.PI/2));IW_ART.gunLo(X,(j%2?.08:-.08),yy,0,.95-.12*j,(j+k)%2?MT:scaleC(AC,.7));for(const o of[-.36,.36])bx(wx+i*.07,yy-.07,z+o,.08,.03,.03,MT)}bx(wx+i*.05,2.5,z,.03,.04,1.2,lit,.9)}
+      // by the door, inside: prices
+      bx(s*1.7,1.75,hd-.04,.9,.7,.05,D);bx(s*1.7,1.75,hd-.07,.8,.6,.012,[.06,.12,.16],.4);for(let k=0;k<4;k++)bx(s*1.7-.05+((k*29)%4)*.03,1.95-k*.13,hd-.08,.5+((k*13)%3)*.08,.04,.012,k===0?AC:[.8,.85,.8],.8)}
+    glow.push([F.cx,F.y+2.2,F.cz,S0.lightC||[1,.95,.85],.35*gk,5])}
+  g.T=null};
+{const o=iwBuild;iwBuild=function(P){try{if(IW_ART.on&&!IW_ART.vdOff&&P.rooms&&(P.rooms.gunshop||P.rooms.kitshop||P.rooms.backroom)&&!P._vdX){IW_ART.vdProps(P);const e0=P.extra;P.extra=function(g,gl,glow,fires,K){if(e0)e0.apply(this,arguments);try{IW_ART.vdDress(P,g,glow,K)}catch(e){lrErr(e)}}}}catch(e){lrErr(e)}return o.apply(this,arguments)}}
+// smoke off the ashtray (drawn with the room's lit pass)
+IW_ART.vdPost=(H,rel,t)=>{const s=H&&H.Pl&&H.Pl._vdSmoke;if(!s||!IW_ART.on)return;const cube=htUnit('cube');for(let j=0;j<9;j++){const u=(t*(.16+j*.017)+j*.31)%1,a=j*2.1+t*.4;rel(s[0]+Math.sin(a)*.16*u+Math.sin(u*5+j)*.06,s[1]+u*1.9,s[2]+Math.cos(a*.8)*.16*u,H.q,.05+u*.22);_emc[0]=.16;_emc[1]=.15;_emc[2]=.14;drawMesh(cube,MM,_emc,ZERO3,(1-u)*Math.min(1,u*6)*.5)}};
+for(const ST of[DR_SITE,CW_SITE]){const o=ST.def.post;ST.def.post=function(H,rel,t){if(o)o.apply(this,arguments);try{IW_ART.vdPost(H,rel,t)}catch(e){}}}
+// the triangle budget in the biggest places (a Station with its shops and back room): fewer bevels on thin and on large boxes there
+IW_ART.big={minDim:.3,maxDim:2.2,varkesh:{minDim:.55,maxDim:1.4}};   // Varkesh's is the heaviest set, so it gives up more
+{const o=iwBuild;iwBuild=function(P){const big=IW_ART.on&&P&&P.rooms&&(P.rooms.gunshop||P.rooms.kitshop||P.rooms.backroom)&&Object.keys(P.rooms).length>=12;if(!big)return o.apply(this,arguments);const a=IW_ART.minDim,b=IW_ART.maxDim;const q=IW_ART.big[P.S&&P.S.key]||IW_ART.big;IW_ART.minDim=q.minDim;IW_ART.maxDim=q.maxDim;try{return o.apply(this,arguments)}finally{IW_ART.minDim=a;IW_ART.maxDim=b}}}

@@ -96,3 +96,61 @@ function vdStalls(H,P){const pl=vdPlace(H);if(!pl)return;const V=vdVendors(pl),p
   for(const v of V)put(v,v.kind==='black'?bar.concat(pref):pref.concat(bar))}
 {const o=DR_SITE.def.plan;DR_SITE.def.plan=function(H){const P=o.apply(this,arguments);try{vdStalls(H,P)}catch(e){lrErr(e)}return P}}
 {const o=CW_SITE.def.plan;CW_SITE.def.plan=function(H){const P=o.apply(this,arguments);try{vdStalls(H,P)}catch(e){lrErr(e)}return P}}
+// ============================================================ shops and the back room (the user, 6 Dec 2026)
+// "The gunsmith can have a booth or a store; the back-room dealer should literally be in a back, out-of-the-way room, as a person
+// you can talk to." A big place (a Station or core, a big colony: grade 3) gives the gunsmith and the outfitter each a small shop
+// of their own: a room off the concourse (or market, square...) through a marked door, the counter facing it; smaller places
+// keep the booths. The back-room dealer stands in a small back room off the cantina or tavern through an UNMARKED side door
+// (else off any room with space behind its wall, a passage or a hall: never out on the concourse), a man you walk up to and
+// talk to: E opens a few words and a choice (his wares, rumours, leave). Rooms are placed where the wall has nothing behind it.
+// Placeholder dressing (Fable dresses them): the shop counters are the booths' own props; the back room has crates and a cabinet.
+const VD_ROOM={shop:[7,6,3.4],back:[5.5,5,3.1]};
+let VD_DBG=null;
+function VD_DECOR(){if(!VD_DECOR.s){VD_DECOR.s=new Set();for(const k in IW_USE)for(const p of IW_USE[k])VD_DECOR.s.add(p)}return VD_DECOR.s}
+function vdAnnex(P,hosts,id,name,size,label){const why=k=>{if(VD_DBG)VD_DBG[k]=(VD_DBG[k]||0)+1};const[w,d,h]=size,rect=(x0,x1,z0,z1,m)=>[x0-m,x1+m,z0-m,z1+m],ov=(a,b)=>a[0]<b[1]&&a[1]>b[0]&&a[2]<b[3]&&a[3]>b[2];
+  for(const hid of hosts){const R=P.rooms[hid];if(!R||R.sky||R.void||R.nozone)continue;const y=R.y||0;
+    for(const sd of['w','e','n','s']){const ns=sd==='n'||sd==='s',A0=ns?R.x0:R.z0,A1=ns?R.x1:R.z1;if(A1-A0<w+2)continue;
+      // (the user: "make room") where the wall's own outside is taken, a short side passage leads out to the room: L metres of it
+      for(const Lc of[0,3,6,10])for(let k=0;k<36;k++){const a=A0+w/2+1+(A1-A0-w-2)*((k*.618034+.5)%1),off=Lc?Lc+.8:.4,box=(o0,o1,c0,c1)=>sd==='w'?[R.x0-o1,R.x0-o0,c0,c1]:sd==='e'?[R.x1+o0,R.x1+o1,c0,c1]:sd==='n'?[c0,c1,R.z0-o1,R.z0-o0]:[c0,c1,R.z1+o0,R.z1+o1];
+        const[x0,x1,z0,z1]=box(off,off+d,a-w/2,a+w/2),cor=Lc?box(.4,.4+Lc,a-1.3,a+1.3):null;
+        if(!iwClear(R,sd,a,1.6)){why('gap');continue}const me=rect(x0,x1,z0,z1,.3),mc=cor&&rect(cor[0],cor[1],cor[2],cor[3],.3);
+        if(Object.values(P.rooms).some(o=>o!==R&&Math.abs((o.y||0)-y)<(o.h||4)+3&&(ov(me,rect(o.x0,o.x1,o.z0,o.z1,0))||mc&&ov(mc,rect(o.x0,o.x1,o.z0,o.z1,0))))){why('room');continue}
+        if(P.zones.some(Z=>Math.abs((Z.y||0)-y)<3&&(ov(me,[Z[0],Z[1],Z[2],Z[3]])||mc&&ov(mc,[Z[0],Z[1],Z[2],Z[3]])))){why('zone');continue}
+        if(P.sol.some(q=>Math.abs((q[4]||0)-y)<2&&(ov(me,[q[0]-q[2],q[0]+q[2],q[1]-q[3],q[1]+q[3]])||mc&&ov(mc,[q[0]-q[2],q[0]+q[2],q[1]-q[3],q[1]+q[3]])))){why('solout');continue}
+        // the way to the door, inside the host, is clear
+        const ix=ns?a:sd==='w'?R.x0+1.3:R.x1-1.3,iz=ns?(sd==='n'?R.z0+1.3:R.z1-1.3):a;if(!lrFloorAt(P,ix,iz,y)){why('floor');continue}
+        if((P.st||[]).some(s=>Math.hypot(s.x-ix,s.z-iz)<2)){why('st');continue}
+        // and nothing stands in the doorway's way in: a band 2.2 m deep into the host, the door's width and a body either side (stationwalk: a tavern prop half across a shop door)
+        let drop=null;{const band=ns?[a-1.4,a+1.4,sd==='n'?R.z0:R.z1-2.2,sd==='n'?R.z0+2.2:R.z1]:[sd==='w'?R.x0:R.x1-2.2,sd==='w'?R.x0+2.2:R.x1,a-1.4,a+1.4];const hitS=P.sol.filter(q=>Math.abs((q[4]||0)-y)<1.5&&ov(band,[q[0]-q[2],q[0]+q[2],q[1]-q[3],q[1]+q[3]]));
+          // a wall's loose dressing (kegs, cabinets, crates: the room's fitted props) may be moved out of a new doorway; anything else refuses it
+          if(hitS.length){const dec=VD_DECOR(),ps=hitS.map(q=>P.props.find(p=>dec.has(p.k)&&Math.abs(p.x-q[0])<.9&&Math.abs(p.z-q[1])<.9));if(ps.some(p=>!p)){why('bandsol');if(VD_DBG){VD_DBG.ex=VD_DBG.ex||[];if(VD_DBG.ex.length<6)VD_DBG.ex.push(hitS.filter((q,i)=>!ps[i]).map(q=>[hid,q[0].toFixed(1),q[1].toFixed(1),q[2],q[3],q[4],q.h,(P.props.filter(p=>Math.abs(p.x-q[0])<1.5&&Math.abs(p.z-q[1])<1.5).map(p=>p.k)).join('/')]))}continue}drop={ps,ss:hitS}}
+          // props with no solid of their own (stalls; wall screens and boards by their width) count too, a metre round each at least;
+          // loose dressing among them moves out of the way, anything else refuses the door
+          {const pin=P.props.filter(q=>(!IW_FLAT[q.k]||/bigscreen|board|rack/.test(q.k))&&Math.abs((q.y||0)-y)<1.5&&(()=>{const e=Math.max(1,((q.a&&(q.a.w||q.a.len))||0)/2+.3);return ov(band,[q.x-e,q.x+e,q.z-e,q.z+e])})());
+            if(pin.some(q=>!VD_DECOR().has(q.k)||/bigscreen|board|console|bar|stall/.test(q.k))){why('bandprop');continue}if(pin.length){drop=drop||{ps:[],ss:[]};for(const q of pin)if(!drop.ps.includes(q)){drop.ps.push(q);for(const o of P.sol)if(Math.abs(o[0]-q.x)<.9&&Math.abs(o[1]-q.z)<.9&&!drop.ss.includes(o))drop.ss.push(o)}}}}        if(VD_DBG&&VD_DBG.dry){why('ok:'+hid+':'+sd);continue}
+        if(drop){P.props=P.props.filter(p=>!drop.ps.includes(p));P.sol=P.sol.filter(q=>!drop.ss.includes(q))}
+        const N=P.room(id,name,x0,x1,z0,z1,y,h,{cell:2});N.use='store';P.names=P.names||{};P.names[id]=name;if(cor){const C=P.room(id+'_c',label?label+' · passage':'Side passage',cor[0],cor[1],cor[2],cor[3],y,3,{cell:2,bare:1});P.names[id+'_c']=C.name;P.door(hid,id+'_c',a,2.2,{la:'',lb:R.name});P.door(id+'_c',id,a,2.2,{la:'',lb:''})}else P.door(hid,id,a,2.2,{la:'',lb:R.name});if(label){const sx=ns?a:sd==='w'?R.x0+.3:R.x1-.3,sz=ns?(sd==='n'?R.z0+.3:R.z1-.3):a;P.sign(sx,y+3,sz,label,{far:30,room:hid})}
+        // facing the door from the far wall
+        const yaw=sd==='w'?Math.PI/2:sd==='e'?-Math.PI/2:sd==='n'?0:Math.PI;return{R:N,host:hid,sd,a,y,yaw}}}}return null}
+// the back-room dealer: a man to talk to; his station opens the talk
+function vdBackRoom(P,v,bar,pref){const all=Object.keys(P.rooms),hosts=bar.concat(all.filter(r=>!bar.includes(r)&&!pref.includes(r)&&!/^(hangar|slip|yard|deck2|stair)/.test(r)),pref.filter(r=>!bar.includes(r)));
+  const A=vdAnnex(P,hosts,'backroom','Back room',VD_ROOM.back,'')||vdAnnex(P,hosts,'backroom','Back room',[4.4,4.2,3],'');if(!A)return false;const R=A.R,s=Math.sin(A.yaw),c=Math.cos(A.yaw),cx=(R.x0+R.x1)/2,cz=(R.z0+R.z1)/2,bk=(A.sd==='n'||A.sd==='s'?R.z1-R.z0:R.x1-R.x0)/2-.9;
+  const x=cx-s*bk,z=cz-c*bk;P.person({x,z,y:A.y,yaw:A.yaw,role:'bar',act:'idle',room:'backroom',dealer:1});
+  P.prop('crates',x+c*1.6,z-s*1.6,A.y,A.yaw,{n:4});P.prop('cabinet',x-c*1.8,z+s*1.8,A.y,A.yaw,{});
+  P.stn('vd'+v.i,x+s*1.5,z+c*1.5,A.y,x,z,v.name,'talk to him',{vendor:1,vdi:v.i,dlg:1,perm:'all'});return true}
+// a shop of its own (big places): the counter at the far wall, facing the marked door
+function vdShopRoom(P,v,pref){const D=VD_PROP[v.kind],id=v.kind==='arms'?'gunshop':'kitshop',hs=pref.concat(Object.keys(P.rooms).filter(r=>!pref.includes(r)&&!/^(hangar|slip|yard|deck2|stair|backroom|gunshop|kitshop)/.test(r))),A=vdAnnex(P,hs,id,v.name,VD_ROOM.shop,v.name)||vdAnnex(P,hs,id,v.name,[6,5.4,3.3],v.name);if(!A)return false;
+  const R=A.R,s=Math.sin(A.yaw),c=Math.cos(A.yaw),cx=(R.x0+R.x1)/2,cz=(R.z0+R.z1)/2,half=(A.sd==='n'||A.sd==='s'?R.z1-R.z0:R.x1-R.x0)/2,bk=half-D.b-.45,x=cx-s*bk,z=cz-c*bk;
+  iwVendorAt(P,D.k,x,z,A.y,A.yaw,{});P.stn('vd'+v.i,x+s*1.9,z+c*1.9,A.y,x,z,v.name,v.sub,{vendor:1,vdi:v.i,perm:'all'});return true}
+{const o=vdStalls;vdStalls=function(H,P){const pl=vdPlace(H);if(!pl)return;const V=vdVendors(pl),pref=['conc','markt','market','square','street','plaza','exch','hall','lobby'],bar=['tavern','cantina'],rest=[];
+  for(const v of V.slice().sort((a,b)=>(b.kind==='black')-(a.kind==='black'))){let ok=false;try{ok=v.kind==='black'?vdBackRoom(P,v,bar,pref):pl.grade>=3?vdShopRoom(P,v,pref):false}catch(e){lrErr(e)}if(!ok)rest.push(v)}
+  // the rest at booths, as before (a back-room dealer only if no room could be made anywhere: in the cantina)
+  if(rest.length){const vv=vdVendors;vdVendors=()=>rest;try{o.call(this,H,P)}finally{vdVendors=vv}}}}
+// talking to him
+{const o=lrUseS;lrUseS=function(s){const H=LR;if(H&&s&&s.dlg){H.vdi=s.vdi;H.vdLine=null;dockErr='';lrPanel('vdtalk');return}return o.apply(this,arguments)}}
+{const o=lrPanelHtml;lrPanelHtml=function(k){if(k==='vdtalk'&&LR)return vdTalkHtml(LR);return o.apply(this,arguments)}}
+{const o=lrPanelAct;lrPanelAct=function(a,arg){const H=LR;if(H&&a==='vdt'){if(arg==='wares'){lrPanel('vendor');return}if(arg==='rumour'){H.vdLine='rumour';lrPanelDraw();return}lrPanel(null);return}return o.apply(this,arguments)}}
+function vdTalkHtml(H){const pl=vdPlace(H),v=pl&&vdVendors(pl)[H.vdi];if(!v)return'';const G=['Close the door behind you.','You found the back room. Most don\'t.','Keep your voice down.'][prHash(pl.k)%3];
+  return`<div class="c-title" style="font-size:19px">${esc(v.name)}</div><div class="c-sub" style="margin:6px 0 12px">"${esc(G)} What do you need?"</div>${H.vdLine==='rumour'?`<div class="note" style="margin:0 0 10px">"Nothing worth your money today. Come back when the lanes are busier."</div>`:''}
+<div class="act" style="justify-content:center;gap:8px;flex-wrap:wrap"><button class="btn pri" type="button" data-lr="vdt" data-arg="wares">"Show me what you've got." <kbd>1</kbd></button><button class="btn" type="button" data-lr="vdt" data-arg="rumour">"Heard anything?" <kbd>2</kbd></button><button class="btn" type="button" data-lr="vdt" data-arg="leave">"Never mind." <kbd>3</kbd></button></div>`}
+{const o=lrPanelKey;if(typeof lrPanelKey==='function')lrPanelKey=function(n){const H=LR;if(H&&H.panel==='vdtalk'){lrPanelAct('vdt',['wares','rumour','leave'][n-1]||'leave');return}return o.apply(this,arguments)}}

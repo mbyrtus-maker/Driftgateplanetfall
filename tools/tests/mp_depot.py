@@ -96,7 +96,7 @@ async def body(K):
   r=json.loads(await G("(()=>{const H=LR,s=H.st.find(s=>s.id==='desk');H.x=s.x;H.z=s.z;H.y=s.y;lrUse();const html=document.getElementById('lrMenu').innerHTML;lrPanelKey(1);const p=H.panel;lrPanel(null);return JSON.stringify({desk:html.includes('the owner\\'s'),co:html.includes('data-lr=\"co\"'),p})})()"))
   chk('the company desk: an Officer has the base and its market, not the Company screen (name, brand, colour)',r['desk'] and not r['co'] and r['p']=='desk',r)
   h0=json.loads(await Hh(q));b0=await Hh("JSON.stringify([S.brandOf,S.brands,S.player.co])")
-  e1=await K.act('dev','store',2500);e2=await K.act('crewhire',sid+':prospector',2500);e3=await K.act('stabld',sid+':storage',2500);e4=await K.act('mkset',sid+':plate:sell:10',2500);e5=await K.act('baseacc','clipid1:1',1500)
+  e1=await K.act('dev','store',2500);e2=await K.act('crewhire',sid+':prospector',2500);e3=await K.act('stabld',sid+':storage',2500);e4=await K.act('mkset',sid+':plate:sell:10',2500);e5=await K.act('baseacc','clipid1:1',3500)
   h1=json.loads(await Hh(q));b1=await Hh("JSON.stringify([S.brandOf,S.brands,S.player.co])")
   chk('the host accepts the Officer\'s orders: a module from the store, a crew from the owner\'s treasury, a building, the market',h1['dev']!=h0['dev'] and (h1['crew']==h0['crew']+1 or 'recruits' in (e2 or '')) and 'storage' in h1['bld'] and 'plate' in h1['sell'] and h1['stock']<h0['stock'],{'before':h0,'after':h1,'errs':[e1,e2,e3,e4]})
   chk('who runs the base and the owner\'s brand stay the owner\'s',b0==b1 and 'owner' in (e5 or ''),{'e5':e5})

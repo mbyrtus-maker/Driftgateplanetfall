@@ -33,14 +33,14 @@ const BDL={
     {id:'quarters',name:'Crew quarters',use:'bed',hw:7,len:16,h:3.4,gw:1,door:'bulk',wall:['bunk','locker']},
     {id:'armoury',name:'Armoury',use:'store',hw:6,len:13,h:3.6,gw:.9,door:'lock',wall:['lockers','cabinet']},
     {id:'eng',name:'Engineering',use:'shop',hw:8,len:19,h:4.2,gw:1.15,door:null,wall:['machine','toolrack','genset'],robot:1,sec:1},
-    {id:'guns',name:'Gun deck',use:'defence',hw:7,len:16,h:4,gw:1.1,door:'lock',wall:['gunseat','cyls']},
+    {id:'guns',name:'Gun deck',use:'defence',hw:7,len:16,h:4,gw:1.3,door:'lock',wall:['gunseat','cyls'],emp:1},
     {id:'bridge',name:'Bridge',use:'cc',hw:6.5,len:13,h:3.8,gw:1.4,door:'key',obj:1}]}),
   // a carrier: eight compartments, the hangar deck among them (its parked craft are cover); two robots
   carrier:()=>({kind:'carrier',keyRoom:'eng',seq:[
     {id:'breach',name:'Boarding breach',use:'store',hw:5,len:12,h:3.6,gw:.8},
     {id:'mess',name:'Crew mess',use:'tavern',hw:7,len:15,h:3.6,gw:.9,door:'bulk',wall:['vend','cabinet']},
     {id:'hangar',name:'Hangar deck',use:'hangar',hw:15,len:38,h:8,gw:1.5,door:'lock',dw:3.2,craft:1,robot:1},
-    {id:'flight',name:'Flight control',use:'office',hw:6,len:12,h:3.6,gw:.8,door:null,wall:['servers','cabinet']},
+    {id:'flight',name:'Flight control',use:'office',hw:6,len:12,h:3.6,gw:.8,door:null,wall:['servers','cabinet'],win:[-4.1,4.1,1.65,2.75]},
     {id:'eng',name:'Engineering',use:'shop',hw:8,len:19,h:4.2,gw:1.15,door:'lock',wall:['machine','genset','toolrack'],robot:1,sec:1},
     {id:'magazine',name:'Magazine',use:'store',hw:6,len:13,h:3.6,gw:.8,door:null,wall:['lockers','cyls']},
     {id:'cic',name:'Combat information centre',use:'office',hw:7,len:14,h:3.8,gw:1.1,door:'lock',wall:['servers','console']},
@@ -58,6 +58,7 @@ function bdLayStrip(L,seed){const rn=cvBrRng(seed||1),R=[],D=[],C=[],props=[],cr
     else{r={id:q.id,name:q.name,use:q.use,x0:-q.hw,x1:q.hw,z1,z0:z1-q.len,h:q.h,gw:q.gw};
       if(prev){const lim=Math.min(prev.x1,r.x1)-1.8,c=+(side*Math.min(lim,2+rn()*1.5)).toFixed(2);side=-side;const d={a:prev.id,b:r.id,c,w:q.dw||2.4,la:r.name,lb:prev.name};
         if(q.door){d.gate='g'+(gi++);d.kind=q.door;const sx=c+1.9<prev.x1-.8?c+1.9:c-1.9;d.stn=[sx,prev.z0+1.1,sx,prev.z0];if(q.door==='key')d.sname=r.name+' door'}D.push(d)}}
+    if(q.win&&prev&&!q.par){r.win=q.win.slice();r.winTo=prev.id}
     R.push(r);by[r.id]=r;const cx=(r.x0+r.x1)/2,hw=(r.x1-r.x0)/2,noWall=q.par?(q.dir>0?-1:1):0;
     // cover: rows of two crates either side of a lane, alternately low and tall
     const lane=Math.max(1.6,Math.min(3,hw*.32));if(q.craft){
@@ -67,6 +68,8 @@ function bdLayStrip(L,seed){const rn=cvBrRng(seed||1),R=[],D=[],C=[],props=[],cr
     else{let n=0;for(let z=r.z1-4.2;z>r.z0+3.4;z-=5.6,n++){for(const s of[-1,1]){const w=1.2+rn()*1.6,x=cx+s*(lane+w/2+.2+rn()*.6);if(Math.abs(x-cx)+w/2>hw-1.2)continue;C.push([+x.toFixed(2),+(z-rn()*.6).toFixed(2),+w.toFixed(2),1+rn()*.4,(n+(s>0?1:0))%2?2.3:1.1])}
         // the wall dressing, between this row and the next (never on a side room's doorway wall)
         if(q.wall&&hw>=6&&z-2.8>r.z0+1.6)for(const s of[-1,1]){if(s===noWall)continue;const k=q.wall[(n+(s>0?1:0))%q.wall.length];props.push([k,+(cx+s*(hw-.75)).toFixed(2),+(z-2.8).toFixed(2),0,-s*Math.PI/2,{}])}}}
+    // a heavy laser emplacement at the far end, facing the way in, behind an armoured barrier (the lane kept clear of crates)
+    if(q.emp){const ez=r.z0+3.6;for(let i=C.length-1;i>=0;i--)if(C[i][1]<ez+3.4&&C[i][1]>r.z0&&C[i][0]>r.x0&&C[i][0]<r.x1&&Math.abs(C[i][0]-cx)<3.6)C.splice(i,1);robots.push({room:q.id,x:cx,z:ez,face:null,emp:1,ei:robots.filter(b=>b.emp).length});C.push([cx,ez+1.7,3.4,.6,1.15])}
     if(q.robot)robots.push({room:q.id,x:+(cx+rn()*2-1).toFixed(2),z:+(r.z0+3.5).toFixed(2),face:null});
     if(q.sec)sec={x:r.x0+1.2,z:r.z1-2.2,p:[r.x0+.2,r.z1-2.2,Math.PI/2]};
     if(q.obj){obj={room:q.id,x:cx,z:r.z0+1.8,p:[cx,r.z0+.8,0],name:q.objName||'Helm',sub:q.objSub||'take the ship',useTxt:q.objUse};props.push(['console',cx-4,r.z0+.7,0,0,{c:[.4,.7,1]}],['console',cx+4,r.z0+.7,0,0,{c:[.4,.7,1]}],['bigscreen',cx,r.z0+.12,0,0,{w:Math.min(10,hw*1.3),h:1.6,y0:2.7}])}

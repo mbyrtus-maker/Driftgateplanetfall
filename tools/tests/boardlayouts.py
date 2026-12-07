@@ -33,6 +33,10 @@ async def main():
     # the escort's layout is exactly the hand-built one
     r=json.loads(await ev("(()=>{const L=bdLayout({kind:'escort',name:'x'});return JSON.stringify({rooms:L.rooms.map(r=>[r.id,r.x0,r.x1,r.z0,r.z1,r.h]),doors:L.doors.map(d=>[d.a,d.b,d.c,d.gate,d.kind]),crates:L.crates.length,key:L.keyRoom,rb:L.robots.length})})()"))
     chk('the escort layout is the hand-built one: breach, crew mess, engineering, bridge; a bulkhead, a lock, the bridge\'s key door; 13 crates; one robot',r['rooms']==[['breach',-5,5,-12,0,3.6],['mess',-7,7,-28.4,-12.4,3.6],['eng',-8,8,-46.8,-28.8,4.2],['bridge',-6,6,-59.2,-47.2,3.8]] and r['doors']==[['breach','mess',0,'g0','bulk'],['mess','eng',3,'g1','lock'],['eng','bridge',-3,'g2','key']] and r['crates']==13 and r['key']=='eng' and r['rb']==1,r)
+    # Pilot -> Loadout: the same saved loadout as the locker, owned items only
+    r=json.loads(await ev("""(()=>{if($('dock').hidden)openDock('home');dockTab='loadout';renderDock();const B=$('dBody').innerHTML,tabs=$('dock').innerHTML.includes('Loadout');const b=$('dBody').querySelector('[data-act="bdlo"][data-arg="w:rifle"]');if(b)b.click();const w=bdFoot().wpn;dockClick('bdlo','w:carbine');const g=$('dBody').querySelector('[data-arg="g:emp"]');return JSON.stringify({tabs,btn:!!b,w,back:bdFoot().wpn,owned:B.includes('What you own'),gren:!!g})})()"""))
+    chk('Pilot -> Loadout: what you own, and the main weapon (and the rest) set from it, the locker\'s loadout',r['tabs'] and r['btn'] and r['w']=='rifle' and r['back']=='carbine' and r['owned'],r)
+    await ev("(()=>{dockTab='home';renderDock();return 1})()")
     plans={}
     kinds=[(k,{}) for k in ['escort','destroyer','carrier','depot','station1','station2','station3','station4','station5']]
     extra=os.environ.get('BL_KINDS')
@@ -40,7 +44,7 @@ async def main():
     for kind,_ in kinds:
       await ev("(()=>{if(LR)lrLeave(true);bdExKind.v=%s;dockTab='home';if($('dock').hidden)openDock('home');renderDock();dockClick('bdex','');return 1})()"%json.dumps(kind));ok=await until('!!(LR&&LR.bd)',30)
       if not ok:chk(kind+': the exercise starts',False,await ev("dockErr"));continue
-      await ev("(()=>{BRD.g.see=0;BRD.r.see=0;BRD.ally.see=0;BRD.drone.see=0;return 1})()")
+      await ev("(()=>{if(window.__es==null)window.__es=BRD.emp.see;BRD.g.see=0;BRD.r.see=0;BRD.emp.see=0;BRD.ally.see=0;BRD.drone.see=0;return 1})()")
       r=json.loads(await ev("""(()=>{const H=LR,B=H.bd,Pl=H.Pl,G=B.foes.filter(f=>f.k!=='robot'),by={};for(const f of G)by[f.room]=(by[f.room]||0)+1;
         const reach0=iwReach(H).rooms.slice();for(const k in H.gates)H.gates[k].open=true;Pl._nav=null;const reach1=iwReach(H).rooms.slice(),h=H.st.find(s=>s.id==='helm'),path=bdPath(H,Pl.spawn[0],Pl.spawn[1],h.x,h.z);
         let len=0;if(path)for(let i=1;i<path.length;i++)len+=Math.hypot(path[i][0]-path[i-1][0],path[i][1]-path[i-1][1]);
@@ -61,6 +65,20 @@ async def main():
           await ev("(()=>{const H=LR,R=H.Pl.rooms[%s];for(const k in H.gates)H.gates[k].open=true;H.x=(R.x0+R.x1)/2;H.z=R.z1-1.2;H.yaw=Math.PI;H.pitch=-.05;H.room=R.id;return 1})()"%json.dumps(rm))
           await shot(f'{kind}_{i+1}_{rm}.png',1500)
       await ev("(()=>{const H=LR;bdEnd(H,'retreat');return 1})()");await until('!LR',10)
+    # the destroyer's heavy laser emplacement (user playtest, 6 Dec 2026)
+    if not extra or 'destroyer' in extra:
+      await ev("(()=>{if(LR)lrLeave(true);bdExKind.v='destroyer';dockTab='home';if($('dock').hidden)openDock('home');renderDock();dockClick('bdex','');return 1})()");await until('!!(LR&&LR.bd)',30)
+      r=json.loads(await ev("""(()=>{const H=LR,B=H.bd,e=B.foes.find(f=>f.emp),c=e&&e.crew;for(const k in H.gates)H.gates[k].open=true;H.Pl._nav=null;const D=bdDoorIn(H.Pl,'guns');
+        return JSON.stringify({e:!!e,room:e&&e.room,crew:c&&c.room,manned:e&&bdEmpManned(e),hp:e&&e.hp,front:e&&bdEmpArc(e,D.x,D.z),behind:e&&bdEmpArc(e,e.x,e.z-3),st:!!H.st.find(s=>s.empGun),esc:0})})()"""))
+      chk('the destroyer\'s gun deck holds a heavy laser emplacement facing the way in, crewed by a guard at its side; its arc covers the door, not behind it',r['e'] and r['room']=='guns' and r['crew']=='guns' and r['manned'] and r['front'] and not r['behind'] and r['st'],r)
+      await ev("""(()=>{const H=LR,B=H.bd,D=bdDoorIn(H.Pl,'guns'),e=B.foes.find(f=>f.emp);BRD.emp.see=__es;H.x=D.x;H.z=D.z-1.5;H.room='guns';H.yaw=Math.atan2(e.x-H.x,e.z-H.z);H.pitch=-.05;B.hp=1e6;B.shield=1e6;window.__en=e.shotN||0;return 1})()""")
+      await until('(LR.bd.foes.find(f=>f.emp).shotN||0)>__en+1',40);await shot('destroyer_emplacement.png',200)
+      r=json.loads(await ev("""(()=>{const H=LR,B=H.bd,e=B.foes.find(f=>f.emp);const n1=(e.shotN||0)-__en;bdHurtFoe(H,e.crew,9999);window.__en=e.shotN||0;return JSON.stringify({n1,dmg:BRD.emp.dmg})})()"""))
+      await pg.wait_for_timeout(4000)
+      r2=json.loads(await ev("""(()=>{const H=LR,B=H.bd,e=B.foes.find(f=>f.emp),n2=(e.shotN||0)-__en;const s=H.st.find(s=>s.empGun);H.x=s.x;H.z=s.z;lrUseS(s);const o={n2,man:H.manEmp===e,wpn:B.wpn,cap:!!e.captured,off:!!e.off};bdShipTick(H,0);lrUseS(s);o.back=B.wpn;o.manAfter=!!H.manEmp;BRD.emp.see=0;B.hp=BRD.hp;B.shield=B.shieldMax;return JSON.stringify(o)})()"""))
+      chk('it opens up on you in its arc (heavy hits); its crew down, it falls silent; then you man it yourself (its heavy laser in your hands) and let go again',r['n1']>0 and r2['n2']==0 and r2['man'] and r2['wpn']=='emp' and r2['cap'] and r2['off'] and r2['back']!='emp' and not r2['manAfter'],{'fire':r,'after':r2})
+      r=json.loads(await ev("(()=>{const H=LR;bdEnd(H,'retreat');return JSON.stringify({esc:bdLayout({kind:'escort',name:'x'}).robots.filter(r=>r.emp).length})})()"))
+      chk('the escort has no emplacement',r['esc']==0,r);await until('!LR',10)
     if 'escort' in plans and 'destroyer' in plans and 'carrier' in plans:
       e,d,c=plans['escort'],plans['destroyer'],plans['carrier']
       chk('longer routes by type: escort 4, destroyer 6, carrier 8 compartments; more doors to get through; the walk to the objective longer each time',len(e['rooms'])==4 and len(d['rooms'])==6 and len(c['rooms'])==8 and e['gates']<d['gates']<=c['gates'] and e['len']<d['len']<c['len'],[(k,len(v['rooms']),v['gates'],v['len']) for k,v in plans.items()])

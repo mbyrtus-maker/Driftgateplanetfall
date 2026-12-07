@@ -5036,3 +5036,26 @@ The user approved a four-stage build on the Lair's walk (uncommitted for review;
   if it is won; if the host goes down and the companies lose, guests' companies are lost and a downed guest pays the ransom.
 - **Exercise**: the dock's exercise button now cycles the hull (escort, destroyer, carrier, depot, Station 1 to 5).
 - Tests: `boardlayouts.py`, `boardmore.py`, `mp_board.py`.
+
+### Boarding on foot, step 4 follow-ups (6 Dec 2026, the user's playtest and decisions)
+- **A power's home core is never owned** (the user: "If you assault a power's home core you can disable it for an amount of
+  time but never own it"). Taking its command centre (on foot or by companies) disables it for `BDK.disT` (2,700 s, untuned):
+  no docking (the owner's ships too), market, jobs or shipyard; guns silent, shield down; no garrison wing or miner launched;
+  capital builds on its slip paused; its upgrade stock not refilled; haulers bound for it hold a jump short. Nothing moves or
+  is lost (ledger exact); it relights by itself. Shown on the dock line and the map's sector panel ("Disabled: n min"). Not
+  yet locked: the power's production elsewhere still draws on its warehouse (a full lock would touch every economy path).
+  Other cores, Depots and Stations keep the keep / hand-over choice.
+- **The destroyer's heavy laser emplacement** (user: "the destroyer needs a gun emplacement"): on the gun deck, facing the way
+  in behind an armoured barrier; a wide arc (`BRD.emp.arc` either side), heavy hits; silent without its crew (a guard at its
+  side); an EMP or the security console shuts it down, a hacker drone turns it on its crew; with the crew down you man it
+  (F at its breech: its heavy laser, `BRD.wpn.emp`). Untuned (`BRD.emp`). Placeholder looks (plinth, shield plate, barrel).
+- **One blocker for every shooter, partial sight and cover** (user: "the enemy is firing right through them"): a hangar's
+  parked craft block as the hull does, from its belly (0.95 m) to its top. Every look and shot tests six body points
+  (`BRD.parts`: head, chest, arms, hips, legs); a body is seen if any shows; guards, robots, the emplacement and your soldiers
+  aim at a part that shows, their chance scaled by how much shows (from `BRD.seenMin`); a hit does its part's damage (head
+  1.6, chest 1, arms 0.8, hips 0.9, legs 0.7); a body partly hidden takes `BRD.coverDR` (0.35) less, by the share hidden.
+  Your shots hit the part they strike. The guards' crouch accuracy factor (`accCrouch`) is kept and now overlaps partly with
+  partial sight (a crouched player behind a low crate shows less too): both apply.
+- **Pilot → Loadout**: a dock tab with the locker's loadout (owned items only) and what you own; not while on foot in a fight.
+- **Corvette troop bay**: walk through the hatch into the bay (Fable's compartment) and board from inside it (E).
+- **Carrier flight control**: its window band onto the hangar deck is open glass (seen through; it stops walking and beams).
