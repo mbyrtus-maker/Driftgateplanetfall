@@ -5153,3 +5153,59 @@ File `src/js/16…p_playtest.js`, test `tools/tests/playtest.py`.
   combat drones owned, the scout set): a small trapped ruin, a large ruin, a space wreck with scavengers, a wreck whose rival crew
   arrives in 6 s. Loadout: the Loadout tab with everything owned. Co-op: explained (two players, or `tools/tests/mp_wreck.py`).
   Storyline: each step 5 storyline step with its state and a Go to the jump where it is done.
+
+### The breach: every boarding opens in your troop bay (the user, 7 Dec 2026)
+(user: "For capture should start on a troop bay screen about to blow a hole in the hull then set off breaching charges and you all
+charge in.") File `src/js/16…q_breach.js`, test `tools/tests/breach.py`, playtest jumps "The breach" and "The breach from a
+corvette's troop bay". Untuned (`BRH`).
+- Every boarding on foot (Assault Bay and corvette troop module; capital ships, Depots and Stations; the exercise too; not wreck
+  walks) opens in your own bay (Your assault bay or Your troop bay, by how you came) docked against the hull, your first squad
+  stacked either side of the breach point. "Charges set": F or G blows them, or they fire by themselves after 6 s; a 3 s countdown;
+  the blast opens the hull door (the boarding ring is the hole), shakes the view and flashes; defenders within 9 m of the hole
+  stagger, within 13 m are blinded for 2.4 s, and all of them know you are coming; every team is ordered to clear the first
+  compartment (the old entry point), and you go in. From the second boarding on, holding Space skips straight to the blast.
+- The bay is added to the boarding's own copy of its layout (bdLayout is unchanged) and is not one of the target's compartments
+  (no garrison, never in the route order); the hull door is its own kind ('hull': only the charges open it; no hack, torch or key);
+  your way back is the bay's hatch. A save made mid-boarding resumes past the breach. Co-op guests share it: the host's stage goes
+  out with the snapshot, the hull door opens with the host's, and their screen shakes and flashes with the blast.
+- Hooks for Fable: the bay is the layout room 'bay' (`P.lay.bay.via` 'asb' or 'cv'; Fable's `16…l_breachart.js` dresses it);
+  `IW_ART.breachFx(H,stage,info)` at 'set' (charges on the hull), 'blow' (blast, flash, smoke, debris) and 'after' each frame
+  (info.age: smoke and the hole's edge); the shake is the boarding's own shove (`B.shoveT`/`shoveK`), the flash `H.flash`.
+
+### Alarm panels and runners (the user, 7 Dec 2026)
+(user: "one of the guards in the first room will run to the alarm trigger near the door... make sure he's stunned by the first
+breach so the player has time"; "each compartment should have a certain time limit before someone runs for the alarm... as soon as
+shooting starts in their compartment"; "you can also hack an alarm panel to shut it off".) File `src/js/16…r_alarm.js`, test
+`tools/tests/alarm.py`, playtest jump "Alarm runners". Untuned (`BRD.alarm`).
+- Every compartment of a boarding (not wreck walks) has an alarm panel on the wall by its way on (the last, by its way in).
+- A compartment's clock starts the moment fighting starts in it (a beam fired from or landing in it, either side; a blast there),
+  not from noise elsewhere: 9 s, x1.25 basic / 1 / 0.8 / 0.65 elite by the boarding's guard tier, x0.6 for a bridge, command centre or
+  the room with the security console. When it runs out (and no ship-wide alarm is on), the guard nearest its panel (not the officer
+  with the key) breaks for it: no cover, no shooting, a pace that takes about 3.5 s. Down him (dead, blinded or stunned, knocked
+  down) and no alarm: the clock restarts while guards remain. If he reaches a live panel the alarm goes off then (the boarding's own:
+  reinforcements, sealed doors, the siren). The breach: the first compartment's runner is caught in the blast's stun (1.8 s), then
+  runs: the stun window plus his run.
+- A panel can be hacked (the hacking puzzle, by the boarding's tier; a hacker drone with Z from range): before an alarm it is dead
+  (a runner pulls nothing); after one, hacking the panel that raised it (or any panel when the alarm is ship-wide: a failed hack, a
+  robot, a tripwire) shuts it off: the siren stops, no new waves (those aboard stay), sealed doors unseal. A failed hack raises the
+  alarm as before. An EMP blast by a panel kills it. Your drone marks a runner it can see: a small HUD cue and a mark over him.
+- Hooks for Fable: `P.alarmPanels` ({room,x,z,yaw}) for the wall panels; `f.alrRun` (and `f.n.alrRun`) on a runner for his run
+  animation; `IW_ART.alarmFx(H,ev,info)` on 'run', 'pull', 'dead' and 'off'.
+- (Fix found on the way: the boarding site's `use` and `plan` are the functions captured when the site was made, so wrapping the
+  global `bdShipUse`/`bdShipPlan` alone did not reach it; the breach and the alarm wrap the site's own.)
+
+### More than one door between compartments (the user, 7 Dec 2026)
+(user: "In some compartments add more than one door.") File `src/js/16…s_doors.js`; checked in `breach.py`; playtest jump "Two or
+three doors". Some neighbouring compartments get a second doorway, a wide pair sometimes a third, on the other side of their shared
+wall: loops to flank, split teams and reinforce or fall back by. Seeded by the layout's own seed (co-op pilots see the same). Odds
+per pair (untuned `BDX.p`): destroyer 0.35, carrier 0.45, Depot 0.4, Station 0.5, never an escort (its hand-built layout). Pacing
+holds: an extra door is the same checkpoint as the first of its pair (bulkhead, lock with its own hack, key door with its own key
+lock, or open). Cover, dressing and parked craft are cleared from the new doorway; alarm panels keep clear of every doorway.
+Orders, breaches, guards' paths and reinforcements use any open door. Hook for Fable: the extra doors are `L.doors` with `x2`.
+
+### The hotel room: Hit the street (the user, 7 Dec 2026)
+File `src/js/16…t_street.js` (and the hotel's station list). Beside the room's door (back to your ship), "Hit the street" drops
+you into the colony walk at the hotel's door (its desk or pod), facing the street; the desk takes you back into the room (the stay
+already paid). Checked in `colwalk.py`; playtest jumps "The hotel room" and "The street at the hotel's door".
+- Playtest menu, this batch: the breach (Assault Bay, corvette troop bay), the breach-room alarm runner, alarm runners (a
+  compartment and its panel), a raised alarm to shut off, two or three doors, the hotel room and the street; all in `playtest.py`.

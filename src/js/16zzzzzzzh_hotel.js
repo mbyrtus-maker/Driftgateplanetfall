@@ -78,7 +78,7 @@ function htPlan(i){const L=HT_LAY[i];if(L.P)return L.P;const F=HTL.F2,S0=L.stair
   if(L.stove.col)u.push([(L.stove.x+L.stove.col[0])/2,L.stove.z,.55,.45]);else u.push([L.stove.x,L.stove.z,.45,.35]);
   for(const p of L.plants)(p[2]?u:g).push([p[0],p[1],.28,.28]);for(const p of L.lamps)(p[2]?u:g).push([p[0],p[1],.16,.16]);
   const dz=L.door.w==='nz'?[L.door.at,-L.Z+.8]:[-L.X+.8,L.door.at],fy=htFaceYaw('pz');
-  const st=[{id:'door',x:dz[0],z:dz[1],fl:0,name:'Door',sub:'back to your ship'},{id:'couch',x:L.sit[0],z:L.sit[1],fl:0,name:'Sectional',sub:'sit by the fire'},
+  const st=[{id:'door',x:dz[0],z:dz[1],fl:0,name:'Door',sub:'back to your ship'},{id:'street',x:L.door.w==='nz'?dz[0]+1.5:dz[0],z:L.door.w==='nz'?dz[1]:dz[1]+1.5,fl:0,name:'Hit the street',sub:'out into the colony, at the hotel\'s door'},{id:'couch',x:L.sit[0],z:L.sit[1],fl:0,name:'Sectional',sub:'sit by the fire'},
     {id:'con',x:L.desk.x,z:L.desk.z+.5,fl:0,name:'Console',sub:'company screen · general news'},{id:'bed',x:L.bed.x,z:L.bed.z,fl:1,name:'Bed',sub:'lie down and pass the time'}];
   // trophy slots along the wall, shelf by shelf
   const T=L.trophy,n=Math.floor((T.b-T.a)/.5),slots=[];for(const y of HTL.shelf)for(let k=0;k<n;k++){const a=T.a+(k+.5)*(T.b-T.a)/n;slots.push(T.w==='nx'?[-L.X+.17,y,a]:[a,y,-L.Z+.17])}
@@ -340,7 +340,7 @@ function htNear(){const H=HT;if(!H||H.mode!=='walk')return null;const fl=htFloor
 function htStand(){const H=HT;if(!H||H.mode==='walk')return;const was=H.mode;H.mode='walk';if(H.back){H.x=H.back.x;H.z=H.back.z;H.yaw=H.back.yaw}H.pitch=0;H.back=null;flash(was==='lie'?`You get up. ${htRested(H)}`:'You stand up.')}
 function htRested(H){const d=Math.max(0,S.T-(H.lieT||S.T));return d>=60?`You rested ${fmtT(d)} of the galaxy's time.`:''}
 function htUse(){const H=HT;if(!H)return;if(H.mode!=='walk'){htStand();return}const s=htNear();if(!s)return;const L=H.L,Pl=htPlan(H.li);
-  if(s.id==='door'){htLeave();return}
+  if(s.id==='door'){htLeave();return}if(s.id==='street'&&typeof htStreet==='function'){htStreet();return}
   if(s.id==='couch'){H.back={x:H.x,z:H.z,yaw:H.yaw};H.mode='sit';H.yaw=H.by=L.sit[2];H.pitch=H.bp=-.04;try{SFX.clunk&&SFX.clunk()}catch(e){}flash('You sink into the sectional by the fire. E stands you up.');return}
   if(s.id==='bed'){H.back={x:H.x,z:H.z,yaw:H.yaw};H.mode='lie';H.yaw=H.by=Pl.by;H.pitch=H.bp=.16;H.lieT=S.T;
     flash(NET.on?`You lie down. Heat cools ${HTL.cool} times faster while you rest. E gets you up.`:`You lie down. The galaxy's clock runs ${HTL.warp} times faster and heat cools ${HTL.cool} times faster while you rest. E gets you up.`);return}
@@ -362,7 +362,7 @@ function htPanel(k){const H=HT;if(!H)return;htPanelHide();if(H.panel==='co'&&k!=
 function htPanelAct(a){if(!HT)return;if(String(a).startsWith('fast:')){htFastGo(+String(a).slice(5));return}htPanel(a==='x'?null:a)}
 // (5 Dec 2026) the quick menu, as in every walk-around interior: Q (or the on-screen button) lists what the room has; picking
 // one stands you at it and uses it
-const HT_FN={door:['The door','back to your ship: the dock screen'],couch:['The sectional','sit by the fire'],bed:['The bed','lie down and pass the time'],con:['Room console','company screen · general news']};
+const HT_FN={door:['The door','back to your ship: the dock screen'],street:['Hit the street','out into the colony, at the hotel\'s door'],couch:['The sectional','sit by the fire'],bed:['The bed','lie down and pass the time'],con:['Room console','company screen · general news']};
 function htFastGo(i){const H=HT;if(!H)return;const s=htPlan(H.li).st[i];htPanel(null);if(!s)return;H.x=s.x;H.z=s.z;H.on=s.fl?'u':'g';H.y=s.fl?HTL.F2:0;htUse()}
 // ---- input in the room: our own key state (the dock's and the flight keys are held off), mouse look
 function htTyping(ev){const t=ev.target;return!!(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.tagName==='SELECT'||t.isContentEditable))}

@@ -53,8 +53,8 @@ async def main():
         return JSON.stringify({kind:H.mis.kind,rooms:Pl.ord,reach0,reach1,path:!!path,len:Math.round(len),stOK,gates,kinds,guards:G.length,N:Math.round(H.mis.G*BRD.co.size),by,key:B.foes.filter(f=>f.key).map(f=>f.room),robots:B.foes.filter(f=>f.k==='robot').map(f=>f.room),sec:!!H.st.find(s=>s.sec),obj:Pl.obj.room,ob:bdObjective(H),cover:Pl.cover.length,hulls:Pl.hulls.length})})()"""))
       plans[kind]=r
       allRooms=all(rm in r['by'] for rm in r['rooms'])
-      chk(f"{kind}: {len(r['rooms'])} compartments ({', '.join(r['rooms'])}); only the first reachable until the doors open, all of them after; a way from the breach to the objective ({r['len']} m); every station on the deck",
-          r['reach0']==[r['rooms'][0]] and sorted(r['reach1'])==sorted(r['rooms']) and r['path'] and not r['stOK'],r)
+      chk(f"{kind}: {len(r['rooms'])} compartments ({', '.join(r['rooms'])}); only your bay (and at most the first) reachable until the doors open, all of them after; a way from the breach to the objective ({r['len']} m); every station on the deck",
+          [x for x in r['reach0'] if x!='bay'] in ([],[r['rooms'][0]]) and sorted(x for x in r['reach1'] if x!='bay')==sorted(r['rooms']) and r['path'] and not r['stOK'],r)
       chk(f"{kind}: the whole garrison aboard ({r['guards']} = companies x 4), in every compartment; the officer with the key in {r['key']}; robots in {r['robots']}; a security console; the objective in {r['obj']}",
           r['guards']==r['N'] and allRooms and len(r['key'])==1 and len(r['robots'])>=1 and r['sec'],r)
       await shot(f'{kind}_0_breach.png',1200)

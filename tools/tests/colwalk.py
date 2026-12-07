@@ -63,6 +63,11 @@ async def main():
     # the hotel from the street: the hotel's own fee and room
     r=json.loads(await ev("(()=>{const P=S.player;devLedger(()=>{P.credits+=500});const c0=P.credits,H=LR,s=H.st.find(s=>s.hotel);H.x=s.x;H.z=s.z;H.y=0;H.room='lobby';lrUse();return JSON.stringify({ht:!!HT,lr:!!LR,paid:c0-P.credits,fee:HTL.fee})})()"));await pg.wait_for_timeout(1500)
     chk('the hotel desk: the hotel\'s own room, its fee paid as always',r['ht'] and not r['lr'] and r['paid']==r['fee'],r)
+    # "Hit the street": out of the room into the colony walk at the hotel's door; the desk takes you back in (the stay already paid)
+    r=json.loads(await ev("""(()=>{const H=HT,s=htPlan(H.li).st.find(q=>q.id==='street');if(!s)return JSON.stringify({none:1});H.x=s.x;H.z=s.z;const near=htNear();htUse();const L=LR,h=L&&L.st.find(q=>q.hotel);return JSON.stringify({near:near&&near.id,ht:!!HT,lr:!!L,at:!!(h&&Math.hypot(L.x-h.x,L.z-h.z)<.5)})})()"""))
+    chk('in the hotel room, "Hit the street" beside the door drops you into the colony walk at the hotel\'s door',r.get('near')=='street' and not r.get('ht') and r.get('lr') and r.get('at'),r)
+    r=json.loads(await ev("(()=>{const P=S.player,c0=P.credits,H=LR,s=H.st.find(s=>s.hotel);H.x=s.x;H.z=s.z;H.y=s.y||0;lrUse();return JSON.stringify({ht:!!HT,lr:!!LR,paid:c0-P.credits})})()"))
+    chk('and the hotel desk takes you back into the room',r['ht'] and not r['lr'],r)
     await ev("(()=>{htLeave(true);return 1})()");await pg.wait_for_timeout(800)
     print('ledger town',await ev(LED))
     # ---- a City (Varkesh's): the tram to the Exchange district

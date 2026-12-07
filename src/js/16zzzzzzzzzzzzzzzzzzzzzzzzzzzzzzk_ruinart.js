@@ -36,7 +36,7 @@ function wkArtDress(P,g,glow,K){const wk=P.wk,S0=P.S,B0=GB.prototype.box0,rn=cvB
   const bx=(x,y,z,w,h,d,c,em,q)=>{B0.call(g.set(x,y,z,q),w,h,d,c,em)},v=(c,a)=>scaleC(c,1-(a||.1)+rn()*(a||.1)*2),ord=P.ord||Object.keys(P.rooms);
   ord.forEach((id,ri)=>{const R=P.rooms[id];if(!R||R.par)return;const x0=R.x0,x1=R.x1,z0=R.z0,z1=R.z1,y=R.y||0,h=R.h||3.6,len=z1-z0,wd=x1-x0,cx=(x0+x1)/2,cz=(z0+z1)/2,last=ri===ord.length-1,W=s=>s>0?x1:x0;
     // nothing against a wall where the layout's own props or stations stand
-    const free=(s,z,r)=>!(P.props||[]).some(p=>Math.abs(p.x-W(s))<2&&Math.abs(p.z-z)<r+1.3)&&!(P.st||[]).some(q=>Math.abs(q.x-W(s))<2.2&&Math.abs(q.z-z)<r+1);
+    const free=(s,z,r)=>!(P.doors||[]).some(d=>Math.abs(d.x-W(s))<.8&&Math.abs(d.z-z)<(d.w||2.4)/2+r+1)&&!(P.props||[]).some(p=>Math.abs(p.x-W(s))<2&&Math.abs(p.z-z)<r+1.3)&&!(P.st||[]).some(q=>Math.abs(q.x-W(s))<2.2&&Math.abs(q.z-z)<r+1);
     if(last){   // the data core's mount on the far wall (its light is drawn while the core is unread: wkArtPost)
       const kx=cx+2.3,kz=z0;P._wkCore=[kx,y+1.35,kz+.2,wk.ruin?1:0];
       if(wk.ruin){bx(kx,y+1.35,kz+.06,.9,1.3,.12,scaleC(S0.wall,.55));bx(kx,y+.66,kz+.16,1,.1,.3,scaleC(S0.wall,1.2));bx(kx,y+2.04,kz+.16,1,.1,.3,scaleC(S0.wall,1.2));for(const s of[-1,1])bx(kx+s*.46,y+1.35,kz+.14,.1,1.3,.24,scaleC(S0.wall,1.1));

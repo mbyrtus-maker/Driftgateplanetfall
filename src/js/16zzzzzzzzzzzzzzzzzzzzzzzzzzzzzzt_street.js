@@ -1,0 +1,10 @@
+// ============================================================ the hotel room: "Hit the street" (the user, 7 Dec 2026)
+// Beside the room's door (back to your ship) a second way out drops you into the colony's walk at street level, standing at the
+// hotel's own door (its desk or pod), facing the street. The way back in is that hotel station (the room is yours for the stay).
+function htStreet(){const P=S.player,c=P&&P.docked==='col'?coById(P.colId):null;htLeave(true);if(!c)return;let m='';try{m=cwEnter()}catch(e){lrErr(e)}
+  if(!LR){flash(m||'The streets are closed just now.',true);try{openDock('home')}catch(e){}return}
+  for(const d of cwDists(c)){if(LR.dist!==d){LR.dist=d;LR.x=2e9;LR.site.refresh(LR)}const s=LR.st.find(q=>q.hotel);if(s){LR.x=s.x;LR.z=s.z;LR.y=s.y||0;if(s.room)LR.room=s.room;LR.yaw=Math.atan2(s.x-s.a[0],s.z-s.a[1]);LR.pitch=0;flash('Out on the street, at the hotel\'s door. The desk takes you back to your room.');return}}}
+// the playtest menu: the hotel room (Hit the street beside its door), and the street at the hotel's door
+function ptColony(){ptClear();const P=S.player,sid=FAC_HOME('halcyon');if(P.docked)undock();exitSector();P.sector=sid;P.docked=null;enterSector(sid);const c=coOf(sid);if(!c)return null;try{pfToSurf(W.player);coDockNow(c)}catch(e){lrErr(e)}ptCash(5000);return c}
+if(typeof PT_J!=='undefined')PT_J.push(['hotel','Colony','The hotel room, at its door (Hit the street beside it)','"Hit the street" drops you at the hotel\'s door in the colony walk',()=>{const c=ptColony();if(!c)return'No colony.';let m='';try{m=htEnter()}catch(e){lrErr(e)}if(!HT)return m||'The hotel would not open.';const s=htPlan(HT.li).st.find(q=>q.id==='street');if(s){HT.x=s.x;HT.z=s.z}return''}],
+  ['street','Colony','The street at the hotel\'s door','the hotel desk (or pod) takes you back into your room',()=>{const c=ptColony();if(!c)return'No colony.';try{dockClick('colwalk','')}catch(e){lrErr(e)}if(!LR)return'The colony walk would not open.';for(const d of cwDists(c)){if(LR.dist!==d){LR.dist=d;LR.x=2e9;LR.site.refresh(LR)}const s=LR.st.find(q=>q.hotel);if(s){ptStand(s);return''}}return'No hotel here.'}]);

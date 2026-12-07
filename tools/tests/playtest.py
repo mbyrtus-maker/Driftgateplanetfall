@@ -17,6 +17,14 @@ def chk(name,ok,info=''):
 NEAR="(()=>{const s=lrNear();return s?JSON.stringify({id:s.id,over:!!s.wkOver,panel:s.panel||null,dealer:s.wkDealer||null,dlg:!!s.dlg,vdi:s.vdi==null?null:s.vdi,chart:!!s.wkChart,giver:s.wkGiver||null,rcv:s.wkRcv||null}):'null'})()"
 # each jump: id -> a check run after it (JS returning true when it landed in the right state)
 CHECKS=[
+ ('breach',"!!(LR&&LR.brc&&LR.brc.s==='set'&&LR.Pl.rooms.bay&&bdRoomAt(LR,LR.x,LR.z)==='bay')"),
+ ('breachcv',"!!(LR&&LR.brc&&LR.Pl.rooms.bay&&LR.Pl.rooms.bay.name==='Your troop bay')"),
+ ('alarm',"!!(LR&&LR.Pl.alarmPanels&&LR.Pl.alarmPanels.length>3&&LR.bd.drone&&LR.bd.drone.k==='hacker')"),
+ ('alarmrun',"!!(LR&&LR.bd&&LR.bd.foes.some(f=>f.alrRun))"),
+ ('alarmoff',"!!(LR&&LR.bd&&LR.bd.alarm&&lrNear()&&lrNear().alrPanel==='mess')"),
+ ('doors',"!!(LR&&LR.Pl.doors.some(d=>d.L&&d.L.x2))"),
+ ('hotel',"!!(typeof HT!=='undefined'&&HT&&htNear()&&htNear().id==='street')"),
+ ('street',"!!(LR&&lrNear()&&lrNear().hotel)"),
  ('st5',"!!(LR&&LR.mis&&LR.mis.kind==='station'&&LR.mis.lvl===5&&(LR.Pl.lay.craft||[]).length>0)"),
  ('dgun',"!!(LR&&LR.mis&&LR.mis.kind==='destroyer'&&LR.bd&&LR.bd.foes.some(f=>f.emp&&f.crew))"),
  ('carrier',"!!(LR&&LR.mis&&LR.mis.kind==='carrier'&&LR.room==='flight')"),
