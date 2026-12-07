@@ -87,13 +87,34 @@ function wkArtDress(P,g,glow,K){const wk=P.wk,S0=P.S,B0=GB.prototype.box0,rn=cvB
     if(last){bx(cx,y+2.6,z0+.14,2.2,.16,.05,D);bx(cx,y+2.6,z0+.17,2,.08,.012,RED,(wk.seed&1)?.9:.3);glow.push([cx,y+2.3,z0+1,RED,.4,4])}});
   g.T=null}
 {const o=iwBuild;iwBuild=function(P){try{if(typeof IW_ART==='object'&&IW_ART.on&&P.wk&&!P._wkX){P._wkX=1;const e0=P.extra;P.extra=function(g,gl,glow,fires,K){if(e0)e0.apply(this,arguments);try{wkArtDress(P,g,glow,K)}catch(e){lrErr(e)}}}}catch(e){}return o.apply(this,arguments)}}
+function wkArtMesh(k){const key='wkart_'+k;if(MESH[key])return MESH[key];const g=new GB(),B0=GB.prototype.box0,bx=(x,y,z,w,h,d,c,em,q)=>{B0.call(g.set(x,y,z,q),w,h,d,c,em)};
+  if(k==='crystal'){g.set(0,.13,0).cyl(.1,0,.26,4,[1,1,1]);g.set(0,-.1,0).cyl(0,.1,.2,4,[1,1,1])}
+  else{const RG=[.2,.21,.2],CL=[.3,.28,.22],HZ=[.95,.72,.1],q=qAxis(0,0,1,.12,q0());   // the pack: on its back, a little askew
+    bx(0,.17,0,.62,.3,.44,CL,0,q);bx(-.02,.34,0,.5,.07,.4,scaleC(CL,.8),0,q);bx(.36,.2,0,.1,.26,.4,RG,0,q);for(const s of[-1,1]){bx(0,.18,s*.225,.5,.2,.03,RG,0,q);bx(-.1,.36,s*.1,.4,.02,.05,RG,0,q)}
+    g.set(-.36,.16,0,cvRx(Math.PI/2)).cyl(.1,.1,.5,7,[.5,.4,.3]);for(const s of[-1,1])bx(-.36,.16,s*.16,.22,.22,.03,RG);for(let i=0;i<4;i++)bx(.1,.33,-.14+i*.09,.3,.012,.05,i%2?RG:HZ,i%2?0:.25,q);bx(.2,.1,.24,.16,.14,.06,[.7,.16,.12]);
+    bx(.05,.4,0,.1,.06,.08,[.07,.075,.09],0,q);bx(-.6,.03,.2,.4,.03,.05,RG,0,cvRy(.5));bx(-.55,.03,-.22,.36,.03,.05,RG,0,cvRy(-.4));g.set(.48,.07,-.2,cvRx(Math.PI/2)).cyl(.06,.06,.26,6,[.5,.52,.55])}
+  g.T=null;return MESH[key]=g.upload()}
 // each frame: the cables' sparks, the traps' hints and marks
 const _wkc=new Float32Array(3);
 function wkArtPost(H,rel,t){const P=H.Pl;if(!P||!P.wk)return;const cube=htUnit('cube');
   for(const s of P._wkSpk||[]){const u=(t*WKART.spark*(.6+(s[3]%1)*.8)+s[3])%1;if(u<.22){iwFxSparks(H,rel,s[0],s[1],s[2],u*4,6);G.enable(G.BLEND);G.blendFunc(G.ONE,G.ONE);G.depthMask(false);rel(s[0],s[1],s[2],H.q,.05+.04*Math.sin(u*90));_wkc[0]=.7;_wkc[1]=.85;_wkc[2]=1;drawMesh(cube,MM,_wkc,ZERO3,1-u/.22);G.disable(G.BLEND);G.depthMask(true)}}
-  // the data core, unread: lit and turning slowly in its mount
+  // the data core, unread. A wreck's: the canister's lit window. A ruin's: a crystal turning in its niche, three shards circling it
   try{const c=P._wkCore;if(c&&wkCoreFor(S.player,H.mis)){const col=c[3]?WKART.glyph[(P.wk.seed||0)%3]:[.35,.85,1],p=.65+.35*Math.sin(t*2.4);G.enable(G.BLEND);G.blendFunc(G.ONE,G.ONE);G.depthMask(false);_wkc[0]=col[0];_wkc[1]=col[1];_wkc[2]=col[2];
-      qAxis(0,1,0,t*.9,_emq);qMul(H.q,_emq,_emq2);rel(c[0],c[1]+(c[3]?.04*Math.sin(t*1.3):0),c[2]+(c[3]?0:.14),_emq2,c[3]?.14:.2,c[3]?.34:.16,c[3]?.14:.2);drawMesh(cube,MM,_wkc,ZERO3,p);rel(c[0],c[1],c[2]+(c[3]?0:.14),H.q,.5,.5,.03);drawMesh(cube,MM,_wkc,ZERO3,p*.22);G.disable(G.BLEND);G.depthMask(true)}}catch(e){}
+      if(c[3]){const bob=.03*Math.sin(t*1.3);qAxis(0,1,0,t*.7,_emq);qMul(H.q,_emq,_emq2);rel(c[0],c[1]+bob,c[2],_emq2,1);drawMesh(wkArtMesh('crystal'),MM,_wkc,ZERO3,.55+.3*p);rel(c[0],c[1]+bob,c[2],_emq2,.45);drawMesh(wkArtMesh('crystal'),MM,ONE3,ZERO3,.5*p);
+        for(let k=0;k<3;k++){const a=t*1.1+k*TAU/3;qAxis(0,1,0,-a*2,_emq);qMul(H.q,_emq,_emq2);rel(c[0]+Math.cos(a)*.27,c[1]+bob+.14*Math.sin(a*1.3+k),c[2]+Math.sin(a)*.1+.04,_emq2,.22);drawMesh(wkArtMesh('crystal'),MM,_wkc,ZERO3,.7)}}
+      else{qAxis(0,1,0,t*.9,_emq);qMul(H.q,_emq,_emq2);rel(c[0],c[1],c[2]+.14,_emq2,.2,.16,.2);drawMesh(cube,MM,_wkc,ZERO3,p);rel(c[0],c[1],c[2]+.14,H.q,.5,.5,.03);drawMesh(cube,MM,_wkc,ZERO3,p*.22)}G.disable(G.BLEND);G.depthMask(true)}}catch(e){}
+  // a rival's dropped pack, where he fell (a cache with .drop): a salvager's rucksack on its side, its lamp lit while anything is in it
+  try{const M=H.mis;for(const q of(M&&M.lay&&M.lay.caches)||[]){if(q.drop==null)continue;let full=false;try{full=wkCacheInv(M.src[q.i]).length>0}catch(e){}G.disable(G.BLEND);G.depthMask(true);qAxis(0,1,0,(q.x*3.1+q.z*1.7)%TAU,_emq);qMul(H.q,_emq,_emq2);rel(q.x,0,q.z,_emq2,1);drawMesh(wkArtMesh('pack'),MM,ONE3);
+      if(full){G.enable(G.BLEND);G.blendFunc(G.ONE,G.ONE);G.depthMask(false);_wkc[0]=1;_wkc[1]=.7;_wkc[2]=.2;const b=.5+.5*Math.sin(t*4+q.x);rel(q.x,.42,q.z,H.q,.06);drawMesh(cube,MM,_wkc,ZERO3,b);rel(q.x,.02,q.z,H.q,.9,.01,.9);drawMesh(cube,MM,_wkc,ZERO3,.06+.05*b);G.disable(G.BLEND);G.depthMask(true)}}}catch(e){}
+  // who is in here with you (co-op): a chevron over each, in their company's colour; red and blinking when they are down
+  try{const L=[];if(H.bd&&H.bd.mates)for(const m of Object.values(H.bd.mates))L.push([m.pid,m.x,m.z,m.down]);if(H.cg&&H.cg.pl)for(const k in H.cg.pl){const n=H.cg.pl[k];if(n&&k!==String(NET.me))L.push([k,n.x,n.z,n.down||(n.fig&&n.fig.act==='die')])}
+    if(L.length){G.enable(G.BLEND);G.blendFunc(G.ONE,G.ONE);G.depthMask(false);for(const[pid,x,z,down]of L){if(x==null)continue;let col=[.45,.85,1];try{col=hexRGB(coCol(pid))}catch(e){}if(down){col=[1,.25,.2];if((t*3%1)<.4)continue}_wkc[0]=col[0];_wkc[1]=col[1];_wkc[2]=col[2];
+        const yw=Math.atan2(H.x-x,H.z-z),y=(down?1.1:2.32)+.05*Math.sin(t*3+x);for(const s of[-1,1]){qAxis(0,1,0,yw,_emq);qMul(_emq,qAxis(0,0,1,s*.75,_emq3),_emq);qMul(H.q,_emq,_emq2);rel(x+Math.cos(yw)*s*.085,y,z-Math.sin(yw)*s*.085,_emq2,.26,.05,.03);drawMesh(cube,MM,_wkc,ZERO3,.95)}
+        rel(x,y+.2,z,H.q,.05);drawMesh(cube,MM,_wkc,ZERO3,.9)}G.disable(G.BLEND);G.depthMask(true)}}catch(e){}
+  // the drone's lamp: its lens and a faint shaft of light in the dust, so you can see where it is looking
+  try{const L=H._wkDL;if(L&&t-L[5]<.2){const c=WKTORCH.drone,sy=Math.sin(L[3]),cy=Math.cos(L[3]),cp=Math.cos(L[4]),sp=Math.sin(L[4]);G.enable(G.BLEND);G.blendFunc(G.ONE,G.ONE);G.depthMask(false);_wkc[0]=c[0]/3;_wkc[1]=c[1]/3;_wkc[2]=c[2]/3;
+      qAxis(0,1,0,L[3],_emq);qMul(_emq,qAxis(1,0,0,-L[4],_emq3),_emq);qMul(H.q,_emq,_emq2);rel(L[0]+sy*.12,L[1],L[2]+cy*.12,_emq2,.07);drawMesh(cube,MM,_wkc,ZERO3,1);
+      for(let k=0;k<6;k++){const d=.5+k*.8,w=.05+d*.16;rel(L[0]+sy*cp*d,L[1]+sp*d,L[2]+cy*cp*d,_emq2,w,w,.8);drawMesh(cube,MM,_wkc,ZERO3,.075*(1-k/7))}G.disable(G.BLEND);G.depthMask(true)}}catch(e){}
   const T=H.traps||[];if(!T.length)return;G.enable(G.BLEND);G.blendFunc(G.ONE,G.ONE);G.depthMask(false);
   for(const x of T){if(!x.armed)continue;const R=P.rooms[x.room];
     if(x.kind==='mine'){const b=(t*.8+x.x)%1<.12?1:.12;rel(x.x,.03,x.z,H.q,.035);_wkc[0]=1;_wkc[1]=.2;_wkc[2]=.1;drawMesh(cube,MM,_wkc,ZERO3,b*.8);rel(x.x,.012,x.z,H.q,.7,.01,.7);_wkc[0]=.2;_wkc[1]=.12;_wkc[2]=.08;drawMesh(cube,MM,_wkc,ZERO3,.16)}
@@ -105,9 +126,13 @@ for(const HK of['post']){const o=BD_WRK.def[HK];BD_WRK.def[HK]=function(H,rel,t)
 
 // ---- (7 Dec 2026) the torch: in a ruin or a derelict your suit lamp throws a cone of light where you look (12_render.js: uTP,
 // uTD, uTC). Set with the site's own light each frame; off again whenever the mesh shader is next set up, and for what you hold.
-const WKTORCH={on:1,col:[1.9,1.8,1.55]},_wkt={x:0,y:0,z:0};
-{const o=BD_WRK.light;BD_WRK.light=function(H,fl){if(o)o.apply(this,arguments);try{if(WKTORCH.on&&typeof IW_ART==='object'&&IW_ART.on&&PM.u.uTC&&!(H.bd&&H.bd.down)){qRot(cam.q,0,0,1,_wkt);G.uniform3f(PM.u.uTP,cam.x,cam.y-.12,cam.z);G.uniform3f(PM.u.uTD,_wkt.x,_wkt.y,_wkt.z);const k=.92+.08*Math.sin(W.t*31)*Math.sin(W.t*7.3);G.uniform3f(PM.u.uTC,WKTORCH.col[0]*k,WKTORCH.col[1]*k,WKTORCH.col[2]*k)}}catch(e){}}}
-{const o=useMesh;useMesh=function(){const r=o.apply(this,arguments);try{if(PM.u.uTC)G.uniform3f(PM.u.uTC,0,0,0)}catch(e){}return r}}
+const WKTORCH={on:1,col:[1.9,1.8,1.55],drone:[1.7,2.5,3],sweep:null},_wkt={x:0,y:0,z:0};
+{const o=BD_WRK.light;BD_WRK.light=function(H,fl){if(o)o.apply(this,arguments);try{if(WKTORCH.on&&typeof IW_ART==='object'&&IW_ART.on&&PM.u.uTC&&!(H.bd&&H.bd.down)){qRot(cam.q,0,0,1,_wkt);G.uniform3f(PM.u.uTP,0,-.12,0);G.uniform3f(PM.u.uTD,_wkt.x,_wkt.y,_wkt.z);const k=.92+.08*Math.sin(W.t*31)*Math.sin(W.t*7.3);G.uniform3f(PM.u.uTC,WKTORCH.col[0]*k,WKTORCH.col[1]*k,WKTORCH.col[2]*k)}
+  // your drone's own lamp: from where it hovers, along the way it faces, sweeping as it looks about (wider and quicker on a scout)
+  const D=H.bd&&H.bd.drone;if(WKTORCH.on&&typeof IW_ART==='object'&&IW_ART.on&&PM.u.uTC2&&D&&!D.dead&&!D.offT){const t=W.t,sc=D.scout||D.k==='scout',yw=(D.yw===undefined?H.yaw:D.yw)+(WKTORCH.sweep!=null?WKTORCH.sweep:(sc?1.1:.9)*Math.sin(t*(sc?1.5:.7)+1)),pt=-.38+.1*Math.sin(t*.9);
+    H._wkDL=[D.x,D.y-.08,D.z,yw,pt,t];
+    qRot(H.q,D.x,D.y-.08,D.z,_wkt);G.uniform3f(PM.u.uTP2,H.O.x+_wkt.x-cam.x,H.O.y+_wkt.y-cam.y,H.O.z+_wkt.z-cam.z);qRot(H.q,Math.sin(yw)*Math.cos(pt),Math.sin(pt),Math.cos(yw)*Math.cos(pt),_wkt);G.uniform3f(PM.u.uTD2,_wkt.x,_wkt.y,_wkt.z);const c=WKTORCH.drone;G.uniform3f(PM.u.uTC2,c[0],c[1],c[2])}}catch(e){}}}
+{const o=useMesh;useMesh=function(){const r=o.apply(this,arguments);try{if(PM.u.uTC){G.uniform3f(PM.u.uTC,0,0,0);G.uniform3f(PM.u.uTC2,0,0,0)}}catch(e){}return r}}
 {const o=bdViewGun;bdViewGun=function(H){if(H&&H.site===BD_WRK&&PM.u.uTC){let sv=null;try{sv=G.getUniform(PM.p,PM.u.uTC);G.uniform3f(PM.u.uTC,sv[0]*.12,sv[1]*.12,sv[2]*.12)}catch(e){}try{return o.apply(this,arguments)}finally{try{if(sv)G.uniform3f(PM.u.uTC,sv[0],sv[1],sv[2])}catch(e){}}}return o.apply(this,arguments)}}
 // ---- the cartographer (npc.chart) and a rival crew (a foe's n.role 'rival'): suits, and the cartographer's chart stand
 {const o=IW_ART.folk;IW_ART.folk=function(H,n){if(n.chart)return{role:'civ',vi:2,kit:'carto',act:'papers'};if(n.role==='rival')return{role:'pilot',vi:0,style:'lair',kit:'rival',armed:1};return o.apply(this,arguments)}}

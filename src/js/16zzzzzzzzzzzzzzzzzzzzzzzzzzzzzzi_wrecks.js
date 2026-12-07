@@ -49,7 +49,9 @@ function wkLay(t,M){const sz=wkTgtSize(t),r=wkRng('lay'+wkTgtKey(t)),N=sz==='S'?
   if(fate==='trap')for(let i=1;i<N-1;i++)if(!seq[i].robot&&r()<.6)seq[i].robot=1;
   const L=bdLayStrip({kind:'wreck',keyRoom:'none',tube:t.ru?'The way out':'Your ship',seq},prHash('wk'+wkTgtKey(t)+galSeed()));
   // traps: in the middle compartments of a trapped site, on the way through
-  L.traps=[];if(fate==='trap'){const mid=L.rooms.slice(1,-1);for(let k=0;k<mid.length;k++){const Rm=mid[k];if(r()<.75){const x=(Rm.x0+Rm.x1)/2+(r()-.5)*2,z=Rm.z0+(Rm.z1-Rm.z0)*(.35+r()*.3);L.traps.push({x,z,room:Rm.id,kind:r()<.6?'mine':'seal',armed:1})}}}
+  L.traps=[];if(fate==='trap'){const mid=L.rooms.slice(1,-1);for(let k=0;k<mid.length;k++){const Rm=mid[k];if(r()<.75){const x=(Rm.x0+Rm.x1)/2+(r()-.5)*2,z=Rm.z0+(Rm.z1-Rm.z0)*(.35+r()*.3);L.traps.push({x,z,room:Rm.id,kind:r()<.6?'mine':'seal',armed:1})}}
+    // a trapped site always has at least one trap on the way (a small site has only one middle compartment, which the odds could skip)
+    if(!L.traps.length&&mid.length){const Rm=mid[Math.floor(r()*mid.length)];L.traps.push({x:(Rm.x0+Rm.x1)/2,z:(Rm.z0+Rm.z1)/2,room:Rm.id,kind:'mine',armed:1})}}
   // caches: one in most compartments, the last one at the objective; what each holds comes from the site
   L.caches=[];L.rooms.forEach((Rm,i)=>{if(i===0)return;const last=i===L.rooms.length-1;if(!last&&r()<.35)return;const x=last?L.obj.x+3:Rm.x1-1.6,z=last?L.obj.z+2.5:(Rm.z0+Rm.z1)/2+(r()-.5)*3;L.caches.push({i:L.caches.length,room:Rm.id,x,z,last})});
   return L}

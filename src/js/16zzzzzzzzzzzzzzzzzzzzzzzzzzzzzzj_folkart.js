@@ -28,3 +28,10 @@ try{const st=document.createElement('style');st.textContent=`
         c.strokeStyle='#070b16';c.lineWidth=3;c.beginPath();c.moveTo(px,py+15);c.lineTo(px,py-2);c.stroke();c.strokeStyle='#e9dfc6';c.lineWidth=1.4;c.beginPath();c.moveTo(px,py+15);c.lineTo(px,py-2);c.stroke();
         c.beginPath();c.moveTo(px,py-13);c.lineTo(px+17,py-13);c.lineTo(px+12.5,py-7.5);c.lineTo(px+17,py-2);c.lineTo(px,py-2);c.closePath();c.fillStyle='#f0b24a';c.fill();c.strokeStyle='#070b16';c.lineWidth=1.3;c.stroke();
         c.fillStyle='#1c1408';c.font='700 9px "Saira Semi Condensed",sans-serif';c.textAlign='center';c.fillText(n>1?String(n):'★',px+6.5,py-4.3);c.restore()}}}catch(e){}return r}}
+
+// ---- (7 Dec 2026) the stolen blueprint's look (items bps_*): a rolled-corner sheet of plan lines in the contraband violet with a
+// red strike across it, wherever goods show their icon; and a dashed violet edge on its line in a dealer's list
+{const o=gIcon;gIcon=function(k,sz){if(typeof k!=='string'||k.slice(0,4)!=='bps_')return o.apply(this,arguments);sz=sz||13;const c='#c8a0ff';
+  return`<svg class="gi" width="${sz}" height="${sz}" viewBox="0 0 30 30" aria-hidden="true"><polygon points="5,3 20,3 26,9 26,27 5,27" fill="${c}26" stroke="${c}" stroke-width="2.2"/><polyline points="20,3 20,9 26,9" fill="none" stroke="${c}" stroke-width="2"/><path d="M9 13h9M9 17h13M9 21h7M13 13v8" stroke="${c}" stroke-width="1.3" fill="none" opacity=".8"/><path d="M3 25L28 6" stroke="#ff5d4f" stroke-width="2.6"/></svg>`};sw=function(k){return ITEMS[k]?gIcon(k):''}}
+try{const st=document.createElement('style');st.textContent='.wkbps{border-left:2px dashed #c8a0ff;padding-left:6px;background:linear-gradient(90deg,rgba(200,160,255,.1),transparent 60%)}';document.head.appendChild(st)}catch(e){}
+{const o=vdHtml;vdHtml=function(){let h=o.apply(this,arguments);try{if(typeof IW_ART==='object'&&IW_ART.on)h=h.replace(/(<div style="[^"]*">)(<span[^>]*>)(Stolen blueprint: )/g,(m,d,sp,a)=>d.replace('<div style="','<div class="wkbps" style="')+sp+gIcon('bps_x',14)+' '+a)}catch(e){}return h}}

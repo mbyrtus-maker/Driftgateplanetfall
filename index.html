@@ -6081,9 +6081,9 @@ function program(vs,fs,attrs){const p=G.createProgram();G.attachShader(p,shader(
 let PM,PB,PP,PS,PSH;
 function initGL(){
   G.disable(G.DITHER);
-  PM=program(`attribute vec3 aP;attribute vec3 aN;attribute vec4 aC;uniform mat4 uM,uVP;uniform vec3 uTP;varying vec3 vN;varying vec4 vC;varying vec3 vT;void main(){vec4 w=uM*vec4(aP,1.);vN=(uM*vec4(aN,0.)).xyz;vC=aC;vT=w.xyz-uTP;gl_Position=uVP*w;}`,
-    // (graphics, 7 Dec 2026) a hand torch: a cone of light from uTP along uTD, colour uTC (all zero, as they are unless set: off). 16…k_ruinart.js
-    `precision mediump float;uniform vec3 uL,uSun,uAmb,uEm,uTint,uTD,uTC;uniform float uA;varying vec3 vN;varying vec4 vC;varying vec3 vT;void main(){vec3 n=vN/(length(vN)+1e-5);float d=max(dot(n,uL),0.);float b=max(dot(n,-uL),0.);vec3 c=vC.rgb*uTint;vec3 lit=c*(uAmb+uSun*d+uAmb*.6*b);if(uTC.r+uTC.g+uTC.b>0.){float dl=length(vT)+1e-4;vec3 tv=vT/dl;float cn=smoothstep(.8,.95,dot(tv,uTD));float at=1./(1.+.03*dl+.006*dl*dl);lit+=c*uTC*at*(cn*(.3+.7*max(dot(n,-tv),0.))+.05);}vec3 col=mix(lit,c,vC.a)+uEm;gl_FragColor=vec4(col*uA,uA);}`,['aP','aN','aC']);
+  PM=program(`attribute vec3 aP;attribute vec3 aN;attribute vec4 aC;uniform mat4 uM,uVP;uniform vec3 uTP,uTP2;varying vec3 vN;varying vec4 vC;varying vec3 vT,vT2;void main(){vec4 w=uM*vec4(aP,1.);vN=(uM*vec4(aN,0.)).xyz;vC=aC;vT=w.xyz-uTP;vT2=w.xyz-uTP2;gl_Position=uVP*w;}`,
+    // (graphics, 7 Dec 2026) two torches: cones of light from uTP along uTD (yours) and uTP2 along uTD2 (your drone's), colours uTC, uTC2 (zero, as they are unless set: off; positions are camera-relative, as every model is). 16…k_ruinart.js
+    `precision mediump float;uniform vec3 uL,uSun,uAmb,uEm,uTint,uTD,uTC,uTD2,uTC2;uniform float uA;varying vec3 vN;varying vec4 vC;varying vec3 vT,vT2;void main(){vec3 n=vN/(length(vN)+1e-5);float d=max(dot(n,uL),0.);float b=max(dot(n,-uL),0.);vec3 c=vC.rgb*uTint;vec3 lit=c*(uAmb+uSun*d+uAmb*.6*b);if(uTC.r+uTC.g+uTC.b>0.){float dl=length(vT)+1e-4;vec3 tv=vT/dl;float cn=smoothstep(.8,.95,dot(tv,uTD));float at=1./(1.+.03*dl+.006*dl*dl);lit+=c*uTC*at*(cn*(.3+.7*max(dot(n,-tv),0.))+.05);}if(uTC2.r+uTC2.g+uTC2.b>0.){float dl=length(vT2)+1e-4;vec3 tv=vT2/dl;float cn=smoothstep(.84,.96,dot(tv,uTD2));float at=1./(1.+.03*dl+.006*dl*dl);lit+=c*uTC2*at*cn*(.3+.7*max(dot(n,-tv),0.));}vec3 col=mix(lit,c,vC.a)+uEm;gl_FragColor=vec4(col*uA,uA);}`,['aP','aN','aC']);
   PB=program(`attribute vec3 aP;attribute vec4 aC;attribute vec2 aU;uniform mat4 uVP;varying vec4 vC;varying vec2 vU;void main(){vC=aC;vU=aU;gl_Position=uVP*vec4(aP,1.);}`,
     `precision mediump float;varying vec4 vC;varying vec2 vU;void main(){float f=max(0.,1.-length(vU));f*=f;gl_FragColor=vec4(vC.rgb*f*vC.a,1.);}`,['aP','aC','aU']);
   PP=program(`attribute vec3 aP;attribute vec4 aC;attribute float aS;uniform mat4 uVP;uniform vec3 uOff;uniform float uPx;varying vec4 vC;void main(){vC=aC;gl_Position=uVP*vec4(aP+uOff,1.);gl_PointSize=aS*uPx;}`,
@@ -31701,7 +31701,7 @@ IW_ART.kit=(k,L,B,SP)=>{const K=L.kit,A=L.A,C=L.C,D=L.D,DK=scaleC(A,.45),CL=[.78
   else if(act==='thumbs'){P.lean=-.04;P.sL=P.sR=.12;P.aL=P.aR=.3;P.eL=P.eR=1.25;P.hR=.1;P.kR=.22;P.sway=-.05;P.hy=.3*S(u*.23)-.1}
   else if(act==='shifty'){const g=S(u*.9)>.6?1:0;P.lean=.08;P.sL=.2;P.sR=.25;P.eL=.95;P.eR=1;P.aL=P.aR=-.06;P.hy=.75*S(u*.6)*(.5+.5*S(u*.17));P.hp=.12;P.sway=.05*S(u*.5);P.hL=.06*S(u*.5);P.dy-=.02;P.tw=.1*S(u*.6)}
   else if(act==='waiting'){const c=(u*.09)%1,k=c<.06?c/.06:c<.2?1:c<.26?1-(c-.2)/.06:0;P.sway=.07*S(u*.35);P.hL=.07*S(u*.35);P.sL=.1+.7*k;P.eL=.5+1.2*k;P.aL=.1-.2*k;P.sR=.15;P.eR=.9;P.aR=.12;P.hy=(1-k)*.7*S(u*.45);P.hp=.25*k}
-  else if(act==='listen'){   /* a hand to the chin, the other arm across under it, a nod now and then */P.lean=-.02;P.sR=.5;P.eR=2.5;P.aR=-.3;P.sL=.42;P.eL=1.5;P.aL=-.3;P.hp=.14+.08*Math.max(0,S(u*1.3));P.hy=.12*S(u*.4)-.12;P.sway=.04*S(u*.4);P.hR=.08;P.kR=.16}
+  else if(act==='listen'){   /* arms crossed, head a little to one side, a nod now and then (a hand to the chin would not sit right on this rig) */P.lean=-.04;P.sL=.5;P.sR=.45;P.eL=1.75;P.eR=1.85;P.aL=-.3;P.aR=-.34;P.hp=.06+.1*Math.max(0,S(u*1.3));P.hy=.15*S(u*.4)-.15;P.sway=.05;P.hR=.1;P.kR=.2}
   return P}}
 
 // ============================================================ on-foot gear: vendors you walk to (6 Dec 2026)
@@ -32190,7 +32190,9 @@ function wkLay(t,M){const sz=wkTgtSize(t),r=wkRng('lay'+wkTgtKey(t)),N=sz==='S'?
   if(fate==='trap')for(let i=1;i<N-1;i++)if(!seq[i].robot&&r()<.6)seq[i].robot=1;
   const L=bdLayStrip({kind:'wreck',keyRoom:'none',tube:t.ru?'The way out':'Your ship',seq},prHash('wk'+wkTgtKey(t)+galSeed()));
   // traps: in the middle compartments of a trapped site, on the way through
-  L.traps=[];if(fate==='trap'){const mid=L.rooms.slice(1,-1);for(let k=0;k<mid.length;k++){const Rm=mid[k];if(r()<.75){const x=(Rm.x0+Rm.x1)/2+(r()-.5)*2,z=Rm.z0+(Rm.z1-Rm.z0)*(.35+r()*.3);L.traps.push({x,z,room:Rm.id,kind:r()<.6?'mine':'seal',armed:1})}}}
+  L.traps=[];if(fate==='trap'){const mid=L.rooms.slice(1,-1);for(let k=0;k<mid.length;k++){const Rm=mid[k];if(r()<.75){const x=(Rm.x0+Rm.x1)/2+(r()-.5)*2,z=Rm.z0+(Rm.z1-Rm.z0)*(.35+r()*.3);L.traps.push({x,z,room:Rm.id,kind:r()<.6?'mine':'seal',armed:1})}}
+    // a trapped site always has at least one trap on the way (a small site has only one middle compartment, which the odds could skip)
+    if(!L.traps.length&&mid.length){const Rm=mid[Math.floor(r()*mid.length)];L.traps.push({x:(Rm.x0+Rm.x1)/2,z:(Rm.z0+Rm.z1)/2,room:Rm.id,kind:'mine',armed:1})}}
   // caches: one in most compartments, the last one at the objective; what each holds comes from the site
   L.caches=[];L.rooms.forEach((Rm,i)=>{if(i===0)return;const last=i===L.rooms.length-1;if(!last&&r()<.35)return;const x=last?L.obj.x+3:Rm.x1-1.6,z=last?L.obj.z+2.5:(Rm.z0+Rm.z1)/2+(r()-.5)*3;L.caches.push({i:L.caches.length,room:Rm.id,x,z,last})});
   return L}
@@ -32363,6 +32365,13 @@ try{const st=document.createElement('style');st.textContent=`
         c.beginPath();c.moveTo(px,py-13);c.lineTo(px+17,py-13);c.lineTo(px+12.5,py-7.5);c.lineTo(px+17,py-2);c.lineTo(px,py-2);c.closePath();c.fillStyle='#f0b24a';c.fill();c.strokeStyle='#070b16';c.lineWidth=1.3;c.stroke();
         c.fillStyle='#1c1408';c.font='700 9px "Saira Semi Condensed",sans-serif';c.textAlign='center';c.fillText(n>1?String(n):'★',px+6.5,py-4.3);c.restore()}}}catch(e){}return r}}
 
+// ---- (7 Dec 2026) the stolen blueprint's look (items bps_*): a rolled-corner sheet of plan lines in the contraband violet with a
+// red strike across it, wherever goods show their icon; and a dashed violet edge on its line in a dealer's list
+{const o=gIcon;gIcon=function(k,sz){if(typeof k!=='string'||k.slice(0,4)!=='bps_')return o.apply(this,arguments);sz=sz||13;const c='#c8a0ff';
+  return`<svg class="gi" width="${sz}" height="${sz}" viewBox="0 0 30 30" aria-hidden="true"><polygon points="5,3 20,3 26,9 26,27 5,27" fill="${c}26" stroke="${c}" stroke-width="2.2"/><polyline points="20,3 20,9 26,9" fill="none" stroke="${c}" stroke-width="2"/><path d="M9 13h9M9 17h13M9 21h7M13 13v8" stroke="${c}" stroke-width="1.3" fill="none" opacity=".8"/><path d="M3 25L28 6" stroke="#ff5d4f" stroke-width="2.6"/></svg>`};sw=function(k){return ITEMS[k]?gIcon(k):''}}
+try{const st=document.createElement('style');st.textContent='.wkbps{border-left:2px dashed #c8a0ff;padding-left:6px;background:linear-gradient(90deg,rgba(200,160,255,.1),transparent 60%)}';document.head.appendChild(st)}catch(e){}
+{const o=vdHtml;vdHtml=function(){let h=o.apply(this,arguments);try{if(typeof IW_ART==='object'&&IW_ART.on)h=h.replace(/(<div style="[^"]*">)(<span[^>]*>)(Stolen blueprint: )/g,(m,d,sp,a)=>d.replace('<div style="','<div class="wkbps" style="')+sp+gIcon('bps_x',14)+' '+a)}catch(e){}return h}}
+
 //@src 16zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzk_ruinart.js
 // ============================================================ walkable ruins and derelicts, dressed (graphics, 7 Dec 2026)
 // The sites of 16…i_wrecks.js (BD_WRK) read as what they are. A RUIN: worn stone in place of a station's fittings, pilasters
@@ -32452,13 +32461,34 @@ function wkArtDress(P,g,glow,K){const wk=P.wk,S0=P.S,B0=GB.prototype.box0,rn=cvB
     if(last){bx(cx,y+2.6,z0+.14,2.2,.16,.05,D);bx(cx,y+2.6,z0+.17,2,.08,.012,RED,(wk.seed&1)?.9:.3);glow.push([cx,y+2.3,z0+1,RED,.4,4])}});
   g.T=null}
 {const o=iwBuild;iwBuild=function(P){try{if(typeof IW_ART==='object'&&IW_ART.on&&P.wk&&!P._wkX){P._wkX=1;const e0=P.extra;P.extra=function(g,gl,glow,fires,K){if(e0)e0.apply(this,arguments);try{wkArtDress(P,g,glow,K)}catch(e){lrErr(e)}}}}catch(e){}return o.apply(this,arguments)}}
+function wkArtMesh(k){const key='wkart_'+k;if(MESH[key])return MESH[key];const g=new GB(),B0=GB.prototype.box0,bx=(x,y,z,w,h,d,c,em,q)=>{B0.call(g.set(x,y,z,q),w,h,d,c,em)};
+  if(k==='crystal'){g.set(0,.13,0).cyl(.1,0,.26,4,[1,1,1]);g.set(0,-.1,0).cyl(0,.1,.2,4,[1,1,1])}
+  else{const RG=[.2,.21,.2],CL=[.3,.28,.22],HZ=[.95,.72,.1],q=qAxis(0,0,1,.12,q0());   // the pack: on its back, a little askew
+    bx(0,.17,0,.62,.3,.44,CL,0,q);bx(-.02,.34,0,.5,.07,.4,scaleC(CL,.8),0,q);bx(.36,.2,0,.1,.26,.4,RG,0,q);for(const s of[-1,1]){bx(0,.18,s*.225,.5,.2,.03,RG,0,q);bx(-.1,.36,s*.1,.4,.02,.05,RG,0,q)}
+    g.set(-.36,.16,0,cvRx(Math.PI/2)).cyl(.1,.1,.5,7,[.5,.4,.3]);for(const s of[-1,1])bx(-.36,.16,s*.16,.22,.22,.03,RG);for(let i=0;i<4;i++)bx(.1,.33,-.14+i*.09,.3,.012,.05,i%2?RG:HZ,i%2?0:.25,q);bx(.2,.1,.24,.16,.14,.06,[.7,.16,.12]);
+    bx(.05,.4,0,.1,.06,.08,[.07,.075,.09],0,q);bx(-.6,.03,.2,.4,.03,.05,RG,0,cvRy(.5));bx(-.55,.03,-.22,.36,.03,.05,RG,0,cvRy(-.4));g.set(.48,.07,-.2,cvRx(Math.PI/2)).cyl(.06,.06,.26,6,[.5,.52,.55])}
+  g.T=null;return MESH[key]=g.upload()}
 // each frame: the cables' sparks, the traps' hints and marks
 const _wkc=new Float32Array(3);
 function wkArtPost(H,rel,t){const P=H.Pl;if(!P||!P.wk)return;const cube=htUnit('cube');
   for(const s of P._wkSpk||[]){const u=(t*WKART.spark*(.6+(s[3]%1)*.8)+s[3])%1;if(u<.22){iwFxSparks(H,rel,s[0],s[1],s[2],u*4,6);G.enable(G.BLEND);G.blendFunc(G.ONE,G.ONE);G.depthMask(false);rel(s[0],s[1],s[2],H.q,.05+.04*Math.sin(u*90));_wkc[0]=.7;_wkc[1]=.85;_wkc[2]=1;drawMesh(cube,MM,_wkc,ZERO3,1-u/.22);G.disable(G.BLEND);G.depthMask(true)}}
-  // the data core, unread: lit and turning slowly in its mount
+  // the data core, unread. A wreck's: the canister's lit window. A ruin's: a crystal turning in its niche, three shards circling it
   try{const c=P._wkCore;if(c&&wkCoreFor(S.player,H.mis)){const col=c[3]?WKART.glyph[(P.wk.seed||0)%3]:[.35,.85,1],p=.65+.35*Math.sin(t*2.4);G.enable(G.BLEND);G.blendFunc(G.ONE,G.ONE);G.depthMask(false);_wkc[0]=col[0];_wkc[1]=col[1];_wkc[2]=col[2];
-      qAxis(0,1,0,t*.9,_emq);qMul(H.q,_emq,_emq2);rel(c[0],c[1]+(c[3]?.04*Math.sin(t*1.3):0),c[2]+(c[3]?0:.14),_emq2,c[3]?.14:.2,c[3]?.34:.16,c[3]?.14:.2);drawMesh(cube,MM,_wkc,ZERO3,p);rel(c[0],c[1],c[2]+(c[3]?0:.14),H.q,.5,.5,.03);drawMesh(cube,MM,_wkc,ZERO3,p*.22);G.disable(G.BLEND);G.depthMask(true)}}catch(e){}
+      if(c[3]){const bob=.03*Math.sin(t*1.3);qAxis(0,1,0,t*.7,_emq);qMul(H.q,_emq,_emq2);rel(c[0],c[1]+bob,c[2],_emq2,1);drawMesh(wkArtMesh('crystal'),MM,_wkc,ZERO3,.55+.3*p);rel(c[0],c[1]+bob,c[2],_emq2,.45);drawMesh(wkArtMesh('crystal'),MM,ONE3,ZERO3,.5*p);
+        for(let k=0;k<3;k++){const a=t*1.1+k*TAU/3;qAxis(0,1,0,-a*2,_emq);qMul(H.q,_emq,_emq2);rel(c[0]+Math.cos(a)*.27,c[1]+bob+.14*Math.sin(a*1.3+k),c[2]+Math.sin(a)*.1+.04,_emq2,.22);drawMesh(wkArtMesh('crystal'),MM,_wkc,ZERO3,.7)}}
+      else{qAxis(0,1,0,t*.9,_emq);qMul(H.q,_emq,_emq2);rel(c[0],c[1],c[2]+.14,_emq2,.2,.16,.2);drawMesh(cube,MM,_wkc,ZERO3,p);rel(c[0],c[1],c[2]+.14,H.q,.5,.5,.03);drawMesh(cube,MM,_wkc,ZERO3,p*.22)}G.disable(G.BLEND);G.depthMask(true)}}catch(e){}
+  // a rival's dropped pack, where he fell (a cache with .drop): a salvager's rucksack on its side, its lamp lit while anything is in it
+  try{const M=H.mis;for(const q of(M&&M.lay&&M.lay.caches)||[]){if(q.drop==null)continue;let full=false;try{full=wkCacheInv(M.src[q.i]).length>0}catch(e){}G.disable(G.BLEND);G.depthMask(true);qAxis(0,1,0,(q.x*3.1+q.z*1.7)%TAU,_emq);qMul(H.q,_emq,_emq2);rel(q.x,0,q.z,_emq2,1);drawMesh(wkArtMesh('pack'),MM,ONE3);
+      if(full){G.enable(G.BLEND);G.blendFunc(G.ONE,G.ONE);G.depthMask(false);_wkc[0]=1;_wkc[1]=.7;_wkc[2]=.2;const b=.5+.5*Math.sin(t*4+q.x);rel(q.x,.42,q.z,H.q,.06);drawMesh(cube,MM,_wkc,ZERO3,b);rel(q.x,.02,q.z,H.q,.9,.01,.9);drawMesh(cube,MM,_wkc,ZERO3,.06+.05*b);G.disable(G.BLEND);G.depthMask(true)}}}catch(e){}
+  // who is in here with you (co-op): a chevron over each, in their company's colour; red and blinking when they are down
+  try{const L=[];if(H.bd&&H.bd.mates)for(const m of Object.values(H.bd.mates))L.push([m.pid,m.x,m.z,m.down]);if(H.cg&&H.cg.pl)for(const k in H.cg.pl){const n=H.cg.pl[k];if(n&&k!==String(NET.me))L.push([k,n.x,n.z,n.down||(n.fig&&n.fig.act==='die')])}
+    if(L.length){G.enable(G.BLEND);G.blendFunc(G.ONE,G.ONE);G.depthMask(false);for(const[pid,x,z,down]of L){if(x==null)continue;let col=[.45,.85,1];try{col=hexRGB(coCol(pid))}catch(e){}if(down){col=[1,.25,.2];if((t*3%1)<.4)continue}_wkc[0]=col[0];_wkc[1]=col[1];_wkc[2]=col[2];
+        const yw=Math.atan2(H.x-x,H.z-z),y=(down?1.1:2.32)+.05*Math.sin(t*3+x);for(const s of[-1,1]){qAxis(0,1,0,yw,_emq);qMul(_emq,qAxis(0,0,1,s*.75,_emq3),_emq);qMul(H.q,_emq,_emq2);rel(x+Math.cos(yw)*s*.085,y,z-Math.sin(yw)*s*.085,_emq2,.26,.05,.03);drawMesh(cube,MM,_wkc,ZERO3,.95)}
+        rel(x,y+.2,z,H.q,.05);drawMesh(cube,MM,_wkc,ZERO3,.9)}G.disable(G.BLEND);G.depthMask(true)}}catch(e){}
+  // the drone's lamp: its lens and a faint shaft of light in the dust, so you can see where it is looking
+  try{const L=H._wkDL;if(L&&t-L[5]<.2){const c=WKTORCH.drone,sy=Math.sin(L[3]),cy=Math.cos(L[3]),cp=Math.cos(L[4]),sp=Math.sin(L[4]);G.enable(G.BLEND);G.blendFunc(G.ONE,G.ONE);G.depthMask(false);_wkc[0]=c[0]/3;_wkc[1]=c[1]/3;_wkc[2]=c[2]/3;
+      qAxis(0,1,0,L[3],_emq);qMul(_emq,qAxis(1,0,0,-L[4],_emq3),_emq);qMul(H.q,_emq,_emq2);rel(L[0]+sy*.12,L[1],L[2]+cy*.12,_emq2,.07);drawMesh(cube,MM,_wkc,ZERO3,1);
+      for(let k=0;k<6;k++){const d=.5+k*.8,w=.05+d*.16;rel(L[0]+sy*cp*d,L[1]+sp*d,L[2]+cy*cp*d,_emq2,w,w,.8);drawMesh(cube,MM,_wkc,ZERO3,.075*(1-k/7))}G.disable(G.BLEND);G.depthMask(true)}}catch(e){}
   const T=H.traps||[];if(!T.length)return;G.enable(G.BLEND);G.blendFunc(G.ONE,G.ONE);G.depthMask(false);
   for(const x of T){if(!x.armed)continue;const R=P.rooms[x.room];
     if(x.kind==='mine'){const b=(t*.8+x.x)%1<.12?1:.12;rel(x.x,.03,x.z,H.q,.035);_wkc[0]=1;_wkc[1]=.2;_wkc[2]=.1;drawMesh(cube,MM,_wkc,ZERO3,b*.8);rel(x.x,.012,x.z,H.q,.7,.01,.7);_wkc[0]=.2;_wkc[1]=.12;_wkc[2]=.08;drawMesh(cube,MM,_wkc,ZERO3,.16)}
@@ -32470,9 +32500,13 @@ for(const HK of['post']){const o=BD_WRK.def[HK];BD_WRK.def[HK]=function(H,rel,t)
 
 // ---- (7 Dec 2026) the torch: in a ruin or a derelict your suit lamp throws a cone of light where you look (12_render.js: uTP,
 // uTD, uTC). Set with the site's own light each frame; off again whenever the mesh shader is next set up, and for what you hold.
-const WKTORCH={on:1,col:[1.9,1.8,1.55]},_wkt={x:0,y:0,z:0};
-{const o=BD_WRK.light;BD_WRK.light=function(H,fl){if(o)o.apply(this,arguments);try{if(WKTORCH.on&&typeof IW_ART==='object'&&IW_ART.on&&PM.u.uTC&&!(H.bd&&H.bd.down)){qRot(cam.q,0,0,1,_wkt);G.uniform3f(PM.u.uTP,cam.x,cam.y-.12,cam.z);G.uniform3f(PM.u.uTD,_wkt.x,_wkt.y,_wkt.z);const k=.92+.08*Math.sin(W.t*31)*Math.sin(W.t*7.3);G.uniform3f(PM.u.uTC,WKTORCH.col[0]*k,WKTORCH.col[1]*k,WKTORCH.col[2]*k)}}catch(e){}}}
-{const o=useMesh;useMesh=function(){const r=o.apply(this,arguments);try{if(PM.u.uTC)G.uniform3f(PM.u.uTC,0,0,0)}catch(e){}return r}}
+const WKTORCH={on:1,col:[1.9,1.8,1.55],drone:[1.7,2.5,3],sweep:null},_wkt={x:0,y:0,z:0};
+{const o=BD_WRK.light;BD_WRK.light=function(H,fl){if(o)o.apply(this,arguments);try{if(WKTORCH.on&&typeof IW_ART==='object'&&IW_ART.on&&PM.u.uTC&&!(H.bd&&H.bd.down)){qRot(cam.q,0,0,1,_wkt);G.uniform3f(PM.u.uTP,0,-.12,0);G.uniform3f(PM.u.uTD,_wkt.x,_wkt.y,_wkt.z);const k=.92+.08*Math.sin(W.t*31)*Math.sin(W.t*7.3);G.uniform3f(PM.u.uTC,WKTORCH.col[0]*k,WKTORCH.col[1]*k,WKTORCH.col[2]*k)}
+  // your drone's own lamp: from where it hovers, along the way it faces, sweeping as it looks about (wider and quicker on a scout)
+  const D=H.bd&&H.bd.drone;if(WKTORCH.on&&typeof IW_ART==='object'&&IW_ART.on&&PM.u.uTC2&&D&&!D.dead&&!D.offT){const t=W.t,sc=D.scout||D.k==='scout',yw=(D.yw===undefined?H.yaw:D.yw)+(WKTORCH.sweep!=null?WKTORCH.sweep:(sc?1.1:.9)*Math.sin(t*(sc?1.5:.7)+1)),pt=-.38+.1*Math.sin(t*.9);
+    H._wkDL=[D.x,D.y-.08,D.z,yw,pt,t];
+    qRot(H.q,D.x,D.y-.08,D.z,_wkt);G.uniform3f(PM.u.uTP2,H.O.x+_wkt.x-cam.x,H.O.y+_wkt.y-cam.y,H.O.z+_wkt.z-cam.z);qRot(H.q,Math.sin(yw)*Math.cos(pt),Math.sin(pt),Math.cos(yw)*Math.cos(pt),_wkt);G.uniform3f(PM.u.uTD2,_wkt.x,_wkt.y,_wkt.z);const c=WKTORCH.drone;G.uniform3f(PM.u.uTC2,c[0],c[1],c[2])}}catch(e){}}}
+{const o=useMesh;useMesh=function(){const r=o.apply(this,arguments);try{if(PM.u.uTC){G.uniform3f(PM.u.uTC,0,0,0);G.uniform3f(PM.u.uTC2,0,0,0)}}catch(e){}return r}}
 {const o=bdViewGun;bdViewGun=function(H){if(H&&H.site===BD_WRK&&PM.u.uTC){let sv=null;try{sv=G.getUniform(PM.p,PM.u.uTC);G.uniform3f(PM.u.uTC,sv[0]*.12,sv[1]*.12,sv[2]*.12)}catch(e){}try{return o.apply(this,arguments)}finally{try{if(sv)G.uniform3f(PM.u.uTC,sv[0],sv[1],sv[2])}catch(e){}}}return o.apply(this,arguments)}}
 // ---- the cartographer (npc.chart) and a rival crew (a foe's n.role 'rival'): suits, and the cartographer's chart stand
 {const o=IW_ART.folk;IW_ART.folk=function(H,n){if(n.chart)return{role:'civ',vi:2,kit:'carto',act:'papers'};if(n.role==='rival')return{role:'pilot',vi:0,style:'lair',kit:'rival',armed:1};return o.apply(this,arguments)}}

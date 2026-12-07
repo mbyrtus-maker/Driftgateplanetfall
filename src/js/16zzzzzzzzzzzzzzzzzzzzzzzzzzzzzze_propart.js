@@ -660,5 +660,5 @@ IW_ART.kit=(k,L,B,SP)=>{const K=L.kit,A=L.A,C=L.C,D=L.D,DK=scaleC(A,.45),CL=[.78
   else if(act==='thumbs'){P.lean=-.04;P.sL=P.sR=.12;P.aL=P.aR=.3;P.eL=P.eR=1.25;P.hR=.1;P.kR=.22;P.sway=-.05;P.hy=.3*S(u*.23)-.1}
   else if(act==='shifty'){const g=S(u*.9)>.6?1:0;P.lean=.08;P.sL=.2;P.sR=.25;P.eL=.95;P.eR=1;P.aL=P.aR=-.06;P.hy=.75*S(u*.6)*(.5+.5*S(u*.17));P.hp=.12;P.sway=.05*S(u*.5);P.hL=.06*S(u*.5);P.dy-=.02;P.tw=.1*S(u*.6)}
   else if(act==='waiting'){const c=(u*.09)%1,k=c<.06?c/.06:c<.2?1:c<.26?1-(c-.2)/.06:0;P.sway=.07*S(u*.35);P.hL=.07*S(u*.35);P.sL=.1+.7*k;P.eL=.5+1.2*k;P.aL=.1-.2*k;P.sR=.15;P.eR=.9;P.aR=.12;P.hy=(1-k)*.7*S(u*.45);P.hp=.25*k}
-  else if(act==='listen'){   /* a hand to the chin, the other arm across under it, a nod now and then */P.lean=-.02;P.sR=.5;P.eR=2.5;P.aR=-.3;P.sL=.42;P.eL=1.5;P.aL=-.3;P.hp=.14+.08*Math.max(0,S(u*1.3));P.hy=.12*S(u*.4)-.12;P.sway=.04*S(u*.4);P.hR=.08;P.kR=.16}
+  else if(act==='listen'){   /* arms crossed, head a little to one side, a nod now and then (a hand to the chin would not sit right on this rig) */P.lean=-.04;P.sL=.5;P.sR=.45;P.eL=1.75;P.eR=1.85;P.aL=-.3;P.aR=-.34;P.hp=.06+.1*Math.max(0,S(u*1.3));P.hy=.15*S(u*.4)-.15;P.sway=.05;P.hR=.1;P.kR=.2}
   return P}}
