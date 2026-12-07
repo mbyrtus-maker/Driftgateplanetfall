@@ -126,7 +126,7 @@ IW_ART.draw.machine=X=>{const{f,a,GL,S0,v}=X,MT=S0.metal,DK=S0.dark,ACC=S0.acc,B
 // Trusses: node plates where they cross and, in tall rooms, a lower chord on hangers.
 IW_ART.lit=S0=>{const k=S0.key;return k==='varkesh'?[1,.5,.2]:k==='ostrova'?[.7,.5,1]:k==='halcyon'?[.5,1,.95]:k==='unbound'?[1,.7,.35]:mixC(S0.acc,[.6,.9,1],.5)};
 IW_ART.walls=o=>{const{bx,S0,R,hz,f,N,a,b,y0}=o,nn=hz?N[2]:N[0],L=b-a-.24,m=(a+b)/2,hh=Math.min(R.h,5.2),ys=y0+(R.h<3.3?R.h-.4:2.86),P=(al,y,w,h,col,em,dp)=>{const p=f-nn*dp;if(hz)bx(al,y,p,w,h,.03,col,em);else bx(p,y,al,.03,h,w,col,em)};
-  P(m,y0+.08,L,.16,S0.dark,0,.02);P(m,ys,L,.17,scaleC(S0.dark,.9),0,.02);P(m,ys,L-.3,.03,IW_ART.lit(S0),.75,.035);
+  P(m,y0+.08,L,.16,S0.dark,0,.02);P(m,ys,L,.17,scaleC(S0.dark,.9),0,.02);if(!R.dimw)P(m,ys,L-.3,.03,IW_ART.lit(S0),.75,.035);
   const n=Math.floor((b-a)/7);for(let i=1;i<=n;i++)P(a+(b-a)*i/(n+1),y0+hh/2,.03,hh-.5,scaleC(S0.dark,1.1),0,.012)};
 IW_ART.door=o=>{const{bx,D,hz,t,col,h,S0}=o,lit=D.lock?[1,.35,.25]:[.35,1,.6],q=s=>hz?qAxis(0,0,1,s*Math.PI/4,q0()):qAxis(1,0,0,-s*Math.PI/4,q0());
   for(const s of[-1,1]){const al=D.c+s*(D.w/2-.11),y=D.top-.11;if(hz)bx(al,y,D.z,.36,.1,t+.02,col,0,q(s));else bx(D.x,y,al,t+.02,.1,.36,col,0,q(s));
@@ -519,7 +519,7 @@ IW_ART.empView=(H,B,t,at)=>{const E=EMPG,S0=H.Pl.S,M=IW_ART.empMesh,f=H.manEmp,q
 // armour on stands by the door, display cases, track lights. The back room: no lamps but one bare bulb, a cot, contraband
 // cases open on the deck, bottles, a board of notes, pipes overhead, smoke off an ashtray, a guard by the door. The standing
 // pieces are props with the interiors' own collision (IW_SOL below); the rest is on a wall, the deck or the deckhead.
-Object.assign(IW_SOL,{armourstand:[.32,.28],dispcase:[.75,.34],shelfunit:[.8,.28],cot:[.95,.42],contra:[.6,.42]});Object.assign(IW_SOLH,{armourstand:1.9,dispcase:1.05,shelfunit:2,cot:.5,contra:.8});
+Object.assign(IW_SOL,{cratepile:[.6,.6],dealtable:[.7,.3],armourstand:[.32,.28],dispcase:[.75,.34],shelfunit:[.8,.28],cot:[.95,.42],contra:[.6,.42]});Object.assign(IW_SOLH,{cratepile:1.5,dealtable:.75,armourstand:1.9,dispcase:1.05,shelfunit:2,cot:.5,contra:.8});
 // a rack gun in three plain boxes (the shops hang a lot of them)
 IW_ART.gunLo=(f,x,y,z,len,col)=>{const B0=GB.prototype.box0,D=[.09,.09,.11];B0.call(f(x,y,z),len*.5,.09,.05,col);B0.call(f(x+len*.4,y+.012,z),len*.4,.035,.035,D);B0.call(f(x-len*.36,y-.03,z),len*.26,.11,.045,D)};
 IW_ART.draw.armourstand=X=>{const B0=GB.prototype.box0,{f,S0,v,a}=X,MT=S0.metal,D=[.09,.09,.11],k=(a&&a.t)|0,A=[[.32,.36,.42],[.5,.46,.36],[.2,.22,.26]][k%3],T=mixC(A,S0.acc,.35);
@@ -538,6 +538,9 @@ IW_ART.draw.cot=X=>{const B0=GB.prototype.box0,{f,S0,v}=X,MT=scaleC(S0.metal,.6)
 IW_ART.draw.contra=X=>{const B0=GB.prototype.box0,{f,S0,v}=X,D=[.09,.09,.11],C=[.26,.28,.24];B0.call(f(-.25,.2,0),.66,.4,.76,C,0,.03);B0.call(f(-.25,.41,0),.6,.02,.7,[.05,.05,.06]);for(let k=0;k<3;k++)f(-.42+k*.17,.44,(k%2)*.1-.05).cyl(.05,.05,.3,6,[.3,.8,1],.5,false);
   B0.call(f(-.25,.62,-.38,cvRx(-.35)),.66,.04,.5,C,0,.01);B0.call(f(.34,.14,.1,cvRy(.2)),.44,.28,.5,[.33,.3,.22],0,.03);B0.call(f(.34,.29,.1,cvRy(.2)),.38,.02,.44,[.05,.05,.06]);for(let k=0;k<4;k++)B0.call(f(.24+(k%2)*.2,.32,(k>>1)*.2,cvRy(.2)),.14,.05,.14,[[.8,.7,.3],[.7,.3,.3]][k%2],.25);
   B0.call(f(.36,.44,.12,cvRy(.2)),.3,.02,.2,[.75,.72,.6],0,.005);B0.call(f(-.25,.2,.385),.2,.12,.012,[.7,.2,.15])};
+IW_ART.draw.cratepile=X=>{IW_ART.crate(X,0,0,0,1.1,.95,1.1,[.36,.3,.2],1);IW_ART.crate(X,.08,.95,-.06,.8,.55,.8,[.24,.3,.28],2)};
+IW_ART.draw.dealtable=X=>{const B0=GB.prototype.box0,{f,S0}=X,WD=[.3,.2,.14],D=[.09,.09,.11];B0.call(f(0,.7,0),1.4,.05,.6,WD);for(const sx of[-1,1])for(const sz of[-1,1])B0.call(f(sx*.62,.34,sz*.24),.06,.68,.06,D);B0.call(f(0,.2,0),1.2,.03,.4,scaleC(WD,.7));
+  B0.call(f(-.4,.75,.05),.34,.06,.24,[.2,.22,.26]);B0.call(f(-.4,.785,.05),.26,.012,.16,[.3,.8,1],.5);B0.call(f(.1,.74,-.05,cvRy(.3)),.3,.03,.2,[.75,.72,.6]);for(let k=0;k<3;k++)B0.call(f(.42+k*.09,.76,.1),.06,.07,.06,[[.8,.7,.3],[.7,.3,.3],[.3,.6,.4]][k],.2);f(.5,.8,-.14).cyl(.03,.035,.16,6,[.2,.4,.25])};
 // a room's own frame: its middle on the deck, +z towards its door (yaw: the way the counter or the dealer faces)
 IW_ART.vdFrame=(P,id)=>{const R=P.rooms[id];if(!R)return null;let yaw=null;if(id==='backroom'){const n=(P.npc||[]).find(n=>n.dealer);if(n)yaw=n.yaw}else{const p=(P.props||[]).find(p=>(p.k==='gearshop'||p.k==='droneshop')&&p.x>R.x0&&p.x<R.x1&&p.z>R.z0&&p.z<R.z1);if(p)yaw=p.yaw}
   if(yaw===null)return null;const s=Math.sin(yaw),c=Math.cos(yaw),cx=(R.x0+R.x1)/2,cz=(R.z0+R.z1)/2,ns=Math.abs(c)>.7,hw=(ns?R.x1-R.x0:R.z1-R.z0)/2,hd=(ns?R.z1-R.z0:R.x1-R.x0)/2;return{R,yaw,s,c,cx,cz,hw,hd,y:R.y||0,h:R.h||3.2,W:(lx,lz)=>[cx+lx*c+lz*s,cz-lx*s+lz*c]}};
@@ -545,7 +548,12 @@ IW_ART.vdFrame=(P,id)=>{const R=P.rooms[id];if(!R)return null;let yaw=null;if(id
 IW_ART.vdProps=P=>{if(P._vdX)return;P._vdX=1;const put=(F,k,lx,lz,dy,a)=>{const p=F.W(lx,lz);P.prop(k,p[0],p[1],F.y,F.yaw+dy,a||{})},HP=Math.PI/2;
   for(const id of['gunshop','kitshop']){const F=IW_ART.vdFrame(P,id);if(!F)continue;const kit=id==='kitshop';
     for(const s of[-1,1]){put(F,'armourstand',s*(F.hw-.55),F.hd-.6,-s*HP,{t:kit?(s>0?1:2):(s>0?0:2)});put(F,kit?'shelfunit':'dispcase',s*(F.hw-(kit?.4:.46)),F.hd-2.05,-s*HP,{kit})}}
-  const F=IW_ART.vdFrame(P,'backroom');if(F){F.R.nolamp=1;put(F,'cot',-(F.hw-.54),F.hd-1.55,HP);put(F,'contra',F.hw-.56,F.hd-1.5,-HP);
+  if(P.rooms.backroom_c){P.rooms.backroom_c.nolamp=1;P.rooms.backroom_c.dimw=1}const F=IW_ART.vdFrame(P,'backroom');if(F){F.R.nolamp=1;F.R.dimw=1;
+    // (coordinator, 7 Dec 2026) unmarked: no floating name over the dealer (the E prompt stays); and a clear sight of him from the
+    // door: the placeholder crates (which spread in front of him) give way to a pile in the back corner and a low table he stands behind
+    for(const st of P.st||[])if(st.dlg&&st.vendor){st.nolabel=1;st.ovHide=1}
+    {const R=F.R,cr=P.props.filter(q=>q.k==='crates'&&q.x>R.x0&&q.x<R.x1&&q.z>R.z0&&q.z<R.z1);P.props=P.props.filter(q=>!cr.includes(q));P.sol=P.sol.filter(q=>!cr.some(c=>Math.abs(q[0]-c.x)<.05&&Math.abs(q[1]-c.z)<.05));
+      put(F,'cratepile',F.hw-.72,-F.hd+.72,0);put(F,'dealtable',0,-F.hd+1.52,0)}put(F,'cot',-(F.hw-.54),F.hd-1.55,HP);put(F,'contra',F.hw-.56,F.hd-1.5,-HP);
     const g=F.W(F.hw-.75,F.hd-.5);P.person({x:g[0],z:g[1],y:F.y,yaw:F.yaw+Math.PI+.5,role:'guard',act:'idle',room:'backroom',scenery:1})}};
 // the fixed dressing (walls, deck, deckhead), built with the room
 IW_ART.vdDress=(P,g,glow,K)=>{const S0=P.S,MT=S0.metal,DK=S0.dark,AC=S0.acc,lit=IW_ART.lit(S0),B0=GB.prototype.box0,D=[.07,.075,.09],LT=(S0.wall[0]+S0.wall[1]+S0.wall[2])/3>.55,gk=LT?.4:1;
@@ -561,11 +569,11 @@ IW_ART.vdDress=(P,g,glow,K)=>{const S0=P.S,MT=S0.metal,DK=S0.dark,AC=S0.acc,lit=
       for(let k=0;k<7;k++)bx(-.72+k*.24,h-.3-(k%3)*.05,hd-.06,.14,.5+(k%3)*.1,.012,k%2?[.3,.2,.16]:[.36,.24,.18]);bx(-hw+.03,1.1,-.8,.02,.9,.7,scaleC(S0.wall,.75));bx(hw-.03,.6,.2,.02,.5,1.1,scaleC(S0.wall,.78));
       const a=F.W(hw-.56,hd-1.5);P._vdSmoke=[a[0],F.y+.52,a[1]];const q=F.W(hw-.9,hd-1.55);g.set(q[0],F.y+.47,q[1]).cyl(.07,.05,.03,7,D);g.set(q[0]+.02,F.y+.49,q[1]).cyl(.012,.012,.07,5,[1,.5,.2],.9);P._vdSmoke=[q[0],F.y+.52,q[1]];continue}
     // a shop: the window and awning on the concourse side, either side of the door
-    const zo=hd+.4+.03;for(const s of[-1,1]){const x=s*(hw*.6),wp=F.W(x,zo+.7);if((P.props||[]).some(q=>Math.abs((q.y||0)-F.y)<2&&Math.hypot(q.x-wp[0],q.z-wp[1])<1.7)||(P.st||[]).some(q=>Math.hypot(q.x-wp[0],q.z-wp[1])<1.5))continue;bx(x,1.62,zo,1.9,1.5,.06,DK);bx(x,1.62,zo+.035,1.74,1.34,.012,[.1,.16,.2],.35);bx(x,.84,zo+.05,1.96,.08,.16,MT);
+    const zo=hd+.4+.03,pas=!!P.rooms[id+'_c'];for(const s of pas?[]:[-1,1]){const x=s*(hw*.6),wp=F.W(x,zo+.7);if((P.props||[]).some(q=>Math.abs((q.y||0)-F.y)<2&&Math.hypot(q.x-wp[0],q.z-wp[1])<1.7)||(P.st||[]).some(q=>Math.hypot(q.x-wp[0],q.z-wp[1])<1.5))continue;bx(x,1.62,zo,1.9,1.5,.06,DK);bx(x,1.62,zo+.035,1.74,1.34,.012,[.1,.16,.2],.35);bx(x,.84,zo+.05,1.96,.08,.16,MT);
       if(kit){f(x-.45,1.42,zo+.05).sphere(.14,4,7,[.32,.36,.42]);bx(x-.45,1.18,zo+.05,.2,.2,.03,scaleC(MT,.6));bx(x+.2,1.3,zo+.05,.4,.5,.03,[.3,.33,.24]);bx(x+.2,1.6,zo+.05,.3,.1,.03,[.36,.31,.22]);f(x+.62,1.9,zo+.06,cvRy(.5)).cyl(.14,.14,.05,6,[.25,.27,.3]);bx(x+.62,1.9,zo+.09,.06,.06,.012,[.3,.8,1],.9)}
       else for(let k=0;k<3;k++){const yy=1.2+k*.36,X=(a,b,c)=>f(x+a,b,zo+.05);IW_ART.gunLo(X,(k%2?.12:-.12),yy,0,1.05-.15*k,k%2?scaleC(AC,.7):MT);for(const o of[-.4,.4])bx(x+o,yy-.07,zo+.05,.03,.03,.06,MT)}
       bx(x,2.34,zo+.01,1.74,.03,.03,lit,.9);glow.push([F.W(x,zo+.6)[0],F.y+1.7,F.W(x,zo+.6)[1],lit,.3*gk,2.6])}
-    bx(0,2.62,zo+.22,hw*2-.2,.08,.5,scaleC(AC,.75),0,cvRx(.35));for(let k=0;k<8;k++)bx(-hw+.5+k*(hw*2-1)/7,2.52,zo+.44,.3,.1,.02,k%2?scaleC(AC,.5):[.9,.88,.8],.15,cvRx(.35));
+    if(!pas)bx(0,2.62,zo+.22,hw*2-.2,.08,.5,scaleC(AC,.75),0,cvRx(.35));for(let k=0;k<(pas?0:8);k++)bx(-hw+.5+k*(hw*2-1)/7,2.52,zo+.44,.3,.1,.02,k%2?scaleC(AC,.5):[.9,.88,.8],.15,cvRx(.35));
     // inside: track lights, a runner from the door to the counter, the walls' racks or shelves, a board of prices by the door
     for(const s of[-1,1]){bx(s*1.6,h-.08,.4,.06,.06,hd*2-1.6,D);for(const z of[-1.2,.4,2])if(z<hd-.4){f(s*1.6,h-.17,z).cyl(.07,.1,.14,7,D);f(s*1.6,h-.25,z).cyl(.08,.08,.012,7,lit,1)}}
     bx(0,.012,hd-1.6,1.3,.016,2.6,scaleC(AC,.45));for(const s of[-1,1])bx(s*.6,.014,hd-1.6,.05,.016,2.6,lit,.4);
@@ -575,6 +583,24 @@ IW_ART.vdDress=(P,g,glow,K)=>{const S0=P.S,MT=S0.metal,DK=S0.dark,AC=S0.acc,lit=
       // by the door, inside: prices
       bx(s*1.7,1.75,hd-.04,.9,.7,.05,D);bx(s*1.7,1.75,hd-.07,.8,.6,.012,[.06,.12,.16],.4);for(let k=0;k<4;k++)bx(s*1.7-.05+((k*29)%4)*.03,1.95-k*.13,hd-.08,.5+((k*13)%3)*.08,.04,.012,k===0?AC:[.8,.85,.8],.8)}
     glow.push([F.cx,F.y+2.2,F.cz,S0.lightC||[1,.95,.85],.35*gk,5])}
+  // the side passages (where a wall's outside was taken, a short way leads out to the room): a shop's is lit and marked, its
+  // wares on boards down both walls and arrows on the deck; the back room's is a dim service way, pipes, a caged lamp, stains
+  for(const id of['gunshop','kitshop','backroom']){const C=P.rooms[id+'_c'],T=P.rooms[id];if(!C||!T)continue;const cx=(C.x0+C.x1)/2,cz=(C.z0+C.z1)/2,ax=Math.abs((T.x0+T.x1)/2-cx)>Math.abs((T.z0+T.z1)/2-cz),dir=ax?Math.sign((T.x0+T.x1)/2-cx):Math.sign((T.z0+T.z1)/2-cz),
+      L=ax?C.x1-C.x0:C.z1-C.z0,Wd=ax?C.z1-C.z0:C.x1-C.x0,y=C.y||0,h=C.h||3,back=id==='backroom',kit=id==='kitshop';
+    // u along the passage towards the room, v across
+    const bx=(u,yy,v,lu,hh,lv,c,em)=>{B0.call(g.set(ax?cx+u*dir:cx+v,y+yy,ax?cz+v:cz+u*dir),ax?lu:lv,hh,ax?lv:lu,c,em)},wp=(u,v)=>[ax?cx+u*dir:cx+v,ax?cz+v:cz+u*dir];
+    for(const s of[-1,1]){bx(0,.5,s*(Wd/2-.02),L,1,.03,scaleC(S0.wall,back?.6:.85));bx(0,1.02,s*(Wd/2-.035),L,.05,.05,back?D:S0.trim);bx(0,h-.12,s*(Wd/2-.14),L,.07,.07,back?[.42,.24,.15]:MT)}
+    if(back){bx(0,h-.2,.5,L,.1,.1,scaleC(MT,.5));bx(0,h-.14,-.5,L,.05,.05,MT);bx(0,h-.3,0,.2,.14,.2,D);bx(0,h-.4,0,.12,.08,.12,[1,.6,.3],1);for(const s of[-1,1])bx(0,h-.4,s*.09,.16,.12,.012,D);
+      const q=wp(0,0);glow.push([q[0],y+1.4,q[1],[1,1,1],-(LT?.55:.38),L/2+2.2]);glow.push([q[0],y+h-.5,q[1],[1,.6,.3],.4,2.6]);
+      for(let k=0;k<Math.max(1,Math.round(L/2.5));k++){const u=-L/2+L*(k+.5)/Math.max(1,Math.round(L/2.5)),s=k%2?1:-1;bx(u,.9+(k%3)*.3,s*(Wd/2-.03),.7+(k%2)*.4,.8,.02,scaleC(S0.wall,.5));bx(u+.2,.012,s*.5,.8,.016,.5,scaleC(S0.floor,.6))}
+      bx(-L/2+.5,.012,0,.5,.016,Wd-.5,[.3,.16,.14])}
+    else{bx(0,.012,0,L,.016,1.1,scaleC(AC,.45));for(const s of[-1,1]){bx(0,.014,s*.52,L,.016,.05,lit,.5);bx(0,h-.05,s*.7,L-.4,.04,.1,lit,.9)}
+      const n=Math.max(1,Math.round(L/1.5));for(let k=0;k<n;k++){const u=-L/2+L*(k+.5)/n;for(const o of[-.14,.14])bx(u+.12-Math.abs(o),.018,o,.3,.016,.1,[.9,.88,.8],.4)}
+      const m=Math.max(1,Math.round(L/2.6));for(let k=0;k<m;k++){const u=-L/2+L*(k+.5)/m;for(const s of[-1,1]){const v=s*(Wd/2-.04);bx(u,1.75,v,1.5,1,.05,D);bx(u,1.75,v-s*.03,1.36,.86,.012,[.07,.13,.18],.4);
+          if(kit){bx(u-.35,1.8,v-s*.045,.26,.26,.02,[.32,.36,.42]);bx(u+.25,1.72,v-s*.045,.4,.5,.02,[.3,.33,.24]);bx(u+.25,2.0,v-s*.045,.2,.04,.02,[.3,.8,1],.7)}
+          else for(let j=0;j<2;j++){const yy=1.55+j*.38,col=(j+k)%2?MT:scaleC(AC,.7);bx(u,yy,v-s*.045,.62,.09,.03,col);bx(u+.42,yy+.012,v-s*.045,.4,.035,.03,D);bx(u-.38,yy-.03,v-s*.045,.26,.11,.03,D)}
+          bx(u,2.3,v-s*.04,1.36,.03,.03,lit,.9)}}
+      const q=wp(0,0);glow.push([q[0],y+2,q[1],lit,.25*gk,L/2+1.5])}}
   g.T=null};
 {const o=iwBuild;iwBuild=function(P){try{if(IW_ART.on&&!IW_ART.vdOff&&P.rooms&&(P.rooms.gunshop||P.rooms.kitshop||P.rooms.backroom)&&!P._vdX){IW_ART.vdProps(P);const e0=P.extra;P.extra=function(g,gl,glow,fires,K){if(e0)e0.apply(this,arguments);try{IW_ART.vdDress(P,g,glow,K)}catch(e){lrErr(e)}}}}catch(e){lrErr(e)}return o.apply(this,arguments)}}
 // smoke off the ashtray (drawn with the room's lit pass)
@@ -583,3 +609,56 @@ for(const ST of[DR_SITE,CW_SITE]){const o=ST.def.post;ST.def.post=function(H,rel
 // the triangle budget in the biggest places (a Station with its shops and back room): fewer bevels on thin and on large boxes there
 IW_ART.big={minDim:.3,maxDim:2.2,varkesh:{minDim:.55,maxDim:1.4}};   // Varkesh's is the heaviest set, so it gives up more
 {const o=iwBuild;iwBuild=function(P){const big=IW_ART.on&&P&&P.rooms&&(P.rooms.gunshop||P.rooms.kitshop||P.rooms.backroom)&&Object.keys(P.rooms).length>=12;if(!big)return o.apply(this,arguments);const a=IW_ART.minDim,b=IW_ART.maxDim;const q=IW_ART.big[P.S&&P.S.key]||IW_ART.big;IW_ART.minDim=q.minDim;IW_ART.maxDim=q.maxDim;try{return o.apply(this,arguments)}finally{IW_ART.minDim=a;IW_ART.maxDim=b}}}
+
+// ---- (graphics, 7 Dec 2026) the emplacement on a co-op guest's screen: the guest mirrors it as a robot (the replicated state
+// has no flag for it), so, for the draw only, a mirrored robot standing where the layout puts an emplacement is drawn as one:
+// facing as the layout has it, shots counted from the beams that start at it. Nothing of the mirror itself is changed.
+IW_ART.empGuest=(H,t)=>{const B=H.bd,P=H.Pl,L=[];if(!B||!P||!P.foes)return L;for(const q of P.foes){if(!q.emp)continue;const f=B.foes.find(f=>f&&f.k==='robot'&&!f.emp&&Math.hypot(f.x-q.x,f.z-q.z)<.6);if(!f)continue;
+    if(f._ey0===undefined){let D=null;try{D=P.doors.find(d=>d.gate===q.face)||bdDoorIn(P,q.room)}catch(e){}f._ey0=D?Math.atan2(D.x-q.x,D.z-q.z):f.yaw;f._en=0}
+    for(const x of B.fx)if(!x._eg&&!x.src&&!x.me&&x.a&&Math.hypot(x.a[0]-f.x,x.a[2]-f.z)<1.3&&t-x.t<.5){x._eg=1;f._en++}L.push(f)}return L};
+for(const ST of[BD_SHIP])for(const HK of['live','post']){const o=ST.def[HK];if(!o)continue;ST.def[HK]=function(H,rel,t){let L=[];try{if(IW_ART.on)L=IW_ART.empGuest(H,t)}catch(e){}const sv=L.map(f=>[f.yaw0,f.shotN,f.ei]);for(const f of L){f.emp=1;f.yaw0=f._ey0;f.shotN=f._en;f.ei=f.ei|0}
+  try{return o.apply(this,arguments)}finally{L.forEach((f,i)=>{delete f.emp;f.yaw0=sv[i][0];f.shotN=sv[i][1];f.ei=sv[i][2]})}}}
+
+// ============================================================ the people of step 5 (graphics, 7 Dec 2026)
+// The rumour talkers, the roaming dealers, the assignment givers and a courier's receiver each read as what they are: a suit,
+// a few marks of the trade on it (IW_ART.kit: built into the figure's own parts, in the owner's livery) and a way of standing
+// (new poses in iwPose). IW_ART.folk says which, from what the plan already says of the person; nothing of the plan changes.
+// Givers by their id: of: the duty officer, sw: the liaison officer, ct:/fx: a fixer, gv: the governor's aide, st: a stranger.
+IW_ART.folk=(H,n)=>{if(n.talk){const T=((H.Pl&&H.Pl.npc)||[]).filter(q=>q.talk),b=T.indexOf(n)&1;return{role:'pilot',vi:b?1:3,kit:b?'spacerA':'spacerB',act:b?'talk':'listen'}}
+  if(n.giver){const k=String(n.giver).split(':')[0];return k==='of'?{role:'officer',kit:'duty',act:'attn'}:k==='sw'?{role:'officer',kit:'liaison',act:'brief'}:k==='gv'?{role:'civ',vi:0,kit:'aide',act:'papers'}:k==='st'?{role:'pilot',vi:1,kit:'stranger',act:'thumbs'}:{role:'civ',vi:2,kit:k==='fx'?'fixerM':'fixer',act:'folded'}}
+  if(n.dealer&&n.room!=='backroom')return{role:'civ',vi:1,kit:'dealer',act:'shifty'};
+  try{if(!n.role||n.role==='pilot'){const st=(H.Pl&&H.Pl.st)||[];if(st.some(s=>s.wkRcv&&s.a&&Math.abs(s.a[0]-n.x)<.05&&Math.abs(s.a[1]-n.z)<.05))return{role:'civ',vi:3,kit:'recv',act:'waiting'}}}catch(e){}
+  return null};
+IW_ART.kit=(k,L,B,SP)=>{const K=L.kit,A=L.A,C=L.C,D=L.D,DK=scaleC(A,.45),CL=[.78,.74,.64],fx=K==='fixer'||K==='fixerM';
+  if(K==='duty'){if(k==='torso'){for(const s of[-1,1])B(s*.2,.55,0,.12,.03,.2,C,.25);B(-.1,.42,.134,.1,.03,.01,[.9,.85,.6],.3);B(-.1,.38,.134,.1,.02,.01,[.7,.2,.2],.2)}
+    if(k==='pelvis'){B(0,.1,0,.4,.06,.27,D);B(0,.1,.135,.07,.07,.02,[.85,.75,.4],.2);B(.2,-.02,.02,.07,.2,.12,D)}if(k==='uarmL')B(.065,-.12,0,.012,.1,.1,C,.3)}
+  else if(K==='liaison'){if(k==='head'){SP(.11,.2,0,.035,.05,.05,D);B(.1,.14,.08,.012,.012,.14,D);B(.07,.1,.15,.03,.03,.03,C,.8)}
+    if(k==='torso'){B(.14,.44,.12,.03,.2,.03,C,.4);B(.19,.4,.1,.03,.16,.03,C,.4);B(-.1,.4,.134,.09,.06,.01,[.85,.88,.9],.25)}
+    if(k==='uarmL'){B(.085,-.2,.02,.03,.34,.26,[.2,.22,.26]);B(.103,-.2,.02,.01,.24,.18,[.3,.8,1],.55)}}
+  else if(fx){if(k==='pelvis'){B(0,-.2,-.01,.42,.42,.27,DK)}if(k==='torso'){B(0,.3,-.005,.46,.52,.27,DK);B(0,.3,.13,.1,.5,.012,scaleC(A,.9));B(0,.56,0,.34,.1,.26,scaleC(DK,1.3));if(K==='fixerM')B(-.13,.4,.137,.06,.06,.01,C,.9);else B(-.13,.4,.137,.05,.03,.01,[.85,.75,.4],.3)}
+    if(k==='head'){B(0,.3,-.01,.3,.025,.32,DK);B(0,.34,-.01,.2,.08,.21,DK);B(0,.31,-.01,.21,.02,.22,K==='fixerM'?C:[.5,.42,.25],K==='fixerM'?.3:0)}
+    if(k==='uarmL'||k==='uarmR')B(0,-.15,0,.135,.3,.145,DK)}
+  else if(K==='aide'){if(k==='torso'){B(0,.28,.128,.3,.4,.012,[.86,.84,.8]);B(0,.34,.137,.045,.3,.01,C,.25);B(0,.5,.132,.14,.04,.02,[.92,.9,.86])}
+    if(k==='head'){for(const s of[-1,1])B(s*.045,.215,.118,.055,.04,.01,[.1,.12,.16]);B(0,.215,.12,.04,.008,.008,[.7,.6,.3])}
+    if(k==='uarmR'){B(-.085,-.22,.02,.035,.3,.24,[.42,.3,.2]);B(-.105,-.22,.02,.01,.06,.08,[.8,.7,.4],.2)}if(k==='pelvis')B(0,.1,.125,.06,.05,.02,[.8,.7,.4])}
+  else if(K==='stranger'){if(k==='torso'){B(0,.5,.02,.36,.1,.3,CL);B(.08,.36,.14,.12,.22,.03,CL);B(0,.3,-.16,.44,.5,.04,scaleC(CL,.7));B(0,.6,-.2,.4,.12,.14,[.36,.31,.22])}
+    if(k==='pelvis'){B(0,-.16,-.14,.42,.36,.03,scaleC(CL,.7));B(-.2,-.02,.02,.07,.2,.12,D);B(0,.1,0,.4,.05,.27,[.36,.26,.16])}if(k==='head')B(0,.3,.0,.22,.03,.2,scaleC(CL,.8))}
+  else if(K==='dealer'){if(k==='head'){SP(0,.21,-.035,.15,.17,.15,DK);B(0,.34,.06,.24,.03,.14,DK)}
+    if(k==='torso'){B(0,.3,-.005,.46,.52,.27,DK);B(0,.3,.132,.5,.04,.012,[.3,.22,.14],0);B(.05,.34,.14,.42,.035,.02,[.36,.26,.16]);B(0,.55,0,.4,.1,.3,scaleC(DK,1.2));for(let i=0;i<3;i++)B(-.12+i*.07,.2,.137,.04,.07,.012,[[.3,.8,1],[.8,.7,.3],[.7,.3,.3]][i],.5)}
+    if(k==='pelvis'){B(0,-.22,-.01,.42,.46,.27,DK);B(-.23,-.06,.02,.1,.26,.22,[.36,.26,.16]);B(-.285,-.02,.02,.012,.08,.1,[.8,.7,.4],.2)}if(k==='uarmL'||k==='uarmR')B(0,-.15,0,.135,.3,.145,DK)}
+  else if(K==='recv'){if(k==='torso'){B(0,.3,.132,.5,.04,.012,[.36,.26,.16]);B(0,.52,.02,.34,.09,.28,C,.1);B(.1,.4,.14,.1,.2,.025,scaleC(C,.8),.1)}
+    if(k==='pelvis'){B(.24,-.04,.02,.1,.24,.24,[.36,.26,.16]);B(.295,0,.02,.012,.1,.12,[.86,.84,.8])}if(k==='head'){B(0,.32,-.01,.22,.06,.24,scaleC(L.B,1.2));B(0,.3,.13,.2,.02,.08,scaleC(L.B,1.2))}}
+  else if(K==='spacerA'||K==='spacerB'){const a=K==='spacerA';if(k==='head'){if(a){B(0,.3,.02,.2,.05,.03,D);for(const s of[-1,1])SP(s*.05,.31,.1,.04,.035,.02,[.3,.8,1],.3)}else{B(0,.32,-.03,.22,.06,.22,scaleC(L.B,1.3));B(0,.3,-.15,.18,.02,.08,scaleC(L.B,1.3))}}
+    if(k==='torso'){B(-.12,.42,.134,.09,.09,.01,a?[.8,.3,.2]:[.3,.5,.7],.15);B(.13,.2,.134,.08,.05,.01,[.86,.84,.8]);if(!a)B(0,.52,.02,.34,.08,.28,[.5,.4,.3])}
+    if(k==='pelvis'){B(a?.2:-.2,0,.03,.08,.16,.12,D);if(a)B(-.19,.0,.09,.09,.09,.09,[.8,.8,.76])}}};
+{const o=iwPose;iwPose=function(act,t,ph){if(act!=='attn'&&act!=='brief'&&act!=='folded'&&act!=='papers'&&act!=='thumbs'&&act!=='shifty'&&act!=='waiting'&&act!=='listen')return o.apply(this,arguments);
+  const P=o.call(this,'still',t,ph),S=Math.sin,u=t+ph;P.dy=S(u*1.1)*.012;P.hy=.35*S(u*.31)+.2*S(u*.83+1);P.hp=.05*S(u*.5);
+  if(act==='attn'){P.lean=-.03;P.sL=P.sR=-.42;P.eL=P.eR=.75;P.aL=P.aR=-.08;P.hy*=.6;P.sway=.012*S(u*.3);P.hL=P.hR=0;P.kL=P.kR=.03}
+  else if(act==='brief'){const g=Math.max(0,S(u*.7));P.sL=.1;P.eL=.5;P.aL=.16;P.sR=.3+.3*g;P.eR=.9+.6*g;P.aR=.1+.2*g;P.hy=.25*S(u*.4);P.hp=.06*S(u*1.9);P.sway=.03*S(u*.45)}
+  else if(act==='folded'){   /* hands in the coat's pockets, weight on one leg, watching the room */P.lean=-.06;P.sL=-.08;P.sR=-.05;P.eL=.62;P.eR=.58;P.aL=.05;P.aR=.06;P.hL=.14;P.kL=.3;P.sway=.06;P.hy=.35*S(u*.27)+.1;P.hp=.06;P.tw=.06}
+  else if(act==='papers'){P.lean=.05;P.sL=.5+.03*S(u*1.7);P.sR=.48;P.eL=1.25;P.eR=1.2+.1*S(u*2.9);P.aL=P.aR=-.14;P.hp=.2+.06*S(u*.6);P.hy*=.4}
+  else if(act==='thumbs'){P.lean=-.04;P.sL=P.sR=.12;P.aL=P.aR=.3;P.eL=P.eR=1.25;P.hR=.1;P.kR=.22;P.sway=-.05;P.hy=.3*S(u*.23)-.1}
+  else if(act==='shifty'){const g=S(u*.9)>.6?1:0;P.lean=.08;P.sL=.2;P.sR=.25;P.eL=.95;P.eR=1;P.aL=P.aR=-.06;P.hy=.75*S(u*.6)*(.5+.5*S(u*.17));P.hp=.12;P.sway=.05*S(u*.5);P.hL=.06*S(u*.5);P.dy-=.02;P.tw=.1*S(u*.6)}
+  else if(act==='waiting'){const c=(u*.09)%1,k=c<.06?c/.06:c<.2?1:c<.26?1-(c-.2)/.06:0;P.sway=.07*S(u*.35);P.hL=.07*S(u*.35);P.sL=.1+.7*k;P.eL=.5+1.2*k;P.aL=.1-.2*k;P.sR=.15;P.eR=.9;P.aR=.12;P.hy=(1-k)*.7*S(u*.45);P.hp=.25*k}
+  else if(act==='listen'){   /* a hand to the chin, the other arm across under it, a nod now and then */P.lean=-.02;P.sR=.5;P.eR=2.5;P.aR=-.3;P.sL=.42;P.eL=1.5;P.aL=-.3;P.hp=.14+.08*Math.max(0,S(u*1.3));P.hy=.12*S(u*.4)-.12;P.sway=.04*S(u*.4);P.hR=.08;P.kR=.16}
+  return P}}

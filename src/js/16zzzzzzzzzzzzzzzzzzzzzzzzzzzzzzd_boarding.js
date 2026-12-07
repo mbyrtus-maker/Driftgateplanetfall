@@ -1117,7 +1117,9 @@ try{const el=$('bmusOn');if(el){el.checked=AU.on.bmus!==false;el.addEventListene
 // standing come with the design's rules later). Nothing can be fired there yet. Aboard a ship being boarded you start drawn.
 function bdPubPost(H,rel,t){const B=H.pubB;if(!B||H.bd)return;const dt=clamp(t-(B.t||t),0,.1);B.t=t;B.holA+=clamp((B.hol?1:0)-B.holA,-dt*3.2,dt*3.2);const sv=H.bd;H.bd=B;try{bdView(H,rel,t)}finally{H.bd=sv}
   if(!B.hol&&!H.pubHome&&t-(H.pubWarn||0)>9){H.pubWarn=t;flash('Security is watching you: holster your weapon ('+'Y'+').',true)}}
-function bdPubDraw(H){if(!H||H.bd||(H.site&&H.site.def.combat))return false;const home=!H.site&&H===LR;if(!H.pubB){H.pubB=bdNew(H);H.pubB.drone=null;H.pubB.hol=true;H.pubB.holA=1;H.pubB.t=W.t;H.pubHome=home;if(H.site){const d=H.site.def;if(!d.post)d.post=bdPubPost}}
+function bdPubDraw(H){if(!H||H.bd||(H.site&&H.site.def.combat))return false;const home=!H.site&&H===LR;if(!H.pubB){H.pubB=bdNew(H);H.pubB.drone=null;H.pubB.hol=true;H.pubB.holA=1;H.pubB.t=W.t;H.pubHome=home;if(H.site){const d=H.site.def;
+    // (7 Dec 2026) another post hook may already be there (the vendors' art pass sets one on stations and colonies): chain onto it, never skip
+    if(!d.pubPost){const o=d.post;d.post=function(){try{bdPubPost.apply(this,arguments)}catch(e){lrErr(e)}if(o)return o.apply(this,arguments)};d.pubPost=1}}}
   const B=H.pubB;B.hol=!B.hol;bdSnd(B.hol?'swapOut':'swapIn',.6);if(!B.hol){H.pubWarn=W.t;flash(H.pubHome?'Weapon drawn (your own Lair: nobody minds). Y holsters it.':'Weapon drawn. Security: weapons stay holstered here. Put it away (Y).',!H.pubHome)}else flash('Weapon holstered.');return true}
 
 // ============================================================ STEP 2, stage 2: the loadout locker (6 Dec 2026)

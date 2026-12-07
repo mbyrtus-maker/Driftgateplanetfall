@@ -57,7 +57,7 @@ function ruLoot(sz,r){const D=RU.sz[sz],L=Object.assign({},RU_SAL[sz]||{}),ids=O
   if(sz==='V'){L['bpv_'+pickI()]=1;for(let i=0;i<2;i++){const a=pickI();L['v_'+a]=(L['v_'+a]||0)+1}return L}
   if(r()<D.bp)L['bp_'+pickI()]=1;if(r()<D.rel)L['v_'+pickI()]=1;if(D.log)L.alog=1;return L}
 function ruMake(o){const s=Object.assign({id:S.ruN=(S.ruN||1)+1,found:{},dig:0,core:'ok',spent:0},o);ruL().push(s);return s}
-function ruSeed(){if(S.ruV)return;S.ruV=1;const r=prRng(prHash('ruins'+(S.seed||S.gid||'')+Object.keys(S.stations).length));const solid=Object.keys(PLANETS).filter(pfSolid),gas=Object.keys(PLANETS).filter(pfGas);
+function ruSeed(){if(S.ruV)return;S.ruV=1;const r=prRng(prHash('ruins'+(S.seed||S.gid||galSeed())+Object.keys(S.stations).length));const solid=Object.keys(PLANETS).filter(pfSolid),gas=Object.keys(PLANETS).filter(pfGas);
   const spot=(sid)=>{for(let k=0;k<40;k++){const a=r()*TAU,d=2500+r()*7500,x=Math.round(Math.cos(a)*d),z=Math.round(Math.sin(a)*d);const c=coOf(sid),q=c?coPos(c):null;if(q&&hyp(q.x-x,q.z-z)<2500)continue;if(prSites(sid).some(s=>s.x!=null&&hyp(s.x-x,s.z-z)<500))continue;return{x,z}}return{x:4000,z:-4000}};
   for(const sid of solid){const n=2;for(let i=0;i<n;i++)ruMake(Object.assign({sid,sz:'S',loot:ruLoot('S',r)},spot(sid)));if(r()<.55)ruMake(Object.assign({sid,sz:'L',loot:ruLoot('L',r)},spot(sid)))}
   for(const sid of gas){const n=1+((r()*2)|0);for(let i=0;i<n;i++){const sz=r()<.45?'L':'S',band=1+((r()*2)|0),a=r()*TAU,d=1500+r()*7000;ruMake({sid,sz,band,x:Math.round(Math.cos(a)*d),z:Math.round(Math.sin(a)*d),depth:PR.bands[band][0]+30+r()*(PR.bands[band][1]-PR.bands[band][0]-60),loot:ruLoot(sz,r)})}}

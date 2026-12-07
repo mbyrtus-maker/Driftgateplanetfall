@@ -5059,3 +5059,52 @@ The user approved a four-stage build on the Lair's walk (uncommitted for review;
 - **Pilot → Loadout**: a dock tab with the locker's loadout (owned items only) and what you own; not while on foot in a fight.
 - **Corvette troop bay**: walk through the hatch into the bay (Fable's compartment) and board from inside it (E).
 - **Carrier flight control**: its window band onto the hangar deck is open glass (seen through; it stops walking and beams).
+
+### Walk around step 5: rumours, assignments, ruins and wrecks (7 Dec 2026, built by Opus overnight; to be agreed and tuned by the user)
+Files: `src/js/16…g_rumours.js`, `16…h_assign.js`, `16…i_wrecks.js`. Tests: `tools/tests/rumours.py`, `tools/tests/walkruins.py`
+(`ruins.py` was already the laser-dig test). Every number is untuned (`WK`, `WKA`, `WKW`).
+- **The galaxy seed** (`S.gseed`, made once per new galaxy, saved, sent to guests with the galaxy): the ruins' placement (`ruSeed`
+  now hashes it; before, every galaxy with the same station count had the same ruins), which ruins are traps (`wkFate`: trap 30%,
+  else "real" when it holds a relic, blueprint or log, else "picked over"; the Vault never a trap), the roaming dealers (names,
+  rounds), the black market's stock (only black-market vendors: the houses' stalls keep their own rules, coordinator 7 Dec), the
+  cartographers' stock and which codes and routes are fake, the layouts and traps inside each site.
+- **Rumours** (reading taken: a rumour never invents a place). Every lead is a real ruin or wreck, a dealer, or a freighter on the
+  lanes; a false one misjudges it (calls a picked-over or trapped site untouched) or is stale (where a dealer or freighter was).
+  So a false lead still ends at a site with loot. Sources and how reliable they seem: two spacers you overhear in a tavern or
+  cantina (free, "drunk talk" 35% or "hearsay" 55%, once an hour per place), the barkeep (60 cr to the place's owner, "fair"
+  75%, once a shift), the back-room dealer's "Heard anything?" and the roaming dealers (250 cr, "good" 90%), contacts (150 cr,
+  free from tier 2; "good", "solid" at tier 3), a cartographer's chart ("solid"), a data core in a wreck ("good"). A true ruin lead
+  from a dealer, contact, chart or core marks the site for you (as a Scout's find does).
+- **The journal of leads** (J on foot, the dock's Overview): each lead with where you heard it, from whom, how reliable it seems,
+  the system and how far, its age; Mark or Drop. The galaxy map's sector panel names marked leads (`wkMarks()` is the hook for a
+  map marker). Assignments are listed above the leads.
+- **Roaming black-market dealers** (three per galaxy): each keeps a table in the cantina of a lawless place (freeports, Unbound
+  havens) for 25 minutes, then moves on round three of them. Talk to them: their wares (a fourth, black-market vendor) and their
+  rumours.
+- **Assignments** (accept or decline only, face to face; 3 at a time): the givers are people standing in the rooms. Contacts (one
+  per patron: each power, the Compact, the Unbound; a name and home cantina from the seed; tier 1 to 3 with work done: more pay,
+  wider reach, rival crews), a power's duty officer and its liaison officer (the liaison briefs only its sworn pilots), a maker's
+  fixer at its home station, a colony governor's aide, and a stranger who is a real independent pilot in the system. Kinds:
+  salvage (go into a real ruin or wreck on foot and bring out its flight recorder or survey record; some with a rival crew),
+  capture (at war: board and take any capital ship or base of the enemy; the boarding's own win completes it), courier (a sealed
+  packet carried in person to a named receiver who waits in another station's tavern or concourse, within 60 minutes). Payment
+  always from the giver's real purse (power, Compact, Unbound, maker `corp_*`, colony owner, the stranger's `ind_<id>`), capped
+  at offer by 12% of it (a stranger half); paid on reporting back in person (courier: on delivery), whatever the purse then
+  holds. Officials and liaisons add standing (`standWork`). The Halcyon Charter dividend applies to Halcyon pay as everywhere.
+- **Ruins and wrecks on foot**: every found ruin (Small, Large, gas-giant wrecks, capital wrecks fallen on a world, ancient wrecks)
+  and every capital wreck drifting after a real battle (anyone's, your own losses too). Come close and slow (on a world: low beside
+  it) and press the mining key; you go in alone with your drone, your ship held and unhurt outside. Layout by size: 3 compartments
+  for a small site (about 2 minutes), 6 for a large one, 7 for an ancient wreck; lights out; locked doors (hack, torch, charge,
+  or a bought code), old security robots and a console; scavengers on half the space wrecks; a trapped ruin has mines and
+  tripwires (alarm, sealed doors, robots wake) and more robots, which a scout drone marks; a rival crew comes in behind you after
+  45 s when there is one, hostile on sight, making for the last chamber. Caches hold the site's own contents (the ruin's loot,
+  the wreck's salvage points), the valuable ones in the last chamber, which always holds something. You carry 12 t and your drone
+  6 t a storage slot (blueprints and logs weigh nothing); the rest stays for next time. Out the way you came, your finds go by a
+  Compact freighter (raidable, fee to the Compact) to your Lair's stash, else your Depot's or Station's store, else your home vault;
+  with no route, into your hold as far as it fits. Go down and your drone drags you out; what you carried drops back into the
+  site. A site emptied on foot is spent; a wreck stripped to nothing breaks up; a wreck holds together while you are inside.
+- **The cartographer** (a colony's public rooms, a freeport's concourse): locations (a lead, the site marked), access codes (open
+  every lock of that site once) and safe routes (disarm its traps once), priced by size; a fifth of codes and routes are fake.
+- Not built yet / flagged: co-op joining a ruin or wreck walk (bags are per pilot already; the walk itself is single-pilot);
+  rivals taking loot (they only fight); stolen blueprints for sale (the makers' blueprint system is a separate design); the story
+  objectives for these features in the Pilot XP doc's storyline; mystery cases (step 7); the ancient-vault hunt chain (step 8).

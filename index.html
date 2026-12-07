@@ -21956,7 +21956,7 @@ function ruLoot(sz,r){const D=RU.sz[sz],L=Object.assign({},RU_SAL[sz]||{}),ids=O
   if(sz==='V'){L['bpv_'+pickI()]=1;for(let i=0;i<2;i++){const a=pickI();L['v_'+a]=(L['v_'+a]||0)+1}return L}
   if(r()<D.bp)L['bp_'+pickI()]=1;if(r()<D.rel)L['v_'+pickI()]=1;if(D.log)L.alog=1;return L}
 function ruMake(o){const s=Object.assign({id:S.ruN=(S.ruN||1)+1,found:{},dig:0,core:'ok',spent:0},o);ruL().push(s);return s}
-function ruSeed(){if(S.ruV)return;S.ruV=1;const r=prRng(prHash('ruins'+(S.seed||S.gid||'')+Object.keys(S.stations).length));const solid=Object.keys(PLANETS).filter(pfSolid),gas=Object.keys(PLANETS).filter(pfGas);
+function ruSeed(){if(S.ruV)return;S.ruV=1;const r=prRng(prHash('ruins'+(S.seed||S.gid||galSeed())+Object.keys(S.stations).length));const solid=Object.keys(PLANETS).filter(pfSolid),gas=Object.keys(PLANETS).filter(pfGas);
   const spot=(sid)=>{for(let k=0;k<40;k++){const a=r()*TAU,d=2500+r()*7500,x=Math.round(Math.cos(a)*d),z=Math.round(Math.sin(a)*d);const c=coOf(sid),q=c?coPos(c):null;if(q&&hyp(q.x-x,q.z-z)<2500)continue;if(prSites(sid).some(s=>s.x!=null&&hyp(s.x-x,s.z-z)<500))continue;return{x,z}}return{x:4000,z:-4000}};
   for(const sid of solid){const n=2;for(let i=0;i<n;i++)ruMake(Object.assign({sid,sz:'S',loot:ruLoot('S',r)},spot(sid)));if(r()<.55)ruMake(Object.assign({sid,sz:'L',loot:ruLoot('L',r)},spot(sid)))}
   for(const sid of gas){const n=1+((r()*2)|0);for(let i=0;i<n;i++){const sz=r()<.45?'L':'S',band=1+((r()*2)|0),a=r()*TAU,d=1500+r()*7000;ruMake({sid,sz,band,x:Math.round(Math.cos(a)*d),z:Math.round(Math.sin(a)*d),depth:PR.bands[band][0]+30+r()*(PR.bands[band][1]-PR.bands[band][0]-60),loot:ruLoot(sz,r)})}}
@@ -28074,8 +28074,8 @@ addEventListener('keydown',ev=>{const H=LR;if(!H||!running)return;if(htTyping(ev
   if(ev.ctrlKey||ev.metaKey||ev.altKey){ev.stopImmediatePropagation();return}
   if(H.panel==='co'){if(c==='Escape'){try{$('company').hidden=true;$('map').hidden=true;$('help').hidden=true}catch(e){}lrPanel(H.viaMenu?'menu':null);ev.stopImmediatePropagation();ev.preventDefault()}return}
   ev.stopImmediatePropagation();ev.preventDefault();if(ev.repeat)return;
-  if(H.panel){const d=/^(Digit|Numpad)([1-9])$/.exec(c);if(c==='Escape'||c==='KeyE')lrPanel(H.panel==='news'?'menu':null);else if(d)lrPanelKey(+d[2]);return}
-  H.keys[c]=true;if(H.site&&H.site.def&&H.site.def.onKey){try{H.site.def.onKey(H,c)}catch(e){lrErr(e)}return}if(c==='KeyE'||c==='Enter')lrUse();else if(c==='KeyQ')lrMenu();else if(c==='KeyY'&&typeof bdPubDraw==='function'){try{bdPubDraw(H)}catch(e){lrErr(e)}}else if(c==='Escape'&&H.mode!=='walk')lrStand()},true);
+  if(H.panel){const d=/^(Digit|Numpad)([1-9])$/.exec(c);if(c==='KeyJ'&&H.panel==='journal'){lrPanel(null);return}if(c==='Escape'||c==='KeyE')lrPanel(H.panel==='news'?'menu':null);else if(d)lrPanelKey(+d[2]);return}
+  H.keys[c]=true;if(H.site&&H.site.def&&H.site.def.onKey){try{H.site.def.onKey(H,c)}catch(e){lrErr(e)}return}if(c==='KeyE'||c==='Enter')lrUse();else if(c==='KeyQ')lrMenu();else if(c==='KeyJ'&&typeof wkJournalKey==='function'){try{wkJournalKey(H)}catch(e){lrErr(e)}}else if(c==='KeyY'&&typeof bdPubDraw==='function'){try{bdPubDraw(H)}catch(e){lrErr(e)}}else if(c==='Escape'&&H.mode!=='walk')lrStand()},true);
 addEventListener('keyup',ev=>{const H=LR;if(!H)return;H.keys[ev.code]=false;if(H.panel!=='co'&&H.panel!=='dock')ev.stopImmediatePropagation()},true);
 addEventListener('blur',()=>{if(LR)LR.keys={}});
 addEventListener('mousemove',ev=>{const H=LR;if(!H)return;if(H.panel)return;const lock=!!document.pointerLockElement,k=.0024*(lock?1:1.4);H.mx=lock?-1:ev.clientX;H.my=lock?-1:ev.clientY;
@@ -28433,8 +28433,8 @@ function iwBuild(P){const g=new GB(),gl=new GB(),S0=P.S,rn=cvBrRng(9000+(P.seed|
       // cove of light at its head; panes of light with running lines on the walls of the larger rooms
       const N=sd==='n'?[0,0,-1]:sd==='s'?[0,0,1]:sd==='w'?[-1,0,0]:[1,0,0];
       {const G0=R.gaps[sd].filter(q=>q[2]<=y0+.3).sort((p,r)=>p[0]-r[0]).concat([[a1,a1]]),fc=S0.rivets?scaleC(S0.lightC,.9):S0.scrap?null:ACC,cc=S0.hang||S0.arches?null:S0.lightC;let c=a0;
-        if(fc)for(const q of G0){if(q[0]-c>.5)wb((c+q[0])/2,.05,y0+.07,q[0]-c-.2,.05,.06,fc,S0.rivets?.7:.85);c=q[1]}
-        if(cc&&!R.gaps[sd].some(q=>q[3]>=y1-.3))wb((a0+a1)/2,.07,y1-.09,L-.3,.06,.1,cc,1)}
+        if(fc&&!R.dimw)for(const q of G0){if(q[0]-c>.5)wb((c+q[0])/2,.05,y0+.07,q[0]-c-.2,.05,.06,fc,S0.rivets?.7:.85);c=q[1]}
+        if(cc&&!R.dimw&&!R.gaps[sd].some(q=>q[3]>=y1-.3))wb((a0+a1)/2,.07,y1-.09,L-.3,.06,.1,cc,1)}
       if(S0.holo&&L>9&&R.h>3.2&&!R.nopane)along(big?10:7,(a,i)=>{if(i%2)return;const p=at(R,sd,a,.12),yy=y0+2.05,w=1.7,hh=1,C=S0.arches?S0.lightC:mixC(ACC,[.5,.85,1],.45);gl.T=null;
         const Q=hz?[[p[0]-w/2,yy-hh/2,p[1]],[p[0]+w/2,yy-hh/2,p[1]],[p[0]+w/2,yy+hh/2,p[1]],[p[0]-w/2,yy+hh/2,p[1]]]:[[p[0],yy-hh/2,p[1]-w/2],[p[0],yy-hh/2,p[1]+w/2],[p[0],yy+hh/2,p[1]+w/2],[p[0],yy+hh/2,p[1]-w/2]];gl.quad(Q[0],Q[1],Q[2],Q[3],scaleC(C,3),1,[p[0]-N[0]*50,yy,p[1]-N[2]*50]);
         wb(a,.12,yy+hh/2,w,.03,.03,C,1);wb(a,.12,yy-hh/2,w,.03,.03,C,1);for(let k=0;k<4;k++)wb(a-.25+rn()*.3,.13,yy+.3-k*.2,.5+rn()*.7,.035,.02,C,.9);wb(a,.03,yy,w+.16,hh+.16,.04,DK);glow.push([p[0]-N[0]*.8,yy,p[1]-N[2]*.8,C,.16,2.6])},1);
@@ -28442,10 +28442,10 @@ function iwBuild(P){const g=new GB(),gl=new GB(),S0=P.S,rn=cvBrRng(9000+(P.seed|
       if(S0.pipes&&L>5){for(const[yy,r]of[[R.h-.5,.09],[R.h-.75,.06]]){let c=a0;const G=R.gaps[sd].filter(q=>q[3]>y0+yy-.2).sort((p,q)=>p[0]-q[0]);for(const q of G.concat([[a1,a1]])){if(q[0]-c>.3)wb((c+q[0])/2,r+.03,y0+yy,q[0]-c,r*2,r*2,yy>R.h-.6?v(MT):scaleC(ACC,.5));c=q[1]}}
         along(7,(a)=>{if(iwClear(R,sd,a+1.2,.4)&&a+1.2<a1-.3)wb(a+1.2,.16,y0+R.h-.5,.3,.34,.3,scaleC(ACC,.7))})}
       if(S0.rivets){for(const yy of[S0.dado,2.5])if(yy<R.h-.4)along(1.6,(a)=>wb(a,.03,y0+yy,.1,.1,.06,DK));along(4.5,(a)=>{if(iwClear(R,sd,a+2.2,.3)&&a+2.2<a1-.2)wb(a+2.2,.02,y0+R.h/2,.06,R.h,.04,DK)})}
-      if(S0.arches)along(Math.max(4,R.h*.9),(a)=>{wb(a-1.6,.12,y0+R.h*.42,.16,R.h*.84,.16,S0.trim);wb(a+1.6,.12,y0+R.h*.42,.16,R.h*.84,.16,S0.trim);wb(a,.12,y0+R.h*.84,3.36,.16,.16,S0.trim);wb(a,.1,y0+R.h*.84+.3,1.8,.12,.14,S0.trim);wb(a,.06,y0+R.h*.5,.12,R.h*.5,.04,S0.lightC,.7);glow.push([...((p)=>[p[0],y0+R.h*.5,p[1]])(at(R,sd,a,.5)),S0.lightC,.22,3.2])},1.9);
-      if(S0.curves){let c=a0;for(const q of R.gaps[sd].slice().sort((p,r)=>p[0]-r[0]).concat([[a1,a1,0,0]])){if(q[0]-c>.3){wb((c+q[0])/2,.03,y0+S0.dado+.03,q[0]-c,.05,.04,ACC,.75);wb((c+q[0])/2,.2,y1-.2,q[0]-c,.4,.4,S0.wall)}c=q[1]}}
+      if(S0.arches)along(Math.max(4,R.h*.9),(a)=>{wb(a-1.6,.12,y0+R.h*.42,.16,R.h*.84,.16,S0.trim);wb(a+1.6,.12,y0+R.h*.42,.16,R.h*.84,.16,S0.trim);wb(a,.12,y0+R.h*.84,3.36,.16,.16,S0.trim);wb(a,.1,y0+R.h*.84+.3,1.8,.12,.14,S0.trim);if(!R.dimw)wb(a,.06,y0+R.h*.5,.12,R.h*.5,.04,S0.lightC,.7);if(!R.dimw)glow.push([...((p)=>[p[0],y0+R.h*.5,p[1]])(at(R,sd,a,.5)),S0.lightC,.22,3.2])},1.9);
+      if(S0.curves&&!R.dimw){let c=a0;for(const q of R.gaps[sd].slice().sort((p,r)=>p[0]-r[0]).concat([[a1,a1,0,0]])){if(q[0]-c>.3){wb((c+q[0])/2,.03,y0+S0.dado+.03,q[0]-c,.05,.04,ACC,.75);wb((c+q[0])/2,.2,y1-.2,q[0]-c,.4,.4,S0.wall)}c=q[1]}}
       if(S0.panels&&!S0.curves){along(3,(a)=>{if(iwClear(R,sd,a+1.5,.3)&&a+1.5<a1-.2)wb(a+1.5,.02,y0+R.h/2+S0.dado/2,.04,R.h-S0.dado,.03,S0.trim)});let c=a0;for(const q of R.gaps[sd].slice().sort((p,r)=>p[0]-r[0]).concat([[a1,a1,0,0]])){if(q[0]-c>.3)wb((c+q[0])/2,.03,y0+S0.dado+.02,q[0]-c,.06,.04,ACC,.3);c=q[1]}}
-      if(S0.neon&&L>4)along(5.5,(a,i)=>{const c=[[1,.25,.6],[.3,.9,1],[1,.8,.2],[.5,1,.4]][(i+sid)%4],yy=y0+2.3+rn()*Math.max(.2,R.h-3.2),ln=1+rn()*1.6;wb(a,.06,yy,ln,.1,.06,c,1);if(rn()<.5)wb(a,.06,yy+.3,ln*.6,.08,.06,c,1);glow.push([...((p)=>[p[0],yy,p[1]])(at(R,sd,a,.6)),c,.3,3])},1.4);
+      if(S0.neon&&L>4&&!R.dimw)along(5.5,(a,i)=>{const c=[[1,.25,.6],[.3,.9,1],[1,.8,.2],[.5,1,.4]][(i+sid)%4],yy=y0+2.3+rn()*Math.max(.2,R.h-3.2),ln=1+rn()*1.6;wb(a,.06,yy,ln,.1,.06,c,1);if(rn()<.5)wb(a,.06,yy+.3,ln*.6,.08,.06,c,1);glow.push([...((p)=>[p[0],yy,p[1]])(at(R,sd,a,.6)),c,.3,3])},1.4);
       if(S0.patch)along(3.4,(a)=>{if(rn()<.75){const ww=1.2+rn()*1.6,hh=.8+rn()*1.6;wb(a,.03,y0+.6+hh/2+rn()*(R.h-hh-1),ww,hh,.06,v(mixC(S0.wall,S0.scrap?[.42,.26,.16]:ACC,rn()*.35),.2));if(S0.scrap&&rn()<.5)wb(a,.07,y0+1.5+rn(),ww*.9,.07,.05,DK)}},1.5);
       if(S0.notices&&L>6)along(8,(a)=>{wb(a,.03,y0+1.9,1.1,.8,.04,[.75,.7,.6]);wb(a,.05,y0+2.1,.9,.1,.02,[.6,.15,.1]);for(let i=0;i<3;i++)wb(a,.05,y0+1.9-i*.14,.8,.04,.02,BLK)},0.7);
       if(S0.banners&&(big||R.banner)&&R.h>3.6)along(big?8:5,(a)=>{const hh=Math.min(3.2,R.h-2);wb(a,.05,y1-.5-hh/2,1,hh,.04,scaleC(ACC,.85),.08);wb(a,.07,y1-.5-hh/2,.5,.5,.03,[.92,.9,.84],.15);wb(a,.06,y1-.45,1.2,.08,.08,S0.trim)},0.75);
@@ -28584,7 +28584,7 @@ function iwRoomTop(R,K){const{bx,g,gl,glow,S0,rn,v}=K,u=R.use,w=R.x1-R.x0,d=R.z1
         for(let a=.8;a<L;a+=1.1){const c=[[.75,.2,.15],[.2,.4,.7],[.8,.65,.2]][Math.floor(rn()*3)],dl=.2+rn()*.5;if(lx)bx(R.x0+.6+a,y1-.72-dl/2,tz+.1,.03,dl,.03,c);else bx(tz+.1,y1-.72-dl/2,R.z0+.6+a,.03,dl,.03,c)}}}}
   if(!soft&&R.h>=4)for(let i=0;i<Math.min(8,Math.round(w*d/40));i++){const x=R.x0+1.5+rn()*(w-3),z=R.z0+1.5+rn()*(d-3),dl=.3+rn()*(R.h>5?1.2:.5);bx(x,y1-dl/2,z,.03,dl,.03,BK);if(i%2===0)bx(x,y1-dl-.06,z,.1,.1,.1,strip,1)}
   // upright lines of light on the walls
-  for(const sd of'nsew'){if(R.no[sd])continue;const hz=sd==='n'||sd==='s',a0=hz?R.x0:R.z0,a1=hz?R.x1:R.z1,L=a1-a0,n=Math.max(1,Math.round(L/(soft?6:4.2)));for(let i=0;i<n;i++){const a=a0+L*(i+.5)/n+1.05;if(a>a1-.4||!iwClear(R,sd,a,.5))continue;const y0=R.y+S0.dado+.25,hh=R.h-S0.dado-.9;if(hh<1)continue;
+  for(const sd of'nsew'){if(R.no[sd]||R.dimw)continue;const hz=sd==='n'||sd==='s',a0=hz?R.x0:R.z0,a1=hz?R.x1:R.z1,L=a1-a0,n=Math.max(1,Math.round(L/(soft?6:4.2)));for(let i=0;i<n;i++){const a=a0+L*(i+.5)/n+1.05;if(a>a1-.4||!iwClear(R,sd,a,.5))continue;const y0=R.y+S0.dado+.25,hh=R.h-S0.dado-.9;if(hh<1)continue;
       const f=sd==='n'?R.z0+.05:sd==='s'?R.z1-.05:sd==='w'?R.x0+.05:R.x1-.05;if(hz)bx(a,y0+hh/2,f,.07,hh,.05,strip,.9);else bx(f,y0+hh/2,a,.05,hh,.07,strip,.9)}}
   // a railed gallery along each long wall of the tallest halls
   if((u==='conc'||u==='exch')&&R.h>=7&&w*d>420){const my=R.y+4.5,lx=w>=d;for(const s of[0,1]){const sd=lx?(s?'s':'n'):(s?'e':'w');if(R.gaps[sd].some(q=>q[3]>my-.4))continue;const f=lx?(s?R.z1-.9:R.z0+.9):(s?R.x1-.9:R.x0+.9),e=lx?(s?R.z1-1.75:R.z0+1.75):(s?R.x1-1.75:R.x0+1.75),a0=(lx?R.x0:R.z0)+1.5,a1=(lx?R.x1:R.z1)-1.5,m=(a0+a1)/2,L=a1-a0;
@@ -28729,12 +28729,13 @@ function iwPart(g,k,L,o){const q=o?o.q:q0(),T={x:0,y:0,z:0},limb=k==='farm'||k==
   else if(k==='farm'){SP(0,.0,-.012,heavy?.078:.066,.07,heavy?.085:.072,r==='civ'||r==='bar'?A2:D);B(0,-.13,0,.1*fat,.26,.11*fat,r==='bar'||(r==='civ'&&L.vi%3===0)?L.S:A2);B(0,-.25,0,.115*fat,.04,.125*fat,r==='civ'||r==='bar'?A2:Bc);const gl=r==='civ'||r==='bar'||r==='officer'?L.S:D;SP(0,-.32,.005,heavy?.075:.06,.065,heavy?.08:.065,gl)}
   else if(k==='thigh'){B(0,-.21,0,.15*fat,.42,.17*fat,r==='civ'||r==='bar'?scaleC(Bc,1.3):A2);if(heavy||r==='pilot')B(0,-.4,.07,.12,.1,.05,r==='crew'?[.95,.72,.1]:Bc);if(L.style==='unbound'){B(.02,-.18,.09,.1,.12,.02,L.mis[(L.vi+3)%5]);B(0,-.3,0,.16,.03,.18,[.75,.72,.62])}}
   else if(k==='shin'){SP(0,.0,.03,.085*fat,.085,.095*fat,r==='civ'||r==='bar'?scaleC(Bc,1.05):D);if(heavy||r==='pilot')B(0,-.02,.085,.11,.13,.03,r==='crew'?[.95,.72,.1]:Bc);B(0,-.2,0,.13*fat,.4,.15*fat,r==='civ'||r==='bar'?scaleC(Bc,1.3):A);B(0,-.34,0,.15*fat,.14,.17*fat,D);SP(0,-.43,.045,.085*fat,.06,.15*fat,D);if(heavy)B(0,-.47,.04,.17,.03,.3,[.2,.2,.22]);if(L.style==='unbound'){B(0,-.1,.08,.12,.14,.03,[.5,.52,.55]);B(0,-.26,0,.14,.03,.16,[.75,.72,.62])}}
+  if(L.kit&&typeof IW_ART==='object'&&IW_ART.kit)IW_ART.kit(k,L,B,SP);   // (graphics) what marks a rumour talker, a dealer, a giver by role, a receiver
   function f2(B2,C2){B2(.1,.42,.132,.08,.03,.01,C2,.6);B2(.1,.37,.132,.08,.03,.01,[.9,.85,.6],.3)}}
 // smooth shading: corners that meet at less than about 55 degrees share a normal, so prisms and balls read as round
 function iwSmooth(g){const d=g.d,M=new Map(),n=d.length/10;for(let i=0;i<n;i++){const o=i*10,k=Math.round(d[o]*500)+','+Math.round(d[o+1]*500)+','+Math.round(d[o+2]*500);let a=M.get(k);if(!a)M.set(k,a=[]);a.push(o)}
   const out=new Float32Array(n*3);for(const a of M.values())for(const o of a){let x=0,y=0,z=0;for(const p of a)if(d[o+3]*d[p+3]+d[o+4]*d[p+4]+d[o+5]*d[p+5]>.57){x+=d[p+3];y+=d[p+4];z+=d[p+5]}const l=Math.hypot(x,y,z)||1,i=o/10*3;out[i]=x/l;out[i+1]=y/l;out[i+2]=z/l}
   for(let i=0;i<n;i++){d[i*10+3]=out[i*3];d[i*10+4]=out[i*3+1];d[i*10+5]=out[i*3+2]}}
-function iwSuit(L){const key='iwp3|'+L.style+'|'+L.role+'|'+L.vi+'|'+L.C.map(v=>Math.round(v*15)).join('');if(MESH[key])return MESH[key];const M={};for(const k of['pelvis','torso','head','uarmL','uarmR','farm','thigh','shin']){const g=new GB();iwPart(g,k,L,null);g.T=null;iwSmooth(g);M[k]=g.upload()}
+function iwSuit(L){const key='iwp3|'+L.style+'|'+L.role+'|'+L.vi+'|'+(L.kit||'')+'|'+L.C.map(v=>Math.round(v*15)).join('');if(MESH[key])return MESH[key];const M={};for(const k of['pelvis','torso','head','uarmL','uarmR','farm','thigh','shin']){const g=new GB();iwPart(g,k,L,null);g.T=null;iwSmooth(g);M[k]=g.upload()}
   // the merged figures for the far crowd: standing and seated
   for(const pose of['std','sit']){const g=new GB(),J=iwJoints({x:0,y:0,z:0,yaw:0},iwPose(pose==='sit'?'sit':'still',0,0),1,q0());for(const j of J)iwPart(g,j.k,L,j);g.T=null;iwSmooth(g);M[pose]=g.upload()}
   return MESH[key]=M}
@@ -28855,12 +28856,12 @@ function iwJoints(o,P,sc,qy,bw){bw=(bw||1)*sc;const J=_iwJ.length?_iwJ:(()=>{for
 function iwBody(style,h){const a=((h>>4)%100)/100,b=((h>>12)%100)/100;if(style==='halcyon')return[.98+.05*a,.98+.04*b];if(style==='varkesh')return[1.22+.1*a,1.09+.05*b];if(style==='ostrova')return[.8+.06*a,1.08+.05*b];
   const k=h%5;return k===0?[1.2+.08*a,1.08+.04*b]:k===1?[.82+.06*a,1.06+.05*b]:k===2?[1.08+.1*a,.92+.04*b]:[.92+.12*a,.95+.1*b]}
 // who a person is: the suit, livery and activity of the role they have in the room they are in
-function iwCast(H,n,i){const Pl=H.Pl,S0=Pl.S,R=Pl.rooms[n.room]||{},u=R.use||n.room,h=prHash('cast'+Pl.seed+':'+i+':'+(n.name||'')),r1=(h%1000)/1000,r2=((h>>10)%1000)/1000;let role=n.role,act=n.act;
+function iwCast(H,n,i){const Pl=H.Pl,S0=Pl.S,R=Pl.rooms[n.room]||{},u=R.use||n.room,h=prHash('cast'+Pl.seed+':'+i+':'+(n.name||'')),r1=(h%1000)/1000,r2=((h>>10)%1000)/1000;let role=n.role,act=n.act;const lk=typeof IW_ART==='object'&&IW_ART.on&&IW_ART.folk?IW_ART.folk(H,n):null;if(lk){role=lk.role||role;act=lk.act||act}
   if(!role){if(n.name)role='pilot';else if(n.sc>1)role='officer';else if(u==='tavern')role=n.tint&&!n.sit&&!n.path?'bar':r1<.45?'pilot':r1<.8?'civ':'crew';else if(u==='shop'||u==='yard'||u==='store'||u==='hangar'||u==='crew')role='crew';else if(u==='defence'||(n.tint&&u==='square'))role='guard';
     else if(u==='market'||u==='markt'||u==='exch')role=r1<.8?'civ':'pilot';else role=r1<.5?'civ':r1<.72?'pilot':r1<.84?'crew':r1<.93?'guard':'officer'}
   if(!act){if(n.name)act='wave';else if(n.sit)act=r2<.5?'drink':'sit';else if(n.path)act=role==='crew'&&r2<.5?'carry':'walk';else if(role==='bar')act='bar';else if(u==='shop'||u==='exch'||u==='defence')act='work';else act=r2<.35?'talk':'idle'}
   let acc=S0.acc;if(n.name&&n.tint)acc=n.tint;const style=n.name?'company':S0.key==='lair'?'lair':S0.key;
-  const bd=iwBody(style,h);n.fig={L:iwLivery(style,role,h%4,acc),act,sc:(n.sc||1)*bd[1],bw:bd[0]/bd[1],tint:new Float32Array([.9+.2*r1,.9+.2*r2,.9+.2*((h>>20)%100)/100]),ph:(h%628)/100,sit:act==='sit'||act==='drink'||act==='sitwork'};return n.fig}
+  const bd=iwBody(style,h);n.fig={L:Object.assign(iwLivery(style,role,lk&&lk.vi!==undefined?lk.vi:h%4,acc),lk?{kit:lk.kit}:{}),act,sc:(n.sc||1)*bd[1],bw:bd[0]/bd[1],tint:new Float32Array([.9+.2*r1,.9+.2*r2,.9+.2*((h>>20)%100)/100]),ph:(h%628)/100,sit:act==='sit'||act==='drink'||act==='sitwork'};return n.fig}
 function iwPersonAt(n,t,o){if(!n.path){o.x=n.x;o.z=n.z;o.y=n.y||0;o.yaw=n.yaw||0;return o}const p=n.path;let L=0;const seg=[];for(let i=1;i<p.length;i++){const d=hyp(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);seg.push(d);L+=d}
   let u=((t*n.sp+n.ph*7)%(2*L)+2*L)%(2*L),back=false;if(u>L){u=2*L-u;back=true}let i=0;while(i<seg.length-1&&u>seg[i]){u-=seg[i];i++}const k=seg[i]?clamp(u/seg[i],0,1):0;
   o.x=p[i][0]+(p[i+1][0]-p[i][0])*k;o.z=p[i][1]+(p[i+1][1]-p[i][1])*k;o.y=n.y||0;{const yw=Math.atan2(p[i+1][0]-p[i][0],p[i+1][1]-p[i][1])+(back?Math.PI:0);if(n._yw===undefined||Math.abs(t-(n._yt||0))>.5)n._yw=yw;else n._yw+=Math.atan2(Math.sin(yw-n._yw),Math.cos(yw-n._yw))*Math.min(1,Math.abs(t-n._yt)*7);n._yt=t;o.yaw=n._yw}return o}
@@ -30636,7 +30637,9 @@ try{const el=$('bmusOn');if(el){el.checked=AU.on.bmus!==false;el.addEventListene
 // standing come with the design's rules later). Nothing can be fired there yet. Aboard a ship being boarded you start drawn.
 function bdPubPost(H,rel,t){const B=H.pubB;if(!B||H.bd)return;const dt=clamp(t-(B.t||t),0,.1);B.t=t;B.holA+=clamp((B.hol?1:0)-B.holA,-dt*3.2,dt*3.2);const sv=H.bd;H.bd=B;try{bdView(H,rel,t)}finally{H.bd=sv}
   if(!B.hol&&!H.pubHome&&t-(H.pubWarn||0)>9){H.pubWarn=t;flash('Security is watching you: holster your weapon ('+'Y'+').',true)}}
-function bdPubDraw(H){if(!H||H.bd||(H.site&&H.site.def.combat))return false;const home=!H.site&&H===LR;if(!H.pubB){H.pubB=bdNew(H);H.pubB.drone=null;H.pubB.hol=true;H.pubB.holA=1;H.pubB.t=W.t;H.pubHome=home;if(H.site){const d=H.site.def;if(!d.post)d.post=bdPubPost}}
+function bdPubDraw(H){if(!H||H.bd||(H.site&&H.site.def.combat))return false;const home=!H.site&&H===LR;if(!H.pubB){H.pubB=bdNew(H);H.pubB.drone=null;H.pubB.hol=true;H.pubB.holA=1;H.pubB.t=W.t;H.pubHome=home;if(H.site){const d=H.site.def;
+    // (7 Dec 2026) another post hook may already be there (the vendors' art pass sets one on stations and colonies): chain onto it, never skip
+    if(!d.pubPost){const o=d.post;d.post=function(){try{bdPubPost.apply(this,arguments)}catch(e){lrErr(e)}if(o)return o.apply(this,arguments)};d.pubPost=1}}}
   const B=H.pubB;B.hol=!B.hol;bdSnd(B.hol?'swapOut':'swapIn',.6);if(!B.hol){H.pubWarn=W.t;flash(H.pubHome?'Weapon drawn (your own Lair: nobody minds). Y holsters it.':'Weapon drawn. Security: weapons stay holstered here. Put it away (Y).',!H.pubHome)}else flash('Weapon holstered.');return true}
 
 // ============================================================ STEP 2, stage 2: the loadout locker (6 Dec 2026)
@@ -31163,7 +31166,7 @@ IW_ART.draw.machine=X=>{const{f,a,GL,S0,v}=X,MT=S0.metal,DK=S0.dark,ACC=S0.acc,B
 // Trusses: node plates where they cross and, in tall rooms, a lower chord on hangers.
 IW_ART.lit=S0=>{const k=S0.key;return k==='varkesh'?[1,.5,.2]:k==='ostrova'?[.7,.5,1]:k==='halcyon'?[.5,1,.95]:k==='unbound'?[1,.7,.35]:mixC(S0.acc,[.6,.9,1],.5)};
 IW_ART.walls=o=>{const{bx,S0,R,hz,f,N,a,b,y0}=o,nn=hz?N[2]:N[0],L=b-a-.24,m=(a+b)/2,hh=Math.min(R.h,5.2),ys=y0+(R.h<3.3?R.h-.4:2.86),P=(al,y,w,h,col,em,dp)=>{const p=f-nn*dp;if(hz)bx(al,y,p,w,h,.03,col,em);else bx(p,y,al,.03,h,w,col,em)};
-  P(m,y0+.08,L,.16,S0.dark,0,.02);P(m,ys,L,.17,scaleC(S0.dark,.9),0,.02);P(m,ys,L-.3,.03,IW_ART.lit(S0),.75,.035);
+  P(m,y0+.08,L,.16,S0.dark,0,.02);P(m,ys,L,.17,scaleC(S0.dark,.9),0,.02);if(!R.dimw)P(m,ys,L-.3,.03,IW_ART.lit(S0),.75,.035);
   const n=Math.floor((b-a)/7);for(let i=1;i<=n;i++)P(a+(b-a)*i/(n+1),y0+hh/2,.03,hh-.5,scaleC(S0.dark,1.1),0,.012)};
 IW_ART.door=o=>{const{bx,D,hz,t,col,h,S0}=o,lit=D.lock?[1,.35,.25]:[.35,1,.6],q=s=>hz?qAxis(0,0,1,s*Math.PI/4,q0()):qAxis(1,0,0,-s*Math.PI/4,q0());
   for(const s of[-1,1]){const al=D.c+s*(D.w/2-.11),y=D.top-.11;if(hz)bx(al,y,D.z,.36,.1,t+.02,col,0,q(s));else bx(D.x,y,al,t+.02,.1,.36,col,0,q(s));
@@ -31556,7 +31559,7 @@ IW_ART.empView=(H,B,t,at)=>{const E=EMPG,S0=H.Pl.S,M=IW_ART.empMesh,f=H.manEmp,q
 // armour on stands by the door, display cases, track lights. The back room: no lamps but one bare bulb, a cot, contraband
 // cases open on the deck, bottles, a board of notes, pipes overhead, smoke off an ashtray, a guard by the door. The standing
 // pieces are props with the interiors' own collision (IW_SOL below); the rest is on a wall, the deck or the deckhead.
-Object.assign(IW_SOL,{armourstand:[.32,.28],dispcase:[.75,.34],shelfunit:[.8,.28],cot:[.95,.42],contra:[.6,.42]});Object.assign(IW_SOLH,{armourstand:1.9,dispcase:1.05,shelfunit:2,cot:.5,contra:.8});
+Object.assign(IW_SOL,{cratepile:[.6,.6],dealtable:[.7,.3],armourstand:[.32,.28],dispcase:[.75,.34],shelfunit:[.8,.28],cot:[.95,.42],contra:[.6,.42]});Object.assign(IW_SOLH,{cratepile:1.5,dealtable:.75,armourstand:1.9,dispcase:1.05,shelfunit:2,cot:.5,contra:.8});
 // a rack gun in three plain boxes (the shops hang a lot of them)
 IW_ART.gunLo=(f,x,y,z,len,col)=>{const B0=GB.prototype.box0,D=[.09,.09,.11];B0.call(f(x,y,z),len*.5,.09,.05,col);B0.call(f(x+len*.4,y+.012,z),len*.4,.035,.035,D);B0.call(f(x-len*.36,y-.03,z),len*.26,.11,.045,D)};
 IW_ART.draw.armourstand=X=>{const B0=GB.prototype.box0,{f,S0,v,a}=X,MT=S0.metal,D=[.09,.09,.11],k=(a&&a.t)|0,A=[[.32,.36,.42],[.5,.46,.36],[.2,.22,.26]][k%3],T=mixC(A,S0.acc,.35);
@@ -31575,6 +31578,9 @@ IW_ART.draw.cot=X=>{const B0=GB.prototype.box0,{f,S0,v}=X,MT=scaleC(S0.metal,.6)
 IW_ART.draw.contra=X=>{const B0=GB.prototype.box0,{f,S0,v}=X,D=[.09,.09,.11],C=[.26,.28,.24];B0.call(f(-.25,.2,0),.66,.4,.76,C,0,.03);B0.call(f(-.25,.41,0),.6,.02,.7,[.05,.05,.06]);for(let k=0;k<3;k++)f(-.42+k*.17,.44,(k%2)*.1-.05).cyl(.05,.05,.3,6,[.3,.8,1],.5,false);
   B0.call(f(-.25,.62,-.38,cvRx(-.35)),.66,.04,.5,C,0,.01);B0.call(f(.34,.14,.1,cvRy(.2)),.44,.28,.5,[.33,.3,.22],0,.03);B0.call(f(.34,.29,.1,cvRy(.2)),.38,.02,.44,[.05,.05,.06]);for(let k=0;k<4;k++)B0.call(f(.24+(k%2)*.2,.32,(k>>1)*.2,cvRy(.2)),.14,.05,.14,[[.8,.7,.3],[.7,.3,.3]][k%2],.25);
   B0.call(f(.36,.44,.12,cvRy(.2)),.3,.02,.2,[.75,.72,.6],0,.005);B0.call(f(-.25,.2,.385),.2,.12,.012,[.7,.2,.15])};
+IW_ART.draw.cratepile=X=>{IW_ART.crate(X,0,0,0,1.1,.95,1.1,[.36,.3,.2],1);IW_ART.crate(X,.08,.95,-.06,.8,.55,.8,[.24,.3,.28],2)};
+IW_ART.draw.dealtable=X=>{const B0=GB.prototype.box0,{f,S0}=X,WD=[.3,.2,.14],D=[.09,.09,.11];B0.call(f(0,.7,0),1.4,.05,.6,WD);for(const sx of[-1,1])for(const sz of[-1,1])B0.call(f(sx*.62,.34,sz*.24),.06,.68,.06,D);B0.call(f(0,.2,0),1.2,.03,.4,scaleC(WD,.7));
+  B0.call(f(-.4,.75,.05),.34,.06,.24,[.2,.22,.26]);B0.call(f(-.4,.785,.05),.26,.012,.16,[.3,.8,1],.5);B0.call(f(.1,.74,-.05,cvRy(.3)),.3,.03,.2,[.75,.72,.6]);for(let k=0;k<3;k++)B0.call(f(.42+k*.09,.76,.1),.06,.07,.06,[[.8,.7,.3],[.7,.3,.3],[.3,.6,.4]][k],.2);f(.5,.8,-.14).cyl(.03,.035,.16,6,[.2,.4,.25])};
 // a room's own frame: its middle on the deck, +z towards its door (yaw: the way the counter or the dealer faces)
 IW_ART.vdFrame=(P,id)=>{const R=P.rooms[id];if(!R)return null;let yaw=null;if(id==='backroom'){const n=(P.npc||[]).find(n=>n.dealer);if(n)yaw=n.yaw}else{const p=(P.props||[]).find(p=>(p.k==='gearshop'||p.k==='droneshop')&&p.x>R.x0&&p.x<R.x1&&p.z>R.z0&&p.z<R.z1);if(p)yaw=p.yaw}
   if(yaw===null)return null;const s=Math.sin(yaw),c=Math.cos(yaw),cx=(R.x0+R.x1)/2,cz=(R.z0+R.z1)/2,ns=Math.abs(c)>.7,hw=(ns?R.x1-R.x0:R.z1-R.z0)/2,hd=(ns?R.z1-R.z0:R.x1-R.x0)/2;return{R,yaw,s,c,cx,cz,hw,hd,y:R.y||0,h:R.h||3.2,W:(lx,lz)=>[cx+lx*c+lz*s,cz-lx*s+lz*c]}};
@@ -31582,7 +31588,12 @@ IW_ART.vdFrame=(P,id)=>{const R=P.rooms[id];if(!R)return null;let yaw=null;if(id
 IW_ART.vdProps=P=>{if(P._vdX)return;P._vdX=1;const put=(F,k,lx,lz,dy,a)=>{const p=F.W(lx,lz);P.prop(k,p[0],p[1],F.y,F.yaw+dy,a||{})},HP=Math.PI/2;
   for(const id of['gunshop','kitshop']){const F=IW_ART.vdFrame(P,id);if(!F)continue;const kit=id==='kitshop';
     for(const s of[-1,1]){put(F,'armourstand',s*(F.hw-.55),F.hd-.6,-s*HP,{t:kit?(s>0?1:2):(s>0?0:2)});put(F,kit?'shelfunit':'dispcase',s*(F.hw-(kit?.4:.46)),F.hd-2.05,-s*HP,{kit})}}
-  const F=IW_ART.vdFrame(P,'backroom');if(F){F.R.nolamp=1;put(F,'cot',-(F.hw-.54),F.hd-1.55,HP);put(F,'contra',F.hw-.56,F.hd-1.5,-HP);
+  if(P.rooms.backroom_c){P.rooms.backroom_c.nolamp=1;P.rooms.backroom_c.dimw=1}const F=IW_ART.vdFrame(P,'backroom');if(F){F.R.nolamp=1;F.R.dimw=1;
+    // (coordinator, 7 Dec 2026) unmarked: no floating name over the dealer (the E prompt stays); and a clear sight of him from the
+    // door: the placeholder crates (which spread in front of him) give way to a pile in the back corner and a low table he stands behind
+    for(const st of P.st||[])if(st.dlg&&st.vendor){st.nolabel=1;st.ovHide=1}
+    {const R=F.R,cr=P.props.filter(q=>q.k==='crates'&&q.x>R.x0&&q.x<R.x1&&q.z>R.z0&&q.z<R.z1);P.props=P.props.filter(q=>!cr.includes(q));P.sol=P.sol.filter(q=>!cr.some(c=>Math.abs(q[0]-c.x)<.05&&Math.abs(q[1]-c.z)<.05));
+      put(F,'cratepile',F.hw-.72,-F.hd+.72,0);put(F,'dealtable',0,-F.hd+1.52,0)}put(F,'cot',-(F.hw-.54),F.hd-1.55,HP);put(F,'contra',F.hw-.56,F.hd-1.5,-HP);
     const g=F.W(F.hw-.75,F.hd-.5);P.person({x:g[0],z:g[1],y:F.y,yaw:F.yaw+Math.PI+.5,role:'guard',act:'idle',room:'backroom',scenery:1})}};
 // the fixed dressing (walls, deck, deckhead), built with the room
 IW_ART.vdDress=(P,g,glow,K)=>{const S0=P.S,MT=S0.metal,DK=S0.dark,AC=S0.acc,lit=IW_ART.lit(S0),B0=GB.prototype.box0,D=[.07,.075,.09],LT=(S0.wall[0]+S0.wall[1]+S0.wall[2])/3>.55,gk=LT?.4:1;
@@ -31598,11 +31609,11 @@ IW_ART.vdDress=(P,g,glow,K)=>{const S0=P.S,MT=S0.metal,DK=S0.dark,AC=S0.acc,lit=
       for(let k=0;k<7;k++)bx(-.72+k*.24,h-.3-(k%3)*.05,hd-.06,.14,.5+(k%3)*.1,.012,k%2?[.3,.2,.16]:[.36,.24,.18]);bx(-hw+.03,1.1,-.8,.02,.9,.7,scaleC(S0.wall,.75));bx(hw-.03,.6,.2,.02,.5,1.1,scaleC(S0.wall,.78));
       const a=F.W(hw-.56,hd-1.5);P._vdSmoke=[a[0],F.y+.52,a[1]];const q=F.W(hw-.9,hd-1.55);g.set(q[0],F.y+.47,q[1]).cyl(.07,.05,.03,7,D);g.set(q[0]+.02,F.y+.49,q[1]).cyl(.012,.012,.07,5,[1,.5,.2],.9);P._vdSmoke=[q[0],F.y+.52,q[1]];continue}
     // a shop: the window and awning on the concourse side, either side of the door
-    const zo=hd+.4+.03;for(const s of[-1,1]){const x=s*(hw*.6),wp=F.W(x,zo+.7);if((P.props||[]).some(q=>Math.abs((q.y||0)-F.y)<2&&Math.hypot(q.x-wp[0],q.z-wp[1])<1.7)||(P.st||[]).some(q=>Math.hypot(q.x-wp[0],q.z-wp[1])<1.5))continue;bx(x,1.62,zo,1.9,1.5,.06,DK);bx(x,1.62,zo+.035,1.74,1.34,.012,[.1,.16,.2],.35);bx(x,.84,zo+.05,1.96,.08,.16,MT);
+    const zo=hd+.4+.03,pas=!!P.rooms[id+'_c'];for(const s of pas?[]:[-1,1]){const x=s*(hw*.6),wp=F.W(x,zo+.7);if((P.props||[]).some(q=>Math.abs((q.y||0)-F.y)<2&&Math.hypot(q.x-wp[0],q.z-wp[1])<1.7)||(P.st||[]).some(q=>Math.hypot(q.x-wp[0],q.z-wp[1])<1.5))continue;bx(x,1.62,zo,1.9,1.5,.06,DK);bx(x,1.62,zo+.035,1.74,1.34,.012,[.1,.16,.2],.35);bx(x,.84,zo+.05,1.96,.08,.16,MT);
       if(kit){f(x-.45,1.42,zo+.05).sphere(.14,4,7,[.32,.36,.42]);bx(x-.45,1.18,zo+.05,.2,.2,.03,scaleC(MT,.6));bx(x+.2,1.3,zo+.05,.4,.5,.03,[.3,.33,.24]);bx(x+.2,1.6,zo+.05,.3,.1,.03,[.36,.31,.22]);f(x+.62,1.9,zo+.06,cvRy(.5)).cyl(.14,.14,.05,6,[.25,.27,.3]);bx(x+.62,1.9,zo+.09,.06,.06,.012,[.3,.8,1],.9)}
       else for(let k=0;k<3;k++){const yy=1.2+k*.36,X=(a,b,c)=>f(x+a,b,zo+.05);IW_ART.gunLo(X,(k%2?.12:-.12),yy,0,1.05-.15*k,k%2?scaleC(AC,.7):MT);for(const o of[-.4,.4])bx(x+o,yy-.07,zo+.05,.03,.03,.06,MT)}
       bx(x,2.34,zo+.01,1.74,.03,.03,lit,.9);glow.push([F.W(x,zo+.6)[0],F.y+1.7,F.W(x,zo+.6)[1],lit,.3*gk,2.6])}
-    bx(0,2.62,zo+.22,hw*2-.2,.08,.5,scaleC(AC,.75),0,cvRx(.35));for(let k=0;k<8;k++)bx(-hw+.5+k*(hw*2-1)/7,2.52,zo+.44,.3,.1,.02,k%2?scaleC(AC,.5):[.9,.88,.8],.15,cvRx(.35));
+    if(!pas)bx(0,2.62,zo+.22,hw*2-.2,.08,.5,scaleC(AC,.75),0,cvRx(.35));for(let k=0;k<(pas?0:8);k++)bx(-hw+.5+k*(hw*2-1)/7,2.52,zo+.44,.3,.1,.02,k%2?scaleC(AC,.5):[.9,.88,.8],.15,cvRx(.35));
     // inside: track lights, a runner from the door to the counter, the walls' racks or shelves, a board of prices by the door
     for(const s of[-1,1]){bx(s*1.6,h-.08,.4,.06,.06,hd*2-1.6,D);for(const z of[-1.2,.4,2])if(z<hd-.4){f(s*1.6,h-.17,z).cyl(.07,.1,.14,7,D);f(s*1.6,h-.25,z).cyl(.08,.08,.012,7,lit,1)}}
     bx(0,.012,hd-1.6,1.3,.016,2.6,scaleC(AC,.45));for(const s of[-1,1])bx(s*.6,.014,hd-1.6,.05,.016,2.6,lit,.4);
@@ -31612,6 +31623,24 @@ IW_ART.vdDress=(P,g,glow,K)=>{const S0=P.S,MT=S0.metal,DK=S0.dark,AC=S0.acc,lit=
       // by the door, inside: prices
       bx(s*1.7,1.75,hd-.04,.9,.7,.05,D);bx(s*1.7,1.75,hd-.07,.8,.6,.012,[.06,.12,.16],.4);for(let k=0;k<4;k++)bx(s*1.7-.05+((k*29)%4)*.03,1.95-k*.13,hd-.08,.5+((k*13)%3)*.08,.04,.012,k===0?AC:[.8,.85,.8],.8)}
     glow.push([F.cx,F.y+2.2,F.cz,S0.lightC||[1,.95,.85],.35*gk,5])}
+  // the side passages (where a wall's outside was taken, a short way leads out to the room): a shop's is lit and marked, its
+  // wares on boards down both walls and arrows on the deck; the back room's is a dim service way, pipes, a caged lamp, stains
+  for(const id of['gunshop','kitshop','backroom']){const C=P.rooms[id+'_c'],T=P.rooms[id];if(!C||!T)continue;const cx=(C.x0+C.x1)/2,cz=(C.z0+C.z1)/2,ax=Math.abs((T.x0+T.x1)/2-cx)>Math.abs((T.z0+T.z1)/2-cz),dir=ax?Math.sign((T.x0+T.x1)/2-cx):Math.sign((T.z0+T.z1)/2-cz),
+      L=ax?C.x1-C.x0:C.z1-C.z0,Wd=ax?C.z1-C.z0:C.x1-C.x0,y=C.y||0,h=C.h||3,back=id==='backroom',kit=id==='kitshop';
+    // u along the passage towards the room, v across
+    const bx=(u,yy,v,lu,hh,lv,c,em)=>{B0.call(g.set(ax?cx+u*dir:cx+v,y+yy,ax?cz+v:cz+u*dir),ax?lu:lv,hh,ax?lv:lu,c,em)},wp=(u,v)=>[ax?cx+u*dir:cx+v,ax?cz+v:cz+u*dir];
+    for(const s of[-1,1]){bx(0,.5,s*(Wd/2-.02),L,1,.03,scaleC(S0.wall,back?.6:.85));bx(0,1.02,s*(Wd/2-.035),L,.05,.05,back?D:S0.trim);bx(0,h-.12,s*(Wd/2-.14),L,.07,.07,back?[.42,.24,.15]:MT)}
+    if(back){bx(0,h-.2,.5,L,.1,.1,scaleC(MT,.5));bx(0,h-.14,-.5,L,.05,.05,MT);bx(0,h-.3,0,.2,.14,.2,D);bx(0,h-.4,0,.12,.08,.12,[1,.6,.3],1);for(const s of[-1,1])bx(0,h-.4,s*.09,.16,.12,.012,D);
+      const q=wp(0,0);glow.push([q[0],y+1.4,q[1],[1,1,1],-(LT?.55:.38),L/2+2.2]);glow.push([q[0],y+h-.5,q[1],[1,.6,.3],.4,2.6]);
+      for(let k=0;k<Math.max(1,Math.round(L/2.5));k++){const u=-L/2+L*(k+.5)/Math.max(1,Math.round(L/2.5)),s=k%2?1:-1;bx(u,.9+(k%3)*.3,s*(Wd/2-.03),.7+(k%2)*.4,.8,.02,scaleC(S0.wall,.5));bx(u+.2,.012,s*.5,.8,.016,.5,scaleC(S0.floor,.6))}
+      bx(-L/2+.5,.012,0,.5,.016,Wd-.5,[.3,.16,.14])}
+    else{bx(0,.012,0,L,.016,1.1,scaleC(AC,.45));for(const s of[-1,1]){bx(0,.014,s*.52,L,.016,.05,lit,.5);bx(0,h-.05,s*.7,L-.4,.04,.1,lit,.9)}
+      const n=Math.max(1,Math.round(L/1.5));for(let k=0;k<n;k++){const u=-L/2+L*(k+.5)/n;for(const o of[-.14,.14])bx(u+.12-Math.abs(o),.018,o,.3,.016,.1,[.9,.88,.8],.4)}
+      const m=Math.max(1,Math.round(L/2.6));for(let k=0;k<m;k++){const u=-L/2+L*(k+.5)/m;for(const s of[-1,1]){const v=s*(Wd/2-.04);bx(u,1.75,v,1.5,1,.05,D);bx(u,1.75,v-s*.03,1.36,.86,.012,[.07,.13,.18],.4);
+          if(kit){bx(u-.35,1.8,v-s*.045,.26,.26,.02,[.32,.36,.42]);bx(u+.25,1.72,v-s*.045,.4,.5,.02,[.3,.33,.24]);bx(u+.25,2.0,v-s*.045,.2,.04,.02,[.3,.8,1],.7)}
+          else for(let j=0;j<2;j++){const yy=1.55+j*.38,col=(j+k)%2?MT:scaleC(AC,.7);bx(u,yy,v-s*.045,.62,.09,.03,col);bx(u+.42,yy+.012,v-s*.045,.4,.035,.03,D);bx(u-.38,yy-.03,v-s*.045,.26,.11,.03,D)}
+          bx(u,2.3,v-s*.04,1.36,.03,.03,lit,.9)}}
+      const q=wp(0,0);glow.push([q[0],y+2,q[1],lit,.25*gk,L/2+1.5])}}
   g.T=null};
 {const o=iwBuild;iwBuild=function(P){try{if(IW_ART.on&&!IW_ART.vdOff&&P.rooms&&(P.rooms.gunshop||P.rooms.kitshop||P.rooms.backroom)&&!P._vdX){IW_ART.vdProps(P);const e0=P.extra;P.extra=function(g,gl,glow,fires,K){if(e0)e0.apply(this,arguments);try{IW_ART.vdDress(P,g,glow,K)}catch(e){lrErr(e)}}}}catch(e){lrErr(e)}return o.apply(this,arguments)}}
 // smoke off the ashtray (drawn with the room's lit pass)
@@ -31620,6 +31649,59 @@ for(const ST of[DR_SITE,CW_SITE]){const o=ST.def.post;ST.def.post=function(H,rel
 // the triangle budget in the biggest places (a Station with its shops and back room): fewer bevels on thin and on large boxes there
 IW_ART.big={minDim:.3,maxDim:2.2,varkesh:{minDim:.55,maxDim:1.4}};   // Varkesh's is the heaviest set, so it gives up more
 {const o=iwBuild;iwBuild=function(P){const big=IW_ART.on&&P&&P.rooms&&(P.rooms.gunshop||P.rooms.kitshop||P.rooms.backroom)&&Object.keys(P.rooms).length>=12;if(!big)return o.apply(this,arguments);const a=IW_ART.minDim,b=IW_ART.maxDim;const q=IW_ART.big[P.S&&P.S.key]||IW_ART.big;IW_ART.minDim=q.minDim;IW_ART.maxDim=q.maxDim;try{return o.apply(this,arguments)}finally{IW_ART.minDim=a;IW_ART.maxDim=b}}}
+
+// ---- (graphics, 7 Dec 2026) the emplacement on a co-op guest's screen: the guest mirrors it as a robot (the replicated state
+// has no flag for it), so, for the draw only, a mirrored robot standing where the layout puts an emplacement is drawn as one:
+// facing as the layout has it, shots counted from the beams that start at it. Nothing of the mirror itself is changed.
+IW_ART.empGuest=(H,t)=>{const B=H.bd,P=H.Pl,L=[];if(!B||!P||!P.foes)return L;for(const q of P.foes){if(!q.emp)continue;const f=B.foes.find(f=>f&&f.k==='robot'&&!f.emp&&Math.hypot(f.x-q.x,f.z-q.z)<.6);if(!f)continue;
+    if(f._ey0===undefined){let D=null;try{D=P.doors.find(d=>d.gate===q.face)||bdDoorIn(P,q.room)}catch(e){}f._ey0=D?Math.atan2(D.x-q.x,D.z-q.z):f.yaw;f._en=0}
+    for(const x of B.fx)if(!x._eg&&!x.src&&!x.me&&x.a&&Math.hypot(x.a[0]-f.x,x.a[2]-f.z)<1.3&&t-x.t<.5){x._eg=1;f._en++}L.push(f)}return L};
+for(const ST of[BD_SHIP])for(const HK of['live','post']){const o=ST.def[HK];if(!o)continue;ST.def[HK]=function(H,rel,t){let L=[];try{if(IW_ART.on)L=IW_ART.empGuest(H,t)}catch(e){}const sv=L.map(f=>[f.yaw0,f.shotN,f.ei]);for(const f of L){f.emp=1;f.yaw0=f._ey0;f.shotN=f._en;f.ei=f.ei|0}
+  try{return o.apply(this,arguments)}finally{L.forEach((f,i)=>{delete f.emp;f.yaw0=sv[i][0];f.shotN=sv[i][1];f.ei=sv[i][2]})}}}
+
+// ============================================================ the people of step 5 (graphics, 7 Dec 2026)
+// The rumour talkers, the roaming dealers, the assignment givers and a courier's receiver each read as what they are: a suit,
+// a few marks of the trade on it (IW_ART.kit: built into the figure's own parts, in the owner's livery) and a way of standing
+// (new poses in iwPose). IW_ART.folk says which, from what the plan already says of the person; nothing of the plan changes.
+// Givers by their id: of: the duty officer, sw: the liaison officer, ct:/fx: a fixer, gv: the governor's aide, st: a stranger.
+IW_ART.folk=(H,n)=>{if(n.talk){const T=((H.Pl&&H.Pl.npc)||[]).filter(q=>q.talk),b=T.indexOf(n)&1;return{role:'pilot',vi:b?1:3,kit:b?'spacerA':'spacerB',act:b?'talk':'listen'}}
+  if(n.giver){const k=String(n.giver).split(':')[0];return k==='of'?{role:'officer',kit:'duty',act:'attn'}:k==='sw'?{role:'officer',kit:'liaison',act:'brief'}:k==='gv'?{role:'civ',vi:0,kit:'aide',act:'papers'}:k==='st'?{role:'pilot',vi:1,kit:'stranger',act:'thumbs'}:{role:'civ',vi:2,kit:k==='fx'?'fixerM':'fixer',act:'folded'}}
+  if(n.dealer&&n.room!=='backroom')return{role:'civ',vi:1,kit:'dealer',act:'shifty'};
+  try{if(!n.role||n.role==='pilot'){const st=(H.Pl&&H.Pl.st)||[];if(st.some(s=>s.wkRcv&&s.a&&Math.abs(s.a[0]-n.x)<.05&&Math.abs(s.a[1]-n.z)<.05))return{role:'civ',vi:3,kit:'recv',act:'waiting'}}}catch(e){}
+  return null};
+IW_ART.kit=(k,L,B,SP)=>{const K=L.kit,A=L.A,C=L.C,D=L.D,DK=scaleC(A,.45),CL=[.78,.74,.64],fx=K==='fixer'||K==='fixerM';
+  if(K==='duty'){if(k==='torso'){for(const s of[-1,1])B(s*.2,.55,0,.12,.03,.2,C,.25);B(-.1,.42,.134,.1,.03,.01,[.9,.85,.6],.3);B(-.1,.38,.134,.1,.02,.01,[.7,.2,.2],.2)}
+    if(k==='pelvis'){B(0,.1,0,.4,.06,.27,D);B(0,.1,.135,.07,.07,.02,[.85,.75,.4],.2);B(.2,-.02,.02,.07,.2,.12,D)}if(k==='uarmL')B(.065,-.12,0,.012,.1,.1,C,.3)}
+  else if(K==='liaison'){if(k==='head'){SP(.11,.2,0,.035,.05,.05,D);B(.1,.14,.08,.012,.012,.14,D);B(.07,.1,.15,.03,.03,.03,C,.8)}
+    if(k==='torso'){B(.14,.44,.12,.03,.2,.03,C,.4);B(.19,.4,.1,.03,.16,.03,C,.4);B(-.1,.4,.134,.09,.06,.01,[.85,.88,.9],.25)}
+    if(k==='uarmL'){B(.085,-.2,.02,.03,.34,.26,[.2,.22,.26]);B(.103,-.2,.02,.01,.24,.18,[.3,.8,1],.55)}}
+  else if(fx){if(k==='pelvis'){B(0,-.2,-.01,.42,.42,.27,DK)}if(k==='torso'){B(0,.3,-.005,.46,.52,.27,DK);B(0,.3,.13,.1,.5,.012,scaleC(A,.9));B(0,.56,0,.34,.1,.26,scaleC(DK,1.3));if(K==='fixerM')B(-.13,.4,.137,.06,.06,.01,C,.9);else B(-.13,.4,.137,.05,.03,.01,[.85,.75,.4],.3)}
+    if(k==='head'){B(0,.3,-.01,.3,.025,.32,DK);B(0,.34,-.01,.2,.08,.21,DK);B(0,.31,-.01,.21,.02,.22,K==='fixerM'?C:[.5,.42,.25],K==='fixerM'?.3:0)}
+    if(k==='uarmL'||k==='uarmR')B(0,-.15,0,.135,.3,.145,DK)}
+  else if(K==='aide'){if(k==='torso'){B(0,.28,.128,.3,.4,.012,[.86,.84,.8]);B(0,.34,.137,.045,.3,.01,C,.25);B(0,.5,.132,.14,.04,.02,[.92,.9,.86])}
+    if(k==='head'){for(const s of[-1,1])B(s*.045,.215,.118,.055,.04,.01,[.1,.12,.16]);B(0,.215,.12,.04,.008,.008,[.7,.6,.3])}
+    if(k==='uarmR'){B(-.085,-.22,.02,.035,.3,.24,[.42,.3,.2]);B(-.105,-.22,.02,.01,.06,.08,[.8,.7,.4],.2)}if(k==='pelvis')B(0,.1,.125,.06,.05,.02,[.8,.7,.4])}
+  else if(K==='stranger'){if(k==='torso'){B(0,.5,.02,.36,.1,.3,CL);B(.08,.36,.14,.12,.22,.03,CL);B(0,.3,-.16,.44,.5,.04,scaleC(CL,.7));B(0,.6,-.2,.4,.12,.14,[.36,.31,.22])}
+    if(k==='pelvis'){B(0,-.16,-.14,.42,.36,.03,scaleC(CL,.7));B(-.2,-.02,.02,.07,.2,.12,D);B(0,.1,0,.4,.05,.27,[.36,.26,.16])}if(k==='head')B(0,.3,.0,.22,.03,.2,scaleC(CL,.8))}
+  else if(K==='dealer'){if(k==='head'){SP(0,.21,-.035,.15,.17,.15,DK);B(0,.34,.06,.24,.03,.14,DK)}
+    if(k==='torso'){B(0,.3,-.005,.46,.52,.27,DK);B(0,.3,.132,.5,.04,.012,[.3,.22,.14],0);B(.05,.34,.14,.42,.035,.02,[.36,.26,.16]);B(0,.55,0,.4,.1,.3,scaleC(DK,1.2));for(let i=0;i<3;i++)B(-.12+i*.07,.2,.137,.04,.07,.012,[[.3,.8,1],[.8,.7,.3],[.7,.3,.3]][i],.5)}
+    if(k==='pelvis'){B(0,-.22,-.01,.42,.46,.27,DK);B(-.23,-.06,.02,.1,.26,.22,[.36,.26,.16]);B(-.285,-.02,.02,.012,.08,.1,[.8,.7,.4],.2)}if(k==='uarmL'||k==='uarmR')B(0,-.15,0,.135,.3,.145,DK)}
+  else if(K==='recv'){if(k==='torso'){B(0,.3,.132,.5,.04,.012,[.36,.26,.16]);B(0,.52,.02,.34,.09,.28,C,.1);B(.1,.4,.14,.1,.2,.025,scaleC(C,.8),.1)}
+    if(k==='pelvis'){B(.24,-.04,.02,.1,.24,.24,[.36,.26,.16]);B(.295,0,.02,.012,.1,.12,[.86,.84,.8])}if(k==='head'){B(0,.32,-.01,.22,.06,.24,scaleC(L.B,1.2));B(0,.3,.13,.2,.02,.08,scaleC(L.B,1.2))}}
+  else if(K==='spacerA'||K==='spacerB'){const a=K==='spacerA';if(k==='head'){if(a){B(0,.3,.02,.2,.05,.03,D);for(const s of[-1,1])SP(s*.05,.31,.1,.04,.035,.02,[.3,.8,1],.3)}else{B(0,.32,-.03,.22,.06,.22,scaleC(L.B,1.3));B(0,.3,-.15,.18,.02,.08,scaleC(L.B,1.3))}}
+    if(k==='torso'){B(-.12,.42,.134,.09,.09,.01,a?[.8,.3,.2]:[.3,.5,.7],.15);B(.13,.2,.134,.08,.05,.01,[.86,.84,.8]);if(!a)B(0,.52,.02,.34,.08,.28,[.5,.4,.3])}
+    if(k==='pelvis'){B(a?.2:-.2,0,.03,.08,.16,.12,D);if(a)B(-.19,.0,.09,.09,.09,.09,[.8,.8,.76])}}};
+{const o=iwPose;iwPose=function(act,t,ph){if(act!=='attn'&&act!=='brief'&&act!=='folded'&&act!=='papers'&&act!=='thumbs'&&act!=='shifty'&&act!=='waiting'&&act!=='listen')return o.apply(this,arguments);
+  const P=o.call(this,'still',t,ph),S=Math.sin,u=t+ph;P.dy=S(u*1.1)*.012;P.hy=.35*S(u*.31)+.2*S(u*.83+1);P.hp=.05*S(u*.5);
+  if(act==='attn'){P.lean=-.03;P.sL=P.sR=-.42;P.eL=P.eR=.75;P.aL=P.aR=-.08;P.hy*=.6;P.sway=.012*S(u*.3);P.hL=P.hR=0;P.kL=P.kR=.03}
+  else if(act==='brief'){const g=Math.max(0,S(u*.7));P.sL=.1;P.eL=.5;P.aL=.16;P.sR=.3+.3*g;P.eR=.9+.6*g;P.aR=.1+.2*g;P.hy=.25*S(u*.4);P.hp=.06*S(u*1.9);P.sway=.03*S(u*.45)}
+  else if(act==='folded'){   /* hands in the coat's pockets, weight on one leg, watching the room */P.lean=-.06;P.sL=-.08;P.sR=-.05;P.eL=.62;P.eR=.58;P.aL=.05;P.aR=.06;P.hL=.14;P.kL=.3;P.sway=.06;P.hy=.35*S(u*.27)+.1;P.hp=.06;P.tw=.06}
+  else if(act==='papers'){P.lean=.05;P.sL=.5+.03*S(u*1.7);P.sR=.48;P.eL=1.25;P.eR=1.2+.1*S(u*2.9);P.aL=P.aR=-.14;P.hp=.2+.06*S(u*.6);P.hy*=.4}
+  else if(act==='thumbs'){P.lean=-.04;P.sL=P.sR=.12;P.aL=P.aR=.3;P.eL=P.eR=1.25;P.hR=.1;P.kR=.22;P.sway=-.05;P.hy=.3*S(u*.23)-.1}
+  else if(act==='shifty'){const g=S(u*.9)>.6?1:0;P.lean=.08;P.sL=.2;P.sR=.25;P.eL=.95;P.eR=1;P.aL=P.aR=-.06;P.hy=.75*S(u*.6)*(.5+.5*S(u*.17));P.hp=.12;P.sway=.05*S(u*.5);P.hL=.06*S(u*.5);P.dy-=.02;P.tw=.1*S(u*.6)}
+  else if(act==='waiting'){const c=(u*.09)%1,k=c<.06?c/.06:c<.2?1:c<.26?1-(c-.2)/.06:0;P.sway=.07*S(u*.35);P.hL=.07*S(u*.35);P.sL=.1+.7*k;P.eL=.5+1.2*k;P.aL=.1-.2*k;P.sR=.15;P.eR=.9;P.aR=.12;P.hy=(1-k)*.7*S(u*.45);P.hp=.25*k}
+  else if(act==='listen'){   /* a hand to the chin, the other arm across under it, a nod now and then */P.lean=-.02;P.sR=.5;P.eR=2.5;P.aR=-.3;P.sL=.42;P.eL=1.5;P.aL=-.3;P.hp=.14+.08*Math.max(0,S(u*1.3));P.hy=.12*S(u*.4)-.12;P.sway=.04*S(u*.4);P.hR=.08;P.kR=.16}
+  return P}}
 
 // ============================================================ on-foot gear: vendors you walk to (6 Dec 2026)
 // The user (economy exception, CLAUDE.md): "Vendors stock it from nothing and you pay for it. We may tie it into the economy later."
@@ -31777,6 +31859,592 @@ function vdTalkHtml(H){const pl=vdPlace(H),v=pl&&vdVendors(pl)[H.vdi];if(!v)retu
   return`<div class="c-title" style="font-size:19px">${esc(v.name)}</div><div class="c-sub" style="margin:6px 0 12px">"${esc(G)} What do you need?"</div>${H.vdLine==='rumour'?`<div class="note" style="margin:0 0 10px">"Nothing worth your money today. Come back when the lanes are busier."</div>`:''}
 <div class="act" style="justify-content:center;gap:8px;flex-wrap:wrap"><button class="btn pri" type="button" data-lr="vdt" data-arg="wares">"Show me what you've got." <kbd>1</kbd></button><button class="btn" type="button" data-lr="vdt" data-arg="rumour">"Heard anything?" <kbd>2</kbd></button><button class="btn" type="button" data-lr="vdt" data-arg="leave">"Never mind." <kbd>3</kbd></button></div>`}
 {const o=lrPanelKey;if(typeof lrPanelKey==='function')lrPanelKey=function(n){const H=LR;if(H&&H.panel==='vdtalk'){lrPanelAct('vdt',['wares','rumour','leave'][n-1]||'leave');return}return o.apply(this,arguments)}}
+
+// ============================================================ STEP 5: rumours and the journal of leads (Walk around design, 7 Dec 2026)
+// Design (the Walk around doc): "Rumours are overheard at the bar, from a contact in a booth, a note on a board, a data core in a
+// wreck. They point to real things: a convoy route, a commander's weak spot, a ruin. Some lead to assignments; some are false (but a
+// trap still ends in loot)." Decided: "Rumour tracking: a journal of leads: where you heard it, how reliable the source seems, the
+// system it points to; mark or drop it." NEW RULE (the user): every mystery, ruin and vault location, which ruins are traps, the
+// black-market dealers (where they are and what they carry) and the keys, shortcuts and blueprints for sale are shuffled per new
+// galaxy from the galaxy seed, so co-op guests see the same galaxy and nothing carries over between galaxies.
+// Reading taken (the user asleep, 7 Dec 2026): a rumour never invents a place. Every lead points at something real in this galaxy
+// (a ruin or wreck that is there, a dealer, a freighter on the lanes). A false rumour is wrong about what it is worth or where it
+// is now: it calls a picked-over ruin or a trap untouched, or names where a dealer or a freighter WAS. So a false lead still ends
+// at a site with loot (the design's "a trap still ends in loot"), and a stale one is simply cold.
+// Sources and how reliable they seem: overheard talk (free: "drunk talk" or "hearsay"), the barkeep (paid, "fair"), the back-room
+// dealer and the roaming black-market dealers ("good"), contacts (stage 2, "good" to "solid"), a cartographer's chart ("solid").
+// Money: a rumour you pay for goes to whoever runs the place (the station's or colony's owner, or the dealer's patron) through
+// transfer(): the ledger stays exact. Rumours carry no goods. ALL PRICES AND ODDS UNTUNED.
+const WK={
+  // how much each kind of source is worth believing: [label, chance the rumour is true]
+  rel:[['drunk talk',.35],['hearsay',.55],['fair',.75],['good',.9],['solid',1]],
+  // prices (credits) and how often a source has something new (game seconds)
+  barCost:60,dealerCost:250,per:1800,overPer:600,
+  // how far rumours reach (jumps) from where you hear them
+  reach:{bar:3,over:2,dealer:5,contact:4},
+  maxLeads:40,
+  // the roaming black-market dealers: how many, how long they stay at each stop
+  dealers:3,dwell:1500,
+  // which ruins are traps (share of all, per galaxy)
+  trapP:.3};
+// ---- the galaxy seed: made once for a new galaxy on the host (or single player), saved with it, sent to guests with the galaxy
+function galSeed(){if(!S)return 1;if(!S.gseed){S.gseed=1+Math.floor(Math.random()*2147483646)}return S.gseed}
+function wkRng(tag){return prRng(prHash(String(tag)+'|'+galSeed()))}
+function wkPick(r,L){return L.length?L[Math.floor(r()*L.length)%L.length]:null}
+{const o=newGame;newGame=function(){const r=o.apply(this,arguments);try{if(S&&!S.gseed)galSeed()}catch(e){console.error(e)}return r}}
+// ---- what a ruin really is (per galaxy): a trap (the way in is dangerous, the loot at the end is still there), a real find
+// (a relic, a blueprint or an Archivist's log in it), or picked over (salvage only). The Vault is never a trap.
+function wkFate(s){if(!s)return'picked';if(s.sz==='V')return'vault';const r=wkRng('fate'+s.id);if(s.sz!=='C'&&r()<WK.trapP)return'trap';
+  return Object.keys(s.loot||{}).some(k=>k.startsWith('v_')||k.startsWith('bp')||k==='alog')?'real':'picked'}
+const WK_FATE={real:'untouched, with something worth having still in it',picked:'picked over: salvage, not much else',trap:'rigged: whoever left it did not want visitors',vault:'sealed'};
+function wkSiteName(s){if(!s)return'a site';const where=s.sid?`${PLANETS[s.sid]?PLANETS[s.sid].name:DEF[s.sid].name} (${DEF[s.sid].name})`:`deep space in ${DEF[s.sec].name}`;return`${ruName(s)} on ${where}`}
+function wkSiteSid(s){return s?s.sid||s.sec||null:null}
+// a site a rumour may name: real, there, not dug out, with loot in it
+function wkSiteOK(s){return!!s&&!s.spent&&!s.pool&&!s.hidden&&s.sz!=='V'&&(s.sid||s.sec)&&Object.keys(s.loot||{}).some(k=>s.loot[k]>0)}
+// ---- the roaming black-market dealers (the design: "a few fixed ones in lawless places; the good ones found through rumours and
+// contacts, and they move around"). Their names, their rounds and their stock come from the galaxy seed: nothing is kept in S.
+// They keep to lawless places (the freeports, the Unbound's), so a power's stations sell only their own house's rare gear (coordinator, 7 Dec 2026).
+const WK_NM={a:['Ves','Oru','Tamsin','Kell','Brae','Idris','Noor','Sable','Corin','Mavet','Ysolt','Dace'],b:['Halloran','Quist','Marrow','Tenebre','Oakes','Varga','Lindqvist','Achterberg','Sokol','Penhallow','Draycott','Imre']};
+function wkDealers(){const g=galSeed();if(wkDealers.g===g&&wkDealers.L)return wkDealers.L;const r=wkRng('dealers'),ok=Object.values(S.stations).filter(R=>R&&(R.owner==='neutral'||R.owner==='pirate')&&R.kind!=='hive').map(R=>R.sid).sort(),L=[];
+  for(let i=0;i<WK.dealers&&ok.length;i++){const route=[],pool=ok.slice();for(let j=0;j<3&&pool.length;j++)route.push(pool.splice(Math.floor(r()*pool.length),1)[0]);
+    L.push({id:'dl'+i,name:wkPick(r,WK_NM.a)+' '+wkPick(r,WK_NM.b),route,off:Math.floor(r()*WK.dwell*3),patron:r()<.5?'pirate':'neutral'})}
+  wkDealers.g=g;wkDealers.L=L;return L}
+function wkDealerSid(d,T){const n=d.route.length;if(!n)return null;return d.route[Math.floor(((T===undefined?S.T:T)+d.off)/WK.dwell)%n]}
+function wkDealerAt(sid){return wkDealers().filter(d=>wkDealerSid(d)===sid&&S.stations[sid]&&S.stations[sid].hull>0)}
+// ---- the rumours a place has: real things within reach of it, each a claim the source makes, true or not
+// a rumour: {key (stable, so you do not hear the same one twice), k kind, sid the system it points to, txt, ref, truth}
+function wkCands(sid,reach){const out=[],near=s2=>s2&&HOP[sid]&&HOP[sid][s2]!==undefined&&HOP[sid][s2]<=reach;
+  for(const s of ruL()){if(!wkSiteOK(s))continue;const ss=wkSiteSid(s);if(!near(ss))continue;out.push({key:'ru'+s.id,k:'ruin',sid:ss,ref:{ru:s.id}})}
+  for(const id in S.sectors){if(!near(id))continue;for(const w of S.sectors[id].wrecks||[])if(w.pts&&w.pts.length&&w.until>S.T+120)out.push({key:'wr'+w.id,k:'wreck',sid:id,ref:{wr:w.id,sid:id}})}
+  for(const d of wkDealers()){const at=wkDealerSid(d);if(at)out.push({key:'dl'+d.id+'@'+Math.floor((S.T+d.off)/WK.dwell),k:'dealer',sid:at,ref:{dl:d.id}})}
+  for(const t of S.traders||[]){if(!t||t.own||!t.load||!Object.keys(t.load).length||!near(t.sector)||!FAC_IDS.includes(t.side))continue;out.push({key:'tr'+t.id,k:'convoy',sid:t.sector,ref:{tr:t.id}})}
+  return out}
+// the words: what the source says, true or (by the odds of its reliability) wrong in the way rumours are wrong
+function wkSay(c,tru,r){const N=s=>DEF[s]?DEF[s].name:s;
+  if(c.k==='ruin'){const s=ruById(c.ref.ru),f=wkFate(s),claim=tru?f:(f==='real'?wkPick(r,['picked','trap']):'real');c.claim=claim;return`${wkSiteName(s)}: ${WK_FATE[claim]}.`}
+  if(c.k==='wreck'){const w=(S.sectors[c.ref.sid].wrecks||[]).find(x=>x.id===c.ref.wr),t=w?Math.round(w.pts.reduce((a,p)=>a+invMass(p.ore),0)):0;c.claim=tru?'fresh':'stripped';return`The wreck of ${w?w.name:'a capital ship'} is drifting in ${N(c.sid)}${tru?`, about ${fmt(t)} t of salvage in her`:', though the scavengers may have had her'}. She will not hold together long.`}
+  if(c.k==='dealer'){const d=wkDealers().find(x=>x.id===c.ref.dl),at=tru?c.sid:(d.route.find(x=>x!==c.sid)||c.sid);c.sid=at;c.claim=tru?'now':'stale';return`${d.name}, who deals in what nobody else will sell, is keeping a table in ${N(at)}${S.stations[at]?' at '+S.stations[at].name:''}.`}
+  if(c.k==='convoy'){const t=(S.traders||[]).find(x=>x.id===c.ref.tr);const to=t&&t.to;c.claim=tru?'now':'stale';return t?`A ${FACTIONS[t.side]?FACTIONS[t.side].short:sideName(t.side)} freighter came through ${N(c.sid)} bound for ${N(to)} with ${esc(haulWhat(t))}.`:'A freighter went through here.'}
+  return'Nothing worth repeating.'}
+// pick a rumour for a pilot at a place from a source; null when the source has nothing new for them
+function wkRumour(P,pl,src,relI){const reach=WK.reach[src]||3,per=Math.floor(S.T/(src==='over'?WK.overPer:WK.per)),C=wkCands(pl.sid,reach).filter(c=>!(P.leads||[]).some(l=>l.key===c.key));if(!C.length)return null;
+  const r=wkRng(`rum|${pl.k}|${src}|${per}|${pkeyOf(P)}|${(P.leads||[]).length}`);C.sort((a,b)=>a.key<b.key?-1:1);const c=wkPick(r,C),tru=r()<WK.rel[relI][1];const txt=wkSay(c,tru,r);
+  return Object.assign(c,{txt,tru,relI})}
+// into the journal
+function wkLeadAdd(P,c,src,pl,exact){P.leads=P.leads||[];const L={id:S.nextId++,key:c.key,k:c.k,txt:c.txt,claim:c.claim,sid:c.sid,ref:c.ref,src,rel:c.relI,at:pl.name,atSid:pl.sid,T:S.T,mark:0,tr:c.tru?1:0};
+  if(exact&&c.tru&&c.k==='ruin'){const s=ruById(c.ref.ru);if(s&&!s.found[pkeyOf(P)]){s.found[pkeyOf(P)]=1;L.found=1}}
+  P.leads.unshift(L);while(P.leads.length>WK.maxLeads){const i=P.leads.map(x=>!!x.mark).lastIndexOf(false);P.leads.splice(i>=0?i:P.leads.length-1,1)}return L}
+const WK_SRC={over:'overheard',bar:'the barkeep',dealer:'a dealer',backroom:'the back-room dealer',contact:'a contact',chart:'a cartographer\'s chart',core:'a data core'};
+function wkLeadLine(L,P){const here=P&&P.sector,h=here&&L.sid&&HOP[here]?HOP[here][L.sid]:null,age=Math.max(0,Math.round((S.T-L.T)/60));
+  return{where:L.sid?DEF[L.sid].name:'?',jumps:h,src:WK_SRC[L.src]||L.src,rel:WK.rel[L.rel]?WK.rel[L.rel][0]:'?',age:age<1?'just now':age<60?age+' min ago':Math.round(age/60)+' h ago',heard:L.at}}
+// ---- the actions (run on the host for a guest, like any dock action)
+// 'wkrum' arg: placeKey|src (bar, backroom, dealer:<id>)  ·  'wkover' arg: placeKey  ·  'wklead' arg: id|mark or id|drop
+function wkPlaceAny(k){let pl=null;try{pl=vdPlaceK(k)}catch(e){}return pl}
+function wkPaySrc(pl,src){if(src.startsWith('dealer:')){const d=wkDealers().find(x=>x.id===src.slice(7));return d?d.patron:null}return vdPayee(pl)}
+function wkBuyRum(arg){const[pk,src]=String(arg).split('|'),pl=wkPlaceAny(pk),P=S.player;if(!pl)return'Nobody here sells rumours.';
+  const dl=src.startsWith('dealer:')?wkDealers().find(x=>x.id===src.slice(7)):null;if(src.startsWith('dealer:')&&(!dl||wkDealerSid(dl)!==pl.sid))return'The dealer has moved on.';
+  const cost=src==='bar'?WK.barCost:WK.dealerCost,relI=src==='bar'?2:3,kind=src==='bar'?'bar':'dealer';P.wkHeard=P.wkHeard||{};const hk=pk+'|'+src+'|'+Math.floor(S.T/WK.per);if(P.wkHeard[hk])return src==='bar'?'"That\'s all I\'ve got till the next shift comes in."':'"Come back another day. I said what I know."';
+  const c=wkRumour(P,pl,kind,relI);if(!c)return'"Quiet lanes. Nothing worth your money."';if(P.credits<cost)return`It costs ${fmt(cost)} cr.`;const to=wkPaySrc(pl,src),paid=transfer('player',to,cost);if(paid!==cost){if(paid>0)transfer(to,'player',paid);return'The payment did not go through.'}
+  P.wkHeard[hk]=1;const L=wkLeadAdd(P,c,src==='bar'?'bar':src==='backroom'?'backroom':'dealer',pl,src!=='bar');try{stEv(P,'rumour')}catch(e){}return`✓ "${c.txt}" · in your journal (${fmt(cost)} cr to ${sideName(to)})${L.found?' · the site is marked for you':''}`}
+function wkOverhear(arg){const pl=wkPlaceAny(String(arg)),P=S.player;if(!pl)return'Nobody is talking.';P.wkHeard=P.wkHeard||{};const hk=pl.k+'|over|'+Math.floor(S.T/WK.overPer);if(P.wkHeard[hk])return'They have moved on to talk about nothing much.';
+  const relI=wkRng('over'+pl.k+Math.floor(S.T/WK.overPer))()<.5?0:1,c=wkRumour(P,pl,'over',relI);P.wkHeard[hk]=1;if(!c)return'Shop talk: prices, a bad landing, somebody\'s cousin. Nothing you can use.';wkLeadAdd(P,c,'over',pl,false);try{stEv(P,'rumour')}catch(e){}return`✓ You catch it: "${c.txt}" · in your journal (${WK.rel[relI][0]})`}
+function wkLeadAct(arg){const[id,what]=String(arg).split('|'),P=S.player,L=(P.leads||[]).find(x=>String(x.id)===id);if(!L)return'';if(what==='mark'){L.mark=L.mark?0:1;return L.mark?'Lead marked.':'Mark taken off.'}if(what==='drop'){P.leads=P.leads.filter(x=>x!==L);return'Lead dropped.'}return''}
+{const o=dockAction;dockAction=function(act,arg){if(act==='wkrum'){dockErr=wkBuyRum(arg);return}if(act==='wkover'){dockErr=wkOverhear(arg);return}if(act==='wklead'){dockErr=wkLeadAct(arg);return}return o.apply(this,arguments)}}
+// ---- the journal: the leads, newest first, marked ones on top; mark or drop each
+function wkJournalHtml(P,inDock){const L=(P.leads||[]).slice().sort((a,b)=>(b.mark|0)-(a.mark|0)||b.T-a.T),btn=(L1,w,t)=>inDock?`<button class="btn sm" type="button" data-act="wklead" data-arg="${L1.id}|${w}">${t}</button>`:`<button class="btn sm" type="button" data-lr="wklead" data-arg="${L1.id}|${w}">${t}</button>`;
+  let h=`<div class="c-title" style="font-size:19px">Journal · leads</div><div class="c-sub" style="margin:4px 0 10px">What you have heard, where, and how far to trust it. Mark the ones worth chasing; drop the rest.</div><div style="max-height:52vh;overflow:auto;text-align:left">`;
+  if(!L.length)h+='<div class="note">Nothing yet. Listen in the cantinas, ask the barkeep, find the people who know things.</div>';
+  for(const x of L){const q=wkLeadLine(x,P);h+=`<div style="margin:0 0 8px;padding:6px 8px;border-left:3px solid ${x.mark?'#f0b24a':'rgba(200,210,225,.25)'}"><div>${x.mark?'★ ':''}${esc(x.txt)}</div><div class="note" style="margin:2px 0 4px">${esc(q.where)}${q.jumps!=null?` · ${q.jumps?q.jumps+' jump'+(q.jumps===1?'':'s'):'here'}`:''} · from ${esc(q.src)} at ${esc(q.heard)} · seems <b>${esc(q.rel)}</b> · ${esc(q.age)}${x.found?' · site marked':''}</div><div class="act" style="justify-content:flex-start;gap:6px;margin:0">${btn(x,'mark',x.mark?'Unmark':'Mark')}${btn(x,'drop','Drop')}</div></div>`}
+  return h+`</div>${!inDock&&dockErr?`<div class="note" style="margin:8px 0 0">${esc(dockErr)}</div>`:''}${inDock?'':'<div class="act" style="justify-content:center;margin-top:10px"><button class="btn" type="button" data-lr="x">Close <kbd>J</kbd></button></div>'}`}
+// the systems your marked leads point to (the galaxy map's sector panel names them; a map marker is Fable's to draw: wkMarks())
+function wkMarks(P){P=P||S.player;const o={};for(const L of(P&&P.leads)||[])if(L.mark&&L.sid)(o[L.sid]=o[L.sid]||[]).push(L);return o}
+{const o=mpHtml;mpHtml=function(sid){let h=o.apply(this,arguments);try{const M=wkMarks()[sid];if(M&&M.length)h+=`<div class="note" style="margin:6px 0 0;color:#f0b24a">★ ${M.length} marked lead${M.length===1?'':'s'}: ${M.map(L=>esc(L.txt)).join(' · ')}</div>`}catch(e){}return h}}
+// in the dock: the journal on the Overview (when there is anything in it)
+{const o=homeHtml;homeHtml=function(c,P,srcs,p){let h=o.apply(this,arguments);try{if(P===S.player&&!LR&&(P.leads||[]).length)h+=`<div class="rcard" style="margin-top:12px">${wkJournalHtml(P,true)}</div>`}catch(e){lrErr(e)}return h}}
+{const o=dockClick;dockClick=function(act,arg){const r=o.apply(this,arguments);if(act==='wklead'||act==='wkrum'||act==='wkover')try{if(LR&&LR.panel&&LR.panel!=='dock')lrPanelDraw();else if(!$('dock').hidden)renderDock()}catch(e){}return r}}
+// ---- on foot: J opens the journal anywhere you walk (wired in the walk's key handler); the barkeep sells, the talkers talk
+function wkJournalKey(H){if(!H)return;if(H.panel==='journal'){lrPanel(null);return}dockErr='';lrPanel('journal')}
+// the place you walk (a station or a colony that is not yours or the Brood's)
+function wkPlaceH(H){try{return vdPlace(H)}catch(e){return null}}
+// a spot for someone to stand in one of the rooms, facing the middle, clear of everything (the stand-in for the talkers and the givers)
+function wkSpot(P,rooms,seed,m){const rn=prRng(prHash(String(seed)));for(const id of rooms){const R=P.rooms[id];if(!R||R.sky===1)continue;const y=R.y||0,mx=(R.x0+R.x1)/2,mz=(R.z0+R.z1)/2;if(R.x1-R.x0<6||R.z1-R.z0<6)continue;
+    for(let i=0;i<90;i++){const x=R.x0+2+rn()*(R.x1-R.x0-4),z=R.z0+2+rn()*(R.z1-R.z0-4),yaw=Math.atan2(mx-x,mz-z),fx=x+Math.sin(yaw)*1.5,fz=z+Math.cos(yaw)*1.5;
+      if(!lrFloorAt(P,x,z,y)||!lrFloorAt(P,fx,fz,y))continue;if(P.sol.some(q=>Math.abs((q[4]||0)-y)<1.5&&Math.abs(q[0]-x)<q[2]+(m||1)&&Math.abs(q[1]-z)<q[3]+(m||1)))continue;if(P.sol.some(q=>Math.abs((q[4]||0)-y)<1.5&&Math.abs(q[0]-fx)<q[2]+.6&&Math.abs(q[1]-fz)<q[3]+.6))continue;
+      if((P.st||[]).some(s=>Math.hypot(s.x-fx,s.z-fz)<2.6||Math.hypot(s.a[0]-x,s.a[1]-z)<2))continue;if((P.doors||[]).some(d=>Math.hypot(d.x-x,d.z-z)<3.2))continue;if((P.npc||[]).some(n=>Math.hypot(n.x-x,n.z-z)<1.6))continue;if(P.spawn&&Math.hypot(P.spawn[0]-x,P.spawn[1]-z)<4)continue;
+      return{x,z,y,yaw,fx,fz,room:id}}}return null}
+// the talkers in a cantina or tavern: two spacers at a table you can listen in on; a roaming dealer when one is here this hour
+const WK_BAR=['tavern','cantina'],WK_PUB=['conc','markt','market','square','street','plaza','exch','hall','lobby'];
+function wkPlaceFolk(H,P){const pl=wkPlaceH(H);if(!pl)return;const bar=WK_BAR.filter(r=>P.rooms[r]),rooms=bar.length?bar:WK_PUB.filter(r=>P.rooms[r]);if(!rooms.length)return;
+  {const q=wkSpot(P,rooms,'over'+pl.k,1.2);if(q){P.person({x:q.x,z:q.z,y:q.y,yaw:q.yaw,role:'pilot',act:'idle',room:q.room,talk:1});const s2=wkSpot(Object.assign({},P,{}),[q.room],'over2'+pl.k,1.2);
+      P.person({x:q.x+Math.cos(q.yaw)*1.1,z:q.z-Math.sin(q.yaw)*1.1,y:q.y,yaw:q.yaw+Math.PI*.6,role:'pilot',act:'idle',room:q.room,talk:1});P.stn('wkover',q.fx,q.fz,q.y,q.x,q.z,'Two spacers talking','E: listen in',{wkOver:1,perm:'all'})}}
+  for(const d of wkDealerAt(pl.sid)){const q=wkSpot(P,rooms,'dl'+d.id+pl.k,1.2);if(!q)continue;P.person({x:q.x,z:q.z,y:q.y,yaw:q.yaw,role:'bar',act:'idle',room:q.room,dealer:1});P.stn('wkdl'+d.id,q.fx,q.fz,q.y,q.x,q.z,d.name,'talk to the dealer',{wkDealer:d.id,perm:'all'})}}
+{const o=DR_SITE.def.plan;DR_SITE.def.plan=function(H){const P=o.apply(this,arguments);try{wkPlaceFolk(H,P)}catch(e){lrErr(e)}return P}}
+{const o=CW_SITE.def.plan;CW_SITE.def.plan=function(H){const P=o.apply(this,arguments);try{wkPlaceFolk(H,P)}catch(e){lrErr(e)}return P}}
+// a walk's plan is rebuilt when its key changes: a roaming dealer arriving or leaving changes it
+{const o=DR_SITE.def.key;DR_SITE.def.key=function(H){let k=o.apply(this,arguments);try{k+='|'+wkDealerAt(H.R.sid).map(d=>d.id).join(',')}catch(e){}return k}}
+{const o=CW_SITE.def.key;CW_SITE.def.key=function(H){let k=o.apply(this,arguments);try{k+='|'+wkDealerAt(H.c.sid).map(d=>d.id).join(',')}catch(e){}return k}}
+// ---- talking: one dialogue panel for everyone you walk up to (a few lines, 2 to 4 replies). H.wkD = {who, sub, lines[], opts[{t,a,arg}]}
+function wkDlgHtml(H){const D=H.wkD;if(!D)return'';const ok=/^✓/.test(dockErr||'');return`<div class="c-title" style="font-size:19px">${esc(D.who)}</div>${D.sub?`<div class="note" style="margin:2px 0 8px">${esc(D.sub)}</div>`:''}<div style="text-align:left;margin:6px 0 12px">${D.lines.map(l=>`<div style="margin:0 0 6px">${esc(l)}</div>`).join('')}</div>${dockErr?`<div class="note" style="margin:0 0 10px;color:${ok?'var(--good,#7fe3a0)':'var(--amber)'}">${esc(dockErr)}</div>`:''}
+<div class="act" style="justify-content:center;gap:8px;flex-wrap:wrap">${D.opts.slice(0,4).map((o,i)=>`<button class="btn${i===0?' pri':''}" type="button" data-lr="wkd" data-arg="${i}"${o.off?' disabled':''}>${esc(o.t)} <kbd>${i+1}</kbd></button>`).join('')}</div>`}
+function wkTalk(H,D){H.wkD=D;dockErr='';lrPanel('wkdlg')}
+function wkDlgPick(H,i){const D=H.wkD,o=D&&D.opts[i];if(!o||o.off)return;if(o.a==='bye'){lrPanel(null);return}if(o.fn){try{o.fn(H)}catch(e){lrErr(e)}if(H.panel==='wkdlg')lrPanelDraw();return}}
+// the roaming dealer
+function wkDealerTalk(H,d){const pl=wkPlaceH(H);if(!pl)return;const G=wkRng('dg'+d.id)()<.5?'You found me. Most people don\'t.':'Sit. Don\'t stare at the door.';
+  wkTalk(H,{who:d.name,sub:'black-market dealer · moves on every few hours',lines:[`"${G}"`],opts:[
+    {t:'"What are you selling?"',fn:H2=>{H2.vdi=3;H2.wkDl=d.id;lrPanel('vendor')}},
+    {t:`"What have you heard?" (${fmt(WK.dealerCost)} cr)`,fn:H2=>{dockClick('wkrum',pl.k+'|dealer:'+d.id)}},
+    {t:'"Never mind."',a:'bye'}]})}
+// the back-room dealer's "Heard anything?" now sells a real rumour
+{const o=lrPanelAct;lrPanelAct=function(a,arg){const H=LR;if(H&&a==='vdt'&&arg==='rumour'){const pl=wkPlaceH(H);if(pl){dockErr='';dockClick('wkrum',pl.k+'|backroom');H.vdLine='rumour2';lrPanelDraw();return}}
+  if(H&&a==='wkd'){wkDlgPick(H,+arg);return}if(H&&a==='wklead'){dockClick('wklead',arg);return}if(H&&a==='wkbar'){const pl=wkPlaceH(H);if(pl){dockClick('wkrum',pl.k+'|bar')}return}return o.apply(this,arguments)}}
+{const o=vdTalkHtml;vdTalkHtml=function(H){let h=o.apply(this,arguments);try{if(H.vdLine==='rumour2')h=h.replace('<div class="act"',`<div class="note" style="margin:0 0 10px">${esc(dockErr||'')}</div><div class="act"`).replace(/"Heard anything\?"/,`"Heard anything?" (${fmt(WK.dealerCost)} cr)`);else h=h.replace(/"Heard anything\?"/,`"Heard anything?" (${fmt(WK.dealerCost)} cr)`)}catch(e){}return h}}
+{const o=lrPanelHtml;lrPanelHtml=function(k){if(LR&&k==='journal')return wkJournalHtml(S.player,false);if(LR&&k==='wkdlg')return wkDlgHtml(LR);return o.apply(this,arguments)}}
+{const o=lrPanelKey;lrPanelKey=function(n){const H=LR;if(H&&H.panel==='wkdlg'){wkDlgPick(H,n-1);return}if(H&&H.panel==='journal')return;return o.apply(this,arguments)}}
+{const o=lrUseS;lrUseS=function(s){const H=LR;if(H&&s&&s.wkOver){const pl=wkPlaceH(H);if(pl){dockErr='';dockClick('wkover',pl.k);wkTalk(H,{who:'Two spacers talking',sub:'they have not noticed you',lines:[dockErr||'…'],opts:[{t:'Walk on',a:'bye'}]})}return}
+  if(H&&s&&s.wkDealer){const d=wkDealers().find(x=>x.id===s.wkDealer);if(d)wkDealerTalk(H,d);return}return o.apply(this,arguments)}}
+// the roaming dealer's wares: everything a black market carries (the vendors' own stock rules), as a fourth vendor of the place
+let WK_NOROAM=0;
+{const o=vdStalls;vdStalls=function(){WK_NOROAM++;try{return o.apply(this,arguments)}finally{WK_NOROAM--}}}
+{const o=vdVendors;vdVendors=function(pl){const v=o.apply(this,arguments);try{if(pl&&pl.sid&&!WK_NOROAM&&v.length===3)for(const d of wkDealerAt(pl.sid))if(!v.some(x=>x.i===3)){v.push({i:3,kind:'black',name:d.name,sub:'whatever you need, if you can pay',dl:d.id})}}catch(e){}return v}}
+// what vendors stock is shuffled per galaxy too (the new rule: black-market stock comes from the galaxy seed)
+// (coordinator, 7 Dec 2026) only the black market's stock is shuffled per galaxy; the houses' stalls keep their own rules
+{const o=vdStock;vdStock=function(pl,v){if(!v||v.kind!=='black')return o.apply(this,arguments);const r0=vdRand;vdRand=function(seed){return r0.call(this,String(seed)+'|g'+galSeed())};try{return o.apply(this,arguments)}finally{vdRand=r0}}}
+// the barkeep: the bar's rumour screen gains a paid rumour (one a shift) and the people who might know more
+function wkBarHtml(H){const pl=wkPlaceH(H);if(!pl)return'';const P=S.player,hk=pl.k+'|bar|'+Math.floor(S.T/WK.per),done=!!(P.wkHeard&&P.wkHeard[hk]),ok=/^✓/.test(dockErr||'');
+  return`<div class="rcard" style="margin:10px 0 0;text-align:left"><div class="rt"><span>The barkeep</span><span class="rv">seems fair</span></div><div class="note" style="margin:4px 0 8px">"Buy something and I might remember what the last crew said."</div>${dockErr?`<div class="note" style="margin:0 0 8px;color:${ok?'var(--good,#7fe3a0)':'var(--amber)'}">${esc(dockErr)}</div>`:''}<div class="act" style="margin:0"><button class="btn${done?'':' pri'}" type="button" data-lr="wkbar"${done?' disabled':''}>${done?'Nothing more this shift':`Buy a drink and listen · ${fmt(WK.barCost)} cr`}</button><button class="btn" type="button" data-lr="wkj">Journal <kbd>J</kbd></button></div></div>`}
+{const o=lrPanelAct;lrPanelAct=function(a,arg){if(LR&&a==='wkj'){wkJournalKey(LR);return}return o.apply(this,arguments)}}
+{const o=DR_SITE.def.panelHtml;DR_SITE.def.panelHtml=function(H,k){let h=o.apply(this,arguments);if(k==='rumour')try{const b=wkBarHtml(H);if(b){const i=h.lastIndexOf('<div class="act"');h=i>0?h.slice(0,i)+b+h.slice(i):h+b}}catch(e){lrErr(e)}return h}}
+{const o=CW_SITE.def.panelHtml;CW_SITE.def.panelHtml=function(H,k){let h=o.apply(this,arguments);if(k==='rumour')try{const b=wkBarHtml(H);if(b){const i=h.lastIndexOf('<div class="act"');h=i>0?h.slice(0,i)+b+h.slice(i):h+b}}catch(e){lrErr(e)}return h}}
+
+// ============================================================ STEP 5: assignments, face to face (Walk around design, 7 Dec 2026)
+// Decided (the Walk around doc): assignments are separate from the jobs board; they are "always accepted in person, face to face",
+// from all four kinds of giver: named recurring contacts per region ("their jobs grow with the relationship"), faction officials
+// (officers, makers' fixers, colony governors), random strangers with one-off problems, and your own sworn faction. "Accept or
+// decline only." Dialogue: "walk up and press E for a few lines and 2 to 4 replies". Missions touch the real galaxy.
+// Built here:
+//   GIVERS  contacts: one per patron (each power still holding a station, the Freeport Compact, the Unbound), a name and a home
+//             cantina from the galaxy seed; the relationship grows with work done (tier 1 to 3: better pay, bigger targets).
+//           officials: a power's duty officer on its stations; a maker's fixer at its home station; a colony governor's aide in
+//             a colony's public rooms. Strangers: an independent pilot who is really in the system (S.ind), with a problem.
+//           your sworn power's liaison officer on its stations (sworn work: its wars first).
+//   KINDS   salvage: go aboard a real ruin or wreck (S.ruins: ruins, capital wrecks from real battles, gas-giant and ancient
+//             wrecks) on foot and bring out its flight recorder or survey record (the walk-in is step 5's ruins and wrecks,
+//             16…i_wrecks.js); some with a rival crew racing you. capture: board and take a capital ship or base of a power the
+//             giver's power is at war with (the existing boarding on foot; a win against that side completes it). courier: carry
+//             a sealed packet in person to a named receiver in another station's tavern or concourse, before the time runs out.
+//   PAY     always from the giver's real purse, through transfer(): a power's treasury, the Compact's (neutral), the Unbound's,
+//             a maker's (corp_*), a colony's owner, or the stranger's own purse (ind_<id>). The offer is capped by what that purse
+//             holds (WKA.cap of it, a stranger half); at payout it pays what it then can. No money is made. Ledger exact.
+//   Galaxy ties: officials' and liaisons' work raises standing with the power (standWork); a capture is a real capture; salvage
+//   targets are the galaxy's real sites; strangers are the galaxy's independent pilots and pay from their own earnings.
+// ALL NUMBERS UNTUNED (WKA).
+const WKA={max:3,cap:.12,capInd:.5,min:120,
+  pay:{salvage:900,capture:3500,courier:300,perJump:150,rival:500,tier:.25},
+  courierT:3600,reach:4,
+  stand:{official:6,sworn:10,gov:4}};
+// ---- the givers of a place (computed, the same on the host and every guest; nothing stored but the relationship)
+const WK_GNM={a:['Asha','Bram','Celeste','Dov','Eamon','Fenna','Gideon','Hale','Inga','Jory','Kasimir','Liesl','Mago','Nell','Oskar','Petra'],b:['Arkwright','Bellweather','Castellane','Dunmore','Everly','Farrow','Grieve','Hollis','Ingram','Jessup','Kestrel','Lowe','Merriman','Novak','Orme','Pask']};
+function wkContacts(){const g=galSeed();if(wkContacts.g===g&&wkContacts.L)return wkContacts.L;const L=[];for(const pat of[...FAC_IDS,'neutral','pirate']){const r=wkRng('contact'+pat);L.push({id:'ct:'+pat,pat,name:wkPick(r,WK_GNM.a)+' '+wkPick(r,WK_GNM.b),seed:Math.floor(r()*1e9)})}wkContacts.g=g;wkContacts.L=L;return L}
+// a contact's home: a station of their patron's, picked from the galaxy seed (they follow the patron if it loses that one)
+function wkContactHome(c){const L=Object.values(S.stations).filter(R=>R&&R.owner===c.pat&&R.hull>0&&R.kind!=='hive').map(R=>R.sid).sort();if(!L.length)return null;return L[c.seed%L.length]}
+function wkTier(P,gid){const R=(P.wkRel||{})[gid];return Math.min(3,1+Math.floor(((R&&R.done)||0)/2))}
+function wkPurse(k){return(S.econ.treasury||{})[k]||0}
+// who stands at a place (pl from vdPlace / vdPlaceK) for pilot P
+function wkGiversAt(pl,P){if(!pl)return[];const out=[],R=pl.k.startsWith('st:')?S.stations[pl.sid]:null,c=pl.k.startsWith('col:')?coById(+pl.k.slice(4)):null;
+  for(const ct of wkContacts())if(R&&wkContactHome(ct)===R.sid)out.push({id:ct.id,kind:'contact',name:ct.name,role:`a fixer for ${sideName(ct.pat)}`,payer:ct.pat,stand:null,bar:1});
+  if(R&&FAC_IDS.includes(R.owner)){out.push({id:'of:'+R.sid,kind:'official',name:'Duty officer',role:`${sideName(R.owner)} · ${R.name}`,payer:R.owner,stand:R.owner});
+    out.push({id:'sw:'+R.sid,kind:'sworn',name:'Liaison officer',role:`${sideName(R.owner)} · briefs its sworn pilots`,payer:R.owner,stand:R.owner})}
+  if(R)for(const m in MAKERS){let h=null;try{h=mkAtHome(m)}catch(e){}if(h&&h.sid===R.sid&&S.econ.treasury['corp_'+m]!==undefined)out.push({id:'fx:'+m,kind:'fixer',name:`${MAKERS[m].name} fixer`,role:'a maker\'s fixer',payer:'corp_'+m,stand:null})}
+  if(c&&c.owner&&c.owner!=='brood'&&c.owner!=='player')out.push({id:'gv:'+c.id,kind:'gov',name:'Governor\'s aide',role:`${c.name} · ${sideName(c.owner)}`,payer:c.owner,stand:FAC_IDS.includes(c.owner)?c.owner:null});
+  // a stranger: an independent pilot really here (docked or idling in this system), one at a time, changing every so often
+  {const L=((S.ind&&S.ind.list)||[]).filter(I=>I&&I.sector===pl.sid&&!I.dead&&wkPurse('ind_'+I.id)>=WKA.min*2).sort((a,b)=>a.id-b.id);if(L.length){const I=L[Math.floor(wkRng('str'+pl.k+Math.floor(S.T/WK.per))()*L.length)];out.push({id:'st:'+I.id,kind:'stranger',name:I.name,role:`an independent ${I.role||'pilot'}`,payer:'ind_'+I.id,stand:null,bar:1,ind:I.id})}}
+  return out}
+// ---- what a giver has to offer this shift: concrete targets in the real galaxy
+const WK_KN={salvage:'Salvage',capture:'Capture',courier:'Courier'};
+function wkSiteReach(sid,reach){return ruL().filter(s=>wkSiteOK(s)&&HOP[sid]&&HOP[sid][wkSiteSid(s)]!==undefined&&HOP[sid][wkSiteSid(s)]<=reach).sort((a,b)=>a.id-b.id)}
+function wkOffers(g,pl,P){const per=Math.floor(S.T/WK.per),r=wkRng(`off|${g.id}|${pl.k}|${per}|${pkeyOf(P)}|${((P.wkRel||{})[g.id]||{}).done||0}`),tier=g.kind==='contact'?wkTier(P,g.id):1,out=[],kinds=[];
+  const purse=wkPurse(g.payer),cap=Math.floor(purse*(g.kind==='stranger'?WKA.capInd:WKA.cap)),price=n=>Math.min(cap,Math.round(n*(1+WKA.pay.tier*(tier-1))/10)*10);
+  if(g.kind==='sworn'&&P.sworn!==g.payer)return[];
+  const foes=FAC_IDS.includes(g.payer)?FAC_IDS.filter(f=>f!==g.payer&&warWith(g.payer,f)):[];
+  if((g.kind==='official'||g.kind==='sworn')&&foes.length)kinds.push('capture');
+  if(g.kind!=='official'||!foes.length)kinds.push('salvage');if(g.kind!=='fixer'&&g.kind!=='sworn')kinds.push('courier');if(g.kind==='contact'&&tier>=2)kinds.push('salvage');
+  for(const k of kinds){const key=`${g.id}|${k}|${per}|${out.length}`;if((P.wkDecl||{})[key]||(P.asg||[]).some(a=>a.key===key))continue;
+    if(k==='salvage'){const L=wkSiteReach(pl.sid,WKA.reach+tier-1).filter(s=>!(P.asg||[]).some(a=>a.state==='open'&&a.tgt&&a.tgt.ru===s.id));if(!L.length)continue;const s=L[Math.floor(r()*L.length)],rival=(g.kind==='sworn'||tier>=2)&&r()<.5,pay=price(WKA.pay.salvage+(rival?WKA.pay.rival:0)+(s.sz==='L'||s.sz==='A'||s.sz==='C'?400:0));
+      if(pay<WKA.min)continue;const what=s.sz==='C'||s.sz==='A'||(s.sid&&pfGas(s.sid))?'flight recorder':'survey record';
+      out.push({key,kind:k,tgt:{ru:s.id},sid:wkSiteSid(s),rival,pay,what,txt:`${wkSiteName(s)}. ${g.kind==='stranger'?'A friend of mine went in there and never came out. ':''}Go in on foot and bring me its ${what}. Whatever else you can carry out is yours.${rival?' Word is another crew is after it too: they won\'t talk first.':''}`})}
+    else if(k==='capture'){const f=foes[Math.floor(r()*foes.length)],pay=price(WKA.pay.capture);if(pay<WKA.min)continue;out.push({key,kind:k,tgt:{side:f},sid:null,pay,txt:`${sideName(f)} is at war with us. Board one of their capital ships or bases and take it, on foot or with your companies. Any of theirs will do.`})}
+    else if(k==='courier'){const D=Object.values(S.stations).filter(R=>R&&R.sid!==pl.sid&&R.hull>0&&R.owner!=='brood'&&R.owner!=='player'&&R.kind!=='hive'&&HOP[pl.sid][R.sid]>=1&&HOP[pl.sid][R.sid]<=3+tier).sort((a,b)=>a.sid<b.sid?-1:1);if(!D.length)continue;const R=D[Math.floor(r()*D.length)],j=HOP[pl.sid][R.sid],pay=price(WKA.pay.courier+WKA.pay.perJump*j);if(pay<WKA.min)continue;
+      const rn=wkRng('rcv'+key);out.push({key,kind:k,tgt:{st:R.sid,who:wkPick(rn,WK_GNM.a)+' '+wkPick(rn,WK_GNM.b)},sid:R.sid,pay,txt:`A sealed packet for ${R.name} in ${DEF[R.sid].name} (${j} jump${j===1?'':'s'}). Hand it over in person; don't open it. You have ${Math.round(WKA.courierT/60)} minutes.`})}}
+  return out}
+function wkAsgOpen(P){return(P.asg||[]).filter(a=>a.state==='open'||a.state==='done')}
+// ---- the actions (dock actions: a guest's run on the host)
+// wkacc: placeKey|giverId|offerKey  ·  wkdec: same  ·  wkpay: asgId  ·  wkgive: asgId|placeKey (courier)  ·  wkcrum: placeKey|giverId
+function wkGiverOf(pk,gid,P){const pl=wkPlaceAny(pk);if(!pl)return{};const g=wkGiversAt(pl,P).find(x=>x.id===gid);return{pl,g}}
+function wkAccept(arg){const[pk,gid,key]=String(arg).split('|~|'),P=S.player,{pl,g}=wkGiverOf(pk,gid,P);if(!g)return'They are not here.';const o=wkOffers(g,pl,P).find(x=>x.key===key);if(!o)return'That job has gone.';
+  if(wkAsgOpen(P).length>=WKA.max)return`You have ${WKA.max} assignments already: finish one first.`;
+  const a={id:S.nextId++,key,gid:g.id,gname:g.name,gkind:g.kind,payer:g.payer,stand:g.stand,kind:o.kind,tgt:o.tgt,sid:o.sid,pay:o.pay,txt:o.txt,what:o.what,rival:o.rival?1:0,at:pl.name,atK:pl.k,atSid:pl.sid,T:S.T,state:'open'};
+  if(o.kind==='courier')a.until=S.T+WKA.courierT;P.asg=P.asg||[];P.asg.push(a);try{stEv(P,'asg')}catch(e){}return`✓ Taken: ${WK_KN[a.kind]} for ${g.name}. It is in your journal.`}
+function wkDecline(arg){const[pk,gid,key]=String(arg).split('|~|'),P=S.player;(P.wkDecl=P.wkDecl||{})[key]=1;for(const k in P.wkDecl)if(+k.split('|')[2]<Math.floor(S.T/WK.per)-1)delete P.wkDecl[k];return'"Suit yourself."'}
+function wkSettle(P,a,how){const got=transfer(a.payer,'player',a.pay);a.state='paid';a.paid=got;a.paidT=S.T;
+  if(a.stand){try{standWork(P,a.stand,a.gkind==='sworn'?WKA.stand.sworn:a.gkind==='gov'?WKA.stand.gov:WKA.stand.official,'an assignment')}catch(e){}}
+  const R=(P.wkRel=P.wkRel||{})[a.gid]=(P.wkRel||{})[a.gid]||{done:0};R.done++;R.T=S.T;try{stEv(P,'asgdone')}catch(e){}
+  return`✓ ${how||'Paid'}: ${fmt(got)} cr from ${a.payer.startsWith('ind_')?a.gname:a.payer.startsWith('corp_')?MAKERS[a.payer.slice(5)].name:sideName(a.payer)}${got<a.pay?` (all they had of the ${fmt(a.pay)} agreed)`:''}.`}
+function wkCollect(arg){const P=S.player,a=(P.asg||[]).find(x=>String(x.id)===String(arg).split('|')[0]);if(!a)return'';if(a.state!=='done')return'"It isn\'t done yet."';return wkSettle(P,a)}
+function wkGive(arg){const[id,pk]=String(arg).split('|'),P=S.player,a=(P.asg||[]).find(x=>String(x.id)===id),pl=wkPlaceAny(pk);if(!a||a.kind!=='courier'||a.state!=='open')return'';if(!pl||pl.sid!==a.tgt.st)return'Wrong place.';
+  a.state='done';return wkSettle(P,a,`Delivered to ${a.tgt.who}. Paid on ${a.gname}'s account`)}
+function wkAsgFail(P,a,why){if(a.state!=='open')return;a.state='failed';a.why=why;const R=(P.wkRel=P.wkRel||{})[a.gid];if(R&&R.done>0)R.done--;keyFeed(pkeyOf(P),`✕ Assignment failed: ${WK_KN[a.kind]} for ${a.gname}. ${why}`,'bad')}
+function wkContactRum(arg){const[pk,gid]=String(arg).split('|~|'),P=S.player,{pl,g}=wkGiverOf(pk,gid,P);if(!g)return'They are not here.';P.wkHeard=P.wkHeard||{};const hk=pk+'|'+gid+'|'+Math.floor(S.T/WK.per);if(P.wkHeard[hk])return'"That\'s all for now."';
+  const t=wkTier(P,gid),cost=t>=2?0:150,relI=t>=3?4:3,c=wkRumour(P,pl,'contact',relI);if(!c)return'"Nothing you\'d want."';if(cost){if(P.credits<cost)return`It costs ${cost} cr.`;if(transfer('player',g.payer,cost)!==cost)return'The payment did not go through.'}
+  P.wkHeard[hk]=1;wkLeadAdd(P,c,'contact',pl,true);try{stEv(P,'rumour')}catch(e){}return`✓ "${c.txt}"${cost?` (${cost} cr)`:''} · in your journal`}
+{const o=dockAction;dockAction=function(act,arg){if(act==='wkacc'){dockErr=wkAccept(arg);return}if(act==='wkdec'){dockErr=wkDecline(arg);return}if(act==='wkpay'){dockErr=wkCollect(arg);return}if(act==='wkgive'){dockErr=wkGive(arg);return}if(act==='wkcrum'){dockErr=wkContactRum(arg);return}return o.apply(this,arguments)}}
+// ---- how assignments finish in the galaxy
+// a capture: any boarding won against the side named
+{const o=bdBoardDone;bdBoardDone=function(o2){const X=W&&W.bdOn,side=X&&X.e?bdTgtSide(X.e):null,res=o2&&o2.res;const r=o.apply(this,arguments);try{if(res==='win'&&side){const P=S.player;for(const a of P.asg||[])if(a.state==='open'&&a.kind==='capture'&&a.tgt.side===side){a.state='done';a.doneT=S.T;keyFeed(pkeyOf(P),`✓ Assignment done: you took a ${sideName(side)} prize. Report to ${a.gname} at ${a.at} to be paid.`,'good');break}}}catch(e){console.error(e)}return r}}
+// time running out, targets gone
+function wkAsgTick(){if(NET.cl||!S)return;for(const P of[S.player,...Object.values(S.pilots||{})]){if(!P||!P.asg)continue;for(const a of P.asg){if(a.state!=='open')continue;
+    if(a.until&&S.T>a.until)wkAsgFail(P,a,'Too late: the packet is worthless now.');else if(a.kind==='salvage'){const s=ruById(a.tgt.ru);if(!s||s.spent)wkAsgFail(P,a,'Someone else stripped the site first.')}}
+  P.asg=P.asg.filter(a=>!(a.state==='paid'||a.state==='failed')||S.T-(a.paidT||a.T)<3600).slice(-12)}}
+{const o=strategicTick;strategicTick=function(){const r=o.apply(this,arguments);try{wkAsgTick()}catch(e){console.error(e)}return r}}
+// ---- in the journal: the assignments above the leads
+function wkAsgHtml(P){const L=(P.asg||[]).filter(a=>a.state!=='paid'||S.T-a.paidT<600);if(!L.length)return'';const st={open:'under way',done:'done: report back to be paid',paid:'paid',failed:'failed'};
+  return`<div class="lab" style="margin:4px 0 6px;text-align:left">Assignments</div><div style="text-align:left">${L.map(a=>`<div style="margin:0 0 8px;padding:6px 8px;border-left:3px solid ${a.state==='done'?'#7fe3a0':a.state==='failed'?'#ff8f6b':'#9ec8ff'}"><div><b>${WK_KN[a.kind]}</b> for ${esc(a.gname)} (${esc(a.at)}) · ${fmt(a.pay)} cr</div><div class="note" style="margin:2px 0 0">${esc(a.kind==='courier'?`Packet for ${a.tgt.who} at ${S.stations[a.tgt.st]?S.stations[a.tgt.st].name:'?'}, ${DEF[a.tgt.st].name}${a.state==='open'?` · ${Math.max(0,Math.ceil((a.until-S.T)/60))} min left`:''}`:a.txt)} · <b>${st[a.state]}</b>${a.why?' · '+esc(a.why):''}</div></div>`).join('')}</div>`}
+{const o=wkJournalHtml;wkJournalHtml=function(P,inDock){const h=o.apply(this,arguments),a=wkAsgHtml(P);if(!a)return h;const i=h.indexOf('<div style="max-height:52vh');return i>0?h.slice(0,i)+a+h.slice(i):a+h}}
+{const o=homeHtml;homeHtml=function(c,P,srcs,p){let h=o.apply(this,arguments);try{if(P===S.player&&!LR&&!(P.leads||[]).length&&wkAsgHtml(P))h+=`<div class="rcard" style="margin-top:12px">${wkAsgHtml(P)}</div>`}catch(e){lrErr(e)}return h}}
+// ---- the people: placed in the plan of the place (the bar for contacts and strangers, the public rooms for officials)
+function wkGiverFolk(H,P){const pl=wkPlaceH(H);if(!pl)return;const Pp=S.player,bar=WK_BAR.filter(r=>P.rooms[r]),pub=WK_PUB.filter(r=>P.rooms[r]),G=wkGiversAt(pl,Pp);
+  for(const g of G){const rooms=g.bar?(bar.length?bar:pub):(pub.length?pub:bar);const q=wkSpot(P,rooms,'gv'+g.id+pl.k,1.2);if(!q)continue;P.person({x:q.x,z:q.z,y:q.y,yaw:q.yaw,role:g.kind==='official'||g.kind==='sworn'?'officer':g.kind==='stranger'?'pilot':'bar',act:'idle',room:q.room,giver:g.id});
+    P.stn('wkg_'+g.id,q.fx,q.fz,q.y,q.x,q.z,g.name,g.role,{wkGiver:g.id,perm:'all'})}
+  // a receiver waiting for a packet you carry
+  for(const a of Pp.asg||[]){if(a.kind!=='courier'||a.state!=='open'||a.tgt.st!==pl.sid)continue;const q=wkSpot(P,bar.length?bar:pub,'rcv'+a.id,1.2);if(!q)continue;P.person({x:q.x,z:q.z,y:q.y,yaw:q.yaw,role:'pilot',act:'idle',room:q.room});P.stn('wkr_'+a.id,q.fx,q.fz,q.y,q.x,q.z,a.tgt.who,'waiting for a packet',{wkRcv:a.id,perm:'all'})}}
+{const o=DR_SITE.def.plan;DR_SITE.def.plan=function(H){const P=o.apply(this,arguments);try{wkGiverFolk(H,P)}catch(e){lrErr(e)}return P}}
+{const o=CW_SITE.def.plan;CW_SITE.def.plan=function(H){const P=o.apply(this,arguments);try{wkGiverFolk(H,P)}catch(e){lrErr(e)}return P}}
+function wkGiverKey(sidOrPl){try{const P=S.player;return'|g:'+(P.asg||[]).filter(a=>a.kind==='courier'&&a.state==='open').map(a=>a.id).join(',')+'|'+(P.sworn||'')}catch(e){return''}}
+{const o=DR_SITE.def.key;DR_SITE.def.key=function(H){let k=o.apply(this,arguments);try{const pl=wkPlaceH(H);k+=wkGiverKey()+'|'+wkGiversAt(pl,S.player).map(g=>g.id).join(',')}catch(e){}return k}}
+{const o=CW_SITE.def.key;CW_SITE.def.key=function(H){let k=o.apply(this,arguments);try{const pl=wkPlaceH(H);k+=wkGiverKey()+'|'+wkGiversAt(pl,S.player).map(g=>g.id).join(',')}catch(e){}return k}}
+// ---- the talk: a few lines and 2 to 4 replies
+const WK_HELLO={contact:['"You again. Good. I have work, if you want it."','"Sit down. I don\'t do business standing up."','"Back so soon? The galaxy keeps me busy."'],official:['"State your business, pilot."','"We have work for contractors. Don\'t make me regret it."'],
+  sworn:['"One of ours. Good. Listen carefully."','"The war needs pilots who can walk as well as fly."'],fixer:['"The company has a problem it would rather not post on a board."'],gov:['"The governor is busy. I handle what she can\'t."'],stranger:['"You fly? Then maybe you can help me."','"Please. I can pay. Not much, but I can pay."']};
+function wkGiverTalk(H,gid,i0){const pl=wkPlaceH(H),P=S.player;if(!pl)return;const g=wkGiversAt(pl,P).find(x=>x.id===gid);if(!g)return;const t=wkTier(P,g.id),rel=(P.wkRel||{})[g.id],hello=WK_HELLO[g.kind]||['"Yes?"'],lines=[hello[(rel&&rel.done||0)%hello.length]];
+  if(g.kind==='sworn'&&P.sworn!==g.payer){wkTalk(H,{who:g.name,sub:g.role,lines:[`"I brief ${sideName(g.payer)}'s sworn pilots. Swear to us and come back."`],opts:[{t:'"Understood."',a:'bye'}]});return}
+  const due=(P.asg||[]).filter(a=>a.gid===g.id&&a.state==='done'),offers=wkOffers(g,pl,P),i=Math.min(i0|0,Math.max(0,offers.length-1)),o=offers[i],opts=[];
+  if(g.kind==='contact')lines.push(`(${g.role} · ${['','new to you','knows your work','trusts you'][t]})`);
+  if(due.length){lines.push(`"You've done what we agreed. Here's your money."`);opts.push({t:`"I'll take my pay." (${fmt(due[0].pay)} cr)`,fn:H2=>{dockClick('wkpay',String(due[0].id));wkGiverTalk(H2,gid,0);H2.wkD.lines.unshift(dockErr)}})}
+  else if(o){lines.push(`"${o.txt}"`,`${WK_KN[o.kind]} · ${fmt(o.pay)} cr${o.rival?' · a rival crew':''}`);
+    opts.push({t:'"I\'ll take it."',fn:H2=>{dockClick('wkacc',[pl.k,g.id,o.key].join('|~|'));const m=dockErr;wkGiverTalk(H2,gid,0);H2.wkD.lines.unshift(m);dockErr=''}},{t:'"Not for me."',fn:H2=>{dockClick('wkdec',[pl.k,g.id,o.key].join('|~|'));const m=dockErr;wkGiverTalk(H2,gid,0);H2.wkD.lines.unshift(m);dockErr=''}});
+    if(offers.length>1)opts.push({t:'"Anything else?"',fn:H2=>wkGiverTalk(H2,gid,(i+1)%offers.length)})}
+  else lines.push(wkAsgOpen(P).filter(a=>a.gid===g.id).length?'"Finish what you have for me first."':'"Nothing for you this shift. Come back later."');
+  if(g.kind==='contact'&&opts.length<3)opts.push({t:t>=2?'"Heard anything?"':'"Heard anything?" (150 cr)',fn:H2=>{dockClick('wkcrum',[pl.k,g.id].join('|~|'));const m=dockErr;wkGiverTalk(H2,gid,i);H2.wkD.lines.unshift(m);dockErr=''}});
+  opts.push({t:'"Goodbye."',a:'bye'});wkTalk(H,{who:g.name,sub:g.role,lines,opts})}
+function wkRcvTalk(H,id){const P=S.player,a=(P.asg||[]).find(x=>x.id===id),pl=wkPlaceH(H);if(!a||!pl)return;wkTalk(H,{who:a.tgt.who,sub:'waiting for a packet',lines:[`"You're from ${a.gname}? Hand it over."`],opts:[{t:'Hand over the packet',fn:H2=>{dockClick('wkgive',a.id+'|'+pl.k);const m=dockErr;wkTalk(H2,{who:a.tgt.who,sub:'',lines:[m||'"Thanks."'],opts:[{t:'"Goodbye."',a:'bye'}]})}},{t:'"Not yet."',a:'bye'}]})}
+{const o=lrUseS;lrUseS=function(s){const H=LR;if(H&&s&&s.wkGiver){wkGiverTalk(H,s.wkGiver,0);return}if(H&&s&&s.wkRcv){wkRcvTalk(H,s.wkRcv);return}return o.apply(this,arguments)}}
+
+// ============================================================ STEP 5: ruins and wrecks on foot (Walk around design, 7 Dec 2026)
+// Design (the Walk around doc): "Bought or rumoured locations; real, picked-over or trapped, and every one has loot at the end
+// (trapped ones are more dangerous on the way). Wrecks can still be salvaged with a mining laser, or boarded first: dark corridors,
+// vacuum, breaches to cut through, old security robots, scavengers. Wrecks come from real battles; your own losses can be boarded.
+// Never empty." Decided: "Loot: only what you and your drone can carry comes out, and it's delivered to your stash at your base."
+// "Co-op loot: each pilot gets their own loot." "Mission length: from about 2 minutes for a small wreck." "Rival crews: hostile on
+// sight, fought only." Keys and shortcuts: "tied to one target, used up when spent, priced by the target's difficulty; some are fake."
+// Built here, on the boarding engine (layouts, doors, hacks, the torch, robots, guards, your drone, grenades):
+//   WHAT    every found ruin (S.ruins: Small and Large ruins, gas-giant wrecks, capital wrecks fallen on a planet, ancient wrecks
+//           in deep space) and every capital wreck drifting in space after a real battle (S.sectors[].wrecks: anyone's, yours too).
+//   GOING IN  close on it slowly (a ruin on a world: come down low beside it, the flight model's descent is no bar) and press the mining key: you go aboard on foot, alone with your drone. Your
+//           ship waits, held where you left it and not hurt while you are inside (as on a boarding). Leave by the way you came.
+//   INSIDE  a layout by size (3 compartments for a small site, about 2 minutes; 6 for a large one; 7 for an ancient wreck), lights
+//           out, its doors locked (hack, torch, a charge or a bought code), old security robots, a security console; scavengers
+//           on space wrecks; a trapped ruin hides traps (mines, alarms that seal the doors) and wakes more robots; a rival crew,
+//           when there is one, comes in behind you and is hostile on sight. A scout drone shows traps; a bought route disarms them.
+//   LOOT    caches in the compartments hold the site's own real contents (the ruin's loot, the wreck's salvage points); the last
+//           compartment's cache always holds something. You carry WKW.carry.me t and your drone WKW.carry.slot t per storage
+//           slot (blueprints and logs weigh nothing). What you carry out goes by a Compact freighter to your base (your Lair's
+//           stash, else your Depot's or Station's store, else your home vault), raidable on the way, the fee to the Compact; what
+//           you leave stays in the site for next time. Go down and what you carried drops back where it came from.
+//   TIES    a salvage assignment's flight recorder or survey record is in the last cache; some sites hold a data core (a lead).
+// Nothing is made or destroyed: the ledger counts what you carry (P.wkBag) under your ship and vault. UNTUNED (WKW).
+const WKW={carry:{me:12,slot:6},reach:{space:220,ruin:260,alt:160},relV:30,rivalT:45,rivalN:3,scavP:.5,coreP:.4,
+  trapN:[0,3],trapR:1.3,mine:{R:4.5,dmg:40},
+  price:{S:300,L:900,A:1200,C:700,code:450,route:350},fakeP:.2};
+// ---- the bag: what you carry out (per pilot: each co-op pilot their own); counted in the ledger
+function wkBag(P){return P.wkBag=P.wkBag||{}}
+function wkCap(P,B){const F=bdFoot(),D=B&&B.drone,dk=D?D.k:F.drone,slots=dk&&dk!=='none'&&BRD.drones[dk]?(BRD.drones[dk].store||1):0;return WKW.carry.me+(D&&D.dead?0:slots*WKW.carry.slot)}
+{const o=ledger;ledger=function(){const r=o.apply(this,arguments);try{const Y=r.L['Your ship, hold, vault'];for(const P of allPilots()){if(!P||!P.wkBag)continue;const v=invVec(P.wkBag);for(const e of RAWS){Y[e]+=v[e];r.tot[e]+=v[e]}}}catch(e){console.error(e)}return r}}
+// ---- the targets: where they are, how big, what is in them
+function wkWreckOf(sid,id){const L=S.sectors[sid]&&S.sectors[sid].wrecks;return L?L.find(w=>w.id===id)||null:null}
+function wkTgtSize(t){if(t.ru){const s=ruById(t.ru);return s?s.sz==='S'?'S':s.sz==='A'?'A':'L':'S'}const w=wkWreckOf(t.sid,t.wr);return w&&w.cls==='carrier'?'A':w&&(w.cls==='destroyer'||w.cls==='frigate')?'L':'S'}
+function wkTgtName(t){if(t.ru)return wkSiteName(ruById(t.ru));const w=wkWreckOf(t.sid,t.wr);return w?`the wreck of ${w.name}`:'a wreck'}
+function wkTgtKey(t){return t.ru?'ru:'+t.ru:'wr:'+t.wr}
+function wkTgtFate(t){return t.ru?wkFate(ruById(t.ru)):'picked'}
+function wkTgtOK(t){if(t.ru){const s=ruById(t.ru);return!!(s&&!s.spent&&Object.keys(s.loot||{}).length)}const w=wkWreckOf(t.sid,t.wr);return!!(w&&w.pts&&w.pts.some(p=>oreTotal(p)>0))}
+// near enough to go in, from your ship (a ruin you have found; a wreck in this system)
+function wkNearWreck(){const p=W&&W.player,P=S.player;if(!p||!p.alive||P.docked||W.dead||LR||W.bdOn||W.wkOn||W.bdCell)return null;const slow=hyp(p.vx,p.vy,p.vz)<=WKW.relV;
+  for(const s of ruL()){if(!ruSeen(s,P)||!wkTgtOK({ru:s.id}))continue;const here=s.sid?(s.sid===W.sid&&pfIn(p)):(s.sec===W.sid&&!pfIn(p));if(!here)continue;const q=ruPos(s);
+    if(s.sid&&pfSolid(s.sid)){if(hyp(p.x-q.x,p.z-q.z)<WKW.reach.ruin&&p.y-q.y<WKW.reach.alt)return{ru:s.id}}else if(slow&&hyp(p.x-q.x,p.y-q.y,p.z-q.z)<(RU.sz[s.sz].r||120)+WKW.reach.space)return{ru:s.id}}
+  if(!pfIn(p)&&slow)for(const w of(S.sectors[W.sid]&&S.sectors[W.sid].wrecks)||[]){if(!w.pts||!w.pts.some(q=>oreTotal(q)>0))continue;if(hyp(p.x-w.x,p.y-w.y,p.z-w.z)<w.R+WKW.reach.space)return{wr:w.id,sid:W.sid}}return null}
+// ---- the layout: compartments by size, locked doors, robots, traps, caches (seeded by the galaxy and the site: the same for everyone)
+const WK_RMS={ruin:[['Collapsed entry','store'],['Gallery','conc'],['Antechamber','office'],['Long hall','store'],['Undercroft','store'],['Sealed hall','office'],['Reliquary','store']],
+  wreck:[['Hull breach','store'],['Crew deck','bed'],['Engineering','shop'],['Cargo bay','store'],['Magazine','store'],['Flight deck','store'],['Core','store']]};
+function wkLay(t,M){const sz=wkTgtSize(t),r=wkRng('lay'+wkTgtKey(t)),N=sz==='S'?3:sz==='L'?6:7,R=t.ru&&!(ruById(t.ru).sz==='C')?WK_RMS.ruin:WK_RMS.wreck,fate=wkTgtFate(t),seq=[];
+  for(let i=0;i<N;i++){const last=i===N-1,nm=last?R[6]:R[i%6];const q={id:'w'+i,name:nm[0],use:nm[1],hw:5+Math.floor(r()*3)+(i===2&&N>3?2:0),len:last?11:i===0?10:12+Math.floor(r()*5),h:3.6,gw:i===0?0:1,door:i===0?null:(i===1||last||r()<.5)?'lock':null};
+    if(i>0&&(i%2===0||last)&&N>3)q.robot=1;if(i===Math.floor(N/2))q.sec=1;if(last){q.obj=1;q.objName=t.ru?'The last chamber':'The core';q.objSub='what is left in it';q.objUse='Search the last cache'}seq.push(q)}
+  if(fate==='trap')for(let i=1;i<N-1;i++)if(!seq[i].robot&&r()<.6)seq[i].robot=1;
+  const L=bdLayStrip({kind:'wreck',keyRoom:'none',tube:t.ru?'The way out':'Your ship',seq},prHash('wk'+wkTgtKey(t)+galSeed()));
+  // traps: in the middle compartments of a trapped site, on the way through
+  L.traps=[];if(fate==='trap'){const mid=L.rooms.slice(1,-1);for(let k=0;k<mid.length;k++){const Rm=mid[k];if(r()<.75){const x=(Rm.x0+Rm.x1)/2+(r()-.5)*2,z=Rm.z0+(Rm.z1-Rm.z0)*(.35+r()*.3);L.traps.push({x,z,room:Rm.id,kind:r()<.6?'mine':'seal',armed:1})}}}
+  // caches: one in most compartments, the last one at the objective; what each holds comes from the site
+  L.caches=[];L.rooms.forEach((Rm,i)=>{if(i===0)return;const last=i===L.rooms.length-1;if(!last&&r()<.35)return;const x=last?L.obj.x+3:Rm.x1-1.6,z=last?L.obj.z+2.5:(Rm.z0+Rm.z1)/2+(r()-.5)*3;L.caches.push({i:L.caches.length,room:Rm.id,x,z,last})});
+  return L}
+// what each cache holds: the site's real contents, split by kind (the valuable kinds in the last one; salvage spread before it)
+function wkCacheSrc(M){const t=M.tgt,C=M.lay.caches,n=C.length,lastI=C.findIndex(c=>c.last);
+  if(t.ru){const s=ruById(t.ru),keys=Object.keys(s.loot||{}).sort(),rich=k=>k.startsWith('v_')||k.startsWith('bp')||k==='alog'||k==='core'||k==='lattice';const by=C.map(()=>[]);let j=0;
+    for(const k of keys){if(rich(k)||n===1)by[lastI].push(k);else{const ci=C.length>1?(j++%(n-1)):lastI;by[ci>=lastI?ci+1>=n?lastI:ci+1:ci].push(k)}}
+    if(!by[lastI].length&&keys.length)by[lastI].push(keys[keys.length-1]);return C.map((c,i)=>({ru:s.id,keys:by[i]}))}
+  const w=wkWreckOf(t.sid,t.wr),pts=(w&&w.pts||[]).map((p,i)=>i);const core=w?w.pts.findIndex(p=>p.k==='core'):-1;const order=pts.filter(i=>i!==core);const out=C.map(()=>({wr:t.wr,sid:t.sid,pi:[]}));
+  if(core>=0)out[lastI].pi.push(core);order.forEach((pi,k)=>{const ci=n>1?k%n:lastI;out[ci].pi.push(pi)});if(!out[lastI].pi.length&&order.length)out[lastI].pi.push(order[0]);return out}
+// the contents of a cache right now: [[inventory, key, n]]
+function wkCacheInv(src){const out=[];if(src.ru){const s=ruById(src.ru);if(!s)return out;for(const k of src.keys)if((s.loot[k]||0)>0)out.push([s.loot,k,s.loot[k]]);return out}
+  const w=wkWreckOf(src.sid,src.wr);if(!w)return out;for(const pi of src.pi){const p=w.pts[pi];if(!p)continue;for(const k of Object.keys(p.ore).sort())if(p.ore[k]>0)out.push([p.ore,k,p.ore[k]])}return out}
+// ---- going in
+function wkWreckEnter(t){const p=W.player,P=S.player;if(LR||!p||!wkTgtOK(t))return false;const name=wkTgtName(t),sz=wkTgtSize(t),fate=wkTgtFate(t),r=wkRng('scav'+wkTgtKey(t));
+  const w=t.wr?wkWreckOf(t.sid,t.wr):null,owner=w?(FAC_IDS.includes(w.mf)?w.mf:w.side==='pirate'?'pirate':'neutral'):'neutral';
+  const asg=(P.asg||[]).find(a=>a.state==='open'&&a.kind==='salvage'&&a.tgt.ru===t.ru&&t.ru);const keys=(P.wkKeys||[]).filter(k=>k.site===wkTgtKey(t));
+  const scav=t.wr&&r()<WKW.scavP?1+Math.floor(r()*2):0,rival=!!(asg&&asg.rival)||(t.ru&&fate!=='trap'&&sz!=='S'&&r()<.2);
+  const mis={real:1,wreck:1,tgt:t,kind:'wreck',lvl:0,owner,name:name.replace(/^the /,''),tier:sz==='S'?0:sz==='L'?1:2,A:0,G:scav/4,scav,rival,fate,asg:asg&&asg.id,keys:keys.map(k=>k.id),
+    alive:()=>!!(W&&W.wkOn&&(t.ru||wkWreckOf(t.sid,t.wr))),done:o=>wkWreckDone(o)};mis.lay=wkLay(t,mis);mis.src=wkCacheSrc(mis);
+  W.wkOn={t,x:p.x,y:p.y,z:p.z,sid:W.sid};p.vx=p.vy=p.vz=0;let m='x';
+  try{m=iwEnter(BD_WRK,{dk:'board',O:{x:p.x,y:p.y+BD_UP,z:p.z},q:{x:0,y:0,z:0,w:1},sid:W.sid,x:{mis},hello:`Inside ${name}, on foot with your drone. ${fate==='trap'?'Watch your step. ':''}Find what is left; you carry ${wkCap(P)} t out. The way out is behind you.`})}catch(e){lrErr(e);LR=null}
+  if(m!==''||!LR){W.wkOn=null;return false}try{stEv(P,'wreckwalk')}catch(e){}return true}
+// your ship waits: held where you left it, not hurt, while you are inside
+{const o=playerUpdate;playerUpdate=function(dt){const X=W&&W.wkOn,p=W&&W.player;if(X&&p&&LR&&LR.mis&&LR.mis.wreck){p.x=X.x;p.y=X.y;p.z=X.z;p.vx=p.vy=p.vz=0;return}if(X&&!LR)W.wkOn=null;return o.apply(this,arguments)}}
+{const o=damageShip;damageShip=function(e){if(W&&W.wkOn&&e===W.player)return;return o.apply(this,arguments)}}
+{const o=dockChoice;dockChoice=function(){if(W&&W.wkOn)return null;return o.apply(this,arguments)}}
+// the key: the mining key (or the boarding key) near a site you can walk; the boarding's own targets come first
+{const o=asbKey;asbKey=function(){try{const P=S.player;if(W&&!W.bdOn&&!W.bdAsk&&!LR&&!P.docked){const n=asbNear(),hot=n&&n.d<=Math.max(120,n.t.r*.6);const t=!hot&&wkNearWreck();if(t){if(!wkWreckEnter(t))flash('No way in there just now.',true);return true}}}catch(e){lrErr(e)}return o.apply(this,arguments)}}
+addEventListener('keydown',e=>{try{if(!S||!W||!W.player||LR||e.repeat)return;const tg=e.target;if(tg&&(tg.tagName==='INPUT'||tg.tagName==='TEXTAREA'))return;if(e.code!==(KEYB.mine||KEY_DEF.mine))return;if(!pfIn(W.player)&&!PLANETS[W.sid])return;const t=wkNearWreck();if(!t)return;e.preventDefault();e.stopImmediatePropagation();if(!wkWreckEnter(t))flash('No way in there just now.',true)}catch(err){lrErr(err)}},true);
+// a word when you come close
+{const o=playerUpdate;playerUpdate=function(dt){const r=o.apply(this,arguments);try{if(W&&W.player&&!LR&&!(W.t<(W.wkHintT||0))){W.wkHintT=W.t+1;const t=wkNearWreck();const k=t?wkTgtKey(t):null;if(t&&W.wkHint!==k){W.wkHint=k;flash(`${wkTgtName(t)}: ${keyName(KEYB.mine||KEY_DEF.mine)} to go in on foot.`)}else if(!t)W.wkHint=null}}catch(e){}return r}}
+// ---- inside: the site (the boarding's, with the walk's own ending, the caches and the traps; lights out)
+function wkWreckInit(H){const M=H.mis,B=H.bd=bdNew(H);B.A=0;B.G=B.G0=0;B.clear={};B.trail=[];B.allies=[];H.gates={};for(const D of H.Pl.doors)if(D.gate)H.gates[D.gate]={};
+  for(const q of H.Pl.foes)if(q.k==='robot'){const R0=BRD.r,D=H.Pl.doors.find(d=>d.gate===q.face)||bdDoorIn(H.Pl,q.room);B.foes.push({x:q.x,z:q.z,y:0,yaw:D?Math.atan2(D.x-q.x,D.z-q.z):q.yaw,hp:R0.hp,armor:R0.armor,r:R0.r,h:R0.h,dead:false,seen:false,alertT:1e9,nextShot:0,burst:0,k:'robot',room:q.room})}
+  if(M.scav>0){const gw=H.Pl.gw;H.Pl.gw=Object.fromEntries(H.Pl.ord.map((id,i)=>[id,i>0&&i<H.Pl.ord.length-1?1:0]));try{bdGarrison(H,M.scav/BRD.co.size)}finally{H.Pl.gw=gw}}
+  B.G0=Math.max(1e-6,B.foes.filter(f=>f.k!=='robot').length/BRD.co.size);B.G=bdGarG(B);B.sq=0;
+  H.traps=(M.lay.traps||[]).map(x=>Object.assign({},x));H.wkT0=W.t;
+  // what you brought: a bought access code opens every lock; a bought route disarms the traps (a fake one does nothing)
+  const P=S.player;for(const id of M.keys||[]){const k=(P.wkKeys||[]).find(x=>x.id===id);if(!k)continue;P.wkKeys=P.wkKeys.filter(x=>x!==k);
+    if(k.fake){bdSay(B,k.kind==='code'?'The access code is dead: somebody sold you a fake':'The route is wrong: the maintenance ways are blocked');continue}
+    if(k.kind==='code'){for(const g in H.gates)H.gates[g].open=true;bdSay(B,'Your access code opens the locks')}else{for(const x of H.traps)x.armed=0;bdSay(B,'You follow the route you bought: the traps are marked and safe')}}}
+function wkWreckTick(H,dt){const B=H.bd,M=H.mis,t=W.t;if(!B||B.down)return;
+  // the wreck holds together while someone is inside
+  if(M.tgt.wr){const w=wkWreckOf(M.tgt.sid,M.tgt.wr);if(w)w.until=Math.max(w.until||0,S.T+120)}
+  // traps: a scout drone sees them first; stepping on one sets it off
+  const D=B.drone,sees=D&&D.k==='scout'&&!D.dead&&!(D.offT>t);for(const x of H.traps||[]){if(!x.armed)continue;const d=Math.hypot(x.x-H.x,x.z-H.z);if(sees&&d<9&&!x.seen){x.seen=1;bdSay(B,'Your drone marks a trap ahead')}
+    if(d<WKW.trapR){x.armed=0;if(x.kind==='mine'){bdSnd('frag',1);bdBlast(H,x.x,x.z,WKW.mine.R,WKW.mine.dmg);bdSay(B,'A mine under the deck plates!')}else{bdSay(B,'A tripwire: the doors slam shut and the robots wake');bdAlarm(H);for(const f of B.foes)if(f.k==='robot'&&!f.dead&&!f.off){f.seen=true;f.alertT=Math.min(f.alertT,t+.5)}}}}
+  // a rival crew comes in behind you, hostile on sight, making for the last chamber
+  if(M.rival&&!H.wkRiv&&t-H.wkT0>WKW.rivalT){H.wkRiv=1;const sp=H.Pl.spawn,last=H.Pl.ord[H.Pl.ord.length-1],O=H.Pl.obj;for(let i=0;i<WKW.rivalN;i++){const f=bdGuard(H,sp[0]+(i-1)*1.2,sp[1]-1,Math.PI,{room:H.Pl.ord[0],rival:1});f.seen=true;f.alertT=t+1;f.burst=BRD.g.burst;f.fall={room:last,x:O.x,z:O.z+2};f.fell=true;if(f.n)f.n.role='rival'}
+    bdSnd('alarm',.5);bdSay(B,'Another crew is coming aboard behind you')}}
+function wkCacheAt(H,ci){return H.mis.lay.caches[ci]}
+function wkWreckUse(H,s){const B=H.bd,M=H.mis;if(s.retreat){bdEnd(H,'retreat');return true}
+  if(s.wkCache!==undefined||s.helm){const ci=s.helm?M.lay.caches.findIndex(c=>c.last):s.wkCache;const C=wkCacheAt(H,ci);if(C&&B.foes.some(f=>f.room===C.room&&!f.dead&&!f.off&&f.k!=='robot')){bdSay(B,'Not with them still here');return true}H.wkCi=ci;dockErr='';lrPanel('wkloot');return true}
+  return bdShipUse(H,s)}
+// the caches as stations (placed when the plan is built)
+function wkWreckPlan(H){const P=bdShipPlan(H),M=H.mis;for(const c of M.lay.caches){if(c.last)continue;P.prop('crates',c.x,c.z,0,0,{n:2});P.stn('wkc'+c.i,c.x-1.4,c.z,0,c.x,c.z,'Cache','what is left in it: E to search',{wkCache:c.i,ly:2})}P.names=P.names||{};return P}
+// ---- the loot panel: take what you can carry
+function wkLootHtml(H){const M=H.mis,ci=H.wkCi,C=wkCacheAt(H,ci),P=S.player,bag=wkBag(P),cap=wkCap(P,H.bd),used=invMass(bag),items=wkCacheInv(M.src[ci]);
+  let h=`<div class="c-title" style="font-size:19px">${C&&C.last?(M.tgt.ru?'The last chamber':'The core'):'A cache'}</div><div class="c-sub" style="margin:4px 0 10px">You carry ${fmt(Math.round(used*10)/10)} of ${cap} t (you ${WKW.carry.me} t, your drone the rest). What you take goes to your base when you get out.</div><div style="text-align:left;max-height:46vh;overflow:auto">`;
+  if(!items.length&&!(C&&C.last&&(wkTokOf(H)||wkCoreOf(H))))h+='<div class="note">Empty: picked clean.</div>';
+  for(const[o,k,n]of items){const m=mass(k),fit=m>0?Math.floor((cap-used+1e-9)/m):n,can=Math.min(n,fit);h+=`<div style="display:flex;gap:8px;align-items:center;margin:0 0 4px"><span style="flex:1">${esc(ITEMS[k]?ITEMS[k].name:k)} × ${n}</span><span class="note" style="margin:0">${m?m+' t each':'weightless'}</span><button class="btn sm${can>0?' pri':''}" type="button" data-lr="wkt" data-arg="${k}|1"${can>0?'':' disabled'}>Take 1</button><button class="btn sm" type="button" data-lr="wkt" data-arg="${k}|${can}"${can>1?'':' disabled'}>Take ${can>1?can:'all'}</button></div>`}
+  if(C&&C.last){const a=wkTokOf(H);if(a)h+=`<div style="display:flex;gap:8px;align-items:center;margin:8px 0 4px"><span style="flex:1">The ${esc(a.what||'record')} ${esc(a.gname)} wants</span><button class="btn sm pri" type="button" data-lr="wkt" data-arg="@tok|1">Take it</button></div>`;
+    if(wkCoreOf(H))h+=`<div style="display:flex;gap:8px;align-items:center;margin:8px 0 4px"><span style="flex:1">A data core, still warm</span><button class="btn sm pri" type="button" data-lr="wkt" data-arg="@core|1">Read it</button></div>`}
+  return h+`</div>${dockErr?`<div class="note" style="margin:8px 0 0">${esc(dockErr)}</div>`:''}<div class="act" style="justify-content:center;margin-top:10px"><button class="btn" type="button" data-lr="x">Close <kbd>E</kbd></button></div>`}
+function wkTokOf(H){const P=S.player,a=(P.asg||[]).find(x=>x.id===H.mis.asg);return a&&a.state==='open'&&!(P.wkTok||{})[a.id]?a:null}
+function wkCoreOf(H){const P=S.player,k=wkTgtKey(H.mis.tgt);return wkRng('core'+k)()<WKW.coreP&&!(P.wkCore||{})[k]}
+function wkTake(H,arg){const[k,ns]=String(arg).split('|'),M=H.mis,P=S.player,bag=wkBag(P);
+  if(k==='@tok'){const a=wkTokOf(H);if(a){(P.wkTok=P.wkTok||{})[a.id]=1;dockErr=`You have the ${a.what||'record'}: get it out.`}return}
+  if(k==='@core'){(P.wkCore=P.wkCore||{})[wkTgtKey(M.tgt)]=1;const pl={k:'wk:'+wkTgtKey(M.tgt),sid:W.sid,name:wkTgtName(M.tgt)};const c=wkRumour(P,pl,'dealer',3);if(c){wkLeadAdd(P,c,'core',pl,true);dockErr=`The core still holds a log: "${c.txt}" · in your journal`}else dockErr='The core is scrambled: nothing you can read.';return}
+  const it=wkCacheInv(M.src[H.wkCi]).find(x=>x[1]===k);if(!it){dockErr='Not in this cache.';return}const m=mass(k),cap=wkCap(P,H.bd),fit=m>0?Math.floor((cap-invMass(bag)+1e-9)/m):it[2],n=Math.min(+ns||1,it[2],fit);if(n<=0){dockErr='You can\'t carry any more.';return}
+  const got=inv.take(it[0],k,n);inv.add(bag,k,got);dockErr=`✓ ${got} ${ITEMS[k]?ITEMS[k].name:k}`;try{if(M.tgt.wr){const w=wkWreckOf(M.tgt.sid,M.tgt.wr);if(w)for(const p of w.pts)p.last=oreTotal(p)}}catch(e){}}
+// ---- coming out
+function wkBase(P){const k=pkeyOf(P),L=(S.lairs||[]).find(x=>x&&(x.pid||'me')===k&&!x.dead);if(L)return{kind:'lair',L,sid:L.sid,name:'your Lair\'s stash'};
+  const R=Object.values(S.stations).find(R=>R&&R.owner==='player'&&(R.pid||'me')===k&&R.hull>0);if(R)return{kind:'store',R,sid:R.sid,name:`your ${R.pst?'Station':'Depot'}'s store`};
+  const v=P.vaultAt||P.home;return v&&S.stations[v]?{kind:'vault',key:v,sid:v,name:`your vault at ${S.stations[v].name}`}:null}
+function wkReturn(M,load){const t=M.tgt;if(t.ru){const s=ruById(t.ru);if(s){inv.addAll(s.loot,load);return}}const w=wkWreckOf(t.sid,t.wr);if(w&&w.pts.length){inv.addAll(w.pts[w.pts.length-1].ore,load);return}toDebris(S.sectors[(t.sid||W.sid)],invVec(load))}
+function wkDeliver(P,M){const bag=wkBag(P),m=invMass(bag),n=Object.keys(bag).length;if(!n)return'';const load=Object.assign({},bag);for(const k in bag)delete bag[k];const B=wkBase(P),from=W.sid;
+  const path=B?trPath(from,B.sid):null;if(B&&path){const t=haulSend('neutral',from,B.sid,load,'wk:'+S.nextId,`${P.name||'a pilot'}'s finds`,null);if(t){t.own={k:pkeyOf(P),to:B.kind==='vault'?B.key:(P.vaultAt||P.home||B.sid),from:B.sid,wk:B.kind==='lair'?{lair:B.L.id}:B.kind==='store'?{st:B.R.sid}:null};const j=Math.max(0,HOP[from][B.sid]||0),fee=Math.min(P.credits,shipFee(m,j));if(fee>0)transfer('player','neutral',fee);
+      return`Your finds (${fmt(Math.round(m))} t) go by a Compact freighter to ${B.name}${fee?` for ${fmt(fee)} cr`:''}.`}}
+  // no route or no base: your own ship takes what fits; the rest stays where you found it
+  const p=W.player,room=Math.max(0,(p?p.st.cargo:0)-invMass(P.cargo)),take={};let used=0;for(const k of Object.keys(load).sort((a,b)=>baseValue(b)/Math.max(.1,mass(b))-baseValue(a)/Math.max(.1,mass(a)))){const mk=mass(k),c=mk>0?Math.min(load[k],Math.floor((room-used)/mk)):load[k];if(c>0){take[k]=c;used+=c*mk;load[k]-=c}}
+  inv.addAll(P.cargo,take);for(const k in load)if(!(load[k]>0))delete load[k];if(Object.keys(load).length)wkReturn(M,load);return`Your finds went into your hold${Object.keys(load).length?'; what did not fit stays behind':''}.`}
+{const o=shipArrive;shipArrive=function(t){const o2=t&&t.own&&t.own.wk;if(o2){const P=isMe(t.own.k)?S.player:S.pilots&&S.pilots[t.own.k];if(P){if(o2.lair){const L=(S.lairs||[]).find(x=>x.id===o2.lair);if(L){inv.addAll(L.stash,t.load);t.load={};keyFeed(t.own.k,`📦 Your finds reached your Lair's stash: ${haulWhat(t)}.`,'good');return}}
+    if(o2.st){const R=S.stations[o2.st];if(R&&R.owner==='player'){inv.addAll(storeOf(R),t.load);t.load={};keyFeed(t.own.k,`📦 Your finds reached ${R.name}'s store.`,'good');return}}}}return o.apply(this,arguments)}}
+function wkWreckDone(o){const P=S.player;const M=(o&&o.mis)||wkWreckDone.M;W.wkOn=null;if(!M)return;let msg='';
+  if(o.res==='down'){const bag=wkBag(P),load=Object.assign({},bag);for(const k in bag)delete bag[k];if(Object.keys(load).length)wkReturn(M,load);for(const a of P.asg||[])if(P.wkTok&&P.wkTok[a.id])delete P.wkTok[a.id];
+    msg=`You came to back aboard your ship: your drone dragged you out. What you carried is still in ${wkTgtName(M.tgt)}.`}
+  else{msg=wkDeliver(P,M);for(const a of P.asg||[])if(a.state==='open'&&a.kind==='salvage'&&P.wkTok&&P.wkTok[a.id]){delete P.wkTok[a.id];a.state='done';a.doneT=S.T;msg+=` You have the ${a.what||'record'} for ${a.gname}: report to them at ${a.at}.`}}
+  // a site emptied on foot is spent; a wreck stripped to nothing breaks up
+  const t=M.tgt;if(t.ru){const s=ruById(t.ru);if(s&&!Object.keys(s.loot||{}).some(k=>s.loot[k]>0))s.spent=1}else{const w=wkWreckOf(t.sid,t.wr);if(w&&!w.pts.some(p=>oreTotal(p)>0))try{wreckGone(S.sectors[t.sid],w,'empty')}catch(e){}}
+  try{if(msg)feed(msg,o.res==='down'?'warn':'good');flash(msg)}catch(e){}}
+{const o=bdEnd;bdEnd=function(H,res,keep){if(H&&H.mis&&H.mis.wreck){const M=H.mis;wkWreckDone.M=M;const r=o.apply(this,arguments);wkWreckDone.M=null;return r}return o.apply(this,arguments)}}
+function wkWreckHud(H,c,SF){const B=H.bd,M=H.mis,P=S.player,t=W.t;c.textAlign='center';c.font=`600 12px ${SF}`;c.fillStyle='rgba(236,228,207,.9)';const live=B.foes.filter(f=>!f.dead&&!f.off).length,riv=B.foes.filter(f=>f.rival&&!f.dead).length;
+  c.fillText(`CARRYING ${Math.round(invMass(wkBag(P))*10)/10} / ${wkCap(P,B)} t   ·   ${live?live+' hostile'+(live===1?'':'s'):'quiet'}${riv?` · RIVAL CREW ${riv}`:''}${(P.wkTok&&M.asg&&P.wkTok[M.asg])?'   ·   RECORD IN HAND':''}`,VW/2,92);
+  if(B.alarm){c.fillStyle=(t*2%1)<.5?'#ff5d4f':'#ff9a8a';c.font=`700 13px ${SF}`;c.fillText('ALARM · doors sealed',VW/2,128)}
+  c.font=`600 13px ${SF}`;c.fillStyle='#f0d28c';c.fillText(bdObjective(H),VW/2,110);
+  // traps your drone has marked (a stand-in mark: Fable's to draw properly)
+  for(const x of H.traps||[]){if(!x.armed||!x.seen)continue;const q={};lrProj(H,x.x,.15,x.z,q);if(q.behind||q.d>14)continue;c.fillStyle='#ff6a4a';c.font=`700 12px ${SF}`;c.fillText('⚠ TRAP',q.x,q.y)}}
+const BD_WRK=iwSite(Object.assign({},BD_SHIP.def,{plan:wkWreckPlan,title:H=>`${H.mis.name} · on foot`,use:wkWreckUse,
+  panelHtml:(H,k)=>k==='hack'?bdHackHtml(H):k==='wkloot'?wkLootHtml(H):'',panelAct:(H,a,arg)=>{if(a==='hk')bdHackKey(H,+arg);else if(a==='wkt'){wkTake(H,arg);lrPanelDraw()}},
+  tick:H=>{if(!H.bd)wkWreckInit(H);bdTick(H)},bdTick:(H,dt)=>{bdShipTick(H,dt);wkWreckTick(H,dt)},bdHud:wkWreckHud,downTxt:'Your drone is dragging you back to your ship…',
+  // lights out: a derelict is dark but for what you bring (a torch beam on the gun is Fable's to draw)
+  light:(H,fl)=>{G.uniform3f(PM.u.uSun,.06,.06,.07);G.uniform3f(PM.u.uAmb,.2*fl,.21*fl,.25*fl)}}));
+// the boarding's helm objective reads as the last cache here
+{const o=bdObjective;bdObjective=function(H){if(H&&H.mis&&H.mis.wreck){const r=o.apply(this,arguments);return r.replace('Take the helm','Search the last cache')}return o.apply(this,arguments)}}
+// ---- the cartographer: a stall in a colony's market or a freeport's concourse that sells ruin and wreck locations, access codes
+// and maintenance routes (the new rule: which are for sale, and which are fake, comes from the galaxy seed)
+function wkChartPlace(pl){return!!pl&&(pl.k.startsWith('col:')||pl.lawless)}
+function wkChartStock(pl){if(!wkChartPlace(pl))return[];const per=Math.floor(S.T/WK.per),r=wkRng('chart|'+pl.k+'|'+per),L=wkSiteReach(pl.sid,5),out=[];const pick=L.filter(()=>r()<.5).slice(0,4);
+  for(const s of pick){const k='ru:'+s.id,f=wkRng('fake'+k);out.push({key:'loc|'+s.id,site:k,label:`Location: ${wkSiteName(s)}`,price:WKW.price[s.sz]||WKW.price.L,kind:'loc',ru:s.id});
+    if(wkTgtSize({ru:s.id})!=='S'||r()<.5)out.push({key:'code|'+s.id,site:k,label:`Access code: ${wkSiteName(s)}`,price:Math.round(WKW.price.code*(s.sz==='S'?1:1.6)),kind:'code',fake:f()<WKW.fakeP});
+    if(wkFate(s)==='trap'||r()<.3)out.push({key:'route|'+s.id,site:k,label:`Safe route: ${wkSiteName(s)}`,price:Math.round(WKW.price.route*(s.sz==='S'?1:1.6)),kind:'route',fake:f()<WKW.fakeP})}return out}
+function wkChartBuy(arg){const[pk,key]=String(arg).split('|~|'),pl=wkPlaceAny(pk),P=S.player;const it=wkChartStock(pl).find(x=>x.key===key);if(!it)return'Not for sale here.';if((P.wkChart||{})[pk+key+Math.floor(S.T/WK.per)])return'You have that already.';if(P.credits<it.price)return`It costs ${fmt(it.price)} cr.`;
+  const to=vdPayee(pl),paid=transfer('player',to,it.price);if(paid!==it.price){if(paid>0)transfer(to,'player',paid);return'The payment did not go through.'}(P.wkChart=P.wkChart||{})[pk+key+Math.floor(S.T/WK.per)]=1;
+  if(it.kind==='loc'){const s=ruById(it.ru);const c={key:'ru'+s.id,k:'ruin',sid:wkSiteSid(s),ref:{ru:s.id},relI:4,tru:true};c.txt=wkSay(c,true,()=>0);wkLeadAdd(P,c,'chart',pl,true);return`✓ ${it.label}: marked for you and in your journal.`}
+  (P.wkKeys=P.wkKeys||[]).push({id:S.nextId++,site:it.site,kind:it.kind,fake:it.fake?1:0,T:S.T,label:it.label});return`✓ ${it.label}: on your key ring until you use it.`}
+{const o=dockAction;dockAction=function(act,arg){if(act==='wkchart'){dockErr=wkChartBuy(arg);return}return o.apply(this,arguments)}}
+function wkChartHtml(H){const pl=wkPlaceH(H),P=S.player,L=wkChartStock(pl);let h=`<div class="c-title" style="font-size:19px">Cartographer</div><div class="c-sub" style="margin:4px 0 10px">"Charts, codes and the quiet ways in. Every site I sell is real; I don't promise what's left in it." · you have ${fmt(P.credits)} cr</div><div style="text-align:left;max-height:48vh;overflow:auto">`;
+  if(!L.length)h+='<div class="note">"Nothing near enough to sell you. Try again after the next survey comes in."</div>';
+  for(const it of L){const own=!!(P.wkChart||{})[pl.k+it.key+Math.floor(S.T/WK.per)];h+=`<div style="display:flex;gap:8px;align-items:center;margin:0 0 4px"><span style="flex:1">${esc(it.label)}</span><span style="min-width:70px;text-align:right">${fmt(it.price)} cr</span><button class="btn sm${own?'':' pri'}" type="button" data-lr="wkch" data-arg="${esc(it.key)}"${own||P.credits<it.price?' disabled':''}>${own?'Bought':'Buy'}</button></div>`}
+  const K=(P.wkKeys||[]);if(K.length)h+=`<div class="lab" style="margin:10px 0 4px">On your key ring</div>${K.map(k=>`<div class="note" style="margin:0 0 2px">${esc(k.label)}</div>`).join('')}`;
+  return h+`</div>${dockErr?`<div class="note" style="margin:8px 0 0">${esc(dockErr)}</div>`:''}<div class="act" style="justify-content:center;margin-top:10px"><button class="btn" type="button" data-lr="x">Close <kbd>E</kbd></button></div>`}
+function wkChartFolk(H,P){const pl=wkPlaceH(H);if(!wkChartPlace(pl))return;const q=wkSpot(P,WK_PUB.filter(r=>P.rooms[r]).concat(WK_BAR.filter(r=>P.rooms[r])),'chart'+pl.k,1.4);if(!q)return;P.person({x:q.x,z:q.z,y:q.y,yaw:q.yaw,role:'bar',act:'idle',room:q.room,chart:1});P.stn('wkchart',q.fx,q.fz,q.y,q.x,q.z,'Cartographer','ruin and wreck locations, codes, routes',{wkChart:1,perm:'all'})}
+{const o=DR_SITE.def.plan;DR_SITE.def.plan=function(H){const P=o.apply(this,arguments);try{wkChartFolk(H,P)}catch(e){lrErr(e)}return P}}
+{const o=CW_SITE.def.plan;CW_SITE.def.plan=function(H){const P=o.apply(this,arguments);try{wkChartFolk(H,P)}catch(e){lrErr(e)}return P}}
+{const o=lrUseS;lrUseS=function(s){const H=LR;if(H&&s&&s.wkChart){dockErr='';lrPanel('wkchart');return}return o.apply(this,arguments)}}
+{const o=lrPanelHtml;lrPanelHtml=function(k){if(LR&&k==='wkchart')return wkChartHtml(LR);return o.apply(this,arguments)}}
+{const o=lrPanelAct;lrPanelAct=function(a,arg){const H=LR;if(H&&a==='wkch'){const pl=wkPlaceH(H);if(pl)dockClick('wkchart',pl.k+'|~|'+arg);lrPanelDraw();return}return o.apply(this,arguments)}}
+
+//@src 16zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzj_folkart.js
+// ============================================================ step 5's looks (graphics, 7 Dec 2026): the journal as a ledger; marked leads on the map
+// Looks only: the journal's words, buttons and actions are g_rumours.js's and h_assign.js's, untouched (the page is wrapped in
+// a book and styled); the map marker draws what wkMarks() says.
+try{const st=document.createElement('style');st.textContent=`
+.wkbook{position:relative;text-align:left;color:#e6dcc4;background:#1f1a13 repeating-linear-gradient(180deg,transparent 0 25px,rgba(190,160,100,.09) 25px 26px);border:1px solid #5d4c2e;border-left:12px solid #3b2a1a;border-radius:2px 6px 6px 2px;padding:14px 16px 12px 40px;box-shadow:inset 0 0 26px rgba(0,0,0,.5),inset 3px 0 0 rgba(0,0,0,.35)}
+.wkbook::before{content:"";position:absolute;left:28px;top:0;bottom:0;width:1px;background:rgba(214,96,80,.5)}
+.wkbook::after{content:"";position:absolute;left:-9px;top:14px;bottom:14px;width:5px;background:repeating-linear-gradient(180deg,#8a7446 0 3px,transparent 3px 22px)}
+.wkbook .c-title{font-family:Georgia,"Times New Roman",serif;font-style:italic;font-weight:600;letter-spacing:.01em;color:#f1e6c8;padding-bottom:5px;border-bottom:3px double rgba(190,160,100,.5)}
+.wkbook .c-sub{font-family:Georgia,"Times New Roman",serif;font-style:italic;color:#b5a684}
+.wkbook .lab{font-family:Georgia,"Times New Roman",serif;font-style:italic;font-size:14px;letter-spacing:.02em;text-transform:none;color:#d9c79a;border-bottom:1px solid rgba(190,160,100,.35);padding-bottom:2px}
+.wkbook div[style*="border-left:3px"]{position:relative;font-family:Georgia,"Times New Roman",serif;font-size:14.5px;line-height:1.35;border-bottom:1px dashed rgba(190,160,100,.28);padding:5px 6px 7px 8px!important}
+.wkbook div[style*="rgba(200,210,225"]{border-left-color:transparent!important}
+.wkbook div[style*="border-left:3px"][style*="#f0b24a"]{background:linear-gradient(90deg,rgba(240,178,74,.13),transparent 70%)}
+.wkbook div[style*="border-left:3px"][style*="#f0b24a"]::before{content:"";position:absolute;left:-33px;top:6px;width:20px;height:13px;background:#c8862c;clip-path:polygon(0 0,100% 0,100% 100%,0 100%,22% 50%)}
+.wkbook .note{font-family:"Saira Semi Condensed",sans-serif;font-size:12px;color:#ad9f80}
+.wkbook .note b{color:#e9d9a8}
+.wkbook .btn.sm{background:rgba(60,46,26,.7);border-color:#6a5733;color:#e6dcc4;font-size:11px;padding:2px 9px}
+`;document.head.appendChild(st)}catch(e){}
+{const o=wkJournalHtml;wkJournalHtml=function(P,inDock){const h=o.apply(this,arguments);if(typeof IW_ART!=='object'||!IW_ART.on)return h;
+  // the Close button stays outside the book
+  const i=inDock?-1:h.lastIndexOf('<div class="act" style="justify-content:center');return i>0?`<div class="wkbook">${h.slice(0,i)}</div>${h.slice(i)}`:`<div class="wkbook">${h}</div>`}}
+// the map: a pinned page-marker over each system a marked lead points to, with the count when more than one
+{const o=drawMap;drawMap=function(){const r=o.apply(this,arguments);try{if(typeof IW_ART==='object'&&IW_ART.on&&S&&S.player&&!(typeof mapZoom!=='undefined'&&mapZoom)&&!S.unb&&!S.training){const M=wkMarks(),w=mcv.clientWidth,h=mcv.clientHeight,c=mctx,t=performance.now()/1000;
+      for(const sid in M){const d=DEF[sid];if(!d)continue;const[x,y]=mapXY(d,w,h),rr=Math.round((d.kind==='core'?22:d.kind==='void'?13:18)*mapK(w,h)),px=x-rr*.15,py=y-rr-9+Math.sin(t*2+x)*1.2,n=M[sid].length;
+        c.save();c.strokeStyle='rgba(240,178,74,.55)';c.lineWidth=1;c.setLineDash([2,3]);c.beginPath();c.arc(x,y,rr+6,0,TAU);c.stroke();c.setLineDash([]);
+        // the pin's shaft, the page-marker (a notched ribbon) and its star
+        c.strokeStyle='#070b16';c.lineWidth=3;c.beginPath();c.moveTo(px,py+15);c.lineTo(px,py-2);c.stroke();c.strokeStyle='#e9dfc6';c.lineWidth=1.4;c.beginPath();c.moveTo(px,py+15);c.lineTo(px,py-2);c.stroke();
+        c.beginPath();c.moveTo(px,py-13);c.lineTo(px+17,py-13);c.lineTo(px+12.5,py-7.5);c.lineTo(px+17,py-2);c.lineTo(px,py-2);c.closePath();c.fillStyle='#f0b24a';c.fill();c.strokeStyle='#070b16';c.lineWidth=1.3;c.stroke();
+        c.fillStyle='#1c1408';c.font='700 9px "Saira Semi Condensed",sans-serif';c.textAlign='center';c.fillText(n>1?String(n):'★',px+6.5,py-4.3);c.restore()}}}catch(e){}return r}}
+
+//@src 16zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzk_ruinart.js
+// ============================================================ walkable ruins and derelicts, dressed (graphics, 7 Dec 2026)
+// The sites of 16…i_wrecks.js (BD_WRK) read as what they are. A RUIN: worn stone in place of a station's fittings, pilasters
+// (some broken off), panels of dim glyphs, an inlaid ring in each floor, lintels and hanging roots, rubble at the walls' feet,
+// a fall of light where the entry's roof gave way, a standing stone in the last chamber; its consoles are plinths, its caches
+// stone coffers. A DERELICT (a wreck, or a crashed hull): the owner's style gone dark and scorched, a breach in the first
+// compartment's side open to the stars, red emergency lamps (half of them dead), cables hanging from the deckhead that spark,
+// deckhead panels hanging loose, scorch on the deck, buckled plates; its caches strapped cargo cases with a status lamp.
+// TRAPS: an armed mine shows a faint blinking pip between the deck plates, a tripwire a faint line across at shin height, if
+// you look; one your scout drone has marked gets a pulsing ring on the deck. Looks only: the layout, cover, solids, caches,
+// traps and every number are i_wrecks.js's. Everything here is on a wall (within .45 m), on the deck as paint or low rubble
+// at the wall's foot, or overhead above head height. The designs are this game's own.
+const WKART={glyph:[[.3,.9,.8],[.95,.7,.3],[.7,.5,1]],spark:.5};
+function wkArtPlan(H,P){const M=H.mis,L=M.lay,ruin=!!(M.tgt&&M.tgt.ru)&&P.names&&P.names[L.rooms[0].id]==='Collapsed entry',S0=P.S,off={neon:0,holo:0,notices:0,banners:0,stacks:0,hang:0};
+  P.wk={ruin,fate:M.fate,seed:prHash('wkart'+M.name)};
+  P.S=ruin?Object.assign({},S0,off,{wall:[.37,.35,.31],trim:[.29,.27,.23],floor:[.25,.24,.22],ceil:[.2,.19,.18],metal:[.42,.4,.35],dark:[.1,.1,.09],wood:[.3,.26,.2],vary:.09,pipes:0,panels:0,curves:0,rivets:0,patch:0,arches:0,ribs:0,scrap:0,glass:0,plants:0})
+    :Object.assign({},S0,off,{wall:scaleC(S0.wall,.62),trim:scaleC(S0.trim,.6),floor:scaleC(S0.floor,.6),ceil:scaleC(S0.ceil,.5),metal:scaleC(S0.metal,.7),vary:Math.max(.08,S0.vary||0),patch:1,glass:0,plants:0});
+  for(const id in P.rooms){P.rooms[id].dimw=1;P.rooms[id].nolamp=1}
+  for(const p of P.props){if(p.k==='crates'&&L.caches.some(c=>Math.abs(c.x-p.x)<.05&&Math.abs(c.z-p.z)<.05))p.a=Object.assign({},p.a,{wk:ruin?'ruin':'wreck'});else if(ruin&&p.k==='console')p.a=Object.assign({},p.a,{wk:'ruin'})}
+  if(ruin)P.props=P.props.filter(p=>p.k!=='bigscreen')}
+{const o=BD_WRK.def.plan;BD_WRK.def.plan=function(H){const P=o.apply(this,arguments);try{if(typeof IW_ART==='object'&&IW_ART.on&&!IW_ART.wkOff)wkArtPlan(H,P)}catch(e){lrErr(e)}return P}}
+// the caches and (in a ruin) the consoles, inside the footprints their props already have
+{const o=IW_ART.draw.crates;IW_ART.draw.crates=function(X){const a=X.a,f=X.f,B0=GB.prototype.box0;if(!a||!a.wk)return o.apply(this,arguments);const gc=WKART.glyph[(X.seed||0)%3];
+  if(a.wk==='ruin'){const ST=[.4,.38,.33],DK=[.2,.19,.17];B0.call(f(-.3,.1,0),1.5,.2,1,DK);B0.call(f(-.3,.5,0),1.3,.6,.84,ST);B0.call(f(-.3,.86,0,cvRy(.06)),1.44,.14,.96,scaleC(ST,1.1));B0.call(f(-.3,.96,0,cvRy(.06)),1,.08,.6,ST);
+    B0.call(f(-.3,.8,0),1.32,.025,.86,gc,.7);for(let k=0;k<4;k++)B0.call(f(-.75+k*.3,.5,.425),.12,.3-(k%2)*.1,.012,gc,.5);for(const s of[-1,1])B0.call(f(-.3+s*.68,.3,0),.08,.4,.9,DK);
+    f(.72,.3,.3).cyl(.2,.26,.6,7,scaleC(ST,.9));f(.72,.63,.3).cyl(.12,.2,.08,7,DK);B0.call(f(.7,.08,-.4,cvRy(.5)),.5,.16,.36,scaleC(ST,.8));X.g.T=null;return}
+  const C=[.24,.27,.25],D=[.07,.075,.09];B0.call(f(-.3,.42,0),1.5,.84,1,C);B0.call(f(-.3,.86,0),1.56,.06,1.06,scaleC(C,.7));for(const s of[-1,1]){B0.call(f(-.3+s*.5,.43,0),.1,.9,1.04,D);B0.call(f(-.3+s*.5,.6,.525),.14,.1,.03,[.5,.5,.52])}
+  for(const sx of[-1,1])for(const sz of[-1,1])B0.call(f(-.3+sx*.74,.42,sz*.49),.06,.86,.06,scaleC(C,.6));B0.call(f(-.3,.62,.512),.3,.16,.012,D);B0.call(f(-.36,.62,.52),.08,.06,.012,[1,.7,.2],.9);B0.call(f(-.24,.62,.52),.1,.03,.012,[.3,.9,.5],.6);
+  for(let k=0;k<5;k++)B0.call(f(-.9+k*.3,.2,.512),.16,.14,.012,k%2?D:[.9,.7,.1],k%2?0:.25);B0.call(f(.74,.2,.2,cvRy(.4)),.5,.4,.5,scaleC(C,.85));B0.call(f(.74,.42,.2,cvRy(.4)),.52,.04,.52,D);X.g.T=null}}
+{const o=IW_ART.draw.console;IW_ART.draw.console=function(X){const a=X.a,f=X.f,B0=GB.prototype.box0;if(!a||a.wk!=='ruin')return o.apply(this,arguments);const ST=[.4,.38,.33],gc=WKART.glyph[(X.seed||0)%3];
+  // a plinth with a sloped slab of lit glyphs
+  B0.call(f(0,.08,0),1.3,.16,.7,[.2,.19,.17]);B0.call(f(0,.5,0),1,.7,.5,ST);B0.call(f(0,.9,0),1.2,.1,.62,scaleC(ST,1.1));B0.call(f(0,1.02,.02,cvRx(-.45)),1.1,.05,.5,scaleC(ST,.8));
+  for(let k=0;k<5;k++)B0.call(f(-.4+k*.2,1.05,.03,cvRx(-.45)),.1,.012,.2+((k*7)%3)*.08,gc,.8);B0.call(f(0,.5,.255),.5,.4,.012,gc,.35);X.g.T=null}}
+// the fixed dressing, built with the rooms
+function wkArtDress(P,g,glow,K){const wk=P.wk,S0=P.S,B0=GB.prototype.box0,rn=cvBrRng(wk.seed||7),gc=WKART.glyph[(wk.seed||0)%3],D=[.06,.06,.07],spk=P._wkSpk=[];
+  const bx=(x,y,z,w,h,d,c,em,q)=>{B0.call(g.set(x,y,z,q),w,h,d,c,em)},v=(c,a)=>scaleC(c,1-(a||.1)+rn()*(a||.1)*2),ord=P.ord||Object.keys(P.rooms);
+  ord.forEach((id,ri)=>{const R=P.rooms[id];if(!R||R.par)return;const x0=R.x0,x1=R.x1,z0=R.z0,z1=R.z1,y=R.y||0,h=R.h||3.6,len=z1-z0,wd=x1-x0,cx=(x0+x1)/2,cz=(z0+z1)/2,last=ri===ord.length-1,W=s=>s>0?x1:x0;
+    // nothing against a wall where the layout's own props or stations stand
+    const free=(s,z,r)=>!(P.props||[]).some(p=>Math.abs(p.x-W(s))<2&&Math.abs(p.z-z)<r+1.3)&&!(P.st||[]).some(q=>Math.abs(q.x-W(s))<2.2&&Math.abs(q.z-z)<r+1);
+    if(wk.ruin){const ST=S0.wall,LT=scaleC(ST,1.25);
+      for(const s of[-1,1]){const i=-s;let k=0;for(let z=z1-1.6;z>z0+1.2;z-=3.1,k++){if(!free(s,z,.5))continue;const broke=rn()<.4,hh=broke?1+rn()*1.4:h;
+          bx(W(s)+i*.17,y+hh/2,z,.34,hh,.56,v(LT));bx(W(s)+i*.2,y+.12,z,.44,.24,.7,v(scaleC(ST,.9)));if(broke){bx(W(s)+i*.17,y+hh+.06,z+.05,.3,.14,.4,v(LT),0,cvRx(.3));bx(W(s)+i*.3,y+.1,z+.6+rn()*.3,.36,.2,.3,v(LT),0,cvRy(rn()*2))}else bx(W(s)+i*.2,y+h-.14,z,.44,.28,.7,v(scaleC(ST,.9)));
+          // between the pilasters: a slab of glyphs, dim, some gone dark
+          const zg=z-1.55;if(zg>z0+1&&free(s,zg,.8)){bx(W(s)+i*.04,y+1.7,zg,.06,1.7,1.5,scaleC(ST,.6));const lit=rn()<.7;for(let r=0;r<5;r++)for(let c=0;c<3;c++){if(rn()<.25)continue;const hz=(r+c)%2===0,ln=.14+rn()*.2;
+              bx(W(s)+i*.08,y+2.3-r*.3,zg-.42+c*.42,.012,hz?.05:ln,hz?ln:.05,lit?gc:scaleC(ST,.45),lit?.55:0)}
+            bx(W(s)+i*.08,y+.95,zg,.012,.04,1.2,lit?gc:scaleC(ST,.45),lit?.4:0);if(lit)glow.push([W(s)+i*.9,y+1.7,zg,gc,.2,2.6])}
+          // rubble at the wall's foot
+          for(let j=0;j<3;j++)if(rn()<.7){const zz=z-.5-rn()*2;if(zz>z0+.8&&free(s,zz,.3))bx(W(s)+i*(.14+rn()*.22),y+.07+rn()*.07,zz,.16+rn()*.2,.12+rn()*.14,.16+rn()*.22,v(ST,.15),0,cvRy(rn()*3))}}}
+      // the floor: an inlaid ring and cracks; lintels and roots overhead
+      {const r0=Math.min(wd,len)*.2;for(let k=0;k<16;k++){if(rn()<.2)continue;const a=k/16*TAU;bx(cx+Math.cos(a)*r0,y+.012,cz+Math.sin(a)*r0,r0*.34,.016,.1,[.42,.34,.2],.06,cvRy(-a+Math.PI/2))}
+        for(let k=0;k<4;k++){const a=k/4*TAU+.4;bx(cx+Math.cos(a)*r0*.5,y+.012,cz+Math.sin(a)*r0*.5,r0*.5,.016,.05,gc,.25,cvRy(-a))}
+        for(let k=0;k<5;k++)bx(x0+1+rn()*(wd-2),y+.011,z0+1+rn()*(len-2),.04,.014,.8+rn()*1.6,D,0,cvRy(rn()*3))}
+      for(let z=z1-2;z>z0+1.5;z-=3.6){bx(cx,y+h-.18,z,wd-.1,.36,.5,v(scaleC(ST,.8)));for(let k=0;k<3;k++)if(rn()<.6){const l=.25+rn()*.7;bx(x0+.6+rn()*(wd-1.2),y+h-.36-l/2,z+(rn()-.5)*.3,.03,l,.03,[.2,.17,.12],0,qAxis(0,0,1,(rn()-.5)*.3,q0()))}}
+      if(ri===0){   // the entry: the roof fell in here, and a little light comes down
+        bx(cx+1.2,y+h-.03,cz,2.2,.02,2.6,[.62,.72,.9],.8);for(let k=0;k<4;k++)bx(cx+.4+k*.55,y+h-.2,cz+(k%2?1.1:-1.1),.3,.36,.5,v(ST),0,cvRy(k));glow.push([cx+1.2,y+2,cz,[.6,.7,.95],.55,4.5]);
+        bx(x1-.3,y+1,cz+2.2,.2,2.3,1.5,v(LT),0,qAxis(0,0,1,.24,q0()))}
+      if(last){   // the standing stone at the far wall, lit from within
+        bx(cx,y+1.5,z0+.2,1.5,3,.34,scaleC(ST,.5));g.set(cx,y+2,z0+.39,cvRx(Math.PI/2)).torus(.42,.03,14,3,gc,.9);bx(cx,y+1.2,z0+.385,.05,1.4,.012,gc,.9);for(const s of[-1,1])bx(cx+s*.4,y+.9,z0+.385,.3,.04,.012,gc,.7);glow.push([cx,y+1.8,z0+1.2,gc,.5,4.5])}
+      return}
+    // ---- a derelict
+    const MT=S0.metal,RED=[1,.2,.14];
+    for(const s of[-1,1]){const i=-s;let k=0;for(let z=z1-2;z>z0+1.4;z-=3.8,k++){if(!free(s,z,.4))continue;const on=rn()<.72;
+        bx(W(s)+i*.07,y+2.5,z,.14,.2,.5,D);bx(W(s)+i*.15,y+2.5,z,.05,.14,.42,on?RED:[.2,.07,.06],on?1:0);if(on){bx(W(s)+i*.02,y+1.7,z,.012,1.5,1.5,[.5,.08,.05],.16);bx(W(s)+i*.6,y+.012,z,1.1,.014,1.6,[.4,.06,.04],.1)}for(const o of[-.27,.27])bx(W(s)+i*.1,y+2.5,z+o,.18,.24,.03,D);if(on)glow.push([W(s)+i*.7,y+2.3,z,RED,.42,3.6]);
+        // a wall plate hanging by one corner, a scorch behind it
+        const zp=z-2.1;if(zp>z0+1&&free(s,zp,.7)&&rn()<.7){bx(W(s)+i*.03,y+1.5,zp,.03,1.3,1.2,[.05,.05,.055]);bx(W(s)+i*.1,y+1.3,zp+.1,.04,1.1,1,v(scaleC(MT,.7)),0,cvRx(.25+rn()*.3));for(let j=0;j<3;j++)bx(W(s)+i*.07,y+1.1+j*.3,zp-.3+j*.2,.03,.03,.5,[[.5,.3,.15],[.15,.2,.3],D][j])}
+        for(let j=0;j<2;j++)if(rn()<.7){const zz=z-.6-rn()*2.4;if(zz>z0+.8&&free(s,zz,.3))bx(W(s)+i*(.16+rn()*.2),y+.05+rn()*.05,zz,.2+rn()*.3,.08+rn()*.08,.14+rn()*.3,v(scaleC(MT,.6),.2),0,cvRy(rn()*3))}}}
+    // overhead: cables down from the deckhead (their ends spark), panels hanging loose, the open cavity above them
+    for(let k=0;k<Math.max(2,Math.round(len/4.5));k++){const x=x0+1.2+rn()*(wd-2.4),z=z0+1.5+rn()*(len-3),l=.5+rn()*.75,a=(rn()-.5)*.5;
+      bx(x,y+h-.03,z,.5,.03,.5,[.03,.03,.035]);for(let j=0;j<2;j++){const lj=l*(j?.7:1),aj=a+(j?.3:0);bx(x+j*.1+Math.sin(aj)*lj/2,y+h-lj/2,z+j*.08,.03,lj,.03,j?[.5,.3,.15]:D,0,qAxis(0,0,1,aj,q0()))}
+      spk.push([x+Math.sin(a)*l,y+h-l-.02,z,rn()*9]);bx(x+Math.sin(a)*l,y+h-l-.02,z,.045,.05,.045,[1,.8,.5],.5)}
+    for(let k=0;k<Math.max(1,Math.round(len/7));k++){const x=x0+1.6+rn()*(wd-3.2),z=z0+2+rn()*(len-4),a=.35+rn()*.3;bx(x,y+h-.03,z,1.3,.03,1.3,[.03,.03,.035]);bx(x+.3,y+h-.05-Math.sin(a)*.6,z,1.25,.04,1.25,v(scaleC(S0.ceil,1.3)),0,qAxis(0,0,1,a,q0()));for(let j=0;j<3;j++)bx(x-.4+j*.3,y+h-.12,z+(j-1)*.3,.04,.2,.04,MT)}
+    // the deck: scorch, a buckled plate, a dark trail
+    for(let k=0;k<Math.max(2,Math.round(len/4));k++){const x=x0+1+rn()*(wd-2),z=z0+1+rn()*(len-2),r=.5+rn()*.8;bx(x,y+.011,z,r*2,.014,r*1.5,[.03,.03,.03],0,cvRy(rn()*3));bx(x+.2,y+.012,z+.1,r,.014,r*.8,[.07,.05,.04],0,cvRy(rn()*3))}
+    {const x=x0+1.2+rn()*(wd-2.4),z=z0+2+rn()*(len-4);bx(x,y+.035,z,1.1,.02,1.1,v(scaleC(S0.floor,1.2)),0,qAxis(0,0,1,.05,q0()));bx(x-.55,y+.012,z,.06,.016,1.1,D)}
+    if(ri===0&&free(-1,cz,2.4)){   // the breach: the port side torn open to the stars
+      const bw=4.4,bh=2.5,wx=x0+.03;bx(wx,y+1.75,cz,.03,bh,bw,[.004,.006,.012]);for(let k=0;k<38;k++){const b=rn();bx(wx+.02,y+.6+rn()*(bh-.2),cz-bw/2+.15+rn()*(bw-.3),.012,.012+b*.02,.012+b*.02,[.8+.2*rn(),.85,1],.5+b*.5)}
+      const n=18;for(let k=0;k<n;k++){const a=k/n*TAU,py=y+1.75+Math.sin(a)*(bh/2+.02),pz=cz+Math.cos(a)*(bw/2+.02),l=.5+rn()*.6;bx(wx+.12+rn()*.1,py,pz,.05,l*(.4+.6*Math.abs(Math.sin(a)))+.2,l*(.4+.6*Math.abs(Math.cos(a)))+.2,v(scaleC(MT,.75),.2),0,qAxis(Math.cos(a)>0?0:0,Math.sin(a),Math.cos(a),.0,q0()))}
+      for(let k=0;k<7;k++){const a=k/7*TAU+.3;bx(wx+.26,y+1.75+Math.sin(a)*(bh/2-.1),cz+Math.cos(a)*(bw/2-.1),.3,.06,.5+rn()*.4,v(scaleC(MT,.6),.2),0,qAxis(1,0,0,-a+rn()*.4,q0()))}
+      glow.push([x0+1.4,y+1.8,cz,[.45,.6,1],.5,5]);bx(x0+.7,y+.012,cz,1.2,.014,bw,[.16,.2,.28],.1)}
+    if(last){bx(cx,y+2.6,z0+.14,2.2,.16,.05,D);bx(cx,y+2.6,z0+.17,2,.08,.012,RED,(wk.seed&1)?.9:.3);glow.push([cx,y+2.3,z0+1,RED,.4,4])}});
+  g.T=null}
+{const o=iwBuild;iwBuild=function(P){try{if(typeof IW_ART==='object'&&IW_ART.on&&P.wk&&!P._wkX){P._wkX=1;const e0=P.extra;P.extra=function(g,gl,glow,fires,K){if(e0)e0.apply(this,arguments);try{wkArtDress(P,g,glow,K)}catch(e){lrErr(e)}}}}catch(e){}return o.apply(this,arguments)}}
+// each frame: the cables' sparks, the traps' hints and marks
+const _wkc=new Float32Array(3);
+function wkArtPost(H,rel,t){const P=H.Pl;if(!P||!P.wk)return;const cube=htUnit('cube');
+  for(const s of P._wkSpk||[]){const u=(t*WKART.spark*(.6+(s[3]%1)*.8)+s[3])%1;if(u<.22){iwFxSparks(H,rel,s[0],s[1],s[2],u*4,6);G.enable(G.BLEND);G.blendFunc(G.ONE,G.ONE);G.depthMask(false);rel(s[0],s[1],s[2],H.q,.05+.04*Math.sin(u*90));_wkc[0]=.7;_wkc[1]=.85;_wkc[2]=1;drawMesh(cube,MM,_wkc,ZERO3,1-u/.22);G.disable(G.BLEND);G.depthMask(true)}}
+  const T=H.traps||[];if(!T.length)return;G.enable(G.BLEND);G.blendFunc(G.ONE,G.ONE);G.depthMask(false);
+  for(const x of T){if(!x.armed)continue;const R=P.rooms[x.room];
+    if(x.kind==='mine'){const b=(t*.8+x.x)%1<.12?1:.12;rel(x.x,.03,x.z,H.q,.035);_wkc[0]=1;_wkc[1]=.2;_wkc[2]=.1;drawMesh(cube,MM,_wkc,ZERO3,b*.8);rel(x.x,.012,x.z,H.q,.7,.01,.7);_wkc[0]=.2;_wkc[1]=.12;_wkc[2]=.08;drawMesh(cube,MM,_wkc,ZERO3,.16)}
+    else if(R){rel((R.x0+R.x1)/2,.24,x.z,H.q,R.x1-R.x0-.1,.008,.008);_wkc[0]=1;_wkc[1]=.3;_wkc[2]=.2;drawMesh(cube,MM,_wkc,ZERO3,.22+.08*Math.sin(t*3+x.z));for(const s of[-1,1]){rel(s>0?R.x1-.08:R.x0+.08,.24,x.z,H.q,.07);drawMesh(cube,MM,_wkc,ZERO3,.7)}}
+    if(x.seen){const p=.6+.4*Math.sin(t*6),r=(typeof WKW==='object'&&WKW.trapR)||1.3;_wkc[0]=1;_wkc[1]=.35;_wkc[2]=.2;for(let k=0;k<14;k++){const a=k/14*TAU+t*.5;qAxis(0,1,0,-a,_emq);qMul(H.q,_emq,_emq2);rel(x.x+Math.cos(a)*r,.03,x.z+Math.sin(a)*r,_emq2,.05,.02,.34);drawMesh(cube,MM,_wkc,ZERO3,p)}
+      for(let k=0;k<3;k++){rel(x.x,.5+k*.5,x.z,H.q,.03,.3,.03);drawMesh(cube,MM,_wkc,ZERO3,p*.6)}rel(x.x,2.1,x.z,H.q,.12);drawMesh(cube,MM,_wkc,ZERO3,p)}}
+  G.disable(G.BLEND);G.depthMask(true)}
+for(const HK of['post']){const o=BD_WRK.def[HK];BD_WRK.def[HK]=function(H,rel,t){const r=o?o.apply(this,arguments):undefined;try{if(typeof IW_ART==='object'&&IW_ART.on)wkArtPost(H,rel,t)}catch(e){}return r}}
 
 //@src 16zzzzzzzzzzzzzzzzzzzz_cockpit.js
 // ============================================================ the cockpit view, rebuilt (2 Dec 2026)

@@ -224,6 +224,11 @@ js/16zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzdd_bdcoop.js
 js/16zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzde_bddark.js
 js/16zzzzzzzzzzzzzzzzzzzzzzzzzzzzzze_propart.js
 js/16zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzf_vendors.js
+js/16zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzg_rumours.js
+js/16zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzh_assign.js
+js/16zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzi_wrecks.js
+js/16zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzj_folkart.js
+js/16zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzk_ruinart.js
 js/16zzzzzzzzzzzzzzzzzzzz_cockpit.js
 js/17_main.js
 end.html
