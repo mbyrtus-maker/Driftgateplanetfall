@@ -288,7 +288,9 @@ IW_ART.shipDress=(P,g,glow,K)=>{const L=P.lay,S0=P.S,MT=S0.metal,DK=S0.dark,lit=
   // a light-walled line (Halcyon): the added light is turned down so the deckhead does not burn out, the feeds' paint is nearer the metal
   const LT=(S0.wall[0]+S0.wall[1]+S0.wall[2])/3>.55,gp=a=>{if(LT)a[4]*=.3;glow.push(a)},FD=LT?mixC([.5,.42,.2],MT,.65):[.5,.42,.2];
   const doorsOf=id=>L.doors.filter(d=>d.a===id||d.b===id);
-  for(const r of L.rooms){if(r.par)continue;const R=P.rooms[r.id];if(!R)continue;const x0=R.x0,x1=R.x1,z0=R.z0,z1=R.z1,y=R.y,h=R.h,len=z1-z0,cx=(x0+x1)/2,cz=(z0+z1)/2,W=s=>s>0?x1:x0,id=r.id;
+  for(const r of L.rooms){if(r.par&&!r.dead)continue;const R=P.rooms[r.id];if(!R||r.stair||r.lift)continue;
+    // (decks) a room on the doubled-back run has its far wall at +z: zF the far wall, zN the one you came in by, sF the way in from the far wall
+    const x0=R.x0,x1=R.x1,z0=R.z0,z1=R.z1,y=R.y||0,h=r.stair?3.6:R.h,bk=!!r.back,zF=bk?z1:z0,zN=bk?z0:z1,sF=bk?-1:1,len=z1-z0,cx=(x0+x1)/2,cz=(z0+z1)/2,W=s=>s>0?x1:x0,id=r.dead==='armoury'?'armoury':r.dead==='secoff'?'secoff':r.dead==='strong'?'strong':r.id;
     // along both side walls, at every step: fn(s, wall x, z, inward sign)
     const along=(step,m,fn,rad)=>{for(const s of[-1,1])for(let z=z1-m;z>z0+m-.01;z-=step){if((P.doors||[]).some(d=>Math.abs(d.x-W(s))<.8&&Math.abs(d.z-z)<(d.w||2.4)/2+Math.max(1.4,step*.6)))continue;   /* a doorway in this side wall (compartments may have side doors): nothing across it */if(rad&&(P.props||[]).some(q=>Math.abs(q.x-W(s))<1.6&&Math.abs(q.z-z)<rad+(IW_SOL[q.k]?Math.max(IW_SOL[q.k][0],IW_SOL[q.k][1]):.6)))continue;fn(s,W(s),z,-s)}};
     if(id==='quarters'){along(2.8,2.2,(s,wx,z,i)=>{bx(wx+i*.06,y+2.55,z,.08,.12,1.6,DK);bx(wx+i*.12,y+2.47,z,.05,.03,1.4,lit,.8);bx(wx+i*.05,y+1.55,z+.9,.04,.32,.26,[.85,.8,.6],.25);bx(wx+i*.05,y+1.9,z-.8,.05,.2,.5,S0.acc,.2)});
@@ -309,12 +311,13 @@ IW_ART.shipDress=(P,g,glow,K)=>{const L=P.lay,S0=P.S,MT=S0.metal,DK=S0.dark,lit=
       for(let z=z1-3;z>z0+2;z-=5.5){bx(cx,y+h-.5,z,x1-x0-.3,.7,.4,v(LT?scaleC(S0.trim,.8):MT));bx(cx,y+h-1.3,z,x1-x0-2,.14,.14,DK);for(let x=x0+2;x<x1-1;x+=3.2)bx(x,y+h-.9,z,.08,.8,.08,DK,0,qAxis(0,0,1,((Math.round(x)%2)?.6:-.6),q0()));for(const s of[-1,1])bx(cx+s*(x1-x0)*.25,y+h-1.45,z,LT?2.2:3.2,.08,LT?.3:.5,S0.lightC||[1,.95,.85],LT?.7:1)}
       along(5.5,4,(s,wx,z,i)=>{for(let k=0;k<3;k++)bx(wx+i*.04,y+1.2+k*.5,z,.04,.14,2.6,k%2?BLK:HZ,k%2?0:.3,qAxis(1,0,0,.5,q0()));bx(wx+i*.2,y+h*.5,z+2.7,.4,h,.5,v(MT));bx(wx+i*.42,y+3,z+2.7,.04,1.6,.14,lit,.8)});
       // the far end: flight control's windows look down the deck from over the door
-      bx(cx,y+h-2.3,z0+.2,(x1-x0)*.62,1.5,.3,DK);bx(cx,y+h-2.3,z0+.37,(x1-x0)*.6,1.2,.04,[.3,.55,.7],.55);for(let k=-3;k<=3;k++)bx(cx+k*(x1-x0)*.085,y+h-2.3,z0+.4,.08,1.3,.06,MT);bx(cx,y+h-1.4,z0+.4,(x1-x0)*.5,.1,.05,lit,1);
+      bx(cx,y+h-2.3,zF+sF*.2,(x1-x0)*.62,1.5,.3,DK);bx(cx,y+h-2.3,zF+sF*.37,(x1-x0)*.6,1.2,.04,[.3,.55,.7],.55);for(let k=-3;k<=3;k++)bx(cx+k*(x1-x0)*.085,y+h-2.3,zF+sF*.4,.08,1.3,.06,MT);bx(cx,y+h-1.4,zF+sF*.4,(x1-x0)*.5,.1,.05,lit,1);
       // the launch door on the port side: a great framed leaf with a lit edge
       bx(x0+.14,y+3,cz+len*.18,.22,5.6,11,v(scaleC(MT,.8)));for(let k=0;k<5;k++)bx(x0+.27,y+.8+k*1.1,cz+len*.18,.04,.08,10.6,DK);for(const s of[-1,1])bx(x0+.28,y+3,cz+len*.18+s*5.6,.06,5.8,.2,HZ,.4);bx(x0+.28,y+5.95,cz+len*.18,.06,.16,11.2,[1,.4,.25],.9)}
     else if(id==='flight'){
       // the windows over the hangar (the wall you came in by), status boards down both sides, a ring of repeaters overhead
-      for(const s of[1.62,2.78])bx(cx,y+s,z1-.06,(x1-x0)*.7,.1,.1,DK);for(let k=-3;k<=3;k++)bx(cx+k*(x1-x0)*.097,y+2.2,z1-.14,.06,1.1,.05,MT);
+      {const ww=(x1-x0)*.7,pw=ww/7,Dz=(P.doors||[]).filter(d=>Math.abs(d.z-zN)<.8);for(let k=0;k<7;k++){const px=cx-ww/2+pw*(k+.5);if(Dz.some(d=>Math.abs(d.x-px)<(d.w||2.4)/2+pw/2+.25))continue;   /* a bay at a time; none across a doorway (there may be two or three) */
+          for(const s of[1.62,2.78])bx(px,y+s,zN-sF*.06,pw,.1,.1,DK);for(const s of[-1,1])bx(px+s*pw/2,y+2.2,zN-sF*.14,.06,1.1,.05,MT)}}
       along(2.4,1.8,(s,wx,z,i)=>{bx(wx+i*.05,y+1.9,z,.06,1,1.7,BLK);bx(wx+i*.09,y+1.9,z,.02,.86,1.56,[.06,.14,.2],.5);for(let k=0;k<5;k++)bx(wx+i*.105,y+2.2-k*.15,z-.1+((k*37)%5)*.05,.01,.05,.9+((k*13)%4)*.12,[[.3,1,.5],[1,.7,.2],[.4,.8,1]][k%3],.9)});
       cy(cx,y+h-.5,cz,1.6,1.6,.1,12,DK);for(let k=0;k<6;k++){const a=k/6*TAU;bx(cx+Math.cos(a)*1.5,y+h-.85,cz+Math.sin(a)*1.5,.7,.45,.06,BLK,0,cvRy(-a+Math.PI/2));bx(cx+Math.cos(a)*1.46,y+h-.85,cz+Math.sin(a)*1.46,.6,.36,.02,lit,.7,cvRy(-a+Math.PI/2))}gp([cx,y+2.3,cz,lit,.4,7])}
     else if(id==='magazine'){
@@ -329,7 +332,13 @@ IW_ART.shipDress=(P,g,glow,K)=>{const L=P.lay,S0=P.S,MT=S0.metal,DK=S0.dark,lit=
       bx(cx,y+.012,cz,3.4,.02,.1,lit,.5);bx(cx,y+.012,cz,.1,.02,3.4,lit,.5)}
     else if(id==='eng'){for(const s of[-1,1]){cy(W(s)-s*.5,y+h-.5,cz,.2,.2,len-.8,8,v(MT),0,rx);cy(W(s)-s*1,y+h-.38,cz,.11,.11,len-.8,6,[.7,.3,.2],0,rx)}along(4.4,3.4,(s,wx,z,i)=>{cy(wx+i*.1,y+2.3,z,.2,.2,.06,10,[.85,.85,.8],0,rzq);bx(wx+i*.14,y+2.36,z,.02,.16,.03,[.8,.2,.15]);bx(wx+i*.06,y+2.3,z+.6,.05,.5,.5,HZ,.25)})}
     else if(id==='mess'){along(3.4,2.6,(s,wx,z,i)=>{bx(wx+i*.05,y+2.2,z,.05,.7,1.4,BLK);bx(wx+i*.08,y+2.2,z,.02,.58,1.28,scaleC(S0.acc,.5),.5);for(let k=0;k<3;k++)bx(wx+i*.095,y+2.36-k*.16,z,.01,.05,1,[.9,.85,.7],.7)})}
-    else if(id==='bridge'){along(2.6,2,(s,wx,z,i)=>{bx(wx+i*.05,y+1.9,z,.06,.9,1.8,BLK);bx(wx+i*.09,y+1.9,z,.02,.76,1.66,[.05,.12,.2],.5);bx(wx+i*.1,y+1.9,z,.01,.03,1.4,lit,.9)});for(const s of[-1,1])bx(cx+s*(x1-x0)*.3,y+h-.3,cz,.2,.3,len-.8,v(MT));bx(cx,y+.012,z0+2.6,x1-x0-2,.02,.12,lit,.6)}}
+    else if(id==='secoff'){   // the security office: a wall of camera screens, a key board, a red line at the door
+      along(1.9,1.4,(s,wx,z,i)=>{bx(wx+i*.05,y+1.85,z,.06,1.2,1.6,BLK);for(let a=0;a<2;a++)for(let c=0;c<2;c++){const on=((a*2+c+Math.round(z))%5)!==0;bx(wx+i*.09,y+1.57+a*.56,z-.38+c*.76,.02,.48,.68,on?[.05,.13,.16]:[.03,.03,.04],on?.5:0);if(on)bx(wx+i*.105,y+1.45+a*.56,z-.38+c*.76,.01,.03,.4,[.3,.9,.5],.8)}bx(wx+i*.06,y+2.6,z,.05,.05,1.6,[1,.3,.2],.6)});
+      bx(cx,y+.012,cz,x1-x0-1.2,.02,.1,[.8,.2,.15],.4);glow.push([cx,y+2,cz,[.4,.8,1],.3,5])}
+    else if(id==='strong'){   // the strongroom: bars over the walls, deposit drawers, a hazard square where the safe stands, one hard light
+      along(1.1,1,(s,wx,z,i)=>{bx(wx+i*.1,y+h/2,z,.05,h-.3,.05,MT);for(let k=0;k<3;k++)bx(wx+i*.04,y+.7+k*.6,z,.05,.44,.9,v(scaleC(MT,.7)));bx(wx+i*.075,y+1.3,z+.2,.02,.06,.16,[.75,.62,.3])});
+      for(const yy of[.5,1.9,h-.3])for(const s of[-1,1])bx(W(s)-s*.1,y+yy,cz,.05,.05,len-.4,MT);const q=(L.deads||[]).find(d=>d.room===r.id);if(q){for(const s of[-1,1]){bx(q.p[0]+s*.9,y+.012,q.p[1],.1,.02,1.9,HZ,.4);bx(q.p[0],y+.012,q.p[1]+s*.9,1.9,.02,.1,HZ,.4)}bx(q.p[0],y+h-.2,q.p[1],.5,.1,.5,DK);bx(q.p[0],y+h-.27,q.p[1],.34,.03,.34,[1,.95,.85],1);gp([q.p[0],y+2,q.p[1],[1,.92,.8],.5,3.4])}}
+    else if(id==='bridge'){along(2.6,2,(s,wx,z,i)=>{bx(wx+i*.05,y+1.9,z,.06,.9,1.8,BLK);bx(wx+i*.09,y+1.9,z,.02,.76,1.66,[.05,.12,.2],.5);bx(wx+i*.1,y+1.9,z,.01,.03,1.4,lit,.9)});for(const s of[-1,1])bx(cx+s*(x1-x0)*.3,y+h-.3,cz,.2,.3,len-.8,v(MT));bx(cx,y+.012,zF+sF*2.6,x1-x0-2,.02,.12,lit,.6)}}
   g.T=null};
 {const o=iwBuild;iwBuild=function(P){try{if(IW_ART.on&&P.lay&&P.lay.rooms&&!P._dressX){P._dressX=1;const e0=P.extra;P.extra=function(g,gl,glow,fires,K){if(e0)e0.apply(this,arguments);try{IW_ART.shipDress(P,g,glow,K)}catch(e){lrErr(e)}}}}catch(e){}return o.apply(this,arguments)}}
 

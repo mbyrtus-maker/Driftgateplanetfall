@@ -49,38 +49,67 @@ const BDL={
 function bdLayout(M){const k=M&&M.kind||'escort';if(k==='depot'||k==='station')return bdLayBase(M);const f=BDL[k]||BDL.escort,L=f();return L.seq?bdLayStrip(L,prHash('bdl'+(M&&M.name||k))):L}
 // ---- a ship's compartments end to end along -z, each door offset to one side or the other (so a room is crossed, not run down
 // its middle); cover in rows across each compartment with a lane down the middle; wall dressing between the rows
-function bdLayStrip(L,seed){const rn=cvBrRng(seed||1),R=[],D=[],C=[],props=[],craft=[],robots=[],by={};let z1=0,gi=0,prev=null,side=1,sec=null,obj=null;
-  for(const q of L.seq){let r;
+function bdLayStrip(L,seed){const rn=cvBrRng(seed||1),R=[],D=[],C=[],props=[],craft=[],robots=[],by={},lifts=[],deads=[];let z1=0,gi=0,prev=null,side=1,sec=null,obj=null;
+  // (multi-floor, 7 Dec 2026) the route's heading (dz -1: on along -z, as every flat layout; +1 after a turn doubles it back), the
+  // strip's centre line cx and the deck height y. A flat layout never changes them, so it comes out exactly as before.
+  let dz=-1,cx=0,y=0;const near=r=>dz<0?r.z1:r.z0,far=r=>dz<0?r.z0:r.z1;
+  for(let qi=0;qi<L.seq.length;qi++){const q=L.seq[qi];let r;
     if(q.par){
       // a side room off a compartment already placed: through its side wall (q.dir -1 west, 1 east), centred q.at of the way along it
-      const Pa=by[q.par],zc=+(Pa.z1-(Pa.z1-Pa.z0)*q.at).toFixed(2),ww=q.ww||18,x0=q.dir>0?Pa.x1+.4:Pa.x0-.4-ww;r={id:q.id,name:q.name,use:q.use,x0,x1:x0+ww,z1:zc+q.len/2,z0:zc-q.len/2,h:q.h,gw:q.gw,par:q.par};
-      const d={a:q.par,b:r.id,c:zc,w:q.dw||3.2,la:r.name,lb:Pa.name};if(q.door){d.gate='g'+(gi++);d.kind=q.door;d.stn=q.dir>0?[Pa.x1-1.1,zc+2.4,Pa.x1,zc+2.4]:[Pa.x0+1.1,zc+2.4,Pa.x0,zc+2.4]}D.push(d)}
-    else{r={id:q.id,name:q.name,use:q.use,x0:-q.hw,x1:q.hw,z1,z0:z1-q.len,h:q.h,gw:q.gw};
-      if(prev){const lim=Math.min(prev.x1,r.x1)-1.8,c=+(side*Math.min(lim,2+rn()*1.5)).toFixed(2);side=-side;const d={a:prev.id,b:r.id,c,w:q.dw||2.4,la:r.name,lb:prev.name};
-        if(q.door){d.gate='g'+(gi++);d.kind=q.door;const sx=c+1.9<prev.x1-.8?c+1.9:c-1.9;d.stn=[sx,prev.z0+1.1,sx,prev.z0];if(q.door==='key')d.sname=r.name+' door'}D.push(d)}}
+      const Pa=by[q.par],zc=+(near(Pa)+dz*(Pa.z1-Pa.z0)*q.at).toFixed(2),ww=q.ww||18,x0=q.dir>0?Pa.x1+.4:Pa.x0-.4-ww;r={id:q.id,name:q.name,use:q.use,x0,x1:x0+ww,z1:zc+q.len/2,z0:zc-q.len/2,h:q.h,gw:q.gw,par:q.par};if(Pa.y)r.y=Pa.y;if(q.dead)r.dead=q.dead;
+      const d={a:q.par,b:r.id,c:zc,w:q.dw||3.2,la:r.name,lb:Pa.name};if(q.door){d.gate='g'+(gi++);d.kind=q.door;d.stn=q.dir>0?[Pa.x1-1.1,zc-dz*2.4,Pa.x1,zc-dz*2.4]:[Pa.x0+1.1,zc-dz*2.4,Pa.x0,zc-dz*2.4]}D.push(d)}
+    else if(q.turn&&prev){
+      // a cross passage beside the far end of the last compartment, out past everything placed so far; the route comes back along it
+      const so=q.turn>0?1:-1;let ahead=4;for(let k=qi+1;k<L.seq.length&&!L.seq[k].turn;k++)if(!L.seq[k].par)ahead=Math.max(ahead,L.seq[k].hw);
+      const ext=so>0?Math.max(...R.map(o=>o.x1)):Math.min(...R.map(o=>o.x0)),ncx=+(ext+so*(.4+ahead)).toFixed(2),len=Math.min(q.len,prev.z1-prev.z0),w0=so>0?prev.x1+.4:ncx-Math.min(ahead,6),w1=so>0?ncx+Math.min(ahead,6):prev.x0-.4;
+      r={id:q.id,name:q.name,use:q.use,x0:w0,x1:w1,z0:dz<0?prev.z0:prev.z1-len,z1:dz<0?prev.z0+len:prev.z1,h:q.h,gw:q.gw,turn:so};if(y)r.y=y;
+      const c=+((r.z0+r.z1)/2).toFixed(2),wx=so>0?prev.x1:prev.x0,d={a:prev.id,b:r.id,c,w:q.dw||2.6,la:r.name,lb:prev.name};
+      if(q.door){d.gate='g'+(gi++);d.kind=q.door;d.stn=[wx-so*1.1,c-dz*2.2,wx,c-dz*2.2]}D.push(d);dz=-dz;cx=ncx}
+    else{const hw=q.hw,e0=prev?(dz<0?z1:z1):0;r={id:q.id,name:q.name,use:q.use,x0:+(cx-hw).toFixed(2),x1:+(cx+hw).toFixed(2),z1:dz<0?e0:e0+q.len,z0:dz<0?e0-q.len:e0,h:q.h,gw:q.gw};if(!cx){r.x0=-hw;r.x1=hw}
+      if(q.stair){const y1=y+q.stair;r.stair={y0:y,y1,rise:q.stair};r.y=Math.min(y,y1);r.h=Math.abs(q.stair)+q.h}else if(y)r.y=y;
+      if(prev){const lo=Math.max(prev.x0,r.x0),hi=Math.min(prev.x1,r.x1),mid=(lo+hi)/2,lim=(hi-lo)/2-1.8,st=q.stair||prev.stair,c=st?+((st===q.stair?(r.x0+r.x1):(prev.x0+prev.x1))/2).toFixed(2):+(mid+side*Math.min(lim,2+rn()*1.5)).toFixed(2);if(!st)side=-side;const d={a:prev.id,b:r.id,c,w:st?2.4:q.dw||2.4,la:r.name,lb:prev.name};
+        if(q.door){d.gate='g'+(gi++);d.kind=q.door;const sx=c+1.9<prev.x1-.8?c+1.9:c-1.9;d.stn=[sx,far(prev)-dz*1.1,sx,far(prev)];if(q.door==='key')d.sname=r.name+' door'}D.push(d)}}
     if(q.win&&prev&&!q.par){r.win=q.win.slice();r.winTo=prev.id}
-    R.push(r);by[r.id]=r;const cx=(r.x0+r.x1)/2,hw=(r.x1-r.x0)/2,noWall=q.par?(q.dir>0?-1:1):0;
-    // cover: rows of two crates either side of a lane, alternately low and tall
-    const lane=Math.max(1.6,Math.min(3,hw*.32));if(q.craft){
+    if(dz>0&&!q.par&&!q.turn)r.back=1;R.push(r);by[r.id]=r;const rcx=(r.x0+r.x1)/2,hw=(r.x1-r.x0)/2,noWall=q.par?(q.dir>0?-1:1):0,yy=r.y||0;
+    // cover: rows of two crates either side of a lane, alternately low and tall (none on a stair or in a cross passage)
+    const lane=Math.max(1.6,Math.min(3,hw*.32));if(q.stair||q.turn){}else if(q.craft){
       // a hangar: rows of parked craft either side of the lane, crates by the walls
-      const nc=q.craft===true||q.craft===1?99:q.craft;for(let z=r.z1-8;z>r.z0+6&&craft.length<nc;z-=11)for(const s of[-1,1])if(craft.length<nc)craft.push({cls:['interceptor','striker','heavy'][(craft.length)%3],x:+(cx+s*hw*.5).toFixed(2),z});
-      for(let z=r.z1-5;z>r.z0+3;z-=7)for(const s of[-1,1])C.push([+(cx+s*(hw-1.6)).toFixed(2),+(z+rn()*1.5).toFixed(2),1.4+rn()*.8,1.2,rn()<.5?1.1:2.3])}
-    else{let n=0;for(let z=r.z1-4.2;z>r.z0+3.4;z-=5.6,n++){for(const s of[-1,1]){const w=1.2+rn()*1.6,x=cx+s*(lane+w/2+.2+rn()*.6);if(Math.abs(x-cx)+w/2>hw-1.2)continue;C.push([+x.toFixed(2),+(z-rn()*.6).toFixed(2),+w.toFixed(2),1+rn()*.4,(n+(s>0?1:0))%2?2.3:1.1])}
+      const nc=q.craft===true||q.craft===1?99:q.craft;for(let z=r.z1-8;z>r.z0+6&&craft.length<nc;z-=11)for(const s of[-1,1])if(craft.length<nc)craft.push({cls:['interceptor','striker','heavy'][(craft.length)%3],x:+(rcx+s*hw*.5).toFixed(2),z});
+      for(let z=r.z1-5;z>r.z0+3;z-=7)for(const s of[-1,1])C.push([+(rcx+s*(hw-1.6)).toFixed(2),+(z+rn()*1.5).toFixed(2),1.4+rn()*.8,1.2,rn()<.5?1.1:2.3])}
+    else{let n=0;for(let z=r.z1-4.2;z>r.z0+3.4;z-=5.6,n++){for(const s of[-1,1]){const w=1.2+rn()*1.6,x=rcx+s*(lane+w/2+.2+rn()*.6);if(Math.abs(x-rcx)+w/2>hw-1.2)continue;C.push([+x.toFixed(2),+(z-rn()*.6).toFixed(2),+w.toFixed(2),1+rn()*.4,(n+(s>0?1:0))%2?2.3:1.1])}
         // the wall dressing, between this row and the next (never on a side room's doorway wall)
-        if(q.wall&&hw>=6&&z-2.8>r.z0+1.6)for(const s of[-1,1]){if(s===noWall)continue;const k=q.wall[(n+(s>0?1:0))%q.wall.length];props.push([k,+(cx+s*(hw-.75)).toFixed(2),+(z-2.8).toFixed(2),0,-s*Math.PI/2,{}])}}}
+        if(q.wall&&hw>=6&&z-2.8>r.z0+1.6)for(const s of[-1,1]){if(s===noWall)continue;const k=q.wall[(n+(s>0?1:0))%q.wall.length];props.push([k,+(rcx+s*(hw-.75)).toFixed(2),+(z-2.8).toFixed(2),yy,-s*Math.PI/2,{}])}}}
     // a heavy laser emplacement at the far end, facing the way in, behind an armoured barrier (the lane kept clear of crates)
-    if(q.emp){const ez=r.z0+3.6;for(let i=C.length-1;i>=0;i--)if(C[i][1]<ez+3.4&&C[i][1]>r.z0&&C[i][0]>r.x0&&C[i][0]<r.x1&&Math.abs(C[i][0]-cx)<3.6)C.splice(i,1);robots.push({room:q.id,x:cx,z:ez,face:null,emp:1,ei:robots.filter(b=>b.emp).length});C.push([cx,ez+1.7,3.4,.6,1.15])}
-    if(q.robot)robots.push({room:q.id,x:+(cx+rn()*2-1).toFixed(2),z:+(r.z0+3.5).toFixed(2),face:null});
-    if(q.sec)sec={x:r.x0+1.2,z:r.z1-2.2,p:[r.x0+.2,r.z1-2.2,Math.PI/2]};
-    if(q.obj){obj={room:q.id,x:cx,z:r.z0+1.8,p:[cx,r.z0+.8,0],name:q.objName||'Helm',sub:q.objSub||'take the ship',useTxt:q.objUse};props.push(['console',cx-4,r.z0+.7,0,0,{c:[.4,.7,1]}],['console',cx+4,r.z0+.7,0,0,{c:[.4,.7,1]}],['bigscreen',cx,r.z0+.12,0,0,{w:Math.min(10,hw*1.3),h:1.6,y0:2.7}])}
-    if(!q.par){prev=r;z1=r.z0-.4}}
+    if(q.emp){const ez=far(r)-dz*3.6;for(let i=C.length-1;i>=0;i--)if((dz<0?C[i][1]<ez+3.4&&C[i][1]>r.z0:C[i][1]>ez-3.4&&C[i][1]<r.z1)&&C[i][0]>r.x0&&C[i][0]<r.x1&&Math.abs(C[i][0]-rcx)<3.6)C.splice(i,1);robots.push({room:q.id,x:rcx,z:ez,face:null,emp:1,ei:robots.filter(b=>b.emp).length});C.push([rcx,ez-dz*1.7,3.4,.6,1.15])}
+    if(q.robot)robots.push({room:q.id,x:+(rcx+rn()*2-1).toFixed(2),z:+(far(r)-dz*3.5).toFixed(2),face:null});
+    if(q.sec){const e=q.par&&q.dir>0,sx=e?r.x1-1.2:r.x0+1.2,wx=e?r.x1-.2:r.x0+.2,sz=q.par?(r.z0+r.z1)/2:near(r)+dz*2.2;sec={x:sx,z:sz,p:[wx,sz,e?-Math.PI/2:Math.PI/2]}}
+    if(q.obj){const ys=dz<0?0:Math.PI;obj={room:q.id,x:rcx,z:far(r)-dz*1.8,p:[rcx,far(r)-dz*.8,ys],name:q.objName||'Helm',sub:q.objSub||'take the ship',useTxt:q.objUse};props.push(['console',rcx-4,far(r)-dz*.7,yy,ys,{c:[.4,.7,1]}],['console',rcx+4,far(r)-dz*.7,yy,ys,{c:[.4,.7,1]}],['bigscreen',rcx,far(r)-dz*.12,yy,ys,{w:Math.min(10,hw*1.3),h:1.6,y0:2.7}])}
+    // a dead end: what it holds (bdDeckUse): the armoury's racks, the strongroom's safe; the security office has the console (q.sec)
+    if(q.dead&&q.dead!=='secoff'){const ox=q.dir>0?r.x1-1.3:r.x0+1.3,oz=(r.z0+r.z1)/2;deads.push({room:r.id,k:q.dead,x:+(ox-(q.dir>0?1.3:-1.3)).toFixed(2),z:oz,p:[ox,oz,q.dir>0?-Math.PI/2:Math.PI/2]})}
+    // a lift beside a stairwell: a shaft from the compartment before it to the one after, on the other deck (bdDeck: the car)
+    if(q.lift&&q.stair&&prev){const nx=L.seq.slice(qi+1).find(o=>!o.par&&!o.turn);const ls=q.lift.side||1,x0=ls>0?r.x1+.4:r.x0-.4-4.4,x1=x0+4.4,c=(x0+x1)/2,ok=nx&&Math.min(prev.x1,cx+nx.hw)>=c+1.8&&Math.max(prev.x0,cx-nx.hw)<=c-1.8;
+      if(ok){const lr={id:q.id+'_lift',name:'Lift',use:'store',x0,x1,z0:r.z0,z1:r.z1,h:r.h,gw:0,par:prev.id,y:r.y,lift:{y0:r.stair.y0,y1:r.stair.y1}};R.push(lr);by[lr.id]=lr;lifts.push({id:lr.id,from:prev.id,nxt:nx.id,c});
+        const d={a:prev.id,b:lr.id,c,w:2.4,la:'Lift',lb:prev.name,lift:1};const k=q.lift.door||q.door;if(k){d.gate='g'+(gi++);d.kind=k;const sx=c+1.9<prev.x1-.8?c+1.9:c-1.9;d.stn=[sx,+(far(prev)-dz*1.1).toFixed(2),sx,far(prev)];d.sname='Lift door'}D.push(d)}}
+    if(q.stair)y=r.stair.y1;
+    if(!q.par&&!q.turn){prev=r;z1=dz<0?r.z0-.4:r.z1+.4}
+    else if(q.turn){prev=r;z1=dz<0?r.z0-.4:r.z1+.4}}
+  // the lift's top door: from the shaft into the compartment after the stair (no gate: the car is the way through)
+  for(const f of lifts){const lr=by[f.id],B=by[f.nxt];if(B)D.push({a:f.id,b:f.nxt,c:f.c,w:2.4,la:B.name,lb:'Lift',lift:1})}
   // the robots face the door they guard (the one into their compartment)
   for(const b of robots){const d=D.find(x=>x.b===b.room);if(d&&d.gate)b.face=d.gate}
   // nothing stands in a side room's doorway: wall dressing and cover clear of every side door
-  for(const d of D){const Bm=by[d.b];if(!Bm||!Bm.par)continue;const Pa=by[d.a],wx=Bm.x0>Pa.x1-.1?Pa.x1:Pa.x0,clear=(x,z,hw,hd)=>!(Math.abs(x-wx)<2.6+hw&&Math.abs(z-d.c)<d.w/2+1.2+hd);
+  for(const d of D){const Bm=by[d.b];if(!Bm||!Bm.par||Bm.lift)continue;const Pa=by[d.a],wx=Bm.x0>Pa.x1-.1?Pa.x1:Pa.x0,clear=(x,z,hw,hd)=>!(Math.abs(x-wx)<2.6+hw&&Math.abs(z-d.c)<d.w/2+1.2+hd);
     for(let i=props.length-1;i>=0;i--)if(!clear(props[i][1],props[i][2],.8,.8))props.splice(i,1);for(let i=C.length-1;i>=0;i--)if(!clear(C[i][0],C[i][1],C[i][2]/2,C[i][3]/2))C.splice(i,1)}
-  const last=R.filter(r=>!r.par).pop();
-  return{kind:L.kind,keyRoom:L.keyRoom,rooms:R,doors:D,crates:C,craft,props,robots,sec,obj:obj||{room:last.id,x:0,z:last.z0+1.8,p:[0,last.z0+.8,0]},spawn:[0,-2.6,Math.PI,0],retreat:[0,-1.5,0,0,L.tube],ring:[0,0]}}
+  // nor in a turn's or a lift's doorway
+  for(const d of D){const A=by[d.a],Bm=by[d.b];if(!(Bm&&(Bm.turn||Bm.lift)||A&&A.lift))continue;const Dm=bdLayDoorAt(A,Bm,d.c),clear=(x,z,hw,hd)=>!(Math.abs(x-Dm[0])<(Dm[2]?1.6:d.w/2+1.4)+hw&&Math.abs(z-Dm[1])<(Dm[2]?d.w/2+1.4:1.6)+hd);
+    for(let i=props.length-1;i>=0;i--)if(!clear(props[i][1],props[i][2],.8,.8))props.splice(i,1);for(let i=C.length-1;i>=0;i--)if(!clear(C[i][0],C[i][1],C[i][2]/2,C[i][3]/2))C.splice(i,1);for(let i=craft.length-1;i>=0;i--)if(!clear(craft[i].x,craft[i].z,2.5,3.5))craft.splice(i,1)}
+  // nothing stands at a dead end's locker or safe, or at a side room's security console (where you stand, and what you face)
+  {const spots=[];for(const q of deads)spots.push([q.x,q.z],[q.p[0],q.p[1]]);if(sec&&R.some(r=>r.par&&sec.x>r.x0&&sec.x<r.x1&&sec.z>r.z0&&sec.z<r.z1))spots.push([sec.x,sec.z],[sec.p[0],sec.p[1]]);
+    const clear=(x,z,hw,hd)=>spots.every(([sx,sz])=>!(Math.abs(x-sx)<1.3+hw&&Math.abs(z-sz)<1.3+hd));for(let i=C.length-1;i>=0;i--)if(!clear(C[i][0],C[i][1],C[i][2]/2,C[i][3]/2))C.splice(i,1);for(let i=props.length-1;i>=0;i--)if(!clear(props[i][1],props[i][2],.9,.9))props.splice(i,1)}
+  const last=R.filter(r=>!r.par&&!r.turn).pop();const out={kind:L.kind,keyRoom:L.keyRoom,rooms:R,doors:D,crates:C,craft,props,robots,sec,obj:obj||{room:last.id,x:0,z:last.z0+1.8,p:[0,last.z0+.8,0]},spawn:[0,-2.6,Math.PI,0],retreat:[0,-1.5,0,0,L.tube],ring:[0,0]};
+  if(lifts.length)out.lifts=lifts;if(deads.length)out.deads=deads;if(R.some(r=>r.y))out.decks=1;return out}
+// where a door between two rooms stands: [x, z, 1 if in an east or west wall]
+function bdLayDoorAt(A,B,c){if(Math.abs(A.x1-B.x0)<1.2)return[(A.x1+B.x0)/2,c,1];if(Math.abs(B.x1-A.x0)<1.2)return[(B.x1+A.x0)/2,c,1];if(Math.abs(A.z1-B.z0)<1.2)return[c,(A.z1+B.z0)/2,0];return[c,(B.z1+A.z0)/2,0]}
 // ---- STAGE 3: a Depot's or a Station's boarding route, from its own rooms (the walk-around's: the hangar you dock in, the service
 // passage, the workshop and tavern; on a Station the concourse and its wings; the private core behind its door: the office, the
 // command centre and its command console, the objective). One level here (the walk-around's office and command centre are upstairs).

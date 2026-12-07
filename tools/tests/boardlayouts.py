@@ -4,6 +4,8 @@
 # once its doors are open and none before, the garrison spread over all of them (the count from the garrison rules), the
 # officer with the key in his compartment, the robots, the security console and the objective; the route longer by type.
 # Run as the station's boarding exercise (no stakes). Ledger exact.
+# (multi-floor, 7 Dec 2026) the bigger layouts span decks: each station is checked on its own floor height, and the garrison
+# check covers the compartments on the route (stairwells, lifts, cross passages and dead ends may be left empty).
 import asyncio,json,os,sys
 from playwright.async_api import async_playwright
 GAME='file://'+os.path.abspath(os.environ.get('DG_GAME',os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..','index.html')))
@@ -48,14 +50,14 @@ async def main():
       r=json.loads(await ev("""(()=>{const H=LR,B=H.bd,Pl=H.Pl,G=B.foes.filter(f=>f.k!=='robot'),by={};for(const f of G)by[f.room]=(by[f.room]||0)+1;
         const reach0=iwReach(H).rooms.slice();for(const k in H.gates)H.gates[k].open=true;Pl._nav=null;const reach1=iwReach(H).rooms.slice(),h=H.st.find(s=>s.id==='helm'),path=bdPath(H,Pl.spawn[0],Pl.spawn[1],h.x,h.z);
         let len=0;if(path)for(let i=1;i<path.length;i++)len+=Math.hypot(path[i][0]-path[i-1][0],path[i][1]-path[i-1][1]);
-        const stOK=H.st.filter(s=>!lrFloorAt(Pl,s.x,s.z,0)).map(s=>s.id),gates=Object.keys(H.gates).length,kinds=Object.values(Pl.gk);
+        const stOK=H.st.filter(s=>!lrFloorAt(Pl,s.x,s.z,s.y||0)).map(s=>s.id),gates=Object.keys(H.gates).length,kinds=Object.values(Pl.gk);
         for(const k in H.gates)H.gates[k].open=false;Pl._nav=null;
-        return JSON.stringify({kind:H.mis.kind,rooms:Pl.ord,reach0,reach1,path:!!path,len:Math.round(len),stOK,gates,kinds,guards:G.length,N:Math.round(H.mis.G*BRD.co.size),by,key:B.foes.filter(f=>f.key).map(f=>f.room),robots:B.foes.filter(f=>f.k==='robot').map(f=>f.room),sec:!!H.st.find(s=>s.sec),obj:Pl.obj.room,ob:bdObjective(H),cover:Pl.cover.length,hulls:Pl.hulls.length})})()"""))
+        return JSON.stringify({kind:H.mis.kind,rooms:Pl.ord,reach0,reach1,path:!!path,len:Math.round(len),stOK,gates,kinds,core:Pl.lay.rooms.filter(r=>!r.par&&!r.stair&&!r.lift&&!r.turn&&r.id!=='bay').map(r=>r.id),guards:G.length,N:Math.round(H.mis.G*BRD.co.size),by,key:B.foes.filter(f=>f.key).map(f=>f.room),robots:B.foes.filter(f=>f.k==='robot').map(f=>f.room),sec:!!H.st.find(s=>s.sec),obj:Pl.obj.room,ob:bdObjective(H),cover:Pl.cover.length,hulls:Pl.hulls.length})})()"""))
       plans[kind]=r
-      allRooms=all(rm in r['by'] for rm in r['rooms'])
+      allRooms=all(rm in r['by'] for rm in r['core'])
       chk(f"{kind}: {len(r['rooms'])} compartments ({', '.join(r['rooms'])}); only your bay (and at most the first) reachable until the doors open, all of them after; a way from the breach to the objective ({r['len']} m); every station on the deck",
           [x for x in r['reach0'] if x!='bay'] in ([],[r['rooms'][0]]) and sorted(x for x in r['reach1'] if x!='bay')==sorted(r['rooms']) and r['path'] and not r['stOK'],r)
-      chk(f"{kind}: the whole garrison aboard ({r['guards']} = companies x 4), in every compartment; the officer with the key in {r['key']}; robots in {r['robots']}; a security console; the objective in {r['obj']}",
+      chk(f"{kind}: the whole garrison aboard ({r['guards']} = companies x 4), in every compartment on the route (multi-floor, 7 Dec 2026: a stairwell, a lift, a cross passage or a dead end may be left empty, the same garrison spread thinner); the officer with the key in {r['key']}; robots in {r['robots']}; a security console; the objective in {r['obj']}",
           r['guards']==r['N'] and allRooms and len(r['key'])==1 and len(r['robots'])>=1 and r['sec'],r)
       await shot(f'{kind}_0_breach.png',1200)
       # a look into each compartment from its doorway, for the deck plans
@@ -81,7 +83,7 @@ async def main():
       chk('the escort has no emplacement',r['esc']==0,r);await until('!LR',10)
     if 'escort' in plans and 'destroyer' in plans and 'carrier' in plans:
       e,d,c=plans['escort'],plans['destroyer'],plans['carrier']
-      chk('longer routes by type: escort 4, destroyer 6, carrier 8 compartments; more doors to get through; the walk to the objective longer each time',len(e['rooms'])==4 and len(d['rooms'])==6 and len(c['rooms'])==8 and e['gates']<d['gates']<=c['gates'] and e['len']<d['len']<c['len'],[(k,len(v['rooms']),v['gates'],v['len']) for k,v in plans.items()])
+      chk('longer routes by type: escort 4 compartments, a destroyer more, a carrier more again (multi-floor, 7 Dec 2026: stairs, lifts, passages and dead ends count); more doors to get through than an escort; the walk to the objective longer each time',len(e['rooms'])==4 and 4<len(d['rooms'])<len(c['rooms']) and e['gates']<d['gates'] and e['gates']<c['gates'] and e['len']<d['len']<c['len'],[(k,len(v['rooms']),v['gates'],v['len']) for k,v in plans.items()])
       chk('the carrier\'s hangar deck has parked craft as cover',c['hulls']>=4 and 'hangar' in c['rooms'],c['hulls'])
     st=[k for k in ['depot','station1','station2','station3','station4','station5'] if k in plans]
     if len(st)==6:

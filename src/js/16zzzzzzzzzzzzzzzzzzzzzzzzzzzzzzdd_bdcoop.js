@@ -21,7 +21,7 @@ function bdcR(v,k){k=k||10;return Math.round(v*k)/k}
 // ---- the host: who is aboard with you
 function bdcFrom(c){return c&&S.pilots&&S.pilots[c.pid]}
 // a stand-in for a guest's body, so the fight's own code (shooting, throwing, being hurt, a medkit) works on it unchanged
-function bdcProxy(H,m){const Hm=Object.create(H);Hm.x=m.x;Hm.z=m.z;Hm.y=0;Hm.yaw=m.yaw;Hm.pitch=m.pitch;Hm.ex=m.ex||0;Hm.ez=m.ez||0;Hm.ey=m.ey||0;Hm.roll=0;Hm.keys={};Hm.panel=null;Hm.room=bdRoomAt(H,m.x,m.z)||H.room;Hm.bd=m.B;
+function bdcProxy(H,m){const Hm=Object.create(H);Hm.x=m.x;Hm.z=m.z;Hm.y=bdFY(H,m.x,m.z,m.y||0);Hm.yaw=m.yaw;Hm.pitch=m.pitch;Hm.ex=m.ex||0;Hm.ez=m.ez||0;Hm.ey=m.ey||0;Hm.roll=0;Hm.keys={};Hm.panel=null;Hm.room=bdRoomAt(H,m.x,m.z)||H.room;Hm.bd=m.B;
   const B=m.B,HB=H.bd;B.foes=HB.foes;B.fx=HB.fx;B.allies=HB.allies;B.nades=HB.nades;B.clouds=HB.clouds;B.alarm=HB.alarm;B.mates=null;return Hm}
 function bdcQuiet(fn){const o=MUTE;MUTE=true;try{return fn()}finally{MUTE=o}}
 function bdcJoin(c,m){const H=LR,pid=c.pid,P=bdcFrom(c),no=s=>send(c.L,{t:'bdno',m:s});if(!P)return;
@@ -54,7 +54,7 @@ function bdcRemove(H,M){const B=H.bd;for(const a of B.allies)if(a.pid===M.pid&&!
       if(m.t==='bdjoin'){bdcJoin(c,m);return}const H=LR,M=H&&H.bd&&H.bd.mates&&H.bd.mates[c.pid];if(!M)return;
       if(m.t==='bdleave'){bdcSettle(H,M,false,'leave');bdcRemove(H,M);bdSay(H.bd,`${M.name} fell back down the tube`);return}
       bdcInput(H,M,m);return}}catch(e){lrErr(e)}return o.apply(this,arguments)}}
-function bdcInput(H,M,m){const t=W.t;M.lastU=t;if(M.down)return;const ok=(x,z)=>typeof x==='number'&&typeof z==='number'&&isFinite(x)&&isFinite(z)&&!!lrFloorAt(H.Pl,x,z,0);
+function bdcInput(H,M,m){const t=W.t;M.lastU=t;if(M.down)return;const ok=(x,z)=>typeof x==='number'&&typeof z==='number'&&isFinite(x)&&isFinite(z)&&!!lrFloorAt(H.Pl,x,z,bdFY0(H,x,z));
   if(ok(m.x,m.z)){M.x=m.x;M.z=m.z}if(typeof m.yaw==='number')M.yaw=m.yaw;if(typeof m.pitch==='number')M.pitch=clamp(m.pitch,-1.5,1.5);M.crouch=m.cr?1:0;
   {const ln=clamp(+m.ln||0,-1,1),rx=-Math.cos(M.yaw),rz=Math.sin(M.yaw);M.ex=rx*ln*BRD.leanX;M.ez=rz*ln*BRD.leanX;M.ey=M.crouch*BRD.crouchEye}
   M.B.wpn=BRD.wpn[M.B.wpn]?M.B.wpn:'carbine';M.B.hol=!!m.hol;

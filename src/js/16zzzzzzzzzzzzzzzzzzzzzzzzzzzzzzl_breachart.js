@@ -204,3 +204,27 @@ let _almF=null;{const o=iwAnim;iwAnim=function(n,F){_almF=F;return o.apply(this,
   // slap: the lunge, the palm on the button, then against the wall, spent
   const P=o.call(this,'still',t,ph),k1=sm(u/.16),k2=sm((u-.5)/.5);P.lean=.55*k1-.3*k2;P.dy=-.12*k1-.1*k2;P.sR=1.75*k1-.5*k2;P.eR=1.4*(1-k1)+.25*k2;P.aR=-.1;P.sL=-.5*k1+.9*k2;P.eL=.9+.6*k2;P.aL=.25;P.hL=.75*k1-.5*k2;P.kL=.5*k1+.3*k2;P.hR=-.4*k1+.3*k2;P.kR=.25+.3*k2;
   P.hp=-.2*k1+.5*k2+.05*S(u*11)*k2;P.hy=0;P.tw=-.3*k1+.2*k2;return P}}
+// ============================================================ lockdown (graphics, 7 Dec 2026): an alarm shuts and locks every door
+// A door under lockdown (its gate shut while the alarm runs, or gate.sealed): a red light bar across the lintel on both faces
+// with LOCKDOWN on it, the lock lamps on the jambs red, a strobe at each top corner of the frame, hazard bars across the slab.
+// Jammed open (gate.jam truthy: a body or a company holds it; the boarding sets it): the two leaves stand part shut on what is
+// in the way, grinding (they shudder), amber lamps, sparks off the edges. Lift landings are doors like any other, and the
+// lift's own landing lamps go red (16…v_deckart.js reads IW_ART.lockdownOn). Drawn over the boarding's own door slab.
+IW_ART.lockFont={L:[4,4,4,4,7],O:[7,5,5,5,7],C:[7,4,4,4,7],K:[5,6,4,6,5],D:[6,5,5,5,6],W:[5,5,7,7,5],N:[7,5,5,5,5]};
+IW_ART.lockdownOn=H=>!!(H&&H.bd&&H.bd.alarm&&!H.bd.alarmOff);
+IW_ART.lockdownDraw=(H,rel,t)=>{const P=H.Pl,B=H.bd;if(!P||!B||!H.gates)return;const cube=htUnit('cube'),lock=IW_ART.lockdownOn(H),R=[1,.16,.1],D=[.07,.075,.09];
+  for(const Dr of P.doors||[]){const g=Dr.gate&&H.gates[Dr.gate];if(!g)continue;const jam=!!g.jam,shut=!g.open&&(g.sealed||lock);if(!jam&&!shut)continue;if(Math.abs((Dr.y||0)-H.y)>6||Math.hypot(Dr.x-H.x,Dr.z-H.z)>45)continue;
+    const ns=Dr.ax==='n'||Dr.ax==='s',yw=ns?0:Math.PI/2,sn=Math.sin(yw),cs=Math.cos(yw),y0=Dr.y||0,w=Dr.w||2.4,top=Math.min(2.7,(Dr.top||2.7)-y0),at=(a,v,n)=>[Dr.x+a*cs+n*sn,y0+v,Dr.z-a*sn+n*cs];qAxis(0,1,0,yw,_bxq);qMul(H.q,_bxq,_bxq2);
+    const put=(a,v,n,sx,sy,sz,c,em,al)=>{const p=at(a,v,n);rel(p[0],p[1],p[2],_bxq2,sx,sy,sz);drawMesh(cube,MM,c,em||ZERO3,al)};G.disable(G.BLEND);G.depthMask(true);
+    if(jam){   // the leaves, stopped part way, shuddering against what holds them
+      const gap=.5+.03*Math.sin(t*37)*Math.sin(t*5.3),lw=(w-gap*2)/2;for(const s of[-1,1]){put(s*(gap+lw/2),top/2,0,lw,top,.2,[.3,.26,.18]);put(s*(gap+.03),top/2,0,.06,top,.24,[.95,.72,.1],[.3,.2,.02])}
+      const bl=(t*4%1)<.5?1:.2;_bxc[0]=bl;_bxc[1]=.7*bl;_bxc[2]=.2*bl;for(const fc of[-1,1]){put(0,top+.12,fc*.25,Math.min(w*.6,2.4),.1,.04,_bxc,_bxc);for(const s of[-1,1])put(s*(w/2+.12),1.4,fc*.26,.13,.14,.16,_bxc,_bxc)}
+      if(typeof iwFxSparks==='function')for(const s of[-1,1]){const p=at(s*gap,top*.3+((t*.7+s)%1)*top*.5,0);iwFxSparks(H,rel,p[0],p[1],p[2],t,3)}continue}
+    // shut and locked
+    for(const fc of[-1,1]){for(let k=0;k<2;k++)put(0,.55+k*1.3,fc*.125,w-.2,.14,.02,[.5,.1,.08],[.25,.04,.03]);for(let k=0;k<7;k++)put(-w/2+.3+k*(w-.6)/6,1.2,fc*.125,.12,.3,.02,k%2?D:[.95,.72,.1],k%2?ZERO3:[.3,.2,.02]);
+      const pu=.55+.45*Math.sin(t*6);_bxc[0]=pu;_bxc[1]=.14*pu;_bxc[2]=.09*pu;put(0,top+.12,fc*.3,Math.min(w*.75,2.8),.26,.06,D);put(0,top+.03,fc*.335,Math.min(w*.7,2.6),.035,.02,_bxc,_bxc);for(const s of[-1,1])put(s*(w/2+.12),1.4,fc*.26,.13,.14,.16,R,R);
+      // LOCKDOWN, stencilled in lit blocks on the bar (3 by 5 a letter), near enough to read
+      if(Math.hypot(Dr.x-H.x,Dr.z-H.z)<16){const F=IW_ART.lockFont,px=.034,n=8,x0=-(n*4-1)*px/2;for(let i=0;i<n;i++){const gl=F['LOCKDOWN'[i]];for(let r=0;r<5;r++)for(let c2=0;c2<3;c2++)if(gl[r]>>(2-c2)&1)put(fc*(x0+(i*4+c2+.5)*px),top+.2-r*px,fc*.335,px*.9,px*.9,.012,[1,.3,.22],[1,.3,.22])}}}
+    G.enable(G.BLEND);G.blendFunc(G.ONE,G.ONE);G.depthMask(false);const st=(t*2.4+Dr.x*.1)%1<.12?1:0;for(const fc of[-1,1])for(const s of[-1,1]){put(s*(w/2+.2),top+.12,fc*.27,.14,.14,.1,R,null,.35+.65*st);if(st)put(s*(w/2+.2),top-.4,fc*.26,.7,1.1,.02,R,null,.14)}
+    for(const fc of[-1,1])put(0,.012,fc*.9,w+.4,.012,1.4,R,null,.05+.05*Math.sin(t*6));G.disable(G.BLEND);G.depthMask(true)}};
+for(const ST of[BD_SHIP,typeof BD_DRILL==='object'?BD_DRILL:null]){if(!ST)continue;const p=ST.def.post;ST.def.post=function(H,rel,t){const r=p?p.apply(this,arguments):undefined;try{if(IW_ART.on)IW_ART.lockdownDraw(H,rel,t)}catch(e){lrErr(e)}return r}}

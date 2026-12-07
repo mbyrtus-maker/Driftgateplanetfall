@@ -26,9 +26,10 @@ const BRH={skip:false,auto:6,count:3,stagR:9,blindR:13,blindT:2.4,skipHold:.5,ba
 BD_SHIP.def.plan=function(H){return bdShipPlan(H)};
 function brcAddBay(L,M){const first=L.rooms[0],via=M.via||(typeof W!=='undefined'&&W&&W.bdVia)||'asb';M.via=via;const z0=first.z1+.4,z1=z0+BRH.bayLen,hw=Math.min(5,Math.max(3.5,(first.x1-first.x0)/2-1));
   const R={id:'bay',name:via==='cv'?'Your troop bay':'Your assault bay',use:'store',x0:-hw,x1:hw,z0,z1,h:3.4,gw:0};L.rooms.unshift(R);
-  const ring=L.ring||[0,first.z1];L.doors.unshift({a:'bay',b:first.id,c:ring[0],w:2.4,gate:'hull',kind:'hull',la:first.name,lb:R.name,stn:[ring[0]+1.7,z0+1.4,ring[0],z0],sname:'Breaching charges',ssub:'F or G: blow them'});
+  const ring=L.ring||[0,first.z1];L.doors.unshift({a:'bay',b:first.id,c:ring[0],w:2.4,gate:'hull',kind:'hull',la:first.name,lb:R.name,stn:[ring[0]+1.7,z0+1.4,ring[0],z0],sname:'Breaching charges',ssub:'F or G: blow them',ly:3.05});
   L.bay={id:'bay',via,x:ring[0],z:first.z1};L.spawn=[ring[0],z0+4.2,Math.PI,0];L.retreat=[ring[0],z1-1.2,ring[0],z1,via==='cv'?'Troop bay hatch':'Assault bay hatch'];
   return L}
+// (the charges' label hangs over the hole, above the doorway, so nothing of it stands in the way through)
 // how you came: a corvette's troop bay or an Assault Bay (read when the layout is made)
 {const o=bdAskPick;bdAskPick=function(k){try{const A=W&&W.bdAsk;if(A)W.bdVia=A.cv?'cv':'asb'}catch(e){}return o.apply(this,arguments)}}
 // the hull door is no lock: only the charges open it

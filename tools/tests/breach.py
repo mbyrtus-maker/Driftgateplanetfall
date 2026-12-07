@@ -68,10 +68,10 @@ async def main():
     # ---- more than one door: a carrier's extra doorways are the same checkpoint as their pair, reachable, clear, the panels off them
     m=await ev("(()=>{if(LR)bdEnd(LR,'retreat');return ptJump('doors')})()");await pg.wait_for_timeout(1000)
     r=json.loads(await ev("""(()=>{const H=LR,P=H.Pl,X=P.doors.filter(d=>d.L&&d.L.x2);const same=X.every(d=>{const f=P.doors.find(o=>o!==d&&o.A===d.A&&o.B===d.B&&!(o.L&&o.L.x2));return f&&(!!f.gate)===(!!d.gate)&&(!d.gate||P.gk[f.gate]===P.gk[d.gate])});
-      const st=H.st.filter(s=>s.gate&&X.some(d=>d.gate===s.gate)).every(s=>!!lrFloorAt(P,s.x,s.z,0));for(const k in H.gates)H.gates[k].open=true;P._nav=null;const reach=iwReach(H).rooms;
+      const st=H.st.filter(s=>s.gate&&X.some(d=>d.gate===s.gate)).every(s=>!!lrFloorAt(P,s.x,s.z,s.y||0));for(const k in H.gates)H.gates[k].open=true;P._nav=null;const reach=iwReach(H).rooms;
       const panelsClear=(P.alarmPanels||[]).every(q=>!P.doors.some(d=>Math.abs(d.x-q.x)<d.w/2+.9&&Math.abs(d.z-q.z)<1.2));const db=X.length?X.map(d=>d.A.id+'>'+d.B.id+':'+(d.gate?P.gk[d.gate]:'open')):[];
       return JSON.stringify({n:X.length,db,same,st,all:P.ord.every(id=>reach.includes(id)),panelsClear})})()"""))
-    chk('more than one door (a carrier): every extra doorway is the same checkpoint as its pair, its station on the deck, every compartment reachable, the alarm panels clear of the doorways',m=='' and r['n']>0 and r['same'] and r['st'] and r['all'] and r['panelsClear'],{'msg':m,'r':r})
+    chk('more than one door (a carrier, or the next big hull with them): every extra doorway is the same checkpoint as its pair, its station on the deck, every compartment reachable, the alarm panels clear of the doorways',m=='' and r['n']>0 and r['same'] and r['st'] and r['all'] and r['panelsClear'],{'msg':m,'r':r})
     await ev("(()=>{if(LR)bdEnd(LR,'retreat');return 1})()")
     chk('no page errors',not errs,errs[:5])
     await b.close()

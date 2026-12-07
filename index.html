@@ -29695,7 +29695,7 @@ function bdVol(x,z){const H=LR;if(!H)return 1;return 1/(1+Math.pow(Math.hypot(x-
 // what stops a beam, a look or a throw (6 Dec 2026, user: "doorways are blocking shots they shouldn't"): the walls as they are
 // drawn (a room's own rectangle up to its ceiling), a doorway's full opening up to its head unless its door is shut, cover
 // crates, and solid props up to their height. (Walking keeps its own narrower test, a body's width off everything: bdBlockedW.)
-function bdBlockedW(H,x,y,z){const Pl=H.Pl;if(!lrFloorAt(Pl,x,z,H.y))return true;for(const c of Pl.cover||[])if(Math.abs(x-c.x)<c.hw&&Math.abs(z-c.z)<c.hd&&y<c.y+c.h&&y>c.y-.1)return true;return false}
+function bdBlockedW(H,x,y,z){const Pl=H.Pl;if(!lrFloorAt(Pl,x,z,bdFY0(H,x,z)))return true;for(const c of Pl.cover||[])if(Math.abs(x-c.x)<c.hw&&Math.abs(z-c.z)<c.hd&&y<c.y+c.h&&y>c.y-.1)return true;return false}
 function bdInDoor(H,x,y,z){for(const D of H.Pl.doors||[]){if(D.gate&&H.gates&&H.gates[D.gate]&&!H.gates[D.gate].open)continue;if(D.gate&&!H.gates)continue;if(y<D.y-.1||y>D.top)continue;const ns=D.ax==='n'||D.ax==='s';if(ns?(Math.abs(x-D.c)<D.w/2&&Math.abs(z-D.z)<.7):(Math.abs(z-D.c)<D.w/2&&Math.abs(x-D.x)<.7))return true}return false}
 function bdBlocked(H,x,y,z){const Pl=H.Pl;let open=false;if(Pl.rooms){for(const id in Pl.rooms){const R=Pl.rooms[id];if(x>=R.x0&&x<=R.x1&&z>=R.z0&&z<=R.z1&&y>=R.y-.2&&y<=R.y+R.h){open=true;break}}if(!open)open=bdInDoor(H,x,y,z)}else open=!!lrFloorAt(Pl,x,z,H.y);if(!open)return true;
   for(const c of Pl.cover||[])if(Math.abs(x-c.x)<c.hw&&Math.abs(z-c.z)<c.hd&&y<c.y+c.h&&y>c.y-.1)return true;
@@ -29743,7 +29743,7 @@ let BD_FIRE='carbine';
 // or a shot striking near. A loud shot rouses the compartment; a silenced one, or the sword, only those who see it happen.
 let BD_LOUD=true;
 function bdStir(H,x,z,victim){const B=H.bd,t=W.t,K=BRD.stir,rm=bdRoomAt(H,x,z);for(const f of B.foes){if(f===victim||f.dead||f.off)continue;const G0=f.k==='robot'?BRD.r:BRD.g;if(!(G0.see>0))continue;const dx=x-f.x,dz=z-f.z,d=Math.hypot(dx,dz);if(d>G0.see)continue;
-    let dy=Math.atan2(dx,dz)-f.yaw;while(dy>Math.PI)dy-=TAU;while(dy<-Math.PI)dy+=TAU;const sees=(BD_LOUD||Math.cos(dy)>G0.fov||d<K.close)&&bdLOS(H,[f.x,f.y+1.45,f.z],[x,1.2,z]);
+    let dy=Math.atan2(dx,dz)-f.yaw;while(dy>Math.PI)dy-=TAU;while(dy<-Math.PI)dy+=TAU;const sees=(BD_LOUD||Math.cos(dy)>G0.fov||d<K.close)&&bdLOS(H,[f.x,f.y+1.45,f.z],[x,bdFY0(H,x,z)+1.2,z]);
     if(!(victim?(sees||(BD_LOUD&&f.room===rm)):(d<K.impact&&sees)))continue;if(!f.seen){f.seen=true;f.alertT=Math.min(f.alertT,t+G0.react);f.burst=G0.burst}f.lost=t+K.wary;f.thr=bdEye(H);if(!f.called&&!f.callT)f.callT=t+K.call}}
 // ---- reactions (6 Dec 2026): a blast or a heavy hit throws a guard or a soldier about. u.rx holds it, and his figure shows it
 // (n.fig.act: 'stagger', 'knockdown' then 'getup', 'blinded'; n.fig.kdir: the way he is thrown). While it lasts he neither moves
@@ -29772,13 +29772,13 @@ function bdGuard(H,x,z,yaw,o){const G0=BRD.g,n={x,z,y:H.Pl.rooms[o&&o.room||H.ro
 // a place is cover against a threat when the crate hides it (a low crate hides someone crouched, a tall one someone standing).
 function bdRoomAt(H,x,z){const Rs=H.Pl.rooms;for(const id in Rs){const R=Rs[id];if(x>=R.x0&&x<=R.x1&&z>=R.z0&&z<=R.z1)return id}return''}
 function bdCoverPts(H,room){const Pl=H.Pl;Pl._cp=Pl._cp||{};if(Pl._cp[room])return Pl._cp[room];const R=Pl.rooms[room],out=[];if(R)for(const c of Pl.cover||[]){if(c.x<R.x0||c.x>R.x1||c.z<R.z0||c.z>R.z1)continue;
-    for(const[sx,sz]of[[1,0],[-1,0],[0,1],[0,-1]]){const x=c.x+sx*(c.hw+.5),z=c.z+sz*(c.hd+.5);if(lrFloorAt(Pl,x,z,R.y)&&!bdBlocked(H,x,.5,z))out.push({x,z,c,low:c.h<1.5,sx,sz})}}return Pl._cp[room]=out}
+    for(const[sx,sz]of[[1,0],[-1,0],[0,1],[0,-1]]){const x=c.x+sx*(c.hw+.5),z=c.z+sz*(c.hd+.5);if(lrFloorAt(Pl,x,z,bdFY0(H,x,z))&&!bdBlocked(H,x,bdFY0(H,x,z)+.5,z))out.push({x,z,c,low:c.h<1.5,sx,sz})}}return Pl._cp[room]=out}
 function bdHead(u){return(u.y||0)+(u.crouch?.8:1.4)}
 // the best free cover in a room against a threat at th: hidden there, with a way to fire from it (stand up behind a low
 // crate; step out past the corner of a tall one, the same peek you have)
-function bdCoverPick(H,u,room,th,team,skip){let best=null,bs=1e9;const ok=(x,z)=>lrFloorAt(H.Pl,x,z,H.y)&&!bdBlocked(H,x,.5,z);
-  for(const p of bdCoverPts(H,room)){if(p.c===skip)continue;if(team.some(o=>o!==u&&!o.dead&&o.cv&&Math.hypot(o.cv.p.x-p.x,o.cv.p.z-p.z)<.9))continue;if(bdLOS(H,[p.x,p.low?.8:1.5,p.z],th))continue;
-    let q=null;if(p.low){if(bdLOS(H,[p.x,1.45,p.z],th))q={x:p.x,z:p.z}}else for(const sd of[1,-1]){const qx=p.sz?p.c.x+sd*(p.c.hw+.45):p.x,qz=p.sx?p.c.z+sd*(p.c.hd+.45):p.z;if(ok(qx,qz)&&bdLOS(H,[qx,1.45,qz],th)){q={x:qx,z:qz};break}}
+function bdCoverPick(H,u,room,th,team,skip){let best=null,bs=1e9;const ok=(x,z)=>lrFloorAt(H.Pl,x,z,bdFY0(H,x,z))&&!bdBlocked(H,x,bdFY0(H,x,z)+.5,z);
+  for(const p of bdCoverPts(H,room)){if(p.c===skip)continue;if(team.some(o=>o!==u&&!o.dead&&o.cv&&Math.hypot(o.cv.p.x-p.x,o.cv.p.z-p.z)<.9))continue;if(bdLOS(H,[p.x,bdFY0(H,p.x,p.z)+(p.low?.8:1.5),p.z],th))continue;
+    let q=null;if(p.low){if(bdLOS(H,[p.x,bdFY0(H,p.x,p.z)+1.45,p.z],th))q={x:p.x,z:p.z}}else for(const sd of[1,-1]){const qx=p.sz?p.c.x+sd*(p.c.hw+.45):p.x,qz=p.sx?p.c.z+sd*(p.c.hd+.45):p.z;if(ok(qx,qz)&&bdLOS(H,[qx,bdFY0(H,qx,qz)+1.45,qz],th)){q={x:qx,z:qz};break}}
     if(!q)continue;let sc=Math.hypot(p.x-u.x,p.z-u.z)+Math.abs(Math.hypot(p.x-th[0],p.z-th[2])-10)*.3;if(u.flank){const lx=th[0]-u.x,lz=th[2]-u.z,ll=Math.hypot(lx,lz)||1;sc-=Math.abs((p.x-u.x)*lz-(p.z-u.z)*lx)/ll*1.2}if(sc<bs){bs=sc;best={p,q,low:p.low,st:'go',n:0,t0:W.t}}}
   return best}
 // ---- movement (5 Dec 2026, user: "movement for the soldiers and robots needs to be improved")
@@ -29786,7 +29786,7 @@ function bdCoverPick(H,u,room,th,team,skip){let best=null,bs=1e9;const ok=(x,z)=
 // kept a body's width off every wall and prop, which is what routes are planned on. Rebuilt when a door opens.
 const BD_NAV={c:.4,r:.3,sep:.8,acc:10,accRobot:3.5,turn:5,stride:4.4,cut:.9};   /* turn was 8 rad/s; cut: how near a corner a walker turns for the next leg when the way is clear */
 function bdNav(H){const Pl=H.Pl,sig=H.gates?Object.keys(H.gates).map(k=>H.gates[k].open?1:0).join(''):'-';if(Pl._nav&&Pl._nav.sig===sig)return Pl._nav;let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const id in Pl.rooms){const R=Pl.rooms[id];x0=Math.min(x0,R.x0);x1=Math.max(x1,R.x1);z0=Math.min(z0,R.z0);z1=Math.max(z1,R.z1)}
-  const c=BD_NAV.c,nx=Math.ceil((x1-x0)/c)+1,nz=Math.ceil((z1-z0)/c)+1,raw=new Uint8Array(nx*nz),ok=new Uint8Array(nx*nz),r=BD_NAV.r,free=(x,z)=>{if(!lrFloorAt(Pl,x,z,0)||bdBlocked(H,x,.5,z))return false;for(const q of Pl.sol)if(Math.abs(q[4])<.45&&Math.abs(x-q[0])<q[2]&&Math.abs(z-q[1])<q[3])return false;return true};
+  const c=BD_NAV.c,nx=Math.ceil((x1-x0)/c)+1,nz=Math.ceil((z1-z0)/c)+1,raw=new Uint8Array(nx*nz),ok=new Uint8Array(nx*nz),r=BD_NAV.r,free=(x,z)=>{const fy=bdFY0(H,x,z);if(!lrFloorAt(Pl,x,z,fy)||bdBlocked(H,x,fy+.5,z))return false;for(const q of Pl.sol)if(Math.abs((q[4]||0)-fy)<.45&&Math.abs(x-q[0])<q[2]&&Math.abs(z-q[1])<q[3])return false;return true};
   for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const x=x0+i*c,z=z0+j*c;if(!free(x,z))continue;raw[j*nx+i]=1;if(free(x+r,z)&&free(x-r,z)&&free(x,z+r)&&free(x,z-r))ok[j*nx+i]=1}
   return Pl._nav={sig,x0,z0,c,nx,nz,raw,ok}}
 function bdNavCell(N,x,z,arr){let i=Math.round((x-N.x0)/N.c),j=Math.round((z-N.z0)/N.c);if(i>=0&&j>=0&&i<N.nx&&j<N.nz&&arr[j*N.nx+i])return j*N.nx+i;let b=-1,bd=1e9;for(let dj=-4;dj<=4;dj++)for(let di=-4;di<=4;di++){const a=i+di,e=j+dj;if(a<0||e<0||a>=N.nx||e>=N.nz||!arr[e*N.nx+a])continue;const d=di*di+dj*dj;if(d<bd){bd=d;b=e*N.nx+a}}return b}
@@ -29794,9 +29794,11 @@ function bdNavFree(H,x,z){const N=bdNav(H),i=Math.round((x-N.x0)/N.c),j=Math.rou
 function bdNavLine(N,ax,az,bx,bz){const L=Math.hypot(bx-ax,bz-az),n=Math.max(1,Math.ceil(L/(N.c*.5)));for(let k=0;k<=n;k++){const x=ax+(bx-ax)*k/n,z=az+(bz-az)*k/n,i=Math.round((x-N.x0)/N.c),j=Math.round((z-N.z0)/N.c);if(i<0||j<0||i>=N.nx||j>=N.nz||!N.ok[j*N.nx+i])return false}return true}
 // the way from a to b round everything: A* over the grid, then pulled straight wherever a straight walk is clear. Null if there is none.
 function bdPath(H,ax,az,bx,bz){const N=bdNav(H),s=bdNavCell(N,ax,az,N.ok),g=bdNavCell(N,bx,bz,N.ok);if(s<0||g<0)return null;const nx=N.nx,gi=g%nx,gj=(g/nx)|0;if(s===g)return[[bx,bz]];
-  const G=new Float32Array(N.ok.length).fill(1e9),F=new Int32Array(N.ok.length).fill(-1),open=[s],inO=new Uint8Array(N.ok.length),Fs=new Float32Array(N.ok.length);G[s]=0;inO[s]=1;const h=k=>{const dx=Math.abs(k%nx-gi),dz=Math.abs(((k/nx)|0)-gj);return Math.max(dx,dz)+.414*Math.min(dx,dz)};Fs[s]=h(s);let found=false,it=0;
-  while(open.length&&it++<20000){let bi=0;for(let k=1;k<open.length;k++)if(Fs[open[k]]<Fs[open[bi]])bi=k;const cur=open[bi];open[bi]=open[open.length-1];open.pop();inO[cur]=0;if(cur===g){found=true;break}const ci=cur%nx,cj=(cur/nx)|0;
-    for(let dj=-1;dj<=1;dj++)for(let di=-1;di<=1;di++){if(!di&&!dj)continue;const a=ci+di,e=cj+dj;if(a<0||e<0||a>=nx||e>=N.nz)continue;const k=e*nx+a;if(!N.ok[k])continue;if(di&&dj&&(!N.ok[cj*nx+a]||!N.ok[e*nx+ci]))continue;const ng=G[cur]+(di&&dj?1.414:1);if(ng<G[k]){G[k]=ng;F[k]=cur;Fs[k]=ng+h(k);if(!inO[k]){inO[k]=1;open.push(k)}}}}
+  const G=new Float32Array(N.ok.length).fill(1e9),F=new Int32Array(N.ok.length).fill(-1),Fs=new Float32Array(N.ok.length),shut=new Uint8Array(N.ok.length);G[s]=0;const h=k=>{const dx=Math.abs(k%nx-gi),dz=Math.abs(((k/nx)|0)-gj);return Math.max(dx,dz)+.414*Math.min(dx,dz)};Fs[s]=h(s);let found=false,it=0;
+  // (multi-floor, 7 Dec 2026) a binary heap: a route that doubles back alongside itself searches far more of the grid than a straight one
+  const hp=[s],push=k=>{hp.push(k);let i=hp.length-1;while(i>0){const q=(i-1)>>1;if(Fs[hp[q]]<=Fs[k])break;hp[i]=hp[q];i=q}hp[i]=k},pop=()=>{const top=hp[0],last=hp.pop();if(hp.length){let i=0;const n=hp.length;for(;;){let l=2*i+1,m=i;if(l<n&&Fs[hp[l]]<Fs[last])m=l;if(l+1<n&&Fs[hp[l+1]]<(m===i?Fs[last]:Fs[hp[m]]))m=l+1;if(m===i)break;hp[i]=hp[m];i=m}hp[i]=last}return top};
+  while(hp.length&&it++<200000){const cur=pop();if(shut[cur])continue;shut[cur]=1;if(cur===g){found=true;break}const ci=cur%nx,cj=(cur/nx)|0;
+    for(let dj=-1;dj<=1;dj++)for(let di=-1;di<=1;di++){if(!di&&!dj)continue;const a=ci+di,e=cj+dj;if(a<0||e<0||a>=nx||e>=N.nz)continue;const k=e*nx+a;if(!N.ok[k]||shut[k])continue;if(di&&dj&&(!N.ok[cj*nx+a]||!N.ok[e*nx+ci]))continue;const ng=G[cur]+(di&&dj?1.414:1);if(ng<G[k]){G[k]=ng;F[k]=cur;Fs[k]=ng+h(k);push(k)}}}
   if(!found)return null;const pts=[];for(let k=g;k>=0&&k!==s;k=F[k])pts.unshift([N.x0+(k%nx)*N.c,N.z0+((k/nx)|0)*N.c]);
   if(bdNavFree(H,bx,bz))pts[pts.length-1]=[bx,bz];const out=[];let px=ax,pz=az,i=0;while(i<pts.length){let j=pts.length-1;while(j>i&&!bdNavLine(N,px,pz,pts[j][0],pts[j][1]))j--;out.push(pts[j]);px=pts[j][0];pz=pts[j][1];i=j+1}return out}
 // one step toward a point: speed builds and turns rather than snapping, bodies keep clear of each other, walls and props are slid along
@@ -29806,7 +29808,7 @@ function bdWalk(H,u,x,z,spd,dt,thru){const dx=x-u.x,dz=z-u.z,d=Math.hypot(dx,dz)
   // a robot turns on the spot first, then walks
   if(u.k==='robot'){let dy=Math.atan2(wx,wz)-u.yaw;while(dy>Math.PI)dy-=TAU;while(dy<-Math.PI)dy+=TAU;u.yaw+=clamp(dy,-BRD.r.turn*dt,BRD.r.turn*dt);if(Math.abs(dy)>.45){wx=0;wz=0}}
   const ac=(u.k==='robot'?BD_NAV.accRobot:BD_NAV.acc)*dt,vx0=u.vx||0,vz0=u.vz||0,ax=wx-vx0,az=wz-vz0,al=Math.hypot(ax,az)||1,k=Math.min(1,ac/al);u.vx=vx0+ax*k;u.vz=vz0+az*k;
-  const sx=u.vx*dt,sz=u.vz*dt,here=bdNavFree(H,u.x,u.z),ok=(a,b)=>bdNavFree(H,a,b)||(!here&&!!lrFloorAt(H.Pl,a,b,H.y)&&!bdBlocked(H,a,.5,b));
+  const sx=u.vx*dt,sz=u.vz*dt,here=bdNavFree(H,u.x,u.z),ok=(a,b)=>bdNavFree(H,a,b)||(!here&&!!lrFloorAt(H.Pl,a,b,bdFY0(H,a,b))&&!bdBlocked(H,a,bdFY0(H,a,b)+.5,b));
   if(ok(u.x+sx,u.z+sz)){u.x+=sx;u.z+=sz}else if(Math.abs(sx)>1e-5&&ok(u.x+sx,u.z)){u.x+=sx;u.vz*=.5}else if(Math.abs(sz)>1e-5&&ok(u.x,u.z+sz)){u.z+=sz;u.vx*=.5}else{u.vx*=.3;u.vz*=.3}
   u.mvd=true;return false}
 // walk a planned route to a point (planned again if the point moves, or the walker is held up)
@@ -29822,7 +29824,7 @@ function bdCoverStep(H,u,K,room,th,dt,team){const t=W.t;let cv=u.cv;
   if(!cv){u.crouch=0;u.pose=null;if(u.noCov||t<(u.cvT||0))return true;u.cvT=t+1.2;cv=u.cv=bdCoverPick(H,u,room,th,team,u.cvSkip);if(!cv)return true}
   if(cv.st==='go'){u.crouch=0;u.pose='walk';if(bdGoTo(H,u,cv.p.x,cv.p.z,dt,K.spd*(u.flank?1.5:1))){cv.st='hide';cv.ex=0;cv.until=t+K.hideT*(.3+Math.random()*.5)}else if(t-cv.t0>7){u.cv=null;u.cvT=t+2}return false}
   if(cv.st==='hide'){bdWalk(H,u,cv.p.x,cv.p.z,3,dt);u.crouch=cv.low?1:0;u.pose=cv.low?'crouch':'idle';
-    if(bdLOS(H,[cv.p.x,cv.low?.8:1.5,cv.p.z],th)){cv.ex=(cv.ex||0)+dt;if(cv.ex>BRD.g.exposed){u.cvSkip=cv.p.c;u.cv=null;u.cvT=t+.3;u.crouch=0;u.pose=null;return true}}else cv.ex=0;
+    if(bdLOS(H,[cv.p.x,bdFY0(H,cv.p.x,cv.p.z)+(cv.low?.8:1.5),cv.p.z],th)){cv.ex=(cv.ex||0)+dt;if(cv.ex>BRD.g.exposed){u.cvSkip=cv.p.c;u.cv=null;u.cvT=t+.3;u.crouch=0;u.pose=null;return true}}else cv.ex=0;
     if(t>cv.until){cv.st='peek';cv.pt=t;u.burst=K.burst;u.burstDone=false;u.nextShot=Math.max(u.nextShot||0,t+K.peekT)}return false}
   u.crouch=0;u.pose='aim';const at=bdWalk(H,u,cv.q.x,cv.q.z,3,dt);
   if(u.burstDone||t-cv.pt>K.peekT+K.burst/K.rof+2.5){u.burstDone=false;cv.n++;if(cv.n>=(u.flank?1:u.sup?99:K.relocate)){u.cvSkip=cv.p.c;u.cv=null;u.cvT=t+.2}else{cv.st='hide';cv.ex=0;cv.until=t+K.hideT*(u.sup?.35:1)*(.6+Math.random()*.8)}return false}
@@ -29862,7 +29864,7 @@ function bdFoeTick(H,f,dt){const B=H.bd,rb=f.k==='robot',G0=rb?(f.emp?BRD.emp:BR
       f.lastPr=pr;f.lastFrac=vis.frac;B.fx.push({src:f,nn:n,sh:mz[1]-f.y,a:mz,b:[pp[0]+o[0],pp[1]+o[1],pp[2]+o[2]],t,c:rb?[1,.2,.5]:[1,.25,.2]});bdSnd(rb?'robotFire':'foeFire',bdVol(f.x,f.z));f.shotN=(f.shotN||0)+1;if(c.a)c.a.fireT=t;if(hit){const dm=bdHitDmg(G0.dmg,part,vis.frac);f.lastDmg=dm;if(c.me)bdHurtMe(H,dm);else bdHurtAlly(H,c.a,dm)}f.burst--;f.nextShot=t+(f.burst>0?1/G0.rof:G0.rest);
       if(f.burst<=0){f.burst=G0.burst;f.burstDone=true;if(G0.vent){f.bursts=(f.bursts||0)+1;if(f.bursts>=G0.vent){f.bursts=0;f.ventT=t+G0.ventT;f.nextShot=Math.max(f.nextShot,f.ventT)}}
         // no cover to use: now and then a step to one side in the open
-        if(!f.cv&&Math.random()<G0.step){const a=to+(Math.random()<.5?1:-1)*Math.PI/2,nx=f.x+Math.sin(a)*1.6,nz=f.z+Math.cos(a)*1.6;if(lrFloorAt(H.Pl,nx,nz,H.y)&&lrFreeAt(H,nx,nz,H.y)){f.x=nx;f.z=nz}}}}}
+        if(!f.cv&&Math.random()<G0.step){const a=to+(Math.random()<.5?1:-1)*Math.PI/2,nx=f.x+Math.sin(a)*1.6,nz=f.z+Math.cos(a)*1.6;if(lrFloorAt(H.Pl,nx,nz,f.y||0)&&lrFreeAt(H,nx,nz,f.y||0)){f.x=nx;f.z=nz}}}}}
   // on the move to another compartment (falling back, or sent by the alarm) with nobody in sight: keep going
   else if(f.fall&&!rb){const F=f.fall;if(bdAllyGo(H,f,F.x,F.z,dt,G0.spd*1.6)||bdRoomAt(H,f.x,f.z)===F.room&&Math.hypot(f.x-F.x,f.z-F.z)<3){f.room=F.room;f.fall=null;f.cv=null;f.cvT=0;f.pose=null}f.h=G0.h;bdGait(f,n,dt,null);if(n&&n.fig)n.fig.act='walk';return}
   else{if(f.seen&&t-(f.lost||0)>4&&!B.alarm){f.seen=false;f.alertT=1e9;f.cv=null;f.crouch=0;f.pose=null}
@@ -29894,16 +29896,16 @@ function bdDroneKey(H,c){const B=H.bd,D=B.drone;if(!D||B.down)return;if(D.offT){
     B.wall={x,z,nx:dx/d,nz:dz/d,hw:K.w/2,h:K.h,until:t+K.wallT};B.wallCd=t+K.wallT+K.cd;bdSnd('door',.4);bdSay(B,`${K.name}: wall up for ${Math.round(K.wallT)} s`);return}
   if(k==='hacker'&&H.gates){const rb=B.foes.find(f=>f.k==='robot'&&!f.dead&&!f.off&&!(f.turned>t)&&Math.hypot(f.x-bdAimPoint(H).x,f.z-bdAimPoint(H).z)<3.5&&Math.hypot(f.x-H.x,f.z-H.z)<K.reach);
     if(rb){D.chan={f:rb,until:t+K.chan};bdSnd('hackKey');bdSay(B,`${K.name}: into the robot's head (${K.chan} s)`);return}
-    const st=bdAimStation(H,K.reach,s=>s.sec&&!H.secDone||s.gate&&bdGK(H,s.gate)!=='bulk'&&H.gates[s.gate]&&!H.gates[s.gate].open&&!H.gates[s.gate].sealed);
+    const st=bdAimStation(H,K.reach,s=>s.sec&&!H.secDone||s.gate&&bdGK(H,s.gate)!=='bulk'&&H.gates[s.gate]&&!H.gates[s.gate].open&&(!H.gates[s.gate].sealed||H.gates[s.gate].ld));
     if(st){const what=st.sec?'sec':st.gate,M=H.mis||{tier:0},tier=Math.min(2,(M.tier||0)+(what!=='sec'&&bdGK(H,what)==='lock'?0:1));if(!H.hack||H.hack.what!==what)bdHackStart(H,what,tier);else lrPanel('hack');bdSay(B,`${K.name}: hacking it from here`);return}}
   if(k==='saboteur'&&H.gates){const st=bdAimStation(H,K.reach,s=>s.gate&&H.gates[s.gate]&&!H.gates[s.gate].open);
     if(st){if(D.charges<=0){bdSay(B,`${K.name}: no charges left`);return}if(B.charge||D.plant){bdSay(B,`${K.name}: one charge at a time`);return}D.plant={id:st.gate,x:st.a[0],z:st.a[1],until:t+K.plant};bdSnd('droneWhir');bdSay(B,`${K.name}: planting a charge on the door`);return}}
   if(D.scout){D.scout=null;bdSnd('droneWhir');bdSay(B,'Drone: recalled')}else{const p=bdAimPoint(H);D.scout={x:p.x,z:p.z,until:t+(K.scoutT||BRD.drone.scoutT)};bdSnd('droneWhir');bdSay(B,'Drone: scouting where you aimed')}}
 // the saboteur's lure: guards who do not know you, near it, go to look where it is (BRD.drones.saboteur)
 function bdLure(H){const B=H.bd,D=B.drone,K=bdDKof(B),t=W.t;if(t<(D.lureCd||0)){bdSay(B,`${K.name}: lure ready in ${Math.ceil(D.lureCd-t)} s`);return}D.lureCd=t+K.lureCd;bdSnd('droneScan');let n=0;
-  for(const f of B.foes){if(f.dead||f.off||f.seen||f.k==='robot')continue;if(Math.hypot(f.x-D.x,f.z-D.z)>K.lureR)continue;if(bdRoomAt(H,f.x,f.z)!==bdRoomAt(H,D.x,D.z)&&!bdLOS(H,[f.x,1.5,f.z],[D.x,D.y,D.z]))continue;f.inv={x:D.x+(Math.random()-.5)*1.5,z:D.z+(Math.random()-.5)*1.5,until:t+K.lureT};f.zz=false;n++}
+  for(const f of B.foes){if(f.dead||f.off||f.seen||f.k==='robot')continue;if(Math.hypot(f.x-D.x,f.z-D.z)>K.lureR)continue;if(bdRoomAt(H,f.x,f.z)!==bdRoomAt(H,D.x,D.z)&&!bdLOS(H,[f.x,(f.y||0)+1.5,f.z],[D.x,D.y,D.z]))continue;f.inv={x:D.x+(Math.random()-.5)*1.5,z:D.z+(Math.random()-.5)*1.5,until:t+K.lureT};f.zz=false;n++}
   bdSay(B,n?`${K.name}: ${n} guard${n===1?'':'s'} coming to look`:`${K.name}: nobody near enough to hear it`)}
-function bdDroneTick(H,dt){const B=H.bd,D=B.drone,t=W.t;if(!D)return;const k=D.k||'combat',K=bdDKof(B);if(D.offT){if(t<D.offT){D.mode='offline';D.y=Math.max(.25,D.y-dt*3);D.vx=D.vz=0;return}D.offT=0;D.hp=K.hp}
+function bdDroneTick(H,dt){const B=H.bd,D=B.drone,t=W.t;if(!D)return;const k=D.k||'combat',K=bdDKof(B);if(D.offT){if(t<D.offT){D.mode='offline';D.y=Math.max(bdFY0(H,D.x,D.z)+.25,D.y-dt*3);D.vx=D.vz=0;return}D.offT=0;D.hp=K.hp}
   let tx=H.x-Math.cos(H.yaw)*1.5+Math.sin(H.yaw)*2.6,tz=H.z+Math.sin(H.yaw)*1.5+Math.cos(H.yaw)*2.6;if(!lrFloorAt(H.Pl,tx,tz,H.y)){tx=H.x-Math.cos(H.yaw)*.9+Math.sin(H.yaw)*1.2;tz=H.z+Math.sin(H.yaw)*.9+Math.cos(H.yaw)*1.2}if(!lrFloorAt(H.Pl,tx,tz,H.y)){tx=H.x;tz=H.z}
   if(D.scout){if(t>D.scout.until)D.scout=null;else{tx=D.scout.x;tz=D.scout.z}}
   // its own work takes it away from your shoulder: the wall it holds, the door it plants on, the robot it hacks
@@ -29911,7 +29913,7 @@ function bdDroneTick(H,dt){const B=H.bd,D=B.drone,t=W.t;if(!D)return;const k=D.k
   if(D.plant){const P=D.plant;if(!H.gates||H.gates[P.id].open){D.plant=null}else{tx=P.x;tz=P.z;if(t>=P.until&&Math.hypot(D.x-P.x,D.z-P.z)<1.8){D.plant=null;D.charges--;B.charge={id:P.id,t:t+BRD.util.breach.fuse,x:P.x,z:P.z};bdSnd('nade');bdSay(B,`${K.name}: charge set, stand clear`)}else if(t>=P.until)P.until=t+.3}}
   if(D.chan){const C=D.chan,f=C.f;if(f.dead||f.off){D.chan=null}else{tx=f.x+1.2;tz=f.z+1.2;if(t>=C.until){D.chan=null;f.turned=t+K.turnT;f.seen=true;f.tt=null;f.pickT=0;bdSnd('hackOk');bdSay(B,`${K.name}: the robot is ours for ${Math.round(K.turnT)} s`)}}}
   // a soft spring to its place: it eases off, glides, and leans into its turns (the lean is drawn from its acceleration)
-  {const ax=(tx-D.x)*9-D.vx*5.2,az=(tz-D.z)*9-D.vz*5.2;D.ax=ax;D.az=az;D.vx+=ax*dt;D.vz+=az*dt;const sp=Math.hypot(D.vx,D.vz),mx=D.scout?7:9;if(sp>mx){D.vx*=mx/sp;D.vz*=mx/sp}D.x+=D.vx*dt;D.z+=D.vz*dt;D.y+=(K.h+.07*Math.sin(t*2.1)-D.y)*Math.min(1,dt*4)}
+  {const ax=(tx-D.x)*9-D.vx*5.2,az=(tz-D.z)*9-D.vz*5.2;D.ax=ax;D.az=az;D.vx+=ax*dt;D.vz+=az*dt;const sp=Math.hypot(D.vx,D.vz),mx=D.scout?7:9;if(sp>mx){D.vx*=mx/sp;D.vz*=mx/sp}D.x+=D.vx*dt;D.z+=D.vz*dt;D.y+=(bdFY0(H,D.x,D.z)+K.h+.07*Math.sin(t*2.1)-D.y)*Math.min(1,dt*4)}
   if(!D.scout&&!D.plant&&!D.chan&&!B.wall&&Math.hypot(D.x-H.x,D.z-H.z)>14){D.x=tx;D.z=tz;D.vx=D.vz=0}
   if(Math.hypot(tx-D.x,tz-D.z)>3&&t>(D.whT||0)){D.whT=t+4;bdSnd('droneWhir')}
   // the medic: brings you back up once, a moment after you go down
@@ -29956,8 +29958,8 @@ function bdUtilKey(H){const B=H.bd,U=BRD.util,t=W.t;if(B.down)return;
   if(bdHas(B,'cloner')&&!B.key){const f=B.foes.find(f=>f.key&&!f.dead&&Math.hypot(f.x-H.x,f.z-H.z)<U.cloner.reach);if(f){if(f.seen){bdSay(B,'He has seen you: no cloning his card now');return}B.key=true;bdSnd('hackOk');bdSay(B,'Card cloned: you have the officer\'s key');return}if(!bdHas(B,'turret')){bdSay(B,'Card cloner: get within '+U.cloner.reach+' m of the officer, unnoticed');return}}
   if(bdHas(B,'turret')){if(B.turrets<=0){bdSay(B,'No turret left');return}const p=bdAimPoint(H),d=Math.hypot(p.x-H.x,p.z-H.z),k=d>U.turret.reach?U.turret.reach/d:1;B.turrets--;B.turret={x:H.x+(p.x-H.x)*k,z:H.z+(p.z-H.z)*k,y:0,yaw:H.yaw,until:t+U.turret.life,next:t+.6};bdSnd('door',.5);bdSay(B,'Turret down');return}
   bdSay(B,'Nothing in your utility slots to use here')}
-function bdTurretTick(H){const B=H.bd,T=B.turret,K=BRD.util.turret,t=W.t;if(!T)return;if(t>T.until){B.turret=null;bdSay(B,'The turret has run down');return}let tg=null,bd=K.see;for(const f of B.foes){if(f.dead||f.off)continue;const d=Math.hypot(f.x-T.x,f.z-T.z);if(d<bd&&bdLOS(H,[T.x,.9,T.z],[f.x,f.y+(f.crouch?.8:1.2),f.z])){bd=d;tg=f}}
-  if(!tg)return;T.yaw=Math.atan2(tg.x-T.x,tg.z-T.z);if(t<T.next)return;T.next=t+1/K.rof;const hit=Math.random()<K.acc;B.fx.push({w:.02,src:T,sh:.9,a:[T.x,.9,T.z],b:[tg.x+(hit?0:(Math.random()-.5)),tg.y+1.1,tg.z+(hit?0:(Math.random()-.5))],t,c:[.5,.9,1]});bdSnd('allyFire',bdVol(T.x,T.z));if(hit)bdHurtFoe(H,tg,K.dmg)}
+function bdTurretTick(H){const B=H.bd,T=B.turret,K=BRD.util.turret,t=W.t;if(!T)return;if(t>T.until){B.turret=null;bdSay(B,'The turret has run down');return}let tg=null,bd=K.see;for(const f of B.foes){if(f.dead||f.off)continue;const d=Math.hypot(f.x-T.x,f.z-T.z);if(d<bd&&bdLOS(H,[T.x,bdFY0(H,T.x,T.z)+.9,T.z],[f.x,f.y+(f.crouch?.8:1.2),f.z])){bd=d;tg=f}}
+  if(!tg)return;T.yaw=Math.atan2(tg.x-T.x,tg.z-T.z);if(t<T.next)return;T.next=t+1/K.rof;const hit=Math.random()<K.acc;B.fx.push({w:.02,src:T,sh:.9,a:[T.x,bdFY0(H,T.x,T.z)+.9,T.z],b:[tg.x+(hit?0:(Math.random()-.5)),tg.y+1.1,tg.z+(hit?0:(Math.random()-.5))],t,c:[.5,.9,1]});bdSnd('allyFire',bdVol(T.x,T.z));if(hit)bdHurtFoe(H,tg,K.dmg)}
 function bdTurretMesh(){const key='bd_turret';if(MESH[key])return MESH[key];const g=new GB(),D=[.1,.11,.13],M=[.5,.53,.58],C=[.3,.9,1];for(let i=0;i<3;i++){const a=i/3*TAU;g.set(Math.cos(a)*.22,.2,Math.sin(a)*.22,qMul(cvRy(-a),qAxis(0,0,1,.55,q0()),q0())).box(.05,.5,.05,D)}
   g.set(0,.48,0).cyl(.07,.1,.2,8,D);g.set(0,.72,0).box(.26,.2,.3,M);g.set(0,.72,.3,cvRx(Math.PI/2)).cyl(.03,.03,.34,8,D);g.set(0,.72,.47,cvRx(Math.PI/2)).cyl(.04,.04,.03,8,C,.8);g.set(0,.84,-.05).box(.1,.04,.12,D);g.set(.135,.74,.05).box(.01,.06,.12,C,.8);g.set(-.135,.74,.05).box(.01,.06,.12,C,.8);g.T=null;return MESH[key]=g.upload()}
 function bdTorch(H){const B=H.bd,s=lrNear();if(B.down||!H.gates)return;if(B.charges>0&&!B.charge&&s&&s.gate&&!H.gates[s.gate].open){B.charges--;B.charge={id:s.gate,t:W.t+BRD.util.breach.fuse,x:s.a[0],z:s.a[1]};bdSnd('nade');bdSay(B,'Breaching charge set: stand clear');return}if(B.cut){B.cut=null;bdSay(B,'Torch off');return}if(!s||!s.gate||H.gates[s.gate].open){bdSay(B,'The torch cuts doors: stand at a door lock');return}const D=H.Pl.doors.find(d=>d.gate===s.gate),g=H.gates[s.gate],K=BRD.torch,P=(g.sealed||K.heavy[bdGK(H,s.gate)]?K.frame:K.lock),L=[0];for(let i=1;i<P.length;i++)L.push(L[i-1]+Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]));
@@ -30047,8 +30049,8 @@ function bdView(H,rel,t){const B=H.bd;if(!B)return;const cube=htUnit('cube');
   G.disable(G.BLEND);G.depthMask(true);
   if(B.drone){try{const D=B.drone,dc=(BRD.drones[D.k||'combat']||BRD.drones.combat).col;BD_DRC[0]=dc[0];BD_DRC[1]=dc[1];BD_DRC[2]=dc[2];const q={x:0,y:0,z:0,w:1},q2={x:0,y:0,z:0,w:1};qAxis(0,1,0,H.yaw,q);qMul(H.q,q,q2);G.uniform3f(PM.u.uSun,.3,.28,.25);G.uniform3f(PM.u.uAmb,.42,.42,.44);{const yw=Math.hypot(D.vx||0,D.vz||0)>.6?Math.atan2(D.vx,D.vz):H.yaw;D.yw=D.yw===undefined?yw:D.yw+Math.atan2(Math.sin(yw-D.yw),Math.cos(yw-D.yw))*.12;const fx=Math.sin(D.yw),fz=Math.cos(D.yw),af=((D.ax||0)*fx+(D.az||0)*fz),al=((D.ax||0)*fz-(D.az||0)*fx);qAxis(0,1,0,D.yw,q);qMul(q,qAxis(1,0,0,clamp(af*.012,-.3,.3),q2),q);qMul(q,qAxis(0,0,1,clamp(-al*.014,-.4,.4),q2),q);qMul(H.q,q,q2)}if(typeof IW_ART==='object'&&IW_ART.on){rel(D.x,D.y,D.z,q2,1);drawMesh(bdDroneMesh2('body'),MM,D.offT?[.3,.3,.33]:BD_DRC);if(!D.offT)for(const sx of[-1,1])for(const sz of[-1,1]){const v={x:0,y:0,z:0},qb={x:0,y:0,z:0,w:1};qRot(q,sx*.27,.03,sz*.2,v);qMul(q2,qAxis(0,1,0,t*38*sx*sz,qb),qb);rel(D.x+v.x,D.y+v.y,D.z+v.z,qb,1);drawMesh(bdDroneMesh2('blade'),MM,BD_DRC)}}else{rel(D.x,D.y,D.z,q2,.7);drawMesh(iwBotMesh('drone',bdDroneStyle()),MM,D.offT?[.25,.25,.28]:BD_DRC)}}catch(e){}}
   if(B.drone&&B.drone.offT&&B.drone.spk&&typeof iwFxSparks==='function')try{const D=B.drone;iwFxSparks(H,rel,D.x,D.y+.1,D.z,t-D.spk,6)}catch(e){}
-  if(B.turret){const T=B.turret;qMul(H.q,qAxis(0,1,0,T.yaw,_bgq),_bgq2);rel(T.x,0,T.z,_bgq2,1);drawMesh(bdTurretMesh(),MM,ONE3)}
-  if(B.charge){const C=B.charge;rel(C.x,1.2,C.z,H.q,.2,.14,.12);drawMesh(cube,MM,(t*6%1)<.5?[1,.3,.2]:[.3,.3,.32],(t*6%1)<.5?[1,.2,.1]:ZERO3)}
+  if(B.turret){const T=B.turret;qMul(H.q,qAxis(0,1,0,T.yaw,_bgq),_bgq2);rel(T.x,bdFY0(H,T.x,T.z),T.z,_bgq2,1);drawMesh(bdTurretMesh(),MM,ONE3)}
+  if(B.charge){const C=B.charge;rel(C.x,bdFY0(H,C.x,C.z)+1.2,C.z,H.q,.2,.14,.12);drawMesh(cube,MM,(t*6%1)<.5?[1,.3,.2]:[.3,.3,.32],(t*6%1)<.5?[1,.2,.1]:ZERO3)}
   for(const N of B.nades){if(N.done)continue;const P=bdNadePos(N,t);qMul(H.q,qAxis(.6,.3,.74,(t-(N.t0||0))*9,_bgq),_bgq2);rel(P[0],P[1]+.06,P[2],_bgq2,1.5);drawMesh(bdGrenMesh(N.gk||(N.k==='flash'?'stun':N.k)),MM,ONE3)}
   // beams (light)
   G.enable(G.BLEND);G.blendFunc(G.ONE,G.ONE);G.depthMask(false);
@@ -30175,7 +30177,7 @@ function bdDrill(){const P=S.player;if(LR||HT)return'';if(!P||P.docked!=='statio
 // action takes a set share off B.G (BRD.shift). Take the bridge yourself and the ship is yours.
 function bdHurtAlly(H,a,dmg){if(a.dead)return;if(a.n&&a.n.fig)a.n.fig.flinch=W.t;a.hp-=dmg;if(a.hp<=0){a.dead=true;a.deadT=W.t;a.cv=null;a.crouch=0;bdSnd('fall',bdVol(a.x,a.z));{const o=BD_HIT;if(!o){let b=null,bd=1e9;for(const f of H.bd.foes){if(f.dead)continue;const d=Math.hypot(f.x-a.x,f.z-a.z);if(d<bd){bd=d;b=f}}BD_HIT=b?{cause:'shot',x:b.x,z:b.z}:null}bdDie(a,H);BD_HIT=o}const B=H.bd;B.A=Math.max(0,B.A-1/BRD.co.size);bdSay(B,'A soldier is down')}}
 // ---- orders (keys 1 to 5): follow me · hold here · move to where you aim · clear the room you aim into · take cover
-function bdAimPoint(H){const e=bdEye(H),d=bdAim(H);let px=H.x,pz=H.z;for(let u=.5;u<BRD.ord.reach;u+=.25){const x=e[0]+d[0]*u,y=e[1]+d[1]*u,z=e[2]+d[2]*u;if(y<.05||bdBlocked(H,x,Math.max(.3,y),z))break;if(lrFloorAt(H.Pl,x,z,H.y)&&!bdBlocked(H,x,.5,z)){px=x;pz=z}}return{x:px,z:pz}}
+function bdAimPoint(H){const e=bdEye(H),d=bdAim(H);let px=H.x,pz=H.z;for(let u=.5;u<BRD.ord.reach;u+=.25){const x=e[0]+d[0]*u,y=e[1]+d[1]*u,z=e[2]+d[2]*u;if(y<.05||bdBlocked(H,x,Math.max(.3,y),z))break;if(lrFloorAt(H.Pl,x,z,H.y)&&!bdBlocked(H,x,bdFY0(H,x,z)+.5,z)){px=x;pz=z}}return{x:px,z:pz}}
 // the doorway nearest where you aim (an open one: a locked door wants its key, a hack or the torch first)
 function bdAimDoor(H){const e=bdEye(H),d=bdAim(H),L=Math.hypot(d[0],d[2])||1;for(let u=.5;u<BRD.ord.reach;u+=.4){const x=e[0]+d[0]/L*u,z=e[2]+d[2]/L*u;for(const D of H.Pl.doors)if(Math.hypot(D.x-x,D.z-z)<1.5)return D;if(!lrFloorAt(H.Pl,x,z,H.y))break}
   let b=null,bd=6;for(const D of H.Pl.doors){const dd=Math.hypot(D.x-H.x,D.z-H.z);if(dd<bd){bd=dd;b=D}}return b}
@@ -30192,27 +30194,27 @@ function bdGo(H){const B=H.bd,thrown={};let any=false;B.teams.forEach((T,ti)=>{i
   if(any){bdSnd('order');bdSay(B,'GO')}else bdSay(B,'Nobody is waiting on a go')}
 // where a throw goes: from the hand along your aim, falling, stopping where it meets the deck, a wall or cover
 function bdThrowPath(H){const K=BRD.gren,e=bdEye(H),d=bdAim(H),pts=[];let x=e[0]+d[0]*.4,y=e[1]-.15,z=e[2]+d[2]*.4,vx=d[0]*K.spd,vy=d[1]*K.spd+K.up,vz=d[2]*K.spd,tt=0;const dt=.04;pts.push([x,y,z,0]);
-  for(let i=0;i<90;i++){const nx=x+vx*dt,ny=y+vy*dt,nz=z+vz*dt;tt+=dt;if(ny<=.08){pts.push([nx,.08,nz,tt]);break}if(bdBlocked(H,nx,ny,nz)){vx*=-.25;vz*=-.25;vy=Math.min(vy,0);pts.push([x,y,z,tt]);continue}x=nx;y=ny;z=nz;vy-=9.8*dt;pts.push([x,y,z,tt])}return pts}
+  for(let i=0;i<90;i++){const nx=x+vx*dt,ny=y+vy*dt,nz=z+vz*dt;tt+=dt;{const fl=bdFY0(H,nx,nz)+.08;if(ny<=fl){pts.push([nx,fl,nz,tt]);break}}if(bdBlocked(H,nx,ny,nz)){vx*=-.25;vz*=-.25;vy=Math.min(vy,0);pts.push([x,y,z,tt]);continue}x=nx;y=ny;z=nz;vy-=9.8*dt;pts.push([x,y,z,tt])}return pts}
 function bdThrow(H){const B=H.bd,K=BRD.gren,k=B.gsel,cook=Math.max(0,B.cook);B.cook=-1;if(B.down||!(B.gren[k]>0))return;B.gren[k]--;const pts=bdThrowPath(H),L=pts[pts.length-1];bdSnd('nade');B.nades.push({k:k==='stun'?'flash':k,gk:k,pts,t0:W.t,t:W.t+Math.max(.05,K.fuse-cook),x:L[0],z:L[2],mine:1});
 }
 function bdNadePos(N,t){if(!N.pts){const k=clamp(1-(N.t-t)/BRD.breach.fuse,0,1);return[N.from[0]+(N.x-N.from[0])*k,.15+1.2*Math.sin(Math.PI*k)*(1-k*.5),N.from[1]+(N.z-N.from[1])*k]}const u=t-N.t0,P=N.pts;let i=1;while(i<P.length-1&&P[i][3]<u)i++;const a=P[i-1],b=P[i],k=clamp((u-a[3])/Math.max(1e-6,b[3]-a[3]),0,1);return[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k,a[2]+(b[2]-a[2])*k]}
 // a frag going off at x, z: damage falling off to the edge of its reach, then everyone near enough is knocked down or staggered
 // away from it (behind a wall or a crate: nothing). Your view is shoved, and close in you are thrown and stumble.
 function bdBlast(H,x,z,R,dmg){BD_HIT={cause:'blast',x,z};try{bdBlast0(H,x,z,R,dmg)}finally{BD_HIT=null}}
-function bdBlast0(H,x,z,R,dmg){const B=H.bd,K=BRD.blast,t=W.t,at=d=>dmg*(1-(1-K.edge)*Math.min(1,d/R)),o=[x,1,z],
+function bdBlast0(H,x,z,R,dmg){const B=H.bd,K=BRD.blast,t=W.t,at=d=>dmg*(1-(1-K.edge)*Math.min(1,d/R)),o=[x,bdFY0(H,x,z)+1,z],
     push=(u,d)=>{const dir=Math.atan2(u.x-x,u.z-z);if(d<K.knockR)bdReact(H,u,'knockdown',dir,K.imp*(1-.5*d/K.knockR));else bdReact(H,u,'stagger',dir,K.imp*.25*(1-d/K.stagR))};
   for(const f of B.foes){if(f.dead)continue;const d=Math.hypot(f.x-x,f.z-z);if(d>=Math.max(R,K.stagR)||!bdLOS(H,o,[f.x,f.y+1,f.z]))continue;if(d<R)bdHurtFoe(H,f,at(d));if(!f.dead&&f.k!=='robot'&&d<K.stagR)push(f,d)}
-  for(const a of B.allies||[]){if(a.dead)continue;const d=Math.hypot(a.x-x,a.z-z);if(d>=Math.max(R,K.stagR)||!bdLOS(H,o,[a.x,1,a.z]))continue;if(d<R)bdHurtAlly(H,a,at(d));if(!a.dead&&d<K.stagR)push(a,d)}
-  for(const a of bdMates(B)){if(a.dead)continue;const d=Math.hypot(a.x-x,a.z-z);if(d<R&&bdLOS(H,o,[a.x,1,a.z]))bdHurtAlly(H,a,at(d))}
+  for(const a of B.allies||[]){if(a.dead)continue;const d=Math.hypot(a.x-x,a.z-z);if(d>=Math.max(R,K.stagR)||!bdLOS(H,o,[a.x,(a.y||0)+1,a.z]))continue;if(d<R)bdHurtAlly(H,a,at(d));if(!a.dead&&d<K.stagR)push(a,d)}
+  for(const a of bdMates(B)){if(a.dead)continue;const d=Math.hypot(a.x-x,a.z-z);if(d<R&&bdLOS(H,o,[a.x,(a.y||0)+1,a.z]))bdHurtAlly(H,a,at(d))}
   {const d=Math.hypot(H.x-x,H.z-z);if(d<Math.max(R,K.stagR)&&bdLOS(H,o,bdEye(H))){if(d<R)bdHurtMe(H,at(d));const k=1-d/K.stagR;if(k>0){B.shoveT=t;B.shoveK=k;B.shoveDir=Math.atan2(H.x-x,H.z-z);H.pitch=clamp(H.pitch+.06*k,-1.45,1.45)}
     if(d<K.knockR){const dir=Math.atan2(H.x-x,H.z-z),v=K.imp*(1-.5*d/K.knockR);B.kvx=Math.sin(dir)*v;B.kvz=Math.cos(dir)*v;B.stumT=t+K.stumble}}}}
 function bdNadeTick(H){const B=H.bd,t=W.t,K=BRD.breach;
   // yours: hold V (or the middle mouse button) to bring one up and see the throw, let go to throw; held past its fuse it goes off in your hand
   {const held=!!(H.keys&&(H.keys.KeyV||H.keys.MouseMid))&&!B.down&&!H.panel;if(held&&B.cook<0&&(B.gren[B.gsel]>0||!(B.cookN>W.t)&&(B.cookN=W.t+.5)&&bdDGive(H,'grenade')&&(B.gren[B.gsel]=(B.gren[B.gsel]||0)+1)))B.cook=0;else if(held&&B.cook>=0){B.cook+=clamp(t-(B.cookT||t),0,.1);if(B.cook>=BRD.gren.fuse){B.cook=BRD.gren.fuse-.02;bdThrow(H)}}else if(!held&&B.cook>=0)bdThrow(H);B.cookT=t}
   for(const N of B.nades){if(N.done||t<N.t)continue;N.done=true;N.bt=t;const P=bdNadePos(N,t);N.x=P[0];N.z=P[2];N.y=P[1];
-    if(N.k==='flash'){bdSnd('flashbang',bdVol(N.x,N.z));for(const f of B.foes)if(!f.dead&&!f.off&&f.k!=='robot'&&Math.hypot(f.x-N.x,f.z-N.z)<K.stunR&&bdLOS(H,[N.x,1.2,N.z],[f.x,f.y+1.2,f.z])){f.stunT=t+K.stun;f.cv=null}
+    if(N.k==='flash'){bdSnd('flashbang',bdVol(N.x,N.z));for(const f of B.foes)if(!f.dead&&!f.off&&f.k!=='robot'&&Math.hypot(f.x-N.x,f.z-N.z)<K.stunR&&bdLOS(H,[N.x,bdFY0(H,N.x,N.z)+1.2,N.z],[f.x,f.y+1.2,f.z])){f.stunT=t+K.stun;f.cv=null}
       // you: the white-out, and a stumble if it went off close
-      {const d=Math.hypot(H.x-N.x,H.z-N.z);if(d<K.stunR&&bdLOS(H,[N.x,1.2,N.z],bdEye(H))){B.blind=t+1.5;if(d<BRD.blast.knockR)B.stumT=t+BRD.blast.stumble}}}
+      {const d=Math.hypot(H.x-N.x,H.z-N.z);if(d<K.stunR&&bdLOS(H,[N.x,bdFY0(H,N.x,N.z)+1.2,N.z],bdEye(H))){B.blind=t+1.5;if(d<BRD.blast.knockR)B.stumT=t+BRD.blast.stumble}}}
     else if(N.k==='gas'){bdSnd('gas',bdVol(N.x,N.z));B.clouds.push({x:N.x,z:N.z,t0:t,until:t+BRD.gren.gasT,next:t})}
     else if(N.k==='emp'){bdSnd('emp',bdVol(N.x,N.z));if(Math.hypot(H.x-N.x,H.z-N.z)<BRD.gren.empR&&B.shield>0){B.shield=0;B.lastHurt=t;bdSay(B,'The EMP has emptied your shield')}{const D=B.drone;if(D&&!D.offT&&Math.hypot(D.x-N.x,D.z-N.z)<BRD.gren.empR){D.offT=t+BRD.gren.empT;D.spk=t;D.hp=0;D.scout=null;bdSay(B,'Your drone was caught in the EMP: offline for '+BRD.gren.empT+' s')}}for(const f of B.foes)if(!f.dead&&f.k==='robot'&&!f.off&&Math.hypot(f.x-N.x,f.z-N.z)<BRD.gren.empR){f.off=true;f.empT=t+BRD.gren.empT;f.spk=t;f.tg=null;bdSnd('robotOff',bdVol(f.x,f.z));bdSay(B,'EMP: the security robot is down for '+BRD.gren.empT+' s')}}
     else{bdSnd('frag',bdVol(N.x,N.z));bdBlast(H,N.x,N.z,K.fragR,K.fragDmg)}}
@@ -30226,11 +30228,11 @@ function bdAllyGo(H,a,x,z,dt,spd){return bdGoTo(H,a,x,z,dt,spd||BRD.ally.spd)}
 function bdAllyTick(H,dt){const B=H.bd,t=W.t,A0=BRD.ally,tr=B.trail;if(!tr.length||Math.hypot(tr[tr.length-1][0]-H.x,tr[tr.length-1][1]-H.z)>.7){tr.push([H.x,H.z]);B.trN=(B.trN||0)+1;if(tr.length>80)tr.shift()}
   const base=(B.trN||0)-tr.length,live=B.foes.filter(f=>!f.dead&&!f.off&&!(f.turned>t));let i=0;const cnt=[0,0];for(const a of B.allies){const n=a.n;if(a.dead){n.fall=clamp((t-a.deadT)/.5,0,1);continue}i++;if(bdReactTick(H,a,dt)){a.state=a.rx&&a.rx.k==='getup'?'getting up':'knocked about';continue}const O=B.teams[a.team||0].order,ti=cnt[a.team||0]++;let moving=false,can=true,drill=false;a.mvd=false;
     if(a.ordN!==O.n){a.ordN=O.n;a.path=null;a.cv=null;a.crouch=0;a.pose=null;a.cvSkip=null;a.cvT=0;a.arr=false;a.wi=null;a.stk=false;a.inP=false;
-      if(O.k==='move'){const g=i-1,r=g?1.1:0,an=g*2.4;a.dx=O.x+Math.cos(an)*r;a.dz=O.z+Math.sin(an)*r;if(!lrFloorAt(H.Pl,a.dx,a.dz,H.y)||bdBlocked(H,a.dx,.5,a.dz)){a.dx=O.x;a.dz=O.z}}
-      if(O.door){const D=O.door,sl=(ti%2?1:-1)*(D.w/2+.55),bk=.8+.8*Math.floor(ti/2);a.sx=D.ns?D.x+sl:D.x+D.sd*bk;a.sz=D.ns?D.z+D.sd*bk:D.z+sl;if(!lrFloorAt(H.Pl,a.sx,a.sz,H.y)||bdBlocked(H,a.sx,.5,a.sz)){a.sx=D.ns?D.x+sl*.5:D.x+D.sd*(bk+.6);a.sz=D.ns?D.z+D.sd*(bk+.6):D.z+sl*.5}}
+      if(O.k==='move'){const g=i-1,r=g?1.1:0,an=g*2.4;a.dx=O.x+Math.cos(an)*r;a.dz=O.z+Math.sin(an)*r;if(!lrFloorAt(H.Pl,a.dx,a.dz,bdFY0(H,a.dx,a.dz))||bdBlocked(H,a.dx,bdFY0(H,a.dx,a.dz)+.5,a.dz)){a.dx=O.x;a.dz=O.z}}
+      if(O.door){const D=O.door,sl=(ti%2?1:-1)*(D.w/2+.55),bk=.8+.8*Math.floor(ti/2);a.sx=D.ns?D.x+sl:D.x+D.sd*bk;a.sz=D.ns?D.z+D.sd*bk:D.z+sl;if(!lrFloorAt(H.Pl,a.sx,a.sz,bdFY0(H,a.sx,a.sz))||bdBlocked(H,a.sx,bdFY0(H,a.sx,a.sz)+.5,a.sz)){a.sx=D.ns?D.x+sl*.5:D.x+D.sd*(bk+.6);a.sz=D.ns?D.z+D.sd*(bk+.6):D.z+sl*.5}}
       if(O.k==='clear'||O.door){const R=H.Pl.rooms[O.room],pts=bdCoverPts(H,O.room),p=pts.length?pts[(i*5+3)%pts.length]:null;a.dx=p?p.x:R?(R.x0+R.x1)/2+((i%3)-1)*1.5:O.x;a.dz=p?p.z:R?(R.z0+R.z1)/2+((i%2)-.5)*2:O.z}}
     // the threat a soldier takes cover against: the nearest guard he can see (one behind a wall gives no cover to pick), else the nearest; looked at twice a second
-    const near=()=>{if(t<(a.nT||0)&&a.nF&&!a.nF.dead&&!a.nF.off)return a.nF;a.nT=t+.5;let b=null,bd=1e9,v=null,vd=1e9;for(const f of live){const d=Math.hypot(f.x-a.x,f.z-a.z);if(d<bd){bd=d;b=f}if(d<vd&&d<A0.see&&bdLOS(H,[a.x,1.4,a.z],[f.x,f.y+1.2,f.z])){vd=d;v=f}}return a.nF=v||b};
+    const near=()=>{if(t<(a.nT||0)&&a.nF&&!a.nF.dead&&!a.nF.off)return a.nF;a.nT=t+.5;let b=null,bd=1e9,v=null,vd=1e9;for(const f of live){const d=Math.hypot(f.x-a.x,f.z-a.z);if(d<bd){bd=d;b=f}if(d<vd&&d<A0.see&&bdLOS(H,[a.x,(a.y||0)+1.4,a.z],[f.x,f.y+1.2,f.z])){vd=d;v=f}}return a.nF=v||b};
     // shot at in the open: to the nearest cover first (unless told to hold, or stacked at a door)
     if(O.k!=='hold'&&!O.door&&t-(a.fireT||-99)<BRD.ally.underFire)drill=true;
     else if(O.k==='follow'&&a.join){if(Math.hypot(a.x-H.x,a.z-H.z)<4||bdAllyGo(H,a,H.x,H.z,dt)){a.join=false;a.wi=null;a.path=null}else moving=true}
@@ -30252,13 +30254,13 @@ function bdAllyTick(H,dt){const B=H.bd,t=W.t,A0=BRD.ally,tr=B.trail;if(!tr.lengt
     // (following you under fire, they take cover in the room you are in, so they keep up rather than hang back)
     if(drill){const f=near();if(f){const room=(O.k==='follow'&&bdRoomAt(H,H.x,H.z))||bdRoomAt(H,a.x,a.z);can=bdCoverStep(H,a,A0,room,[f.x,f.y+1.4,f.z],dt,B.allies);moving=a.pose==='walk'}else{a.cv=null;a.crouch=0;a.pose=null}}
     // fire on a guard it can see
-    if(t>a.pickT){a.pickT=t+.5;a.tg=null;let bd=A0.see;for(const f of live){const dd=Math.hypot(f.x-a.x,f.z-a.z);if(dd<bd&&bdSeeAny(H,[a.x,1.4,a.z],f)){bd=dd;a.tg=f}}}
-    const f=a.tg,eng=f&&!f.dead&&!f.off;if(eng){if(n.fig)n.fig.aimP=Math.atan2(f.y+1.2-1.4,Math.max(.5,Math.hypot(f.x-a.x,f.z-a.z)));if(!a.crouch)a.yaw=Math.atan2(f.x-a.x,f.z-a.z);if(can&&!a.crouch&&t>a.next){a.next=t+1/A0.rof*(.7+Math.random()*.6);const vis=bdVis(H,[a.x,1.4,a.z],f),part=vis.pts.length?vis.pts[Math.floor(Math.random()*vis.pts.length)]:null,pp=part?part.p:[f.x,f.y+1.2,f.z],hit=!!part&&Math.random()<A0.acc*(BRD.seenMin+(1-BRD.seenMin)*vis.frac);B.fx.push({src:a,nn:n,sh:1.4,a:[a.x,1.4,a.z],b:[pp[0]+(hit?0:(Math.random()-.5)*1.2),pp[1],pp[2]+(hit?0:(Math.random()-.5)*1.2)],t,c:[.4,.9,1]});bdSnd('allyFire',bdVol(a.x,a.z));a.shotN=(a.shotN||0)+1;if(hit)bdHurtFoe(H,f,bdHitDmg(A0.dmg,part,vis.frac));a.burst=(a.burst||A0.burst)-1;if(a.burst<=0){a.burst=A0.burst;a.burstDone=true}}}
+    if(t>a.pickT){a.pickT=t+.5;a.tg=null;let bd=A0.see;for(const f of live){const dd=Math.hypot(f.x-a.x,f.z-a.z);if(dd<bd&&bdSeeAny(H,[a.x,(a.y||0)+1.4,a.z],f)){bd=dd;a.tg=f}}}
+    const f=a.tg,eng=f&&!f.dead&&!f.off;if(eng){if(n.fig)n.fig.aimP=Math.atan2(f.y+1.2-1.4,Math.max(.5,Math.hypot(f.x-a.x,f.z-a.z)));if(!a.crouch)a.yaw=Math.atan2(f.x-a.x,f.z-a.z);if(can&&!a.crouch&&t>a.next){a.next=t+1/A0.rof*(.7+Math.random()*.6);const vis=bdVis(H,[a.x,(a.y||0)+1.4,a.z],f),part=vis.pts.length?vis.pts[Math.floor(Math.random()*vis.pts.length)]:null,pp=part?part.p:[f.x,f.y+1.2,f.z],hit=!!part&&Math.random()<A0.acc*(BRD.seenMin+(1-BRD.seenMin)*vis.frac);B.fx.push({src:a,nn:n,sh:1.4,a:[a.x,(a.y||0)+1.4,a.z],b:[pp[0]+(hit?0:(Math.random()-.5)*1.2),pp[1],pp[2]+(hit?0:(Math.random()-.5)*1.2)],t,c:[.4,.9,1]});bdSnd('allyFire',bdVol(a.x,a.z));a.shotN=(a.shotN||0)+1;if(hit)bdHurtFoe(H,f,bdHitDmg(A0.dmg,part,vis.frac));a.burst=(a.burst||A0.burst)-1;if(a.burst<=0){a.burst=A0.burst;a.burstDone=true}}}
     a.state=O.door&&!O.go?(a.stk?'stacked':'stacking'):moving?'moving':drill&&a.cv?(a.cv.st==='peek'?'firing':'in cover'):eng?'firing':O.k==='hold'||a.arr?'holding':'with you';
     {const mvg=bdGait(a,n,dt,eng&&!a.crouch?Math.atan2(f.x-a.x,f.z-a.z):O.door&&a.stk&&!O.go?Math.atan2(O.door.x-a.x,O.door.z-a.z):null);n.fig.act=a.crouch?'crouch':mvg?'walk':a.pose==='aim'||eng?'aimfire':'ready'}}}
 function bdRobotMesh(){const key='bd_robot';if(MESH[key])return MESH[key];const g=new GB(),B=[.3,.32,.36],D=[.12,.12,.14],R=[1,.2,.15];for(const s of[-1,1]){g.set(s*.34,.75,-.12,cvRx(.35)).box(.2,.8,.24,D);g.set(s*.34,.3,.08,cvRx(-.4)).box(.18,.7,.2,B);g.set(s*.34,.05,.16).box(.3,.1,.5,D);g.set(s*.62,1.45,.25).box(.2,.24,.9,D);g.set(s*.62,1.45,.75).box(.08,.08,.2,R,.6);g.set(s*.5,1.5,-.05).box(.16,.36,.4,B)}
   g.set(0,1.4,0).box(.8,.8,.6,B);g.set(0,1.05,0).box(.5,.3,.4,D);g.set(0,1.95,.05).box(.5,.3,.46,D);g.set(0,1.97,.29).box(.42,.1,.02,R,1);g.set(0,1.45,.31).box(.3,.3,.02,[.95,.72,.1],.4);g.set(.2,2.2,-.1).box(.03,.3,.03,D);g.T=null;return MESH[key]=g.upload()}
-function bdCrate(P,x,z,w,d,h){bdCover(P,x,z,w/2,d/2,h);(P.cv=P.cv||[]).push([x,z,w,d,h])}
+function bdCrate(P,x,z,w,d,h,y){bdCover(P,x,z,w/2,d/2,h,y||0);(P.cv=P.cv||[]).push([x,z,w,d,h,y||0])}
 // ---- STEP 4 (6 Dec 2026): every boarding is built from a LAYOUT (bdLayout, 16…db_bdlayout.js): its compartments in route order,
 // the doors between them (each with its kind: 'bulk' opens when the compartment before it is clear, 'lock' is hacked, 'key'
 // wants the officer's key or a harder hack; none is an open doorway), cover, posts, the robots, the security console, the
@@ -30270,31 +30272,31 @@ function bdFallTo(H,room){const Pl=H.Pl,m=Pl.main||Pl.ord||[],R=Pl.rooms[room],i
 // the door into a compartment (each has one: the layouts are trees from the breach)
 function bdDoorIn(Pl,room){return(Pl.doors||[]).find(d=>d.B&&d.B.id===room&&d.A&&d.A.id!==room)||null}
 function bdShipPlan(H){const M=H.mis,L=M.lay||(M.lay=bdLayout(M)),S0=iwStyle(M.owner,0,'me'),P=iwPlan(S0,prHash('bd'+M.name)%997);P.lay=L;P.names={};P.gk={};P.ord=L.rooms.map(r=>r.id);P.main=L.rooms.filter(r=>!r.par).map(r=>r.id);P.keyRoom=L.keyRoom;P.obj=L.obj;P.gw={};
-  for(const r of L.rooms){P.names[r.id]=r.name;P.room(r.id,r.name,r.x0,r.x1,r.z0,r.z1,0,r.h,{cell:2});P.gw[r.id]=r.gw;if(r.par)P.rooms[r.id].par=r.par}
+  for(const r of L.rooms){P.names[r.id]=r.name;P.room(r.id,r.name,r.x0,r.x1,r.z0,r.z1,r.y||0,r.h,{cell:2,nozone:!!(r.stair||r.lift)});P.gw[r.id]=r.gw;if(r.par)P.rooms[r.id].par=r.par}
   for(const d of L.doors){P.door(d.a,d.b,d.c,d.w||2.4,{gate:d.gate,la:d.la,lb:d.lb});const D=P.doors[P.doors.length-1];D.L=d;if(d.clearMsg)D.clearMsg=d.clearMsg;if(d.gate)P.gk[d.gate]=d.kind}
   for(const r of L.rooms)if(r.use)P.rooms[r.id].use=r.use;
   // a window band through the wall onto the compartment before (flight control over the hangar deck): glass, so it is seen
   // through but blocks walking and shots (the gap between the rooms has no floor and stops a beam); the doorway is left as it is
-  for(const r of L.rooms)if(r.win&&r.winTo&&P.rooms[r.winTo]){const[a0,a1,y0,y1]=r.win,d=L.doors.find(x=>x.a===r.winTo&&x.b===r.id),segs=d?[[a0,d.c-1.6],[d.c+1.6,a1]]:[[a0,a1]];
+  for(const r of L.rooms)if(r.win&&r.winTo&&P.rooms[r.winTo]){const[a0,a1,y0,y1]=r.win,ds=L.doors.filter(x=>x.a===r.winTo&&x.b===r.id).map(x=>x.c).sort((a,b)=>a-b),segs=[];{let u=a0;for(const c of ds){segs.push([u,c-1.6]);u=c+1.6}segs.push([u,a1])}
     for(const[u0,u1]of segs)if(u1-u0>.8){P.rooms[r.id].gaps.s.push([u0,u1,y0,y1,1]);P.rooms[r.winTo].gaps.n.push([u0,u1,y0,y1,1])}}
   // cover
-  for(const c of L.crates)bdCrate(P,c[0],c[1],c[2],c[3],c[4]);
+  const ly=(x,z)=>{for(const r of L.rooms)if(x>=r.x0&&x<=r.x1&&z>=r.z0&&z<=r.z1)return r.y||0;return 0};for(const c of L.crates)bdCrate(P,c[0],c[1],c[2],c[3],c[4],ly(c[0],c[1]));
   // the hangar's craft: their hulls stand in as cover (a crate if the model is not there). (user, 6 Dec 2026: "the enemy is firing right
   // through them") the blocker is the hull itself, from its belly (0.95 m: legs show under it) to its top, so every beam and every look, yours and theirs (all through bdBlocked), stops at it
-  for(const c of L.craft||[]){const h=bdCraftHull(M.owner,c.cls);if(!h){bdCrate(P,c.x,c.z,3,5,1.3);continue}const sp={x:c.x,z:c.z};P.hulls.push({sp,h});bdCover(P,c.x,c.z,clamp(h.lw||h.hw*.6,.9,3.2),clamp(h.ll||h.hl*.6,1.4,4.8),clamp((h.top||2.4)-.95,.8,2.7),.95)}
+  for(const c of L.craft||[]){const h=bdCraftHull(M.owner,c.cls);const cy=ly(c.x,c.z);if(!h){bdCrate(P,c.x,c.z,3,5,1.3,cy);continue}const sp={x:c.x,z:c.z,y:cy};P.hulls.push({sp,h});bdCover(P,c.x,c.z,clamp(h.lw||h.hw*.6,.9,3.2),clamp(h.ll||h.hl*.6,1.4,4.8),clamp((h.top||2.4)-.95,.8,2.7),cy+.95)}
   // the garrison
   // the garrison is placed when the boarding starts (bdGarrison: all of it, by BRD.gar); these are extra posts it can use
-  P.foes=(L.robots||[]).map(r=>({room:r.room,x:r.x,z:r.z,yaw:r.yaw||0,k:'robot',face:r.face,emp:r.emp?1:0,ei:r.ei|0}));P.posts=L.posts||{};
+  P.foes=(L.robots||[]).map(r=>({room:r.room,x:r.x,z:r.z,y:ly(r.x,r.z),yaw:r.yaw||0,k:'robot',face:r.face,emp:r.emp?1:0,ei:r.ei|0}));P.posts=L.posts||{};
   // stations: the way back, the doors, the security console, the objective
-  P.stn('retreat',L.retreat[0],L.retreat[1],0,L.retreat[2],L.retreat[3],L.retreat[4]||'Boarding tube',M.ex?'end the exercise':'fall back to your ship',{retreat:1,ly:2.6});
-  for(const d of L.doors)if(d.gate){const s=d.stn,k=d.kind;P.stn(d.gate,s[0],s[1],0,s[2],s[3],d.sname||(k==='bulk'?'Bulkhead':k==='key'?'Officer\'s door':'Door lock'),d.ssub||(k==='bulk'?'opens when this compartment is clear · T: torch, then trace the line':k==='key'?'F: the officer\'s key, or hack it · T: cut it':'F: hack it · T: cut it'),{gate:d.gate,ly:2.3})}
-  for(const r of L.robots||[])if(r.emp)P.stn('emp'+(r.ei|0),r.x,r.z-1.15,0,r.x,r.z,'Heavy laser emplacement','F: man it once its crew is down',{empGun:1,ei:r.ei|0,ly:2.3});
-  if(L.sec){const q=L.sec;P.prop('console',q.p[0],q.p[1],0,q.p[2],{c:[.9,.3,.3]});P.stn('sec',q.x,q.z,0,q.p[0],q.p[1],'Security console',(L.robots||[]).length>1?'hack it: shut the robots down':'hack it: shut the robot down',{sec:1,ly:2.3})}
-  {const q=L.obj;P.prop('console',q.p[0],q.p[1],0,q.p[2],q.pa||{});P.stn('helm',q.x,q.z,0,q.p[0],q.p[1],q.name||'Helm',q.sub||'take the ship',{helm:1,ly:2.3})}
-  for(const q of L.props||[])P.prop(q[0],q[1],q[2],q[3]||0,q[4]||0,q[5]||{});
-  P.extra=(g,gl,glow,fires,K)=>{const{bx,v}=K,C2=[[.42,.33,.2],[.24,.33,.3],[.36,.36,.38],[.2,.27,.4]];(P.cv||[]).forEach(([x,z,w,d,h],i)=>{if(typeof IW_ART==='object'&&IW_ART.on&&IW_ART.crate){IW_ART.crate({f:(a,b,c)=>g.set(a,b,c)},x,0,z,w,h,d,v(i%3?S0.metal:C2[i%4],.08),i);g.T=null;if(h<1.5)bx(x,h+.045,z,w*.5,.012,d*.5,[.95,.72,.1],.3);return}bx(x,h/2,z,w,h,d,v(i%3?S0.metal:C2[i%4],.08));bx(x,h-.03,z,w+.06,.06,d+.06,[.1,.1,.12]);bx(x,.05,z,w+.06,.08,d+.06,[.1,.1,.12]);if(h<1.5)bx(x,h+.02,z,w*.6,.02,d*.6,[.95,.72,.1],.3)});
+  P.stn('retreat',L.retreat[0],L.retreat[1],ly(L.retreat[0],L.retreat[1]),L.retreat[2],L.retreat[3],L.retreat[4]||'Boarding tube',M.ex?'end the exercise':'fall back to your ship',{retreat:1,ly:2.6});
+  for(const d of L.doors)if(d.gate){const s=d.stn,k=d.kind;P.stn(d.gate,s[0],s[1],ly(s[0],s[1]),s[2],s[3],d.sname||(k==='bulk'?'Bulkhead':k==='key'?'Officer\'s door':'Door lock'),d.ssub||(k==='bulk'?'opens when this compartment is clear · T: torch, then trace the line':k==='key'?'F: the officer\'s key, or hack it · T: cut it':'F: hack it · T: cut it'),{gate:d.gate,ly:d.ly||2.3})}
+  for(const r of L.robots||[])if(r.emp)P.stn('emp'+(r.ei|0),r.x,r.z-1.15,ly(r.x,r.z),r.x,r.z,'Heavy laser emplacement','F: man it once its crew is down',{empGun:1,ei:r.ei|0,ly:2.3});
+  if(L.sec){const q=L.sec;P.prop('console',q.p[0],q.p[1],ly(q.x,q.z),q.p[2],{c:[.9,.3,.3]});P.stn('sec',q.x,q.z,ly(q.x,q.z),q.p[0],q.p[1],'Security console',(L.robots||[]).length>1?'hack it: shut the robots down':'hack it: shut the robot down',{sec:1,ly:2.3})}
+  {const q=L.obj;P.prop('console',q.p[0],q.p[1],ly(q.x,q.z),q.p[2],q.pa||{});P.stn('helm',q.x,q.z,ly(q.x,q.z),q.p[0],q.p[1],q.name||'Helm',q.sub||'take the ship',{helm:1,ly:2.3})}
+  for(const q of L.props||[])P.prop(q[0],q[1],q[2],q[3]||ly(q[1],q[2]),q[4]||0,q[5]||{});
+  P.extra=(g,gl,glow,fires,K)=>{const{bx,v}=K,C2=[[.42,.33,.2],[.24,.33,.3],[.36,.36,.38],[.2,.27,.4]];(P.cv||[]).forEach(([x,z,w,d,h,y0],i)=>{y0=y0||0;if(typeof IW_ART==='object'&&IW_ART.on&&IW_ART.crate){IW_ART.crate({f:(a,b,c)=>g.set(a,b,c)},x,y0,z,w,h,d,v(i%3?S0.metal:C2[i%4],.08),i);g.T=null;if(h<1.5)bx(x,y0+h+.045,z,w*.5,.012,d*.5,[.95,.72,.1],.3);return}bx(x,y0+h/2,z,w,h,d,v(i%3?S0.metal:C2[i%4],.08));bx(x,y0+h-.03,z,w+.06,.06,d+.06,[.1,.1,.12]);bx(x,y0+.05,z,w+.06,.08,d+.06,[.1,.1,.12]);if(h<1.5)bx(x,y0+h+.02,z,w*.6,.02,d*.6,[.95,.72,.1],.3)});
     // the breach: a cut ring in the hull with your boarding tube beyond it (a station's boarding is a docking collar: the same ring for now)
-    const r=L.ring||[0,0];g.set(r[0],1.5,r[1]-.08,cvRx(Math.PI/2)).torus(1.5,.14,14,5,[1,.5,.15],1);g.set(r[0],1.5,r[1]-.03,cvRx(Math.PI/2)).cyl(1.42,1.42,.04,14,[.02,.02,.03]);g.T=null;glow.push([r[0],1.6,r[1]-1.2,[1,.5,.2],.9,5]);for(let i=0;i<7;i++)bx(r[0]-1.4+i*.5+Math.sin(i*5)*.2,.05,r[1]-.5-((i*7)%4)*.2,.3,.08,.24,v(S0.metal,.2));
+    const r=L.ring||[0,0];if(!P.rooms.bay){g.set(r[0],1.5,r[1]-.08,cvRx(Math.PI/2)).torus(1.5,.14,14,5,[1,.5,.15],1);g.set(r[0],1.5,r[1]-.03,cvRx(Math.PI/2)).cyl(1.42,1.42,.04,14,[.02,.02,.03])}g.T=null;glow.push([r[0],1.6,r[1]-1.2,[1,.5,.2],.9,5]);for(let i=0;i<7;i++)bx(r[0]-1.4+i*.5+Math.sin(i*5)*.2,.05,r[1]-.5-((i*7)%4)*.2,.3,.08,.24,v(S0.metal,.2));
     // the layout's own dressing (none for the escort)
     if(L.dress)try{L.dress(g,K,S0)}catch(e){lrErr(e)}};
   P.spawn=L.spawn.slice();return P}
@@ -30364,13 +30366,13 @@ function bdGarrison(H,G){const K=BRD.gar,Pl=H.Pl,ord=Pl.ord,N=Math.max(1,Math.ro
   raw.map((v,i)=>[v-cnt[i],i]).sort((a,b)=>b[0]-a[0]).slice(0,N-cnt.reduce((a,b)=>a+b,0)).forEach(q=>cnt[q[1]]++);
   // the officer with the key is always in his compartment (the layout's keyRoom)
   {const ki=ord.indexOf(Pl.keyRoom);if(ki>=0&&!cnt[ki]){const m=cnt.indexOf(Math.max(...cnt));cnt[m]--;cnt[ki]++}}
-  const free=(x,z,R,got)=>x>R.x0+.8&&x<R.x1-.8&&z>R.z0+.8&&z<R.z1-.8&&!!lrFloorAt(Pl,x,z,R.y)&&!bdBlocked(H,x,.5,z)&&!bdBlocked(H,x,1.3,z)&&got.every(q=>Math.hypot(q.x-x,q.z-z)>=K.space);
+  const free=(x,z,R,got)=>x>R.x0+.8&&x<R.x1-.8&&z>R.z0+.8&&z<R.z1-.8&&!!lrFloorAt(Pl,x,z,bdFY0(H,x,z))&&!bdBlocked(H,x,bdFY0(H,x,z)+.5,z)&&!bdBlocked(H,x,bdFY0(H,x,z)+1.3,z)&&got.every(q=>Math.hypot(q.x-x,q.z-z)>=K.space);
   ord.forEach((room,ri)=>{const R=Pl.rooms[room],n=cnt[ri];if(!R||!n)return;
     // the way in: the doorway from the compartment before (the breach: your boarding tube)
-    const D=bdDoorIn(Pl,room),ex=D?D.x:Pl.spawn[0],ez=D?D.z:Pl.spawn[1],th=[ex,1.5,ez],inz=Math.sign(((R.z0+R.z1)/2)-ez)||-1,got=[],face=(x,z)=>Math.atan2(ex-x,ez-z),
+    const D=bdDoorIn(Pl,room),ex=D?D.x:Pl.spawn[0],ez=D?D.z:Pl.spawn[1],th=[ex,bdFY0(H,ex,ez)+1.5,ez],inz=Math.sign(((R.z0+R.z1)/2)-ez)||-1,got=[],face=(x,z)=>Math.atan2(ex-x,ez-z),
       add=(x,z,low,role)=>{if(got.length<n&&free(x,z,R,got))got.push({x,z,low:!!low,role,yaw:face(x,z)})};
     const nOver=Math.round(n*K.over),nDoor=Math.ceil(n*K.door);
-    for(const c of bdCoverPts(H,room).slice().sort((a,b)=>Math.hypot(a.x-ex,a.z-ez)-Math.hypot(b.x-ex,b.z-ez))){if(got.length>=n-nOver)break;if(!bdLOS(H,[c.x,c.low?.8:1.5,c.z],th))add(c.x,c.z,c.low,'cover')}
+    for(const c of bdCoverPts(H,room).slice().sort((a,b)=>Math.hypot(a.x-ex,a.z-ez)-Math.hypot(b.x-ex,b.z-ez))){if(got.length>=n-nOver)break;if(!bdLOS(H,[c.x,bdFY0(H,c.x,c.z)+(c.low?.8:1.5),c.z],th))add(c.x,c.z,c.low,'cover')}
     for(let k=0;got.length<n-nOver&&k<nDoor*3;k++){const sd=k%2?1:-1,dd=3+Math.floor(k/2)*1.4;add(ex+sd*(1.6+.6*Math.floor(k/2)),ez+inz*dd,false,'door')}
     for(let k=0;got.length<n&&k<8;k++)add((R.x0+R.x1)/2+((k%3)-1)*2.2,(inz<0?R.z0+1.4:R.z1-1.4)-inz*1.2*Math.floor(k/3),false,'over');
     for(const q of(Pl.posts&&Pl.posts[room])||[])add(q[0],q[1],false,'hold');
@@ -30424,13 +30426,13 @@ function bdShipLive(H,rel,t){const B=H.bd;if(!B)return;const cube=htUnit('cube')
         if(k>0){const m=k/2,ln=k*(L1-L0);at(a[0]+(b[0]-a[0])*m,a[1]+(b[1]-a[1])*m,hz?ln:.06,hz?.06:ln,[1,.5,.15],[1,.45,.1])}}
       {const p=bdCutAt(c,c.d),f=c.on?1+.5*Math.sin(t*40):.5;at(p[0],p[1],.1*f,.1*f,[1,1,.8],[1,.9,.6]);if(c.on)for(let j=0;j<5;j++){const a=(t*13+j*1.7)%1,an=j*2.4+t*3;at(p[0]+Math.cos(an)*a*.35,p[1]-a*.5+Math.sin(an)*a*.15,.025,.025,[1,.8,.4],[1,.7,.3])}}}}
   for(const f of B.foes)if(f.emp){if(typeof IW_ART!=='undefined'&&IW_ART.on&&IW_ART.empDraw){try{IW_ART.empDraw(H,rel,f,t)}catch(e){lrErr(e)}continue}   /* (graphics) the modelled emplacement; below, the stand-in */const q=qAxis(0,1,0,f.yaw,{x:0,y:0,z:0,w:1}),q2={x:0,y:0,z:0,w:1};qMul(H.q,q,q2);const sn=Math.sin(f.yaw),cs=Math.cos(f.yaw),dk=f.dead||f.off&&!f.captured,col=dk?[.28,.28,.3]:[.42,.44,.48];
-    rel(f.x,.45,f.z,H.q,.9,.9,.9);drawMesh(cube,MM,[.2,.21,.24]);rel(f.x,1.1,f.z,q2,.8,.5,1.1);drawMesh(cube,MM,col);rel(f.x+sn*1.05,1.18,f.z+cs*1.05,q2,.11,.11,1.3);drawMesh(cube,MM,[.15,.15,.17]);
+    rel(f.x,(f.y||0)+.45,f.z,H.q,.9,.9,.9);drawMesh(cube,MM,[.2,.21,.24]);rel(f.x,(f.y||0)+1.1,f.z,q2,.8,.5,1.1);drawMesh(cube,MM,col);rel(f.x+sn*1.05,1.18,f.z+cs*1.05,q2,.11,.11,1.3);drawMesh(cube,MM,[.15,.15,.17]);
     rel(f.x+sn*.55,1.35,f.z+cs*.55,q2,1.3,.7,.08);drawMesh(cube,MM,f.captured?[.3,.6,1]:[.6,.25,.2],dk?null:[.2,.06,.04]);if(f.dead&&typeof iwFxSparks==='function')try{iwFxSparks(H,rel,f.x,1.3,f.z,t-f.deadT,6)}catch(e){}}
   for(const f of B.foes)if(f.k==='robot'&&!f.emp){const q={x:0,y:0,z:0,w:1},q2={x:0,y:0,z:0,w:1};qAxis(0,1,0,f.yaw,q);const rd=f.dead&&typeof iwRobotDie==='function'?iwRobotDie(t-f.deadT):null;if(rd){qMul(q,qAxis(1,0,0,rd[0],q2),q);qMul(q,qAxis(0,0,1,rd[1],q2),q)}else if(f.dead||f.off)qMul(q,qAxis(1,0,0,f.dead?.9:.35,q2),q);else if(f.wph)qMul(q,qAxis(0,0,1,.045*Math.sin(f.wph),q2),q);qMul(H.q,q,q2);if(rd&&rd[3])try{iwFxSparks(H,rel,f.x,f.y+1.1-rd[2],f.z,t-f.deadT,9)}catch(e){}rel(f.x,f.y-(rd?rd[2]:f.dead?.5:0)+(f.dead||f.off?0:.035*Math.abs(Math.sin(f.wph||0))),f.z,q2,1);drawMesh(bdRobotMesh(),MM,f.dead||f.off?[.4,.4,.42]:ONE3);if(f.off&&f.spk&&t-f.spk<BRD.gren.empT&&typeof iwFxSparks==='function')try{iwFxSparks(H,rel,f.x,f.y+1.7,f.z,t-f.spk,10)}catch(e){}}
-  if(B.drop){rel(B.drop.x,.25+.08*Math.sin(t*4),B.drop.z,H.q,.22,.08,.3);drawMesh(cube,MM,[1,.85,.3],[.5,.4,.1])}}
+  if(B.drop){rel(B.drop.x,bdFY0(H,B.drop.x,B.drop.z)+.25+.08*Math.sin(t*4),B.drop.z,H.q,.22,.08,.3);drawMesh(cube,MM,[1,.85,.3],[.5,.4,.1])}}
 function bdShipHud(H,c,SF){const t=W.t,B=H.bd,M=H.mis,sq=B.allies.filter(a=>!a.dead||(a.sq||0)===(B.sq||0)),al=B.allies.filter(a=>!a.dead&&!a.pid).length,gn=B.foes.filter(f=>f.k!=='robot'&&!f.dead).length,more=Math.max(0,Math.ceil(B.A-al/BRD.co.size-(B.callN||0)/BRD.co.size-1e-6));c.textAlign='center';c.font=`600 12px ${SF}`;c.fillStyle='rgba(236,228,207,.9)';
   c.fillText(`YOUR COMPANIES ${(+B.A.toFixed(2))} · ${al} SOLDIER${al===1?'':'S'} ABOARD${B.callT?` · called company in ${Math.max(0,Math.ceil(B.callT-t))} s`:B.coT?` · next company in ${Math.max(0,Math.ceil(B.coT-t))} s`:more?` · ${more} more to call (N${t<(B.callCd||0)?` in ${Math.ceil(B.callCd-t)} s`:''})`:''}   ·   GARRISON ${gn} defender${gn===1?'':'s'} (${Math.round(B.G/B.G0*100)}%)${B.key?'   ·   KEY':''}`,VW/2,92);
-  if(B.alarm){c.fillStyle=(W.t*2%1)<.5?'#ff5d4f':'#ff9a8a';c.font=`700 13px ${SF}`;c.fillText('ALARM · doors sealed',VW/2,128)}
+  if(B.alarm){c.fillStyle=(W.t*2%1)<.5?'#ff5d4f':'#ff9a8a';c.font=`700 13px ${SF}`;c.fillText(LR&&LR.ld&&LR.ld.on?'ALARM · every door locked':'ALARM · doors sealed',VW/2,128)}
   const ob=bdObjective(H);
   c.font=`600 13px ${SF}`;c.fillStyle='#f0d28c';c.fillText(ob,VW/2,110);
   // the team panel: each fire team's order, every soldier's health and what they are doing; the keys
@@ -30719,38 +30721,67 @@ const BDL={
 function bdLayout(M){const k=M&&M.kind||'escort';if(k==='depot'||k==='station')return bdLayBase(M);const f=BDL[k]||BDL.escort,L=f();return L.seq?bdLayStrip(L,prHash('bdl'+(M&&M.name||k))):L}
 // ---- a ship's compartments end to end along -z, each door offset to one side or the other (so a room is crossed, not run down
 // its middle); cover in rows across each compartment with a lane down the middle; wall dressing between the rows
-function bdLayStrip(L,seed){const rn=cvBrRng(seed||1),R=[],D=[],C=[],props=[],craft=[],robots=[],by={};let z1=0,gi=0,prev=null,side=1,sec=null,obj=null;
-  for(const q of L.seq){let r;
+function bdLayStrip(L,seed){const rn=cvBrRng(seed||1),R=[],D=[],C=[],props=[],craft=[],robots=[],by={},lifts=[],deads=[];let z1=0,gi=0,prev=null,side=1,sec=null,obj=null;
+  // (multi-floor, 7 Dec 2026) the route's heading (dz -1: on along -z, as every flat layout; +1 after a turn doubles it back), the
+  // strip's centre line cx and the deck height y. A flat layout never changes them, so it comes out exactly as before.
+  let dz=-1,cx=0,y=0;const near=r=>dz<0?r.z1:r.z0,far=r=>dz<0?r.z0:r.z1;
+  for(let qi=0;qi<L.seq.length;qi++){const q=L.seq[qi];let r;
     if(q.par){
       // a side room off a compartment already placed: through its side wall (q.dir -1 west, 1 east), centred q.at of the way along it
-      const Pa=by[q.par],zc=+(Pa.z1-(Pa.z1-Pa.z0)*q.at).toFixed(2),ww=q.ww||18,x0=q.dir>0?Pa.x1+.4:Pa.x0-.4-ww;r={id:q.id,name:q.name,use:q.use,x0,x1:x0+ww,z1:zc+q.len/2,z0:zc-q.len/2,h:q.h,gw:q.gw,par:q.par};
-      const d={a:q.par,b:r.id,c:zc,w:q.dw||3.2,la:r.name,lb:Pa.name};if(q.door){d.gate='g'+(gi++);d.kind=q.door;d.stn=q.dir>0?[Pa.x1-1.1,zc+2.4,Pa.x1,zc+2.4]:[Pa.x0+1.1,zc+2.4,Pa.x0,zc+2.4]}D.push(d)}
-    else{r={id:q.id,name:q.name,use:q.use,x0:-q.hw,x1:q.hw,z1,z0:z1-q.len,h:q.h,gw:q.gw};
-      if(prev){const lim=Math.min(prev.x1,r.x1)-1.8,c=+(side*Math.min(lim,2+rn()*1.5)).toFixed(2);side=-side;const d={a:prev.id,b:r.id,c,w:q.dw||2.4,la:r.name,lb:prev.name};
-        if(q.door){d.gate='g'+(gi++);d.kind=q.door;const sx=c+1.9<prev.x1-.8?c+1.9:c-1.9;d.stn=[sx,prev.z0+1.1,sx,prev.z0];if(q.door==='key')d.sname=r.name+' door'}D.push(d)}}
+      const Pa=by[q.par],zc=+(near(Pa)+dz*(Pa.z1-Pa.z0)*q.at).toFixed(2),ww=q.ww||18,x0=q.dir>0?Pa.x1+.4:Pa.x0-.4-ww;r={id:q.id,name:q.name,use:q.use,x0,x1:x0+ww,z1:zc+q.len/2,z0:zc-q.len/2,h:q.h,gw:q.gw,par:q.par};if(Pa.y)r.y=Pa.y;if(q.dead)r.dead=q.dead;
+      const d={a:q.par,b:r.id,c:zc,w:q.dw||3.2,la:r.name,lb:Pa.name};if(q.door){d.gate='g'+(gi++);d.kind=q.door;d.stn=q.dir>0?[Pa.x1-1.1,zc-dz*2.4,Pa.x1,zc-dz*2.4]:[Pa.x0+1.1,zc-dz*2.4,Pa.x0,zc-dz*2.4]}D.push(d)}
+    else if(q.turn&&prev){
+      // a cross passage beside the far end of the last compartment, out past everything placed so far; the route comes back along it
+      const so=q.turn>0?1:-1;let ahead=4;for(let k=qi+1;k<L.seq.length&&!L.seq[k].turn;k++)if(!L.seq[k].par)ahead=Math.max(ahead,L.seq[k].hw);
+      const ext=so>0?Math.max(...R.map(o=>o.x1)):Math.min(...R.map(o=>o.x0)),ncx=+(ext+so*(.4+ahead)).toFixed(2),len=Math.min(q.len,prev.z1-prev.z0),w0=so>0?prev.x1+.4:ncx-Math.min(ahead,6),w1=so>0?ncx+Math.min(ahead,6):prev.x0-.4;
+      r={id:q.id,name:q.name,use:q.use,x0:w0,x1:w1,z0:dz<0?prev.z0:prev.z1-len,z1:dz<0?prev.z0+len:prev.z1,h:q.h,gw:q.gw,turn:so};if(y)r.y=y;
+      const c=+((r.z0+r.z1)/2).toFixed(2),wx=so>0?prev.x1:prev.x0,d={a:prev.id,b:r.id,c,w:q.dw||2.6,la:r.name,lb:prev.name};
+      if(q.door){d.gate='g'+(gi++);d.kind=q.door;d.stn=[wx-so*1.1,c-dz*2.2,wx,c-dz*2.2]}D.push(d);dz=-dz;cx=ncx}
+    else{const hw=q.hw,e0=prev?(dz<0?z1:z1):0;r={id:q.id,name:q.name,use:q.use,x0:+(cx-hw).toFixed(2),x1:+(cx+hw).toFixed(2),z1:dz<0?e0:e0+q.len,z0:dz<0?e0-q.len:e0,h:q.h,gw:q.gw};if(!cx){r.x0=-hw;r.x1=hw}
+      if(q.stair){const y1=y+q.stair;r.stair={y0:y,y1,rise:q.stair};r.y=Math.min(y,y1);r.h=Math.abs(q.stair)+q.h}else if(y)r.y=y;
+      if(prev){const lo=Math.max(prev.x0,r.x0),hi=Math.min(prev.x1,r.x1),mid=(lo+hi)/2,lim=(hi-lo)/2-1.8,st=q.stair||prev.stair,c=st?+((st===q.stair?(r.x0+r.x1):(prev.x0+prev.x1))/2).toFixed(2):+(mid+side*Math.min(lim,2+rn()*1.5)).toFixed(2);if(!st)side=-side;const d={a:prev.id,b:r.id,c,w:st?2.4:q.dw||2.4,la:r.name,lb:prev.name};
+        if(q.door){d.gate='g'+(gi++);d.kind=q.door;const sx=c+1.9<prev.x1-.8?c+1.9:c-1.9;d.stn=[sx,far(prev)-dz*1.1,sx,far(prev)];if(q.door==='key')d.sname=r.name+' door'}D.push(d)}}
     if(q.win&&prev&&!q.par){r.win=q.win.slice();r.winTo=prev.id}
-    R.push(r);by[r.id]=r;const cx=(r.x0+r.x1)/2,hw=(r.x1-r.x0)/2,noWall=q.par?(q.dir>0?-1:1):0;
-    // cover: rows of two crates either side of a lane, alternately low and tall
-    const lane=Math.max(1.6,Math.min(3,hw*.32));if(q.craft){
+    if(dz>0&&!q.par&&!q.turn)r.back=1;R.push(r);by[r.id]=r;const rcx=(r.x0+r.x1)/2,hw=(r.x1-r.x0)/2,noWall=q.par?(q.dir>0?-1:1):0,yy=r.y||0;
+    // cover: rows of two crates either side of a lane, alternately low and tall (none on a stair or in a cross passage)
+    const lane=Math.max(1.6,Math.min(3,hw*.32));if(q.stair||q.turn){}else if(q.craft){
       // a hangar: rows of parked craft either side of the lane, crates by the walls
-      const nc=q.craft===true||q.craft===1?99:q.craft;for(let z=r.z1-8;z>r.z0+6&&craft.length<nc;z-=11)for(const s of[-1,1])if(craft.length<nc)craft.push({cls:['interceptor','striker','heavy'][(craft.length)%3],x:+(cx+s*hw*.5).toFixed(2),z});
-      for(let z=r.z1-5;z>r.z0+3;z-=7)for(const s of[-1,1])C.push([+(cx+s*(hw-1.6)).toFixed(2),+(z+rn()*1.5).toFixed(2),1.4+rn()*.8,1.2,rn()<.5?1.1:2.3])}
-    else{let n=0;for(let z=r.z1-4.2;z>r.z0+3.4;z-=5.6,n++){for(const s of[-1,1]){const w=1.2+rn()*1.6,x=cx+s*(lane+w/2+.2+rn()*.6);if(Math.abs(x-cx)+w/2>hw-1.2)continue;C.push([+x.toFixed(2),+(z-rn()*.6).toFixed(2),+w.toFixed(2),1+rn()*.4,(n+(s>0?1:0))%2?2.3:1.1])}
+      const nc=q.craft===true||q.craft===1?99:q.craft;for(let z=r.z1-8;z>r.z0+6&&craft.length<nc;z-=11)for(const s of[-1,1])if(craft.length<nc)craft.push({cls:['interceptor','striker','heavy'][(craft.length)%3],x:+(rcx+s*hw*.5).toFixed(2),z});
+      for(let z=r.z1-5;z>r.z0+3;z-=7)for(const s of[-1,1])C.push([+(rcx+s*(hw-1.6)).toFixed(2),+(z+rn()*1.5).toFixed(2),1.4+rn()*.8,1.2,rn()<.5?1.1:2.3])}
+    else{let n=0;for(let z=r.z1-4.2;z>r.z0+3.4;z-=5.6,n++){for(const s of[-1,1]){const w=1.2+rn()*1.6,x=rcx+s*(lane+w/2+.2+rn()*.6);if(Math.abs(x-rcx)+w/2>hw-1.2)continue;C.push([+x.toFixed(2),+(z-rn()*.6).toFixed(2),+w.toFixed(2),1+rn()*.4,(n+(s>0?1:0))%2?2.3:1.1])}
         // the wall dressing, between this row and the next (never on a side room's doorway wall)
-        if(q.wall&&hw>=6&&z-2.8>r.z0+1.6)for(const s of[-1,1]){if(s===noWall)continue;const k=q.wall[(n+(s>0?1:0))%q.wall.length];props.push([k,+(cx+s*(hw-.75)).toFixed(2),+(z-2.8).toFixed(2),0,-s*Math.PI/2,{}])}}}
+        if(q.wall&&hw>=6&&z-2.8>r.z0+1.6)for(const s of[-1,1]){if(s===noWall)continue;const k=q.wall[(n+(s>0?1:0))%q.wall.length];props.push([k,+(rcx+s*(hw-.75)).toFixed(2),+(z-2.8).toFixed(2),yy,-s*Math.PI/2,{}])}}}
     // a heavy laser emplacement at the far end, facing the way in, behind an armoured barrier (the lane kept clear of crates)
-    if(q.emp){const ez=r.z0+3.6;for(let i=C.length-1;i>=0;i--)if(C[i][1]<ez+3.4&&C[i][1]>r.z0&&C[i][0]>r.x0&&C[i][0]<r.x1&&Math.abs(C[i][0]-cx)<3.6)C.splice(i,1);robots.push({room:q.id,x:cx,z:ez,face:null,emp:1,ei:robots.filter(b=>b.emp).length});C.push([cx,ez+1.7,3.4,.6,1.15])}
-    if(q.robot)robots.push({room:q.id,x:+(cx+rn()*2-1).toFixed(2),z:+(r.z0+3.5).toFixed(2),face:null});
-    if(q.sec)sec={x:r.x0+1.2,z:r.z1-2.2,p:[r.x0+.2,r.z1-2.2,Math.PI/2]};
-    if(q.obj){obj={room:q.id,x:cx,z:r.z0+1.8,p:[cx,r.z0+.8,0],name:q.objName||'Helm',sub:q.objSub||'take the ship',useTxt:q.objUse};props.push(['console',cx-4,r.z0+.7,0,0,{c:[.4,.7,1]}],['console',cx+4,r.z0+.7,0,0,{c:[.4,.7,1]}],['bigscreen',cx,r.z0+.12,0,0,{w:Math.min(10,hw*1.3),h:1.6,y0:2.7}])}
-    if(!q.par){prev=r;z1=r.z0-.4}}
+    if(q.emp){const ez=far(r)-dz*3.6;for(let i=C.length-1;i>=0;i--)if((dz<0?C[i][1]<ez+3.4&&C[i][1]>r.z0:C[i][1]>ez-3.4&&C[i][1]<r.z1)&&C[i][0]>r.x0&&C[i][0]<r.x1&&Math.abs(C[i][0]-rcx)<3.6)C.splice(i,1);robots.push({room:q.id,x:rcx,z:ez,face:null,emp:1,ei:robots.filter(b=>b.emp).length});C.push([rcx,ez-dz*1.7,3.4,.6,1.15])}
+    if(q.robot)robots.push({room:q.id,x:+(rcx+rn()*2-1).toFixed(2),z:+(far(r)-dz*3.5).toFixed(2),face:null});
+    if(q.sec){const e=q.par&&q.dir>0,sx=e?r.x1-1.2:r.x0+1.2,wx=e?r.x1-.2:r.x0+.2,sz=q.par?(r.z0+r.z1)/2:near(r)+dz*2.2;sec={x:sx,z:sz,p:[wx,sz,e?-Math.PI/2:Math.PI/2]}}
+    if(q.obj){const ys=dz<0?0:Math.PI;obj={room:q.id,x:rcx,z:far(r)-dz*1.8,p:[rcx,far(r)-dz*.8,ys],name:q.objName||'Helm',sub:q.objSub||'take the ship',useTxt:q.objUse};props.push(['console',rcx-4,far(r)-dz*.7,yy,ys,{c:[.4,.7,1]}],['console',rcx+4,far(r)-dz*.7,yy,ys,{c:[.4,.7,1]}],['bigscreen',rcx,far(r)-dz*.12,yy,ys,{w:Math.min(10,hw*1.3),h:1.6,y0:2.7}])}
+    // a dead end: what it holds (bdDeckUse): the armoury's racks, the strongroom's safe; the security office has the console (q.sec)
+    if(q.dead&&q.dead!=='secoff'){const ox=q.dir>0?r.x1-1.3:r.x0+1.3,oz=(r.z0+r.z1)/2;deads.push({room:r.id,k:q.dead,x:+(ox-(q.dir>0?1.3:-1.3)).toFixed(2),z:oz,p:[ox,oz,q.dir>0?-Math.PI/2:Math.PI/2]})}
+    // a lift beside a stairwell: a shaft from the compartment before it to the one after, on the other deck (bdDeck: the car)
+    if(q.lift&&q.stair&&prev){const nx=L.seq.slice(qi+1).find(o=>!o.par&&!o.turn);const ls=q.lift.side||1,x0=ls>0?r.x1+.4:r.x0-.4-4.4,x1=x0+4.4,c=(x0+x1)/2,ok=nx&&Math.min(prev.x1,cx+nx.hw)>=c+1.8&&Math.max(prev.x0,cx-nx.hw)<=c-1.8;
+      if(ok){const lr={id:q.id+'_lift',name:'Lift',use:'store',x0,x1,z0:r.z0,z1:r.z1,h:r.h,gw:0,par:prev.id,y:r.y,lift:{y0:r.stair.y0,y1:r.stair.y1}};R.push(lr);by[lr.id]=lr;lifts.push({id:lr.id,from:prev.id,nxt:nx.id,c});
+        const d={a:prev.id,b:lr.id,c,w:2.4,la:'Lift',lb:prev.name,lift:1};const k=q.lift.door||q.door;if(k){d.gate='g'+(gi++);d.kind=k;const sx=c+1.9<prev.x1-.8?c+1.9:c-1.9;d.stn=[sx,+(far(prev)-dz*1.1).toFixed(2),sx,far(prev)];d.sname='Lift door'}D.push(d)}}
+    if(q.stair)y=r.stair.y1;
+    if(!q.par&&!q.turn){prev=r;z1=dz<0?r.z0-.4:r.z1+.4}
+    else if(q.turn){prev=r;z1=dz<0?r.z0-.4:r.z1+.4}}
+  // the lift's top door: from the shaft into the compartment after the stair (no gate: the car is the way through)
+  for(const f of lifts){const lr=by[f.id],B=by[f.nxt];if(B)D.push({a:f.id,b:f.nxt,c:f.c,w:2.4,la:B.name,lb:'Lift',lift:1})}
   // the robots face the door they guard (the one into their compartment)
   for(const b of robots){const d=D.find(x=>x.b===b.room);if(d&&d.gate)b.face=d.gate}
   // nothing stands in a side room's doorway: wall dressing and cover clear of every side door
-  for(const d of D){const Bm=by[d.b];if(!Bm||!Bm.par)continue;const Pa=by[d.a],wx=Bm.x0>Pa.x1-.1?Pa.x1:Pa.x0,clear=(x,z,hw,hd)=>!(Math.abs(x-wx)<2.6+hw&&Math.abs(z-d.c)<d.w/2+1.2+hd);
+  for(const d of D){const Bm=by[d.b];if(!Bm||!Bm.par||Bm.lift)continue;const Pa=by[d.a],wx=Bm.x0>Pa.x1-.1?Pa.x1:Pa.x0,clear=(x,z,hw,hd)=>!(Math.abs(x-wx)<2.6+hw&&Math.abs(z-d.c)<d.w/2+1.2+hd);
     for(let i=props.length-1;i>=0;i--)if(!clear(props[i][1],props[i][2],.8,.8))props.splice(i,1);for(let i=C.length-1;i>=0;i--)if(!clear(C[i][0],C[i][1],C[i][2]/2,C[i][3]/2))C.splice(i,1)}
-  const last=R.filter(r=>!r.par).pop();
-  return{kind:L.kind,keyRoom:L.keyRoom,rooms:R,doors:D,crates:C,craft,props,robots,sec,obj:obj||{room:last.id,x:0,z:last.z0+1.8,p:[0,last.z0+.8,0]},spawn:[0,-2.6,Math.PI,0],retreat:[0,-1.5,0,0,L.tube],ring:[0,0]}}
+  // nor in a turn's or a lift's doorway
+  for(const d of D){const A=by[d.a],Bm=by[d.b];if(!(Bm&&(Bm.turn||Bm.lift)||A&&A.lift))continue;const Dm=bdLayDoorAt(A,Bm,d.c),clear=(x,z,hw,hd)=>!(Math.abs(x-Dm[0])<(Dm[2]?1.6:d.w/2+1.4)+hw&&Math.abs(z-Dm[1])<(Dm[2]?d.w/2+1.4:1.6)+hd);
+    for(let i=props.length-1;i>=0;i--)if(!clear(props[i][1],props[i][2],.8,.8))props.splice(i,1);for(let i=C.length-1;i>=0;i--)if(!clear(C[i][0],C[i][1],C[i][2]/2,C[i][3]/2))C.splice(i,1);for(let i=craft.length-1;i>=0;i--)if(!clear(craft[i].x,craft[i].z,2.5,3.5))craft.splice(i,1)}
+  // nothing stands at a dead end's locker or safe, or at a side room's security console (where you stand, and what you face)
+  {const spots=[];for(const q of deads)spots.push([q.x,q.z],[q.p[0],q.p[1]]);if(sec&&R.some(r=>r.par&&sec.x>r.x0&&sec.x<r.x1&&sec.z>r.z0&&sec.z<r.z1))spots.push([sec.x,sec.z],[sec.p[0],sec.p[1]]);
+    const clear=(x,z,hw,hd)=>spots.every(([sx,sz])=>!(Math.abs(x-sx)<1.3+hw&&Math.abs(z-sz)<1.3+hd));for(let i=C.length-1;i>=0;i--)if(!clear(C[i][0],C[i][1],C[i][2]/2,C[i][3]/2))C.splice(i,1);for(let i=props.length-1;i>=0;i--)if(!clear(props[i][1],props[i][2],.9,.9))props.splice(i,1)}
+  const last=R.filter(r=>!r.par&&!r.turn).pop();const out={kind:L.kind,keyRoom:L.keyRoom,rooms:R,doors:D,crates:C,craft,props,robots,sec,obj:obj||{room:last.id,x:0,z:last.z0+1.8,p:[0,last.z0+.8,0]},spawn:[0,-2.6,Math.PI,0],retreat:[0,-1.5,0,0,L.tube],ring:[0,0]};
+  if(lifts.length)out.lifts=lifts;if(deads.length)out.deads=deads;if(R.some(r=>r.y))out.decks=1;return out}
+// where a door between two rooms stands: [x, z, 1 if in an east or west wall]
+function bdLayDoorAt(A,B,c){if(Math.abs(A.x1-B.x0)<1.2)return[(A.x1+B.x0)/2,c,1];if(Math.abs(B.x1-A.x0)<1.2)return[(B.x1+A.x0)/2,c,1];if(Math.abs(A.z1-B.z0)<1.2)return[c,(A.z1+B.z0)/2,0];return[c,(B.z1+A.z0)/2,0]}
 // ---- STAGE 3: a Depot's or a Station's boarding route, from its own rooms (the walk-around's: the hangar you dock in, the service
 // passage, the workshop and tavern; on a Station the concourse and its wings; the private core behind its door: the office, the
 // command centre and its command console, the objective). One level here (the walk-around's office and command centre are upstairs).
@@ -30844,7 +30875,7 @@ function bdcR(v,k){k=k||10;return Math.round(v*k)/k}
 // ---- the host: who is aboard with you
 function bdcFrom(c){return c&&S.pilots&&S.pilots[c.pid]}
 // a stand-in for a guest's body, so the fight's own code (shooting, throwing, being hurt, a medkit) works on it unchanged
-function bdcProxy(H,m){const Hm=Object.create(H);Hm.x=m.x;Hm.z=m.z;Hm.y=0;Hm.yaw=m.yaw;Hm.pitch=m.pitch;Hm.ex=m.ex||0;Hm.ez=m.ez||0;Hm.ey=m.ey||0;Hm.roll=0;Hm.keys={};Hm.panel=null;Hm.room=bdRoomAt(H,m.x,m.z)||H.room;Hm.bd=m.B;
+function bdcProxy(H,m){const Hm=Object.create(H);Hm.x=m.x;Hm.z=m.z;Hm.y=bdFY(H,m.x,m.z,m.y||0);Hm.yaw=m.yaw;Hm.pitch=m.pitch;Hm.ex=m.ex||0;Hm.ez=m.ez||0;Hm.ey=m.ey||0;Hm.roll=0;Hm.keys={};Hm.panel=null;Hm.room=bdRoomAt(H,m.x,m.z)||H.room;Hm.bd=m.B;
   const B=m.B,HB=H.bd;B.foes=HB.foes;B.fx=HB.fx;B.allies=HB.allies;B.nades=HB.nades;B.clouds=HB.clouds;B.alarm=HB.alarm;B.mates=null;return Hm}
 function bdcQuiet(fn){const o=MUTE;MUTE=true;try{return fn()}finally{MUTE=o}}
 function bdcJoin(c,m){const H=LR,pid=c.pid,P=bdcFrom(c),no=s=>send(c.L,{t:'bdno',m:s});if(!P)return;
@@ -30877,7 +30908,7 @@ function bdcRemove(H,M){const B=H.bd;for(const a of B.allies)if(a.pid===M.pid&&!
       if(m.t==='bdjoin'){bdcJoin(c,m);return}const H=LR,M=H&&H.bd&&H.bd.mates&&H.bd.mates[c.pid];if(!M)return;
       if(m.t==='bdleave'){bdcSettle(H,M,false,'leave');bdcRemove(H,M);bdSay(H.bd,`${M.name} fell back down the tube`);return}
       bdcInput(H,M,m);return}}catch(e){lrErr(e)}return o.apply(this,arguments)}}
-function bdcInput(H,M,m){const t=W.t;M.lastU=t;if(M.down)return;const ok=(x,z)=>typeof x==='number'&&typeof z==='number'&&isFinite(x)&&isFinite(z)&&!!lrFloorAt(H.Pl,x,z,0);
+function bdcInput(H,M,m){const t=W.t;M.lastU=t;if(M.down)return;const ok=(x,z)=>typeof x==='number'&&typeof z==='number'&&isFinite(x)&&isFinite(z)&&!!lrFloorAt(H.Pl,x,z,bdFY0(H,x,z));
   if(ok(m.x,m.z)){M.x=m.x;M.z=m.z}if(typeof m.yaw==='number')M.yaw=m.yaw;if(typeof m.pitch==='number')M.pitch=clamp(m.pitch,-1.5,1.5);M.crouch=m.cr?1:0;
   {const ln=clamp(+m.ln||0,-1,1),rx=-Math.cos(M.yaw),rz=Math.sin(M.yaw);M.ex=rx*ln*BRD.leanX;M.ez=rz*ln*BRD.leanX;M.ey=M.crouch*BRD.crouchEye}
   M.B.wpn=BRD.wpn[M.B.wpn]?M.B.wpn:'carbine';M.B.hol=!!m.hol;
@@ -31329,7 +31360,9 @@ IW_ART.shipDress=(P,g,glow,K)=>{const L=P.lay,S0=P.S,MT=S0.metal,DK=S0.dark,lit=
   // a light-walled line (Halcyon): the added light is turned down so the deckhead does not burn out, the feeds' paint is nearer the metal
   const LT=(S0.wall[0]+S0.wall[1]+S0.wall[2])/3>.55,gp=a=>{if(LT)a[4]*=.3;glow.push(a)},FD=LT?mixC([.5,.42,.2],MT,.65):[.5,.42,.2];
   const doorsOf=id=>L.doors.filter(d=>d.a===id||d.b===id);
-  for(const r of L.rooms){if(r.par)continue;const R=P.rooms[r.id];if(!R)continue;const x0=R.x0,x1=R.x1,z0=R.z0,z1=R.z1,y=R.y,h=R.h,len=z1-z0,cx=(x0+x1)/2,cz=(z0+z1)/2,W=s=>s>0?x1:x0,id=r.id;
+  for(const r of L.rooms){if(r.par&&!r.dead)continue;const R=P.rooms[r.id];if(!R||r.stair||r.lift)continue;
+    // (decks) a room on the doubled-back run has its far wall at +z: zF the far wall, zN the one you came in by, sF the way in from the far wall
+    const x0=R.x0,x1=R.x1,z0=R.z0,z1=R.z1,y=R.y||0,h=r.stair?3.6:R.h,bk=!!r.back,zF=bk?z1:z0,zN=bk?z0:z1,sF=bk?-1:1,len=z1-z0,cx=(x0+x1)/2,cz=(z0+z1)/2,W=s=>s>0?x1:x0,id=r.dead==='armoury'?'armoury':r.dead==='secoff'?'secoff':r.dead==='strong'?'strong':r.id;
     // along both side walls, at every step: fn(s, wall x, z, inward sign)
     const along=(step,m,fn,rad)=>{for(const s of[-1,1])for(let z=z1-m;z>z0+m-.01;z-=step){if((P.doors||[]).some(d=>Math.abs(d.x-W(s))<.8&&Math.abs(d.z-z)<(d.w||2.4)/2+Math.max(1.4,step*.6)))continue;   /* a doorway in this side wall (compartments may have side doors): nothing across it */if(rad&&(P.props||[]).some(q=>Math.abs(q.x-W(s))<1.6&&Math.abs(q.z-z)<rad+(IW_SOL[q.k]?Math.max(IW_SOL[q.k][0],IW_SOL[q.k][1]):.6)))continue;fn(s,W(s),z,-s)}};
     if(id==='quarters'){along(2.8,2.2,(s,wx,z,i)=>{bx(wx+i*.06,y+2.55,z,.08,.12,1.6,DK);bx(wx+i*.12,y+2.47,z,.05,.03,1.4,lit,.8);bx(wx+i*.05,y+1.55,z+.9,.04,.32,.26,[.85,.8,.6],.25);bx(wx+i*.05,y+1.9,z-.8,.05,.2,.5,S0.acc,.2)});
@@ -31350,12 +31383,13 @@ IW_ART.shipDress=(P,g,glow,K)=>{const L=P.lay,S0=P.S,MT=S0.metal,DK=S0.dark,lit=
       for(let z=z1-3;z>z0+2;z-=5.5){bx(cx,y+h-.5,z,x1-x0-.3,.7,.4,v(LT?scaleC(S0.trim,.8):MT));bx(cx,y+h-1.3,z,x1-x0-2,.14,.14,DK);for(let x=x0+2;x<x1-1;x+=3.2)bx(x,y+h-.9,z,.08,.8,.08,DK,0,qAxis(0,0,1,((Math.round(x)%2)?.6:-.6),q0()));for(const s of[-1,1])bx(cx+s*(x1-x0)*.25,y+h-1.45,z,LT?2.2:3.2,.08,LT?.3:.5,S0.lightC||[1,.95,.85],LT?.7:1)}
       along(5.5,4,(s,wx,z,i)=>{for(let k=0;k<3;k++)bx(wx+i*.04,y+1.2+k*.5,z,.04,.14,2.6,k%2?BLK:HZ,k%2?0:.3,qAxis(1,0,0,.5,q0()));bx(wx+i*.2,y+h*.5,z+2.7,.4,h,.5,v(MT));bx(wx+i*.42,y+3,z+2.7,.04,1.6,.14,lit,.8)});
       // the far end: flight control's windows look down the deck from over the door
-      bx(cx,y+h-2.3,z0+.2,(x1-x0)*.62,1.5,.3,DK);bx(cx,y+h-2.3,z0+.37,(x1-x0)*.6,1.2,.04,[.3,.55,.7],.55);for(let k=-3;k<=3;k++)bx(cx+k*(x1-x0)*.085,y+h-2.3,z0+.4,.08,1.3,.06,MT);bx(cx,y+h-1.4,z0+.4,(x1-x0)*.5,.1,.05,lit,1);
+      bx(cx,y+h-2.3,zF+sF*.2,(x1-x0)*.62,1.5,.3,DK);bx(cx,y+h-2.3,zF+sF*.37,(x1-x0)*.6,1.2,.04,[.3,.55,.7],.55);for(let k=-3;k<=3;k++)bx(cx+k*(x1-x0)*.085,y+h-2.3,zF+sF*.4,.08,1.3,.06,MT);bx(cx,y+h-1.4,zF+sF*.4,(x1-x0)*.5,.1,.05,lit,1);
       // the launch door on the port side: a great framed leaf with a lit edge
       bx(x0+.14,y+3,cz+len*.18,.22,5.6,11,v(scaleC(MT,.8)));for(let k=0;k<5;k++)bx(x0+.27,y+.8+k*1.1,cz+len*.18,.04,.08,10.6,DK);for(const s of[-1,1])bx(x0+.28,y+3,cz+len*.18+s*5.6,.06,5.8,.2,HZ,.4);bx(x0+.28,y+5.95,cz+len*.18,.06,.16,11.2,[1,.4,.25],.9)}
     else if(id==='flight'){
       // the windows over the hangar (the wall you came in by), status boards down both sides, a ring of repeaters overhead
-      for(const s of[1.62,2.78])bx(cx,y+s,z1-.06,(x1-x0)*.7,.1,.1,DK);for(let k=-3;k<=3;k++)bx(cx+k*(x1-x0)*.097,y+2.2,z1-.14,.06,1.1,.05,MT);
+      {const ww=(x1-x0)*.7,pw=ww/7,Dz=(P.doors||[]).filter(d=>Math.abs(d.z-zN)<.8);for(let k=0;k<7;k++){const px=cx-ww/2+pw*(k+.5);if(Dz.some(d=>Math.abs(d.x-px)<(d.w||2.4)/2+pw/2+.25))continue;   /* a bay at a time; none across a doorway (there may be two or three) */
+          for(const s of[1.62,2.78])bx(px,y+s,zN-sF*.06,pw,.1,.1,DK);for(const s of[-1,1])bx(px+s*pw/2,y+2.2,zN-sF*.14,.06,1.1,.05,MT)}}
       along(2.4,1.8,(s,wx,z,i)=>{bx(wx+i*.05,y+1.9,z,.06,1,1.7,BLK);bx(wx+i*.09,y+1.9,z,.02,.86,1.56,[.06,.14,.2],.5);for(let k=0;k<5;k++)bx(wx+i*.105,y+2.2-k*.15,z-.1+((k*37)%5)*.05,.01,.05,.9+((k*13)%4)*.12,[[.3,1,.5],[1,.7,.2],[.4,.8,1]][k%3],.9)});
       cy(cx,y+h-.5,cz,1.6,1.6,.1,12,DK);for(let k=0;k<6;k++){const a=k/6*TAU;bx(cx+Math.cos(a)*1.5,y+h-.85,cz+Math.sin(a)*1.5,.7,.45,.06,BLK,0,cvRy(-a+Math.PI/2));bx(cx+Math.cos(a)*1.46,y+h-.85,cz+Math.sin(a)*1.46,.6,.36,.02,lit,.7,cvRy(-a+Math.PI/2))}gp([cx,y+2.3,cz,lit,.4,7])}
     else if(id==='magazine'){
@@ -31370,7 +31404,13 @@ IW_ART.shipDress=(P,g,glow,K)=>{const L=P.lay,S0=P.S,MT=S0.metal,DK=S0.dark,lit=
       bx(cx,y+.012,cz,3.4,.02,.1,lit,.5);bx(cx,y+.012,cz,.1,.02,3.4,lit,.5)}
     else if(id==='eng'){for(const s of[-1,1]){cy(W(s)-s*.5,y+h-.5,cz,.2,.2,len-.8,8,v(MT),0,rx);cy(W(s)-s*1,y+h-.38,cz,.11,.11,len-.8,6,[.7,.3,.2],0,rx)}along(4.4,3.4,(s,wx,z,i)=>{cy(wx+i*.1,y+2.3,z,.2,.2,.06,10,[.85,.85,.8],0,rzq);bx(wx+i*.14,y+2.36,z,.02,.16,.03,[.8,.2,.15]);bx(wx+i*.06,y+2.3,z+.6,.05,.5,.5,HZ,.25)})}
     else if(id==='mess'){along(3.4,2.6,(s,wx,z,i)=>{bx(wx+i*.05,y+2.2,z,.05,.7,1.4,BLK);bx(wx+i*.08,y+2.2,z,.02,.58,1.28,scaleC(S0.acc,.5),.5);for(let k=0;k<3;k++)bx(wx+i*.095,y+2.36-k*.16,z,.01,.05,1,[.9,.85,.7],.7)})}
-    else if(id==='bridge'){along(2.6,2,(s,wx,z,i)=>{bx(wx+i*.05,y+1.9,z,.06,.9,1.8,BLK);bx(wx+i*.09,y+1.9,z,.02,.76,1.66,[.05,.12,.2],.5);bx(wx+i*.1,y+1.9,z,.01,.03,1.4,lit,.9)});for(const s of[-1,1])bx(cx+s*(x1-x0)*.3,y+h-.3,cz,.2,.3,len-.8,v(MT));bx(cx,y+.012,z0+2.6,x1-x0-2,.02,.12,lit,.6)}}
+    else if(id==='secoff'){   // the security office: a wall of camera screens, a key board, a red line at the door
+      along(1.9,1.4,(s,wx,z,i)=>{bx(wx+i*.05,y+1.85,z,.06,1.2,1.6,BLK);for(let a=0;a<2;a++)for(let c=0;c<2;c++){const on=((a*2+c+Math.round(z))%5)!==0;bx(wx+i*.09,y+1.57+a*.56,z-.38+c*.76,.02,.48,.68,on?[.05,.13,.16]:[.03,.03,.04],on?.5:0);if(on)bx(wx+i*.105,y+1.45+a*.56,z-.38+c*.76,.01,.03,.4,[.3,.9,.5],.8)}bx(wx+i*.06,y+2.6,z,.05,.05,1.6,[1,.3,.2],.6)});
+      bx(cx,y+.012,cz,x1-x0-1.2,.02,.1,[.8,.2,.15],.4);glow.push([cx,y+2,cz,[.4,.8,1],.3,5])}
+    else if(id==='strong'){   // the strongroom: bars over the walls, deposit drawers, a hazard square where the safe stands, one hard light
+      along(1.1,1,(s,wx,z,i)=>{bx(wx+i*.1,y+h/2,z,.05,h-.3,.05,MT);for(let k=0;k<3;k++)bx(wx+i*.04,y+.7+k*.6,z,.05,.44,.9,v(scaleC(MT,.7)));bx(wx+i*.075,y+1.3,z+.2,.02,.06,.16,[.75,.62,.3])});
+      for(const yy of[.5,1.9,h-.3])for(const s of[-1,1])bx(W(s)-s*.1,y+yy,cz,.05,.05,len-.4,MT);const q=(L.deads||[]).find(d=>d.room===r.id);if(q){for(const s of[-1,1]){bx(q.p[0]+s*.9,y+.012,q.p[1],.1,.02,1.9,HZ,.4);bx(q.p[0],y+.012,q.p[1]+s*.9,1.9,.02,.1,HZ,.4)}bx(q.p[0],y+h-.2,q.p[1],.5,.1,.5,DK);bx(q.p[0],y+h-.27,q.p[1],.34,.03,.34,[1,.95,.85],1);gp([q.p[0],y+2,q.p[1],[1,.92,.8],.5,3.4])}}
+    else if(id==='bridge'){along(2.6,2,(s,wx,z,i)=>{bx(wx+i*.05,y+1.9,z,.06,.9,1.8,BLK);bx(wx+i*.09,y+1.9,z,.02,.76,1.66,[.05,.12,.2],.5);bx(wx+i*.1,y+1.9,z,.01,.03,1.4,lit,.9)});for(const s of[-1,1])bx(cx+s*(x1-x0)*.3,y+h-.3,cz,.2,.3,len-.8,v(MT));bx(cx,y+.012,zF+sF*2.6,x1-x0-2,.02,.12,lit,.6)}}
   g.T=null};
 {const o=iwBuild;iwBuild=function(P){try{if(IW_ART.on&&P.lay&&P.lay.rooms&&!P._dressX){P._dressX=1;const e0=P.extra;P.extra=function(g,gl,glow,fires,K){if(e0)e0.apply(this,arguments);try{IW_ART.shipDress(P,g,glow,K)}catch(e){lrErr(e)}}}}catch(e){}return o.apply(this,arguments)}}
 
@@ -32745,6 +32785,30 @@ let _almF=null;{const o=iwAnim;iwAnim=function(n,F){_almF=F;return o.apply(this,
   // slap: the lunge, the palm on the button, then against the wall, spent
   const P=o.call(this,'still',t,ph),k1=sm(u/.16),k2=sm((u-.5)/.5);P.lean=.55*k1-.3*k2;P.dy=-.12*k1-.1*k2;P.sR=1.75*k1-.5*k2;P.eR=1.4*(1-k1)+.25*k2;P.aR=-.1;P.sL=-.5*k1+.9*k2;P.eL=.9+.6*k2;P.aL=.25;P.hL=.75*k1-.5*k2;P.kL=.5*k1+.3*k2;P.hR=-.4*k1+.3*k2;P.kR=.25+.3*k2;
   P.hp=-.2*k1+.5*k2+.05*S(u*11)*k2;P.hy=0;P.tw=-.3*k1+.2*k2;return P}}
+// ============================================================ lockdown (graphics, 7 Dec 2026): an alarm shuts and locks every door
+// A door under lockdown (its gate shut while the alarm runs, or gate.sealed): a red light bar across the lintel on both faces
+// with LOCKDOWN on it, the lock lamps on the jambs red, a strobe at each top corner of the frame, hazard bars across the slab.
+// Jammed open (gate.jam truthy: a body or a company holds it; the boarding sets it): the two leaves stand part shut on what is
+// in the way, grinding (they shudder), amber lamps, sparks off the edges. Lift landings are doors like any other, and the
+// lift's own landing lamps go red (16…v_deckart.js reads IW_ART.lockdownOn). Drawn over the boarding's own door slab.
+IW_ART.lockFont={L:[4,4,4,4,7],O:[7,5,5,5,7],C:[7,4,4,4,7],K:[5,6,4,6,5],D:[6,5,5,5,6],W:[5,5,7,7,5],N:[7,5,5,5,5]};
+IW_ART.lockdownOn=H=>!!(H&&H.bd&&H.bd.alarm&&!H.bd.alarmOff);
+IW_ART.lockdownDraw=(H,rel,t)=>{const P=H.Pl,B=H.bd;if(!P||!B||!H.gates)return;const cube=htUnit('cube'),lock=IW_ART.lockdownOn(H),R=[1,.16,.1],D=[.07,.075,.09];
+  for(const Dr of P.doors||[]){const g=Dr.gate&&H.gates[Dr.gate];if(!g)continue;const jam=!!g.jam,shut=!g.open&&(g.sealed||lock);if(!jam&&!shut)continue;if(Math.abs((Dr.y||0)-H.y)>6||Math.hypot(Dr.x-H.x,Dr.z-H.z)>45)continue;
+    const ns=Dr.ax==='n'||Dr.ax==='s',yw=ns?0:Math.PI/2,sn=Math.sin(yw),cs=Math.cos(yw),y0=Dr.y||0,w=Dr.w||2.4,top=Math.min(2.7,(Dr.top||2.7)-y0),at=(a,v,n)=>[Dr.x+a*cs+n*sn,y0+v,Dr.z-a*sn+n*cs];qAxis(0,1,0,yw,_bxq);qMul(H.q,_bxq,_bxq2);
+    const put=(a,v,n,sx,sy,sz,c,em,al)=>{const p=at(a,v,n);rel(p[0],p[1],p[2],_bxq2,sx,sy,sz);drawMesh(cube,MM,c,em||ZERO3,al)};G.disable(G.BLEND);G.depthMask(true);
+    if(jam){   // the leaves, stopped part way, shuddering against what holds them
+      const gap=.5+.03*Math.sin(t*37)*Math.sin(t*5.3),lw=(w-gap*2)/2;for(const s of[-1,1]){put(s*(gap+lw/2),top/2,0,lw,top,.2,[.3,.26,.18]);put(s*(gap+.03),top/2,0,.06,top,.24,[.95,.72,.1],[.3,.2,.02])}
+      const bl=(t*4%1)<.5?1:.2;_bxc[0]=bl;_bxc[1]=.7*bl;_bxc[2]=.2*bl;for(const fc of[-1,1]){put(0,top+.12,fc*.25,Math.min(w*.6,2.4),.1,.04,_bxc,_bxc);for(const s of[-1,1])put(s*(w/2+.12),1.4,fc*.26,.13,.14,.16,_bxc,_bxc)}
+      if(typeof iwFxSparks==='function')for(const s of[-1,1]){const p=at(s*gap,top*.3+((t*.7+s)%1)*top*.5,0);iwFxSparks(H,rel,p[0],p[1],p[2],t,3)}continue}
+    // shut and locked
+    for(const fc of[-1,1]){for(let k=0;k<2;k++)put(0,.55+k*1.3,fc*.125,w-.2,.14,.02,[.5,.1,.08],[.25,.04,.03]);for(let k=0;k<7;k++)put(-w/2+.3+k*(w-.6)/6,1.2,fc*.125,.12,.3,.02,k%2?D:[.95,.72,.1],k%2?ZERO3:[.3,.2,.02]);
+      const pu=.55+.45*Math.sin(t*6);_bxc[0]=pu;_bxc[1]=.14*pu;_bxc[2]=.09*pu;put(0,top+.12,fc*.3,Math.min(w*.75,2.8),.26,.06,D);put(0,top+.03,fc*.335,Math.min(w*.7,2.6),.035,.02,_bxc,_bxc);for(const s of[-1,1])put(s*(w/2+.12),1.4,fc*.26,.13,.14,.16,R,R);
+      // LOCKDOWN, stencilled in lit blocks on the bar (3 by 5 a letter), near enough to read
+      if(Math.hypot(Dr.x-H.x,Dr.z-H.z)<16){const F=IW_ART.lockFont,px=.034,n=8,x0=-(n*4-1)*px/2;for(let i=0;i<n;i++){const gl=F['LOCKDOWN'[i]];for(let r=0;r<5;r++)for(let c2=0;c2<3;c2++)if(gl[r]>>(2-c2)&1)put(fc*(x0+(i*4+c2+.5)*px),top+.2-r*px,fc*.335,px*.9,px*.9,.012,[1,.3,.22],[1,.3,.22])}}}
+    G.enable(G.BLEND);G.blendFunc(G.ONE,G.ONE);G.depthMask(false);const st=(t*2.4+Dr.x*.1)%1<.12?1:0;for(const fc of[-1,1])for(const s of[-1,1]){put(s*(w/2+.2),top+.12,fc*.27,.14,.14,.1,R,null,.35+.65*st);if(st)put(s*(w/2+.2),top-.4,fc*.26,.7,1.1,.02,R,null,.14)}
+    for(const fc of[-1,1])put(0,.012,fc*.9,w+.4,.012,1.4,R,null,.05+.05*Math.sin(t*6));G.disable(G.BLEND);G.depthMask(true)}};
+for(const ST of[BD_SHIP,typeof BD_DRILL==='object'?BD_DRILL:null]){if(!ST)continue;const p=ST.def.post;ST.def.post=function(H,rel,t){const r=p?p.apply(this,arguments):undefined;try{if(IW_ART.on)IW_ART.lockdownDraw(H,rel,t)}catch(e){lrErr(e)}return r}}
 
 // ============================================================ STEP 5 in the pilot storyline (CLAUDE.md: every new pilot-facing feature gets a story
 // objective in the act where a pilot first meets it, with its hull and cash needs in the act's "Getting ready" list). 7 Dec 2026.
@@ -33033,9 +33097,10 @@ const BRH={skip:false,auto:6,count:3,stagR:9,blindR:13,blindT:2.4,skipHold:.5,ba
 BD_SHIP.def.plan=function(H){return bdShipPlan(H)};
 function brcAddBay(L,M){const first=L.rooms[0],via=M.via||(typeof W!=='undefined'&&W&&W.bdVia)||'asb';M.via=via;const z0=first.z1+.4,z1=z0+BRH.bayLen,hw=Math.min(5,Math.max(3.5,(first.x1-first.x0)/2-1));
   const R={id:'bay',name:via==='cv'?'Your troop bay':'Your assault bay',use:'store',x0:-hw,x1:hw,z0,z1,h:3.4,gw:0};L.rooms.unshift(R);
-  const ring=L.ring||[0,first.z1];L.doors.unshift({a:'bay',b:first.id,c:ring[0],w:2.4,gate:'hull',kind:'hull',la:first.name,lb:R.name,stn:[ring[0]+1.7,z0+1.4,ring[0],z0],sname:'Breaching charges',ssub:'F or G: blow them'});
+  const ring=L.ring||[0,first.z1];L.doors.unshift({a:'bay',b:first.id,c:ring[0],w:2.4,gate:'hull',kind:'hull',la:first.name,lb:R.name,stn:[ring[0]+1.7,z0+1.4,ring[0],z0],sname:'Breaching charges',ssub:'F or G: blow them',ly:3.05});
   L.bay={id:'bay',via,x:ring[0],z:first.z1};L.spawn=[ring[0],z0+4.2,Math.PI,0];L.retreat=[ring[0],z1-1.2,ring[0],z1,via==='cv'?'Troop bay hatch':'Assault bay hatch'];
   return L}
+// (the charges' label hangs over the hole, above the doorway, so nothing of it stands in the way through)
 // how you came: a corvette's troop bay or an Assault Bay (read when the layout is made)
 {const o=bdAskPick;bdAskPick=function(k){try{const A=W&&W.bdAsk;if(A)W.bdVia=A.cv?'cv':'asb'}catch(e){}return o.apply(this,arguments)}}
 // the hull door is no lock: only the charges open it
@@ -33141,7 +33206,7 @@ function alrTick(H,dt){const B=H.bd,t=W.t;if(!B||!H.Pl.alarmPanels||!H.Pl.alarmP
   for(const id in A.rooms){const C=A.rooms[id];if(C.runner){const f=C.runner;if(!f.alrRun||f.dead||(t>=f.alrRun.start&&alrDowned(H,f))){const left=B.foes.some(g=>g!==f&&!g.dead&&!g.off&&g.k!=='robot'&&g.room===id);if(f.alrRun){alrStop(H,f,left);bdSay(B,'The runner is down: no alarm from him')}else{C.runner=null;C.t0=left?t:null}}continue}
     if(B.alarm||C.t0==null)continue;if(!B.foes.some(f=>!f.dead&&!f.off&&f.k!=='robot'&&f.room===id)){C.t0=null;continue}if(t-C.t0>=alrDelay(H,id))alrSend(H,id,false)}
   // your drone sees a runner: he is marked
-  const D=B.drone;for(const f of B.foes){if(!f.alrRun||f.alrSeen||f.dead)continue;if(D&&!D.offT&&!(D.hp<=0)&&Math.hypot(D.x-f.x,D.z-f.z)<BRD.alarm.see&&bdLOS(H,[D.x,D.y||1.8,D.z],[f.x,1.4,f.z])){f.alrSeen=1;bdSay(B,'Your drone marks a guard running for the alarm')}}}
+  const D=B.drone;for(const f of B.foes){if(!f.alrRun||f.alrSeen||f.dead)continue;if(D&&!D.offT&&!(D.hp<=0)&&Math.hypot(D.x-f.x,D.z-f.z)<BRD.alarm.see&&bdLOS(H,[D.x,D.y||1.8,D.z],[f.x,(f.y||0)+1.4,f.z])){f.alrSeen=1;bdSay(B,'Your drone marks a guard running for the alarm')}}}
 {const d=BD_SHIP.def,o=d.bdTick;d.bdTick=function(H,dt){const r=o.apply(this,arguments);try{if(!H.mirror&&H.mis&&!H.mis.wreck)alrTick(H,dt)}catch(e){lrErr(e)}return r}}
 // the breach: the first compartment's runner is stunned by the blast, then runs
 {const o=brcBlow;brcBlow=function(H){const r=o.apply(this,arguments);try{const first=H.Pl.ord[0];alrOf(H);const C=H.alr.rooms[first];if(C){C.t0=W.t;alrSend(H,first,true)}}catch(e){lrErr(e)}return r}}
@@ -33181,20 +33246,22 @@ if(typeof PT_J!=='undefined'){PT_J.splice(3,0,['alarmrun','Boarding','The breach
 const BDX={on:true,p:{escort:0,destroyer:.35,carrier:.45,depot:.4,station:.5},third:.3,minHw:5,gap:4.5};
 {const o=bdLayout;bdLayout=function(M){const L=o.apply(this,arguments);try{if(L&&L.rooms&&!(M&&M.wreck)&&!L.bdx)bdxAdd(L,M)}catch(e){lrErr(e)}return L}}
 function bdxAdd(L,M){L.bdx=1;const p=BDX.on?BDX.p[L.kind]||0:0;if(!p)return;const rn=prRng(prHash('bdx|'+(M&&M.name||L.kind)+'|'+L.kind+'|'+((M&&M.lvl)|0)));const by={};for(const r of L.rooms)by[r.id]=r;let gi=L.doors.reduce((m,d)=>Math.max(m,d.gate?+String(d.gate).slice(1)||0:0),0)+1;
-  const main=L.doors.filter(d=>by[d.a]&&by[d.b]&&!by[d.a].par&&!by[d.b].par);
-  for(const d of main){if(rn()>=p)continue;const A=by[d.a],B=by[d.b],hw=Math.min(A.x1,B.x1),lw=Math.max(A.x0,B.x0);if(Math.min(hw,-lw)<BDX.minHw)continue;
+  const plain=r=>r&&!r.par&&!r.stair&&!r.turn&&!r.lift,main=L.doors.filter(d=>plain(by[d.a])&&plain(by[d.b])&&!d.lift);
+  for(const d of main){if(rn()>=p)continue;const A=by[d.a],B=by[d.b],hw=Math.min(A.x1,B.x1),lw=Math.max(A.x0,B.x0),mid=(hw+lw)/2,half=(hw-lw)/2,south=Math.abs(A.z0-B.z1)<1.2,wz=south?A.z0:A.z1;if(half<BDX.minHw)continue;
     const tries=rn()<BDX.third&&hw-lw>=18?2:1,used=[d.c];
-    for(let k=0;k<tries;k++){let c=null;for(let j=0;j<12;j++){const side=(k+j)%2?1:-1,cand=+(side*(2.2+rn()*(Math.min(hw,-lw)-4))).toFixed(2);if(used.every(u=>Math.abs(u-cand)>=BDX.gap)&&cand>lw+1.8&&cand<hw-1.8){c=cand;break}}if(c==null)break;used.push(c);
-      const n={a:d.a,b:d.b,c,w:d.w||2.4,la:d.la,lb:d.lb,x2:1};if(d.gate){n.gate='g'+(gi++);n.kind=d.kind;const sx=c+1.9<A.x1-.8?c+1.9:c-1.9;n.stn=[sx,A.z0+1.1,sx,A.z0];if(d.sname)n.sname=d.sname;if(d.obClear)n.obClear=d.obClear;if(d.clearMsg)n.clearMsg=d.clearMsg}L.doors.push(n);
+    for(let k=0;k<tries;k++){let c=null;for(let j=0;j<12;j++){const side=(k+j)%2?1:-1,cand=+(mid+side*(2.2+rn()*(half-4))).toFixed(2);if(used.every(u=>Math.abs(u-cand)>=BDX.gap)&&cand>lw+1.8&&cand<hw-1.8){c=cand;break}}if(c==null)break;used.push(c);
+      const n={a:d.a,b:d.b,c,w:d.w||2.4,la:d.la,lb:d.lb,x2:1};if(d.gate){n.gate='g'+(gi++);n.kind=d.kind;const sx=c+1.9<A.x1-.8?c+1.9:c-1.9;n.stn=[sx,south?A.z0+1.1:A.z1-1.1,sx,wz];if(d.sname)n.sname=d.sname;if(d.obClear)n.obClear=d.obClear;if(d.clearMsg)n.clearMsg=d.clearMsg}L.doors.push(n);
       // nothing in the way of the new doorway, either side of the wall
-      const wz=A.z0,clear=(x,z,hw2,hd2)=>!(Math.abs(x-c)<n.w/2+1.4+hw2&&Math.abs(z-wz)<2.6+hd2);
+      const clear=(x,z,hw2,hd2)=>!(Math.abs(x-c)<n.w/2+1.4+hw2&&Math.abs(z-wz)<2.6+hd2);
       L.crates=L.crates.filter(q=>clear(q[0],q[1],q[2]/2,q[3]/2));L.props=(L.props||[]).filter(q=>clear(q[1],q[2],.8,.8));if(L.craft)L.craft=L.craft.filter(q=>clear(q.x,q.z,2.5,3.5));
       if(L.robots)for(const b of L.robots)if(!clear(b.x,b.z,.6,.6)){b.x=+(b.x+(b.x<c?-3:3)).toFixed(2)}}}
   return L}
 // the alarm panel keeps clear of every doorway on its wall
 {const o=alrPlace;alrPlace=function(P){const sol=P.sol,add=[];for(const D of P.doors){const R=D.A;if(!R)continue;add.push([D.x,D.z,D.w/2+1.2,1.4,R.y||0])}P.sol=sol.concat(add);try{return o.apply(this,arguments)}finally{P.sol=sol}}}
 // the playtest menu: a compartment with two or three doors into the next (a carrier; the breach behind you)
-if(typeof PT_J!=='undefined')PT_J.splice(3,0,['doors','Boarding','Two or three doors into the next compartment (a carrier)','split your teams: Tab to pick Alpha or Bravo, 3 or 4 aimed at each doorway',()=>{return ptEx('carrier',H=>{const D=H.Pl.doors.find(d=>d.L&&d.L.x2);if(!D)return;const pair=H.Pl.doors.filter(d=>d.A===D.A&&d.B===D.B);for(const q of pair)if(q.gate&&H.gates[q.gate])H.gates[q.gate].open=true;const R=D.A;H.x=(R.x0+R.x1)/2;H.z=Math.min(R.z1-1.5,R.z0+6);H.room=R.id;ptFace(H,(R.x0+R.x1)/2,R.z0-4)})}]);
+if(typeof PT_J!=='undefined')PT_J.splice(3,0,['doors','Boarding','Two or three doors into the next compartment (a carrier, or the next big hull that has them)','split your teams: Tab to pick Alpha or Bravo, 3 or 4 aimed at each doorway',()=>{let k0='carrier';for(const k of['carrier','station5','station4','depot','destroyer']){const L=bdLayout({kind:BD_EXK[k].kind,lvl:BD_EXK[k].lvl||0,name:bdxExName(k)});if(L.doors.some(d=>d.x2)){k0=k;break}}return ptEx(k0,H=>{const D=H.Pl.doors.find(d=>d.L&&d.L.x2);if(!D)return;const pair=H.Pl.doors.filter(d=>d.A===D.A&&d.B===D.B);for(const q of pair)if(q.gate&&H.gates[q.gate])H.gates[q.gate].open=true;const R=D.A;H.x=(R.x0+R.x1)/2;H.z=Math.min(R.z1-1.5,R.z0+6);H.room=R.id;ptFace(H,(R.x0+R.x1)/2,R.z0-4)})}]);
+// the exercise's hull name (what seeds its layout), as bdExercise names it
+function bdxExName(k){const K=BD_EXK[k],own=['varkesh','ostrova','halcyon','pirate'][Math.floor(S.T/60)%4];return(K.lvl!==undefined?'Training base ':'Training hulk ')+(FACTIONS[own]?FACTIONS[own].short:'Unbound')}
 
 // ============================================================ the hotel room: "Hit the street" (the user, 7 Dec 2026)
 // Beside the room's door (back to your ship) a second way out drops you into the colony's walk at street level, standing at the
@@ -33206,6 +33273,285 @@ function htStreet(){const P=S.player,c=P&&P.docked==='col'?coById(P.colId):null;
 function ptColony(){ptClear();const P=S.player,sid=FAC_HOME('halcyon');if(P.docked)undock();exitSector();P.sector=sid;P.docked=null;enterSector(sid);const c=coOf(sid);if(!c)return null;try{pfToSurf(W.player);coDockNow(c)}catch(e){lrErr(e)}ptCash(5000);return c}
 if(typeof PT_J!=='undefined')PT_J.push(['hotel','Colony','The hotel room, at its door (Hit the street beside it)','"Hit the street" drops you at the hotel\'s door in the colony walk',()=>{const c=ptColony();if(!c)return'No colony.';let m='';try{m=htEnter()}catch(e){lrErr(e)}if(!HT)return m||'The hotel would not open.';const s=htPlan(HT.li).st.find(q=>q.id==='street');if(s){HT.x=s.x;HT.z=s.z}return''}],
   ['street','Colony','The street at the hotel\'s door','the hotel desk (or pod) takes you back into your room',()=>{const c=ptColony();if(!c)return'No colony.';try{dockClick('colwalk','')}catch(e){lrErr(e)}if(!LR)return'The colony walk would not open.';for(const d of cwDists(c)){if(LR.dist!==d){LR.dist=d;LR.x=2e9;LR.site.refresh(LR)}const s=LR.st.find(q=>q.hotel);if(s){ptStand(s);return''}}return'No hotel here.'}]);
+
+//@src 16zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzu_decks.js
+// ============================================================ boardings over more than one deck (the user, 7 Dec 2026)
+// "For the larger builds go up and down floors, side compartments not always forward. Etc." A carrier's, a Depot's and a Station's
+// boarding (a destroyer's a little) is no longer one line of compartments: the route climbs or drops a deck by a stairwell (with a
+// lift beside it on the big ones, its door a lock of its own), turns through a cross passage and doubles back alongside the way you
+// came, and has dead ends off it (an armoury, a security office, a strongroom). The bridge or command centre ends up a deck or two
+// above or below the breach, or on the breach's own deck, by the layout's seed (every co-op pilot gets the same ship).
+// The engine stays a plan engine: no two compartments stand over one another (each deck's compartments are beside the others in
+// plan, which keeps paths, walls and the map exact). Heights are real: every compartment has its deck height, a stairwell is a ramp
+// between two, and everything that stands, walks, shoots or falls goes by the floor under it (bdFY): guards, soldiers, the drone,
+// grenades, the co-op pilots. No shot passes between decks except where the decks open onto each other (a stairwell, a lift shaft).
+// Pacing holds: each deck change is a checkpoint like the door it replaces (the stair door takes that door's kind; the lift's door is
+// the same kind again, a second way through, like a second doorway). Guards and soldiers take the stairs (the lift is the pilots':
+// AI paths never use it). UNTUNED: BDECK. Hooks for Fable are listed by the playtest notes in BEYOND_DESIGN.md ("Decks").
+// on: false for the older layout tests that count compartments and doors exactly
+const BDECK={on:true,rise:4.5,stairLen:14,stairHw:3.2,lift:{spd:1.6,ride:.4},loot:{destroyer:900,carrier:1600,depot:1200,station:2200},kinds:['destroyer','carrier','depot','station']};
+// ---- the floor under a point: a stair's ramp first, else the floor nearest the hint (no hint: the highest there)
+function bdFY(H,x,z,hint){const Pl=H&&H.Pl||H;if(!Pl||!Pl.zones)return hint==null?0:hint;let best=null,bd=1e9;
+  for(const Z of Pl.zones){if(x<Z[0]||x>Z[1]||z<Z[2]||z>Z[3])continue;const zy=Z.ramp?Z.ramp(z):Z.y;if(Z.ramp&&(hint==null||Math.abs(zy-hint)<.9))return zy;const d=hint==null?-zy:Math.abs(zy-hint);if(d<bd){bd=d;best=zy}}
+  return best==null?(hint==null?0:hint):best}
+function bdFY0(H,x,z){return bdFY(H,x,z,null)}
+// the deck a height is on (1 the lowest), and how many there are
+function bdDeckOf(H,y){const L=H&&H.Pl&&H.Pl.decks||[0];let i=0,bd=1e9;L.forEach((d,k)=>{const e=Math.abs(d-y);if(e<bd){bd=e;i=k}});return i+1}
+// ---- the layouts: each kind's route with its stairs, its turn and its dead ends (from the flat route, by the layout's seed)
+function bdDeckSeq(L,seed){const rn=cvBrRng((seed||1)*7+13),k=L.kind,S0=L.seq.map(q=>Object.assign({},q)),at=id=>S0.findIndex(q=>q.id===id),R=BDECK.rise,up=rn()<.6?R:-R,second=rn()<.5?up:-up,
+    stair=(id,rise,o)=>Object.assign({id,name:rise>0?'Stairs up':'Stairs down',use:'store',hw:BDECK.stairHw,len:BDECK.stairLen,h:3.6,gw:.35,stair:rise},o||{}),
+    // the stair takes the next compartment's door (its checkpoint), and that one becomes an open doorway
+    before=(id,q)=>{const i=at(id);if(i<0)return;const n=S0[i];q.door=n.door;if(n.door==='key')q.sname=(q.name)+' · officer\'s door';n.door=null;S0.splice(i,0,q)},
+    side=(par,q)=>{const i=S0.findIndex((o,j)=>j>at(par)&&!o.par&&!o.turn&&o.id!==par);S0.splice(i<0?S0.length:i,0,Object.assign({par,at:.5,ww:12,len:10,h:3.6},q))};
+  if(k==='destroyer'){before('eng',stair('stairs',up));side('guns',{id:'strong',name:'Captain\'s strongroom',use:'office',dir:-1,gw:.4,door:'key',dead:'strong',wall:['cabinet']})}
+  else if(k==='carrier'){const m=S0[at('mess')];m.hw=8;side('mess',{id:'arms',name:'Armoury',use:'store',dir:-1,gw:.5,door:'lock',dead:'armoury',wall:['lockers','cabinet']});
+    before('hangar',stair('stairs',up,{lift:{side:1}}));S0.splice(at('flight')+1,0,{id:'xpass',name:'Cross passage',use:'store',turn:1,len:10,h:3.4,gw:.4,door:null});
+    // the security console in a dead end off engineering (on the outer side: the way back is beside you)
+    const e=S0[at('eng')];e.sec=0;side('eng',{id:'secoff',name:'Security office',use:'office',dir:1,gw:.5,door:null,dead:'secoff',sec:1,wall:['servers','console']});
+    before('cic',stair('stairs2',second))}
+  else if(k==='depot'){before('pass',stair('stairs',up));S0.splice(at('pass')+1,0,{id:'xpass',name:'Cross passage',use:'store',turn:1,len:8,h:3.4,gw:.3,door:null});
+    side('office',{id:'strong',name:'Strongroom',use:'office',dir:1,gw:.4,door:'lock',dead:'strong',wall:['cabinet']});side('spine',{id:'arms',name:'Armoury',use:'store',dir:1,gw:.4,door:'lock',dead:'armoury',wall:['lockers']})}
+  else if(k==='station'){const c=S0[at('conc')];c.sec=0;const ci=S0.findIndex((q,j)=>j>at('conc')&&!q.par);
+    S0.splice(ci<0?S0.length:ci,0,stair('stairs',up,{door:'lock',lift:{side:1}}),{id:'lobby',name:'Lift lobby',use:'conc',hw:9,len:10,h:4.2,gw:.6,door:null,wall:['planter','bench']});
+    side('lobby',{id:'secoff',name:'Security office',use:'office',dir:-1,gw:.5,door:null,dead:'secoff',sec:1,wall:['servers','console']});side('lobby',{id:'arms',name:'Armoury',use:'store',dir:1,gw:.5,door:'lock',dead:'armoury',wall:['lockers','cabinet']});
+    S0.splice(at('pass')+1,0,{id:'xpass',name:'Cross passage',use:'store',turn:1,len:8,h:3.4,gw:.3,door:null});
+    side('office',{id:'strong',name:'Strongroom',use:'office',dir:1,gw:.4,door:'key',dead:'strong',wall:['cabinet']});before('cc',stair('stairs2',second))}
+  return S0}
+{const o=bdLayStrip;bdLayStrip=function(L,seed){if(BDECK.on&&L&&L.seq&&!L.flat&&!L.decked&&BDECK.kinds.includes(L.kind)){L=Object.assign({},L,{seq:bdDeckSeq(L,seed),decked:1})}return o.call(this,L,seed)}}
+// ---- the plan: the stair ramps, the lift shafts (their car's floor rides with it) and what the dead ends hold
+{const o=bdShipPlan;bdShipPlan=function(H){const P=o.apply(this,arguments);try{bdDeckPlan(P,P.lay)}catch(e){lrErr(e)}return P}}
+function bdDeckPlan(P,L){if(!L)return;const b=LRM.body,ys={0:1};
+  for(const r of L.rooms){ys[r.y||0]=1;if(r.stair){const s=r.stair,toward=bdDeckFar(L,r);P.stair(r.id,r.x0,r.x1,toward?r.z0:r.z1,toward?r.z1:r.z0,s.y0,s.y1);ys[s.y1]=1}}
+  P.decks=Object.keys(ys).map(Number).sort((a,b)=>a-b);P.lifts={};
+  for(const f of L.lifts||[]){const r=L.rooms.find(o=>o.id===f.id);if(!r)continue;const Lf={id:f.id,room:r.id,x0:r.x0,x1:r.x1,z0:r.z0,z1:r.z1,y0:r.lift.y0,y1:r.lift.y1,y:r.lift.y0,to:r.lift.y0,cx:(r.x0+r.x1)/2,cz:(r.z0+r.z1)/2,from:f.from,nxt:f.nxt};P.lifts[f.id]=Lf;
+    P.zone(r.id,r.x0+b,r.x1-b,r.z0+b,r.z1-b,0,false,()=>Lf.y);
+    const s=P.stn('lift_'+f.id,Lf.cx,Lf.cz,Lf.y,Lf.cx,Lf.z0,'Lift','F: up or down a deck (your squad rides with you if they are in it)',{liftCar:f.id,ly:2});s.room=r.id;
+    // a call panel at each landing, beside its doorway
+    for(const[rid,y]of[[f.from,Lf.y0],[f.nxt,Lf.y1]]){const D=P.doors.find(d=>(d.A.id===rid&&d.B.id===r.id)||(d.B.id===rid&&d.A.id===r.id));if(!D)continue;const R=P.rooms[rid],inz=D.z>(R.z0+R.z1)/2?-1:1,x=D.x-2.2;P.stn('liftcall_'+f.id+'_'+rid,x,D.z+inz*1.1,y,x,D.z,'Lift call','F: bring the lift to this deck',{liftCall:f.id,lv:y,ly:2})}}
+  // the dead ends: an arms locker (the armoury), a safe (the strongroom)
+  for(const q of L.deads||[]){const y=(P.rooms[q.room]&&P.rooms[q.room].y)||0;if(q.k==='armoury'){P.prop('lockers',q.p[0],q.p[1],y,q.p[2]);P.stn('dk_'+q.room,q.x,q.z,y,q.p[0],q.p[1],'Arms locker','F: the garrison\'s spare cells and shield packs (once)',{dkArms:q.room,ly:2.3})}
+    else if(q.k==='strong'){P.prop('cabinet',q.p[0],q.p[1],y,q.p[2]);P.stn('dk_'+q.room,q.x,q.z,y,q.p[0],q.p[1],'Safe','F: crack it (the owner\'s pay chest)',{dkSafe:q.room,ly:2.3})}}}
+// which way a stair climbs along z: from the end you enter by to the far end (its entry door is the one from the compartment before it)
+function bdDeckFar(L,r){const d=L.doors.find(x=>x.b===r.id&&!x.lift);if(!d)return false;const A=L.rooms.find(o=>o.id===d.a);return A&&A.z1<=r.z0+1.2}
+// the AI never paths through a lift (the pilots ride it; guards and soldiers take the stairs)
+{const o=bdNav;bdNav=function(H){const N=o.apply(this,arguments);try{const Ls=H.Pl.lifts;if(Ls&&!N.dkLift){N.dkLift=1;N.ok=N.ok.slice?N.ok.slice():N.ok;for(const id in Ls){const f=Ls[id];for(let j=0;j<N.nz;j++)for(let i=0;i<N.nx;i++){const x=N.x0+i*N.c,z=N.z0+j*N.c;if(x>f.x0-.3&&x<f.x1+.3&&z>f.z0-.3&&z<f.z1+.3)N.ok[j*N.nx+i]=0}}}}catch(e){lrErr(e)}return N}}
+// ---- using them
+function bdLiftGo(H,id,to){const f=H.Pl.lifts&&H.Pl.lifts[id];if(!f)return false;if(Math.abs(f.y-f.to)>.02){bdSay(H.bd,'The lift is moving');return true}
+  if(to==null)to=Math.abs(f.y-f.y0)<.1?f.y1:f.y0;if(Math.abs(f.y-to)<.05){bdSay(H.bd,'The lift is here');return true}f.to=to;bdSnd('door');bdSay(H.bd,to>f.y?'Lift going up':'Lift going down');bdDeckFx(H,'lift',{id,to});return true}
+function bdDeckFx(H,ev,info){try{if(typeof IW_ART==='object'&&IW_ART&&IW_ART.deckFx)IW_ART.deckFx(H,ev,info)}catch(e){lrErr(e)}}
+{const d=BD_SHIP.def,o=d.use;d.use=function(H,s){if(s&&!H.mirror&&H.bd){const B=H.bd;
+      if(s.liftCar)return bdLiftGo(H,s.liftCar,null);
+      if(s.liftCall){const f=H.Pl.lifts[s.liftCall];return bdLiftGo(H,s.liftCall,f?s.lv:null)}
+      if(s.dkArms){const U=bdDeckOf0(H);if(U.used[s.dkArms]){bdSay(B,'The arms locker is empty');return true}U.used[s.dkArms]=1;B.cells=Math.max(B.cells|0,U.cells0);if(B.shieldMax)B.shield=B.shieldMax;bdSnd('pickup');bdSay(B,'Spare cells and a fresh shield pack from the garrison\'s locker');bdDeckFx(H,'arms',{room:s.dkArms});return true}
+      if(s.dkSafe){const U=bdDeckOf0(H);if(U.used[s.dkSafe]){bdSay(B,'The safe is empty');return true}if(!H.hack||H.hack.what!=='dk:'+s.dkSafe)bdHackStart(H,'dk:'+s.dkSafe,Math.min(2,((H.mis&&H.mis.tier)|0)+1));else lrPanel('hack');return true}}
+    return o.apply(this,arguments)}}
+function bdDeckOf0(H){if(!H.deckS){const B=H.bd;H.deckS={used:{},cells0:B?B.cells|0:BRD.cells,taken:0}}return H.deckS}
+// the safe cracked: the owner's pay chest, from its owner's treasury (a real move between owners; nothing on an exercise)
+{const o=bdGateOpen;bdGateOpen=function(H,id,why){if(typeof id==='string'&&id.startsWith('dk:')){bdDeckSafe(H,id.slice(3));return}return o.apply(this,arguments)}}
+function bdDeckSafe(H,room){const U=bdDeckOf0(H),B=H.bd,M=H.mis||{};U.used[room]=1;bdSnd('hackOk');let got=0;
+  if(M.real&&!M.ex){const own=M.owner,from=S.econ.treasury[own]!==undefined?own:null;if(from)got=transfer(from,'player',Math.min(BDECK.loot[M.kind]||1000,Math.floor(S.econ.treasury[from]||0)))}
+  U.taken+=got;bdSay(B,got>0?`The safe: ${fmt(got)} cr of ${sideName?sideName(M.owner):M.owner}'s pay chest`:M.ex?'The safe is empty: a training hulk':'The safe is empty');bdDeckFx(H,'safe',{room,got})}
+{const o=bdHackHtml;bdHackHtml=function(H){const h=o.apply(this,arguments);return H&&H.hack&&String(H.hack.what).startsWith('dk:')?h.replace('Door lock','Safe'):h}}
+// ---- every frame: the lifts move, and everyone stands on the floor under them
+{const d=BD_SHIP.def,o=d.bdTick;d.bdTick=function(H,dt){const r=o.apply(this,arguments);try{bdDeckTick(H,dt)}catch(e){lrErr(e)}return r}}
+{const o=bdTick;bdTick=function(H){const r=o.apply(this,arguments);try{if(H&&H.mirror&&H.bd)bdDeckTick(H,1/60,true)}catch(e){lrErr(e)}return r}}
+function bdDeckTick(H,dt,mirror){const B=H.bd,Pl=H.Pl;if(!B||!Pl)return;bdDeckOf0(H);
+  // put down somewhere with no floor at your height (a jump, a test, a restored fight): onto the floor there
+  if(!lrFloorAt(Pl,H.x,H.z,H.y)){const fy=bdFY0(H,H.x,H.z);if(lrFloorAt(Pl,H.x,H.z,fy))H.y=fy}
+  for(const id in Pl.lifts||{}){const f=Pl.lifts[id];if(!mirror&&Math.abs(f.y-f.to)>1e-3){const was=f.y,st=BDECK.lift.spd*clamp(dt,0,.1);f.y=Math.abs(f.to-f.y)<=st?f.to:f.y+Math.sign(f.to-f.y)*st;
+      const inCar=(x,z)=>x>f.x0&&x<f.x1&&z>f.z0&&z<f.z1;if(inCar(H.x,H.z)&&Math.abs(H.y-was)<.6)H.y=f.y;if(Math.abs(f.y-f.to)<1e-3)bdDeckFx(H,'liftStop',{id,y:f.y})}
+    for(const s of H.st||[])if(s.liftCar===id)s.y=f.y}
+  if(mirror){for(const id in Pl.lifts||{}){const f=Pl.lifts[id];if(H.x>f.x0&&H.x<f.x1&&H.z>f.z0&&H.z<f.z1&&Math.abs(H.y-f.y)<.8)H.y=f.y}}
+  const put=u=>{if(!u)return;u.y=bdFY(H,u.x,u.z,u.y||0);if(u.n){u.n.y=u.y}};
+  for(const f of B.foes)if(f)put(f);for(const a of B.allies)put(a);for(const n of H.guests||[])put(n);for(const M of bdMates(B)){put(M);if(M.nn)M.nn.y=M.y}}
+// the line at the top says when the objective is on another deck, and which way
+{const o=bdObjective;bdObjective=function(H){const s=o.apply(this,arguments);try{const Pl=H&&H.Pl;if(!Pl||!Pl.decks||Pl.decks.length<2||(H.brc&&H.brc.s!=='done'))return s;const O=Pl.obj,R=O&&Pl.rooms[O.room];if(!R)return s;const me=bdDeckOf(H,H.y),to=bdDeckOf(H,R.y||0);if(me===to)return s;const n=Math.abs(to-me);return`${s} · the ${(Pl.names[O.room]||'objective').toLowerCase()} is ${n>1?n+' decks':'a deck'} ${to>me?'up':'down'}`}catch(e){return s}}}
+// the deck you are on, under the objective line (only where there is more than one)
+{const d=BD_SHIP.def,o=d.bdHud;d.bdHud=function(H,c,SF){const r=o.apply(this,arguments);try{const Pl=H.Pl;if(Pl&&Pl.decks&&Pl.decks.length>1){c.textAlign='right';c.font=`600 12px ${SF}`;c.fillStyle='rgba(207,214,228,.85)';c.fillText(`DECK ${bdDeckOf(H,H.y)} OF ${Pl.decks.length}`,VW-28,92)}}catch(e){}return r}}
+// the lift car (a stand-in platform where the art has none)
+{const d=BD_SHIP.def,o=d.live;d.live=function(H,rel,t){const r=o.apply(this,arguments);try{const Ls=H.Pl&&H.Pl.lifts;if(Ls){const cube=htUnit('cube');for(const id in Ls){const f=Ls[id];if(typeof IW_ART==='object'&&IW_ART.on&&IW_ART.liftDraw){try{IW_ART.liftDraw(H,rel,f,t)}catch(e){lrErr(e)}continue}
+          rel(f.cx,f.y-.08,f.cz,H.q,f.x1-f.x0-.1,.16,f.z1-f.z0-.1);drawMesh(cube,MM,[.3,.32,.36]);for(const s of[-1,1]){rel(f.cx+s*(f.x1-f.x0)/2*.9,f.y+.55,f.cz,H.q,.06,1.1,f.z1-f.z0-.3);drawMesh(cube,MM,[.95,.72,.1],[.25,.18,.02])}}}}catch(e){lrErr(e)}return r}}
+// ---- co-op: the guests see the lifts where the host's are (their own feet ride them; the host works them)
+{const o=bdcSnap;bdcSnap=function(H,M){const m=o.apply(this,arguments);try{const Ls=H.Pl.lifts;if(Ls&&Object.keys(Ls).length)m.lf=Object.keys(Ls).map(id=>[id,bdcR(Ls[id].y,100),bdcR(Ls[id].to,100)])}catch(e){}return m}}
+{const o=bdcApply;bdcApply=function(H,m){const r=o.apply(this,arguments);try{if(m.lf&&H.Pl.lifts)for(const[id,y,to]of m.lf){const f=H.Pl.lifts[id];if(f){const was=f.y;f.y=y;f.to=to;if(H.x>f.x0&&H.x<f.x1&&H.z>f.z0&&H.z<f.z1&&Math.abs(H.y-was)<.8)H.y=y}}}catch(e){lrErr(e)}return r}}
+// a guest's height reaches the host with their place (the host keeps the floor under it)
+{const o=bdcInput;bdcInput=function(H,M,m){const r=o.apply(this,arguments);try{M.y=bdFY(H,M.x,M.z,typeof m.y==='number'?m.y:(M.y||0))}catch(e){}return r}}
+// alarm panels: none in a lift or on a stair
+{const o=alrPlace;alrPlace=function(P){const ord=P.ord;P.ord=ord.filter(id=>{const R=P.lay&&P.lay.rooms.find(r=>r.id===id);return!(R&&(R.lift||R.stair))});try{return o.apply(this,arguments)}finally{P.ord=ord}}}
+// ---- the playtest menu: a big layout at the stairs and the lift; a side branch; a dead-end armoury
+if(typeof PT_J!=='undefined'){const at=(H,rid,f)=>{const R=H.Pl.rooms[rid];if(!R)return null;for(const g in H.gates)H.gates[g].open=true;f(R);H.room=rid;return R};
+  PT_J.push(['stairs','Boarding','A big layout at the stairs and the lift (a carrier)','the stairwell to the next deck, and a lift beside it (F in the car or at a call panel)',()=>ptEx('carrier',H=>{const Pl=H.Pl,L=Pl.lay,s=L.rooms.find(r=>r.stair),f=Pl.lifts&&Object.values(Pl.lifts)[0];if(!s)return;const D=Pl.doors.find(d=>d.B.id===s.id&&!d.L.lift)||Pl.doors.find(d=>d.B.id===s.id);const A=D.A;for(const g in H.gates)if(Pl.doors.some(d=>d.gate===g&&(d.B.id===s.id||d.B.id===(f&&f.room))))H.gates[g].open=true;
+      const sd=D.z>A.z0+(A.z1-A.z0)/2?-1:1;H.x=D.x+(f?1.8:0);H.z=D.z+sd*3.2;H.y=A.y||0;H.room=A.id;ptFace(H,D.x,D.z-sd*4)})]);
+  PT_J.push(['branch','Boarding','A side branch off the route (a Station: the lift lobby, the security office and the armoury)','the dead ends off the lobby, a deck up or down from the breach',()=>ptEx('station3',H=>{at(H,'lobby',R=>{H.x=(R.x0+R.x1)/2;H.z=(R.z0+R.z1)/2;H.y=R.y||0;const Sd=H.Pl.rooms.secoff;if(Sd)ptFace(H,(Sd.x0+Sd.x1)/2,(Sd.z0+Sd.z1)/2)})})]);
+  PT_J.push(['armoury','Boarding','A dead-end armoury (a carrier, off the crew mess)','its arms locker: F for spare cells and a shield pack, once',()=>ptEx('carrier',H=>{const q=(H.Pl.lay.deads||[]).find(d=>d.k==='armoury');if(!q)return;const R=H.Pl.rooms[q.room],Pa=H.Pl.rooms[R.par];for(const D of H.Pl.doors)if(D.gate&&(D.B.id===q.room||D.A.id===q.room))H.gates[D.gate].open=true;H.x=q.x+(q.p[0]>q.x?-1.5:1.5);H.z=q.z;H.y=R.y||0;H.room=R.id;ptFace(H,q.p[0],q.p[1])})])}
+
+//@src 16zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzw_lockdown.js
+// ============================================================ the alarm locks every door (the user, 7 Dec 2026)
+// "Active alarms shut and lock all doors. So they have to be hacked or cut through unless you shut down the alarm."
+// - Every doorway aboard is a door now (an open doorway of the layout is a door standing open: kind 'open'), so the alarm can shut
+//   it: compartment doors, extra doors, stair and lift landings. The lift stops (a car on the move finishes at the nearer landing,
+//   so nobody is shut in the shaft; then it will not move till the alarm is off).
+// - While the alarm is on, each locked door is hacked (the puzzle, at the door: F) or cut with the torch (T, the slow frame cut), or
+//   blown with a charge. Nothing else opens it: not the officer's key, not a key ring, not a compartment cleared.
+// - The guards are locked in too: their paths, the reinforcement waves and the alarm runners all go by the shut doors.
+// - A door your company stands in (you, your soldiers, a co-op pilot), or a body lies in, is held open and jammed (H.gates[id].jam,
+//   which the art reads) while they are in it; once it is clear it shuts and locks like the rest.
+// - Shutting the alarm off (the panel that raised it, or the security console) unlocks every door at once: each goes back to how it
+//   was before the alarm (a doorway that stood open opens again, a checkpoint not yet passed is its own lock again, a bulkhead of a
+//   compartment already cleared opens). A door hacked, cut or blown during the alarm stays open.
+// - It can never strand you: every locked door has its hack at the door and the torch always cuts it (no door is torch-proof).
+// Your own bay's hull (the breach) is never locked. Wreck walks have no alarm and keep their open doorways. UNTUNED: BLD.
+// on: false for the older tests that count a layout's doors exactly
+const BLD={on:true,jam:.95};
+// ---- every doorway a door: the layout's open doorways get a gate of kind 'open' (standing open; no station until the alarm)
+{const o=bdLayout;bdLayout=function(M){const L=o.apply(this,arguments);try{if(BLD.on&&L&&L.doors&&!(M&&M.wreck)&&!L.bld){L.bld=1;let n=0;for(const d of L.doors)if(!d.gate){d.gate='o'+(n++);d.kind='open';d.ld=1}}}catch(e){lrErr(e)}return L}}
+// bdShipPlan stations every gate: an 'open' door has none of its own (it is put in while the alarm holds it shut)
+{const o=bdShipPlan;bdShipPlan=function(H){const L=H&&H.mis&&(H.mis.lay||(H.mis.lay=bdLayout(H.mis))),keep=[];if(L)for(const d of L.doors)if(d.ld&&d.gate){keep.push([d,d.gate]);d.gate=null}
+    let P;try{P=o.apply(this,arguments)}finally{for(const[d,g]of keep)d.gate=g}
+    // the plan's doors take their gates back (the zone that stops you walking through, the slab when shut)
+    for(const[d,g]of keep){const D=P.doors.find(x=>x.L===d);if(!D)continue;D.gate=g;P.gk[g]='open';for(const Z of P.zones)if(Z.room===D.A.id&&!Z.gate&&!Z.ramp&&Math.abs(Z.y-D.y)<.01&&bdLdZoneIs(Z,D))Z.gate=g}
+    return P}}
+// the zone P.door made for a doorway (it spans the wall between the two rooms)
+function bdLdZoneIs(Z,D){const ns=D.ax==='n'||D.ax==='s';return ns?Math.abs((Z[0]+Z[1])/2-D.c)<.05&&Z[2]<D.z&&Z[3]>D.z&&Z[3]-Z[2]<2.5:Math.abs((Z[2]+Z[3])/2-D.c)<.05&&Z[0]<D.x&&Z[1]>D.x&&Z[1]-Z[0]<2.5}
+// the 'open' doors stand open from the start (before the garrison takes its posts and anyone plans a path)
+{const o=bdGarrison;bdGarrison=function(H){try{if(H.gates)for(const k in H.gates)if(bdGK(H,k)==='open')H.gates[k].open=true;H.Pl._nav=null}catch(e){lrErr(e)}return o.apply(this,arguments)}}
+// ---- the lockdown
+function bdLdOf(H){return H.ld||(H.ld={on:false,was:{},st:[]})}
+function bdLdJam(H,D){const ns=D.ax==='n'||D.ax==='s',B=H.bd,J=BLD.jam,inD=(x,z,y)=>Math.abs((y||0)-D.y)<1.5&&(ns?Math.abs(x-D.c)<D.w/2+.3&&Math.abs(z-D.z)<J:Math.abs(z-D.c)<D.w/2+.3&&Math.abs(x-D.x)<J);
+  if(inD(H.x,H.z,H.y))return true;for(const a of B.allies)if(!a.dead&&inD(a.x,a.z,a.y))return true;for(const M of bdMates(B))if(!M.down&&inD(M.x,M.z,M.y))return true;return false}
+function bdLdStart(H){const B=H.bd,L=bdLdOf(H),Pl=H.Pl;if(L.on||!BLD.on)return;L.on=true;L.was={};let shut=0,jam=0;
+  for(const D of Pl.doors){const id=D.gate;if(!id||id==='hull'||!H.gates[id])continue;const g=H.gates[id];L.was[id]={open:!!g.open,sealed:!!g.sealed};
+    if(g.open){if(bdLdHold(H,D)){g.jam=true;jam++;continue}g.open=false;shut++}g.sealed=true;g.ld=true;
+    // its lock, at the door, for as long as the alarm holds it
+    bdLdStn(H,D)}
+  // the lift stops: a car on the move finishes at the nearer landing
+  for(const k in Pl.lifts||{}){const f=Pl.lifts[k];if(Math.abs(f.y-f.to)>.01)f.to=Math.abs(f.y-f.y0)<Math.abs(f.y-f.y1)?f.y0:f.y1}
+  Pl._nav=null;bdSay(B,`ALARM: every door locked${jam?` (${jam} jammed open by your people)`:''}: hack them, cut them, or shut the alarm off at its panel`);try{if(typeof IW_ART==='object'&&IW_ART&&IW_ART.deckFx)IW_ART.deckFx(H,'lockdown',{shut,jam})}catch(e){lrErr(e)}}
+// its lock, at the door, for as long as the alarm holds it (a checkpoint has its own station already)
+function bdLdStn(H,D){const L=bdLdOf(H),id=D.gate;if(H.st.some(s=>s.gate===id))return;const ns=D.ax==='n'||D.ax==='s',A=D.A,sa=ns?Math.sign((A.z0+A.z1)/2-D.z)||1:Math.sign((A.x0+A.x1)/2-D.x)||1,x=ns?D.c+D.w/2+.5:D.x+sa*1.1,z=ns?D.z+sa*1.1:D.c+D.w/2+.5;
+  const s={id,x,z,y:D.y,a:[ns?D.c+D.w/2+.5:D.x,ns?D.z:D.c+D.w/2+.5],name:'Door (alarm lockdown)',sub:'F: hack it · T: cut it',perm:'all',room:A.id,gate:id,ld:1,ly:2.3};H.st.push(s);L.st.push(s)}
+function bdLdEnd(H){const B=H.bd,L=bdLdOf(H),Pl=H.Pl;if(!L.on)return;L.on=false;let n=0;
+  for(const id in L.was){const g=H.gates[id];if(!g)continue;const w=L.was[id];g.ld=false;g.sealed=false;if(g.jam){g.jam=false;continue}if(g.ldOpen){g.ldOpen=false;continue}
+    if(w.open){g.open=true;n++;continue}g.open=false;g.sealed=w.sealed&&false;
+    // a bulkhead of a compartment cleared meanwhile opens, as it would have
+    const D=Pl.doors.find(d=>d.gate===id);if(bdGK(H,id)==='bulk'&&D&&D.A&&B.clear[D.A.id]){g.open=true;n++}}
+  for(const s of L.st){const i=H.st.indexOf(s);if(i>=0)H.st.splice(i,1)}L.st=[];L.was={};Pl._nav=null;bdSnd('door');bdSay(B,'Alarm off: every door unlocked');try{if(typeof IW_ART==='object'&&IW_ART&&IW_ART.deckFx)IW_ART.deckFx(H,'unlock',{n})}catch(e){lrErr(e)}}
+// a door held open: while your people (or a body) stand in it during the lockdown it stays open and jammed (g.jam, for the art);
+// once it is clear it shuts and locks like the rest (a door hacked, cut or blown open stays open)
+function bdLdHold(H,D){const B=H.bd,ns=D.ax==='n'||D.ax==='s',J=BLD.jam,inD=u=>Math.abs((u.y||0)-D.y)<1.5&&(ns?Math.abs(u.x-D.c)<D.w/2+.3&&Math.abs(u.z-D.z)<J:Math.abs(u.z-D.c)<D.w/2+.3&&Math.abs(u.x-D.x)<J);
+  if(bdLdJam(H,D))return true;for(const f of B.foes)if(f.dead&&inD(f))return true;for(const a of B.allies)if(a.dead&&inD(a))return true;return false}
+function bdLdTick(H){const L=bdLdOf(H);if(!L.on)return;for(const D of H.Pl.doors){const id=D.gate,g=id&&H.gates[id];if(!g||!L.was[id]||g.ldOpen)continue;
+    if(g.open||g.jam){const hold=bdLdHold(H,D);if(hold&&!g.jam){g.jam=true}else if(!hold&&g.jam){g.jam=false;g.open=false;g.sealed=true;g.ld=true;H.Pl._nav=null;bdSnd('door');bdLdStn(H,D)}}}}
+// the alarm's edge, every frame (whatever raised it: a runner, a failed hack, a blown door; whatever silenced it)
+{const d=BD_SHIP.def,o=d.bdTick;d.bdTick=function(H,dt){const r=o.apply(this,arguments);try{const B=H.bd;if(B&&!H.mirror&&H.gates&&H.mis&&!H.mis.wreck){const L=bdLdOf(H);if(B.alarm&&!L.on)bdLdStart(H);else if(!B.alarm&&L.on)bdLdEnd(H);else if(L.on)bdLdTick(H)}}catch(e){lrErr(e)}return r}}
+// while locked down only a hack, the torch or a charge opens a door (not a key, a key ring or a cleared compartment)
+const BLD_WHY=['Lock open','Cut through: the panel drops','The door is blown','Door hacked open'];
+{const o=bdGateOpen;bdGateOpen=function(H,id,why){const g=H&&H.gates&&typeof id==='string'&&H.gates[id];if(g&&g.ld&&H.ld&&H.ld.on){if(!BLD_WHY.includes(why))return;g.ldOpen=true;g.ld=false}return o.apply(this,arguments)}}
+{const d=BD_SHIP.def,o=d.use;d.use=function(H,s){if(s&&s.gate&&!H.mirror&&H.gates){const g=H.gates[s.gate];if(g&&g.ld&&!g.open&&H.ld&&H.ld.on){const k=bdGK(H,s.gate),M=H.mis||{};if(!H.hack||H.hack.what!==s.gate){bdSay(H.bd,'Locked down by the alarm: hacking it (or T cuts it)');bdHackStart(H,s.gate,Math.min(2,((M.tier)|0)+(k==='key'?1:0)))}else lrPanel('hack');return true}}return o.apply(this,arguments)}}
+// the lift will not move while the alarm holds the ship
+{const o=bdLiftGo;bdLiftGo=function(H,id,to){if(H&&H.ld&&H.ld.on){bdSnd('doorNo');bdSay(H.bd,'The lift is locked down by the alarm: take the stairs');return true}return o.apply(this,arguments)}}
+// the line at the top while locked down
+{const o=bdObjective;bdObjective=function(H){const s=o.apply(this,arguments);try{if(H&&H.ld&&H.ld.on&&H.bd&&H.bd.alarm)return'ALARM lockdown: hack or cut the doors, or shut the alarm off at its panel · '+s}catch(e){}return s}}
+// ---- the playtest menu: an alarm raised on a carrier, at a door it has locked (an open doorway, shut)
+if(typeof PT_J!=='undefined')PT_J.push(['lockdown','Boarding','An alarm lockdown (a carrier): every door shut and locked','hack the door (F) or cut it (T); or shut the alarm off at the panel that raised it',()=>ptEx('carrier',H=>{const Pl=H.Pl,D=Pl.doors.find(d=>d.gate&&bdGK(H,d.gate)==='open'&&d.A.id==='mess')||Pl.doors.find(d=>d.gate&&bdGK(H,d.gate)==='open');if(!D)return;for(const k in H.gates)if(k!=='hull')H.gates[k].open=bdGK(H,k)==='open'||k===(Pl.doors.find(d=>d.B.id===D.A.id&&d.gate)||{}).gate;
+    const ns=D.ax==='n'||D.ax==='s',A=D.A,sa=ns?Math.sign((A.z0+A.z1)/2-D.z)||1:Math.sign((A.x0+A.x1)/2-D.x)||1;H.x=ns?D.c+D.w/2+.5:D.x+sa*2.6;H.z=ns?D.z+sa*2.6:D.c+D.w/2+.5;H.y=D.y;H.room=A.id;for(const a of H.bd.allies){a.x=H.x+(Math.random()-.5);a.z=H.z+sa*1.5}ptFace(H,D.x,D.z);bdAlarm(H);try{const Al=alrOf(H);Al.by=Al.rooms[A.id]?A.id:null}catch(e){}bdLdStart(H)})]);
+// ---- the pilot storyline (CLAUDE.md; as l_wkstory.js does it): three steps in Act V, where the big boardings come (a carrier's, a
+// Station's). Counted from story events, on a real boarding or the station's exercise alike. No hull or cash is needed beyond
+// what boarding already asks (an exercise is free at any station), so Act V's "Getting ready" list is unchanged.
+(function(){const A=ACTS.find(a=>a.n===5);if(!A)return;const add=st=>{if(!A.steps.some(s=>s[0]===st[0]))A.steps.push(st)};
+  add(['v_decks','In a boarding, take the stairs or a lift to another deck',500,P=>stCt(P,'bddeck')>=1]);
+  add(['v_safe','In a boarding, crack the safe in a strongroom',600,P=>stCt(P,'bdsafe')>=1]);
+  add(['v_lock','Get through an alarm lockdown: hack or cut a locked door, or shut the alarm off',700,P=>stCt(P,'bdlock')>=1])})();
+{const o=bdDeckTick;bdDeckTick=function(H,dt,mirror){const r=o.apply(this,arguments);try{const U=H.deckS;if(U&&!mirror&&H.Pl&&H.Pl.decks&&H.Pl.decks.length>1){if(U.d0==null)U.d0=bdDeckOf(H,0);if(!U.ev&&bdDeckOf(H,H.y)!==U.d0){U.ev=1;stEv(S.player,'bddeck')}}}catch(e){}return r}}
+{const o=bdDeckSafe;bdDeckSafe=function(H,room){const r=o.apply(this,arguments);try{stEv(S.player,'bdsafe')}catch(e){}return r}}
+{const o=bdLdEnd;bdLdEnd=function(H){const on=H&&H.ld&&H.ld.on;const r=o.apply(this,arguments);try{if(on&&H.mis&&!H.mis.coop)stEv(S.player,'bdlock')}catch(e){}return r}}
+{const o=bdGateOpen;bdGateOpen=function(H,id,why){const g=H&&H.gates&&H.gates[id],was=!!(g&&g.ld&&!g.open&&H.ld&&H.ld.on);const r=o.apply(this,arguments);try{if(was&&g.open)stEv(S.player,'bdlock')}catch(e){}return r}}
+// the playtest menu: a strongroom's safe (a level 3 Station); and the storyline list shows the three steps by their jumps
+if(typeof PT_J!=='undefined'){PT_J.push(['strongroom','Boarding','A strongroom\'s safe (a level 3 Station, off the office)','F cracks it (the hack): empty on an exercise; on a real boarding, the owner\'s pay chest',()=>ptEx('station3',H=>{const q=(H.Pl.lay.deads||[]).find(d=>d.k==='strong');if(!q)return;const R=H.Pl.rooms[q.room];for(const D of H.Pl.doors)if(D.gate&&(D.B.id===q.room||D.A.id===q.room))H.gates[D.gate].open=true;H.x=q.x;H.z=q.z;H.y=R.y||0;H.room=R.id;ptFace(H,q.p[0],q.p[1])})]);
+  if(typeof PT_STORY!=='undefined')PT_STORY.push(['v_decks','stairs'],['v_safe','strongroom'],['v_lock','lockdown'])}
+
+//@src 16zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzv_deckart.js
+// ============================================================ decks, dressed (graphics, 7 Dec 2026): stairwells, lifts, the dead ends' locker and safe
+// For 16…u_decks.js's layouts. Looks only; nothing here is solid or changes a plan (the arms locker and the safe stand on the
+// props the layout already put there).
+//   STAIRS  every flight in P.stairs of a boarding layout gets stringers, handrails on posts (their infill by the owner's
+//           style: Halcyon pale glass, Varkesh plate and hazard, Ostrova brass spindles, others a mid rail), a lit line under
+//           the rail, nosings, a landing slab at the head, and a deck sign at each end (the deck's number as bars, and which
+//           way the flight goes).
+//   LIFTS   IW_ART.liftDraw(H,rel,lift,t): the car (deck plate, caged sides, a roof frame with its lamp, kick plates), the
+//           shaft (guide rails, ties at each deck, the cable, a counterweight that runs the other way), and a lamp over each
+//           landing: green where the car is, amber and blinking while it moves, red where it is not.
+//   EVENTS  IW_ART.deckFx(H,ev,info): 'lift'/'liftStop' (sparks off the guides as it starts, a blink as it stops), 'arms' (the
+//           locker's doors stand open, its lamp out), 'safe' (the door swings open; gold light if it paid, info.got).
+// DKA: sizes in one place.
+const DKA={railH:.98,post:1.25,carH:2.5,land:.75};
+const _dqA={x:0,y:0,z:0,w:1},_dqB={x:0,y:0,z:0,w:1},_dqC={x:0,y:0,z:0,w:1},_dqK=new Float32Array(3);
+function dkStyle(S0){const k=S0.key;return k==='halcyon'?'h':k==='varkesh'?'v':k==='ostrova'?'o':'f'}
+function dkStairs(P,g,glow){const S0=P.S,B0=GB.prototype.box0||GB.prototype.box,st=dkStyle(S0),MT=S0.metal,D=[.07,.075,.09],HZ=[.95,.72,.1],lit=IW_ART.lit(S0),RL=st==='o'?[.62,.48,.22]:st==='h'?[.86,.89,.91]:scaleC(MT,.75),
+    bx=(x,y,z,w,h,d,c,em,q)=>{B0.call(g.set(x,y,z,q),w,h,d,c,em)},decks=P.decks||[0],dn=y=>{let b=0;decks.forEach((v,i)=>{if(Math.abs(v-y)<Math.abs(decks[b]-y))b=i});return b+1};
+  for(const St of P.stairs||[]){const dz=St.zt-St.zf,dy=St.y1-St.y0,L=Math.hypot(dz,dy),a=Math.atan2(-dy,dz),q=qAxis(1,0,0,a,q0()),zm=(St.zf+St.zt)/2,ym=(St.y0+St.y1)/2,dir=Math.sign(dz)||1,w=St.x1-St.x0,xm=(St.x0+St.x1)/2,H=DKA.railH;
+    for(const s of[-1,1]){const x=(s>0?St.x1:St.x0)-s*.14;
+      bx(x,ym-.12,zm,.08,.34,L,scaleC(MT,.6),0,q);bx(x,ym+H,zm,.07,.07,L,RL,0,q);bx(x-s*.02,ym+H-.07,zm,.03,.025,L,lit,.8,q);
+      const n=Math.max(2,Math.round(L/DKA.post));for(let i=0;i<=n;i++){const u=i/n,z=St.zf+dz*u,y=St.y0+dy*u;bx(x,y+H/2,z,.06,H,.06,RL);if(st==='o')g.set(x,y+H+.1,z).cyl(.04,0,.16,4,[.7,.5,1],.6)}
+      if(st==='h')bx(x,ym+H*.5,zm,.02,H*.62,L,[.6,.85,.9],.12,q);else if(st==='v'){bx(x,ym+H*.45,zm,.03,H*.6,L,scaleC(MT,.55),0,q);bx(x-s*.02,ym+H*.72,zm,.012,.07,L-.3,HZ,.3,q)}
+      else if(st==='o'){const m=Math.round(L/.28);for(let i=1;i<m;i++){const u=i/m;bx(x,St.y0+dy*u+H*.5,St.zf+dz*u,.025,H*.9,.025,RL)}}else bx(x,ym+H*.5,zm,.04,.04,L,RL,0,q);
+      // deck signs on the wall at each end: the deck's number in bars over a chevron the way the flight goes
+      for(const[ze,ye,sg,up]of[[St.zf,St.y0,-dir,dy>0],[St.zt,St.y1,dir,dy<0]]){const wx=(s>0?St.x1:St.x0)-s*.03,zz=ze-sg*.7,n2=dn(ye);bx(wx,ye+1.95,zz,.03,.62,.62,D);bx(wx-s*.02,ye+1.95,zz,.012,.54,.54,[.06,.1,.14],.3);
+        for(let k=0;k<n2;k++)bx(wx-s*.03,ye+2.1,zz-(n2-1)*.06+k*.12,.012,.2,.06,lit,.95);for(const o of[-1,1])bx(wx-s*.03,ye+1.78,zz+o*.07,.012,.04,.2,HZ,.7,qAxis(1,0,0,o*(up?.6:-.6),q0()))}}
+    // nosings on the treads, the head's landing slab, a lit strip across each end
+    const nt=Math.max(4,Math.round(Math.abs(dy)/.25));for(let i=0;i<nt;i+=2){const u=(i+.5)/nt;bx(xm,St.y0+dy*u-.085,St.zf+dz*u-dir*Math.abs(dz)/nt/2,w-.3,.012,.05,i%4?[.9,.9,.85]:HZ,.35)}
+    {const top=dy>0?[St.zt,St.y1,dir]:[St.zf,St.y0,-dir],lo=dy>0?[St.zf,St.y0,-dir]:[St.zt,St.y1,dir];/* (the flight fills its well from wall to wall: the doorways are its landings, so nothing is laid past its ends) */bx(xm,top[1]-.12,top[0]-top[2]*.12,w-.3,.014,.1,HZ,.45);bx(xm,lo[1]+.012,lo[0]-lo[2]*.25,w-.3,.014,.1,lit,.6);
+      glow.push([xm,ym+2,zm,S0.lightC||[1,.95,.85],.35,6])}}
+  g.T=null}
+// the arms locker and the safe, on the layout's own props
+function dkDeadProps(P){const L=P.lay;for(const q of(L&&L.deads)||[]){const p=(P.props||[]).find(p=>Math.abs(p.x-q.p[0])<.05&&Math.abs(p.z-q.p[1])<.05&&(p.k==='cabinet'||p.k==='lockers'));if(p)p.a=Object.assign({},p.a,{dk:q.k,room:q.room})}}
+{const o=IW_ART.draw.cabinet;IW_ART.draw.cabinet=function(X){const a=X.a;if(!a||a.dk!=='strong')return o.apply(this,arguments);const B0=GB.prototype.box0,f=X.f,S0=X.S0,ST=[.2,.21,.24],D=[.07,.075,.09],BR=[.75,.62,.3];
+  // a safe: a heavy case on feet, the door's frame and hinges (the door itself is drawn each frame: shut, or swung open)
+  B0.call(f(0,.84,-.02),1.16,1.56,.52,ST);B0.call(f(0,.04,0),1.2,.08,.56,D);B0.call(f(0,1.64,0),1.2,.06,.58,D);for(const s of[-1,1])B0.call(f(s*.55,.84,.25),.07,1.5,.04,D);B0.call(f(0,1.56,.25),1.1,.07,.04,D);B0.call(f(0,.12,.25),1.1,.07,.04,D);
+  for(const y of[.5,1.2])B0.call(f(-.56,y,.27),.06,.16,.06,BR);B0.call(f(0,.84,.2),1,1.34,.02,[.03,.03,.035]);for(let k=0;k<3;k++)B0.call(f(0,.4+k*.42,.16),.94,.03,.3,scaleC(ST,.7));X.g.T=null}}
+{const o=iwBuild;iwBuild=function(P){try{if(typeof IW_ART==='object'&&IW_ART.on&&P.lay&&!P._dkX&&((P.stairs&&P.stairs.length)||P.lay.deads)){P._dkX=1;dkDeadProps(P);const e0=P.extra;P.extra=function(g,gl,glow,fires,K){if(e0)e0.apply(this,arguments);try{dkStairs(P,g,glow)}catch(e){lrErr(e)}}}}catch(e){}return o.apply(this,arguments)}}
+// ---- the lift
+function dkCar(f,S0){const w=f.x1-f.x0-.1,d=f.z1-f.z0-.1,key='dkcar_'+(S0.key||'x')+Math.round(w*10)+'_'+Math.round(d*10);if(MESH[key])return MESH[key];const g=new GB(),B0=GB.prototype.box0||GB.prototype.box,st=dkStyle(S0),MT=S0.metal,D=[.07,.075,.09],HZ=[.95,.72,.1],
+    FR=st==='o'?[.62,.48,.22]:st==='h'?[.84,.87,.9]:scaleC(MT,.7),bx=(x,y,z,ww,h,dd,c,em,q)=>{B0.call(g.set(x,y,z,q),ww,h,dd,c,em)},Hc=DKA.carH;
+  bx(0,-.08,0,w,.16,d,scaleC(MT,.6));bx(0,.004,0,w-.5,.012,d-.3,scaleC(S0.floor,.9));for(const s of[-1,1]){bx(0,.006,s*(d/2-.12),w-.2,.014,.14,HZ,.4);bx(0,-.2,s*(d/2-.3),w-.4,.1,.12,D)}
+  for(const sx of[-1,1]){const x=sx*(w/2-.06);for(const sz of[-1,1])bx(x,Hc/2,sz*(d/2-.06),.1,Hc,.1,FR);bx(x,.14,0,.05,.28,d-.2,D);for(let k=0;k<5;k++)bx(x-sx*.03,.14,-d/2+.3+k*(d-.6)/4,.012,.2,.16,k%2?D:HZ,k%2?0:.3);
+    bx(x,1.05,0,.06,.07,d-.2,FR);bx(x,Hc-.04,0,.08,.08,d-.2,FR);
+    if(st==='h')bx(x,1.1,0,.02,1.9,d-.3,[.6,.85,.9],.1);else if(st==='v'){bx(x,.62,0,.03,.8,d-.3,scaleC(MT,.5));for(let k=0;k<4;k++)bx(x,1.75,-d/2+.5+k*(d-1)/3,.04,1.3,.04,FR)}
+    else{const n=Math.max(4,Math.round(d/.45));for(let k=1;k<n;k++)bx(x,1.25,-d/2+k*d/n,.03,Hc-.2,.03,FR);if(st==='o')for(const sz of[-1,1])g.set(x,Hc+.12,sz*(d/2-.06)).cyl(.05,0,.24,4,[.7,.5,1],.6)}}
+  for(const sz of[-1,1])bx(0,Hc-.04,sz*(d/2-.06),w-.1,.08,.08,FR);for(const o of[-1,1])bx(o*w*.22,Hc-.04,0,.06,.06,d-.2,FR);bx(0,Hc+.06,0,.5,.16,.5,D);bx(0,Hc+.3,0,.1,.3,.1,D);
+  // the control post inside, by the starboard cage
+  bx(w/2-.34,.6,0,.1,1.2,.1,D);bx(w/2-.36,1.22,0,.2,.24,.3,D,0,qAxis(0,0,1,.4,q0()));g.T=null;return MESH[key]=g.upload()}
+IW_ART.liftDraw=(H,rel,f,t)=>{const S0=H.Pl.S,cube=htUnit('cube'),w=f.x1-f.x0,d=f.z1-f.z0,mov=Math.abs(f.y-f.to)>.02,lo=Math.min(f.y0,f.y1),hi=Math.max(f.y0,f.y1),top=hi+DKA.carH+1,MT=scaleC(S0.metal,.55),D=[.07,.075,.09],lit=IW_ART.lit(S0),X=H._dkFx||(H._dkFx={lift:{},stop:{},arms:{},safe:{}});
+  G.disable(G.BLEND);G.depthMask(true);
+  // the shaft: guides, ties at each deck and the head, the cable, the counterweight
+  for(const sx of[-1,1])for(const sz of[-1,1]){rel(f.cx+sx*(w/2-.05),(lo-.3+top)/2,f.cz+sz*(d/2-.05),H.q,.08,top-lo+.3,.08);drawMesh(cube,MM,MT)}
+  for(const y of[lo-.25,hi-.25,top]){for(const sx of[-1,1]){rel(f.cx+sx*(w/2-.05),y,f.cz,H.q,.1,.14,d-.1);drawMesh(cube,MM,MT)}}rel(f.cx,top,f.cz,H.q,w-.1,.14,.3);drawMesh(cube,MM,MT);rel(f.cx,top-.16,f.cz,H.q,.5,.3,.5);drawMesh(cube,MM,D);
+  {const cy=f.y+DKA.carH+.4;rel(f.cx,(cy+top)/2,f.cz,H.q,.04,Math.max(.1,top-cy),.04);drawMesh(cube,MM,D);const wy=lo+hi-f.y+1.2;rel(f.cx+(w/2-.14),wy,f.cz+d*.3,H.q,.14,1.3,.5);drawMesh(cube,MM,[.2,.2,.22]);rel(f.cx+(w/2-.14),(wy+.65+top)/2,f.cz+d*.3,H.q,.03,Math.max(.1,top-wy-.65),.03);drawMesh(cube,MM,D)}
+  // the car
+  rel(f.cx,f.y,f.cz,H.q,1);drawMesh(dkCar(f,S0),MM);
+  {const bl=mov?((t*5%1)<.5?1:.2):1,c=mov?[1,.7,.2]:[.3,1,.5];_dqK[0]=c[0]*bl;_dqK[1]=c[1]*bl;_dqK[2]=c[2]*bl;rel(f.cx,f.y+DKA.carH-.12,f.cz,H.q,.36,.05,.36);drawMesh(cube,MM,_dqK,_dqK);rel(f.cx+w/2-.42,f.y+1.27,f.cz,H.q,.04,.1,.18);drawMesh(cube,MM,_dqK,_dqK)
+    for(const sx of[-1,1]){rel(f.cx+sx*(w/2-.1),f.y+DKA.carH-.14,f.cz,H.q,.03,.03,d-.4);drawMesh(cube,MM,lit,lit)}}
+  // a lamp over each landing, both ends of the shaft
+  for(const y of[f.y0,f.y1]){const lk=IW_ART.lockdownOn&&IW_ART.lockdownOn(H),here=Math.abs(f.y-y)<.06&&!mov,c=lk?[1,.16,.1]:here?[.3,1,.5]:mov?[1,.7,.2]:[1,.25,.2],bl=lk?.55+.45*Math.sin(t*6):mov?((t*5%1)<.5?1:.25):1;_dqK[0]=c[0]*bl;_dqK[1]=c[1]*bl;_dqK[2]=c[2]*bl;for(const sz of[-1,1]){rel(f.cx,y+2.72,f.cz+sz*(d/2+.02),H.q,.9,.14,.1);drawMesh(cube,MM,D);rel(f.cx,y+2.72,f.cz+sz*(d/2+.08),H.q,.6,.07,.03);drawMesh(cube,MM,_dqK,_dqK)}}
+  // it starts: sparks off the guides; it stops: a blink of white under the roof
+  const a=t-(X.lift[f.id]||-9),b=t-(X.stop[f.id]||-9);if(a>=0&&a<.9&&typeof iwFxSparks==='function')for(const sx of[-1,1])iwFxSparks(H,rel,f.cx+sx*(w/2-.1),f.y+.1,f.cz+sx*(d/2-.2),a,4);
+  if(b>=0&&b<.35){G.enable(G.BLEND);G.blendFunc(G.ONE,G.ONE);G.depthMask(false);rel(f.cx,f.y+DKA.carH-.2,f.cz,H.q,w-.4,.04,d-.4);drawMesh(cube,MM,ONE3,ZERO3,(1-b/.35)*.5);G.disable(G.BLEND);G.depthMask(true)}};
+IW_ART.deckFx=(H,ev,info)=>{if(!H)return;const X=H._dkFx||(H._dkFx={lift:{},stop:{},arms:{},safe:{}}),t=W.t;info=info||{};if(ev==='lift')X.lift[info.id]=t;else if(ev==='liftStop')X.stop[info.id]=t;else if(ev==='arms')X.arms[info.room]=t;else if(ev==='safe')X.safe[info.room]={t,got:info.got||0}};
+// each frame: the locker's lamp and doors, the safe's door
+function dkPost(H,rel,t){const P=H.Pl,L=P&&P.lay;if(!L||!L.deads)return;const cube=htUnit('cube'),X=H._dkFx||(H._dkFx={lift:{},stop:{},arms:{},safe:{}});let used={};try{used=bdDeckOf0(H).used||{}}catch(e){}
+  for(const q of L.deads){const y=(P.rooms[q.room]&&P.rooms[q.room].y)||0,yaw=q.p[2]||0,sn=Math.sin(yaw),cs=Math.cos(yaw),at=(a,v,n)=>[q.p[0]+a*cs+n*sn,y+v,q.p[1]-a*sn+n*cs];qAxis(0,1,0,yaw,_dqA);qMul(H.q,_dqA,_dqB);G.disable(G.BLEND);G.depthMask(true);
+    if(q.k==='armoury'){const ev=X.arms[q.room],open=ev!=null||used[q.room],k=ev!=null?clamp((t-ev)/.4,0,1):open?1:0;
+      // a marked band and a lamp over the locker; its two middle doors swing out when it is used, cells and a pack on the shelf until then
+      const p=at(0,2.2,.32);rel(p[0],p[1],p[2],_dqB,1.6,.1,.03);drawMesh(cube,MM,[.07,.075,.09]);const c=open?[.2,.07,.06]:[.3,1,.5],bl=open?1:.6+.4*Math.sin(t*3);_dqK[0]=c[0]*bl;_dqK[1]=c[1]*bl;_dqK[2]=c[2]*bl;const p2=at(0,2.2,.34);rel(p2[0],p2[1],p2[2],_dqB,1.2,.05,.02);drawMesh(cube,MM,_dqK,open?ZERO3:_dqK);
+      if(k>0){const pi=at(0,1.05,.3);rel(pi[0],pi[1],pi[2],_dqB,.9,1.8,.02);drawMesh(cube,MM,[.03,.03,.035])}
+      if(k>0)for(const s of[-1,1]){qMul(_dqA,qAxis(0,1,0,-s*k*1.9,_dqC),_dqC);qMul(H.q,_dqC,_dqC);const hx=s*.48,r=.23,pp=at(hx-s*r*Math.cos(k*1.9),1.05,.33+r*Math.sin(k*1.9));rel(pp[0],pp[1],pp[2],_dqC,.46,1.8,.03);drawMesh(cube,MM,scaleC(H.Pl.S.metal,.8));const ph=at(hx-s*r*1.7*Math.cos(k*1.9),1.05,.36+r*1.7*Math.sin(k*1.9));rel(ph[0],ph[1],ph[2],_dqC,.04,.2,.04);drawMesh(cube,MM,[.95,.72,.1])}
+      if(k>0&&!used[q.room+'_x']){const e=ev!=null&&t-ev>.5;for(let i=0;i<4;i++){const pc=at(-.3+i*.2,1.25,.22);rel(pc[0],pc[1],pc[2],_dqB,.1,.22,.1);_dqK[0]=.3;_dqK[1]=.8;_dqK[2]=1;drawMesh(cube,MM,e||!ev?[.1,.12,.14]:_dqK,e||!ev?ZERO3:_dqK)}}}
+    else if(q.k==='strong'){const ev=X.safe[q.room],open=!!ev||used[q.room],k=ev?clamp((t-ev.t)/.9,0,1):open?1:0,e=k*k*(3-2*k)*1.7;
+      qMul(_dqA,qAxis(0,1,0,-e,_dqC),_dqC);qMul(H.q,_dqC,_dqC);const r=.5,pd=at(-.5+r*Math.cos(e),.84,.3+r*Math.sin(e));rel(pd[0],pd[1],pd[2],_dqC,1,1.36,.1);drawMesh(cube,MM,[.26,.27,.3]);
+      const pw=at(-.5+r*Math.cos(e)-.06*Math.sin(e),.84,.3+r*Math.sin(e)+.07*Math.cos(e));qMul(_dqC,qAxis(0,0,1,t*(open?0:.0)+e*2,_dqA),_dqA);rel(pw[0],pw[1],pw[2],_dqA,.34,.06,.04);drawMesh(cube,MM,[.75,.62,.3]);rel(pw[0],pw[1],pw[2],_dqA,.06,.34,.04);drawMesh(cube,MM,[.75,.62,.3]);qAxis(0,1,0,yaw,_dqA);
+      const pl=at(.38,1.36,.36);if(!open){const b=(t*1.2%1)<.5?1:.2;_dqK[0]=b;_dqK[1]=.2*b;_dqK[2]=.15*b;rel(pl[0],pl[1],pl[2],_dqB,.05);drawMesh(cube,MM,_dqK,_dqK)}
+      else if(ev&&ev.got>0){G.enable(G.BLEND);G.blendFunc(G.ONE,G.ONE);G.depthMask(false);const g2=Math.max(.25,1-(t-ev.t)/6),pg=at(0,.7,.12);_dqK[0]=1;_dqK[1]=.78;_dqK[2]=.3;rel(pg[0],pg[1],pg[2],_dqB,.8,.5,.2);drawMesh(cube,MM,_dqK,ZERO3,.5*g2);for(let i=0;i<4;i++){const pc=at(-.3+i*.2,.34,.1);rel(pc[0],pc[1],pc[2],_dqB,.16,.08,.22);drawMesh(cube,MM,_dqK,ZERO3,.9)}G.disable(G.BLEND);G.depthMask(true)}}}}
+{const d=BD_SHIP.def,o=d.post;d.post=function(H,rel,t){const r=o?o.apply(this,arguments):undefined;try{if(typeof IW_ART==='object'&&IW_ART.on)dkPost(H,rel,t)}catch(e){lrErr(e)}return r}}
 
 //@src 16zzzzzzzzzzzzzzzzzzzz_cockpit.js
 // ============================================================ the cockpit view, rebuilt (2 Dec 2026)

@@ -5,6 +5,8 @@
 # hacked panel is dead before an alarm; after one, hacking the panel that raised it (or any, for a ship-wide alarm) shuts it off
 # (siren, waves, sealed doors). An EMP kills a panel. A hacker drone hacks one from range. Your drone marks a runner. The game's
 # clock runs slowly in a headless browser, so the clocks are brought forward and the game's own ticks run them.
+# The lockdown (the user, 7 Dec 2026): an alarm shuts and locks every door (hack or cut each; a key will not do); the guards are
+# locked in, the lift stops; a door your soldier stands in jams open; the alarm off unlocks every door at once, back as it was.
 import asyncio,json,os
 from playwright.async_api import async_playwright
 GAME='file://'+os.path.abspath(os.environ.get('DG_GAME',os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..','index.html')))
@@ -68,6 +70,29 @@ async def main():
     r=json.loads(await ev("""(()=>{const H=LR,B=H.bd,A=alrOf(H);lrPanel(null);H.hack=null;A.rooms.mess.t0=W.t-99;alrTick(H,.05);const f=A.rooms.mess.runner;if(!f)return JSON.stringify({none:1});f.rx=null;const D=B.drone;D.offT=0;D.hp=99;D.x=f.x+2;D.z=f.z+2;D.y=1.8;alrTick(H,.05);return JSON.stringify({seen:f.alrSeen})})()"""))
     chk('your drone marks a runner it can see (a cue on the HUD)',r.get('seen')==1,r)
     await shot('al_1_runner.png',300)
+    # ---- the lockdown (the user, 7 Dec 2026: "Active alarms shut and lock all doors. So they have to be hacked or cut through unless you shut down the alarm.")
+    m=await ev("ptJump('lockdown')");await pg.wait_for_timeout(800)
+    r=json.loads(await ev("""(()=>{const H=LR,B=H.bd,Pl=H.Pl,st={};for(const k in H.gates){if(k==='hull')continue;const g=H.gates[k];if(g.open&&!g.jam)st.open=(st.open||0)+1;if(!g.open&&!g.ld)st.free=(st.free||0)+1}
+      const every=Pl.doors.filter(d=>d.B.id!=='bay'&&d.A.id!=='bay').every(d=>!!d.gate),s=lrNear(),locks=Object.keys(H.gates).filter(k=>k!=='hull'&&!H.gates[k].open).every(k=>H.st.some(q=>q.gate===k));
+      return JSON.stringify({alarm:B.alarm,on:!!(H.ld&&H.ld.on),st,every,near:s&&s.gate,ldStn:!!(s&&s.ld),locks,hull:H.gates.hull.open,ob:bdObjective(H)})})()"""))
+    chk('an alarm: every door aboard (open doorways, extra doors, stair and lift landings) shuts and locks; every locked door has its lock at the door; your own bay stays open',m=='' and r['alarm'] and r['on'] and not r['st'] and r['every'] and r['near'] and r['locks'] and r['hull'] and 'lockdown' in r['ob'],{'msg':m,'r':r})
+    r=json.loads(await ev("""(()=>{const H=LR,B=H.bd,s=lrNear(),g=H.gates[s.gate];const D=H.Pl.doors.find(d=>d.gate===s.gate);bdGateOpen(H,s.gate,'The key opens the door');const key=g.open;
+      BD_SHIP.def.use(H,s);const hk=H.hack&&H.hack.what;for(const d of H.hack.code.slice())bdHackKey(H,d);return JSON.stringify({key,hk,open:g.open,id:s.gate})})()"""))
+    chk('a locked door: a key will not open it; its hack (the puzzle) does',not r['key'] and r['hk']==r['id'] and r['open'],r)
+    r=json.loads(await ev("""(()=>{const H=LR,B=H.bd,Pl=H.Pl,k=Object.keys(H.gates).find(k=>k!=='hull'&&!H.gates[k].open),D=Pl.doors.find(d=>d.gate===k),s=H.st.find(q=>q.gate===k);const f=B.foes.find(f=>!f.dead&&f.k==='guard'&&f.room!==bdRoomAt(H,H.x,H.z)&&H.Pl.rooms[f.room]&&!H.Pl.rooms[f.room].par);Pl._nav=null;
+      let p=null;if(f)p=bdPath(H,f.x,f.z,H.x,H.z);H.x=s.x;H.z=s.z;H.y=s.y;bdTorch(H);const c=B.cut;if(c){B.cut=null;bdGateOpen(H,k,'Cut through: the panel drops')}const Lf=Object.values(Pl.lifts||{})[0],fy=Lf&&Lf.y;if(Lf)bdLiftGo(H,Lf.id,Lf.y1);
+      return JSON.stringify({cutting:!!c,open:H.gates[k].open,cutKind:c&&(c.P===BRD.torch.frame),guard:!!f,path:!!p,lift:Lf?Lf.y===fy&&Lf.to===fy:true})})()"""))
+    chk('the torch cuts any locked door (the frame cut); the guards are locked in too (no way from another compartment to you); the lift will not move',r['cutting'] and r['open'] and r['guard'] and not r['path'] and r['lift'],r)
+    r=json.loads(await ev("""(()=>{const H=LR,B=H.bd,Pl=H.Pl,was={};for(const k in H.ld.was)was[k]=H.ld.was[k].open;const opened=Object.keys(H.gates).filter(k=>H.gates[k].ldOpen);
+      // shut it off at the panel that raised it
+      const A=alrOf(H),room=A.by||Object.keys(A.rooms)[0];alrHacked(H,room);for(let i=0;i<2;i++){W.t+=.02;BD_SHIP.def.bdTick(H,.02)}
+      const back=Object.keys(was).every(k=>H.gates[k].open===(was[k]||opened.includes(k)||(bdGK(H,k)==='bulk'&&B.clear[Pl.doors.find(d=>d.gate===k).A.id])));
+      return JSON.stringify({alarm:B.alarm,on:H.ld.on,back,opened,stn:H.st.filter(s=>s.ld).length,lockShut:Object.keys(was).some(k=>!was[k]&&!H.gates[k].open)})})()"""))
+    chk('the alarm off (its panel): every door unlocked at once, back as it was (open doorways open, checkpoints their own lock again); the doors hacked or cut stay open',not r['alarm'] and not r['on'] and r['back'] and len(r['opened'])>=2 and r['stn']==0 and r['lockShut'],r)
+    r=json.loads(await ev("""(()=>{if(LR)bdEnd(LR,'retreat');ptJump('stairs');const H=LR,B=H.bd,Pl=H.Pl,D=Pl.doors.find(d=>d.gate&&bdGK(H,d.gate)==='open'&&H.gates[d.gate].open&&d.A.id!=='bay');const a=B.allies.find(a=>!a.dead);a.x=D.x;a.z=D.z;a.y=D.y;
+      bdAlarm(H);for(let i=0;i<2;i++){W.t+=.02;BD_SHIP.def.bdTick(H,.02)}const g=H.gates[D.gate];return JSON.stringify({on:H.ld.on,open:g.open,jam:!!g.jam,msg:B.msg})})()"""))
+    r2=json.loads(await ev("(()=>{const H=LR,B=H.bd,a=B.allies.find(a=>!a.dead);a.x+=6;a.z+=6;for(let i=0;i<2;i++){W.t+=.02;BD_SHIP.def.bdTick(H,.02)}const k=Object.keys(H.gates).find(k=>H.ld.was[k]&&bdGK(H,k)==='open'&&!H.gates[k].open&&H.st.some(s=>s.gate===k&&s.ld));return JSON.stringify({shut:!!k,jams:Object.keys(H.gates).filter(k=>H.gates[k].jam).length})})()"))
+    chk('a door one of your soldiers stands in when the alarm goes is held open, jammed (it cannot shut on him); once he is clear it shuts and locks with its lock at the door',r['on'] and r['open'] and r['jam'] and r2['shut'] and r2['jams']==0,{'r':r,'after':r2})
     chk('no page errors',not errs,errs[:5])
     await b.close()
   print('PASS' if not fails else 'FAILED: '+', '.join(fails))

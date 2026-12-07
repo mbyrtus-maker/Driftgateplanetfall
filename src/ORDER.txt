@@ -239,6 +239,9 @@ js/16zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzq_breach.js
 js/16zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzr_alarm.js
 js/16zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzs_doors.js
 js/16zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzt_street.js
+js/16zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzu_decks.js
+js/16zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzw_lockdown.js
+js/16zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzv_deckart.js
 js/16zzzzzzzzzzzzzzzzzzzz_cockpit.js
 js/17_main.js
 end.html

@@ -12,17 +12,19 @@
 const BDX={on:true,p:{escort:0,destroyer:.35,carrier:.45,depot:.4,station:.5},third:.3,minHw:5,gap:4.5};
 {const o=bdLayout;bdLayout=function(M){const L=o.apply(this,arguments);try{if(L&&L.rooms&&!(M&&M.wreck)&&!L.bdx)bdxAdd(L,M)}catch(e){lrErr(e)}return L}}
 function bdxAdd(L,M){L.bdx=1;const p=BDX.on?BDX.p[L.kind]||0:0;if(!p)return;const rn=prRng(prHash('bdx|'+(M&&M.name||L.kind)+'|'+L.kind+'|'+((M&&M.lvl)|0)));const by={};for(const r of L.rooms)by[r.id]=r;let gi=L.doors.reduce((m,d)=>Math.max(m,d.gate?+String(d.gate).slice(1)||0:0),0)+1;
-  const main=L.doors.filter(d=>by[d.a]&&by[d.b]&&!by[d.a].par&&!by[d.b].par);
-  for(const d of main){if(rn()>=p)continue;const A=by[d.a],B=by[d.b],hw=Math.min(A.x1,B.x1),lw=Math.max(A.x0,B.x0);if(Math.min(hw,-lw)<BDX.minHw)continue;
+  const plain=r=>r&&!r.par&&!r.stair&&!r.turn&&!r.lift,main=L.doors.filter(d=>plain(by[d.a])&&plain(by[d.b])&&!d.lift);
+  for(const d of main){if(rn()>=p)continue;const A=by[d.a],B=by[d.b],hw=Math.min(A.x1,B.x1),lw=Math.max(A.x0,B.x0),mid=(hw+lw)/2,half=(hw-lw)/2,south=Math.abs(A.z0-B.z1)<1.2,wz=south?A.z0:A.z1;if(half<BDX.minHw)continue;
     const tries=rn()<BDX.third&&hw-lw>=18?2:1,used=[d.c];
-    for(let k=0;k<tries;k++){let c=null;for(let j=0;j<12;j++){const side=(k+j)%2?1:-1,cand=+(side*(2.2+rn()*(Math.min(hw,-lw)-4))).toFixed(2);if(used.every(u=>Math.abs(u-cand)>=BDX.gap)&&cand>lw+1.8&&cand<hw-1.8){c=cand;break}}if(c==null)break;used.push(c);
-      const n={a:d.a,b:d.b,c,w:d.w||2.4,la:d.la,lb:d.lb,x2:1};if(d.gate){n.gate='g'+(gi++);n.kind=d.kind;const sx=c+1.9<A.x1-.8?c+1.9:c-1.9;n.stn=[sx,A.z0+1.1,sx,A.z0];if(d.sname)n.sname=d.sname;if(d.obClear)n.obClear=d.obClear;if(d.clearMsg)n.clearMsg=d.clearMsg}L.doors.push(n);
+    for(let k=0;k<tries;k++){let c=null;for(let j=0;j<12;j++){const side=(k+j)%2?1:-1,cand=+(mid+side*(2.2+rn()*(half-4))).toFixed(2);if(used.every(u=>Math.abs(u-cand)>=BDX.gap)&&cand>lw+1.8&&cand<hw-1.8){c=cand;break}}if(c==null)break;used.push(c);
+      const n={a:d.a,b:d.b,c,w:d.w||2.4,la:d.la,lb:d.lb,x2:1};if(d.gate){n.gate='g'+(gi++);n.kind=d.kind;const sx=c+1.9<A.x1-.8?c+1.9:c-1.9;n.stn=[sx,south?A.z0+1.1:A.z1-1.1,sx,wz];if(d.sname)n.sname=d.sname;if(d.obClear)n.obClear=d.obClear;if(d.clearMsg)n.clearMsg=d.clearMsg}L.doors.push(n);
       // nothing in the way of the new doorway, either side of the wall
-      const wz=A.z0,clear=(x,z,hw2,hd2)=>!(Math.abs(x-c)<n.w/2+1.4+hw2&&Math.abs(z-wz)<2.6+hd2);
+      const clear=(x,z,hw2,hd2)=>!(Math.abs(x-c)<n.w/2+1.4+hw2&&Math.abs(z-wz)<2.6+hd2);
       L.crates=L.crates.filter(q=>clear(q[0],q[1],q[2]/2,q[3]/2));L.props=(L.props||[]).filter(q=>clear(q[1],q[2],.8,.8));if(L.craft)L.craft=L.craft.filter(q=>clear(q.x,q.z,2.5,3.5));
       if(L.robots)for(const b of L.robots)if(!clear(b.x,b.z,.6,.6)){b.x=+(b.x+(b.x<c?-3:3)).toFixed(2)}}}
   return L}
 // the alarm panel keeps clear of every doorway on its wall
 {const o=alrPlace;alrPlace=function(P){const sol=P.sol,add=[];for(const D of P.doors){const R=D.A;if(!R)continue;add.push([D.x,D.z,D.w/2+1.2,1.4,R.y||0])}P.sol=sol.concat(add);try{return o.apply(this,arguments)}finally{P.sol=sol}}}
 // the playtest menu: a compartment with two or three doors into the next (a carrier; the breach behind you)
-if(typeof PT_J!=='undefined')PT_J.splice(3,0,['doors','Boarding','Two or three doors into the next compartment (a carrier)','split your teams: Tab to pick Alpha or Bravo, 3 or 4 aimed at each doorway',()=>{return ptEx('carrier',H=>{const D=H.Pl.doors.find(d=>d.L&&d.L.x2);if(!D)return;const pair=H.Pl.doors.filter(d=>d.A===D.A&&d.B===D.B);for(const q of pair)if(q.gate&&H.gates[q.gate])H.gates[q.gate].open=true;const R=D.A;H.x=(R.x0+R.x1)/2;H.z=Math.min(R.z1-1.5,R.z0+6);H.room=R.id;ptFace(H,(R.x0+R.x1)/2,R.z0-4)})}]);
+if(typeof PT_J!=='undefined')PT_J.splice(3,0,['doors','Boarding','Two or three doors into the next compartment (a carrier, or the next big hull that has them)','split your teams: Tab to pick Alpha or Bravo, 3 or 4 aimed at each doorway',()=>{let k0='carrier';for(const k of['carrier','station5','station4','depot','destroyer']){const L=bdLayout({kind:BD_EXK[k].kind,lvl:BD_EXK[k].lvl||0,name:bdxExName(k)});if(L.doors.some(d=>d.x2)){k0=k;break}}return ptEx(k0,H=>{const D=H.Pl.doors.find(d=>d.L&&d.L.x2);if(!D)return;const pair=H.Pl.doors.filter(d=>d.A===D.A&&d.B===D.B);for(const q of pair)if(q.gate&&H.gates[q.gate])H.gates[q.gate].open=true;const R=D.A;H.x=(R.x0+R.x1)/2;H.z=Math.min(R.z1-1.5,R.z0+6);H.room=R.id;ptFace(H,(R.x0+R.x1)/2,R.z0-4)})}]);
+// the exercise's hull name (what seeds its layout), as bdExercise names it
+function bdxExName(k){const K=BD_EXK[k],own=['varkesh','ostrova','halcyon','pirate'][Math.floor(S.T/60)%4];return(K.lvl!==undefined?'Training base ':'Training hulk ')+(FACTIONS[own]?FACTIONS[own].short:'Unbound')}

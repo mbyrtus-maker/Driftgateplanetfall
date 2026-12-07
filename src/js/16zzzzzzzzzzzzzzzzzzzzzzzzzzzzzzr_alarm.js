@@ -59,7 +59,7 @@ function alrTick(H,dt){const B=H.bd,t=W.t;if(!B||!H.Pl.alarmPanels||!H.Pl.alarmP
   for(const id in A.rooms){const C=A.rooms[id];if(C.runner){const f=C.runner;if(!f.alrRun||f.dead||(t>=f.alrRun.start&&alrDowned(H,f))){const left=B.foes.some(g=>g!==f&&!g.dead&&!g.off&&g.k!=='robot'&&g.room===id);if(f.alrRun){alrStop(H,f,left);bdSay(B,'The runner is down: no alarm from him')}else{C.runner=null;C.t0=left?t:null}}continue}
     if(B.alarm||C.t0==null)continue;if(!B.foes.some(f=>!f.dead&&!f.off&&f.k!=='robot'&&f.room===id)){C.t0=null;continue}if(t-C.t0>=alrDelay(H,id))alrSend(H,id,false)}
   // your drone sees a runner: he is marked
-  const D=B.drone;for(const f of B.foes){if(!f.alrRun||f.alrSeen||f.dead)continue;if(D&&!D.offT&&!(D.hp<=0)&&Math.hypot(D.x-f.x,D.z-f.z)<BRD.alarm.see&&bdLOS(H,[D.x,D.y||1.8,D.z],[f.x,1.4,f.z])){f.alrSeen=1;bdSay(B,'Your drone marks a guard running for the alarm')}}}
+  const D=B.drone;for(const f of B.foes){if(!f.alrRun||f.alrSeen||f.dead)continue;if(D&&!D.offT&&!(D.hp<=0)&&Math.hypot(D.x-f.x,D.z-f.z)<BRD.alarm.see&&bdLOS(H,[D.x,D.y||1.8,D.z],[f.x,(f.y||0)+1.4,f.z])){f.alrSeen=1;bdSay(B,'Your drone marks a guard running for the alarm')}}}
 {const d=BD_SHIP.def,o=d.bdTick;d.bdTick=function(H,dt){const r=o.apply(this,arguments);try{if(!H.mirror&&H.mis&&!H.mis.wreck)alrTick(H,dt)}catch(e){lrErr(e)}return r}}
 // the breach: the first compartment's runner is stunned by the blast, then runs
 {const o=brcBlow;brcBlow=function(H){const r=o.apply(this,arguments);try{const first=H.Pl.ord[0];alrOf(H);const C=H.alr.rooms[first];if(C){C.t0=W.t;alrSend(H,first,true)}}catch(e){lrErr(e)}return r}}

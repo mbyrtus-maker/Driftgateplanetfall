@@ -5209,3 +5209,74 @@ you into the colony walk at the hotel's door (its desk or pod), facing the stree
 already paid). Checked in `colwalk.py`; playtest jumps "The hotel room" and "The street at the hotel's door".
 - Playtest menu, this batch: the breach (Assault Bay, corvette troop bay), the breach-room alarm runner, alarm runners (a
   compartment and its panel), a raised alarm to shut off, two or three doors, the hotel room and the street; all in `playtest.py`.
+
+### Decks: boardings over more than one floor (the user, 7 Dec 2026)
+(user: "For the larger builds go up and down floors, side compartments not always forward. Etc.") Files `src/js/16…u_decks.js`
+(the deck sequences, lifts, dead ends, heights) and `16…db_bdlayout.js` (the layout strip now turns and climbs); checked in
+`decks.py`; playtest jumps "stairs", "branch" and "armoury". Opus's reading, for the user to agree and tune (untuned `BDECK`):
+- **Which builds.** Carriers, Depots and Stations get the full treatment; a destroyer gets one stairwell and one dead end; escorts
+  and corvettes' boarding stays one deck (and wreck walks stay flat). Every layout is seeded by its own name, so co-op pilots and
+  later visits see the same ship.
+- **The shape.** A carrier: breach and crew mess (an Armoury off it as a dead end), a stairwell with a lift beside it up or down
+  one deck (4.5 m) to the hangar deck and flight control, a cross passage that turns the route back alongside the way you came,
+  engineering (the Security office off it, with the security console), the magazine, a second stairwell (up, down or back to the
+  breach's deck), the CIC and the bridge. A Depot: hangar, service passage (tavern and Armoury off it), workshop, a stairwell to
+  the private deck, a cross passage, the office (a Strongroom off it) and the command centre. A Station: as before to the
+  concourse and its wings, a stairwell and lift to a Lift lobby (Security office and Armoury off it), the promenade and its wings
+  on the higher levels, the private passage, the cross passage, the office (Strongroom), the command passage, a second stairwell,
+  the command centre. The objective is 0, 1 or 2 decks from the breach (seeded: about 60% the first stair goes up).
+- **Checkpoints and pacing.** A stairwell takes over the door of the compartment after it (its kind: bulkhead, lock, key door,
+  or open), and that compartment's door becomes an open doorway, so there are no more shut doors than before. A lift beside a
+  stairwell has its own door of the same kind (a second way through, like a second doorway): hack or key it, then ride.
+- **The lift.** A shaft from the compartment before the stair to the one after it. F in the car takes it up or down (1.6 m/s);
+  a call panel by each landing brings it. Whoever stands in the car rides (your squad too); its doorways only meet the floor
+  at the car's own deck, so nobody walks out into the shaft. Guards and soldiers never path through it: they take the stairs.
+- **Dead ends.** The Armoury's arms locker refills your weapon's cells and your shield pack, once (per-fight supplies only: no
+  goods are made, nothing goes into your stock). The Security office holds the security console. The Strongroom's safe is a hack
+  (a tier up); cracked on a real boarding it moves the owner's pay chest from the owner's own treasury to you (`BDECK.loot`:
+  destroyer 900, carrier 1,600, Depot 1,200, Station 2,200 cr, or what the treasury holds if less): credits between real owners,
+  the ledger stays exact. On an exercise the safe is empty. **For the user to agree:** stealing from a power's treasury on a
+  boarding is a new flow (it follows the economy rule, but the amounts are a guess).
+- **Heights everywhere.** Compartments have real deck heights (they never stand over one another in plan, so paths, walls and
+  rooms stay exact). Everything goes by the floor under it (`bdFY`): guards, soldiers, the drone (it hovers over the floor it is
+  over), grenades (they land on the floor where they fall, down a stairwell too), cover and props, stations, the shut-door slabs,
+  co-op pilots (their height reaches the host; the lift state reaches the guests). Shots and sight between decks pass only where
+  the decks open onto each other (a stairwell, a lift shaft): a wall between two decks stops them as any wall does.
+- **The route on screen.** "DECK n OF m" at the top right where a layout has more than one deck, and the objective line adds
+  "· the bridge is a deck up" (or "2 decks down") while you are on another deck. No deck map yet (a map is a graphics job).
+- **Garrison.** Unchanged in size (the user's rule): the same defenders spread over more compartments, so a stairwell, a lift, a
+  cross passage or a dead end may be empty. AI paths use a heap now (long doubled-back routes need it), with the same results.
+- **Fable's door audit (folded in):** the boarding ring's dark disc (the old sealed tube) no longer stands in the hull doorway when
+  your own bay is behind it; flight control's window band is cut round every doorway onto the hangar (an extra doorway included).
+- **Hooks for Fable (graphics):** stair rooms are layout rooms with `stair:{y0,y1,rise}` (the plan's `P.stairs` steps are drawn as
+  plain boxes now; a stairwell wants rails, landings and deck signage); lifts are `P.lifts[id]` `{x0,x1,z0,z1,y,y0,y1,to,cx,cz}`
+  with `IW_ART.liftDraw(H,rel,lift,t)` called every frame in place of the stand-in platform; `IW_ART.deckFx(H,ev,info)` on
+  'lift' (it starts), 'liftStop', 'arms' (the locker used) and 'safe' (cracked, `info.got` credits); dead ends are layout rooms
+  with `dead:'armoury'|'secoff'|'strong'` and `L.deads` (the locker's and safe's place); rooms on the doubled-back run carry
+  `back:1` (their far wall is +z, so a bridge's screens and consoles face the other way); every room's `y` is its deck height.
+- **Tests.** `decks.py` (new); older tests that count compartments exactly set `BDECK.on=false` (`boardship.py`, `boardmore.py`);
+  `boardlayouts.py` checks stations on their own floor and the garrison on the route.
+- Playtest menu, this batch: the stairs and the lift (a carrier), a side branch (a level 3 Station's lift lobby with its security
+  office and armoury), a dead-end armoury (a carrier); all in `playtest.py`.
+
+### The alarm locks every door (the user, 7 Dec 2026)
+(user: "Active alarms shut and lock all doors. So they have to be hacked or cut through unless you shut down the alarm.") File
+`src/js/16…w_lockdown.js`; checked in `alarm.py`; playtest jump "lockdown". Opus's reading, for the user to agree (untuned `BLD`):
+- Every doorway aboard is now a door (a layout's open doorway is a door standing open, kind 'open'), so the alarm can shut all
+  of them: compartment doors, extra doors, stair and lift landings. Your own bay's hull is never locked. Wreck walks are unchanged.
+- While the alarm is on, each locked door is hacked at the door (F, the puzzle; a key door a tier harder) or cut with the torch
+  (T, the slow frame cut), or blown with a charge. A key, a key ring or a cleared compartment no longer opens it.
+- The guards are locked in too (their paths, the reinforcement waves and the runners all go by the shut doors). The lift stops: a
+  car already moving finishes at the nearer landing, then it will not move till the alarm is off.
+- A door your company stands in (you, your soldiers, a co-op pilot), or a body lies in, is held open and jammed (`H.gates[id].jam`,
+  which Fable's lockdown art reads) while they are in it; once it is clear it shuts and locks like the rest.
+- Shutting the alarm off (the panel that raised it, or the security console) unlocks every door at once, **back as it was before
+  the alarm**: a doorway that stood open opens again, a checkpoint not yet passed is its own lock again (so silencing the alarm is
+  no way round a checkpoint), a bulkhead whose compartment was cleared meanwhile opens. A door hacked, cut or blown during the
+  alarm stays open. (Reading: "unlocks every door" taken as "lifts the lockdown"; flag it if every checkpoint should open too.)
+- Never unwinnable: every locked door has its hack at the door, and the torch cuts any door.
+- `IW_ART.deckFx(H,'lockdown',{shut,jam})` and `(H,'unlock',{n})` for the art.
+- Storyline (CLAUDE.md, in code as `l_wkstory.js` does it): Act V gets three steps: take the stairs or a lift to another deck in a
+  boarding; crack a strongroom's safe; get through an alarm lockdown (hack or cut a locked door, or shut the alarm off). A real
+  boarding or the station's exercise counts; no hull or cash beyond boarding's own, so Act V's "Getting ready" is unchanged.
+  Playtest jumps "strongroom" (new) with "stairs" and "lockdown" stand for them in the menu's storyline list.
