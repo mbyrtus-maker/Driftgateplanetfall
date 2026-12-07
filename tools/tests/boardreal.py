@@ -48,18 +48,18 @@ async def main():
     await ev("(()=>{W.asb=null;S.player.troops=6;return 1})()");await ev(hold)
     # 2: go with them
     await ev("(()=>{asbKey();return 1})()");await pg.keyboard.press('2');await until('!!(LR&&LR.bd&&LR.bd.allies&&LR.bd.allies.length)',60)
-    r=json.loads(await ev("(()=>{const H=LR,B=H.bd,p=W.player,e=__e;p.vx=300;const h0=p.hull,eh=e.hull;damageShip(p,50,'varkesh',e,'kinetic');damageShip(e,500,'player',p,'kinetic');return JSON.stringify({real:!!H.mis.real,A:B.A,G:B.G,G0:5*(.4+.3),troops:S.player.troops,allies:B.allies.length,style:H.Pl.S.key,hurt:p.hull<h0||e.hull<eh,music:AU.on.bmus!==false,drone:!!B.drone})})()"))
-    chk("2 goes with them: aboard with your six companies against today's garrison (5 x (0.4 + hull left)); neither ship can be hurt meanwhile",r['real'] and r['A']==6 and abs(r['G']-r['G0'])<.02 and r['troops']==0 and r['allies']==6 and r['style']=='varkesh' and not r['hurt'],r)
+    r=json.loads(await ev("(()=>{const H=LR,B=H.bd,p=W.player,e=__e;p.vx=300;const h0=p.hull,eh=e.hull;damageShip(p,50,'varkesh',e,'kinetic');damageShip(e,500,'player',p,'kinetic');return JSON.stringify({real:!!H.mis.real,A:B.A,G:B.G,G0:5*(.4+.3),troops:S.player.troops,allies:B.allies.length,n:B.foes.filter(f=>f.k!=='robot').length,style:H.Pl.S.key,hurt:p.hull<h0||e.hull<eh,music:AU.on.bmus!==false,drone:!!B.drone})})()"))
+    chk("2 goes with them: aboard with your six companies (one squad of four at a time) against today's garrison (5 x (0.4 + hull left) companies, four defenders each, all aboard); neither ship can be hurt meanwhile",r['real'] and r['A']==6 and abs(r['G']-r['G0'])<.02 and r['troops']==0 and r['allies']==4 and r['n']==14 and r['style']=='varkesh' and not r['hurt'],r)
     await pg.wait_for_timeout(1500);r=json.loads(await ev("(()=>{const p=W.player,e=__e,X=W.bdOn;return JSON.stringify({d:Math.hypot(p.x-e.x-X.off.x,p.y-e.y-X.off.y,p.z-e.z-X.off.z),v:Math.hypot(p.vx,p.vy,p.vz)})})()"))
     chk('your ship rides her hull while you are aboard',r['d']<1,r);await ev("(()=>{const H=LR;H.x=0;H.z=-1.2;H.yaw=Math.PI;H.pitch=-.05;return 1})()");await shot('2_aboard_the_real_thing.png',1500)
     # a save mid-boarding keeps the fight
-    await ev("""(()=>{const H=LR,B=H.bd;for(const f of B.foes)if(f.room==='breach')bdHurtFoe(H,f,999);bdShipTick(H,0);bdHurtAlly(H,B.allies[5],999);H.x=1.5;H.z=-9;H.yaw=3;B.hp=71;B.cells=2;B.heat=33;B.lastShot=W.t+99;return 1})()""")
+    await ev("""(()=>{const H=LR,B=H.bd;for(const f of B.foes)if(f.room==='breach')bdHurtFoe(H,f,999);bdShipTick(H,0);bdHurtAlly(H,B.allies[3],999);H.x=1.5;H.z=-9;H.yaw=3;B.hp=71;B.cells=2;B.heat=33;B.lastShot=W.t+99;return 1})()""")
     r=json.loads(await ev("""(()=>{const c=serialize(),V=c.player.bdSave,H=LR;const snap={has:!!V,A:V&&V.st.A,dead:V&&V.foes.filter(f=>f.dead).length,g0:V&&V.gates.g0.open,x:V&&V.me.x};
       // what a load does: the game comes back with the save on the pilot and nobody on foot
       W.bdOn=null;lrLeave(true);return JSON.stringify(snap)})()"""))
-    ok=await until('!!(LR&&LR.bd&&LR.bd.allies&&LR.bd.allies.length===6&&LR.mis.snap)',60)
+    ok=await until('!!(LR&&LR.bd&&LR.bd.allies&&LR.bd.allies.length===4&&LR.mis.snap)',60)
     r2=json.loads(await ev("(()=>{const H=LR,B=H.bd;return JSON.stringify({A:B.A,dead:B.foes.filter(f=>f.dead).length,g0:!!H.gates.g0.open,x:H.x,z:H.z,hp:Math.round(B.hp),cells:B.cells,ally:B.allies.filter(a=>a.dead).length,clear:!!B.clear.breach,G:B.G,troops:S.player.troops,hold:!!W.bdOn})})()"))
-    chk('a save made mid-boarding holds the fight, and a load picks it up where it was (the dead, the open bulkhead, your place, health, cells, companies)',r['has'] and r['dead']==3 and ok and r2['dead']==3 and r2['g0'] and abs(r2['x']-1.5)<.01 and abs(r2['z']+9)<.01 and r2['hp'] in(71,72) and r2['cells']==2 and r2['ally']==1 and abs(r2['A']-5)<1e-6 and r2['clear'] and abs(r2['G']-3.5*.85)<.02 and r2['troops']==0 and r2['hold'],{'save':r,'load':r2})
+    chk('a save made mid-boarding holds the fight, and a load picks it up where it was (the dead, the open bulkhead, your place, health, cells, companies)',r['has'] and r['dead']==3 and ok and r2['dead']==3 and r2['g0'] and abs(r2['x']-1.5)<.01 and abs(r2['z']+9)<.01 and r2['hp'] in(71,72) and r2['cells']==2 and r2['ally']==1 and abs(r2['A']-5.75)<1e-6 and r2['clear'] and abs(r2['G']-11/4)<.02 and r2['troops']==0 and r2['hold'],{'save':r,'load':r2})
     # the helm: keep her
     win="(()=>{const H=LR,B=H.bd;for(const f of B.foes)if(!f.dead)bdHurtFoe(H,f,9999);for(const k in H.gates)H.gates[k].open=true;bdShipTick(H,0);const s=H.st.find(s=>s.id==='helm');H.x=s.x;H.z=s.z;H.room='bridge';lrUseS(s);return JSON.stringify({panel:H.panel,keep:bdKeepOK(B.A),A:B.A})})()"
     r=json.loads(await ev(win));chk('the helm of a taken ship asks: keep her or scuttle her',r['panel']=='prize' and r['keep']['ok'],r);await shot('3_keep_or_scuttle.png',900)
@@ -74,15 +74,15 @@ async def main():
     # falling back
     await ev(mk);await ev("(()=>{asbKey();return 1})()");await pg.keyboard.press('2');await until('!!(LR&&LR.bd&&LR.bd.allies&&LR.bd.allies.length)',60)
     r=json.loads(await ev("(()=>{const H=LR,B=H.bd;bdHurtAlly(H,B.allies[0],999);bdHurtAlly(H,B.allies[1],999);const s=H.st.find(s=>s.id==='retreat');lrUseS(s);return JSON.stringify({LR:!!LR,troops:S.player.troops,alive:__e.alive,hold:!!W.bdOn})})()"))
-    chk('back down the tube: the four companies left come home, she is still there',not r['LR'] and r['troops']==4 and r['alive'] and not r['hold'],r)
+    chk('back down the tube: two soldiers lost is half a company; the five whole companies left come home, she is still there',not r['LR'] and r['troops']==5 and r['alive'] and not r['hold'],r)
     # going down, your companies win it without you
     await ev("(()=>{S.player.troops=6;return 1})()");await ev(hold);await ev("(()=>{asbKey();return 1})()");await pg.keyboard.press('2');await until('!!(LR&&LR.bd&&LR.bd.allies&&LR.bd.allies.length)',60)
-    await ev("(()=>{const H=LR,B=H.bd;B.G=.01;bdHurtMe(H,1e9);return 1})()");await until('!LR',60)
+    await ev("(()=>{const H=LR,B=H.bd;B.foes.filter(f=>f.k!=='robot').slice(1).forEach(f=>bdHurtFoe(H,f,9999));bdShipTick(H,0);bdHurtMe(H,1e9);return 1})()");await until('!LR',60)
     r=json.loads(await ev("JSON.stringify({cell:!!W.bdCell,alive:__e.alive,troops:S.player.troops,hold:!!W.bdOn})"))
     chk('you go down but your companies finish it: carried out, she is scuttled, no cell',not r['cell'] and not r['alive'] and 1<=r['troops']<=6 and not r['hold'],r)
     # going down, they lose: the cell and the ransom
     await ev(mk);await ev("(()=>{S.player.credits=Math.max(S.player.credits,0);asbKey();return 1})()");await pg.keyboard.press('2');await until('!!(LR&&LR.bd&&LR.bd.allies&&LR.bd.allies.length)',60)
-    await ev("(()=>{const H=LR,B=H.bd;B.G=99;bdHurtMe(H,1e9);return 1})()");await until('!LR',60)
+    await ev("(()=>{const H=LR,B=H.bd;B.A=.05;bdHurtMe(H,1e9);return 1})()");await until('!LR',60)
     r=json.loads(await ev("(()=>{const P=S.player;return JSON.stringify({cell:!!W.bdCell,hold:!!W.bdOn,troops:P.troops,cr:P.credits,tr:S.econ.treasury.varkesh||0,save:!!(P.bdSave&&P.bdSave.cell),feed:FEED.slice(-4).map(f=>f.msg.slice(0,90)),last:BD_LAST,ealive:__e.alive})})()"))
     chk('you go down and they lose: a prisoner, the companies gone, your ship still held',r['cell'] and r['hold'] and r['troops']==0 and r['save'],r);await shot('4_the_cell_and_the_ransom.png',900)
     r=json.loads(await ev("(()=>{const P=S.player;return JSON.stringify({cell:!!W.bdCell,hold:!!W.bdOn,troops:P.troops,cr:P.credits,tr:S.econ.treasury.varkesh||0,save:!!(P.bdSave&&P.bdSave.cell)})})()"));r2=json.loads(await ev("(()=>{const P=S.player;window.dispatchEvent(new KeyboardEvent('keydown',{code:'Enter',key:'Enter',bubbles:true}));return JSON.stringify({cell:!!W.bdCell,hold:!!W.bdOn,cr:P.credits,tr:S.econ.treasury.varkesh||0,save:!!P.bdSave,docked:P.docked||''})})()"))

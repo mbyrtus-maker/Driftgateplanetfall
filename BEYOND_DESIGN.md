@@ -4892,3 +4892,24 @@ The user approved a four-stage build on the Lair's walk (uncommitted for review;
   City: + the Exchange district (trading floor, Shipyard gallery over its slips). Metropolis: + the Heights (two-level plaza,
   sky bridge, garden). Every colony is walkable; the colony hall opens only to its owner and their officers.
 - Not done: the storyline objective for these features (the Pilot XP design doc) is still to be written.
+
+### Boarding on foot: companies of four, the whole garrison at its posts (user, 6 Dec 2026)
+- **A company is four soldiers** (user: "Each company should be four soldiers and they arrive as reinforcements if all four
+  fall"). One company is aboard with you at a time, split into the two fire teams (Alpha two, Bravo two). Each soldier lost is a
+  quarter of a company off your real count. When all four are down, the next company comes through the breach
+  `BRD.co.nextT` seconds later (untuned, 6 s), until your companies run out. Coming home (falling back, or what is left after
+  a win) counts whole companies only: a company with any soldier lost is not counted, as before.
+- **The defending garrison is all aboard at once** (user: "Defense however should have all companies available, spread across
+  their compartments and rooms"): garrison companies x 4 defenders, split between the compartments by `BRD.gar.w` (breach .8,
+  mess 1, engineering 1.15, bridge 1.4). The officer with the key is always in engineering. The garrison's strength is now
+  counted: defenders standing / 4, times the robot's loss (x .8) and the alarm's rally (x 1.1). A cleared compartment counts
+  through its dead, no longer as a separate 15% share.
+- **Already in defensive positions** (user: "They should already be in defensive positions since we're boarding"). Each
+  compartment's defenders take, in order: the cover that hides them from the doorway in (crouched behind a low crate), posts
+  either side of that doorway, overwatch at the far end (`BRD.gar.over`), then the rest of the room. Every one faces the way
+  in, ready. The robot faces the engineering door. An unalerted defender who has left his post walks back to it.
+- **Alarm reinforcements come from the garrison**: up to `BRD.reinf.size` defenders from the nearest other compartments that
+  have a way through to you. None are created. If every way is sealed, none come.
+- **Frame rate**: only defenders near you are simulated: your compartment, compartments open to it, any your soldiers are in,
+  alerted defenders near you, and any on the move, up to `BRD.gar.live` (16; the nearest first). The others stand at their
+  posts, counted and real, until you come near. Same rule planned for your own Lair, Depot or Station when boarded (not built).
