@@ -215,7 +215,9 @@ IW_ART.lockdownOn=H=>!!(H&&H.bd&&H.bd.alarm&&!H.bd.alarmOff);
 IW_ART.lockdownDraw=(H,rel,t)=>{const P=H.Pl,B=H.bd;if(!P||!B||!H.gates)return;const cube=htUnit('cube'),lock=IW_ART.lockdownOn(H),R=[1,.16,.1],D=[.07,.075,.09];
   for(const Dr of P.doors||[]){const g=Dr.gate&&H.gates[Dr.gate];if(!g)continue;const jam=!!g.jam,shut=!g.open&&(g.sealed||lock);if(!jam&&!shut)continue;if(Math.abs((Dr.y||0)-H.y)>6||Math.hypot(Dr.x-H.x,Dr.z-H.z)>45)continue;
     const ns=Dr.ax==='n'||Dr.ax==='s',yw=ns?0:Math.PI/2,sn=Math.sin(yw),cs=Math.cos(yw),y0=Dr.y||0,w=Dr.w||2.4,top=Math.min(2.7,(Dr.top||2.7)-y0),at=(a,v,n)=>[Dr.x+a*cs+n*sn,y0+v,Dr.z-a*sn+n*cs];qAxis(0,1,0,yw,_bxq);qMul(H.q,_bxq,_bxq2);
-    const put=(a,v,n,sx,sy,sz,c,em,al)=>{const p=at(a,v,n);rel(p[0],p[1],p[2],_bxq2,sx,sy,sz);drawMesh(cube,MM,c,em||ZERO3,al)};G.disable(G.BLEND);G.depthMask(true);
+    // (only the faces you can see: this pass is drawn over the room, so a far door would show through the walls)
+    const eye=[H.x,(H.y||0)+1.6,H.z],vis={};for(const fc of[-1,1]){const p=at(0,1.5,fc*.6);let ok=false;try{ok=bdLOS(H,eye,p)||bdLOS(H,eye,at(w*.3,1.5,fc*.6))||bdLOS(H,eye,at(-w*.3,1.5,fc*.6))}catch(e){ok=true}vis[fc]=ok}if(!vis[1]&&!vis[-1])continue;
+    const put=(a,v,n,sx,sy,sz,c,em,al)=>{if(n>0&&!vis[1]||n<0&&!vis[-1])return;const p=at(a,v,n);rel(p[0],p[1],p[2],_bxq2,sx,sy,sz);drawMesh(cube,MM,c,em||ZERO3,al)};G.disable(G.BLEND);G.depthMask(true);
     if(jam){   // the leaves, stopped part way, shuddering against what holds them
       const gap=.5+.03*Math.sin(t*37)*Math.sin(t*5.3),lw=(w-gap*2)/2;for(const s of[-1,1]){put(s*(gap+lw/2),top/2,0,lw,top,.2,[.3,.26,.18]);put(s*(gap+.03),top/2,0,.06,top,.24,[.95,.72,.1],[.3,.2,.02])}
       const bl=(t*4%1)<.5?1:.2;_bxc[0]=bl;_bxc[1]=.7*bl;_bxc[2]=.2*bl;for(const fc of[-1,1]){put(0,top+.12,fc*.25,Math.min(w*.6,2.4),.1,.04,_bxc,_bxc);for(const s of[-1,1])put(s*(w/2+.12),1.4,fc*.26,.13,.14,.16,_bxc,_bxc)}

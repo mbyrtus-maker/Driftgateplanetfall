@@ -80,3 +80,35 @@ function dkPost(H,rel,t){const P=H.Pl,L=P&&P.lay;if(!L||!L.deads)return;const cu
       const pl=at(.38,1.36,.36);if(!open){const b=(t*1.2%1)<.5?1:.2;_dqK[0]=b;_dqK[1]=.2*b;_dqK[2]=.15*b;rel(pl[0],pl[1],pl[2],_dqB,.05);drawMesh(cube,MM,_dqK,_dqK)}
       else if(ev&&ev.got>0){G.enable(G.BLEND);G.blendFunc(G.ONE,G.ONE);G.depthMask(false);const g2=Math.max(.25,1-(t-ev.t)/6),pg=at(0,.7,.12);_dqK[0]=1;_dqK[1]=.78;_dqK[2]=.3;rel(pg[0],pg[1],pg[2],_dqB,.8,.5,.2);drawMesh(cube,MM,_dqK,ZERO3,.5*g2);for(let i=0;i<4;i++){const pc=at(-.3+i*.2,.34,.1);rel(pc[0],pc[1],pc[2],_dqB,.16,.08,.22);drawMesh(cube,MM,_dqK,ZERO3,.9)}G.disable(G.BLEND);G.depthMask(true)}}}}
 {const d=BD_SHIP.def,o=d.post;d.post=function(H,rel,t){const r=o?o.apply(this,arguments):undefined;try{if(typeof IW_ART==='object'&&IW_ART.on)dkPost(H,rel,t)}catch(e){lrErr(e)}return r}}
+// ============================================================ the deck map (graphics, 7 Dec 2026)
+// A small panel at the right of the boarding's HUD: the layout deck by deck (the top deck uppermost), the deck you are on
+// brighter. On it: you (an arrow, the way you face), the objective (a star), your soldiers by team and co-op pilots, the
+// stairs (hatched, an arrow up or down) and lifts (a square, the car's dot on the deck it is at) that link the decks, doors
+// (a tick: amber locked, red sealed by the lockdown, blinking amber jammed open; nothing when open), and the alarm panels
+// of compartments you have been in (red when ringing, grey-blue when dead). K cycles small, large, off. Reads only.
+const DKM={mode:1,w:[0,250,430],key:'KeyK',pad:8,gap:6};
+function dkMap(H,c,SF){const P=H.Pl,L=P&&P.lay,B=H.bd;if(!L||!B||B.hide||!DKM.mode||!P.rooms)return;const t=W.t,decks=P.decks&&P.decks.length?P.decks:[0],seen=H._dkSeen||(H._dkSeen={});if(H.room)seen[H.room]=1;
+  const yAt=o=>{if(o.y)return o.y;try{const R=P.rooms[bdRoomAt(H,o.x,o.z)];return R&&!L.rooms.find(r=>r.id===R.id&&(r.stair||r.lift))?R.y||0:(o.y||0)}catch(e){return 0}};const dOf=y=>{let b=0;decks.forEach((v,i)=>{if(Math.abs(v-y)<Math.abs(decks[b]-y))b=i});return b};let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const r of L.rooms){x0=Math.min(x0,r.x0);x1=Math.max(x1,r.x1);z0=Math.min(z0,r.z0);z1=Math.max(z1,r.z1)}
+  // the long axis (z) across the panel, the bow of the route to the right
+  const Wp=DKM.w[DKM.mode],k=(Wp-DKM.pad*2)/(z1-z0),dh=(x1-x0)*k,n=decks.length,Hp=n*(dh+DKM.gap)+DKM.pad*2+14,px=VW-28-Wp,py=104,my=dOf(H.y),big=DKM.mode===2;
+  const X=z=>px+DKM.pad+(z1-z)*k,Y=(x,d)=>py+14+DKM.pad+(n-1-d)*(dh+DKM.gap)+(x-x0)*k;
+  c.save();c.fillStyle='rgba(8,12,22,.72)';c.fillRect(px,py,Wp,Hp);c.strokeStyle='rgba(120,140,170,.45)';c.lineWidth=1;c.strokeRect(px+.5,py+.5,Wp-1,Hp-1);c.font=`600 10px ${SF}`;c.textAlign='left';c.fillStyle='rgba(207,214,228,.8)';c.fillText('DECK MAP',px+DKM.pad,py+12);c.textAlign='right';c.fillStyle='rgba(207,214,228,.45)';c.fillText('K',px+Wp-DKM.pad,py+12);
+  for(let d=0;d<n;d++){const on=d===my,a=on?1:.45;c.globalAlpha=a;c.font=`700 9px ${SF}`;c.textAlign='left';c.fillStyle='#9fb4d6';if(n>1)c.fillText(String(d+1),px+2,Y(x0,d)+9);
+    for(const r of L.rooms){const lo=r.stair?dOf(Math.min(r.stair.y0,r.stair.y1)):r.lift?dOf(Math.min(r.lift.y0,r.lift.y1)):dOf(r.y||0),hi=r.stair?dOf(Math.max(r.stair.y0,r.stair.y1)):r.lift?dOf(Math.max(r.lift.y0,r.lift.y1)):lo;if(d<lo||d>hi)continue;
+      const rx=X(r.z1),ry=Y(r.x0,d),rw=(r.z1-r.z0)*k,rh=(r.x1-r.x0)*k,here=H.room===r.id,obj=P.obj&&P.obj.room===r.id;
+      c.fillStyle=r.id==='bay'?'rgba(70,120,90,.55)':r.stair?'rgba(90,100,60,.55)':r.lift?'rgba(60,90,110,.6)':r.dead?'rgba(90,70,110,.5)':seen[r.id]?'rgba(70,84,110,.6)':'rgba(44,52,70,.55)';c.fillRect(rx,ry,rw,rh);c.strokeStyle=here?'#f0d28c':obj?'rgba(240,178,74,.8)':'rgba(150,165,190,.55)';c.lineWidth=here?1.6:1;c.strokeRect(rx+.5,ry+.5,rw-1,rh-1);
+      if(r.stair){c.strokeStyle='rgba(220,210,140,.7)';c.lineWidth=1;c.beginPath();for(let u=3;u<rw-1;u+=3){c.moveTo(rx+u,ry+2);c.lineTo(rx+u,ry+rh-2)}c.stroke();c.fillStyle='#f0e6a0';c.font=`700 ${big?11:9}px ${SF}`;c.textAlign='center';c.fillText(d===lo?'▲':'▼',rx+rw/2,ry+rh/2+3)}
+      else if(r.lift){const f=P.lifts&&P.lifts[r.id];c.fillStyle='#9fd0ff';c.font=`700 ${big?10:8}px ${SF}`;c.textAlign='center';c.fillText('L',rx+rw/2,ry+rh/2+3);if(f&&dOf(f.y)===d){c.fillStyle=Math.abs(f.y-f.to)>.02&&(t*5%1)<.5?'#ffb84a':'#7fe3a0';c.fillRect(rx+rw/2-2,ry+2,4,4)}}
+      else if(big&&rw>26){c.fillStyle='rgba(220,226,238,.75)';c.font=`500 8px ${SF}`;c.textAlign='center';c.fillText(String(r.name||r.id).slice(0,Math.max(3,Math.floor(rw/5))).toUpperCase(),rx+rw/2,ry+rh-3)}}
+    // doors on this deck
+    for(const D of P.doors||[]){if(dOf(D.y||0)!==d)continue;const g=D.gate&&H.gates&&H.gates[D.gate];if(!g||(g.open&&!g.jam))continue;const col=g.jam?((t*4%1)<.5?'#ffb84a':'rgba(255,184,74,.3)'):(g.sealed||g.ld)?'#ff5d4f':'#f0b24a',ns=D.ax==='n'||D.ax==='s',w=Math.max(3,(D.w||2.4)*k);c.fillStyle=col;if(ns)c.fillRect(X(D.z)-1.5,Y(D.x,d)-w/2,3,w);else c.fillRect(X(D.z)-w/2,Y(D.x,d)-1.5,w,3)}
+    // the alarm panels you know
+    for(const q of P.alarmPanels||[]){const R=P.rooms[q.room];if(!R||!seen[q.room]||dOf(R.y||0)!==d)continue;const s=(H._almS&&H._almS[q.room]&&H._almS[q.room].s)||'idle';c.fillStyle=s==='on'?((t*3%1)<.5?'#ff3b2f':'#7a1d18'):s==='idle'?'#c0453c':'#6f8fb8';const ax=X(q.z),ay=Y(q.x,d);c.beginPath();c.moveTo(ax,ay-3.5);c.lineTo(ax+3.5,ay+3);c.lineTo(ax-3.5,ay+3);c.closePath();c.fill()}
+    // the objective, your people, you
+    if(P.obj&&P.rooms[P.obj.room]&&dOf(P.rooms[P.obj.room].y||0)===d){c.fillStyle='#f0b24a';c.font=`700 ${big?13:11}px ${SF}`;c.textAlign='center';c.fillText('★',X(P.obj.z),Y(P.obj.x,d)+4)}
+    for(const al of B.allies||[]){if(al.dead||dOf(yAt(al))!==d)continue;c.fillStyle=al.team?'#7fe3a0':'#7fc8ff';c.fillRect(X(al.z)-1.5,Y(al.x,d)-1.5,3,3)}
+    try{for(const m of bdMates(B)){if(dOf(yAt(m))!==d)continue;c.fillStyle=m.down?'#ff5d4f':'#c9a0ff';c.beginPath();c.arc(X(m.z),Y(m.x,d),2.5,0,TAU);c.fill()}}catch(e){}
+    if(on){const ux=X(H.z),uy=Y(H.x,d),a2=Math.atan2(Math.sin(H.yaw),-Math.cos(H.yaw));c.save();c.translate(ux,uy);c.rotate(a2);c.fillStyle='#ffffff';c.strokeStyle='#070b16';c.lineWidth=1;c.beginPath();c.moveTo(6,0);c.lineTo(-4,-4);c.lineTo(-2,0);c.lineTo(-4,4);c.closePath();c.fill();c.stroke();c.restore()}}
+  c.globalAlpha=1;if(IW_ART.lockdownOn&&IW_ART.lockdownOn(H)){c.fillStyle=(t*2%1)<.5?'#ff5d4f':'#ff9a8a';c.font=`700 10px ${SF}`;c.textAlign='center';c.fillText('LOCKDOWN',px+Wp/2,py+12)}c.restore()}
+{const d=BD_SHIP.def,o=d.bdHud;d.bdHud=function(H,c,SF){const r=o.apply(this,arguments);try{if(typeof IW_ART==='object'&&IW_ART.on)dkMap(H,c,SF)}catch(e){}return r}}
+{const d=BD_SHIP.def,o=d.onKey;d.onKey=function(H,c){if(c===DKM.key&&H&&H.bd&&!H.panel){DKM.mode=(DKM.mode+1)%3;try{bdSay(H.bd,DKM.mode?'Deck map: '+(DKM.mode===2?'large':'small'):'Deck map off')}catch(e){}return}return o.apply(this,arguments)}}
