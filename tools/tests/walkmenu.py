@@ -32,9 +32,17 @@ async def main():
     chk('walking: the dock is minimised to a small panel top left with the place\'s name and "Q menu"',r['in'] and not r['dock'] and r['mini'] and 'Q' in r['txt'] and 'menu' in r['txt'] and r['left']<40 and r['top']<40,r);await shot('2_walking_minimised_panel.png',2000)
     await ev("(()=>{const H=LR,R=H.Pl.rooms.tavern;H.x=R.x1-4;H.z=R.z1-4;H.y=0;H.yaw=3.3;H.room='tavern';return 1})()");await pg.wait_for_timeout(400)
     # the holster key: in a public place you start holstered; Y draws (security warns), Y again puts it away
-    r0=await ev("JSON.stringify({b:!!LR.pubB})");await pg.keyboard.press('y');await pg.wait_for_timeout(1500)
+    r0=await ev("JSON.stringify({b:!!LR.pubB})");await pg.keyboard.press('y')
+    # (the game runs slowly in a headless browser: wait on the holster's own state, up to a minute, rather than a fixed second and a half)
+    for i in range(240):
+      if await ev("!!(LR.pubB&&LR.pubB.hol===false&&LR.pubB.holA<.7)"):break
+      await pg.wait_for_timeout(250)
     r1=json.loads(await ev("JSON.stringify({hol:LR.pubB&&LR.pubB.hol,a:LR.pubB&&LR.pubB.holA,warn:typeof flashMsg==='object'&&flashMsg?flashMsg.m:''})"));await shot('2b_weapon_drawn_in_public.png',300)
-    await pg.keyboard.press('y');await pg.wait_for_timeout(1500);r2=json.loads(await ev("JSON.stringify({hol:LR.pubB.hol,a:LR.pubB.holA})"))
+    await pg.keyboard.press('y')
+    for i in range(240):
+      if await ev("!!(LR.pubB&&LR.pubB.hol===true&&LR.pubB.holA>%s)"%r1['a']):break
+      await pg.wait_for_timeout(250)
+    r2=json.loads(await ev("JSON.stringify({hol:LR.pubB.hol,a:LR.pubB.holA})"))
     chk('Y draws your weapon in a public place (security warns you); Y again holsters it',r1['hol'] is False and r1['a']<.7 and 'ecurity' in r1['warn'] and r2['hol'] is True and r2['a']>r1['a'],{'start':r0,'drawn':r1,'away':r2})
     pos=await ev("JSON.stringify([LR.x,LR.z,LR.room])")
     await pg.keyboard.press('q');await pg.wait_for_timeout(1200)

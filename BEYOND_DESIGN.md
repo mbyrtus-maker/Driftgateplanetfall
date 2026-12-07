@@ -4948,3 +4948,51 @@ The user approved a four-stage build on the Lair's walk (uncommitted for review;
   the armour (with its condition and a repair), the two utility slots and the grenade type. The choice is saved with the pilot
   and every boarding (drill, exercise, real) uses it. Everything is on issue for now: vendors (cash only) are the next stage
   and wait on the user's decision about where their stock comes from.
+
+### Boarding on foot: calling the next company (user, 6 Dec 2026)
+- (user: "Need a call for reinforcements key.") **N** calls your next company aboard now rather than waiting for those aboard
+  to fall. It comes through the breach `BRD.co.callT` (8 s) later as team **Charlie**, a third fire team on the same orders
+  system (Tab now cycles Alpha, Bravo, Charlie, all). Limited by the companies you have left; `BRD.co.callCd` (40 s) between
+  calls. Untuned. When everyone aboard is down, the next company still comes by itself (unless a call is already on its way).
+  Each soldier lost is still a quarter of a company. The HUD shows the companies left, the soldiers aboard, and the call on its way.
+
+### Boarding on foot, step 2 stage 3: the drone types (6 Dec 2026)
+- One drone at a time, chosen at the loadout locker (or none). Each has storage slots (a spare cell, a medkit or a grenade
+  per slot, set at the locker) that it hands you when you run out, if it is within 8 m; and two upgrades of three levels:
+  plating (+25% health a level) and one of its own. Untuned, in `BRD.drones`. Placeholder looks: the combat drone's, in a
+  colour of its own.
+  - **KESTREL, combat** (2 slots): as before; marks, fires on alerted guards (B holds fire), Z scouts. Upgrade: damage.
+  - **BULWARK, shield** (1): Z raises a wall of force where you aim (up to 7 m) for 10 s, 14 s to recharge. It stops sight and
+    fire from its far side, not yours from behind it. Upgrade: wall (longer, wider).
+  - **SALVE, medic** (3): heals you from an 80 point pool once nobody has shot at you for 2 s, else the most hurt soldier near
+    it; once a boarding it brings you back up (35 health) a moment after you go down. Upgrade: pool (bigger, faster).
+  - **CIPHER, hacker** (1): every lock is a try easier with its first symbol shown; Z hacks the lock or the security console
+    you aim at from up to 12 m; Z on the security robot turns it on the guards for 25 s (there are no enemy turrets aboard yet,
+    so the robot is what it turns). Upgrade: reach.
+  - **MAGPIE, scout** (2): sees 48 m, marks guards through walls within 9 m, picks out the officer with the key and a dropped key
+    (there are no traps aboard yet). Upgrade: optics.
+  - **TINDER, saboteur** (2): Z flies to the door you aim at and plants a breaching charge (2 a boarding); B makes a noise where
+    it is that draws guards who do not know you to come and look (12 m, 10 s between). Upgrade: charges (+1 a level).
+
+### On-foot gear vendors (user, 6 Dec 2026)
+- **Economy exception** (CLAUDE.md, the user: "Vendors stock it from nothing and you pay for it. We may tie it into the economy
+  later."): vendors stock on-foot gear from nothing; you pay cash, and every credit goes through `transfer()` to the vendor's
+  owner (the station's or colony's power, the Unbound, or the freeports' purse `neutral`), so the ledger stays exact.
+- **Owning ends "on issue."** A new pilot owns a starter kit (`BRD.starter`): the carbine, light armour, the KESTREL combat drone, a
+  medkit slot and 4 medkits. The locker offers only what you own. Weapons, armour, tools (personal shield, torch, hacking kit, key
+  ring, disguise, silencer, card cloner) and drones are bought once; weapon and drone upgrades a level at a time; supplies
+  (medkits, each grenade type, breaching charges, turrets) are counted stock. A real boarding takes supplies out of your stock
+  and what you use is gone; the drill and the exercise use training stores. Armour repair is now paid, at a gunsmith (6 cr a point).
+- **Where**: stalls on a station's concourse (and cantina) and in a colony's market, square, streets or cantina; none in your own
+  bases or the Brood's. Each place has a **Gunsmith** (weapons, weapon upgrades, armour, repairs) and an **Outfitter** (tools,
+  grenades, supplies, drones, drone upgrades); a lawless place (the Unbound's, the freeports') also has a **back-room dealer** in
+  its cantina who sells anything, rare gear included, at 1.45x. (Black-market dealers found through rumours: later.)
+- **Stock and prices** (`VND`, untuned): each house always stocks its own kind of gear, 15% cheaper: Varkesh heavy armour,
+  rifles, shotguns, frags, charges, turrets, the combat and shield drones; Halcyon medium and light armour, the personal shield,
+  medkits, the medic and scout drones; Ostrova hacking and stealth kit, the pistol and sword, the hacker and saboteur drones, EMP
+  and gas. The Unbound and the freeports sell cheap salvage (0.8x). Other gear turns up by chance, more at bigger places (a
+  Station or a big colony is grade 3, a Depot or outpost grade 1). Upgrades go up to the grade of the place (Halcyon one better).
+  Rare gear is only sold by its house or on the black market. A war puts prices up 1.25x, a siege 1.6x with half the stock; a boom
+  (the owner's treasury over 60,000 cr) takes 10% off and adds stock. Stock is fresh every 30 game minutes; what you buy is gone
+  until then.
+- Multiplayer: a guest's purchase runs on the host like other dock actions; on-foot kit is single-player for now (boarding on foot is).

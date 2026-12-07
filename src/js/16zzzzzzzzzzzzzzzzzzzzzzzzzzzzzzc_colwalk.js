@@ -127,6 +127,16 @@ function cwPlan(H){const c=H.c,P0=S.player,st=c.stage,role=cwRole(c,P0),mine=c.o
     tram(-7,3.2,-Math.PI/2);tE.gaps.w.push([17.2,19.7,F,F+2.7]);tW.gaps.e.push([17.2,19.7,F,F+2.7]);P.kiosk(6,2.4,0,0);P.kiosk(16.5,13,F,-Math.PI/2);P.sign(0,9,15,'The Heights',{t2:`${c.name} · the skyline from the bridge`,big:1,far:80,col:'#f0d28c'});
     P.extra=(g,gl,glow,fires,K)=>{const{bx}=K;for(const s of[-1,1]){bx(s*12,F-.22,18.4,3.4,.4,2.8,S0.metal);bx(s*23.2,F+8,15,6.6,.5,3,S0.metal);bx(s*23.2,F+9,15,6.6,.06,.1,ACC,.8)}};P.spawn=[4,6,0,0]}
   try{iwFit(P,{hall:'hall',cantina:'tavern',lobby:'lobby',markt:'market',admin:'admin',exch:'exch',cyard:'yard'})}catch(e){lrErr(e)}
+  // (6 Dec 2026, a user's screenshot of a broken alley) the gaps between neighbouring buildings along a street are made
+  // proper service alleys, closed by a gate at the mouth and a back wall with a door: nothing unfinished shows at their end
+  try{let ai=0;const FC=P.props.filter(p=>p.k==='facade').map(p=>{const sw=Math.abs(Math.sin(p.yaw))>.7,hx=(sw?p.a.d:p.a.w)/2,hz=(sw?p.a.w:p.a.d)/2;return{x0:p.x-hx,x1:p.x+hx,z0:p.z-hz,z1:p.z+hz,y:p.y,h:Math.min(12,p.a.h||10),fh:p.a.h||10}});for(const R0 of Object.values(P.rooms)){if(!R0.sky)continue;const B=Object.values(P.rooms).filter(r=>r.ext&&r!==R0&&r.y===R0.y).concat(FC.filter(r=>r.y===R0.y));
+      // along each of the open room's four sides: neighbours standing on that side, in order, and the gaps between them
+      for(const[ax,sd]of[['x',1],['x',-1],['z',1],['z',-1]]){const lo=ax==='x'?'z0':'x0',hi=ax==='x'?'z1':'x1',e0=ax==='x'?'x0':'z0',e1=ax==='x'?'x1':'z1',edge=sd>0?R0[e1]:R0[e0];
+        const L=B.filter(r=>Math.abs((sd>0?r[e0]:r[e1])-edge)<1&&r[hi]>R0[lo]+.5&&r[lo]<R0[hi]-.5).sort((a,b)=>a[lo]-b[lo]);
+        for(let i=0;i+1<L.length;i++){const a=L[i],b=L[i+1],w=b[lo]-a[hi];if(w<.25||w>9)continue;const plug=w<1.2?1:0,hh=Math.min(60,Math.max(a.h+(a.up||0),b.h+(b.up||0),a.fh||0,b.fh||0))+.8;
+          // nothing stands in an alley's mouth: a street lamp there moves along to the building's corner
+          if(!plug)for(const q of P.props){if(q.k!=='lamppost'||Math.abs((ax==='x'?q.x:q.z)-edge)>1.6)continue;const u=ax==='x'?q.z:q.x;if(u<a[hi]-.7||u>b[lo]+.7)continue;const nu=b[lo]+1.5,ox=q.x,oz=q.z;if(ax==='x')q.z=nu;else q.x=nu;for(const so of P.sol)if(so[0]===ox&&so[1]===oz){so[0]=q.x;so[1]=q.z}}{const mm=(a[hi]+b[lo])/2,e2=edge+sd*1.6;if(ax==='x'?lrFloorAt(P,e2,mm,R0.y):lrFloorAt(P,mm,e2,R0.y))continue}const dp=Math.min(8,Math.min(a[e1]-a[e0],b[e1]-b[e0])-.6),m=(a[hi]+b[lo])/2,at=edge+sd*.4;
+          if(ax==='x')P.prop('alleyfill',at,m,R0.y,sd>0?Math.PI/2:-Math.PI/2,{w,d:dp,h:hh,fc:pave,i:ai++,plug,sw:w/2,sd:.2});else P.prop('alleyfill',m,at,R0.y,sd>0?0:Math.PI,{w,d:dp,h:hh,fc:pave,i:ai++,plug,sw:w/2,sd:.2})}}}}catch(e){lrErr(e)}
   return P}
 // ---- screens
 function cwBoard(c,w,h,H,SF){const C=H.c;c.fillStyle='#060a12';c.fillRect(0,0,w,h);c.textAlign='left';c.fillStyle='#f0d28c';c.font=`700 30px ${SF}`;c.fillText(`${C.name.toUpperCase()} · ARRIVALS AND DEPARTURES`.slice(0,40),14,34);let T=[];try{T=lrTraffic(C.sid).filter(e=>!e.me).slice(0,5)}catch(e){}

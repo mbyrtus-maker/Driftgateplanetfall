@@ -44,6 +44,8 @@ async def main():
     print('  stations',r,flush=True)
     o=r['o'];chk('the stations open their screens (terminal, cargo, bench, berth, workshop, map table, Lair console)',o.get('term')=='dock:upg' and o.get('cargo')=='dock:storage' and o.get('scrub')=='scrub' and o.get('berth')=='berth' and o.get('shop')=='dock:fab' and o.get('map')=='map' and o.get('up')=='up',o)
     chk('the quarters: the console is the Company screen, the wall screen the news',o.get('con')=='co' and o.get('news')=='news',o) if TAG!='before' else None
+    r=json.loads(await ev("(()=>{const H=LR,s=H.st.find(s=>s.id==='lockr');if(!s)return JSON.stringify({s:false});lrUseS(s);const el=document.getElementById('lrMenu'),o={s:true,panel:H.panel,txt:el&&!el.hidden?el.textContent.slice(0,15):''};lrPanel(null);return JSON.stringify(o)})()"))
+    chk('the loadout locker in your quarters opens the loadout panel',r['s'] and r['panel']=='loadout' and 'Loadout' in r['txt'],r)
     r=json.loads(await ev("(()=>{const H=LR,s=H.st.find(s=>s.id==='bed');H.x=s.x;H.z=s.z;H.y=s.y;H.room='bed';S.player.heat={halcyon:50};lrUse();return JSON.stringify({lie:lrResting()})})()"));await pg.wait_for_timeout(2500)
     h=await ev("(S.player.heat||{}).halcyon||0");chk('the bed: lying down, heat cools',r['lie'] and h<50,h);await shot('lair_bed_lying',300)
     await ev("(()=>{lrStand();return 1})()")

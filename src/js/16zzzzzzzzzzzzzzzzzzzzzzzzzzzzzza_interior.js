@@ -274,7 +274,7 @@ function iwProps(g,gl,P,glow,fires,rn,v){const S0=P.S,ACC=S0.acc,MT=S0.metal,DK=
   for(const p of P.props){const q=cvRy(p.yaw),a=p.a,y=p.y,T={x:0,y:0,z:0};
     const f=(lx,ly,lz,lq)=>{qRot(q,lx,ly,lz,T);return g.set(p.x+T.x,y+T.y+ly*0,p.z+T.z,lq?qMul(q,lq,q0()):q)},B=(lx,ly,lz,w,h,d,col,em)=>typeof IW_ART==='object'&&IW_ART.on?f(lx,ly,lz).cbox(w,h,d,col,em):f(lx,ly,lz).box(w,h,d,col,em),W=(lx,ly,lz)=>{qRot(q,lx,ly,lz,T);return[p.x+T.x,y+ly,p.z+T.z]},GL=(lx,ly,lz,c,k,r)=>{const w=W(lx,ly,lz);glow.push([w[0],w[1],w[2],c,k,r])};
     let crN=0;const crate=(lx,ly,lz,w,h,d,col)=>{if(typeof IW_ART==='object'&&IW_ART.on&&IW_ART.crate){IW_ART.crate({f},lx,ly,lz,w,h,d,col,crN++);return}B(lx,ly+h/2,lz,w,h,d,v(col,.1));B(lx,ly+h-.04,lz,w+.05,.07,d+.05,scaleC(col,.6));B(lx,ly+.05,lz,w+.05,.08,d+.05,scaleC(col,.6))};
-    if(typeof IW_ART==='object'&&IW_ART.on&&IW_ART.draw[p.k]){IW_ART.draw[p.k]({g,gl,p,a,f,B,W,GL,S0,v,rn,seed:P.seed,wx:(lx,lz)=>W(lx,0,lz)[0],wz:(lx,lz)=>W(lx,0,lz)[2]});g.T=null;continue}
+    if(typeof IW_ART==='object'&&IW_ART.on&&IW_ART.draw[p.k]){IW_ART.draw[p.k]({g,gl,p,a,f,B,W,GL,S0,v,rn,P,seed:P.seed,wx:(lx,lz)=>W(lx,0,lz)[0],wz:(lx,lz)=>W(lx,0,lz)[2]});g.T=null;continue}
     switch(p.k){
     case'crates':{const n=a.n||3;for(let i=0;i<n;i++){const lx=(i%3-1)*1.25*(a.sp||1),lz=(Math.floor(i/3)%3-1)*1.25*(a.sp||1),ly=Math.floor(i/9)*1.12;crate(lx,ly,lz,1.1,1.05,1.1,S0.scrap?mixC(CR[i%5],[.4,.25,.15],.5):CR[(i*7+P.seed)%5])}break}
     case'pallet':{B(0,.08,0,a.w||2.6,.16,a.d||2.6,WD);const n=a.n||0,cols=Math.max(1,Math.floor((a.w||2.6)/1.25)),rows=Math.max(1,Math.floor((a.d||2.6)/1.25));for(let i=0;i<n;i++){const c=i%cols,r=Math.floor(i/cols)%rows,l=Math.floor(i/(cols*rows));crate((c-(cols-1)/2)*1.25,.16+l*1.12,(r-(rows-1)/2)*1.25,1.1,1.05,1.1,CR[(i*3+c)%5])}break}
@@ -423,6 +423,7 @@ function iwPose(act,t,ph){const P={dy:0,lean:0,sway:0,hy:0,hp:0,sL:0,sR:0,aL:.07
   if(act==='walk'||act==='carry'){const w=u,a=S(w);P.hL=.44*a+.04;P.hR=-.44*a+.04;P.kL=.1+Math.max(0,-S(w+.75))*1.15;P.kR=.1+Math.max(0,S(w+.75))*1.15;P.dy=-.035+.035*Math.abs(Math.cos(w));P.lean=.07;P.tw=.11*a;P.sway=.035*Math.cos(w);P.hy=-.08*a;
     if(act==='carry'){P.sL=P.sR=.75;P.eL=P.eR=1.1;P.aL=P.aR=-.08;P.lean=-.04}else{P.sL=-.4*a;P.sR=.4*a;P.eL=.45+.6*Math.max(0,-a);P.eR=.45+.6*Math.max(0,a);P.aL=P.aR=.1}return P}
   const br=S(u*1.1)*.012;P.dy=br;P.hy=.5*S(u*.31)+.25*S(u*.83+1);P.hp=.06*S(u*.5);
+  if(act==='sitwork'){P.seat=1;P.hL=P.hR=1.5;P.kL=P.kR=1.45;P.lean=.14;P.sL=.95+.05*S(u*2.3);P.sR=.95+.05*S(u*1.7+1);P.eL=.55+.12*S(u*3.1);P.eR=.55+.12*S(u*2.7+2);P.aL=P.aR=-.06;P.hy*=.25;P.hp=.12;return P}
   if(act==='sit'||act==='drink'){P.seat=1;P.hL=P.hR=1.5;P.kL=P.kR=1.45;P.lean=.08+.03*S(u*.4);P.sL=.5;P.sR=.5;P.eL=1.15;P.eR=1.15;P.aL=P.aR=.12;
     if(act==='drink'){const c=(u*.16)%1,k=c<.12?c/.12:c<.3?1:c<.42?1-(c-.3)/.12:0;P.sR=.5+.55*k;P.eR=1.15+1.1*k;P.hp-=.18*k;P.hy*=1-k}return P}
   // reactions. t here is the time since the act began (iwAnim sees to that)
@@ -470,6 +471,52 @@ function iwAnim(n,F,o,t){const A=F.an||(F.an={P:null,t:t,act:'',t0:t,x:o.x,z:o.z
   if(F.flinch!==undefined){const u=(t-F.flinch)/IW_ANIM.flinchT;if(u>=0&&u<1){const k=Math.sin(Math.PI*Math.sqrt(u)),sg=((F.flinch*977)%2|0)?1:-1;P.lean-=.22*k;P.sway+=.16*k*sg;P.hp+=.3*k;P.tw+=.25*k*sg;P.dy-=.05*k;P.aL+=.2*k;P.aR+=.2*k}}
   // eased, never snapped (slower just after a change of act; quick while one act runs, so a stride keeps its snap)
   if(!A.P||!ok||P.seat!==A.P.seat){A.P=Object.assign({},P);return A.P}const tau=timed?.03:t-A.t0<.4?IW_ANIM.blend:IW_ANIM.hold,k=1-Math.exp(-dt/tau),Q=A.P;for(const f of _iwPF)Q[f]+=((P[f]||0)-(Q[f]||0))*k;Q.seat=P.seat;return Q}
+// ---- deaths (6 Dec 2026, user: "death animations are just standing to lying on the floor; may want to perfect that")
+// A figure that dies (n.fall above nothing, as before, or fig.act='die') takes the hit, buckles, and goes down one of six ways,
+// then lies there as a body with its weapon beside it:
+//   back (thrown onto its back) · fwd (pitches onto its face: shot from behind) · spin (turned by the hit, then down) ·
+//   slump (driven against the wall or crate right behind it and slides down to sit) · crumple (folds over its knees where
+//   it stood: melee, a crouching figure, or no room to fall) · blast (lifted and thrown: a grenade)
+// The way is picked from which side the hit came (fig.kdir: the yaw it is thrown toward; without it, guards are thrown away
+// from you and anyone else straight back), what did it (fig.cause: 'shot' | 'blast' | 'melee'), what is in the way (a body
+// never falls through a wall or a crate: a way with no room is passed over) and some chance, so a room of them differs.
+// HOOKS (on n.fig, all optional): act='die' · kdir · cause · variant (force one of the six) · dieT (when it began, W.t).
+const _iwo2={x:0,y:0,z:0};
+function iwDieInit(H,n,F,o,t){const yaw=o.yaw,fr=v=>v-Math.floor(v),seed=fr(Math.sin((n.ph||0)*12.9898+o.x*78.233+o.z*37.719)*43758.5453),sg=seed<.5?-1:1,guard=F.L.role==='guard'&&F.L.style!=='ally',
+    kd=F.kdir!==undefined?F.kdir:guard&&Math.hypot(o.x-H.x,o.z-H.z)>.3?Math.atan2(o.x-H.x,o.z-H.z):yaw+Math.PI,cause=F.cause||'shot',was=F.an&&(F.an.act==='crouch'||F.an.prev==='crouch'&&t-F.an.t0<.5);
+  const free=(x,z)=>{try{const f=lrFloorAt(H.Pl,x,z,o.y);return!!f&&Math.abs(f.y-o.y)<.4&&lrFreeAt(H,x,z,f.y)}catch(e){return true}},dist=(a,mx)=>{for(let d=.15;d<=mx;d+=.15)if(!free(o.x+Math.sin(a)*d,o.z+Math.cos(a)*d))return d-.15;return mx},room=a=>dist(a,1.65)>=1.6;
+  const rel=Math.cos(kd-yaw),wall=dist(kd,1.05);let order;
+  if(F.variant)order=[F.variant];else if(cause==='blast')order=['blast','back','fwd','crumple'];else if(cause==='melee')order=seed<.6?['crumple','fwd']:['fwd','crumple'];
+  else if(was)order=['crumple'];else if(wall<.9&&rel<.4)order=['slump'];else if(rel>.35)order=['fwd','crumple'];else if(rel<-.35)order=seed<.45?['back','spin','crumple']:seed<.75?['spin','back','crumple']:['crumple'];else order=['spin','back','fwd','crumple'];
+  const D={t0:F.dieT!==undefined?F.dieT:n.fall>=.99&&F.act!=='die'?t-99:t,seed,sg,yaw0:yaw,yawF:yaw,bp:0,dx:0,dz:0,v:'crumple',gun:guard||F.L.style==='ally'||!!F._armed,start:F.an&&F.an.P?Object.assign({},F.an.P):null};
+  for(const v of order){const forced=!!F.variant;
+    if(v==='back'){const y=yaw+sg*.35*seed;if(forced||room(y+Math.PI)){D.v=v;D.yawF=y;D.bp=-1.47;break}}
+    else if(v==='fwd'){const y=yaw+sg*.3*seed;if(forced||room(y)){D.v=v;D.yawF=y;D.bp=1.47;break}}
+    else if(v==='spin'){let ok=false;for(const s2 of[sg,-sg]){const y=yaw+s2*(1.7+seed);if(forced||room(y+Math.PI)){D.v=v;D.yawF=y;D.bp=-1.47;ok=true;break}}if(ok)break}
+    else if(v==='blast'){const d=dist(kd,3.3);if(forced||d>=1.7){const sft=clamp(d-1.75,0,1.5);D.v=v;D.yaw0=D.yawF=kd+Math.PI;D.bp=-1.47;D.dx=Math.sin(kd)*sft;D.dz=Math.cos(kd)*sft;break}}
+    else if(v==='slump'){const sft=Math.max(0,Math.min(wall,.9)-.32);D.v=v;D.yawF=kd+Math.PI;D.dx=Math.sin(kd)*sft;D.dz=Math.cos(kd)*sft;break}
+    else{D.v='crumple';break}}
+  return D}
+function iwDiePose(D,u){const sg=D.sg,sm=k=>{k=clamp(k,0,1);return k*k*(3-2*k)},K=o=>Object.assign({dy:0,lean:0,sway:0,hy:0,hp:0,sL:0,sR:0,aL:.07,aR:.07,eL:.3,eR:.3,hL:.04,hR:.04,kL:.1,kR:.1,tw:0,bp:0,lift:0,seat:0},o),P={},mix=(a,b,k)=>{for(const f in b)if(f!=='seat')P[f]=(a[f]||0)+((b[f]||0)-(a[f]||0))*k;P.seat=0;return P},
+    st=K(D.start||{}),fw=D.v==='fwd'?1:-1;st.seat=0;st.bp=0;st.lift=0;
+  const hit=K(Object.assign({},st,{lean:st.lean+.28*fw,hp:-.3*fw,aL:.5,aR:.45,sway:.12*sg,tw:.2*sg,dy:st.dy-.04})),
+    buckle=K({dy:-.3,lean:.22*fw,sway:.15*sg,hp:.25,hy:.3*sg,sL:-.25,sR:-.1,aL:.45,aR:.3,eL:.5,eR:.7,hL:.75,hR:.5,kL:1.35,kR:1.05,tw:.15*sg}),
+    lieB=K({bp:-1.47,lift:.02,hy:.6*sg,hp:-.15,sL:-.12,sR:-.2,aL:1.0,aR:.7,eL:.5,eR:.95,hL:.12,hR:.32,kL:.3,kR:.8,tw:.15*sg,lean:-.03}),
+    lieF=K({bp:1.47,lift:.04,hy:.9*sg,hp:-.25,sL:-.08,sR:-.12,aL:1.3,aR:.85,eL:.2,eR:.15,hL:.05,hR:.02,kL:.15,kR:.6,tw:.12*sg});
+  if(D.v==='slump'){const lean=K({dy:-.1,lean:-.2,hp:-.2,sL:-.2,sR:-.1,aL:.4,aR:.35,hL:.3,hR:.2,kL:.5,kR:.35}),sit=K({dy:-.78,lean:-.24,hp:.1,sL:.15,sR:.1,aL:.3,aR:.35,eL:.35,eR:.2,hL:1.45,hR:1.3,kL:.12,kR:.55,sway:.08*sg});
+    if(u<.1)mix(st,hit,sm(u/.1));else if(u<.35)mix(hit,lean,sm((u-.1)/.25));else{const k=(u-.35)/.65;mix(lean,sit,k>=1?1:k*k)}P.hp+=.5*sm((u-.85)/.4);P.hy=.35*sg*sm((u-.85)/.5);P.sway+=.1*sg*sm((u-1.1)/.6);return P}
+  if(D.v==='crumple'){const kn=K({dy:-.5,lean:.2,hp:.3,sL:-.1,sR:.1,aL:.25,aR:.25,eL:.4,eR:.5,hL:1.35,hR:1.2,kL:1.9,kR:1.8,sway:.05*sg}),heap=K({dy:-.64,lean:.95,hp:.5,hy:.5*sg,sway:.3*sg,sL:.55,sR:.3,aL:.3,aR:.5,eL:.4,eR:.7,hL:1.55,hR:1.3,kL:2.3,kR:2.1,tw:.2*sg});
+    if(u<.1)mix(st,hit,sm(u/.1));else if(u<.45){const k=(u-.1)/.35;mix(hit,kn,k*k)}else mix(kn,heap,sm((u-.45)/.5));if(u>.45&&u<.8)P.lift=.03*Math.abs(Math.sin((u-.45)*18))*Math.exp(-(u-.45)*8);return P}
+  if(D.v==='blast'){const air=K({dy:.1,lean:-.3,sway:.12*sg,hp:-.5,sL:-1.1,sR:-.8,aL:1.0,aR:1.25,eL:.4,eR:.5,hL:.9,hR:.45,kL:1.1,kR:.6,tw:.25*sg,bp:-.85});
+    if(u<.6){const k=u/.6;mix(st,air,sm(k*2.2));P.bp=-1.2*k*k-.1*k;P.lift=.55*Math.sin(Math.PI*k)}else mix(Object.assign({},air,{bp:-1.3}),lieB,sm((u-.6)/.3));
+    if(u>.6)P.lift+=.09*Math.abs(Math.sin((u-.6)*13))*Math.exp(-(u-.6)*6);return P}
+  // back, fwd and spin: the hit, the knees going, the fall (quickening, as a fall does), the floor, a small bounce, the limbs coming to rest
+  const lie=D.v==='fwd'?lieF:lieB;if(u<.1)return mix(st,hit,sm(u/.1));if(u<.34)mix(hit,buckle,sm((u-.1)/.24));else mix(buckle,lie,sm((u-.34)/.42));
+  {const k=clamp((u-.26)/.48,0,1);P.bp=D.bp*k*k}if(u>.74)P.lift=(P.lift||0)+.06*Math.abs(Math.sin((u-.74)*15))*Math.exp(-(u-.74)*7);
+  if(u>.74){const r=sm((u-.74)/.6);P.hy=lie.hy*(.3+.7*r);P.kR=lie.kR*(.6+.4*r);P.aL=lie.aL*(.8+.2*r)}return P}
+// a walking robot's end: 0 to about 1.6 s. Its legs give one side at a time and it grinds down, shuddering, throwing sparks.
+// Returns [pitch, roll, drop (m), sparking (0/1)] for the one who draws it.
+function iwRobotDie(u){const sm=k=>{k=clamp(k,0,1);return k*k*(3-2*k)},a=sm(u/.5),b=sm((u-.45)/.6),c=sm((u-1)/.6),sh=u<1.5?Math.sin(u*47)*.025*(1-u/1.5):0;return[.16*a+.42*b+.14*c+sh,.22*a-.1*b+.1*c+sh*.7,.1*a+.18*b+.1*c,u<2.4?1:0]}
 // sparks (an EMP on a robot or drone, a cut cable): call while the effect lasts, with its age in seconds
 function iwFxSparks(H,rel,x,y,z,age,n){const cube=htUnit('cube');G.enable(G.BLEND);G.blendFunc(G.ONE,G.ONE);G.depthMask(false);for(let i=0;i<(n||8);i++){const u=(age*(1.6+i*.23)+i*.37)%1,a=i*2.4+Math.floor(age*(1.6+i*.23)+i*.37)*1.9,r=.15+u*.55;rel(x+Math.cos(a)*r,y+.25*Math.sin(a*1.7)+u*.5-u*u*.9,z+Math.sin(a)*r,H.q,.035*(1-u)+.012);_iwC[0]=.6;_iwC[1]=.85;_iwC[2]=1;drawMesh(cube,MM,_iwC,ZERO3,1-u)}G.disable(G.BLEND);G.depthMask(true)}
 // where each part's joint is, and how it is turned (in the place's own frame): 11 parts
@@ -492,7 +539,7 @@ function iwCast(H,n,i){const Pl=H.Pl,S0=Pl.S,R=Pl.rooms[n.room]||{},u=R.use||n.r
     else if(u==='market'||u==='markt'||u==='exch')role=r1<.8?'civ':'pilot';else role=r1<.5?'civ':r1<.72?'pilot':r1<.84?'crew':r1<.93?'guard':'officer'}
   if(!act){if(n.name)act='wave';else if(n.sit)act=r2<.5?'drink':'sit';else if(n.path)act=role==='crew'&&r2<.5?'carry':'walk';else if(role==='bar')act='bar';else if(u==='shop'||u==='exch'||u==='defence')act='work';else act=r2<.35?'talk':'idle'}
   let acc=S0.acc;if(n.name&&n.tint)acc=n.tint;const style=n.name?'company':S0.key==='lair'?'lair':S0.key;
-  const bd=iwBody(style,h);n.fig={L:iwLivery(style,role,h%4,acc),act,sc:(n.sc||1)*bd[1],bw:bd[0]/bd[1],tint:new Float32Array([.9+.2*r1,.9+.2*r2,.9+.2*((h>>20)%100)/100]),ph:(h%628)/100,sit:act==='sit'||act==='drink'};return n.fig}
+  const bd=iwBody(style,h);n.fig={L:iwLivery(style,role,h%4,acc),act,sc:(n.sc||1)*bd[1],bw:bd[0]/bd[1],tint:new Float32Array([.9+.2*r1,.9+.2*r2,.9+.2*((h>>20)%100)/100]),ph:(h%628)/100,sit:act==='sit'||act==='drink'||act==='sitwork'};return n.fig}
 function iwPersonAt(n,t,o){if(!n.path){o.x=n.x;o.z=n.z;o.y=n.y||0;o.yaw=n.yaw||0;return o}const p=n.path;let L=0;const seg=[];for(let i=1;i<p.length;i++){const d=hyp(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);seg.push(d);L+=d}
   let u=((t*n.sp+n.ph*7)%(2*L)+2*L)%(2*L),back=false;if(u>L){u=2*L-u;back=true}let i=0;while(i<seg.length-1&&u>seg[i]){u-=seg[i];i++}const k=seg[i]?clamp(u/seg[i],0,1):0;
   o.x=p[i][0]+(p[i+1][0]-p[i][0])*k;o.z=p[i][1]+(p[i+1][1]-p[i][1])*k;o.y=n.y||0;{const yw=Math.atan2(p[i+1][0]-p[i][0],p[i+1][1]-p[i][1])+(back?Math.PI:0);if(n._yw===undefined||Math.abs(t-(n._yt||0))>.5)n._yw=yw;else n._yw+=Math.atan2(Math.sin(yw-n._yw),Math.cos(yw-n._yw))*Math.min(1,Math.abs(t-n._yt)*7);n._yt=t;o.yaw=n._yw}return o}
@@ -503,11 +550,17 @@ function iwPeople(H,rel,t){if(IW_PPL.tfix!=null)t=IW_PPL.tfix;const t0=performan
   // a shot just fired by a figure (the fight keeps its beams in H.bd.fx): its kick and its muzzle flash
   if(H.bd&&H.bd.fx)for(const q of H.bd.fx){const nn=q.src&&q.src.n;if(nn&&nn.fig&&!(nn.fig.shot>=q.t))nn.fig.shot=q.t}
   for(const o of V){const n=o.n,F=n.fig||iwCast(H,n,o.i),M=iwSuit(F.L),sc=F.sc,qy=qAxis(0,1,0,o.yaw,_iwq);
-    if(n.fall){qMul(H.q,qMul(qy,qAxis(1,0,0,-n.fall*Math.PI/2,_iwq3),_iwq3),_iwq2);rel(o.x,o.y+.16*n.fall,o.z,_iwq2,sc*(F.bw||1),sc,sc*(F.bw||1));drawMesh(M.std,MM,F.tint);continue}
+    if(n.fall||F.act==='die'){const D=F.die||(F.die=iwDieInit(H,n,F,o,t)),u=t-D.t0,sm=k=>{k=clamp(k,0,1);return k*k*(3-2*k)},sh=D.v==='blast'?1-Math.pow(1-clamp(u/.6,0,1),2):sm((u-.08)/.3),px=o.x+D.dx*sh,pz=o.z+D.dz*sh,yw=D.yaw0+(D.yawF-D.yaw0)*sm((u-.08)/.5),sw=sc*(F.bw||1);
+      if(na<IW_PPL.cap&&o.d<IW_PPL.near){na++;_iwo2.x=px;_iwo2.y=o.y;_iwo2.z=pz;const J=iwJoints(_iwo2,iwDiePose(D,u),sc,qAxis(0,1,0,yw,_iwq),F.bw);for(let j=0;j<11;j++){const p=J[j];qMul(H.q,p.q,_iwq2);rel(p.x,p.y,p.z,_iwq2,sw,sc,sw);drawMesh(M[p.k],MM,F.tint)}}
+      else{const k=sm(u/.7),flat=D.bp?-Math.sign(D.bp)*-1:0;if(D.bp){qMul(H.q,qMul(qAxis(0,1,0,yw,_iwq),qAxis(1,0,0,D.bp*k*1.06,_iwq3),_iwq3),_iwq2);rel(px,o.y+.16*k,pz,_iwq2,sw,sc,sw);drawMesh(M.std,MM,F.tint)}else{qMul(H.q,qAxis(0,1,0,yw,_iwq),_iwq2);rel(px,o.y-.3*k*sc,pz,_iwq2,sw,sc,sw);drawMesh(M.sit||M.std,MM,F.tint)}}
+      // the weapon, dropped beside the body
+      if(D.gun&&u>.3&&o.d<IW_PPL.near){const k=sm((u-.3)/.25),a=yw+D.sg*1.3;qMul(H.q,qMul(qAxis(0,1,0,yw+D.seed*3,_iwq),qAxis(0,0,1,Math.PI/2*k,_iwq3),_iwq3),_iwq2);rel(px+Math.sin(a)*.55,o.y+.04+(1-k)*.8,pz+Math.cos(a)*.55,_iwq2,sc);drawMesh(iwGunMesh(F.L),MM,ONE3)}
+      n._mz=null;continue}
     if(na<IW_PPL.cap&&o.d<IW_PPL.near){na++;const act=F.act,P=iwAnim(n,F,o,t),J=iwJoints(o,P,sc,act==='knockdown'&&F.kdir!==undefined?qAxis(0,1,0,F.kdir+Math.PI,_iwq):qy,F.bw),sw=sc*(F.bw||1);
       for(let j=0;j<11;j++){const p=J[j];qMul(H.q,p.q,_iwq2);rel(p.x,p.y,p.z,_iwq2,sw,sc,sw);drawMesh(M[p.k],MM,F.tint)}
       if(act==='carry'){const a=J[4],b=J[7];qMul(H.q,qy,_iwq2);const v={x:0,y:0,z:0};qRot(qy,0,-.05,.42*sc,v);rel((a.x+b.x)/2+v.x,(a.y+b.y)/2+v.y-.1,(a.z+b.z)/2+v.z,_iwq2,.42*sc);drawMesh(iwUnitCrate(),MM,DR_CT[o.i%5])}
-      if(F._armed&&act!=='knockdown'){const p=J[8],v={x:0,y:0,z:0},qg=qMul(p.q,qAxis(1,0,0,Math.PI/2,_iwq3),_iwq3);qRot(p.q,0,-.3*sc,.035*sc,v);const gx=p.x+v.x,gy=p.y+v.y,gz=p.z+v.z;qMul(H.q,qg,_iwq2);rel(gx,gy,gz,_iwq2,sc);drawMesh(iwGunMesh(F.L),MM,ONE3);
+      if(F._armed&&(P.seat||act==='work'||act==='bar'||act==='carry'||act==='drink')){const p=J[1],v={x:0,y:0,z:0},qg=qMul(p.q,qMul(qAxis(0,0,1,.5,_iwq3),qAxis(1,0,0,-Math.PI/2,_iwq2),_iwq3),_iwq3);qRot(p.q,.05*sc,.5*sc,-.17*sc,v);qMul(H.q,qg,_iwq2);rel(p.x+v.x,p.y+v.y,p.z+v.z,_iwq2,sc);drawMesh(iwGunMesh(F.L),MM,ONE3);n._mz=null}
+      else if(F._armed&&act!=='knockdown'){const p=J[8],v={x:0,y:0,z:0},qg=qMul(p.q,qAxis(1,0,0,Math.PI/2,_iwq3),_iwq3);qRot(p.q,0,-.3*sc,.035*sc,v);const gx=p.x+v.x,gy=p.y+v.y,gz=p.z+v.z;qMul(H.q,qg,_iwq2);rel(gx,gy,gz,_iwq2,sc);drawMesh(iwGunMesh(F.L),MM,ONE3);
         qRot(qg,0,.055*sc,IW_GUN_MZ*sc,v);const mz=n._mz||(n._mz=[0,0,0]);mz[0]=gx+v.x;mz[1]=gy+v.y;mz[2]=gz+v.z;
         if(F.shot!==undefined&&t-F.shot>=0&&t-F.shot<.07){const k=1-(t-F.shot)/.07;G.enable(G.BLEND);G.blendFunc(G.ONE,G.ONE);G.depthMask(false);rel(mz[0],mz[1],mz[2],_iwq2,.07*sc*(.6+k),.07*sc*(.6+k),.2*sc*(.6+k));_iwC[0]=1;_iwC[1]=.6;_iwC[2]=.35;drawMesh(htUnit('cube'),MM,_iwC,ZERO3,k);G.disable(G.BLEND);G.depthMask(true)}}else n._mz=null;
       if(act==='drink'){const p=J[7],v={x:0,y:0,z:0};qRot(p.q,0,-.36*sc,.07*sc,v);qMul(H.q,p.q,_iwq2);rel(p.x+v.x,p.y+v.y,p.z+v.z,_iwq2,.07*sc,.11*sc,.07*sc);_iwC[0]=.8;_iwC[1]=.7;_iwC[2]=.35;drawMesh(htUnit('cube'),MM,_iwC)}}
@@ -585,8 +638,8 @@ function iwOverlay(H,def){const c=octx,P=S.player,p=W.player,Pl=H.Pl,o={x:0,y:0,
   if(nopanel)for(const s of Pl.screens){if(s.room&&s.room!==H.room&&!(s.rooms&&s.rooms.includes(H.room)))continue;lrScreen(H,s.a,s.b,s.c,s.w,s.h,(cc,w,h)=>s.fn(cc,w,h,H,SF))}
   c.setTransform(DPR,0,0,DPR,0,0);c.textAlign='center';
   if(walk){
-    for(const s of Pl.signs){if(s.room&&s.room!==H.room)continue;if(Math.abs(s.y-H.y)>(s.far?40:6))continue;const q=lrProj(H,s.x,s.y,s.z,o);if(q.behind||q.d>(s.far||26)||q.d<1.2)continue;c.font=`700 ${s.big?15:12}px ${SF}`;c.fillStyle=s.col||'rgba(236,228,207,.85)';c.fillText(String(s.t).toUpperCase(),q.x,q.y);if(s.t2){c.font=`500 11px ${SF}`;c.fillStyle='rgba(200,210,225,.75)';c.fillText(typeof s.t2==='function'?s.t2(H):s.t2,q.x,q.y+14)}}
-    for(const Sh of Pl.shut){if(Sh.R.id!==H.room)continue;const hz=Sh.side==='n'||Sh.side==='s',x=hz?Sh.c:(Sh.side==='w'?Sh.R.x0:Sh.R.x1),z=hz?(Sh.side==='n'?Sh.R.z0:Sh.R.z1):Sh.c,q=lrProj(H,x,Sh.R.y+3.4,z,o);if(q.behind||q.d>30)continue;c.font=`600 11px ${SF}`;c.fillStyle='rgba(240,178,74,.7)';c.fillText(Sh.txt.toUpperCase(),q.x,q.y)}
+    for(const s of Pl.signs){if(s.room&&s.room!==H.room)continue;if(Math.abs(s.y-H.y)>(s.far?40:6))continue;const q=lrProj(H,s.x,s.y,s.z,o);if(q.behind||q.d>(s.far||26)||q.d<1.2)continue;if(typeof iwSignBoard==='function'&&IW_ART.on){iwSignBoard(H,s);c.setTransform(DPR,0,0,DPR,0,0);c.textAlign='center';continue}c.font=`700 ${s.big?15:12}px ${SF}`;c.fillStyle=s.col||'rgba(236,228,207,.85)';c.fillText(String(s.t).toUpperCase(),q.x,q.y);if(s.t2){c.font=`500 11px ${SF}`;c.fillStyle='rgba(200,210,225,.75)';c.fillText(typeof s.t2==='function'?s.t2(H):s.t2,q.x,q.y+14)}}
+    for(const Sh of Pl.shut){if(Sh.R.id!==H.room)continue;const hz=Sh.side==='n'||Sh.side==='s',x=hz?Sh.c:(Sh.side==='w'?Sh.R.x0:Sh.R.x1),z=hz?(Sh.side==='n'?Sh.R.z0:Sh.R.z1):Sh.c,q=lrProj(H,x,Sh.R.y+3.4,z,o);if(q.behind||q.d>30)continue;if(typeof iwBoard==='function'&&IW_ART.on){iwBoard(H,x,Sh.R.y+3.4,z,Sh.side==='w'?1:Sh.side==='e'?-1:0,Sh.side==='n'?1:Sh.side==='s'?-1:0,Sh.txt,'',{col:'rgba(240,178,74,.95)'});c.setTransform(DPR,0,0,DPR,0,0);c.textAlign='center';continue}c.font=`600 11px ${SF}`;c.fillStyle='rgba(240,178,74,.7)';c.fillText(Sh.txt.toUpperCase(),q.x,q.y)}
     for(const n of(H.guests||[])){if(n._x===undefined)continue;const q=lrProj(H,n._x,n._y+1.98,n._z,o);if(q.behind||q.d>30)continue;c.font=`700 12px ${SF}`;c.fillStyle='#bfe9ff';c.fillText(n.name,q.x,q.y);c.font=`500 10px ${SF}`;c.fillStyle='rgba(200,210,225,.75)';c.fillText(n.sub||'pilot',q.x,q.y+12)}
     if(def.signs)try{def.signs(H,c,o,SF)}catch(e){lrErr(e)}}
   const near=lrNear();

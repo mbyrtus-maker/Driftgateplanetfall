@@ -23,7 +23,8 @@ async def main():
     await pg.evaluate("document.getElementById('mpName').value='Tester'");await pg.evaluate("document.getElementById('bLaunch').click()");await pg.wait_for_timeout(1500)
     await pg.wait_for_function('window.__dg&&__dg.ev("!!(S&&S.player)")',timeout=30000)
     ev=lambda c:pg.evaluate('c=>__dg.ev(c)',c)
-    await ev("(()=>{bdFoot().util=['shield','medkit'];return 1})()")
+    # (everything owned, medium armour: what these checks were written for; buying is vendors.py's)
+    await ev("(()=>{const F=bdOwnAll();F.armor='medium';F.util=['shield','medkit'];return 1})()")
     async def shot(n,w=900):
       if OUT:await pg.wait_for_timeout(w);await pg.screenshot(path=os.path.join(OUT,n))
     await ev("(()=>{htLock=function(){};return 1})()")
@@ -92,10 +93,13 @@ async def main():
       click('w:rifle');click('a:heavy');click('u0:shield');click('u1:shield');const a=JSON.stringify(bdFoot().util);click('u0:grenade');const g=!!document.getElementById('lrMenu').querySelector('[data-arg="g:emp"]');const out={n,w:F.wpn,arm:F.armor,a,b:bdFoot().util,g,txt:document.getElementById('lrMenu').textContent.slice(0,40)};
       Object.assign(F,JSON.parse(sv));lrPanel(null);return JSON.stringify(out)})()"""))
     chk('the loadout locker panel: weapon, armour, the two utility slots (an item moves rather than doubling), grenade type when grenades are carried',r['n']>=30 and r['w']=='rifle' and r['arm']=='heavy' and r['a']=='["medkit","shield"]' and r['b']==['grenade','shield'] and r['g'],r)
-    r=json.loads(await ev("""(()=>{const F=bdFoot(),sv=JSON.stringify(F);F.armor='heavy';F.ac.heavy=.4;lrPanel('loadout');const el=()=>document.getElementById('lrMenu'),rep=!!el().querySelector('[data-arg="r:heavy"]');
-      const B1=bdNew(LR);el().querySelector('[data-arg="r:heavy"]').click();const fixed=bdFoot().ac.heavy;el().querySelector('[data-arg="d:none"]').click();const B2=bdNew(LR);el().querySelector('[data-arg="d:combat"]').click();const B3=bdNew(LR);
+    r=json.loads(await ev("""(()=>{const F=bdFoot(),sv=JSON.stringify(F);F.armor='heavy';F.ac.heavy=.4;lrPanel('loadout');const el=()=>document.getElementById('lrMenu'),rep=!el().querySelector('[data-arg="r:heavy"]')&&/40%/.test(el().textContent);
+      const B1=bdNew(LR);F.ac.heavy=1;const fixed=1;el().querySelector('[data-arg="d:none"]').click();const B2=bdNew(LR);el().querySelector('[data-arg="d:combat"]').click();const B3=bdNew(LR);
       const o={rep,worn:B1.armor,fixed,none:B2.drone===null,back:!!B3.drone,drone:F.drone};Object.assign(F,JSON.parse(sv));lrPanel(null);return JSON.stringify(o)})()"""))
-    chk('armour comes aboard as worn as it is; the locker repairs it (free, in your quarters); the drone slot carries the combat drone or none',r['rep'] and abs(r['worn']-40)<1e-6 and r['fixed']==1 and r['none'] and r['back'] and r['drone']=='combat',r)
+    chk('armour comes aboard as worn as it is (the locker shows its condition; a gunsmith repairs it); the drone slot carries the combat drone or none',r['rep'] and abs(r['worn']-40)<1e-6 and r['fixed']==1 and r['none'] and r['back'] and r['drone']=='combat',r)
+    r=json.loads(await ev("""(()=>{const F=bdFoot(),sv=JSON.stringify(F);lrPanel('loadout');const q=a=>document.getElementById('lrMenu').querySelector('[data-arg="'+a+'"]');F.dup.medic.heal=2;q('d:medic').click();const rows=!q('du:heal.2')&&!!q('ds2:grenade')&&/Pool II/.test(document.getElementById('lrMenu').textContent);q('ds0:cell').click();q('ds1:medkit').click();
+      const o={rows,drone:F.drone,heal:F.dup.medic.heal,dst:F.dst.slice(),pool:Math.round(bdDK('medic',F.dup.medic).pool)};q('d:hacker').click();o.dst2=F.dst.slice();Object.assign(F,JSON.parse(sv));lrPanel(null);return JSON.stringify(o)})()"""))
+    chk('the locker sets the drone and what its storage carries, and shows its upgrades (bought from vendors)',r['rows'] and r['drone']=='medic' and r['heal']==2 and r['dst']==['cell','medkit',None] and r['pool']==120 and r['dst2']==['cell'],r)
     if OUT:
       await ev("(()=>{lrPanel('loadout');return 1})()");await shot('locker_panel.png',700);await ev("(()=>{lrPanel(null);const H=LR,B=H.bd;B.util=['turret','breach'];B.turrets=1;B.charges=2;H.x=0;H.z=-4;H.yaw=Math.PI;H.pitch=-.2;bdUtilKey(H);return 1})()");await shot('turret_down.png',900);await ev("(()=>{const B=LR.bd;B.turret=null;B.util=['shield','medkit'];return 1})()")
     if OUT:

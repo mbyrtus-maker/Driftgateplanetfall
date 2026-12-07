@@ -11,6 +11,8 @@
 
 - **Exception (the user, 28 Nov 2026): free starter miners.** A new Depot (a player's or a power's) and a Station you upgrade to start with 3 Light Miners made from nothing, and each new Brood Bloom Node grows 6 grazers the same way, to fast-track the galaxy ("We are breaking our economy time for this so we can fast track the galaxy a little"). The ore they mine is real rock as always.
 
+- **Exception (the user, 6 Dec 2026): on-foot gear at vendors.** Vendors on foot stock on-foot gear (weapons, upgrades, armour, utilities, drones) from nothing; the player pays cash for it ("Vendors stock it from nothing and you pay for it. We may tie it into the economy later."). The credits still move exactly (to the vendor's owner), so the ledger stays exact.
+
 ## Settled findings (read before stating a cause)
 Causes and decisions the user has confirmed or corrected. They override anything older in `BEYOND_DESIGN.md`. **Before you state why something happened, look it up here or in the design notes; don't go from memory or an earlier summary.** When the user corrects a finding, add or fix it here in the same turn, and mark the old claim where it stands in `BEYOND_DESIGN.md` with a one-line *Superseded: …* note.
 - **The Brood's fall to 2–7% (28 Nov 2026):** the powers' free Light Miners on every new depot (`9ae6e34`, `47b3ff6`, 25 Nov), confirmed by replays built from source (20% just before, 2% just after). Balanced by option 3 (the user): each new Bloom Node grows 6 grazers at once (`FM.brood`) and Brood grazing 1.6. War check, 150 galaxies, 16 h, PPORT=mw: Brood 19%, Varkesh 27, Ostrova 19, Halcyon 18, unfinished 17% (the stalls were 20% before the miners too). Grazing alone (1.2, 1.6) did nothing; 6 grazers alone gave 13%.

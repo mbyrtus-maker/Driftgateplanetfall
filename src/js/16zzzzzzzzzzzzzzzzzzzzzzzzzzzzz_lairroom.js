@@ -357,6 +357,7 @@ function lrUseS(s){const H=LR;if(!H||!s)return;
   if(s.kiosk){lrFast(true);return}
   if(s.id==='bed'){H.back={x:H.x,z:H.z,yaw:H.yaw};H.mode='lie';H.yaw=H.by=H.Pl.bed.lie===undefined?-Math.PI/2:H.Pl.bed.lie;H.pitch=H.bp=.04;H.lieT=S.T;try{lrRestSync()}catch(e){}
     const n=H.site&&H.site.coolTxt||`${LRM.cool} times faster again`;flash(NET.on?`You lie down. Heat cools ${n} while you rest. E gets you up.`:`You lie down. The galaxy's clock runs ${LRM.warp} times faster and heat cools ${n} while you rest. E gets you up.`);return}
+  if(s.vendor){H.vdi=s.vdi;dockErr='';lrPanel('vendor');return}
   if(s.id==='lockr'){if(H.R&&typeof drRole==='function'&&drRole(H.R)==='guest'){flash('That is not your locker.');return}lrPanel('loadout');return}
   if(H.site){H.site.use(H,s);return}
   if(s.id==='term'){lrDock('upg');return}if(s.id==='cargo'){lrDock('storage');return}if(s.id==='shop'){lrDock('fab');return}
@@ -386,7 +387,7 @@ function lrPanelEl(id,html){let el=document.getElementById(id);if(!el||!el.datas
   if(el._h!==html){el.innerHTML=html;el._h=html}el.hidden=false;return el}
 function lrPanelHide(){for(const id of['lrMenu','lrNews'])try{const el=document.getElementById(id);if(el&&el.dataset&&el.dataset.lrp==='1')el.hidden=true}catch(e){}}
 function lrStolen(P){const o=[];for(const k in P.stol||{}){const n=Math.min(stolTot(P,k),P.cargo[k]||0);if(n>0&&ITEMS[k])o.push({k,n,all:P.cargo[k]||0,by:Object.keys(P.stol[k]).filter(f=>P.stol[k][f]>0)})}return o}
-function lrPanelHtml(k){if(k==='fast')return lrFastHtml(LR);if(k==='loadout')return bdLockerHtml(LR);if(LR.site&&k!=='menu')return LR.site.panelHtml(LR,k);const H=LR,P=S.player,L=H.L,HN=c=>esc(FAC(P.faction).hulls[c]||CLASSES[c].name),T=(t,s)=>`<div class="c-title" style="font-size:19px">${t}</div><div class="c-sub" style="margin:4px 0 12px">${s}</div>`,
+function lrPanelHtml(k){if(k==='fast')return lrFastHtml(LR);if(k==='loadout')return bdLockerHtml(LR);if(k==='vendor')return vdHtml(LR);if(LR.site&&k!=='menu')return LR.site.panelHtml(LR,k);const H=LR,P=S.player,L=H.L,HN=c=>esc(FAC(P.faction).hulls[c]||CLASSES[c].name),T=(t,s)=>`<div class="c-title" style="font-size:19px">${t}</div><div class="c-sub" style="margin:4px 0 12px">${s}</div>`,
     X=`<button class="btn" type="button" data-lr="x">Close <kbd>E</kbd></button>`,msg=dockErr?`<div class="note" style="margin:10px 0 0;color:${/^✓|🧺/.test(dockErr)?'var(--good,#7fe3a0)':'var(--amber)'}">${esc(dockErr)}</div>`:'';
   if(k==='menu')return T('Quarters console','Your company\'s books, or the galaxy\'s news.')+`<div class="act" style="justify-content:center;gap:8px;flex-wrap:wrap"><button class="btn pri" type="button" data-lr="co">Company screen <kbd>1</kbd></button><button class="btn pri" type="button" data-lr="news">General news <kbd>2</kbd></button>${X}</div>`;
   if(k==='scrub'){const st=lrStolen(P),room=lairStash(L)-invMass(L.stash),lt=L.lt||[];
@@ -418,7 +419,7 @@ function lrPanel(k){const H=LR;if(!H)return;if(k==='menu')k=null;lrPanelHide();i
   else if(k==='co'){H.viaMenu=true;try{if($('company').hidden)toggleCompany();if($('company').hidden)H.panel=null}catch(e){lrErr(e);H.panel=null}if(!H.panel)htLock()}
   else lrPanelDraw()}
 function lrPanelAct(a,arg){const H=LR;if(!H)return;const P=S.player,L=H.L;
-  if(a==='x'){lrPanel(null);return}if(a==='lo'){try{bdLockerAct(arg)}catch(e){lrErr(e)}lrPanelDraw();return}if(a==='menu'||a==='co'||a==='news'){lrPanel(a);return}if(a==='fast'){lrFastGo(+arg);return}if(H.site){H.site.panelAct(H,a,arg);return}
+  if(a==='x'){lrPanel(null);return}if(a==='lo'){try{bdLockerAct(arg)}catch(e){lrErr(e)}lrPanelDraw();return}if(a==='vd'){try{vdAct(H,arg)}catch(e){lrErr(e)}if(LR&&LR.panel==='vendor')lrPanelDraw();return}if(a==='menu'||a==='co'||a==='news'){lrPanel(a);return}if(a==='fast'){lrFastGo(+arg);return}if(H.site){H.site.panelAct(H,a,arg);return}
   if(a==='sel'){if(arg===L.sid||(H.lv>=2&&(NEIGH[L.sid]||[]).includes(arg))){H.sel=arg;H.mapT=-9}lrPanel(null);return}
   if(!lrOwner(L))return;
   if(a==='scrub1'){lrAct('mv',arg+':in:all');return}
@@ -570,7 +571,7 @@ function lrOverlay(){if(LR.site){LR.site.overlay(LR);return}const H=LR,c=octx,P=
   // the bunk room's plaques: one per crew you employ at your depots
   if(Pl.two&&H.room==='bunk'&&walk){let cr=[];try{cr=lrOwner(L)?lairCrews(P):[]}catch(e){}Pl.bunks.forEach((b,i)=>{const q=lrProj(H,b.x-b.sx*1.05,b.y+.55,b.z,o);if(q.behind||q.d>9)return;const m=cr[i];c.font=`700 12px ${SF}`;c.fillStyle=m?'#f0d28c':'rgba(160,168,182,.7)';c.fillText(m?String(m.name||'Crew').toUpperCase():'EMPTY BUNK',q.x,q.y);
       if(m){c.font=`500 11px ${SF}`;c.fillStyle='rgba(215,222,235,.9)';let hn=m.cls;try{hn=hullName(P.faction,m.cls)||CLASSES[m.cls].name}catch(e){}c.fillText(`${hn} · ${m.job||'idle'} · ${m.at}`,q.x,q.y+14)}})
-    const q=lrProj(H,0,3.6,-Pl.D-Pl.bunkD+.5,o);if(!q.behind&&q.d<14){c.font=`700 12px ${SF}`;c.fillStyle='rgba(240,210,140,.9)';c.fillText(`CREW QUARTERS · ${cr.length} ON THE ROLL`,q.x,q.y)}}
+    const q=lrProj(H,0,3.6,-Pl.D-Pl.bunkD+.5,o);if(typeof iwBoard==='function'&&IW_ART.on){iwBoard(H,0,3.6,-Pl.D-Pl.bunkD+.1,0,1,`Crew quarters · ${cr.length} on the roll`,'',{});c.setTransform(DPR,0,0,DPR,0,0);c.textAlign='center'}else if(!q.behind&&q.d<14){c.font=`700 12px ${SF}`;c.fillStyle='rgba(240,210,140,.9)';c.fillText(`CREW QUARTERS · ${cr.length} ON THE ROLL`,q.x,q.y)}}
   // signs over the berths
   if(walk&&H.room==='hangar'){const sg=(sp,h,a,b,col)=>{const q=lrProj(H,sp.x,(h?h.top:2.2)+1.6,sp.z,o);if(q.behind||q.d>70||q.d<5)return;c.font=`700 13px ${SF}`;c.fillStyle=col;c.fillText(a,q.x,q.y);c.font=`500 11px ${SF}`;c.fillStyle='rgba(200,210,225,.75)';c.fillText(b,q.x,q.y+14)};
     let nm='';try{nm=`${hullName(P.faction,P.cls)} · ${CLASSES[P.cls].name}`}catch(e){nm=String(P.cls)}sg(Pl.ship,H.me,nm.toUpperCase(),'your ship','#bfe9ff');
@@ -579,7 +580,7 @@ function lrOverlay(){if(LR.site){LR.site.overlay(LR);return}const H=LR,c=octx,P=
   // stations
   const near=lrNear();if(walk){for(const s of H.st||[]){if(Math.abs(s.y-H.y)>2.6)continue;if((s.y>1)!==(H.y>2.5)&&H.room!=='hangar')continue;const q=lrProj(H,s.a?s.a[0]:s.x,s.y+(s.id==='bed'?1.3:s.ly||2.25)-.06,s.a?s.a[1]:s.z,o);if(q.behind||q.d>(s.y>1||H.room==='bunk'?12:46))continue;const on=near===s;c.font=`700 ${on?15:13}px ${SF}`;c.fillStyle=on?'#ffd27a':s.shut?'rgba(170,176,190,.6)':'rgba(235,245,255,.95)';c.fillText((s.label||s.name).toUpperCase(),q.x,q.y);c.font=`500 11px ${SF}`;c.fillStyle='rgba(200,210,225,.7)';c.fillText(s.sub,q.x,q.y+14)}
     const S0=Pl.stair,up=H.y>2.5,q=lrProj(H,S0.x1-.6,(up?F:0)+2.2,up?S0.top+.4:S0.foot-.4,o);if(!q.behind&&q.d<40&&(H.room==='hangar'||H.room==='gallery')){c.font=`600 11px ${SF}`;c.fillStyle='rgba(200,210,225,.6)';c.fillText(up?'STAIRS DOWN · THE DECK':'STAIRS · CONTROL ROOM',q.x,q.y)}
-    const dr=(x,y,z,t)=>{const q=lrProj(H,x,y,z,o);if(!q.behind&&q.d<30&&q.d>1.5){c.font=`600 11px ${SF}`;c.fillStyle='rgba(200,210,225,.6)';c.fillText(t,q.x,q.y)}};
+    const dr=(x,y,z,t)=>{if(typeof iwBoard==='function'&&IW_ART.on){iwBoard(H,x,y,z,0,0,t,'',{max:2.2});c.setTransform(DPR,0,0,DPR,0,0);c.textAlign='center';return}const q=lrProj(H,x,y,z,o);if(!q.behind&&q.d<30&&q.d>1.5){c.font=`600 11px ${SF}`;c.fillStyle='rgba(200,210,225,.6)';c.fillText(t,q.x,q.y)}};
     if(H.room==='gallery')dr(0,F+2.95,-Pl.D,'CONTROL ROOM');if(H.room==='ctl'){dr(3,F+2.65,Pl.zc1+.1,'QUARTERS');dr(0,F+2.65,Pl.zc0-.1,'THE BAY')}if(H.room==='bed')dr(3,F+2.65,Pl.zb1-.1,'CONTROL ROOM');
     if(Pl.two&&H.room==='hangar'&&H.y<1)dr(0,3.05,-Pl.D,'CREW BUNK ROOM');if(H.room==='bunk')dr(0,2.75,Pl.zc0-.1,'THE BAY')}
   if(!H.panel){c.fillStyle='rgba(240,240,240,.75)';c.fillRect(VW/2-1.5,VH/2-1.5,3,3)}

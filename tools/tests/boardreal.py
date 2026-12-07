@@ -73,8 +73,10 @@ async def main():
     chk('scuttle: she is sunk, the prize money comes from the prize court as today, all six companies come home',not r['LR'] and not r['alive'] and not r['tok'] and r['got']==r['want'] and r['paid']==r['want'] and r['troops']==6,r)
     # falling back
     await ev(mk);await ev("(()=>{asbKey();return 1})()");await pg.keyboard.press('2');await until('!!(LR&&LR.bd&&LR.bd.allies&&LR.bd.allies.length)',60)
-    r=json.loads(await ev("(()=>{const H=LR,B=H.bd;bdHurtAlly(H,B.allies[0],999);bdHurtAlly(H,B.allies[1],999);window.__arm=B.arm;bdHurtMe(H,B.shield+30);window.__ac=B.armor/B.armorMax;const s=H.st.find(s=>s.id==='retreat');lrUseS(s);return JSON.stringify({LR:!!LR,troops:S.player.troops,alive:__e.alive,hold:!!W.bdOn})})()"))
+    r=json.loads(await ev("(()=>{const H=LR,B=H.bd;bdHurtAlly(H,B.allies[0],999);bdHurtAlly(H,B.allies[1],999);window.__arm=B.arm;bdHurtMe(H,B.shield+30);window.__ac=B.armor/B.armorMax;window.__ms=bdFoot().stock.medkit;window.__mb=B.med;B.hp=50;B.medT=0;window.__mu=bdMed(H);const s=H.st.find(s=>s.id==='retreat');lrUseS(s);return JSON.stringify({LR:!!LR,troops:S.player.troops,alive:__e.alive,hold:!!W.bdOn})})()"))
     w=json.loads(await ev("(()=>{const F=bdFoot(),o={kept:F.ac[__arm],was:__ac};F.ac[__arm]=1;return JSON.stringify(o)})()"))
+    m=json.loads(await ev("(()=>JSON.stringify({before:__ms,after:bdFoot().stock.medkit,used:__mu,aboard:__mb}))()"))
+    chk('a real boarding draws medkits from your stock, and the one you used is gone (the rest come home)',m['used'] and m['aboard']==2 and m['after']==m['before']-1,m)
     chk('a real boarding wears your armour, and it stays worn afterwards',w['kept']<1 and abs(w['kept']-w['was'])<1e-6,w)
     chk('back down the tube: two soldiers lost is half a company; the five whole companies left come home, she is still there',not r['LR'] and r['troops']==5 and r['alive'] and not r['hold'],r)
     # going down, your companies win it without you
