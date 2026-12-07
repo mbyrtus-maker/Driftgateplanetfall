@@ -1,0 +1,101 @@
+# usage: python3 tools/tests/playtest.py   (DG_OUT=<folder> keeps a screenshot of the menu)
+# The playtest menu (the user, 7 Dec 2026: "I need shortcuts to test all this stuff"). Open the game with ?playtest=1; F8 (or the
+# PLAYTEST button) opens the menu. Checks: the sandbox never writes the save (a marker left in storage before the page loads is
+# still there after a save()); F8 opens the menu with every group and the storyline steps; every jump lands in its state (the
+# boarding exercises, the home core stormed, disabled and relit, the carrier window, the corvette's troop bay hatch, the freeport's
+# talkers, bar, roaming dealer, back room with a stolen blueprint, gunsmith, outfitter, cartographer, each kind of giver and a
+# courier receiver, a small trapped ruin, a large ruin, a wreck with scavengers, a wreck with a rival crew, the Loadout tab with
+# everything owned; co-op explained); no page errors; and without ?playtest=1 the menu does not exist.
+import asyncio,json,os
+from playwright.async_api import async_playwright
+GAME='file://'+os.path.abspath(os.environ.get('DG_GAME',os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..','index.html')))
+OUT=os.environ.get('DG_OUT')
+fails=[]
+def chk(name,ok,info=''):
+  print(('ok   ' if ok else 'FAIL ')+name+(' · '+str(info)[:700] if info!='' else ''),flush=True)
+  if not ok:fails.append(name)
+NEAR="(()=>{const s=lrNear();return s?JSON.stringify({id:s.id,over:!!s.wkOver,panel:s.panel||null,dealer:s.wkDealer||null,dlg:!!s.dlg,vdi:s.vdi==null?null:s.vdi,chart:!!s.wkChart,giver:s.wkGiver||null,rcv:s.wkRcv||null}):'null'})()"
+# each jump: id -> a check run after it (JS returning true when it landed in the right state)
+CHECKS=[
+ ('st5',"!!(LR&&LR.mis&&LR.mis.kind==='station'&&LR.mis.lvl===5&&(LR.Pl.lay.craft||[]).length>0)"),
+ ('dgun',"!!(LR&&LR.mis&&LR.mis.kind==='destroyer'&&LR.bd&&LR.bd.foes.some(f=>f.emp&&f.crew))"),
+ ('carrier',"!!(LR&&LR.mis&&LR.mis.kind==='carrier'&&LR.room==='flight')"),
+ ('cvbay',"!!(W.cvBr&&cvBrNear()&&cvBrNear().hatch)"),
+ ('cantina',"!!(LR&&lrNear()&&lrNear().wkOver)"),
+ ('bar',"!!(LR&&lrNear()&&lrNear().panel==='rumour')"),
+ ('dealer',"!!(LR&&lrNear()&&lrNear().wkDealer)"),
+ ('back',"!!(LR&&lrNear()&&lrNear().dlg&&(()=>{const pl=vdPlace(LR);return vdStock(pl,vdVendors(pl).find(v=>v.i===2)).some(x=>x.key.startsWith('bs:'))})())"),
+ ('gun',"!!(LR&&lrNear()&&lrNear().vendor&&lrNear().vdi===0)"),
+ ('kit',"!!(LR&&lrNear()&&lrNear().vendor&&lrNear().vdi===1)"),
+ ('chart',"!!(LR&&lrNear()&&lrNear().wkChart)"),
+ ('g_fixer',"!!(LR&&lrNear()&&/^fx:/.test(lrNear().wkGiver||''))"),
+ ('g_official',"!!(LR&&lrNear()&&/^of:/.test(lrNear().wkGiver||''))"),
+ ('g_sworn',"!!(LR&&lrNear()&&/^sw:/.test(lrNear().wkGiver||''))"),
+ ('g_contact',"!!(LR&&lrNear()&&/^ct:/.test(lrNear().wkGiver||''))"),
+ ('g_gov',"!!(LR&&lrNear()&&/^gv:/.test(lrNear().wkGiver||''))"),
+ ('g_courier',"!!(LR&&lrNear()&&lrNear().wkRcv)"),
+ ('r_trap',"!!(LR&&LR.mis&&LR.mis.wreck&&LR.traps&&LR.traps.length>0&&bdFoot().drone==='scout')"),
+ ('r_large',"!!(LR&&LR.mis&&LR.mis.wreck&&LR.Pl.ord.length===6)"),
+ ('w_scav',"!!(LR&&LR.mis&&LR.mis.wreck&&LR.mis.tgt.wr&&LR.bd.foes.some(f=>f.k==='guard'))"),
+ ('w_rival',"(()=>{if(!(LR&&LR.mis&&LR.mis.wreck&&LR.mis.rival))return false;LR.wkT0-=30;wkWreckTick(LR,.05);return LR.bd.foes.filter(f=>f.rival).length>0})()"),
+ ('loadout',"!!(!LR&&dockTab==='loadout'&&$('dBody').innerHTML.includes('What you own')&&BRD.wpnOrder.every(k=>bdFoot().own.w[k]))"),
+]
+async def main():
+  async with async_playwright() as p:
+    b=await p.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']);ctx=await b.new_context(viewport={'width':1400,'height':860});pg=await ctx.new_page();errs=[]
+    pg.on('pageerror',lambda e:errs.append(str(e)))
+    pg.on('console',lambda m:errs.append('console: '+m.text[:300]) if m.type=='error' and 'Failed to load resource' not in m.text else None)
+    # a marker where the save lives: the sandbox must never write over it
+    await pg.add_init_script("(()=>{try{if(!sessionStorage.getItem('ptm')){localStorage.setItem('dgplanetfall.save.v1','PLAYTEST-MARKER');sessionStorage.setItem('ptm','1')}}catch(e){}})()")
+    await pg.goto(GAME+'?name=Tester&playtest=1',wait_until='domcontentloaded');await pg.wait_for_function('window.__dg&&__dg.ev("MDL.ready")',timeout=120000)
+    await pg.evaluate("document.getElementById('mpName').value='Tester'");await pg.evaluate("document.getElementById('bLaunch').click()");await pg.wait_for_timeout(1500)
+    await pg.wait_for_function('window.__dg&&__dg.ev("!!(S&&S.player)")',timeout=30000)
+    ev=lambda c:pg.evaluate('c=>__dg.ev(c)',c)
+    await ev("(()=>{htLock=function(){};return 1})()")
+    r=json.loads(await ev("(()=>{save();return JSON.stringify({on:PLT.on,save:localStorage.getItem('dgplanetfall.save.v1'),btn:!!document.getElementById('ptBtn')})})()"))
+    chk('?playtest=1 turns the sandbox on: a save() writes nothing over the player\'s save; the PLAYTEST button shows',r['on'] and r['save']=='PLAYTEST-MARKER' and r['btn'],r)
+    await pg.keyboard.press('F8');await pg.wait_for_timeout(400)
+    r=json.loads(await ev("(()=>{const el=document.getElementById('ptMenu');return JSON.stringify({open:!!el&&!el.hidden,n:el?el.querySelectorAll('[data-pt]').length:0,story:!!el&&el.innerHTML.includes('STORYLINE'),groups:['BOARDING','FREEPORT','GIVERS','RUINS AND WRECKS','LOADOUT','CO-OP'].every(g=>el&&el.innerHTML.includes(g))})})()"))
+    chk('F8 opens the menu: every group of jumps and the storyline steps',r['open'] and r['n']>=25 and r['story'] and r['groups'],r)
+    if OUT:await pg.screenshot(path=os.path.join(OUT,'pt_menu.png'))
+    # a click on a jump closes the menu and lands there
+    await pg.click('#ptMenu [data-pt="cantina"]');await pg.wait_for_timeout(1500)
+    r=json.loads(await ev("(()=>{const el=document.getElementById('ptMenu');return JSON.stringify({closed:!el||el.hidden,at:!!(LR&&lrNear()&&lrNear().wkOver)})})()"))
+    chk('clicking a jump closes the menu and puts you there (the cantina\'s talkers)',r['closed'] and r['at'],r)
+    for jid,cond in CHECKS:
+      m=await ev("ptJump(%s)"%json.dumps(jid));await pg.wait_for_timeout(1200)
+      ok=False
+      for i in range(10):
+        try:ok=await ev(cond)
+        except Exception as e:ok=False
+        if ok:break
+        await pg.wait_for_timeout(500)
+      info={'msg':m}
+      if not ok:
+        try:info['near']=await ev(NEAR);info['LR']=await ev("!!LR")
+        except Exception:pass
+      chk('jump %s lands in its state'%jid,ok and m=='',info)
+    # the home core: stormed, the command console disables it, relit at once
+    m=await ev("(()=>{PLT.shortCore=true;BDK.disT=120;return ptJump('core')})()");await pg.wait_for_timeout(1500)
+    r=json.loads(await ev("(()=>JSON.stringify({LR:!!LR,real:!!(LR&&LR.mis&&LR.mis.real),tk:LR&&LR.mis&&LR.mis.st&&LR.mis.st.tk}))()"))
+    chk('storming a power\'s home core: aboard for real at its hangar',m=='' and r['LR'] and r['real'] and r['tk']=='core',{'msg':m,'r':r})
+    m=await ev("ptJump('corecc')");await pg.wait_for_timeout(1500)
+    r=json.loads(await ev("(()=>{const H=LR;if(!H)return JSON.stringify({LR:false});const sid=H.mis.st.sid;lrUseS(lrNear());const panel=H.panel,html=document.getElementById('lrMenu').innerHTML;H.site.def.panelAct(H,'pz','take');return JSON.stringify({LR:true,sid,panel,dis:html.includes('Disable it'),dark:bdDark(sid),left:Math.round(bdDarkLeft(sid))})})()"))
+    chk('at the command console: "Disable it" goes dark, on the short timer (2 minutes)',r.get('panel')=='prize' and r.get('dis') and r.get('dark') and 0<r.get('left',0)<=120,{'msg':m,'r':r})
+    sid=r.get('sid')
+    r=json.loads(await ev("(()=>{ptJump('relight');return JSON.stringify({dark:bdDark(%s)})})()"%json.dumps(sid)))
+    chk('"Relight every disabled core now": it comes back at once',not r['dark'],r)
+    m=await ev("ptJump('coop')")
+    chk('the co-op jump explains how (two players, or tools/tests/mp_wreck.py)','mp_wreck' in m,m)
+    r=json.loads(await ev("(()=>{save();return JSON.stringify({save:localStorage.getItem('dgplanetfall.save.v1')})})()"))
+    chk('after every jump the player\'s save is still untouched',r['save']=='PLAYTEST-MARKER',r)
+    chk('no page errors in the sandbox',not errs,errs[:5])
+    # without ?playtest=1 there is no menu
+    pg2=await ctx.new_page();await pg2.goto(GAME+'?name=Tester',wait_until='domcontentloaded');await pg2.wait_for_function('window.__dg&&__dg.ev("MDL.ready")',timeout=120000)
+    await pg2.evaluate("document.getElementById('mpName').value='Tester'");await pg2.evaluate("document.getElementById('bLaunch').click()");await pg2.wait_for_timeout(1500)
+    await pg2.keyboard.press('F8');await pg2.wait_for_timeout(300)
+    r=json.loads(await pg2.evaluate("c=>__dg.ev(c)","(()=>JSON.stringify({on:PLT.on,menu:!!document.getElementById('ptMenu'),btn:!!document.getElementById('ptBtn'),jump:ptJump('cantina')}))()"))
+    chk('without ?playtest=1: no menu, no button, F8 does nothing, a jump is refused',not r['on'] and not r['menu'] and not r['btn'] and 'off' in r['jump'],r)
+    await b.close()
+  print('PASS' if not fails else 'FAILED: '+', '.join(fails))
+asyncio.run(main())

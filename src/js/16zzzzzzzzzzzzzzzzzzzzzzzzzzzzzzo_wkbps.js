@@ -6,8 +6,8 @@
 // copy at a Station of your own. There is no blueprint system for makers' parts yet (flagged). So a stolen blueprint here is a
 // copy of a relic Pattern blueprint lifted from a power's archive: item bps_<relic> ("Stolen blueprint: ..."), weightless, no
 // material (a blueprint is information: the ledger counts no goods for it). It builds the Pattern exactly as bp_ does, and each
-// build brings heat (smHeat) with the power it was stolen from. FLAGGED for the user: the copy is made from nothing, like the
-// vendors' gear (an economy exception covers on-foot gear only); credits move exactly (to the dealer's patron).
+// build brings heat (smHeat) with the power it was stolen from. Economy exception (the user, 7 Dec 2026, in CLAUDE.md): the
+// stolen copies are made from nothing; the credits move exactly (to the dealer's patron), so the ledger stays exact.
 // Which dealer has which stolen blueprint, and from whom, comes from the galaxy seed: a black-market vendor (a back-room dealer or
 // a roaming dealer) has one in stock WKB.p of the time per restock, one copy. UNTUNED (WKB).
 const WKB={p:.4,price:3800,heat:15};

@@ -5133,3 +5133,23 @@ new `mp_wreck.py`. Untuned: `WKC`, `WKR`, `WKB`.
   as bp_ does; each build brings 15 heat with that power. **Flag for the user:** the copy is made from nothing (a blueprint has no
   material, so the ledger is untouched, but no economy exception covers it); and there is no makers'-part blueprint system yet
   ("legal blueprints at makers' offices" and maker heat need that design first).
+  *Update 7 Dec 2026: the user added the economy exception for stolen blueprint copies (CLAUDE.md).* Trapped sites now always get
+  at least one trap (a small trapped ruin could roll none: the walkruins flake).
+
+### The playtest menu (the user, 7 Dec 2026: "I need shortcuts to test all this stuff")
+File `src/js/16…p_playtest.js`, test `tools/tests/playtest.py`.
+- **Open it:** load the game with `?playtest=1` added to the address (e.g. `index.html?playtest=1`), start a galaxy, then press
+  **F8** (or click the PLAYTEST · F8 button at the bottom of the screen). Without `?playtest=1` none of it exists.
+- **The sandbox** (the cleaner of the two options): a playtest tab writes nothing to the browser's storage for the life of the
+  page (the game's own keys: the save, Pilot XP, Legend points, settings, keys), so the player's save is exactly as it was. The
+  jumps make what each test needs (gear, credits, companies, a crewed emplacement, a wreck) through `devLedger`, so the in-game
+  ledger stays exact; none of it can reach a save. Reload for a fresh sandbox.
+- **Jumps:** Boarding: Station L5 hangar beside the parked ships; destroyer gun deck with the emplacement crewed; storm a power's
+  home core (a short 2-minute timer option), its command console with the way cleared, relight every disabled core now; carrier
+  flight control at the window; the corvette bridge at the troop bay hatch. Freeport: the cantina's talkers, the bar, a roaming
+  dealer (forced present), the back room (a stolen blueprint forced in stock), the gunsmith's and outfitter's shops, the
+  cartographer. Givers: a maker's fixer, a stranger (a real independent pilot moved to the freeport), a duty officer, a liaison
+  (sworn to Halcyon, at war with Varkesh), a contact, a colony governor's aide, a courier receiver. Ruins and wrecks (scout and
+  combat drones owned, the scout set): a small trapped ruin, a large ruin, a space wreck with scavengers, a wreck whose rival crew
+  arrives in 6 s. Loadout: the Loadout tab with everything owned. Co-op: explained (two players, or `tools/tests/mp_wreck.py`).
+  Storyline: each step 5 storyline step with its state and a Go to the jump where it is done.

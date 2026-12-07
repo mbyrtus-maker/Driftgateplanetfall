@@ -233,6 +233,7 @@ js/16zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzl_wkstory.js
 js/16zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzm_wkcoop.js
 js/16zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzn_wkrival.js
 js/16zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzo_wkbps.js
+js/16zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzp_playtest.js
 js/16zzzzzzzzzzzzzzzzzzzz_cockpit.js
 js/17_main.js
 end.html
