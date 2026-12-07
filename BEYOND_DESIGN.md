@@ -4913,3 +4913,20 @@ The user approved a four-stage build on the Lair's walk (uncommitted for review;
 - **Frame rate**: only defenders near you are simulated: your compartment, compartments open to it, any your soldiers are in,
   alerted defenders near you, and any on the move, up to `BRD.gar.live` (16; the nearest first). The others stand at their
   posts, counted and real, until you come near. Same rule planned for your own Lair, Depot or Station when boarded (not built).
+
+### Boarding on foot: grenades that throw people about, guards' weapon states, smoother walking (user, 6 Dec 2026)
+- **Bigger blasts** (user: "Grenades need a bigger blast radius and reaction by those hit"). Frag reach 6 m (was 3.6),
+  damage falling from full at the centre to a quarter at the edge; flash 11 m (was 9); EMP 8 m (was 6); gas cloud 4.5 m (was
+  3.4). All untuned, in `BRD.breach`, `BRD.gren` and `BRD.blast`.
+- **Reactions** (`BRD.blast`). Within 3.4 m of a frag a guard or soldier is knocked down: thrown away from the blast (sliding),
+  lying 1.2 s, getting up 1.5 s. Out to 8 m he staggers (0.8 s). A single hit of 40 damage or more staggers too. Any hit makes
+  him flinch. A flash or gas leaves him blinded. A body in any of these neither moves of its own accord nor fires. A wall or
+  crate between him and the blast spares him. You: the view is shoved (a roll and a dip); within 3.4 m you are thrown back and
+  stumble (slower for 0.7 s); a flash close by makes you stumble too.
+- **EMP**: shuts down robots and drones (yours too) for 18 s, sparking; empties your personal shield.
+- **Guards' weapons** (shown by Fable's animation states): ready at their posts; raised in the moment between seeing you and the
+  first shot (`BRD.g.react`); aimed and firing after that, aiming up or down at you, beams leaving the drawn muzzle; after
+  `BRD.g.vent` bursts (3) they lower the weapon for `BRD.g.ventT` (2.2 s) to vent. Untuned.
+- **Smoother walking**: walkers no longer slow at every corner of a route, only at its end; they turn for the next leg up to
+  0.9 m before a corner when the way is clear; turning is limited to 5 rad/s (was 8). The figures take speed and turning from
+  the movement itself.

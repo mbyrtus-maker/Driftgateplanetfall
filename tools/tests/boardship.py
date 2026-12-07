@@ -219,6 +219,40 @@ async def main():
       H.x=0;H.z=-31;H.yaw=Math.PI;H.pitch=-.3;bdKey(H,'KeyU');const T=B.turret;return JSON.stringify({seen,key,turret:!!T,left:B.turrets,tz:T&&T.z})})()"""))
     ok=await until("BD_SND.allyFire>0&&LR.bd.fx.some(q=>q.src===LR.bd.turret)||LR.bd.foes.some(f=>f.room==='eng'&&(f.dead||f.hp<(f.k==='robot'?BRD.r.hp:BRD.g.hp)||f.armor<(f.k==='robot'?BRD.r.armor:BRD.g.armor)))",60)
     chk('U: the card cloner copies the key from an officer who has not seen you; the turret is set down where you aim and opens fire',not r['seen'] and r['key'] and r['turret'] and r['left']==0 and r['tz']<-32 and ok,r);await shot('17_turret_in_engineering.png',600)
+    # ---- grenades and what they do to people (6 Dec 2026, user: "Grenades need a bigger blast radius and reaction by those hit")
+    await start()
+    r=json.loads(await ev("""(()=>{const H=LR,B=H.bd,G=B.foes.filter(f=>f.k!=='robot'&&!f.dead).slice(0,5),pos=[[0,-3.5],[0,-6.5],[0,-9],[0,-10.7]];H.x=4.2;H.z=-11.4;H.room='breach';B.hp=1e7;
+      G.slice(0,4).forEach((f,i)=>{Object.assign(f,{x:pos[i][0],z:pos[i][1],yaw:0,room:'breach',post:null,zz:false,seen:false,alertT:1e9,hp:BRD.g.hp,armor:BRD.g.armor,cv:null,rx:null,fall:null,path:null,vx:0,vz:0});if(f.n){f.n.x=f.x;f.n.z=f.z}});
+      window.__G=G.slice(0,4);window.__x0=__G.map(f=>[f.x,f.z]);const h0=__G.map(f=>f.hp+f.armor);bdBlast(H,0,-1.5,BRD.breach.fragR,BRD.breach.fragDmg);
+      window.__rs=[];window.__rI=setInterval(()=>{const k=__G[0].rx?__G[0].rx.k:'-';if(__rs[__rs.length-1]!==k)__rs.push(k)},20);
+      return JSON.stringify({R:BRD.breach.fragR,lost:__G.map((f,i)=>Math.round(h0[i]-(f.hp+f.armor))),rx:__G.map(f=>f.rx?f.rx.k:null),kdir:__G[0].rx&&__G[0].rx.kdir,alive:__G.every(f=>!f.dead)})})()"""))
+    chk('a frag reaches 6 m, its damage falling off with distance (none past its reach); within 3.4 m it knocks a guard down, thrown away from it; further out it staggers him; past 8 m nothing',r['R']>=6 and r['lost'][0]>r['lost'][1]>0 and r['lost'][2]==0 and r['lost'][3]==0 and r['rx']==['knockdown','stagger','stagger',None] and abs(abs(r['kdir'])-3.14159)<.05 and r['alive'],r)
+    ok=await until("!__G[0].rx&&!__G[1].rx",240)
+    r=json.loads(await ev("(()=>{clearInterval(__rI);return JSON.stringify({seq:__rs,slid:__x0[0][1]-__G[0].z,slid1:__x0[1][1]-__G[1].z,act:__G[0].n&&__G[0].n.fig?__G[0].n.fig.act:null})})()"))
+    chk('the one knocked down slides back, lies, gets up and carries on; the staggered one is thrown less',ok and r['seq'][:3]==['knockdown','getup','-'] and r['slid']>.5 and 0<r['slid1']<r['slid'] and r['act']!='knockdown',r)
+    # you, two metres from one: hurt, thrown back, the view shoved, a stumble
+    r=json.loads(await ev("""(()=>{const H=LR,B=H.bd;B.hp=BRD.hp;B.armor=B.armorMax||BRD.armor;B.shield=B.shieldMax||0;const h0=B.hp+B.armor+B.shield;H.x=0;H.z=-4;H.yaw=0;window.__z0=H.z;window.__roll=0;window.__rI=setInterval(()=>{window.__roll=Math.max(__roll,Math.abs(LR.roll||0))},15);
+      bdBlast(H,0,-2,BRD.breach.fragR,BRD.breach.fragDmg);window.__tb=W.t;return JSON.stringify({lost:Math.round(h0-(B.hp+B.armor+B.shield)),kv:Math.hypot(B.kvx||0,B.kvz||0),stum:B.stumT-W.t})})()"""))
+    await until("W.t-__tb>1",120)
+    r2=json.loads(await ev("(()=>{clearInterval(__rI);const B=LR.bd;B.hp=1e7;return JSON.stringify({moved:__z0-LR.z,roll:__roll})})()"))
+    chk('you, close to a frag: hurt, thrown back, the view shoved, a stumble',r['lost']>20 and r['kv']>2 and r['stum']>.3 and r2['moved']>.3 and r2['roll']>.02,{'r':r,'r2':r2})
+    # a heavy hit staggers; any hit flinches; a flash blinds
+    r=json.loads(await ev("""(()=>{const H=LR,B=H.bd,f=__G[2],g=__G[3];f.rx=null;bdHurtFoe(H,f,BRD.blast.heavy+5);const st=f.rx&&f.rx.k,fl=f.n.fig?f.n.fig.flinch===W.t:'nofig';g.stunT=W.t+4;window.__gg=g;return JSON.stringify({st,fl})})()"""))
+    ok=await until("__gg.n.fig&&__gg.n.fig.act==='blinded'",60)
+    chk('a heavy hit staggers a guard and any hit flinches him; a flash (or gas) leaves him blinded',r['st']=='stagger' and r['fl'] is True and ok,r)
+    # an EMP: the robot and your drone shut down (sparking), your shield emptied
+    r=json.loads(await ev("""(()=>{const H=LR,B=H.bd,rb=B.foes.find(f=>f.k==='robot');window.__rb0=[rb.x,rb.z,rb.room];rb.x=2;rb.z=-6;rb.room='breach';rb.zz=false;H.x=0;H.z=-5;B.shield=BRD.shield;const D=B.drone;D.x=0;D.z=-5;D.offT=0;
+      B.nades.push({k:'emp',gk:'emp',pts:[[0,1,-5,0],[0,.1,-5,.1]],t0:W.t,t:W.t,x:0,z:-5,mine:1});bdNadeTick(H);const o={R:BRD.gren.empR,off:!!rb.off,spk:rb.spk===W.t,drone:!!D.offT,dspk:D.spk===W.t,shield:B.shield};
+      rb.off=false;rb.empT=0;rb.spk=0;rb.x=__rb0[0];rb.z=__rb0[1];rb.room=__rb0[2];D.offT=0;D.hp=BRD.drone.hp;D.spk=0;return JSON.stringify(o)})()"""))
+    chk('an EMP (8 m) shuts the robot and your drone down, sparking, and empties your shield',r['R']>=8 and r['off'] and r['spk'] and r['drone'] and r['dspk'] and r['shield']==0,r)
+    # a guard who sees you raises his weapon, then aims and fires (from the drawn muzzle); after a few bursts he lowers it to vent
+    await ev("""(()=>{const H=LR,B=H.bd,f=__G[3];Object.assign(f,{stunT:0,rx:null,seen:false,alertT:1e9,x:0,z:-9,yaw:0,hp:BRD.g.hp,cv:null,noCov:true});f.n.x=0;f.n.z=-9;H.x=0;H.z=-3;H.room='breach';H.yaw=Math.PI;B.hp=1e7;BRD.g.see=__see[0];
+      window.__gs=[];window.__gI=setInterval(()=>{const a=f.n.fig?f.n.fig.act:'-';if(__gs[__gs.length-1]!==a)__gs.push(a);for(const q of LR.bd.fx)if(q.src===f&&q.nn===f.n&&f.n._mz){const b=bdBeamFrom(LR,q);if(b===f.n._mz)window.__mzok=1}},15);return 1})()""")
+    ok=await until("__gs.indexOf('raise')>=0&&__gs.indexOf('aimfire')>__gs.indexOf('raise')&&window.__mzok",120)
+    await ev("(()=>{__G[3].ventT=W.t+3;return 1})()");ok2=await until("__gs.lastIndexOf('lower')>__gs.indexOf('aimfire')",120)
+    seq=json.loads(await ev("(()=>{clearInterval(__gI);BRD.g.see=0;return JSON.stringify({seq:__gs.slice(0,10),mz:!!window.__mzok})})()"))
+    chk('a guard who sees you raises his weapon, then aims and fires from its drawn muzzle; venting, he lowers it',ok and ok2,seq)
+    await shot('19_after_the_blast.png',300)
     await ev("(()=>{if(LR)lrLeave(true);return 1})()")
     led=await ev(LED);chk('ledger exact',led=='exact',led);chk('no errors',not errs,errs[:5]);await b.close()
   print('FAILED: '+', '.join(fails) if fails else 'ALL OK',flush=True);sys.exit(1 if fails else 0)
