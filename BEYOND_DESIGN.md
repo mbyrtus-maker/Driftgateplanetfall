@@ -5530,8 +5530,7 @@ values are starting points for a week-long test run, not tuned.
 #### Pilots' companies while the pilot is away (`16o_depots.js`, `16zzzzv_colcrew.js`, `16w_crews.js`, `16n_holdings.js`)
 | Clock | Today | Persistent galaxy |
 |---|---|---|
-| AI crew wages (`DEP.wage`) | 300 cr an hour each, paid each minute; unpaid crews leave | Runs 24 h a day: a company that earns while its owner sleeps is fine; one that doesn't is bankrupt by morning. **Add a "mothball" order:** ships laid up, crews on leave, no wages, no income (a real rule, not a pause). |
-| Ship running costs (Alloy Plate an hour) | hourly | As wages; nothing while mothballed. |
+| Running a company or faction while its pilot is away | the **AI overseer** (designed: "it takes over running the company or faction, including while you are out flying"), the stand-in leader for a declared faction (`16zzi_regent.js`, after 15 min idle), and a declared faction draws kits from its stores with no wages | **The overseer is how a pilot's holdings live through the 24-hour day:** it runs the company or faction, earns, pays and defends while the pilot is offline, so wages (`DEP.wage` 300 cr an hour) and running costs carry on as today. On a server it is handed over at logout as well as when idle; the pilot reads its report at login. (Corrected by the user, 7 Dec 2026: an earlier draft here proposed a "mothball" order instead; it is dropped.) |
 | Depot, Station, Lair attacked while the owner is offline | as now | **Warn the owner** (a message waiting at login, and in the server log); garrison rebuilds as today (`GR.build` 180). No invulnerability: the economy and the war stay real. |
 | A pilot who logs off in flight | today: "left the galaxy", the ship leaves the world | Keep: an offline pilot's ship is not in space. |
 
@@ -5559,13 +5558,18 @@ values are starting points for a week-long test run, not tuned.
 | Exploration firsts | reset each galaxy | Never reset on a server; add new firsts when the map changes (rebellions, creep worlds). |
 
 #### Things used up, and things that pile up
+**Resources don't run dry** (the user, 7 Dec 2026): everything destroyed recycles into the galaxy. A wreck's salvage stays where it
+fell, half its raw ore re-forms there and half heads for the nearest capital and reseeds outward (`16zzzzzzzzzzzz_reseed.js`, the
+50/50 split of 2 Dec 2026); the Brood's biomass and ore fall as wreckage the same way. So unless all fighting stops and everything
+has been built, ore keeps coming back, and the ledger stays exact. (An earlier draft here said ore and deposits needed a new regrowth
+rule; that was wrong.)
+
 | Clock | Today | Persistent galaxy |
 |---|---|---|
-| Ore regrowth (`ECO.resT` 5,400), reseeding (`RS`), planet deposits and wells (finite amounts) | balanced for a galaxy of hours | **Check over a week-long run:** deposits and wells must come back, or the galaxy runs dry within days. |
+| Ore regrowth and reseeding (`ECO.resT` 5,400, `RS`) | the recycling loop above | Keep. The week-long run only confirms the loop keeps turning when wars are quiet (a long peace is the one case where ore could pile up in stores and thin out in the rock). |
 | Rich fields (`RICH.every` 3,600, `cap` 70), comets, ruins (`RU` lifetimes), Unbound lairs (`ULR.cool` 900), artefacts | appear on timers | Keep the timers; **cap how many wait unclaimed**, so a pilot logging in at 3 a.m. finds some, and a week of nobody looking doesn't fill the map. |
-| Corporations (`CE.shut` 7,200, `reborn` 1,800 to 3,600) | as listed | Keep; check over a week that the makers don't all fail or all hoard. |
+| Corporations (`CE.shut` 7,200, `reborn` 1,800 to 3,600) | as listed | Keep. The makers sell to the AI as well as to pilots, so they don't depend on pilots being online and won't go broke on a quiet server (the user, 7 Dec 2026). |
 | Feeds, chronicle, history notes, upgrade news, logs (`UPN.keep` 40, `RG.logMax` 80, `NEWS`) | some capped | **Cap everything kept in the save**; a months-long galaxy's save must not grow without end. |
-| Credits concentrating (a closed economy with no sinks) | balanced over hours | A week-long run must show treasuries, makers and pilots still trading. |
 
 #### Combat and building cadence (unchanged)
 Capital and yard build times (`YARD_TIME` 180, `FRIGATE_TIME` 150, `ESCORT_TIME` 90), garrisons (`GR.build` 180), miners (`MR.build` 240),
@@ -5574,5 +5578,5 @@ pace of a fight. They stay as they are; persistence changes nothing about a sing
 
 #### How to check it
 A **week-long run** of one galaxy with no pilots (the server's own simulation, or `fastsim.py` extended past 16 h) that reports, each
-day: each side's share of systems, wars started and ended, rebellions, Ascendancies, Devourings, ore and biomass left, the makers'
-health, how credits are spread, and the save's size. Any of these drifting steadily one way is a clock to fix.
+day: each side's share of systems, wars started and ended, rebellions, Ascendancies, Devourings, ore in the rock against ore in
+stores, and the save's size. Any of these drifting steadily one way is a clock to fix.
