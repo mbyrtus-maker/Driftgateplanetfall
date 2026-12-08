@@ -6160,3 +6160,13 @@ File `src/js/16…yk_s6fix.js`, tests `tools/tests/s6fix.py`, `mp_colstealth.py`
 - **The lockdown playtest jump** now stands you at the locked door itself (a random layout could put another station nearer).
 - `boardreal.py` passes again (fixed upstream); `walkruins.py` passed on repeat runs.
 - **Left for Fable (graphics only):** a look of their own for the colony militia, and a wider gap on a door jammed open.
+
+### Step 6 graphics: the colony militia and the jammed door (8 Dec 2026, Fable; graphics only)
+- **Militia** (`16…yg_stealthart.js`, `MIL_ART`, `milLivery`; wrappers on `iwCast`, `iwPart`, `IW_ART.kit`): guards on a run with
+  `H.mis.militia` wear colonists' work clothes and improvised armour: a quilted vest, a taped-on scrap plate or pouches, a hard
+  hat, cap with scarf, goggles or an open steel pot, tool belts, gloves, mismatched pads; eight outfits dealt so neighbours
+  differ; the colony's colour as an armband. Their poses and animations are the guards'. Mystery storeroom runs use it too. A
+  co-op guest's copy carries the flag (Opus: `militia` in the `bdin` message).
+- **A door jammed open** (`16…l_breachart.js`, `IW_ART.doorLeaves`): the leaves pull back to about 1.6 m clear (from 1 m), one
+  leaf leans bent and shudders, amber flickering edge strips, an amber failing bar on the lintel instead of the red lockdown bar,
+  a lit sill line through the gap.

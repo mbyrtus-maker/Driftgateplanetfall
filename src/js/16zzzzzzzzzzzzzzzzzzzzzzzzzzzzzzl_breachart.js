@@ -207,8 +207,9 @@ let _almF=null;{const o=iwAnim;iwAnim=function(n,F){_almF=F;return o.apply(this,
 // ============================================================ lockdown (graphics, 7 Dec 2026): an alarm shuts and locks every door
 // A door under lockdown (its gate shut while the alarm runs, or gate.sealed): a red light bar across the lintel on both faces
 // with LOCKDOWN on it, the lock lamps on the jambs red, a strobe at each top corner of the frame, hazard bars across the slab.
-// Jammed open (gate.jam truthy: a body or a company holds it; the boarding sets it): the two leaves stand part shut on what is
-// in the way, grinding (they shudder), amber lamps, sparks off the edges. Lift landings are doors like any other, and the
+// Jammed open (gate.jam truthy: a body or a company holds it; the boarding sets it): the two leaves stand well back (about
+// 1.6 m clear, plainly a way through), grinding (they shudder), one knocked out of true, amber lamps and an amber lintel
+// bar that flickers, sparks off the edges. Lift landings are doors like any other, and the
 // lift's own landing lamps go red (16…v_deckart.js reads IW_ART.lockdownOn). Drawn over the boarding's own door slab.
 IW_ART.lockFont={L:[4,4,4,4,7],O:[7,5,5,5,7],C:[7,4,4,4,7],K:[5,6,4,6,5],D:[6,5,5,5,6],W:[5,5,7,7,5],N:[7,5,5,5,5]};
 IW_ART.lockdownOn=H=>!!(H&&H.bd&&H.bd.alarm&&!H.bd.alarmOff);
@@ -222,20 +223,27 @@ IW_ART.doorLeaves=(H,rel,t,skip)=>{const P=H.Pl,B=H.bd;if(!P||!B||!H.gates)retur
   for(const Dr of P.doors||[]){const g=Dr.gate&&H.gates[Dr.gate];if(!g||Dr.gate===skip)continue;const jam=!!g.jam;if(g.open&&!jam)continue;if(Math.abs((Dr.y||0)-H.y)>7||Math.hypot(Dr.x-H.x,Dr.z-H.z)>60)continue;
     const Gm=IW_ART.doorGeo(H,Dr),w=Gm.w,top=Gm.top,at=Gm.at,red=!jam&&(g.sealed||g.ld||lock),ld=red||jam&&lock;qAxis(0,1,0,Gm.yw,_bxq);qMul(H.q,_bxq,_bxq2);
     const put=(a,v,n,sx,sy,sz,c,em)=>{const p=at(a,v,n);rel(p[0],p[1],p[2],_bxq2,sx,sy,sz);drawMesh(cube,MM,c,em||ZERO3)};
-    // the leaves: shut they meet; jammed they stand apart on what holds them, shuddering
-    const gap=jam?.55+.02*Math.sin(t*37)*Math.sin(t*5.3):0,lw=w/2-gap;
-    for(const s of[-1,1]){const cx=s*(gap+lw/2);put(cx,top/2,0,lw,top,.2,LF);put(s*(gap+.035),top/2,0,.07,top,.23,ED,jam?[.25,.16,.03]:red?[.3,.05,.03]:[.1,.08,.03]);
-      for(const fc of[-1,1]){const n=fc*.105;put(cx+s*.02,top*.72,n,lw-.22,top*.36,.02,PN);put(cx+s*.02,.36,n,lw-.22,.5,.02,PN);put(cx,top*.985,n,lw,.04,.02,D);
+    // the leaves: shut they meet. Jammed (8 Dec 2026: pilots took a jammed door for a shut one) they stand well back, about
+    // 1.6 m clear between them, shuddering; one leaf is knocked out of true (it leans on its outer foot), its edge strips and
+    // the lintel's bar flicker amber (no red, no LOCKDOWN on a door you can walk through), sparks off both edges.
+    const gap=jam?Math.max(.55,Math.min(.82,w/2-.3))+.02*Math.sin(t*37)*Math.sin(t*5.3):0,lw=w/2-gap,fl=jam?(Math.sin(t*23)*Math.sin(t*7.1)>-.25?1:.12):1;
+    for(const s of[-1,1]){const th=jam?(s>0?.06:-.012)+.004*Math.sin(t*41+s):0,a0=s*w/2,cT=Math.cos(th),sT=Math.sin(th);if(th){qAxis(0,0,1,th,_bxq3);qMul(_bxq2,_bxq3,_bxq3)}
+      const pl=(a,v,n,sx,sy,sz,c,em)=>{const da=a-a0,p=at(a0+da*cT-v*sT,da*sT+v*cT,n);rel(p[0],p[1],p[2],th?_bxq3:_bxq2,sx,sy,sz);drawMesh(cube,MM,c,em||ZERO3)};
+      const cx=s*(gap+lw/2);pl(cx,top/2,0,lw,top,.2,LF);if(jam){_bxc[0]=.5*fl;_bxc[1]=.3*fl;_bxc[2]=.05*fl}pl(s*(gap+.035),top/2,0,.07,top,.23,jam?[.85,.55,.14]:ED,jam?_bxc:red?[.3,.05,.03]:[.1,.08,.03]);
+      for(const fc of[-1,1]){const n=fc*.105;pl(cx+s*.02,top*.72,n,Math.max(.06,lw-.22),top*.36,.02,PN);pl(cx+s*.02,.36,n,Math.max(.06,lw-.22),.5,.02,PN);pl(cx,top*.985,n,lw,.04,.02,D);
         // the hazard band, on the leaf
-        const nb=Math.max(2,Math.round(lw/.17));for(let k=0;k<nb;k++)put(s*(gap+(k+.5)*lw/nb),top*.46,n+fc*.006,lw/nb*.62,.24,.02,k%2?D:HZ,k%2?ZERO3:[.22,.15,.02]);
-        if(red)put(cx,top*.46+.19,n+fc*.006,lw-.12,.05,.02,[.6,.12,.09],[.35,.05,.04])}}
+        const nb=Math.max(2,Math.round(lw/.17));for(let k=0;k<nb;k++)pl(s*(gap+(k+.5)*lw/nb),top*.46,n+fc*.006,lw/nb*.62,.24,.02,k%2?D:HZ,k%2?ZERO3:[.22,.15,.02]);
+        if(red)pl(cx,top*.46+.19,n+fc*.006,lw-.12,.05,.02,[.6,.12,.09],[.35,.05,.04])}}
     // lock lamps on the jambs, the lintel's bar; under lockdown its stencil
     const lc=jam?((t*4%1)<.5?[1,.7,.2]:[.25,.17,.05]):red?[1,.16,.1]:[1,.7,.2];
     for(const fc of[-1,1]){for(const s of[-1,1])put(s*(w/2+.12),1.4,fc*.26,.13,.14,.16,lc,lc);
-      if(ld){put(0,top+.12,fc*.3,Math.min(w*.75,2.8),.26,.06,D);const pu=.55+.45*Math.sin(t*6);_bxc[0]=pu;_bxc[1]=.14*pu;_bxc[2]=.09*pu;put(0,top+.03,fc*.335,Math.min(w*.7,2.6),.035,.02,_bxc,_bxc);
+      if(jam){   // amber on the lintel: the bar in two halves, one failing, and a lit sill line through the gap (the way is open)
+        const bw=Math.min(w*.75,2.8);put(0,top+.12,fc*.3,bw,.26,.06,D);for(const s of[-1,1]){const k=s>0?fl:(.75+.25*Math.sin(t*6));_bxc[0]=k;_bxc[1]=.62*k;_bxc[2]=.12*k;put(s*bw*.25,top+.12,fc*.335,bw*.42,.07,.02,_bxc,_bxc)}
+        _bxc[0]=.55;_bxc[1]=.36;_bxc[2]=.07;put(0,.012,fc*.16,gap*2-.1,.012,.05,_bxc,_bxc)}
+      else if(ld){put(0,top+.12,fc*.3,Math.min(w*.75,2.8),.26,.06,D);const pu=.55+.45*Math.sin(t*6);_bxc[0]=pu;_bxc[1]=.14*pu;_bxc[2]=.09*pu;put(0,top+.03,fc*.335,Math.min(w*.7,2.6),.035,.02,_bxc,_bxc);
         if(Math.hypot(Dr.x-H.x,Dr.z-H.z)<16){const F=IW_ART.lockFont,px=.034,n=8,x0=-(n*4-1)*px/2;for(let i=0;i<n;i++){const gl=F['LOCKDOWN'[i]];for(let r=0;r<5;r++)for(let c2=0;c2<3;c2++)if(gl[r]>>(2-c2)&1)put(fc*(x0+(i*4+c2+.5)*px),top+.2-r*px,fc*.335,px*.9,px*.9,.012,[1,.3,.22],[1,.3,.22])}}}
       else put(0,top*.985,fc*.12,w*.4,.05,.02,lc,lc)}
-    if(jam&&typeof iwFxSparks==='function')for(const s of[-1,1]){const p=at(s*gap,top*.3+((t*.7+s)%1)*top*.5,0);iwFxSparks(H,rel,p[0],p[1],p[2],t,3)}}};
+    if(jam&&typeof iwFxSparks==='function')for(const s of[-1,1]){const v=top*.3+((t*.7+s)%1)*top*.5,p=at(s*gap-(s>0?v*.06:0),v,0);iwFxSparks(H,rel,p[0],p[1],p[2],t,s>0?5:3)}}};
 // added light only (post): the strobes at the frame's corners and the red on the deck, for the door faces you can see
 IW_ART.lockdownDraw=(H,rel,t)=>{const P=H.Pl,B=H.bd;if(!P||!B||!H.gates)return;const cube=htUnit('cube'),lock=IW_ART.lockdownOn(H),R=[1,.16,.1];
   for(const Dr of P.doors||[]){const g=Dr.gate&&H.gates[Dr.gate];if(!g||g.jam||g.open||!(g.sealed||g.ld||lock))continue;if(Math.abs((Dr.y||0)-H.y)>6||Math.hypot(Dr.x-H.x,Dr.z-H.z)>45)continue;const Gm=IW_ART.doorGeo(H,Dr),w=Gm.w,top=Gm.top,at=Gm.at;qAxis(0,1,0,Gm.yw,_bxq);qMul(H.q,_bxq,_bxq2);

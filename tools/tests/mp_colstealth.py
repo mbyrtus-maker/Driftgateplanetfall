@@ -31,9 +31,9 @@ async def body(K):
   for i in range(30):
     if await G("!!(LR&&LR.mirror&&LR.bd&&LR.mis&&LR.mis.stealth)"):break
     await K.wait(500)
-  r=json.loads(await G("(()=>{const H=LR;return JSON.stringify({mirror:!!(H&&H.mirror),dk:H&&H.dk})})()"))
+  r=json.loads(await G("(()=>{const H=LR;return JSON.stringify({mirror:!!(H&&H.mirror),dk:H&&H.dk,mil:!!(H&&H.mis.militia)})})()"))
   r2=json.loads(await Hh("(()=>{const B=LR&&LR.bd;return JSON.stringify({mates:B&&B.mates?Object.keys(B.mates):[]})})()"))
-  chk('the guest is inside the colony\'s back rooms with the host',r['mirror'] and r['dk']=='col' and len(r2['mates'])==1,{'g':r,'h':r2})
+  chk('the guest is inside the colony\'s back rooms with the host',r['mirror'] and r['dk']=='col' and r['mil'] and len(r2['mates'])==1,{'g':r,'h':r2})
   await Hh("(()=>{lrUseS(LR.st.find(s=>s.retreat));return 1})()")
   for i in range(20):
     if await G("!LR||!LR.mirror"):break

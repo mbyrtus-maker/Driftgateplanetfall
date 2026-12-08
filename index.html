@@ -33037,8 +33037,9 @@ let _almF=null;{const o=iwAnim;iwAnim=function(n,F){_almF=F;return o.apply(this,
 // ============================================================ lockdown (graphics, 7 Dec 2026): an alarm shuts and locks every door
 // A door under lockdown (its gate shut while the alarm runs, or gate.sealed): a red light bar across the lintel on both faces
 // with LOCKDOWN on it, the lock lamps on the jambs red, a strobe at each top corner of the frame, hazard bars across the slab.
-// Jammed open (gate.jam truthy: a body or a company holds it; the boarding sets it): the two leaves stand part shut on what is
-// in the way, grinding (they shudder), amber lamps, sparks off the edges. Lift landings are doors like any other, and the
+// Jammed open (gate.jam truthy: a body or a company holds it; the boarding sets it): the two leaves stand well back (about
+// 1.6 m clear, plainly a way through), grinding (they shudder), one knocked out of true, amber lamps and an amber lintel
+// bar that flickers, sparks off the edges. Lift landings are doors like any other, and the
 // lift's own landing lamps go red (16…v_deckart.js reads IW_ART.lockdownOn). Drawn over the boarding's own door slab.
 IW_ART.lockFont={L:[4,4,4,4,7],O:[7,5,5,5,7],C:[7,4,4,4,7],K:[5,6,4,6,5],D:[6,5,5,5,6],W:[5,5,7,7,5],N:[7,5,5,5,5]};
 IW_ART.lockdownOn=H=>!!(H&&H.bd&&H.bd.alarm&&!H.bd.alarmOff);
@@ -33052,20 +33053,27 @@ IW_ART.doorLeaves=(H,rel,t,skip)=>{const P=H.Pl,B=H.bd;if(!P||!B||!H.gates)retur
   for(const Dr of P.doors||[]){const g=Dr.gate&&H.gates[Dr.gate];if(!g||Dr.gate===skip)continue;const jam=!!g.jam;if(g.open&&!jam)continue;if(Math.abs((Dr.y||0)-H.y)>7||Math.hypot(Dr.x-H.x,Dr.z-H.z)>60)continue;
     const Gm=IW_ART.doorGeo(H,Dr),w=Gm.w,top=Gm.top,at=Gm.at,red=!jam&&(g.sealed||g.ld||lock),ld=red||jam&&lock;qAxis(0,1,0,Gm.yw,_bxq);qMul(H.q,_bxq,_bxq2);
     const put=(a,v,n,sx,sy,sz,c,em)=>{const p=at(a,v,n);rel(p[0],p[1],p[2],_bxq2,sx,sy,sz);drawMesh(cube,MM,c,em||ZERO3)};
-    // the leaves: shut they meet; jammed they stand apart on what holds them, shuddering
-    const gap=jam?.55+.02*Math.sin(t*37)*Math.sin(t*5.3):0,lw=w/2-gap;
-    for(const s of[-1,1]){const cx=s*(gap+lw/2);put(cx,top/2,0,lw,top,.2,LF);put(s*(gap+.035),top/2,0,.07,top,.23,ED,jam?[.25,.16,.03]:red?[.3,.05,.03]:[.1,.08,.03]);
-      for(const fc of[-1,1]){const n=fc*.105;put(cx+s*.02,top*.72,n,lw-.22,top*.36,.02,PN);put(cx+s*.02,.36,n,lw-.22,.5,.02,PN);put(cx,top*.985,n,lw,.04,.02,D);
+    // the leaves: shut they meet. Jammed (8 Dec 2026: pilots took a jammed door for a shut one) they stand well back, about
+    // 1.6 m clear between them, shuddering; one leaf is knocked out of true (it leans on its outer foot), its edge strips and
+    // the lintel's bar flicker amber (no red, no LOCKDOWN on a door you can walk through), sparks off both edges.
+    const gap=jam?Math.max(.55,Math.min(.82,w/2-.3))+.02*Math.sin(t*37)*Math.sin(t*5.3):0,lw=w/2-gap,fl=jam?(Math.sin(t*23)*Math.sin(t*7.1)>-.25?1:.12):1;
+    for(const s of[-1,1]){const th=jam?(s>0?.06:-.012)+.004*Math.sin(t*41+s):0,a0=s*w/2,cT=Math.cos(th),sT=Math.sin(th);if(th){qAxis(0,0,1,th,_bxq3);qMul(_bxq2,_bxq3,_bxq3)}
+      const pl=(a,v,n,sx,sy,sz,c,em)=>{const da=a-a0,p=at(a0+da*cT-v*sT,da*sT+v*cT,n);rel(p[0],p[1],p[2],th?_bxq3:_bxq2,sx,sy,sz);drawMesh(cube,MM,c,em||ZERO3)};
+      const cx=s*(gap+lw/2);pl(cx,top/2,0,lw,top,.2,LF);if(jam){_bxc[0]=.5*fl;_bxc[1]=.3*fl;_bxc[2]=.05*fl}pl(s*(gap+.035),top/2,0,.07,top,.23,jam?[.85,.55,.14]:ED,jam?_bxc:red?[.3,.05,.03]:[.1,.08,.03]);
+      for(const fc of[-1,1]){const n=fc*.105;pl(cx+s*.02,top*.72,n,Math.max(.06,lw-.22),top*.36,.02,PN);pl(cx+s*.02,.36,n,Math.max(.06,lw-.22),.5,.02,PN);pl(cx,top*.985,n,lw,.04,.02,D);
         // the hazard band, on the leaf
-        const nb=Math.max(2,Math.round(lw/.17));for(let k=0;k<nb;k++)put(s*(gap+(k+.5)*lw/nb),top*.46,n+fc*.006,lw/nb*.62,.24,.02,k%2?D:HZ,k%2?ZERO3:[.22,.15,.02]);
-        if(red)put(cx,top*.46+.19,n+fc*.006,lw-.12,.05,.02,[.6,.12,.09],[.35,.05,.04])}}
+        const nb=Math.max(2,Math.round(lw/.17));for(let k=0;k<nb;k++)pl(s*(gap+(k+.5)*lw/nb),top*.46,n+fc*.006,lw/nb*.62,.24,.02,k%2?D:HZ,k%2?ZERO3:[.22,.15,.02]);
+        if(red)pl(cx,top*.46+.19,n+fc*.006,lw-.12,.05,.02,[.6,.12,.09],[.35,.05,.04])}}
     // lock lamps on the jambs, the lintel's bar; under lockdown its stencil
     const lc=jam?((t*4%1)<.5?[1,.7,.2]:[.25,.17,.05]):red?[1,.16,.1]:[1,.7,.2];
     for(const fc of[-1,1]){for(const s of[-1,1])put(s*(w/2+.12),1.4,fc*.26,.13,.14,.16,lc,lc);
-      if(ld){put(0,top+.12,fc*.3,Math.min(w*.75,2.8),.26,.06,D);const pu=.55+.45*Math.sin(t*6);_bxc[0]=pu;_bxc[1]=.14*pu;_bxc[2]=.09*pu;put(0,top+.03,fc*.335,Math.min(w*.7,2.6),.035,.02,_bxc,_bxc);
+      if(jam){   // amber on the lintel: the bar in two halves, one failing, and a lit sill line through the gap (the way is open)
+        const bw=Math.min(w*.75,2.8);put(0,top+.12,fc*.3,bw,.26,.06,D);for(const s of[-1,1]){const k=s>0?fl:(.75+.25*Math.sin(t*6));_bxc[0]=k;_bxc[1]=.62*k;_bxc[2]=.12*k;put(s*bw*.25,top+.12,fc*.335,bw*.42,.07,.02,_bxc,_bxc)}
+        _bxc[0]=.55;_bxc[1]=.36;_bxc[2]=.07;put(0,.012,fc*.16,gap*2-.1,.012,.05,_bxc,_bxc)}
+      else if(ld){put(0,top+.12,fc*.3,Math.min(w*.75,2.8),.26,.06,D);const pu=.55+.45*Math.sin(t*6);_bxc[0]=pu;_bxc[1]=.14*pu;_bxc[2]=.09*pu;put(0,top+.03,fc*.335,Math.min(w*.7,2.6),.035,.02,_bxc,_bxc);
         if(Math.hypot(Dr.x-H.x,Dr.z-H.z)<16){const F=IW_ART.lockFont,px=.034,n=8,x0=-(n*4-1)*px/2;for(let i=0;i<n;i++){const gl=F['LOCKDOWN'[i]];for(let r=0;r<5;r++)for(let c2=0;c2<3;c2++)if(gl[r]>>(2-c2)&1)put(fc*(x0+(i*4+c2+.5)*px),top+.2-r*px,fc*.335,px*.9,px*.9,.012,[1,.3,.22],[1,.3,.22])}}}
       else put(0,top*.985,fc*.12,w*.4,.05,.02,lc,lc)}
-    if(jam&&typeof iwFxSparks==='function')for(const s of[-1,1]){const p=at(s*gap,top*.3+((t*.7+s)%1)*top*.5,0);iwFxSparks(H,rel,p[0],p[1],p[2],t,3)}}};
+    if(jam&&typeof iwFxSparks==='function')for(const s of[-1,1]){const v=top*.3+((t*.7+s)%1)*top*.5,p=at(s*gap-(s>0?v*.06:0),v,0);iwFxSparks(H,rel,p[0],p[1],p[2],t,s>0?5:3)}}};
 // added light only (post): the strobes at the frame's corners and the red on the deck, for the door faces you can see
 IW_ART.lockdownDraw=(H,rel,t)=>{const P=H.Pl,B=H.bd;if(!P||!B||!H.gates)return;const cube=htUnit('cube'),lock=IW_ART.lockdownOn(H),R=[1,.16,.1];
   for(const Dr of P.doors||[]){const g=Dr.gate&&H.gates[Dr.gate];if(!g||g.jam||g.open||!(g.sealed||g.ld||lock))continue;if(Math.abs((Dr.y||0)-H.y)>6||Math.hypot(Dr.x-H.x,Dr.z-H.z)>45)continue;const Gm=IW_ART.doorGeo(H,Dr),w=Gm.w,top=Gm.top,at=Gm.at;qAxis(0,1,0,Gm.yw,_bxq);qMul(H.q,_bxq,_bxq2);
@@ -35562,7 +35570,7 @@ function stcJoin(c,m){const H=LR,pid=c.pid,P=bdcFrom(c),no=s=>send(c.L,{t:'bdno'
   const nn={x,z,y:0,yaw:Math.PI,name:String(P.name||'pilot'),sub:'with you',sp:1,ph:k*2.1,fig:{L,act:'ready',sc:1,bw:1,tint:new Float32Array([1,1,1]),ph:k,sit:false}};
   const M={pid,mate:1,name:nn.name,x,z,y:0,yaw:Math.PI,pitch:0,crouch:0,ex:0,ez:0,ey:0,B:B2,A:0,n0:0,dead:false,down:false,nn,n:nn,lastU:W.t,lastShot:-9,fxq:[],evq:[],seen:{},coT:0,c,st:1,stepD:0,sx:x,sz:z,cash:0};
   H.bd.mates[pid]=M;H.guests=(H.guests||[]).concat([nn]);const Mi=H.mis;
-  send(c.L,{t:'bdin',st:1,M:{stealth:1,name:Mi.name,owner:Mi.owner,tier:Mi.tier||0,kind:Mi.kind,lvl:Mi.lvl||0,lay:Mi.lay,sid:H.sid,hs:Mi.hs?{what:Mi.hs.what}:null,sab:Mi.sab?{what:Mi.sab.what}:null,jail:Mi.jail?1:0,col:stcCol(H)},n:0,x,z,host:S.player.name||MP.name});
+  send(c.L,{t:'bdin',st:1,M:{stealth:1,name:Mi.name,owner:Mi.owner,tier:Mi.tier||0,kind:Mi.kind,lvl:Mi.lvl||0,lay:Mi.lay,sid:H.sid,hs:Mi.hs?{what:Mi.hs.what}:null,sab:Mi.sab?{what:Mi.sab.what}:null,jail:Mi.jail?1:0,col:stcCol(H),militia:Mi.militia?1:0},n:0,x,z,host:S.player.name||MP.name});
   bdSay(H.bd,`${nn.name} is inside with you`);bdSnd('order')}
 {const o=bdcJoin;bdcJoin=function(c,m){if(m&&m.st){stcJoin(c,m);return}return o.apply(this,arguments)}}
 // ---- what the guards see of a guest, and what a guest's feet sound like
@@ -35624,7 +35632,7 @@ function stcCanJoin(R){const on=MP.stco,P=S&&S.player;return!!(NET.cl&&on&&on.on
 {const o=clientRecv;clientRecv=function(m){try{if(m&&m.t==='stco'){MP.stco=m.on?m:null;if(m.on&&!(MP.stcoT>performance.now())&&S&&S.player&&S.player.docked&&S.player.sector===m.sid){MP.stcoT=performance.now()+60000;feed(`🕶 ${m.host} has slipped through a service door at ${m.name}: follow them in from the door.`,'warn')}return}}catch(e){lrErr(e)}return o.apply(this,arguments)}}
 {const o=bdcEnter;bdcEnter=function(m){if(m&&m.st){stcEnter(m);return}return o.apply(this,arguments)}}
 function stcEnter(m){const col=m.M.col!=null?coById(m.M.col):null,R=S.stations[m.M.sid];if(!R&&!col){netSend({t:'bdleave'});return}if(LR)try{lrLeave(true)}catch(e){}
-  const mis={coop:1,stealth:1,kind:m.M.kind,lvl:m.M.lvl,owner:m.M.owner,name:m.M.name,tier:m.M.tier,lay:m.M.lay,hs:m.M.hs,sab:m.M.sab,jail:m.M.jail,A:0,G:0,host:m.host,noBay:1,alive:()=>!!(NET.cl&&MP.host&&(col?S.player.docked==='col':S.player.docked==='station')),done:()=>{}};
+  const mis={coop:1,stealth:1,kind:m.M.kind,lvl:m.M.lvl,owner:m.M.owner,name:m.M.name,tier:m.M.tier,lay:m.M.lay,hs:m.M.hs,sab:m.M.sab,jail:m.M.jail,militia:m.M.militia?1:0,A:0,G:0,host:m.host,noBay:1,alive:()=>!!(NET.cl&&MP.host&&(col?S.player.docked==='col':S.player.docked==='station')),done:()=>{}};
   const fr=col?cwFrame(col,'port',S.player):drFrame(R);let r='x';try{r=iwEnter(BD_SHIP,{dk:col?'col':'station',O:fr.O,q:fr.q,sid:m.M.sid,x:{mis,mirror:true,cg:{t:0,shots:[],fig:{},pl:{},start:[m.x,m.z]}},hello:`Through the service door after ${m.host}. Stay unseen: every face they see is a name. ${m.host} works the doors and consoles.`})}catch(err){lrErr(err);LR=null}
   if(r!==''||!LR){netSend({t:'bdleave'});return}LR.x=m.x;LR.z=m.z}
 // the guest's copy: the host's word on the ladder, the guards' states, the cameras, their own tally (for the stealth HUD)
@@ -36011,6 +36019,43 @@ function stxMaskHud(H,c){let on=false;try{on=!!bdFoot().mask}catch(e){}const now
   c.fillStyle='rgba(127,200,235,.4)';for(let i=-4;i<=4;i++){if(!i)continue;const x=cx+i*w*.035,q=(x-cx)/Math.max(1,(x1-x0)/2-r),yy=y0+h*.0175*(1-q*q);c.fillRect(x-.5,yy+4,1,i%2?5:9)}
   c.font='600 9px "Saira Semi Condensed",sans-serif';c.textAlign='left';c.fillStyle='rgba(127,200,235,.55)';c.fillText('MASK SEALED',x0+r*.9,y0-7>10?y0-7:12);c.textAlign='right';c.fillText('FACE HIDDEN',x1-r*.9,y0-7>10?y0-7:12);c.restore()}
 {const d=BD_SHIP.def,o=d.hud;d.hud=function(H,c,SF,near){try{if(typeof IW_ART==='object'&&IW_ART.on&&H&&H.bd&&LR===H){stxMaskHud(H,c);c.setTransform(DPR,0,0,DPR,0,0);c.textAlign='center'}}catch(e){}return o.apply(this,arguments)}}
+// ============================================================ the colonists' militia (graphics, 8 Dec 2026)
+// A colony's service-door run (H.mis.militia) is watched by colonists, not a power's garrison: work clothes in worn civilian
+// colours, a padded vest with whatever plate could be strapped to it, a hard hat, a cloth cap, goggles on a work cap or an
+// open steel pot (never the trooper's sealed helmet), work gloves and boots, a tool belt, and the colony's colour only as an
+// armband and a daub of paint. Eight outfits, dealt out so neighbours differ; the one in charge (the plan's officer) wears a
+// peaked cap and a second armband. Looks only: the figure stays a guard to everything else (L.role is still 'guard'; the
+// parts are built as a civilian's, then MIL_ART's kit goes on top). A man stripped of his uniform is drawn as before.
+const MIL_ART={cloth:[[.4,.4,.29],[.5,.37,.27],[.31,.37,.43],[.47,.45,.4],[.36,.3,.34]],legs:[[.2,.19,.17],[.17,.2,.24],[.25,.22,.16],[.22,.2,.2]],
+  vest:[[.52,.45,.3],[.3,.34,.28],[.44,.34,.25],[.37,.38,.41]],plate:[[.46,.47,.5],[.5,.35,.2],[.34,.37,.33],[.55,.53,.46]],hat:[[.8,.6,.14],[.3,.28,.26],[.36,.3,.22],[.5,.52,.55]],
+  leather:[.36,.26,.16],glove:[.62,.5,.28],boot:[.24,.17,.11],tape:[.75,.72,.62]};
+function milIs(H,n){return!!(typeof IW_ART==='object'&&IW_ART.on&&H&&H.mis&&H.mis.militia&&H.bd&&H.bd.foes&&n&&H.bd.foes.some(f=>f.n===n))}
+function milLivery(L0,H,n){const M=MIL_ART,fi=Math.max(0,H.bd.foes.findIndex(f=>f.n===n)),k=(prHash('mil'+(H.Pl&&H.Pl.seed||0))+fi*3)%8,boss=L0.role==='officer'||n.role==='officer',v=boss?1:k%4,L=iwLivery('company','civ',v,L0.C);
+  L.style='militia';L.role='guard';L.kit=boss?'milF':'mil'+k;L.mk=k;L.mv=v;L.boss=boss;L.A=M.cloth[boss?4:k%5];L.B=M.legs[(k*3+1)%4];L.S=IW_SKIN[(k+(k>>1))%4];L.Hh=IW_HAIR[(k*3+(k>>2))%4];L.mis=null;
+  L.vest=M.vest[boss?1:(k+(k>>2))%4];L.plate=M.plate[(k+(k>>1))%4];L.hat=M.hat[v];return L}
+{const o=iwCast;iwCast=function(H,n,i){const F=o.apply(this,arguments);try{if(F&&F.L&&!F._mil&&milIs(H,n)){F._mil=1;F.L=milLivery(F.L,H,n)}}catch(e){lrErr(e)}return F}}
+// the body under the kit is a civilian's (no trooper's block, pauldrons or sealed helmet)
+{const o=iwPart;iwPart=function(g,k,L,o1){if(L&&typeof L.kit==='string'&&L.kit.slice(0,3)==='mil'&&L.style==='militia'){const L2=Object.create(L);L2.role='civ';return o.call(this,g,k,L2,o1)}return o.apply(this,arguments)}}
+{const o=IW_ART.kit;IW_ART.kit=function(k,L,B,SP){if(typeof L.kit!=='string'||L.kit.slice(0,3)!=='mil'||L.style!=='militia')return o?o.apply(this,arguments):undefined;
+  const M=MIL_ART,v=L.mv,boss=L.boss,V=L.vest,V2=scaleC(V,.62),PL=L.plate,C=L.C,D=L.D,HT=L.hat,plated=boss||v===0||v===3;
+  if(k==='torso'){   // the padded vest: quilted front and back, straps over the shoulders; a plate strapped on, or loops of shells
+    B(0,.3,.005,.455,.34,.29,V);for(const y of[.2,.3,.4]){B(0,y,.155,.34,.012,.01,V2);B(0,y,-.148,.34,.012,.01,V2)}for(const sx of[-1,1]){B(sx*.13,.49,.005,.075,.05,.27,V2);B(sx*.228,.3,.005,.012,.3,.1,V2)}
+    if(plated){B(0,.33,.165,.25,.21,.025,PL);B(0,.41,.18,.29,.025,.012,M.tape);B(0,.26,.18,.29,.025,.012,M.tape);B(-.06,.335,.18,.09,.03,.008,C,.35);if(v===3)B(.07,.3,.18,.05,.09,.008,scaleC(PL,.6))}
+    else{for(let i=0;i<4;i++)B(-.12+i*.08,.37,.162,.05,.085,.03,i===2?M.leather:V2);B(.13,.22,.158,.09,.03,.01,C,.35);B(-.1,.22,.162,.12,.09,.03,M.leather)}
+    if(v===0||v===2)B(0,.47,-.2,.36,.11,.11,[.47,.42,.33]);else B(0,.3,-.185,.27,.26,.1,scaleC(L.A,.75));
+    if(boss){B(-.17,.5,.11,.05,.05,.14,D);B(-.17,.42,.17,.05,.12,.05,D)}}
+  else if(k==='pelvis'){B(0,.1,0,.375,.055,.26,M.leather);B(0,.1,.132,.07,.05,.012,[.6,.55,.4]);B(-.14,.02,.115,.09,.11,.05,scaleC(M.leather,1.15));B(.12,.03,.115,.07,.09,.045,V2);B(.195,-.03,.02,.02,.2,.035,[.5,.52,.55]);B(.195,.07,.02,.03,.04,.07,[.5,.52,.55])}
+  else if(k==='head'){
+    if(boss){B(0,.325,-.005,.25,.07,.26,scaleC(L.A,.7));B(0,.295,.135,.2,.018,.09,D);B(0,.3,0,.255,.025,.265,C,.3)}
+    else if(v===0){SP(0,.3,-.01,.15,.09,.162,HT);B(0,.272,.015,.31,.02,.36,HT);B(0,.39,-.01,.04,.02,.2,scaleC(HT,.8));B(0,.3,.158,.06,.04,.01,C,.4)}
+    else if(v===1){SP(0,.275,-.02,.125,.092,.137,HT);B(0,.262,.125,.17,.018,.09,HT);B(0,.07,0,.2,.07,.2,[.5,.3,.22]);B(.05,.02,.09,.09,.1,.03,[.5,.3,.22])}
+    else if(v===2){SP(0,.265,-.02,.122,.085,.132,scaleC(L.B,1.2));B(0,.335,.128,.18,.045,.02,D);for(const sx of[-1,1])SP(sx*.045,.335,.14,.036,.03,.02,[.5,.72,.76],.15);for(const sx of[-1,1])B(sx*.112,.33,0,.01,.03,.24,D)}
+    else{SP(0,.285,-.015,.142,.105,.152,HT);B(0,.238,-.015,.3,.022,.32,scaleC(HT,.8));for(const sx of[-1,1])B(sx*.108,.15,.03,.01,.15,.03,D);B(-.07,.33,.132,.07,.03,.01,C,.4)}}
+  else if(k==='uarmL'){B(0,-.13,0,.137,.06,.147,C,.35);B(0,-.13,.076,.05,.06,.006,[.9,.88,.8],.2)}
+  else if(k==='uarmR'){if(boss)B(0,-.13,0,.137,.06,.147,C,.35);else if(v===0||v===3){B(-.025,-.03,0,.17,.1,.185,PL);B(-.025,-.1,0,.15,.02,.16,M.tape)}else if(v===1)B(0,-.2,0,.135,.08,.145,scaleC(L.A,.7))}
+  else if(k==='farm'){B(0,-.25,0,.122,.05,.132,scaleC(M.glove,.75));SP(0,-.32,.005,.07,.072,.075,M.glove);if(v===2||v===3)B(0,-.12,0,.118,.13,.128,M.leather)}
+  else if(k==='thigh'){B(.083,-.22,0,.03,.13,.11,scaleC(L.B,1.7));B(.1,-.17,0,.012,.02,.11,D);if(v===1||boss)B(-.08,-.16,.02,.035,.16,.07,D)}
+  else if(k==='shin'){B(0,-.36,0,.166,.13,.19,M.boot);SP(0,-.44,.06,.092,.06,.152,M.boot);B(0,-.27,0,.148,.025,.168,M.tape);if(v===1||v===3)SP(0,0,.05,.082,.082,.07,PL);else if(v===0)B(0,-.14,.078,.11,.18,.02,scaleC(V,.8))}}}
 
 // ============================================================ STEP 6: heist jobs, payday rumours, dragging bodies (8 Dec 2026; Opus)
 // The user's "Go" on the list after co-op and the graphics pass. UNTUNED: MOR.

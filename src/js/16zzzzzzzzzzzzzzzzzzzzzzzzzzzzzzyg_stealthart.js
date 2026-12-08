@@ -368,3 +368,40 @@ function stxMaskHud(H,c){let on=false;try{on=!!bdFoot().mask}catch(e){}const now
   c.fillStyle='rgba(127,200,235,.4)';for(let i=-4;i<=4;i++){if(!i)continue;const x=cx+i*w*.035,q=(x-cx)/Math.max(1,(x1-x0)/2-r),yy=y0+h*.0175*(1-q*q);c.fillRect(x-.5,yy+4,1,i%2?5:9)}
   c.font='600 9px "Saira Semi Condensed",sans-serif';c.textAlign='left';c.fillStyle='rgba(127,200,235,.55)';c.fillText('MASK SEALED',x0+r*.9,y0-7>10?y0-7:12);c.textAlign='right';c.fillText('FACE HIDDEN',x1-r*.9,y0-7>10?y0-7:12);c.restore()}
 {const d=BD_SHIP.def,o=d.hud;d.hud=function(H,c,SF,near){try{if(typeof IW_ART==='object'&&IW_ART.on&&H&&H.bd&&LR===H){stxMaskHud(H,c);c.setTransform(DPR,0,0,DPR,0,0);c.textAlign='center'}}catch(e){}return o.apply(this,arguments)}}
+// ============================================================ the colonists' militia (graphics, 8 Dec 2026)
+// A colony's service-door run (H.mis.militia) is watched by colonists, not a power's garrison: work clothes in worn civilian
+// colours, a padded vest with whatever plate could be strapped to it, a hard hat, a cloth cap, goggles on a work cap or an
+// open steel pot (never the trooper's sealed helmet), work gloves and boots, a tool belt, and the colony's colour only as an
+// armband and a daub of paint. Eight outfits, dealt out so neighbours differ; the one in charge (the plan's officer) wears a
+// peaked cap and a second armband. Looks only: the figure stays a guard to everything else (L.role is still 'guard'; the
+// parts are built as a civilian's, then MIL_ART's kit goes on top). A man stripped of his uniform is drawn as before.
+const MIL_ART={cloth:[[.4,.4,.29],[.5,.37,.27],[.31,.37,.43],[.47,.45,.4],[.36,.3,.34]],legs:[[.2,.19,.17],[.17,.2,.24],[.25,.22,.16],[.22,.2,.2]],
+  vest:[[.52,.45,.3],[.3,.34,.28],[.44,.34,.25],[.37,.38,.41]],plate:[[.46,.47,.5],[.5,.35,.2],[.34,.37,.33],[.55,.53,.46]],hat:[[.8,.6,.14],[.3,.28,.26],[.36,.3,.22],[.5,.52,.55]],
+  leather:[.36,.26,.16],glove:[.62,.5,.28],boot:[.24,.17,.11],tape:[.75,.72,.62]};
+function milIs(H,n){return!!(typeof IW_ART==='object'&&IW_ART.on&&H&&H.mis&&H.mis.militia&&H.bd&&H.bd.foes&&n&&H.bd.foes.some(f=>f.n===n))}
+function milLivery(L0,H,n){const M=MIL_ART,fi=Math.max(0,H.bd.foes.findIndex(f=>f.n===n)),k=(prHash('mil'+(H.Pl&&H.Pl.seed||0))+fi*3)%8,boss=L0.role==='officer'||n.role==='officer',v=boss?1:k%4,L=iwLivery('company','civ',v,L0.C);
+  L.style='militia';L.role='guard';L.kit=boss?'milF':'mil'+k;L.mk=k;L.mv=v;L.boss=boss;L.A=M.cloth[boss?4:k%5];L.B=M.legs[(k*3+1)%4];L.S=IW_SKIN[(k+(k>>1))%4];L.Hh=IW_HAIR[(k*3+(k>>2))%4];L.mis=null;
+  L.vest=M.vest[boss?1:(k+(k>>2))%4];L.plate=M.plate[(k+(k>>1))%4];L.hat=M.hat[v];return L}
+{const o=iwCast;iwCast=function(H,n,i){const F=o.apply(this,arguments);try{if(F&&F.L&&!F._mil&&milIs(H,n)){F._mil=1;F.L=milLivery(F.L,H,n)}}catch(e){lrErr(e)}return F}}
+// the body under the kit is a civilian's (no trooper's block, pauldrons or sealed helmet)
+{const o=iwPart;iwPart=function(g,k,L,o1){if(L&&typeof L.kit==='string'&&L.kit.slice(0,3)==='mil'&&L.style==='militia'){const L2=Object.create(L);L2.role='civ';return o.call(this,g,k,L2,o1)}return o.apply(this,arguments)}}
+{const o=IW_ART.kit;IW_ART.kit=function(k,L,B,SP){if(typeof L.kit!=='string'||L.kit.slice(0,3)!=='mil'||L.style!=='militia')return o?o.apply(this,arguments):undefined;
+  const M=MIL_ART,v=L.mv,boss=L.boss,V=L.vest,V2=scaleC(V,.62),PL=L.plate,C=L.C,D=L.D,HT=L.hat,plated=boss||v===0||v===3;
+  if(k==='torso'){   // the padded vest: quilted front and back, straps over the shoulders; a plate strapped on, or loops of shells
+    B(0,.3,.005,.455,.34,.29,V);for(const y of[.2,.3,.4]){B(0,y,.155,.34,.012,.01,V2);B(0,y,-.148,.34,.012,.01,V2)}for(const sx of[-1,1]){B(sx*.13,.49,.005,.075,.05,.27,V2);B(sx*.228,.3,.005,.012,.3,.1,V2)}
+    if(plated){B(0,.33,.165,.25,.21,.025,PL);B(0,.41,.18,.29,.025,.012,M.tape);B(0,.26,.18,.29,.025,.012,M.tape);B(-.06,.335,.18,.09,.03,.008,C,.35);if(v===3)B(.07,.3,.18,.05,.09,.008,scaleC(PL,.6))}
+    else{for(let i=0;i<4;i++)B(-.12+i*.08,.37,.162,.05,.085,.03,i===2?M.leather:V2);B(.13,.22,.158,.09,.03,.01,C,.35);B(-.1,.22,.162,.12,.09,.03,M.leather)}
+    if(v===0||v===2)B(0,.47,-.2,.36,.11,.11,[.47,.42,.33]);else B(0,.3,-.185,.27,.26,.1,scaleC(L.A,.75));
+    if(boss){B(-.17,.5,.11,.05,.05,.14,D);B(-.17,.42,.17,.05,.12,.05,D)}}
+  else if(k==='pelvis'){B(0,.1,0,.375,.055,.26,M.leather);B(0,.1,.132,.07,.05,.012,[.6,.55,.4]);B(-.14,.02,.115,.09,.11,.05,scaleC(M.leather,1.15));B(.12,.03,.115,.07,.09,.045,V2);B(.195,-.03,.02,.02,.2,.035,[.5,.52,.55]);B(.195,.07,.02,.03,.04,.07,[.5,.52,.55])}
+  else if(k==='head'){
+    if(boss){B(0,.325,-.005,.25,.07,.26,scaleC(L.A,.7));B(0,.295,.135,.2,.018,.09,D);B(0,.3,0,.255,.025,.265,C,.3)}
+    else if(v===0){SP(0,.3,-.01,.15,.09,.162,HT);B(0,.272,.015,.31,.02,.36,HT);B(0,.39,-.01,.04,.02,.2,scaleC(HT,.8));B(0,.3,.158,.06,.04,.01,C,.4)}
+    else if(v===1){SP(0,.275,-.02,.125,.092,.137,HT);B(0,.262,.125,.17,.018,.09,HT);B(0,.07,0,.2,.07,.2,[.5,.3,.22]);B(.05,.02,.09,.09,.1,.03,[.5,.3,.22])}
+    else if(v===2){SP(0,.265,-.02,.122,.085,.132,scaleC(L.B,1.2));B(0,.335,.128,.18,.045,.02,D);for(const sx of[-1,1])SP(sx*.045,.335,.14,.036,.03,.02,[.5,.72,.76],.15);for(const sx of[-1,1])B(sx*.112,.33,0,.01,.03,.24,D)}
+    else{SP(0,.285,-.015,.142,.105,.152,HT);B(0,.238,-.015,.3,.022,.32,scaleC(HT,.8));for(const sx of[-1,1])B(sx*.108,.15,.03,.01,.15,.03,D);B(-.07,.33,.132,.07,.03,.01,C,.4)}}
+  else if(k==='uarmL'){B(0,-.13,0,.137,.06,.147,C,.35);B(0,-.13,.076,.05,.06,.006,[.9,.88,.8],.2)}
+  else if(k==='uarmR'){if(boss)B(0,-.13,0,.137,.06,.147,C,.35);else if(v===0||v===3){B(-.025,-.03,0,.17,.1,.185,PL);B(-.025,-.1,0,.15,.02,.16,M.tape)}else if(v===1)B(0,-.2,0,.135,.08,.145,scaleC(L.A,.7))}
+  else if(k==='farm'){B(0,-.25,0,.122,.05,.132,scaleC(M.glove,.75));SP(0,-.32,.005,.07,.072,.075,M.glove);if(v===2||v===3)B(0,-.12,0,.118,.13,.128,M.leather)}
+  else if(k==='thigh'){B(.083,-.22,0,.03,.13,.11,scaleC(L.B,1.7));B(.1,-.17,0,.012,.02,.11,D);if(v===1||boss)B(-.08,-.16,.02,.035,.16,.07,D)}
+  else if(k==='shin'){B(0,-.36,0,.166,.13,.19,M.boot);SP(0,-.44,.06,.092,.06,.152,M.boot);B(0,-.27,0,.148,.025,.168,M.tape);if(v===1||v===3)SP(0,0,.05,.082,.082,.07,PL);else if(v===0)B(0,-.14,.078,.11,.18,.02,scaleC(V,.8))}}}

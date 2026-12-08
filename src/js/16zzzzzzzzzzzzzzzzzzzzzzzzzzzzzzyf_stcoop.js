@@ -30,7 +30,7 @@ function stcJoin(c,m){const H=LR,pid=c.pid,P=bdcFrom(c),no=s=>send(c.L,{t:'bdno'
   const nn={x,z,y:0,yaw:Math.PI,name:String(P.name||'pilot'),sub:'with you',sp:1,ph:k*2.1,fig:{L,act:'ready',sc:1,bw:1,tint:new Float32Array([1,1,1]),ph:k,sit:false}};
   const M={pid,mate:1,name:nn.name,x,z,y:0,yaw:Math.PI,pitch:0,crouch:0,ex:0,ez:0,ey:0,B:B2,A:0,n0:0,dead:false,down:false,nn,n:nn,lastU:W.t,lastShot:-9,fxq:[],evq:[],seen:{},coT:0,c,st:1,stepD:0,sx:x,sz:z,cash:0};
   H.bd.mates[pid]=M;H.guests=(H.guests||[]).concat([nn]);const Mi=H.mis;
-  send(c.L,{t:'bdin',st:1,M:{stealth:1,name:Mi.name,owner:Mi.owner,tier:Mi.tier||0,kind:Mi.kind,lvl:Mi.lvl||0,lay:Mi.lay,sid:H.sid,hs:Mi.hs?{what:Mi.hs.what}:null,sab:Mi.sab?{what:Mi.sab.what}:null,jail:Mi.jail?1:0,col:stcCol(H)},n:0,x,z,host:S.player.name||MP.name});
+  send(c.L,{t:'bdin',st:1,M:{stealth:1,name:Mi.name,owner:Mi.owner,tier:Mi.tier||0,kind:Mi.kind,lvl:Mi.lvl||0,lay:Mi.lay,sid:H.sid,hs:Mi.hs?{what:Mi.hs.what}:null,sab:Mi.sab?{what:Mi.sab.what}:null,jail:Mi.jail?1:0,col:stcCol(H),militia:Mi.militia?1:0},n:0,x,z,host:S.player.name||MP.name});
   bdSay(H.bd,`${nn.name} is inside with you`);bdSnd('order')}
 {const o=bdcJoin;bdcJoin=function(c,m){if(m&&m.st){stcJoin(c,m);return}return o.apply(this,arguments)}}
 // ---- what the guards see of a guest, and what a guest's feet sound like
@@ -92,7 +92,7 @@ function stcCanJoin(R){const on=MP.stco,P=S&&S.player;return!!(NET.cl&&on&&on.on
 {const o=clientRecv;clientRecv=function(m){try{if(m&&m.t==='stco'){MP.stco=m.on?m:null;if(m.on&&!(MP.stcoT>performance.now())&&S&&S.player&&S.player.docked&&S.player.sector===m.sid){MP.stcoT=performance.now()+60000;feed(`🕶 ${m.host} has slipped through a service door at ${m.name}: follow them in from the door.`,'warn')}return}}catch(e){lrErr(e)}return o.apply(this,arguments)}}
 {const o=bdcEnter;bdcEnter=function(m){if(m&&m.st){stcEnter(m);return}return o.apply(this,arguments)}}
 function stcEnter(m){const col=m.M.col!=null?coById(m.M.col):null,R=S.stations[m.M.sid];if(!R&&!col){netSend({t:'bdleave'});return}if(LR)try{lrLeave(true)}catch(e){}
-  const mis={coop:1,stealth:1,kind:m.M.kind,lvl:m.M.lvl,owner:m.M.owner,name:m.M.name,tier:m.M.tier,lay:m.M.lay,hs:m.M.hs,sab:m.M.sab,jail:m.M.jail,A:0,G:0,host:m.host,noBay:1,alive:()=>!!(NET.cl&&MP.host&&(col?S.player.docked==='col':S.player.docked==='station')),done:()=>{}};
+  const mis={coop:1,stealth:1,kind:m.M.kind,lvl:m.M.lvl,owner:m.M.owner,name:m.M.name,tier:m.M.tier,lay:m.M.lay,hs:m.M.hs,sab:m.M.sab,jail:m.M.jail,militia:m.M.militia?1:0,A:0,G:0,host:m.host,noBay:1,alive:()=>!!(NET.cl&&MP.host&&(col?S.player.docked==='col':S.player.docked==='station')),done:()=>{}};
   const fr=col?cwFrame(col,'port',S.player):drFrame(R);let r='x';try{r=iwEnter(BD_SHIP,{dk:col?'col':'station',O:fr.O,q:fr.q,sid:m.M.sid,x:{mis,mirror:true,cg:{t:0,shots:[],fig:{},pl:{},start:[m.x,m.z]}},hello:`Through the service door after ${m.host}. Stay unseen: every face they see is a name. ${m.host} works the doors and consoles.`})}catch(err){lrErr(err);LR=null}
   if(r!==''||!LR){netSend({t:'bdleave'});return}LR.x=m.x;LR.z=m.z}
 // the guest's copy: the host's word on the ladder, the guards' states, the cameras, their own tally (for the stealth HUD)
