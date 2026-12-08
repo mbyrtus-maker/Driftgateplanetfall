@@ -113,6 +113,8 @@ function dkMap(H,c,SF){const P=H.Pl,L=P&&P.lay,B=H.bd;if(!L||!B||B.hide||!DKM.mo
     if(P.obj&&P.rooms[P.obj.room]&&dOf(P.rooms[P.obj.room].y||0)===d){c.fillStyle='#f0b24a';c.font=`700 ${big?13:11}px ${SF}`;c.textAlign='center';c.fillText('★',X(P.obj.z),Y(P.obj.x,d)+4)}
     for(const al of B.allies||[]){if(al.dead||dOf(yAt(al))!==d)continue;c.fillStyle=al.team?'#7fe3a0':'#7fc8ff';c.fillRect(X(al.z)-1.5,Y(al.x,d)-1.5,3,3)}
     try{for(const m of bdMates(B)){if(dOf(yAt(m))!==d)continue;c.fillStyle=m.down?'#ff5d4f':'#c9a0ff';c.beginPath();c.arc(X(m.z),Y(m.x,d),2.5,0,TAU);c.fill()}}catch(e){}
+    // (step 6) a stealth run's sight cones, patrol routes and cameras, as far as you know them (16…y_stealth.js)
+    if(typeof stlMapDraw==='function')try{stlMapDraw(H,c,X,Y,d,k,dOf,yAt,big)}catch(e){}
     if(on){const ux=X(H.z),uy=Y(H.x,d),a2=Math.atan2(Math.sin(H.yaw),-Math.cos(H.yaw));c.save();c.translate(ux,uy);c.rotate(a2);c.fillStyle='#ffffff';c.strokeStyle='#070b16';c.lineWidth=1;c.beginPath();c.moveTo(6,0);c.lineTo(-4,-4);c.lineTo(-2,0);c.lineTo(-4,4);c.closePath();c.fill();c.stroke();c.restore()}}
   c.globalAlpha=1;if(IW_ART.lockdownOn&&IW_ART.lockdownOn(H)){c.fillStyle=(t*2%1)<.5?'#ff5d4f':'#ff9a8a';c.font=`700 10px ${SF}`;c.textAlign='center';c.fillText('LOCKDOWN',px+Wp/2,py+12)}c.restore()}
 {const d=BD_SHIP.def,o=d.bdHud;d.bdHud=function(H,c,SF){const r=o.apply(this,arguments);try{if(typeof IW_ART==='object'&&IW_ART.on)dkMap(H,c,SF)}catch(e){}return r}}

@@ -49,7 +49,10 @@ const STL={on:true,
   ko:{wake:240,reach:1.9,cone:.5,cd:.8},
   stun:{dmg:.85,robot:.3,heat:1.15},
   cam:{p:[.35,.5,.65,.8],fov:.8,see:17,rate:1.1,sweep:.65,sweepSpd:.4,empT:30,cool:6,send:2},
-  hud:{range:45}};
+  hud:{range:45},
+  // the map's picture of the guards (the deck map, and the boarding planning screen when it calls stlMapDraw): a guard is shown,
+  // with his sight cone, his beat and where he is headed, while you or your drone have seen him within 'mem' s; a camera once seen
+  plan:{mem:20,look:.3,reach:45}};
 // what each room's floor is, for the noise you make on it
 function stlFloor(R){const u=R&&R.use;if(R&&R.stair)return'grate';return u==='office'||u==='bed'||u==='cc'||u==='tavern'?'carpet':u==='conc'||u==='market'?'tile':u==='hangar'||u==='store'||u==='shop'||u==='defence'||u==='yard'?'grate':'plate'}
 function stlOn(H){return!!(STL.on&&H&&H.mis&&H.mis.stealth&&H.bd&&H.bd.stl&&!H.mirror)}
@@ -243,6 +246,41 @@ function stlHud(H,c,SF){const B=H.bd,X=B.stl,t=W.t;if(!X)return;const L=STL_LV[X
     const q=qAxis(0,1,0,c.yaw,{x:0,y:0,z:0,w:1}),q2={x:0,y:0,z:0,w:1};qMul(H.q,q,q2);const sn=Math.sin(c.yaw),cs=Math.cos(c.yaw),col=c.st<0?[.25,.25,.27]:c.st===2?[1,.2,.15]:c.st===1?[1,.75,.2]:[.3,1,.45];
     rel(c.x,c.y+.12,c.z,H.q,.12,.24,.12);drawMesh(cube,MM,[.2,.21,.24]);rel(c.x+sn*.18,c.y,c.z+cs*.18,q2,.22,.18,.36);drawMesh(cube,MM,[.62,.64,.68]);rel(c.x+sn*.38,c.y,c.z+cs*.38,q2,.12,.12,.05);drawMesh(cube,MM,[.05,.05,.07],c.st<0?null:[.08,.1,.14]);
     rel(c.x+sn*.2,c.y+.12,c.z+cs*.2,q2,.05,.05,.05);drawMesh(cube,MM,col,c.st<0?null:col)}}}catch(e){lrErr(e)}return r}}
+// ---- what you know of the guards and cameras (for the map): seen by you (a clear line from your eye), or marked by your drone
+function stlKnow(H){const B=H.bd,t=W.t,K=STL.plan,e=bdEye(H);if(t<(B.stl.knT||0))return;B.stl.knT=t+K.look;
+  for(const f of B.foes){if(f.dead&&!f.ko)continue;if(t-(f.mark||-9)<BRD.drone.markT){f.kn=t;continue}if(Math.hypot(f.x-H.x,f.z-H.z)>K.reach)continue;if(bdLOS(H,e,[f.x,(f.y||0)+1.4,f.z]))f.kn=t}
+  for(const c of H.cams||[]){if(c.kn)continue;if(Math.hypot(c.x-H.x,c.z-H.z)<K.reach&&bdLOS(H,e,[c.x,c.y,c.z]))c.kn=t}}
+{const d=BD_SHIP.def,o=d.bdTick;d.bdTick=function(H,dt){const r=o.apply(this,arguments);try{if(stlOn(H))stlKnow(H)}catch(e){lrErr(e)}return r}}
+// draw them on a map: X(z) and Y(x,deck) are the map's own transform, k its metres-to-pixels; one deck at a time
+function stlMapDraw(H,c,X,Y,d,k,dOf,yAt,big){const B=H.bd;if(!stlOn(H))return;const t=W.t,K=STL.plan,col=['127,227,160','255,210,122','255,174,90','255,93,79'];
+  const wedge=(x,z,yaw,R,cosF,rgb,a,room)=>{const Rm=room&&H.Pl.rooms[room];c.save();if(Rm){c.beginPath();c.rect(X(Rm.z1),Y(Rm.x0,d),(Rm.z1-Rm.z0)*k,(Rm.x1-Rm.x0)*k);c.clip()}
+    const sx=X(z),sy=Y(x,d),ang=Math.atan2(Math.sin(yaw),-Math.cos(yaw)),half=Math.acos(clamp(cosF,-1,1));c.fillStyle=`rgba(${rgb},${a})`;c.beginPath();c.moveTo(sx,sy);c.arc(sx,sy,R*k,ang-half,ang+half);c.closePath();c.fill();c.restore()};
+  for(const cm of H.cams||[]){if(!cm.kn)continue;const R=H.Pl.rooms[cm.room];if(!R||dOf(R.y||0)!==d)continue;const off=cm.off||cm.offT>t;if(!off)wedge(cm.x,cm.z,cm.yaw,STL.cam.see,STL.cam.fov,col[cm.st===2?3:cm.st===1?1:0],.16,cm.room);
+    c.fillStyle=off?'#6f7787':cm.st===2?'#ff5d4f':cm.st===1?'#ffd27a':'#7fe3a0';c.fillRect(X(cm.z)-2,Y(cm.x,d)-2,4,4)}
+  for(const f of B.foes){if(f.emp||t-(f.kn||-99)>K.mem)continue;if(dOf(yAt(f))!==d)continue;const sx=X(f.z),sy=Y(f.x,d);
+    if(f.dead){c.strokeStyle=f.ko?'rgba(159,208,255,.8)':'rgba(200,120,110,.7)';c.lineWidth=1;c.beginPath();c.moveTo(sx-2.5,sy-2.5);c.lineTo(sx+2.5,sy+2.5);c.moveTo(sx+2.5,sy-2.5);c.lineTo(sx-2.5,sy+2.5);c.stroke();continue}
+    const rb=f.k==='robot',st=f.seen?3:f.st|0,Kc=rb?STL.r:STL.g,room=bdRoomAt(H,f.x,f.z)||f.room;
+    if(!f.off)wedge(f.x,f.z,f.yaw,Math.min(Kc.see,big?Kc.see:18),Kc.fov,col[st],st?.22:.13,room);
+    // his beat, and where he is headed
+    const b=f.beat||f.beat0;if(b&&b.p&&b.p.length>1&&!f.seen){c.strokeStyle='rgba(207,214,228,.45)';c.setLineDash([2,3]);c.lineWidth=1;c.beginPath();b.p.forEach((q,i)=>{const px=X(q[1]),py=Y(q[0],d);if(i)c.lineTo(px,py);else c.moveTo(px,py)});c.closePath();c.stroke();c.setLineDash([])}
+    const go=f.st===2&&f.srch?f.srch:f.st===1&&f.inv?f.inv:null;if(go&&!f.seen){c.strokeStyle=`rgba(${col[st]},.8)`;c.lineWidth=1;c.beginPath();c.moveTo(sx,sy);c.lineTo(X(go.z),Y(go.x,d));c.stroke()}
+    c.fillStyle=f.off?'#6f7787':`rgb(${col[st]})`;c.beginPath();if(rb)c.rect(sx-2.5,sy-2.5,5,5);else c.arc(sx,sy,2.6,0,TAU);c.fill();if(f.key){c.strokeStyle='#f0b24a';c.lineWidth=1;c.beginPath();c.arc(sx,sy,4.2,0,TAU);c.stroke()}}}
+// the same on the boarding planning screen (P): cones laid on the floor of each compartment, cut at its walls, in the screen's own
+// projection (H.planV.P, Fable's wireframe view or the plain one); only compartments the screen already shows
+function stlPlanDraw(H,c,V){const B=H.bd;if(!stlOn(H)||!V||!V.P)return;const t=W.t,K=STL.plan,Pl=H.Pl,col=['127,227,160','255,210,122','255,174,90','255,93,79'],known=id=>{try{return bdPlanKnown(H,id)}catch(e){return true}};
+  const cone=(x,y,z,yaw,R,cosF,room,rgb,a)=>{const Rm=Pl.rooms[room];if(!Rm)return;const half=Math.acos(clamp(cosF,-1,1)),pts=[V.P(x,y,z)];
+    for(let i=0;i<=14;i++){const an=yaw-half+2*half*i/14,dx=Math.sin(an),dz=Math.cos(an);let r=R;if(dx>1e-4)r=Math.min(r,(Rm.x1-x)/dx);if(dx<-1e-4)r=Math.min(r,(Rm.x0-x)/dx);if(dz>1e-4)r=Math.min(r,(Rm.z1-z)/dz);if(dz<-1e-4)r=Math.min(r,(Rm.z0-z)/dz);r=Math.max(0,r);pts.push(V.P(x+dx*r,y,z+dz*r))}
+    c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.closePath();c.fillStyle=`rgba(${rgb},${a})`;c.fill();c.strokeStyle=`rgba(${rgb},${Math.min(1,a*2.5)})`;c.lineWidth=1;c.stroke()};
+  c.save();
+  for(const cm of H.cams||[]){if(!cm.kn||!known(cm.room))continue;const R=Pl.rooms[cm.room],y=(R&&R.y||0)+.05,off=cm.off||cm.offT>t;if(!off)cone(cm.x,y,cm.z,cm.yaw,STL.cam.see,STL.cam.fov,cm.room,col[cm.st===2?3:cm.st===1?1:0],.14);const p=V.P(cm.x,cm.y,cm.z);c.fillStyle=off?'#6f7787':cm.st===2?'#ff5d4f':cm.st===1?'#ffd27a':'#7fe3a0';c.fillRect(p[0]-3,p[1]-3,6,6)}
+  for(const f of B.foes){if(f.emp||f.dead||f.off||t-(f.kn||-99)>K.mem)continue;const room=bdRoomAt(H,f.x,f.z)||f.room;if(!known(room))continue;const rb=f.k==='robot',st=f.seen?3:f.st|0,Kc=rb?STL.r:STL.g,y=(f.y||0)+.05;
+    cone(f.x,y,f.z,f.yaw,Kc.see,Kc.fov,room,col[st],st?.2:.12);
+    const b=f.beat||f.beat0;if(b&&b.p&&b.p.length>1&&!f.seen){c.strokeStyle='rgba(220,230,245,.55)';c.setLineDash([3,4]);c.beginPath();b.p.forEach((q,i)=>{const p=V.P(q[0],y,q[1]);if(i)c.lineTo(p[0],p[1]);else c.moveTo(p[0],p[1])});c.closePath();c.stroke();c.setLineDash([])}
+    const go=f.st===2&&f.srch?f.srch:f.st===1&&f.inv?f.inv:null;if(go&&!f.seen){const a=V.P(f.x,y,f.z),b2=V.P(go.x,y,go.z);c.strokeStyle=`rgba(${col[st]},.9)`;c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b2[0],b2[1]);c.stroke()}
+    // which way he is moving
+    if(Math.hypot(f.vx||0,f.vz||0)>.3){const a=V.P(f.x,y,f.z),b2=V.P(f.x+f.vx*.8,y,f.z+f.vz*.8);c.strokeStyle='#ffffff';c.lineWidth=1.5;c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b2[0],b2[1]);c.stroke();c.lineWidth=1}}
+  c.restore()}
+{const o=bdPlanDraw;bdPlanDraw=function(H){const r=o.apply(this,arguments);try{if(stlOn(H)){const cv=document.getElementById('bdPlanCv');if(cv)stlPlanDraw(H,cv.getContext('2d'),H.planV)}}catch(e){lrErr(e)}return r}}
 // ---- the playtest menu: the stealth jumps
 function ptStl(kind,tier,place){ptDock('mw');let m='';try{m=stlExercise(kind,tier)}catch(e){lrErr(e)}if(!LR)return m||'The exercise would not start.';try{if(!LR.bd)LR.site.def.tick(LR);if(place)place(LR)}catch(e){lrErr(e)}return''}
 if(typeof PT_J!=='undefined'){PT_J.push(

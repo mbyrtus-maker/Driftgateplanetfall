@@ -5643,3 +5643,43 @@ File `src/js/16…y_plan.js`; checked in `plan.py`; playtest jump "plan". P duri
   kind}`, panels `{room,x,z,y,dead}`, guards `{x,z,y,age,dead,robot}`, men `{x,z,y,team,mine}`, me `{x,z,y,yaw}`, plans per team
   `{pi,state,steps:[{k,x,z,y,go,face,nade}]}`, `hurt` (shot just now), `go` (the codes given), `sel`, `pick`. `view.P(x,y,z)`
   projects to the canvas, `view.inv(X,Y,y)` back (keep the same projection so clicks still land, or replace `H.planV`).
+
+### Walk around step 6, stage 2: sabotage (7 Dec 2026, Opus; for the user to tune live)
+File `src/js/16…yb_sabotage.js`, test `tools/tests/sabotage.py`, playtest jumps in a new **Sabotage** group. Untuned: `SAB`.
+- **The way in:** every station you can walk as a visitor (a power's, a freeport, an Unbound haven, another pilot's base; never your
+  own, nor your sworn power's) has a **service door** on a wall of its service passage or hangar deck (`P.sabDoor`, for Fable's door).
+  F lists the targets there and what each does. Going in is a stealth run (stage 1) on the place's own layout, seeded by the place
+  (the same back rooms each visit), its real garrison at ease (`ASB.gar` x (0.4 + hull left), as a boarding), guards by the place
+  (Depot basic; Station advanced, elite from level 4; a power's capital elite; its home core the top tier). Stage 5 puts a pass,
+  bribe, disguise or hack on the door.
+- **Targets** (the route's last compartment, renamed for it): **reactor** (charges; the place goes dark 30 min, as a stormed core:
+  `S.coreDark`), **shipyard slip** (charges, where a slip is building; its builds stop 40 min), **weapons array** (a virus, the
+  hacking puzzle a tier up; guns silent and shield down 20 min), **store** (charges, a Depot or Station with goods; 35% of every good
+  to the Outer drift, ledger exact), **comms relay** (a virus; the system blind for its owner 25 min: no garrison wing launched
+  there, no customs scans, the map says so). Charges take 4 s at the console (walk off and it stops) and blow when you leave or 90 s
+  after, whichever first; blown while you are inside, they raise the alarm. A virus works at once and quietly.
+- **Out** through the door, back on the public deck. Identified (stage 1's tracker): heat with the owner 25 + 6 a kill + 1 a
+  knockout, standing −8 − 2 a kill − 0.3 a knockout, and a known face there (`P.known[owner]`; stage 5 acts on it). Unseen: nothing.
+  **Caught** (down inside): +20 heat, −6 standing on top, and for now ransomed back to your ship (`BRD.ransom` to the owner) until
+  stage 4 brings the cell.
+- **Assignments:** a power's duty officer (its enemies' stations, at war) and contacts from tier 2 (any station not their patron's)
+  offer **Sabotage**: a named station and target, 2,200 cr plus the target's share, from the giver's purse; done when that target
+  is hit; paid in person. A target that changes hands calls it off.
+- **Storyline:** Act V, "Sabotage a target in the galaxy: through a station's service door, hit it, and get back out".
+- **Flag for the user:** sworn pilots can dock only at their own side's, allies' and freeports' stations, so sabotage is a
+  contractor's trade for now (the liaison offers none). Forged papers or the transponder change (stage 5) could open enemy stations
+  to sworn pilots; your call. Colonies have no service door yet. Co-op on a sabotage run is not in yet (next, with heists).
+- **Hooks for Fable:** `P.sabDoor` {x,z,yaw,room}; `IW_ART.sabFx(H,ev,info)` on 'set', 'blow', 'virus'; the target console is the
+  boarding's objective console (a reactor, slip control, fire control, a store vault, a relay want their own looks).
+
+### Stealth on the map: sight cones, patrols and cameras (the user, 7 Dec 2026)
+(user: "Should incorporate the planning we set up for boarding into stealth as well but with vision arcs and motion. Cameras etc")
+On a stealth run the deck map (K; large mode shows the full reach) draws, for every guard you know: his **sight cone** (clipped to
+his compartment, coloured by his state: green unaware, amber suspicious, orange searching, red spotted), his **patrol beat** (a
+dashed loop), and a line to where he is headed when suspicious or searching; robots as squares, the officer with the key ringed;
+bodies as crosses (blue knocked out, red dead). **Cameras** you have seen: a square and their sweeping cone (grey when looped).
+You know a guard while you or your drone have seen him in the last 20 s (`STL.plan.mem`); a camera once seen. The drawing is one
+function, `stlMapDraw(H,c,X,Y,deck,k,dOf,yAt,big)`, taking the map's own transform, so **the boarding planning screen (P) can
+call it** too. **The planning screen (P) shows the same** on a stealth run: each known guard's cone laid on the floor of his
+compartment and cut at its walls, his beat, where he is headed and which way he is moving, and seen cameras' cones, in the
+screen's own projection (Fable's wireframe or the plain one), only in compartments the screen already shows. Checked in `stealth.py`.

@@ -50,6 +50,10 @@ async def main():
     chk('watched long enough: suspicious first, then spotted (the fight takes him over); he is a witness; the run\'s ladder reads SPOTTED and you are identifiable',r['seen'] and r['ladder'][:2]==[0,1] and r['wit']==1 and r['lvl']==3 and r['ident'],r)
     r=json.loads(await ev("""(()=>{const f=__iso();__put(f,6,0);LR.bd.crouch=1;__tk(f,8);const cr=f.sus;f.sus=0;LR.bd.crouch=0;__put(f,6,0);__tk(f,8);const st=f.sus;return JSON.stringify({crouched:+cr.toFixed(3),standing:+st.toFixed(3)})})()"""))
     chk('crouched he is slower to make you out',r['crouched']<r['standing'],r)
+    # ---- the map: guards you have seen (or your drone marked) show with their cones and beats; unseen ones do not
+    r=json.loads(await ev("""(()=>{const f=__iso(),H=LR,B=H.bd;for(const o of B.foes)o.kn=0;__put(f,8,0);B.stl.knT=0;stlKnow(H);const seen=!!f.kn;const far=B.foes.filter(o=>o!==f&&!o.dead&&Math.hypot(o.x-H.x,o.z-H.z)>STL.plan.reach);
+      const cv=document.createElement('canvas').getContext('2d');let ok=true;try{for(let d=0;d<3;d++)stlMapDraw(H,cv,z=>z,(x,dk)=>x,d,2,()=>0,o=>0,true)}catch(e){ok=e.message}let plan=true;try{H.site.def.onKey(H,'KeyP');if(H.panel!=='bdplan')plan='no plan screen';else{bdPlanDraw(H);H.site.def.onKey(H,'KeyP')}}catch(e){plan=e.message}return JSON.stringify({seen,far:far.length?far.every(o=>!o.kn):true,ok,plan})})()"""))
+    chk('the deck map and the planning screen (P) know a guard you can see (his cone, beat and heading drawn), not ones beyond your sight',r['seen'] and r['far'] and r['ok'] is True and r['plan'] is True,r)
     # ---- the witness tracker: a dead witness names nobody; one knocked out still does
     r=json.loads(await ev("""(()=>{const H=LR,B=H.bd,f=__iso();stlSpot(H,f);B.stl.rec=0;const a=stlIdent(H);B.stun=true;STL_NL='stun';try{bdHurtFoe(H,f,9999)}finally{STL_NL=null}const ko=stlIdent(H),wasKo=f.ko;f.dead=false;f.ko=false;f.hp=60;bdHurtFoe(H,f,9999);const dead=stlIdent(H);B.stun=false;
       return JSON.stringify({a,wasKo,ko,dead,kill:B.stl.kill})})()"""))
