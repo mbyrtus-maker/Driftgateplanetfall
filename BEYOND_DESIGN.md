@@ -6020,3 +6020,40 @@ a broker at the top tier of trust tells it; a schemes heist shows it outright. A
 the exposed boss standing with the power it schemed against.
 
 **Still to do before building:** the storyline objective (The Silent Gates) for brokers and schemes; every number.
+
+### Proposal: grades in a persistent galaxy (user, 8 Dec 2026; agreed in chat, NOT built)
+The user: "The makers were built with a limited galaxy in mind. With an unlimited run everything will eventually be expensive and
+grade V." Why: grades only go up (a launch retires the old grade and breaks its stock into ore), ambition raises lines on the galaxy's
+age (`RD_AMB`: grade 3 from 2 h, grade 5 from 8 h) with grants from the home power, and a higher grade's recipe costs more. A second
+problem: Contractor Rating gates the grades a pilot may fit, so a galaxy selling only grade V would shut new pilots out.
+
+The user's decisions: "What about having a slot count, so a grade I and grade V laser have different slot counts on a ship and you can
+only slot certain things? I don't like maintenance fees. I'm fine with a range of goods. I think if the faction's main station falls
+the corporations tied to it start over as well. That could make certain parts ultra-rare: they may not get the same tweaks or
+upgrades in future runs."
+
+**1. Slot points.** A ship's weapon and other slots become a budget of **slot points**, and a part costs more points the higher its
+grade. Starting values: grades I and II cost 1 point, III and IV cost 2, V costs 3. A hull's points start from today's slot counts
+(Light Fighter 3, Medium 3–4, Heavy 4–5, miners 2–3, haulers 1–2, bombers 2 plus the torpedo launcher), so a Light Fighter can carry
+three grade I lasers or one grade V. High grades become a choice, not an upgrade everyone takes, and low grades keep selling.
+- **Only certain things fit:** a hull class also caps the grade it can take (starting values: light hulls up to grade III, medium up
+  to IV, heavy hulls and capitals up to V), and the systems (drive, reactor, shield emitter, fire control, armour), which have one
+  slot each, follow that cap.
+- To settle when built: whether points replace the slot count outright or sit beside it, and each power's design line.
+
+**2. No maintenance fees.** Rejected by the user: no hourly cost for holding a high grade.
+
+**3. A range of grades.** A maker keeps building the lower grades of a line alongside its top grade while they still sell, splitting
+its works by sales; a grade is retired only when it hasn't sold for a long time. Freeport makers always keep grades I and II as
+standard issue, so a new pilot can always buy and fit something.
+
+**4. A fallen main station resets its makers.** The makers tied to a power's main station (`CORP_HOME`: Halcyon's `tcy` and `bl`,
+Varkesh's `hf` and `mg`, Ostrova's `sw` and `ad`) **start over** when that station falls: every line back to grade I, every tweak
+gone, new traits rolled. Parts already made keep their grade and tweaks, so a lost maker's grade V parts and tweaked lines become
+**ultra-rare**: the restarted maker may never produce the same ones again.
+- To settle: a home core can't be owned, only stormed and darkened for a time (`16…de_bddark.js`), so "falls" would mean a successful
+  storming of its command centre; and whether the freeport makers (`mw`, `cw`, `ew`) reset when their freeport is knocked out by the
+  Brood.
+
+**Open:** ambition still raises lines on the galaxy's age; with slot points, a range of grades and resets it may need nothing more, or
+it may follow demand instead (a maker goes up a grade only when buyers want it and can pay). To check over the week-long run.
