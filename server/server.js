@@ -1,0 +1,123 @@
+#!/usr/bin/env node
+// Driftgate Planetfall dedicated galaxy server.
+// Runs the game in a headless browser that hosts one galaxy code around the clock, so outside pilots can join it with the
+// normal invite link at any hour. The galaxy keeps running with nobody online, and it is backed up to disk.
+// See README.md in this folder. Usage:
+//   node server.js --galaxy my-galaxy-code [--name Server] [--game published|local|<url or path>] [--data ./data]
+//                  [--backup-mins 1] [--log news|all] [--on-win new|stop] [--sig wss://host:port/path] [--mqtt url,url] [--ice none]
+'use strict';
+const fs=require('fs'),path=require('path'),http=require('http');
+let chromium;try{({chromium}=require('playwright'))}catch(e){console.error('Playwright is not installed. In this folder run:  npm install  then  npx playwright install chromium');process.exit(1)}
+
+// ---------------------------------------------------------------- settings (config.json, then the command line)
+const PUBLISHED='https://mbyrtus-maker.github.io/DriftgatePlanetfall/';
+const DEF={galaxy:'',name:'Server',game:'published',data:path.join(__dirname,'data'),backupMins:1,log:'news',hourlyKeep:48,onWin:'new',sig:'',mqtt:'',ice:'',port:0,faction:'halcyon',freeport:'mw'};
+const cfg=Object.assign({},DEF);
+try{const f=path.join(__dirname,'config.json');if(fs.existsSync(f))Object.assign(cfg,JSON.parse(fs.readFileSync(f,'utf8')))}catch(e){console.error('config.json could not be read:',e.message);process.exit(1)}
+{const a=process.argv.slice(2);for(let i=0;i<a.length;i++){const k=a[i].replace(/^--/,'').replace(/-([a-z])/g,(_,c)=>c.toUpperCase());if(!(k in DEF)){console.error('Unknown option '+a[i]);process.exit(1)}const v=a[i+1];i++;cfg[k]=typeof DEF[k]==='number'?Number(v):v}}
+const slug=String(cfg.galaxy||'').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,24);
+if(!slug){console.error('Give the galaxy a code:  node server.js --galaxy my-galaxy-code   (letters and numbers; pick something hard to guess)');process.exit(1)}
+const DATA=path.resolve(cfg.data,slug),HOURLY=path.join(DATA,'hourly'),ARCH=path.join(DATA,'finished');
+for(const d of[DATA,HOURLY,ARCH])fs.mkdirSync(d,{recursive:true});
+const LATEST=path.join(DATA,'latest.json');
+const PID_FILE=path.join(DATA,'server-pid.txt');
+let PID=fs.existsSync(PID_FILE)?fs.readFileSync(PID_FILE,'utf8').trim():'';
+if(!PID){PID='srv'+Math.random().toString(36).slice(2,11);fs.writeFileSync(PID_FILE,PID)}
+const stamp=()=>new Date().toISOString().replace('T',' ').slice(0,19);
+const log=(...a)=>console.log(`[${stamp()}]`,...a);
+
+// ---------------------------------------------------------------- the game page: the published copy, or a local file served on this PC only
+let gameURL=cfg.game,local=null;
+function startLocal(file){return new Promise(res=>{const root=path.dirname(file),index=path.basename(file);
+  const MIME={'.html':'text/html; charset=utf-8','.js':'text/javascript','.mp3':'audio/mpeg','.png':'image/png','.gif':'image/gif','.json':'application/json','.css':'text/css'};
+  const srv=http.createServer((q,r)=>{let p=decodeURIComponent(new URL(q.url,'http://x').pathname);if(p==='/')p='/'+index;const f=path.join(root,path.normalize(p));
+    if(!f.startsWith(root)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){r.writeHead(404);r.end();return}
+    r.writeHead(200,{'Content-Type':MIME[path.extname(f).toLowerCase()]||'application/octet-stream'});fs.createReadStream(f).pipe(r)});
+  srv.listen(cfg.port||0,'127.0.0.1',()=>res({srv,url:`http://127.0.0.1:${srv.address().port}/${index}`}))})}
+
+// ---------------------------------------------------------------- backups
+function writeAtomic(f,text){const t=f+'.tmp';fs.writeFileSync(t,text);fs.renameSync(t,f)}
+let lastHourly=0;
+async function backup(page,why){try{
+  const text=await page.evaluate(()=>{const ck=window.__dg.hostSave();return ck?JSON.stringify(ck):null});
+  if(!text)return false;writeAtomic(LATEST,text);
+  const now=Date.now();if(now-lastHourly>=3600e3){lastHourly=now;writeAtomic(path.join(HOURLY,new Date().toISOString().replace(/[:T]/g,'-').slice(0,16)+'.json'),text);
+    const old=fs.readdirSync(HOURLY).filter(x=>x.endsWith('.json')).sort();while(old.length>cfg.hourlyKeep)fs.unlinkSync(path.join(HOURLY,old.shift()))}
+  if(why)log(`Saved the galaxy (${why}, ${(text.length/1048576).toFixed(1)} MB).`);return true}catch(e){log('Backup failed:',e.message);return false}}
+
+// ---------------------------------------------------------------- what the server adds to its own copy of the page (not to the game)
+//  - its feed goes to this window's log;
+//  - it never takes a checkpoint from a different galaxy (a guest's save of an old galaxy can't replace the running one);
+//  - a status line for the watch loop.
+const INJECT=`(()=>{MP.server=true;
+  {const o=hostRecv;hostRecv=function(L,m){if(m&&m.t==='hello'&&m.ck&&(!S||m.ck.gid!==S.gid))m=Object.assign({},m,{ck:null});return o.call(this,L,m)}}
+  {const o=feed;feed=function(msg,kind){if(!CTX)try{console.log('[feed:'+(kind||'info')+'] '+String(msg).replace(/<[^>]+>/g,''))}catch(e){}return o.apply(this,arguments)}}
+  window.srvStatus=function(){if(!S)return JSON.stringify({up:false,st:MP.st,host:!!NET.host,cl:!!NET.cl,pilots:[],counts:{}});
+    const on=readyCl().map(c=>(S.pilots[c.pid]||{}).name||c.name);
+    return JSON.stringify({up:!!running,st:MP.st,host:!!NET.host,cl:!!NET.cl,gid:S.gid,T:Math.round(S.T),won:S.won||null,pilots:on,known:Object.keys(S.pilots||{}).length,counts:controlCounts()})};
+  return 1})()`;
+
+// ---------------------------------------------------------------- one run of the host page
+let browser=null,page=null,stopping=false;
+const ev=(code)=>page.evaluate(c=>window.__dg.ev(c),code);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function runHost(){
+  const q=new URLSearchParams({server:'1',galaxy:cfg.galaxy,name:cfg.name,pid:PID});for(const k of['sig','mqtt','ice'])if(cfg[k])q.set(k,cfg[k]);
+  const ctx=await browser.newContext({viewport:{width:800,height:600}});page=await ctx.newPage();
+  page.on('console',m=>{const t=m.text();const f=/^\[feed:([a-z]*)\] ([\s\S]*)$/.exec(t);if(f){if(cfg.log==='all'||f[1]!=='info')log(f[2])}else if(m.type()==='error'&&!/favicon|fonts|TUNNEL/.test(t))log('page error:',t.slice(0,300))});
+  page.on('pageerror',e=>log('page error:',String(e).slice(0,300)));
+  page.on('crash',()=>log('The game page crashed.'));
+  log('Loading the game from',gameURL);
+  await page.goto(gameURL+(gameURL.includes('?')?'&':'?')+q.toString(),{timeout:300000,waitUntil:'domcontentloaded'});
+  await page.waitForFunction('window.__dg&&__dg.ev("typeof MDL!==\'undefined\'&&MDL.ready")',null,{timeout:300000});
+  // the server's additions live only in this page, never in the game's files (the user, 7 Dec 2026: don't change the game)
+  await ev(INJECT);
+  // the galaxy from disk: the newest backup is put where the game keeps its own copy, so it continues from there
+  if(fs.existsSync(LATEST)){const text=fs.readFileSync(LATEST,'utf8');await page.evaluate(([k,t])=>{localStorage.setItem(k,t)},['dgplanetfall.mp.'+slug,text]);
+    try{const ck=JSON.parse(text);log(`Continuing galaxy ${ck.gid} from the backup (game time ${(ck.T/3600).toFixed(1)} h).`)}catch(e){}}
+  else log('No backup for this code yet: starting a brand-new galaxy.');
+  log('Contacting the matchmaking server…');
+  await ev('mpJoin()');
+  for(let i=0;i<60;i++){const s=JSON.parse(await ev('srvStatus()'));if(s.host||s.cl||s.st==='off')break;await sleep(500)}
+  let s=JSON.parse(await ev('srvStatus()'));
+  if(s.cl)throw Object.assign(new Error(`Someone else is already hosting “${cfg.galaxy}” (a browser that opened this code while the server was down). The server will try again in a minute; that pilot can leave the galaxy to hand it back.`),{retry:60});
+  if(!s.host)throw Object.assign(new Error('Could not register with the matchmaking server: '+(await ev('$("mpStat").textContent'))),{retry:30});
+  // the server's own pilot: an idle contractor docked at a freeport
+  if(!(await ev('!!(S&&S.player&&running)'))){await ev(`(()=>{selFac=${JSON.stringify(cfg.faction)};mpLaunch(${JSON.stringify(cfg.faction)},launchCls(),${JSON.stringify(cfg.freeport)});return 1})()`)}
+  for(let i=0;i<40&&!(await ev('!!(S&&S.player&&running)'));i++)await sleep(250);
+  if(!(await ev('!!(S&&S.player&&running)')))throw Object.assign(new Error('The galaxy did not start.'),{retry:30});
+    // background mode: stop drawing; the game's background timer steps the galaxy about 30 times a second
+  await page.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,get:()=>true});Object.defineProperty(document,'visibilityState',{configurable:true,get:()=>'hidden'});window.requestAnimationFrame=()=>0});
+  s=JSON.parse(await ev('srvStatus()'));
+  log(`Hosting “${cfg.galaxy}” (galaxy ${s.gid}). Invite link: ${PUBLISHED}?galaxy=${encodeURIComponent(cfg.galaxy)}`);
+  await backup(page,'started');
+  // the watch loop: status, backups, a finished galaxy, a dead page
+  let lastB=Date.now(),lastLog=0,lastT=-1,stuck=0,known='';
+  while(!stopping){await sleep(5000);if(stopping)break;
+    try{s=JSON.parse(await ev('srvStatus()'))}catch(e){throw Object.assign(new Error('Lost the game page: '+e.message),{retry:5})}
+    const who=s.pilots.join(', ');if(who!==known){known=who;log(`Pilots online: ${s.pilots.length?who:'none'}`);await backup(page);lastB=Date.now()}
+    if(Date.now()-lastLog>=600e3){lastLog=Date.now();log(`Game time ${(s.T/3600).toFixed(2)} h · systems ${Object.entries(s.counts).map(([k,v])=>k+' '+v).join(', ')||'none held'} · pilots ${s.pilots.length} online, ${s.known} known`)}
+    if(s.T===lastT){if(++stuck>=12)throw Object.assign(new Error('The galaxy clock has stopped for a minute.'),{retry:5})}else{stuck=0;lastT=s.T}
+    if(Date.now()-lastB>=cfg.backupMins*60e3){lastB=Date.now();await backup(page)}
+    if(s.won){const f=path.join(ARCH,`${s.gid}-won-by-${s.won}-${new Date().toISOString().slice(0,10)}.json`);
+      if(fs.existsSync(LATEST))fs.renameSync(LATEST,f);log(`The galaxy was won by ${s.won}. Its last save is kept in ${f}.`);
+      if(cfg.onWin==='stop'){stopping=true;break}
+      log('Starting a new galaxy on the same code in 60 seconds.');await sleep(60e3);throw Object.assign(new Error('new galaxy'),{retry:0,fresh:true})}}}
+
+async function closePage(){if(!page)return;try{await page.context().close()}catch(e){}page=null}
+async function main(){
+  if(cfg.game==='published')gameURL=PUBLISHED;
+  else if(cfg.game==='local'||!/^https?:/.test(cfg.game)){const f=path.resolve(cfg.game==='local'?path.join(__dirname,'..','index.html'):cfg.game);
+    if(!fs.existsSync(f)){console.error('No game file at '+f);process.exit(1)}local=await startLocal(f);gameURL=local.url}
+  browser=await chromium.launch({headless:true,handleSIGINT:false,handleSIGTERM:false,handleSIGHUP:false,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows','--autoplay-policy=no-user-gesture-required','--mute-audio']});
+  log(`Driftgate galaxy server · code “${cfg.galaxy}” · saves in ${DATA}`);
+  while(!stopping){try{await runHost()}catch(e){if(stopping)break;
+      if(!e.fresh){if(page)await backup(page,'before restart');log(e.message)}
+      await closePage();const w=e.retry==null?30:e.retry;if(w)log(`Restarting in ${w} s…`);await sleep(w*1000)}}
+  await shutdown()}
+let downDone=false;
+async function shutdown(){if(downDone)return;downDone=true;stopping=true;
+  if(page){await backup(page,'shutting down');try{await ev('(()=>{const ck=hostSave();for(const c of readyCl()){if(ck)send(c.L,{t:"ckpt",ck});send(c.L,{t:"hostquit"})}return 1})()');await sleep(800)}catch(e){}}
+  await closePage();try{if(browser)await browser.close()}catch(e){}if(local)local.srv.close();log('Server stopped.');process.exit(0)}
+process.on('SIGINT',()=>{log('Stopping (saving first)…');shutdown()});process.on('SIGTERM',()=>shutdown());process.on('SIGHUP',()=>shutdown());
+main().catch(e=>{console.error(e);process.exit(1)});

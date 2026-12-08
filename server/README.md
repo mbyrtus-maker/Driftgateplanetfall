@@ -1,0 +1,57 @@
+# Driftgate galaxy server
+
+Runs one Driftgate Planetfall galaxy around the clock on your PC. Outside pilots join it with the normal invite link, at any hour,
+whether or not you are playing. The galaxy keeps running when nobody is online, and it is saved to disk every minute.
+
+It does not change the game. The server opens the game in a hidden browser (headless Chromium, through Playwright), hosts your galaxy
+code there, and parks its own pilot (named "Server") at a freeport. Pilots connect the same way as always: the public matchmaking
+server introduces the browsers, then they talk directly over WebRTC. **You don't need to open ports on your router.**
+
+## Setup (once)
+1. Install **Node.js 18 or newer** (the LTS installer from nodejs.org).
+2. Open this `server` folder and double-click **`setup.bat`** (or run `npm run setup`). This downloads Playwright and a
+   headless Chromium, about 150 MB.
+3. Copy `config.example.json` to **`config.json`** and set `"galaxy"` to your galaxy code. Pick something hard to guess:
+   anyone who knows the code can join.
+
+## Running it
+- Double-click **`start-server.bat`** (or run `node server.js`). Leave the window open; closing it stops the galaxy.
+- The window prints the invite link, who is online, galaxy news, and a status line every 10 minutes.
+- To stop it, press **Ctrl+C** in the window. It saves first.
+- Your PC needs to stay awake. In Windows, set Power & sleep to "Never" while it is serving.
+
+**Invite link:** `https://mbyrtus-maker.github.io/DriftgatePlanetfall/?galaxy=YOUR-CODE`. Pilots can also open the game and type
+the code into the multiplayer box.
+
+## Settings (`config.json`, or the same names on the command line, e.g. `--backup-mins 5`)
+| Setting | Default | What it does |
+|---|---|---|
+| `galaxy` | (required) | The galaxy code to host. |
+| `name` | `Server` | The server pilot's callsign (pilots can't use it). |
+| `game` | `published` | `published` loads the game from GitHub Pages, so it always matches what your pilots load. `local` uses `../index.html` from this checkout, served on this PC only (pilots must then be on the same version). A path or URL also works. |
+| `backupMins` | `1` | How often the galaxy is written to disk. |
+| `hourlyKeep` | `48` | How many hourly snapshots to keep. |
+| `onWin` | `new` | When a side wins the galaxy: `new` keeps the old galaxy's save and starts a fresh one on the same code a minute later; `stop` stops the server. |
+| `log` | `news` | `news` shows everything except routine notices (contracts, freeport requests); `all` shows everything. |
+| `freeport` | `mw` | The freeport where the server pilot parks. |
+| `sig`, `mqtt`, `ice` | | Advanced: the game's own matchmaking overrides, passed through unchanged. |
+
+## Saves
+Everything is in `data/<code>/`:
+- `latest.json`: the running galaxy. The server always continues from it.
+- `hourly/`: one snapshot an hour (the last 48).
+- `finished/`: the last save of each galaxy that was won.
+
+To roll back, stop the server, copy an hourly snapshot over `latest.json`, and start it again.
+
+## Things to know
+- **When the server is down, a pilot's browser can take over hosting,** because the game is built to hand hosting to the next pilot.
+  When the server comes back it sees the code is taken and retries every minute, then takes the galaxy back once that pilot leaves.
+  Progress made in the meantime carries over only if that pilot's save gets back to the server. Stopping guests from taking over
+  would need a change to the game itself, which hasn't been made.
+- **A won galaxy still ends** (the Ascendancy rules in the persistent-galaxy proposal aren't built yet). Until they are, the server
+  keeps the finished save and starts a new galaxy.
+- The server pilot shows in the roster like any pilot.
+- Some strict networks (certain corporate or mobile networks) can block direct browser connections. The game falls back to public
+  relay (TURN) servers. If one pilot can never connect, it's usually their network.
+- It runs without drawing anything, so it is light on CPU. Each pilot online adds their system's simulation.

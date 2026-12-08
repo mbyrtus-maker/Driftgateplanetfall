@@ -1,0 +1,9 @@
+{
+  "galaxy": "pick-a-hard-to-guess-code",
+  "name": "Server",
+  "game": "published",
+  "backupMins": 1,
+  "hourlyKeep": 48,
+  "onWin": "new",
+  "log": "news"
+}

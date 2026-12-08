@@ -5431,3 +5431,18 @@ on and the save is kept. The power becomes the **Hegemon**: more strain, and the
 rebellions an hour, time spent as Hegemon, Devourings and how they ended.
 
 **Still to do before building:** the storyline objective for the Queen and rebellions in The Silent Gates; tuning every number above.
+
+### The dedicated galaxy server (user, 7 Dec 2026; built, `server/`)
+The user: "build the server so I can run it on my PC and outside people can connect to it", then "Don't change the existing game
+at this time". So the server changes no game file: `server/server.js` (Node + Playwright) opens the game in headless Chromium,
+hosts one galaxy code through the normal multiplayer path, parks its own pilot ("Server", an idle contractor at Mirrorwater) and
+steps the galaxy from the game's own background timer with drawing switched off. What it needs is added only to its own page at
+run time: its feed goes to the server window, it never adopts a checkpoint from a different galaxy (gid), and a status call for its
+watch loop. Saves: `data/<code>/latest.json` every minute, on every join or leave and on Ctrl+C; hourly snapshots; a won galaxy's
+last save kept and a new galaxy started on the same code. By default it loads the published page, so it always runs the build the
+pilots load. Tested here with a local signalling server: start, a guest joining, stop and restart from disk with the guest's pilot
+kept, the guest reconnecting, a won galaxy archived and restarted.
+- **Known gap (needs a game change, not made):** while the server is down a pilot's browser can claim the host role, as the game
+  allows; the server retries every minute and takes the code back once that pilot leaves. Making guests wait for the server
+  instead is a small change to `15_multiplayer_dev.js` (written and tested once, then taken out at the user's request).
+- Usage and settings: `server/README.md`.
