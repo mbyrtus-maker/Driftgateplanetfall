@@ -6129,3 +6129,17 @@ Untuned: `MYS`.
   does: no pay, a step back in his trust); a contact still sells rumours. Once done, his talk is the report back (your pay).
 - A stranger gives one job and is gone once it is over (done and reported, failed or run out).
 - The three-assignments-at-once limit across givers is unchanged. Checked in `rumours.py`.
+
+### Finding your way to a job, a lead or a chart (the user's playtest, 8 Dec 2026)
+(user: given a mission by a fixer to go to a ruin, "no idea how to get there".) File `src/js/16…zzzz_wknav.js`, test
+`tools/tests/wknav.py`. The places you want to reach are your assignments (a salvage site, a courier's receiver, the nearest
+holding of a capture target's power; a done job points back to its giver for the pay) and your marked or found leads (a bought
+chart's site included).
+- **Journal:** a "Where to go" section (docked home screen and on foot) lists each with its system and jumps, **Show on map** (the
+  galaxy map opens on that system) and **Set course** (the jump route; launch and press J).
+- **Galaxy map:** a ring on each target system (assignments cyan, leads amber); the system's panel names them.
+- **HUD waypoint** in the target system: a marker with distance and the job's name, pinned to the screen edge when off screen. For
+  a ruin on a planet: the planet's landing ring with "fly down to the surface", then over the surface the site itself with "land
+  near the marker" until you are down beside it (then the walk-in prompt takes over). Space ruins, wrecks and stations: the place itself.
+- Hooks for Fable: `navTargets(P)`, `navHud()`; `IW_ART.navMap(ctx,list,mapXY)` and `IW_ART.navHud(ctx,list)` draw instead of the
+  plain markers when present and returning true.
