@@ -5462,8 +5462,12 @@ everything and see if they need to be extended or shortened on a persistent gala
 - **Solo play stays as it is** (a local galaxy in the browser); a persistent galaxy is always a server galaxy.
 - **The server pins the game version** and turns away a browser on a different build (today `MPV` is always 1).
 - **Admin from the server window:** a message to all pilots, kick, ban, restore an hourly save.
-- **To decide:** the pilot cap (today "up to four"; a server could take more, limited by the host's upload: each pilot gets 15
-  snapshots a second).
+- **Up to 10 pilots on a server** (the user, 7 Dec 2026: "we should allow up to 10 pilots for now"). The code has no hard cap
+  today (only the text says "up to four", in the multiplayer status and the training's friends lesson); the server turns away an
+  eleventh pilot with a "galaxy full" message. To check before opening it up: the server's upload (each pilot is sent snapshots
+  of their system 15 times a second, so 10 pilots spread over 10 systems means 10 live systems simulated and streamed at once),
+  the host's CPU with that many live systems, and the features built and tested for four (co-op boarding squads, turrets and
+  bridges shared between pilots, the multiplayer tests).
 
 #### Clocks: the principles
 1. **On the server, game time is real time** (measured 7 Dec: 30 game seconds every 30 seconds) and it never stops. Today a galaxy
