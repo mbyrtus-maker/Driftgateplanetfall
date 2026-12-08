@@ -259,6 +259,7 @@ js/16zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzyf_stcoop.js
 js/16zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzyg_stealthart.js
 js/16zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzyh_more.js
 js/16zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzyi_colony.js
+js/16zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzyj_mystery.js
 js/16zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz_plock.js
 js/16zzzzzzzzzzzzzzzzzzzz_cockpit.js
 js/17_main.js

@@ -6062,3 +6062,42 @@ gone, new traits rolled. Parts already made keep their grade and tweaks, so a lo
 
 **Open:** ambition still raises lines on the galaxy's age; with slot points, a range of grades and resets it may need nothing more, or
 it may follow demand instead (a maker goes up a grade only when buyers want it and can pay). To check over the week-long run.
+
+### Walk around step 7: mysteries (the user, 8 Dec 2026; building)
+The user's answers: cases are **made up by the givers** for now ("Givers make them up"; secret traits will feed AI acts into cases
+later); first types **murder, missing pilot, sabotaged ship**; a case spreads over **two or three places** (stations or colonies
+near the scene); confrontations **talk-down, arrest, fight and chase**, the chase **in flight too** (a getaway ship made from
+nothing: an exception in CLAUDE.md); a missing pilot can end **held captive, found dead, hiding or ran off**; cases come from
+**officials, contacts, strangers and fixers** (and governors' aides). File `src/js/16…yj_mystery.js`, test `tools/tests/mystery.py`.
+Untuned: `MYS`.
+- **The case:** an assignment (kind `case`) built from the giver's seed: a victim, three suspects (a name, a trade, where they
+  are), one culprit (none for a missing pilot who is hiding or ran off), a motive, and clues at the scene and one or two places
+  near it. Suspects: the culprit; a red herring who shares the culprit's trade, was at the scene and had a reason; a third who
+  was elsewhere. A murder from an official, a liaison or a governor's aide may be an agent of another power: exposing it costs
+  those two powers relations with each other (Decided: faction-on-faction murders).
+- **Clues on foot:** the scene (how it was done: points at a trade), the scene's dock log (who was docked then), talk at the
+  scene's bar (the herring's quarrel with the victim), a witness who vouches for the herring, each suspect's own account of where
+  they were (ask them), the dock log at the place the culprit claims (it gives the lie), and a record at a lead place (the motive,
+  in the culprit's hand). Clues are things to examine and people to talk to, placed in the walk-arounds while the case is open.
+  No hacking for clues yet (the puzzle is the boarding's).
+- **The case board:** the journal lists each case: the victim, the places, the suspects with a tick box each (suspect /
+  cleared, your own marks), and every clue found with who it touches.
+- **Accusing:** talk to a suspect and accuse them. *Lay out the evidence:* the culprit confesses if you have found at least
+  `MYS.talk` clues against them; otherwise they deny, and by temper walk off, draw, or run. *Call security* (any place with an
+  owner): they are held if you have at least `MYS.arrest` clues against them. *Draw on them:* a fight. Accuse the wrong person
+  (talk-down or security) and the real one strikes again: a second victim, the pay cut to `MYS.wrongK`; a second wrong accusation
+  and they get away (the case fails).
+- **Fight:** a short fight on foot in the place's back rooms (the boarding engine), the culprit and `MYS.fight.n` hired guns;
+  win and the case is solved (the culprit dead or knocked out). Go down and they get away.
+- **Chase:** they run through the back rooms for the hangar; catch them (get close, or drop them) before they reach it. If they
+  get there, they launch: undock within `MYS.flee.t` and their ship is breaking for a gate; destroy it, or knock its hull under
+  `MYS.flee.give` and they give up. Through the gate, they are gone (the case fails).
+- **Missing pilot:** the trail leads from the scene's dock log to a lead place. *Held captive:* solve it, then go in through a
+  locked storeroom at the culprit's place (a short stealth run) and bring them out. *Found dead:* a clue at a lead place finds the
+  body and the case becomes a murder. *Hiding:* find them and talk them into coming back. *Ran off:* find them; they won't come,
+  and the giver pays `MYS.ranK` of the fee for the answer.
+- **Pay and standing:** the giver's purse, as every assignment (capped by it); officials' and aides' cases raise standing. A
+  failed case costs `MYS.failStand` standing with the giver's power.
+- **Host only** for the fights, chases and the storeroom run (co-op guests can examine clues, talk and accuse).
+- **Storyline:** Act V, "Solve a case". Playtest jumps: case_offer, case_scene, case_accuse, case_fight, case_chase,
+  case_flight, case_free.
