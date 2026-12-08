@@ -5446,3 +5446,133 @@ kept, the guest reconnecting, a won galaxy archived and restarted.
   allows; the server retries every minute and takes the code back once that pilot leaves. Making guests wait for the server
   instead is a small change to `15_multiplayer_dev.js` (written and tested once, then taken out at the user's request).
 - Usage and settings: `server/README.md`.
+
+### Proposal: the server is the master, and every clock reviewed for a persistent galaxy (user, 7 Dec 2026; design only, no code)
+The user: "It's not Beyond, it's Planetfall. I should have forked it." This repository is **Driftgate Planetfall** (its storage
+keys and host ids are already `dgplanetfall`); the "Beyond" name in `CLAUDE.md` and in older headings here came over with the fork.
+"Yes, the server should become the master in the new architecture. You will need to look at all the timings and clocks for
+everything and see if they need to be extended or shortened on a persistent galaxy. Add that to the design doc only, no code changes."
+
+#### The server is the master
+- **The dedicated server is the only host.** Guests never take over hosting; when the server is down the galaxy is down, and pilots
+  see "the galaxy server is offline" and wait (the small change to `15_multiplayer_dev.js` that was written, tested and taken out on
+  7 Dec). Guests stop keeping galaxy checkpoints they could host from; the server's disk saves are the only copy.
+- **Pilot records live on the server**, not on each device: Legend, Pilot XP, achievements, perks, credits. A pilot proves who they are
+  with a secret token the server issues on first join (today any browser can claim any callsign and its device-held Legend).
+- **Solo play stays as it is** (a local galaxy in the browser); a persistent galaxy is always a server galaxy.
+- **The server pins the game version** and turns away a browser on a different build (today `MPV` is always 1).
+- **Admin from the server window:** a message to all pilots, kick, ban, restore an hourly save.
+- **To decide:** the pilot cap (today "up to four"; a server could take more, limited by the host's upload: each pilot gets 15
+  snapshots a second).
+
+#### Clocks: the principles
+1. **On the server, game time is real time** (measured 7 Dec: 30 game seconds every 30 seconds) and it never stops. Today a galaxy
+   pauses with nobody online (`RG.catchUp` off); a persistent galaxy runs about 24 hours for every 1 to 3 a pilot plays.
+2. **Two kinds of clock.** *Galaxy clocks* (wars, the Brood, colonies, economy flows) run all the time, the same in view and out of
+   view, as the settled finding on off-screen play requires: they are changed rule by rule, never by a global speed. *Pilot clocks*
+   (a pilot's own job deadlines, heat, holds, cooldowns, XP caps) should run **only while that pilot is online**, so logging off neither
+   fails a job nor wipes a pilot's heat.
+3. **Anything that can take a pilot's property should take longer than a normal day away** (24 to 48 hours), or give that pilot warning
+   and a way to protect it while away.
+4. **Galaxy-wide crises should last long enough for every time zone to see them** (6 to 24 hours), and their warnings should come hours
+   ahead, not minutes.
+5. **Anything that piles up while nobody is looking needs a cap** (unclaimed riches, logs, history notes), and anything used up needs
+   to come back (ore, biomass, ruins), or a galaxy run for months runs dry and its save grows without end.
+
+All times below are game seconds (1 s on the server = 1 s of real time). "Today" values are from the code on 7 Dec 2026. The proposed
+values are starting points for a week-long test run, not tuned.
+
+#### Galaxy ending and Ascendancy (`16zzzzg_length.js`, `04_strategy.js`)
+| Clock | Today | Persistent galaxy |
+|---|---|---|
+| Win floor (no claim before) | Standard 21,600 (6 h), Long 36,000 (10 h) | Becomes the time **between Ascendancies**: none within 24 h of the last, and none before the galaxy's first 24 h. |
+| Hold to win (`LEN.hold`, `WIN_TIME`) | 1,800 (Standard), 3,600 (Long) | **Extend to 6 to 12 h,** so pilots in every time zone can join the fight to stop or finish it; announce at the start and every few hours. |
+| Systems needed (`VIC_NEED`) | 24 | Keep for Ascendancy; the Hegemon's re-arm line (below 14) as in the proposal. |
+| Truce against the leader | Standard: forms at 20, ends at 18 or fewer | Keep, aimed at the Hegemon (proposal). |
+| Galaxy length setting (Standard / Long) | chosen at the start | Not used on a server: a server galaxy has one persistent setting. |
+
+#### War, diplomacy and leaders (`04_strategy.js`, `16g_leaders.js`, `16s_declare.js`, `16zzf_audience.js`)
+| Clock | Today | Persistent galaxy |
+|---|---|---|
+| Time between a side's offensives (`LEN.tempo`) | 1 | **Raise to about 2 to 3,** so a war runs for days rather than hours, and a pilot who plays an evening sees its fronts move rather than settle. Check with a war check. |
+| War weariness decay (`WE.tau`) | 1,200 | Extend to a few hours, to match longer wars. |
+| Relation drift (`REL.drift`) | 0.004 a tick | Slow by the same factor as tempo, so alliances last days. |
+| Leader ousting (`LEAD_OUST`) | tenure 1,800, grace 3,600 | Tenure 6 h, grace 24 h: a leader should rule for days. |
+| Declared factions' proposals (`DECL.propEvery`) | 600 | 1 to 2 h; while the founder is offline their stand-in answers (the regent). |
+| Audiences (`AUD`) | open 300, cool 600, refuse 180 | Keep: these are pilot actions. |
+| Home core dark after a storming (`BDK.disT`) | 2,700 | Keep: a raid's payoff, short enough not to cripple a power for a day. |
+| Leaders and stand-ins | the regent takes over after 15 min idle (`RG.idle`) | Keep. On a server every faction founder is "asleep" most of the time, so the regent's choices matter more; give the founder a standing-orders screen. |
+
+#### The Brood (`02_state.js` BAL, `16zzzzzzzzzzzzz_biomass.js`, `16_expansion.js`, `16zzx_surge.js`, `16zzzzo_creep.js`)
+| Clock | Today | Persistent galaxy |
+|---|---|---|
+| Brood level ramp (`BAL.brLevT`) | 3,300 | Keep (growth pace is balanced; persistence adds the overreach drain instead). |
+| Hive regrowth (`BAL.hiveRegrow`) | 240 | Keep. |
+| Biomass rot (`BIO.rot`) and upkeep (`BIO.sys` 4.5 a system) | 2%, 4.5 t | Upkeep steepens past a size (proposal); rot keeps a store from piling up while nobody plays. |
+| Overgrowth (`OG`) | start 1,200, gap 480 to 720, mature 600 | Keep. |
+| Brood surges (`SURGE`) | gap 1,800, warning 120 s | Keep the gap; **warning about 15 min** so pilots can log in or reach the system. |
+| Creep on planets (`CRP.grow`) | about 3% of a surface per 10 min | A world is covered in about 5.5 h, so in one night unseen. **Slow to about a day for a world** (half on jungle worlds), with wither matching. |
+| The Devouring's chrysalis | 20 min (proposal) | **1 to 2 h,** shown on every map, so a response can gather. |
+| The Queen's "Brood triumph" | "a few hours" (proposal) | **24 h.** |
+| Hive dormancy after the Queen dies on foot | 12 h (proposal) | **3 to 7 days**: "much later than any other method" in real days. |
+| Hegemon re-arm and the Queen's re-arm (below 14, back to 20) | proposal | Keep; add a floor of 24 h between Devourings. |
+
+#### Colonies, planets and overreach (`16zzzzz_loyalty.js`, `16zzzzl_colonies.js`, `16zzzzm_planetwar.js`, `16zzzzzd_weather.js`)
+| Clock | Today | Persistent galaxy |
+|---|---|---|
+| Loyalty per hour (`LOY`) | stocked +6, guards +2, short −5, blockaded −4 | Keep the hourly rates; a colony with a supply route stays loyal on its own. |
+| Breakaway after under 10 loyalty (`LOY.breakT`) | 1,800 | **12 to 24 h**, so a pilot who owns a colony can see it rioting and save it the next day. Warn the owner when it first riots. |
+| Strain and garrison pay (proposal) | per hour | Keep hourly; tune over a week-long run. |
+| Planet siege and regen (`PW.siege`, `PW.regen`), a dark gate (`PW.dark`) | 0.002/s, 0.004/s, 1,200 | Sieges should take hours, not minutes, against a pilot's own colony; powers' colonies keep today's pace. |
+| Domes (`DOME.wait`) | 1,200 | Keep (pilot-started building). |
+| Day and weather (`WX.day`, `PF.DAY`) | 2,400 (a 40 min day), storms 2 to 5 min | Keep: atmosphere, not balance. |
+
+#### Pilots' companies while the pilot is away (`16o_depots.js`, `16zzzzv_colcrew.js`, `16w_crews.js`, `16n_holdings.js`)
+| Clock | Today | Persistent galaxy |
+|---|---|---|
+| AI crew wages (`DEP.wage`) | 300 cr an hour each, paid each minute; unpaid crews leave | Runs 24 h a day: a company that earns while its owner sleeps is fine; one that doesn't is bankrupt by morning. **Add a "mothball" order:** ships laid up, crews on leave, no wages, no income (a real rule, not a pause). |
+| Ship running costs (Alloy Plate an hour) | hourly | As wages; nothing while mothballed. |
+| Depot, Station, Lair attacked while the owner is offline | as now | **Warn the owner** (a message waiting at login, and in the server log); garrison rebuilds as today (`GR.build` 180). No invulnerability: the economy and the war stay real. |
+| A pilot who logs off in flight | today: "left the galaxy", the ship leaves the world | Keep: an offline pilot's ship is not in space. |
+
+#### Jobs, contracts and posted work
+| Clock | Today | Persistent galaxy |
+|---|---|---|
+| Offers on the boards (contracts every 20 to 35 s, events 45 to 80 s, `PJX.life` 1,800, `GJ.life` 1,800, `CAR_JOB.life` 1,800, `UJOB.life` 240, `RES.life` 1,800) | as listed | Keep: boards refresh for whoever is online. |
+| A pilot's accepted job (`PJX.run` 3,600, `TJ.hold` 3,600, `GJ.hold` 3,600, `PXC.jobFall` 1,800) | runs on galaxy time | **A pilot clock:** counts only while the pilot is online, so a job taken before logging off is still there next time (or is handed back with no penalty after 24 h). |
+| Contracts a pilot posts (`PJB.wait` 180, `guardT` 1,200) | galaxy time | Keep: they are filled by whoever is online. |
+
+#### Heat, crime and bounties (`16l_smuggling.js`, `01_core.js` UNB_HEAT, `16u_piracy.js`, `16zc_dread.js`, `16zb_haven.js`)
+| Clock | Today | Persistent galaxy |
+|---|---|---|
+| Customs heat cooling (`SM.cool`), Unbound heat (`UNB_HEAT.cool` 1/60 a second) | about 60 heat an hour | **A pilot clock:** logging off for an hour would otherwise wipe a wanted pilot clean. |
+| Jammer memory (`PG2.jamMem`) | 3,600 | A pilot clock. |
+| Dread Pirate season and cooldowns (`DP.season` 1,200, `cool` 240 to 480, `back` 900) | as listed | **Extend the season to a day**, so a whole community can hunt it. |
+| Scrapheart Haven knocked out (`HAVEN.down`) | 1,800 | Keep. |
+
+#### Progression (`16t_legend.js`, `16zzzzzk_pilotxp.js`)
+| Clock | Today | Persistent galaxy |
+|---|---|---|
+| Legend points | earned when a galaxy is won; carried by the device | Earned at Ascendancy (full or half, proposal), at a Queen kill and at milestones; **held by the server.** |
+| Pilot XP hourly cap (`PXC.hour` 3,600, `cap` 600) | galaxy time | A pilot clock (online time). |
+| Veteran time (`LEGB.vetT`) | 7,200 | Count online time. |
+| Exploration firsts | reset each galaxy | Never reset on a server; add new firsts when the map changes (rebellions, creep worlds). |
+
+#### Things used up, and things that pile up
+| Clock | Today | Persistent galaxy |
+|---|---|---|
+| Ore regrowth (`ECO.resT` 5,400), reseeding (`RS`), planet deposits and wells (finite amounts) | balanced for a galaxy of hours | **Check over a week-long run:** deposits and wells must come back, or the galaxy runs dry within days. |
+| Rich fields (`RICH.every` 3,600, `cap` 70), comets, ruins (`RU` lifetimes), Unbound lairs (`ULR.cool` 900), artefacts | appear on timers | Keep the timers; **cap how many wait unclaimed**, so a pilot logging in at 3 a.m. finds some, and a week of nobody looking doesn't fill the map. |
+| Corporations (`CE.shut` 7,200, `reborn` 1,800 to 3,600) | as listed | Keep; check over a week that the makers don't all fail or all hoard. |
+| Feeds, chronicle, history notes, upgrade news, logs (`UPN.keep` 40, `RG.logMax` 80, `NEWS`) | some capped | **Cap everything kept in the save**; a months-long galaxy's save must not grow without end. |
+| Credits concentrating (a closed economy with no sinks) | balanced over hours | A week-long run must show treasuries, makers and pilots still trading. |
+
+#### Combat and building cadence (unchanged)
+Capital and yard build times (`YARD_TIME` 180, `FRIGATE_TIME` 150, `ESCORT_TIME` 90), garrisons (`GR.build` 180), miners (`MR.build` 240),
+hiring (`HIRE.T` 1,800), raids (`RAID.wait` 240, `cool` 150), sorties, retreats, boarding, weapons and every flight clock work at the
+pace of a fight. They stay as they are; persistence changes nothing about a single battle.
+
+#### How to check it
+A **week-long run** of one galaxy with no pilots (the server's own simulation, or `fastsim.py` extended past 16 h) that reports, each
+day: each side's share of systems, wars started and ended, rebellions, Ascendancies, Devourings, ore and biomass left, the makers'
+health, how credits are spread, and the save's size. Any of these drifting steadily one way is a clock to fix.
