@@ -93,6 +93,27 @@ async def main():
       bdAlarm(H);for(let i=0;i<2;i++){W.t+=.02;BD_SHIP.def.bdTick(H,.02)}const g=H.gates[D.gate];return JSON.stringify({on:H.ld.on,open:g.open,jam:!!g.jam,msg:B.msg})})()"""))
     r2=json.loads(await ev("(()=>{const H=LR,B=H.bd,a=B.allies.find(a=>!a.dead);a.x+=6;a.z+=6;for(let i=0;i<2;i++){W.t+=.02;BD_SHIP.def.bdTick(H,.02)}const k=Object.keys(H.gates).find(k=>H.ld.was[k]&&bdGK(H,k)==='open'&&!H.gates[k].open&&H.st.some(s=>s.gate===k&&s.ld));return JSON.stringify({shut:!!k,jams:Object.keys(H.gates).filter(k=>H.gates[k].jam).length})})()"))
     chk('a door one of your soldiers stands in when the alarm goes is held open, jammed (it cannot shut on him); once he is clear it shuts and locks with its lock at the door',r['on'] and r['open'] and r['jam'] and r2['shut'] and r2['jams']==0,{'r':r,'after':r2})
+    # (the user, 8 Dec 2026) the alarm shut off: the whole net is down a while; no runner can raise it; a runner on his way finds a dead
+    # panel; fighting starts no clock; when it is back, a compartment's clock starts only when fighting starts there again
+    m=await ev("ptJump('alarmoff')");await pg.wait_for_timeout(1200)
+    r=json.loads(await ev("""(()=>{const H=LR,B=H.bd,A=alrOf(H);lrPanel(null);const was=B.alarm;alrHacked(H,'mess');for(let i=0;i<2;i++){W.t+=.02;BD_SHIP.def.bdTick(H,.02)}const dur=A.netUntil-W.t;
+      const other=Object.keys(A.rooms).find(id=>id!=='mess'&&B.foes.some(f=>!f.dead&&!f.off&&f.k!=='robot'&&f.room===id));const C=A.rooms[other];const f=B.foes.find(f=>!f.dead&&!f.off&&f.k!=='robot'&&f.room===other);
+      alrActivity(H,f.x,f.z);const t0=C.t0;C.t0=W.t-99;for(let i=0;i<3;i++){W.t+=.05;BD_SHIP.def.bdTick(H,.05)}const sent=alrSend(H,other,false);
+      f.alrRun={room:other,spd:3,start:W.t,breach:false};C.runner=f;alrPull(H,f,other);const raised=B.alarm;let hud=false;try{const c0=document.createElement('canvas').getContext('2d'),ft=c0.fillText;let got='';c0.fillText=function(t){got+=t+'|';return ft.apply(this,arguments)};BD_SHIP.def.bdHud(H,c0,'sans-serif');hud=/ALARM NET DOWN [0-9]:[0-9][0-9]/.test(got)}catch(e){hud=String(e)}
+      return JSON.stringify({was,off:!B.alarm,dur:+dur.toFixed(1),t0,sent:!!sent,raised,hud,other})})()"""))
+    chk('the alarm shut off at its panel: the net is down 60 to 90 s (HUD ALARM NET DOWN m:ss); fighting elsewhere starts no clock, no runner is sent, a runner who gets to a panel finds it dead',m=='' and r['was'] and r['off'] and 60<=r['dur']<=90 and r['t0'] is None and not r['sent'] and not r['raised'] and r['hud'] is True,{'msg':m,'r':r})
+    r=json.loads(await ev("""(()=>{const H=LR,B=H.bd,A=alrOf(H),id=Object.keys(A.rooms).find(id=>id!=='mess'&&B.foes.some(f=>!f.dead&&!f.off&&f.k!=='robot'&&f.room===id)),C=A.rooms[id],f=B.foes.find(f=>!f.dead&&!f.off&&f.k!=='robot'&&f.room===id);
+      W.t=A.netUntil+.1;BD_SHIP.def.bdTick(H,.02);const up=!alrNetDown(H),t0a=C.t0;alrActivity(H,f.x,f.z);const t0b=C.t0;bdAlarm(H);const failRaise=B.alarm;return JSON.stringify({up,t0a,fresh:t0b!=null&&Math.abs(t0b-W.t)<.2,failRaise})})()"""))
+    chk('when the net is back: no clock running until fighting starts there again, then a fresh one; an alarm (a failed hack) still raises it as before',r['up'] and r['t0a'] is None and r['fresh'] and r['failRaise'],r)
+    # (the user, 8 Dec 2026) the emplacement's gunner stays on the gun under fire; never the alarm runner while another can run; free once the gun is out
+    m=await ev("ptJump('dgun')");await pg.wait_for_timeout(1200)
+    r=json.loads(await ev("""(()=>{const H=LR,B=H.bd;lrPanel(null);const e=B.foes.find(f=>f.emp&&!f.dead),g=e&&e.crew;if(!g)return JSON.stringify({none:1});const q=g.post;
+      // you in its arc, the gunner alerted and under fire: many ticks of the fight
+      const a=e.yaw0||0;H.x=e.x+Math.sin(a)*14;H.z=e.z+Math.cos(a)*14;g.seen=true;g.zz=false;g.alertT=W.t;let maxD=0;for(let i=0;i<240;i++){W.t+=1/30;g.zz=false;bdHurtFoe(H,g,0.01);bdTick(H);BD_SHIP.def.bdTick(H,1/30);maxD=Math.max(maxD,Math.hypot(g.x-q.x,g.z-q.z))}
+      const A=alrOf(H),C=A.rooms[g.room];C.runner=null;C.t0=W.t-99;const ru=alrSend(H,g.room,false);const runIsGunner=ru===g;if(ru)alrStop(H,ru,false);
+      e.off=true;e.empT=W.t+10;for(let i=0;i<4;i++){W.t+=1/30;g.zz=false;bdTick(H)}const freed=!!g.crewFree;
+      return JSON.stringify({maxD:+maxD.toFixed(2),runner:!!ru,runIsGunner,freed,alive:!g.dead})})()"""))
+    chk('the emplacement gunner stays on the gun while you shoot at him (never more than a step off his post); someone else runs for the alarm; with the gun out (EMP) he is an ordinary guard again',m=='' and r.get('maxD',9)<=.3 and not r.get('runIsGunner') and r.get('freed'),{'msg':m,'r':r})
     chk('no page errors',not errs,errs[:5])
     await b.close()
   print('PASS' if not fails else 'FAILED: '+', '.join(fails))

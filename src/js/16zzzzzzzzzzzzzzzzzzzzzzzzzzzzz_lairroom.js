@@ -495,7 +495,7 @@ function lrDrawRoom(){const H=LR,Pl=H.Pl,t=W.t,cr0=CAMREL;if(!H.rm)H.rm=H.site?H
     rel(0,0,0);drawMesh(H.rm,MM);
     // the ships: yours on its cradle, the berthed one beside it; the boarding steps at your hull
     G.uniform3f(PM.u.uSun,.62,.58,.5);G.uniform3f(PM.u.uAmb,.36,.35,.35);
-    const hull=(sp,h)=>{if(!h)return;rel(sp.x,h.y,sp.z,H.q,h.s);drawMesh(h.m.hull,MM);if(h.m.rim)drawMesh(h.m.rim,MM)};
+    const hull=(sp,h)=>{if(!h)return;rel(sp.x,(sp.y||0)+h.y,sp.z,H.q,h.s);drawMesh(h.m.hull,MM);if(h.m.rim)drawMesh(h.m.rim,MM)};
     if(MDL.ready){if(H.site)for(const e of H.site.hulls(H))hull(e.sp,e.h);else{hull(Pl.ship,H.me);if(Pl.berth)hull(Pl.berth,H.bs)}}
     if(H.site&&H.site.live)try{H.site.live(H,rel,t)}catch(e){lrErr(e)}
     if(!H.site&&typeof iwBots==='function')try{iwBots(H,rel,t)}catch(e){lrErr(e)}

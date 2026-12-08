@@ -6101,3 +6101,22 @@ Untuned: `MYS`.
 - **Host only** for the fights, chases and the storeroom run (co-op guests can examine clues, talk and accuse).
 - **Storyline:** Act V, "Solve a case". Playtest jumps: case_offer, case_scene, case_accuse, case_fight, case_chase,
   case_flight, case_free.
+
+### Playtest fixes, batch 2 (the user's playtest, 8 Dec 2026; Opus, untuned)
+- **Alarm net down after a hack** (`16…r_alarm.js`, `BRD.alarm.net`): shutting an alarm off (hacking the panel, or the security
+  console) takes the whole alarm net down for a while: 75 s, x1.15 basic / 1 / 0.9 / 0.8 elite by guard tier, +3% for each
+  compartment, held to 60-90 s. While it is down no compartment clock runs, no one breaks for a panel and a panel pulled does
+  nothing (message: dead panel). The HUD shows "ALARM NET DOWN m:ss". When it comes back a compartment's clock starts again only on new
+  fighting there; a failed hack, a robot or a tripwire can still raise the ship-wide alarm. Co-op snapshot carries it (`m.anet`).
+  Hooks for Fable: `IW_ART.alarmFx(H,'netdown'|'netup',info)`.
+- **The emplacement's gunner stays on his gun** (`16…zzz_empcrew.js`): he holds his post (no cover-seeking, no repositioning),
+  is not picked as an alarm runner while anyone else in the room can run, and is never pulled into a wave. He leaves only when
+  the gun is out of action (wrecked, EMP'd, captured, turned) or you have been out of its arc for `BRD.emp.crewOut` (25 s).
+- **Parked craft block shots only where the hull is** (`16…d_boarding.js` `bdHullCover`/`bdHullHit`): the parked craft in a
+  hangar (L5 stations, carriers) used to be one big box (up to 6.4 x 9.6 m, 2.7 m tall) that stopped shots through empty air
+  around the hull. The box now stays only as a broad test; a shot or a step is stopped only in 0.5 m cells the hull's triangles
+  cover, at their real heights. The hangar's craft are drawn at the deck's own height too (`16…z_lairroom.js`: a carrier's
+  hangar at -4.5 m drew them at 0; graphics-adjacent, for Fable to look at).
+- **Invisible blockers sweep** (`tools/tests/shots.py`): sweeps the shot lines across the big rooms of an L5 station, a carrier and
+  the stealth exercise, and names what stops each one (wall, crate, hull, prop); nothing unnamed is allowed. In the stealth
+  exercise only the drawn crates block. Not covered: blockers that move (doors mid-swing, bodies, robots).

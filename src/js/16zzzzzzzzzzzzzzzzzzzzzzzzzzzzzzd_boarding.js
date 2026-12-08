@@ -174,10 +174,10 @@ function bdVol(x,z){const H=LR;if(!H)return 1;return 1/(1+Math.pow(Math.hypot(x-
 // what stops a beam, a look or a throw (6 Dec 2026, user: "doorways are blocking shots they shouldn't"): the walls as they are
 // drawn (a room's own rectangle up to its ceiling), a doorway's full opening up to its head unless its door is shut, cover
 // crates, and solid props up to their height. (Walking keeps its own narrower test, a body's width off everything: bdBlockedW.)
-function bdBlockedW(H,x,y,z){const Pl=H.Pl;if(!lrFloorAt(Pl,x,z,bdFY0(H,x,z)))return true;for(const c of Pl.cover||[])if(Math.abs(x-c.x)<c.hw&&Math.abs(z-c.z)<c.hd&&y<c.y+c.h&&y>c.y-.1)return true;return false}
+function bdBlockedW(H,x,y,z){const Pl=H.Pl;if(!lrFloorAt(Pl,x,z,bdFY0(H,x,z)))return true;for(const c of Pl.cover||[])if(Math.abs(x-c.x)<c.hw&&Math.abs(z-c.z)<c.hd&&y<c.y+c.h&&y>c.y-.1&&(!c.cells||bdHullHit(c,x,y,z)))return true;return false}
 function bdInDoor(H,x,y,z){for(const D of H.Pl.doors||[]){if(D.gate&&H.gates&&H.gates[D.gate]&&!H.gates[D.gate].open)continue;if(D.gate&&!H.gates)continue;if(y<D.y-.1||y>D.top)continue;const ns=D.ax==='n'||D.ax==='s';if(ns?(Math.abs(x-D.c)<D.w/2&&Math.abs(z-D.z)<.7):(Math.abs(z-D.c)<D.w/2&&Math.abs(x-D.x)<.7))return true}return false}
 function bdBlocked(H,x,y,z){const Pl=H.Pl;let open=false;if(Pl.rooms){for(const id in Pl.rooms){const R=Pl.rooms[id];if(x>=R.x0&&x<=R.x1&&z>=R.z0&&z<=R.z1&&y>=R.y-.2&&y<=R.y+R.h){open=true;break}}if(!open)open=bdInDoor(H,x,y,z)}else open=!!lrFloorAt(Pl,x,z,H.y);if(!open)return true;
-  for(const c of Pl.cover||[])if(Math.abs(x-c.x)<c.hw&&Math.abs(z-c.z)<c.hd&&y<c.y+c.h&&y>c.y-.1)return true;
+  for(const c of Pl.cover||[])if(Math.abs(x-c.x)<c.hw&&Math.abs(z-c.z)<c.hd&&y<c.y+c.h&&y>c.y-.1&&(!c.cells||bdHullHit(c,x,y,z)))return true;
   for(const q of Pl.sol)if(q.h&&Math.abs(x-q[0])<q[2]&&Math.abs(z-q[1])<q[3]&&y>=q[4]-.1&&y<q[4]+q.h)return true;return false}
 function bdLOS(H,a,b){{const Wl=H.bd&&H.bd.wall;if(Wl&&W.t<Wl.until){const sa=(a[0]-Wl.x)*Wl.nx+(a[2]-Wl.z)*Wl.nz,sb=(b[0]-Wl.x)*Wl.nx+(b[2]-Wl.z)*Wl.nz;if(sa>0&&sb<0){const u=sa/(sa-sb),px=a[0]+(b[0]-a[0])*u,py=a[1]+(b[1]-a[1])*u,pz=a[2]+(b[2]-a[2])*u;if(Math.abs((px-Wl.x)*-Wl.nz+(pz-Wl.z)*Wl.nx)<Wl.hw&&py>(Wl.y||0)&&py<(Wl.y||0)+Wl.h)return false}}}const dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2],L=Math.hypot(dx,dy,dz),n=Math.max(1,Math.ceil(L/.22));for(let i=1;i<n;i++){const u=i/n;if(bdBlocked(H,a[0]+dx*u,a[1]+dy*u,a[2]+dz*u))return false}return true}
 // the points of a body that a shooter at 'from' can see: [{p:[x,y,z],m,k}], and the share of them (frac)
@@ -624,6 +624,15 @@ function bdHud(H,c,SF,near){const B=H.bd;if(!B||B.hide)return;const t=W.t,cx=VW/
     if(B.drop&&t-(B.dropMark||-9)<BRD.drone.markT){lrProj(H,B.drop.x,.6,B.drop.z,o);if(!o.behind){c.font=`700 11px ${SF}`;c.textAlign='center';c.fillStyle='#ffd27a';c.fillText('◆ KEY',o.x,o.y)}}}
   if(H.site.def.bdHud)H.site.def.bdHud(H,c,SF)}
 // a cover box: solid to walk into, and it stops sight and shots below its top
+// (8 Dec 2026, the user's playtest: invisible walls round parked craft) a parked hull stops shots only where the hull is: its triangles
+// sampled onto a 0.5 m grid, each cell the hull's own height range there (the box round it is only the quick first test)
+const BD_HC=.5;
+function bdHullCover(P,sp,h){const d=h.m&&h.m.hull&&h.m.hull.data;if(!d)return;const s=h.s,cells=new Map();let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9,y0=1e9,y1=-1e9;
+  const put=(x,y,z)=>{const i=Math.floor(x/BD_HC),j=Math.floor(z/BD_HC),k=i+','+j;let c=cells.get(k);if(!c){c=[y,y];cells.set(k,c)}else{if(y<c[0])c[0]=y;if(y>c[1])c[1]=y}if(x<x0)x0=x;if(x>x1)x1=x;if(z<z0)z0=z;if(z>z1)z1=z;if(y<y0)y0=y;if(y>y1)y1=y};
+  for(let i=0;i+29<d.length;i+=30){const A=[d[i]*s,d[i+1]*s,d[i+2]*s],B=[d[i+10]*s,d[i+11]*s,d[i+12]*s],C=[d[i+20]*s,d[i+21]*s,d[i+22]*s],L=Math.max(Math.hypot(A[0]-B[0],A[2]-B[2]),Math.hypot(B[0]-C[0],B[2]-C[2]),Math.hypot(A[0]-C[0],A[2]-C[2])),n=Math.max(1,Math.ceil(L/(BD_HC*.5)));
+    for(let a=0;a<=n;a++)for(let b=0;b<=n-a;b++){const u=a/n,v=b/n,w=1-u-v;put(sp.x+A[0]*u+B[0]*v+C[0]*w,(sp.y||0)+h.y+A[1]*u+B[1]*v+C[1]*w,sp.z+A[2]*u+B[2]*v+C[2]*w)}}
+  if(!cells.size)return;(P.cover=P.cover||[]).push({x:(x0+x1)/2,z:(z0+z1)/2,hw:(x1-x0)/2+BD_HC,hd:(z1-z0)/2+BD_HC,y:y0,h:y1-y0,cells,hull:1})}
+function bdHullHit(c,x,y,z){const q=c.cells.get(Math.floor(x/BD_HC)+','+Math.floor(z/BD_HC));return!!q&&y>=q[0]-.05&&y<=q[1]+.05}
 function bdCover(P,x,z,hw,hd,h,y){P.so(x,z,hw,hd,y||0);(P.cover=P.cover||[]).push({x,z,hw,hd,h,y:y||0})}
 // ---- the drill room: a bay with crates and a pillar, one basic guard; leave by the door or Esc. No stakes.
 function bdDrillPlan(H){const S0=iwStyle('player',0,pkeyOf(S.player)),P=iwPlan(S0,77);P.names={drill:'Boarding drill'};const R=P.room('drill','Boarding drill',-11,11,-30,0,0,5.5,{cell:2.2,lsp:8});R.use='shop';
@@ -767,7 +776,7 @@ function bdShipPlan(H){const M=H.mis,L=M.lay||(M.lay=bdLayout(M)),S0=iwStyle(M.o
   const ly=(x,z)=>{for(const r of L.rooms)if(x>=r.x0&&x<=r.x1&&z>=r.z0&&z<=r.z1)return r.y||0;return 0};for(const c of L.crates)bdCrate(P,c[0],c[1],c[2],c[3],c[4],ly(c[0],c[1]));
   // the hangar's craft: their hulls stand in as cover (a crate if the model is not there). (user, 6 Dec 2026: "the enemy is firing right
   // through them") the blocker is the hull itself, from its belly (0.95 m: legs show under it) to its top, so every beam and every look, yours and theirs (all through bdBlocked), stops at it
-  for(const c of L.craft||[]){const h=bdCraftHull(M.owner,c.cls);const cy=ly(c.x,c.z);if(!h){bdCrate(P,c.x,c.z,3,5,1.3,cy);continue}const sp={x:c.x,z:c.z,y:cy};P.hulls.push({sp,h});bdCover(P,c.x,c.z,clamp(h.lw||h.hw*.6,.9,3.2),clamp(h.ll||h.hl*.6,1.4,4.8),clamp((h.top||2.4)-.95,.8,2.7),cy+.95)}
+  for(const c of L.craft||[]){const h=bdCraftHull(M.owner,c.cls);const cy=ly(c.x,c.z);if(!h){bdCrate(P,c.x,c.z,3,5,1.3,cy);continue}const sp={x:c.x,z:c.z,y:cy};P.hulls.push({sp,h});P.so(c.x,c.z,clamp(h.lw||h.hw*.6,.9,3.2),clamp(h.ll||h.hl*.6,1.4,4.8),cy);bdHullCover(P,sp,h)}
   // the garrison
   // the garrison is placed when the boarding starts (bdGarrison: all of it, by BRD.gar); these are extra posts it can use
   P.foes=(L.robots||[]).map(r=>({room:r.room,x:r.x,z:r.z,y:ly(r.x,r.z),yaw:r.yaw||0,k:'robot',face:r.face,emp:r.emp?1:0,ei:r.ei|0}));P.posts=L.posts||{};

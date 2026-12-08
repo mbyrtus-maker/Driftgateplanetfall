@@ -92,3 +92,26 @@ if(typeof PT_J!=='undefined')PT_J.splice(2,0,['alarm','Boarding','Alarm runners:
 // the playtest menu: the breach-room runner, and a raised alarm to shut off by hacking its panel
 if(typeof PT_J!=='undefined'){PT_J.splice(3,0,['alarmrun','Boarding','The breach-room alarm runner (the hull just blown)','he is stunned by the blast, then runs for the panel by the door: drop him',()=>ptEx('escort',H=>{brcFire(H);H.brc.t0-=BRH.count;brcTick(H,.05)},true)],
   ['alarmoff','Boarding','A raised alarm: shut it off at its panel','the alarm is on (pulled in the crew mess); hack the mess\'s panel (F) to stop it',()=>ptEx('escort',H=>{const A=alrOf(H);A.pulling='mess';try{bdAlarm(H)}finally{A.pulling=null}const s=H.st.find(s=>s.alrPanel==='mess');for(const D of H.Pl.doors)if(D.B&&D.B.id==='mess'&&D.gate&&H.gates[D.gate])H.gates[D.gate].open=true;if(s)ptStand(s)})])}
+// ---- (the user's playtest, 8 Dec 2026: "If you hack the alarm, right now they just pull it in another room. There needs to be a
+// delay on that; alarms need to be down long enough for us to have a chance in the new room.")
+// Whenever a raised alarm is shut off (its panel hacked, or the security console), the whole ship's alarm net is down for a while
+// (BRD.alarm.net: about 60 to 90 s, longer on a bigger ship, shorter the better its security): no runner breaks for a panel, a
+// runner already running finds a dead panel, every panel shows dead (IW_ART.alarmFx 'netdown' / 'netup'), and fighting starts no
+// compartment's clock. When it comes back, every compartment's clock starts again only when fighting starts there again. A failed
+// hack still raises the alarm at once, as before; a panel hacked before any alarm stays dead for good. HUD: ALARM NET DOWN m:ss.
+BRD.alarm.net={base:75,min:60,max:90,tierK:[1.15,1,.9,.8],perRoom:.03};
+function alrNetDur(H){const K=BRD.alarm.net,tier=clamp((H.mis&&H.mis.tier)|0,0,K.tierK.length-1),n=(H.Pl.ord||[]).length||6;return clamp(K.base*K.tierK[tier]*(1+K.perRoom*(n-8)),K.min,K.max)}
+function alrNetDown(H){const A=H&&H.alr;return!!(A&&A.netUntil&&W.t<A.netUntil)}
+{const o=alrActivity;alrActivity=function(H){if(alrNetDown(H))return;return o.apply(this,arguments)}}
+{const o=alrSend;alrSend=function(H){if(alrNetDown(H))return null;return o.apply(this,arguments)}}
+{const o=alrPull;alrPull=function(H,f,room){if(alrNetDown(H)){alrStop(H,f,false);const C=alrOf(H).rooms[room];if(C)C.t0=null;f.seen=true;bdSay(H.bd,`He slams a dead panel in the ${(H.Pl.names[room]||'').toLowerCase()}: the alarm net is down`);return}return o.apply(this,arguments)}}
+{const o=alrTick;alrTick=function(H,dt){const B=H.bd;try{if(B&&H.Pl.alarmPanels&&H.Pl.alarmPanels.length){const A=alrOf(H);
+      // the alarm just shut off: the net goes down; any runner on his way stops
+      if(A.wasAlarm&&!B.alarm&&B.alarmOff){A.netUntil=W.t+alrNetDur(H);for(const id in A.rooms){const C=A.rooms[id];if(C.runner&&C.runner.alrRun)alrStop(H,C.runner,false);C.runner=null;C.t0=null;alrFx(H,'netdown',{room:id,panel:C.q})}bdSay(B,`Alarm net down for ${Math.round(A.netUntil-W.t)} s`)}
+      A.wasAlarm=!!B.alarm;
+      if(A.netUntil&&W.t>=A.netUntil){A.netUntil=0;for(const id in A.rooms){const C=A.rooms[id];C.t0=null;if(!C.dead)alrFx(H,'netup',{room:id,panel:C.q})}bdSay(B,'The alarm net is back up')}}}catch(e){lrErr(e)}
+  return o.apply(this,arguments)}}
+{const d=BD_SHIP.def,o=d.bdHud;d.bdHud=function(H,c,SF){const r=o.apply(this,arguments);try{if(alrNetDown(H)&&!H.panel){const s=Math.ceil(H.alr.netUntil-W.t);c.textAlign='center';c.font=`700 13px ${SF}`;c.fillStyle='rgba(127,227,160,.95)';c.fillText(`ALARM NET DOWN ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`,VW/2,182)}}catch(e){}return r}}
+// co-op: the guests see the same timer (the host's net, with the snapshot)
+{const o=bdcSnap;bdcSnap=function(H,M){const m=o.apply(this,arguments);try{if(alrNetDown(H))m.anet=bdcR(H.alr.netUntil-W.t,10)}catch(e){}return m}}
+{const o=bdcApply;bdcApply=function(H,m){const r=o.apply(this,arguments);try{H.alr=H.alr||{rooms:{}};H.alr.netUntil=m.anet?W.t+m.anet:0}catch(e){}return r}}
