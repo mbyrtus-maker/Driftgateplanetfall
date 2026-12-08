@@ -508,6 +508,8 @@ function lrDrawRoom(){const H=LR,Pl=H.Pl,t=W.t,cr0=CAMREL;if(!H.rm)H.rm=H.site?H
       for(let i=0;i<6;i++){const u=(t*(.35+i*.06)+i*.37)%1;rel(fi.x-.1-u*.5,fi.y+.2+u*1.1,fi.z+Math.sin(i*2.4)*fi.w,H.q,.02);drawMesh(cube,MM,c2,ZERO3,.9*(1-u))}}
     if(H.site&&H.site.def&&H.site.def.post)try{H.site.def.post(H,rel,t)}catch(e){lrErr(e)}
     if(!H.site&&H.pubB&&typeof bdPubPost==='function')try{bdPubPost(H,rel,t)}catch(e){lrErr(e)}
+    // last of all, the weapon in your hands: it clears the depth buffer, so nothing in the room may be drawn after it
+    if(H._bdHands&&typeof bdViewHands==='function')try{bdViewHands(H,t)}catch(e){lrErr(e)}
   }finally{G.depthMask(true);G.disable(G.BLEND);CAMREL=cr0;curMesh=null}}
 {const o=draw3D;draw3D=function(){const r=o.apply(this,arguments);try{if(LR&&W&&G)lrDrawRoom()}catch(e){lrErr(e)}return r}}
 // ---- the control room's map: one system from above. Its gates, rocks, planet, station, outpost and your Lair; the ships

@@ -523,7 +523,7 @@ function bdGunMesh(k){const key='bd_gun2_'+k;if(MESH[key])return MESH[key];const
     g.set(0,-.005,.01,null,1,.82,1.15).sphere(.046,6,10,[.1,.1,.12]);for(let i=0;i<4;i++){g.set(0,.026-i*.021,.058,rz).cyl(.0115,.0115,.074,7,[.13,.13,.16]);g.set(.036,.026-i*.021,.04,cvRx(Math.PI/2)).cyl(.011,.011,.04,7,[.13,.13,.16])}g.set(-.03,.04,.03,cvRx(1.1)).cyl(.013,.011,.06,7,[.13,.13,.16]);g.set(0,.035,-.01).box(.05,.012,.04,S2)}
   g.T=null;return MESH[key]=g.upload()}
 const BD_DRC=new Float32Array([.55,.6,.68]);const _bgv={x:0,y:0,z:0},_bgq={x:0,y:0,z:0,w:1},_bgq2={x:0,y:0,z:0,w:1},_bgc=new Float32Array(3),BD_ARM=new Float32Array([.5,.54,.6]);
-function bdView(H,rel,t){const B=H.bd;if(!B)return;const cube=htUnit('cube');
+function bdView(H,rel,t){H._bdHands=null;const B=H.bd;if(!B)return;const cube=htUnit('cube');
   // (this is called while the room's lights are being added: solid things here must be drawn solid, not as light)
   G.disable(G.BLEND);G.depthMask(true);
   if(B.drone){try{const D=B.drone,dc=(BRD.drones[D.k||'combat']||BRD.drones.combat).col;BD_DRC[0]=dc[0];BD_DRC[1]=dc[1];BD_DRC[2]=dc[2];const q={x:0,y:0,z:0,w:1},q2={x:0,y:0,z:0,w:1};qAxis(0,1,0,H.yaw,q);qMul(H.q,q,q2);G.uniform3f(PM.u.uSun,.3,.28,.25);G.uniform3f(PM.u.uAmb,.42,.42,.44);{const yw=Math.hypot(D.vx||0,D.vz||0)>.6?Math.atan2(D.vx,D.vz):H.yaw;D.yw=D.yw===undefined?yw:D.yw+Math.atan2(Math.sin(yw-D.yw),Math.cos(yw-D.yw))*.12;const fx=Math.sin(D.yw),fz=Math.cos(D.yw),af=((D.ax||0)*fx+(D.az||0)*fz),al=((D.ax||0)*fz-(D.az||0)*fx);qAxis(0,1,0,D.yw,q);qMul(q,qAxis(1,0,0,clamp(af*.012,-.3,.3),q2),q);qMul(q,qAxis(0,0,1,clamp(-al*.014,-.4,.4),q2),q);qMul(H.q,q,q2)}if(typeof IW_ART==='object'&&IW_ART.on){rel(D.x,D.y,D.z,q2,1);drawMesh(bdDroneMesh2('body'),MM,D.offT?[.3,.3,.33]:BD_DRC);if(!D.offT)for(const sx of[-1,1])for(const sz of[-1,1]){const v={x:0,y:0,z:0},qb={x:0,y:0,z:0,w:1};qRot(q,sx*.27,.03,sz*.2,v);qMul(q2,qAxis(0,1,0,t*38*sx*sz,qb),qb);rel(D.x+v.x,D.y+v.y,D.z+v.z,qb,1);drawMesh(bdDroneMesh2('blade'),MM,BD_DRC)}}else{rel(D.x,D.y,D.z,q2,.7);drawMesh(iwBotMesh('drone',bdDroneStyle()),MM,D.offT?[.25,.25,.28]:BD_DRC)}}catch(e){}}
@@ -545,8 +545,13 @@ function bdView(H,rel,t){const B=H.bd;if(!B)return;const cube=htUnit('cube');
     IW_ART.on=false;put(bdRobotMesh(),-4.6,0,0,1);put(iwBotMesh('drone',bdDroneStyle()),-2,1.25,.6,.9);put(iwBotMesh('drone',S1),-.3,1.25,.6,1.2);put(iwBotMesh('rc',S1),-.3,0,1.6,1.2);
     IW_ART.on=true;put(bdRobotMesh(),2.3,0,0,1);put(bdDroneMesh2('body'),4.6,1.25,.6,1.3);for(const sx of[-1,1])for(const sz of[-1,1]){const v={x:0,y:0,z:0};qRot(qAxis(0,1,0,.5,_bgq),sx*.27*1.3,.03*1.3,sz*.2*1.3,v);put(bdDroneMesh2('blade'),4.6+v.x,1.25+v.y,.6+v.z,1.3,t*30)}put(iwBotMesh('drone',S1),6.3,1.25,.6,1.2);put(iwBotMesh('rc',S1),6.3,0,1.6,1.2);IW_ART.on=on0}
   if(B.hide)return;
-  // the carbine and arms, in the eye's own frame, over everything
-  G.clear(G.DEPTH_BUFFER_BIT);G.uniform3f(PM.u.uSun,.5,.48,.45);G.uniform3f(PM.u.uAmb,.55,.55,.57);
+  // the carbine and arms are drawn by bdViewHands, once every post hook chained onto this one has drawn (8 Dec 2026): they clear
+  // the depth buffer, so anything drawn in the room after them showed through walls. The lights are set here as they always were,
+  // so what the later hooks draw is lit as before.
+  G.uniform3f(PM.u.uSun,.5,.48,.45);G.uniform3f(PM.u.uAmb,.55,.55,.57);H._bdHands=B}
+// the carbine and arms, in the eye's own frame, over everything (the room's draw calls this last, after the site's post hooks)
+function bdViewHands(H,t){const B=H._bdHands;H._bdHands=null;if(!B)return;
+  G.disable(G.BLEND);G.depthMask(true);G.clear(G.DEPTH_BUFFER_BIT);G.uniform3f(PM.u.uSun,.5,.48,.45);G.uniform3f(PM.u.uAmb,.55,.55,.57);
   const sw=B.swap>0?1-B.swap/(B.swapT0||BRD.swapT):-1,dip=sw>=0?Math.sin(Math.PI*clamp(sw*1.15,0,1))*.16:0,md=B.medT>0?Math.sin(Math.PI*(1-B.medT/BRD.medT))*.3:0,bob=Math.sin(H.bob||0)*.006,tilt=sw>=0?Math.sin(Math.PI*clamp(sw*1.15,0,1))*.5:0;
   const at=(x,y,z,q,sx,sy,sz)=>{qRot(cam.q,x,y,z,_bgv);mModel(MM,_bgv.x,_bgv.y,_bgv.z,q||cam.q,sx||1,sy||sx||1,sz||sx||1)};
   // in the eye's frame +z is ahead, +x to the left, +y up

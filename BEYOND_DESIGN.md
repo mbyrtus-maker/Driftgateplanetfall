@@ -5831,3 +5831,14 @@ UNTUNED `WZ`.
   its height).
 - **Hooks for Fable:** `P.zg`, `P.zgDeb` with `wzDebAt(H,d,t)`, `IW_ART.zgDeb(H,rel,list,t)` (stand-in cubes otherwise),
   `IW_ART.zgFx(H,ev,info)` on 'float', 'land', 'push', 'mag', 'bump'; `H.zg {f,h,vx,vy,vz,mag}`; units' `.zg`, `n.zg`, `n.zgGear`.
+### On-foot art drawn after the weapon showed through walls: the weapon is now drawn last (8 Dec 2026, graphics only)
+
+**The fault.** The room's draw (`lrDrawRoom`) ends by calling the site's `post` hook. For every combat site that hook is `bdView`, which finished by clearing the depth buffer and drawing the weapon in your hands. The art passes chain onto `post` and call the older hook first, so everything they drew came after that clear with no room depth: it showed through walls and decks. The same happened on public decks once a weapon had been drawn or holstered (`bdPubPost` runs `bdView` first, then the vendors' art).
+
+**What was drawn after the clear** (all of it 3D, placed in the room): the breach (`IW_ART.breachDraw`: plate, charges and lamps, the hole, thrown plate, smoke, the glowing edge, drips, sparks, fireball, flash), the alarm panels (`IW_ART.alarmDraw`), the lockdown's door bars and signs (`IW_ART.lockdownDraw`), the deck art (`dkPost`: arms lockers, safes and their effects), the vendors' racks and smoke on Stations and colonies (`IW_ART.vdPost`) and the service door (`16…yg_stealthart.js`, on `DR_SITE`'s `post`). The concept rooms' fires (`cnPost`) have no weapon and were never affected.
+
+**The fix.** None of those draws moved. `bdView` now stops before the weapon: it sets the lights as it always did and leaves `H._bdHands`; the new `bdViewHands(H,t)` clears the depth buffer and draws the weapon, the cooking grenade and the grenade line-up, and `lrDrawRoom` calls it once, after the site's `post` hooks and `bdPubPost`. So every `post` hook, present and future, draws against the room's depth (opaque parts write depth; the light and smoke are blended with depth test on and depth write off, as they already set themselves), and the weapon still lies over everything. **A `post` hook may draw in the room freely; nothing in the room may be drawn after `bdViewHands`.** The lights each hook sees are unchanged, so nothing looks different except that walls now hide what is behind them.
+
+**Left as they were:** the 2D HUD, the hurt and down washes, the mask's visor edge and the deck map are drawn on the HUD canvas, not in the room, and still lie over the weapon.
+
+**Checked:** before and after screenshots in `/tmp/fable_depth/` (an alarm panel, the blown breach, a strongroom safe and an arms locker: in plain view, behind a wall, and close up with the weapon raised).
