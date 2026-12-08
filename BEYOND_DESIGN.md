@@ -5856,3 +5856,16 @@ File `src/js/16…yh_more.js`, test `tools/tests/heistjobs.py`. Untuned: `MOR`.
   pace; G puts it down; taking a hit, going down or firing lets go. A body out of every guard's and camera's sight isn't found.
   Host only for now (a guest's G does nothing yet).
 - **Storyline:** Act V, "Pull a heist for someone: a fixer's design or a contact's war picture, delivered".
+
+### Stealth exercise fixes from the user's playtest (8 Dec 2026, Opus)
+The user: "I took out the two guards in the main room but my only option was to torch the bay door. A camera's junction box should
+not be directly underneath the camera, it just sets the camera off. Once the alarm was triggered the door behind me was stuck
+partially open and I could not torch through it."
+- **Door labels:** on a quiet run a bulkhead is a lock (`bdGK`), but its label still said "opens when this compartment is clear ·
+  T: torch". It now reads "Door lock · F: hack it · T: cut it with the torch" (`stlDoorLabels`).
+- **Junction boxes:** a camera's box now stands in the room before the camera's door, on the wall beside the doorway on the
+  camera's side, out of the camera's sight through the door (`STL.cam.box`, untuned distances), so you loop it before you step
+  in. A room with no door in falls back to the far wall of its own room.
+- **Jammed doors:** a body (or you) in a doorway when the alarm goes holds that door jammed open (the lockdown's rule). It was
+  passable but looked stuck, and T or F said nothing useful. Its label now says "Door (jammed open): walk through the gap", and
+  F or T there says the same. The jammed leaves' art (a 1 m gap) is left for a Fable pass if it still reads as shut.

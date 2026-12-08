@@ -34228,7 +34228,7 @@ const STL={on:true,
   body:{see:20,alarmAt:2},
   ko:{wake:240,reach:1.9,cone:.5,cd:.8},
   stun:{dmg:.85,robot:.3,heat:1.15},
-  cam:{p:[.35,.5,.65,.8],fov:.8,see:17,rate:1.1,sweep:.65,sweepSpd:.4,empT:30,cool:6,send:2},
+  cam:{p:[.35,.5,.65,.8],box:[2.4,3,3.8,4.8],fov:.8,see:17,rate:1.1,sweep:.65,sweepSpd:.4,empT:30,cool:6,send:2},
   hud:{range:45},
   // the map's picture of the guards (the deck map, and the boarding planning screen when it calls stlMapDraw): a guard is shown,
   // with his sight cone, his beat and where he is headed, while you or your drone have seen him within 'mem' s; a camera once seen
@@ -34249,7 +34249,17 @@ function stlCamPlace(H,P){const M=H.mis,r=stlRng('cam'+(P.lay&&P.lay.seed||M.nam
     P.cams.push({i:k,room:id,x,z,y:y0+Math.min(3,(R.h||3.4)-.35),yaw0,ph:r()*TAU});
     // its junction box: the first clear place to stand near the corner (diagonally in, then along either wall)
     const free=(px,pz)=>lrFloorAt(P,px,pz,y0)&&!P.sol.some(q=>Math.abs(q[0]-px)<q[2]+.3&&Math.abs(q[1]-pz)<q[3]+.3&&Math.abs((q[4]||0)-y0)<1);
-    for(const[u,v]of[[1.1,1.1],[1.6,1.6],[2.4,.9],[.9,2.4],[3.4,.9],[.9,3.4],[2.2,2.2],[4.4,.9],[.9,4.4]]){const sx=x+ix*u,sz=z+iz*v;if(free(sx,sz)){P.stn('cam_'+k,sx,sz,y0,x,z,'Camera junction box','F: hack it (loops this camera)',{stlCam:k,ly:2});break}}})}
+    // (8 Dec 2026, the user: "A camera's junction box should not be directly underneath the camera") it stands in the room BEFORE
+    // the camera's door, on the wall beside the doorway on the camera's side (out of the camera's sight through the door), so you
+    // loop it before you step in; a room with no door in falls back to the far wall of its own room, away from the camera
+    const A=D&&D.A&&P.rooms[D.A.id]?D.A:null;let placed=false;
+    if(A){const ns=D.ax==='n'||D.ax==='s',ya=A.y||0,fa=(px,pz)=>lrFloorAt(P,px,pz,ya)&&!P.sol.some(q=>Math.abs(q[0]-px)<q[2]+.3&&Math.abs(q[1]-pz)<q[3]+.3&&Math.abs((q[4]||0)-ya)<1),
+        side=Math.sign(ns?x-D.x:z-D.z)||1,inA=ns?Math.sign((A.z0+A.z1)/2-D.z)||1:Math.sign((A.x0+A.x1)/2-D.x)||1;
+      jb:for(const sd of[side,-side])for(const u of STL.cam.box)for(const dp of[.6,.9]){const sx=ns?D.x+sd*u:D.x+inA*dp,sz=ns?D.z+inA*dp:D.z+sd*u,wx=ns?sx:D.x,wz=ns?D.z:sz;
+          if(!fa(sx,sz)||(P.doors||[]).some(o=>o!==D&&Math.hypot(o.x-sx,o.z-sz)<1.8)||(P.st||[]).some(o=>Math.hypot(o.x-sx,o.z-sz)<1.2))continue;
+          P.stn('cam_'+k,sx,sz,ya,wx,wz,'Camera junction box',`F: hack it (loops the camera in the ${(R.name||'next room').toLowerCase()})`,{stlCam:k,ly:2,room:D.A.id});placed=true;break jb}}
+    if(!placed){let fb=null,fd=-1;for(const u of[1.2,2.4,3.6,4.8])for(const[sx,sz]of[[x+ix*u,z+iz*(R.z1-R.z0-1)],[x+ix*(R.x1-R.x0-1),z+iz*u]]){if(!free(sx,sz))continue;const d=Math.hypot(sx-x,sz-z);if(d>fd){fd=d;fb=[sx,sz]}}
+      if(fb)P.stn('cam_'+k,fb[0],fb[1],y0,fb[0]-ix*.3,fb[1]-iz*.3,'Camera junction box','F: hack it (loops this camera)',{stlCam:k,ly:2})}})}
 // ---- the run starts: no soldiers, the garrison at ease (some walking beats), the cameras live
 {const d=BD_SHIP.def,o=d.tick;d.tick=function(H){const fresh=!H.bd;const r=o.apply(this,arguments);try{if(fresh&&H.bd&&H.mis&&H.mis.stealth&&!H.mirror)stlInit(H)}catch(e){lrErr(e)}return r}}
 function stlInit(H){const B=H.bd,Pl=H.Pl,t=W.t,r=stlRng('pat'+(Pl.lay&&Pl.lay.seed||H.mis.name));
@@ -34478,6 +34488,18 @@ if(typeof PT_J!=='undefined'){PT_J.push(
   if(typeof PT_STORY!=='undefined')PT_STORY.push(['iv_stealth','s_ex'])}
 // ---- the storyline (CLAUDE.md's rule): Act IV, where a pilot with a company of their own first takes on quiet work
 (function(){if(typeof ACTS==='undefined')return;const a=ACTS.find(a=>a.n===4);if(a&&!a.steps.some(s=>s[0]==='iv_stealth'))a.steps.push(['iv_stealth','Run a stealth exercise at a station: reach the console and get back out unidentified',600,P=>stCt(P,'stclean')>=1])})();
+// ---- door labels that say what the door does (8 Dec 2026, the user's playtest: "my only option was to torch the bay door";
+// "the door behind me was stuck partially open and I could not torch through it")
+//  - on a quiet run a bulkhead is a lock (bdGK above): its label says so (F hacks it, T cuts it), not "opens when clear"
+//  - a door jammed open by the lockdown (a body or one of your people in it) says it is open: walk through the gap. F or T
+//    there tells you so too, instead of "stand at a door lock"
+function stlDoorLabels(H){for(const s of H.st||[]){if(!s.gate||s.ld||!H.gates)continue;const g=H.gates[s.gate];if(!g)continue;if(s._n0===undefined){s._n0=s.name;s._s0=s.sub;
+      if(H.mis&&H.mis.stealth&&H.Pl.gk&&H.Pl.gk[s.gate]==='bulk'){s._n0='Door lock';s._s0='F: hack it · T: cut it with the torch'}}
+    if(g.open&&g.jam){s.name='Door (jammed open)';s.sub='something lies in the doorway and holds it: walk through the gap'}else{s.name=s._n0;s.sub=s._s0}}}
+{const d=BD_SHIP.def,o=d.bdTick;d.bdTick=function(H,dt){const r=o.apply(this,arguments);try{if(H&&H.bd&&!H.mirror)stlDoorLabels(H)}catch(e){lrErr(e)}return r}}
+function stlJammedNear(H){const s=lrNear();return s&&s.gate&&H.gates&&H.gates[s.gate]&&H.gates[s.gate].open&&H.gates[s.gate].jam?s:null}
+{const o=bdTorch;bdTorch=function(H){try{if(H&&H.bd&&!H.bd.cut&&stlJammedNear(H)){bdSay(H.bd,'Jammed open: no need to cut it. Walk through the gap');return}}catch(e){lrErr(e)}return o.apply(this,arguments)}}
+{const d=BD_SHIP.def,o=d.use;d.use=function(H,s){if(s&&s.gate&&H&&H.gates&&H.gates[s.gate]&&H.gates[s.gate].open&&H.gates[s.gate].jam&&H.bd){bdSay(H.bd,'Jammed open by what lies in the doorway: walk through the gap');return true}return o.apply(this,arguments)}}
 
 // ============================================================ STEP 6 STAGE 2: sabotage (Walk around design, 7 Dec 2026; Opus)
 // The user's decisions (BEYOND_DESIGN.md, "Walk around step 6: sabotage and heists, the user's decisions"): dock and walk in only;
