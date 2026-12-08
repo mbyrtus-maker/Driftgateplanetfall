@@ -5742,3 +5742,19 @@ contractor's trade.
 - **Storyline:** Act IV, "Get past a service door without picking its lock: standing, a pass, a bribe or a uniform".
 - **Hooks for Fable:** `bdFoot().mask` (a mask edge in first person, the suit's look in co-op), `f.n.stripped` on a guard whose
   uniform you took, `IW_ART.accFx(H,ev,info)` on 'mask', 'uniform', 'arrest'.
+
+### Walk around step 6: co-op on stealth runs (the user, 7 Dec 2026: "Yup")
+File `src/js/16…yf_stcoop.js`, test `tools/tests/mp_stealth.py`. Built on the co-op boarding, as the wreck walks are: the host's
+game runs every guard, camera and door; each guest walks their own body in a copy of the same back rooms.
+- **Joining:** the host's sabotage, heist or jailbreak run is announced to pilots docked at that station; a guest's own service
+  door there shows "Follow <host> in" (the host's way through covers them). In a shared galaxy a guest doesn't go through a door
+  alone: the host leads, as on wreck walks.
+- **Seen by the same rules:** guards, robots and cameras see guests as they see the host (cone, fill, mask, uniform). Each pilot
+  has their own witnesses (`f.witM[pid]`) and recordings, so identified or not is per pilot. A guest's footsteps and shots are
+  heard; their X (stun), J (a knockout from behind) and O (the mask) work through the host. The guest's screen shows the stealth
+  HUD (the ladder, the marks, their own tally) from the host's word.
+- **Loot, each their own:** a vault's credits are shared between the pilots inside when it is cracked; a copied design or war
+  picture is copied for each; at a prototype lab a guest's F takes what is left, up to what they carry, into their own bag.
+- **Out:** a guest who leaves by the way in, or is inside when the run ends, settles their own armour, supplies, goods (to their
+  stash), heat, standing and known face. Down inside when it ends, or the host caught: that guest is caught too (their own cell).
+- A guest held in a cell can now be broken out by the host's jailbreak run, with other guests following.

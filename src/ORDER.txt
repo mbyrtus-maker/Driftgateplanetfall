@@ -251,6 +251,7 @@ js/16zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzyb_sabotage.js
 js/16zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzyc_heist.js
 js/16zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzyd_cell.js
 js/16zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzye_access.js
+js/16zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzyf_stcoop.js
 js/16zzzzzzzzzzzzzzzzzzzz_cockpit.js
 js/17_main.js
 end.html
