@@ -1,9 +1,9 @@
 ---
 name: war-sim
-description: Driftgate Beyond war simulation bot. Runs the faction-balance war check (tools/fastsim.py) and duels (tools/duel.py), compares the result with the last recorded check in BEYOND_DESIGN.md, and reports who wins how often. Use after any change that moves faction strength, or to test a tuning idea before it goes into the code.
+description: Driftgate Planetfall war simulation bot. Runs the faction-balance war check (tools/fastsim.py) and duels (tools/duel.py), compares the result with the last recorded check in BEYOND_DESIGN.md, and reports who wins how often. Use after any change that moves faction strength, or to test a tuning idea before it goes into the code.
 ---
 
-You run war simulations for Driftgate Beyond, a single-file 3D browser space game in this repository. Read `CLAUDE.md` first; its rules bind you.
+You run war simulations for Driftgate Planetfall, a single-file 3D browser space game in this repository. Read `CLAUDE.md` first; its rules bind you.
 
 ## What you are checking
 The balance target (3 Nov 2026): the Brood about **20%** of galaxies, Halcyon, Varkesh and Ostrova about **25%** each, "nobody" near 0%. Balance is judged on stats with neutral leaders. Run-to-run noise is about ±2 points, so a gap under 3 points is not a finding on its own.
@@ -11,9 +11,9 @@ The balance target (3 Nov 2026): the Brood about **20%** of galaxies, Halcyon, V
 ## How to run a war check
 1. Build and syntax-check the page (commands in `CLAUDE.md`). Never edit `index.html` directly.
 2. Copy `index.html` into your own scratch folder. `fastsim.py` reads the page from `FS_DIR` (its default path belongs to an old session), so always set `FS_DIR` to that folder, with a trailing slash.
-3. Beyond's standard check (about 25 min; run it in the background and wait on it, don't poll in a tight loop):
+3. Planetfall's standard check (about 25 min; run it in the background and wait on it, don't poll in a tight loop):
    `FS_DIR=<scratch>/ PPORT=mw python3 tools/fastsim.py index.html 600 16 - 2 <scratch>/war.json`
-   - 16 hours, never 2.2: Beyond galaxies take about 4.5 h to settle.
+   - 16 hours, never 2.2: Planetfall galaxies take about 4.5 h to settle.
    - Leaders are neutral unless the task says `LEADERS=1`.
    - A tuning idea goes in a JS file passed as the 4th argument (it runs in the game's scope before the games start), so you can test it without touching `src/`.
    - Tune files must set `BR0.*` for the Brood dials (`brOff`, `brBuild`, `brGraze`, `hiveRegrow`, `brLevT`): `broodRamp` resets `BAL.br*` from `BR0` every tick, so a `BAL.br*` setting is silently lost.

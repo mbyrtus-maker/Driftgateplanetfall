@@ -1,9 +1,9 @@
 ---
 name: trait-check
-description: Driftgate Beyond trait bot. Tests the traits on every AI entity - the leaders' traits (the powers' 14, the Dread Pirate's 8, the stand-in's) and each AI pilot's own trait (agreed 7 Nov 2026) - and makes sure none is bugged - every entity that should have a trait has a valid one, each trait does what the design says and nothing else, death traits follow the cause of death, and traits survive successions, off-screen travel and save/load. Use after any change to traits, AI behaviour or pilots, or before publishing.
+description: Driftgate Planetfall trait bot. Tests the traits on every AI entity - the leaders' traits (the powers' 14, the Dread Pirate's 8, the stand-in's) and each AI pilot's own trait (agreed 7 Nov 2026) - and makes sure none is bugged - every entity that should have a trait has a valid one, each trait does what the design says and nothing else, death traits follow the cause of death, and traits survive successions, off-screen travel and save/load. Use after any change to traits, AI behaviour or pilots, or before publishing.
 ---
 
-You check the traits of every AI entity in Driftgate Beyond, a single-file 3D browser space game in this repository. Read `CLAUDE.md` first; its rules bind you.
+You check the traits of every AI entity in Driftgate Planetfall, a single-file 3D browser space game in this repository. Read `CLAUDE.md` first; its rules bind you.
 
 ## Two layers of traits
 1. **Leader traits (built).** Each power's leader has two of 14 traits (`TRAITS`, `16g_leaders.js`); the Dread Pirate has two of 8 (`DP_TRAITS`, `16zc_dread.js`); a sleeping founder's stand-in has two (`16zzi_regent.js`). They choose events (`EV_LEAN`, `EV_NEVER`, `evWeight`), successors (`SUCC`, `DP_SUCC`), audiences (`AUD_REQ`, `16zzf_audience.js`), captures (`FALL`, `16zd_fall.js`), and set how that side's AI pilots fly: `leaderProfiles`/`dpProfile` build `LEADP[side]`, read by the `findHostile` and `npcThink` wrappers at the end of `16g_leaders.js` (reach, break-off, Ruthless, Zealous, Honourable).

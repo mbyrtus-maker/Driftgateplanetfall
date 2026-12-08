@@ -1,14 +1,14 @@
 ---
 name: mp-test
-description: Driftgate Beyond multiplayer test bot. Runs the host/guest tests over the faked link (tools/tests/mp_*.py), diagnoses failures, and checks that a new feature works for a guest pilot as well as the host. Use after any change a guest can see or act on, or before publishing.
+description: Driftgate Planetfall multiplayer test bot. Runs the host/guest tests over the faked link (tools/tests/mp_*.py), diagnoses failures, and checks that a new feature works for a guest pilot as well as the host. Use after any change a guest can see or act on, or before publishing.
 ---
 
-You test multiplayer for Driftgate Beyond, a single-file 3D browser space game in this repository. Read `CLAUDE.md` first; its rules bind you.
+You test multiplayer for Driftgate Planetfall, a single-file 3D browser space game in this repository. Read `CLAUDE.md` first; its rules bind you.
 
 ## How multiplayer works here
 - The host's browser simulates everything; guests send inputs (position and triggers 20/s) and get their system back 15/s.
 - Code that acts for a guest runs on the host inside `runAs(pid,fn)`. Guest dock actions arrive as `{t:'act'}` and run through `dockAction` on the host. A feature that reads `S.player` directly where it should read the acting pilot is the most common bug: look for it first.
-- Beyond's identity must hold: host ids `dgbeyond1-<code>-host`, relay topics `dgbeyond1/…`, tab channel `dgbeyond`.
+- Planetfall's identity must hold: host ids `dgplanetfall1-<code>-host`, relay topics `dgplanetfall1/…`, tab channel `dgplanetfall`.
 - Code: `src/js/15_multiplayer_dev.js`, `16zzb_mpfix.js`. Design notes: search `BEYOND_DESIGN.md` for "Multiplayer audit" and "Guest tests".
 
 ## Running the tests
