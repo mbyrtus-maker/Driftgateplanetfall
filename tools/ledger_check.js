@@ -1,0 +1,6 @@
+const {load}=require(require('path').join(__dirname,'nodegame.js'));const g=load({quiet:true});setTimeout(()=>{g.ev("selFac='halcyon';document.getElementById('bLaunch').click()");
+console.log(g.ev(`(()=>{const out=[];const LED=()=>{const l=ledger(),b=[];for(const e of RAWS)if(Math.abs(l.tot[e]-S.ledger0.tot[e])>1e-6)b.push(e+':'+(l.tot[e]-S.ledger0.tot[e]).toFixed(2));if(Math.abs(l.credits-S.ledger0.credits)>1e-6)b.push('cr');return b.length?'DRIFT '+b:'exact'};
+const P=S.player;const rec=shipRec(P);rec.at=P.sector;rec.cls='striker';P.ships=[rec];S.ledger0=ledger();
+const sid=Object.keys(DEF).find(s=>!S.stations[s]&&LAIR.kinds.includes(DEF[s].kind));const L={id:S.nextId++,pid:pkeyOf(P),sid,x:0,y:0,z:0,stash:{},fort:{},hull:1500,seen:{},lvl:2,build:0};S.lairs=[L];P.docked='lair';P.lairId=L.id;P.sector=sid;
+const c=dockCtx();out.push('card: '+(homeHtml(c,P,[P.cargo,c.storage||{}],W.player).includes('Berth')));out.push(lbOrder(P,L,0)+' | ships left '+P.ships.length+' '+LED());
+L.berthIn.eta=S.T-1;strategicTick();out.push('berth '+lairBerthCls(L)+' '+LED());const was=P.cls;out.push(lbSwap(P,L));out.push('now '+P.cls+' berth '+lairBerthCls(L)+' (was '+was+') '+LED());return out.join('\\n')})()`));process.exit()},100)
