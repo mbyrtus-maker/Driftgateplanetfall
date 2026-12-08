@@ -123,7 +123,7 @@ function sabDone(o,M){const P=S.player,R=S.stations[M.sab.sid],X=M.stlOut||{},T=
     line=` ${caught?'Caught':'Identified'}: ${sideName(f)} knows your face${FAC_IDS.includes(f)?` (heat +${Math.round(heat)})`:''}, standing −${Math.round(st)}.`}
   else line=' Nobody knows it was you.';
   if(caught){const to=S.econ.treasury[f]!==undefined?f:'neutral',paid=transfer('player',to,Math.min(BRD.ransom,Math.floor(P.credits)));feed(`✕ Caught inside ${R?R.name:'the station'}.${line} Ransomed back to your ship${paid?` for ${fmt(paid)} cr`:''}.`,'bad');try{if($('dock').hidden)openDock('home')}catch(e){}try{save()}catch(e){}return}
-  feed(`${done?'✓ '+T.name+' hit':'You came back out'} at ${R?R.name:'the station'}.${line}${X.ko||X.kill?` ${ko} knocked out, ${kill} killed.`:''}`,done?'good':'info');
+  feed(`${M.hsQuiet?'Out':done?'✓ '+T.name+' hit':'You came back out'} at ${R?R.name:'the station'}.${line}${X.ko||X.kill?` ${ko} knocked out, ${kill} killed.`:''}`,done?'good':'info');
   // back out through the service door, onto the public deck
   try{if(!LR&&drAny(P)){drEnter();const H=LR,s=H&&H.st.find(s=>s.sabDoor);if(s){H.x=s.x;H.z=s.z;H.y=s.y||0;H.room=s.room||H.room;H.yaw=Math.atan2(H.x-s.a[0],H.z-s.a[1])}}}catch(e){lrErr(e)}}
 // the charges' state goes with the run's end (bdEnd reads the run before it leaves)

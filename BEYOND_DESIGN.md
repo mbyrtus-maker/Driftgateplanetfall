@@ -5683,3 +5683,23 @@ function, `stlMapDraw(H,c,X,Y,deck,k,dOf,yAt,big)`, taking the map's own transfo
 call it** too. **The planning screen (P) shows the same** on a stealth run: each known guard's cone laid on the floor of his
 compartment and cut at its walls, his beat, where he is headed and which way he is moving, and seen cameras' cones, in the
 screen's own projection (Fable's wireframe or the plain one), only in compartments the screen already shows. Checked in `stealth.py`.
+
+### Walk around step 6, stage 3: heists (7 Dec 2026, Opus; for the user to tune live)
+File `src/js/16…yc_heist.js`, test `tools/tests/heists.py`, playtest group **Heists**. Untuned: `HST`. The same service door and
+back rooms as sabotage; the door lists **Heists** below the sabotage targets. The target console takes the hacking puzzle a tier up.
+- **Vault** (any place with a treasury behind it: a power's, the Compact's at a freeport, the Unbound's at a haven): 6,000 cr at a
+  capital, 4,000 a Station, 3,500 a freeport, 2,500 a Depot, or 8% of the treasury if less; moved to you at once (credits weigh nothing).
+- **Archive** (a power's station): its war picture, a copy you carry (`P.hsData`); sell it to a duty officer of a power at war with
+  it (3,000 cr from that treasury, capped as assignments are; +4 standing). The buyer's sight is recorded (`S.hsIntel`, 45 min).
+  **Flag:** the AI powers already see the whole galaxy, so the intel changes nothing for them yet; an AI fog of war is its own design.
+- **R&D lab** (a maker's home while it runs a project): copy the design; their project goes back a stage (trials to materials,
+  materials to design, design starts over). Sell the copy to another maker's fixer (3,500 cr from its purse); a buyer in its own
+  design stage skips it.
+- **Prototype lab** (the same): the project's prototype parts (`S.corp[m].rd.proto`) and the maker's own components in its store,
+  taken in a panel up to what you and your drone carry (`WKW.carry`: 12 t, +6 a drone storage slot), into your bag (in the ledger),
+  and out by a Compact freighter to your stash as wreck finds go.
+- **Caught:** everything taken goes back (credits to the treasury, goods to their store, the copy torn up), then the sabotage
+  rules for being caught. Out unseen: nothing known; identified: the sabotage heat and standing.
+- **Storyline:** Act V, "Pull a heist: through a service door, take a vault, a design or a prototype, and get it out".
+- **Not yet:** heist assignments and rumours pointing at a rich vault (sabotage has assignments; heists are freelance); co-op on a
+  stealth run (each pilot's bag is already their own).
