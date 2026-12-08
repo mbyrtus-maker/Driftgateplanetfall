@@ -32,6 +32,10 @@ async def stage2(pg,ev,chk,shot):
     const s=H.st.find(x=>x.wkGiver===g.id);H.x=s.x;H.z=s.z;H.y=s.y;let k=0;wkGiverTalk(H,g.id,0);while(H.wkD&&!H.wkD.lines.some(l=>l.includes(o.txt.slice(0,30)))&&k++<4)lrPanelAct('wkd',String(H.wkD.opts.findIndex(x=>/Anything else/.test(x.t))));
     lrPanelAct('wkd','0');const a=(P.asg||[]).find(x=>x.key===o.key);window.__a=a&&a.id;return JSON.stringify({g:g.id,a:a&&{kind:a.kind,st:a.tgt.st,payer:a.payer,pay:a.pay,until:a.until-S.T},msg:H.wkD&&H.wkD.lines[0]})})()"""))
   chk('"I\'ll take it": the courier assignment is yours, a sealed packet for a named receiver in another station, with a time limit',r.get('a') and r['a']['kind']=='courier' and r['a']['until']>0,r)
+  # (the user, 8 Dec 2026) one job at a time from a giver: while you hold his, he offers nothing new and asks after it
+  if r.get('g'):
+    r1=json.loads(await ev("""(()=>{const H=LR,P=S.player,pl=vdPlace(H),g=wkGiversAt(pl,P).find(x=>x.id===%s);const offers=wkOffers(g,pl,P).length;wkGiverTalk(H,g.id,0);const D=H.wkD;const t=JSON.stringify({offers,lines:D.lines,opts:D.opts.map(o=>o.t)});lrPanel(null);return t})()"""%json.dumps(r['g'])))
+    chk('while you hold a giver\'s job he offers nothing new: "Done with that job yet?", with "Still on it." and "I\'m dropping it."',r1['offers']==0 and any('Done with that job yet' in l for l in r1['lines']) and any('Still on it' in o for o in r1['opts']) and any('dropping it' in o for o in r1['opts']),r1)
   if r.get('a'):
     to=r['a']['st'];payer=r['a']['payer']
     await ev(GOST%(json.dumps(to),json.dumps(to)));await pg.wait_for_timeout(1200)

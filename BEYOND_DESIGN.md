@@ -6120,3 +6120,12 @@ Untuned: `MYS`.
 - **Invisible blockers sweep** (`tools/tests/shots.py`): sweeps the shot lines across the big rooms of an L5 station, a carrier and
   the stealth exercise, and names what stops each one (wall, crate, hull, prop); nothing unnamed is allowed. In the stealth
   exercise only the drawn crates block. Not covered: blockers that move (doors mid-swing, bodies, robots).
+
+### One job at a time from each giver (the user's playtest, 8 Dec 2026)
+(user: a fixer should have only one assignment until that one is completed.) `16…h_assign.js` (`wkHeld`, the talk) and
+`16…zzz_wkone.js` (the offer guard, ordered after every system that adds offers: heists, sabotage, colony, step 7's cases).
+- While you hold a giver's job (open, or done and not reported back) he offers nothing new. His talk is about that job: "Done
+  with that job yet?", what it is and the time left, with "Still on it." and "I'm dropping it." (the job fails as a failed job
+  does: no pay, a step back in his trust); a contact still sells rumours. Once done, his talk is the report back (your pay).
+- A stranger gives one job and is gone once it is over (done and reported, failed or run out).
+- The three-assignments-at-once limit across givers is unchanged. Checked in `rumours.py`.

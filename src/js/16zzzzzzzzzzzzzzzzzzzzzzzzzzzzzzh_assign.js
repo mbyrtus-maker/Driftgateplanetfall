@@ -119,3 +119,21 @@ function wkGiverTalk(H,gid,i0){const pl=wkPlaceH(H),P=S.player;if(!pl)return;con
   opts.push({t:'"Goodbye."',a:'bye'});wkTalk(H,{who:g.name,sub:g.role,lines,opts})}
 function wkRcvTalk(H,id){const P=S.player,a=(P.asg||[]).find(x=>x.id===id),pl=wkPlaceH(H);if(!a||!pl)return;wkTalk(H,{who:a.tgt.who,sub:'waiting for a packet',lines:[`"You're from ${a.gname}? Hand it over."`],opts:[{t:'Hand over the packet',fn:H2=>{dockClick('wkgive',a.id+'|'+pl.k);const m=dockErr;wkTalk(H2,{who:a.tgt.who,sub:'',lines:[m||'"Thanks."'],opts:[{t:'"Goodbye."',a:'bye'}]})}},{t:'"Not yet."',a:'bye'}]})}
 {const o=lrUseS;lrUseS=function(s){const H=LR;if(H&&s&&s.wkGiver){wkGiverTalk(H,s.wkGiver,0);return}if(H&&s&&s.wkRcv){wkRcvTalk(H,s.wkRcv);return}return o.apply(this,arguments)}}
+// ---- one job at a time from each giver (the user's playtest, 8 Dec 2026: "A fixer should only have one assignment until that one is
+// completed. He doesn't have a conversation for another one.")
+// While you hold a giver's assignment (open, or done and not yet reported back), he offers nothing new: his talk is about that
+// job ("Done with that job yet?"), with "Still on it.", "I'm dropping it." (it fails, as a failed job does: no pay, a step back in
+// his trust) and, once done, "Report back" (your pay). Only after you report back, or the job fails or runs out, does he offer the
+// next. A stranger gives one job and is gone once it is over. The three-at-once limit across givers is unchanged. Every system that
+// offers through wkOffers (fixers, contacts, officers, liaisons, aides, strangers, and step 6's heist and sabotage offers) follows it.
+function wkHeld(P,gid){return(P.asg||[]).find(a=>a.gid===gid&&(a.state==='open'||a.state==='done'))||null}
+function wkStrangerDone(P,gid){return(P.asg||[]).some(a=>a.gid===gid&&a.gkind==='stranger'&&a.state!=='open'&&a.state!=='done')}
+// (the wkOffers guard itself is in 16…zzz_wkone.js, ordered after every system that adds offers, step 7's cases included)
+{const o=wkGiversAt;wkGiversAt=function(pl,P){const L=o.apply(this,arguments);try{if(P)return L.filter(g=>!(g.kind==='stranger'&&wkStrangerDone(P,g.id)))}catch(e){}return L}}
+function wkDropAsg(arg){const P=S.player,a=(P.asg||[]).find(x=>String(x.id)===String(arg));if(!a||a.state!=='open')return'';wkAsgFail(P,a,'you dropped it');return`"Pity. Come back if you change your mind about working for me."`}
+{const o=dockAction;dockAction=function(act,arg){if(act==='wkdrop'){dockErr=wkDropAsg(arg);return}return o.apply(this,arguments)}}
+{const o=wkGiverTalk;wkGiverTalk=function(H,gid,i0){const P=S.player,a=wkHeld(P,gid);if(!a||a.state==='done')return o.apply(this,arguments);const pl=wkPlaceH(H);if(!pl)return;const g=wkGiversAt(pl,P).find(x=>x.id===gid);if(!g)return;
+  const left=a.until?Math.max(0,Math.ceil((a.until-S.T)/60)):null,lines=['"Done with that job yet?"',`${WK_KN[a.kind]} · ${fmt(a.pay)} cr${left!=null?` · ${left} min left`:''}`,a.txt?`"${a.txt}"`:''].filter(Boolean),opts=[{t:'"Still on it."',a:'bye'},
+    {t:'"I\'m dropping it."',fn:H2=>{dockClick('wkdrop',String(a.id));const m=dockErr;wkTalk(H2,{who:g.name,sub:g.role,lines:[m||'"Fine."'],opts:[{t:'"Goodbye."',a:'bye'}]});dockErr=''}}];
+  if(g.kind==='contact')opts.push({t:wkTier(P,g.id)>=2?'"Heard anything?"':'"Heard anything?" (150 cr)',fn:H2=>{dockClick('wkcrum',[pl.k,g.id].join('|~|'));const m=dockErr;wkGiverTalk(H2,gid,0);H2.wkD.lines.unshift(m);dockErr=''}});
+  wkTalk(H,{who:g.name,sub:g.role,lines,opts})}}
