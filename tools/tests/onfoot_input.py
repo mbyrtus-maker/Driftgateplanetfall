@@ -120,26 +120,34 @@ async def main():
     pg2=await fresh();ev2=lambda c:pg2.evaluate('c=>__dg.ev(c)',c)
     ids=json.loads(await ev2("JSON.stringify(PT_J.map(j=>j[0]))"))
     bad=[];n=0;k=0
+    crashed=[]
     for jid in ids:
       if jid in('coop',):continue
       k+=1
-      if k%15==0:
+      if k%8==0:
         await pg2.close();pg2=await fresh()
-      await ev2("(()=>{if(LR)lrLeave(true);if(HT)htLeave(true);if(W&&W.cvBr)cvBrLeave(true);if(!PLT.open)ptToggle();return 1})()");await pg2.wait_for_timeout(300)
-      try:await pg2.click('#ptMenu [data-pt="%s"]'%jid,timeout=5000)
-      except Exception as e:bad.append((jid,'no button'));continue
-      await pg2.wait_for_timeout(1300)
-      st=json.loads(await ev2("(()=>{const H=LR||HT;return JSON.stringify({foot:!!H||!!(W&&W.cvBr),ov:H?plkOverlay(H):false,menu:PLT.open,lock:document.pointerLockElement===$('gl')})})()"))
-      if not st['foot'] or st['ov'] or st['menu']:continue
-      n+=1;await pg2.wait_for_timeout(900)
-      st2=await ev2("document.pointerLockElement===$('gl')")
-      if not(st['lock'] and st2):bad.append((jid,st,st2))
+      try:
+        await ev2("(()=>{if(LR)lrLeave(true);if(HT)htLeave(true);if(W&&W.cvBr)cvBrLeave(true);if(!PLT.open)ptToggle();return 1})()");await pg2.wait_for_timeout(300)
+        try:await pg2.click('#ptMenu [data-pt="%s"]'%jid,timeout=5000)
+        except Exception as e:bad.append((jid,'no button: '+str(e).split(chr(10))[0][:120]));continue
+        await pg2.wait_for_timeout(1300)
+        st=json.loads(await ev2("(()=>{const H=LR||HT;return JSON.stringify({foot:!!H||!!(W&&W.cvBr),ov:H?plkOverlay(H):false,menu:PLT.open,lock:document.pointerLockElement===$('gl')})})()"))
+        if not st['foot'] or st['ov'] or st['menu']:continue
+        n+=1;await pg2.wait_for_timeout(900)
+        st2=await ev2("document.pointerLockElement===$('gl')")
+        if not(st['lock'] and st2):bad.append((jid,st,st2))
+      except Exception as e:
+        crashed.append((jid,str(e)[:80]));print('  (the page went down at jump %s: %s)'%(jid,str(e)[:80]),flush=True)
+        try:await pg2.close()
+        except Exception:pass
+        pg2=await fresh()
     await pg2.close();pg2=await fresh()
     chk('every playtest jump that puts you on foot, chosen by a click, lands with the pointer locked and keeps it (real browser lock)',n>=20 and not bad,{'n':n,'bad':bad[:8]})
+    chk('no playtest jump takes the page down',not crashed,crashed[:5])
     # the hacking puzzle played with the real mouse: the cursor free while it is open, clicks on its buttons, solved, locked again
     m=await ev2("ptJump('alarm')");await pg2.wait_for_timeout(1500)
     await pg2.mouse.click(650,400);await pg2.wait_for_timeout(400)
-    r=json.loads(await ev2("""(()=>{const H=LR;if(!H)return '{}';const s=H.st.find(s=>s.gate&&H.gates[s.gate]&&!H.gates[s.gate].open&&bdGK(H,s.gate)==='lock');if(!s)return JSON.stringify({none:1});for(const f of H.bd.foes)f.dead=true;H.x=s.x;H.z=s.z;H.y=s.y;H.room=s.room;H.yaw=Math.atan2(s.a[0]-s.x,s.a[1]-s.z);return JSON.stringify({gate:s.gate,lock0:document.pointerLockElement===$('gl')})})()"""))
+    r=json.loads(await ev2("""(()=>{const H=LR;if(!H)return '{}';const s=H.st.find(s=>s.gate&&H.gates[s.gate]&&bdGK(H,s.gate)==='lock'&&!H.gates[s.gate].sealed);if(s){H.gates[s.gate].open=false;H.Pl._nav=null}if(H.alr)for(const id in H.alr.rooms)H.alr.rooms[id].dead=true;if(!s)return JSON.stringify({none:1});for(const f of H.bd.foes)f.dead=true;H.x=s.x;H.z=s.z;H.y=s.y;H.room=s.room;H.yaw=Math.atan2(s.a[0]-s.x,s.a[1]-s.z);return JSON.stringify({gate:s.gate,lock0:document.pointerLockElement===$('gl')})})()"""))
     await pg2.keyboard.press('f');await pg2.wait_for_timeout(500)
     h=json.loads(await ev2("JSON.stringify({panel:LR.panel,code:LR.hack&&LR.hack.code,lock:!!document.pointerLockElement})"))
     for d in (h.get('code') or []):

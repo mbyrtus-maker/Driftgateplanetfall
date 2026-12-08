@@ -44,7 +44,7 @@ async def main():
     await W(600)
     check('no pad: still not live',await ev("PAD.live===false"))
     # ---- every key action is on the pad (nothing keyboard-only)
-    r=await ev("""(()=>{const ids=new Set();for(const r of PAD_MAP)for(const a of [r[1],r[2],r[3]])if(a)ids.add(a);const miss=[];
+    r=await ev("""(()=>{const ids=new Set();for(const r of PAD_MAP)for(const a of [r[1],r[2],r[3],r[4]])if(a)ids.add(a);const miss=[];
       for(const[,L]of KEY_ACTS)for(const[id]of L){if(['rollL','rollR','map'].includes(id))continue;if(id==='kin'||id==='las'){if(!ids.has('gunsel'))miss.push(id);continue}if(!ids.has(id))miss.push(id)}
       for(const a of ids)if(!['boost','gunsel','cycleBack','subCycle','ordNext'].includes(a)&&!KEY_DEF[a])miss.push('?'+a);return JSON.stringify(miss)})()""")
     check('every key action has a pad button',r=='[]',r)

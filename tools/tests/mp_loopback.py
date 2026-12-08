@@ -31,7 +31,7 @@ async def main():
     # the client dials in
     print('client:',await ev(C,"(()=>{NET.on=true;NET.cl=true;NET.host=false;MP.pid='clipid1';NET.me=MP.pid;MP.name='Clie';MP.code='crew';MP.roster=[];MP.host=__mk('host',s=>__toHost(s));window.MPHOST_READY=1;linkUp(MP.host);return 1})()"))
     await C.wait_for_timeout(2500)
-    print('client start screen:',await ev(C,"(()=>JSON.stringify({needPilot:MP.needPilot,selFac,roster:MP.roster.map(r=>r[2]),card:document.querySelector('[data-fac=\"pirate\"]').innerText.slice(0,120)}))()"))
+    print('client start screen:',await ev(C,"(()=>JSON.stringify({needPilot:MP.needPilot,selFac,roster:MP.roster.map(r=>r[2]),card:(document.querySelector('[data-fac=\"pirate\"]')||{innerText:'(no pirate card: Planetfall starts at a freeport)'}).innerText.slice(0,120)}))()"))
     await ev(C,"(()=>{mpLaunch('pirate','raider');return 1})()");await C.wait_for_timeout(4000)
     print('client joined:',await ev(C,"(()=>JSON.stringify({running,unb:S&&S.unb,fac:S&&S.player&&S.player.faction,cls:S&&S.player&&S.player.cls,sector:S&&S.player&&S.player.sector,docked:S&&S.player&&S.player.docked}))()"))
     print('host sees:',await ev(H,"(()=>JSON.stringify(Object.values(S.pilots).map(P=>[P.name,P.faction,P.cls,P.sector,P.docked])))()"))
@@ -69,6 +69,6 @@ async def main():
     print('legend host:',await ev(H,"(()=>JSON.stringify(legPeek('Hosty')))()"))
     print('legend client:',await ev(C,"(()=>JSON.stringify(legPeek('Clie')))()"))
     print('debrief:',await ev(H,"(()=>document.getElementById('winP').innerText.slice(-300))()"))
-    await C.screenshot(path=sys.argv[2])
+    if len(sys.argv)>2:await C.screenshot(path=sys.argv[2])
     print('errors:',errs[:10]);await b.close()
 asyncio.run(main())
