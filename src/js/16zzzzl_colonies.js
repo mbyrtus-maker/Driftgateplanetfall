@@ -61,21 +61,22 @@ function coSeed(){coBioInit();S.cols=S.cols||[];for(const f of FAC_IDS){const st
 {const o=migrate;migrate=function(st){const r=o.apply(this,arguments);try{if(S&&!S.colV&&!S.training){coSeed();S.colV=1;const l=ledger();S.ledger0={tot:l.tot,credits:l.credits}}}catch(e){console.error(e)}return r}}
 // ---- a colony's ten seconds
 function coBurn(st,k,n){inv.take(st,k,n);const v=invVec({[k]:n}),D=S.drift=S.drift||{};for(const e of RAWS)D[e]=(D[e]||0)+v[e]}
-function coTick(c){const h=coH(),st=c.store,ty=PLANETS[c.sid].type;let short=0;
+function coTick(c){const h=coH(),st=c.store,ty=PLANETS[c.sid].type,dk=c.sabDark>S.T?0:1;let short=0;
+  // (8 Dec 2026) a sabotaged power plant (c.sabDark): the works stop (no farming, no output, no workshops, no tax); people still eat
   for(const k of coNeeds(c)){c.acc[k]=(c.acc[k]||0)+coRate(c,k)*h;const n=Math.floor(c.acc[k]);if(n>0){const g=Math.min(n,st[k]||0);if(g>0)coBurn(st,k,g);c.acc[k]-=n}if((st[k]||0)<1)short++}
   // farming: Food from the local Biomass (3 t a crate)
-  const B=S.bio&&S.bio[c.sid];if(B){c.acc.farm=(c.acc.farm||0)+CO.farm*Math.min(c.pop,40)*h*(1-c.unrest*.5);while(c.acc.farm>=1&&B.amt>=3){B.amt-=3;inv.add(st,'food',1);c.acc.farm-=1}if(c.acc.farm>=1)c.acc.farm=1}
+  const B=S.bio&&S.bio[c.sid];if(B){c.acc.farm=(c.acc.farm||0)+CO.farm*Math.min(c.pop,40)*h*(1-c.unrest*.5)*dk;while(c.acc.farm>=1&&B.amt>=3){B.amt-=3;inv.add(st,'food',1);c.acc.farm-=1}if(c.acc.farm>=1)c.acc.farm=1}
   // the specialty: the planet's ore or gas (from its deposits and wells; the claimed ones belong to their rigs), parts from City up
-  c.acc.out=(c.acc.out||0)+CO.out*c.pop*h*(1-c.unrest*.5);while(c.acc.out>=1){const L=prSites(c.sid).filter(s=>!s.rig&&prAmt(s)>0);if(!L.length){c.acc.out=0;break}const s=L.sort((a,b)=>prAmt(b)-prAmt(a))[0];let k;
+  c.acc.out=(c.acc.out||0)+CO.out*c.pop*h*(1-c.unrest*.5)*dk;while(c.acc.out>=1){const L=prSites(c.sid).filter(s=>!s.rig&&prAmt(s)>0);if(!L.length){c.acc.out=0;break}const s=L.sort((a,b)=>prAmt(b)-prAmt(a))[0];let k;
     if(s.m){const w={};for(const g in s.m)if(s.m[g]>0)w[g]=s.m[g];k=wpick(w);s.m[k]--}else{k=s.k;s.amt--}inv.add(st,k,1);c.acc.out-=1}
-  if(c.stage>=2){craftAbstract(st,'plate',2,400);craftAbstract(st,'wire',1,200)}
+  if(c.stage>=2&&dk){craftAbstract(st,'plate',2,400);craftAbstract(st,'wire',1,200)}
   // growth and decline
   if(!short){c.okT+=10;c.pop=Math.min(CO.cap[c.stage],c.pop*(1+CO.grow*h));c.unrest=Math.max(0,c.unrest-.002)}else c.okT=0;
   if(short>=2){c.shortT+=10;if(c.shortT>CO.short){c.pop=Math.max(.5,c.pop*(1-CO.shrink*h));c.unrest=Math.min(1,c.unrest+.003)}}else c.shortT=Math.max(0,c.shortT-10);
   if(c.stage<3&&c.pop>=CO.floor[c.stage+1]*.999&&c.okT>=CO.up){c.stage++;c.okT=0;c.lowT=0;coNews(c,`${c.name} on ${PLANETS[c.sid].name} has grown into a ${coStage(c)} (${coPop(c)} people).`,'good')}
   if(c.pop<CO.floor[c.stage]&&c.stage>0){c.lowT+=10;if(c.lowT>=CO.down){c.stage--;c.lowT=0;coNews(c,`${c.name} on ${PLANETS[c.sid].name} has shrunk to a ${coStage(c)}: short of supplies too long.`,'bad')}}else c.lowT=0;
   // tax, through the Compact's trade with the colony (zero-sum: from the Compact's treasury)
-  c.tax+=CO.tax*c.pop*h*(1-c.unrest);const n=Math.floor(c.tax);if(n>0){coMint(c,n);c.tax-=n}}
+  c.tax+=CO.tax*c.pop*h*(1-c.unrest)*dk;const n=Math.floor(c.tax);if(n>0){coMint(c,n);c.tax-=n}}
 function coNews(c,msg,kind){if(c.owner==='player'||S.player.sector===c.sid||covered(c.sid))feed(msg,c.owner==='player'?kind:'info')}
 // ---- supply and output by convoy
 function coWant(c,hrs,src){const load={};for(const k of coNeeds(c)){const need=Math.ceil(coRate(c,k)*hrs)-(c.store[k]||0);if(need<=0)continue;const n=Math.min(need,Math.max(0,(src[k]||0)-(c.owner==='player'?0:8)));if(n>0)load[k]=n}return load}

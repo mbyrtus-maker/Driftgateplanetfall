@@ -5869,3 +5869,24 @@ partially open and I could not torch through it."
 - **Jammed doors:** a body (or you) in a doorway when the alarm goes holds that door jammed open (the lockdown's rule). It was
   passable but looked stuck, and T or F said nothing useful. Its label now says "Door (jammed open): walk through the gap", and
   F or T there says the same. The jammed leaves' art (a 1 m gap) is left for a Fable pass if it still reads as shut.
+
+### Walk around step 6: colony service doors (8 Dec 2026, Opus; for the user to tune live)
+The user's answers: at a colony you can hit "its storehouse, its power plant, its treasury vault, its ground defences"; who stands
+watch: "Colonists' militia". File `src/js/16…yi_colony.js`, test `tools/tests/colsab.py`. Untuned: `CSAB`.
+- **The door:** every colony you walk as a visitor (not your own, nor your sworn side's) has a service door in its Spaceport
+  district (the spaceport hall, else the market hall or the pad yard). F lists the four targets; Go in starts a stealth run
+  through the colony's back rooms (seeded by the colony). The service door art from stations shows here too.
+- **Militia:** basic guards, more of them than a station's garrison (12 at a Town), slower to make you out (65% of a guard's
+  suspicion rate).
+- **Storehouse** (charges): 35% of every good in the colony's store goes to the Outer drift (troops and colony kits stay).
+- **Power plant** (charges): the works stop for 30 min (`c.sabDark`): no farming, no specialty output, no workshop plate and
+  wire, no tax, no troops raised. People still eat. The colony screen says so.
+- **Treasury vault** (the hacking puzzle): a cut of the owner's treasury (1,200 / 2,000 / 3,200 / 4,500 by stage, at most 6% of
+  it). Only where the owner has a treasury. Caught inside, it goes back.
+- **Ground defences** (a virus): the planet's gate goes dark for 20 min (the planet war's own dark state): no scans, no defence
+  fighters, and a power at war there may land and bombard.
+- **Out:** identified costs heat and standing as at a station. **Caught:** the militia fines you (`BRD.ransom`, to the owner)
+  and walks you back to the spaceport. A colony has no cells (flag).
+- **Flags:** no door way (pass, bribe, disguise) is needed at a colony; co-op pilots don't follow you in there yet; no
+  assignment names a colony yet; the militia wear the garrison's look (a look of their own is Fable's).
+- **Storyline:** Act V, "Hit a colony through its service door". Playtest jumps: cs_door, cs_power, cs_def, cs_run.

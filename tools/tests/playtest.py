@@ -75,6 +75,10 @@ CHECKS=[
  ('acc_mask',"!!(LR&&LR.mis&&LR.mis.stealth&&bdFoot().mask)"),
  ('hs_payday',"!!(LR&&LR.mis&&LR.mis.hs&&LR.mis.hs.what==='vault'&&morPayday(S.stations[LR.mis.hs.sid]))"),
  ('s_drag',"!!(LR&&LR.mis&&LR.mis.stealth&&LR.bd.foes.some(f=>f.ko&&Math.hypot(f.x-LR.x,f.z-LR.z)<MOR.drag.reach))"),
+ ('cs_door',"!!(LR&&LR.site===CW_SITE&&LR.panel==='csab')"),
+ ('cs_power',"!!(LR&&LR.mis&&LR.mis.militia&&LR.mis.sab.what==='cpower')"),
+ ('cs_def',"!!(LR&&LR.mis&&LR.mis.militia&&LR.mis.sab.what==='cdef')"),
+ ('cs_run',"!!(LR&&LR.mis&&LR.mis.militia&&LR.bd&&LR.bd.foes.length>0)"),
  ('loadout',"!!(!LR&&dockTab==='loadout'&&$('dBody').innerHTML.includes('What you own')&&BRD.wpnOrder.every(k=>bdFoot().own.w[k]))"),
 ]
 async def main():

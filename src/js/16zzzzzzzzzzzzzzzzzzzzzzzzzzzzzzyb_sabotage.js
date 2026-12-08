@@ -38,6 +38,8 @@ const SAB={on:true,plant:4,fuse:90,reach:1.8,store:.35,
   order:['reactor','slip','array','store','relay'],
   heat:{ident:25,kill:6,ko:1,caught:20},stand:{ident:8,kill:2,ko:.3,caught:6},
   pay:2200,reach:3};
+// where a run's target stands: the station, or (colony service doors, 8 Dec 2026) the colony
+function sabPlace(M){return M.sab.col!=null?coById(M.sab.col):S.stations[M.sab.sid]}
 function sabFx(H,ev,info){try{if(typeof IW_ART==='object'&&IW_ART&&IW_ART.sabFx)IW_ART.sabFx(H,ev,info)}catch(e){lrErr(e)}}
 // what a place offers to hit
 function sabSlip(R){try{return!!drSlip(R)}catch(e){return false}}
@@ -49,7 +51,7 @@ function sabTier(R){if(R.kind==='core')return bdHomeCore(R)?3:2;if(R.pst)return 
 function sabGar(R){const G=ASB.gar;let v=R.kind==='core'?G.core:R.pst?(G.station[asbStaLvl(R)-1]||G.depot):G.depot;return v*(.4+clamp((R.hull||0)/Math.max(1,R.hMax||1),0,1))}
 // ---- the service door, placed on a wall of the service passage (else the hangar deck), clear of doorways and props
 {const o=DR_SITE.def.plan;DR_SITE.def.plan=function(H){const P=o.apply(this,arguments);try{if(SAB.on&&H.R&&!sabMay(H.R,S.player))sabDoorPlace(P)}catch(e){lrErr(e)}return P}}
-function sabDoorPlace(P){for(const id of['spine','hangar','conc']){const R=P.rooms[id];if(!R)continue;const y=R.y||0;
+function sabDoorPlace(P,ids){for(const id of ids||['spine','hangar','conc']){const R=P.rooms[id];if(!R)continue;const y=R.y||0;
     for(let u=2;u<60;u+=1.3)for(const[wx,wz,ix,iz,yaw]of[[R.x0+.3,R.z0+u,1,0,Math.PI/2],[R.x1-.3,R.z0+u,-1,0,-Math.PI/2],[R.x0+u,R.z0+.3,0,1,0],[R.x0+u,R.z1-.3,0,-1,Math.PI]]){
       if(wx<R.x0||wx>R.x1||wz<R.z0||wz>R.z1)continue;const sx=wx+ix*1.3,sz=wz+iz*1.3;if(!lrFloorAt(P,sx,sz,y))continue;if((P.doors||[]).some(D=>Math.hypot(D.x-wx,D.z-wz)<3))continue;
       if(P.sol.some(q=>Math.abs((q[4]||0)-y)<1.2&&(Math.abs(q[0]-sx)<q[2]+.5&&Math.abs(q[1]-sz)<q[3]+.5||Math.abs(q[0]-wx)<q[2]+.6&&Math.abs(q[1]-wz)<q[3]+.6)))continue;
@@ -80,12 +82,12 @@ function sabEnter(R,what){const P=S.player,why=sabMay(R,P);if(why)return why;if(
     X.plant={t0:W.t,x:s.x,z:s.z};bdSnd('door',.4);bdSay(B,`Planting the charges: stay at the ${T.name.toLowerCase()} (${SAB.plant} s)`);return true}return o.apply(this,arguments)}}
 {const o=bdGateOpen;bdGateOpen=function(H,id,why){if(id==='sab'&&H&&H.mis&&H.mis.sab){sabVirus(H);return}return o.apply(this,arguments)}}
 {const o=bdHackHtml;bdHackHtml=function(H){const h=o.apply(this,arguments);return H&&H.hack&&H.hack.what==='sab'?h.replace('Door lock',esc(SAB.t[H.mis.sab.what].name)+': the virus'):h}}
-function sabVirus(H){const B=H.bd,X=B.sab=B.sab||{},M=H.mis;X.done=1;B.stl.obj=1;sabApply(M.sab.what,S.stations[M.sab.sid],S.player);bdSnd('hackOk');bdSay(B,`${SAB.t[M.sab.what].name}: the virus is in. Now get out unseen`);sabFx(H,'virus',{what:M.sab.what})}
+function sabVirus(H){const B=H.bd,X=B.sab=B.sab||{},M=H.mis;X.done=1;B.stl.obj=1;sabApply(M.sab.what,sabPlace(M),S.player);bdSnd('hackOk');bdSay(B,`${SAB.t[M.sab.what].name}: the virus is in. Now get out unseen`);sabFx(H,'virus',{what:M.sab.what})}
 function sabTick(H,dt){const B=H.bd,X=B.sab,t=W.t,M=H.mis;if(!X)return;
   if(X.plant){const p=X.plant;if(B.down||Math.hypot(H.x-p.x,H.z-p.z)>SAB.reach){X.plant=null;bdSay(B,'Planting interrupted');}
     else if(t-p.t0>=SAB.plant){X.plant=null;X.set={t:t+SAB.fuse};B.stl.obj=1;bdSnd('nade');bdSay(B,`Charges set: they blow in ${SAB.fuse} s, or when you are out. Get out`);sabFx(H,'set',{what:M.sab.what,x:p.x,z:p.z})}
     else if(t>(p.s||0)){p.s=t+.7;try{stlHear(H,H.x,H.z,3,false)}catch(e){}}}
-  if(X.set&&!X.blown&&t>=X.set.t){X.blown=1;const O=H.Pl.obj||{};bdSnd('frag',bdVol(O.x||H.x,O.z||H.z));B.shoveT=t;B.shoveK=1;B.shoveDir=0;sabApply(M.sab.what,S.stations[M.sab.sid],S.player);sabFx(H,'blow',{what:M.sab.what});if(!B.alarm)bdAlarm(H);bdSay(B,'The charges blow: the alarm is up. Get out')}}
+  if(X.set&&!X.blown&&t>=X.set.t){X.blown=1;const O=H.Pl.obj||{};bdSnd('frag',bdVol(O.x||H.x,O.z||H.z));B.shoveT=t;B.shoveK=1;B.shoveDir=0;sabApply(M.sab.what,sabPlace(M),S.player);sabFx(H,'blow',{what:M.sab.what});if(!B.alarm)bdAlarm(H);bdSay(B,'The charges blow: the alarm is up. Get out')}}
 {const d=BD_SHIP.def,o=d.bdTick;d.bdTick=function(H,dt){const r=o.apply(this,arguments);try{if(H.mis&&H.mis.sab&&!H.mirror)sabTick(H,dt)}catch(e){lrErr(e)}return r}}
 {const d=BD_SHIP.def,o=d.bdHud;d.bdHud=function(H,c,SF){const r=o.apply(this,arguments);try{const X=H.bd&&H.bd.sab;if(X&&!H.mirror){c.textAlign='center';
   if(X.plant){const k=clamp((W.t-X.plant.t0)/SAB.plant,0,1),w=220;c.fillStyle='rgba(8,10,16,.7)';c.fillRect(VW/2-w/2-2,VH/2+38,w+4,14);c.fillStyle='#ffb07a';c.fillRect(VW/2-w/2,VH/2+40,w*k,10);c.font=`600 11px ${SF}`;c.fillStyle='#ece4cf';c.fillText('PLANTING CHARGES',VW/2,VH/2+34)}
