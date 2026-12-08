@@ -415,7 +415,7 @@ function bdTick(H){const B=H.bd;if(!B)return;const t=W.t,dt=clamp(t-B.t,0,.1);B.
   {const le=B.lean*B.lean*(3-2*Math.abs(B.lean))*Math.sign(B.lean);let lx=le*BRD.leanX;const rx=-Math.cos(H.yaw),rz=Math.sin(H.yaw);
     // don't lean the eye through a wall
     {const ey=1.6+B.crouch*BRD.crouchEye;for(let i=0;i<6&&lx!==0&&(bdBlockedW(H,H.x+rx*lx*1.3,ey,H.z+rz*lx*1.3)||bdBlockedW(H,H.x+rx*lx*.65,ey,H.z+rz*lx*.65));i++)lx*=.7;if(Math.abs(lx)<.04)lx=0}
-    H.ex=rx*lx;H.ez=rz*lx;H.ey=B.crouch*BRD.crouchEye-(B.down?clamp((t-B.downT)/.6,0,1)*1.2:0);H.roll=-le*BRD.leanRoll;H.spd=B.down?0:(1-(1-BRD.crouchSpd)*B.crouch)*(1-(1-BRD.leanSpd)*Math.abs(B.lean))}
+    H.ex=rx*lx;H.ez=rz*lx;H.ey=B.crouch*BRD.crouchEye-(B.down?clamp((t-B.downT)/.6,0,1)*1.2:0);H.roll=-le*BRD.leanRoll;H.spd=B.down?0:(1-(1-BRD.crouchSpd)*B.crouch)*(1-(1-BRD.leanSpd)*Math.abs(B.lean))*(B.dragK||1)}
   // holstered (Y): the carbine goes down and away over a third of a second; no firing; a slightly freer stride
   B.holA+=clamp((B.hol?1:0)-B.holA,-dt*3.2,dt*3.2);H.spd*=(1+BRD.holsterSpd*B.holA)*(B.aspd||1);
   // a blast near you: the view is shoved (a roll and a dip), close in you are thrown back and stumble

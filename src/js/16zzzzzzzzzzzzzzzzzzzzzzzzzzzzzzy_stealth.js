@@ -239,7 +239,7 @@ function stlHud(H,c,SF){const B=H.bd,X=B.stl,t=W.t;if(!X)return;const L=STL_LV[X
   {const x=28;let y=150;c.textAlign='left';c.font=`700 11px ${SF}`;c.fillStyle=B.stun?'#9fd0ff':'rgba(236,228,207,.9)';c.fillText(`WEAPON · ${B.stun?'STUN':'LETHAL'}`,x,y);y+=16;c.font=`500 11px ${SF}`;
     const wit=B.foes.filter(f=>f.wit&&(!f.dead||f.ko)).length,rec=X.wiped?0:X.rec;c.fillStyle=wit||rec?'#ffae5a':'#7fe3a0';c.fillText(wit||rec?`IDENTIFIABLE · ${wit?wit+' witness'+(wit===1?'':'es'):''}${wit&&rec?' · ':''}${rec?'on camera':''}`:'NOT IDENTIFIED',x,y);y+=15;
     c.fillStyle='rgba(236,228,207,.8)';c.fillText(`Knocked out ${X.ko} · killed ${X.kill} · bodies found ${X.bodies}`,x,y);y+=20;c.fillStyle='rgba(207,214,228,.7)';
-    ['C crouch (quiet) · Shift run (loud)','J knock out from behind · X stun / lethal','F at a junction box: loop its camera','The security console loops them all'].forEach(l=>{c.fillText(l,x,y);y+=14})}}
+    ['C crouch (quiet) · Shift run (loud)','J knock out from behind · X stun / lethal','F at a junction box: loop its camera','G drags a body out of sight','The security console loops them all'].forEach(l=>{c.fillText(l,x,y);y+=14})}}
 // ---- the stand-in cameras (Fable's IW_ART.camDraw replaces them): a housing, a lens, a light by its state
 {const d=BD_SHIP.def,o=d.live;d.live=function(H,rel,t){const r=o.apply(this,arguments);try{if(H.cams&&H.cams.length){const cube=htUnit('cube');for(const c of H.cams){c.st=c.off||c.offT>W.t?-1:c.st;
     if(typeof IW_ART==='object'&&IW_ART&&IW_ART.on&&IW_ART.camDraw){try{IW_ART.camDraw(H,rel,c,t)}catch(e){lrErr(e)}continue}

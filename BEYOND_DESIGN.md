@@ -5842,3 +5842,17 @@ UNTUNED `WZ`.
 **Left as they were:** the 2D HUD, the hurt and down washes, the mask's visor edge and the deck map are drawn on the HUD canvas, not in the room, and still lie over the weapon.
 
 **Checked:** before and after screenshots in `/tmp/fable_depth/` (an alarm panel, the blown breach, a strongroom safe and an arms locker: in plain view, behind a wall, and close up with the weapon raised).
+
+### Walk around step 6: heist jobs, payday rumours, dragging bodies (8 Dec 2026, Opus; for the user to tune live)
+File `src/js/16…yh_more.js`, test `tools/tests/heistjobs.py`. Untuned: `MOR`.
+- **Heist jobs:** a maker's fixer offers a Heist for a rival maker's design (a rival running an R&D project, copied at its home
+  lab); a contact from tier 2 offers one for a power's war picture (copied in its archive). Pay: the sale price x1.25 (more by
+  contact tier), from the giver's purse, capped as assignments are. Done when you hold that copy; paid in person, and the copy is
+  handed over then. Sell it elsewhere first and the job reopens.
+- **Payday:** each place's garrison is paid from its vault for one hour in a few (18% of hours, seeded per galaxy and place). On
+  payday a cracked vault gives 2.5x (still the owner's treasury, at most 20% of it). Rumours point at vaults ("the pay chest is in
+  the vault at…"), true or not by the source's reliability; the service door's vault line says "payday" while it is.
+- **Dragging bodies:** on a stealth run G (no companies to order there) picks up the nearest body and drags it behind you at 55%
+  pace; G puts it down; taking a hit, going down or firing lets go. A body out of every guard's and camera's sight isn't found.
+  Host only for now (a guest's G does nothing yet).
+- **Storyline:** Act V, "Pull a heist for someone: a fixer's design or a contact's war picture, delivered".

@@ -73,6 +73,8 @@ CHECKS=[
  ('acc_door',"!!(LR&&LR.panel==='sab'&&/bribe/i.test(document.getElementById('lrMenu').innerText))"),
  ('acc_known',"!!(LR&&LR.R&&S.player.known&&S.player.known[LR.R.owner])"),
  ('acc_mask',"!!(LR&&LR.mis&&LR.mis.stealth&&bdFoot().mask)"),
+ ('hs_payday',"!!(LR&&LR.mis&&LR.mis.hs&&LR.mis.hs.what==='vault'&&morPayday(S.stations[LR.mis.hs.sid]))"),
+ ('s_drag',"!!(LR&&LR.mis&&LR.mis.stealth&&LR.bd.foes.some(f=>f.ko&&Math.hypot(f.x-LR.x,f.z-LR.z)<MOR.drag.reach))"),
  ('loadout',"!!(!LR&&dockTab==='loadout'&&$('dBody').innerHTML.includes('What you own')&&BRD.wpnOrder.every(k=>bdFoot().own.w[k]))"),
 ]
 async def main():
