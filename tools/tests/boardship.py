@@ -5,7 +5,7 @@
 # (the right code opens the lock; running out of tries sets off the alarm and seals the doors); the torch; the key; the
 # security console shutting the robot down; each step taking its share off the garrison; the helm; going down. Ledger exact.
 # (7 Dec 2026) this test starts inside the target as before the breach existed: BRH.skip leaves out the bay, BRD.alarm.on=false the
-# alarm panels, BDX.on=false the extra doors, BLD.on=false the doors the alarm locks (an open doorway is a door); breach.py and alarm.py cover those.
+# alarm panels, BDX.on=false the extra doors, BLD.on=false the doors the alarm locks, BDR.on=false the random layouts (an open doorway is a door); breach.py and alarm.py cover those.
 import asyncio,json,os,sys
 from playwright.async_api import async_playwright
 GAME='file://'+os.path.abspath(os.environ.get('DG_GAME',os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..','index.html')))
@@ -34,7 +34,7 @@ async def main():
         await pg.wait_for_timeout(250)
       return False
     async def start():
-      await ev("(()=>{BRH.skip=true;BRD.alarm.on=false;BDX.on=false;BLD.on=false;if(LR)lrLeave(true);dockTab='home';if($('dock').hidden)openDock('home');renderDock();dockClick('bdex','');return 1})()");await until('!!(LR&&LR.bd)');
+      await ev("(()=>{BRH.skip=true;BRD.alarm.on=false;BDX.on=false;BLD.on=false;BDR.on=false;if(LR)lrLeave(true);dockTab='home';if($('dock').hidden)openDock('home');renderDock();dockClick('bdex','');return 1})()");await until('!!(LR&&LR.bd)');
       # the checks below move the pieces themselves: nobody fires unless a check says so
       await ev("(()=>{if(!window.__see)window.__see=[BRD.g.see,BRD.r.see,BRD.ally.see,BRD.drone.see];BRD.g.see=0;BRD.r.see=0;BRD.ally.see=0;BRD.drone.see=0;return 1})()")
     kill="(room)=>{const H=LR;for(const f of H.bd.foes)if(f.room===room&&f.k!=='robot'&&!f.dead)bdHurtFoe(H,f,999);return 1}"

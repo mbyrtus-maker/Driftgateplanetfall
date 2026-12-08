@@ -29700,7 +29700,7 @@ function bdInDoor(H,x,y,z){for(const D of H.Pl.doors||[]){if(D.gate&&H.gates&&H.
 function bdBlocked(H,x,y,z){const Pl=H.Pl;let open=false;if(Pl.rooms){for(const id in Pl.rooms){const R=Pl.rooms[id];if(x>=R.x0&&x<=R.x1&&z>=R.z0&&z<=R.z1&&y>=R.y-.2&&y<=R.y+R.h){open=true;break}}if(!open)open=bdInDoor(H,x,y,z)}else open=!!lrFloorAt(Pl,x,z,H.y);if(!open)return true;
   for(const c of Pl.cover||[])if(Math.abs(x-c.x)<c.hw&&Math.abs(z-c.z)<c.hd&&y<c.y+c.h&&y>c.y-.1)return true;
   for(const q of Pl.sol)if(q.h&&Math.abs(x-q[0])<q[2]&&Math.abs(z-q[1])<q[3]&&y>=q[4]-.1&&y<q[4]+q.h)return true;return false}
-function bdLOS(H,a,b){{const Wl=H.bd&&H.bd.wall;if(Wl&&W.t<Wl.until){const sa=(a[0]-Wl.x)*Wl.nx+(a[2]-Wl.z)*Wl.nz,sb=(b[0]-Wl.x)*Wl.nx+(b[2]-Wl.z)*Wl.nz;if(sa>0&&sb<0){const u=sa/(sa-sb),px=a[0]+(b[0]-a[0])*u,py=a[1]+(b[1]-a[1])*u,pz=a[2]+(b[2]-a[2])*u;if(Math.abs((px-Wl.x)*-Wl.nz+(pz-Wl.z)*Wl.nx)<Wl.hw&&py>0&&py<Wl.h)return false}}}const dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2],L=Math.hypot(dx,dy,dz),n=Math.max(1,Math.ceil(L/.22));for(let i=1;i<n;i++){const u=i/n;if(bdBlocked(H,a[0]+dx*u,a[1]+dy*u,a[2]+dz*u))return false}return true}
+function bdLOS(H,a,b){{const Wl=H.bd&&H.bd.wall;if(Wl&&W.t<Wl.until){const sa=(a[0]-Wl.x)*Wl.nx+(a[2]-Wl.z)*Wl.nz,sb=(b[0]-Wl.x)*Wl.nx+(b[2]-Wl.z)*Wl.nz;if(sa>0&&sb<0){const u=sa/(sa-sb),px=a[0]+(b[0]-a[0])*u,py=a[1]+(b[1]-a[1])*u,pz=a[2]+(b[2]-a[2])*u;if(Math.abs((px-Wl.x)*-Wl.nz+(pz-Wl.z)*Wl.nx)<Wl.hw&&py>(Wl.y||0)&&py<(Wl.y||0)+Wl.h)return false}}}const dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2],L=Math.hypot(dx,dy,dz),n=Math.max(1,Math.ceil(L/.22));for(let i=1;i<n;i++){const u=i/n;if(bdBlocked(H,a[0]+dx*u,a[1]+dy*u,a[2]+dz*u))return false}return true}
 // the points of a body that a shooter at 'from' can see: [{p:[x,y,z],m,k}], and the share of them (frac)
 function bdBodyPts(H,u,me){let x,z,y0,hh;if(me){const e=bdEye(H);x=H.x;z=H.z;y0=H.y||0;hh=e[1]-y0+.14}else{x=u.x;z=u.z;y0=u.y||0;hh=u.h&&u.k?u.h:(u.crouch?1.1:1.8)}return{x,z,y0,hh}}
 function bdVis(H,from,u,me){const b=bdBodyPts(H,u,me),dx=b.x-from[0],dz=b.z-from[2],L=Math.hypot(dx,dz)||1,px=dz/L,pz=-dx/L,out=[];
@@ -29893,7 +29893,7 @@ function bdDroneKey(H,c){const B=H.bd,D=B.drone;if(!D||B.down)return;if(D.offT){
   if(c==='KeyB'){if(k==='combat'){D.free=!D.free;bdSnd('order');bdSay(B,'Drone: '+(D.free?'weapons free':'marking only, holding fire'))}else if(k==='saboteur')bdLure(H);else bdSay(B,`${K.name} has nothing on B`);return}
   if(k==='shield'){if(B.wall&&t<B.wall.until){B.wall=null;B.wallCd=t+K.cd*.5;bdSnd('droneWhir');bdSay(B,`${K.name}: wall down`);return}if(t<(B.wallCd||0)){bdSay(B,`${K.name}: recharging, ${Math.ceil(B.wallCd-t)} s`);return}
     const p=bdAimPoint(H),dx=p.x-H.x,dz=p.z-H.z,d=Math.hypot(dx,dz);if(d<1.2){bdSay(B,`${K.name}: aim where the wall should stand`);return}const r=Math.min(d,K.reach),x=H.x+dx/d*r,z=H.z+dz/d*r;
-    B.wall={x,z,nx:dx/d,nz:dz/d,hw:K.w/2,h:K.h,until:t+K.wallT};B.wallCd=t+K.wallT+K.cd;bdSnd('door',.4);bdSay(B,`${K.name}: wall up for ${Math.round(K.wallT)} s`);return}
+    B.wall={x,z,y:bdFY(H,x,z,H.y||0),nx:dx/d,nz:dz/d,hw:K.w/2,h:K.h,until:t+K.wallT};B.wallCd=t+K.wallT+K.cd;bdSnd('door',.4);bdSay(B,`${K.name}: wall up for ${Math.round(K.wallT)} s`);return}
   if(k==='hacker'&&H.gates){const rb=B.foes.find(f=>f.k==='robot'&&!f.dead&&!f.off&&!(f.turned>t)&&Math.hypot(f.x-bdAimPoint(H).x,f.z-bdAimPoint(H).z)<3.5&&Math.hypot(f.x-H.x,f.z-H.z)<K.reach);
     if(rb){D.chan={f:rb,until:t+K.chan};bdSnd('hackKey');bdSay(B,`${K.name}: into the robot's head (${K.chan} s)`);return}
     const st=bdAimStation(H,K.reach,s=>s.sec&&!H.secDone||s.gate&&bdGK(H,s.gate)!=='bulk'&&H.gates[s.gate]&&!H.gates[s.gate].open&&(!H.gates[s.gate].sealed||H.gates[s.gate].ld));
@@ -30055,7 +30055,7 @@ function bdView(H,rel,t){const B=H.bd;if(!B)return;const cube=htUnit('cube');
   // beams (light)
   G.enable(G.BLEND);G.blendFunc(G.ONE,G.ONE);G.depthMask(false);
   // the shield drone's wall (a placeholder: a lit pane until it has its own look)
-  if(B.wall&&t<B.wall.until){const Wl=B.wall,k=.35+.1*Math.sin(t*7);qMul(H.q,qAxis(0,1,0,Math.atan2(Wl.nx,Wl.nz),_bgq),_bgq2);rel(Wl.x,Wl.h/2,Wl.z,_bgq2,Wl.hw*2,Wl.h,.05);drawMesh(cube,MM,[.1*k,.35*k,k],[.1*k,.3*k,.9*k])}
+  if(B.wall&&t<B.wall.until){const Wl=B.wall,k=.35+.1*Math.sin(t*7);qMul(H.q,qAxis(0,1,0,Math.atan2(Wl.nx,Wl.nz),_bgq),_bgq2);rel(Wl.x,(Wl.y||0)+Wl.h/2,Wl.z,_bgq2,Wl.hw*2,Wl.h,.05);drawMesh(cube,MM,[.1*k,.35*k,k],[.1*k,.3*k,.9*k])}
   for(const q of B.fx){q.a=bdBeamFrom(H,q);const dx=q.b[0]-q.a[0],dy=q.b[1]-q.a[1],dz=q.b[2]-q.a[2],L=Math.hypot(dx,dy,dz)||1,k=1-(t-q.t)/BRD.beamT;qMul(H.q,qLook(dx,dy,dz,0,1,0,_bgq),_bgq2);_bgc[0]=q.c[0];_bgc[1]=q.c[1];_bgc[2]=q.c[2];
     {const w=q.w||.035;rel((q.a[0]+q.b[0])/2,(q.a[1]+q.b[1])/2,(q.a[2]+q.b[2])/2,_bgq2,w,w,L)}drawMesh(cube,MM,_bgc,ZERO3,.9*k);rel(q.b[0],q.b[1],q.b[2],_bgq2,.16*k);drawMesh(cube,MM,_bgc,ZERO3,.8*k)}
   for(const N of B.nades){if(!N.done)continue;const k=clamp((t-N.bt)/.5,0,1);rel(N.x,N.y===undefined?1:Math.max(.6,N.y),N.z,H.q,(N.k==='flash'?1.2:N.k==='emp'?3:2.6)*(.3+k));_bgc[0]=N.k==='emp'?.3:1;_bgc[1]=N.k==='flash'?1:.6;_bgc[2]=N.k==='flash'||N.k==='emp'?1:.2;drawMesh(cube,MM,_bgc,ZERO3,.8*(1-k))}
@@ -30177,7 +30177,7 @@ function bdDrill(){const P=S.player;if(LR||HT)return'';if(!P||P.docked!=='statio
 // action takes a set share off B.G (BRD.shift). Take the bridge yourself and the ship is yours.
 function bdHurtAlly(H,a,dmg){if(a.dead)return;if(a.n&&a.n.fig)a.n.fig.flinch=W.t;a.hp-=dmg;if(a.hp<=0){a.dead=true;a.deadT=W.t;a.cv=null;a.crouch=0;bdSnd('fall',bdVol(a.x,a.z));{const o=BD_HIT;if(!o){let b=null,bd=1e9;for(const f of H.bd.foes){if(f.dead)continue;const d=Math.hypot(f.x-a.x,f.z-a.z);if(d<bd){bd=d;b=f}}BD_HIT=b?{cause:'shot',x:b.x,z:b.z}:null}bdDie(a,H);BD_HIT=o}const B=H.bd;B.A=Math.max(0,B.A-1/BRD.co.size);bdSay(B,'A soldier is down')}}
 // ---- orders (keys 1 to 5): follow me · hold here · move to where you aim · clear the room you aim into · take cover
-function bdAimPoint(H){const e=bdEye(H),d=bdAim(H);let px=H.x,pz=H.z;for(let u=.5;u<BRD.ord.reach;u+=.25){const x=e[0]+d[0]*u,y=e[1]+d[1]*u,z=e[2]+d[2]*u;if(y<.05||bdBlocked(H,x,Math.max(.3,y),z))break;if(lrFloorAt(H.Pl,x,z,H.y)&&!bdBlocked(H,x,bdFY0(H,x,z)+.5,z)){px=x;pz=z}}return{x:px,z:pz}}
+function bdAimPoint(H){const e=bdEye(H),d=bdAim(H);let px=H.x,pz=H.z;for(let u=.5;u<BRD.ord.reach;u+=.25){const x=e[0]+d[0]*u,y=e[1]+d[1]*u,z=e[2]+d[2]*u;{const fy=bdFY(H,x,z,H.y||0);if(y<fy+.05||bdBlocked(H,x,Math.max(fy+.3,y),z))break};if(lrFloorAt(H.Pl,x,z,H.y)&&!bdBlocked(H,x,bdFY0(H,x,z)+.5,z)){px=x;pz=z}}return{x:px,z:pz}}
 // the doorway nearest where you aim (an open one: a locked door wants its key, a hack or the torch first)
 function bdAimDoor(H){const e=bdEye(H),d=bdAim(H),L=Math.hypot(d[0],d[2])||1;for(let u=.5;u<BRD.ord.reach;u+=.4){const x=e[0]+d[0]/L*u,z=e[2]+d[2]/L*u;for(const D of H.Pl.doors)if(Math.hypot(D.x-x,D.z-z)<1.5)return D;if(!lrFloorAt(H.Pl,x,z,H.y))break}
   let b=null,bd=6;for(const D of H.Pl.doors){const dd=Math.hypot(D.x-H.x,D.z-H.z);if(dd<bd){bd=dd;b=D}}return b}
@@ -30364,6 +30364,9 @@ function bdSquad(H,n,join,team){const B=H.bd;let col=[.6,.7,.8];try{col=hexRGB(c
 // doorway, overwatch at the far end, then the rest of the room; every one faces the way in, ready (crouched behind a low crate)
 function bdGarrison(H,G){const K=BRD.gar,Pl=H.Pl,ord=Pl.ord,N=Math.max(1,Math.round(G*BRD.co.size)),Wt=ord.map(r=>Pl.gw&&Pl.gw[r]!=null?Pl.gw[r]:K.w[r]||1),ws=Wt.reduce((a,b)=>a+b,0),raw=Wt.map(w=>N*w/ws),cnt=raw.map(Math.floor);
   raw.map((v,i)=>[v-cnt[i],i]).sort((a,b)=>b[0]-a[0]).slice(0,N-cnt.reduce((a,b)=>a+b,0)).forEach(q=>cnt[q[1]]++);
+  // (random layouts, 7 Dec 2026) every compartment on the route holds someone while there are defenders enough: one from the most
+  // crowded compartment for each empty one (connectors, stairs and lifts excepted; a dead end may stay empty)
+  {const Ls=Pl.lay&&Pl.lay.rooms;if(Ls&&Pl.lay.random){const core=ord.map((r,i)=>{const R=Ls.find(o=>o.id===r);return R&&!R.par&&!R.stair&&!R.lift&&!R.turn&&r!=='bay'?i:-1}).filter(i=>i>=0);if(N>=core.length+2)for(const i of core)if(!cnt[i]){const m=cnt.indexOf(Math.max(...cnt));if(cnt[m]>1){cnt[m]--;cnt[i]++}}}}
   // the officer with the key is always in his compartment (the layout's keyRoom)
   {const ki=ord.indexOf(Pl.keyRoom);if(ki>=0&&!cnt[ki]){const m=cnt.indexOf(Math.max(...cnt));cnt[m]--;cnt[ki]++}}
   const free=(x,z,R,got)=>x>R.x0+.8&&x<R.x1-.8&&z>R.z0+.8&&z<R.z1-.8&&!!lrFloorAt(Pl,x,z,bdFY0(H,x,z))&&!bdBlocked(H,x,bdFY0(H,x,z)+.5,z)&&!bdBlocked(H,x,bdFY0(H,x,z)+1.3,z)&&got.every(q=>Math.hypot(q.x-x,q.z-z)>=K.space);
@@ -30521,7 +30524,7 @@ addEventListener('keydown',e=>{try{if(!S||!W||!W.player||LR)return;const t=e.tar
 function bdBoardGo(t){const P=S.player,e=t.e,n0=P.troops;if(!(n0>0)||!e)return false;let st;
   if(t.k==='frigate'){if(!e.alive||!e.tok)return false;st={tok:e.tok.id,n:n0,A:n0,G:asbGarOf(t)*(.4+e.hull/e.st.hull),kind:asbCapKind(e.tok)}}
   else{const R=e.rec;if(!R)return false;const core=t.k==='core';st={sid:R.sid,tk:t.k,n:n0,A:n0,G:asbGarOf(t)*(.4+R.hull/R.hMax),kind:core||R.pst?'station':'depot',lvl:core?5:asbStaLvl(R)}}P.troops=0;if(bdBoardEnter(st,null))return true;P.troops=n0;return false}
-function bdBoardEnter(st,snap){const e=bdTgtEnt(st),p=W.player;if(!e||!p||LR)return false;const nm=bdTgtName(e),base=!!st.sid;
+function bdBoardEnter(st,snap){const e=bdTgtEnt(st),p=W.player;if(!e||!p||LR)return false;if(st.seed==null)st.seed=1+Math.floor(Math.random()*2e9);const nm=bdTgtName(e),base=!!st.sid;
   W.bdOn={e,st,off:{x:p.x-e.x,y:p.y-e.y,z:p.z-e.z}};W.tgt=null;
   const mis={real:1,st,snap,kind:st.kind||'escort',lvl:st.lvl||0,owner:bdTgtSide(e),name:nm,tier:0,A:st.A,G:st.G,alive:()=>!!(W&&W.bdOn&&(base?bdTgtEnt(st)===W.bdOn.e:W.bdOn.e.alive)&&!S.player.docked),done:o=>bdBoardDone(o)};let m='x';
   try{m=iwEnter(BD_SHIP,{dk:'board',O:{x:e.x,y:e.y+BD_UP,z:e.z},q:{x:e.q.x,y:e.q.y,z:e.q.z,w:e.q.w},sid:W.sid,x:{mis},hello:`Aboard ${nm} with ${st.n} compan${st.n===1?'y':'ies'}, four soldiers to a company: one squad goes in with you, the next follows when it falls. ${base?'Clear the hangar, get through the doors, take the command console.':'Clear the breach, get through the doors, take the helm.'}`})}catch(err){lrErr(err);LR=null}
@@ -30718,7 +30721,7 @@ const BDL={
     {id:'cic',name:'Combat information centre',use:'office',hw:7,len:14,h:3.8,gw:1.1,door:'lock',wall:['servers','console']},
     {id:'bridge',name:'Bridge',use:'cc',hw:7,len:14,h:4,gw:1.4,door:'key',obj:1}]})};
 // the layout for a boarding: M.kind ('escort', 'destroyer', 'carrier'; 'depot' or 'station' with M.lvl), M.name seeds the details
-function bdLayout(M){const k=M&&M.kind||'escort';if(k==='depot'||k==='station')return bdLayBase(M);const f=BDL[k]||BDL.escort,L=f();return L.seq?bdLayStrip(L,prHash('bdl'+(M&&M.name||k))):L}
+function bdLayout(M){const k=M&&M.kind||'escort';if(BDR.on&&!(M&&M.wreck)&&BDR.N[bdLayNk(M)]!=null)return bdLayRandom(M);if(k==='depot'||k==='station')return bdLayBase(M);const f=BDL[k]||BDL.escort,L=f();return L.seq?bdLayStrip(L,prHash('bdl'+(M&&M.name||k))):L}
 // ---- a ship's compartments end to end along -z, each door offset to one side or the other (so a room is crossed, not run down
 // its middle); cover in rows across each compartment with a lane down the middle; wall dressing between the rows
 function bdLayStrip(L,seed){const rn=cvBrRng(seed||1),R=[],D=[],C=[],props=[],craft=[],robots=[],by={},lifts=[],deads=[];let z1=0,gi=0,prev=null,side=1,sec=null,obj=null;
@@ -30804,6 +30807,109 @@ function bdLayBase(M){const L=clamp((M&&M.lvl)|0,0,5),st=L>0,seq=[];
   const out=bdLayStrip({kind:st?'station':'depot',keyRoom:st?'conc':'craft',tube:'Docking collar',seq},prHash('bdb'+((M&&M.name)||'')));
   // the private door's officer is the station's: his key also opens the command centre's door on the higher levels
   return out}
+
+// ============================================================ random layouts, the objective a fixed number of rooms away (the user, 7 Dec 2026)
+// "Randomize layouts of assaults but make sure the bridge is x rooms away from the entry point always (based on size)."
+// Every boarding's layout is drawn afresh: which compartments, their order, the side branches and dead ends, where the stairwells
+// and the cross passage fall, which way the decks go, the doors' kinds (and the extra doorways). It is seeded per boarding (M.seed:
+// a real boarding's target record carries it, so a reload and every co-op pilot get the same ship; an exercise draws a new one each
+// time) or, with no seed, by the target's name. The route is always exactly BDR.N rooms from the entry compartment to the objective
+// (the objective counted, the entry not; stairwells, lifts and cross passages are connectors and do not count). Branches and dead
+// ends hang off the route and lead nowhere, and extra doorways only join neighbours on it, so nothing shortens it.
+// Kept on every draw (the art, the playtest jumps and the tests look for them): an escort's crew mess and engineering (either
+// order); a destroyer's gun deck; a carrier's hangar deck with flight control after it
+// (the window) and a stairwell with a lift before the hangar; a Station's stairwell and lift up or down to a lift lobby (its
+// security office and armoury off it) and its private core at the end (private passage, office, command passage on level 3 and up,
+// command centre; a strongroom off the office); a Depot's private core the same, smaller. UNTUNED: BDR.
+// on: false keeps the fixed layouts (the older tests that walk them by name)
+const BDR={on:true,N:{escort:3,corvette:3,destroyer:5,carrier:7,depot:6,station1:6,station2:7,station3:8,station4:9,station5:10},doorLock:.45,doorBulk:.12};
+function bdLayNk(M){const k=M&&M.kind||'escort';return k==='station'?'station'+clamp((M.lvl)|0,1,5):k==='depot'||(k==='station'&&!(M.lvl|0))?'depot':k}
+function bdLaySeed(M){if(M&&M.seed==null&&M.st&&M.st.seed!=null)M.seed=M.st.seed;if(M&&M.seed==null&&M.ex)M.seed=1+Math.floor(Math.random()*2e9);return M&&M.seed!=null?(M.seed>>>0)||1:prHash('bdr|'+bdLayNk(M)+'|'+((M&&M.name)||''))}
+// the compartments a draw is made from
+const BDR_SHIP={mess:{name:'Crew mess',use:'tavern',hw:7,len:15,h:3.6,gw:.9,wall:['vend','cabinet']},quarters:{name:'Crew quarters',use:'bed',hw:7,len:16,h:3.4,gw:1,wall:['bunk','locker']},
+  armoury:{name:'Armoury',use:'store',hw:6,len:13,h:3.6,gw:.9,wall:['lockers','cabinet']},eng:{name:'Engineering',use:'shop',hw:8,len:19,h:4.2,gw:1.15,wall:['machine','toolrack','genset']},
+  guns:{name:'Gun deck',use:'defence',hw:7,len:16,h:4,gw:1.3,wall:['gunseat','cyls'],emp:1},magazine:{name:'Magazine',use:'store',hw:6,len:13,h:3.6,gw:.8,wall:['lockers','cyls']},
+  cic:{name:'Combat information centre',use:'office',hw:7,len:14,h:3.8,gw:1.1,wall:['servers','console']},medbay:{name:'Medical bay',use:'office',hw:6,len:12,h:3.6,gw:.8,wall:['bed','cabinet']},
+  hangar:{name:'Hangar deck',use:'hangar',hw:15,len:38,h:8,gw:1.5,dw:3.2,craft:1},flight:{name:'Flight control',use:'office',hw:6,len:12,h:3.6,gw:.8,wall:['servers','cabinet']}};
+const BDR_BASE={spine:{name:'Service passage',use:'store',hw:5,len:14,h:3.4,gw:.6},craft:{name:'Workshop',use:'shop',hw:8,len:14,h:4.4,gw:1,wall:['machine','toolrack','genset']},
+  warehouse:{name:'Warehouse',use:'store',hw:10,len:18,h:6,gw:1,wall:['shelf','lockers']},crewdeck:{name:'Crew deck',use:'bed',hw:8,len:14,h:4,gw:.8,wall:['bunk','locker']},
+  hall:{name:'Market hall',use:'market',hw:10,len:20,h:5,gw:1,wall:['stall']},arcade:{name:'Arcade',use:'conc',hw:8,len:18,h:5,gw:.9,wall:['bench','vend']}};
+const BDR_WING=[['market','Market wing','market',['stall']],['store','External storage','store',['shelf','lockers']],['defence','Defence platform','defence',['gunseat','console']],['crew','Hangar wing','crew',['bunk','locker']],['yard','Shipyard overlook','yard',['console','servers']]];
+const BDR_SIDE={stores:{name:'Stores',use:'store',wall:['shelf']},brig:{name:'Brig',use:'store',wall:['locker']},galley:{name:'Galley',use:'tavern',wall:['cabinet']}};
+function bdLayRandom(M){const nk=bdLayNk(M),seed=bdLaySeed(M),rn=cvBrRng(seed),N=BDR.N[nk],k=M&&M.kind||'escort',lv=clamp((M&&M.lvl)|0,0,5),st=k==='station'&&lv>0,base=k==='depot'||k==='station',
+    pick=a=>a.splice(Math.floor(rn()*a.length),1)[0],shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(rn()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a},room=(id,d,o)=>Object.assign({id},d,o||{}),R=BDK_RISE();
+  // ---- the route: the entry, the rooms between, the objective (exactly N after the entry)
+  let main=[],fixedEnd=[];
+  if(!base){main.push(room('breach',{name:'Boarding breach',use:'store',hw:5,len:12,h:3.6,gw:.8}));
+    const pool=Object.keys(BDR_SHIP).filter(i=>i!=='hangar'&&i!=='flight'&&!(k==='escort'&&(i==='guns'||i==='cic'||i==='magazine'))&&!(k==='carrier'&&i==='guns'));shuf(pool);
+    // a destroyer always has her gun deck (its heavy laser emplacement)
+    if(k==='destroyer'){pool.splice(pool.indexOf('guns'),1);pool.push('guns')}
+    // an escort is her crew mess and engineering, in either order (the alarm runners' jumps and tests use them)
+    if(k==='escort'){for(const id of['mess','eng']){pool.splice(pool.indexOf(id),1);pool.push(id)}}
+    const mids=[];if(k==='carrier'){const n=N-1-2;for(let i=0;i<n;i++)mids.push(room(pool.pop(),BDR_SHIP[pool[pool.length]]||{}))}else for(let i=0;i<N-1;i++)mids.push(room(pool[pool.length-1],{}))&&pool.pop();
+    for(const q of mids)Object.assign(q,BDR_SHIP[q.id],{id:q.id});
+    if(k==='carrier'){// the hangar and flight control (the window onto it) somewhere after the first room
+      const at=1+Math.floor(rn()*(mids.length-1));mids.splice(at,0,room('hangar',BDR_SHIP.hangar,{robot:1}),room('flight',BDR_SHIP.flight,{win:[-4.1,4.1,1.65,2.75]}));const pv=mids[at-1];pv.hw=Math.max(pv.hw,8)}
+    main.push(...mids);main.push(room('bridge',{name:'Bridge',use:'cc',hw:k==='carrier'?7:k==='destroyer'?6.5:6,len:k==='escort'?12:14,h:k==='carrier'?4:3.8,gw:1.4,obj:1}))}
+  else{main.push(room('hangar',{name:st?'Hangar · public berths':'Hangar',use:'hangar',hw:12+lv,len:24+2*lv,h:8,gw:1.2,craft:1+lv,robot:lv>=3?1:0}));
+    const priv=[room('pass',{name:'Private passage',use:'store',hw:4.5,len:8,h:3.4,gw:.6,door:'key'}),room('office',{name:'Office',use:'office',hw:8,len:12,h:4.2,gw:.9,wall:['cabinet','servers'],door:null})];
+    if(lv>=3)priv.push(room('hallu',{name:'Command passage',use:'store',hw:5,len:9,h:3.2,gw:.7,door:'lock'}));
+    priv.push(room('cc',{name:'Command centre',use:'cc',hw:10,len:12,h:4.6,gw:1.6,door:lv>=3?'key':'lock',obj:1,objName:'Command console',objSub:st?'take the station':'take the depot',objUse:'Take the command console'}));
+    const lobby=st?[room('lobby',{name:'Lift lobby',use:'conc',hw:9,len:10,h:4.2,gw:.6,wall:['planter','bench'],door:'lock'})]:[];
+    const nPub=N-priv.length-lobby.length,pool=Object.keys(BDR_BASE);shuf(pool);const pub=[];
+    if(st)pub.push(room('conc',{name:'Concourse',use:'conc',hw:9+lv,len:24+4*lv,h:6+.5*lv,gw:1.3,wall:['planter','bench']}));
+    if(st&&lv>=4&&pub.length<nPub)pub.push(room('prom',{name:'Garden promenade',use:'conc',hw:8+lv,len:22+2*lv,h:6,gw:1.1,wall:['planter','bench']}));
+    while(pub.length<nPub&&pool.length){const id=pool.pop();pub.push(room(id,BDR_BASE[id]))}shuf(pub);
+    // before the lift: a wide compartment (the lift's doors need room either side of the stairwell)
+    if(st){const wi=pub.findIndex(q=>q.hw>=8);if(wi>=0&&wi!==pub.length-1)pub.push(pub.splice(wi,1)[0]);if(pub[pub.length-1].hw<8)pub[pub.length-1].hw=8}
+    main.push(...pub,...lobby,...priv)}
+  // ---- the officer, the robots, the security console, the doors
+  const mids=main.slice(1,-1).filter(q=>!['pass','office','hallu','lobby','flight'].includes(q.id));
+  const keyRoom=(mids[Math.floor(rn()*mids.length)]||main[1]).id;
+  {const rb=mids.filter(q=>!q.robot&&!q.emp);shuf(rb);const nr=k==='carrier'?1:1;for(let i=0;i<nr&&rb.length;i++)rb.pop().robot=1}
+  const secHere=k==='carrier'||st;if(k==='escort')main.find(q=>q.id==='eng').sec=1;else if(!secHere){const sq=mids.filter(q=>!q.craft);(sq[Math.floor(rn()*sq.length)]||main[1]).sec=1}
+  main.forEach((q,i)=>{if(i===0||q.door!==undefined&&base&&['pass','office','hallu','cc','lobby'].includes(q.id))return;if(i===1){q.door='bulk';return}if(q.obj){q.door=k==='depot'?'lock':'key';return}const r=rn();q.door=r<BDR.doorBulk?'bulk':r<BDR.doorBulk+BDR.doorLock?'lock':null});
+  if(k==='carrier'){const f=main.find(q=>q.id==='flight');f.door=null}
+  // ---- the side branches and dead ends: which, and off which compartment (the side a turn allows: below)
+  const sides=[];if(k!=='escort'){
+    if(k==='destroyer'){const c=shuf(['strong','arms','secoff','stores','brig']).slice(0,1+(rn()<.5?1:0));sides.push(...c)}
+    else if(k==='carrier'){sides.push('arms','secoff');if(rn()<.6)sides.push(shuf(['strong','stores','brig','galley'])[0])}
+    else{sides.push('tavern','arms','strong');if(st)sides.push('secoff');for(let i=0;i<Math.min(lv,5);i++)sides.push('wing'+i);if(!st&&rn()<.5)sides.push('stores')}}
+  else if(rn()<.4)sides.push('stores');
+  // ---- the decks: stairwells (taking over the door of the compartment after them) and, on the big ones, a cross passage
+  const R0=R,up=rn()<.5?R0:-R0,second=rn()<.5?up:-up,seq=[];
+  const stair=(id,rise,o)=>Object.assign({id,name:rise>0?'Stairs up':'Stairs down',use:'store',hw:3.2,len:14,h:3.6,gw:.35,stair:rise},o||{});
+  let st1=-1,st2=-1,turn=-1;const n=main.length;
+  if(k==='destroyer')st1=2+Math.floor(rn()*(n-3));
+  else if(k==='carrier'){st1=main.findIndex(q=>q.id==='hangar');const fi=main.findIndex(q=>q.id==='flight');turn=fi+Math.floor(rn()*Math.max(1,n-2-fi));const c2=[];for(let i=turn+2;i<n;i++)c2.push(i);st2=c2.length?c2[Math.floor(rn()*c2.length)]:-1}
+  else if(st){st1=main.findIndex(q=>q.id==='lobby');const pi=main.findIndex(q=>q.id==='pass');turn=pi;const c2=[];for(let i=pi+2;i<n;i++)c2.push(i);st2=c2.length?c2[Math.floor(rn()*c2.length)]:-1}
+  else if(k==='depot'){const pi=main.findIndex(q=>q.id==='pass');st1=2+Math.floor(rn()*(pi-1));turn=pi}
+  // the compartment just before the turn takes no side room on the turn's side; after the turn every side room goes outward (east)
+  const turnSide=1;
+  main.forEach((q,i)=>{if(i===st1||i===st2){const s0=stair(i===st1?'stairs':'stairs2',i===st1?up:second,i===st1&&(k==='carrier'||st)?{lift:{side:1}}:{});s0.door=q.door;if(q.door==='key')s0.sname=s0.name+' · officer\'s door';q.door=null;seq.push(s0)}
+    seq.push(q);if(i===turn)seq.push({id:'xpass',name:'Cross passage',use:'store',turn:turnSide,len:Math.min(10,q.len),h:3.4,gw:.35,door:null})});
+  // where each side room hangs: a compartment of the route with room for it, never the entry, never a stairwell
+  
+  const used={},put=(sid,par,o)=>{const pi=seq.findIndex(q=>q.id===par),tI=seq.findIndex(q=>q.turn),after=tI>=0&&pi>tI;let nx=pi+1;while(nx<seq.length&&seq[nx].par)nx++;const beforeTurn=tI>=0&&nx===tI;let dir=after?1:beforeTurn?-1:(rn()<.5?-1:1);const key=par+dir;if(used[key])dir=after||beforeTurn?null:-dir;if(dir==null||used[par+dir])return false;used[par+dir]=1;
+      const P=seq[pi],len=Math.min(o.len||10,(P.len||12)-2);if(len<6)return false;let j=pi+1;while(j<seq.length&&seq[j].par)j++;seq.splice(j,0,Object.assign({par,dir,at:.5,ww:o.ww||12,len,h:o.h||3.6},o,{id:sid,len}));return true};
+  const cand=()=>shuf(seq.filter((q,i)=>i>0&&!q.par&&!q.stair&&!q.turn).map(q=>q.id).filter(id=>!['pass','hallu','lobby','office'].includes(id)));
+  // the fixed homes first (a Station's security office and armoury off the lift lobby, a strongroom off a base's office)
+  sides.sort((a,b)=>(/^(secoff|arms|strong)$/.test(b)?1:0)-(/^(secoff|arms|strong)$/.test(a)?1:0));
+  for(const sd of sides){let o;
+    if(sd==='arms')o={name:'Armoury',use:'store',gw:.5,door:'lock',dead:'armoury',wall:['lockers','cabinet']};else if(sd==='secoff')o={name:'Security office',use:'office',gw:.5,door:null,dead:'secoff',sec:1,wall:['servers','console']};
+    else if(sd==='strong')o={name:base?'Strongroom':'Captain\'s strongroom',use:'office',gw:.4,door:k==='depot'?'lock':'key',dead:'strong',wall:['cabinet']};else if(sd==='tavern')o={name:st?'Station tavern':'Tavern',use:'tavern',ww:14,len:12,h:4.2,gw:.8,wall:['kegs','booth','vend']};
+    else if(sd.startsWith('wing')){const w=BDR_WING[+sd.slice(4)];o={name:w[1],use:w[2],ww:16,len:12,h:5,gw:.7,wall:w[3]}}else o=Object.assign({gw:.3,door:rn()<.5?'lock':null},BDR_SIDE[sd]);
+    const sid=sd.startsWith('wing')?BDR_WING[+sd.slice(4)][0]:sd==='arms'?'arms':sd;
+    // the fixed homes: a Station's security office and armoury off the lift lobby, a strongroom off the office
+    const home=st&&(sd==='secoff'||sd==='arms')?['lobby']:base&&sd==='strong'?['office']:cand();for(const par of home)if(put(sid,par,o))break}
+  const L={kind:k==='station'&&!lv?'depot':k,keyRoom,tube:base?'Docking collar':undefined,seq,decked:1,random:1};
+  const out=bdLayStrip(L,seed);out.N=N;out.seed=seed;return out}
+function BDK_RISE(){return typeof BDECK!=='undefined'?BDECK.rise:4.5}
+// the rooms on the shortest way from the entry compartment to the objective (stairwells, lifts and cross passages not counted)
+function bdLayRoute(L){const by={},adj={};for(const r of L.rooms){by[r.id]=r;adj[r.id]=[]}for(const d of L.doors){if(!adj[d.a]||!adj[d.b])continue;adj[d.a].push(d.b);adj[d.b].push(d.a)}
+  const start=L.rooms.find(r=>r.id!=='bay').id,goal=L.obj.room,cost=id=>{const r=by[id];return r.stair||r.lift||r.turn?0:1},D={[start]:0},Q=[start];
+  // 0-1 breadth first: a connector costs nothing
+  while(Q.length){const u=Q.shift();for(const v of adj[u]){const c=D[u]+cost(v);if(D[v]==null||c<D[v]){D[v]=c;if(cost(v))Q.push(v);else Q.unshift(v)}}}return D[goal]}
 
 //@src 16zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzdc_bdcorv.js
 // ============================================================ STEP 4 STAGE 4: boarding from a corvette's troop bay (6 Dec 2026)
@@ -30892,7 +30998,7 @@ function bdcJoin(c,m){const H=LR,pid=c.pid,P=bdcFrom(c),no=s=>send(c.L,{t:'bdno'
   const M={pid,mate:1,name:nn.name,x,z,y:0,yaw:Math.PI,pitch:0,crouch:0,ex:0,ez:0,ey:0,B:B2,A:n,n0:n,dead:false,down:false,nn,n:nn,lastU:W.t,lastShot:-9,fxq:[],evq:[],seen:{},coT:0,c};
   H.bd.mates[pid]=M;H.guests=(H.guests||[]).concat([nn]);
   if(n>0)bdcSquad(H,M,Math.min(BRD.co.size,Math.round(n*BRD.co.size+1e-6)));
-  const Mi=H.mis;send(c.L,{t:'bdin',M:{kind:Mi.kind,lvl:Mi.lvl||0,name:Mi.name,owner:Mi.owner,tier:Mi.tier||0},tgt:{tok:X.st.tok,sid:X.st.sid},n,x,z,host:S.player.name||MP.name});
+  const Mi=H.mis;send(c.L,{t:'bdin',M:{kind:Mi.kind,lvl:Mi.lvl||0,name:Mi.name,owner:Mi.owner,tier:Mi.tier||0,seed:Mi.seed!=null?Mi.seed:(Mi.st&&Mi.st.seed)},tgt:{tok:X.st.tok,sid:X.st.sid},n,x,z,host:S.player.name||MP.name});
   bdSay(H.bd,`${nn.name} is aboard with you${n?` with ${n} compan${n===1?'y':'ies'}`:''}`);bdSnd('order')}
 // a guest's soldiers: the host's squad code, marked as theirs
 function bdcSquad(H,M,n){const B=H.bd,i0=B.allies.length;bdSquad(H,n,true);for(let i=i0;i<B.allies.length;i++){const a=B.allies[i];a.pid=M.pid;a.sq=-1;try{const col=hexRGB(coCol(M.pid));a.n.fig.L=iwLivery('ally','pilot',i%2?2:0,col)}catch(e){}}}
@@ -30984,7 +31090,7 @@ addEventListener('keydown',e=>{try{if(e.repeat||!NET.cl||!S||!W||!W.player||LR)r
       if(m.t==='bdend'){bdcEnd(m);return}}}catch(e){lrErr(e)}return o.apply(this,arguments)}}
 function bdcEnter(m){const e=bdcTgtLocal({tok:m.tgt.tok,sid:m.tgt.sid}),p=W&&W.player;if(!e||!p||LR){netSend({t:'bdleave'});return}
   const P=S.player;W.bdAsk=null;W.bdOn={e,st:{tok:m.tgt.tok,sid:m.tgt.sid,n:m.n,A:m.n,G:0},off:{x:p.x-e.x,y:p.y-e.y,z:p.z-e.z},coop:1};W.tgt=null;
-  const mis={coop:1,kind:m.M.kind,lvl:m.M.lvl,owner:m.M.owner,name:m.M.name,tier:m.M.tier,A:m.n,G:0,host:m.host,alive:()=>!!(W&&W.bdOn&&W.bdOn.coop&&NET.cl&&MP.host),done:()=>{}};
+  const mis={coop:1,kind:m.M.kind,lvl:m.M.lvl,owner:m.M.owner,name:m.M.name,tier:m.M.tier,seed:m.M.seed,A:m.n,G:0,host:m.host,alive:()=>!!(W&&W.bdOn&&W.bdOn.coop&&NET.cl&&MP.host),done:()=>{}};
   const q=e.q||{x:0,y:0,z:0,w:1};let r='x';try{r=iwEnter(BD_SHIP,{dk:'board',O:{x:e.x,y:e.y+BD_UP,z:e.z},q:{x:q.x,y:q.y,z:q.z,w:q.w},sid:W.sid,x:{mis,mirror:true,cg:{t:0,shots:[],fig:{},pl:{},start:[m.x,m.z]}},hello:`Aboard ${m.M.name} with ${m.host}${m.n?` and your ${m.n} compan${m.n===1?'y':'ies'}`:''}. ${m.host} leads: the doors, the hacks and the squad orders are theirs; you fight.`})}catch(err){lrErr(err);LR=null}
   if(r!==''||!LR){W.bdOn=null;netSend({t:'bdleave'});return}LR.x=m.x;LR.z=m.z}
 function bdcEnd(m){const X=W&&W.bdOn;if(LR&&LR.mirror){try{lrLeave(true)}catch(e){lrErr(e)}}if(X&&X.coop){W.bdOn=null;try{bdPush(X.e)}catch(e){}}feed(m.msg||'The boarding is over.',m.res==='win'?'good':'warn')}
@@ -31408,6 +31514,7 @@ IW_ART.shipDress=(P,g,glow,K)=>{const L=P.lay,S0=P.S,MT=S0.metal,DK=S0.dark,lit=
       along(1.9,1.4,(s,wx,z,i)=>{bx(wx+i*.05,y+1.85,z,.06,1.2,1.6,BLK);for(let a=0;a<2;a++)for(let c=0;c<2;c++){const on=((a*2+c+Math.round(z))%5)!==0;bx(wx+i*.09,y+1.57+a*.56,z-.38+c*.76,.02,.48,.68,on?[.05,.13,.16]:[.03,.03,.04],on?.5:0);if(on)bx(wx+i*.105,y+1.45+a*.56,z-.38+c*.76,.01,.03,.4,[.3,.9,.5],.8)}bx(wx+i*.06,y+2.6,z,.05,.05,1.6,[1,.3,.2],.6)});
       bx(cx,y+.012,cz,x1-x0-1.2,.02,.1,[.8,.2,.15],.4);glow.push([cx,y+2,cz,[.4,.8,1],.3,5])}
     else if(id==='strong'){   // the strongroom: bars over the walls, deposit drawers, a hazard square where the safe stands, one hard light
+      glow.push([cx,y+1.4,cz,[1,1,1],-(LT?.62:.4),Math.max(x1-x0,len)/2+2]);
       along(1.1,1,(s,wx,z,i)=>{bx(wx+i*.1,y+h/2,z,.05,h-.3,.05,MT);for(let k=0;k<3;k++)bx(wx+i*.04,y+.7+k*.6,z,.05,.44,.9,v(scaleC(MT,.7)));bx(wx+i*.075,y+1.3,z+.2,.02,.06,.16,[.75,.62,.3])});
       for(const yy of[.5,1.9,h-.3])for(const s of[-1,1])bx(W(s)-s*.1,y+yy,cz,.05,.05,len-.4,MT);const q=(L.deads||[]).find(d=>d.room===r.id);if(q){for(const s of[-1,1]){bx(q.p[0]+s*.9,y+.012,q.p[1],.1,.02,1.9,HZ,.4);bx(q.p[0],y+.012,q.p[1]+s*.9,1.9,.02,.1,HZ,.4)}bx(q.p[0],y+h-.2,q.p[1],.5,.1,.5,DK);bx(q.p[0],y+h-.27,q.p[1],.34,.03,.34,[1,.95,.85],1);gp([q.p[0],y+2,q.p[1],[1,.92,.8],.5,3.4])}}
     else if(id==='bridge'){along(2.6,2,(s,wx,z,i)=>{bx(wx+i*.05,y+1.9,z,.06,.9,1.8,BLK);bx(wx+i*.09,y+1.9,z,.02,.76,1.66,[.05,.12,.2],.5);bx(wx+i*.1,y+1.9,z,.01,.03,1.4,lit,.9)});for(const s of[-1,1])bx(cx+s*(x1-x0)*.3,y+h-.3,cz,.2,.3,len-.8,v(MT));bx(cx,y+.012,zF+sF*2.6,x1-x0-2,.02,.12,lit,.6)}}
@@ -31633,7 +31740,8 @@ IW_ART.vdProps=P=>{if(P._vdX)return;P._vdX=1;const put=(F,k,lx,lz,dy,a)=>{const 
     // (coordinator, 7 Dec 2026) unmarked: no floating name over the dealer (the E prompt stays); and a clear sight of him from the
     // door: the placeholder crates (which spread in front of him) give way to a pile in the back corner and a low table he stands behind
     for(const st of P.st||[])if(st.dlg&&st.vendor){st.nolabel=1;st.ovHide=1}
-    {const R=F.R,cr=P.props.filter(q=>q.k==='crates'&&q.x>R.x0&&q.x<R.x1&&q.z>R.z0&&q.z<R.z1);P.props=P.props.filter(q=>!cr.includes(q));P.sol=P.sol.filter(q=>!cr.some(c=>Math.abs(q[0]-c.x)<.05&&Math.abs(q[1]-c.z)<.05));
+    {const R=F.R,cb=P.props.find(q=>q.k==='cabinet'&&q.x>R.x0&&q.x<R.x1&&q.z>R.z0&&q.z<R.z1);if(cb&&IW_SOL.chartstand){cb.k='chartstand';cb.a={}}   /* (7 Dec 2026) the cartographer is the back-room dealer now: his chart easel stands where the cabinet was (a smaller footprint) */
+      const cr=P.props.filter(q=>q.k==='crates'&&q.x>R.x0&&q.x<R.x1&&q.z>R.z0&&q.z<R.z1);P.props=P.props.filter(q=>!cr.includes(q));P.sol=P.sol.filter(q=>!cr.some(c=>Math.abs(q[0]-c.x)<.05&&Math.abs(q[1]-c.z)<.05));
       put(F,'cratepile',F.hw-.72,-F.hd+.72,0);put(F,'dealtable',0,-F.hd+1.52,0)}put(F,'cot',-(F.hw-.54),F.hd-1.55,HP);put(F,'contra',F.hw-.56,F.hd-1.5,-HP);
     const g=F.W(F.hw-.75,F.hd-.5);P.person({x:g[0],z:g[1],y:F.y,yaw:F.yaw+Math.PI+.5,role:'guard',act:'idle',room:'backroom',scenery:1})}};
 // the fixed dressing (walls, deck, deckhead), built with the room
@@ -31650,9 +31758,11 @@ IW_ART.vdDress=(P,g,glow,K)=>{const S0=P.S,MT=S0.metal,DK=S0.dark,AC=S0.acc,lit=
       for(let k=0;k<7;k++)bx(-.72+k*.24,h-.3-(k%3)*.05,hd-.06,.14,.5+(k%3)*.1,.012,k%2?[.3,.2,.16]:[.36,.24,.18]);bx(-hw+.03,1.1,-.8,.02,.9,.7,scaleC(S0.wall,.75));bx(hw-.03,.6,.2,.02,.5,1.1,scaleC(S0.wall,.78));
       const a=F.W(hw-.56,hd-1.5);P._vdSmoke=[a[0],F.y+.52,a[1]];const q=F.W(hw-.9,hd-1.55);g.set(q[0],F.y+.47,q[1]).cyl(.07,.05,.03,7,D);g.set(q[0]+.02,F.y+.49,q[1]).cyl(.012,.012,.07,5,[1,.5,.2],.9);P._vdSmoke=[q[0],F.y+.52,q[1]];continue}
     // a shop: the window and awning on the concourse side, either side of the door
+    // (7 Dec 2026, user: more detail on the wall-rack weapons) the racks hold the real on-foot weapon models, drawn each frame while you are near (IW_ART.vdPost): no triangles in the room's mesh
+    const rk=(lx,yy,lz,dyaw,kind)=>{const w=F.W(lx,lz);(P._vdRk=P._vdRk||[]).push([w[0],F.y+yy,w[1],F.yaw+dyaw,kind])};
     const zo=hd+.4+.03,pas=!!P.rooms[id+'_c'];for(const s of pas?[]:[-1,1]){const x=s*(hw*.6),wp=F.W(x,zo+.7);if((P.props||[]).some(q=>Math.abs((q.y||0)-F.y)<2&&Math.hypot(q.x-wp[0],q.z-wp[1])<1.7)||(P.st||[]).some(q=>Math.hypot(q.x-wp[0],q.z-wp[1])<1.5))continue;bx(x,1.62,zo,1.9,1.5,.06,DK);bx(x,1.62,zo+.035,1.74,1.34,.012,[.1,.16,.2],.35);bx(x,.84,zo+.05,1.96,.08,.16,MT);
       if(kit){f(x-.45,1.42,zo+.05).sphere(.14,4,7,[.32,.36,.42]);bx(x-.45,1.18,zo+.05,.2,.2,.03,scaleC(MT,.6));bx(x+.2,1.3,zo+.05,.4,.5,.03,[.3,.33,.24]);bx(x+.2,1.6,zo+.05,.3,.1,.03,[.36,.31,.22]);f(x+.62,1.9,zo+.06,cvRy(.5)).cyl(.14,.14,.05,6,[.25,.27,.3]);bx(x+.62,1.9,zo+.09,.06,.06,.012,[.3,.8,1],.9)}
-      else for(let k=0;k<3;k++){const yy=1.2+k*.36,X=(a,b,c)=>f(x+a,b,zo+.05);IW_ART.gunLo(X,(k%2?.12:-.12),yy,0,1.05-.15*k,k%2?scaleC(AC,.7):MT);for(const o of[-.4,.4])bx(x+o,yy-.07,zo+.05,.03,.03,.06,MT)}
+      else for(let k=0;k<3;k++){const yy=1.2+k*.36,X=(a,b,c)=>f(x+a,b,zo+.05);if(IW_ART.rackLo)IW_ART.gunLo(X,(k%2?.12:-.12),yy,0,1.05-.15*k,k%2?scaleC(AC,.7):MT);else rk(x+(k%2?.12:-.12),yy,zo+.09,Math.PI/2,['gun_rifle','gun','gun_shotgun'][k]);for(const o of[-.4,.4])bx(x+o,yy-.07,zo+.05,.03,.03,.06,MT)}
       bx(x,2.34,zo+.01,1.74,.03,.03,lit,.9);glow.push([F.W(x,zo+.6)[0],F.y+1.7,F.W(x,zo+.6)[1],lit,.3*gk,2.6])}
     if(!pas)bx(0,2.62,zo+.22,hw*2-.2,.08,.5,scaleC(AC,.75),0,cvRx(.35));for(let k=0;k<(pas?0:8);k++)bx(-hw+.5+k*(hw*2-1)/7,2.52,zo+.44,.3,.1,.02,k%2?scaleC(AC,.5):[.9,.88,.8],.15,cvRx(.35));
     // inside: track lights, a runner from the door to the counter, the walls' racks or shelves, a board of prices by the door
@@ -31660,7 +31770,7 @@ IW_ART.vdDress=(P,g,glow,K)=>{const S0=P.S,MT=S0.metal,DK=S0.dark,AC=S0.acc,lit=
     bx(0,.012,hd-1.6,1.3,.016,2.6,scaleC(AC,.45));for(const s of[-1,1])bx(s*.6,.014,hd-1.6,.05,.016,2.6,lit,.4);
     for(const s of[-1,1]){const wx=s*(hw-.04),i=-s;
       if(kit){for(let k=0;k<2;k++){const z=-hd+.8+k*1.15;bx(wx,1.9,z,.06,.9,.9,DK);bx(wx+i*.05,1.9,z,.03,.76,.76,[.08,.14,.2],.4);f(wx+i*.08,2.0,z).sphere(.13,4,7,[.32,.36,.42]);bx(wx+i*.08,1.68,z,.03,.2,.4,[.3,.33,.24])}}
-      else for(let k=0;k<2;k++){const z=-hd+.9+k*1.5;bx(wx,1.7,z,.06,1.5,1.3,scaleC(mixC(S0.trim,[.3,.32,.36],.5),.9));for(let j=0;j<3;j++){const yy=1.2+j*.42,X=(a,b,c)=>f(wx+i*.1,b,z+a,cvRy(Math.PI/2));IW_ART.gunLo(X,(j%2?.08:-.08),yy,0,.95-.12*j,(j+k)%2?MT:scaleC(AC,.7));for(const o of[-.36,.36])bx(wx+i*.07,yy-.07,z+o,.08,.03,.03,MT)}bx(wx+i*.05,2.5,z,.03,.04,1.2,lit,.9)}
+      else for(let k=0;k<2;k++){const z=-hd+.9+k*1.5;bx(wx,1.7,z,.06,1.5,1.3,scaleC(mixC(S0.trim,[.3,.32,.36],.5),.9));for(let j=0;j<3;j++){const yy=1.2+j*.42,X=(a,b,c)=>f(wx+i*.1,b,z+a,cvRy(Math.PI/2));if(IW_ART.rackLo)IW_ART.gunLo(X,(j%2?.08:-.08),yy,0,.95-.12*j,(j+k)%2?MT:scaleC(AC,.7));else rk(wx+i*.12,yy,z+(j%2?.08:-.08),i>0?0:Math.PI,k===0&&s>0?'sword':[['gun_rifle','gun','gun_shotgun'],['gun','gun_pistol','gun_rifle']][k][j]);for(const o of[-.36,.36])bx(wx+i*.07,yy-.07,z+o,.08,.03,.03,MT)}bx(wx+i*.05,2.5,z,.03,.04,1.2,lit,.9)}
       // by the door, inside: prices
       bx(s*1.7,1.75,hd-.04,.9,.7,.05,D);bx(s*1.7,1.75,hd-.07,.8,.6,.012,[.06,.12,.16],.4);for(let k=0;k<4;k++)bx(s*1.7-.05+((k*29)%4)*.03,1.95-k*.13,hd-.08,.5+((k*13)%3)*.08,.04,.012,k===0?AC:[.8,.85,.8],.8)}
     glow.push([F.cx,F.y+2.2,F.cz,S0.lightC||[1,.95,.85],.35*gk,5])}
@@ -31685,7 +31795,9 @@ IW_ART.vdDress=(P,g,glow,K)=>{const S0=P.S,MT=S0.metal,DK=S0.dark,AC=S0.acc,lit=
   g.T=null};
 {const o=iwBuild;iwBuild=function(P){try{if(IW_ART.on&&!IW_ART.vdOff&&P.rooms&&(P.rooms.gunshop||P.rooms.kitshop||P.rooms.backroom)&&!P._vdX){IW_ART.vdProps(P);const e0=P.extra;P.extra=function(g,gl,glow,fires,K){if(e0)e0.apply(this,arguments);try{IW_ART.vdDress(P,g,glow,K)}catch(e){lrErr(e)}}}}catch(e){lrErr(e)}return o.apply(this,arguments)}}
 // smoke off the ashtray (drawn with the room's lit pass)
-IW_ART.vdPost=(H,rel,t)=>{const s=H&&H.Pl&&H.Pl._vdSmoke;if(!s||!IW_ART.on)return;const cube=htUnit('cube');for(let j=0;j<9;j++){const u=(t*(.16+j*.017)+j*.31)%1,a=j*2.1+t*.4;rel(s[0]+Math.sin(a)*.16*u+Math.sin(u*5+j)*.06,s[1]+u*1.9,s[2]+Math.cos(a*.8)*.16*u,H.q,.05+u*.22);_emc[0]=.16;_emc[1]=.15;_emc[2]=.14;drawMesh(cube,MM,_emc,ZERO3,(1-u)*Math.min(1,u*6)*.5)}};
+IW_ART.vdRack=(H,rel,t)=>{const L=H.Pl&&H.Pl._vdRk;if(!L||!L.length)return;let any=false;for(const r of L){if(Math.abs(r[1]-H.y-1.5)>3||Math.hypot(r[0]-H.x,r[2]-H.z)>IW_ART.rackFar)continue;if(!any){any=true;G.disable(G.BLEND);G.depthMask(true)}const sw=r[4]==='sword';qAxis(0,1,0,r[3],_emq);if(sw)qMul(_emq,qAxis(1,0,0,-Math.PI/2,_emq3),_emq);   /* point up; the flat of the blade already faces the room */qMul(H.q,_emq,_emq2);rel(r[0],r[1]+(sw?-.3:.03),r[2],_emq2,sw?1.5:1.15);drawMesh(bdGunMesh(r[4]),MM);
+    if(!sw){rel(r[0],r[1]-.1,r[2],H.q,.05,.02,.05);drawMesh(htUnit('cube'),MM,[.3,.8,1],[.3,.8,1])}}};IW_ART.rackFar=16;
+IW_ART.vdPost=(H,rel,t)=>{try{if(IW_ART.on)IW_ART.vdRack(H,rel,t)}catch(e){}const s=H&&H.Pl&&H.Pl._vdSmoke;if(!s||!IW_ART.on)return;G.enable(G.BLEND);G.blendFunc(G.ONE,G.ONE);G.depthMask(false);const cube=htUnit('cube');for(let j=0;j<9;j++){const u=(t*(.16+j*.017)+j*.31)%1,a=j*2.1+t*.4;rel(s[0]+Math.sin(a)*.16*u+Math.sin(u*5+j)*.06,s[1]+u*1.9,s[2]+Math.cos(a*.8)*.16*u,H.q,.05+u*.22);_emc[0]=.16;_emc[1]=.15;_emc[2]=.14;drawMesh(cube,MM,_emc,ZERO3,(1-u)*Math.min(1,u*6)*.5)}};
 for(const ST of[DR_SITE,CW_SITE]){const o=ST.def.post;ST.def.post=function(H,rel,t){if(o)o.apply(this,arguments);try{IW_ART.vdPost(H,rel,t)}catch(e){}}}
 // the triangle budget in the biggest places (a Station with its shops and back room): fewer bevels on thin and on large boxes there
 IW_ART.big={minDim:.3,maxDim:2.2,varkesh:{minDim:.55,maxDim:1.4}};   // Varkesh's is the heaviest set, so it gives up more
@@ -31895,11 +32007,11 @@ function vdShopRoom(P,v,pref){const D=VD_PROP[v.kind],id=v.kind==='arms'?'gunsho
 // talking to him
 {const o=lrUseS;lrUseS=function(s){const H=LR;if(H&&s&&s.dlg){H.vdi=s.vdi;H.vdLine=null;dockErr='';lrPanel('vdtalk');return}return o.apply(this,arguments)}}
 {const o=lrPanelHtml;lrPanelHtml=function(k){if(k==='vdtalk'&&LR)return vdTalkHtml(LR);return o.apply(this,arguments)}}
-{const o=lrPanelAct;lrPanelAct=function(a,arg){const H=LR;if(H&&a==='vdt'){if(arg==='wares'){lrPanel('vendor');return}if(arg==='rumour'){H.vdLine='rumour';lrPanelDraw();return}lrPanel(null);return}return o.apply(this,arguments)}}
+{const o=lrPanelAct;lrPanelAct=function(a,arg){const H=LR;if(H&&a==='vdt'){if(arg==='wares'){lrPanel('vendor');return}if(arg==='rumour'){H.vdLine='rumour';lrPanelDraw();return}if(arg==='charts'){wkChartOpen(H,'backroom');return}lrPanel(null);return}return o.apply(this,arguments)}}
 function vdTalkHtml(H){const pl=vdPlace(H),v=pl&&vdVendors(pl)[H.vdi];if(!v)return'';const G=['Close the door behind you.','You found the back room. Most don\'t.','Keep your voice down.'][prHash(pl.k)%3];
   return`<div class="c-title" style="font-size:19px">${esc(v.name)}</div><div class="c-sub" style="margin:6px 0 12px">"${esc(G)} What do you need?"</div>${H.vdLine==='rumour'?`<div class="note" style="margin:0 0 10px">"Nothing worth your money today. Come back when the lanes are busier."</div>`:''}
-<div class="act" style="justify-content:center;gap:8px;flex-wrap:wrap"><button class="btn pri" type="button" data-lr="vdt" data-arg="wares">"Show me what you've got." <kbd>1</kbd></button><button class="btn" type="button" data-lr="vdt" data-arg="rumour">"Heard anything?" <kbd>2</kbd></button><button class="btn" type="button" data-lr="vdt" data-arg="leave">"Never mind." <kbd>3</kbd></button></div>`}
-{const o=lrPanelKey;if(typeof lrPanelKey==='function')lrPanelKey=function(n){const H=LR;if(H&&H.panel==='vdtalk'){lrPanelAct('vdt',['wares','rumour','leave'][n-1]||'leave');return}return o.apply(this,arguments)}}
+<div class="act" style="justify-content:center;gap:8px;flex-wrap:wrap"><button class="btn pri" type="button" data-lr="vdt" data-arg="wares">"Show me what you've got." <kbd>1</kbd></button><button class="btn" type="button" data-lr="vdt" data-arg="rumour">"Heard anything?" <kbd>2</kbd></button><button class="btn" type="button" data-lr="vdt" data-arg="charts">"Charts? Codes? A quiet way in?" <kbd>3</kbd></button><button class="btn" type="button" data-lr="vdt" data-arg="leave">"Never mind." <kbd>4</kbd></button></div>`}
+{const o=lrPanelKey;if(typeof lrPanelKey==='function')lrPanelKey=function(n){const H=LR;if(H&&H.panel==='vdtalk'){lrPanelAct('vdt',['wares','rumour','charts','leave'][n-1]||'leave');return}return o.apply(this,arguments)}}
 
 // ============================================================ STEP 5: rumours and the journal of leads (Walk around design, 7 Dec 2026)
 // Design (the Walk around doc): "Rumours are overheard at the bar, from a contact in a booth, a note on a board, a data core in a
@@ -31913,7 +32025,7 @@ function vdTalkHtml(H){const pl=vdPlace(H),v=pl&&vdVendors(pl)[H.vdi];if(!v)retu
 // is now: it calls a picked-over ruin or a trap untouched, or names where a dealer or a freighter WAS. So a false lead still ends
 // at a site with loot (the design's "a trap still ends in loot"), and a stale one is simply cold.
 // Sources and how reliable they seem: overheard talk (free: "drunk talk" or "hearsay"), the barkeep (paid, "fair"), the back-room
-// dealer and the roaming black-market dealers ("good"), contacts (stage 2, "good" to "solid"), a cartographer's chart ("solid").
+// dealer and the roaming black-market dealers ("good"), contacts (stage 2, "good" to "solid"), a dealer's chart ("solid").
 // Money: a rumour you pay for goes to whoever runs the place (the station's or colony's owner, or the dealer's patron) through
 // transfer(): the ledger stays exact. Rumours carry no goods. ALL PRICES AND ODDS UNTUNED.
 const WK={
@@ -31975,7 +32087,7 @@ function wkRumour(P,pl,src,relI){const reach=WK.reach[src]||3,per=Math.floor(S.T
 function wkLeadAdd(P,c,src,pl,exact){P.leads=P.leads||[];const L={id:S.nextId++,key:c.key,k:c.k,txt:c.txt,claim:c.claim,sid:c.sid,ref:c.ref,src,rel:c.relI,at:pl.name,atSid:pl.sid,T:S.T,mark:0,tr:c.tru?1:0};
   if(exact&&c.tru&&c.k==='ruin'){const s=ruById(c.ref.ru);if(s&&!s.found[pkeyOf(P)]){s.found[pkeyOf(P)]=1;L.found=1}}
   P.leads.unshift(L);while(P.leads.length>WK.maxLeads){const i=P.leads.map(x=>!!x.mark).lastIndexOf(false);P.leads.splice(i>=0?i:P.leads.length-1,1)}return L}
-const WK_SRC={over:'overheard',bar:'the barkeep',dealer:'a dealer',backroom:'the back-room dealer',contact:'a contact',chart:'a cartographer\'s chart',core:'a data core'};
+const WK_SRC={over:'overheard',bar:'the barkeep',dealer:'a dealer',backroom:'the back-room dealer',contact:'a contact',chart:'a dealer\'s chart',core:'a data core'};
 function wkLeadLine(L,P){const here=P&&P.sector,h=here&&L.sid&&HOP[here]?HOP[here][L.sid]:null,age=Math.max(0,Math.round((S.T-L.T)/60));
   return{where:L.sid?DEF[L.sid].name:'?',jumps:h,src:WK_SRC[L.src]||L.src,rel:WK.rel[L.rel]?WK.rel[L.rel][0]:'?',age:age<1?'just now':age<60?age+' min ago':Math.round(age/60)+' h ago',heard:L.at}}
 // ---- the actions (run on the host for a guest, like any dock action)
@@ -32034,6 +32146,7 @@ function wkDealerTalk(H,d){const pl=wkPlaceH(H);if(!pl)return;const G=wkRng('dg'
   wkTalk(H,{who:d.name,sub:'black-market dealer · moves on every few hours',lines:[`"${G}"`],opts:[
     {t:'"What are you selling?"',fn:H2=>{H2.vdi=3;H2.wkDl=d.id;lrPanel('vendor')}},
     {t:`"What have you heard?" (${fmt(WK.dealerCost)} cr)`,fn:H2=>{dockClick('wkrum',pl.k+'|dealer:'+d.id)}},
+    {t:'"Charts? Codes? A quiet way in?"',fn:H2=>wkChartOpen(H2,'dealer:'+d.id)},
     {t:'"Never mind."',a:'bye'}]})}
 // the back-room dealer's "Heard anything?" now sells a real rumour
 {const o=lrPanelAct;lrPanelAct=function(a,arg){const H=LR;if(H&&a==='vdt'&&arg==='rumour'){const pl=wkPlaceH(H);if(pl){dockErr='';dockClick('wkrum',pl.k+'|backroom');H.vdLine='rumour2';lrPanelDraw();return}}
@@ -32350,29 +32463,31 @@ const BD_WRK=iwSite(Object.assign({},BD_SHIP.def,{plan:wkWreckPlan,title:H=>`${H
   light:(H,fl)=>{G.uniform3f(PM.u.uSun,.06,.06,.07);G.uniform3f(PM.u.uAmb,.2*fl,.21*fl,.25*fl)}}));
 // the boarding's helm objective reads as the last cache here
 {const o=bdObjective;bdObjective=function(H){if(H&&H.mis&&H.mis.wreck){const r=o.apply(this,arguments);return r.replace('Take the helm','Search the last cache')}return o.apply(this,arguments)}}
-// ---- the cartographer: a stall in a colony's market or a freeport's concourse that sells ruin and wreck locations, access codes
-// and maintenance routes (the new rule: which are for sale, and which are fake, comes from the galaxy seed)
-function wkChartPlace(pl){return!!pl&&(pl.k.startsWith('col:')||pl.lawless)}
+// ---- charts: ruin and wreck locations, access codes and safe routes (which are for sale, and which are fake, one in five, comes from
+// the galaxy seed). (the user, 7 Dec 2026: "Cartographer and black market dealer should be merged. Keep the back room aesthetic.")
+// No cartographer any more: the back-room dealer sells them, and so does a roaming black-market dealer, alongside their wares,
+// rumours and stolen blueprints. So charts are sold where there is a back room (a lawless place: a freeport, an Unbound station, a
+// lawless colony) and wherever a roaming dealer is (they keep to lawless places too). A power's colony has no back room (its houses
+// sell only their own gear), so it sells no charts now. Paid to the back room's owner, or to a roaming dealer's patron.
+function wkChartPlace(pl){return!!pl&&!!pl.lawless}
 function wkChartStock(pl){if(!wkChartPlace(pl))return[];const per=Math.floor(S.T/WK.per),r=wkRng('chart|'+pl.k+'|'+per),L=wkSiteReach(pl.sid,5),out=[];const pick=L.filter(()=>r()<.5).slice(0,4);
   for(const s of pick){const k='ru:'+s.id,f=wkRng('fake'+k);out.push({key:'loc|'+s.id,site:k,label:`Location: ${wkSiteName(s)}`,price:WKW.price[s.sz]||WKW.price.L,kind:'loc',ru:s.id});
     if(wkTgtSize({ru:s.id})!=='S'||r()<.5)out.push({key:'code|'+s.id,site:k,label:`Access code: ${wkSiteName(s)}`,price:Math.round(WKW.price.code*(s.sz==='S'?1:1.6)),kind:'code',fake:f()<WKW.fakeP});
     if(wkFate(s)==='trap'||r()<.3)out.push({key:'route|'+s.id,site:k,label:`Safe route: ${wkSiteName(s)}`,price:Math.round(WKW.price.route*(s.sz==='S'?1:1.6)),kind:'route',fake:f()<WKW.fakeP})}return out}
-function wkChartBuy(arg){const[pk,key]=String(arg).split('|~|'),pl=wkPlaceAny(pk),P=S.player;const it=wkChartStock(pl).find(x=>x.key===key);if(!it)return'Not for sale here.';if((P.wkChart||{})[pk+key+Math.floor(S.T/WK.per)])return'You have that already.';if(P.credits<it.price)return`It costs ${fmt(it.price)} cr.`;
-  const to=vdPayee(pl),paid=transfer('player',to,it.price);if(paid!==it.price){if(paid>0)transfer(to,'player',paid);return'The payment did not go through.'}(P.wkChart=P.wkChart||{})[pk+key+Math.floor(S.T/WK.per)]=1;
+function wkChartBuy(arg){const[pk,key,src]=String(arg).split('|~|'),pl=wkPlaceAny(pk),P=S.player;const it=wkChartStock(pl).find(x=>x.key===key);if(!it)return'Not for sale here.';if((P.wkChart||{})[pk+key+Math.floor(S.T/WK.per)])return'You have that already.';if(P.credits<it.price)return`It costs ${fmt(it.price)} cr.`;
+  const to=(src&&src.startsWith('dealer:')&&wkPaySrc(pl,src))||vdPayee(pl),paid=transfer('player',to,it.price);if(paid!==it.price){if(paid>0)transfer(to,'player',paid);return'The payment did not go through.'}(P.wkChart=P.wkChart||{})[pk+key+Math.floor(S.T/WK.per)]=1;
   if(it.kind==='loc'){const s=ruById(it.ru);const c={key:'ru'+s.id,k:'ruin',sid:wkSiteSid(s),ref:{ru:s.id},relI:4,tru:true};c.txt=wkSay(c,true,()=>0);wkLeadAdd(P,c,'chart',pl,true);return`✓ ${it.label}: marked for you and in your journal.`}
   (P.wkKeys=P.wkKeys||[]).push({id:S.nextId++,site:it.site,kind:it.kind,fake:it.fake?1:0,T:S.T,label:it.label});return`✓ ${it.label}: on your key ring until you use it.`}
 {const o=dockAction;dockAction=function(act,arg){if(act==='wkchart'){dockErr=wkChartBuy(arg);return}return o.apply(this,arguments)}}
-function wkChartHtml(H){const pl=wkPlaceH(H),P=S.player,L=wkChartStock(pl);let h=`<div class="c-title" style="font-size:19px">Cartographer</div><div class="c-sub" style="margin:4px 0 10px">"Charts, codes and the quiet ways in. Every site I sell is real; I don't promise what's left in it." · you have ${fmt(P.credits)} cr</div><div style="text-align:left;max-height:48vh;overflow:auto">`;
+function wkChartHtml(H){const pl=wkPlaceH(H),P=S.player,L=wkChartStock(pl);const dl=String(H.wkChSrc||'').startsWith('dealer:')?wkDealers().find(x=>x.id===H.wkChSrc.slice(7)):null;let h=`<div class="c-title" style="font-size:19px">${esc(dl?dl.name:'Back-room dealer')} · charts and codes</div><div class="c-sub" style="margin:4px 0 10px">"Locations, codes, the quiet ways in. Every site I sell is real; I don't promise what's left in it. Or that every code works." · you have ${fmt(P.credits)} cr</div><div style="text-align:left;max-height:48vh;overflow:auto">`;
   if(!L.length)h+='<div class="note">"Nothing near enough to sell you. Try again after the next survey comes in."</div>';
   for(const it of L){const own=!!(P.wkChart||{})[pl.k+it.key+Math.floor(S.T/WK.per)];h+=`<div style="display:flex;gap:8px;align-items:center;margin:0 0 4px"><span style="flex:1">${esc(it.label)}</span><span style="min-width:70px;text-align:right">${fmt(it.price)} cr</span><button class="btn sm${own?'':' pri'}" type="button" data-lr="wkch" data-arg="${esc(it.key)}"${own||P.credits<it.price?' disabled':''}>${own?'Bought':'Buy'}</button></div>`}
   const K=(P.wkKeys||[]);if(K.length)h+=`<div class="lab" style="margin:10px 0 4px">On your key ring</div>${K.map(k=>`<div class="note" style="margin:0 0 2px">${esc(k.label)}</div>`).join('')}`;
-  return h+`</div>${dockErr?`<div class="note" style="margin:8px 0 0">${esc(dockErr)}</div>`:''}<div class="act" style="justify-content:center;margin-top:10px"><button class="btn" type="button" data-lr="x">Close <kbd>E</kbd></button></div>`}
-function wkChartFolk(H,P){const pl=wkPlaceH(H);if(!wkChartPlace(pl))return;const q=wkSpot(P,WK_PUB.filter(r=>P.rooms[r]).concat(WK_BAR.filter(r=>P.rooms[r])),'chart'+pl.k,1.4);if(!q)return;P.person({x:q.x,z:q.z,y:q.y,yaw:q.yaw,role:'bar',act:'idle',room:q.room,chart:1});P.stn('wkchart',q.fx,q.fz,q.y,q.x,q.z,'Cartographer','ruin and wreck locations, codes, routes',{wkChart:1,perm:'all'})}
-{const o=DR_SITE.def.plan;DR_SITE.def.plan=function(H){const P=o.apply(this,arguments);try{wkChartFolk(H,P)}catch(e){lrErr(e)}return P}}
-{const o=CW_SITE.def.plan;CW_SITE.def.plan=function(H){const P=o.apply(this,arguments);try{wkChartFolk(H,P)}catch(e){lrErr(e)}return P}}
-{const o=lrUseS;lrUseS=function(s){const H=LR;if(H&&s&&s.wkChart){dockErr='';lrPanel('wkchart');return}return o.apply(this,arguments)}}
+  return h+`</div>${dockErr?`<div class="note" style="margin:8px 0 0">${esc(dockErr)}</div>`:''}<div class="act" style="justify-content:center;margin-top:10px"><button class="btn" type="button" data-lr="x">"That's all." <kbd>E</kbd></button></div>`}
 {const o=lrPanelHtml;lrPanelHtml=function(k){if(LR&&k==='wkchart')return wkChartHtml(LR);return o.apply(this,arguments)}}
-{const o=lrPanelAct;lrPanelAct=function(a,arg){const H=LR;if(H&&a==='wkch'){const pl=wkPlaceH(H);if(pl)dockClick('wkchart',pl.k+'|~|'+arg);lrPanelDraw();return}return o.apply(this,arguments)}}
+{const o=lrPanelAct;lrPanelAct=function(a,arg){const H=LR;if(H&&a==='wkch'){const pl=wkPlaceH(H);if(pl)dockClick('wkchart',pl.k+'|~|'+arg+'|~|'+(H.wkChSrc||'backroom'));lrPanelDraw();return}return o.apply(this,arguments)}}
+// open the charts from a dealer: the back room's ("Charts? Codes?") or a roaming dealer's
+function wkChartOpen(H,src){H.wkChSrc=src||'backroom';dockErr='';lrPanel('wkchart')}
 
 //@src 16zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzj_folkart.js
 // ============================================================ step 5's looks (graphics, 7 Dec 2026): the journal as a ledger; marked leads on the map
@@ -32573,11 +32688,9 @@ IW_ART.draw.chartstand=X=>{const B0=GB.prototype.box0,{f,S0}=X,WD=[.34,.26,.17],
   B0.call(f(0,1.93,-.14),.5,.05,.08,D);B0.call(f(0,1.9,-.1),.4,.02,.04,[1,.9,.7],.9);
   // rolled charts in the rack below, a brass instrument on the shelf
   for(let i=0;i<5;i++)f(-.4+i*.2,.62,.02,cvRx(.35)).cyl(.045,.045,.6,6,i%2?[.86,.84,.78]:[.5,.4,.25]);f(.3,1.03,.02).cyl(.07,.09,.1,8,BR);f(.3,1.12,.02).cyl(.012,.012,.1,5,BR);B0.call(f(-.25,1,.02,cvRy(.3)),.3,.04,.2,[.86,.84,.78]);X.g.T=null};
-{const o=iwBuild;iwBuild=function(P){try{if(typeof IW_ART==='object'&&IW_ART.on&&!P._ctX){P._ctX=1;for(const n of(P.npc||[]).filter(n=>n.chart)){const R=P.rooms[n.room];if(!R)continue;const y=n.y||0,c=Math.cos(n.yaw||0),s=Math.sin(n.yaw||0);
-        for(const sd of[1,-1]){const x=n.x-c*1.35*sd-s*.15,z=n.z+s*1.35*sd-c*.15,sw=Math.abs(s)>.7,hx=sw?.3:.55,hz=sw?.55:.3;
-          if(x-hx<R.x0+.3||x+hx>R.x1-.3||z-hz<R.z0+.3||z+hz>R.z1-.3)continue;if(P.sol.some(q=>Math.abs((q[4]||0)-y)<2&&Math.abs(q[0]-x)<q[2]+hx+.55&&Math.abs(q[1]-z)<q[3]+hz+.55))continue;
-          if((P.st||[]).some(q=>Math.abs((q.y||0)-y)<2&&Math.hypot(q.x-x,q.z-z)<1.5)||(P.npc||[]).some(q=>q!==n&&Math.abs((q.y||0)-y)<2&&(q.path?q.path.some(w=>Math.hypot(w[0]-x,w[1]-z)<1.4):Math.hypot(q.x-x,q.z-z)<1.2)))continue;
-          if((P.doors||[]).some(D=>Math.hypot((D.x||0)-x,(D.z||0)-z)<2.6)||(P.props||[]).some(q=>Math.abs((q.y||0)-y)<2&&Math.hypot(q.x-x,q.z-z)<1.5))continue;P.prop('chartstand',x,z,y,n.yaw||0,{});break}}}}catch(e){lrErr(e)}return o.apply(this,arguments)}}
+// (7 Dec 2026: the cartographer is merged into the back-room dealer: no stall of his own; the chart easel stands in the back room, 16…e_propart.js)
+// a roaming dealer carries a chart tube on his satchel strap
+{const o=IW_ART.kit;IW_ART.kit=function(k,L,B,SP){if(L.kit==='dealer'&&k==='torso'){B(.14,.34,-.19,.085,.6,.085,[.5,.4,.25]);B(.14,.65,-.19,.1,.035,.1,[.75,.62,.3]);B(.14,.04,-.19,.1,.035,.1,[.75,.62,.3])}return o.apply(this,arguments)}}
 
 //@src 16zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzl_breachart.js
 // ============================================================ the breach: troop bay, charges, the blast, the hole (graphics, 7 Dec 2026)
@@ -32817,21 +32930,21 @@ for(const ST of[BD_SHIP,typeof BD_DRILL==='object'?BD_DRILL:null]){if(!ST)contin
 // The steps join the existing acts of "The Silent Gates" (16zzzzzq_story.js); they are counted from story events (stEv) raised
 // by the walk-around code. An act already finished stays finished (its done flag is kept), so no saved pilot is set back.
 //   Act I   (Varga, the Compact)    hear a rumour in a cantina; take an assignment face to face.
-//   Act II  (Oyelaran, the ruins)   buy a location, code or route from a cartographer; walk a ruin and carry a find out.
+//   Act II  (Oyelaran, the ruins)   buy a chart (location, code or route) from a black-market dealer; walk a ruin and carry a find out.
 //   Act III (the deep bands)        board a wreck on foot and bring its salvage out.
 //   Act IV  (your company)          work for a contact until they trust you (tier 2).
 //   Act V   (the powers' offers)    finish a power official's assignment, paid face to face; find a roaming dealer and buy.
-// Getting ready: no hull is needed on foot; Act II's cash rises by a cartographer's chart (about 800 cr) to 3,300.
+// Getting ready: no hull is needed on foot; Act II's cash rises by a dealer's chart (about 800 cr) to 3,300.
 (function(){const A=n=>ACTS.find(a=>a.n===n),add=(n,step,at)=>{const a=A(n);if(!a||a.steps.some(s=>s[0]===step[0]))return;if(at==null)a.steps.push(step);else a.steps.splice(at,0,step)};
   add(1,['i_rum','On foot in a cantina, hear a rumour: listen in on the talk, or buy the barkeep a drink',400,P=>stCt(P,'rumour')>=1]);
   add(1,['i_asg','Take an assignment face to face from someone you meet on foot',400,P=>stCt(P,'asg')>=1]);
-  add(2,['ii_chart','Buy a ruin\'s location, an access code or a safe route from a cartographer',400,P=>stCt(P,'chart')>=1]);
+  add(2,['ii_chart','Buy a chart from a black-market dealer (a ruin\'s location, an access code or a safe route): the back room, or a roaming dealer',400,P=>stCt(P,'chart')>=1]);
   add(2,['ii_walk','Go into a ruin on foot (the mining key beside it) and carry a find out to your base',1000,P=>stCt(P,'wkruin')>=1]);
   add(3,['iii_board','Board a wreck on foot and bring its salvage out',1000,P=>stCt(P,'wkwreck')>=1]);
   add(4,['iv_contact','Work for a contact until they trust you with bigger jobs',700,P=>stCt(P,'ctier2')>=1]);
   add(5,['v_asg','Finish an assignment for a power\'s duty officer or liaison and collect your pay face to face',900,P=>stCt(P,'asgdone:official')+stCt(P,'asgdone:sworn')>=1]);
   add(5,['v_dealer','Track down a roaming black-market dealer and buy from them',600,P=>stCt(P,'dlbuy')>=1]);
-  const r=A(2)&&A(2).ready.find(x=>/Have 2,500 cr/.test(x[0]));if(r){r[0]='Have 3,300 cr (2,500, and about 800 for a cartographer\'s chart)';r[1]=P=>P.credits>=3300;r[2]=3300}})();
+  const r=A(2)&&A(2).ready.find(x=>/Have 2,500 cr/.test(x[0]));if(r){r[0]='Have 3,300 cr (2,500, and about 800 for a dealer\'s chart)';r[1]=P=>P.credits>=3300;r[2]=3300}})();
 // the events
 {const o=wkSettle;wkSettle=function(P,a,how){const r=o.apply(this,arguments);try{if(a.state==='paid'){stEv(P,'asgdone:'+a.gkind);const R=(P.wkRel||{})[a.gid];if(a.gkind==='contact'&&R&&R.done>=2)stEv(P,'ctier2')}}catch(e){}return r}}
 {const o=wkChartBuy;wkChartBuy=function(arg){const r=o.apply(this,arguments);try{if(/^✓/.test(r||''))stEv(S.player,'chart')}catch(e){}return r}}
@@ -33032,7 +33145,7 @@ const PT_J=[
  ['back','Freeport','The back room (a stolen blueprint in stock)','"Heard anything?", the wares, the stolen blueprint',()=>{PLT.bps=true;ptCash(30000);const m=ptWalk('mw');if(m)return m;return ptStand(LR.st.find(s=>s.vendor&&s.dlg))?'':'No back room here.'}],
  ['gun','Freeport','The gunsmith\'s shop','weapons, upgrades, armour, repairs',()=>{ptCash(30000);const m=ptWalk('mw');if(m)return m;return ptStand(LR.st.find(s=>s.vendor&&s.vdi===0))?'':'No gunsmith.'}],
  ['kit','Freeport','The outfitter\'s shop','tools, grenades, supplies, drones',()=>{ptCash(30000);const m=ptWalk('mw');if(m)return m;return ptStand(LR.st.find(s=>s.vendor&&s.vdi===1))?'':'No outfitter.'}],
- ['chart','Freeport','The cartographer','locations, access codes, safe routes',()=>{ptCash(30000);const m=ptWalk('mw');if(m)return m;return ptStand(LR.st.find(s=>s.wkChart))?'':'No cartographer.'}],
+ ['chart','Freeport','Charts from the back-room dealer','locations, access codes, safe routes (one in five codes and routes fake)',()=>{ptCash(30000);const m=ptWalk('mw');if(m)return m;const s=LR.st.find(s=>s.vendor&&s.vdi===2);if(!ptStand(s))return'No back room.';wkChartOpen(LR,'backroom');return''}],
  ['g_fixer','Givers','A maker\'s fixer (Mirrorwater)','an offer, accept or decline',()=>{const m=ptWalk('mw');if(m)return m;const g=wkGiversAt(vdPlace(LR),S.player).find(g=>g.kind==='fixer');return g&&ptStand(LR.st.find(s=>s.wkGiver===g.id))?'':'No fixer here.'}],
  ['g_stranger','Givers','A stranger (an independent pilot in the system)','a one-off problem, paid from their own purse',()=>{const I=((S.ind&&S.ind.list)||[]).find(I=>!I.dead);if(!I)return'No independent pilots in this galaxy yet (they come out in the first minutes): try again shortly.';I.sector='mw';devLedger(()=>{const k='ind_'+I.id;if((S.econ.treasury[k]||0)<2000)S.econ.treasury[k]=2000});const m=ptWalk('mw');if(m)return m;const g=wkGiversAt(vdPlace(LR),S.player).find(g=>g.kind==='stranger');return g&&ptStand(LR.st.find(s=>s.wkGiver===g.id))?'':'No stranger placed.'}],
  ['g_official','Givers','A power\'s duty officer (Halcyon\'s home)','its work for contractors',()=>{const m=ptWalk(FAC_HOME('halcyon'));if(m)return m;const g=wkGiversAt(vdPlace(LR),S.player).find(g=>g.kind==='official');return g&&ptStand(LR.st.find(s=>s.wkGiver===g.id))?'':'No officer.'}],
@@ -33175,10 +33288,18 @@ function alrFx(H,ev,info){try{if(typeof IW_ART==='object'&&IW_ART&&IW_ART.alarmF
 // ---- the panels, placed when the plan is built
 {const o=bdShipPlan;bdShipPlan=function(H){const P=o.apply(this,arguments);try{if(H.mis&&!H.mis.wreck&&BRD.alarm.on)alrPlace(P)}catch(e){lrErr(e)}return P}}
 function alrPlace(P){P.alarmPanels=[];for(const id of P.ord){const R=P.rooms[id];if(!R)continue;
-    const D=P.doors.find(d=>d.A&&d.A.id===id&&d.B&&!d.B.par&&d.B.id!=='bay')||P.doors.find(d=>d.B&&d.B.id===id&&d.A&&!d.B.par);if(!D)continue;
-    const w0=Math.abs(D.z-R.z0)<Math.abs(D.z-R.z1),wz=w0?R.z0+.3:R.z1-.3,inz=w0?1:-1;let px=null;for(const off of[2.4,-2.4,3.4,-3.4]){const x=D.x+off;if(x>R.x0+.7&&x<R.x1-.7&&!P.sol.some(q=>Math.abs(q[0]-x)<q[2]+.5&&Math.abs(q[1]-(wz+inz*1.2))<q[3]+.6)){px=x;break}}
-    if(px==null)continue;const sx=px,sz=wz+inz*1.25;if(!lrFloorAt(P,sx,sz,R.y||0))continue;P.alarmPanels.push({room:id,x:px,z:wz,yaw:w0?0:Math.PI});
-    P.stn('ap_'+id,sx,sz,R.y||0,px,wz,'Alarm panel','F: hack it (a dead panel; after an alarm, shuts it off)',{alrPanel:id,ly:2})}}
+    // beside its way on (else its way in); on whichever wall that door is in; the first clear spot either side of it
+    const D1=P.doors.find(d=>d.A&&d.A.id===id&&d.B&&!d.B.par&&d.B.id!=='bay'),D2=P.doors.find(d=>d.B&&d.B.id===id&&d.A),Ds=[D1,D2].concat(P.doors.filter(d=>d!==D1&&d!==D2&&(d.A&&d.A.id===id||d.B&&d.B.id===id)&&d.B.id!=='bay'&&d.A.id!=='bay')).filter(Boolean);let got=null;
+    for(const D of Ds){const ns=D.ax==='n'||D.ax==='s';let w0,wv,inv;if(ns){w0=Math.abs(D.z-R.z0)<Math.abs(D.z-R.z1);wv=w0?R.z0+.3:R.z1-.3;inv=w0?1:-1}else{w0=Math.abs(D.x-R.x0)<Math.abs(D.x-R.x1);wv=w0?R.x0+.3:R.x1-.3;inv=w0?1:-1}
+      const a0=ns?R.x0:R.z0,a1=ns?R.x1:R.z1,c=ns?D.x:D.z;
+      const offs=[2.4,-2.4,3.4,-3.4,4.6,-4.6,5.8,-5.8];for(let u=7;u<40;u+=1.2)offs.push(u,-u);for(const off of offs){const a=c+off;if(a<a0+.7||a>a1-.7)continue;const px=ns?a:wv+inv*1.2,pz=ns?wv+inv*1.2:a;if(P.sol.some(q=>Math.abs(q[0]-px)<q[2]+.5&&Math.abs(q[1]-pz)<q[3]+.6&&Math.abs((q[4]||0)-(R.y||0))<1))continue;
+        const sx=ns?a:wv+inv*1.25,sz=ns?wv+inv*1.25:a;if(!lrFloorAt(P,sx,sz,R.y||0))continue;got={x:ns?a:wv,z:ns?wv:a,sx,sz,yaw:ns?(w0?0:Math.PI):(w0?Math.PI/2:-Math.PI/2)};break}if(got)break}
+    // else on a side wall, as near the doors as it fits
+    if(!got)for(const D of Ds.slice(0,1)){const ns=D.ax==='n'||D.ax==='s';for(let u=1.6;u<40&&!got;u+=1.2)for(const sgn of[1,-1]){if(got)break;for(const w0 of[true,false]){const wv=ns?(w0?R.x0+.3:R.x1-.3):(w0?R.z0+.3:R.z1-.3),inv=w0?1:-1,near=ns?(Math.abs(D.z-R.z0)<Math.abs(D.z-R.z1)?R.z0:R.z1):(Math.abs(D.x-R.x0)<Math.abs(D.x-R.x1)?R.x0:R.x1),a=near+(near===(ns?R.z0:R.x0)?1:-1)*u;
+        const px=ns?wv+inv*1.2:a,pz=ns?a:wv+inv*1.2;if(P.sol.some(q=>Math.abs(q[0]-px)<q[2]+.5&&Math.abs(q[1]-pz)<q[3]+.6&&Math.abs((q[4]||0)-(R.y||0))<1))continue;const sx=ns?wv+inv*1.25:a,sz=ns?a:wv+inv*1.25;if(!lrFloorAt(P,sx,sz,R.y||0))continue;
+        got={x:ns?wv:a,z:ns?a:wv,sx,sz,yaw:ns?(w0?Math.PI/2:-Math.PI/2):(w0?0:Math.PI)};break}}}
+    if(!got)continue;P.alarmPanels.push({room:id,x:got.x,z:got.z,yaw:got.yaw});
+    P.stn('ap_'+id,got.sx,got.sz,R.y||0,got.x,got.z,'Alarm panel','F: hack it (a dead panel; after an alarm, shuts it off)',{alrPanel:id,ly:2})}}
 // the fight's state for it
 function alrOf(H){if(!H.alr){H.alr={rooms:{},by:null,pulling:null};for(const q of H.Pl.alarmPanels||[])H.alr.rooms[q.room]={q,dead:false,t0:null,runner:null}}return H.alr}
 function alrDelay(H,room){const K=BRD.alarm,R=H.Pl.rooms[room],tier=clamp((H.mis&&H.mis.tier)|0,0,K.tierK.length-1),L=H.Pl.lay||{};const fast=R&&(R.use==='cc'||(L.sec&&L.sec.x>R.x0&&L.sec.x<R.x1&&L.sec.z>R.z0&&L.sec.z<R.z1));return K.delay*K.tierK[tier]*(fast?K.fastK:1)}
@@ -33229,7 +33350,7 @@ function alrHacked(H,room){const B=H.bd,A=alrOf(H),C=A.rooms[room];if(!C)return;
 {const d=BD_SHIP.def,o=d.bdHud;d.bdHud=function(H,c,SF){const r=o.apply(this,arguments);try{const B=H.bd;if(B&&!H.mirror){const L=B.foes.filter(f=>f.alrRun&&f.alrSeen&&!f.dead&&W.t>=f.alrRun.start);if(L.length){c.textAlign='center';c.font=`600 12px ${SF}`;c.fillStyle='rgba(255,170,110,.85)';c.fillText('⚑ A guard is running for the alarm',VW/2,164);
       for(const f of L){const q={};lrProj(H,f.x,(f.h||1.8)+.35,f.z,q);if(!q.behind&&q.d<40){c.fillStyle='rgba(255,140,90,.9)';c.font=`700 13px ${SF}`;c.fillText('⚑',q.x,q.y)}}}}}catch(e){}return r}}
 // the playtest menu: a compartment with its panel and its guards, the breach already behind you
-if(typeof PT_J!=='undefined')PT_J.splice(2,0,['alarm','Boarding','Alarm runners: the crew mess and its panel (an escort, the breach behind you)','open fire and its clock starts; a guard runs for the panel; drop him or hack the panel first (a hacker drone set)',()=>{const F=bdFoot();F.own.d.hacker=1;F.drone='hacker';return ptEx('escort',H=>{const D=bdDoorIn(H.Pl,'mess');if(D&&D.gate&&H.gates[D.gate])H.gates[D.gate].open=true;if(D){H.x=D.x;H.z=D.z+1.6;H.room='breach';const R=H.Pl.rooms.mess;ptFace(H,(R.x0+R.x1)/2,(R.z0+R.z1)/2)}})}]);
+if(typeof PT_J!=='undefined')PT_J.splice(2,0,['alarm','Boarding','Alarm runners: the crew mess and its panel (an escort, the breach behind you)','open fire and its clock starts; a guard runs for the panel; drop him or hack the panel first (a hacker drone set)',()=>{const F=bdFoot();F.own.d.hacker=1;F.drone='hacker';return ptEx('escort',H=>{const D=bdDoorIn(H.Pl,'mess');if(D&&D.gate&&H.gates[D.gate])H.gates[D.gate].open=true;if(D){const A=D.A,sd=D.z>(A.z0+A.z1)/2?-1:1;H.x=D.x;H.z=D.z+sd*1.6;H.y=A.y||0;H.room=A.id;const R=H.Pl.rooms.mess;ptFace(H,(R.x0+R.x1)/2,(R.z0+R.z1)/2)}})}]);
 // the playtest menu: the breach-room runner, and a raised alarm to shut off by hacking its panel
 if(typeof PT_J!=='undefined'){PT_J.splice(3,0,['alarmrun','Boarding','The breach-room alarm runner (the hull just blown)','he is stunned by the blast, then runs for the panel by the door: drop him',()=>ptEx('escort',H=>{brcFire(H);H.brc.t0-=BRH.count;brcTick(H,.05)},true)],
   ['alarmoff','Boarding','A raised alarm: shut it off at its panel','the alarm is on (pulled in the crew mess); hack the mess\'s panel (F) to stop it',()=>ptEx('escort',H=>{const A=alrOf(H);A.pulling='mess';try{bdAlarm(H)}finally{A.pulling=null}const s=H.st.find(s=>s.alrPanel==='mess');for(const D of H.Pl.doors)if(D.B&&D.B.id==='mess'&&D.gate&&H.gates[D.gate])H.gates[D.gate].open=true;if(s)ptStand(s)})])}
@@ -33247,7 +33368,7 @@ if(typeof PT_J!=='undefined'){PT_J.splice(3,0,['alarmrun','Boarding','The breach
 // on: false for the older layout tests that count doors exactly
 const BDX={on:true,p:{escort:0,destroyer:.35,carrier:.45,depot:.4,station:.5},third:.3,minHw:5,gap:4.5};
 {const o=bdLayout;bdLayout=function(M){const L=o.apply(this,arguments);try{if(L&&L.rooms&&!(M&&M.wreck)&&!L.bdx)bdxAdd(L,M)}catch(e){lrErr(e)}return L}}
-function bdxAdd(L,M){L.bdx=1;const p=BDX.on?BDX.p[L.kind]||0:0;if(!p)return;const rn=prRng(prHash('bdx|'+(M&&M.name||L.kind)+'|'+L.kind+'|'+((M&&M.lvl)|0)));const by={};for(const r of L.rooms)by[r.id]=r;let gi=L.doors.reduce((m,d)=>Math.max(m,d.gate?+String(d.gate).slice(1)||0:0),0)+1;
+function bdxAdd(L,M){L.bdx=1;const p=BDX.on?BDX.p[L.kind]||0:0;if(!p)return;const rn=prRng(prHash('bdx|'+(M&&M.name||L.kind)+'|'+L.kind+'|'+((M&&M.lvl)|0)+(L.seed!=null?'|'+L.seed:'')));const by={};for(const r of L.rooms)by[r.id]=r;let gi=L.doors.reduce((m,d)=>Math.max(m,d.gate?+String(d.gate).slice(1)||0:0),0)+1;
   const plain=r=>r&&!r.par&&!r.stair&&!r.turn&&!r.lift,main=L.doors.filter(d=>plain(by[d.a])&&plain(by[d.b])&&!d.lift);
   for(const d of main){if(rn()>=p)continue;const A=by[d.a],B=by[d.b],hw=Math.min(A.x1,B.x1),lw=Math.max(A.x0,B.x0),mid=(hw+lw)/2,half=(hw-lw)/2,south=Math.abs(A.z0-B.z1)<1.2,wz=south?A.z0:A.z1;if(half<BDX.minHw)continue;
     const tries=rn()<BDX.third&&hw-lw>=18?2:1,used=[d.c];
@@ -33261,7 +33382,7 @@ function bdxAdd(L,M){L.bdx=1;const p=BDX.on?BDX.p[L.kind]||0:0;if(!p)return;cons
 // the alarm panel keeps clear of every doorway on its wall
 {const o=alrPlace;alrPlace=function(P){const sol=P.sol,add=[];for(const D of P.doors){const R=D.A;if(!R)continue;add.push([D.x,D.z,D.w/2+1.2,1.4,R.y||0])}P.sol=sol.concat(add);try{return o.apply(this,arguments)}finally{P.sol=sol}}}
 // the playtest menu: a compartment with two or three doors into the next (a carrier; the breach behind you)
-if(typeof PT_J!=='undefined')PT_J.splice(3,0,['doors','Boarding','Two or three doors into the next compartment (a carrier, or the next big hull that has them)','split your teams: Tab to pick Alpha or Bravo, 3 or 4 aimed at each doorway',()=>{let k0='carrier';for(const k of['carrier','station5','station4','depot','destroyer']){const L=bdLayout({kind:BD_EXK[k].kind,lvl:BD_EXK[k].lvl||0,name:bdxExName(k)});if(L.doors.some(d=>d.x2)){k0=k;break}}return ptEx(k0,H=>{const D=H.Pl.doors.find(d=>d.L&&d.L.x2);if(!D)return;const pair=H.Pl.doors.filter(d=>d.A===D.A&&d.B===D.B);for(const q of pair)if(q.gate&&H.gates[q.gate])H.gates[q.gate].open=true;const R=D.A;H.x=(R.x0+R.x1)/2;H.z=Math.min(R.z1-1.5,R.z0+6);H.room=R.id;ptFace(H,(R.x0+R.x1)/2,R.z0-4)})}]);
+if(typeof PT_J!=='undefined')PT_J.splice(3,0,['doors','Boarding','Two or three doors into the next compartment (a carrier, or the next big hull that has them)','split your teams: Tab to pick Alpha or Bravo, 3 or 4 aimed at each doorway',()=>{let m='';for(let i=0;i<10;i++){const k=['carrier','station5','station4','depot'][i%4];m=ptEx(k,H=>{});if(LR&&LR.Pl.doors.some(d=>d.L&&d.L.x2))break}if(!LR)return m;return((H)=>{const D=H.Pl.doors.find(d=>d.L&&d.L.x2);if(!D)return;const pair=H.Pl.doors.filter(d=>d.A===D.A&&d.B===D.B);for(const q of pair)if(q.gate&&H.gates[q.gate])H.gates[q.gate].open=true;const R=D.A,sd=D.z>(R.z0+R.z1)/2?-1:1;H.x=(R.x0+R.x1)/2;H.z=D.z+sd*Math.min(6,(R.z1-R.z0)/2);H.y=R.y||0;H.room=R.id;ptFace(H,(R.x0+R.x1)/2,D.z);return''})(LR)}]);
 // the exercise's hull name (what seeds its layout), as bdExercise names it
 function bdxExName(k){const K=BD_EXK[k],own=['varkesh','ostrova','halcyon','pirate'][Math.floor(S.T/60)%4];return(K.lvl!==undefined?'Training base ':'Training hulk ')+(FACTIONS[own]?FACTIONS[own].short:'Unbound')}
 
@@ -33432,7 +33553,7 @@ function bdLdStart(H){const B=H.bd,L=bdLdOf(H),Pl=H.Pl;if(L.on||!BLD.on)return;L
 // its lock, at the door, for as long as the alarm holds it (a checkpoint has its own station already)
 function bdLdStn(H,D){const L=bdLdOf(H),id=D.gate;if(H.st.some(s=>s.gate===id))return;const ns=D.ax==='n'||D.ax==='s',A=D.A,sa=ns?Math.sign((A.z0+A.z1)/2-D.z)||1:Math.sign((A.x0+A.x1)/2-D.x)||1,x=ns?D.c+D.w/2+.5:D.x+sa*1.1,z=ns?D.z+sa*1.1:D.c+D.w/2+.5;
   const s={id,x,z,y:D.y,a:[ns?D.c+D.w/2+.5:D.x,ns?D.z:D.c+D.w/2+.5],name:'Door (alarm lockdown)',sub:'F: hack it · T: cut it',perm:'all',room:A.id,gate:id,ld:1,ly:2.3};H.st.push(s);L.st.push(s)}
-function bdLdEnd(H){const B=H.bd,L=bdLdOf(H),Pl=H.Pl;if(!L.on)return;L.on=false;let n=0;
+function bdLdEnd(H){const B=H.bd,L=bdLdOf(H),Pl=H.Pl;if(!L.on)return;L.on=false;L.cl=-1;let n=0;
   for(const id in L.was){const g=H.gates[id];if(!g)continue;const w=L.was[id];g.ld=false;g.sealed=false;if(g.jam){g.jam=false;continue}if(g.ldOpen){g.ldOpen=false;continue}
     if(w.open){g.open=true;n++;continue}g.open=false;g.sealed=w.sealed&&false;
     // a bulkhead of a compartment cleared meanwhile opens, as it would have
@@ -33445,7 +33566,9 @@ function bdLdHold(H,D){const B=H.bd,ns=D.ax==='n'||D.ax==='s',J=BLD.jam,inD=u=>M
 function bdLdTick(H){const L=bdLdOf(H);if(!L.on)return;for(const D of H.Pl.doors){const id=D.gate,g=id&&H.gates[id];if(!g||!L.was[id]||g.ldOpen)continue;
     if(g.open||g.jam){const hold=bdLdHold(H,D);if(hold&&!g.jam){g.jam=true}else if(!hold&&g.jam){g.jam=false;g.open=false;g.sealed=true;g.ld=true;H.Pl._nav=null;bdSnd('door');bdLdStn(H,D)}}}}
 // the alarm's edge, every frame (whatever raised it: a runner, a failed hack, a blown door; whatever silenced it)
-{const d=BD_SHIP.def,o=d.bdTick;d.bdTick=function(H,dt){const r=o.apply(this,arguments);try{const B=H.bd;if(B&&!H.mirror&&H.gates&&H.mis&&!H.mis.wreck){const L=bdLdOf(H);if(B.alarm&&!L.on)bdLdStart(H);else if(!B.alarm&&L.on)bdLdEnd(H);else if(L.on)bdLdTick(H)}}catch(e){lrErr(e)}return r}}
+{const d=BD_SHIP.def,o=d.bdTick;d.bdTick=function(H,dt){const r=o.apply(this,arguments);try{const B=H.bd;if(B&&!H.mirror&&H.gates&&H.mis&&!H.mis.wreck){const L=bdLdOf(H);if(B.alarm&&!L.on)bdLdStart(H);else if(!B.alarm&&L.on)bdLdEnd(H);else if(L.on)bdLdTick(H);
+        // a bulkhead whose compartment was cleared while it was held shut opens once nothing holds it (the bulkhead's own rule)
+        if(!L.on&&L.was0!==false){for(const D of H.Pl.doors){const g=D.gate&&H.gates[D.gate];if(g&&!g.open&&!g.sealed&&bdGK(H,D.gate)==='bulk'&&D.A&&B.clear[D.A.id])bdGateOpen(H,D.gate,D.clearMsg||'Bulkhead open')}}}}catch(e){lrErr(e)}return r}}
 // while locked down only a hack, the torch or a charge opens a door (not a key, a key ring or a cleared compartment)
 const BLD_WHY=['Lock open','Cut through: the panel drops','The door is blown','Door hacked open'];
 {const o=bdGateOpen;bdGateOpen=function(H,id,why){const g=H&&H.gates&&typeof id==='string'&&H.gates[id];if(g&&g.ld&&H.ld&&H.ld.on){if(!BLD_WHY.includes(why))return;g.ldOpen=true;g.ld=false}return o.apply(this,arguments)}}
@@ -33506,11 +33629,11 @@ function dkStairs(P,g,glow){const S0=P.S,B0=GB.prototype.box0||GB.prototype.box,
       glow.push([xm,ym+2,zm,S0.lightC||[1,.95,.85],.35,6])}}
   g.T=null}
 // the arms locker and the safe, on the layout's own props
-function dkDeadProps(P){const L=P.lay;for(const q of(L&&L.deads)||[]){const p=(P.props||[]).find(p=>Math.abs(p.x-q.p[0])<.05&&Math.abs(p.z-q.p[1])<.05&&(p.k==='cabinet'||p.k==='lockers'));if(p)p.a=Object.assign({},p.a,{dk:q.k,room:q.room})}}
+function dkDeadProps(P){const L=P.lay;for(const q of(L&&L.deads)||[]){const p=(P.props||[]).find(p=>Math.abs(p.x-q.p[0])<.05&&Math.abs(p.z-q.p[1])<.05&&(p.k==='cabinet'||p.k==='lockers'));if(p)p.a=Object.assign({},p.a,{dk:q.k,room:q.room});if(q.k==='strong'&&P.rooms[q.room]){P.rooms[q.room].nolamp=1;P.rooms[q.room].dimw=1}}}
 {const o=IW_ART.draw.cabinet;IW_ART.draw.cabinet=function(X){const a=X.a;if(!a||a.dk!=='strong')return o.apply(this,arguments);const B0=GB.prototype.box0,f=X.f,S0=X.S0,ST=[.2,.21,.24],D=[.07,.075,.09],BR=[.75,.62,.3];
-  // a safe: a heavy case on feet, the door's frame and hinges (the door itself is drawn each frame: shut, or swung open)
-  B0.call(f(0,.84,-.02),1.16,1.56,.52,ST);B0.call(f(0,.04,0),1.2,.08,.56,D);B0.call(f(0,1.64,0),1.2,.06,.58,D);for(const s of[-1,1])B0.call(f(s*.55,.84,.25),.07,1.5,.04,D);B0.call(f(0,1.56,.25),1.1,.07,.04,D);B0.call(f(0,.12,.25),1.1,.07,.04,D);
-  for(const y of[.5,1.2])B0.call(f(-.56,y,.27),.06,.16,.06,BR);B0.call(f(0,.84,.2),1,1.34,.02,[.03,.03,.035]);for(let k=0;k<3;k++)B0.call(f(0,.4+k*.42,.16),.94,.03,.3,scaleC(ST,.7));X.g.T=null}}
+  // a vault safe: a heavy case with a banded round port (the door itself is drawn each frame: shut, or swung open on its hinge)
+  B0.call(f(0,1,-.02),1.2,1.96,.56,ST);B0.call(f(0,.05,0),1.26,.1,.6,D);B0.call(f(0,2,0),1.26,.08,.6,D);for(const s of[-1,1]){B0.call(f(s*.58,1,.24),.08,1.9,.08,D);for(let k=0;k<5;k++)B0.call(f(s*.58,.3+k*.36,.29),.05,.05,.02,BR)}
+  f(0,1.05,.27,cvRx(Math.PI/2)).torus(.56,.06,20,4,D);B0.call(f(0,1.05,.2),.94,.94,.02,[.02,.02,.025]);for(let k=0;k<3;k++)B0.call(f(0,.75+k*.3,.14),.8,.03,.26,scaleC(ST,.7));for(const y of[.75,1.35])B0.call(f(-.62,y,.3),.1,.2,.1,BR);B0.call(f(0,1.86,.27),.5,.1,.02,D);B0.call(f(0,1.86,.285),.4,.04,.012,[.8,.2,.15],.6);X.g.T=null}}
 {const o=iwBuild;iwBuild=function(P){try{if(typeof IW_ART==='object'&&IW_ART.on&&P.lay&&!P._dkX&&((P.stairs&&P.stairs.length)||P.lay.deads)){P._dkX=1;dkDeadProps(P);const e0=P.extra;P.extra=function(g,gl,glow,fires,K){if(e0)e0.apply(this,arguments);try{dkStairs(P,g,glow)}catch(e){lrErr(e)}}}}catch(e){}return o.apply(this,arguments)}}
 // ---- the lift
 function dkCar(f,S0){const w=f.x1-f.x0-.1,d=f.z1-f.z0-.1,key='dkcar_'+(S0.key||'x')+Math.round(w*10)+'_'+Math.round(d*10);if(MESH[key])return MESH[key];const g=new GB(),B0=GB.prototype.box0||GB.prototype.box,st=dkStyle(S0),MT=S0.metal,D=[.07,.075,.09],HZ=[.95,.72,.1],
@@ -33539,6 +33662,11 @@ IW_ART.liftDraw=(H,rel,f,t)=>{const S0=H.Pl.S,cube=htUnit('cube'),w=f.x1-f.x0,d=
   const a=t-(X.lift[f.id]||-9),b=t-(X.stop[f.id]||-9);if(a>=0&&a<.9&&typeof iwFxSparks==='function')for(const sx of[-1,1])iwFxSparks(H,rel,f.cx+sx*(w/2-.1),f.y+.1,f.cz+sx*(d/2-.2),a,4);
   if(b>=0&&b<.35){G.enable(G.BLEND);G.blendFunc(G.ONE,G.ONE);G.depthMask(false);rel(f.cx,f.y+DKA.carH-.2,f.cz,H.q,w-.4,.04,d-.4);drawMesh(cube,MM,ONE3,ZERO3,(1-b/.35)*.5);G.disable(G.BLEND);G.depthMask(true)}};
 IW_ART.deckFx=(H,ev,info)=>{if(!H)return;const X=H._dkFx||(H._dkFx={lift:{},stop:{},arms:{},safe:{}}),t=W.t;info=info||{};if(ev==='lift')X.lift[info.id]=t;else if(ev==='liftStop')X.stop[info.id]=t;else if(ev==='arms')X.arms[info.room]=t;else if(ev==='safe')X.safe[info.room]={t,got:info.got||0}};
+// the vault's door: its hinge at the origin, the door out along +x, its face to +z: a banded disc, bolts, a spoked wheel, a dial
+function dkVault(){if(MESH.dk_vault)return MESH.dk_vault;const g=new GB(),B0=GB.prototype.box0||GB.prototype.box,ST=[.3,.31,.35],D=[.07,.075,.09],BR=[.75,.62,.3],rx=cvRx(Math.PI/2);
+  g.set(.5,0,0,rx).cyl(.52,.52,.14,20,ST);g.set(.5,0,.07,rx).torus(.47,.04,20,4,D);g.set(.5,0,.08,rx).cyl(.36,.36,.03,16,scaleC(ST,.8));for(let i=0;i<10;i++){const a=i/10*TAU;g.set(.5+Math.cos(a)*.42,Math.sin(a)*.42,.09,rx).cyl(.03,.03,.04,6,BR)}
+  g.set(.5,0,.16,rx).torus(.2,.025,16,4,BR);for(let i=0;i<3;i++)B0.call(g.set(.5,0,.16,qAxis(0,0,1,i*Math.PI/3,q0())),.4,.03,.03,BR);g.set(.5,0,.14,rx).cyl(.05,.05,.1,8,D);
+  g.set(.78,.26,.1,rx).cyl(.07,.07,.04,10,[.86,.84,.78]);B0.call(g.set(.78,.3,.125),.012,.06,.01,[.8,.2,.15]);B0.call(g.set(.02,0,0),.08,.5,.1,D);g.T=null;return MESH.dk_vault=g.upload()}
 // each frame: the locker's lamp and doors, the safe's door
 function dkPost(H,rel,t){const P=H.Pl,L=P&&P.lay;if(!L||!L.deads)return;const cube=htUnit('cube'),X=H._dkFx||(H._dkFx={lift:{},stop:{},arms:{},safe:{}});let used={};try{used=bdDeckOf0(H).used||{}}catch(e){}
   for(const q of L.deads){const y=(P.rooms[q.room]&&P.rooms[q.room].y)||0,yaw=q.p[2]||0,sn=Math.sin(yaw),cs=Math.cos(yaw),at=(a,v,n)=>[q.p[0]+a*cs+n*sn,y+v,q.p[1]-a*sn+n*cs];qAxis(0,1,0,yaw,_dqA);qMul(H.q,_dqA,_dqB);G.disable(G.BLEND);G.depthMask(true);
@@ -33549,10 +33677,9 @@ function dkPost(H,rel,t){const P=H.Pl,L=P&&P.lay;if(!L||!L.deads)return;const cu
       if(k>0)for(const s of[-1,1]){qMul(_dqA,qAxis(0,1,0,-s*k*1.9,_dqC),_dqC);qMul(H.q,_dqC,_dqC);const hx=s*.48,r=.23,pp=at(hx-s*r*Math.cos(k*1.9),1.05,.33+r*Math.sin(k*1.9));rel(pp[0],pp[1],pp[2],_dqC,.46,1.8,.03);drawMesh(cube,MM,scaleC(H.Pl.S.metal,.8));const ph=at(hx-s*r*1.7*Math.cos(k*1.9),1.05,.36+r*1.7*Math.sin(k*1.9));rel(ph[0],ph[1],ph[2],_dqC,.04,.2,.04);drawMesh(cube,MM,[.95,.72,.1])}
       if(k>0&&!used[q.room+'_x']){const e=ev!=null&&t-ev>.5;for(let i=0;i<4;i++){const pc=at(-.3+i*.2,1.25,.22);rel(pc[0],pc[1],pc[2],_dqB,.1,.22,.1);_dqK[0]=.3;_dqK[1]=.8;_dqK[2]=1;drawMesh(cube,MM,e||!ev?[.1,.12,.14]:_dqK,e||!ev?ZERO3:_dqK)}}}
     else if(q.k==='strong'){const ev=X.safe[q.room],open=!!ev||used[q.room],k=ev?clamp((t-ev.t)/.9,0,1):open?1:0,e=k*k*(3-2*k)*1.7;
-      qMul(_dqA,qAxis(0,1,0,-e,_dqC),_dqC);qMul(H.q,_dqC,_dqC);const r=.5,pd=at(-.5+r*Math.cos(e),.84,.3+r*Math.sin(e));rel(pd[0],pd[1],pd[2],_dqC,1,1.36,.1);drawMesh(cube,MM,[.26,.27,.3]);
-      const pw=at(-.5+r*Math.cos(e)-.06*Math.sin(e),.84,.3+r*Math.sin(e)+.07*Math.cos(e));qMul(_dqC,qAxis(0,0,1,t*(open?0:.0)+e*2,_dqA),_dqA);rel(pw[0],pw[1],pw[2],_dqA,.34,.06,.04);drawMesh(cube,MM,[.75,.62,.3]);rel(pw[0],pw[1],pw[2],_dqA,.06,.34,.04);drawMesh(cube,MM,[.75,.62,.3]);qAxis(0,1,0,yaw,_dqA);
-      const pl=at(.38,1.36,.36);if(!open){const b=(t*1.2%1)<.5?1:.2;_dqK[0]=b;_dqK[1]=.2*b;_dqK[2]=.15*b;rel(pl[0],pl[1],pl[2],_dqB,.05);drawMesh(cube,MM,_dqK,_dqK)}
-      else if(ev&&ev.got>0){G.enable(G.BLEND);G.blendFunc(G.ONE,G.ONE);G.depthMask(false);const g2=Math.max(.25,1-(t-ev.t)/6),pg=at(0,.7,.12);_dqK[0]=1;_dqK[1]=.78;_dqK[2]=.3;rel(pg[0],pg[1],pg[2],_dqB,.8,.5,.2);drawMesh(cube,MM,_dqK,ZERO3,.5*g2);for(let i=0;i<4;i++){const pc=at(-.3+i*.2,.34,.1);rel(pc[0],pc[1],pc[2],_dqB,.16,.08,.22);drawMesh(cube,MM,_dqK,ZERO3,.9)}G.disable(G.BLEND);G.depthMask(true)}}}}
+      qMul(_dqA,qAxis(0,1,0,-e,_dqC),_dqC);qMul(H.q,_dqC,_dqC);const ph=at(-.5,1.05,.31);rel(ph[0],ph[1],ph[2],_dqC,1);drawMesh(dkVault(),MM);qAxis(0,1,0,yaw,_dqA);
+      const pl=at(.3,1.86,.3);if(!open){const b=(t*1.2%1)<.5?1:.2;_dqK[0]=b;_dqK[1]=.2*b;_dqK[2]=.15*b;rel(pl[0],pl[1],pl[2],_dqB,.05);drawMesh(cube,MM,_dqK,_dqK)}
+      else if(ev&&ev.got>0){G.enable(G.BLEND);G.blendFunc(G.ONE,G.ONE);G.depthMask(false);const g2=Math.max(.25,1-(t-ev.t)/6),pg=at(0,1.05,.3);_dqK[0]=1;_dqK[1]=.78;_dqK[2]=.3;rel(pg[0],pg[1],pg[2],_dqB,.86,.86,.06);drawMesh(cube,MM,_dqK,ZERO3,.5*g2);for(let i=0;i<4;i++){const pc=at(-.3+i*.2,.82,.3);rel(pc[0],pc[1],pc[2],_dqB,.16,.08,.22);drawMesh(cube,MM,_dqK,ZERO3,.9)}G.disable(G.BLEND);G.depthMask(true)}}}}
 {const d=BD_SHIP.def,o=d.post;d.post=function(H,rel,t){const r=o?o.apply(this,arguments):undefined;try{if(typeof IW_ART==='object'&&IW_ART.on)dkPost(H,rel,t)}catch(e){lrErr(e)}return r}}
 // ============================================================ the deck map (graphics, 7 Dec 2026)
 // A small panel at the right of the boarding's HUD: the layout deck by deck (the top deck uppermost), the deck you are on
@@ -33587,6 +33714,114 @@ function dkMap(H,c,SF){const P=H.Pl,L=P&&P.lay,B=H.bd;if(!L||!B||B.hide||!DKM.mo
   c.globalAlpha=1;if(IW_ART.lockdownOn&&IW_ART.lockdownOn(H)){c.fillStyle=(t*2%1)<.5?'#ff5d4f':'#ff9a8a';c.font=`700 10px ${SF}`;c.textAlign='center';c.fillText('LOCKDOWN',px+Wp/2,py+12)}c.restore()}
 {const d=BD_SHIP.def,o=d.bdHud;d.bdHud=function(H,c,SF){const r=o.apply(this,arguments);try{if(typeof IW_ART==='object'&&IW_ART.on)dkMap(H,c,SF)}catch(e){}return r}}
 {const d=BD_SHIP.def,o=d.onKey;d.onKey=function(H,c){if(c===DKM.key&&H&&H.bd&&!H.panel){DKM.mode=(DKM.mode+1)%3;try{bdSay(H.bd,DKM.mode?'Deck map: '+(DKM.mode===2?'large':'small'):'Deck map off')}catch(e){}return}return o.apply(this,arguments)}}
+
+//@src 16zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzx_concept.js
+// ============================================================ CONCEPT ROOMS (graphics, 7 Dec 2026): a maker's corporate office and the powers' throne rooms
+// The user asked to see them; assassinations are a later build step. These are rooms to look at and to build that step on,
+// NOT part of normal play: nothing in the dock, the map or a station leads here. They open only from the playtest menu
+// (?playtest=1: "Concept" entries) or by cnEnter(kind) from the console, while docked at a station.
+//   kinds: 'ceo' (a maker's top-floor office), 'varkesh', 'halcyon', 'ostrova' (the three powers' throne rooms), 'unbound' (a warlord's hall).
+// For the later logic, each plan carries P.cn = {kind, target:{x,z,y,room,n} (the ruler or the CEO: n is the plan's person),
+// guards:[persons], posts:[[x,z]] (where guards stand), entry:[x,z] (the door into the hall), cover:[[x,z,hw,hd]] (what is
+// solid enough to hide behind), room (the hall's id)}. Every standing piece is a prop with a solid (the interiors' rule).
+// The designs are this game's own. CNR: sizes in one place.
+const CNR={hall:{hw:9,len:32,h:9},office:{hw:10,len:20,h:5.6},ante:{hw:5,len:8}};
+Object.assign(IW_SOL,{throne:[1.9,1.5],brazier:[.45,.45],trophy:[.9,.3],execdesk:[1.9,.75],lowtable:[.75,.45],guardpost:[.4,.4],lootpile:[1.1,.8]});Object.assign(IW_SOLH,{throne:3,brazier:1.3,trophy:2.4,execdesk:.85,lowtable:.45,guardpost:1.1,lootpile:1});
+IW_ART.draw.throne=X=>{const B0=GB.prototype.box0,{f,g,S0,a}=X,k=a.k,MT=S0.metal,D=[.07,.075,.09],A=S0.acc,lit=IW_ART.lit(S0),bx=(x,y,z,w,h,d,c,em,q)=>{B0.call(f(x,y,z,q),w,h,d,c,em)},rx=cvRx(Math.PI/2);
+  if(k==='varkesh'){   // plate and fire: a stepped dais of armour, a seat between two buttresses, a toothed half-wheel behind it lit from within
+    bx(0,.12,0,3.8,.24,3,scaleC(MT,.5));bx(0,.33,-.15,3,.18,2.4,scaleC(MT,.62));for(let i=0;i<9;i++)bx(-1.6+i*.4,.25,1.46,.22,.02,.08,i%2?D:[.95,.72,.1],i%2?0:.4);
+    bx(0,.72,-.2,1.1,.6,1,scaleC(MT,.8));bx(0,1.06,-.12,.9,.1,.8,[.17,.13,.11]);bx(0,1.9,-.7,1.2,2.2,.24,scaleC(MT,.7));bx(0,1.9,-.56,.7,1.7,.06,[.17,.13,.11]);for(const s of[-1,1]){bx(s*.72,1,-.2,.3,1.2,1.1,scaleC(MT,.6));bx(s*.72,1.64,-.1,.34,.1,.9,D);bx(s*1.25,1.3,-.8,.5,2.6,.5,scaleC(MT,.5),0,qAxis(0,0,1,-s*.12,q0()));bx(s*1.25,2.7,-.8,.3,.3,.3,[1,.5,.2],1)}
+    for(let i=0;i<=10;i++){const an=Math.PI*i/10,cx=Math.cos(an)*1.9,cy=3+Math.sin(an)*1.9;bx(cx,cy,-1,.5,.5,.22,scaleC(MT,.55),0,qAxis(0,0,1,an,q0()));if(i%2)bx(cx*.82,3+Math.sin(an)*1.56,-.95,.16,.16,.1,[1,.5,.2],1)}
+    f(0,3,-1.02,rx).torus(1.2,.12,16,4,D);f(0,3,-.98,rx).cyl(.5,.5,.1,8,[1,.45,.15],.9);bx(0,3.9,-.86,.4,1,.1,scaleC(A,.8),.15)}
+  else if(k==='halcyon'){   // light and water: a round dais, a slim seat like a shell, three rings standing behind it, one within another
+    f(0,.1,0).cyl(1.9,2,.2,24,[.82,.85,.88]);f(0,.26,0).cyl(1.5,1.6,.12,24,[.9,.92,.94]);f(0,.33,0).torus(1.5,.03,24,3,lit,.9);
+    f(0,.62,-.1).cyl(.5,.3,.5,12,[.86,.89,.91]);bx(0,.92,-.05,.9,.1,.8,[.2,.5,.52]);bx(0,1.7,-.5,.86,1.6,.12,[.9,.92,.94],0,cvRx(-.1));bx(0,1.7,-.43,.5,1.2,.04,[.2,.5,.52],0,cvRx(-.1));for(const s of[-1,1])bx(s*.52,1.12,-.1,.1,.08,.7,[.86,.89,.91]);
+    for(let i=0;i<3;i++){f(0,2.5,-1-.14*i,rx).torus(1.2+i*.5,.05,36,4,i===1?lit:[.9,.92,.94],i===1?.9:0)}for(const s of[-1,1]){bx(s*1.5,1.6,-1.1,.05,2.8,.5,[.6,.85,.9],.15);f(s*1.5,3.1,-1.1).sphere(.12,5,8,lit,1)}}
+  else if(k==='ostrova'){   // vault and crystal: a stepped plinth, a high faceted back that narrows to a spire, a cluster of crystals at its head, brass
+    const BR=[.62,.48,.22],V=[.24,.22,.34];bx(0,.1,0,3.6,.2,2.8,[.14,.13,.2]);bx(0,.28,-.1,2.9,.16,2.3,V);bx(0,.4,-.2,2.2,.1,1.8,[.14,.13,.2]);for(const s of[-1,1])bx(s*1.42,.3,1.1,.06,.2,.06,BR);
+    bx(0,.75,-.25,1,.6,.9,V);bx(0,1.08,-.2,.84,.08,.74,[.4,.2,.5]);for(const s of[-1,1]){bx(s*.56,1.2,-.25,.14,.9,.9,[.14,.13,.2]);f(s*.56,1.8,.1).cyl(.07,0,.3,4,[.7,.5,1],.7)}
+    f(0,2.6,-.75).cyl(.2,.7,3.6,4,V);f(0,4.9,-.75).cyl(0,.2,1,4,BR);bx(0,2,-.6,.5,1.6,.06,[.4,.2,.5]);for(let i=0;i<7;i++){const an=i/7*TAU,r=.35+(i%3)*.12;f(Math.cos(an)*r,4.2+(i%2)*.3,-.75+Math.sin(an)*r*.5,qMul(cvRy(an),qAxis(0,0,1,.5,q0()),q0())).cyl(.07,0,.6+(i%3)*.2,5,[.7,.5,1],.85)}
+    for(const s of[-1,1])for(let i=0;i<4;i++)bx(s*(.9+i*.22),1.3+i*.5,-.9,.04,2.4-i*.5,.04,BR)}
+  else{   // a warlord's seat: a fighter's ejection seat bolted to a stack of hull plate, an engine cowl behind it, trophies of other people's paint
+    const P1=[.42,.24,.15],P2=[.3,.36,.34],P3=[.5,.47,.38];bx(0,.14,0,3.4,.28,2.6,P3,0,cvRy(.04));bx(.1,.4,-.1,2.6,.24,2,P1,0,cvRy(-.06));bx(-.1,.6,-.2,1.9,.16,1.5,P2,0,cvRy(.05));
+    bx(0,.95,-.2,.8,.5,.8,[.2,.2,.22]);bx(0,1.24,-.15,.7,.1,.66,[.36,.21,.13]);bx(0,1.9,-.55,.74,1.3,.16,[.2,.2,.22],0,cvRx(-.12));bx(0,2.62,-.66,.5,.26,.2,[.36,.21,.13]);for(const s of[-1,1]){bx(s*.44,1.4,-.2,.08,.3,.6,[.5,.5,.52]);bx(s*.3,2.2,-.48,.06,1,.04,[.9,.72,.1],.2)}
+    f(0,2.6,-1.2,rx).cyl(1.3,1.5,.7,10,P2);f(0,2.6,-.9,rx).torus(1.3,.1,10,4,[.2,.2,.22]);f(0,2.6,-1.1,rx).cyl(.5,.5,.5,8,[.1,.1,.1]);for(let i=0;i<6;i++){const an=i/6*TAU;bx(Math.cos(an)*.9,2.6+Math.sin(an)*.9,-.92,.08,.7,.04,[.5,.5,.52],0,qAxis(0,0,1,an,q0()))}
+    for(const[s,c]of[[-1,[.9,.92,.94]],[1,[.82,.36,.12]]]){bx(s*1.5,1.5,-.9,.9,1.3,.06,c,0,qAxis(0,0,1,s*.15,q0()));bx(s*1.5,1.5,-.86,.5,.1,.02,[.07,.07,.07],0,qAxis(0,0,1,s*.15+.78,q0()))}bx(-1.2,.75,.7,.5,.5,.5,P1,0,cvRy(.4));bx(1.3,.7,.6,.3,.9,.3,[.5,.5,.52])}
+  g.T=null};
+// a hall's column in its power's own make (the stock pillar of these two styles is a scaffold tower)
+IW_SOL.column=[.6,.6];IW_SOLH.column=9;
+IW_ART.draw.column=X=>{const B0=GB.prototype.box0,{f,g,a,S0}=X,h=a.h||9,i=a.i|0,MT=S0.metal,D=[.07,.075,.09],bx=(x,y,z,w,hh,d,c,em,q)=>{B0.call(f(x,y,z,q),w,hh,d,c,em)};
+  if(a.k==='varkesh'){   // heavy riveted plate: a splayed foot, an eight-sided shaft in three courses, lit bands between them, a corbelled head
+    f(0,.3,0).cyl(.7,.95,.6,8,scaleC(MT,.5));f(0,.66,0).cyl(.74,.7,.12,8,D);const n=3,ch=(h-2)/n;for(let c=0;c<n;c++){const y=.72+ch*(c+.5);f(0,y,0).cyl(.56,.6,ch-.16,8,scaleC(MT,.62+.06*(c%2)));f(0,.72+ch*(c+1)-.04,0).cyl(.62,.62,.1,8,D);f(0,.72+ch*(c+1)-.04,0).cyl(.635,.635,.035,8,[1,.5,.2],1);
+      for(let r=0;r<8;r++){const an=(r+.5)/8*TAU;for(const yy of[y-ch/2+.2,y+ch/2-.3])bx(Math.cos(an)*.585,yy,Math.sin(an)*.585,.05,.05,.05,[.4,.4,.42])}}
+    f(0,h-.9,0).cyl(.95,.6,.6,8,scaleC(MT,.5));f(0,h-.3,0).cyl(1,1,.6,8,scaleC(MT,.45));for(let r=0;r<4;r++){const an=r/4*TAU+.39;bx(Math.cos(an)*.62,1.5,Math.sin(an)*.62,.1,.5,.3,[.95,.72,.1],.3,cvRy(-an))}}
+  else{   // a pylon of welded hull beams: three mismatched beams leaning together, gusset plates, a collar, chains hanging from the head
+    const C=[[.42,.24,.15],[.3,.36,.34],[.5,.47,.38]];for(let b=0;b<3;b++){const an=b/3*TAU+i,r=.3;bx(Math.cos(an)*r,h/2,Math.sin(an)*r,.34,h,.26,C[(b+i)%3],0,qMul(cvRy(-an),qAxis(0,0,1,(b-1)*.03,q0()),q0()))}
+    for(const y of[.5,2.6,h*.55,h-1.2])bx(0,y,0,1,.3,1,[.2,.2,.22],0,cvRy(y+i));bx(0,.12,0,1.5,.24,1.5,[.25,.22,.2],0,cvRy(.3+i));bx(.1,1.4,.44,.5,.7,.05,[.5,.5,.52],0,cvRy(.2));bx(-.4,3.4,.1,.05,.6,.5,[.82,.36,.12]);
+    for(let c=0;c<3;c++){const an=c*2.1+i,l=1.6+((c+i)%3)*.9;for(let j=0;j<Math.round(l/.16);j++)bx(Math.cos(an)*.75,h-1.3-j*.16,Math.sin(an)*.75,j%2?.07:.03,.13,j%2?.03:.07,[.3,.3,.32]);bx(Math.cos(an)*.75,h-1.4-l,Math.sin(an)*.75,.16,.2,.16,[.36,.21,.13])}
+    bx(0,h-.4,0,1.5,.3,.4,[.2,.2,.22],0,cvRy(i));bx(0,h-.4,0,.4,.3,1.5,[.2,.2,.22],0,cvRy(i))}g.T=null};
+IW_ART.draw.brazier=X=>{const{f,a,S0}=X,k=a.k,D=[.1,.1,.11];if(k==='halcyon'){f(0,.5,0).cyl(.12,.3,1,10,[.86,.89,.91]);f(0,1.06,0).cyl(.36,.14,.12,12,[.9,.92,.94]);f(0,1.2,0).sphere(.2,5,8,[.5,1,.95],1)}
+  else if(k==='ostrova'){f(0,.45,0).cyl(.1,.3,.9,6,[.62,.48,.22]);for(let i=0;i<4;i++)f(Math.cos(i*1.6)*.12,1.2+i*.08,Math.sin(i*1.6)*.12,qAxis(0,0,1,(i-1.5)*.25,q0())).cyl(.08,0,.6,5,[.7,.5,1],.9)}
+  else{f(0,.4,0).cyl(k==='unbound'?.36:.2,k==='unbound'?.34:.38,.8,k==='unbound'?10:6,k==='unbound'?[.3,.2,.14]:D);f(0,.86,0).cyl(.44,.3,.14,8,D);f(0,1,0).cyl(.3,.34,.1,8,[1,.45,.12],1);X.P.cnFire=(X.P.cnFire||[]).concat([[X.wx(0,0),(X.p.y||0)+1.05,X.wz(0,0)]])}X.g.T=null};
+IW_ART.draw.trophy=X=>{const B0=GB.prototype.box0,{f,a,S0}=X,k=a.k,i=a.i|0,D=[.1,.1,.11];B0.call(f(0,.06,0),1.7,.12,.5,D);
+  if(k==='varkesh'){B0.call(f(0,1.2,0),.1,2.2,.1,scaleC(S0.metal,.6));B0.call(f(0,1.6,.06),1.4,1.1,.06,[[.9,.92,.94],[.2,.19,.28],[.42,.3,.2]][i%3],0,qAxis(0,0,1,(i%2?.1:-.1),q0()));B0.call(f(0,1.6,.1),1,.08,.02,[.07,.07,.07],0,qAxis(0,0,1,.6,q0()));B0.call(f(0,2.3,0),1.6,.08,.14,scaleC(S0.metal,.5))}
+  else if(k==='halcyon'){f(0,.5,0).cyl(.3,.34,.8,12,[.86,.89,.91]);f(0,1.5,0,qAxis(1,0,0,.4+i,q0())).torus(.4,.03,20,3,[.5,1,.95],.9);f(0,1.5,0).sphere(.16,5,8,[[.3,.6,.9],[.9,.7,.4],[.6,.9,.6]][i%3],.5)}
+  else if(k==='ostrova'){B0.call(f(0,1.1,-.1),1.6,2,.3,[.14,.13,.2]);for(let r=0;r<4;r++)for(let c=0;c<6;c++)B0.call(f(-.62+c*.25,.4+r*.48,.06),.2,.38,.06,[[.4,.18,.16],[.2,.25,.4],[.5,.42,.2],[.2,.34,.26]][(r*5+c+i)%4]);f(0,2.25,-.1).cyl(.08,0,.4,4,[.7,.5,1],.8)}
+  else{B0.call(f(0,1.1,0),.08,2,.08,[.5,.5,.52]);B0.call(f(0,1.5,.05),1.3,1,.05,[[.9,.92,.94],[.82,.36,.12],[.2,.19,.28],[.5,.54,.6]][i%4],0,qAxis(0,0,1,(i%2?.2:-.15),q0()));for(let j=0;j<3;j++)B0.call(f(-.4+j*.4,.9,.06),.03,.5+j*.1,.03,[.2,.2,.22])}X.g.T=null};
+IW_ART.draw.execdesk=X=>{const B0=GB.prototype.box0,{f,S0,a}=X,C=a.c||S0.acc,W1=[.09,.09,.1];B0.call(f(0,.8,0),3.8,.07,1.5,[.12,.12,.13]);B0.call(f(0,.84,0),3.6,.012,1.3,[.05,.08,.1],.15);B0.call(f(0,.4,.6),3.4,.72,.1,W1);for(const s of[-1,1])B0.call(f(s*1.7,.4,0),.14,.76,1.3,W1);B0.call(f(0,.66,.66),3,.03,.02,C,.9);
+  B0.call(f(-.9,1.1,-.2,cvRy(.3)),.9,.5,.04,[.07,.075,.09]);B0.call(f(-.9,1.1,-.22,cvRy(.3)),.8,.42,.012,[.1,.3,.4],.6);B0.call(f(.8,.87,.1),.5,.02,.36,[.86,.84,.78]);f(1.4,.95,-.2).cyl(.06,.08,.2,8,C,.3);X.g.T=null};
+IW_ART.draw.lowtable=X=>{const B0=GB.prototype.box0,{f,S0}=X;B0.call(f(0,.4,0),1.5,.05,.9,[.12,.12,.13]);for(const sx of[-1,1])for(const sz of[-1,1])B0.call(f(sx*.65,.2,sz*.36),.05,.4,.05,S0.metal);f(.3,.48,0).cyl(.08,.1,.12,8,S0.acc,.2);B0.call(f(-.3,.44,.1),.4,.02,.28,[.86,.84,.78]);X.g.T=null};
+IW_ART.draw.guardpost=X=>{const B0=GB.prototype.box0,{f,S0}=X;f(0,.02,0).cyl(.8,.8,.03,12,scaleC(S0.acc,.5));f(0,.035,0).torus(.8,.03,16,3,IW_ART.lit(S0),.8);B0.call(f(.3,.55,-.3),.12,1.1,.12,[.07,.075,.09]);B0.call(f(.3,1.14,-.3,cvRx(-.5)),.26,.03,.2,[.1,.3,.4],.6);X.g.T=null};
+IW_ART.draw.lootpile=X=>{const{f}=X,C=[[.42,.33,.2],[.24,.33,.3],[.45,.24,.16],[.36,.36,.38]];IW_ART.crate(X,-.5,0,0,1,.8,1,C[0],0);IW_ART.crate(X,.55,0,.15,.9,.6,.9,C[1],1);IW_ART.crate(X,0,.8,-.1,.7,.5,.7,C[2],2);f(.9,.3,-.5).cyl(.28,.28,.6,8,[.3,.36,.34]);X.g.T=null};
+function cnPlan(H){const k=H.cn||'varkesh',ceo=k==='ceo',own=ceo?'player':k==='unbound'?'pirate':k,S0=iwStyle(own,ceo?1:0,'me'),P=iwPlan(S0,prHash('cn'+k)%997),C=ceo?CNR.office:CNR.hall,A=CNR.ante,HP=Math.PI/2;
+  let mk=null;if(ceo)try{const id=Object.keys(MAKERS)[0];mk={id,name:MAKERS[id].name,col:hexRGB(MAKERS[id].col||'#f0b24a')}}catch(e){mk={name:'The maker',col:[.94,.7,.3]}}
+  const nmA=ceo?'Executive lobby':'Antechamber',nmH=ceo?`${mk.name} · the chair's office`:k==='unbound'?'The warlord\'s hall':`${FACTIONS[k]?FACTIONS[k].short:k} · the throne room`;P.names={ante:nmA,hall:nmH};
+  const Ra=P.room('ante',nmA,-A.hw,A.hw,-A.len,0,0,3.6,{cell:2});Ra.use='lobby';const z1=-A.len-.4,z0=z1-C.len,Rh=P.room('hall',nmH,-C.hw,C.hw,z0,z1,0,C.h,Object.assign({cell:2,lsp:ceo?7:9,banner:1,nopane:1},ceo?{no:{n:1}}:{}));Rh.use=ceo?'office':'cc';
+  P.door('ante','hall',0,ceo?2.6:3.6,{la:nmH,lb:nmA,top:ceo?2.7:3.3});P.stn('exit',0,-1.2,0,0,0,'Way out','leave the concept room',{leave:1,ly:2.4});P.spawn=[0,-2.6,Math.PI,0];
+  const guards=[],posts=[],cover=[],G=(x,z,yaw)=>{P.prop('guardpost',x,z,0,yaw);posts.push([x,z]);const n={x:x-.0,z:z+.0,y:0,yaw,role:'guard',act:'idle',room:'hall',cn:'guard'};P.person(n);guards.push(n);return n},cov=(x,z,hw,hd)=>cover.push([x,z,hw,hd]);
+  let tgt;
+  if(ceo){const dz=z0+4.2;P.prop('execdesk',0,dz,0,0,{c:mk.col});cov(0,dz,1.9,.75);tgt={x:0,z:dz-1.5,y:0,yaw:0,role:'officer',act:'work',room:'hall',cn:'target',name:null};P.person(tgt);
+    for(const[x,z,yw]of[[6.2,z1-5,-HP],[6.2,z1-9,-HP]]){P.prop('sofa',x,z,0,yw);cov(x,z,.5,1.2)}P.prop('sofa',3.2,z1-7,0,HP);P.prop('lowtable',4.7,z1-7,0,HP);P.prop('planter',8.6,z1-2,0,0);P.prop('planter',-8.6,z1-2,0,0);P.prop('cabinet',-9.3,z1-12,0,HP);P.prop('cabinet',-9.3,z1-14,0,HP);
+    P.person({x:5.3,z:z1-5,y:0,yaw:-HP,role:'officer',act:'talk',room:'hall'});P.person({x:4.2,z:z1-8.6,y:0,yaw:0,role:'civ',act:'idle',room:'hall'});
+    G(-2.6,z1-1.6,Math.PI);G(2.6,z1-1.6,Math.PI);G(-5,dz+1,HP*.5);G(5,dz+1,-HP*.5);P.prop('desk',-3.2,-5.6,0,HP);P.person({x:-4.3,z:-5.6,y:0,yaw:HP,role:'civ',act:'work',room:'ante'});P.prop('sofa',3.6,-5,0,-HP);
+    P.sign(0,4.6,z1-.3,mk.name,{t2:'office of the chair',far:40,big:1,room:'hall'})}
+  else{const tz=z0+3.4;P.prop('throne',0,tz,0,0,{k});cov(0,tz,1.9,1.5);tgt={x:0,z:tz-.15,y:k==='varkesh'?.62:k==='halcyon'?.44:k==='ostrova'?.6:.76,yaw:0,role:'officer',act:'sit',sit:true,room:'hall',cn:'target'};P.person(tgt);
+    // the nave: pillars down both sides, lights or fires between them, trophies along the walls
+    for(let i=0;i<5;i++){const z=z1-4-i*5.6;for(const s of[-1,1]){P.prop(k==='varkesh'||k==='unbound'?'column':'pillar',s*5.2,z,0,0,{r:k==='halcyon'?.4:.6,h:C.h,k,i:i*2+(s>0?1:0)});cov(s*5.2,z,.6,.6);if(i<4){P.prop('brazier',s*5.2,z-2.8,0,0,{k});P.prop('trophy',s*(C.hw-.5),z-2.8,0,-s*HP,{k,i:i*2+(s>0?1:0)})}}}
+    G(-2.2,z1-1.8,Math.PI);G(2.2,z1-1.8,Math.PI);G(-2.6,tz+3.4,0);G(2.6,tz+3.4,0);G(-3.4,(z0+z1)/2,HP);G(3.4,(z0+z1)/2,-HP);
+    P.person({x:-1.4,z:tz+2.2,y:0,yaw:Math.PI*.9,role:'officer',act:'talk',room:'hall'});
+    if(k==='unbound'){P.prop('lootpile',-7,z1-3,0,.3);P.prop('lootpile',7.2,z0+6,0,-.4);P.prop('longtable',3,(z0+z1)/2+5,0,HP,{len:4,mess:1});cov(3,(z0+z1)/2+5,1.02,2)}
+    P.prop('bench',-3.6,-4,0,HP);P.prop('bench',3.6,-4,0,-HP)}
+  P.cn={kind:k,room:'hall',target:{x:tgt.x,z:tgt.z,y:tgt.y||0,room:'hall',n:tgt},guards,posts,entry:[0,z1],cover,maker:mk};
+  P.extra=(g,gl,glow,fires,K)=>{try{cnDress(P,g,glow,S0,k,mk,z0,z1,C)}catch(e){lrErr(e)}};return P}
+function cnDress(P,g,glow,S0,k,mk,z0,z1,C){const B0=GB.prototype.box0,MT=S0.metal,D=[.07,.075,.09],A=S0.acc,lit=IW_ART.lit(S0),hw=C.hw,h=C.h,cz=(z0+z1)/2,rx=cvRx(Math.PI/2),bx=(x,y,z,w,hh,d,c,em,q)=>{B0.call(g.set(x,y,z,q),w,hh,d,c,em)};
+  if(k==='ceo'){const c=mk.col;
+    // the glass wall to space: mullions, a sill rail, a brow; the brand's mark on the west wall (an abstract: a ring cut by three bars), lit
+    for(let i=0;i<=8;i++)bx(-hw+i*hw/4,h/2,z0+.05,.1,h,.14,D);bx(0,.5,z0+.05,hw*2,.08,.16,D);bx(0,h-.3,z0+.2,hw*2,.6,.5,scaleC(S0.wall,.7));bx(0,1,z0+.12,hw*2,.05,.05,MT);bx(0,.012,z0+1.2,hw*2-1,.016,.08,c,.7);
+    g.set(-hw+.08,3,cz,qAxis(0,0,1,Math.PI/2,q0())).torus(1.3,.1,28,4,c,.9);for(let i=0;i<3;i++)bx(-hw+.1,2.5+i*.5,cz,.06,.16,3.2-i*.5,c,.9);bx(-hw+.06,3,cz,.04,3.6,4.4,[.05,.055,.065]);glow.push([-hw+1.5,3,cz,c,.5,6]);
+    // a long inlaid runner from the door to the desk, a lit ring under the desk, a coffered deckhead with one long lamp
+    bx(0,.012,cz+2,1.6,.016,C.len-8,scaleC(c,.3));for(const s of[-1,1])bx(s*.82,.014,cz+2,.04,.016,C.len-8,c,.6);g.set(0,.02,z0+4.2).torus(3,.04,36,3,c,.8);
+    for(let i=0;i<4;i++)for(let j=0;j<3;j++)bx(-hw+2.5+i*5,h-.12,z0+3.5+j*6.5,4.2,.1,5.6,scaleC(S0.ceil,.8));bx(0,h-.3,cz,.4,.1,C.len-4,[1,.96,.9],1);glow.push([0,3.5,z0+4,[.6,.75,1],.35,9]);
+    // lounge: a rug and a low screen; the lobby: the mark again, small, over the desk
+    bx(5,.012,z1-7,5,.016,6.6,scaleC(c,.22));bx(hw-.06,2,z1-7,.05,1.3,3,D);bx(hw-.09,2,z1-7,.02,1.14,2.8,[.06,.14,.2],.5);g.set(-4.94,2.2,-5.6,qAxis(0,0,1,Math.PI/2,q0())).torus(.4,.04,20,3,c,.9);return}
+  // the nave's runner, the deckhead's ribs, the far wall behind the throne
+  const RC=k==='varkesh'?[.5,.14,.08]:k==='halcyon'?[.2,.5,.52]:k==='ostrova'?[.3,.14,.4]:[.36,.21,.13];bx(0,.012,cz,3.2,.016,C.len-2,RC);for(const s of[-1,1])bx(s*1.62,.014,cz,.06,.016,C.len-2,k==='ostrova'?[.62,.48,.22]:lit,.5);
+  for(let i=0;i<6;i++){const z=z1-1.2-i*5.6;if(k==='halcyon'){g.set(0,h-.6,z-2.8).torus(2.2,.05,32,3,lit,1);g.set(0,h-.3,z-2.8).cyl(.05,.05,.6,5,[.9,.92,.94]);glow.push([0,h-2,z-2.8,[.7,1,.96],.3,7])}
+    else if(k==='ostrova'){for(const s of[-1,1])bx(s*hw/2,h-1.2,z,hw+.4,.3,.4,[.14,.13,.2],0,qAxis(0,0,1,-s*.42,q0()));g.set(0,h-.5,z).cyl(0,.12,.5,5,[.7,.5,1],.9)}
+    else{bx(0,h-.5,z,hw*2-.2,k==='varkesh'?1:.5,k==='varkesh'?.7:.3,scaleC(MT,k==='varkesh'?.5:.6));if(k==='varkesh'){bx(0,h-1.05,z,hw*2-3,.08,.3,[1,.5,.2],.9)}else for(let j=0;j<3;j++)bx(-5+j*5+(i%2),h-1.4,z,.03,1.6,.03,[.2,.2,.22])}}
+  if(k==='varkesh'){bx(0,h/2,z0+.2,hw*2,h,.3,scaleC(MT,.45));for(const s of[-1,1]){bx(s*4.4,4,z0+.4,2.2,6.4,.12,scaleC(A,.8),.1);bx(s*4.4,5.4,z0+.48,1.2,.2,.02,D,0,qAxis(0,0,1,.78,q0()));bx(s*4.4,5.4,z0+.48,1.2,.2,.02,D,0,qAxis(0,0,1,-.78,q0()))}for(const s of[-1,1])for(let i=0;i<5;i++)bx(s*1.9,.02,z1-3-i*5.6,.3,.03,3.6,[1,.45,.12],.8);glow.push([0,3,z0+3,[1,.5,.2],.7,9])}
+  else if(k==='halcyon'){for(const s of[-1,1]){bx(s*2.6,.02,cz,.9,.03,C.len-3,[.1,.4,.45],.35);bx(s*2.6,.04,cz,.5,.012,C.len-3,[.4,.9,.9],.5)}for(let i=0;i<7;i++)bx(-hw+1.5+i*(hw*2-3)/6,h/2,z0+.1,.1,h,.3,[.9,.92,.94]);bx(0,h/2,z0+.06,hw*2,h,.04,[.5,.8,.85],.25);glow.push([0,4,z0+3,[.7,1,.96],.7,10])}
+  else if(k==='ostrova'){const BR=[.62,.48,.22];for(const s of[-1,1])for(let i=0;i<9;i++){bx(s*(1+i*.9),h*.45,z0+.2,.05,h*.9-i*.5,.05,BR);bx(s*(1+i*.9),2+i*.5,z0+.2,.9,.05,.05,BR)}g.set(0,6.4,z0+.3,rx).torus(1.6,.06,24,4,BR);g.set(0,6.4,z0+.26,rx).cyl(1.5,1.5,.04,24,[.4,.2,.6],.6);glow.push([0,5,z0+3,[.7,.5,1],.7,9])}
+  else{for(let i=0;i<8;i++){const x=-hw+1.2+i*2.3;bx(x,h-2.2-(i%3)*.5,z0+.3,.03,3+(i%3),.03,[.2,.2,.22]);bx(x,h-4.2-(i%3)*1,z0+.3,.6,.5,.4,[[.42,.24,.15],[.3,.36,.34],[.5,.47,.38]][i%3],0,cvRy(i))}bx(0,5,z0+.15,7,3,.06,[.36,.21,.13],0,qAxis(0,0,1,.03,q0()));for(const[a,l]of[[.78,3.4],[-.78,3.4]])bx(0,5,z0+.2,l,.26,.03,[.07,.07,.07],0,qAxis(0,0,1,a,q0()));g.set(0,5,z0+.22,rx).torus(.8,.1,14,4,[.07,.07,.07]);glow.push([0,3,z0+3,[1,.6,.3],.6,9])}
+  for(const f of P.cnFire||[])glow.push([f[0],f[1]+.6,f[2],[1,.55,.2],.5,4.5]);g.T=null}
+// the fires' flames, each frame
+function cnPost(H,rel,t){const L=H.Pl&&H.Pl.cnFire;if(!L)return;const fl=htUnit('flame');G.enable(G.BLEND);G.blendFunc(G.ONE,G.ONE);G.depthMask(false);for(let i=0;i<L.length;i++){const f=L[i],s=.55+.12*Math.sin(t*9+i*2)+.06*Math.sin(t*23+i);rel(f[0],f[1],f[2],H.q,s*.7,s,s*.7);drawMesh(fl,MM,[1,.55,.15],ZERO3,.9);rel(f[0],f[1]+.1,f[2],H.q,s*.4,s*.7,s*.4);drawMesh(fl,MM,[1,.9,.5],ZERO3,.8)}G.disable(G.BLEND);G.depthMask(true)}
+const CN_SITE=iwSite({names:{ante:'Antechamber',hall:'Hall'},alive:H=>!!(S.player&&S.player.docked==='station'&&S.player.sector===H.sid),key:H=>'cn'+(H.cn||''),plan:cnPlan,role:H=>'owner',
+  title:H=>`Concept room · ${H.Pl&&H.Pl.names?H.Pl.names.hall:''}`,status:H=>'not part of play yet',use:(H,s)=>{if(s.leave){lrLeave();return true}return false},post:cnPost});
+function cnEnter(kind){const P=S.player;if(LR||(typeof HT!=='undefined'&&HT))return'';if(!P||P.docked!=='station'||!W||!W.player)return'Concept rooms open while docked at a station.';const R=S.stations[P.sector],fr=drFrame(R);
+  return iwEnter(CN_SITE,{dk:'station',O:fr.O,q:fr.q,sid:R.sid,x:{cn:kind},hello:'A concept room: to look at, not yet part of play.'})}
+if(typeof PT_J!=='undefined')for(const[k,nm]of[['ceo','A maker\'s corporate office (the chair\'s floor)'],['varkesh','Varkesh throne room'],['halcyon','Halcyon throne room'],['ostrova','Ostrova throne room'],['unbound','An Unbound warlord\'s hall']])
+  PT_J.push(['cn_'+k,'Concept',nm,'a room to look at: not part of play yet (assassinations come later)',()=>{try{ptDock('mw')}catch(e){}return cnEnter(k)}]);
 
 //@src 16zzzzzzzzzzzzzzzzzzzz_cockpit.js
 // ============================================================ the cockpit view, rebuilt (2 Dec 2026)

@@ -5280,3 +5280,36 @@ already paid). Checked in `colwalk.py`; playtest jumps "The hotel room" and "The
   boarding; crack a strongroom's safe; get through an alarm lockdown (hack or cut a locked door, or shut the alarm off). A real
   boarding or the station's exercise counts; no hull or cash beyond boarding's own, so Act V's "Getting ready" is unchanged.
   Playtest jumps "strongroom" (new) with "stairs" and "lockdown" stand for them in the menu's storyline list.
+
+### Charts from the black-market dealer (the user, 7 Dec 2026: "Cartographer and black market dealer should be merged. Keep the back room aesthetic.")
+No cartographer any more (no stall, no person). The back-room dealer ("Charts? Codes? A quiet way in?", the fourth line of his
+talk) and every roaming black-market dealer sell what the cartographer sold: ruin and wreck locations, access codes and safe routes
+(one in five codes and routes fake), seeded per galaxy as before, alongside their wares, rumours and stolen blueprints. Paid to the
+back room's owner, or to a roaming dealer's patron. **Where:** only where there is a back room (a lawless place: a freeport, an
+Unbound station, a lawless colony) and wherever a roaming dealer is. Opus's choice (the cleaner of the two): a power's colony gets
+no back room, since a power's places sell only their own house's gear (the coordinator's ruling on black markets), so a power's
+colony no longer sells charts. The storyline step is now "Buy a chart from a black-market dealer". The cartographer's art
+(`npc.chart`, its stand, in `k_ruinart.js`) is unused now (Fable may retire it). Checked in `vendors.py`, `walkruins.py`;
+playtest jump "Charts from the back-room dealer".
+
+### Random layouts, the objective a fixed number of rooms away (the user, 7 Dec 2026)
+(user: "Randomize layouts of assaults but make sure the bridge is x rooms away from the entry point always (based on size).")
+`bdLayRandom` in `16…db_bdlayout.js`. Every boarding's layout is drawn afresh: which compartments and in what order, the side
+branches and dead ends and where they hang, where the stairwells and the cross passage fall, which way each stair goes, the doors'
+kinds, the extra doorways. Seeded per boarding: a real boarding's target record carries the seed (`st.seed`), so a reload and
+every co-op pilot get the same ship (the host sends it); an exercise draws a new one each time.
+- **The route is exactly N rooms** from the entry compartment to the objective, the objective counted and the entry not;
+  stairwells, lifts and cross passages are connectors and do not count. Untuned `BDR.N`: escort 3 (corvettes board as escorts),
+  destroyer 5, carrier 7, Depot 6, Station levels 1 to 5: 6 to 10. Branches and dead ends hang off the route and lead nowhere, and
+  extra doorways only join neighbours on it, so nothing shortens it (`bdLayRoute` measures it; `boardlayouts.py` checks 80 draws
+  of every type).
+- **Kept on every draw** (the art, the jumps and the tests rely on them): an escort's crew mess and engineering (in either
+  order; a store room off one sometimes); a destroyer's gun deck; a carrier's hangar deck with flight
+  control right after it (the window) and a stairwell with a lift just before the hangar, a cross passage after flight control,
+  an armoury and a security office; a Station's stairwell and lift to a lift lobby (security office and armoury off it), its
+  private core at the end (private passage, office, command passage from level 3, command centre; a strongroom off the office),
+  its concourse and wings; a Depot's private core.
+- The garrison is unchanged in size; it now sees that every compartment on the route holds at least one defender when there are
+  two more defenders than compartments (one is taken from the most crowded compartment).
+- Every compartment, side rooms and dead ends too, has its alarm panel by its door.
+- `BDR.on=false` keeps the fixed layouts (the older tests that walk them by name: `boardship.py`, `boardmore.py`).

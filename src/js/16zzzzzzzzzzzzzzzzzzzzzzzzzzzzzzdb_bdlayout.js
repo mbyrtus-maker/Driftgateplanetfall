@@ -46,7 +46,7 @@ const BDL={
     {id:'cic',name:'Combat information centre',use:'office',hw:7,len:14,h:3.8,gw:1.1,door:'lock',wall:['servers','console']},
     {id:'bridge',name:'Bridge',use:'cc',hw:7,len:14,h:4,gw:1.4,door:'key',obj:1}]})};
 // the layout for a boarding: M.kind ('escort', 'destroyer', 'carrier'; 'depot' or 'station' with M.lvl), M.name seeds the details
-function bdLayout(M){const k=M&&M.kind||'escort';if(k==='depot'||k==='station')return bdLayBase(M);const f=BDL[k]||BDL.escort,L=f();return L.seq?bdLayStrip(L,prHash('bdl'+(M&&M.name||k))):L}
+function bdLayout(M){const k=M&&M.kind||'escort';if(BDR.on&&!(M&&M.wreck)&&BDR.N[bdLayNk(M)]!=null)return bdLayRandom(M);if(k==='depot'||k==='station')return bdLayBase(M);const f=BDL[k]||BDL.escort,L=f();return L.seq?bdLayStrip(L,prHash('bdl'+(M&&M.name||k))):L}
 // ---- a ship's compartments end to end along -z, each door offset to one side or the other (so a room is crossed, not run down
 // its middle); cover in rows across each compartment with a lane down the middle; wall dressing between the rows
 function bdLayStrip(L,seed){const rn=cvBrRng(seed||1),R=[],D=[],C=[],props=[],craft=[],robots=[],by={},lifts=[],deads=[];let z1=0,gi=0,prev=null,side=1,sec=null,obj=null;
@@ -132,3 +132,106 @@ function bdLayBase(M){const L=clamp((M&&M.lvl)|0,0,5),st=L>0,seq=[];
   const out=bdLayStrip({kind:st?'station':'depot',keyRoom:st?'conc':'craft',tube:'Docking collar',seq},prHash('bdb'+((M&&M.name)||'')));
   // the private door's officer is the station's: his key also opens the command centre's door on the higher levels
   return out}
+
+// ============================================================ random layouts, the objective a fixed number of rooms away (the user, 7 Dec 2026)
+// "Randomize layouts of assaults but make sure the bridge is x rooms away from the entry point always (based on size)."
+// Every boarding's layout is drawn afresh: which compartments, their order, the side branches and dead ends, where the stairwells
+// and the cross passage fall, which way the decks go, the doors' kinds (and the extra doorways). It is seeded per boarding (M.seed:
+// a real boarding's target record carries it, so a reload and every co-op pilot get the same ship; an exercise draws a new one each
+// time) or, with no seed, by the target's name. The route is always exactly BDR.N rooms from the entry compartment to the objective
+// (the objective counted, the entry not; stairwells, lifts and cross passages are connectors and do not count). Branches and dead
+// ends hang off the route and lead nowhere, and extra doorways only join neighbours on it, so nothing shortens it.
+// Kept on every draw (the art, the playtest jumps and the tests look for them): an escort's crew mess and engineering (either
+// order); a destroyer's gun deck; a carrier's hangar deck with flight control after it
+// (the window) and a stairwell with a lift before the hangar; a Station's stairwell and lift up or down to a lift lobby (its
+// security office and armoury off it) and its private core at the end (private passage, office, command passage on level 3 and up,
+// command centre; a strongroom off the office); a Depot's private core the same, smaller. UNTUNED: BDR.
+// on: false keeps the fixed layouts (the older tests that walk them by name)
+const BDR={on:true,N:{escort:3,corvette:3,destroyer:5,carrier:7,depot:6,station1:6,station2:7,station3:8,station4:9,station5:10},doorLock:.45,doorBulk:.12};
+function bdLayNk(M){const k=M&&M.kind||'escort';return k==='station'?'station'+clamp((M.lvl)|0,1,5):k==='depot'||(k==='station'&&!(M.lvl|0))?'depot':k}
+function bdLaySeed(M){if(M&&M.seed==null&&M.st&&M.st.seed!=null)M.seed=M.st.seed;if(M&&M.seed==null&&M.ex)M.seed=1+Math.floor(Math.random()*2e9);return M&&M.seed!=null?(M.seed>>>0)||1:prHash('bdr|'+bdLayNk(M)+'|'+((M&&M.name)||''))}
+// the compartments a draw is made from
+const BDR_SHIP={mess:{name:'Crew mess',use:'tavern',hw:7,len:15,h:3.6,gw:.9,wall:['vend','cabinet']},quarters:{name:'Crew quarters',use:'bed',hw:7,len:16,h:3.4,gw:1,wall:['bunk','locker']},
+  armoury:{name:'Armoury',use:'store',hw:6,len:13,h:3.6,gw:.9,wall:['lockers','cabinet']},eng:{name:'Engineering',use:'shop',hw:8,len:19,h:4.2,gw:1.15,wall:['machine','toolrack','genset']},
+  guns:{name:'Gun deck',use:'defence',hw:7,len:16,h:4,gw:1.3,wall:['gunseat','cyls'],emp:1},magazine:{name:'Magazine',use:'store',hw:6,len:13,h:3.6,gw:.8,wall:['lockers','cyls']},
+  cic:{name:'Combat information centre',use:'office',hw:7,len:14,h:3.8,gw:1.1,wall:['servers','console']},medbay:{name:'Medical bay',use:'office',hw:6,len:12,h:3.6,gw:.8,wall:['bed','cabinet']},
+  hangar:{name:'Hangar deck',use:'hangar',hw:15,len:38,h:8,gw:1.5,dw:3.2,craft:1},flight:{name:'Flight control',use:'office',hw:6,len:12,h:3.6,gw:.8,wall:['servers','cabinet']}};
+const BDR_BASE={spine:{name:'Service passage',use:'store',hw:5,len:14,h:3.4,gw:.6},craft:{name:'Workshop',use:'shop',hw:8,len:14,h:4.4,gw:1,wall:['machine','toolrack','genset']},
+  warehouse:{name:'Warehouse',use:'store',hw:10,len:18,h:6,gw:1,wall:['shelf','lockers']},crewdeck:{name:'Crew deck',use:'bed',hw:8,len:14,h:4,gw:.8,wall:['bunk','locker']},
+  hall:{name:'Market hall',use:'market',hw:10,len:20,h:5,gw:1,wall:['stall']},arcade:{name:'Arcade',use:'conc',hw:8,len:18,h:5,gw:.9,wall:['bench','vend']}};
+const BDR_WING=[['market','Market wing','market',['stall']],['store','External storage','store',['shelf','lockers']],['defence','Defence platform','defence',['gunseat','console']],['crew','Hangar wing','crew',['bunk','locker']],['yard','Shipyard overlook','yard',['console','servers']]];
+const BDR_SIDE={stores:{name:'Stores',use:'store',wall:['shelf']},brig:{name:'Brig',use:'store',wall:['locker']},galley:{name:'Galley',use:'tavern',wall:['cabinet']}};
+function bdLayRandom(M){const nk=bdLayNk(M),seed=bdLaySeed(M),rn=cvBrRng(seed),N=BDR.N[nk],k=M&&M.kind||'escort',lv=clamp((M&&M.lvl)|0,0,5),st=k==='station'&&lv>0,base=k==='depot'||k==='station',
+    pick=a=>a.splice(Math.floor(rn()*a.length),1)[0],shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(rn()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a},room=(id,d,o)=>Object.assign({id},d,o||{}),R=BDK_RISE();
+  // ---- the route: the entry, the rooms between, the objective (exactly N after the entry)
+  let main=[],fixedEnd=[];
+  if(!base){main.push(room('breach',{name:'Boarding breach',use:'store',hw:5,len:12,h:3.6,gw:.8}));
+    const pool=Object.keys(BDR_SHIP).filter(i=>i!=='hangar'&&i!=='flight'&&!(k==='escort'&&(i==='guns'||i==='cic'||i==='magazine'))&&!(k==='carrier'&&i==='guns'));shuf(pool);
+    // a destroyer always has her gun deck (its heavy laser emplacement)
+    if(k==='destroyer'){pool.splice(pool.indexOf('guns'),1);pool.push('guns')}
+    // an escort is her crew mess and engineering, in either order (the alarm runners' jumps and tests use them)
+    if(k==='escort'){for(const id of['mess','eng']){pool.splice(pool.indexOf(id),1);pool.push(id)}}
+    const mids=[];if(k==='carrier'){const n=N-1-2;for(let i=0;i<n;i++)mids.push(room(pool.pop(),BDR_SHIP[pool[pool.length]]||{}))}else for(let i=0;i<N-1;i++)mids.push(room(pool[pool.length-1],{}))&&pool.pop();
+    for(const q of mids)Object.assign(q,BDR_SHIP[q.id],{id:q.id});
+    if(k==='carrier'){// the hangar and flight control (the window onto it) somewhere after the first room
+      const at=1+Math.floor(rn()*(mids.length-1));mids.splice(at,0,room('hangar',BDR_SHIP.hangar,{robot:1}),room('flight',BDR_SHIP.flight,{win:[-4.1,4.1,1.65,2.75]}));const pv=mids[at-1];pv.hw=Math.max(pv.hw,8)}
+    main.push(...mids);main.push(room('bridge',{name:'Bridge',use:'cc',hw:k==='carrier'?7:k==='destroyer'?6.5:6,len:k==='escort'?12:14,h:k==='carrier'?4:3.8,gw:1.4,obj:1}))}
+  else{main.push(room('hangar',{name:st?'Hangar · public berths':'Hangar',use:'hangar',hw:12+lv,len:24+2*lv,h:8,gw:1.2,craft:1+lv,robot:lv>=3?1:0}));
+    const priv=[room('pass',{name:'Private passage',use:'store',hw:4.5,len:8,h:3.4,gw:.6,door:'key'}),room('office',{name:'Office',use:'office',hw:8,len:12,h:4.2,gw:.9,wall:['cabinet','servers'],door:null})];
+    if(lv>=3)priv.push(room('hallu',{name:'Command passage',use:'store',hw:5,len:9,h:3.2,gw:.7,door:'lock'}));
+    priv.push(room('cc',{name:'Command centre',use:'cc',hw:10,len:12,h:4.6,gw:1.6,door:lv>=3?'key':'lock',obj:1,objName:'Command console',objSub:st?'take the station':'take the depot',objUse:'Take the command console'}));
+    const lobby=st?[room('lobby',{name:'Lift lobby',use:'conc',hw:9,len:10,h:4.2,gw:.6,wall:['planter','bench'],door:'lock'})]:[];
+    const nPub=N-priv.length-lobby.length,pool=Object.keys(BDR_BASE);shuf(pool);const pub=[];
+    if(st)pub.push(room('conc',{name:'Concourse',use:'conc',hw:9+lv,len:24+4*lv,h:6+.5*lv,gw:1.3,wall:['planter','bench']}));
+    if(st&&lv>=4&&pub.length<nPub)pub.push(room('prom',{name:'Garden promenade',use:'conc',hw:8+lv,len:22+2*lv,h:6,gw:1.1,wall:['planter','bench']}));
+    while(pub.length<nPub&&pool.length){const id=pool.pop();pub.push(room(id,BDR_BASE[id]))}shuf(pub);
+    // before the lift: a wide compartment (the lift's doors need room either side of the stairwell)
+    if(st){const wi=pub.findIndex(q=>q.hw>=8);if(wi>=0&&wi!==pub.length-1)pub.push(pub.splice(wi,1)[0]);if(pub[pub.length-1].hw<8)pub[pub.length-1].hw=8}
+    main.push(...pub,...lobby,...priv)}
+  // ---- the officer, the robots, the security console, the doors
+  const mids=main.slice(1,-1).filter(q=>!['pass','office','hallu','lobby','flight'].includes(q.id));
+  const keyRoom=(mids[Math.floor(rn()*mids.length)]||main[1]).id;
+  {const rb=mids.filter(q=>!q.robot&&!q.emp);shuf(rb);const nr=k==='carrier'?1:1;for(let i=0;i<nr&&rb.length;i++)rb.pop().robot=1}
+  const secHere=k==='carrier'||st;if(k==='escort')main.find(q=>q.id==='eng').sec=1;else if(!secHere){const sq=mids.filter(q=>!q.craft);(sq[Math.floor(rn()*sq.length)]||main[1]).sec=1}
+  main.forEach((q,i)=>{if(i===0||q.door!==undefined&&base&&['pass','office','hallu','cc','lobby'].includes(q.id))return;if(i===1){q.door='bulk';return}if(q.obj){q.door=k==='depot'?'lock':'key';return}const r=rn();q.door=r<BDR.doorBulk?'bulk':r<BDR.doorBulk+BDR.doorLock?'lock':null});
+  if(k==='carrier'){const f=main.find(q=>q.id==='flight');f.door=null}
+  // ---- the side branches and dead ends: which, and off which compartment (the side a turn allows: below)
+  const sides=[];if(k!=='escort'){
+    if(k==='destroyer'){const c=shuf(['strong','arms','secoff','stores','brig']).slice(0,1+(rn()<.5?1:0));sides.push(...c)}
+    else if(k==='carrier'){sides.push('arms','secoff');if(rn()<.6)sides.push(shuf(['strong','stores','brig','galley'])[0])}
+    else{sides.push('tavern','arms','strong');if(st)sides.push('secoff');for(let i=0;i<Math.min(lv,5);i++)sides.push('wing'+i);if(!st&&rn()<.5)sides.push('stores')}}
+  else if(rn()<.4)sides.push('stores');
+  // ---- the decks: stairwells (taking over the door of the compartment after them) and, on the big ones, a cross passage
+  const R0=R,up=rn()<.5?R0:-R0,second=rn()<.5?up:-up,seq=[];
+  const stair=(id,rise,o)=>Object.assign({id,name:rise>0?'Stairs up':'Stairs down',use:'store',hw:3.2,len:14,h:3.6,gw:.35,stair:rise},o||{});
+  let st1=-1,st2=-1,turn=-1;const n=main.length;
+  if(k==='destroyer')st1=2+Math.floor(rn()*(n-3));
+  else if(k==='carrier'){st1=main.findIndex(q=>q.id==='hangar');const fi=main.findIndex(q=>q.id==='flight');turn=fi+Math.floor(rn()*Math.max(1,n-2-fi));const c2=[];for(let i=turn+2;i<n;i++)c2.push(i);st2=c2.length?c2[Math.floor(rn()*c2.length)]:-1}
+  else if(st){st1=main.findIndex(q=>q.id==='lobby');const pi=main.findIndex(q=>q.id==='pass');turn=pi;const c2=[];for(let i=pi+2;i<n;i++)c2.push(i);st2=c2.length?c2[Math.floor(rn()*c2.length)]:-1}
+  else if(k==='depot'){const pi=main.findIndex(q=>q.id==='pass');st1=2+Math.floor(rn()*(pi-1));turn=pi}
+  // the compartment just before the turn takes no side room on the turn's side; after the turn every side room goes outward (east)
+  const turnSide=1;
+  main.forEach((q,i)=>{if(i===st1||i===st2){const s0=stair(i===st1?'stairs':'stairs2',i===st1?up:second,i===st1&&(k==='carrier'||st)?{lift:{side:1}}:{});s0.door=q.door;if(q.door==='key')s0.sname=s0.name+' · officer\'s door';q.door=null;seq.push(s0)}
+    seq.push(q);if(i===turn)seq.push({id:'xpass',name:'Cross passage',use:'store',turn:turnSide,len:Math.min(10,q.len),h:3.4,gw:.35,door:null})});
+  // where each side room hangs: a compartment of the route with room for it, never the entry, never a stairwell
+  
+  const used={},put=(sid,par,o)=>{const pi=seq.findIndex(q=>q.id===par),tI=seq.findIndex(q=>q.turn),after=tI>=0&&pi>tI;let nx=pi+1;while(nx<seq.length&&seq[nx].par)nx++;const beforeTurn=tI>=0&&nx===tI;let dir=after?1:beforeTurn?-1:(rn()<.5?-1:1);const key=par+dir;if(used[key])dir=after||beforeTurn?null:-dir;if(dir==null||used[par+dir])return false;used[par+dir]=1;
+      const P=seq[pi],len=Math.min(o.len||10,(P.len||12)-2);if(len<6)return false;let j=pi+1;while(j<seq.length&&seq[j].par)j++;seq.splice(j,0,Object.assign({par,dir,at:.5,ww:o.ww||12,len,h:o.h||3.6},o,{id:sid,len}));return true};
+  const cand=()=>shuf(seq.filter((q,i)=>i>0&&!q.par&&!q.stair&&!q.turn).map(q=>q.id).filter(id=>!['pass','hallu','lobby','office'].includes(id)));
+  // the fixed homes first (a Station's security office and armoury off the lift lobby, a strongroom off a base's office)
+  sides.sort((a,b)=>(/^(secoff|arms|strong)$/.test(b)?1:0)-(/^(secoff|arms|strong)$/.test(a)?1:0));
+  for(const sd of sides){let o;
+    if(sd==='arms')o={name:'Armoury',use:'store',gw:.5,door:'lock',dead:'armoury',wall:['lockers','cabinet']};else if(sd==='secoff')o={name:'Security office',use:'office',gw:.5,door:null,dead:'secoff',sec:1,wall:['servers','console']};
+    else if(sd==='strong')o={name:base?'Strongroom':'Captain\'s strongroom',use:'office',gw:.4,door:k==='depot'?'lock':'key',dead:'strong',wall:['cabinet']};else if(sd==='tavern')o={name:st?'Station tavern':'Tavern',use:'tavern',ww:14,len:12,h:4.2,gw:.8,wall:['kegs','booth','vend']};
+    else if(sd.startsWith('wing')){const w=BDR_WING[+sd.slice(4)];o={name:w[1],use:w[2],ww:16,len:12,h:5,gw:.7,wall:w[3]}}else o=Object.assign({gw:.3,door:rn()<.5?'lock':null},BDR_SIDE[sd]);
+    const sid=sd.startsWith('wing')?BDR_WING[+sd.slice(4)][0]:sd==='arms'?'arms':sd;
+    // the fixed homes: a Station's security office and armoury off the lift lobby, a strongroom off the office
+    const home=st&&(sd==='secoff'||sd==='arms')?['lobby']:base&&sd==='strong'?['office']:cand();for(const par of home)if(put(sid,par,o))break}
+  const L={kind:k==='station'&&!lv?'depot':k,keyRoom,tube:base?'Docking collar':undefined,seq,decked:1,random:1};
+  const out=bdLayStrip(L,seed);out.N=N;out.seed=seed;return out}
+function BDK_RISE(){return typeof BDECK!=='undefined'?BDECK.rise:4.5}
+// the rooms on the shortest way from the entry compartment to the objective (stairwells, lifts and cross passages not counted)
+function bdLayRoute(L){const by={},adj={};for(const r of L.rooms){by[r.id]=r;adj[r.id]=[]}for(const d of L.doors){if(!adj[d.a]||!adj[d.b])continue;adj[d.a].push(d.b);adj[d.b].push(d.a)}
+  const start=L.rooms.find(r=>r.id!=='bay').id,goal=L.obj.room,cost=id=>{const r=by[id];return r.stair||r.lift||r.turn?0:1},D={[start]:0},Q=[start];
+  // 0-1 breadth first: a connector costs nothing
+  while(Q.length){const u=Q.shift();for(const v of adj[u]){const c=D[u]+cost(v);if(D[v]==null||c<D[v]){D[v]=c;if(cost(v))Q.push(v);else Q.unshift(v)}}}return D[goal]}

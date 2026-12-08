@@ -1,6 +1,6 @@
 # usage: python3 tools/tests/walkruins.py   (DG_OUT=<folder> keeps screenshots)
 # Walk around step 5 (7 Dec 2026): ruins and wrecks on foot. (tools/tests/ruins.py is the older test of digging ruins with a
-# mining laser.) The cartographer at a freeport (locations, access codes, safe routes; paid to the place's owner); landing by a
+# mining laser.) The back-room dealer at a freeport sells charts (locations, access codes, safe routes; paid to the place's owner; the cartographer merged into the dealer, 7 Dec 2026); landing by a
 # found ruin and going in on foot with the mining key; the layout by size (3 compartments for a small site), dark, locked, robots;
 # the caches hold the site's own loot and the last one always holds something; you carry only what you and your drone can; a bought
 # code opens the locks; leaving ships your finds by a Compact freighter to your Lair's stash (fee to the Compact); the ruin keeps
@@ -31,17 +31,17 @@ async def main():
     async def shot(n,w=900):
       if OUT:await pg.wait_for_timeout(w);await pg.screenshot(path=os.path.join(OUT,n))
     await ev("(()=>{htLock=function(){};S.player.credits=Math.max(S.player.credits,30000);S.ledger0=ledger();if($('dock').hidden)openDock('home');return 1})()")
-    # ---- the cartographer at the freeport
+    # ---- charts from the back-room dealer at the freeport (no cartographer any more)
     await ev("(()=>{if($('dock').hidden)openDock('home');dockClick('depotwalk','');return 1})()");await pg.wait_for_timeout(2500)
-    r=json.loads(await ev("""(()=>{const H=LR,P=S.player,pl=vdPlace(H),s=H.st.find(x=>x.wkChart);if(!s)return JSON.stringify({none:1});H.x=s.x;H.z=s.z;H.y=s.y;lrUseS(s);const html=document.getElementById('lrMenu').innerHTML;
+    r=json.loads(await ev("""(()=>{const H=LR,P=S.player,pl=vdPlace(H),s=H.st.find(x=>x.vendor&&x.vdi===2);if(!s)return JSON.stringify({none:1});H.x=s.x;H.z=s.z;H.y=s.y;lrUseS(s);const talk=H.panel;lrPanelAct('vdt','charts');const html=document.getElementById('lrMenu').innerHTML,carto=H.st.some(x=>x.wkChart)||H.Pl.npc.some(n=>n.chart);
       let k=0;while(!wkChartStock(pl).some(x=>x.kind==='code'&&!x.fake&&pfSolid(ruById(+x.key.split('|')[1]).sid||'')&&ruById(+x.key.split('|')[1]).sz!=='C'&&wkChartStock(pl).some(y=>y.key==='loc|'+x.key.split('|')[1]))&&k++<40)S.T+=WK.per;
       const L=wkChartStock(pl),c=L.find(x=>x.kind==='code'&&!x.fake&&pfSolid(ruById(+x.key.split('|')[1]).sid||'')&&ruById(+x.key.split('|')[1]).sz!=='C'&&L.some(y=>y.key==='loc|'+x.key.split('|')[1]));if(!c)return JSON.stringify({noCode:L.map(x=>x.key)});const id=+c.key.split('|')[1],loc=L.find(y=>y.key==='loc|'+id);
       const c0=P.credits,t0=S.econ.treasury.neutral;lrPanelAct('wkch',loc.key);lrPanelAct('wkch',c.key);const s2=ruById(id);window.__ru=id;
-      return JSON.stringify({panel:H.panel,html:html.includes('Cartographer'),kinds:[...new Set(L.map(x=>x.kind))],paid:c0-P.credits,got:S.econ.treasury.neutral-t0,want:loc.price+c.price,found:!!s2.found[pkeyOf(P)],lead:P.leads&&P.leads[0]&&P.leads[0].src,keys:(P.wkKeys||[]).map(k=>k.kind+':'+k.site),reach:(()=>{const q=iwReach(H);return(q.cut||q.unreached||[]).length})(),sz:s2.sz,fate:wkFate(s2)})})()"""))
-    chk('a cartographer in the freeport sells locations, access codes and safe routes; a location marks the ruin and goes in the journal ("a cartographer\'s chart"), a code goes on your key ring; every credit to the freeports\' purse',
-        r.get('panel')=='wkchart' and r.get('html') and r.get('paid')==r.get('want') and r.get('got')==r.get('want') and r.get('found') and r.get('lead')=='chart' and any(k.startswith('code:') for k in r.get('keys',[])) and r.get('reach')==0,r)
+      return JSON.stringify({talk,carto,panel:H.panel,html:html.includes('charts and codes'),kinds:[...new Set(L.map(x=>x.kind))],paid:c0-P.credits,got:S.econ.treasury.neutral-t0,want:loc.price+c.price,found:!!s2.found[pkeyOf(P)],lead:P.leads&&P.leads[0]&&P.leads[0].src,keys:(P.wkKeys||[]).map(k=>k.kind+':'+k.site),reach:(()=>{const q=iwReach(H);return(q.cut||q.unreached||[]).length})(),sz:s2.sz,fate:wkFate(s2)})})()"""))
+    chk('no cartographer; the back-room dealer ("Charts? Codes?") sells locations, access codes and safe routes; a location marks the ruin and goes in the journal, a code goes on your key ring; every credit to the freeports\' purse',
+        not r.get('carto') and r.get('panel')=='wkchart' and r.get('html') and r.get('paid')==r.get('want') and r.get('got')==r.get('want') and r.get('found') and r.get('lead')=='chart' and any(k.startswith('code:') for k in r.get('keys',[])) and r.get('reach')==0,r)
     await shot('wr_0_chart.png',300)
-    led=await ev(LED);chk('ledger exact after the cartographer',led=='exact',led)
+    led=await ev(LED);chk('ledger exact after the charts',led=='exact',led)
     # ---- a salvage assignment on that ruin (a fixer at the freeport, if one offers it; else taken from any giver who can)
     r=json.loads(await ev("""(()=>{const P=S.player,pl=vdPlaceK('st:mw');for(const g of wkGiversAt(pl,P)){const o={key:g.id+'|salvage|t|0',kind:'salvage',tgt:{ru:__ru},sid:wkSiteSid(ruById(__ru)),pay:Math.min(600,Math.floor(wkPurse(g.payer)*.1)),what:'survey record',txt:'test'};
       const a={id:S.nextId++,key:o.key,gid:g.id,gname:g.name,gkind:g.kind,payer:g.payer,stand:g.stand,kind:'salvage',tgt:o.tgt,sid:o.sid,pay:o.pay,txt:o.txt,what:o.what,rival:0,at:pl.name,atK:pl.k,atSid:pl.sid,T:S.T,state:'open'};(P.asg=P.asg||[]).push(a);window.__a=a.id;return JSON.stringify({g:g.id,pay:a.pay})}return JSON.stringify({none:1})})()"""))
@@ -131,7 +131,7 @@ async def main():
     chk('a rival cuts through a locked door in his way; one still standing when you leave gets away with his take (his captain\'s hold), or it stays in the site',r.get('cut') and not r.get('LR') and r.get('riv')==0 and r.get('drops')==0 and (not r.get('ind') or all((r['hold'] or {}).get(k,0)>=n for k,n in r['carry'].items())),r)
     led=await ev(LED);chk('ledger exact after the rivals',led=='exact',led)
     r=json.loads(await ev("""(()=>{const P=S.player,st=id=>{const q=ACTS.flatMap(a=>a.steps).find(s=>s[0]===id);return q?stStepVal(P,q).ok:'missing'};return JSON.stringify({ii_chart:st('ii_chart'),ii_walk:st('ii_walk'),iii_board:st('iii_board')})})()"""))
-    chk('the storyline: a cartographer\'s chart and a ruin walked (Act II), a wreck boarded (Act III) count',r['ii_chart'] is True and r['ii_walk'] is True and r['iii_board'] is True,r)
+    chk('the storyline: a dealer\'s chart and a ruin walked (Act II), a wreck boarded (Act III) count',r['ii_chart'] is True and r['ii_walk'] is True and r['iii_board'] is True,r)
     chk('no page errors',not errs,errs[:5])
     await b.close()
   print('PASS' if not fails else 'FAILED: '+', '.join(fails))

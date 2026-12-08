@@ -39,6 +39,13 @@ async def main():
     r=json.loads(await ev("""(()=>{const H=LR,s=H.st.find(s=>s.vendor&&s.vdi===2),D=H.Pl.doors.find(d=>d.B&&d.B.id==='backroom'),man=H.Pl.npc.some(n=>n.dealer&&n.room==='backroom');H.x=s.x;H.z=s.z;H.y=s.y;lrUseS(s);const p1=H.panel,html=document.getElementById('lrMenu').innerHTML;lrPanelAct('vdt','wares');const p2=H.panel;lrPanel(null);return JSON.stringify({p1,p2,label:D&&D.la,man,talk:html.includes('What do you need')})})()"""))
     chk('E at the dealer opens a talk ("What do you need?") and his wares open from it; the back room\'s door is unmarked',r['p1']=='vdtalk' and r['talk'] and r['p2']=='vendor' and r['label']=='' and r['man'],r)
     await shot('0_back_room.png',600)
+    # (the user, 7 Dec 2026: "Cartographer and black market dealer should be merged. Keep the back room aesthetic.") the dealer sells charts
+    r=json.loads(await ev("""(()=>{const H=LR,s=H.st.find(s=>s.vendor&&s.vdi===2);H.x=s.x;H.z=s.z;H.y=s.y;lrUseS(s);const t=document.getElementById('lrMenu').innerHTML.includes('Charts?');lrPanelAct('vdt','charts');const p=H.panel,html=document.getElementById('lrMenu').innerHTML;lrPanel(null);
+      const pl=vdPlace(H),n=wkChartStock(pl).length,carto=H.st.some(x=>x.wkChart)||H.Pl.npc.some(q=>q.chart);
+      // a power's colony or station: no back room, so no charts
+      const pw=Object.values(S.stations).find(R=>R&&R.hull>0&&['varkesh','ostrova','halcyon'].includes(R.owner)),pp=pw&&vdPlaceK('st:'+pw.sid),pc=(S.colonies||[]).find(c=>c&&['varkesh','ostrova','halcyon'].includes(c.owner)),cp=pc&&vdPlaceK('col:'+pc.id);
+      return JSON.stringify({t,p,charts:html.includes('charts and codes'),n,carto,power:pp?wkChartStock(pp).length:0,col:cp?wkChartStock(cp).length:0})})()"""))
+    chk('the back-room dealer sells charts too ("Charts? Codes? A quiet way in?": locations, codes, safe routes); no cartographer; a power\'s station or colony (no back room) sells none',r['t'] and r['p']=='wkchart' and r['charts'] and r['n']>0 and not r['carto'] and r['power']==0 and r['col']==0,r)
     # the gunsmith: buy the cheapest weapon you do not own, every credit to the freeports' purse
     r=json.loads(await ev("""(()=>{const H=LR,P=S.player,s=H.st.find(s=>s.vendor&&s.vdi===0);H.x=s.x;H.z=s.z;H.y=s.y;lrUseS(s);const pl=vdPlace(H),v=vdVendors(pl)[0],it=vdStock(pl,v).filter(x=>x.key.startsWith('w:')&&!vdOwned(bdFoot(),x.key)&&x.qty>0).sort((a,b)=>a.price-b.price)[0];
       if(P.credits<it.price)return JSON.stringify({poor:P.credits,it});const c0=P.credits,t0=S.econ.treasury[vdPayee(pl)]||0,q0=it.qty,btn=document.querySelector('#lrMenu [data-arg="'+it.key+'"]');btn.click();

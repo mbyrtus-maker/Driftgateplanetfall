@@ -32,11 +32,11 @@ function dkStairs(P,g,glow){const S0=P.S,B0=GB.prototype.box0||GB.prototype.box,
       glow.push([xm,ym+2,zm,S0.lightC||[1,.95,.85],.35,6])}}
   g.T=null}
 // the arms locker and the safe, on the layout's own props
-function dkDeadProps(P){const L=P.lay;for(const q of(L&&L.deads)||[]){const p=(P.props||[]).find(p=>Math.abs(p.x-q.p[0])<.05&&Math.abs(p.z-q.p[1])<.05&&(p.k==='cabinet'||p.k==='lockers'));if(p)p.a=Object.assign({},p.a,{dk:q.k,room:q.room})}}
+function dkDeadProps(P){const L=P.lay;for(const q of(L&&L.deads)||[]){const p=(P.props||[]).find(p=>Math.abs(p.x-q.p[0])<.05&&Math.abs(p.z-q.p[1])<.05&&(p.k==='cabinet'||p.k==='lockers'));if(p)p.a=Object.assign({},p.a,{dk:q.k,room:q.room});if(q.k==='strong'&&P.rooms[q.room]){P.rooms[q.room].nolamp=1;P.rooms[q.room].dimw=1}}}
 {const o=IW_ART.draw.cabinet;IW_ART.draw.cabinet=function(X){const a=X.a;if(!a||a.dk!=='strong')return o.apply(this,arguments);const B0=GB.prototype.box0,f=X.f,S0=X.S0,ST=[.2,.21,.24],D=[.07,.075,.09],BR=[.75,.62,.3];
-  // a safe: a heavy case on feet, the door's frame and hinges (the door itself is drawn each frame: shut, or swung open)
-  B0.call(f(0,.84,-.02),1.16,1.56,.52,ST);B0.call(f(0,.04,0),1.2,.08,.56,D);B0.call(f(0,1.64,0),1.2,.06,.58,D);for(const s of[-1,1])B0.call(f(s*.55,.84,.25),.07,1.5,.04,D);B0.call(f(0,1.56,.25),1.1,.07,.04,D);B0.call(f(0,.12,.25),1.1,.07,.04,D);
-  for(const y of[.5,1.2])B0.call(f(-.56,y,.27),.06,.16,.06,BR);B0.call(f(0,.84,.2),1,1.34,.02,[.03,.03,.035]);for(let k=0;k<3;k++)B0.call(f(0,.4+k*.42,.16),.94,.03,.3,scaleC(ST,.7));X.g.T=null}}
+  // a vault safe: a heavy case with a banded round port (the door itself is drawn each frame: shut, or swung open on its hinge)
+  B0.call(f(0,1,-.02),1.2,1.96,.56,ST);B0.call(f(0,.05,0),1.26,.1,.6,D);B0.call(f(0,2,0),1.26,.08,.6,D);for(const s of[-1,1]){B0.call(f(s*.58,1,.24),.08,1.9,.08,D);for(let k=0;k<5;k++)B0.call(f(s*.58,.3+k*.36,.29),.05,.05,.02,BR)}
+  f(0,1.05,.27,cvRx(Math.PI/2)).torus(.56,.06,20,4,D);B0.call(f(0,1.05,.2),.94,.94,.02,[.02,.02,.025]);for(let k=0;k<3;k++)B0.call(f(0,.75+k*.3,.14),.8,.03,.26,scaleC(ST,.7));for(const y of[.75,1.35])B0.call(f(-.62,y,.3),.1,.2,.1,BR);B0.call(f(0,1.86,.27),.5,.1,.02,D);B0.call(f(0,1.86,.285),.4,.04,.012,[.8,.2,.15],.6);X.g.T=null}}
 {const o=iwBuild;iwBuild=function(P){try{if(typeof IW_ART==='object'&&IW_ART.on&&P.lay&&!P._dkX&&((P.stairs&&P.stairs.length)||P.lay.deads)){P._dkX=1;dkDeadProps(P);const e0=P.extra;P.extra=function(g,gl,glow,fires,K){if(e0)e0.apply(this,arguments);try{dkStairs(P,g,glow)}catch(e){lrErr(e)}}}}catch(e){}return o.apply(this,arguments)}}
 // ---- the lift
 function dkCar(f,S0){const w=f.x1-f.x0-.1,d=f.z1-f.z0-.1,key='dkcar_'+(S0.key||'x')+Math.round(w*10)+'_'+Math.round(d*10);if(MESH[key])return MESH[key];const g=new GB(),B0=GB.prototype.box0||GB.prototype.box,st=dkStyle(S0),MT=S0.metal,D=[.07,.075,.09],HZ=[.95,.72,.1],
@@ -65,6 +65,11 @@ IW_ART.liftDraw=(H,rel,f,t)=>{const S0=H.Pl.S,cube=htUnit('cube'),w=f.x1-f.x0,d=
   const a=t-(X.lift[f.id]||-9),b=t-(X.stop[f.id]||-9);if(a>=0&&a<.9&&typeof iwFxSparks==='function')for(const sx of[-1,1])iwFxSparks(H,rel,f.cx+sx*(w/2-.1),f.y+.1,f.cz+sx*(d/2-.2),a,4);
   if(b>=0&&b<.35){G.enable(G.BLEND);G.blendFunc(G.ONE,G.ONE);G.depthMask(false);rel(f.cx,f.y+DKA.carH-.2,f.cz,H.q,w-.4,.04,d-.4);drawMesh(cube,MM,ONE3,ZERO3,(1-b/.35)*.5);G.disable(G.BLEND);G.depthMask(true)}};
 IW_ART.deckFx=(H,ev,info)=>{if(!H)return;const X=H._dkFx||(H._dkFx={lift:{},stop:{},arms:{},safe:{}}),t=W.t;info=info||{};if(ev==='lift')X.lift[info.id]=t;else if(ev==='liftStop')X.stop[info.id]=t;else if(ev==='arms')X.arms[info.room]=t;else if(ev==='safe')X.safe[info.room]={t,got:info.got||0}};
+// the vault's door: its hinge at the origin, the door out along +x, its face to +z: a banded disc, bolts, a spoked wheel, a dial
+function dkVault(){if(MESH.dk_vault)return MESH.dk_vault;const g=new GB(),B0=GB.prototype.box0||GB.prototype.box,ST=[.3,.31,.35],D=[.07,.075,.09],BR=[.75,.62,.3],rx=cvRx(Math.PI/2);
+  g.set(.5,0,0,rx).cyl(.52,.52,.14,20,ST);g.set(.5,0,.07,rx).torus(.47,.04,20,4,D);g.set(.5,0,.08,rx).cyl(.36,.36,.03,16,scaleC(ST,.8));for(let i=0;i<10;i++){const a=i/10*TAU;g.set(.5+Math.cos(a)*.42,Math.sin(a)*.42,.09,rx).cyl(.03,.03,.04,6,BR)}
+  g.set(.5,0,.16,rx).torus(.2,.025,16,4,BR);for(let i=0;i<3;i++)B0.call(g.set(.5,0,.16,qAxis(0,0,1,i*Math.PI/3,q0())),.4,.03,.03,BR);g.set(.5,0,.14,rx).cyl(.05,.05,.1,8,D);
+  g.set(.78,.26,.1,rx).cyl(.07,.07,.04,10,[.86,.84,.78]);B0.call(g.set(.78,.3,.125),.012,.06,.01,[.8,.2,.15]);B0.call(g.set(.02,0,0),.08,.5,.1,D);g.T=null;return MESH.dk_vault=g.upload()}
 // each frame: the locker's lamp and doors, the safe's door
 function dkPost(H,rel,t){const P=H.Pl,L=P&&P.lay;if(!L||!L.deads)return;const cube=htUnit('cube'),X=H._dkFx||(H._dkFx={lift:{},stop:{},arms:{},safe:{}});let used={};try{used=bdDeckOf0(H).used||{}}catch(e){}
   for(const q of L.deads){const y=(P.rooms[q.room]&&P.rooms[q.room].y)||0,yaw=q.p[2]||0,sn=Math.sin(yaw),cs=Math.cos(yaw),at=(a,v,n)=>[q.p[0]+a*cs+n*sn,y+v,q.p[1]-a*sn+n*cs];qAxis(0,1,0,yaw,_dqA);qMul(H.q,_dqA,_dqB);G.disable(G.BLEND);G.depthMask(true);
@@ -75,10 +80,9 @@ function dkPost(H,rel,t){const P=H.Pl,L=P&&P.lay;if(!L||!L.deads)return;const cu
       if(k>0)for(const s of[-1,1]){qMul(_dqA,qAxis(0,1,0,-s*k*1.9,_dqC),_dqC);qMul(H.q,_dqC,_dqC);const hx=s*.48,r=.23,pp=at(hx-s*r*Math.cos(k*1.9),1.05,.33+r*Math.sin(k*1.9));rel(pp[0],pp[1],pp[2],_dqC,.46,1.8,.03);drawMesh(cube,MM,scaleC(H.Pl.S.metal,.8));const ph=at(hx-s*r*1.7*Math.cos(k*1.9),1.05,.36+r*1.7*Math.sin(k*1.9));rel(ph[0],ph[1],ph[2],_dqC,.04,.2,.04);drawMesh(cube,MM,[.95,.72,.1])}
       if(k>0&&!used[q.room+'_x']){const e=ev!=null&&t-ev>.5;for(let i=0;i<4;i++){const pc=at(-.3+i*.2,1.25,.22);rel(pc[0],pc[1],pc[2],_dqB,.1,.22,.1);_dqK[0]=.3;_dqK[1]=.8;_dqK[2]=1;drawMesh(cube,MM,e||!ev?[.1,.12,.14]:_dqK,e||!ev?ZERO3:_dqK)}}}
     else if(q.k==='strong'){const ev=X.safe[q.room],open=!!ev||used[q.room],k=ev?clamp((t-ev.t)/.9,0,1):open?1:0,e=k*k*(3-2*k)*1.7;
-      qMul(_dqA,qAxis(0,1,0,-e,_dqC),_dqC);qMul(H.q,_dqC,_dqC);const r=.5,pd=at(-.5+r*Math.cos(e),.84,.3+r*Math.sin(e));rel(pd[0],pd[1],pd[2],_dqC,1,1.36,.1);drawMesh(cube,MM,[.26,.27,.3]);
-      const pw=at(-.5+r*Math.cos(e)-.06*Math.sin(e),.84,.3+r*Math.sin(e)+.07*Math.cos(e));qMul(_dqC,qAxis(0,0,1,t*(open?0:.0)+e*2,_dqA),_dqA);rel(pw[0],pw[1],pw[2],_dqA,.34,.06,.04);drawMesh(cube,MM,[.75,.62,.3]);rel(pw[0],pw[1],pw[2],_dqA,.06,.34,.04);drawMesh(cube,MM,[.75,.62,.3]);qAxis(0,1,0,yaw,_dqA);
-      const pl=at(.38,1.36,.36);if(!open){const b=(t*1.2%1)<.5?1:.2;_dqK[0]=b;_dqK[1]=.2*b;_dqK[2]=.15*b;rel(pl[0],pl[1],pl[2],_dqB,.05);drawMesh(cube,MM,_dqK,_dqK)}
-      else if(ev&&ev.got>0){G.enable(G.BLEND);G.blendFunc(G.ONE,G.ONE);G.depthMask(false);const g2=Math.max(.25,1-(t-ev.t)/6),pg=at(0,.7,.12);_dqK[0]=1;_dqK[1]=.78;_dqK[2]=.3;rel(pg[0],pg[1],pg[2],_dqB,.8,.5,.2);drawMesh(cube,MM,_dqK,ZERO3,.5*g2);for(let i=0;i<4;i++){const pc=at(-.3+i*.2,.34,.1);rel(pc[0],pc[1],pc[2],_dqB,.16,.08,.22);drawMesh(cube,MM,_dqK,ZERO3,.9)}G.disable(G.BLEND);G.depthMask(true)}}}}
+      qMul(_dqA,qAxis(0,1,0,-e,_dqC),_dqC);qMul(H.q,_dqC,_dqC);const ph=at(-.5,1.05,.31);rel(ph[0],ph[1],ph[2],_dqC,1);drawMesh(dkVault(),MM);qAxis(0,1,0,yaw,_dqA);
+      const pl=at(.3,1.86,.3);if(!open){const b=(t*1.2%1)<.5?1:.2;_dqK[0]=b;_dqK[1]=.2*b;_dqK[2]=.15*b;rel(pl[0],pl[1],pl[2],_dqB,.05);drawMesh(cube,MM,_dqK,_dqK)}
+      else if(ev&&ev.got>0){G.enable(G.BLEND);G.blendFunc(G.ONE,G.ONE);G.depthMask(false);const g2=Math.max(.25,1-(t-ev.t)/6),pg=at(0,1.05,.3);_dqK[0]=1;_dqK[1]=.78;_dqK[2]=.3;rel(pg[0],pg[1],pg[2],_dqB,.86,.86,.06);drawMesh(cube,MM,_dqK,ZERO3,.5*g2);for(let i=0;i<4;i++){const pc=at(-.3+i*.2,.82,.3);rel(pc[0],pc[1],pc[2],_dqB,.16,.08,.22);drawMesh(cube,MM,_dqK,ZERO3,.9)}G.disable(G.BLEND);G.depthMask(true)}}}}
 {const d=BD_SHIP.def,o=d.post;d.post=function(H,rel,t){const r=o?o.apply(this,arguments):undefined;try{if(typeof IW_ART==='object'&&IW_ART.on)dkPost(H,rel,t)}catch(e){lrErr(e)}return r}}
 // ============================================================ the deck map (graphics, 7 Dec 2026)
 // A small panel at the right of the boarding's HUD: the layout deck by deck (the top deck uppermost), the deck you are on

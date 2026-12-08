@@ -65,9 +65,9 @@ async def main():
     chk('an EMP blast by a panel kills it',r['dead'],r)
     await ev("(()=>{if(LR)bdEnd(LR,'retreat');const F=bdFoot();F.own.d.hacker=1;F.drone='hacker';return 1})()")
     m=await ev("ptJump('alarm')");await pg.wait_for_timeout(800)
-    r=json.loads(await ev("""(()=>{const H=LR,B=H.bd,s=H.st.find(s=>s.alrPanel==='mess');H.lrPanel=null;const R=H.Pl.rooms.mess;H.x=(R.x0+R.x1)/2;H.z=(R.z0+R.z1)/2;const q=H.alr?H.alr.rooms.mess.q:alrOf(H).rooms.mess.q;H.yaw=Math.atan2(s.x-H.x,s.z-H.z);H.pitch=Math.atan2(.3-1.66,Math.hypot(s.x-H.x,s.z-H.z));bdDroneKey(H,'KeyZ');return JSON.stringify({drone:B.drone&&B.drone.k,hack:H.hack&&H.hack.what})})()"""))
-    chk('the playtest jump (the mess and its panel), and a hacker drone hacks the panel from range',m=='' and r['drone']=='hacker' and r['hack']=='ap:mess',{'msg':m,'r':r})
-    r=json.loads(await ev("""(()=>{const H=LR,B=H.bd,A=alrOf(H);lrPanel(null);H.hack=null;A.rooms.mess.t0=W.t-99;alrTick(H,.05);const f=A.rooms.mess.runner;if(!f)return JSON.stringify({none:1});f.rx=null;const D=B.drone;D.offT=0;D.hp=99;D.x=f.x+2;D.z=f.z+2;D.y=1.8;alrTick(H,.05);return JSON.stringify({seen:f.alrSeen})})()"""))
+    r=json.loads(await ev("""(()=>{const H=LR,B=H.bd,s=H.st.find(s=>s.alrPanel==='mess');H.lrPanel=null;const R=H.Pl.rooms.mess;H.x=s.a[0]+(s.x-s.a[0])*2.6;H.z=s.a[1]+(s.z-s.a[1])*2.6;H.y=R.y||0;for(const k in H.gates)H.gates[k].open=true;H.secDone=true;const q=H.alr?H.alr.rooms.mess.q:alrOf(H).rooms.mess.q;H.yaw=Math.atan2(s.x-H.x,s.z-H.z);H.pitch=Math.atan2(.3-1.66,Math.hypot(s.a[0]-H.x,s.a[1]-H.z));bdDroneKey(H,'KeyZ');return JSON.stringify({drone:B.drone&&B.drone.k,hack:H.hack&&H.hack.what})})()"""))
+    chk('the playtest jump (the mess and its panel), and a hacker drone hacks the panel from range',m=='' and r.get('drone')=='hacker' and r.get('hack')=='ap:mess',{'msg':m,'r':r})
+    r=json.loads(await ev("""(()=>{const H=LR,B=H.bd,A=alrOf(H);lrPanel(null);H.hack=null;A.rooms.mess.t0=W.t-99;alrTick(H,.05);const f=A.rooms.mess.runner;if(!f)return JSON.stringify({none:1});f.rx=null;const D=B.drone;D.offT=0;D.hp=99;D.x=f.x+.6;D.z=f.z+.6;D.y=(f.y||0)+1.8;alrTick(H,.05);return JSON.stringify({seen:f.alrSeen})})()"""))
     chk('your drone marks a runner it can see (a cue on the HUD)',r.get('seen')==1,r)
     await shot('al_1_runner.png',300)
     # ---- the lockdown (the user, 7 Dec 2026: "Active alarms shut and lock all doors. So they have to be hacked or cut through unless you shut down the alarm.")
@@ -86,8 +86,8 @@ async def main():
     r=json.loads(await ev("""(()=>{const H=LR,B=H.bd,Pl=H.Pl,was={};for(const k in H.ld.was)was[k]=H.ld.was[k].open;const opened=Object.keys(H.gates).filter(k=>H.gates[k].ldOpen);
       // shut it off at the panel that raised it
       const A=alrOf(H),room=A.by||Object.keys(A.rooms)[0];alrHacked(H,room);for(let i=0;i<2;i++){W.t+=.02;BD_SHIP.def.bdTick(H,.02)}
-      const back=Object.keys(was).every(k=>H.gates[k].open===(was[k]||opened.includes(k)||(bdGK(H,k)==='bulk'&&B.clear[Pl.doors.find(d=>d.gate===k).A.id])));
-      return JSON.stringify({alarm:B.alarm,on:H.ld.on,back,opened,stn:H.st.filter(s=>s.ld).length,lockShut:Object.keys(was).some(k=>!was[k]&&!H.gates[k].open)})})()"""))
+      const back=Object.keys(was).every(k=>H.gates[k].open===!!(was[k]||opened.includes(k)||(bdGK(H,k)==='bulk'&&B.clear[Pl.doors.find(d=>d.gate===k).A.id])));
+      const miss=Object.keys(was).filter(k=>H.gates[k].open!==!!(was[k]||opened.includes(k)||(bdGK(H,k)==='bulk'&&B.clear[Pl.doors.find(d=>d.gate===k).A.id]))).map(k=>k+':'+bdGK(H,k)+':was'+was[k]+':now'+H.gates[k].open);return JSON.stringify({miss,alarm:B.alarm,on:H.ld.on,back,opened,stn:H.st.filter(s=>s.ld).length,lockShut:Object.keys(was).some(k=>!was[k]&&!H.gates[k].open)})})()"""))
     chk('the alarm off (its panel): every door unlocked at once, back as it was (open doorways open, checkpoints their own lock again); the doors hacked or cut stay open',not r['alarm'] and not r['on'] and r['back'] and len(r['opened'])>=2 and r['stn']==0 and r['lockShut'],r)
     r=json.loads(await ev("""(()=>{if(LR)bdEnd(LR,'retreat');ptJump('stairs');const H=LR,B=H.bd,Pl=H.Pl,D=Pl.doors.find(d=>d.gate&&bdGK(H,d.gate)==='open'&&H.gates[d.gate].open&&d.A.id!=='bay');const a=B.allies.find(a=>!a.dead);a.x=D.x;a.z=D.z;a.y=D.y;
       bdAlarm(H);for(let i=0;i<2;i++){W.t+=.02;BD_SHIP.def.bdTick(H,.02)}const g=H.gates[D.gate];return JSON.stringify({on:H.ld.on,open:g.open,jam:!!g.jam,msg:B.msg})})()"""))

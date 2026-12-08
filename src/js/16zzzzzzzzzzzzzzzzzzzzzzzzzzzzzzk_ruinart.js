@@ -159,8 +159,6 @@ IW_ART.draw.chartstand=X=>{const B0=GB.prototype.box0,{f,S0}=X,WD=[.34,.26,.17],
   B0.call(f(0,1.93,-.14),.5,.05,.08,D);B0.call(f(0,1.9,-.1),.4,.02,.04,[1,.9,.7],.9);
   // rolled charts in the rack below, a brass instrument on the shelf
   for(let i=0;i<5;i++)f(-.4+i*.2,.62,.02,cvRx(.35)).cyl(.045,.045,.6,6,i%2?[.86,.84,.78]:[.5,.4,.25]);f(.3,1.03,.02).cyl(.07,.09,.1,8,BR);f(.3,1.12,.02).cyl(.012,.012,.1,5,BR);B0.call(f(-.25,1,.02,cvRy(.3)),.3,.04,.2,[.86,.84,.78]);X.g.T=null};
-{const o=iwBuild;iwBuild=function(P){try{if(typeof IW_ART==='object'&&IW_ART.on&&!P._ctX){P._ctX=1;for(const n of(P.npc||[]).filter(n=>n.chart)){const R=P.rooms[n.room];if(!R)continue;const y=n.y||0,c=Math.cos(n.yaw||0),s=Math.sin(n.yaw||0);
-        for(const sd of[1,-1]){const x=n.x-c*1.35*sd-s*.15,z=n.z+s*1.35*sd-c*.15,sw=Math.abs(s)>.7,hx=sw?.3:.55,hz=sw?.55:.3;
-          if(x-hx<R.x0+.3||x+hx>R.x1-.3||z-hz<R.z0+.3||z+hz>R.z1-.3)continue;if(P.sol.some(q=>Math.abs((q[4]||0)-y)<2&&Math.abs(q[0]-x)<q[2]+hx+.55&&Math.abs(q[1]-z)<q[3]+hz+.55))continue;
-          if((P.st||[]).some(q=>Math.abs((q.y||0)-y)<2&&Math.hypot(q.x-x,q.z-z)<1.5)||(P.npc||[]).some(q=>q!==n&&Math.abs((q.y||0)-y)<2&&(q.path?q.path.some(w=>Math.hypot(w[0]-x,w[1]-z)<1.4):Math.hypot(q.x-x,q.z-z)<1.2)))continue;
-          if((P.doors||[]).some(D=>Math.hypot((D.x||0)-x,(D.z||0)-z)<2.6)||(P.props||[]).some(q=>Math.abs((q.y||0)-y)<2&&Math.hypot(q.x-x,q.z-z)<1.5))continue;P.prop('chartstand',x,z,y,n.yaw||0,{});break}}}}catch(e){lrErr(e)}return o.apply(this,arguments)}}
+// (7 Dec 2026: the cartographer is merged into the back-room dealer: no stall of his own; the chart easel stands in the back room, 16…e_propart.js)
+// a roaming dealer carries a chart tube on his satchel strap
+{const o=IW_ART.kit;IW_ART.kit=function(k,L,B,SP){if(L.kit==='dealer'&&k==='torso'){B(.14,.34,-.19,.085,.6,.085,[.5,.4,.25]);B(.14,.65,-.19,.1,.035,.1,[.75,.62,.3]);B(.14,.04,-.19,.1,.035,.1,[.75,.62,.3])}return o.apply(this,arguments)}}

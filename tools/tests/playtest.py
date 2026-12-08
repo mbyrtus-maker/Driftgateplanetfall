@@ -3,7 +3,7 @@
 # PLAYTEST button) opens the menu. Checks: the sandbox never writes the save (a marker left in storage before the page loads is
 # still there after a save()); F8 opens the menu with every group and the storyline steps; every jump lands in its state (the
 # boarding exercises, the home core stormed, disabled and relit, the carrier window, the corvette's troop bay hatch, the freeport's
-# talkers, bar, roaming dealer, back room with a stolen blueprint, gunsmith, outfitter, cartographer, each kind of giver and a
+# talkers, bar, roaming dealer, back room with a stolen blueprint, gunsmith, outfitter, the back-room dealer's charts, each kind of giver and a
 # courier receiver, a small trapped ruin, a large ruin, a wreck with scavengers, a wreck with a rival crew, the Loadout tab with
 # everything owned; co-op explained); no page errors; and without ?playtest=1 the menu does not exist.
 import asyncio,json,os
@@ -40,7 +40,7 @@ CHECKS=[
  ('back',"!!(LR&&lrNear()&&lrNear().dlg&&(()=>{const pl=vdPlace(LR);return vdStock(pl,vdVendors(pl).find(v=>v.i===2)).some(x=>x.key.startsWith('bs:'))})())"),
  ('gun',"!!(LR&&lrNear()&&lrNear().vendor&&lrNear().vdi===0)"),
  ('kit',"!!(LR&&lrNear()&&lrNear().vendor&&lrNear().vdi===1)"),
- ('chart',"!!(LR&&lrNear()&&lrNear().wkChart)"),
+ ('chart',"!!(LR&&LR.panel==='wkchart'&&lrNear()&&lrNear().vdi===2)"),
  ('g_fixer',"!!(LR&&lrNear()&&/^fx:/.test(lrNear().wkGiver||''))"),
  ('g_official',"!!(LR&&lrNear()&&/^of:/.test(lrNear().wkGiver||''))"),
  ('g_sworn',"!!(LR&&lrNear()&&/^sw:/.test(lrNear().wkGiver||''))"),

@@ -336,6 +336,7 @@ IW_ART.shipDress=(P,g,glow,K)=>{const L=P.lay,S0=P.S,MT=S0.metal,DK=S0.dark,lit=
       along(1.9,1.4,(s,wx,z,i)=>{bx(wx+i*.05,y+1.85,z,.06,1.2,1.6,BLK);for(let a=0;a<2;a++)for(let c=0;c<2;c++){const on=((a*2+c+Math.round(z))%5)!==0;bx(wx+i*.09,y+1.57+a*.56,z-.38+c*.76,.02,.48,.68,on?[.05,.13,.16]:[.03,.03,.04],on?.5:0);if(on)bx(wx+i*.105,y+1.45+a*.56,z-.38+c*.76,.01,.03,.4,[.3,.9,.5],.8)}bx(wx+i*.06,y+2.6,z,.05,.05,1.6,[1,.3,.2],.6)});
       bx(cx,y+.012,cz,x1-x0-1.2,.02,.1,[.8,.2,.15],.4);glow.push([cx,y+2,cz,[.4,.8,1],.3,5])}
     else if(id==='strong'){   // the strongroom: bars over the walls, deposit drawers, a hazard square where the safe stands, one hard light
+      glow.push([cx,y+1.4,cz,[1,1,1],-(LT?.62:.4),Math.max(x1-x0,len)/2+2]);
       along(1.1,1,(s,wx,z,i)=>{bx(wx+i*.1,y+h/2,z,.05,h-.3,.05,MT);for(let k=0;k<3;k++)bx(wx+i*.04,y+.7+k*.6,z,.05,.44,.9,v(scaleC(MT,.7)));bx(wx+i*.075,y+1.3,z+.2,.02,.06,.16,[.75,.62,.3])});
       for(const yy of[.5,1.9,h-.3])for(const s of[-1,1])bx(W(s)-s*.1,y+yy,cz,.05,.05,len-.4,MT);const q=(L.deads||[]).find(d=>d.room===r.id);if(q){for(const s of[-1,1]){bx(q.p[0]+s*.9,y+.012,q.p[1],.1,.02,1.9,HZ,.4);bx(q.p[0],y+.012,q.p[1]+s*.9,1.9,.02,.1,HZ,.4)}bx(q.p[0],y+h-.2,q.p[1],.5,.1,.5,DK);bx(q.p[0],y+h-.27,q.p[1],.34,.03,.34,[1,.95,.85],1);gp([q.p[0],y+2,q.p[1],[1,.92,.8],.5,3.4])}}
     else if(id==='bridge'){along(2.6,2,(s,wx,z,i)=>{bx(wx+i*.05,y+1.9,z,.06,.9,1.8,BLK);bx(wx+i*.09,y+1.9,z,.02,.76,1.66,[.05,.12,.2],.5);bx(wx+i*.1,y+1.9,z,.01,.03,1.4,lit,.9)});for(const s of[-1,1])bx(cx+s*(x1-x0)*.3,y+h-.3,cz,.2,.3,len-.8,v(MT));bx(cx,y+.012,zF+sF*2.6,x1-x0-2,.02,.12,lit,.6)}}
@@ -561,7 +562,8 @@ IW_ART.vdProps=P=>{if(P._vdX)return;P._vdX=1;const put=(F,k,lx,lz,dy,a)=>{const 
     // (coordinator, 7 Dec 2026) unmarked: no floating name over the dealer (the E prompt stays); and a clear sight of him from the
     // door: the placeholder crates (which spread in front of him) give way to a pile in the back corner and a low table he stands behind
     for(const st of P.st||[])if(st.dlg&&st.vendor){st.nolabel=1;st.ovHide=1}
-    {const R=F.R,cr=P.props.filter(q=>q.k==='crates'&&q.x>R.x0&&q.x<R.x1&&q.z>R.z0&&q.z<R.z1);P.props=P.props.filter(q=>!cr.includes(q));P.sol=P.sol.filter(q=>!cr.some(c=>Math.abs(q[0]-c.x)<.05&&Math.abs(q[1]-c.z)<.05));
+    {const R=F.R,cb=P.props.find(q=>q.k==='cabinet'&&q.x>R.x0&&q.x<R.x1&&q.z>R.z0&&q.z<R.z1);if(cb&&IW_SOL.chartstand){cb.k='chartstand';cb.a={}}   /* (7 Dec 2026) the cartographer is the back-room dealer now: his chart easel stands where the cabinet was (a smaller footprint) */
+      const cr=P.props.filter(q=>q.k==='crates'&&q.x>R.x0&&q.x<R.x1&&q.z>R.z0&&q.z<R.z1);P.props=P.props.filter(q=>!cr.includes(q));P.sol=P.sol.filter(q=>!cr.some(c=>Math.abs(q[0]-c.x)<.05&&Math.abs(q[1]-c.z)<.05));
       put(F,'cratepile',F.hw-.72,-F.hd+.72,0);put(F,'dealtable',0,-F.hd+1.52,0)}put(F,'cot',-(F.hw-.54),F.hd-1.55,HP);put(F,'contra',F.hw-.56,F.hd-1.5,-HP);
     const g=F.W(F.hw-.75,F.hd-.5);P.person({x:g[0],z:g[1],y:F.y,yaw:F.yaw+Math.PI+.5,role:'guard',act:'idle',room:'backroom',scenery:1})}};
 // the fixed dressing (walls, deck, deckhead), built with the room
@@ -578,9 +580,11 @@ IW_ART.vdDress=(P,g,glow,K)=>{const S0=P.S,MT=S0.metal,DK=S0.dark,AC=S0.acc,lit=
       for(let k=0;k<7;k++)bx(-.72+k*.24,h-.3-(k%3)*.05,hd-.06,.14,.5+(k%3)*.1,.012,k%2?[.3,.2,.16]:[.36,.24,.18]);bx(-hw+.03,1.1,-.8,.02,.9,.7,scaleC(S0.wall,.75));bx(hw-.03,.6,.2,.02,.5,1.1,scaleC(S0.wall,.78));
       const a=F.W(hw-.56,hd-1.5);P._vdSmoke=[a[0],F.y+.52,a[1]];const q=F.W(hw-.9,hd-1.55);g.set(q[0],F.y+.47,q[1]).cyl(.07,.05,.03,7,D);g.set(q[0]+.02,F.y+.49,q[1]).cyl(.012,.012,.07,5,[1,.5,.2],.9);P._vdSmoke=[q[0],F.y+.52,q[1]];continue}
     // a shop: the window and awning on the concourse side, either side of the door
+    // (7 Dec 2026, user: more detail on the wall-rack weapons) the racks hold the real on-foot weapon models, drawn each frame while you are near (IW_ART.vdPost): no triangles in the room's mesh
+    const rk=(lx,yy,lz,dyaw,kind)=>{const w=F.W(lx,lz);(P._vdRk=P._vdRk||[]).push([w[0],F.y+yy,w[1],F.yaw+dyaw,kind])};
     const zo=hd+.4+.03,pas=!!P.rooms[id+'_c'];for(const s of pas?[]:[-1,1]){const x=s*(hw*.6),wp=F.W(x,zo+.7);if((P.props||[]).some(q=>Math.abs((q.y||0)-F.y)<2&&Math.hypot(q.x-wp[0],q.z-wp[1])<1.7)||(P.st||[]).some(q=>Math.hypot(q.x-wp[0],q.z-wp[1])<1.5))continue;bx(x,1.62,zo,1.9,1.5,.06,DK);bx(x,1.62,zo+.035,1.74,1.34,.012,[.1,.16,.2],.35);bx(x,.84,zo+.05,1.96,.08,.16,MT);
       if(kit){f(x-.45,1.42,zo+.05).sphere(.14,4,7,[.32,.36,.42]);bx(x-.45,1.18,zo+.05,.2,.2,.03,scaleC(MT,.6));bx(x+.2,1.3,zo+.05,.4,.5,.03,[.3,.33,.24]);bx(x+.2,1.6,zo+.05,.3,.1,.03,[.36,.31,.22]);f(x+.62,1.9,zo+.06,cvRy(.5)).cyl(.14,.14,.05,6,[.25,.27,.3]);bx(x+.62,1.9,zo+.09,.06,.06,.012,[.3,.8,1],.9)}
-      else for(let k=0;k<3;k++){const yy=1.2+k*.36,X=(a,b,c)=>f(x+a,b,zo+.05);IW_ART.gunLo(X,(k%2?.12:-.12),yy,0,1.05-.15*k,k%2?scaleC(AC,.7):MT);for(const o of[-.4,.4])bx(x+o,yy-.07,zo+.05,.03,.03,.06,MT)}
+      else for(let k=0;k<3;k++){const yy=1.2+k*.36,X=(a,b,c)=>f(x+a,b,zo+.05);if(IW_ART.rackLo)IW_ART.gunLo(X,(k%2?.12:-.12),yy,0,1.05-.15*k,k%2?scaleC(AC,.7):MT);else rk(x+(k%2?.12:-.12),yy,zo+.09,Math.PI/2,['gun_rifle','gun','gun_shotgun'][k]);for(const o of[-.4,.4])bx(x+o,yy-.07,zo+.05,.03,.03,.06,MT)}
       bx(x,2.34,zo+.01,1.74,.03,.03,lit,.9);glow.push([F.W(x,zo+.6)[0],F.y+1.7,F.W(x,zo+.6)[1],lit,.3*gk,2.6])}
     if(!pas)bx(0,2.62,zo+.22,hw*2-.2,.08,.5,scaleC(AC,.75),0,cvRx(.35));for(let k=0;k<(pas?0:8);k++)bx(-hw+.5+k*(hw*2-1)/7,2.52,zo+.44,.3,.1,.02,k%2?scaleC(AC,.5):[.9,.88,.8],.15,cvRx(.35));
     // inside: track lights, a runner from the door to the counter, the walls' racks or shelves, a board of prices by the door
@@ -588,7 +592,7 @@ IW_ART.vdDress=(P,g,glow,K)=>{const S0=P.S,MT=S0.metal,DK=S0.dark,AC=S0.acc,lit=
     bx(0,.012,hd-1.6,1.3,.016,2.6,scaleC(AC,.45));for(const s of[-1,1])bx(s*.6,.014,hd-1.6,.05,.016,2.6,lit,.4);
     for(const s of[-1,1]){const wx=s*(hw-.04),i=-s;
       if(kit){for(let k=0;k<2;k++){const z=-hd+.8+k*1.15;bx(wx,1.9,z,.06,.9,.9,DK);bx(wx+i*.05,1.9,z,.03,.76,.76,[.08,.14,.2],.4);f(wx+i*.08,2.0,z).sphere(.13,4,7,[.32,.36,.42]);bx(wx+i*.08,1.68,z,.03,.2,.4,[.3,.33,.24])}}
-      else for(let k=0;k<2;k++){const z=-hd+.9+k*1.5;bx(wx,1.7,z,.06,1.5,1.3,scaleC(mixC(S0.trim,[.3,.32,.36],.5),.9));for(let j=0;j<3;j++){const yy=1.2+j*.42,X=(a,b,c)=>f(wx+i*.1,b,z+a,cvRy(Math.PI/2));IW_ART.gunLo(X,(j%2?.08:-.08),yy,0,.95-.12*j,(j+k)%2?MT:scaleC(AC,.7));for(const o of[-.36,.36])bx(wx+i*.07,yy-.07,z+o,.08,.03,.03,MT)}bx(wx+i*.05,2.5,z,.03,.04,1.2,lit,.9)}
+      else for(let k=0;k<2;k++){const z=-hd+.9+k*1.5;bx(wx,1.7,z,.06,1.5,1.3,scaleC(mixC(S0.trim,[.3,.32,.36],.5),.9));for(let j=0;j<3;j++){const yy=1.2+j*.42,X=(a,b,c)=>f(wx+i*.1,b,z+a,cvRy(Math.PI/2));if(IW_ART.rackLo)IW_ART.gunLo(X,(j%2?.08:-.08),yy,0,.95-.12*j,(j+k)%2?MT:scaleC(AC,.7));else rk(wx+i*.12,yy,z+(j%2?.08:-.08),i>0?0:Math.PI,k===0&&s>0?'sword':[['gun_rifle','gun','gun_shotgun'],['gun','gun_pistol','gun_rifle']][k][j]);for(const o of[-.36,.36])bx(wx+i*.07,yy-.07,z+o,.08,.03,.03,MT)}bx(wx+i*.05,2.5,z,.03,.04,1.2,lit,.9)}
       // by the door, inside: prices
       bx(s*1.7,1.75,hd-.04,.9,.7,.05,D);bx(s*1.7,1.75,hd-.07,.8,.6,.012,[.06,.12,.16],.4);for(let k=0;k<4;k++)bx(s*1.7-.05+((k*29)%4)*.03,1.95-k*.13,hd-.08,.5+((k*13)%3)*.08,.04,.012,k===0?AC:[.8,.85,.8],.8)}
     glow.push([F.cx,F.y+2.2,F.cz,S0.lightC||[1,.95,.85],.35*gk,5])}
@@ -613,7 +617,9 @@ IW_ART.vdDress=(P,g,glow,K)=>{const S0=P.S,MT=S0.metal,DK=S0.dark,AC=S0.acc,lit=
   g.T=null};
 {const o=iwBuild;iwBuild=function(P){try{if(IW_ART.on&&!IW_ART.vdOff&&P.rooms&&(P.rooms.gunshop||P.rooms.kitshop||P.rooms.backroom)&&!P._vdX){IW_ART.vdProps(P);const e0=P.extra;P.extra=function(g,gl,glow,fires,K){if(e0)e0.apply(this,arguments);try{IW_ART.vdDress(P,g,glow,K)}catch(e){lrErr(e)}}}}catch(e){lrErr(e)}return o.apply(this,arguments)}}
 // smoke off the ashtray (drawn with the room's lit pass)
-IW_ART.vdPost=(H,rel,t)=>{const s=H&&H.Pl&&H.Pl._vdSmoke;if(!s||!IW_ART.on)return;const cube=htUnit('cube');for(let j=0;j<9;j++){const u=(t*(.16+j*.017)+j*.31)%1,a=j*2.1+t*.4;rel(s[0]+Math.sin(a)*.16*u+Math.sin(u*5+j)*.06,s[1]+u*1.9,s[2]+Math.cos(a*.8)*.16*u,H.q,.05+u*.22);_emc[0]=.16;_emc[1]=.15;_emc[2]=.14;drawMesh(cube,MM,_emc,ZERO3,(1-u)*Math.min(1,u*6)*.5)}};
+IW_ART.vdRack=(H,rel,t)=>{const L=H.Pl&&H.Pl._vdRk;if(!L||!L.length)return;let any=false;for(const r of L){if(Math.abs(r[1]-H.y-1.5)>3||Math.hypot(r[0]-H.x,r[2]-H.z)>IW_ART.rackFar)continue;if(!any){any=true;G.disable(G.BLEND);G.depthMask(true)}const sw=r[4]==='sword';qAxis(0,1,0,r[3],_emq);if(sw)qMul(_emq,qAxis(1,0,0,-Math.PI/2,_emq3),_emq);   /* point up; the flat of the blade already faces the room */qMul(H.q,_emq,_emq2);rel(r[0],r[1]+(sw?-.3:.03),r[2],_emq2,sw?1.5:1.15);drawMesh(bdGunMesh(r[4]),MM);
+    if(!sw){rel(r[0],r[1]-.1,r[2],H.q,.05,.02,.05);drawMesh(htUnit('cube'),MM,[.3,.8,1],[.3,.8,1])}}};IW_ART.rackFar=16;
+IW_ART.vdPost=(H,rel,t)=>{try{if(IW_ART.on)IW_ART.vdRack(H,rel,t)}catch(e){}const s=H&&H.Pl&&H.Pl._vdSmoke;if(!s||!IW_ART.on)return;G.enable(G.BLEND);G.blendFunc(G.ONE,G.ONE);G.depthMask(false);const cube=htUnit('cube');for(let j=0;j<9;j++){const u=(t*(.16+j*.017)+j*.31)%1,a=j*2.1+t*.4;rel(s[0]+Math.sin(a)*.16*u+Math.sin(u*5+j)*.06,s[1]+u*1.9,s[2]+Math.cos(a*.8)*.16*u,H.q,.05+u*.22);_emc[0]=.16;_emc[1]=.15;_emc[2]=.14;drawMesh(cube,MM,_emc,ZERO3,(1-u)*Math.min(1,u*6)*.5)}};
 for(const ST of[DR_SITE,CW_SITE]){const o=ST.def.post;ST.def.post=function(H,rel,t){if(o)o.apply(this,arguments);try{IW_ART.vdPost(H,rel,t)}catch(e){}}}
 // the triangle budget in the biggest places (a Station with its shops and back room): fewer bevels on thin and on large boxes there
 IW_ART.big={minDim:.3,maxDim:2.2,varkesh:{minDim:.55,maxDim:1.4}};   // Varkesh's is the heaviest set, so it gives up more

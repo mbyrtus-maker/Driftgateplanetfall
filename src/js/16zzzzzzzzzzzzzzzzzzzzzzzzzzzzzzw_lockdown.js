@@ -43,7 +43,7 @@ function bdLdStart(H){const B=H.bd,L=bdLdOf(H),Pl=H.Pl;if(L.on||!BLD.on)return;L
 // its lock, at the door, for as long as the alarm holds it (a checkpoint has its own station already)
 function bdLdStn(H,D){const L=bdLdOf(H),id=D.gate;if(H.st.some(s=>s.gate===id))return;const ns=D.ax==='n'||D.ax==='s',A=D.A,sa=ns?Math.sign((A.z0+A.z1)/2-D.z)||1:Math.sign((A.x0+A.x1)/2-D.x)||1,x=ns?D.c+D.w/2+.5:D.x+sa*1.1,z=ns?D.z+sa*1.1:D.c+D.w/2+.5;
   const s={id,x,z,y:D.y,a:[ns?D.c+D.w/2+.5:D.x,ns?D.z:D.c+D.w/2+.5],name:'Door (alarm lockdown)',sub:'F: hack it · T: cut it',perm:'all',room:A.id,gate:id,ld:1,ly:2.3};H.st.push(s);L.st.push(s)}
-function bdLdEnd(H){const B=H.bd,L=bdLdOf(H),Pl=H.Pl;if(!L.on)return;L.on=false;let n=0;
+function bdLdEnd(H){const B=H.bd,L=bdLdOf(H),Pl=H.Pl;if(!L.on)return;L.on=false;L.cl=-1;let n=0;
   for(const id in L.was){const g=H.gates[id];if(!g)continue;const w=L.was[id];g.ld=false;g.sealed=false;if(g.jam){g.jam=false;continue}if(g.ldOpen){g.ldOpen=false;continue}
     if(w.open){g.open=true;n++;continue}g.open=false;g.sealed=w.sealed&&false;
     // a bulkhead of a compartment cleared meanwhile opens, as it would have
@@ -56,7 +56,9 @@ function bdLdHold(H,D){const B=H.bd,ns=D.ax==='n'||D.ax==='s',J=BLD.jam,inD=u=>M
 function bdLdTick(H){const L=bdLdOf(H);if(!L.on)return;for(const D of H.Pl.doors){const id=D.gate,g=id&&H.gates[id];if(!g||!L.was[id]||g.ldOpen)continue;
     if(g.open||g.jam){const hold=bdLdHold(H,D);if(hold&&!g.jam){g.jam=true}else if(!hold&&g.jam){g.jam=false;g.open=false;g.sealed=true;g.ld=true;H.Pl._nav=null;bdSnd('door');bdLdStn(H,D)}}}}
 // the alarm's edge, every frame (whatever raised it: a runner, a failed hack, a blown door; whatever silenced it)
-{const d=BD_SHIP.def,o=d.bdTick;d.bdTick=function(H,dt){const r=o.apply(this,arguments);try{const B=H.bd;if(B&&!H.mirror&&H.gates&&H.mis&&!H.mis.wreck){const L=bdLdOf(H);if(B.alarm&&!L.on)bdLdStart(H);else if(!B.alarm&&L.on)bdLdEnd(H);else if(L.on)bdLdTick(H)}}catch(e){lrErr(e)}return r}}
+{const d=BD_SHIP.def,o=d.bdTick;d.bdTick=function(H,dt){const r=o.apply(this,arguments);try{const B=H.bd;if(B&&!H.mirror&&H.gates&&H.mis&&!H.mis.wreck){const L=bdLdOf(H);if(B.alarm&&!L.on)bdLdStart(H);else if(!B.alarm&&L.on)bdLdEnd(H);else if(L.on)bdLdTick(H);
+        // a bulkhead whose compartment was cleared while it was held shut opens once nothing holds it (the bulkhead's own rule)
+        if(!L.on&&L.was0!==false){for(const D of H.Pl.doors){const g=D.gate&&H.gates[D.gate];if(g&&!g.open&&!g.sealed&&bdGK(H,D.gate)==='bulk'&&D.A&&B.clear[D.A.id])bdGateOpen(H,D.gate,D.clearMsg||'Bulkhead open')}}}}catch(e){lrErr(e)}return r}}
 // while locked down only a hack, the torch or a charge opens a door (not a key, a key ring or a cleared compartment)
 const BLD_WHY=['Lock open','Cut through: the panel drops','The door is blown','Door hacked open'];
 {const o=bdGateOpen;bdGateOpen=function(H,id,why){const g=H&&H.gates&&typeof id==='string'&&H.gates[id];if(g&&g.ld&&H.ld&&H.ld.on){if(!BLD_WHY.includes(why))return;g.ldOpen=true;g.ld=false}return o.apply(this,arguments)}}

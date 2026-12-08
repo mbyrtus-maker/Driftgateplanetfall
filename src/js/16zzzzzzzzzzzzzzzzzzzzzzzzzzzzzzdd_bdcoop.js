@@ -38,7 +38,7 @@ function bdcJoin(c,m){const H=LR,pid=c.pid,P=bdcFrom(c),no=s=>send(c.L,{t:'bdno'
   const M={pid,mate:1,name:nn.name,x,z,y:0,yaw:Math.PI,pitch:0,crouch:0,ex:0,ez:0,ey:0,B:B2,A:n,n0:n,dead:false,down:false,nn,n:nn,lastU:W.t,lastShot:-9,fxq:[],evq:[],seen:{},coT:0,c};
   H.bd.mates[pid]=M;H.guests=(H.guests||[]).concat([nn]);
   if(n>0)bdcSquad(H,M,Math.min(BRD.co.size,Math.round(n*BRD.co.size+1e-6)));
-  const Mi=H.mis;send(c.L,{t:'bdin',M:{kind:Mi.kind,lvl:Mi.lvl||0,name:Mi.name,owner:Mi.owner,tier:Mi.tier||0},tgt:{tok:X.st.tok,sid:X.st.sid},n,x,z,host:S.player.name||MP.name});
+  const Mi=H.mis;send(c.L,{t:'bdin',M:{kind:Mi.kind,lvl:Mi.lvl||0,name:Mi.name,owner:Mi.owner,tier:Mi.tier||0,seed:Mi.seed!=null?Mi.seed:(Mi.st&&Mi.st.seed)},tgt:{tok:X.st.tok,sid:X.st.sid},n,x,z,host:S.player.name||MP.name});
   bdSay(H.bd,`${nn.name} is aboard with you${n?` with ${n} compan${n===1?'y':'ies'}`:''}`);bdSnd('order')}
 // a guest's soldiers: the host's squad code, marked as theirs
 function bdcSquad(H,M,n){const B=H.bd,i0=B.allies.length;bdSquad(H,n,true);for(let i=i0;i<B.allies.length;i++){const a=B.allies[i];a.pid=M.pid;a.sq=-1;try{const col=hexRGB(coCol(M.pid));a.n.fig.L=iwLivery('ally','pilot',i%2?2:0,col)}catch(e){}}}
@@ -130,7 +130,7 @@ addEventListener('keydown',e=>{try{if(e.repeat||!NET.cl||!S||!W||!W.player||LR)r
       if(m.t==='bdend'){bdcEnd(m);return}}}catch(e){lrErr(e)}return o.apply(this,arguments)}}
 function bdcEnter(m){const e=bdcTgtLocal({tok:m.tgt.tok,sid:m.tgt.sid}),p=W&&W.player;if(!e||!p||LR){netSend({t:'bdleave'});return}
   const P=S.player;W.bdAsk=null;W.bdOn={e,st:{tok:m.tgt.tok,sid:m.tgt.sid,n:m.n,A:m.n,G:0},off:{x:p.x-e.x,y:p.y-e.y,z:p.z-e.z},coop:1};W.tgt=null;
-  const mis={coop:1,kind:m.M.kind,lvl:m.M.lvl,owner:m.M.owner,name:m.M.name,tier:m.M.tier,A:m.n,G:0,host:m.host,alive:()=>!!(W&&W.bdOn&&W.bdOn.coop&&NET.cl&&MP.host),done:()=>{}};
+  const mis={coop:1,kind:m.M.kind,lvl:m.M.lvl,owner:m.M.owner,name:m.M.name,tier:m.M.tier,seed:m.M.seed,A:m.n,G:0,host:m.host,alive:()=>!!(W&&W.bdOn&&W.bdOn.coop&&NET.cl&&MP.host),done:()=>{}};
   const q=e.q||{x:0,y:0,z:0,w:1};let r='x';try{r=iwEnter(BD_SHIP,{dk:'board',O:{x:e.x,y:e.y+BD_UP,z:e.z},q:{x:q.x,y:q.y,z:q.z,w:q.w},sid:W.sid,x:{mis,mirror:true,cg:{t:0,shots:[],fig:{},pl:{},start:[m.x,m.z]}},hello:`Aboard ${m.M.name} with ${m.host}${m.n?` and your ${m.n} compan${m.n===1?'y':'ies'}`:''}. ${m.host} leads: the doors, the hacks and the squad orders are theirs; you fight.`})}catch(err){lrErr(err);LR=null}
   if(r!==''||!LR){W.bdOn=null;netSend({t:'bdleave'});return}LR.x=m.x;LR.z=m.z}
 function bdcEnd(m){const X=W&&W.bdOn;if(LR&&LR.mirror){try{lrLeave(true)}catch(e){lrErr(e)}}if(X&&X.coop){W.bdOn=null;try{bdPush(X.e)}catch(e){}}feed(m.msg||'The boarding is over.',m.res==='win'?'good':'warn')}

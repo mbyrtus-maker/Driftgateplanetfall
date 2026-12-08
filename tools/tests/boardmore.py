@@ -4,7 +4,7 @@
 # (its core, level 5) and a depot stormed on foot from the hangar to the command console; taken for your sworn power as
 # companies would take it (paid as today). Stage 4: a corvette's Troop Bay: walk the bridge to the troop bay hatch, the same
 # choice, aboard with the troop bay's companies, and back to it. Ledger exact.
-# (7 Dec 2026) starts inside the target as before the breach: BRH.skip leaves out the bay, BRD.alarm.on=false the panels, BDX.on=false the extra doors, BLD.on=false the doors the alarm locks (an open doorway is a door), BDECK.on=false the decks (breach.py, alarm.py, decks.py cover them).
+# (7 Dec 2026) starts inside the target as before the breach: BRH.skip leaves out the bay, BRD.alarm.on=false the panels, BDX.on=false the extra doors, BLD.on=false the doors the alarm locks, BDR.on=false the random layouts (an open doorway is a door), BDECK.on=false the decks (breach.py, alarm.py, decks.py cover them).
 import asyncio,json,os,sys
 from playwright.async_api import async_playwright
 GAME='file://'+os.path.abspath(os.environ.get('DG_GAME',os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..','index.html')))
@@ -32,7 +32,7 @@ async def main():
         await pg.wait_for_timeout(250)
       return False
     await ev("""(()=>{htLock=function(){};window.__cap=pwCap;pwCap=()=>12;const h=hostile;hostile=function(a,b){if((a==='player'&&b==='varkesh')||(b==='player'&&a==='varkesh'))return true;return h.apply(this,arguments)};
-      BRH.skip=true;BRD.alarm.on=false;BDX.on=false;BLD.on=false;BDECK.on=false;BRD.g.see=0;BRD.r.see=0;BRD.ally.see=0;BRD.drone.see=0;if(S.player.docked)undock();
+      BRH.skip=true;BRD.alarm.on=false;BDX.on=false;BLD.on=false;BDR.on=false;BDECK.on=false;BRD.g.see=0;BRD.r.see=0;BRD.ally.see=0;BRD.drone.see=0;if(S.player.docked)undock();
       setInterval(()=>{try{const e=window.__e,p=W&&W.player;if(e&&e.alive&&p&&!W.bdOn&&!LR&&window.__pin){if(e.side!=='player'){e.shield=0;e.hull=e.st.hull*.3}p.x=e.x+e.st.radius+40;p.y=e.y;p.z=e.z;p.vx=e.vx||0;p.vy=e.vy||0;p.vz=e.vz||0}}catch(x){}},30);return 1})()""")
     await until('!S.player.docked&&W.player&&W.player.alive',30)
     mk=lambda f:"""(()=>{const p=W.player,P=S.player;let t;devLedger(()=>{t=%s('varkesh',W.sid,{})});const e=W.ents.find(x=>x.alive&&x.tok===t);e.st.sCap=0;e.shield=0;e.hull=e.st.hull*.3;e.vx=e.vy=e.vz=0;e.wpnOff=1;

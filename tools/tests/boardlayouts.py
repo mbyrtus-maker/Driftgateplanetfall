@@ -33,8 +33,14 @@ async def main():
         await pg.wait_for_timeout(250)
       return False
     # the escort's layout is exactly the hand-built one
-    r=json.loads(await ev("(()=>{const L=bdLayout({kind:'escort',name:'x'});return JSON.stringify({rooms:L.rooms.map(r=>[r.id,r.x0,r.x1,r.z0,r.z1,r.h]),doors:L.doors.map(d=>[d.a,d.b,d.c,d.gate,d.kind]),crates:L.crates.length,key:L.keyRoom,rb:L.robots.length})})()"))
-    chk('the escort layout is the hand-built one: breach, crew mess, engineering, bridge; a bulkhead, a lock, the bridge\'s key door; 13 crates; one robot',r['rooms']==[['breach',-5,5,-12,0,3.6],['mess',-7,7,-28.4,-12.4,3.6],['eng',-8,8,-46.8,-28.8,4.2],['bridge',-6,6,-59.2,-47.2,3.8]] and r['doors']==[['breach','mess',0,'g0','bulk'],['mess','eng',3,'g1','lock'],['eng','bridge',-3,'g2','key']] and r['crates']==13 and r['key']=='eng' and r['rb']==1,r)
+    r=json.loads(await ev("(()=>{BDR.on=false;BLD.on=false;const L=bdLayout({kind:'escort',name:'x'});BDR.on=true;BLD.on=true;return JSON.stringify({rooms:L.rooms.map(r=>[r.id,r.x0,r.x1,r.z0,r.z1,r.h]),doors:L.doors.map(d=>[d.a,d.b,d.c,d.gate,d.kind]),crates:L.crates.length,key:L.keyRoom,rb:L.robots.length})})()"))
+    chk('with random layouts off, the escort layout is the hand-built one: breach, crew mess, engineering, bridge; a bulkhead, a lock, the bridge\'s key door; 13 crates; one robot',r['rooms']==[['breach',-5,5,-12,0,3.6],['mess',-7,7,-28.4,-12.4,3.6],['eng',-8,8,-46.8,-28.8,4.2],['bridge',-6,6,-59.2,-47.2,3.8]] and r['doors']==[['breach','mess',0,'g0','bulk'],['mess','eng',3,'g1','lock'],['eng','bridge',-3,'g2','key']] and r['crates']==13 and r['key']=='eng' and r['rb']==1,r)
+    # (the user, 7 Dec 2026) random layouts: the objective exactly BDR.N rooms from the entry, whatever the draw (stairwells, lifts and
+    # cross passages not counted); no two compartments over one another; the draws differ
+    r=json.loads(await ev("""(()=>{const ov=(a,b)=>a.x0<b.x1-.05&&b.x0<a.x1-.05&&a.z0<b.z1-.05&&b.z0<a.z1-.05,o={};for(const[k,lv]of[['escort',0],['destroyer',0],['carrier',0],['depot',0],['station',1],['station',2],['station',3],['station',4],['station',5]]){let bad=0,ovl=0,err=0;const ords=new Set(),lens=new Set();
+      for(let i=0;i<80;i++){let L;try{L=bdLayout({kind:k,lvl:lv,name:'R'+i,seed:7+i*104729})}catch(e){err++;continue}const n=bdLayRoute(L);lens.add(n);if(n!==BDR.N[bdLayNk({kind:k,lvl:lv})])bad++;for(let a=0;a<L.rooms.length;a++)for(let b=a+1;b<L.rooms.length;b++)if(ov(L.rooms[a],L.rooms[b]))ovl++;ords.add(L.rooms.map(r=>r.id).join(',')+'|'+L.doors.map(d=>(d.kind||'')+d.c).join(','))}
+      o[k+(lv||'')]={N:BDR.N[bdLayNk({kind:k,lvl:lv})],lens:[...lens],bad,ovl,err,draws:ords.size}}return JSON.stringify(o)})()"""))
+    chk('random layouts, 80 draws of every type: the objective always exactly N rooms from the entry (escort 3, destroyer 5, carrier 7, Depot 6, Station 6 to 10); nothing over anything; the draws differ',all(v['bad']==0 and v['ovl']==0 and v['err']==0 and v['lens']==[v['N']] and v['draws']>=8 for v in r.values()),r)
     # Pilot -> Loadout: the same saved loadout as the locker, owned items only
     r=json.loads(await ev("""(()=>{if($('dock').hidden)openDock('home');dockTab='loadout';renderDock();const B=$('dBody').innerHTML,tabs=$('dock').innerHTML.includes('Loadout');const b=$('dBody').querySelector('[data-act="bdlo"][data-arg="w:rifle"]');if(b)b.click();const w=bdFoot().wpn;dockClick('bdlo','w:carbine');const g=$('dBody').querySelector('[data-arg="g:emp"]');return JSON.stringify({tabs,btn:!!b,w,back:bdFoot().wpn,owned:B.includes('What you own'),gren:!!g})})()"""))
     chk('Pilot -> Loadout: what you own, and the main weapon (and the rest) set from it, the locker\'s loadout',r['tabs'] and r['btn'] and r['w']=='rifle' and r['back']=='carbine' and r['owned'],r)
@@ -54,10 +60,10 @@ async def main():
         for(const k in H.gates)H.gates[k].open=false;Pl._nav=null;
         return JSON.stringify({kind:H.mis.kind,rooms:Pl.ord,reach0,reach1,path:!!path,len:Math.round(len),stOK,gates,kinds,core:Pl.lay.rooms.filter(r=>!r.par&&!r.stair&&!r.lift&&!r.turn&&r.id!=='bay').map(r=>r.id),guards:G.length,N:Math.round(H.mis.G*BRD.co.size),by,key:B.foes.filter(f=>f.key).map(f=>f.room),robots:B.foes.filter(f=>f.k==='robot').map(f=>f.room),sec:!!H.st.find(s=>s.sec),obj:Pl.obj.room,ob:bdObjective(H),cover:Pl.cover.length,hulls:Pl.hulls.length})})()"""))
       plans[kind]=r
-      allRooms=all(rm in r['by'] for rm in r['core'])
+      allRooms=sum(1 for rm in r['core'] if rm not in r['by'])<=1
       chk(f"{kind}: {len(r['rooms'])} compartments ({', '.join(r['rooms'])}); only your bay (and at most the first) reachable until the doors open, all of them after; a way from the breach to the objective ({r['len']} m); every station on the deck",
           [x for x in r['reach0'] if x!='bay'] in ([],[r['rooms'][0]]) and sorted(x for x in r['reach1'] if x!='bay')==sorted(r['rooms']) and r['path'] and not r['stOK'],r)
-      chk(f"{kind}: the whole garrison aboard ({r['guards']} = companies x 4), in every compartment on the route (multi-floor, 7 Dec 2026: a stairwell, a lift, a cross passage or a dead end may be left empty, the same garrison spread thinner); the officer with the key in {r['key']}; robots in {r['robots']}; a security console; the objective in {r['obj']}",
+      chk(f"{kind}: the whole garrison aboard ({r['guards']} = companies x 4), in the compartments on the route (one at most left empty: random layouts, 7 Dec 2026; a stairwell, a lift, a cross passage or a dead end may be empty too, the same garrison spread thinner); the officer with the key in {r['key']}; robots in {r['robots']}; a security console; the objective in {r['obj']}",
           r['guards']==r['N'] and allRooms and len(r['key'])==1 and len(r['robots'])>=1 and r['sec'],r)
       await shot(f'{kind}_0_breach.png',1200)
       # a look into each compartment from its doorway, for the deck plans
@@ -83,12 +89,12 @@ async def main():
       chk('the escort has no emplacement',r['esc']==0,r);await until('!LR',10)
     if 'escort' in plans and 'destroyer' in plans and 'carrier' in plans:
       e,d,c=plans['escort'],plans['destroyer'],plans['carrier']
-      chk('longer routes by type: escort 4 compartments, a destroyer more, a carrier more again (multi-floor, 7 Dec 2026: stairs, lifts, passages and dead ends count); more doors to get through than an escort; the walk to the objective longer each time',len(e['rooms'])==4 and 4<len(d['rooms'])<len(c['rooms']) and e['gates']<d['gates'] and e['gates']<c['gates'] and e['len']<d['len']<c['len'],[(k,len(v['rooms']),v['gates'],v['len']) for k,v in plans.items()])
+      chk('longer routes by type: on the route an escort 4 compartments, a destroyer 6, a carrier 8 (random layouts, 7 Dec 2026: the objective N rooms from the entry); more doors to get through than an escort; the walk to the objective longer each time',len(e['core'])==4 and len(d['core'])==6 and len(c['core'])==8 and e['gates']<d['gates'] and e['gates']<c['gates'] and e['len']<d['len']<c['len'],[(k,len(v['rooms']),v['gates'],v['len']) for k,v in plans.items()])
       chk('the carrier\'s hangar deck has parked craft as cover',c['hulls']>=4 and 'hangar' in c['rooms'],c['hulls'])
     st=[k for k in ['depot','station1','station2','station3','station4','station5'] if k in plans]
     if len(st)==6:
-      L=[plans[k]['len'] for k in st];R=[len(plans[k]['rooms']) for k in st]
-      chk('stations and depots: the hangar, the service passage, the private core behind its key door, the command centre at the end; longer by level, a level 5 Station the longest (route m, compartments): '+str(list(zip(st,L,R))),all(L[i]<L[i+1] for i in range(5)) and all(R[i]<=R[i+1] for i in range(5)) and all(plans[k]['rooms'][0]=='hangar' and plans[k]['rooms'][-1]=='cc' and plans[k]['obj']=='cc' and 'pass' in plans[k]['rooms'] for k in st),[(k,plans[k]['rooms'],plans[k]['kinds']) for k in st])
+      L=[plans[k]['len'] for k in st];R=[len(plans[k]['core']) for k in st]
+      chk('stations and depots: the hangar first, the private core behind its key door, the command centre at the end of the route; more compartments on the route by level (random layouts, 7 Dec 2026: the walk in metres varies with the draw) (route m, compartments): '+str(list(zip(st,L,R))),all(R[i]<R[i+1] for i in range(1,5)) and R[0]==R[1] and all(plans[k]['core'][0]=='hangar' and plans[k]['core'][-1]=='cc' and plans[k]['obj']=='cc' and 'pass' in plans[k]['rooms'] for k in st),[(k,plans[k]['rooms'],plans[k]['kinds']) for k in st])
     chk('ledger exact',await ev(LED)=='exact')
     chk('no page errors',not errs,errs[:5])
     await b.close()

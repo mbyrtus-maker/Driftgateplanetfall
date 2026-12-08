@@ -169,26 +169,28 @@ const BD_WRK=iwSite(Object.assign({},BD_SHIP.def,{plan:wkWreckPlan,title:H=>`${H
   light:(H,fl)=>{G.uniform3f(PM.u.uSun,.06,.06,.07);G.uniform3f(PM.u.uAmb,.2*fl,.21*fl,.25*fl)}}));
 // the boarding's helm objective reads as the last cache here
 {const o=bdObjective;bdObjective=function(H){if(H&&H.mis&&H.mis.wreck){const r=o.apply(this,arguments);return r.replace('Take the helm','Search the last cache')}return o.apply(this,arguments)}}
-// ---- the cartographer: a stall in a colony's market or a freeport's concourse that sells ruin and wreck locations, access codes
-// and maintenance routes (the new rule: which are for sale, and which are fake, comes from the galaxy seed)
-function wkChartPlace(pl){return!!pl&&(pl.k.startsWith('col:')||pl.lawless)}
+// ---- charts: ruin and wreck locations, access codes and safe routes (which are for sale, and which are fake, one in five, comes from
+// the galaxy seed). (the user, 7 Dec 2026: "Cartographer and black market dealer should be merged. Keep the back room aesthetic.")
+// No cartographer any more: the back-room dealer sells them, and so does a roaming black-market dealer, alongside their wares,
+// rumours and stolen blueprints. So charts are sold where there is a back room (a lawless place: a freeport, an Unbound station, a
+// lawless colony) and wherever a roaming dealer is (they keep to lawless places too). A power's colony has no back room (its houses
+// sell only their own gear), so it sells no charts now. Paid to the back room's owner, or to a roaming dealer's patron.
+function wkChartPlace(pl){return!!pl&&!!pl.lawless}
 function wkChartStock(pl){if(!wkChartPlace(pl))return[];const per=Math.floor(S.T/WK.per),r=wkRng('chart|'+pl.k+'|'+per),L=wkSiteReach(pl.sid,5),out=[];const pick=L.filter(()=>r()<.5).slice(0,4);
   for(const s of pick){const k='ru:'+s.id,f=wkRng('fake'+k);out.push({key:'loc|'+s.id,site:k,label:`Location: ${wkSiteName(s)}`,price:WKW.price[s.sz]||WKW.price.L,kind:'loc',ru:s.id});
     if(wkTgtSize({ru:s.id})!=='S'||r()<.5)out.push({key:'code|'+s.id,site:k,label:`Access code: ${wkSiteName(s)}`,price:Math.round(WKW.price.code*(s.sz==='S'?1:1.6)),kind:'code',fake:f()<WKW.fakeP});
     if(wkFate(s)==='trap'||r()<.3)out.push({key:'route|'+s.id,site:k,label:`Safe route: ${wkSiteName(s)}`,price:Math.round(WKW.price.route*(s.sz==='S'?1:1.6)),kind:'route',fake:f()<WKW.fakeP})}return out}
-function wkChartBuy(arg){const[pk,key]=String(arg).split('|~|'),pl=wkPlaceAny(pk),P=S.player;const it=wkChartStock(pl).find(x=>x.key===key);if(!it)return'Not for sale here.';if((P.wkChart||{})[pk+key+Math.floor(S.T/WK.per)])return'You have that already.';if(P.credits<it.price)return`It costs ${fmt(it.price)} cr.`;
-  const to=vdPayee(pl),paid=transfer('player',to,it.price);if(paid!==it.price){if(paid>0)transfer(to,'player',paid);return'The payment did not go through.'}(P.wkChart=P.wkChart||{})[pk+key+Math.floor(S.T/WK.per)]=1;
+function wkChartBuy(arg){const[pk,key,src]=String(arg).split('|~|'),pl=wkPlaceAny(pk),P=S.player;const it=wkChartStock(pl).find(x=>x.key===key);if(!it)return'Not for sale here.';if((P.wkChart||{})[pk+key+Math.floor(S.T/WK.per)])return'You have that already.';if(P.credits<it.price)return`It costs ${fmt(it.price)} cr.`;
+  const to=(src&&src.startsWith('dealer:')&&wkPaySrc(pl,src))||vdPayee(pl),paid=transfer('player',to,it.price);if(paid!==it.price){if(paid>0)transfer(to,'player',paid);return'The payment did not go through.'}(P.wkChart=P.wkChart||{})[pk+key+Math.floor(S.T/WK.per)]=1;
   if(it.kind==='loc'){const s=ruById(it.ru);const c={key:'ru'+s.id,k:'ruin',sid:wkSiteSid(s),ref:{ru:s.id},relI:4,tru:true};c.txt=wkSay(c,true,()=>0);wkLeadAdd(P,c,'chart',pl,true);return`✓ ${it.label}: marked for you and in your journal.`}
   (P.wkKeys=P.wkKeys||[]).push({id:S.nextId++,site:it.site,kind:it.kind,fake:it.fake?1:0,T:S.T,label:it.label});return`✓ ${it.label}: on your key ring until you use it.`}
 {const o=dockAction;dockAction=function(act,arg){if(act==='wkchart'){dockErr=wkChartBuy(arg);return}return o.apply(this,arguments)}}
-function wkChartHtml(H){const pl=wkPlaceH(H),P=S.player,L=wkChartStock(pl);let h=`<div class="c-title" style="font-size:19px">Cartographer</div><div class="c-sub" style="margin:4px 0 10px">"Charts, codes and the quiet ways in. Every site I sell is real; I don't promise what's left in it." · you have ${fmt(P.credits)} cr</div><div style="text-align:left;max-height:48vh;overflow:auto">`;
+function wkChartHtml(H){const pl=wkPlaceH(H),P=S.player,L=wkChartStock(pl);const dl=String(H.wkChSrc||'').startsWith('dealer:')?wkDealers().find(x=>x.id===H.wkChSrc.slice(7)):null;let h=`<div class="c-title" style="font-size:19px">${esc(dl?dl.name:'Back-room dealer')} · charts and codes</div><div class="c-sub" style="margin:4px 0 10px">"Locations, codes, the quiet ways in. Every site I sell is real; I don't promise what's left in it. Or that every code works." · you have ${fmt(P.credits)} cr</div><div style="text-align:left;max-height:48vh;overflow:auto">`;
   if(!L.length)h+='<div class="note">"Nothing near enough to sell you. Try again after the next survey comes in."</div>';
   for(const it of L){const own=!!(P.wkChart||{})[pl.k+it.key+Math.floor(S.T/WK.per)];h+=`<div style="display:flex;gap:8px;align-items:center;margin:0 0 4px"><span style="flex:1">${esc(it.label)}</span><span style="min-width:70px;text-align:right">${fmt(it.price)} cr</span><button class="btn sm${own?'':' pri'}" type="button" data-lr="wkch" data-arg="${esc(it.key)}"${own||P.credits<it.price?' disabled':''}>${own?'Bought':'Buy'}</button></div>`}
   const K=(P.wkKeys||[]);if(K.length)h+=`<div class="lab" style="margin:10px 0 4px">On your key ring</div>${K.map(k=>`<div class="note" style="margin:0 0 2px">${esc(k.label)}</div>`).join('')}`;
-  return h+`</div>${dockErr?`<div class="note" style="margin:8px 0 0">${esc(dockErr)}</div>`:''}<div class="act" style="justify-content:center;margin-top:10px"><button class="btn" type="button" data-lr="x">Close <kbd>E</kbd></button></div>`}
-function wkChartFolk(H,P){const pl=wkPlaceH(H);if(!wkChartPlace(pl))return;const q=wkSpot(P,WK_PUB.filter(r=>P.rooms[r]).concat(WK_BAR.filter(r=>P.rooms[r])),'chart'+pl.k,1.4);if(!q)return;P.person({x:q.x,z:q.z,y:q.y,yaw:q.yaw,role:'bar',act:'idle',room:q.room,chart:1});P.stn('wkchart',q.fx,q.fz,q.y,q.x,q.z,'Cartographer','ruin and wreck locations, codes, routes',{wkChart:1,perm:'all'})}
-{const o=DR_SITE.def.plan;DR_SITE.def.plan=function(H){const P=o.apply(this,arguments);try{wkChartFolk(H,P)}catch(e){lrErr(e)}return P}}
-{const o=CW_SITE.def.plan;CW_SITE.def.plan=function(H){const P=o.apply(this,arguments);try{wkChartFolk(H,P)}catch(e){lrErr(e)}return P}}
-{const o=lrUseS;lrUseS=function(s){const H=LR;if(H&&s&&s.wkChart){dockErr='';lrPanel('wkchart');return}return o.apply(this,arguments)}}
+  return h+`</div>${dockErr?`<div class="note" style="margin:8px 0 0">${esc(dockErr)}</div>`:''}<div class="act" style="justify-content:center;margin-top:10px"><button class="btn" type="button" data-lr="x">"That's all." <kbd>E</kbd></button></div>`}
 {const o=lrPanelHtml;lrPanelHtml=function(k){if(LR&&k==='wkchart')return wkChartHtml(LR);return o.apply(this,arguments)}}
-{const o=lrPanelAct;lrPanelAct=function(a,arg){const H=LR;if(H&&a==='wkch'){const pl=wkPlaceH(H);if(pl)dockClick('wkchart',pl.k+'|~|'+arg);lrPanelDraw();return}return o.apply(this,arguments)}}
+{const o=lrPanelAct;lrPanelAct=function(a,arg){const H=LR;if(H&&a==='wkch'){const pl=wkPlaceH(H);if(pl)dockClick('wkchart',pl.k+'|~|'+arg+'|~|'+(H.wkChSrc||'backroom'));lrPanelDraw();return}return o.apply(this,arguments)}}
+// open the charts from a dealer: the back room's ("Charts? Codes?") or a roaming dealer's
+function wkChartOpen(H,src){H.wkChSrc=src||'backroom';dockErr='';lrPanel('wkchart')}

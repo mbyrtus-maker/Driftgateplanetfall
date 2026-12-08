@@ -45,7 +45,7 @@ async def main():
       for(;i<8000&&!arr;i++){arr=bdAllyGo(H,a,O.x,O.z,1/30);bdDeckTick(H,1/30);if(Math.abs(a.y-bdFY(H,a.x,a.z,a.y))>.05)off++;maxY=Math.max(maxY,a.y);minY=Math.min(minY,a.y);const rm=bdRoomAt(H,a.x,a.z);if(rm&&seen[seen.length-1]!==rm)seen.push(rm)}
       return JSON.stringify({arr,off,maxY,minY,objY:Pl.rooms[O.room].y||0,decks:Pl.decks,seen})})()"""))
     chk('a soldier walks from the breach to the bridge over the decks (up and down the stairwells), always on the floor under him',m=='' and r['arr'] and r['off']==0 and 'stairs' in r['seen'] and 'xpass' in r['seen'] and (r['maxY']>=4.4 or r['minY']<=-4.4),r)
-    r=json.loads(await ev("""(()=>{const H=LR,Pl=H.Pl,s=Pl.rooms.stairs,hg=Pl.rooms.hangar,m=Pl.rooms.mess,mx=(s.x0+s.x1)/2;const f=z=>bdFY0(H,mx,z)+1.5;
+    r=json.loads(await ev("""(()=>{const H=LR,Pl=H.Pl,s=Pl.rooms.stairs,hg=Pl.rooms.hangar,m=Pl.doors.find(d=>d.B.id==='stairs'&&!(d.L&&d.L.lift)).A,mx=(s.x0+s.x1)/2;const f=z=>bdFY0(H,mx,z)+1.5;
       return JSON.stringify({wall:bdLOS(H,[m.x0+2,(m.y||0)+1.5,m.z0+2],[hg.x0+3,(hg.y||0)+1.5,hg.z1-3]),stair:bdLOS(H,[mx,f(s.z1-1),s.z1-1],[mx,f(s.z0+1),s.z0+1]),floor:bdLOS(H,[hg.x0+3,(hg.y||0)+1.5,hg.z1-3],[hg.x0+3,(hg.y||0)-3,hg.z1-3])})})()"""))
     chk('no sight or shot through a deck wall or a floor; down the stairwell, yes',not r['wall'] and r['stair'] and not r['floor'],r)
     r=json.loads(await ev("""(()=>{const H=LR,Pl=H.Pl,s=Pl.rooms.stairs,st=Pl.lay.rooms.find(o=>o.id==='stairs').stair,top=st.y1>st.y0;const far=bdDeckFar(Pl.lay,Pl.lay.rooms.find(o=>o.id==='stairs'));const zt=far?s.z1-1.5:s.z0+1.5,zb=far?s.z0+1:s.z1-1;
@@ -67,7 +67,7 @@ async def main():
         r['kinds'][0]==r['kinds'][1] and r['inCar'] and r['use'] and abs(r['yUp']-r['y1'])<.01 and abs(r['stn']-r['y1'])<.01 and r['outTop']=='hangar' and abs(r['yOut']-r['y1'])<.01 and r['blocked'] and r['called'] and r['aiCells']==0,r)
     # ---- the guards on their decks; the objective line; the deck on the HUD; the co-op snapshot
     await ev("ptJump('stairs')");await pg.wait_for_timeout(2500)
-    r=json.loads(await ev("""(()=>{const H=LR,B=H.bd,Pl=H.Pl;const off=B.foes.filter(f=>!f.dead&&Math.abs((f.y||0)-bdFY(H,f.x,f.z,f.y||0))>.05).length,up=B.foes.filter(f=>(f.y||0)>4).length;
+    r=json.loads(await ev("""(()=>{const H=LR,B=H.bd,Pl=H.Pl;const off=B.foes.filter(f=>!f.dead&&Math.abs((f.y||0)-bdFY(H,f.x,f.z,f.y||0))>.05).length,up=B.foes.filter(f=>Math.abs(f.y||0)>4).length;
       const O=Pl.obj,R=Pl.rooms[O.room];H.y=Pl.decks.find(d=>Math.abs(d-(R.y||0))>1);const ob=bdObjective(H);let snap=null;try{snap=bdcSnap(H,{B:H.bd,fxq:[],evq:[],pid:'x',A:1})}catch(e){snap={err:e.message}}
       return JSON.stringify({off,up,ob,lf:snap&&snap.lf,deck:bdDeckOf(H,H.y),n:Pl.decks.length})})()"""))
     chk('every guard stands on the floor of his own deck (some on the deck above or below)',r['off']==0 and r['up']>0,r)

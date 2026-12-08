@@ -179,7 +179,7 @@ function bdInDoor(H,x,y,z){for(const D of H.Pl.doors||[]){if(D.gate&&H.gates&&H.
 function bdBlocked(H,x,y,z){const Pl=H.Pl;let open=false;if(Pl.rooms){for(const id in Pl.rooms){const R=Pl.rooms[id];if(x>=R.x0&&x<=R.x1&&z>=R.z0&&z<=R.z1&&y>=R.y-.2&&y<=R.y+R.h){open=true;break}}if(!open)open=bdInDoor(H,x,y,z)}else open=!!lrFloorAt(Pl,x,z,H.y);if(!open)return true;
   for(const c of Pl.cover||[])if(Math.abs(x-c.x)<c.hw&&Math.abs(z-c.z)<c.hd&&y<c.y+c.h&&y>c.y-.1)return true;
   for(const q of Pl.sol)if(q.h&&Math.abs(x-q[0])<q[2]&&Math.abs(z-q[1])<q[3]&&y>=q[4]-.1&&y<q[4]+q.h)return true;return false}
-function bdLOS(H,a,b){{const Wl=H.bd&&H.bd.wall;if(Wl&&W.t<Wl.until){const sa=(a[0]-Wl.x)*Wl.nx+(a[2]-Wl.z)*Wl.nz,sb=(b[0]-Wl.x)*Wl.nx+(b[2]-Wl.z)*Wl.nz;if(sa>0&&sb<0){const u=sa/(sa-sb),px=a[0]+(b[0]-a[0])*u,py=a[1]+(b[1]-a[1])*u,pz=a[2]+(b[2]-a[2])*u;if(Math.abs((px-Wl.x)*-Wl.nz+(pz-Wl.z)*Wl.nx)<Wl.hw&&py>0&&py<Wl.h)return false}}}const dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2],L=Math.hypot(dx,dy,dz),n=Math.max(1,Math.ceil(L/.22));for(let i=1;i<n;i++){const u=i/n;if(bdBlocked(H,a[0]+dx*u,a[1]+dy*u,a[2]+dz*u))return false}return true}
+function bdLOS(H,a,b){{const Wl=H.bd&&H.bd.wall;if(Wl&&W.t<Wl.until){const sa=(a[0]-Wl.x)*Wl.nx+(a[2]-Wl.z)*Wl.nz,sb=(b[0]-Wl.x)*Wl.nx+(b[2]-Wl.z)*Wl.nz;if(sa>0&&sb<0){const u=sa/(sa-sb),px=a[0]+(b[0]-a[0])*u,py=a[1]+(b[1]-a[1])*u,pz=a[2]+(b[2]-a[2])*u;if(Math.abs((px-Wl.x)*-Wl.nz+(pz-Wl.z)*Wl.nx)<Wl.hw&&py>(Wl.y||0)&&py<(Wl.y||0)+Wl.h)return false}}}const dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2],L=Math.hypot(dx,dy,dz),n=Math.max(1,Math.ceil(L/.22));for(let i=1;i<n;i++){const u=i/n;if(bdBlocked(H,a[0]+dx*u,a[1]+dy*u,a[2]+dz*u))return false}return true}
 // the points of a body that a shooter at 'from' can see: [{p:[x,y,z],m,k}], and the share of them (frac)
 function bdBodyPts(H,u,me){let x,z,y0,hh;if(me){const e=bdEye(H);x=H.x;z=H.z;y0=H.y||0;hh=e[1]-y0+.14}else{x=u.x;z=u.z;y0=u.y||0;hh=u.h&&u.k?u.h:(u.crouch?1.1:1.8)}return{x,z,y0,hh}}
 function bdVis(H,from,u,me){const b=bdBodyPts(H,u,me),dx=b.x-from[0],dz=b.z-from[2],L=Math.hypot(dx,dz)||1,px=dz/L,pz=-dx/L,out=[];
@@ -372,7 +372,7 @@ function bdDroneKey(H,c){const B=H.bd,D=B.drone;if(!D||B.down)return;if(D.offT){
   if(c==='KeyB'){if(k==='combat'){D.free=!D.free;bdSnd('order');bdSay(B,'Drone: '+(D.free?'weapons free':'marking only, holding fire'))}else if(k==='saboteur')bdLure(H);else bdSay(B,`${K.name} has nothing on B`);return}
   if(k==='shield'){if(B.wall&&t<B.wall.until){B.wall=null;B.wallCd=t+K.cd*.5;bdSnd('droneWhir');bdSay(B,`${K.name}: wall down`);return}if(t<(B.wallCd||0)){bdSay(B,`${K.name}: recharging, ${Math.ceil(B.wallCd-t)} s`);return}
     const p=bdAimPoint(H),dx=p.x-H.x,dz=p.z-H.z,d=Math.hypot(dx,dz);if(d<1.2){bdSay(B,`${K.name}: aim where the wall should stand`);return}const r=Math.min(d,K.reach),x=H.x+dx/d*r,z=H.z+dz/d*r;
-    B.wall={x,z,nx:dx/d,nz:dz/d,hw:K.w/2,h:K.h,until:t+K.wallT};B.wallCd=t+K.wallT+K.cd;bdSnd('door',.4);bdSay(B,`${K.name}: wall up for ${Math.round(K.wallT)} s`);return}
+    B.wall={x,z,y:bdFY(H,x,z,H.y||0),nx:dx/d,nz:dz/d,hw:K.w/2,h:K.h,until:t+K.wallT};B.wallCd=t+K.wallT+K.cd;bdSnd('door',.4);bdSay(B,`${K.name}: wall up for ${Math.round(K.wallT)} s`);return}
   if(k==='hacker'&&H.gates){const rb=B.foes.find(f=>f.k==='robot'&&!f.dead&&!f.off&&!(f.turned>t)&&Math.hypot(f.x-bdAimPoint(H).x,f.z-bdAimPoint(H).z)<3.5&&Math.hypot(f.x-H.x,f.z-H.z)<K.reach);
     if(rb){D.chan={f:rb,until:t+K.chan};bdSnd('hackKey');bdSay(B,`${K.name}: into the robot's head (${K.chan} s)`);return}
     const st=bdAimStation(H,K.reach,s=>s.sec&&!H.secDone||s.gate&&bdGK(H,s.gate)!=='bulk'&&H.gates[s.gate]&&!H.gates[s.gate].open&&(!H.gates[s.gate].sealed||H.gates[s.gate].ld));
@@ -534,7 +534,7 @@ function bdView(H,rel,t){const B=H.bd;if(!B)return;const cube=htUnit('cube');
   // beams (light)
   G.enable(G.BLEND);G.blendFunc(G.ONE,G.ONE);G.depthMask(false);
   // the shield drone's wall (a placeholder: a lit pane until it has its own look)
-  if(B.wall&&t<B.wall.until){const Wl=B.wall,k=.35+.1*Math.sin(t*7);qMul(H.q,qAxis(0,1,0,Math.atan2(Wl.nx,Wl.nz),_bgq),_bgq2);rel(Wl.x,Wl.h/2,Wl.z,_bgq2,Wl.hw*2,Wl.h,.05);drawMesh(cube,MM,[.1*k,.35*k,k],[.1*k,.3*k,.9*k])}
+  if(B.wall&&t<B.wall.until){const Wl=B.wall,k=.35+.1*Math.sin(t*7);qMul(H.q,qAxis(0,1,0,Math.atan2(Wl.nx,Wl.nz),_bgq),_bgq2);rel(Wl.x,(Wl.y||0)+Wl.h/2,Wl.z,_bgq2,Wl.hw*2,Wl.h,.05);drawMesh(cube,MM,[.1*k,.35*k,k],[.1*k,.3*k,.9*k])}
   for(const q of B.fx){q.a=bdBeamFrom(H,q);const dx=q.b[0]-q.a[0],dy=q.b[1]-q.a[1],dz=q.b[2]-q.a[2],L=Math.hypot(dx,dy,dz)||1,k=1-(t-q.t)/BRD.beamT;qMul(H.q,qLook(dx,dy,dz,0,1,0,_bgq),_bgq2);_bgc[0]=q.c[0];_bgc[1]=q.c[1];_bgc[2]=q.c[2];
     {const w=q.w||.035;rel((q.a[0]+q.b[0])/2,(q.a[1]+q.b[1])/2,(q.a[2]+q.b[2])/2,_bgq2,w,w,L)}drawMesh(cube,MM,_bgc,ZERO3,.9*k);rel(q.b[0],q.b[1],q.b[2],_bgq2,.16*k);drawMesh(cube,MM,_bgc,ZERO3,.8*k)}
   for(const N of B.nades){if(!N.done)continue;const k=clamp((t-N.bt)/.5,0,1);rel(N.x,N.y===undefined?1:Math.max(.6,N.y),N.z,H.q,(N.k==='flash'?1.2:N.k==='emp'?3:2.6)*(.3+k));_bgc[0]=N.k==='emp'?.3:1;_bgc[1]=N.k==='flash'?1:.6;_bgc[2]=N.k==='flash'||N.k==='emp'?1:.2;drawMesh(cube,MM,_bgc,ZERO3,.8*(1-k))}
@@ -656,7 +656,7 @@ function bdDrill(){const P=S.player;if(LR||HT)return'';if(!P||P.docked!=='statio
 // action takes a set share off B.G (BRD.shift). Take the bridge yourself and the ship is yours.
 function bdHurtAlly(H,a,dmg){if(a.dead)return;if(a.n&&a.n.fig)a.n.fig.flinch=W.t;a.hp-=dmg;if(a.hp<=0){a.dead=true;a.deadT=W.t;a.cv=null;a.crouch=0;bdSnd('fall',bdVol(a.x,a.z));{const o=BD_HIT;if(!o){let b=null,bd=1e9;for(const f of H.bd.foes){if(f.dead)continue;const d=Math.hypot(f.x-a.x,f.z-a.z);if(d<bd){bd=d;b=f}}BD_HIT=b?{cause:'shot',x:b.x,z:b.z}:null}bdDie(a,H);BD_HIT=o}const B=H.bd;B.A=Math.max(0,B.A-1/BRD.co.size);bdSay(B,'A soldier is down')}}
 // ---- orders (keys 1 to 5): follow me · hold here · move to where you aim · clear the room you aim into · take cover
-function bdAimPoint(H){const e=bdEye(H),d=bdAim(H);let px=H.x,pz=H.z;for(let u=.5;u<BRD.ord.reach;u+=.25){const x=e[0]+d[0]*u,y=e[1]+d[1]*u,z=e[2]+d[2]*u;if(y<.05||bdBlocked(H,x,Math.max(.3,y),z))break;if(lrFloorAt(H.Pl,x,z,H.y)&&!bdBlocked(H,x,bdFY0(H,x,z)+.5,z)){px=x;pz=z}}return{x:px,z:pz}}
+function bdAimPoint(H){const e=bdEye(H),d=bdAim(H);let px=H.x,pz=H.z;for(let u=.5;u<BRD.ord.reach;u+=.25){const x=e[0]+d[0]*u,y=e[1]+d[1]*u,z=e[2]+d[2]*u;{const fy=bdFY(H,x,z,H.y||0);if(y<fy+.05||bdBlocked(H,x,Math.max(fy+.3,y),z))break};if(lrFloorAt(H.Pl,x,z,H.y)&&!bdBlocked(H,x,bdFY0(H,x,z)+.5,z)){px=x;pz=z}}return{x:px,z:pz}}
 // the doorway nearest where you aim (an open one: a locked door wants its key, a hack or the torch first)
 function bdAimDoor(H){const e=bdEye(H),d=bdAim(H),L=Math.hypot(d[0],d[2])||1;for(let u=.5;u<BRD.ord.reach;u+=.4){const x=e[0]+d[0]/L*u,z=e[2]+d[2]/L*u;for(const D of H.Pl.doors)if(Math.hypot(D.x-x,D.z-z)<1.5)return D;if(!lrFloorAt(H.Pl,x,z,H.y))break}
   let b=null,bd=6;for(const D of H.Pl.doors){const dd=Math.hypot(D.x-H.x,D.z-H.z);if(dd<bd){bd=dd;b=D}}return b}
@@ -843,6 +843,9 @@ function bdSquad(H,n,join,team){const B=H.bd;let col=[.6,.7,.8];try{col=hexRGB(c
 // doorway, overwatch at the far end, then the rest of the room; every one faces the way in, ready (crouched behind a low crate)
 function bdGarrison(H,G){const K=BRD.gar,Pl=H.Pl,ord=Pl.ord,N=Math.max(1,Math.round(G*BRD.co.size)),Wt=ord.map(r=>Pl.gw&&Pl.gw[r]!=null?Pl.gw[r]:K.w[r]||1),ws=Wt.reduce((a,b)=>a+b,0),raw=Wt.map(w=>N*w/ws),cnt=raw.map(Math.floor);
   raw.map((v,i)=>[v-cnt[i],i]).sort((a,b)=>b[0]-a[0]).slice(0,N-cnt.reduce((a,b)=>a+b,0)).forEach(q=>cnt[q[1]]++);
+  // (random layouts, 7 Dec 2026) every compartment on the route holds someone while there are defenders enough: one from the most
+  // crowded compartment for each empty one (connectors, stairs and lifts excepted; a dead end may stay empty)
+  {const Ls=Pl.lay&&Pl.lay.rooms;if(Ls&&Pl.lay.random){const core=ord.map((r,i)=>{const R=Ls.find(o=>o.id===r);return R&&!R.par&&!R.stair&&!R.lift&&!R.turn&&r!=='bay'?i:-1}).filter(i=>i>=0);if(N>=core.length+2)for(const i of core)if(!cnt[i]){const m=cnt.indexOf(Math.max(...cnt));if(cnt[m]>1){cnt[m]--;cnt[i]++}}}}
   // the officer with the key is always in his compartment (the layout's keyRoom)
   {const ki=ord.indexOf(Pl.keyRoom);if(ki>=0&&!cnt[ki]){const m=cnt.indexOf(Math.max(...cnt));cnt[m]--;cnt[ki]++}}
   const free=(x,z,R,got)=>x>R.x0+.8&&x<R.x1-.8&&z>R.z0+.8&&z<R.z1-.8&&!!lrFloorAt(Pl,x,z,bdFY0(H,x,z))&&!bdBlocked(H,x,bdFY0(H,x,z)+.5,z)&&!bdBlocked(H,x,bdFY0(H,x,z)+1.3,z)&&got.every(q=>Math.hypot(q.x-x,q.z-z)>=K.space);
@@ -1000,7 +1003,7 @@ addEventListener('keydown',e=>{try{if(!S||!W||!W.player||LR)return;const t=e.tar
 function bdBoardGo(t){const P=S.player,e=t.e,n0=P.troops;if(!(n0>0)||!e)return false;let st;
   if(t.k==='frigate'){if(!e.alive||!e.tok)return false;st={tok:e.tok.id,n:n0,A:n0,G:asbGarOf(t)*(.4+e.hull/e.st.hull),kind:asbCapKind(e.tok)}}
   else{const R=e.rec;if(!R)return false;const core=t.k==='core';st={sid:R.sid,tk:t.k,n:n0,A:n0,G:asbGarOf(t)*(.4+R.hull/R.hMax),kind:core||R.pst?'station':'depot',lvl:core?5:asbStaLvl(R)}}P.troops=0;if(bdBoardEnter(st,null))return true;P.troops=n0;return false}
-function bdBoardEnter(st,snap){const e=bdTgtEnt(st),p=W.player;if(!e||!p||LR)return false;const nm=bdTgtName(e),base=!!st.sid;
+function bdBoardEnter(st,snap){const e=bdTgtEnt(st),p=W.player;if(!e||!p||LR)return false;if(st.seed==null)st.seed=1+Math.floor(Math.random()*2e9);const nm=bdTgtName(e),base=!!st.sid;
   W.bdOn={e,st,off:{x:p.x-e.x,y:p.y-e.y,z:p.z-e.z}};W.tgt=null;
   const mis={real:1,st,snap,kind:st.kind||'escort',lvl:st.lvl||0,owner:bdTgtSide(e),name:nm,tier:0,A:st.A,G:st.G,alive:()=>!!(W&&W.bdOn&&(base?bdTgtEnt(st)===W.bdOn.e:W.bdOn.e.alive)&&!S.player.docked),done:o=>bdBoardDone(o)};let m='x';
   try{m=iwEnter(BD_SHIP,{dk:'board',O:{x:e.x,y:e.y+BD_UP,z:e.z},q:{x:e.q.x,y:e.q.y,z:e.q.z,w:e.q.w},sid:W.sid,x:{mis},hello:`Aboard ${nm} with ${st.n} compan${st.n===1?'y':'ies'}, four soldiers to a company: one squad goes in with you, the next follows when it falls. ${base?'Clear the hangar, get through the doors, take the command console.':'Clear the breach, get through the doors, take the helm.'}`})}catch(err){lrErr(err);LR=null}

@@ -10,7 +10,7 @@
 // is now: it calls a picked-over ruin or a trap untouched, or names where a dealer or a freighter WAS. So a false lead still ends
 // at a site with loot (the design's "a trap still ends in loot"), and a stale one is simply cold.
 // Sources and how reliable they seem: overheard talk (free: "drunk talk" or "hearsay"), the barkeep (paid, "fair"), the back-room
-// dealer and the roaming black-market dealers ("good"), contacts (stage 2, "good" to "solid"), a cartographer's chart ("solid").
+// dealer and the roaming black-market dealers ("good"), contacts (stage 2, "good" to "solid"), a dealer's chart ("solid").
 // Money: a rumour you pay for goes to whoever runs the place (the station's or colony's owner, or the dealer's patron) through
 // transfer(): the ledger stays exact. Rumours carry no goods. ALL PRICES AND ODDS UNTUNED.
 const WK={
@@ -72,7 +72,7 @@ function wkRumour(P,pl,src,relI){const reach=WK.reach[src]||3,per=Math.floor(S.T
 function wkLeadAdd(P,c,src,pl,exact){P.leads=P.leads||[];const L={id:S.nextId++,key:c.key,k:c.k,txt:c.txt,claim:c.claim,sid:c.sid,ref:c.ref,src,rel:c.relI,at:pl.name,atSid:pl.sid,T:S.T,mark:0,tr:c.tru?1:0};
   if(exact&&c.tru&&c.k==='ruin'){const s=ruById(c.ref.ru);if(s&&!s.found[pkeyOf(P)]){s.found[pkeyOf(P)]=1;L.found=1}}
   P.leads.unshift(L);while(P.leads.length>WK.maxLeads){const i=P.leads.map(x=>!!x.mark).lastIndexOf(false);P.leads.splice(i>=0?i:P.leads.length-1,1)}return L}
-const WK_SRC={over:'overheard',bar:'the barkeep',dealer:'a dealer',backroom:'the back-room dealer',contact:'a contact',chart:'a cartographer\'s chart',core:'a data core'};
+const WK_SRC={over:'overheard',bar:'the barkeep',dealer:'a dealer',backroom:'the back-room dealer',contact:'a contact',chart:'a dealer\'s chart',core:'a data core'};
 function wkLeadLine(L,P){const here=P&&P.sector,h=here&&L.sid&&HOP[here]?HOP[here][L.sid]:null,age=Math.max(0,Math.round((S.T-L.T)/60));
   return{where:L.sid?DEF[L.sid].name:'?',jumps:h,src:WK_SRC[L.src]||L.src,rel:WK.rel[L.rel]?WK.rel[L.rel][0]:'?',age:age<1?'just now':age<60?age+' min ago':Math.round(age/60)+' h ago',heard:L.at}}
 // ---- the actions (run on the host for a guest, like any dock action)
@@ -131,6 +131,7 @@ function wkDealerTalk(H,d){const pl=wkPlaceH(H);if(!pl)return;const G=wkRng('dg'
   wkTalk(H,{who:d.name,sub:'black-market dealer · moves on every few hours',lines:[`"${G}"`],opts:[
     {t:'"What are you selling?"',fn:H2=>{H2.vdi=3;H2.wkDl=d.id;lrPanel('vendor')}},
     {t:`"What have you heard?" (${fmt(WK.dealerCost)} cr)`,fn:H2=>{dockClick('wkrum',pl.k+'|dealer:'+d.id)}},
+    {t:'"Charts? Codes? A quiet way in?"',fn:H2=>wkChartOpen(H2,'dealer:'+d.id)},
     {t:'"Never mind."',a:'bye'}]})}
 // the back-room dealer's "Heard anything?" now sells a real rumour
 {const o=lrPanelAct;lrPanelAct=function(a,arg){const H=LR;if(H&&a==='vdt'&&arg==='rumour'){const pl=wkPlaceH(H);if(pl){dockErr='';dockClick('wkrum',pl.k+'|backroom');H.vdLine='rumour2';lrPanelDraw();return}}
