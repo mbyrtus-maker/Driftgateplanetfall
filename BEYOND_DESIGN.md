@@ -5356,3 +5356,78 @@ constants object per stage, listed for the user after each stage. No off-screen 
     wreck walks' do. Each co-op pilot gets their own loot.
 - **Build order:** 1 stealth core (sight cones, patrols, noise by floor, the alert ladder, bodies, cameras, the witnessed
   tracker); 2 sabotage; 3 heists; 4 capture, cell and jailbreak; 5 disguises, the mask, restricted areas, known faces.
+
+### Proposal: the persistent galaxy (user, 7 Dec 2026; agreed in chat, NOT built)
+The user: "I'm looking to change to a persistent server complete with rebellions and the like and not a winner per se. The win
+condition would still hold for pilots anytime a power reaches it, but it wouldn't stop the galaxy." Built on what exists: colony
+loyalty and breakaway (`16zzzzz_loyalty.js`), the Brood's biomass upkeep (4.5 t a system), the Containment Accord, boarding on foot.
+All numbers below are starting values, untuned. Nothing here creates or destroys goods: every drain moves real credits, goods or
+biomass, and every rule works the same in view and out of view.
+
+**1. Overreach (the three powers).**
+- **Strain** starts low (from about 6 systems) and climbs gently with each system past that, more for systems far from the power's
+  capital and for recent conquests. It is a cost that keeps rising, never a wall: a hegemon must be able, in theory, to hold every
+  system outside the home systems.
+- **Garrison pay:** each strained system costs credits an hour from the treasury, paid as wages to its colonies (the ledger stays exact).
+- **Loyalty pressure:** colonies in strained systems lose loyalty an hour, capped at about 7 an hour even at full size, so that a
+  colony with every need stocked and guards at the gate (+8 an hour today) always holds. Good government beats strain; neglect,
+  blockades and raids don't.
+- **Rebellion:** when most of a system's colonies are Rioting, its station's garrison declares for the **Freeport Compact** (owner
+  'neutral', as a colony's breakaway does). Ships, stores and credits there change hands, nothing is made or lost; the rebels defend
+  with what the station holds. Powers or a pilot's faction win it back by courting (deliveries, as with Compact colonies) or by force.
+- **Contractor work:** rebellions post jobs on both sides (arms to rebels, suppression, courting supplies).
+
+**2. Ascendancy (replaces the galaxy win).** Holding the win count for the hold time still pays pilots: the win screen, the legacy
+count and Legend (a full point to pilots sworn or declared to that power, **half a point to every other pilot**). The galaxy goes
+on and the save is kept. The power becomes the **Hegemon**: more strain, and the other powers may truce against it again (today
+`TRUCE_POWERS` is off at 20). No second Ascendancy until it has fallen below about 14 systems and climbed back.
+
+**3. The Brood thins out.** Its biomass upkeep a system steepens past a size; when biomass runs short, its nodes farthest from a hive go
+**feral** (stop spreading, attack anything near, wither over time), freeing their systems.
+
+**4. The Devouring (the Brood at 20 for the hold time).**
+- The Containment Accord is forced (every power drops its wars), big bounties go up on Brood ships and nodes, and no power can reach
+  Ascendancy while it lasts. Pilots who fight the Brood earn Legend credit.
+- **The chrysalis:** the Brood spends about 2,000 t of biomass (40% of its 5,000 t store) to grow a Queen at its strongest hive.
+  It hatches in about 20 minutes and shows on every map; as tough as a level 5 Station without a defence platform, unmoving,
+  launching nothing. Destroy it in time and the Queen never hatches (the biomass is lost to the Brood).
+- **The Queen:** as powerful as a level 7 Station would be: a fully built level 5 Station (defence platform and every development
+  module) plus two more defence platforms' worth, about 2.25 times its hull and guns. No shields (Brood); the shield's hit points
+  go into **armoured bladders** (about four) over her core, cracked by torpedoes and bombers. Slow, bigger than any capital; she
+  jumps toward the systems with the most colonies, **grazes biomass as she goes** (a stripped, blockaded system starves her), roots
+  creep on planets she orbits and speeds Bloom Node growth in her system. She launches broodlings from her own biomass, fires a
+  **Great Maw** (the Gullet's beam, larger, with a long visible charge) and has a ring of spitter point defence. With her bladders
+  gone she grows desperate (faster charge, more broodlings).
+- **Out of view** her strength resolves as a Station's does, so the powers' fleets can kill her without pilots (slowly and at great
+  cost: a power's doom-stack, or two powers under the Accord). Pilots speed it greatly.
+- **Health scaling (a dial, to be decided in play):** +10% a pilot online when she hatches, up to +50%, fixed for her life.
+- **Killed from outside:** her biomass falls as wreckage; her far nodes go feral at once; Legend to everyone who damaged her, a bonus for
+  the killing blow, a rare **Queen's Heart** trophy. One Queen at a time; no other until the Brood falls below 14 and climbs to 20 again.
+- **The Devouring ends** when the Queen is dead and the Brood is below 14.
+- **Scars (a little of the "loss" option):** a colony the Brood takes during the Devouring is consumed, its world a creep world that can
+  be settled again from nothing. If the Queen lives for a long time (a few hours) the galaxy logs a Brood triumph: no Legend for
+  that Devouring, and the galaxy goes on.
+
+**5. Boarding the Queen (the one exception to "the Brood's living ships can't be boarded").**
+- Only with her bladders broken (the torn bladders are the way in): Assault Bay, corvette Troop Bay, co-op squads as today. The
+  route is the longest boarding in the game, her chamber always at the far end.
+- She is alive: no locks, keys, robots or consoles; doors are **membranes** cut with the torch or blown with charges. Disguises fail
+  (the Brood know you by scent); the hacking kit, key ring and card cloner are useless. Creep floors slow you; acid pools eat armour.
+- **Defenders by skill:** **Mites** (swarms, weak, fast, melee), **Spitters** (ranged acid that strips armour, hold back in cover),
+  **Warriors** (heavy carapace, scythe charges, shrug off grenades), **Royal Guard** (elite, only near her chamber; flank, fall back
+  when hurt and return). She regrows defenders from her biomass, so pilots starving or shelling her outside thin the garrison inside.
+- **The Queen on foot:** a boss in her chamber with phases (acid, calling the Royal Guard, a last phase that floods the chamber).
+- **AI companies** may board (resolved off screen as today's company fight) and **clear** defenders, and what they clear stays
+  cleared until she regrows it, but they never reach or kill the Queen.
+- **Killed on foot by pilots:** the Devouring ends at once and **every Brood ship and Bloom Node withers and dies**, galaxy-wide, over a
+  few minutes (their biomass and ore fall as wreckage). Creep withers; consumed worlds stay scarred. The hive goes **dormant** (dark,
+  silent, indestructible) for much longer than any other recovery (starting value 12 hours of game time), then reawakens as at a
+  galaxy's start with its starter grazers (the free starter miners exception). The biggest Legend reward in the game and a
+  **Queenslayer** trophy for the hotel wall.
+- **Recovery ladder:** the Brood pushed below 20 by fleets recovers fastest; the Queen killed from outside leaves its core; the Queen
+  killed on foot wipes it out and puts the hive to sleep.
+
+**6. Measuring balance.** Win rates mean little in a galaxy without an end. War checks would report each side's average share of systems,
+rebellions an hour, time spent as Hegemon, Devourings and how they ended.
+
+**Still to do before building:** the storyline objective for the Queen and rebellions in The Silent Gates; tuning every number above.
