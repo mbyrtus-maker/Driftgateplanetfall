@@ -52,9 +52,9 @@ async def main():
       return JSON.stringify({heat:+(heatOf(f,P)-h0).toFixed(1),stand:+(standOf(f,P)-s0).toFixed(1),known:!!(P.known||{})[f],f})})()"""))
     chk('seen and a witness left alive: heat and standing with the owner (more for the kills), and a known face there',r['heat']>20 and r['stand']<0 and r['known'],r)
     # ---- caught
-    r=json.loads(await ev("""(()=>{const R=S.stations[LR.R.sid];delete S.coreDark[R.sid];sabEnter(R,'relay');const H=LR;if(!H.bd)H.site.def.tick(H);const f=R.owner,P=S.player;ptCash(5000);const c0=P.credits,h0=heatOf(f,P),T0=S.econ.treasury[f];bdHurtMe(H,9999);bdEnd(H,'down');
-      return JSON.stringify({paid:c0-P.credits,to:S.econ.treasury[f]-T0,heat:+(heatOf(f,P)-h0).toFixed(1),lr:!!LR})})()"""))
-    chk('caught inside: identified (more heat), the ransom paid to the owner\'s treasury',r['paid']==r['to'] and r['paid']>0 and r['heat']>20,r)
+    r=json.loads(await ev("""(()=>{const R=S.stations[LR.R.sid];delete S.coreDark[R.sid];sabEnter(R,'relay');const H=LR;if(!H.bd)H.site.def.tick(H);const f=R.owner,P=S.player;ptCash(5000);const c0=P.credits,h0=heatOf(f,P),T0=S.econ.treasury[f];bdHurtMe(H,9999);bdEnd(H,'down');const cell=!!(P.cell&&P.cell.sid===R.sid);P.cell=null;cellShow();
+      return JSON.stringify({paid:c0-P.credits,to:S.econ.treasury[f]-T0,heat:+(heatOf(f,P)-h0).toFixed(1),lr:!!LR,cell})})()"""))
+    chk('caught inside: identified (more heat), and held in a cell at that station (stage 4)',r['cell'] and r['paid']==0 and r['heat']>20,r)
     # ---- the other targets, and what they do
     r=json.loads(await ev("""(()=>{"""+SUM+"""const R=ptSabPlace(),P=S.player;sabApply('relay',R,P);const blind=sabOn('blind',R.sid);sabApply('array',R,P);const guns=sabOn('guns',R.sid),sh=R.shield;
       let silent=null;if(W.sid!==R.sid){}else silent=!stHostile(W.stationEnt,W.player);let ok=null;try{const s0=W.sid;W.sid=R.sid;let ran=0;const sc=W.scT;W.scT=-1;scanTick(1);ran=W.scT===-1;W.sid=s0;W.scT=sc;ok=ran}catch(e){ok='err '+e.message}

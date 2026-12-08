@@ -38,8 +38,8 @@ async def main():
     r=json.loads(await ev("(()=>{const P=S.player;P.hsData=[{k:'intel',f:'varkesh',T:S.T}];const w=warWith;warWith=function(a,b){if((a==='halcyon'&&b==='varkesh')||(a==='varkesh'&&b==='halcyon'))return true;return w.apply(this,arguments)};const g={kind:'official',payer:'halcyon'};const i=hsBuyerFor(g,P),c0=P.credits,t0=S.econ.treasury.halcyon;hsSell(P,g,i);warWith=w;return JSON.stringify({i,got:P.credits-c0,paid:t0-S.econ.treasury.halcyon,rec:!!(S.hsIntel&&S.hsIntel.halcyon&&S.hsIntel.halcyon.varkesh)})})()"))
     chk('a power\'s war picture sells to a duty officer at war with it, paid from its treasury',r['i']>=0 and r['got']>0 and r['got']==r['paid'] and r['rec'],r)
     # ---- caught: everything goes back
-    r=json.loads(await ev("(()=>{"+SUM+"const a=sum(ledger());ptJump('hs_vault');const H=LR,P=S.player,o=H.mis.hs.owner;ptCash(20000);const a2=sum(ledger()),t0=S.econ.treasury[o];"+CRACK+"bdHurtMe(H,9999);bdEnd(H,'down');const b=sum(ledger());return JSON.stringify({net:S.econ.treasury[o]-t0,a2,b})})()"))
-    chk('caught: the vault\'s credits go back (and the ransom on top), the ledger exact',r['net']>0 and r['a2']['c']==r['b']['c'],r)
+    r=json.loads(await ev("(()=>{"+SUM+"const a=sum(ledger());ptJump('hs_vault');const H=LR,P=S.player,o=H.mis.hs.owner;ptCash(20000);const a2=sum(ledger()),t0=S.econ.treasury[o];"+CRACK+"bdHurtMe(H,9999);bdEnd(H,'down');const b=sum(ledger());const cell=!!P.cell;P.cell=null;cellShow();return JSON.stringify({net:S.econ.treasury[o]-t0,a2,b,cell})})()"))
+    chk('caught: the vault\'s credits go back, you are held (the cell), the ledger exact',r['net']==0 and r['cell'] and r['a2']['c']==r['b']['c'],r)
     chk('no page errors',not errs,errs[:5])
     await b.close()
   print('\n'+('ALL OK' if not fails else 'FAILED: '+', '.join(fails)))

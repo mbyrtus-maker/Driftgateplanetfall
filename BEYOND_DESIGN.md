@@ -5703,3 +5703,20 @@ back rooms as sabotage; the door lists **Heists** below the sabotage targets. Th
 - **Storyline:** Act V, "Pull a heist: through a service door, take a vault, a design or a prototype, and get it out".
 - **Not yet:** heist assignments and rumours pointing at a rich vault (sabotage has assignments; heists are freelance); co-op on a
   stealth run (each pilot's bag is already their own).
+
+### Walk around step 6, stage 4: capture, the cell, escape and jailbreak (7 Dec 2026, Opus; for the user to tune live)
+File `src/js/16…yd_cell.js`, test `tools/tests/cell.py`, playtest group **Capture**. Untuned: `CELL`.
+- **Caught** on a sabotage or heist run (down inside): you wake in a cell at that station (`P.cell`). The weapon, armour, drone and
+  tools you carried are taken (gone from what you own); the supplies you carried in are gone. Heat and standing as for being caught.
+- **Your seized gear** turns up in black-market stock (back rooms and roaming dealers) as "your seized gear", to buy back at 60% of
+  its price (on-foot gear is the vendors' exception, so the ledger is untouched; the credits go to the dealer's owner as any purchase).
+- **The cell page:** pay the ransom (1,500 cr, or all you have, to the captor's treasury) and walk out; **try to escape**; or
+  **wait**: released after 20 game minutes, standing −5 with the captor. The ship is impounded meanwhile (no undocking, no walking).
+- **Escape:** a short stealth run of the cell block (3 compartments, a light guard), a lifted sidearm (the dual pistols), light
+  armour, no drone or kit; reach the way out. Free, +15 heat and a known face. Caught again: back in the cell, 10 minutes longer.
+- **Jailbreak:** while a pilot is held, every other pilot gets a Jailbreak assignment; the service door at that station offers
+  "the cell block"; open the cells and they walk free (no ransom, no wait). **Flag:** guests can't run stealth runs yet (co-op on a
+  stealth run isn't built), so for now only the host (or a single player) runs a jailbreak.
+- **Storyline:** Act V, "Get out of a cell without paying: escape, or break a friend out".
+- **Flag:** losing your only weapon leaves the locker on the carbine as before (it can't be empty); a cheap issued sidearm on release
+  could replace it, your call.
