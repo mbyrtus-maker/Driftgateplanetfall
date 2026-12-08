@@ -5794,3 +5794,40 @@ Graphics only, in `src/js/16…yg_stealthart.js` (after `…yf_stcoop.js`); noth
 - **The mask**: on a run, the visor's edge round the screen, under the HUD's own lettering; it slides on and off.
 - **Touches** (`IW_ART.stlFx`, `accFx`): a red mark and ring at whoever (or whichever camera) spots you, amber rings where a body is found, a ring up a man as he wakes, sparks at a camera looped or EMP'd, a green pulse when an objective is done, a ring where a uniform is taken.
 - Found while doing it: the boarding's first-person view clears the depth buffer before it draws the weapon, so anything drawn from a `post` hook has no depth against the room; these are drawn from `live` instead. Not done: a visor on co-op pilots' figures, anything for `accFx('arrest')`, and guests do not see the host's charges, blast or opened vault (those records are the host's).
+
+### Wreck traversal: vault, climb, ladders, crawl, drop (the user, 7 Dec 2026)
+File `src/js/16…zz_trav.js`; checked in `trav.py`; playtest jumps "t_vault", "t_climb", "t_crawl", "t_drop", "t_ladder". Contextual
+moves only, no free jump. Seeded per site in wrecks and ruins (large sites most); in a boarding's random layout, about a third of
+draws get one buckled bulkhead to vault. UNTUNED `WT`.
+- **Vault:** waist-high debris across a compartment (1.1 m, a marked edge both sides). It blocks walking and low shots (cover),
+  not a standing shot. Space, facing it within 1.5 m: over it. The AI clambers over it, slower.
+- **Climb:** a collapsed deck (a steep slope of wreckage a whole deck up or down, the multi-deck stair data). Walked by everyone.
+- **Ladder shaft:** half the deck holes (seeded) have a ladder up the ledge: Space at its foot (facing the ledge) climbs you up,
+  Space on the ledge (facing the hole) climbs you down; walking off the ledge still drops you. The AI takes the slope beside it.
+- **Drop:** a deck hole beside the slope: walk off the ledge, down a deck with a jolt (6 damage); one way; no AI path through it.
+- **Crawlspace:** a 1.1 m side passage off a compartment, its mouth 1 m high: inside you are forced to crouch and slow; a cache
+  waits in there sometimes (moved there: the same goods, nothing made). Soldiers and guards crawl it too.
+- **Hooks for Fable:** `P.vaults`, rooms with `climb`, `crawl`, `drop` (`P.drops`, a ladder's `lad {x,z,up}`), `P.vents` (each
+  crawlspace's mouth: a grille knocked out of its frame), `IW_ART.travFx(H,ev,info)` on 'vault', 'drop', 'crawl', 'ladder';
+  each unit's `.trav` and the pilot's `H.trav` ('vault', 'climb', 'crawl', 'ladder'), `H.lad` while on a ladder.
+
+### Zero-g compartments in breached wrecks (the user, 7 Dec 2026)
+File `src/js/16…zzz_zerog.js`; checked in `zerog.py`; playtest jump "zerog". Space wrecks (not ruins) have up to two compartments
+with dead gravity plating (40% each candidate, seeded per site; never a stairwell, hole, crawlspace, slope or debris line).
+UNTUNED `WZ`.
+- **Floating:** walking in you lift off. Space pushes you off a wall, the deck or the ceiling within 0.8 m, at 3.6 m/s along your
+  look; nothing in reach, nothing happens. The suit's jets (W, A, S, D along your look) nudge you at 0.9 m/s², only up to 2.2 m/s
+  (Opus's addition, so a pilot can't be stranded mid-room; the user asked only for pushing off). You bounce off walls, keeping a
+  third of your speed. Drifting low (under 0.6 m) out through a doorway into gravity you land.
+- **Recoil:** each shot fired afloat pushes you back along your aim (0.18 to 0.9 m/s by weapon).
+- **Mag-boots (X):** take hold within 1.5 m of the deck; you walk it at 60% speed with no recoil push; X again and you float.
+- **Debris** (3 to 7 pieces a room) drifts and folds back off the walls; where each piece is comes from the clock and the seed,
+  so every co-op pilot sees the same. It is not solid.
+- **The AI** (guards, scavengers, rivals, your soldiers) walks a zero-g deck on mag-boots at 65% speed; scavengers and rivals
+  aboard a wreck wear zero-g gear (art flag `n.zgGear`).
+- **Grenades** you throw in zero-g go straight with no lob or drop, bouncing off what they hit until the fuse. The AI's thrown
+  grenades are unchanged (they land at a point, as before).
+- **Co-op:** each pilot floats on their own machine; the others see a guest's figure on the deck (the host has its position, not
+  its height).
+- **Hooks for Fable:** `P.zg`, `P.zgDeb` with `wzDebAt(H,d,t)`, `IW_ART.zgDeb(H,rel,list,t)` (stand-in cubes otherwise),
+  `IW_ART.zgFx(H,ev,info)` on 'float', 'land', 'push', 'mag', 'bump'; `H.zg {f,h,vx,vy,vz,mag}`; units' `.zg`, `n.zg`, `n.zgGear`.

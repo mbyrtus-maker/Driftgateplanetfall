@@ -62,7 +62,8 @@ const PT_J=[
 function ptRuin(pref,any){ptClear();const P=S.player;ptDrones();const L=ruL().filter(s=>s.sid&&pfSolid(s.sid)&&wkSiteOK(s));const s=L.find(pref)||L.find(any);if(!s)return'No such site in this galaxy.';s.found[pkeyOf(P)]=1;PLT.scav=0;PLT.rival=false;
   if(P.docked)undock();exitSector();P.sector=s.sid;P.docked=null;enterSector(s.sid);const e=W.player;pfToSurf(e);const q=ruPos(s);e.x=q.x+60;e.z=q.z;e.y=Math.max(q.y,PF.Y+pfH(s.sid,e.x,e.z))+40;e.vx=e.vy=e.vz=0;
   if(!wkWreckEnter({ru:s.id}))return'The site would not open.';return''}
-function ptWreck(scav,rival){ptFly(FAC_HOME('varkesh'));ptDrones();const p=W.player;let w=null;devLedger(()=>{const t=makeDestroyer('varkesh',W.sid,{}),e=W.ents.find(x=>x.alive&&x.tok===t);w=makeWreck(e);e.alive=false;W.ents=W.ents.filter(x=>x!==e);S.frigates=S.frigates.filter(x=>x!==t)});if(!w)return'No wreck.';
+// (a destroyer with an empty hold leaves no wreck: up to six tries)
+function ptWreck(scav,rival){ptFly(FAC_HOME('varkesh'));ptDrones();const p=W.player;let w=null;for(let k=0;k<6&&!w;k++)devLedger(()=>{const t=makeDestroyer('varkesh',W.sid,{}),e=W.ents.find(x=>x.alive&&x.tok===t);w=makeWreck(e);e.alive=false;W.ents=W.ents.filter(x=>x!==e);S.frigates=S.frigates.filter(x=>x!==t)});if(!w)return'No wreck.';
   p.x=w.x+w.R+60;p.y=w.y;p.z=w.z;p.vx=p.vy=p.vz=0;PLT.scav=scav;PLT.rival=rival;const ok=wkWreckEnter({wr:w.id,sid:W.sid});PLT.scav=0;PLT.rival=false;return ok&&LR?'':'The wreck would not open.'}
 // the storyline's step 5 steps: where each is done
 const PT_STORY=[['i_rum','cantina'],['i_asg','g_fixer'],['ii_chart','chart'],['ii_walk','r_large'],['iii_board','w_scav'],['iv_contact','g_contact'],['v_asg','g_sworn'],['v_dealer','dealer']];

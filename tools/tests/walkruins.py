@@ -52,7 +52,7 @@ async def main():
     chk('landed beside the ruin you bought: it can be walked',r['t'] and r['t'].get('ru'),r)
     await ev("(()=>{const e=W.player,s=ruById(__ru),q=ruPos(s);e.x=q.x+60;e.z=q.z;e.y=Math.max(q.y,PF.Y+pfH(s.sid,e.x,e.z))+40;e.vx=e.vy=e.vz=0;return 1})()");await pg.keyboard.press(await ev("KEYB.mine||KEY_DEF.mine"))
     await pg.wait_for_timeout(1500)
-    r=json.loads(await ev("""(()=>{const H=LR;if(!H||!H.mis)return JSON.stringify({in:0});const M=H.mis,P=S.player;return JSON.stringify({in:1,wreck:M.wreck,rooms:H.Pl.ord.length,sz:wkTgtSize(M.tgt),caches:M.lay.caches.length,last:M.lay.caches.filter(c=>c.last).length,lastHas:wkCacheInv(M.src[M.lay.caches.findIndex(c=>c.last)]).length,gates:Object.keys(H.gates),open:Object.values(H.gates).filter(g=>g.open).length,codeLeft:(P.wkKeys||[]).filter(k=>k.site==='ru:'+__ru).length,robots:H.bd.foes.filter(f=>f.k==='robot').length,allies:H.bd.allies.length,ship:!!W.wkOn})})()"""))
+    r=json.loads(await ev("""(()=>{const H=LR;if(!H||!H.mis)return JSON.stringify({in:0});const M=H.mis,P=S.player;return JSON.stringify({in:1,wreck:M.wreck,rooms:H.Pl.lay.rooms.filter(q=>!q.climb&&!q.crawl&&!q.drop).length,sz:wkTgtSize(M.tgt),caches:M.lay.caches.length,last:M.lay.caches.filter(c=>c.last).length,lastHas:wkCacheInv(M.src[M.lay.caches.findIndex(c=>c.last)]).length,gates:Object.keys(H.gates),open:Object.values(H.gates).filter(g=>g.open).length,codeLeft:(P.wkKeys||[]).filter(k=>k.site==='ru:'+__ru).length,robots:H.bd.foes.filter(f=>f.k==='robot').length,allies:H.bd.allies.length,ship:!!W.wkOn})})()"""))
     exp={'S':3,'L':6,'A':7}.get(r.get('sz'),0)
     chk('inside on foot, alone with your drone: compartments by size (small 3, large 6), the last cache holding the site\'s own finds; your ship waits outside',r.get('in') and r['rooms']==exp and r['last']==1 and r['lastHas']>0 and r['allies']==0 and r['ship'],r)
     chk('the access code you bought opens every lock, and is used up',r.get('in') and r['open']==len(r['gates']) and r['codeLeft']==0,r)
@@ -104,7 +104,7 @@ async def main():
     chk('a destroyer lost in battle leaves a wreck you can board from your ship',r['near'] and r['near'].get('wr'),r)
     await ev("(()=>{asbKey();return 1})()");await pg.wait_for_timeout(1500)
     r=json.loads(await ev("""(()=>{const H=LR;if(!H||!H.mis)return JSON.stringify({in:0});const M=H.mis,P=S.player,w=wkWreckOf(M.tgt.sid,M.tgt.wr);S.T+=400;wkWreckTick(H,.05);const C=M.lay.caches.findIndex(c=>c.last),L=wkCacheInv(M.src[C]);
-      return JSON.stringify({in:1,rooms:H.Pl.ord.length,sz:wkTgtSize(M.tgt),core:L.map(x=>x[1]).slice(0,4),held:w.until>S.T,scav:M.scav,guards:H.bd.foes.filter(f=>f.k==='guard').length})})()"""))
+      return JSON.stringify({in:1,rooms:H.Pl.lay.rooms.filter(q=>!q.climb&&!q.crawl&&!q.drop).length,sz:wkTgtSize(M.tgt),core:L.map(x=>x[1]).slice(0,4),held:w.until>S.T,scav:M.scav,guards:H.bd.foes.filter(f=>f.k==='guard').length})})()"""))
     chk('aboard the wreck: her compartments, her own salvage points in the caches (the core\'s in the last), and she holds together while you are in her',r.get('in') and r['rooms']==6 and len(r['core'])>0 and r['held'] and r['guards']==r['scav']*0+r['guards'],r)
     await ev("(()=>{const H=LR;H.x=H.Pl.spawn[0];H.z=H.Pl.spawn[1]-3;H.yaw=Math.PI;return 1})()");await shot('wr_4_wreck.png',1500)
     r=json.loads(await ev("""(()=>{const H=LR,M=H.mis,P=S.player,B=H.bd;for(const f of B.foes)if(!f.dead)bdHurtFoe(H,f,9999);const C=M.lay.caches.findIndex(c=>c.last);H.wkCi=C;const L=wkCacheInv(M.src[C]);for(const x of L.slice(0,3))wkTake(H,x[1]+'|99');const bag=Object.assign({},wkBag(P));
@@ -112,7 +112,8 @@ async def main():
     chk('out of the wreck: what you carried goes to your Lair by freighter',not r['LR'] and r['t']==r['bag'] and len(r['bag'])>0,r)
     led=await ev(LED);chk('ledger exact after the wreck',led=='exact',led)
     # ---- rival crews that take loot: another wreck, a rival crew racing for the caches
-    r=json.loads(await ev("""(()=>{const p=W.player;let t,w;devLedger(()=>{t=makeDestroyer('varkesh',W.sid,{})});const e=W.ents.find(x=>x.alive&&x.tok===t);w=makeWreck(e);e.alive=false;W.ents=W.ents.filter(x=>x!==e);S.frigates=S.frigates.filter(x=>x!==t);
+    r=json.loads(await ev("""(()=>{const p=W.player;let t,w=null;for(let k=0;k<6&&!w;k++){devLedger(()=>{t=makeDestroyer('varkesh',W.sid,{})});const e=W.ents.find(x=>x.alive&&x.tok===t);w=makeWreck(e);e.alive=false;W.ents=W.ents.filter(x=>x!==e);S.frigates=S.frigates.filter(x=>x!==t)}
+      // (a destroyer with an empty hold leaves no wreck: makeWreck gives null; try another)
       const I=((S.ind&&S.ind.list)||[]).find(I=>!I.dead);if(I)I.sector=W.sid;S.ledger0=ledger();p.x=w.x+w.R+60;p.y=w.y;p.z=w.z;p.vx=p.vy=p.vz=0;wkWreckEnter({wr:w.id,sid:W.sid});const H=LR;if(!H)return JSON.stringify({in:0});
       H.mis.rival=true;H.wkT0=W.t-999;wkWreckTick(H,.05);const R=H.bd.foes.filter(f=>f.rival);window.__cap=I?I.id:null;return JSON.stringify({in:1,n:R.length,captain:H.mis.rivInd,ind:I?I.id:null,tgts:R.map(f=>f.wkTgt)})})()"""))
     chk('a rival crew comes in (an independent pilot\'s crew when one is in the system) and each makes for a cache of its own',r.get('in') and r['n']==3 and (r['ind'] is None or r['captain']==r['ind']) and len(set(t for t in r['tgts'] if t is not None))==len([t for t in r['tgts'] if t is not None])>0,r)
