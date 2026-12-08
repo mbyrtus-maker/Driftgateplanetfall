@@ -5950,3 +5950,50 @@ the likely causes are F8 being a media key on many laptops and the address losin
   every jump (the jump's own drone pick yields to it) and sets the counts at every boarding's start; "Apply now" runs the last
   jump again. The menu shows the loadout in a line. Sandbox only. There are no upgrade levels for armour or utilities in the game
   (armour has its condition; utilities have none).
+
+### Proposal: secret traits and schemes behind the on-foot jobs (user, 8 Dec 2026; agreed in chat, NOT built)
+The user: the faction leaders and CEOs are the ones "assigning out these jobs through a broker", and each needs a secretive trait.
+Every hidden job on foot (sabotage, heists, colony sabotage, capture, courier, salvage, design theft) is ordered by someone powerful:
+a power's leader, the Dread Pirate, or a maker's CEO. The giver a pilot talks to (contact, duty officer, maker's fixer, governor's
+aide) is only **the broker** and never names the client. Each of these bosses keeps their public traits (the powers' 14, the Dread
+Pirate's 8, the CEOs' 8) and rolls **one secret trait**, which decides what hidden work their brokers post and adds a twist. A new
+leader (ousting, succession) or a new CEO rolls a new secret. All numbers to be set when built.
+
+**Schemes (replaces "war plans", the user: "Change war plans to schemes. It's the way another faction leader can learn what his
+opposition is scheming to do.")** A boss's **schemes** are the hidden jobs it has out right now (targets, kinds, timing) plus its
+secret trait. The ARCHIVE heist (`16…yc_heist.js`, today a power's "war picture") becomes a copy of that leader's schemes, and the
+tier-2 contact's heist job asks for schemes too. Sold to a rival leader's broker, the copy tells that leader what its opposition is
+plotting, and the AI acts on it: guards doubled at the targets named, the scheming power's relations with the victim fall
+(`REL`), or a counter-scheme. This fixes the flag in `16…yc_heist.js` (the AI powers see the whole galaxy, so a war picture changed
+nothing): schemes are the one thing an AI leader can't see.
+
+**Secret traits: the powers' leaders**
+- **Spymaster:** archive heists for rivals' schemes, intel courier runs; will order a heist on its own ally's archive.
+- **Wrecker:** reactor, slip and defence-array sabotage, even in peacetime. Deniable: a pilot caught on its job is disowned (no
+  ransom help, standing lost).
+- **Embezzler:** vault heists, timed by payday rumours; now and then hires a pilot to rob its own colony's vault and splits the take.
+- **Starver:** storehouse and power-plant sabotage in rivals' colonies to make them riot (feeds the rebellions of the
+  persistent-galaxy proposal).
+- **Hardliner:** capture jobs and viruses on colony defences; its jobs come just before it declares war (a tell).
+- **Collector:** salvage from ruins and ancient wrecks; pays extra for relics; buys stolen blueprints.
+- **Double-dealer:** posts jobs to both sides, and now and then tips off the target (the guards are waiting).
+- **Clean Hands:** rarely posts hidden work, but pays the most and protects its pilots (pays the ransom or posts a jailbreak).
+
+**Secret traits: the makers' CEOs**
+- **Industrial spy:** design theft from rival makers' R&D labs.
+- **Saboteur:** a rival maker's slip or store.
+- **Fence:** buys stolen designs and blueprints; courier runs to move them.
+- **Scrapper:** salvage of battle wrecks, for parts.
+- **Squeaky clean:** no hidden work; turns in pilots it catches.
+
+**Secret traits: the Dread Pirate**
+- **Jailbreaker:** jailbreaks for captured Unbound crews.
+- **Fence:** buys any loot, no questions.
+- **Kingmaker:** pays for sabotage against whichever power is winning.
+
+**Learning a secret:** the pattern of a broker's jobs hints at it; rumours carry it (sometimes wrong, by the source's reliability);
+a broker at the top tier of trust tells it; a schemes heist shows it outright. A known secret is worth money: sold to a rival, it costs
+the exposed boss standing with the power it schemed against.
+
+**Still to do before building:** the storyline objective (The Silent Gates) for brokers and schemes; how the Compact's hidden work is
+ordered (it has no single leader today); every number.
