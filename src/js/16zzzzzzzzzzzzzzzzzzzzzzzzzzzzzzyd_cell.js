@@ -88,5 +88,5 @@ if(typeof PT_J!=='undefined'){PT_J.push(
   ['cell','Capture','Held in a cell (a Varkesh station)','pay, try to escape, or wait; your seized gear turns up at a black-market dealer',()=>ptCell()],
   ['cell_esc','Capture','The escape: the cell block from your cell','a lifted sidearm, nothing else; reach the way out unseen',()=>{const m=ptCell();if(m)return m;return cellEscape()}],
   ['jail','Capture','A jailbreak (a friend held at a Varkesh station)','the service door offers the cell block; open the cells and they walk free',()=>{const R=ptSabPlace();if(!R)return'No Varkesh station.';S.pilots=S.pilots||{};const k='ptfriend';S.pilots[k]=S.pilots[k]||{name:'Ada Playtest',stand:{},credits:0,asg:[],cargo:{},vault:{},heat:{},ships:[],tiers:{},sector:R.sid,docked:'station'};S.pilots[k].cell={sid:R.sid,owner:R.owner,name:R.name,T:S.T,until:S.T+CELL.wait,ransom:BRD.ransom,seized:[]};
-    S.player.sworn=null;const m=ptWalk(R.sid);if(m)return m;const s=LR.st.find(s=>s.sabDoor);if(!ptStand(s))return'No service door.';lrUseS(s);return''}]);
+    S.player.sworn=null;const m=ptWalk(R.sid);if(m)return m;S.player.accIn={sid:R.sid,until:S.T+1800,how:'stand'};const s=LR.st.find(s=>s.sabDoor);if(!ptStand(s))return'No service door.';lrUseS(s);return''}]);
   if(typeof PT_STORY!=='undefined')PT_STORY.push(['v_cell','cell_esc'])}

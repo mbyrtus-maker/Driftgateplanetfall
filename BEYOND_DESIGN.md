@@ -5720,3 +5720,25 @@ File `src/js/16…yd_cell.js`, test `tools/tests/cell.py`, playtest group **Capt
 - **Storyline:** Act V, "Get out of a cell without paying: escape, or break a friend out".
 - **Flag:** losing your only weapon leaves the locker on the carbine as before (it can't be empty); a cheap issued sidearm on release
   could replace it, your call.
+
+### Walk around step 6, stage 5: the mask, uniforms, restricted areas, known faces, the transponder change (7 Dec 2026, Opus)
+File `src/js/16…ye_access.js`, test `tools/tests/access.py`, playtest group **Restricted**. Untuned: `ACC`. The user's answer (7 Dec
+2026, "Yes"): forged papers, the transponder change, let a sworn pilot dock at an enemy's stations, so sabotage is not only a
+contractor's trade.
+- **The mask:** O raises or lowers it (free, kept with your kit; on a run and on a public deck). Spotted masked: no witness and no
+  recording of your face (not identifiable); but suspicion fills 25% faster. Masked on a power's public deck: +2 heat a minute.
+- **Uniforms:** F at a downed guard takes his uniform for the rest of the run; or buy one of a side's on the black market (900 cr,
+  worn on your next run through that side's door). In it, that side's guards (not robots or cameras) make you out only within 3 m,
+  until you fire or are spotted. The Disguise utility counts as a uniform at the door.
+- **The service door wants a way through**, picked each time: standing 25 with the owner; a service pass (black market, 600 cr,
+  one use); a bribe (400 cr, +60% a guard tier, to the owner's treasury; refused a quarter of the time: +15 heat); a uniform; or the
+  lock (you go in and the first door inside is shut and locked: the hacking puzzle or the torch). A known face can't use a pass or
+  a bribe.
+- **Known faces** (identified by a side): on its public decks, unmasked and out of uniform, security recognises you in 6 s and
+  warns you; still there 20 s later, you are arrested (the cells, stage 4; +20 heat). On a run its guards make you out 60% faster.
+  At Hot heat (35) its stations refuse you docking.
+- **The transponder change** (black market, 2,500 cr a side): that side's stations let you dock again, a known face or a sworn
+  pilot at an enemy's; identified by that side again, it burns.
+- **Storyline:** Act IV, "Get past a service door without picking its lock: standing, a pass, a bribe or a uniform".
+- **Hooks for Fable:** `bdFoot().mask` (a mask edge in first person, the suit's look in co-op), `f.n.stripped` on a guard whose
+  uniform you took, `IW_ART.accFx(H,ev,info)` on 'mask', 'uniform', 'arrest'.

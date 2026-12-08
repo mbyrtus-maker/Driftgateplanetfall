@@ -18,7 +18,7 @@ async def main():
     await pg.evaluate("document.getElementById('mpName').value='Tester'");await pg.evaluate("document.getElementById('bLaunch').click()");await pg.wait_for_timeout(1500)
     await pg.wait_for_function('window.__dg&&__dg.ev("!!(S&&S.player)")',timeout=30000)
     ev=lambda c:pg.evaluate('c=>__dg.ev(c)',c)
-    await ev("(()=>{htLock=function(){};return 1})()")
+    await ev("(()=>{htLock=function(){};PLT.noDoor=1;return 1})()")
     # caught on a real run
     r=json.loads(await ev("""(()=>{ptJump('sab_run');const H=LR,F=bdFoot(),P=S.player;F.own.w.carbine=1;const sid=H.mis.sab.sid,c0=P.credits,stock0=Object.assign({},F.stock);const kit=H.bd&&H.bd.kit0?Object.assign({},H.bd.kit0):{};bdHurtMe(H,9999);bdEnd(H,'down');
       const el=document.getElementById('stlCell');return JSON.stringify({cell:!!P.cell&&P.cell.sid===sid,paid:c0-P.credits,carbine:!!F.own.w.carbine,seized:(P.seized||[]).map(x=>x.key),page:el&&el.style.display,med0:stock0.medkit|0,med1:F.stock.medkit|0,kit:kit.medkit|0})})()"""))

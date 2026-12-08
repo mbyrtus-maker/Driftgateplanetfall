@@ -67,6 +67,9 @@ CHECKS=[
  ('cell',"!!(S.player.cell&&document.getElementById('stlCell')&&document.getElementById('stlCell').style.display==='flex')"),
  ('cell_esc',"!!(LR&&LR.mis&&LR.mis.cellEsc&&LR.bd&&LR.bd.wpn==='pistols')"),
  ('jail',"!!(LR&&LR.panel==='sab'&&/cell block/i.test(document.getElementById('lrMenu').innerText))"),
+ ('acc_door',"!!(LR&&LR.panel==='sab'&&/bribe/i.test(document.getElementById('lrMenu').innerText))"),
+ ('acc_known',"!!(LR&&LR.R&&S.player.known&&S.player.known[LR.R.owner])"),
+ ('acc_mask',"!!(LR&&LR.mis&&LR.mis.stealth&&bdFoot().mask)"),
  ('loadout',"!!(!LR&&dockTab==='loadout'&&$('dBody').innerHTML.includes('What you own')&&BRD.wpnOrder.every(k=>bdFoot().own.w[k]))"),
 ]
 async def main():
@@ -84,7 +87,7 @@ async def main():
     r=json.loads(await ev("(()=>{save();return JSON.stringify({on:PLT.on,save:localStorage.getItem('dgplanetfall.save.v1'),btn:!!document.getElementById('ptBtn')})})()"))
     chk('?playtest=1 turns the sandbox on: a save() writes nothing over the player\'s save; the PLAYTEST button shows',r['on'] and r['save']=='PLAYTEST-MARKER' and r['btn'],r)
     await pg.keyboard.press('F8');await pg.wait_for_timeout(400)
-    r=json.loads(await ev("(()=>{const el=document.getElementById('ptMenu');return JSON.stringify({open:!!el&&!el.hidden,n:el?el.querySelectorAll('[data-pt]').length:0,story:!!el&&el.innerHTML.includes('STORYLINE'),groups:['BOARDING','FREEPORT','GIVERS','RUINS AND WRECKS','STEALTH','SABOTAGE','HEISTS','CAPTURE','LOADOUT','CO-OP'].every(g=>el&&el.innerHTML.includes(g))})})()"))
+    r=json.loads(await ev("(()=>{const el=document.getElementById('ptMenu');return JSON.stringify({open:!!el&&!el.hidden,n:el?el.querySelectorAll('[data-pt]').length:0,story:!!el&&el.innerHTML.includes('STORYLINE'),groups:['BOARDING','FREEPORT','GIVERS','RUINS AND WRECKS','STEALTH','SABOTAGE','HEISTS','CAPTURE','RESTRICTED','LOADOUT','CO-OP'].every(g=>el&&el.innerHTML.includes(g))})})()"))
     chk('F8 opens the menu: every group of jumps and the storyline steps',r['open'] and r['n']>=25 and r['story'] and r['groups'],r)
     if OUT:await pg.screenshot(path=os.path.join(OUT,'pt_menu.png'))
     # a click on a jump closes the menu and lands there

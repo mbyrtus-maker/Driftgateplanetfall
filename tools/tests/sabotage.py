@@ -26,7 +26,7 @@ async def main():
     ev=lambda c:pg.evaluate('c=>__dg.ev(c)',c)
     async def shot(n,w=500):
       if OUT:await pg.wait_for_timeout(w);await pg.screenshot(path=os.path.join(OUT,n))
-    await ev("(()=>{htLock=function(){};return 1})()")
+    await ev("(()=>{htLock=function(){};PLT.noDoor=1;return 1})()")
     # ---- the door
     await ev("ptJump('sab_door')");await pg.wait_for_timeout(800)
     r=json.loads(await ev("(()=>{const H=LR,t=document.getElementById('lrMenu').innerText;return JSON.stringify({panel:H.panel,door:!!H.Pl.sabDoor,T:sabTargets(H.R),reactor:t.includes('Reactor'),relay:t.includes('Comms relay'),owner:H.R.owner})})()"))

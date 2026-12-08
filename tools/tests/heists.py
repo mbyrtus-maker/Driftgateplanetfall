@@ -20,7 +20,7 @@ async def main():
     await pg.evaluate("document.getElementById('mpName').value='Tester'");await pg.evaluate("document.getElementById('bLaunch').click()");await pg.wait_for_timeout(1500)
     await pg.wait_for_function('window.__dg&&__dg.ev("!!(S&&S.player)")',timeout=30000)
     ev=lambda c:pg.evaluate('c=>__dg.ev(c)',c)
-    await ev("(()=>{htLock=function(){};return 1})()")
+    await ev("(()=>{htLock=function(){};PLT.noDoor=1;return 1})()")
     await ev("ptJump('sab_door')");await pg.wait_for_timeout(600)
     r=json.loads(await ev("(()=>{const t=document.getElementById('lrMenu').innerText;return JSON.stringify({heists:/heists/i.test(t),vault:/vault/i.test(t),archive:/archive/i.test(t),T:hsTargets(LR.R)})})()"))
     chk('the service door lists heists beside the sabotage: a vault, a power\'s archive',r['heists'] and r['vault'] and r['archive'],r)
