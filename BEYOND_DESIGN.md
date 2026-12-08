@@ -5976,7 +5976,10 @@ nothing): schemes are the one thing an AI leader can't see.
   persistent-galaxy proposal).
 - **Hardliner:** capture jobs and viruses on colony defences; its jobs come just before it declares war (a tell).
 - **Collector:** salvage from ruins and ancient wrecks; pays extra for relics; buys stolen blueprints.
-- **Double-dealer:** posts jobs to both sides, and now and then tips off the target (the guards are waiting).
+- **Agitator** (replaced Double-dealer, the user, 8 Dec 2026): stirs rebellion in rivals' systems. Courier runs carrying credits
+  and weapons to Rioting colonies, sabotage of the garrison station that holds a restless system, and jobs that keep a system that
+  has broken away to the Compact free (its defences hit when its old owner comes to take it back). Its schemes are the rebellions it
+  is feeding, so a stolen copy tells the victim which of its systems are being worked on.
 - **Clean Hands:** rarely posts hidden work, but pays the most and protects its pilots (pays the ransom or posts a jailbreak).
 
 **Secret traits: the makers' CEOs**
