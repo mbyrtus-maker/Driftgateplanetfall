@@ -5586,3 +5586,38 @@ pace of a fight. They stay as they are; persistence changes nothing about a sing
 A **week-long run** of one galaxy with no pilots (the server's own simulation, or `fastsim.py` extended past 16 h) that reports, each
 day: each side's share of systems, wars started and ended, rebellions, Ascendancies, Devourings, ore in the rock against ore in
 stores, and the save's size. Any of these drifting steadily one way is a clock to fix.
+### Walk around step 6, stage 1: the stealth core (7 Dec 2026, Opus; for the user to tune live)
+File `src/js/16…y_stealth.js`, test `tools/tests/stealth.py`, playtest jumps in a new **Stealth** group. Every number is untuned, in
+`STL`. It acts only on a **stealth run** (`H.mis.stealth`), so boardings and wreck walks are unchanged, with two exceptions that work
+on every boarding: **X** switches your weapon between lethal and stun, and **J** knocks out an unaware guard from behind with any
+weapon (it was the sword's alone).
+- **A stealth run** is a boarding layout with no soldiers, no breach bay and the garrison at ease: guards face into their rooms (not
+  at the way in), nobody crouched at a post, some walk a beat (`STL.patrol.p`, 40%). Bulkheads are locks (no room to clear by force).
+  The objective's console is used unseen; then out the way you came. Stage 2 puts it behind a service door off the public rooms.
+- **Sight:** guards (`STL.g`), robots (`STL.r`) and cameras (`STL.cam`) see in a cone, through nothing solid. What they see fills
+  their **suspicion**: faster close in and in full view (the boarding's six body points), slower crouched, still, or on the edge of
+  the eye; at once within 1.8 m in front; right behind him, crouched or still, nothing. Calm guards glance either side as they stand.
+- **The alert ladder:** unaware, **suspicious** (he stops and stares, then walks over to look), **searching** (works through points
+  round a body, a loud noise, a camera's report, or where he lost you after a fight), **spotted** (the boarding's own fight takes him
+  over; he calls his compartment), **alarm** (the boarding's alarm, runners and lockdown). The HUD shows the run's level, a mark over
+  each guard who has noticed you that fills as he grows sure (an arrow at the edge if he is out of view), and your noise.
+- **Noise:** footsteps by the floor (carpet 3.5 m, tile 5.5, plate 6.5, grating 9; running x1.9, crouched x0.3), shots (24 m; silenced
+  4), the torch while it cuts, a door you open. Heard within its reach (x0.75 through an open doorway, x0.4 through a shut door, nothing
+  beyond the next compartment): suspicion, and he comes to look where it was; a shot sends him searching there.
+- **Bodies:** anyone down, dead or knocked out. The first guard or camera to see one sends that compartment searching; the second body
+  found starts that compartment's alarm clock (its runner). Bodies can't be moved yet (flag: dragging a body away is a natural next step).
+- **Non-lethal:** X, the stun setting (your shots put a man down unconscious: 85% damage, robots 30%, a little more heat, a blue beam);
+  J, a knockout from behind (any weapon; the sword's takedown on the stun setting). The knocked out wake after 240 s and go searching.
+- **Cameras:** on the walls of some compartments by guard tier (35, 50, 65, 80%), in the far corner from the way in, sweeping. Full
+  on you: recorded, and the nearest two guards sent to look. Seen a body: the same. Loop one at its junction box (F, the hacking puzzle;
+  a hacker drone's Z from range), EMP it for 30 s, or loop them all and wipe their recordings at the security console.
+- **The witness tracker:** a guard who spots you is a witness while he lives (out cold counts); a robot or a camera records you.
+  `stlIdent`: identified while a witness lives or a recording stands. Stage 2 turns it into heat and standing; stage 5 adds the mask.
+- **The stealth exercise:** a dock button beside the boarding exercise (the same hull choice). Storyline: Act IV, "Run a stealth
+  exercise at a station: reach the console and get back out unidentified" (no hull or cash: Getting ready is unchanged).
+- **Playtest jumps (Stealth):** the exercise at the way in; a camera sweeping a compartment; a body in a patrol's path; a guard with
+  his back to you (knockouts and the stun setting).
+- **Hooks for Fable (graphics):** `IW_ART.camDraw(H,rel,cam,t)` replaces the stand-in camera (cam.yaw is its sweep, cam.st 0 idle,
+  1 suspicious, 2 recording, -1 off); `IW_ART.stlFx(H,ev,info)` on 'spot', 'body', 'ko', 'wake', 'camOff', 'obj'; a guard's `f.n.stl`
+  (0 to 3) and `f.n.ko` for poses (a knocked-out guard falls as the dead do today; cause 'stun' or 'melee').
+- **Not yet:** co-op on a stealth run (stage 2: guests' perception and HUD); the mask and uniforms (stage 5).

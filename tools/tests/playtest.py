@@ -51,6 +51,10 @@ CHECKS=[
  ('r_large',"!!(LR&&LR.mis&&LR.mis.wreck&&LR.Pl.ord.length===6)"),
  ('w_scav',"!!(LR&&LR.mis&&LR.mis.wreck&&LR.mis.tgt.wr&&LR.bd.foes.some(f=>f.k==='guard'))"),
  ('w_rival',"(()=>{if(!(LR&&LR.mis&&LR.mis.wreck&&LR.mis.rival))return false;LR.wkT0-=30;wkWreckTick(LR,.05);return LR.bd.foes.filter(f=>f.rival).length>0})()"),
+ ('s_ex',"!!(LR&&LR.mis.stealth&&LR.bd.stl&&LR.bd.allies.length===0&&!LR.Pl.rooms.bay&&LR.bd.foes.every(f=>!f.seen))"),
+ ('s_cam',"!!(LR&&LR.mis.stealth&&LR.cams&&LR.cams.length>0&&LR.room===LR.cams[0].room)"),
+ ('s_body',"!!(LR&&LR.mis.stealth&&LR.bd.foes.some(f=>f.ko&&!f.found))"),
+ ('s_ko',"!!(LR&&LR.mis.stealth&&LR.bd.foes.some(f=>!f.dead&&f.k!=='robot'&&Math.hypot(f.x-LR.x,f.z-LR.z)<2.2))"),
  ('loadout',"!!(!LR&&dockTab==='loadout'&&$('dBody').innerHTML.includes('What you own')&&BRD.wpnOrder.every(k=>bdFoot().own.w[k]))"),
 ]
 async def main():
@@ -68,7 +72,7 @@ async def main():
     r=json.loads(await ev("(()=>{save();return JSON.stringify({on:PLT.on,save:localStorage.getItem('dgplanetfall.save.v1'),btn:!!document.getElementById('ptBtn')})})()"))
     chk('?playtest=1 turns the sandbox on: a save() writes nothing over the player\'s save; the PLAYTEST button shows',r['on'] and r['save']=='PLAYTEST-MARKER' and r['btn'],r)
     await pg.keyboard.press('F8');await pg.wait_for_timeout(400)
-    r=json.loads(await ev("(()=>{const el=document.getElementById('ptMenu');return JSON.stringify({open:!!el&&!el.hidden,n:el?el.querySelectorAll('[data-pt]').length:0,story:!!el&&el.innerHTML.includes('STORYLINE'),groups:['BOARDING','FREEPORT','GIVERS','RUINS AND WRECKS','LOADOUT','CO-OP'].every(g=>el&&el.innerHTML.includes(g))})})()"))
+    r=json.loads(await ev("(()=>{const el=document.getElementById('ptMenu');return JSON.stringify({open:!!el&&!el.hidden,n:el?el.querySelectorAll('[data-pt]').length:0,story:!!el&&el.innerHTML.includes('STORYLINE'),groups:['BOARDING','FREEPORT','GIVERS','RUINS AND WRECKS','STEALTH','LOADOUT','CO-OP'].every(g=>el&&el.innerHTML.includes(g))})})()"))
     chk('F8 opens the menu: every group of jumps and the storyline steps',r['open'] and r['n']>=25 and r['story'] and r['groups'],r)
     if OUT:await pg.screenshot(path=os.path.join(OUT,'pt_menu.png'))
     # a click on a jump closes the menu and lands there
