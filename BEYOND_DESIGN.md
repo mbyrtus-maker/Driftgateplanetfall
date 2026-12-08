@@ -5313,3 +5313,46 @@ every co-op pilot get the same ship (the host sends it); an exercise draws a new
   two more defenders than compartments (one is taken from the most crowded compartment).
 - Every compartment, side rooms and dead ends too, has its alarm panel by its door.
 - `BDR.on=false` keeps the fixed layouts (the older tests that walk them by name: `boardship.py`, `boardmore.py`).
+
+### Walk around step 6: sabotage and heists, the user's decisions (7 Dec 2026)
+Asked before building (Opus); the user's answers, which this step is built on. Every number is untuned and lives in one
+constants object per stage, listed for the user after each stage. No off-screen battle or tuning simulations without the user's go.
+- **Entry: dock and walk in only** (the user). Only places you can dock and walk (power stations and cores, freeports, Unbound
+  havens, Depots, Stations, colonies) are sabotage and heist targets; a run starts in the public rooms and goes through a service
+  door into restricted rooms run on the boarding engine (guards, locks, lockdown, alarm panels). No hull breach, no companies.
+  Capital ships are not targets for now.
+- **Squad: you, your drone and co-op pilots** (the user). No companies. If the base locks down, it is you against the garrison.
+- **Sources: assignments and freelance** (the user). Givers, contacts and rumours offer paid runs on a named target (pay from the
+  giver's real purse, as assignments do today); any target may also be hit freelance: heist loot is the pay, sabotage is unpaid.
+- **Targets and what they do in the galaxy** (no off-screen battle; every effect is a timer or a real move):
+  reactor (the place disabled for a time, as a stormed home core is: `BDK`), shipyard slip (its builds paused for a time),
+  weapons array (guns silent and shield down for a time), Depot store (its stock goes to the **Outer drift (recycling)**, the
+  user's choice: ledger exact, not salvageable at once), **comms relay** (new; the user: "blind its system": for a time its owner
+  cannot see that system on the map or in intel, cannot call reinforcements there, and its scans and customs stop).
+- **Heat only if identified** (design doc, Decided). Masked or unseen runs leave no trace; a witnessed or caught run costs heat
+  (`smHeat`) and standing, and marks you a **known face** with that side. Non-lethal (stun, knockouts) earns less heat and
+  better standing.
+- **Known faces** (the user): at that side's places guards are hostile on sight and move to arrest you; passes and bribes no
+  longer work there (only a disguise or a hack); at high heat its stations refuse you docking. **A transponder change** (the user:
+  a black-market service): a back-room or roaming dealer re-registers your ship for cash (to the dealer's owner or patron) and that
+  side's stations let you dock again; on foot you are still a known face unless masked or disguised, and being identified again
+  burns the new ID.
+- **Mask and uniform** (the user): the suit has a free mask you raise (masked in public rooms looks suspicious); a uniform is
+  taken from a downed guard or bought on the black market and fools guards at range (not robots). The Disguise utility item stays.
+- **Capture** (the user): go down or get caught and you wake in a cell at the target. The ransom goes to the captor (the target's
+  owner). The gear you carried is lost and turns up in a black-market dealer's stock, where you can buy it back (on-foot gear is
+  the vendors' exception, so the ledger is untouched). Escape, pay, or **wait: everyone is released after a set time** (sworn or
+  not), with a standing loss with the captor. Your ship stays impounded where it docked until you are out. Co-op partners get a
+  jailbreak assignment to free you.
+- **Heist loot** (the user; every unit and credit moves between real owners):
+  - **Bank and account codes:** credits from the owner's treasury to you (as a strongroom safe, bigger and harder to reach).
+  - **War intel:** a power's fleet and warehouse picture, sold to its enemy (paid from that enemy's treasury); the buyer sees that
+    power's systems on its map for a time.
+  - **Maker R&D data** (the "blueprint" half of a prototype heist): a copy of a maker's R&D project; a rival maker buys it (its
+    credits to you) and skips its design stage; the victim's project goes back a stage.
+  - **Prototypes, at a corporation** (the user: both in the corporation): the R&D lab's prototype parts (`S.corp[m].rd.proto`,
+    real goods) and the works' top-grade components from the maker's own store; real goods with weight, to sell or fit.
+  - You carry out only what you and your drone can carry (the wrecks' 12 t + 6 t a drone storage slot); finds go to your stash as
+    wreck walks' do. Each co-op pilot gets their own loot.
+- **Build order:** 1 stealth core (sight cones, patrols, noise by floor, the alert ladder, bodies, cameras, the witnessed
+  tracker); 2 sabotage; 3 heists; 4 capture, cell and jailbreak; 5 disguises, the mask, restricted areas, known faces.
