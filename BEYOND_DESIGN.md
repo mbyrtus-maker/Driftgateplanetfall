@@ -5885,7 +5885,7 @@ watch: "Colonists' militia". File `src/js/16…yi_colony.js`, test `tools/tests/
   it). Only where the owner has a treasury. Caught inside, it goes back.
 - **Ground defences** (a virus): the planet's gate goes dark for 20 min (the planet war's own dark state): no scans, no defence
   fighters, and a power at war there may land and bombard.
-- **Out:** identified costs heat and standing as at a station. **Caught:** the militia fines you (`BRD.ransom`, to the owner)
+- *Superseded: see "Colony cells and colony jobs" below.* **Out:** identified costs heat and standing as at a station. **Caught:** the militia fines you (`BRD.ransom`, to the owner)
   and walks you back to the spaceport. A colony has no cells (flag).
 - **Flags:** no door way (pass, bribe, disguise) is needed at a colony; co-op pilots don't follow you in there yet; no
   assignment names a colony yet; the militia wear the garrison's look (a look of their own is Fable's).
@@ -5907,3 +5907,17 @@ mouse handlers; checked in `onfoot_input.py`.
   E still lean. Every prompt, panel button, station text, hint and comment on foot says F.
 - Left as it was: the corvette's own bridge and crew seats (`cvbridge.js`, `cvcrew.js`: E at the helm, E to leave a seat), a
   capital ship's bridge and not this job's; flight keeps E (dock, land, board).
+
+### Colony cells and colony jobs (8 Dec 2026, Opus)
+The user: "Colonies have cells. Just work it in. Jobs do send you to colonies quite frequently in fact." This supersedes the
+earlier colony note's fine-and-walk-out and its "no assignment names a colony".
+- **Caught at a colony:** you wake in the colony's cell, under the same rules as a station's: pay the ransom, try to escape
+  (the cell block, its militia), or wait (released after the set time, standing lost). Gear is seized to the black market.
+  While held you can't walk the colony's streets or lift off. (`P.cell.col`; `cellPlace`, `cellIsCol`, `cellFrame` in the cell
+  file.)
+- **Jailbreak:** a friend held at a colony gets the usual Jailbreak; the colony's service door lists the cell block (no door
+  way needed there, as for the other colony targets).
+- **Jobs:** a sabotage job from an officer or a contact picks its target among the colonies and stations in reach together, so
+  colonies come up in proportion to how many there are. Done when that target at that colony is hit; off if the colony changes
+  hands. The colony's service door marks the job's target.
+- Playtest jumps: cs_cell, cs_jail. Test: `tools/tests/colsab.py`.

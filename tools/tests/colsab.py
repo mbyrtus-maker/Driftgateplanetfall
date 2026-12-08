@@ -33,13 +33,21 @@ async def main():
     chk('ground defences: the virus darkens the planet\'s gate',not r['d0'] and r['d1'],r)
     # the vault: credits from the owner's treasury; caught, they go back
     r=json.loads(await ev("(()=>{"+SUM+"const a=sum(ledger());const m=ptCsIn('cvault',ptSabAtObj);const H=LR,P=S.player,o=csPurse(coById(H.mis.sab.col)),c0=P.credits,t0=S.econ.treasury[o];bdGateOpen(H,'sab');const got=P.credits-c0,lost=t0-S.econ.treasury[o];const b=sum(ledger());H.bd.down=true;bdEnd(H,'down');const back=S.econ.treasury[o]-t0;const c=sum(ledger());return JSON.stringify({m,got,lost,back,a,b,c})})()"))
-    chk('the vault: its credits move from the owner\'s treasury to you; caught, they go back (and the fine); ledger exact',r['got']>0 and r['got']==r['lost'] and r['back']>=0 and r['a']==r['b'] and r['a']['c']==r['c']['c'],r)
+    chk('the vault: its credits move from the owner\'s treasury to you; caught, they go back; ledger exact',r['got']>0 and r['got']==r['lost'] and r['back']>=0 and r['a']==r['b'] and r['a']['c']==r['c']['c'],r)
     # the storehouse: goods to the drift, ledger exact
     r=json.loads(await ev("(()=>{"+SUM+"const c=cwCol(S.player)||ptColony();const a=sum(ledger()),m0=csStore(c);csApply('cstore',c,S.player);const b=sum(ledger());return JSON.stringify({a,b,m0,m1:csStore(c)})})()"))
     chk('the storehouse: a share of its goods to the drift (ledger exact)',r['m1']<r['m0'] and r['a']==r['b'],r)
     # the militia are slower to make you out
     r=json.loads(await ev("(()=>{ptJump('cs_run');const H=LR,B=H.bd,f=B.foes.find(f=>!f.dead&&f.k!=='robot');const s={d:6,frac:1,per:false,behind:false,near:false};const K={fov:.5,see:20,near:1.2};const a=stlFill(H,f,K,s,.1);H.mis.militia=0;const b=stlFill(H,f,K,s,.1);H.mis.militia=1;bdEnd(H,'retreat');return JSON.stringify({a,b})})()"))
     chk('the militia fill their suspicion slower than a garrison',r['a']<r['b'],r)
+    # caught: the colony's cell (the user, 8 Dec 2026: "Colonies have cells"); a jailbreak through the colony's service door
+    r=json.loads(await ev("(()=>{ptJump('cs_run');const H=LR,c=coById(H.mis.sab.col);H.bd.down=true;bdEnd(H,'down');const C=cellOf(S.player);const blocked=cwEnter();const jb=(S.pilots&&Object.values(S.pilots).some(Q=>(Q.asg||[]).some(a=>a.kind==='jailbreak'&&a.tgt.col===c.id)))||0;const m=cellEscape();const esc=!!(LR&&LR.mis&&LR.mis.cellEsc&&LR.dk==='col');if(LR)bdEnd(LR,'win');const out=!cellOf(S.player);return JSON.stringify({held:!!(C&&C.col===c.id),blocked,esc,out})})()"))
+    chk('caught at a colony: you wake in its cell (no walking its streets); the escape is its cell block; out after',r['held'] and r['blocked']!='' and r['esc'] and r['out'],r)
+    r=json.loads(await ev("(()=>{ptJump('cs_jail');const H=LR,t=(CW_SITE.def.panelHtml(H,'csab')||'');const has=/The cell block/.test(t);CW_SITE.def.panelAct(H,'jbgo','ptfriend');const inn=!!(LR&&LR.mis&&LR.mis.jail);LR.site.def.use(LR,LR.st.find(s=>s.helm));bdEnd(LR,'retreat');return JSON.stringify({has,inn,free:!S.pilots.ptfriend.cell,back:!!(LR&&LR.site===CW_SITE)})})()"))
+    chk('a friend held at a colony: its service door offers the cell block; open the cells and they walk free',r['has'] and r['inn'] and r['free'] and r['back'],r)
+    # jobs name colonies
+    r=json.loads(await ev("(()=>{ptClear();const R=ptSabPlace();ptWalk(R.sid);const pl=vdPlace(LR),P=S.player;const g={id:'ct:t',kind:'contact',payer:'halcyon',name:'T'};const ot=wkTier;wkTier=()=>3;let n=0,col=0;try{for(let i=0;i<40;i++){S.T+=WK.per;const o=wkOffers(g,pl,P).find(x=>x.kind==='sabotage');if(o){n++;if(o.tgt.col!=null)col++}}}finally{wkTier=ot}return JSON.stringify({n,col})})()"))
+    chk('sabotage jobs name colonies as well as stations',r['col']>0 and r['col']<r['n'],r)
     chk('no page errors',not errs,errs[:5])
     await b.close()
   print('\n'+('ALL OK' if not fails else 'FAILED: '+', '.join(fails)))

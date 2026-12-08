@@ -19,7 +19,11 @@
 //             the host, and the host by nobody but themselves for now.
 // UNTUNED: CELL.
 const CELL={wait:1200,stand:5,buyK:.6,escN:3,escG:1.5,escHeat:15,again:600};
-function cellOf(P){P=P||S.player;return P&&P.cell&&S.stations[P.cell.sid]?P.cell:null}
+// (8 Dec 2026, the user: "Colonies have cells. Just work it in.") a cell is at a station or at a colony (C.col)
+function cellIsCol(R){return!!(R&&R.pop!==undefined&&R.stage!==undefined&&typeof coById==='function'&&coById(R.id)===R)}
+function cellPlace(C){return C?(C.col!=null?coById(C.col):S.stations[C.sid]):null}
+function cellWord(C){return C&&C.col!=null?'the colony':'the station'}
+function cellOf(P){P=P||S.player;return P&&P.cell&&cellPlace(P.cell)?P.cell:null}
 // ---- caught: the cell, the gear taken (and put on the black market), the jailbreak offered to the others
 function cellStart(P,R,M){const F=bdFoot(),seized=[],take=(t,k,label,price)=>{if(!k||k==='none')return;if(t==='w'&&!F.own.w[k])return;if(t==='a'&&!F.own.a[k])return;if(t==='d'&&!F.own.d[k])return;if(t==='u'&&!F.own.u[k])return;
     delete F.own[t][k];seized.push({key:t+':'+k,label,price:Math.max(1,Math.round((price||500)*CELL.buyK)),T:S.T,from:R.sid})};
@@ -28,12 +32,12 @@ function cellStart(P,R,M){const F=bdFoot(),seized=[],take=(t,k,label,price)=>{if
   // what is left to carry next time: the first of what you still own (else nothing: the locker shows it)
   F.wpn=BRD.wpnOrder.find(k=>F.own.w[k])||F.wpn;F.armor=Object.keys(BRD.armorT).find(k=>F.own.a[k])||F.armor;F.drone=BRD.drones.order.find(k=>F.own.d[k])||'none';F.util=(F.util||[]).filter(u=>F.own.u[u]||!VND.util[u]);
   P.seized=(P.seized||[]).concat(seized).slice(-12);
-  P.cell={sid:R.sid,owner:R.owner,name:R.name,T:S.T,until:S.T+CELL.wait,ransom:BRD.ransom,seized:seized.map(x=>x.label)};
-  for(const Q of allPilots()){if(!Q||Q===P)continue;Q.asg=Q.asg||[];if(Q.asg.some(a=>a.kind==='jailbreak'&&a.state==='open'&&a.tgt.pid===pkeyOf(P)))continue;Q.asg.push({id:S.nextId++,key:'jb|'+pkeyOf(P)+'|'+S.T,gid:'jb',gname:P.name||'a pilot',gkind:'friend',payer:null,kind:'jailbreak',tgt:{sid:R.sid,pid:pkeyOf(P),who:P.name||'a pilot'},sid:R.sid,pay:0,txt:`${P.name||'A pilot'} is in a cell at ${R.name} (${DEF[R.sid].name}). Get in through a service door and open the cell block.`,at:R.name,atK:'st:'+R.sid,atSid:R.sid,T:S.T,state:'open'});try{keyFeed(pkeyOf(Q),`⛓ ${P.name||'A pilot'} is held at ${R.name}: a Jailbreak is in your journal.`,'warn')}catch(e){}}
+  const isC=cellIsCol(R);P.cell={sid:R.sid,col:isC?R.id:undefined,owner:R.owner,name:R.name,T:S.T,until:S.T+CELL.wait,ransom:BRD.ransom,seized:seized.map(x=>x.label)};
+  for(const Q of allPilots()){if(!Q||Q===P)continue;Q.asg=Q.asg||[];if(Q.asg.some(a=>a.kind==='jailbreak'&&a.state==='open'&&a.tgt.pid===pkeyOf(P)))continue;Q.asg.push({id:S.nextId++,key:'jb|'+pkeyOf(P)+'|'+S.T,gid:'jb',gname:P.name||'a pilot',gkind:'friend',payer:null,kind:'jailbreak',tgt:{sid:R.sid,col:isC?R.id:undefined,pid:pkeyOf(P),who:P.name||'a pilot'},sid:R.sid,pay:0,txt:`${P.name||'A pilot'} is in a cell at ${R.name} (${isC?'a colony in ':''}${DEF[R.sid].name}). Get in through ${isC?'the colony\'s service door (its Spaceport district)':'a service door'} and open the cell block.`,at:R.name,atK:isC?'col:'+R.id:'st:'+R.sid,atSid:R.sid,T:S.T,state:'open'});try{keyFeed(pkeyOf(Q),`⛓ ${P.name||'A pilot'} is held at ${R.name}: a Jailbreak is in your journal.`,'warn')}catch(e){}}
   try{if($('dock').hidden)openDock('home')}catch(e){}cellShow()}
-function cellFree(P,how){const C=cellOf(P);if(!C)return;const R=S.stations[C.sid];P.cell=null;
+function cellFree(P,how){const C=cellOf(P);if(!C)return;const R=cellPlace(C),wd=cellWord(C);P.cell=null;
   for(const Q of allPilots())for(const a of(Q&&Q.asg)||[])if(a.kind==='jailbreak'&&a.state==='open'&&a.tgt.pid===pkeyOf(P)){a.state=how==='jailbreak'&&Q.jbDoing?'paid':'failed';a.why=how==='jailbreak'?'':'They are out.';a.paidT=S.T}
-  cellShow();const txt=how==='ransom'?`You paid ${fmt(C.paid||0)} cr and walked out of the cells at ${R?R.name:'the station'}.`:how==='wait'?`Released from the cells at ${R?R.name:'the station'} (standing −${CELL.stand} with ${sideName(C.owner)}).`:how==='escape'?`You broke out of the cells at ${R?R.name:'the station'}. They will be looking for you.`:`Your friends broke you out of the cells at ${R?R.name:'the station'}.`;
+  cellShow();const txt=how==='ransom'?`You paid ${fmt(C.paid||0)} cr and walked out of the cells at ${R?R.name:wd}.`:how==='wait'?`Released from the cells at ${R?R.name:wd} (standing −${CELL.stand} with ${sideName(C.owner)}).`:how==='escape'?`You broke out of the cells at ${R?R.name:wd}. They will be looking for you.`:`Your friends broke you out of the cells at ${R?R.name:wd}.`;
   keyFeed(pkeyOf(P),'🔓 '+txt,'good');try{if(P===S.player&&$('dock').hidden)openDock('home')}catch(e){}try{save()}catch(e){}}
 function cellRansom(P){const C=cellOf(P);if(!C)return'';const to=S.econ.treasury[C.owner]!==undefined?C.owner:'neutral',paid=transfer('player',to,Math.min(C.ransom,Math.max(0,Math.floor(P.credits))));C.paid=paid;cellFree(P,'ransom');return''}
 // waited out: released when the time is up (the galaxy's own tick), standing lost with the captor
@@ -53,22 +57,25 @@ function cellShow(){let el=document.getElementById('stlCell');const C=S&&cellOf(
 <div style="opacity:.6;margin-top:14px;font-size:12px">Or wait: the galaxy goes on. Friends in the galaxy have a Jailbreak in their journals.</div></div>`}
 {const o=drawOverlay;drawOverlay=function(){const r=o.apply(this,arguments);try{if(S&&S.player)cellShow()}catch(e){}return r}}
 // ---- escape: a short stealth run of the cell block, a lifted sidearm, nothing else
-function cellBlockMis(R,esc,done){const lay={real:0,stealth:1,noBay:1,kind:'escort',lvl:0,owner:R.owner,name:`${R.name} · the cell block`,tier:sabTier(R),A:0,G:CELL.escG,seed:prHash('cell'+galSeed()+R.sid)||1,alive:H=>S.player.docked==='station'&&S.player.sector===R.sid,done};
+function cellBlockMis(R,esc,done){const isC=cellIsCol(R),lay={real:0,stealth:1,noBay:1,kind:'escort',lvl:0,owner:R.owner==='player'?S.player.faction:R.owner,name:`${R.name} · the cell block`,tier:isC?0:sabTier(R),A:0,G:CELL.escG,seed:prHash('cell'+galSeed()+(isC?'c'+R.id:R.sid))||1,
+    alive:isC?H=>{const c=cwCol(S.player);return!!(c&&c.id===R.id)}:H=>S.player.docked==='station'&&S.player.sector===R.sid,done};if(isC)lay.militia=1;
   if(esc)lay.cellEsc=1;else lay.jail=1;lay.lay=bdLayout(lay);const L=lay.lay,O=L.obj,rm=O&&L.rooms.find(r=>r.id===O.room),first=L.rooms[0];if(first&&esc)first.name='Your cell';if(rm)rm.name=esc?'Gatehouse':'Cell block';if(O){O.name=esc?'The way out':'Cell controls';O.sub=esc?'F: slip out':'F: open the cells';O.useTxt=esc?'Slip out':'Open the cells'}return lay}
-function cellEscape(){const P=S.player,C=cellOf(P),R=C&&S.stations[C.sid];if(!R)return'';if(LR)return'';const mis=cellBlockMis(R,true,o=>{const X=mis.stlOut||{};if(o.res==='win'){try{smHeat(P,C.owner,CELL.escHeat,'broke out of the cells')}catch(e){}(P.known=P.known||{})[C.owner]=S.T;cellFree(P,'escape')}else{C.until=Math.max(C.until,S.T)+CELL.again;flash(o.res==='down'?'Caught again: back in the cell, and longer.':'Back in your cell.',true);cellShow()}});
-  const fr=drFrame(R);let m='x';try{m=iwEnter(BD_SHIP,{dk:'station',O:fr.O,q:fr.q,sid:R.sid,x:{mis},hello:'The lock gives. A sidearm off the rack, nothing else: get through the cell block and out, unseen.'})}catch(e){lrErr(e);LR=null}
+function cellEscape(){const P=S.player,C=cellOf(P),R=C&&cellPlace(C);if(!R)return'';if(LR)return'';const mis=cellBlockMis(R,true,o=>{const X=mis.stlOut||{};if(o.res==='win'){try{smHeat(P,C.owner,CELL.escHeat,'broke out of the cells')}catch(e){}(P.known=P.known||{})[C.owner]=S.T;cellFree(P,'escape')}else{C.until=Math.max(C.until,S.T)+CELL.again;flash(o.res==='down'?'Caught again: back in the cell, and longer.':'Back in your cell.',true);cellShow()}});
+  const fr=cellFrame(R);let m='x';try{m=iwEnter(BD_SHIP,{dk:fr.dk,O:fr.O,q:fr.q,sid:R.sid,x:{mis},hello:'The lock gives. A sidearm off the rack, nothing else: get through the cell block and out, unseen.'})}catch(e){lrErr(e);LR=null}
   if(m!==''||!LR)return m||'The door holds.';try{const el=document.getElementById('stlCell');if(el)el.style.display='none'}catch(e){}return''}
 // on the escape you have a lifted sidearm, light armour, no drone, no kit
 {const d=BD_SHIP.def,o=d.tick;d.tick=function(H){const fresh=!H.bd;const r=o.apply(this,arguments);try{if(fresh&&H.bd&&H.mis&&H.mis.cellEsc){const B=H.bd;B.wpn='pistols';B.upg={};if(B.drone)B.drone=null;bdKit(B,[],'light');B.armor=B.armorMax}}catch(e){lrErr(e)}return r}}
 // the objective of either: the way out (escape) or the cell controls (jailbreak)
 {const d=BD_SHIP.def,o=d.use;d.use=function(H,s){const M=H&&H.mis;if(s&&s.helm&&M&&(M.cellEsc||M.jail)&&!H.mirror){if(M.cellEsc){bdEnd(H,'win');return true}const B=H.bd;if(!B.stl.obj){B.stl.obj=1;M.jailDone=1;bdSnd('hackOk');bdSay(B,'The cells are open. Now get out the way you came')}return true}return o.apply(this,arguments)}}
 // ---- jailbreak: the service door offers the cell block where a pilot you know is held
-function cellHeldAt(R,P){return allPilots().filter(Q=>Q&&Q!==P&&cellOf(Q)&&Q.cell.sid===R.sid)}
+function cellFrame(R){if(cellIsCol(R)){const f=cwFrame(R,'port',S.player);return{dk:'col',O:f.O,q:f.q}}const f=drFrame(R);return{dk:'station',O:f.O,q:f.q}}
+function cellAt(C,R){return cellIsCol(R)?C.col===R.id:C.col==null&&C.sid===R.sid}
+function cellHeldAt(R,P){return allPilots().filter(Q=>Q&&Q!==P&&cellOf(Q)&&cellAt(Q.cell,R))}
 {const o=sabDoorHtml;sabDoorHtml=function(H){let h=o.apply(this,arguments);try{const L=cellHeldAt(H.R,S.player);if(!L.length)return h;const add=`<div class="lab" style="margin:10px 0 6px;text-align:left">The cell block</div><div style="text-align:left">${L.map(Q=>`<div style="display:flex;gap:10px;align-items:center;margin:0 0 8px"><div style="flex:1"><b>${esc(Q.name||'A pilot')}</b><div class="note" style="margin:2px 0 0">held here: open the cells and they walk free</div></div><button class="btn pri" type="button" data-lr="jbgo" data-arg="${esc(pkeyOf(Q))}">Go in</button></div>`).join('')}</div>`,i=h.lastIndexOf('<div class="note" style="margin:8px 0 0">');return i>0?h.slice(0,i)+add+h.slice(i):h+add}catch(e){lrErr(e)}return h}}
 {const d=DR_SITE.def,o=d.panelAct;d.panelAct=function(H,a,arg){if(a==='jbgo'){const m=cellJail(H.R,arg);if(m){dockErr=m;try{lrPanelDraw()}catch(e){}}return}return o.apply(this,arguments)}}
-function cellJail(R,pid){const P=S.player,Q=allPilots().find(x=>x&&pkeyOf(x)===pid);if(!Q||!cellOf(Q)||Q.cell.sid!==R.sid)return'Nobody of yours is held here.';const why=sabMay(R,P);if(why)return why;
-  const mis=cellBlockMis(R,false,o=>{if(mis.jailDone&&o.res!=='down'){P.jbDoing=1;try{cellFree(Q,'jailbreak')}finally{P.jbDoing=0}try{stEv(P,'jailbreak')}catch(e){}}return sabDone(o,Object.assign({},mis,{sab:{what:'reactor',sid:R.sid,owner:R.owner},sabSet:false,sabBlown:true,hsQuiet:1}))});
-  const fr=drFrame(R);if(LR)lrLeave(true);let m='x';try{m=iwEnter(BD_SHIP,{dk:'station',O:fr.O,q:fr.q,sid:R.sid,x:{mis},hello:`Into the cell block of ${R.name}: open the cells for ${Q.name||'your friend'}, then out the way you came.`})}catch(e){lrErr(e);LR=null}
+function cellJail(R,pid){const P=S.player,Q=allPilots().find(x=>x&&pkeyOf(x)===pid);if(!Q||!cellOf(Q)||!cellAt(Q.cell,R))return'Nobody of yours is held here.';const isC=cellIsCol(R),why=isC?csMay(R,P):sabMay(R,P);if(why)return why;
+  const mis=cellBlockMis(R,false,o=>{if(mis.jailDone&&o.res!=='down'){P.jbDoing=1;try{cellFree(Q,'jailbreak')}finally{P.jbDoing=0}try{stEv(P,'jailbreak')}catch(e){}}return isC?csDone(o,Object.assign({},mis,{sab:{what:'cstore',sid:R.sid,owner:R.owner,col:R.id},sabSet:false,sabBlown:true,jail:1})):sabDone(o,Object.assign({},mis,{sab:{what:'reactor',sid:R.sid,owner:R.owner},sabSet:false,sabBlown:true,hsQuiet:1}))});
+  const fr=cellFrame(R);if(LR)lrLeave(true);let m='x';try{m=iwEnter(BD_SHIP,{dk:fr.dk,O:fr.O,q:fr.q,sid:R.sid,x:{mis},hello:`Into the cell block of ${R.name}: open the cells for ${Q.name||'your friend'}, then out the way you came.`})}catch(e){lrErr(e);LR=null}
   if(m!==''||!LR)return m||'The door would not open.';return''}
 // ---- caught on a sabotage or heist run: the cell instead of a ransom at the door (the supplies you carried are gone too)
 {const o=bdEnd;bdEnd=function(H,res,keep){const M=H&&H.mis;let left=null;try{if(res==='down'&&M&&M.stealth&&M.real&&H.bd&&H.bd.kit0)left=bdKitNow(H.bd)}catch(e){}const r=o.apply(this,arguments);

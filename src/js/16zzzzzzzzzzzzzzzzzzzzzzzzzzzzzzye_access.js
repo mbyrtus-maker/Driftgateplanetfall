@@ -64,7 +64,7 @@ function accWay(R,P,k){if(k===undefined){k=P;P=S.player}const w=accWays(R,P).fin
 // a way through holds for the visit; the lock way shuts the first door inside; a bought uniform is worn
 {const o=sabEnter;sabEnter=function(R,what){const P=S.player;if(!sabMay(R,P)&&!accIn(R,P))return'Pick a way through the door first.';const r=o.apply(this,arguments);try{if(r===''&&LR)accRun(LR,P)}catch(e){lrErr(e)}return r}}
 {const o=hsEnter;hsEnter=function(R,what){const P=S.player;if(!sabMay(R,P)&&!accIn(R,P))return'Pick a way through the door first.';const r=o.apply(this,arguments);try{if(r===''&&LR)accRun(LR,P)}catch(e){lrErr(e)}return r}}
-{const o=cellJail;cellJail=function(R,pid){const P=S.player;if(!sabMay(R,P)&&!accIn(R,P))return'Pick a way through the door first.';const r=o.apply(this,arguments);try{if(r===''&&LR)accRun(LR,P)}catch(e){lrErr(e)}return r}}
+{const o=cellJail;cellJail=function(R,pid){const P=S.player;if(typeof cellIsCol==='function'&&cellIsCol(R))return o.apply(this,arguments);if(!sabMay(R,P)&&!accIn(R,P))return'Pick a way through the door first.';const r=o.apply(this,arguments);try{if(r===''&&LR)accRun(LR,P)}catch(e){lrErr(e)}return r}}
 function accRun(H,P){const v=P.accIn;if(!v)return;if(P.accUni===v.sid){H.mis.accUni=1;P.accUni=null}if(bdHas({util:bdFoot().util||[]},'disguise')&&v.how==='uni')H.mis.accUni=1;
   if(v.how==='hack'){const first=H.Pl.ord[0];const D=H.Pl.doors.find(d=>d.gate&&d.A&&d.A.id===first);if(D&&H.gates&&H.gates[D.gate]){H.gates[D.gate].open=false;if(H.Pl.gk)H.Pl.gk[D.gate]='lock'}}}
 // the door's panel after the way is picked: the targets (the sabotage list)

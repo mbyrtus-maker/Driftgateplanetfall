@@ -14,10 +14,14 @@
 //                          at once; caught inside and it goes back. Only where the owner has a treasury (a power's, the Compact's).
 //             defences     a virus. Uploaded: the planet's gate goes dark for the time (pwOf(sid).dark, the planet war's own state):
 //                          no scans, no defence fighters, and a power at war there may land and bombard.
-//   OUT       back through the service door: identified costs heat and standing with the owner as at a station. Caught, the
-//             militia fines you (BRD.ransom, to the owner) and walks you back to the spaceport: a colony has no cells (flag).
+//   OUT       back through the service door: identified costs heat and standing with the owner as at a station. Caught, you
+//             wake in the colony's cell (the user, 8 Dec 2026: "Colonies have cells. Just work it in."): pay, escape or wait, as
+//             at a station; friends get a Jailbreak through this same service door.
+//   JOBS      (the user: "Jobs do send you to colonies quite frequently") a sabotage job from an officer or a contact picks its
+//             target among the colonies and stations in reach together (the same reach, the same enemies), so colonies come
+//             up in proportion to how many there are.
 //   No door way is needed (no pass, bribe or disguise): the militia does not watch its doors as a garrison does (flag).
-//   Host only: co-op pilots don't follow you in at a colony yet. No assignments name a colony yet.
+//   Host only: co-op pilots don't follow you in at a colony yet.
 // Graphics hook for Fable: CW plan's P.sabDoor {x,z,yaw,room} (the door on the wall); the militia are boarding guards with
 // H.mis.militia set (a look of their own is Fable's).
 const CSAB={on:true,store:.35,vault:[1200,2000,3200,4500],vaultK:.06,mil:{g:[2.2,3,3.8,4.6],sus:.65},
@@ -38,14 +42,15 @@ function csDown(k,c){if(k==='cpower')return c.sabDark>S.T;if(k==='cdef')return p
 {const o=CW_SITE.def.plan;CW_SITE.def.plan=function(H){const P=o.apply(this,arguments);try{if(CSAB.on&&H.dist==='port'&&H.c&&!csMay(H.c,S.player)&&sabDoorPlace(P,CSAB.rooms)){const s=P.st.find(s=>s.id==='sabdoor');if(s){s.sabDoor=0;s.colDoor=1;s.sub='staff only · the colony\'s back rooms beyond (F)'}}}catch(e){lrErr(e)}return P}}
 {const d=CW_SITE.def,o=d.use;d.use=function(H,s){if(s&&s.colDoor){dockErr='';lrPanel('csab');return true}return o.apply(this,arguments)}}
 {const d=CW_SITE.def,o=d.panelHtml;d.panelHtml=function(H,k){if(k==='csab')return csDoorHtml(H);return o.apply(this,arguments)}}
-{const d=CW_SITE.def,o=d.panelAct;d.panelAct=function(H,a,arg){if(a==='csgo'){const m=csEnter(H.c,arg);if(m){dockErr=m;try{lrPanelDraw()}catch(e){}}return}if(o)return o.apply(this,arguments)}}
+{const d=CW_SITE.def,o=d.panelAct;d.panelAct=function(H,a,arg){if(a==='jbgo'){const m=cellJail(H.c,arg);if(m){dockErr=m;try{lrPanelDraw()}catch(e){}}return}if(a==='csgo'){const m=csEnter(H.c,arg);if(m){dockErr=m;try{lrPanelDraw()}catch(e){}}return}if(o)return o.apply(this,arguments)}}
 function csDoorHtml(H){const c=H.c,P=S.player,why=csMay(c,P),L=csTargets(c),ow=c.owner==='player'?'its owner':sideName(c.owner);
   let h=`<div class="c-title" style="font-size:19px">Service door · ${esc(c.name)}</div><div class="c-sub" style="margin:4px 0 12px">Staff only. Beyond it: the colony's back rooms, the colonists' militia at ease (more of them than a garrison, slower to make you out). You go alone with your drone. ${esc(ow)} will remember a face the militia sees.</div>`;
   if(why)return h+`<div class="note">${esc(why)}</div>`;if(dockErr)h+=`<div class="note" style="color:#ffb07a">${esc(dockErr)}</div>`;
   h+=`<div style="text-align:left">${L.map(k=>{const T=CSAB.t[k],off=csDown(k,c),sub=k==='cstore'?` (${Math.round(CSAB.store*100)}% of ${fmt(Math.round(csStore(c)))} t)`:k==='cvault'?` (${fmt(csVaultCut(c))} cr from ${sideName(csPurse(c))}'s treasury)`:T.dur?` (${Math.round(T.dur/60)} min)`:'';
-    return`<div style="display:flex;gap:10px;align-items:center;margin:0 0 8px"><div style="flex:1"><b>${esc(T.name)}</b><div class="note" style="margin:2px 0 0">${esc(T.txt)}${sub} · ${T.how==='charges'?'charges: loud when they blow':k==='cvault'?'the lock: quiet':'a virus: quiet'}</div></div>
+    const a=(P.asg||[]).find(a=>a.kind==='sabotage'&&a.state==='open'&&a.tgt.col===c.id&&a.tgt.what===k);return`<div style="display:flex;gap:10px;align-items:center;margin:0 0 8px"><div style="flex:1"><b>${esc(T.name)}</b>${a?` <span style="color:#7fe3a0">· your job for ${esc(a.gname)}</span>`:''}<div class="note" style="margin:2px 0 0">${esc(T.txt)}${sub} · ${T.how==='charges'?'charges: loud when they blow':k==='cvault'?'the lock: quiet':'a virus: quiet'}</div></div>
 <button class="btn" type="button" data-lr="csgo" data-arg="${k}"${off?' disabled title="Already down"':''}>Go in</button></div>`}).join('')}</div>`;
-  return h+`<div class="note" style="margin:8px 0 0">Unseen, nobody knows it was you. Seen and left a witness, or caught on camera and not wiped: heat and standing with ${esc(ow)}. Go down inside and the militia fines you ${fmt(BRD.ransom)} cr and walks you back out.</div>`}
+  const held=typeof cellHeldAt==='function'?cellHeldAt(c,P):[];if(held.length)h+=`<div class="lab" style="margin:10px 0 6px;text-align:left">The cell block</div><div style="text-align:left">${held.map(Q=>`<div style="display:flex;gap:10px;align-items:center;margin:0 0 8px"><div style="flex:1"><b>${esc(Q.name||'A pilot')}</b><div class="note" style="margin:2px 0 0">held here: open the cells and they walk free</div></div><button class="btn pri" type="button" data-lr="jbgo" data-arg="${esc(pkeyOf(Q))}">Go in</button></div>`).join('')}</div>`;
+  return h+`<div class="note" style="margin:8px 0 0">Unseen, nobody knows it was you. Seen and left a witness, or caught on camera and not wiped: heat and standing with ${esc(ow)}. Go down inside and you wake in the colony's cell.</div>`}
 // ---- going in
 function csEnter(c,what){const P=S.player,why=csMay(c,P);if(why)return why;if(!csTargets(c).includes(what))return'There is no such target here.';if(S.training)return'Not during training.';if(CTX&&CTX!==NET.me)return'The walk is for the pilot at the dock.';if(csDown(what,c))return'Already down.';
   const T=CSAB.t[what],st=c.stage|0,cid=c.id;
@@ -64,18 +69,19 @@ function csApply(what,c,P){const nm=`${c.name} (${PLANETS[c.sid].name})`,T=CSAB.
   else if(what==='cpower'){c.sabDark=S.T+T.dur;allFeed(`⚡ Sabotage: the power plant at ${nm} is down. Its works stop for ${Math.round(T.dur/60)} minutes.`,'warn')}
   else if(what==='cdef'){const w=pwOf(c.sid);if(w){w.dark=Math.max(w.dark||0,S.T+T.dur);w.holder=null}allFeed(`⚡ Sabotage: ${nm}'s defence control is down. The gate of ${PLANETS[c.sid].name} is dark for ${Math.round(T.dur/60)} minutes.`,'warn')}
   else if(what==='cvault'){const H=LR,o=csPurse(c),n=csVaultCut(c),got=n>0&&o?transfer(o,'player',n):0;if(H&&H.mis&&H.mis.sab&&H.mis.sab.col===c.id){H.mis.csTook=(H.mis.csTook||0)+got;if(H.bd)bdSay(H.bd,`The vault: ${fmt(got)} cr are yours. Now get out unseen`)}}
+  if(P)for(const a of P.asg||[])if(a.state==='open'&&a.kind==='sabotage'&&a.tgt.col===c.id&&a.tgt.what===what){a.state='done';a.doneT=S.T;keyFeed(pkeyOf(P),`✓ Assignment done: ${T.name.toLowerCase()} at ${c.name}. Report to ${a.gname} at ${a.at} to be paid.`,'good');break}
   try{if(P)stEv(P,'csdone')}catch(e){}}
 // ---- out (or caught)
 function csDone(o,M){const P=S.player,c=coById(M.sab.col),X=M.stlOut||{},T=CSAB.t[M.sab.what],f=M.sab.owner,fac=f!=='player'&&S.econ.treasury[f]!==undefined;
   if(M.sabSet&&!M.sabBlown){M.sabBlown=1;if(c)csApply(M.sab.what,c,P)}
-  const caught=o.res==='down',ident=caught||!!X.ident,kill=X.kill|0,ko=X.ko|0,done=!!(M.sabDoneNow||M.sabSet||M.sabBlown);let line='';
+  const caught=o.res==='down',ident=caught||!!X.ident,kill=X.kill|0,ko=X.ko|0,done=!M.jail&&!!(M.sabDoneNow||M.sabSet||M.sabBlown);let line='';
   if(caught&&M.csTook>0){transfer('player',csPurse(c)||'neutral',Math.min(M.csTook,Math.max(0,Math.floor(P.credits))));M.csTook=0}
   if(ident){const H0=SAB.heat,S0=SAB.stand,heat=(caught?H0.caught:0)+H0.ident+kill*H0.kill+ko*H0.ko,st=(caught?S0.caught:0)+S0.ident+kill*S0.kill+ko*S0.ko;
     if(fac){try{smHeat(P,f,heat,caught?'caught on a sabotage run':'seen on a sabotage run')}catch(e){}try{standAdd(f,-st,caught?'caught sabotaging':'sabotage, identified',P)}catch(e){}}(P.known=P.known||{})[f]=S.T;
     line=` ${caught?'Caught':'Identified'}: ${f==='player'?'the owner':sideName(f)} knows your face${FAC_IDS.includes(f)?` (heat +${Math.round(heat)})`:''}${fac?`, standing −${Math.round(st)}`:''}.`}
   else line=' Nobody knows it was you.';
-  if(caught){const paid=transfer('player',fac?f:'neutral',Math.min(BRD.ransom,Math.max(0,Math.floor(P.credits))));feed(`✕ Caught inside ${c?c.name:'the colony'} by its militia.${line} Fined${paid?` ${fmt(paid)} cr`:''} and walked back to the spaceport.`,'bad')}
-  else feed(`${done?'✓ '+T.name+' hit':'You came back out'} at ${c?c.name:'the colony'}.${M.csTook?` ${fmt(M.csTook)} cr from the vault.`:''}${line}${ko||kill?` ${ko} knocked out, ${kill} killed.`:''}`,done?'good':'info');
+  if(caught){feed(`✕ Caught inside ${c?c.name:'the colony'} by its militia.${line}`,'bad');if(c&&typeof cellStart==='function'){try{cellStart(P,c,M)}catch(e){lrErr(e)}}return}
+  else feed(`${done&&!M.jail?'✓ '+T.name+' hit':'You came back out'} at ${c?c.name:'the colony'}.${M.csTook?` ${fmt(M.csTook)} cr from the vault.`:''}${line}${ko||kill?` ${ko} knocked out, ${kill} killed.`:''}`,done?'good':'info');
   // back out through the service door, onto the street
   try{if(!LR&&c&&cwCol(P)&&cwCol(P).id===c.id){cwEnter();const H=LR,s=H&&H.st.find(s=>s.colDoor);if(s){H.x=s.x;H.z=s.z;H.y=s.y||0;H.room=s.room||H.room;H.yaw=Math.atan2(H.x-s.a[0],H.z-s.a[1])}}}catch(e){lrErr(e)}}
 // troops are not raised while the power is out
@@ -93,3 +99,18 @@ if(typeof PT_J!=='undefined'){PT_J.push(
   ['cs_def','Sabotage','At a colony\'s defence control, inside (the way cleared)','F: the virus; the planet\'s gate goes dark',()=>ptCsIn('cdef',ptSabAtObj)],
   ['cs_run','Sabotage','A colony run from the start (the storehouse), the militia at ease','more guards than a station, slower to make you out',()=>ptCsIn('cstore')]);
   if(typeof PT_STORY!=='undefined')PT_STORY.push(['v_colsab','cs_power'])}
+// ---- held: no walking the colony's streets while you are in its cell (the escape is the cell block's own walk)
+{const o=cwEnter;cwEnter=function(){if(typeof cellOf==='function'&&cellOf(S.player))return'You are held in a cell.';return o.apply(this,arguments)}}
+// ---- jobs: a sabotage job names a colony as often as a station (one pick among both: the same reach, the same enemies)
+{const o=wkOffers;wkOffers=function(g,pl,P){const out=o.apply(this,arguments);try{const i=out.findIndex(x=>x.kind==='sabotage'&&/\|s$/.test(x.key));if(i<0||!CSAB.on)return out;const x=out[i],tier=g.kind==='contact'?wkTier(P,g.id):1;
+    const foes=g.kind==='official'?FAC_IDS.filter(f=>f!==g.payer&&warWith(g.payer,f)):null,ok=c=>c&&c.owner!=='brood'&&c.owner!==g.payer&&(foes?foes.includes(c.owner):c.owner!=='player')&&HOP[pl.sid]&&HOP[pl.sid][c.sid]!==undefined;
+    const cs=(S.cols||[]).filter(ok).sort((a,b)=>HOP[pl.sid][a.sid]-HOP[pl.sid][b.sid]||a.id-b.id),nr=cs.filter(c=>HOP[pl.sid][c.sid]<=SAB.reach+tier),L=nr.length?nr:cs.slice(0,3);if(!L.length)return out;
+    const ns=Object.values(S.stations).filter(R=>R&&R.hull>0&&R.kind!=='hive'&&R.owner!=='brood'&&R.owner!==g.payer&&(foes?foes.includes(R.owner):R.owner!=='player')&&HOP[pl.sid]&&HOP[pl.sid][R.sid]!==undefined&&HOP[pl.sid][R.sid]<=SAB.reach+tier).length||1;
+    const r=wkRng('csj|'+x.key+'|'+pkeyOf(P));if(r()>=L.length/(L.length+ns))return out;const c=L[Math.floor(r()*L.length)],tg=csTargets(c);if(!tg.length)return out;const what=tg[Math.floor(r()*tg.length)],T=CSAB.t[what];
+    out[i]=Object.assign({},x,{tgt:{sid:c.sid,col:c.id,what,owner:c.owner},sid:c.sid,txt:`${c.name}, the ${(CO.st[c.stage]||'colony').toLowerCase()} on ${PLANETS[c.sid].name} (${sideName(c.owner)}). Get in through its service door in the Spaceport district and ${T.txt.replace(/:.*$/,'')}. Don't be seen: if the militia know your face, we never met.`})}catch(e){lrErr(e)}return out}}
+// ---- the playtest menu: held at a colony, and a friend to break out of one
+function ptColCell(){const c=ptColony();if(!c)return null;S.player.sworn=null;try{const F=bdFoot();F.own.w.carbine=1;F.wpn='carbine'}catch(e){}cellStart(S.player,c,{});return c}
+if(typeof PT_J!=='undefined')PT_J.push(
+  ['cs_cell','Capture','Held in a colony\'s cell (Halcyon\'s)','pay, try to escape, or wait, as at a station',()=>ptColCell()?'':'No colony.'],
+  ['cs_jail','Capture','A jailbreak at a colony (a friend held there)','the colony\'s service door offers the cell block',()=>{const c=ptColWalk();if(!c)return'No colony to walk.';S.pilots=S.pilots||{};const k='ptfriend';S.pilots[k]=S.pilots[k]||{name:'Ada Playtest',stand:{},credits:0,asg:[],cargo:{},vault:{},heat:{},ships:[],tiers:{},sector:c.sid,docked:'col'};
+    S.pilots[k].cell={sid:c.sid,col:c.id,owner:c.owner,name:c.name,T:S.T,until:S.T+CELL.wait,ransom:BRD.ransom,seized:[]};const s=LR.st.find(s=>s.colDoor);if(!ptStand(s))return'No service door.';lrUseS(s);return''}]);

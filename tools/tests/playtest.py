@@ -79,6 +79,8 @@ CHECKS=[
  ('cs_power',"!!(LR&&LR.mis&&LR.mis.militia&&LR.mis.sab.what==='cpower')"),
  ('cs_def',"!!(LR&&LR.mis&&LR.mis.militia&&LR.mis.sab.what==='cdef')"),
  ('cs_run',"!!(LR&&LR.mis&&LR.mis.militia&&LR.bd&&LR.bd.foes.length>0)"),
+ ('cs_cell',"!!(cellOf(S.player)&&S.player.cell.col!=null)"),
+ ('cs_jail',"!!(LR&&LR.site===CW_SITE&&LR.panel==='csab'&&cellHeldAt(LR.c,S.player).length)"),
  ('loadout',"!!(!LR&&dockTab==='loadout'&&$('dBody').innerHTML.includes('What you own')&&BRD.wpnOrder.every(k=>bdFoot().own.w[k]))"),
 ]
 async def main():
