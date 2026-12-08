@@ -5621,3 +5621,25 @@ weapon (it was the sword's alone).
   1 suspicious, 2 recording, -1 off); `IW_ART.stlFx(H,ev,info)` on 'spot', 'body', 'ko', 'wake', 'camOff', 'obj'; a guard's `f.n.stl`
   (0 to 3) and `f.n.ko` for poses (a knocked-out guard falls as the dead do today; cause 'stun' or 'melee').
 - **Not yet:** co-op on a stealth run (stage 2: guests' perception and HUD); the mask and uniforms (stage 5).
+### The boarding planning screen (the user, 7 Dec 2026)
+File `src/js/16…y_plan.js`; checked in `plan.py`; playtest jump "plan". P during a boarding opens it (P, E or Esc closes it).
+- **The fight goes on at full speed** behind it (the user's decision, for co-op): you can be shot while it is open; the map's edge
+  flashes red and says UNDER FIRE when you are hit. While it is open you stand still (it is a panel, like the hacking puzzle).
+- **The map:** every deck's compartments as plain polygons (an iso view; R turns it a quarter). Fog of war: only compartments you,
+  your soldiers, a co-op pilot or your drone have been in or had a clear look into are drawn; doors (open, shut, sealed, jammed),
+  alarm panels and their state in them; guards where last seen (a mark that fades over 45 s); your squads and you as they are.
+- **Orders per team** (Tab or the tabs: Alpha, Bravo, Charlie when called), chained: click a compartment (a point in it), a door or
+  an alarm panel, then pick: move here, clear the room, defend here or cover an angle (a second click sets the facing), stack on a
+  door, breach it (flash, frag or plain), cover this door, cut it, hack its lock (not a bulkhead), hack an alarm panel. "Next step
+  waits for" gives the step a GO code (A, B, C or ALL); a plain "wait for go" step is a code alone. A breach's code holds the throw,
+  not the stacking, so two teams stack on two doors and go in together on one GO. GO A, GO B, GO C, GO ALL on the screen; G in the
+  fight is GO too (the team picked, or all). Backspace drops the last step; each step has its own ✕.
+- **It drives the old order system:** each step issues the order 1 to 7 would (a move, a clear, a door stack and go); a manual order
+  to a team drops its plan. Editing a team's plan reissues the step it is on. Soldiers cut a door in 14 s and hack a lock in 9 s (a
+  key door 16 s, an alarm panel 7 s): UNTUNED `BPL`. A cut is heard by the guards near it, as yours is.
+- **Co-op:** the host plans; guests open the same screen read only (the host's plan, fog and guards, once a second).
+- **Hook for Fable:** `IW_ART.planDraw(H,ctx,data,view)` is called every frame the screen is open, in place of the plain polygons
+  if it returns true. `data` (`bdPlanData(H)`): rooms `{id,name,x0,x1,z0,z1,y,h,known,deck}`, doors `{i,x,z,y,w,ns,known,state,
+  kind}`, panels `{room,x,z,y,dead}`, guards `{x,z,y,age,dead,robot}`, men `{x,z,y,team,mine}`, me `{x,z,y,yaw}`, plans per team
+  `{pi,state,steps:[{k,x,z,y,go,face,nade}]}`, `hurt` (shot just now), `go` (the codes given), `sel`, `pick`. `view.P(x,y,z)`
+  projects to the canvas, `view.inv(X,Y,y)` back (keep the same projection so clicks still land, or replace `H.planV`).

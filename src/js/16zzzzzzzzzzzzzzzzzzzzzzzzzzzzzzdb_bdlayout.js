@@ -87,14 +87,16 @@ function bdLayStrip(L,seed){const rn=cvBrRng(seed||1),R=[],D=[],C=[],props=[],cr
     // a dead end: what it holds (bdDeckUse): the armoury's racks, the strongroom's safe; the security office has the console (q.sec)
     if(q.dead&&q.dead!=='secoff'){const ox=q.dir>0?r.x1-1.3:r.x0+1.3,oz=(r.z0+r.z1)/2;deads.push({room:r.id,k:q.dead,x:+(ox-(q.dir>0?1.3:-1.3)).toFixed(2),z:oz,p:[ox,oz,q.dir>0?-Math.PI/2:Math.PI/2]})}
     // a lift beside a stairwell: a shaft from the compartment before it to the one after, on the other deck (bdDeck: the car)
-    if(q.lift&&q.stair&&prev){const nx=L.seq.slice(qi+1).find(o=>!o.par&&!o.turn);const ls=q.lift.side||1,x0=ls>0?r.x1+.4:r.x0-.4-4.4,x1=x0+4.4,c=(x0+x1)/2,ok=nx&&Math.min(prev.x1,cx+nx.hw)>=c+1.8&&Math.max(prev.x0,cx-nx.hw)<=c-1.8;
-      if(ok){const lr={id:q.id+'_lift',name:'Lift',use:'store',x0,x1,z0:r.z0,z1:r.z1,h:r.h,gw:0,par:prev.id,y:r.y,lift:{y0:r.stair.y0,y1:r.stair.y1}};R.push(lr);by[lr.id]=lr;lifts.push({id:lr.id,from:prev.id,nxt:nx.id,c});
+    if(q.lift&&q.stair&&prev){const nx=L.seq.slice(qi+1).find(o=>!o.par&&!o.turn);const ls=q.lift.side||1,lw=q.lift.w||4.4,x0=ls>0?r.x1+.4:r.x0-.4-lw,x1=x0+lw,c=(x0+x1)/2,ok=nx&&Math.min(prev.x1,cx+nx.hw)>=c+1.8&&Math.max(prev.x0,cx-nx.hw)<=c-1.8;
+      if(ok&&q.lift.drop){const dr={id:q.id+'_drop',name:q.lift.name||'Deck hole',use:'store',x0,x1,z0:r.z0,z1:r.z1,h:r.h,gw:0,par:prev.id,y:r.y,drop:{y0:r.stair.y0,y1:r.stair.y1,c}};R.push(dr);by[dr.id]=dr;D.push({a:prev.id,b:dr.id,c,w:2.2,la:'',lb:prev.name,lift:1});(L.dropsOut=L.dropsOut||[]).push({id:dr.id,from:prev.id,nxt:nx.id,c})}
+      else if(ok){const lr={id:q.id+'_lift',name:'Lift',use:'store',x0,x1,z0:r.z0,z1:r.z1,h:r.h,gw:0,par:prev.id,y:r.y,lift:{y0:r.stair.y0,y1:r.stair.y1}};R.push(lr);by[lr.id]=lr;lifts.push({id:lr.id,from:prev.id,nxt:nx.id,c});
         const d={a:prev.id,b:lr.id,c,w:2.4,la:'Lift',lb:prev.name,lift:1};const k=q.lift.door||q.door;if(k){d.gate='g'+(gi++);d.kind=k;const sx=c+1.9<prev.x1-.8?c+1.9:c-1.9;d.stn=[sx,+(far(prev)-dz*1.1).toFixed(2),sx,far(prev)];d.sname='Lift door'}D.push(d)}}
     if(q.stair)y=r.stair.y1;
     if(!q.par&&!q.turn){prev=r;z1=dz<0?r.z0-.4:r.z1+.4}
     else if(q.turn){prev=r;z1=dz<0?r.z0-.4:r.z1+.4}}
   // the lift's top door: from the shaft into the compartment after the stair (no gate: the car is the way through)
   for(const f of lifts){const lr=by[f.id],B=by[f.nxt];if(B)D.push({a:f.id,b:f.nxt,c:f.c,w:2.4,la:B.name,lb:'Lift',lift:1})}
+  for(const f of L.dropsOut||[]){const B=by[f.nxt];if(B)D.push({a:f.id,b:f.nxt,c:f.c,w:2.2,la:'',lb:'',lift:1})}
   // the robots face the door they guard (the one into their compartment)
   for(const b of robots){const d=D.find(x=>x.b===b.room);if(d&&d.gate)b.face=d.gate}
   // nothing stands in a side room's doorway: wall dressing and cover clear of every side door
@@ -107,7 +109,7 @@ function bdLayStrip(L,seed){const rn=cvBrRng(seed||1),R=[],D=[],C=[],props=[],cr
   {const spots=[];for(const q of deads)spots.push([q.x,q.z],[q.p[0],q.p[1]]);if(sec&&R.some(r=>r.par&&sec.x>r.x0&&sec.x<r.x1&&sec.z>r.z0&&sec.z<r.z1))spots.push([sec.x,sec.z],[sec.p[0],sec.p[1]]);
     const clear=(x,z,hw,hd)=>spots.every(([sx,sz])=>!(Math.abs(x-sx)<1.3+hw&&Math.abs(z-sz)<1.3+hd));for(let i=C.length-1;i>=0;i--)if(!clear(C[i][0],C[i][1],C[i][2]/2,C[i][3]/2))C.splice(i,1);for(let i=props.length-1;i>=0;i--)if(!clear(props[i][1],props[i][2],.9,.9))props.splice(i,1)}
   const last=R.filter(r=>!r.par&&!r.turn).pop();const out={kind:L.kind,keyRoom:L.keyRoom,rooms:R,doors:D,crates:C,craft,props,robots,sec,obj:obj||{room:last.id,x:0,z:last.z0+1.8,p:[0,last.z0+.8,0]},spawn:[0,-2.6,Math.PI,0],retreat:[0,-1.5,0,0,L.tube],ring:[0,0]};
-  if(lifts.length)out.lifts=lifts;if(deads.length)out.deads=deads;if(R.some(r=>r.y))out.decks=1;return out}
+  if(lifts.length)out.lifts=lifts;if(L.dropsOut)out.drops=L.dropsOut;if(deads.length)out.deads=deads;if(R.some(r=>r.y))out.decks=1;return out}
 // where a door between two rooms stands: [x, z, 1 if in an east or west wall]
 function bdLayDoorAt(A,B,c){if(Math.abs(A.x1-B.x0)<1.2)return[(A.x1+B.x0)/2,c,1];if(Math.abs(B.x1-A.x0)<1.2)return[(B.x1+A.x0)/2,c,1];if(Math.abs(A.z1-B.z0)<1.2)return[c,(A.z1+B.z0)/2,0];return[c,(B.z1+A.z0)/2,0]}
 // ---- STAGE 3: a Depot's or a Station's boarding route, from its own rooms (the walk-around's: the hangar you dock in, the service
@@ -228,7 +230,7 @@ function bdLayRandom(M){const nk=bdLayNk(M),seed=bdLaySeed(M),rn=cvBrRng(seed),N
     // the fixed homes: a Station's security office and armoury off the lift lobby, a strongroom off the office
     const home=st&&(sd==='secoff'||sd==='arms')?['lobby']:base&&sd==='strong'?['office']:cand();for(const par of home)if(put(sid,par,o))break}
   const L={kind:k==='station'&&!lv?'depot':k,keyRoom,tube:base?'Docking collar':undefined,seq,decked:1,random:1};
-  const out=bdLayStrip(L,seed);out.N=N;out.seed=seed;return out}
+  const out=bdLayStrip(L,seed);out.N=N;out.seed=seed;out.random=1;return out}
 function BDK_RISE(){return typeof BDECK!=='undefined'?BDECK.rise:4.5}
 // the rooms on the shortest way from the entry compartment to the objective (stairwells, lifts and cross passages not counted)
 function bdLayRoute(L){const by={},adj={};for(const r of L.rooms){by[r.id]=r;adj[r.id]=[]}for(const d of L.doors){if(!adj[d.a]||!adj[d.b])continue;adj[d.a].push(d.b);adj[d.b].push(d.a)}

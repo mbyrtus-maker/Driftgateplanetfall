@@ -751,8 +751,8 @@ function bdFallTo(H,room){const Pl=H.Pl,m=Pl.main||Pl.ord||[],R=Pl.rooms[room],i
 // the door into a compartment (each has one: the layouts are trees from the breach)
 function bdDoorIn(Pl,room){return(Pl.doors||[]).find(d=>d.B&&d.B.id===room&&d.A&&d.A.id!==room)||null}
 function bdShipPlan(H){const M=H.mis,L=M.lay||(M.lay=bdLayout(M)),S0=iwStyle(M.owner,0,'me'),P=iwPlan(S0,prHash('bd'+M.name)%997);P.lay=L;P.names={};P.gk={};P.ord=L.rooms.map(r=>r.id);P.main=L.rooms.filter(r=>!r.par).map(r=>r.id);P.keyRoom=L.keyRoom;P.obj=L.obj;P.gw={};
-  for(const r of L.rooms){P.names[r.id]=r.name;P.room(r.id,r.name,r.x0,r.x1,r.z0,r.z1,r.y||0,r.h,{cell:2,nozone:!!(r.stair||r.lift)});P.gw[r.id]=r.gw;if(r.par)P.rooms[r.id].par=r.par}
-  for(const d of L.doors){P.door(d.a,d.b,d.c,d.w||2.4,{gate:d.gate,la:d.la,lb:d.lb});const D=P.doors[P.doors.length-1];D.L=d;if(d.clearMsg)D.clearMsg=d.clearMsg;if(d.gate)P.gk[d.gate]=d.kind}
+  for(const r of L.rooms){P.names[r.id]=r.name;P.room(r.id,r.name,r.x0,r.x1,r.z0,r.z1,r.y||0,r.h,{cell:2,nozone:!!(r.stair||r.lift||r.drop)});P.gw[r.id]=r.gw;if(r.par)P.rooms[r.id].par=r.par}
+  for(const d of L.doors){P.door(d.a,d.b,d.c,d.w||2.4,{gate:d.gate,la:d.la,lb:d.lb,top:d.top});const D=P.doors[P.doors.length-1];D.L=d;if(d.clearMsg)D.clearMsg=d.clearMsg;if(d.gate)P.gk[d.gate]=d.kind}
   for(const r of L.rooms)if(r.use)P.rooms[r.id].use=r.use;
   // a window band through the wall onto the compartment before (flight control over the hangar deck): glass, so it is seen
   // through but blocks walking and shots (the gap between the rooms has no floor and stops a beam); the doorway is left as it is

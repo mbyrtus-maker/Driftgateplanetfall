@@ -47,13 +47,17 @@ function wkLay(t,M){const sz=wkTgtSize(t),r=wkRng('lay'+wkTgtKey(t)),N=sz==='S'?
   for(let i=0;i<N;i++){const last=i===N-1,nm=last?R[6]:R[i%6];const q={id:'w'+i,name:nm[0],use:nm[1],hw:5+Math.floor(r()*3)+(i===2&&N>3?2:0),len:last?11:i===0?10:12+Math.floor(r()*5),h:3.6,gw:i===0?0:1,door:i===0?null:(i===1||last||r()<.5)?'lock':null};
     if(i>0&&(i%2===0||last)&&N>3)q.robot=1;if(i===Math.floor(N/2))q.sec=1;if(last){q.obj=1;q.objName=t.ru?'The last chamber':'The core';q.objSub='what is left in it';q.objUse='Search the last cache'}seq.push(q)}
   if(fate==='trap')for(let i=1;i<N-1;i++)if(!seq[i].robot&&r()<.6)seq[i].robot=1;
+  // (traversal, 7 Dec 2026) collapsed decks to climb, a deck hole to drop down, a crawlspace, debris to vault: seeded per site
+  try{if(typeof wtTravSeq==='function')wtTravSeq(seq,t,sz)}catch(e){lrErr(e)}
   const L=bdLayStrip({kind:'wreck',keyRoom:'none',tube:t.ru?'The way out':'Your ship',seq},prHash('wk'+wkTgtKey(t)+galSeed()));
+  try{if(typeof wtTravLay==='function')wtTravLay(L,t,sz)}catch(e){lrErr(e)}
   // traps: in the middle compartments of a trapped site, on the way through
-  L.traps=[];if(fate==='trap'){const mid=L.rooms.slice(1,-1);for(let k=0;k<mid.length;k++){const Rm=mid[k];if(r()<.75){const x=(Rm.x0+Rm.x1)/2+(r()-.5)*2,z=Rm.z0+(Rm.z1-Rm.z0)*(.35+r()*.3);L.traps.push({x,z,room:Rm.id,kind:r()<.6?'mine':'seal',armed:1})}}
+  L.traps=[];const RT=L.rooms.filter(Rm=>!Rm.stair&&!Rm.drop&&!Rm.crawl&&!Rm.par);if(fate==='trap'){const mid=RT.slice(1,-1);for(let k=0;k<mid.length;k++){const Rm=mid[k];if(r()<.75){const x=(Rm.x0+Rm.x1)/2+(r()-.5)*2,z=Rm.z0+(Rm.z1-Rm.z0)*(.35+r()*.3);L.traps.push({x,z,room:Rm.id,kind:r()<.6?'mine':'seal',armed:1})}}
     // a trapped site always has at least one trap on the way (a small site has only one middle compartment, which the odds could skip)
     if(!L.traps.length&&mid.length){const Rm=mid[Math.floor(r()*mid.length)];L.traps.push({x:(Rm.x0+Rm.x1)/2,z:(Rm.z0+Rm.z1)/2,room:Rm.id,kind:'mine',armed:1})}}
   // caches: one in most compartments, the last one at the objective; what each holds comes from the site
-  L.caches=[];L.rooms.forEach((Rm,i)=>{if(i===0)return;const last=i===L.rooms.length-1;if(!last&&r()<.35)return;const x=last?L.obj.x+3:Rm.x1-1.6,z=last?L.obj.z+2.5:(Rm.z0+Rm.z1)/2+(r()-.5)*3;L.caches.push({i:L.caches.length,room:Rm.id,x,z,last})});
+  L.caches=[];RT.forEach((Rm,i)=>{if(i===0)return;const last=i===RT.length-1;if(!last&&r()<.35)return;const x=last?L.obj.x+3:Rm.x1-1.6,z=last?L.obj.z+2.5:(Rm.z0+Rm.z1)/2+(r()-.5)*3;L.caches.push({i:L.caches.length,room:Rm.id,x,z,last})});
+  try{if(typeof wtTravAfter==='function')wtTravAfter(L,t)}catch(e){lrErr(e)}
   return L}
 // what each cache holds: the site's real contents, split by kind (the valuable kinds in the last one; salvage spread before it)
 function wkCacheSrc(M){const t=M.tgt,C=M.lay.caches,n=C.length,lastI=C.findIndex(c=>c.last);
@@ -108,7 +112,7 @@ function wkWreckUse(H,s){const B=H.bd,M=H.mis;if(s.retreat){bdEnd(H,'retreat');r
   if(s.wkCache!==undefined||s.helm){const ci=s.helm?M.lay.caches.findIndex(c=>c.last):s.wkCache;const C=wkCacheAt(H,ci);if(C&&B.foes.some(f=>f.room===C.room&&!f.dead&&!f.off&&f.k!=='robot')){bdSay(B,'Not with them still here');return true}H.wkCi=ci;dockErr='';lrPanel('wkloot');return true}
   return bdShipUse(H,s)}
 // the caches as stations (placed when the plan is built)
-function wkWreckPlan(H){const P=bdShipPlan(H),M=H.mis;for(const c of M.lay.caches){if(c.last)continue;P.prop('crates',c.x,c.z,0,0,{n:2});P.stn('wkc'+c.i,c.x-1.4,c.z,0,c.x,c.z,'Cache','what is left in it: E to search',{wkCache:c.i,ly:2})}P.names=P.names||{};return P}
+function wkWreckPlan(H){const P=bdShipPlan(H),M=H.mis;for(const c of M.lay.caches){if(c.last)continue;const cy=(P.rooms[c.room]&&P.rooms[c.room].y)||0;P.prop('crates',c.x,c.z,cy,0,{n:2});P.stn('wkc'+c.i,c.x-1.4,c.z,cy,c.x,c.z,'Cache','what is left in it: E to search',{wkCache:c.i,ly:2})}P.names=P.names||{};return P}
 // ---- the loot panel: take what you can carry
 // what the loot panel shows: from the site itself, or (a co-op guest) from the host's last word
 function wkLootData(H){const M=H.mis,ci=H.wkCi,C=wkCacheAt(H,ci),P=S.player;if(H.mirror){const X=(H.cg&&H.cg.wk)||{c:[],bag:{},cap:WKW.carry.me};return{C,items:(X.c[ci]||[]).map(([k,n])=>[k,n]),bag:X.bag||{},cap:X.cap||WKW.carry.me,tok:C&&C.last&&X.tok?{what:X.tok,gname:'your giver'}:null,core:!!(C&&C.last&&X.core)}}

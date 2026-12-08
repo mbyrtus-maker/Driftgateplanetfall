@@ -134,13 +134,9 @@ const WKTORCH={on:1,col:[1.9,1.8,1.55],drone:[1.7,2.5,3],sweep:null},_wkt={x:0,y
     qRot(H.q,D.x,D.y-.08,D.z,_wkt);G.uniform3f(PM.u.uTP2,H.O.x+_wkt.x-cam.x,H.O.y+_wkt.y-cam.y,H.O.z+_wkt.z-cam.z);qRot(H.q,Math.sin(yw)*Math.cos(pt),Math.sin(pt),Math.cos(yw)*Math.cos(pt),_wkt);G.uniform3f(PM.u.uTD2,_wkt.x,_wkt.y,_wkt.z);const c=WKTORCH.drone;G.uniform3f(PM.u.uTC2,c[0],c[1],c[2])}}catch(e){}}}
 {const o=useMesh;useMesh=function(){const r=o.apply(this,arguments);try{if(PM.u.uTC){G.uniform3f(PM.u.uTC,0,0,0);G.uniform3f(PM.u.uTC2,0,0,0)}}catch(e){}return r}}
 {const o=bdViewGun;bdViewGun=function(H){if(H&&H.site===BD_WRK&&PM.u.uTC){let sv=null;try{sv=G.getUniform(PM.p,PM.u.uTC);G.uniform3f(PM.u.uTC,sv[0]*.12,sv[1]*.12,sv[2]*.12)}catch(e){}try{return o.apply(this,arguments)}finally{try{if(sv)G.uniform3f(PM.u.uTC,sv[0],sv[1],sv[2])}catch(e){}}}return o.apply(this,arguments)}}
-// ---- the cartographer (npc.chart) and a rival crew (a foe's n.role 'rival'): suits, and the cartographer's chart stand
-{const o=IW_ART.folk;IW_ART.folk=function(H,n){if(n.chart)return{role:'civ',vi:2,kit:'carto',act:'papers'};if(n.role==='rival')return{role:'pilot',vi:0,style:'lair',kit:'rival',armed:1};return o.apply(this,arguments)}}
-{const o=IW_ART.kit;IW_ART.kit=function(k,L,B,SP){const K=L.kit;if(K!=='carto'&&K!=='rival')return o.apply(this,arguments);const D=L.D,BR=[.75,.62,.3],LE=[.36,.26,.16],PA=[.86,.84,.78];
-  if(K==='carto'){if(k==='torso'){B(0,.28,.128,.36,.42,.012,[.26,.34,.38]);B(.04,.34,.14,.44,.035,.02,LE);B(-.1,.4,.137,.1,.06,.01,PA);for(let i=0;i<3;i++)B(-.14+i*.035,.46,.14,.015,.07,.012,[[.2,.4,.7],[.7,.2,.2],[.1,.1,.1]][i]);
-      B(.1,.34,-.18,.085,.62,.085,[.5,.4,.25]);B(.1,.66,-.18,.1,.04,.1,BR);B(.1,.03,-.18,.1,.04,.1,BR);B(-.06,.4,-.17,.07,.5,.07,[.3,.36,.4]);B(-.06,.66,-.17,.085,.03,.085,BR)}
-    if(k==='head'){B(0,.275,.13,.22,.015,.12,[.2,.55,.35],.25);B(0,.28,.0,.22,.03,.22,D);SP(.05,.215,.125,.03,.03,.02,BR,.2)}
-    if(k==='pelvis'){B(-.24,-.04,.02,.1,.24,.24,LE);B(-.24,.12,.02,.05,.05,.32,PA);B(-.24,.12,-.06,.05,.05,.28,[.8,.76,.66]);B(.2,-.02,.06,.04,.14,.04,BR)}return}
+// ---- a rival crew (a foe's n.role 'rival'): their suits; and the chart easel (the back-room dealer's: the cartographer was merged into him, 7 Dec 2026)
+{const o=IW_ART.folk;IW_ART.folk=function(H,n){if(n.role==='rival')return{role:'pilot',vi:0,style:'lair',kit:'rival',armed:1};return o.apply(this,arguments)}}
+{const o=IW_ART.kit;IW_ART.kit=function(k,L,B,SP){const K=L.kit;if(K!=='rival')return o.apply(this,arguments);const D=L.D,BR=[.75,.62,.3],LE=[.36,.26,.16],PA=[.86,.84,.78];
   // a rival crew: salvagers' rigs, not a garrison's plate: a respirator and amber goggles, a hazard-striped chest rig, a red shoulder cloth, a cutter's tanks on the back
   const HZ=[.95,.72,.1],RD=[.7,.16,.12],RG=[.14,.15,.17];
   if(k==='head'){SP(0,.13,.13,.075,.065,.06,RG);for(const s of[-1,1]){SP(s*.085,.12,.1,.04,.04,.04,[.4,.4,.42]);SP(s*.055,.225,.14,.045,.04,.03,[1,.7,.2],.6)}B(0,.36,0,.05,.03,.3,RD)}

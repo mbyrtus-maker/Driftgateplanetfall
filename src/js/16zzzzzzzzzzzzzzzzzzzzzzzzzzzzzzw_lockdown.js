@@ -17,7 +17,13 @@
 // on: false for the older tests that count a layout's doors exactly
 const BLD={on:true,jam:.95};
 // ---- every doorway a door: the layout's open doorways get a gate of kind 'open' (standing open; no station until the alarm)
-{const o=bdLayout;bdLayout=function(M){const L=o.apply(this,arguments);try{if(BLD.on&&L&&L.doors&&!(M&&M.wreck)&&!L.bld){L.bld=1;let n=0;for(const d of L.doors)if(!d.gate){d.gate='o'+(n++);d.kind='open';d.ld=1}}}catch(e){lrErr(e)}return L}}
+// (random layouts) nothing stands in front of a doorway, whatever placed it (cover, wall dressing, a mess's tables): every door has
+// its way through on both sides, so no draw is ever cut in two
+function bdLayDoorsClear(L){const by={};for(const r of L.rooms)by[r.id]=r;for(const d of L.doors){const A=by[d.a],B=by[d.b];if(!A||!B)continue;const m=bdLayDoorAt(A,B,d.c),ew=!!m[2],hw=(d.w||2.4)/2+.9,dp=2.6;
+    const hit=(x,z,hx,hz)=>ew?Math.abs(x-m[0])<dp+hx&&Math.abs(z-m[1])<hw+hz:Math.abs(x-m[0])<hw+hx&&Math.abs(z-m[1])<dp+hz;
+    L.crates=(L.crates||[]).filter(c=>!hit(c[0],c[1],c[2]/2,c[3]/2));
+    L.props=(L.props||[]).filter(p=>{const s0=IW_SOL[p[0]],ln=p[0]==='longtable'?[((p[5]&&p[5].len)||5)/2,1.02]:s0||[.6,.6],sw=Math.abs(Math.sin(p[4]||0))>.7;if(IW_FLAT[p[0]])return true;return!hit(p[1],p[2],sw?ln[1]:ln[0],sw?ln[0]:ln[1])})}return L}
+{const o=bdLayout;bdLayout=function(M){const L=o.apply(this,arguments);try{if(L&&L.random&&L.doors&&!L.dclr){L.dclr=1;bdLayDoorsClear(L)}}catch(e){lrErr(e)}try{if(BLD.on&&L&&L.doors&&!(M&&M.wreck)&&!L.bld){L.bld=1;let n=0;for(const d of L.doors)if(!d.gate){d.gate='o'+(n++);d.kind='open';d.ld=1}}}catch(e){lrErr(e)}return L}}
 // bdShipPlan stations every gate: an 'open' door has none of its own (it is put in while the alarm holds it shut)
 {const o=bdShipPlan;bdShipPlan=function(H){const L=H&&H.mis&&(H.mis.lay||(H.mis.lay=bdLayout(H.mis))),keep=[];if(L)for(const d of L.doors)if(d.ld&&d.gate){keep.push([d,d.gate]);d.gate=null}
     let P;try{P=o.apply(this,arguments)}finally{for(const[d,g]of keep)d.gate=g}
