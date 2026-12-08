@@ -2,7 +2,7 @@
 // Decided (the Walk around doc): assignments are separate from the jobs board; they are "always accepted in person, face to face",
 // from all four kinds of giver: named recurring contacts per region ("their jobs grow with the relationship"), faction officials
 // (officers, makers' fixers, colony governors), random strangers with one-off problems, and your own sworn faction. "Accept or
-// decline only." Dialogue: "walk up and press E for a few lines and 2 to 4 replies". Missions touch the real galaxy.
+// decline only." Dialogue: "walk up and press F (E before 8 Dec 2026) for a few lines and 2 to 4 replies". Missions touch the real galaxy.
 // Built here:
 //   GIVERS  contacts: one per patron (each power still holding a station, the Freeport Compact, the Unbound), a name and a home
 //             cantina from the galaxy seed; the relationship grows with work done (tier 1 to 3: better pay, bigger targets).

@@ -1,6 +1,6 @@
 //@src 16zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzy_plan.js
 // ============================================================ the boarding planning screen (the user, 7 Dec 2026)
-// P during a boarding opens it (P, E or Esc closes it). The fight goes on at full speed behind it (the user: "keeps running at full
+// P during a boarding opens it (P, F or Esc closes it). The fight goes on at full speed behind it (the user: "keeps running at full
 // speed (because of co-op)"): you can be shot while it is open, and the map's edge flashes red and says so when you are.
 // - A map of the layout, every deck, in plain polygons (Fable styles it: IW_ART.planDraw). Fog of war: only compartments you, your
 //   soldiers or your drone have seen are drawn; doors, alarm panels and locks in them as they are; guards where last seen (a
@@ -87,7 +87,7 @@ function bdPlanHtml(H){const B=H.bd,Q=bdPlan(H),ro=!!H.mirror,sel=Q.sel;const ta
   const code=Q.code;const codes=!ro?`<span class="note" style="margin:0 6px 0 0">Next step waits for:</span>${['none',...BPL.go].map(c=>`<button class="btn sm${(c==='none'?!code:code===c)?' pri':''}" type="button" data-lr="pl" data-arg="code|${c}">${c==='none'?'no go':'GO '+(c==='all'?'ALL':c)}</button>`).join('')}`:'';
   const lists=B.teams.map((T,i)=>{const pl=T.plan||[];return`<div style="text-align:left;margin:4px 0"><b>${bdTeamName(i)}</b> <span class="note" style="margin:0">${esc(T.state||'')}</span>${pl.map((s,j)=>`<div style="font-size:12px;margin:1px 0 1px 10px;opacity:${j<T.pi?.45:1}">${j===T.pi?'▸ ':''}${j+1}. ${esc(bdPlanText(H,s))}${ro?'':` <button class="btn sm" type="button" data-lr="pl" data-arg="del|${i}|${j}">✕</button>`}</div>`).join('')||'<div class="note" style="margin:0 0 0 10px">no plan (orders 1 to 7 as usual)</div>'}</div>`}).join('');
   const go=ro?'':BPL.go.map(c=>`<button class="btn${c==='all'?' pri':''}" type="button" data-lr="pl" data-arg="go|${c}">GO ${c==='all'?'ALL':c}</button>`).join('');
-  return`<div class="c-title" style="font-size:18px">Plan${ro?` · ${esc(H.mis.host||'the host')}'s`:''}</div><div class="note" style="margin:2px 0 6px">The fight goes on while you plan. ${ro?'Read only: the host plans.':'P, E or Esc closes · Backspace drops the last step'}</div>
+  return`<div class="c-title" style="font-size:18px">Plan${ro?` · ${esc(H.mis.host||'the host')}'s`:''}</div><div class="note" style="margin:2px 0 6px">The fight goes on while you plan. ${ro?'Read only: the host plans.':'P, F or Esc closes · Backspace drops the last step'}</div>
 <canvas id="bdPlanCv" width="900" height="470" style="width:100%;max-width:900px;background:rgba(0,0,0,.35);border-radius:6px;cursor:crosshair"></canvas>
 ${ro?'':`<div style="margin:6px 0">${tabs} <span class="note" style="margin:0 0 0 8px">${tgt}</span></div><div class="act" style="justify-content:center;gap:6px;flex-wrap:wrap;margin:4px 0">${acts}</div><div class="act" style="justify-content:center;gap:4px;flex-wrap:wrap;margin:4px 0">${codes}</div>`}
 <div style="max-height:22vh;overflow:auto;margin:6px 0">${lists}</div><div class="act" style="justify-content:center;gap:8px;flex-wrap:wrap">${go}${ro?'':`<button class="btn" type="button" data-lr="pl" data-arg="clr">Clear ${bdTeamName(sel).toLowerCase()}'s plan</button>`}<button class="btn" type="button" data-lr="x">Close <kbd>P</kbd></button></div>`}
@@ -143,7 +143,7 @@ function bdPlanPick(H,X,Y){const Q=bdPlan(H),V=H.planV;if(!V)return null;const D
   if(best)return best;const rs=Dt.rooms.filter(R=>R.known).sort((a,b)=>b.y-a.y);for(const R of rs){const[x,z]=V.inv(X,Y,R.y);if(x>R.x0+.6&&x<R.x1-.6&&z>R.z0+.6&&z<R.z1-.6)return{k:'pt',x,z,y:R.y,room:R.id}}return null}
 function bdPlanClick(H,X,Y){const Q=bdPlan(H);if(H.mirror)return;const p=bdPlanPick(H,X,Y);if(Q.face){if(p){const F=Q.face;F.s.face=[p.x,p.z];bdPlanAdd(H,F.ti,F.s);bdSnd('order')}Q.face=null;lrPanelDraw();return}Q.pick=p;lrPanelDraw()}
 addEventListener('mousedown',ev=>{try{const H=LR;if(!H||H.panel!=='bdplan'||!ev.target||ev.target.id!=='bdPlanCv')return;const r=ev.target.getBoundingClientRect(),X=(ev.clientX-r.left)*ev.target.width/r.width,Y=(ev.clientY-r.top)*ev.target.height/r.height;bdPlanClick(H,X,Y);ev.preventDefault()}catch(e){lrErr(e)}},true);
-// the keys while it is open (the panel's own: digits pick an order for the target, P/E/Esc close)
+// the keys while it is open (the panel's own: digits pick an order for the target, P/F/Esc close)
 addEventListener('keydown',ev=>{try{const H=LR;if(!H||H.panel!=='bdplan'||ev.repeat)return;const c=ev.code,Q=bdPlan(H);
     if(c==='KeyP'){lrPanel(null);ev.preventDefault();ev.stopImmediatePropagation();return}
     if(H.mirror)return;if(c==='Tab'){Q.sel=(Q.sel+1)%H.bd.teams.length;lrPanelDraw();ev.preventDefault();ev.stopImmediatePropagation();return}

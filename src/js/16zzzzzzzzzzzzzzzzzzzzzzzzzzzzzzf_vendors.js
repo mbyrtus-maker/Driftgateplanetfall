@@ -74,7 +74,7 @@ function vdHtml(H){const pl=vdPlace(H),v=pl&&vdVendors(pl)[H.vdi];if(!v)return'<
   let h=`<div class="c-title" style="font-size:19px">${esc(v.name)} · ${esc(pl.name)}</div><div class="c-sub" style="margin:4px 0 10px">${esc(v.sub)} · cash only · you have ${fmt(P.credits)} cr${C.siege?' · <b>under siege: little stock, high prices</b>':C.war?' · <b>at war: prices up</b>':''}${C.boom?' · a boom: more stock, prices down':''}</div>`;
   let g='';h+='<div style="max-height:52vh;overflow:auto;text-align:left">';for(const it of st){if(it.grp!==g){g=it.grp;h+=`<div class="lab" style="margin:8px 0 4px">${esc(g)}</div>`}const mine=vdOwned(F,it.key),out=it.qty===0,poor=P.credits<it.price;
     h+=`<div style="display:flex;gap:8px;align-items:center;margin:0 0 4px"><span style="flex:1">${esc(it.label)}${it.key.startsWith('c:')?` <span class="note" style="margin:0">(you have ${F.stock[it.key.slice(2)]||0})</span>`:''}</span><span class="note" style="margin:0;min-width:60px;text-align:right">${it.qty<0?'':out?'sold out':it.qty+' left'}</span><span style="min-width:70px;text-align:right">${fmt(it.price)} cr</span><button class="btn sm${mine||out||poor?'':' pri'}" type="button" data-lr="vd" data-arg="${esc(it.key)}"${mine||out||poor?' disabled':''}>${mine?'Owned':'Buy'}</button></div>`}
-  return h+`</div>${dockErr?`<div class="note" style="margin:10px 0 0;color:${/^✓/.test(dockErr)?'var(--good,#7fe3a0)':'var(--amber)'}">${esc(dockErr)}</div>`:''}<div class="note" style="margin:8px 0 0">What you buy is yours to set at the loadout locker in your quarters. Fresh stock every ${Math.round(VND.restock/60)} minutes.</div><div class="act" style="justify-content:center;margin-top:10px"><button class="btn" type="button" data-lr="x">Close <kbd>E</kbd></button></div>`}
+  return h+`</div>${dockErr?`<div class="note" style="margin:10px 0 0;color:${/^✓/.test(dockErr)?'var(--good,#7fe3a0)':'var(--amber)'}">${esc(dockErr)}</div>`:''}<div class="note" style="margin:8px 0 0">What you buy is yours to set at the loadout locker in your quarters. Fresh stock every ${Math.round(VND.restock/60)} minutes.</div><div class="act" style="justify-content:center;margin-top:10px"><button class="btn" type="button" data-lr="x">Close <kbd>F</kbd></button></div>`}
 function vdAct(H,key){const pl=vdPlace(H);if(!pl)return;dockClick('vdbuy',pl.k+'|'+H.vdi+'|'+key)}
 // ---- the stalls: placed in a station's concourse and cantina, a colony's market, cantina and streets, against a wall where it is free,
 // else standing free on the floor, clear of doors and stations. The back-room dealer keeps to the cantina, else a quiet corner of the concourse.
@@ -102,7 +102,7 @@ function vdStalls(H,P){const pl=vdPlace(H);if(!pl)return;const V=vdVendors(pl),p
 // of their own: a room off the concourse (or market, square...) through a marked door, the counter facing it; smaller places
 // keep the booths. The back-room dealer stands in a small back room off the cantina or tavern through an UNMARKED side door
 // (else off any room with space behind its wall, a passage or a hall: never out on the concourse), a man you walk up to and
-// talk to: E opens a few words and a choice (his wares, rumours, leave). Rooms are placed where the wall has nothing behind it.
+// talk to: F opens a few words and a choice (his wares, rumours, leave). Rooms are placed where the wall has nothing behind it.
 // Placeholder dressing (Fable dresses them): the shop counters are the booths' own props; the back room has crates and a cabinet.
 const VD_ROOM={shop:[7,6,3.4],back:[5.5,5,3.1]};
 let VD_DBG=null;

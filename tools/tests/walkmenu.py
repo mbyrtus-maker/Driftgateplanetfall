@@ -51,7 +51,7 @@ async def main():
     await pg.locator('#dock [data-act="depotwalk"]').first.click();await pg.wait_for_timeout(2000)
     chk('Walk around again puts you where you stood',await ev("JSON.stringify([LR.x,LR.z,LR.room])")==pos,pos)
     # a terminal: its screen (the dock tab over the room) closed with Esc leaves you walking
-    await ev("(()=>{const H=LR,s=H.st.find(s=>s.id==='jobs');H.x=s.x;H.z=s.z;H.y=s.y;H.room=s.room;return 1})()");await pg.keyboard.press('e');await pg.wait_for_timeout(800)
+    await ev("(()=>{const H=LR,s=H.st.find(s=>s.id==='jobs');H.x=s.x;H.z=s.z;H.y=s.y;H.room=s.room;return 1})()");await pg.keyboard.press('f');await pg.wait_for_timeout(800)
     a=json.loads(await ev("JSON.stringify({panel:LR&&LR.panel,dock:!$('dock').hidden})"));await shot('4_terminal_screen_open.png',400)
     await pg.keyboard.press('Escape');await pg.wait_for_timeout(800)
     r=json.loads(await ev("(()=>{const m=document.getElementById('lrMini');return JSON.stringify({in:!!LR,panel:LR&&LR.panel,dock:!$('dock').hidden,mini:!!m&&!m.hidden})})()"))

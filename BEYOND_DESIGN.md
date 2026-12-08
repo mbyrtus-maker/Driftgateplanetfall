@@ -5890,3 +5890,20 @@ watch: "Colonists' militia". File `src/js/16…yi_colony.js`, test `tools/tests/
 - **Flags:** no door way (pass, bribe, disguise) is needed at a colony; co-op pilots don't follow you in there yet; no
   assignment names a colony yet; the militia wear the garrison's look (a look of their own is Fable's).
 - **Storyline:** Act V, "Hit a colony through its service door". Playtest jumps: cs_door, cs_power, cs_def, cs_run.
+
+### The mouse and the interact key on foot (the user's playtest, 8 Dec 2026)
+(user: "My cursor isn't aligned in the screen, I can leave the window and it's difficult to control." and "Change F to be the
+interact key in all the code please and not E.") Files `src/js/16…zzzz_plock.js`, the walk-around, hotel and boarding key and
+mouse handlers; checked in `onfoot_input.py`.
+- **Pointer lock:** on foot the view turns only while the pointer is locked. Before, a free cursor turned the view too (by its
+  movement, 1.4 times as fast), so the cursor drifted off the crosshair and out of the window. Now a free cursor turns nothing and a
+  "Click to look around · the mouse is free" line shows mid-screen. A click anywhere on the view (not on a button or a screen) asks
+  for the lock and does nothing else (no shot, no order). When a screen over the view closes (a panel, the dock, the company
+  screen, the map, the manual, the playtest menu) the lock is asked for again at once; if the browser refuses (it does for a
+  second after Esc), the line shows. Losing the lock clears held keys and the trigger. The first movement after a lock is dropped
+  if it is a jump (over 300 px).
+- **F is the interact key on foot,** everywhere: the walk-arounds (stations, Depots, colonies, the Lair), the hotel room, boardings,
+  wrecks and ruins (which used F already). E no longer uses anything on foot; F also closes a panel (with Esc). In a boarding Q and
+  E still lean. Every prompt, panel button, station text, hint and comment on foot says F.
+- Left as it was: the corvette's own bridge and crew seats (`cvbridge.js`, `cvcrew.js`: E at the helm, E to leave a seat), a
+  capital ship's bridge and not this job's; flight keeps E (dock, land, board).

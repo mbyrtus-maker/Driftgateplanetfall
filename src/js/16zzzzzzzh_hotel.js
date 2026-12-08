@@ -10,7 +10,7 @@
 // its status. The door leads back to your ship."
 //
 // Built the way the bridges are (16zzzzzzd_cvbridge.js): a room in its own frame in metres (+z forward, +x to your left), W A S D
-// walk, the mouse looks (click captures it), E uses what you stand at. The room hangs in a tower beside the pad you docked at,
+// walk, the mouse looks (click captures it), F uses what you stand at. The room hangs in a tower beside the pad you docked at,
 // its glass corner turned to the colony's centre, so what you see through the glass is the game's own surface: the colony's
 // mesh, its skylanes, the planet's sky at its real hour and the fog of a real storm. On top of that the hotel draws what the
 // flight view leaves out: the pad's apron (masts, tanks, containers, parked craft, your own ship on the pad), warning beacons
@@ -25,7 +25,7 @@
 //  - Two plans, picked by the colony (htPick): the Corner Suite (two full storeys, a plasma column under a collector, stairs along the
 //    back wall) and the Gallery Loft (a mezzanine bedroom over a double-height window wall, a hearth monolith).
 //    Each in five finishes, by the world's type.
-//  - The bed: E lies down. The galaxy's clock runs HTL.warp times faster (step() is run that many times a frame) and both
+//  - The bed: F lies down. The galaxy's clock runs HTL.warp times faster (step() is run that many times a frame) and both
 //    kinds of heat (customs heat, 16l_smuggling.js; the Unbound's, 01_core.js) cool HTL.cool times faster per game second.
 //  - (3 Dec 2026, user: "make the hotel rooms more futuristic") the same two plans, stations, collision, stairs, door and bed,
 //    refitted: pale composite walls over a glossy dark floor with lines of light let into it, coves and strips for lamps, glass
@@ -325,7 +325,7 @@ function htEnter(){const P=S.player,c=P&&P.docked==='col'?coById(P.colId):null;i
     B.sort((a,b)=>a[0]-b[0]);for(const b of B.slice(0,36))HT.beacons.push([b[1],b[2],b[3],4+Math.min(8,b[0]/120)])}}catch(e){htErr(e)}
   $('dock').hidden=true;try{$('hud').classList.add('htroom')}catch(e){}cam.snap=true;try{SFX.clunk&&SFX.clunk()}catch(e){}htLock();
   if(!paid)feed(`You take a room at ${c.name}: the ${L.name} (${HTL.fee} cr to ${to==='neutral'?'the Freeport Compact':sideName(to)}).`,'info');
-  flash('Your room. W A S D walk, the mouse looks (click to capture it), E uses what you stand at. Q (or the door) brings the dock menu back.');return''}
+  flash('Your room. W A S D walk, the mouse looks (click to capture it), F uses what you stand at. Q (or the door) brings the dock menu back.');return''}
 function htLock(){try{const g=$('gl');if(g&&g.requestPointerLock&&!document.pointerLockElement){const r=g.requestPointerLock();if(r&&r.catch)r.catch(()=>{})}}catch(e){}}
 function htFree(){try{if(document.pointerLockElement)document.exitPointerLock()}catch(e){}}
 function htFreeMeshes(H){for(const m of[H.rm,H.rm&&H.rm.glass,H.rm&&H.rm.smoke,H.rm&&H.rm.holo,H.rm&&H.rm.sheen,H.tm,H.ext&&H.ext.solid,H.ext&&H.ext.lights])if(m)try{G.deleteBuffer(m.buf)}catch(e){}}
@@ -341,9 +341,9 @@ function htStand(){const H=HT;if(!H||H.mode==='walk')return;const was=H.mode;H.m
 function htRested(H){const d=Math.max(0,S.T-(H.lieT||S.T));return d>=60?`You rested ${fmtT(d)} of the galaxy's time.`:''}
 function htUse(){const H=HT;if(!H)return;if(H.mode!=='walk'){htStand();return}const s=htNear();if(!s)return;const L=H.L,Pl=htPlan(H.li);
   if(s.id==='door'){htLeave();return}if(s.id==='street'&&typeof htStreet==='function'){htStreet();return}
-  if(s.id==='couch'){H.back={x:H.x,z:H.z,yaw:H.yaw};H.mode='sit';H.yaw=H.by=L.sit[2];H.pitch=H.bp=-.04;try{SFX.clunk&&SFX.clunk()}catch(e){}flash('You sink into the sectional by the fire. E stands you up.');return}
+  if(s.id==='couch'){H.back={x:H.x,z:H.z,yaw:H.yaw};H.mode='sit';H.yaw=H.by=L.sit[2];H.pitch=H.bp=-.04;try{SFX.clunk&&SFX.clunk()}catch(e){}flash('You sink into the sectional by the fire. F stands you up.');return}
   if(s.id==='bed'){H.back={x:H.x,z:H.z,yaw:H.yaw};H.mode='lie';H.yaw=H.by=Pl.by;H.pitch=H.bp=.16;H.lieT=S.T;
-    flash(NET.on?`You lie down. Heat cools ${HTL.cool} times faster while you rest. E gets you up.`:`You lie down. The galaxy's clock runs ${HTL.warp} times faster and heat cools ${HTL.cool} times faster while you rest. E gets you up.`);return}
+    flash(NET.on?`You lie down. Heat cools ${HTL.cool} times faster while you rest. F gets you up.`:`You lie down. The galaxy's clock runs ${HTL.warp} times faster and heat cools ${HTL.cool} times faster while you rest. F gets you up.`);return}
   if(s.id==='con'){htPanel('menu');return}}
 // ---- the console's panels: a choice, then the company screen (the game's own) or the general news (the dock's news report)
 function htHost(){const d=$('dock');return(d&&d.parentNode&&d.parentNode.appendChild)?d.parentNode:document.body}
@@ -352,12 +352,12 @@ function htPanelEl(id,html){let el=document.getElementById(id);if(!el||!el.datas
 function htPanelHide(){for(const id of['htMenu','htNews'])try{const el=document.getElementById(id);if(el&&el.dataset&&el.dataset.ht==='1')el.hidden=true}catch(e){}}
 function htPanel(k){const H=HT;if(!H)return;htPanelHide();if(H.panel==='co'&&k!=='co')try{$('company').hidden=true;$('map').hidden=true;$('help').hidden=true}catch(e){}H.panel=k;
   if(!k){htLock();return}htFree();H.keys={};
-  if(k==='menu'){const el=htPanelEl('htMenu',`<div class="c-title" style="font-size:19px">Room console</div><div class="c-sub" style="margin:4px 0 12px">Your company's books, or the galaxy's news.</div><div class="act" style="justify-content:center;gap:8px;flex-wrap:wrap"><button class="btn pri" type="button" data-ht="co">Company screen <kbd>1</kbd></button><button class="btn pri" type="button" data-ht="news">General news <kbd>2</kbd></button><button class="btn" type="button" data-ht="x">Close <kbd>E</kbd></button></div>`);
+  if(k==='menu'){const el=htPanelEl('htMenu',`<div class="c-title" style="font-size:19px">Room console</div><div class="c-sub" style="margin:4px 0 12px">Your company's books, or the galaxy's news.</div><div class="act" style="justify-content:center;gap:8px;flex-wrap:wrap"><button class="btn pri" type="button" data-ht="co">Company screen <kbd>1</kbd></button><button class="btn pri" type="button" data-ht="news">General news <kbd>2</kbd></button><button class="btn" type="button" data-ht="x">Close <kbd>F</kbd></button></div>`);
     el.className='';el.style.cssText='position:absolute;left:50%;top:60%;transform:translate(-50%,-50%);z-index:6;background:rgba(8,10,16,.93);border:1px solid rgba(240,178,74,.55);border-radius:10px;padding:16px 20px;min-width:320px;max-width:92vw;text-align:center'}
-  else if(k==='fast'){const st=htPlan(H.li).st;const el=htPanelEl('htMenu',`<div class="c-title" style="font-size:19px">Quick menu</div><div class="c-sub" style="margin:4px 0 10px">Pick one: you are taken to it.</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;text-align:left">${st.map((s,i)=>{const n=HT_FN[s.id]||[s.id,''];return`<button class="btn sm" type="button" data-ht="fast:${i}" style="text-align:left;white-space:normal"><b>${n[0]}</b> <kbd>${i+1}</kbd><br><span class="note" style="margin:0">${n[1]}</span></button>`}).join('')}</div><div class="act" style="justify-content:center;margin-top:10px"><button class="btn" type="button" data-ht="x">Close <kbd>E</kbd></button></div>`);
+  else if(k==='fast'){const st=htPlan(H.li).st;const el=htPanelEl('htMenu',`<div class="c-title" style="font-size:19px">Quick menu</div><div class="c-sub" style="margin:4px 0 10px">Pick one: you are taken to it.</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;text-align:left">${st.map((s,i)=>{const n=HT_FN[s.id]||[s.id,''];return`<button class="btn sm" type="button" data-ht="fast:${i}" style="text-align:left;white-space:normal"><b>${n[0]}</b> <kbd>${i+1}</kbd><br><span class="note" style="margin:0">${n[1]}</span></button>`}).join('')}</div><div class="act" style="justify-content:center;margin-top:10px"><button class="btn" type="button" data-ht="x">Close <kbd>F</kbd></button></div>`);
     el.className='';el.style.cssText='position:absolute;left:50%;top:60%;transform:translate(-50%,-50%);z-index:6;background:rgba(8,10,16,.93);border:1px solid rgba(240,178,74,.55);border-radius:10px;padding:16px 20px;min-width:340px;max-width:92vw;text-align:center'}
   else if(k==='news'){let h='';try{h=newsReportHtml(S.player)}catch(e){h='<div class="empty">No news yet.</div>'}
-    const el=htPanelEl('htNews',`<div class="console"><div class="c-head"><div><div class="c-title">General news</div><div class="c-sub">The room's console · the galaxy's news, newest first</div></div><button class="btn" type="button" data-ht="menu">Back <kbd>E</kbd></button></div><div class="c-body">${h}</div></div>`);el.className='sheet'}
+    const el=htPanelEl('htNews',`<div class="console"><div class="c-head"><div><div class="c-title">General news</div><div class="c-sub">The room's console · the galaxy's news, newest first</div></div><button class="btn" type="button" data-ht="menu">Back <kbd>F</kbd></button></div><div class="c-body">${h}</div></div>`);el.className='sheet'}
   else if(k==='co'){H.viaMenu=true;try{if($('company').hidden)toggleCompany();if($('company').hidden)H.panel=null}catch(e){htErr(e);H.panel=null}if(!H.panel)htLock()}}
 function htPanelAct(a){if(!HT)return;if(String(a).startsWith('fast:')){htFastGo(+String(a).slice(5));return}htPanel(a==='x'?null:a)}
 // (5 Dec 2026) the quick menu, as in every walk-around interior: Q (or the on-screen button) lists what the room has; picking
@@ -369,11 +369,11 @@ function htTyping(ev){const t=ev.target;return!!(t&&(t.tagName==='INPUT'||t.tagN
 addEventListener('keydown',ev=>{const H=HT;if(!H||!running)return;if(htTyping(ev))return;const c=ev.code;if(/^F\d+$/.test(c))return;if(ev.ctrlKey||ev.metaKey||ev.altKey){ev.stopImmediatePropagation();return}
   if(H.panel==='co'){if(c==='Escape'){try{$('company').hidden=true;$('map').hidden=true;$('help').hidden=true}catch(e){}htPanel(H.viaMenu?'menu':null);ev.stopImmediatePropagation();ev.preventDefault()}return}
   ev.stopImmediatePropagation();ev.preventDefault();if(ev.repeat)return;
-  if(H.panel){if(c==='Escape'||c==='KeyE')htPanel(H.panel==='news'?'menu':null);else if(H.panel==='menu'&&(c==='Digit1'||c==='Numpad1'))htPanel('co');else if(H.panel==='menu'&&(c==='Digit2'||c==='Numpad2'))htPanel('news');else if(H.panel==='fast'){const d=/^(Digit|Numpad)([1-9])$/.exec(c);if(d)htFastGo(+d[2]-1)}return}
-  H.keys[c]=true;if(c==='KeyE'||c==='Enter')htUse();else if(c==='KeyY'&&H.mode==='walk'&&typeof bdPubDraw==='function'){try{bdPubDraw(H)}catch(e){htErr(e)}}else if(c==='KeyQ'&&H.mode==='walk')htLeave();else if(c==='Escape'&&H.mode!=='walk')htStand()},true);
+  if(H.panel){if(c==='Escape'||c==='KeyF')htPanel(H.panel==='news'?'menu':null);else if(H.panel==='menu'&&(c==='Digit1'||c==='Numpad1'))htPanel('co');else if(H.panel==='menu'&&(c==='Digit2'||c==='Numpad2'))htPanel('news');else if(H.panel==='fast'){const d=/^(Digit|Numpad)([1-9])$/.exec(c);if(d)htFastGo(+d[2]-1)}return}
+  H.keys[c]=true;if(c==='KeyF'||c==='Enter')htUse();else if(c==='KeyY'&&H.mode==='walk'&&typeof bdPubDraw==='function'){try{bdPubDraw(H)}catch(e){htErr(e)}}else if(c==='KeyQ'&&H.mode==='walk')htLeave();else if(c==='Escape'&&H.mode!=='walk')htStand()},true);
 addEventListener('keyup',ev=>{const H=HT;if(!H)return;H.keys[ev.code]=false;if(H.panel!=='co')ev.stopImmediatePropagation()},true);
 addEventListener('blur',()=>{if(HT)HT.keys={}});
-addEventListener('mousemove',ev=>{const H=HT;if(!H)return;if(H.panel)return;const lock=!!document.pointerLockElement,k=.0024*(lock?1:1.4);H.mx=lock?-1:ev.clientX;H.my=lock?-1:ev.clientY;
+addEventListener('mousemove',ev=>{const H=HT;if(!H)return;if(H.panel)return;const lock=!!document.pointerLockElement,k=.0024;H.mx=lock?-1:ev.clientX;H.my=lock?-1:ev.clientY;if(!lock){ev.stopImmediatePropagation();return}if(H.plkSkip){H.plkSkip=0;if(Math.abs(ev.movementX||0)>PLK.jump||Math.abs(ev.movementY||0)>PLK.jump){ev.stopImmediatePropagation();return}}
   H.yaw-=(ev.movementX||0)*k;H.pitch=clamp(H.pitch-(ev.movementY||0)*k,-1.25,1.25);
   if(H.mode!=='walk'){const r=H.mode==='sit'?.8:.7;H.yaw=clamp(H.yaw,H.by-r,H.by+r);H.pitch=clamp(H.pitch,H.bp-.5,H.bp+.6)}ev.stopImmediatePropagation()},true);
 addEventListener('mousedown',ev=>{const H=HT;if(!H||H.panel)return;const g=$('gl');if(ev.target===g||ev.target===$('ov')){htLock();ev.stopImmediatePropagation();ev.preventDefault()}},true);
@@ -520,8 +520,8 @@ function htOverlay(){const H=HT,c=octx,P=S.player,p=W.player,L=H.L,Pl=htPlan(H.l
   // the top line and the prompt
   c.font=`600 13px ${SF}`;c.fillStyle='rgba(236,228,207,.92)';c.fillText(`${col?col.name:''} · ${L.name} · ${htWxLine(H)}`,VW/2,28);
   if(H.panel)return;c.font=`600 13px ${SF}`;c.fillStyle='#f0b24a';let pr;
-  if(H.mode==='sit')pr='E — stand up';else if(H.mode==='lie')pr='E — get up';
-  else pr=near?`E — ${near.id==='door'?'leave: back to your ship':near.id==='couch'?'sit on the sectional':near.id==='con'?'use the console (company screen, general news)':'lie down on the bed'}`:'W A S D walk · the mouse looks (click captures it, Esc frees it) · E uses what you stand at';
+  if(H.mode==='sit')pr='F — stand up';else if(H.mode==='lie')pr='F — get up';
+  else pr=near?`F — ${near.id==='door'?'leave: back to your ship':near.id==='couch'?'sit on the sectional':near.id==='con'?'use the console (company screen, general news)':'lie down on the bed'}`:'W A S D walk · the mouse looks (click captures it, Esc frees it) · F uses what you stand at';
   c.fillText(pr,VW/2,VH*.84);c.font=`500 12px ${SF}`;c.fillStyle='rgba(207,214,228,.85)';
   if(H.mode==='lie')c.fillText(`Resting · ${NET.on?'':`the galaxy's clock ×${HTL.warp} · `}heat cools ×${HTL.cool} · ${htHeatLine(P)} · rested ${fmtT(Math.max(0,S.T-(H.lieT||S.T)))}`,VW/2,VH*.84+18);
   else c.fillText(`${fmt(P.credits)} cr · ${htHeatLine(P)}${p?` · your ship: hull ${Math.round(p.hull/p.st.hull*100)}%`:''}`,VW/2,VH*.84+18)}

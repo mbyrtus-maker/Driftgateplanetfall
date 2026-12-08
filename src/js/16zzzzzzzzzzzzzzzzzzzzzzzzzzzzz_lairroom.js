@@ -2,7 +2,7 @@
 // ============================================================ the Lair's interior: a base you walk round (user, 4 Dec 2026)
 // The user: "I may not like this idea, but let's try it." Docked at your Lair, "Walk the Lair" on the dock's Overview puts you
 // on the bay deck beside your ship. Built on the hotel room's framework (16zzzzzzzh_hotel.js): a place in its own frame in
-// metres (+z out of the bay mouth, +x to your left as you face it), W A S D walk, the mouse looks, E uses what you stand at.
+// metres (+z out of the bay mouth, +x to your left as you face it), W A S D walk, the mouse looks, F uses what you stand at.
 //  - The frame is the docking bay of the Lair's own model (by_lairN's bay: mouth, facing, up), and the hangar is the bay's own
 //    size (level 1: 43 m wide, 49 m deep; level 2: 76 by 74 m), so the mouth you look out of is the one you flew in by. The
 //    camera stands in the Lair and the world is drawn as always (stars, sun, gates, rocks, traffic; of the Lair's model only what
@@ -13,7 +13,7 @@
 //    as large as fits), the boarding steps (back to the dock screen), the terminal in front of it (the dock's Loadout tab), a
 //    status board (repairs and rearming happen on docking: a readout only), the cargo area (the dock's Lair stash tab) and the
 //    scrub-tags bench beside it (what in your hold is stolen; scrubbing moves it into the stash with the dock's own 'mv').
-//    Level 2: the second berth (the berthed ship, an empty cradle, or one on its way; E swaps or orders, as the Overview's
+//    Level 2: the second berth (the berthed ship, an empty cradle, or one on its way; F swaps or orders, as the Overview's
 //    Berth card), the workshop with its forge corner (the dock's Fabricate tab), a gantry crane, and the crew bunk room
 //    through the door under the gallery (a plaque per crew from lairCrews).
 //  - UPSTAIRS (stairs along the wall to a gallery): the control room with a live map of the system (LRM map: its gates,
@@ -23,7 +23,7 @@
 //    cools HTL.cool times faster again, on top of lying low at a Lair) and a console for the news and your Company.
 //  - Nothing of it is in S or W: you stay docked ('lair') throughout, and every move of goods, parts or ships is one of the
 //    dock's own actions (dockClick), so the ledger is exact. A station that opens a dock tab shows the dock itself over the
-//    room; Esc or E (or the Back button) puts you on your feet again.
+//    room; Esc or F (or the Back button) puts you on your feet again.
 //  - Multiplayer: purely local to each screen. A guest walks the Lair it is docked at and sees its own ship in the bay; the
 //    berth, cargo, bench, workshop and upgrade console belong to the Lair's owner (a visitor sees an empty second cradle and
 //    those stations closed). A guest's dock actions go to the host as always; lying down tells the host ('lrrest'), which
@@ -301,7 +301,7 @@ function lrFitHolo(H,rel,t,o){const p=W.player;if(!p||!MDL.ready||hyp(o.x-H.x,o.
   rel(o.x,o.y-(o.r||.95)*.75,o.z,H.q,(o.r||.95)*1.05);drawMesh(ring,MM,LR_FITC,ZERO3,.8);rel(o.x,o.y-(o.r||.95)*.75,o.z,H.q,(o.r||.95)*.7);drawMesh(ring,MM,LR_FITC,ZERO3,.4)}
 let LR_NEWS={t:-9,L:[]};
 function lrNewsLines(){if(S.T-LR_NEWS.t>3||S.T<LR_NEWS.t){LR_NEWS.t=S.T;try{LR_NEWS.L=newsReportItems().slice(0,6)}catch(e){LR_NEWS.L=[]}}return LR_NEWS.L}
-function lrNewsScreen(c,w,h,SF){c.fillStyle='#050912';c.fillRect(0,0,w,h);c.textAlign='left';c.fillStyle='#f0d28c';c.font=`700 30px ${SF}`;c.fillText('GALAXY NEWS',16,38);c.fillStyle='rgba(159,180,207,.9)';c.font=`500 17px ${SF}`;c.fillText('newest first · E at the screen for the full report',250,36);const L=lrNewsLines();
+function lrNewsScreen(c,w,h,SF){c.fillStyle='#050912';c.fillRect(0,0,w,h);c.textAlign='left';c.fillStyle='#f0d28c';c.font=`700 30px ${SF}`;c.fillText('GALAXY NEWS',16,38);c.fillStyle='rgba(159,180,207,.9)';c.font=`500 17px ${SF}`;c.fillText('newest first · F at the screen for the full report',250,36);const L=lrNewsLines();
   if(!L.length){c.fillStyle='#8c93a3';c.font=`500 22px ${SF}`;c.fillText('No news yet.',16,84)}
   L.forEach((n,i)=>{const y=80+i*38;let col='#9fb4cf';try{col=sideCol(n.f)}catch(e){}c.fillStyle=col;c.font=`700 19px ${SF}`;c.fillText(String(n.who||'').toUpperCase().slice(0,16),16,y);c.fillStyle='#dfe5f0';c.font=`500 19px ${SF}`;c.fillText(String(n.msg||'').replace(/<[^>]+>/g,'').slice(0,70),200,y)})}
 // unit meshes for the live parts: the boarding steps
@@ -330,7 +330,7 @@ function lrEnter(){const P=S.player,L=lrLairOf(P);if(LR)return'';if(!L||!W||!W.p
   LR={L,lid:L.id,lv,Pl,sid:L.sid,surf:!!L.surf,bay:fr.bay,O:fr.O,q:fr.q,x:0,z:0,y:0,yaw:0,pitch:0,keys:{},mode:'walk',panel:null,bob:0,mx:-1,my:-1,sel:L.sid,room:'hangar',t0:S.T,mapT:-9};
   LR.me=me;lrStations(LR);LR.x=LR.rampAt.x+3.4;LR.z=LR.rampAt.z+1.6;LR.yaw=-.5;try{lrResume(LR)}catch(e){}
   $('dock').hidden=true;try{$('hud').classList.add('htroom')}catch(e){}cam.snap=true;try{SFX.clunk&&SFX.clunk()}catch(e){}htLock();
-  flash('Your Lair. W A S D walk (Shift runs), the mouse looks (click to capture it), E uses what you stand at. Q brings the dock menu back; the ☰ button lists every screen here.');return''}
+  flash('Your Lair. W A S D walk (Shift runs), the mouse looks (click to capture it), F uses what you stand at. Q brings the dock menu back; the ☰ button lists every screen here.');return''}
 // (5 Dec 2026, user) the dock menu and the walk are two views of one place: "Walk around" on the dock puts you on your feet and
 // leaves a small panel top left; Q (or a click on that panel) brings the full dock menu straight back, and "Walk around" from
 // there puts you where you stood. The quick list of stations stays on the on-screen button and the kiosks.
@@ -356,7 +356,7 @@ function lrUseS(s){const H=LR;if(!H||!s)return;
   if(s.id==='ramp'){lrLeave();return}
   if(s.kiosk){lrFast(true);return}
   if(s.id==='bed'){H.back={x:H.x,z:H.z,yaw:H.yaw};H.mode='lie';H.yaw=H.by=H.Pl.bed.lie===undefined?-Math.PI/2:H.Pl.bed.lie;H.pitch=H.bp=.04;H.lieT=S.T;try{lrRestSync()}catch(e){}
-    const n=H.site&&H.site.coolTxt||`${LRM.cool} times faster again`;flash(NET.on?`You lie down. Heat cools ${n} while you rest. E gets you up.`:`You lie down. The galaxy's clock runs ${LRM.warp} times faster and heat cools ${n} while you rest. E gets you up.`);return}
+    const n=H.site&&H.site.coolTxt||`${LRM.cool} times faster again`;flash(NET.on?`You lie down. Heat cools ${n} while you rest. F gets you up.`:`You lie down. The galaxy's clock runs ${LRM.warp} times faster and heat cools ${n} while you rest. F gets you up.`);return}
   if(s.vendor){H.vdi=s.vdi;dockErr='';lrPanel('vendor');return}
   if(s.id==='lockr'){if(H.R&&typeof drRole==='function'&&drRole(H.R)==='guest'){flash('That is not your locker.');return}lrPanel('loadout');return}
   if(H.site){H.site.use(H,s);return}
@@ -373,7 +373,7 @@ function lrFastGo(i){const H=LR;if(!H)return;const s=lrFastList(H)[i];if(!s)retu
   lrUseS(s)}
 function lrFastHtml(H){const L=lrFastList(H),RN=H.site&&H.site.rooms||{hangar:'The bay',gallery:'The bay',ctl:'Control room',bed:'Quarters',bunk:'Crew bunk room'};let h=`<div class="c-title" style="font-size:19px">Quick list</div><div class="c-sub" style="margin:4px 0 10px">${H.fastK?'This kiosk opens any screen here, where you stand.':'Pick a station: you are taken to it and its screen opens.'}</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;text-align:left">`;
   L.forEach((s,i)=>{h+=`<button class="btn sm" type="button" data-lr="fast" data-arg="${i}" style="text-align:left;white-space:normal"><b>${esc(s.name)}</b>${i<9?` <kbd>${i+1}</kbd>`:''}<br><span class="note" style="margin:0">${esc(RN[s.room]||'')}${s.sub?' · '+esc(s.sub):''}</span></button>`});
-  return h+`</div><div class="act" style="justify-content:center;margin-top:10px"><button class="btn" type="button" data-lr="x">Close <kbd>E</kbd></button></div>`}
+  return h+`</div><div class="act" style="justify-content:center;margin-top:10px"><button class="btn" type="button" data-lr="x">Close <kbd>F</kbd></button></div>`}
 // a kiosk: a pedestal with a tilted pane and a lit crown (the same in every walkable interior)
 function lrKioskMesh(g,x,y,z,yaw,glow,col){const q=cvRy(yaw||0),C=col||[.35,.85,1],f=(a,b,c,lq)=>{const v={x:0,y:0,z:0};qRot(q,a,b,c,v);return g.set(x+v.x,y+v.y,z+v.z,lq?qMul(q,lq,q0()):q)};
   f(0,.05,0).box(.7,.1,.6,[.16,.17,.2]);f(0,.6,-.05).box(.34,1.1,.26,[.24,.26,.3]);f(0,1.28,.02,cvRx(-.45)).box(.74,.5,.06,[.05,.055,.07]);f(0,1.285,.055,cvRx(-.45)).box(.64,.4,.02,C,.85);
@@ -388,7 +388,7 @@ function lrPanelEl(id,html){let el=document.getElementById(id);if(!el||!el.datas
 function lrPanelHide(){for(const id of['lrMenu','lrNews'])try{const el=document.getElementById(id);if(el&&el.dataset&&el.dataset.lrp==='1')el.hidden=true}catch(e){}}
 function lrStolen(P){const o=[];for(const k in P.stol||{}){const n=Math.min(stolTot(P,k),P.cargo[k]||0);if(n>0&&ITEMS[k])o.push({k,n,all:P.cargo[k]||0,by:Object.keys(P.stol[k]).filter(f=>P.stol[k][f]>0)})}return o}
 function lrPanelHtml(k){if(k==='fast')return lrFastHtml(LR);if(k==='loadout')return bdLockerHtml(LR);if(k==='vendor')return vdHtml(LR);if(LR.site&&k!=='menu')return LR.site.panelHtml(LR,k);const H=LR,P=S.player,L=H.L,HN=c=>esc(FAC(P.faction).hulls[c]||CLASSES[c].name),T=(t,s)=>`<div class="c-title" style="font-size:19px">${t}</div><div class="c-sub" style="margin:4px 0 12px">${s}</div>`,
-    X=`<button class="btn" type="button" data-lr="x">Close <kbd>E</kbd></button>`,msg=dockErr?`<div class="note" style="margin:10px 0 0;color:${/^✓|🧺/.test(dockErr)?'var(--good,#7fe3a0)':'var(--amber)'}">${esc(dockErr)}</div>`:'';
+    X=`<button class="btn" type="button" data-lr="x">Close <kbd>F</kbd></button>`,msg=dockErr?`<div class="note" style="margin:10px 0 0;color:${/^✓|🧺/.test(dockErr)?'var(--good,#7fe3a0)':'var(--amber)'}">${esc(dockErr)}</div>`:'';
   if(k==='menu')return T('Quarters console','Your company\'s books, or the galaxy\'s news.')+`<div class="act" style="justify-content:center;gap:8px;flex-wrap:wrap"><button class="btn pri" type="button" data-lr="co">Company screen <kbd>1</kbd></button><button class="btn pri" type="button" data-lr="news">General news <kbd>2</kbd></button>${X}</div>`;
   if(k==='scrub'){const st=lrStolen(P),room=lairStash(L)-invMass(L.stash),lt=L.lt||[];
     let h=T('Scrub-tags bench',`Stolen goods put in the stash lose their tags after ${fmtT(LAUND.base)} and ${LAUND.perT} s a tonne. Taken out sooner, they come out still tagged.`);
@@ -415,7 +415,7 @@ function lrPanel(k){const H=LR;if(!H)return;if(k==='menu')k=null;lrPanelHide();i
   if(H.panel==='dock'&&k!=='dock')try{$('dock').hidden=true}catch(e){}
   H.panel=k;if(!k){htLock();return}htFree();H.keys={};dockErr='';
   if(k==='news'){let h='';try{h=newsReportHtml(S.player)}catch(e){h='<div class="empty">No news yet.</div>'}
-    const el=lrPanelEl('lrNews',`<div class="console"><div class="c-head"><div><div class="c-title">General news</div><div class="c-sub">The galaxy's news, newest first</div></div><button class="btn" type="button" data-lr="x">Close <kbd>E</kbd></button></div><div class="c-body">${h}</div></div>`);el.className='sheet'}
+    const el=lrPanelEl('lrNews',`<div class="console"><div class="c-head"><div><div class="c-title">General news</div><div class="c-sub">The galaxy's news, newest first</div></div><button class="btn" type="button" data-lr="x">Close <kbd>F</kbd></button></div><div class="c-body">${h}</div></div>`);el.className='sheet'}
   else if(k==='co'){H.viaMenu=true;try{if($('company').hidden)toggleCompany();if($('company').hidden)H.panel=null}catch(e){lrErr(e);H.panel=null}if(!H.panel)htLock()}
   else lrPanelDraw()}
 function lrPanelAct(a,arg){const H=LR;if(!H)return;const P=S.player,L=H.L;
@@ -429,18 +429,19 @@ function lrPanelKey(n){const H=LR,k=H.panel;if(k==='fast'){lrFastGo(n-1);return}
   else if(k==='up'&&n===1&&(H.L.lvl||1)<2)lrPanelAct('lairup');else if(k==='map'){const N=[H.L.sid,...(NEIGH[H.L.sid]||[])];if(N[n-1])lrPanelAct('sel',N[n-1])}}
 // ---- input in the Lair: our own key state (the dock's and the flight keys are held off), mouse look
 addEventListener('keydown',ev=>{const H=LR;if(!H||!running)return;if(htTyping(ev))return;const c=ev.code;if(/^F\d+$/.test(c))return;
-  if(H.panel==='dock'){if(c==='Escape'||c==='KeyE'){lrPanel(null);ev.stopImmediatePropagation();ev.preventDefault()}return}
+  if(H.panel==='dock'){if(c==='Escape'||c==='KeyF'){lrPanel(null);ev.stopImmediatePropagation();ev.preventDefault()}return}
   if(ev.ctrlKey||ev.metaKey||ev.altKey){ev.stopImmediatePropagation();return}
   if(H.panel==='co'){if(c==='Escape'){try{$('company').hidden=true;$('map').hidden=true;$('help').hidden=true}catch(e){}lrPanel(H.viaMenu?'menu':null);ev.stopImmediatePropagation();ev.preventDefault()}return}
   ev.stopImmediatePropagation();ev.preventDefault();if(ev.repeat)return;
-  if(H.panel){const d=/^(Digit|Numpad)([1-9])$/.exec(c);if(c==='KeyJ'&&H.panel==='journal'){lrPanel(null);return}if(c==='Escape'||c==='KeyE')lrPanel(H.panel==='news'?'menu':null);else if(d)lrPanelKey(+d[2]);return}
-  H.keys[c]=true;if(H.site&&H.site.def&&H.site.def.onKey){try{H.site.def.onKey(H,c)}catch(e){lrErr(e)}return}if(c==='KeyE'||c==='Enter')lrUse();else if(c==='KeyQ')lrMenu();else if(c==='KeyJ'&&typeof wkJournalKey==='function'){try{wkJournalKey(H)}catch(e){lrErr(e)}}else if(c==='KeyY'&&typeof bdPubDraw==='function'){try{bdPubDraw(H)}catch(e){lrErr(e)}}else if(c==='Escape'&&H.mode!=='walk')lrStand()},true);
+  if(H.panel){const d=/^(Digit|Numpad)([1-9])$/.exec(c);if(c==='KeyJ'&&H.panel==='journal'){lrPanel(null);return}if(c==='Escape'||c==='KeyF')lrPanel(H.panel==='news'?'menu':null);else if(d)lrPanelKey(+d[2]);return}
+  H.keys[c]=true;if(H.site&&H.site.def&&H.site.def.onKey){try{H.site.def.onKey(H,c)}catch(e){lrErr(e)}return}if(c==='KeyF'||c==='Enter')lrUse();else if(c==='KeyQ')lrMenu();else if(c==='KeyJ'&&typeof wkJournalKey==='function'){try{wkJournalKey(H)}catch(e){lrErr(e)}}else if(c==='KeyY'&&typeof bdPubDraw==='function'){try{bdPubDraw(H)}catch(e){lrErr(e)}}else if(c==='Escape'&&H.mode!=='walk')lrStand()},true);
 addEventListener('keyup',ev=>{const H=LR;if(!H)return;H.keys[ev.code]=false;if(H.panel!=='co'&&H.panel!=='dock')ev.stopImmediatePropagation()},true);
 addEventListener('blur',()=>{if(LR)LR.keys={}});
-addEventListener('mousemove',ev=>{const H=LR;if(!H)return;if(H.panel)return;const lock=!!document.pointerLockElement,k=.0024*(lock?1:1.4);H.mx=lock?-1:ev.clientX;H.my=lock?-1:ev.clientY;
+// (8 Dec 2026) the view turns only while the pointer is locked: a free cursor turns nothing (plock.js shows "click to look")
+addEventListener('mousemove',ev=>{const H=LR;if(!H)return;if(H.panel)return;const lock=!!document.pointerLockElement,k=.0024;H.mx=lock?-1:ev.clientX;H.my=lock?-1:ev.clientY;if(!lock){ev.stopImmediatePropagation();return}if(H.plkSkip){H.plkSkip=0;if(Math.abs(ev.movementX||0)>PLK.jump||Math.abs(ev.movementY||0)>PLK.jump){ev.stopImmediatePropagation();return}}
   H.yaw-=(ev.movementX||0)*k;H.pitch=clamp(H.pitch-(ev.movementY||0)*k,-1.3,1.3);
   if(H.mode!=='walk'){H.yaw=clamp(H.yaw,H.by-.8,H.by+.8);H.pitch=clamp(H.pitch,H.bp-.5,H.bp+.6)}ev.stopImmediatePropagation()},true);
-addEventListener('mousedown',ev=>{const H=LR;if(!H||H.panel)return;const g=$('gl');if(ev.target===g||ev.target===$('ov')){if(H.site&&H.site.def&&H.site.def.onMouse)try{H.site.def.onMouse(H,ev.button,1)}catch(e){lrErr(e)}htLock();ev.stopImmediatePropagation();ev.preventDefault()}},true);
+addEventListener('mousedown',ev=>{const H=LR;if(!H||H.panel)return;const g=$('gl');if(ev.target===g||ev.target===$('ov')){if(!document.pointerLockElement){htLock();ev.stopImmediatePropagation();ev.preventDefault();return}if(H.site&&H.site.def&&H.site.def.onMouse)try{H.site.def.onMouse(H,ev.button,1)}catch(e){lrErr(e)}htLock();ev.stopImmediatePropagation();ev.preventDefault()}},true);
 {const o=ejectReset;ejectReset=function(){if(LR&&!LR.panel&&S&&S.player&&S.player.docked===(LR.dk||'lair'))return;return o.apply(this,arguments)}}
 // ---- each step: walk the deck, the stairs and the rooms
 function lrFloorAt(Pl,x,z,y){let best=null,room=null;for(const Z of Pl.zones){if(x<Z[0]||x>Z[1]||z<Z[2]||z>Z[3])continue;if(Z.lock&&LR&&LR.Pl===Pl&&!LR.priv)continue;if(Z.gate&&LR&&LR.Pl===Pl&&LR.gates&&LR.gates[Z.gate]&&!LR.gates[Z.gate].open)continue;const zy=Z.ramp?Z.ramp(z):Z.y;if(Math.abs(zy-y)>.55)continue;if(Z.ramp)return{y:zy,room:Z.room};if(best===null||Math.abs(zy-y)<Math.abs(best-y)){best=zy;room=Z.room}}return best===null?null:{y:best,room}}
@@ -590,8 +591,8 @@ function lrOverlay(){if(LR.site){LR.site.overlay(LR);return}const H=LR,c=octx,P=
   const RN={hangar:'the bay',gallery:'the gallery',ctl:'control room',bed:'quarters',bunk:'crew bunk room'};c.font=`600 13px ${SF}`;c.fillStyle='rgba(236,228,207,.92)';
   c.fillText(`${lrOwner(L)?'Your Lair':'A Lair'} · ${DEF[L.sid].name} · level ${H.lv} · ${RN[H.room]||''}`,VW/2,28);
   if(H.panel)return;c.fillStyle='#f0b24a';let pr;
-  if(H.mode==='lie')pr='E — get up';
-  else pr=near?(near.shut?`${near.name}: the Lair owner's to use`:`E — ${({ramp:'the boarding steps: back to the dock screen',term:'use the terminal (layout and fit)',cargo:'open the cargo area (hold and stash)',scrub:'use the scrub-tags bench',berth:'use the berth\'s terminal',shop:'use the workshop (fabricate)',map:'use the map table',up:'use the Lair console',bed:'lie down on the bed',con:'use the console (the Company screen)',news:'read the news'})[near.id]||'use the kiosk: every screen of the Lair'}`):'W A S D walk (Shift runs) · the mouse looks (click captures it, Esc frees it) · E uses what you stand at · Q the dock menu · ☰ every screen here';
+  if(H.mode==='lie')pr='F — get up';
+  else pr=near?(near.shut?`${near.name}: the Lair owner's to use`:`F — ${({ramp:'the boarding steps: back to the dock screen',term:'use the terminal (layout and fit)',cargo:'open the cargo area (hold and stash)',scrub:'use the scrub-tags bench',berth:'use the berth\'s terminal',shop:'use the workshop (fabricate)',map:'use the map table',up:'use the Lair console',bed:'lie down on the bed',con:'use the console (the Company screen)',news:'read the news'})[near.id]||'use the kiosk: every screen of the Lair'}`):'W A S D walk (Shift runs) · the mouse looks (click captures it, Esc frees it) · F uses what you stand at · Q the dock menu · ☰ every screen here';
   c.fillText(pr,VW/2,VH*.84);c.font=`500 12px ${SF}`;c.fillStyle='rgba(207,214,228,.85)';
   if(H.mode==='lie')c.fillText(`Resting · ${NET.on?'':`the galaxy's clock ×${LRM.warp} · `}lying low ×${LAIR_B.cool}, the bed ×${LRM.cool} again · ${lrHeatLine(P)} · rested ${fmtT(Math.max(0,S.T-(H.lieT||S.T)))}`,VW/2,VH*.84+18);
   else c.fillText(`${fmt(P.credits)} cr · hold ${invMass(P.cargo)}/${p?p.st.cargo:0} t · stash ${invMass(L.stash)}/${lairStash(L)} t · ${lrHeatLine(P)}`,VW/2,VH*.84+18)}

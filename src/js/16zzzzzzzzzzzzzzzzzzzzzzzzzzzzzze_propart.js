@@ -559,7 +559,7 @@ IW_ART.vdProps=P=>{if(P._vdX)return;P._vdX=1;const put=(F,k,lx,lz,dy,a)=>{const 
   for(const id of['gunshop','kitshop']){const F=IW_ART.vdFrame(P,id);if(!F)continue;const kit=id==='kitshop';
     for(const s of[-1,1]){put(F,'armourstand',s*(F.hw-.55),F.hd-.6,-s*HP,{t:kit?(s>0?1:2):(s>0?0:2)});put(F,kit?'shelfunit':'dispcase',s*(F.hw-(kit?.4:.46)),F.hd-2.05,-s*HP,{kit})}}
   if(P.rooms.backroom_c){P.rooms.backroom_c.nolamp=1;P.rooms.backroom_c.dimw=1}const F=IW_ART.vdFrame(P,'backroom');if(F){F.R.nolamp=1;F.R.dimw=1;
-    // (coordinator, 7 Dec 2026) unmarked: no floating name over the dealer (the E prompt stays); and a clear sight of him from the
+    // (coordinator, 7 Dec 2026) unmarked: no floating name over the dealer (the F prompt stays); and a clear sight of him from the
     // door: the placeholder crates (which spread in front of him) give way to a pile in the back corner and a low table he stands behind
     for(const st of P.st||[])if(st.dlg&&st.vendor){st.nolabel=1;st.ovHide=1}
     {const R=F.R,cb=P.props.find(q=>q.k==='cabinet'&&q.x>R.x0&&q.x<R.x1&&q.z>R.z0&&q.z<R.z1);if(cb&&IW_SOL.chartstand){cb.k='chartstand';cb.a={}}   /* (7 Dec 2026) the cartographer is the back-room dealer now: his chart easel stands where the cabinet was (a smaller footprint) */

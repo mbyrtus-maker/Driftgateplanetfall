@@ -114,7 +114,7 @@ function wkSpot(P,rooms,seed,m){const rn=prRng(prHash(String(seed)));for(const i
 const WK_BAR=['tavern','cantina'],WK_PUB=['conc','markt','market','square','street','plaza','exch','hall','lobby'];
 function wkPlaceFolk(H,P){const pl=wkPlaceH(H);if(!pl)return;const bar=WK_BAR.filter(r=>P.rooms[r]),rooms=bar.length?bar:WK_PUB.filter(r=>P.rooms[r]);if(!rooms.length)return;
   {const q=wkSpot(P,rooms,'over'+pl.k,1.2);if(q){P.person({x:q.x,z:q.z,y:q.y,yaw:q.yaw,role:'pilot',act:'idle',room:q.room,talk:1});const s2=wkSpot(Object.assign({},P,{}),[q.room],'over2'+pl.k,1.2);
-      P.person({x:q.x+Math.cos(q.yaw)*1.1,z:q.z-Math.sin(q.yaw)*1.1,y:q.y,yaw:q.yaw+Math.PI*.6,role:'pilot',act:'idle',room:q.room,talk:1});P.stn('wkover',q.fx,q.fz,q.y,q.x,q.z,'Two spacers talking','E: listen in',{wkOver:1,perm:'all'})}}
+      P.person({x:q.x+Math.cos(q.yaw)*1.1,z:q.z-Math.sin(q.yaw)*1.1,y:q.y,yaw:q.yaw+Math.PI*.6,role:'pilot',act:'idle',room:q.room,talk:1});P.stn('wkover',q.fx,q.fz,q.y,q.x,q.z,'Two spacers talking','F: listen in',{wkOver:1,perm:'all'})}}
   for(const d of wkDealerAt(pl.sid)){const q=wkSpot(P,rooms,'dl'+d.id+pl.k,1.2);if(!q)continue;P.person({x:q.x,z:q.z,y:q.y,yaw:q.yaw,role:'bar',act:'idle',room:q.room,dealer:1});P.stn('wkdl'+d.id,q.fx,q.fz,q.y,q.x,q.z,d.name,'talk to the dealer',{wkDealer:d.id,perm:'all'})}}
 {const o=DR_SITE.def.plan;DR_SITE.def.plan=function(H){const P=o.apply(this,arguments);try{wkPlaceFolk(H,P)}catch(e){lrErr(e)}return P}}
 {const o=CW_SITE.def.plan;CW_SITE.def.plan=function(H){const P=o.apply(this,arguments);try{wkPlaceFolk(H,P)}catch(e){lrErr(e)}return P}}

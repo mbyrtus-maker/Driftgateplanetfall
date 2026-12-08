@@ -3,7 +3,7 @@
 // The Lair's walk (16zzzzzzzzzzzzzzzzzzzzzzzzzzzzz_lairroom.js) hands a place that is not a Lair to a "site" (LR.site). This file
 // is the kit every such place is built from: the Depot and the Station (…zb_depotroom.js) and the colonies (…zc_colwalk.js).
 //  - A PLAN is rooms (boxes on a floor height), doors between rooms that share a wall, stairs (ramps), props, stations
-//    (things you use with E), kiosks, signs, screens and people. iwPlan() is the builder; iwBuild() turns a plan into one mesh
+//    (things you use with F), kiosks, signs, screens and people. iwPlan() is the builder; iwBuild() turns a plan into one mesh
 //    with the lamps baked in (lrBake), in the plan's STYLE SET.
 //  - A STYLE SET (IW_SETS) is the materials and the dressing of a place: wall, trim, floor and ceiling colours, the lamps, how
 //    high the rooms stand, and which dressing goes on the walls (pipes, ribs, rivets, arches, coves, panels, neon, patches,
@@ -621,7 +621,7 @@ function iwSite(def){const site={def,rooms:def.names||{},coolTxt:def.coolTxt,coo
   site.hulls=H=>H.Pl.hullsNow?H.Pl.hullsNow(H):H.Pl.hulls;
   site.live=(H,rel,t)=>{iwPeople(H,rel,t);try{iwBots(H,rel,t)}catch(e){lrErr(e)}if(def.live)def.live(H,rel,t)};
   site.use=(H,s)=>{if(def.use&&def.use(H,s))return;if(s.tab){if(s.hsub)try{coHSub=s.hsub}catch(e){}lrDock(s.tab);return}if(s.panel)lrPanel(s.panel)};
-  site.panelHtml=(H,k)=>{try{return def.panelHtml?def.panelHtml(H,k):''}catch(e){lrErr(e);return'<div class="note">That screen is out just now.</div><div class="act" style="justify-content:center"><button class="btn" type="button" data-lr="x">Close <kbd>E</kbd></button></div>'}};
+  site.panelHtml=(H,k)=>{try{return def.panelHtml?def.panelHtml(H,k):''}catch(e){lrErr(e);return'<div class="note">That screen is out just now.</div><div class="act" style="justify-content:center"><button class="btn" type="button" data-lr="x">Close <kbd>F</kbd></button></div>'}};
   site.panelAct=(H,a,arg)=>{try{if(def.panelAct)def.panelAct(H,a,arg)}catch(e){lrErr(e)}};
   site.panelKey=(H,n)=>{try{if(def.panelKey)def.panelKey(H,n)}catch(e){lrErr(e)}};
   site.overlay=H=>iwOverlay(H,def);
@@ -631,7 +631,7 @@ function iwSite(def){const site={def,rooms:def.names||{},coolTxt:def.coolTxt,coo
 function iwEnter(site,o){if(LR)return'';const H={site,dk:o.dk,O:o.O,q:o.q,sid:o.sid,x:2e9,z:0,y:0,yaw:0,pitch:0,keys:{},mode:'walk',panel:null,bob:0,mx:-1,my:-1,sel:o.sid,room:'',t0:S.T,mapT:-9,bay:false,lv:2,L:o.L||{sid:o.sid,stash:{}}};Object.assign(H,o.x||{});
   if(LR_LAST&&LR_LAST.k===lrPlaceKey(H)&&LR_LAST.dist)H.dist=LR_LAST.dist;LR=H;try{site.refresh(H);lrResume(H)}catch(e){LR=null;throw e}
   $('dock').hidden=true;try{$('hud').classList.add('htroom')}catch(e){}cam.snap=true;try{SFX.clunk&&SFX.clunk()}catch(e){}htLock();
-  flash((o.hello||'On foot.')+' W A S D walk (Shift runs), the mouse looks, E uses what you stand at. Q brings the dock menu back; the ☰ button and the kiosks list every screen here.');return''}
+  flash((o.hello||'On foot.')+' W A S D walk (Shift runs), the mouse looks, F uses what you stand at. Q brings the dock menu back; the ☰ button and the kiosks list every screen here.');return''}
 // ---- the overlay of a site: screens, signs, door names, stations, people's names, the top line and the prompt
 function iwOverlay(H,def){const c=octx,P=S.player,p=W.player,Pl=H.Pl,o={x:0,y:0,d:0,behind:false},SF='"Saira Semi Condensed",sans-serif';c.setTransform(DPR,0,0,DPR,0,0);c.clearRect(0,0,VW,VH);
   if(H.flash>0){c.fillStyle=`rgba(225,232,255,${.35*clamp(H.flash/.3,0,1)})`;c.fillRect(0,0,VW,VH)}
@@ -649,7 +649,7 @@ function iwOverlay(H,def){const c=octx,P=S.player,p=W.player,Pl=H.Pl,o={x:0,y:0,
   c.font=`600 13px ${SF}`;c.fillStyle='rgba(236,228,207,.92)';let ti='';try{ti=def.title(H)}catch(e){}c.fillText(`${ti} · ${(H.site.rooms[H.room]||'').toLowerCase()}`,VW/2,28);
   if(def.hud){try{def.hud(H,c,SF,near)}catch(e){lrErr(e)}return}
   if(H.panel)return;c.fillStyle='#f0b24a';let pr;
-  if(H.mode==='lie')pr='E — get up';else pr=near?(near.shut?`${near.name}: ${near.why}`:`E — ${near.name.toLowerCase()}: ${near.sub}`):'W A S D walk (Shift runs) · the mouse looks · E uses what you stand at · Q the dock menu · ☰ every screen here';
+  if(H.mode==='lie')pr='F — get up';else pr=near?(near.shut?`${near.name}: ${near.why}`:`F — ${near.name.toLowerCase()}: ${near.sub}`):'W A S D walk (Shift runs) · the mouse looks · F uses what you stand at · Q the dock menu · ☰ every screen here';
   c.fillText(pr,VW/2,VH*.84);c.font=`500 12px ${SF}`;c.fillStyle='rgba(207,214,228,.85)';
   let ln='';try{ln=H.mode==='lie'?`Resting · ${NET.on?'':`the galaxy's clock ×${LRM.warp} · `}heat cools ${H.site.coolTxt||''} · ${lrHeatLine(P)} · rested ${fmtT(Math.max(0,S.T-(H.lieT||S.T)))}`:def.status(H)}catch(e){}c.fillText(ln,VW/2,VH*.84+18)}
 // ---- the quick-menu button (every walk-around interior; the Lair too)
