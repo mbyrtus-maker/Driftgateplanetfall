@@ -31874,6 +31874,95 @@ IW_ART.kit=(k,L,B,SP)=>{const K=L.kit,A=L.A,C=L.C,D=L.D,DK=scaleC(A,.45),CL=[.78
   else if(act==='listen'){   /* arms crossed, head a little to one side, a nod now and then (a hand to the chin would not sit right on this rig) */P.lean=-.04;P.sL=.5;P.sR=.45;P.eL=1.75;P.eR=1.85;P.aL=-.3;P.aR=-.34;P.hp=.06+.1*Math.max(0,S(u*1.3));P.hy=.15*S(u*.4)-.15;P.sway=.05;P.hR=.1;P.kR=.2}
   return P}}
 
+// ---- (8 Dec 2026, a user's screenshot of a side lane in the Heights: past the plaza's corner you saw the open ground and
+// the town far below, the floor was one flat sheet, a bare white column stood in front, the walls were plain.) Every open
+// district now stands on a paved apron (nothing shows under or between its buildings), every corner left open between a
+// plaza and the building behind it is closed with a built wall, the open floors are paved (joints, a kerb course, worn
+// slabs, drain covers), the columns under the terraces carry a collar, a light band and way signs, and the building fronts
+// along the streets get doors, shutters, pipes, lamps and signs in the owner's style. Draw only, but for the new walls,
+// which block like any wall.
+IW_SOL.cwnook=[1,.28];IW_SOLH.cwnook=5;try{Object.assign(IW_FLAT,{cwapron:1,cwpave:1,cwfront:1,cwpost:1})}catch(e){}
+function cwGround(P){const RS=Object.values(P.rooms),sky=RS.filter(r=>r.sky);if(!sky.length)return;
+  const FP=P.props.filter(p=>p.k==='facade'),FC=FP.map(p=>{const sw=Math.abs(Math.sin(p.yaw))>.7,hx=(sw?p.a.d:p.a.w)/2,hz=(sw?p.a.w:p.a.d)/2;return{x0:p.x-hx,x1:p.x+hx,z0:p.z-hz,z1:p.z+hz,y:p.y,h:p.a.h||10}}),BL=FC.concat(RS.filter(r=>r.ext));
+  let X0=1e9,X1=-1e9,Z0=1e9,Z1=-1e9;for(const r of RS.concat(FC)){X0=Math.min(X0,r.x0);X1=Math.max(X1,r.x1);Z0=Math.min(Z0,r.z0);Z1=Math.max(Z1,r.z1)}
+  const pave=(sky.find(r=>r.fcol)||{}).fcol||[.4,.4,.42],pits=RS.filter(r=>r.y<-.5),C=2,M=3,R=[];
+  // the apron: rows of 2 m cells merged into strips, left out over the sunk rooms (the slips)
+  for(let z=Z0-M;z<Z1+M;z+=C){let a=null;for(let x=X0-M;x<X1+M+C;x+=C){const ok=x<X1+M&&!pits.some(r=>x+C/2>r.x0-1.2&&x+C/2<r.x1+1.2&&z+C/2>r.z0-1.2&&z+C/2<r.z1+1.2);if(ok){if(a===null)a=x}else if(a!==null){R.push([(a+x)/2,z+C/2,x-a,C]);a=null}}}
+  P.prop('cwapron',0,0,0,0,{R,fc:pave});
+  // paving on the open floors that wear the district's own paving (the lawns keep theirs)
+  for(const r of sky)if(r.fcol===pave&&!r.slab)P.prop('cwpave',(r.x0+r.x1)/2,(r.z0+r.z1)/2,r.y,0,{w:r.x1-r.x0,d:r.z1-r.z0,fc:pave,i:P.props.length});
+  // the corners left open: along each side of an open floor, the stretches with neither floor nor building beyond but a
+  // building standing a little further back
+  for(const R0 of sky)for(const[ax,sd]of[['x',1],['x',-1],['z',1],['z',-1]]){const lo=ax==='x'?R0.z0:R0.x0,hi=ax==='x'?R0.z1:R0.x1,edge=ax==='x'?(sd>0?R0.x1:R0.x0):(sd>0?R0.z1:R0.z0),pt=(u,o)=>ax==='x'?[edge+sd*o,u]:[u,edge+sd*o];
+    const inB=(q,m)=>BL.some(r=>Math.abs(r.y-R0.y)<.5&&q[0]>r.x0-m&&q[0]<r.x1+m&&q[1]>r.z0-m&&q[1]<r.z1+m),open=u=>{const q=pt(u,.75);return!RS.some(r=>r!==R0&&Math.abs(r.y-R0.y)<.6&&q[0]>r.x0-.45&&q[0]<r.x1+.45&&q[1]>r.z0-.45&&q[1]<r.z1+.45)&&!inB(q,.75)};
+    let run=null;const runs=[];for(let u=lo+.25;u<hi+.5;u+=.5){if(u<hi&&open(u)){if(!run)run=[u-.25,u+.25,0,0];run[1]=u+.25;run[3]++;for(let o=1;o<=8;o+=.5)if(inB(pt(u,o),0)){run[2]++;break}}else if(run){runs.push(run);run=null}}
+    for(const r of runs){let a=r[0],b=r[1];const w=b-a,m=(a+b)/2,c=pt(m,.3);if(w<.6||w>14||r[2]/r[3]<.7)continue;if(P.props.some(q=>(q.k==='alleyfill'||q.k==='cwnook')&&Math.hypot(q.x-c[0],q.z-c[1])<w/2+1))continue;
+      if(inB(pt(a-.4,.75),.3))a-=.7;if(inB(pt(b+.4,.75),.3))b+=.7;const over=RS.find(q=>q.slab&&q.y>R0.y+2&&(()=>{const i=pt(m,-.6);return i[0]>q.x0&&i[0]<q.x1&&i[1]>q.z0&&i[1]<q.z1})()),h=over?over.y-R0.y-.03:6,c2=pt((a+b)/2,.3);
+      P.prop('cwnook',c2[0],c2[1],R0.y,ax==='x'?(sd>0?-Math.PI/2:Math.PI/2):(sd>0?Math.PI:0),{w:b-a,h,i:P.props.length,sw:(b-a)/2,sd:.28});const so=P.sol[P.sol.length-1];if(so)so.h=h}}
+  // the columns, and the fronts along the streets
+  for(const p of P.props.slice())if(p.k==='pillar'&&!p.a.plain)P.prop('cwpost',p.x,p.z,p.y,0,{r:p.a.r||.5,h:p.a.h||6,i:P.props.length});
+  const busy=P.props.filter(p=>!/^(facade|alleyfill|pillar|cw[a-z]+|tree|planter|bench|lamppost|fount|statue|shrine)$/.test(p.k)).map(p=>[p.x,p.z]).concat((P.st||[]).map(s=>[s.x,s.z]),(P.signs||[]).filter(s=>s.y<4.2).map(s=>[s.x,s.z]));
+  for(const p of FP){const w=p.a.w,d=p.a.d,sx=Math.sin(p.yaw),cx=Math.cos(p.yaw),W=(u,o)=>[p.x+u*cx+(d/2+o)*sx,p.z-u*sx+(d/2+o)*cx],S=[];let gap=0,n=0;
+    for(let u=-w/2+.5;u<w/2;u+=.5){let g=-1;for(let o=.1;o<=1.3;o+=.1){const q=W(u,o);if(lrFloorAt(P,q[0],q[1],p.y)){g=o-.05;break}}const q=W(u,1.4),free=g>=0&&!busy.some(b=>Math.hypot(b[0]-q[0],b[1]-q[1])<1.9)&&!P.doors.some(D=>Math.hypot((D.x===undefined?D.c:D.x)-q[0],(D.z===undefined?D.c:D.z)-q[1])<2.2);S.push(g<0?0:free?2:1);if(g>=0){gap+=g;n++}}
+    if(n)P.prop('cwfront',p.x,p.z,p.y,p.yaw,{w,d,h:p.a.h||10,shop:p.a.shop,S,gap:Math.max(.08,Math.min(.6,gap/n)),i:P.props.length})}}
+// (hooked once the whole game has loaded, so it runs after every later addition to the plan and sees their stalls and doors)
+setTimeout(()=>{const D=CW_SITE.def,o=D.plan;D.plan=function(H){const P=o.apply(this,arguments);try{if(IW_ART.on&&!P.props.some(p=>p.k==='cwapron'))cwGround(P)}catch(e){lrErr(e)}return P}},0);
+{const B0=GB.prototype.box0,K=X=>{const{f}=X;return(x,y,z,W,Hh,D,c,em)=>B0.call(f(x,y,z),W,Hh,D,c,em)},hsh=(a,b)=>{const s=Math.sin(a*127.1+b*311.7)*43758.5453;return s-Math.floor(s)};
+IW_ART.draw.cwapron=X=>{const{a,g}=X,bx=K(X),c=mixC(a.fc,[.16,.17,.19],.6);for(const r of a.R)bx(r[0],-.2,r[1],r[2]+.02,.3,r[3]+.02,c);g.T=null};
+IW_ART.draw.cwpave=X=>{const{a,g,f,S0}=X,bx=K(X),w=a.w,d=a.d,fc=a.fc,J=scaleC(fc,.74),KB=mixC(fc,[.66,.66,.63],.5),T=1.8,nx=Math.max(1,Math.round(w/T)),nz=Math.max(1,Math.round(d/T)),tx=w/nx,tz=d/nz;
+  // worn and relaid slabs, then the joints over them, the kerb course round the edge, drain covers
+  for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){const h=hsh(i+a.i,j*1.7);if(h<.2)bx(-w/2+(i+.5)*tx,.006,-d/2+(j+.5)*tz,tx,.008,tz,scaleC(fc,h<.07?.84:h<.14?1.12:.93))}
+  for(let i=1;i<nx;i++)bx(-w/2+i*tx,.011,0,.035,.012,d-.5,J);for(let j=1;j<nz;j++)bx(0,.011,-d/2+j*tz,w-.5,.012,.035,J);
+  for(const s of[-1,1]){bx(s*(w/2-.15),.014,0,.3,.02,d,KB);bx(0,.014,s*(d/2-.15),w-.6,.02,.3,KB);bx(s*(w/2-.31),.015,0,.03,.02,d-.6,J);bx(0,.015,s*(d/2-.31),w-.64,.02,.03,J)}
+  for(let k=0;k<Math.max(2,Math.round(w*d/260));k++){const x=(hsh(k+a.i,3)-.5)*(w-4),z=(hsh(k+a.i,7)-.5)*(d-4),gx=-w/2+(Math.floor((x+w/2)/tx)+.5)*tx,gz=-d/2+(Math.floor((z+d/2)/tz)+.5)*tz;
+    if(k%2){bx(gx,.016,gz,.7,.02,.5,[.13,.14,.15]);for(let q=-2;q<=2;q++)bx(gx+q*.13,.018,gz,.05,.02,.4,[.03,.03,.04])}else{f(gx,.016,gz).cyl(.38,.38,.02,10,[.2,.21,.22]);f(gx,.02,gz).cyl(.3,.3,.02,10,[.15,.16,.17]);bx(gx,.024,gz,.42,.02,.05,[.09,.09,.1])}}
+  g.T=null};
+// a built wall across a corner between a plaza and the building behind (local +z faces the plaza)
+IW_ART.draw.cwnook=X=>{const{a,g,f,S0,v,GL}=X,bx=K(X),w=a.w,h=a.h,MT=S0.metal,DK=S0.dark,ACC=S0.acc,lit=IW_ART.lit(S0),wall=v(mixC(S0.wall,S0.trim,.3),.04),L=S0.lightC||[1,.92,.76],k=S0.key;
+  bx(0,h/2,-.1,w,h,.36,wall);bx(0,.3,.1,w,.6,.1,scaleC(S0.trim,.8));bx(0,h-.14,.1,w,.28,.1,S0.trim);for(let x=-w/2+1.5;x<w/2-.6;x+=1.5)bx(x,h/2,.085,.04,h-.9,.02,scaleC(wall,.8));for(let y=2.9;y<h-.6;y+=2.3)bx(0,y,.085,w,.04,.02,scaleC(wall,.8));
+  const dx=Math.min(w/2-1,Math.max(-w/2+1,-w*.16));
+  if(w>2.2){f(dx,1.13,.1).cbox(1.16,2.26,.12,MT,0,.03);f(dx,1.08,.15).cbox(.94,2.06,.05,scaleC(S0.trim,.62),0,.01);bx(dx,1.5,.18,.5,.3,.02,[.1,.14,.18],.15);bx(dx+.33,1.05,.185,.05,.18,.03,DK);bx(dx,2.4,.14,.96,.09,.05,lit,.9);bx(dx,.05,.36,1.4,.1,.5,DK);bx(dx+.76,1.4,.12,.12,.2,.03,[.35,1,.6],.9);
+    bx(dx,2.95,.2,1.5,.07,.4,k==='varkesh'?DK:scaleC(ACC,.85),k==='halcyon'?.15:0);GL(dx,2.2,1.2,L,.5,5)}
+  // pipes with brackets, a vent box, a meter cupboard, a sign plate, a wall lamp
+  if(w>3.4){const px=w/2-.5;for(const q of[0,.22]){f(px-q,h/2,.2).cyl(.06,.06,h-.5,6,q?[.6,.32,.22]:v(MT));for(let y=1;y<h-.4;y+=1.7)bx(px-q,y,.14,.16,.05,.14,DK)}
+    f(px-1.1,2.7,.24).cbox(.7,.6,.3,v(MT),0,.04);for(let j=0;j<4;j++)bx(px-1.1,2.52+j*.12,.4,.56,.05,.02,DK);f(px-1.15,1.05,.19).cbox(.6,.9,.2,scaleC(MT,.8),0,.03);bx(px-1.15,1.3,.3,.3,.12,.02,[.9,.7,.1],.2)}
+  if(w>4.2&&h>3.6){const x=dx+1.7;bx(x,3.5,.14,1.5,.42,.05,DK);bx(x,3.5,.17,1.36,.3,.02,scaleC(ACC,.9),.5);bx(x-1.0,3.2,.22,.1,.1,.3,DK);bx(x-1.0,3.12,.34,.2,.06,.2,L,1)}
+  if(S0.plants&&w>3){f(-w/2+.75,.3,.42).cbox(1,.6,.44,scaleC(S0.trim,.9),0,.04);for(let j=0;j<3;j++)f(-w/2+.45+j*.3,.74+.06*(j%2),.42).sphere(.2,5,4,[.16,.42+.06*j,.2])}else if(w>3){f(-w/2+.7,.4,.42).cbox(.8,.8,.42,v([.42,.33,.2],.1),0,.04)}
+  g.T=null};
+IW_SOL.cwnook=[1,.28];
+// a column's dressing: a scuffed collar, a light band, two way signs high up
+IW_ART.draw.cwpost=X=>{const{a,g,f,S0,GL}=X,bx=K(X),r=a.r,h=a.h,n=S0.arches||S0.curves?12:4,L=S0.lightC||[1,.92,.76],DK=S0.dark;
+  f(0,.95,0).cyl(r+.05,r+.05,.7,n,mixC(S0.metal,DK,.45));f(0,1.33,0).cyl(r+.065,r+.065,.06,n,S0.acc,.25);f(0,.58,0).cyl(r+.065,r+.065,.06,n,DK);
+  if(h>3.4){const yb=h-1.25;f(0,yb,0).cyl(r+.04,r+.04,.12,n,L,1);f(0,yb+.11,0).cyl(r+.08,r+.06,.1,n,DK);f(0,yb-.11,0).cyl(r+.06,r+.08,.1,n,DK);GL(0,yb-.4,0,L,.45,5.5);
+    const y=Math.min(yb-.5,2.95);for(let j=0;j<4;j++){const an=j*Math.PI/2+(a.i%2)*.4,q=qAxis(0,1,0,an,q0()),c=Math.cos(an),sn=Math.sin(an),R=r+.4,yy=y-(j%2)*.3;f(R*c,yy,-R*sn,q).box(.72,.2,.05,DK);f(R*c,yy+.05,-R*sn,q).box(.6,.04,.06,j%2?S0.acc:L,.8);f(R*c,yy-.04,-R*sn,q).box(.4,.03,.06,[.85,.86,.84],.3)}}
+  g.T=null};
+// a building front's street furniture, in the strip between the wall and the paving (never on the walked floor)
+IW_ART.draw.cwfront=X=>{const{a,g,f,S0,v,GL}=X,bx=K(X),w=a.w,z0=a.d/2,gp=a.gap,MT=S0.metal,DK=S0.dark,ACC=S0.acc,lit=IW_ART.lit(S0),L=S0.lightC||[1,.92,.76],k=S0.key,S=a.S,kerb=mixC(S0.floor,[.62,.62,.6],.55),pr=Math.min(.42,gp+.02);
+  const at=u=>S[Math.max(0,Math.min(S.length-1,Math.round((u+w/2-.5)/.5)))]||0;
+  // the kerb strip along every stretch that meets a floor
+  {let s=null;for(let i=0;i<=S.length;i++){const on=i<S.length&&S[i];if(on){if(s===null)s=i}else if(s!==null){const u0=-w/2+.5+s*.5-.25,u1=-w/2+.5+(i-1)*.5+.25;bx((u0+u1)/2,.07,z0+gp/2,u1-u0,.14,gp+.04,kerb);bx((u0+u1)/2,.145,z0+gp-.03,u1-u0,.012,.05,scaleC(kerb,.7));s=null}}}
+  const shopU=a.shop?w*.3:0;let n=0;
+  for(let u=-w/2+2.2;u<w/2-1.6;u+=4.6,n++){if(at(u)<2||at(u-1)<1||at(u+1)<1)continue;const kind=(n+a.i)%5,inShop=Math.abs(u)<shopU-.8;
+    if(inShop){// the shop band: mullions, and now and then a shop door with a lit bar and a hanging sign under the canopy
+      for(const q of[-1.5,0,1.5])bx(u+q,1.5,z0+.07,.07,2.4,.05,MT);bx(u,.34,z0+.07,4.4,.08,.05,MT);
+      if(n%2){f(u,1.1,z0+.09).cbox(1.1,2.2,.08,scaleC(MT,.9),0,.02);bx(u,1.2,z0+.14,.84,1.7,.02,[.25,.38,.48],.3);bx(u+.3,1.1,z0+.16,.04,.3,.03,L,.4);bx(u,2.32,z0+.13,.9,.1,.04,lit,.9)}
+      else{bx(u,.62,z0+.1,1.6,.5,.12,scaleC(S0.trim,.8));for(const q of[-.5,0,.5])bx(u+q,1+.12*Math.abs(q),z0+.1,.26,.3,.1,v([.6,.5,.34],.2))}
+      bx(u+1.9,2.72,z0+.36,.05,.3,.05,DK);bx(u+1.9,2.42,z0+.36,.6,.36,.05,DK);bx(u+1.9,2.42,z0+.36,.48,.2,.06,n%2?ACC:L,.7);continue}
+    if(kind===0||kind===3){// a service door: frame, leaf, lit bar, keypad, a step, a small canopy
+      f(u,1.13,z0+.05).cbox(1.16,2.26,.12,MT,0,.03);f(u,1.08,z0+.1).cbox(.94,2.06,.05,scaleC(S0.trim,.62),0,.01);bx(u,1.55,z0+.13,.46,.28,.02,[.1,.14,.18],.15);bx(u+.33,1.05,z0+.135,.05,.18,.03,DK);bx(u,2.4,z0+.09,.96,.09,.05,lit,.9);bx(u,.17,z0+pr/2,1.3,.06,pr,DK);bx(u+.76,1.4,z0+.07,.12,.2,.03,[.35,1,.6],.9);
+      bx(u,2.85,z0+pr/2,1.5,.07,pr,k==='varkesh'?DK:scaleC(ACC,.85));GL(u,2.2,z0+1.1,L,.4,4.5)}
+    else if(kind===1){// a shuttered window with a sill and, for those who keep plants, a box of them; elsewhere a grille
+      f(u,1.75,z0+.04).cbox(1.7,1.3,.1,MT,0,.03);bx(u,1.75,z0+.09,1.5,1.1,.02,[.2,.3,.4],.3);for(let j=0;j<4;j++)bx(u,1.36+j*.26,z0+.11,1.5,.05,.03,scaleC(MT,.8));bx(u,1.06,z0+.1,1.8,.07,.2,S0.trim);
+      if(S0.plants){bx(u,.98,z0+.16,1.4,.2,.2,scaleC(S0.trim,.8));for(let j=0;j<4;j++)f(u-.5+j*.33,1.14,z0+.16).sphere(.14,5,4,[.16,.4+.06*(j%2),.2])}else for(const q of[-.5,0,.5])bx(u+q,1.75,z0+.12,.04,1.1,.03,DK);
+      if(k==='halcyon'||k==='freeport'){bx(u,2.56,z0+pr/2,1.9,.05,pr,scaleC(ACC,.85));bx(u,2.5,z0+pr,1.9,.14,.03,scaleC(ACC,.7))}}
+    else if(kind===2){// service gear: two risers with brackets, a vent box, a meter cupboard with a hazard tag, a bin
+      for(const q of[0,.22]){f(u+.9-q,2.6,z0+.1).cyl(.06,.06,5,6,q?[.6,.32,.22]:v(MT));for(let y=.8;y<5;y+=1.6)bx(u+.9-q,y,z0+.05,.16,.05,.1,DK)}
+      f(u-.3,2.75,z0+.14).cbox(.7,.6,.28,v(MT),0,.04);for(let j=0;j<4;j++)bx(u-.3,2.57+j*.12,z0+.29,.56,.05,.02,DK);f(u-.4,1.1,z0+.1).cbox(.6,.9,.2,scaleC(MT,.8),0,.03);bx(u-.4,1.36,z0+.21,.3,.12,.02,[.9,.7,.1],.2);
+      if(gp>.3){f(u-1.3,.64,z0+gp/2+.02).cyl(Math.min(.2,gp/2-.03),Math.min(.18,gp/2-.04),1,8,v([.26,.33,.31],.08));f(u-1.3,1.16,z0+gp/2+.02).cyl(Math.min(.22,gp/2-.02),Math.min(.22,gp/2-.02),.05,8,DK)}}
+    else{// a wall lamp over a sign plate, a cable run
+      bx(u,2.9,z0+.15,.1,.1,.3,DK);bx(u,2.82,z0+.3,.26,.06,.2,L,1);GL(u,2.3,z0+1,L,.45,5);bx(u,1.9,z0+.04,1.2,.5,.04,DK);bx(u,1.9,z0+.065,1.06,.36,.02,scaleC(ACC,.85),.4);bx(u,1.9,z0+.08,.8,.05,.02,[.95,.95,.9],.6);bx(u-1.2,3.3,z0+.03,2.6,.04,.04,[.06,.06,.07])}}
+  g.T=null}}
+
 // ============================================================ on-foot gear: vendors you walk to (6 Dec 2026)
 // The user (economy exception, CLAUDE.md): "Vendors stock it from nothing and you pay for it. We may tie it into the economy later."
 // On-foot gear only. You pay cash; every credit goes to the vendor's owner (the station's or the colony's power, the Unbound, or
