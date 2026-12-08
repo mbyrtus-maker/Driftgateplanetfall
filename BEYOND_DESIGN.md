@@ -5988,6 +5988,18 @@ nothing): schemes are the one thing an AI leader can't see.
 - **Fence:** buys stolen designs and blueprints; courier runs to move them.
 - **Scrapper:** salvage of battle wrecks, for parts.
 - **Squeaky clean:** no hidden work; turns in pilots it catches.
+- **Pattern Hunter** (the user, 8 Dec 2026): hunts the builders' relic blueprints (`16zzzzze_ruins.js`: a blueprint builds a
+  Pattern copy of a relic; the Vault's builds the real relic).
+  - Its broker posts salvage jobs to ruins, ancient wrecks and Vaults for their blueprints, and **buys blueprints from pilots well
+    above any other buyer**.
+  - Every blueprint it gets goes into a **pattern vault** in its home station's lab. Its works build Pattern copies from it (from
+    real components, like any part; the blueprint itself is information, no material), sold as its own premium line. With a Vault
+    blueprint it builds the real relic.
+  - **Heist it:** the pattern vault is a heist target at its home station (a hack a tier above a treasury vault). A pilot who cracks
+    it takes one blueprint, **the original**: the maker's Pattern line stops, and the pilot keeps it to build Patterns at their
+    own Station, or sells it to another Pattern Hunter or a fence. Heat with that maker, as with stolen blueprints.
+  - Its schemes are the sites it is hunting, so a stolen copy is a set of leads to where relic blueprints still lie.
+  - It competes with a Collector leader for the same finds.
 
 **Secret traits: the Dread Pirate**
 - **Jailbreaker:** jailbreaks for captured Unbound crews.
