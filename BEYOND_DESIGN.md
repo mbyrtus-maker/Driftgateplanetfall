@@ -6006,9 +6006,18 @@ nothing): schemes are the one thing an AI leader can't see.
 - **Fence:** buys any loot, no questions.
 - **Kingmaker:** pays for sabotage against whichever power is winning.
 
+**The Freeport Compact orders no hidden jobs** (the user, 8 Dec 2026: "They are tied into the black market in wheeling and dealing
+those jobs though."). It has no secret trait and is never the client. Its freeports are where the trade happens: the black-market
+dealers in the freeports deal in the other bosses' hidden work.
+- They sell **leads to hidden jobs** (a boss's broker, where to find them and what they're offering), so a pilot can reach jobs
+  from bosses they have no contact with.
+- They **buy and sell stolen goods of the trade:** copies of schemes, stolen designs and relic blueprints, at a markup.
+- The Compact takes **a cut of every hidden job paid out inside a freeport** (a fee from the client's payment to the Compact's
+  treasury through `transfer()`, so the ledger stays exact).
+- It stays neutral: a pilot caught on a hidden job is never turned in by the Compact, and its freeports are never a job's target.
+
 **Learning a secret:** the pattern of a broker's jobs hints at it; rumours carry it (sometimes wrong, by the source's reliability);
 a broker at the top tier of trust tells it; a schemes heist shows it outright. A known secret is worth money: sold to a rival, it costs
 the exposed boss standing with the power it schemed against.
 
-**Still to do before building:** the storyline objective (The Silent Gates) for brokers and schemes; how the Compact's hidden work is
-ordered (it has no single leader today); every number.
+**Still to do before building:** the storyline objective (The Silent Gates) for brokers and schemes; every number.
