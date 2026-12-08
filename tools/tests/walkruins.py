@@ -130,7 +130,7 @@ async def main():
       const I=(S.ind.list||[]).find(I=>I.id===M.rivInd),h0=I?Object.assign({},I.hold):null;const s=H.st.find(x=>x.retreat);H.x=s.x;H.z=s.z;lrUseS(s);return JSON.stringify({cut,carry,LR:!!LR,ind:!!I,hold:I?I.hold:null,riv:Object.keys(S.wkRiv||{}).length,drops:Object.keys(S.wkDrops||{}).length})})()"""))
     chk('a rival cuts through a locked door in his way; one still standing when you leave gets away with his take (his captain\'s hold), or it stays in the site',r.get('cut') and not r.get('LR') and r.get('riv')==0 and r.get('drops')==0 and (not r.get('ind') or all((r['hold'] or {}).get(k,0)>=n for k,n in r['carry'].items())),r)
     led=await ev(LED);chk('ledger exact after the rivals',led=='exact',led)
-    r=json.loads(await ev("""(()=>{const P=S.player,st=id=>{const q=ACTS.flatMap(a=>a.steps).find(s=>s[0]===id);return q?stStepVal(P,q).ok:'missing'};return JSON.stringify({ii_chart:st('ii_chart'),ii_walk:st('ii_walk'),iii_board:st('iii_board')})})()"""))
+    r=json.loads(await ev("""(()=>{const P=S.player;if(typeof bmLearn==='function')bmLearn(P,'st:mw','test');const st=id=>{const q=ACTS.flatMap(a=>a.steps).find(s=>s[0]===id);return q?stStepVal(P,q).ok:'missing'};return JSON.stringify({ii_chart:st('ii_chart'),ii_walk:st('ii_walk'),iii_board:st('iii_board')})})()"""))
     chk('the storyline: a dealer\'s chart and a ruin walked (Act II), a wreck boarded (Act III) count',r['ii_chart'] is True and r['ii_walk'] is True and r['iii_board'] is True,r)
     chk('no page errors',not errs,errs[:5])
     await b.close()

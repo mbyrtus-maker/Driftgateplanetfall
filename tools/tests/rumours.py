@@ -18,6 +18,8 @@ GOST="(()=>{if(LR)lrLeave(true);const P=S.player;if(P.docked)undock();exitSector
 async def stage2(pg,ev,chk,shot):
   # ---- Stage 2: assignments, face to face
   await ev(GOST%('"mw"','"mw"'));await pg.wait_for_timeout(1200)
+  # the courier giver: the freeports' contact keeps his home here (the galaxy seed may put it elsewhere; a test needs one at mw)
+  await ev("(()=>{const c=wkContacts().find(c=>c.pat==='neutral'),L=Object.values(S.stations).filter(R=>R&&R.owner===c.pat&&R.hull>0&&R.kind!=='hive').map(R=>R.sid).sort(),i=L.indexOf('mw');if(i>=0&&wkContactHome(c)!=='mw')c.seed=c.seed-(c.seed%L.length)+i;return wkContactHome(c)})()")
   await ev("(()=>{if($('dock').hidden)openDock('home');dockClick('depotwalk','');return 1})()");await pg.wait_for_timeout(2000)
   r=json.loads(await ev("""(()=>{const H=LR,P=S.player,pl=vdPlace(H),G=wkGiversAt(pl,P);return JSON.stringify({G:G.map(g=>[g.id,g.kind,g.payer]),st:G.map(g=>!!H.st.find(s=>s.wkGiver===g.id)),ppl:G.map(g=>H.Pl.npc.some(n=>n.giver===g.id)),reach:(()=>{const q=iwReach(H);return(q.cut||q.unreached||[]).length})()})})()"""))
   chk('the freeport\'s givers stand in its rooms, each a person you can walk up to (makers\' fixers; a stranger who is a real independent pilot in the system, if one is here)',len(r['G'])>=1 and all(r['st']) and all(r['ppl']) and r['reach']==0 and any(g[1]=='fixer' for g in r['G']),r)
@@ -39,7 +41,7 @@ async def stage2(pg,ev,chk,shot):
     chk('the receiver waits in the far station; handing the packet over in person pays the agreed sum from the giver\'s own purse; the receiver leaves',r.get('who') and r.get('state')=='paid' and r.get('paid')==r.get('pay') and r.get('from')==r.get('pay') and r.get('gone'),r)
     led=await ev(LED);chk('ledger exact after a courier assignment',led=='exact',led)
   # time running out: a second courier left too long fails
-  r=json.loads(await ev("""(()=>{const P=S.player,a={id:S.nextId++,key:'x|courier|0|9',gid:'ct:neutral',gname:'Test',gkind:'contact',payer:'neutral',kind:'courier',tgt:{st:'cw',who:'Nobody'},sid:'cw',pay:300,at:'here',atK:'st:mw',atSid:'mw',T:S.T,until:S.T+5,state:'open'};P.asg.push(a);S.T+=10;wkAsgTick();return JSON.stringify({state:a.state,why:a.why})})()"""))
+  r=json.loads(await ev("""(()=>{const P=S.player,a={id:S.nextId++,key:'x|courier|0|9',gid:'ct:neutral',gname:'Test',gkind:'contact',payer:'neutral',kind:'courier',tgt:{st:'cw',who:'Nobody'},sid:'cw',pay:300,at:'here',atK:'st:mw',atSid:'mw',T:S.T,until:S.T+5,state:'open'};(P.asg=P.asg||[]).push(a);S.T+=10;wkAsgTick();return JSON.stringify({state:a.state,why:a.why})})()"""))
   chk('a courier past its time fails ("Too late")',r['state']=='failed' and 'late' in r['why'],r)
   # ---- a power's officials: the duty officer, and the liaison for its sworn pilots; at war, a capture
   await ev(GOST%('"hp"','"hp"'));await pg.wait_for_timeout(1200)
@@ -106,7 +108,7 @@ async def main():
     ev=lambda c:pg.evaluate('c=>__dg.ev(c)',c)
     async def shot(n,w=900):
       if OUT:await pg.wait_for_timeout(w);await pg.screenshot(path=os.path.join(OUT,n))
-    await ev("(()=>{htLock=function(){};S.player.credits=Math.max(S.player.credits,20000);S.ledger0=ledger();dockTab='home';if($('dock').hidden)openDock('home');renderDock();return 1})()")
+    await ev("(()=>{htLock=function(){};window.__bml=Object.assign({},BMW.learn);for(const k in BMW.learn)BMW.learn[k]=0;S.player.credits=Math.max(S.player.credits,20000);S.ledger0=ledger();dockTab='home';if($('dock').hidden)openDock('home');renderDock();return 1})()")
     # ---- the galaxy seed
     r=json.loads(await ev("""(()=>{const g=S.gseed,ser=serialize();const fates=ruL().map(s=>wkFate(s)),tr=fates.filter(f=>f==='trap').length;
       const d0=wkDealers().map(d=>d.name+':'+d.route.join(',')).join('|');const keep=S.gseed;S.gseed=keep+7;wkDealers.g=null;const d1=wkDealers().map(d=>d.name+':'+d.route.join(',')).join('|');const f1=ruL().map(s=>wkFate(s));S.gseed=keep;wkDealers.g=null;
@@ -151,6 +153,10 @@ async def main():
     await pg.keyboard.press('KeyJ');await pg.wait_for_timeout(200)
     r=await ev("(()=>{const H=LR;const p=H.panel;lrMenu();dockTab='home';renderDock();const t=document.getElementById('dBody').innerHTML;return JSON.stringify({p,dock:t.includes('Journal · leads'),btn:!!document.querySelector('#dBody [data-act=wklead]')})})()")
     r=json.loads(r);chk('J closes it; the dock\'s Overview shows the same journal with its buttons',r['p'] in (None,'') and r['dock'] and r['btn'],r)
+    # (the user, 7 Dec 2026) the black market's hidden way in: learned from the barkeep's paid rumour ("the back way in at X")
+    r=json.loads(await ev("""(()=>{const P=S.player,pl=vdPlaceK('st:'+P.sector);if(P.bmKnown)delete P.bmKnown[pl.k];BMW.learn.bar=1;P.wkHeard={};const c0=P.credits;dockClick('wkrum',pl.k+'|bar');BMW.learn.bar=0;const L=(P.leads||[])[0];
+      return JSON.stringify({msg:dockErr,k:L&&L.k,known:bmKnown(P,pl.k),paid:c0-P.credits,txt:L&&L.txt})})()"""))
+    chk('the barkeep\'s paid rumour can be the black market\'s back way in ("the back way in at X"): a lead in the journal, and from then on you know it',r['k']=='bmway' and r['known'] and r['paid']>0 and 'back way' in (r['txt'] or ''),r)
     led=await ev(LED);chk('ledger exact at the end of stage 1',led=='exact',led)
     if '--stage1' not in sys.argv:await stage2(pg,ev,chk,shot)
     chk('no page errors',not errs,errs[:5])

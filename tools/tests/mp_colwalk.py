@@ -35,7 +35,7 @@ async def body(K):
   r=json.loads(await G("(()=>{dockTab='home';renderDock();return JSON.stringify({walk:$('dock').innerHTML.includes('data-act=\"colwalk\"'),hotel:$('dock').innerHTML.includes('data-act=\"hotel\"')})})()"))
   chk('the guest\'s colony dock offers the walk beside the hotel',r['walk'] and r['hotel'],r)
   m=await G("(()=>{try{dockClick('colwalk','');return LR?'in':dockErr}catch(e){return 'err '+e.stack}})()");await K.wait(3000)
-  r=json.loads(await G("(()=>{const H=LR;if(!H)return '{}';const rc=iwReach(H);return JSON.stringify({role:H.role,dist:H.dist,rooms:rc.rooms,miss:rc.miss,shut:H.st.filter(s=>s.shut).map(s=>s.id).sort(),fast:lrFastList(H).map(s=>s.id)})})()"))
+  r=json.loads(await G("(()=>{const H=LR;if(!H)return '{}';const rc=iwReach(H);return JSON.stringify({role:H.role,dist:H.dist,rooms:rc.rooms,miss:rc.miss.filter(id=>{const s=H.st.find(s=>s.id===id);return!(s&&/^backroom/.test(s.room||''))}),shut:H.st.filter(s=>s.shut).map(s=>s.id).sort(),fast:lrFastList(H).map(s=>s.id)})})()"))
   ADM=sorted(['admin','acrew','ajobs','aup','astore'])
   chk('the guest walks the colony\'s streets; the colony hall is shut to it and off its quick menu',m=='in' and r.get('role')=='guest' and 'cantina' in r['rooms'] and 'admin' not in r['rooms'] and sorted(r['miss'])==ADM and r['shut']==ADM and not any(a in r['fast'] for a in ADM) and 'ship' in r['fast'],r)
   await G("(()=>{const H=LR,R=H.Pl.rooms.street||H.Pl.rooms.yard;H.x=0;H.z=R.z0+3;H.y=0;H.yaw=0;H.pitch=.1;H.room=R.id;return 1})()");await shot(K.C,'s4_guest_on_a_colony_street.png',2500)
@@ -45,6 +45,12 @@ async def body(K):
   chk('the guest finds the host in the cantina',r==['Hosty'],r)
   m=await Hh("(()=>{try{dockClick('colwalk','');return LR?'in':dockErr}catch(e){return 'err '+e.stack}})()");await K.wait(3000)
   r=json.loads(await Hh("JSON.stringify({in:!!LR,g:LR?(LR.guests||[]).map(g=>g.name):null})"));chk('the host, on foot, finds the guest in the cantina',r['in'] and r['g']==['Clie'],r)
+  # (the user, 7 Dec 2026) the black market's hidden way in: a power's colony has a back room; the guest learns the way in for
+  # itself, or the host shows it: a host who knows it, walking the same place, shows the guest (done on the host, in its name)
+  r=json.loads(await Hh("(()=>{const H=LR,q=H.Pl.bmHid,pl=vdPlace(H);if(!q)return JSON.stringify({none:1,pl});const g=S.pilots.clipid1;if(g.bmKnown)delete g.bmKnown[pl.k];if(S.player.bmKnown)delete S.player.bmKnown[pl.k];H.bmShT=-9;bmShowTick(H);const before=bmKnown(g,pl.k);bmLearn(S.player,pl.k,'test');H.bmShT=-9;bmShowTick(H);return JSON.stringify({pk:pl.k,before,after:bmKnown(g,pl.k)})})()"))
+  await K.wait(2500)
+  r2=json.loads(await G("(()=>{const H=LR;H.site.refresh(H);const q=H.Pl.bmHid;return JSON.stringify({known:bmKnown(S.player,%s),hid:!!q,open:!!(q&&q.known),door:H.Pl.doors.some(d=>d.B&&/^backroom/.test(d.B.id)&&d.A.id!=='backroom_c')})})()"%J(r.get('pk'))))
+  chk('a power\'s colony has a hidden back room; a host who knows the way in shows it to a guest walking the same place (the guest\'s record, its walk opens the way)',not r.get('none') and not r['before'] and r['after'] and r2['known'] and r2['hid'] and r2['open'] and r2['door'],{'host':r,'guest':r2})
   await Hh("(()=>{const H=LR,R=H.Pl.rooms.cantina;H.x=R.x0+2;H.z=(R.z0+R.z1)/2-3;H.y=0;H.yaw=1.3;H.pitch=-.05;H.room='cantina';return 1})()");await shot(K.H,'s4_colony_cantina_with_a_guest.png',2000)
   # the hotel from the street
   cr0=await Hh("%s.credits"%HP)

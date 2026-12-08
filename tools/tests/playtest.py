@@ -30,6 +30,7 @@ CHECKS=[
  ('armoury',"!!(LR&&lrNear()&&lrNear().dkArms==='arms')"),
  ('strongroom',"!!(LR&&lrNear()&&lrNear().dkSafe==='strong')"),
  ('plan',"!!(LR&&LR.panel==='bdplan'&&document.getElementById('bdPlanCv'))"),
+ ('bmway',"!!(LR&&LR.Pl.bmHid&&LR.Pl.bmHid.known&&LR.Pl.doors.some(d=>d.B&&(d.B.id==='backroom'||d.B.id==='backroom_c')))"),
  ('lockdown',"!!(LR&&LR.bd&&LR.bd.alarm&&LR.ld&&LR.ld.on&&lrNear()&&lrNear().ld)"),
  ('st5',"!!(LR&&LR.mis&&LR.mis.kind==='station'&&LR.mis.lvl===5&&(LR.Pl.lay.craft||[]).length>0)"),
  ('dgun',"!!(LR&&LR.mis&&LR.mis.kind==='destroyer'&&LR.bd&&LR.bd.foes.some(f=>f.emp&&f.crew))"),

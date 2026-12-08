@@ -39,7 +39,8 @@ async def main():
       await pg.wait_for_timeout(1200);return json.loads(r)
     async def enter():
       m=await ev("(()=>{try{dockClick('colwalk','');return LR?'in':dockErr}catch(e){return 'err '+e.stack}})()");await pg.wait_for_timeout(2500);return m
-    reach="(()=>{const H=LR,rc=iwReach(H);if(!H.rm)H.rm=H.site.build(H);return JSON.stringify({doors:iwDoorBlock(H),dist:H.dist,role:H.role,rooms:rc.rooms,miss:rc.miss,shut:H.st.filter(s=>s.shut).map(s=>s.id),npc:H.Pl.npc.length,deck:H.O.y-PF.Y})})()"
+    # (7 Dec 2026) a back room behind a hidden way in not yet learned is out of reach by design: its stations are left out here
+    reach="(()=>{const H=LR,rc=iwReach(H);if(!H.rm)H.rm=H.site.build(H);return JSON.stringify({doors:iwDoorBlock(H),dist:H.dist,role:H.role,rooms:rc.rooms,miss:rc.miss.filter((id=>{const s=H.st.find(s=>s.id===id);return!(s&&/^backroom/.test(s.room||''))})),shut:H.st.filter(s=>s.shut).map(s=>s.id),npc:H.Pl.npc.length,deck:H.O.y-PF.Y})})()"
     ADM=['admin','acrew','ajobs','aup','astore']
     # ---- an Outpost (Halcyon's)
     r=await land(0,'halcyon');chk('the Overview at a colony offers the walk',r['d']=='col' and r['walk'],r)
@@ -97,7 +98,7 @@ async def main():
     for o in('halcyon','varkesh','ostrova','neutral','pirate','player'):
       for stg in(0,1,2,3):
         await land(stg,o,2);await enter()
-        r=json.loads(await ev("(()=>{const H=LR,c=H.c,out={};for(const d of cwDists(c)){H.dist=d;H.x=2e9;H.site.refresh(H);if(H.rm)lrFreeMeshes(H);H.rm=H.site.build(H);const rc=iwReach(H),own=cwRole(c,S.player)!=='guest';out[d]={doors:iwDoorBlock(H),miss:rc.miss.filter(m=>own||!/^a(dmin|crew|jobs|up|store)$/.test(m)),n:H.Pl.doors.length};lrFreeMeshes(H)}return JSON.stringify(out)})()"))
+        r=json.loads(await ev("(()=>{const H=LR,c=H.c,out={};for(const d of cwDists(c)){H.dist=d;H.x=2e9;H.site.refresh(H);if(H.rm)lrFreeMeshes(H);H.rm=H.site.build(H);const rc=iwReach(H),own=cwRole(c,S.player)!=='guest';out[d]={doors:iwDoorBlock(H),miss:rc.miss.filter((id=>{const s=H.st.find(s=>s.id===id);return!(s&&/^backroom/.test(s.room||''))})).filter(m=>own||!/^a(dmin|crew|jobs|up|store)$/.test(m)),n:H.Pl.doors.length};lrFreeMeshes(H)}return JSON.stringify(out)})()"))
         for d,v in r.items():
           if v['doors'] or v['miss'] or not v['n']:bad.append((o,stg,d,v))
     chk('every doorway and tram stop of every district, stage and style is open and can be walked through',not bad,bad[:4])

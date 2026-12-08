@@ -5758,3 +5758,29 @@ game runs every guard, camera and door; each guest walks their own body in a cop
 - **Out:** a guest who leaves by the way in, or is inside when the run ends, settles their own armour, supplies, goods (to their
   stash), heat, standing and known face. Down inside when it ends, or the host caught: that guest is caught too (their own cell).
 - A guest held in a cell can now be broken out by the host's jailbreak run, with other guests following.
+### Black markets in the powers' colonies, behind a hidden way in (the user, 7 Dec 2026)
+(user: "Powers colonies should absolutely have black markets." and "The black market should have a secret entrance you have to
+learn about.") File `src/js/16…z_bmway.js`; checked in `vendors.py`, `rumours.py`; playtest jump "bmway". *Superseded: the note
+under "Charts from the black-market dealer" that a power's colony has no back room.*
+- Every colony now has a back room and its dealer (wares, rumours, stolen blueprints, charts, codes and routes, seeded per galaxy);
+  roaming dealers visit the powers' colonies too (60% of them add one power colony's system to their round; at a colony in a
+  system with no station the dealer is still there). A power's stations keep the house rule (no black market there).
+- No standing cost for dealing on a power colony's black market (the user, 7 Dec 2026: no).
+- Every back room is behind a hidden way in: a maintenance panel, a false wall, the stockroom door behind the bar or a service
+  hatch (seeded per galaxy and place). Until you have learned it there is no door at all: no prompt, no label, a whole wall.
+- Learning it: a rumour (the barkeep's paid one, 45%; the talkers you overhear, 20%; a dealer's, 15%; a contact's, 40%, where it
+  comes through the rumour system) about this place or another in reach ("The back way into the black market at X: ..."), a lead
+  in the journal; or, occasionally, a drone scan: walking within 6 m of it with an on-foot drone in your kit (the drone you would
+  take aboard), the drone's sweep finds the hollow, at the places the galaxy seed allows (25% of places; 60% with a scout drone;
+  UNTUNED `BMW.drone`). There is no drone flying on the walk-arounds: the scan is the kit's, not a drone you see. Known for that
+  place in this galaxy (`P.bmKnown`, saved with the pilot).
+- Co-op: each pilot learns it for themselves (their own pilot record: a guest's rumour or drone find is done by the host in its
+  name, act `bmway`); or the host shows it: a host who knows the way in, walking the same place as a guest who does not, shows
+  the guest (checked once a second on the host; both are told). A guest does not show the host (not asked for).
+- Storyline: Act II's chart step is now "Learn the hidden way into a black market, and buy a chart from a black-market dealer";
+  its playtest jump ("chart") and the "bmway" jump pre-learn the freeport's way in.
+- Hooks for Fable: the plan's `P.bmHid` `{x,z,y,ax,c,w,host,kind,known,pk}`; kinds 'panel', 'falsewall', 'stockroom', 'hatch'.
+  Before it is learned (`known` false) there is no door in the plan and the wall is whole: the art may show a seamless or
+  barely-there panel there. Learned, it is an unlabelled doorway: the art shows the panel, false wall, stockroom door or hatch
+  standing open. `IW_ART.bmFx(H,ev,q)`: 'learn' (learned while you are in the place: a reveal), 'open' (you come within 2.2 m of a
+  known way in: the open animation; once per approach).
