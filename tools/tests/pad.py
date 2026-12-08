@@ -39,7 +39,7 @@ async def main():
     async def axes(a):await pg.evaluate("a=>{__fp.axes=a}",a)
     # ---- no pad: nothing changes
     check('docked at start',await ev("!!S.player.docked"))
-    check('no pad: kb names keys',await ev("kb('fire')+'|'+kb('act')")=='Space|E')
+    check('no pad: kb names keys',await ev("kb('fire')+'|'+kb('act')")=='Space|F')
     check('no pad: not live',await ev("PAD.live===false&&padLead()===false"))
     await W(600)
     check('no pad: still not live',await ev("PAD.live===false"))
@@ -130,13 +130,13 @@ async def main():
     await pg.mouse.move(1120,420);await W(250)
     check('mouse moved: it steers again',await ev("steerInput().yaw")<-.1)
     await pg.keyboard.press('KeyZ');await W(100)
-    check('key pressed: prompts name keys',await ev("kb('fire')+'|'+kb('act')")=='Space|E')
+    check('key pressed: prompts name keys',await ev("kb('fire')+'|'+kb('act')")=='Space|F')
     await tap(2)
     check('pad pressed: prompts name pad again',await ev("kb('fire')")=='RT')
     await pg.mouse.move(700,430);await W(300)
     # ---- the mapping table: spy on the keys sent, the game does not see them
     exp=json.loads(await ev("JSON.stringify(PAD_MAP.map(r=>[r[0],r[1],r[2],r[3]]))"))
-    code=json.loads(await ev("JSON.stringify(Object.assign({},KEY_DEF,{boost:'ShiftLeft'}))"))
+    code=json.loads(await ev("JSON.stringify(Object.assign({},KEY_DEF,{act:keyPh('act'),mine:keyPh('mine')},{boost:'ShiftLeft'}))"))
     await ev("window.__spy=true");bi={'A':0,'B':1,'X':2,'Y':3,'LB':4,'RB':5,'LT':6,'RT':7,'BACK':8,'START':9,'L3':10,'R3':11,'UP':12,'DOWN':13,'LEFT':14,'RIGHT':15}
     spec={'cycleBack':'Tab+S','subCycle':'KeyT+S','ordNext':'KeyP+S'}
     bad=[]

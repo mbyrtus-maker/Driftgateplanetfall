@@ -243,8 +243,8 @@ let BAY_SH=0;
 function bayCapHas(F){return!!(F&&F.type==='ship'&&F.role==='frigate'&&bayDescs(F))}
 {const o=berthPose;berthPose=function(F,i,cls,out){let w=null;try{w=bayCapHas(F)?bayWorld(F,i,_byw):null}catch(e){w=null}if(!w)return o.apply(this,arguments);const sc=(CLASSES[cls]||CLASSES.interceptor).radius*1.25;bayIn(w,sc,out);
   out.nx=w.nx;out.ny=w.ny;out.nz=w.nz;qLook(w.nx,w.ny,w.nz,w.ux,w.uy,w.uz,out.q);out.qIn=qLook(-w.nx,-w.ny,-w.nz,w.ux,w.uy,w.uz,out.qIn||q0());out.bay=1;return out}}
-{const o=startDocking;startDocking=function(E,kind){const r=o.apply(this,arguments);try{if(r&&W.docking){const D=W.docking;if(kind==='frigate'&&bayCapHas(E)){D.bayIn=1;flash(`Cleared into ${E.tok.name}'s hangar bay: through the field in ${DOCK_T} s. E to abort.`)}
-    else if((kind==='station'||kind==='outpost')&&D.port!=null&&bayDescs(E)){D.bayIn=1;flash(`Cleared into the hangar bay: through the field in ${DOCK_T} s. E to abort.`)}}}catch(e){}return r}}
+{const o=startDocking;startDocking=function(E,kind){const r=o.apply(this,arguments);try{if(r&&W.docking){const D=W.docking;if(kind==='frigate'&&bayCapHas(E)){D.bayIn=1;flash(`Cleared into ${E.tok.name}'s hangar bay: through the field in ${DOCK_T} s. F to abort.`)}
+    else if((kind==='station'||kind==='outpost')&&D.port!=null&&bayDescs(E)){D.bayIn=1;flash(`Cleared into the hangar bay: through the field in ${DOCK_T} s. F to abort.`)}}}catch(e){}return r}}
 {const o=drawDocking;drawDocking=function(c){const D=W.docking;if(!D||!D.bayIn)return o.apply(this,arguments);const k=Math.min(1,D.t/DOCK_T),w=Math.min(320,VW*.6),x=VW/2-w/2,y=VH*.72;
   c.fillStyle='rgba(4,10,18,.65)';c.fillRect(x-10,y-26,w+20,46);c.fillStyle='rgba(111,183,255,.25)';c.fillRect(x,y,w,8);c.fillStyle='#6fb7ff';c.fillRect(x,y,w*k,8);
   c.font='700 13px "Big Shoulders Display",sans-serif';c.textAlign='center';c.fillStyle='#cfe6ff';c.fillText(`${D.t<2?'DOCKING · LINING UP ON THE BAY':'DOCKING · THROUGH THE FIELD'}  ${Math.max(0,DOCK_T-D.t).toFixed(1)} s  ·  E TO ABORT`,VW/2,y-9)}}

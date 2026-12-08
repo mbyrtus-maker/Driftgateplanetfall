@@ -117,7 +117,7 @@ function coFoundHere(viaF){const P=S.player,p=W&&W.player;if(p&&!NET.cl&&(P.carg
   if(coOf(sid)){if(!(P.cargo.rigkit>0)||!viaF){flash(`${PLANETS[sid].name} already has a colony (${coOf(sid).name}). One per planet.`,true);return true}return false}
   const why=coFoundWhy();if(why){flash('Found a colony: '+why+'.',true);return true}
   const site=coFoundSite(p);inv.take(P.cargo,'colkit',1);const c=coMake('player',sid,2,0,{},site.x,site.z);for(const k of['food','plate','med'])if((P.cargo[k]||0)>0)inv.add(c.store,k,inv.take(P.cargo,k,P.cargo[k]));
-  W.coGrace=W.t+CO_FD.grace;SFX.clunk&&SFX.clunk();flash(`${c.name} is founded ahead of you: an Outpost of 2,000 people. Keep it in Food and Alloy Plate; dock (E) at its pad to set a supply route.`);feed(`You founded ${c.name} on ${PLANETS[sid].name}.`,'good');save();return true}
+  W.coGrace=W.t+CO_FD.grace;SFX.clunk&&SFX.clunk();flash(`${c.name} is founded ahead of you: an Outpost of 2,000 people. Keep it in Food and Alloy Plate; dock (F) at its pad to set a supply route.`);feed(`You founded ${c.name} on ${PLANETS[sid].name}.`,'good');save();return true}
   return false}
 {const o=pfCrash;pfCrash=function(e,what){if(what==='a building'&&W&&W.coGrace>W.t)return false;return o.apply(this,arguments)}}
 {const o=prKey;prKey=function(){if(coFoundHere(true))return true;return o.apply(this,arguments)}}

@@ -5921,3 +5921,32 @@ earlier colony note's fine-and-walk-out and its "no assignment names a colony".
   colonies come up in proportion to how many there are. Done when that target at that colony is hit; off if the colony changes
   hands. The colony's service door marks the job's target.
 - Playtest jumps: cs_cell, cs_jail. Test: `tools/tests/colsab.py`.
+### Interact on F and mining on E, in flight too (the user, 8 Dec 2026)
+(user: "Nope, touch both. Switch them all to F." and, on the clash with mining: swap them.) The interact key is F everywhere: on
+foot (see above), on the corvette's deck and gunner seats, on a frigate's bridge, and in flight (dock, launch, land on a rock or a
+planet, lift off, board a ship, take a turret, hook a jammed ship). Mining moves to E: blast charges, scoop (right-click still
+scoops), limpets, the mining laser, the gate lock, ruin digs. Both stay rebindable in the key screen.
+- How: the game's logic still reads `act` as KeyE and `mine` as KeyF (`KEY_DEF`); the keys a pilot presses by default are
+  `KEY_PHYS` (act F, mine E), and `keyOf` maps a pressed key to its logic code, as it already did for a rebound key. `keyPh(id)` is
+  the key pressed for an action (rebound, else `KEY_PHYS`, else `KEY_DEF`); `kb(id)` names it; the gamepad uses it too.
+- Opus's judgement on the keys that used "the mining key" for something else: **F (interact)**: boarding a ship with your
+  companies (the assault boarding and a co-op guest joining it), walking into a wreck or a ruin on foot (in space and on a planet),
+  following the host into a wreck, and the planet war from space (a bombardment run, storming the gate with troops). **E
+  (mining / work on the ground)**: ruin digs, core samples and resource rigs, founding a colony, setting down the Hidden Market
+  Kit, and landing troops and supplies at a drop zone on the surface: on the ground F lifts you off, so these stay off it.
+- Every prompt, hint, flash, lesson and the manual now say F for interact (most through `kb('act')`), E for mining.
+
+### The playtest menu: reachable everywhere, and a loadout (the user, 8 Dec 2026)
+(user: "I need the F8 test menu restored, and I need to be able to choose a loadout for that test menu.") File
+`src/js/16…pb_ptlo.js`; checked in `playtest.py`. Not found: a cause that hid the menu in the code (the playtest test passed);
+the likely causes are F8 being a media key on many laptops and the address losing `?playtest=1`. So:
+- **Backslash (\\)** opens it too (the backquote was taken: it shows or hides the touch buttons). The PLAYTEST button is kept on
+  top of every overlay (a timer puts it back), shows "F8 or \\", and a click on it frees the mouse.
+- **The title screen** has a "Playtest" button beside Launch that reloads the page with `?playtest=1` (in the sandbox it says
+  the mode is on instead).
+- **The loadout:** the main weapon and its upgrade level (every upgrade of it), the armour and its condition, the two utility
+  slots, the grenade type and how many, the medkits, breaching charges and turrets carried, the drone and its upgrade level.
+  Presets: starter, everything maxed, stealth kit, breacher; "Jumps' own kit" turns it off. It goes on your on-foot kit before
+  every jump (the jump's own drone pick yields to it) and sets the counts at every boarding's start; "Apply now" runs the last
+  jump again. The menu shows the loadout in a line. Sandbox only. There are no upgrade levels for armour or utilities in the game
+  (armour has its condition; utilities have none).

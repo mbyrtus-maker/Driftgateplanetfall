@@ -114,7 +114,7 @@ function padRead(gp){
 function padKey(code,down,shift){PAD.synth=true;try{dispatchEvent(new KeyboardEvent(down?'keydown':'keyup',{code,key:code,shiftKey:!!shift,bubbles:true,cancelable:true}))}catch(e){}PAD.synth=false}
 function padTap(code,shift){padKey(code,true,shift);padKey(code,false,shift)}
 // the physical key code the pilot has bound to a key action (the game translates it back to the action)
-function padCode(id){return KEYB[id]||KEY_DEF[id]||''}
+function padCode(id){return keyPh(id)||''}
 function padResolve(id){
   switch(id){
     case'boost':return['ShiftLeft',false];

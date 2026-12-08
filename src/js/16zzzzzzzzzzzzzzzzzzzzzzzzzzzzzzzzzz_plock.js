@@ -31,3 +31,10 @@ addEventListener('mousedown',ev=>{try{const H=plkFoot();if(!H||plkOverlay(H)||pl
 // (the browser's jump on locking: lairroom.js and hotel.js drop the first movement after a lock if it is a jump, H.plkSkip)
 // the playtest menu closing (F8 or its own button): ask at once, inside the key or click that closed it
 if(typeof ptToggle==='function'){const o=ptToggle;ptToggle=function(){const r=o.apply(this,arguments);try{const H=plkFoot();if(H&&typeof PLT!=='undefined'&&!PLT.open&&!plkOverlay(H)&&!plkLocked())plkAsk()}catch(e){}return r}}
+// (8 Dec 2026, found tracing "All the ruins still have mouse look free") the flight loop frees a locked pointer every frame
+// (17_main: ejectReset when the look is locked outside a bridge or a gunner seat). The walk-arounds were spared only while docked,
+// so in a wreck, a ruin, a boarding from flight or on the corvette's deck the lock was taken and dropped the next frame. On foot
+// (or on the corvette's deck or in its seats) the pointer is the walk's: never freed by the flight loop.
+{const o=ejectReset;ejectReset=function(){try{if(LR||HT||(W&&(W.cvBr||W.cvSeat)))return}catch(e){}return o.apply(this,arguments)}}
+// the "click to look" line is itself a target: a click on it asks for the lock
+{const o=plkLine;plkLine=function(show){o.apply(this,arguments);try{const el=document.getElementById('plkLine');if(el&&!el.plk){el.plk=1;el.style.pointerEvents='auto';el.style.cursor='pointer';el.addEventListener('mousedown',ev=>{ev.preventDefault();ev.stopImmediatePropagation();plkAsk()},true)}}catch(e){}}}

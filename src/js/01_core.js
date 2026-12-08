@@ -398,7 +398,7 @@ function unbScan(dt){const P=unbP(),p=W.player,R=unbRT();if(!P.xpdr||!p||S.playe
 function jamToggle(){const p=W.player;if(!p)return;p.jamMode=!p.jamMode;SFX.jamMode(p.jamMode);if(NET.cl)netSend({t:'jam',on:p.jamMode?1:0});flash(p.jamMode?'Jam mode: guns fire jammers and missiles are shock harpoons. They never kill, and do nothing to a shielded ship.':'Jam mode off: guns and missiles kill again.')}
 function harpHit(m){let T=m.tgt&&m.tgt.type==='ship'&&m.tgt.alive&&m.tgt.role!=='frigate'&&d3(m.tgt,m)<m.tgt.st.radius+60?m.tgt:null;if(!T){let bd=90;for(const e of W.ents)if(e.type==='ship'&&e.alive&&e.role!=='frigate'&&e!==m.src&&hostE(m.side,e)){const d=d3(e,m)-e.st.radius;if(d<bd){bd=d;T=e}}}if(!T)return;fxSpark(m,'#b7c6ff',8);if(T.shield>T.st.sCap*.05){if(m.src===W.player)flash('Harpoon bounced off the shields. Strip them first.');return}T.shield=0;
   jamHit(T,{side:m.side,dmg:jamCap(T)*.35,x:m.x,y:m.y,z:m.z,src:null});T.teth={by:m.src,until:W.t+30};if(m.src===W.player||T.isPlayer)SFX.tether();if(m.src===W.player)flash('Harpoon in: tethered for 30 s, hook reach 400 m.')}
-// ---- the cargo hook: hold E beside a jammed ship (150 m, 400 m tethered); 8 t/s, most valuable cargo first
+// ---- the cargo hook: hold F beside a jammed ship (150 m, 400 m tethered); 8 t/s, most valuable cargo first
 function hookReach(T){return T.teth&&T.teth.until>W.t&&T.teth.by===W.player?(W.player.st.tetherR||400):JAM.hookR}
 function hookTargetOf(T){const p=W.player;if(!S.unb||!p||!T||T.type!=='ship')return null;return T.alive&&jamDark(T)&&d3(T,p)<hookReach(T)+T.st.radius*(T.role==='frigate'?8:1)?T:null}
 function hookTarget(){return hookTargetOf(W.tgt&&W.tgt.kind==='ship'?W.tgt.ref:null)}

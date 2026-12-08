@@ -15,7 +15,7 @@ const WPN={gun:{name:'Machine gun',desc:'Kinetic: lead your shots; strong agains
   torpedo:{name:'Torpedo launcher',desc:'The siege weapon: bombers only. Rearmed at a dock.'},
   mlaser:{name:'Mining laser',desc:'Mining hulls only. Cuts ore wherever the beam meets a rock. Draws on the reactor.'},
   charge:{name:'Charge launcher',desc:'Mining hulls only. Blast charges at fault points for a big, fast yield. Charges are payload.'}};
-const UTIL={land:{name:'Landing kit',desc:'Land on a rock (E): systems down, off enemy sensors beyond close range.'},
+const UTIL={land:{name:'Landing kit',desc:'Land on a rock (F): systems down, off enemy sensors beyond close range.'},
   cargo:{name:'Cargo module',desc:'+20% hold.'},
   scanner:{name:'Scanner',desc:'Rock scans reach every rock within 1.5 km and last longer.'},
   dronec:{name:'Drone controller',desc:'Miners and haulers only. Launches and commands your guard drones: without one they stay in the bay. Each grade makes tougher drones that hit harder.'}};

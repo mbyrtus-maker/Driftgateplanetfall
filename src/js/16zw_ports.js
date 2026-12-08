@@ -2,7 +2,7 @@
 // ============================================================ docking ports you can see (Beyond, 3 Nov 2026)
 // Within 4 km of a station, depot or outpost, each docking port is marked in flight: a pulsing ring on the port, green where
 // you may dock and red where you may not, with a line of approach chevrons running out from it the way you come in. The port
-// nearest you is labelled (DOCK, its distance, and "press E" once you're close enough; NO DOCKING where you're refused).
+// nearest you is labelled (DOCK, its distance, and "press F" once you're close enough; NO DOCKING where you're refused).
 // A base with no arm ports (you set down over its hangar) shows one port above it.
 const PRT={show:4000,guide:[70,140,210,280],ring:26};
 function prtList(E){const L=portsW(E);if(L&&L.length)return L;const u=dockUp(E),R=(E.r||95)+30;return[{x:E.x+u.x*R,y:E.y+u.y*R,z:E.z+u.z*R,dx:u.x,dy:u.y,dz:u.z,top:1}]}

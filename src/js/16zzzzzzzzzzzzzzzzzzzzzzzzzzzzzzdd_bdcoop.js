@@ -115,7 +115,7 @@ function bdcCanJoin(){const on=MP.bdco,p=W&&W.player,P=S&&S.player;if(!NET.cl||!
 {const o=asbKey;asbKey=function(){try{if(NET.cl&&W){if(W.bdAsk&&W.bdAsk.coop)return bdAskPick('send');const e=bdcCanJoin();if(e){W.bdAsk={e,t0:W.t,coop:1};SFX.ping&&SFX.ping();return true}}}catch(err){lrErr(err)}return o.apply(this,arguments)}}
 // the F key in a shared galaxy (the Assault Bay's own key handler is the host's only)
 addEventListener('keydown',e=>{try{if(e.repeat||!NET.cl||!S||!W||!W.player||LR)return;const t=e.target;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.isContentEditable))return;if(!$('dock').hidden)return;
-  if(e.code!==(KEYB.mine||KEY_DEF.mine)||W.bdAsk)return;if(bdcCanJoin()&&asbKey()){e.preventDefault();e.stopImmediatePropagation()}}catch(err){lrErr(err)}},true);
+  if(e.code!==keyPh('act')||W.bdAsk)return;if(bdcCanJoin()&&asbKey()){e.preventDefault();e.stopImmediatePropagation()}}catch(err){lrErr(err)}},true);
 {const o=bdAskTgt;bdAskTgt=function(A){if(A&&A.coop){const e=bdcCanJoin();return e&&e===A.e?{k:'coop',e}:null}return o.apply(this,arguments)}}
 {const o=bdAskPick;bdAskPick=function(k){const A=W&&W.bdAsk;if(A&&A.coop){W.bdAsk=null;if(k==='cancel'){flash('Boarding called off.');return true}if(!bdAskTgt(A)){flash('Out of reach: close on her hull again.',true);return true}
     if(k!=='go'){flash(`${(MP.bdco&&MP.bdco.host)||'The host'} leads this boarding: 2 goes aboard with them.`,true);return true}const on=MP.bdco;netSend({t:'bdjoin',tok:on.tok,sid:on.sid,gsel:bdGrenPick()});flash('Going across…');return true}return o.apply(this,arguments)}}

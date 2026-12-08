@@ -548,10 +548,10 @@ function devHull(cls){if(!CLASSES[cls]||!(cls in HULL_COST))return 'Unknown hull
     P.cls=cls;const room=shipStats(P.faction,cls,P.tiers,P.tune).cargo;let g=0;while(invMass(P.cargo)>room&&g++<999){const k=Object.keys(P.cargo).sort((a,b)=>mass(b)-mass(a))[0];if(!k)break;inv.take(P.cargo,k,1);inv.add(P.vault,k,1)}});
   if(W&&W.player){refreshPlayerStats();W.player.hull=W.player.st.hull;W.player.shield=W.player.st.sCap}
   return `You now fly a ${(FAC(P.faction).hulls||{})[cls]||CLASSES[cls].name} (${CLASSES[cls].name}).`}
-// an AI-flown friendly heavy bomber that tags along so you can climb into its turret (E when alongside)
+// an AI-flown friendly heavy bomber that tags along so you can climb into its turret (F when alongside)
 function devGunboat(){if(!W||!W.player)return 'Not in a system.';const p=W.player,f=S.player.faction;let e;
   devLedger(()=>{e=makeNPC('patrol',f,'gunboat',Math.max(1,factionTier(f)),{missile:4},'stock:'+f);W.ents.push(e)});qRot(p.q,0,0,1,_f);qRot(p.q,1,0,0,_r);e.x=p.x+_f.x*220-_r.x*120;e.y=p.y+20;e.z=p.z+_f.z*220-_r.z*120;e.vx=p.vx;e.vy=p.vy;e.vz=p.vz;qCopy(e.q,p.q);fxWarp(e,sideCol(f));
-  e.order={kind:'escort',tgt:p,until:W.t+600,slot:0,by:true,pid:curPid()};feed(`${shipLabel(e)} has joined you. Pull alongside and press E to take its turret.`,'good');return `Spawned ${shipLabel(e)}.`}
+  e.order={kind:'escort',tgt:p,until:W.t+600,slot:0,by:true,pid:curPid()};feed(`${shipLabel(e)} has joined you. Pull alongside and press F to take its turret.`,'good');return `Spawned ${shipLabel(e)}.`}
 function devFrig(asHost,esc){if(NET.cl&&!asHost){netSend({t:'dev',k:esc?'fesc':'frig'});return `Asked the host for ${esc?'an escort':'a carrier'}…`}if(!W||!W.player)return 'Not in a system.';
   const mk=esc?makeEscort:makeCarrier,t=devLedger(()=>NET.on?mk(S.player.faction,W.sid,{},curPid(),true):mk('player',W.sid,{},undefined,true)),e=W.ents.find(x=>x.alive&&x.tok===t);
   if(e){const p=W.player;qRot(p.q,0,0,1,_f);qRot(p.q,1,0,0,_r);const d=420+e.st.radius;e.x=p.x+_f.x*d+_r.x*160;e.y=p.y+_f.y*d+_r.y*160+60;e.z=p.z+_f.z*d+_r.z*160;e.vx=e.vy=e.vz=0;qCopy(e.q,p.q);

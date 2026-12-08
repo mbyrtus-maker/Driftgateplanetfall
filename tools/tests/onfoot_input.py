@@ -32,6 +32,15 @@ async def main():
         s=m.group(1) or m.group(2) or m.group(3) or ''
         if re.search(EPAT,s):bad.append((os.path.basename(p),i+1,s[:80]))
   chk('no on-foot source file carries an E-key prompt in its strings (F is the interact key)',not bad,bad[:8])
+  # flight and the manual: the interact phrases say F (mining's E is the 'mine' binding, shown through kb('mine'))
+  FPAT=r"(\bPress E\b|\bpress E\b|\bE to (dock|lift|abort|launch|take|stand)|\bhold E\b|\bHold E\b|\bW or E\b|\b(first|rock|dock) \(E\)|dock with E|<kbd>E</kbd>|\bE at (a|the|its) (console|helm|bay)|\bE docks\b|\bE or Esc\b)"
+  bad=[]
+  for p in sorted(glob.glob(os.path.join(ROOT,'src','js','*.js')))+[os.path.join(ROOT,'src','page.html')]:
+    for i,l in enumerate(open(p,encoding='utf-8').read().split('\n')):
+      for m in re.finditer(r"'([^'\n]*)'|`([^`\n]*)`|\"([^\"\n]*)\"|>([^<\n]{3,})<",l):
+        t=m.group(1) or m.group(2) or m.group(3) or m.group(4) or ''
+        if re.search(FPAT,t):bad.append((os.path.basename(p),i+1,t[:80]))
+  chk('no source file (flight, bridges, the manual) carries an E-key interact phrase: interact is F',not bad,bad[:8])
   async with async_playwright() as p:
     b=await p.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']);pg=await b.new_page(viewport={'width':1300,'height':800});errs=[]
     pg.on('pageerror',lambda e:errs.append(str(e)))
@@ -87,7 +96,58 @@ async def main():
     m=await ev("ptJump('w_scav')");await pg.wait_for_timeout(1500)
     r=json.loads(await ev("(()=>{const H=LR;const re=/(<kbd>E<\\/kbd>|^E — |\\bE to [a-z]|\\bE: [a-z]|\\bpress E\\b)/;return JSON.stringify({in:!!(H&&H.mis&&H.mis.wreck),cache:(H.st.find(s=>s.wkCache!==undefined)||{}).sub||null,bad:H.st.filter(s=>re.test(s.name||'')||re.test(s.sub||'')).map(s=>[s.id,s.sub])})})()"))
     chk('a wreck: the caches say F to search; no station text names E',m=='' and r['in'] and (r['cache'] is None or 'F to search' in r['cache']) and not r['bad'],{'msg':m,'r':r})
+    # ---- flight (the user, 8 Dec 2026: interact on F, mining on E; both rebindable): F calls the act (dock, launch, land, board,
+    # a frigate's bridge, the hook), E is the mining key; the key screen and the prompts say so
+    await ev("(()=>{if(LR)lrLeave(true);if(PLT.open)ptToggle();return 1})()");await pg.wait_for_timeout(1500)
+    r=json.loads(await ev("""(()=>{let n=0;const o=actPress;actPress=function(){n++};try{const dn=c=>{window.dispatchEvent(new KeyboardEvent('keydown',{code:c,bubbles:true}));window.dispatchEvent(new KeyboardEvent('keyup',{code:c,bubbles:true}))};
+      dn('KeyE');const e=n;dn('KeyF');const f=n-e;window.dispatchEvent(new KeyboardEvent('keydown',{code:'KeyE',bubbles:true}));const mine=!!keys.KeyF,act=!!keys.KeyE;window.dispatchEvent(new KeyboardEvent('keyup',{code:'KeyE',bubbles:true}));
+      const kl=keyListHtml();return JSON.stringify({e,f,mine,act,kbAct:kb('act'),kbMine:kb('mine'),actKey:actKey(),keyAct:kl.includes('<kbd>F</kbd><span>Interact: dock'),keyMine:kl.includes('<kbd>E</kbd><span>Fire a blast charge'),LR:!!LR})}finally{actPress=o}})()"""))
+    chk('flight: F is the interact key (it calls the act: dock, launch, land, board), E does not; holding E is the mining key; the key screen lists F for interact and E for mining',r['f']==1 and r['e']==0 and r['mine'] and not r['act'] and r['kbAct']=='F' and r['kbMine']=='E' and r['actKey']=='F' and r['keyAct'] and r['keyMine'],r)
+    # rebinding still works: interact moved to G, F then does nothing of it, G does
+    r=json.loads(await ev("""(()=>{let n=0;const o=actPress;actPress=function(){n++};const kb0=JSON.stringify(KEYB);try{KEYB.act='KeyG';keyRemap();const dn=c=>{window.dispatchEvent(new KeyboardEvent('keydown',{code:c,bubbles:true}));window.dispatchEvent(new KeyboardEvent('keyup',{code:c,bubbles:true}))};
+      dn('KeyF');const f=n;dn('KeyG');const g=n-f;return JSON.stringify({f,g,kb:kb('act')})}finally{actPress=o;KEYB=JSON.parse(kb0);keyRemap()}})()"""))
+    chk('rebinding: interact moved to G is G (F no longer), as the key screen says',r['f']==0 and r['g']==1 and r['kb']=='G',r)
     chk('no page errors',not errs,errs[:5])
+    # ---- the real browser (no mock: headless Chromium has pointer lock and asks for a gesture): every playtest jump chosen by a click
+    # lands locked when it puts you on foot with nothing over the view, and stays locked (nothing in flight's loop frees it)
+    await pg.close()
+    errs2=[]
+    async def fresh():
+      q=await b.new_page(viewport={'width':1300,'height':800});q.on('pageerror',lambda e:errs2.append(str(e)))
+      await q.goto(GAME+'?name=Tester&playtest=1',wait_until='domcontentloaded');await q.wait_for_function('window.__dg&&__dg.ev("MDL.ready")',timeout=120000)
+      await q.evaluate("document.getElementById('mpName').value='Tester'");await q.click('#bLaunch');await q.wait_for_timeout(1500)
+      await q.wait_for_function('window.__dg&&__dg.ev("!!(S&&S.player)")',timeout=30000);return q
+    pg2=await fresh();ev2=lambda c:pg2.evaluate('c=>__dg.ev(c)',c)
+    ids=json.loads(await ev2("JSON.stringify(PT_J.map(j=>j[0]))"))
+    bad=[];n=0;k=0
+    for jid in ids:
+      if jid in('coop',):continue
+      k+=1
+      if k%15==0:
+        await pg2.close();pg2=await fresh()
+      await ev2("(()=>{if(LR)lrLeave(true);if(HT)htLeave(true);if(W&&W.cvBr)cvBrLeave(true);if(!PLT.open)ptToggle();return 1})()");await pg2.wait_for_timeout(300)
+      try:await pg2.click('#ptMenu [data-pt="%s"]'%jid,timeout=5000)
+      except Exception as e:bad.append((jid,'no button'));continue
+      await pg2.wait_for_timeout(1300)
+      st=json.loads(await ev2("(()=>{const H=LR||HT;return JSON.stringify({foot:!!H||!!(W&&W.cvBr),ov:H?plkOverlay(H):false,menu:PLT.open,lock:document.pointerLockElement===$('gl')})})()"))
+      if not st['foot'] or st['ov'] or st['menu']:continue
+      n+=1;await pg2.wait_for_timeout(900)
+      st2=await ev2("document.pointerLockElement===$('gl')")
+      if not(st['lock'] and st2):bad.append((jid,st,st2))
+    await pg2.close();pg2=await fresh()
+    chk('every playtest jump that puts you on foot, chosen by a click, lands with the pointer locked and keeps it (real browser lock)',n>=20 and not bad,{'n':n,'bad':bad[:8]})
+    # the hacking puzzle played with the real mouse: the cursor free while it is open, clicks on its buttons, solved, locked again
+    m=await ev2("ptJump('alarm')");await pg2.wait_for_timeout(1500)
+    await pg2.mouse.click(650,400);await pg2.wait_for_timeout(400)
+    r=json.loads(await ev2("""(()=>{const H=LR;if(!H)return '{}';const s=H.st.find(s=>s.gate&&H.gates[s.gate]&&!H.gates[s.gate].open&&bdGK(H,s.gate)==='lock');if(!s)return JSON.stringify({none:1});for(const f of H.bd.foes)f.dead=true;H.x=s.x;H.z=s.z;H.y=s.y;H.room=s.room;H.yaw=Math.atan2(s.a[0]-s.x,s.a[1]-s.z);return JSON.stringify({gate:s.gate,lock0:document.pointerLockElement===$('gl')})})()"""))
+    await pg2.keyboard.press('f');await pg2.wait_for_timeout(500)
+    h=json.loads(await ev2("JSON.stringify({panel:LR.panel,code:LR.hack&&LR.hack.code,lock:!!document.pointerLockElement})"))
+    for d in (h.get('code') or []):
+      await pg2.click('#lrMenu button[data-arg="%d"]'%d);await pg2.wait_for_timeout(150)
+    await pg2.wait_for_timeout(400)
+    r2=json.loads(await ev2("JSON.stringify({panel:LR.panel,open:!!(LR.gates[%s]&&LR.gates[%s].open),lock:document.pointerLockElement===$('gl')})"%(json.dumps(r.get('gate')),json.dumps(r.get('gate')))))
+    chk('the hacking puzzle with the real mouse: F opens it and frees the cursor; clicks on its symbols solve it; the door opens and the pointer is locked again',m=='' and r.get('lock0') and h['panel']=='hack' and not h['lock'] and h['code'] and r2['panel'] is None and r2['open'] and r2['lock'],{'msg':m,'at':r,'hack':h,'after':r2})
+    chk('no page errors (real-lock page)',not errs2,errs2[:5])
     await b.close()
   print('PASS' if not fails else 'FAILED: '+'; '.join(fails))
 asyncio.run(main())

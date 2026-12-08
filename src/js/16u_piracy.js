@@ -2,13 +2,13 @@
 // ============================================================ pirate gear for contractors (Beyond, after stage 14)
 // The Unbound's tools, fitted to your own ship: a jammer in a weapon slot (key 4 toggles jam mode: your guns fire jam rounds
 // and your missiles fly as shock harpoons; jammers never kill and do nothing to a shielded ship) and a cargo hook in a utility
-// slot (hold E beside a ship jammed dark, within 150 m or 400 m on a harpoon tether, to hook its hold: 8 t a second, most
+// slot (hold F beside a ship jammed dark, within 150 m or 400 m on a harpoon tether, to hook its hold: 8 t a second, most
 // valuable first). What you hook is tagged stolen from its owner, and taking it raises that power's heat. Owning the gear is
 // no crime, but carrying it is: a customs scan that finds pirate gear on your ship (fitted or in the hold) raises that power's
 // heat, more if you've jammed one of its ships in the last hour. Sold at Scrapheart Haven; never built at a workshop.
 const PG2={heatLight:15,heatHeavy:30,jamMem:3600,hookHeat:.6};
 WPN.jammer={name:'Jammer',desc:'Pirate gear. In jam mode (key 4) your guns fire jam rounds and missiles fly as shock harpoons. Never kills; useless against shields. Contraband to carry.'};
-UTIL.hook={name:'Cargo hook',desc:'Pirate gear. Hold E beside a ship jammed dark to hook its hold. What you take is stolen. Contraband to carry.'};
+UTIL.hook={name:'Cargo hook',desc:'Pirate gear. Hold F beside a ship jammed dark to hook its hold. What you take is stolen. Contraband to carry.'};
 PART.jammer='pt_jammer';PART.hook='pt_hook';PART_RC.jammer={wire:2,coil:1};PART_RC.hook={plate:2,wire:1};PART_COL.jammer='#b7c6ff';PART_COL.hook='#d8cd98';
 for(const k of['jammer','hook']){ITEMS[PART[k]]={name:(WPN[k]||UTIL[k]).name,recipe:PART_RC[k],col:PART_COL[k],part:k,gear:1};ITEM_ORDER.push(PART[k])}
 {const o=wpnOK;wpnOK=function(cls,k,i){if(k==='jammer')return!blHull(cls)&&!(isTorpHull(cls)&&i===0)&&!!CLASSES[cls];return o.apply(this,arguments)}}

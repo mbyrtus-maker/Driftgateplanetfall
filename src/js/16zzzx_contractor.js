@@ -25,7 +25,7 @@ function ctrBuildOpts(){const P=S.player,O=[];let sp;try{sp=lairSpot(P)}catch(e)
 {const o=cmDo;cmDo=function(k,T){if(k==='ctrlair'){const m=lairBuildB();if(m)flash(m,!String(m).startsWith('✓'));return}
   if(k==='ctrdep'||k==='ctrsta'){coErr='';coClick(k==='ctrdep'?'depotbuild':'staup',k==='ctrsta'?W.sid:'');if(coErr)flash(coErr,!String(coErr).startsWith('✓')&&coErr!=='Working…');return}return o.apply(this,arguments)}}
 // ---- (user, 9 Nov 2026: "I cannot dock at my Lair" / "it worked after a bit") a new Lair takes 60 s to build; near your own
-// Lair the prompt now says so, with the seconds left, and once it's ready "E — dock at your Lair"
+// Lair the prompt now says so, with the seconds left, and once it's ready "F — dock at your Lair"
 {const o=hudUpdate;hudUpdate=function(){const r=o.apply(this,arguments);try{if(!W||!W.player||S.player.docked||W.dead||S.unb||W.lairIn)return r;const el=$('hPrompt');if(!el||el.textContent)return r;const k=curPid()||'me',p=W.player;
   const L=(S.lairs||[]).find(x=>x.sid===W.sid&&x.hull>0&&x.pid===k&&d3(x,p)<600);if(!L)return r;
   el.innerHTML=`<span>${L.build>S.T?`Your Lair is still being built: ${Math.ceil(L.build-S.T)} s`:d3(L,p)<260?`${actKey()} — dock at your Lair`:'Your Lair: fly closer to dock'}</span>`}catch(e){}return r}}

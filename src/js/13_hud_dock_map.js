@@ -19,7 +19,7 @@ function hudUpdate(){hudFit();
 
   // your own ship's status lives with the ship readout at the bottom: hold, mining, handling, flight modes
   {const m=invMass(P.cargo),cap=p.st.cargo||1,f=m/cap;sc.unshift([`Hold ${m}/${cap} t`,f>=.98?'bad':f>.7?'warn':''])}
-  if(p.stealth)sc.unshift([`Stealth · hidden beyond ${STEALTH_R} m · no shields, guns, locks or afterburner · K to power up`,'good']);else if(p.landed)sc.unshift(['Landed · powered down · hidden from enemy radar · E to lift off','good']);else if(p.boot&&W.t<p.boot)sc.unshift([`Systems rebooting · weapons in ${Math.ceil(p.boot-W.t)} s`,'warn']);
+  if(p.stealth)sc.unshift([`Stealth · hidden beyond ${STEALTH_R} m · no shields, guns, locks or afterburner · K to power up`,'good']);else if(p.landed)sc.unshift(['Landed · powered down · hidden from enemy radar · F to lift off','good']);else if(p.boot&&W.t<p.boot)sc.unshift([`Systems rebooting · weapons in ${Math.ceil(p.boot-W.t)} s`,'warn']);
   if(p.mining&&!P.docked){const k=mainOre(p.mining);sc.splice(1,0,[`Mining ${k?ITEMS[k].name:'rock'}${invMass(P.cargo)>=p.st.cargo-.5?' · hold full':''}`,invMass(P.cargo)>=p.st.cargo-.5?'bad':'good'])}
   {const H=handling(p);if(H.L>.2&&!P.docked)sc.push([`Laden ${Math.round(H.L*100)}% · ${HEAVY_CLS.has(P.cls)?'heavy':'slower'} handling −${Math.round((1-H.turn)*100)}% turn`,H.L>.65&&HEAVY_CLS.has(P.cls)?'bad':'warn'])}
   keysNowRender();try{firstTips()}catch(e){}
@@ -64,6 +64,8 @@ function hudUpdate(){hudFit();
   let pr='',alert=false;
   if(flashMsg&&performance.now()-flashMsg.t<2600){pr=flashMsg.m;alert=flashMsg.alert}
   else if(W.docking)pr='';
+  // (8 Dec 2026) on the corvette's deck or in a gunner seat the interact key is the deck's (a station, standing up): no flight prompt on it
+  else if(W.cvBr||W.cvSeat)pr='';
   else if(!P.docked&&!W.dead){const ch=dockChoice();if(ch&&ch.k==='frigate')pr=`${actKey()} — board ${ch.e.tok.name}${fGuest(ch.e.tok)?' (take command or ride as a guest)':''}`;else if(ch&&ch.k==='land')pr=hyp(p.vx,p.vy,p.vz)>LAND_SPD?`Slow below ${LAND_SPD} m/s to land on this asteroid`:`${actKey()} — land on the asteroid (power down, hide from radar)`;else if(ch&&ch.k==='turret')pr=`${actKey()} — man the heavy bomber's turret`;const E=ch&&(ch.k==='station'||ch.k==='outpost')?ch.e:null;if(E){if(canDock(E))pr=`${actKey()} — dock at ${E.type==='station'?E.name:E.o.name}`;else if(E.type==='outpost'&&(!E.o.owner||E.o.breached))pr=opClaimPrompt(P,E.o)}}
   $('hPrompt').innerHTML=pr?`<span class="${alert?'alert':''}">${esc(pr)}</span>`:'';
   renderFeed();drawRadar();

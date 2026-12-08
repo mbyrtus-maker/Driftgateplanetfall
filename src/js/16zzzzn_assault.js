@@ -33,7 +33,7 @@ function asbTargets(){const p=W&&W.player,out=[];if(!p||pfIn(p))return out;const
   return out}
 function asbNear(){const p=W.player;let b=null,bd=1e9;for(const t of asbTargets()){const d=d3(t.e,p)-t.r;if(d<bd){bd=d;b=t}}return b?{t:b,d:bd}:null}
 function asbAlertTick(){const P=S.player;if(!(P.troops>0)||P.docked||W.dead)return;W.asbSeen=W.asbSeen||{};for(const t of asbTargets()){const id=t.k+':'+(t.e.id||t.name);if(W.t-(W.asbSeen[id]||-999)<ASB.alertGap)continue;W.asbSeen[id]=W.t;
-  feed(`⚔ ${t.name} can be boarded: close on its hull (under ${ASB.relV} m/s) and press ${kb('mine')} to send ${P.troops} compan${P.troops===1?'y':'ies'} across.`,'warn');SFX.ping&&SFX.ping()}
+  feed(`⚔ ${t.name} can be boarded: close on its hull (under ${ASB.relV} m/s) and press ${kb('act')} to send ${P.troops} compan${P.troops===1?'y':'ies'} across.`,'warn');SFX.ping&&SFX.ping()}
   if(pfIn(W.player)&&PLANETS[W.sid]){const w=S.pw&&S.pw[W.sid];if(w&&w.war&&w.war.ph==='ground'&&pwMine(W.sid)){const id='col:'+W.sid;if(W.t-(W.asbSeen[id]||-999)>ASB.alertGap){W.asbSeen[id]=W.t;feed(`⚔ The drop zones on ${PLANETS[W.sid].name} are open: land beside one and press ${kb('mine')} to put your ${P.troops} compan${P.troops===1?'y':'ies'} ashore.`,'warn')}}}}
 // ---- boarding
 function asbKey(){const p=W&&W.player,P=S.player;if(!p||P.docked||W.dead||NET.cl||pfIn(p)||W.asb)return false;const n=asbNear();if(!n)return false;const t=n.t;if(n.d>Math.max(120,t.r*.6))return false;
@@ -56,11 +56,11 @@ function asbBaseWin(t,P){const R=t.e.rec,prev=R.owner;if(R.was&&!P.sworn){fallRe
   captureDepot(R.sid,P.sworn);{const T=S.econ.treasury,q=Math.min(ASB.pay[t.k]||0,T[P.sworn]||0);T[P.sworn]-=q;P.credits+=q;if(q)feed(`${sideName(P.sworn)} paid ${fmt(q)} cr for the ${t.k==='core'?'station':'depot'}.`,'good')}if(FAC_IDS.includes(prev))standHit(P,prev,60,'station');standWork(P,P.sworn,15,'station taken');feed(`✓ Your troops took ${R.name} for ${sideName(P.sworn)}.`,'good')}
 {const o=pwKey;pwKey=function(){try{if(asbKey())return true}catch(e){console.error(e)}return o.apply(this,arguments)}}
 {const o=playerUpdate;playerUpdate=function(dt){const r=o.apply(this,arguments);try{if(W&&W.player&&!NET.cl){W.asbA=(W.asbA||0)+dt;if(W.asbA>1){W.asbA=0;asbAlertTick()}asbTick()}}catch(e){console.error(e)}return r}}
-// the F key in any space sector (the planets' key handler covers only planet systems)
+// the interact key (F) in any space sector (the planets' key handler covers only planet systems)
 addEventListener('keydown',e=>{try{if(e.repeat||!S||!W||!W.player)return;const t=e.target;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.isContentEditable))return;if(!$('dock').hidden)return;
-  if(e.code!==(KEYB.mine||KEY_DEF.mine))return;if(pfIn(W.player)||PLANETS[W.sid])return;if(asbKey()){e.preventDefault();e.stopImmediatePropagation()}}catch(err){console.error(err)}},true);
+  if(e.code!==keyPh('act'))return;if(pfIn(W.player)||PLANETS[W.sid])return;if(asbKey()){e.preventDefault();e.stopImmediatePropagation()}}catch(err){console.error(err)}},true);
 // HUD: the boarding countdown, and the prompt when in reach
 {const o=drawOverlay;drawOverlay=function(){const r=o.apply(this,arguments);try{if(!S)return r;const p=W&&W.player,P=S.player;if(!p||P.docked||W.dead||pfIn(p))return r;const c0=octx;c0.save();c0.font='600 13px "JetBrains Mono",monospace';c0.textAlign='center';
   if(W.asb){c0.fillStyle='rgba(255,180,120,.95)';c0.fillText(`BOARDING ${W.asb.t.name.toUpperCase()} · ${Math.max(0,Math.ceil(ASB.fight-(W.t-W.asb.t0)))} s`,VW/2,110)}
-  else if(P.troops>0){const n=asbNear();if(n){c0.fillStyle=n.d<=Math.max(120,n.t.r*.6)?'rgba(127,227,160,.95)':'rgba(236,228,207,.85)';c0.fillText(n.d<=Math.max(120,n.t.r*.6)?`${kb('mine')}: board ${n.t.name} with ${P.troops} compan${P.troops===1?'y':'ies'}`:`${n.t.name} can be boarded · close to ${Math.round(Math.max(0,n.d))} m of its hull`,VW/2,110)}}
+  else if(P.troops>0){const n=asbNear();if(n){c0.fillStyle=n.d<=Math.max(120,n.t.r*.6)?'rgba(127,227,160,.95)':'rgba(236,228,207,.85)';c0.fillText(n.d<=Math.max(120,n.t.r*.6)?`${kb('act')}: board ${n.t.name} with ${P.troops} compan${P.troops===1?'y':'ies'}`:`${n.t.name} can be boarded · close to ${Math.round(Math.max(0,n.d))} m of its hull`,VW/2,110)}}
   c0.restore()}catch(e){console.error(e)}return r}}

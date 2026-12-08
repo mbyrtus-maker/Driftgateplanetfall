@@ -8,7 +8,7 @@
 //    button) to land and take the helm again; your ship goes back in its berth. Lost while you're out, the corvette's fitted
 //    modules are blown into the wreck like any fitted upgrades.
 //  - Guests (multiplayer): another pilot in a fighter-sized ship can land in a free fighter berth of your corvette (9 within
-//    400 m, matched speed): carried aboard, E to launch. It uses the gunner's-seat plumbing, without the turret.
+//    400 m, matched speed): carried aboard, F to launch. It uses the gunner's-seat plumbing, without the turret.
 // Ledger: the berthed ship and the corvette while you're out are records in your ship bay (P.ships), counted as always.
 const CVB={R:400,cls:r=>!!CLASSES[r]&&r!=='corvette'&&CLASSES[r].radius<=22&&!['constructor','drone','mite'].includes(r)};
 function cvFighterBerths(P){if(!P||P.cls!=='corvette')return 0;let n=0;cvFit(P.cvm).forEach((k,i)=>{if(k==='hangar')for(const b of cvBerths(P,i))if(b==='fighter')n++});return n}
@@ -63,7 +63,7 @@ function cvOwnerOf(e){return e&&(e.isPlayer?S.player:e.rp&&S.pilots?S.pilots[e.r
 function cvGuestCand(){const p=W.player;let best=null,bd=CVB.R;if(!CVB.cls(S.player.cls))return null;for(const e of(NET.cl?Object.values(W.pup||{}):W.ents)){if(!e||e===p||e.cls!=='corvette'||!e.alive||!(e.rp||e.pid))continue;const d=d3(e,p);if(d<bd){bd=d;best=e}}return best}
 function cvGuestEnter(e){const p=W.player;if(hyp(p.vx-e.vx,p.vy-e.vy,p.vz-e.vz)>140){flash('Match speed with the corvette to land (under 140 m/s relative).',true);return false}
   W.gunseat={ent:e,id:e.id,yaw:0,pitch:0,msl:0,berth:1};S.player.docked='turret';ghostSync&&ghostSync();recallPlayerDrones();cam.snap=true;SFX.clunk();if(NET.cl)netSend({t:'gseat',id:e.id,berth:1});
-  flash('Landed in the corvette\'s hangar. E to launch.');return true}
+  flash('Landed in the corvette\'s hangar. F to launch.');return true}
 // the seat code asks hasTur for the ship it rides: a corvette berth answers yes while a berth is being checked or ridden
 function cvWithTur(f){TUR_CLS.add('corvette');try{return f()}finally{TUR_CLS.delete('corvette')}}
 {const o=gsEnt;gsEnt=function(){const G=W&&W.gunseat;if(G&&G.berth)return cvWithTur(()=>o.apply(this,arguments));return o.apply(this,arguments)}}

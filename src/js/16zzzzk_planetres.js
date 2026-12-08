@@ -149,7 +149,7 @@ function prProbeTick(){const Q=W&&W.prProbe;if(!Q||W.t-Q.t<3||Q.done||W.sid!==Q.
   for(const s of L){const nw=!s.smp;s.rev=1;s.smp=1;s.kn.player=1;prData(s,Q.sid);if(nw)feed(`Probe in ${PLANETS[Q.sid].name}: ${PR.bandN[s.b]} band well, ${Object.keys(s.m).filter(g=>s.m[g]>0).map(g=>`${fmt(s.m[g])} t ${ITEMS[g].name}`).join(', ')}.`,'good')}
   flash(`Probe: ${L.length} well${L.length>1?'s':''} found in the ${PR.bandN[Q.b]} band (marked on your HUD).`)}
 addEventListener('keydown',e=>{try{if(e.repeat||!S||!W||!W.player)return;const t=e.target;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.isContentEditable))return;if(!$('dock').hidden)return;
-  if(e.code!==(KEYB.mine||KEY_DEF.mine))return;if(!pfIn(W.player)||!pfSurf(W.sid))return;if(prKey()){e.preventDefault();e.stopImmediatePropagation()}}catch(err){console.error(err)}},true);
+  if(e.code!==keyPh('mine'))return;if(!pfIn(W.player)||!pfSurf(W.sid))return;if(prKey()){e.preventDefault();e.stopImmediatePropagation()}}catch(err){console.error(err)}},true);
 {const o=playerUpdate;playerUpdate=function(dt){const r=o.apply(this,arguments);try{if(W&&W.player&&pfSurf(W.sid)){W.prSv=(W.prSv||0)+dt;if(W.prSv>.5){W.prSv=0;prSurveyTick()}prProbeTick()}}catch(e){console.error(e)}return r}}
 // ---- docking at a rig: the dock key within 420 m (any speed below 260 m/s: the rig's crane takes the ship)
 function prRigNear(){const p=W&&W.player;if(!p||!pfIn(p)||!pfSurf(W.sid))return null;let b=null,bd=1e9;for(const R of S.rigs||[]){if(R.sid!==W.sid)continue;const q=prRigPos(R),d=hyp(q.x-p.x,q.y-p.y,q.z-p.z);if(d<bd){bd=d;b=R}}return b&&bd<=PR.dockR?{R:b,d:bd}:null}

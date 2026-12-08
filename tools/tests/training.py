@@ -25,7 +25,7 @@ HELP=r"""window.H={
   if(d-stand>400){p.x=R.x-dx/d*(stand+150);p.y=R.y-dy/d*(stand+150);p.z=R.z-dz/d*(stand+150);p.vx=(R.vx||0)+dx/d*60;p.vy=(R.vy||0)+dy/d*60;p.vz=(R.vz||0)+dz/d*60;faceInstant(p,dx,dy,dz)}
   return'ap '+T.kind+' '+Math.round(d-stand)},
  // Tab to the station, J, and E once the autopilot has stopped in docking range
- dock(){if(S.player.docked||W.docking)return'docking';const p=W.player;if(dockTarget()&&!apOn&&hyp(p.vx,p.vy,p.vz)<180)return'E '+H.key('KeyE');H.tab('station');return H.ap()},
+ dock(){if(S.player.docked||W.docking)return'docking';const p=W.player;if(dockTarget()&&!apOn&&hyp(p.vx,p.vy,p.vz)<180)return'F '+H.key('KeyF');H.tab('station');return H.ap()},
  // press a dock-screen button the way a click would
  btn(act,arg){const b=document.querySelector(`#dock [data-act="${act}"]`+(arg!=null?`[data-arg="${arg}"]`:''));if(!b)return'no button '+act+':'+arg;if(b.disabled)return'disabled '+act+':'+arg;b.click();return'clicked '+act+':'+arg},
  // open a dock tab: the group button (Economy / Construction / Hangar / Missions), then its sub-tab
@@ -43,7 +43,7 @@ HELP=r"""window.H={
  fixes:[],
  // close in on the targeted rock below landing speed; once it is in reach, E lands
  land(){const p=W.player;if(p.landed)return'landed';if(!(W.tgt&&W.tgt.kind==='ast'))H.key('KeyR');const a=W.tgt.ref;
-  if(landCandidate()&&hyp(p.vx,p.vy,p.vz)<LAND_SPD)return'E '+H.key('KeyE');
+  if(landCandidate()&&hyp(p.vx,p.vy,p.vz)<LAND_SPD)return'F '+H.key('KeyF');
   const dx=p.x-a.x,dy=p.y-a.y,dz=p.z-a.z,d=hyp(dx,dy,dz)||1,r=astR(a)+p.st.radius+50;
   H.fly({x:a.x+dx/d*r,y:a.y+dy/d*r,z:a.z+dz/d*r},0);const v=hyp(p.vx,p.vy,p.vz),cap=d-r<150?60:p.st.maxSpd;if(v>cap){p.vx*=cap/v;p.vy*=cap/v;p.vz*=cap/v}return'approach '+Math.round(d-r)},
  // mining: fly to the targeted rock (J), then blast it
@@ -80,7 +80,7 @@ HELP=r"""window.H={
  // FAST-FORWARD (slow swiftshader clock): once the game itself has started a timer the lesson waits on, skip most of it and let
  // the game's own tick finish it: the beacon flip progress (beaconWorld, 10 s) and the landed clock (5 s)
  // claim lesson: launch, close on the practice outpost, sit in its ring (fast-forward the claim clock once it runs)
- claim(){if(S.player.docked)return'launch '+H.key('KeyE');const E=W.outpostEnt;if(!E)return'no outpost';W.tgt={kind:'outpost',ref:E};const p=W.player,d=d3(E,p);if(d>300){H.fly(E,150);return'closing '+Math.round(d)}
+ claim(){if(S.player.docked)return'launch '+H.key('KeyF');const E=W.outpostEnt;if(!E)return'no outpost';W.tgt={kind:'outpost',ref:E};const p=W.player,d=d3(E,p);if(d>300){H.fly(E,150);return'closing '+Math.round(d)}
   apOn=false;p.vx=p.vy=p.vz=0;const c=E.o.cap;if(c.side==='player'&&c.p>.1&&c.p<.85)c.p=.85;return'claiming '+Math.round((c.p||0)*100)+'% '+c.side},
  // limpet lesson: close on the training escort and hold F once inside 600 m of its hull
  limpet(){const E=W.ents.find(x=>x.tok&&x.tok.dummy&&x.alive);if(!E)return'no dummy';W.tgt={kind:'ship',ref:E};const p=W.player,d=d3(E,p)-E.st.radius;H.fly(E,E.st.radius+300);if(d<550){keys.KeyF=true;return'holding F at '+Math.round(d)+' m, '+Math.round((W.lpF?W.lpF.t:0)*100)/100+' s'}keys.KeyF=false;return'closing '+Math.round(d)},
@@ -89,15 +89,15 @@ HELP=r"""window.H={
  landed(){const L=W.player.landed;if(!L)return'not landed';if(W.t-L.t>0.5&&W.t-L.t<4)L.t=W.t-4;return'landed '+(W.t-L.t).toFixed(1)+' s'},
  // comms lesson: fly to the carrier (J), and E once it is in reach
  board(){if(W.bridge||W.docking)return'boarding';if(commsOpen())return H.key('Escape');const F=W.ents.find(e=>e.role==='frigate'&&e.tok&&e.side===S.player.faction&&e.alive&&fBoard(e.tok));
-  if(F&&!(W.tgt&&W.tgt.ref===F))W.tgt={kind:'ship',ref:F};if(myFrigNear()&&!apOn)return'E '+H.key('KeyE');return H.ap()},
+  if(F&&!(W.tgt&&W.tgt.ref===F))W.tgt={kind:'ship',ref:F};if(myFrigNear()&&!apOn)return'F '+H.key('KeyF');return H.ap()},
  // a console button on the carrier bridge (they act on pointerdown)
  fc(a){const b=document.querySelector(`#fcon [data-fc="${a}"]`);if(!b)return'no console button '+a;b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));return a},
  // walk the bridge deck (W, facing the hatch) and press E at the hatch
- walk(){const B=W.bridge;if(!B){keys.KeyW=false;return'off the bridge'}if(B.panel){H.key('Escape');return'Esc'}const n=bridgeNear();if(n&&n.id==='hatch'){keys.KeyW=false;H.key('KeyE');return'E at hatch'}
+ walk(){const B=W.bridge;if(!B){keys.KeyW=false;return'off the bridge'}if(B.panel){H.key('Escape');return'Esc'}const n=bridgeNear();if(n&&n.id==='hatch'){keys.KeyW=false;H.key('KeyF');return'F at hatch'}
   const h=BRIDGE.cons.find(c=>c.id==='hatch');B.yaw=Math.atan2(h.x-B.x,(h.z-3)-B.z);keys.KeyW=true;return'walking '+B.x.toFixed(1)+','+B.z.toFixed(1)}
 };1"""
 ACK="document.querySelector('[data-tr=ack]').click()"
-LAUNCH="S.player.docked?H.key('KeyE'):'launched'"
+LAUNCH="S.player.docked?H.key('KeyF'):'launched'"
 MAP_OPEN="$('map').hidden?H.key('KeyM'):'open'"
 MAP_CLOSE="$('map').hidden?'closed':H.key('KeyM')"
 ACTS=[
@@ -110,7 +110,7 @@ ACTS=[
  "H.drone(1)+', lock '+Math.round(W.lock.p*100)+'%'","keys.KeyZ=keys.Space=keys.KeyW=false;W.flareCd>0?'flares out':W.player.energy<30?'guns cold, energy '+Math.round(W.player.energy):H.key('KeyB')","H.drone(1)",
  "keys.KeyZ=keys.Space=keys.KeyW=false;"+ACK,
  # 2 Mining and trade (5)
- "S.player.docked?H.key('KeyE'):W.tgt&&W.tgt.kind==='ast'?'targeted':H.key('KeyR')","H.mine()","H.dock()",
+ "S.player.docked?H.key('KeyF'):W.tgt&&W.tgt.kind==='ast'?'targeted':H.key('KeyR')","H.mine()","H.dock()",
  "H.tab2('market')+' '+TR_ORE.filter(k=>S.player.cargo[k]).map(k=>H.btn('sell',k+':all'))",ACK,
  # 3 The station (4)
  "S.player.docked?H.tab2('fab'):H.dock()",ACK,"H.tab2('ship')+' '+(S.player.cls==='scout'?'in a scout':H.btn('hull','scout'))","H.tab2('jobs')",
@@ -120,7 +120,7 @@ ACTS=[
  LAUNCH,"H.tab('beacon')",
  "H.hold()",ACK,"H.limpet()","keys.KeyF=false;"+ACK,ACK,
  # 6 Hugging a rock (3)
- "H.land()","H.landed()","W.player.landed?H.key('KeyE'):'lifted'",
+ "H.land()","H.landed()","W.player.landed?H.key('KeyF'):'lifted'",
  # 7 Salvage and wrecks (4)
  "H.tab('wpt')","H.salv()",ACK,ACK,
  # 8 Hauling for the war (7)

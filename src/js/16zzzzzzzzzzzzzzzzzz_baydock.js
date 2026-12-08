@@ -32,7 +32,7 @@ function bayApOk(T){const R=T&&T.ref;if(!R)return false;if(T.kind==='station'||T
   let ax=w.x+w.nx*so,ay=w.y+w.ny*so,az=w.z+w.nz*so,last=true;const fx=p.x-w.x,fy=p.y-w.y,fz=p.z-w.z,front=fx*w.nx+fy*w.ny+fz*w.nz;
   if(front<so*.4){let lx=fx-w.nx*front,ly=fy-w.ny*front,lz=fz-w.nz*front,l=hyp(lx,ly,lz);if(l<1){lx=w.ux;ly=w.uy;lz=w.uz;l=1}ax+=lx/l*HR;ay+=ly/l*HR;az+=lz/l*HR;last=false}
   const dx=ax-p.x,dy=ay-p.y,dz=az-p.z,d=hyp(dx,dy,dz)||1,err=faceDir(p,dx,dy,dz,dt);if(err<.6)steer(p,ax,ay,az,dt,last,1);else brake(p,dt*.4);p.thrusting=err<.6;
-  if(last&&d<45&&hyp(p.vx-(R.vx||0),p.vy-(R.vy||0),p.vz-(R.vz||0))<40){apOn=false;flash('Arrived at the bay. Press E to dock.')}return true}}
+  if(last&&d<45&&hyp(p.vx-(R.vx||0),p.vy-(R.vy||0),p.vz-(R.vz||0))<40){apOn=false;flash('Arrived at the bay. Press F to dock.')}return true}}
 // ---- a carrier's craft come home to a bay mouth
 {const o=carHome;carHome=function(e,M,dt){let n=null;try{n=bayNearD(M,e)}catch(err){n=null}if(!n)return o.apply(this,arguments);
   if(n.d<BAYDOCK.stow||d3(e,M)<M.st.radius*.5){carStow(M,e);return}const w=n.w,k=BAYDOCK.off,tx=w.x+w.nx*k,ty=w.y+w.ny*k,tz=w.z+w.nz*k;steer(e,tx,ty,tz,dt,true);faceDir(e,tx-e.x,ty-e.y,tz-e.z,dt);e.thrusting=true}}

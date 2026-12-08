@@ -45,7 +45,7 @@ function lairMake(P,a){const force={};takeFrom(LAIR_B.cost,[P.cargo]);inv.addAll
   const msg=`⛏ Building your Lair beside the rock (${LAIR_B.build} s). It's hidden from every power until one of their scouts finds it.`;keyFeed(L.pid,msg,'good');return msg}
 // host / single player, every frame in a loaded system: scouts find Lairs; ships of a power that found one wear it down
 function lairWorldB(dt){const Ls=(S.lairs||[]).filter(L=>L.sid===W.sid&&L.hull>0);if(!Ls.length)return;
-  for(const L of Ls){const O=lairOwner(L);if(!O)continue;if(L.build&&S.T>=L.build){L.build=0;keyFeed(L.pid,`⛏ Your Lair in ${DEF[L.sid].name} is ready: dock with E nearby.`,'good')}
+  for(const L of Ls){const O=lairOwner(L);if(!O)continue;if(L.build&&S.T>=L.build){L.build=0;keyFeed(L.pid,`⛏ Your Lair in ${DEF[L.sid].name} is ready: dock with F nearby.`,'good')}
     for(const e of W.ents){if(e.type!=='ship'||!e.alive||!FAC_IDS.includes(e.side)||!e.npc)continue;if(!pilotHostile(O,e.side))continue;
       if(e.role==='scout'&&!L.seen[e.side]&&d3(e,L)<LAIR_B.seeR){L.seen[e.side]=1;keyFeed(L.pid,`⚠ A ${fShort(e.side)} scout has found your Lair in ${DEF[W.sid].name}. Their ships will attack it on sight.`,'bad')}
       if(L.seen[e.side]&&d3(e,L)<2500)L.hull-=6*dt}

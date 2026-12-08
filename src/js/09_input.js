@@ -10,7 +10,7 @@ function actKey(){return touchUI()?'Act':kb('act')}
 // translated to the default code of the action bound to it, and a default key whose action moved elsewhere does nothing.
 const KEY_ACTS=[
  ['Flight',[['thrust','KeyW','Thrust'],['brake','KeyS','Brake (reverse thrust with assist off)'],['rollL','KeyA','Roll left'],['rollR','KeyD','Roll right'],
-  ['fa','KeyX','Flight assist on/off: on, sideways slip bleeds off; off, pure drift. In a planet\'s air: hover (VTOL) or wing flight'],['level','KeyL','Auto-level on/off'],['autopilot','KeyJ','Autopilot to your target or the next jump on your course'],['act','KeyE','Dock, launch, land on a rock, board, hook a jammed ship']]],
+  ['fa','KeyX','Flight assist on/off: on, sideways slip bleeds off; off, pure drift. In a planet\'s air: hover (VTOL) or wing flight'],['level','KeyL','Auto-level on/off'],['autopilot','KeyJ','Autopilot to your target or the next jump on your course'],['act','KeyE','Interact: dock, launch, land on a rock or a planet, board a ship, a wreck or a ruin, take a frigate\'s bridge, hook a jammed ship']]],
  ['Weapons',[['fire','Space','Fire the selected gun (or left-click)'],['kin','Digit1','Machine gun (uses ammunition)'],['las','Digit2','Laser (uses reactor energy)'],['msl','KeyC','Launch a missile once locked (or middle-click)'],
   ['swarm','Digit3','Swarm pods: Heavy Fighter, Bombers, Advanced Scout, Wraith'],['jam','Digit4','Jam mode (with a jammer fitted): guns fire jam rounds, missiles become shock harpoons'],['flare','KeyB','Flares: spoof missiles tracking you (30 energy)'],['track','KeyZ','Hold: auto-turn onto the target\'s lead marker']]],
  ['Mining',[['mine','KeyF','Fire a blast charge at the targeted rock; hold on a chunk or cloud to scoop (or right-click). In a Scout: hold to plant a limpet'],['det','Digit5','Detonate your charges (back off 120 m first)'],['cancel','Digit6','Cancel set charges (they return to the magazine)'],['mtool','Digit7','Switch mining part: charge launcher ⇄ mining laser (when both are fitted in your weapon slots)']]],
@@ -19,18 +19,23 @@ const KEY_ACTS=[
  ['Screens',[['map','KeyM','Galaxy map'],['company','Digit0','Company screen'],['help','KeyH','This manual'],['cam','KeyV','Chase or cockpit camera'],['sound','KeyN','Sound: all on, music off, muted'],['touch','Backquote','Show or hide touch buttons']]]];
 const KEY_FIXED=[['Mouse','Steer: the further from the centre ring, the harder you turn'],['Arrows','Pitch and yaw without the mouse'],['Shift','Afterburner'],['Click','Target a ship, or a row in Contacts'],['Wheel','Chase camera distance'],['Esc','Close a screen; in flight, free the mouse cursor (the ship holds its heading). Esc again to steer'],['F11','Full screen']];
 const KEY_DEF={};for(const[,L]of KEY_ACTS)for(const[id,code]of L)KEY_DEF[id]=code;
+// (the user, 8 Dec 2026: interact on F, mining on E) the code the game's logic reads for an action stays KEY_DEF (act reads KeyE, mine
+// KeyF); the key a pilot presses by default is KEY_PHYS where it differs (act on F, mine on E). keyOf maps a pressed key to its logic code.
+const KEY_PHYS={act:'KeyF',mine:'KeyE'};
+function keyPh(id){return KEYB[id]||KEY_PHYS[id]||KEY_DEF[id]}
+function keyPh0(id){return KEY_PHYS[id]||KEY_DEF[id]}
 let KEYB={};try{KEYB=JSON.parse(localStorage.getItem('dgplanetfall.keys')||'{}')||{}}catch(e){KEYB={}}
 let KEY_P2D={},KEY_AWAY=new Set();
-function keyRemap(){KEY_P2D={};KEY_AWAY=new Set();for(const id in KEYB){const d=KEY_DEF[id],ph=KEYB[id];if(!d||!ph||ph===d)continue;KEY_P2D[ph]=d;KEY_AWAY.add(d)}for(const ph in KEY_P2D)KEY_AWAY.delete(ph)}
+function keyRemap(){KEY_P2D={};KEY_AWAY=new Set();for(const id in KEY_DEF){const d=KEY_DEF[id],ph=keyPh(id);if(!d||!ph||ph===d)continue;KEY_P2D[ph]=d;KEY_AWAY.add(d)}for(const ph in KEY_P2D)KEY_AWAY.delete(ph)}
 keyRemap();
 // the default code a physical key stands for ('' = a key whose action was moved away and nothing else took it)
 function keyOf(code){if(KEY_P2D[code])return KEY_P2D[code];return KEY_AWAY.has(code)?'':code}
 function keyName(code){return !code?'—':code.startsWith('Key')?code.slice(3):code.startsWith('Digit')?code.slice(5):code==='Backquote'?'`':code==='Space'?'Space':code==='Tab'?'Tab':code.replace(/^Arrow/,'')}
 // the key a pilot presses for an action now (for prompts, lessons and the manual)
-function kb(id){return keyName((KEYB[id])||KEY_DEF[id])}
+function kb(id){return keyName(keyPh(id))}
 let keyWait=null;
 function keyListHtml(){let h='';for(const[g,L]of KEY_ACTS){h+=`<div class="h3" style="margin-top:12px">${g}</div><div class="keys">`;
-  for(const[id,,label]of L){const cur=KEYB[id]||KEY_DEF[id],moved=cur!==KEY_DEF[id];h+=`<kbd>${keyWait===id?'press a key…':esc(keyName(cur))}</kbd><span>${esc(label)} <button class="btn sm" type="button" data-rebind="${id}">${keyWait===id?'Cancel':'Change'}</button>${moved?' <span class="mass">default '+esc(keyName(KEY_DEF[id]))+'</span>':''}</span>`}
+  for(const[id,,label]of L){const cur=keyPh(id),moved=cur!==keyPh0(id);h+=`<kbd>${keyWait===id?'press a key…':esc(keyName(cur))}</kbd><span>${esc(label)} <button class="btn sm" type="button" data-rebind="${id}">${keyWait===id?'Cancel':'Change'}</button>${moved?' <span class="mass">default '+esc(keyName(keyPh0(id)))+'</span>':''}</span>`}
   h+='</div>'}
   h+=`<div class="h3" style="margin-top:12px">Fixed</div><div class="keys">${KEY_FIXED.map(([k,t])=>`<kbd>${k}</kbd><span>${t}</span>`).join('')}</div>`;
   if(Object.keys(KEYB).length)h+=`<p style="margin-top:8px"><button class="btn sm" type="button" data-rebind="__reset">Reset all keys</button></p>`;return h}
@@ -41,8 +46,8 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 // while waiting for a new key, the next key press binds it (Esc cancels); a key another action uses is swapped onto that action
 addEventListener('keydown',e=>{if(!keyWait)return;e.preventDefault();e.stopImmediatePropagation();const id=keyWait;keyWait=null;
   if(e.code==='Escape'||['ShiftLeft','ShiftRight','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','F11'].includes(e.code)){keyListRender();return}
-  const old=KEYB[id]||KEY_DEF[id];for(const o in KEY_DEF){if(o===id)continue;if((KEYB[o]||KEY_DEF[o])===e.code){KEYB[o]=old;flash(`${keyName(e.code)} was on another action: that action moves to ${keyName(old)}.`)}}
-  KEYB[id]=e.code;for(const o in KEYB)if(KEYB[o]===KEY_DEF[o])delete KEYB[o];keySave()},true);
+  const old=keyPh(id);for(const o in KEY_DEF){if(o===id)continue;if(keyPh(o)===e.code){KEYB[o]=old;flash(`${keyName(e.code)} was on another action: that action moves to ${keyName(old)}.`)}}
+  KEYB[id]=e.code;for(const o in KEYB)if(KEYB[o]===keyPh0(o))delete KEYB[o];keySave()},true);
 keyListRender();
 
 addEventListener('pointermove',e=>{if(e.pointerType==='mouse')touchLast=false},{passive:true});
@@ -179,7 +184,7 @@ function cmDo(k,T){const P=S.player,me=T===W.player;if(!me&&T&&T.side&&T.side!==
   if(k==='assist'){const at=attackersOf(T).sort((a,b)=>d3(a,W.player)-d3(b,W.player))[0]||W.ents.find(e=>e.type==='ship'&&e.alive&&e.ai&&e.ai.tgt===T&&hostile('player',e.side));if(at){W.tgt={kind:'ship',ref:at};apOn=false;flash(`Targeted ${shipLabel(at)}: it is attacking ${ftgtName(T)}.`)}else flash('No attacker in range.');return}
   if(k==='cvesc'){const t=cmTrader(T);if(!t)return;if(NET.cl){netSend({t:'cvesc',id:t.id,eid:T.id});flash('Signing on as escort…');return}cvTake(t);return}
   if(k==='bound'){const t=cmTrader(T);feed(t&&t.to&&DEF[t.to]?`${shipLabel(T)}: bound for ${DEF[t.to].name}${t.load?' with '+haulWhat(t):''}${t.esc?`, escorted by ${t.esc.name||'a pilot'}`:''}.`:`${shipLabel(T)}: working this system.`,'info');return}
-  if(k==='land'){W.tgt={kind:'ship',ref:T};apOn=true;const has=Object.keys(carNeed(T.tok)).some(i=>(P.cargo[i]||0)>0);flash(`${T.tok.name}: cleared to land. Autopilot is bringing you in: press E at its bay${has?' and your cargo unloads into its store (paid at the front-line rate)':''}.`);return}}
+  if(k==='land'){W.tgt={kind:'ship',ref:T};apOn=true;const has=Object.keys(carNeed(T.tok)).some(i=>(P.cargo[i]||0)>0);flash(`${T.tok.name}: cleared to land. Autopilot is bringing you in: press F at its bay${has?' and your cargo unloads into its store (paid at the front-line rate)':''}.`);return}}
 // a ship's own wing (or a carrier's fighters) takes your order: form up on you, or attack your target
 function cmWing(k,T,tg){if(!S.player.sworn||sideNorm(T.side)!==S.player.sworn||(k==='launch'&&!(T.tok&&fMine(T.tok))))return 0;const pl=W.player,mem=k==='launch'?(T.flights||[]).filter(e=>e.alive&&W.ents.includes(e)):(T.grp?grpAlive(T.grp):[T]).filter(e=>e.alive&&e.npc&&CM_FIGHT.includes(e.role)&&sideNorm(e.side)===S.player.sworn);
   if(!mem.length){feed(k==='launch'?`${T.tok?T.tok.name:shipLabel(T)}: no fighters out to send.`:`${shipLabel(T)}: no one free to take that order.`,'warn');return 0}
@@ -250,7 +255,7 @@ function clickTarget(){if(!W||S.player.docked)return;let best=null,bd=1e9;for(co
 function mouseFreeToggle(on){mouse.free=on===undefined?!mouse.free:!!on;mouse.l=mouse.r=false;if(!mouse.free)mouse.aim=false;freeLook();const g=$('gl');if(g)g.style.cursor=mouse.free?'default':'';
   flash(mouse.free?'Mouse cursor free: the ship holds its heading and keys still fly it. Esc to steer with the mouse again.':'Mouse steering back on.')}
 
-// the act key (E) and the touch Act button: leave a gunner seat, bridge chairs and consoles, launch, lift off, hook, Lair, dock
+// the act key (F; E before 8 Dec 2026) and the touch Act button: leave a gunner seat, bridge chairs and consoles, launch, lift off, hook, Lair, dock
 function actPress(){if(!running||!W)return;if(W.gunseat){leaveSeat();return}if(W&&W.bridge){if(W.bridge.panel){closeConsole();return}if(W.bridge.seat){standChair();return}const n=bridgeNear();if(n){if(n.id==='hatch')exitBridge();else if(n.id==='cmd'){const tk=W.bridge.f.tok;if(fGuest(tk)){openConsole('strat');flash('Take command first to use the command chair.',true)}else if(NET.on&&tk.owner&&!crewCan(tk,curPid(),'helm')){flash('The command chair goes with the Helm station.',true)}else sitChair()}else openConsole(n.id)}return}if(S.player.docked)undock();else if(W&&W.player&&W.player.landed)liftOff();else if(S.unb&&hookTarget()){if(NET.cl){const T=hookTarget();MP.hookOn=1;netSend({t:'hook',on:1,id:netTid(T)})}return}else if(lairNear()){lairEnter(lairNear());return}else tryDock();}
 // (user, 8 Nov 2026: "Esc to close comms when it's what's used to get a cursor, probably not a great experience") opening
 // comms in flight frees the mouse cursor by itself, so its options can be clicked straight away; closing comms (Esc, the

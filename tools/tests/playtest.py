@@ -101,6 +101,26 @@ async def main():
     r=json.loads(await ev("(()=>{const el=document.getElementById('ptMenu');return JSON.stringify({open:!!el&&!el.hidden,n:el?el.querySelectorAll('[data-pt]').length:0,story:!!el&&el.innerHTML.includes('STORYLINE'),groups:['BOARDING','FREEPORT','GIVERS','RUINS AND WRECKS','STEALTH','SABOTAGE','HEISTS','CAPTURE','RESTRICTED','LOADOUT','CO-OP'].every(g=>el&&el.innerHTML.includes(g))})})()"))
     chk('F8 opens the menu: every group of jumps and the storyline steps',r['open'] and r['n']>=25 and r['story'] and r['groups'],r)
     if OUT:await pg.screenshot(path=os.path.join(OUT,'pt_menu.png'))
+    # (the user, 8 Dec 2026: "I need the F8 test menu restored, and I need to be able to choose a loadout") Backslash too; the button on top; the title's note
+    await pg.keyboard.press('F8');await pg.wait_for_timeout(300)
+    a=await ev("!!(document.getElementById('ptMenu')&&!document.getElementById('ptMenu').hidden)")
+    await pg.keyboard.press('Backslash');await pg.wait_for_timeout(300)
+    r=json.loads(await ev("(()=>{const el=document.getElementById('ptMenu'),b=document.getElementById('ptBtn'),t=document.getElementById('bPlaytest');const z=b?+getComputedStyle(b).zIndex:0;const r=b&&b.getBoundingClientRect(),top=r&&document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return JSON.stringify({open:!!el&&!el.hidden,z,onTop:top===b,lab:b&&b.textContent,title:t&&t.textContent})})()"))
+    chk('the menu by F8 and by Backslash (\\), the PLAYTEST button on top of everything, the title screen saying the mode is on',not a and r['open'] and r['z']>2147483000 and r['onTop'] and '\\' in (r['lab'] or '') and 'Playtest mode on' in (r['title'] or ''),{'closedByF8':not a,'r':r})
+    # the loadout: a preset, then a boarding exercise starts with it
+    await ev("(()=>{const b=[...document.querySelectorAll('#ptMenu button[data-lo]')].find(b=>b.dataset.lo==='p:breacher');b.click();return 1})()");await pg.wait_for_timeout(300)
+    r0=json.loads(await ev("JSON.stringify({now:(document.getElementById('ptLoNow')||{}).textContent||'',sel:document.querySelectorAll('#ptMenu select[data-lo]').length})"))
+    m=await ev("ptJump('plan')");await pg.wait_for_timeout(1500)
+    r=json.loads(await ev("(()=>{const B=LR&&LR.bd;if(!B)return '{}';return JSON.stringify({wpn:B.wpn,arm:B.arm,util:B.util,gren:B.gren,charges:B.charges,drone:B.drone&&B.drone.k,upg:B.upg})})()"))
+    chk('the loadout chooser: every control in the menu, the "breacher" preset shown, and a boarding started with it (shotgun +2, heavy armour, breaching charges x4 and stun grenades x6, the shield drone)',r0['sel']>=10 and 'Shotgun' in r0['now'] and m=='' and r.get('wpn')=='shotgun' and r.get('arm')=='heavy' and r.get('charges')==4 and (r.get('gren') or {}).get('stun')==6 and r.get('drone')=='shield' and (r.get('upg') or {}).get('dmg')==2,{'menu':r0,'msg':m,'r':r})
+    # a single control: the main weapon, applied to the next jump; then back to the jumps' own kit
+    await ev("(()=>{lrPanel(null);ptToggle();return 1})()");await pg.wait_for_timeout(300)
+    await pg.select_option('#ptMenu select[data-lo="wpn"]','rifle');await pg.wait_for_timeout(200)
+    m=await ev("ptJump('plan')");await pg.wait_for_timeout(1500)
+    w=await ev("LR&&LR.bd?LR.bd.wpn:null")
+    await ev("(()=>{PTLO.on=false;return 1})()")
+    chk('a control changed in the menu (the main weapon: rifle) holds for the next jump',m=='' and w=='rifle',{'msg':m,'wpn':w})
+    await ev("(()=>{if(LR)lrPanel(null);if(!PLT.open)ptToggle();return 1})()")
     # a click on a jump closes the menu and lands there
     await pg.click('#ptMenu [data-pt="cantina"]');await pg.wait_for_timeout(1500)
     r=json.loads(await ev("(()=>{const el=document.getElementById('ptMenu');return JSON.stringify({closed:!el||el.hidden,at:!!(LR&&lrNear()&&lrNear().wkOver)})})()"))
@@ -135,6 +155,8 @@ async def main():
     chk('no page errors in the sandbox',not errs,errs[:5])
     # without ?playtest=1 there is no menu
     pg2=await ctx.new_page();await pg2.goto(GAME+'?name=Tester',wait_until='domcontentloaded');await pg2.wait_for_function('window.__dg&&__dg.ev("MDL.ready")',timeout=120000)
+    tb=await pg2.evaluate("(()=>{const b=document.getElementById('bPlaytest');return b?b.textContent+'|'+b.disabled:''})()")
+    chk('the title screen without the sandbox: a Playtest button (it reloads the page with ?playtest=1)',tb=='Playtest|false',tb)
     await pg2.evaluate("document.getElementById('mpName').value='Tester'");await pg2.evaluate("document.getElementById('bLaunch').click()");await pg2.wait_for_timeout(1500)
     await pg2.keyboard.press('F8');await pg2.wait_for_timeout(300)
     r=json.loads(await pg2.evaluate("c=>__dg.ev(c)","(()=>JSON.stringify({on:PLT.on,menu:!!document.getElementById('ptMenu'),btn:!!document.getElementById('ptBtn'),jump:ptJump('cantina')}))()"))

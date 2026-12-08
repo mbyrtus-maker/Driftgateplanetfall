@@ -145,7 +145,7 @@ function pfHoverFly(p,dt){const P=S.player;p.pfSpd=null;p.pfAuth=1;p.thrusting=f
   const tx=hx*fw+rx/rl*sd*PF_HV.side,tz=hz*fw+rz/rl*sd*PF_HV.side,a=Math.min(1,dt*PF_HV.acc);
   V.x+=(tx-V.x)*a;V.z+=(tz-V.z)*a;V.y+=(vy-V.y)*Math.min(1,dt*2.2);p.vx=V.x;p.vy=V.y;p.vz=V.z;
   // touchdown: slow and on the ground, she lands
-  if(!NET.cl&&pfSolid(W.sid)&&p.vy<=0&&pfAgl(p)-p.st.radius<4&&hyp(p.vx,p.vy,p.vz)<PF_HV.land){const c=landCandidate();if(c&&landOn(c.a))flash('Touchdown. W or E to lift off.')}}
+  if(!NET.cl&&pfSolid(W.sid)&&p.vy<=0&&pfAgl(p)-p.st.radius<4&&hyp(p.vx,p.vy,p.vz)<PF_HV.land){const c=landCandidate();if(c&&landOn(c.a))flash('Touchdown. W or F to lift off.')}}
 function pfHoverSet(on){const p=W&&W.player;if(!p||!pfIn(p))return false;p.pfHover=!!on;p._hv=on?{x:p.vx,y:p.vy,z:p.vz}:null;if(on){p.pfSpd=null;flash('Hover: W climb · S descend · nose down to move forward, up to back off · A/D slide · X for wing flight.')}else{const A=pfAero(S.player.cls,p.st);p.pfSpd=Math.max(hyp(p.vx,p.vy,p.vz),A.stall*1.05);p.pfSpool=1;flash('Wing flight: the engines swing aft and she accelerates to flying speed along the nose.')}return true}
 // lifting off from the ground starts you in hover, rising
 {const o=liftOff;liftOff=function(){const p=W&&W.player,on=!!(p&&p.landed&&p.landed.pfg);const r=o.apply(this,arguments);if(on&&p&&pfIn(p)){p.pfHover=true;p.vx=p.vz=0;p.vy=PF_HV.up*.6;p._hv={x:0,y:p.vy,z:0};flash('Lifting off in hover: W climb · S descend · nose down to move forward · X for wing flight.')}return r}}
@@ -265,13 +265,13 @@ PART.smask='pt_smask';PART_RC.smask={wire:2,coil:1};PART_COL.smask='#b48cff';ITE
 {const o=fixerTick;fixerTick=function(){const r=o.apply(this,arguments);try{if(NET.cl||S.training||S.unb)return r;S.bm=S.bm||[];if(Math.random()<.06&&S.bm.filter(x=>x.mask&&!x.taken&&S.T<x.until).length<2){
     const ps=Object.keys(S.stations).filter(sid=>FAC_IDS.includes(S.stations[sid].owner)&&sid!=='wr');if(ps.length){const at=pick(ps),D=S.stations[at],rating=D.kind==='core'?'Severe':'Heavy';
       S.bm.push({id:S.nextId++,kind:'sell',mask:1,from:at,to:at,f:D.owner,buyer:D.owner,item:'pt_smask',n:ri(2,5),rating,unit:Math.round(baseValue('pt_smask')*(1.6+BMX.sellK[rating])),until:S.T+1500})}}}catch(e){console.error(e)}return r}}
-// ---- the Landing kit works on the ground too: slow below the landing speed near the ground and press E
+// ---- the Landing kit works on the ground too: slow below the landing speed near the ground and press F
 {const o=landCandidate;landCandidate=function(){const r=o.apply(this,arguments),p=W&&W.player;if(!p||!pfIn(p))return r;if(!pfSolid(W.sid))return null;if(loadOn()&&!fitHas(S.player,'land'))return null;
   if(S.player.docked||W.dead||p.landed||W.docking||W.bridge)return null;const a=pfAgl(p)-p.st.radius;return a<60?{a:{pfGround:1,id:-1},d:Math.max(0,a)}:null}}
 {const o=landOn;landOn=function(a){if(!a||!a.pfGround)return o.apply(this,arguments);const p=W.player;apOn=false;if(hyp(p.vx,p.vy,p.vz)>LAND_SPD){flash(`Too fast to land. Slow below ${LAND_SPD} m/s.`,true);return false}
   qRot(p.q,0,0,1,_f);const n=pfNrm(W.sid,p.x,p.z);p.landed={pfg:1,aid:-1,nx:n[0],ny:n[1],nz:n[2],t:W.t,x:p.x,z:p.z,yaw:Math.atan2(_f.x,_f.z)};pfGroundPlace(p,p.landed);
   p.vx=p.vy=p.vz=0;p.wx=p.wy=p.wz=0;p.mining=null;p.thrusting=p.boosting=false;p.masked=true;p.shield=0;p.boot=0;unTargetPlayer(p);for(const m of W.missiles)if(m.tgt===p)m.tgt=null;if(W.lock){W.lock.p=0;W.lock.locked=false}
-  if(NET.cl)netSend({t:'land',on:1});SFX.clunk();flash(`Landed. Systems down: you are off enemy sensors beyond ${MASK_NEAR} m. E to lift off.`);return true}}
+  if(NET.cl)netSend({t:'land',on:1});SFX.clunk();flash(`Landed. Systems down: you are off enemy sensors beyond ${MASK_NEAR} m. F to lift off.`);return true}}
 function pfGroundPlace(p,L){const h=pfH(W.sid,L.x,L.z),n=pfNrm(W.sid,L.x,L.z);L.nx=n[0];L.ny=n[1];L.nz=n[2];const bl=shipBelly(p)+1.5;p.x=L.x+n[0]*bl;p.y=PF.Y+h+n[1]*bl;p.z=L.z+n[2]*bl;
   let fx=Math.sin(L.yaw),fz=Math.cos(L.yaw);const fd=fx*n[0]+fz*n[2];let Fx=fx-n[0]*fd,Fy=-n[1]*fd,Fz=fz-n[2]*fd;const l=hyp(Fx,Fy,Fz)||1;qLook(Fx/l,Fy/l,Fz/l,n[0],n[1],n[2],p.q)}
 {const o=landedTick;landedTick=function(dt){const p=W.player,L=p&&p.landed;if(!L||!L.pfg)return o.apply(this,arguments);p.vx=p.vy=p.vz=0;p.shield=0;p.thrusting=p.boosting=false;p.mining=null;

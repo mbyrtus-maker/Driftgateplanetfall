@@ -24,7 +24,7 @@
 //    distance, then the same 0.7 s): the ship comes round onto the bay's axis, flies in level through the field and is
 //    gone inside; leaving takes the same 5.5 s and comes back out through the field along the lane;
 //  - the autopilot (with no other destination, within 2.6 km of a tower bay you may use) climbs over the rooftops, comes
-//    down at the end of the lane and stands off the mouth: "Arrived at the bay. Press E to dock."
+//    down at the end of the lane and stands off the mouth: "Arrived at the bay. Press F to dock."
 // Graphics and docking position only: who may land, the speed limit, what each pad offers, prices and messages between
 // games are the colony pads' own (coDock, coDockNow, dockCtx are called as they were).
 // (3 Dec 2026, the user: "move the bays in towers up higher on the tower") the bay stood halfway up its tower; it stands
@@ -257,7 +257,7 @@ function lbAuto(p,T,dt){const c=coById(T.E.col),w=lbWorld(T),sc=p.st.radius*1.25
   else{// over the midtown's roofs; over everything when the way crosses the colony's core
     let top=w.y+320;try{const ax=ex-p.x,az=ez-p.z,t=clamp(((c.x-p.x)*ax+(c.z-p.z)*az)/(ax*ax+az*az||1),0,1);if(hyp(p.x+ax*t-c.x,p.z+az*t-c.z)<CO_R[c.stage]*.2+400)top=Math.max(top,PF.Y+(pfGas(c.sid)?coDeck(c.sid,c.x,c.z):coGround(c.sid,c.x,c.z))+coTop(c)+150)}catch(e){}const low=clamp((top-80-p.y)/300,0,1),run=Math.min(900,de)*(1-low);tx=p.x+(ex-p.x)/(de||1)*run;tz=p.z+(ez-p.z)/(de||1)*run;ty=top;m=.85}
   const dx=tx-p.x,dy=ty-p.y,dz=tz-p.z,d=hyp(dx,dy,dz)||1,err=faceDir(p,last?-fx:dx,last?0:dy*.3,last?-fz:dz,dt);steer(p,tx,ty,tz,dt,true,m);p.thrusting=true;
-  if(last&&d<45&&hyp(p.vx,p.vy,p.vz)<40){apOn=false;W.apSet=null;W.tgt=null;try{pfHoverSet(true)}catch(e){}flash('Arrived at the bay. Press E to dock.')}return true}
+  if(last&&d<45&&hyp(p.vx,p.vy,p.vz)<40){apOn=false;W.apSet=null;W.tgt=null;try{pfHoverSet(true)}catch(e){}flash('Arrived at the bay. Press F to dock.')}return true}
 {const o=autopilot;autopilot=function(p,dt){let T=null;try{T=apTarget()}catch(e){T=null}if(T&&T.kind==='lbay'&&T.ref&&T.ref.lb){W.tgt=T;W.apSet=T;return lbAuto(p,T.ref.lb,dt)}return o.apply(this,arguments)}}
 
 // ---- the HUD: a marker at each bay mouth (the open pads keep their own), and the fly-in's progress

@@ -55,7 +55,7 @@ function wkcJoinKey(){const on=wkcCanJoin();if(on){netSend({t:'bdjoin',wk:on.wk,
 // in a shared galaxy a guest goes in only with the host
 {const o=wkWreckEnter;wkWreckEnter=function(t){if(NET.cl){if(!wkcJoinKey())flash('In a shared galaxy the host leads the way in: they go first, you follow.',true);return true}return o.apply(this,arguments)}}
 {const o=asbKey;asbKey=function(){try{if(NET.cl&&W&&!LR&&!W.bdAsk&&wkcJoinKey())return true}catch(e){lrErr(e)}return o.apply(this,arguments)}}
-addEventListener('keydown',e=>{try{if(e.repeat||!NET.cl||!S||!W||!W.player||LR)return;const tg=e.target;if(tg&&(tg.tagName==='INPUT'||tg.tagName==='TEXTAREA'||tg.isContentEditable))return;if(!$('dock').hidden)return;if(e.code!==(KEYB.mine||KEY_DEF.mine))return;if(wkcJoinKey()){e.preventDefault();e.stopImmediatePropagation()}}catch(err){lrErr(err)}},true);
+addEventListener('keydown',e=>{try{if(e.repeat||!NET.cl||!S||!W||!W.player||LR)return;const tg=e.target;if(tg&&(tg.tagName==='INPUT'||tg.tagName==='TEXTAREA'||tg.isContentEditable))return;if(!$('dock').hidden)return;if(e.code!==keyPh('act'))return;if(wkcJoinKey()){e.preventDefault();e.stopImmediatePropagation()}}catch(err){lrErr(err)}},true);
 {const o=clientRecv;clientRecv=function(m){try{if(m&&m.t==='wkco'){MP.wkco=m.on?m:null;if(m.on&&!(MP.wkcoT>performance.now())&&S&&S.player&&!S.player.docked&&!LR){MP.wkcoT=performance.now()+60000;feed(`⌖ ${m.host} has gone into ${m.name}: come alongside and press ${kb('mine')} to follow.`,'warn')}return}
     if(m&&m.t==='wkmsg'){if(LR&&LR.mirror){dockErr=m.m||'';try{lrPanelDraw()}catch(e){}}return}}catch(e){lrErr(e)}return o.apply(this,arguments)}}
 {const o=bdcEnter;bdcEnter=function(m){if(m&&m.wk){wkcEnter(m);return}return o.apply(this,arguments)}}

@@ -149,7 +149,7 @@ function pwKey(){const p=W&&W.player,P=S.player,sid=W&&W.sid;if(!p||!PLANETS[sid
   if(side==='a'&&best.d<=0)best.own='a';feed(`You landed ${n} compan${n===1?'y':'ies'}${sup?` and ${sup} t of supplies`:''} at a drop zone on ${PLANETS[sid].name} for ${pwSideName(side==='a'?W2.att:W2.def)}.`,'good');save();return true}
 {const o=prKey;prKey=function(){try{if(pwKey())return true}catch(e){console.error(e)}return o.apply(this,arguments)}}
 addEventListener('keydown',e=>{try{if(e.repeat||!S||!W||!W.player)return;const t=e.target;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.isContentEditable))return;if(!$('dock').hidden)return;
-  if(e.code!==(KEYB.mine||KEY_DEF.mine))return;if(pfIn(W.player)||!PLANETS[W.sid])return;if(pwKey()){e.preventDefault();e.stopImmediatePropagation()}}catch(err){console.error(err)}},true);
+  if(e.code!==keyPh('act'))return;if(pfIn(W.player)||!PLANETS[W.sid])return;if(pwKey()){e.preventDefault();e.stopImmediatePropagation()}}catch(err){console.error(err)}},true);
 // ---- troops at the spaceport
 {const o=coHtml;coHtml=function(c,P){let h=o.apply(this,arguments);try{const mine=c.owner==='player',pool=c.store.trp||0,cap=pwCap(),ally=FAC_IDS.includes(c.owner)&&P.sworn===c.owner;
   const w=S.pw&&S.pw[c.sid],W2=w&&w.war;let x=`<div class="rt" style="margin-top:12px"><span>Troops</span><span class="rv">${P.troops||0} aboard · room for ${cap}</span></div>`;
@@ -208,7 +208,7 @@ const PF_GATE_TINT0=[...PF_GATE_TINT];
 {const o=drawOverlay;drawOverlay=function(){const r=o.apply(this,arguments);try{if(!S)return r;const p=W&&W.player;if(!p||!PLANETS[W.sid]||S.player.docked||W.dead||pfIn(p))return r;const w=S.pw&&S.pw[W.sid];if(!w)return r;const c0=octx,g=pfGeo(W.sid),d=hyp(p.x-g.ring.x,p.y-g.ring.y,p.z-g.ring.z);
   if(!w.war&&w.hp>=w.max&&!(w.dark>S.T))return r;c0.save();c0.font='600 13px "JetBrains Mono",monospace';c0.textAlign='center';c0.fillStyle=w.dark>S.T?'rgba(255,150,90,.95)':'rgba(236,228,207,.92)';
   const txt=w.dark>S.T?`PLANETARY GATE DARK · ${Math.ceil((w.dark-S.T)/60)} MIN`:`PLANETARY GATE ${Math.round(w.hp/w.max*100)}%${w.holder?' · held by '+pwSideName(w.holder):''}`;c0.fillText(txt,VW/2,70);
-  const P=S.player,side=pwMine(W.sid);let hint='';if(d<2500){if(w.dark>S.T&&side==='a')hint=`${kb('mine')}: bombardment run`;else if((P.troops||0)>=PW.stormN&&w.hp<=w.max*PW.storm&&!(w.dark>S.T)&&d<1300)hint=`${kb('mine')}: storm the gate with ${PW.stormN} companies`}
+  const P=S.player,side=pwMine(W.sid);let hint='';if(d<2500){if(w.dark>S.T&&side==='a')hint=`${kb('act')}: bombardment run`;else if((P.troops||0)>=PW.stormN&&w.hp<=w.max*PW.storm&&!(w.dark>S.T)&&d<1300)hint=`${kb('act')}: storm the gate with ${PW.stormN} companies`}
   if(hint){c0.fillStyle='rgba(127,227,160,.95)';c0.fillText(hint,VW/2,90)}c0.restore()}catch(e){console.error(e)}return r}}
 {const o=renderMapSide;renderMapSide=function(){const r=o.apply(this,arguments);try{const w=S.pw&&S.pw[mapSel],el=$('mapSide');if(w&&w.war&&el){const W2=w.war,t=`⚔ ${pwSideName(W2.att)} against ${pwSideName(W2.def)}: ${W2.ph==='siege'?'siege, gate '+Math.round(w.hp/w.max*100)+'%':'ground war, '+W2.z.filter(z=>z.own==='a').length+' of '+W2.z.length+' zones taken'}${w.dark>S.T?' · gate dark':''}`;
   const nt=[...el.querySelectorAll('.note')].find(n=>/^Planet:/.test(n.textContent));if(nt)nt.insertAdjacentHTML('afterend',`<div class="note" style="margin:0 0 8px;color:#ffb070">${esc(t)}</div>`)}}catch(e){}return r}}

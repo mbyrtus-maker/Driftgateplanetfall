@@ -58,7 +58,7 @@ function autopilot(p,dt){if(W.apSet&&W.tgt&&W.tgt.ref!==W.apSet.ref&&W.tgt.kind=
     const ax=g.x-d.x*300,ay=g.y-d.y*300,az=g.z-d.z*300,ex=ax-p.x,ey=ay-p.y,ez=az-p.z,de=hyp(ex,ey,ez)||1,er=faceDir(p,ex,ey,ez,dt);if(er<.6)steer(p,ax,ay,az,dt,true,1);else brake(p,dt*.4);p.thrusting=er<.6;return true}else if(T.kind==='station'||T.kind==='outpost')stand=230;else if(T.kind==='ast')stand=astR(R)+140;else if(T.kind==='ship')stand=180;else if(T.kind==='beacon')stand=90;else stand=0;
   const dx=R.x-p.x,dy=R.y-p.y,dz=R.z-p.z,d=hyp(dx,dy,dz)||1,tx=R.x-dx/d*stand,ty=R.y-dy/d*stand,tz=R.z-dz/d*stand;
   const err=faceDir(p,dx,dy,dz,dt);if(err<.6)steer(p,tx,ty,tz,dt,arrive,1);else brake(p,dt*.4);p.thrusting=err<.6;
-  if(arrive&&d-stand<40&&hyp(p.vx,p.vy,p.vz)<40){apOn=false;flash(T.kind==='station'||T.kind==='outpost'?'Arrived. Press E to dock.':'Arrived.');return true}return true}
+  if(arrive&&d-stand<40&&hyp(p.vx,p.vy,p.vz)<40){apOn=false;flash(T.kind==='station'||T.kind==='outpost'?'Arrived. Press F to dock.':'Arrived.');return true}return true}
 // auto-level: when you are not rolling, ease the wings back level with the sector plane (skipped when pointing near straight up or down)
 function levelRoll(p,dt){if(S.player.level===false)return;qRot(p.q,0,0,1,_f);if(Math.abs(_f.y)>.88)return;qRot(p.q,1,0,0,_r);qRot(p.q,0,1,0,_u);const err=Math.atan2(_r.y,_u.y);if(Math.abs(err)<.002)return;qMul(p.q,qAxis(0,0,1,-err*Math.min(1,2.4*dt),_qa),p.q);qNorm(p.q)}
 function startPlayerBuild(){if(!W||S.player.docked||(W===LW&&W.dead&&!CTX))return;if(NET.cl){netSend({t:'build'});return}const P=S.player,p=W.player;
@@ -275,7 +275,7 @@ function dockR(D){const E=D.E;return D.kind==='station'||D.kind==='outpost'?(E.r
 function dockValid(D){const E=D.E;if(D.kind==='station')return W.stationEnt===E&&canDock(E);if(D.kind==='outpost')return W.outpostEnt===E&&canDock(E);
   if(!E.alive||!W.ents.includes(E))return false;if(D.kind==='turret')return!(E.tur&&E.tur.gunner&&E.tur.gunner!=='local');return true}
 function startDocking(E,kind){const p=W.player;apOn=false;W.docking={E,kind,t:0,st:0,ox:p.x-E.x,oy:p.y-E.y,oz:p.z-E.z,port:null};if(kind==='station'||kind==='outpost'){const pi=nearestPort(E,p);if(pi>=0)W.docking.port=pi}if(kind==='frigate')W.docking.berth=nearestBerth(E,p,S.player.cls);SFX.dockGrab();
-  flash(kind==='frigate'?(carBay(E)?`Landing on ${E.tok.name}'s flight deck in ${DOCK_T} s. E to abort.`:`Docking with ${E.tok.name}: hangar lift in ${DOCK_T} s. E to abort.`):kind==='turret'?`Boarding the heavy bomber turret in ${DOCK_T} s. E to abort.`:`Docking clamps engaged: ${DOCK_T} s to the hangar. E to abort.`);return true}
+  flash(kind==='frigate'?(carBay(E)?`Landing on ${E.tok.name}'s flight deck in ${DOCK_T} s. F to abort.`:`Docking with ${E.tok.name}: hangar lift in ${DOCK_T} s. F to abort.`):kind==='turret'?`Boarding the heavy bomber turret in ${DOCK_T} s. F to abort.`:`Docking clamps engaged: ${DOCK_T} s to the hangar. F to abort.`);return true}
 function abortDocking(msg){const D=W&&W.docking;if(!D)return;W.docking=null;dockHydStop();const p=W.player,E=D.E;p.vx=E.vx||0;p.vy=E.vy||0;p.vz=E.vz||0;SFX.dockAbort();if(msg)flash(msg,true)}
 function dockingUpdate(dt){const D=W.docking,p=W.player,E=D.E;pbuildTick(dt);
   if(W.dead||!p.alive){W.docking=null;dockHydStop();return}

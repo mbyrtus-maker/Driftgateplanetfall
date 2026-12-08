@@ -465,7 +465,7 @@ table.t td.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white
         <div class="roles" id="roles"></div>
         <div class="step"><i>4</i><span>Choose your ship</span></div>
         <div class="shippick"><div class="ships" id="clsrow"></div><div class="shipcard" id="shipcard"></div></div>
-        <div class="note snote">Mouse steers (offset from centre) · W thrust · S brake · A/D roll · Shift afterburner · Click or Space fires · 1/2 kinetic or laser · T/Q target hostiles · C missile when locked · B flares · F mines · E docks · V camera · M map · H full manual. You can change hull later at any shipyard.</div>
+        <div class="note snote">Mouse steers (offset from centre) · W thrust · S brake · A/D roll · Shift afterburner · Click or Space fires · 1/2 kinetic or laser · T/Q target hostiles · C missile when locked · B flares · E mines · F docks · V camera · M map · H full manual. You can change hull later at any shipyard.</div>
       </div>
       <div class="startfoot">
         <div class="ssum" id="ssum"></div>
@@ -613,7 +613,7 @@ table.t td.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white
             <p>The mouse steers and <kbd>W</kbd> thrusts. <kbd>Shift</kbd> lights the afterburner, which drains the reactor, your ship's energy store. The reactor does not recharge while the afterburner burns.</p>
             <p>Flight assist (<kbd>X</kbd>) bleeds off sideways slip, so you fly where you point. Switch it off to drift on your heading and turn freely.</p>
             <p>To jump, point your nose straight through a gate ring, within 20°, and hold steady. The gate counts down 5 seconds, then flings you to the next system.</p>
-            <p>Open the galaxy map (<kbd>M</kbd>), pick a system and choose Set course here. Autopilot (<kbd>J</kbd>) then flies you to your target or the next gate. Press <kbd>E</kbd> near a station to dock.</p>
+            <p>Open the galaxy map (<kbd>M</kbd>), pick a system and choose Set course here. Autopilot (<kbd>J</kbd>) then flies you to your target or the next gate. Press <kbd>F</kbd> near a station to dock.</p>
             <div class="h3">Planets</div>
             <p>Fifteen systems have a planet: rock, ice, jungle and ocean worlds, and six gas giants. Planets are vast, far beyond the system's edge: you can't fly to one, only through its gate.</p>
             <p>Each planet's <b>planetary gate</b> is a ring several times a jumpgate's size, built into a gate station run by the power that holds the system. Gate control scans you as you come in: fly through below your top speed (no afterburner) and you pass. Too fast and you're turned away. Leaving has no speed limit.</p>
@@ -622,16 +622,16 @@ table.t td.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white
             <p>In the air your ship flies like a jet: it goes where the nose points. <kbd>W</kbd> is full throttle, nothing held is cruise and <kbd>S</kbd> throttles down; the engine takes a moment to spool. Climbing costs speed and diving gains it. Steering left or right <b>banks you into the turn</b>; let go and she rolls level and holds her height. Too slow and you <b>stall</b>: the nose drops and you sink. A full hold handles twice as badly as in space. Hitting the ground damages your hull.</p>
             <p>A gas giant's gate opens into its <b>upper atmosphere</b>, above a deck of cloud. Dive into the clouds to hide: sight is short in there. Below about 500 m into the deck the pressure starts to crush your hull.</p>
             <p><b>Terrain and cloud block sight and radar</b>, for you and for anyone hunting you. Break line of sight for 8 seconds and a patrol loses you: a clean escape that adds no heat. Hostiles that had you in their sights follow you through the gate a few seconds later. At night patrols see less far.</p>
-            <p>With a <b>Landing kit</b> you can set down on solid ground: slow below 70 m/s near the ground and press <kbd>E</kbd>. A <b>surface Lair</b> can be built near the ground of any solid world; only a hostile scout within 2 km with line of sight can find it.</p>
+            <p>With a <b>Landing kit</b> you can set down on solid ground: slow below 70 m/s near the ground and press <kbd>F</kbd>. A <b>surface Lair</b> can be built near the ground of any solid world; only a hostile scout within 2 km with line of sight can find it.</p>
             <div class="h3">Gases, deposits and rigs</div>
             <p>Five <b>gases</b> come only from the gas giants: Hydrane, Nitrel, Kryon, Solvene and Helion. They make the <b>gas components</b>: Fuel Cell (Hydrane), Coolant Pack (Nitrel), Plasma Cell (Kryon), Catalyst (Solvene) and Fusion Core (Helion). Every upgrade from grade 2 up takes one: drives and reactors a Fuel Cell, shield emitters a Plasma Cell, fire control, blast rigs and weapon parts a Coolant Pack; grades 4 and 5 add a Catalyst, grade 5 a Fusion Core. Each is made of its gas alone (3 Hydrane, 3 Nitrel, 2 Kryon, 2 Solvene, 2 Helion). The powers' stations start with enough for grade 2, and a main station's upgrade stock restocks Fuel Cells, Coolant Packs and Plasma Cells as it does plate. The makers' works also build their parts at grade 2. A power with no gas components left fields only grade 1 ships.</p>
             <p><b>Surveys are Scout work.</b> Fly a Scout below 600 m over a solid world and it picks up the ore deposits within about 2 km (marked on your HUD). Land within 300 m of one and press <kbd>F</kbd> for a core sample: its ore and tonnage. In a gas giant, dive into a band under the cloud tops (Upper 0–160 m, Middle 160–330 m, Deep 330–500 m: the deeper, the rarer the gas) and press <kbd>F</kbd> to launch a probe: it reads the wells of that band within 2.6 km. Sampled deposits and probed wells are <b>survey data</b>: any power's station buys the sites it doesn't know (Overview), and may then rig them itself.</p>
             <p><b>Gas jobs.</b> The powers know only the Upper band of their nearest gas giant at the start, and run their first rigs there. Everything deeper takes work, posted on the Jobs board (Take job reserves it for an hour): <b>Prospect</b> (probe a band of a gas giant with a Scout and hand the survey in at the power's station), <b>Rig Build</b> (load the power's Rig Kit at its home station in a Heavy Hauler and deploy it on the well: the rig is theirs; a kit taken off the job and not returned counts as theft) and <b>Gas Delivery</b> (dock at the power's rig, load its output and unload at its home station, paid per unit, part loads too). A job nobody takes is done by the power itself after 15 minutes: a probe run, a kit convoy or its own freighter. No gas reaches a station unless a ship carries it there.</p>
-            <p>A <b>Rig Kit</b> (180 t, a Heavy Hauler's load) claims a sampled deposit or probed well: land beside the deposit, or hold near the well's position over the cloud tops, and press <kbd>F</kbd>. A rig burns a tonne of gas every 2 minutes: a gas rig runs on what it pumps, an ore rig on gas you store in its silo (Hydrane first, any gas will do). Every 2 minutes it takes an Alloy Plate for upkeep (without plate it runs at half rate). It fills a 300 t silo. Fly close and press <kbd>E</kbd> to dock: store fuel and plate, load the output. Deposits and wells run out. Any rig can be raided or sabotaged by docking with it, and the Unbound raid rigs nobody is watching. The three powers run their own rigs at planets near home, supplied and emptied by convoy.</p>
+            <p>A <b>Rig Kit</b> (180 t, a Heavy Hauler's load) claims a sampled deposit or probed well: land beside the deposit, or hold near the well's position over the cloud tops, and press <kbd>F</kbd>. A rig burns a tonne of gas every 2 minutes: a gas rig runs on what it pumps, an ore rig on gas you store in its silo (Hydrane first, any gas will do). Every 2 minutes it takes an Alloy Plate for upkeep (without plate it runs at half rate). It fills a 300 t silo. Fly close and press <kbd>F</kbd> to dock: store fuel and plate, load the output. Deposits and wells run out. Any rig can be raided or sabotaged by docking with it, and the Unbound raid rigs nobody is watching. The three powers run their own rigs at planets near home, supplied and emptied by convoy.</p>
             <div class="h3">Colonies</div>
             <p>A planet can hold one <b>colony</b>. It grows through four stages: <b>Outpost</b> (1–5k people), <b>Town</b> (5–25k), <b>City</b> (25–80k) and <b>Metropolis</b> (80–200k). Every stage eats: Food and Alloy Plate from the start, Med Supplies from Town, Fuel Cells from City, Plasma Cells and Catalyst at a Metropolis. With every need in stock it grows; at the next stage's size and 30 minutes supplied, it moves up. Two needs short for half an hour and it shrinks, unrest rises, and it can drop a stage.</p>
             <p>Colonies pay their owner tax (through Compact trade, less with unrest) and fill their store with the planet's ore or gas; from City up they turn ore into Alloy Plate and Conduit. Jungle and ocean colonies farm <b>Food</b> from the local <b>Biomass</b>, which regrows fastest around small colonies and slowest around a Metropolis. <b>Med Supplies</b> are made from Solvene, Kryon and Conduit.</p>
-            <p>Each power starts with a Town and may found more. Found your own with a <b>Colony Kit</b> (190 t, a Heavy Hauler's load): declare your company a faction first (a company cannot found colonies), then fly under 3 km over the ground (no need to land) and press <kbd>F</kbd> or use the build menu. The colony is laid out ahead of you, its centre about 900 m off and clear of the exit ring, never under your ship, on a planet with no colony in a system no hostile power holds. Colonies are huge: an Outpost spreads about 3 km across, and a Metropolis covers nearly the whole surface, its towers solid and high-altitude air traffic overhead. Streams of air cars run in lanes over its avenues, round it and high above its towers. A colony has one landing pad per stage: the <b>Spaceport</b> (its needs, supply route and store), a <b>Market pad</b> from Town (buy its produce, sell it goods), a <b>Shipyard pad</b> from City (fabricate, refit, change hulls) and an <b>Exchange pad</b> at a Metropolis (contracts and jobs); the raised pads are marked on your HUD. Press <kbd>E</kbd> within about 2.5 km of a pad to be talked down onto it; launching takes off vertically, then noses over into flight. Docked, you see its needs and set a <b>supply route</b>: Compact haulers bring its needs from one of your vaults or stations whenever it runs low. A power's colony buys the supplies it's short of, paying up to 2.5 times their value. When a hostile power holds the planet's system the colony is <b>blockaded</b>: no supply convoy gets through, and it lives off its stock.</p>
+            <p>Each power starts with a Town and may found more. Found your own with a <b>Colony Kit</b> (190 t, a Heavy Hauler's load): declare your company a faction first (a company cannot found colonies), then fly under 3 km over the ground (no need to land) and press <kbd>F</kbd> or use the build menu. The colony is laid out ahead of you, its centre about 900 m off and clear of the exit ring, never under your ship, on a planet with no colony in a system no hostile power holds. Colonies are huge: an Outpost spreads about 3 km across, and a Metropolis covers nearly the whole surface, its towers solid and high-altitude air traffic overhead. Streams of air cars run in lanes over its avenues, round it and high above its towers. A colony has one landing pad per stage: the <b>Spaceport</b> (its needs, supply route and store), a <b>Market pad</b> from Town (buy its produce, sell it goods), a <b>Shipyard pad</b> from City (fabricate, refit, change hulls) and an <b>Exchange pad</b> at a Metropolis (contracts and jobs); the raised pads are marked on your HUD. Press <kbd>F</kbd> within about 2.5 km of a pad to be talked down onto it; launching takes off vertically, then noses over into flight. Docked, you see its needs and set a <b>supply route</b>: Compact haulers bring its needs from one of your vaults or stations whenever it runs low. A power's colony buys the supplies it's short of, paying up to 2.5 times their value. When a hostile power holds the planet's system the colony is <b>blockaded</b>: no supply convoy gets through, and it lives off its stock.</p>
             <p><b>Your colony's crews and jobs.</b> A colony of yours takes up to four crews (Company → Holdings → your colony → Crews &amp; guards, or its dock's Manage tab). Haulers fly <b>Supply runs</b>: to the nearest market that deals with you and back, buying what the colony is shortest of (Food, Alloy Plate, Med Supplies) with your credits. Fighters on <b>Guard</b> are stationed at its planetary gate in space, where they fight what comes near, and slow a siege of the gate (20% each, up to three); one shot down is a crew lost. Crews draw wages from the treasury and an Alloy Plate a crew-hour from the colony's store; mining hulls have nothing to mine there. <b>Post a job</b> there too: Supply, Sell from its store, or Guard, paid as at a depot.</p>
             <div class="h3">Taking planets</div>
             <p>A power whose forces hold a planet's system besieges a hostile power's colony there: its <b>gate</b> wears down, and your shots on the gate count too. Below 40% a side with troops can <b>storm the gate</b> (it then scans for that side): fly within about 1.3 km of the ring and press <kbd>F</kbd> with 2 companies aboard. At zero the gate goes <b>dark</b> for 20 minutes: no scans, no defence fighters, anyone passes.</p>
@@ -658,7 +658,7 @@ table.t td.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white
             <p>Unbound havens post a smuggling job: carry a <b>Hidden Market Kit</b> (contraband: the gate scan finds it unless your hold is masked or the gate is dark) to a planet with a colony, land at least 2.5 km from the colony and press <kbd>F</kbd>. A <b>hidden market</b> buys contraband and stolen goods and sells supplies; a colony that runs short buys from it at two and a half times the price, which keeps a blockaded colony alive but drains its owner and stirs unrest.</p>
             <div class="h3">Flying low</div>
             <p>On a planet, flying into the ground or a building at more than 40 m/s destroys your ship. Slower than that (settling in to land, a nudge while hovering) it only bumps. Land within 60 m of the ground below 70 m/s.</p>
-            <p><b>Hover (VTOL)</b>: in a planet's air, <kbd>X</kbd> switches between wing flight and hover (in space it's still flight assist). Hovering, <kbd>W</kbd> climbs at 60 m/s (Shift: 100), <kbd>S</kbd> descends at 55 m/s, and with neither she holds her height; tip the nose down to move forward or up to back off, <kbd>A</kbd>/<kbd>D</kbd> slide sideways, the mouse turns you. Hold <kbd>S</kbd> to the ground and she flares and lands herself. <kbd>W</kbd> (or <kbd>E</kbd>) lifts off from the ground, straight up in hover. Press <kbd>X</kbd> again and the engines swing aft: she leaves along her nose at flying speed.</p>
+            <p><b>Hover (VTOL)</b>: in a planet's air, <kbd>X</kbd> switches between wing flight and hover (in space it's still flight assist). Hovering, <kbd>W</kbd> climbs at 60 m/s (Shift: 100), <kbd>S</kbd> descends at 55 m/s, and with neither she holds her height; tip the nose down to move forward or up to back off, <kbd>A</kbd>/<kbd>D</kbd> slide sideways, the mouse turns you. Hold <kbd>S</kbd> to the ground and she flares and lands herself. <kbd>W</kbd> (or <kbd>F</kbd>) lifts off from the ground, straight up in hover. Press <kbd>X</kbd> again and the engines swing aft: she leaves along her nose at flying speed.</p>
             <div class="h3">Everything moves by ship</div>
             <p>Apart from what the galaxy starts with, goods only change systems aboard a ship: ore is cut by miners (every station, freeport and the Wrack has its own), gas by rigs, and everything else rides a freighter you can see, escort or raid. That includes plunder, prospected ore, the Unbound's fencing and contraband, war supplies, labs' parts (a supply-run job on the board) and a power's traders at your depot. A power's warehouse is at its home station; any other station it holds keeps its own store. Within one system, stations, colonies, rigs and planets share goods directly. The Brood is the exception: the hive feeds its holdings directly.</p>
             <p>Every new grade a maker launches is a headline in the news and on the ticker, and the <b>Upgrades</b> card on every dock's Overview keeps the latest five with where they're on sale.</p>
@@ -669,14 +669,14 @@ table.t td.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white
             <p>Nothing reloads in flight. Docking rearms your rounds, missiles, torpedoes and charges, and you pay the station for them.</p>
             <p>Shields recharge once you go a few seconds without being hit. Missiles hit hardest after a shield is down.</p>
             <p><b>Torpedoes</b> are siege weapons, carried only by Bombers and Heavy Bombers. They crack stations and capital ships but do little to small ships. Guns and missiles only chip a station's armour.</p>
-            <p>A <b>Landing kit</b> lets you hide on a rock. Slow below 70 m/s beside an asteroid and press <kbd>E</kbd>: your systems power down, and enemies lose you beyond 320 m. On lift-off, weapons stay cold for 4 seconds and shields charge from empty.</p>
+            <p>A <b>Landing kit</b> lets you hide on a rock. Slow below 70 m/s beside an asteroid and press <kbd>F</kbd>: your systems power down, and enemies lose you beyond 320 m. On lift-off, weapons stay cold for 4 seconds and shields charge from empty.</p>
             <p>Miners and haulers carry guard drones that launch with you and defend your ship. They need a Drone controller fitted.</p>
             <p>If a hull you bought is destroyed, you relaunch in a free starter hull. Hull insurance, sold at the Shipyard, covers 30 minutes and pays 70% toward a replacement.</p>
             <div class="h3">Corvettes</div>
             <p>The <b>corvette</b> is the biggest ship you fly yourself: a small capital, twice a Heavy Bomber, half an escort. It takes <b>Pilot level 8</b> and costs 20,000 cr at any station shipyard. Each line has its own: the Halcyon Egret, the Varkesh Mastiff, the Ostrova Chancel and your faction's Yeoman. The Unbound fly the Brigand and the Brood the Matron: no sockets, a fixed kit.</p>
             <p>It has <b>three sockets</b>. Modules are <b>Corvette Parts</b>: buy them in a market or fabricate them, then fit them free at any dock under Loadout. One Intel Suite and one Stealth Suite to a ship. Every module costs some speed by its mass.</p>
             <p><b>Weapons Bay</b>: a turret on its own arc (cannon, laser, or point defence that shoots missiles and torpedoes first). <b>Payload Bay</b>: missiles, torpedoes or swarm volleys, rearmed at docks. <b>Hangar Bay</b>: two berths, each two guard drones or a hired wingman. <b>Tender Bay</b>: repairs and recharges friendly ships within 400 m from stores bought at docks. <b>Troop Bay</b>: three companies that board a beaten capital ship (shields down, hull under 30%, within 700 m). <b>Cargo Bay</b>: +80 t. <b>Smuggling Bay</b>: +30 t that slips most customs scans (only the Unbound sell it). <b>Intel Suite</b>: radar for cloaked ships and Lairs, live markets, a reusable claim marker and two recon drones. <b>Stealth Suite</b>: cloak with <kbd>K</kbd>. <b>Engine Booster</b>: faster, quicker to turn and through gates. <b>Prospector</b>: charts a planet's wells or deposits.</p>
-            <p>Every seat is crewed by an AI gunner. <kbd>9</kbd> opens the console (Crew, Hangar, Tender, Troops, Intel, Stealth, Prospector); from Crew you can take a gunner's seat, or stand up and <b>walk the bridge</b> (<kbd>-</kbd> leaves your seat, and takes the helm again) (W A S D, E at the helm, the module console or a gunner's station) while the autopilot holds course. A Hangar's fighter berth carries your own ship (berth it at a dock under Loadout, launch from the console, press <kbd>9</kbd> near the corvette to land again) or a friend's fighter in multiplayer. Capital slips at your own Orbital Shipyard open once you declare your faction. <kbd>8</kbd> is <b>Hold Fire</b>: your gunners hold every shot (a cloak survives only while nobody fires). Corvette jobs at the powers' stations and freeports ask for these modules.</p>
+            <p>Every seat is crewed by an AI gunner. <kbd>9</kbd> opens the console (Crew, Hangar, Tender, Troops, Intel, Stealth, Prospector); from Crew you can take a gunner's seat, or stand up and <b>walk the bridge</b> (<kbd>-</kbd> leaves your seat, and takes the helm again) (W A S D, F at the helm, the module console or a gunner's station) while the autopilot holds course. A Hangar's fighter berth carries your own ship (berth it at a dock under Loadout, launch from the console, press <kbd>9</kbd> near the corvette to land again) or a friend's fighter in multiplayer. Capital slips at your own Orbital Shipyard open once you declare your faction. <kbd>8</kbd> is <b>Hold Fire</b>: your gunners hold every shot (a cloak survives only while nobody fires). Corvette jobs at the powers' stations and freeports ask for these modules.</p>
             <div class="h3">Mining</div>
             <p>Only mining hulls fit mining tools. Press <kbd>R</kbd> to target the nearest rock and see the ore it holds.</p>
             <p>The <b>mining laser</b> is slow and safe. Point at the rock from a few hundred metres and hold <kbd>F</kbd>. The beam cuts ore into your hold wherever it meets the rock. Rings don't matter to the laser; they are for charges.</p>
@@ -738,7 +738,7 @@ table.t td.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white
             <p>A Station holds its system for you, and its hull and shield are stronger. It keeps the Depot's miners, modules and crews.</p>
             <p><b>Buildings and modules.</b> A Station has two separate things to build, both on its Works page. Its five <b>buildings</b> set its level, up to 5. Choose from Shipyard, External storage, Defence platform, Hangar, Forge and Market wing.</p>
             <p><b>Development modules</b> are different: storage, production, defence, armour and fighter hangars, for a Depot or a Station. They never raise a Station's level. A base holds two until you build Life support, which makes room for more.</p>
-            <p>A Shipyard building lays down capital ships: an Escort at Station level 3, a Destroyer at level 4 and a Carrier at level 5. Fly up to your capital ship and press <kbd>E</kbd> to board it.</p>
+            <p>A Shipyard building lays down capital ships: an Escort at Station level 3, a Destroyer at level 4 and a Carrier at level 5. Fly up to your capital ship and press <kbd>F</kbd> to board it.</p>
             <p><b>Recruits.</b> Every crew comes from a colony. Colonies raise recruits from their people (about one a quarter-hour per thousand, while they have Food, up to 3 at an Outpost and more as they grow). Hiring takes one recruit: from the base's own quarters, from a colony of yours in the same system, or from your ship when docked there. To crew a base in another system, take recruits aboard at a colony (free at yours, 250 cr each at a power's; a ship carries a tenth of its hold in recruits, at least 2) and put them ashore at the base, or hire straight from your ship. A crew you let go returns to the base's quarters.</p>
             <p><b>Crews</b> are AI pilots you hire on the Station tab's Jobs page. Hiring one costs its hull's price, at least 800 cr. Each then draws 300 cr an hour in wages and one Alloy Plate an hour from the base's store.</p>
             <p>Set each crew to mine, haul, guard or stand idle. An unpaid crew leaves, and without Alloy Plate its ship is laid up. A base holds four crews; hangar modules and the Hangar building add room.</p>
@@ -1192,7 +1192,7 @@ function unbScan(dt){const P=unbP(),p=W.player,R=unbRT();if(!P.xpdr||!p||S.playe
 function jamToggle(){const p=W.player;if(!p)return;p.jamMode=!p.jamMode;SFX.jamMode(p.jamMode);if(NET.cl)netSend({t:'jam',on:p.jamMode?1:0});flash(p.jamMode?'Jam mode: guns fire jammers and missiles are shock harpoons. They never kill, and do nothing to a shielded ship.':'Jam mode off: guns and missiles kill again.')}
 function harpHit(m){let T=m.tgt&&m.tgt.type==='ship'&&m.tgt.alive&&m.tgt.role!=='frigate'&&d3(m.tgt,m)<m.tgt.st.radius+60?m.tgt:null;if(!T){let bd=90;for(const e of W.ents)if(e.type==='ship'&&e.alive&&e.role!=='frigate'&&e!==m.src&&hostE(m.side,e)){const d=d3(e,m)-e.st.radius;if(d<bd){bd=d;T=e}}}if(!T)return;fxSpark(m,'#b7c6ff',8);if(T.shield>T.st.sCap*.05){if(m.src===W.player)flash('Harpoon bounced off the shields. Strip them first.');return}T.shield=0;
   jamHit(T,{side:m.side,dmg:jamCap(T)*.35,x:m.x,y:m.y,z:m.z,src:null});T.teth={by:m.src,until:W.t+30};if(m.src===W.player||T.isPlayer)SFX.tether();if(m.src===W.player)flash('Harpoon in: tethered for 30 s, hook reach 400 m.')}
-// ---- the cargo hook: hold E beside a jammed ship (150 m, 400 m tethered); 8 t/s, most valuable cargo first
+// ---- the cargo hook: hold F beside a jammed ship (150 m, 400 m tethered); 8 t/s, most valuable cargo first
 function hookReach(T){return T.teth&&T.teth.until>W.t&&T.teth.by===W.player?(W.player.st.tetherR||400):JAM.hookR}
 function hookTargetOf(T){const p=W.player;if(!S.unb||!p||!T||T.type!=='ship')return null;return T.alive&&jamDark(T)&&d3(T,p)<hookReach(T)+T.st.radius*(T.role==='frigate'?8:1)?T:null}
 function hookTarget(){return hookTargetOf(W.tgt&&W.tgt.kind==='ship'?W.tgt.ref:null)}
@@ -3317,7 +3317,7 @@ function landCandidate(){const p=W&&W.player;if(!p||S.player.docked||W.dead||p.l
 function landOn(a){const p=W.player;apOn=false;if(hyp(p.vx,p.vy,p.vz)>LAND_SPD){flash(`Too fast to land. Slow below ${LAND_SPD} m/s.`,true);return false}
   const dx=p.x-a.x,dy=p.y-a.y,dz=p.z-a.z,l=hyp(dx,dy,dz)||1;p.landed={aid:a.id,nx:dx/l,ny:dy/l,nz:dz/l,t:W.t,...astLandInit(p,a)};astLandPlace(p,a,p.landed);p.vx=p.vy=p.vz=0;p.wx=p.wy=p.wz=0;apOn=false;p.mining=null;p.thrusting=p.boosting=false;
   p.masked=true;p.shield=0;p.boot=0;unTargetPlayer(p);for(const m of W.missiles)if(m.tgt===p)m.tgt=null;if(W.lock){W.lock.p=0;W.lock.locked=false}
-  if(NET.cl)netSend({t:'land',on:1});SFX.clunk();flash(`Landed. Systems down: you are off enemy sensors beyond ${MASK_NEAR} m. Radar stays live. E to lift off.`);return true}
+  if(NET.cl)netSend({t:'land',on:1});SFX.clunk();flash(`Landed. Systems down: you are off enemy sensors beyond ${MASK_NEAR} m. Radar stays live. F to lift off.`);return true}
 function liftOff(){const p=W&&W.player;if(!p||!p.landed)return;const L=p.landed;p.landed=null;p.masked=false;p.boot=W.t+BOOT_T;p.vx=L.nx*30;p.vy=L.ny*30;p.vz=L.nz*30;
   if(NET.cl)netSend({t:'land',on:0});SFX.boost();flash(`Lifting off. Systems rebooting: weapons in ${BOOT_T} s, shields charge from empty after that.`)}
 // ---- the Wraith's stealth mode (K): hidden beyond 600 m; no shields, guns, missile locks or afterburner while hidden.
@@ -4472,7 +4472,7 @@ const BR_SOLID=[[0,2,3.9],[16,-1,2.3],[10,11.6,2.3],[-10,11.6,2.3],[10,8.7,1],[-
 function bridgeMesh(fac,F){return capBrMesh(F||{fac:fac||'halcyon'})}
 const BR_SUN=[.62,.6,.56],BR_AMB=[.42,.43,.47];
 function bridgeOrigin(F){const k=F.st.radius*1.25;qRot(F.q,BRIDGE.off[0]*k,BRIDGE.off[1]*k,BRIDGE.off[2]*k,_u);return{x:F.x+_u.x,y:F.y+_u.y,z:F.z+_u.z}}
-function enterBridge(F){closeComms();recallPlayerDrones();S.player.docked='bridge';if(F.tok&&isCar(F.tok)&&Object.keys(S.player.cargo||{}).length){if(NET.cl)netSend({t:'resup',id:F.tok.id});else carResupply(F.tok)}if(NET.cl)netSend({t:'bridge',id:F.tok&&F.tok.id,slot:S.player.bslot|0});if(NET.host)S.hostAtt={id:F.tok&&F.tok.id,slot:S.player.bslot|0,cls:S.player.cls,fac:S.player.faction};W.bridge={f:F,x:-5,z:-6,yaw:.25,pitch:0,panel:null};ghostSync();cam.snap=true;closeConsole();SFX.clunk();SFX.hatch();flash(fGuest(F.tok)?`Aboard ${F.tok.name}, a ${FAC(F.tok.side).short} ${capName(F.tok)}. Take command, or ride along as a guest.`:`Aboard ${F.tok.name}. WASD to walk, mouse to look, E at a console.`);fctl(F.tok);if(fGuest(F.tok))openConsole('strat')}
+function enterBridge(F){closeComms();recallPlayerDrones();S.player.docked='bridge';if(F.tok&&isCar(F.tok)&&Object.keys(S.player.cargo||{}).length){if(NET.cl)netSend({t:'resup',id:F.tok.id});else carResupply(F.tok)}if(NET.cl)netSend({t:'bridge',id:F.tok&&F.tok.id,slot:S.player.bslot|0});if(NET.host)S.hostAtt={id:F.tok&&F.tok.id,slot:S.player.bslot|0,cls:S.player.cls,fac:S.player.faction};W.bridge={f:F,x:-5,z:-6,yaw:.25,pitch:0,panel:null};ghostSync();cam.snap=true;closeConsole();SFX.clunk();SFX.hatch();flash(fGuest(F.tok)?`Aboard ${F.tok.name}, a ${FAC(F.tok.side).short} ${capName(F.tok)}. Take command, or ride along as a guest.`:`Aboard ${F.tok.name}. WASD to walk, mouse to look, F at a console.`);fctl(F.tok);if(fGuest(F.tok))openConsole('strat')}
 function exitBridge(){const B=W.bridge;if(!B)return;freeLook();if(B.seat)standChair();const F=B.f,p=W.player;W.bridge=null;closeConsole();S.player.docked=null;if(NET.host)S.hostAtt=null;const bp=F.alive?berthPose(F,S.player.bslot|0,S.player.cls,_bp):null;
   if(bp){p.x=bp.x;p.y=bp.y;p.z=bp.z;qCopy(p.q,bp.q);p.vx=F.vx;p.vy=F.vy;p.vz=F.vz;W.detach={F,slot:S.player.bslot|0,t:0};flash(carBay(F)?'Leaving the hangar bay…':'Releasing the hull clamps…')}
   else{qRot(F.q,0,-1,0,_u);const k=F.st.radius*1.25;p.x=F.x+_u.x*k*.9;p.y=F.y+_u.y*k*.9;p.z=F.z+_u.z*k*.9;p.vx=F.vx+_u.x*60;p.vy=F.vy+_u.y*60;p.vz=F.vz+_u.z*60;qCopy(p.q,F.q)}cam.snap=true;SFX.clunk();SFX.hatch();launchPlayerDrones();if(NET.cl)netSend({t:'undock',x:p.x,y:p.y,z:p.z,vx:p.vx,vy:p.vy,vz:p.vz,q:[p.q.x,p.q.y,p.q.z,p.q.w]})}
@@ -4507,7 +4507,7 @@ function lookLocked(){return document.pointerLockElement===$('gl')}
 function keyLook(){let yaw=0,pitch=0;if(keys.ArrowLeft)yaw+=1;if(keys.ArrowRight)yaw-=1;if(keys.ArrowUp)pitch-=1;if(keys.ArrowDown)pitch+=1;return{yaw,pitch}}
 function freeLook(){if(lookLocked()){mouse.aim=false;mouse.l=false;try{document.exitPointerLock()}catch(e){}}}
 // ---- the command chair: fly the frigate, fight it, and reach every console from one seat
-function sitChair(){const B=W.bridge;if(!B)return;B.seat=true;B.x=0;B.z=-5.9;B.yaw=0;B.pitch=-.12;B.vx=B.vz=0;SFX.clunk();openConsole('strat');flash('In the command chair: every console is here. 1–5 switch tabs. E or Esc stands up.')}
+function sitChair(){const B=W.bridge;if(!B)return;B.seat=true;B.x=0;B.z=-5.9;B.yaw=0;B.pitch=-.12;B.vx=B.vz=0;SFX.clunk();openConsole('strat');flash('In the command chair: every console is here. 1–5 switch tabs. F or Esc stands up.')}
 function standChair(){const B=W.bridge;if(!B||!B.seat)return;B.seat=false;B.x=0;B.z=-3.3;B.yaw=0;B.pitch=0;B.vx=B.vz=0;B.fy=.28;if(fctl(B.f.tok).helm)fconSend(B.f.tok,'helm:auto',null);SFX.clunk()}
 function bridgeJump(t,to){const B=W.bridge,keep={x:B.x,z:B.z,yaw:B.yaw,pitch:B.pitch,seat:B.seat,fy:B.fy};if(B.f&&B.f.alive&&W.ents.includes(B.f))despawnFrigate(B.f);t.sector=to;t.hold=0;t.moveT=0;exitSector();S.player.sector=to;S.player.docked='bridge';S.player.x=0;S.player.y=0;S.player.z=0;enterSector(to);
   const F=W.ents.find(e=>e.tok===t);if(F){W.bridge={f:F,...keep,panel:null};cam.snap=true;if(keep.seat)openConsole('strat')}else S.player.docked=null;frigWarpStart();feed(`${t.name} jumped to ${DEF[to].name}.`,'info')}
@@ -4716,7 +4716,7 @@ function drawBridgeOverlay(c,t){const B=W.bridge,F=B.f,O=bridgeOrigin(F),near=br
   c.fillStyle='rgba(236,228,207,.7)';c.beginPath();c.arc(VW/2,VH/2,2.5,0,TAU);c.fill();
   c.font='700 15px "Big Shoulders Display",sans-serif';c.fillStyle='#ece4cf';c.fillText(`${T.name} · HULL ${Math.round(F.hull/F.st.hull*100)}% · SHIELD ${Math.round(F.shield/F.st.sCap*100)}%${T.spin?` · JUMP ${Math.round(T.spin.p*100)}% → ${DEF[T.spin.to].name.toUpperCase()}`:''}`,VW/2,64);
   const inc=W.missiles.filter(m=>m.kind==='torpedo'&&m.tgt===F).length;if(inc){c.fillStyle=Math.floor(t*4)%2?'#ff5d4f':'#ffb3aa';c.fillText(`${inc} TORPEDO${inc>1?'ES':''} INBOUND`,VW/2,86)}
-  c.font='600 14px "Saira Semi Condensed",sans-serif';c.fillStyle=near?'#f0b24a':'rgba(236,228,207,.6)';if(!B.seat)c.fillText(near?`E · ${near.name}`:'WASD walk · Shift to hurry · E at a console',VW/2,VH-150)}
+  c.font='600 14px "Saira Semi Condensed",sans-serif';c.fillStyle=near?'#f0b24a':'rgba(236,228,207,.6)';if(!B.seat)c.fillText(near?`F · ${near.name}`:'WASD walk · Shift to hurry · F at a console',VW/2,VH-150)}
 function launchPlayerDrones(){if(!W||S.player.docked||W.dead||NET.cl)return;const P=S.player,p=W.player,n=(P.bay&&P.bay.drone)||0;p.drones=(p.drones||[]).filter(d=>d.alive&&W.ents.includes(d));
   for(let i=p.drones.length;i<n+p.drones.length&&P.bay.drone>0;i++){inv.take(P.bay,'drone',1);const d=makeNPC('drone','player','drone',1,{drone:1},'pbay');d.fac=P.faction;d.st=shipStats(P.faction,'drone',P.tiers.weapon);d.hull=d.st.hull;d.shield=d.st.sCap;d.wpn='kinetic';d.mom=p;d.ai.orb=i/Math.max(1,n)*TAU;
     const o=rdir();d.x=p.x+o.x*50;d.y=p.y+o.y*50;d.z=p.z+o.z*50;qCopy(d.q,p.q);d.vx=p.vx;d.vy=p.vy;d.vz=p.vz;p.drones.push(d);W.ents.push(d)}}
@@ -4799,7 +4799,7 @@ function actKey(){return touchUI()?'Act':kb('act')}
 // translated to the default code of the action bound to it, and a default key whose action moved elsewhere does nothing.
 const KEY_ACTS=[
  ['Flight',[['thrust','KeyW','Thrust'],['brake','KeyS','Brake (reverse thrust with assist off)'],['rollL','KeyA','Roll left'],['rollR','KeyD','Roll right'],
-  ['fa','KeyX','Flight assist on/off: on, sideways slip bleeds off; off, pure drift. In a planet\'s air: hover (VTOL) or wing flight'],['level','KeyL','Auto-level on/off'],['autopilot','KeyJ','Autopilot to your target or the next jump on your course'],['act','KeyE','Dock, launch, land on a rock, board, hook a jammed ship']]],
+  ['fa','KeyX','Flight assist on/off: on, sideways slip bleeds off; off, pure drift. In a planet\'s air: hover (VTOL) or wing flight'],['level','KeyL','Auto-level on/off'],['autopilot','KeyJ','Autopilot to your target or the next jump on your course'],['act','KeyE','Interact: dock, launch, land on a rock or a planet, board a ship, a wreck or a ruin, take a frigate\'s bridge, hook a jammed ship']]],
  ['Weapons',[['fire','Space','Fire the selected gun (or left-click)'],['kin','Digit1','Machine gun (uses ammunition)'],['las','Digit2','Laser (uses reactor energy)'],['msl','KeyC','Launch a missile once locked (or middle-click)'],
   ['swarm','Digit3','Swarm pods: Heavy Fighter, Bombers, Advanced Scout, Wraith'],['jam','Digit4','Jam mode (with a jammer fitted): guns fire jam rounds, missiles become shock harpoons'],['flare','KeyB','Flares: spoof missiles tracking you (30 energy)'],['track','KeyZ','Hold: auto-turn onto the target\'s lead marker']]],
  ['Mining',[['mine','KeyF','Fire a blast charge at the targeted rock; hold on a chunk or cloud to scoop (or right-click). In a Scout: hold to plant a limpet'],['det','Digit5','Detonate your charges (back off 120 m first)'],['cancel','Digit6','Cancel set charges (they return to the magazine)'],['mtool','Digit7','Switch mining part: charge launcher ⇄ mining laser (when both are fitted in your weapon slots)']]],
@@ -4808,18 +4808,23 @@ const KEY_ACTS=[
  ['Screens',[['map','KeyM','Galaxy map'],['company','Digit0','Company screen'],['help','KeyH','This manual'],['cam','KeyV','Chase or cockpit camera'],['sound','KeyN','Sound: all on, music off, muted'],['touch','Backquote','Show or hide touch buttons']]]];
 const KEY_FIXED=[['Mouse','Steer: the further from the centre ring, the harder you turn'],['Arrows','Pitch and yaw without the mouse'],['Shift','Afterburner'],['Click','Target a ship, or a row in Contacts'],['Wheel','Chase camera distance'],['Esc','Close a screen; in flight, free the mouse cursor (the ship holds its heading). Esc again to steer'],['F11','Full screen']];
 const KEY_DEF={};for(const[,L]of KEY_ACTS)for(const[id,code]of L)KEY_DEF[id]=code;
+// (the user, 8 Dec 2026: interact on F, mining on E) the code the game's logic reads for an action stays KEY_DEF (act reads KeyE, mine
+// KeyF); the key a pilot presses by default is KEY_PHYS where it differs (act on F, mine on E). keyOf maps a pressed key to its logic code.
+const KEY_PHYS={act:'KeyF',mine:'KeyE'};
+function keyPh(id){return KEYB[id]||KEY_PHYS[id]||KEY_DEF[id]}
+function keyPh0(id){return KEY_PHYS[id]||KEY_DEF[id]}
 let KEYB={};try{KEYB=JSON.parse(localStorage.getItem('dgplanetfall.keys')||'{}')||{}}catch(e){KEYB={}}
 let KEY_P2D={},KEY_AWAY=new Set();
-function keyRemap(){KEY_P2D={};KEY_AWAY=new Set();for(const id in KEYB){const d=KEY_DEF[id],ph=KEYB[id];if(!d||!ph||ph===d)continue;KEY_P2D[ph]=d;KEY_AWAY.add(d)}for(const ph in KEY_P2D)KEY_AWAY.delete(ph)}
+function keyRemap(){KEY_P2D={};KEY_AWAY=new Set();for(const id in KEY_DEF){const d=KEY_DEF[id],ph=keyPh(id);if(!d||!ph||ph===d)continue;KEY_P2D[ph]=d;KEY_AWAY.add(d)}for(const ph in KEY_P2D)KEY_AWAY.delete(ph)}
 keyRemap();
 // the default code a physical key stands for ('' = a key whose action was moved away and nothing else took it)
 function keyOf(code){if(KEY_P2D[code])return KEY_P2D[code];return KEY_AWAY.has(code)?'':code}
 function keyName(code){return !code?'—':code.startsWith('Key')?code.slice(3):code.startsWith('Digit')?code.slice(5):code==='Backquote'?'`':code==='Space'?'Space':code==='Tab'?'Tab':code.replace(/^Arrow/,'')}
 // the key a pilot presses for an action now (for prompts, lessons and the manual)
-function kb(id){return keyName((KEYB[id])||KEY_DEF[id])}
+function kb(id){return keyName(keyPh(id))}
 let keyWait=null;
 function keyListHtml(){let h='';for(const[g,L]of KEY_ACTS){h+=`<div class="h3" style="margin-top:12px">${g}</div><div class="keys">`;
-  for(const[id,,label]of L){const cur=KEYB[id]||KEY_DEF[id],moved=cur!==KEY_DEF[id];h+=`<kbd>${keyWait===id?'press a key…':esc(keyName(cur))}</kbd><span>${esc(label)} <button class="btn sm" type="button" data-rebind="${id}">${keyWait===id?'Cancel':'Change'}</button>${moved?' <span class="mass">default '+esc(keyName(KEY_DEF[id]))+'</span>':''}</span>`}
+  for(const[id,,label]of L){const cur=keyPh(id),moved=cur!==keyPh0(id);h+=`<kbd>${keyWait===id?'press a key…':esc(keyName(cur))}</kbd><span>${esc(label)} <button class="btn sm" type="button" data-rebind="${id}">${keyWait===id?'Cancel':'Change'}</button>${moved?' <span class="mass">default '+esc(keyName(keyPh0(id)))+'</span>':''}</span>`}
   h+='</div>'}
   h+=`<div class="h3" style="margin-top:12px">Fixed</div><div class="keys">${KEY_FIXED.map(([k,t])=>`<kbd>${k}</kbd><span>${t}</span>`).join('')}</div>`;
   if(Object.keys(KEYB).length)h+=`<p style="margin-top:8px"><button class="btn sm" type="button" data-rebind="__reset">Reset all keys</button></p>`;return h}
@@ -4830,8 +4835,8 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 // while waiting for a new key, the next key press binds it (Esc cancels); a key another action uses is swapped onto that action
 addEventListener('keydown',e=>{if(!keyWait)return;e.preventDefault();e.stopImmediatePropagation();const id=keyWait;keyWait=null;
   if(e.code==='Escape'||['ShiftLeft','ShiftRight','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','F11'].includes(e.code)){keyListRender();return}
-  const old=KEYB[id]||KEY_DEF[id];for(const o in KEY_DEF){if(o===id)continue;if((KEYB[o]||KEY_DEF[o])===e.code){KEYB[o]=old;flash(`${keyName(e.code)} was on another action: that action moves to ${keyName(old)}.`)}}
-  KEYB[id]=e.code;for(const o in KEYB)if(KEYB[o]===KEY_DEF[o])delete KEYB[o];keySave()},true);
+  const old=keyPh(id);for(const o in KEY_DEF){if(o===id)continue;if(keyPh(o)===e.code){KEYB[o]=old;flash(`${keyName(e.code)} was on another action: that action moves to ${keyName(old)}.`)}}
+  KEYB[id]=e.code;for(const o in KEYB)if(KEYB[o]===keyPh0(o))delete KEYB[o];keySave()},true);
 keyListRender();
 
 addEventListener('pointermove',e=>{if(e.pointerType==='mouse')touchLast=false},{passive:true});
@@ -4968,7 +4973,7 @@ function cmDo(k,T){const P=S.player,me=T===W.player;if(!me&&T&&T.side&&T.side!==
   if(k==='assist'){const at=attackersOf(T).sort((a,b)=>d3(a,W.player)-d3(b,W.player))[0]||W.ents.find(e=>e.type==='ship'&&e.alive&&e.ai&&e.ai.tgt===T&&hostile('player',e.side));if(at){W.tgt={kind:'ship',ref:at};apOn=false;flash(`Targeted ${shipLabel(at)}: it is attacking ${ftgtName(T)}.`)}else flash('No attacker in range.');return}
   if(k==='cvesc'){const t=cmTrader(T);if(!t)return;if(NET.cl){netSend({t:'cvesc',id:t.id,eid:T.id});flash('Signing on as escort…');return}cvTake(t);return}
   if(k==='bound'){const t=cmTrader(T);feed(t&&t.to&&DEF[t.to]?`${shipLabel(T)}: bound for ${DEF[t.to].name}${t.load?' with '+haulWhat(t):''}${t.esc?`, escorted by ${t.esc.name||'a pilot'}`:''}.`:`${shipLabel(T)}: working this system.`,'info');return}
-  if(k==='land'){W.tgt={kind:'ship',ref:T};apOn=true;const has=Object.keys(carNeed(T.tok)).some(i=>(P.cargo[i]||0)>0);flash(`${T.tok.name}: cleared to land. Autopilot is bringing you in: press E at its bay${has?' and your cargo unloads into its store (paid at the front-line rate)':''}.`);return}}
+  if(k==='land'){W.tgt={kind:'ship',ref:T};apOn=true;const has=Object.keys(carNeed(T.tok)).some(i=>(P.cargo[i]||0)>0);flash(`${T.tok.name}: cleared to land. Autopilot is bringing you in: press F at its bay${has?' and your cargo unloads into its store (paid at the front-line rate)':''}.`);return}}
 // a ship's own wing (or a carrier's fighters) takes your order: form up on you, or attack your target
 function cmWing(k,T,tg){if(!S.player.sworn||sideNorm(T.side)!==S.player.sworn||(k==='launch'&&!(T.tok&&fMine(T.tok))))return 0;const pl=W.player,mem=k==='launch'?(T.flights||[]).filter(e=>e.alive&&W.ents.includes(e)):(T.grp?grpAlive(T.grp):[T]).filter(e=>e.alive&&e.npc&&CM_FIGHT.includes(e.role)&&sideNorm(e.side)===S.player.sworn);
   if(!mem.length){feed(k==='launch'?`${T.tok?T.tok.name:shipLabel(T)}: no fighters out to send.`:`${shipLabel(T)}: no one free to take that order.`,'warn');return 0}
@@ -5039,7 +5044,7 @@ function clickTarget(){if(!W||S.player.docked)return;let best=null,bd=1e9;for(co
 function mouseFreeToggle(on){mouse.free=on===undefined?!mouse.free:!!on;mouse.l=mouse.r=false;if(!mouse.free)mouse.aim=false;freeLook();const g=$('gl');if(g)g.style.cursor=mouse.free?'default':'';
   flash(mouse.free?'Mouse cursor free: the ship holds its heading and keys still fly it. Esc to steer with the mouse again.':'Mouse steering back on.')}
 
-// the act key (E) and the touch Act button: leave a gunner seat, bridge chairs and consoles, launch, lift off, hook, Lair, dock
+// the act key (F; E before 8 Dec 2026) and the touch Act button: leave a gunner seat, bridge chairs and consoles, launch, lift off, hook, Lair, dock
 function actPress(){if(!running||!W)return;if(W.gunseat){leaveSeat();return}if(W&&W.bridge){if(W.bridge.panel){closeConsole();return}if(W.bridge.seat){standChair();return}const n=bridgeNear();if(n){if(n.id==='hatch')exitBridge();else if(n.id==='cmd'){const tk=W.bridge.f.tok;if(fGuest(tk)){openConsole('strat');flash('Take command first to use the command chair.',true)}else if(NET.on&&tk.owner&&!crewCan(tk,curPid(),'helm')){flash('The command chair goes with the Helm station.',true)}else sitChair()}else openConsole(n.id)}return}if(S.player.docked)undock();else if(W&&W.player&&W.player.landed)liftOff();else if(S.unb&&hookTarget()){if(NET.cl){const T=hookTarget();MP.hookOn=1;netSend({t:'hook',on:1,id:netTid(T)})}return}else if(lairNear()){lairEnter(lairNear());return}else tryDock();}
 // (user, 8 Nov 2026: "Esc to close comms when it's what's used to get a cursor, probably not a great experience") opening
 // comms in flight frees the mouse cursor by itself, so its options can be clicked straight away; closing comms (Esc, the
@@ -5474,7 +5479,7 @@ function updateLock(dt){const L=W.lock,P=S.player,p=W.player,T=lockable(W.tgt);i
   if(ok){if(!L.locked){L.p+=dt/(lockTime(P.tiers.weapon,CLASSES[P.cls].torp)*vK(P,'lockK'));if(L.p>=1){L.p=1;L.locked=true;SFX.beep(220,1.4);setTimeout(()=>SFX.beep(220,1.4),140);flash(CLASSES[P.cls].torp?'Torpedo lock. Press C to launch.':'Missile lock. Press C or middle-click to launch.')}}}
   else{L.locked=false;L.p=Math.max(0,L.p-dt*.5)}
   L.d=d}
-function fireMissile(){if(!W||!running||S.player.docked||W.dead||W.docking)return;if(W.player&&jamDark(W.player)){flash('Jammed: launchers dark.',true);return}if(S.unb&&W.player&&W.player.jamMode&&S.player.cls==='plunderer'){if(fireJamTorp())return}if(W.player&&W.player.stealth)return;if(W.player&&(W.player.landed||(W.player.boot&&W.t<W.player.boot))){flash(W.player.landed?'Systems are powered down. Lift off first (E).':'Systems rebooting…',true);return}const P=S.player,L=W.lock;
+function fireMissile(){if(!W||!running||S.player.docked||W.dead||W.docking)return;if(W.player&&jamDark(W.player)){flash('Jammed: launchers dark.',true);return}if(S.unb&&W.player&&W.player.jamMode&&S.player.cls==='plunderer'){if(fireJamTorp())return}if(W.player&&W.player.stealth)return;if(W.player&&(W.player.landed||(W.player.boot&&W.t<W.player.boot))){flash(W.player.landed?'Systems are powered down. Lift off first (F).':'Systems rebooting…',true);return}const P=S.player,L=W.lock;
   if(P.rack<=0){flash(`${CLASSES[P.cls].torp?'Torpedoes':'Missiles'} reloading: ready in ${Math.ceil(P.mslT||0)} s.`,true);return}
   if(!L.locked||!L.ref){flash(lockable(W.tgt)?'No lock yet. Keep the target inside the lock ring.':'Target a hostile first (T, Q or G).',true);return}
   if(W.mslCd>0)return;W.mslCd=CLASSES[P.cls].torp?1.2:.5;const n=CLASSES[P.cls].twin?Math.min(2,P.rack):1;P.rack-=n;if(NET.cl){netSend({t:'msl',tg:netTid(L.ref),k:'m',n});SFX.missile(1,!!CLASSES[P.cls].torp)}else{for(let i=0;i<n;i++)launchMissile(W.player,L.ref,P.tiers.weapon,CLASSES[P.cls].torp?'torpedo':'missile',n>1?(i?1:-1):0);if((S.unb||fitN(P,'jammer'))&&W.player.jamMode){SFX.harpoon();for(let i=1;i<=n;i++){const mm=W.missiles[W.missiles.length-i];if(mm&&mm.src===W.player){mm.harp=1;mm.col='#b7c6ff'}}}}unbShot()}
@@ -5706,7 +5711,7 @@ function autopilot(p,dt){if(W.apSet&&W.tgt&&W.tgt.ref!==W.apSet.ref&&W.tgt.kind=
     const ax=g.x-d.x*300,ay=g.y-d.y*300,az=g.z-d.z*300,ex=ax-p.x,ey=ay-p.y,ez=az-p.z,de=hyp(ex,ey,ez)||1,er=faceDir(p,ex,ey,ez,dt);if(er<.6)steer(p,ax,ay,az,dt,true,1);else brake(p,dt*.4);p.thrusting=er<.6;return true}else if(T.kind==='station'||T.kind==='outpost')stand=230;else if(T.kind==='ast')stand=astR(R)+140;else if(T.kind==='ship')stand=180;else if(T.kind==='beacon')stand=90;else stand=0;
   const dx=R.x-p.x,dy=R.y-p.y,dz=R.z-p.z,d=hyp(dx,dy,dz)||1,tx=R.x-dx/d*stand,ty=R.y-dy/d*stand,tz=R.z-dz/d*stand;
   const err=faceDir(p,dx,dy,dz,dt);if(err<.6)steer(p,tx,ty,tz,dt,arrive,1);else brake(p,dt*.4);p.thrusting=err<.6;
-  if(arrive&&d-stand<40&&hyp(p.vx,p.vy,p.vz)<40){apOn=false;flash(T.kind==='station'||T.kind==='outpost'?'Arrived. Press E to dock.':'Arrived.');return true}return true}
+  if(arrive&&d-stand<40&&hyp(p.vx,p.vy,p.vz)<40){apOn=false;flash(T.kind==='station'||T.kind==='outpost'?'Arrived. Press F to dock.':'Arrived.');return true}return true}
 // auto-level: when you are not rolling, ease the wings back level with the sector plane (skipped when pointing near straight up or down)
 function levelRoll(p,dt){if(S.player.level===false)return;qRot(p.q,0,0,1,_f);if(Math.abs(_f.y)>.88)return;qRot(p.q,1,0,0,_r);qRot(p.q,0,1,0,_u);const err=Math.atan2(_r.y,_u.y);if(Math.abs(err)<.002)return;qMul(p.q,qAxis(0,0,1,-err*Math.min(1,2.4*dt),_qa),p.q);qNorm(p.q)}
 function startPlayerBuild(){if(!W||S.player.docked||(W===LW&&W.dead&&!CTX))return;if(NET.cl){netSend({t:'build'});return}const P=S.player,p=W.player;
@@ -5923,7 +5928,7 @@ function dockR(D){const E=D.E;return D.kind==='station'||D.kind==='outpost'?(E.r
 function dockValid(D){const E=D.E;if(D.kind==='station')return W.stationEnt===E&&canDock(E);if(D.kind==='outpost')return W.outpostEnt===E&&canDock(E);
   if(!E.alive||!W.ents.includes(E))return false;if(D.kind==='turret')return!(E.tur&&E.tur.gunner&&E.tur.gunner!=='local');return true}
 function startDocking(E,kind){const p=W.player;apOn=false;W.docking={E,kind,t:0,st:0,ox:p.x-E.x,oy:p.y-E.y,oz:p.z-E.z,port:null};if(kind==='station'||kind==='outpost'){const pi=nearestPort(E,p);if(pi>=0)W.docking.port=pi}if(kind==='frigate')W.docking.berth=nearestBerth(E,p,S.player.cls);SFX.dockGrab();
-  flash(kind==='frigate'?(carBay(E)?`Landing on ${E.tok.name}'s flight deck in ${DOCK_T} s. E to abort.`:`Docking with ${E.tok.name}: hangar lift in ${DOCK_T} s. E to abort.`):kind==='turret'?`Boarding the heavy bomber turret in ${DOCK_T} s. E to abort.`:`Docking clamps engaged: ${DOCK_T} s to the hangar. E to abort.`);return true}
+  flash(kind==='frigate'?(carBay(E)?`Landing on ${E.tok.name}'s flight deck in ${DOCK_T} s. F to abort.`:`Docking with ${E.tok.name}: hangar lift in ${DOCK_T} s. F to abort.`):kind==='turret'?`Boarding the heavy bomber turret in ${DOCK_T} s. F to abort.`:`Docking clamps engaged: ${DOCK_T} s to the hangar. F to abort.`);return true}
 function abortDocking(msg){const D=W&&W.docking;if(!D)return;W.docking=null;dockHydStop();const p=W.player,E=D.E;p.vx=E.vx||0;p.vy=E.vy||0;p.vz=E.vz||0;SFX.dockAbort();if(msg)flash(msg,true)}
 function dockingUpdate(dt){const D=W.docking,p=W.player,E=D.E;pbuildTick(dt);
   if(W.dead||!p.alive){W.docking=null;dockHydStop();return}
@@ -6961,7 +6966,7 @@ function hudUpdate(){hudFit();
 
   // your own ship's status lives with the ship readout at the bottom: hold, mining, handling, flight modes
   {const m=invMass(P.cargo),cap=p.st.cargo||1,f=m/cap;sc.unshift([`Hold ${m}/${cap} t`,f>=.98?'bad':f>.7?'warn':''])}
-  if(p.stealth)sc.unshift([`Stealth · hidden beyond ${STEALTH_R} m · no shields, guns, locks or afterburner · K to power up`,'good']);else if(p.landed)sc.unshift(['Landed · powered down · hidden from enemy radar · E to lift off','good']);else if(p.boot&&W.t<p.boot)sc.unshift([`Systems rebooting · weapons in ${Math.ceil(p.boot-W.t)} s`,'warn']);
+  if(p.stealth)sc.unshift([`Stealth · hidden beyond ${STEALTH_R} m · no shields, guns, locks or afterburner · K to power up`,'good']);else if(p.landed)sc.unshift(['Landed · powered down · hidden from enemy radar · F to lift off','good']);else if(p.boot&&W.t<p.boot)sc.unshift([`Systems rebooting · weapons in ${Math.ceil(p.boot-W.t)} s`,'warn']);
   if(p.mining&&!P.docked){const k=mainOre(p.mining);sc.splice(1,0,[`Mining ${k?ITEMS[k].name:'rock'}${invMass(P.cargo)>=p.st.cargo-.5?' · hold full':''}`,invMass(P.cargo)>=p.st.cargo-.5?'bad':'good'])}
   {const H=handling(p);if(H.L>.2&&!P.docked)sc.push([`Laden ${Math.round(H.L*100)}% · ${HEAVY_CLS.has(P.cls)?'heavy':'slower'} handling −${Math.round((1-H.turn)*100)}% turn`,H.L>.65&&HEAVY_CLS.has(P.cls)?'bad':'warn'])}
   keysNowRender();try{firstTips()}catch(e){}
@@ -7006,6 +7011,8 @@ function hudUpdate(){hudFit();
   let pr='',alert=false;
   if(flashMsg&&performance.now()-flashMsg.t<2600){pr=flashMsg.m;alert=flashMsg.alert}
   else if(W.docking)pr='';
+  // (8 Dec 2026) on the corvette's deck or in a gunner seat the interact key is the deck's (a station, standing up): no flight prompt on it
+  else if(W.cvBr||W.cvSeat)pr='';
   else if(!P.docked&&!W.dead){const ch=dockChoice();if(ch&&ch.k==='frigate')pr=`${actKey()} — board ${ch.e.tok.name}${fGuest(ch.e.tok)?' (take command or ride as a guest)':''}`;else if(ch&&ch.k==='land')pr=hyp(p.vx,p.vy,p.vz)>LAND_SPD?`Slow below ${LAND_SPD} m/s to land on this asteroid`:`${actKey()} — land on the asteroid (power down, hide from radar)`;else if(ch&&ch.k==='turret')pr=`${actKey()} — man the heavy bomber's turret`;const E=ch&&(ch.k==='station'||ch.k==='outpost')?ch.e:null;if(E){if(canDock(E))pr=`${actKey()} — dock at ${E.type==='station'?E.name:E.o.name}`;else if(E.type==='outpost'&&(!E.o.owner||E.o.breached))pr=opClaimPrompt(P,E.o)}}
   $('hPrompt').innerHTML=pr?`<span class="${alert?'alert':''}">${esc(pr)}</span>`:'';
   renderFeed();drawRadar();
@@ -8445,10 +8452,10 @@ function devHull(cls){if(!CLASSES[cls]||!(cls in HULL_COST))return 'Unknown hull
     P.cls=cls;const room=shipStats(P.faction,cls,P.tiers,P.tune).cargo;let g=0;while(invMass(P.cargo)>room&&g++<999){const k=Object.keys(P.cargo).sort((a,b)=>mass(b)-mass(a))[0];if(!k)break;inv.take(P.cargo,k,1);inv.add(P.vault,k,1)}});
   if(W&&W.player){refreshPlayerStats();W.player.hull=W.player.st.hull;W.player.shield=W.player.st.sCap}
   return `You now fly a ${(FAC(P.faction).hulls||{})[cls]||CLASSES[cls].name} (${CLASSES[cls].name}).`}
-// an AI-flown friendly heavy bomber that tags along so you can climb into its turret (E when alongside)
+// an AI-flown friendly heavy bomber that tags along so you can climb into its turret (F when alongside)
 function devGunboat(){if(!W||!W.player)return 'Not in a system.';const p=W.player,f=S.player.faction;let e;
   devLedger(()=>{e=makeNPC('patrol',f,'gunboat',Math.max(1,factionTier(f)),{missile:4},'stock:'+f);W.ents.push(e)});qRot(p.q,0,0,1,_f);qRot(p.q,1,0,0,_r);e.x=p.x+_f.x*220-_r.x*120;e.y=p.y+20;e.z=p.z+_f.z*220-_r.z*120;e.vx=p.vx;e.vy=p.vy;e.vz=p.vz;qCopy(e.q,p.q);fxWarp(e,sideCol(f));
-  e.order={kind:'escort',tgt:p,until:W.t+600,slot:0,by:true,pid:curPid()};feed(`${shipLabel(e)} has joined you. Pull alongside and press E to take its turret.`,'good');return `Spawned ${shipLabel(e)}.`}
+  e.order={kind:'escort',tgt:p,until:W.t+600,slot:0,by:true,pid:curPid()};feed(`${shipLabel(e)} has joined you. Pull alongside and press F to take its turret.`,'good');return `Spawned ${shipLabel(e)}.`}
 function devFrig(asHost,esc){if(NET.cl&&!asHost){netSend({t:'dev',k:esc?'fesc':'frig'});return `Asked the host for ${esc?'an escort':'a carrier'}…`}if(!W||!W.player)return 'Not in a system.';
   const mk=esc?makeEscort:makeCarrier,t=devLedger(()=>NET.on?mk(S.player.faction,W.sid,{},curPid(),true):mk('player',W.sid,{},undefined,true)),e=W.ents.find(x=>x.alive&&x.tok===t);
   if(e){const p=W.player;qRot(p.q,0,0,1,_f);qRot(p.q,1,0,0,_r);const d=420+e.st.radius;e.x=p.x+_f.x*d+_r.x*160;e.y=p.y+_f.y*d+_r.y*160+60;e.z=p.z+_f.z*d+_r.z*160;e.vx=e.vy=e.vz=0;qCopy(e.q,p.q);
@@ -10203,7 +10210,7 @@ const WPN={gun:{name:'Machine gun',desc:'Kinetic: lead your shots; strong agains
   torpedo:{name:'Torpedo launcher',desc:'The siege weapon: bombers only. Rearmed at a dock.'},
   mlaser:{name:'Mining laser',desc:'Mining hulls only. Cuts ore wherever the beam meets a rock. Draws on the reactor.'},
   charge:{name:'Charge launcher',desc:'Mining hulls only. Blast charges at fault points for a big, fast yield. Charges are payload.'}};
-const UTIL={land:{name:'Landing kit',desc:'Land on a rock (E): systems down, off enemy sensors beyond close range.'},
+const UTIL={land:{name:'Landing kit',desc:'Land on a rock (F): systems down, off enemy sensors beyond close range.'},
   cargo:{name:'Cargo module',desc:'+20% hold.'},
   scanner:{name:'Scanner',desc:'Rock scans reach every rock within 1.5 km and last longer.'},
   dronec:{name:'Drone controller',desc:'Miners and haulers only. Launches and commands your guard drones: without one they stay in the bay. Each grade makes tougher drones that hit harder.'}};
@@ -10806,7 +10813,7 @@ function lairMake(P,a){const force={};takeFrom(LAIR_B.cost,[P.cargo]);inv.addAll
   const msg=`⛏ Building your Lair beside the rock (${LAIR_B.build} s). It's hidden from every power until one of their scouts finds it.`;keyFeed(L.pid,msg,'good');return msg}
 // host / single player, every frame in a loaded system: scouts find Lairs; ships of a power that found one wear it down
 function lairWorldB(dt){const Ls=(S.lairs||[]).filter(L=>L.sid===W.sid&&L.hull>0);if(!Ls.length)return;
-  for(const L of Ls){const O=lairOwner(L);if(!O)continue;if(L.build&&S.T>=L.build){L.build=0;keyFeed(L.pid,`⛏ Your Lair in ${DEF[L.sid].name} is ready: dock with E nearby.`,'good')}
+  for(const L of Ls){const O=lairOwner(L);if(!O)continue;if(L.build&&S.T>=L.build){L.build=0;keyFeed(L.pid,`⛏ Your Lair in ${DEF[L.sid].name} is ready: dock with F nearby.`,'good')}
     for(const e of W.ents){if(e.type!=='ship'||!e.alive||!FAC_IDS.includes(e.side)||!e.npc)continue;if(!pilotHostile(O,e.side))continue;
       if(e.role==='scout'&&!L.seen[e.side]&&d3(e,L)<LAIR_B.seeR){L.seen[e.side]=1;keyFeed(L.pid,`⚠ A ${fShort(e.side)} scout has found your Lair in ${DEF[W.sid].name}. Their ships will attack it on sight.`,'bad')}
       if(L.seen[e.side]&&d3(e,L)<2500)L.hull-=6*dt}
@@ -11213,13 +11220,13 @@ function legSetB(k,v){const me=cleanCall($('mpName').value);if(!me)return;const 
 // ============================================================ pirate gear for contractors (Beyond, after stage 14)
 // The Unbound's tools, fitted to your own ship: a jammer in a weapon slot (key 4 toggles jam mode: your guns fire jam rounds
 // and your missiles fly as shock harpoons; jammers never kill and do nothing to a shielded ship) and a cargo hook in a utility
-// slot (hold E beside a ship jammed dark, within 150 m or 400 m on a harpoon tether, to hook its hold: 8 t a second, most
+// slot (hold F beside a ship jammed dark, within 150 m or 400 m on a harpoon tether, to hook its hold: 8 t a second, most
 // valuable first). What you hook is tagged stolen from its owner, and taking it raises that power's heat. Owning the gear is
 // no crime, but carrying it is: a customs scan that finds pirate gear on your ship (fitted or in the hold) raises that power's
 // heat, more if you've jammed one of its ships in the last hour. Sold at Scrapheart Haven; never built at a workshop.
 const PG2={heatLight:15,heatHeavy:30,jamMem:3600,hookHeat:.6};
 WPN.jammer={name:'Jammer',desc:'Pirate gear. In jam mode (key 4) your guns fire jam rounds and missiles fly as shock harpoons. Never kills; useless against shields. Contraband to carry.'};
-UTIL.hook={name:'Cargo hook',desc:'Pirate gear. Hold E beside a ship jammed dark to hook its hold. What you take is stolen. Contraband to carry.'};
+UTIL.hook={name:'Cargo hook',desc:'Pirate gear. Hold F beside a ship jammed dark to hook its hold. What you take is stolen. Contraband to carry.'};
 PART.jammer='pt_jammer';PART.hook='pt_hook';PART_RC.jammer={wire:2,coil:1};PART_RC.hook={plate:2,wire:1};PART_COL.jammer='#b7c6ff';PART_COL.hook='#d8cd98';
 for(const k of['jammer','hook']){ITEMS[PART[k]]={name:(WPN[k]||UTIL[k]).name,recipe:PART_RC[k],col:PART_COL[k],part:k,gear:1};ITEM_ORDER.push(PART[k])}
 {const o=wpnOK;wpnOK=function(cls,k,i){if(k==='jammer')return!blHull(cls)&&!(isTorpHull(cls)&&i===0)&&!!CLASSES[cls];return o.apply(this,arguments)}}
@@ -11956,7 +11963,7 @@ function fallRetake(R,P){const sid=R.sid,W0=R.was;R.owner='player';if(W0.pid&&W0
   return o.apply(this,arguments)}}
 // your Lair, worn down by a power that found it: impounded or destroyed (replaces stage 9's lairWorldB)
 lairWorldB=function(dt){const Ls=(S.lairs||[]).filter(L=>L.sid===W.sid&&L.hull>0);if(!Ls.length)return;
-  for(const L of Ls){const O=lairOwner(L);if(!O)continue;if(L.build&&S.T>=L.build){L.build=0;keyFeed(L.pid,`⛏ Your Lair in ${DEF[L.sid].name} is ready: dock with E nearby.`,'good')}let by=null;
+  for(const L of Ls){const O=lairOwner(L);if(!O)continue;if(L.build&&S.T>=L.build){L.build=0;keyFeed(L.pid,`⛏ Your Lair in ${DEF[L.sid].name} is ready: dock with F nearby.`,'good')}let by=null;
     for(const e of W.ents){if(e.type!=='ship'||!e.alive||!FAC_IDS.includes(e.side)||!e.npc)continue;if(!pilotHostile(O,e.side))continue;
       if(e.role==='scout'&&!L.seen[e.side]&&d3(e,L)<LAIR_B.seeR){L.seen[e.side]=1;keyFeed(L.pid,`⚠ A ${fShort(e.side)} scout has found your Lair in ${DEF[W.sid].name}. Their ships will attack it on sight.`,'bad')}
       if(L.seen[e.side]&&d3(e,L)<2500){L.hull-=6*dt;by=e.side}}
@@ -13240,7 +13247,7 @@ function cbWhy(P,o){const own=o.owner?(FACTIONS[o.owner]?FACTIONS[o.owner].short
 // ============================================================ docking ports you can see (Beyond, 3 Nov 2026)
 // Within 4 km of a station, depot or outpost, each docking port is marked in flight: a pulsing ring on the port, green where
 // you may dock and red where you may not, with a line of approach chevrons running out from it the way you come in. The port
-// nearest you is labelled (DOCK, its distance, and "press E" once you're close enough; NO DOCKING where you're refused).
+// nearest you is labelled (DOCK, its distance, and "press F" once you're close enough; NO DOCKING where you're refused).
 // A base with no arm ports (you set down over its hangar) shows one port above it.
 const PRT={show:4000,guide:[70,140,210,280],ring:26};
 function prtList(E){const L=portsW(E);if(L&&L.length)return L;const u=dockUp(E),R=(E.r||95)+30;return[{x:E.x+u.x*R,y:E.y+u.y*R,z:E.z+u.z*R,dx:u.x,dy:u.y,dz:u.z,top:1}]}
@@ -17190,7 +17197,7 @@ function ctrBuildOpts(){const P=S.player,O=[];let sp;try{sp=lairSpot(P)}catch(e)
 {const o=cmDo;cmDo=function(k,T){if(k==='ctrlair'){const m=lairBuildB();if(m)flash(m,!String(m).startsWith('✓'));return}
   if(k==='ctrdep'||k==='ctrsta'){coErr='';coClick(k==='ctrdep'?'depotbuild':'staup',k==='ctrsta'?W.sid:'');if(coErr)flash(coErr,!String(coErr).startsWith('✓')&&coErr!=='Working…');return}return o.apply(this,arguments)}}
 // ---- (user, 9 Nov 2026: "I cannot dock at my Lair" / "it worked after a bit") a new Lair takes 60 s to build; near your own
-// Lair the prompt now says so, with the seconds left, and once it's ready "E — dock at your Lair"
+// Lair the prompt now says so, with the seconds left, and once it's ready "F — dock at your Lair"
 {const o=hudUpdate;hudUpdate=function(){const r=o.apply(this,arguments);try{if(!W||!W.player||S.player.docked||W.dead||S.unb||W.lairIn)return r;const el=$('hPrompt');if(!el||el.textContent)return r;const k=curPid()||'me',p=W.player;
   const L=(S.lairs||[]).find(x=>x.sid===W.sid&&x.hull>0&&x.pid===k&&d3(x,p)<600);if(!L)return r;
   el.innerHTML=`<span>${L.build>S.T?`Your Lair is still being built: ${Math.ceil(L.build-S.T)} s`:d3(L,p)<260?`${actKey()} — dock at your Lair`:'Your Lair: fly closer to dock'}</span>`}catch(e){}return r}}
@@ -18323,7 +18330,7 @@ function padRead(gp){
 function padKey(code,down,shift){PAD.synth=true;try{dispatchEvent(new KeyboardEvent(down?'keydown':'keyup',{code,key:code,shiftKey:!!shift,bubbles:true,cancelable:true}))}catch(e){}PAD.synth=false}
 function padTap(code,shift){padKey(code,true,shift);padKey(code,false,shift)}
 // the physical key code the pilot has bound to a key action (the game translates it back to the action)
-function padCode(id){return KEYB[id]||KEY_DEF[id]||''}
+function padCode(id){return keyPh(id)||''}
 function padResolve(id){
   switch(id){
     case'boost':return['ShiftLeft',false];
@@ -18701,7 +18708,7 @@ function pfHoverFly(p,dt){const P=S.player;p.pfSpd=null;p.pfAuth=1;p.thrusting=f
   const tx=hx*fw+rx/rl*sd*PF_HV.side,tz=hz*fw+rz/rl*sd*PF_HV.side,a=Math.min(1,dt*PF_HV.acc);
   V.x+=(tx-V.x)*a;V.z+=(tz-V.z)*a;V.y+=(vy-V.y)*Math.min(1,dt*2.2);p.vx=V.x;p.vy=V.y;p.vz=V.z;
   // touchdown: slow and on the ground, she lands
-  if(!NET.cl&&pfSolid(W.sid)&&p.vy<=0&&pfAgl(p)-p.st.radius<4&&hyp(p.vx,p.vy,p.vz)<PF_HV.land){const c=landCandidate();if(c&&landOn(c.a))flash('Touchdown. W or E to lift off.')}}
+  if(!NET.cl&&pfSolid(W.sid)&&p.vy<=0&&pfAgl(p)-p.st.radius<4&&hyp(p.vx,p.vy,p.vz)<PF_HV.land){const c=landCandidate();if(c&&landOn(c.a))flash('Touchdown. W or F to lift off.')}}
 function pfHoverSet(on){const p=W&&W.player;if(!p||!pfIn(p))return false;p.pfHover=!!on;p._hv=on?{x:p.vx,y:p.vy,z:p.vz}:null;if(on){p.pfSpd=null;flash('Hover: W climb · S descend · nose down to move forward, up to back off · A/D slide · X for wing flight.')}else{const A=pfAero(S.player.cls,p.st);p.pfSpd=Math.max(hyp(p.vx,p.vy,p.vz),A.stall*1.05);p.pfSpool=1;flash('Wing flight: the engines swing aft and she accelerates to flying speed along the nose.')}return true}
 // lifting off from the ground starts you in hover, rising
 {const o=liftOff;liftOff=function(){const p=W&&W.player,on=!!(p&&p.landed&&p.landed.pfg);const r=o.apply(this,arguments);if(on&&p&&pfIn(p)){p.pfHover=true;p.vx=p.vz=0;p.vy=PF_HV.up*.6;p._hv={x:0,y:p.vy,z:0};flash('Lifting off in hover: W climb · S descend · nose down to move forward · X for wing flight.')}return r}}
@@ -18821,13 +18828,13 @@ PART.smask='pt_smask';PART_RC.smask={wire:2,coil:1};PART_COL.smask='#b48cff';ITE
 {const o=fixerTick;fixerTick=function(){const r=o.apply(this,arguments);try{if(NET.cl||S.training||S.unb)return r;S.bm=S.bm||[];if(Math.random()<.06&&S.bm.filter(x=>x.mask&&!x.taken&&S.T<x.until).length<2){
     const ps=Object.keys(S.stations).filter(sid=>FAC_IDS.includes(S.stations[sid].owner)&&sid!=='wr');if(ps.length){const at=pick(ps),D=S.stations[at],rating=D.kind==='core'?'Severe':'Heavy';
       S.bm.push({id:S.nextId++,kind:'sell',mask:1,from:at,to:at,f:D.owner,buyer:D.owner,item:'pt_smask',n:ri(2,5),rating,unit:Math.round(baseValue('pt_smask')*(1.6+BMX.sellK[rating])),until:S.T+1500})}}}catch(e){console.error(e)}return r}}
-// ---- the Landing kit works on the ground too: slow below the landing speed near the ground and press E
+// ---- the Landing kit works on the ground too: slow below the landing speed near the ground and press F
 {const o=landCandidate;landCandidate=function(){const r=o.apply(this,arguments),p=W&&W.player;if(!p||!pfIn(p))return r;if(!pfSolid(W.sid))return null;if(loadOn()&&!fitHas(S.player,'land'))return null;
   if(S.player.docked||W.dead||p.landed||W.docking||W.bridge)return null;const a=pfAgl(p)-p.st.radius;return a<60?{a:{pfGround:1,id:-1},d:Math.max(0,a)}:null}}
 {const o=landOn;landOn=function(a){if(!a||!a.pfGround)return o.apply(this,arguments);const p=W.player;apOn=false;if(hyp(p.vx,p.vy,p.vz)>LAND_SPD){flash(`Too fast to land. Slow below ${LAND_SPD} m/s.`,true);return false}
   qRot(p.q,0,0,1,_f);const n=pfNrm(W.sid,p.x,p.z);p.landed={pfg:1,aid:-1,nx:n[0],ny:n[1],nz:n[2],t:W.t,x:p.x,z:p.z,yaw:Math.atan2(_f.x,_f.z)};pfGroundPlace(p,p.landed);
   p.vx=p.vy=p.vz=0;p.wx=p.wy=p.wz=0;p.mining=null;p.thrusting=p.boosting=false;p.masked=true;p.shield=0;p.boot=0;unTargetPlayer(p);for(const m of W.missiles)if(m.tgt===p)m.tgt=null;if(W.lock){W.lock.p=0;W.lock.locked=false}
-  if(NET.cl)netSend({t:'land',on:1});SFX.clunk();flash(`Landed. Systems down: you are off enemy sensors beyond ${MASK_NEAR} m. E to lift off.`);return true}}
+  if(NET.cl)netSend({t:'land',on:1});SFX.clunk();flash(`Landed. Systems down: you are off enemy sensors beyond ${MASK_NEAR} m. F to lift off.`);return true}}
 function pfGroundPlace(p,L){const h=pfH(W.sid,L.x,L.z),n=pfNrm(W.sid,L.x,L.z);L.nx=n[0];L.ny=n[1];L.nz=n[2];const bl=shipBelly(p)+1.5;p.x=L.x+n[0]*bl;p.y=PF.Y+h+n[1]*bl;p.z=L.z+n[2]*bl;
   let fx=Math.sin(L.yaw),fz=Math.cos(L.yaw);const fd=fx*n[0]+fz*n[2];let Fx=fx-n[0]*fd,Fy=-n[1]*fd,Fz=fz-n[2]*fd;const l=hyp(Fx,Fy,Fz)||1;qLook(Fx/l,Fy/l,Fz/l,n[0],n[1],n[2],p.q)}
 {const o=landedTick;landedTick=function(dt){const p=W.player,L=p&&p.landed;if(!L||!L.pfg)return o.apply(this,arguments);p.vx=p.vy=p.vz=0;p.shield=0;p.thrusting=p.boosting=false;p.mining=null;
@@ -19182,7 +19189,7 @@ function prProbeTick(){const Q=W&&W.prProbe;if(!Q||W.t-Q.t<3||Q.done||W.sid!==Q.
   for(const s of L){const nw=!s.smp;s.rev=1;s.smp=1;s.kn.player=1;prData(s,Q.sid);if(nw)feed(`Probe in ${PLANETS[Q.sid].name}: ${PR.bandN[s.b]} band well, ${Object.keys(s.m).filter(g=>s.m[g]>0).map(g=>`${fmt(s.m[g])} t ${ITEMS[g].name}`).join(', ')}.`,'good')}
   flash(`Probe: ${L.length} well${L.length>1?'s':''} found in the ${PR.bandN[Q.b]} band (marked on your HUD).`)}
 addEventListener('keydown',e=>{try{if(e.repeat||!S||!W||!W.player)return;const t=e.target;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.isContentEditable))return;if(!$('dock').hidden)return;
-  if(e.code!==(KEYB.mine||KEY_DEF.mine))return;if(!pfIn(W.player)||!pfSurf(W.sid))return;if(prKey()){e.preventDefault();e.stopImmediatePropagation()}}catch(err){console.error(err)}},true);
+  if(e.code!==keyPh('mine'))return;if(!pfIn(W.player)||!pfSurf(W.sid))return;if(prKey()){e.preventDefault();e.stopImmediatePropagation()}}catch(err){console.error(err)}},true);
 {const o=playerUpdate;playerUpdate=function(dt){const r=o.apply(this,arguments);try{if(W&&W.player&&pfSurf(W.sid)){W.prSv=(W.prSv||0)+dt;if(W.prSv>.5){W.prSv=0;prSurveyTick()}prProbeTick()}}catch(e){console.error(e)}return r}}
 // ---- docking at a rig: the dock key within 420 m (any speed below 260 m/s: the rig's crane takes the ship)
 function prRigNear(){const p=W&&W.player;if(!p||!pfIn(p)||!pfSurf(W.sid))return null;let b=null,bd=1e9;for(const R of S.rigs||[]){if(R.sid!==W.sid)continue;const q=prRigPos(R),d=hyp(q.x-p.x,q.y-p.y,q.z-p.z);if(d<bd){bd=d;b=R}}return b&&bd<=PR.dockR?{R:b,d:bd}:null}
@@ -19512,7 +19519,7 @@ function coFoundHere(viaF){const P=S.player,p=W&&W.player;if(p&&!NET.cl&&(P.carg
   if(coOf(sid)){if(!(P.cargo.rigkit>0)||!viaF){flash(`${PLANETS[sid].name} already has a colony (${coOf(sid).name}). One per planet.`,true);return true}return false}
   const why=coFoundWhy();if(why){flash('Found a colony: '+why+'.',true);return true}
   const site=coFoundSite(p);inv.take(P.cargo,'colkit',1);const c=coMake('player',sid,2,0,{},site.x,site.z);for(const k of['food','plate','med'])if((P.cargo[k]||0)>0)inv.add(c.store,k,inv.take(P.cargo,k,P.cargo[k]));
-  W.coGrace=W.t+CO_FD.grace;SFX.clunk&&SFX.clunk();flash(`${c.name} is founded ahead of you: an Outpost of 2,000 people. Keep it in Food and Alloy Plate; dock (E) at its pad to set a supply route.`);feed(`You founded ${c.name} on ${PLANETS[sid].name}.`,'good');save();return true}
+  W.coGrace=W.t+CO_FD.grace;SFX.clunk&&SFX.clunk();flash(`${c.name} is founded ahead of you: an Outpost of 2,000 people. Keep it in Food and Alloy Plate; dock (F) at its pad to set a supply route.`);feed(`You founded ${c.name} on ${PLANETS[sid].name}.`,'good');save();return true}
   return false}
 {const o=pfCrash;pfCrash=function(e,what){if(what==='a building'&&W&&W.coGrace>W.t)return false;return o.apply(this,arguments)}}
 {const o=prKey;prKey=function(){if(coFoundHere(true))return true;return o.apply(this,arguments)}}
@@ -20348,7 +20355,7 @@ function pwKey(){const p=W&&W.player,P=S.player,sid=W&&W.sid;if(!p||!PLANETS[sid
   if(side==='a'&&best.d<=0)best.own='a';feed(`You landed ${n} compan${n===1?'y':'ies'}${sup?` and ${sup} t of supplies`:''} at a drop zone on ${PLANETS[sid].name} for ${pwSideName(side==='a'?W2.att:W2.def)}.`,'good');save();return true}
 {const o=prKey;prKey=function(){try{if(pwKey())return true}catch(e){console.error(e)}return o.apply(this,arguments)}}
 addEventListener('keydown',e=>{try{if(e.repeat||!S||!W||!W.player)return;const t=e.target;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.isContentEditable))return;if(!$('dock').hidden)return;
-  if(e.code!==(KEYB.mine||KEY_DEF.mine))return;if(pfIn(W.player)||!PLANETS[W.sid])return;if(pwKey()){e.preventDefault();e.stopImmediatePropagation()}}catch(err){console.error(err)}},true);
+  if(e.code!==keyPh('act'))return;if(pfIn(W.player)||!PLANETS[W.sid])return;if(pwKey()){e.preventDefault();e.stopImmediatePropagation()}}catch(err){console.error(err)}},true);
 // ---- troops at the spaceport
 {const o=coHtml;coHtml=function(c,P){let h=o.apply(this,arguments);try{const mine=c.owner==='player',pool=c.store.trp||0,cap=pwCap(),ally=FAC_IDS.includes(c.owner)&&P.sworn===c.owner;
   const w=S.pw&&S.pw[c.sid],W2=w&&w.war;let x=`<div class="rt" style="margin-top:12px"><span>Troops</span><span class="rv">${P.troops||0} aboard · room for ${cap}</span></div>`;
@@ -20407,7 +20414,7 @@ const PF_GATE_TINT0=[...PF_GATE_TINT];
 {const o=drawOverlay;drawOverlay=function(){const r=o.apply(this,arguments);try{if(!S)return r;const p=W&&W.player;if(!p||!PLANETS[W.sid]||S.player.docked||W.dead||pfIn(p))return r;const w=S.pw&&S.pw[W.sid];if(!w)return r;const c0=octx,g=pfGeo(W.sid),d=hyp(p.x-g.ring.x,p.y-g.ring.y,p.z-g.ring.z);
   if(!w.war&&w.hp>=w.max&&!(w.dark>S.T))return r;c0.save();c0.font='600 13px "JetBrains Mono",monospace';c0.textAlign='center';c0.fillStyle=w.dark>S.T?'rgba(255,150,90,.95)':'rgba(236,228,207,.92)';
   const txt=w.dark>S.T?`PLANETARY GATE DARK · ${Math.ceil((w.dark-S.T)/60)} MIN`:`PLANETARY GATE ${Math.round(w.hp/w.max*100)}%${w.holder?' · held by '+pwSideName(w.holder):''}`;c0.fillText(txt,VW/2,70);
-  const P=S.player,side=pwMine(W.sid);let hint='';if(d<2500){if(w.dark>S.T&&side==='a')hint=`${kb('mine')}: bombardment run`;else if((P.troops||0)>=PW.stormN&&w.hp<=w.max*PW.storm&&!(w.dark>S.T)&&d<1300)hint=`${kb('mine')}: storm the gate with ${PW.stormN} companies`}
+  const P=S.player,side=pwMine(W.sid);let hint='';if(d<2500){if(w.dark>S.T&&side==='a')hint=`${kb('act')}: bombardment run`;else if((P.troops||0)>=PW.stormN&&w.hp<=w.max*PW.storm&&!(w.dark>S.T)&&d<1300)hint=`${kb('act')}: storm the gate with ${PW.stormN} companies`}
   if(hint){c0.fillStyle='rgba(127,227,160,.95)';c0.fillText(hint,VW/2,90)}c0.restore()}catch(e){console.error(e)}return r}}
 {const o=renderMapSide;renderMapSide=function(){const r=o.apply(this,arguments);try{const w=S.pw&&S.pw[mapSel],el=$('mapSide');if(w&&w.war&&el){const W2=w.war,t=`⚔ ${pwSideName(W2.att)} against ${pwSideName(W2.def)}: ${W2.ph==='siege'?'siege, gate '+Math.round(w.hp/w.max*100)+'%':'ground war, '+W2.z.filter(z=>z.own==='a').length+' of '+W2.z.length+' zones taken'}${w.dark>S.T?' · gate dark':''}`;
   const nt=[...el.querySelectorAll('.note')].find(n=>/^Planet:/.test(n.textContent));if(nt)nt.insertAdjacentHTML('afterend',`<div class="note" style="margin:0 0 8px;color:#ffb070">${esc(t)}</div>`)}}catch(e){}return r}}
@@ -20453,7 +20460,7 @@ function asbTargets(){const p=W&&W.player,out=[];if(!p||pfIn(p))return out;const
   return out}
 function asbNear(){const p=W.player;let b=null,bd=1e9;for(const t of asbTargets()){const d=d3(t.e,p)-t.r;if(d<bd){bd=d;b=t}}return b?{t:b,d:bd}:null}
 function asbAlertTick(){const P=S.player;if(!(P.troops>0)||P.docked||W.dead)return;W.asbSeen=W.asbSeen||{};for(const t of asbTargets()){const id=t.k+':'+(t.e.id||t.name);if(W.t-(W.asbSeen[id]||-999)<ASB.alertGap)continue;W.asbSeen[id]=W.t;
-  feed(`⚔ ${t.name} can be boarded: close on its hull (under ${ASB.relV} m/s) and press ${kb('mine')} to send ${P.troops} compan${P.troops===1?'y':'ies'} across.`,'warn');SFX.ping&&SFX.ping()}
+  feed(`⚔ ${t.name} can be boarded: close on its hull (under ${ASB.relV} m/s) and press ${kb('act')} to send ${P.troops} compan${P.troops===1?'y':'ies'} across.`,'warn');SFX.ping&&SFX.ping()}
   if(pfIn(W.player)&&PLANETS[W.sid]){const w=S.pw&&S.pw[W.sid];if(w&&w.war&&w.war.ph==='ground'&&pwMine(W.sid)){const id='col:'+W.sid;if(W.t-(W.asbSeen[id]||-999)>ASB.alertGap){W.asbSeen[id]=W.t;feed(`⚔ The drop zones on ${PLANETS[W.sid].name} are open: land beside one and press ${kb('mine')} to put your ${P.troops} compan${P.troops===1?'y':'ies'} ashore.`,'warn')}}}}
 // ---- boarding
 function asbKey(){const p=W&&W.player,P=S.player;if(!p||P.docked||W.dead||NET.cl||pfIn(p)||W.asb)return false;const n=asbNear();if(!n)return false;const t=n.t;if(n.d>Math.max(120,t.r*.6))return false;
@@ -20476,13 +20483,13 @@ function asbBaseWin(t,P){const R=t.e.rec,prev=R.owner;if(R.was&&!P.sworn){fallRe
   captureDepot(R.sid,P.sworn);{const T=S.econ.treasury,q=Math.min(ASB.pay[t.k]||0,T[P.sworn]||0);T[P.sworn]-=q;P.credits+=q;if(q)feed(`${sideName(P.sworn)} paid ${fmt(q)} cr for the ${t.k==='core'?'station':'depot'}.`,'good')}if(FAC_IDS.includes(prev))standHit(P,prev,60,'station');standWork(P,P.sworn,15,'station taken');feed(`✓ Your troops took ${R.name} for ${sideName(P.sworn)}.`,'good')}
 {const o=pwKey;pwKey=function(){try{if(asbKey())return true}catch(e){console.error(e)}return o.apply(this,arguments)}}
 {const o=playerUpdate;playerUpdate=function(dt){const r=o.apply(this,arguments);try{if(W&&W.player&&!NET.cl){W.asbA=(W.asbA||0)+dt;if(W.asbA>1){W.asbA=0;asbAlertTick()}asbTick()}}catch(e){console.error(e)}return r}}
-// the F key in any space sector (the planets' key handler covers only planet systems)
+// the interact key (F) in any space sector (the planets' key handler covers only planet systems)
 addEventListener('keydown',e=>{try{if(e.repeat||!S||!W||!W.player)return;const t=e.target;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.isContentEditable))return;if(!$('dock').hidden)return;
-  if(e.code!==(KEYB.mine||KEY_DEF.mine))return;if(pfIn(W.player)||PLANETS[W.sid])return;if(asbKey()){e.preventDefault();e.stopImmediatePropagation()}}catch(err){console.error(err)}},true);
+  if(e.code!==keyPh('act'))return;if(pfIn(W.player)||PLANETS[W.sid])return;if(asbKey()){e.preventDefault();e.stopImmediatePropagation()}}catch(err){console.error(err)}},true);
 // HUD: the boarding countdown, and the prompt when in reach
 {const o=drawOverlay;drawOverlay=function(){const r=o.apply(this,arguments);try{if(!S)return r;const p=W&&W.player,P=S.player;if(!p||P.docked||W.dead||pfIn(p))return r;const c0=octx;c0.save();c0.font='600 13px "JetBrains Mono",monospace';c0.textAlign='center';
   if(W.asb){c0.fillStyle='rgba(255,180,120,.95)';c0.fillText(`BOARDING ${W.asb.t.name.toUpperCase()} · ${Math.max(0,Math.ceil(ASB.fight-(W.t-W.asb.t0)))} s`,VW/2,110)}
-  else if(P.troops>0){const n=asbNear();if(n){c0.fillStyle=n.d<=Math.max(120,n.t.r*.6)?'rgba(127,227,160,.95)':'rgba(236,228,207,.85)';c0.fillText(n.d<=Math.max(120,n.t.r*.6)?`${kb('mine')}: board ${n.t.name} with ${P.troops} compan${P.troops===1?'y':'ies'}`:`${n.t.name} can be boarded · close to ${Math.round(Math.max(0,n.d))} m of its hull`,VW/2,110)}}
+  else if(P.troops>0){const n=asbNear();if(n){c0.fillStyle=n.d<=Math.max(120,n.t.r*.6)?'rgba(127,227,160,.95)':'rgba(236,228,207,.85)';c0.fillText(n.d<=Math.max(120,n.t.r*.6)?`${kb('act')}: board ${n.t.name} with ${P.troops} compan${P.troops===1?'y':'ies'}`:`${n.t.name} can be boarded · close to ${Math.round(Math.max(0,n.d))} m of its hull`,VW/2,110)}}
   c0.restore()}catch(e){console.error(e)}return r}}
 
 //@src 16zzzzo_creep.js
@@ -23582,7 +23589,7 @@ CLASSES.corvette.jamK=1.2;   // read only by the Unbound's jam code: a Brigand j
 function cvSeatable(P,i){const K=cvKit(null,S.unb?'pirate':P.faction)||cvFit(P.cvm);return K[i]==='weapons'||K[i]==='payload'?K[i]:null}
 function cvSeatTake(i){const P=S.player,p=W.player,k=cvSeatable(P,i);if(!k||P.docked||W.dead)return'No crew seat there.';const S0=cvSock(p,i);if(!S0)return'No crew seat there.';
   const l=localAim(p,S0.nx,S0.ny,S0.nz);W.cvSeat={i,k,yaw:l.yaw,pitch:clamp(l.pitch,-1.4,1.4),q:{...p.q},vx:p.vx,vy:p.vy,vz:p.vz,cd:0};cvConToggle(false);cam.snap=true;SFX.clunk();
-  return`You leave the helm for the ${k==='weapons'?'Weapons':'Payload'} Bay seat. The autopilot holds course; its AI gunner stands aside. E or ${kb('cvleave')} to go back.`}
+  return`You leave the helm for the ${k==='weapons'?'Weapons':'Payload'} Bay seat. The autopilot holds course; its AI gunner stands aside. ${kb('act')} or ${kb('cvleave')} to go back.`}
 function cvSeatLeave(quiet){if(!W||!W.cvSeat)return;W.cvSeat=null;cam.snap=true;freeLook&&freeLook();if(!quiet){SFX.clunk();flash('Back at the helm. Your AI gunner returns to the seat.')}}
 // the seat's AI gunner stands aside while you sit in it
 {const o=cvGun;cvGun=function(e,i){if(e&&e.isPlayer&&W.cvSeat&&W.cvSeat.i===i)return;return o.apply(this,arguments)}}
@@ -23604,7 +23611,7 @@ function cvSeatFire(p,G,dt){G.cd-=dt;const firing=keys.Space||mouse.l||(typeof t
     qCopy(p.q,G.q);p.vx=G.vx;p.vy=G.vy;p.vz=G.vz;const si=lookLocked()?keyLook():steerInput();G.yaw=wrapA(G.yaw+si.yaw*1.9*dt);G.pitch=clamp(G.pitch-si.pitch*1.5*dt,-1.4,1.4);cvSeatFire(p,G,dt)}}catch(err){console.error(err)}return r}}
 {const o=updateCamera;updateCamera=function(dt){const r=o.apply(this,arguments);try{const G=W&&W.cvSeat,p=W&&W.player;if(G&&p){const S0=cvSock(p,G.i);if(S0){turretQ(p,G,cam.q);qRot(cam.q,0,1,-2.4,_csf);const k=p.st.radius*.12;cam.x=S0.x+S0.nx*k+_csf.x*k*.6;cam.y=S0.y+S0.ny*k+_csf.y*k*.6;cam.z=S0.z+S0.nz*k+_csf.z*k*.6;cam.fov=(cam.fovBase||62)+4}}}catch(err){}return r}}
 {const o=drawOverlay;drawOverlay=function(){const r=o.apply(this,arguments);try{const G=W&&W.cvSeat;if(G){const c=octx;if(c){c.setTransform(DPR,0,0,DPR,0,0);const cx=VW/2,cy=VH/2;c.strokeStyle='rgba(240,178,74,.95)';c.lineWidth=1.5;c.beginPath();c.arc(cx,cy,20,0,TAU);c.stroke();c.fillStyle='#f0b24a';c.textAlign='center';c.font='700 13px "Saira Semi Condensed",sans-serif';
-    const X=S.player,lab=G.k==='payload'?`PAYLOAD BAY · ${(X.cva||[])[G.i]||0} ${cvOpt(X,G.i,'payload')==='torp'?'torpedoes':cvOpt(X,G.i,'payload')==='swarm'?'volleys':'missiles'}`:`WEAPONS BAY · ${CVM.opt.weapons.find(x=>x[0]===cvOpt(X,G.i,'weapons'))[1].toUpperCase()}`;c.fillText(`${lab} · SOCKET ${G.i+1}`,cx,cy-96);c.font='500 12px "Saira Semi Condensed",sans-serif';c.fillStyle='#cfd6e4';c.fillText(`Mouse aims · click or Space fires · E or ${kb('cvleave')} stands up · the autopilot holds course`,cx,cy-78)}}}catch(err){}return r}}
+    const X=S.player,lab=G.k==='payload'?`PAYLOAD BAY · ${(X.cva||[])[G.i]||0} ${cvOpt(X,G.i,'payload')==='torp'?'torpedoes':cvOpt(X,G.i,'payload')==='swarm'?'volleys':'missiles'}`:`WEAPONS BAY · ${CVM.opt.weapons.find(x=>x[0]===cvOpt(X,G.i,'weapons'))[1].toUpperCase()}`;c.fillText(`${lab} · SOCKET ${G.i+1}`,cx,cy-96);c.font='500 12px "Saira Semi Condensed",sans-serif';c.fillStyle='#cfd6e4';c.fillText(`Mouse aims · click or Space fires · ${kb('act')} or ${kb('cvleave')} stands up · the autopilot holds course`,cx,cy-78)}}}catch(err){}return r}}
 addEventListener('keydown',ev=>{try{if(!W||!W.cvSeat||ev.repeat)return;const k=keyOf(ev.code);if(k==='KeyE'||ev.code==='Backspace'){cvSeatLeave();ev.preventDefault();ev.stopImmediatePropagation()}}catch(e){}},true);
 // the console's Crew tab: the helm and every gunner's seat
 {const o=cvConTabs;cvConTabs=function(P){const T=o.apply(this,arguments);if([0,1,2].some(i=>cvSeatable(P,i)))T.unshift(['crew','Crew']);return T}}
@@ -23816,7 +23823,7 @@ const CAP_RIGHT_MSG='Capital ships are a declared faction\'s right: declare your
 //    button) to land and take the helm again; your ship goes back in its berth. Lost while you're out, the corvette's fitted
 //    modules are blown into the wreck like any fitted upgrades.
 //  - Guests (multiplayer): another pilot in a fighter-sized ship can land in a free fighter berth of your corvette (9 within
-//    400 m, matched speed): carried aboard, E to launch. It uses the gunner's-seat plumbing, without the turret.
+//    400 m, matched speed): carried aboard, F to launch. It uses the gunner's-seat plumbing, without the turret.
 // Ledger: the berthed ship and the corvette while you're out are records in your ship bay (P.ships), counted as always.
 const CVB={R:400,cls:r=>!!CLASSES[r]&&r!=='corvette'&&CLASSES[r].radius<=22&&!['constructor','drone','mite'].includes(r)};
 function cvFighterBerths(P){if(!P||P.cls!=='corvette')return 0;let n=0;cvFit(P.cvm).forEach((k,i)=>{if(k==='hangar')for(const b of cvBerths(P,i))if(b==='fighter')n++});return n}
@@ -23871,7 +23878,7 @@ function cvOwnerOf(e){return e&&(e.isPlayer?S.player:e.rp&&S.pilots?S.pilots[e.r
 function cvGuestCand(){const p=W.player;let best=null,bd=CVB.R;if(!CVB.cls(S.player.cls))return null;for(const e of(NET.cl?Object.values(W.pup||{}):W.ents)){if(!e||e===p||e.cls!=='corvette'||!e.alive||!(e.rp||e.pid))continue;const d=d3(e,p);if(d<bd){bd=d;best=e}}return best}
 function cvGuestEnter(e){const p=W.player;if(hyp(p.vx-e.vx,p.vy-e.vy,p.vz-e.vz)>140){flash('Match speed with the corvette to land (under 140 m/s relative).',true);return false}
   W.gunseat={ent:e,id:e.id,yaw:0,pitch:0,msl:0,berth:1};S.player.docked='turret';ghostSync&&ghostSync();recallPlayerDrones();cam.snap=true;SFX.clunk();if(NET.cl)netSend({t:'gseat',id:e.id,berth:1});
-  flash('Landed in the corvette\'s hangar. E to launch.');return true}
+  flash('Landed in the corvette\'s hangar. F to launch.');return true}
 // the seat code asks hasTur for the ship it rides: a corvette berth answers yes while a berth is being checked or ridden
 function cvWithTur(f){TUR_CLS.add('corvette');try{return f()}finally{TUR_CLS.delete('corvette')}}
 {const o=gsEnt;gsEnt=function(){const G=W&&W.gunseat;if(G&&G.berth)return cvWithTur(()=>o.apply(this,arguments));return o.apply(this,arguments)}}
@@ -23890,7 +23897,7 @@ function cvWithTur(f){TUR_CLS.add('corvette');try{return f()}finally{TUR_CLS.del
 // consoles and move around or back to the helm." (Fable's mockup: the helm forward under the windows, the module console in
 // the middle of the deck, a gunner's station for each crewed module, aft and to either side.)
 // From the console's Crew tab ("Walk the bridge"), you stand up from the helm. W, A, S, D walk; the mouse looks (click to
-// capture it, Esc frees it); E at a station uses it: the helm (fly again), the console (its panel), a gunner's seat (take the gun; E
+// capture it, Esc frees it); F at a station uses it: the helm (fly again), the console (its panel), a gunner's seat (take the gun; E
 // brings you back to the deck). The leave-seat key (-) also takes the helm. While you're out of the helm the autopilot holds course
 // and speed and your gunners keep working; your own ship is hidden around you, and space shows through the windows.
 // The room is the corvette's own frame in metres (+z forward, +x to port: the game's +x draws on your left), drawn at the ship each frame.
@@ -24163,19 +24170,19 @@ function cvBrMesh(P){const fac=S.unb?'pirate':P.faction,K=cvKit(null,fac)||cvFit
 
 // ---- standing up, walking, using a station
 function cvBrEnter(){const P=S.player,p=W.player;if(P.cls!=='corvette'||P.docked||W.dead||!p)return'Walk the bridge of your corvette in flight.';if(W.cvSeat)cvSeatLeave(true);cvConToggle(false);
-  W.cvBr={x:0,z:4.2,yaw:Math.PI,pitch:0,q:{...p.q},vx:p.vx,vy:p.vy,vz:p.vz,keys:{}};cam.snap=true;SFX.clunk();try{const g=$('gl');if(g&&g.requestPointerLock&&!document.pointerLockElement)g.requestPointerLock()}catch(e){}return'You stand up from the helm. W A S D walk, the mouse looks, E uses a station (E at the helm, or '+kb('cvleave')+', takes it again). Esc frees the cursor.'}
+  W.cvBr={x:0,z:4.2,yaw:Math.PI,pitch:0,q:{...p.q},vx:p.vx,vy:p.vy,vz:p.vz,keys:{}};cam.snap=true;SFX.clunk();try{const g=$('gl');if(g&&g.requestPointerLock&&!document.pointerLockElement)g.requestPointerLock()}catch(e){}return'You stand up from the helm. W A S D walk, the mouse looks, F uses a station (F at the helm, or '+kb('cvleave')+', takes it again). Esc frees the cursor.'}
 function cvBrLeave(quiet){const B=W&&W.cvBr;if(!B)return;W.cvBr=null;try{if(document.pointerLockElement)document.exitPointerLock()}catch(e){}cvConToggle(false);cam.snap=true;if(!quiet){SFX.clunk();flash('Back at the helm.')}}
 function cvBrNear(){const B=W.cvBr;if(!B)return null;let best=null,bd=CVBR.use;for(const s of cvBrStations(S.player)){const d=Math.hypot(s.x-B.x,s.z-B.z);if(d<bd){bd=d;best=s}}return best}
 function cvBrUse(){const s=cvBrNear();if(!s)return;if(s.id==='helm'){cvBrLeave();return}if(s.id==='con'){cvConToggle(true);return}
-  if(s.seat){const B=W.cvBr,m=cvSeatTake(s.i);if(W.cvSeat){W.cvSeat.fromBr={x:B.x,z:B.z,yaw:B.yaw};W.cvSeat.q=B.q;W.cvSeat.vx=B.vx;W.cvSeat.vy=B.vy;W.cvSeat.vz=B.vz;W.cvBr=null}flash(m.replace('You leave the helm for','You sit at').replace(/E or \S+ to go back\./,'E to stand up.'));return}
+  if(s.seat){const B=W.cvBr,m=cvSeatTake(s.i);if(W.cvSeat){W.cvSeat.fromBr={x:B.x,z:B.z,yaw:B.yaw};W.cvSeat.q=B.q;W.cvSeat.vx=B.vx;W.cvSeat.vy=B.vy;W.cvSeat.vz=B.vz;W.cvBr=null}flash(m.replace('You leave the helm for','You sit at').replace(/F or \S+ to go back\./,'F to stand up.'));return}
   flash(`${s.name}: run it from the module console.`)}
 // leaving a gunner's seat taken from the deck puts you back on the deck
 {const o=cvSeatLeave;cvSeatLeave=function(quiet){const G=W&&W.cvSeat,back=G&&G.fromBr;const r=o.apply(this,arguments);if(back&&!quiet){const p=W.player;W.cvBr={x:back.x,z:back.z,yaw:back.yaw,pitch:0,q:G.q,vx:G.vx,vy:G.vy,vz:G.vz,keys:{}};flash('Back on the deck.')}return r}}
 // input on the deck: our own key state (the game's flight keys are held off), mouse look
 addEventListener('keydown',ev=>{const B=W&&W.cvBr;if(!B||!running)return;const t=ev.target;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.tagName==='SELECT'))return;
-  if(cvConOpen()&&ev.code!=='Escape'&&ev.code!=='KeyE')return;B.keys[ev.code]=true;
+  if(cvConOpen()&&ev.code!=='Escape'&&ev.code!==keyPh('act'))return;B.keys[ev.code]=true;
   if(!ev.repeat&&keyOf(ev.code)==='Minus'){cvBrLeave();ev.stopImmediatePropagation();ev.preventDefault();return}
-  if(!ev.repeat){if(ev.code==='Escape'){if(cvConOpen())cvConToggle(false)}   /* (user) Esc only frees the cursor: E at the helm, or the leave-seat key, takes the helm */else if(ev.code==='KeyE'){if(cvConOpen())cvConToggle(false);else cvBrUse()}}
+  if(!ev.repeat){if(ev.code==='Escape'){if(cvConOpen())cvConToggle(false)}   /* (user) Esc only frees the cursor: F at the helm (E before 8 Dec 2026), or the leave-seat key, takes the helm */else if(ev.code===keyPh('act')){if(cvConOpen())cvConToggle(false);else cvBrUse()}}
   if(!['F11','Tab'].includes(ev.code)){ev.stopImmediatePropagation();ev.preventDefault()}},true);
 addEventListener('keyup',ev=>{const B=W&&W.cvBr;if(B){B.keys[ev.code]=false;ev.stopImmediatePropagation()}},true);
 // (user) the mouse turns you without holding a button: the cursor is captured as you stand up (and with a click), and even
@@ -24243,7 +24250,7 @@ function cvDeckMesh(fac,fit){const base=cvMesh(fac,fit),p=W&&W.player;if(!base||
 {const o=drawOverlay;drawOverlay=function(){const B0=W&&W.cvBr;try{const h=$('hud');if(h)h.classList.toggle('cvdeck',!!B0)}catch(e){}if(!B0)return o.apply(this,arguments);const r=undefined;try{const B=W.cvBr,p=W.player;if(!p)return r;const c=octx;c.setTransform(DPR,0,0,DPR,0,0);c.clearRect(0,0,VW,VH);const near=cvBrNear();
   c.textAlign='center';const oo=cvBrOff();for(const s of cvBrStations(S.player)){qRot(p.q,s.x+oo[0],1.55+oo[1],s.z+oo[2],_u);const P2=proj(p.x+_u.x,p.y+_u.y,p.z+_u.z);if(P2.behind)continue;const on=near===s;c.font=`700 ${on?14:12}px "Saira Semi Condensed",sans-serif`;c.fillStyle=on?'#f0b24a':'rgba(220,228,240,.8)';c.fillText(s.name.toUpperCase(),P2.x,P2.y);c.font='500 11px "Saira Semi Condensed",sans-serif';c.fillStyle='rgba(200,210,225,.7)';c.fillText(s.sub,P2.x,P2.y+14)}
   c.fillStyle='rgba(240,240,240,.8)';c.fillRect(VW/2-1.5,VH/2-1.5,3,3);c.font='600 13px "Saira Semi Condensed",sans-serif';c.fillStyle='#f0b24a';
-  c.fillText(near?`E — ${near.id==='helm'?'take the helm':near.id==='con'?'use the module console':near.seat?'sit at the '+near.name:near.name}`:`W A S D walk · the mouse looks (Esc frees the cursor) · E at the helm or ${kb('cvleave')} takes the helm`,VW/2,VH*.82);
+  c.fillText(near?`F — ${near.id==='helm'?'take the helm':near.id==='con'?'use the module console':near.seat?'sit at the '+near.name:near.name}`:`W A S D walk · the mouse looks (Esc frees the cursor) · F at the helm or ${kb('cvleave')} takes the helm`,VW/2,VH*.82);
   c.font='500 12px "Saira Semi Condensed",sans-serif';c.fillStyle='rgba(207,214,228,.85)';c.fillText(`Autopilot holding course · hull ${Math.round(p.hull/p.st.hull*100)}% · shield ${Math.round(p.shield/(p.st.sCap||1)*100)}%${S.player.cvHold?' · HOLD FIRE':''}`,VW/2,VH*.82+18)}catch(err){}return r}}
 // your helm guns are dark on the deck
 {const o=fire;fire=function(e){if(e&&e.isPlayer&&W&&W.cvBr)return;return o.apply(this,arguments)}}
@@ -26856,8 +26863,8 @@ let BAY_SH=0;
 function bayCapHas(F){return!!(F&&F.type==='ship'&&F.role==='frigate'&&bayDescs(F))}
 {const o=berthPose;berthPose=function(F,i,cls,out){let w=null;try{w=bayCapHas(F)?bayWorld(F,i,_byw):null}catch(e){w=null}if(!w)return o.apply(this,arguments);const sc=(CLASSES[cls]||CLASSES.interceptor).radius*1.25;bayIn(w,sc,out);
   out.nx=w.nx;out.ny=w.ny;out.nz=w.nz;qLook(w.nx,w.ny,w.nz,w.ux,w.uy,w.uz,out.q);out.qIn=qLook(-w.nx,-w.ny,-w.nz,w.ux,w.uy,w.uz,out.qIn||q0());out.bay=1;return out}}
-{const o=startDocking;startDocking=function(E,kind){const r=o.apply(this,arguments);try{if(r&&W.docking){const D=W.docking;if(kind==='frigate'&&bayCapHas(E)){D.bayIn=1;flash(`Cleared into ${E.tok.name}'s hangar bay: through the field in ${DOCK_T} s. E to abort.`)}
-    else if((kind==='station'||kind==='outpost')&&D.port!=null&&bayDescs(E)){D.bayIn=1;flash(`Cleared into the hangar bay: through the field in ${DOCK_T} s. E to abort.`)}}}catch(e){}return r}}
+{const o=startDocking;startDocking=function(E,kind){const r=o.apply(this,arguments);try{if(r&&W.docking){const D=W.docking;if(kind==='frigate'&&bayCapHas(E)){D.bayIn=1;flash(`Cleared into ${E.tok.name}'s hangar bay: through the field in ${DOCK_T} s. F to abort.`)}
+    else if((kind==='station'||kind==='outpost')&&D.port!=null&&bayDescs(E)){D.bayIn=1;flash(`Cleared into the hangar bay: through the field in ${DOCK_T} s. F to abort.`)}}}catch(e){}return r}}
 {const o=drawDocking;drawDocking=function(c){const D=W.docking;if(!D||!D.bayIn)return o.apply(this,arguments);const k=Math.min(1,D.t/DOCK_T),w=Math.min(320,VW*.6),x=VW/2-w/2,y=VH*.72;
   c.fillStyle='rgba(4,10,18,.65)';c.fillRect(x-10,y-26,w+20,46);c.fillStyle='rgba(111,183,255,.25)';c.fillRect(x,y,w,8);c.fillStyle='#6fb7ff';c.fillRect(x,y,w*k,8);
   c.font='700 13px "Big Shoulders Display",sans-serif';c.textAlign='center';c.fillStyle='#cfe6ff';c.fillText(`${D.t<2?'DOCKING · LINING UP ON THE BAY':'DOCKING · THROUGH THE FIELD'}  ${Math.max(0,DOCK_T-D.t).toFixed(1)} s  ·  E TO ABORT`,VW/2,y-9)}}
@@ -26927,7 +26934,7 @@ function bayApOk(T){const R=T&&T.ref;if(!R)return false;if(T.kind==='station'||T
   let ax=w.x+w.nx*so,ay=w.y+w.ny*so,az=w.z+w.nz*so,last=true;const fx=p.x-w.x,fy=p.y-w.y,fz=p.z-w.z,front=fx*w.nx+fy*w.ny+fz*w.nz;
   if(front<so*.4){let lx=fx-w.nx*front,ly=fy-w.ny*front,lz=fz-w.nz*front,l=hyp(lx,ly,lz);if(l<1){lx=w.ux;ly=w.uy;lz=w.uz;l=1}ax+=lx/l*HR;ay+=ly/l*HR;az+=lz/l*HR;last=false}
   const dx=ax-p.x,dy=ay-p.y,dz=az-p.z,d=hyp(dx,dy,dz)||1,err=faceDir(p,dx,dy,dz,dt);if(err<.6)steer(p,ax,ay,az,dt,last,1);else brake(p,dt*.4);p.thrusting=err<.6;
-  if(last&&d<45&&hyp(p.vx-(R.vx||0),p.vy-(R.vy||0),p.vz-(R.vz||0))<40){apOn=false;flash('Arrived at the bay. Press E to dock.')}return true}}
+  if(last&&d<45&&hyp(p.vx-(R.vx||0),p.vy-(R.vy||0),p.vz-(R.vz||0))<40){apOn=false;flash('Arrived at the bay. Press F to dock.')}return true}}
 // ---- a carrier's craft come home to a bay mouth
 {const o=carHome;carHome=function(e,M,dt){let n=null;try{n=bayNearD(M,e)}catch(err){n=null}if(!n)return o.apply(this,arguments);
   if(n.d<BAYDOCK.stow||d3(e,M)<M.st.radius*.5){carStow(M,e);return}const w=n.w,k=BAYDOCK.off,tx=w.x+w.nx*k,ty=w.y+w.ny*k,tz=w.z+w.nz*k;steer(e,tx,ty,tz,dt,true);faceDir(e,tx-e.x,ty-e.y,tz-e.z,dt);e.thrusting=true}}
@@ -27049,7 +27056,7 @@ function bay2GateOk(){try{return!NET.cl&&MDL.ready&&!!W&&!!bay2Gate()}catch(e){r
 //    distance, then the same 0.7 s): the ship comes round onto the bay's axis, flies in level through the field and is
 //    gone inside; leaving takes the same 5.5 s and comes back out through the field along the lane;
 //  - the autopilot (with no other destination, within 2.6 km of a tower bay you may use) climbs over the rooftops, comes
-//    down at the end of the lane and stands off the mouth: "Arrived at the bay. Press E to dock."
+//    down at the end of the lane and stands off the mouth: "Arrived at the bay. Press F to dock."
 // Graphics and docking position only: who may land, the speed limit, what each pad offers, prices and messages between
 // games are the colony pads' own (coDock, coDockNow, dockCtx are called as they were).
 // (3 Dec 2026, the user: "move the bays in towers up higher on the tower") the bay stood halfway up its tower; it stands
@@ -27282,7 +27289,7 @@ function lbAuto(p,T,dt){const c=coById(T.E.col),w=lbWorld(T),sc=p.st.radius*1.25
   else{// over the midtown's roofs; over everything when the way crosses the colony's core
     let top=w.y+320;try{const ax=ex-p.x,az=ez-p.z,t=clamp(((c.x-p.x)*ax+(c.z-p.z)*az)/(ax*ax+az*az||1),0,1);if(hyp(p.x+ax*t-c.x,p.z+az*t-c.z)<CO_R[c.stage]*.2+400)top=Math.max(top,PF.Y+(pfGas(c.sid)?coDeck(c.sid,c.x,c.z):coGround(c.sid,c.x,c.z))+coTop(c)+150)}catch(e){}const low=clamp((top-80-p.y)/300,0,1),run=Math.min(900,de)*(1-low);tx=p.x+(ex-p.x)/(de||1)*run;tz=p.z+(ez-p.z)/(de||1)*run;ty=top;m=.85}
   const dx=tx-p.x,dy=ty-p.y,dz=tz-p.z,d=hyp(dx,dy,dz)||1,err=faceDir(p,last?-fx:dx,last?0:dy*.3,last?-fz:dz,dt);steer(p,tx,ty,tz,dt,true,m);p.thrusting=true;
-  if(last&&d<45&&hyp(p.vx,p.vy,p.vz)<40){apOn=false;W.apSet=null;W.tgt=null;try{pfHoverSet(true)}catch(e){}flash('Arrived at the bay. Press E to dock.')}return true}
+  if(last&&d<45&&hyp(p.vx,p.vy,p.vz)<40){apOn=false;W.apSet=null;W.tgt=null;try{pfHoverSet(true)}catch(e){}flash('Arrived at the bay. Press F to dock.')}return true}
 {const o=autopilot;autopilot=function(p,dt){let T=null;try{T=apTarget()}catch(e){T=null}if(T&&T.kind==='lbay'&&T.ref&&T.ref.lb){W.tgt=T;W.apSet=T;return lbAuto(p,T.ref.lb,dt)}return o.apply(this,arguments)}}
 
 // ---- the HUD: a marker at each bay mouth (the open pads keep their own), and the fly-in's progress
@@ -30925,7 +30932,7 @@ function bdLayRoute(L){const by={},adj={};for(const r of L.rooms){by[r.id]=r;adj
 //@src 16zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzdc_bdcorv.js
 // ============================================================ STEP 4 STAGE 4: boarding from a corvette's troop bay (6 Dec 2026)
 // A corvette with a Troop Bay boards from inside: stand up from the helm (the bridge walk), go aft to the troop bay's hatch (the
-// troop module's socket on the bridge, for now: its own compartment is a graphics job) and press E there. With a target in
+// troop module's socket on the bridge, for now: its own compartment is a graphics job) and press F there. With a target in
 // reach the same choice comes up as at an Assault Bay's hull: [1] send the companies (a capital ship: the troop bay's own
 // landings, as today; a station or depot: the eight-second fight), [2] go with them on foot. The companies are the troop bay's
 // (P.troops, three a Troop Bay); what is left of them comes back to it.
@@ -30943,7 +30950,7 @@ function cvTroopHatch(){const P=S.player;if(!cvHas(P,'troops'))return'No Troop B
 {const o=cvBrStations;cvBrStations=function(P){const L=o.apply(this,arguments);for(const s of L)if(s.k==='troops'){s.name='Troop bay hatch';s.sub=`board from here · ${P.troops==null?cvTroopMax(P):P.troops} compan${(P.troops==null?cvTroopMax(P):P.troops)===1?'y':'ies'} aboard`;s.hatch=1}return L}}
 {const o=cvBrUse;cvBrUse=function(){const s=W&&W.cvBr&&cvBrNear();if(s&&s.hatch){const m=cvTroopHatch();if(m)flash(m,true);return}return o.apply(this,arguments)}}
 // ---- (6 Dec 2026) the troop bay is a compartment beyond its hatch (Fable's art, IW_ART.troopBay): you can walk in through the
-// hatchway and board from inside it (E anywhere in the bay); the bridge's own walls still hold you everywhere else
+// hatchway and board from inside it (F anywhere in the bay); the bridge's own walls still hold you everywhere else
 function cvTbSockets(P){P=P||S.player;if(!(typeof IW_ART!=='undefined'&&IW_ART.on&&IW_ART.troopBay&&typeof TBAY!=='undefined'))return[];const K=cvKit(null,S.unb?'pirate':P.faction)||cvFit(P.cvm);return[0,1,2].filter(i=>K[i]==='troops')}
 function cvTbLocal(i,X,Z){const[ox,oz,a]=TBAY.o[i],c=Math.cos(a),s=Math.sin(a),dx=X-ox,dz=Z-oz;return[dx*c-dz*s,dx*s+dz*c]}
 function cvTbIn(i,X,Z){const[x,z]=cvTbLocal(i,X,Z),b=CVBR.body;if(z<-.8||z>TBAY.len-b)return false;return z<.35?Math.abs(x)<TBAY.door-b*.6:Math.abs(x)<TBAY.hw-b}
@@ -30954,7 +30961,7 @@ function cvBrWalkOK(B,nx,nz){const R=CVBR.room,m=.6,inRoom=(x,z)=>Math.abs(x)<=R
   return[clamp(nx,-R.x+m,R.x-m),clamp(nz,-R.z+m,R.z-m)]}
 // the gunner's chair (and the spine's aft desk) of a socket that is a troop bay are not there: nothing to walk round in its hatchway
 {const o=cvBrSolids;cvBrSolids=function(fac){const L=o.apply(this,arguments);try{const T=cvTbSockets();if(!T.length)return L;const drop=[];for(const i of T){if(i===0)drop.push('0,-5.2','0,-6.2');else drop.push((i===1?'3.6':'-3.6')+',-1.6')}return L.filter(q=>!drop.includes(q[0]+','+q[1]))}catch(e){return L}}}
-// E inside the bay boards too
+// F inside the bay boards too
 {const o=cvBrStations;cvBrStations=function(P){const L=o.apply(this,arguments);try{for(const i of cvTbSockets(P)){const c=IW_ART.troopBayAt(i),h=L.find(s=>s.i===i);L.push({id:'tb'+i,i,x:c[0],z:c[1],name:'Troop bay',sub:h?h.sub:'board from here',hatch:1,k:'troops'})}}catch(e){}return L}}
 // ============================================================ Pilot → Loadout (the user, 6 Dec 2026)
 // "Add a tab under Pilot called 'Loadout' where you can select from your purchased weapons / armour / grenades etc." The same
@@ -31086,7 +31093,7 @@ function bdcCanJoin(){const on=MP.bdco,p=W&&W.player,P=S&&S.player;if(!NET.cl||!
 {const o=asbKey;asbKey=function(){try{if(NET.cl&&W){if(W.bdAsk&&W.bdAsk.coop)return bdAskPick('send');const e=bdcCanJoin();if(e){W.bdAsk={e,t0:W.t,coop:1};SFX.ping&&SFX.ping();return true}}}catch(err){lrErr(err)}return o.apply(this,arguments)}}
 // the F key in a shared galaxy (the Assault Bay's own key handler is the host's only)
 addEventListener('keydown',e=>{try{if(e.repeat||!NET.cl||!S||!W||!W.player||LR)return;const t=e.target;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.isContentEditable))return;if(!$('dock').hidden)return;
-  if(e.code!==(KEYB.mine||KEY_DEF.mine)||W.bdAsk)return;if(bdcCanJoin()&&asbKey()){e.preventDefault();e.stopImmediatePropagation()}}catch(err){lrErr(err)}},true);
+  if(e.code!==keyPh('act')||W.bdAsk)return;if(bdcCanJoin()&&asbKey()){e.preventDefault();e.stopImmediatePropagation()}}catch(err){lrErr(err)}},true);
 {const o=bdAskTgt;bdAskTgt=function(A){if(A&&A.coop){const e=bdcCanJoin();return e&&e===A.e?{k:'coop',e}:null}return o.apply(this,arguments)}}
 {const o=bdAskPick;bdAskPick=function(k){const A=W&&W.bdAsk;if(A&&A.coop){W.bdAsk=null;if(k==='cancel'){flash('Boarding called off.');return true}if(!bdAskTgt(A)){flash('Out of reach: close on her hull again.',true);return true}
     if(k!=='go'){flash(`${(MP.bdco&&MP.bdco.host)||'The host'} leads this boarding: 2 goes aboard with them.`,true);return true}const on=MP.bdco;netSend({t:'bdjoin',tok:on.tok,sid:on.sid,gsel:bdGrenPick()});flash('Going across…');return true}return o.apply(this,arguments)}}
@@ -32390,9 +32397,9 @@ function wkWreckEnter(t){const p=W.player,P=S.player;if(LR||!p||!wkTgtOK(t))retu
 {const o=dockChoice;dockChoice=function(){if(W&&W.wkOn)return null;return o.apply(this,arguments)}}
 // the key: the mining key (or the boarding key) near a site you can walk; the boarding's own targets come first
 {const o=asbKey;asbKey=function(){try{const P=S.player;if(W&&!W.bdOn&&!W.bdAsk&&!LR&&!P.docked){const n=asbNear(),hot=n&&n.d<=Math.max(120,n.t.r*.6);const t=!hot&&wkNearWreck();if(t){if(!wkWreckEnter(t))flash('No way in there just now.',true);return true}}}catch(e){lrErr(e)}return o.apply(this,arguments)}}
-addEventListener('keydown',e=>{try{if(!S||!W||!W.player||LR||e.repeat)return;const tg=e.target;if(tg&&(tg.tagName==='INPUT'||tg.tagName==='TEXTAREA'))return;if(e.code!==(KEYB.mine||KEY_DEF.mine))return;if(!pfIn(W.player)&&!PLANETS[W.sid])return;const t=wkNearWreck();if(!t)return;e.preventDefault();e.stopImmediatePropagation();if(!wkWreckEnter(t))flash('No way in there just now.',true)}catch(err){lrErr(err)}},true);
+addEventListener('keydown',e=>{try{if(!S||!W||!W.player||LR||e.repeat)return;const tg=e.target;if(tg&&(tg.tagName==='INPUT'||tg.tagName==='TEXTAREA'))return;if(e.code!==keyPh('act'))return;if(!pfIn(W.player)&&!PLANETS[W.sid])return;const t=wkNearWreck();if(!t)return;e.preventDefault();e.stopImmediatePropagation();if(!wkWreckEnter(t))flash('No way in there just now.',true)}catch(err){lrErr(err)}},true);
 // a word when you come close
-{const o=playerUpdate;playerUpdate=function(dt){const r=o.apply(this,arguments);try{if(W&&W.player&&!LR&&!(W.t<(W.wkHintT||0))){W.wkHintT=W.t+1;const t=wkNearWreck();const k=t?wkTgtKey(t):null;if(t&&W.wkHint!==k){W.wkHint=k;flash(`${wkTgtName(t)}: ${keyName(KEYB.mine||KEY_DEF.mine)} to go in on foot.`)}else if(!t)W.wkHint=null}}catch(e){}return r}}
+{const o=playerUpdate;playerUpdate=function(dt){const r=o.apply(this,arguments);try{if(W&&W.player&&!LR&&!(W.t<(W.wkHintT||0))){W.wkHintT=W.t+1;const t=wkNearWreck();const k=t?wkTgtKey(t):null;if(t&&W.wkHint!==k){W.wkHint=k;flash(`${wkTgtName(t)}: ${kb('act')} to go in on foot.`)}else if(!t)W.wkHint=null}}catch(e){}return r}}
 // ---- inside: the site (the boarding's, with the walk's own ending, the caches and the traps; lights out)
 function wkWreckInit(H){const M=H.mis,B=H.bd=bdNew(H);B.A=0;B.G=B.G0=0;B.clear={};B.trail=[];B.allies=[];H.gates={};for(const D of H.Pl.doors)if(D.gate)H.gates[D.gate]={};
   for(const q of H.Pl.foes)if(q.k==='robot'){const R0=BRD.r,D=H.Pl.doors.find(d=>d.gate===q.face)||bdDoorIn(H.Pl,q.room);B.foes.push({x:q.x,z:q.z,y:0,yaw:D?Math.atan2(D.x-q.x,D.z-q.z):q.yaw,hp:R0.hp,armor:R0.armor,r:R0.r,h:R0.h,dead:false,seen:false,alertT:1e9,nextShot:0,burst:0,k:'robot',room:q.room})}
@@ -32917,23 +32924,41 @@ let _almF=null;{const o=iwAnim;iwAnim=function(n,F){_almF=F;return o.apply(this,
 // lift's own landing lamps go red (16…v_deckart.js reads IW_ART.lockdownOn). Drawn over the boarding's own door slab.
 IW_ART.lockFont={L:[4,4,4,4,7],O:[7,5,5,5,7],C:[7,4,4,4,7],K:[5,6,4,6,5],D:[6,5,5,5,6],W:[5,5,7,7,5],N:[7,5,5,5,5]};
 IW_ART.lockdownOn=H=>!!(H&&H.bd&&H.bd.alarm&&!H.bd.alarmOff);
-IW_ART.lockdownDraw=(H,rel,t)=>{const P=H.Pl,B=H.bd;if(!P||!B||!H.gates)return;const cube=htUnit('cube'),lock=IW_ART.lockdownOn(H),R=[1,.16,.1],D=[.07,.075,.09];
-  for(const Dr of P.doors||[]){const g=Dr.gate&&H.gates[Dr.gate];if(!g)continue;const jam=!!g.jam,shut=!g.open&&(g.sealed||lock);if(!jam&&!shut)continue;if(Math.abs((Dr.y||0)-H.y)>6||Math.hypot(Dr.x-H.x,Dr.z-H.z)>45)continue;
-    const ns=Dr.ax==='n'||Dr.ax==='s',yw=ns?0:Math.PI/2,sn=Math.sin(yw),cs=Math.cos(yw),y0=Dr.y||0,w=Dr.w||2.4,top=Math.min(2.7,(Dr.top||2.7)-y0),at=(a,v,n)=>[Dr.x+a*cs+n*sn,y0+v,Dr.z-a*sn+n*cs];qAxis(0,1,0,yw,_bxq);qMul(H.q,_bxq,_bxq2);
-    // (only the faces you can see: this pass is drawn over the room, so a far door would show through the walls)
-    const eye=[H.x,(H.y||0)+1.6,H.z],vis={};for(const fc of[-1,1]){const p=at(0,1.5,fc*.6);let ok=false;try{ok=bdLOS(H,eye,p)||bdLOS(H,eye,at(w*.3,1.5,fc*.6))||bdLOS(H,eye,at(-w*.3,1.5,fc*.6))}catch(e){ok=true}vis[fc]=ok}if(!vis[1]&&!vis[-1])continue;
-    const put=(a,v,n,sx,sy,sz,c,em,al)=>{if(n>0&&!vis[1]||n<0&&!vis[-1])return;const p=at(a,v,n);rel(p[0],p[1],p[2],_bxq2,sx,sy,sz);drawMesh(cube,MM,c,em||ZERO3,al)};G.disable(G.BLEND);G.depthMask(true);
-    if(jam){   // the leaves, stopped part way, shuddering against what holds them
-      const gap=.5+.03*Math.sin(t*37)*Math.sin(t*5.3),lw=(w-gap*2)/2;for(const s of[-1,1]){put(s*(gap+lw/2),top/2,0,lw,top,.2,[.3,.26,.18]);put(s*(gap+.03),top/2,0,.06,top,.24,[.95,.72,.1],[.3,.2,.02])}
-      const bl=(t*4%1)<.5?1:.2;_bxc[0]=bl;_bxc[1]=.7*bl;_bxc[2]=.2*bl;for(const fc of[-1,1]){put(0,top+.12,fc*.25,Math.min(w*.6,2.4),.1,.04,_bxc,_bxc);for(const s of[-1,1])put(s*(w/2+.12),1.4,fc*.26,.13,.14,.16,_bxc,_bxc)}
-      if(typeof iwFxSparks==='function')for(const s of[-1,1]){const p=at(s*gap,top*.3+((t*.7+s)%1)*top*.5,0);iwFxSparks(H,rel,p[0],p[1],p[2],t,3)}continue}
-    // shut and locked
-    for(const fc of[-1,1]){for(let k=0;k<2;k++)put(0,.55+k*1.3,fc*.125,w-.2,.14,.02,[.5,.1,.08],[.25,.04,.03]);for(let k=0;k<7;k++)put(-w/2+.3+k*(w-.6)/6,1.2,fc*.125,.12,.3,.02,k%2?D:[.95,.72,.1],k%2?ZERO3:[.3,.2,.02]);
-      const pu=.55+.45*Math.sin(t*6);_bxc[0]=pu;_bxc[1]=.14*pu;_bxc[2]=.09*pu;put(0,top+.12,fc*.3,Math.min(w*.75,2.8),.26,.06,D);put(0,top+.03,fc*.335,Math.min(w*.7,2.6),.035,.02,_bxc,_bxc);for(const s of[-1,1])put(s*(w/2+.12),1.4,fc*.26,.13,.14,.16,R,R);
-      // LOCKDOWN, stencilled in lit blocks on the bar (3 by 5 a letter), near enough to read
-      if(Math.hypot(Dr.x-H.x,Dr.z-H.z)<16){const F=IW_ART.lockFont,px=.034,n=8,x0=-(n*4-1)*px/2;for(let i=0;i<n;i++){const gl=F['LOCKDOWN'[i]];for(let r=0;r<5;r++)for(let c2=0;c2<3;c2++)if(gl[r]>>(2-c2)&1)put(fc*(x0+(i*4+c2+.5)*px),top+.2-r*px,fc*.335,px*.9,px*.9,.012,[1,.3,.22],[1,.3,.22])}}}
+// (8 Dec 2026, the user's screenshot of a jammed door) Every shut, sealed or jammed gate is drawn here as two sliding leaves in
+// the door's own plane, in the owner's metal with a lit edge strip; the hazard band is on the leaves and moves with them. The
+// boarding's stand-in slab is left out for these (it was not turned to a door in a side wall, so it stood out into the room).
+// Solid parts are drawn with the room's depth (the site's live pass); only the strobes and the red wash are added in post.
+IW_ART.doorGeo=(H,Dr)=>{const ns=Dr.ax==='n'||Dr.ax==='s',yw=ns?0:Math.PI/2,sn=Math.sin(yw),cs=Math.cos(yw),y0=Dr.y||0,w=Dr.w||2.4,top=Math.min(2.7,(Dr.top||2.7)-y0);return{yw,w,top,at:(a,v,n)=>[Dr.x+a*cs+n*sn,y0+v,Dr.z-a*sn+n*cs]}};
+IW_ART.doorLeaves=(H,rel,t,skip)=>{const P=H.Pl,B=H.bd;if(!P||!B||!H.gates)return;const cube=htUnit('cube'),lock=IW_ART.lockdownOn(H),S0=P.S,D=[.07,.075,.09],HZ=[.95,.72,.1],lum=(S0.metal[0]+S0.metal[1]+S0.metal[2])/3,LF=scaleC(S0.metal,lum>.5?.78:.9),PN=scaleC(LF,.72),ED=S0.acc||[.8,.5,.2];
+  G.disable(G.BLEND);G.depthMask(true);
+  for(const Dr of P.doors||[]){const g=Dr.gate&&H.gates[Dr.gate];if(!g||Dr.gate===skip)continue;const jam=!!g.jam;if(g.open&&!jam)continue;if(Math.abs((Dr.y||0)-H.y)>7||Math.hypot(Dr.x-H.x,Dr.z-H.z)>60)continue;
+    const Gm=IW_ART.doorGeo(H,Dr),w=Gm.w,top=Gm.top,at=Gm.at,red=!jam&&(g.sealed||g.ld||lock),ld=red||jam&&lock;qAxis(0,1,0,Gm.yw,_bxq);qMul(H.q,_bxq,_bxq2);
+    const put=(a,v,n,sx,sy,sz,c,em)=>{const p=at(a,v,n);rel(p[0],p[1],p[2],_bxq2,sx,sy,sz);drawMesh(cube,MM,c,em||ZERO3)};
+    // the leaves: shut they meet; jammed they stand apart on what holds them, shuddering
+    const gap=jam?.55+.02*Math.sin(t*37)*Math.sin(t*5.3):0,lw=w/2-gap;
+    for(const s of[-1,1]){const cx=s*(gap+lw/2);put(cx,top/2,0,lw,top,.2,LF);put(s*(gap+.035),top/2,0,.07,top,.23,ED,jam?[.25,.16,.03]:red?[.3,.05,.03]:[.1,.08,.03]);
+      for(const fc of[-1,1]){const n=fc*.105;put(cx+s*.02,top*.72,n,lw-.22,top*.36,.02,PN);put(cx+s*.02,.36,n,lw-.22,.5,.02,PN);put(cx,top*.985,n,lw,.04,.02,D);
+        // the hazard band, on the leaf
+        const nb=Math.max(2,Math.round(lw/.17));for(let k=0;k<nb;k++)put(s*(gap+(k+.5)*lw/nb),top*.46,n+fc*.006,lw/nb*.62,.24,.02,k%2?D:HZ,k%2?ZERO3:[.22,.15,.02]);
+        if(red)put(cx,top*.46+.19,n+fc*.006,lw-.12,.05,.02,[.6,.12,.09],[.35,.05,.04])}}
+    // lock lamps on the jambs, the lintel's bar; under lockdown its stencil
+    const lc=jam?((t*4%1)<.5?[1,.7,.2]:[.25,.17,.05]):red?[1,.16,.1]:[1,.7,.2];
+    for(const fc of[-1,1]){for(const s of[-1,1])put(s*(w/2+.12),1.4,fc*.26,.13,.14,.16,lc,lc);
+      if(ld){put(0,top+.12,fc*.3,Math.min(w*.75,2.8),.26,.06,D);const pu=.55+.45*Math.sin(t*6);_bxc[0]=pu;_bxc[1]=.14*pu;_bxc[2]=.09*pu;put(0,top+.03,fc*.335,Math.min(w*.7,2.6),.035,.02,_bxc,_bxc);
+        if(Math.hypot(Dr.x-H.x,Dr.z-H.z)<16){const F=IW_ART.lockFont,px=.034,n=8,x0=-(n*4-1)*px/2;for(let i=0;i<n;i++){const gl=F['LOCKDOWN'[i]];for(let r=0;r<5;r++)for(let c2=0;c2<3;c2++)if(gl[r]>>(2-c2)&1)put(fc*(x0+(i*4+c2+.5)*px),top+.2-r*px,fc*.335,px*.9,px*.9,.012,[1,.3,.22],[1,.3,.22])}}}
+      else put(0,top*.985,fc*.12,w*.4,.05,.02,lc,lc)}
+    if(jam&&typeof iwFxSparks==='function')for(const s of[-1,1]){const p=at(s*gap,top*.3+((t*.7+s)%1)*top*.5,0);iwFxSparks(H,rel,p[0],p[1],p[2],t,3)}}};
+// added light only (post): the strobes at the frame's corners and the red on the deck, for the door faces you can see
+IW_ART.lockdownDraw=(H,rel,t)=>{const P=H.Pl,B=H.bd;if(!P||!B||!H.gates)return;const cube=htUnit('cube'),lock=IW_ART.lockdownOn(H),R=[1,.16,.1];
+  for(const Dr of P.doors||[]){const g=Dr.gate&&H.gates[Dr.gate];if(!g||g.jam||g.open||!(g.sealed||g.ld||lock))continue;if(Math.abs((Dr.y||0)-H.y)>6||Math.hypot(Dr.x-H.x,Dr.z-H.z)>45)continue;const Gm=IW_ART.doorGeo(H,Dr),w=Gm.w,top=Gm.top,at=Gm.at;qAxis(0,1,0,Gm.yw,_bxq);qMul(H.q,_bxq,_bxq2);
+    const eye=[H.x,(H.y||0)+1.6,H.z],vis={};for(const fc of[-1,1]){let ok=false;try{ok=bdLOS(H,eye,at(0,1.5,fc*.6))||bdLOS(H,eye,at(w*.3,1.5,fc*.6))||bdLOS(H,eye,at(-w*.3,1.5,fc*.6))}catch(e){ok=true}vis[fc]=ok}if(!vis[1]&&!vis[-1])continue;
+    const put=(a,v,n,sx,sy,sz,c,em,al)=>{if(n>0&&!vis[1]||n<0&&!vis[-1])return;const p=at(a,v,n);rel(p[0],p[1],p[2],_bxq2,sx,sy,sz);drawMesh(cube,MM,c,em||ZERO3,al)};
     G.enable(G.BLEND);G.blendFunc(G.ONE,G.ONE);G.depthMask(false);const st=(t*2.4+Dr.x*.1)%1<.12?1:0;for(const fc of[-1,1])for(const s of[-1,1]){put(s*(w/2+.2),top+.12,fc*.27,.14,.14,.1,R,null,.35+.65*st);if(st)put(s*(w/2+.2),top-.4,fc*.26,.7,1.1,.02,R,null,.14)}
     for(const fc of[-1,1])put(0,.012,fc*.9,w+.4,.012,1.4,R,null,.05+.05*Math.sin(t*6));G.disable(G.BLEND);G.depthMask(true)}};
+// the live pass: the stand-in slabs are left out (their gates read open for that one draw; the door being cut keeps the stand-in and its cut line), then the leaves
+for(const ST of[BD_SHIP,typeof BD_WRK==='object'?BD_WRK:null]){if(!ST)continue;const o=ST.def.live;ST.def.live=function(H,rel,t){if(typeof IW_ART!=='object'||!IW_ART.on||!H||!H.gates||!H.bd)return o?o.apply(this,arguments):undefined;
+    const cut=H.bd.cut&&H.bd.cut.id,hid=[];for(const id in H.gates){const g=H.gates[id];if(!g.open&&id!==cut){g.open=true;hid.push(g)}}let r;try{r=o?o.apply(this,arguments):undefined}finally{for(const g of hid)g.open=false}
+    try{IW_ART.doorLeaves(H,rel,t,cut)}catch(e){lrErr(e)}return r}}
 for(const ST of[BD_SHIP,typeof BD_DRILL==='object'?BD_DRILL:null]){if(!ST)continue;const p=ST.def.post;ST.def.post=function(H,rel,t){const r=p?p.apply(this,arguments):undefined;try{if(IW_ART.on)IW_ART.lockdownDraw(H,rel,t)}catch(e){lrErr(e)}return r}}
 
 // ============================================================ STEP 5 in the pilot storyline (CLAUDE.md: every new pilot-facing feature gets a story
@@ -33019,7 +33044,7 @@ function wkcJoinKey(){const on=wkcCanJoin();if(on){netSend({t:'bdjoin',wk:on.wk,
 // in a shared galaxy a guest goes in only with the host
 {const o=wkWreckEnter;wkWreckEnter=function(t){if(NET.cl){if(!wkcJoinKey())flash('In a shared galaxy the host leads the way in: they go first, you follow.',true);return true}return o.apply(this,arguments)}}
 {const o=asbKey;asbKey=function(){try{if(NET.cl&&W&&!LR&&!W.bdAsk&&wkcJoinKey())return true}catch(e){lrErr(e)}return o.apply(this,arguments)}}
-addEventListener('keydown',e=>{try{if(e.repeat||!NET.cl||!S||!W||!W.player||LR)return;const tg=e.target;if(tg&&(tg.tagName==='INPUT'||tg.tagName==='TEXTAREA'||tg.isContentEditable))return;if(!$('dock').hidden)return;if(e.code!==(KEYB.mine||KEY_DEF.mine))return;if(wkcJoinKey()){e.preventDefault();e.stopImmediatePropagation()}}catch(err){lrErr(err)}},true);
+addEventListener('keydown',e=>{try{if(e.repeat||!NET.cl||!S||!W||!W.player||LR)return;const tg=e.target;if(tg&&(tg.tagName==='INPUT'||tg.tagName==='TEXTAREA'||tg.isContentEditable))return;if(!$('dock').hidden)return;if(e.code!==keyPh('act'))return;if(wkcJoinKey()){e.preventDefault();e.stopImmediatePropagation()}}catch(err){lrErr(err)}},true);
 {const o=clientRecv;clientRecv=function(m){try{if(m&&m.t==='wkco'){MP.wkco=m.on?m:null;if(m.on&&!(MP.wkcoT>performance.now())&&S&&S.player&&!S.player.docked&&!LR){MP.wkcoT=performance.now()+60000;feed(`⌖ ${m.host} has gone into ${m.name}: come alongside and press ${kb('mine')} to follow.`,'warn')}return}
     if(m&&m.t==='wkmsg'){if(LR&&LR.mirror){dockErr=m.m||'';try{lrPanelDraw()}catch(e){}}return}}catch(e){lrErr(e)}return o.apply(this,arguments)}}
 {const o=bdcEnter;bdcEnter=function(m){if(m&&m.wk){wkcEnter(m);return}return o.apply(this,arguments)}}
@@ -33195,6 +33220,72 @@ function ptToggle(){if(!PLT.on||!S||!S.player)return;PLT.open=!PLT.open;if(PLT.o
 if(typeof addEventListener==='function')addEventListener('keydown',e=>{if(!PLT.on||e.code!=='F8'||e.repeat)return;e.preventDefault();e.stopImmediatePropagation();ptToggle()},true);
 // a small button on screen while playtest is on (the same as F8)
 {const o=drawOverlay;drawOverlay=function(){const r=o.apply(this,arguments);try{if(PLT.on&&S&&S.player){let b=document.getElementById('ptBtn');if(!b){b=document.createElement('button');b.id='ptBtn';b.type='button';b.textContent='PLAYTEST · F8';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:6px;z-index:9998;background:#f0b24a;color:#111;border:0;border-radius:4px;padding:3px 10px;font:700 11px sans-serif;cursor:pointer;opacity:.85';b.addEventListener('click',ev=>{ev.stopPropagation();ptToggle()});document.body.appendChild(b)}}}catch(e){}return r}}
+
+//@src 16zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzpb_ptlo.js
+// ============================================================ the playtest menu, reachable, and its loadout (the user, 8 Dec 2026:
+// "I need the F8 test menu restored, and I need to be able to choose a loadout for that test menu.")
+// Reaching it: F8 as before, and Backslash (\) too, which no laptop turns into a media key (the backquote is the touch-buttons key);
+// the PLAYTEST button is kept on screen above every overlay, in flight, on foot and docked (a timer puts it back if anything
+// removed it; a click frees the mouse); on the title screen a "Playtest" button reloads the page with ?playtest=1, or says the
+// mode is on.
+// The loadout: the main weapon, the armour, the two utility slots, the grenade type and how many, the medkits, breaching charges
+// and turrets carried, the drone and its upgrade level, the weapon's upgrade level and the armour's condition. Presets: starter,
+// everything maxed, stealth kit, breacher. It is set on your on-foot kit before every jump (the jump's own drone pick yields to it)
+// and in every boarding's start; "Apply now" runs the last jump again with it. Sandbox only (the playtest tab saves nothing).
+// There are no upgrade levels for armour or utilities in the game: armour has its condition (repairs), utilities none.
+const PTLO={on:false,wpn:'carbine',armor:'light',util:['medkit','grenade'],gren:'frag',gn:3,med:2,breach:2,turret:1,drone:'combat',dlvl:0,wlvl:0,ac:100};
+const PTLO_PRE={
+  starter:{wpn:'carbine',armor:'light',util:['medkit','grenade'],gren:'frag',gn:3,med:2,breach:2,turret:1,drone:'combat',dlvl:0,wlvl:0,ac:100},
+  maxed:{wpn:'rifle',armor:'heavy',util:['grenade','medkit'],gren:'frag',gn:9,med:6,breach:4,turret:2,drone:'combat',dlvl:3,wlvl:3,ac:100},
+  stealth:{wpn:'pistols',armor:'light',util:['silencer','disguise'],gren:'stun',gn:3,med:2,breach:2,turret:1,drone:'hacker',dlvl:2,wlvl:2,ac:100},
+  breacher:{wpn:'shotgun',armor:'heavy',util:['breach','grenade'],gren:'stun',gn:6,med:2,breach:4,turret:1,drone:'shield',dlvl:2,wlvl:2,ac:100}};
+function ptLoPreset(k){const p=PTLO_PRE[k];if(!p)return;Object.assign(PTLO,JSON.parse(JSON.stringify(p)));PTLO.on=true;PTLO.pre=k}
+// on the kit: owned, worn, slotted, upgraded (no ledger goods: the kit is not in the ledger; devLedger keeps the check honest)
+function ptLoKit(){if(!PLT.on||!PTLO.on||!S||!S.player)return;const L=PTLO;try{devLedger(()=>{const F=bdFoot();if(BRD.wpn[L.wpn]){F.own.w[L.wpn]=1;F.wpn=L.wpn}if(BRD.armorT[L.armor]){F.own.a[L.armor]=1;F.armor=L.armor;F.ac[L.armor]=clamp(L.ac/100,0,1)}
+      F.util=L.util.filter((k,i,a)=>k&&BRD.util[k]&&a.indexOf(k)===i).slice(0,BRD.util.slots);for(const k of F.util)if(!BD_CONS[k]&&k!=='grenade')F.own.u[k]=1;
+      if(L.drone==='none')F.drone='none';else if(BRD.drones[L.drone]){F.own.d[L.drone]=1;F.drone=L.drone;const u=F.dup[L.drone]=F.dup[L.drone]||{};for(const n of['plate',...Object.keys(BRD.drones[L.drone].up)])u[n]=clamp(L.dlvl|0,0,BRD.upg.max)}
+      const w=F.upg[L.wpn]=F.upg[L.wpn]||{};for(const n of['dmg','rof','heat','cell','cool'])w[n]=clamp(L.wlvl|0,0,BRD.upg.max);
+      for(const k of['medkit','frag','emp','stun','gas','breach','turret'])F.stock[k]=Math.max(F.stock[k]|0,20)})}catch(e){lrErr(e)}}
+// a boarding's start: the counts carried (an exercise takes fixed counts; here they are the chooser's)
+{const o=bdKit;bdKit=function(B,util,armor){const r=o.apply(this,arguments);try{if(PLT.on&&PTLO.on){const L=PTLO;if(bdHas(B,'grenade')){B.gren={[L.gren]:L.gn|0};B.gsel=L.gren}if(bdHas(B,'medkit'))B.med=L.med|0;if(bdHas(B,'breach'))B.charges=L.breach|0;if(bdHas(B,'turret'))B.turrets=L.turret|0}}catch(e){lrErr(e)}return r}}
+// every jump: the kit first; the jump's own drone pick (ptDrones) yields to a chosen loadout
+{const o=ptDrones;ptDrones=function(){const r=o.apply(this,arguments);try{ptLoKit()}catch(e){}return r}}
+{const o=ptJump;ptJump=function(id){try{ptLoKit()}catch(e){}const r=o.apply(this,arguments);
+  // (8 Dec 2026) the lock asked for inside the click that chose the jump (a browser only grants it in a gesture), once it has landed on foot
+  try{const H=LR||HT;if(!PLT.open&&((H&&!plkOverlay(H))||(W&&W.cvBr))&&!document.pointerLockElement)htLock()}catch(e){}return r}}
+function ptLoText(){const L=PTLO;if(!L.on)return'the jumps\' own kit (no loadout chosen)';const n=k=>(BRD.util[k]&&BRD.util[k].name)||k;
+  return`${(BRD.wpn[L.wpn]||{}).name||L.wpn} +${L.wlvl} · ${(BRD.armorT[L.armor]||{}).name||L.armor} ${L.ac}% · ${L.util.map(n).join(' + ')} · ${BRD.gren.names[L.gren]||L.gren} ×${L.gn}, medkits ×${L.med}, charges ×${L.breach}, turrets ×${L.turret} · drone ${L.drone==='none'?'none':(BRD.drones[L.drone]||{}).name||L.drone} +${L.dlvl}`}
+function ptLoHtml(){const L=PTLO,sel=(k,opts,cur)=>`<select data-lo="${k}" style="background:#1a2030;color:#e8ecf4;border:1px solid #3a4660;border-radius:3px;font-size:12px;max-width:150px">${opts.map(([v,t])=>`<option value="${v}"${String(v)===String(cur)?' selected':''}>${esc(t)}</option>`).join('')}</select>`,num=(k,mx)=>sel(k,Array.from({length:mx+1},(_,i)=>[i,String(i)]),L[k]),row=(t,h)=>`<div style="display:flex;justify-content:space-between;align-items:center;margin:2px 0;font-size:12px"><span>${t}</span><span>${h}</span></div>`,
+    U=BRD.util.order.map(k=>[k,(BRD.util[k]&&BRD.util[k].name)||k]),btn=(a,t)=>`<button type="button" data-lo="${a}" style="background:#1a2030;color:#e8ecf4;border:1px solid #3a4660;border-radius:4px;cursor:pointer;margin:2px;font-size:12px">${t}</button>`;
+  return`<div style="margin:8px 0 3px;color:#f0d28c;font-weight:700;font-size:12px">LOADOUT (every jump; sandbox only)</div>
+<div style="font-size:12px;opacity:.85;margin:0 0 4px" id="ptLoNow">${esc(ptLoText())}</div>
+<div>${btn('p:starter','Starter')}${btn('p:maxed','Everything maxed')}${btn('p:stealth','Stealth kit')}${btn('p:breacher','Breacher')}${btn('off','Jumps\' own kit')}</div>
+${row('Main weapon',sel('wpn',BRD.wpnOrder.map(k=>[k,BRD.wpn[k].name]),L.wpn)+' upgrades '+num('wlvl',BRD.upg.max))}
+${row('Armour',sel('armor',Object.keys(BRD.armorT).map(k=>[k,BRD.armorT[k].name]),L.armor)+' condition '+sel('ac',[[100,'100%'],[75,'75%'],[50,'50%'],[25,'25%']],L.ac))}
+${row('Utility slot 1',sel('u0',U,L.util[0]))}${row('Utility slot 2',sel('u1',[['','(empty)'],...U],L.util[1]||''))}
+${row('Grenades',sel('gren',BRD.gren.order.map(k=>[k,BRD.gren.names[k]]),L.gren)+' ×'+num('gn',12))}
+${row('Medkits · charges · turrets',num('med',9)+' '+num('breach',6)+' '+num('turret',4))}
+${row('Drone',sel('drone',[['none','none'],...BRD.drones.order.map(k=>[k,BRD.drones[k].name+' · '+BRD.drones[k].kind])],L.drone)+' upgrades '+num('dlvl',BRD.upg.max))}
+<div>${btn('apply','Apply now (runs the last jump again)')}</div>`}
+function ptLoSet(k,v){const L=PTLO;L.on=true;L.pre=null;if(k==='u0')L.util[0]=v;else if(k==='u1')L.util[1]=v;else if(['wlvl','gn','med','breach','turret','dlvl','ac'].includes(k))L[k]=+v||0;else L[k]=v;if(!L.util[1])L.util=L.util.slice(0,1)}
+// the menu: the loadout section under the message, its controls
+{const o=ptMenuHtml;ptMenuHtml=function(msg){const h=o.apply(this,arguments);try{const i=h.indexOf('<label style="display:block;margin:0 0 8px;font-size:12px">');const lo=ptLoHtml();return i>0?h.slice(0,i)+lo+h.slice(i):h+lo}catch(e){lrErr(e);return h}}}
+document.addEventListener('change',ev=>{const t=ev.target;if(!t||!t.dataset||!t.dataset.lo||!t.closest||!t.closest('#ptMenu'))return;ptLoSet(t.dataset.lo,t.value);ptLoKit();ptMenuDraw()},true);
+document.addEventListener('click',ev=>{const b=ev.target&&ev.target.closest&&ev.target.closest('#ptMenu button[data-lo]');if(!b)return;ev.stopPropagation();ev.preventDefault();const a=b.dataset.lo;
+  if(a.startsWith('p:')){ptLoPreset(a.slice(2));ptLoKit()}else if(a==='off'){PTLO.on=false}else if(a==='apply'){ptLoKit();if(PLT.last){ptJump(PLT.last);return}}ptMenuDraw()},true);
+// ---- reaching the menu: Backslash as well as F8; the button kept on top; a title-screen way in
+addEventListener('keydown',e=>{try{if(!PLT.on||e.code!=='Backslash'||e.repeat)return;const t=e.target;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.isContentEditable))return;e.preventDefault();e.stopImmediatePropagation();ptToggle()}catch(err){}},true);
+function ptBtnKeep(){try{if(!PLT.on||!S||!S.player||!running)return;let b=document.getElementById('ptBtn');if(!b){b=document.createElement('button');b.id='ptBtn';b.type='button';b.addEventListener('click',ev=>{ev.stopPropagation();ptToggle()});document.body.appendChild(b)}
+  b.textContent='PLAYTEST · F8 or \\';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:6px;z-index:2147483600;background:#f0b24a;color:#111;border:0;border-radius:4px;padding:3px 10px;font:700 11px sans-serif;cursor:pointer;opacity:.9;pointer-events:auto';
+  if(b.hidden)b.hidden=false;if(b.parentNode!==document.body||b!==document.body.lastElementChild)document.body.appendChild(b);const m=document.getElementById('ptMenu');if(m){m.style.zIndex='2147483601'}}catch(e){}}
+setInterval(ptBtnKeep,500);
+// a click on the button: the mouse is freed first (a locked pointer cannot click it; the menu opening frees it too)
+addEventListener('mousedown',ev=>{try{if(ev.target&&ev.target.id==='ptBtn'){ev.stopImmediatePropagation();if(document.pointerLockElement)document.exitPointerLock()}}catch(e){}},true);
+// the title screen: a Playtest button beside Launch (reloads with ?playtest=1), or a note that the mode is on
+(function ptTitle(){try{const L=document.getElementById('bLaunch');if(!L||document.getElementById('bPlaytest'))return;const b=document.createElement('button');b.id='bPlaytest';b.type='button';b.className='btn';
+    if(PLT.on){b.textContent='Playtest mode on · F8 or \\ in game';b.disabled=true;b.title='This tab is the playtest sandbox: nothing is saved'}
+    else{b.textContent='Playtest';b.title='Reload as the playtest sandbox (nothing is saved): a menu of jumps to test each feature, F8 or \\ in game';b.addEventListener('click',()=>{try{const u=new URL(location.href);u.searchParams.set('playtest','1');location.href=u.toString()}catch(e){location.search='?playtest=1'}})}
+    L.parentNode.insertBefore(b,L)}catch(e){}})();
 
 // ============================================================ the breach: every boarding opens in your troop bay (the user, 7 Dec 2026)
 // "For capture should start on a troop bay screen about to blow a hole in the hull then set off breaching charges and you all charge in."
@@ -35978,6 +36069,13 @@ addEventListener('mousedown',ev=>{try{const H=plkFoot();if(!H||plkOverlay(H)||pl
 // (the browser's jump on locking: lairroom.js and hotel.js drop the first movement after a lock if it is a jump, H.plkSkip)
 // the playtest menu closing (F8 or its own button): ask at once, inside the key or click that closed it
 if(typeof ptToggle==='function'){const o=ptToggle;ptToggle=function(){const r=o.apply(this,arguments);try{const H=plkFoot();if(H&&typeof PLT!=='undefined'&&!PLT.open&&!plkOverlay(H)&&!plkLocked())plkAsk()}catch(e){}return r}}
+// (8 Dec 2026, found tracing "All the ruins still have mouse look free") the flight loop frees a locked pointer every frame
+// (17_main: ejectReset when the look is locked outside a bridge or a gunner seat). The walk-arounds were spared only while docked,
+// so in a wreck, a ruin, a boarding from flight or on the corvette's deck the lock was taken and dropped the next frame. On foot
+// (or on the corvette's deck or in its seats) the pointer is the walk's: never freed by the flight loop.
+{const o=ejectReset;ejectReset=function(){try{if(LR||HT||(W&&(W.cvBr||W.cvSeat)))return}catch(e){}return o.apply(this,arguments)}}
+// the "click to look" line is itself a target: a click on it asks for the lock
+{const o=plkLine;plkLine=function(show){o.apply(this,arguments);try{const el=document.getElementById('plkLine');if(el&&!el.plk){el.plk=1;el.style.pointerEvents='auto';el.style.cursor='pointer';el.addEventListener('mousedown',ev=>{ev.preventDefault();ev.stopImmediatePropagation();plkAsk()},true)}}catch(e){}}}
 
 //@src 16zzzzzzzzzzzzzzzzzzzz_cockpit.js
 // ============================================================ the cockpit view, rebuilt (2 Dec 2026)
