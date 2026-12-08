@@ -29,5 +29,5 @@ function s6MateDrag(H,M){const B=H.bd;if(M.drag){M.drag=null;return}let b=null,b
 {const o=bdcSnap;bdcSnap=function(H,M){const out=o.apply(this,arguments);try{if(out&&out.stl&&M)out.stl.drag=M.drag?1:0}catch(e){}return out}}
 {const o=bdcApply;bdcApply=function(H,m){const r=o.apply(this,arguments);try{if(m&&m.stl&&H.bd)H.bd.dragK=m.stl.drag?MOR.drag.spd:1}catch(e){}return r}}
 {const d=BD_SHIP.def,o=d.onKey;d.onKey=function(H,c){if(c==='KeyG'&&H&&H.mirror&&H.mis&&H.mis.stealth&&H.bd&&!H.bd.down){netSend({t:'stdrag'});bdSay(H.bd,H.bd.dragK<1?'You put the body down':'Dragging (G puts it down)');return}return o.apply(this,arguments)}}
-// the playtest menu: a jump never leaves you without a weapon (a pilot released with nothing gets the starter carbine back)
-{const o=ptClear;ptClear=function(){const r=o.apply(this,arguments);try{if(S&&S.player&&!s6Armed()){const F=bdFoot();F.own.w.carbine=1;F.wpn='carbine'}}catch(e){}return r}}
+// the playtest menu: a jump never leaves you without a weapon (a pilot released with nothing gets a pair of pistols, so seized gear is still there to buy back)
+{const o=ptClear;ptClear=function(){const r=o.apply(this,arguments);try{if(S&&S.player&&!s6Armed()){const F=bdFoot();F.own.w.pistols=1;F.wpn='pistols'}}catch(e){}return r}}
