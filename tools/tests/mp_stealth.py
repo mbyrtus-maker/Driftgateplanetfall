@@ -53,6 +53,19 @@ async def body(K):
   await K.wait(1500)
   r=json.loads(await Hh("(()=>{const g=LR.bd.foes[__g];return JSON.stringify({ko:!!g.ko,dead:g.dead})})()"))
   chk('the guest\'s J knocks a guard out from behind (through the host): down, unconscious',r['ko'] and r['dead'],r)
+  # the guest drags the body (G): the host moves it behind the guest; the guest walks slower while dragging
+  bx=json.loads(await Hh("(()=>{const g=LR.bd.foes[__g];return JSON.stringify([g.x,g.z])})()"))
+  await G("(()=>{const H=LR;H.x=%s;H.z=%s;return 1})()"%(J(bx[0]+.6),J(bx[1])))
+  await K.wait(1200)
+  await G("(()=>{LR.site.def.onKey(LR,'KeyG');return 1})()")
+  await K.wait(1500)
+  await G("(()=>{const H=LR;H.x+=1.5;return 1})()")
+  await K.wait(1500)
+  r=json.loads(await Hh("(()=>{const M=LR.bd.mates.clipid1,g=LR.bd.foes[__g];return JSON.stringify({drag:M.drag===g,moved:+Math.hypot(g.x-(%s),g.z-(%s)).toFixed(2)})})()"%(J(bx[0]),J(bx[1]))))
+  rg=json.loads(await G("(()=>JSON.stringify({k:LR.bd.dragK}))()"))
+  chk('the guest drags a body (G): it follows behind them, and they walk slower',r['drag'] and r['moved']>.5 and rg['k']<1,{'h':r,'g':rg})
+  await G("(()=>{LR.site.def.onKey(LR,'KeyG');return 1})()")
+  await K.wait(800)
   # the host leaves: the guest comes out with it, identified; the host is not
   r=json.loads(await Hh("(()=>{const H=LR,f=H.mis.owner;lrUseS(H.st.find(s=>s.retreat));const P=S.player,Q=S.pilots.clipid1;return JSON.stringify({hostKnown:!!(P.known&&P.known[f]),guestKnown:!!(Q.known&&Q.known[f]),f})})()"))
   for i in range(20):

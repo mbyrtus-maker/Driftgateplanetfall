@@ -6143,3 +6143,20 @@ chart's site included).
   near the marker" until you are down beside it (then the walk-in prompt takes over). Space ruins, wrecks and stations: the place itself.
 - Hooks for Fable: `navTargets(P)`, `navHud()`; `IW_ART.navMap(ctx,list,mapXY)` and `IW_ART.navHud(ctx,list)` draw instead of the
   plain markers when present and returning true.
+### Step 6 fixes (8 Dec 2026, Opus)
+The user: "after you push step 7 do the fixes for step 6 outside of the intel war issue" (war intel waits for the server changes).
+File `src/js/16…yk_s6fix.js`, tests `tools/tests/s6fix.py`, `mp_colstealth.py`, and a drag check in `mp_stealth.py`. Untuned: `S6F`.
+- **Released with nothing** (the user: "Nothing"): no issued pistol. With no weapon of your own you can't start an on-foot run
+  (sabotage, heist, boarding, jailbreak, a case's fight); the message says to buy one from a vendor or buy back your seized gear.
+  With no armour of your own you go in with none. A boarding exercise (the station's issue) and an escape (the lifted sidearm)
+  are not blocked. Released, the feed says so.
+- **Only those on watch** (the user: "Only those on watch"): a stealth run meets a third of the garrison (`S6F.watch`), the rest in
+  their bunks: about 11 at a basic Depot instead of 34. A colony's militia is cut the same way (still more on watch than a
+  garrison). The cell block and the mystery storeroom keep their own fixed crews.
+- **Co-op at colonies:** a guest landed at the same colony follows the host through its service door (as at a station's). A
+  station's door in the same system doesn't offer a colony run. Caught there, a guest wakes in that colony's cell.
+- **Guests drag bodies:** a guest's G picks up the nearest body; the host moves it behind the guest, and the guest walks at the
+  drag pace (`MOR.drag.spd`).
+- **The lockdown playtest jump** now stands you at the locked door itself (a random layout could put another station nearer).
+- `boardreal.py` passes again (fixed upstream); `walkruins.py` passed on repeat runs.
+- **Left for Fable (graphics only):** a look of their own for the colony militia, and a wider gap on a door jammed open.

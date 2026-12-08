@@ -27,7 +27,7 @@ async def main():
     # the power plant: charges, then the works stop
     r=json.loads(await ev("(()=>{ptJump('cs_power');const H=LR,B=H.bd,c=coById(H.mis.sab.col);lrUseS(H.st.find(s=>s.helm));for(let i=0;i<120;i++){W.t+=.05;H.site.def.bdTick(H,.05)}const set=!!(B.sab&&B.sab.set);const mil=B.foes.filter(f=>f.k!=='robot').length;bdEnd(H,'retreat');const dark=c.sabDark>S.T;const o0=c.acc.out||0,t0=c.tax;for(let i=0;i<30;i++)coTick(c);return JSON.stringify({set,dark,mil,out:(c.acc.out||0)-o0,tax:c.tax-t0,back:!!(LR&&LR.site===CW_SITE&&LR.st.find(s=>s.colDoor))})})()"))
     chk('the power plant: charges set, blown as you leave; the works stop (no output, no tax); back out at the service door',r['set'] and r['dark'] and r['out']==0 and r['tax']==0 and r['back'],r)
-    chk('the militia: more of them than a basic garrison',r['mil']>=8,r)
+    chk('the militia on watch: more of them than a basic garrison\'s watch',r['mil']>=4,r)
     # the defences: a virus, the gate goes dark
     r=json.loads(await ev("(()=>{ptJump('cs_def');const H=LR,c=coById(H.mis.sab.col);const d0=pwDark(c.sid);bdGateOpen(H,'sab');const d1=pwDark(c.sid);bdEnd(H,'retreat');return JSON.stringify({d0,d1})})()"))
     chk('ground defences: the virus darkens the planet\'s gate',not r['d0'] and r['d1'],r)

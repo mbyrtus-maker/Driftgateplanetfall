@@ -33829,7 +33829,9 @@ const BLD_WHY=['Lock open','Cut through: the panel drops','The door is blown','D
 {const o=bdObjective;bdObjective=function(H){const s=o.apply(this,arguments);try{if(H&&H.ld&&H.ld.on&&H.bd&&H.bd.alarm)return'ALARM lockdown: hack or cut the doors, or shut the alarm off at its panel · '+s}catch(e){}return s}}
 // ---- the playtest menu: an alarm raised on a carrier, at a door it has locked (an open doorway, shut)
 if(typeof PT_J!=='undefined')PT_J.push(['lockdown','Boarding','An alarm lockdown (a carrier): every door shut and locked','hack the door (F) or cut it (T); or shut the alarm off at the panel that raised it',()=>ptEx('carrier',H=>{const Pl=H.Pl,D=Pl.doors.find(d=>d.gate&&bdGK(H,d.gate)==='open'&&d.A.id==='mess')||Pl.doors.find(d=>d.gate&&bdGK(H,d.gate)==='open');if(!D)return;for(const k in H.gates)if(k!=='hull')H.gates[k].open=bdGK(H,k)==='open'||k===(Pl.doors.find(d=>d.B.id===D.A.id&&d.gate)||{}).gate;
-    const ns=D.ax==='n'||D.ax==='s',A=D.A,sa=ns?Math.sign((A.z0+A.z1)/2-D.z)||1:Math.sign((A.x0+A.x1)/2-D.x)||1;H.x=ns?D.c+D.w/2+.5:D.x+sa*2.6;H.z=ns?D.z+sa*2.6:D.c+D.w/2+.5;H.y=D.y;H.room=A.id;for(const a of H.bd.allies){a.x=H.x+(Math.random()-.5);a.z=H.z+sa*1.5}ptFace(H,D.x,D.z);bdAlarm(H);try{const Al=alrOf(H);Al.by=Al.rooms[A.id]?A.id:null}catch(e){}bdLdStart(H)})]);
+    const ns=D.ax==='n'||D.ax==='s',A=D.A,sa=ns?Math.sign((A.z0+A.z1)/2-D.z)||1:Math.sign((A.x0+A.x1)/2-D.x)||1;H.x=ns?D.c+D.w/2+.5:D.x+sa*2.6;H.z=ns?D.z+sa*2.6:D.c+D.w/2+.5;H.y=D.y;H.room=A.id;for(const a of H.bd.allies){a.x=H.x+(Math.random()-.5);a.z=H.z+sa*1.5}ptFace(H,D.x,D.z);bdAlarm(H);try{const Al=alrOf(H);Al.by=Al.rooms[A.id]?A.id:null}catch(e){}bdLdStart(H);
+    // (8 Dec 2026) stand at the locked door itself: a random layout can put another station nearer (the jump's flaky check)
+    const L=H.st.filter(s=>s.ld).sort((a,b)=>Math.hypot(a.x-H.x,a.z-H.z)-Math.hypot(b.x-H.x,b.z-H.z));if(L[0]){H.x=L[0].x;H.z=L[0].z;H.y=L[0].y||H.y;if(L[0].room)H.room=L[0].room;ptFace(H,L[0].a[0],L[0].a[1])}})]);
 // ---- the pilot storyline (CLAUDE.md; as l_wkstory.js does it): three steps in Act V, where the big boardings come (a carrier's, a
 // Station's). Counted from story events, on a real boarding or the station's exercise alike. No hull or cash is needed beyond
 // what boarding already asks (an exercise is free at any station), so Act V's "Getting ready" list is unchanged.
@@ -35545,12 +35547,14 @@ if(typeof PT_J!=='undefined'){PT_J.push(
 //             caught: their own cell at that station (stage 4). The host down: the guests still inside are caught too.
 // UNTUNED: STC.
 const STC={co:3};
+// the colony a run is at (colony service doors, 8 Dec 2026), else null
+function stcCol(H){const M=H&&H.mis;return M&&M.sab&&M.sab.col!=null?M.sab.col:M&&M.colJail!=null?M.colJail:null}
 function stcRun(H){return!!(H&&H.mis&&H.mis.stealth&&H.mis.real&&!H.mirror)}
 // ---- the host: announce the run to pilots docked here
-function stcAnnounce(H,on){if(!NET.host)return;const m=on&&H&&H.mis?{t:'stco',on:1,sid:H.sid,name:H.mis.name,host:S.player.name||MP.name,what:(H.mis.sab&&H.mis.sab.what)||(H.mis.hs&&H.mis.hs.what)||(H.mis.jail?'jail':'')}:{t:'stco',on:0};
+function stcAnnounce(H,on){if(!NET.host)return;const m=on&&H&&H.mis?{t:'stco',on:1,sid:H.sid,name:H.mis.name,host:S.player.name||MP.name,what:(H.mis.sab&&H.mis.sab.what)||(H.mis.hs&&H.mis.hs.what)||(H.mis.jail?'jail':''),col:stcCol(H)}:{t:'stco',on:0};
   for(const c of readyCl()){const P=S.pilots[c.pid];if(!on||P&&P.sector===H.sid&&P.docked)send(c.L,m)}}
 function stcJoin(c,m){const H=LR,pid=c.pid,P=bdcFrom(c),no=s=>send(c.L,{t:'bdno',m:s});if(!P)return;
-  if(!stcRun(H)||!H.bd||H.bd.down)return no('The host is not inside anywhere just now.');if(m.sid!==H.sid)return no('The host is inside somewhere else.');if(P.sector!==H.sid||P.docked!=='station')return no('Dock at that station first.');
+  if(!stcRun(H)||!H.bd||H.bd.down)return no('The host is not inside anywhere just now.');if(m.sid!==H.sid)return no('The host is inside somewhere else.');{const col=stcCol(H);if(col!=null){if(P.docked!=='col'||P.colId!==col)return no('Land at that colony first.')}else if(P.sector!==H.sid||P.docked!=='station')return no('Dock at that station first.')}
   H.bd.mates=H.bd.mates||{};if(H.bd.mates[pid])return;
   const gs=BRD.gren.order.includes(m.gsel)?m.gsel:'frag',og=bdGrenPick;let B2=null;bdGrenPick=()=>gs;try{const Hm=Object.create(H);runAs(pid,()=>{B2=bdNew(Hm);B2.stun=!!bdFoot().stun})}finally{bdGrenPick=og}B2.drone=null;B2.dst=[];B2.stl=Object.create(H.bd.stl);Object.assign(B2.stl,{spd:0,ko:0,kill:0,rec:0,noise:0});
   const sp=H.Pl.spawn,k=Object.keys(H.bd.mates).length+1,x=sp[0]+(k%2?1.4:-1.4),z=sp[1]+.2;let col=[.6,.7,.8];try{col=hexRGB(coCol(pid))}catch(e){}
@@ -35558,7 +35562,7 @@ function stcJoin(c,m){const H=LR,pid=c.pid,P=bdcFrom(c),no=s=>send(c.L,{t:'bdno'
   const nn={x,z,y:0,yaw:Math.PI,name:String(P.name||'pilot'),sub:'with you',sp:1,ph:k*2.1,fig:{L,act:'ready',sc:1,bw:1,tint:new Float32Array([1,1,1]),ph:k,sit:false}};
   const M={pid,mate:1,name:nn.name,x,z,y:0,yaw:Math.PI,pitch:0,crouch:0,ex:0,ez:0,ey:0,B:B2,A:0,n0:0,dead:false,down:false,nn,n:nn,lastU:W.t,lastShot:-9,fxq:[],evq:[],seen:{},coT:0,c,st:1,stepD:0,sx:x,sz:z,cash:0};
   H.bd.mates[pid]=M;H.guests=(H.guests||[]).concat([nn]);const Mi=H.mis;
-  send(c.L,{t:'bdin',st:1,M:{stealth:1,name:Mi.name,owner:Mi.owner,tier:Mi.tier||0,kind:Mi.kind,lvl:Mi.lvl||0,lay:Mi.lay,sid:H.sid,hs:Mi.hs?{what:Mi.hs.what}:null,sab:Mi.sab?{what:Mi.sab.what}:null,jail:Mi.jail?1:0},n:0,x,z,host:S.player.name||MP.name});
+  send(c.L,{t:'bdin',st:1,M:{stealth:1,name:Mi.name,owner:Mi.owner,tier:Mi.tier||0,kind:Mi.kind,lvl:Mi.lvl||0,lay:Mi.lay,sid:H.sid,hs:Mi.hs?{what:Mi.hs.what}:null,sab:Mi.sab?{what:Mi.sab.what}:null,jail:Mi.jail?1:0,col:stcCol(H)},n:0,x,z,host:S.player.name||MP.name});
   bdSay(H.bd,`${nn.name} is inside with you`);bdSnd('order')}
 {const o=bdcJoin;bdcJoin=function(c,m){if(m&&m.st){stcJoin(c,m);return}return o.apply(this,arguments)}}
 // ---- what the guards see of a guest, and what a guest's feet sound like
@@ -35600,7 +35604,7 @@ function stcSettle(H,M,how){const P=S.pilots[M.pid];if(!P||M.done)return;M.done=
     if(caught){if(M.cashGot){const n=Math.min(M.cashGot,Math.floor(Q.credits)),o2=hsPurse(R)||'neutral';transfer('player',o2,n)}const bag=wkBag(Q);for(const g of M.took||[]){const n=Math.min(g.n,bag[g.k]||0);if(n<=0)continue;inv.take(bag,g.k,n);const c=H.mis.hs&&ceOf(H.mis.hs.m);inv.add(g.src==='proto'&&c&&c.rd?c.rd.proto:mkStock(R),g.k,n)}}
     else{if(M.data){Q.hsData=Q.hsData||[];Q.hsData.push(M.data)}if((M.took||[]).length)try{wkDeliver(Q,{tgt:{sid:H.sid}})}catch(e){lrErr(e)}}
     if(ident){const H0=SAB.heat,S0=SAB.stand,heat=(caught?H0.caught:0)+H0.ident+kill*H0.kill+ko*H0.ko,st=(caught?S0.caught:0)+S0.ident+kill*S0.kill+ko*S0.ko;try{smHeat(Q,f,heat,caught?'caught on a run':'seen on a run')}catch(e){}try{standAdd(f,-st,'identified on a run',Q)}catch(e){}(Q.known=Q.known||{})[f]=S.T;if(Q.xpdrNew)delete Q.xpdrNew[f]}
-    if(caught&&R)try{cellStart(Q,R,H.mis)}catch(e){lrErr(e)}
+    {const cR=stcCol(H)!=null?coById(stcCol(H)):R;if(caught&&cR)try{cellStart(Q,cR,H.mis)}catch(e){lrErr(e)}}
     msg=`${caught?`✕ Caught inside ${H.mis.name}: you wake in a cell.`:`You are back out of ${H.mis.name}.`} ${ident?`${sideName(f)} knows your face.`:'Nobody knows it was you.'}${M.cashGot?` Your share: ${fmt(M.cashGot)} cr.`:''}`});
   try{send(M.c.L,{t:'bdend',res:caught?'down':'win',left:0,msg})}catch(e){}}
 {const o=bdcSettle;bdcSettle=function(H,M,lost,how){if(H&&H.mis&&H.mis.stealth&&M&&M.st){stcSettle(H,M,how);return}return o.apply(this,arguments)}}
@@ -35612,16 +35616,16 @@ function stcSettle(H,M,how){const P=S.pilots[M.pid];if(!P||M.done)return;M.done=
 {const o=bdcSnap;bdcSnap=function(H,M){const out=o.apply(this,arguments);try{if(stcRun(H)&&M.st){const B=H.bd,X=B.stl;
     out.stl={lvl:X.lvl,obj:X.obj?1:0,wiped:X.wiped?1:0,rec:M.B.stl.rec|0,ko:M.B.stl.ko|0,kill:M.B.stl.kill|0,bodies:X.bodies|0,stun:M.B.stun?1:0,s:B.foes.map(f=>[f.st|0,Math.round((f.sus||0)*20),f.witM&&f.witM[M.pid]?1:0,f.ko?1:0]),cams:(H.cams||[]).map(c=>[bdcR(c.x),bdcR(c.y),bdcR(c.z),bdcR(c.yaw,100),c.off||c.offT>W.t?-1:c.st|0,c.room])}}}catch(e){lrErr(e)}return out}}
 // ---- the guest: following the host in from the service door
-function stcCanJoin(R){const on=MP.stco,P=S&&S.player;return!!(NET.cl&&on&&on.on&&R&&on.sid===R.sid&&P&&P.docked==='station'&&P.sector===R.sid&&!(LR&&LR.mis))}
+function stcCanJoin(R){const on=MP.stco,P=S&&S.player;return!!(NET.cl&&on&&on.on&&on.col==null&&R&&on.sid===R.sid&&P&&P.docked==='station'&&P.sector===R.sid&&!(LR&&LR.mis))}
 {const o=sabDoorHtml;sabDoorHtml=function(H){let h=o.apply(this,arguments);try{if(stcCanJoin(H.R)){const on=MP.stco;h=`<div style="display:flex;gap:10px;align-items:center;margin:0 0 12px;padding:8px;border:1px solid #9fe8ff"><div style="flex:1;text-align:left"><b>${esc(on.host)} is inside</b><div class="note" style="margin:2px 0 0">Follow them in: their way through covers you. Each of you has your own witnesses and your own loot.</div></div><button class="btn pri" type="button" data-lr="stcgo" data-arg="1">Follow ${esc(on.host)} in</button></div>`+h}}catch(e){lrErr(e)}return h}}
 {const d=DR_SITE.def,o=d.panelAct;d.panelAct=function(H,a,arg){if(a==='stcgo'){if(stcCanJoin(H.R)){netSend({t:'bdjoin',st:1,sid:H.R.sid,gsel:bdGrenPick()});dockErr='Following…'}else dockErr='The host is not inside here now.';try{lrPanelDraw()}catch(e){}return}return o.apply(this,arguments)}}
 // in a shared galaxy a guest does not go through a door alone (the host leads, as on wreck walks)
 {const o=sabDoorHtml;sabDoorHtml=function(H){const h=o.apply(this,arguments);if(NET.cl&&!stcCanJoin(H.R))return`<div class="c-title" style="font-size:19px">Service door · ${esc(H.R.name)}</div><div class="c-sub" style="margin:4px 0 12px">In a shared galaxy the host goes in first: when ${esc((MP.roster&&MP.roster[0]&&MP.roster[0][1])||'the host')} is inside, follow them from here.</div>`;return h}}
 {const o=clientRecv;clientRecv=function(m){try{if(m&&m.t==='stco'){MP.stco=m.on?m:null;if(m.on&&!(MP.stcoT>performance.now())&&S&&S.player&&S.player.docked&&S.player.sector===m.sid){MP.stcoT=performance.now()+60000;feed(`🕶 ${m.host} has slipped through a service door at ${m.name}: follow them in from the door.`,'warn')}return}}catch(e){lrErr(e)}return o.apply(this,arguments)}}
 {const o=bdcEnter;bdcEnter=function(m){if(m&&m.st){stcEnter(m);return}return o.apply(this,arguments)}}
-function stcEnter(m){const R=S.stations[m.M.sid];if(!R){netSend({t:'bdleave'});return}if(LR)try{lrLeave(true)}catch(e){}
-  const mis={coop:1,stealth:1,kind:m.M.kind,lvl:m.M.lvl,owner:m.M.owner,name:m.M.name,tier:m.M.tier,lay:m.M.lay,hs:m.M.hs,sab:m.M.sab,jail:m.M.jail,A:0,G:0,host:m.host,noBay:1,alive:()=>!!(NET.cl&&MP.host&&S.player.docked==='station'),done:()=>{}};
-  const fr=drFrame(R);let r='x';try{r=iwEnter(BD_SHIP,{dk:'station',O:fr.O,q:fr.q,sid:R.sid,x:{mis,mirror:true,cg:{t:0,shots:[],fig:{},pl:{},start:[m.x,m.z]}},hello:`Through the service door after ${m.host}. Stay unseen: every face they see is a name. ${m.host} works the doors and consoles.`})}catch(err){lrErr(err);LR=null}
+function stcEnter(m){const col=m.M.col!=null?coById(m.M.col):null,R=S.stations[m.M.sid];if(!R&&!col){netSend({t:'bdleave'});return}if(LR)try{lrLeave(true)}catch(e){}
+  const mis={coop:1,stealth:1,kind:m.M.kind,lvl:m.M.lvl,owner:m.M.owner,name:m.M.name,tier:m.M.tier,lay:m.M.lay,hs:m.M.hs,sab:m.M.sab,jail:m.M.jail,A:0,G:0,host:m.host,noBay:1,alive:()=>!!(NET.cl&&MP.host&&(col?S.player.docked==='col':S.player.docked==='station')),done:()=>{}};
+  const fr=col?cwFrame(col,'port',S.player):drFrame(R);let r='x';try{r=iwEnter(BD_SHIP,{dk:col?'col':'station',O:fr.O,q:fr.q,sid:m.M.sid,x:{mis,mirror:true,cg:{t:0,shots:[],fig:{},pl:{},start:[m.x,m.z]}},hello:`Through the service door after ${m.host}. Stay unseen: every face they see is a name. ${m.host} works the doors and consoles.`})}catch(err){lrErr(err);LR=null}
   if(r!==''||!LR){netSend({t:'bdleave'});return}LR.x=m.x;LR.z=m.z}
 // the guest's copy: the host's word on the ladder, the guards' states, the cameras, their own tally (for the stealth HUD)
 {const o=bdcApply;bdcApply=function(H,m){const r=o.apply(this,arguments);try{if(m.stl&&H.mis&&H.mis.stealth){const B=H.bd,X=m.stl;B.stl=Object.assign(B.stl||{noise:0,noiseT:0,spd:0},{lvl:X.lvl,obj:X.obj,wiped:!!X.wiped,rec:X.rec,ko:X.ko,kill:X.kill,bodies:X.bodies});B.stun=!!X.stun;
@@ -36368,6 +36372,40 @@ if(typeof PT_J!=='undefined'){PT_J.push(
   ['case_flight','Mysteries','The getaway: their ship breaks for the gate','undock: destroy it, or knock its hull down and they give up',()=>ptCase('murder',null,(a,cs)=>{const ms=mysMs(a);ms.flee={sid:S.player.sector,si:cs.cul,until:S.T+MYS.flee.t};lrLeave(true);try{undock()}catch(e){lrErr(e)}})],
   ['case_free','Mysteries','A missing pilot held captive: the storeroom','get to them quietly, cut them loose, and get out',()=>ptCase('missing','captive',(a,cs)=>{const ms=mysMs(a);ms.stage='free';ms.gone[cs.cul]='arrested';cs.sus[cs.cul].pk=cs.scene;return mysConfront(a,-1,'free')})]);
   if(typeof PT_STORY!=='undefined')PT_STORY.push(['v_case','case_scene'])}
+
+// ============================================================ STEP 6 FIXES (8 Dec 2026; Opus)
+// The user: "after you push step 7 do the fixes for step 6 outside of the intel war issue", with two answers (8 Dec 2026):
+//   RELEASE   from a cell you walk out with "Nothing": no issued pistol. With no weapon of your own you can't go on an on-foot run
+//             (buy one from a vendor, or buy back your seized gear on the black market); with no armour of your own you go in
+//             with none. A boarding exercise (the station's issue) and an escape (the lifted sidearm) are not blocked.
+//   ON WATCH  "Only those on watch": a stealth run meets the share of the garrison on duty (S6F.watch), the rest in their bunks.
+//             Fixed crews are untouched: the cell block, the mystery storeroom.
+//   CO-OP     guests follow the host through a colony's service door (as at a station's), and drag bodies too (G).
+// UNTUNED: S6F.
+const S6F={watch:1/3};
+// ---- on watch
+{const o=bdGarrison;bdGarrison=function(H,G){const M=H&&H.mis;if(M&&M.stealth&&M.real&&!M.cellEsc&&!M.jail&&!M.mys&&!H.mirror)G=G*S6F.watch;return o.call(this,H,G)}}
+// ---- walking out with nothing
+function s6Armed(){try{const F=bdFoot();return Object.keys(F.own.w||{}).some(k=>F.own.w[k])}catch(e){return true}}
+function s6Need(M){return!!M&&!M.ex&&!M.cellEsc&&(M.real||M.coop||(M.mys&&M.mys.how==='fight'))}
+{const o=iwEnter;iwEnter=function(site,opt){try{const M=opt&&opt.x&&opt.x.mis;if(site===BD_SHIP&&s6Need(M)&&!s6Armed()){if(M.coop)try{netSend({t:'bdleave'})}catch(e){}return'You have no weapon of your own: buy one from a vendor, or buy back your seized gear from a black-market dealer.'}}catch(e){lrErr(e)}return o.apply(this,arguments)}}
+{const d=BD_SHIP.def,o=d.tick;d.tick=function(H){const fresh=!H.bd;const r=o.apply(this,arguments);try{if(fresh&&H.bd&&s6Need(H.mis)&&!H.mirror){const F=bdFoot();if(!(F.own.a||{})[F.armor]){H.bd.armor=0;H.bd.armorMax=0}}}catch(e){lrErr(e)}return r}}
+{const o=cellFree;cellFree=function(P,how){const r=o.apply(this,arguments);try{if(how!=='jailbreak'&&!s6Armed())keyFeed(pkeyOf(P),'You walked out with nothing. Buy a weapon from a vendor, or buy back your seized gear from a black-market dealer, before your next run.','warn')}catch(e){}return r}}
+// ---- co-op at a colony's service door: the guest's door follows the host in
+function s6ColJoin(c){const on=MP.stco,P=S&&S.player;return!!(NET.cl&&on&&on.on&&on.col!=null&&c&&on.col===c.id&&P&&P.docked==='col'&&P.colId===c.id&&!(LR&&LR.mis))}
+{const o=csDoorHtml;csDoorHtml=function(H){const c=H.c;if(NET.cl){if(s6ColJoin(c)){const on=MP.stco;return`<div class="c-title" style="font-size:19px">Service door · ${esc(c.name)}</div><div style="display:flex;gap:10px;align-items:center;margin:8px 0 12px;padding:8px;border:1px solid #9fe8ff"><div style="flex:1;text-align:left"><b>${esc(on.host)} is inside</b><div class="note" style="margin:2px 0 0">Follow them in: their way through covers you. Each of you has your own witnesses.</div></div><button class="btn pri" type="button" data-lr="stcgo" data-arg="1">Follow ${esc(on.host)} in</button></div>${dockErr?`<div class="note">${esc(dockErr)}</div>`:''}`}
+    return`<div class="c-title" style="font-size:19px">Service door · ${esc(c.name)}</div><div class="c-sub" style="margin:4px 0 12px">In a shared galaxy the host goes in first: when ${esc((MP.roster&&MP.roster[0]&&MP.roster[0][1])||'the host')} is inside, follow them from here.</div>`}return o.apply(this,arguments)}}
+{const d=CW_SITE.def,o=d.panelAct;d.panelAct=function(H,a,arg){if(a==='stcgo'){if(s6ColJoin(H.c)){netSend({t:'bdjoin',st:1,sid:H.c.sid,gsel:bdGrenPick()});dockErr='Following…'}else dockErr='The host is not inside here now.';try{lrPanelDraw()}catch(e){}return}return o.apply(this,arguments)}}
+// ---- a guest drags bodies (G): the host moves the body behind the guest; the guest walks slower while dragging
+function s6MateDrag(H,M){const B=H.bd;if(M.drag){M.drag=null;return}let b=null,bd=MOR.drag.reach;for(const f of B.foes){if(!f.dead||f.k==='robot'||f.emp||Object.values(B.mates||{}).some(x=>x.drag===f)||B.drag===f)continue;const d=Math.hypot(f.x-M.x,f.z-M.z);if(d<bd){bd=d;b=f}}if(b)M.drag=b}
+{const o=hostRecv;hostRecv=function(L,m){try{if(m&&m.t==='stdrag'){const c=MP.cl[L.peer];if(!c||!c.ready)return;const H=LR,M=H&&H.bd&&H.bd.mates&&H.bd.mates[c.pid];if(!M||M.down||!stcRun(H))return;s6MateDrag(H,M);return}}catch(e){lrErr(e)}return o.apply(this,arguments)}}
+{const d=BD_SHIP.def,o=d.bdTick;d.bdTick=function(H,dt){const r=o.apply(this,arguments);try{if(!H.mirror&&H.bd&&H.bd.mates)for(const M of Object.values(H.bd.mates)){const f=M.drag;if(!f)continue;if(M.down||!f.dead||M.done){M.drag=null;continue}const k=MOR.drag.back,x=M.x-Math.sin(M.yaw||0)*k,z=M.z-Math.cos(M.yaw||0)*k;
+    if(bdNavFree(H,x,z)){f.x=x;f.z=z}else{f.x+=(M.x-f.x)*.2;f.z+=(M.z-f.z)*.2}f.room=bdRoomAt(H,f.x,f.z)||f.room;if(f.n){f.n.x=f.x;f.n.z=f.z;f.n.yaw=M.yaw||0}}}catch(e){lrErr(e)}return r}}
+{const o=bdcSnap;bdcSnap=function(H,M){const out=o.apply(this,arguments);try{if(out&&out.stl&&M)out.stl.drag=M.drag?1:0}catch(e){}return out}}
+{const o=bdcApply;bdcApply=function(H,m){const r=o.apply(this,arguments);try{if(m&&m.stl&&H.bd)H.bd.dragK=m.stl.drag?MOR.drag.spd:1}catch(e){}return r}}
+{const d=BD_SHIP.def,o=d.onKey;d.onKey=function(H,c){if(c==='KeyG'&&H&&H.mirror&&H.mis&&H.mis.stealth&&H.bd&&!H.bd.down){netSend({t:'stdrag'});bdSay(H.bd,H.bd.dragK<1?'You put the body down':'Dragging (G puts it down)');return}return o.apply(this,arguments)}}
+// the playtest menu: a jump never leaves you without a weapon (a pilot released with nothing gets the starter carbine back)
+{const o=ptClear;ptClear=function(){const r=o.apply(this,arguments);try{if(S&&S.player&&!s6Armed()){const F=bdFoot();F.own.w.carbine=1;F.wpn='carbine'}}catch(e){}return r}}
 
 //@src 16zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz_empcrew.js
 // ============================================================ the emplacement's gunner stays on the gun (the user's playtest, 8 Dec 2026:
