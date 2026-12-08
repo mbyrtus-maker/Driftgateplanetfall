@@ -6014,6 +6014,10 @@ dealers in the freeports deal in the other bosses' hidden work.
 - They **buy and sell stolen goods of the trade:** copies of schemes, stolen designs and relic blueprints, at a markup.
 - The Compact takes **a cut of every hidden job paid out inside a freeport** (a fee from the client's payment to the Compact's
   treasury through `transfer()`, so the ledger stays exact).
+- **It stays neutral** (the user, 8 Dec 2026): a pilot caught on a hidden job is never turned in by the Compact, and **its freeports
+  are never a hidden job's target**. This changes what is built: today a freeport has a service door with sabotage targets and the
+  Compact's vault (`16…yb_sabotage.js`, `16…yc_heist.js`), and payday rumours can point at it; when this is built those go, and
+  vault heists point only at the powers' and the Unbound's treasuries.
 
 **Learning a secret:** the pattern of a broker's jobs hints at it; rumours carry it (sometimes wrong, by the source's reliability);
 a broker at the top tier of trust tells it; a schemes heist shows it outright. A known secret is worth money: sold to a rival, it costs
@@ -6051,9 +6055,10 @@ standard issue, so a new pilot can always buy and fit something.
 Varkesh's `hf` and `mg`, Ostrova's `sw` and `ad`) **start over** when that station falls: every line back to grade I, every tweak
 gone, new traits rolled. Parts already made keep their grade and tweaks, so a lost maker's grade V parts and tweaked lines become
 **ultra-rare**: the restarted maker may never produce the same ones again.
-- To settle: a home core can't be owned, only stormed and darkened for a time (`16…de_bddark.js`), so "falls" would mean a successful
-  storming of its command centre; and whether the freeport makers (`mw`, `cw`, `ew`) reset when their freeport is knocked out by the
-  Brood.
+- **"Falls" means stormed or shut down** (the user, 8 Dec 2026): the station goes dark either way, by a storming of its command
+  centre (`16…de_bddark.js`) or by sabotage of its reactor (`16…yb_sabotage.js`).
+- **The freeport makers reset too** (the user): `mw`, `cw` and `ew`'s makers start over when the Brood knocks their freeport out
+  (`16zzh_fpdark.js`).
 
 **Open:** ambition still raises lines on the galaxy's age; with slot points, a range of grades and resets it may need nothing more, or
 it may follow demand instead (a maker goes up a grade only when buyers want it and can pay). To check over the week-long run.
