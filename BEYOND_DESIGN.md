@@ -6014,7 +6014,6 @@ dealers in the freeports deal in the other bosses' hidden work.
 - They **buy and sell stolen goods of the trade:** copies of schemes, stolen designs and relic blueprints, at a markup.
 - The Compact takes **a cut of every hidden job paid out inside a freeport** (a fee from the client's payment to the Compact's
   treasury through `transfer()`, so the ledger stays exact).
-- It stays neutral: a pilot caught on a hidden job is never turned in by the Compact, and its freeports are never a job's target.
 
 **Learning a secret:** the pattern of a broker's jobs hints at it; rumours carry it (sometimes wrong, by the source's reliability);
 a broker at the top tier of trust tells it; a schemes heist shows it outright. A known secret is worth money: sold to a rival, it costs
