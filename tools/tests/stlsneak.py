@@ -44,6 +44,19 @@ async def main():
     chk('from behind, crouched: you reach knockout range every time without him turning',ok(res['behind crouched']),res['behind crouched'])
     chk('from behind, walking (not running): you reach knockout range every time without him turning',ok(res['behind walking']),res['behind walking'])
     chk('from the front, walking: he notices you every time',all(x.get('worst',0)>=1 for x in res['front walking']),res['front walking'])
+    # ---- how much of the circle round him sees you (the user: "almost 360 degree vision"): you stand still at 6 m, at 24 bearings, for 6 s
+    ARC="""((mode)=>{const H=LR,B=H.bd;let n=0;const L=[];for(let k=0;k<24;k++){const f=__iso();B.crouch=0;if(mode==='search'){stlSearch(H,f,f.x,f.z+.5)}const ang=k*Math.PI/12;if(!__put(f,6,ang)){L.push('x');continue}let hit=0;for(let i=0;i<120;i++){__tk(f,1);if(f.sus>.05||f.st>=1&&mode!=='search'){hit=1;break}}n+=hit;L.push(hit)}return {deg:n*15,L}})"""
+    r={m:json.loads(await ev("JSON.stringify("+ARC+"('%s'))"%m)) for m in ['calm']}
+    print('arc',r,flush=True)
+    chk('a calm guard at his post notices you standing still in under half the circle round him',r['calm']['deg']<=165,r['calm'])
+    # ---- bodies (the user, 9 Dec 2026: "detect bodies etc very quickly"): a body in his view takes a moment to make out; behind him, he doesn't
+    BODY="""((d,ang,secs)=>{const H=LR,B=H.bd;const f=__iso();const b=B.foes.find(o=>o!==f&&o.k!=='robot'&&!o.emp);if(!b)return {err:'no second guard'};
+      Object.assign(b,{off:false,dead:true,ko:true,found:0,wakeT:1e12,seen:false});let ok=false;for(const da of[0,.2,-.2,.4,-.4]){const a=f.yaw+ang+da;b.x=f.x+Math.sin(a)*d;b.z=f.z+Math.cos(a)*d;if(bdNavFree(H,b.x,b.z)&&bdLOS(H,[f.x,1.45+(f.y||0),f.z],[b.x,(b.y||0)+.35,b.z])){ok=true;break}}
+      __put(f,30,Math.PI);let found=-1;const n=Math.round(secs/.05);for(let i=0;i<n;i++){__tk(f,1);if(b.found){found=+(i*.05).toFixed(2);break}}b.off=true;return {ok,found}})"""
+    r={k:json.loads(await ev("JSON.stringify("+BODY+"(%f,%f,%f))"%a)) for k,a in {'front8':(8,0,6),'front3':(3,0,6),'behind3':(3,3.14159,6)}.items()}
+    print('bodies',r,flush=True)
+    chk('a body in front of him at 8 m takes over a second to make out, but he does find it',r['front8']['found']>1.0,r)
+    chk('a body behind him at 3 m goes unnoticed',r['behind3']['found']==-1,r)
     r=json.loads(await ev("""(()=>{const H=LR,B=H.bd;const f=B.foes.find(f=>f.k==='robot');if(!f)return JSON.stringify({err:'no robot'});f.dead=false;f.off=false;f.hp=BRD.r.hp;f.armor=BRD.r.armor;
       const s=bdSeeAny;for(let i=0;i<3;i++)bdBlast(H,f.x+.3,f.z,BRD.breach.fragR,BRD.breach.fragDmg);return JSON.stringify({hp:Math.round(f.hp),armor:Math.round(f.armor),dead:!!f.dead,hp0:BRD.r.hp})})()"""))
     chk('three frags in a robot\'s lap: its armour gone and under a third of its hull left, still standing',not r.get('dead') and r.get('armor',1)==0 and 0<r.get('hp',0)<r.get('hp0',0)/3,r)
