@@ -27,8 +27,6 @@ function cvCanFit(F,i,k){if(!CV_KEYS.includes(k))return'No such module.';if(CVF.
 function cvStats(st,fit){if(!st||st.cvK)return st;const f=cvFit(fit),pts=cvMass(f),k=Math.max(.6,1-CVF.pt*pts),bo=f.includes('booster');
   const o=Object.assign({},st);o.cvK=1;o.maxSpd*=k*(bo?1.2:1);o.thrust*=k*(bo?1.2:1);o.turn*=bo?1.15:1;if(o.boost)o.boost*=bo?1.25:1;o.cargo=(o.cargo||0)+CVF.cargo*f.filter(x=>x==='cargo').length;
   const ar=f.filter(x=>x==='armour').length;if(ar){o.hull*=1+CVF.arm.hull*ar;o.sCap*=1+CVF.arm.sh*ar;o.dr=(o.dr||0)+CVF.arm.dr*ar}return o}
-// the Armour Bay's pod: until it has its own model (a visuals job) it borrows the Troop Bay's armoured pod
-{const o=mdlHas;mdlHas=function(name){if(name==='cvp_armour'&&MDL.ready&&!MDL.i.cvp_armour&&MDL.i.cvp_troops)MDL.i.cvp_armour=MDL.i.cvp_troops;return o.apply(this,arguments)}}
 {const o=refreshPlayerStats;refreshPlayerStats=function(){const r=o.apply(this,arguments);try{const P=S&&S.player,p=W&&W.player;if(p&&P&&P.cls==='corvette'){const h=p.st.hull;p.st=cvStats(p.st,P.cvm)}}catch(err){console.error(err)}return r}}
 // AI and dev corvettes: their fit sets their stats once
 function cvNpcStats(e){if(e&&e.cls==='corvette'&&e.st&&!e.st.cvK)e.st=cvStats(e.st,e.cvm)}

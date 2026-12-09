@@ -4594,8 +4594,10 @@ The user: "Create a new module for the Corvette that improves the armor hull and
   Suite's 484). Fabricated at any dock and stocked now and then by the powers' home stations and the freeports, like the
   other modules (no exception to the economy rule: built from their own stores).
 - **No grades** (corvette modules have none; the persistent copy's slot points don't apply to sockets).
-- **Its pod:** until it has its own model it borrows the Troop Bay's pod (`mdlHas` aliases `cvp_armour` to `cvp_troops`).
-  A dedicated pod is a job for the visuals bot.
+- **Its pod** (`cvp_armour`, 9 Dec 2026, the user: "Do both"): a squat citadel of stepped chamfered armour slabs, lapped skirt
+  plates down the flanks, a sloped glacis fore and aft, the company band, and a glowing shield-projector dome on the roof with
+  four emitter studs. Lower than the Troop and Cargo Bays. Preview: `tools/previews/armour_bay_sheet.py`; in game:
+  `tools/previews/armourbay_game.py`. mdlcheck clean.
 - Test: `tools/tests/cvarmour.py` (fabricate, fit three, stats, pod, an AI corvette with the fit, ledger exact).
 
 ### Pay by activity and risk (decided and built, 29 Nov 2026)

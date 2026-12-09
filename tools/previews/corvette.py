@@ -1,7 +1,7 @@
 # Driftgate Beyond: the Corvette (preview, not in the model pack yet). Fourth pass, 29 Nov 2026.
 # The biggest ship a pilot flies directly: about twice a heavy bomber (radius ~40 against ~20), half an escort. One hull per
 # line, always THREE module sockets: one on the spine and one on each flank (the user: "Keep it always at three"). Each
-# socket is a mounting cradle (rails, studs, a dark well) that any of the eleven shared module pods bolts onto; the pods are
+# socket is a mounting cradle (rails, studs, a dark well) that any of the thirteen shared module pods bolts onto; the pods are
 # built once in a local frame (base on the plate at y=0, nose +z) and turned onto a socket, so every line carries the same
 # pods in its own colours and anyone can read a corvette's fit at a glance (the hulls differ, the pods don't).
 #   Halcyon "Egret"      - a slender lens cruiser: a needle neck, the flank pods set into gaps in its lens sponsons, the spine pod in a dorsal trough
@@ -50,7 +50,7 @@ def fit(M,sock,pods):
     for (c,n,s),pod in zip(sock,pods):
         if pod:mount(M,PODS[pod][1],np.array(c,float)+np.array(n,float)/np.linalg.norm(n)*.03*s,n,s)
 
-# ------------------------------------------------------------------ the eleven module pods (shared by every line)
+# ------------------------------------------------------------------ the thirteen module pods (shared by every line)
 def housing(P,h=.3,l=L_POD,w=W_POD,role=MID,taper=.9,dy=0.0):
     # a chamfered pod housing on the plate, a company band round it
     loft(P,[(-l/2,[(a,b+h/2+dy) for a,b in HEX(w/2,h/2)]),(l/2*.7,[(a,b+h/2+dy) for a,b in HEX(w/2,h/2)]),(l/2,[(a,b+h/2+dy) for a,b in HEX(w/2*taper,h/2*taper)])],(role,1.0))
@@ -126,13 +126,34 @@ def p_mining(P):     # (29 Nov 2026) a Mining Bay: a low launch bay, its mouth f
         P.blob((x,.29,z),.075,LIGHT,sub=2,squash=(1,.6,1.25),noise=0);ring(P,(x,.29,z),.078,.01,ACC,seg=14,sides=4,axis='y')
         P.blob((x,.29,z+.09),.022,GLOW,sub=1,noise=0)
     tube(P,[(W_POD/2+.01,.18,-.35),(W_POD/2+.01,.05,-.1),(W_POD/2+.01,.05,.3)],[.035,.035,.03],MID,.95,6)
+def p_armour(P):     # (9 Dec 2026) an Armour Bay: a squat citadel of stepped slabs, shingled skirt plates lapping down each flank, a
+    # sloped glacis at each end, the company band across its back, and a shield projector (a faintly glowing dome in a
+    # collar, four emitter studs round it) on the roof. Low and wide so it reads as the heavy module it is (mass 3).
+    w,l=W_POD/2,L_POD/2
+    cbox(P,(0,.1,0),(W_POD,.16,L_POD-.06),DARK,sh=1.0,ch=.3)                                   # the citadel
+    cbox(P,(0,.205,0),(W_POD-.1,.07,L_POD-.28),MID,sh=1.0,ch=.35)                             # second slab
+    cbox(P,(0,.262,0),(W_POD-.22,.05,L_POD-.54),MID,sh=1.12,ch=.4)                            # roof slab
+    for sz in (1,-1):                                                                        # glacis plates fore and aft
+        plate(P,[(-w+.04,.035,sz*(l+.01)),(w-.04,.035,sz*(l+.01)),(w-.09,.215,sz*(l-.12)),(-w+.09,.215,sz*(l-.12))],.03,MID,.95)
+        plate(P,[(-.12,.07,sz*(l+.001)),(.12,.07,sz*(l+.001)),(.1,.17,sz*(l-.07)),(-.1,.17,sz*(l-.07))],.03,ACC,.95)
+    for sx in (1,-1):                                                                        # lapped skirts: the proud plates overlap their neighbours
+        for k in range(4):
+            o=(.0,.014)[k%2];zc=(k-1.5)*.25;h=(.13,.155)[k%2];xb,xt=sx*(w+.022+o),sx*(w-.05+o);ym=.03+.17*.22;xm=xb+(xt-xb)*.22
+            plate(P,[(xb,.03,zc-h+.03),(xb,.03,zc+h-.03),(xm,ym,zc+h),(xt,.2,zc+h),(xt,.2,zc-h),(xm,ym,zc-h)],.02,(MID,DARK)[k%2],(1.0,1.2)[k%2])
+            for dz in (-.07,.07):P.blob((xb+(xt-xb)*.45+sx*.008,.03+.17*.45,zc+dz),.013,LIGHT,sub=1,noise=0)
+    box(P,(0,.2075,-.3),(W_POD-.1,.078,.09),ACC,sh=.95)                                         # the company band
+    for sz in (1,-1):box(P,(0,.29,sz*.2),(.2,.012,.05),DARK,sh=1.2)                            # roof strakes
+    tube(P,[(0,.285,0),(0,.315,0)],[.13,.115],DARK,1.1,12);ring(P,(0,.318,0),.1,.016,ACC,seg=16,sides=4,axis='y')
+    P.blob((0,.318,0),.078,GLOW,sub=2,squash=(1,.5,1),noise=0)                                 # the shield projector
+    for sx in (1,-1):
+        for sz in (1,-1):tube(P,[(sx*.19,.24,sz*.34),(sx*.19,.262,sz*.34)],[.03,.024],DARK,1.1,6);P.blob((sx*.19,.264,sz*.34),.014,GLOW,sub=1,noise=0)
 def _pallet(fn):
     # every pod rides a pallet a little larger than the socket's cradle, so whatever its shape a fitted pod hides its socket
     def g(P):box(P,(0,.02,0),(W_POD-.03,.04,L_POD-.02),DARK,sh=1.15);box(P,(0,.02,0),(W_POD-.01,.016,L_POD-.2),MID,sh=.9);fn(P)
     return g
 PODS={'weapons':('Weapons Bay',p_weapons),'hangar':('Hangar Bay',p_hangar),'troops':('Troop Bay',p_troops),'cargo':('Cargo Bay',p_cargo),
       'payload':('Payload Bay',p_payload),'intel':('Intel Suite',p_intel),'stealth':('Stealth Suite',p_stealth),'smuggling':('Smuggling Bay',p_smuggling),
-      'booster':('Engine Booster',p_booster),'tender':('Tender Bay',p_tender),'prospector':('Prospector',p_prospector),'mining':('Mining Bay',p_mining)}
+      'booster':('Engine Booster',p_booster),'tender':('Tender Bay',p_tender),'prospector':('Prospector',p_prospector),'mining':('Mining Bay',p_mining),'armour':('Armour Bay',p_armour)}
 PODS={k:(nm,_pallet(fn)) for k,(nm,fn) in PODS.items()}
 
 # ------------------------------------------------------------------ shared hull dressing
