@@ -59,6 +59,16 @@ const stat=g=>g.evaluate(()=>document.getElementById('mpStat').textContent);
   ok(await waitFor(/Continuing galaxy/,120000),'a restart continues the galaxy from disk');
   ok(await waitFor(/pilot records/,60000)&&/1 pilot records/.test(out),"and loads the server's pilot records");
   ok(await waitFor(/Pilots online: .*Guesty/,90000),'the pilot reconnects to the restarted server');
+  // 4b. reset one pilot: it is refused once, its device forgets its pilot id, and the old pilot is kept retired in the galaxy
+  const ctxB=await b.newContext();const Bp=await guest('Resetty','guest0002',{ctx:ctxB});
+  ok(await waitFor(/Pilots online: .*Resetty/,90000),'a second pilot joins');
+  admin('resetpilot Resetty');
+  ok(await waitFor(/Reset Resetty/,15000),'the admin resets the pilot');
+  ok(await until(async()=>/reset your pilot/.test(await Bp.evaluate(()=>document.body.innerText)),30000),'the pilot is told its pilot was reset');
+  ok(await until(()=>gev(Bp,"localStorage.getItem('dgpftest.pid')!=='guest0002'&&!localStorage.getItem('dgpftest.tok.'+MP.code)"),10000),'its device forgets its pilot id and token');
+  await ctxB.close();
+  admin('resetpilots');
+  ok(await waitFor(/resetpilots confirm/,15000),'resetting every pilot asks for confirm');
   // 5. admin: say, kick, ban
   admin('say Hello pilots');
   ok(await until(()=>gev(A,"FEED.some(f=>/Hello pilots/.test(JSON.stringify(f)))"),15000),'an admin message reaches the pilot');
@@ -74,5 +84,19 @@ const stat=g=>g.evaluate(()=>document.getElementById('mpStat').textContent);
   ok(pr.ban&&pr.ban.guest0001&&pr.tok.guest0001,'tokens and bans are saved in pilots.json');
   const ck=JSON.parse(fs.readFileSync(path.join(DATA,CODE,'latest.json'),'utf8'));
   ok(Object.values((ck.S||ck).pilots||{}).some(p=>p.name==='Guesty'),"the pilot is kept in the galaxy save");
+  const ret=Object.values((ck.S||ck).pilots||{}).find(p=>p.name==='Resetty');
+  ok(ret&&ret.retired,'the reset pilot is kept in the galaxy, retired');
+  // 6. reset the galaxy: archived, and a brand-new one on the same code
+  srv=startServer();ok(await waitFor(/Hosting “/,180000),'the server is back');const gid0=ck.gid;
+  admin('resetgalaxy');ok(await waitFor(/resetgalaxy confirm/,15000),'resetting the galaxy asks for confirm');
+  admin('resetgalaxy confirm');
+  ok(await waitFor(/brand-new galaxy/,60000)&&await waitFor(/No backup for this code yet[\s\S]*Hosting “[^\n]*\n[\s\S]*Hosting “|starting a brand-new galaxy\.[\s\S]*Hosting “/,180000),'the galaxy is reset and a new one is hosted');
+  const fin=fs.readdirSync(path.join(DATA,CODE,'finished')).filter(f=>/-reset-/.test(f));
+  ok(fin.length===1,'the old galaxy is archived ('+fin.join(', ')+')');
+  await sleep(3000);await stopServer();
+  const ck2=JSON.parse(fs.readFileSync(path.join(DATA,CODE,'latest.json'),'utf8'));
+  ok(ck2.gid&&ck2.gid!==gid0,'the new galaxy is a different one ('+gid0+' to '+ck2.gid+')');
+  const pr2=JSON.parse(fs.readFileSync(path.join(DATA,CODE,'pilots.json'),'utf8'));
+  ok(pr2.ban&&pr2.ban.guest0001,'pilot records (bans, logins) carry over');
   await b.close();sig.kill();web.close();
   console.log(fails?fails+' FAILED':'all passed');process.exit(fails?1:0)})().catch(async e=>{console.log('ERROR',e);try{srv&&srv.kill('SIGINT')}catch(_){}process.exit(2)});

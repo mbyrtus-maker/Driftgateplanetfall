@@ -30,9 +30,11 @@ function pstOffline(first){MP.waitSrv=1;mpStatus(`The galaxy server for <b>${esc
 {const o=clientRecv;clientRecv=function(m){
   if(m&&m.t==='ckpt')return;
   if(m&&m.t==='ptok'){try{localStorage.setItem(pstTokKey(),String(m.tok))}catch(e){}return}
+  // a reset pilot: this device forgets its pilot id and token, so it joins next time as a new pilot
+  if(m&&m.t==='refuse'&&m.reset){try{localStorage.removeItem(pstTokKey());MP.pid=rid(12);localStorage.setItem('dgplanetfall.pid',MP.pid)}catch(e){}}
   if(m&&m.t==='refuse'){mpShutdown();running=false;$('hud').hidden=true;$('start').hidden=false;showStart();mpStatus(esc(String(m.why)),true);return}
   return o.apply(this,arguments)}}
-function pstRefuse(L,why){send(L,{t:'refuse',why});setTimeout(()=>{linkClose(L,true);delete MP.cl[L.peer]},300)}
+function pstRefuse(L,why,reset){send(L,{t:'refuse',why,reset:reset?1:0});setTimeout(()=>{linkClose(L,true);delete MP.cl[L.peer]},300)}
 function pstOnline(){return new Set(Object.values(MP.cl).filter(c=>c.ready||c.hello).map(c=>c.pid))}
 {const o=hostRecv;hostRecv=function(L,m){
   if(!MP.server||!m)return o.apply(this,arguments);
@@ -41,6 +43,7 @@ function pstOnline(){return new Set(Object.values(MP.cl).filter(c=>c.ready||c.he
     m=Object.assign({},m,{ck:null});
     if(A.b!==PERSIST.build){pstRefuse(L,'The galaxy server is running a newer build of Driftgate. Reload the page to join.');return}
     if(R.ban[pid]){pstRefuse(L,'You have been banned from this galaxy.');return}
+    if(S&&S.pilots&&S.pilots[pid]&&S.pilots[pid].retired){pstRefuse(L,'The server reset your pilot. Join again to start a new one.',1);return}
     if(R.tok[pid]&&R.tok[pid]!==A.tok){pstRefuse(L,'This pilot is registered to another device. Ask the server admin to release it.');return}
     const on=pstOnline();on.delete(pid);if(on.size>=PERSIST.max){pstRefuse(L,`The galaxy is full (${PERSIST.max} pilots). Try again later.`);return}
     if(!R.tok[pid]){R.tok[pid]=rid(16);}
@@ -52,14 +55,23 @@ function pstOnline(){return new Set(Object.values(MP.cl).filter(c=>c.ready||c.he
 // admin (server/server.js's console): a message to everyone, kick, ban, release a pilot's device
 function pstFind(name){name=String(name||'').toLowerCase();const c=Object.values(MP.cl).find(c=>String(c.name).toLowerCase()===name);
   const pid=c?c.pid:(Object.entries(PERSIST.srv.rec).find(([k,r])=>String(r.name).toLowerCase()===name)||[])[0];return{c,pid}}
+// reset a pilot (the user, 9 Dec 2026: "a reset pilot or reset all pilots button"): the old pilot is retired, not deleted, so
+// everything it owns stays where it is and the ledger is untouched; it is offline for good. Its device is told to forget its pilot
+// id and token, so the next join makes a brand-new pilot (Legend from nothing: the old record is kept, marked reset).
+function pstReset(pid,c){const P=S.pilots&&S.pilots[pid],R=PERSIST.srv;if(!P&&!R.rec[pid])return'No such pilot.';const nm=P?P.name:R.rec[pid].name;
+  if(c){send(c.L,{t:'refuse',why:'The server reset your pilot. Join again to start a new one.',reset:1});setTimeout(()=>{linkClose(c.L,true);delete MP.cl[c.L.peer];if(c.ready)pilotLeft(c)},300)}
+  if(P){P.retired=S.T;P.off=1}delete R.tok[pid];if(R.rec[pid])R.rec[pid].reset=Date.now();return'Reset '+nm+'.'}
 function pstAdmin(cmd,arg){const R=PERSIST.srv;
   if(cmd==='say'){netChat('Server',String(arg).slice(0,300),NET.me);return'Sent.'}
   if(cmd==='who')return readyCl().map(c=>c.name).join(', ')||'nobody online';
+  if(cmd==='resetpilots'){if(arg!=='confirm')return'This retires every pilot in the galaxy (each starts a new pilot when they next join). Type: resetpilots confirm';
+    const me=curPid?curPid():null;let n=0;for(const pid in S.pilots||{}){if(pid===me||pid===NET.me||S.pilots[pid].retired)continue;const c=Object.values(MP.cl).find(x=>x.pid===pid);pstReset(pid,c);n++}return`Reset ${n} pilot${n===1?'':'s'}.`}
   const {c,pid}=pstFind(arg);if(!pid)return'No pilot called '+arg+'.';
   if(cmd==='kick'||cmd==='ban'){if(cmd==='ban')R.ban[pid]=Date.now();
     if(c){send(c.L,{t:'refuse',why:cmd==='ban'?'You have been banned from this galaxy.':'The server removed you from the galaxy.'});
       setTimeout(()=>{linkClose(c.L,true);delete MP.cl[c.L.peer];if(c.ready)pilotLeft(c)},300)}
     return(cmd==='ban'?'Banned ':'Kicked ')+arg+'.'}
   if(cmd==='unban'){delete R.ban[pid];return'Unbanned '+arg+'.'}
+  if(cmd==='resetpilot')return pstReset(pid,c);
   if(cmd==='release'){delete R.tok[pid];return arg+"'s pilot can now be claimed from a new device (the next one to join with its pilot id)."}
   return'Unknown command.'}

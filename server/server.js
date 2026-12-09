@@ -61,7 +61,7 @@ const INJECT=`(()=>{MP.server=true;
   return 1})()`;
 
 // ---------------------------------------------------------------- one run of the host page
-let browser=null,page=null,stopping=false,isPersist=false,restoreReq=null;
+let browser=null,page=null,stopping=false,isPersist=false,restoreReq=null,resetReq=false;
 const ev=(code)=>page.evaluate(c=>window.__dg.ev(c),code);
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function runHost(){
@@ -100,6 +100,12 @@ async function runHost(){
   // the watch loop: status, backups, a finished galaxy, a dead page
   let lastB=Date.now(),lastLog=0,lastT=-1,stuck=0,known='';
   while(!stopping){await sleep(5000);if(stopping)break;
+    if(resetReq){resetReq=false;await backup(page,'before reset');let gid='galaxy';try{gid=JSON.parse(await ev('srvStatus()')).gid}catch(e){}
+      const f=path.join(ARCH,`${gid}-reset-${new Date().toISOString().slice(0,19).replace(/:/g,'-')}.json`);if(fs.existsSync(LATEST))fs.renameSync(LATEST,f);
+      log(`The galaxy is archived in ${f}. Starting a brand-new galaxy on the same code…`);
+      try{await ev('(()=>{for(const c of readyCl())send(c.L,{t:"hostquit"});return 1})()');await sleep(800)}catch(e){}
+      try{await page.evaluate(()=>{for(const k of Object.keys(localStorage))if(/\.mp\./.test(k))localStorage.removeItem(k)})}catch(e){}
+      throw Object.assign(new Error('reset'),{retry:1,fresh:true})}
     if(restoreReq){const f=restoreReq;restoreReq=null;fs.copyFileSync(f,LATEST);log('Restoring the galaxy from '+path.basename(f)+'…');throw Object.assign(new Error('restore'),{retry:1,fresh:true})}
     try{s=JSON.parse(await ev('srvStatus()'))}catch(e){throw Object.assign(new Error('Lost the game page: '+e.message),{retry:5})}
     const who=s.pilots.join(', ');if(who!==known){known=who;log(`Pilots online: ${s.pilots.length?who:'none'}`);await backup(page);lastB=Date.now()}
@@ -130,16 +136,19 @@ async function shutdown(){if(downDone)return;downDone=true;stopping=true;
   if(page){await backup(page,'shutting down');try{await ev('(()=>{const ck=hostSave();for(const c of readyCl()){if(ck)send(c.L,{t:"ckpt",ck});send(c.L,{t:"hostquit"})}return 1})()');await sleep(800)}catch(e){}}
   await closePage();try{if(browser)await browser.close()}catch(e){}if(local)local.srv.close();log('Server stopped.');process.exit(0)}
 // ---------------------------------------------------------------- admin console (type in the server window)
-const HELP='Commands: who · say <message> · kick <callsign> · ban <callsign> · unban <callsign> · release <callsign> (let the pilot join from a new device) · saves · restore <hourly save name> · help';
+const HELP='Commands: who · say <message> · kick <callsign> · ban <callsign> · unban <callsign> · release <callsign> (let the pilot join from a new device) · resetpilot <callsign> · resetpilots confirm · saves · restore <hourly save name> · resetgalaxy confirm (a brand-new galaxy on the same code; the old one is archived) · help';
 if(process.stdin.isTTY||process.env.DG_ADMIN_STDIN){const rl=require('readline').createInterface({input:process.stdin});
   rl.on('line',async line=>{const m=/^\s*(\S+)\s*(.*)$/.exec(line);if(!m)return;const cmd=m[1].toLowerCase(),arg=m[2].trim();
     try{if(cmd==='help'){log(HELP);return}
       if(cmd==='saves'){log('Hourly saves: '+(fs.readdirSync(HOURLY).filter(x=>x.endsWith('.json')).sort().slice(-12).join(', ')||'none yet'));return}
       if(cmd==='restore'){const f=path.join(HOURLY,path.basename(arg.endsWith('.json')?arg:arg+'.json'));if(!fs.existsSync(f)){log('No hourly save called '+arg+' (type saves to list them).');return}restoreReq=f;log('Restoring within 5 s…');return}
+      // a brand-new galaxy on the same code (the user, 9 Dec 2026): the current one is saved and archived, then the server restarts fresh.
+      // Pilot records (logins, Legend, bans) are kept: pilots start new pilots in the new galaxy.
+      if(cmd==='resetgalaxy'){if(arg!=='confirm'){log('This archives the galaxy and starts a brand-new one on the same code. Type: resetgalaxy confirm');return}resetReq=true;log('Resetting the galaxy within 5 s…');return}
       if(!page){log('The galaxy is not running yet.');return}
       if(!isPersist&&cmd!=='who'){log('Admin commands other than who, saves and restore need the persistent test copy (game test or test-local).');return}
       if(cmd==='who'&&!isPersist){log('Online: '+(JSON.parse(await ev('srvStatus()')).pilots.join(', ')||'nobody'));return}
-      if(['say','who','kick','ban','unban','release'].includes(cmd)){log(await ev(`pstAdmin(${JSON.stringify(cmd)},${JSON.stringify(arg)})`));if(cmd!=='say'&&cmd!=='who')await backup(page);return}
+      if(['say','who','kick','ban','unban','release','resetpilot','resetpilots'].includes(cmd)){log(await ev(`pstAdmin(${JSON.stringify(cmd)},${JSON.stringify(arg)})`));if(cmd!=='say'&&cmd!=='who')await backup(page);return}
       log('Unknown command. '+HELP)}catch(e){log('Command failed:',e.message)}})}
 process.on('SIGINT',()=>{log('Stopping (saving first)…');shutdown()});process.on('SIGTERM',()=>shutdown());process.on('SIGHUP',()=>shutdown());
 main().catch(e=>{console.error(e);process.exit(1)});
