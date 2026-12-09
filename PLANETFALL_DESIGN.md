@@ -4598,6 +4598,11 @@ The user: "Create a new module for the Corvette that improves the armor hull and
   plates down the flanks, a sloped glacis fore and aft, the company band, and a glowing shield-projector dome on the roof with
   four emitter studs. Lower than the Troop and Cargo Bays. Preview: `tools/previews/armour_bay_sheet.py`; in game:
   `tools/previews/armourbay_game.py`. mdlcheck clean.
+- **The other twelve pods restyled to match** (the user, 9 Dec 2026: "Looks good, have Fable graphically update the other modules
+  to match"): chamfered stepped slabs, lapped skirts with bolt heads, sloped glacis with a company panel, the company band and
+  small glow lamps, each pod keeping its own silhouette (the Smuggling Bay still looks like the Cargo Bay; the Stealth Suite
+  stays a bare faceted wedge). Footprints and the Hangar's roof door unchanged. Sheets: `tools/previews/modpods_sheet.py`,
+  `tools/previews/modpods_game.py`.
 - Test: `tools/tests/cvarmour.py` (fabricate, fit three, stats, pod, an AI corvette with the fit, ledger exact).
 
 ### Pay by activity and risk (decided and built, 29 Nov 2026)

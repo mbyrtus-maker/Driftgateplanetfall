@@ -55,77 +55,208 @@ def housing(P,h=.3,l=L_POD,w=W_POD,role=MID,taper=.9,dy=0.0):
     # a chamfered pod housing on the plate, a company band round it
     loft(P,[(-l/2,[(a,b+h/2+dy) for a,b in HEX(w/2,h/2)]),(l/2*.7,[(a,b+h/2+dy) for a,b in HEX(w/2,h/2)]),(l/2,[(a,b+h/2+dy) for a,b in HEX(w/2*taper,h/2*taper)])],(role,1.0))
     loft(P,[(-.1,[(a*1.02,b*1.02+h/2+dy) for a,b in HEX(w/2,h/2)]),(.0,[(a*1.02,b*1.02+h/2+dy) for a,b in HEX(w/2,h/2)])],(ACC,.95),cap0=False,cap1=False)
-def p_weapons(P):   # a low armoured ring base and a twin-barrelled turret looking forward
-    housing(P,.12,taper=.95);c=np.array([0,.2,.0])
-    ring(P,(0,.13,0),.25,.03,DARK,seg=18,sides=4,axis='y');P.blob(tuple(c),.2,MID,sub=2,squash=(1,.55,1.15),noise=0)
-    box(P,(0,.22,.12),(.18,.08,.14),DARK,sh=1.1)
-    for sx in (1,-1):tube(P,[(sx*.06,.22,.15),(sx*.06,.22,.62)],[.026,.02],DARK,1.0,7);ring(P,(sx*.06,.22,.5),.032,.008,ACC,seg=10,sides=4)
-    P.blob((0,.31,-.05),.06,GLASS,sub=1,squash=(1,.6,1.3),noise=0)
-def p_cargo(P):     # a container: ribbed sides, end frames in the company colour
-    housing(P,.36,taper=1.0,role=LIGHT)
-    for z in (-.3,0,.3):box(P,(0,.18,z),(W_POD+.03,.37,.04),MID,sh=.9)
-    for z in (-L_POD/2+.02,L_POD/2-.02):box(P,(0,.18,z),(W_POD+.04,.38,.04),ACC,sh=.95)
-    box(P,(0,.365,0),(.3,.01,.7),DARK,sh=1.1)
-def p_smuggling(P): # looks like a Cargo Bay on purpose (scans and eyes see a container), a darker false panel the only tell
-    p_cargo(P);box(P,(0,.18,-.15),(W_POD+.035,.12,.22),DARK,sh=1.15)
-def p_hangar(P):    # (2 Dec 2026, the user: "the hangar module should be facing outward as if in top of the module") a tall bay
-                    # whose door is its roof, opening away from the hull: a slab-sided housing with a broad flat top for the
-                    # door (the game sets its field door and lit hangar there: BAY.pod in 643_bays.js), lamps
-                    # at the door's corners, ribbed walls, a lit gallery port in each end. Its door was a dark mouth forward.
+# (9 Dec 2026, the user: "graphically update the other modules to match" the Armour Bay) the twelve other pods in the Armour
+# Bay's language: chamfered stepped slabs, lapped skirt plates with bolt heads, sloped glacis plates with a company panel, a
+# crisp company band, dark strakes and a few small glowing lamps. Each keeps its own silhouette and its own place for the
+# things the game hangs on it (the Weapons Bay's base under .118 for the battery mount, the Hangar Bay's flat roof at .42).
+def _slab(P,y0,y1,w,l,role,sh=1.0,ch=.3,z=0.0,x=0.0,taper=(1,1)):cbox(P,(x,(y0+y1)/2,z),(w,y1-y0,l),role,taper=taper,sh=sh,ch=ch)
+def _bolts(P,pts,r=.013):
+    for p in pts:P.blob(tuple(p),r,LIGHT,sub=1,noise=0)
+def _skirts(P,zs,y1=.2,xt=-.05,sides=(1,-1),alt=0,pitch=.25,th=.02,bolt=.07,y0=.03):
+    # lapped skirt plates down a flank, as the Armour Bay's: each leans from the pallet's edge up to the slab above (xt: where
+    # its top edge sits, from the pod's half-width), every other one stands proud and overlaps its neighbours
+    w=W_POD/2
+    for sx in sides:
+        for k,zc in enumerate(zs):
+            q=(k+alt)%2;o=(.0,.014)[q];h=pitch/2+(.005,.03)[q];xb,xt_=sx*(w+.022+o),sx*(w+xt+o);ym=y0+(y1-y0)*.22;xm=xb+(xt_-xb)*.22
+            plate(P,[(xb,y0,zc-h+.03),(xb,y0,zc+h-.03),(xm,ym,zc+h),(xt_,y1,zc+h),(xt_,y1,zc-h),(xm,ym,zc-h)],th,(MID,DARK)[q],(1.0,1.2)[q])
+            if bolt:_bolts(P,[(xb+(xt_-xb)*.45+sx*.008,y0+(y1-y0)*.45,zc+dz) for dz in (-bolt,bolt)],.013 if y1>.15 else .011)
+def _glacis(P,sz,y1,z1,y0=.035,z0=L_POD/2+.01,wb=W_POD/2-.04,wt=W_POD/2-.09,role=MID,sh=.95,th=.03,acc=.12):
+    # a sloped plate on an end (sz: +1 the nose, -1 the stern), a company panel proud on its face
+    plate(P,[(-wb,y0,sz*z0),(wb,y0,sz*z0),(wt,y1,sz*z1),(-wt,y1,sz*z1)],th,role,sh)
+    if acc:
+        dy,dz=y1-y0,z1-z0;n=math.hypot(dy,dz);ny,nz=-dz/n*.011,dy/n*.011;f=lambda t:(y0+dy*t+ny,sz*(z0+dz*t+nz))
+        (ya,za),(yb,zb)=f(.2),f(.74);plate(P,[(-acc,ya,za),(acc,ya,za),(acc*.84,yb,zb),(-acc*.84,yb,zb)],th,ACC,.95)
+def _band(P,y0,y1,w,z,l=.09):box(P,(0,(y0+y1)/2,z),(w+.008,y1-y0+.008,l),ACC,sh=.95)
+def _lamp(P,p,r=.014,role=GLOW):P.blob(tuple(p),r,role,sub=1,noise=0)
+
+def p_weapons(P):   # a low armoured citadel (kept under .118: the battery mount in 634_battmounts.js cuts everything above and stands
+    # on it) with shingled skirts, and a faceted twin-barrelled turret on a race looking forward
     w,l=W_POD/2,L_POD/2
-    sec=lambda o=0.0:[(w+o,.02),(w+o,.33+o*.4),(w-.05+o*.4,.42+o),(-(w-.05)-o*.4,.42+o),(-w-o,.33+o*.4),(-w-o,.02)]
-    loft(P,[(-l,sec()),(l,sec())],lambda i,j:(MID,[1.0,1.05,1.1,1.05,1.0,.85][j]))
-    for z in (-l+.03,l-.09):loft(P,[(z,sec(.008)),(z+.06,sec(.008))],(ACC,.95),cap0=False,cap1=False)
+    _slab(P,.02,.116,W_POD,L_POD-.06,DARK)
+    for sz in (1,-1):_glacis(P,sz,.098,l-.075,th=.02,wt=w-.07,acc=.1)
+    _skirts(P,[(k-2)*.2 for k in range(5)],y1=.104,xt=-.012,pitch=.2,th=.016,bolt=.05)
+    box(P,(0,.1132,-.4),(W_POD-.06,.008,.07),ACC,sh=.95)
+    tube(P,[(0,.1,0),(0,.152,0)],[.245,.235],DARK,1.1,14)                                      # the turret race
+    cbox(P,(0,.205,-.03),(.37,.14,.44),MID,taper=(.6,.72),sh=1.0,ch=.42)                         # the turret house
+    cbox(P,(0,.2,-.27),(.27,.1,.1),MID,sh=.9,ch=.35)                                            # bustle
+    cbox(P,(0,.2,.2),(.21,.1,.09),DARK,sh=1.15,ch=.3)                                           # mantlet
+    hw=lambda z:.185-(z+.25)/.44*.074
     for sx in (1,-1):
-        for z in (-.3,-.1,.1,.3):box(P,(sx*(w+.004),.18,z),(.02,.26,.05),LIGHT,sh=.92)
-        for sz in (1,-1):P.blob((sx*(w-.07),.428,sz*(l-.13)),.02,WIN,sub=1,noise=0)
-    for sz in (1,-1):box(P,(0,.2,sz*(l+.003)),(W_POD-.18,.07,.012),WIN,sh=1.0);box(P,(0,.09,sz*(l+.004)),(W_POD-.12,.03,.014),DARK,sh=1.2)
-def p_troops(P):    # a troop bay: a row of ports down each side, a dorsal assault hatch framed in the company colour
-    housing(P,.32,taper=.92)
+        plate(P,[(sx*(hw(-.2)+.01),.168,-.2),(sx*(hw(.02)+.01),.168,.02),(sx*(hw(.02)+.01),.24,.02),(sx*(hw(-.2)+.01),.24,-.2)],.016,DARK,1.25)
+        _bolts(P,[(sx*(hw(z)+.02),.204,z) for z in (-.15,-.03)],.011)
+        tube(P,[(sx*.06,.2,.2),(sx*.06,.2,.36)],[.036,.033],MID,.9,8);tube(P,[(sx*.06,.2,.3),(sx*.06,.2,.6)],[.025,.021],DARK,1.0,8)
+        ring(P,(sx*.06,.2,.47),.03,.008,ACC,seg=10,sides=4);tube(P,[(sx*.06,.2,.57),(sx*.06,.2,.63)],[.03,.03],DARK,1.25,8)
+    box(P,(0,.277,-.2),(.16,.012,.05),DARK,sh=1.2)
+    P.blob((0,.272,-.06),.055,GLASS,sub=1,squash=(1,.6,1.3),noise=0)
+    for sx in (1,-1):_lamp(P,(sx*.07,.268,.1),.012)
+def p_cargo(P):     # a container on a sill: chamfered, ribbed, corrugated between the ribs, end frames in the company colour, door
+    # rods aft
+    w,l=W_POD/2,L_POD/2;cw,chh,cy=W_POD-.04,.33,.235
+    _slab(P,.02,.09,W_POD,L_POD-.04,DARK)
+    cbox(P,(0,cy,0),(cw,chh,L_POD-.1),LIGHT,sh=1.0,ch=.16)
+    for z in (-.26,0,.26):cbox(P,(0,cy,z),(cw+.03,chh+.03,.045),MID,sh=.9,ch=.16)
+    for sz in (1,-1):
+        cbox(P,(0,cy,sz*(l-.07)),(cw+.04,chh+.04,.05),ACC,sh=.95,ch=.16)
+        _bolts(P,[(sx*.2,y,sz*(l-.043)) for sx in (1,-1) for y in (.105,.365)],.014)
+    for zc in (-.375,-.13,.13,.375):
+        for sx in (1,-1):
+            for y in (.19,.28):box(P,(sx*(cw/2+.002),y,zc),(.008,.022,.17),DARK,sh=1.3)
+        box(P,(0,cy+chh/2+.002,zc),(.26,.012,.16),DARK,sh=1.15)
+    box(P,(0,cy,-(l-.047)),(.012,.25,.008),DARK,sh=1.1)
+    for sx in (1,-1):box(P,(sx*.075,cy,-(l-.045)),(.014,.27,.012),LIGHT,sh=.9);box(P,(sx*.075,cy-.03,-(l-.04)),(.04,.014,.012),DARK,sh=1.2)
+    _lamp(P,(.19,.32,-(l-.045)),.013)
+def p_smuggling(P): # looks like a Cargo Bay on purpose (scans and eyes see a container); the only tell is one flank panel a shade
+    # darker and smooth where the others are corrugated
+    p_cargo(P);box(P,(0,.235,-.13),(W_POD-.04+.016,.135,.185),DARK,sh=1.15)
+def p_hangar(P):    # (2 Dec 2026, the user: "the hangar module should be facing outward as if in top of the module") a tall bay
+                    # whose door is its roof, opening away from the hull: a stepped hull, skirted below, with a broad flat top
+                    # for the door (the game sets its field door and lit hangar there: BAY.pod in 643_bays.js; the roof is
+                    # at .42 as it was), lamps at the door's corners, strakes on the walls, a lit gallery port in each end
+    w,l=W_POD/2,L_POD/2;lu=.52;wu=w-.03
+    _slab(P,.02,.2,W_POD,L_POD-.04,DARK,ch=.25)
+    sec=lambda o=0.0:[(wu+o,.1),(wu+o,.35+o*.4),(w-.05+o*.4,.42+o),(-(w-.05)-o*.4,.42+o),(-wu-o,.35+o*.4),(-wu-o,.1)]
+    loft(P,[(-lu,sec()),(lu,sec())],lambda i,j:(MID,[1.0,1.05,1.1,1.05,1.0,.85][j]))
+    for z in (-lu+.015,lu-.07):loft(P,[(z,sec(.008)),(z+.055,sec(.008))],(ACC,.95),cap0=False,cap1=False)
+    _skirts(P,[(k-1.5)*.25 for k in range(4)],y1=.215,xt=-.03)
     for sx in (1,-1):
-        for z in (-.36,-.18,0,.18,.36):P.blob((sx*(W_POD/2+.002),.2,z),.022,WIN,sub=1,squash=(.4,1,1.4),noise=0)
-    box(P,(0,.325,-.05),(.3,.02,.4),ACC,sh=.95);box(P,(0,.335,-.05),(.22,.01,.32),DARK,sh=1.2)
-    for sx in (1,-1):box(P,(sx*(W_POD/2+.01),.06,-.1),(.02,.1,.5),DARK,sh=1.1)
-def p_payload(P):   # a launcher: a grid of cell hatches on its back, a blast deflector forward
-    housing(P,.26,taper=.85)
+        for z in (-.3,-.1,.1,.3):box(P,(sx*(wu+.004),.275,z),(.018,.13,.045),DARK,sh=1.2)
+        for sz in (1,-1):P.blob((sx*(w-.07),.428,sz*(l-.13)),.02,WIN,sub=1,noise=0);_lamp(P,(sx*(wu+.006),.31,sz*.2),.012)
+    for sz in (1,-1):
+        box(P,(0,.3,sz*(lu+.003)),(W_POD-.26,.06,.012),WIN,sh=1.0);box(P,(0,.245,sz*(lu+.004)),(W_POD-.2,.025,.014),DARK,sh=1.2)
+        _glacis(P,sz,.225,lu+.006,wb=w-.04,wt=w-.07)
+def p_troops(P):    # a troop bay: a stepped hull, a row of ports down each side, a big assault door in each flank between the
+    # skirts, a dorsal assault hatch framed in the company colour
+    w,l=W_POD/2,L_POD/2
+    _slab(P,.02,.18,W_POD,L_POD-.06,DARK);_slab(P,.16,.315,W_POD-.1,L_POD-.24,MID)
+    for sz in (1,-1):_glacis(P,sz,.215,l-.12)
+    _skirts(P,[-.4,.4],y1=.2,alt=1,pitch=.25)
+    for sx in (1,-1):
+        xb,xt=sx*(w+.022),sx*(w-.05)
+        plate(P,[(xb,.03,-.27),(xb,.03,.27),(xt,.2,.27),(xt,.2,-.27)],.02,DARK,1.25)             # the assault door
+        for z in (-.09,.09):plate(P,[(xb+sx*.006,.05,z-.012),(xb+sx*.006,.05,z+.012),(xt+sx*.006,.18,z+.012),(xt+sx*.006,.18,z-.012)],.02,MID,.85)
+        _bolts(P,[(xb+(xt-xb)*.12+sx*.01,.03+.17*.12,z) for z in (-.2,0,.2)],.012)
+        for z in (-.3,-.15,0,.15,.3):box(P,(sx*(w-.048),.25,z),(.012,.062,.1),DARK,sh=1.1);box(P,(sx*(w-.046),.25,z),(.016,.034,.07),WIN,sh=1.0)
+        for z in (-.2,.2):_lamp(P,(xt+sx*.012,.196,z),.012)
+    _band(P,.16,.315,W_POD-.1,-.41,.07)
+    box(P,(0,.32,-.03),(.3,.03,.42),ACC,sh=.95);box(P,(0,.338,-.03),(.22,.012,.34),DARK,sh=1.2)
+    _bolts(P,[(-.125,.338,z) for z in (-.15,.09)],.012);box(P,(0,.318,.33),(.2,.012,.05),DARK,sh=1.2)
+def p_payload(P):   # a launcher: a chamfered block of twelve cell hatches on a skirted citadel, a blast deflector raked up forward
+    w,l=W_POD/2,L_POD/2;bw,bz,bl=W_POD-.1,-.04,.86
+    _slab(P,.02,.15,W_POD,L_POD-.06,DARK);_slab(P,.13,.275,bw,bl,MID,z=bz)
     for i in range(3):
-        for j in range(4):x,z=(i-1)*.15,(j-1.5)*.2;box(P,(x,.27,z),(.12,.012,.15),DARK,sh=1.2);box(P,(x,.278,z),(.07,.006,.09),ACC,sh=.9)
-    plate(P,[(-.25,.1,L_POD/2),(.25,.1,L_POD/2),(.2,.25,L_POD/2-.05),(-.2,.25,L_POD/2-.05)],.02,DARK,.95)
-def p_intel(P):     # a low base, a mast with a big dish and a radome: the mobile beacon
-    housing(P,.12,taper=.95);tube(P,[(0,.12,-.1),(0,.36,-.1)],[.04,.03],LIGHT,.9,6)
-    P.blob((0,.47,-.1),.36,MID,sub=2,squash=(1,.26,1),noise=0);ring(P,(0,.47,-.1),.36,.016,ACC,seg=22,sides=4,axis='y');P.blob((0,.57,-.1),.05,WIN,sub=1,noise=0)
-    P.blob((0,.16,.36),.11,LIGHT,sub=2,squash=(1,.8,1),noise=0)
-def p_stealth(P):   # a faceted dark wedge, its emitter seams glowing faintly
-    loft(P,[(-L_POD/2,DIA(W_POD/2,.05,0,.08)),(-.1,DIA(W_POD/2,.16,0,.12)),(L_POD/2,DIA(.08,.04,0,.07))],(DARK,1.05))
-    for z in (-.3,0,.3):plate(P,[(-.2,.2,z-.01),(.2,.2,z-.01),(.2,.2,z+.01),(-.2,.2,z+.01)],.004,GLOW,.6)
-def p_booster(P):   # an engine pod: a cowled nacelle on a pylon, intake rings forward, a big nozzle aft
-    for z in (-.3,.25):box(P,(0,.07,z),(.36,.14,.16),MID,sh=.9)                                          # two cradle saddles
-    tube(P,[(0,.24,-.6),(0,.24,-.45),(0,.24,.3),(0,.24,.55)],[.17,.2,.2,.14],LIGHT,1.0,14)
-    for z in (-.3,0,.3):ring(P,(0,.24,z),.205,.016,MID,seg=18,sides=4)
-    ring(P,(0,.24,.5),.16,.02,ACC,seg=18,sides=4);ring(P,(0,.24,-.45),.205,.025,ACC,seg=18,sides=4);P.vent((0,.24,-.62),.15)
-def p_tender(P):    # a tender: a store block, a jointed refuelling boom with a probe, a hose drum, guide lamps
-    housing(P,.28,taper=.95)
-    tube(P,[(.12,.3,-.3),(.12,.45,-.1),(.12,.42,.35)],[.03,.026,.022],LIGHT,.95,6);P.blob((.12,.45,-.1),.04,DARK,sub=1,noise=0)
-    tube(P,[(.12,.42,.35),(.12,.38,.55)],[.03,.012],ACC,1.0,6)
-    tube(P,[(-.14,.28,-.25),(-.14,.4,-.25)],[.1,.1],DARK,1.0,12);ring(P,(-.14,.4,-.25),.1,.012,ACC,seg=14,sides=4,axis='y')
-    for z in (-.4,.4):P.blob((-.22,.29,z),.022,WIN,sub=1,noise=0)
-    for z in (.05,.25):plate(P,[(-.24,.285,z),(0,.285,z+.08),(.0,.285,z+.12),(-.24,.285,z+.04)],.004,ACC,.95)   # chevrons
-def p_prospector(P): # a survey head on a short boom (a lens in a ring) and a fan of ground-sounding vanes under it
-    housing(P,.2,taper=.9)
-    tube(P,[(0,.2,.1),(0,.3,.35),(0,.3,.55)],[.05,.045,.04],LIGHT,.95,8);tube(P,[(0,.3,.55),(0,.3,.68)],[.09,.09],MID,1.0,12);P.blob((0,.3,.7),.07,WIN,sub=1,squash=(1,1,.5),noise=0)
-    ring(P,(0,.3,.62),.11,.014,ACC,seg=16,sides=4)
-    for k in range(5):a=(k-2)*.28;plate(P,[(math.sin(a)*.04,.21,-.2),(math.sin(a)*.24,.21+math.cos(a)*.0,-.3),(math.sin(a)*.24,.24,-.45),(math.sin(a)*.04,.21,-.42)],.008,DARK,1.0)
-    P.blob((0,.22,-.3),.06,ACC,sub=1,noise=0)
-def p_mining(P):     # (29 Nov 2026) a Mining Bay: a low launch bay, its mouth forward, four drone cradles racked on its back,
-    # each drone a squat body with its mining-laser lens glowing forward, an ore hopper chute down the side
-    housing(P,.22,taper=.95)
-    box(P,(0,.12,L_POD/2+.005),(W_POD-.14,.14,.02),DARK,sh=1.5)
-    for sx in (1,-1):P.blob((sx*(W_POD/2-.07),.12,L_POD/2+.01),.016,WIN,sub=1,noise=0)
-    for i,(x,z) in enumerate(((-.13,-.28),(.13,-.28),(-.13,.08),(.13,.08))):
-        box(P,(x,.235,z),(.2,.025,.24),DARK,sh=1.1)
-        P.blob((x,.29,z),.075,LIGHT,sub=2,squash=(1,.6,1.25),noise=0);ring(P,(x,.29,z),.078,.01,ACC,seg=14,sides=4,axis='y')
-        P.blob((x,.29,z+.09),.022,GLOW,sub=1,noise=0)
-    tube(P,[(W_POD/2+.01,.18,-.35),(W_POD/2+.01,.05,-.1),(W_POD/2+.01,.05,.3)],[.035,.035,.03],MID,.95,6)
+        for j in range(4):x,z=(i-1)*.14,bz+(j-1.5)*.2;box(P,(x,.278,z),(.12,.014,.16),DARK,sh=1.2);box(P,(x,.286,z),(.08,.008,.11),ACC,sh=.9)
+    _glacis(P,1,.31,.415,wb=w-.04,wt=w-.08,role=DARK,sh=1.2,acc=.13);_glacis(P,-1,.2,l-.11)
+    _skirts(P,[-.3,0,.3],y1=.17,pitch=.3,bolt=.085)
+    for sx in (1,-1):
+        for j in range(4):_lamp(P,(sx*(bw/2+.003),.235,bz+(j-1.5)*.2),.012)
+        for j in range(3):box(P,(sx*(bw/2+.002),.225,bz+(j-1)*.2),(.012,.08,.03),DARK,sh=1.2)
+    _band(P,.13,.275,bw,bz-bl/2+.03,.035)
+def p_intel(P):     # the mobile beacon: a low skirted base, a braced mast carrying a big faceted dish with a lit feed, a radome in
+    # a collar forward, two whip aerials aft
+    w,l=W_POD/2,L_POD/2;mz=-.1
+    _slab(P,.02,.13,W_POD,L_POD-.06,DARK);_slab(P,.11,.175,W_POD-.14,.6,MID,z=mz,ch=.35)
+    for sz in (1,-1):_glacis(P,sz,.118,l-.08,th=.024,wt=w-.07,acc=.1)
+    _skirts(P,[(k-1.5)*.25 for k in range(4)],y1=.118,xt=-.012,th=.016,bolt=.06)
+    _band(P,.11,.175,W_POD-.14,mz-.24,.05)
+    tube(P,[(0,.15,mz),(0,.42,mz)],[.046,.032],LIGHT,.9,6)
+    for sx in (1,-1):
+        plate(P,[(sx*.03,.17,mz),(sx*.15,.17,mz),(sx*.03,.3,mz)],.014,DARK,1.2)
+        plate(P,[(0,.17,mz+sx*.03),(0,.17,mz+sx*.15),(0,.3,mz+sx*.03)],.014,DARK,1.2)
+    tube(P,[(0,.395,mz),(0,.44,mz),(0,.485,mz),(0,.5,mz)],[.07,.27,.36,.35],MID,1.0,16)        # the dish
+    tube(P,[(0,.497,mz),(0,.528,mz)],[.35,.09],MID,1.12,16)
+    ring(P,(0,.493,mz),.356,.016,ACC,seg=16,sides=4,axis='y')
+    for k in range(4):a=k*PI/2+PI/4;c,s=math.cos(a),math.sin(a);tube(P,[(c*.1,.528,mz+s*.1),(c*.32,.506,mz+s*.32)],[.012,.012],DARK,1.2,4)
+    tube(P,[(0,.52,mz),(0,.555,mz)],[.07,.05],DARK,1.1,8);P.blob((0,.558,mz),.045,WIN,sub=1,noise=0)
+    tube(P,[(0,.1,.36),(0,.165,.36)],[.14,.125],DARK,1.1,10);ring(P,(0,.168,.36),.118,.012,ACC,seg=14,sides=4,axis='y')
+    P.blob((0,.185,.36),.105,LIGHT,sub=1,squash=(1,.9,1),noise=0)
+    for sx in (1,-1):tube(P,[(sx*.17,.1,-.47),(sx*.19,.36,-.53)],[.012,.006],DARK,1.2,5);_lamp(P,(sx*.19,.365,-.53),.012)
+def p_stealth(P):   # a faceted dark wedge with a sharp dorsal ridge, its emitter seams glowing faintly along the knee of each flank
+    l=L_POD/2
+    sec=lambda wb,yk,wt,h:[(wb,.03),(wb,yk),(wt,h),(-wt,h),(-wb,yk),(-wb,.03)]
+    S=[(-l+.015,(.265,.06,.13,.1)),(-.15,(.28,.09,.07,.29)),(.2,(.24,.08,.04,.19)),(l-.005,(.1,.05,.02,.065))]
+    loft(P,[(z,sec(*a)) for z,a in S],lambda i,j:(DARK,([.85,1.25,1.5,1.05,.8,.6][j] if i>=0 else .8)*(1.0,.86,1.0)[i if i>=0 else 0]))
+    loft(P,[(-.52,[(.17,.06),(0,.15),(-.17,.06)]),(-.15,[(.14,.19),(0,.335),(-.14,.19)]),(.3,[(.07,.09),(0,.2),(-.07,.09)]),(.54,[(.03,.04),(0,.09),(-.03,.04)])],
+         lambda i,j:(DARK,([1.7,1.2,.6][j] if i>=0 else .8)*(.9,1.0,.9)[i if i>=0 else 0]))
+    for sx in (1,-1):tube(P,[(sx*(a[0]+.003),a[1],z) for z,a in S[:3]],[.007]*3,GLOW,.6,4)
+    box(P,(0,.075,-l+.013),(.16,.012,.012),GLOW,sh=.6);box(P,(0,.048,-l+.013),(.34,.014,.01),ACC,sh=.9)
+def p_booster(P):   # an engine pod: a cowled nacelle on two bolted pylons over a ramped base, a spiked intake forward, a stepped
+    # nozzle aft, the company band round its waist
+    w,l=W_POD/2,L_POD/2;y=.25
+    _slab(P,.02,.1,W_POD-.06,.82,DARK,ch=.35,z=-.02)
+    for sz in (1,-1):_glacis(P,sz,.092,.4,z0=l-.01,th=.02,wb=w-.05,wt=w-.08,acc=.1)
+    for z in (-.27,.23):
+        cbox(P,(0,.14,z),(.22,.14,.17),MID,sh=.95,ch=.3)
+        for sx in (1,-1):_bolts(P,[(sx*.113,.13,z+dz) for dz in (-.045,.045)],.012)
+    tube(P,[(0,y,-.36),(0,y,.3)],[.185,.185],LIGHT,1.0,12)
+    tube(P,[(0,y,.29),(0,y,.5)],[.185,.15],MID,1.0,12);ring(P,(0,y,.5),.14,.02,ACC,seg=12,sides=4)
+    tube(P,[(0,y,.4),(0,y,.6)],[.125,.02],DARK,1.2,12);_lamp(P,(0,y,.6),.02,WIN)
+    tube(P,[(0,y,-.5),(0,y,-.35)],[.165,.187],DARK,1.15,12);tube(P,[(0,y,-.6),(0,y,-.49)],[.14,.15],DARK,1.3,12)
+    for z in (-.33,.27):tube(P,[(0,y,z),(0,y,z+.03)],[.196,.196],MID,.9,12)
+    tube(P,[(0,y,-.12),(0,y,-.03)],[.192,.192],ACC,.95,12)
+    box(P,(0,y+.186,.0),(.06,.02,.5),DARK,sh=1.2);_bolts(P,[(0,y+.196,z) for z in (-.2,.12,.2)],.012)
+    for sx in (1,-1):box(P,(sx*.186,y,.0),(.02,.06,.5),DARK,sh=1.2);_lamp(P,(sx*.197,y,-.2),.012)
+    P.vent((0,y,-.62),.125)
+def p_tender(P):    # a tender: a stepped store block, a jointed refuelling boom on a turntable with its probe forward in a rest, a
+    # hose reel in a cradle, guide lamps and chevrons on the deck
+    w,l=W_POD/2,L_POD/2;ty=.28
+    _slab(P,.02,.18,W_POD,L_POD-.06,DARK);_slab(P,.16,ty,W_POD-.1,L_POD-.24,MID)
+    for sz in (1,-1):_glacis(P,sz,.215,l-.12)
+    _skirts(P,[-.3,0,.3],y1=.2,pitch=.3,alt=1,bolt=.085)
+    _band(P,.16,ty,W_POD-.1,.4,.06)
+    tube(P,[(.12,ty-.02,-.3),(.12,ty+.05,-.3)],[.06,.052],DARK,1.15,10)                          # the boom
+    tube(P,[(.12,ty+.04,-.3),(.12,.45,-.08)],[.03,.027],LIGHT,.95,6);P.blob((.12,.45,-.08),.042,DARK,sub=1,noise=0)
+    tube(P,[(.12,.45,-.08),(.12,.425,.36)],[.026,.022],LIGHT,.95,6);tube(P,[(.12,.425,.34),(.12,.39,.55)],[.032,.012],ACC,1.0,6)
+    _lamp(P,(.12,.388,.56),.014);box(P,(.12,.35,.2),(.05,.15,.03),MID,sh=.9);box(P,(.12,.425,.2),(.085,.022,.04),DARK,sh=1.2)
+    box(P,(-.12,ty+.02,-.27),(.2,.05,.12),DARK,sh=1.1)                                         # the hose reel
+    tube(P,[(-.2,.375,-.27),(-.04,.375,-.27)],[.072,.072],DARK,1.35,12)
+    for x in (-.205,-.035):tube(P,[(x-.007,.375,-.27),(x+.007,.375,-.27)],[.092,.092],LIGHT,.9,12)
+    tube(P,[(-.225,.375,-.27),(-.015,.375,-.27)],[.026,.026],ACC,.95,6)
+    for z in (-.42,.42):P.blob((-.2,ty+.008,z),.02,WIN,sub=1,noise=0)
+    box(P,(-.12,ty+.003,.14),(.2,.012,.3),DARK,sh=1.15)
+    for z in (.02,.14):plate(P,[(-.21,ty+.012,z),(-.03,ty+.012,z+.07),(-.03,ty+.012,z+.11),(-.21,ty+.012,z+.04)],.006,ACC,.95)   # chevrons
+def p_prospector(P): # a survey head (a lens in a hooded ring) on a jointed boom reaching forward, a fan of sounding vanes standing
+    # on the deck aft, on a low skirted base
+    w,l=W_POD/2,L_POD/2;dz=-.12
+    _slab(P,.02,.14,W_POD,L_POD-.06,DARK);_slab(P,.12,.21,W_POD-.12,.66,MID,z=dz,ch=.35)
+    for sz in (1,-1):_glacis(P,sz,.128,l-.08,th=.024,wt=w-.07,acc=.1)
+    _skirts(P,[-.3,0,.3],y1=.128,xt=-.012,pitch=.3,th=.016,bolt=.08)
+    _band(P,.12,.21,W_POD-.12,.14,.06)
+    tube(P,[(0,.19,.02),(0,.3,.33),(0,.3,.54)],[.058,.046,.04],LIGHT,.95,6);P.blob((0,.3,.33),.058,DARK,sub=1,noise=0)
+    tube(P,[(0,.15,.3),(0,.27,.4)],[.016,.014],DARK,1.3,5)
+    tube(P,[(0,.3,.5),(0,.3,.68)],[.095,.095],MID,1.0,10);ring(P,(0,.3,.6),.103,.014,ACC,seg=10,sides=4)
+    P.blob((0,.3,.69),.07,WIN,sub=1,squash=(1,1,.5),noise=0);box(P,(0,.392,.64),(.13,.018,.14),DARK,sh=1.2)
+    for sx in (1,-1):_lamp(P,(sx*.098,.3,.55),.013);tube(P,[(sx*.07,.25,.66),(sx*.075,.24,.75)],[.008,.005],DARK,1.3,4)
+    hz=-.2;tube(P,[(0,.2,hz),(0,.25,hz)],[.07,.06],DARK,1.15,8);P.blob((0,.255,hz),.05,ACC,sub=1,noise=0)
+    for k in range(5):
+        a=(k-2)*.42;s,c=math.sin(a),math.cos(a)
+        plate(P,[(s*.05,.2,hz-c*.05),(s*.25,.2,hz-c*.25),(s*.25,.3,hz-c*.25),(s*.05,.25,hz-c*.05)],.012,DARK,(1.0,1.3)[k%2])
+def p_mining(P):     # (29 Nov 2026) a Mining Bay: a stepped launch bay, its framed mouth forward, four drone cradles racked on its
+    # deck, each drone a squat faceted body with its mining-laser lens glowing forward, an ore chute down the right flank
+    w,l=W_POD/2,L_POD/2;dw,dl,dz,ty=W_POD-.08,L_POD-.16,.02,.225
+    _slab(P,.02,.16,W_POD,L_POD-.06,DARK);_slab(P,.14,ty,dw,dl,MID,z=dz)
+    box(P,(0,.11,l-.03),(W_POD-.1,.15,.012),ACC,sh=.95);box(P,(0,.11,l-.027),(W_POD-.16,.11,.02),DARK,sh=1.5)   # the launch mouth
+    for sx in (1,-1):P.blob((sx*(w-.065),.11,l-.022),.015,WIN,sub=1,noise=0)
+    _glacis(P,-1,.2,l-.1)
+    _skirts(P,[(k-1.5)*.25 for k in range(4)],y1=.19,xt=-.04,sides=(-1,));_skirts(P,[-.4,.43],y1=.19,xt=-.04,sides=(1,),alt=1,pitch=.2,bolt=.05)
+    _band(P,.14,ty,dw,dz-dl/2+.028,.035)
+    for x,z in ((-.125,-.28),(.125,-.28),(-.125,.1),(.125,.1)):
+        cbox(P,(x,.235,z),(.2,.03,.25),DARK,sh=1.1,ch=.3)
+        for sx in (1,-1):box(P,(x+sx*.085,.262,z-.02),(.018,.05,.05),LIGHT,sh=.9)
+        cbox(P,(x,.298,z),(.13,.08,.19),LIGHT,taper=(.6,.7),sh=1.0,ch=.4);box(P,(x,.298,z-.05),(.138,.088,.03),ACC,sh=.95)
+        _lamp(P,(x,.298,z+.097),.022);box(P,(x,.345,z-.04),(.012,.03,.05),DARK,sh=1.2)
+    cbox(P,(w-.005,.1,.04),(.075,.1,.52),MID,sh=.95,ch=.3);box(P,(w-.02,.17,-.19),(.06,.12,.07),MID,sh=.9)      # the ore chute
+    box(P,(w-.005,.1,.302),(.05,.066,.01),DARK,sh=1.4);_bolts(P,[(w+.034,.1,z) for z in (-.14,.04,.22)],.012)
 def p_armour(P):     # (9 Dec 2026) an Armour Bay: a squat citadel of stepped slabs, shingled skirt plates lapping down each flank, a
     # sloped glacis at each end, the company band across its back, and a shield projector (a faintly glowing dome in a
     # collar, four emitter studs round it) on the roof. Low and wide so it reads as the heavy module it is (mass 3).
