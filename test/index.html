@@ -7212,6 +7212,10 @@ function homeHtml(c,P,srcs,p){const cards=[],card=(t,val,body,btns)=>`<div class
     for(const f of [...FAC_IDS,'brood']){const v=n[f]||0;h+=`<div style="display:flex;align-items:center;gap:8px;font-size:12.5px"><span style="width:64px;color:${sideCol(f)}">${f==='brood'?'Brood':esc(FACTIONS[f].short)}</span><span style="flex:1;height:6px;background:rgba(255,255,255,.08)"><i style="display:block;height:6px;width:${Math.min(100,v/VIC_NEED*100)}%;background:${sideCol(f)}"></i></span><span class="num" style="width:28px;text-align:right">${v}/${VIC_NEED}</span></div>`}
     {const C=myCamp(),m=C&&C.mv;if(m)h+=`<div class="note" style="margin:4px 0 0">Campaign move: <b>${esc(m.title||'')}</b>.</div>`}
     h+=`</div>`}
+  // how the three powers stand with each other, right under the war (the user, 9 Dec 2026); the same table as Allegiance → Between the powers
+  if(!S.unb&&typeof relBandOf==='function'){h+=`<div class="rcard" style="margin-top:12px"><div class="h3" style="margin:0">Between the powers</div><style>.ovrel th,.ovrel td{padding:4px 6px!important;white-space:nowrap}</style><table class="t ovrel" style="font-size:12.5px"><thead><tr><th></th>${FAC_IDS.map(f=>`<th style="color:${sideCol(f)}">${esc(FACTIONS[f].short)}</th>`).join('')}</tr></thead><tbody>`;
+    for(const a of FAC_IDS)h+=`<tr><td style="color:${sideCol(a)}"><b>${esc(FACTIONS[a].short)}</b></td>${FAC_IDS.map(b=>{if(a===b)return'<td style="color:var(--faint)">·</td>';const bd=relBandOf(a,b),P2=pairOf(a,b)||{},tags=[P2.pact?'pact':'',P2.emb?'embargo':''].filter(Boolean).join(', ');return`<td><b style="color:${REL_BANDS[bd][1]}">${REL_BANDS[bd][0]}</b>${tags?`<span class="mass" style="margin:0 0 0 5px">${tags}</span>`:''}</td>`}).join('')}</tr>`;
+    h+=`</tbody></table></div>`}
   {const V=vaultList(P),here=V.find(v=>v.here),el=V.filter(v=>!v.here);h+=`<div class="rcard" style="margin-top:12px"><div class="h3" style="margin:0">Your goods</div><div class="kv"><span>${esc(c.storageName)} here</span><b>${fmt(here?here.m:invMass(c.storage))} t</b>`;
     for(const v of el.slice(0,3)){const q=shipQuote(P,v.k);h+=`<span>${esc(vaultName(v.k))}${v.hops!=null?` · ${v.hops} jump${v.hops===1?'':'s'}`:''}</span><b>${fmt(v.m)} t${q&&!q.why?` <button class="btn sm" data-act="shipv" data-arg="${v.k}" ${P.credits>=q.fee?'':'disabled'}>Ship here · ${fmt(q.fee)} cr</button>`:''}</b>`}
     if(!c.lair)h+=`<span>Hangar</span><b>${shipsCount(P)} / ${BAY_MAX} ships</b>`;h+=`</div></div>`}
@@ -21002,7 +21006,8 @@ function phMrSide(f){return!!FACTIONS[f]||f==='neutral'||f==='pirate'}
 //   - goes on the ticker for every pilot, wherever they are, with where it's on sale;
 //   - is kept in its own upgrade log (the last 40), shown as an "Upgrades" card on every dock's Overview with the newest five
 //     and how long ago, so it can't scroll away.
-const UPN={keep:40,show:5};
+// the Overview card shows the newest three, one line each (shortened 9 Dec 2026 to make room for Between the powers)
+const UPN={keep:40,show:3};
 function upnWhere(m){try{const R=mkAtHome(m);return R?R.name:''}catch(e){return''}}
 {const o=rdLaunch;rdLaunch=function(m){const c=ceOf(m),P=c&&c.rd,id=P&&P.id,g=P&&P.g;const n0=(S.newsLog||[]).length?S.newsLog[S.newsLog.length-1]:null;const r=o.apply(this,arguments);
   try{if(id&&g>=2&&!S.training){const gid=rdGid(id,g),I=ITEMS[gid],where=upnWhere(m),nm=I?I.name:id;
@@ -21012,8 +21017,8 @@ function upnWhere(m){try{const R=mkAtHome(m);return R?R.name:''}catch(e){return'
     allFeed(`⬆ ${MAKERS[m].name} upgraded to Grade ${g}: the ${nm} is on sale${where?' at '+where:''}.`,'good')}}catch(e){console.error(e)}return r}}
 function upnHtml(){const L=(S.upgLog||[]).slice(-UPN.show).reverse();
   let h=`<div class="rcard"><div class="rt"><span>Upgrades</span><span class="rv">${(S.upgLog||[]).length?`${(S.upgLog||[]).length} so far`:''}</span></div>`;
-  if(!L.length)return h+`<div class="note" style="margin:6px 0">No maker has launched a new grade yet. When one does, it shows here and in the news.</div></div>`;
-  h+=L.map(x=>{const I=ITEMS[x.gid],ago=Math.max(0,S.T-x.T),col=sideCol(x.f);return`<div class="note" style="margin:4px 0;border-left:3px solid ${col};padding-left:8px"><b>Grade ${x.g}</b> · ${esc(I?I.name:x.gid)} <span class="mass" style="margin:0">(${esc(MAKERS[x.m]?MAKERS[x.m].name:x.m)}${upnWhere(x.m)?', '+esc(upnWhere(x.m)):''}) · ${ago<60?'just now':fmtT(ago)+' ago'}</span></div>`}).join('');
+  if(!L.length)return`<div class="rcard"><div class="rt"><span>Upgrades</span><span class="rv mass" style="margin:0">no new grade yet</span></div></div>`;
+  h+=L.map(x=>{const I=ITEMS[x.gid],ago=Math.max(0,S.T-x.T),col=sideCol(x.f);return`<div class="note" style="margin:0;border-left:3px solid ${col};padding-left:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><b>Grade ${x.g}</b> · ${esc(I?I.name:x.gid)} <span class="mass" style="margin:0">(${esc(MAKERS[x.m]?MAKERS[x.m].name:x.m)}${upnWhere(x.m)?', '+esc(upnWhere(x.m)):''}) · ${ago<60?'just now':fmtT(ago)+' ago'}</span></div>`}).join('');
   return h+`</div>`}
 {const o=homeHtml;homeHtml=function(c,P,srcs,p){let h=o.apply(this,arguments);try{if(c&&c.kind!=='col'&&c.kind!=='rig'&&c.kind!=='hmk'&&!S.training&&!S.unb)h+=upnHtml()}catch(e){console.error(e)}return h}}
 
@@ -29447,7 +29452,7 @@ const DR_SITE=iwSite({coolTxt:`${LRM.cool} times faster`,
 function drEnter(){const P=S.player,R=drAny(P);if(LR)return'';if(!R||!W||!W.player)return'Dock at a station to walk it.';if(S.training)return'Not during training.';if(CTX&&CTX!==NET.me)return'The walk is for the pilot at the dock.';
   const fr=drFrame(R),role=drRole(R,P);return iwEnter(DR_SITE,{dk:'station',O:fr.O,q:fr.q,sid:R.sid,x:{R},hello:R.owner!=='player'?`${R.name}, on foot.`:`${role==='owner'?'Your':drOwnerName(R)+'\'s'} ${R.pst?'Station':'Depot'}, on foot.`})}
 // ---- the dock: the walk on the Overview; the way back to your feet
-function drCardHtml(R,role){const what=R.pst?'Station':'Depot';if(R.owner!=='player')return`<div class="rcard" style="margin-top:12px"><div class="rt"><span>${esc(R.name)} · on foot</span><span class="rv">${esc(sideName(R.owner))}</span></div><div class="note" style="margin:0">Step off onto the hangar deck: the concourse and its wings, the tavern and its boards, the market. <b>Q</b> brings this dock menu back at any time; the ☰ button and the kiosks list every screen you may use.</div><div class="act"><button class="btn pri" type="button" data-act="depotwalk">Walk around</button></div></div>`;return`<div class="rcard" style="margin-top:12px"><div class="rt"><span>The ${what} · on foot</span><span class="rv">${role==='owner'?'yours':role==='officer'?'officer':'visiting'}</span></div><div class="note" style="margin:0">Step off onto the hangar deck: ${R.pst?'the public concourse and its wings, the tavern, ':'the tavern, the workshop, '}${role==='guest'&&R.pst?'the hangar\'s public berths':'the office and quarters upstairs, the command centre over the hangar'}. <b>Q</b> brings this dock menu back at any time; the ☰ button and the kiosks list every screen you may use.</div><div class="act"><button class="btn pri" type="button" data-act="depotwalk">Walk around</button></div></div>`}
+function drCardHtml(R,role){const what=R.pst?'Station':'Depot';if(R.owner!=='player')return`<div class="rcard" style="margin-top:12px;flex-direction:row;align-items:center;gap:14px"><div style="flex:1"><div class="rt" style="justify-content:flex-start"><span>${esc(R.name)} · on foot</span><span class="rv mass" style="margin:0">${esc(sideName(R.owner))}</span></div><div class="note" style="margin:2px 0 0">The concourse, the tavern and its boards, the market. <b>Q</b> brings this menu back.</div></div><button class="btn pri" type="button" data-act="depotwalk">Walk around</button></div>`;return`<div class="rcard" style="margin-top:12px"><div class="rt"><span>The ${what} · on foot</span><span class="rv">${role==='owner'?'yours':role==='officer'?'officer':'visiting'}</span></div><div class="note" style="margin:0">Step off onto the hangar deck: ${R.pst?'the public concourse and its wings, the tavern, ':'the tavern, the workshop, '}${role==='guest'&&R.pst?'the hangar\'s public berths':'the office and quarters upstairs, the command centre over the hangar'}. <b>Q</b> brings this dock menu back at any time; the ☰ button and the kiosks list every screen you may use.</div><div class="act"><button class="btn pri" type="button" data-act="depotwalk">Walk around</button></div></div>`}
 {const o=homeHtml;homeHtml=function(c,P,srcs,p){let h=o.apply(this,arguments);try{if(c&&c.kind==='station'&&!LR&&P===S.player&&drOpenOK()&&!(CTX&&CTX!==NET.me)){const R=drAny(P);h+=drCardHtml(R,drRole(R,P))}}catch(e){lrErr(e)}return h}}
 {DOCKCLICK_H.on(null,o=>function(act,arg){if(act==='depotwalk'){dockErr='';let m='';try{m=drEnter()}catch(e){lrErr(e);LR=null;m='The deck is closed just now.'}if(m){dockErr=m;try{renderDock()}catch(e){}}return}return o.apply(this,arguments)},'685_depotroom');}
 
@@ -39129,7 +39134,7 @@ function hlHead(g,L,o,kit){const q=o?o.q:q0(),T={x:0,y:0,z:0},ox=o?o.x:0,oy=o?o.
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'2acc5b6dbb',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'ca8335ea10',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").

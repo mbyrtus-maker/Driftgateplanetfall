@@ -7179,3 +7179,6 @@ Built (live and persistent copies, `229_start2.js`, `14_save_start_legend_traini
   removed step 6 now says how a persistent galaxy is won (24 systems for 6 hours makes the Hegemon; play goes on).
 Result: both copies fit with no scrolling at 1920x1080 and 1920x941 (a 1080p screen with browser bars); the persistent copy also
 fits at 1366x768. The live copy at 1366x768 scrolls about 130 px (its Game length step).
+
+### Between the powers on the dock Overview (the user, 9 Dec 2026)
+"This needs to be on the overview page right below 'The war'; you can shorten Upgrades and Coldwater-freeport on foot if needed." Every dock's Overview now has a **Between the powers** card in its right column, directly under **The war**: the same three-by-three table as Allegiance → Between the powers (War, Hostile, Neutral, Friendly, Allied, with *pact* and *embargo* tags), compact rows, hidden in an Unbound game. To make room: the **Upgrades** card shows the newest three grades on one line each (was five), and with none yet it is a single title line ("no new grade yet"); a visited station's **on foot** card (a freeport's or a power's) is one line with the Walk around button beside it. Code: `13_hud_dock_map.js` (homeHtml), `475_upgnews.js`, `685_depotroom.js` (drCardHtml). Looks only; no rule changes.
