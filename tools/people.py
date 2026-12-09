@@ -45,7 +45,7 @@ def body(fn):
   base=world(d,par[nm.index('root')],par)
   # the rest pose's joint positions (to place region borders)
   W={k:(world(d,nm.index(k),par)@np.array([0,0,0,1]))[:3] for k in KEEP}
-  P=[];N=[];JJ=[];WW=[];R=[];I=[];vb=0
+  P=[];N=[];JJ=[];WW=[];R=[];I=[];vb=0;DJ=[];MC=[]
   for ni,n in enumerate(d['nodes']):
     if 'mesh' not in n:continue
     for pr in d['meshes'][n['mesh']]['primitives']:
@@ -73,28 +73,84 @@ def body(fn):
             if mask.any():p[mask]=(p[mask]-piv[k])@Rm.T+piv[k];nn[mask]=nn[mask]@Rm.T
             for m in range(k+1,3):piv[m]=(piv[m]-piv[k])@Rm.T+piv[k]
             tip=(tip-piv[k])@Rm.T+piv[k]
-      reg=np.zeros(len(p),np.uint8)
-      for v in range(len(p)):
-        x,y,z=p[v];b=dj[v]
-        if mat=='MI_Eyes':r=7
-        elif mat.startswith('MI_Hair'):r=8
-        elif b=='Head':r=0
-        elif b=='neck_01':r=0 if y>W['neck_01'][1]+.05 else 6
-        elif b in('spine_01','spine_02','spine_03','clavicle_l','clavicle_r'):r=1
-        elif b=='pelvis':r=5 if y>W['pelvis'][1]+.03 else 2
-        elif b in('thigh_l','thigh_r'):r=2
-        elif b in('calf_l','calf_r'):r=3 if y<W['foot_l'][1]+.2 else 2
-        elif b in('foot_l','foot_r','ball_l','ball_r'):r=3
-        elif b in('upperarm_l','upperarm_r'):r=9
-        elif b in('lowerarm_l','lowerarm_r'):r=5 if abs(x)>abs(W['hand_l'][0])-.06 else 9
-        elif b in('hand_l','hand_r'):r=4
-        else:r=1
-        reg[v]=r
-      P.append(p);N.append(nn);JJ.append(kj.astype(np.uint8));WW.append(np.round(w*255).astype(np.uint8));R.append(reg);I.append(ix+vb);vb+=len(p)
+      mc=1 if mat=='MI_Eyes' else 2 if mat.startswith('MI_Hair') else 0
+      reg=np.array([prule(W,p[v][0],p[v][1],dj[v],mc) for v in range(len(p))],np.uint8)
+      P.append(p);N.append(nn);JJ.append(kj);WW.append(w);R.append(reg);I.append(ix+vb);vb+=len(p);DJ+=list(dj);MC+=[mc]*len(p)
   P,N,JJ,WW,R,I=np.concatenate(P),np.concatenate(N),np.concatenate(JJ),np.concatenate(WW),np.concatenate(R),np.concatenate(I)
   P,N=dress_smooth(P,N,R,I)
+  # cut the faces that cross a border, so every border is a straight line (new points blend their two ends' position, normal
+  # and bone weights); done after the suit is smoothed, which would bend a cut line back into teeth
+  hx=abs(W['hand_l'][0]);py=W['pelvis'][1];fy=W['foot_l'][1];ny=W['neck_01'][1];cy=W['spine_03'][1];ky=W['calf_l'][1]
+  P,N,JJ,WW,I,DJ,MC=pcut(P,N,JJ,WW,I,DJ,[(0,v,1,1.15) for v in(.235,hx-.065,hx-.012)]+[(1,v,0,None) for v in(ny-.035,py+.075,py+.02,fy+.2,py+.12,cy+.2,cy+.08,py+.005,py+.07,ky-.06,ky+.07)]+[(0,.21,1,py+.1),(0,hx*.42,1,1.15),(0,.1,1,ny-.08)],MC)
+  # one region per face, from its centre (and the bone that holds most of its corners, for the head); a corner shared by faces
+  # of two regions is split
+  F=I.reshape(-1,3);P2=list(P);N2=list(N);K2=list(JJ);W2=list(WW);vr={};F2=F.copy()
+  for fi,f in enumerate(F):
+    c=P[f].mean(0);bs=[DJ[v] for v in f];bh=max(set(bs),key=bs.count);r=prule(W,c[0],c[1],bh,max(MC[v] for v in f))
+    for k,v in enumerate(f):
+      if v not in vr:vr[v]=r;continue
+      if vr[v]==r:continue
+      key=(v,r)
+      if key not in vr:vr[key]=len(P2);P2.append(P[v]);N2.append(N[v]);K2.append(JJ[v]);W2.append(WW[v])
+      F2[fi,k]=vr[key]
+  R=np.zeros(len(P2),np.uint8)
+  for k_,r in vr.items():
+    if isinstance(k_,tuple):R[r]=k_[1]
+    else:R[k_]=r
+  P=np.array(P2,np.float32);N=np.array(N2,np.float32);JJ=np.array(K2).astype(np.uint8);WW=np.round(np.array(W2,np.float32)*255).astype(np.uint8);I=F2.reshape(-1)
   P,N,JJ,WW,R,I,parts=shells(P,N,JJ,WW,R,I,W)
   return {'bones':bones,'base':base.T.reshape(-1).tolist(),'W':{k:W[k].tolist() for k in('pelvis','Head','neck_01','hand_r','hand_l','spine_03','calf_l','thigh_l')},'parts':parts},(P,N,JJ,WW,R,I)
+# the regions by straight cuts on the rest pose (a T-pose: the arms out along x), not by which bone moves a vertex most: that
+# border wanders vertex by vertex, and the hems, cuffs and sleeve seams came out as saw teeth (the user, 9 Dec 2026: "missing
+# their midsections", "missing wrists"). Sleeves outside a seam over the shoulder, a cuff before the glove, a collar round the
+# neck, the belt between the torso and the trousers, the boots below a line over the ankle. mc: 1 eyes, 2 hair.
+def prule(W,x,y,bh,mc):
+  ax=abs(x);hx=abs(W['hand_l'][0]);py=W['pelvis'][1];fy=W['foot_l'][1];ny=W['neck_01'][1]
+  if mc==1:return 7
+  if mc==2:return 8
+  if bh=='Head':return 0
+  if bh=='neck_01' and y>ny+.05:return 0
+  if ax>.235 and y>1.15:return 4 if ax>=hx-.012 else 5 if ax>=hx-.065 else 9
+  if y>ny-.035 and ax<.1:return 6
+  if y>py+.075:return 1
+  if y>py+.02:return 5
+  if y<fy+.2:return 3
+  return 2
+# split the faces a plane crosses: axis 0 (|x|, above y0 only) or 1 (y); the new points blend their two ends
+def pcut(p,nn,kj,w,ix,dj,cuts,mc=None):
+  MCv=list(mc) if mc is not None else [0]*len(p);P=list(p);N=list(nn);K=[dict(zip(kj[v],w[v])) for v in range(len(p))];D=list(dj);F=[list(f) for f in ix.reshape(-1,3)]
+  for axis,val,ab,y0 in cuts:
+    memo={};G=[]
+    def side(v):
+      q=P[v];t=abs(q[0]) if ab else q[axis]
+      if y0 is not None and q[1]<=y0:return 0
+      return 1 if t>val+1e-6 else -1 if t<val-1e-6 else 0
+    def mid(a,b):
+      k=(min(a,b),max(a,b))
+      if k in memo:return memo[k]
+      qa,qb=P[a],P[b];ta=abs(qa[0]) if ab else qa[axis];tb=abs(qb[0]) if ab else qb[axis];u=(val-ta)/(tb-ta)
+      P.append(qa+(qb-qa)*u);n_=N[a]+(N[b]-N[a])*u;N.append(n_/max(np.linalg.norm(n_),1e-9))
+      d={};[d.__setitem__(j,d.get(j,0)+x*(1-u)) for j,x in K[a].items()];[d.__setitem__(j,d.get(j,0)+x*u) for j,x in K[b].items()]
+      K.append(d);D.append(D[a] if u<.5 else D[b]);MCv.append(0);memo[k]=len(P)-1;return memo[k]
+    for f in F:
+      if any(MCv[v] for v in f):G.append(f);continue
+      s_=[side(v) for v in f]
+      if not(1 in s_ and -1 in s_):G.append(f);continue
+      # walk the polygon, cutting each edge whose ends lie on opposite sides
+      pos=[];neg=[]
+      for i in range(3):
+        a,b=f[i],f[(i+1)%3];sa,sb=s_[i],s_[(i+1)%3]
+        if sa>=0:pos.append(a)
+        if sa<=0:neg.append(a)
+        if sa*sb<0:m=mid(a,b);pos.append(m);neg.append(m)
+      for poly in(pos,neg):
+        for i in range(1,len(poly)-1):G.append([poly[0],poly[i],poly[i+1]])
+    F=G
+  kj2=np.zeros((len(P),4),int);w2=np.zeros((len(P),4),np.float32)
+  for v,d in enumerate(K):
+    it=sorted(d.items(),key=lambda x:-x[1])[:4];t=sum(x for _,x in it) or 1
+    for c,(j,x) in enumerate(it):kj2[v,c]=j;w2[v,c]=x/t
+  return np.array(P,np.float32),np.array(N,np.float32),kj2,w2,np.array(F,int).reshape(-1),D,MCv
 # a jumpsuit, not a body: the suit's regions are smoothed (Taubin, welded across seams) and stood off a few millimetres
 SUIT={1,2,5,6,9}
 def weld(P):
@@ -120,7 +176,22 @@ def dress_smooth(P,N,R,I,it=14):
 def shells(P,N,J,W,R,I,Wj):
   # the body without what the jacket and trousers replace (their faces are drawn smoothed instead); the waist band and the
   # cuffs (region 5) stay, or the waist and the wrists show gaps (the user, 9 Dec 2026: "missing their midsections", "missing wrists")
-  F=I.reshape(-1,3);keep=np.array([not all(R[v] in(1,2,9) for v in f) for f in F]);out=list(F[keep].reshape(-1));parts={'body':[0,len(out)]};P=list(P);N=list(N);J=list(J);W=list(W);R=list(R)
+  # one region per face (the most of its three corners; a tie goes to the clothing): a vertex shared by faces of two regions is
+  # split, so every edge between regions runs along the mesh's own edges. Before this the colours blended across such faces
+  # and the hems, cuffs and collar showed saw teeth.
+  F=I.reshape(-1,3).copy();P=list(P);N=list(N);J=list(J);W=list(W);R=list(R);dup={}
+  for fi,f in enumerate(F):
+    rs=[R[v] for v in f];cnt={r:rs.count(r) for r in rs};m=max(cnt.values());fr=sorted([r for r in cnt if cnt[r]==m],key=lambda r:(r==0,r))[0]
+    for k,v in enumerate(f):
+      if R[v]==fr:continue
+      key=(v,fr)
+      if key not in dup:dup[key]=len(P);P.append(P[v]);N.append(N[v]);J.append(J[v]);W.append(W[v]);R.append(fr)
+      F[fi,k]=dup[key]
+  P=np.array(P,np.float32);N=np.array(N,np.float32);J=np.array(J,np.uint8);W=np.array(W,np.uint8);R=np.array(R,np.uint8);I=F.reshape(-1)
+  # the whole body stays under the clothes: the jacket and trousers are shells stood off it, so where a shell's edge lifts (a
+  # hem, a cuff) the body shows beneath in the same colour, never a hole (the user, 9 Dec 2026: "still missing wrists and waists")
+  cl=np.isin(R,[1,2,5,9]);P=P-N*np.where(cl,.008,0)[:,None].astype(np.float32)
+  keep=np.ones(len(F),bool);out=list(F[keep].reshape(-1));parts={'body':[0,len(out)]};P=list(P);N=list(N);J=list(J);W=list(W);R=list(R);P0=list(P)
   hy=Wj['Head'][1];ny=Wj['neck_01'][1];py=Wj['pelvis'][1];cy=Wj['spine_03'][1];ky=Wj['calf_l'][1];ty=Wj['thigh_l'][1];fy=Wj['hand_l'][0]
   Pa=np.array(P);Ra=np.array(R)
   Na=np.array(N)
@@ -130,7 +201,7 @@ def shells(P,N,J,W,R,I,Wj):
     else:FF=F
     s=len(out);idx={};faces=[]
     for f in FF:
-      pts=Pa[f];rs=Ra[f]
+      pts=np.array([P0[v] for v in f]);rs=Ra[f]
       if not test(pts,rs):continue
       faces.append(f)
       for v in f:
@@ -145,16 +216,39 @@ def shells(P,N,J,W,R,I,Wj):
       bj=np.zeros(nw,int);bj[wid]=np.array(J)[src][:,0]
       D2=((O[:,None,:]-O[None,:,:])**2).sum(-1);Wg=np.exp(-D2/(2*loose**2))*np.clip(On@On.T,0,1)**2;Wg[D2>(3*loose)**2]=0
       S=(Wg@O)/Wg.sum(1,keepdims=True)
-      Fl=np.array([[idx[v] for v in f] for f in faces]);Nw=np.zeros((nw,3));fn=np.cross(S[wid[Fl[:,1]]]-S[wid[Fl[:,0]]],S[wid[Fl[:,2]]]-S[wid[Fl[:,0]]])
+      Fl=np.array([[idx[v] for v in f] for f in faces])
+      # the garment's edge (a hem, a cuff, a collar) keeps to the body and the smoothing comes in over three rings of points;
+      # smoothed right to the edge, the edge pulled in and frayed into saw teeth (the user, 9 Dec 2026)
+      ec={}
+      for f in wid[Fl]:
+        for i in range(3):
+          e=(min(f[i],f[(i+1)%3]),max(f[i],f[(i+1)%3]))
+          if e[0]!=e[1]:ec[e]=ec.get(e,0)+1
+      hop=np.full(nw,9);nb_=[set() for _ in range(nw)]
+      for (a,b) in ec:nb_[a].add(b);nb_[b].add(a)
+      fr=[v for e,c in ec.items() if c==1 for v in e];
+      for v in fr:hop[v]=0
+      q=list(set(fr))
+      for h in range(1,4):
+        nq=[]
+        for v in q:
+          for u in nb_[v]:
+            if hop[u]>h:hop[u]=h;nq.append(u)
+        q=nq
+      al=np.clip(hop/3.,0,1)[:,None];S=O*(1-al)+S*al
+      Nw=np.zeros((nw,3));fn=np.cross(S[wid[Fl[:,1]]]-S[wid[Fl[:,0]]],S[wid[Fl[:,2]]]-S[wid[Fl[:,0]]])
       for k in range(3):np.add.at(Nw,wid[Fl[:,k]],fn)
       Nw/=np.maximum(np.linalg.norm(Nw,axis=1,keepdims=True),1e-9)
       d=np.einsum('ij,ij->i',O-S,Nw);push=np.zeros(nw)
-      for b in np.unique(bj):m=bj==b;push[m]=np.percentile(d[m],80)
+      for b in np.unique(bj):m=bj==b;push[m]=np.percentile(d[m],97)
+      # the push blended over the same kernel: bone by bone it stepped along the border between two bones' points, a ragged
+      # ledge across the shoulders and the hips that every shell laid over the jacket copied
+      push=(Wg@push)/Wg.sum(1)
       Qw=S+Nw*np.maximum(push,0)[:,None]
       Q=Qw[wid]+Nw[wid]*off;Nq=Nw[wid]
     else:Q=Q+Nq*off
     base=len(P)
-    for k,v in enumerate(src):P.append(Q[k].astype(np.float32));N.append(Nq[k].astype(np.float32));J.append(J[v]);W.append(W[v]);R.append(reg if reg>=0 else Ra[v])
+    for k,v in enumerate(src):P0.append(P0[v]);P.append(Q[k].astype(np.float32));N.append(Nq[k].astype(np.float32));J.append(J[v]);W.append(W[v]);R.append(reg if reg>=0 else Ra[v])
     for f in faces:
       for v in f:out.append(base+idx[v])
     parts[name]=[s,len(out)-s];print(' ',name,(len(out)-s)//3,'faces')
@@ -163,11 +257,11 @@ def shells(P,N,J,W,R,I,Wj):
   band('pants',-1,.01,lambda p,r:all(x in(2,5) for x in r),loose=.035)
   band('hair',8,.012,lambda p,r:H0(p,r) and p[:,1].min()>hy+.075 and p[:,2].max()<Pa[:,2][Ra==0].max()-.035)
   band('hairlong',8,.016,lambda p,r:H0(p,r) and ((p[:,1].min()>hy+.06 and p[:,2].max()<Pa[:,2][Ra==0].max()-.04) or (p[:,2].max()<-.02 and p[:,1].min()>ny-.02)))
-  band('vest',10,.03,src='jacket',test=lambda p,r:all(x==1 for x in r) and p[:,1].min()>py+.12 and p[:,1].max()<cy+.2 and abs(p[:,0]).max()<.21)
-  band('pads',11,.035,src='jacket',test=lambda p,r:all(x==9 for x in r) and p[:,1].min()>cy+.08 and abs(p[:,0]).min()<abs(fy)*.42)
-  band('belt',5,.02,src='pants',test=lambda p,r:all(x in(1,2,5) for x in r) and p[:,1].min()>py+.005 and p[:,1].max()<py+.07)
+  band('vest',10,.03,src='jacket',test=lambda p,r:all(x==1 for x in r) and py+.12<p[:,1].mean()<cy+.2 and abs(p[:,0].mean())<.21)
+  band('pads',11,.035,src='jacket',test=lambda p,r:all(x==9 for x in r) and p[:,1].mean()>cy+.08 and abs(p[:,0].mean())<abs(fy)*.42)
+  band('belt',5,.02,src='pants',test=lambda p,r:all(x in(1,2,5) for x in r) and py+.005<p[:,1].mean()<py+.07)
   band('boots',3,.016,lambda p,r:all(x==3 for x in r))
-  band('knees',11,.02,src='pants',test=lambda p,r:all(x==2 for x in r) and p[:,1].min()>ky-.06 and p[:,1].max()<ky+.07 and p[:,2].min()>0)
+  band('knees',11,.02,src='pants',test=lambda p,r:all(x==2 for x in r) and ky-.06<p[:,1].mean()<ky+.07 and p[:,2].mean()>0)
   return np.array(P,np.float32),np.array(N,np.float32),np.array(J,np.uint8),np.array(W,np.uint8),np.array(R,np.uint8),np.array(out),parts
 def slerp(a,b,t):
   d=np.dot(a,b)
