@@ -6267,6 +6267,25 @@ places". File `src/js/16…yo_hunt.js`, test `tools/tests/hunt.py`. Untuned: `MH
 - Unique drones are not built (a drone needs its own behaviour); Fable draws the unique gear's look.
 - **Storyline:** Act VII (the Vault), "Open an ancient vault".
 
+### Rival vault hunters fight (9 Dec 2026, Opus)
+The user, after a playtest: "Unless the other Vault hunters are going to engage in a firefight there's not much point in having
+them in the race." The cause: a rival on his way to a cache took the boarding drill's "on the move" step, which comes before its
+fight, so he walked past you without firing; and he and the ship's robots ignored each other. Now (`16…n_wkrival.js`, applies to
+every rival crew on a ruin or wreck walk, hunt ships included):
+- **He fights:** a rival with you (or a co-op pilot, or one of your soldiers) in sight stops on his way and fights with the guards'
+  own drill (cover, aim that tightens, bursts, venting). He strips no cache while he fights. He spots you by the guards' sight
+  (`BRD.g`: 45 m, his facing, 14 m by ear, all round once the alarm sounds); he no longer knows where you are the moment he comes
+  aboard (the old "hostile on sight"). The stealth runs' own sight (`STL`) is untouched: rivals were already outside it.
+- **He comes after you:** out of sight for `WKR.hold` (3 s), he goes to where he last saw you (within `WKR.chase`, 25 s, of losing
+  you), then back to the caches.
+- **The vault:** when a hunt ship's vault opens (fragments or torch), every rival standing hears it and makes for it; once it is
+  open they can strip it like any cache, so you hold it or lose its haul.
+- **Rivals and robots:** a robot fights a rival it notices, by the sight it uses on you; a rival fires on a robot that is awake (or
+  one you have turned) and slips past dormant ones. Rivals are always thought for, and so is an awake robot in a rival's
+  compartment. A rival or robot put down by the other is not your kill (`B.kills` unchanged); a rival's pack drops as before.
+- Untuned: `WKR.hold`, `WKR.chase`. Test: `tools/tests/rivfight.py`; `walkruins.py` now expects rivals not to know where you are
+  as they come aboard.
+
 ### Assassinations end in Fable's concept rooms (8 Dec 2026)
 The user: "Fable already did corporate office and throne rooms for assassinations." The run is now two stages. Stage 1 is the back-room stealth run on the station's own plan; it ends at "The throne room doors" (or "The chair's office doors"), where F slips through (`asStage2`). Stage 2 is a new `BD_SHIP` mission on Fable's room from `x_concept.js` (`cnPlan`, `H.cn` = the power or 'ceo', `H.cnM` = the maker): the antechamber, then the hall. Stage 1 ends with `M.asNext` set, so `asDone` waits for stage 2; being seen in either stage counts (`A.ident1`). In stage 2 the target takes the seated figure Fable put on the throne or behind the desk (`P.cn.target`), the elites stand at Fable's guard posts, the plan's other people are cleared away, and the plan's flames are drawn (`cnPost`). The retreat is back at the antechamber; the maintenance shaft stands by the target. `cnPlan` now takes the maker from `H.cnM` (it used the first maker). The `as_kill` jump stands you on free floor beside the seated target. Test: `tools/tests/assn.py`.
 
