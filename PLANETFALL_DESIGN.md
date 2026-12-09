@@ -6710,3 +6710,31 @@ the server hosts a test galaxy, a guest joins on the test identity, a restart co
   `restore <hourly save>`.
 - Test: `tools/tests/persist_server.js`, 19 checks (offline wait, join on server start, token issue and refusal, build refusal,
   server stop and restart with the pilot waiting and reconnecting, say, ban, banned rejoin refused, records on disk).
+
+**Step 3 built (9 Dec 2026): Ascendancy and the clocks** (`src/persist/906_ascend.js`, `909_clocks.js`; all values untuned).
+- A new length setting, `persist` (the only one in the test copy): 24 systems held for **6 hours** is an **Ascendancy**, never
+  before hour 24 of the galaxy nor within 24 h of the last one (`ASC`). The ascended power is the **Hegemon** (`S.hegemon`); it can't
+  ascend again until it falls below 14 systems and climbs back. Pilots sworn to it (or a declared faction's owner) earn a full Legend
+  point, every other pilot half, kept in the server's pilot records. The Brood completing the hold is logged as a **Devouring**
+  (step 5 adds the chrysalis and the Queen) and is disarmed the same way. The galaxy never ends; `S.asc` records each one.
+- The truce against the leader stays on (forms at 20). War tempo 2 (`LEN.tempo`).
+- **Galaxy clocks:** relation drift halved, war weariness `WE.tau` 3 h, leader tenure 6 h and grace 24 h, declared-faction proposals
+  hourly, Brood surge warning 15 min, creep a day a world (grow and wither x0.23), colony breakaway 12 h, Dread Pirate season a day.
+  Not yet: slower sieges of a pilot's own colony; caps on unclaimed riches (the week-long run decides).
+- **Pilot clocks** (server only): while a pilot is offline their heat stays where it was, jammer memory doesn't age, their XP
+  diminishing-returns record doesn't age, and every job they hold (any record with `until` and `taker`/`taken` = them) has its
+  deadline pushed on by the time away.
+- **The long-run tool:** `tools/persist_sim.js GAMES HOURS [WORKERS] [OUT] [CHROME]` plays test-copy galaxies strategic-only (as
+  `fastsim.py`) and reports the first Ascendancy and second place.
+- **First run (1 galaxy, 60 h):** Varkesh ascended at hour 30 holding 40 of 44 systems, then nothing moved for 30 hours (it held
+  37 to 40, the others 1 or 2 each, the Brood 1). Without overreach a persistent galaxy freezes under its first Hegemon: step 4 is
+  what keeps it moving. Save size 0.67 MB at 6 h, 0.79 MB at 60 h, growing slowly.
+
+### The first-ascendancy test, baseline (9 Dec 2026; project instructions: "who reaches first ascendancy and what % of the time,
+and what second place looks like")
+Today's live build (before any persistent rule), 150 galaxies, 16 h, PPORT=mw, neutral leaders: the first side to complete the
+24-system hold, i.e. who would reach the first Ascendancy. **Ostrova 31%, Halcyon 25%, Varkesh 17%, the Brood 15%, none by 16 h 12%.**
+Median time: powers 8.7 to 9.3 h, the Brood 6.5 h. **Second place at that moment is far behind:** the runner-up held a median of 4.5
+(Varkesh), 6.5 (Ostrova) or 7.5 (Halcyon) systems, never more than 13.5; the winner led by a median of 26 systems. Runner-up was
+Varkesh 43% of the time, Ostrova 30%, Halcyon 27%, the Brood never. So galaxies snowball: by the time one power claims the galaxy
+the others are nearly gone. To run again on the test copy (with the persistent rules) once overreach is in (step 7).
