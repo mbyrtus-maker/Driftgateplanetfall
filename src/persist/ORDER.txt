@@ -9,7 +9,6 @@
 924_queenmdl.js
 927_queenfly.js
 930_queenboard.js
-932_queenfootmdl.js
 933_queenart.js
 936_srvruns.js
 939_overview.js
