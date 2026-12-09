@@ -9,12 +9,15 @@
 // Stacking: three sockets, any module in any socket, but at most one Intel Suite, Stealth Suite and Mining Bay on a
 // ship (Troop Bays stack, 3 companies each: user, 29 Nov 2026) (user, 29 Nov 2026: a corvette does other hulls' roles slightly worse than the dedicated ships, never better).
 // Mass: no grades; every module costs speed by its mass, about 3% a point (a Cargo Bay or Hangar Bay is heavy, a suite light).
-// The Engine Booster gives +20% speed, +25% afterburner and +15% turn; a Cargo Bay +80 t of hold.
+// The Engine Booster gives +20% speed, +25% afterburner and +15% turn; a Cargo Bay +80 t of hold; an Armour Bay +25% hull and shields.
 const CVF={pt:.03,
   rc:{weapons:{plate:4,coil:2,wire:2},payload:{plate:3,coil:2,wire:2},hangar:{plate:6,wire:2,coil:1},tender:{plate:3,wire:3,coil:2},troops:{plate:5,wire:2},
-    cargo:{plate:6},smuggling:{plate:5,coil:2},intel:{wire:4,coil:3},stealth:{coil:4,wire:2,plate:1},booster:{plate:2,coil:3,wire:2},prospector:{wire:3,coil:2,plate:1},mining:{plate:4,wire:3,coil:2}},
-  mass:{weapons:2,payload:2,hangar:3,tender:2,troops:3,cargo:2,smuggling:2,intel:1,stealth:1,booster:1,prospector:1,mining:2},
-  one:new Set(['intel','stealth','mining']),cargo:80};
+    cargo:{plate:6},smuggling:{plate:5,coil:2},intel:{wire:4,coil:3},stealth:{coil:4,wire:2,plate:1},booster:{plate:2,coil:3,wire:2},prospector:{wire:3,coil:2,plate:1},mining:{plate:4,wire:3,coil:2},armour:{plate:6,lattice:1,coil:1}},
+  mass:{weapons:2,payload:2,hangar:3,tender:2,troops:3,cargo:2,smuggling:2,intel:1,stealth:1,booster:1,prospector:1,mining:2,armour:3},
+  one:new Set(['intel','stealth','mining']),cargo:80,
+  // (9 Dec 2026, the user: "a new module for the Corvette that improves the armor hull and shield") each Armour Bay: +25% hull, +25% shield
+  // capacity, 4 points of damage reduction on hull hits; heavy (mass 3); they stack like Cargo Bays
+  arm:{hull:.25,sh:.25,dr:.04}};
 for(const[k,n]of CV.mods){const id='cv_'+k;ITEMS[id]={name:n,recipe:{...CVF.rc[k]},col:'#c9b48a',cvm:k};ITEM_ORDER.push(id);CRAFTABLE.push(id)}
 function cvId(k){return'cv_'+k}
 function cvMass(fit){return cvFit(fit).reduce((a,k)=>a+(k?CVF.mass[k]:0),0)}
@@ -22,7 +25,8 @@ function cvMass(fit){return cvFit(fit).reduce((a,k)=>a+(k?CVF.mass[k]:0),0)}
 function cvCanFit(F,i,k){if(!CV_KEYS.includes(k))return'No such module.';if(CVF.one.has(k)&&cvFit(F).some((x,j)=>j!==i&&x===k))return`One ${cvMod(k)[1]} to a ship.`;return''}
 // the stats a fit gives a corvette's own (st from shipStats); kept on the ship as st.cvK so it is applied once
 function cvStats(st,fit){if(!st||st.cvK)return st;const f=cvFit(fit),pts=cvMass(f),k=Math.max(.6,1-CVF.pt*pts),bo=f.includes('booster');
-  const o=Object.assign({},st);o.cvK=1;o.maxSpd*=k*(bo?1.2:1);o.thrust*=k*(bo?1.2:1);o.turn*=bo?1.15:1;if(o.boost)o.boost*=bo?1.25:1;o.cargo=(o.cargo||0)+CVF.cargo*f.filter(x=>x==='cargo').length;return o}
+  const o=Object.assign({},st);o.cvK=1;o.maxSpd*=k*(bo?1.2:1);o.thrust*=k*(bo?1.2:1);o.turn*=bo?1.15:1;if(o.boost)o.boost*=bo?1.25:1;o.cargo=(o.cargo||0)+CVF.cargo*f.filter(x=>x==='cargo').length;
+  const ar=f.filter(x=>x==='armour').length;if(ar){o.hull*=1+CVF.arm.hull*ar;o.sCap*=1+CVF.arm.sh*ar;o.dr=(o.dr||0)+CVF.arm.dr*ar}return o}
 {const o=refreshPlayerStats;refreshPlayerStats=function(){const r=o.apply(this,arguments);try{const P=S&&S.player,p=W&&W.player;if(p&&P&&P.cls==='corvette'){const h=p.st.hull;p.st=cvStats(p.st,P.cvm)}}catch(err){console.error(err)}return r}}
 // AI and dev corvettes: their fit sets their stats once
 function cvNpcStats(e){if(e&&e.cls==='corvette'&&e.st&&!e.st.cvK)e.st=cvStats(e.st,e.cvm)}

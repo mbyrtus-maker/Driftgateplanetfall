@@ -321,7 +321,7 @@ def _lodestar():
 MODELS['dz_lodestar']=('ship',_lodestar);GLOW_N['dz_lodestar']=0
 # (29 Nov 2026) the corvettes (tools/previews/corvette.py, approved 29 Nov 2026): one hull per line, built with its
 # three sockets empty (Egret, Mastiff, Chancel, Yeoman; the Brigand and the Matron have none), each socket packed as 'so'
-# (its point) and 'sn' (its up and the scale a pod draws at, in model units); the eleven module pods packed once each as
+# (its point) and 'sn' (its up and the scale a pod draws at, in model units); the thirteen module pods packed once each as
 # cvp_<key> ('base', so they keep their own frame: base at y=0, nose +z), which the game turns onto the sockets in the fit's
 # line colours. The Freehold drone (the Rowel, freehold_drone.py) goes in as dz_rowel.
 import corvette as _CV, freehold_drone as _FD
