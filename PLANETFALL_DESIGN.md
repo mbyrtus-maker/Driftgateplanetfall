@@ -7189,7 +7189,42 @@ The user: "Remove 'Create a galaxy for friends' from the persistent server menu 
 Matt: "the racial strength and weakness that follows that hull should be displayed in the (bars) as text below them." Step 5's ship card now ends with one line under the stat bars: the design line's name in its colour, ▲ its strengths and ▼ its weaknesses. They are read live from `FACTIONS[f].trait` (after `613_bal3.js` retunes it, so today Halcyon shows Shields +25% / Hull −3%, Varkesh Hull +20% / Reactor −3%, Ostrova Weapons +12% / Shields −3%), plus Varkesh self-repair, any extra weapon slots the line's design of that class has (the Fang and Halberd), and the Ostrova scouts' deeper, slower shields. Nothing is shown for the Unbound or the Brood. `hullLineHtml()` in `14_save_start_legend_training.js`.
 Same change, also Matt: the start screen no longer stretches to the window's full height (`#start .console{height:auto}`), so on a tall window there's no empty band between step 6 and the launch bar; step headers are a little tighter, and the compact header (smaller title and pictures) now applies up to 1000 px tall instead of 860. At 1920x941 everything fits without scrolling; at 1366x768 the left column still scrolls for step 6, as before.
 
-### Brood wrecks on foot (Matt, 9 Dec 2026; built, `907_broodwreck.js`)
+### Bounty and Defend contracts (the user, 9 Dec 2026; built, for the user to tune)
+The user: "New mission type called Bounty: destroy x number of targets. When powers are at war or to hunt the Brood, or thin
+out the Unbound." And: "Also add Defend missions (Space Depot, Space station, Outpost) from x for y amount of time."
+Built in `src/js/907_bountyjobs.js` (`BTY`) and `src/js/910_defendjobs.js` (`DEF_J`); both are contracts on the Jobs board
+(Fight filter), taken and dropped like gas jobs, shown on the HUD orders card and the journal's Active tab with their count.
+**Bounty: destroy N ships of one side, anywhere, within an hour of taking it.**
+- Who posts: a power at war with another power (`warWith`) posts a *War bounty* on its enemy (4–7 ships, 220 cr each); every
+  power posts a *Brood hunt* (6–10 ships, 160 cr each); every power, and the Freeport Compact, posts an *Unbound cull* (4–7
+  ships, 240 cr each). Plus 300 cr on completion. One open bounty per issuer and kind; a new one may appear every 2 minutes
+  (35%) if the issuer's treasury holds 1.5 times the pay. Untaken, it lapses after 40 minutes.
+- Seen at the issuer's own stations; freeports show every issuer's. Each names the target side's nearest ground to the
+  issuer's home as a course (kills count anywhere).
+- What counts: a kill where the taker fired the kill shot or did at least 25% of the damage (the ordinary kill-bounty shares).
+  Drones, limpets, Mites and Overgrowth don't count; a capital ship counts 3.
+- Taking one makes the issuer the job you fly (`P.job`), so the issuer also pays the ordinary kill bounty on each target and
+  the war effort is theirs. A pilot holds at most 2 bounties. Dropping or running out costs only the reward.
+**Defend: hold an attacked depot, station or outpost for 3–6 minutes.**
+- Posted the moment an offensive (an `offensive` event: a warring power, the Brood or the Unbound) is launched at a power's or
+  the Compact's station (core or freeport), depot or outpost, if the owner can pay: 900 (outpost), 1,400 (depot) or 2,200
+  (station) plus 150 cr a minute held. Seen at the owner's stations and at freeports within 5 jumps. Untaken, it closes when
+  the attack is over or after 15 minutes.
+- Time counts while the taker is in that system (flying or docked there), sampled each strategic tick (10 s). Done when the
+  minutes are served and the target is still the owner's; if it falls, the contract fails and pays nothing. Taking it sets
+  the course and makes the owner the job you fly (its kill bounties on the attackers). One Defend contract at a time.
+**Both:** the issuer's treasury pays (credits move, nothing is made: the ledger stays exact, no economy exception needed); a
+finished contract is job work for the issuer (`standWork`: standing, the usual war-standing cost with its enemies, Pilot XP).
+**Multiplayer and the galaxy server:** take and drop run on the host through `dockAction` (drop works in flight too,
+`CO_REMOTE`); kills and time held are counted on the host from its records of the guest; `S.bty` and `S.dfj` reach guests with
+the state. Tests: `tools/tests/bountyjobs.py` (solo: posting, counting, pay, ledger) and `tools/tests/persist_bounty.py` (a
+guest through the real galaxy server: board, take, kills, HUD count, pay, Defend time held, drop in flight).
+**Storyline:** Act V (Offers, which asks for a combat hull) gets "Finish a Bounty or Defend contract from the Jobs board" (700
+XP); no hull or cash beyond Act V's own, so its "Getting ready" is unchanged.
+### Developer tools on the galaxy server (9 Dec 2026)
+The user: "My ctrl-alt-d cheats aren't working on the persistent galaxy", then "where are the reset galaxy and reset pilot functions? ... Yes please add them to the cheat menu". The cause: a guest's developer panel sends its requests to the host, and the host runs them only while its own panel is open; the server's headless page never opens it, so every request was refused ("the host has to open the developer panel"). `src/persist/942_devadmin.js` (persistent copy only): the server keeps a list of developer pilots (`PERSIST.srv.dev`, saved in `pilots.json`), set with the server commands `dev <callsign>` / `undev <callsign>` (`dev` alone lists them). Their requests run as if the host's panel were open; everyone else's are refused with a note. The panel gains a "Galaxy server" section, for developer pilots only (the host checks): Reset pilot (by callsign), Reset all pilots (all but you) and Reset galaxy (handed to `server.js` through `PERSIST.req`, which archives it and starts a new galaxy on the same code, as the `resetgalaxy confirm` command does). Each asks for a second click. Test: `tools/tests/persist_server_dev.js` (20 checks).
+
+### Brood wrecks on foot (Matt, 9 Dec 2026; built, `913_broodwreck.js`)
 Matt's playtest: "Had the wreck of a gullet brood ship. Boarded used the wrong tileset should've been a brood tileset, failed the hack and the torch didn't work."
 - **Found:** a wreck walk took its look from the wreck's owner, and a Brood wreck's owner read as neutral, so a Gullet's insides were a freeport's (panels, deck plates, door signs), with human door locks, the hacking puzzle, security robots and a console.
 - **Found (the torch):** a door lock at the top of a collapsed deck (or a stairwell, in any boarding) stood at the slope's foot height, 3.5 to 4.5 m below where you stand by it, so neither F (hack) nor T (torch) found it: that door could not be opened at all. In a sweep of 12 wrecks before the fix, 4 had such a door. Fixed where the boarding places its door locks (`691_boarding.js`): a lock stands at its door's own floor. After the fix, 16 wrecks swept (Brood and Varkesh), every lock reached and every door cut through.

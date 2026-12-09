@@ -1,4 +1,4 @@
-//@src 907_broodwreck.js
+//@src 913_broodwreck.js
 // ============================================================ Brood wrecks on foot (Matt's playtest, 9 Dec 2026: "Had the wreck of a
 // gullet brood ship. Boarded used the wrong tileset should've been a brood tileset, failed the hack and the torch didn't work")
 // A wreck of a Brood ship (a Gullet, a Hive Ship, a Prowler: S.sectors[].wrecks with side 'brood') is grown, not built:

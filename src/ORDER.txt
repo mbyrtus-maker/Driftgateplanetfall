@@ -296,6 +296,8 @@ js/899_menulook.js
 js/901_bridgecrew.js
 js/904_helmets.js
 js/905_broodfootmdl.js
-js/907_broodwreck.js
+js/907_bountyjobs.js
+js/910_defendjobs.js
+js/913_broodwreck.js
 js/17_main.js
 end.html
