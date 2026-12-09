@@ -1,4 +1,4 @@
-//@src persist/945_comeback.js
+//@src persist/948_comeback.js
 // Persistent galaxy: a beaten power can climb back (Matt, 9 Dec 2026, "Both actually", on the two fixes proposed for the powers
 // stuck on 1.5 systems; PLANETFALL_DESIGN.md, "First-ascendancy test on the test copy"). The losers had millions in their
 // treasuries but few goods (the leader holds the ore fields), and every depot they took was taken straight back. Numbers in CMB,
@@ -15,7 +15,7 @@ function cmbBeaten(f,n){n=n||controlCounts();if((n[f]||0)>CMB.n)return false;ret
 function cmbTick(){const n=controlCounts();for(const f of FAC_IDS){if(!cmbBeaten(f,n))continue;const st=S.econ.stock[f]||{},home=FAC_HOME(f);if(!home||!S.stations[home])continue;
     for(const k in CMB.want){const have=(st[k]||0)+impEnroute(f,k);if(have>=CMB.want[k])continue;
       fpImport(f,k,Math.min(CMB.lot,CMB.want[k]-have),home,k==='fe'||k==='cu'?27:7,1,CMB.floor)}}}
-TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(S&&!S.training&&S.glen==='persist'&&!NET.cl&&S.T>=(S.cmbT||0)){S.cmbT=S.T+CMB.every;cmbTick()}}catch(e){console.error(e)}return r},'945_comeback');
+TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(S&&!S.training&&S.glen==='persist'&&!NET.cl&&S.T>=(S.cmbT||0)){S.cmbT=S.T+CMB.every;cmbTick()}}catch(e){console.error(e)}return r},'948_comeback');
 {const o=ceRefitRate;ceRefitRate=function(f){const r=o.apply(this,arguments);try{if(S&&S.glen==='persist'&&cmbBeaten(f))return r*CMB.refit}catch(e){}return r}}
 {const o=captureDepot;captureDepot=function(sid,side){const R=S.stations[sid];try{if(R&&S.glen==='persist'&&R.cmbG>S.T){R.hull=Math.max(R.hull||0,1);return}}catch(e){}
   const prev=R&&R.owner,r=o.apply(this,arguments);try{if(R&&S.glen==='persist'&&S.stations[sid]===R&&R.owner!==prev){R.cmbG=S.T+CMB.grace;R.grace=Math.max(R.grace||0,R.cmbG)}}catch(e){}return r}}

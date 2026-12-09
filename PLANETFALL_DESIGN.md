@@ -7271,7 +7271,7 @@ copy as of `0670902` (40 galaxies, 48 h, neutral leaders, no pilots). First to c
 ### Market: the Corvette Parts list shows its modules (9 Dec 2026)
 Matt: "Says corvette parts 4, but doesn't display anything or allow me to choose." The market's tile list (`mkHtml` in `211_market2.js`) drew its groups from Ore, Components and the eight Parts filters only, so the Corvette Parts group (`cvp`, added by `562_cvfit.js`) counted its goods on the button but drew no tiles. The list now includes `cvp`; every other category was checked (tiles match the count). The Ctrl+Alt+D corvette socket menus already list all thirteen modules from `CV.mods` (Armour Bay last) in the current build.
 
-### A beaten power can climb back: rebuilding imports and a captured depot holds (Matt, 9 Dec 2026; built, test copy only, `945_comeback.js`)
+### A beaten power can climb back: rebuilding imports and a captured depot holds (Matt, 9 Dec 2026; built, test copy only, `948_comeback.js`)
 Matt chose both fixes proposed for the losing powers stuck on 1.5 systems ("Both actually"). Numbers in `CMB`.
 - **Rebuilding imports:** a power on 4 systems or fewer while another side holds 16 or more buys ore and processed goods (Ferrite,
   Cuprite, Plate, Wire, Coil) from the freeports with its treasury above 150,000 cr, up to 1,500 / 1,500 / 600 / 500 / 150, 80 at a
@@ -7311,7 +7311,7 @@ choices scattered over both columns. Now (`562_cvfit.js` `cvFitHtml`, `565_cvmod
 - The head shows module mass and the speed cost ("no slowdown" at 0). The Payload Bay's description now says it carries all three
   loads at once (since the mixed Payload Bay). Nothing else changed: same actions (`cvfit`, `cvmove`, `cvrm`, `cvopt`), same rules.
 
-### Tech isn't lost with the forges (Matt, 9 Dec 2026: "Yes since the other two can't even get to 4"; built, test copy only, `945_comeback.js`)
+### Tech isn't lost with the forges (Matt, 9 Dec 2026: "Yes since the other two can't even get to 4"; built, test copy only, `948_comeback.js`)
 - **The leader's edge at the front, traced (12 galaxies to hour 24, then 6 more):** a power's ship tier is 1 + the forges it holds
   (`factionTier`). In every locked galaxy the leader held all three forges and fielded tier 3 ships, while the beaten powers were on
   tier 1 (Ostrova 2 with its perk). Sized against tier 3 garrisons, the losers could rarely plan a strike they expected to win
@@ -7331,7 +7331,7 @@ choices scattered over both columns. Now (`562_cvfit.js` `cvFitHtml`, `565_cvmod
   above a quarter hour of operations (`resOps`: 100 to 170 Coil and about 100 Wire a quarter hour, spent by campaign and planned
   offensives, threat responses and distress calls), and the workshop turns new Wire into Coil and Coil into missiles in the same pass.
   Copper came in at about 14,000 a power-hour but nothing was ever left over, so escorts and carriers sat at 65 to 99% for hours.
-- **Built (`945_comeback.js`):** in a persistent galaxy a capital project (shipyard, carrier, destroyer, escort) takes what it lacks
+- **Built (`948_comeback.js`):** in a persistent galaxy a capital project (shipyard, carrier, destroyer, escort) takes what it lacks
   from the warehouse and fleet stores whatever operations would keep back, before and after each workshop conversion and after each
   industry pass; while it still lacks Wire, Coil, Plate, missiles or torpedoes the power holds back new offensives (planned and
   campaign; defence is never held). Spot checks at hour 24: projects complete within minutes, and the beaten powers field carriers.
@@ -7343,3 +7343,6 @@ choices scattered over both columns. Now (`562_cvfit.js` `cvFitHtml`, `565_cvmod
 - **What-ifs replayed from the hourly counts (approximate):** Brood wait 6 h or none: Brood 8%; powers' hold 20 systems for 4 h:
   none by hour 48 20%; 16 systems for 6 h: none 5%. Matt (9 Dec 2026): "We may have to look at ascendancy and legend points and change
   one or the other": to decide.
+
+### Pilot records outlive a galaxy reset (9 Dec 2026)
+The user: "When a galaxy is reset, it should not reset pilot records. Those should remain separate." `pilots.json` already kept each pilot's token, Legend, bans and developer flag through a reset, but their Pilot level, XP, level tokens, perks and achievements (`P.px`) lived only in the galaxy save, so a reset lost them. `src/persist/945_pilotrec.js` copies each pilot's `px` into their server record on every save, and `903_master.js` hands it to the pilot's first join in a new galaxy. What a galaxy reset still clears is the galaxy itself: ships, credits, cargo, bases, standing. Only Reset pilot / Reset all pilots start a pilot over. Test: `tools/tests/persist_server_dev.js` (a pilot rejoins the new galaxy with the same Pilot level and XP).

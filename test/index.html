@@ -39499,7 +39499,7 @@ function mkCombatHull(P){return!!P&&!blHull(P.cls)&&!isScoutCls(P.cls)}
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'0cf594cf21',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'0126137342',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
@@ -39558,7 +39558,7 @@ function pstOnline(){return new Set(Object.values(MP.cl).filter(c=>c.ready||c.he
     if(!R.tok[pid]){R.tok[pid]=rid(16);}
     R.rec[pid]=Object.assign(R.rec[pid]||{leg:{lvl:0,pts:0},first:Date.now()},{name:String(m.name||'Pilot').slice(0,16),last:Date.now()});
     const r=o.call(this,L,m);if(MP.cl[L.peer])send(L,{t:'ptok',tok:R.tok[pid]});return r}
-  if(m.t==='newpilot'){const c=MP.cl[L.peer],rec=c&&PERSIST.srv.rec[c.pid];m=Object.assign({},m,{leg:rec&&rec.leg?JSON.parse(JSON.stringify(rec.leg)):{lvl:0,pts:0}})}
+  if(m.t==='newpilot'){const c=MP.cl[L.peer],rec=c&&PERSIST.srv.rec[c.pid];m=Object.assign({},m,{leg:Object.assign(rec&&rec.leg?JSON.parse(JSON.stringify(rec.leg)):{lvl:0,pts:0},rec&&rec.px?{px:JSON.parse(JSON.stringify(rec.px))}:{})})}
   if(m.t==='ckup')m=Object.assign({},m,{ck:null});
   return o.call(this,L,m)}}
 // admin (server/server.js's console): a message to everyone, kick, ban, release a pilot's device
@@ -40727,7 +40727,17 @@ function pstDevRun(pid,cmd,arg){if(cmd==='plv1'||cmd==='plv5')return pstLevelUp(
   try{console.log('[feed:warn] '+(c.name||pid)+' (developer panel): '+m.cmd+(m.arg?' '+m.arg:'')+' · '+r)}catch(e){}
   if(r&&MP.cl[L.peer])netMsg(pid,'flash',r)}}
 
-//@src persist/945_comeback.js
+// ---------------------------------------------------------------- pilot records outlive the galaxy (the user, 9 Dec 2026)
+// "When a galaxy is reset, it should not reset pilot records. Those should remain separate." pilots.json already kept each
+// pilot's token, Legend, bans and developer flag through a galaxy reset; their Pilot level, XP, tokens, perks and achievements
+// (P.px) lived only in the galaxy save, so a reset lost them. Now every save copies each pilot's px into their server record
+// (PERSIST.srv.rec[pid].px, saved in pilots.json), and a pilot's first join in a new galaxy starts from it (903_master's
+// newpilot). Only Reset pilot / Reset all pilots start a pilot over (a new pilot id, so a new record).
+function pstRecSync(){if(!MP.server||!S||!S.pilots)return;const R=PERSIST.srv.rec;
+  for(const pid in S.pilots){const P=S.pilots[pid];if(!P||P.retired||pid===NET.me||!R[pid]||!P.px)continue;try{R[pid].px=pxClean(P.px)}catch(e){}}}
+{const o=hostSave;hostSave=function(){try{pstRecSync()}catch(e){console.error(e)}return o.apply(this,arguments)}}
+
+//@src persist/948_comeback.js
 // Persistent galaxy: a beaten power can climb back (Matt, 9 Dec 2026, "Both actually", on the two fixes proposed for the powers
 // stuck on 1.5 systems; PLANETFALL_DESIGN.md, "First-ascendancy test on the test copy"). The losers had millions in their
 // treasuries but few goods (the leader holds the ore fields), and every depot they took was taken straight back. Numbers in CMB,
@@ -40744,7 +40754,7 @@ function cmbBeaten(f,n){n=n||controlCounts();if((n[f]||0)>CMB.n)return false;ret
 function cmbTick(){const n=controlCounts();for(const f of FAC_IDS){if(!cmbBeaten(f,n))continue;const st=S.econ.stock[f]||{},home=FAC_HOME(f);if(!home||!S.stations[home])continue;
     for(const k in CMB.want){const have=(st[k]||0)+impEnroute(f,k);if(have>=CMB.want[k])continue;
       fpImport(f,k,Math.min(CMB.lot,CMB.want[k]-have),home,k==='fe'||k==='cu'?27:7,1,CMB.floor)}}}
-TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(S&&!S.training&&S.glen==='persist'&&!NET.cl&&S.T>=(S.cmbT||0)){S.cmbT=S.T+CMB.every;cmbTick()}}catch(e){console.error(e)}return r},'945_comeback');
+TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(S&&!S.training&&S.glen==='persist'&&!NET.cl&&S.T>=(S.cmbT||0)){S.cmbT=S.T+CMB.every;cmbTick()}}catch(e){console.error(e)}return r},'948_comeback');
 {const o=ceRefitRate;ceRefitRate=function(f){const r=o.apply(this,arguments);try{if(S&&S.glen==='persist'&&cmbBeaten(f))return r*CMB.refit}catch(e){}return r}}
 {const o=captureDepot;captureDepot=function(sid,side){const R=S.stations[sid];try{if(R&&S.glen==='persist'&&R.cmbG>S.T){R.hull=Math.max(R.hull||0,1);return}}catch(e){}
   const prev=R&&R.owner,r=o.apply(this,arguments);try{if(R&&S.glen==='persist'&&S.stations[sid]===R&&R.owner!==prev){R.cmbG=S.T+CMB.grace;R.grace=Math.max(R.grace||0,R.cmbG)}}catch(e){}return r}}

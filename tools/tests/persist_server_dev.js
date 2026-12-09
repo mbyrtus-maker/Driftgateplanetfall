@@ -62,10 +62,19 @@ async function until(fn,ms){const t=Date.now();while(Date.now()-t<ms){try{if(awa
   ok(await cr()===c0,'and the request is refused again');
   ok(await gev("$('dev').hidden===false"),'(the guest\'s own panel stays open throughout)');
   admin('dev Devvy');await waitFor(/Devvy can now use the developer tools[\s\S]*Devvy can now use the developer tools/,10000);
+  await gev("(()=>{$('pstCs').value='Devvy';devDo('pst:plv5');return 1})()");
+  ok(await until(async()=>(await gev('pxOf(S.player).plv'))>=6,20000),'the developer raises their own Pilot level');
+  await sleep(8000);const lv=await gev('pxOf(S.player).plv'),xp=await gev('pxOf(S.player).xp');
   const gid0=(/galaxy (\w+)\)\. Invite/.exec(out)||[])[1];
   await panel('resetgalaxy');
   ok(await waitFor(/Reset galaxy, asked from the developer panel/,20000),'Reset galaxy from the panel reaches the server');
   ok(await waitFor(/archived/,20000),'the galaxy is archived');
   ok(await until(()=>{const m=[...out.matchAll(/galaxy (\w+)\)\. Invite/g)];return m.length>=2&&m[m.length-1][1]!==gid0},120000),'and a brand-new galaxy is hosted');
+  // (9 Dec 2026, the user: "When a galaxy is reset, it should not reset pilot records") the pilot keeps their Pilot level and XP
+  await g.goto(g.url(),{waitUntil:'domcontentloaded'});await g.waitForFunction('window.__dg&&__dg.ev("MDL.ready")',null,{timeout:120000});
+  await g.evaluate("selFac='halcyon';document.getElementById('bLaunch').click()");
+  ok(await until(()=>gev('!!(NET.cl&&S&&S.player&&running)'),120000),'the pilot rejoins the new galaxy');
+  ok(await until(async()=>(await gev('pxOf(S.player).plv'))===lv&&(await gev('pxOf(S.player).xp'))===xp,30000),'keeping their Pilot level and XP',{lv,xp,now:[await gev('pxOf(S.player).plv'),await gev('pxOf(S.player).xp')]});
+  ok(await until(()=>{try{const f=fs.readdirSync(DATA,{recursive:true}).find(f=>/pilots\.json$/.test(f));const R=JSON.parse(fs.readFileSync(path.join(DATA,f),'utf8'));return !!R.dev.devvy001&&R.rec.devvy001&&R.rec.devvy001.px&&R.rec.devvy001.px.plv===lv}catch(e){return false}},20000),'and their record (developer flag, Pilot level) stays in pilots.json');
   await b.close();srv.kill('SIGINT');await new Promise(r=>srv.on('exit',r));sig.kill();web.close();
   console.log(fails?`${fails} FAILED`:'ALL PASS');process.exit(fails?1:0)})().catch(e=>{console.error(e);process.exit(1)});
