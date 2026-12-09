@@ -6802,6 +6802,16 @@ each, strategic-only, neutral leaders, no pilots).
 - **First-ascendancy test on the test copy:** Halcyon 3 of 6, Varkesh 2, Ostrova 1; at hour 30 in five galaxies (the leader at hour 24
   plus the 6 h hold), 48 in one. Second place at that moment held a median of 1.5 to 2.5 systems.
 
+**Brood trials after the week-long run (9 Dec 2026; proposed, waiting on the user):** `src/persist/921_broodclaim.js` lets the Brood's
+hold start a Devouring before hour 24 (the 24-hour wait keeps only the powers back).
+- With it (24 galaxies, 36 h): **Devourings in 4 of 24 (17%),** all from early surges (the Brood on 35 or 36 systems by hour 6,
+  the Devouring at hours 8.5 to 9.5). But in 3 of the 4 the Brood then sat on 32 to 36 systems to the end with the powers on 2 to
+  2.5 each: the chrysalis or Queen died, yet the Devouring can't end while the Brood holds 14 or more, and the upkeep steepening
+  (`OVR.brSteep` 0.1) didn't thin it. In the fourth the Queen was killed and the Brood fell to 2 by hour 24.
+- With `OVR.brSteep` 0.4 as well (20 galaxies, 30 h): no Devouring. The Brood still surged to 26 to 35 in 3 galaxies but starved
+  (2 to 3 nodes withered) and swung below 24 before completing a 6 h hold, then collapsed to 1 or 2 by hour 16 to 22.
+- So the steepening needs a value between 0.1 and 0.4, or the Brood's hold a shorter clock; to settle with the user.
+
 ### The first-ascendancy test, baseline (9 Dec 2026; project instructions: "who reaches first ascendancy and what % of the time,
 and what second place looks like")
 Today's live build (before any persistent rule), 150 galaxies, 16 h, PPORT=mw, neutral leaders: the first side to complete the
