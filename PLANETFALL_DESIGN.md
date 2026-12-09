@@ -6729,3 +6729,20 @@ mesh shader (`12_render.js`). Try it on the page with `?walklook=1`, or `wlSet(t
   flight). `load.py` and `colwalk.py` pass (ledger exact). Before/after shots: `tools/tests/walklook_shots.py`
   (`DG_OUT=<folder>`), copies in `/mnt/project-files/walklook/`.
 - **Asked the user** before making it the default.
+
+### Walk look: the people and their animation (graphics, 9 Dec 2026): PROTOTYPE, same switch
+The user, on the walk look's shots: "I like those but do a pass on the people and their animations. The background looks good
+in these tests." In `892_walklook.js`, behind `WKLOOK.on` and its own `.people` (figures) and `.anim` (animation) switches.
+- **Figures** (added to each part by wrapping `iwPart`; the look's figures cache under their own key): the old dark band over
+  the eyes is taken out and a face put in (eyes, brows, nose, ears, mouth, jaw); a neck seal, shoulder yokes, chest seams and
+  a raised chest plate, side panels; a belt buckle and pouches; cuffs, a knuckle ridge and a thumb; shoulder and elbow
+  patches; thigh pockets and knee pads; booted feet with a sole, toe cap, strap and laces. Civilians and bar staff get the
+  lighter set (buttons, no armour). The suit is painted by the shader (`uTx` negative): a fine weave, faint seams, light wear.
+- **Animation** (shaping each pose after `iwPose`, eased through `iwAnim` as before): the walk gets a hip drop, more
+  counter-twist of hips against shoulders, a level head that looks ahead, a straightening knee at heel strike and a push-off,
+  a little more elbow follow-through; standing figures breathe and run through habits on their own clock (look over the
+  shoulder, check the wrist, cross the arms, hands on hips, shift the weight, stretch); talkers nod, turn and gesture with
+  both hands; a figure turning on the spot steps its feet; seated figures glance round and lean back. Armed figures keep
+  their weapon hold (only the head and legs take the habits). What anyone does, where they go and how fast is unchanged.
+- **Checks.** Flight frame identical with the look on and off; `load.py` passes; shots and GIFs from
+  `tools/tests/walklook_people.py`, copies in `/mnt/project-files/walklook/people/`.

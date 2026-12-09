@@ -9,10 +9,16 @@
 //    plinth, ribs with a foot and a collar every few metres, a 45 degree haunch where wall meets ceiling, a conduit along the
 //    top, heavy ceiling beams, and a stepped surround on every door. All of it stays within 0.3 m of a wall (you walk 0.4 m
 //    off it), above head height or around a door's own frame, so nothing new stands in your way.
-// Switches: WKLOOK.on (everything), .tex, .forms; try it with ?walklook=1 on the page, or wlSet(true|false) from the console.
-const WKLOOK={on:false,tex:true,forms:true,
+//  - people (added 9 Dec 2026, the user: "do a pass on the people and their animations"): more built figures (a face,
+//    collars and yokes, chest seams, belts and pouches, cuffs and knuckles, knee pads, booted feet with soles), a woven suit
+//    texture with seams and wear, and livelier animation (a fuller walk, idle habits, talking with the whole body, steps
+//    when turning on the spot). Movement, paths and what anyone does are unchanged: only how they are drawn and posed.
+// Switches: WKLOOK.on (everything), .tex, .forms, .people, .anim; try it with ?walklook=1 on the page, or wlSet(true|false) from the console.
+const WKLOOK={on:false,tex:true,forms:true,people:true,anim:true,
   // texture: amount (0 to 1), texels per metre (the grain's size), grain strength, grime strength
-  tx:[1,24,.04,.16]};
+  tx:[1,24,.04,.16],
+  // a person's suit: amount, texels per metre, weave, wear
+  sx:[1,140,.02,.06]};
 try{if(/[?&]walklook=1/.test(location.search))WKLOOK.on=true}catch(e){}
 const WKLS={rm:null};
 // switch it at run time: the room you stand in is rebuilt so the forms come and go too
@@ -20,7 +26,7 @@ function wlSet(on){WKLOOK.on=!!on;try{if(LR){LR.rm=null}if(HT){HT.rm=null}}catch
 function wlTexOn(m){if(!PM.u.uTx)return;const k=WKLOOK.tx;G.uniform4f(PM.u.uTx,k[0],k[1],k[2],k[3])}
 function wlTexOff(){try{if(PM.u.uTx){G.useProgram(PM.p);G.uniform4f(PM.u.uTx,0,0,0,0)}}catch(e){}}
 // only the room's own meshes are painted: drawMesh turns the texture on for them and off for everything else (people, hulls)
-{const o=drawMesh;drawMesh=function(m){if(WKLS.rm){const on=m===WKLS.rm||m===WKLS.rm2;if(on!==WKLS.cur){WKLS.cur=on;if(on)wlTexOn();else G.uniform4f(PM.u.uTx,0,0,0,0)}}return o.apply(this,arguments)}}
+{const o=drawMesh;drawMesh=function(m){if(WKLS.rm){const md=m===WKLS.rm||m===WKLS.rm2?1:m&&m._wlP&&WKLOOK.people?2:0;if(md!==WKLS.cur){WKLS.cur=md;if(md===1)wlTexOn();else if(md===2){const k=WKLOOK.sx;G.uniform4f(PM.u.uTx,-k[0],k[1],k[2],k[3])}else G.uniform4f(PM.u.uTx,0,0,0,0)}}return o.apply(this,arguments)}}
 function wlWrapDraw(fn,get){return function(){const live=WKLOOK.on&&WKLOOK.tex&&PM&&PM.u.uTx;if(live){const H=get();WKLS.rm=H&&H.rm||null;WKLS.rm2=null;WKLS.cur=null}
   try{return fn.apply(this,arguments)}finally{if(live){WKLS.rm=null;WKLS.cur=null;wlTexOff()}}}}
 lrDrawRoom=wlWrapDraw(lrDrawRoom,()=>LR);
@@ -49,3 +55,59 @@ function wlBeams(o){const{bx,R,nx,w,d,S0}=o;if(R.h<3.4)return;const y1=R.y+R.h,M
 function wlDoor(o){const{bx,D,hz,t,col,h,S0}=o,th=t+.16,ow=D.w/2+.24+.16,ht=Math.min(h+.1,6),c=scaleC(col,.85);
   for(const s of[-1,1]){if(hz)bx(D.c+s*ow,D.y+ht/2,D.z,.32,ht,th,c);else bx(D.x,D.y+ht/2,D.c+s*ow,th,ht,.32,c)}
   if(hz)bx(D.c,D.y+ht+.08,D.z,D.w+.48+.64,.16,th,c);else bx(D.x,D.y+ht+.08,D.c,th,.16,D.w+.48+.64,c)}
+
+// ---- people: the figures. Parts are built about their own joints (iwPart); these add to each part when the look is on.
+// A figure's meshes are cached by livery, so the look's figures have their own cache key.
+const _wlT={x:0,y:0,z:0};let WL_PB=0;
+{const o=iwSuit;iwSuit=function(L){if(!(WKLOOK.on&&WKLOOK.people))return o.apply(this,arguments);const k0=L.kit;L.kit=(k0||'')+'|wl';WL_PB++;
+  try{const M=o.apply(this,arguments);for(const k in M)if(M[k])M[k]._wlP=1;return M}finally{WL_PB--;L.kit=k0}}}
+{const o=iwPart;iwPart=function(g,k,L,oo){const kit=L.kit;if(WL_PB&&kit&&String(kit).endsWith('|wl')){L.kit=kit.slice(0,-3)||undefined;try{const n0=g.d.length;o.apply(this,arguments);if(k==='head')wlNoBand(g,n0);wlPart(g,k,L,oo)}catch(e){lrErr(e)}finally{L.kit=kit}return}return o.apply(this,arguments)}}
+// the old face is a dark band across the eyes: it goes, and the face below gets eyes, brows, a nose, ears and a mouth
+function wlNoBand(g,n0){const d=g.d,out=[];for(let i=n0;i<d.length;i+=30){let band=true;for(let j=0;j<3&&band;j++){const o=i+j*10;band=Math.abs(d[o+6]-.1)<.004&&Math.abs(d[o+7]-.08)<.004&&Math.abs(d[o+8]-.08)<.004}if(!band)for(let j=0;j<30;j++)out.push(d[i+j])}d.length=n0;for(const v of out)d.push(v)}
+function wlPart(g,k,L,o){const q=o?o.q:q0(),at=(x,y,z,lq)=>{qRot(q,x,y,z,_wlT);return g.set((o?o.x:0)+_wlT.x,(o?o.y:0)+_wlT.y,(o?o.z:0)+_wlT.z,lq?qMul(q,lq,q0()):q)},
+    B=(x,y,z,w,h,d,col,em)=>{const m=Math.min(w,h,d);if(m>=.04)at(x,y,z).cbox(w,h,d,col,em||0,Math.min(.012,m*.25));else at(x,y,z).box(w,h,d,col,em||0)},
+    SP=(x,y,z,rx,ry,rz,col,em)=>{qRot(q,x,y,z,_wlT);g.set((o?o.x:0)+_wlT.x,(o?o.y:0)+_wlT.y,(o?o.z:0)+_wlT.z,q,rx,ry,rz).sphere(1,5,8,col,em||0)},
+    r=L.role,civ=r==='civ'||r==='bar',heavy=r==='crew'||r==='guard'||L.style==='varkesh',fat=heavy?1.14:1,A=L.mis?L.mis[L.vi%L.mis.length]:L.A,Bc=L.B,C=L.C,D=L.D,DK=scaleC(D,.8),MET=[.55,.57,.6];
+  if(k==='pelvis'){B(0,.1,.122*fat,.075,.055,.02,MET);if(!civ){for(const sx of[-1,1])B(sx*.15*fat,.04,.06,.07,.09,.06,DK);B(-.12,.04,-.1,.1,.08,.05,DK)}else B(0,.1,.122*fat,.36*fat,.012,.006,scaleC(A,.6))}
+  else if(k==='torso'){const fz=.125*fat;B(0,.555,0,.22,.05,.17,D);
+    for(const sx of[-1,1])B(sx*.12*fat,.53,0,.13*fat,.03,.25*fat,civ?scaleC(A,.85):Bc);
+    B(0,.2,fz,.4*fat,.008,.008,scaleC(A,.55));B(0,.14,fz-.005,.38*fat,.008,.008,scaleC(A,.55));
+    if(!civ){B(0,.4,fz+.008,.3*fat,.2,.02,scaleC(A,1.08));B(0,.4,fz+.02,.3*fat,.006,.006,scaleC(A,.6));for(const sx of[-1,1])B(sx*.2*fat,.3,0,.02,.36,.2*fat,scaleC(A,.75))}
+    else{B(0,.48,fz,.14,.08,.01,scaleC(A,.7));for(let i=0;i<3;i++)B(.02,.42-i*.1,fz+.004,.018,.018,.008,MET)}
+    if(r==='pilot'||r==='crew')B(0,.3,-.2,.3,.36,.06,scaleC(D,1.3))}
+  else if(k==='head'){const helm=r==='crew'||r==='guard'||(r==='pilot'&&!(L.vi&1))||(L.style==='unbound'&&L.vi!==2);
+    if(helm){B(0,.2,.16,.2,.018,.03,DK);for(const sx of[-1,1]){B(sx*.17,.25,0,.03,.1,.12,D);B(sx*.2,.24,-.02,.01,.12,.01,MET)}B(0,.36,-.05,.08,.03,.18,scaleC(D,1.2))}
+    else{const S=L.S,DS=scaleC(S,.82);SP(0,.17,.108,.02,.03,.026,DS);for(const sx of[-1,1]){SP(sx*.106,.19,0,.02,.035,.028,DS);B(sx*.04,.205,.103,.032,.016,.012,[.92,.92,.9]);B(sx*.04,.205,.11,.013,.015,.006,[.08,.07,.07]);B(sx*.042,.226,.106,.04,.008,.01,scaleC(L.Hh,.9))}
+      B(0,.135,.1,.046,.01,.008,[.5,.28,.24]);SP(0,.105,.06,.06,.035,.05,S)}}
+  else if(k==='uarmL'||k==='uarmR'){B(0,-.29,0,.13*fat,.03,.14*fat,civ?scaleC(A,.8):D);if(r==='guard'||L.style==='varkesh')B(0,-.02,0,.17*fat,.04,.17*fat,scaleC(Bc,1.1));B(0,-.12,.066*fat,.06,.08,.008,civ?scaleC(A,.8):C,civ?0:.2)}
+  else if(k==='farm'){const gl=civ||r==='officer'?L.S:D;B(0,-.27,0,.12*fat,.035,.13*fat,civ?scaleC(A,.8):Bc);B(0,-.34,.05,.075,.03,.025,scaleC(gl,.85));SP(0,-.31,.055,.022,.035,.02,gl);if(!civ)B(0,-.18,.058*fat,.05,.07,.01,scaleC(Bc,1.15))}
+  else if(k==='thigh'){B(0,-.18,.088*fat,.1,.12,.02,civ?scaleC(Bc,1.15):scaleC(A,.75));B(0,-.12,.096*fat,.1,.012,.01,DK);if(!civ)SP(0,-.43,.07,.075,.075,.045,scaleC(Bc,.95))}
+  else if(k==='shin'){const sole=[.07,.07,.08];B(0,-.476,.045,.155*fat,.03,.31,sole);B(0,-.44,.17,.11*fat,.05,.06,scaleC(D,1.3));B(0,-.36,0,.16*fat,.025,.18*fat,scaleC(D,1.4));B(0,-.29,.08*fat,.05,.1,.01,scaleC(D,1.5));if(!civ)B(0,-.1,.085*fat,.1,.12,.02,scaleC(A,.8))}}
+// ---- people: the animation. Each pose is shaped further after iwPose has made it (the walk, the idle, the talk); iwAnim's
+// result gains small steps when a standing figure turns. All of it eases through iwAnim as before.
+const WL_P={};
+{const o=iwPose;iwPose=function(act,t,ph){const P=o.apply(this,arguments);if(!(WKLOOK.on&&WKLOOK.anim))return P;try{wlPose(P,act,t,ph||0)}catch(e){}return P}}
+function wlPose(P,act,t,ph){const S=Math.sin,C=Math.cos,u=t+ph;
+  if(act==='walk'||act==='carry'){const w=t,a=S(w);
+    // the hips drop on the side that swings, the shoulders counter the hips, the head stays level and looks ahead
+    P.sway+=.025*S(w*2+.4);P.tw*=1.5;P.hy=-P.tw*.55;P.hp=-P.lean*.6+.02*S(w*2);
+    // a heel strike: the leading knee straightens as it lands, the trailing foot pushes off
+    P.kL+=.12*Math.max(0,S(w-1.1));P.kR+=.12*Math.max(0,-S(w-1.1));P.hL+=.06*C(w*2)*Math.sign(a);P.hR-=.06*C(w*2)*Math.sign(a);
+    P.dy+=.012*C(w*2+.6);
+    if(act==='walk'){P.eL+=.18*Math.max(0,S(w+.5));P.eR+=.18*Math.max(0,-S(w+.5));P.aL+=.04;P.aR+=.04}return}
+  if(P.seat){P.hy+=.35*Math.max(0,S(u*.21+ph))*S(u*.9);if(act==='sit'){const lb=Math.max(0,S(u*.13+ph*3));P.lean-=.12*lb}return}
+  const br=S(u*1.6)*.01;P.dy+=br*.5;P.lean+=br;
+  if(act==='talk'){const beat=Math.max(0,S(u*2.1))*Math.max(0,S(u*.37+1));P.hp+=.07*S(u*2.6)*Math.max(0,S(u*.5));P.lean+=.04*S(u*.45);P.tw+=.12*S(u*.33);P.hy+=.1*S(u*.71);
+    const g3=Math.max(0,S(u*.41+3));P.sL+=.55*g3;P.eL+=.9*g3;P.aL+=.2*g3;P.sR+=.15*beat;P.eR+=.35*beat;return}
+  if(act==='idle'||act==='still'){if(act==='still')return;
+    // habits: each figure runs through a few on its own clock (about 10 s each), easing in and out of them
+    const cyc=u*.1+ph*1.7,i=Math.floor(cyc),f=cyc-i,k=Math.sin(Math.PI*clamp((f-.15)/.7,0,1))**2,h=Math.floor(Math.abs(S(i*12.9898+ph*78.233)*43758.5453))%6;
+    if(h===0){P.hy+=1.05*k*S(u*.35+ph);P.tw+=.35*k*S(u*.35+ph);P.hp-=.05*k}
+    else if(h===1){P.sL+=.65*k;P.eL+=1.35*k;P.aL-=.25*k;P.hp+=.35*k;P.hy+=.25*k}
+    else if(h===2){P.sL+=.45*k;P.sR+=.45*k;P.eL+=1.5*k;P.eR+=1.5*k;P.aL-=.45*k;P.aR-=.45*k}
+    else if(h===3){P.aL+=.55*k;P.aR+=.55*k;P.eL+=1.2*k;P.eR+=1.2*k;P.sL-=.35*k;P.sR-=.35*k;P.lean-=.04*k}
+    else if(h===4){P.sway+=.1*k;P.hL+=.12*k;P.kL+=.3*k;P.hp+=.06*k*S(u*1.3)}
+    else{P.sR+=2.4*k;P.eR+=.3*k;P.aR+=.3*k;P.sL+=2.2*k;P.eL+=.4*k;P.aL+=.25*k;P.lean-=.12*k;P.hp-=.3*k}}}
+{const o=iwAnim;iwAnim=function(n,F,ob,t){const Q=o.apply(this,arguments);if(!(WKLOOK.on&&WKLOOK.anim)||!Q||Q.seat)return Q;const A=F.an;if(!A)return Q;
+  const turn=clamp(Math.abs(A.rate||0)-.6,0,3);A.tph=(A.tph||0)+(turn>0&&A.sp<.4?Math.min(.05,(t-(A.tt||t)))*9:0);A.tt=t;A.tk=(A.tk||0)+((turn>0&&A.sp<.4?1:0)-(A.tk||0))*.15;if(A.tk<.02)return Q;
+  const R=Object.assign(WL_P,Q),s=Math.sin(A.tph),k=A.tk;R.hL+=.3*Math.max(0,s)*k;R.kL+=.6*Math.max(0,s)*k;R.hR+=.3*Math.max(0,-s)*k;R.kR+=.6*Math.max(0,-s)*k;R.dy-=.02*k;return R}}
