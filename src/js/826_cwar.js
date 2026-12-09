@@ -18,6 +18,12 @@ function cwarAt(){const p=W&&W.player,P=S.player,sid=W&&W.sid;if(!p||!PLANETS[si
 {const o=pwKey;pwKey=function(){try{const A=MCW.on&&!NET.cl&&cwarAt();if(A&&A.side){const P=S.player,p=W.player,loaded=(P.troops||0)>0||(P.cargo.food||0)>0||(P.cargo.med||0)>0;
       if(!loaded){if(!p.landed&&pfAgl(p)>80){flash('Set down at the drop zone to go in on foot.',true);return true}const m=cwarEnter(A.c,A.zi,A.side);if(m)flash(m,true);return true}}}catch(e){lrErr(e)}
   const r=o.apply(this,arguments);try{const A=cwarAt();if(A&&A.side&&r)flash('Troops and supplies landed. F again to go in on foot beside them.')}catch(e){}return r}}
+// F (the act key) at a drop zone does the drop zone's job (9 Dec 2026, Matt: "it just has me land on merchant pads when I hit
+// 'f'"): the zone was only on the mine key (E), while every prompt says F. Set down (or low and slow) at a zone of a ground war you
+// fight in, F lands your troops and supplies, or with nothing aboard takes you in on foot. Anywhere else F is unchanged.
+// and on foot (or in a hotel room) the act key never reaches the ship (no docking a ship you are not in)
+{const o=actPress;actPress=function(){if(LR||HT)return;try{if(running&&W&&!LR&&!NET.cl&&MCW.on&&!S.player.docked&&!W.docking&&!W.bridge&&!W.gunseat){const p=W.player,A=p&&cwarAt();
+    if(A&&A.side&&(p.landed||(pfAgl(p)<=80&&hyp(p.vx,p.vy,p.vz)<=LAND_SPD))&&pwKey())return}}catch(e){lrErr(e)}return o.apply(this,arguments)}}
 function cwarEnter(c,zi,side){const P=S.player,w=pwOf(c.sid),W2=w&&w.war;if(!W2||W2.ph!=='ground')return'There is no fighting here.';if(LR||HT)return'';if(S.training)return'Not during training.';if(CTX&&CTX!==NET.me)return'The fighting is the host\'s for now.';
   const z=W2.z[zi],X=cwarSides(W2,side),A=z[X.me]||0,G=z[X.them]||0;if(G<=0&&z.own===X.me)return'This zone is already yours: no one left to fight here.';
   const dist=cwarZoneDist(c,zi),own=FAC_IDS.includes(X.theirs)?X.theirs:X.theirs==='player'?S.player.faction:'pirate';
@@ -70,8 +76,11 @@ function cwarDone(o,M){const P=S.player,Y=M.cw,c=coById(Y.cid),w=c&&pwOf(c.sid),
 // ---- the storyline: Act VI (colonies)
 (function(){if(typeof ACTS==='undefined')return;const a=ACTS.find(a=>a.n===6);if(a&&!a.steps.some(s=>s[0]==='vi_cwar'))a.steps.push(['vi_cwar','Fight at a drop zone on foot and take it for your side',900,P=>stCt(P,'cwar')>=1])})();
 // ---- the playtest menu: a ground war at Halcyon's colony, you fighting for the attacker
+// set down on the ground the way a real landing does (p.landed={pfg:1,...}): a bare p.landed=true read as an asteroid landing, so the
+// ship 'lost its rock', lifted off in hover and flew on unpiloted while you were on foot until it hit a hill (Matt, 9 Dec 2026: hull breached).
+// The jump also cuts the take-off from the colony's pad short: its animation held the ship at the merchant pads, 900 m from the zone.
 function ptCwar(at){const c=ptColony();if(!c)return null;const P=S.player;P.sworn=null;const w=pwOf(c.sid);w.war=null;w.cool=0;const W2=pwStart(c,'varkesh','ground');W2.ph='ground';W2.z.forEach(z=>{z.a=3;z.d=2;z.own='d'});P.pwm={sid:c.sid,side:'varkesh'};
-  try{const F=bdFoot();if(!s6Armed()){F.own.w.carbine=1;F.wpn='carbine'}}catch(e){}if(P.docked)undock();const z=W2.z[0],put=()=>{const p=W.player;if(!p||LR)return;p.x=z.x;p.z=z.z;p.y=PF.Y+pfH(c.sid,z.x,z.z)+2;p.vx=p.vy=p.vz=0;p.landed=true};put();setTimeout(put,300);setTimeout(put,800);P.troops=0;P.cargo.food=0;P.cargo.med=0;
+  try{const F=bdFoot();if(!s6Armed()){F.own.w.carbine=1;F.wpn='carbine'}}catch(e){}if(P.docked)undock();const z=W2.z[0],put=()=>{const p=W.player;if(!p||LR)return;W.coAnim=null;W.coPadI=0;W.coPadC=null;p.x=z.x;p.z=z.z;p.vx=p.vy=p.vz=0;p.wx=p.wy=p.wz=0;p.pfHover=false;p._hv=null;apOn=false;qRot(p.q,0,0,1,_f);p.landed={pfg:1,aid:-1,t:W.t,x:z.x,z:z.z,yaw:Math.atan2(_f.x,_f.z)};pfGroundPlace(p,p.landed);p.shield=0;p.masked=true};put();setTimeout(put,300);setTimeout(put,800);P.troops=0;P.cargo.food=0;P.cargo.med=0;
   if(at==='walk')return c;const m=cwarEnter(c,0,'a');if(m)return m;try{if(!LR.bd)LR.site.def.tick(LR)}catch(e){lrErr(e)}if(at)return at(LR,c)||'';return''}
 if(typeof PT_J!=='undefined'){PT_J.push(
   ['cw_zone','Colony war','At a drop zone in a ground war (for the attacker)','F with nothing aboard takes you in on foot',()=>{const c=ptCwar('walk');return c&&typeof c==='object'?'':c||'No colony.'}],
