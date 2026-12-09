@@ -12607,7 +12607,7 @@ function mkHtml(c,P){const st=c.market,srcs=[P.cargo,c.storage],p=W.player,cap=p
   if(!(mkFilter==='p_util'&&nB)&&!items.some(k=>mkGroup(k)===mkFilter)){mkFilter='none';return mkHtml(c,P)}
   if(mkSel&&mkGroup(mkSel)!==mkFilter)mkSel=items.find(k=>mkGroup(k)===mkFilter)||null;
   h+=`<div class="mkwrap"><div class="mktiles">`;
-  for(const g of['ore','comp',...MK_PARTS]){if(mkFilter!=='all'&&mkFilter!==g)continue;const L=items.filter(k=>mkGroup(k)===g);if(!L.length)continue;
+  for(const g of['ore','comp',...MK_PARTS,'cvp']){if(mkFilter!=='all'&&mkFilter!==g)continue;const L=items.filter(k=>mkGroup(k)===g);if(!L.length)continue;
     h+=`<div class="mkgrp"><div class="lab">${MK_GN[g]}</div><div class="mkrow">`;
     for(const k of L){const dm=demandOf(mR(c),k),stk=st[k]||0,on=k===mkSel,tgt=Math.max(1,stockTarget(k)),r=stk/tgt;
       h+=`<button class="mkt${on?' on':''}" type="button" data-act="mksel" data-arg="${k}"><span class="mktt">${gIcon(k,22)}<span><b>${esc(ITEMS[k].name)}</b><br><span class="mono amber">${fmt(mBuy(c,k))}</span>${dm==='high'?' <span style="color:#7ad9a7">▲</span>':dm==='low'?' <span style="color:#ff9a4a">▼</span>':''}</span></span>

@@ -7242,3 +7242,6 @@ Matt, after a deploy: "I've ctrl-f5 my browser several times now and I'm getting
 
 ### Joining while the server catches up with a new build (9 Dec 2026)
 Matt couldn't join for a few minutes after back-to-back merges: his page was already on the new build while the server was still on the one before (it found the new one at its next checks and restarted). Now the server checks every minute (`updateMins` 1) and, with nobody online, restarts at once instead of after the warning minute; a refused page that is already newer than the server (still different after its one reload) says the server is switching to the new build and to press Launch again in a minute or two, instead of "reload".
+
+### Market: the Corvette Parts list shows its modules (9 Dec 2026)
+Matt: "Says corvette parts 4, but doesn't display anything or allow me to choose." The market's tile list (`mkHtml` in `211_market2.js`) drew its groups from Ore, Components and the eight Parts filters only, so the Corvette Parts group (`cvp`, added by `562_cvfit.js`) counted its goods on the button but drew no tiles. The list now includes `cvp`; every other category was checked (tiles match the count). The Ctrl+Alt+D corvette socket menus already list all thirteen modules from `CV.mods` (Armour Bay last) in the current build.
