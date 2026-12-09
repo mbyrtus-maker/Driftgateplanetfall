@@ -6796,3 +6796,10 @@ Median time: powers 8.7 to 9.3 h, the Brood 6.5 h. **Second place at that moment
 (Varkesh), 6.5 (Ostrova) or 7.5 (Halcyon) systems, never more than 13.5; the winner led by a median of 26 systems. Runner-up was
 Varkesh 43% of the time, Ostrova 30%, Halcyon 27%, the Brood never. So galaxies snowball: by the time one power claims the galaxy
 the others are nearly gone. To run again on the test copy (with the persistent rules) once overreach is in (step 7).
+
+### Walk look: people from the Quaternius packs (prototype, 9 Dec 2026)
+The user chose "Quaternius base + animations" after the hand-made people pass didn't land. Behind the same walk-look switch (`?walklook=1`, `wlSet`; default look and flight view unchanged, flight frame checked pixel-identical), walk-around people are now skinned bodies:
+- **Assets (CC0):** Quaternius Universal Base Characters (male and female bodies) and the Universal Animation Library (standard rig), in `tools/kits/quaternius-people/` with their licences.
+- **Build:** `python3 tools/people.py` (reads glTF with `tools/gltf_read.py`) cuts the 65-bone rig to 23 bones, resamples 27 clips at 30 fps, and writes `src/data/pplbin.html` (gzip + base64, about 1.1 MB). Outfits are shells made from the body's own faces: jacket and pants (smoothed, pushed out per bone), with hair, long hair, vest, shoulder pads, belt, knee pads and boots added by role and faction.
+- **Game:** `src/js/895_walkpeople.js` draws them with GPU skinning that reuses the room shader, colours 12 body regions from each person's faction livery, and puts the old helmet on the head bone and the gun in the right hand. What a person is doing picks the clip: walk or jog, idle, talk, sit, drink, work, crouch, aim (up, level, down), shoot, stagger, knockdown and get up, and death.
+- **Rough parts:** heroic proportions from the base bodies, some jagged edges on gear, and long guns held with pistol poses. Not the default: ask the user before making it so.

@@ -14,7 +14,7 @@
 //    texture with seams and wear, and livelier animation (a fuller walk, idle habits, talking with the whole body, steps
 //    when turning on the spot). Movement, paths and what anyone does are unchanged: only how they are drawn and posed.
 // Switches: WKLOOK.on (everything), .tex, .forms, .people, .anim; try it with ?walklook=1 on the page, or wlSet(true|false) from the console.
-const WKLOOK={on:false,tex:true,forms:true,people:true,anim:true,
+const WKLOOK={on:false,tex:true,forms:true,people:true,anim:true,skin:true,
   // texture: amount (0 to 1), texels per metre (the grain's size), grain strength, grime strength
   tx:[1,24,.04,.16],
   // a person's suit: amount, texels per metre, weave, wear

@@ -2,6 +2,7 @@ page.html
 data/sndpack.html
 data/mdlidx.html
 data/mdlbin.html
+data/pplbin.html
 script_open.html
 js/01_core.js
 js/02_state.js
@@ -287,5 +288,6 @@ js/883_footship.js
 js/886_walkveil.js
 js/889_mismusic.js
 js/892_walklook.js
+js/895_walkpeople.js
 js/17_main.js
 end.html
