@@ -6276,6 +6276,8 @@ every rival crew on a ruin or wreck walk, hunt ships included):
   own drill (cover, aim that tightens, bursts, venting). He strips no cache while he fights. He spots you by the guards' sight
   (`BRD.g`: 45 m, his facing, 14 m by ear, all round once the alarm sounds); he no longer knows where you are the moment he comes
   aboard (the old "hostile on sight"). The stealth runs' own sight (`STL`) is untouched: rivals were already outside it.
+- **He holds his ground:** a moment out of sight of whoever he fights (into cover, a robot behind a crate), he stays in the
+  drill for `WKR.hold` (3 s) before walking on, rather than drifting back to the caches mid-fight.
 - **He comes after you:** out of sight for `WKR.hold` (3 s), he goes to where he last saw you (within `WKR.chase`, 25 s, of losing
   you), then back to the caches.
 - **The vault:** when a hunt ship's vault opens (fragments or torch), every rival standing hears it and makes for it; once it is
