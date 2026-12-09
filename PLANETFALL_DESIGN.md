@@ -6504,3 +6504,22 @@ narrow room (the 5.8 m stairwell, passages, the Combat information centre, board
 into the room next door. An audit of 360 boarding layouts found such a sign in about one in three, and every freeport and station
 walk had three (stairs, office, upper passage). Fixed in `iwBuild` (`682_interior.js`): a door sign is clamped to its own room's
 wall (0.15 m clear) and slid along the lintel away from the corner; the lettering shrinks to fit when it must.
+
+### Wanted in space: on-foot heat follows you out (the user, 9 Dec 2026)
+(user: "Not sure my gained heat on foot is following me in space?") Heat was already one number per power (`P.heat`), shared on
+foot and in flight, but in flight it only made customs scans a little likelier (which matter only with contraband aboard), it
+cooled 3 a minute (25 heat from being seen on a sabotage run was gone in about 8 minutes), and ships turned hostile only after
+you ran from a scan. The user chose **Wanted in space** (`880_wanted.js`):
+- **Hot (35 and up):** a patrol, escort, picket or frigate of that power within 900 m in its space stops you at once (a 3 s scan,
+  shorter than customs' 5 s), contraband or not. **Pay** a fine of 20 cr a point of heat (to that power's treasury by
+  `transfer()`, standing −3, heat drops to 15, Warm), **bribe** (half the fine; refused as any bribe can be, and a refusal adds
+  heat; if it works heat drops to 30, Warm) or **run** (the usual run: heat ×2 +40, hunted). Contraband found on a wanted pilot is
+  handled as before, with the wanted fine added to the surrender fine. No answer in 15 s pays the fine. After a stop the same power
+  leaves you be for 90 s.
+- **Burning (70 and up):** that power's ships attack on sight, whether or not you ran from a scan.
+- **Cooling:** heat cools at half its usual rate while you are out flying (docked or on foot it cools as before; the Lair, the
+  hotel and the beds still speed it up).
+- Sworn pilots are not scanned, as before. Credits only move, so the ledger is unchanged. UNTUNED: `WNT`.
+- Test: `tools/tests/wanted.py` (in the quick suite): a clean pilot at Warm is not stopped, at Hot is; paying, a bribe and running;
+  Burning hostile without a run; flying cools at half speed; a live patrol stops a hot pilot once and not again at once; ledger
+  exact throughout.

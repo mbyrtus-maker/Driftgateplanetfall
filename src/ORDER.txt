@@ -280,5 +280,6 @@ js/868_wknav.js
 js/871_plock.js
 js/874_cockpit.js
 js/877_walkfx.js
+js/880_wanted.js
 js/17_main.js
 end.html
