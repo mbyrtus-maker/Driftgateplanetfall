@@ -32,6 +32,7 @@ async def main():
     print('buy back (owned?)',await ev("(()=>{dockErr='';devLedger(()=>{S.player.credits+=25000});dockAction('hull','corvette');dockAction('cvfit','0:cargo');return S.player.cls+' '+JSON.stringify(S.player.cvm)})()"),await ev(LED))
     print('stock tick',await ev("(()=>{const t=S.T;S.T=Math.max(S.T,400);const r0=Math.random;Math.random=()=>0.01;for(let i=0;i<30;i++)cvStockTick();Math.random=r0;S.T=t;return FAC_IDS.map(f=>Object.keys(S.econ.stock[f]).filter(k=>k.startsWith('cv_')).length).join(',')})()"),await ev(LED))
     print('market group',await ev("(()=>{dockTab='market';mkFilter='cvp';renderDock();return [...document.querySelectorAll('#dBody [data-act=mkf]')].map(b=>b.textContent.trim()).join(' / ')})()"))
+    print('market tiles',await ev("(()=>{dockTab='market';mkView='tiles';mkFilter='cvp';renderDock();return document.querySelectorAll('#dBody [data-act=mksel]').length})()"))
     print('yard text',await ev("yardPrice(S.player,'corvette')"),'| other pilot lvl1:',await ev("(()=>{const P=Object.assign({},S.player,{cls:'interceptor',px:{plv:1}});return yardPrice(P,'corvette')})()"))
     await ev("(()=>{undock();return 1})()");await pg.wait_for_timeout(800)
     print('flying',await ev("W.player.cls+' r='+W.player.st.radius+' hull='+Math.round(W.player.st.hull)+' mesh tris='+(shipMesh(S.player.faction,'corvette',W.player).hull.data?shipMesh(S.player.faction,'corvette',W.player).hull.data.length/30:0)"))

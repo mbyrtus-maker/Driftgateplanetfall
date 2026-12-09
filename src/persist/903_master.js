@@ -32,16 +32,22 @@ function pstOffline(first){MP.waitSrv=1;mpStatus(`The galaxy server for <b>${esc
   if(m&&m.t==='ptok'){try{localStorage.setItem(pstTokKey(),String(m.tok))}catch(e){}return}
   // a reset pilot: this device forgets its pilot id and token, so it joins next time as a new pilot
   if(m&&m.t==='refuse'&&m.reset){try{localStorage.removeItem(pstTokKey());MP.pid=rid(12);localStorage.setItem('dgplanetfall.pid',MP.pid)}catch(e){}}
+  // (9 Dec 2026) a stale page: GitHub Pages' cache can hand out the old page for ~10 minutes, and Ctrl+F5 doesn't get past it,
+  // while the server loads the new build at once. The page reloads itself once with the server's build in the address (a fresh
+  // address the cache has never seen), keeping the invite. Still different after that, the page is the newer one and the server
+  // is about to restart on it (server.js follows new builds): the pilot is asked to press Launch again shortly.
+  if(m&&m.t==='refuse'&&m.build&&m.build!==PERSIST.build){try{const u=new URL(location.href);if(u.searchParams.get('v')!==String(m.build)){u.searchParams.set('v',String(m.build));if(MP.code&&!u.searchParams.get('galaxy'))u.searchParams.set('galaxy',MP.code);location.replace(u.toString());return}
+    m=Object.assign({},m,{why:'The galaxy server is switching to the new build of the game (it checks every minute or two). Press Launch again in a minute or two.'})}catch(e){}}
   if(m&&m.t==='refuse'){mpShutdown();running=false;$('hud').hidden=true;$('start').hidden=false;showStart();mpStatus(esc(String(m.why)),true);return}
   return o.apply(this,arguments)}}
-function pstRefuse(L,why,reset){send(L,{t:'refuse',why,reset:reset?1:0});setTimeout(()=>{linkClose(L,true);delete MP.cl[L.peer]},300)}
+function pstRefuse(L,why,reset,build){send(L,{t:'refuse',why,reset:reset?1:0,build:build||undefined});setTimeout(()=>{linkClose(L,true);delete MP.cl[L.peer]},300)}
 function pstOnline(){return new Set(Object.values(MP.cl).filter(c=>c.ready||c.hello).map(c=>c.pid))}
 {const o=hostRecv;hostRecv=function(L,m){
   if(!MP.server||!m)return o.apply(this,arguments);
   if(m.t==='pauth'){L.pauth={tok:String(m.tok||'').slice(0,40),b:String(m.b||'')};return}
   if(m.t==='hello'){const pid=String(m.pid||'').slice(0,24),A=L.pauth||{tok:'',b:''},R=PERSIST.srv;
     m=Object.assign({},m,{ck:null});
-    if(A.b!==PERSIST.build){pstRefuse(L,'The galaxy server is running a newer build of Driftgate. Reload the page to join.');return}
+    if(A.b!==PERSIST.build){pstRefuse(L,'The galaxy server is running a newer build of Driftgate. Reload the page to join.',0,PERSIST.build);return}
     if(R.ban[pid]){pstRefuse(L,'You have been banned from this galaxy.');return}
     if(S&&S.pilots&&S.pilots[pid]&&S.pilots[pid].retired){pstRefuse(L,'The server reset your pilot. Join again to start a new one.',1);return}
     if(R.tok[pid]&&R.tok[pid]!==A.tok){pstRefuse(L,'This pilot is registered to another device. Ask the server admin to release it.');return}

@@ -49,7 +49,10 @@ const stat=g=>g.evaluate(()=>document.getElementById('mpStat').textContent);
   ok(await until(async()=>/another device/.test(await C.evaluate(()=>document.body.innerText)),40000),'the same pilot from a device without its token is refused');
   await C.context().close();
   const D=await guest('Oldbuild','guest0003',{before:"PERSIST.build='old';1"});
-  ok(await until(async()=>/newer build/.test(await D.evaluate(()=>document.body.innerText)),40000),'a browser on another build is refused');
+  // (9 Dec 2026) refused, a stale page reloads itself once at a fresh address carrying the server's build (past Pages' cache)
+  const sb=fs.readFileSync(path.join(ROOT,'test','index.html'),'utf8').match(/build:'([0-9a-f]+)'/)[1];
+  ok(await until(async()=>D.url().includes('v='+sb),40000),'a browser on another build is refused and reloads itself at a fresh address',D.url());
+  ok(await until(async()=>D.url().includes('galaxy=')&&await D.evaluate(()=>window.__dg&&__dg.ev('PERSIST.build'))===sb,40000),'keeping the invite, on the server\'s build');
   await D.context().close();
   // 4. the server goes down mid-flight: the pilot waits, then reconnects when it is back
   await stopServer();
