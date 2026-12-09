@@ -7277,3 +7277,18 @@ choices scattered over both columns. Now (`562_cvfit.js` `cvFitHtml`, `565_cvmod
 
 ### Pilot records outlive a galaxy reset (9 Dec 2026)
 The user: "When a galaxy is reset, it should not reset pilot records. Those should remain separate." `pilots.json` already kept each pilot's token, Legend, bans and developer flag through a reset, but their Pilot level, XP, level tokens, perks and achievements (`P.px`) lived only in the galaxy save, so a reset lost them. `src/persist/945_pilotrec.js` copies each pilot's `px` into their server record on every save, and `903_master.js` hands it to the pilot's first join in a new galaxy. What a galaxy reset still clears is the galaxy itself: ships, credits, cargo, bases, standing. Only Reset pilot / Reset all pilots start a pilot over. Test: `tools/tests/persist_server_dev.js` (a pilot rejoins the new galaxy with the same Pilot level and XP).
+
+### Bounty targets are hostile to the holder (the user's playtest, 9 Dec 2026)
+The user: "I took a bounty on unbound pirates but they were not marked as hostile and if I fired on them they would fire back
+but then left me alone." Cause: an Unbound cull's course pointed at the Unbound's home ground, the Wrack, where Scrapheart's
+peace keeps the Unbound off an independent pilot (`wrPeace`); firing on them only set a 60-second grudge (`P.aggro.pirate`,
+`STAND.aggro`), after which they left him alone. A letter of marque does the same everywhere (`268_marque.js`).
+Fixed (`907_bountyjobs.js`, `910_defendjobs.js`):
+- While a pilot holds a War bounty or an Unbound cull, its side is hostile to them both ways (`pilotHostile`): marked hostile on
+  the HUD, and they keep fighting, marque or not. Same for a held Defend contract and its attacker. Dropping, finishing or
+  running out ends it. A held War bounty on a power also means its stations won't take you in while you hold it.
+- The Wrack stays neutral ground: in its system the Unbound still leave an independent pilot be, and an Unbound cull's course
+  never points there (its forward lairs, outposts and stations elsewhere, or "anywhere" when it holds none).
+- You can't take a War bounty on the power whose letter of marque you fly.
+Tests: `bountyjobs.py` and `persist_bounty.py` check the hostility (with a marque, before, holding, at the Wrack, dropped) on
+the server and on the guest's screen.

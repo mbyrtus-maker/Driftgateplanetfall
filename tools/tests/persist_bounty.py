@@ -52,5 +52,14 @@ async def body(K):
     await K.act('btytake',bid2,2500);await K.undock()
     e=await K.act('btydrop',bid2,2500);t=await K.Hh("(()=>{const j=btyFind(%s);return j?String(j.taker):'gone'})()"%json.dumps(bid2))
     K.check('the guest drops a bounty in flight',t=='null',[t,e])
+  # an Unbound cull held by the guest makes the Unbound hostile to them (here under a letter of marque, which otherwise keeps the
+  # Unbound peaceful), on the server and on the guest's own screen; dropping it ends that
+  await K.Hh("(()=>{const P=S.pilots.clipid1;P.marque='halcyon';BTY.p=1;for(let i=0;i<6&&!btyAll().some(x=>!x.taker&&x.vs==='pirate');i++){S.btyT=0;btyTick()}return 1})()");await K.wait(3000)
+  b0=await HJ("(()=>{const e=MP.rp.clipid1||{rp:'clipid1',side:'player',type:'ship'};return JSON.stringify({srv:hostE('pirate',e),ph:pilotHostile(S.pilots.clipid1,'pirate')})})()");g0=await K.G("hostile('player','pirate')")
+  jid=await K.Hh("(()=>{const j=btyAll().find(x=>!x.taker&&x.vs==='pirate');if(!j)return '';j.taker='clipid1';j.until=S.T+3600;return String(j.id)})()");await K.wait(3500)
+  b1=await HJ("(()=>{const e=MP.rp.clipid1||{rp:'clipid1',side:'player',type:'ship'};return JSON.stringify({srv:hostE('pirate',e),ph:pilotHostile(S.pilots.clipid1,'pirate')})})()");g1=await K.G("hostile('player','pirate')")
+  e=await K.act('btydrop',jid,2500);b2=await HJ("(()=>{const e=MP.rp.clipid1||{rp:'clipid1',side:'player',type:'ship'};return JSON.stringify({srv:hostE('pirate',e)})})()");g2=await K.G("hostile('player','pirate')")
+  await K.Hh("(()=>{S.pilots.clipid1.marque=null;return 1})()")
+  K.check('a held Unbound cull makes the Unbound hostile to the guest (server and guest), and dropping it ends that',jid!='' and not b0['srv'] and not g0 and b1['srv'] and g1 and not b2['srv'] and not g2,{'before':[b0,g0],'holding':[b1,g1],'dropped':[b2,g2],'msg':e})
   await K.ledger('after bounties')
 pkit_run(body)

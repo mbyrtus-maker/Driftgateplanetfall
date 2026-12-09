@@ -39266,8 +39266,10 @@ function btyFoeName(j){return j.vs==='brood'?'Brood':j.vs==='pirate'?'Unbound':f
 function btyIssuer(f){return f==='neutral'?'the Freeport Compact':FACTIONS[f]?FACTIONS[f].name:sideName(f)}
 function btyPay(j){return j.n*BTY.kinds[j.k].per+BTY.bonus}
 // the hunting ground: the target side's ground nearest the issuer's home (a course to set; kills count anywhere)
-function btyGround(f,vs){const home=f==='neutral'?null:FAC_HOME(f),T=[...territory(vs)].filter(sid=>DEF[sid]);
-  if(vs==='pirate')for(const id in S.outposts||{}){const o=S.outposts[id];if(o&&o.owner==='pirate'&&DEF[o.sector])T.push(o.sector)}
+// (9 Dec 2026, the user's playtest: an Unbound cull sent him to the Wrack, where Scrapheart's peace keeps the Unbound off an
+// independent pilot.) The Unbound's ground is their forward lairs, outposts and stations, never the Wrack itself.
+function btyGround(f,vs){const home=f==='neutral'?null:FAC_HOME(f),T=[...territory(vs)].filter(sid=>DEF[sid]&&!(vs==='pirate'&&sid===WRACK.sid));
+  if(vs==='pirate'){for(const id in S.outposts||{}){const o=S.outposts[id];if(o&&o.owner==='pirate'&&DEF[o.sector]&&o.sector!==WRACK.sid)T.push(o.sector)}try{for(const L of unbLairs())if(L&&DEF[L.sid])T.push(L.sid)}catch(e){}}
   if(!T.length)return null;if(!home)return T[ri(0,T.length-1)];return T.sort((a,b)=>btyHops(home,a)-btyHops(home,b))[0]}
 // ---- the issuers' choices
 function btyTick(){if(NET.cl||!S||S.training||!S.econ||S.unb)return;if(S.T<(S.btyT||0))return;S.btyT=S.T+BTY.every;const L=btyAll(),T=S.T;
@@ -39297,6 +39299,7 @@ function btyDone(P,j){const L=btyAll(),i=L.indexOf(j);if(i>=0)L.splice(i,1);cons
 function btyTake(P,id){const j=btyFind(id);if(!j)return'That bounty is over.';if(j.taker&&xPilotOfKey(j.taker)===P)return'You hold this bounty already.';if(j.taker)return'Another pilot has taken this bounty.';
   if(btyMine(P).length>=BTY.max)return`You can hold ${BTY.max} bounties at once.`;if(j.f!=='neutral'&&pilotHostile(P,j.f))return`${fShort(j.f)} won't hire you.`;
   if(P.sworn&&!hostile(P.sworn,j.vs))return`${sideName(P.sworn)} is not at war with the ${btyFoeName(j)}.`;
+  try{if(marqOf(P)===j.vs)return`You fly ${fShort(j.vs)}'s letter of marque.`}catch(e){}
   j.taker=pkeyOf(P);j.until=S.T+BTY.hold;if(j.f!=='neutral')P.job={by:j.f,kind:'fight',id:'bty:'+j.id,at:S.T};if(j.sid&&DEF[j.sid]&&j.sid!==P.sector)P.route=j.sid;
   return`✓ ${BTY.kinds[j.k].name} taken for ${btyIssuer(j.f)}: destroy ${j.n} ${btyFoeName(j)} ships within ${Math.round(BTY.hold/60)} minutes, anywhere.${j.sid&&j.sid!==P.sector?` Course set to ${DEF[j.sid].name}, their nearest ground.`:''}`}
 function btyDrop(P,id){const j=btyFind(id);if(!j||!j.taker||xPilotOfKey(j.taker)!==P)return'That bounty isn\'t yours.';j.taker=null;j.got=0;j.until=Math.max(S.T+600,j.T0+BTY.life);if(P.job&&P.job.id==='bty:'+j.id)P.job=null;return'Bounty dropped: it\'s back on the board.'}
@@ -39318,6 +39321,14 @@ function btyRows(P){return btyMine(P).map(j=>{const h=j.sid?btyHops(P.sector,j.s
 {const o=jobHudRow;jobHudRow=function(){const r=o.apply(this,arguments);try{if(S&&S.player&&!S.unb)return r+btyRows(S.player)}catch(e){}return r}}
 // ---- the storyline: Act V (Offers, a combat hull) asks for one finished bounty
 try{const A=ACTS.find(a=>a.n===5);if(A&&!A.steps.some(s=>s[0]==='v_bty'))A.steps.splice(3,0,['v_bty','Finish a Bounty contract from the Jobs board (war, Brood hunt or Unbound cull)',700,P=>stCt(P,'bounty')>=1])}catch(e){console.error(e)}
+// ---- the targets are your enemies while you hold the bounty (the user's playtest, 9 Dec 2026: "I took a bounty on unbound
+// pirates but they were not marked as hostile and if I fired on them they would fire back but then left me alone.")
+// A held War bounty or Unbound cull makes its side hostile to the holder, both ways, for as long as it's held: marked as hostile
+// on the HUD, and they keep fighting (no 60-second grudge that lapses, no letter-of-marque truce with the Unbound). The Wrack
+// stays neutral ground: in Scrapheart's system the Unbound still leave an independent pilot be (and its haven still docks them).
+// The Brood is always hostile. Holding a War bounty on a power also means its stations won't take you in while you hold it.
+function btyHolds(P,x){const B=S&&S.bty;if(!B||!B.L.length||!P)return false;const me=xPilotOfKey(pkeyOf(P));return B.L.some(j=>j.taker&&j.vs===x&&j.k!=='brood'&&S.T<=j.until&&xPilotOfKey(j.taker)===me)}
+{const o=pilotHostile;pilotHostile=function(P,x){try{const Q=P||S.player;if(x&&x!=='player'&&x!=='neutral'&&!S.unb&&Q&&Q.sworn!==x&&!(x==='pirate'&&Q.sector===WRACK.sid)&&btyHolds(Q,x))return true}catch(e){}return o.apply(this,arguments)}}
 
 //@src 910_defendjobs.js
 // ============================================================ Defend contracts (the user, 9 Dec 2026)
@@ -39381,6 +39392,9 @@ function dfjRows(P){return dfjMine(P).map(j=>{const h=btyHops(P.sector,j.sid),wh
 {const o=jobHudRow;jobHudRow=function(){const r=o.apply(this,arguments);try{if(S&&S.player&&!S.unb)return r+dfjRows(S.player)}catch(e){}return r}}
 // ---- the storyline: Act V's bounty step takes a Defend contract too
 try{const A=ACTS.find(a=>a.n===5),s=A&&A.steps.find(s=>s[0]==='v_bty');if(s){s[1]='Finish a Bounty or Defend contract from the Jobs board';s[3]=P=>stCt(P,'bounty')+stCt(P,'defend')>=1}}catch(e){console.error(e)}
+// the attackers are your enemies while you hold the contract (as for a held bounty, 907_bountyjobs.js; the Wrack stays neutral)
+function dfjHolds(P,x){const B=S&&S.dfj;if(!B||!B.L.length||!P)return false;const me=xPilotOfKey(pkeyOf(P));return B.L.some(j=>j.taker&&j.att===x&&xPilotOfKey(j.taker)===me)}
+{const o=pilotHostile;pilotHostile=function(P,x){try{const Q=P||S.player;if(x&&x!=='player'&&x!=='neutral'&&!S.unb&&Q&&Q.sworn!==x&&!(x==='pirate'&&Q.sector===WRACK.sid)&&dfjHolds(Q,x))return true}catch(e){}return o.apply(this,arguments)}}
 
 //@src 913_broodwreck.js
 // ============================================================ Brood wrecks on foot (Matt's playtest, 9 Dec 2026: "Had the wreck of a
