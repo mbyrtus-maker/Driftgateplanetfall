@@ -6405,3 +6405,18 @@ All numbers untuned, in `WKG`.
 - **Flight recorders:** a capital wreck records who killed it (`s.lost`); its recorder handed in on any salvage assignment drops
   relations between the wreck's power and the killer by 4 (once per wreck).
 - **A leader killed** (`succession(f,'killed')`, on foot or in flight): its home system's colonies −3 loyalty; its schemes die.
+
+### Stage 4 as built: the Compact deals and stays neutral (9 Dec 2026, `16…yt_compact.js`, test `tools/tests/compact.py`)
+- **Freeports are neutral ground** (the user's "Yes, freeports are neutral"): their service door lists nothing ("The Compact keeps
+  its freeports clean: no work here."), no vault heist, payday rumours never point at a freeport vault, no broker's sabotage or heist
+  names one. Compact colonies (not freeports) can still be hit. *Superseded:* the freeport targets and Compact vault of "Walk around
+  step 6, stage 2/3". `mp_stealth.py` (which ran its co-op sabotage at a freeport) turns `WKG.on` off.
+- **A dealer's "Any work going? Anything you'd buy?"** (back room or roaming; key 4, "Never mind" is now 5): up to 3 schemes of
+  bosses whose broker is more than a jump away, with where the broker stands; buying a name costs 300 cr (to the dealer's owner)
+  and holds that scheme for you 30 min; that broker (any of the boss's duty officers for a power) offers it to you however far
+  the target is. Journal: "Names you bought".
+- **Copies:** a dealer buys a copy of schemes or a design for 60% of the official price (from its owner's purse) and sells it on:
+  schemes to the first power they name (that power pays the dealer's owner, `HST.intel` capped as assignments are, and acts on it:
+  guards, relations, counter-scheme), a design to a random rival maker (which skips its design stage, as a fixer's purchase does).
+  Dealers don't yet sell copies to pilots.
+- **The cut:** a hidden job (an assignment with a client) paid in a freeport pays the Compact 10% of the fee, out of what you get.

@@ -9,6 +9,8 @@ J=json.dumps
 async def body(K):
   G,Hh,chk=K.G,K.Hh,K.check
   await G("(()=>{htLock=function(){};return 1})()");await Hh("(()=>{htLock=function(){};return 1})()")
+  # freeports are neutral ground since 9 Dec 2026 (no service-door targets); this co-op test still runs at the shared freeport
+  await G("(()=>{WKG.on=false;return 1})()");await Hh("(()=>{WKG.on=false;return 1})()")
   sid=await Hh("(()=>{const P=S.player;if(!P.docked){P.docked='station'}return P.sector})()")
   await K.undock();chk('the guest flew to the host\'s freeport (%s)'%sid,await K.goto(sid),await G("S.player.sector"));await K.wait(2000)
   d=await K.dock();chk('the guest is docked there too',d=='station',d)

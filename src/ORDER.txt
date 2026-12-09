@@ -270,6 +270,7 @@ js/16zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzyq_vempty.js
 js/16zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzyq_secret.js
 js/16zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzyr_schemes.js
 js/16zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzys_schfx.js
+js/16zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzyt_compact.js
 js/16zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz_empcrew.js
 js/16zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz_wkone.js
 js/16zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz_wknav.js
