@@ -20,6 +20,8 @@ async def main():
     await pg.evaluate("document.getElementById('mpName').value='Tester'");await pg.evaluate("document.getElementById('bLaunch').click()");await pg.wait_for_timeout(1500)
     await pg.wait_for_function('window.__dg&&__dg.ev("!!(S&&S.player)")',timeout=30000)
     ev=lambda c:pg.evaluate('c=>__dg.ev(c)',c)
+    # brokers' secret traits filter offers (secret.py tests them); off here so the kinds tested are always offered
+    await ev("(()=>{if(typeof WKG==='object')WKG.on=false;return 1})()")
     await ev("(()=>{htLock=function(){};return 1})()")
     # offers: every kind of giver; a case of each type over 2-3 places; the same case from the same seed
     r=json.loads(await ev("""(()=>{const R=ptSabPlace();ptWalk(R.sid);const pl=vdPlace(LR),P=S.player;PLT.mysAll=1;const kinds={},types={},places=[];for(const kind of['official','contact','stranger','fixer','gov']){const g={id:'t:'+kind,kind,payer:kind==='fixer'?Object.keys(S.econ.treasury).find(k=>k.startsWith('corp_')):kind==='stranger'?'neutral':'varkesh',name:'T'};for(let i=0;i<6;i++){S.T+=WK.per;const o=wkOffers(g,pl,P).find(x=>x.kind==='case');if(o){kinds[kind]=1;types[o.tgt.cs.type]=1;places.push(new Set([o.tgt.cs.scene,...o.tgt.cs.leads]).size)}}}

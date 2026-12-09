@@ -6325,6 +6325,118 @@ File `src/js/16…yq_vempty.js` (the vault rule), test `tools/tests/vempty.py`; 
   judge; flagged for the user.
 - *Not in this round:* step 5's assignment pay (`WKA`: salvage 900, courier 300 + 150 a jump) is far below these and the pay
   ladder too; it is outside steps 6 to 8c, flagged for the user.
+### Walk-around missions that move the galaxy: agreed (the user, 9 Dec 2026; building)
+The user's thread "Tie walk-around missions to the galaxy". Design doc: https://claude.ai/artifact/Fq7zAB4QdV5RAVDr4B4kLu. The user
+took every recommendation on its six questions (decision cards, 9 Dec 2026):
+1. **A case's verdict moves the place's loyalty and the powers' relations** ("Place's loyalty and power relations"): solved +5
+   loyalty at the scene and the exposed boss loses relations with the place's owner; a wrong accusation −5; a failed case −8.
+2. **AI pilots take broker jobs out of view, at a low rate** ("Yes, at a low rate"): independents take a broker's job and it
+   resolves as the same real effect (a timer, a transfer, a relation), so schemes play out with no player; war check after.
+3. **Every case comes from a real scheme** ("Every case from a real scheme"): the culprit works for a real leader, CEO or the
+   Dread Pirate; givers no longer make cases up.
+4. **On-foot work changes colony loyalty directly** ("Yes, at starting sizes", untuned): a blown storehouse or power plant −10,
+   solved case +5, wrong accusation −5, failed case −8.
+5. **Freeports are neutral** ("Yes, freeports are neutral"): their service-door targets and the Compact vault heist come out.
+6. **The storyline map as in the doc** ("Yes, as in the doc"): v_dealer → III; v_decks, v_safe, v_lock, v_case → IV; v_colsab →
+   VI; v_assn → VII; new steps: hotel and street (I), on-foot vendor and locker (II), colony tram (II), courier (III), walk your
+   Depot (IV), board and take a ship or base (IV), hidden work from a broker (V), learn a boss's secret (VI), steal and sell a
+   boss's schemes (VII). A finished act stays finished.
+The mission-by-mission effects are the doc's table: the secret traits and schemes proposal above (8 Dec) as agreed, plus: a caught or
+identified pilot names the client (a Wrecker disowns), relations fall between client and victim; the archive heist copies schemes;
+courier packets act on delivery (Agitator arms, Spymaster intel, Fence goods); a flight recorder names the killer (relations); a
+killed boss's schemes die with it; Clean Hands pays ransom, a Jailbreaker Dread Pirate posts jailbreaks. Build order: 1 secret
+traits and brokers; 2 schemes and the AI's use of them, AI pilots taking broker jobs; 3 mission effects; 4 the Compact's dealing,
+freeport targets out; 5 learning and selling secrets; 6 storyline; 7 checks (ledger, mp, war check). Constants in `WKG`, untuned.
+- **A declared player faction is a target of schemes** (the user, 9 Dec 2026: "Schemes need to include a player faction once
+  declared meaning the ai will take actions against it."). Once a pilot declares, the AI bosses' schemes can name that faction's
+  Depots, Stations, colonies and treasury as targets (sabotage, heists, colony unrest, captures, cases at its places), and AI
+  pilots take those broker jobs out of view as they do against the powers. A stolen copy of a boss's schemes warns the player
+  faction what is aimed at it. Relations effects use the declared faction's own standing with each power (its row on the
+  Allegiance tab) where the powers would use `REL`.
+
+### Stage 1 as built: secret traits and brokers (9 Dec 2026, `16…yq_secret.js`, test `tools/tests/secret.py`)
+- Every boss has a secret trait, `scSecret(boss)` (a power id, 'pirate', or 'corp_<maker>'): rolled from a hash of the galaxy seed
+  and the boss's identity (leader name and number; the Dread Pirate's; the CEO's maker, generation, appointment time and public
+  trait), so the host and guests agree without sending it, and a new leader, Dread Pirate or CEO rolls again. Kept on the leader
+  (`L.sec`), the Dread Pirate (`D.sec`) and the corporation (`c.sec`).
+- **Name clash:** the Dread Pirate already has a public trait "Kingmaker", so its secret of that kind is **Kingbreaker** (pays for
+  work against whichever power is winning). Rename if you prefer.
+- Brokers (`scBossOf(g)`): contact → its patron (none for the Compact's), duty officer and liaison → their power, fixer → its maker's
+  CEO, a governor's aide → the colony's owner (a power or the Unbound; none at a Compact world), a stranger → none. Their role line
+  ends "a broker"; the client is never named.
+- The secret weights the broker's hidden offers (`SC_W`, untuned: each offer kept with `WKG.keep` × weight): Clean Hands keeps
+  35% and pays 1.5x; Squeaky clean offers no hidden work; Collector and Pattern Hunter pay 1.4x for salvage. Cases are never filtered.
+- An assignment taken records `a.boss` and `a.sec` for the later stages. The older on-foot tests switch `WKG.on` off so the kinds
+  they test are always on offer.
+
+### Stage 2 as built: schemes (9 Dec 2026, `16…yr_schemes.js`, test `tools/tests/schemes.py`)
+- **S.sch[boss]**: up to `WKG.schN` (3) open schemes, topped up every `WKG.schPer` (15 min), lapsing untaken after `WKG.schLife`
+  (1 h), all dropped when the boss changes (new leader, Dread Pirate or CEO). Made by the secret trait from real targets
+  (`scMake`): Spymaster archive heists or intel courier runs (its ally's too); Wrecker reactor, slip or array sabotage (even at peace);
+  Embezzler vault heists; Starver colony storehouse and power-plant sabotage; Hardliner captures against its worst enemy or relay
+  and array sabotage; Collector and Pattern Hunter ruin salvage, Scrapper capital wrecks; Agitator arms runs to a restless rival
+  colony's system or its ground defences; Clean Hands one now and then; Industrial spy R&D heists, Saboteur a rival maker's slip,
+  Fence and Jailbreaker courier runs; Kingbreaker sabotage on the strongest power. Squeaky clean schemes nothing.
+- **Victims include a declared player faction** (`pf:<founder>`): its Depots, Stations and colonies are targets like a power's.
+- **Brokers offer schemes** (within `WKG.schReach` 6 jumps of where you meet them) as ordinary assignments with the scheme's target;
+  never against your own power or faction. Taken, the scheme is yours; paid, it is done (`scDone`, stage 3's hook); failed or dropped,
+  it reopens. A broker's vault heist is done when you crack that vault and get out.
+- **The archive copy is schemes** (the player-facing "war picture" wording is now "schemes" throughout): the boss's open schemes,
+  its secret and its name. Sold to a duty officer of a power it names (or, as before, one at war with the schemer): guards doubled
+  at the named places for `WKG.guardT` (45 min, `sabGar` x2), relations −`WKG.relSold` (8), and a counter-scheme (sabotage) from the
+  buyer against the schemer. The journal lists copies you hold, in red where aimed at your own faction.
+- Not yet: AI pilots taking schemes out of view (the user's answer on the 30 Nov off-screen rule is pending); a player faction
+  acting on a copy beyond reading it; colony militia doubled (only station garrisons are).
+
+### Stage 3 as built: what on-foot work does to the galaxy (9 Dec 2026, `16…ys_schfx.js`, test `tools/tests/schfx.py`)
+All numbers untuned, in `WKG`.
+- **Caught or identified on a broker's job** (station or colony sabotage, a heist): the victim learns the client. Relations
+  between victim and client −6 (`relCaught`; a declared faction's standing with that power if the victim is a player faction); a
+  maker's CEO exposed is replaced by its board (new CEO, new secret, its schemes die); a Wrecker disowns you instead (the client
+  hidden, −4 more standing with the victim); a Clean Hands client pays your ransom from its own purse and you walk out ("Your
+  client paid …"). Nothing for freelance runs.
+- **Colony loyalty:** storehouse or power plant blown −10 at once; a saboteur caught by the militia +3; a case solved +5 at the
+  scene, a wrong accusation −5, a failed case −8 (a station scene: its owner's colonies in that system).
+- **Cases from schemes:** every case with a culprit has `cs.boss` (the old agent power if any; else a power other than the scene's
+  owner or the Dread Pirate; a sabotaged ship prefers a Saboteur CEO). The record clue adds "a credit chit traced to <boss>". Solved,
+  the boss is exposed as above (relations −`MYS.rel`, 12, as the old agent murders; a CEO replaced).
+- **Scheme courier packets:** an Agitator's arms run, delivered, −6 loyalty at its colony; a Spymaster's sealed report gives the
+  client the receiving power's schemes, acted on as a sold copy (guards, relations, counter-scheme).
+- **Flight recorders:** a capital wreck records who killed it (`s.lost`); its recorder handed in on any salvage assignment drops
+  relations between the wreck's power and the killer by 4 (once per wreck).
+- **A leader killed** (`succession(f,'killed')`, on foot or in flight): its home system's colonies −3 loyalty; its schemes die.
+
+### Stage 4 as built: the Compact deals and stays neutral (9 Dec 2026, `16…yt_compact.js`, test `tools/tests/compact.py`)
+- **Freeports are neutral ground** (the user's "Yes, freeports are neutral"): their service door lists nothing ("The Compact keeps
+  its freeports clean: no work here."), no vault heist, payday rumours never point at a freeport vault, no broker's sabotage or heist
+  names one. Compact colonies (not freeports) can still be hit. *Superseded:* the freeport targets and Compact vault of "Walk around
+  step 6, stage 2/3". `mp_stealth.py` (which ran its co-op sabotage at a freeport) turns `WKG.on` off.
+- **A dealer's "Any work going? Anything you'd buy?"** (back room or roaming; key 4, "Never mind" is now 5): up to 3 schemes of
+  bosses whose broker is more than a jump away, with where the broker stands; buying a name costs 300 cr (to the dealer's owner)
+  and holds that scheme for you 30 min; that broker (any of the boss's duty officers for a power) offers it to you however far
+  the target is. Journal: "Names you bought".
+- **Copies:** a dealer buys a copy of schemes or a design for 60% of the official price (from its owner's purse) and sells it on:
+  schemes to the first power they name (that power pays the dealer's owner, `HST.intel` capped as assignments are, and acts on it:
+  guards, relations, counter-scheme), a design to a random rival maker (which skips its design stage, as a fixer's purchase does).
+  Dealers don't yet sell copies to pilots.
+- **The cut:** a hidden job (an assignment with a client) paid in a freeport pays the Compact 10% of the fee, out of what you get.
+
+### Stage 5 as built: learning and selling a boss's secret (9 Dec 2026, `16…yu_secknow.js`, test `tools/tests/secknow.py`)
+- **For certain:** a copy of a power's schemes (the archive heist) shows its leader's secret; a contact at tier 3 answers "Who are we
+  really working for?" with the client and its secret. Kept in `P.secKnown[boss]` while that boss lasts.
+- **A hint:** after 3 paid jobs for one boss (`WKG.hintN`), the journal says what kind of work it favours (`SC_HINT`), without the name.
+- **Rumours:** up to 2 bosses whose home is in reach join a place's rumour pool (`WKG.rumN`); true by the source's reliability,
+  false ones name another trait from the same list. Journal: "The bosses behind the work".
+- **Selling:** a duty officer of another power buys a known leader's (or the Dread Pirate's) secret for 1,500 cr from its treasury,
+  and relations between buyer and that leader −5 (`WKG.secRel`); a fixer buys a rival CEO's. Once per boss per buyer.
+
+### Stage 6 as built: walk-around work in the storyline (9 Dec 2026, `16…yv_wkacts.js`, test `tools/tests/wkacts.py`)
+- **Moved** to the act where a pilot first meets them: the dealer (III); deck walking, safe, lock and the first case (IV);
+  colony sabotage (VI); the assassination (VII).
+- **New steps:** I a street walk (`street`); II buying from a vendor (`ok:vdbuy`) and a tram ride (`tram`); III a courier job for
+  a contact (`ok:wkgive`); IV walking your own base (`ownqm`) and winning a board game (`bdwin`); V a broker's job (`brokerdone`);
+  VI learning a boss's secret (`seclearn`); VII selling a scheme copy (`schsold`).
+- Act II's "Getting ready" cash is 4,800 (2,500, about 800 for a dealer's chart, about 1,500 for on-foot gear).
 
 ### Walk visuals: a polish pass on every on-foot place (graphics, 9 Dec 2026; approved by the user 8 Dec 2026)
 A graphics-only pass on the walk-around layer (the Lair, Depots and Stations, power stations and freeports, colony streets, boarding decks, the hotel). Nothing in it touches where you stand, what blocks you, a store, the ledger or a multiplayer message. All of it is in `src/js/16…_walkfx.js` (tunables in `WKFX`; `WKFX.on=false` draws the frame as it was), with three small hooks elsewhere: new uniforms in the mesh shader (`12_render.js`), one line in `lrDrawRoom` that draws the shadows, and one line in `iwBots` that notes where each robot was drawn.

@@ -19,6 +19,8 @@ async def main():
     await pg.evaluate("document.getElementById('mpName').value='Tester'");await pg.evaluate("document.getElementById('bLaunch').click()");await pg.wait_for_timeout(1500)
     await pg.wait_for_function('window.__dg&&__dg.ev("!!(S&&S.player)")',timeout=30000)
     ev=lambda c:pg.evaluate('c=>__dg.ev(c)',c)
+    # brokers' secret traits filter offers (secret.py tests them); off here so the kinds tested are always offered
+    await ev("(()=>{if(typeof WKG==='object')WKG.on=false;return 1})()")
     await ev("(()=>{htLock=function(){};return 1})()")
     r=json.loads(await ev("(()=>{const m=ptJump('cs_door');const H=LR;const t=(CW_SITE.def.panelHtml(H,'csab')||'').replace(/<[^>]+>/g,' ');return JSON.stringify({m,panel:H&&H.panel,n:(t.match(/Go in/g)||[]).length,all:['Storehouse','Power plant','Treasury vault','Ground defences'].every(k=>t.includes(k))})})()"))
     chk('a colony you visit has a service door: F lists the storehouse, power plant, vault and ground defences',r['panel']=='csab' and r['n']==4 and r['all'],r)

@@ -1,7 +1,7 @@
 // ============================================================ STEP 6: heist jobs, payday rumours, dragging bodies (8 Dec 2026; Opus)
 // The user's "Go" on the list after co-op and the graphics pass. UNTUNED: MOR.
 //   HEIST JOBS  a maker's fixer wants a rival maker's design (one running an R&D project, copied at its home lab); a contact from
-//             tier 2 wants a power's war picture (copied in that power's archive). The job is done when you hold that copy; paid in
+//             tier 2 wants a power's schemes (copied in that power's archive). The job is done when you hold that copy; paid in
 //             person from the giver's purse, and the copy is handed over then (you no longer hold it to sell elsewhere).
 //   PAYDAY    a place's garrison is paid out of its vault now and then (MOR.pay: a seeded hour per place, by the galaxy's seed): while
 //             it is, a cracked vault gives MOR.pay.k times as much (still from the owner's treasury, capped at MOR.pay.cap of it).
@@ -24,7 +24,7 @@ WK_KN.heist='Heist';WKA.pay.heist=HST.rd;
 {const o=wkOffers;wkOffers=function(g,pl,P){const out=o.apply(this,arguments);try{if(!HST.on||!(g.kind==='fixer'||g.kind==='contact'))return out;const tier=g.kind==='contact'?wkTier(P,g.id):1;if(g.kind==='contact'&&tier<2)return out;
     const per=Math.floor(S.T/WK.per),key=`${g.id}|heist|${per}|h`;if((P.wkDecl||{})[key]||(P.asg||[]).some(a=>a.key===key))return out;const r=wkRng('hs|'+key+'|'+pkeyOf(P)),near=R=>R&&HOP[pl.sid]&&HOP[pl.sid][R.sid]!==undefined&&HOP[pl.sid][R.sid]<=MOR.heist.reach+tier;let tgt=null,txt='';
     if(g.kind==='fixer'){const me=String(g.payer).replace(/^corp_/,''),L=Object.keys(MAKERS).filter(m=>m!==me&&ceOf(m)&&!ceOf(m).dead&&ceOf(m).rd&&near(mkAtHome(m))).sort();if(!L.length)return out;const m=L[Math.floor(r()*L.length)],R=mkAtHome(m);tgt={sid:R.sid,what:'rd',m};txt=`${MAKERS[m].name} are working on something at ${R.name} (${DEF[R.sid].name}). Copy the design out of their R&D lab and bring it to me. Their project goes back a stage; ours skips one.`}
-    else{const fs=FAC_IDS.filter(f=>f!==g.payer),L=Object.values(S.stations).filter(R=>R&&R.hull>0&&fs.includes(R.owner)&&near(R)).sort((a,b)=>a.sid<b.sid?-1:1);if(!L.length)return out;const R=L[Math.floor(r()*L.length)];tgt={sid:R.sid,what:'intel',f:R.owner};txt=`${sideName(R.owner)} keep their war picture in the archive at ${R.name} (${DEF[R.sid].name}). Copy it and bring it to me. Nobody needs to know who asked.`}
+    else{const fs=FAC_IDS.filter(f=>f!==g.payer),L=Object.values(S.stations).filter(R=>R&&R.hull>0&&fs.includes(R.owner)&&near(R)).sort((a,b)=>a.sid<b.sid?-1:1);if(!L.length)return out;const R=L[Math.floor(r()*L.length)];tgt={sid:R.sid,what:'intel',f:R.owner};txt=`${sideName(R.owner)} keep their schemes in the archive at ${R.name} (${DEF[R.sid].name}). Copy it and bring it to me. Nobody needs to know who asked.`}
     const base=tgt.what==='rd'?HST.rd:HST.intel,cap=Math.floor(wkPurse(g.payer)*WKA.cap),pay=Math.min(cap,Math.round(base*MOR.heist.k*(1+WKA.pay.tier*(tier-1))/10)*10);if(pay<WKA.min)return out;
     out.push({key,kind:'heist',tgt,sid:tgt.sid,pay,txt})}catch(e){lrErr(e)}return out}}
 function morMatch(a,x){return a.tgt.what==='rd'?x.k==='rd'&&x.m===a.tgt.m:x.k==='intel'&&x.f===a.tgt.f}
@@ -43,7 +43,7 @@ function morDrag(H){const B=H.bd;if(B.drag){B.drag=null;bdSay(B,'You put the bod
 // slower with a body: the walk's own pace, scaled while you drag (bdTick reads B.dragK)
 {const o=stlTick;stlTick=function(H,dt){const r=o.apply(this,arguments);try{H.bd.dragK=H.bd.drag?MOR.drag.spd:1}catch(e){}return r}}
 // ---- the storyline: Act V beside the heist (a job for someone, or a payday)
-(function(){if(typeof ACTS==='undefined')return;const a=ACTS.find(a=>a.n===5);if(a&&!a.steps.some(s=>s[0]==='v_hsjob'))a.steps.push(['v_hsjob','Pull a heist for someone: a fixer\'s design or a contact\'s war picture, delivered',700,P=>(P.asg||[]).some(x=>x.kind==='heist'&&x.state==='paid')])})();
+(function(){if(typeof ACTS==='undefined')return;const a=ACTS.find(a=>a.n===5);if(a&&!a.steps.some(s=>s[0]==='v_hsjob'))a.steps.push(['v_hsjob','Pull a heist for someone: a fixer\'s design or a contact\'s schemes, delivered',700,P=>(P.asg||[]).some(x=>x.kind==='heist'&&x.state==='paid')])})();
 // ---- the playtest menu
 if(typeof PT_J!=='undefined'){PT_J.push(
   ['hs_payday','Heists','A vault on payday (inside, the way cleared)','the pay chest is in: the cut is bigger (still from the treasury)',()=>{const R=ptSabPlace();if(!R)return'No Varkesh station.';const o=morPayday;morPayday=X=>X&&X.sid===R.sid?true:o(X);return ptHsIn('vault',ptSabAtObj)}],

@@ -34917,7 +34917,7 @@ if(typeof PT_J!=='undefined'){PT_J.push(
 //   VAULT     anywhere a treasury stands behind the place (a power's, the Compact's at a freeport, the Unbound's at a haven): crack it
 //             (the hacking puzzle a tier up) and HST.vault[kind] cr (or HST.vaultK of the treasury, if less) move from that treasury
 //             to you at once (credits weigh nothing).
-//   ARCHIVE   a power's station: its war picture (fleets, warehouses). A data copy you carry; sell it to a duty officer of a power at
+//   ARCHIVE   a power's station: its schemes (the hidden jobs its leader has out, and the leader's secret). A data copy you carry; sell it to a duty officer of a power at
 //             war with it, paid from that power's treasury (HST.intel, capped as assignments are). The buyer's sight of the seller's
 //             systems is recorded (S.hsIntel) for HST.intelT s. FLAG: the AI powers see the whole galaxy already, so this has no
 //             effect on them yet; a fog of war for the AI is a separate design.
@@ -34932,7 +34932,7 @@ if(typeof PT_J!=='undefined'){PT_J.push(
 // Heat and standing on the way out follow the sabotage rules (identified only). UNTUNED: HST. Co-op: each pilot's bag is their own
 // (P.wkBag), but co-op on a stealth run is not in yet (flag).
 const HST={on:true,vault:{core:12000,station:6000,depot:3500,freeport:3500},vaultK:.08,intel:4500,intelT:2700,rd:5000,dupK:.25,
-  t:{vault:{name:'Vault',room:'Vault',use:'Crack the vault'},intel:{name:'Archive',room:'Archive',use:'Copy the war picture'},rd:{name:'R&D lab',room:'R&D lab',use:'Copy the design'},proto:{name:'Prototype lab',room:'Prototype lab',use:'Open the lab'}},
+  t:{vault:{name:'Vault',room:'Vault',use:'Crack the vault'},intel:{name:'Archive',room:'Archive',use:'Copy the schemes'},rd:{name:'R&D lab',room:'R&D lab',use:'Copy the design'},proto:{name:'Prototype lab',room:'Prototype lab',use:'Open the lab'}},
   order:['vault','intel','rd','proto']};
 // the maker whose home this is, with a project running
 function hsMaker(R){for(const m in MAKERS){let h=null;try{h=mkAtHome(m)}catch(e){}const c=ceOf(m);if(h&&h.sid===R.sid&&c&&!c.dead&&c.rd)return m}return null}
@@ -34943,7 +34943,7 @@ function hsProtoInv(m,R){const c=ceOf(m),out=[];if(c&&c.rd&&c.rd.proto)for(const
 function hsVaultCut(R){const k=R.kind==='core'?'core':R.owner==='neutral'?'freeport':R.pst?'station':'depot',o=hsPurse(R);return o?Math.max(0,Math.floor(Math.min(HST.vault[k],(S.econ.treasury[o]||0)*HST.vaultK))):0}
 // ---- the door's list: the heists below the sabotage targets
 {const o=sabDoorHtml;sabDoorHtml=function(H){let h=o.apply(this,arguments);try{const R=H.R,P=S.player;if(!HST.on||sabMay(R,P))return h;const L=hsTargets(R);if(!L.length)return h;const m=hsMaker(R);
-    const row=k=>{const T=HST.t[k],sub=k==='vault'?`${fmt(hsVaultCut(R))} cr from ${sideName(R.owner)}'s treasury`:k==='intel'?`${sideName(R.owner)}'s war picture: sell it to a power at war with them`:k==='rd'?`${MAKERS[m].name}'s design: their project goes back a stage; sell the copy to another maker`:`${MAKERS[m].name}'s prototype parts and components: as much as you can carry (${wkCap(P)} t)`;
+    const row=k=>{const T=HST.t[k],sub=k==='vault'?`${fmt(hsVaultCut(R))} cr from ${sideName(R.owner)}'s treasury`:k==='intel'?`${sideName(R.owner)}'s schemes: sell them to a power they name, or one at war with them`:k==='rd'?`${MAKERS[m].name}'s design: their project goes back a stage; sell the copy to another maker`:`${MAKERS[m].name}'s prototype parts and components: as much as you can carry (${wkCap(P)} t)`;
       return`<div style="display:flex;gap:10px;align-items:center;margin:0 0 8px"><div style="flex:1"><b>${esc(T.name)}</b><div class="note" style="margin:2px 0 0">${esc(sub)}</div></div><button class="btn" type="button" data-lr="hsgo" data-arg="${k}">Go in</button></div>`};
     const add=`<div class="lab" style="margin:10px 0 6px;text-align:left">Heists</div><div style="text-align:left">${L.map(row).join('')}</div>`,i=h.lastIndexOf('<div class="note" style="margin:8px 0 0">');return i>0?h.slice(0,i)+add+h.slice(i):h+add}catch(e){lrErr(e)}return h}}
 {const d=DR_SITE.def,o=d.panelAct;d.panelAct=function(H,a,arg){if(a==='hsgo'){const m=hsEnter(H.R,arg);if(m){dockErr=m;try{lrPanelDraw()}catch(e){}}return}return o.apply(this,arguments)}}
@@ -34963,7 +34963,7 @@ function hsEnter(R,what){const P=S.player,why=sabMay(R,P);if(why)return why;if(!
 {const o=bdHackHtml;bdHackHtml=function(H){const h=o.apply(this,arguments);return H&&H.hack&&H.hack.what==='hs'?h.replace('Door lock',esc(HST.t[H.mis.hs.what].name)):h}}
 function hsCrack(H){const B=H.bd,X=B.hs=B.hs||{},M=H.mis,Y=M.hs,R=S.stations[Y.sid],P=S.player;X.open=1;bdSnd('hackOk');
   if(Y.what==='vault'){const o=hsPurse(R),n=hsVaultCut(R),got=n>0?transfer(o,'player',n):0;Y.took.cr=got;B.stl.obj=1;bdSay(B,`The vault: ${fmt(got)} cr are yours. Now get out unseen`)}
-  else if(Y.what==='intel'){Y.took.data={k:'intel',f:R.owner,T:S.T};B.stl.obj=1;bdSay(B,`${sideName(R.owner)}'s war picture, copied. Sell it to a power at war with them`)}
+  else if(Y.what==='intel'){Y.took.data={k:'intel',f:R.owner,T:S.T};B.stl.obj=1;bdSay(B,`${sideName(R.owner)}'s schemes, copied. Sell them to a power they name, or one at war with them`)}
   else if(Y.what==='rd'){const c=ceOf(Y.m),p=c&&c.rd;if(p){Y.took.data={k:'rd',m:Y.m,id:p.id,g:p.g,T:S.T};Y.back=hsSetBack(p)}B.stl.obj=1;bdSay(B,`${MAKERS[Y.m].name}'s design, copied: their project is set back. Sell the copy to another maker`)}
   else{B.stl.obj=1;lrPanel('hsloot');bdSay(B,'The lab is open: take what you can carry')}}
 // the victim's project goes back a stage
@@ -34981,7 +34981,7 @@ function hsTake(H,i){const M=H.mis,Y=M.hs,R=S.stations[Y.sid],P=S.player,L=hsPro
 function hsDone(o,M){const P=S.player,Y=M.hs,R=S.stations[Y.sid],caught=o.res==='down';
   if(caught){if(Y.took.cr>0){const o2=hsPurse(R)||'neutral';transfer('player',o2,Math.min(Y.took.cr,Math.max(0,Math.floor(P.credits))))}const bag=wkBag(P);for(const g of Y.took.goods){const n=Math.min(g.n,bag[g.k]||0);if(n<=0)continue;inv.take(bag,g.k,n);const c=ceOf(Y.m);inv.add(g.src==='proto'&&c&&c.rd?c.rd.proto:mkStock(R),g.k,n)}Y.took={cr:0,goods:[],data:null}}
   else{if(Y.took.data){P.hsData=P.hsData||[];P.hsData.push(Y.took.data)}let del='';if(Y.took.goods.length)try{del=wkDeliver(P,{tgt:{sid:Y.sid}})||''}catch(e){lrErr(e)}
-    const got=Y.took.cr||Y.took.goods.length||Y.took.data;if(got){try{stEv(P,'heistdone')}catch(e){}feed(`✓ Heist at ${R?R.name:'the station'}: ${Y.took.cr?fmt(Y.took.cr)+' cr':''}${Y.took.data?(Y.took.data.k==='intel'?`${sideName(Y.took.data.f)}'s war picture`:`${MAKERS[Y.took.data.m].name}'s design`)+' (to sell)':''}${Y.took.goods.length?'goods':''}. ${del}`,'good')}}
+    const got=Y.took.cr||Y.took.goods.length||Y.took.data;if(got){try{stEv(P,'heistdone')}catch(e){}feed(`✓ Heist at ${R?R.name:'the station'}: ${Y.took.cr?fmt(Y.took.cr)+' cr':''}${Y.took.data?(Y.took.data.k==='intel'?`${sideName(Y.took.data.f)}'s schemes`:`${MAKERS[Y.took.data.m].name}'s design`)+' (to sell)':''}${Y.took.goods.length?'goods':''}. ${del}`,'good')}}
   // the rest is the sabotage's coming out: heat and standing if identified, the ransom if caught, back on the public deck
   return sabDone(o,Object.assign({},M,{sab:{what:'reactor',sid:Y.sid,owner:Y.owner},sabSet:false,sabBlown:true,sabDoneNow:false,hsQuiet:1}))}
 // ---- selling what you copied: a duty officer at war with the archive's power; another maker's fixer for a design
@@ -34989,9 +34989,9 @@ function hsBuyerFor(g,P){const L=P.hsData||[];if(g.kind==='official'&&FAC_IDS.in
 function hsSell(P,g,i){const x=(P.hsData||[])[i];if(!x)return'';const cap=Math.floor(wkPurse(g.payer)*WKA.cap),dupKey=x.k==='intel'?x.f:'rd:'+x.m,dup=((S.hsIntel||{})[g.payer]||{})[dupKey]>S.T,pay=Math.round(Math.min(cap,x.k==='intel'?HST.intel:HST.rd)*(dup?HST.dupK:1)),got=pay>0?transfer(g.payer,'player',pay):0;P.hsData.splice(i,1);
   if(x.k==='intel'){S.hsIntel=S.hsIntel||{};(S.hsIntel[g.payer]=S.hsIntel[g.payer]||{})[x.f]=S.T+HST.intelT;if(!dup)try{standWork(P,g.payer,4,'war intel')}catch(e){}}
   else{S.hsIntel=S.hsIntel||{};(S.hsIntel[g.payer]=S.hsIntel[g.payer]||{})[dupKey]=S.T+HST.intelT;const b=g.payer.slice(5),c=ceOf(b);if(c&&c.rd&&c.rd.stage==='design')c.rd.until=S.T}
-  try{stEv(P,'heistsold')}catch(e){}return`✓ Sold: ${x.k==='intel'?`${sideName(x.f)}'s war picture`:`${MAKERS[x.m].name}'s design`} for ${fmt(got)} cr${dup?' (they bought one of these lately: a quarter of the price)':''}.`}
+  try{stEv(P,'heistsold')}catch(e){}return`✓ Sold: ${x.k==='intel'?`${sideName(x.f)}'s schemes`:`${MAKERS[x.m].name}'s design`} for ${fmt(got)} cr${dup?' (they bought one of these lately: a quarter of the price)':''}.`}
 {const o=wkGiverTalk;wkGiverTalk=function(H,gid,i0){const r=o.apply(this,arguments);try{const P=S.player,pl=wkPlaceH(H),g=pl&&wkGiversAt(pl,P).find(x=>x.id===gid),D=H.wkD;if(!g||!D)return r;const i=hsBuyerFor(g,P);if(i<0)return r;const x=P.hsData[i];
-    D.opts.splice(Math.max(0,D.opts.length-1),0,{t:`"I have something you'll want." (${x.k==='intel'?sideName(x.f)+'\'s war picture':MAKERS[x.m].name+'\'s design'})`,fn:H2=>{dockClick('hssell',[pl.k,g.id,i].join('|~|'));const m=dockErr;wkGiverTalk(H2,gid,0);H2.wkD.lines.unshift(m);dockErr=''}});try{lrPanelDraw()}catch(e){}}catch(e){lrErr(e)}return r}}
+    D.opts.splice(Math.max(0,D.opts.length-1),0,{t:`"I have something you'll want." (${x.k==='intel'?sideName(x.f)+'\'s schemes':MAKERS[x.m].name+'\'s design'})`,fn:H2=>{dockClick('hssell',[pl.k,g.id,i].join('|~|'));const m=dockErr;wkGiverTalk(H2,gid,0);H2.wkD.lines.unshift(m);dockErr=''}});try{lrPanelDraw()}catch(e){}}catch(e){lrErr(e)}return r}}
 {const o=dockAction;dockAction=function(act,arg){if(act==='hssell'){const[pk,gid,i]=String(arg).split('|~|'),P=S.player,{g}=wkGiverOf(pk,gid,P);dockErr=g?hsSell(P,g,+i):'They are not here.';return}return o.apply(this,arguments)}}
 // ---- the storyline: Act V beside sabotage
 (function(){if(typeof ACTS==='undefined')return;const a=ACTS.find(a=>a.n===5);if(a&&!a.steps.some(s=>s[0]==='v_heist'))a.steps.push(['v_heist','Pull a heist: through a service door, take a vault, a design or a prototype, and get it out',900,P=>stCt(P,'heistdone')>=1])})();
@@ -35043,7 +35043,7 @@ function cellStart(P,R,M){const F=bdFoot(),seized=[],take=(t,k,label,price)=>{if
   try{if($('dock').hidden)openDock('home')}catch(e){}cellShow()}
 function cellFree(P,how){const C=cellOf(P);if(!C)return;const R=cellPlace(C),wd=cellWord(C);P.cell=null;
   for(const Q of allPilots())for(const a of(Q&&Q.asg)||[])if(a.kind==='jailbreak'&&a.state==='open'&&a.tgt.pid===pkeyOf(P)){a.state=how==='jailbreak'&&Q.jbDoing?'paid':'failed';a.why=how==='jailbreak'?'':'They are out.';a.paidT=S.T}
-  cellShow();const txt=how==='ransom'?`You paid ${fmt(C.paid||0)} cr and walked out of the cells at ${R?R.name:wd}.`:how==='wait'?`Released from the cells at ${R?R.name:wd} (standing −${CELL.stand} with ${sideName(C.owner)}).`:how==='escape'?`You broke out of the cells at ${R?R.name:wd}. They will be looking for you.`:`Your friends broke you out of the cells at ${R?R.name:wd}.`;
+  cellShow();const txt=how==='ransom'?`You paid ${fmt(C.paid||0)} cr and walked out of the cells at ${R?R.name:wd}.`:how==='wait'?`Released from the cells at ${R?R.name:wd} (standing −${CELL.stand} with ${sideName(C.owner)}).`:how==='client'?`Your client paid ${fmt(C.paid||0)} cr for you, quietly, and you walked out of the cells at ${R?R.name:wd}.`:how==='escape'?`You broke out of the cells at ${R?R.name:wd}. They will be looking for you.`:`Your friends broke you out of the cells at ${R?R.name:wd}.`;
   keyFeed(pkeyOf(P),'🔓 '+txt,'good');try{if(P===S.player&&$('dock').hidden)openDock('home')}catch(e){}try{save()}catch(e){}}
 function cellRansom(P){const C=cellOf(P);if(!C)return'';const to=S.econ.treasury[C.owner]!==undefined?C.owner:'neutral',paid=transfer('player',to,Math.min(C.ransom,Math.max(0,Math.floor(P.credits))));C.paid=paid;cellFree(P,'ransom');return''}
 // waited out: released when the time is up (the galaxy's own tick), standing lost with the captor
@@ -36065,7 +36065,7 @@ function milLivery(L0,H,n){const M=MIL_ART,fi=Math.max(0,H.bd.foes.findIndex(f=>
 // ============================================================ STEP 6: heist jobs, payday rumours, dragging bodies (8 Dec 2026; Opus)
 // The user's "Go" on the list after co-op and the graphics pass. UNTUNED: MOR.
 //   HEIST JOBS  a maker's fixer wants a rival maker's design (one running an R&D project, copied at its home lab); a contact from
-//             tier 2 wants a power's war picture (copied in that power's archive). The job is done when you hold that copy; paid in
+//             tier 2 wants a power's schemes (copied in that power's archive). The job is done when you hold that copy; paid in
 //             person from the giver's purse, and the copy is handed over then (you no longer hold it to sell elsewhere).
 //   PAYDAY    a place's garrison is paid out of its vault now and then (MOR.pay: a seeded hour per place, by the galaxy's seed): while
 //             it is, a cracked vault gives MOR.pay.k times as much (still from the owner's treasury, capped at MOR.pay.cap of it).
@@ -36088,7 +36088,7 @@ WK_KN.heist='Heist';WKA.pay.heist=HST.rd;
 {const o=wkOffers;wkOffers=function(g,pl,P){const out=o.apply(this,arguments);try{if(!HST.on||!(g.kind==='fixer'||g.kind==='contact'))return out;const tier=g.kind==='contact'?wkTier(P,g.id):1;if(g.kind==='contact'&&tier<2)return out;
     const per=Math.floor(S.T/WK.per),key=`${g.id}|heist|${per}|h`;if((P.wkDecl||{})[key]||(P.asg||[]).some(a=>a.key===key))return out;const r=wkRng('hs|'+key+'|'+pkeyOf(P)),near=R=>R&&HOP[pl.sid]&&HOP[pl.sid][R.sid]!==undefined&&HOP[pl.sid][R.sid]<=MOR.heist.reach+tier;let tgt=null,txt='';
     if(g.kind==='fixer'){const me=String(g.payer).replace(/^corp_/,''),L=Object.keys(MAKERS).filter(m=>m!==me&&ceOf(m)&&!ceOf(m).dead&&ceOf(m).rd&&near(mkAtHome(m))).sort();if(!L.length)return out;const m=L[Math.floor(r()*L.length)],R=mkAtHome(m);tgt={sid:R.sid,what:'rd',m};txt=`${MAKERS[m].name} are working on something at ${R.name} (${DEF[R.sid].name}). Copy the design out of their R&D lab and bring it to me. Their project goes back a stage; ours skips one.`}
-    else{const fs=FAC_IDS.filter(f=>f!==g.payer),L=Object.values(S.stations).filter(R=>R&&R.hull>0&&fs.includes(R.owner)&&near(R)).sort((a,b)=>a.sid<b.sid?-1:1);if(!L.length)return out;const R=L[Math.floor(r()*L.length)];tgt={sid:R.sid,what:'intel',f:R.owner};txt=`${sideName(R.owner)} keep their war picture in the archive at ${R.name} (${DEF[R.sid].name}). Copy it and bring it to me. Nobody needs to know who asked.`}
+    else{const fs=FAC_IDS.filter(f=>f!==g.payer),L=Object.values(S.stations).filter(R=>R&&R.hull>0&&fs.includes(R.owner)&&near(R)).sort((a,b)=>a.sid<b.sid?-1:1);if(!L.length)return out;const R=L[Math.floor(r()*L.length)];tgt={sid:R.sid,what:'intel',f:R.owner};txt=`${sideName(R.owner)} keep their schemes in the archive at ${R.name} (${DEF[R.sid].name}). Copy it and bring it to me. Nobody needs to know who asked.`}
     const base=tgt.what==='rd'?HST.rd:HST.intel,cap=Math.floor(wkPurse(g.payer)*WKA.cap),pay=Math.min(cap,Math.round(base*MOR.heist.k*(1+WKA.pay.tier*(tier-1))/10)*10);if(pay<WKA.min)return out;
     out.push({key,kind:'heist',tgt,sid:tgt.sid,pay,txt})}catch(e){lrErr(e)}return out}}
 function morMatch(a,x){return a.tgt.what==='rd'?x.k==='rd'&&x.m===a.tgt.m:x.k==='intel'&&x.f===a.tgt.f}
@@ -36107,7 +36107,7 @@ function morDrag(H){const B=H.bd;if(B.drag){B.drag=null;bdSay(B,'You put the bod
 // slower with a body: the walk's own pace, scaled while you drag (bdTick reads B.dragK)
 {const o=stlTick;stlTick=function(H,dt){const r=o.apply(this,arguments);try{H.bd.dragK=H.bd.drag?MOR.drag.spd:1}catch(e){}return r}}
 // ---- the storyline: Act V beside the heist (a job for someone, or a payday)
-(function(){if(typeof ACTS==='undefined')return;const a=ACTS.find(a=>a.n===5);if(a&&!a.steps.some(s=>s[0]==='v_hsjob'))a.steps.push(['v_hsjob','Pull a heist for someone: a fixer\'s design or a contact\'s war picture, delivered',700,P=>(P.asg||[]).some(x=>x.kind==='heist'&&x.state==='paid')])})();
+(function(){if(typeof ACTS==='undefined')return;const a=ACTS.find(a=>a.n===5);if(a&&!a.steps.some(s=>s[0]==='v_hsjob'))a.steps.push(['v_hsjob','Pull a heist for someone: a fixer\'s design or a contact\'s schemes, delivered',700,P=>(P.asg||[]).some(x=>x.kind==='heist'&&x.state==='paid')])})();
 // ---- the playtest menu
 if(typeof PT_J!=='undefined'){PT_J.push(
   ['hs_payday','Heists','A vault on payday (inside, the way cleared)','the pay chest is in: the cut is bigger (still from the treasury)',()=>{const R=ptSabPlace();if(!R)return'No Varkesh station.';const o=morPayday;morPayday=X=>X&&X.sid===R.sid?true:o(X);return ptHsIn('vault',ptSabAtObj)}],
@@ -36700,7 +36700,7 @@ function huCollector(P,id){const h=huById(id),q=h&&huOf(P,id);if(!q||q.st!=='log
   if(h.trap){const s=ruById(h.trap);if(s){s.found=s.found||{};ruFound(s,P,'the collector marked it on your chart')}}huStep(P,h,'frag',`The collector: two key fragments. ${huFragTxt(h)}.`);return`"Two fragments open it. One sits in an archive: ${h.arch&&S.stations[h.arch]?S.stations[h.arch].name:'?'}. The other in a trapped ruin I'll mark for you. Don't come back."`}
 {const o=lrUseS;lrUseS=function(s){const H=LR;if(H&&s&&s.huCol){const id=s.huCol;wkTalk(H,{who:'A collector',sub:'of ancient things',lines:['"You have the log. So you know what it is. What do you want from me?"'],opts:[{t:`"Where are the key fragments?" (${fmt(MHU.collector)} cr)`,fn:H2=>{dockClick('hucol',id);const m=dockErr;dockErr='';wkTalk(H2,{who:'A collector',sub:'',lines:[m],opts:[{t:'"…"',a:'bye'}]})}},{t:'"Nothing."',a:'bye'}]});return}return o.apply(this,arguments)}}
 // ---- the fragments: an archive heist, a trapped ruin's last chamber
-{const o=hsDone;hsDone=function(o2,M){try{const Y=M&&M.hs;if(Y&&Y.what==='intel'&&Y.took&&Y.took.data&&o2.res!=='down'){const P=S.player;for(const h of huAll()){const q=huOf(P,h.id);if(q&&q.st==='frag'&&h.arch===Y.sid&&!q.arch){q.arch=1;keyFeed(pkeyOf(P),`⌖ In the archive, beside the war picture: a key fragment for the ${h.kind==='rare'?'sealed vault':'ancient hull'}.`,'good');huFragsDone(P,h)}}}}catch(e){lrErr(e)}return o.apply(this,arguments)}}
+{const o=hsDone;hsDone=function(o2,M){try{const Y=M&&M.hs;if(Y&&Y.what==='intel'&&Y.took&&Y.took.data&&o2.res!=='down'){const P=S.player;for(const h of huAll()){const q=huOf(P,h.id);if(q&&q.st==='frag'&&h.arch===Y.sid&&!q.arch){q.arch=1;keyFeed(pkeyOf(P),`⌖ In the archive, beside the schemes: a key fragment for the ${h.kind==='rare'?'sealed vault':'ancient hull'}.`,'good');huFragsDone(P,h)}}}}catch(e){lrErr(e)}return o.apply(this,arguments)}}
 {const d=BD_WRK.def,o=d.use;d.use=function(H,s){const M=H&&H.mis;try{if(M&&M.tgt&&M.tgt.ru&&s&&(s.helm||(s.wkCache!==undefined&&M.lay.caches[s.wkCache]&&M.lay.caches[s.wkCache].last))&&!H.mirror){const P=S.player;
       for(const h of huAll()){const q=huOf(P,h.id);if(q&&q.st==='frag'&&h.trap===M.tgt.ru&&!q.trap){q.trap=1;bdSay(H.bd,'Under the last cache: a key fragment, old as the gates');keyFeed(pkeyOf(P),`⌖ A key fragment, in the last chamber of the trapped ruin.`,'good');huFragsDone(P,h)}}
       // the sealed vault on a hunt ship
@@ -36987,6 +36987,390 @@ const VEM_TXT='cracked lately: empty until its next payday';
 {const o=csDone;csDone=function(ob,M){const r=o.apply(this,arguments);try{if(ob&&ob.res==='down'&&M&&M.sab&&M.sab.what==='cvault'&&M.sab.col!==undefined)vemClear('col'+M.sab.col)}catch(e){lrErr(e)}return r}}
 // ---- the playtest menu: a jump always finds the vaults full (a jump is a fresh start, not a second visit)
 {const o=ptJump;ptJump=function(){if(S&&S.hsEmpty)S.hsEmpty={};return o.apply(this,arguments)}}
+
+// ============================================================ Secret traits and brokers (the user, 8 Dec 2026, agreed; built 9 Dec 2026)
+// "Walk-around missions that move the galaxy", stage 1 (BEYOND_DESIGN.md: "Proposal: secret traits and schemes behind the on-foot
+// jobs" and "Walk-around missions that move the galaxy: agreed"). Every hidden job on foot is ordered by someone powerful: a power's
+// leader, the Dread Pirate or a maker's CEO. The giver a pilot talks to is only the BROKER and never names the client.
+//   - Each boss keeps its public traits and rolls ONE secret trait (powers 8, CEOs 6, the Dread Pirate 3). A new leader, a new
+//     Dread Pirate or a new CEO rolls a new one. The roll is a hash of the galaxy seed and the boss's identity, so the host and
+//     every guest agree without sending it; nothing shows it until the pilot learns it (stage 5).
+//   - Brokers: a power's contact, duty officer, liaison and a governor's aide at its colony work for its leader; the Unbound contact
+//     and an aide at an Unbound colony for the Dread Pirate; a maker's fixer for its CEO. The Compact's contact and aides at Compact
+//     worlds order nothing (the Compact deals, stage 4); a stranger is its own client.
+//   - The secret weights which hidden jobs the broker offers (SC_W: salvage, capture, courier, sabotage, heist) and adds its twist:
+//     Clean Hands rarely offers but pays half again; Squeaky clean offers no hidden work; Collector and Pattern Hunter pay more for
+//     salvage. A case (a mystery) is not hidden work and is never filtered.
+//   - Each assignment taken records its client (a.boss) and the client's secret at the time (a.sec), for the later stages (a caught
+//     pilot names the client; a Wrecker disowns; Clean Hands pays the ransom).
+// Dread Pirate's "Kingmaker" is already one of its public traits (16zc_dread.js), so its secret of that kind is named Kingbreaker
+// here (pays for work against whichever power is winning). UNTUNED: WKG.
+const WKG={on:true,keep:.7,cleanPay:1.5,cleanKeep:.35,collectorPay:1.4};
+const SC_SEC={pow:['Spymaster','Wrecker','Embezzler','Starver','Hardliner','Collector','Agitator','Clean Hands'],
+  ceo:['Industrial spy','Saboteur','Fence','Scrapper','Squeaky clean','Pattern Hunter'],
+  dp:['Jailbreaker','Fence','Kingbreaker']};
+// how likely each broker's offer of a kind survives (x WKG.keep, capped at 1); missing kinds 1
+const SC_W={
+  'Spymaster':{heist:2,courier:1.5,sabotage:.6,salvage:.6,capture:.6},
+  'Wrecker':{sabotage:2,capture:1,heist:.6,courier:.6,salvage:.5},
+  'Embezzler':{heist:2,courier:1,sabotage:.5,salvage:.7,capture:.6},
+  'Starver':{sabotage:2,courier:.8,heist:.6,salvage:.6,capture:.6},
+  'Hardliner':{capture:2,sabotage:1.4,heist:.6,courier:.6,salvage:.5},
+  'Collector':{salvage:2,heist:.8,courier:.8,sabotage:.4,capture:.5},
+  'Agitator':{courier:2,sabotage:1.4,heist:.6,salvage:.5,capture:.6},
+  'Clean Hands':{},
+  'Industrial spy':{heist:2,courier:1,salvage:.7,sabotage:.5},
+  'Saboteur':{sabotage:2,heist:1,courier:.7,salvage:.6},
+  'Fence':{courier:2,heist:1.2,salvage:1,sabotage:.5,capture:.6},
+  'Scrapper':{salvage:2,courier:.8,heist:.6,sabotage:.5},
+  'Squeaky clean':{salvage:0,capture:0,courier:0,sabotage:0,heist:0},
+  'Pattern Hunter':{salvage:2,heist:1,courier:.7,sabotage:.4},
+  'Jailbreaker':{courier:1.2,salvage:1,heist:1,sabotage:.8,capture:1},
+  'Kingbreaker':{sabotage:2,heist:1,courier:.8,salvage:.6,capture:1}};
+const SC_HIDDEN=['salvage','capture','courier','sabotage','heist'];
+// a boss is a power id, 'pirate', or 'corp_<maker>'
+function scBossName(b){if(!b)return'';if(b==='pirate')return(typeof dpName==='function'?dpName():'the Dread Pirate');if(String(b).startsWith('corp_')){const m=b.slice(5),c=ceOf(m);return`${(c&&c.name)||MAKERS[m].name}'s CEO`}const L=leaderOf(b);return L?`${L.title||'Leader'} ${L.name} of ${sideName(b)}`:sideName(b)}
+function scBossKind(b){return!b?null:b==='pirate'?'dp':String(b).startsWith('corp_')?'ceo':FAC_IDS.includes(b)?'pow':null}
+// the boss's secret trait (rolled on first look, again for a new leader, Dread Pirate or CEO)
+function scSecret(b){if(!WKG.on||!S||!b)return null;const k=scBossKind(b);try{
+  if(k==='pow'){const L=leaderOf(b);if(!L)return null;const id=b+'|'+L.name+'|'+(L.n||1);if(!L.sec||L.secId!==id){L.sec=wkPick(wkRng('sec|'+id),SC_SEC.pow);L.secId=id}return L.sec}
+  if(k==='dp'){const D=dpOf();if(!D)return null;const id='dp|'+D.name+'|'+(D.n||1);if(!D.sec||D.secId!==id){D.sec=wkPick(wkRng('sec|'+id),SC_SEC.dp);D.secId=id}return D.sec}
+  if(k==='ceo'){const m=b.slice(5),c=ceOf(m);if(!c||c.dead)return null;const id=m+'|'+(c.gen||1)+'|'+(c.ceoT||0)+'|'+c.ceo;if(!c.sec||c.secId!==id){c.sec=wkPick(wkRng('sec|'+id),SC_SEC.ceo);c.secId=id}return c.sec}
+  }catch(e){lrErr(e)}return null}
+function scBosses(){const L=[...FAC_IDS.filter(f=>leaderOf(f)&&!(typeof factionDead==='function'&&factionDead(f)))];if(dpOf())L.push('pirate');for(const m in MAKERS){const c=ceOf(m);if(c&&!c.dead)L.push('corp_'+m)}return L}
+// the boss a giver brokers for (null: no client behind them)
+function scBossOf(g){if(!g)return null;const p=g.payer;if(g.kind==='stranger')return null;if(g.kind==='contact')return g.payer==='neutral'?null:g.payer;
+  if(g.kind==='fixer')return String(p).startsWith('corp_')?p:null;if(g.kind==='official'||g.kind==='sworn')return FAC_IDS.includes(p)?p:null;
+  if(g.kind==='gov')return FAC_IDS.includes(p)||p==='pirate'?p:null;return null}
+// the broker's offers, shaped by the client's secret
+{const o=wkOffers;wkOffers=function(g,pl,P){const out=o.apply(this,arguments);if(!WKG.on)return out;try{const b=scBossOf(g),sec=b?scSecret(b):null;if(!sec)return out;const W8=SC_W[sec]||{},R=[];
+    for(const x of out){if(!SC_HIDDEN.includes(x.kind)){R.push(x);continue}const w=W8[x.kind]==null?1:W8[x.kind],keep=sec==='Clean Hands'?WKG.cleanKeep:Math.min(1,WKG.keep*w);
+      if(wkRng('sck|'+x.key+'|'+pkeyOf(P))()>=keep)continue;let k=sec==='Clean Hands'?WKG.cleanPay:(x.kind==='salvage'&&(sec==='Collector'||sec==='Pattern Hunter'))?WKG.collectorPay:1;
+      if(k!==1){const cap=Math.floor(wkPurse(g.payer)*WKA.cap*k);x.pay=Math.min(cap,Math.round(x.pay*k/10)*10)}x.boss=b;R.push(x)}
+    return R}catch(e){lrErr(e);return out}}}
+// the assignment remembers its client and the client's secret then
+{const o=wkAccept;wkAccept=function(arg){const r=o.apply(this,arguments);try{const[pk,gid,key]=String(arg).split('|~|'),P=S.player,a=(P.asg||[]).find(x=>x.key===key&&x.gid===gid);if(a&&a.boss===undefined){const{g}=wkGiverOf(pk,gid,P);const b=scBossOf(g);a.boss=b||null;a.sec=b?scSecret(b):null}}catch(e){lrErr(e)}return r}}
+// the broker's role line says there is someone behind them, never who
+{const o=wkGiversAt;wkGiversAt=function(pl,P){const L=o.apply(this,arguments);if(!WKG.on)return L;try{for(const g of L){const b=scBossOf(g);if(b&&!/broker/.test(g.role||''))g.role=(g.role?g.role+' · ':'')+'a broker'}}catch(e){}return L}}
+
+// ============================================================ Schemes (the user, 8 Dec 2026, agreed; built 9 Dec 2026)
+// "Walk-around missions that move the galaxy", stage 2. A boss's SCHEMES are the hidden jobs it has out right now, chosen by its
+// secret trait (16…yq_secret.js), with real targets in the galaxy: a rival power's station or colony, a declared player faction's
+// Depot, Station or colony (the user, 9 Dec 2026: "Schemes need to include a player faction once declared meaning the ai will take
+// actions against it"), a rival maker's home lab, a ruin or wreck. They are kept on the host in S.sch and topped up every
+// WKG.schPer seconds; an untaken scheme lapses after WKG.schLife; a scheme dies with its boss (a new leader or CEO starts afresh).
+//   - Brokers offer their boss's schemes as assignments (the existing kinds, so they finish as any assignment does: sabotage at the
+//     named target, a heist copy held, a packet delivered, a capture, a salvage record). Taken, the scheme is the pilot's until the
+//     job is paid or fails. A broker never offers a scheme against the pilot's own power or own faction.
+//   - The ARCHIVE heist (16…yc_heist.js) now copies the power's schemes and its leader's secret, not only a "war picture". Sold to
+//     another power's duty officer whose places it names (or one at war with it, as before), that AI acts on it: guards doubled at
+//     the targets named for WKG.guardT (sabotage and heists there face twice the garrison), relations with the schemer fall by
+//     WKG.relSold, and the buyer's leader answers with a counter-scheme against the schemer. A copy that names your own faction's
+//     places shows them in your journal as "aimed at you".
+// Not here yet (later stages): AI pilots taking schemes out of view (waiting on the user: the 30 Nov off-screen rule), the effects
+// a finished scheme has beyond its job's own (stage 3), the Compact's dealing (stage 4), learning secrets (stage 5). UNTUNED: WKG.
+Object.assign(WKG,{schPer:900,schLife:3600,schN:3,schReach:6,guardT:2700,relSold:8,counter:1});
+let SC_N=0;
+function scHome(b){try{if(FAC_IDS.includes(b)||b==='pirate')return FAC_HOME(b);if(String(b).startsWith('corp_')){const h=mkAtHome(b.slice(5));return h?h.sid:null}}catch(e){}return null}
+function scSide(b){return!b?null:String(b).startsWith('corp_')?null:b}
+// who a place belongs to, as a victim: a power, the Unbound, or a declared player faction ('pf:<founder key>')
+function scVictim(owner,obj){if(FAC_IDS.includes(owner)||owner==='pirate')return owner;if(owner==='player'){try{const O=baseOwnerP(obj),F=facFounder(O);if(F&&F.decl)return'pf:'+drKey(pkeyOf(F))}catch(e){}}return null}
+function scVictimName(v){if(!v)return'nobody';if(String(v).startsWith('pf:')){const k=v.slice(3),F=allPilots().find(Q=>Q&&Q.decl&&drKey(pkeyOf(Q))===k);return F?((F.decl&&F.decl.name)||`${F.name}'s faction`):'a pilot\'s faction'}if(String(v).startsWith('corp_'))return MAKERS[v.slice(5)].name;return sideName(v)}
+function scMyVictim(P){if(!P)return null;try{const F=facFounder(P);if(F&&F.decl)return'pf:'+drKey(pkeyOf(F))}catch(e){}return null}
+function scBossId(b){const k=scBossKind(b);try{if(k==='pow'){const L=leaderOf(b);return L?b+'|'+L.name+'|'+(L.n||1):null}if(k==='dp'){const D=dpOf();return D?'dp|'+D.name+'|'+(D.n||1):null}if(k==='ceo'){const c=ceOf(b.slice(5));return c&&!c.dead?c.secId||null:null}}catch(e){}return null}
+// ---- targets in the galaxy
+function scStations(b){const me=scSide(b);return Object.values(S.stations).filter(R=>R&&R.hull>0&&R.kind!=='hive'&&R.owner!=='brood'&&R.owner!=='neutral'&&R.owner!==me&&scVictim(R.owner,R)).sort((a,c)=>a.sid<c.sid?-1:1)}
+function scCols(b){const me=scSide(b);return(S.cols||[]).filter(c=>c&&c.owner!=='brood'&&c.owner!=='neutral'&&c.owner!==me&&scVictim(c.owner,c)).sort((a,c)=>a.id-c.id)}
+function scFoe(b){const me=scSide(b);if(!FAC_IDS.includes(me))return null;let w=null,v=1e9;for(const f of FAC_IDS){if(f===me)continue;const x=relOf(me,f);if(x<v){v=x;w=f}}return w}
+function scLead(){try{return dpLeader()}catch(e){return FAC_IDS[0]}}
+function scWho(r){return wkPick(r,WK_GNM.a)+' '+wkPick(r,WK_GNM.b)}
+// one scheme by the boss's secret (null: nothing fits right now)
+function scMake(b,sec,r){const pick=L=>L.length?L[Math.floor(r()*L.length)]:null,st=scStations(b),cs=scCols(b),me=scSide(b);
+  const sab=(L,whats)=>{const R=pick(L);if(!R)return null;const tg=sabTargets(R).filter(x=>!whats||whats.includes(x));if(!tg.length)return null;return{kind:'sabotage',tgt:{sid:R.sid,what:pick(tg),owner:R.owner},v:scVictim(R.owner,R)}};
+  const csab=(L,whats)=>{const c=pick(L);if(!c)return null;const tg=csTargets(c).filter(x=>!whats||whats.includes(x));if(!tg.length)return null;return{kind:'sabotage',tgt:{sid:c.sid,col:c.id,what:pick(tg),owner:c.owner},v:scVictim(c.owner,c)}};
+  const heist=(what)=>{if(what==='intel'){const R=pick(st.filter(R=>FAC_IDS.includes(R.owner)));return R?{kind:'heist',tgt:{sid:R.sid,what:'intel',f:R.owner},v:R.owner}:null}
+    if(what==='vault'){const R=pick(st.filter(R=>hsPurse(R)));return R?{kind:'heist',tgt:{sid:R.sid,what:'vault',owner:R.owner},v:scVictim(R.owner,R)}:null}
+    if(what==='rd'){const mine=String(b).startsWith('corp_')?b.slice(5):null,L=Object.keys(MAKERS).filter(m=>m!==mine&&ceOf(m)&&!ceOf(m).dead&&ceOf(m).rd&&mkAtHome(m)).sort(),m=pick(L);return m?{kind:'heist',tgt:{sid:mkAtHome(m).sid,what:'rd',m},v:'corp_'+m}:null}return null};
+  const courier=(fx,toSid,v)=>{const D=Object.values(S.stations).filter(R=>R&&R.hull>0&&R.owner!=='brood'&&R.kind!=='hive'&&R.owner!=='player'&&(!toSid||R.sid===toSid)).sort((a,c)=>a.sid<c.sid?-1:1),R=pick(D);return R?{kind:'courier',tgt:{st:R.sid,who:scWho(r),fx,col:v&&v.col},v:v?v.v:null}:null};
+  const salv=(szs)=>{const L=ruL().filter(s=>wkSiteOK(s)&&(!szs||szs.includes(s.sz))).sort((a,c)=>a.id-c.id),s=pick(L);if(!s)return null;return{kind:'salvage',tgt:{ru:s.id},what:s.sz==='C'||s.sz==='A'||(s.sid&&pfGas(s.sid))?'flight recorder':'survey record',v:null}};
+  const unrest=()=>{const L=cs.filter(c=>{try{return loyState(c)>=1}catch(e){return false}}),c=pick(L.length?L:cs);if(!c)return null;const st0=Object.values(S.stations).find(R=>R&&R.sid===c.sid&&R.hull>0&&R.owner!=='brood'&&R.owner!=='player');return st0?courier('arms',c.sid,{v:scVictim(c.owner,c),col:c.id}):csab([c],['cdef','cpower'])};
+  const foe=scFoe(b);
+  switch(sec){
+    case'Spymaster':return r()<.7?heist('intel'):courier('intel');
+    case'Wrecker':return sab(st.filter(R=>FAC_IDS.includes(R.owner)||R.owner==='player'),['reactor','slip','array']);
+    case'Embezzler':return heist('vault');
+    case'Starver':return csab(cs,['cstore','cpower']);
+    case'Hardliner':return foe&&r()<.5?{kind:'capture',tgt:{side:foe},v:foe}:sab(st.filter(R=>R.owner===foe||R.owner==='player'),['relay','array']);
+    case'Collector':return salv(['L','A','S']);
+    case'Agitator':return unrest();
+    case'Clean Hands':return r()<.5?null:pick([()=>heist('intel'),()=>sab(st),()=>salv()])();
+    case'Industrial spy':return heist('rd');
+    case'Saboteur':{const mine=b.slice(5),L=Object.keys(MAKERS).filter(m=>m!==mine&&ceOf(m)&&!ceOf(m).dead&&mkAtHome(m)).map(m=>mkAtHome(m)).filter(R=>R.owner!=='neutral');const x=sab(L,['slip','reactor']);if(x)x.v='corp_'+Object.keys(MAKERS).find(m=>mkAtHome(m)&&mkAtHome(m).sid===x.tgt.sid);return x}
+    case'Fence':return courier('goods');
+    case'Scrapper':return salv(['C']);
+    case'Squeaky clean':return null;
+    case'Pattern Hunter':return salv(['A','L']);
+    case'Jailbreaker':return courier('goods');
+    case'Kingbreaker':{const f=scLead();return sab(st.filter(R=>R.owner===f),null)}}
+  return null}
+function scOf(b){S.sch=S.sch||{};const id=scBossId(b);let E=S.sch[b];if(!E||E.bid!==id){E=S.sch[b]={bid:id,L:[],T:-1e9}}return E}
+function scOpen(b){return scOf(b).L.filter(e=>e.state==='open'||e.state==='taken')}
+function scTick(){if(!WKG.on||NET.cl||!S||S.training||S.unb)return;for(const b of scBosses()){const sec=scSecret(b);if(!sec)continue;const E=scOf(b);
+    for(const e of E.L)if(e.state==='open'&&S.T>e.until){e.state='off';e.why='lapsed';e.endT=S.T}
+    E.L=E.L.filter(e=>e.state==='open'||e.state==='taken'||S.T-(e.endT||e.T0)<3600).slice(-20);
+    if(S.T-E.T<WKG.schPer)continue;E.T=S.T;const r=wkRng('sch|'+b+'|'+E.bid+'|'+Math.floor(S.T/WKG.schPer));
+    for(let i=0;i<4&&scOpen(b).length<WKG.schN;i++){const x=scMake(b,sec,r);if(!x)continue;if(E.L.some(e=>(e.state==='open'||e.state==='taken')&&JSON.stringify(e.tgt)===JSON.stringify(x.tgt)))continue;
+      E.L.push(Object.assign(x,{id:'sc'+(++SC_N)+'_'+Math.floor(S.T),boss:b,sec,T0:S.T,until:S.T+WKG.schLife,state:'open'}))}}}
+{const o=strategicTick;strategicTick=function(){const r=o.apply(this,arguments);try{scTick()}catch(e){console.error(e)}return r}}
+function scFind(id){for(const b in S.sch||{}){const e=(S.sch[b].L||[]).find(x=>x.id===id);if(e)return e}return null}
+// ---- what a scheme reads like
+function scTgtText(e){const t=e.tgt;try{
+  if(e.kind==='sabotage'){if(t.col!=null){const c=coById(t.col);return`${CSAB.t[t.what].name.toLowerCase()} at ${c?c.name:'a colony'} on ${PLANETS[t.sid].name}`}const R=S.stations[t.sid];return`${SAB.t[t.what].name.toLowerCase()} at ${R?R.name:'a station'} (${DEF[t.sid].name})`}
+  if(e.kind==='heist'){const R=S.stations[t.sid];return`${t.what==='intel'?'the archive':t.what==='rd'?MAKERS[t.m].name+'\'s R&D lab':'the vault'} at ${R?R.name:'a station'} (${DEF[t.sid].name})`}
+  if(e.kind==='courier'){const R=S.stations[t.st];return`${{arms:'arms and credits',intel:'a sealed report',goods:'a parcel of goods'}[t.fx]||'a packet'} to ${R?R.name:'a station'} (${DEF[t.st].name})`}
+  if(e.kind==='capture')return`a capital ship or base of ${sideName(t.side)}`;
+  if(e.kind==='salvage'){const s=ruById(t.ru);return`the ${e.what} of ${wkSiteName(s)}`}}catch(e2){}return'a job'}
+const SC_KN={sabotage:'Sabotage',heist:'Heist',courier:'Courier',capture:'Capture',salvage:'Salvage'};
+function scLine(e){return`${SC_KN[e.kind]}: ${scTgtText(e)}${e.v?` · against ${scVictimName(e.v)}`:''}`}
+// ---- brokers offer their boss's schemes
+function scSid(e){return e.tgt.sid||e.tgt.st||(e.kind==='salvage'?wkSiteSid(ruById(e.tgt.ru)):null)}
+function scPay(e,g,P){const tier=g.kind==='contact'?wkTier(P,g.id):1,base=e.kind==='sabotage'?SAB.pay+((e.tgt.col!=null?CSAB.t:SAB.t)[e.tgt.what]||{pay:0}).pay:e.kind==='heist'?(e.tgt.what==='vault'?2500:e.tgt.what==='rd'?HST.rd:HST.intel)*1.25
+  :e.kind==='courier'?WKA.pay.courier+WKA.pay.perJump*4:e.kind==='capture'?WKA.pay.capture:WKA.pay.salvage+400,k=e.sec==='Clean Hands'?WKG.cleanPay:(e.kind==='salvage'&&(e.sec==='Collector'||e.sec==='Pattern Hunter'))?WKG.collectorPay:1,
+  cap=Math.floor(wkPurse(g.payer)*WKA.cap*k);return Math.min(cap,Math.round(base*(1+WKA.pay.tier*(tier-1))*k/10)*10)}
+function scForMe(e,P){if(e.state!=='open')return false;const v=e.v;if(v&&(v===P.sworn||v===scMyVictim(P)))return false;if(e.kind==='sabotage'&&e.tgt.owner==='player'){try{const R=e.tgt.col!=null?coById(e.tgt.col):S.stations[e.tgt.sid];if(R&&drKey(R.pid)===drKey(pkeyOf(P)))return false}catch(x){}}return true}
+{const o=wkOffers;wkOffers=function(g,pl,P){const out=o.apply(this,arguments);if(!WKG.on)return out;try{const b=scBossOf(g);if(!b||!scSecret(b))return out;const L=scOpen(b).filter(e=>scForMe(e,P)),near=L.filter(e=>{const s=scSid(e);return s&&HOP[pl.sid]&&HOP[pl.sid][s]!==undefined&&HOP[pl.sid][s]<=WKG.schReach}).sort((a,c)=>a.id<c.id?-1:1);
+    if(!near.length)return out;const e=near[Math.floor(wkRng('scp|'+g.id+'|'+pkeyOf(P)+'|'+Math.floor(S.T/WK.per))()*near.length)],key=`${g.id}|sch|${e.id}`;if((P.wkDecl||{})[key]||(P.asg||[]).some(a=>a.key===key))return out;
+    const pay=scPay(e,g,P);if(pay<WKA.min)return out;const txt={sabotage:`Someone I answer to wants ${scTgtText(e)}. Through a service door, in and out. If they know your face, we never met.`,heist:`Someone I answer to wants what is in ${scTgtText(e)}. Copy it or take it, and bring it to me.`,
+      courier:`Carry ${scTgtText(e)}, in person, to ${e.tgt.who}. Don't open it. You have ${Math.round(WKA.courierT/60)} minutes.`,capture:`Take ${scTgtText(e)}. On foot or with your companies.`,salvage:`Bring me ${scTgtText(e)}. Whatever else you carry out is yours.`}[e.kind];
+    out.unshift({key,kind:e.kind,tgt:Object.assign({},e.tgt),sid:scSid(e),pay,what:e.what,txt,boss:b,sch:e.id})}catch(e){lrErr(e)}return out}}
+{const o=wkAccept;wkAccept=function(arg){const r=o.apply(this,arguments);try{const[pk,gid,key]=String(arg).split('|~|'),P=S.player,a=(P.asg||[]).find(x=>x.key===key&&x.gid===gid);const m=/\|sch\|(.+)$/.exec(key);if(a&&m){const e=scFind(m[1]);if(e&&e.state==='open'){e.state='taken';e.by=drKey(pkeyOf(P));a.sch=e.id;if(a.kind==='courier')a.until=S.T+WKA.courierT}}}catch(e){lrErr(e)}return r}}
+{const o=wkSettle;wkSettle=function(P,a,how){const r=o.apply(this,arguments);try{if(a.sch){const e=scFind(a.sch);if(e&&e.state==='taken'){e.state='done';e.endT=S.T;scDone(e,P,a)}}}catch(e){lrErr(e)}return r}}
+{const o=wkAsgFail;wkAsgFail=function(P,a,why){const was=a.state;const r=o.apply(this,arguments);try{if(was==='open'&&a.sch){const e=scFind(a.sch);if(e&&e.state==='taken'){e.state=S.T<e.until?'open':'off';e.by=null}}}catch(e){lrErr(e)}return r}}
+// a scheme carried out (stage 3 adds its effects beyond the job's own)
+function scDone(e,P,a){}
+// a vault heist for a broker: done when that vault is cracked and you get out
+{const o=hsDone;hsDone=function(o2,M){const Y=M&&M.hs,cr=Y&&Y.took&&Y.took.cr,caught=o2&&o2.res==='down';const r=o.apply(this,arguments);try{if(Y&&Y.what==='vault'&&cr>0&&!caught){const P=S.player;for(const a of P.asg||[])if(a.state==='open'&&a.kind==='heist'&&a.tgt.what==='vault'&&a.tgt.sid===Y.sid){a.state='done';a.doneT=S.T;keyFeed(pkeyOf(P),`✓ Assignment done: the vault at ${S.stations[Y.sid]?S.stations[Y.sid].name:'the station'} is cracked. Report to ${a.gname} at ${a.at} to be paid.`,'good');break}}}catch(e){lrErr(e)}return r}}
+{const o=morMatch;morMatch=function(a,x){if(a.tgt&&a.tgt.what==='vault')return false;return o.apply(this,arguments)}}
+// ---- the archive heist copies the power's schemes and its leader's secret
+function scCopy(f){return scOpen(f).map(e=>({id:e.id,kind:e.kind,tgt:Object.assign({},e.tgt),what:e.what,v:e.v,line:scLine(e)}))}
+{const o=hsCrack;hsCrack=function(H){const r=o.apply(this,arguments);try{const d=H.mis&&H.mis.hs&&H.mis.hs.took&&H.mis.hs.took.data;if(d&&d.k==='intel'&&!d.sch){d.sch=scCopy(d.f);d.sec=scSecret(d.f);d.boss=scBossName(d.f)}}catch(e){lrErr(e)}return r}}
+function scNames(x,f){return(x.sch||[]).some(s=>s.v===f)}
+{const o=hsBuyerFor;hsBuyerFor=function(g,P){const i=o.apply(this,arguments);if(i>=0||!WKG.on)return i;try{if(g.kind==='official'&&FAC_IDS.includes(g.payer))return(P.hsData||[]).findIndex(x=>x.k==='intel'&&x.f!==g.payer&&scNames(x,g.payer))}catch(e){}return-1}}
+{const o=hsSell;hsSell=function(P,g,i){const x=(P.hsData||[])[i];const r=o.apply(this,arguments);try{if(x&&x.k==='intel'&&x.sch&&WKG.on)scActOn(g.payer,x)}catch(e){lrErr(e)}return r}}
+// the AI buyer acts on what the copy names
+function scActOn(buyer,x){const mine=(x.sch||[]).filter(s=>s.v===buyer);S.schGuard=S.schGuard||{};
+  for(const s of mine){const sid=s.tgt.sid||s.tgt.st;if(sid)S.schGuard[sid]=S.T+WKG.guardT}
+  if(mine.length){relAdd(buyer,x.f,-WKG.relSold,'schemes exposed');try{chron(`${sideName(buyer)} learns what ${sideName(x.f)} has been scheming against it, and doubles the guard at ${mine.length} place${mine.length===1?'':'s'}.`,'',[buyer,x.f])}catch(e){}
+    if(WKG.counter&&scSecret(buyer)){const E=scOf(buyer),r=wkRng('ctr|'+buyer+'|'+Math.floor(S.T)),st=scStations(buyer).filter(R=>R.owner===x.f),R=st[Math.floor(r()*st.length)];if(R){const tg=sabTargets(R);if(tg.length)E.L.push({kind:'sabotage',tgt:{sid:R.sid,what:tg[Math.floor(r()*tg.length)],owner:R.owner},v:x.f,id:'sc'+(++SC_N)+'_'+Math.floor(S.T),boss:buyer,sec:scSecret(buyer),T0:S.T,until:S.T+WKG.schLife,state:'open',counter:1})}}}}
+function scGuarded(sid){return!!(S&&S.schGuard&&S.schGuard[sid]>S.T)}
+{const o=sabGar;sabGar=function(R){const v=o.apply(this,arguments);try{if(R&&scGuarded(R.sid))return v*2}catch(e){}return v}}
+// ---- the journal: copies you hold, and anything in them aimed at your own faction
+function scJournalHtml(P){const L=(P.hsData||[]).filter(x=>x.k==='intel'&&x.sch);if(!L.length)return'';const mv=scMyVictim(P);
+  return`<div class="lab" style="margin:4px 0 6px;text-align:left">Schemes you hold</div><div style="text-align:left">${L.map(x=>`<div style="margin:0 0 8px;padding:6px 8px;border-left:3px solid #c9a2ff"><div><b>${esc(sideName(x.f))}</b>'s schemes${x.boss?` (${esc(x.boss)})`:''}</div>${x.sch.length?x.sch.map(s=>`<div class="note" style="margin:2px 0 0${mv&&s.v===mv?';color:#ff8f6b':''}">${mv&&s.v===mv?'aimed at you · ':''}${esc(s.line)}</div>`).join(''):'<div class="note" style="margin:2px 0 0">Nothing under way.</div>'}</div>`).join('')}</div>`}
+{const o=wkJournalHtml;wkJournalHtml=function(P,inDock){const h=o.apply(this,arguments);try{const s=scJournalHtml(P);if(s){const i=h.indexOf('<div style="max-height:52vh');return i>0?h.slice(0,i)+s+h.slice(i):s+h}}catch(e){lrErr(e)}return h}}
+
+// ============================================================ What on-foot work does to the galaxy (the user, 9 Dec 2026; built 9 Dec 2026)
+// "Walk-around missions that move the galaxy", stage 3: the mission-by-mission effects the user agreed (decision cards, 9 Dec 2026).
+// Every effect is a move the galaxy already makes (relations REL, a declared faction's standing, colony loyalty, a timer, a real
+// transfer); nothing is made. UNTUNED numbers in WKG.
+//   CAUGHT OR IDENTIFIED on a broker's job (sabotage, a heist, colony sabotage): the captor learns who sent you. The client's
+//     relations with the victim fall (WKG.relCaught; a declared faction's standing with that power if the victim is a player
+//     faction); a maker's CEO exposed is replaced by its board; a Wrecker disowns you instead (the client stays hidden, and you lose
+//     WKG.wreckerStand more standing with the victim). A Clean Hands client pays your ransom and you walk out.
+//   COLONY LOYALTY ("Yes, at starting sizes"): a blown storehouse or power plant WKG.loySab (−10); a saboteur caught by the militia
+//     WKG.loyRally (+3, the colony rallies); a case solved at the scene WKG.loySolved (+5), a wrong accusation WKG.loyWrong (−5), a
+//     failed case WKG.loyFail (−8). A case at a station moves the loyalty of the station owner's colonies in that system.
+//   CASES FROM SCHEMES ("Every case from a real scheme"): every case with a culprit has a real boss behind it (cs.boss): a power
+//     other than the scene's owner, the Dread Pirate, or (a sabotaged ship) a maker's CEO. Solved, the boss is exposed: relations
+//     with the scene's owner fall by MYS.rel (the old faction-on-faction murders already did this, and still do), a CEO is replaced.
+//   COURIER PACKETS from schemes act on delivery: an Agitator's arms run takes WKG.armsLoy (−6) off the target colony's loyalty; a
+//     Spymaster's sealed report gives the client the schemes of the power whose station received it (the AI acts as on a sold copy).
+//   FLIGHT RECORDERS: a capital wreck remembers who killed it; its recorder handed in (any salvage assignment) shows it, and the
+//     wreck's power's relations with the killer fall by WKG.recRel.
+//   A LEADER KILLED at home: its schemes die with it (stage 2) and the colonies of its home system lose WKG.killLoy (−3).
+Object.assign(WKG,{relCaught:6,wreckerStand:4,loySab:-10,loyRally:3,loySolved:5,loyWrong:-5,loyFail:-8,armsLoy:-6,recRel:4,killLoy:-3});
+function scLoy(c,n,why){if(!c||!n||c.owner==='brood')return;try{loyAdd(c,n);if(why&&c.owner==='player')keyFeed(pkeyOf(baseOwnerP(c)||S.player),`${c.name}: loyalty ${n>0?'+':''}${n} (${why}).`,n>0?'good':'bad')}catch(e){lrErr(e)}}
+// the colonies a place's loyalty means: the colony itself, or the station owner's colonies in its system
+function scLoyCols(pk){if(!pk)return[];if(String(pk).startsWith('col:')){const c=coById(+String(pk).slice(4));return c?[c]:[]}const pl=wkPlaceAny(pk);if(!pl)return[];const R=S.stations[pl.sid];if(!R)return[];return(S.cols||[]).filter(c=>c&&c.sid===R.sid&&c.owner===R.owner)}
+// ---- a CEO exposed: the board replaces them (a new CEO rolls a new secret, and the old one's schemes die)
+function scCeoOut(m,why){const c=ceOf(m);if(!c||c.dead)return;const old=c.ceo;c.ceo=pick(CE.ceos.filter(x=>x!==old));c.ceoT=S.T;try{ceNews(m,`'s board has replaced its CEO after ${why}: out goes a ${old}, in comes a ${c.ceo}.`,true)}catch(e){}}
+// ---- the client exposed
+function scExpose(boss,v,P,why){if(!boss||!v)return'';const pv=String(v).startsWith('pf:'),vF=pv?allPilots().find(Q=>Q&&Q.decl&&drKey(pkeyOf(Q))===v.slice(3)):null;
+  if(FAC_IDS.includes(boss)){if(FAC_IDS.includes(v)&&v!==boss)relAdd(v,boss,-WKG.relCaught,why);else if(vF)try{fsAdd(vF,boss,-WKG.relCaught,why)}catch(e){}}
+  else if(String(boss).startsWith('corp_'))scCeoOut(boss.slice(5),why);
+  try{chron(`${scVictimName(v)} learns that ${scBossName(boss)} was behind ${why}.`,'',FAC_IDS.filter(f=>f===boss||f===v))}catch(e){}
+  return` They learn who sent you: ${scBossName(boss)}.`}
+function scAsgAt(P,sid,col){return(P.asg||[]).find(a=>(a.state==='open'||a.state==='done')&&a.boss&&a.tgt&&(col!=null?a.tgt.col===col:a.tgt.col==null&&a.tgt.sid===sid))||null}
+function scCaughtFx(P,M,caught,ident,place,owner){if(!ident||!place||M.scExp)return;M.scExp=1;const a=scAsgAt(P,M.sab.sid,M.sab.col);if(!a)return;const v=scVictim(owner,place);
+  if(a.sec==='Wrecker'){try{if(FAC_IDS.includes(owner))standAdd(owner,-WKG.wreckerStand,'disowned by your client',P)}catch(e){}keyFeed(pkeyOf(P),'Your client disowns you: nobody will say who sent you, and the blame is all yours.','bad');return}
+  const m=scExpose(a.boss,v,P,`the attack on ${place.name}`);if(m)keyFeed(pkeyOf(P),'⚠'+m,'bad');
+  if(caught&&a.sec==='Clean Hands'){const C=cellOf(P);if(C){const paid=transfer(a.boss,S.econ.treasury[C.owner]!==undefined?C.owner:'neutral',Math.min(C.ransom||0,Math.max(0,Math.floor(wkPurse(a.boss)))));C.paid=paid;cellFree(P,'client')}}}
+{const o=sabDone;sabDone=function(o2,M){const P=S.player,X=(M&&M.stlOut)||{},caught=o2&&o2.res==='down',ident=caught||!!X.ident,R=M&&M.sab&&S.stations[M.sab.sid],own=M&&M.sab&&M.sab.owner;const r=o.apply(this,arguments);
+  try{if(WKG.on&&M&&M.sab&&!M.jail&&!M.cellEsc)scCaughtFx(P,M,caught,ident,R,own)}catch(e){lrErr(e)}return r}}
+{const o=csDone;csDone=function(o2,M){const P=S.player,X=(M&&M.stlOut)||{},caught=o2&&o2.res==='down',ident=caught||!!X.ident,c=M&&M.sab&&coById(M.sab.col),own=M&&M.sab&&M.sab.owner;const r=o.apply(this,arguments);
+  try{if(WKG.on&&M&&M.sab&&!M.jail&&!M.cellEsc){if(caught&&c)scLoy(c,WKG.loyRally,'a saboteur caught');scCaughtFx(P,M,caught,ident,c,own)}}catch(e){lrErr(e)}return r}}
+// ---- colony sabotage hits loyalty at once
+{const o=csApply;csApply=function(what,c,P){const r=o.apply(this,arguments);try{if(WKG.on&&c&&(what==='cstore'||what==='cpower'))scLoy(c,WKG.loySab,what==='cstore'?'its storehouse blown':'its power plant blown')}catch(e){lrErr(e)}return r}}
+// ---- cases come from schemes
+function scCaseBoss(cs,key){if(cs.agent)return cs.agent;const r=wkRng('mysb|'+key),own=mysPlaceOwner(cs.scene);let L=[];
+  if(cs.type==='sabotage'){L=Object.keys(MAKERS).filter(m=>ceOf(m)&&!ceOf(m).dead).map(m=>'corp_'+m);const sb=L.filter(b=>scSecret(b)==='Saboteur');if(sb.length)L=sb}
+  if(!L.length||r()<.3)L=L.concat(FAC_IDS.filter(f=>f!==own&&leaderOf(f)),dpOf()&&own!=='pirate'?['pirate']:[]);return L.length?L[Math.floor(r()*L.length)]:null}
+{const o=mysGen;mysGen=function(key,g,pl,force){const cs=o.apply(this,arguments);try{if(WKG.on&&cs&&cs.cul>=0&&!cs.boss){cs.boss=scCaseBoss(cs,key);if(cs.boss&&!cs.agent){const c=cs.clues.find(c=>c.id==='rec');if(c&&!/traced to/.test(c.txt))c.txt+=` And a credit chit traced to ${scBossName(cs.boss)}.`}}}catch(e){lrErr(e)}return cs}}
+{const o=mysDone;mysDone=function(P,a,how){const was=a&&a.state;const r=o.apply(this,arguments);try{if(WKG.on&&was==='open'&&a.state!=='open'){const cs=a.tgt.cs;for(const c of scLoyCols(cs.scene))scLoy(c,WKG.loySolved,'a case solved');
+    if(cs.boss&&!cs.agent&&cs.cul>=0){const own=mysPlaceOwner(cs.scene);let v=FAC_IDS.includes(own)?own:null;if(own==='player'){const pl=wkPlaceAny(cs.scene);v=scVictim('player',cs.scene.startsWith('col:')?coById(+cs.scene.slice(4)):S.stations[pl&&pl.sid])}
+      if(v&&v!==cs.boss){const m=scExpose(cs.boss,v,P,`the ${mysType(a)==='murder'?'killing':mysType(a)==='sabotage'?'sabotage':'disappearance'} at ${mysPkName(cs.scene)}`);if(m)keyFeed(pkeyOf(P),'⚠ Case closed.'+m,'good')}}}}catch(e){lrErr(e)}return r}}
+{const o=mysWrong;mysWrong=function(P,a,i){const r=o.apply(this,arguments);try{if(WKG.on)for(const c of scLoyCols(a.tgt.cs.scene))scLoy(c,WKG.loyWrong,'the wrong person accused')}catch(e){lrErr(e)}return r}}
+{const o=mysFail;mysFail=function(P,a,why){const was=a&&a.state;const r=o.apply(this,arguments);try{if(WKG.on&&was==='open')for(const c of scLoyCols(a.tgt.cs.scene))scLoy(c,WKG.loyFail,'a case gone cold')}catch(e){lrErr(e)}return r}}
+// ---- a scheme's courier packet, delivered
+{const o=scDone;scDone=function(e,P,a){const r=o.apply(this,arguments);try{if(!WKG.on||!e)return r;
+    if(e.kind==='courier'&&e.tgt.fx==='arms'&&e.tgt.col!=null){const c=coById(e.tgt.col);if(c&&c.owner!==scSide(e.boss))scLoy(c,WKG.armsLoy,'arms for the restless')}
+    if(e.kind==='courier'&&e.tgt.fx==='intel'&&FAC_IDS.includes(e.boss)){const R=S.stations[e.tgt.st],f=R&&R.owner;if(FAC_IDS.includes(f)&&f!==e.boss)scActOn(e.boss,{f,sch:scCopy(f)})}}catch(x){lrErr(x)}return r}}
+// ---- flight recorders name the killer
+{const o=killShip;killShip=function(e,src,at){const n0=(S&&S.ruins||[]).length;const r=o.apply(this,arguments);try{if(!NET.cl&&S&&S.ruins&&S.ruins.length>n0&&e){const s=S.ruins[S.ruins.length-1],by=src?sideNorm(src):null;if(s&&s.sz==='C'&&!s.lost)s.lost={side:sideNorm(e.side||(e.rec&&e.rec.owner)),by,T:S.T}}}catch(x){}return r}}
+{const o=wkSettle;wkSettle=function(P,a,how){const r=o.apply(this,arguments);try{if(WKG.on&&a.kind==='salvage'&&a.what==='flight recorder'){const s=ruById(a.tgt.ru),L=s&&s.lost;if(L&&FAC_IDS.includes(L.side)&&FAC_IDS.includes(L.by)&&L.side!==L.by&&!s.recShown){s.recShown=1;relAdd(L.side,L.by,-WKG.recRel,'a flight recorder');keyFeed(pkeyOf(P),`The flight recorder shows ${sideName(L.by)} killed the ship: ${sideName(L.side)} will remember.`,'')}}}catch(x){lrErr(x)}return r}}
+// ---- a leader killed: its home system's colonies shaken
+{const o=succession;succession=function(f,cause,by){const r=o.apply(this,arguments);try{if(WKG.on&&cause==='killed'){const h=FAC_HOME(f);for(const c of S.cols||[])if(c&&c.sid===h&&c.owner===f)scLoy(c,WKG.killLoy)}}catch(x){lrErr(x)}return r}}
+
+// ============================================================ The Compact deals in hidden work, and stays neutral (the user, 8 and 9 Dec 2026; built 9 Dec 2026)
+// "Walk-around missions that move the galaxy", stage 4. The Freeport Compact orders no hidden jobs; its freeports are where the
+// trade in other bosses' hidden work happens (BEYOND_DESIGN.md, "Proposal: secret traits and schemes"; the user chose "Yes,
+// freeports are neutral", 9 Dec 2026).
+//   NEUTRAL GROUND: a freeport is never a target. Its service door lists nothing ("The Compact keeps its freeports clean"), its vault
+//     is off the heist list, payday rumours never point at it, and no broker offers sabotage or a heist there. (Compact colonies are
+//     not freeports and stay open to colony sabotage.) The Compact never turns in a pilot: there are no cells at a freeport.
+//   LEADS TO BROKERS: a black-market dealer (back room or roaming) answers "Any work going?" with up to WKG.leadN schemes of bosses
+//     you have no broker for nearby: the boss's kind of work, the target, and where its broker stands. A lead costs WKG.leadCost
+//     (to the dealer's owner, as any purchase there); bought, that scheme is held for you for WKG.leadT and that broker offers it to
+//     you however far away the target is. Your leads are in the journal.
+//   COPIES: a dealer buys a copy of schemes or a stolen design for WKG.dealBuy of what an official or a fixer pays (from the
+//     dealer's owner's purse) and sells it on to whoever it names: the named power pays the dealer's owner the full price and acts
+//     on it (guards doubled, relations, counter-scheme), so the Compact profits and the AI still learns.
+//   THE CUT: a hidden job (an assignment with a client) paid out inside a freeport pays the Compact WKG.cut of the fee, out of
+//     what the pilot is paid. Ledger exact (transfer() only).
+Object.assign(WKG,{leadN:3,leadCost:300,leadT:1800,dealBuy:.6,cut:.1});
+function scFreeport(R){return!!(R&&R.owner==='neutral'&&fpIs(R.sid))}
+// ---- neutral ground
+{const o=sabMay;sabMay=function(R,P){if(WKG.on&&scFreeport(R))return'The Compact keeps its freeports clean: no work here.';return o.apply(this,arguments)}}
+{const o=sabTargets;sabTargets=function(R){if(WKG.on&&scFreeport(R))return[];return o.apply(this,arguments)}}
+{const o=hsTargets;hsTargets=function(R){if(WKG.on&&scFreeport(R))return[];return o.apply(this,arguments)}}
+{const o=wkCands;wkCands=function(sid,reach){const out=o.apply(this,arguments);if(!WKG.on)return out;return out.filter(c=>!(c.k==='vault'&&scFreeport(S.stations[(c.ref&&c.ref.st)||c.sid])))}}
+{const o=wkOffers;wkOffers=function(g,pl,P){const out=o.apply(this,arguments);if(!WKG.on)return out;return out.filter(x=>!((x.kind==='sabotage'||x.kind==='heist')&&x.tgt&&x.tgt.col==null&&scFreeport(S.stations[x.tgt.sid])))}}
+// ---- leads to brokers, from the black-market dealers
+function scBrokerAt(b){try{if(FAC_IDS.includes(b)){const L=Object.values(S.stations).filter(R=>R&&R.owner===b&&R.hull>0&&R.kind!=='hive').sort((a,c)=>a.sid<c.sid?-1:1);return L.length?{pk:'st:'+L[0].sid,gid:'of:'+L[0].sid,name:L[0].name,sid:L[0].sid}:null}
+  if(b==='pirate'){const c=wkContacts().find(c=>c.pat==='pirate'),h=c&&wkContactHome(c);return h?{pk:'st:'+h,gid:c.id,name:S.stations[h].name,sid:h}:null}
+  if(String(b).startsWith('corp_')){const m=b.slice(5),R=mkAtHome(m);return R?{pk:'st:'+R.sid,gid:'fx:'+m,name:R.name,sid:R.sid}:null}}catch(e){}return null}
+function scLeadsFor(P,pl){const out=[];for(const b of scBosses()){const B=scBrokerAt(b);if(!B||(HOP[pl.sid]&&HOP[pl.sid][B.sid]!==undefined&&HOP[pl.sid][B.sid]<=1))continue;for(const e of scOpen(b))if(scForMe(e,P)&&!(e.res&&e.res.until>S.T))out.push({e,B})}
+  out.sort((a,c)=>a.e.id<c.e.id?-1:1);const r=wkRng('lead|'+pl.k+'|'+pkeyOf(P)+'|'+Math.floor(S.T/WK.per)),L=[];while(out.length&&L.length<WKG.leadN)L.push(out.splice(Math.floor(r()*out.length),1)[0]);return L}
+function scMyLeads(P){return(P.scLeads||[]).filter(l=>l.until>S.T&&(()=>{const e=scFind(l.sch);return e&&e.state==='open'})())}
+function scBuyLead(arg){const[pk,id]=String(arg).split('|~|'),P=S.player,pl=wkPlaceAny(pk);if(!pl)return'Not here.';const x=scLeadsFor(P,pl).find(l=>l.e.id===id);if(!x)return'"That one\'s gone."';
+  if(P.credits<WKG.leadCost)return`It costs ${WKG.leadCost} cr.`;if(transfer('player',vdPayee(pl),WKG.leadCost)!==WKG.leadCost)return'The payment did not go through.';
+  x.e.res={by:drKey(pkeyOf(P)),until:S.T+WKG.leadT};P.scLeads=scMyLeads(P);P.scLeads.push({sch:x.e.id,gid:x.B.gid,pk:x.B.pk,name:x.B.name,line:scLine(x.e),until:S.T+WKG.leadT});try{stEv(P,'sclead')}catch(e){}
+  return`✓ "${x.B.name}, in ${DEF[x.B.sid].name}. Ask for the ${x.B.gid.startsWith('of:')?'duty officer':x.B.gid.startsWith('fx:')?'fixer':'contact'}. Tell them the Compact sent you." · in your journal`}
+// a reserved lead: nobody else is offered it; the broker named offers it to its holder however far
+{const o=scForMe;scForMe=function(e,P){if(e&&e.res&&e.res.until>S.T&&e.res.by!==drKey(pkeyOf(P)))return false;return o.apply(this,arguments)}}
+{const o=wkOffers;wkOffers=function(g,pl,P){const out=o.apply(this,arguments);if(!WKG.on)return out;try{for(const l of scMyLeads(P)){const e=scFind(l.sch);if(!e)continue;if(l.gid!==g.id&&!(g.kind==='official'&&l.gid.startsWith('of:')&&scBossOf(g)===e.boss))continue;if(out.some(x=>x.sch===e.id))continue;const key=`${g.id}|sch|${e.id}`;if((P.asg||[]).some(a=>a.key===key))continue;
+    const pay=scPay(e,g,P);if(pay<WKA.min)continue;out.unshift({key,kind:e.kind,tgt:Object.assign({},e.tgt),sid:scSid(e),pay,what:e.what,txt:`So the Compact sent you. Fine: ${scTgtText(e)}. Do it quietly.`,boss:e.boss,sch:e.id})}}catch(e){lrErr(e)}return out}}
+// the dealer's talk: "Any work going?"
+function scLeadHtml(H){const P=S.player,pl=wkPlaceH(H);if(!pl)return'';const L=scLeadsFor(P,pl);const msg=H.scMsg?`<div class="note" style="margin:0 0 10px">${esc(H.scMsg)}</div>`:'';
+  return`<div class="c-title" style="font-size:19px">Work, for a price</div><div class="c-sub" style="margin:6px 0 12px">"Some people with deep pockets want things done. I know who, and where their people drink. ${fmt(WKG.leadCost)} cr a name."</div>${msg}
+  ${L.length?L.map((x,i)=>`<div style="display:flex;gap:10px;align-items:center;margin:0 0 8px;text-align:left"><div style="flex:1"><b>${esc(SC_KN[x.e.kind])}</b>: ${esc(scTgtText(x.e))}<div class="note" style="margin:2px 0 0">a broker at ${esc(x.B.name)} (${esc(DEF[x.B.sid].name)})${x.e.v?` · against ${esc(scVictimName(x.e.v))}`:''}</div></div><button class="btn sm" type="button" data-lr="sclead" data-arg="${esc(pl.k+'|~|'+x.e.id)}">Buy the name <kbd>${i+1}</kbd></button></div>`).join(''):'<div class="note">"Nothing worth selling you today."</div>'}
+  ${scSellRows(P,pl)}<div class="act" style="justify-content:center;margin-top:10px"><button class="btn" type="button" data-lr="sclead" data-arg="back">Back <kbd>0</kbd></button></div>`}
+{const o=vdTalkHtml;vdTalkHtml=function(H){let h=o.apply(this,arguments);try{if(WKG.on)h=h.replace(`<button class="btn" type="button" data-lr="vdt" data-arg="leave">"Never mind." <kbd>4</kbd></button>`,`<button class="btn" type="button" data-lr="vdt" data-arg="work">"Any work going? Anything you'd buy?" <kbd>4</kbd></button><button class="btn" type="button" data-lr="vdt" data-arg="leave">"Never mind." <kbd>5</kbd></button>`)}catch(e){}return h}}
+{const o=lrPanelAct;lrPanelAct=function(a,arg){const H=LR;if(H&&a==='vdt'&&arg==='work'){H.scMsg='';lrPanel('sclead');return}if(H&&a==='sclead'){if(arg==='back'){lrPanel('vdtalk');return}if(String(arg).startsWith('sell|')){dockClick('scsell',String(arg).slice(5));H.scMsg=dockErr;dockErr='';lrPanelDraw();return}dockClick('sclead',arg);H.scMsg=dockErr;dockErr='';lrPanelDraw();return}return o.apply(this,arguments)}}
+{const o=lrPanelHtml;lrPanelHtml=function(k){if(k==='sclead'&&LR)return scLeadHtml(LR);return o.apply(this,arguments)}}
+{const o=lrPanelKey;lrPanelKey=function(n){const H=LR;if(H&&H.panel==='vdtalk'&&WKG.on&&(n===4||n===5)){lrPanelAct('vdt',n===4?'work':'leave');return}if(H&&H.panel==='sclead'){if(n===0){lrPanelAct('sclead','back');return}const pl=wkPlaceH(H),L=pl?scLeadsFor(S.player,pl):[];if(L[n-1])lrPanelAct('sclead',pl.k+'|~|'+L[n-1].e.id);return}return o.apply(this,arguments)}}
+// ---- the dealer buys copies and sells them on to whoever they name
+function scCopyPrice(x){return x.k==='intel'?HST.intel:HST.rd}
+function scSellRows(P,pl){const L=(P.hsData||[]).map((x,i)=>({x,i}));if(!L.length)return'';return`<div class="lab" style="margin:10px 0 6px;text-align:left">What I'd buy</div>`+L.map(({x,i})=>`<div style="display:flex;gap:10px;align-items:center;margin:0 0 8px;text-align:left"><div style="flex:1">${x.k==='intel'?esc(sideName(x.f))+'\'s schemes':esc(MAKERS[x.m].name)+'\'s design'}</div><button class="btn sm" type="button" data-lr="sclead" data-arg="${esc('sell|'+pl.k+'|~|'+i)}">Sell for ${fmt(Math.floor(scCopyPrice(x)*WKG.dealBuy))} cr</button></div>`).join('')}
+function scDealerSell(arg){const[pk,si]=String(arg).split('|~|'),P=S.player,pl=wkPlaceAny(pk),x=(P.hsData||[])[+si];if(!pl||!x)return'';const who=vdPayee(pl),pay=Math.min(Math.floor(scCopyPrice(x)*WKG.dealBuy),Math.floor(wkPurse(who))),got=pay>0?transfer(who,'player',pay):0;P.hsData.splice(+si,1);
+  // sold on: the named power (or, for a design, a rival maker) pays the dealer's owner the full price and acts on it
+  try{if(x.k==='intel'&&x.sch){const named=[...new Set(x.sch.map(s=>s.v).filter(v=>FAC_IDS.includes(v)&&v!==x.f))];for(const f of named.slice(0,1)){transfer(f,who,Math.min(HST.intel,Math.floor(wkPurse(f)*WKA.cap)));scActOn(f,x)}}
+    else if(x.k==='rd'){const L=Object.keys(MAKERS).filter(m=>m!==x.m&&ceOf(m)&&!ceOf(m).dead).sort(),m=L[Math.floor(wkRng('dlrd|'+S.T)()*L.length)];if(m){transfer('corp_'+m,who,Math.min(HST.rd,Math.floor(wkPurse('corp_'+m)*WKA.cap)));const c=ceOf(m);if(c&&c.rd&&c.rd.stage==='design')c.rd.until=S.T}}}catch(e){lrErr(e)}
+  return`✓ Sold for ${fmt(got)} cr. "Pleasure. I know someone who'll pay more."`}
+{const o=dockAction;dockAction=function(act,arg){if(act==='sclead'){dockErr=scBuyLead(arg);return}if(act==='scsell'){dockErr=scDealerSell(arg);return}return o.apply(this,arguments)}}
+// ---- the Compact's cut of hidden jobs paid inside a freeport
+{const o=wkSettle;wkSettle=function(P,a,how){const r=o.apply(this,arguments);try{if(WKG.on&&a.boss&&a.paid>0){const R=S.stations[a.atSid];if(scFreeport(R)&&String(a.atK||'').startsWith('st:')){const n=Math.floor(a.paid*WKG.cut);if(n>0){const got=transfer('player','neutral',Math.min(n,Math.max(0,Math.floor(P.credits))));if(got>0)keyFeed(pkeyOf(P),`The Compact takes its cut: ${fmt(got)} cr.`,'')}}}}catch(e){lrErr(e)}return r}}
+// ---- the journal: your leads
+{const o=wkJournalHtml;wkJournalHtml=function(P,inDock){const h=o.apply(this,arguments);try{const L=scMyLeads(P);if(L.length){const s=`<div class="lab" style="margin:4px 0 6px;text-align:left">Names you bought</div><div style="text-align:left">${L.map(l=>`<div style="margin:0 0 8px;padding:6px 8px;border-left:3px solid #e3c27f"><div>A broker at <b>${esc(l.name)}</b> (${esc((DEF[l.pk.slice(3)]||{}).name||'')})</div><div class="note" style="margin:2px 0 0">${esc(l.line)} · held for you ${Math.max(0,Math.ceil((l.until-S.T)/60))} min</div></div>`).join('')}</div>`;const i=h.indexOf('<div style="max-height:52vh');return i>0?h.slice(0,i)+s+h.slice(i):s+h}}catch(e){lrErr(e)}return h}}
+
+// ============================================================ Learning and selling a boss's secret (the user, 8 Dec 2026, agreed; built 9 Dec 2026)
+// "Walk-around missions that move the galaxy", stage 5 (BEYOND_DESIGN.md, "Learning a secret"). A pilot learns a boss's secret trait:
+//   - for certain from a copy of its schemes (the archive heist), or from a contact who trusts you (tier 3: "Who are we really
+//     working for?"), which names the client and its secret;
+//   - as a hint from the pattern of the work (after WKG.hintN jobs for one boss, the journal says what kind of work they favour);
+//   - as a rumour, true by the source's reliability (a lie names another trait from the same list). Rumours stay rumours. At most
+//     WKG.rumN bosses whose home is in reach are in a place's rumour pool at a time (the rest of the pool is unchanged).
+// Known for certain while that boss lasts (a new leader or CEO is a stranger again). A known secret sells to a rival: a power's duty
+// officer pays WKG.secPay for another power's leader's secret (or the Dread Pirate's) and that leader loses WKG.secRel relations with
+// the buyer; a maker's fixer pays for a rival CEO's. Once per boss per buyer. Ledger exact (transfer()). UNTUNED: WKG.
+Object.assign(WKG,{hintN:3,secPay:1500,secRel:5,rumN:2});
+const SC_HINT={'Spymaster':'they want to know things: copies, reports, other people\'s plans','Wrecker':'they like things that break, war or no war, and they don\'t stand by their people',
+  'Embezzler':'it is always about vaults and paydays','Starver':'they go after colonies\' food and power','Hardliner':'captures and guns, and a war never far behind',
+  'Collector':'old things: ruins, relics, anything the builders left','Agitator':'they feed unrest in other people\'s colonies','Clean Hands':'rarely, quietly, and they pay well and look after you',
+  'Industrial spy':'other makers\' designs','Saboteur':'other makers\' slips','Fence':'goods that move quietly, no questions','Scrapper':'battle wrecks, for parts',
+  'Squeaky clean':'nothing below board, ever','Pattern Hunter':'the builders\' blueprints, above all else','Jailbreaker':'getting people out','Kingbreaker':'whoever is winning, brought down'};
+function scKnown(P,b){const K=P&&P.secKnown&&P.secKnown[b];return K&&K.bid===scBossId(b)?K.sec:null}
+function scKnow(P,b,how){if(!P||!b)return null;const sec=scSecret(b);if(!sec)return null;if(scKnown(P,b)===sec)return sec;(P.secKnown=P.secKnown||{})[b]={sec,bid:scBossId(b),how,T:S.T};try{stEv(P,'seclearn')}catch(e){}keyFeed(pkeyOf(P),`🗝 You know ${scBossName(b)}'s secret: ${sec}. ${SC_HINT[sec]?'('+SC_HINT[sec]+')':''}`,'good');return sec}
+// ---- a copy of schemes shows it
+{const o=hsCrack;hsCrack=function(H){const r=o.apply(this,arguments);try{const d=H.mis&&H.mis.hs&&H.mis.hs.took&&H.mis.hs.took.data;if(d&&d.k==='intel'&&d.sec)scKnow(S.player,d.f,'a copy of its schemes')}catch(e){lrErr(e)}return r}}
+// ---- the pattern of the work
+{const o=wkSettle;wkSettle=function(P,a,how){const r=o.apply(this,arguments);try{if(a.boss){const W=P.scWork=P.scWork||{},bid=scBossId(a.boss),k=a.boss;if(!W[k]||W[k].bid!==bid)W[k]={n:0,bid};W[k].n++}}catch(e){lrErr(e)}return r}}
+function scHintOf(P,b){const W=P.scWork&&P.scWork[b];if(!W||W.bid!==scBossId(b)||W.n<WKG.hintN)return null;const s=scSecret(b);return s?SC_HINT[s]:null}
+// ---- a contact who trusts you names the client
+function scAsk(arg){const[pk,gid]=String(arg).split('|~|'),P=S.player,{g}=wkGiverOf(pk,gid,P);if(!g)return'They are not here.';const b=scBossOf(g);if(!b)return'"Nobody. Me. Drink your drink."';if(g.kind!=='contact'||wkTier(P,g.id)<3)return'"Who I work for is my business."';
+  const sec=scKnow(P,b,'your contact told you');return`"Between us? ${scBossName(b)}. ${sec?`And they're a ${sec.toLowerCase()}: ${SC_HINT[sec]}.`:''} You didn't hear it from me."`}
+// ---- selling it
+function scSecBuyers(g,P){if(!g||!(g.kind==='official'||g.kind==='fixer'))return[];const out=[];for(const b in P.secKnown||{}){if(!scKnown(P,b))continue;const sold=((P.secSold||{})[b+'|'+scBossId(b)]||{})[g.payer];if(sold)continue;
+    if(g.kind==='official'&&FAC_IDS.includes(g.payer)&&(FAC_IDS.includes(b)||b==='pirate')&&b!==g.payer)out.push(b);else if(g.kind==='fixer'&&String(b).startsWith('corp_')&&b!==g.payer)out.push(b)}return out.sort()}
+function scSellSecret(arg){const[pk,gid,b]=String(arg).split('|~|'),P=S.player,{g}=wkGiverOf(pk,gid,P);if(!g)return'They are not here.';if(!scSecBuyers(g,P).includes(b))return'"Old news."';
+  const pay=Math.min(WKG.secPay,Math.floor(wkPurse(g.payer)*WKA.cap)),got=pay>0?transfer(g.payer,'player',pay):0;const k=b+'|'+scBossId(b);P.secSold=P.secSold||{};(P.secSold[k]=P.secSold[k]||{})[g.payer]=1;
+  if(FAC_IDS.includes(b)&&FAC_IDS.includes(g.payer)){relAdd(g.payer,b,-WKG.secRel,'a secret sold');try{chron(`${sideName(g.payer)} has learned what kind of leader runs ${sideName(b)}, and trusts it less.`,'',[g.payer,b])}catch(e){}}
+  try{stEv(P,'secsold')}catch(e){}return`✓ Sold: ${scBossName(b)}'s secret, for ${fmt(got)} cr.`}
+{const o=dockAction;dockAction=function(act,arg){if(act==='scask'){dockErr=scAsk(arg);return}if(act==='scsec'){dockErr=scSellSecret(arg);return}return o.apply(this,arguments)}}
+{const o=wkGiverTalk;wkGiverTalk=function(H,gid,i0){const r=o.apply(this,arguments);try{if(!WKG.on)return r;const P=S.player,pl=wkPlaceH(H),g=pl&&wkGiversAt(pl,P).find(x=>x.id===gid),D=H.wkD;if(!g||!D)return r;const at=Math.max(0,D.opts.length-1),add=[];
+    const b=scBossOf(g);if(g.kind==='contact'&&b&&wkTier(P,g.id)>=3&&!scKnown(P,b))add.push({t:'"Who are we really working for?"',fn:H2=>{dockClick('scask',[pl.k,g.id].join('|~|'));const m=dockErr;wkGiverTalk(H2,gid,0);H2.wkD.lines.unshift(m);dockErr=''}});
+    for(const x of scSecBuyers(g,P).slice(0,2))add.push({t:`"I know what ${scBossName(x)} really is." (${fmt(WKG.secPay)} cr)`,fn:H2=>{dockClick('scsec',[pl.k,g.id,x].join('|~|'));const m=dockErr;wkGiverTalk(H2,gid,0);H2.wkD.lines.unshift(m);dockErr=''}});
+    if(add.length){D.opts.splice(at,0,...add);try{lrPanelDraw()}catch(e){}}}catch(e){lrErr(e)}return r}}
+// ---- rumours carry it (true by the source's reliability)
+{const o=wkCands;wkCands=function(sid,reach){const out=o.apply(this,arguments);if(!WKG.on)return out;try{const L=scBosses().filter(b=>{const h=scHome(b);return h&&HOP[sid]&&HOP[sid][h]!==undefined&&HOP[sid][h]<=reach&&scSecret(b)}),r=wkRng('serum|'+sid+'|'+Math.floor(S.T/WK.per));for(let i=0;i<WKG.rumN&&L.length;i++){const b=L.splice(Math.floor(r()*L.length),1)[0];out.push({key:'se'+b+'|'+scBossId(b),k:'secret',sid:scHome(b),ref:{b,bid:scBossId(b)}})}}catch(e){lrErr(e)}return out}}
+{const o=wkSay;wkSay=function(c,tru,r){if(c.k!=='secret')return o.apply(this,arguments);const b=c.ref.b,s=scSecret(b),L=SC_SEC[scBossKind(b)]||[s],claim=tru?s:wkPick(r,L.filter(x=>x!==s))||s;c.claim=claim;return`They say ${scBossName(b)} is a ${claim.toLowerCase()} underneath it all: ${SC_HINT[claim]}.`}}
+// ---- the journal: what you know of the bosses
+function scSecHtml(P){const rows=[];for(const b of scBosses()){const k=scKnown(P,b),h=k?null:scHintOf(P,b),rum=(P.leads||[]).filter(l=>l.k==='secret'&&l.ref&&l.ref.b===b&&l.ref.bid===scBossId(b));if(!k&&!h&&!rum.length)continue;
+    rows.push(`<div style="margin:0 0 8px;padding:6px 8px;border-left:3px solid #7fd3e3"><div><b>${esc(scBossName(b))}</b>${k?` · <span style="color:#7fe3a0">${esc(k)}</span>`:''}</div>${k?`<div class="note" style="margin:2px 0 0">${esc(SC_HINT[k]||'')} (${esc(P.secKnown[b].how)})</div>`:''}${h?`<div class="note" style="margin:2px 0 0">From the work they send you: ${esc(h)}.</div>`:''}${!k?rum.map(l=>`<div class="note" style="margin:2px 0 0">Rumour (${esc(WK_SRC[l.src]||l.src)}): ${esc(l.claim||'')}</div>`).join(''):''}</div>`)}
+  return rows.length?`<div class="lab" style="margin:4px 0 6px;text-align:left">The bosses behind the work</div><div style="text-align:left">${rows.join('')}</div>`:''}
+{const o=wkJournalHtml;wkJournalHtml=function(P,inDock){const h=o.apply(this,arguments);try{const s=scSecHtml(P);if(s){const i=h.indexOf('<div style="max-height:52vh');return i>0?h.slice(0,i)+s+h.slice(i):s+h}}catch(e){lrErr(e)}return h}}
+
+// ============================================================ The storyline's on-foot steps, mapped to where a pilot first meets them (the user, 9 Dec 2026)
+// "Walk-around missions that move the galaxy", stage 6 (the user chose "Yes, as in the doc": the act map in the design doc,
+// https://claude.ai/artifact/Fq7zAB4QdV5RAVDr4B4kLu). Acts I to III teach looking and walking, Act IV the boarding and stealth tools
+// (the corvette and its troop bay arrive there), Act V hidden work for powers and brokers, Act VI what is about colonies, Act VII the
+// bosses themselves. Moved: v_dealer → III; v_decks, v_safe, v_lock, v_case → IV; v_colsab → VI; v_assn → VII. New: i_street (I),
+// ii_vendor and ii_tram (II), iii_courier (III), iv_ownwalk and iv_board (IV), v_broker (V), vi_secret (VI), vii_schemes (VII).
+// A finished act stays finished (St.acts keeps it), so a moved step never reopens anyone's act. Every step's check is a tag counted
+// from normal play (stEv), as the story's other steps are.
+(function(){if(typeof ACTS==='undefined')return;const A=n=>ACTS.find(a=>a.n===n);
+  const take=id=>{for(const a of ACTS){const i=a.steps.findIndex(s=>s[0]===id);if(i>=0)return a.steps.splice(i,1)[0]}return null};
+  const put=(n,st)=>{const a=A(n);if(a&&st&&!a.steps.some(s=>s[0]===st[0]))a.steps.push(st)};
+  for(const[id,n]of[['v_dealer',3],['v_decks',4],['v_safe',4],['v_lock',4],['v_case',4],['v_colsab',6],['v_assn',7]])put(n,take(id));
+  put(1,['i_street','Take a hotel room at a colony, then hit the street',400,P=>stCt(P,'street')>=1]);
+  put(2,['ii_vendor','Buy on-foot gear from a gunsmith or an outfitter',400,P=>stCt(P,'ok:vdbuy')>=1]);
+  {const r=A(2)&&A(2).ready.find(x=>/^Have [0-9,]+ cr/.test(x[0]));if(r&&!/on-foot gear/.test(r[0])){const n=(r[2]||2500)+1500;r[0]=`Have ${fmt(n)} cr (${/\((.*)\)/.test(r[0])?r[0].replace(/^.*\((.*)\).*$/,'$1').replace(/, and /,', ')+',':r[0].replace(/^Have /,'')+','} and about 1,500 for on-foot gear)`;r[1]=P=>P.credits>=n;r[2]=n}}
+  put(2,['ii_tram','Walk a colony and ride its tram to another district',400,P=>stCt(P,'tram')>=1]);
+  put(3,['iii_courier','Carry a sealed packet in person: a courier assignment, delivered',600,P=>stCt(P,'ok:wkgive')>=1]);
+  put(4,['iv_ownwalk','Walk your own Depot and use its quick list to reach a screen',400,P=>stCt(P,'ownqm')>=1]);
+  put(4,['iv_board','Board a ship or base and take it: from your corvette\'s troop bay, or with your companies',1000,P=>stCt(P,'bdwin')>=1]);
+  put(5,['v_broker','Do hidden work for a broker, for someone who never gives their name, and get paid',900,P=>stCt(P,'brokerdone')>=1]);
+  put(6,['vi_secret','Learn a boss\'s secret: a trusted contact, a copy of their schemes, or the right rumour',900,P=>stCt(P,'seclearn')>=1]);
+  put(7,['vii_schemes','Steal a boss\'s schemes from an archive and sell them to a rival they name',1200,P=>stCt(P,'schsold')>=1]);
+})();
+// the tags
+{const o=htStreet;htStreet=function(){const r=o.apply(this,arguments);try{stEv(S.player,'street')}catch(e){}return r}}
+{const o=lrUseS;lrUseS=function(s){try{if(s&&s.tram)stEv(S.player,'tram')}catch(e){}return o.apply(this,arguments)}}
+{const o=lrFastGo;lrFastGo=function(i){try{const H=LR,P=S.player;if(H&&H.R&&H.R.owner==='player'&&drRole(H.R,P)==='owner'&&lrFastList(H)[i])stEv(P,'ownqm')}catch(e){}return o.apply(this,arguments)}}
+{const o=bdBoardDone;bdBoardDone=function(o2){const X=W&&W.bdOn,fresh=X&&!X.fin;const r=o.apply(this,arguments);try{if(fresh&&o2&&o2.res==='win')stEv(S.player,'bdwin')}catch(e){}return r}}
+{const o=wkSettle;wkSettle=function(P,a,how){const r=o.apply(this,arguments);try{if(a.boss)stEv(P,'brokerdone')}catch(e){}return r}}
+{const o=hsSell;hsSell=function(P,g,i){const x=(P.hsData||[])[i];const r=o.apply(this,arguments);try{if(x&&x.k==='intel'&&x.sch&&String(r).startsWith('✓'))stEv(P,'schsold')}catch(e){}return r}}
+{const o=scDealerSell;scDealerSell=function(arg){const P=S.player,x=(P.hsData||[])[+String(arg).split('|~|')[1]];const r=o.apply(this,arguments);try{if(x&&x.k==='intel'&&x.sch&&String(r).startsWith('✓'))stEv(P,'schsold')}catch(e){}return r}}
 
 //@src 16zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz_empcrew.js
 // ============================================================ the emplacement's gunner stays on the gun (the user's playtest, 8 Dec 2026:
