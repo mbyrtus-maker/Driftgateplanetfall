@@ -1,7 +1,7 @@
 //@src persist/918_devouring.js
 // Persistent galaxy step 5a: the Devouring, strategic layer (PLANETFALL_DESIGN.md, "Proposal: the persistent galaxy" 4). Built here:
 // the Devouring's state, the chrysalis and the Queen out of view (how the galaxy's fleets fight her, where she goes, what she eats, how
-// she dies) and the ending. Not built yet: the Queen in flight (her model is graphics work, for Fable, then her guns, bladders,
+// she dies) and the ending. The chrysalis and the Queen in view are 927_queenfly.js. Not built yet here: (the Queen in flight is now built,
 // broodlings and Great Maw), boarding her on foot, bounties, creep and node growth around her, consumed colonies. Numbers: DEVQ, untuned.
 // - Trigger: the Brood completing the 24-system hold (906_ascend.js logs it as a Devouring). The Containment Accord is forced (every
 //   power drops its wars) and no power can reach Ascendancy while the Devouring lasts.
@@ -34,28 +34,34 @@ function dvqWreck(sid){const D=S.dev,s=S.sectors[sid];if(s&&D.store){toDebris(s,
 function dvqKillShips(sid,n){const s=S.sectors[sid];let k=0;for(const key in S.gar||{}){if(k>=n)break;const ro=S.gar[key];if(!ro||!FAC_IDS.includes(ro.f)||key!=='S.'+sid)continue;
     while(k<n&&ro.m.length){const m=ro.m.shift();if(s)toDebris(s,m.load||{});k++}}return k}
 function dvqMinute(){const D=S.dev;if(!D)return;const near=dvqAt(D.sid),dmg=near.ships*DEVQ.ship+near.caps*DEVQ.cap;
-  if(D.st==='chrysalis'){D.hp-=dmg;
-    if(D.hp<=0){dvqWreck(D.sid);D.st='dead';if(!STRAT_SIM())allFeed(`The Brood's chrysalis at ${DEF[D.sid].name} has been destroyed: the Queen will never hatch. Its biomass lies in the wreckage.`,'good');return}
+  if(D.st==='chrysalis'){if(!qvLive('chrys'))D.hp-=dmg;
+    if(D.hp<=0){dvqChrysDie();return}
     if(S.T>=D.until){const on=NET.host?readyCl().length:0,k=1+Math.min(DEVQ.pilotMax,DEVQ.pilotK*on);D.st='queen';D.hull=D.hullMax=Math.round(DEVQ.hull*k);D.blad=Array(DEVQ.blad).fill(Math.round(DEVQ.bladHp*k));D.jumpAt=S.T+DEVQ.jumpT;D.hatch=S.T;
       if(!STRAT_SIM())allFeed(`☠ The Brood Queen has hatched at ${DEF[D.sid].name}. She will move on the systems with the most colonies.`,'bad')}
     return}
   if(D.st!=='queen')return;
   // she is worn down by the ships within a jump: bladders first, then her hull
-  let left=dmg;for(let i=0;i<D.blad.length&&left>0;i++){const t=Math.min(D.blad[i],left);D.blad[i]-=t;left-=t}D.hull-=left;
+  const live=qvLive('queen');if(!live){let left=dmg;for(let i=0;i<D.blad.length&&left>0;i++){const t=Math.min(D.blad[i],left);D.blad[i]-=t;left-=t}D.hull-=left}
   // she eats, pays her upkeep, or starves
   for(const c of S.cols||[]){if(c.sid!==D.sid||c.owner==='brood')continue;const st=c.store||{};for(const k of Object.keys(st)){const n=Math.floor((st[k]||0)*BIO.col);if(n>0)inv.add(D.store,k,inv.take(st,k,n))}}
   const paid=(()=>{const Dr=S.drift=S.drift||{};let need=DEVQ.upkeep;for(const e of RAWS){const q=Math.min(D.store[e]||0,need);if(q>0){inv.take(D.store,e,q);Dr[e]=(Dr[e]||0)+q;need-=q}if(need<=0)break}return DEVQ.upkeep-need})();
-  if(paid<DEVQ.upkeep*.99)D.hull-=DEVQ.starve;
+  if(paid<DEVQ.upkeep*.99){if(live)qvHurt(DEVQ.starve);else D.hull-=DEVQ.starve}
   // she kills what is near her
-  D.killAcc=(D.killAcc||0)+DEVQ.kill;if(D.killAcc>=1){const n=Math.floor(D.killAcc);D.killAcc-=n;dvqKillShips(D.sid,n)}
-  if(D.hull<=0){const sid=D.sid;dvqWreck(sid);D.st='dead';D.died=S.T;const hive=dvqHive();let n=0;
-    for(const R of bloomNodes().filter(R=>hive&&HOP[hive][R.sid]>DEVQ.feralHop)){try{razeStation(R.sid,'starve');n++}catch(e){console.error(e)}}
-    if(!STRAT_SIM())allFeed(`👑 The Brood Queen is dead at ${DEF[sid].name}. Her biomass lies in the wreckage${n?`, and ${n} far Bloom Nodes wither`:''}.`,'good');return}
+  if(!live){D.killAcc=(D.killAcc||0)+DEVQ.kill;if(D.killAcc>=1){const n=Math.floor(D.killAcc);D.killAcc-=n;dvqKillShips(D.sid,n)}}
+  if(D.hull<=0){dvqDie();return}
   // she moves on the systems with the most colonies
   if(S.T>=D.jumpAt){D.jumpAt=S.T+DEVQ.jumpT;const cnt={};for(const c of S.cols||[])if(c.owner!=='brood')cnt[c.sid]=(cnt[c.sid]||0)+1;
     let tgt=null;for(const s in cnt)if(!tgt||cnt[s]>cnt[tgt]||(cnt[s]===cnt[tgt]&&HOP[D.sid][s]<HOP[D.sid][tgt]))tgt=s;
-    if(tgt&&tgt!==D.sid){const nx=NEIGH[D.sid].filter(x=>HOP[x]&&HOP[x][tgt]!=null).sort((a,b)=>HOP[a][tgt]-HOP[b][tgt])[0];if(nx){D.sid=nx;if(!STRAT_SIM()&&(cnt[nx]||covered(nx)))allFeed(`☠ The Brood Queen has jumped to ${DEF[nx].name}.`,'bad')}}}
+    if(tgt&&tgt!==D.sid){const nx=NEIGH[D.sid].filter(x=>HOP[x]&&HOP[x][tgt]!=null).sort((a,b)=>HOP[a][tgt]-HOP[b][tgt])[0];if(nx){D.sid=nx;D.arr=S.T;if(!STRAT_SIM()&&(cnt[nx]||covered(nx)))allFeed(`☠ The Brood Queen has jumped to ${DEF[nx].name}.`,'bad')}}}
   if(!D.triumph&&S.T-D.hatch>=DEVQ.triumph){D.triumph=S.T;if(!STRAT_SIM())allFeed(`The Brood Queen has lived for a day: the galaxy records a Brood triumph.`,'bad')}}
+// her death (out of view, or killed in view by 927_queenfly.js): her store falls as wreckage where she dies, far Bloom Nodes wither
+function dvqDie(){const D=S.dev;if(!D||D.st!=='queen')return;const sid=D.sid;D.hull=Math.min(D.hull,0);dvqWreck(sid);D.st='dead';D.died=S.T;const hive=dvqHive();let n=0;
+  for(const R of bloomNodes().filter(R=>hive&&HOP[hive][R.sid]>DEVQ.feralHop)){try{razeStation(R.sid,'starve');n++}catch(e){console.error(e)}}
+  if(!STRAT_SIM())allFeed(`👑 The Brood Queen is dead at ${DEF[sid].name}. Her biomass lies in the wreckage${n?`, and ${n} far Bloom Nodes wither`:''}.`,'good')}
+function dvqChrysDie(){const D=S.dev;if(!D||D.st!=='chrysalis')return;D.hp=Math.min(D.hp,0);dvqWreck(D.sid);D.st='dead';
+  if(!STRAT_SIM())allFeed(`The Brood's chrysalis at ${DEF[D.sid].name} has been destroyed: the Queen will never hatch. Its biomass lies in the wreckage.`,'good')}
+// in view (927_queenfly.js): is the chrysalis or the Queen a live ship in an open system? Out of view this is always false.
+function qvLive(k){const t=(S.frigates||[]).find(x=>x[k]);return!!(t&&t.live)}
 function dvqTick(){const D=S.dev;if(!D)return;const m=Math.floor(S.T/60);if(D.min===m)return;D.min=m;dvqMinute();
   if(S.dev&&S.dev.st==='dead'&&(controlCounts().brood||0)<DEVQ.end)dvqEnd(S.dev.died?'the Queen is dead and the Brood are pushed back':'the chrysalis was destroyed and the Brood are pushed back');
   // the Accord holds while the Devouring lasts
