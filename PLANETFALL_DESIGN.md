@@ -6368,3 +6368,22 @@ freeport targets out; 5 learning and selling secrets; 6 storyline; 7 checks (led
   35% and pays 1.5x; Squeaky clean offers no hidden work; Collector and Pattern Hunter pay 1.4x for salvage. Cases are never filtered.
 - An assignment taken records `a.boss` and `a.sec` for the later stages. The older on-foot tests switch `WKG.on` off so the kinds
   they test are always on offer.
+
+### Stage 2 as built: schemes (9 Dec 2026, `16…yr_schemes.js`, test `tools/tests/schemes.py`)
+- **S.sch[boss]**: up to `WKG.schN` (3) open schemes, topped up every `WKG.schPer` (15 min), lapsing untaken after `WKG.schLife`
+  (1 h), all dropped when the boss changes (new leader, Dread Pirate or CEO). Made by the secret trait from real targets
+  (`scMake`): Spymaster archive heists or intel courier runs (its ally's too); Wrecker reactor, slip or array sabotage (even at peace);
+  Embezzler vault heists; Starver colony storehouse and power-plant sabotage; Hardliner captures against its worst enemy or relay
+  and array sabotage; Collector and Pattern Hunter ruin salvage, Scrapper capital wrecks; Agitator arms runs to a restless rival
+  colony's system or its ground defences; Clean Hands one now and then; Industrial spy R&D heists, Saboteur a rival maker's slip,
+  Fence and Jailbreaker courier runs; Kingbreaker sabotage on the strongest power. Squeaky clean schemes nothing.
+- **Victims include a declared player faction** (`pf:<founder>`): its Depots, Stations and colonies are targets like a power's.
+- **Brokers offer schemes** (within `WKG.schReach` 6 jumps of where you meet them) as ordinary assignments with the scheme's target;
+  never against your own power or faction. Taken, the scheme is yours; paid, it is done (`scDone`, stage 3's hook); failed or dropped,
+  it reopens. A broker's vault heist is done when you crack that vault and get out.
+- **The archive copy is schemes** (the player-facing "war picture" wording is now "schemes" throughout): the boss's open schemes,
+  its secret and its name. Sold to a duty officer of a power it names (or, as before, one at war with the schemer): guards doubled
+  at the named places for `WKG.guardT` (45 min, `sabGar` x2), relations −`WKG.relSold` (8), and a counter-scheme (sabotage) from the
+  buyer against the schemer. The journal lists copies you hold, in red where aimed at your own faction.
+- Not yet: AI pilots taking schemes out of view (the user's answer on the 30 Nov off-screen rule is pending); a player faction
+  acting on a copy beyond reading it; colony militia doubled (only station garrisons are).
