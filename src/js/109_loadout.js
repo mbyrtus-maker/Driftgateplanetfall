@@ -29,7 +29,7 @@ const HULL_SLOTS={interceptor:{w:['gun','laser','missile'],u:['land']},striker:{
   plunderer:{w:['gun','gun','laser','missile','missile'],u:['land','cargo']},uskiff:{w:['laser','missile'],u:['land','scanner']}};
 // ammo: rounds per machine gun; prices per round, missile, torpedo and charge; mslK: a pilot's missile damage multiplier;
 // dupK: damage added by each extra gun or laser of the same kind; gunE: share of a gun shot's energy refunded (ammunition is its limit)
-const LOAD={ammo:600,ammoCr:.15,mslCr:25,torpCr:90,chgCr:6,mslK:2,dupK:.2,gunE:.7,cargoK:.2,scanR:1500,scanT:40,
+const LOAD={ammo:600,ammoCr:.15,mslCr:25,torpCr:90,chgCr:6,mslK:2,dupK:.2,gunE:.7,cargoK:.2,scanR:1500,scanT:60,
   ml:{range:380,band:.15,k:2,slop:1.2,e:8,rate:{skiff:.17,prospector:.25,dredger:.33}}};
 function loadOn(){return!!S&&!S.training&&!S.unb}
 function slotsOf(cls,fac){const b=HULL_SLOTS[cls]||{w:['gun','laser'],u:['land']},d=fac&&typeof designOf==='function'?designOf(fac,cls):null;return d&&(d.w||d.u)?{w:d.w||b.w,u:d.u||b.u}:b}
@@ -159,7 +159,7 @@ function mlSay(e,P,r){const T={energy:'Mining laser: not enough reactor energy.'
 // a blast breaks the ring of every rock it cracks
 {const o=blDetonate;blDetonate=function(P,e){const s=S.sectors[W.sid],k=blKey(P),ids=new Set((s.charges||[]).filter(c=>c.o===k&&!c.wp).map(c=>c.a));const r=o.apply(this,arguments);for(const a of s.ast)if(ids.has(a.id))a.noRing=1;return r}}
 function mtoolToggle(){const P=S.player,t=mtools(P);if(!loadOn()||!t.length){flash('No mining tools fitted.',true);return}if(t.length<2){flash(`${WPN[t[0]].name} is your only mining tool.`);return}
-  P.mtool=P.mtool==='mlaser'?'charge':'mlaser';flash((P.mtool==='mlaser'?'Mining slot: LASER. ':'Mining slot: CHARGES. ')+`(${kb('mtool')} switches between your two mining parts.) `+(P.mtool==='mlaser'?'Mining laser: point at a rock and hold F. It cuts anywhere on the rock. Steady and safe.':`Charge launcher: F fires a charge at a fault point, ${kb('det')} detonates. ${P.blN||0} charges aboard.`))}
+  P.mtool=P.mtool==='mlaser'?'charge':'mlaser';flash((P.mtool==='mlaser'?'Mining slot: LASER. ':'Mining slot: CHARGES. ')+`(${kb('mtool')} switches between your two mining parts.) `+(P.mtool==='mlaser'?`Mining laser: point at a rock and hold ${kb('mine')}. It cuts anywhere on the rock. Steady and safe.`:`Charge launcher: ${kb('mine')} fires a charge at a fault point, ${kb('det')} detonates. ${P.blN||0} charges aboard.`))}
 // the ring on the targeted rock (when scanned or close), green where the beam would cut
 {const o=blDraw;blDraw=function(c){o.apply(this,arguments);if(!loadOn())return;const p=W.player,P=S.player;if(!p||mtoolOf(P)==='mlaser')return;
   const a=W.tgt&&W.tgt.kind==='ast'&&validTgt(W.tgt)?W.tgt.ref:null;if(!a||!ringOK(a))return;const dist=d3(a,p);if(!((a.scanT||0)>W.t||dist<BL.eyeR+astR(a)+300))return;
