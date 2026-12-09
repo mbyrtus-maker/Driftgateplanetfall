@@ -38321,7 +38321,7 @@ function musMis(){try{const H=LR,M=H&&H.mis;if(!M||!running)return null;for(cons
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'449b0fbe83',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'3fa9befa42',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
@@ -38388,6 +38388,82 @@ function pstAdmin(cmd,arg){const R=PERSIST.srv;
   if(cmd==='unban'){delete R.ban[pid];return'Unbanned '+arg+'.'}
   if(cmd==='release'){delete R.tok[pid];return arg+"'s pilot can now be claimed from a new device (the next one to join with its pilot id)."}
   return'Unknown command.'}
+
+//@src persist/906_ascend.js
+// Persistent galaxy step 3a: Ascendancy replaces the galaxy win (PLANETFALL_DESIGN.md, "Proposal: the persistent galaxy" 2 and
+// "Galaxy ending and Ascendancy" in the clocks review). The galaxy never ends:
+// - Holding ASC.need (24) systems for ASC.hold (6 h) makes a power the Hegemon: every pilot is told, pilots sworn to it (or a
+//   declared faction's owner, for 'player') earn a full Legend point and every other pilot half a point, kept in the server's
+//   pilot records (PERSIST.srv.rec). The galaxy goes on and the save is kept.
+// - No Ascendancy before the galaxy's first ASC.first (24 h), nor within ASC.gap (24 h) of the last.
+// - A side that ascended is disarmed until it falls below ASC.rearm (14) systems and climbs back.
+// - The Brood completing the hold is a Devouring (step 5 adds the chrysalis and the Queen); for now it is logged, disarms the Brood
+//   the same way, and the galaxy goes on.
+// S.asc: the galaxy's record of Ascendancies and Devourings [{side,T,n,kind}]; S.hegemon: the current Hegemon (or null).
+const ASC={need:24,hold:21600,first:86400,gap:86400,rearm:14,tempo:2,truceAt:20,full:1,half:.5};
+LEN_SET.persist={quiet:0,full:0,bq:1,floor:ASC.first,hold:ASC.hold,need:ASC.need,tempo:ASC.tempo,truce:1,truceAt:ASC.truceAt};
+LEN_INFO.persist=['Persistent','The galaxy never ends.'];
+LEN_NEW='persist';
+{const o=lenPickDraw;lenPickDraw=function(){LEN_NEW='persist';const el=$('glens');if(el){el.innerHTML=`<div class="note" style="margin:0;padding:4px 0">Persistent galaxy: it never ends. ${ASC.need} systems held for ${ASC.hold/3600} hours makes a power the Hegemon (an Ascendancy), and the galaxy goes on.</div>`;return}return o.apply(this,arguments)}}
+{const o=newGame;newGame=function(){const r=o.apply(this,arguments);try{if(S&&!S.training){S.glen='persist';S.asc=S.asc||[];S.ascArm=S.ascArm||{};lenApply()}}catch(e){console.error(e)}return r}}
+// the floor moves: never within ASC.gap of the last Ascendancy
+{const o=lenApply;lenApply=function(){const r=o.apply(this,arguments);try{if(S&&S.glen==='persist'){const last=(S.asc||[]).length?S.asc[S.asc.length-1].T:-1e12;LEN.floor=Math.max(ASC.first,last+ASC.gap)}}catch(e){}return r}}
+const ascArmed=sd=>!S.ascArm||S.ascArm[sd]!==false;
+{const o=victoryTick;victoryTick=function(){if(!S||S.training||S.glen!=='persist')return o.apply(this,arguments);
+  const n=controlCounts();S.ascArm=S.ascArm||{};
+  for(const sd in S.ascArm)if(S.ascArm[sd]===false&&(n[sd]||0)<ASC.rearm){S.ascArm[sd]=true;if(!STRAT_SIM())allFeed(`${sd==='brood'?'The Brood':sideName(sd)} has fallen to ${n[sd]||0} systems: it could rise to Ascendancy again.`,'news');if(S.hegemon===sd)S.hegemon=null}
+  const over=Object.keys(n).filter(k=>n[k]>=VIC_NEED);
+  if(over.length&&!over.some(ascArmed)){try{broodWatch(n)}catch(e){}S.victory=null;S.vicLastT=S.T;return}
+  return o.apply(this,arguments)}}
+function ascLegend(side){const R=PERSIST.srv.rec,got=[];
+  for(const pid in S.pilots||{}){const P=S.pilots[pid];if(!P||(MP.server&&pid===NET.me))continue;
+    const full=side!=='brood'&&(P.sworn===side||(side==='player'&&!!P.decl));const pts=full?ASC.full:side==='brood'?0:ASC.half;if(!pts)continue;
+    const r=R[pid]=R[pid]||{leg:{lvl:0,pts:0},name:P.name};r.leg=r.leg||{lvl:0,pts:0};r.leg.pts=(r.leg.pts||0)+pts;try{r.leg.lvl=legLevel(r.leg.pts)}catch(e){}
+    (r.asc=r.asc||[]).push({side,T:Math.round(S.T),pts});got.push([pid,pts])}
+  return got}
+function ascend(side,how){const n=controlCounts(),kind=side==='brood'?'devouring':'ascendancy';
+  S.asc=S.asc||[];S.asc.push({side,T:Math.round(S.T),n:{...n},kind});S.ascArm=S.ascArm||{};S.ascArm[side]=false;S.victory=null;S.vicLastT=S.T;
+  if(kind==='ascendancy')S.hegemon=side;lenApply();
+  const got=kind==='ascendancy'?ascLegend(side):[];
+  if(STRAT_SIM())return;
+  const msg=kind==='devouring'?`☠ The Devouring: the Brood has held ${n.brood||0} systems for ${Math.round(WIN_TIME/3600)} hours. The galaxy goes on.`:
+    `👑 Ascendancy: ${sideName(side)} has held ${n[side]||0} systems for ${Math.round(WIN_TIME/3600)} hours and is now the Hegemon. Pilots sworn to it earn a Legend point, every other pilot half a point. The galaxy goes on; no new Ascendancy for ${Math.round(ASC.gap/3600)} hours.`;
+  allFeed(msg,kind==='devouring'?'bad':'good');try{if(running)flash(msg)}catch(e){}
+  if(NET.host)for(const c of readyCl()){const g=got.find(x=>x[0]===c.pid);if(g)feedTo(c.pid,`You earned ${g[1]===1?'a Legend point':'half a Legend point'} (${PERSIST.srv.rec[c.pid].leg.pts} in all).`,'good');send(c.L,{t:'msg',k:'flash',a:[msg]})}}
+{const o=galaxyWon;galaxyWon=function(side,how){if(!S||S.training||S.glen!=='persist')return o.apply(this,arguments);
+  if(NET.cl)return;if(!ascArmed(side)){S.victory=null;return}ascend(side,how)}}
+
+//@src persist/909_clocks.js
+// Persistent galaxy step 3b: the clocks (PLANETFALL_DESIGN.md, "the server is the master, and every clock reviewed").
+// Galaxy clocks, changed rule by rule (never a global speed), the same in view and out of view. Starting values for the week-long
+// run, untuned. The war tempo (2) and the Ascendancy clocks are in 906_ascend.js (LEN_SET.persist).
+REL.drift/=ASC.tempo;          // alliances drift at the war's slower pace
+WE.tau=3*3600;                 // war weariness fades over hours, to match longer wars
+LEAD_OUST.tenure=6*3600;LEAD_OUST.grace=24*3600;   // a leader rules for days
+DECL.propEvery=3600;           // a declared faction's proposals: hourly (the regent answers while its founder is away)
+SURGE.warn=900;                // a Brood surge is announced 15 minutes ahead
+CRP.grow*=.23;CRP.wither*=.23; // creep covers a world in about a day, not 5.5 h
+LOY.breakT=12*3600;            // a rioting colony breaks away after 12 h, not 30 min
+DP.season=24*3600;             // the Dread Pirate's season lasts a day
+// Pilot clocks count only while that pilot is online (the server's own pilot is always online). While a pilot is offline: their
+// heat and customs heat stay where they were, their jammer memory does not age, and every job they hold (any record in the galaxy
+// with until and taker/taken set to them) has its deadline pushed on by the time they are away, so it is still theirs next time.
+const PCLK={every:60};
+function pclkOffline(){const on=new Set(readyCl().map(c=>c.pid));on.add(NET.me);return Object.keys(S.pilots||{}).filter(k=>!on.has(k))}
+function pclkShift(keys,dt){const seen=new Set(),walk=(o,d)=>{if(!o||typeof o!=='object'||seen.has(o)||d>4)return;seen.add(o);
+    if(Array.isArray(o)){for(const x of o)walk(x,d+1);return}
+    if(typeof o.until==='number'&&(keys.has(o.taker)||keys.has(o.taken))){o.until+=dt;if(typeof o.takeT==='number')o.takeT+=dt}
+    for(const k in o){const v=o[k];if(v&&typeof v==='object')walk(v,d+1)}};
+  for(const k in S){if(k==='pilots'||k==='player')continue;walk(S[k],0)}}
+function pclkTick(){if(!MP.server||!NET.host||!S||!S.pilots)return;const off=pclkOffline(),now=S.T;
+  for(const pid in S.pilots){const P=S.pilots[pid];if(!P)continue;
+    if(!off.includes(pid)){if(P.pOff)delete P.pOff;continue}
+    if(!P.pOff)P.pOff={T:now,heat:JSON.parse(JSON.stringify(P.heat||{})),acc:0};
+    P.heat=JSON.parse(JSON.stringify(P.pOff.heat));}
+  S.pclkT=S.pclkT==null?now:S.pclkT;const dt=now-S.pclkT;if(dt<PCLK.every)return;S.pclkT=now;if(!off.length)return;
+  for(const pid of off){const P=S.pilots[pid];if(P.jamT)for(const f in P.jamT)P.jamT[f]+=dt;if(P.pxg&&P.pxg.dest)for(const s in P.pxg.dest)P.pxg.dest[s]=P.pxg.dest[s].map(t=>t+dt)}
+  pclkShift(new Set(off),dt)}
+TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{pclkTick()}catch(e){console.error(e)}return r},'909_clocks');
 
 //@src 17_main.js
 // ============================================================ main loop
