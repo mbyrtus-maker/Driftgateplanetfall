@@ -81,6 +81,8 @@ function srvTickAll(dt){for(const R of Object.values(SRUN)){if(R.fin)continue;co
     srvIn(R,()=>{const H=LR;if(W.t-R.lastU>BDC.drop){R.res='retreat';R.msg='Lost the link: you are back aboard your ship.';bdEnd(H,'retreat');if(LR===H)lrLeave(true);return}
       if(!W.player||W.dead||!H.site.alive(H)){lrLeave(true);return}
       if(H.bd&&H.mis&&H.mis.stealth)try{H.bd.stun=!!bdFoot().stun}catch(e){}
+      // a confrontation's end comes on a timer in the solo game (outside any run's turn on the server): ended here instead
+      if(H.mis&&H.mis.mys&&H.mis.mysEnd){R.meT=R.meT||W.t;if(W.t-R.meT>1.3){bdEnd(H,H.mis.mysFled?'retreat':'win');if(LR===H)lrLeave(true);return}}
       H.site.refresh(H);if(LR===H){if(H.bd&&!H.bd.cut)H.bd.trig=false;if(H.panel)srvPanelSync(R);srvSnapOut(R)}})}}
 function srvSnapOut(R){const H=R.H,B=H.bd,t=W.t;if(!B)return;
   for(const q of B.fx)if(!q.srvS){q.srvS=1;if(q.me)continue;const a=bdBeamFrom(H,q),b=q.b;if(!a||!b)continue;const c=q.c||[1,1,1];R.fxq.push([bdcR(a[0]),bdcR(a[1]),bdcR(a[2]),bdcR(b[0]),bdcR(b[1]),bdcR(b[2]),Math.round(c[0]*9),Math.round(c[1]*9),Math.round(c[2]*9),q.src&&q.src.k?(q.src.k==='robot'?2:1):0])}
@@ -210,3 +212,37 @@ function srvBdAskOK(){const p=W&&W.player,P=S&&S.player;return!!(srvCl0()&&p&&P&
   netSend({t:'srbd',k:k==='go'?'bd':'asb',...tgt,cv:A.cv?1:0,gsel:bdGrenPick()});flash(k==='go'?'Going across…':'Companies away…');return true}}
 {const o=clientRecv;clientRecv=function(m){try{if(m&&m.t==='srflash'){flash(String(m.m||''));return}}catch(e){lrErr(e)}return o.apply(this,arguments)}}
 {const o=bdAskTgt;bdAskTgt=function(A){if(A&&A.srv&&!A.cv&&srvCl0()){const n=srvAsbNear();return n&&n.t.e===A.e&&n.d<=Math.max(120,n.t.r*.6)?n.t:null}return o.apply(this,arguments)}}
+// ---- stage 4b: a mystery's confrontation on foot (the culprit draws, runs for the hangar, or the captive in the storeroom) and the
+// getaway in flight, for a guest. In co-op these were the host's only; here the server runs them for the guest who solved the case.
+let SRV_IN=0;
+{const o=srvIn;srvIn=function(){SRV_IN++;try{return o.apply(this,arguments)}finally{SRV_IN--}}}
+// after a confrontation the solo game puts you back on the deck: on the server the guest's own screen does that
+{const o=drEnter;drEnter=function(){if(srvOn()&&SRV_IN)return'';return o.apply(this,arguments)}}
+{const o=cwEnter;cwEnter=function(){if(srvOn()&&SRV_IN)return'';return o.apply(this,arguments)}}
+function srvStartMys(pid,aid,si,how){const c=srvCl(pid),P=S.pilots[pid];if(!c||!P)return;const no=s=>{try{send(c.L,{t:'srdoor',m:s})}catch(e){}};
+  if(SRUN[pid])return no('You are already inside.');if(Object.keys(SRUN).length>=SRV.max)return no('The galaxy server is running as many on-foot runs as it can just now: try again in a minute.');
+  let R=null,msg='';const oL=LR;LR=null;
+  try{runAs(pid,()=>{const oC=CTX;CTX=NET.me;try{const a=mysA(P,String(aid));if(!a){msg='No such case.';return}msg=mysConfront(a,si|0,how)||'';
+        if(!msg&&LR)R={pid,c,k:'mys',H:LR,wkOn:W.wkOn,bdOn:W.bdOn,lastU:W.t,fxq:[],evq:[]};else if(LR&&!R)lrLeave(true)}finally{CTX=oC}})}
+  catch(e){lrErr(e);msg=msg||'The way is shut.'}finally{LR=oL}
+  if(!R)return no(msg||'The way is shut.');
+  R.H.srv={pid};SRUN[pid]=R;const H=R.H,Mi=H.mis,pk=Mi.mys.pk,col=String(pk).startsWith('col:')?+String(pk).slice(4):null;
+  send(c.L,{t:'bdin',st:1,srv:1,M:{stealth:Mi.stealth?1:0,mys:Mi.mys.how,name:Mi.name,owner:Mi.owner,tier:Mi.tier||0,kind:Mi.kind,lvl:Mi.lvl||0,lay:Mi.lay,sid:H.sid,hs:null,sab:null,jail:0,col,militia:Mi.militia?1:0},n:0,x:H.x,z:H.z,host:P.name||'you'})}
+// the accusation, worked on the server as the solo game's (a fight or a chase starts there, for this guest)
+DOCK_ACT.on(['mysacc'],o=>function(act,arg){if(!(srvOn()&&CTX&&CTX!==NET.me))return o.apply(this,arguments);const pid=CTX,oC=CTX;let r;CTX=NET.me;try{r=o.apply(this,arguments)}finally{CTX=oC}
+  try{const[id]=String(arg).split('|'),a=mysA(S.player,id),ms=a&&mysMs(a);if(ms&&ms.pend){const p=ms.pend;ms.pend=null;setTimeout(()=>{try{srvStartMys(pid,id,p.si,p.how)}catch(e){lrErr(e)}},0)}}catch(e){lrErr(e)}return r},'936_srvruns');
+{const o=hostRecv;hostRecv=function(L,m){if(srvOn()&&m&&m.t==='srun'&&m.k==='mys'){const c=MP.cl[L.peer];if(c&&c.ready)srvStartMys(c.pid,m.aid,m.si,m.how==='free'?'free':'fight');return}return o.apply(this,arguments)}}
+// the guest: cutting a captive loose goes to the server; a confrontation's copy is the stealth copy (no stealth on a fight or chase)
+{const o=mysConfront;mysConfront=function(a,i,how){if(srvCl0()&&a){if(how==='free'){netSend({t:'srun',k:'mys',aid:a.id,si:i,how});return''}return''}return o.apply(this,arguments)}}
+{const o=stcEnter;stcEnter=function(m){const r=o.apply(this,arguments);try{if(m&&m.M&&m.M.mys&&LR&&LR.mirror){LR.mis.mys={how:m.M.mys};if(!m.M.stealth)LR.mis.stealth=0;
+      flash(m.M.mys==='chase'?'They are running for the hangar: catch them (close in, or drop them).':m.M.mys==='fight'?'In the back rooms: take them down.':'The storeroom: get to them quietly, cut them loose (F), and out the way you came.')}}catch(e){lrErr(e)}return r}}
+// the getaway in flight, for a guest's case: launched when they undock in that system, caught or lost as the solo game's
+function srvMysFlee(){for(const pid of Object.keys(S.pilots||{})){if(pid===NET.me)continue;const P=S.pilots[pid];if(!P||!srvCl(pid))continue;
+    for(const a of mysCases(P)){const ms=mysMs(a),F=ms.flee;if(!F)continue;runAs(pid,()=>{const cs=a.tgt.cs,s=cs.sus[F.si];
+        if(!F.on){if(S.T>F.until){mysFail(P,a,`${s.name} got clear while you sat at the dock.`);return}if(!P.docked&&P.sector===F.sid&&W&&W.sid===F.sid){mysLaunch(a);const e=mysShip(F);if(e)e.mysPid=pid}return}
+        const e=mysShip(F);if(!e){if(!F.done)mysFail(P,a,`${s.name} got away.`);return}
+        if(e.hull<e.st.hull*MYS.flee.give){e.mysCaught=1;F.done=1;feed(`✓ The ${s.ship} cuts its drive. ${s.name} gives up.`,'good');try{inW(worldOf(e),()=>despawn(e))}catch(err){try{despawn(e)}catch(e2){}}mysSolved(P,a,'caught in flight')}})}}}
+{const o=step;step=function(dt){const r=o.apply(this,arguments);try{if(srvOn()&&W&&W.t>(SRV.mysT||0)){SRV.mysT=W.t+.5;srvMysFlee()}}catch(e){lrErr(e)}return r}}
+// the getaway ship's end, for the guest whose case it is
+{const o=killShip;killShip=function(e){if(srvOn()&&e&&e.mysPid&&S.pilots[e.mysPid])return runAs(e.mysPid,()=>o.apply(this,arguments));return o.apply(this,arguments)}}
+{const o=despawn;despawn=function(e){if(srvOn()&&e&&e.mysPid&&S.pilots[e.mysPid]&&CTX!==e.mysPid)return runAs(e.mysPid,()=>o.apply(this,arguments));return o.apply(this,arguments)}}
