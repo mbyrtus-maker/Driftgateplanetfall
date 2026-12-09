@@ -7277,3 +7277,17 @@ choices scattered over both columns. Now (`562_cvfit.js` `cvFitHtml`, `565_cvmod
 
 ### Pilot records outlive a galaxy reset (9 Dec 2026)
 The user: "When a galaxy is reset, it should not reset pilot records. Those should remain separate." `pilots.json` already kept each pilot's token, Legend, bans and developer flag through a reset, but their Pilot level, XP, level tokens, perks and achievements (`P.px`) lived only in the galaxy save, so a reset lost them. `src/persist/945_pilotrec.js` copies each pilot's `px` into their server record on every save, and `903_master.js` hands it to the pilot's first join in a new galaxy. What a galaxy reset still clears is the galaxy itself: ships, credits, cargo, bases, standing. Only Reset pilot / Reset all pilots start a pilot over. Test: `tools/tests/persist_server_dev.js` (a pilot rejoins the new galaxy with the same Pilot level and XP).
+
+### Intel Suite: guest claims and unknown signals (9 Dec 2026)
+- **A guest's Intel Suite now claims outposts.** Matt (a guest on the persistent test server) held Kestrel Forge's ring in an
+  Ostrova corvette with an Intel Suite and was told to hold 8 s, but nothing happened. The host's claim loop (`structUpdate`,
+  `11_player.js`) checked the Intel Suite only for the host's own ship; a guest's ship (`e.rp`) was checked only for a fitted
+  Control Marker or a beacon, so it fell through to the reminder flash. Now a guest's suite claims the same way: progress
+  shows in the guest's centre prompt ("Intel Suite claiming Kestrel Forge for Ostrova: N%", from the synced `o.cap`), and
+  `cvClaimDone` runs as the guest (`runAs`), so the cooldown, claim-job pay, standing and the "claimed" flash are theirs. A
+  claimed forge counts in `forgesOwned`, so the power's ship tiers follow. Test: `tools/tests/mp_cvclaim.py` (faked link, and
+  `DG_PERSIST=1` through the real galaxy server); the old build fails it the way Matt saw.
+- **The Intel Suite scans unknown signals** (Matt: "Intel suites should work on unknown signals"). A corvette with the suite
+  counts as a scout for the void's unknown signals (`scoutSees`, which gates only the signals): it sees, targets and scans
+  them (hold within 320 m for 8 s) like a scout or a Scanner fit, host and guest. The corvette console's Intel tab says so.
+  Test: `tools/tests/cvanom.py`.
