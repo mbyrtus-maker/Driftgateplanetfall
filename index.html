@@ -28251,6 +28251,11 @@ const _lrv={x:0,y:0,z:0},_lrq={x:0,y:0,z:0,w:1},_lrq2={x:0,y:0,z:0,w:1},_lrP={x:
 function lrEye(H,o){if(H.mode==='lie'){const b=H.Pl.bed;o.x=b.ex===undefined?b.x+.45:b.ex;o.y=(b.y===undefined?H.Pl.F:b.y)+1.02;o.z=b.ez===undefined?b.z:b.ez}else{o.x=H.x+(H.ex||0);o.y=H.y+LRM.eye+Math.sin(H.bob||0)*.025+(H.ey||0);o.z=H.z+(H.ez||0)}return o}
 {const o=updateCamera;updateCamera=function(dt){const r=o.apply(this,arguments);try{const H=LR;if(H&&W){const e=lrEye(H,_lrP);qRot(H.q,e.x,e.y,e.z,_lrv);cam.x=H.O.x+_lrv.x;cam.y=H.O.y+_lrv.y;cam.z=H.O.z+_lrv.z;
     qMul(H.q,qAxis(0,1,0,H.yaw,_lrq),_lrq2);qMul(_lrq2,qAxis(1,0,0,-H.pitch,_lrq),cam.q);if(H.roll){qMul(cam.q,qAxis(0,0,1,H.roll,_lrq),_lrq2);cam.q.x=_lrq2.x;cam.q.y=_lrq2.y;cam.q.z=_lrq2.z;cam.q.w=_lrq2.w}cam.fov=cam.fovBase||62}}catch(e){lrErr(e)}return r}}
+// a big hull on its cradle can reach through the hangar's walls into the next room (the user, 9 Dec 2026: "Bleed from the
+// ship's rings into the store"): seen from a room other than its own, a hull whose bounds reach into that room isn't drawn
+function lrHullBleeds(H,sp,h){const Rs=H.Pl&&H.Pl.rooms,R=Rs&&H.room&&Rs[H.room];if(!R||R.x0===undefined)return false;
+  const inR=r=>sp.x>=r.x0-.5&&sp.x<=r.x1+.5&&sp.z>=r.z0-.5&&sp.z<=r.z1+.5&&(sp.y||0)>=(r.y||0)-1&&(sp.y||0)<=(r.y||0)+(r.h||6);if(inR(R))return false;
+  return sp.x+h.hw>R.x0&&sp.x-h.hw<R.x1&&sp.z+h.hl>R.z0&&sp.z-h.hl<R.z1}
 // ---- drawing (after the world, depth cleared): the place, the ships on their cradles, the boarding steps, the forge's fire
 const LR_P=new Float32Array(16),LR_V=new Float32Array(16),LR_VP=new Float32Array(16);
 function lrDrawRoom(){const H=LR,Pl=H.Pl,t=W.t,cr0=CAMREL;if(!H.rm)H.rm=H.site?H.site.build(H):lrBuild(H.Pl,H.surf);if(!H.st){if(H.site)H.site.refresh(H);else lrRefresh(H)}
@@ -28262,7 +28267,7 @@ function lrDrawRoom(){const H=LR,Pl=H.Pl,t=W.t,cr0=CAMREL;if(!H.rm)H.rm=H.site?H
     rel(0,0,0);drawMesh(H.rm,MM);
     // the ships: yours on its cradle, the berthed one beside it; the boarding steps at your hull
     G.uniform3f(PM.u.uSun,.62,.58,.5);G.uniform3f(PM.u.uAmb,.36,.35,.35);
-    const hull=(sp,h)=>{if(!h)return;rel(sp.x,(sp.y||0)+h.y,sp.z,H.q,h.s);drawMesh(h.m.hull,MM);if(h.m.rim)drawMesh(h.m.rim,MM)};
+    const hull=(sp,h)=>{if(!h||lrHullBleeds(H,sp,h))return;rel(sp.x,(sp.y||0)+h.y,sp.z,H.q,h.s);drawMesh(h.m.hull,MM);if(h.m.rim)drawMesh(h.m.rim,MM)};
     if(MDL.ready){if(H.site)for(const e of H.site.hulls(H))hull(e.sp,e.h);else{hull(Pl.ship,H.me);if(Pl.berth)hull(Pl.berth,H.bs)}}
     if(H.site&&H.site.live)try{H.site.live(H,rel,t)}catch(e){lrErr(e)}
     if(!H.site&&typeof iwBots==='function')try{iwBots(H,rel,t)}catch(e){lrErr(e)}
@@ -29433,7 +29438,7 @@ function drYardCage(g,K,Y,S0){const{bx,rn,glow}=K,GD=[.2,.22,.26],GL2=[.3,.33,.3
   for(let i=0;i<260;i++){const a=rn()*TAU,e=(rn()-.35)*1.6,R=Y.hl+70+rn()*10,c=.5+rn()*.5;bx(x+Math.cos(a)*Math.cos(e)*(Y.hw+80),y0+h/2+Math.sin(e)*90,z-Math.abs(Math.sin(a))*R*.2-R*.75*Math.abs(Math.cos(a))+R*.5,.5,.5,.5,[c,c,c*1.1],1)}}
 function drYardBot(){const key='dr_bot';if(MESH[key])return MESH[key];const g=new GB(),B=[.75,.76,.8],D=[.16,.17,.2],Y=[.95,.72,.1];g.set(0,0,0).box(1,.7,1.3,B);g.set(0,.42,0).box(.7,.16,.9,D);g.set(0,.05,.68).box(.5,.3,.06,[.3,.9,1],1);for(const s of[-1,1]){g.set(s*.62,0,.1).box(.24,.24,1,D);g.set(s*.62,-.3,.75,cvRx(.5)).box(.12,.12,.9,Y);g.set(s*.62,-.52,1.15).box(.16,.16,.16,D)}g.set(0,0,-.72).box(.6,.4,.16,D);g.set(0,0,-.82).box(.4,.24,.04,[.4,.7,1],1);g.set(0,.56,-.3).box(.08,.3,.08,D);g.set(0,.74,-.3).box(.12,.08,.12,[1,.3,.2],1);g.T=null;return MESH[key]=g.upload()}
 const DR_YB=new Float32Array([1,1,1]),DR_YW=new Float32Array([1,.85,.5]),DR_YS=new Float32Array([.3,.8,1]),_dyq={x:0,y:0,z:0,w:1},_dyq2={x:0,y:0,z:0,w:1};
-function drYardLive(H,rel,t){const Pl=H.Pl,Y=Pl.yard,e=drSlip(H.R),S0=Pl.slip,on=!!e&&((e.type==='frigbuild')===(S0.cls==='carrier')),p=on?drSlipP(e):0,h=S0.h,bot=drYardBot(),cube=htUnit('cube'),sc=Math.max(2.2,Y.hw*.07),N=12;Pl.yardNow={on,p};
+function drYardLive(H,rel,t){const Pl=H.Pl,Y=Pl.yard,e=drSlip(H.R),S0=Pl.slip,on=!!e&&((e.type==='frigbuild')===(S0.cls==='carrier'))&&!(S0.h&&typeof lrHullBleeds==='function'&&lrHullBleeds(H,S0.sp,S0.h)),p=on?drSlipP(e):0,h=S0.h,bot=drYardBot(),cube=htUnit('cube'),sc=Math.max(2.2,Y.hw*.07),N=12;Pl.yardNow={on,p};
   G.uniform3f(PM.u.uSun,.7,.66,.6);G.uniform3f(PM.u.uAmb,.3,.3,.33);
   // the hull so far: the share of its plating the build has reached
   if(on&&MDL.ready&&h.m){rel(S0.sp.x,h.y,S0.sp.z,H.q,h.s);const m=h.m.hull,k=Math.floor(m.n*clamp(.06+.94*p,0,1)/3)*3;drawMeshRange(m,MM,ONE3,ZERO3,1,0,k)}
@@ -29625,7 +29630,10 @@ function cwPanelHtml(H,k){const c=H.c,T=(t,s)=>`<div class="c-title" style="font
 const CW_UP=46,_cwP={x:0,y:0,z:0},_cwP2={x:0,y:0,z:0},_cwv={x:0,y:0,z:0},_cwq={x:0,y:0,z:0,w:1},_cwq2={x:0,y:0,z:0,w:1};
 function cwDrawWorld(H){const c=H.c,p=W.player;if(!c)return;useMesh();if(!CAMREL)return;CAMREL=false;
   try{const t=W.t,Lk=W.pfLook,hz=Lk?Lk.hor:ZERO3,tn=new Float32Array(3),em=new Float32Array(3);
-    try{if(p&&MDL.ready){const sc=p.st.radius*1.25,m=shipMesh(meshFac(p),p.cls,p);if(m&&m.hull){htMM(H,p.x,p.y,p.z,p.q,sc);drawMesh(m.hull,MM);if(m.rim)drawMesh(m.rim,MM)}}}catch(e){lrErr(e)}
+    // your ship on its pad is drawn in the world's space, so a big hull reached through the walls of the buildings beside the
+    // pad (the user, 9 Dec 2026: "Bleed from the ship's rings into the store"): it is left out while you are indoors
+    const Rin=H.Pl&&H.Pl.rooms&&H.room&&H.Pl.rooms[H.room],indoors=!!(Rin&&!Rin.sky);
+    try{if(p&&MDL.ready&&!indoors){const sc=p.st.radius*1.25,m=shipMesh(meshFac(p),p.cls,p);if(m&&m.hull){htMM(H,p.x,p.y,p.z,p.q,sc);drawMesh(m.hull,MM);if(m.rim)drawMesh(m.rim,MM)}}}catch(e){lrErr(e)}
     if(!H.tr){H.L={X:14,Z:14,aim:0};H.tr=htTraffic(H,c)}
     for(const o of H.tr){if(o.k===3)continue;const Q=htTrafPos(o,t,_cwP),N=htTrafPos(o,t+.3,_cwP2),up=o.k===2?0:CW_UP;let yaw=o.yaw||0,pt=0;const dx=N.x-Q.x,dy=N.y-Q.y,dz=N.z-Q.z,hl=hyp(dx,dz);if(hl>.4){yaw=Math.atan2(dx,dz);o.hd=yaw;pt=clamp(Math.atan2(dy,hl),-.4,.4)}else yaw=o.hd||0;
       qRot(H.q,Q.x,Q.y+up,Q.z,_cwv);const wx=H.O.x+_cwv.x,wy=H.O.y+_cwv.y,wz=H.O.z+_cwv.z;o.wx=wx;o.wy=wy;o.wz=wz;if(!coSee(wx,wy,wz,20))continue;qMul(H.q,qAxis(0,1,0,yaw,_cwq),_cwq2);if(pt)qMul(_cwq2,qAxis(1,0,0,-pt,_cwq),_cwq2);
@@ -38704,7 +38712,7 @@ function wlScrDraw(s){return(c,w,h,H,SF)=>{const on=lrNear()===s,col=on?'#ffd27a
 const WKP={ready:false,err:0,fade:.25,cap:80,talk:{per:11,on:3.2},
   // a carried crate: where the hands go (from the chest, body frame: +x the person's left, +z ahead), the crate's centre and size
   carry:{L:[.2,-.1,.32],R:[-.2,-.1,.32]},crate:{at:[0,-.1,.32],s:.36},
-  helm:.92,headY:.06,slim:.92,tex:false,
+  helm:.92,headY:.06,slim:.92,tex:false,sitF:.34,sitY:.56,
   clip:{}};
 // ---- loading the pack
 (async()=>{try{const be=document.getElementById('pplbin');if(!be||typeof DecompressionStream==='undefined')return;const bin=atob(be.textContent.trim()),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
@@ -38815,12 +38823,17 @@ function wpDraw(H,rel,t){const g=wpInit(),P=g.P,L=(H.Pl.npc||[]).concat(H.guests
       const S=wpPose(bd,s,st.p,k,F.act==='carry'&&!(n.fall)?WKP.carry:null);
       // where: a death slides and turns the body as iwPeople's does
       let x=o.x,z=o.z,yaw=o.yaw;if((n.fall||F.act==='die')&&F.die){const D=F.die,u=t-D.t0,sm=q=>{q=clamp(q,0,1);return q*q*(3-2*q)};x+=D.dx*sm((u-.08)/.3);z+=D.dz*sm((u-.08)/.3);yaw=D.yaw0+(D.yawF-D.yaw0)*sm((u-.08)/.5)}
-      const sc=F.sc||1,sw=sc*(F.bw||1)*WKP.slim,qy=qAxis(0,1,0,yaw,_wpq3);qMul(H.q,qy,_wpq4);rel(x,o.y,z,_wpq4,sw,sc,sw);_wpMM.set(MM);
+      const sc=F.sc||1,sw=sc*(F.bw||1)*WKP.slim,sit=s.c.indexOf('Sitting')===0;
+      // seated: the sitting clip keeps the hips .34 m behind the root and .56 m up, while a seat's use point is where the hips
+      // go (the old figures put them there, max(.52, .44 x scale + .1) up): the root moves forward and the body up or down to
+      // match, so the thighs lie on the seat and the shins drop in front of it (the user, 9 Dec 2026: "still not seated correctly")
+      if(sit&&!(n.fall||F.act==='die')){const f=WKP.sitF*sc;x+=Math.sin(yaw)*f;z+=Math.cos(yaw)*f}
+      const qy=qAxis(0,1,0,yaw,_wpq3);qMul(H.q,qy,_wpq4);rel(x,o.y+(sit?Math.max(.52,.44*sc+.1)-WKP.sitY*sc:0),z,_wpq4,sw,sc,sw);_wpMM.set(MM);
       G.uniformMatrix4fv(P.u.uM,false,_wpMM);G.uniformMatrix4fv(P.u['uBn[0]']||P.u.uBn,false,S);G.uniform3fv(P.u['uPal[0]']||P.u.uPal,wpPal(F,g.pal));G.uniform3fv(P.u.uTint,F.tint||ONE3);
       G.bindBuffer(G.ARRAY_BUFFER,bd.p);G.vertexAttribPointer(0,3,G.FLOAT,false,0,0);G.bindBuffer(G.ARRAY_BUFFER,bd.nn);G.vertexAttribPointer(1,3,G.FLOAT,false,0,0);G.bindBuffer(G.ARRAY_BUFFER,bd.j);G.vertexAttribPointer(2,4,G.UNSIGNED_BYTE,false,0,0);
       G.bindBuffer(G.ARRAY_BUFFER,bd.w);G.vertexAttribPointer(3,4,G.UNSIGNED_BYTE,true,0,0);G.bindBuffer(G.ARRAY_BUFFER,bd.r);G.vertexAttribPointer(4,1,G.UNSIGNED_BYTE,false,0,0);G.bindBuffer(G.ELEMENT_ARRAY_BUFFER,bd.ib);for(const pt of wpParts(F.L)){const r=bd.b.parts[pt];if(r&&r[1])G.drawElements(G.TRIANGLES,r[1],G.UNSIGNED_SHORT,r[0]*2)}drawn++;
       // the head's and the right hand's frames, for what goes on top (drawn with the mesh program after)
-      const hi=WKP.H.bones.indexOf('Head'),ri=WKP.H.bones.indexOf('hand_r');const ci=WKP.H.bones.indexOf('spine_03'),wc=_wpW[ci],wh=_wpW[ri];extra.push({n,F,o,bd,ch:[wc[12],wc[13],wc[14]],hr:[wh[12],wh[13],wh[14]],M:new Float32Array(_wpMM),Sh:new Float32Array(S.subarray(hi*16,hi*16+16)),Sr:new Float32Array(S.subarray(ri*16,ri*16+16)),x,z,yaw,sc,sw})}}
+      const hi=WKP.H.bones.indexOf('Head'),ri=WKP.H.bones.indexOf('hand_r');const ci=WKP.H.bones.indexOf('spine_03'),wc=_wpW[ci],wh=_wpW[ri];extra.push({n,F,o,bd,ch:[wc[12],wc[13],wc[14]],hr:[wh[12],wh[13],wh[14]],M:new Float32Array(_wpMM),Sh:new Float32Array(S.subarray(hi*16,hi*16+16)),Sr:new Float32Array(S.subarray(ri*16,ri*16+16)),x,z,yaw,sc,sw,sit})}}
   finally{G.disableVertexAttribArray(4);G.disableVertexAttribArray(3);G.bindBuffer(G.ELEMENT_ARRAY_BUFFER,null);curMesh=null;G.useProgram(PM.p)}
   // helmets and hair, guns (mesh program; the suit texture off)
   WKLS.skipP=false;try{if(PM.u.uTx)G.uniform4f(PM.u.uTx,0,0,0,0);WKLS.cur=0;
@@ -38830,7 +38843,8 @@ function wpDraw(H,rel,t){const g=wpInit(),P=g.P,L=(H.Pl.npc||[]).concat(H.guests
       // a carried crate between the hands, a cup in the right hand
       if(F.act==='carry'&&!e.n.fall){const C=WKP.crate,sz=C.s;_wpM2.set([sz,0,0,0,0,sz,0,0,0,0,sz,0,e.ch[0]+C.at[0],e.ch[1]+C.at[1]-.52*sz,e.ch[2]+C.at[2],1]);wpM(MM,e.M,_wpM2);drawMesh(iwUnitCrate(),MM,DR_CT[((e.o&&e.o.i)||0)%5])}
       if(F.act==='drink'){_wpM2.set([.07,0,0,0,0,.11,0,0,0,0,.07,0,e.hr[0],e.hr[1]+.02,e.hr[2]+.05,1]);wpM(MM,e.M,_wpM2);_wpC[0]=.8;_wpC[1]=.7;_wpC[2]=.35;drawMesh(htUnit('cube'),MM,_wpC)}
-      if(F._armed&&!(e.n.fall||F.act==='die')){wpM(_wpL,e.M,e.Sr);wpM(MM,_wpL,bd.gun);const gm=iwGunMesh(L0),mY=gm&&gm._muz?gm._muz[1]:.055,mZ=gm&&gm._muz?gm._muz[2]:IW_GUN_MZ;WKLS.hideOK=1;drawMesh(gm,MM,ONE3);WKLS.hideOK=0;
+      // no gun in the lap of someone sitting (the user, 9 Dec 2026: "has a gun in his lap")
+      if(F._armed&&!e.sit&&!(e.n.fall||F.act==='die')){wpM(_wpL,e.M,e.Sr);wpM(MM,_wpL,bd.gun);const gm=iwGunMesh(L0),mY=gm&&gm._muz?gm._muz[1]:.055,mZ=gm&&gm._muz?gm._muz[2]:IW_GUN_MZ;WKLS.hideOK=1;drawMesh(gm,MM,ONE3);WKLS.hideOK=0;
         // the muzzle in the place's frame
         wpM(_wpL,e.Sr,bd.gun);const mx=_wpL[8]*mZ+_wpL[4]*mY+_wpL[12],my=_wpL[9]*mZ+_wpL[5]*mY+_wpL[13],mz=_wpL[10]*mZ+_wpL[6]*mY+_wpL[14];qRot(qAxis(0,1,0,e.yaw,_wpq3),mx*e.sw,my*e.sc,mz*e.sw,_wpv);const m=e.n._mz||(e.n._mz=[0,0,0]);m[0]=e.x+_wpv.x;m[1]=e.o.y+_wpv.y;m[2]=e.z+_wpv.z}}}
   finally{WKLS.skipP=true}
