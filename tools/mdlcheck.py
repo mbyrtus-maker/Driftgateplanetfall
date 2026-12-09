@@ -4,6 +4,7 @@
 #    (zlift below), and this check should then find none that differ in colour.
 #  - islands: parts that touch nothing else (they hang in space), with their gap to the rest (model half-size = 1).
 # Usage: python3 tools/mdlcheck.py [model ...]     (no names: every model in the pack)
+#        QPACK=tools/queen python3 tools/mdlcheck.py b_queen     (another pack: <prefix>_idx.json + <prefix>_gz.b64)
 import sys,json,base64,gzip,collections,os,numpy as np
 def comps(T):
     # connected components by shared (quantised) vertices
@@ -132,7 +133,10 @@ def pack_model(name,idx,blob):
     m=idx[name];o,n=m['o'],m['n'];q=np.frombuffer(blob,'<i2',n*9,o).reshape(n,3,3).astype(float)/32767
     return q,np.frombuffer(blob,np.uint8,n,o+n*18),np.frombuffer(blob,np.uint8,n,o+n*19)/100
 if __name__=='__main__':
-    idx=json.load(open(R+'/models_idx.json'));blob=gzip.decompress(base64.b64decode(open(R+'/models_gz.b64').read()))
+    # (9 Dec 2026) QPACK=<path prefix> checks another pack (<prefix>_idx.json + <prefix>_gz.b64, e.g. QPACK=tools/queen for the
+    # persistent test copy's Queen pack, tools/queen_pack.py); without it, the live pack as always
+    PK=os.environ.get('QPACK') or R+'/models'
+    idx=json.load(open(PK+'_idx.json'));blob=gzip.decompress(base64.b64decode(open(PK+'_gz.b64').read()))
     bad=0
     for k in sys.argv[1:] or list(idx):
         T,r,sh=pack_model(k,idx,blob);L=comps(T);z=zpairs(T,L,1e-3);zc=sum(a for (i,j),a in z.items() if r[i]!=r[j] or abs(sh[i]-sh[j])>=.02)
