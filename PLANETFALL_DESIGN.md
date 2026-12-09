@@ -7257,3 +7257,17 @@ Matt, flying a corvette: "I wasn't able to target a bloom node it wouldn't lock 
 - **Corvettes lock stations.** Missiles could lock a station or works only from a torpedo hull (Bomber, Heavy Bomber). A corvette's missile rack now locks a hostile station (a Bloom Node, a depot, a station) and its works too; fighters still can't.
 - **The Payload Bay carries all three loads** instead of one chosen load: 4 torpedoes, 6 swarm volleys and 10 missiles (Matt: "4 torpedoes, 6 swarm volleys and 10 missiles before reload"; `CVM.mix`), rearmed full at any dock. The gunner (AI, or you in its seat) picks by target: torpedoes at a hostile station, outpost, works or capital ship; swarm volleys at other ships, the usual pick; missiles last, when the volleys are spent. With no torpedoes left, a big target takes swarms and missiles. The Loadout's per-socket load buttons are gone; it shows what's aboard. AI corvettes with a Payload Bay now torpedo enemy stations they pass, which they couldn't before (no war check run: few AI corvettes carry one).
 - **The shield flare (cause found).** A guest's corvette on the host was built without its fit's stats: the guest's page counted its Armour Bay (+25% shield, Ostrova's 623 becomes 779), the host didn't, so the guest's shields regenerated past 623 and every sync knocked them back with a hit flare. The host now applies the fit to a guest's corvette (`cvRpStats`, `562_cvfit.js`), which also gives guests their Armour Bay's damage reduction, Booster speed and Cargo Bay hold on the host.
+
+### The Corvette Modules box redesigned (Matt, 9 Dec 2026)
+Matt: "This screen is very confusing." The Loadout's Corvette Modules box laid each socket out in the dock's two-column `kv` grid, so
+every button stretched full width, the move buttons read only "→ 2" and "→ 3", Remove was as loud as everything else and the gun
+choices scattered over both columns. Now (`562_cvfit.js` `cvFitHtml`, `565_cvmods.js` `cvOptHtml`, its own style sheet `cvfitLook`):
+- One card per socket, side by side (one column on a narrow screen): "Socket 1 · Spine", the module's mass, its name large, what it
+  does, then its options, then its actions. An empty socket is a dashed card saying "Empty" with an amber **Fit** button.
+- A Weapons Bay's gun is a tidy row of equal buttons; the chosen gun is filled cyan ("PD machine gun", "PD laser" shortened, the full
+  name on hover). A Payload Bay shows three counters (torpedoes, swarm volleys, missiles: aboard / full; amber when short) and the
+  gunner's rule in small print.
+- Actions in plain words: **Replace** [module ▾] Swap; **Move to** Port / Starboard (⇄ when that socket is full, so the two swap;
+  the hover text says so); **Remove** small and red, at the right.
+- The head shows module mass and the speed cost ("no slowdown" at 0). The Payload Bay's description now says it carries all three
+  loads at once (since the mixed Payload Bay). Nothing else changed: same actions (`cvfit`, `cvmove`, `cvrm`, `cvopt`), same rules.

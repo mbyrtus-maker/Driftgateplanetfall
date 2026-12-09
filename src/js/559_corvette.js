@@ -16,7 +16,7 @@ CLASSES.corvette={name:'Corvette',hull:600,shield:3,speed:.75,turn:1.0,weapon:1.
   desc:'The biggest ship a pilot flies: a small capital with three module sockets (weapons, payload, hangar, tender, troops, cargo, smuggling, intel, stealth, booster, prospector, mining, armour), each with its own crew seat. Forward guns, a missile rack and a swarm launcher for the pilot.'};
 const CV={price:20000,plv:8,
   // the thirteen modules (the Mining Bay added 29 Nov 2026, the Armour Bay 9 Dec 2026): the key, its name, what it does in a few words (PLANETFALL_DESIGN.md "Corvette modules")
-  mods:[['weapons','Weapons Bay','A crewed turret: cannon, laser or point defence'],['payload','Payload Bay','Torpedoes, missiles or swarm volleys, crewed'],
+  mods:[['weapons','Weapons Bay','A crewed turret: cannon, laser or point defence'],['payload','Payload Bay','Torpedoes, swarm volleys and missiles, all carried at once; crewed'],
     ['hangar','Hangar Bay','Two berths: drones, a fighter or your own ship'],['tender','Tender Bay','Repairs, rearms and charges ships within 400 m'],
     ['troops','Troop Bay','Three companies: take capital ships, board stations, depots and outposts, storm gates, land at drop zones'],['cargo','Cargo Bay','+80 t hold'],['smuggling','Smuggling Bay','30 t hidden from most scans'],
     ['intel','Intel Suite','Radar, market scan, claim marker, recon drones'],['stealth','Stealth Suite','Hidden beyond 900 m'],
