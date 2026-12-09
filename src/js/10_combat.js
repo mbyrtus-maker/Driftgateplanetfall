@@ -422,7 +422,7 @@ function updateLock(dt){const L=W.lock,P=S.player,p=W.player,T=lockable(W.tgt);i
   if(T.type==='ship'){const lp=leadPoint(p,T,p.st.shotSpd||SHOT_SPD),lx=lp.x-p.x,ly=lp.y-p.y,lz=lp.z-p.z,ll=hyp(lx,ly,lz)||1;ang=Math.min(ang,Math.acos(clamp((_f.x*lx+_f.y*ly+_f.z*lz)/ll,-1,1)))}
   const RNG=CLASSES[P.cls].torp?TORP_RANGE:MISSILE_RANGE,ok=L.locked?(ang<.5&&d<RNG*1.25):(ang<LOCK_CONE&&d<RNG);
   if(ok&&!L.locked&&W.t-(L.bT||0)>.5-.35*L.p){L.bT=W.t;SFX.beep(150+L.p*60)}
-  if(ok){if(!L.locked){L.p+=dt/(lockTime(P.tiers.weapon,CLASSES[P.cls].torp)*vK(P,'lockK'));if(L.p>=1){L.p=1;L.locked=true;SFX.beep(220,1.4);setTimeout(()=>SFX.beep(220,1.4),140);flash(CLASSES[P.cls].torp?'Torpedo lock. Press C to launch.':'Missile lock. Press C or middle-click to launch.')}}}
+  if(ok){if(!L.locked){L.p+=dt/(lockTime(P.tiers.weapon,CLASSES[P.cls].torp)*vK(P,'lockK'));if(L.p>=1){L.p=1;L.locked=true;SFX.beep(220,1.4);setTimeout(()=>SFX.beep(220,1.4),140);flash(CLASSES[P.cls].torp?`Torpedo lock. Press ${kb('msl')} to launch.`:`Missile lock. Press ${kb('msl')}, ${kb('mine')}, right-click or middle-click to launch.`)}}}
   else{L.locked=false;L.p=Math.max(0,L.p-dt*.5)}
   L.d=d}
 function fireMissile(){if(!W||!running||S.player.docked||W.dead||W.docking)return;if(W.player&&jamDark(W.player)){flash('Jammed: launchers dark.',true);return}if(S.unb&&W.player&&W.player.jamMode&&S.player.cls==='plunderer'){if(fireJamTorp())return}if(W.player&&W.player.stealth)return;if(W.player&&(W.player.landed||(W.player.boot&&W.t<W.player.boot))){flash(W.player.landed?'Systems are powered down. Lift off first (F).':'Systems rebooting…',true);return}const P=S.player,L=W.lock;
