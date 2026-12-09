@@ -501,6 +501,8 @@ function lrDrawRoom(){const H=LR,Pl=H.Pl,t=W.t,cr0=CAMREL;if(!H.rm)H.rm=H.site?H
     if(!H.site&&typeof iwBots==='function')try{iwBots(H,rel,t)}catch(e){lrErr(e)}
     G.uniform3f(PM.u.uSun,.3,.28,.25);G.uniform3f(PM.u.uAmb,.6,.6,.6);
     if(H.rampAt){const k=clamp(((H.me?H.me.y:1.6)-.2)/1.56,.5,2.4);rel(H.rampAt.x+1.6,0,H.rampAt.z,H.q,1,k,1);drawMesh(lrUnit('steps'),MM)}
+    // (graphics, 9 Dec 2026, prototype) contact shadows under what stands on the floor (…_walkfx.js)
+    if(typeof wkShadows==='function')try{wkShadows(H,rel)}catch(e){lrErr(e)}
     // added as light: the pressure curtain and the window glass, the forge's fire
     G.enable(G.BLEND);G.blendFunc(G.ONE,G.ONE);G.depthMask(false);rel(0,0,0);drawMesh(H.rm.glass,MM,ONE3,ZERO3,.035+.008*Math.sin(t*2.1));if(H.rm.field)lrFieldDraw(H,H.rm.field,rel,t);{const fo=H.site?H.Pl.fit:{x:Pl.term.x,y:2.25,z:Pl.term.z-.6,r:.8};if(fo)try{lrFitHolo(H,rel,t,fo)}catch(e){lrErr(e)}}
     const flame=htUnit('flame'),disc=htUnit('disc'),cube=htUnit('cube'),c=[1,.45,.12],c2=[1,.85,.5];
