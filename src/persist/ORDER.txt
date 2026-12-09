@@ -7,3 +7,4 @@
 918_devouring.js
 921_broodclaim.js
 924_queenmdl.js
+927_queenfly.js

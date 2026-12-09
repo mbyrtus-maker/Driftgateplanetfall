@@ -6934,3 +6934,28 @@ The user chose "Quaternius base + animations" after the hand-made people pass di
 
 ### Walk look: ship bridges get the room textures (9 Dec 2026)
 The user: "Ok now improve the [bridges] in the same manner" (they meant "the bridges of ships", not helmets). With the walk look on, the capitals' bridges (`capBrMesh`: carrier, frigate and escort in every line) and the corvette's bridge on foot (`cvBrMesh`) take the rooms' panels, plates, gratings and grime (`WKLOOK.tx`). They are drawn in flight, so their meshes (flag `_wlBr`) turn the texture on for their own draw only. The flight frame is unchanged (checked pixel-identical). Boarded ships' bridges were already walk-around rooms and had the textures.
+
+### The Queen in flight (9 Dec 2026, persistent-server thread; test copy only)
+The user: "Go". Built in `src/persist/927_queenfly.js` (and a small refactor of `918_devouring.js`: `dvqDie`, `dvqChrysDie`, `qvLive`).
+- **One truth:** `S.dev` stays the Devouring's state. When a pilot's system holds the chrysalis or the Queen, she is spawned there as a
+  live capital ship (a token in `S.frigates` with `t.chrys` or `t.queen`, never given orders or jumps); what happens to her in view is
+  written back to `S.dev`, and when the system closes (or a save loads) the token is taken out and anything aboard goes back to her
+  store. Out of view, `dvqMinute` skips its abstract fighting while she is live in a system (no double counting).
+- **The chrysalis:** rooted on the hive's crown, still and unarmed, hull 1,500 x 4.8 = 7,200 (a level 5 Station without its defence
+  platform). Destroying it in view is the Devouring's chrysalis death. It hatches in place.
+- **The Queen:** hull 3,000 x 8 = 24,000 (about 2.25 level 5 Stations), radius 260, slow and slow to turn. Her four bladders (300 x 6.67
+  = 2,000 each in view) take every hit while any holds, the nearest one to the hit: torpedoes, bombers and capital guns at full
+  weight, other guns at 30%. Her hull is untouched until the last tears; the model shows each torn bladder (`b_queen_t1..t4`). Then
+  she is desperate: the Great Maw charges in 5 s instead of 8 and reloads in 13 s instead of 20, and broodlings come twice as fast.
+- **Her guns:** twelve spitters on her girdle (capital point defence at her model's own points; they are her `pd` systems and can be
+  shot out) and the **Great Maw**, the Gullet's beam scaled up: 9,000 a hit, 3,600 long, 110 wide, an 8 s charge that glows at her
+  breast and warns pilots within reach. She turns her body onto capitals and stations first, else onto the nearest ships.
+- **Broodlings:** every 24 s (12 s desperate; slower with her wombs damaged) she grows a mite, interceptor or striker from 6 t of her
+  own store, up to 10 at once. They fly as a carrier's wing; their goods go home to her store when the system closes.
+- **Killed in view:** the Devouring's death (`dvqDie`): her biomass falls as wreckage and far Bloom Nodes wither. No boardable wreck
+  (boarding her is the next step).
+- **Test:** `tools/tests/persist_queenfly.js` (spawn, chrysalis damage, hatching, bladders first, desperation, broodlings, leaving and
+  returning, killing her; the ledger exact at every step). Screenshot: `queen_fly.png` in the project files.
+- **Not yet:** boarding her; creep and node growth around her; bounties and Legend for damaging her; a guest's view is untested
+  (guests read her token and `S.dev` from the host's sync).
+
