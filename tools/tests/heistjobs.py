@@ -18,6 +18,8 @@ async def main():
     await pg.evaluate("document.getElementById('mpName').value='Tester'");await pg.evaluate("document.getElementById('bLaunch').click()");await pg.wait_for_timeout(1500)
     await pg.wait_for_function('window.__dg&&__dg.ev("!!(S&&S.player)")',timeout=30000)
     ev=lambda c:pg.evaluate('c=>__dg.ev(c)',c)
+    # brokers' secret traits filter offers (secret.py tests them); off here so the kinds tested are always offered
+    await ev("(()=>{if(typeof WKG==='object')WKG.on=false;return 1})()")
     await ev("(()=>{htLock=function(){};PLT.noDoor=1;MOR.heist.reach=40;return 1})()")
     # a contact's heist job: a war picture
     r=json.loads(await ev("""(()=>{const P=S.player,R=ptSabPlace();ptWalk(R.sid);const pl=vdPlace(LR);const g={id:'ct:test',kind:'contact',payer:'halcyon',name:'Test Contact'};const ot=wkTier;wkTier=()=>2;let o=null;try{o=wkOffers(g,pl,P).find(x=>x.kind==='heist')}finally{wkTier=ot}if(!o)return JSON.stringify({none:1});

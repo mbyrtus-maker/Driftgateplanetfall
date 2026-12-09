@@ -24,6 +24,8 @@ async def main():
     await pg.evaluate("document.getElementById('mpName').value='Tester'");await pg.evaluate("document.getElementById('bLaunch').click()");await pg.wait_for_timeout(1500)
     await pg.wait_for_function('window.__dg&&__dg.ev("!!(S&&S.player)")',timeout=30000)
     ev=lambda c:pg.evaluate('c=>__dg.ev(c)',c)
+    # brokers' secret traits filter offers (secret.py tests them); off here so the kinds tested are always offered
+    await ev("(()=>{if(typeof WKG==='object')WKG.on=false;return 1})()")
     async def shot(n,w=500):
       if OUT:await pg.wait_for_timeout(w);await pg.screenshot(path=os.path.join(OUT,n))
     await ev("(()=>{htLock=function(){};PLT.noDoor=1;CSAB.on=false;return 1})()")
