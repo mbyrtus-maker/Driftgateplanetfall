@@ -5604,7 +5604,7 @@ weapon (it was the sword's alone).
 - *Superseded (numbers): see "Playtest: slower stealth detection".* **Noise:** footsteps by the floor (carpet 3.5 m, tile 5.5, plate 6.5, grating 9; running x1.9, crouched x0.3), shots (24 m; silenced
   4), the torch while it cuts, a door you open. Heard within its reach (x0.75 through an open doorway, x0.4 through a shut door, nothing
   beyond the next compartment): suspicion, and he comes to look where it was; a shot sends him searching there.
-- **Bodies:** anyone down, dead or knocked out. The first guard or camera to see one sends that compartment searching; the second body
+- *Superseded (timing): see "Playtest: stealth round 2".* **Bodies:** anyone down, dead or knocked out. The first guard or camera to see one sends that compartment searching; the second body
   found starts that compartment's alarm clock (its runner). Bodies can't be moved yet (flag: dragging a body away is a natural next step).
 - **Non-lethal:** X, the stun setting (your shots put a man down unconscious: 85% damage, robots 30%, a little more heat, a blue beam);
   J, a knockout from behind (any weapon; the sword's takedown on the stun setting). The knocked out wake after 240 s and go searching.
@@ -6577,3 +6577,19 @@ Matt hit a "Hull breached" screen in the playtest jump "On foot at a drop zone: 
 - **F at a drop zone:** the zone answered only the mine key (E) on a planet, while every prompt says F. Now F (act), set down or low and slow at a zone of a ground war you fight in, lands troops and supplies or, with nothing aboard, takes you in on foot. Anywhere else F is unchanged.
 - **The ship out of the world** (`883_footship.js`): on foot (LR) or in a hotel room (HT) and not docked, `ghostSync` takes the ship out of space as it does for a docked one (not seen, targeted, hit or rendered), and `playerUpdate` does not run for it, so it cannot fly, fall or crash. The HUD shows no flight prompt while on foot, and the act key never reaches the ship. Back aboard, the ship is where you left it.
 - Test: `tools/tests/cwar.py` (F at the zone goes in; on foot the ship is out of the world and not hit; back aboard it is set down, no crash).
+
+### Playtest: stealth round 2, no all-round vision, bodies take a moment (9 Dec 2026, Opus)
+The user: "Stealth seems very hard still, things have almost 360 degree vision and detect bodies etc very quickly." Measured in
+`tools/tests/stlsneak.py` (you standing still 6 m from a calm guard at 24 bearings for 6 s; bodies placed in front and behind him).
+- **Found:** a body was found the instant it was in a guard's or camera's cone (anywhere within 20 m), and any body within 3 m
+  in any direction. A suspicious guard looking round swung his head ±52°, a searching one ±63°, on top of his 104° cone: about
+  230° covered, and a search walks him round, so a searching guard noticed you at every bearing. A calm guard at his post covers
+  about 120° of the circle (unchanged since the first playtest fix).
+- **Now** (`STL`): a body takes a moment to make out: `body.t` 1.6 s up close, longer further off (x(0.5 + distance/see));
+  `body.see` 20 → 14 m; all-round only within `body.near` 1.5 m (was 3); what he had made out fades when it leaves his view.
+  Cameras use the same rule. The guard's cone `g.fov` cos 0.62 → 0.7 (about 92° wide, was 104°); a suspicious guard's look round
+  `sus.lookAmp` 0.5 rad (was 0.9), a searching guard's `search.lookAmp` 0.6 (was 1.1); a searcher's fill `sus.search` x1.5 →
+  x1.2, a wary guard's `sus.waryK` x1.25 → x1.1; a robot's sweep `r.sweep` 0.9 → 0.6 rad.
+- **Result:** a body 8 m in front of a guard is found after 1.75 s (was 0.1), 3 m in front 1.15 s; behind him at 3 m, never (it
+  was found within 3 m whatever way he faced). Sneaking up from behind still works 5 in 5. A searching guard who walks his search
+  points still turns all the way round over a few seconds: keep out of his sight while he searches.
