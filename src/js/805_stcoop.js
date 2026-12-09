@@ -50,7 +50,7 @@ function stcSpot(H,f,M){const B=H.bd,t=W.t,rb=f.k==='robot',G0=rb?BRD.r:BRD.g,Hm
 // the host's run tick: tell the station, the guests' steps, their stun setting, the guests who are down when it all ends
 {const d=BD_SHIP.def,o=d.bdTick;d.bdTick=function(H,dt){const r=o.apply(this,arguments);try{if(NET.host&&stcRun(H)){if(W.t>(H.stcCo||0)){H.stcCo=W.t+STC.co;stcAnnounce(H,true)}const B=H.bd,N=STL.noise;
     for(const M of bdMates(B)){if(!M.st)continue;runAs(M.pid,()=>{M.B.stun=!!bdFoot().stun});const dd=Math.hypot(M.x-M.sx,M.z-M.sz);M.sx=M.x;M.sz=M.z;if(dt>0)M.B.stl.spd=(M.B.stl.spd||0)+(clamp(dd/dt,0,12)-(M.B.stl.spd||0))*Math.min(1,dt*8);if(M.down||dd>3)continue;M.stepD+=dd;
-      if(M.stepD>BRD.stepLen*.5){M.stepD=0;const R=H.Pl.rooms[bdRoomAt(H,M.x,M.z)],nz=B.stl.noise,nt=B.stl.noiseT;stlHear(H,M.x,M.z,N.floor[stlFloor(R)]*(M.crouch?N.crouch:M.B.stl.spd>4?N.run:1),false);B.stl.noise=nz;B.stl.noiseT=nt}}}}catch(e){lrErr(e)}return r}}
+      if(M.stepD>BRD.stepLen*.5){M.stepD=0;const R=H.Pl.rooms[bdRoomAt(H,M.x,M.z)],nz=B.stl.noise,nt=B.stl.noiseT;stlHear(H,M.x,M.z,N.floor[stlFloor(R)]*(M.crouch?N.crouch:M.B.stl.spd>4?N.run:1),false,!M.crouch&&M.B.stl.spd>4?N.runSus:1);B.stl.noise=nz;B.stl.noiseT=nt}}}}catch(e){lrErr(e)}return r}}
 // guests' J, F at a lab, and the end of their part (they leave by the way in)
 {const o=hostRecv;hostRecv=function(L,m){try{if(m&&(m.t==='stko'||m.t==='sthst')){const c=MP.cl[L.peer];if(!c||!c.ready)return;const H=LR,M=H&&H.bd&&H.bd.mates&&H.bd.mates[c.pid];if(!M||M.down||!stcRun(H))return;
       if(m.t==='stko'){const Hm=bdcProxy(H,M);Hm.bd.swing=Hm.bd.swing||-9;bdcQuiet(()=>stlStrike(Hm));return}

@@ -5601,7 +5601,7 @@ weapon (it was the sword's alone).
   round a body, a loud noise, a camera's report, or where he lost you after a fight), **spotted** (the boarding's own fight takes him
   over; he calls his compartment), **alarm** (the boarding's alarm, runners and lockdown). The HUD shows the run's level, a mark over
   each guard who has noticed you that fills as he grows sure (an arrow at the edge if he is out of view), and your noise.
-- **Noise:** footsteps by the floor (carpet 3.5 m, tile 5.5, plate 6.5, grating 9; running x1.9, crouched x0.3), shots (24 m; silenced
+- *Superseded (numbers): see "Playtest: slower stealth detection".* **Noise:** footsteps by the floor (carpet 3.5 m, tile 5.5, plate 6.5, grating 9; running x1.9, crouched x0.3), shots (24 m; silenced
   4), the torch while it cuts, a door you open. Heard within its reach (x0.75 through an open doorway, x0.4 through a shut door, nothing
   beyond the next compartment): suspicion, and he comes to look where it was; a shot sends him searching there.
 - **Bodies:** anyone down, dead or knocked out. The first guard or camera to see one sends that compartment searching; the second body
@@ -6301,7 +6301,7 @@ File `src/js/16…yq_vempty.js` (the vault rule), test `tools/tests/vempty.py`; 
 | `STL.cam.p` (a compartment's chance of a camera, by guard tier) | 35, 50, 65, 80% | 30, 40, 50, 60% | a home capital had 18 to 21 cameras, about 11 on the route, each a junction-box puzzle (over 3 minutes of puzzles a run); now about 14, 8 on the route; a Depot keeps 3 to 4 |
 
 **Kept, and why** (each still in its object):
-- **Stealth sight and noise (`STL`):** a guard sees 30 m (the median room is 16 m, the biggest 44 m, so a long hall still has a
+- *Superseded (numbers): see "Playtest: slower stealth detection".* **Stealth sight and noise (`STL`):** a guard sees 30 m (the median room is 16 m, the biggest 44 m, so a long hall still has a
   blind end), a cone of about 104 degrees, at once within 1.8 m; suspicion fills in 0.7 s point blank, about 2.7 s at the edge
   of sight, which leaves time to duck back. Footsteps reach a third of a median room on tile (5.5 m), half on grating (9 m), and
   crouching cuts them to under 3 m. A knockout lasts 240 s: a basic run is about 6 minutes inside, so a guard dropped early
@@ -6528,3 +6528,21 @@ Matt: in the playtest "In the throne room, the target in front of you" the leade
 - **The seat:** the target was seated by `asSetup`, then stealth's first frame (`stlInit`) stood every guard up ('ready') and the decks' floor snap (`bdDeckTick`) put every foe's figure on the floor, so the ruler stood sunk in the throne. The target now keeps a `v.seat` (height and pose), put back after both (`asSeat` in `823_assn.js`) until it is knocked out or killed. This held in a real run's stage 2 as well, not only the playtest.
 - **The walk:** `ptAsAtTarget` placed the pilot 1.8 m in front of the ruler, which the nav grid called free but is inside the throne's solid, so every step was refused. It now tries 1.3 to 4 m on each side and takes the first spot the walker's own collision (`lrFreeAt`) allows.
 - Test: `tools/tests/assn.py` checks both (fails before the fix, passes after).
+
+### Playtest: slower stealth detection, frags hurt robots more (9 Dec 2026, Opus)
+The user: "Frag grenades need to do a little more damage to robots, stealth detection is a little to fast I can't even assassinate
+guards atm." Test `tools/tests/stlsneak.py` (a calm guard at his post; you come up from 8 m, five times each at a different point
+of his glance).
+- **What was wrong, measured:** walking up behind a calm guard made him suspicious every time (once he saw you outright): each
+  footstep he heard added 0.3 suspicion, so two steps on plate were enough; and his glance (±31°) with a 7 m edge-of-eye zone left
+  only a narrow wedge behind him. From 70° to the side or the front at a walk he saw you outright.
+- **Now** (`STL`): `sus.rate` 1.5 → 1.1 (full view point blank fills in about 0.9 s, at the edge of sight about 3.6 s);
+  `g.peri` 7 → 5 m and `g.peripK` 0.3 → 0.15 (the edge of the eye is slower and shorter); `g.glance` 0.55 → 0.35 rad (±20°);
+  `noise.stepSus` 0.3 → 0.12 a heard step, with a running step `noise.runSus` x2.5 (0.3, as before: running behind a guard still
+  turns him); `noise.crouch` 0.3 → 0.25 (a crouched step on plate carries 1.6 m, inside knockout reach 1.9 m).
+- **Result:** from behind, crouched or walking, you reach knockout range 5 times in 5 without him turning (his suspicion peaks at
+  0.15 walking, 0.04 crouched); before, walking failed 5 of 5. From the side at a walk he turns suspicious (stares, then comes to
+  look) instead of spotting you at once; from the front the same. Running behind him is still heard.
+- **Frags on robots** (`BRD.blast.robotK`, new, 1.75): a blast does 1.75 times its damage to a robot (the boarding's robots and
+  emplacement guns; mines too). Three frags in a robot's lap leave it with no armour and 96 of 300 hull (before: 61 armour and
+  208 hull), so a stack of frags plus some fire finishes one.

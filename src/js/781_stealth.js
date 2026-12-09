@@ -34,17 +34,17 @@
 // UNTUNED: every number in STL (no simulated fights: the user tunes these live).
 const STL={on:true,
   // sight: cos of the cone's half-angle, range, at-once range, the edge of the eye (a slow fill within 'peri' m), how far a calm guard glances either side
-  g:{fov:.62,see:30,near:1.8,periCos:-.05,peri:7,peripK:.3,glance:.55},
+  g:{fov:.62,see:30,near:1.8,periCos:-.05,peri:5,peripK:.15,glance:.35},
   r:{fov:.5,see:24,near:1.5,sweep:.9,sweepSpd:.32},
   // suspicion: a second's fill at point blank in full view, the share left at the edge of range, crouched, still, moving fast,
   // searching; drain a second unseen; the suspicious mark; seconds he stands and stares before walking over; seconds he looks
   // round once there; seconds he stays wary afterwards (fills x wary)
-  sus:{rate:1.5,far:.25,crouch:.5,still:.6,fast:1.35,search:1.5,decay:.18,susp:.35,hold:1.2,look:4,wary:40,waryK:1.25,robot:1.2},
+  sus:{rate:1.1,far:.25,crouch:.5,still:.6,fast:1.35,search:1.5,decay:.18,susp:.35,hold:1.2,look:4,wary:40,waryK:1.25,robot:1.2},
   patrol:{p:.4,spd:1.25,pause:[3,7],pts:3},
   search:{t:22,look:2.5,spd:2,r:5,pts:3,dispatch:2},
   // noise: a step's reach (m) by floor, x for running and for crouching; shots, silenced shots, the torch (each cut second),
   // a door opened; through an open doorway / a shut door; what a heard step adds to suspicion (at the source, falling off)
-  noise:{floor:{carpet:3.5,tile:5.5,plate:6.5,grate:9},run:1.9,crouch:.3,shot:24,silent:4,torch:9,door:6,open:.75,shut:.4,stepSus:.3,max:17},
+  noise:{floor:{carpet:3.5,tile:5.5,plate:6.5,grate:9},run:1.9,crouch:.25,shot:24,silent:4,torch:9,door:6,open:.75,shut:.4,stepSus:.12,runSus:2.5,max:17},
   body:{see:20,alarmAt:2},
   ko:{wake:240,reach:1.9,cone:.5,cd:.8},
   stun:{dmg:.85,robot:.3,heat:1.15},
@@ -154,16 +154,16 @@ function stlMove(H,f,dt){const t=W.t,n=f.n,rb=f.k==='robot',G0=rb?BRD.r:BRD.g;le
   if(t-(f.pT||0)>.15)stlPerceive(H,f);if(f.seen)return o.apply(this,arguments);stlMove(H,f,dt)}}
 // ---- noise: who hears it, by how far and what lies between
 function stlReach(H,ra,rb){if(!ra||!rb||ra===rb)return 1;let k=0;for(const D of H.Pl.doors){if(!(D.A&&D.B))continue;if(!((D.A.id===ra&&D.B.id===rb)||(D.A.id===rb&&D.B.id===ra)))continue;const g=D.gate&&H.gates[D.gate];k=Math.max(k,g&&!g.open?STL.noise.shut:STL.noise.open)}return k}
-function stlHear(H,x,z,R,loud){const B=H.bd,t=W.t,rm=bdRoomAt(H,x,z);B.stl.noise=Math.max(B.stl.noise,R);B.stl.noiseT=t;
+function stlHear(H,x,z,R,loud,sk){const B=H.bd,t=W.t,rm=bdRoomAt(H,x,z);B.stl.noise=Math.max(B.stl.noise,R);B.stl.noiseT=t;
   for(const f of B.foes){if(f.dead||f.off||f.seen||f.emp||f.alrRun)continue;const fr=bdRoomAt(H,f.x,f.z)||f.room,k=stlReach(H,rm,fr),d=Math.hypot(f.x-x,f.z-z);if(!k||d>R*k)continue;f.zz=false;
-    if(loud){stlSearch(H,f,x,z);continue}const a=STL.noise.stepSus*(1-d/(R*k));f.sus=Math.min(.95,f.sus+a);
+    if(loud){stlSearch(H,f,x,z);continue}const a=STL.noise.stepSus*(sk||1)*(1-d/(R*k));f.sus=Math.min(.95,f.sus+a);
     if(f.sus>=STL.sus.susp&&f.st<1){f.st=1;f.stT=t;f.atInv=0;f.path=null;stlNote(H,f,'?')}if(f.st===1)f.inv={x,z,until:t+30}}}
 // ---- the run's own tick: your steps, the torch, the cameras, the knocked out coming round, the ladder
 {const d=BD_SHIP.def,o=d.bdTick;d.bdTick=function(H,dt){const r=o.apply(this,arguments);try{if(stlOn(H))stlTick(H,dt)}catch(e){lrErr(e)}return r}}
 function stlTick(H,dt){const B=H.bd,X=B.stl,t=W.t,K=H.keys||{},N=STL.noise;
   // your footsteps
   {const dd=Math.hypot(H.x-X.sx,H.z-X.sz);X.sx=H.x;X.sz=H.z;if(dt>0)X.spd=(X.spd||0)+(clamp(dd/dt,0,12)-(X.spd||0))*Math.min(1,dt*8);if(dd<3&&!B.down)X.stepD+=dd;if(X.stepD>BRD.stepLen*.5){X.stepD=0;const R=H.Pl.rooms[bdRoomAt(H,H.x,H.z)||H.room],run=(K.ShiftLeft||K.ShiftRight)&&B.crouch<.5;
-      const rr=N.floor[stlFloor(R)]*(B.crouch>.5?N.crouch:run?N.run:1);stlHear(H,H.x,H.z,rr,false)}}
+      const rr=N.floor[stlFloor(R)]*(B.crouch>.5?N.crouch:run?N.run:1);stlHear(H,H.x,H.z,rr,false,run&&!(B.crouch>.5)?N.runSus:1)}}
   if(t-X.noiseT>.6)X.noise=Math.max(0,X.noise-dt*20);
   // the torch is heard while it cuts
   if(B.cut&&B.cut.on&&t>(X.torchT||0)){X.torchT=t+1;stlHear(H,B.cut.x,B.cut.z,N.torch,false)}
