@@ -11,7 +11,7 @@ const SETUP=`(()=>{window._ps={};window._psStart=function(){FEED.length=0;for(co
   newGame('halcyon',launchCls(),'Tester','mw');S.player.name='Tester';startWith(S);running=false;exitSector();W=null;_ps={hours:[],sizes:[]};return S.glen};
  window._psChunk=function(maxT,n){for(let i=0;i<n&&S.T<maxT;i++){S.T+=10;strategicTick();updateEvents();
     if(S.T%3600===0){_ps.hours.push(controlCounts());if(S.T%(6*3600)===0)_ps.sizes.push([S.T/3600,JSON.stringify(S).length])}}
-  return S.T>=maxT?JSON.stringify({asc:S.asc||[],hours:_ps.hours,sizes:_ps.sizes,glen:S.glen}):''};return 1})()`;
+  return S.T>=maxT?JSON.stringify({asc:S.asc||[],hours:_ps.hours,sizes:_ps.sizes,glen:S.glen,reb:S.rebN||0,rebLog:S.rebLog||[],ovr:S.ovr||null,bioWithered:S.bioWithered||0,rebels:Object.values(S.stations).filter(R=>R.rebel).length}):''};return 1})()`;
 (async()=>{const b=await chromium.launch(Object.assign({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']},CHROME?{executablePath:CHROME}:{}));
   const res=[];let next=0;
   async function worker(w){const pg=await b.newPage();const errs=[];pg.on('pageerror',e=>errs.push(String(e).slice(0,160)));
@@ -21,7 +21,7 @@ const SETUP=`(()=>{window._ps={};window._psStart=function(){FEED.length=0;for(co
     while(next<GAMES){const g=next++;const t0=Date.now();await pg.evaluate(c=>__dg.ev(c),'_psStart()');let out='';
       while(!out)out=await pg.evaluate(c=>__dg.ev(c),`_psChunk(${HOURS*3600},360)`);
       const r=JSON.parse(out);r.errs=errs.splice(0);res.push(r);
-      console.log(w,res.length,`${((Date.now()-t0)/60000).toFixed(1)} min`,JSON.stringify(r.asc.map(a=>[a.kind[0],a.side,+(a.T/3600).toFixed(1)])));
+      console.log(w,res.length,`${((Date.now()-t0)/60000).toFixed(1)} min`,JSON.stringify(r.asc.map(a=>[a.kind[0],a.side,+(a.T/3600).toFixed(1)])),"rebellions",r.reb,"withered",r.bioWithered,r.errs.slice(0,2));
       if(OUT)fs.writeFileSync(OUT,JSON.stringify(res))}}
   await Promise.all([...Array(WORKERS)].map((_,i)=>worker(i)));await b.close();
   // summary: who reaches the first Ascendancy and how often, and where second place stood at that moment
