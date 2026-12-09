@@ -7028,6 +7028,60 @@ wrappers that act only for it. Numbers are in `QB` and untuned.
 - **Test:** `tools/tests/persist_queenboard.js` (32 checks: no way in until a bladder tears, the layout, membranes, defenders, the three
   phases, acid and flood damage, the ribs, her death and the withering with the ledger exact, dormancy and waking, a guest's ask and
   end through the host).
+- **Not yet:** a guest's side end to end through the server (the host's handlers are tested; the guest's entry is not); co-op aboard
+  her; tuning.
+
+### Guests and every listed feature, through the server (Matt, 9 Dec 2026; checked, one plan agreed, built)
+Matt: "Before we launch the persistent server we should make sure guests can do all the features we have listed for the game."
+- **How it was checked.** `tools/tests/pkit.py` runs the co-op tests with the guest joined to the real galaxy server on the test copy
+  (`server/server.js` on `test/index.html`, the local matchmaking server, WebRTC over loopback, the server's pilot token): `DG_PERSIST=1
+  python3 tools/tests/mp_<x>.py` for the mpkit tests, `python3 tools/tests/pkit_legacy.py mp_<x>` for the older two-page tests.
+  The server answers the test through a test-only console command (`__ev`, only with `DG_TEST_EVAL=1`). `persist_guestfeat.py` covers
+  what the older tests don't (on foot, vendors, rumours, the journal, the Armour Bay, the ways into on-foot runs).
+- **The gap found:** every on-foot run is host-led in co-op: a guest only follows a host pilot in. On the server the host is the
+  parked Server pilot, which never goes in, so a guest can't walk a ruin or wreck, board a vault hunt ship, go through a station's or
+  colony's service door (sabotage, heists, jailbreaks, assassinations), board from the Troop Bay or the Assault Bay, confront a
+  mystery's culprit or fight a colony war on foot. Matt chose (decision card): **the server runs many runs at once**, cheat-proof
+  as co-op is now, instead of each guest's browser running its own or one run at a time.
+- **The plan.** The server keeps a list of runs. Each is an ordinary run object (what `LR` holds), started for a guest inside
+  `runAs(pid)` so the run's pilot, world and rewards are that guest's. Every step the server swaps each run in (`LR` = that run, inside
+  `runAs`), steps its fight without any screen work, sends its snapshot to the pilots in it, and swaps it back out. The server's own
+  pilot is in none of them. The guest who starts a run leads it: their body is the run's main body (their position and keys arrive
+  as today's co-op input), and the host-only actions of co-op (doors, consoles, hacks, the drone, squad orders, the helm, the prize)
+  come from the leader as requests the server carries out in their name. Other guests can follow the leader in, as they follow a
+  host today. The guest's screen is today's co-op guest copy, with the leader's controls added.
+- **Stages:** (1) the run list and the swap, and wreck and ruin walks (vault hunt ships included) led by a guest; (2) the leader's
+  controls (doors, consoles, hacks, drone); (3) stealth runs through service doors (sabotage, heists, jailbreaks, assassinations,
+  colony doors, the planning screen); (4) boarding from the Troop and Assault Bays, mystery confrontations and chases, colony wars on
+  foot; (5) a cap on runs at once, and runs ended cleanly (settled, loot home) when the server restarts.
+
+### Server-run on-foot runs: as built (9 Dec 2026, test copy only)
+All in `src/persist/936_srvruns.js` (the persistent test copy; nothing in the live build). Tests: `tools/tests/persist_srvwalk.py`
+(two guests' wreck walks at once, the core, a lock puzzle, the way out, a guest dropping out), `persist_srvstealth.py` (a service
+door: the way through, a sabotage run, J knockout, G drag, the reactor blown), `persist_srvboard.py` (Assault Bay: go aboard, the
+prize, scuttle; send companies), `persist_srvmys.py` (a mystery's fight, the storeroom rescue, the getaway in flight, the server
+going down mid-run), `persist_srvcwar.py` (a drop zone on foot, an objective, back to the lander; landing troops). All pass, ledger exact.
+- **Runs.** `SRUN[pid]` holds each run the server runs for a guest (`k`: `wk` walk, `door` service door, `bd` boarding, `mys`
+  mystery, `cw` ground war). `srvIn(R,fn)` swaps it in (`LR`, `runAs(pid)`, the world's `wkOn`/`bdOn`); the server's step steps
+  every run (`srvTickAll`) and sends the leader a co-op snapshot. A guest's link lost for `BDC.drop` seconds ends their run.
+- **The leader's controls.** Their body's place, aim, shots, medkit and grenades come as co-op input (`bdu`); F at a door,
+  console or the helm is `sruse`; a screen the run opens on the server (a lock puzzle, the prize) is drawn there and shown on the
+  leader's screen (`srpanel`), their clicks and keys go back (`srpact`); squad keys, G, the drone, the torch (`srkey`, `srtr`); J
+  knockout (`stko`).
+- **Ways in for a guest** (each was host-only or refused in co-op): a wreck, ruin or vault-hunt ship (`srun wk`); a service door's
+  ways through (a pass, a bribe, a uniform, standing, the lock: `srun acc`) and its runs (sabotage, heist, assassination, jailbreak,
+  colony door: `srun door`); the Assault Bay or Troop Bay choice at a hull (`srbd`: go aboard is a run, send companies is the short
+  fight worked by the server for that pilot, `SASB`); a mystery accusation that turns into a fight or a chase (the server works
+  `mysacc` as the solo game and starts the run), the storeroom (`srun mys`), and the getaway in flight (launched when the guest
+  undocks in that system; caught, destroyed or lost for that guest); a planet in a war (`srun pw`: storm the gate, a bombardment run,
+  land troops and supplies, or on foot at a drop zone).
+- **Others follow** a guest's run as they follow a host in co-op (`bdjoin` is sent to the run they join).
+- **Limits.** At most `SRV.max` (10) runs at once; past that a guest is told to try again in a minute. When the server shuts down,
+  restarts or resets, `srvEndAll()` ends every run first as a walk out does (finds home, companies home; companies sent across in a
+  short fight still going come home), then the galaxy is saved. A crash mid-run loses the run itself, not the pilot's bag (it is on
+  the pilot record) nor the ledger.
+- **Not covered by a test yet:** heists, assassinations, jailbreaks and colony service doors (same path as the sabotage run), the chase
+  on foot (same end path as the fight), the Troop Bay hatch (same path as the Assault Bay), a second guest following a guest's run.
 - **A guest through the real server (9 Dec 2026, the user: "Yes you should run that test"):** `tools/tests/persist_server_queen.js`
   (20 checks) runs the galaxy server, a guest asks to board, fights her in their own game and wins, and the server settles her death,
   the withering, Queenslayer and the Legend points. It found two gaps, now fixed in `930_queenboard.js`: a guest's ship rode her hull

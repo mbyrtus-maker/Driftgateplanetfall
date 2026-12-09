@@ -41,6 +41,9 @@ function startLocal(file,top){return new Promise(res=>{const root=top||path.dirn
 function writeAtomic(f,text){const t=f+'.tmp';fs.writeFileSync(t,text);fs.renameSync(t,f)}
 let lastHourly=0;
 async function backup(page,why){try{
+  // the galaxy is going down (shutting down, a restart, a reset): end every on-foot run the server is running for a pilot first, as
+  // a walk out does (finds go home by freighter, companies come home), so nothing is left inside a run that the save cannot hold
+  if(why&&why!=='started')try{await page.evaluate(()=>window.__dg.ev('typeof srvEndAll==="function"?srvEndAll():0'))}catch(e){}
   const text=await page.evaluate(()=>{const ck=window.__dg.hostSave();return ck?JSON.stringify(ck):null});
   if(!text)return false;writeAtomic(LATEST,text);
   try{const pr=await page.evaluate(()=>window.__dg.ev('typeof PERSIST!=="undefined"?JSON.stringify(PERSIST.srv):""'));if(pr)writeAtomic(PILOTS,pr)}catch(e){}
@@ -158,6 +161,10 @@ if(process.stdin.isTTY||process.env.DG_ADMIN_STDIN){const rl=require('readline')
       // Pilot records (logins, Legend, bans) are kept: pilots start new pilots in the new galaxy.
       if(cmd==='resetgalaxy'){if(arg!=='confirm'){log('This archives the galaxy and starts a brand-new one on the same code. Type: resetgalaxy confirm');return}resetReq=true;log('Resetting the galaxy within 5 s…');return}
       if(!page){log('The galaxy is not running yet.');return}
+      // tests only (DG_TEST_EVAL): run code inside the host page and print the answer, so a test can check what the server's galaxy holds
+      if(cmd==='__ev'&&process.env.DG_TEST_EVAL){const sp=arg.indexOf(' '),id=arg.slice(0,sp);let o;
+        try{o={r:await page.evaluate(c=>window.__dg.ev(c),Buffer.from(arg.slice(sp+1),'base64').toString('utf8'))}}catch(e){o={e:String(e.message||e).slice(0,600)}}
+        process.stdout.write('__evr '+id+' '+Buffer.from(JSON.stringify(o)).toString('base64')+'\n');return}
       // tests only (DG_TEST_EVAL set by tools/tests): run code in the galaxy's page and print the result
       if(cmd==='eval'&&process.env.DG_TEST_EVAL){log('EVAL '+String(await ev(arg)));return}
       if(!isPersist&&cmd!=='who'){log('Admin commands other than who, saves and restore need the persistent test copy (game test or test-local).');return}
