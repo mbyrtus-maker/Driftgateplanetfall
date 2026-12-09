@@ -6897,3 +6897,5 @@ The user chose "Quaternius base + animations" after the hand-made people pass di
   checks them (clean). Previews and in-game shots: `tools/previews/queen_sheet.py`, `tools/tests/queenmdl.py`.
 - **Not wired in yet:** nothing spawns her; the Queen in flight (guns, bladders, broodlings, Great Maw) and boarding come next.
 
+### Walk look: ship bridges get the room textures (9 Dec 2026)
+The user: "Ok now improve the [bridges] in the same manner" (they meant "the bridges of ships", not helmets). With the walk look on, the capitals' bridges (`capBrMesh`: carrier, frigate and escort in every line) and the corvette's bridge on foot (`cvBrMesh`) take the rooms' panels, plates, gratings and grime (`WKLOOK.tx`). They are drawn in flight, so their meshes (flag `_wlBr`) turn the texture on for their own draw only. The flight frame is unchanged (checked pixel-identical). Boarded ships' bridges were already walk-around rooms and had the textures.
