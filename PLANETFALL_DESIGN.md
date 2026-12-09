@@ -7260,3 +7260,17 @@ Matt, flying a corvette: "I wasn't able to target a bloom node it wouldn't lock 
 
 ### A guest's Armour Bay corvette repairs to full (Matt, 9 Dec 2026)
 Matt, after the shield fix: "Probably also caused by Armour bay I can't fully repair" (the dock showed 1047 / 1635). Same cause as the shield flare: while a guest is docked, the host acts for it through a stand-in ship (`runAs`'s ghost) built without the corvette's fit, so repair stopped at the bare hull (1308 for an Ostrova corvette). The stand-in, and a pilot's ship after a respawn or a Lair refit, now take their stats from `fitStats(P)` (`562_cvfit.js`), which counts the fit.
+
+### The Corvette Modules box redesigned (Matt, 9 Dec 2026)
+Matt: "This screen is very confusing." The Loadout's Corvette Modules box laid each socket out in the dock's two-column `kv` grid, so
+every button stretched full width, the move buttons read only "→ 2" and "→ 3", Remove was as loud as everything else and the gun
+choices scattered over both columns. Now (`562_cvfit.js` `cvFitHtml`, `565_cvmods.js` `cvOptHtml`, its own style sheet `cvfitLook`):
+- One card per socket, side by side (one column on a narrow screen): "Socket 1 · Spine", the module's mass, its name large, what it
+  does, then its options, then its actions. An empty socket is a dashed card saying "Empty" with an amber **Fit** button.
+- A Weapons Bay's gun is a tidy row of equal buttons; the chosen gun is filled cyan ("PD machine gun", "PD laser" shortened, the full
+  name on hover). A Payload Bay shows three counters (torpedoes, swarm volleys, missiles: aboard / full; amber when short) and the
+  gunner's rule in small print.
+- Actions in plain words: **Replace** [module ▾] Swap; **Move to** Port / Starboard (⇄ when that socket is full, so the two swap;
+  the hover text says so); **Remove** small and red, at the right.
+- The head shows module mass and the speed cost ("no slowdown" at 0). The Payload Bay's description now says it carries all three
+  loads at once (since the mixed Payload Bay). Nothing else changed: same actions (`cvfit`, `cvmove`, `cvrm`, `cvopt`), same rules.

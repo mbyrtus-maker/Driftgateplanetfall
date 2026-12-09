@@ -23205,7 +23205,7 @@ CLASSES.corvette={name:'Corvette',hull:600,shield:3,speed:.75,turn:1.0,weapon:1.
   desc:'The biggest ship a pilot flies: a small capital with three module sockets (weapons, payload, hangar, tender, troops, cargo, smuggling, intel, stealth, booster, prospector, mining, armour), each with its own crew seat. Forward guns, a missile rack and a swarm launcher for the pilot.'};
 const CV={price:20000,plv:8,
   // the thirteen modules (the Mining Bay added 29 Nov 2026, the Armour Bay 9 Dec 2026): the key, its name, what it does in a few words (PLANETFALL_DESIGN.md "Corvette modules")
-  mods:[['weapons','Weapons Bay','A crewed turret: cannon, laser or point defence'],['payload','Payload Bay','Torpedoes, missiles or swarm volleys, crewed'],
+  mods:[['weapons','Weapons Bay','A crewed turret: cannon, laser or point defence'],['payload','Payload Bay','Torpedoes, swarm volleys and missiles, all carried at once; crewed'],
     ['hangar','Hangar Bay','Two berths: drones, a fighter or your own ship'],['tender','Tender Bay','Repairs, rearms and charges ships within 400 m'],
     ['troops','Troop Bay','Three companies: take capital ships, board stations, depots and outposts, storm gates, land at drop zones'],['cargo','Cargo Bay','+80 t hold'],['smuggling','Smuggling Bay','30 t hidden from most scans'],
     ['intel','Intel Suite','Radar, market scan, claim marker, recon drones'],['stealth','Stealth Suite','Hidden beyond 900 m'],
@@ -23349,15 +23349,53 @@ function cvItems(fit){const o={};for(const k of cvFit(fit))if(k)inv.add(o,cvId(k
 // a corvette bought new comes bare (stage 1 set P.cvm); switching away strips it through shipStrip above
 
 // ---- fitting at a dock: Loadout shows the three sockets for a corvette
-function cvFitHtml(c,P){const F=cvFit(P.cvm),srcs=[P.cargo,c.storage],pts=cvMass(F),line=cvSockets(P.faction);
-  let h=`<div class="cvfit" style="margin:0 0 16px;padding:12px 14px;border:1px solid var(--line,#333);border-radius:8px"><div class="h3" style="margin:0 0 4px">Corvette modules</div>`;
-  if(!line)return h+`<p class="note" style="margin:0">The ${esc(FAC(P.faction).hulls.corvette)} has its own fixed kit and no sockets.</p></div>`;
-  h+=`<p class="note" style="margin:0 0 10px">Three sockets; fitting and removing are free at any dock. Modules come from your hold and ${esc(c.storageName.toLowerCase())} and go back to your ${esc(c.storageName.toLowerCase())}. One Intel Suite and one Stealth Suite to a ship. Mass ${pts} (speed −${Math.round(Math.min(.4,pts*CVF.pt)*100)}%).</p>`;
-  F.forEach((k,i)=>{const have=CV_KEYS.filter(m=>countIn(cvId(m),srcs)>0&&!cvCanFit(F,i,m));
-    h+=`<div class="kv" style="align-items:center;gap:8px;margin:4px 0"><span>Socket ${i+1}${i===0?' (spine)':i===1?' (port)':' (starboard)'}</span><b style="flex:1">${k?esc(cvMod(k)[1])+` <span class="mass" style="margin:0">${esc(cvMod(k)[2])} · mass ${CVF.mass[k]}</span>`:'<span style="opacity:.5">Empty</span>'}</b>`+
-      (k?`<button class="btn sm" data-act="cvrm" data-arg="${i}">Remove</button>`+[0,1,2].filter(j=>j!==i).map(j=>`<button class="btn sm" data-act="cvmove" data-arg="${i}:${j}" title="Move to socket ${j+1}${F[j]?', swapping with the '+esc(cvMod(F[j])[1]):''}">→ ${j+1}</button>`).join(''):'')+
-      (have.length?`<select class="cvsel" data-i="${i}" aria-label="Module for socket ${i+1}">${have.map(m=>`<option value="${m}">${esc(cvMod(m)[1])} (${countIn(cvId(m),srcs)})</option>`).join('')}</select><button class="btn sm" data-act="cvfit" data-arg="${i}:" data-cvsel="${i}">${k?'Swap':'Fit'}</button>`:'')+`</div>`+(k&&typeof cvOptHtml==='function'?cvOptHtml(i,k,P):'')});
-  if(!CV_KEYS.some(m=>countIn(cvId(m),srcs)>0))h+=`<p class="note" style="margin:8px 0 0">No modules in your hold or ${esc(c.storageName.toLowerCase())}. Buy them in the Market under Corvette Parts, or fabricate them (Trade → Fabricate → Corvette Parts).</p>`;
+// (Matt, 9 Dec 2026: "This screen is very confusing") one card per socket: the socket's name and where it sits, the module, what
+// it does and its mass; its gun choice or ammunition; then plain actions (change module, move or swap to another socket, remove)
+const CV_SKN=['Spine','Port','Starboard'];
+try{const st=document.createElement('style');st.id='cvfitLook';st.textContent=`
+.cvfit{margin:0 0 16px;padding:12px 14px;border:1px solid var(--line,#333);border-radius:8px}
+.cvfit .cvf-top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}.cvfit .cvf-top .h3{flex:1;margin:0}
+.cvfit .cvf-mass{font:11px var(--f-mono);letter-spacing:.08em;color:var(--dim);padding-bottom:5px}.cvfit .cvf-mass b{color:var(--ivory);font-weight:600}
+.cvfit .cvf-note{margin:6px 0 12px;max-width:760px}
+.cvfit .cvf-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px}
+.cvfit .cvsk{display:flex;flex-direction:column;gap:8px;padding:10px 12px;background:rgba(89,199,255,.04);border:1px solid rgba(89,199,255,.22);border-left:2px solid #59c7ff;min-width:0}
+.cvfit .cvsk.empty{border-left-color:rgba(89,199,255,.3);border-style:dashed;border-left-style:solid;background:transparent}
+.cvfit .cvsk-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.cvfit .cvsk-n{font:600 10.5px var(--f-mono);letter-spacing:.18em;text-transform:uppercase;color:#7fb4d9}
+.cvfit .cvsk-ms{font:10.5px var(--f-mono);color:var(--dim)}
+.cvfit .cvsk-m{font:600 17px var(--f-ui);color:#eaf4ff;letter-spacing:.02em;line-height:1.1;margin-top:-4px}.cvfit .cvsk-m.dim{color:var(--faint,#5f7189)}
+.cvfit .cvsk-d{font-size:12.5px;line-height:1.35;color:#93a6bd;margin-top:-4px}
+.cvfit .cvsk-l{font:600 10px var(--f-mono);letter-spacing:.16em;text-transform:uppercase;color:var(--dim);flex:none;min-width:64px}
+.cvfit .cvsk-o{display:flex;flex-direction:column;gap:5px;padding-top:8px;border-top:1px solid rgba(89,199,255,.12)}
+.cvfit .cvseg{display:flex;flex-wrap:wrap;gap:4px}
+.console .cvfit .cvseg .btn{flex:1 1 auto;padding:4px 8px;color:#9fb6cf;background:rgba(89,199,255,.04);border-color:rgba(89,199,255,.25)}
+.console .cvfit .cvseg .btn.on,.console .cvfit .cvseg .btn[aria-pressed="true"]{background:#59c7ff;border-color:#59c7ff;color:#06101c;text-shadow:none;box-shadow:0 0 10px rgba(89,199,255,.35)}
+.cvfit .cvsk-ammo{display:flex;gap:6px}
+.cvfit .cvam{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 4px;border:1px solid rgba(89,199,255,.2);background:rgba(89,199,255,.05);font:10px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--dim);text-align:center}
+.cvfit .cvam b{font:600 16px var(--f-mono);color:#eaf4ff;letter-spacing:0}.cvfit .cvam b i{font-style:normal;font-size:11px;color:var(--dim);font-weight:400}
+.cvfit .cvam.low{border-color:rgba(240,178,74,.45)}.cvfit .cvam.low b{color:var(--amber)}
+.cvfit .cvsk-tip{font-size:11.5px;line-height:1.35;color:var(--dim)}
+.cvfit .cvsk-a{display:flex;flex-direction:column;gap:6px;margin-top:auto;padding-top:8px;border-top:1px solid rgba(89,199,255,.12)}
+.cvfit .cvsk-row{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.cvfit .cvsel{flex:1 1 60px;min-width:0;font:inherit;font-size:12.5px;padding:3px 6px;background:#0b1222;color:var(--ivory);border:1px solid rgba(89,199,255,.35);border-radius:0}
+.console .cvfit .cvsk-rm{margin-left:auto;color:#ff9b91;border-color:rgba(255,93,79,.45);background:transparent}
+.console .cvfit .cvsk-rm:hover:not(:disabled){color:#fff;background:rgba(255,93,79,.25);border-color:var(--danger)}
+`;document.head.appendChild(st)}catch(e){}
+function cvFitHtml(c,P){const F=cvFit(P.cvm),srcs=[P.cargo,c.storage],pts=cvMass(F),line=cvSockets(P.faction),vn=esc(c.storageName.toLowerCase());
+  let h=`<div class="cvfit"><div class="cvf-top"><div class="h3">Corvette modules</div>`;
+  if(!line)return h+`</div><p class="note" style="margin:0">The ${esc(FAC(P.faction).hulls.corvette)} has its own fixed kit and no sockets.</p></div>`;
+  h+=`<span class="cvf-mass" title="Each point of module mass slows the ship">Module mass <b>${pts}</b> · ${pts?`speed <b>−${Math.round(Math.min(.4,pts*CVF.pt)*100)}%</b>`:'no slowdown'}</span></div>`;
+  h+=`<p class="note cvf-note">Fitting, moving and removing modules is free at any dock. New modules come from your hold or ${vn}; removed ones go to your ${vn}. One Intel Suite and one Stealth Suite to a ship.</p><div class="cvf-grid">`;
+  F.forEach((k,i)=>{const have=CV_KEYS.filter(m=>countIn(cvId(m),srcs)>0&&!cvCanFit(F,i,m)&&m!==k),M=k&&cvMod(k);
+    h+=`<div class="cvsk${k?'':' empty'}"><div class="cvsk-h"><span class="cvsk-n">Socket ${i+1} · ${CV_SKN[i]}</span>${k?`<span class="cvsk-ms">mass ${CVF.mass[k]}</span>`:''}</div>`;
+    h+=k?`<div class="cvsk-m">${esc(M[1])}</div><div class="cvsk-d">${esc(M[2])}</div>`:`<div class="cvsk-m dim">Empty</div><div class="cvsk-d">${have.length?'Pick a module below to fit it here.':'No module in your hold or '+vn+' to fit.'}</div>`;
+    if(k&&typeof cvOptHtml==='function')h+=cvOptHtml(i,k,P);
+    h+=`<div class="cvsk-a">`;
+    if(have.length)h+=`<div class="cvsk-row"><span class="cvsk-l">${k?'Replace':'Fit'}</span><select class="cvsel" data-i="${i}" aria-label="Module for socket ${i+1}">${have.map(m=>`<option value="${m}">${esc(cvMod(m)[1])} (${countIn(cvId(m),srcs)})</option>`).join('')}</select><button class="btn sm${k?'':' pri'}" data-act="cvfit" data-arg="${i}:" data-cvsel="${i}" title="${k?'Fit the chosen module here; the '+esc(M[1])+' goes to your '+vn:'Fit the chosen module in this socket'}">${k?'Swap':'Fit'}</button></div>`;
+    if(k)h+=`<div class="cvsk-row"><span class="cvsk-l">Move to</span>${[0,1,2].filter(j=>j!==i).map(j=>`<button class="btn sm" data-act="cvmove" data-arg="${i}:${j}" title="Move the ${esc(M[1])} to socket ${j+1} (${CV_SKN[j].toLowerCase()})${F[j]?', swapping it with the '+esc(cvMod(F[j])[1]):''}">${CV_SKN[j]}${F[j]?' ⇄':''}</button>`).join('')}<button class="btn sm cvsk-rm" data-act="cvrm" data-arg="${i}" title="Take the ${esc(M[1])} out; it goes to your ${vn}">Remove</button></div>`;
+    h+=`</div></div>`});
+  h+=`</div>`;
+  if(!CV_KEYS.some(m=>countIn(cvId(m),srcs)>0))h+=`<p class="note cvf-note" style="margin:10px 0 0">No spare modules in your hold or ${vn}. Buy them in the Market under Corvette Parts, or fabricate them (Trade → Fabricate → Corvette Parts).</p>`;
   if(typeof cvStoreHtml==='function')h+=cvStoreHtml(c,P);
   return h+'</div>'}
 {RDOCK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{const P=S&&S.player;if(dockTab!=='upg'||!P||P.cls!=='corvette'||S.unb)return r;const body=$('dBody');if(!body||body.querySelector('.cvfit'))return r;
@@ -23414,7 +23452,8 @@ function cvAmmo(x,i,k){return cvPayN(cvBayLoad(x,i))}
 function cvRearm(x){const F=cvFit(x.cvm);x.cva=[0,1,2].map(i=>F[i]==='payload'?Object.assign({},CVM.mix):{torp:0,swarm:0,msl:0})}
 function cvPayTxt(a){return`${a.torp||0} torpedoes · ${a.swarm||0} swarm volleys · ${a.msl||0} missiles`}
 // the Loadout's choice per socket (called by cvFitHtml)
-function cvOptHtml(i,k,P){if(k==='payload')return`<div class="kv" style="gap:6px;margin:0 0 6px 18px;flex-wrap:wrap"><span class="note" style="margin:0">Load: ${cvPayTxt(cvBayLoad(P,i))} aboard (full: ${cvPayTxt(CVM.mix)}). The gunner picks: torpedoes for stations, capitals, outposts and works; swarm volleys for most ships; missiles last.</span></div>`;const L=CVM.opt[k];if(!L)return'';const cur=cvOpt(P,i,k);return`<div class="kv" style="gap:6px;margin:0 0 6px 18px;flex-wrap:wrap"><span class="note" style="margin:0">${k==='weapons'?'Gun':'Load'}</span>${L.map(([v,n])=>`<button class="btn sm${v===cur?' on':''}" data-act="cvopt" data-arg="${i}:${v}" aria-pressed="${v===cur}">${esc(n)}</button>`).join('')}${k==='payload'?`<span class="note" style="margin:0">${cvAmmo(P,i)||0} / ${CVM.cap[cur]} aboard</span>`:''}</div>`}
+function cvOptHtml(i,k,P){if(k==='payload'){const a=cvBayLoad(P,i);return`<div class="cvsk-o"><span class="cvsk-l">Aboard</span><div class="cvsk-ammo">${[['torp','Torpedoes'],['swarm','Swarm volleys'],['msl','Missiles']].map(([x,n])=>`<span class="cvam${(a[x]||0)<CVM.mix[x]?' low':''}"><b>${a[x]||0}<i>/${CVM.mix[x]}</i></b>${n}</span>`).join('')}</div><div class="cvsk-tip">Rearmed full at any dock. The gunner picks: torpedoes for stations, capitals, outposts and works; swarm volleys for most ships; missiles last.</div></div>`}
+  const L=CVM.opt[k];if(!L)return'';const cur=cvOpt(P,i,k);return`<div class="cvsk-o"><span class="cvsk-l">${k==='weapons'?'Gun':'Load'}</span><div class="cvseg" role="group" aria-label="${k==='weapons'?'Gun':'Load'} for socket ${i+1}">${L.map(([v,n])=>`<button class="btn sm${v===cur?' on':''}" data-act="cvopt" data-arg="${i}:${v}" title="${esc(n)}" aria-pressed="${v===cur}">${esc(n.replace(/^Point defence: /,'PD '))}</button>`).join('')}</div></div>`}
 {DOCK_ACT.on(["cvopt"],o=>function(act,arg){if(act==='cvopt'&&S&&S.player){const P=S.player,[a,v]=String(arg).split(':'),i=+a,F=cvFit(P.cvm),k=F[i];if(P.cls!=='corvette'||!CVM.opt[k]||!CVM.opt[k].some(x=>x[0]===v)){dockErr='Nothing to set there.';return}
     P.cvo=P.cvo||[null,null,null];P.cvo[i]=v;if(k==='payload')cvRearm(P);dockErr=`✓ Socket ${i+1}: ${CVM.opt[k].find(x=>x[0]===v)[1]}.`;return}return o.apply(this,arguments)},'565_cvmods');}
 // docked: every payload bay is rearmed full (stage 2's fit/remove also lands here: refreshPlayerStats runs on both)
@@ -39454,7 +39493,7 @@ function mkCombatHull(P){return!!P&&!blHull(P.cls)&&!isScoutCls(P.cls)}
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'486d785a12',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'5c5f68039d',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
