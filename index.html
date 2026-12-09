@@ -30699,7 +30699,8 @@ const bdCrackle=mineCrackle;mineCrackle=function(){if(LR)return;return bdCrackle
   {const D=B&&B.drone,on=inS&&!!D&&!B.down;if(on&&!AU.bdDr){const g=c.createGain();g.gain.value=0;const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=420;lp.connect(g);g.connect(AU.sfx);for(const f of[118,121.5]){const o=c.createOscillator();o.type='triangle';o.frequency.value=f;o.connect(lp);o.start()}AU.bdDr={g}}
     if(AU.bdDr)AU.bdDr.g.gain.setTargetAtTime(on?.012/(1+Math.hypot(D.x-LR.x,D.z-LR.z)/4):0,t,.3)}
   // boarding music (the user's track): in on boarding, out when it ends; its own switch, on the music volume; a little under the alarm
-  {const on=!!(LR&&running&&LR.site&&LR.site.def.combat&&LR.gates&&AU.on.bmus!==false&&AU.on.mvol>0&&SND.b.bdMusic&&!document.hidden);let M=AU.bdMus;
+  // (9 Dec 2026) not while a mission's own track plays (889_mismusic.js)
+  {const on=!!(LR&&running&&LR.site&&LR.site.def.combat&&LR.gates&&AU.on.bmus!==false&&AU.on.mvol>0&&SND.b.bdMusic&&!document.hidden&&!(AU.on.music&&musMis()));let M=AU.bdMus;
     if(on&&!M){const g=c.createGain();g.gain.value=0;g.connect(c.destination);M=AU.bdMus={g,next:t+.05,src:[],t0:t}}
     if(M){const b=SND.b.bdMusic;if(on&&b){M.t0=t;while(M.next<t+1){const s=c.createBufferSource();s.buffer=b;s.connect(M.g);s.start(Math.max(t,M.next));M.src.push(s);if(M.src.length>3)M.src.shift();M.next+=BD_MUS.every}}
       M.g.gain.setTargetAtTime(on?BD_MUS.vol*AU.on.mvol/35*(B&&B.alarm?BD_MUS.duck:1)*(B&&B.down?.5:1):0,t,on?BD_MUS.fadeIn:BD_MUS.fadeOut);if(!on&&t-M.t0>BD_MUS.fadeOut*5){for(const s of M.src)try{s.stop()}catch(e){}try{M.g.disconnect()}catch(e){}AU.bdMus=null}}}}catch(e){}return r}}
@@ -38266,6 +38267,27 @@ function wvArm(){try{if(LR&&!LR.rm&&!LR.veil){LR.veil=1;wvShow()}}catch(e){}}
 // the frame after the veil went up: nothing of the room is drawn (the veil covers it), so the veil is painted before the build
 {const o=lrDrawRoom;lrDrawRoom=function(){const H=LR;if(H&&H.veil===1&&!H.rm){H.veil=2;return}const r=o.apply(this,arguments);if(H&&H.veil===2&&H.rm){H.veil=0;try{wvFade()}catch(e){}}return r}}
 {const o=lrLeave;lrLeave=function(){try{wvOff()}catch(e){}return o.apply(this,arguments)}}
+
+// ============================================================ Mission music (Matt, 9 Dec 2026)
+// Matt's tracks, one per kind of mission on foot: "Vault hunting music", "Stealth missions", "Colony defense and assault
+// missions", "Heist music". While you are on such a mission its track takes over from the space music (the recorded-music
+// system in 07_audio.js: streamed from music/ beside the game, never embedded; it loads when first wanted, fades in over MUS_FADE s
+// as you go in and out as you leave, and plays again from the top after its end). It also stands in for the short boarding
+// clip, so the two never play at once. Music off (the Sound panel) means none of it; a track that can't load falls back as before.
+// To add a track for another kind of mission: put the mp3 in music/ (128 kbps, loudness matched: see CREDITS.md) and add a line
+// to MUS_MIS (the first that matches wins, so put the narrower kinds first).
+const MUS_MIS=[
+  // a hunt ship walked on foot (host: M.hunt; a co-op guest: the ship's site)
+  ['vault','music/vault.mp3',M=>!!(M.hunt||M.wreck&&M.tgt&&M.tgt.ru&&(ruById(M.tgt.ru)||{}).hunt)],
+  // heists (an archive, a vault, a payroll: 787_heist.js)
+  ['heist','music/heist.mp3',M=>!!M.hs],
+  // a colony war's drop zone on foot, either side (826_cwar.js)
+  ['colony','music/colony.mp3',M=>!!M.cw],
+  // every other quiet run: sabotage, assassinations, colony sabotage, the cell break-ins, a mystery's quiet way in, the exercises
+  ['stealth','music/stealth.mp3',M=>!!M.stealth]];
+for(const[k,u]of MUS_MIS)MUS_TRK[k]=u;
+function musMis(){try{const H=LR,M=H&&H.mis;if(!M||!running)return null;for(const[k,,f]of MUS_MIS)if(f(M)&&!MZ.bad[k])return k}catch(e){}return null}
+{const o=musKey;musKey=function(){return musMis()||o.apply(this,arguments)}}
 
 //@src 17_main.js
 // ============================================================ main loop

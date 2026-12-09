@@ -6285,6 +6285,19 @@ every rival crew on a ruin or wreck walk, hunt ships included):
   compartment. A rival or robot put down by the other is not your kill (`B.kills` unchanged); a rival's pack drops as before.
 - Untuned: `WKR.hold`, `WKR.chase`. Test: `tools/tests/rivfight.py`; `walkruins.py` now expects rivals not to know where you are
   as they come aboard.
+### Mission music (Matt, 9 Dec 2026)
+Matt sent four tracks: "Vault hunting music", "Stealth missions", "Colony defense and assault missions" and "Heist music". Each
+kind of mission on foot now has its own track (`889_mismusic.js`, `MUS_MIS`), on the existing recorded-music system: streamed from
+`music/` beside the game (not embedded; the four add about 7.4 MB to the folder, nothing to `index.html`), loaded when first
+wanted, faded in over `MUS_FADE` (4 s) as you go in and out as you leave, replayed from the top after its end, on the Sound panel's
+music switch and volume. The first match wins:
+- `vault.mp3`: a hunt ship walked on foot (a co-op guest too, by the ship's site).
+- `heist.mp3`: heists.
+- `colony.mp3`: a colony war's drop zone on foot, either side (attack or defence).
+- `stealth.mp3`: every other quiet run (sabotage, assassinations, colony sabotage, cell break-ins, a mystery's quiet way in).
+While a mission track plays, the short boarding clip stays quiet. Ordinary ruin and wreck walks and boardings keep what they had.
+The tracks are re-encoded to 128 kbps and matched in loudness to the others (about -20 LUFS; the war track -18, like battle);
+credits in `CREDITS.md`. **Adding one:** an mp3 in `music/` and a line in `MUS_MIS`. Test: `tools/tests/mismusic.py`.
 
 ### Assassinations end in Fable's concept rooms (8 Dec 2026)
 The user: "Fable already did corporate office and throne rooms for assassinations." The run is now two stages. Stage 1 is the back-room stealth run on the station's own plan; it ends at "The throne room doors" (or "The chair's office doors"), where F slips through (`asStage2`). Stage 2 is a new `BD_SHIP` mission on Fable's room from `x_concept.js` (`cnPlan`, `H.cn` = the power or 'ceo', `H.cnM` = the maker): the antechamber, then the hall. Stage 1 ends with `M.asNext` set, so `asDone` waits for stage 2; being seen in either stage counts (`A.ident1`). In stage 2 the target takes the seated figure Fable put on the throne or behind the desk (`P.cn.target`), the elites stand at Fable's guard posts, the plan's other people are cleared away, and the plan's flames are drawn (`cnPost`). The retreat is back at the antechamber; the maintenance shaft stands by the target. `cnPlan` now takes the maker from `H.cnM` (it used the first maker). The `as_kill` jump stands you on free floor beside the seated target. Test: `tools/tests/assn.py`.
