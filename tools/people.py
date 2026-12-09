@@ -60,19 +60,29 @@ def body(fn):
       dj=[KEEP[kj[v,0]] for v in range(len(p))];oj=[nm[J[j[v,np.argmax(acc(A['WEIGHTS_0'])[v])]]] for v in range(len(p))]
       # relaxed hands: the fingers (merged into the hand bone) curl toward the palm in the bind pose, so no pose shows them flat
       # and spread (the user, 9 Dec 2026: "robot hands")
+      # Each knuckle's turn is a matrix in the rest frame (a child's turn first, then its parent's), and every vertex moves by the
+      # blend of its own joints' matrices by its original skin weights, as skinning does: moved by its strongest joint alone,
+      # a vertex on a knuckle tore away from its neighbours and the fingers hung off the palm in pieces (the user, 9 Dec 2026:
+      # "Fingers need to be fixed")
+      ow=acc(A['WEIGHTS_0']).astype(np.float64);ow/=np.maximum(ow.sum(1,keepdims=True),1e-9);MJ={}
       for side in('_l','_r'):
         for f,angs in CURL.items():
           names=[f+'_0%d'%k+side for k in(1,2,3)]
           if not all(n_ in nm for n_ in names):continue
-          piv=[world(d,nm.index(n_),par)[:3,3].copy() for n_ in names];tip=world(d,nm.index(f+'_04_leaf'+side),par)[:3,3].copy()
+          piv=[world(d,nm.index(n_),par)[:3,3].copy() for n_ in names];tip=world(d,nm.index(f+'_04_leaf'+side),par)[:3,3].copy();M=np.eye(4)
           for k in range(3):
-            mask=np.array([o in names[k:] for o in oj])
             dv=(piv[k+1] if k<2 else tip)-piv[k];dv/=max(np.linalg.norm(dv),1e-9);ax=np.cross(dv,np.array([0,-1,0.]));la=np.linalg.norm(ax)
-            if la<1e-6:continue
-            ax/=la;th=np.radians(angs[k]);K=np.array([[0,-ax[2],ax[1]],[ax[2],0,-ax[0]],[-ax[1],ax[0],0]]);Rm=np.eye(3)+np.sin(th)*K+(1-np.cos(th))*K@K
-            if mask.any():p[mask]=(p[mask]-piv[k])@Rm.T+piv[k];nn[mask]=nn[mask]@Rm.T
-            for m in range(k+1,3):piv[m]=(piv[m]-piv[k])@Rm.T+piv[k]
-            tip=(tip-piv[k])@Rm.T+piv[k]
+            if la>1e-6:
+              ax/=la;th=np.radians(angs[k]);K=np.array([[0,-ax[2],ax[1]],[ax[2],0,-ax[0]],[-ax[1],ax[0],0]]);Rm=np.eye(3)+np.sin(th)*K+(1-np.cos(th))*K@K
+              T=np.eye(4);T[:3,:3]=Rm;T[:3,3]=piv[k]-Rm@piv[k];M=M@T
+            MJ[names[k]]=M.copy()
+          MJ[f+'_04_leaf'+side]=M.copy()
+      if MJ:
+        jn=[nm[J[x]] for x in range(len(J))];I4=np.eye(4)
+        for v in range(len(p)):
+          ms=[(ow[v,c],MJ.get(jn[j[v,c]],I4)) for c in range(4) if ow[v,c]>0]
+          if all(m is I4 for _,m in ms):continue
+          B=sum(wt*m for wt,m in ms);q=B@np.array([p[v][0],p[v][1],p[v][2],1.]);p[v]=q[:3];n_=B[:3,:3]@nn[v];nn[v]=n_/max(np.linalg.norm(n_),1e-9)
       mc=1 if mat=='MI_Eyes' else 2 if mat.startswith('MI_Hair') else 0
       reg=np.array([prule(W,p[v][0],p[v][1],dj[v],mc) for v in range(len(p))],np.uint8)
       P.append(p);N.append(nn);JJ.append(kj);WW.append(w);R.append(reg);I.append(ix+vb);vb+=len(p);DJ+=list(dj);MC+=[mc]*len(p)
@@ -195,7 +205,7 @@ def shells(P,N,J,W,R,I,Wj):
   hy=Wj['Head'][1];ny=Wj['neck_01'][1];py=Wj['pelvis'][1];cy=Wj['spine_03'][1];ky=Wj['calf_l'][1];ty=Wj['thigh_l'][1];fy=Wj['hand_l'][0]
   Pa=np.array(P);Ra=np.array(R)
   Na=np.array(N)
-  def band(name,reg,off,test,loose=0,src=None):
+  def band(name,reg,off,test,loose=0,src=None,shape=None):
     nonlocal Pa,Ra,Na
     if src:Pa=np.array(P);Ra=np.array(R);Na=np.array(N);a,c=parts[src];FF=np.array(out[a:a+c]).reshape(-1,3)
     else:FF=F
@@ -246,6 +256,7 @@ def shells(P,N,J,W,R,I,Wj):
       push=(Wg@push)/Wg.sum(1)
       Qw=S+Nw*np.maximum(push,0)[:,None]
       Q=Qw[wid]+Nw[wid]*off;Nq=Nw[wid]
+    elif shape:Q,Nq=shape(Q,Nq)
     else:Q=Q+Nq*off
     base=len(P)
     for k,v in enumerate(src):P0.append(P0[v]);P.append(Q[k].astype(np.float32));N.append(Nq[k].astype(np.float32));J.append(J[v]);W.append(W[v]);R.append(reg if reg>=0 else Ra[v])
@@ -255,8 +266,23 @@ def shells(P,N,J,W,R,I,Wj):
   H0=lambda pts,rs:all(r==0 for r in rs)
   band('jacket',-1,.012,lambda p,r:all(x in(1,9) for x in r),loose=.04)
   band('pants',-1,.01,lambda p,r:all(x in(2,5) for x in r),loose=.035)
-  band('hair',8,.012,lambda p,r:H0(p,r) and p[:,1].min()>hy+.075 and p[:,2].max()<Pa[:,2][Ra==0].max()-.035)
-  band('hairlong',8,.016,lambda p,r:H0(p,r) and ((p[:,1].min()>hy+.06 and p[:,2].max()<Pa[:,2][Ra==0].max()-.04) or (p[:,2].max()<-.02 and p[:,1].min()>ny-.02)))
+  # hair (the user, 9 Dec 2026: "this hairstyle blocks the eyes", "looks like a helmet"): the hairline sits 5.5 cm over the
+  # eyes at the brow and falls toward the nape, clears the ears, and the hair has volume (thicker toward the crown, in soft
+  # lumps) and strands (the normals combed in streaks from the crown, so the light catches it in lines)
+  et=Pa[Ra==7][:,1].max();zf=Pa[:,2][Ra==0].max();hc=Pa[Ra==0].mean(0)
+  def hairline(c,low):
+    fr=zf-c[2];t=et+.055-.5*max(0,fr-.05)
+    if abs(c[0])>.05 and c[1]<et+.04 and .05<fr<.17:return False
+    return c[1]>max(t,low)
+  def hairfx(Q,Nq):
+    Q=Q.copy();Nq=Nq.copy()
+    for k in range(len(Q)):
+      x,y,z=Q[k];h=np.clip((y-et)/.13,0,1);a=math.atan2(x-hc[0],z-hc[2]);lump=.006*math.sin(a*5+y*31)*math.sin(y*23+x*17)
+      Q[k]=Q[k]+Nq[k]*(.009+.02*h+lump)
+      t=np.array([math.cos(a),0,-math.sin(a)]);n=Nq[k]+.38*math.sin(a*26+y*9)*t;Nq[k]=n/max(np.linalg.norm(n),1e-9)
+    return Q,Nq
+  band('hair',8,.012,lambda p,r:H0(p,r) and hairline(p.mean(0),ny+.04),shape=hairfx)
+  band('hairlong',8,.016,lambda p,r:H0(p,r) and (hairline(p.mean(0),ny-.02) or (p[:,2].max()<hc[2]-.02 and p[:,1].min()>ny-.02)),shape=hairfx)
   band('vest',10,.03,src='jacket',test=lambda p,r:all(x==1 for x in r) and py+.12<p[:,1].mean()<cy+.2 and abs(p[:,0].mean())<.21)
   band('pads',11,.035,src='jacket',test=lambda p,r:all(x==9 for x in r) and p[:,1].mean()>cy+.08 and abs(p[:,0].mean())<abs(fy)*.42)
   band('belt',5,.02,src='pants',test=lambda p,r:all(x in(1,2,5) for x in r) and py+.005<p[:,1].mean()<py+.07)
