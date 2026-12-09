@@ -7,7 +7,7 @@
 //   SEEN      guards, robots and cameras see guests by the same rules as the host (the cone, the fill, the mask, a uniform).
 //             Each pilot has their own witnesses (f.witM[pid]) and their own recordings: identified or not is per pilot.
 //   NOISE     a guest's footsteps are heard as the host's are (by the floor; running loud, crouched quiet); their shots too.
-//   NON-LETHAL  a guest's X (stun) and J (a knockout from behind) and O (the mask) reach the host and work as the host's do.
+//   NON-LETHAL  a guest's X (stun) and right-click (a knockout from behind) and O (the mask) reach the host and work as the host's do.
 //   LOOT      each pilot their own: a vault's credits are shared between the pilots inside when it is cracked; a copied design or war
 //             picture is copied for each; at a prototype lab a guest's F takes what is left, up to what they carry, into their own bag.
 //   OUT       a guest who leaves by the way in, or is inside when the run ends, comes out: their armour worn, supplies spent, goods
@@ -100,11 +100,12 @@ function stcEnter(m){const col=m.M.col!=null?coById(m.M.col):null,R=S.stations[m
     X.s.forEach((q,i)=>{const f=B.foes[i];if(!f)return;f.st=q[0];f.sus=q[1]/20;f.wit=q[2];f.ko=q[3]});H.cams=X.cams.map((c,i)=>({i,x:c[0],y:c[1],z:c[2],yaw:c[3],st:c[4]<0?0:c[4],off:c[4]<0,offT:0,room:c[5],kn:1,sus:c[4]>0?.5:0}))}}catch(e){lrErr(e)}return r}}
 // the guest's HUD on a stealth run: the stealth HUD from the host's word, and who leads
 {const d=BD_SHIP.def,o=d.bdHud;d.bdHud=function(H,c,SF){if(H.mirror&&H.mis&&H.mis.stealth&&H.bd&&H.bd.stl){try{stlHud(H,c,SF);c.textAlign='center';c.font=`600 12px ${SF}`;c.fillStyle='#9fe8ff';c.fillText(`WITH ${String(H.mis.host||'the host').toUpperCase()} · they work the doors and consoles`,VW/2,146)}catch(e){lrErr(e)}return}return o.apply(this,arguments)}}
-// the guest's keys on a stealth run: J (a knockout), X (stun), O (the mask) go to the host; F at a prototype lab takes your share
+// the guest's keys on a stealth run: X (stun), O (the mask) go to the host; the right mouse button (a knockout) too, below; F at a prototype lab takes your share
 {const d=BD_SHIP.def,o=d.onKey;d.onKey=function(H,c){if(H&&H.mirror&&H.mis&&H.mis.stealth&&H.bd&&!H.bd.down){const B=H.bd;
-    if(c==='KeyJ'){netSend({t:'stko'});bdSnd('sword',.5);return}
     if(c==='KeyX'){B.stun=!B.stun;try{bdFoot().stun=B.stun}catch(e){}netSend({t:'act',act:'ststun',arg:B.stun?'1':'0'});bdSay(B,B.stun?'Weapon on STUN':'Weapon on LETHAL');return}
     if(c==='KeyO'){accMaskToggle(H);netSend({t:'act',act:'stmask',arg:accMask()?'1':'0'});return}}return o.apply(this,arguments)}}
+// (Matt, 9 Dec 2026) the knockout is the right mouse button (J is the journal): a guest's goes to the host
+{const d=BD_SHIP.def,o=d.onMouse;d.onMouse=function(H,b,dn){if(b===2&&H&&H.mirror&&H.mis&&H.mis.stealth&&H.bd&&!H.bd.down){netSend({t:'stko'});bdSnd('sword',.5);return}return o.apply(this,arguments)}}
 {const d=BD_SHIP.def,o=d.use;d.use=function(H,s){if(H&&H.mirror&&H.mis&&H.mis.stealth&&s&&s.helm&&H.mis.hs&&H.mis.hs.what==='proto'){netSend({t:'sthst'});dockErr='…';return true}return o.apply(this,arguments)}}
 // the playtest menu: co-op is two players (the test is tools/tests/mp_stealth.py)
 if(typeof PT_J!=='undefined')PT_J.push(['s_coop','Stealth','Co-op on a stealth run','not in one tab: run tools/tests/mp_stealth.py (host and guest pages over a faked link), or two players docked at one station',()=>'A co-op run needs two players: run tools/tests/mp_stealth.py, or host a shared galaxy, both dock at one station, the host goes through the service door and the guest follows from it.']);

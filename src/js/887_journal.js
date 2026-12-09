@@ -4,7 +4,7 @@
 // the flight screens belong there and combine them. Also it needs to be less wordy somehow. Maybe a separate log with all
 // the conversational clues" · "Clues should be in the journal, maybe another tab".
 // One pilot's datapad, the same everywhere: J on foot, in flight and docked (or the top bar's Journal button), and
-// on the dock's Overview (the autopilot moved to ;, the same day). Five tabs (number keys 1 to 5 while it is open):
+// on the dock's Overview (the autopilot moved to Shift+F, the same day). Five tabs (number keys 1 to 5 while it is open):
 //   Active · what you are doing now: the story act's next steps (the HUD's Story box), the jobs you are on (the HUD's orders
 //            card), assignments and cases one line each, hunts, and the places to go (Map and Course buttons)
 //   Leads  · one line per rumour: a kind tag, the words cut to one line, the system and jumps, how reliable, how old; mark
@@ -136,8 +136,8 @@ function jrSheetClick(e){const b=e.target.closest&&e.target.closest('[data-act]'
 // a guest's journal actions reach the host in flight too (the host runs them as for any dock action)
 try{for(const a of['wklead','mysmark','hudec','ststay'])CO_REMOTE.add(a)}catch(e){}
 {const o=clientRecv;clientRecv=function(m){const r=o.apply(this,arguments);try{if(m&&m.t==='actr'&&jrOpen()){if(m.err!=null)dockErr=m.err;jrDraw()}}catch(e){}return r}}
-// keys: J opens and closes it anywhere (on foot the walk's own handler does it); the autopilot moved to ; for it (Matt, 9 Dec
-// 2026: "Remap autopilot so j can universally call up the journal"); while it is open 1 to 5 pick a tab, Esc closes
+// keys: J opens and closes it anywhere (on foot the walk's own handler does it); the autopilot moved to Shift+F for it (Matt, 9 Dec
+// 2026: "Remap autopilot so j can universally call up the journal", "Move autopilot default to shift f"); while it is open 1 to 5 pick a tab, Esc closes
 addEventListener('keydown',e=>{try{if(!running||!S||!S.player||LR||(typeof HT!=='undefined'&&HT))return;const t=e.target;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.tagName==='SELECT'||t.isContentEditable))return;
   if(keyOf(e.code)==='KeyJ'&&!e.ctrlKey&&!e.altKey&&!e.metaKey){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)jrToggle();return}
   if(!jrOpen())return;if(e.code==='Escape'){e.preventDefault();e.stopImmediatePropagation();jrToggle(false);return}

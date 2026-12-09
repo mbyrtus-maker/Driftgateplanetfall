@@ -613,12 +613,12 @@ table.t td.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white
             <p>The mouse steers and <kbd>W</kbd> thrusts. <kbd>Shift</kbd> lights the afterburner, which drains the reactor, your ship's energy store. The reactor does not recharge while the afterburner burns.</p>
             <p>Flight assist (<kbd>X</kbd>) bleeds off sideways slip, so you fly where you point. Switch it off to drift on your heading and turn freely.</p>
             <p>To jump, point your nose straight through a gate ring, within 20°, and hold steady. The gate counts down 5 seconds, then flings you to the next system.</p>
-            <p>Open the galaxy map (<kbd>M</kbd>), pick a system and choose Set course here. Autopilot (<kbd>;</kbd>) then flies you to your target or the next gate. Press <kbd>F</kbd> near a station to dock.</p>
+            <p>Open the galaxy map (<kbd>M</kbd>), pick a system and choose Set course here. Autopilot (<kbd>Shift+F</kbd>) then flies you to your target or the next gate. Press <kbd>F</kbd> near a station to dock.</p>
             <div class="h3">Planets</div>
             <p>Fifteen systems have a planet: rock, ice, jungle and ocean worlds, and six gas giants. Planets are vast, far beyond the system's edge: you can't fly to one, only through its gate.</p>
             <p>Each planet's <b>planetary gate</b> is a ring several times a jumpgate's size, built into a gate station run by the power that holds the system. Gate control scans you as you come in: fly through below your top speed (no afterburner) and you pass. Too fast and you're turned away. Leaving has no speed limit.</p>
             <p>The scan also checks your hold for that power's <b>contraband</b>, and your standing. Fail it and passage is refused; keep coming and the gate station launches defence fighters that hunt you. A <b>Scan masker</b> (a utility part: Scrapheart Haven sells a few, or fabricate your own; quiet buyers on the Black market pay well to have them smuggled into the powers' stations) hides contraband from gate scans about half the time at grade 1, more at higher grades. Gates in systems no power holds don't check cargo.</p>
-            <p>You leave through the same ring, which hangs high in the sky above the landing region, tilted steeply up: climb up through it. Autopilot (<kbd>;</kbd>) with the gate or ring targeted flies you through.</p>
+            <p>You leave through the same ring, which hangs high in the sky above the landing region, tilted steeply up: climb up through it. Autopilot (<kbd>Shift+F</kbd>) with the gate or ring targeted flies you through.</p>
             <p>In the air your ship flies like a jet: it goes where the nose points. <kbd>W</kbd> is full throttle, nothing held is cruise and <kbd>S</kbd> throttles down; the engine takes a moment to spool. Climbing costs speed and diving gains it. Steering left or right <b>banks you into the turn</b>; let go and she rolls level and holds her height. Too slow and you <b>stall</b>: the nose drops and you sink. A full hold handles twice as badly as in space. Hitting the ground damages your hull.</p>
             <p>A gas giant's gate opens into its <b>upper atmosphere</b>, above a deck of cloud. Dive into the clouds to hide: sight is short in there. Below about 500 m into the deck the pressure starts to crush your hull.</p>
             <p><b>Terrain and cloud block sight and radar</b>, for you and for anyone hunting you. Break line of sight for 8 seconds and a patrol loses you: a clean escape that adds no heat. Hostiles that had you in their sights follow you through the gate a few seconds later. At night patrols see less far.</p>
@@ -4822,7 +4822,9 @@ const KEY_FIXED=[['Mouse','Steer: the further from the centre ring, the harder y
 const KEY_DEF={};for(const[,L]of KEY_ACTS)for(const[id,code]of L)KEY_DEF[id]=code;
 // (the user, 8 Dec 2026: interact on F, mining on E) the code the game's logic reads for an action stays KEY_DEF (act reads KeyE, mine
 // KeyF); the key a pilot presses by default is KEY_PHYS where it differs (act on F, mine on E). keyOf maps a pressed key to its logic code.
-const KEY_PHYS={act:'KeyF',mine:'KeyE'};
+// (Matt, 9 Dec 2026) the autopilot's logic code is Semicolon and its default key Shift+F (J is the journal): a 'Shift+<code>' key
+// is read by its own capture handler below, ahead of every other key handler, so Shift+F never also interacts
+const KEY_PHYS={act:'KeyF',mine:'KeyE',autopilot:'Shift+KeyF'};
 function keyPh(id){return KEYB[id]||KEY_PHYS[id]||KEY_DEF[id]}
 function keyPh0(id){return KEY_PHYS[id]||KEY_DEF[id]}
 let KEYB={};try{KEYB=JSON.parse(localStorage.getItem('dgplanetfall.keys')||'{}')||{}}catch(e){KEYB={}}
@@ -4831,7 +4833,7 @@ function keyRemap(){KEY_P2D={};KEY_AWAY=new Set();for(const id in KEY_DEF){const
 keyRemap();
 // the default code a physical key stands for ('' = a key whose action was moved away and nothing else took it)
 function keyOf(code){if(KEY_P2D[code])return KEY_P2D[code];return KEY_AWAY.has(code)?'':code}
-function keyName(code){return !code?'—':code.startsWith('Key')?code.slice(3):code.startsWith('Digit')?code.slice(5):code==='Backquote'?'`':code==='Semicolon'?';':code==='Quote'?"'":code==='Comma'?',':code==='Period'?'.':code==='Slash'?'/':code==='Space'?'Space':code==='Tab'?'Tab':code.replace(/^Arrow/,'')}
+function keyName(code){return !code?'—':code.startsWith('Shift+')?'Shift+'+keyName(code.slice(6)):code.startsWith('Key')?code.slice(3):code.startsWith('Digit')?code.slice(5):code==='Backquote'?'`':code==='Semicolon'?';':code==='Quote'?"'":code==='Comma'?',':code==='Period'?'.':code==='Slash'?'/':code==='Space'?'Space':code==='Tab'?'Tab':code.replace(/^Arrow/,'')}
 // the key a pilot presses for an action now (for prompts, lessons and the manual)
 function kb(id){return keyName(keyPh(id))}
 let keyWait=null;
@@ -4847,9 +4849,13 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 // while waiting for a new key, the next key press binds it (Esc cancels); a key another action uses is swapped onto that action
 addEventListener('keydown',e=>{if(!keyWait)return;e.preventDefault();e.stopImmediatePropagation();const id=keyWait;keyWait=null;
   if(e.code==='Escape'||['ShiftLeft','ShiftRight','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','F11'].includes(e.code)){keyListRender();return}
-  const old=keyPh(id);for(const o in KEY_DEF){if(o===id)continue;if(keyPh(o)===e.code){KEYB[o]=old;flash(`${keyName(e.code)} was on another action: that action moves to ${keyName(old)}.`)}}
-  KEYB[id]=e.code;for(const o in KEYB)if(KEYB[o]===keyPh0(o))delete KEYB[o];keySave()},true);
+  const code=id==='autopilot'&&e.shiftKey&&!/^Shift/.test(e.code)?'Shift+'+e.code:e.code;
+  const old=keyPh(id);for(const o in KEY_DEF){if(o===id)continue;if(keyPh(o)===code){KEYB[o]=old;flash(`${keyName(code)} was on another action: that action moves to ${keyName(old)}.`)}}
+  KEYB[id]=code;for(const o in KEYB)if(KEYB[o]===keyPh0(o))delete KEYB[o];keySave()},true);
 keyListRender();
+// a Shift+key binding (the autopilot's): in flight and docked, before any other handler sees the key
+addEventListener('keydown',e=>{try{if(keyWait||!running||!S||!S.player||!e.shiftKey||e.ctrlKey||e.altKey||e.metaKey||LR||(typeof HT!=='undefined'&&HT))return;const t=e.target;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.tagName==='SELECT'||t.isContentEditable))return;
+  const d=KEY_P2D['Shift+'+e.code];if(!d)return;e.preventDefault();e.stopImmediatePropagation();if(e.repeat)return;if(d===KEY_DEF.autopilot)toggleAutopilot()}catch(er){console.error(er)}},true);
 
 addEventListener('pointermove',e=>{if(e.pointerType==='mouse')touchLast=false},{passive:true});
 addEventListener('keydown',e=>{touchLast=false;if(e.code==='F11'){e.preventDefault();toggleFull();return}
@@ -29818,7 +29824,7 @@ function bdShoot(H){const B=H.bd,W0=bdW(B),e=bdEye(H),d0=bdAim(H),sp=W0.spread+(
   if(!W0.silent){const rm=bdRoomAt(H,H.x,H.z);for(const f of B.foes)if(!f.dead&&!f.off&&!f.seen&&f.room===rm&&Math.hypot(f.x-H.x,f.z-H.z)<BRD.noiseR&&BRD[f.k==='robot'?'r':'g'].see>0){f.seen=true;f.alertT=Math.min(f.alertT,W.t+BRD[f.k==='robot'?'r':'g'].react)}}
   if(B.heat>=BRD.heatMax){B.heat=BRD.heatMax;B.lock=W0.overheatT;B.trig=false;bdSnd('overheat');bdSay(B,'OVERHEAT: the '+W0.name.toLowerCase()+' is venting')}
   return any}
-// the sword (right mouse button, or J): takedowns and finishers only. One in reach and in front of you who is unaware, stunned
+// the sword (right mouse button; J was dropped for it on 9 Dec 2026, J is the journal): takedowns and finishers only. One in reach and in front of you who is unaware, stunned
 // or has his back to you goes down without a sound; one already badly hurt is finished. Anyone else sees it coming.
 function bdSword(H){const B=H.bd,W0=bdW(B),K=W0.sword,t=W.t;if(!K||B.down||B.hol||t-B.swing<K.cd)return null;B.swing=t;bdSnd('sword');const d=bdAim(H);let tg=null,bd=K.reach;
   for(const f of B.foes){if(f.dead||f.k==='robot')continue;const dx=f.x-H.x,dz=f.z-H.z,L=Math.hypot(dx,dz);if(L<bd&&(dx*d[0]+dz*d[2])/Math.max(.01,L)>K.cone){bd=L;tg=f}}
@@ -30053,7 +30059,7 @@ function bdTorch(H){const B=H.bd,s=lrNear();if(B.down||!H.gates)return;if(B.char
 // a point of the cut line, d metres along it, as [u across the door, v up it]; and where your aim meets the door
 function bdCutAt(c,d){d=clamp(d,0,c.len);let i=1;while(i<c.L.length-1&&c.L[i]<d)i++;const k=(d-c.L[i-1])/Math.max(1e-6,c.L[i]-c.L[i-1]);return[c.P[i-1][0]+(c.P[i][0]-c.P[i-1][0])*k,c.P[i-1][1]+(c.P[i][1]-c.P[i-1][1])*k]}
 function bdCutAim(H,c){const e=bdEye(H),d=bdAim(H),D=c.D,f=c.ns?D.z+c.sd*.12:D.x+c.sd*.12,den=c.ns?d[2]:d[0];if(Math.abs(den)<1e-4)return null;const u=(f-(c.ns?e[2]:e[0]))/den;if(u<=0||u>6)return null;return[(c.ns?e[0]+d[0]*u-D.x:e[2]+d[2]*u-D.z),e[1]+d[1]*u-D.y]}
-function bdKey(H,c){const B=H.bd;const dg=/^(Digit|Numpad)([1-7])$/.exec(c);if(B.allies&&B.allies.length&&!B.down){if(dg){bdOrder(H,BRD.ord.keys[+dg[2]-1]);return}if(c==='Tab'){B.sel=B.sel+1>=B.teams.length?-1:B.sel+1;bdSnd('order');bdSay(B,'Orders go to: '+(B.sel<0?(B.teams.length>2?'all teams':'both teams'):BRD.ord.teams[B.sel].toLowerCase()));return}if(c==='KeyG'){bdGo(H);return}}if(c==='KeyN'){bdCall(H);return}if(c==='KeyY'){if(!B.down){B.hol=!B.hol;B.trig=false;bdSnd(B.hol?'swapOut':'swapIn',.6);bdSay(B,B.hol?'Weapon holstered':'Weapon drawn')}return}if(c==='KeyJ'){bdSword(H);return}if(c==='KeyU'){bdUtilKey(H);return}if(c==='KeyT'){bdTorch(H);return}if(c==='KeyZ'||c==='KeyB'){bdDroneKey(H,c);return}if(c==='KeyR')bdSwap(H);else if(c==='KeyH')bdMed(H);else if(c==='KeyF'||c==='Enter'){const s=lrNear();if(s&&!B.down)lrUseS(s)}else if(c==='Escape'&&H.site.def.bdEsc)H.site.def.bdEsc(H)}
+function bdKey(H,c){const B=H.bd;const dg=/^(Digit|Numpad)([1-7])$/.exec(c);if(B.allies&&B.allies.length&&!B.down){if(dg){bdOrder(H,BRD.ord.keys[+dg[2]-1]);return}if(c==='Tab'){B.sel=B.sel+1>=B.teams.length?-1:B.sel+1;bdSnd('order');bdSay(B,'Orders go to: '+(B.sel<0?(B.teams.length>2?'all teams':'both teams'):BRD.ord.teams[B.sel].toLowerCase()));return}if(c==='KeyG'){bdGo(H);return}}if(c==='KeyN'){bdCall(H);return}if(c==='KeyY'){if(!B.down){B.hol=!B.hol;B.trig=false;bdSnd(B.hol?'swapOut':'swapIn',.6);bdSay(B,B.hol?'Weapon holstered':'Weapon drawn')}return}if(c==='KeyJ'&&typeof wkJournalKey==='function'){wkJournalKey(H);return}if(c==='KeyU'){bdUtilKey(H);return}if(c==='KeyT'){bdTorch(H);return}if(c==='KeyZ'||c==='KeyB'){bdDroneKey(H,c);return}if(c==='KeyR')bdSwap(H);else if(c==='KeyH')bdMed(H);else if(c==='KeyF'||c==='Enter'){const s=lrNear();if(s&&!B.down)lrUseS(s)}else if(c==='Escape'&&H.site.def.bdEsc)H.site.def.bdEsc(H)}
 addEventListener('mouseup',ev=>{const H=LR;if(H&&H.bd&&ev.button===0)H.bd.trig=false;if(H&&H.bd&&ev.button===1)H.keys.MouseMid=false},true);
 addEventListener('blur',()=>{if(LR&&LR.bd)LR.bd.trig=false});addEventListener('contextmenu',ev=>{if(LR&&LR.bd)ev.preventDefault()},true);
 // ---- the view model: the carbine and your arms, drawn last over the room; the beams
@@ -30224,7 +30230,7 @@ function bdHud(H,c,SF,near){const B=H.bd;if(!B||B.hide)return;const t=W.t,cx=VW/
     c.font=`700 11px ${SF}`;c.fillStyle='rgba(236,228,207,.9)';c.fillText(W1.name.toUpperCase()+(W1.silent?' · SILENCED':''),hx,VH-84);const u=B.upg||{},L=['dmg','rof','heat','cell','cool'].filter(k=>u[k]>0).map(k=>BRD.upg[k].name.toLowerCase()+' '+'I'.repeat(Math.min(3,u[k]))).join(' · ');if(L){c.font=`500 10px ${SF}`;c.fillStyle='rgba(159,232,192,.85)';c.fillText(L,hx,VH-96)}}
   if(B.lock>0){c.fillStyle='#ff5d4f';c.font=`700 11px ${SF}`;c.textAlign='right';c.fillText('OVERHEAT',hx+196,VH-84)}
   c.textAlign='center';if(B.msg&&t-B.msgT<2.5){c.fillStyle='#ffb07a';c.font=`700 14px ${SF}`;c.fillText(B.msg,cx,cy+70)}
-  c.font=`500 12px ${SF}`;c.fillStyle='rgba(207,214,228,.85)';c.fillText(near&&!near.shut?`F — ${near.name.toLowerCase()}: ${near.sub}`:'W A S D · Shift sprint · C crouch · Q / E peek · hold the mouse to fire · R swap cell · H medkit · V grenade · Z / B drone · Y holster · F use'+(B.wpn==='psword'?' · right mouse (or J): sword':'')+(bdHas(B,'turret')||bdHas(B,'cloner')?' · U utility':'')+(H.gates?' · T torch':'')+(H.site.def.bdEsc?' · Esc leave':''),cx,VH-14);
+  c.font=`500 12px ${SF}`;c.fillStyle='rgba(207,214,228,.85)';c.fillText(near&&!near.shut?`F — ${near.name.toLowerCase()}: ${near.sub}`:'W A S D · Shift sprint · C crouch · Q / E peek · hold the mouse to fire · R swap cell · H medkit · V grenade · Z / B drone · Y holster · F use'+(B.wpn==='psword'?' · right mouse: sword':'')+(bdHas(B,'turret')||bdHas(B,'cloner')?' · U utility':'')+(H.gates?' · T torch':'')+(H.site.def.bdEsc?' · Esc leave':''),cx,VH-14);
   // what the drone has marked: health, armour, and whether they know you are there
   {const o={};for(const f of B.foes){if(f.dead||!(t-(f.mark||-9)<BRD.drone.markT))continue;const K=f.k==='robot'?BRD.r:BRD.g;lrProj(H,f.x,f.y+(f.crouch?1.2:K.h)+.25,f.z,o);if(o.behind)continue;const w=46,x=o.x-w/2,y=o.y-14;c.fillStyle='rgba(8,10,16,.75)';c.fillRect(x-1,y-1,w+2,9);c.fillStyle='#7fe3a0';c.fillRect(x,y,w*clamp(f.hp/K.hp,0,1),3);c.fillStyle='#6fb7ff';c.fillRect(x,y+4,w*clamp(f.armor/K.armor,0,1),3);
       c.font=`700 10px ${SF}`;c.textAlign='center';const st=f.off?'OFF':f.seen?'ALERT':'UNAWARE';c.fillStyle=f.off?'#9aa3b5':f.seen?'#ff6a5a':'#d8d2bd';c.fillText((f.k==='robot'?(f.turned>t?'ROBOT · OURS':'ROBOT · '):'')+(f.turned>t?'':st)+(t-(f.kmark||-9)<BRD.drone.markT?' · KEY':''),o.x,y-4)}
@@ -31201,7 +31207,8 @@ function bdcEnd(m){const X=W&&W.bdOn;if(LR&&LR.mirror){try{lrLeave(true)}catch(e
 {const d=BD_SHIP.def,o=d.tick;d.tick=function(H){if(!H.mirror)return o.apply(this,arguments);if(!H.bd){const M=H.mis,B=H.bd=bdNew(H);B.A=M.A;B.G=B.G0=1;B.clear={};B.trail=[];B.allies=[];B.drone=null;B.dst=[];B.sq=0;H.gates={};for(const D of H.Pl.doors)if(D.gate)H.gates[D.gate]={};H.guests=[]}bdTick(H)}}
 {const d=BD_SHIP.def,o=d.use;d.use=function(H,s){if(H.mirror){if(s.retreat){netSend({t:'bdleave'});bdSay(H.bd,'Falling back…');return true}bdSay(H.bd,`${H.mis.host} works the doors and consoles`);return true}return o.apply(this,arguments)}}
 {const d=BD_SHIP.def,o=d.onKey;d.onKey=function(H,c){if(H.mirror){const B=H.bd;if(c==='KeyH'){if(!B.down&&B.hp<BRD.hp&&(B.med>0))H.cg.med=1;return}if(c==='KeyR'||c==='KeyY'||c==='KeyF'||c==='Enter')return o.apply(this,arguments);
-    if(/^(Digit|Numpad)[1-7]$/.test(c)||['Tab','KeyG','KeyN','KeyT','KeyZ','KeyB','KeyU','KeyJ'].includes(c)){bdSay(B,`${H.mis.host} leads: orders, doors and drones are theirs`);return}return}return o.apply(this,arguments)}}
+    if(c==='KeyJ'&&typeof wkJournalKey==='function'){wkJournalKey(H);return}
+    if(/^(Digit|Numpad)[1-7]$/.test(c)||['Tab','KeyG','KeyN','KeyT','KeyZ','KeyB','KeyU'].includes(c)){bdSay(B,`${H.mis.host} leads: orders, doors and drones are theirs`);return}return}return o.apply(this,arguments)}}
 {const d=BD_SHIP.def,o=d.onMouse;d.onMouse=function(H,b,dn){if(H.mirror&&b===2)return;return o.apply(this,arguments)}}
 // your shots and throws go to the host (what you see of them is yours at once; what they hit is the host's word)
 {const o=bdShoot;bdShoot=function(H){if(H&&H.mirror&&H.cg)H.cg.shots.push([bdcR(H.yaw,1000),bdcR(H.pitch,1000)]);return o.apply(this,arguments)}}
@@ -34551,7 +34558,7 @@ IW_ART.planDraw=(H,c,Dt,V0)=>{const cv=c.canvas,w=cv.width,h=cv.height,V=plwView
 // The user's decisions are in PLANETFALL_DESIGN.md, "Walk around step 6: sabotage and heists, the user's decisions". This stage is
 // the engine every sabotage and heist run is built on. It acts only on a STEALTH run (H.mis.stealth): boardings, wreck walks and
 // every test of them are unchanged, except two things that work on every boarding: X switches your weapon between lethal and
-// stun, and J knocks out an unaware guard from behind with any weapon (it was the sword's alone).
+// stun, and right-click knocks out an unaware guard from behind with any weapon (it was the sword's alone).
 //   SIGHT     every guard, robot and camera sees in a cone (STL.g, STL.r, STL.cam), out to a range, through nothing solid. What
 //             it sees of you fills its SUSPICION (0 to 1): faster close in, in the middle of its cone, the more of you shows (the
 //             boarding's six body points), slower crouched, still, or on its edge. Within STL.g.near it knows you at once. Out of
@@ -34569,7 +34576,7 @@ IW_ART.planDraw=(H,c,Dt,V0)=>{const cv=c.canvas,w=cv.width,h=cv.height,V=plwView
 //   BODIES    anyone down (dead, or knocked out) is a body. The first guard or camera to see one sends that compartment
 //             searching; the second body found starts that compartment's alarm clock (its runner: the boarding's own).
 //   NON-LETHAL  X: the stun setting (your shots put a man down unconscious instead of dead; a little less damage, robots
-//             barely feel it); J: a knockout from behind (any weapon) or the sword's takedown on the stun setting. A man knocked
+//             barely feel it); right-click: a knockout from behind (any weapon) or the sword's takedown on the stun setting. A man knocked
 //             out wakes after STL.ko.wake s and goes searching.
 //   CAMERAS   on the walls of some compartments (STL.cam.p by guard tier), sweeping. One that fills on you records you and sends
 //             the nearest guards to where you were; one that sees a body does the same. Hack its junction box (F, or a hacker
@@ -34753,7 +34760,7 @@ function stlKO(H,f,cause){const B=H.bd,t=W.t;f.dead=true;f.ko=true;f.deadT=t;f.h
   if(B.heat>h0)B.heat=h0+(B.heat-h0)*STL.stun.heat;for(let i=n0;i<B.fx.length;i++)if(B.fx[i].me)B.fx[i].c=[.45,.75,1];return r}}
 // noise of your shots on a stealth run (the boarding's own rule rouses those in the same compartment)
 {const o=bdShoot;bdShoot=function(H){const B=H.bd,s0=B&&B.shots;const r=o.apply(this,arguments);try{if(stlOn(H)&&B.shots>s0){const W0=bdW(B);stlHear(H,H.x,H.z,W0.silent?STL.noise.silent:STL.noise.shot,!W0.silent)}}catch(e){lrErr(e)}return r}}
-// J: the sword's takedown (unconscious on the stun setting); with any other weapon, a knockout from behind
+// right mouse (Matt, 9 Dec 2026: "Knockout should just be right click so it's either sword or knockout"; it was J): the sword's takedown (unconscious on the stun setting); with any other weapon, a knockout from behind
 {const o=bdSword;bdSword=function(H){const B=H.bd;if(!B)return o.apply(this,arguments);if(!bdW(B).sword)return stlStrike(H);if(!B.stun)return o.apply(this,arguments);STL_NL='melee';try{return o.apply(this,arguments)}finally{STL_NL=null}}}
 function stlStrike(H){const B=H.bd,t=W.t,K=STL.ko;if(B.down||t-(B.swing||-9)<K.cd)return null;const d=bdAim(H);let tg=null,bd=K.reach;
   for(const f of B.foes){if(f.dead||f.k==='robot'||f.emp)continue;const dx=f.x-H.x,dz=f.z-H.z,L=Math.hypot(dx,dz);if(L<bd&&(dx*d[0]+dz*d[2])/Math.max(.01,L)>K.cone){bd=L;tg=f}}
@@ -34788,7 +34795,7 @@ function stlExercise(kind,tier){const xk=BD_EXK[kind]?kind:'depot',K=BD_EXK[xk],
     alive:H=>S.player.docked==='station'&&S.player.sector===H.sid,
     done:o=>{try{if($('dock').hidden)openDock('home')}catch(e){}const X=mis.stlOut||{},win=o.res==='win';if(win&&!X.ident)try{stEv(S.player,'stclean')}catch(e){}
       flash(o.res==='down'?'Stealth exercise over: you went down. On a real run you would wake in a cell.':`Stealth exercise ${win?'done: in and out':'ended'} · ${X.ident?`IDENTIFIED (${X.wit?X.wit+' witness'+(X.wit===1?'':'es'):''}${X.wit&&X.rec?', ':''}${X.rec?'on camera':''})`:'unidentified'} · ${X.ko|0} knocked out, ${X.kill|0} killed`)}};
-  return iwEnter(BD_SHIP,{dk:'station',O:fr.O,q:fr.q,sid:R.sid,x:{mis},hello:'Stealth exercise: on your own, the garrison at ease. Reach the console and get back out unseen. C crouches (quiet), Shift runs (loud), J knocks out from behind, X switches stun and lethal.'})}
+  return iwEnter(BD_SHIP,{dk:'station',O:fr.O,q:fr.q,sid:R.sid,x:{mis},hello:'Stealth exercise: on your own, the garrison at ease. Reach the console and get back out unseen. C crouches (quiet), Shift runs (loud), right-click knocks out from behind, X switches stun and lethal.'})}
 {const o=homeHtml;homeHtml=function(c,P,srcs,p){let h=o.apply(this,arguments);try{if(c&&c.kind==='station'&&!LR&&P===S.player&&drOpenOK()&&!(CTX&&CTX!==NET.me))h=h.replace('<button class="btn" type="button" data-act="bdexk"','<button class="btn" type="button" data-act="stlex" title="On your own, the garrison at ease: in and out unseen">Stealth exercise: '+BD_EXK[bdExKind()].a+'</button><button class="btn" type="button" data-act="bdexk"')}catch(e){lrErr(e)}return h}}
 {DOCKCLICK_H.on(null,o=>function(act,arg){if(act==='stlex'){dockErr='';let m='';try{m=stlExercise(bdExKind(),0)}catch(e){lrErr(e);LR=null;m='The exercise is not rigged just now.'}if(m){dockErr=m;try{renderDock()}catch(e){}}return}return o.apply(this,arguments)},'778_planart');}
 // ---- the HUD on a stealth run (bdShipHud hands over to this): the ladder, who has noticed you, your noise, the witnesses
@@ -34810,7 +34817,7 @@ function stlHud(H,c,SF){const B=H.bd,X=B.stl,t=W.t;if(!X)return;const L=STL_LV[X
   {const x=28;let y=150;c.textAlign='left';c.font=`700 11px ${SF}`;c.fillStyle=B.stun?'#9fd0ff':'rgba(236,228,207,.9)';c.fillText(`WEAPON · ${B.stun?'STUN':'LETHAL'}`,x,y);y+=16;c.font=`500 11px ${SF}`;
     const wit=B.foes.filter(f=>f.wit&&(!f.dead||f.ko)).length,rec=X.wiped?0:X.rec;c.fillStyle=wit||rec?'#ffae5a':'#7fe3a0';c.fillText(wit||rec?`IDENTIFIABLE · ${wit?wit+' witness'+(wit===1?'':'es'):''}${wit&&rec?' · ':''}${rec?'on camera':''}`:'NOT IDENTIFIED',x,y);y+=15;
     c.fillStyle='rgba(236,228,207,.8)';c.fillText(`Knocked out ${X.ko} · killed ${X.kill} · bodies found ${X.bodies}`,x,y);y+=20;c.fillStyle='rgba(207,214,228,.7)';
-    ['C crouch (quiet) · Shift run (loud)','J knock out from behind · X stun / lethal','F at a junction box: loop its camera','G drags a body out of sight','The security console loops them all'].forEach(l=>{c.fillText(l,x,y);y+=14})}}
+    ['C crouch (quiet) · Shift run (loud)','Right-click knock out from behind · X stun / lethal','F at a junction box: loop its camera','G drags a body out of sight','The security console loops them all'].forEach(l=>{c.fillText(l,x,y);y+=14})}}
 // ---- the stand-in cameras (Fable's IW_ART.camDraw replaces them): a housing, a lens, a light by its state
 {const d=BD_SHIP.def,o=d.live;d.live=function(H,rel,t){const r=o.apply(this,arguments);try{if(H.cams&&H.cams.length){const cube=htUnit('cube');for(const c of H.cams){c.st=c.off||c.offT>W.t?-1:c.st;
     if(typeof IW_ART==='object'&&IW_ART&&IW_ART.on&&IW_ART.camDraw){try{IW_ART.camDraw(H,rel,c,t)}catch(e){lrErr(e)}continue}
@@ -34865,7 +34872,7 @@ if(typeof PT_J!=='undefined'){PT_J.push(
       for(let k=5;k>=1.5;k-=.5){const x=b.x+Math.sin(b.yaw)*k,z=b.z+Math.cos(b.yaw)*k;if(x>R.x0+.6&&x<R.x1-.6&&z>R.z0+.6&&z<R.z1-.6&&bdNavFree(H,x,z)){a.x=x;a.z=z;break}}if(a.n){a.n.x=a.x;a.n.z=a.z}const by=b.yaw+Math.PI;b.yaw=b.gy=by;b.post={x:b.x,z:b.z,yaw:by};b.beat={p:[[b.x,b.z],[b.x+(a.x-b.x)*.5,b.z+(a.z-b.z)*.5]],i:1,w:W.t+8,ly:by};b.beat0=b.beat;
       // you: crouched beside the body, behind his back, watching him turn and come
       for(let k=2.5;k<=5;k+=.5){const x=a.x+Math.sin(by+Math.PI/2)*k*.6-Math.sin(by)*k*.4,z=a.z+Math.cos(by+Math.PI/2)*k*.6-Math.cos(by)*k*.4;if(bdNavFree(H,x,z)){H.x=x;H.z=z;break}}H.y=R.y||0;H.room=rm;ptFace(H,b.x,b.z);B.crouch=1;B.stl.sx=H.x;B.stl.sz=H.z})],
-  ['s_ko','Stealth','Knockouts and the stun setting (a guard with his back to you)','J knocks him out from behind; X switches your weapon to stun (blue beams: down, not dead); he wakes later and searches',()=>ptStl('escort',0,H=>{const B=H.bd,f=B.foes.filter(f=>f.k!=='robot'&&!f.emp).sort((a,b)=>H.Pl.ord.indexOf(a.room)-H.Pl.ord.indexOf(b.room))[0];if(!f)return;for(const k in H.gates)H.gates[k].open=true;for(const o of B.foes)if(o!==f&&o.k!=='robot'&&o.room===f.room){stlKO(H,o,'stun');o.found=1;o.wakeT=1e12}B.stl.ko=0;f.beat=null;f.post={x:f.x,z:f.z,yaw:f.yaw};H.x=f.x-Math.sin(f.yaw)*1.4;H.z=f.z-Math.cos(f.yaw)*1.4;H.room=f.room;ptFace(H,f.x,f.z)})]);
+  ['s_ko','Stealth','Knockouts and the stun setting (a guard with his back to you)','Right-click knocks him out from behind; X switches your weapon to stun (blue beams: down, not dead); he wakes later and searches',()=>ptStl('escort',0,H=>{const B=H.bd,f=B.foes.filter(f=>f.k!=='robot'&&!f.emp).sort((a,b)=>H.Pl.ord.indexOf(a.room)-H.Pl.ord.indexOf(b.room))[0];if(!f)return;for(const k in H.gates)H.gates[k].open=true;for(const o of B.foes)if(o!==f&&o.k!=='robot'&&o.room===f.room){stlKO(H,o,'stun');o.found=1;o.wakeT=1e12}B.stl.ko=0;f.beat=null;f.post={x:f.x,z:f.z,yaw:f.yaw};H.x=f.x-Math.sin(f.yaw)*1.4;H.z=f.z-Math.cos(f.yaw)*1.4;H.room=f.room;ptFace(H,f.x,f.z)})]);
   if(typeof PT_STORY!=='undefined')PT_STORY.push(['iv_stealth','s_ex'])}
 // ---- the storyline (CLAUDE.md's rule): Act IV, where a pilot with a company of their own first takes on quiet work
 (function(){if(typeof ACTS==='undefined')return;const a=ACTS.find(a=>a.n===4);if(a&&!a.steps.some(s=>s[0]==='iv_stealth'))a.steps.push(['iv_stealth','Run a stealth exercise at a station: reach the console and get back out unidentified',600,P=>stCt(P,'stclean')>=1])})();
@@ -35746,7 +35753,7 @@ if(typeof PT_J!=='undefined'){PT_J.push(
 //   SEEN      guards, robots and cameras see guests by the same rules as the host (the cone, the fill, the mask, a uniform).
 //             Each pilot has their own witnesses (f.witM[pid]) and their own recordings: identified or not is per pilot.
 //   NOISE     a guest's footsteps are heard as the host's are (by the floor; running loud, crouched quiet); their shots too.
-//   NON-LETHAL  a guest's X (stun) and J (a knockout from behind) and O (the mask) reach the host and work as the host's do.
+//   NON-LETHAL  a guest's X (stun) and right-click (a knockout from behind) and O (the mask) reach the host and work as the host's do.
 //   LOOT      each pilot their own: a vault's credits are shared between the pilots inside when it is cracked; a copied design or war
 //             picture is copied for each; at a prototype lab a guest's F takes what is left, up to what they carry, into their own bag.
 //   OUT       a guest who leaves by the way in, or is inside when the run ends, comes out: their armour worn, supplies spent, goods
@@ -35839,11 +35846,12 @@ function stcEnter(m){const col=m.M.col!=null?coById(m.M.col):null,R=S.stations[m
     X.s.forEach((q,i)=>{const f=B.foes[i];if(!f)return;f.st=q[0];f.sus=q[1]/20;f.wit=q[2];f.ko=q[3]});H.cams=X.cams.map((c,i)=>({i,x:c[0],y:c[1],z:c[2],yaw:c[3],st:c[4]<0?0:c[4],off:c[4]<0,offT:0,room:c[5],kn:1,sus:c[4]>0?.5:0}))}}catch(e){lrErr(e)}return r}}
 // the guest's HUD on a stealth run: the stealth HUD from the host's word, and who leads
 {const d=BD_SHIP.def,o=d.bdHud;d.bdHud=function(H,c,SF){if(H.mirror&&H.mis&&H.mis.stealth&&H.bd&&H.bd.stl){try{stlHud(H,c,SF);c.textAlign='center';c.font=`600 12px ${SF}`;c.fillStyle='#9fe8ff';c.fillText(`WITH ${String(H.mis.host||'the host').toUpperCase()} · they work the doors and consoles`,VW/2,146)}catch(e){lrErr(e)}return}return o.apply(this,arguments)}}
-// the guest's keys on a stealth run: J (a knockout), X (stun), O (the mask) go to the host; F at a prototype lab takes your share
+// the guest's keys on a stealth run: X (stun), O (the mask) go to the host; the right mouse button (a knockout) too, below; F at a prototype lab takes your share
 {const d=BD_SHIP.def,o=d.onKey;d.onKey=function(H,c){if(H&&H.mirror&&H.mis&&H.mis.stealth&&H.bd&&!H.bd.down){const B=H.bd;
-    if(c==='KeyJ'){netSend({t:'stko'});bdSnd('sword',.5);return}
     if(c==='KeyX'){B.stun=!B.stun;try{bdFoot().stun=B.stun}catch(e){}netSend({t:'act',act:'ststun',arg:B.stun?'1':'0'});bdSay(B,B.stun?'Weapon on STUN':'Weapon on LETHAL');return}
     if(c==='KeyO'){accMaskToggle(H);netSend({t:'act',act:'stmask',arg:accMask()?'1':'0'});return}}return o.apply(this,arguments)}}
+// (Matt, 9 Dec 2026) the knockout is the right mouse button (J is the journal): a guest's goes to the host
+{const d=BD_SHIP.def,o=d.onMouse;d.onMouse=function(H,b,dn){if(b===2&&H&&H.mirror&&H.mis&&H.mis.stealth&&H.bd&&!H.bd.down){netSend({t:'stko'});bdSnd('sword',.5);return}return o.apply(this,arguments)}}
 {const d=BD_SHIP.def,o=d.use;d.use=function(H,s){if(H&&H.mirror&&H.mis&&H.mis.stealth&&s&&s.helm&&H.mis.hs&&H.mis.hs.what==='proto'){netSend({t:'sthst'});dockErr='…';return true}return o.apply(this,arguments)}}
 // the playtest menu: co-op is two players (the test is tools/tests/mp_stealth.py)
 if(typeof PT_J!=='undefined')PT_J.push(['s_coop','Stealth','Co-op on a stealth run','not in one tab: run tools/tests/mp_stealth.py (host and guest pages over a faked link), or two players docked at one station',()=>'A co-op run needs two players: run tools/tests/mp_stealth.py, or host a shared galaxy, both dock at one station, the host goes through the service door and the guest follows from it.']);
@@ -38299,7 +38307,7 @@ function wvArm(){try{if(LR&&!LR.rm&&!LR.veil){LR.veil=1;wvShow()}}catch(e){}}
 // the flight screens belong there and combine them. Also it needs to be less wordy somehow. Maybe a separate log with all
 // the conversational clues" · "Clues should be in the journal, maybe another tab".
 // One pilot's datapad, the same everywhere: J on foot, in flight and docked (or the top bar's Journal button), and
-// on the dock's Overview (the autopilot moved to ;, the same day). Five tabs (number keys 1 to 5 while it is open):
+// on the dock's Overview (the autopilot moved to Shift+F, the same day). Five tabs (number keys 1 to 5 while it is open):
 //   Active · what you are doing now: the story act's next steps (the HUD's Story box), the jobs you are on (the HUD's orders
 //            card), assignments and cases one line each, hunts, and the places to go (Map and Course buttons)
 //   Leads  · one line per rumour: a kind tag, the words cut to one line, the system and jumps, how reliable, how old; mark
@@ -38431,8 +38439,8 @@ function jrSheetClick(e){const b=e.target.closest&&e.target.closest('[data-act]'
 // a guest's journal actions reach the host in flight too (the host runs them as for any dock action)
 try{for(const a of['wklead','mysmark','hudec','ststay'])CO_REMOTE.add(a)}catch(e){}
 {const o=clientRecv;clientRecv=function(m){const r=o.apply(this,arguments);try{if(m&&m.t==='actr'&&jrOpen()){if(m.err!=null)dockErr=m.err;jrDraw()}}catch(e){}return r}}
-// keys: J opens and closes it anywhere (on foot the walk's own handler does it); the autopilot moved to ; for it (Matt, 9 Dec
-// 2026: "Remap autopilot so j can universally call up the journal"); while it is open 1 to 5 pick a tab, Esc closes
+// keys: J opens and closes it anywhere (on foot the walk's own handler does it); the autopilot moved to Shift+F for it (Matt, 9 Dec
+// 2026: "Remap autopilot so j can universally call up the journal", "Move autopilot default to shift f"); while it is open 1 to 5 pick a tab, Esc closes
 addEventListener('keydown',e=>{try{if(!running||!S||!S.player||LR||(typeof HT!=='undefined'&&HT))return;const t=e.target;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.tagName==='SELECT'||t.isContentEditable))return;
   if(keyOf(e.code)==='KeyJ'&&!e.ctrlKey&&!e.altKey&&!e.metaKey){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)jrToggle();return}
   if(!jrOpen())return;if(e.code==='Escape'){e.preventDefault();e.stopImmediatePropagation();jrToggle(false);return}

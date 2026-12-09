@@ -21,7 +21,9 @@ const KEY_FIXED=[['Mouse','Steer: the further from the centre ring, the harder y
 const KEY_DEF={};for(const[,L]of KEY_ACTS)for(const[id,code]of L)KEY_DEF[id]=code;
 // (the user, 8 Dec 2026: interact on F, mining on E) the code the game's logic reads for an action stays KEY_DEF (act reads KeyE, mine
 // KeyF); the key a pilot presses by default is KEY_PHYS where it differs (act on F, mine on E). keyOf maps a pressed key to its logic code.
-const KEY_PHYS={act:'KeyF',mine:'KeyE'};
+// (Matt, 9 Dec 2026) the autopilot's logic code is Semicolon and its default key Shift+F (J is the journal): a 'Shift+<code>' key
+// is read by its own capture handler below, ahead of every other key handler, so Shift+F never also interacts
+const KEY_PHYS={act:'KeyF',mine:'KeyE',autopilot:'Shift+KeyF'};
 function keyPh(id){return KEYB[id]||KEY_PHYS[id]||KEY_DEF[id]}
 function keyPh0(id){return KEY_PHYS[id]||KEY_DEF[id]}
 let KEYB={};try{KEYB=JSON.parse(localStorage.getItem('dgplanetfall.keys')||'{}')||{}}catch(e){KEYB={}}
@@ -30,7 +32,7 @@ function keyRemap(){KEY_P2D={};KEY_AWAY=new Set();for(const id in KEY_DEF){const
 keyRemap();
 // the default code a physical key stands for ('' = a key whose action was moved away and nothing else took it)
 function keyOf(code){if(KEY_P2D[code])return KEY_P2D[code];return KEY_AWAY.has(code)?'':code}
-function keyName(code){return !code?'—':code.startsWith('Key')?code.slice(3):code.startsWith('Digit')?code.slice(5):code==='Backquote'?'`':code==='Semicolon'?';':code==='Quote'?"'":code==='Comma'?',':code==='Period'?'.':code==='Slash'?'/':code==='Space'?'Space':code==='Tab'?'Tab':code.replace(/^Arrow/,'')}
+function keyName(code){return !code?'—':code.startsWith('Shift+')?'Shift+'+keyName(code.slice(6)):code.startsWith('Key')?code.slice(3):code.startsWith('Digit')?code.slice(5):code==='Backquote'?'`':code==='Semicolon'?';':code==='Quote'?"'":code==='Comma'?',':code==='Period'?'.':code==='Slash'?'/':code==='Space'?'Space':code==='Tab'?'Tab':code.replace(/^Arrow/,'')}
 // the key a pilot presses for an action now (for prompts, lessons and the manual)
 function kb(id){return keyName(keyPh(id))}
 let keyWait=null;
@@ -46,9 +48,13 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 // while waiting for a new key, the next key press binds it (Esc cancels); a key another action uses is swapped onto that action
 addEventListener('keydown',e=>{if(!keyWait)return;e.preventDefault();e.stopImmediatePropagation();const id=keyWait;keyWait=null;
   if(e.code==='Escape'||['ShiftLeft','ShiftRight','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','F11'].includes(e.code)){keyListRender();return}
-  const old=keyPh(id);for(const o in KEY_DEF){if(o===id)continue;if(keyPh(o)===e.code){KEYB[o]=old;flash(`${keyName(e.code)} was on another action: that action moves to ${keyName(old)}.`)}}
-  KEYB[id]=e.code;for(const o in KEYB)if(KEYB[o]===keyPh0(o))delete KEYB[o];keySave()},true);
+  const code=id==='autopilot'&&e.shiftKey&&!/^Shift/.test(e.code)?'Shift+'+e.code:e.code;
+  const old=keyPh(id);for(const o in KEY_DEF){if(o===id)continue;if(keyPh(o)===code){KEYB[o]=old;flash(`${keyName(code)} was on another action: that action moves to ${keyName(old)}.`)}}
+  KEYB[id]=code;for(const o in KEYB)if(KEYB[o]===keyPh0(o))delete KEYB[o];keySave()},true);
 keyListRender();
+// a Shift+key binding (the autopilot's): in flight and docked, before any other handler sees the key
+addEventListener('keydown',e=>{try{if(keyWait||!running||!S||!S.player||!e.shiftKey||e.ctrlKey||e.altKey||e.metaKey||LR||(typeof HT!=='undefined'&&HT))return;const t=e.target;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.tagName==='SELECT'||t.isContentEditable))return;
+  const d=KEY_P2D['Shift+'+e.code];if(!d)return;e.preventDefault();e.stopImmediatePropagation();if(e.repeat)return;if(d===KEY_DEF.autopilot)toggleAutopilot()}catch(er){console.error(er)}},true);
 
 addEventListener('pointermove',e=>{if(e.pointerType==='mouse')touchLast=false},{passive:true});
 addEventListener('keydown',e=>{touchLast=false;if(e.code==='F11'){e.preventDefault();toggleFull();return}

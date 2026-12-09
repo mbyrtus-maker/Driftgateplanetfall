@@ -1,6 +1,6 @@
 # usage: python3 tools/tests/journal.py   (DG_OUT=<folder> keeps screenshots)
 # The journal, redesigned (the user, 9 Dec 2026): one sci-fi datapad on foot (J), in flight (J or the top bar's
-# Journal button), the autopilot moved to ; (Matt, 9 Dec 2026) and on the dock's Overview; five tabs (Active, Leads, Clues, Story, Log) picked
+# Journal button), the autopilot moved to Shift+F (Matt, 9 Dec 2026) and on the dock's Overview; five tabs (Active, Leads, Clues, Story, Log) picked
 # with 1 to 5; leads one line each, the words in Clues; marking a lead works from the flight sheet; Esc closes it.
 import asyncio,json,os
 from playwright.async_api import async_playwright
@@ -57,14 +57,19 @@ async def main():
     r=json.loads(await ev("(()=>{const o=jrOpen();document.getElementById('bJr').click();return JSON.stringify({o,c:jrOpen()})})()"))
     chk('the top bar\'s Journal button opens and closes it',r['o'] and not r['c'],r)
     await pg.keyboard.press('Tab');await pg.wait_for_timeout(200)
-    await pg.keyboard.press('Semicolon');await pg.wait_for_timeout(300)
+    await pg.keyboard.press('Shift+KeyF');await pg.wait_for_timeout(300)
     r=json.loads(await ev("JSON.stringify({ap:apOn,open:jrOpen(),kb:kb('autopilot'),kj:kb('journal')})"))
-    chk('; is the autopilot now (and opens no journal); the key names say ; and J',r['ap'] and not r['open'] and r['kb']==';' and r['kj']=='J',r)
+    chk('Shift+F is the autopilot now (and opens no journal); the key names say Shift+F and J',r['ap'] and not r['open'] and r['kb']=='Shift+F' and r['kj']=='J',r)
     await ev("(()=>{if(apOn)toggleAutopilot();return 1})()")
     # ---- docked: the Overview carries it; its tabs switch
     r=json.loads(await ev("""(()=>{const P=S.player;exitSector();P.docked=null;enterSector(P.sector);const E=W.stationEnt,p=W.player;if(E){p.x=E.x;p.y=E.y;p.z=E.z}P.docked='station';openDock('home');dockTab='home';JRN.tab='now';renderDock();const a=!!document.querySelector('#dBody .jr.jr-dock');dockClick('jrtab','clues');const b=document.getElementById('dBody').innerHTML.includes('What you heard');return JSON.stringify({a,b})})()"""))
     chk('docked, the Overview shows the datapad and its tabs switch',r['a'] and r['b'],r)
     await shot('jr_dock.png')
+    # ---- a stealth run: J is the journal there too; the right mouse button is the sword or the knockout (Matt, 9 Dec 2026)
+    await ev("(()=>{dockTab='home';ptJump('s_ex');return 1})()");await pg.wait_for_timeout(2500)
+    r=json.loads(await ev("""(()=>{const H=LR;if(!H||!H.bd)return JSON.stringify({none:1});let n=0;const o=bdSword;bdSword=function(){n++;return o.apply(this,arguments)};try{H.site.def.onMouse(H,2,true)}finally{bdSword=o}
+      H.site.def.onKey(H,'KeyJ');const p=H.panel;lrPanel(null);const hint=JSON.stringify(H.mis||{}).includes('J knock');return JSON.stringify({n,p,stun:!!H.bd})})()"""))
+    chk('on a stealth run J opens the journal; the right mouse button is the sword or the knockout',r.get('n')==1 and r.get('p')=='journal',r)
     led=await ev(LED);chk('ledger exact',led=='exact',led)
     print('errors',errs[:6])
     print('ALL OK' if not fails and not errs else 'FAILED: '+', '.join(fails))
