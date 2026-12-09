@@ -153,5 +153,9 @@ addEventListener('keydown',e=>{try{if(!running||!S||!S.player||LR||(typeof HT!==
   if(H&&H.panel==='journal'&&a==='ststay'){dockClick('ststay','');lrPanelDraw();return}return o.apply(this,arguments)}}
 {const o=lrPanelDraw;lrPanelDraw=function(){const H=LR,jr=H&&H.panel==='journal';let y=0;if(jr)try{const b=document.querySelector('#lrMenu .jr-body');if(b)y=b.scrollTop}catch(e){}
   const r=o.apply(this,arguments);if(jr)try{const el=document.getElementById('lrMenu');Object.assign(el.style,{background:'transparent',border:'0',borderRadius:'0',padding:'0',width:'min(800px,94vw)',maxWidth:'min(800px,94vw)',top:'52%'});const b=el.querySelector('.jr-body');if(b)b.scrollTop=y}catch(e){}return r}}
+// ---- docked: the Pilot tab's third sub-tab, after Loadout (Matt, 9 Dec 2026: "put Journal next to Loadout - Pilot Loadout Journal"); the datapad in the dock
+{const g=DOCK_TOP.find(x=>x[0]==='pilot');if(g&&!g[2].includes('journal'))g[2].push('journal')}
+{const o=dockTabsX;dockTabsX=function(tabs,c,P){const r=o.apply(this,arguments);try{if(S&&!S.training&&P&&!tabs.some(t=>t[0]==='journal'))tabs.push(['journal','Journal'])}catch(e){}return r}}
+{RDOCK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(dockTab==='journal'&&S&&S.player){const B=$('dBody');if(B)B.innerHTML=jrHtml(S.player,'dock')}}catch(e){console.error(e)}return r},'887_journal');}
 // ---- docked: tabs switch on the Overview's copy
 {DOCKCLICK_H.on(null,o=>function(act,arg){if(act==='jrtab'){JRN.tab=arg;dockErr='';renderDock();return}return o.apply(this,arguments)},'887_journal');}
