@@ -15,6 +15,8 @@ OUT=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','src','data','p
 KEEP=['root','pelvis','spine_01','spine_02','spine_03','neck_01','Head','clavicle_l','upperarm_l','lowerarm_l','hand_l','clavicle_r','upperarm_r','lowerarm_r','hand_r','thigh_l','calf_l','foot_l','ball_l','thigh_r','calf_r','foot_r','ball_r']
 CLIPS=['Idle_Loop','Idle_Talking_Loop','Walk_Loop','Walk_Formal_Loop','Jog_Fwd_Loop','Sprint_Loop','Sitting_Idle_Loop','Sitting_Talking_Loop','Sitting_Enter','Sitting_Exit','Pistol_Idle_Loop','Pistol_Aim_Neutral','Pistol_Aim_Up','Pistol_Aim_Down','Pistol_Shoot','Death01','Hit_Chest','Hit_Head','Interact','Crouch_Idle_Loop','Crouch_Fwd_Loop','PickUp_Table','Fixing_Kneeling','Push_Loop','Spell_Simple_Idle_Loop','Idle_Torch_Loop','Dance_Loop']
 FPS=30
+# finger curl in degrees at each knuckle (base, middle, tip)
+CURL={'index':[30,40,30],'middle':[34,42,30],'ring':[38,44,30],'pinky':[42,46,30],'thumb':[8,16,12]}
 def kept(name):
   if name in KEEP:return name
   for s in('_l','_r'):
@@ -56,6 +58,21 @@ def body(fn):
         for c in range(4):acc_[kj[v,c]]=acc_.get(kj[v,c],0)+w[v,c]
         it=sorted(acc_.items(),key=lambda x:-x[1])[:4]+[(0,0)]*4;kj[v]=[a for a,b in it[:4]];w[v]=[b for a,b in it[:4]]
       dj=[KEEP[kj[v,0]] for v in range(len(p))];oj=[nm[J[j[v,np.argmax(acc(A['WEIGHTS_0'])[v])]]] for v in range(len(p))]
+      # relaxed hands: the fingers (merged into the hand bone) curl toward the palm in the bind pose, so no pose shows them flat
+      # and spread (the user, 9 Dec 2026: "robot hands")
+      for side in('_l','_r'):
+        for f,angs in CURL.items():
+          names=[f+'_0%d'%k+side for k in(1,2,3)]
+          if not all(n_ in nm for n_ in names):continue
+          piv=[world(d,nm.index(n_),par)[:3,3].copy() for n_ in names];tip=world(d,nm.index(f+'_04_leaf'+side),par)[:3,3].copy()
+          for k in range(3):
+            mask=np.array([o in names[k:] for o in oj])
+            dv=(piv[k+1] if k<2 else tip)-piv[k];dv/=max(np.linalg.norm(dv),1e-9);ax=np.cross(dv,np.array([0,-1,0.]));la=np.linalg.norm(ax)
+            if la<1e-6:continue
+            ax/=la;th=np.radians(angs[k]);K=np.array([[0,-ax[2],ax[1]],[ax[2],0,-ax[0]],[-ax[1],ax[0],0]]);Rm=np.eye(3)+np.sin(th)*K+(1-np.cos(th))*K@K
+            if mask.any():p[mask]=(p[mask]-piv[k])@Rm.T+piv[k];nn[mask]=nn[mask]@Rm.T
+            for m in range(k+1,3):piv[m]=(piv[m]-piv[k])@Rm.T+piv[k]
+            tip=(tip-piv[k])@Rm.T+piv[k]
       reg=np.zeros(len(p),np.uint8)
       for v in range(len(p)):
         x,y,z=p[v];b=dj[v]
@@ -101,8 +118,9 @@ def dress_smooth(P,N,R,I,it=14):
 # gear: copies of the body's own faces in a band, stood off along their normals, so they fit and bend with it. Each is an index
 # range the game draws or not by role: [name, region given, stand-off (m), test on a face's three rest points]
 def shells(P,N,J,W,R,I,Wj):
-  # the body without what the jacket and trousers replace (their faces are drawn smoothed instead)
-  F=I.reshape(-1,3);keep=np.array([not all(R[v] in(1,2,5,9) for v in f) for f in F]);out=list(F[keep].reshape(-1));parts={'body':[0,len(out)]};P=list(P);N=list(N);J=list(J);W=list(W);R=list(R)
+  # the body without what the jacket and trousers replace (their faces are drawn smoothed instead); the waist band and the
+  # cuffs (region 5) stay, or the waist and the wrists show gaps (the user, 9 Dec 2026: "missing their midsections", "missing wrists")
+  F=I.reshape(-1,3);keep=np.array([not all(R[v] in(1,2,9) for v in f) for f in F]);out=list(F[keep].reshape(-1));parts={'body':[0,len(out)]};P=list(P);N=list(N);J=list(J);W=list(W);R=list(R)
   hy=Wj['Head'][1];ny=Wj['neck_01'][1];py=Wj['pelvis'][1];cy=Wj['spine_03'][1];ky=Wj['calf_l'][1];ty=Wj['thigh_l'][1];fy=Wj['hand_l'][0]
   Pa=np.array(P);Ra=np.array(R)
   Na=np.array(N)

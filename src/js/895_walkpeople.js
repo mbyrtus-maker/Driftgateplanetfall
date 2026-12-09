@@ -11,7 +11,9 @@
 //  - gear from the body itself (tools/people.py: hair, a vest, shoulder and knee pads, a belt, boots, each a band of the
 //    body's faces stood off it, so it bends with it) by role; the old helmet for roles that wear one; the long gun in the right hand (its muzzle
 //    feeds n._mz as before)
-const WKP={ready:false,err:0,fade:.25,cap:80,
+const WKP={ready:false,err:0,fade:.25,cap:80,talk:{per:11,on:3.2},
+  // a carried crate: where the hands go (from the chest, body frame: +x the person's left, +z ahead), the crate's centre and size
+  carry:{L:[.2,-.1,.32],R:[-.2,-.1,.32]},crate:{at:[0,-.1,.32],s:.36},
   helm:.92,headY:.06,slim:.92,tex:false,
   clip:{}};
 // ---- loading the pack
@@ -50,18 +52,42 @@ function wpSample(C,t,loop,bi,q,tr){const nf=C.nf,ft=(loop?((t%C.dur)+C.dur)%C.d
   if(tr){const T=C.t;for(let i=0;i<3;i++)tr[i]=T[f0*3+i]*(1-u)+T[f1*3+i]*u}}
 function wpNorm(q){const l=Math.hypot(q[0],q[1],q[2],q[3])||1;q[0]/=l;q[1]/=l;q[2]/=l;q[3]/=l;return q}
 // the skin matrices for a state {c,t,loop} crossfaded from {pc,pt,ploop} by k
-function wpPose(bd,s,p,k){const g=WKP.gl,S=g.S,b=bd.b.bones,nb=WKP.nb,C=WKP.clip[s.c],PC=p&&k<1?WKP.clip[p.c]:null;
+function wpPose(bd,s,p,k,ik){const g=WKP.gl,S=g.S,b=bd.b.bones,nb=WKP.nb,C=WKP.clip[s.c],PC=p&&k<1?WKP.clip[p.c]:null;
   for(let i=0;i<nb;i++){wpSample(C,s.t,s.loop,i,_wpq,i===1?_wpt:null);
     if(PC){wpSample(PC,p.t,p.loop,i,_wpq2,i===1?_wpt2:null);const d=_wpq[0]*_wpq2[0]+_wpq[1]*_wpq2[1]+_wpq[2]*_wpq2[2]+_wpq[3]*_wpq2[3],sg=d<0?-1:1;for(let j=0;j<4;j++)_wpq[j]=_wpq2[j]*sg*(1-k)+_wpq[j]*k;if(i===1)for(let j=0;j<3;j++)_wpt[j]=_wpt2[j]*(1-k)+_wpt[j]*k}
     wpNorm(_wpq);let t=b[i].t;if(i===1){_wpt[0]*=bd.hk;_wpt[1]*=bd.hk;_wpt[2]*=bd.hk;t=_wpt}
     wpTRS(_wpL,t,_wpq,b[i].s);const Wm=_wpW[i]||(_wpW[i]=new Float32Array(16));wpM(Wm,b[i].p>=0?_wpW[b[i].p]:bd.base,_wpL);wpM(S.subarray(i*16,i*16+16),Wm,bd.ibm[i])}
+  if(ik)try{wpIK(bd,ik,S)}catch(e){}
   return S}
+// ---- two-bone reach: an arm's upper arm and forearm turn so its hand lands on a target in the body's frame (a carried crate's
+// sides). ik: {L:[x,y,z], R:[x,y,z]} relative to the chest (spine_03); the elbows bend down and out.
+const _wpA=[0,0,0],_wpB=[0,0,0],_wpCc=[0,0,0],_wpT=[0,0,0];
+function wpRotAbout(Wm,R,p){// Wm <- T(p) R T(-p) Wm (R a 3x3, row-major)
+  for(let c=0;c<4;c++){const x=Wm[c*4],y=Wm[c*4+1],z=Wm[c*4+2],w=Wm[c*4+3],px=x-p[0]*w,py=y-p[1]*w,pz=z-p[2]*w;
+    Wm[c*4]=R[0]*px+R[1]*py+R[2]*pz+p[0]*w;Wm[c*4+1]=R[3]*px+R[4]*py+R[5]*pz+p[1]*w;Wm[c*4+2]=R[6]*px+R[7]*py+R[8]*pz+p[2]*w}}
+function wpRotBetween(a,b){const la=Math.hypot(a[0],a[1],a[2])||1,lb=Math.hypot(b[0],b[1],b[2])||1,ax=a[0]/la,ay=a[1]/la,az=a[2]/la,bx=b[0]/lb,by=b[1]/lb,bz=b[2]/lb;
+  let kx=ay*bz-az*by,ky=az*bx-ax*bz,kz=ax*by-ay*bx;const sn=Math.hypot(kx,ky,kz),cs=ax*bx+ay*by+az*bz;if(sn<1e-6)return[1,0,0,0,1,0,0,0,1];kx/=sn;ky/=sn;kz/=sn;const v=1-cs;
+  return[cs+kx*kx*v,kx*ky*v-kz*sn,kx*kz*v+ky*sn,ky*kx*v+kz*sn,cs+ky*ky*v,ky*kz*v-kx*sn,kz*kx*v-ky*sn,kz*ky*v+kx*sn,cs+kz*kz*v]}
+function wpIK(bd,ik,S){const N=WKP.H.bones,Wd=_wpW,P3=(m,o)=>{o[0]=m[12];o[1]=m[13];o[2]=m[14];return o},ch=Wd[N.indexOf('spine_03')];
+  for(const sd of['L','R']){const t=ik[sd];if(!t)continue;const sx=sd==='L'?'_l':'_r',iu=N.indexOf('upperarm'+sx),il=N.indexOf('lowerarm'+sx),ih=N.indexOf('hand'+sx);
+    const A=P3(Wd[iu],_wpA),B=P3(Wd[il],_wpB),C=P3(Wd[ih],_wpCc),T=_wpT;T[0]=ch[12]+t[0];T[1]=ch[13]+t[1];T[2]=ch[14]+t[2];
+    const l1=Math.hypot(B[0]-A[0],B[1]-A[1],B[2]-A[2]),l2=Math.hypot(C[0]-B[0],C[1]-B[1],C[2]-B[2]);let dx=T[0]-A[0],dy=T[1]-A[1],dz=T[2]-A[2],d=Math.hypot(dx,dy,dz)||1e-4;
+    const n=[dx/d,dy/d,dz/d];d=clamp(d,.05,(l1+l2)*.999);const a=(l1*l1-l2*l2+d*d)/(2*d),h=Math.sqrt(Math.max(0,l1*l1-a*a));
+    // the pole: down and out to the arm's own side
+    const side=Math.sign(A[0]-ch[12])||1;let pl=[side*.5,-1,-.15];const pd=pl[0]*n[0]+pl[1]*n[1]+pl[2]*n[2];pl=[pl[0]-n[0]*pd,pl[1]-n[1]*pd,pl[2]-n[2]*pd];const lp=Math.hypot(pl[0],pl[1],pl[2])||1;
+    const E=[A[0]+n[0]*a+pl[0]/lp*h,A[1]+n[1]*a+pl[1]/lp*h,A[2]+n[2]*a+pl[2]/lp*h];
+    const R1=wpRotBetween([B[0]-A[0],B[1]-A[1],B[2]-A[2]],[E[0]-A[0],E[1]-A[1],E[2]-A[2]]);const A0=[A[0],A[1],A[2]];for(const i of[iu,il,ih])wpRotAbout(Wd[i],R1,A0);
+    const B2=P3(Wd[il],[0,0,0]),C2=P3(Wd[ih],[0,0,0]),R2=wpRotBetween([C2[0]-B2[0],C2[1]-B2[1],C2[2]-B2[2]],[T[0]-B2[0],T[1]-B2[1],T[2]-B2[2]]);for(const i of[il,ih])wpRotAbout(Wd[i],R2,B2);
+    for(const i of[iu,il,ih])wpM(S.subarray(i*16,i*16+16),Wd[i],bd.ibm[i])}}
 // ---- what a person is doing, as a clip
 function wpChoose(n,F,t){const A=F.an,act=F.act,sp=A?A.sp:0,ph=(F.ph||0)*1.7,armed=!!F._armed;let c='Idle_Loop',tt=t+ph,loop=true;
   if(n.fall||act==='die'){const D=F.die;return{c:'Death01',t:D?t-D.t0:9,loop:false}}
   if(act==='walk'||act==='carry'){const run=sp>3.2;c=run?'Jog_Fwd_Loop':armed?'Walk_Formal_Loop':'Walk_Loop';const C=WKP.clip[c];tt=A?((A.wph/TAU)/(run?1.6:1))*C.dur:t;return{c,t:tt,loop:true}}
   if(F.sit||act==='sit'||act==='drink'||act==='sitwork')return{c:act==='drink'||(ph%3>2)?'Sitting_Talking_Loop':'Sitting_Idle_Loop',t:tt,loop:true};
-  if(act==='talk'||act==='wave')return{c:'Idle_Talking_Loop',t:tt,loop:true};
+  // talking: mostly standing and listening, with a burst of gestures now and then (WKP.talk: on for 'on' s out of every 'per' s,
+  // each person on their own offset; the user, 9 Dec 2026: "constantly talking with robot hands")
+  if(act==='wave')return{c:'Idle_Talking_Loop',t:tt,loop:true};
+  if(act==='talk'){const T=WKP.talk,u=((t+ph*7.3)%T.per+T.per)%T.per;return{c:u<T.on?'Idle_Talking_Loop':'Idle_Loop',t:tt,loop:true}}
   if(act==='work')return{c:'Interact',t:tt*.8,loop:true};
   if(act==='crouch')return{c:sp>.45?'Crouch_Fwd_Loop':'Crouch_Idle_Loop',t:tt,loop:true};
   if(act==='stagger'||act==='blinded'){const t0=A?A.t0:t;return{c:act==='blinded'?'Hit_Head':'Hit_Chest',t:t-t0,loop:false}}
@@ -73,8 +99,10 @@ function wpChoose(n,F,t){const A=F.an,act=F.act,sp=A?A.sp:0,ph=(F.ph||0)*1.7,arm
   if(sp>.45)return{c:'Walk_Loop',t:A?(A.wph/TAU)*WKP.clip.Walk_Loop.dur:t,loop:true};
   return{c,t:tt,loop}}
 // the livery as the ten region colours
+// clothing never in a skin tone (a civilian palette can hold tans and pinks that read as bare legs or a bare chest)
+function wpCloth(c,L){const S=L.S,d=Math.hypot(c[0]-S[0],c[1]-S[1],c[2]-S[2]),sk=c[0]>c[1]&&c[1]>c[2]&&c[0]-c[2]>.12&&c[0]-c[2]<.5&&c[0]>.4;return d<.22||sk?mixC(c,L.D,.55):c}
 function wpPal(F,o){const L=F.L,r=L.role,civ=r==='civ'||r==='bar',A=L.mis?L.mis[L.vi%L.mis.length]:L.A,A2=scaleC(A,.82),Bc=L.B,D=L.D,
-    put=(i,c)=>{o[i*3]=c[0];o[i*3+1]=c[1];o[i*3+2]=c[2]};
+    put=(i,c)=>{if(i!==0&&i!==4&&i!==7&&i!==8)c=wpCloth(c,L);o[i*3]=c[0];o[i*3+1]=c[1];o[i*3+2]=c[2]};
   put(0,L.S);put(1,A);put(2,civ?scaleC(Bc,1.3):L.mis?L.mis[(L.vi+3)%L.mis.length]:A2);put(3,civ?scaleC(D,1.6):D);put(4,civ||r==='officer'?L.S:scaleC(D,1.3));put(5,civ?scaleC(D,1.5):Bc);put(6,civ?scaleC(A,.75):Bc);put(7,[.14,.1,.08]);put(8,L.Hh);put(9,r==='officer'?mixC(A,Bc,.2):A);put(10,r==='guard'?scaleC(D,1.5):r==='crew'?scaleC(Bc,1.15):mixC(Bc,D,.4));put(11,r==='guard'?scaleC(Bc,1.05):L.style==='varkesh'?scaleC(L.C,.7):scaleC(Bc,1.2));return o}
 const _wpMM=new Float32Array(16),_wpM2=new Float32Array(16),_wpq3={x:0,y:0,z:0,w:1},_wpq4={x:0,y:0,z:0,w:1},_wpC=new Float32Array(3),_wpv={x:0,y:0,z:0};
 // which gear a role wears (index ranges of the body: see tools/people.py)
@@ -94,7 +122,7 @@ function wpDraw(H,rel,t){const g=wpInit(),P=g.P,L=(H.Pl.npc||[]).concat(H.guests
   try{for(let j=0;j<ord.length&&drawn<WKP.cap;j++){const i=ord[j][1],n=L[i],F=n.fig,o=_iwo[i];
       const bd=g.B[(prHash('wpb'+(n.name||'')+i+(F.ph||0))&1)],s=wpChoose(n,F,t),st=F.wp||(F.wp={c:s.c,t0:t,p:null});
       if(st.c!==s.c){st.p={c:st.c,t:st.lt===undefined?0:st.lt,loop:st.loop};st.c=s.c;st.t0=t}st.lt=s.t;st.loop=s.loop;const k=st.p?clamp((t-st.t0)/WKP.fade,0,1):1;if(k>=1)st.p=null;
-      const S=wpPose(bd,s,st.p,k);
+      const S=wpPose(bd,s,st.p,k,F.act==='carry'&&!(n.fall)?WKP.carry:null);
       // where: a death slides and turns the body as iwPeople's does
       let x=o.x,z=o.z,yaw=o.yaw;if((n.fall||F.act==='die')&&F.die){const D=F.die,u=t-D.t0,sm=q=>{q=clamp(q,0,1);return q*q*(3-2*q)};x+=D.dx*sm((u-.08)/.3);z+=D.dz*sm((u-.08)/.3);yaw=D.yaw0+(D.yawF-D.yaw0)*sm((u-.08)/.5)}
       const sc=F.sc||1,sw=sc*(F.bw||1)*WKP.slim,qy=qAxis(0,1,0,yaw,_wpq3);qMul(H.q,qy,_wpq4);rel(x,o.y,z,_wpq4,sw,sc,sw);_wpMM.set(MM);
@@ -102,13 +130,16 @@ function wpDraw(H,rel,t){const g=wpInit(),P=g.P,L=(H.Pl.npc||[]).concat(H.guests
       G.bindBuffer(G.ARRAY_BUFFER,bd.p);G.vertexAttribPointer(0,3,G.FLOAT,false,0,0);G.bindBuffer(G.ARRAY_BUFFER,bd.nn);G.vertexAttribPointer(1,3,G.FLOAT,false,0,0);G.bindBuffer(G.ARRAY_BUFFER,bd.j);G.vertexAttribPointer(2,4,G.UNSIGNED_BYTE,false,0,0);
       G.bindBuffer(G.ARRAY_BUFFER,bd.w);G.vertexAttribPointer(3,4,G.UNSIGNED_BYTE,true,0,0);G.bindBuffer(G.ARRAY_BUFFER,bd.r);G.vertexAttribPointer(4,1,G.UNSIGNED_BYTE,false,0,0);G.bindBuffer(G.ELEMENT_ARRAY_BUFFER,bd.ib);for(const pt of wpParts(F.L)){const r=bd.b.parts[pt];if(r&&r[1])G.drawElements(G.TRIANGLES,r[1],G.UNSIGNED_SHORT,r[0]*2)}drawn++;
       // the head's and the right hand's frames, for what goes on top (drawn with the mesh program after)
-      const hi=WKP.H.bones.indexOf('Head'),ri=WKP.H.bones.indexOf('hand_r');extra.push({n,F,o,bd,M:new Float32Array(_wpMM),Sh:new Float32Array(S.subarray(hi*16,hi*16+16)),Sr:new Float32Array(S.subarray(ri*16,ri*16+16)),x,z,yaw,sc,sw})}}
+      const hi=WKP.H.bones.indexOf('Head'),ri=WKP.H.bones.indexOf('hand_r');const ci=WKP.H.bones.indexOf('spine_03'),wc=_wpW[ci],wh=_wpW[ri];extra.push({n,F,o,bd,ch:[wc[12],wc[13],wc[14]],hr:[wh[12],wh[13],wh[14]],M:new Float32Array(_wpMM),Sh:new Float32Array(S.subarray(hi*16,hi*16+16)),Sr:new Float32Array(S.subarray(ri*16,ri*16+16)),x,z,yaw,sc,sw})}}
   finally{G.disableVertexAttribArray(4);G.disableVertexAttribArray(3);G.bindBuffer(G.ELEMENT_ARRAY_BUFFER,null);curMesh=null;G.useProgram(PM.p)}
   // helmets and hair, guns (mesh program; the suit texture off)
   WKLS.skipP=false;try{if(PM.u.uTx)G.uniform4f(PM.u.uTx,0,0,0,0);WKLS.cur=0;
     for(const e of extra){const F=e.F,L0=F.L,bd=e.bd,Wh=bd.W.Head;
       if(!(e.n.fall||F.act==='die')||true){if(wpHelm(L0)){const M=iwSuit(L0);_wpM2.set(MM);wpM(_wpL,e.M,e.Sh);mModel(_wpM2,Wh[0],Wh[1]-WKP.headY-.02,Wh[2],q0(),WKP.helm,WKP.helm,WKP.helm);wpM(MM,_wpL,_wpM2);WKLS.hideOK=1;drawMesh(M.head,MM,F.tint);WKLS.hideOK=0}
         }
+      // a carried crate between the hands, a cup in the right hand
+      if(F.act==='carry'&&!e.n.fall){const C=WKP.crate,sz=C.s;_wpM2.set([sz,0,0,0,0,sz,0,0,0,0,sz,0,e.ch[0]+C.at[0],e.ch[1]+C.at[1]-.52*sz,e.ch[2]+C.at[2],1]);wpM(MM,e.M,_wpM2);drawMesh(iwUnitCrate(),MM,DR_CT[((e.o&&e.o.i)||0)%5])}
+      if(F.act==='drink'){_wpM2.set([.07,0,0,0,0,.11,0,0,0,0,.07,0,e.hr[0],e.hr[1]+.02,e.hr[2]+.05,1]);wpM(MM,e.M,_wpM2);_wpC[0]=.8;_wpC[1]=.7;_wpC[2]=.35;drawMesh(htUnit('cube'),MM,_wpC)}
       if(F._armed&&!(e.n.fall||F.act==='die')){wpM(_wpL,e.M,e.Sr);wpM(MM,_wpL,bd.gun);const gm=iwGunMesh(L0),mY=gm&&gm._muz?gm._muz[1]:.055,mZ=gm&&gm._muz?gm._muz[2]:IW_GUN_MZ;WKLS.hideOK=1;drawMesh(gm,MM,ONE3);WKLS.hideOK=0;
         // the muzzle in the place's frame
         wpM(_wpL,e.Sr,bd.gun);const mx=_wpL[8]*mZ+_wpL[4]*mY+_wpL[12],my=_wpL[9]*mZ+_wpL[5]*mY+_wpL[13],mz=_wpL[10]*mZ+_wpL[6]*mY+_wpL[14];qRot(qAxis(0,1,0,e.yaw,_wpq3),mx*e.sw,my*e.sc,mz*e.sw,_wpv);const m=e.n._mz||(e.n._mz=[0,0,0]);m[0]=e.x+_wpv.x;m[1]=e.o.y+_wpv.y;m[2]=e.z+_wpv.z}}}
@@ -117,6 +148,8 @@ function wpDraw(H,rel,t){const g=wpInit(),P=g.P,L=(H.Pl.npc||[]).concat(H.guests
 // ---- in place of the old figures
 {const o=iwSuit;iwSuit=function(L){const M=o.apply(this,arguments);if(M)for(const k in M)if(M[k])M[k]._wlP=1;return M}}
 {const o=iwGunMesh;iwGunMesh=function(){const m=o.apply(this,arguments);if(m)m._wlG=1;return m}}
-{const o=drawMesh;drawMesh=function(m){if(WKLS.skipP&&m&&(m._wlP||m._wlG)&&!WKLS.hideOK)return;return o.apply(this,arguments)}}
+// the old figures' carried crate and cup go too (drawn again in the skinned hands below); a muzzle flash (blended) stays
+let _wpCube=null;
+{const o=drawMesh;drawMesh=function(m){if(WKLS.skipP&&m&&!WKLS.hideOK){if(m._wlP||m._wlG)return;if(m===MESH.iw_crate)return;if(m===(_wpCube||(_wpCube=htUnit('cube')))&&!G.isEnabled(G.BLEND))return}return o.apply(this,arguments)}}
 {const o=iwPeople;iwPeople=function(H,rel,t){const on=WKLOOK.on&&WKLOOK.skin&&WKP.ready&&!WKP.err;if(!on)return o.apply(this,arguments);WKLS.skipP=true;
   try{o.apply(this,arguments);try{wpDraw(H,rel,t)}catch(e){WKP.err++;console.error('walk people',e)}}finally{WKLS.skipP=false;WKLS.hideOK=0}}}
