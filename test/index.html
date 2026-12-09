@@ -38435,6 +38435,15 @@ function wlPose(P,act,t,ph){const S=Math.sin,C=Math.cos,u=t+ph;
 {const o=iwAnim;iwAnim=function(n,F,ob,t){const Q=o.apply(this,arguments);if(!(WKLOOK.on&&WKLOOK.anim)||!Q||Q.seat)return Q;const A=F.an;if(!A)return Q;
   const turn=clamp(Math.abs(A.rate||0)-.6,0,3);A.tph=(A.tph||0)+(turn>0&&A.sp<.4?Math.min(.05,(t-(A.tt||t)))*9:0);A.tt=t;A.tk=(A.tk||0)+((turn>0&&A.sp<.4?1:0)-(A.tk||0))*.15;if(A.tk<.02)return Q;
   const R=Object.assign(WL_P,Q),s=Math.sin(A.tph),k=A.tk;R.hL+=.3*Math.max(0,s)*k;R.kL+=.6*Math.max(0,s)*k;R.hR+=.3*Math.max(0,-s)*k;R.kR+=.6*Math.max(0,-s)*k;R.dy-=.02*k;return R}}
+// ---- people you can talk to (the user, 9 Dec 2026): "Replace the billboards above people's heads with a small green circle if
+// they can be interacted with." A use point with someone standing at it loses its name board; a small green ring floats over
+// that person's head instead (brighter when you are close). The prompt at the foot of the screen still names them.
+function wlPersonAt(H,s){const L=H.Pl&&H.Pl.npc;if(!L)return null;let b=null,bd=1.6;for(const n of L){if(n._x===undefined||n.path||Math.abs(n._y-s.y)>1.2)continue;const d=Math.min(hyp(n._x-s.a[0],n._z-s.a[1]),hyp(n._x-s.x,n._z-s.z));if(d<bd){bd=d;b=n}}return b}
+{const o=iwOverlay;iwOverlay=function(H,def){if(!WKLOOK.on||!H||!H.st)return o.apply(this,arguments);const hid=[],who=[];
+  try{for(const s of H.st){if(s.ovHide||(s.room&&H.room&&s.room!==H.room)||Math.abs(s.y-H.y)>2.6)continue;const n=wlPersonAt(H,s);if(n){s.ovHide=1;hid.push(s);who.push(n)}}}catch(e){}
+  try{return o.apply(this,arguments)}finally{for(const s of hid)s.ovHide=0;
+    try{const c=octx,q={x:0,y:0,d:0,behind:false};for(const n of who){lrProj(H,n._x,n._y+2.08,n._z,q);if(q.behind||q.d>24)continue;const d=hyp(n._x-H.x,n._z-H.z),r=clamp(9-q.d*.18,4,8)*(d<2.6?1.25:1);
+      c.setTransform(DPR,0,0,DPR,0,0);c.beginPath();c.arc(q.x,q.y,r,0,TAU);c.fillStyle=d<2.6?'rgba(90,255,130,.95)':'rgba(70,220,110,.8)';c.fill();c.lineWidth=1.5;c.strokeStyle='rgba(10,40,20,.7)';c.stroke()}}catch(e){}}}}
 
 // ---- Walk people (graphics, 9 Dec 2026): PROTOTYPE, part of the walk look (WKLOOK.on, and its own switch WKLOOK.skin).
 // The user: "I feel like you can do the background but not the people. Is there a pack of assets we can use?", then chose
@@ -38567,16 +38576,19 @@ const WGUN={on:true,
   // people's guns by livery
   npc:{halcyon:'a',varkesh:'q',ostrova:'l',unbound:'r',company:'j',civ:'n'},npcLen:.62,slim:[.56,.66],
   // how much of the faction colour the accent panels take (the rest is the body metal)
-  acc:.45};
+  acc:.15};
 let _wgD=null;
 function wgData(){if(_wgD===null){try{const el=document.getElementById('gunpk');_wgD=el?JSON.parse(el.textContent):false}catch(e){_wgD=false}}return _wgD}
 function wgOn(){return WGUN.on&&typeof WKLOOK==='object'&&WKLOOK.on&&!!wgData()}
-// pal: [light, mid, dark, accent]; glow: only the muzzle emitter, for the heat overlay
-function wgPal(L,M,M2,D,A){const k=WGUN.acc;return[M,M2,D,[M[0]+(A[0]-M[0])*k,M[1]+(A[1]-M[1])*k,M[2]+(A[2]-M[2])*k]]}
+// pal: [light, mid, dark, accent panels, lit strips]; glow: only the muzzle emitter, for the heat overlay
+function wgPal(L,M,M2,D,A){const k=WGUN.acc;return[M,M2,D,[M[0]+(A[0]-M[0])*k,M[1]+(A[1]-M[1])*k,M[2]+(A[2]-M[2])*k],A]}
 function wgMesh(id,len,pal,glow){const key='wg|'+id+'|'+len+'|'+(glow?'g':pal.map(c=>c.map(v=>Math.round(v*31)).join('.')).join('|'));if(MESH[key])return MESH[key];
   const G0=wgData()[id],g=new GB(),v=G0.v,sx=len*WGUN.slim[0]/2000,sy=len*WGUN.slim[1]/2000,sz=len/2000,W=[1,1,1];
-  if(glow){const mz=G0.muz,rx=qAxis(1,0,0,Math.PI/2,{x:0,y:0,z:0,w:1});g.set(0,mz[1]*len*WGUN.slim[1],mz[2]*len+.002,rx).cyl(.011,.011,.004,8,W,1);g.T=null}
-  else for(let i=0;i<G0.r.length;i++){const r=G0.r[i],o=i*9;g.tri([v[o]*sx,v[o+1]*sy,v[o+2]*sz],[v[o+3]*sx,v[o+4]*sy,v[o+5]*sz],[v[o+6]*sx,v[o+7]*sy,v[o+8]*sz],pal[r],0)}
+  // the old guns' lit strips down each side (the user, 9 Dec 2026: "combine your look with the new look"): along the upper body
+  const hw=G0.w/2*len*WGUN.slim[0]+.0015,sy0=(G0.h[0]+(G0.h[1]-G0.h[0])*.68)*len*WGUN.slim[1],sl=(G0.muz[2]-G0.tail)*len*.36,sz0=(G0.tail+(G0.muz[2]-G0.tail)*.55)*len;
+  const strip=(col,em)=>{for(const sd of[-1,1])g.set(sd*hw,sy0,sz0).box(.003,.009,sl,col,em);g.T=null};
+  if(glow){const mz=G0.muz,rx=qAxis(1,0,0,Math.PI/2,{x:0,y:0,z:0,w:1});g.set(0,mz[1]*len*WGUN.slim[1],mz[2]*len+.002,rx).cyl(.011,.011,.004,8,W,1);g.T=null;strip(W,1)}
+  else{for(let i=0;i<G0.r.length;i++){const r=G0.r[i],o=i*9;g.tri([v[o]*sx,v[o+1]*sy,v[o+2]*sz],[v[o+3]*sx,v[o+4]*sy,v[o+5]*sz],[v[o+6]*sx,v[o+7]*sy,v[o+8]*sz],pal[r],0)}strip(pal[4],.85)}
   const m=g.upload();m._muz=[0,G0.muz[1]*len*WGUN.slim[1],G0.muz[2]*len];return MESH[key]=m}
 // your own guns
 {const o=bdGunMesh;bdGunMesh=function(k){if(wgOn()){const f=WGUN.fp[k];if(f)return wgMesh(f[0],f[1],wgPal(null,[.62,.64,.68],[.3,.32,.37],[.1,.11,.135],k==='gun_pistolS'?[.35,.9,1]:[.95,.6,.15]));
@@ -38601,7 +38613,7 @@ function wgT(m){if(m)m._wlT=1;return m}
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'1d6c76741b',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'16df793799',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").

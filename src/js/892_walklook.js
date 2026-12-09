@@ -113,3 +113,12 @@ function wlPose(P,act,t,ph){const S=Math.sin,C=Math.cos,u=t+ph;
 {const o=iwAnim;iwAnim=function(n,F,ob,t){const Q=o.apply(this,arguments);if(!(WKLOOK.on&&WKLOOK.anim)||!Q||Q.seat)return Q;const A=F.an;if(!A)return Q;
   const turn=clamp(Math.abs(A.rate||0)-.6,0,3);A.tph=(A.tph||0)+(turn>0&&A.sp<.4?Math.min(.05,(t-(A.tt||t)))*9:0);A.tt=t;A.tk=(A.tk||0)+((turn>0&&A.sp<.4?1:0)-(A.tk||0))*.15;if(A.tk<.02)return Q;
   const R=Object.assign(WL_P,Q),s=Math.sin(A.tph),k=A.tk;R.hL+=.3*Math.max(0,s)*k;R.kL+=.6*Math.max(0,s)*k;R.hR+=.3*Math.max(0,-s)*k;R.kR+=.6*Math.max(0,-s)*k;R.dy-=.02*k;return R}}
+// ---- people you can talk to (the user, 9 Dec 2026): "Replace the billboards above people's heads with a small green circle if
+// they can be interacted with." A use point with someone standing at it loses its name board; a small green ring floats over
+// that person's head instead (brighter when you are close). The prompt at the foot of the screen still names them.
+function wlPersonAt(H,s){const L=H.Pl&&H.Pl.npc;if(!L)return null;let b=null,bd=1.6;for(const n of L){if(n._x===undefined||n.path||Math.abs(n._y-s.y)>1.2)continue;const d=Math.min(hyp(n._x-s.a[0],n._z-s.a[1]),hyp(n._x-s.x,n._z-s.z));if(d<bd){bd=d;b=n}}return b}
+{const o=iwOverlay;iwOverlay=function(H,def){if(!WKLOOK.on||!H||!H.st)return o.apply(this,arguments);const hid=[],who=[];
+  try{for(const s of H.st){if(s.ovHide||(s.room&&H.room&&s.room!==H.room)||Math.abs(s.y-H.y)>2.6)continue;const n=wlPersonAt(H,s);if(n){s.ovHide=1;hid.push(s);who.push(n)}}}catch(e){}
+  try{return o.apply(this,arguments)}finally{for(const s of hid)s.ovHide=0;
+    try{const c=octx,q={x:0,y:0,d:0,behind:false};for(const n of who){lrProj(H,n._x,n._y+2.08,n._z,q);if(q.behind||q.d>24)continue;const d=hyp(n._x-H.x,n._z-H.z),r=clamp(9-q.d*.18,4,8)*(d<2.6?1.25:1);
+      c.setTransform(DPR,0,0,DPR,0,0);c.beginPath();c.arc(q.x,q.y,r,0,TAU);c.fillStyle=d<2.6?'rgba(90,255,130,.95)':'rgba(70,220,110,.8)';c.fill();c.lineWidth=1.5;c.strokeStyle='rgba(10,40,20,.7)';c.stroke()}}catch(e){}}}}

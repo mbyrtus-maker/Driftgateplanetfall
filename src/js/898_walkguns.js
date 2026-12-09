@@ -9,16 +9,19 @@ const WGUN={on:true,
   // people's guns by livery
   npc:{halcyon:'a',varkesh:'q',ostrova:'l',unbound:'r',company:'j',civ:'n'},npcLen:.62,slim:[.56,.66],
   // how much of the faction colour the accent panels take (the rest is the body metal)
-  acc:.45};
+  acc:.15};
 let _wgD=null;
 function wgData(){if(_wgD===null){try{const el=document.getElementById('gunpk');_wgD=el?JSON.parse(el.textContent):false}catch(e){_wgD=false}}return _wgD}
 function wgOn(){return WGUN.on&&typeof WKLOOK==='object'&&WKLOOK.on&&!!wgData()}
-// pal: [light, mid, dark, accent]; glow: only the muzzle emitter, for the heat overlay
-function wgPal(L,M,M2,D,A){const k=WGUN.acc;return[M,M2,D,[M[0]+(A[0]-M[0])*k,M[1]+(A[1]-M[1])*k,M[2]+(A[2]-M[2])*k]]}
+// pal: [light, mid, dark, accent panels, lit strips]; glow: only the muzzle emitter, for the heat overlay
+function wgPal(L,M,M2,D,A){const k=WGUN.acc;return[M,M2,D,[M[0]+(A[0]-M[0])*k,M[1]+(A[1]-M[1])*k,M[2]+(A[2]-M[2])*k],A]}
 function wgMesh(id,len,pal,glow){const key='wg|'+id+'|'+len+'|'+(glow?'g':pal.map(c=>c.map(v=>Math.round(v*31)).join('.')).join('|'));if(MESH[key])return MESH[key];
   const G0=wgData()[id],g=new GB(),v=G0.v,sx=len*WGUN.slim[0]/2000,sy=len*WGUN.slim[1]/2000,sz=len/2000,W=[1,1,1];
-  if(glow){const mz=G0.muz,rx=qAxis(1,0,0,Math.PI/2,{x:0,y:0,z:0,w:1});g.set(0,mz[1]*len*WGUN.slim[1],mz[2]*len+.002,rx).cyl(.011,.011,.004,8,W,1);g.T=null}
-  else for(let i=0;i<G0.r.length;i++){const r=G0.r[i],o=i*9;g.tri([v[o]*sx,v[o+1]*sy,v[o+2]*sz],[v[o+3]*sx,v[o+4]*sy,v[o+5]*sz],[v[o+6]*sx,v[o+7]*sy,v[o+8]*sz],pal[r],0)}
+  // the old guns' lit strips down each side (the user, 9 Dec 2026: "combine your look with the new look"): along the upper body
+  const hw=G0.w/2*len*WGUN.slim[0]+.0015,sy0=(G0.h[0]+(G0.h[1]-G0.h[0])*.68)*len*WGUN.slim[1],sl=(G0.muz[2]-G0.tail)*len*.36,sz0=(G0.tail+(G0.muz[2]-G0.tail)*.55)*len;
+  const strip=(col,em)=>{for(const sd of[-1,1])g.set(sd*hw,sy0,sz0).box(.003,.009,sl,col,em);g.T=null};
+  if(glow){const mz=G0.muz,rx=qAxis(1,0,0,Math.PI/2,{x:0,y:0,z:0,w:1});g.set(0,mz[1]*len*WGUN.slim[1],mz[2]*len+.002,rx).cyl(.011,.011,.004,8,W,1);g.T=null;strip(W,1)}
+  else{for(let i=0;i<G0.r.length;i++){const r=G0.r[i],o=i*9;g.tri([v[o]*sx,v[o+1]*sy,v[o+2]*sz],[v[o+3]*sx,v[o+4]*sy,v[o+5]*sz],[v[o+6]*sx,v[o+7]*sy,v[o+8]*sz],pal[r],0)}strip(pal[4],.85)}
   const m=g.upload();m._muz=[0,G0.muz[1]*len*WGUN.slim[1],G0.muz[2]*len];return MESH[key]=m}
 // your own guns
 {const o=bdGunMesh;bdGunMesh=function(k){if(wgOn()){const f=WGUN.fp[k];if(f)return wgMesh(f[0],f[1],wgPal(null,[.62,.64,.68],[.3,.32,.37],[.1,.11,.135],k==='gun_pistolS'?[.35,.9,1]:[.95,.6,.15]));
