@@ -28,7 +28,8 @@ the code into the multiplayer box.
 |---|---|---|
 | `galaxy` | (required) | The galaxy code to host. |
 | `name` | `Server` | The server pilot's callsign (pilots can't use it). |
-| `game` | `published` | `published` loads the game from GitHub Pages, so it always matches what your pilots load. `local` uses `../index.html` from this checkout, served on this PC only (pilots must then be on the same version). A path or URL also works. |
+| `game` | `published` | `published` loads the game from GitHub Pages, so it always matches what your pilots load. `local` uses `../index.html` from this checkout, served on this PC only (pilots must then be on the same version). A path or URL also works. `test` loads the **persistent test copy** (`…/DriftgatePlanetfall/test/`) and `test-local` uses `../test/index.html` from this checkout (build it with `python3 tools/build.py --persist`); test galaxies keep their saves in `data-test/`, apart from the live game's. |
+| `chrome` | | Advanced: a Chromium to use instead of Playwright's own (its full path). |
 | `backupMins` | `1` | How often the galaxy is written to disk. |
 | `hourlyKeep` | `48` | How many hourly snapshots to keep. |
 | `onWin` | `new` | When a side wins the galaxy: `new` keeps the old galaxy's save and starts a fresh one on the same code a minute later; `stop` stops the server. |

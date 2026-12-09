@@ -3,8 +3,23 @@ import os,sys
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from srcfiles import *
 names=[l.strip() for l in open(ORDER) if l.strip()]
-parts=[(n,open(os.path.join(SRC,n),encoding='utf-8',newline='').read().split('\n')) for n in names]
+# --persist: the persistent-galaxy test copy (PLANETFALL_DESIGN.md, "Building the persistent galaxy: the test copy"). Every live
+# file, then src/persist/ORDER.txt's files before the closing script (17_main.js stays last), built into test/index.html with the
+# game's identity renamed in the output only. The live index.html is never touched by a --persist build.
+PERSIST='--persist' in sys.argv
+if PERSIST:
+  pn=['persist/'+l.strip() for l in open(os.path.join(SRC,'persist','ORDER.txt')) if l.strip()]
+  k=names.index('js/17_main.js');names=names[:k]+pn+names[k:]
+  INDEX=os.path.join(ROOT,'test','index.html');os.makedirs(os.path.dirname(INDEX),exist_ok=True)
+parts=[(n,open(os.path.normpath(os.path.join(SRC,n)),encoding='utf-8',newline='').read().split('\n')) for n in names]
 text=join_parts(parts)
+if PERSIST:
+  for a,b in [('dgplanetfall','dgpftest'),('<title>Driftgate: Planetfall</title>','<title>Driftgate: Planetfall (persistent test)</title>'),
+              ('<h1>Driftgate: Planetfall</h1>','<h1>Driftgate: Planetfall <small>persistent test</small></h1>'),
+              ("'https://mbyrtus-maker.github.io/DriftgatePlanetfall/'","'https://mbyrtus-maker.github.io/DriftgatePlanetfall/test/'"),
+              ("'music/","'../music/")]:
+    assert a in text,'persist build: nothing to rename for '+a
+    text=text.replace(a,b)
 # two function declarations with one name: the later silently replaces the earlier everywhere (the game is one script).
 # Refuse to build or pass the check until one is renamed.
 import re,collections
@@ -30,5 +45,11 @@ cur=open(INDEX,encoding='utf-8',newline='').read() if os.path.exists(INDEX) else
 if '--check' in sys.argv:
   if text==cur:print('src/ and index.html match');sys.exit(0)
   print('src/ and index.html differ: run tools/build.py (if you edited src/) or tools/split.py (if you edited index.html)');sys.exit(1)
-if text!=cur:open(INDEX,'w',encoding='utf-8',newline='').write(text);print(f'built index.html from {len(names)} files')
-else:print('index.html already up to date')
+if PERSIST:
+  # the live page must still be exactly what src/ builds without the persist files
+  import subprocess
+  if subprocess.run([sys.executable,os.path.abspath(__file__),'--check'],capture_output=True).returncode:
+    print('persist build: the live index.html does not match src/ (run tools/build.py first)');sys.exit(5)
+OUTN=os.path.relpath(INDEX,ROOT)
+if text!=cur:open(INDEX,'w',encoding='utf-8',newline='').write(text);print(f'built {OUTN} from {len(names)} files')
+else:print(OUTN+' already up to date')

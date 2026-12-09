@@ -11,12 +11,14 @@ let chromium;try{({chromium}=require('playwright'))}catch(e){console.error('Play
 
 // ---------------------------------------------------------------- settings (config.json, then the command line)
 const PUBLISHED='https://mbyrtus-maker.github.io/DriftgatePlanetfall/';
-const DEF={galaxy:'',name:'Server',game:'published',data:path.join(__dirname,'data'),backupMins:1,log:'news',hourlyKeep:48,onWin:'new',sig:'',mqtt:'',ice:'',port:0,faction:'halcyon',freeport:'mw'};
+const DEF={galaxy:'',name:'Server',game:'published',data:path.join(__dirname,'data'),backupMins:1,log:'news',hourlyKeep:48,onWin:'new',sig:'',mqtt:'',ice:'',port:0,faction:'halcyon',freeport:'mw',chrome:''};
 const cfg=Object.assign({},DEF);
 try{const f=path.join(__dirname,'config.json');if(fs.existsSync(f))Object.assign(cfg,JSON.parse(fs.readFileSync(f,'utf8')))}catch(e){console.error('config.json could not be read:',e.message);process.exit(1)}
 {const a=process.argv.slice(2);for(let i=0;i<a.length;i++){const k=a[i].replace(/^--/,'').replace(/-([a-z])/g,(_,c)=>c.toUpperCase());if(!(k in DEF)){console.error('Unknown option '+a[i]);process.exit(1)}const v=a[i+1];i++;cfg[k]=typeof DEF[k]==='number'?Number(v):v}}
 const slug=String(cfg.galaxy||'').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,24);
 if(!slug){console.error('Give the galaxy a code:  node server.js --galaxy my-galaxy-code   (letters and numbers; pick something hard to guess)');process.exit(1)}
+// the persistent test copy (game test or test-local) keeps its galaxies apart from the live game's
+if(/^test/.test(cfg.game)&&cfg.data===DEF.data)cfg.data=path.join(__dirname,'data-test');
 const DATA=path.resolve(cfg.data,slug),HOURLY=path.join(DATA,'hourly'),ARCH=path.join(DATA,'finished');
 for(const d of[DATA,HOURLY,ARCH])fs.mkdirSync(d,{recursive:true});
 const LATEST=path.join(DATA,'latest.json');
@@ -28,7 +30,7 @@ const log=(...a)=>console.log(`[${stamp()}]`,...a);
 
 // ---------------------------------------------------------------- the game page: the published copy, or a local file served on this PC only
 let gameURL=cfg.game,local=null;
-function startLocal(file){return new Promise(res=>{const root=path.dirname(file),index=path.basename(file);
+function startLocal(file,top){return new Promise(res=>{const root=top||path.dirname(file),index=path.relative(root,file).split(path.sep).join('/');
   const MIME={'.html':'text/html; charset=utf-8','.js':'text/javascript','.mp3':'audio/mpeg','.png':'image/png','.gif':'image/gif','.json':'application/json','.css':'text/css'};
   const srv=http.createServer((q,r)=>{let p=decodeURIComponent(new URL(q.url,'http://x').pathname);if(p==='/')p='/'+index;const f=path.join(root,path.normalize(p));
     if(!f.startsWith(root)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){r.writeHead(404);r.end();return}
@@ -73,7 +75,7 @@ async function runHost(){
   // the server's additions live only in this page, never in the game's files (the user, 7 Dec 2026: don't change the game)
   await ev(INJECT);
   // the galaxy from disk: the newest backup is put where the game keeps its own copy, so it continues from there
-  if(fs.existsSync(LATEST)){const text=fs.readFileSync(LATEST,'utf8');await page.evaluate(([k,t])=>{localStorage.setItem(k,t)},['dgplanetfall.mp.'+slug,text]);
+  if(fs.existsSync(LATEST)){const text=fs.readFileSync(LATEST,'utf8');await page.evaluate(([k,t])=>{localStorage.setItem(k,t)},[(await ev("SAVE_KEY.split('.')[0]"))+'.mp.'+slug,text]);
     try{const ck=JSON.parse(text);log(`Continuing galaxy ${ck.gid} from the backup (game time ${(ck.T/3600).toFixed(1)} h).`)}catch(e){}}
   else log('No backup for this code yet: starting a brand-new galaxy.');
   log('Contacting the matchmaking server…');
@@ -89,7 +91,7 @@ async function runHost(){
     // background mode: stop drawing; the game's background timer steps the galaxy about 30 times a second
   await page.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,get:()=>true});Object.defineProperty(document,'visibilityState',{configurable:true,get:()=>'hidden'});window.requestAnimationFrame=()=>0});
   s=JSON.parse(await ev('srvStatus()'));
-  log(`Hosting “${cfg.galaxy}” (galaxy ${s.gid}). Invite link: ${PUBLISHED}?galaxy=${encodeURIComponent(cfg.galaxy)}`);
+  log(`Hosting “${cfg.galaxy}” (galaxy ${s.gid}). Invite link: ${PUBLISHED}${/^test/.test(cfg.game)?"test/":""}?galaxy=${encodeURIComponent(cfg.galaxy)}`);
   await backup(page,'started');
   // the watch loop: status, backups, a finished galaxy, a dead page
   let lastB=Date.now(),lastLog=0,lastT=-1,stuck=0,known='';
@@ -107,9 +109,12 @@ async function runHost(){
 async function closePage(){if(!page)return;try{await page.context().close()}catch(e){}page=null}
 async function main(){
   if(cfg.game==='published')gameURL=PUBLISHED;
+  else if(cfg.game==='test')gameURL=PUBLISHED+'test/';
+  else if(cfg.game==='test-local'){const f=path.join(__dirname,'..','test','index.html');
+    if(!fs.existsSync(f)){console.error('No test build at '+f+' (run: python3 tools/build.py --persist)');process.exit(1)}local=await startLocal(f,path.join(__dirname,'..'));gameURL=local.url}
   else if(cfg.game==='local'||!/^https?:/.test(cfg.game)){const f=path.resolve(cfg.game==='local'?path.join(__dirname,'..','index.html'):cfg.game);
     if(!fs.existsSync(f)){console.error('No game file at '+f);process.exit(1)}local=await startLocal(f);gameURL=local.url}
-  browser=await chromium.launch({headless:true,handleSIGINT:false,handleSIGTERM:false,handleSIGHUP:false,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows','--autoplay-policy=no-user-gesture-required','--mute-audio']});
+  browser=await chromium.launch({headless:true,...(cfg.chrome?{executablePath:cfg.chrome}:{}),handleSIGINT:false,handleSIGTERM:false,handleSIGHUP:false,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows','--autoplay-policy=no-user-gesture-required','--mute-audio']});
   log(`Driftgate galaxy server · code “${cfg.galaxy}” · saves in ${DATA}`);
   while(!stopping){try{await runHost()}catch(e){if(stopping)break;
       if(!e.fresh){if(page)await backup(page,'before restart');log(e.message)}
