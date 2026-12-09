@@ -34511,10 +34511,16 @@ function stlCamPlace(H,P){const M=H.mis,r=stlRng('cam'+(P.lay&&P.lay.seed||M.nam
       if(fb)P.stn('cam_'+k,fb[0],fb[1],y0,fb[0]-ix*.3,fb[1]-iz*.3,'Camera junction box','F: hack it (loops this camera)',{stlCam:k,ly:2})}})}
 // ---- the run starts: no soldiers, the garrison at ease (some walking beats), the cameras live
 {const d=BD_SHIP.def,o=d.tick;d.tick=function(H){const fresh=!H.bd;const r=o.apply(this,arguments);try{if(fresh&&H.bd&&H.mis&&H.mis.stealth&&!H.mirror)stlInit(H)}catch(e){lrErr(e)}return r}}
+// (9 Dec 2026) the run's first frame is the boarding's own tick, before this: a guard near the way in could 'see' you by the
+// boarding's open-fight rules (within earshot) and start the run spotted, and your companies (taken off here) could fire.
+// Nobody has seen you yet when the stealth run begins.
 function stlInit(H){const B=H.bd,Pl=H.Pl,t=W.t,r=stlRng('pat'+(Pl.lay&&Pl.lay.seed||H.mis.name));
   for(const a of B.allies||[])if(a.n){const i=Pl.npc.indexOf(a.n);if(i>=0)Pl.npc.splice(i,1)}B.allies=[];B.A=0;
+  // (9 Dec 2026) and nobody has fired: the first frame's allies (taken off above) may have shot, which would start the first
+  // compartment's alarm clock (alarm.js counts any beam), so a runner pulled the alarm about 15 s into every run
+  B.fx.length=0;if(H.alr)for(const id in H.alr.rooms){const C=H.alr.rooms[id];C.t0=null;C.runner=null}for(const f of B.foes){if(f.alrRun){f.alrRun=null;if(f.n)f.n.alrRun=0}}
   B.stl={wit:0,rec:0,wiped:false,ko:0,kill:0,bodies:0,obj:0,spots:0,noise:0,noiseT:0,lvl:0,t0:t,stepD:0,sx:H.x,sz:H.z};B.stun=!!bdFoot().stun;
-  for(const f of B.foes){f.st=0;f.sus=0;f.ph0=r()*TAU;if(f.emp)continue;if(f.k==='robot'){f.yaw0=f.yaw;continue}
+  for(const f of B.foes){f.st=0;f.sus=0;f.ph0=r()*TAU;if(!f.dead){f.seen=false;f.alertT=1e9;f.tg=null;f.burst=0}if(f.emp)continue;if(f.k==='robot'){f.yaw0=f.yaw;continue}
     const R=Pl.rooms[f.room];f.crouch=0;f.h=BRD.g.h;if(f.n){f.n.act='ready';if(f.n.fig)f.n.fig.act='ready'}
     // at ease: facing into the room rather than at the way in
     if(f.post&&R){f.post.low=false;f.post.yaw=Math.atan2((R.x0+R.x1)/2-f.x,(R.z0+R.z1)/2-f.z)+(r()-.5)*1.6;f.yaw=f.post.yaw}
