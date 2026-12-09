@@ -111,7 +111,7 @@ const BRD={
   // distance (full at the centre, 'edge' of it at fragR); inside knockR anyone is knocked down (thrown 'imp' m/s away from the
   // blast at the centre, less further out), out to stagR staggered; seconds staggered, lying, and getting up; a single hit of
   // 'heavy' damage or more staggers too. You: a shove of the view and a stumble (slower) for 'stumble' seconds.
-  blast:{edge:.25,knockR:3.4,stagR:8,imp:6.5,fric:5,stagT:.8,downT:1.2,getT:1.5,heavy:40,shove:.12,stumble:.7,stumbleSpd:.45},
+  blast:{edge:.25,robotK:1.75,knockR:3.4,stagR:8,imp:6.5,fric:5,stagT:.8,downT:1.2,getT:1.5,heavy:40,shove:.12,stumble:.7,stumbleSpd:.45},
   // drawing
   beamT:.09,hitT:.18,hurtT:.4};
 let BD_LAST=null;
@@ -696,7 +696,7 @@ function bdNadePos(N,t){if(!N.pts){const k=clamp(1-(N.t-t)/BRD.breach.fuse,0,1);
 function bdBlast(H,x,z,R,dmg){BD_HIT={cause:'blast',x,z};try{bdBlast0(H,x,z,R,dmg)}finally{BD_HIT=null}}
 function bdBlast0(H,x,z,R,dmg){const B=H.bd,K=BRD.blast,t=W.t,at=d=>dmg*(1-(1-K.edge)*Math.min(1,d/R)),o=[x,bdFY0(H,x,z)+1,z],
     push=(u,d)=>{const dir=Math.atan2(u.x-x,u.z-z);if(d<K.knockR)bdReact(H,u,'knockdown',dir,K.imp*(1-.5*d/K.knockR));else bdReact(H,u,'stagger',dir,K.imp*.25*(1-d/K.stagR))};
-  for(const f of B.foes){if(f.dead)continue;const d=Math.hypot(f.x-x,f.z-z);if(d>=Math.max(R,K.stagR)||!bdLOS(H,o,[f.x,f.y+1,f.z]))continue;if(d<R)bdHurtFoe(H,f,at(d));if(!f.dead&&f.k!=='robot'&&d<K.stagR)push(f,d)}
+  for(const f of B.foes){if(f.dead)continue;const d=Math.hypot(f.x-x,f.z-z);if(d>=Math.max(R,K.stagR)||!bdLOS(H,o,[f.x,f.y+1,f.z]))continue;if(d<R)bdHurtFoe(H,f,at(d)*(f.k==='robot'?K.robotK:1));if(!f.dead&&f.k!=='robot'&&d<K.stagR)push(f,d)}
   for(const a of B.allies||[]){if(a.dead)continue;const d=Math.hypot(a.x-x,a.z-z);if(d>=Math.max(R,K.stagR)||!bdLOS(H,o,[a.x,(a.y||0)+1,a.z]))continue;if(d<R)bdHurtAlly(H,a,at(d));if(!a.dead&&d<K.stagR)push(a,d)}
   for(const a of bdMates(B)){if(a.dead)continue;const d=Math.hypot(a.x-x,a.z-z);if(d<R&&bdLOS(H,o,[a.x,(a.y||0)+1,a.z]))bdHurtAlly(H,a,at(d))}
   {const d=Math.hypot(H.x-x,H.z-z);if(d<Math.max(R,K.stagR)&&bdLOS(H,o,bdEye(H))){if(d<R)bdHurtMe(H,at(d));const k=1-d/K.stagR;if(k>0){B.shoveT=t;B.shoveK=k;B.shoveDir=Math.atan2(H.x-x,H.z-z);H.pitch=clamp(H.pitch+.06*k,-1.45,1.45)}
@@ -1115,7 +1115,8 @@ const bdCrackle=mineCrackle;mineCrackle=function(){if(LR)return;return bdCrackle
   {const D=B&&B.drone,on=inS&&!!D&&!B.down;if(on&&!AU.bdDr){const g=c.createGain();g.gain.value=0;const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=420;lp.connect(g);g.connect(AU.sfx);for(const f of[118,121.5]){const o=c.createOscillator();o.type='triangle';o.frequency.value=f;o.connect(lp);o.start()}AU.bdDr={g}}
     if(AU.bdDr)AU.bdDr.g.gain.setTargetAtTime(on?.012/(1+Math.hypot(D.x-LR.x,D.z-LR.z)/4):0,t,.3)}
   // boarding music (the user's track): in on boarding, out when it ends; its own switch, on the music volume; a little under the alarm
-  {const on=!!(LR&&running&&LR.site&&LR.site.def.combat&&LR.gates&&AU.on.bmus!==false&&AU.on.mvol>0&&SND.b.bdMusic&&!document.hidden);let M=AU.bdMus;
+  // (9 Dec 2026) not while a mission's own track plays (889_mismusic.js)
+  {const on=!!(LR&&running&&LR.site&&LR.site.def.combat&&LR.gates&&AU.on.bmus!==false&&AU.on.mvol>0&&SND.b.bdMusic&&!document.hidden&&!(AU.on.music&&musMis()));let M=AU.bdMus;
     if(on&&!M){const g=c.createGain();g.gain.value=0;g.connect(c.destination);M=AU.bdMus={g,next:t+.05,src:[],t0:t}}
     if(M){const b=SND.b.bdMusic;if(on&&b){M.t0=t;while(M.next<t+1){const s=c.createBufferSource();s.buffer=b;s.connect(M.g);s.start(Math.max(t,M.next));M.src.push(s);if(M.src.length>3)M.src.shift();M.next+=BD_MUS.every}}
       M.g.gain.setTargetAtTime(on?BD_MUS.vol*AU.on.mvol/35*(B&&B.alarm?BD_MUS.duck:1)*(B&&B.down?.5:1):0,t,on?BD_MUS.fadeIn:BD_MUS.fadeOut);if(!on&&t-M.t0>BD_MUS.fadeOut*5){for(const s of M.src)try{s.stop()}catch(e){}try{M.g.disconnect()}catch(e){}AU.bdMus=null}}}}catch(e){}return r}}

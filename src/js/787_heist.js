@@ -39,7 +39,7 @@ function hsEnter(R,what){const P=S.player,why=sabMay(R,P);if(why)return why;if(!
   const T=HST.t[what],core=R.kind==='core',kind=core||R.pst?'station':'depot',lvl=core?5:R.pst?asbStaLvl(R):0,m=what==='rd'||what==='proto'?hsMaker(R):null;
   const mis={real:1,stealth:1,noBay:1,hs:{what,sid:R.sid,owner:R.owner,m,took:{cr:0,goods:[],data:null}},kind,lvl,owner:R.owner,name:R.name,tier:sabTier(R),A:0,G:sabGar(R),seed:prHash('sab'+galSeed()+R.sid)||1,
     alive:H=>S.player.docked==='station'&&S.player.sector===R.sid,done:o=>hsDone(o,mis)};
-  mis.lay=bdLayout(mis);{const L=mis.lay,O=L.obj,rm=O&&L.rooms.find(r=>r.id===O.room);if(rm)rm.name=T.room;if(O){O.name=T.name;O.sub='F: '+T.use.toLowerCase();O.useTxt=T.use}}
+  mis.lay=bdLayout(mis);{const L=mis.lay,O=L.obj,rm=O&&L.rooms.find(r=>r.id===O.room);if(rm)rm.name=T.room;if(O){O.name=T.name;O.sub=what==='proto'?'F: hack the lock · T: cut it with the torch':'F: '+T.use.toLowerCase();O.useTxt=T.use}}
   const fr=drFrame(R);if(LR)lrLeave(true);let mm='x';
   try{mm=iwEnter(BD_SHIP,{dk:'station',O:fr.O,q:fr.q,sid:R.sid,x:{mis},hello:`Through the service door of ${R.name}. ${T.name}: ${T.use.toLowerCase()}, then out the way you came with what you can carry (${wkCap(P)} t).`})}catch(e){lrErr(e);LR=null}
   if(mm!==''||!LR)return mm||'The door would not open.';return''}
@@ -88,6 +88,6 @@ function ptHsIn(what,place){let R=null;if(what==='rd'||what==='proto'){for(const
   if(!R)return'No such place.';S.player.sworn=null;const m=ptWalk(R.sid);if(m)return m;const e=hsEnter(R,what);if(e)return e;try{if(!LR.bd)LR.site.def.tick(LR);if(place)place(LR)}catch(err){lrErr(err)}return''}
 if(typeof PT_J!=='undefined'){PT_J.push(
   ['hs_vault','Heists','At a vault, inside (the way cleared)','F: crack it (the puzzle); the credits move from the treasury to you',()=>ptHsIn('vault',ptSabAtObj)],
-  ['hs_proto','Heists','At a maker\'s prototype lab, inside (the way cleared)','F: open it, take what you can carry; out by the door and it goes to your stash',()=>ptHsIn('proto',ptSabAtObj)],
+  ['hs_proto','Heists','At a maker\'s prototype lab, inside (the way cleared)','F: hack the lock (notes in the rooms around give some of the code), or T: cut it with the torch (slow, loud); take what you can carry; out by the door and it goes to your stash',()=>ptHsIn('proto',ptSabAtObj)],
   ['hs_rd','Heists','At a maker\'s R&D lab, inside (the way cleared)','F: copy the design (their project goes back a stage); sell it to another maker\'s fixer',()=>ptHsIn('rd',ptSabAtObj)]);
   if(typeof PT_STORY!=='undefined')PT_STORY.push(['v_heist','hs_vault'])}

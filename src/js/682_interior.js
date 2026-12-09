@@ -151,9 +151,10 @@ function iwBuild(P){const g=new GB(),gl=new GB(),S0=P.S,rn=cvBrRng(9000+(P.seed|
     {const gc=D.lock?[1,.35,.25]:S0.rivets?S0.lightC:mixC(ACC,[.6,.9,1],.4),bw=Math.max(2.6,Math.min(D.w+.4,5)),by=D.top+.62;for(const s of[-1,1]){if(hz)bx(D.c+s*(D.w/2-.02),D.y+h/2,D.z,.04,h,t+.04,gc,.9);else bx(D.x,D.y+h/2,D.c+s*(D.w/2-.02),t+.04,h,.04,gc,.9)}
       for(const o of[-1,1]){const R2=o<0?(D.ax==='s'||D.ax==='e'?D.A:D.B):(D.ax==='s'||D.ax==='e'?D.B:D.A);let lab=R2===D.A?D.la:D.lb;if(!lab)continue;if(by+.4>R2.y+R2.h&&!R2.sky)continue;if(D.lock)lab+=' · PRIVATE';
         // the sign: a dark panel flat on the lintel, its name lettered on it in light
-        const off=o*(t/2+.035),tw=Math.min(6.4,String(lab).length*.26+.5),bw2=Math.max(bw,tw),tc=mixC(gc,[1,1,1],.55);
-        if(hz){bx(D.c,by,D.z+off,bw2,.56,.07,BLK);bx(D.c,by+.3,D.z+off,bw2,.04,.09,gc,1);bx(D.c,by-.3,D.z+off,bw2,.04,.09,gc,1);iwText(g,lab,D.c,by,D.z+off+o*.04,o,0,0,o,.3,bw2-.3,tc)}
-        else{bx(D.x+off,by,D.c,.07,.56,bw2,BLK);bx(D.x+off,by+.3,D.c,.09,.04,bw2,gc,1);bx(D.x+off,by-.3,D.c,.09,.04,bw2,gc,1);iwText(g,lab,D.x+off+o*.04,by,D.c,0,-o,o,0,.3,bw2-.3,tc)}}}
+        // kept inside the room it faces (9 Dec 2026): a door near a corner slid its sign through the side wall into the next room
+        const off=o*(t/2+.035),tw=Math.min(6.4,String(lab).length*.26+.5),lo=(hz?R2.x0:R2.z0)+.15,hi=(hz?R2.x1:R2.z1)-.15,bw2=Math.min(Math.max(bw,tw),hi-lo),sc=Math.max(lo+bw2/2,Math.min(hi-bw2/2,D.c)),tc=mixC(gc,[1,1,1],.55);
+        if(hz){bx(sc,by,D.z+off,bw2,.56,.07,BLK);bx(sc,by+.3,D.z+off,bw2,.04,.09,gc,1);bx(sc,by-.3,D.z+off,bw2,.04,.09,gc,1);iwText(g,lab,sc,by,D.z+off+o*.04,o,0,0,o,.3,bw2-.3,tc)}
+        else{bx(D.x+off,by,sc,.07,.56,bw2,BLK);bx(D.x+off,by+.3,sc,.09,.04,bw2,gc,1);bx(D.x+off,by-.3,sc,.09,.04,bw2,gc,1);iwText(g,lab,D.x+off+o*.04,by,sc,0,-o,o,0,.3,bw2-.3,tc)}}}
     {const n=Math.max(2,Math.round(D.w/.5));for(let i=0;i<n;i++){if(i&1)continue;const a=D.c-D.w/2+D.w*(i+.5)/n;for(const o of[-1,1]){if(hz)bx(a,D.y+.013,D.z+o*(t/2+.22),D.w/n,.02,.3,[.95,.72,.1],.3);else bx(D.x+o*(t/2+.22),D.y+.013,a,.3,.02,D.w/n,[.95,.72,.1],.3)}}}
     if(D.lock){const c=[1,.3,.2];if(hz){bx(D.c+D.w/2+.12,D.y+1.5,D.z+t/2+.01,.1,.16,.03,c,1);bx(D.c+D.w/2+.12,D.y+1.5,D.z-t/2-.01,.1,.16,.03,c,1)}else{bx(D.x+t/2+.01,D.y+1.5,D.c+D.w/2+.12,.03,.16,.1,c,1);bx(D.x-t/2-.01,D.y+1.5,D.c+D.w/2+.12,.03,.16,.1,c,1)}}}
   for(const Sh of P.shut){const R=Sh.R,p=at(R,Sh.side,Sh.c,.08),hz=Sh.side==='n'||Sh.side==='s';if(hz){bx(p[0],R.y+1.45,p[1],Sh.w,2.9,.12,v(MT,.04));for(let i=0;i<7;i++)bx(p[0],R.y+.3+i*.4,p[1],Sh.w,.05,.16,DK);bx(p[0],R.y+3,p[1],Sh.w+.4,.2,.2,[.95,.64,.1],.2)}
@@ -668,7 +669,8 @@ function iwMini(off){let el=document.getElementById('lrMini');const on=!off&&!!(
 // a system's traffic and threats in words (the taverns' rumours, the command centres' boards)
 function iwTrafficLine(sid){let n=0,th=0;try{const T=lrTraffic(sid);n=T.length;th=T.filter(e=>e.th).length}catch(e){}return{n,th}}
 // a test's check: every station can be walked to from where you start (a flood over the floor, as lrTry walks it)
-function iwReach(H){const Pl=H.Pl,seen=new Set(),Q=[],st=.5,key=(x,z,y)=>Math.round(x/st)+','+Math.round(z/st)+','+Math.round(y*2),sv={x:H.x,z:H.z,y:H.y,room:H.room};
+function iwReach(H){return lrSolWith(H,()=>iwReach0(H))}
+function iwReach0(H){const Pl=H.Pl,seen=new Set(),Q=[],st=.5,key=(x,z,y)=>Math.round(x/st)+','+Math.round(z/st)+','+Math.round(y*2),sv={x:H.x,z:H.z,y:H.y,room:H.room};
   const push=(x,z,y)=>{const k=key(x,z,y);if(seen.has(k))return;seen.add(k);Q.push([x,z,y])};push(Pl.spawn[0],Pl.spawn[1],Pl.spawn[3]||0);const rooms=new Set();
   while(Q.length&&seen.size<400000){const[x,z,y]=Q.pop();for(const[dx,dz]of[[st,0],[-st,0],[0,st],[0,-st]]){const f=lrFloorAt(Pl,x+dx,z+dz,y);if(!f||!lrFreeAt(H,x+dx,z+dz,f.y))continue;rooms.add(f.room);push(x+dx,z+dz,f.y)}}
   const miss=[];for(const s of H.st){let ok=false;for(const[dx,dz]of[[0,0],[st,0],[-st,0],[0,st],[0,-st],[st,st],[-st,-st],[st,-st],[-st,st]])if(seen.has(key(s.x+dx,s.z+dz,s.y))){ok=true;break}if(!ok)miss.push(s.id)}
@@ -691,7 +693,8 @@ function iwSolidAudit(H){const bad={},kinds={};for(const p of H.Pl.props||[]){ki
 // ---- a second audit, by the drawn shape itself (it needs no list of props, so it covers the Lair and the hotel too): any
 // drawn corner at body height (0.35 to 1.4 m above the deck) in open standing room, with standing room all round it, belongs
 // to something you could walk through. Returns the places, gathered to one a metre.
-function iwGeoAudit(H){const d=H.rm&&H.rm.data;if(!d)return{err:'no mesh'};const st=(x,z,y)=>{const f=lrFloorAt(H.Pl,x,z,y);return!!f&&Math.abs(f.y-y)<.5&&lrFreeAt(H,x,z,f.y)?f:null},seen={},out=[];let n=0;
+function iwGeoAudit(H){return lrSolWith(H,()=>iwGeoAudit0(H))}
+function iwGeoAudit0(H){const d=H.rm&&H.rm.data;if(!d)return{err:'no mesh'};const st=(x,z,y)=>{const f=lrFloorAt(H.Pl,x,z,y);return!!f&&Math.abs(f.y-y)<.5&&lrFreeAt(H,x,z,f.y)?f:null},seen={},out=[];let n=0;
   for(let i=0;i<d.length;i+=10){const x=d[i],y=d[i+1],z=d[i+2];if(d[i+9]>.5)continue;const f=lrFloorAt(H.Pl,x,z,y);if(!f)continue;const h=y-f.y;if(h<.35||h>1.4)continue;n++;if(!lrFreeAt(H,x,z,f.y))continue;let all=true;for(const[a,b]of[[.3,0],[-.3,0],[0,.3],[0,-.3],[.21,.21],[-.21,.21],[.21,-.21],[-.21,-.21]])if(!st(x+a,z+b,f.y)){all=false;break}if(!all)continue;
     const k=Math.round(x)+'|'+Math.round(z)+'|'+Math.round(f.y);if(!seen[k]){seen[k]=1;out.push([Math.round(x*10)/10,Math.round(z*10)/10,Math.round(f.y*10)/10,f.room||''])}}return{checked:n,bad:out}}
 function htGeoAudit(){const H=HT;if(!H||!H.rm||!H.rm.data)return{err:'no hotel'};const d=H.rm.data,L=H.L,Pl=htPlan(H.li),S0=L.stair,ax=S0.ax==='x',st=(x,z)=>Math.abs(x)<L.X-.4&&Math.abs(z)<L.Z-.4&&htFreeAt(L,x,z,Pl.g),seen={},out=[];let n=0;

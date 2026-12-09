@@ -104,8 +104,8 @@ function wkWreckTick(H,dt){const B=H.bd,M=H.mis,t=W.t;if(!B||B.down)return;
   // traps: a scout drone sees them first; stepping on one sets it off
   const D=B.drone,sees=D&&D.k==='scout'&&!D.dead&&!(D.offT>t);for(const x of H.traps||[]){if(!x.armed)continue;const d=Math.hypot(x.x-H.x,x.z-H.z);if(sees&&d<9&&!x.seen){x.seen=1;bdSay(B,'Your drone marks a trap ahead')}
     if(d<WKW.trapR){x.armed=0;if(x.kind==='mine'){bdSnd('frag',1);bdBlast(H,x.x,x.z,WKW.mine.R,WKW.mine.dmg);bdSay(B,'A mine under the deck plates!')}else{bdSay(B,'A tripwire: the doors slam shut and the robots wake');bdAlarm(H);for(const f of B.foes)if(f.k==='robot'&&!f.dead&&!f.off){f.seen=true;f.alertT=Math.min(f.alertT,t+.5)}}}}
-  // a rival crew comes in behind you, hostile on sight, making for the last chamber
-  if(M.rival&&!H.wkRiv&&t-H.wkT0>WKW.rivalT){H.wkRiv=1;const sp=H.Pl.spawn,last=H.Pl.ord[H.Pl.ord.length-1],O=H.Pl.obj;for(let i=0;i<WKW.rivalN;i++){const f=bdGuard(H,sp[0]+(i-1)*1.2,sp[1]-1,Math.PI,{room:H.Pl.ord[0],rival:1});f.seen=true;f.alertT=t+1;f.burst=BRD.g.burst;f.fall={room:last,x:O.x,z:O.z+2};f.fell=true;if(f.n)f.n.role='rival'}
+  // a rival crew comes in behind you, making for the caches; they fight whoever they see (16…n_wkrival.js: the firefights, 9 Dec 2026)
+  if(M.rival&&!H.wkRiv&&t-H.wkT0>WKW.rivalT){H.wkRiv=1;const sp=H.Pl.spawn,last=H.Pl.ord[H.Pl.ord.length-1],O=H.Pl.obj;for(let i=0;i<WKW.rivalN;i++){const f=bdGuard(H,sp[0]+(i-1)*1.2,sp[1]-1,Math.PI,{room:H.Pl.ord[0],rival:1});f.burst=BRD.g.burst;f.fall={room:last,x:O.x,z:O.z+2,loot:1};f.fell=true;if(f.n)f.n.role='rival'}
     bdSnd('alarm',.5);bdSay(B,'Another crew is coming aboard behind you')}}
 function wkCacheAt(H,ci){return H.mis.lay.caches[ci]}
 function wkWreckUse(H,s){const B=H.bd,M=H.mis;if(s.retreat){bdEnd(H,'retreat');return true}

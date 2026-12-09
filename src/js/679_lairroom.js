@@ -103,8 +103,16 @@ function lrStations(H){const Pl=H.Pl,F=Pl.F,L=H.L,own=lrOwner(L),st=[],me=H.me||
   return st}
 // ---- the mesh. Rock is a sheet of facets pushed into the wall (flat at its edges so sheets meet); steel is boxes; the
 // work lights are baked into the colours (lrBake), so a lamp throws a warm pool on the rock and the deck
-function lrBake(d,glow,amb){for(let i=0;i<d.length;i+=10){if(d[i+9]>.3)continue;const x=d[i],y=d[i+1],z=d[i+2];let r=0,g=0,b=0;
-    for(const[gx,gy,gz,c,k,rad]of glow){const dd=(x-gx)**2+(y-gy)**2+(z-gz)**2;if(dd>rad*rad*9)continue;const q=k*Math.exp(-dd/(rad*rad));r+=c[0]*q;g+=c[1]*q;b+=c[2]*q}
+// (9 Dec 2026, Matt: "a lag spike when I hit walk around") the bake was every vertex against every lamp (767k x 485 at a
+// Station, 2.5 s); now the lamps are binned on a grid over the floor plan (x, z) and each vertex reads only the lamps whose reach
+// (3 radii, as before) covers its cell, in the same order, so the colours come out the same
+function lrBake(d,glow,amb){const n=d.length;if(!n||!glow.length){for(let i=0;i<n;i+=10){if(d[i+9]>.3)continue;d[i+6]*=amb;d[i+7]*=amb;d[i+8]*=amb}return}
+  let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(let i=0;i<n;i+=10){const x=d[i],z=d[i+2];if(x<x0)x0=x;if(x>x1)x1=x;if(z<z0)z0=z;if(z>z1)z1=z}
+  const C=Math.max(2,Math.sqrt((x1-x0+1)*(z1-z0+1)/6000)),nx=Math.floor((x1-x0)/C)+1,nz=Math.floor((z1-z0)/C)+1,cells=new Array(nx*nz);
+  for(let gi=0;gi<glow.length;gi++){const L=glow[gi],R=3*L[5],ax=Math.max(0,Math.floor((L[0]-R-x0)/C)),bx=Math.min(nx-1,Math.floor((L[0]+R-x0)/C)),az=Math.max(0,Math.floor((L[2]-R-z0)/C)),bz=Math.min(nz-1,Math.floor((L[2]+R-z0)/C));
+    for(let ix=ax;ix<=bx;ix++)for(let iz=az;iz<=bz;iz++){const k=ix*nz+iz;(cells[k]||(cells[k]=[])).push(L)}}
+  for(let i=0;i<n;i+=10){if(d[i+9]>.3)continue;const x=d[i],y=d[i+1],z=d[i+2];let r=0,g=0,b=0;const cl=cells[Math.floor((x-x0)/C)*nz+Math.floor((z-z0)/C)];
+    if(cl)for(let j=0;j<cl.length;j++){const L=cl[j],rad=L[5],dd=(x-L[0])**2+(y-L[1])**2+(z-L[2])**2;if(dd>rad*rad*9)continue;const q=L[4]*Math.exp(-dd/(rad*rad)),c=L[3];r+=c[0]*q;g+=c[1]*q;b+=c[2]*q}
     d[i+6]=d[i+6]*(amb+1.05*r)+.02*r;d[i+7]=d[i+7]*(amb+1.05*g)+.02*g;d[i+8]=d[i+8]*(amb+1.05*b)+.02*b}}
 function lrBuild(Pl,surf){const lv=Pl.lv;Pl.sol=Pl.sol.filter(s=>s[5]!=='c');const g=new GB(),gl=new GB(),rn=cvBrRng(9100+lv*77),glow=[],fires=[];
   const{X,D,HH,mw,mh,ch,F,two,cw,cd,zc0,zc1,zb0,zb1,ox,oz}=Pl,ST=[.34,.36,.4],STD=[.2,.21,.24],RK=[.27,.25,.235],RKD=[.2,.185,.175],DKC=[.2,.21,.235],HZ=[.95,.64,.1],WM=[1,.86,.68],CY=[.72,.93,1],BLK=[.06,.065,.075],PNL=[.26,.28,.31],WD=[.4,.3,.2];
@@ -444,8 +452,18 @@ addEventListener('mousemove',ev=>{const H=LR;if(!H)return;if(H.panel)return;cons
 addEventListener('mousedown',ev=>{const H=LR;if(!H||H.panel)return;const g=$('gl');if(ev.target===g||ev.target===$('ov')){if(!document.pointerLockElement){htLock();ev.stopImmediatePropagation();ev.preventDefault();return}if(H.site&&H.site.def&&H.site.def.onMouse)try{H.site.def.onMouse(H,ev.button,1)}catch(e){lrErr(e)}htLock();ev.stopImmediatePropagation();ev.preventDefault()}},true);
 {const o=ejectReset;ejectReset=function(){if(LR&&!LR.panel&&S&&S.player&&S.player.docked===(LR.dk||'lair'))return;return o.apply(this,arguments)}}
 // ---- each step: walk the deck, the stairs and the rooms
-function lrFloorAt(Pl,x,z,y){let best=null,room=null;for(const Z of Pl.zones){if(x<Z[0]||x>Z[1]||z<Z[2]||z>Z[3])continue;if(Z.lock&&LR&&LR.Pl===Pl&&!LR.priv)continue;if(Z.gate&&LR&&LR.Pl===Pl&&LR.gates&&LR.gates[Z.gate]&&!LR.gates[Z.gate].open)continue;const zy=Z.ramp?Z.ramp(z):Z.y;if(Math.abs(zy-y)>.55)continue;if(Z.ramp)return{y:zy,room:Z.room};if(best===null||Math.abs(zy-y)<Math.abs(best-y)){best=zy;room=Z.room}}return best===null?null:{y:best,room}}
-function lrFreeAt(H,x,z,y){const b=LRM.body;for(const s of H.Pl.sol){if(Math.abs(s[4]-y)>=.45)continue;if(Math.abs(x-s[0])<s[2]+b&&Math.abs(z-s[1])<s[3]+b)return false}
+function lrFloorAt(Pl,x,z,y){let best=null,room=null;const G0=LR_SG,Zs=G0&&G0.zones===Pl.zones&&G0.zn===Pl.zones.length?(G0.zm.get(Math.floor(x/G0.C)*65536+Math.floor(z/G0.C))||[]):Pl.zones;for(const Z of Zs){if(x<Z[0]||x>Z[1]||z<Z[2]||z>Z[3])continue;if(Z.lock&&LR&&LR.Pl===Pl&&!LR.priv)continue;if(Z.gate&&LR&&LR.Pl===Pl&&LR.gates&&LR.gates[Z.gate]&&!LR.gates[Z.gate].open)continue;const zy=Z.ramp?Z.ramp(z):Z.y;if(Math.abs(zy-y)>.55)continue;if(Z.ramp)return{y:zy,room:Z.room};if(best===null||Math.abs(zy-y)<Math.abs(best-y)){best=zy;room=Z.room}}return best===null?null:{y:best,room}}
+// (9 Dec 2026) the shape audit and the reach check (iwAutoSolid, run each time a place is built) ask lrFreeAt hundreds of
+// thousands of times; while they run, the solids are binned on a 2 m grid (lrSolGrid) and each ask reads only its own cell.
+// The floor zones are binned the same way (lrFloorAt), in their own order. The grids are built for one call and the arrays they were made from, so walking and every other caller go as before.
+let LR_SG=null;
+function lrSolGrid(sol){const C=2,b=LRM.body,m=new Map();for(const s of sol){const ax=Math.floor((s[0]-s[2]-b)/C),bx=Math.floor((s[0]+s[2]+b)/C),az=Math.floor((s[1]-s[3]-b)/C),bz=Math.floor((s[1]+s[3]+b)/C);
+    if((bx-ax+1)*(bz-az+1)>4000)return null;for(let ix=ax;ix<=bx;ix++)for(let iz=az;iz<=bz;iz++){const k=ix*65536+iz;let L=m.get(k);if(!L)m.set(k,L=[]);L.push(s)}}return{sol,n:sol.length,C,b,m}}
+function lrZoneGrid(g,zones){if(!g||!zones)return g;const C=g.C,m=new Map();for(const Z of zones){const ax=Math.floor(Z[0]/C),bx=Math.floor(Z[1]/C),az=Math.floor(Z[2]/C),bz=Math.floor(Z[3]/C);
+    if((bx-ax+1)*(bz-az+1)>40000)return g;for(let ix=ax;ix<=bx;ix++)for(let iz=az;iz<=bz;iz++){const k=ix*65536+iz;let L=m.get(k);if(!L)m.set(k,L=[]);L.push(Z)}}g.zones=zones;g.zn=zones.length;g.zm=m;return g}
+function lrSolWith(H,fn){const sv=LR_SG;try{LR_SG=H&&H.Pl&&H.Pl.sol?lrZoneGrid(lrSolGrid(H.Pl.sol),H.Pl.zones):null}catch(e){LR_SG=null}try{return fn()}finally{LR_SG=sv}}
+function lrFreeAt(H,x,z,y){const b=LRM.body,G0=LR_SG,sol=H.Pl.sol;if(G0&&G0.sol===sol&&G0.n===sol.length&&G0.b===b){const L=G0.m.get(Math.floor(x/G0.C)*65536+Math.floor(z/G0.C));if(L)for(const s of L){if(Math.abs(s[4]-y)>=.45)continue;if(Math.abs(x-s[0])<s[2]+b&&Math.abs(z-s[1])<s[3]+b)return false}}
+  else for(const s of sol){if(Math.abs(s[4]-y)>=.45)continue;if(Math.abs(x-s[0])<s[2]+b&&Math.abs(z-s[1])<s[3]+b)return false}
   if(y<.45)for(const s of H.dyn||[])if(Math.abs(x-s[0])<s[2]+b&&Math.abs(z-s[1])<s[3]+b)return false;return true}
 function lrTry(H,x,z){const f=lrFloorAt(H.Pl,x,z,H.y);if(!f||!lrFreeAt(H,x,z,f.y))return false;H.x=x;H.z=z;H.y=f.y;H.room=f.room;return true}
 function lrRefresh(H){const P=S.player,p=W.player,L=H.L,lv=(L.lvl||1)>=2?2:1,key=[lv,p.cls,L.berth?L.berth.cls:L.berthIn?'in':'-',lrOwner(L)?1:0].join('|');if(H.key===key)return;H.key=key;

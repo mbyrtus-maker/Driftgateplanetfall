@@ -66,10 +66,10 @@ async def main():
     chk('a loud shot within reach sends him searching where it was fired',r['st']==2 and r['srch'],r)
     # ---- bodies
     r=json.loads(await ev("""(()=>{const f=__iso(),H=LR,B=H.bd,R=H.Pl.rooms[f.room];const a=B.foes.find(o=>o!==f&&o.k!=='robot'&&!o.emp);a.off=false;a.dead=false;a.found=0;a.hp=60;stlKO(H,a,'melee');a.wakeT=1e12;a.x=f.x;a.z=f.z+5;a.y=f.y;a.room=f.room;
-      __put(f,12,Math.PI);B.stl.bodies=0;const A=alrOf(H);for(const k in A.rooms)A.rooms[k].t0=null;__tk(f,6);const one={found:!!a.found,st:f.st,bodies:B.stl.bodies,clock:A.rooms[f.room]?A.rooms[f.room].t0!=null:null};
-      const c=B.foes.find(o=>o!==f&&o!==a&&o.k!=='robot'&&!o.emp);c.off=false;c.dead=false;c.found=0;c.hp=60;stlKO(H,c,'stun');c.wakeT=1e12;c.x=f.x+1.5;c.z=f.z+5;c.y=f.y;c.room=f.room;f.yaw=0;f.srch.wait=0;f.st=2;f.pT=W.t;stlPerceive(H,f);
+      __put(f,12,Math.PI);B.stl.bodies=0;const A=alrOf(H);for(const k in A.rooms)A.rooms[k].t0=null;for(let i=0;i<80&&!a.found;i++)__tk(f,1);const one={found:!!a.found,st:f.st,bodies:B.stl.bodies,clock:A.rooms[f.room]?A.rooms[f.room].t0!=null:null};
+      const c=B.foes.find(o=>o!==f&&o!==a&&o.k!=='robot'&&!o.emp);c.off=false;c.dead=false;c.found=0;c.hp=60;stlKO(H,c,'stun');c.wakeT=1e12;c.x=f.x+1.5;c.z=f.z+5;c.y=f.y;c.room=f.room;f.yaw=0;f.srch.wait=0;f.st=2;f.pT=W.t;for(let i=0;i<80&&!c.found;i++){W.t+=.05;stlPerceive(H,f)}
       return JSON.stringify({one,two:B.stl.bodies,clock2:A.rooms[f.room]?A.rooms[f.room].t0!=null:'no panel'})})()"""))
-    chk('a body in his sight: found, he goes searching; the second body found starts that compartment\'s alarm clock',r['one']['found'] and r['one']['st']==2 and r['one']['bodies']==1 and not r['one']['clock'] and r['two']==2 and r['clock2'] in (True,'no panel'),r)
+    chk('a body in his sight: found after a moment (9 Dec 2026: no longer at once), he goes searching; the second body found starts that compartment\'s alarm clock',r['one']['found'] and r['one']['st']==2 and r['one']['bodies']==1 and not r['one']['clock'] and r['two']==2 and r['clock2'] in (True,'no panel'),r)
     # ---- non-lethal: the stun setting through a real shot; a knockout from behind; waking
     r=json.loads(await ev("""(()=>{const f=__iso(),H=LR,B=H.bd;__put(f,3,0);H.pitch=Math.atan2((f.y||0)+1.1-(bdEye(H)[1]),3);f.hp=1;f.armor=0;B.stun=true;B.heat=0;B.lock=0;B.swap=0;B.lastShot=-9;const k0=B.stl.ko,d0=B.stl.kill;let n=0;while(!f.dead&&n<20){B.lastShot=-9;bdShoot(H);n++}B.stun=false;
       return JSON.stringify({dead:f.dead,ko:!!f.ko,kos:B.stl.ko-k0,kills:B.stl.kill-d0,blue:B.fx.some(q=>q.me&&q.c&&q.c[2]===1)})})()"""))

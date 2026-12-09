@@ -4849,6 +4849,12 @@ The user: "Did you update hangar bays for station works and hangar bays on plane
 - **Brood gate:** a membrane over each vent of the three hive masses (nine). `pfBroodSwarm`'s swarm in space comes out of the membranes facing its quarry. The swarm at the exit ring over a surface is unchanged.
 - Checks: `tools/tests/bay2_launch.py`; previews `tools/previews/bays2_game.py` → `tools/previews/bays2/`.
 
+### A hangar bay on each maker's R&D station (Planetfall, 9 Dec 2026)
+The user, asking "What happened to the corporate stations?", then: "The corporate stations will need the hangar bay treatment instead of just the black block." Nothing had removed them (all twelve still stand 4.5 km from their host station and draw as before); their launch bay was still the model's plain dark recess. Now (`src/js/650_rdsbay.js`, on top of the docking bays) the CEO's launch bay at each tower's foot is a bay like a station's: the collar, the glowing field and the lit hangar seen through it, in the tower's own style (Halcyon, Varkesh, Ostrova, the freeports' plain work bay), the size of the model's recess (about 6.5 m across; Ostrova 5.5). Offline, the field and hangar dim. Graphics only: the station's systems, hit points and rules are unchanged, nothing docks there, and the security wing still launches round the tower (its fighters are about twice the bay's width).
+- Check: `tools/tests/rdsbay.py`. Preview: `tools/previews/rdsbay_game.py` → `tools/previews/rdsbay/` (`DG_GAME=` an older build for the before shots).
+- **Halcyon's bay moved clear of the lens (the user, 9 Dec 2026: "The halcyon bay is cut off by the hull"):** the lens disc's underside overhung the recess and hid the bay's top; its mouth is drawn 1.3 m lower and 1.3 m further out (`RDSB.sh`).
+- Not yet: the R&D stations are still missing from Contacts, radar and the map, so they are easy to miss (offered to the user).
+
 ### The cockpit view, rebuilt (Planetfall, 2 Dec 2026)
 The user: "the cockpit interior view rarely gets used because it lacks information" and "Fable can completely rework the cockpit view. It wasn't awesome to begin with." Code: `src/js/874_cockpit.js` (`ckDraw`); previews: `tools/previews/cockpit_game.py` → `tools/previews/cockpit/`.
 - **What V shows.** A full cockpit interior for every hull in its line's style (Halcyon smooth alloy and rounded glass; Varkesh angular gunmetal, hazard paint, segmented gauges; Ostrova ribbed violet lacquer, arched lens displays, diamond gauges; the Freehold line plated slab with corner-bracketed displays in the company colour; the Unbound welded scrap with crooked salvaged screens). The hull sets the frame (`CK_CLS`: strut weight, canopy bow, bubble canopy for scouts, bridge windows for the corvette) and its own instruments.
@@ -5601,10 +5607,10 @@ weapon (it was the sword's alone).
   round a body, a loud noise, a camera's report, or where he lost you after a fight), **spotted** (the boarding's own fight takes him
   over; he calls his compartment), **alarm** (the boarding's alarm, runners and lockdown). The HUD shows the run's level, a mark over
   each guard who has noticed you that fills as he grows sure (an arrow at the edge if he is out of view), and your noise.
-- **Noise:** footsteps by the floor (carpet 3.5 m, tile 5.5, plate 6.5, grating 9; running x1.9, crouched x0.3), shots (24 m; silenced
+- *Superseded (numbers): see "Playtest: slower stealth detection".* **Noise:** footsteps by the floor (carpet 3.5 m, tile 5.5, plate 6.5, grating 9; running x1.9, crouched x0.3), shots (24 m; silenced
   4), the torch while it cuts, a door you open. Heard within its reach (x0.75 through an open doorway, x0.4 through a shut door, nothing
   beyond the next compartment): suspicion, and he comes to look where it was; a shot sends him searching there.
-- **Bodies:** anyone down, dead or knocked out. The first guard or camera to see one sends that compartment searching; the second body
+- *Superseded (timing): see "Playtest: stealth round 2".* **Bodies:** anyone down, dead or knocked out. The first guard or camera to see one sends that compartment searching; the second body
   found starts that compartment's alarm clock (its runner). Bodies can't be moved yet (flag: dragging a body away is a natural next step).
 - **Non-lethal:** X, the stun setting (your shots put a man down unconscious: 85% damage, robots 30%, a little more heat, a blue beam);
   J, a knockout from behind (any weapon; the sword's takedown on the stun setting). The knocked out wake after 240 s and go searching.
@@ -5703,6 +5709,26 @@ back rooms as sabotage; the door lists **Heists** below the sabotage targets. Th
 - **Storyline:** Act V, "Pull a heist: through a service door, take a vault, a design or a prototype, and get it out".
 - **Not yet:** heist assignments and rumours pointing at a rich vault (sabotage has assignments; heists are freelance); co-op on a
   stealth run (each pilot's bag is already their own).
+
+### Heists: cutting the lab's lock, and clues to the codes (the user, 9 Dec 2026)
+(user: "For the prototype lab you should be able to cut the lock besides hacking it and maybe give a clue for a 4 digit and 5
+digit code") File `src/js/789_hslock.js`, checked in `tools/tests/heists.py`. Untuned: `HSL`.
+- **Cut the lock (prototype lab):** at the lab, F still hacks the lock; **T lights the torch** on it instead. Stay within 2 m and it
+  cuts through in 18 / 26 / 34 s by guard tier (the Plasma torch utility 2.5× faster), then the lab opens as a hack would. Every
+  second of cutting is a 12 m noise (a door's torch is 9): guards in reach turn suspicious and come to look. Step away or go down
+  and the torch goes out, but the cut so far stays; T lights it again. The trade: a hack is quiet and quick but a run of bad
+  guesses sets off the alarm; the torch can't fail, but it is slow and loud. Only the lab (the vault, archive and R&D lab are left
+  to the puzzle; extending the torch to the vault is an easy follow-up if wanted). In co-op the host cuts (guests' T is the host's).
+- **Clues to the code (every heist target):** the target's code is drawn when the run is built (`H.mis.hs.code`), and the staff
+  keep it written down: **cabinets with a note** stand in the back rooms (offices and crew rooms first; never the first room, the
+  lab itself or a stairwell). F at one reads it: some of the code's symbols in their places. The notes together leave **two
+  symbols to work out**: a 4-symbol code has one note with 2; a 5-symbol code has two notes, one with 2 and one with 1 (a 3-symbol
+  code, one note with 1). What you have read shows on the lock's panel ("From the notes you found: ■ ? ? ? ■"), with how many notes
+  are still out there; before any, the panel says where to look (and, at the lab, that T cuts it). The hacker drone's first
+  symbol still comes on top.
+- **Storyline:** no new objective; the Act V heist step ("Pull a heist ...") covers both ways in.
+- **Hooks for Fable:** the notes are a plain `cabinet` prop with station `hsclue<i>`; the cut has no sparks yet
+  (`H.bd.hs.cut` {on,d,need,x,z} while it burns), so a visual pass could add sparks and a glowing seam.
 
 ### Walk around step 6, stage 4: capture, the cell, escape and jailbreak (7 Dec 2026, Opus; for the user to tune live)
 File `src/js/16…yd_cell.js`, test `tools/tests/cell.py`, playtest group **Capture**. Untuned: `CELL`.
@@ -6241,6 +6267,40 @@ places". File `src/js/16…yo_hunt.js`, test `tools/tests/hunt.py`. Untuned: `MH
 - Unique drones are not built (a drone needs its own behaviour); Fable draws the unique gear's look.
 - **Storyline:** Act VII (the Vault), "Open an ancient vault".
 
+### Rival vault hunters fight (9 Dec 2026, Opus)
+The user, after a playtest: "Unless the other Vault hunters are going to engage in a firefight there's not much point in having
+them in the race." The cause: a rival on his way to a cache took the boarding drill's "on the move" step, which comes before its
+fight, so he walked past you without firing; and he and the ship's robots ignored each other. Now (`16…n_wkrival.js`, applies to
+every rival crew on a ruin or wreck walk, hunt ships included):
+- **He fights:** a rival with you (or a co-op pilot, or one of your soldiers) in sight stops on his way and fights with the guards'
+  own drill (cover, aim that tightens, bursts, venting). He strips no cache while he fights. He spots you by the guards' sight
+  (`BRD.g`: 45 m, his facing, 14 m by ear, all round once the alarm sounds); he no longer knows where you are the moment he comes
+  aboard (the old "hostile on sight"). The stealth runs' own sight (`STL`) is untouched: rivals were already outside it.
+- **He holds his ground:** a moment out of sight of whoever he fights (into cover, a robot behind a crate), he stays in the
+  drill for `WKR.hold` (3 s) before walking on, rather than drifting back to the caches mid-fight.
+- **He comes after you:** out of sight for `WKR.hold` (3 s), he goes to where he last saw you (within `WKR.chase`, 25 s, of losing
+  you), then back to the caches.
+- **The vault:** when a hunt ship's vault opens (fragments or torch), every rival standing hears it and makes for it; once it is
+  open they can strip it like any cache, so you hold it or lose its haul.
+- **Rivals and robots:** a robot fights a rival it notices, by the sight it uses on you; a rival fires on a robot that is awake (or
+  one you have turned) and slips past dormant ones. Rivals are always thought for, and so is an awake robot in a rival's
+  compartment. A rival or robot put down by the other is not your kill (`B.kills` unchanged); a rival's pack drops as before.
+- Untuned: `WKR.hold`, `WKR.chase`. Test: `tools/tests/rivfight.py`; `walkruins.py` now expects rivals not to know where you are
+  as they come aboard.
+### Mission music (Matt, 9 Dec 2026)
+Matt sent four tracks: "Vault hunting music", "Stealth missions", "Colony defense and assault missions" and "Heist music". Each
+kind of mission on foot now has its own track (`889_mismusic.js`, `MUS_MIS`), on the existing recorded-music system: streamed from
+`music/` beside the game (not embedded; the four add about 7.4 MB to the folder, nothing to `index.html`), loaded when first
+wanted, faded in over `MUS_FADE` (4 s) as you go in and out as you leave, replayed from the top after its end, on the Sound panel's
+music switch and volume. The first match wins:
+- `vault.mp3`: a hunt ship walked on foot (a co-op guest too, by the ship's site).
+- `heist.mp3`: heists.
+- `colony.mp3`: a colony war's drop zone on foot, either side (attack or defence).
+- `stealth.mp3`: every other quiet run (sabotage, assassinations, colony sabotage, cell break-ins, a mystery's quiet way in).
+While a mission track plays, the short boarding clip stays quiet. Ordinary ruin and wreck walks and boardings keep what they had.
+The tracks are re-encoded to 128 kbps and matched in loudness to the others (about -20 LUFS; the war track -18, like battle);
+credits in `CREDITS.md`. **Adding one:** an mp3 in `music/` and a line in `MUS_MIS`. Test: `tools/tests/mismusic.py`.
+
 ### Assassinations end in Fable's concept rooms (8 Dec 2026)
 The user: "Fable already did corporate office and throne rooms for assassinations." The run is now two stages. Stage 1 is the back-room stealth run on the station's own plan; it ends at "The throne room doors" (or "The chair's office doors"), where F slips through (`asStage2`). Stage 2 is a new `BD_SHIP` mission on Fable's room from `x_concept.js` (`cnPlan`, `H.cn` = the power or 'ceo', `H.cnM` = the maker): the antechamber, then the hall. Stage 1 ends with `M.asNext` set, so `asDone` waits for stage 2; being seen in either stage counts (`A.ident1`). In stage 2 the target takes the seated figure Fable put on the throne or behind the desk (`P.cn.target`), the elites stand at Fable's guard posts, the plan's other people are cleared away, and the plan's flames are drawn (`cnPost`). The retreat is back at the antechamber; the maintenance shaft stands by the target. `cnPlan` now takes the maker from `H.cnM` (it used the first maker). The `as_kill` jump stands you on free floor beside the seated target. Test: `tools/tests/assn.py`.
 
@@ -6301,7 +6361,7 @@ File `src/js/16…yq_vempty.js` (the vault rule), test `tools/tests/vempty.py`; 
 | `STL.cam.p` (a compartment's chance of a camera, by guard tier) | 35, 50, 65, 80% | 30, 40, 50, 60% | a home capital had 18 to 21 cameras, about 11 on the route, each a junction-box puzzle (over 3 minutes of puzzles a run); now about 14, 8 on the route; a Depot keeps 3 to 4 |
 
 **Kept, and why** (each still in its object):
-- **Stealth sight and noise (`STL`):** a guard sees 30 m (the median room is 16 m, the biggest 44 m, so a long hall still has a
+- *Superseded (numbers): see "Playtest: slower stealth detection".* **Stealth sight and noise (`STL`):** a guard sees 30 m (the median room is 16 m, the biggest 44 m, so a long hall still has a
   blind end), a cone of about 104 degrees, at once within 1.8 m; suspicion fills in 0.7 s point blank, about 2.7 s at the edge
   of sight, which leaves time to duck back. Footsteps reach a third of a median room on tile (5.5 m), half on grating (9 m), and
   crouching cuts them to under 3 m. A knockout lasts 240 s: a basic run is about 6 minutes inside, so a guard dropped early
@@ -6496,6 +6556,101 @@ it, the F prompt already says the same thing. (`682_interior.js`, the walk-aroun
 
 ### Plain source file names, phase 3 of the fork plan (9 Dec 2026)
 The user asked for phases 3 and 4 of the fork plan (https://claude.ai/artifact/2kqYL9SvjCqa5PEwTvGcw1). Phase 3: the 260 add-on files `16…_name.js` (load order once set by ever-longer z-chains, up to 34 z's) are now `NNN_name.js`, numbered 100 to 877 in steps of 3 in the order of `src/ORDER.txt` (`16_expansion.js` is `100_expansion.js`, `16f_factions.js` is `103_factions.js`, the last walk-around file is `877_walkfx.js`). Driftgate 1's core files (`01_core.js` to `15_multiplayer_dev.js`, `17_main.js`) keep their names. Every reference in comments, docs, agents and tools follows (559 in 235 files). `ORDER.txt` alone sets the order, so a new file takes a free number between its neighbours and a plain name. Check: the built game is byte-identical to the one before once old names are mapped to new. `onfoot_input.py`'s audit, which picked the on-foot files by their z-count, now takes every file numbered 670 or later except `874_cockpit.js` (the same 69 files plus the hotel).
+
+### Door signs stay inside their room (the user, 9 Dec 2026)
+Matt saw a "…RIVATE" sign poking through the wall of the Forge hall beside the Service passage door. It was the stairwell's
+locked-door sign ("Service passage · PRIVATE"): door signs are sized to their text (up to 6.4 m), and a door near a corner of a
+narrow room (the 5.8 m stairwell, passages, the Combat information centre, boarding hangars) slid the sign through the side wall
+into the room next door. An audit of 360 boarding layouts found such a sign in about one in three, and every freeport and station
+walk had three (stairs, office, upper passage). Fixed in `iwBuild` (`682_interior.js`): a door sign is clamped to its own room's
+wall (0.15 m clear) and slid along the lintel away from the corner; the lettering shrinks to fit when it must.
+
+### Wanted in space: on-foot heat follows you out (the user, 9 Dec 2026)
+(user: "Not sure my gained heat on foot is following me in space?") Heat was already one number per power (`P.heat`), shared on
+foot and in flight, but in flight it only made customs scans a little likelier (which matter only with contraband aboard), it
+cooled 3 a minute (25 heat from being seen on a sabotage run was gone in about 8 minutes), and ships turned hostile only after
+you ran from a scan. The user chose **Wanted in space** (`880_wanted.js`):
+- **Hot (35 and up):** a patrol, escort, picket or frigate of that power within 900 m in its space stops you at once (a 3 s scan,
+  shorter than customs' 5 s), contraband or not. **Pay** a fine of 20 cr a point of heat (to that power's treasury by
+  `transfer()`, standing −3, heat drops to 15, Warm), **bribe** (half the fine; refused as any bribe can be, and a refusal adds
+  heat; if it works heat drops to 30, Warm) or **run** (the usual run: heat ×2 +40, hunted). Contraband found on a wanted pilot is
+  handled as before, with the wanted fine added to the surrender fine. No answer in 15 s pays the fine. After a stop the same power
+  leaves you be for 90 s.
+- **Burning (70 and up):** that power's ships attack on sight, whether or not you ran from a scan.
+- **Cooling:** heat cools at half its usual rate while you are out flying (docked or on foot it cools as before; the Lair, the
+  hotel and the beds still speed it up).
+- Sworn pilots are not scanned, as before. Credits only move, so the ledger is unchanged. UNTUNED: `WNT`.
+- Test: `tools/tests/wanted.py` (in the quick suite): a clean pilot at Warm is not stopped, at Hot is; paying, a bribe and running;
+  Burning hostile without a run; flying cools at half speed; a live patrol stops a hot pilot once and not again at once; ledger
+  exact throughout.
+### Throne room playtest fix: the ruler seated, the pilot free to walk (9 Dec 2026)
+Matt: in the playtest "In the throne room, the target in front of you" the leader wasn't on the throne and he couldn't move.
+- **The seat:** the target was seated by `asSetup`, then stealth's first frame (`stlInit`) stood every guard up ('ready') and the decks' floor snap (`bdDeckTick`) put every foe's figure on the floor, so the ruler stood sunk in the throne. The target now keeps a `v.seat` (height and pose), put back after both (`asSeat` in `823_assn.js`) until it is knocked out or killed. This held in a real run's stage 2 as well, not only the playtest.
+- **The walk:** `ptAsAtTarget` placed the pilot 1.8 m in front of the ruler, which the nav grid called free but is inside the throne's solid, so every step was refused. It now tries 1.3 to 4 m on each side and takes the first spot the walker's own collision (`lrFreeAt`) allows.
+- Test: `tools/tests/assn.py` checks both (fails before the fix, passes after).
+
+### Playtest: slower stealth detection, frags hurt robots more (9 Dec 2026, Opus)
+The user: "Frag grenades need to do a little more damage to robots, stealth detection is a little to fast I can't even assassinate
+guards atm." Test `tools/tests/stlsneak.py` (a calm guard at his post; you come up from 8 m, five times each at a different point
+of his glance).
+- **What was wrong, measured:** walking up behind a calm guard made him suspicious every time (once he saw you outright): each
+  footstep he heard added 0.3 suspicion, so two steps on plate were enough; and his glance (±31°) with a 7 m edge-of-eye zone left
+  only a narrow wedge behind him. From 70° to the side or the front at a walk he saw you outright.
+- **Now** (`STL`): `sus.rate` 1.5 → 1.1 (full view point blank fills in about 0.9 s, at the edge of sight about 3.6 s);
+  `g.peri` 7 → 5 m and `g.peripK` 0.3 → 0.15 (the edge of the eye is slower and shorter); `g.glance` 0.55 → 0.35 rad (±20°);
+  `noise.stepSus` 0.3 → 0.12 a heard step, with a running step `noise.runSus` x2.5 (0.3, as before: running behind a guard still
+  turns him); `noise.crouch` 0.3 → 0.25 (a crouched step on plate carries 1.6 m, inside knockout reach 1.9 m).
+- **Result:** from behind, crouched or walking, you reach knockout range 5 times in 5 without him turning (his suspicion peaks at
+  0.15 walking, 0.04 crouched); before, walking failed 5 of 5. From the side at a walk he turns suspicious (stares, then comes to
+  look) instead of spotting you at once; from the front the same. Running behind him is still heard.
+- **Frags on robots** (`BRD.blast.robotK`, new, 1.75): a blast does 1.75 times its damage to a robot (the boarding's robots and
+  emplacement guns; mines too). Three frags in a robot's lap leave it with no armour and 96 of 300 hull (before: 61 armour and
+  208 hull), so a stack of frags plus some fire finishes one.
+### Cockpit canopies seated into their hulls (9 Dec 2026)
+The user, with two hangar pictures of the Halcyon Swift and Kite: "That cockpit still sits too high on the hull" and "That cockpit also sits too high on the hull". The glass canopy domes were placed at a fixed height over hulls that taper under them, so they sat on top of the hull with half or more of their height showing (the Swift 54%, the Osprey 63%, the Heron 93%, the Pelican's clear of the nose it slopes down to), and on the nose's slope their front ends stood off it. Close up on foot in a hangar that read as a dome perched on the ship.
+- **Fix, one rule for every ship:** `Mesh.seat_canopies()` in `tools/brood.py`, run from `out()` before `seat_floaters` on ships (`AUTOSEAT`). `blob()` notes every canopy (a glass blob drawn long and low). For each, rays straight down at its middle and near each end find the hull under it; a canopy showing more than `CANOPY_VIS` (0.28) of its height is lowered until it shows that share, and pitched (up to 15°) to follow the hull's slope under it. A canopy with no hull close under its middle is left (the Rampart's); the move may lower the model's box top only where height is not its longest side (the pack scales by the longest side), so sizes are unchanged. The capitals' bridge glass is left alone (`CANOPY_ON` off for the Sovereign, Bastille and Cathedral). `M.canopy_keep=True` keeps a builder's canopies; `DG_NOCANOPY=1` turns the rule off; `DG_SEATLOG=1` lists each move.
+- **Seated (35 ships, 38 canopies):** Swift, Kite, Osprey, Wren, Plover, Heron, Tern, Albatross, Pelican, Lark, Skylark, Condor, Harrier, Architect, Gannet (Halcyon); Foundry, Bombard (Varkesh); Mote, Wisp, Vigil, Glim, Lumen, Delve, Drift, Cairn, Monolith, Oracle, Obelisk, Sentinel, Loom, Vesper (Ostrova); Raider, Skiff, Corsair, Plunderer, Wrecker (Unbound). Only the Wren's, Wrecker's and Albatross's pack entries moved (their points shift by up to .013 with the box centre); every other index entry is identical. `mdlcheck.py` is clean on all of them; `mdlgaps.py` shows only the Vesper's slug, as meant.
+- **Flight unchanged otherwise:** the cockpit view (V) does not use the model, and stats, hit sizes and mounts are the class's own. Before/after sheets: `cockpits/all_ships_1.png`, `all_ships_2.png` and the Swift in a freeport hangar and in flight (`cockpits/swift_*.png`) in the project files.
+### On foot, your ship is out of the world (Matt, 9 Dec 2026; built)
+Matt hit a "Hull breached" screen in the playtest jump "On foot at a drop zone: your side's companies beside you", pressing F in "At a drop zone in a ground war" landed him on the merchant pads, and flight prompts ("F — dock at …") showed during every on-foot action. His rule: "Ship technically shouldn't exist in the world while I'm on a walk around."
+- **Cause of the crash:** the jump set `p.landed=true` instead of a real ground landing (`{pfg:1,…}`), so the landed tick read it as an asteroid landing, "the rock broke up", the ship lifted off in hover and flew on with nobody at the helm until it hit a hill (`pfCrash`). The jump also left the colony pad's take-off animation running, which held the ship at the merchant pads, 900 m from the zone. Both fixed in `ptCwar` (`826_cwar.js`).
+- **F at a drop zone:** the zone answered only the mine key (E) on a planet, while every prompt says F. Now F (act), set down or low and slow at a zone of a ground war you fight in, lands troops and supplies or, with nothing aboard, takes you in on foot. Anywhere else F is unchanged.
+- **The ship out of the world** (`883_footship.js`): on foot (LR) or in a hotel room (HT) and not docked, `ghostSync` takes the ship out of space as it does for a docked one (not seen, targeted, hit or rendered), and `playerUpdate` does not run for it, so it cannot fly, fall or crash. The HUD shows no flight prompt while on foot, and the act key never reaches the ship. Back aboard, the ship is where you left it.
+- Test: `tools/tests/cwar.py` (F at the zone goes in; on foot the ship is out of the world and not hit; back aboard it is set down, no crash).
+
+### Playtest: stealth round 2, no all-round vision, bodies take a moment (9 Dec 2026, Opus)
+The user: "Stealth seems very hard still, things have almost 360 degree vision and detect bodies etc very quickly." Measured in
+`tools/tests/stlsneak.py` (you standing still 6 m from a calm guard at 24 bearings for 6 s; bodies placed in front and behind him).
+- **Found:** a body was found the instant it was in a guard's or camera's cone (anywhere within 20 m), and any body within 3 m
+  in any direction. A suspicious guard looking round swung his head ±52°, a searching one ±63°, on top of his 104° cone: about
+  230° covered, and a search walks him round, so a searching guard noticed you at every bearing. A calm guard at his post covers
+  about 120° of the circle (unchanged since the first playtest fix).
+- **Now** (`STL`): a body takes a moment to make out: `body.t` 1.6 s up close, longer further off (x(0.5 + distance/see));
+  `body.see` 20 → 14 m; all-round only within `body.near` 1.5 m (was 3); what he had made out fades when it leaves his view.
+  Cameras use the same rule. The guard's cone `g.fov` cos 0.62 → 0.7 (about 92° wide, was 104°); a suspicious guard's look round
+  `sus.lookAmp` 0.5 rad (was 0.9), a searching guard's `search.lookAmp` 0.6 (was 1.1); a searcher's fill `sus.search` x1.5 →
+  x1.2, a wary guard's `sus.waryK` x1.25 → x1.1; a robot's sweep `r.sweep` 0.9 → 0.6 rad.
+- **Result:** a body 8 m in front of a guard is found after 1.75 s (was 0.1), 3 m in front 1.15 s; behind him at 3 m, never (it
+  was found within 3 m whatever way he faced). Sneaking up from behind still works 5 in 5. A searching guard who walks his search
+  points still turns all the way round over a few seconds: keep out of his sight while he searches.
+
+### The lag spike on "Walk around" (Matt, 9 Dec 2026; built)
+Matt: "There's a lag spike when I hit walk around". Profiled entering a Station on foot (headless Chromium, software GL): not a
+shader compile (no shader is compiled on the way in). The place is built on its first frame on foot, and two parts of that build
+were slow: **the lamp bake** (`lrBake`, every vertex against every lamp: 767,000 vertices and 485 lamps at a Station, about
+2.4 s there) and **the walk-through audit** (`iwAutoSolid`: `iwGeoAudit` and `iwReach` asking `lrFreeAt`/`lrFloorAt`, each a
+scan of every solid and floor zone, about 0.9 s). Meanwhile the dock menu stood frozen on screen.
+- The bake bins the lamps on a grid over the floor plan; each vertex reads only the lamps whose reach (3 radii, as before)
+  covers its cell, in the same order. Colours are identical to the old bake (checked on a real Station mesh: no difference);
+  about 5x faster (2.4 s to 0.5 s there).
+- While the audit runs, the solids and floor zones are binned on a 2 m grid (`lrSolWith`, `LR_SG`); results identical (same
+  audit, same reach, same solids); about 4x faster. Walking and every other caller use the plain scans as before.
+- `886_walkveil.js`: "Walk around" (Station, Depot, colony, Lair) puts up a dark veil at once, shows it for one frame, builds
+  the place on the next and fades the veil off (0.35 s), so the moment reads as stepping off, not a freeze.
+- Total first frame at a Station in the test machine: about 4.2 s before, about 1.4 s after (a real GPU machine is faster still).
+- Not changed: a place is rebuilt whole when its people change, e.g. an independent pilot arriving in the system adds a
+  "stranger" at the bar (`wkGiversAt` is in the site key). In a brand-new galaxy that happens a few seconds in, as the first
+  independents spawn. That rebuild is now about a third of its old cost too.
 
 ### Registered layers for the eight most-extended functions, phase 4 of the fork plan (9 Dec 2026)
 The eight functions with the most wrappers no longer get reassigned: each is a base (`dockActionBase`, `strategicTickBase`, ...) plus a list of layers that systems register, and the named function composes them. `dockAction` (`DOCK_ACT`, 105 layers), `strategicTick` (`TICK_H`, 98), `ledger` (`LEDGER_H`, 33), `worldUpdate` (`WORLD_H`, 29), `jobsList` (`JOBS_H`, 29), `dockClick` (`DOCKCLICK_H`, 28), `hudUpdate` (`HUD_H`, 25), `renderDock` (`RDOCK_H`, 25): 372 wrappers in 159 files. `hookable()` in `01_core.js` holds them.

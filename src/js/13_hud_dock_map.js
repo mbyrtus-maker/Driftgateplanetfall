@@ -64,6 +64,8 @@ function hudUpdateBase(){hudFit();
   let pr='',alert=false;
   if(flashMsg&&performance.now()-flashMsg.t<2600){pr=flashMsg.m;alert=flashMsg.alert}
   else if(W.docking)pr='';
+  // (9 Dec 2026, Matt: "I shouldn't be getting ship commands on a walk around screen") on foot (LR) or in a hotel room (HT): no flight prompt
+  else if(LR||HT)pr='';
   // (8 Dec 2026) on the corvette's deck or in a gunner seat the interact key is the deck's (a station, standing up): no flight prompt on it
   else if(W.cvBr||W.cvSeat)pr='';
   else if(!P.docked&&!W.dead){const ch=dockChoice();if(ch&&ch.k==='frigate')pr=`${actKey()} — board ${ch.e.tok.name}${fGuest(ch.e.tok)?' (take command or ride as a guest)':''}`;else if(ch&&ch.k==='land')pr=hyp(p.vx,p.vy,p.vz)>LAND_SPD?`Slow below ${LAND_SPD} m/s to land on this asteroid`:`${actKey()} — land on the asteroid (power down, hide from radar)`;else if(ch&&ch.k==='turret')pr=`${actKey()} — man the heavy bomber's turret`;const E=ch&&(ch.k==='station'||ch.k==='outpost')?ch.e:null;if(E){if(canDock(E))pr=`${actKey()} — dock at ${E.type==='station'?E.name:E.o.name}`;else if(E.type==='outpost'&&(!E.o.owner||E.o.breached))pr=opClaimPrompt(P,E.o)}}

@@ -72,6 +72,8 @@ function huOpen(H,h,how){const M=H.mis,P=S.player,q=huOf(P,h.id);M.huOpen=1;bdSn
   if(h.kind==='rare'&&h.ug&&!h.ugGiven){const U=MHU_UG[h.ug],F=bdFoot();F.own[U.t][h.ug]=1;h.ugGiven=pkeyOf(P);msg+=` Inside, waiting: ${U.name}. It is yours.`}
   if(h.kind==='small'){const R=huAll().find(x=>x.kind==='rare');if(R&&huLead(P,R))msg+=' And a star chart scratched into the vault door: a bigger ship, deeper down.'}
   if(q){q.st='done';q.T=S.T}if(h.kind==='rare')h.doneBy=pkeyOf(P);bdSay(H.bd,msg);try{keyFeed(pkeyOf(P),'⌖ '+msg,'good')}catch(e){}try{stEv(P,'hunt_vault')}catch(e){}}
+// (9 Dec 2026) the rival crew hears the vault open and makes for it (16…n_wkrival.js)
+{const o=huOpen;huOpen=function(H,h,how){const r=o.apply(this,arguments);try{wkRivHear(H,'the vault')}catch(e){lrErr(e)}return r}}
 // ---- the journal: the hunts you are on
 function huJournalHtml(P,inDock){const L=huAll().map(h=>[h,huOf(P,h.id)]).filter(x=>x[1]&&(x[1].st!=='done'||S.T-(x[1].T||0)<1800));if(!L.length)return'';const btn=(arg,t)=>`<button class="btn sm" type="button" ${inDock?'data-act':'data-lr'}="hudec" data-arg="${arg}">${t}</button>`;
   return`<div class="lab" style="margin:4px 0 6px;text-align:left">Hunts</div><div style="text-align:left">${L.map(([h,q])=>{let next=MHU_ST[q.st];if(q.st==='frag')next=`Key fragment${h.kind==='rare'?'s':''}: ${huFragTxt(h)}${h.kind==='rare'?` (${(q.arch?1:0)+(q.trap?1:0)} of 2)`:''}`;if(q.st==='log'){const R=S.stations[h.col];next=`The collector at ${R?R.name+' ('+DEF[R.sid].name+')':'?'}`}if(q.st==='ship'){const s=huSite(h);next=`The ship: ${s&&s.sid?`in the Deep band of ${PLANETS[s.sid].name}`:s?`drifting in ${DEF[s.sec]?DEF[s.sec].name:'deep space'}`:'?'}. Go aboard on foot (the mining key beside it) and open the vault`}

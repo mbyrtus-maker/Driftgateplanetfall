@@ -34,18 +34,18 @@
 // UNTUNED: every number in STL (no simulated fights: the user tunes these live).
 const STL={on:true,
   // sight: cos of the cone's half-angle, range, at-once range, the edge of the eye (a slow fill within 'peri' m), how far a calm guard glances either side
-  g:{fov:.62,see:30,near:1.8,periCos:-.05,peri:7,peripK:.3,glance:.55},
-  r:{fov:.5,see:24,near:1.5,sweep:.9,sweepSpd:.32},
+  g:{fov:.7,see:30,near:1.8,periCos:-.05,peri:5,peripK:.15,glance:.35},
+  r:{fov:.5,see:24,near:1.5,sweep:.6,sweepSpd:.32},
   // suspicion: a second's fill at point blank in full view, the share left at the edge of range, crouched, still, moving fast,
   // searching; drain a second unseen; the suspicious mark; seconds he stands and stares before walking over; seconds he looks
   // round once there; seconds he stays wary afterwards (fills x wary)
-  sus:{rate:1.5,far:.25,crouch:.5,still:.6,fast:1.35,search:1.5,decay:.18,susp:.35,hold:1.2,look:4,wary:40,waryK:1.25,robot:1.2},
+  sus:{rate:1.1,far:.25,crouch:.5,still:.6,fast:1.35,search:1.2,decay:.18,susp:.35,hold:1.2,look:4,wary:40,waryK:1.1,robot:1.2,lookAmp:.5},
   patrol:{p:.4,spd:1.25,pause:[3,7],pts:3},
-  search:{t:22,look:2.5,spd:2,r:5,pts:3,dispatch:2},
+  search:{t:22,look:2.5,spd:2,r:5,pts:3,dispatch:2,lookAmp:.6},
   // noise: a step's reach (m) by floor, x for running and for crouching; shots, silenced shots, the torch (each cut second),
   // a door opened; through an open doorway / a shut door; what a heard step adds to suspicion (at the source, falling off)
-  noise:{floor:{carpet:3.5,tile:5.5,plate:6.5,grate:9},run:1.9,crouch:.3,shot:24,silent:4,torch:9,door:6,open:.75,shut:.4,stepSus:.3,max:17},
-  body:{see:20,alarmAt:2},
+  noise:{floor:{carpet:3.5,tile:5.5,plate:6.5,grate:9},run:1.9,crouch:.25,shot:24,silent:4,torch:9,door:6,open:.75,shut:.4,stepSus:.12,runSus:2.5,max:17},
+  body:{see:14,near:1.5,t:1.6,alarmAt:2},
   ko:{wake:240,reach:1.9,cone:.5,cd:.8},
   stun:{dmg:.85,robot:.3,heat:1.15},
   cam:{p:[.3,.4,.5,.6],box:[2.4,3,3.8,4.8],fov:.8,see:17,rate:1.1,sweep:.65,sweepSpd:.4,empT:30,cool:6,send:2},
@@ -116,8 +116,14 @@ function stlPerceive(H,f){const B=H.bd,t=W.t,rb=f.k==='robot',K=rb?STL.r:STL.g,d
   if(f.sus>=1){stlSpot(H,f);return}
   if(s&&f.sus>=STL.sus.susp){if(f.st<1){f.st=1;f.stT=t;f.atInv=0;f.path=null;stlNote(H,f,'?')}if(f.st===1)f.inv={x:f.lx,z:f.lz,until:t+30}}
   // the bodies he can see
-  for(const b of B.foes){if(b===f||!b.dead||b.found||b.k==='robot')continue;const dx=b.x-f.x,dz=b.z-f.z,d=Math.hypot(dx,dz);if(d>STL.body.see)continue;if(Math.cos(stlAng(Math.atan2(dx,dz)-f.yaw))<K.fov&&d>3)continue;
-    if(bdLOS(H,up,[b.x,(b.y||0)+.35,b.z])){stlBody(H,b,f);break}}}
+  stlBodyLook(H,f,f,K.fov,STL.body.see,up,dtp)}
+// a body in view takes a moment to make out: STL.body.t s up close, longer further off (x(0.5 + d/see)); within STL.body.near any way he faces.
+// Out of view again, what he had made out fades at the same pace.
+function stlBodyLook(H,o,f,fov,see,from,dtp){const B=H.bd,K=STL.body;let hit=null,hd=0;
+  for(const b of B.foes){if(b===o||!b.dead||b.found||b.k==='robot')continue;const dx=b.x-f.x,dz=b.z-f.z,d=Math.hypot(dx,dz);if(d>see)continue;if(Math.cos(stlAng(Math.atan2(dx,dz)-f.yaw))<fov&&d>K.near)continue;
+    if(bdLOS(H,from,[b.x,(b.y||0)+.35,b.z])){hit=b;hd=d;break}}
+  if(!hit){o.bodyA=Math.max(0,(o.bodyA||0)-dtp/K.t);return}if(o.bodyB!==hit){o.bodyB=hit;o.bodyA=0}
+  o.bodyA+=dtp/(K.t*(.5+hd/see));if(o.bodyA>=1){o.bodyA=0;o.bodyB=null;stlBody(H,hit,o)}}
 // he has you
 function stlSpot(H,f){const B=H.bd,t=W.t,rb=f.k==='robot',G0=rb?BRD.r:BRD.g;f.seen=true;f.alertT=Math.min(f.alertT,t+G0.react);f.burst=G0.burst;f.lost=t;f.thr=bdEye(H);f.st=3;f.sus=1;f.inv=null;f.srch=null;f.beat=null;f.path=null;
   if(!rb&&!f.called&&!f.callT)f.callT=t+BRD.stir.call;B.stl.spots++;if(rb)B.stl.rec++;else if(!f.wit){f.wit=1;B.stl.wit++}if(bdHas(B,'disguise'))B.blown=true;
@@ -140,9 +146,9 @@ function stlMove(H,f,dt){const t=W.t,n=f.n,rb=f.k==='robot',G0=rb?BRD.r:BRD.g;le
     if(f.st===1&&t-f.stT>STL.sus.hold+STL.sus.look&&f.sus<.15)stlCalm(H,f);if(f.st===2&&t>f.srch.until)stlCalm(H,f);if(n){n.yaw=f.yaw}return}
   if(f.st===1&&f.inv){const q=f.inv;if(t<f.stT+STL.sus.hold){look=Math.atan2(q.x-f.x,q.z-f.z);act='raise'}
     else if(!f.atInv){if(bdGoTo(H,f,q.x,q.z,dt,STL.patrol.spd*1.15)||Math.hypot(q.x-f.x,q.z-f.z)<1.2){f.atInv=t;f.lookB=f.yaw}mv=true}
-    else{look=f.lookB+Math.sin((t-f.atInv)*1.4)*.9;act='raise';if(t-f.atInv>STL.sus.look&&f.sus<.15)stlCalm(H,f)}}
+    else{look=f.lookB+Math.sin((t-f.atInv)*1.4)*STL.sus.lookAmp;act='raise';if(t-f.atInv>STL.sus.look&&f.sus<.15)stlCalm(H,f)}}
   else if(f.st===2&&f.srch){const S0=f.srch;if(t>S0.until)stlCalm(H,f);else{const p=S0.pts[S0.i];if(!S0.wait){if(bdGoTo(H,f,p[0],p[1],dt,STL.search.spd)||Math.hypot(p[0]-f.x,p[1]-f.z)<1){S0.wait=t+STL.search.look;S0.ly=f.yaw}mv=true}
-      else{look=S0.ly+Math.sin((t-S0.wait)*1.6)*1.1;act='raise';if(t>S0.wait){S0.wait=0;S0.i=(S0.i+1)%S0.pts.length}}}}
+      else{look=S0.ly+Math.sin((t-S0.wait)*1.6)*STL.search.lookAmp;act='raise';if(t>S0.wait){S0.wait=0;S0.i=(S0.i+1)%S0.pts.length}}}}
   else if(f.beat){const b=f.beat,p=b.p[b.i];if(t<b.w)look=b.ly+Math.sin(t*.7+(f.ph0||0))*STL.g.glance;else if(bdGoTo(H,f,p[0],p[1],dt,STL.patrol.spd)||Math.hypot(p[0]-f.x,p[1]-f.z)<.4){const K=STL.patrol.pause;b.w=t+K[0]+Math.random()*(K[1]-K[0]);b.ly=f.yaw;b.i=(b.i+1)%b.p.length}else mv=true}
   else if(f.post){const q=f.post;if(Math.hypot(f.x-q.x,f.z-q.z)>.3){bdGoTo(H,f,q.x,q.z,dt,STL.patrol.spd);mv=true}else look=q.yaw+Math.sin(t*.35+(f.ph0||0))*STL.g.glance}
   f.crouch=0;f.h=G0.h;const mvg=bdGait(f,n,dt,mv?null:look);if(n){n.stl=f.st;if(n.fig)n.fig.act=mvg?'walk':act}}
@@ -154,16 +160,16 @@ function stlMove(H,f,dt){const t=W.t,n=f.n,rb=f.k==='robot',G0=rb?BRD.r:BRD.g;le
   if(t-(f.pT||0)>.15)stlPerceive(H,f);if(f.seen)return o.apply(this,arguments);stlMove(H,f,dt)}}
 // ---- noise: who hears it, by how far and what lies between
 function stlReach(H,ra,rb){if(!ra||!rb||ra===rb)return 1;let k=0;for(const D of H.Pl.doors){if(!(D.A&&D.B))continue;if(!((D.A.id===ra&&D.B.id===rb)||(D.A.id===rb&&D.B.id===ra)))continue;const g=D.gate&&H.gates[D.gate];k=Math.max(k,g&&!g.open?STL.noise.shut:STL.noise.open)}return k}
-function stlHear(H,x,z,R,loud){const B=H.bd,t=W.t,rm=bdRoomAt(H,x,z);B.stl.noise=Math.max(B.stl.noise,R);B.stl.noiseT=t;
+function stlHear(H,x,z,R,loud,sk){const B=H.bd,t=W.t,rm=bdRoomAt(H,x,z);B.stl.noise=Math.max(B.stl.noise,R);B.stl.noiseT=t;
   for(const f of B.foes){if(f.dead||f.off||f.seen||f.emp||f.alrRun)continue;const fr=bdRoomAt(H,f.x,f.z)||f.room,k=stlReach(H,rm,fr),d=Math.hypot(f.x-x,f.z-z);if(!k||d>R*k)continue;f.zz=false;
-    if(loud){stlSearch(H,f,x,z);continue}const a=STL.noise.stepSus*(1-d/(R*k));f.sus=Math.min(.95,f.sus+a);
+    if(loud){stlSearch(H,f,x,z);continue}const a=STL.noise.stepSus*(sk||1)*(1-d/(R*k));f.sus=Math.min(.95,f.sus+a);
     if(f.sus>=STL.sus.susp&&f.st<1){f.st=1;f.stT=t;f.atInv=0;f.path=null;stlNote(H,f,'?')}if(f.st===1)f.inv={x,z,until:t+30}}}
 // ---- the run's own tick: your steps, the torch, the cameras, the knocked out coming round, the ladder
 {const d=BD_SHIP.def,o=d.bdTick;d.bdTick=function(H,dt){const r=o.apply(this,arguments);try{if(stlOn(H))stlTick(H,dt)}catch(e){lrErr(e)}return r}}
 function stlTick(H,dt){const B=H.bd,X=B.stl,t=W.t,K=H.keys||{},N=STL.noise;
   // your footsteps
   {const dd=Math.hypot(H.x-X.sx,H.z-X.sz);X.sx=H.x;X.sz=H.z;if(dt>0)X.spd=(X.spd||0)+(clamp(dd/dt,0,12)-(X.spd||0))*Math.min(1,dt*8);if(dd<3&&!B.down)X.stepD+=dd;if(X.stepD>BRD.stepLen*.5){X.stepD=0;const R=H.Pl.rooms[bdRoomAt(H,H.x,H.z)||H.room],run=(K.ShiftLeft||K.ShiftRight)&&B.crouch<.5;
-      const rr=N.floor[stlFloor(R)]*(B.crouch>.5?N.crouch:run?N.run:1);stlHear(H,H.x,H.z,rr,false)}}
+      const rr=N.floor[stlFloor(R)]*(B.crouch>.5?N.crouch:run?N.run:1);stlHear(H,H.x,H.z,rr,false,run&&!(B.crouch>.5)?N.runSus:1)}}
   if(t-X.noiseT>.6)X.noise=Math.max(0,X.noise-dt*20);
   // the torch is heard while it cuts
   if(B.cut&&B.cut.on&&t>(X.torchT||0)){X.torchT=t+1;stlHear(H,B.cut.x,B.cut.z,N.torch,false)}
@@ -184,7 +190,7 @@ function stlCams(H,dt){const B=H.bd,t=W.t,K=STL.cam;for(const c of H.cams||[]){i
   const s=B.alarm?null:stlSees(H,f,C,from);if(s&&t>c.cool){c.sus=Math.min(1,c.sus+stlFill(H,f,C,s,dtp,true)*K.rate/STL.sus.robot);c.lx=H.x;c.lz=H.z}else c.sus=Math.max(0,c.sus-STL.sus.decay*dtp);
   c.st=c.sus>=1?2:c.sus>.15?1:0;
   if(c.sus>=1){c.sus=.5;c.cool=t+K.cool;B.stl.rec++;bdSnd('hackBad',.4);bdSay(B,'A camera has you: recorded, and guards are coming to look');stlDispatch(H,c.lx,c.lz,K.send,null,false);stlFx(H,'spot',{cam:c})}
-  for(const b of B.foes){if(!b.dead||b.found||b.k==='robot')continue;const dx=b.x-c.x,dz=b.z-c.z,dd=Math.hypot(dx,dz);if(dd>K.see||Math.cos(stlAng(Math.atan2(dx,dz)-c.yaw))<K.fov)continue;if(bdLOS(H,from,[b.x,(b.y||0)+.35,b.z])){stlBody(H,b,c);break}}}}
+  stlBodyLook(H,c,f,K.fov,K.see,from,dtp)}}
 // ---- non-lethal: the stun setting and knockouts
 let STL_NL=null;
 function stlKO(H,f,cause){const B=H.bd,t=W.t;f.dead=true;f.ko=true;f.deadT=t;f.hp=0;f.cv=null;f.crouch=0;f.path=null;f.wakeT=t+STL.ko.wake;f.st=0;f.sus=0;f.inv=null;f.srch=null;

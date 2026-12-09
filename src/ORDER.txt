@@ -204,6 +204,7 @@ js/640_unbraid.js
 js/643_bays.js
 js/646_baydock.js
 js/649_bays2.js
+js/650_rdsbay.js
 js/652_landbays.js
 js/655_capgroup.js
 js/658_indgas.js
@@ -250,6 +251,7 @@ js/778_planart.js
 js/781_stealth.js
 js/784_sabotage.js
 js/787_heist.js
+js/789_hslock.js
 js/790_cell.js
 js/793_trav.js
 js/796_zerog.js
@@ -280,5 +282,9 @@ js/868_wknav.js
 js/871_plock.js
 js/874_cockpit.js
 js/877_walkfx.js
+js/880_wanted.js
+js/883_footship.js
+js/886_walkveil.js
+js/889_mismusic.js
 js/17_main.js
 end.html
