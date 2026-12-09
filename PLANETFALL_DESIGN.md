@@ -6687,3 +6687,9 @@ everything from the persistent server chat (the user: "they are all in the desig
 5. The Devouring: the chrysalis, the Queen in flight, boarding the Queen.
 6. Grades: slot points, a range of grades, makers reset when their station falls.
 7. The week-long run ("How to check it") and the first-ascendancy test (project instructions).
+
+**Step 1 built (9 Dec 2026):** `tools/build.py --persist` (also refuses to run while the live `index.html` is stale), `src/persist/`
+(`900_persist.js`: `PERSIST`, the test copy's settings), `test/index.html`, the server's `game: test | test-local` and `chrome`
+settings and `data-test/`. Test: `tools/tests/persist_server.js` (with `tools/tests/sigserver.js`, a bare local matchmaking server):
+the server hosts a test galaxy, a guest joins on the test identity, a restart continues from disk with the guest's pilot kept. Every
+`src/` change now needs both builds; the live `index.html` is byte-identical to a build without the persist files.
