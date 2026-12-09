@@ -5,7 +5,7 @@
 // Design: BEYOND_DESIGN.md "Walk around step 7: mysteries". UNTUNED: MYS.
 //   a.tgt.cs  the case, built once from the offer's seed (victim, suspects, culprit, motive, places, clues): the same for a guest
 //   a.ms      what you have done: clues found, suspects asked, your marks, wrong accusations, the stage, a getaway in flight
-const MYS={on:true,p:.45,reach:3,pay:1600,perPlace:300,talk:3,arrest:2,wrongK:.6,ranK:.5,failStand:4,agentP:.35,rel:12,
+const MYS={on:true,p:.45,reach:3,pay:4000,perPlace:1500,talk:3,arrest:2,wrongK:.6,ranK:.5,failStand:4,agentP:.35,rel:12,
   fight:{n:2},chase:{spd:4.8,catch:1.5,ahead:7},flee:{t:300,give:.25},free:{g:1.2},
   w:{murder:4,missing:3,sabotage:3},end:{captive:1,dead:1,hiding:1,ran:1},
   trades:[['mechanic','dock hand'],['freighter pilot','courier pilot'],['medic','security officer'],['trader','ore buyer']],

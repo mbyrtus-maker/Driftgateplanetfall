@@ -37,7 +37,7 @@ const SAB={on:true,plant:4,fuse:90,reach:1.8,store:.35,
      relay:{name:'Comms relay',room:'Comms relay',how:'virus',dur:1500,pay:500,txt:'upload a virus to the comms relay: the system goes blind for its owner'}},
   order:['reactor','slip','array','store','relay'],
   heat:{ident:25,kill:6,ko:1,caught:20},stand:{ident:8,kill:2,ko:.3,caught:6},
-  pay:2200,reach:3};
+  pay:2600,tierK:[1,1.5,2.2,3.4],reach:3};
 // where a run's target stands: the station, or (colony service doors, 8 Dec 2026) the colony
 function sabPlace(M){return M.sab.col!=null?coById(M.sab.col):S.stations[M.sab.sid]}
 function sabFx(H,ev,info){try{if(typeof IW_ART==='object'&&IW_ART&&IW_ART.sabFx)IW_ART.sabFx(H,ev,info)}catch(e){lrErr(e)}}
@@ -140,7 +140,7 @@ WK_KN.sabotage='Sabotage';WKA.pay.sabotage=SAB.pay;
     const L=Object.values(S.stations).filter(R=>R&&R.hull>0&&R.kind!=='hive'&&R.owner!=='brood'&&R.owner!==g.payer&&(foes?foes.includes(R.owner):R.owner!=='player')&&HOP[pl.sid]&&HOP[pl.sid][R.sid]!==undefined).sort((a,b)=>HOP[pl.sid][a.sid]-HOP[pl.sid][b.sid]||(a.sid<b.sid?-1:1));
     // within reach, else the nearest few
     {const nr=L.filter(R=>HOP[pl.sid][R.sid]<=SAB.reach+tier);L.length=nr.length?0:Math.min(3,L.length);if(nr.length)L.push(...nr)}
-    if(!L.length)return out;const R=L[Math.floor(r()*L.length)],tg=sabTargets(R),what=tg[Math.floor(r()*tg.length)],T=SAB.t[what],cap=Math.floor(wkPurse(g.payer)*WKA.cap),pay=Math.min(cap,Math.round((SAB.pay+T.pay)*(1+WKA.pay.tier*(tier-1))/10)*10);if(pay<WKA.min)return out;
+    if(!L.length)return out;const R=L[Math.floor(r()*L.length)],tg=sabTargets(R),what=tg[Math.floor(r()*tg.length)],T=SAB.t[what],cap=Math.floor(wkPurse(g.payer)*WKA.cap),pay=Math.min(cap,Math.round((SAB.pay+T.pay)*(SAB.tierK[sabTier(R)]||1)*(1+WKA.pay.tier*(tier-1))/10)*10);if(pay<WKA.min)return out;
     out.push({key,kind:'sabotage',tgt:{sid:R.sid,what,owner:R.owner},sid:R.sid,pay,txt:`${R.name} in ${DEF[R.sid].name} (${sideName(R.owner)}). Get in through a service door and ${T.txt.replace(/:.*$/,'')}. Don't be seen: if they know your face, we never met.`})}catch(e){lrErr(e)}return out}}
 // a target that changes hands or is gone: the job is off
 {const o=wkAsgTick;wkAsgTick=function(){try{if(!NET.cl&&S)for(const P of[S.player,...Object.values(S.pilots||{})]){if(!P||!P.asg)continue;for(const a of P.asg)if(a.state==='open'&&a.kind==='sabotage'){const R=a.tgt.col!=null?coById(a.tgt.col):S.stations[a.tgt.sid];if(!R||(a.tgt.col==null&&R.hull<=0)||R.owner!==a.tgt.owner)wkAsgFail(P,a,'The target has changed hands.')}}}catch(e){console.error(e)}return o.apply(this,arguments)}}
