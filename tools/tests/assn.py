@@ -28,8 +28,11 @@ async def main():
     chk('a leader is home (the throne room) while the flagship is at the home station, not while it flies elsewhere',r['away'] and r['home'],r)
     r=json.loads(await ev("(()=>{ptJump('as_door');return JSON.stringify({throne:/throne room/i.test(document.getElementById('lrMenu').innerText),contract:!!asContract({k:'L',f:'varkesh'},S.player)})})()"))
     chk('the service door lists the throne room, contract or not (freelance)',r['throne'] and not r['contract'],r)
-    await ev("(()=>{ptJump('as_run');return 1})()");r=json.loads(await wait("()=>{const H=LR,B=H.bd,v=B.foes.find(f=>f.vip),el=B.foes.filter(f=>f.elite);return JSON.stringify({vip:!!v,room:v&&H.Pl.rooms[v.room].name,elite:el.length,tough:el.length?el[0].hp>BRD.g.hp:false,mash:!!H.st.find(s=>s.mash)})}"))
-    chk('a stealth run to the throne room: the target, an elite detail (tougher), a maintenance shaft',r['vip'] and r['room']=='Throne room' and r['elite']>=2 and r['tough'] and r['mash'],r)
+    await ev("(()=>{ptJump('as_run');return 1})()");r=json.loads(await wait("()=>{const H=LR,d=H.st.find(s=>s.helm);return JSON.stringify({doors:!!d&&/doors/i.test(d.name),vip:H.bd.foes.some(f=>f.vip)})}"))
+    chk('stage 1, the back rooms: a stealth run ending at the doors, no target yet',r['doors'] and not r['vip'],r)
+    await ev("(()=>{const H=LR;H.site.def.use(H,H.st.find(s=>s.helm));return 1})()")
+    await pg.wait_for_timeout(900);r=json.loads(await wait("()=>{const H=LR;const B=H.bd,v=B.foes.find(f=>f.vip),el=B.foes.filter(f=>f.elite);return JSON.stringify({vip:!!v,room:v&&v.room,name:H.Pl.rooms.hall&&H.Pl.rooms.hall.name,cn:!!H.Pl.cn,seat:!!(v&&v.n&&v.n.sit),elite:el.length,tough:el.length?el[0].hp>BRD.g.hp:false,mash:!!H.st.find(s=>s.mash)})}"))
+    chk("stage 2, Fable's throne room: the target seated, an elite detail (tougher), a maintenance shaft",r['vip'] and r['room']=='hall' and r['cn'] and r['seat'] and r['elite']>=2 and r['tough'] and r['mash'] and 'throne' in (r['name'] or '').lower(),r)
     r=json.loads(await ev("(()=>{const H=LR;const sh=H.st.find(s=>s.mash);H.site.def.use(H,sh);const early=!H.hack;bdEnd(H,'retreat');return JSON.stringify({early})})()"))
     chk('the shaft is not a way out before the job is done',r['early'],r)
     # the kill, unseen: succession, no heat
@@ -40,7 +43,7 @@ async def main():
     chk('the leader is dead: a successor takes over; unseen, nobody knows your face',r3['n1']!=r['n0'] and not r3['known'] and r3['ct']>=1,{'a':r,'b':r3})
     # a contract, seen: paid, Severe heat; the loud charge
     await ev("(()=>{ptJump('as_kill');const P=S.player;bmoAll().push({id:S.nextId++,k:'kill',by:'ostrova',tgt:'varkesh',pay:BMO.kill,T0:S.T,until:S.T+3000,taker:pkeyOf(P)});return 1})()")
-    r=json.loads(await wait("()=>{const c0=S.player.credits;"+KILL+"H.mis.stlOut=null;H.bd.stl.rec=1;H.bd.stl.wiped=false;const sh=H.st.find(s=>s.mash);H.x=sh.x;H.z=sh.z;H.site.def.onKey(H,'KeyT');const set=!!H.mis.asBoom;window.__c0=c0;W.t=H.mis.asBoom+.01;H.site.def.bdTick(H,.02);return JSON.stringify({set})}"))
+    await pg.wait_for_timeout(600);r=json.loads(await wait("()=>{const c0=S.player.credits;"+KILL+"H.mis.stlOut=null;H.bd.stl.rec=1;H.bd.stl.wiped=false;const sh=H.st.find(s=>s.mash);H.x=sh.x;H.z=sh.z;H.site.def.onKey(H,'KeyT');const set=!!H.mis.asBoom;window.__c0=c0;W.t=H.mis.asBoom+.01;H.site.def.bdTick(H,.02);return JSON.stringify({set})}"))
     await pg.wait_for_timeout(1500)
     r2=json.loads(await ev("(()=>{const P=S.player;return JSON.stringify({LR:!!LR&&LR.site===DR_SITE,got:P.credits-__c0,known:!!(P.known&&P.known.varkesh)})})()"))
     chk('the charge blows the shaft (loud) and takes you out; a held contract pays; seen, your face is known',r['set'] and r2['LR'] and r2['got']>=4000 and r2['known'],{'a':r,'b':r2})
