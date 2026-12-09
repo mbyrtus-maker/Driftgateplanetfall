@@ -48,4 +48,4 @@ function bioTick(){if(!BIO.on||!S||S.training||S.unb||NET.cl)return;const m=Math
   const ex=bioMass()-bioRunway();if(ex>0)bioSpend(ex*BIO.rot)}
 // the clock: build and attack rates by how full the biomass is, not by systems held
 {const o=broodK;broodK=function(n){if(!BIO.on||!S||!S.econ)return o.apply(this,arguments);return BIO.kMin+(BIO.kMax-BIO.kMin)*bioFill()}}
-{const o=strategicTick;strategicTick=function(){try{bioTick()}catch(e){console.error(e)}return o.apply(this,arguments)}}
+{TICK_H.on(null,o=>function(){try{bioTick()}catch(e){console.error(e)}return o.apply(this,arguments)},'625_biomass');}

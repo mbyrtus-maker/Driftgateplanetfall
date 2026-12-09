@@ -29,8 +29,8 @@ function grTick(){const R=(S.gar=S.gar||{}),keys=grSites(),init=!S.grInit;S.grIn
 const GR_KIT=new Set(['plate','wire','coil','lattice','missile','torpedo','drone','swarm','tune']);
 function grMend(){const R=S.gar||{};for(const key in R){const ro=R[key];for(const m of ro.m){if(!m.live){for(const k in m.load||{})if(!GR_KIT.has(k)){const st=grSite(key),h=(st&&(st.R?storeOf(st.R):st.o.stock))||S.econ.stock[ro.f]||S.econ.stock.pirate;inv.add(h,k,inv.take(m.load,k,m.load[k]))}continue}
   const w=WORLDS[ro.sid];if(!w||!w.ents.some(e=>e.alive&&e.grKey===key&&String(e.grId)===String(m.id))){m.live=false;m.next=S.T+GR.turn[0]}}}}
-{const o=strategicTick;strategicTick=function(){try{grTick();grMend()}catch(e){console.error(e)}return o.apply(this,arguments)}}
-{const o=ledger;ledger=function(){const r=o.apply(this,arguments);try{const L=r.L['Fleets in muster'];for(const k in S.gar||{})for(const m of S.gar[k].m){const v=invVec(m.load||{});for(const e of RAWS){L[e]+=v[e];r.tot[e]+=v[e]}}}catch(e){}return r}}
+{TICK_H.on(null,o=>function(){try{grTick();grMend()}catch(e){console.error(e)}return o.apply(this,arguments)},'292_garrison');}
+{LEDGER_H.on(null,o=>function(){const r=o.apply(this,arguments);try{const L=r.L['Fleets in muster'];for(const k in S.gar||{})for(const m of S.gar[k].m){const v=invVec(m.load||{});for(const e of RAWS){L[e]+=v[e];r.tot[e]+=v[e]}}}catch(e){}return r},'292_garrison');}
 {const o=holderIn;holderIn=function(st,path){if(typeof path==='string'&&path.startsWith('gar:')){const p=path.split(':'),ro=st.gar&&st.gar[p[1]],m=ro&&ro.m.find(x=>String(x.id)===p[2]);if(m)return m.load=m.load||{};
   return ro&&st.econ.fleet[ro.f]||ro&&st.econ.stock[ro.f]||st.econ.stock.pirate}return o.apply(this,arguments)}}
 {const o=returnHome;returnHome=function(e){if(e&&e.grKey){const m=grEntry(e.grKey,e.grId);if(m){inv.addAll(m.load,e.load);e.load={};if(invMass(e.cargo)>0){const st=grSite(e.grKey),h=st&&(st.R?storeOf(st.R):st.o.stock)||S.econ.stock[e.side]||S.econ.stock.pirate;inv.addAll(h,e.cargo);e.cargo={}}

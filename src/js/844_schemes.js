@@ -66,7 +66,7 @@ function scTick(){if(!WKG.on||NET.cl||!S||S.training||S.unb)return;for(const b o
     if(S.T-E.T<WKG.schPer)continue;E.T=S.T;const r=wkRng('sch|'+b+'|'+E.bid+'|'+Math.floor(S.T/WKG.schPer));
     for(let i=0;i<4&&scOpen(b).length<WKG.schN;i++){const x=scMake(b,sec,r);if(!x)continue;if(E.L.some(e=>(e.state==='open'||e.state==='taken')&&JSON.stringify(e.tgt)===JSON.stringify(x.tgt)))continue;
       E.L.push(Object.assign(x,{id:'sc'+(++SC_N)+'_'+Math.floor(S.T),boss:b,sec,T0:S.T,until:S.T+WKG.schLife,state:'open'}))}}}
-{const o=strategicTick;strategicTick=function(){const r=o.apply(this,arguments);try{scTick()}catch(e){console.error(e)}return r}}
+{TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{scTick()}catch(e){console.error(e)}return r},'799_travart');}
 function scFind(id){for(const b in S.sch||{}){const e=(S.sch[b].L||[]).find(x=>x.id===id);if(e)return e}return null}
 // ---- what a scheme reads like
 function scTgtText(e){const t=e.tgt;try{

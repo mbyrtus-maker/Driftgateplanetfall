@@ -244,4 +244,4 @@ function pfBroodSwarmTick(){if(NET.cl||!W||!pfSurf(W.sid)||!pfBroodGate(W.sid))r
   // the swarm follows its quarry through the ring, a few seconds behind
   for(const e of W.ents){if(!e.pfGate||e.side!=='brood'||!e.alive||!e.ai)continue;const t=e.ai.hunt;if(!t||!t.alive||!W.ents.includes(t)||pfIn(t)===pfIn(e)){e._brF=0;continue}
     if(!e._brF){e._brF=W.t+BRS.follow+rnd(0,2);continue}if(W.t<e._brF)continue;e._brF=0;if(pfIn(t))pfToSurf(e);else pfToSpace(e);e.ai.tgt=t;e.ai.huntUntil=W.t+60;try{pfMark(e,t)}catch(err){}}}
-{const o=worldUpdate;worldUpdate=function(dt){const r=o.apply(this,arguments);try{if(W&&PLANETS[W.sid])pfBroodSwarmTick()}catch(e){frameErr('brood swarm',e)}return r}}
+{WORLD_H.on(null,o=>function(dt){const r=o.apply(this,arguments);try{if(W&&PLANETS[W.sid])pfBroodSwarmTick()}catch(e){frameErr('brood swarm',e)}return r},'469_broodgate');}

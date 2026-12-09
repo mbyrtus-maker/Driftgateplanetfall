@@ -36,14 +36,14 @@ function glTick(){if(NET.cl||!S)return;S.glocks=S.glocks||[];const T=S.T;
     if(T>=L.until){ogSay(L,`The gate lock on ${glName(L)} has burnt out: the gate is open.`,'info');glEnd(L)}}
   // the haven makes a kit every 10 minutes
   const R=S.stations&&S.stations.wr;if(R&&R.owner==='pirate'&&!havenDown()&&T>=(S.glMakeT||0)){S.glMakeT=T+GL.make;const st=mkStock(R),src=S.econ.stock.pirate;if((st.glock||0)<GL.shelf&&src&&haveIn(ITEMS.glock.recipe,[src])){takeFrom(ITEMS.glock.recipe,[src]);inv.add(st,'glock',1)}}}
-{const o=strategicTick;strategicTick=function(){const r=o.apply(this,arguments);try{glTick()}catch(err){frameErr('gate locks',err)}return r}}
-{const o=ledger;ledger=function(){const r=o.apply(this,arguments);try{const L=r.L['Faction & Unbound stores'];for(const x of S.glocks||[]){const v=invVec(x.load||{});for(const e of RAWS){L[e]+=v[e];r.tot[e]+=v[e]}}}catch(e){}return r}}
+{TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{glTick()}catch(err){frameErr('gate locks',err)}return r},'286_gatelock');}
+{LEDGER_H.on(null,o=>function(){const r=o.apply(this,arguments);try{const L=r.L['Faction & Unbound stores'];for(const x of S.glocks||[]){const v=invVec(x.load||{});for(const e of RAWS){L[e]+=v[e];r.tot[e]+=v[e]}}}catch(e){}return r},'286_gatelock');}
 // ---- in the world: one lock seen from both sides of its gate, one hull
 function glEnt(L){const to=W.sid===L.a?L.b:L.a,g=(GATES[W.sid]||[]).find(x=>x.to===to);if(!g)return null;const e=makeNPC('glock','pirate','glock',1,{},'stock:pirate');e.glId=L.id;e.x=g.x*.985;e.y=g.y*.985;e.z=g.z*.985;e.vx=e.vy=e.vz=0;
   qLook(-g.x,-g.y,-g.z,0,1,0,e.q);e.st={...e.st,hull:GL.hp,sCap:0};e.hull=L.hp;e.shield=0;e.noRegen=1e12;e.pname='Gate lock';W.ents.push(e);return e}
 function glWorld(){if(NET.cl||!W)return;for(const L of S.glocks||[]){if(L.a!==W.sid&&L.b!==W.sid)continue;let e=W.ents.find(x=>x.alive&&x.glId===L.id);if(!e)e=glEnt(L);if(!e)continue;if(L.hp<e.hull-1)e.hull=L.hp;e.vx=e.vy=e.vz=0;e.shield=0;
     const max=L.stage==='arm'?GL.hp*.25:GL.hp;if(e.hull>max)e.hull=max;L.hp=e.hull}}
-{const o=worldUpdate;worldUpdate=function(dt){const r=o.apply(this,arguments);try{glWorld()}catch(err){frameErr('gate locks',err)}return r}}
+{WORLD_H.on(null,o=>function(dt){const r=o.apply(this,arguments);try{glWorld()}catch(err){frameErr('gate locks',err)}return r},'286_gatelock');}
 {const o=npcThink;npcThink=function(e,dt){if(e.role==='glock'){e.vx=e.vy=e.vz=0;e.thrusting=false;e.boosting=false;return}return o.apply(this,arguments)}}
 {const o=killShip;killShip=function(e,src,at){if(e&&e.role==='glock'&&e.alive){const L=(S.glocks||[]).find(x=>x.id===e.glId);e.load={};e.cargo={};if(L){const kp=at&&at.src&&at.src.rp,killer=kp||(src==='player'?'me':null);ogSay(L,`✔ The gate lock on ${glName(L)} is destroyed: the gate is open.`,'good');
       if(killer){const f=[sectorOwner(L.a),sectorOwner(L.b)].find(x=>FAC_IDS.includes(x));if(f)runAs(isMe(killer)?null:killer,()=>{const got=transfer(f,'player',GL.breakPay);if(got)feed(`✔ ${FACTIONS[f].short} pays +${fmt(got)} cr for breaking the gate lock.`,'good')})}
@@ -71,9 +71,9 @@ function glSet(P,e,to){if(!P||!e)return'No ship.';if(!(P.cargo.glock>0))return'Y
   for(const sid of[L.a,L.b]){const f=sectorOwner(sid);if(!FAC_IDS.includes(f))continue;const B=S.beacons&&S.beacons[W.sid],seen=(B&&B.owner===f)||W.ents.some(x=>x.alive&&x.type==='ship'&&x.side===f&&!x.isPlayer&&d3(x,e)<GL.seeR);
     if(seen){if(!P.sworn)standAdd(f,-GL.stand,'you locked its gate',P);smHeat(P,f,GL.heat,'locking its gate')}}
   return`☠ Gate lock set on the gate to ${DEF[g.to].name}: it arms in ${GL.arm} s and holds ${GL.hold/60} minutes.`}
-{const o=dockAction;dockAction=function(act,arg){if(act==='glock'){const P=S.player,pid=curPid(),e=NET.on&&MP.rp&&pid&&MP.rp[pid]?MP.rp[pid]:W&&W.player,w=e&&worldOf(e);dockErr=w?inW(w,()=>glSet(P,e,String(arg||'')))||'':glSet(P,e,String(arg||''));return}
+{DOCK_ACT.on(["buy","glock"],o=>function(act,arg){if(act==='glock'){const P=S.player,pid=curPid(),e=NET.on&&MP.rp&&pid&&MP.rp[pid]?MP.rp[pid]:W&&W.player,w=e&&worldOf(e);dockErr=w?inW(w,()=>glSet(P,e,String(arg||'')))||'':glSet(P,e,String(arg||''));return}
   if(act==='buy'&&String(arg).split(':')[0]==='glock'){const P=S.player;if(S.T-(P.glockT||-1e9)<GL.gap){dockErr=`The haven sells you one gate lock kit an hour: next in ${fmtT(GL.gap-(S.T-P.glockT))}.`;return}const n0=P.cargo.glock||0,s0=countIn('glock',[P.cargo,P.vault||{}]);const r=o.call(this,act,'glock:1');if(countIn('glock',[P.cargo,P.vault||{}])>s0)P.glockT=S.T;return r}
-  return o.apply(this,arguments)}}
+  return o.apply(this,arguments)},'286_gatelock');}
 if(typeof CO_REMOTE!=='undefined'){CO_REMOTE.add('glock');CO_REMOTE.add('cocol')}
 function glPress(){const P=S.player,e=W&&W.player;if(!e||P.docked||W.dead)return false;if(!(P.cargo.glock>0))return false;const g=glGateNear(e);if(!g)return false;
   if(NET.cl){netSend({t:'act',act:'glock',arg:g.to});flash('Setting the gate lock…');return true}dockAction('glock',g.to);flash(dockErr,!/^☠/.test(dockErr));return true}
@@ -86,9 +86,9 @@ function glPress(){const P=S.player,e=W&&W.player;if(!e||P.docked||W.dead)return
 {const o=mBuy;mBuy=function(c,id){if(id==='glock')return GL.price;return o.apply(this,arguments)}}
 {const o=mSell;mSell=function(c,id){if(id==='glock')return GL.sell;return o.apply(this,arguments)}}
 // the powers post a job to break a lock on their gates
-{const o=jobsList;jobsList=function(c,P,srcs){const out=o.apply(this,arguments);try{if(!c||c.kind!=='station'||!FAC_IDS.includes(c.owner))return out;for(const L of S.glocks||[]){const mine=[L.a,L.b].some(s=>sectorOwner(s)===c.owner);if(!mine)continue;const j=HOP[P.sector][L.a]||0;
+{JOBS_H.on(null,o=>function(c,P,srcs){const out=o.apply(this,arguments);try{if(!c||c.kind!=='station'||!FAC_IDS.includes(c.owner))return out;for(const L of S.glocks||[]){const mine=[L.a,L.b].some(s=>sectorOwner(s)===c.owner);if(!mine)continue;const j=HOP[P.sector][L.a]||0;
       out.push({id:'gl:'+L.id,by:c.owner,sid:L.a,ty:'fight',title:`Break the gate lock on ${esc(glName(L))}`,sub:`${L.stage==='arm'?'arming':'locked'} · ${fmtT(glLeft(L))} left`,hops:j,where:`${j} jump${j===1?'':'s'}`,payN:GL.breakPay,pay:`${fmt(GL.breakPay)} cr`,btn:L.a!==P.sector?['croute',L.a,'Set course']:null,
-        detail:()=>`<p class="note" style="margin:0">An Unbound gate lock has sealed the gate. ${FACTIONS[c.owner].short} pays ${fmt(GL.breakPay)} cr to whoever destroys it (2,000 hull, any weapon, from either side of the gate).</p>`})}}catch(err){console.error(err)}return out}}
+        detail:()=>`<p class="note" style="margin:0">An Unbound gate lock has sealed the gate. ${FACTIONS[c.owner].short} pays ${fmt(GL.breakPay)} cr to whoever destroys it (2,000 hull, any weapon, from either side of the gate).</p>`})}}catch(err){console.error(err)}return out},'286_gatelock');}
 // its look: a ring of clamps round the gate's mouth in Unbound sand, with red warning lights
 {const o=shipMesh;shipMesh=function(fac,cls){if(cls!=='glock')return o.apply(this,arguments);if(MESH.glock)return MESH.glock;
   const F=hexRGB(PIRATE.col),D=[.22,.2,.16],Rd=[1,.25,.2],g=new GB(),L=new GB();g.set(0,0,0).torus(.62,.07,24,6,D,0);

@@ -115,17 +115,17 @@ function roman(n){return['','I','II','III','IV','V','VI','VII'][n]||String(n)}
 {const o=propAnswer;propAnswer=function(P){const r=o.apply(this,arguments);try{stEv(P,'prop')}catch(e){}return r}}
 {const o=pwEnd;pwEnd=function(c,w,why){try{const W2=w&&w.war;if(c&&/held|lifted/.test(String(why))){for(const P of allPilots()){if(!P)continue;const mine=c.owner==='player'&&(P.decl||P.fmem),side=FAC_IDS.includes(P.sworn)&&c.owner===P.sworn;if(mine||side)stEv(P,'siegeheld')}}}catch(e){}return o.apply(this,arguments)}}
 {const o=damageStation;damageStation=function(T,dmg,side,kind,src){const s0=T&&T.shield;const r=o.apply(this,arguments);try{if(src&&kind==='torpedo'&&s0>0&&T.shield<=0){const P=src.isPlayer?S.player:src.rp&&S.pilots?S.pilots[src.rp]:null;if(P&&P.cls==='lodestar')stEv(P,'lbshield')}}catch(e){}return r}}
-{const o=dockAction;dockAction=function(act,arg){const P=S.player;let c0=null;if(act==='sell'){const id=String(arg).split(':')[0];if(/^a_/.test(id))c0=[id,P.cargo[id]||0]}
+{DOCK_ACT.on(null,o=>function(act,arg){const P=S.player;let c0=null;if(act==='sell'){const id=String(arg).split(':')[0];if(/^a_/.test(id))c0=[id,P.cargo[id]||0]}
   if(act==='sttab'){stEv(P,'tab:'+String(arg));return}
   const r=o.apply(this,arguments);try{if(act&&typeof act==='string'){stEv(P,'act:'+act);if(String(dockErr||'').startsWith('✓'))stEv(P,'ok:'+act);
-    if(c0&&(P.cargo[c0[0]]||0)<c0[1])stEv(P,'artsold');if(act==='mv'&&P.docked==='rig'&&String(arg).endsWith(':out'))stEv(P,'rigout');if(act==='pwt'||act==='pwjob')stEv(P,'pwhit')}}catch(e){}return r}}
+    if(c0&&(P.cargo[c0[0]]||0)<c0[1])stEv(P,'artsold');if(act==='mv'&&P.docked==='rig'&&String(arg).endsWith(':out'))stEv(P,'rigout');if(act==='pwt'||act==='pwjob')stEv(P,'pwhit')}}catch(e){}return r},'547_story');}
 CO_REMOTE.add('sttab');
 {const o=coClick;coClick=function(act,arg){if(act==='tab'){try{if(NET.cl)netSend({t:'act',act:'sttab',arg});else stEv(S.player,'tab:'+arg)}catch(e){}}return o.apply(this,arguments)}}
 {const o=pilotDistress;pilotDistress=function(){return o.apply(this,arguments)}}
 // staying with the Compact is a choice too (the journal's button)
-{const o=dockAction;dockAction=function(act,arg){if(act==='ststay'){const P=S.player;if(P.decl||P.fmem||P.sworn){dockErr='You have already chosen a side.';return}stOf(P).stay=1;dockErr='✓ You stay a Compact contractor. Varga is pleased.';pxDirty=1;return}return o.apply(this,arguments)}}
+{DOCK_ACT.on(["ststay"],o=>function(act,arg){if(act==='ststay'){const P=S.player;if(P.decl||P.fmem||P.sworn){dockErr='You have already chosen a side.';return}stOf(P).stay=1;dockErr='✓ You stay a Compact contractor. Varga is pleased.';pxDirty=1;return}return o.apply(this,arguments)},'547_story');}
 CO_REMOTE.add('ststay');
-{const o=strategicTick;strategicTick=function(){const r=o.apply(this,arguments);try{const t=S.T|0;if(t!==stTick.last&&t%STY.tick===0){stTick.last=t;stTick()}}catch(e){console.error(e)}return r}}
+{TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{const t=S.T|0;if(t!==stTick.last&&t%STY.tick===0){stTick.last=t;stTick()}}catch(e){console.error(e)}return r},'547_story');}
 // keep the story through the callsign record (pxClean rebuilds P.px from a record)
 {const o=pxClean;pxClean=function(x){const p=o.apply(this,arguments);try{if(x&&x.story&&typeof x.story==='object')p.story={done:Object.assign({},x.story.done||{}),acts:Object.assign({},x.story.acts||{}),na:Object.assign({},x.story.na||{}),stay:x.story.stay?1:0}}catch(e){}return p}}
 // ---- the journal: on the Pilot page
@@ -151,7 +151,7 @@ function stHtml(P){const St=stOf(P),open=stActs(P),X=pxOf(P);
   {const cur=open.find(A=>!St.acts[A.n]),nxt=ACTS.find(A=>!open.includes(A));if(nxt){const t=cur?`Act ${roman(nxt.n)} · ${esc(nxt.name)} opens when you complete Act ${roman(cur.n)}${X.plv<nxt.lv?` and reach Pilot level ${nxt.lv}`:''}.`:`Act ${roman(nxt.n)} · ${esc(nxt.name)} opens at Pilot level ${nxt.lv}.`;h+=`<p class="note">${t}</p>`}}return h}
 // (user, 28 Nov 2026) "move current act to just under perk tracks and before achievements"
 {const o=pxHtml;pxHtml=function(P){let h=o.apply(this,arguments);try{const st=stHtml(P),i=h.indexOf('<div class="h3" style="margin-top:16px">Achievements');h=i>=0?h.slice(0,i)+st+h.slice(i):h+st}catch(e){console.error(e)}return h}}
-{const o=dockClick;dockClick=function(act,arg){if(act==='ststay'){if(NET.cl){netSend({t:'act',act,arg});return}dockAction(act,arg);renderDock();return}return o.apply(this,arguments)}}
+{DOCKCLICK_H.on(null,o=>function(act,arg){if(act==='ststay'){if(NET.cl){netSend({t:'act',act,arg});return}dockAction(act,arg);renderDock();return}return o.apply(this,arguments)},'547_story');}
 // ---- the story banner (the level-up banner's frame, its own words)
 {const o=pxCNext;pxCNext=function(){const q=PXCQ[0];if(!q||q.kind!=='story')return o.apply(this,arguments);PXCQ.shift();pxCBusy=1;let el=$('pxCele');if(!el){el=document.createElement('div');el.id='pxCele';document.body.appendChild(el)}
   const sparks=Array.from({length:18},(_,i)=>`<i style="--a:${i*20}deg;--d:${(i%3)*.08}s"></i>`).join('');el.className='ach';el.innerHTML=`<div class="pxcw">${sparks}<div class="k1">${esc(q.k1)}</div><div class="k2a">${esc(q.k2)}</div><div class="k4">${esc(q.k4||'')}</div></div>`;

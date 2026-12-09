@@ -54,7 +54,7 @@ function scDealerSell(arg){const[pk,si]=String(arg).split('|~|'),P=S.player,pl=w
   try{if(x.k==='intel'&&x.sch){const named=[...new Set(x.sch.map(s=>s.v).filter(v=>FAC_IDS.includes(v)&&v!==x.f))];for(const f of named.slice(0,1)){transfer(f,who,Math.min(HST.intel,Math.floor(wkPurse(f)*WKA.cap)));scActOn(f,x)}}
     else if(x.k==='rd'){const L=Object.keys(MAKERS).filter(m=>m!==x.m&&ceOf(m)&&!ceOf(m).dead).sort(),m=L[Math.floor(wkRng('dlrd|'+S.T)()*L.length)];if(m){transfer('corp_'+m,who,Math.min(HST.rd,Math.floor(wkPurse('corp_'+m)*WKA.cap)));const c=ceOf(m);if(c&&c.rd&&c.rd.stage==='design')c.rd.until=S.T}}}catch(e){lrErr(e)}
   return`✓ Sold for ${fmt(got)} cr. "Pleasure. I know someone who'll pay more."`}
-{const o=dockAction;dockAction=function(act,arg){if(act==='sclead'){dockErr=scBuyLead(arg);return}if(act==='scsell'){dockErr=scDealerSell(arg);return}return o.apply(this,arguments)}}
+{DOCK_ACT.on(["sclead","scsell"],o=>function(act,arg){if(act==='sclead'){dockErr=scBuyLead(arg);return}if(act==='scsell'){dockErr=scDealerSell(arg);return}return o.apply(this,arguments)},'799_travart');}
 // ---- the Compact's cut of hidden jobs paid inside a freeport
 {const o=wkSettle;wkSettle=function(P,a,how){const r=o.apply(this,arguments);try{if(WKG.on&&a.boss&&a.paid>0){const R=S.stations[a.atSid];if(scFreeport(R)&&String(a.atK||'').startsWith('st:')){const n=Math.floor(a.paid*WKG.cut);if(n>0){const got=transfer('player','neutral',Math.min(n,Math.max(0,Math.floor(P.credits))));if(got>0)keyFeed(pkeyOf(P),`The Compact takes its cut: ${fmt(got)} cr.`,'')}}}}catch(e){lrErr(e)}return r}}
 // ---- the journal: your leads

@@ -48,7 +48,7 @@ function coSave(P,arg){const q={};for(const kv of String(arg||'').split(';')){co
 function coTreas(P,arg){if(!coFunded(P))return coNeedTxt();const[d,n0]=String(arg).split(':'),w=P.co.w;const n=n0==='all'?(d==='in'?P.credits:S.econ.treasury[w]||0):Math.floor(+n0);if(!(n>0))return'Nothing to move.';
   const got=d==='in'?transfer('player',w,n):transfer(w,'player',n);return got?`✓ ${d==='in'?'Deposited':'Withdrew'} ${fmt(got)} cr. The treasury holds ${fmt(S.econ.treasury[w]||0)} cr.`:d==='in'?'Not enough credits.':'The treasury is empty.'}
 function coFeesAll(P){if(!coReady(P))return coNeedTxt();const L=myDepots(P);for(const R of L)R.fees={...(P.co.fees||{})};return`✓ Your default fees now apply at ${L.length} base${L.length===1?'':'s'}.`}
-{const o=dockAction;dockAction=function(act,arg){if(act==='coprof'){dockErr=coSave(S.player,arg);return}if(act==='cotr'){dockErr=coTreas(S.player,arg);return}if(act==='cofeeall'){dockErr=coFeesAll(S.player);return}return o.apply(this,arguments)}}
+{DOCK_ACT.on(["cofeeall","coprof","cotr"],o=>function(act,arg){if(act==='coprof'){dockErr=coSave(S.player,arg);return}if(act==='cotr'){dockErr=coTreas(S.player,arg);return}if(act==='cofeeall'){dockErr=coFeesAll(S.player);return}return o.apply(this,arguments)},'361_profile');}
 for(const a of['coprof','cotr','cofeeall'])CO_REMOTE.add(a);
 // new bases take the profile's design and fees; a base made some other way (a Legend start, the dev tools) brings a profile
 {const o=depMake;depMake=function(P){const R=o.apply(this,arguments);try{if(P&&!P.co)coDefault(P);if(P&&P.co){R.design=P.co.design||1;if(P.co.fees&&Object.keys(P.co.fees).length)R.fees={...P.co.fees}}}catch(e){console.error(e)}return R}}
@@ -58,7 +58,7 @@ if(typeof bmDesignOf==='function'){const o=bmDesignOf;bmDesignOf=function(R){if(
 {const o=depFromLair;depFromLair=function(P){if(!coReady(P))return coNeedTxt();return o.apply(this,arguments)}}
 {const o=staUp;staUp=function(P){if(!coReady(P))return coNeedTxt();return o.apply(this,arguments)}}
 {const o=startPlayerBuild;startPlayerBuild=function(){if(S&&S.player&&!NET.cl&&!coReady(S.player)){flash(coNeedTxt(),true);return}return o.apply(this,arguments)}}
-{const o=dockAction;dockAction=function(act,arg){if(act==='buy'&&!NET.cl){const k=String(arg).split(':')[0];if((k==='kit_depot'||k==='kit_station')&&!coReady(S.player)){coTab='profile';dockErr=`A ${ITEMS[k].name} is sold to companies only. ${coNeedTxt()}`;return}}return o.apply(this,arguments)}}
+{DOCK_ACT.on(["buy"],o=>function(act,arg){if(act==='buy'&&!NET.cl){const k=String(arg).split(':')[0];if((k==='kit_depot'||k==='kit_station')&&!coReady(S.player)){coTab='profile';dockErr=`A ${ITEMS[k].name} is sold to companies only. ${coNeedTxt()}`;return}}return o.apply(this,arguments)},'361_profile');}
 // ---- the treasury runs the base business: swap each profiled pilot's credits with their treasury while it runs
 let CO_SW=0;
 function coRun(fn){if(CO_SW||!S)return fn();const L=[];for(const P of allPilots()){if(!coFunded(P))continue;L.push([P,P.credits]);P.credits=S.econ.treasury[P.co.w]||0}CO_SW=1;

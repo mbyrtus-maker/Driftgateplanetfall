@@ -58,7 +58,7 @@ function dpmTick(){if(NET.cl||!S||S.training||S.unb||!S.econ)return;const dt=S.T
     if(dpLvl(R.sid)>=2&&!has('swp'))add({k:'swp',n:DPM.swpN,sys:[R.sid,...(NEIGH[R.sid]||[]).filter(n=>dpEnemy(f,sectorOwner(n)))]});
     const to=dpPickGate(R);if(to&&!has('pick'))add({k:'pick',to})}}
 function dpWreckLive(m){const s=S.sectors[m.wsid];return!!(s&&(s.wrecks||[]).some(w=>w.id===m.wid&&w.pts.some(p=>oreTotal(p)>0)))}
-{const o=strategicTick;strategicTick=function(){const r=o.apply(this,arguments);try{dpmTick()}catch(e){console.error(e)}return r}}
+{TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{dpmTick()}catch(e){console.error(e)}return r},'394_depotwork');}
 // ---- kills: Defend pays half the bounty again, Sweep counts them
 {const o=sideKill;sideKill=function(e,sh,killer){const r=o.apply(this,arguments);try{if(!W||NET.cl)return r;const ks=Object.keys(sh||{});if(!ks.length&&killer)ks.push(killer);
   for(const k of ks){const m=dpmAll().find(x=>x.taker&&sameK(x.taker,k));if(!m||!dpEnemy(m.f,e.side)||e.role==='limpet')continue;const x=(sh&&sh[k])||1;
@@ -80,20 +80,20 @@ function dpDetail(m){const R=S.stations[m.sid],k=dpMult(m.sid),lv=['Interior','B
     :m.k==='conv'?`${esc(f)}'s supply convoy for ${esc(R.name)} is ${(()=>{const t=(S.traders||[]).find(x=>x.id===m.tid);return t?`in ${esc(DEF[t.sector].name)}, ${cvLeft(t)} jump${cvLeft(t)===1?'':'s'} out`:'gone'})()}. Taking this signs you on as its escort; when it docks you get the escort pay and a front bonus of ${Math.round(DPM.convK*k*100)}% of it.`
     :`The ${esc(m.wname)} wreck is drifting in ${esc(DEF[m.wsid].name)}. Blast it apart, scoop the chunks and sell ${m.n} t of them at ${esc(R.name)}'s Market: ${fmt(Math.round(DPM.wreckT*k))} cr a tonne on top of the salvage price.`;
   return`<p class="note" style="margin:0 0 6px">${what}</p><p class="note" style="margin:0">${esc(R.name)} is a <b>${lv}</b> depot (pay ×${k}). Depot missions are taken in person: fly there and take it from its Jobs board.</p>`}
-{const o=jobsList;jobsList=function(c,P,srcs){const out=o.apply(this,arguments);try{if(S.unb||S.training||!c||c.kind!=='station')return out;const me=pkeyOf(P),cur=dpmMine(P),hop=sid=>HOP[P.sector]&&HOP[P.sector][sid]!=null?HOP[P.sector][sid]:99;
+{JOBS_H.on(null,o=>function(c,P,srcs){const out=o.apply(this,arguments);try{if(S.unb||S.training||!c||c.kind!=='station')return out;const me=pkeyOf(P),cur=dpmMine(P),hop=sid=>HOP[P.sector]&&HOP[P.sector][sid]!=null?HOP[P.sector][sid]:99;
   for(const m of dpmAll()){const R=S.stations[m.sid];if(!R)continue;const mine=m.taker&&sameK(m.taker,me);if(m.taker&&!mine)continue;if(P.sworn&&P.sworn!==m.f&&hostile(P.sworn,m.f))continue;const h=hop(m.sid);if(h>DPM.near&&!mine)continue;
     const at=P.docked==='station'&&P.sector===m.sid,low=!P.sworn&&standOf(m.f,P)<STAND.dock,[pt,pn]=dpPayTxt(m);
     const need=mine?'':low?`Your standing with ${FACTIONS[m.f].short} is too low.`:cur?'You are already on a depot mission.':at?'':`Fly to ${R.name} to take this mission.`;
     const where=mine&&m.k==='def'?m.sid:mine&&m.k==='pick'?m.sid:mine&&m.k==='wreck'?m.wsid:mine&&m.k==='conv'?(((S.traders||[]).find(t=>t.id===m.tid)||{}).sector||m.sid):m.sid,hw=hop(where);
     out.push({id:'dpm:'+m.id,by:m.f,sid:where,ty:'depot',title:esc(dpTitle(m)),sub:mine?`your mission · ${m.k==='swp'?`${m.prog||0}/${m.n} kills`:m.k==='pick'?`${Math.floor((m.prog||0)/60)}/${DPM.pickT/60} min held`:m.k==='wreck'?`${Math.round(m.prog||0)}/${m.n} t in`:'under way'}`:`${['','Border','Front'][dpLvl(m.sid)]} depot · ${DPM_NAME[m.k]} · taken at ${esc(R.name)}`,
       hops:hw,where:hw?`${hw} jump${hw===1?'':'s'}`:'here',payN:pn,pay:pt,need,
-      btn:mine?(where!==P.sector?['croute',where,'Set course']:null):need&&!at&&!low&&!cur?['croute',m.sid,'Set course']:need?null:['dpmtake',m.id,'Take the mission'],btn2:mine&&P.docked?['dpmdrop',m.id,'Drop mission']:null,detail:()=>dpDetail(m)})}}catch(err){console.error(err)}return out}}
-{const o=dockAction;dockAction=function(act,arg){if(act!=='dpmtake'&&act!=='dpmdrop')return o.apply(this,arguments);const P=S.player,m=dpmAll().find(x=>String(x.id)===String(arg));
+      btn:mine?(where!==P.sector?['croute',where,'Set course']:null):need&&!at&&!low&&!cur?['croute',m.sid,'Set course']:need?null:['dpmtake',m.id,'Take the mission'],btn2:mine&&P.docked?['dpmdrop',m.id,'Drop mission']:null,detail:()=>dpDetail(m)})}}catch(err){console.error(err)}return out},'394_depotwork');}
+{DOCK_ACT.on(["dpmdrop","dpmtake"],o=>function(act,arg){if(act!=='dpmtake'&&act!=='dpmdrop')return o.apply(this,arguments);const P=S.player,m=dpmAll().find(x=>String(x.id)===String(arg));
   if(act==='dpmdrop'){if(m&&m.taker&&sameK(m.taker,pkeyOf(P))){if(m.k==='conv'){const t=(S.traders||[]).find(x=>x.id===m.tid);if(t&&t.esc&&sameK(t.esc.k,pkeyOf(P)))t.esc=null}m.taker=null;m.until=S.T+DPM.open;dockErr='Mission dropped.'}return}
   if(!m||m.taker){dockErr='That mission is gone.';return}if(!(P.docked==='station'&&P.sector===m.sid)){dockErr=`Fly to ${S.stations[m.sid].name} to take this mission.`;return}if(dpmMine(P)){dockErr='You are already on a depot mission.';return}
   if(!P.sworn&&standOf(m.f,P)<STAND.dock){dockErr=`Your standing with ${FACTIONS[m.f].short} is too low.`;return}
   if(m.k==='conv'){dockErr='';o.call(this,'cvesc',String(m.tid));if(!String(dockErr).startsWith('✓'))return}
-  m.taker=pkeyOf(P);m.tk=S.T;m.prog=0;m.here=0;const msg=`✓ ${dpTitle(m)}: mission taken.`;dockErr=m.k==='conv'?dockErr+' '+msg:m.k==='wreck'?(P.route=m.wsid,`${msg} Course set to ${DEF[m.wsid].name}.`):msg}}
+  m.taker=pkeyOf(P);m.tk=S.T;m.prog=0;m.here=0;const msg=`✓ ${dpTitle(m)}: mission taken.`;dockErr=m.k==='conv'?dockErr+' '+msg:m.k==='wreck'?(P.route=m.wsid,`${msg} Course set to ${DEF[m.wsid].name}.`):msg},'394_depotwork');}
 // ---- your mission on the HUD in flight
 {const o=myJobRows;myJobRows=function(){let h=o.apply(this,arguments);try{const m=dpmMine(S.player);if(m){const st=m.k==='swp'?`${m.prog||0}/${m.n} kills`:m.k==='pick'?`${Math.floor((m.prog||0)/60)}/${DPM.pickT/60} min at the gate`:m.k==='wreck'?`${Math.round(m.prog||0)}/${m.n} t`:m.k==='def'?'hold the depot':'escorting';
   h+=myJobRow('cmb','Depot',dpTitle(m),m.k==='wreck'?m.wsid:m.k==='conv'?(((S.traders||[]).find(t=>t.id===m.tid)||{}).sector||m.sid):m.sid,st)}}catch(e){}return h}}
@@ -111,14 +111,14 @@ function salvPct(f,lvl,src){const s=salvSide(src);if(s==='brood')return SALV.bro
 {const o=blCloud;blCloud=function(s,at,ore,R0,extra,ow,v,scrap){const n0=(s.clouds||[]).length,r=o.apply(this,arguments);try{if(scrap&&s.clouds&&s.clouds.length>n0){let w=null,bd=1e9;for(const x of s.wrecks||[]){const d=d3(x,at);if(d<bd){bd=d;w=x}}if(w)s.clouds[s.clouds.length-1].wk=`wk:${w.id}:${w.side}`}}catch(e){}return r}}
 {const o=blCollect;blCollect=function(e,P,c,dt,s){const b=c&&c.wk?{...c.ore}:null;const r=o.apply(this,arguments);try{if(b)for(const k in b){const n=b[k]-((c.ore||{})[k]||0);if(n>0)salvAdd(P,k,c.wk,n)}}catch(err){}return r}}
 // selling at a power's depot: the premium, and a Recover the wreck mission's tonnes
-{const o=dockAction;dockAction=function(act,arg){if(act==='dpret')return dpReturn(arg);if(act!=='sell'||S.unb)return o.apply(this,arguments);const P=S.player,R=S.stations[P.sector];if(P.docked!=='station'||!isDepotF(R))return o.apply(this,arguments);
+{DOCK_ACT.on(null,o=>function(act,arg){if(act==='dpret')return dpReturn(arg);if(act!=='sell'||S.unb)return o.apply(this,arguments);const P=S.player,R=S.stations[P.sector];if(P.docked!=='station'||!isDepotF(R))return o.apply(this,arguments);
   const c=dockCtx(),k=String(arg).split(':')[0],srcs=[P.cargo,c.storage],h0=countIn(k,srcs),pr=mSell(c,k);salvSync(P);const r=o.apply(this,arguments);
   try{let sold=h0-countIn(k,srcs);const t=P.salv&&P.salv[k];if(sold>0&&t){const f=R.owner,lvl=dpLvl(R.sid),m=dpmMine(P),wm=m&&m.k==='wreck'&&m.sid===R.sid?m:null;let prem=0,tons=0;
     const order=Object.keys(t).sort((a,b)=>(wm&&b.startsWith(`wk:${wm.wid}:`)?1:0)-(wm&&a.startsWith(`wk:${wm.wid}:`)?1:0)||salvPct(f,lvl,b)-salvPct(f,lvl,a));
     for(const s of order){if(sold<=0)break;const n=Math.min(sold,t[s]);sold-=n;t[s]-=n;if(!t[s])delete t[s];prem+=n*pr*salvPct(f,lvl,s);if(wm&&s.startsWith(`wk:${wm.wid}:`))tons+=n*mass(k)}
     if(!Object.keys(t).length)delete P.salv[k];
     if(prem>=1){const got=transfer(f,'player',Math.round(prem));if(got)dockErr=`${dockErr||''} Salvage premium: +${fmt(got)} cr from ${FACTIONS[f].short}.`.trim()}
-    if(wm&&tons>0){const left=wm.n-(wm.prog||0),use=Math.min(left,tons);wm.prog=(wm.prog||0)+use;dpPay(wm.taker,wm.f,use*DPM.wreckT*dpMult(wm.sid),'Recover the wreck');if(wm.prog>=wm.n)dpEnd(wm,true,'Depot mission done: the wreck is recovered.')}}}catch(e){console.error(e)}return r}}
+    if(wm&&tons>0){const left=wm.n-(wm.prog||0),use=Math.min(left,tons);wm.prog=(wm.prog||0)+use;dpPay(wm.taker,wm.f,use*DPM.wreckT*dpMult(wm.sid),'Recover the wreck');if(wm.prog>=wm.n)dpEnd(wm,true,'Depot mission done: the wreck is recovered.')}}}catch(e){console.error(e)}return r},'394_depotwork');}
 // handing a power's own stolen cargo back at its depot
 function dpReturn(k){const P=S.player,R=S.stations[P.sector];if(P.docked!=='station'||!isDepotF(R)){dockErr='Only at a power\'s depot.';return}const f=R.owner;stolSync(P);const c=dockCtx();
   const want=(P.stol&&P.stol[k]&&P.stol[k][f])||0,n=Math.min(want,countIn(k,[P.cargo,c.storage]));if(!(n>0)){dockErr='You carry none of its cargo.';return}

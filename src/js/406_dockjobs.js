@@ -25,13 +25,13 @@ function dcoHtml(P){return`<div id="dcoBody">${coPrevBox(coFormOf(P))}${coProfHt
 // (user, 9 Nov 2026: "Declare my faction doesn't seem to work") the dock's Allegiance tab draws Declare and the alliance and
 // tribute answers as Company buttons (data-co): they go to coClick here too
 $('dock').addEventListener('click',e=>{const b=e.target.closest('#dcoBody [data-co]')||(dockTab==='allegiance'&&e.target.closest('#dBody [data-co]'));if(!b||b.disabled)return;e.preventDefault();e.stopPropagation();coErr='';coClick(b.dataset.co,b.dataset.arg||'');dockErr=coErr||'';renderDock()},true);
-{const o=renderDock;renderDock=function(){try{const a=document.activeElement,el=$('dock');if(a&&el&&el.contains(a)&&(a.tagName==='TEXTAREA'||(a.tagName==='INPUT'&&!['button','submit','checkbox','radio'].includes(a.type))))return}catch(e){}
-  const r=o.apply(this,arguments);try{if(dockTab==='bco'&&$('dcoBody')){const P=S.player,nm=$('coNm');if(nm)nm.addEventListener('input',ev=>{coFormOf(P).name=ev.target.value});const hu=$('coHue');if(hu){hu.addEventListener('change',ev=>{coFormOf(P).hue=+ev.target.value;hu.blur();renderDock()});hu.addEventListener('input',ev=>{const sw=hu.previousElementSibling;if(sw)sw.style.background=coHueCol(+ev.target.value)})}}}catch(e){console.error(e)}return r}}
-{const o=dockClick;dockClick=function(act,arg){if(act==='pjf'){const[k,v]=String(arg).split(':');pjForm[k]=k==='n'?Math.max(1,(pjForm.n||0)+(+v)):v;renderDock();return}return o.apply(this,arguments)}}
+{RDOCK_H.on(null,o=>function(){try{const a=document.activeElement,el=$('dock');if(a&&el&&el.contains(a)&&(a.tagName==='TEXTAREA'||(a.tagName==='INPUT'&&!['button','submit','checkbox','radio'].includes(a.type))))return}catch(e){}
+  const r=o.apply(this,arguments);try{if(dockTab==='bco'&&$('dcoBody')){const P=S.player,nm=$('coNm');if(nm)nm.addEventListener('input',ev=>{coFormOf(P).name=ev.target.value});const hu=$('coHue');if(hu){hu.addEventListener('change',ev=>{coFormOf(P).hue=+ev.target.value;hu.blur();renderDock()});hu.addEventListener('input',ev=>{const sw=hu.previousElementSibling;if(sw)sw.style.background=coHueCol(+ev.target.value)})}}}catch(e){console.error(e)}return r},'406_dockjobs');}
+{DOCKCLICK_H.on(null,o=>function(act,arg){if(act==='pjf'){const[k,v]=String(arg).split(':');pjForm[k]=k==='n'?Math.max(1,(pjForm.n||0)+(+v)):v;renderDock();return}return o.apply(this,arguments)},'406_dockjobs');}
 // (user, 9 Nov 2026: "I wanted the company profile screen, not the setup screen"; asked: the full Company screen) the
 // Station tab's Company opens the Company screen itself (key 0: Profile, Allegiance, Holdings, Economy, Jobs, Black market)
 // over the dock, on Holdings once your company is set up
-{const o=dockClick;dockClick=function(act,arg){if(act==='tab'&&arg==='bco'){const el=$('company');if(el&&S){if(coTab==='profile'&&coFunded(S.player))coTab='holdings';el.hidden=false;$('map').hidden=true;$('help').hidden=true;coErr='';renderCompany()}return}return o.apply(this,arguments)}}
+{DOCKCLICK_H.on(null,o=>function(act,arg){if(act==='tab'&&arg==='bco'){const el=$('company');if(el&&S){if(coTab==='profile'&&coFunded(S.player))coTab='holdings';el.hidden=false;$('map').hidden=true;$('help').hidden=true;coErr='';renderCompany()}return}return o.apply(this,arguments)},'406_dockjobs');}
 
 // ============================================================ (user, 9 Nov 2026) "just add hire a pilot to the depot jobs screen and make sure the
 // black market is on the depot screen as well ... the main depot needs enough options to run it. Guests for example with the
@@ -47,10 +47,10 @@ function baseOwnerP(R){const k=R.pid||'me';if(k==='me'||isMe(k)||(NET.on&&k===NE
 function baseAcc(R,P){if(!R||!P)return false;const k=pkeyOf(P);return!!(R.acc&&R.acc[k])}
 const BASE_ACTS=new Set(['crewhire','crewjob','crewfire','pjpost','pjcancel','feeset']);
 function baseOfArg(act,arg){const a=String(arg||'');if(act==='pjcancel'){const j=pjList().find(x=>String(x.id)===a);return j&&S.stations[j.sid]}return S.stations[a.split(':')[0]]}
-{const o=dockAction;dockAction=function(act,arg){try{if(act==='baseacc'){const P=S.player,R=S.stations[P.sector],[k,on]=String(arg).split(':');if(!R||R.owner!=='player'||(R.pid||'me')!==pkeyOf(P)){dockErr='Only the owner sets who can run this base.';return}
+{DOCK_ACT.on(null,o=>function(act,arg){try{if(act==='baseacc'){const P=S.player,R=S.stations[P.sector],[k,on]=String(arg).split(':');if(!R||R.owner!=='player'||(R.pid||'me')!==pkeyOf(P)){dockErr='Only the owner sets who can run this base.';return}
       R.acc=R.acc||{};if(on==='1')R.acc[k]=1;else delete R.acc[k];const Q=(S.pilots||{})[k];dockErr=`✓ ${Q&&Q.name||'That pilot'} ${on==='1'?'can now run':'can no longer run'} ${R.name}.`;return}
     if(BASE_ACTS.has(act)){const P=S.player,R=baseOfArg(act,arg);if(R&&R.owner==='player'&&(R.pid||'me')!==pkeyOf(P)&&baseAcc(R,P)&&P.docked==='station'&&P.sector===R.sid){const O=baseOwnerP(R);if(O){const g=S.player;S.player=O;try{o.apply(this,arguments)}finally{S.player=g}
-        if(String(dockErr).startsWith('✓')){const k=R.pid||'me';keyFeed(k,`${P.name||'A pilot'} at ${R.name}: ${String(dockErr).replace(/^✓ /,'')}`,'info')}return}}}}catch(e){console.error(e)}return o.apply(this,arguments)}}
+        if(String(dockErr).startsWith('✓')){const k=R.pid||'me';keyFeed(k,`${P.name||'A pilot'} at ${R.name}: ${String(dockErr).replace(/^✓ /,'')}`,'info')}return}}}}catch(e){console.error(e)}return o.apply(this,arguments)},'406_dockjobs');}
 // Station → Jobs: this base's pilots, and hiring
 function djCrewHtml(c,P,R){const O=baseOwnerP(R)||P,cash=djTreas(O),crew=R.crew||[],full=crew.length>=crewCap(R);
   let h=`<div class="h3" style="margin-top:4px">Pilots at ${esc(R.name)} · ${crew.length}/${crewCap(R)}</div><p class="note" style="margin:0 0 8px">AI crews work from this base while you fly: miners cut rock into its store, haulers sell what you mark for sale, fighters guard it. Each draws ${fmt(DEP.wage)} cr an hour from the company treasury (<b class="mono">${fmt(cash)} cr</b>) and an Alloy Plate of running costs.</p>`;

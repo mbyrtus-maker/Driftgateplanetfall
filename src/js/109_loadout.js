@@ -193,8 +193,7 @@ function fitDo(c,P,arg){let[g,i0,k]=String(arg).split(':');const i=+i0,F=fitOf(P
 function pupQuote(c,P,arg){const[g,i0]=String(arg).split(':'),i=+i0,F=fitOf(P),k=(g==='w'?F.w:F.u)[i],t=((g==='w'?F.g:F.ug)[i]||1)+1;if(!k||k==='land'||t>MK_TOP)return null;const r=partUpg(t);return{k,t,r,fee:c.fee?Math.ceil(invValue(r)*.08):0}}
 function pupDo(c,P,arg){const q=pupQuote(c,P,arg);if(!q)return'That part can\'t be upgraded further.';const srcs=[P.cargo,c.storage||P.vault];if(!haveIn(q.r,srcs))return'Not enough components for that grade.';if(P.credits<q.fee)return'Not enough credits for the workshop fee.';
   takeFrom(q.r,srcs);if(q.fee)transfer('player',c.wallet,q.fee);const[g,i0]=String(arg).split(':'),F=fitOf(P);(g==='w'?F.g:F.ug)[+i0]=q.t;if(W&&W.player)refreshPlayerStats();return`✓ ${ITEMS[PART[q.k]].name} upgraded to grade ${q.t}.`}
-let dockActionBase=null;
-{const o=dockAction;dockActionBase=o;dockAction=function(act,arg){if(loadOn()&&(act==='rearm'||act==='fit'||act==='pup')){const c=dockCtx(),P=S.player;dockErr=act==='rearm'?rearmDo(c,P):act==='fit'?fitDo(c,P,arg):pupDo(c,P,arg);return}return o.apply(this,arguments)}}
+{DOCK_ACT.on(null,o=>function(act,arg){if(loadOn()&&(act==='rearm'||act==='fit'||act==='pup')){const c=dockCtx(),P=S.player;dockErr=act==='rearm'?rearmDo(c,P):act==='fit'?fitDo(c,P,arg):pupDo(c,P,arg);return}return o.apply(this,arguments)},'109_loadout');}
 // docking rearms whatever the credits cover
 {const o=openDock;openDock=function(){const r=o.apply(this,arguments);try{if(loadOn()&&S.player.docked&&S.player.docked!=='bridge'&&S.player.docked!=='turret'&&rearmQuote(S.player).n){dockClick('rearm');if(!NET.cl&&dockErr&&dockErr.startsWith('✓'))feed(dockErr.slice(2),'info')}}catch(err){}return r}}
 // the Loadout section of the Ship tab: each slot's part and grade, its next upgrade, and the parts that could go in it
@@ -213,21 +212,21 @@ function loadoutHtml(c,P){if(!loadOn())return'';const F=fitOf(P),q=rearmQuote(P)
   h+=`<div style="display:flex;gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap"><button class="btn" type="button" data-act="rearm" ${q.n&&(!c.wallet||P.credits>0)?'':'disabled'}>Rearm${q.n?` · ${fmt(q.tot)} cr`:''}</button><span class="note">${rows.join(' · ')||'No payload weapons fitted.'}</span></div>`;return h}
 {const o=insHtml;insHtml=function(c,P){return loadoutHtml(c,P)+o.apply(this,arguments)}}
 // HUD: the gun readout shows the rounds left, or the mining tool on a mining hull
-{const o=hudUpdate;hudUpdate=function(){const r=o.apply(this,arguments);try{if(loadOn()&&W&&W.player&&!S.player.docked){const P=S.player,el=$('hWpn');
-  const g=P.wpn==='laser'?(fitN(P,'laser')?'LASER':'—'):(fitN(P,'gun')?`${P.ammo||0} ROUNDS`:'—'),m=blHull(P.cls)&&mtoolOf(P)?` · MINING: ${P.mtool==='mlaser'?'LASER':'CHARGES '+(P.blN||0)}${mtools(P).length>1?` [${kb('mtool')} ⇄ ${P.mtool==='mlaser'?'CHARGES':'LASER'}]`:''}`:'';el.textContent=g+m;if(P.wpn!=='laser'&&fitN(P,'gun')&&(P.ammo||0)<60)el.style.color='var(--danger)'}}catch(err){}return r}}
+{HUD_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(loadOn()&&W&&W.player&&!S.player.docked){const P=S.player,el=$('hWpn');
+  const g=P.wpn==='laser'?(fitN(P,'laser')?'LASER':'—'):(fitN(P,'gun')?`${P.ammo||0} ROUNDS`:'—'),m=blHull(P.cls)&&mtoolOf(P)?` · MINING: ${P.mtool==='mlaser'?'LASER':'CHARGES '+(P.blN||0)}${mtools(P).length>1?` [${kb('mtool')} ⇄ ${P.mtool==='mlaser'?'CHARGES':'LASER'}]`:''}`:'';el.textContent=g+m;if(P.wpn!=='laser'&&fitN(P,'gun')&&(P.ammo||0)<60)el.style.color='var(--danger)'}}catch(err){}return r},'109_loadout');}
 // (7 Nov 2026) the flight row's missile count repeated the cooldown row's (MISSILES 3/3 twice): it shows only what the
 // cooldown row doesn't (a drone hull's drones; the special hulls' cells, charges and rail), and hides otherwise
-{const o=hudUpdate;hudUpdate=function(){const r=o.apply(this,arguments);try{const P=S&&S.player,p=W&&W.player,el=$('hMsl');if(P&&p&&el&&!P.docked){
+{HUD_H.on(null,o=>function(){const r=o.apply(this,arguments);try{const P=S&&S.player,p=W&&W.player,el=$('hMsl');if(P&&p&&el&&!P.docked){
   const box=el.parentElement,nd=CLASSES[P.cls]&&CLASSES[P.cls].drones;
   if(isSigCls(P.cls))box.style.display='';
   else if(nd){$('hMslL').textContent='Drones';el.textContent=`${(p.drones||[]).filter(d=>d.alive).length}/${nd}`;box.style.display=''}
-  else box.style.display='none'}}catch(err){}return r}}
+  else box.style.display='none'}}catch(err){}return r},'109_loadout');}
 // a guest keeps its own pick of mining tool; the host's record wins for everything else
 OWN.push('mtool');
 
 // ---- stage 4 bookkeeping: fitted parts are counted in the ledger with the pilot's ship; a new pilot's default fit and the
 // stations' first stock of parts are made with the galaxy (before its baseline is taken), so nothing appears later from nothing
-{const o=ledger;ledger=function(){const r=o.apply(this,arguments);const Y=r.L['Your ship, hold, vault'];for(const P of allPilots()){if(!P||!P.fit)continue;const v=invVec(fitItems(P.fit));for(const e of RAWS){Y[e]+=v[e];r.tot[e]+=v[e]}}return r}}
+{LEDGER_H.on(null,o=>function(){const r=o.apply(this,arguments);const Y=r.L['Your ship, hold, vault'];for(const P of allPilots()){if(!P||!P.fit)continue;const v=invVec(fitItems(P.fit));for(const e of RAWS){Y[e]+=v[e];r.tot[e]+=v[e]}}return r},'109_loadout');}
 // freeports stock every part, the powers' core stations their combat and utility parts (makers take over in stage 7)
 function partsSeed(){for(const id in S.stations||{}){const R=S.stations[id];if(!R)continue;const st=mkStock(R);if(R.owner==='neutral'){for(const k in PART)inv.add(st,PART[k],3)}
   else if(FAC_IDS.includes(R.owner)&&R.kind==='core'){for(const k of['gun','laser','missile','torpedo','land','cargo','scanner'])inv.add(st,PART[k],2)}}}

@@ -19,6 +19,6 @@ function smhOn(P){return!!(P&&P.sysm&&P.sysm.cargo==='smug')}
 // made at Scrapheart
 function smhTick(){if(NET.cl||!S||S.training)return;const R=S.stations&&S.stations.wr;if(!R||R.owner!=='pirate'||(typeof havenDown==='function'&&havenDown())||S.T<(S.smhT||0))return;S.smhT=S.T+SMH.make;
   const st=mkStock(R),src=S.econ.stock.pirate;if((st.sy_smug_cargo||0)<SMH.shelf&&src&&haveIn(SMH.recipe,[src])){takeFrom(SMH.recipe,[src]);inv.add(st,'sy_smug_cargo',1)}}
-{const o=strategicTick;strategicTick=function(){const r=o.apply(this,arguments);try{smhTick()}catch(e){console.error(e)}return r}}
+{TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{smhTick()}catch(e){console.error(e)}return r},'376_smughold');}
 {const o=mBuy;mBuy=function(c,id){if(id==='sy_smug_cargo')return SMH.price;return o.apply(this,arguments)}}
 {const o=mSell;mSell=function(c,id){if(id==='sy_smug_cargo')return SMH.sell;return o.apply(this,arguments)}}

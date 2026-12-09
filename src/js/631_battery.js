@@ -49,7 +49,7 @@ function stBattTick(dt){const SE=W.stationEnt;if(!SE||SE.offline)return;const n=
   if(!SE.batt||SE.batt.length!==n)SE.batt=Array.from({length:n},(_,i)=>({cd:BATT.cd*i/n+rnd(.3)}));
   for(let i=0;i<n;i++){const b=SE.batt[i];b.cd-=dt;if(b.cd>0)continue;const sst=battState(SE.rec,i);if(!sst){b.cd=1;continue}let T=null,bd=BATT.range;for(const o of W.ents)if(o.role==='frigate'&&o.alive&&hostE(SE.fac,o)){const d=d3(o,SE);if(d<bd){bd=d;T=o}}
     if(!T){b.cd=.5;continue}const M=typeof stBattMounts==='function'?stBattMounts(SE):null;battShot(SE,M&&M[i]?M[i]:SE,T);b.cd=BATT.cd/sst}}
-{const o=worldUpdate;worldUpdate=function(dt){const r=o.apply(this,arguments);try{if(!NET.cl&&W)stBattTick(dt||1/30)}catch(err){if(!stBattTick.err++)console.error(err)}return r}}
+{WORLD_H.on(null,o=>function(dt){const r=o.apply(this,arguments);try{if(!NET.cl&&W)stBattTick(dt||1/30)}catch(err){if(!stBattTick.err++)console.error(err)}return r},'631_battery');}
 stBattTick.err=0;
 // ---- main batteries as sub-targets (user, 2 Dec 2026: "These should also be a subtarget type for fighters and small craft"):
 // each battery its own target once the shield is down, like a point-defence turret (900 on a ship, 1,200 on a station); below
@@ -112,6 +112,6 @@ function capDmgScale(e,fn,args){const n0=W.shots.length,m0=W.missiles?W.missiles
 // and on an older fit with two only the first counts (the other falls back to the bay's default gun)
 {const o=cvOpt;cvOpt=function(x,i,k){const v=o.apply(this,arguments);if(v!=='mbc'||k!=='weapons')return v;let F=null;try{F=cvFit(x&&x.cvm)}catch(e){}
   if(F)for(let j=0;j<i;j++)if(F[j]==='weapons'&&o.call(this,x,j,'weapons')==='mbc')return CVM.opt.weapons[0][0];return v}}
-{const o=dockAction;dockAction=function(act,arg){if(act==='cvopt'&&S&&S.player){const P=S.player,[a,v]=String(arg).split(':'),i=+a;
+{DOCK_ACT.on(["cvopt"],o=>function(act,arg){if(act==='cvopt'&&S&&S.player){const P=S.player,[a,v]=String(arg).split(':'),i=+a;
   if(v==='mbc'){let F=null;try{F=cvFit(P.cvm)}catch(e){}if(F&&F.some((k,j)=>j!==i&&k==='weapons'&&cvOpt(P,j,'weapons')==='mbc')){dockErr='One main battery per corvette: another Weapons Bay already carries it.';return}}}
-  return o.apply(this,arguments)}}
+  return o.apply(this,arguments)},'631_battery');}

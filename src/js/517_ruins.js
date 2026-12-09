@@ -48,7 +48,7 @@ const RU_SAL={S:{plate:2},L:{core:1,lattice:1},A:{core:1,lattice:1},V:{core:1}};
   // the variant lists show relics and patterns only to pilots who hold or fit one
   for(const sl of Object.keys(VAR_BY_SLOT)){const base=VAR_BY_SLOT[sl];Object.defineProperty(VAR_BY_SLOT,sl,{configurable:true,enumerable:true,get(){try{const P=S&&S.player;if(!P)return base;const srcs=[P.cargo||{},P.vault||{}];const fit=(P.tune&&P.tune.vr)||{};
     const extra=Object.keys(VARIANTS).filter(id=>{const V=VARIANTS[id];return V.slot===sl&&(V.spec==='relic'||V.spec==='pattern')&&(fit[sl]===id||countIn('v_'+id,srcs)>0)});return base.concat(extra)}catch(e){return base}}})}})();
-{const o=dockAction;dockAction=function(act,arg){if(act==='vfit'){const[sl,id]=String(arg).split(':'),V=VARIANTS[id];if(V&&(V.spec==='relic'||V.spec==='pattern')){const c=dockCtx(),P=S.player,srcs=[P.cargo,c&&c.storage||{}];if(!countIn('v_'+id,srcs)){dockErr=V.spec==='relic'?'Relics can\'t be built: they come out of old sites.':'Build a Pattern from its blueprint at a Station of yours first.';return}}}return o.apply(this,arguments)}}
+{DOCK_ACT.on(["vfit"],o=>function(act,arg){if(act==='vfit'){const[sl,id]=String(arg).split(':'),V=VARIANTS[id];if(V&&(V.spec==='relic'||V.spec==='pattern')){const c=dockCtx(),P=S.player,srcs=[P.cargo,c&&c.storage||{}];if(!countIn('v_'+id,srcs)){dockErr=V.spec==='relic'?'Relics can\'t be built: they come out of old sites.':'Build a Pattern from its blueprint at a Station of yours first.';return}}}return o.apply(this,arguments)},'493_handover');}
 // ---- the sites
 function ruL(){S.ruins=S.ruins||[];return S.ruins}
 function ruById(id){return ruL().find(s=>String(s.id)===String(id))||null}
@@ -68,7 +68,7 @@ function ruSeed(){if(S.ruV)return;S.ruV=1;const r=prRng(prHash('ruins'+(S.seed||
 function ruRebase(){const l=ledger();S.ledger0={tot:l.tot,credits:l.credits}}
 {const o=newGame;newGame=function(){const r=o.apply(this,arguments);try{if(S&&!S.training){ruSeed();ruRebase()}}catch(e){console.error(e)}return r}}
 {const o=migrate;migrate=function(st){const r=o.apply(this,arguments);try{if(S&&!S.training&&!S.ruV){ruSeed();ruRebase()}}catch(e){console.error(e)}return r}}
-{const o=ledger;ledger=function(){const r=o.apply(this,arguments);try{const L=r.L['Ruins']=rawZ();for(const s of S.ruins||[])invVec(s.loot||{},L);for(const e of RAWS)r.tot[e]+=L[e]}catch(e){console.error(e)}return r}}
+{LEDGER_H.on(null,o=>function(){const r=o.apply(this,arguments);try{const L=r.L['Ruins']=rawZ();for(const s of S.ruins||[])invVec(s.loot||{},L);for(const e of RAWS)r.tot[e]+=L[e]}catch(e){console.error(e)}return r},'493_handover');}
 function ruPos(s){if(!s.sid)return{x:s.x,y:s.y,z:s.z};if(pfGas(s.sid))return{x:s.x,y:PF.Y+pfH(s.sid,s.x,s.z)-(s.depth||200),z:s.z};return{x:s.x,y:PF.Y+pfH(s.sid,s.x,s.z)+(s.sz==='V'?110:0),z:s.z}}
 function ruSeen(s,P){P=P||S.player;return!s.spent&&!s.pool&&(!s.hidden||s.found[pkeyOf(P)])&&!!s.found[pkeyOf(P)]}
 function ruFound(s,P,how){const k=pkeyOf(P);if(s.found[k])return;s.found[k]=1;if(P===S.player){flash(`${ruName(s)} found${s.sid?' on '+PLANETS[s.sid].name:''}: ${how}.`);feed(`⌖ ${ruName(s)} found${s.sid?' on '+PLANETS[s.sid].name:' in '+DEF[s.sec||W.sid].name}. A miner can cut it with a mining laser.`,'good')}}
@@ -117,7 +117,7 @@ function ruBpHtml(c,P){if(!c||c.kind!=='station'||!S.stations[P.sector]||S.stati
 function ruBuild(P,v){const c=dockCtx(),V=VARIANTS[v];if(!V||!c||!S.stations[P.sector]||S.stations[P.sector].owner!=='player')return'';const srcs=[P.cargo,c.storage||{}],base=V.spec==='pattern'?v.slice(1):v,bp=V.spec==='pattern'?'bp_'+base:'bpv_'+base;
   if(!countIn(bp,srcs))return'You need its blueprint.';if(!takeFrom(V.recipe,srcs))return'Missing materials.';inv.add(P.cargo,'v_'+v,1);return`✓ Built: ${V.name}. Fit it on the Ship tab.`}
 {const o=homeHtml;homeHtml=function(c,P,srcs,p){let h=o.apply(this,arguments);try{h=ruBpHtml(c,P||S.player)+h;if(ruDecodeHere(c,P||S.player)&&((P||S.player).cargo.alog>0))h=`<div class="rcard"><div class="rt"><span>Archivist's log</span><span class="rv">${fmt(RU.fee)} cr</span></div><div class="note" style="margin:6px 0">The archivists here can read the log you carry: it points toward the ${RU_V}.</div><div class="act"><button class="btn sm pri" type="button" data-act="rudecode">Read the log</button></div></div>`+h}catch(e){console.error(e)}return h}}
-{const o=dockAction;dockAction=function(act,arg){const P=S.player;if(act==='rudecode'){dockErr=ruDecode(P);return}if(act==='rubuild'){dockErr=ruBuild(P,String(arg));return}return o.apply(this,arguments)}}
+{DOCK_ACT.on(["rubuild","rudecode"],o=>function(act,arg){const P=S.player;if(act==='rudecode'){dockErr=ruDecode(P);return}if(act==='rubuild'){dockErr=ruBuild(P,String(arg));return}return o.apply(this,arguments)},'493_handover');}
 // ---- ruins are a player-only activity: the powers never dig (user, 27 Nov 2026). Old saves lose any abstract AI dig and its guard job.
 function ruNoAi(){for(const s of S.ruins||[])if(s.ai)s.ai=null;try{if(S.pjx)S.pjx.L=S.pjx.L.filter(j=>j.kind!=='guard');if(S.player&&S.player.pjx&&!pjxMine(S.player))S.player.pjx=null}catch(e){}}
 {const o=migrate;migrate=function(st){const r=o.apply(this,arguments);try{if(S)ruNoAi()}catch(e){}return r}}

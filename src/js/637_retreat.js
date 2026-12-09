@@ -41,7 +41,7 @@ function rtCheck(){if(NET.cl||!W)return;for(const ev of S.events){
     if(off)rtWithdrawCaps(att);else ev.until=S.T;
     const who=att==='pirate'?'Unbound':att==='brood'?'Brood':fShort(att),where=off?evName(ev):DEF[ev.to].name;
     if(friendSide(att)||covered(W.sid))feed(`The ${who} assault on ${where} is called off: ${Math.round(p*100)}% chance left. All forces withdrawing.`,friendSide(att)?'warn':'news')}}
-{const o=worldUpdate;worldUpdate=function(){const r=o.apply(this,arguments);try{if(W&&(W.rtT=(W.rtT||0)-(arguments[0]||1/30))<=0){W.rtT=.5;rtCheck()}}catch(err){if(!rtCheck.err++)console.error(err)}return r}}
+{WORLD_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(W&&(W.rtT=(W.rtT||0)-(arguments[0]||1/30))<=0){W.rtT=.5;rtCheck()}}catch(err){if(!rtCheck.err++)console.error(err)}return r},'637_retreat');}
 rtCheck.err=0;
 // the old rule (a group of three or more breaks at two ships left) no longer applies to assault groups: they go by the odds
 {const o=groupsUpdate;groupsUpdate=function(){for(const id in W.groups){const g=W.groups[id];if(g.role==='strike'&&!g.fleeing)g._rt=g.n0,g.n0=0}const r=o.apply(this,arguments);for(const id in W.groups){const g=W.groups[id];if(g._rt!=null){g.n0=g._rt;delete g._rt}}return r}}

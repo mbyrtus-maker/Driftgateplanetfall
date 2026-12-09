@@ -61,8 +61,8 @@ function ldLeft(c,P){const F=fitOf(P),W0=572,cw=134,rh=54,st=W.player&&W.player.
     <div class="ldmap"><div style="position:relative;width:${W0}px;height:${H0}px">${svg}${btns}</div></div>
     <div class="act" style="margin-top:8px;align-items:center;border-top:1px solid var(--line);padding-top:8px"><button class="btn" data-act="rearm" ${q.n&&(!c.wallet||P.credits>0)?'':'disabled'}>Rearm${q.n?` · ${fmt(q.tot)} cr`:''}</button><span class="note" style="margin:0 0 0 8px">${rows.join(' · ')||'No payload weapons fitted.'}</span></div>`}
 {const o=loadoutHtml;loadoutHtml=function(c,P){return S&&!S.unb&&!S.training?'':o.apply(this,arguments)}}
-{const o=dockClick;dockClick=function(act,arg){if(act==='ldsel'){ldSel=arg;renderDock();return}return o.apply(this,arguments)}}
-{const o=renderDock;renderDock=function(){const r=o.apply(this,arguments);try{
+{DOCKCLICK_H.on(null,o=>function(act,arg){if(act==='ldsel'){ldSel=arg;renderDock();return}return o.apply(this,arguments)},'208_loadout2');}
+{RDOCK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{
   const T=$('dTabs');if(T&&!S.unb)for(const b of T.querySelectorAll('button[data-arg="upg"]:not(.mtab)'))if(b.firstChild&&b.firstChild.nodeType===3)b.firstChild.nodeValue='Loadout';
   if(dockTab!=='upg'||S.unb||S.training||!loadOn())return r;const c=dockCtx(),P=S.player,B=$('dBody');if(!c||!B)return r;
   const slotEls=[...B.querySelectorAll('.slots > *')],intro=B.querySelector('.grid2 .note');
@@ -72,7 +72,7 @@ function ldLeft(c,P){const F=fitOf(P),W0=572,cw=134,rh=54,st=W.player&&W.player.
   if(ldSel!=='parts')right=`<button class="mkf" type="button" data-act="ldsel" data-arg="parts" style="margin:0 0 10px">‹ Your parts</button>`+right;
   const host=document.createElement('div');host.className='ldwrap';host.innerHTML=`<div class="ldl">${ldLeft(c,P)}</div><div class="ldr">${right}</div>`;
   if(ldSel.startsWith('sys:')){const idx=SLOTS.findIndex(s=>s.id===ldSel.slice(4)),el=slotEls[idx];const H=host.querySelector('#ldSysHost');if(el&&H){H.appendChild(el);el.classList.add('ldsysdetail')}if(intro&&H){const n=document.createElement('div');n.className='note';n.style.marginTop='14px';n.innerHTML=intro.innerHTML;H.appendChild(n)}}
-  B.innerHTML='';B.appendChild(host)}catch(err){console.error(err)}return r}}
+  B.innerHTML='';B.appendChild(host)}catch(err){console.error(err)}return r},'208_loadout2');}
 // ---- the Loadout's first view (user, 3 Nov 2026): the parts in your hold and hangar that this ship can take, each with Fit
 // into the best slot for it (an empty one first, then one holding the same kind, then the first that takes it); pick a slot
 // on the ship for its grades and the rest, or a system's + for its grades

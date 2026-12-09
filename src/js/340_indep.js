@@ -250,8 +250,8 @@ function indRock(e,s,I){const L=s.ast.filter(x=>!x.comet&&oreTotal(x)>0);if(!L.l
 // shooting an independent costs no standing (it's nobody's ship)
 {const o=dmgRec;dmgRec=function(e){if(e&&e.indId){const s=e.side;e.side='_ind';try{return o.apply(this,arguments)}finally{e.side=s}}return o.apply(this,arguments)}}
 {const o=holderIn;holderIn=function(st,path){if(typeof path==='string'&&path.startsWith('ind:')){const I=((st.ind&&st.ind.list)||[]).find(x=>String(x.id)===path.split(':')[1]);return I?(I.hold=I.hold||{}):(st.econ.stock.pirate)}return o.apply(this,arguments)}}
-{const o=ledger;ledger=function(){const r=o.apply(this,arguments);try{const L=r.L['Fleets in muster'];for(const I of(S.ind&&S.ind.list)||[]){for(const x of[I.hold||{},I.kit||{},indSysInv(I)]){const v=invVec(x);for(const k of RAWS){L[k]+=v[k];r.tot[k]+=v[k]}}}}catch(e){}return r}}
-{const o=strategicTick;strategicTick=function(){const r=o.apply(this,arguments);try{indTick()}catch(e){console.error(e)}return r}}
+{LEDGER_H.on(null,o=>function(){const r=o.apply(this,arguments);try{const L=r.L['Fleets in muster'];for(const I of(S.ind&&S.ind.list)||[]){for(const x of[I.hold||{},I.kit||{},indSysInv(I)]){const v=invVec(x);for(const k of RAWS){L[k]+=v[k];r.tot[k]+=v[k]}}}}catch(e){}return r},'340_indep');}
+{TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{indTick()}catch(e){console.error(e)}return r},'340_indep');}
 // ---- where you see them: a freeport's panel on the galaxy map lists its independents
 {const o=mpHtml;mpHtml=function(sid){let h=o.apply(this,arguments);try{if(S&&S.ind&&FREEPORTS.some(f=>f.sid===sid)){const L=indAll().filter(I=>I.port===sid);if(L.length)h+=`<div class="h3" style="margin-top:12px">Independents</div><div class="note" style="margin-bottom:4px">Contractors out of this freeport: they take jobs nobody else does, trade and mine.</div>`+L.map(I=>`<div class="kv"><span>${esc(I.name)} · ${esc(CLASSES[I.cls].name)}</span><b>${esc(ptName(I.pt)||'')} · ${esc(indDoing(I))}${I.sector!==sid&&I.st!=='down'?' in '+esc(DEF[I.sector].name):''}</b></div>`).join('')}}catch(e){console.error(e)}return h}}
 // a saved galaxy: nothing is live on load

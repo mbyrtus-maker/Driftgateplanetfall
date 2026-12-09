@@ -53,7 +53,7 @@ function mkShip(F,key){let s=0;const add=it=>{const t=it&&ITEMS[it]&&ITEMS[it].t
 function makersTick(){if(NET.cl||!S||S.training||S.unb)return;S.mkT=S.mkT||0;if(S.T<S.mkT)return;S.mkT=S.T+MK_WORKS.every;
   for(const m in MAKERS){const R=mkAtHome(m);if(!R)continue;const st=mkStock(R),ids=Object.keys(MAKERS[m].parts).map(k=>`mp_${m}_${k}`).filter(id=>(st[id]||0)<MK_WORKS.cap).sort((a,b)=>(st[a]||0)-(st[b]||0));
     for(const id of ids){const rc=ITEMS[id].recipe;if(haveIn(rc,[st])){takeFrom(rc,[st]);inv.add(st,id,1);break}}}}
-{const o=strategicTick;strategicTick=function(){const r=o.apply(this,arguments);try{makersTick()}catch(err){console.error(err)}return r}}
+{TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{makersTick()}catch(err){console.error(err)}return r},'118_makers');}
 // the first stock, made with the galaxy before its baseline is taken
 {const o=partsSeed;partsSeed=function(){o.apply(this,arguments);for(const m in MAKERS){const R=mkAtHome(m);if(!R)continue;const st=mkStock(R);for(const k in MAKERS[m].parts)inv.add(st,`mp_${m}_${k}`,MK_WORKS.seed)}}}
 // the market tab lists the makers whose works are here

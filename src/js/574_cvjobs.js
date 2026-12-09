@@ -71,18 +71,18 @@ function cvJobDetail(J,P,mine){const iss=J.f==='neutral'?'Freeport Compact':FACT
     return`<div class="cvjs${s.done?' done':''}"><div><b>${i+1}. ${esc(cvJobName(s.k))}${cvJobCombat(s)?' <span style="color:#ff8a6a" title="combat: higher risk, higher pay">⚔</span>':''}</b><small class="${m&&!have?'miss':''}">${esc(cvModNm(m))}${m?(have?' ✓':' ✗'):''}</small></div><div>${esc(cvJobSub(s))}${st?`<small class="st">${esc(st)}</small>`:''}</div><div class="pay">${esc(cvStepPayTxt(s))}${s.done&&s.paid?`<small>paid</small>`:''}</div></div>`}).join('');
   h+=`<div class="cvjs tot"><div><b>All tasks done</b></div><div>completion bonus</div><div class="pay">${fmt(cvJobBonus(J))} cr</div></div>`;
   const miss=[...new Set(J.steps.map(s=>cvJobNeeds(s.k)).filter(k=>k&&!cvHas(P,k)))];if(miss.length)h+=`<p class="note" style="margin:8px 0 0">Fit ${miss.map(k=>esc(cvMod(k)[1])).join(' and ')} (Ship → corvette modules) for the ${miss.length>1?'tasks':'task'} that need${miss.length>1?'':'s'} ${miss.length>1?'them':'it'}: the job can be taken now and the rest done meanwhile.</p>`;return h}
-{const o=jobsList;jobsList=function(c,P,srcs){const out=o.apply(this,arguments);try{if(S.unb||S.training||!c||c.kind!=='station'||!P||P.cls!=='corvette')return out;const cur=cvJ(P);
+{JOBS_H.on(null,o=>function(c,P,srcs){const out=o.apply(this,arguments);try{if(S.unb||S.training||!c||c.kind!=='station'||!P||P.cls!=='corvette')return out;const cur=cvJ(P);
   const gold=!((pxOf(P).cnt||{}).cvgold);const L=cvJobOffers(c,P).map(J=>cur&&J.id===cur.id?cur:J);if(cur&&cur.f===c.owner&&!L.includes(cur))L.unshift(cur);
   for(const J of L){const mine=!!cur&&cur.id===J.id,sid=(J.steps.find(s=>s.sid&&!s.done)||{}).sid||null,hops=sid&&HOP[P.sector]?HOP[P.sector][sid]||0:0,tot=cvJobTotal(J)+cvJobBonus(J),nd=mine?J.steps.filter(s=>s.done).length:0;
     out.push({id:J.id,by:J.f,sid:sid||P.sector,ty:'corv',title:`${gold?'★ ':''}${esc(J.title)} · ${J.steps.length} tasks`,sub:(mine?`your job · ${nd} of ${J.steps.length} done · `:'')+esc(J.steps.map(s=>cvJobName(s.k)).join(', '))+' · '+esc(cvJobNeedTxt(J,P)),hops,where:hops?`${hops} jump${hops>1?'s':''}`:'here',payN:tot,
       pay:`${fmt(tot)} cr${gold?' · ★ story bonus':''}`,gold,btn:mine?['cvjdrop',J.id,'Drop it']:cur?null:['cvjtake',J.id,'Take the job'],
-      detail:()=>cvJobDetail(J,P,mine)+(gold?'<p class="note" style="margin:8px 0 0">★ The first corvette job you finish also pays the story bonus.</p>':'')})}}catch(e){console.error(e)}return out}}
-{const o=dockAction;dockAction=function(act,arg){if((act==='cvjtake'||act==='cvjdrop')&&S&&S.player){const P=S.player;
+      detail:()=>cvJobDetail(J,P,mine)+(gold?'<p class="note" style="margin:8px 0 0">★ The first corvette job you finish also pays the story bonus.</p>':'')})}}catch(e){console.error(e)}return out},'574_cvjobs');}
+{DOCK_ACT.on(["cvjdrop","cvjtake"],o=>function(act,arg){if((act==='cvjtake'||act==='cvjdrop')&&S&&S.player){const P=S.player;
     if(act==='cvjdrop'){const J=cvJ(P);if(J)for(const s of J.steps)if(s.k==='troop'&&s.held){const wh=pwWh(J.f);if(wh)inv.add(wh,'trp',s.held);s.held=0}const n=J?J.steps.filter(s=>s.done).length:0;P.cvj=null;dockErr=`Job dropped${n?`: ${n>1?`the ${n} finished tasks stay`:'the finished task stays'} paid`:''}.`;return}
     if(cvJ(P)){dockErr='Finish or drop your corvette job first.';return}const J0=CVJ_OFF[arg];if(!J0){dockErr='That job is gone: the board has changed.';return}
     const J={id:J0.id,f:J0.f,title:J0.title,T0:S.T,steps:J0.steps.map(s=>Object.assign({},s,{T0:S.T,prog:'',got:0,done:0,acc:0}))};
     for(const s of J.steps)if(s.k==='troop'){const wh=pwWh(J.f),m=Math.min(s.n,(wh&&wh.trp)|0);if(m<1){dockErr='The warehouse has no companies to send.';return}inv.take(wh,'trp',m);s.held=m;s.n=m}
-    P.cvj=J;dockErr=`✓ ${J.title}: ${J.steps.map(s=>cvJobSub(s)).join('; ')}.`;return}return o.apply(this,arguments)}}
+    P.cvj=J;dockErr=`✓ ${J.title}: ${J.steps.map(s=>cvJobSub(s)).join('; ')}.`;return}return o.apply(this,arguments)},'574_cvjobs');}
 // a task done: its share paid (from the issuer's treasury: credits move, nothing is made), its Pilot XP; all done, the bonus
 function cvStepDone(P,s,why){const J=cvJ(P);if(!J||s.done)return;s.done=1;s.got=s.got||1;const key=pkeyOf(P);let got=0;if(s.pay>0)got=payKey(key,J.f,Math.round(s.pay))||0;s.paid=got;
   xpAdd(P,CVJ.xp[s.k]||100,cvJobName(s.k),'job');feed(`✓ ${cvJobName(s.k)} done${why?': '+why:''}.${got?` ${fmt(got)} cr paid.`:''} (${J.steps.filter(x=>x.done).length} of ${J.steps.length})`,'good');SFX.coin&&SFX.coin();
@@ -105,7 +105,7 @@ function cvJobTick(){const P=S&&S.player;const J=cvJ(P);if(!J||NET.cl)return;con
   else if(j.k==='claim'){const o=S.outposts&&S.outposts[j.oid];if(o&&o.owner===f&&j.mine)cvStepDone(P,j,`${o.name} claimed for ${sideName(f)}`);else if(o&&o.owner===f&&!j.mine){j.done=1;j.prog=`taken by someone else`;if(J.steps.every(x=>x.done))cvJobDone(P)}}
   else if(j.k==='strike'){j.prog=`${j.acc||0} of ${CVJ.strikeN} destroyed`;if((j.acc||0)>=CVJ.strikeN)cvStepDone(P,j,`${CVJ.strikeN} ${sideName(j.foe)} ships destroyed in ${DEF[j.sid].name}`)}
   else if(j.k==='ore'){if(atIssuer){const R=S.stations[P.sector],st=R&&R.stock;if(st){const n=Math.min((P.cargo[j.ore]|0),j.amt-j.acc);if(n>0){inv.take(P.cargo,j.ore,n);inv.add(st,j.ore,n);j.acc+=n}}}j.prog=`${j.acc} of ${j.amt} t delivered`;if(j.acc>=j.amt)cvStepDone(P,j,`${j.amt} t of ${ITEMS[j.ore].name} delivered`)}}}
-{const o=strategicTick;strategicTick=function(){const r=o.apply(this,arguments);try{cvJobTick()}catch(e){console.error(e)}return r}}
+{TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{cvJobTick()}catch(e){console.error(e)}return r},'574_cvjobs');}
 {const o=openDock;openDock=function(){const r=o.apply(this,arguments);try{if(cvJ(S.player))cvJobTick()}catch(e){console.error(e)}return r}}
 // Strike: your kills (your guns, gunners, drones) of the named side's ships in the named system
 {const o=killShip;killShip=function(e,src,at){try{const P=S.player,J=cvJ(P);if(J&&e&&e.type==='ship'&&e.alive&&W&&src&&(src===W.player||src.isPlayer||src.mom===W.player||src.cvGun||src.src===W.player)){for(const s of J.steps)if(s.k==='strike'&&!s.done&&W.sid===s.sid&&e.side===s.foe&&e.role!=='drone'){s.acc=(s.acc||0)+1;break}}}catch(err){}return o.apply(this,arguments)}}
@@ -122,7 +122,7 @@ function cvRoadStep(){const J=cvJ(S.player);return J&&J.steps.find(s=>s.k==='roa
 (()=>{const st=document.createElement('style');st.textContent=`.cvjs{display:grid;grid-template-columns:150px 1fr auto;gap:10px;align-items:start;padding:6px 0;border-top:1px solid rgba(255,255,255,.07);font-size:13px;text-align:left}
 .cvjs small{display:block;opacity:.7;font-size:11px;margin-top:2px}.cvjs small.miss{color:#ff9a6a;opacity:1}.cvjs small.st{color:#f0c24a;opacity:.9}.cvjs.done{opacity:.6}.cvjs.done small.st{color:#7ad9a7}.cvjs .pay{white-space:nowrap;font-weight:600}.cvjs.tot{border-top:1px solid rgba(255,255,255,.2)}`;document.head.appendChild(st)})();
 // the board shows gold story jobs gold
-{const o=renderDock;renderDock=function(){const r=o.apply(this,arguments);try{if(dockTab==='jobs'){for(const el of document.querySelectorAll('#dBody .jcard, #dBody .job, #dBody tr'))if(/^★ /.test((el.textContent||'').trim()))el.style.boxShadow='inset 3px 0 0 #f0c24a'}}catch(e){}return r}}
+{RDOCK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(dockTab==='jobs'){for(const el of document.querySelectorAll('#dBody .jcard, #dBody .job, #dBody tr'))if(/^★ /.test((el.textContent||'').trim()))el.style.boxShadow='inset 3px 0 0 #f0c24a'}}catch(e){}return r},'574_cvjobs');}
 // ---- the storyline: Act IV (Pilot level 8, when corvettes open) gains a step
 try{const A=ACTS.find(a=>a.n===4);if(A&&!A.steps.some(s=>s[0]==='iv_corv'))A.steps.push(['iv_corv','Fly a corvette with a module in every socket',700,P=>P.cls==='corvette'&&(cvKit(null,P.faction)||cvFit(P.cvm)).every(Boolean)])}catch(e){console.error(e)}
 // ---- (user, 29 Nov 2026) "Create corvette multi step black market runs. And these are the highest payouts of anything a
@@ -149,4 +149,4 @@ function cvSmugLoad(){const P=S.player,J=cvJ(P);if(!J||P.run||P.docked!=='statio
   if(J.steps.every(x=>x.done)&&J.lost){P.cvj=null;feed(`${J.title} over: the finished legs stay paid.`,'info')}}catch(e){console.error(e)}return r}}
 // no completion bonus when a leg was lost
 {const o=cvJobBonus;cvJobBonus=function(J){return J&&J.lost?0:o.apply(this,arguments)}}
-{const o=dockAction;dockAction=function(act,arg){const r=o.apply(this,arguments);try{if(act==='cvjtake'&&cvJ(S.player))cvSmugLoad()}catch(e){console.error(e)}return r}}
+{DOCK_ACT.on(["cvjtake"],o=>function(act,arg){const r=o.apply(this,arguments);try{if(act==='cvjtake'&&cvJ(S.player))cvSmugLoad()}catch(e){console.error(e)}return r},'574_cvjobs');}

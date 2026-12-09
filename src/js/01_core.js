@@ -5,6 +5,14 @@
 try{for(const[o,n]of[['dgb_touchOff','dgplanetfall.touchOff'],['dg_comms_min','dgplanetfall.commsMin'],['dg_sttrack_fold','dgplanetfall.sttFold']]){const v=localStorage.getItem(o);if(v!==null&&localStorage.getItem(n)===null)localStorage.setItem(n,v)}}catch(e){}
 // ============================================================ utils
 const TAU=Math.PI*2;
+// A function many systems extend (dockAction, strategicTick, ledger, worldUpdate, jobsList, dockClick, hudUpdate, renderDock):
+// its base and the layers each system adds, in load order. H.on(acts,mk,file): mk(o) makes the layer, o being the next layer in
+// (return o.apply(this,arguments) to pass on); acts, a list, limits a layer to calls whose first argument is one of them (the
+// dock's actions), null runs it on every call. H.chain(key) composes the layers that apply to one key, the last added outermost,
+// once, as the old chain of wrappers did; H.layers lists them with their files (fork plan phase 4, 9 Dec 2026).
+function hookable(base){const L=[];let C=new Map();return{base,layers:L,
+  on(acts,mk,file){L.push({acts:acts&&new Set(acts),mk,file});C=new Map()},
+  chain(k){let f=C.get(k);if(f)return f;f=this.base;for(const l of L)if(!l.acts||l.acts.has(k))f=l.mk(f);C.set(k,f);return f}}}
 const rnd=(a,b)=>b===undefined?Math.random()*a:a+Math.random()*(b-a);
 const ri=(a,b)=>Math.floor(rnd(a,b+1));
 const pick=a=>a[Math.floor(Math.random()*a.length)];

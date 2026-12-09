@@ -338,7 +338,7 @@ function ckDraw(c,p,t){const L=ckLay(),M=CK.M,ox=-(p.wy||0)*16,oy=(p.wx||0)*13;C
 (()=>{const st=document.createElement('style');st.textContent='#hud.ckd #hBL,#hud.ckd #hBR,#hud.ckd #contacts,#hud.ckd #hML,#hud.ckd #hStory,#hud.ckd #hSec,#hud.ckd #hSub,#hud.ckd #hClock,#hud.ckd #hBcn,#hud.ckd #hChips,#hud.ckd #hNews,#hud.ckd #hFeedL{display:none!important}'+
   '#hud.ckd #hPrompt{bottom:calc(var(--ckh,230px) + 44px)}#hud.ckd #hKeysNow{bottom:calc(var(--ckh,230px) + 16px)}';document.head.appendChild(st)})();
 function ckHudClass(){const h=$('hud');if(!h)return;const on=ckDashOn();if(CK.on!==on){CK.on=on;h.classList.toggle('ckd',on);CK.dyT=-1}if(on){const L=ckLay(),v=Math.round(L.dh*L.s)+'px';if(CK.cssH!==v){CK.cssH=v;h.style.setProperty('--ckh',v)}}}
-{const o=hudUpdate;hudUpdate=function(){try{ckHudClass()}catch(e){}return o.apply(this,arguments)}}
+{HUD_H.on(null,o=>function(){try{ckHudClass()}catch(e){}return o.apply(this,arguments)},'874_cockpit');}
 // with the cursor free (Esc), a click on a row of the contacts display targets it, as the contacts list does
 addEventListener('mousedown',ev=>{try{if(!CK.on||!CK.L||!running||!W||!mouse.free||ev.button!==0)return;const L=CK.L,x=ev.clientX/L.s,y=ev.clientY/L.s;
   for(const r of CK.rows)if(x>=r[0]&&x<=r[0]+r[2]&&y>=r[1]&&y<=r[1]+r[3]){const b=$('contacts').querySelector(`[data-cid="${r[4]}"]`);if(b){ev.preventDefault();ev.stopPropagation();b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true}));CK.dyT=-1}return}}catch(e){}},true);

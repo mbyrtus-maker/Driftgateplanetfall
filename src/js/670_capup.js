@@ -24,9 +24,9 @@ function cupFit(t,k,src){if(!cupOK(t)||cupHas(t,k)||!CUP[k])return false;const c
 // the powers fit them at their yards
 function cupAiTick(){for(const t of S.frigates||[]){if(!cupOK(t)||!FAC_IDS.includes(t.side)||fOwn(t)||t.live||t.sector!==capBase(t))continue;const st=S.econ.stock[t.side];if(!st)continue;
   for(const k of['jump','flak']){if(cupHas(t,k))continue;const c=cupCost(k,st,t);let ok=true;for(const i in c)if((st[i]||0)<c[i]+20)ok=false;if(ok){cupFit(t,k,st);break}}}}
-{const o=strategicTick;strategicTick=function(){const r=o.apply(this,arguments);try{if(!NET.cl&&S&&!S.training)cupAiTick()}catch(e){console.error(e)}return r}}
+{TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(!NET.cl&&S&&!S.training)cupAiTick()}catch(e){console.error(e)}return r},'652_landbays');}
 // the ledger, and the wreck
-{const o=ledger;ledger=function(){const r=o.apply(this,arguments);try{const L=r.L['Fleets in muster']||(r.L['Fleets in muster']=rawZ());for(const t of S.frigates||[])if(t.upMat){const v=invVec(t.upMat);for(const e of RAWS){L[e]+=v[e];r.tot[e]+=v[e]}}}catch(e){console.error(e)}return r}}
+{LEDGER_H.on(null,o=>function(){const r=o.apply(this,arguments);try{const L=r.L['Fleets in muster']||(r.L['Fleets in muster']=rawZ());for(const t of S.frigates||[])if(t.upMat){const v=invVec(t.upMat);for(const e of RAWS){L[e]+=v[e];r.tot[e]+=v[e]}}}catch(e){console.error(e)}return r},'652_landbays');}
 {const o=killFrigateToken;killFrigateToken=function(t,how){try{if(t&&t.upMat){toDebris(S.sectors[t.sector],t.upMat);t.upMat={};t.up={}}}catch(e){}return o.apply(this,arguments)}}
 // ---- flak, live
 function flakTarget(e,R){let best=null,bd=R;for(const o of W.ents){if(!o.alive||o.type!=='ship'||o.tok||o.role==='frigate'||o.role==='drone'||o.role==='limpet'||!hostE(e.side,o))continue;const d=d3(o,e);if(d<bd){bd=d;best=o}}return best}
@@ -47,7 +47,7 @@ try{CVM.opt.weapons.push(['flak','Flak battery'])}catch(e){}
   for(const t of mine){d+=`<div class="act" style="margin:4px 0"><b style="min-width:140px;display:inline-block">${esc(t.name||CLASSES[t.cls].name)}</b>`;for(const k of['jump','flak']){const cost=Object.entries(cupCost(k,P.cargo,t)).map(([i,n])=>`${n} ${ITEMS[i].name}`).join(', ');
       d+=cupHas(t,k)?`<span class="note" style="margin-right:10px">✓ ${esc(CUP[k].name)}</span>`:`<button class="btn sm" data-act="capup" data-arg="${t.id}:${k}" title="${esc(cost)}">Fit ${esc(CUP[k].name)}</button>`}d+=`</div>`}
   h+=d+`</div>`}catch(e){console.error(e)}return h}}
-{const o=dockAction;dockAction=function(act,arg){if(act!=='capup')return o.apply(this,arguments);if(NET.cl){netSend({t:'act',act,arg});return}const P=S.player,[id,k]=String(arg).split(':'),t=(S.frigates||[]).find(x=>String(x.id)===id);
+{DOCK_ACT.on(["capup"],o=>function(act,arg){if(act!=='capup')return o.apply(this,arguments);if(NET.cl){netSend({t:'act',act,arg});return}const P=S.player,[id,k]=String(arg).split(':'),t=(S.frigates||[]).find(x=>String(x.id)===id);
   if(!t||!fMine(t)||t.sector!==P.sector||!CUP[k]){dockErr='That ship isn\'t here.';return}if(cupHas(t,k)){dockErr='Fitted already.';return}
-  if(!cupFit(t,k,P.cargo)){dockErr=`${CUP[k].name} needs ${Object.entries(cupCost(k,P.cargo,t)).map(([i,n])=>`${n} ${ITEMS[i].name}`).join(', ')} in your hold.`;return}dockErr=`✓ ${CUP[k].name} fitted to ${t.name||CLASSES[t.cls].name}.`;try{renderDock()}catch(e){}}}
+  if(!cupFit(t,k,P.cargo)){dockErr=`${CUP[k].name} needs ${Object.entries(cupCost(k,P.cargo,t)).map(([i,n])=>`${n} ${ITEMS[i].name}`).join(', ')} in your hold.`;return}dockErr=`✓ ${CUP[k].name} fitted to ${t.name||CLASSES[t.cls].name}.`;try{renderDock()}catch(e){}},'652_landbays');}
 try{CO_REMOTE.add('capup')}catch(e){}

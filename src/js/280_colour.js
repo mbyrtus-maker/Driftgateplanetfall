@@ -23,12 +23,12 @@ function coColAt(sid){const R=S.stations&&S.stations[sid];if(R&&R.owner==='playe
 {const o=bmLair;bmLair=function(lvl,fac){if(fac==='player')fac='co:'+coMine();return o.call(this,lvl,fac)}}
 // keep "you" in your colour: meshes drawn for the 'player' side are rebuilt when it changes
 function coSync(){if(!S||!S.player)return;const c=coMine();if(c===PLAYER_COL)return;PLAYER_COL=c;for(const k of Object.keys(MESH))if(k.includes('player'))delete MESH[k]}
-{const o=worldUpdate;worldUpdate=function(dt){const r=o.apply(this,arguments);try{coSync()}catch(e){}return r}}
+{WORLD_H.on(null,o=>function(dt){const r=o.apply(this,arguments);try{coSync()}catch(e){}return r},'280_colour');}
 {const o=drawMap;drawMap=function(){try{coSync()}catch(e){}return o.apply(this,arguments)}}
 // choosing it (a dock action, so a guest's choice runs on the host)
 function coSet(P,i){if(!myDepots(P).length)return'Your company picks its colour with its first Depot.';if(P.decl)return'Your colour is fixed now that you have declared a faction.';
   const C=CO_PAL[+i];if(!C)return'No such colour.';const N=brSlot(P,true);if(N==null)return'No brand slot free in this galaxy.';S.brands[N].col=C.c;return`✓ Your company's colour is now ${C.n}.`}
-{const o=dockAction;dockAction=function(act,arg){if(act==='cocol'){dockErr=coSet(S.player,arg);return}return o.apply(this,arguments)}}
+{DOCK_ACT.on(["cocol"],o=>function(act,arg){if(act==='cocol'){dockErr=coSet(S.player,arg);return}return o.apply(this,arguments)},'280_colour');}
 {const o=coClick;coClick=function(act,arg){if(act==='cocol'){if(NET.cl){netSend({t:'act',act,arg});coErr='Working…';renderCompany();return}dockAction(act,arg);coErr=dockErr;renderCompany();return}return o.apply(this,arguments)}}
 // the picker, under the company name in Your brand
 {const o=brHtml;brHtml=function(P){let h=o.apply(this,arguments);try{if(!myDepots(P).length||coReady(P))return h;const cur=coCol(pkeyOf(P)),fixed=!!P.decl;

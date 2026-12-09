@@ -45,9 +45,9 @@ const RD_SYSN={engine:'drive',power:'reactor',shield:'shield emitter',weapon:'fi
 function rdShipsRefresh(){if(NET.cl||!S||!S.player)return;try{const oW=W;W=LW;try{if(W&&W.player&&W.player.alive)refreshPlayerStats()}finally{W=oW}if(NET.host)for(const pid in MP.rp||{}){const e=MP.rp[pid];if(e&&e.alive&&S.pilots[pid])runAs(pid,()=>refreshPlayerStats())}}catch(e){console.error(e)}}
 // ---- no upgrades in place
 {const o=pupQuote;pupQuote=function(){return rdOn()?null:o.apply(this,arguments)}}
-{const o=dockAction;dockAction=function(act,arg){if(rdOn()&&(act==='upg'||act==='bupg'||act==='pup'||act==='pupr')){dockErr='Upgrades in place are gone: a better part or system is a higher grade bought from the maker that invented it (Market), then fitted or installed (Loadout).';return}
+{DOCK_ACT.on(null,o=>function(act,arg){if(rdOn()&&(act==='upg'||act==='bupg'||act==='pup'||act==='pupr')){dockErr='Upgrades in place are gone: a better part or system is a higher grade bought from the maker that invented it (Market), then fitted or installed (Loadout).';return}
   if(rdOn()&&act==='sysfit'){dockErr=rdSysFit(String(arg));return}
-  if(rdOn()&&act==='make'){const I=ITEMS[String(arg).split(':')[0]];if(I&&(I.maker||I.sys)){dockErr=`Only its maker builds the ${I.name}.`;return}}return o.apply(this,arguments)}}
+  if(rdOn()&&act==='make'){const I=ITEMS[String(arg).split(':')[0]];if(I&&(I.maker||I.sys)){dockErr=`Only its maker builds the ${I.name}.`;return}}return o.apply(this,arguments)},'334_rd');}
 // fitting a graded part: it goes in as its line's part at that grade (and comes out again as the graded part)
 {const o=fitDo;fitDo=function(c,P,arg){const[g,i0,k]=String(arg).split(':'),G=k&&ITEMS[k];
   // taking a graded part out: the message names it with its grade (bug sweep, 8 Nov 2026: it named the line's grade 1 part)
@@ -117,8 +117,8 @@ function rdReview(){if(!rdOn())return;const T=S.T,sold={},grade={},byKind={};for
       const outg=peers.some(([mm,x])=>mm!==m&&grade[x]>grade[id]&&sold[x]>mine);
       if(outg)cand.push([id,'a rival\'s higher grade is outselling it',fair-mine+5]);else if(fair>=1&&mine<fair*RD.lose&&(!tweakable||L.tw>=2))cand.push([id,'its buyers keep passing it by',fair-mine])}
     if(!cand.length)continue;cand.sort((a,b)=>b[2]-a[2]);rdStart(m,cand[0][0],cand[0][1])}}
-{const o=strategicTick;strategicTick=function(){const r=o.apply(this,arguments);try{if(rdOn()&&!NET.cl){rdTick();rdReview()}}catch(e){console.error(e)}return r}}
-{const o=ledger;ledger=function(){const r=o.apply(this,arguments);try{const L=r.L.Stations;for(const m in S.corp||{}){const P=S.corp[m].rd;if(!P||!P.proto)continue;const v=invVec(P.proto);for(const e of RAWS){L[e]+=v[e];r.tot[e]+=v[e]}}}catch(e){}return r}}
+{TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(rdOn()&&!NET.cl){rdTick();rdReview()}}catch(e){console.error(e)}return r},'334_rd');}
+{LEDGER_H.on(null,o=>function(){const r=o.apply(this,arguments);try{const L=r.L.Stations;for(const m in S.corp||{}){const P=S.corp[m].rd;if(!P||!P.proto)continue;const v=invVec(P.proto);for(const e of RAWS){L[e]+=v[e];r.tot[e]+=v[e]}}}catch(e){}return r},'334_rd');}
 // a maker that fails mid-project: its prototype's components go back to the host's market
 {const o=ceFail;ceFail=function(m){const c=ceOf(m);try{if(c&&c.rd){const R=mkAtHome(m),st=R?mkStock(R):S.econ.stock.neutral;inv.addAll(st,c.rd.proto||{});c.rd=null}}catch(e){console.error(e)}return o.apply(this,arguments)}}
 // a new company starts its lines at grade 1 again (the old lab's grades went with the old company)
@@ -147,9 +147,9 @@ function rdSysHtml(c,P,sl){const t=P.tiers[sl]||1,m=(P.sysm||{})[sl],cur=ITEMS[r
   let h=`<div class="note" style="margin:0 0 10px">Fitted: <b>${esc(cur?cur.name:SLOT[sl].name+' G'+t)}</b>. Systems are parts now: a better one is a higher grade bought from the maker that invented it, then installed here. The one it replaces goes to your ${esc(String(c.storageName||'vault').toLowerCase())}. Your Contractor Rating allows grade ${cap}.</div>`;
   h+=have.length?have.map(id=>{const I=ITEMS[id],ok=I.grade<=cap;return`<div class="ldopt">${gIcon(id,15)}<span style="flex:1;min-width:0"><span>${esc(I.name)}</span><br><span class="mass" style="margin:0">grade ${I.grade} · ${countIn(id,srcs)} on hand${ok?'':` · needs Rating for grade ${I.grade}`}</span></span><button class="btn sm" data-act="sysfit" data-arg="${sl}:${id}" ${ok?'':'disabled'}>Install</button></div>`}).join(''):`<div class="empty">No ${esc(SLOT[sl].name.toLowerCase())} parts in your hold or hangar. Makers' systems are on the Market.</div>`;
   return h}
-{const o=renderDock;renderDock=function(){const r=o.apply(this,arguments);try{if(!rdOn()||S.unb)return r;const B=$('dBody');if(!B)return r;
+{RDOCK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(!rdOn()||S.unb)return r;const B=$('dBody');if(!B)return r;
   for(const b of B.querySelectorAll('.ldplus'))b.remove();for(const b of B.querySelectorAll('[data-act="bupg"]'))b.remove();
-  if(dockTab==='upg'&&typeof ldSel==='string'&&ldSel.startsWith('sys:')){const H=B.querySelector('#ldSysHost'),sl=ldSel.slice(4);if(H&&SLOT[sl]){H.innerHTML=rdSysHtml(dockCtx(),S.player,sl);const n=H.parentElement&&H.parentElement.querySelector('.note');if(n&&/upgraded in place/.test(n.textContent))n.textContent='A system part, installed in the hull. Swap it for a better one from a maker.'}}}catch(e){console.error(e)}return r}}
+  if(dockTab==='upg'&&typeof ldSel==='string'&&ldSel.startsWith('sys:')){const H=B.querySelector('#ldSysHost'),sl=ldSel.slice(4);if(H&&SLOT[sl]){H.innerHTML=rdSysHtml(dockCtx(),S.player,sl);const n=H.parentElement&&H.parentElement.querySelector('.note');if(n&&/upgraded in place/.test(n.textContent))n.textContent='A system part, installed in the hull. Swap it for a better one from a maker.'}}}catch(e){console.error(e)}return r},'334_rd');}
 // (the Install button needs no dockClick of its own: the base one runs it here on the host and sends it to the host as
 // {t:'act'} from a guest, where it runs inside runAs)
 // ---- the Corporations view shows each line's grade and the R&D project

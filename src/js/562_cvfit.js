@@ -34,8 +34,8 @@ function cvNpcStats(e){if(e&&e.cls==='corvette'&&e.st&&!e.st.cvK)e.st=cvStats(e.
 {const o=shipRec;shipRec=function(P){const r=o.apply(this,arguments);if(P&&P.cls==='corvette')r.cvm=cvFit(P.cvm);return r}}   // the record carries the fit; shipLoad then sets the new ship's
 {const o=shipLoad;shipLoad=function(P,r){const x=o.apply(this,arguments);P.cvm=r&&r.cls==='corvette'?cvFit(r.cvm):[null,null,null];return x}}
 function cvItems(fit){const o={};for(const k of cvFit(fit))if(k)inv.add(o,cvId(k),1);return o}
-{const o=ledger;ledger=function(){const r=o.apply(this,arguments);try{const Y=r.L['Your ship, hold, vault'];for(const P of allPilots()){if(!P)continue;const L=[P.cls==='corvette'?P.cvm:null,...(P.ships||[]).map(x=>x&&x.cls==='corvette'?x.cvm:null)];
-    for(const f of L){if(!f)continue;const v=invVec(cvItems(f));for(const e of RAWS){Y[e]+=v[e];r.tot[e]+=v[e]}}}}catch(err){console.error(err)}return r}}
+{LEDGER_H.on(null,o=>function(){const r=o.apply(this,arguments);try{const Y=r.L['Your ship, hold, vault'];for(const P of allPilots()){if(!P)continue;const L=[P.cls==='corvette'?P.cvm:null,...(P.ships||[]).map(x=>x&&x.cls==='corvette'?x.cvm:null)];
+    for(const f of L){if(!f)continue;const v=invVec(cvItems(f));for(const e of RAWS){Y[e]+=v[e];r.tot[e]+=v[e]}}}}catch(err){console.error(err)}return r},'562_cvfit');}
 // a corvette bought new comes bare (stage 1 set P.cvm); switching away strips it through shipStrip above
 
 // ---- fitting at a dock: Loadout shows the three sockets for a corvette
@@ -50,9 +50,9 @@ function cvFitHtml(c,P){const F=cvFit(P.cvm),srcs=[P.cargo,c.storage],pts=cvMass
   if(!CV_KEYS.some(m=>countIn(cvId(m),srcs)>0))h+=`<p class="note" style="margin:8px 0 0">No modules in your hold or ${esc(c.storageName.toLowerCase())}. Buy them in the Market under Corvette Parts, or fabricate them (Trade → Fabricate → Corvette Parts).</p>`;
   if(typeof cvStoreHtml==='function')h+=cvStoreHtml(c,P);
   return h+'</div>'}
-{const o=renderDock;renderDock=function(){const r=o.apply(this,arguments);try{const P=S&&S.player;if(dockTab!=='upg'||!P||P.cls!=='corvette'||S.unb)return r;const body=$('dBody');if(!body||body.querySelector('.cvfit'))return r;
+{RDOCK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{const P=S&&S.player;if(dockTab!=='upg'||!P||P.cls!=='corvette'||S.unb)return r;const body=$('dBody');if(!body||body.querySelector('.cvfit'))return r;
   const d=document.createElement('div');d.innerHTML=cvFitHtml(dockCtx(),P);body.insertBefore(d.firstChild,body.firstChild);
-  for(const b of body.querySelectorAll('[data-cvsel]')){const s=body.querySelector(`.cvsel[data-i="${b.dataset.cvsel}"]`);const set=()=>{b.dataset.arg=b.dataset.cvsel+':'+(s?s.value:'')};set();if(s)s.addEventListener('change',set)}}catch(err){console.error(err)}return r}}
+  for(const b of body.querySelectorAll('[data-cvsel]')){const s=body.querySelector(`.cvsel[data-i="${b.dataset.cvsel}"]`);const set=()=>{b.dataset.arg=b.dataset.cvsel+':'+(s?s.value:'')};set();if(s)s.addEventListener('change',set)}}catch(err){console.error(err)}return r},'562_cvfit');}
 function cvFitDo(P,c,act,arg){const F=cvFit(P.cvm),srcs=[P.cargo,c.storage];
   if(act==='cvrm'){const i=+arg;if(!(i>=0&&i<3)||!F[i])return'Nothing fitted there.';inv.add(c.storage,cvId(F[i]),1);const n=cvMod(F[i])[1];F[i]=null;P.cvm=F;refreshPlayerStats();return`✓ ${n} removed to your ${c.storageName.toLowerCase()}.`}
   const[a,k]=String(arg).split(':'),i=+a;if(!(i>=0&&i<3))return'No such socket.';const why=cvCanFit(F,i,k);if(why)return why;if(!takeFrom({[cvId(k)]:1},srcs))return`No ${cvMod(k)[1]} in your hold or ${c.storageName.toLowerCase()}.`;
@@ -63,10 +63,10 @@ function cvMove(P,i,j){if(!(i>=0&&i<3&&j>=0&&j<3)||i===j)return'No such socket.'
   const sw=a=>{if(!Array.isArray(a))return a;const b=a.slice();while(b.length<3)b.push(null);[b[i],b[j]]=[b[j],b[i]];return b};
   P.cvm=sw(F);P.cvo=sw(P.cvo||[null,null,null]);P.cva=sw(P.cva||[0,0,0]);if(P.cvb)P.cvb=sw(P.cvb);refreshPlayerStats();
   return`✓ ${cvMod(F[i])[1]} moved to socket ${j+1}${F[j]?`; the ${cvMod(F[j])[1]} went to socket ${i+1}`:''}.`}
-{const o=dockAction;dockAction=function(act,arg){if(act==='cvmove'&&S&&S.player){const P=S.player;if(P.cls!=='corvette'||!P.docked){dockErr='Move modules on a corvette at a dock.';return}if(!cvSockets(P.faction)){dockErr='This corvette has no sockets.';return}
-    const[a,b]=String(arg).split(':').map(Number);dockErr=cvMove(P,a,b);return}return o.apply(this,arguments)}}
-{const o=dockAction;dockAction=function(act,arg){if((act==='cvfit'||act==='cvrm')&&S&&S.player){const P=S.player;if(P.cls!=='corvette'||!P.docked){dockErr='Fit modules to a corvette at a dock.';return}if(!cvSockets(P.faction)){dockErr='This corvette has no sockets.';return}
-    const c=dockCtx();if(!c||!c.storage){dockErr='Nowhere to store modules here.';return}dockErr=cvFitDo(P,c,act,arg);return}return o.apply(this,arguments)}}
+{DOCK_ACT.on(["cvmove"],o=>function(act,arg){if(act==='cvmove'&&S&&S.player){const P=S.player;if(P.cls!=='corvette'||!P.docked){dockErr='Move modules on a corvette at a dock.';return}if(!cvSockets(P.faction)){dockErr='This corvette has no sockets.';return}
+    const[a,b]=String(arg).split(':').map(Number);dockErr=cvMove(P,a,b);return}return o.apply(this,arguments)},'562_cvfit');}
+{DOCK_ACT.on(["cvfit","cvrm"],o=>function(act,arg){if((act==='cvfit'||act==='cvrm')&&S&&S.player){const P=S.player;if(P.cls!=='corvette'||!P.docked){dockErr='Fit modules to a corvette at a dock.';return}if(!cvSockets(P.faction)){dockErr='This corvette has no sockets.';return}
+    const c=dockCtx();if(!c||!c.storage){dockErr='Nowhere to store modules here.';return}dockErr=cvFitDo(P,c,act,arg);return}return o.apply(this,arguments)},'562_cvfit');}
 
 // ---- the market and the fabricator: a Corvette Parts group
 MK_GN.cvp='Corvette Parts';
@@ -77,4 +77,4 @@ MK_GN.cvp='Corvette Parts';
 function cvStockTick(){if(!S||S.unb||S.training||NET.cl||(S.T||0)<300)return;if(Math.random()>.06)return;const k=pick(CV_KEYS),id=cvId(k);
   for(const f of FAC_IDS){const st=S.econ.stock[f];if(st&&!(st[id]>0))craftAbstract(st,id,1,1)}
   for(const sid in S.stations){const R=S.stations[sid];if(R&&isFreeF(R)&&Math.random()<.5){const st=dStore(R);if(st&&!(st[id]>0))craftAbstract(st,id,1,1)}}}
-{const o=strategicTick;strategicTick=function(){const r=o.apply(this,arguments);try{cvStockTick()}catch(err){console.error(err)}return r}}
+{TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{cvStockTick()}catch(err){console.error(err)}return r},'562_cvfit');}

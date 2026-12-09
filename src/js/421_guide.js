@@ -123,10 +123,10 @@ function gdTripFull(I,load){const r=I&&I.run;return!!(r&&r.capT&&r.k==='mine'&&I
 {const o=npcThink;npcThink=function(e,dt){try{if(e.indId&&!e.pjRun&&!NET.cl){const I=indById(e.indId);if(I&&gdTripFull(I,invMass(e.cargo))){inv.addAll(I.hold,e.cargo);e.cargo={};indMineDone(I);inv.addAll(e.cargo,I.hold);I.hold={};I.live=true;return}}}catch(err){console.error(err)}return o.apply(this,arguments)}}
 {const o=indMineOff;indMineOff=function(I){if(gdTripFull(I,invMass(I.hold))){indMineDone(I);return}return o.apply(this,arguments)}}
 // the Jobs board: the guide's guard job reads as the Compact's, with its flat fee; nobody else is offered it
-{const o=jobsList;jobsList=function(c,P){let out=o.apply(this,arguments);try{const me=pkeyOf(P);out=out.filter(j=>{if(!String(j.id).startsWith('igd:'))return true;const I=indById(String(j.id).slice(4)),H=I&&I.hire;if(!H||!H.gd)return true;if(!sameK(H.gd,me))return false;
+{JOBS_H.on(null,o=>function(c,P){let out=o.apply(this,arguments);try{const me=pkeyOf(P);out=out.filter(j=>{if(!String(j.id).startsWith('igd:'))return true;const I=indById(String(j.id).slice(4)),H=I&&I.hire;if(!H||!H.gd)return true;if(!sameK(H.gd,me))return false;
     const mine=I.guard&&sameK(I.guard.k,me),local=H.to===I.port,fee=H.fee||0;j.by='neutral';j.payN=fee;j.pay=`${fmt(fee)} cr`;
     j.sub=mine?`your job · the Compact pays ${fmt(fee)} cr when it docks again`:`a short trip ${esc(H.why)} · ${H.st==='wait'?'waiting at':'mining in'} ${esc(DEF[I.sector].name)} · guided start`;
-    j.detail=()=>`<p class="note" style="margin:0">${esc(I.name)}, an independent miner, is making a short trip ${esc(H.why)} to mine ${esc(DEF[H.to].name)}, and the Freeport Compact is paying for a guard: ${fmt(fee)} cr when it docks again, if you stayed within ${(IGD.reach/1000).toFixed(1)} km of it for ${GD.near} s while it was out there${local?'':' and made a jump with it'}.${H.cap>0?` Its own purse adds ${IGD.jump} cr a jump and ${IGD.min} cr a minute, up to ${fmt(H.cap)} cr.`:''} Target it and press ${kb('autopilot')} to fly in formation${local?'':': you jump when it jumps'}.</p>`;return true})}catch(e){console.error(e)}return out}}
+    j.detail=()=>`<p class="note" style="margin:0">${esc(I.name)}, an independent miner, is making a short trip ${esc(H.why)} to mine ${esc(DEF[H.to].name)}, and the Freeport Compact is paying for a guard: ${fmt(fee)} cr when it docks again, if you stayed within ${(IGD.reach/1000).toFixed(1)} km of it for ${GD.near} s while it was out there${local?'':' and made a jump with it'}.${H.cap>0?` Its own purse adds ${IGD.jump} cr a jump and ${IGD.min} cr a minute, up to ${fmt(H.cap)} cr.`:''} Target it and press ${kb('autopilot')} to fly in formation${local?'':': you jump when it jumps'}.</p>`;return true})}catch(e){console.error(e)}return out},'421_guide');}
 {const o=myJobRows;myJobRows=function(){let h=o.apply(this,arguments);try{const P=S.player,G=P&&gdStepOn(P),I=G&&gdMiner(G);if(I&&I.hire&&I.hire.gd&&!(I.hire.cap>0))h=h.replace('paid 0 of 0 cr',`${fmt(I.hire.fee||0)} cr when it docks`)}catch(e){}return h}}
 // ---- hauling: a Freeport request the pilot can fill from the dock it is at; one already posted, or a new one posted as the
 // freeports post theirs (it carries nothing until it is delivered; the Compact pays on delivery, as for any request)
@@ -182,8 +182,8 @@ function gdActed(G,P,act,arg,pre){const v=G.sv,i=G.i;if(i>=GD_STEPS.length)retur
   if(act==='fit'||act==='sysfit'){const it=arg.split(':')[act==='fit'?2:1];if(!it||!ITEMS[it]||!/fitted|installed/.test(dockErr))return;const px=(v.px||{})[it]||0;
     gdDone(G,P,Math.min(px,gdPartCap()),px?`That is the ${fmt(px)} cr the ${ITEMS[it].name} cost you.`:`Nothing to pay back: you already owned the ${ITEMS[it].name}.`)}
   else if(act==='upg'||act==='pup')gdDone(G,P,Math.min(Math.max(0,pre.cr-P.credits),gdPartCap()),'That is the workshop fee back.')}
-{const o=dockAction;dockAction=function(act,arg){const P=S&&S.player,G=P&&!NET.cl?gdOf(P):null;if(!G)return o.apply(this,arguments);
-  const a=String(arg==null?'':arg),pre={cr:P.credits,ore:gdOreAll(P),kn:gdKn(G),own:act==='buy'?ownedOf(P,a.split(':')[0]):0};const r=o.apply(this,arguments);try{gdActed(G,P,act,a,pre)}catch(e){console.error(e)}return r}}
+{DOCK_ACT.on(null,o=>function(act,arg){const P=S&&S.player,G=P&&!NET.cl?gdOf(P):null;if(!G)return o.apply(this,arguments);
+  const a=String(arg==null?'':arg),pre={cr:P.credits,ore:gdOreAll(P),kn:gdKn(G),own:act==='buy'?ownedOf(P,a.split(':')[0]):0};const r=o.apply(this,arguments);try{gdActed(G,P,act,a,pre)}catch(e){console.error(e)}return r},'421_guide');}
 // ---- fewer controls on day one: hidden for a guided pilot until its condition, then shown with a note
 function gdBuildOK(P){try{return coReady(P)||KIT_IDS.some(k=>ownedOf(P,k)>0)}catch(e){return true}}
 function gdBmOK(P){try{if(ratingOf(P)>=2)return true;stolSync(P);return Object.keys(P.stol||{}).length>0}catch(e){return true}}
@@ -274,7 +274,7 @@ function gdHud(){const el=$('train');if(!el||!S||S.training)return;gdWantCheck()
     +(G.min?'':`<div class="trs">${n.d}${n.pay?`<br><span class="mass">Pays ${esc(n.pay)} · ${esc(n.why)}</span>`:''}</div><div class="trp">${gdPips(G)}</div><div class="trb"><button type="button" class="btn sm" data-gd="skip">Skip step</button><button type="button" class="btn sm" data-gd="end">${ask?'Really end the guide?':'End guide'}</button></div>`);
   if(el._g!==h){el._g=h;el.innerHTML=h}el.hidden=false;
   {const tl=$('hTL');if(tl&&innerWidth>640){const y=Math.round(Math.max(118,tl.getBoundingClientRect().bottom+12));if(el._y!==y){el._y=y;el.style.top=y+'px'}}}}
-{const o=hudUpdate;hudUpdate=function(){const r=o.apply(this,arguments);try{gdHud()}catch(e){console.error(e)}return r}}
+{HUD_H.on(null,o=>function(){const r=o.apply(this,arguments);try{gdHud()}catch(e){console.error(e)}return r},'421_guide');}
 function gdClick(k){const P=S&&S.player;if(!P||!gdOf(P))return;const G=gdOf(P);
   if(k==='min'){G.min=!G.min}else if(k==='skip')gdSkip(P);
   else if(k==='end'){if(performance.now()<GD.endAsk){GD.endAsk=0;gdEnd(P)}else GD.endAsk=performance.now()+4000}
@@ -282,9 +282,9 @@ function gdClick(k){const P=S&&S.player;if(!P||!gdOf(P))return;const G=gdOf(P);
   const el=$('train');if(el)el._g='';GD.dirty=true}
 $('train').addEventListener('click',e=>{const b=e.target.closest('[data-gd]');if(!b||!S||S.training)return;gdClick(b.dataset.gd)});
 {const o=openDock;openDock=function(){const r=o.apply(this,arguments);try{const G=gdStepOn(S.player);if(G)G.sv.lapsed=0}catch(e){}return r}}
-{const o=dockClick;dockClick=function(act,arg){try{const G=S&&S.player&&gdStepOn(S.player);if(G&&G.sv.lapsed)G.sv.lapsed=0}catch(e){}if(act==='gd'){gdClick(arg);GD.dirty=false;renderDock();return}
+{DOCKCLICK_H.on(null,o=>function(act,arg){try{const G=S&&S.player&&gdStepOn(S.player);if(G&&G.sv.lapsed)G.sv.lapsed=0}catch(e){}if(act==='gd'){gdClick(arg);GD.dirty=false;renderDock();return}
   // the Jobs board with this job picked (the board's default for the hull, set on its first drawing after docking, is settled first)
-  if(act==='gdjob'){dockTab='jobs';try{jbDefKey=S.player.cls+'|'+jbDockN;jobFilter='all';jobSel=arg}catch(e){}renderDock();return}return o.apply(this,arguments)}}
+  if(act==='gdjob'){dockTab='jobs';try{jbDefKey=S.player.cls+'|'+jbDockN;jobFilter='all';jobSel=arg}catch(e){}renderDock();return}return o.apply(this,arguments)},'421_guide');}
 // ---- your path: the whole ladder, each rung's needs, cost and what it opens, from the game's own values
 function gdRecipe(r){return Object.keys(r).map(k=>`${r[k]} ${ITEMS[k].name}`).join(', ')}
 function gdKitCost(c,k){let p=0;try{if(c&&c.market&&(c.market[k]||0)>0)p=mBuy(c,k)}catch(e){}return p?`${fmt(p)} cr here`:`about ${fmt(baseValue(k))} cr`}
@@ -323,7 +323,7 @@ function gdCardHtml(c,P){const G=gdStepOn(P);if(!G)return'';const n=gdNow(G,P);i
 // the dock's other tabs carry the step as a strip above their content
 function gdDockBar(){const P=S&&S.player,G=P&&gdStepOn(P),B=$('dBody');if(!G||!B||dockTab==='home'||B.querySelector('.gdbar'))return;const n=gdNow(G,P);if(!n)return;
   B.insertAdjacentHTML('afterbegin',`<div class="gdbar" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:8px 12px;margin:0 0 12px;border:1px solid var(--amber,#f0b24a);border-left-width:3px;background:rgba(240,178,74,.05)"><span style="flex:1;min-width:240px"><span class="lab" style="margin:0 8px 0 0;display:inline">Guided start ${n.i+1}/${GD_STEPS.length} · ${esc(n.name)}</span>${n.d}</span><button class="btn sm" type="button" data-act="tab" data-arg="home">Overview</button><button class="btn sm" type="button" data-act="gd" data-arg="skip">Skip step</button></div>`)}
-{const o=renderDock;renderDock=function(){const r=o.apply(this,arguments);try{gdDockBar()}catch(e){console.error(e)}return r}}
+{RDOCK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{gdDockBar()}catch(e){console.error(e)}return r},'421_guide');}
 {const o=homeHtml;homeHtml=function(c,P){let h=o.apply(this,arguments);try{const Q=P||S.player,G=gdOf(Q);if(!G)return h;
     if(gdStepOn(Q))h=h.replace(/<div class="nstep"[\s\S]*?<\/div>/,'<div class="empty">Nothing else is waiting here: your guided step is at the top.</div>');
     // the step on top, the usual Overview, then the ladder (hidden, its one line sits under the step instead)

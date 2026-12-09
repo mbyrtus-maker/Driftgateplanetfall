@@ -52,9 +52,9 @@ function coDetail(P,b){const s=[];
 {const o=coClick;coClick=function(act,arg){if(act==='cosel'){coSel=arg;renderCompany();return}
   if(act==='hgguard'){const P=S.player,R=S.stations[arg];if(!R){renderCompany();return}if(NET.cl){netSend({t:'act',act:'hgguard',arg});coErr='Working…';renderCompany();return}dockAction('hgguard',arg);coErr=dockErr;renderCompany();return}
   return o.apply(this,arguments)}}
-{const o=dockAction;dockAction=function(act,arg){if(act==='hgguard'){const P=S.player,R=S.stations[arg];if(!R||R.owner!=='player'||(R.pid||'me')!==pkeyOf(P)){dockErr='Not your base.';return}
+{DOCK_ACT.on(["hgguard"],o=>function(act,arg){if(act==='hgguard'){const P=S.player,R=S.stations[arg];if(!R||R.owner!=='player'||(R.pid||'me')!==pkeyOf(P)){dockErr='Not your base.';return}
     const c=(R.crew||[]).find(x=>x.job!=='guard'&&x.job!=='run'&&!x.laid);if(c){c.job='guard';dockErr=`✓ ${c.name} is guarding ${R.name}.`;return}
-    if((R.crew||[]).some(x=>x.job==='guard')){dockErr=`${R.name}'s crews are already guarding it.`;return}dockErr=pjPost(P,`${R.sid}:guard:x:0:medium`);return}return o.apply(this,arguments)}}
+    if((R.crew||[]).some(x=>x.job==='guard')){dockErr=`${R.name}'s crews are already guarding it.`;return}dockErr=pjPost(P,`${R.sid}:guard:x:0:medium`);return}return o.apply(this,arguments)},'217_company2');}
 
 // (user, 10 Nov 2026: "it says it lands in 1666666666666666666662.20") a strike flying the lanes parks its eta at 1e12;
 // its fleet (S.raids, .strike) knows its route: jumps left, and the time from its next jump

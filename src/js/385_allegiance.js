@@ -47,7 +47,7 @@ allegianceHtml=function(P){P=P||S.player;relInit();let h='';
   return h};
 // the button opens the Company screen on its Profile tab (on this screen only: nothing goes to the host)
 function coOpenProfile(){const el=$('company');if(!el||!S)return;coTab='profile';el.hidden=false;$('map').hidden=true;$('help').hidden=true;coErr='';renderCompany()}
-{const o=dockClick;dockClick=function(act,arg){if(act==='coprof'){coOpenProfile();return}return o.apply(this,arguments)}}
+{DOCKCLICK_H.on(null,o=>function(act,arg){if(act==='coprof'){coOpenProfile();return}return o.apply(this,arguments)},'385_allegiance');}
 // ---- the Charter dividend (user, 30 Nov 2026: "give Halcyon aligned players a credit bonus"): a pilot sworn to Halcyon is paid
 // 5% more on every credit it earns from a power, the Compact, the pirates or a maker (jobs, bounties, contracts, sales). Halcyon's
 // treasury pays the 5%, so the galaxy's credits stay conserved; nothing is paid when the treasury is empty. Payments from the

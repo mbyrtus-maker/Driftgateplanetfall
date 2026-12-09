@@ -50,7 +50,7 @@ function coBioInit(){S.bio=S.bio||{};for(const sid in PLANETS){const ty=PLANETS[
 function coBioTick(){const D=S.drift=S.drift||{};for(const id in S.sectors){const d=S.sectors[id].debris;if(d&&d.bm>0){D.bm=(D.bm||0)+d.bm;d.bm=0}}
   for(const sid in S.bio||{}){const B=S.bio[sid],c=coOf(sid),k=CO.reK[c?c.stage+1:0];const n=Math.min(Math.floor(D.bm||0),Math.floor(CO.bioRe*k),B.cap-B.amt);if(n>0){B.amt+=n;D.bm-=n}}}
 // ---- the ledger: every colony's store and its founding kit, and the biomass
-{const o=ledger;ledger=function(){const r=o.apply(this,arguments);try{const L=r.L['Colonies']=rawZ();for(const c of S.cols||[]){invVec(c.store,L);invVec(c.kit||{},L)}for(const sid in S.bio||{})L.bm+=S.bio[sid].amt;for(const e of RAWS)r.tot[e]+=L[e]}catch(e){console.error(e)}return r}}
+{LEDGER_H.on(null,o=>function(){const r=o.apply(this,arguments);try{const L=r.L['Colonies']=rawZ();for(const c of S.cols||[]){invVec(c.store,L);invVec(c.kit||{},L)}for(const sid in S.bio||{})L.bm+=S.bio[sid].amt;for(const e of RAWS)r.tot[e]+=L[e]}catch(e){console.error(e)}return r},'448_colonies');}
 // ---- a galaxy starts with a Town for each power, six hours stocked; food and med seed stocks
 function coAiHome(f){const T=territory(f),home=FAC_HOME(f),L=Object.keys(PLANETS).filter(sid=>DEF[sid]&&!coOf(sid));const sc=sid=>(T.has(sid)?0:10)+(HOP[home]?HOP[home][sid]:9)+(PLANETS[sid].type==='gas'?3:['jungle','ocean'].includes(PLANETS[sid].type)?0:1);
   return L.sort((a,b)=>sc(a)-sc(b))[0]||null}
@@ -100,8 +100,8 @@ function coAiFound(f){const st=S.econ.stock[f];if(!st||S.T<2400||Math.random()>.
   if(!(st.colkit>0)&&(st.frame||0)>=3&&(st.plate||0)>=150&&(st.wire||0)>=40)craftAbstract(st,'colkit',1,1);if(!(st.colkit>0)||(st.food||0)<40||(st.plate||0)<20)return;
   const sid=L.sort((a,b)=>(['jungle','ocean'].includes(PLANETS[b].type)?1:0)-(['jungle','ocean'].includes(PLANETS[a].type)?1:0))[0],home=FAC_HOME(f);if(!trPath(home,sid))return;
   const load={colkit:inv.take(st,'colkit',1),food:inv.take(st,'food',30),plate:inv.take(st,'plate',20)};const t=haulSend(f,home,sid,load,'cb:'+f,'colony kit');if(t)t.cbuild=sid;else inv.addAll(st,load)}
-{const o=strategicTick;strategicTick=function(){const r=o.apply(this,arguments);try{if(!NET.cl&&S&&S.colV){coBioInit();for(const c of(S.cols||[]).slice()){coTick(c);if(FAC_IDS.includes(c.owner))coAiLogistics(c);else if(c.owner==='player')coRoute(c)}
-  for(const f of FAC_IDS)coAiFound(f);coBioTick()}}catch(e){console.error(e)}return r}}
+{TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(!NET.cl&&S&&S.colV){coBioInit();for(const c of(S.cols||[]).slice()){coTick(c);if(FAC_IDS.includes(c.owner))coAiLogistics(c);else if(c.owner==='player')coRoute(c)}
+  for(const f of FAC_IDS)coAiFound(f);coBioTick()}}catch(e){console.error(e)}return r},'448_colonies');}
 // ---- founding your own: F with a Colony Kit aboard
 // (24 Nov: also from the build menu, Command → Build here, which used to look only for a Lair spot; coFoundHere returns true when it
 // handled the press, false to let F do its other jobs)
@@ -153,14 +153,14 @@ function coHtml(c,P){const mine=P&&c.owner==='player',ns=coNeeds(c);let h=`<div 
     if(r){for(const hh of[2,6,12])h+=`<button class="btn sm${r.hrs===hh?' pri':''}" data-act="col" data-arg="hrs:${hh}">Keep ${hh} h</button>`;h+=`<button class="btn sm" data-act="col" data-arg="off">Stop route</button>`}h+=`</div>`}
   return h+`</div>`}
 {const o=homeHtml;homeHtml=function(c,P,srcs,p){if(c&&c.kind==='col')return c.col?coHtml(c.col,P):'<div class="empty">This colony is gone.</div>';return o.apply(this,arguments)}}
-{const o=dockAction;dockAction=function(act,arg){const P=S.player;try{if(act==='col'){coAct(String(arg));try{renderDock()}catch(e){}return}
-  if(act==='mv'&&P.docked==='col'){const c=coById(P.colId);if(c&&c.owner!=='player'){dockErr=`${c.name}'s store isn't yours: sell it supplies on the Overview.`;try{renderDock()}catch(e){}return}}}catch(e){console.error(e)}return o.apply(this,arguments)}}
+{DOCK_ACT.on(["col","mv"],o=>function(act,arg){const P=S.player;try{if(act==='col'){coAct(String(arg));try{renderDock()}catch(e){}return}
+  if(act==='mv'&&P.docked==='col'){const c=coById(P.colId);if(c&&c.owner!=='player'){dockErr=`${c.name}'s store isn't yours: sell it supplies on the Overview.`;try{renderDock()}catch(e){}return}}}catch(e){console.error(e)}return o.apply(this,arguments)},'448_colonies');}
 function coAct(a){const P=S.player,c=coById(P.colId);if(!c)return;const[k,v]=[a.slice(0,a.indexOf(':')<0?a.length:a.indexOf(':')),a.indexOf(':')<0?'':a.slice(a.indexOf(':')+1)];
   if(k==='sell'&&c.owner!=='player'){const n=P.cargo[v]||0;if(!n||!coNeeds(c).includes(v))return;const f=c.owner,price=coPrice(c,v),T=S.econ.treasury;const can=Math.min(n,Math.floor((T[f]||0)/price));if(can<=0){dockErr=`${sideName(f)} can't pay right now.`;return}
     inv.take(P.cargo,v,can);inv.add(c.store,v,can);T[f]-=can*price;P.credits+=can*price;standAdd(f,Math.min(3,can*.05),'you supplied its colony',P);dockErr=`✓ Sold ${can} ${ITEMS[v].name} to ${c.name} for ${fmt(can*price)} cr.`;return}
   if(c.owner!=='player')return;if(k==='src'){c.route=c.route||{hrs:CO.routeHrs};c.route.src=v;c.route.st='set';dockErr=`✓ Supply route from ${coSrcName(v)}.`;return}
   if(k==='hrs'&&c.route){c.route.hrs=+v;return}if(k==='off'){c.route=null;dockErr='Supply route stopped.'}}
-{const o=renderDock;renderDock=function(){const r=o.apply(this,arguments);try{if(S.player.docked==='col'&&dockTab==='storage'){const c=coById(S.player.colId),n=document.querySelector('#dock .note');if(n&&c)n.textContent=c.owner==='player'?`${c.name}'s store: the colony eats from it and puts its output in it. Hold space: ${W.player.st.cargo-invMass(S.player.cargo)} t free.`:`${c.name}'s store belongs to ${sideName(c.owner)}.`}}catch(e){}return r}}
+{RDOCK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(S.player.docked==='col'&&dockTab==='storage'){const c=coById(S.player.colId),n=document.querySelector('#dock .note');if(n&&c)n.textContent=c.owner==='player'?`${c.name}'s store: the colony eats from it and puts its output in it. Hold space: ${W.player.st.cargo-invMass(S.player.cargo)} t free.`:`${c.name}'s store belongs to ${sideName(c.owner)}.`}}catch(e){}return r},'448_colonies');}
 // ---- on screen: 451_colonyart.js (the city, its traffic, landing and take-off)
 {const o=pfHud;pfHud=function(){const r=o.apply(this,arguments);try{const c0=octx,p=W&&W.player;if(!p||S.player.docked||W.dead||!pfIn(p)||!pfSurf(W.sid))return r;const c=coOf(W.sid);if(!c)return r;const q=coPos(c);c0.save();
   prMark(c0,q.x,q.y+coTop(c)+80,q.z,c.owner==='player'?'rgba(127,227,160,.95)':'rgba(236,228,207,.9)',`${c.name} · ${coStage(c)} ${coPop(c)}`,11);

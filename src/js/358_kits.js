@@ -48,17 +48,17 @@ function kitTick(){if(NET.cl||!S||!S.econ||S.training||S.unb)return;S.kitShelf=S
   for(const key of Object.keys(S.kitShelf)){if(want[key])continue;const mk=kitMkOf(key);
     if(mk)for(const x of S.kitShelf[key])if((mk[x.k]||0)>0){inv.take(mk,x.k,1);if(x.plan)kitGive(x.plan);else inv.addAll(mk,x.took||{})}
     delete S.kitShelf[key]}}
-{const o=strategicTick;strategicTick=function(){const r=o.apply(this,arguments);try{kitTick()}catch(e){console.error(e)}return r}}
+{TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{kitTick()}catch(e){console.error(e)}return r},'358_kits');}
 // docking puts them on the shelf at once (the host; a guest's arrive with the next tick)
 {const o=finishDock;finishDock=function(){const r=o.apply(this,arguments);try{kitTick()}catch(e){console.error(e)}return r}}
 // ---- only a Heavy Hauler's hold takes a kit
 let KIT_NOHOLD=false;
 {const o=holdFree;holdFree=function(){return KIT_NOHOLD?0:o.apply(this,arguments)}}
-{const o=dockAction;dockAction=function(act,arg){const k=typeof arg==='string'?arg.split(':')[0]:'';
+{DOCK_ACT.on(null,o=>function(act,arg){const k=typeof arg==='string'?arg.split(':')[0]:'';
   if(isKit(k)&&!NET.cl&&S.player.cls!==KIT_HULL){
     if(act==='buy'){KIT_NOHOLD=true;try{o.apply(this,arguments)}finally{KIT_NOHOLD=false}if(dockErr&&dockErr.startsWith('✓'))dockErr+=` A ${ITEMS[k].name} rides only in a Heavy Hauler's hold.`;return}
     if(act==='mv'&&arg.split(':')[1]!=='in'){dockErr=`A ${ITEMS[k].name} (${mass(k)} t) rides only in a Heavy Hauler's hold.`;return}}
-  return o.apply(this,arguments)}}
+  return o.apply(this,arguments)},'358_kits');}
 // ---- deploying: the kit stands in for the loose materials
 {const o=lairSpot;lairSpot=function(P){const r=o.apply(this,arguments);if(P&&r&&r.a&&r.why&&r.why.startsWith('You need')&&(P.cargo.kit_lair||0)>0)return{a:r.a};return r}}
 {const o=lairMake;lairMake=function(P){if(P&&!haveIn(LAIR_B.cost,[P.cargo])&&!P.lairKit)kitUnpack('kit_lair',[P.cargo]);return o.apply(this,arguments)}}

@@ -37,7 +37,7 @@ function fjStamp(){if(NET.cl||!S||S.unb)return;for(const Q of allPilots()){if(!Q
 let DR_RK='';
 function drRosterSync(){if(!NET.host||!S||!S.player)return;const P=S.player,k=P.sector+':'+(P.docked||'')+':'+(P.colId||'');if(k!==DR_RK){DR_RK=k;try{netRoster()}catch(e){}}}
 {const o=scanStep;scanStep=function(dt){const r=o.apply(this,arguments);try{fjStamp();drRosterSync()}catch(e){lrErr(e)}return r}}
-{const o=dockAction;dockAction=function(act,arg){if(act==='fjrank'){const s=String(arg),i=s.lastIndexOf(':');dockErr=fjSetRank(S.player,s.slice(0,i),s.slice(i+1));return}return o.apply(this,arguments)}}
+{DOCK_ACT.on(["fjrank"],o=>function(act,arg){if(act==='fjrank'){const s=String(arg),i=s.lastIndexOf(':');dockErr=fjSetRank(S.player,s.slice(0,i),s.slice(i+1));return}return o.apply(this,arguments)},'685_depotroom');}
 CO_REMOTE.add('fjrank');
 {const o=coClick;coClick=function(act,arg){if(act==='fjrank'){if(NET.cl){netSend({t:'act',act,arg});coErr='Working…';renderCompany();return}dockAction(act,arg);coErr=dockErr;renderCompany();return}return o.apply(this,arguments)}}
 // ---- the dock at another pilot's Depot: a guest keeps its own vault there and has none of the owner's screens; an officer
@@ -49,11 +49,11 @@ const DR_PROXY=new Set(['crewhire','crewjob','crewfire','pjpost','pjcancel','fee
       else if(role==='officer'){c.ownBase=true;delete c.baseOwner;c.sub=`${drOwnerName(R)}'s ${R.pst?'Station':'Depot'} · ${DEF[R.sid].name} · you are an officer here`}}}catch(e){lrErr(e)}return c}}
 {const o=dockTabsX;dockTabsX=function(tabs,c,P){const r=o.apply(this,arguments);try{if(c&&c.drRole==='guest'){for(let i=tabs.length-1;i>=0;i--)if(['works','bjobs','bco','manage'].includes(tabs[i][0]))tabs.splice(i,1);if(!tabs.some(t=>t[0]==='jobs'))tabs.splice(Math.min(tabs.length,2),0,['jobs','Jobs'])}}catch(e){}return r}}
 function drArgBase(act,arg){try{return baseOfArg(act,arg)}catch(e){return null}}
-{const o=dockAction;dockAction=function(act,arg){try{const P=S.player,R=drRec(P);if(R){const role=drRole(R,P);
+{DOCK_ACT.on(null,o=>function(act,arg){try{const P=S.player,R=drRec(P);if(R){const role=drRole(R,P);
       if(role==='guest'&&DR_OWN.has(act)){dockErr=`Not your base: it is ${drOwnerName(R)}'s to run. A guest uses the tavern, jobs, news, its own hold, vault and ship here.`;return}
       if(role==='officer'&&act==='baseacc'){dockErr='Only the owner sets who can run this base.';return}
       if(role==='officer'&&DR_PROXY.has(act)&&!NET.cl){const T=drArgBase(act,arg);if(!T||T===R){const O=baseOwnerP(R);if(O&&O!==P){const g=S.player;S.player=O;try{o.apply(this,arguments)}finally{S.player=g}
-            if(String(dockErr).startsWith('✓'))keyFeed(R.pid||'me',`${P.name||'An officer'} at ${R.name}: ${String(dockErr).replace(/^✓ /,'')}`,'info');return}}}}}catch(e){lrErr(e)}return o.apply(this,arguments)}}
+            if(String(dockErr).startsWith('✓'))keyFeed(R.pid||'me',`${P.name||'An officer'} at ${R.name}: ${String(dockErr).replace(/^✓ /,'')}`,'info');return}}}}}catch(e){lrErr(e)}return o.apply(this,arguments)},'685_depotroom');}
 // ---- hulls on the deck
 function drHull(cls,tiers,tune){const P=S.player;try{let fac=P.faction;try{fac=meshFac({side:'player',fac:W.player.fac,cls,tiers:tiers||{},tune:tune||{}})}catch(e){}let rad=CLASSES[cls]&&CLASSES[cls].radius||12;try{rad=shipStats(P.faction,cls,tiers||{},tune||{}).radius}catch(e){}return lrHull(fac,cls,rad)}catch(e){lrErr(e);return null}}
 function drStored(R,P){return(P.ships||[]).filter(r=>r&&(!r.at||r.at===R.sid)).slice(0,BAY_MAX)}
@@ -305,4 +305,4 @@ function drEnter(){const P=S.player,R=drAny(P);if(LR)return'';if(!R||!W||!W.play
 // ---- the dock: the walk on the Overview; the way back to your feet
 function drCardHtml(R,role){const what=R.pst?'Station':'Depot';if(R.owner!=='player')return`<div class="rcard" style="margin-top:12px"><div class="rt"><span>${esc(R.name)} · on foot</span><span class="rv">${esc(sideName(R.owner))}</span></div><div class="note" style="margin:0">Step off onto the hangar deck: the concourse and its wings, the tavern and its boards, the market. <b>Q</b> brings this dock menu back at any time; the ☰ button and the kiosks list every screen you may use.</div><div class="act"><button class="btn pri" type="button" data-act="depotwalk">Walk around</button></div></div>`;return`<div class="rcard" style="margin-top:12px"><div class="rt"><span>The ${what} · on foot</span><span class="rv">${role==='owner'?'yours':role==='officer'?'officer':'visiting'}</span></div><div class="note" style="margin:0">Step off onto the hangar deck: ${R.pst?'the public concourse and its wings, the tavern, ':'the tavern, the workshop, '}${role==='guest'&&R.pst?'the hangar\'s public berths':'the office and quarters upstairs, the command centre over the hangar'}. <b>Q</b> brings this dock menu back at any time; the ☰ button and the kiosks list every screen you may use.</div><div class="act"><button class="btn pri" type="button" data-act="depotwalk">Walk around</button></div></div>`}
 {const o=homeHtml;homeHtml=function(c,P,srcs,p){let h=o.apply(this,arguments);try{if(c&&c.kind==='station'&&!LR&&P===S.player&&drOpenOK()&&!(CTX&&CTX!==NET.me)){const R=drAny(P);h+=drCardHtml(R,drRole(R,P))}}catch(e){lrErr(e)}return h}}
-{const o=dockClick;dockClick=function(act,arg){if(act==='depotwalk'){dockErr='';let m='';try{m=drEnter()}catch(e){lrErr(e);LR=null;m='The deck is closed just now.'}if(m){dockErr=m;try{renderDock()}catch(e){}}return}return o.apply(this,arguments)}}
+{DOCKCLICK_H.on(null,o=>function(act,arg){if(act==='depotwalk'){dockErr='';let m='';try{m=drEnter()}catch(e){lrErr(e);LR=null;m='The deck is closed just now.'}if(m){dockErr=m;try{renderDock()}catch(e){}}return}return o.apply(this,arguments)},'685_depotroom');}

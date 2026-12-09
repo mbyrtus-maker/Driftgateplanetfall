@@ -242,7 +242,7 @@ function pfLostTick(){if(NET.cl||!W||!pfSurf(W.sid))return;const pil=W.ents.filt
     if(T){e._pfCh=T;e._pfChT=W.t;continue}const C=e._pfCh;if(!C||W.t-e._pfChT>2)continue;e._pfCh=null;if(!pil.includes(C)||pfLOS(e,C))continue;
     if(e.ai.hunt===C)e.ai.hunt=null;if(['patrol','raider','pirate','strike','escort','screen'].includes(e.role))e.role='leave';
     if(C.isPlayer&&W===LW&&W.t-(W.pfLost||0)>6){W.pfLost=W.t;feed(`You lost the ${sideName(e.side)} ${e.role==='leave'?'patrol':'ship'} behind the terrain. Clean escape: no extra heat.`,'good')}}}
-{const o=worldUpdate;worldUpdate=function(dt){const r=o.apply(this,arguments);try{if(W&&PLANETS[W.sid]){pfFollowScan();pfLostTick();pfTgtFix();pfScanTick()}}catch(e){frameErr('planets',e)}return r}}
+{WORLD_H.on(null,o=>function(dt){const r=o.apply(this,arguments);try{if(W&&PLANETS[W.sid]){pfFollowScan();pfLostTick();pfTgtFix();pfScanTick()}}catch(e){frameErr('planets',e)}return r},'439_planets');}
 function pfTgtFix(){if(W!==LW||!W.player)return;const T=W.tgt;if(T&&T.ref&&T.ref.y!==undefined&&pfIn(T.ref)!==pfIn(W.player))W.tgt=T.kind==='pgate'?pfRingT():null}
 // ---- autopilot: flies you through the planetary gate at a safe speed, and over the ground to the exit ring
 {const o=apTarget;apTarget=function(){const T=o.apply(this,arguments),p=W&&W.player;if(!p||!T||!T.ref||T.ref.y===undefined)return T;if(pfIn(T.ref)!==pfIn(p))return pfRingT()||T;return T}}
@@ -460,7 +460,7 @@ function pfShade(){const c=octx,p=W&&W.player;if(!p||!pfSurf(W.sid)||!pfIn(p)||S
   g=c.createLinearGradient(0,VH-300,0,VH);g.addColorStop(0,'rgba(5,7,13,0)');g.addColorStop(1,`rgba(5,7,13,${.55*k})`);c.fillStyle=g;c.fillRect(0,VH-300,VW,300)}
 {const o=drawOverlay;drawOverlay=function(){const r=pfHideSpace(()=>o.apply(this,arguments));try{pfShade();pfHud();pfTransitFx(octx)}catch(e){frameErr('planet HUD',e)}return r}}
 {const o=drawRadar;drawRadar=function(){return pfHideSpace(()=>o.apply(this,arguments))}}
-{const o=hudUpdate;hudUpdate=function(){const r=pfHideSpace(()=>o.apply(this,arguments));try{pfHudText()}catch(e){frameErr('planet HUD text',e)}return r}}
+{HUD_H.on(null,o=>function(){const r=pfHideSpace(()=>o.apply(this,arguments));try{pfHudText()}catch(e){frameErr('planet HUD text',e)}return r},'439_planets');}
 function pfHudText(){try{$('hud').classList.toggle('pfs',!!(W&&W.player&&!S.player.docked&&pfSurf(W.sid)&&pfIn(W.player)))}catch(e){}if(!W||!W.player||S.player.docked)return;const pl=PLANETS[W.sid];if(!pl)return;const p=W.player,g=pfGeo(W.sid),on=pfIn(p)&&pfSurf(W.sid);
   if(on){$('hSub').textContent=`${pl.type==='gas'?'Upper atmosphere of':'Surface of'} ${pl.name} · ${PF_TYPE[pl.type]} · ${pfClock(W.sid)}`;const pr=$('hPrompt');if(pr&&/asteroid/.test(pr.innerHTML))pr.innerHTML=pr.innerHTML.replace('on this asteroid','here').replace('on the asteroid','on the ground')}
   if(W.tgt&&W.tgt.kind==='pgate'){const R=W.tgt.ref,d=Math.round(d3(p,R)),sp=Math.round(hyp(p.vx,p.vy,p.vz));

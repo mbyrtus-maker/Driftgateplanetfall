@@ -76,7 +76,7 @@ function ceInit(){if(S.corp||NET.cl||S.training)return;S.corp={};for(const m in 
 // its own store of components (made with the galaxy), which its works use before buying off the market; its supply runs land there too
 const CE_STOCK={plate:60,wire:40,coil:20};
 function ceStore(m){const c=ceOf(m);if(!c)return{};return c.store=c.store||{}}
-{const o=ledger;ledger=function(){const r=o.apply(this,arguments);try{const L=r.L.Stations;for(const m in S.corp||{}){const st=S.corp[m].store;if(!st)continue;const v=invVec(st);for(const e of RAWS){L[e]+=v[e];r.tot[e]+=v[e]}}}catch(e){}return r}}
+{LEDGER_H.on(null,o=>function(){const r=o.apply(this,arguments);try{const L=r.L.Stations;for(const m in S.corp||{}){const st=S.corp[m].store;if(!st)continue;const v=invVec(st);for(const e of RAWS){L[e]+=v[e];r.tot[e]+=v[e]}}}catch(e){}return r},'325_corp');}
 {const o=newGame;newGame=function(){const r=o.apply(this,arguments);try{if(S){S.corp=null;ceApply();if(!S.training)ceInit()}}catch(e){console.error(e)}return r}}
 {const o=startWith;startWith=function(st){const r=o.apply(this,arguments);try{if(S){ceApply();if(!S.corp&&!S.training)ceInit()}}catch(e){console.error(e)}return r}}
 // ---- prices: the profit floor and the CEO's pricing
@@ -86,9 +86,9 @@ function ceComp(sid,id){const R=S.stations[sid],rc=ITEMS[id]&&ITEMS[id].recipe;i
 // ---- a sale: the maker's share to its treasury, the station's dues stay with its owner
 function ceSale(m,id,n,paid,wallet,sid){if(!S.corp||!(paid>0))return;const c=ceOf(m);if(!c)return;if(c.dead){return}const net=Math.floor(paid*(1-CE.dues));const got=transfer(wallet,ceW(m),net);
   const home=mkHomeSid(m),mar=got-ceComp(home,id)*n;c.sales.push([S.T,ITEMS[id].base||id,n,mar,sid]);c.inc+=got;c.mar=(c.mar||0)+mar}
-{const o=dockAction;dockAction=function(act,arg){if(act!=='buy'||!S||!S.corp||NET.cl)return o.apply(this,arguments);const k=String(arg).split(':')[0],I=ITEMS[k];if(!I||!I.maker)return o.apply(this,arguments);
+{DOCK_ACT.on(["buy"],o=>function(act,arg){if(act!=='buy'||!S||!S.corp||NET.cl)return o.apply(this,arguments);const k=String(arg).split(':')[0],I=ITEMS[k];if(!I||!I.maker)return o.apply(this,arguments);
   const c=dockCtx();if(!c||!c.market||c.wallet==='player'||c.owner==='player')return o.apply(this,arguments);const P=S.player,c0=P.credits,n0=c.market[k]||0,wl=c.wallet;const r=o.apply(this,arguments);
-  try{const spent=c0-P.credits,n=n0-(c.market[k]||0);if(spent>0&&n>0)ceSale(I.maker,k,n,spent,wl,P.sector)}catch(e){console.error(e)}return r}}
+  try{const spent=c0-P.credits,n=n0-(c.market[k]||0);if(spent>0&&n>0)ceSale(I.maker,k,n,spent,wl,P.sector)}catch(e){console.error(e)}return r},'325_corp');}
 // ---- the works: prudent, and paying for their components
 function ceSold(m,id,span){const c=ceOf(m);let n=0;for(const x of c.sales)if(x[1]===id&&x[0]>S.T-span)n+=x[2];return n}
 function ceResBase(m){const c=ceOf(m);return(c.ceo==='Penny-pincher'?5:c.ceo==='Cautious'?6:1)*ceUpkeep(m)}
@@ -174,10 +174,10 @@ function ceRefit(){for(const f of FAC_IDS){const st=S.econ.stock[f];if(!st)conti
         const w=((CE_TASTE[f]||{})[I.part]||1)*(CORP_W.has(I.part)?1:.6)*(1+2*ceGood(I.tr||{}))/Math.pow(pr/bv,.5)*(R.owner===f?1.3:1);if(w>0)c.push([[R,id,pr],w])}}
       if(!c.length)break;const[R,id,pr]=wpickArr(c),ms=mkStock(R),wl=R.owner==='neutral'?'neutral':R.owner,p=Math.ceil(pr);if((S.econ.treasury[f]||0)<p)break;
       transfer(f,wl,p);inv.take(ms,id,1);inv.add(pool,id,1);if(R.mk)R.mk[id]=(R.mk[id]||0)-1;ceSale(ITEMS[id].maker,id,1,p,wl,R.sid)}}}
-{const o=ledger;ledger=function(){const r=o.apply(this,arguments);try{const L=r.L['Fleets in muster'];for(const f in S.corpFit||{}){const v=invVec(S.corpFit[f]);for(const e of RAWS){L[e]+=v[e];r.tot[e]+=v[e]}}}catch(e){}return r}}
+{LEDGER_H.on(null,o=>function(){const r=o.apply(this,arguments);try{const L=r.L['Fleets in muster'];for(const f in S.corpFit||{}){const v=invVec(S.corpFit[f]);for(const e of RAWS){L[e]+=v[e];r.tot[e]+=v[e]}}}catch(e){}return r},'325_corp');}
 function ceTick(){if(NET.cl||!S||S.training||!S.corp)return;const T=S.T;
   if(T>=(S.ceMin||0)){S.ceMin=T+60;ceMinute()}if(T>=(S.ceRef||0)){S.ceRef=T+CE.refit.every;ceRefit()}ceReview();if(T>=(S.ceHr||3600)){S.ceHr=T+3600;ceHour()}}
-{const o=strategicTick;strategicTick=function(){const r=o.apply(this,arguments);try{ceTick()}catch(e){console.error(e)}return r}}
+{TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{ceTick()}catch(e){console.error(e)}return r},'325_corp');}
 // ---- the Company screen: Economy → Corporations
 function ceState(m){const c=ceOf(m);if(!c)return['var(--dim)','—'];if(c.dead)return['#ff5d4f','failed'];if(c.str)return['#ff9a4f','struggling'];if(c.floorH)return['#ff9a4f',`shares on the floor (${c.floorH} h)`];const h=c.hist.slice(-2);const p=h.length?h[h.length-1][1]:0;return p>150?['#7ad9a7','thriving']:p<0?['#f0b24a','losing money']:['var(--dim)','steady']}
 function ceSpark(H){const L=H.slice(-12);if(!L.length)return'';const lo=Math.min(...L),hi=Math.max(...L),r=Math.max(.01,hi-lo);return`<span class="cospark">${L.map(x=>`<i style="height:${Math.max(2,Math.round((x-lo)/r*20))}px;background:#5fa8ff"></i>`).join('')}</span>`}

@@ -46,12 +46,12 @@ function fhDesign(cls){const m=FH.mdl[cls];if(!m||!CLASSES[cls])return null;cons
 let fhPick={up:null,down:null};
 function fhSetTrait(P,arg){const[u,d]=String(arg||'').split(':');if(!FH.TR[u]||!FH.TR[d]||u===d)return'Choose one strength and one weakness for your faction\'s ships.';
   if(!P.decl)return'You lead no faction.';if(fhTrait(P)&&P.decl.trait.set)return'Your faction\'s brand trait is set.';P.decl.trait={up:u,down:d,set:1};for(const k in FH_D)delete FH_D[k];fhRefresh();return`✓ Your faction's ships: ${fhTraitText(P.decl.trait)}.`}
-{const o=dockAction;dockAction=function(act,arg){const P=S.player;
+{DOCK_ACT.on(["declare","fhtrait","hull"],o=>function(act,arg){const P=S.player;
   if(act==='declare'){const[u,d]=String(arg||'').split(':');if(!FH.TR[u]||!FH.TR[d]||u===d){dockErr='Choose your faction\'s brand trait first: one strength and one weakness for its ships.';return}
     o.apply(this,arguments);if(P.decl&&!P.decl.trait){P.decl.trait={up:u,down:d,set:1};for(const k in FH_D)delete FH_D[k];fhSync(P);if(String(dockErr).startsWith('✓'))dockErr+=` Its ships are the Freehold line: ${fhTraitText(P.decl.trait)}.`}return}
   if(act==='fhtrait'){dockErr=fhSetTrait(P,arg);return}
   if(act==='hull'){const r=o.apply(this,arguments);fhSync(P);return r}
-  return o.apply(this,arguments)}}
+  return o.apply(this,arguments)},'544_freehold');}
 CO_REMOTE.add('fhtrait');
 {const o=coClick;coClick=function(act,arg){if(act==='fhpick'){const[s,k]=String(arg).split(':');if(FH.TR[k])fhPick[s==='up'?'up':'down']=k;renderCompany();return}
   if(act==='fhtrait'){if(NET.cl){netSend({t:'act',act,arg});coErr='Working…';renderCompany();return}dockAction(act,arg);coErr=dockErr;renderCompany();return}return o.apply(this,arguments)}}
@@ -70,8 +70,8 @@ function fhPicker(btnAct,lbl){const row=(s,cur)=>Object.keys(FH.TR).map(k=>`<but
 function fhSync(P){if(!P)return;const inF=!!facFounder(P)||!!(P.devFh&&P.faction==='freehold');if(inF&&P.faction!=='freehold'){P.fac0=P.faction;P.faction='freehold'}else if(!inF&&P.faction==='freehold'){P.faction=FAC_IDS.includes(P.fac0)?P.fac0:'halcyon';P.fac0=null}else return;
   try{fitOf(P)}catch(e){}if(S.player===P&&W&&W.player){refreshPlayerStats();W.player.fac=P.faction}const k=pkeyOf(P);if(MP.rp&&MP.rp[k]){MP.rp[k].fac=P.faction;MP.rp[k].st=shipStats(P.faction,P.cls,P.tiers,P.tune)}}
 function fhRefresh(){for(const P of allPilots())fhSync(P);if(S.player&&W&&W.player&&S.player.faction==='freehold')refreshPlayerStats();for(const k in MESH)if(k.includes('freehold'))delete MESH[k]}
-{const o=strategicTick;strategicTick=function(){const r=o.apply(this,arguments);try{for(const P of allPilots())fhSync(P)}catch(e){}return r}}
-{const o=worldUpdate;worldUpdate=function(dt){const r=o.apply(this,arguments);try{const P=S&&S.player,p=W&&W.player;if(P&&p&&p.fac!==P.faction&&(P.faction==='freehold'||p.fac==='freehold')){p.fac=P.faction;refreshPlayerStats()}if(P&&p&&P.cls==='lodestar'&&!P.docked&&!W.dead&&!mouse.free){const r=!!mouse.r;if(r&&!p.lbR)lbFire();p.lbR=r}lbTick(dt)}catch(x){frameErr('freehold',x)}return r}}
+{TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{for(const P of allPilots())fhSync(P)}catch(e){}return r},'544_freehold');}
+{WORLD_H.on(null,o=>function(dt){const r=o.apply(this,arguments);try{const P=S&&S.player,p=W&&W.player;if(P&&p&&p.fac!==P.faction&&(P.faction==='freehold'||p.fac==='freehold')){p.fac=P.faction;refreshPlayerStats()}if(P&&p&&P.cls==='lodestar'&&!P.docked&&!W.dead&&!mouse.free){const r=!!mouse.r;if(r&&!p.lbR)lbFire();p.lbR=r}lbTick(dt)}catch(x){frameErr('freehold',x)}return r},'544_freehold');}
 // ---- the Lodestar: a Bomber conversion at your own Station's shipyard, no torpedoes, the composite beam
 CLASSES.lodestar=Object.assign({},CLASSES.bomber,{name:'Lodestar',torp:false,swarm:0,rack:0,lbeam:1,desc:'Freehold signature hull, converted from the Bomber. No torpedoes: its siege weapon is a composite beam. Its lasers fire on left click as usual. With a lock on a target, as for a torpedo, right click (or C) fires five emitters on its arms; their beams meet ahead of the nose and run on as one beam for about 2.4 s, near a torpedo\'s damage in all (torpedo strength against capital ships and stations), then a 14 s cooldown. While it fires the Lodestar can barely turn: point it at a station or a capital ship, not a fighter.'});
 HULL_SLOTS.lodestar={w:['laser','gun','laser'],u:HULL_SLOTS.bomber.u.slice()};
@@ -112,4 +112,4 @@ function lbTick(dt){if(!W)return;const L=W.player&&!W.ents.includes(W.player)?[W
 // the HUD's weapon readout
 {const o=sigCd;sigCd=function(P,p){if(P.cls==='lodestar'){const l=Math.max(0,(p.lbCd||0)-W.t);return cdItem(lbOn(p)?'Beam firing':'Beam',null,l>0?1-l/LB.cd:1,l)}return o.apply(this,arguments)}}
 // the HUD's launcher line reads the beam (the Lodestar has no missile rack)
-{const o=hudUpdate;hudUpdate=function(){const r=o.apply(this,arguments);try{const P=S&&S.player,p=W&&W.player,el=$('hMsl');if(P&&p&&el&&P.cls==='lodestar'){const l=Math.max(0,(p.lbCd||0)-W.t);el.textContent=lbOn(p)?'beam firing':l>0?`beam in ${Math.ceil(l)} s`:'beam ready'}}catch(e){}return r}}
+{HUD_H.on(null,o=>function(){const r=o.apply(this,arguments);try{const P=S&&S.player,p=W&&W.player,el=$('hMsl');if(P&&p&&el&&P.cls==='lodestar'){const l=Math.max(0,(p.lbCd||0)-W.t);el.textContent=lbOn(p)?'beam firing':l>0?`beam in ${Math.ceil(l)} s`:'beam ready'}}catch(e){}return r},'544_freehold');}

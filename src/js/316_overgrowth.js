@@ -28,7 +28,7 @@ OG.guardMax=3;   // most guard growths at once (a balance dial)
 function ogGuardTick(){if(NET.cl||!S||S.training)return;for(const t of S.frigates||[]){if((S.og||[]).filter(O=>O.guard).length>=OG.guardMax)return;if(!(t.hull>0)||t.side==='brood'||!hostile('brood',t.side))continue;
   for(const n of NEIGH[t.sector]||[]){const R=S.stations[n];if(!R||R.owner!=='brood'||R.kind!=='depot')continue;const k=gateKey(n,t.sector);if(ogAt(n,t.sector)||(S.gateDown&&S.gateDown[k]))continue;
     if((S.og||[]).some(O=>O.guard&&(O.a===n||O.b===n)&&!ogSealed(O.a,O.b)))continue;if(ogOpenGates(t.sector,k)<1)continue;ogSeedAt(n,t.sector)}}}
-{const o=strategicTick;strategicTick=function(){const r=o.apply(this,arguments);try{ogGuardTick()}catch(e){console.error(e)}return r}}
+{TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{ogGuardTick()}catch(e){console.error(e)}return r},'316_overgrowth');}
 {const o=carStrikeOff;carStrikeOff=function(t,sid){if(t&&t.side!=='brood'&&sid!==t.sector&&ogSealed(t.sector,sid))return;return o.apply(this,arguments)}}
 {const o=sortieStart;sortieStart=function(t,E,to){if(t&&t.side!=='brood'&&to!==t.sector&&ogSealed(t.sector,to))return 0;return o.apply(this,arguments)}}
 {const o=sortieTick;sortieTick=function(){try{for(const ev of S.events)if(ev.type==='sortie'&&ev.stage==='out'&&!ev.recall&&sortieSide(ev)!=='brood'&&ev.from!==ev.to&&ogSealed(ev.from,ev.to))ev.recall=1}catch(e){console.error(e)}return o.apply(this,arguments)}}

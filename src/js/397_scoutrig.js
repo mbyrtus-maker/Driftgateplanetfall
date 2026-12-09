@@ -12,7 +12,7 @@ function scRigGive(P){if(!isScoutCls(P.cls)||P.docked!=='station'||smxN(P,'bdev'
   keyFeed(pkeyOf(P),`Beacon rig fitted to your ${CLASSES[P.cls].name}${src===P.vault?' from your vault':', with the hull'}: it flips beacons for the power you do intel work for, and is never used up.`,'good')}
 {const o=smxRigTick;smxRigTick=function(){const r=o.apply(this,arguments);try{if(loadOn()&&!S.unb)for(const P of allPilots())if(P)scRigGive(P)}catch(e){console.error(e)}return r}}
 // straight away when the hull is taken (not only on the next tick)
-{const o=dockAction;dockAction=function(act,arg){const r=o.apply(this,arguments);try{if((act==='hull'||act==='hullsw')&&loadOn())scRigGive(S.player)}catch(e){console.error(e)}return r}}
+{DOCK_ACT.on(["hull","hullsw"],o=>function(act,arg){const r=o.apply(this,arguments);try{if((act==='hull'||act==='hullsw')&&loadOn())scRigGive(S.player)}catch(e){console.error(e)}return r},'397_scoutrig');}
 // ---- (user, 9 Nov 2026: "my hauler launched without drones, that shouldn't happen") every miner and hauler comes with a
 // Drone controller the same way (a new hull carried across only the parts the old one had, so a hauler bought from a fighter
 // had an empty controller slot and no drones), and drones are topped up before you launch: the bay refills at the automatic
@@ -23,7 +23,7 @@ function scKitGive(P,k){if(!P||P.docked!=='station'||!loadOn())return false;cons
   inv.take(src,it,1);F.u[i]=k;F.ug[i]=1;if(F.ui)F.ui[i]=null;P.kitFor[key]=1;keyFeed(pkeyOf(P),`${UTIL[k].name} fitted to your ${CLASSES[P.cls].name}${src===P.vault?' from your vault':', with the hull'}.`,'good');return true}
 function scDrones(P){try{if(P&&P.docked==='station'&&loadOn()&&drnNeed(P)>0){const k=pkeyOf(P);runAs(isMe(k)?null:k,()=>{const D=drnRefill(dockCtx(),S.player);if(D.n)keyFeed(k,`Drone bay topped up: ${D.n} drone${D.n>1?'s':''}${D.paid?` (${fmt(D.paid)} cr)`:''}.`,'good');else if(D.short)keyFeed(k,`Drone bay short ${D.short}: the station can't build them (or you can't pay).`,'warn')})}}catch(e){console.error(e)}}
 {const o=smxRigTick;smxRigTick=function(){const r=o.apply(this,arguments);try{if(loadOn()&&!S.unb)for(const P of allPilots())if(P&&scKitGive(P,'dronec'))scDrones(P)}catch(e){console.error(e)}return r}}
-{const o=dockAction;dockAction=function(act,arg){const r=o.apply(this,arguments);try{if((act==='hull'||act==='hullsw')&&loadOn()){scKitGive(S.player,'dronec');scDrones(S.player)}}catch(e){console.error(e)}return r}}
+{DOCK_ACT.on(["hull","hullsw"],o=>function(act,arg){const r=o.apply(this,arguments);try{if((act==='hull'||act==='hullsw')&&loadOn()){scKitGive(S.player,'dronec');scDrones(S.player)}}catch(e){console.error(e)}return r},'397_scoutrig');}
 // launching: a drone bay that isn't full is topped up first (host and single player; a guest's launch runs here on the host)
 {const o=undock;undock=function(){try{const P=S.player;if(P&&P.docked==='station'&&loadOn()&&drnNeed(P)>0)scDrones(P)}catch(e){console.error(e)}return o.apply(this,arguments)}}
 {const o=hUndock;hUndock=function(pid){try{const P=S.pilots&&S.pilots[pid];if(P&&P.docked==='station'&&loadOn()&&drnNeed(P)>0)scDrones(P)}catch(e){console.error(e)}return o.apply(this,arguments)}}

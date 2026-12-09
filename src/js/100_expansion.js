@@ -380,8 +380,8 @@ function xOverlay(){if(!W||!W.player||!S||S.player.docked||W.dead||W.bridge||W.g
     if(A!==lab&&!sc)continue;c.fillStyle='#6ff2cf';c.font='600 11px "Saira Semi Condensed",sans-serif';c.textAlign='center';c.fillText(sc>0?`SCANNING ${Math.round(sc*100)}%`:`UNKNOWN SIGNAL · ${d>=1000?(d/1000).toFixed(1)+' km':Math.round(d)+' m'}`,P.x,P.y+r+16)}}
 {const o=drawOverlay;drawOverlay=function(){const r=o.apply(this,arguments);try{xOverlay()}catch(e){}return r}}
 // ---- the per-tick and per-frame hooks
-{const o=strategicTick;strategicTick=function(){const r=o.apply(this,arguments);try{histTick();aceTick();anomTick()}catch(e){frameErr('expansion tick',e)}return r}}
-{const o=worldUpdate;worldUpdate=function(dt){const r=o.apply(this,arguments);try{if(W&&S){xOreTick();anomWorld(dt);if(W===LW)anomLocal(dt)}}catch(e){frameErr('expansion world',e)}return r}}
+{TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{histTick();aceTick();anomTick()}catch(e){frameErr('expansion tick',e)}return r},'100_expansion');}
+{WORLD_H.on(null,o=>function(dt){const r=o.apply(this,arguments);try{if(W&&S){xOreTick();anomWorld(dt);if(W===LW)anomLocal(dt)}}catch(e){frameErr('expansion world',e)}return r},'100_expansion');}
 // ============================================================ raids: convoys and edge depots are hit by real raider groups
 // Nothing is lost to dice. A raiding side (a hostile faction from one of its stations, the Brood, the Unbound haven, or an
 // Unbound capital out hunting) fits out a 3-ship group, paying the kit from its own stores up front, picks a system on a
@@ -534,7 +534,7 @@ function pirRaidDepot(sid){const R=S.stations[sid];if(!R)return;R.raidT=S.T;cons
 {const o=razeStation;razeStation=function(sid,by){const R=S.stations[sid];if(by==='pirate'&&R&&R.kind==='depot'&&RAID.depMode!=='raze'&&!RAID.pirHold){pirRaidDepot(sid);return}return o.apply(this,arguments)}}
 // old saves: outposts the Unbound took before this rule go back to being unclaimed (their stores go to the haven)
 {const o=migrate;migrate=function(){const r=o.apply(this,arguments);try{for(const id in S.outposts){const op=S.outposts[id];if(id==='wrack'||op.owner!=='pirate')continue;pirLootTo(op.stock);op.stock={};op.owner=null;op.cap={side:null,p:0}}}catch(e){}return r}}
-{const o=strategicTick;strategicTick=function(){const r=o.apply(this,arguments);try{icptTick()}catch(e){frameErr('interdiction',e)}return r}}
+{TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{icptTick()}catch(e){frameErr('interdiction',e)}return r},'100_expansion');}
 // a system the Unbound have just sacked doesn't count toward its owner's hold for a while (RAID.disrupt seconds)
 function pirDisrupted(sid){const oid=OUT_BY_SECTOR[sid],o=oid&&S.outposts[oid],R=S.stations[sid],T=S.T-RAID.disrupt;return!!((o&&o.raidT>T&&o.owner&&sectorOwner(sid)===o.owner)||(R&&R.raidT>T&&sectorOwner(sid)===R.owner))}
 {const o=controlCounts;controlCounts=function(){const n=o.apply(this,arguments);if(RAID.disrupt>0)for(const d of SECTOR_DEFS){if(!pirDisrupted(d.id))continue;let w=sectorOwner(d.id);if(w==='player')w=S.player.sworn;if(w&&n[w])n[w]--}return n}}
@@ -573,7 +573,7 @@ function ujobTickFor(){const P=S.player,k=pkey(),J=ujobs();
       const i=t.path.indexOf(j.at,t.leg),late=i<t.leg||HOP[P.sector][j.at]*ICPT_HOP>Math.max(0,t.next-S.T)+(i-t.leg)*TRADER_HOP+5;if(!late)continue;const I=icptFor(t,P,ujobOk);if(!I){ujobEnd(j,false,'it got past you');continue}
       if(I.c!==j.at){j.at=I.c;feed(`Job: the convoy moved on. New intercept in ${DEF[I.c].name}.`,'info')}}
     else if(S.T>j.until)ujobEnd(j,false,'time ran out')}}
-{const o=strategicTick;strategicTick=function(){const r=o.apply(this,arguments);try{ujobTick()}catch(e){frameErr('unbound jobs',e)}return r}}
+{TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{ujobTick()}catch(e){frameErr('unbound jobs',e)}return r},'100_expansion');}
 // each machine steers its own pilot: follow a moved intercept, and target the convoy when it's in your system
 const ujAt={},ujMarked={};
 function ujobSteer(){if(!S||!S.unb||!S.player)return;const P=S.player;
@@ -615,7 +615,7 @@ function upgStockTick(){for(const id in S.stations){const R=S.stations[id];if(R.
     if(Object.keys(made).length&&S.ledger0){const v=invVec(made);for(const e of RAWS)S.ledger0.tot[e]=(S.ledger0.tot[e]||0)+v[e]}}}
 // what an upgrade still needs after the hold and vault, and what the stock charges for it
 function upgFromStock(r,srcs,u){const need={};let cost=0;for(const k in r){const lack=r[k]-countIn(k,srcs);if(lack>0){need[k]=lack;cost+=Math.ceil(baseValue(k))*lack}}const ok=!!u&&Object.keys(need).every(k=>(u[k]||0)>=need[k]);return{need,cost,ok:ok||!Object.keys(need).length}}
-{const o=strategicTick;strategicTick=function(){const r=o.apply(this,arguments);try{if(!NET.cl)upgStockTick()}catch(e){frameErr('upgrade stock',e)}return r}}
+{TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(!NET.cl)upgStockTick()}catch(e){frameErr('upgrade stock',e)}return r},'100_expansion');}
 // ============================================================ supply runs for a pilot's carrier (comms, Command page)
 // A pilot with a carrier of their own in the system can ask their faction for a supply run: a freighter leaves the
 // nearest friendly station or depot that has the goods, follows the capital (it is a convoy like any other: raidable,
@@ -720,7 +720,7 @@ function aiCarSortie(){if(NET.cl||!S||S.training)return;for(const t of S.frigate
     inW(w,()=>{const E=W.ents.find(x=>x.tok===t&&x.alive);if(!E)return;if(W.ents.some(o=>o.type==='ship'&&o.alive&&o.role!=='frigate'&&hostE(sd,o)&&d3(o,E)<AICAR.threat))return;
       if((E.flights||[]).filter(p=>p.alive&&p.wg==='B'&&W.ents.includes(p)).length+(E.bay||[]).length<AICAR.minCraft)return;
       const both=BAL2.on&&tgt==='st'&&stationLevel(S.stations[to])>=2,n=sortieStart(t,E,to,tgt,both?null:'B');if(!n)return;const ev=sortiesOf(t).find(v=>both||v.wg==='B');if(ev&&tgt==='st')ev.mode=sd!=='brood'&&aAvail(t)>0?'cap':'raze';t.sorT=S.T+AICAR.cool})}}
-{const o=strategicTick;strategicTick=function(){const r=o.apply(this,arguments);try{aiCarSortie()}catch(e){frameErr('carrier wings',e)}return r}}
+{TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{aiCarSortie()}catch(e){frameErr('carrier wings',e)}return r},'100_expansion');}
 
 // a guest docked in a Lair that is destroyed or replaced goes back into space (on the host), so nothing is moved into a stash that's gone
 function lairEvict(L){if(!NET.host||!L||!L.pid||isMe(L.pid))return;const P=S.pilots&&S.pilots[L.pid];if(!P||P.docked!=='lair'||P.lairId!==L.id)return;P.docked=null;P.lairId=null;
@@ -757,9 +757,9 @@ function scoutOrdStep(sc){const o=sc.ord,t=(S.frigates||[]).find(x=>x.id===o.car
   if(sc.sector!==o.to){const p=trPath(sc.sector,o.to);const nx=p&&p[1];if(!nx){scoutDone(sc,t,'it found no way there');return}sc.sector=nx;if(WORLDS[nx])inW(WORLDS[nx],()=>spawnScout(sc,true));if(nx===o.to){o.until=S.T+SCALL.watch;if(t)scoutSay(t,`📡 The scout is over ${DEF[o.to].name}: ${t.name} can see it and its neighbours for ${Math.round(SCALL.watch/60)} minutes.`)}return}
   if(o.until==null)o.until=S.T+SCALL.watch;if(S.T>o.until)scoutDone(sc,t,null)}
 function scoutDone(sc,t,why){if(t&&t.scoutReq&&t.scoutReq.sc===sc.id){scoutSay(t,why?`The scout couldn't reach ${DEF[sc.ord.to].name}: ${why}.`:`The scout's watch over ${DEF[sc.ord.to].name} is over.`);t.scoutReq=null}sc.ord=null}
-{const o=strategicTick;strategicTick=function(){const r=o.apply(this,arguments);try{if(!NET.cl)for(const t of S.frigates||[])if(t.scoutReq&&!t.scoutReq.sc)scoutAssign(t);
+{TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(!NET.cl)for(const t of S.frigates||[])if(t.scoutReq&&!t.scoutReq.sc)scoutAssign(t);
   for(const sc of S.scouts||[])if(sc.ord&&!(S.frigates||[]).some(x=>x.id===sc.ord.car))sc.ord=null;
-  for(const t of S.frigates||[])if(t.scoutReq&&t.scoutReq.sc&&!(S.scouts||[]).some(x=>x.id===t.scoutReq.sc)){scoutSay(t,'Contact lost with the scout you called.');t.scoutReq=null}}catch(e){frameErr('scout calls',e)}return r}}
+  for(const t of S.frigates||[])if(t.scoutReq&&t.scoutReq.sc&&!(S.scouts||[]).some(x=>x.id===t.scoutReq.sc)){scoutSay(t,'Contact lost with the scout you called.');t.scoutReq=null}}catch(e){frameErr('scout calls',e)}return r},'100_expansion');}
 // the console command: scout:<system> (call), scout:- (cancel)
 {const o=fconApply;fconApply=function(t,a,ent){const s=String(a);if(!s.startsWith('scout:'))return o.apply(this,arguments);if(!isCar(t))return;const sid=s.slice(6),f=sideNorm(t.side);
   if(!FAC_IDS.includes(f)){flash('The Unbound keep no scouts to call.',true);return}
@@ -783,7 +783,7 @@ function outLockSync(sid,quiet){const id=OUT_BY_SECTOR[sid],o=id&&S.outposts[id]
   if(!quiet&&(friendSide(lk)||(prev&&friendSide(prev))||covered(sid)))feed(`${o.name} now flies the ${sideName(sideNorm(lk))} flag: it answers to the station in ${DEF[sid].name}.`,friendSide(lk)?'good':prev&&friendSide(prev)?'bad':'news')}
 {const o=capture;capture=function(ob,side){if(ob&&outLockBars(ob.sector,side==='player'?(S.player.sworn||'player'):side))return;return o.apply(this,arguments)}}
 {const o=captureDepot;captureDepot=function(sid){const r=o.apply(this,arguments);try{outLockSync(sid)}catch(e){}return r}}
-{const o=strategicTick;strategicTick=function(){const r=o.apply(this,arguments);try{if(!NET.cl)for(const sid in S.stations)outLockSync(sid)}catch(e){frameErr('outpost owners',e)}return r}}
+{TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(!NET.cl)for(const sid in S.stations)outLockSync(sid)}catch(e){frameErr('outpost owners',e)}return r},'100_expansion');}
 {const o=updateEvents;updateEvents=function(){const r=o.apply(this,arguments);try{if(!NET.cl&&S)for(const sid in S.stations)outLockSync(sid)}catch(e){}return r}}   // a depot finished or taken by an event hands over its outpost at once
 
 // ============================================================ the Brood takes a system whole (Oct 2026)
@@ -922,7 +922,7 @@ function ogTick(){if(NET.cl)return;S.og=S.og||[];const T=S.T,bc=(controlCounts()
       loseInv(force,win?rnd(.1,.3):rnd(.3,.6),s);inv.addAll(S.econ.fleet[f]||S.econ.stock[f],force);
       if(win)ogKill(O,f);else{O.hp=Math.max(OG.hp*.2,O.hp-OG.hp*rnd(.2,.4));O.hitT=T;if(f===S.player.sworn)ogSay(O,`${FACTIONS[f].short} bombers hit the Overgrowth on ${ogName(O)} but couldn't burn it off.`,'info')}}}
   if(T<OG.start||T<(S.ogNext||0))return;if(S.og.length>=(bc>=6?3:2))return;if(ogPlant())S.ogNext=T+rnd(OG.gap[0],OG.gap[1]);else S.ogNext=T+60}
-{const o=strategicTick;strategicTick=function(){o.apply(this,arguments);try{ogTick()}catch(e){frameErr('overgrowth',e)}}}
+{TICK_H.on(null,o=>function(){o.apply(this,arguments);try{ogTick()}catch(e){frameErr('overgrowth',e)}},'100_expansion');}
 // live: the growth sits on its gate as a Brood target
 function ogEnt(O){const g=(GATES[W.sid]||[]).find(x=>x.to===(W.sid===O.a?O.b:O.a));if(!g)return null;const e=makeNPC('og','brood','overgrowth',1,{},'og:'+O.id);e.ogId=O.id;e.x=g.x*.985;e.y=g.y*.985;e.z=g.z*.985;e.vx=e.vy=e.vz=0;
   qLook(-g.x,-g.y,-g.z,0,1,0,e.q);e.hull=O.hp;e.shield=0;e.noRegen=1e12;W.ents.push(e);return e}
@@ -1034,7 +1034,7 @@ function subRepTick(){
   for(const id in S.stations){const R=S.stations[id];if(!R||!R.sub)continue;if(!subIsSt(R)){delete R.sub;continue}if(S.T-(R.subHit||-99)<SUBT.calm)continue;
     const src=storeOf(R);let job=null,lo=2;for(const k in R.sub){const mx=subMax(R,k),v=R.sub[k];if(Array.isArray(v))v.forEach((x,i)=>{if(x<mx&&x/mx<lo){lo=x/mx;job={k,i,mx}}});else if(v<mx&&v/mx<lo){lo=v/mx;job={k,i:-1,mx}}}
     if(!job||!src||!subBurn(src,SUBT.stCost))continue;const add=job.mx*SUBT.stRep;if(job.i>=0)R.sub[job.k][job.i]=Math.min(job.mx,R.sub[job.k][job.i]+add);else R.sub[job.k]=Math.min(job.mx,R.sub[job.k]+add);subClean(R)}}
-{const o=strategicTick;strategicTick=function(){try{subRepTick()}catch(e){frameErr('sub-target repair',e)}return o.apply(this,arguments)}}
+{TICK_H.on(null,o=>function(){try{subRepTick()}catch(e){frameErr('sub-target repair',e)}return o.apply(this,arguments)},'100_expansion');}
 // ---- live: turrets follow their system's state; disabled parts spark and smoke; the station's generator holds the shield at 0
 function subWorld(dt){const SE=W.stationEnt,p=W.player;
   for(const e of W.ents){if(e.role!=='frigate'||!e.alive||!e.turrets)continue;const t=e.tok;for(let i=0;i<e.turrets.length;i++)e.turrets[i].dead=!!(t&&t.sub)&&subHp(t,'pd',i)<=0}
@@ -1120,14 +1120,14 @@ function jobTrack(id){const j=(JOBS_LAST||[]).find(x=>x.id===id);if(!j)return;
   S.player.job=j.by?{by:j.by,kind:j.ty,id:j.id,at:S.T}:null;if(NET.cl)netSend({t:'job',by:j.by||null,kind:j.ty,id:j.id});
   JTRACK={id:j.id,title:String(j.title).replace(/<[^>]+>/g,'').replace(/&amp;/g,'&').replace(/&#39;/g,"'").replace(/&quot;/g,'"'),sid:j.sid,ty:j.ty};
   feed(`Job selected: ${JTRACK.title}.`,'good');return j}
-{const o=dockClick;dockClick=function(act,arg){
+{DOCKCLICK_H.on(null,o=>function(act,arg){
   if(act==='jtrack'){const j=(JOBS_LAST||[]).find(x=>x.id===arg);if(!j){dockErr='That job is gone.';renderDock();return}
     // the job's own course or sign-on action, if it had one
     const own=j._own;
     jobTrack(arg);if(own&&['croute','cvint','opjoin','cvesc'].includes(own[0]))o.call(this,own[0],String(own[1]));else if(j.sid&&j.sid!==S.player.sector&&DEF[j.sid])o.call(this,'croute',j.sid);
     const P=S.player;if(P.route)P.ordRoute=P.route;if(!dockErr||!dockErr.startsWith('✓'))dockErr=P.route&&P.route!==P.sector?`✓ Job selected. Course set to ${DEF[P.route].name}. Launch and press J.`:'✓ Job selected.';renderDock();return}
   if(act==='jdrop'&&String(arg).startsWith('t:')){if(JTRACK){feed(`Job dropped: ${JTRACK.title}.`,'warn');JTRACK=null;jobClear();ordClearCourse()}dockErr='Job dropped.';renderDock();return}
-  return o.apply(this,arguments)}}
+  return o.apply(this,arguments)},'100_expansion');}
 // the Drop-order key: the picked signed order first, then the selected open job, then any signed order
 {const o=ordDrop;ordDrop=function(){if(JTRACK&&!S.unb){const L=orderList(),k=pkey(),pick=L[ordSel(L)],pickOn=pick&&(pick.t==='camp'?pick.m.acc.includes(k):pick.t==='side'?pick.o.acc.includes(k):false);
   if(!pickOn){feed(`Job dropped: ${JTRACK.title}.`,'warn');flash(`Dropped: ${JTRACK.title}.`);JTRACK=null;jobClear();ordClearCourse();return}}return o.apply(this,arguments)}}
@@ -1146,7 +1146,7 @@ function carGuardHome(M){return!!(M&&M.tok&&isCar(M.tok)&&fOwn(M.tok)&&M.tok.sid
 function carGuardWorld(){if(NET.cl||!W)return;for(const E of W.ents){if(E.role!=='frigate'||!E.alive||!E.tok||!isCar(E.tok)||!fOwn(E.tok)||E.tok.side==='brood')continue;
   if(!carThreat(E))continue;E.gThreat=W.t;const t=E.tok;if(!(E.bay||[]).length||W.t<(E.gLaunch||0)||!subBayOK(E,true))continue;
   for(const g of WINGS){if(wingMis(t,{wg:g})!=='escort'||wgCount(E,g)>=SORTIE.wing||!E.bay.length)continue;E.gLaunch=W.t+CGUARD.gap;const p=carLaunch(E,E.bay.shift(),g);if(p&&W.t-(E.gSaid||-99)>20){E.gSaid=W.t;if(fMine(t))flash(`${t.name}: Guard wing launching.`)}break}}}
-{const o=worldUpdate;worldUpdate=function(){const r=o.apply(this,arguments);try{carGuardWorld()}catch(e){frameErr('carrier guard',e)}return r}}
+{WORLD_H.on(null,o=>function(){const r=o.apply(this,arguments);try{carGuardWorld()}catch(e){frameErr('carrier guard',e)}return r},'100_expansion');}
 
 // ==== Depot levels and capital-vs-depot balance (Oct 2026) ====
 // A depot's level is its defence build in even steps: L1 nothing built, L2 one level each of Defence platform, Hull & shield
@@ -1177,7 +1177,7 @@ function depGunK(SE,t){if(!BAL2.on||!SE.rec||SE.rec.fwd)return 1;const R=SE.rec,
 // every capital station has the tuned figures from the start, not only once a module is built (1 Dec 2026: a fresh one kept
 // the old 3200 / 9000)
 {const o=makeStation;makeStation=function(sid,owner,kind){const R=o.apply(this,arguments);if(R&&kind==='core'){R._b2=1;applyDev(R)}return R}}
-{const o=strategicTick;strategicTick=function(){try{for(const id in S.stations){const R=S.stations[id];if(R&&R.kind==='core'&&!R._b2){R._b2=1;applyDev(R)}}}catch(e){}return o.apply(this,arguments)}}
+{TICK_H.on(null,o=>function(){try{for(const id in S.stations){const R=S.stations[id];if(R&&R.kind==='core'&&!R._b2){R._b2=1;applyDev(R)}}}catch(e){}return o.apply(this,arguments)},'100_expansion');}
 // a depot's shield and hull by level (live-tuned, 1 Dec 2026: a level-4 depot about 80% of a capital station, levels 2-3 in
 // even steps from level 1); forward depots are not levelled
 {const o=applyDev;applyDev=function(R){const r=o.apply(this,arguments);if(BAL2.on&&R&&R.kind==='depot'&&!R.fwd&&R.owner!=='brood'){const k=BAL2.depHk[depotLevel(R)-1]||1;if(k!==1){const sR=R.sMax?R.shield/R.sMax:1,hR=R.hMax?R.hull/R.hMax:1;R.sMax=Math.round(R.sMax*k);R.hMax=Math.round(R.hMax*k);R.shield=R.sMax*sR;R.hull=R.hMax*hR}}return r}}
@@ -1191,7 +1191,7 @@ function offReboot(Rs){if(!BAL2.on||!Rs)return;if(Rs.shRb&&S.T>=Rs.shRb){Rs.shRb
 function sortieLiveFlow(dt){if(!BAL2.on||NET.cl||!W)return;for(const ev of S.events||[]){if(ev.type!=='sortie'||ev.stage!=='strike'||!ev.spawned||WORLDS[ev.to]!==W||ev.tgt!=='st')continue;
   const E=W.stationEnt,sd=sortieSide(ev);if(!E||!hostile(sd,E.fac))continue;const pw=ev.craft.reduce((a,c)=>a+crPow(c),0),k=strikeK(pw);if(!pw)continue;
   const d=(E.shield>0&&!E.offline?700:370)*k*dt/10;damageStation(E,d,sd,'capital');ev.dmg+=d;if(Math.random()<dt*1.5)fxBoom({x:E.x+rnd(-90,90),y:E.y+rnd(-90,90),z:E.z+rnd(-90,90)},50,'#ffcf8a')}}
-{const o=worldUpdate;worldUpdate=function(dt){const r=o.apply(this,arguments);try{sortieLiveFlow(dt)}catch(e){frameErr('live strike',e)}return r}}
+{WORLD_H.on(null,o=>function(dt){const r=o.apply(this,arguments);try{sortieLiveFlow(dt)}catch(e){frameErr('live strike',e)}return r},'100_expansion');}
 // depot guns reach further with each level (they used to be outranged by an escort's stand-off)
 {const o=addStationEnt;addStationEnt=function(R){const e=o.apply(this,arguments);if(BAL2.on&&e&&R.kind==='depot'&&!R.fwd)e.range=BAL2.range[depotLevel(R)-1];return e}}
 // off-screen strike losses per craft per 10 s against a depot, by level (calibrated to live fights)

@@ -50,9 +50,9 @@ function cvPlvOK(P){return!!(S.unb||S.training||(pxOf(P)||{}).plv>=CV.plv)}
 {const o=yardPrice;yardPrice=function(P,k){if(k==='corvette'&&P.cls!==k&&!cvPlvOK(P)){const pr=hullOwned(P,k)?0:hullPrice(k)-vchOf(P,k);return`${pr>0?fmt(pr)+' cr':'free'} · needs Pilot level ${CV.plv}`}return o.apply(this,arguments)}}
 // sold where a shipyard sells hulls, except Scrapheart, which sells only the Brigand (an Unbound hull): the Brigand nowhere else
 function cvYardOK(c){return!!c&&c.kind==='station'}
-{const o=dockAction;dockAction=function(act,arg){if(act==='hull'&&arg==='corvette'&&S&&S.player&&!S.unb){const P=S.player;if(P.cls!=='corvette'&&!cvPlvOK(P)){dockErr=`A corvette takes Pilot level ${CV.plv} (you're level ${(pxOf(P)||{}).plv||1}).`;return}
+{DOCK_ACT.on(["hull"],o=>function(act,arg){if(act==='hull'&&arg==='corvette'&&S&&S.player&&!S.unb){const P=S.player;if(P.cls!=='corvette'&&!cvPlvOK(P)){dockErr=`A corvette takes Pilot level ${CV.plv} (you're level ${(pxOf(P)||{}).plv||1}).`;return}
     if(P.cls!=='corvette'&&!cvYardOK(dockCtx())){dockErr='Corvettes are sold at station shipyards.';return}
-    const was=P.cls,r=o.apply(this,arguments);if(was!=='corvette'&&P.cls==='corvette')P.cvm=[null,null,null];return r}return o.apply(this,arguments)}}
+    const was=P.cls,r=o.apply(this,arguments);if(was!=='corvette'&&P.cls==='corvette')P.cvm=[null,null,null];return r}return o.apply(this,arguments)},'559_corvette');}
 
 // ---- the pods drawn on the sockets. A packed pod (cvp_<key>, kind 'base') keeps its own frame: base on y=0, nose +z. Each
 // socket turns it up along the socket's n (x across, z along the hull), scales it by sn[3] and sets it .03 clear of the cradle.

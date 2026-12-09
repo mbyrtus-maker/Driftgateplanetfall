@@ -35,11 +35,11 @@ function coDomeTick(c){if(!c||!(FAC_IDS.includes(c.owner)||c.owner==='player'))r
       for(const k in left){const n=Math.min(left[k],Math.max(0,Math.floor((st[k]||0)-8)));if(n>0)load[k]=inv.take(st,k,n)}if(Object.keys(load).length){const t=haulSend(f,home,c.sid,load,'dome:'+c.id,'biodome materials');if(t)t.domeCol=c.id;else inv.addAll(st,load)}}}
   if(!Object.keys(coDomeLeft(c)).length){inv.addAll(c.kit=c.kit||{},D.got);c.dome=null;c.domes=(c.domes||0)+1;const sb=S.bio=S.bio||{};if(!sb[c.sid])sb[c.sid]={amt:0,cap:0};sb[c.sid].cap+=DOME.bio;
     coNews(c,`${c.name} on ${PLANETS[c.sid].name} has opened biodome ${c.domes}: more farmland, room for more people.`,'good')}}
-{const o=strategicTick;strategicTick=function(){const r=o.apply(this,arguments);try{if(!NET.cl&&S&&!S.training)for(const c of S.cols||[])coDomeTick(c)}catch(e){console.error(e)}return r}}
+{TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(!NET.cl&&S&&!S.training)for(const c of S.cols||[])coDomeTick(c)}catch(e){console.error(e)}return r},'652_landbays');}
 // the convoy docks: into the dome's materials
 {const o=haulArrive;haulArrive=function(t){try{if(t&&t.domeCol!=null){const c=coById(t.domeCol);if(c&&c.dome){cvEnd(t,true);inv.addAll(c.dome.got,t.load||{});t.load={};return}}}catch(e){console.error(e)}return o.apply(this,arguments)}}
 // the ledger: materials gathered for a dome
-{const o=ledger;ledger=function(){const r=o.apply(this,arguments);try{const L=r.L['Colonies'];for(const c of S.cols||[])if(c.dome){const v=invVec(c.dome.got);for(const e of RAWS){L[e]+=v[e];r.tot[e]+=v[e]}}}catch(e){console.error(e)}return r}}
+{LEDGER_H.on(null,o=>function(){const r=o.apply(this,arguments);try{const L=r.L['Colonies'];for(const c of S.cols||[])if(c.dome){const v=invVec(c.dome.got);for(const e of RAWS){L[e]+=v[e];r.tot[e]+=v[e]}}}catch(e){console.error(e)}return r},'652_landbays');}
 // razed: the dome's gathered materials fall with the rest, and its farmland goes
 {const o=crpRaze;crpRaze=function(c){try{const s=S.sectors[c.sid];if(c.dome){toDebris(s,c.dome.got);c.dome=null}const B=S.bio&&S.bio[c.sid];if(B&&c.domes){B.cap=Math.max(CO.bioCap[PLANETS[c.sid].type]||0,B.cap-c.domes*DOME.bio)}}catch(e){console.error(e)}return o.apply(this,arguments)}}
 // the colony's Overview: the dome being built, and selling it materials

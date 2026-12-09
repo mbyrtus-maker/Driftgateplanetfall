@@ -14,7 +14,7 @@
 const WKR={lootT:5,cutT:6,reach:2.6};
 function wkRivHold(M){if(M.rivInd!=null){const I=((S.ind&&S.ind.list)||[]).find(x=>x.id===M.rivInd&&!x.dead);if(I)return I.hold=I.hold||{}}S.wkRiv=S.wkRiv||{};return S.wkRiv[wkTgtKey(M.tgt)]=S.wkRiv[wkTgtKey(M.tgt)]||{}}
 function wkDropsOf(M){S.wkDrops=S.wkDrops||{};return S.wkDrops[wkTgtKey(M.tgt)]=S.wkDrops[wkTgtKey(M.tgt)]||[]}
-{const o=ledger;ledger=function(){const r=o.apply(this,arguments);try{const L=r.L['Ruins']||(r.L['Ruins']=rawZ());const v=rawZ();for(const k in S.wkRiv||{})invVec(S.wkRiv[k],v);for(const k in S.wkDrops||{})for(const d of S.wkDrops[k])invVec(d.inv,v);for(const e of RAWS){L[e]+=v[e];r.tot[e]+=v[e]}}catch(e){console.error(e)}return r}}
+{LEDGER_H.on(null,o=>function(){const r=o.apply(this,arguments);try{const L=r.L['Ruins']||(r.L['Ruins']=rawZ());const v=rawZ();for(const k in S.wkRiv||{})invVec(S.wkRiv[k],v);for(const k in S.wkDrops||{})for(const d of S.wkDrops[k])invVec(d.inv,v);for(const e of RAWS){L[e]+=v[e];r.tot[e]+=v[e]}}catch(e){console.error(e)}return r},'727_breachart');}
 // a dropped pack is a cache like any other
 {const o=wkCacheInv;wkCacheInv=function(src){if(src&&src.drop!=null){const d=(((S.wkDrops||{})[src.key])||[]).find(x=>x.id===src.drop);return d?Object.keys(d.inv).sort().filter(k=>d.inv[k]>0).map(k=>[d.inv,k,d.inv[k]]):[]}return o.apply(this,arguments)}}
 // the crew's captain: an independent pilot of this galaxy

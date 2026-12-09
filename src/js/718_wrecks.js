@@ -27,7 +27,7 @@ const WKW={carry:{me:12,slot:6},reach:{space:220,ruin:260,alt:160},relV:30,rival
 // ---- the bag: what you carry out (per pilot: each co-op pilot their own); counted in the ledger
 function wkBag(P){return P.wkBag=P.wkBag||{}}
 function wkCap(P,B){const F=bdFoot(),D=B&&B.drone,dk=D?D.k:F.drone,slots=dk&&dk!=='none'&&BRD.drones[dk]?(BRD.drones[dk].store||1):0;return WKW.carry.me+(D&&D.dead?0:slots*WKW.carry.slot)}
-{const o=ledger;ledger=function(){const r=o.apply(this,arguments);try{const Y=r.L['Your ship, hold, vault'];for(const P of allPilots()){if(!P||!P.wkBag)continue;const v=invVec(P.wkBag);for(const e of RAWS){Y[e]+=v[e];r.tot[e]+=v[e]}}}catch(e){console.error(e)}return r}}
+{LEDGER_H.on(null,o=>function(){const r=o.apply(this,arguments);try{const Y=r.L['Your ship, hold, vault'];for(const P of allPilots()){if(!P||!P.wkBag)continue;const v=invVec(P.wkBag);for(const e of RAWS){Y[e]+=v[e];r.tot[e]+=v[e]}}}catch(e){console.error(e)}return r},'706_propart');}
 // ---- the targets: where they are, how big, what is in them
 function wkWreckOf(sid,id){const L=S.sectors[sid]&&S.sectors[sid].wrecks;return L?L.find(w=>w.id===id)||null:null}
 function wkTgtSize(t){if(t.ru){const s=ruById(t.ru);return s?s.sz==='S'?'S':s.sz==='A'?'A':'L':'S'}const w=wkWreckOf(t.sid,t.wr);return w&&w.cls==='carrier'?'A':w&&(w.cls==='destroyer'||w.cls==='frigate')?'L':'S'}
@@ -188,7 +188,7 @@ function wkChartBuy(arg){const[pk,key,src]=String(arg).split('|~|'),pl=wkPlaceAn
   const to=(src&&src.startsWith('dealer:')&&wkPaySrc(pl,src))||vdPayee(pl),paid=transfer('player',to,it.price);if(paid!==it.price){if(paid>0)transfer(to,'player',paid);return'The payment did not go through.'}(P.wkChart=P.wkChart||{})[pk+key+Math.floor(S.T/WK.per)]=1;
   if(it.kind==='loc'){const s=ruById(it.ru);const c={key:'ru'+s.id,k:'ruin',sid:wkSiteSid(s),ref:{ru:s.id},relI:4,tru:true};c.txt=wkSay(c,true,()=>0);wkLeadAdd(P,c,'chart',pl,true);return`✓ ${it.label}: marked for you and in your journal.`}
   (P.wkKeys=P.wkKeys||[]).push({id:S.nextId++,site:it.site,kind:it.kind,fake:it.fake?1:0,T:S.T,label:it.label});return`✓ ${it.label}: on your key ring until you use it.`}
-{const o=dockAction;dockAction=function(act,arg){if(act==='wkchart'){dockErr=wkChartBuy(arg);return}return o.apply(this,arguments)}}
+{DOCK_ACT.on(["wkchart"],o=>function(act,arg){if(act==='wkchart'){dockErr=wkChartBuy(arg);return}return o.apply(this,arguments)},'706_propart');}
 function wkChartHtml(H){const pl=wkPlaceH(H),P=S.player,L=wkChartStock(pl);const dl=String(H.wkChSrc||'').startsWith('dealer:')?wkDealers().find(x=>x.id===H.wkChSrc.slice(7)):null;let h=`<div class="c-title" style="font-size:19px">${esc(dl?dl.name:'Back-room dealer')} · charts and codes</div><div class="c-sub" style="margin:4px 0 10px">"Locations, codes, the quiet ways in. Every site I sell is real; I don't promise what's left in it. Or that every code works." · you have ${fmt(P.credits)} cr</div><div style="text-align:left;max-height:48vh;overflow:auto">`;
   if(!L.length)h+='<div class="note">"Nothing near enough to sell you. Try again after the next survey comes in."</div>';
   for(const it of L){const own=!!(P.wkChart||{})[pl.k+it.key+Math.floor(S.T/WK.per)];h+=`<div style="display:flex;gap:8px;align-items:center;margin:0 0 4px"><span style="flex:1">${esc(it.label)}</span><span style="min-width:70px;text-align:right">${fmt(it.price)} cr</span><button class="btn sm${own?'':' pri'}" type="button" data-lr="wkch" data-arg="${esc(it.key)}"${own||P.credits<it.price?' disabled':''}>${own?'Bought':'Buy'}</button></div>`}

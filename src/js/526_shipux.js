@@ -15,7 +15,7 @@ function shxOK(c,P){return SHX.on&&S&&!S.unb&&P&&P.docked&&c&&c.storage===P.vaul
   if(tabs.some(t=>t[0]==='upg')&&!tabs.some(t=>t[0]==='hgup'))tabs.push(['hgup','Upgrades'])}catch(e){console.error(e)}return r}}
 // an old "storage" view request at a hangar station lands on the Hangar view
 {const o=openDock;openDock=function(tab){try{if(tab==='storage'&&shxOK(dockCtx(),S.player))arguments[0]='upg'}catch(e){}const r=o.apply(this,arguments);try{if(dockTab==='storage'&&shxOK(dockCtx(),S.player)){dockTab='upg';renderDock()}}catch(e){}return r}}
-{const o=dockAction;dockAction=function(act,arg){if(act==='tab'&&arg==='storage'&&shxOK(dockCtx(),S.player))arguments[1]='upg';return o.apply(this,arguments)}}
+{DOCK_ACT.on(["tab"],o=>function(act,arg){if(act==='tab'&&arg==='storage'&&shxOK(dockCtx(),S.player))arguments[1]='upg';return o.apply(this,arguments)},'493_handover');}
 function shxHN(P,k){return esc(((FAC(P.faction)||{hulls:{}}).hulls||{})[k]||CLASSES[k].name)}
 function shxBerths(P){const here=hgHere(P),far=(P.ships||[]).filter(x=>x.at&&x.at!==hgKey(P)),full=here.length>=hgBerths(P),bare=START_HULLS.includes(P.cls)&&!Object.keys(P.tiers||{}).some(k=>(P.tiers[k]||1)>1);
   const card=(nm,cls,sub,btns,cur)=>`<div style="flex:1 1 0;min-width:170px;max-width:260px;border:${cur?'2px solid var(--accent,#7fb4ff)':'1px solid var(--line)'};border-radius:8px;padding:8px 10px;margin-bottom:6px"><b>${nm}</b> <span class="note" style="margin:0">${esc(CLASSES[cls].name)}</span><div class="note" style="margin:2px 0 0">${sub}</div>${btns?`<div class="act" style="margin-top:6px;gap:6px">${btns}</div>`:''}</div>`;
@@ -29,13 +29,13 @@ function shxBerths(P){const here=hgHere(P),far=(P.ships||[]).filter(x=>x.at&&x.a
 function shxStorage(o,self,args){const keep=dockTab;let html='';shxIn=1;try{dockTab='storage';o.apply(self,args);if(dockTab==='storage')html=$('dBody').innerHTML}catch(e){console.error(e)}finally{shxIn=0;dockTab=keep}
   const d=document.createElement('div');d.innerHTML=html;const kids=[...d.children],ci=kids.findIndex(e=>e.classList.contains('h3')&&/^Cargo/.test(e.textContent));
   const ships=document.createElement('div'),cargo=document.createElement('div');kids.forEach((e,i)=>(ci>=0&&i>=ci?cargo:ships).appendChild(e));return{ships,cargo}}
-{const o=renderDock;renderDock=function(){const P=S&&S.player,c=P&&P.docked?dockCtx():null;if(shxIn||!shxOK(c,P)||(dockTab!=='upg'&&dockTab!=='hgup'))return o.apply(this,arguments);
+{RDOCK_H.on(null,o=>function(){const P=S&&S.player,c=P&&P.docked?dockCtx():null;if(shxIn||!shxOK(c,P)||(dockTab!=='upg'&&dockTab!=='hgup'))return o.apply(this,arguments);
   const tab=dockTab,parts=shxStorage(o,this,arguments);dockTab=tab;const r=o.apply(this,arguments);const B=$('dBody');if(!B)return r;
   try{if(tab==='hgup'){B.innerHTML=`<p class="note" style="margin:0 0 12px">Every ship berthed here and the one you're flying, with its systems' grades. Upgrades use parts from your hold and this hangar; hover a button for its cost. Fit weapons and utilities on the Hangar view.</p>`;B.appendChild(parts.ships)}
     else{const L=[...B.childNodes],grid=document.createElement('div');grid.className='shxgrid';grid.style.cssText='display:flex;flex-direction:column;gap:18px';
       const left=document.createElement('div');left.innerHTML=shxBerths(P);const right=document.createElement('div');for(const n of L)right.appendChild(n);grid.appendChild(left);grid.appendChild(right);
       B.appendChild(grid);if(parts.cargo.children.length){parts.cargo.style.marginTop='18px';B.appendChild(parts.cargo)}}
-    hgWords();const T=$('dTabs');if(T)for(const b of T.querySelectorAll('button[data-arg="upg"]:not(.mtab)'))if(b.firstChild&&b.firstChild.nodeType===3)b.firstChild.nodeValue='Hangar'}catch(e){console.error(e)}return r}}
+    hgWords();const T=$('dTabs');if(T)for(const b of T.querySelectorAll('button[data-arg="upg"]:not(.mtab)'))if(b.firstChild&&b.firstChild.nodeType===3)b.firstChild.nodeValue='Hangar'}catch(e){console.error(e)}return r},'493_handover');}
 // Training's Outfitting section names the views as they now are
 try{const T=TRAIN.find(t=>t.t==='Outfitting');if(T){const s=T.steps;
   s[0].x=()=>`<b>Outfitting.</b> Your ship is its hull plus eight systems. Open the <b>Ship</b> tab (<kbd>${btTab('upg')}</kbd>): its <b>Hangar</b> view shows your ship's loadout beside the ships berthed here.`;
@@ -43,7 +43,7 @@ try{const T=TRAIN.find(t=>t.t==='Outfitting');if(T){const s=T.steps;
   s[6].x=()=>`<b>The hangar.</b> Back on the <b>Hangar</b> view: ships you berth here wait for you, and the hangar's cargo, below, keeps goods. Move the Alloy Plate in your hold into the hangar (<b>Store 1</b>).`;
   s[6].ok=()=>!$('dock').hidden&&(dockTab==='upg'||dockTab==='storage')&&(S.player.vault.plate||0)>(S.training.v.p0||0)}}catch(e){console.error(e)}
 // the loadout module labels the view "Loadout" on every render: at a hangar station it is the Hangar view
-{const o=renderDock;renderDock=function(){const r=o.apply(this,arguments);try{const P=S&&S.player;if(!shxIn&&P&&P.docked&&shxOK(dockCtx(),P)){const T=$('dTabs');if(T)for(const b of T.querySelectorAll('button[data-arg="upg"]:not(.mtab)'))if(b.firstChild&&b.firstChild.nodeType===3)b.firstChild.nodeValue='Hangar'}}catch(e){}return r}}
+{RDOCK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{const P=S&&S.player;if(!shxIn&&P&&P.docked&&shxOK(dockCtx(),P)){const T=$('dTabs');if(T)for(const b of T.querySelectorAll('button[data-arg="upg"]:not(.mtab)'))if(b.firstChild&&b.firstChild.nodeType===3)b.firstChild.nodeValue='Hangar'}}catch(e){}return r},'493_handover');}
 // ---- Upgrades: the upgrade shop (user, 27 Nov 2026: "do #2")
 // For the ship you're flying: each system, what's installed, and every better grade you can get: on hand (Install), on this
 // station's shelf (Buy and install, one step), or sold elsewhere (where, and the grade). Rating caps what you may install.
@@ -61,14 +61,14 @@ function shxSysRows(c,P){const srcs=[P.cargo,c.storage||P.vault],cap=typeof grad
     else h+=`<div class="note" style="margin:4px 0 0 140px">${t>=5?'Top grade.':far?`Nothing better here. ${esc(ITEMS[far.id].name)} (grade ${ITEMS[far.id].grade}) is sold at ${esc(far.at)}.`:`No better ${esc(SLOT[sl].name.toLowerCase())} is on sale anywhere yet: makers raise grades through R&D.`}</div>`;
     h+='</div>'}return h}
 function shxShop(c,P){return`<p class="note" style="margin:0 0 10px">Upgrades for the ship you're flying (${shxHN(P,P.cls)}). A better system is a higher grade from the maker that invented it: buy it here and it's installed at once; the one it replaces goes to your hangar to sell or fit elsewhere. Your Contractor Rating allows grade ${typeof gradeCap==='function'?gradeCap(P):5}. Weapons and utilities are fitted on the Hangar view.</p>`+shxSysRows(c,P)}
-{const o=dockAction;dockAction=function(act,arg){if(act!=='shxup')return o.apply(this,arguments);if(NET.cl){netSend({t:'act',act,arg});return}
+{DOCK_ACT.on(["shxup"],o=>function(act,arg){if(act!=='shxup')return o.apply(this,arguments);if(NET.cl){netSend({t:'act',act,arg});return}
   const[sl,id]=String(arg).split(':'),P=S.player,c=dockCtx(),I=ITEMS[id];if(!c||!I||I.sys!==sl){dockErr='That isn\'t a system for that slot.';return}
   const srcs=[P.cargo,c.storage||P.vault];let bought=0;if(countIn(id,srcs)<1){if(!((c.market||{})[id]>0)){dockErr='None on the shelf here now.';return}const cr=P.credits;o.call(this,'buy',id+':1');if(countIn(id,srcs)<1)return;bought=cr-P.credits}
-  o.call(this,'sysfit',`${sl}:${id}`);if(bought&&String(dockErr).startsWith('✓'))dockErr=`✓ Bought for ${fmt(bought)} cr and installed: ${I.name}.`+String(dockErr).replace(/^✓[^.]*\./,'')}}
+  o.call(this,'sysfit',`${sl}:${id}`);if(bought&&String(dockErr).startsWith('✓'))dockErr=`✓ Bought for ${fmt(bought)} cr and installed: ${I.name}.`+String(dockErr).replace(/^✓[^.]*\./,'')},'493_handover');}
 // the Upgrades view shows the shop (when R&D grades are on), then the grades of the ships berthed here
-{const o=renderDock;renderDock=function(){const r=o.apply(this,arguments);try{const P=S&&S.player;if(!shxIn&&dockTab==='hgup'&&P&&P.docked&&shxOK(dockCtx(),P)&&typeof rdOn==='function'&&rdOn()){const B=$('dBody'),c=dockCtx();
+{RDOCK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{const P=S&&S.player;if(!shxIn&&dockTab==='hgup'&&P&&P.docked&&shxOK(dockCtx(),P)&&typeof rdOn==='function'&&rdOn()){const B=$('dBody'),c=dockCtx();
   const cards=[...B.querySelectorAll('.bayc')].filter(e=>!e.classList.contains('cur'));B.innerHTML=shxShop(c,P);
-  if(cards.length){B.insertAdjacentHTML('beforeend','<div class="h3" style="margin-top:20px">Ships berthed here</div><p class="note" style="margin:0 0 8px">Their systems\' grades. Fly one to upgrade it.</p>');const d=document.createElement('div');d.className='hgbay';for(const e of cards){for(const b of e.querySelectorAll('.act'))b.remove();d.appendChild(e)}B.appendChild(d)}}}catch(e){console.error(e)}return r}}
+  if(cards.length){B.insertAdjacentHTML('beforeend','<div class="h3" style="margin-top:20px">Ships berthed here</div><p class="note" style="margin:0 0 8px">Their systems\' grades. Fly one to upgrade it.</p>');const d=document.createElement('div');d.className='hgbay';for(const e of cards){for(const b of e.querySelectorAll('.act'))b.remove();d.appendChild(e)}B.appendChild(d)}}}catch(e){console.error(e)}return r},'493_handover');}
 // ---- each offer's pluses and minuses (user, 27 Nov 2026): the ship's stats with it installed against now, grade and maker
 // trait together, worked out by the game's own stat code with the system swapped in for a moment
 const SHX_K=['dmg','sCap','hull','maxSpd','thrust','turn','eCap','eRegen','shotCost','cargo','drill','reload'];

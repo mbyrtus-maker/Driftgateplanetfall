@@ -45,8 +45,8 @@ function aipTick(){if(NET.cl||!S||S.training||S.unb)return;S.aipT=S.aipT||0;if(S
   for(const k in S.aip||{}){const A=S.aip[k],s=A.sid&&S.sectors[A.sid],drop=o=>{if(s)toDebris(s,o);else inv.addAll(S.econ.stock.neutral,o)};
     if(!crews.has(k)){drop(A.kit);A.kit={};transfer(aipW(k),'neutral',aipPurse(k));delete S.econ.treasury[aipW(k)];delete S.aip[k];continue}
     for(const id of Object.keys(A.kit)){let n=A.kit[id];while(n-->0)if(Math.random()<CE.wear*AIP.every/3600){inv.take(A.kit,id,1);drop({[id]:1})}}}}
-{const o=strategicTick;strategicTick=function(){const r=o.apply(this,arguments);try{aipTick()}catch(e){console.error(e)}return r}}
-{const o=ledger;ledger=function(){const r=o.apply(this,arguments);try{const L=r.L['Fleets in muster'];for(const k in S.aip||{}){const v=invVec(S.aip[k].kit||{});for(const e of RAWS){L[e]+=v[e];r.tot[e]+=v[e]}}}catch(e){}return r}}
+{TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{aipTick()}catch(e){console.error(e)}return r},'337_aipilots');}
+{LEDGER_H.on(null,o=>function(){const r=o.apply(this,arguments);try{const L=r.L['Fleets in muster'];for(const k in S.aip||{}){const v=invVec(S.aip[k].kit||{});for(const e of RAWS){L[e]+=v[e];r.tot[e]+=v[e]}}}catch(e){}return r},'337_aipilots');}
 // a hauling crew shops at the market where it sold your goods
 {const o=crSell;crSell=function(r){const x=o.apply(this,arguments);try{const D=S.stations[r.mk],c=crCrew(r),O=lairOwner({pid:r.pid||'me'})||S.player;if(D&&c)aipShop('c'+c.id,D,c.cls,'haul',typeof gradeCap==='function'?gradeCap(O):1,r.depot)}catch(e){console.error(e)}return x}}
 // a crew's ship flies with its parts' grades

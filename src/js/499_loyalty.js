@@ -65,7 +65,7 @@ function loyAiCourt(){for(const c of S.cols||[]){if(c.owner!=='neutral')continue
   for(const f of FAC_IDS){if((c.courtT[f]||0)>S.T)continue;c.courtT[f]=S.T+LOY.aiCourt*rnd(.8,1.3);const home=FAC_HOME(f),st=S.econ.stock[f];if(!home||!st||!trPath(home,c.sid)||(HOP[home][c.sid]||9)>4)continue;
     const key='court:'+c.id+':'+f;if(haulBusy(key))continue;const load=coWant(c,LOY.aiLoad,st);if(!Object.keys(load).length)continue;for(const k in load)inv.take(st,k,load[k]);
     const t=haulSend(f,home,c.sid,load,key,'aid for '+c.name);if(t){t.colId=c.id;t.court=c.id}else inv.addAll(st,load)}}}
-{const o=strategicTick;strategicTick=function(){const r=o.apply(this,arguments);try{if(!NET.cl&&S&&S.colV&&!S.training)loyAiCourt()}catch(e){console.error(e)}return r}}
+{TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(!NET.cl&&S&&S.colV&&!S.training)loyAiCourt()}catch(e){console.error(e)}return r},'493_handover');}
 // ---- on the colony card: loyalty in place of unrest, and a Compact world's favour
 {const o=coHtml;coHtml=function(c,P){let h=o.apply(this,arguments);try{const i=loyState(c),L=LOY.st[i];
   let t=`Loyalty <b style="color:${L[2]}">${Math.round(c.loy)} · ${L[0]}</b>.${i===2?' Its workers strike: no output.':i===3?' Rioting: no tax, people leaving; the pads stay open.':i===4&&c.owner!=='neutral'?` Breaking away in ${fmtT(Math.max(0,LOY.breakT-(c.lowLoyT||0)))} unless loyalty recovers.`:''}`;

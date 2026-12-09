@@ -172,4 +172,4 @@ function bdcHud(H,c,SF){const B=H.bd,t=W.t,gn=B.foes.filter(f=>f&&f.k!=='robot'&
   if(t<(B.blind||0)){c.fillStyle=`rgba(255,255,255,${clamp((B.blind-t)/1.5,0,1)*.85})`;c.fillRect(0,0,VW,VH)}}
 // a guest's locker changes reach the host (the pilot record is the host's)
 {const o=bdLockerAct;bdLockerAct=function(arg){const r=o.apply(this,arguments);try{if(NET.cl)netSend({t:'act',act:'bdlo',arg:String(arg)})}catch(e){}return r}}
-{const o=dockAction;dockAction=function(act,arg){if(act==='bdlo'){try{bdLockerAct(arg)}catch(e){lrErr(e)}dockErr='';return}return o.apply(this,arguments)}}
+{DOCK_ACT.on(["bdlo"],o=>function(act,arg){if(act==='bdlo'){try{bdLockerAct(arg)}catch(e){lrErr(e)}dockErr='';return}return o.apply(this,arguments)},'700_bdcoop');}

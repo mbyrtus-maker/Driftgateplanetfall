@@ -54,16 +54,16 @@ function lairWorldB(dt){const Ls=(S.lairs||[]).filter(L=>L.sid===W.sid&&L.hull>0
 function lairDrawB(){const k=curPid()||'me';for(const L of(S.lairs||[])){if(L.sid!==W.sid||L.hull<=0||L.pid!==k||!inView(L.x,L.y,L.z,120))continue;qAxis(.2,1,.1,.6,_xq);qNorm(_xq);mModel(MM,L.x,L.y,L.z,_xq,90,70,84);drawMesh(astMesh(3,'fe'),MM);
     sprite(L.x,L.y+70,L.z,18+4*Math.sin(W.t*3),L.build>S.T?[.9,.6,.3]:[.85,.8,.55],.7)}}
 {const o=drawWorks;drawWorks=function(t){const r=o.apply(this,arguments);try{if(S&&!S.unb&&W)lairDrawB()}catch(e){}return r}}
-{const o=worldUpdate;worldUpdate=function(dt){const r=o.apply(this,arguments);try{if(W&&!NET.cl&&!S.unb&&!S.training)lairWorldB(dt)}catch(err){console.error(err)}return r}}
+{WORLD_H.on(null,o=>function(dt){const r=o.apply(this,arguments);try{if(W&&!NET.cl&&!S.unb&&!S.training)lairWorldB(dt)}catch(err){console.error(err)}return r},'127_holdings');}
 // docked at a Lair: its level sets the stash, workshop and forge; heat cools faster; stolen tags come off what's in the stash
 {const o=dockCtx;dockCtx=function(){const c=o.apply(this,arguments);if(!c||c.kind!=='lair'||S.unb)return c;const P=S.player,L=(S.lairs||[]).find(x=>x.id===P.lairId);if(!L)return c;
   c.owner='player';c.sub=`Your Lair · level ${L.lvl||1} · ${DEF[L.sid].name} · stash ${invMass(L.stash)}/${lairStash(L)} t`;c.fab=(L.lvl||1)>=2;c.forge=(L.lvl||1)>=2;c.fee=false;c.lairRec=L;return c}}
 {const o=scanStep;scanStep=function(dt){const r=o.apply(this,arguments);for(const P of[S.player,...Object.values(S.pilots||{})]){if(!P||P.docked!=='lair'||!P.heat)continue;for(const f in P.heat)P.heat[f]=Math.max(0,P.heat[f]-SM.cool*(LAIR_B.cool-1)*dt)}return r}}
 // the stash's size follows the Lair's level (Driftgate 1 read a fixed 200 t)
-{const o=dockAction;dockAction=function(act,arg){const c=dockCtx();if(c&&c.lairRec&&(act==='mv'||act==='mvall')&&String(arg).includes(':in')||c&&c.lairRec&&act==='stashall'){const L=c.lairRec,cap=lairStash(L),keep=LAIR.stash;LAIR.stash=cap;try{return o.apply(this,arguments)}finally{LAIR.stash=keep}}
+{DOCK_ACT.on(null,o=>function(act,arg){const c=dockCtx();if(c&&c.lairRec&&(act==='mv'||act==='mvall')&&String(arg).includes(':in')||c&&c.lairRec&&act==='stashall'){const L=c.lairRec,cap=lairStash(L),keep=LAIR.stash;LAIR.stash=cap;try{return o.apply(this,arguments)}finally{LAIR.stash=keep}}
   if(act==='lairup'){const P=S.player,L=(S.lairs||[]).find(x=>String(x.id)===String(arg)&&x.pid===pkeyOf(P));if(!L){dockErr='No such Lair.';return}if((L.lvl||1)>=2){dockErr='That Lair is already level 2.';return}
     const srcs=[P.cargo,c&&c.storage||P.vault];if(!haveIn(LAIR_B.up,srcs)){dockErr=`Level 2 needs ${lackText(LAIR_B.up,Object.assign({},P.cargo,c&&c.storage||{}))}.`;return}takeFrom(LAIR_B.up,srcs);inv.addAll(L.fort=L.fort||{},LAIR_B.up);L.lvl=2;dockErr=`✓ Your Lair in ${DEF[L.sid].name} is level 2: a 400 t stash, a workshop and a forge with no fee.`;return}
-  if(act==='lairbuild'){dockErr=lairBuildB();return}return o.apply(this,arguments)}}
+  if(act==='lairbuild'){dockErr=lairBuildB();return}return o.apply(this,arguments)},'127_holdings');}
 // LAIR.stash is a const object field, so the wrapper above can lend it a level's capacity for the duration of a move
 // ---- guests: build a Lair (host side)
 // (9 Nov 2026) a guest's order carries where its ship is: the host's copy of a guest who has just jumped in or moved can lag
@@ -94,4 +94,4 @@ function coClick(act,arg){coErr='';if(act==='tab'){coTab=arg;renderCompany();ret
   if(act==='lairup'){if(!S.player.docked||S.player.docked!=='lair'){coErr='Dock at that Lair to upgrade it: the materials go in from your hold or its stash.';renderCompany();return}if(NET.cl){netSend({t:'act',act:'lairup',arg});coErr='Working…';renderCompany();return}dockAction('lairup',arg);coErr=dockErr;renderCompany();return}}
 {const el=$('company');if(el)el.addEventListener('click',e=>{const b=e.target.closest('[data-co]');if(!b||b.disabled)return;coClick(b.dataset.co,b.dataset.arg)})}
 {const b=$('bCompany');if(b)b.addEventListener('click',()=>toggleCompany())}
-{const o=hudUpdate;hudUpdate=function(){const r=o.apply(this,arguments);try{const el=$('company');if(el&&!el.hidden&&(!W||!W._coT||W.t-W._coT>1)){if(W)W._coT=W.t;renderCompany()}}catch(err){}return r}}
+{HUD_H.on(null,o=>function(){const r=o.apply(this,arguments);try{const el=$('company');if(el&&!el.hidden&&(!W||!W._coT||W.t-W._coT>1)){if(W)W._coT=W.t;renderCompany()}}catch(err){}return r},'127_holdings');}

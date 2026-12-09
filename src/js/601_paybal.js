@@ -50,17 +50,17 @@ function frDeliver(){const P=S.player;if(P.docked!=='station'||!frs(P).length)re
 function frDrop(id){const P=S.player,x=frs(P).find(y=>y.id===id);if(!x)return'';if(P.sector!==x.from||P.docked!=='station')return`Bring it back to ${S.stations[x.from].name} to drop it, or deliver it.`;
   const have=Math.min(x.n,P.cargo[x.k]||0);if(have>0){inv.take(P.cargo,x.k,have);inv.add(mkStock(S.stations[x.from]),x.k,have)}P.frts=frs(P).filter(y=>y!==x);return'Consignment dropped: the goods are back in the store.'}
 // freight can't be sold
-{const o=dockAction;dockAction=function(act,arg){const P=S&&S.player;
+{DOCK_ACT.on(null,o=>function(act,arg){const P=S&&S.player;
   if(act==='frtake'){dockErr=frTake(arg);return}if(act==='frdrop'){dockErr=frDrop(arg);return}
   if(act==='sell'&&P&&frs(P).length){const[k,n]=String(arg).split(':'),free=Math.max(0,(P.cargo[k]||0)-frRes(P,k));if(free<=0){dockErr=`That ${ITEMS[k]?ITEMS[k].name:k} is freight: deliver it.`;return}if(n==='all'||+n>free)arg=k+':'+free}
-  return o.call(this,act,arg)}}
+  return o.call(this,act,arg)},'601_paybal');}
 {const o=openDock;openDock=function(){try{frDeliver()}catch(e){console.error(e)}return o.apply(this,arguments)}}
 // the board: offers here (Haul), and your consignments
-{const o=jobsList;jobsList=function(c,P,srcs){const out=o.apply(this,arguments);try{if(S.unb||S.training||!c||c.kind!=='station')return out;const sid=P.sector;
+{JOBS_H.on(null,o=>function(c,P,srcs){const out=o.apply(this,arguments);try{if(S.unb||S.training||!c||c.kind!=='station')return out;const sid=P.sector;
   for(const x of frs(P)){const h=HOP[sid]&&HOP[sid][x.to]!=null?HOP[sid][x.to]:0;out.push({id:'frm:'+x.id,by:x.f,sid:x.to,ty:'haul',title:`Your freight: ${x.t} t of ${esc(ITEMS[x.k].name)} to ${esc(S.stations[x.to].name)}`,sub:`${x.risky?'⚠ dangerous route · ':''}loaded at ${esc(S.stations[x.from].name)}`,hops:h,where:h?`${h} jump${h>1?'s':''}`:'here',payN:x.pay,pay:`${fmt(x.pay)} cr`,
     btn:P.sector===x.from?['frdrop',x.id,'Drop it (unload here)']:null,detail:()=>`<p class="note" style="margin:0">Dock at ${esc(S.stations[x.to].name)} to deliver ${x.n} ${esc(ITEMS[x.k].name)}: ${fmt(x.pay)} cr from ${esc(sideName(x.f))}. It can't be sold, and it can be dropped only back at ${esc(S.stations[x.from].name)}.</p>`})}
   for(const x of frOffers(sid,P)){if(frs(P).some(y=>y.id===x.id))continue;const toR=S.stations[x.to];out.push({id:'fr:'+x.id,by:x.f,sid:x.to,ty:'haul',title:`Freight: ${x.t} t of ${esc(ITEMS[x.k].name)} to ${esc(toR.name)}`,sub:`${x.risky?'⚠ through dangerous space (pays 1.6×) · ':''}${esc(sideName(x.f))} cargo, ${x.h} jump${x.h>1?'s':''}`,hops:x.h,where:`${x.h} jump${x.h>1?'s':''}`,payN:x.pay,pay:`${fmt(x.pay)} cr`,
-    btn:['frtake',x.id,'Load it'],detail:()=>`<p class="note" style="margin:0">Carry ${x.n} ${esc(ITEMS[x.k].name)} (${x.t} t) from ${esc(S.stations[x.from].name)} to ${esc(toR.name)} in ${esc(DEF[x.to].name)}${x.risky?', through deep or contested space':''}. Paid ${fmt(x.pay)} cr on delivery by ${esc(sideName(x.f))}. The goods are theirs: you can't sell them, and you can drop the job only here.</p>`})}}catch(e){console.error(e)}return out}}
+    btn:['frtake',x.id,'Load it'],detail:()=>`<p class="note" style="margin:0">Carry ${x.n} ${esc(ITEMS[x.k].name)} (${x.t} t) from ${esc(S.stations[x.from].name)} to ${esc(toR.name)} in ${esc(DEF[x.to].name)}${x.risky?', through deep or contested space':''}. Paid ${fmt(x.pay)} cr on delivery by ${esc(sideName(x.f))}. The goods are theirs: you can't sell them, and you can drop the job only here.</p>`})}}catch(e){console.error(e)}return out},'601_paybal');}
 // ---- the lighter market retune (trade runs): a hauler's freight licence is cheaper and its lots move the local price less,
 // so buy-low, sell-high runs pay something again (about half what freight does); fighters and miners trade as before
 Object.assign(HAUL_FEE,{courier:.025,freighter:.01});Object.assign(HAUL_MK,{courier:.85,freighter:.45});   // the Heavy Hauler keeps its licence (.01, .26): its hold already moves the most
@@ -90,9 +90,9 @@ const BMQ={r:5.2,q:1.4};
 function bmK(r){const pc=(BMX.catch&&BMX.catch[r])||.2;return 1/(1-pc)}
 function bmFit(x,P){const R=S.stations[x.from],st=R?mkStock(R):{},p=W&&W.player,room=p&&p.st?p.st.cargo-invMass(P.cargo):0,n=Math.max(1,Math.min(st[x.item]||0,Math.floor(Math.max(room,0)/mass(x.item))));
   const t=Math.round(n*mass(x.item)),h=HOP[x.from]&&HOP[x.from][x.to]||1;return{n,t,pay:Math.round(BMQ.r*Math.pow(Math.max(1,t),BMQ.q)*h*bmK(x.rating)/10)*10}}
-{const o=jobsList;jobsList=function(c,P,srcs){const out=o.apply(this,arguments);try{for(const j of out){if(!String(j.id).startsWith('bmr:'))continue;const x=(S.bm||[]).find(y=>'bmr:'+y.id===j.id);if(!x)continue;const F=bmFit(x,P);
-    j.title=`Black-market run: ${F.n} ${esc(ITEMS[x.item].name)} into ${esc(S.stations[x.to].name)}`;j.payN=F.pay;j.pay=`${fmt(F.pay)} cr`;j.sub+=` · sized to your hold (${F.t} t)`}}catch(e){console.error(e)}return out}}
-{const o=dockAction;dockAction=function(act,arg){if(act==='bmtake'&&S&&S.player&&!S.player.run){const x=(S.bm||[]).find(y=>String(y.id)===String(arg)&&!y.taken);if(x&&S.stations[x.to]&&S.player.sector===x.from){const F=bmFit(x,S.player);x.n=F.n;x.pay=F.pay}}return o.apply(this,arguments)}}
+{JOBS_H.on(null,o=>function(c,P,srcs){const out=o.apply(this,arguments);try{for(const j of out){if(!String(j.id).startsWith('bmr:'))continue;const x=(S.bm||[]).find(y=>'bmr:'+y.id===j.id);if(!x)continue;const F=bmFit(x,P);
+    j.title=`Black-market run: ${F.n} ${esc(ITEMS[x.item].name)} into ${esc(S.stations[x.to].name)}`;j.payN=F.pay;j.pay=`${fmt(F.pay)} cr`;j.sub+=` · sized to your hold (${F.t} t)`}}catch(e){console.error(e)}return out},'601_paybal');}
+{DOCK_ACT.on(["bmtake"],o=>function(act,arg){if(act==='bmtake'&&S&&S.player&&!S.player.run){const x=(S.bm||[]).find(y=>String(y.id)===String(arg)&&!y.taken);if(x&&S.stations[x.to]&&S.player.sector===x.from){const F=bmFit(x,S.player);x.n=F.n;x.pay=F.pay}}return o.apply(this,arguments)},'601_paybal');}
 // ---- where the money comes from (user, 29 Nov 2026): "Planet colonies earn powers incomes. Fees, upkeeps, pricier ships also
 // feed treasuries. Increase starting treasuries if both of those are not enough." The galaxy's credits were conserved (about
 // 920k in all); pilots paid at these rates drained the treasuries within hours (tools/income/cashflow.py). Now a colony's tax

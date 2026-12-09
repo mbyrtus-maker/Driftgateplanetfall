@@ -58,7 +58,7 @@ function stcSpot(H,f,M){const B=H.bd,t=W.t,rb=f.k==='robot',G0=rb?BRD.r:BRD.g,Hm
         const R=S.stations[Y.sid];let got=0;runAs(c.pid,()=>{const P=S.player,bag=wkBag(P);for(const x of hsProtoInv(Y.m,R)){const cap=wkCap(P,null),left=cap-invMass(bag);if(left<=.01)break;const w=Math.max(.01,invMass({[x.k]:1})),n=Math.floor(Math.min(x.n,left/w)*100)/100;if(n<=0)continue;inv.take(x.src==='proto'?ceOf(Y.m).rd.proto:mkStock(R),x.k,n);inv.add(bag,x.k,n);(M.took=M.took||[]).push({src:x.src,k:x.k,n});got+=n}});
         send(c.L,{t:'wkmsg',m:got?`You take ${fmt(Math.round(got*10)/10)} units: they go to your stash when you are out.`:'You can carry no more.'});return}}}catch(e){lrErr(e)}return o.apply(this,arguments)}}
 // a guest's mask and stun setting (their own kit, on the host's record of them)
-{const o=dockAction;dockAction=function(act,arg){if(act==='stmask'){bdFoot().mask=arg==='1';dockErr='';return}if(act==='ststun'){bdFoot().stun=arg==='1';dockErr='';return}return o.apply(this,arguments)}}
+{DOCK_ACT.on(["stmask","ststun"],o=>function(act,arg){if(act==='stmask'){bdFoot().mask=arg==='1';dockErr='';return}if(act==='ststun'){bdFoot().stun=arg==='1';dockErr='';return}return o.apply(this,arguments)},'799_travart');}
 // loot for the guests: a vault shared between the pilots inside; a copy for each
 {const o=hsCrack;hsCrack=function(H){const r=o.apply(this,arguments);try{const B=H.bd,Y=H.mis.hs,L=bdMates(B).filter(M=>M.st&&!M.down);if(!L.length||H.mirror)return r;
     if(Y.what==='vault'&&Y.took.cr>0){const share=Math.floor(Y.took.cr/(L.length+1));for(const M of L)M.cash=(M.cash||0)+share

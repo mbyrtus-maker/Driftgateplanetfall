@@ -272,7 +272,7 @@ function bayLaunch(M,p,spd,i){const D=bayDescs(M);if(!D||!D.length||!p)return fa
 function bayScan(){if(!W||W!==LW||NET.cl||!MDL.ready)return;const first=W._byT===undefined;W._byT=W.t;
   for(const e of W.ents){if(e._byS)continue;e._byS=1;if(first||e.type!=='ship'||!e.npc||!e.alive||e.life>.2||e.role==='frigate'||e.role==='flight'||e.role==='limpet'||e.mom||e.tok||e._byWarp!==undefined||e.st.radius>70||e.landed)continue;
     for(const E of[W.stationEnt,W.outpostEnt]){if(!E||d3(e,E)>(E.r||95)+150)continue;const i=bayNearest(E,e);if(i>=0)bayLaunch(E,e,90,i);break}}}
-{const o=worldUpdate;worldUpdate=function(dt){const r=o.apply(this,arguments);try{bayScan();if(W===LW)bayFxTick(dt)}catch(e){if(!bayScan.err){bayScan.err=1;console.error(e)}}return r}}
+{WORLD_H.on(null,o=>function(dt){const r=o.apply(this,arguments);try{bayScan();if(W===LW)bayFxTick(dt)}catch(e){if(!bayScan.err){bayScan.err=1;console.error(e)}}return r},'643_bays');}
 // ---- a corvette's hangar: drones come out of it, your own fighter launches from it and lands in it, a guest lands in it
 {const o=launchPlayerDrones;launchPlayerDrones=function(){const p=W&&W.player,had=p&&p.drones?p.drones.slice():[],r=o.apply(this,arguments);try{if(p&&p.cls==='corvette'&&bayDescs(p))for(const d of p.drones||[])if(!had.includes(d)){d._byS=1;bayLaunch(p,d,60)}}catch(e){}return r}}
 {const o=cvLaunchOwn;cvLaunchOwn=function(){const r=o.apply(this,arguments);try{const e=cvOwnEnt(),p=W&&W.player;if(e&&p&&S.player.cls!=='corvette'&&bayDescs(e)){bayLaunch(e,p,60);cam.snap=true}}catch(err){}return r}}

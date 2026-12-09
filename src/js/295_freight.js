@@ -63,4 +63,4 @@ function frBroodDepot(R){return!!R&&R.kind==='depot'&&R.owner==='brood'}
 {const o=storeOf;storeOf=function(R){if(frBroodDepot(R))return dStore(R);return o.apply(this,arguments)}}
 function frBroodTick(){for(const id in S.stations){const R=S.stations[id];if(!frBroodDepot(R))continue;const key='bd:'+id;if(haulBusy(key))continue;const ds=dStore(R),load={};let m=0;
   for(const k in ds){if(FR_KIT.has(k))continue;const n=(ds[k]||0)-FR.opKeep;if(n>0){load[k]=n;m+=n}}if(m<FR.opMin)continue;for(const k in load)inv.take(ds,k,load[k]);haulSend('brood',id,'bl',load,key,'ore')}}
-{const o=strategicTick;strategicTick=function(){const x=o.apply(this,arguments);try{if(!NET.cl)frBroodTick()}catch(e){console.error(e)}return x}}
+{TICK_H.on(null,o=>function(){const x=o.apply(this,arguments);try{if(!NET.cl)frBroodTick()}catch(e){console.error(e)}return x},'295_freight');}

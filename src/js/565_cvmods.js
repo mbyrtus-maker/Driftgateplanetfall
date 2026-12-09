@@ -18,8 +18,8 @@ function cvAmmo(x,i,k){x.cva=x.cva||[0,0,0];return x.cva[i]}
 function cvRearm(x){const F=cvFit(x.cvm);x.cva=[0,1,2].map(i=>F[i]==='payload'?CVM.cap[cvOpt(x,i,'payload')]:0)}
 // the Loadout's choice per socket (called by cvFitHtml)
 function cvOptHtml(i,k,P){const L=CVM.opt[k];if(!L)return'';const cur=cvOpt(P,i,k);return`<div class="kv" style="gap:6px;margin:0 0 6px 18px;flex-wrap:wrap"><span class="note" style="margin:0">${k==='weapons'?'Gun':'Load'}</span>${L.map(([v,n])=>`<button class="btn sm${v===cur?' on':''}" data-act="cvopt" data-arg="${i}:${v}" aria-pressed="${v===cur}">${esc(n)}</button>`).join('')}${k==='payload'?`<span class="note" style="margin:0">${cvAmmo(P,i)||0} / ${CVM.cap[cur]} aboard</span>`:''}</div>`}
-{const o=dockAction;dockAction=function(act,arg){if(act==='cvopt'&&S&&S.player){const P=S.player,[a,v]=String(arg).split(':'),i=+a,F=cvFit(P.cvm),k=F[i];if(P.cls!=='corvette'||!CVM.opt[k]||!CVM.opt[k].some(x=>x[0]===v)){dockErr='Nothing to set there.';return}
-    P.cvo=P.cvo||[null,null,null];P.cvo[i]=v;if(k==='payload')cvRearm(P);dockErr=`✓ Socket ${i+1}: ${CVM.opt[k].find(x=>x[0]===v)[1]}.`;return}return o.apply(this,arguments)}}
+{DOCK_ACT.on(["cvopt"],o=>function(act,arg){if(act==='cvopt'&&S&&S.player){const P=S.player,[a,v]=String(arg).split(':'),i=+a,F=cvFit(P.cvm),k=F[i];if(P.cls!=='corvette'||!CVM.opt[k]||!CVM.opt[k].some(x=>x[0]===v)){dockErr='Nothing to set there.';return}
+    P.cvo=P.cvo||[null,null,null];P.cvo[i]=v;if(k==='payload')cvRearm(P);dockErr=`✓ Socket ${i+1}: ${CVM.opt[k].find(x=>x[0]===v)[1]}.`;return}return o.apply(this,arguments)},'565_cvmods');}
 // docked: every payload bay is rearmed full (stage 2's fit/remove also lands here: refreshPlayerStats runs on both)
 {const o=refreshPlayerStats;refreshPlayerStats=function(){const r=o.apply(this,arguments);try{const P=S&&S.player;if(P&&P.cls==='corvette'&&P.docked)cvRearm(P)}catch(e){}return r}}
 // the cargo a Smuggling Bay adds (stage 2 counts the Cargo Bay)
@@ -58,7 +58,7 @@ function cvGunners(e,dt){if(!e||!e.alive||e.cls!=='corvette'||e.landed||jamDark(
   const X=e.isPlayer?S.player:e,F=cvFit(X.cvm);if(!F.some(k=>k==='weapons'||k==='payload'))return;if(X.cvHold)return;
   e.cvg=e.cvg||[{cd:rnd(.5)},{cd:rnd(.5)},{cd:rnd(.5)}];if(!e.isPlayer&&!e.cva)cvRearm(e);
   for(let i=0;i<3;i++){if(F[i]!=='weapons'&&F[i]!=='payload')continue;const S0=cvSock(e,i);if(!S0)continue;if(F[i]==='weapons')cvGun(e,i,S0,e.cvg[i],dt);else cvPayload(e,i,S0,e.cvg[i],dt)}}
-{const o=worldUpdate;worldUpdate=function(dt){const r=o.apply(this,arguments);try{if(!NET.cl&&W){for(const e of W.ents)if(e.cls==='corvette')cvGunners(e,dt);if(W.player&&W.player.cls==='corvette'&&!W.ents.includes(W.player))cvGunners(W.player,dt)}}catch(err){if(!cvGunners.err++)console.error(err)}return r}}
+{WORLD_H.on(null,o=>function(dt){const r=o.apply(this,arguments);try{if(!NET.cl&&W){for(const e of W.ents)if(e.cls==='corvette')cvGunners(e,dt);if(W.player&&W.player.cls==='corvette'&&!W.ents.includes(W.player))cvGunners(W.player,dt)}}catch(err){if(!cvGunners.err++)console.error(err)}return r},'565_cvmods');}
 cvGunners.err=0;
 // Hold Fire
 function cvHoldToggle(){const P=S&&S.player;if(!P||P.cls!=='corvette'||P.docked)return false;P.cvHold=!P.cvHold;flash(P.cvHold?'Hold fire: your gunners hold every shot and launch.':'Gunners free to fire.');SFX.beep(P.cvHold?220:440);return true}
@@ -70,18 +70,18 @@ function cvSmug(P){return!!P&&P.cls==='corvette'&&cvFit(P.cvm).includes('smuggli
 {const o=hideGrade;hideGrade=function(P){return cvSmug(P)?99:o.apply(this,arguments)}}
 // sold only at Scrapheart Haven and the black markets: the powers and freeports don't build it, docks other than the Haven won't fabricate it
 {const o=cvStockTick;cvStockTick=function(){const r0=Math.random,keys=CV_KEYS.slice();try{const i=CV_KEYS.indexOf('smuggling');if(i>=0)CV_KEYS.splice(i,1);return o.apply(this,arguments)}finally{CV_KEYS.length=0;CV_KEYS.push(...keys)}}}
-{const o=dockAction;dockAction=function(act,arg){if(act==='make'&&String(arg).split(':')[0]==='cv_smuggling'){const c=dockCtx();if(!c||!(c.haven||c.lair)){dockErr='Smuggling Bays are built only by the Unbound: buy one at Scrapheart Haven or from a black market (Jobs → Black market).';return}}return o.apply(this,arguments)}}
+{DOCK_ACT.on(["make"],o=>function(act,arg){if(act==='make'&&String(arg).split(':')[0]==='cv_smuggling'){const c=dockCtx();if(!c||!(c.haven||c.lair)){dockErr='Smuggling Bays are built only by the Unbound: buy one at Scrapheart Haven or from a black market (Jobs → Black market).';return}}return o.apply(this,arguments)},'565_cvmods');}
 // the Unbound build them from their own stores (mass conserved) and sell them where they deal: the Haven's Fence and the black
 // market's back room at a station (Jobs → Black market). The credits go to the Unbound.
 function cvSmugPrice(){return Math.round(baseValue('cv_smuggling')*1.6/10)*10}
 function cvHavenTick(){if(!S||NET.cl||(S.T||0)<300||Math.random()>.05)return;const st=S.econ.stock.pirate;if(st&&!((st.cv_smuggling||0)>=2))craftAbstract(st,'cv_smuggling',1,2)}
-{const o=strategicTick;strategicTick=function(){const r=o.apply(this,arguments);try{cvHavenTick()}catch(err){}return r}}
+{TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{cvHavenTick()}catch(err){}return r},'565_cvmods');}
 function cvSmugHtml(c,P){const n=(S.econ.stock.pirate||{}).cv_smuggling||0,pr=cvSmugPrice();
   return`<div class="cvsmug" style="margin:12px 0;padding:10px 12px;border:1px dashed var(--line,#444);border-radius:8px"><b>Smuggling Bay</b> <span class="note" style="margin:0">a corvette module: 30 t of hold that slips most customs scans · ${fmt(pr)} cr · ${n} on hand</span> <button class="btn sm" data-act="cvsmug" ${n>0&&P.credits>=pr?'':'disabled'}>Buy 1</button></div>`}
 {const o=jbBmHtml;jbBmHtml=function(c,P,srcs){return cvSmugHtml(c,P)+o.apply(this,arguments)}}
 {const o=unbFenceHtml;unbFenceHtml=function(c,P,srcs){return cvSmugHtml(c,P)+o.apply(this,arguments)}}
-{const o=dockAction;dockAction=function(act,arg){if(act==='cvsmug'&&S&&S.player){const P=S.player,c=dockCtx(),st=S.econ.stock.pirate,pr=cvSmugPrice();if(!c||!c.storage){dockErr='Nowhere to put it here.';return}
-    if(!st||!(st.cv_smuggling>0)){dockErr='None on hand.';return}if(P.credits<pr){dockErr=`It costs ${fmt(pr)} cr.`;return}transfer('player','pirate',pr);inv.take(st,'cv_smuggling',1);inv.add(c.storage,'cv_smuggling',1);dockErr=`✓ Smuggling Bay bought for ${fmt(pr)} cr. It's in your ${c.storageName.toLowerCase()}.`;return}return o.apply(this,arguments)}}
+{DOCK_ACT.on(["cvsmug"],o=>function(act,arg){if(act==='cvsmug'&&S&&S.player){const P=S.player,c=dockCtx(),st=S.econ.stock.pirate,pr=cvSmugPrice();if(!c||!c.storage){dockErr='Nowhere to put it here.';return}
+    if(!st||!(st.cv_smuggling>0)){dockErr='None on hand.';return}if(P.credits<pr){dockErr=`It costs ${fmt(pr)} cr.`;return}transfer('player','pirate',pr);inv.take(st,'cv_smuggling',1);inv.add(c.storage,'cv_smuggling',1);dockErr=`✓ Smuggling Bay bought for ${fmt(pr)} cr. It's in your ${c.storageName.toLowerCase()}.`;return}return o.apply(this,arguments)},'565_cvmods');}
 
 // ---- Engine Booster: the gate countdown 30% quicker
 {const o=unbGateHold;unbGateHold=function(){const v=o.apply(this,arguments),P=S&&S.player;return P&&P.cls==='corvette'&&cvFit(P.cvm).includes('booster')?v*CVM.gate:v}}

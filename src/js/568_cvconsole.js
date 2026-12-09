@@ -55,8 +55,8 @@ function cvTender(e,dt){const X=cvP(e);if(!cvHas(X,'tender'))return;if(e.isPlaye
 // buy stores at a dock (Loadout box): credits to the dock's owner
 function cvStoreHtml(c,P){if(!cvHas(P,'tender'))return'';const have=Math.floor(cvStores(P)),need=CVI.ten.max-have,pr=Math.ceil(need*CVI.ten.price);
   return`<div class="kv" style="gap:6px;margin:6px 0 0"><span>Tender stores</span><b>${have} / ${CVI.ten.max}</b>${need>0?`<button class="btn sm" data-act="cvstore" ${P.credits>=pr&&c.wallet?'':'disabled'}>Fill · ${fmt(pr)} cr</button>`:''}</div>`}
-{const o=dockAction;dockAction=function(act,arg){if(act==='cvstore'&&S&&S.player){const P=S.player,c=dockCtx();if(!cvHas(P,'tender')||!P.docked){dockErr='No Tender Bay fitted.';return}const need=CVI.ten.max-Math.floor(cvStores(P)),pr=Math.ceil(need*CVI.ten.price);
-    if(need<=0){dockErr='Stores are full.';return}if(!c.wallet){dockErr='No one sells stores here.';return}if(P.credits<pr){dockErr=`Stores cost ${fmt(pr)} cr.`;return}transfer('player',c.wallet,pr);P.cvs=CVI.ten.max;dockErr=`✓ Tender stores filled for ${fmt(pr)} cr.`;return}return o.apply(this,arguments)}}
+{DOCK_ACT.on(["cvstore"],o=>function(act,arg){if(act==='cvstore'&&S&&S.player){const P=S.player,c=dockCtx();if(!cvHas(P,'tender')||!P.docked){dockErr='No Tender Bay fitted.';return}const need=CVI.ten.max-Math.floor(cvStores(P)),pr=Math.ceil(need*CVI.ten.price);
+    if(need<=0){dockErr='Stores are full.';return}if(!c.wallet){dockErr='No one sells stores here.';return}if(P.credits<pr){dockErr=`Stores cost ${fmt(pr)} cr.`;return}transfer('player',c.wallet,pr);P.cvs=CVI.ten.max;dockErr=`✓ Tender stores filled for ${fmt(pr)} cr.`;return}return o.apply(this,arguments)},'568_cvconsole');}
 
 // ---- Troops: AI landings on a beaten capital ship
 function cvCapOwned(kind){const key=NET.on?curPid():null;return(S.frigates||[]).filter(t=>t.side==='player'||(key&&t.owner===key)).filter(t=>kind==='esc'?isEsc(t):kind==='car'?isCar(t):isDst(t)).length}
@@ -110,10 +110,10 @@ function cvProTick(dt){const Q=W&&W.cvProS;if(!Q)return;if(Q.sid!==W.sid||S.play
   const pl=PLANETS[Q.sid];flash(`Survey of ${pl.name}: ${n} new ${pl.type==='gas'?'gas band well':'deposit'}${n===1?'':'s'} found.`);feed(`⌖ Prospector: ${prSites(Q.sid).length} ${pl.type==='gas'?'wells':'deposits'} on ${pl.name} charted (${n} new). The data is yours.`,'good')}
 
 // ---- the per-frame work (host and single player)
-{const o=worldUpdate;worldUpdate=function(dt){const r=o.apply(this,arguments);try{if(!NET.cl&&W){for(const e of W.ents)if(e.cls==='corvette'&&e.alive)cvTender(e,dt);const p=W.player;if(p&&p.cls==='corvette'&&p.alive&&!S.player.docked&&!W.dead){if(!W.ents.includes(p))cvTender(p,dt);cvTroops(p,dt);cvStealthTick(dt);cvProTick(dt);
-    if(cvHas(S.player,'intel')&&W.t-(W.cvLairT||-99)>5){W.cvLairT=W.t;cvLairs(S.player,W.sid,p)}}}}catch(err){if(!cvConErr.n++)console.error(err)}return r}}
+{WORLD_H.on(null,o=>function(dt){const r=o.apply(this,arguments);try{if(!NET.cl&&W){for(const e of W.ents)if(e.cls==='corvette'&&e.alive)cvTender(e,dt);const p=W.player;if(p&&p.cls==='corvette'&&p.alive&&!S.player.docked&&!W.dead){if(!W.ents.includes(p))cvTender(p,dt);cvTroops(p,dt);cvStealthTick(dt);cvProTick(dt);
+    if(cvHas(S.player,'intel')&&W.t-(W.cvLairT||-99)>5){W.cvLairT=W.t;cvLairs(S.player,W.sid,p)}}}}catch(err){if(!cvConErr.n++)console.error(err)}return r},'568_cvconsole');}
 const cvConErr={n:0};
-{const o=strategicTick;strategicTick=function(){const r=o.apply(this,arguments);try{cvReconTick()}catch(e){}return r}}
+{TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{cvReconTick()}catch(e){}return r},'568_cvconsole');}
 
 // ---- the console (key 9): one panel, a tab per console module fitted
 let cvConTab=null;
@@ -146,7 +146,7 @@ function cvConClick(ev){const b=ev.target.closest('[data-cv]');if(!b)return;cons
   else if(a.startsWith('mn')){msg=cvMineAct(a,arg)}
   else if(a==='ten'){P.cvTenOff=!P.cvTenOff}else if(a==='rec'){msg=cvReconSend(arg)}else if(a==='stl'){stealthOn()}else if(a==='pro'){msg=cvProStart()}
   if(msg)flash(msg);SFX.clunk&&SFX.clunk();cvConRender()}
-{const o=hudUpdate;hudUpdate=function(){const r=o.apply(this,arguments);try{if(cvConOpen()){const P=S.player;if(P.cls!=='corvette'||P.docked||W.dead)cvConToggle(false);else if(W.t-(W.cvConT||-9)>.5){W.cvConT=W.t;cvConRender()}}}catch(e){}return r}}
+{HUD_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(cvConOpen()){const P=S.player;if(P.cls!=='corvette'||P.docked||W.dead)cvConToggle(false);else if(W.t-(W.cvConT||-9)>.5){W.cvConT=W.t;cvConRender()}}}catch(e){}return r},'568_cvconsole');}
 // the console's look: a panel on the right, under the contacts
 (()=>{const s=document.createElement('style');s.textContent=`.cvcon{position:fixed;right:16px;top:440px;width:360px;max-height:calc(100vh - 460px);overflow:auto;z-index:40;background:rgba(10,13,18,.92);border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:10px 12px;font-size:13px;color:#dfe5ee}
 .cvcon[hidden]{display:none}.cvc-h{display:flex;align-items:center;gap:8px;margin-bottom:8px}.cvc-h b{flex:1;font-family:var(--f-display,inherit);letter-spacing:.06em;text-transform:uppercase}.cvc-hold{font-size:11px;opacity:.75}.cvc-hold.on{color:#ff9a4a;opacity:1}

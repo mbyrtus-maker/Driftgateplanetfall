@@ -150,7 +150,7 @@ function relTick(){if(!S||!S.rel)return;
 function pactTrade(a,b){for(const[f,g]of[[a,b],[b,a]]){for(const k of PACT_ITEMS){if(!short(f,k)||!surplus(g,k))continue;const n=Math.min(20,Math.floor((S.econ.stock[g][k]||0)*.1));if(n<1)continue;
   const cost=Math.round(baseValue(k)*n);if((S.econ.treasury[f]||0)<cost)continue;transfer(f,g,cost);frShip(g,FAC_HOME(g),{[k]:inv.take(S.econ.stock[g],k,n)},'pact','trade',f);relAdd(a,b,1,'trade');return}}}
 // ---- hooks: what the powers' own ships do to each other moves their relation
-{const o=strategicTick;strategicTick=function(){relInit();const r=o.apply(this,arguments);try{relTick();leaderTick();leaderShipTick()}catch(e){frameErr&&frameErr('leaders',e)}return r}}
+{TICK_H.on(null,o=>function(){relInit();const r=o.apply(this,arguments);try{relTick();leaderTick();leaderShipTick()}catch(e){frameErr&&frameErr('leaders',e)}return r},'106_leaders');}
 {const o=beaconFlip;beaconFlip=function(sid,side,by){const B=S.beacons&&S.beacons[sid],old=B&&B.owner;const r=o.apply(this,arguments);if(old&&isPow(old)&&isPow(sideNorm(side))&&S.beacons[sid].owner!==old)relAdd(sideNorm(side),old,-REL.beacon,'beacons flipped');return r}}
 {const o=killShip;killShip=function(e,src,at){try{const v=e.side,k=src?sideNorm(src):null;if(isPow(v)&&isPow(k)&&k!==v){relAdd(k,v,-(e.role==='frigate'?REL.capKill:REL.kill),'ships lost');S.loss=S.loss||{};const L=S.loss[v]=S.loss[v]||{};L[k]=(L[k]||0)+(e.role==='frigate'?4:1)}
   if(e.leaderOf)leaderKilled(e,src,at)}catch(err){}return o.apply(this,arguments)}}

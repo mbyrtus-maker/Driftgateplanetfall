@@ -46,13 +46,13 @@ function brNoShSt(R){if(!R||R.owner!=='brood'||!(R.sMax>0)||!BAL3.brNoSh)return;
 {const o=makeStation;makeStation=function(){const R=o.apply(this,arguments);brNoShSt(R);return R}}
 {const o=applyDev;applyDev=function(R){const r=o.apply(this,arguments);brNoShSt(R);if(R&&R.owner==='brood'&&W&&W.stationEnt&&W.stationEnt.rec===R){W.stationEnt.sMax=0;W.stationEnt.shield=0}return r}}
 {const o=addStationEnt;addStationEnt=function(R){brNoShSt(R);const e=o.apply(this,arguments);if(e&&R&&R.owner==='brood'){e.sMax=0;e.shield=0}return e}}
-{const o=strategicTick;strategicTick=function(){try{for(const id in S.stations)brNoShSt(S.stations[id])}catch(e){}return o.apply(this,arguments)}}
+{TICK_H.on(null,o=>function(){try{for(const id in S.stations)brNoShSt(S.stations[id])}catch(e){}return o.apply(this,arguments)},'613_bal3');}
 // a Brood outpost has no shield either: its shield goes into hull
 {const o=oStats;oStats=function(ob){const r=o.apply(this,arguments);if(ob&&ob.owner==='brood'&&BAL3.brNoSh&&r.sMax>0){r.hMax+=r.sMax*BAL3.brNoSh;r.sMax=0}return r}}
-{const o=strategicTick;strategicTick=function(){try{for(const id in S.outposts){const ob=S.outposts[id];if(ob&&ob.owner==='brood'&&ob.shield>0){ob.hull=Math.min(oStats(ob).hMax,(ob.hull||0)+ob.shield);ob.shield=0}}}catch(e){}return o.apply(this,arguments)}}
+{TICK_H.on(null,o=>function(){try{for(const id in S.outposts){const ob=S.outposts[id];if(ob&&ob.owner==='brood'&&ob.shield>0){ob.hull=Math.min(oStats(ob).hMax,(ob.hull||0)+ob.shield);ob.shield=0}}}catch(e){}return o.apply(this,arguments)},'613_bal3');}
 
 // richer natural fields (03_economy.js ORE_K), applied once per galaxy before the first strategic tick
-{const o=strategicTick;strategicTick=function(){try{oreRichSweep()}catch(e){}return o.apply(this,arguments)}}
+{TICK_H.on(null,o=>function(){try{oreRichSweep()}catch(e){}return o.apply(this,arguments)},'613_bal3');}
 // ---- economic perks (user, 2 Dec 2026): each power has an economic difference as well as its combat trait. Halcyon has its
 // Trade Charter (freeport prospectors and bulk buying, 04_strategy.js); Varkesh mines; Ostrova researches.
 //   Deep Drills (Varkesh): its stations, depots and outposts mine ECO.drill faster.

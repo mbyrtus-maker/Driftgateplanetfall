@@ -26,7 +26,7 @@ function propAnswer(P,id,yes){const x=(P.props||[]).find(y=>String(y.id)===Strin
   if(x.k==='ally'){if(!yes){standAdd(f,-5,'you refused an alliance',P);return`You decline ${FACTIONS[f].short}'s alliance.`}P.allied=P.allied||{};P.allied[f]=1;standAdd(f,10,'alliance',P);for(const g of FAC_IDS)if(g!==f&&hostile(f,g))standAdd(g,-8,`allied with ${FACTIONS[f].short}`,P);chron(`${P.decl.name} and ${FACTIONS[f].name} are allied.`);return`✓ Allied with ${FACTIONS[f].short}: its stations are open to you and its standing with you rises.`}
   if(x.k==='demand'){if(yes){if(P.credits<x.amt)return'Not enough credits for the tribute.';transfer('player',f,x.amt);standAdd(f,12,'tribute paid',P);return`✓ Tribute paid: ${FACTIONS[f].short} is appeased for now.`}
     standAdd(f,-15,'tribute refused',P);(P.aggro||(P.aggro={}))[f]=S.T+600;chron(`${P.decl.name} refused ${FACTIONS[f].short}'s demand.`);return`You refuse. ${FACTIONS[f].short}'s ships will attack you for ten minutes.`}return''}
-{const o=dockAction;dockAction=function(act,arg){const P=S.player;if(act==='declare'){dockErr=declare(P);return}if(act==='prop'){const[id,yn]=String(arg).split(':');dockErr=propAnswer(P,id,yn==='y');return}return o.apply(this,arguments)}}
+{DOCK_ACT.on(["declare","prop"],o=>function(act,arg){const P=S.player;if(act==='declare'){dockErr=declare(P);return}if(act==='prop'){const[id,yn]=String(arg).split(':');dockErr=propAnswer(P,id,yn==='y');return}return o.apply(this,arguments)},'142_declare');}
 {const o=coClick;coClick=function(act,arg){if(act==='declare'||act==='prop'){if(NET.cl){netSend({t:'act',act,arg});coErr='Working…';renderCompany();return}dockAction(act,arg);coErr=dockErr;renderCompany();return}return o.apply(this,arguments)}}
 {const o=allegianceHtml;allegianceHtml=function(P){P=P||S.player;let h=o.apply(this,arguments);if(P.sworn||S.unb)return h;const n=controlCounts().player||0;
   let d=`<div class="h3" style="margin-top:18px">Your faction</div>`;
@@ -47,5 +47,5 @@ function propAnswer(P,id,yes){const x=(P.props||[]).find(y=>String(y.id)===Strin
 const BR0={brBuild:.38,brOff:.16,brGraze:BAL.brGraze*.35,hiveRegrow:BAL.hiveRegrow,brLevT:BAL.brLevT};
 function broodK(n){const T=DECL.brood;if(n<=T[0][0])return T[0][1];for(let i=1;i<T.length;i++)if(n<=T[i][0]){const[a,ka]=T[i-1],[b,kb]=T[i];return ka+(kb-ka)*(n-a)/(b-a)}return T[T.length-1][1]}
 function broodRamp(){const n=controlCounts().brood||0,k=broodK(n);S.broodK=k;BAL.brBuild=BR0.brBuild/k;BAL.brOff=BR0.brOff/k;BAL.brGraze=BR0.brGraze*k;BAL.hiveRegrow=BR0.hiveRegrow/k;BAL.brLevT=n>=DECL.hiveAt?Math.min(BR0.brLevT,S.T):1e12}
-{const o=strategicTick;strategicTick=function(){try{if(!S.training&&!S.unb)broodRamp()}catch(err){}const r=o.apply(this,arguments);try{if(!NET.cl&&!S.training)declTick()}catch(err){console.error(err)}return r}}
+{TICK_H.on(null,o=>function(){try{if(!S.training&&!S.unb)broodRamp()}catch(err){}const r=o.apply(this,arguments);try{if(!NET.cl&&!S.training)declTick()}catch(err){console.error(err)}return r},'142_declare');}
 {const o=relStats;relStats=function(){const r=o.apply(this,arguments);try{r.broodK=+(S.broodK||0).toFixed(2);r.counts=controlCounts()}catch(e){}return r}}

@@ -46,7 +46,7 @@ function aiSchTick(){if(!WKG.on||NET.cl||!S||S.training||S.unb||!S.econ||!indOn(
   for(const b in S.sch||{}){for(const e of S.sch[b].L||[]){if(e.state!=='open'||(e.res&&e.res.until>S.T))continue;const k=srKeyOf(e);if(!srReady(k)||Math.random()>=WKG.aiTake)continue;
       const sid=e.tgt.sid;let I=null,bh=1e9;for(const J of indAll()){if(!indAlive(J)||J.st!=='dock')continue;const h=indHops(J.sector,sid);if(h<=WKG.aiReach&&h<bh){bh=h;I=J}}
       if(!I)continue;e.state='taken';e.by='ind:'+I.id;e.ai=I.id;e.aiK=k;indGo(I,'sch',sid,{sch:e.id})}}}
-{const o=strategicTick;strategicTick=function(){const r=o.apply(this,arguments);try{aiSchTick()}catch(e){console.error(e)}return r}}
+{TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{aiSchTick()}catch(e){console.error(e)}return r},'799_travart');}
 function aiSchFree(e){if(!e||e.state!=='taken'||!e.ai)return;e.state=S.T<e.until?'open':'off';if(e.state==='off'){e.why='lapsed';e.endT=S.T}e.by=null;e.ai=null}
 {const o=indDown;indDown=function(I){try{const r=I&&I.run;if(r&&(r.k==='sch'||r.k==='schw'))aiSchFree(scFind(r.sch))}catch(e){lrErr(e)}return o.apply(this,arguments)}}
 {const o=indRetire;indRetire=function(I){try{const r=I&&I.run;if(r&&(r.k==='sch'||r.k==='schw'))aiSchFree(scFind(r.sch))}catch(e){lrErr(e)}return o.apply(this,arguments)}}

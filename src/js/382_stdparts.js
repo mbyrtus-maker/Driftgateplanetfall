@@ -41,7 +41,7 @@ function stdTick(){if(NET.cl||!S||S.training||S.unb||S.T<(S.stdT||0))return;S.st
 function stdNote(){const H=S.stdHave={};for(const R of mkStations()){let st;try{st=mkStock(R)}catch(e){continue}if(!st)continue;const W0=stdWantAt(R);H[R.sid||R.id]={o:R.owner,c:Object.fromEntries(Object.keys(W0).map(id=>[id,st[id]||0]))}}}
 {const o=partsSeed;partsSeed=function(){const r=o.apply(this,arguments);try{stdNote()}catch(e){}return r}}
 {const o=migrate;migrate=function(){const r=o.apply(this,arguments);try{if(S&&!S.stdHave&&!S.training)stdNote()}catch(e){}return r}}
-{const o=strategicTick;strategicTick=function(){const r=o.apply(this,arguments);try{stdTick()}catch(e){console.error(e)}return r}}
+{TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{stdTick()}catch(e){console.error(e)}return r},'382_stdparts');}
 for(const k in PART)if(ITEMS[PART[k]])ITEMS[PART[k]].trTxt='Standard: no strength, no weakness. Every station keeps a few.';
 for(const id of stdSysIds())ITEMS[id].trTxt='Standard: the system ships come with. Every station keeps a few.';
 // ---- Control Markers on the shelf (user, 9 Nov 2026: "control markers should always be available, especially at the start of
