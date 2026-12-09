@@ -6487,5 +6487,12 @@ resolved by a number that was not measured live (the 30 Nov rule).
 - `indep.py` fails two checks ("upgrades its systems", "systems fall as salvage": `GATES[sid] is not iterable` in `openWorld`).
   The same checks fail on main without this change, so they are not caused by it. Flagged.
 
+### Labels over people and stations on foot (the user, 9 Dec 2026)
+"That duty officer label is a bit much." The floating label over a person on foot (a duty officer, liaison, fixer, contact,
+governor's aide, stranger) now shows only their name; their role line ("Halcyon · Lumen Exchange · a broker") is no longer drawn
+over their head. It stays in the F prompt at the bottom of the screen and in their talk window, so a broker still reads "a broker"
+there as agreed. Every other station's grey second line shows only while you are near it and not standing at it: once you stand at
+it, the F prompt already says the same thing. (`682_interior.js`, the walk-around overlay; the Lair's own overlay is unchanged.)
+
 ### Plain source file names, phase 3 of the fork plan (9 Dec 2026)
 The user asked for phases 3 and 4 of the fork plan (https://claude.ai/artifact/2kqYL9SvjCqa5PEwTvGcw1). Phase 3: the 260 add-on files `16…_name.js` (load order once set by ever-longer z-chains, up to 34 z's) are now `NNN_name.js`, numbered 100 to 877 in steps of 3 in the order of `src/ORDER.txt` (`16_expansion.js` is `100_expansion.js`, `16f_factions.js` is `103_factions.js`, the last walk-around file is `877_walkfx.js`). Driftgate 1's core files (`01_core.js` to `15_multiplayer_dev.js`, `17_main.js`) keep their names. Every reference in comments, docs, agents and tools follows (559 in 235 files). `ORDER.txt` alone sets the order, so a new file takes a free number between its neighbours and a plain name. Check: the built game is byte-identical to the one before once old names are mapped to new. `onfoot_input.py`'s audit, which picked the on-foot files by their z-count, now takes every file numbered 670 or later except `874_cockpit.js` (the same 69 files plus the hotel).
