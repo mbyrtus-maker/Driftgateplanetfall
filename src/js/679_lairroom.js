@@ -502,6 +502,11 @@ const _lrv={x:0,y:0,z:0},_lrq={x:0,y:0,z:0,w:1},_lrq2={x:0,y:0,z:0,w:1},_lrP={x:
 function lrEye(H,o){if(H.mode==='lie'){const b=H.Pl.bed;o.x=b.ex===undefined?b.x+.45:b.ex;o.y=(b.y===undefined?H.Pl.F:b.y)+1.02;o.z=b.ez===undefined?b.z:b.ez}else{o.x=H.x+(H.ex||0);o.y=H.y+LRM.eye+Math.sin(H.bob||0)*.025+(H.ey||0);o.z=H.z+(H.ez||0)}return o}
 {const o=updateCamera;updateCamera=function(dt){const r=o.apply(this,arguments);try{const H=LR;if(H&&W){const e=lrEye(H,_lrP);qRot(H.q,e.x,e.y,e.z,_lrv);cam.x=H.O.x+_lrv.x;cam.y=H.O.y+_lrv.y;cam.z=H.O.z+_lrv.z;
     qMul(H.q,qAxis(0,1,0,H.yaw,_lrq),_lrq2);qMul(_lrq2,qAxis(1,0,0,-H.pitch,_lrq),cam.q);if(H.roll){qMul(cam.q,qAxis(0,0,1,H.roll,_lrq),_lrq2);cam.q.x=_lrq2.x;cam.q.y=_lrq2.y;cam.q.z=_lrq2.z;cam.q.w=_lrq2.w}cam.fov=cam.fovBase||62}}catch(e){lrErr(e)}return r}}
+// a big hull on its cradle can reach through the hangar's walls into the next room (the user, 9 Dec 2026: "Bleed from the
+// ship's rings into the store"): seen from a room other than its own, a hull whose bounds reach into that room isn't drawn
+function lrHullBleeds(H,sp,h){const Rs=H.Pl&&H.Pl.rooms,R=Rs&&H.room&&Rs[H.room];if(!R||R.x0===undefined)return false;
+  const inR=r=>sp.x>=r.x0-.5&&sp.x<=r.x1+.5&&sp.z>=r.z0-.5&&sp.z<=r.z1+.5&&(sp.y||0)>=(r.y||0)-1&&(sp.y||0)<=(r.y||0)+(r.h||6);if(inR(R))return false;
+  return sp.x+h.hw>R.x0&&sp.x-h.hw<R.x1&&sp.z+h.hl>R.z0&&sp.z-h.hl<R.z1}
 // ---- drawing (after the world, depth cleared): the place, the ships on their cradles, the boarding steps, the forge's fire
 const LR_P=new Float32Array(16),LR_V=new Float32Array(16),LR_VP=new Float32Array(16);
 function lrDrawRoom(){const H=LR,Pl=H.Pl,t=W.t,cr0=CAMREL;if(!H.rm)H.rm=H.site?H.site.build(H):lrBuild(H.Pl,H.surf);if(!H.st){if(H.site)H.site.refresh(H);else lrRefresh(H)}
@@ -513,7 +518,7 @@ function lrDrawRoom(){const H=LR,Pl=H.Pl,t=W.t,cr0=CAMREL;if(!H.rm)H.rm=H.site?H
     rel(0,0,0);drawMesh(H.rm,MM);
     // the ships: yours on its cradle, the berthed one beside it; the boarding steps at your hull
     G.uniform3f(PM.u.uSun,.62,.58,.5);G.uniform3f(PM.u.uAmb,.36,.35,.35);
-    const hull=(sp,h)=>{if(!h)return;rel(sp.x,(sp.y||0)+h.y,sp.z,H.q,h.s);drawMesh(h.m.hull,MM);if(h.m.rim)drawMesh(h.m.rim,MM)};
+    const hull=(sp,h)=>{if(!h||lrHullBleeds(H,sp,h))return;rel(sp.x,(sp.y||0)+h.y,sp.z,H.q,h.s);drawMesh(h.m.hull,MM);if(h.m.rim)drawMesh(h.m.rim,MM)};
     if(MDL.ready){if(H.site)for(const e of H.site.hulls(H))hull(e.sp,e.h);else{hull(Pl.ship,H.me);if(Pl.berth)hull(Pl.berth,H.bs)}}
     if(H.site&&H.site.live)try{H.site.live(H,rel,t)}catch(e){lrErr(e)}
     if(!H.site&&typeof iwBots==='function')try{iwBots(H,rel,t)}catch(e){lrErr(e)}
@@ -666,7 +671,7 @@ function lvOther(){if(!NET.on||!W||!S||S.unb||S.training)return null;const p=W.p
   if(ok){if(isFinite(+m.x)&&isFinite(+m.y)&&isFinite(+m.z)&&hyp(e.x-m.x,e.y-m.y,e.z-m.z)<2500){e.x=+m.x;e.y=+m.y;e.z=+m.z}ok=d3(L,e)<320}
   if(!ok){send(c.L,{t:'nodock'});return}
   despawnRP(pid,true);P.docked='lair';P.lairId=L.id;P.vx=P.vy=P.vz=0;P.limpetUsed=false;delete MP.inp[pid];if(MP.hook)delete MP.hook[pid];
-  try{const st=shipStats(P.faction,P.cls,P.tiers,P.tune);P.hull=st.hull;P.shield=st.sCap}catch(x){}
+  try{const st=fitStats(P);P.hull=st.hull;P.shield=st.sCap}catch(x){}
   try{if(P.convoy&&P.sector===P.convoy.dest)runAs(pid,()=>convoyEnd(true))}catch(x){}netRoster();try{sendPR(c,false,true)}catch(x){}}}
 {const o=hostRecv;hostRecv=function(L,m){try{if(m&&m.t==='act'&&S&&!S.unb){const c=MP.cl[L.peer],pid=c&&c.pid,P=pid&&S.pilots[pid];if(P&&P.docked==='lair'&&runAs(pid,()=>!!lvVisit(S.player))){
       let err='';if(!LV_OK.has(String(m.act)))err='That is the Lair owner\'s: a visitor can repair and rearm here.';else try{err=runAs(pid,()=>{dockErr='';dockAction(String(m.act),String(m.arg||''));return dockErr})}catch(x){err='That did not work.'}

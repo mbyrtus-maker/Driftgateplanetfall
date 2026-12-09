@@ -14,7 +14,7 @@
 const WKP={ready:false,err:0,fade:.25,cap:80,talk:{per:11,on:3.2},
   // a carried crate: where the hands go (from the chest, body frame: +x the person's left, +z ahead), the crate's centre and size
   carry:{L:[.2,-.1,.32],R:[-.2,-.1,.32]},crate:{at:[0,-.1,.32],s:.36},
-  helm:.92,headY:.06,slim:.92,tex:false,
+  helm:.92,headY:.06,slim:.92,tex:false,sitF:.34,sitY:.56,
   clip:{}};
 // ---- loading the pack
 (async()=>{try{const be=document.getElementById('pplbin');if(!be||typeof DecompressionStream==='undefined')return;const bin=atob(be.textContent.trim()),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
@@ -125,12 +125,17 @@ function wpDraw(H,rel,t){const g=wpInit(),P=g.P,L=(H.Pl.npc||[]).concat(H.guests
       const S=wpPose(bd,s,st.p,k,F.act==='carry'&&!(n.fall)?WKP.carry:null);
       // where: a death slides and turns the body as iwPeople's does
       let x=o.x,z=o.z,yaw=o.yaw;if((n.fall||F.act==='die')&&F.die){const D=F.die,u=t-D.t0,sm=q=>{q=clamp(q,0,1);return q*q*(3-2*q)};x+=D.dx*sm((u-.08)/.3);z+=D.dz*sm((u-.08)/.3);yaw=D.yaw0+(D.yawF-D.yaw0)*sm((u-.08)/.5)}
-      const sc=F.sc||1,sw=sc*(F.bw||1)*WKP.slim,qy=qAxis(0,1,0,yaw,_wpq3);qMul(H.q,qy,_wpq4);rel(x,o.y,z,_wpq4,sw,sc,sw);_wpMM.set(MM);
+      const sc=F.sc||1,sw=sc*(F.bw||1)*WKP.slim,sit=s.c.indexOf('Sitting')===0;
+      // seated: the sitting clip keeps the hips .34 m behind the root and .56 m up, while a seat's use point is where the hips
+      // go (the old figures put them there, max(.52, .44 x scale + .1) up): the root moves forward and the body up or down to
+      // match, so the thighs lie on the seat and the shins drop in front of it (the user, 9 Dec 2026: "still not seated correctly")
+      if(sit&&!(n.fall||F.act==='die')){const f=WKP.sitF*sc;x+=Math.sin(yaw)*f;z+=Math.cos(yaw)*f}
+      const qy=qAxis(0,1,0,yaw,_wpq3);qMul(H.q,qy,_wpq4);rel(x,o.y+(sit?Math.max(.52,.44*sc+.1)-WKP.sitY*sc:0),z,_wpq4,sw,sc,sw);_wpMM.set(MM);
       G.uniformMatrix4fv(P.u.uM,false,_wpMM);G.uniformMatrix4fv(P.u['uBn[0]']||P.u.uBn,false,S);G.uniform3fv(P.u['uPal[0]']||P.u.uPal,wpPal(F,g.pal));G.uniform3fv(P.u.uTint,F.tint||ONE3);
       G.bindBuffer(G.ARRAY_BUFFER,bd.p);G.vertexAttribPointer(0,3,G.FLOAT,false,0,0);G.bindBuffer(G.ARRAY_BUFFER,bd.nn);G.vertexAttribPointer(1,3,G.FLOAT,false,0,0);G.bindBuffer(G.ARRAY_BUFFER,bd.j);G.vertexAttribPointer(2,4,G.UNSIGNED_BYTE,false,0,0);
       G.bindBuffer(G.ARRAY_BUFFER,bd.w);G.vertexAttribPointer(3,4,G.UNSIGNED_BYTE,true,0,0);G.bindBuffer(G.ARRAY_BUFFER,bd.r);G.vertexAttribPointer(4,1,G.UNSIGNED_BYTE,false,0,0);G.bindBuffer(G.ELEMENT_ARRAY_BUFFER,bd.ib);for(const pt of wpParts(F.L)){const r=bd.b.parts[pt];if(r&&r[1])G.drawElements(G.TRIANGLES,r[1],G.UNSIGNED_SHORT,r[0]*2)}drawn++;
       // the head's and the right hand's frames, for what goes on top (drawn with the mesh program after)
-      const hi=WKP.H.bones.indexOf('Head'),ri=WKP.H.bones.indexOf('hand_r');const ci=WKP.H.bones.indexOf('spine_03'),wc=_wpW[ci],wh=_wpW[ri];extra.push({n,F,o,bd,ch:[wc[12],wc[13],wc[14]],hr:[wh[12],wh[13],wh[14]],M:new Float32Array(_wpMM),Sh:new Float32Array(S.subarray(hi*16,hi*16+16)),Sr:new Float32Array(S.subarray(ri*16,ri*16+16)),x,z,yaw,sc,sw})}}
+      const hi=WKP.H.bones.indexOf('Head'),ri=WKP.H.bones.indexOf('hand_r');const ci=WKP.H.bones.indexOf('spine_03'),wc=_wpW[ci],wh=_wpW[ri];extra.push({n,F,o,bd,ch:[wc[12],wc[13],wc[14]],hr:[wh[12],wh[13],wh[14]],M:new Float32Array(_wpMM),Sh:new Float32Array(S.subarray(hi*16,hi*16+16)),Sr:new Float32Array(S.subarray(ri*16,ri*16+16)),x,z,yaw,sc,sw,sit})}}
   finally{G.disableVertexAttribArray(4);G.disableVertexAttribArray(3);G.bindBuffer(G.ELEMENT_ARRAY_BUFFER,null);curMesh=null;G.useProgram(PM.p)}
   // helmets and hair, guns (mesh program; the suit texture off)
   WKLS.skipP=false;try{if(PM.u.uTx)G.uniform4f(PM.u.uTx,0,0,0,0);WKLS.cur=0;
@@ -140,7 +145,8 @@ function wpDraw(H,rel,t){const g=wpInit(),P=g.P,L=(H.Pl.npc||[]).concat(H.guests
       // a carried crate between the hands, a cup in the right hand
       if(F.act==='carry'&&!e.n.fall){const C=WKP.crate,sz=C.s;_wpM2.set([sz,0,0,0,0,sz,0,0,0,0,sz,0,e.ch[0]+C.at[0],e.ch[1]+C.at[1]-.52*sz,e.ch[2]+C.at[2],1]);wpM(MM,e.M,_wpM2);drawMesh(iwUnitCrate(),MM,DR_CT[((e.o&&e.o.i)||0)%5])}
       if(F.act==='drink'){_wpM2.set([.07,0,0,0,0,.11,0,0,0,0,.07,0,e.hr[0],e.hr[1]+.02,e.hr[2]+.05,1]);wpM(MM,e.M,_wpM2);_wpC[0]=.8;_wpC[1]=.7;_wpC[2]=.35;drawMesh(htUnit('cube'),MM,_wpC)}
-      if(F._armed&&!(e.n.fall||F.act==='die')){wpM(_wpL,e.M,e.Sr);wpM(MM,_wpL,bd.gun);const gm=iwGunMesh(L0),mY=gm&&gm._muz?gm._muz[1]:.055,mZ=gm&&gm._muz?gm._muz[2]:IW_GUN_MZ;WKLS.hideOK=1;drawMesh(gm,MM,ONE3);WKLS.hideOK=0;
+      // no gun in the lap of someone sitting (the user, 9 Dec 2026: "has a gun in his lap")
+      if(F._armed&&!e.sit&&!(e.n.fall||F.act==='die')){wpM(_wpL,e.M,e.Sr);wpM(MM,_wpL,bd.gun);const gm=iwGunMesh(L0),mY=gm&&gm._muz?gm._muz[1]:.055,mZ=gm&&gm._muz?gm._muz[2]:IW_GUN_MZ;WKLS.hideOK=1;drawMesh(gm,MM,ONE3);WKLS.hideOK=0;
         // the muzzle in the place's frame
         wpM(_wpL,e.Sr,bd.gun);const mx=_wpL[8]*mZ+_wpL[4]*mY+_wpL[12],my=_wpL[9]*mZ+_wpL[5]*mY+_wpL[13],mz=_wpL[10]*mZ+_wpL[6]*mY+_wpL[14];qRot(qAxis(0,1,0,e.yaw,_wpq3),mx*e.sw,my*e.sc,mz*e.sw,_wpv);const m=e.n._mz||(e.n._mz=[0,0,0]);m[0]=e.x+_wpv.x;m[1]=e.o.y+_wpv.y;m[2]=e.z+_wpv.z}}}
   finally{WKLS.skipP=true}

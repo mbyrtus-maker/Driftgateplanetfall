@@ -28,7 +28,7 @@ function cvBerthHtml(c,P){if(P.cls!=='corvette'||!cvFighterBerths(P))return'';co
 function cvOwnEnt(){const P=S.player,r=cvOutRec(P);if(!r||!W)return null;return W.ents.find(e=>e.cvOwnRec===r.cvOut&&e.alive)||null}
 function cvLaunchOwn(){const P=S.player,p=W.player;if(P.cls!=='corvette'||P.docked||W.dead)return'Fly your corvette to launch from its hangar.';const b=cvBerthed(P);if(!b)return'No ship of yours in a fighter berth (berth one at a dock, under Loadout).';
   if(W.cvSeat)cvSeatLeave(true);if(p.stealth)stealthOff(false);const hpF=p.hull/p.st.hull,q={...p.q},at={x:p.x,y:p.y,z:p.z,vx:p.vx,vy:p.vy,vz:p.vz};
-  const rec=shipRec(P);rec.cvOut=S.nextId++;rec.hpF=hpF;rec.cvo=P.cvo&&P.cvo.slice();rec.cvb=JSON.parse(JSON.stringify(P.cvb||[]));rec.cvs=P.cvs||0;rec.cva=P.cva&&P.cva.slice();
+  const rec=shipRec(P);rec.cvOut=S.nextId++;rec.hpF=hpF;rec.cvo=P.cvo&&P.cvo.slice();rec.cvb=JSON.parse(JSON.stringify(P.cvb||[]));rec.cvs=P.cvs||0;rec.cva=P.cva&&JSON.parse(JSON.stringify(P.cva));
   P.ships.splice(P.ships.indexOf(b),1);delete b.cvBerth;P.ships.push(rec);shipLoad(P,b);refreshPlayerStats();p.hull=p.st.hull;p.shield=p.st.sCap;
   cvOwnSpawn(rec,at,q);qRot(q,0,-1,0,_u);p.x=at.x+_u.x*70;p.y=at.y+_u.y*70;p.z=at.z+_u.z*70;p.vx=at.vx;p.vy=at.vy;p.vz=at.vz;qCopy(p.q,q);cam.snap=true;SFX.launch&&SFX.launch();
   return`Launched in your ${FAC(P.faction).hulls[P.cls]}. The corvette's autopilot follows you; fly back within ${CVB.R} m and press ${kb('cvcon')} to land.`}

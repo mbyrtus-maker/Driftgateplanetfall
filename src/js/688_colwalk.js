@@ -153,7 +153,10 @@ function cwPanelHtml(H,k){const c=H.c,T=(t,s)=>`<div class="c-title" style="font
 const CW_UP=46,_cwP={x:0,y:0,z:0},_cwP2={x:0,y:0,z:0},_cwv={x:0,y:0,z:0},_cwq={x:0,y:0,z:0,w:1},_cwq2={x:0,y:0,z:0,w:1};
 function cwDrawWorld(H){const c=H.c,p=W.player;if(!c)return;useMesh();if(!CAMREL)return;CAMREL=false;
   try{const t=W.t,Lk=W.pfLook,hz=Lk?Lk.hor:ZERO3,tn=new Float32Array(3),em=new Float32Array(3);
-    try{if(p&&MDL.ready){const sc=p.st.radius*1.25,m=shipMesh(meshFac(p),p.cls,p);if(m&&m.hull){htMM(H,p.x,p.y,p.z,p.q,sc);drawMesh(m.hull,MM);if(m.rim)drawMesh(m.rim,MM)}}}catch(e){lrErr(e)}
+    // your ship on its pad is drawn in the world's space, so a big hull reached through the walls of the buildings beside the
+    // pad (the user, 9 Dec 2026: "Bleed from the ship's rings into the store"): it is left out while you are indoors
+    const Rin=H.Pl&&H.Pl.rooms&&H.room&&H.Pl.rooms[H.room],indoors=!!(Rin&&!Rin.sky);
+    try{if(p&&MDL.ready&&!indoors){const sc=p.st.radius*1.25,m=shipMesh(meshFac(p),p.cls,p);if(m&&m.hull){htMM(H,p.x,p.y,p.z,p.q,sc);drawMesh(m.hull,MM);if(m.rim)drawMesh(m.rim,MM)}}}catch(e){lrErr(e)}
     if(!H.tr){H.L={X:14,Z:14,aim:0};H.tr=htTraffic(H,c)}
     for(const o of H.tr){if(o.k===3)continue;const Q=htTrafPos(o,t,_cwP),N=htTrafPos(o,t+.3,_cwP2),up=o.k===2?0:CW_UP;let yaw=o.yaw||0,pt=0;const dx=N.x-Q.x,dy=N.y-Q.y,dz=N.z-Q.z,hl=hyp(dx,dz);if(hl>.4){yaw=Math.atan2(dx,dz);o.hd=yaw;pt=clamp(Math.atan2(dy,hl),-.4,.4)}else yaw=o.hd||0;
       qRot(H.q,Q.x,Q.y+up,Q.z,_cwv);const wx=H.O.x+_cwv.x,wy=H.O.y+_cwv.y,wz=H.O.z+_cwv.z;o.wx=wx;o.wy=wy;o.wz=wz;if(!coSee(wx,wy,wz,20))continue;qMul(H.q,qAxis(0,1,0,yaw,_cwq),_cwq2);if(pt)qMul(_cwq2,qAxis(1,0,0,-pt,_cwq),_cwq2);

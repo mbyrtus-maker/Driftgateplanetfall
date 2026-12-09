@@ -339,7 +339,7 @@ function playerDeath(p0){apOn=false;closeComms();if(S.unb)try{takeEnd()}catch(e)
 }
 function respawn(){if(W&&W.player){W.player.landed=null;W.player.stealth=false;W.player.maskR=0;W.player.masked=false;W.player.boot=0}if(NET.cl){clientRespawn();return}
   $('deathMsg').hidden=true;const P=S.player;exitSector();
-  const st=shipStats(P.faction,P.cls,P.tiers,P.tune);P.hull=st.hull;P.shield=st.sCap;P.energy=st.eCap;P.sector=pilotHome(P);P.x=P.y=P.z=0;P.vx=P.vy=P.vz=0;P.docked='station';droneTopUp(P,P.vault,P.faction);
+  const st=fitStats(P);P.hull=st.hull;P.shield=st.sCap;P.energy=st.eCap;P.sector=pilotHome(P);P.x=P.y=P.z=0;P.vx=P.vy=P.vz=0;P.docked='station';droneTopUp(P,P.vault,P.faction);
   enterSector(P.sector);openDock();save();
 }
 function damageStation(E,dmg,by,kind,src){if(E&&E===W.stationEnt&&E.shield>0&&!E.offline&&src&&src.x!==undefined){const B=stBub(E);shHitRec(E,src.x-B.x,src.y-B.y,src.z-B.z,B.q,B.rx,B.ry,B.rz)}if(E&&E.fac==='brood'&&E.rec){const k=src&&src.rp?src.rp:by==='player'?'me':null;if(k){(E.rec.pHits=E.rec.pHits||{})[k]=S.T;E.rec.pHit=W.t}}if(by==='player'&&W.player&&d3(E,W.player)<3000)musHit(((E.shield||0)>0)||((E.rec&&E.rec.shield)||0)>0);if(NET.cl||(E.fac==='neutral'&&by!=='brood'))return;{const sp=src&&src.rp?S.pilots&&S.pilots[src.rp]:by==='player'?S.player:null;if(sp&&STAND_POW.includes(E.fac))standHit(sp,E.fac,dmg*.25,'station')}if(by&&E.fac&&hostile(by==='player'?(S.player.sworn||'player'):by,E.fac))distressCall(W.sid,E.name,E.fac,by==='player'?(S.player.sworn||'player'):by);if(kind!=='torpedo'&&kind!=='capital'){dmg*=capChip(kind);if(by==='player'&&W.t-(W.immT||-99)>8){W.immT=W.t;flash(`Guns and missiles only chip station armour; torpedoes do the real damage. With its shield down, Shift+${kb('tgtH')} picks its turrets, generator, hangars and docking ring: shoot those.`,true)}}
@@ -422,7 +422,7 @@ function updateLock(dt){const L=W.lock,P=S.player,p=W.player,T=lockable(W.tgt);i
   if(T.type==='ship'){const lp=leadPoint(p,T,p.st.shotSpd||SHOT_SPD),lx=lp.x-p.x,ly=lp.y-p.y,lz=lp.z-p.z,ll=hyp(lx,ly,lz)||1;ang=Math.min(ang,Math.acos(clamp((_f.x*lx+_f.y*ly+_f.z*lz)/ll,-1,1)))}
   const RNG=CLASSES[P.cls].torp?TORP_RANGE:MISSILE_RANGE,ok=L.locked?(ang<.5&&d<RNG*1.25):(ang<LOCK_CONE&&d<RNG);
   if(ok&&!L.locked&&W.t-(L.bT||0)>.5-.35*L.p){L.bT=W.t;SFX.beep(150+L.p*60)}
-  if(ok){if(!L.locked){L.p+=dt/(lockTime(P.tiers.weapon,CLASSES[P.cls].torp)*vK(P,'lockK'));if(L.p>=1){L.p=1;L.locked=true;SFX.beep(220,1.4);setTimeout(()=>SFX.beep(220,1.4),140);flash(CLASSES[P.cls].torp?'Torpedo lock. Press C to launch.':'Missile lock. Press C or middle-click to launch.')}}}
+  if(ok){if(!L.locked){L.p+=dt/(lockTime(P.tiers.weapon,CLASSES[P.cls].torp)*vK(P,'lockK'));if(L.p>=1){L.p=1;L.locked=true;SFX.beep(220,1.4);setTimeout(()=>SFX.beep(220,1.4),140);flash(CLASSES[P.cls].torp?`Torpedo lock. Press ${kb('msl')} to launch.`:`Missile lock. Press ${kb('msl')}, ${kb('mine')}, right-click or middle-click to launch.`)}}}
   else{L.locked=false;L.p=Math.max(0,L.p-dt*.5)}
   L.d=d}
 function fireMissile(){if(!W||!running||S.player.docked||W.dead||W.docking)return;if(W.player&&jamDark(W.player)){flash('Jammed: launchers dark.',true);return}if(S.unb&&W.player&&W.player.jamMode&&S.player.cls==='plunderer'){if(fireJamTorp())return}if(W.player&&W.player.stealth)return;if(W.player&&(W.player.landed||(W.player.boot&&W.t<W.player.boot))){flash(W.player.landed?'Systems are powered down. Lift off first (F).':'Systems rebooting…',true);return}const P=S.player,L=W.lock;
