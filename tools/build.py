@@ -18,6 +18,14 @@ if _dup:print('duplicate function names (rename one):',_dup);sys.exit(2)
 _hid=re.compile(r'(?:^|[;{}\)\]])\s+//[^\n]*?(?:;\s*(?:const|let|if|for|return|function)\b|\)\{|=>\{)')
 _bad=[(n,i+1,l.strip()[:120]) for n,lines in parts if n.endswith('.js') for i,l in enumerate(lines) if _hid.search(l) and 'http' not in l]
 if _bad:print('code after a // comment on the same line (it would never run):');[print('  ',*b) for b in _bad];sys.exit(3)
+# the eight functions that take registered layers (fork plan phase 4): a wrapper that reassigns one would sit outside every
+# layer registered after it, out of load order. Refuse it and say how to add a layer instead.
+_HK={'dockAction':'DOCK_ACT','strategicTick':'TICK_H','ledger':'LEDGER_H','worldUpdate':'WORLD_H','jobsList':'JOBS_H','dockClick':'DOCKCLICK_H','hudUpdate':'HUD_H','renderDock':'RDOCK_H'}
+_rw=re.compile(r'(?<![\w.$])('+'|'.join(_HK)+r')\s*=\s*(?:async\s+)?function')
+_bad=[(n,i+1,m.group(1)) for n,lines in parts if n.endswith('.js') for i,l in enumerate(lines) for m in _rw.finditer(l)]
+if _bad:
+  print('these functions take registered layers: write H.on(acts|null,o=>function(...){...},file) instead of reassigning (CLAUDE.md):')
+  [print('  ',n,i,f,'->',_HK[f]+'.on(...)') for n,i,f in _bad];sys.exit(4)
 cur=open(INDEX,encoding='utf-8',newline='').read() if os.path.exists(INDEX) else ''
 if '--check' in sys.argv:
   if text==cur:print('src/ and index.html match');sys.exit(0)
