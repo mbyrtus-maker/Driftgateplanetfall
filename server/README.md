@@ -43,6 +43,12 @@ Type in the server window: `who`, `say <message>`, `kick <callsign>`, `ban <call
 (`saves` and `restore` work on any galaxy). On the test copy the server is the only host: pilots wait while it is down,
 each pilot's device gets a token on first join, and up to 10 pilots can be online. Pilot records are kept in `pilots.json`.
 
+**Resets:**
+- `resetgalaxy confirm` saves the galaxy, moves it to `finished/<galaxy>-reset-<date>.json` and starts a brand-new galaxy on the
+  same code (works on any galaxy). Pilot records (logins, Legend, bans) are kept, so pilots start new pilots in the new galaxy.
+- `resetpilot <callsign>` retires that pilot: it stays in the galaxy, offline for good, with everything it owned. Its device is told
+  to forget its pilot, so next time it joins as a brand-new pilot. `resetpilots confirm` does this for every pilot.
+
 ## Saves
 Everything is in `data/<code>/`:
 - `latest.json`: the running galaxy. The server always continues from it.

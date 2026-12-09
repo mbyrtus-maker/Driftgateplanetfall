@@ -6983,3 +6983,13 @@ The user: "Go". Built in `src/persist/927_queenfly.js` (and a small refactor of 
 - **Not yet:** boarding her; creep and node growth around her; bounties and Legend for damaging her; a guest's view is untested
   (guests read her token and `S.dev` from the host's sync).
 
+### Server resets (9 Dec 2026, persistent-server thread)
+The user: "Server will need a reset galaxy function. And separately a reset pilot or reset all pilots button." Built as server
+console commands (the server has no other screen):
+- `resetgalaxy confirm`: the galaxy is saved and archived (`finished/<gid>-reset-<date>.json`) and the server restarts on a brand-new
+  galaxy on the same code. Pilot records (logins, Legend, bans) carry over.
+- `resetpilot <callsign>` / `resetpilots confirm`: the pilot is **retired, not deleted** (`P.retired`): it stays in the galaxy offline
+  for good with everything it owned, so nothing vanishes and the ledger is untouched. Its device is told to forget its pilot id and
+  token and joins next time as a brand-new pilot (Legend from nothing); a device still using the old id is refused with the same
+  message. Test: `tools/tests/persist_server.js` (31 checks).
+
