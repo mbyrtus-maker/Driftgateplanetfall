@@ -6824,3 +6824,29 @@ Median time: powers 8.7 to 9.3 h, the Brood 6.5 h. **Second place at that moment
 (Varkesh), 6.5 (Ostrova) or 7.5 (Halcyon) systems, never more than 13.5; the winner led by a median of 26 systems. Runner-up was
 Varkesh 43% of the time, Ostrova 30%, Halcyon 27%, the Brood never. So galaxies snowball: by the time one power claims the galaxy
 the others are nearly gone. To run again on the test copy (with the persistent rules) once overreach is in (step 7).
+
+### The journal as a pilot's datapad, in flight and on foot (Matt, 9 Dec 2026; built, `887_journal.js`)
+Matt: "The journal doesn't look sci-fi. ... the journal needs to be accessible in flight and on foot. Decode what from the
+flight screens belong there and combine them. Also it needs to be less wordy somehow. Maybe a separate log with all the
+conversational clues" and "Clues should be in the journal, maybe another tab".
+- **One datapad everywhere.** On foot **J** (as before); in flight and docked **Shift+J** or the top bar's **Journal** button
+  (J alone stays the autopilot: every letter key is taken in flight); on the dock's Overview whenever anything is in it. Number
+  keys 1 to 5 pick a tab while it is open (in flight they don't fire weapons then); Esc closes it in flight.
+- **The look:** dark navy glass with scan lines, a cyan edge with cut corners and lit corner bars, the display face for the
+  title, mono type for tags and numbers, segmented tabs with counts. It replaces the paper-ledger look of 7 Dec (`721_folkart.js`'s
+  `.wkbook` no longer wraps it).
+- **Five tabs**, and what came in from the flight screens:
+  - **Active**: the story act's next steps (the HUD's Story box), the jobs you are on (the HUD's orders card: freight,
+    escorts, guard jobs, runs, contracts), assignments and cases one line each (a case shows clues found and suspects
+    marked), hunts, and **Where to go** with Map and Course buttons.
+  - **Leads**: one line per rumour: a kind tag (Ruin, Wreck, Dealer, Convoy, Vault, Back way, Secret, Hunt), the words cut to
+    one line (the full words on hover), the system and jumps, a reliability chip, the age, ☆ mark and ✕ drop. Names you bought,
+    schemes and the bosses' secrets sit below.
+  - **Clues** (the conversational log Matt asked for): the case board (suspects, clues, alibis) and **What you heard**, every
+    rumour word for word with who told you, where, when and how reliable.
+  - **Story**: the current act in full (the Pilot page's story section).
+  - **Log**: the galaxy news (the HUD's News box, the last 60 stories) and the ship's Recent feed, newest first.
+- The HUD keeps its News, Recent and Story boxes for now (glanceable while flying); taking them off the HUD is a one-line
+  change if Matt wants the screen clearer.
+- Every action is the one the systems already had (`wklead`, `mysmark`, `hudec`, `wknav`, `ststay`); in flight a guest's go to
+  the host like any dock action (added to `CO_REMOTE`). Test: `tools/tests/journal.py`.

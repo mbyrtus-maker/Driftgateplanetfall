@@ -78,7 +78,7 @@ async def stage2(pg,ev,chk,shot):
     return JSON.stringify({first,state:a.state,paid:P.credits-c0,from:t0-wkPurse('halcyon'),pay:a.pay,stand:+(standOf('halcyon')-s0).toFixed(2),msg:H.wkD.lines[0]})})()"""))
   chk('back at the liaison, face to face: "I\'ll take my pay": the agreed sum from the Halcyon treasury (with the Charter dividend a Halcyon-sworn pilot earns), and standing with Halcyon',r['state']=='paid' and r['paid']>=r['pay'] and r['from']==r['paid'] and r['stand']>0 and 'pay' in r['first'],r)
   await shot('rum_4_paid.png',300)
-  r=json.loads(await ev("(()=>{const P=S.player;lrPanel('journal');const h=document.getElementById('lrMenu').innerHTML;lrPanel(null);return JSON.stringify({asg:h.includes('Assignments'),paid:h.includes('<b>paid</b>'),failed:h.includes('<b>failed</b>')})})()"))
+  r=json.loads(await ev("(()=>{const P=S.player;JRN.tab='now';lrPanel('journal');const h=document.getElementById('lrMenu').innerHTML;lrPanel(null);return JSON.stringify({asg:h.includes('Assignments'),paid:h.includes('>paid</span>'),failed:h.includes('>failed</span>')})})()"))
   chk('the journal lists assignments: paid, failed',r['asg'] and r['paid'] and r['failed'],r)
   # a contact's relationship grows: tier 2 after two jobs; their rumours then free and "good" or better
   r=json.loads(await ev("""(()=>{const P=S.player,c0t=wkContacts().find(c=>c.pat==='halcyon'),pl=vdPlaceK('st:'+wkContactHome(c0t)),ct=wkGiversAt(pl,P).find(g=>g.kind==='contact');if(!ct)return JSON.stringify({none:1,home:wkContactHome(c0t)});const t1=wkTier(P,ct.id);P.wkRel=P.wkRel||{};P.wkRel[ct.id]={done:2};const t2=wkTier(P,ct.id),p1=wkOffers(ct,pl,P);const c0=P.credits;dockClick('wkcrum',[pl.k,ct.id].join('|~|'));
@@ -152,12 +152,12 @@ async def main():
     led=await ev(LED);chk('ledger exact after the dealers',led=='exact',led)
     # ---- the journal on foot (J) and in the dock
     await pg.keyboard.press('KeyJ');await pg.wait_for_timeout(300)
-    r=json.loads(await ev("""(()=>{const H=LR,P=S.player,html=document.getElementById('lrMenu').innerHTML;const L=P.leads[P.leads.length-1];document.querySelector('#lrMenu [data-lr="wklead"][data-arg="'+L.id+'|mark"]').click();const marked=L.mark;
-      const D=P.leads[0];document.querySelector('#lrMenu [data-lr="wklead"][data-arg="'+D.id+'|drop"]').click();const dropped=!P.leads.includes(D);return JSON.stringify({panel:H.panel,n:P.leads.length,rows:(html.match(/seems <b>/g)||[]).length,where:html.includes(DEF[L.sid].name),heard:html.includes('from the barkeep at'),marked,dropped,map:mpHtml(L.sid).includes('marked lead')})})()"""))
+    r=json.loads(await ev("""(()=>{const H=LR,P=S.player;lrPanelKey(2);const html=document.getElementById('lrMenu').innerHTML;lrPanelKey(3);const clues=document.getElementById('lrMenu').innerHTML;lrPanelKey(2);const L=P.leads[P.leads.length-1];document.querySelector('#lrMenu [data-lr="wklead"][data-arg="'+L.id+'|mark"]').click();const marked=L.mark;
+      const D=P.leads[0];document.querySelector('#lrMenu [data-lr="wklead"][data-arg="'+D.id+'|drop"]').click();const dropped=!P.leads.includes(D);return JSON.stringify({panel:H.panel,n:P.leads.length,rows:(html.match(/\|drop"/g)||[]).length,where:html.includes(DEF[L.sid].name),heard:clues.includes('the barkeep · '),marked,dropped,map:mpHtml(L.sid).includes('marked lead')})})()"""))
     await shot('rum_2_journal.png',300)
-    chk('J opens the journal: every lead with its system, where you heard it and how reliable it seems; Mark and Drop work; the map names a marked lead',r['panel']=='journal' and r['rows']==r['n']+1 and r['where'] and r['heard'] and r['marked']==1 and r['dropped'] and r['map'],r)
+    chk('J opens the journal: Leads lists every lead on one line with its system and how reliable it seems, Clues has the words with where you heard them; Mark and Drop work; the map names a marked lead',r['panel']=='journal' and r['rows']==r['n']+1 and r['where'] and r['heard'] and r['marked']==1 and r['dropped'] and r['map'],r)
     await pg.keyboard.press('KeyJ');await pg.wait_for_timeout(200)
-    r=await ev("(()=>{const H=LR;const p=H.panel;lrMenu();dockTab='home';renderDock();const t=document.getElementById('dBody').innerHTML;return JSON.stringify({p,dock:t.includes('Journal · leads'),btn:!!document.querySelector('#dBody [data-act=wklead]')})})()")
+    r=await ev("(()=>{const H=LR;const p=H.panel;lrMenu();dockTab='home';JRN.tab='leads';renderDock();const t=document.getElementById('dBody').innerHTML;return JSON.stringify({p,dock:t.includes('jr-dock'),btn:!!document.querySelector('#dBody [data-act=wklead]')})})()")
     r=json.loads(r);chk('J closes it; the dock\'s Overview shows the same journal with its buttons',r['p'] in (None,'') and r['dock'] and r['btn'],r)
     # (the user, 7 Dec 2026) the black market's hidden way in: learned from the barkeep's paid rumour ("the back way in at X")
     r=json.loads(await ev("""(()=>{const P=S.player,pl=vdPlaceK('st:'+P.sector);if(P.bmKnown)delete P.bmKnown[pl.k];BMW.learn.bar=1;P.wkHeard={};const c0=P.credits;dockClick('wkrum',pl.k+'|bar');BMW.learn.bar=0;const L=(P.leads||[])[0];

@@ -51,5 +51,4 @@ function navJournalHtml(P,inDock){const L=navTargets(P);if(!L.length)return'';co
 function navGo(arg){const[w,sid]=String(arg).split('|');if(!DEF[sid])return;if(w==='map'){mapSel=sid;if($('map').hidden)toggleMap();else drawMap();return}if(w==='course'){if(sid===S.player.sector){flash('You are in that system: follow the waypoint.');return}dockClick('vcourse',sid);flash(`Course set to ${DEF[sid].name}. Launch and press ${kb('autopilot')}.`)}}
 {DOCKCLICK_H.on(null,o=>function(act,arg){if(act==='wknav'){navGo(arg);try{if(!$('dock').hidden)renderDock()}catch(e){}return}return o.apply(this,arguments)},'868_wknav');}
 {const o=lrPanelAct;lrPanelAct=function(a,arg){if(LR&&a==='wknav'){navGo(arg);return}return o.apply(this,arguments)}}
-// the docked home screen shows the journal only when you have leads; show it too when you only have assignments to go to
-{const o=homeHtml;homeHtml=function(c,P,srcs,p){let h=o.apply(this,arguments);try{if(P===S.player&&!LR&&!(P.leads||[]).length&&navTargets(P).length)h+=`<div class="rcard" style="margin-top:12px">${wkJournalHtml(P,true)}</div>`}catch(e){}return h}}
+// (9 Dec 2026) the docked home screen shows the journal whenever anything is in it, places to go included (887_journal.js)

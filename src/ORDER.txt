@@ -285,6 +285,7 @@ js/877_walkfx.js
 js/880_wanted.js
 js/883_footship.js
 js/886_walkveil.js
+js/887_journal.js
 js/889_mismusic.js
 js/17_main.js
 end.html
