@@ -7242,3 +7242,23 @@ Matt, after a deploy: "I've ctrl-f5 my browser several times now and I'm getting
 
 ### Joining while the server catches up with a new build (9 Dec 2026)
 Matt couldn't join for a few minutes after back-to-back merges: his page was already on the new build while the server was still on the one before (it found the new one at its next checks and restarted). Now the server checks every minute (`updateMins` 1) and, with nobody online, restarts at once instead of after the warning minute; a refused page that is already newer than the server (still different after its one reload) says the server is switching to the new build and to press Launch again in a minute or two, instead of "reload".
+
+### First-ascendancy test on the test copy, and why the powers sit on 1.5 systems (Matt, 9 Dec 2026)
+Matt: "in how many simulated galaxies are the brood the first to ascendancy now?" `tools/persist_sim.js 40 48 4` on the test
+copy as of `0670902` (40 galaxies, 48 h, neutral leaders, no pilots). First to complete the 24-system hold: **Varkesh 28%, Ostrova
+28%, Halcyon 23%, the Brood 10% (a Devouring), none by 48 h 13%.** The powers at hour 30 to 46 (median 30: the 24-hour wait plus the
+6 h hold), the Brood at hours 8 to 10. Second place at that moment held a median 1.5 systems (at most 4.5); the winner led by 32 to 35.
+- **The Brood's early runaway** (as in the live test galaxy, 21 systems at hour 2.4): 4 of 40 galaxies here, 8 of 80 in a 4 h trace.
+  In those the Brood already held 4 to 8 systems at hour 1 and its sieges razed about 34 power depots in the first 2 h (about 12 in
+  other galaxies), while the powers razed few of its nodes (0.4 vs 1.9 in the half hour after the first hour); its offensives rose
+  to 22 a half hour while the powers' fell. By hour 2 the powers are on their home systems (2.5 each) and the Brood fills the empty
+  systems. Matt (9 Dec 2026): "for now we'll assume its in the brood's normal 10-20% range": no change.
+- **Why the other powers sit on 1.5 (traced, 12 galaxies, hours 18 to 24):** the losers keep attacking: 80 to 470 offensives in those
+  6 h, most at the leader, and they do take its depots (9 to 23 captures a galaxy), but the leader takes each one straight back
+  (about as many captures the other way), and not one offensive at the leader changed a system's owner for good. The losers are
+  not short of money (3 to 6.8 M cr against the leader's 1.5 to 2.3 M) but of goods: their stores hold 250 to 400 thousand credits'
+  worth against the leader's 600 to 1,500 thousand, because the leader holds the ore fields and the losers have nothing to mine but
+  their home systems. Their home systems can't be taken, so they sit on that floor. Fixes proposed to Matt, not built.
+- **No corvette jobs against the Brood (Matt: "The brood are at 23/24 systems and there's no corvette jobs"):** the corvette Strike
+  task only ever named a power's foe or the Unbound. Built: every power and the Compact also offer a Strike on a Brood-held system
+  within 4 jumps (`cvBroodStrike` in `574_cvjobs.js`): destroy 5 Brood ships there, 5,400 cr from the issuer's treasury.
