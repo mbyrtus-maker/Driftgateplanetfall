@@ -1,5 +1,5 @@
 //@src 16s_declare.js
-// ============================================================ declaring a faction, the 20-system win, the Brood's ramp (Beyond stage 13)
+// ============================================================ declaring a faction, the 20-system win, the Brood's ramp (design stage 13)
 // Owning a Station lets you declare your own faction (Allegiance tab). Declared, your Stations count toward the galaxy (20
 // systems held for 10 minutes wins; freeports and the Wrack can't be held) and the truce against whoever starts the clock
 // applies to you too: lead, and the three powers turn on you together. Losing your last Station ends the faction (you keep

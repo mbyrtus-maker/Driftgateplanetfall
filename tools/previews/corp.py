@@ -9,11 +9,11 @@
 import math,sys,os
 import numpy as np
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
-from beyond_hulls import Mesh,LIGHT,MID,DARK,ACC,GLASS,GLOW,WIN,box,plate,ring
-from beyond_capitals import tube
-from beyond_stations import ry,frame_y,put,outward,drum,truss,tank,radiator,floods,mast,container
-from beyond_faction_stations import lathe,band,node,bridge,crystal_at,tilted_ring,float_seg,light_up,talon,tri_spire,pincer_clamp,turned,zdir,UP_CLAW
-from beyond_work import abox
+from hulls import Mesh,LIGHT,MID,DARK,ACC,GLASS,GLOW,WIN,box,plate,ring
+from capital_designs import tube
+from stations import ry,frame_y,put,outward,drum,truss,tank,radiator,floods,mast,container
+from faction_stations import lathe,band,node,bridge,crystal_at,tilted_ring,float_seg,light_up,talon,tri_spire,pincer_clamp,turned,zdir,UP_CLAW
+from work import abox
 PI=math.pi
 SOCK=[PI/4,3*PI/4,5*PI/4,7*PI/4]
 R_SOCK=1.6

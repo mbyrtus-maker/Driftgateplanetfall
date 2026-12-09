@@ -1,14 +1,14 @@
 # Driftgate Beyond: the shared parts the hull builders use (11 Nov 2026), drawn large and alone for review: the drive nozzle
-# of each design language (brood.Mesh.vent), the Varkesh drive housing (beyond_hulls.drivebox) and the gun of each language
-# (beyond_hulls.barrel), from behind, three-quarters and the side.
+# of each design language (brood.Mesh.vent), the Varkesh drive housing (hulls.drivebox) and the gun of each language
+# (hulls.barrel), from behind, three-quarters and the side.
 # Usage: python3 tools/previews/parts_sheet.py OUT.png
 import math,os,sys
 import numpy as np
 from PIL import Image,ImageDraw,ImageFont
 HERE=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,HERE)
 from render_beyond import render_z
-import beyond_hulls as BH
-from beyond_hulls import Mesh,DARK,MID,ACC,LIGHT,box
+import hulls as BH
+from hulls import Mesh,DARK,MID,ACC,LIGHT,box
 import brood
 def centred(M,k=None):
     T=np.array(M.T,float);lo=T.reshape(-1,3).min(0);hi=T.reshape(-1,3).max(0);N=Mesh();N.T=list((T-(lo+hi)/2)/(max(hi-lo)/2));N.R=M.R;return N

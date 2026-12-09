@@ -124,20 +124,20 @@ for _k in ('interceptor','striker','heavy','bomber','scout','scout2','picket','g
 for _k,_f in BROOD_MODELS.items():
     if _k=='b_leviathan':continue   # the old frigate-class Leviathan isn't packed: the Hive Ship replaced it
     MODELS[_k]=('ship',_f);GLOW_N[_k]=0   # Brood: glow comes from their sacs and vents, not the stern rule
-# Beyond: the factions' own fighter designs, generated in code (tools/previews/beyond_hulls.py), first wave
+# Beyond: the factions' own fighter designs, generated in code (tools/previews/hulls.py), first wave
 sys.path.insert(0,_os.path.join(_os.path.dirname(_os.path.abspath(__file__)),'previews'))
-import beyond_hulls as _BH
+import hulls as _BH
 DESIGN_MODELS={'dz_swift':_BH.swift,'dz_kite':_BH.kite,'dz_osprey':_BH.osprey,'dz_fang':_BH.fang,'dz_talon':_BH.talon,'dz_halberd':_BH.halberd,'dz_mote':_BH.mote,'dz_wisp':_BH.wisp,'dz_vigil':_BH.vigil}
-# Beyond: the faction work ships (miners and haulers, tools/previews/beyond_work.py), approved 2 Nov 2026
-import beyond_work as _BW
+# Beyond: the faction work ships (miners and haulers, tools/previews/work.py), approved 2 Nov 2026
+import work as _BW
 WORK_MODELS={'dz_'+_n.lower():_f for _fac,_ln,_L in _BW.WORK for _n,_r,_f in _L}
 DESIGN_MODELS.update(WORK_MODELS)
 for _k,_f in DESIGN_MODELS.items():MODELS[_k]=('ship',(lambda f:lambda:f().out())(_f));GLOW_N[_k]=0
-# Beyond: the destroyers (Peregrine, Ironclad, Prism from beyond_capitals.py; the Brood Gullet from beyond_brood.py) and the
-# Unbound Ravager (beyond_unbound.py). Their point-defence turrets are recorded as they're built (pd() calls), carried through
+# Beyond: the destroyers (Peregrine, Ironclad, Prism from capital_designs.py; the Brood Gullet from brood_designs.py) and the
+# Unbound Ravager (unbound.py). Their point-defence turrets are recorded as they're built (pd() calls), carried through
 # finish()'s rescale, and packed as the models' turret mounts.
-import beyond_capitals as _BC, beyond_unbound as _BU, beyond_brood as _BB
-import beyond_hulls as _BHm
+import capital_designs as _BC, unbound as _BU, brood_designs as _BB
+import hulls as _BHm
 def _mounted(mod_list,build,want_torp=False):
     # build a model while recording where its working parts go: point defence (pd), shield generators (shd), hangar mouths
     # (bay), deck spots (pt), drive vents (eng) and, on escorts, the torpedo tube caps (torp); all carried through finish()
@@ -189,11 +189,11 @@ for _k,_b in (('dz_sovereign',_BC.sovereign),('dz_bastille',_BC.bastille),('dz_c
     MODELS[_k]=('ship',_cap([_BC],_b,_k));GLOW_N[_k]=0
 AFT_GLOW={'b_gullet','dz_ravager'}   # their glow forward (the maw's charge, the pinnaces' vents) isn't an engine
 MODELS['b_gullet']=('ship',lambda:_BB.gullet().out());GLOW_N['b_gullet']=0
-# Beyond: every other approved design (2 Nov 2026): scouts and bombers (beyond_recon.py), constructors and drones
-# (beyond_support.py), the house-brand hulls and the Wraith (beyond_brand.py), the Unbound hulls (beyond_unbound.py), the
-# powers' stations and depots and the freeport (beyond_faction_stations.py), Scrapheart Haven (beyond_unbound_base.py) and the
-# Riftstone rock (beyond_riftstone.py)
-import beyond_recon as _BR, beyond_support as _BSu, beyond_brand as _BBr, beyond_faction_stations as _BFS, beyond_unbound_base as _BUB, beyond_riftstone as _BRS
+# Beyond: every other approved design (2 Nov 2026): scouts and bombers (recon.py), constructors and drones
+# (support.py), the house-brand hulls and the Wraith (brand.py), the Unbound hulls (unbound.py), the
+# powers' stations and depots and the freeport (faction_stations.py), Scrapheart Haven (unbound_base.py) and the
+# Riftstone rock (riftstone.py)
+import recon as _BR, support as _BSu, brand as _BBr, faction_stations as _BFS, unbound_base as _BUB, riftstone as _BRS
 for _L in (_BR.RECON,_BSu.SUPPORT,_BBr.BRAND,_BU.UNBOUND):
     for _fac,_ln,_ships in _L:
         for _n,_r,_f in _ships:
@@ -229,17 +229,17 @@ for _n in _SS.SIZE:
     _SEATB={'by_freeport':lambda:_BFS.freeport('mw'),'by_freeport_cw':lambda:_BFS.freeport('cw'),'by_freeport_ew':lambda:_BFS.freeport('ew'),'by_haven':lambda:_BUB.scrapheart()}
     for _fac,_ln,_st,_dp in _BFS.FACTION_STATIONS:_SEATB['by_st_'+_fac]=_st;_SEATB['by_dp_'+_fac]=_dp
     MODELS[_n]=('base',_mk(_n,_SEATB[_n]))
-# (5 Nov 2026) the shared assault ship (beyond_assault.py, approved 2 Nov): one model for every faction, in its colours
-import beyond_assault as _BA
+# (5 Nov 2026) the shared assault ship (assault.py, approved 2 Nov): one model for every faction, in its colours
+import assault as _BA
 MODELS['dz_assault']=('ship',lambda:_BA.assault().out());GLOW_N['dz_assault']=0
-# Beyond: the company-style player bases (tools/previews/beyond_stations.py): Lairs, Depots by level, the Station core and its
+# Beyond: the company-style player bases (tools/previews/stations.py): Lairs, Depots by level, the Station core and its
 # six buildings. Kind 'base': no stern glow, and dark trusses stay dark. The pack keeps each one's centre and half-extent so the
 # game can put a Station's buildings back on its hardpoints at the right size.
-import beyond_stations as _BS
-BASE_MODELS={'by_lair1':lambda:_BS.lair(1),'by_lair2':lambda:_BS.lair(2),   # by_depot1-3 and by_core come from beyond_base_designs below (10 Nov 2026)
+import stations as _BS
+BASE_MODELS={'by_lair1':lambda:_BS.lair(1),'by_lair2':lambda:_BS.lair(2),   # by_depot1-3 and by_core come from base_designs below (10 Nov 2026)
   'by_yard':_BS.shipyard,'by_storage':_BS.ext_storage,'by_defence':_BS.defence_platform,'by_hangar':_BS.hangar,'by_forge':_BS.forge,'by_market':_BS.market_wing}
 for _k,_f in BASE_MODELS.items():MODELS[_k]=('base',(lambda f:lambda:f().out())(_f))
-# (4 Dec 2026) the Lairs' docking bay (rock_bay in beyond_stations.py): each Lair's entry carries 'bay', in model units (the
+# (4 Dec 2026) the Lairs' docking bay (rock_bay in stations.py): each Lair's entry carries 'bay', in model units (the
 # game draws a Lair at BM.K.lair times these): m the mouth's centre, d the way it faces, u its up, w and h the mouth's
 # half-width and half-height, st the lead-in lamps (outermost pair first), in the hangar's middle, dp how deep the hangar runs
 # back from the mouth, fg (level 2) the forge mouth
@@ -250,11 +250,11 @@ def _lairm(lvl):
         return M.out()
     return g
 for _l in (1,2):MODELS['by_lair%d'%_l]=('base',_lairm(_l))
-# (8 Nov 2026) the five other base designs a player company can pick (tools/previews/beyond_base_designs.py): by_d<N>_depot1-3
+# (8 Nov 2026) the five other base designs a player company can pick (tools/previews/base_designs.py): by_d<N>_depot1-3
 # and by_d<N>_core, N = 2..6, in the same units as the standard set; each carries its turret seats as 'tp'
 # (10 Nov 2026) every design's Depots and core, the standard set's too, carry no guns of their own: the game draws its live
 # turrets on their seats, each on a plinth. The pack keeps each seat's plinth top as 'tp' and its outward normal as 'tn'.
-import beyond_base_designs as _BD
+import base_designs as _BD
 # (10 Nov 2026) also each model's docking ports (its collars' faces, 'pt'), its development modules' berths ('wb': for each
 # kind, the hull point its strut starts from and its stack's centre) and its logo boards ('lg': point, outward normal,
 # half-size), all in the model's packed frame
@@ -265,7 +265,7 @@ def _bdpart(f,name):
         return M.out()
     return g
 for _k,_f in _BD.models().items():MODELS[_k]=('base',_bdpart(_f,_k))
-# (9 Nov 2026) the makers' R&D stations (tools/rdstation.py, from the approved tools/previews/beyond_corp.py): a tower per home
+# (9 Nov 2026) the makers' R&D stations (tools/rdstation.py, from the approved tools/previews/corp.py): a tower per home
 # style (rds_halcyon/varkesh/ostrova/free), a lab per style and grade (rdl_<style>_g2..g5, in its socket's frame) and an empty
 # socket's marker (rdp_<style>). Kind 'base' keeps each part's centre and half-extent so the game puts the labs back in the
 # tower's sockets; a tower's entry carries its turret seats (tp), sub-system points (sub: cc, bay, sock, lab, logo) and, as
@@ -305,11 +305,11 @@ for _k in _PCR.MODELS:MODELS[_k]=('base',_prec(_k))
 # clear of what they stand on; Mesh.seat_floaters seats them (ships all get it; the Ostrova stations' floating segments, the
 # freeports' hoops and the R&D labs are left as they are, by design)
 SEAT_STRUCT={'by_hangar','by_defence','by_market','by_st_halcyon','by_st_varkesh','by_depot1','by_depot2','by_depot3','by_d5_core','by_d5_depot3','by_yard','by_storage','wk_prod','wk_yard','by_core','by_d2_core','by_d3_core','by_d4_core','by_d6_core','forge'}
-# (28 Nov 2026) the Freehold line: a declared player faction's own hulls (tools/previews/beyond_freehold*.py, approved after
+# (28 Nov 2026) the Freehold line: a declared player faction's own hulls (tools/previews/freehold*.py, approved after
 # Fable's passes): fighters, scouts and bombers, miners and haulers, the three capitals (their turrets, shield generator,
 # bays, deck spots and drives recorded as the powers' capitals are) and the signature Lodestar (its five beam emitters and
 # the focus their beams meet at, packed as 'em' and 'fo')
-import beyond_freehold as _FH, beyond_freehold_work as _FW, beyond_freehold_capitals as _FC, beyond_freehold_lodestar as _FL
+import freehold as _FH, freehold_work as _FW, freehold_capitals as _FC, freehold_lodestar as _FL
 RAWPTS={}
 for _row,_L in _FH.FREEHOLD+_FW.FREEHOLD_WORK:
     for _n,_c,_f in _L:MODELS['dz_'+_n.lower()]=('ship',(lambda f:lambda:f().out())(_f));GLOW_N['dz_'+_n.lower()]=0
@@ -319,12 +319,12 @@ MODELS['dz_homestead']=('ship',_cap([_FC],_FC.homestead,'dz_homestead'));GLOW_N[
 def _lodestar():
     M=_FL.lodestar();RAWPTS['dz_lodestar']={'em':[np.array(e,float) for e in M.emit],'fo':[np.array(M.focus,float)]};return M.out()
 MODELS['dz_lodestar']=('ship',_lodestar);GLOW_N['dz_lodestar']=0
-# (29 Nov 2026) the corvettes (tools/previews/beyond_corvette.py, approved 29 Nov 2026): one hull per line, built with its
+# (29 Nov 2026) the corvettes (tools/previews/corvette.py, approved 29 Nov 2026): one hull per line, built with its
 # three sockets empty (Egret, Mastiff, Chancel, Yeoman; the Brigand and the Matron have none), each socket packed as 'so'
 # (its point) and 'sn' (its up and the scale a pod draws at, in model units); the eleven module pods packed once each as
 # cvp_<key> ('base', so they keep their own frame: base at y=0, nose +z), which the game turns onto the sockets in the fit's
-# line colours. The Freehold drone (the Rowel, beyond_freehold_drone.py) goes in as dz_rowel.
-import beyond_corvette as _CV, beyond_freehold_drone as _FD
+# line colours. The Freehold drone (the Rowel, freehold_drone.py) goes in as dz_rowel.
+import corvette as _CV, freehold_drone as _FD
 SOCKN={}
 def _corv(name,f):
     def g():

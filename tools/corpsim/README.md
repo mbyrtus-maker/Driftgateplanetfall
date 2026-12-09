@@ -1,6 +1,6 @@
 # Corporations model (Beyond, 5 Nov 2026)
 
-A minute-by-minute model of the corporate economy proposed in BEYOND_DESIGN.md ("Corporations with money"), on the game's
+A minute-by-minute model of the corporate economy proposed in PLANETFALL_DESIGN.md ("Corporations with money"), on the game's
 real makers, product lines, traits, prices and component costs. Version 2 follows the user's rules: every upgradable system
 is a part; every maker part trades a strength for a sensible weakness (standard parts stay at zero); parts sell at a profit
 after the station's cut and fees; demand moves the prices of wanted parts; a disliked part gets up to 3 tweaks, then a new

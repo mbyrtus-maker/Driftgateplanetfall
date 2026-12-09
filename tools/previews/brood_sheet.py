@@ -4,12 +4,12 @@ import numpy as np
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from render_beyond import rgb,FAC_HEX
 from stations_sheet import fit
-from beyond_brood import gullet
+from brood_designs import gullet
 import brood
 from PIL import Image,ImageDraw,ImageFont
 class W_:
     def __init__(s,o):s.T,s.R=list(o[0]),list(o[2])
-out=sys.argv[1] if len(sys.argv)>1 else 'beyond_brood_destroyer.png'
+out=sys.argv[1] if len(sys.argv)>1 else 'brood_destroyer.png'
 G=gullet();print(len(G.T))
 W,H=1640,880;bg=Image.new('RGB',(W,H),(9,12,18));g=ImageDraw.Draw(bg)
 for y in range(H):g.line([(0,y),(W,y)],fill=(9+int(6*y/H),12+int(8*y/H),18+int(12*y/H)))

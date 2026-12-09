@@ -1,7 +1,7 @@
 //@src 16zzzzzp_freehold.js
 // ============================================================ the Freehold line: a declared player faction's own ships (28 Nov 2026)
-// The user's decisions (BEYOND_DESIGN, "The Freehold line and player-faction production"):
-//  - A declared faction's ships are the Freehold designs (tools/previews/beyond_freehold*.py, packed as dz_*): fighters
+// The user's decisions (PLANETFALL_DESIGN, "The Freehold line and player-faction production"):
+//  - A declared faction's ships are the Freehold designs (tools/previews/freehold*.py, packed as dz_*): fighters
 //    Quill, Spur, Warden; scouts Outrider, Pathfinder; bombers Ram, Breaker; miners Spade, Quarry, Bedrock; haulers Packet,
 //    Drover, Caravan; capitals Marshal, Arbiter, Homestead; the signature Lodestar. Painted in the founder's company colour.
 //  - Stats: each hull's class standard, plus the faction's brand trait, chosen when it declares (FH.TR: one strength +12%,

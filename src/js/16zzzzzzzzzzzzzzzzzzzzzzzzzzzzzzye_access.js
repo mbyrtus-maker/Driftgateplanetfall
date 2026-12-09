@@ -1,5 +1,5 @@
 // ============================================================ STEP 6 STAGE 5: the mask, uniforms, restricted areas, known faces (7 Dec 2026; Opus)
-// The user's decisions (BEYOND_DESIGN.md, step 6 decisions, and 7 Dec 2026 "Yes": forged papers let sworn pilots in):
+// The user's decisions (PLANETFALL_DESIGN.md, step 6 decisions, and 7 Dec 2026 "Yes": forged papers let sworn pilots in):
 //   THE MASK  O raises or lowers your suit's mask (free, kept with your kit). On a run, a guard, robot or camera that spots you
 //             masked cannot name you: no witness, no recording of your face. But a mask looks wrong: suspicion fills faster
 //             (ACC.mask.sus). On a station's public deck a raised mask draws security's eye: a little heat with the owner while

@@ -1,5 +1,5 @@
 //@src 16zzb_mpfix.js
-// ============================================================ multiplayer gaps closed (Beyond, 3 Nov 2026)
+// ============================================================ multiplayer gaps closed (3 Nov 2026)
 // The user asked whether all the multiplayer code was in place. An audit of the systems built this pass found two gaps:
 //  1. Company and map orders from flight: the host can run its company from anywhere (the Company screen and the map's
 //     side panel call dockAction directly), but a guest's same orders went as {t:'act'}, which the host refuses unless the

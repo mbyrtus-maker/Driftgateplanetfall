@@ -1,5 +1,5 @@
 //@src 16zzzm_bmops.js
-// ============================================================ Beyond: the black market's assassinations, spying and sabotage (user, 9 Nov 2026)
+// ============================================================ the black market's assassinations, spying and sabotage (user, 9 Nov 2026)
 // Jobs → Black market. Each contract is taken by one pilot and paid by its client when the work is done.
 //   Assassination of a power leader: a power at war with another posts a contract on the enemy leader's flagship (where it is
 //     flying is on the card). Shot down by the taker: the client pays BMO.kill (on top of the bounty that killing a leader

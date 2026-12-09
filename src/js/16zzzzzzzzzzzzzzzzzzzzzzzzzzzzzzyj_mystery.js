@@ -2,7 +2,7 @@
 // The user's answers, 8 Dec 2026: cases made up by the givers ("Givers make them up"); murder, missing pilot, sabotaged ship;
 // two or three places; talk-down, arrest, fight and chase, the chase in flight too (the getaway ship: an exception in CLAUDE.md);
 // a missing pilot held captive, found dead, hiding or ran off; givers: officials, contacts, strangers, fixers (and aides).
-// Design: BEYOND_DESIGN.md "Walk around step 7: mysteries". UNTUNED: MYS.
+// Design: PLANETFALL_DESIGN.md "Walk around step 7: mysteries". UNTUNED: MYS.
 //   a.tgt.cs  the case, built once from the offer's seed (victim, suspects, culprit, motive, places, clues): the same for a guest
 //   a.ms      what you have done: clues found, suspects asked, your marks, wrong accusations, the stage, a getaway in flight
 const MYS={on:true,p:.45,reach:3,pay:1600,perPlace:300,talk:3,arrest:2,wrongK:.6,ranK:.5,failStand:4,agentP:.35,rel:12,

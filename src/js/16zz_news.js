@@ -1,5 +1,5 @@
 //@src 16zz_news.js
-// ============================================================ the leaders' news box (Beyond, 3 Nov 2026)
+// ============================================================ the leaders' news box (3 Nov 2026)
 // The user's ask: a news report on top of the "Recent" ticker showing the latest position or declaration from a faction's
 // leader, keeping up to three before they fade. Every chronicle entry a leader speaks (it opens with their title and name:
 // a border demand, an embargo, a trade pact, aid, an alliance offer or refusal, a reprisal, war, a ceasefire, a betrayal),

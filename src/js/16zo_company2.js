@@ -1,5 +1,5 @@
 //@src 16zo_company2.js
-// ============================================================ the Company screen, minimal (Beyond screens pass, 3 Nov 2026)
+// ============================================================ the Company screen, minimal (screens pass, 3 Nov 2026)
 // Header: your company's name (your brand's, or your faction's once declared), then credits · Rating · upkeep an hour · bases.
 // Tabs: Allegiance · Holdings · Economy · Jobs (your crews and the jobs you post) · Black market.
 // Holdings is a quiet list of your bases (Lairs, Depots, Stations: icon, name, kind and level, level pips, one status), and a

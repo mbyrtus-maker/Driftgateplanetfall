@@ -1,6 +1,6 @@
 //@src 16x_bases.js
-// ============================================================ your bases drawn in the company style (Beyond, after stage 14)
-// The approved models from tools/previews/beyond_stations.py, in the model pack as by_*: a Lair (level 1 or 2) set into its
+// ============================================================ your bases drawn in the company style (after stage 14)
+// The approved models from tools/previews/stations.py, in the model pack as by_*: a Lair (level 1 or 2) set into its
 // rock, a Depot by level (1 storage; 2 production and hangar; 3 turrets, armour and the life-support ring), and a Station: the
 // core with five hardpoints, each built-on hardpoint carrying its building (shipyard, external storage, defence platform,
 // hangar, forge, market wing) in the order you built them. The pack keeps each model's centre and half-extent (c, h) so the
@@ -11,7 +11,7 @@ const BM={K:{lair:38,depot:48,station:40},hpR:4.6,hpY:-.9,bS:.8,bld:{yard:'by_ya
 const BM_HP=[0,1,2,3,4].map(k=>Math.PI/2+k*2*Math.PI/5);
 // (8 Nov 2026) six base designs, picked on your company profile (looks only: stats, turrets and buildings are the same). Each
 // has a Depot at levels 1-3 and a Station core with the same five hardpoints, so the buildings attach unchanged. Designs 2-6
-// are tools/previews/beyond_base_designs.py, in the pack as by_d<N>_depot1-3 and by_d<N>_core with their turret seats as tp.
+// are tools/previews/base_designs.py, in the pack as by_d<N>_depot1-3 and by_d<N>_core with their turret seats as tp.
 const BM_DESIGNS=[{id:1,name:'Company standard',note:'a drum hub with a docking arm; the Station a tall spine and habitat ring',depot:n=>'by_depot'+n,core:'by_core'},
   {id:2,name:'Wheel',note:'a standing habitat wheel on an axle',depot:n=>'by_d2_depot'+n,core:'by_d2_core'},
   {id:3,name:'Spire',note:'a tall stepped tower with balconies and a needle',depot:n=>'by_d3_depot'+n,core:'by_d3_core'},
@@ -57,7 +57,7 @@ function bmTurrets(R){const T=bmSeats(R);if(T)return T.map(t=>t.p);
 // a base that changes shape (a new level or building, or a new design) re-seats its turrets
 {const o=worldUpdate;worldUpdate=function(dt){const r=o.apply(this,arguments);try{const SE=W&&W.stationEnt,R=SE&&SE.rec;if(SE&&SE._bmShape&&bmOwned(R)){const sh=bmShape(R);if(sh!==SE._bmShape)SE._mt=0}}catch(err){}return r}}
 // Lairs: the rock with the hangar cut into it, and its beacon above
-// (4 Dec 2026) the docking bay is part of the Lair's model now (rock_bay in tools/previews/beyond_stations.py: the mouth is
+// (4 Dec 2026) the docking bay is part of the Lair's model now (rock_bay in tools/previews/stations.py: the mouth is
 // cut level for the turn below, so keep the two in step). The pack keeps the bay's points in model units (MDL.i.by_lairN.bay:
 // m mouth, d facing, st lead-in lamps from the outermost pair in, in the hangar's middle, fg the level 2 forge). Drawn on
 // top of the model here: the lead-in lamps flash in turn toward the mouth, a soft light stands in the hangar, and a level 2

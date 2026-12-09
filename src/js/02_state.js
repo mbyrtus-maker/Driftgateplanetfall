@@ -1,7 +1,7 @@
 //@src 02_state.js
 // ============================================================ galaxy
 const SECTOR_DEFS=[
-  // Beyond's galaxy (approved 2 Nov 2026, tools/previews/beyond_map.py): deep space at the centre round the Bloom, the Wrack
+  // Beyond's galaxy (approved 2 Nov 2026, tools/previews/map.py): deep space at the centre round the Bloom, the Wrack
   // hidden inside it, the freeports in pockets whose two gates both lead into deep space, then the open ring and the cores (drawn spread out from the centre: radius r becomes .48·(r/.48)^.72, so the crowded inner rings have room)
   {id:'bl',name:'The Bloom',x:0.5,y:0.5,kind:'hive',ores:{fe:3,cu:3,ir:3,xc:2}},
   {id:'gs',name:'Glass Shallows',x:0.5,y:0.356,kind:'deep',ores:{cu:4,ir:3,xc:2,au:2}},
@@ -104,10 +104,10 @@ function jamFx(c){const p=W.player;if(!p)return;const f=jamFrac(p),dark=jamDark(
   if(dark)c.fillText(`SYSTEMS OFFLINE · ${Math.max(0,Math.ceil(p.jamOff-W.t))} S`,VW/2,VH/2-40);else{c.fillText(`JAM ${Math.round(f*100)}%`,VW/2,VH-154);c.fillStyle='rgba(183,198,255,.25)';c.fillRect(VW/2-90,VH-148,180,6);c.fillStyle='#b7c6ff';c.fillRect(VW/2-90,VH-148,180*f,6)}
   c.restore()}
 function hostile(a,b){if(!a||!b||a===b)return false;if(S&&S.unb&&(a==='player'||b==='player')){const o=a==='player'?b:a;if(o==='pirate'||o==='neutral')return false;if(o==='brood')return true;if(FAC_IDS.includes(o))return!unbCover(o)}if((a==='brood'&&b==='pirate')||(a==='pirate'&&b==='brood'))return false;if(!STRAT&&W&&W.truce&&isFacSide(a)&&isFacSide(b))return false;
-  // an independent contractor (Beyond): the Brood and the Unbound always, a power only below -50 standing, the Compact never
+  // an independent contractor: the Brood and the Unbound always, a power only below -50 standing, the Compact never
   if((a==='player'||b==='player')&&S&&S.player&&!S.player.sworn)return pilotHostile(S.player,a==='player'?b:a);if(a==='neutral'||b==='neutral'){const o=a==='neutral'?b:a;return o==='pirate'||o==='brood'}const pf=S.player.sworn;if(pf&&((a==='player'&&b===pf)||(b==='player'&&a===pf)))return false;
   const C=S.coal;if(C){const A=a==='player'?pf:a,B=b==='player'?pf:b;if(A&&B&&A!==B&&C.mem.includes(A)&&C.mem.includes(B))return false}
-  // Beyond: between two powers, ships fight only when their relation is Hostile or War (or a truce is turned on a leader)
+  // between two powers, ships fight only when their relation is Hostile or War (or a truce is turned on a leader)
   {const A=a==='player'?pf:a,B=b==='player'?pf:b;if(REL.on&&S&&S.rel&&A&&B&&A!==B&&FAC_IDS.includes(A)&&FAC_IDS.includes(B))return relHostile(A,B)}return true}
 
 // ============================================================ state
@@ -157,7 +157,7 @@ const STN={fdepot:{sMax:1200,hMax:2500,tur:2,dmg:11,range:1200},free:{sMax:3600,
 // balance levers, tuned by simulation so each of the four powers (the Brood included) wins about a quarter of galaxies
 // (tuned for the 2-hour deadline and the 20-minute hold over 18 rounds of simulated galaxies)
 // (Planetfall, 24 Nov: brGraze 1.0 -> .8, the Brood had come back to 26-31% once it could feed its holdings directly again)
-const BAL={carFab:14,carAsk:30,hiveRegrow:240,aiEff:.7,brBuild:1.15,brOff:.55,brLevT:3300,brN:2,brHive:4,antiBrood:1.9,halProsp:.003125,halImp:.0015625,brGrazeCap:300,brGrazeN:5,brGraze:1.6,coal:.35,devGap:1,ext:{halcyon:1,varkesh:1,ostrova:1}};   // ext: each faction's station mining rate (Beyond: tuned 3 Nov 2026 with neutral leaders)
+const BAL={carFab:14,carAsk:30,hiveRegrow:240,aiEff:.7,brBuild:1.15,brOff:.55,brLevT:3300,brN:2,brHive:4,antiBrood:1.9,halProsp:.003125,halImp:.0015625,brGrazeCap:300,brGrazeN:5,brGraze:1.6,coal:.35,devGap:1,ext:{halcyon:1,varkesh:1,ostrova:1}};   // ext: each faction's station mining rate (tuned 3 Nov 2026 with neutral leaders)
 // capital ships come late (user, 1 Dec 2026: "Capitals late in the game"): every side's first launch from hour 3 (was minute 45,
 // with the Brood and the Unbound exempt); a build may start once it would finish by then
 const CAP_GATE=10800;

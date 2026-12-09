@@ -1,5 +1,5 @@
 //@src 16zzf_audience.js
-// ============================================================ an audience with a power's leader (Beyond, 3 Nov 2026)
+// ============================================================ an audience with a power's leader (3 Nov 2026)
 // The user's ask and choices: at a power's station you can request an audience with its leader, once you lead a declared
 // faction. You're told how long until the leader docks there; while the leader is docked (five minutes) you can ask for
 // agreements, paying with your standing with that power. Agreements last a set time. Leaders can refuse: their traits and

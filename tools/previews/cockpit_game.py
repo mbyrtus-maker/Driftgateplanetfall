@@ -2,7 +2,7 @@
 # For each line (Halcyon, Varkesh, Ostrova, Freehold, Unbound): the Medium Fighter's cockpit in flight with a target locked and
 # contacts around, the same with warnings showing (missile inbound, shields down, hull critical), then the cockpits of the
 # other frames (light and heavy fighter, bomber, scout, miner, hauler, corvette). Rendered in the built game in Chromium.
-# Usage: flock /tmp/dgbeyond-browser.lock python3 tools/previews/cockpit_game.py [OUTDIR] [only: a faction] [prefix for file names]
+# Usage: flock /tmp/dgplanetfall-browser.lock python3 tools/previews/cockpit_game.py [OUTDIR] [only: a faction] [prefix for file names]
 #   DG_GAME=/path/to/other/index.html and a prefix of "before_" render the same scenes in another build (the old cockpit).
 import asyncio,json,os,sys
 from playwright.async_api import async_playwright

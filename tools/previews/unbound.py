@@ -7,10 +7,10 @@
 # Nose is +z, up +y; finish() sets the length (fighters 2.0, medium 2.6, heavy 3.2, capitals 3.6-4.6).
 import math
 import numpy as np
-from beyond_hulls import Mesh,LIGHT,MID,DARK,ACC,GLASS,GLOW,WIN,loft,box,plate,barrel,ring,LENS,HEX,lens_role,hex_role,drivebox,loft_top
-from beyond_work import finish,crystal,abox,lights,STAR
-from beyond_recon import dish,SMH,smh_role,seat
-from beyond_capitals import tube,pd,bayat,bridge_varkesh,giant_gun,bore
+from hulls import Mesh,LIGHT,MID,DARK,ACC,GLASS,GLOW,WIN,loft,box,plate,barrel,ring,LENS,HEX,lens_role,hex_role,drivebox,loft_top
+from work import finish,crystal,abox,lights,STAR
+from recon import dish,SMH,smh_role,seat
+from capital_designs import tube,pd,bayat,bridge_varkesh,giant_gun,bore
 PI=math.pi
 OCT=lambda w,h,dx=0,dy=0:[(math.cos(a)*w+dx,math.sin(a)*h+dy) for a in np.linspace(PI/8,2*PI+PI/8,8,endpoint=False)]
 def oct_role(i,j):return ([LIGHT,LIGHT,LIGHT,MID,MID,DARK,DARK,MID][j],[.95,.92,.95,.9,.85,.8,.8,.88][j])

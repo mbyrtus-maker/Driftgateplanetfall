@@ -1,5 +1,5 @@
 //@src 16zw_ports.js
-// ============================================================ docking ports you can see (Beyond, 3 Nov 2026)
+// ============================================================ docking ports you can see (3 Nov 2026)
 // Within 4 km of a station, depot or outpost, each docking port is marked in flight: a pulsing ring on the port, green where
 // you may dock and red where you may not, with a line of approach chevrons running out from it the way you come in. The port
 // nearest you is labelled (DOCK, its distance, and "press F" once you're close enough; NO DOCKING where you're refused).

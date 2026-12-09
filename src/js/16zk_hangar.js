@@ -1,5 +1,5 @@
 //@src 16zk_hangar.js
-// ============================================================ the Hangar (Beyond screens pass, 3 Nov 2026)
+// ============================================================ the Hangar (screens pass, 3 Nov 2026)
 // The per-station Vault is the Hangar: it holds your cargo and the ships you aren't flying, at that station. One sub-tab under
 // Ship holds both (the old Vault and Hangar tabs merged). Berths: 2 at a freeport or a power's station, more at your own Depot
 // (one more per hangar module) or Station (one more with a hangar building). Free hulls are never berthed (as before). Ships

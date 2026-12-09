@@ -1,7 +1,7 @@
 // ============================================================ STEP 8c: the ancient-vault hunts (8 Dec 2026; Opus)
 // The user's answers, 8 Dec 2026: "A new on-foot chain"; inside a vault "Unique on-foot gear, An ancient blueprint, A big haul, A
 // bigger mystery"; "Rare: the full chain; small: short"; the rival "They take some, you can still go"; "Deep places".
-// Design: BEYOND_DESIGN.md "Walk around step 8c". UNTUNED: MHU.
+// Design: PLANETFALL_DESIGN.md "Walk around step 8c". UNTUNED: MHU.
 //   S.hunts  [{id,kind:'rare'|'small',ru (the ship: a ruin site sz 'A', s.hunt=id, hidden), col (the collector's station),
 //            arch (an archive's station), trap (a trapped ruin's id), ug (the rare one's unique gear)}], placed with the galaxy
 //   P.hu     {[id]:{st:'lead'|'chart'|'log'|'frag'|'ship'|'done', arch:0|1, trap:0|1}}  a pilot's progress

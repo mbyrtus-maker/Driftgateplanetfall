@@ -1,12 +1,12 @@
 # Driftgate Beyond: corvette OPTIONS for the user to pick from (preview only). 29 Nov 2026, the user: "free range, and give
 # me three designs for each" of the Halcyon, Ostrova and Freehold corvettes (the Mastiff, Brigand and Matron are approved).
 # Nine hulls, three concepts a line; each keeps only the fundamentals: corvette size, three sockets (spine and both flanks)
-# for the shared one-size pods, a small raised bridge, the line's language. beyond_corvette.py's Egret, Reliquary and Yeoman
-# and its CORVETTES list are untouched until the user picks. Usage: python3 beyond_corvette_options.py OUT.png
+# for the shared one-size pods, a small raised bridge, the line's language. corvette.py's Egret, Reliquary and Yeoman
+# and its CORVETTES list are untouched until the user picks. Usage: python3 corvette_options.py OUT.png
 import sys,os
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
-from beyond_corvette import *
-from beyond_hulls import loft_side
+from corvette import *
+from hulls import loft_side
 from brood import styled as _st
 
 # ============================================================== shared bits for the options
@@ -315,4 +315,4 @@ def sheet(out,ppu=66):
                 ins=RB.render(M,fac,math.radians(yw),math.radians(p),140,170,ppu*.36,zbuf=True);g.rectangle([x0+CW-152,y0+8+q*178,x0+CW-10,y0+180+q*178],outline=(34,40,54));bg.paste(ins,(x0+CW-151,y0+9+q*178),ins)
             g.text((x0+8,y0+RH-98),f'{line.split()[0]} {k} · {nm}',font=fb(18),fill=F);g.text((x0+8,y0+RH-72),note,font=fr(11),fill=(160,166,178));g.text((x0+8,y0+RH-54),f'{len(M.T)} tris fitted',font=fr(10),fill=(110,118,130))
     bg.save(out);print('wrote',out,bg.size)
-if __name__=='__main__':sheet(sys.argv[1] if len(sys.argv)>1 else 'beyond_corvette_options.png')
+if __name__=='__main__':sheet(sys.argv[1] if len(sys.argv)>1 else 'corvette_options.png')

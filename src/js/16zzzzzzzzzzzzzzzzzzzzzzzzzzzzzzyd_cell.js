@@ -1,5 +1,5 @@
 // ============================================================ STEP 6 STAGE 4: capture, the cell, escape and jailbreak (7 Dec 2026; Opus)
-// The user's decisions (BEYOND_DESIGN.md, step 6 decisions; the design doc's Decided list): "go down or get caught and you wake in a
+// The user's decisions (PLANETFALL_DESIGN.md, step 6 decisions; the design doc's Decided list): "go down or get caught and you wake in a
 // cell. Pay a ransom, escape, or wait to be traded. You lose the loadout you carried." The ransom goes to the captor; the gear you
 // carried turns up in a black-market dealer's stock to buy back; waiting it out, everyone is released after a set time with a
 // standing loss with the captor; your ship stays impounded where it docked until you are out; co-op partners get a jailbreak.

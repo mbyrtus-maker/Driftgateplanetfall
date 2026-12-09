@@ -1,5 +1,5 @@
 //@src 16zzt_cap.js
-// ============================================================ Beyond: the ship cap raised (live space stage 6, 6 Nov 2026)
+// ============================================================ the ship cap raised (live space stage 6, 6 Nov 2026)
 // Measured on the test renderer (software WebGL, 1280x720) in a home system: the simulation costs 0.2 ms a frame with 10
 // ships, 0.5 to 0.8 ms with 27 to 58, 1.1 ms with 74; drawing is the cost (software rendering 50 to 83 ms a frame up to 50
 // ships, 100 ms at 58 and over; a real GPU is many times faster). Every ship in a system is now a tracked unit, so the cap is

@@ -1,5 +1,5 @@
 //@src 16zzo_garrison.js
-// ============================================================ Beyond: garrisons (live space stage 2, 6 Nov 2026)
+// ============================================================ garrisons (live space stage 2, 6 Nov 2026)
 // Every station, depot and outpost a power or the Brood holds keeps a garrison: fighters with their kits aboard (the patrol
 // loadout of the power's tier when built). Live they fly as the system's patrol wing (wings of three; the hive keeps two);
 // a ship that breaks off flies home and docks, and launches again with the others once rearmed. Off-screen, when the site

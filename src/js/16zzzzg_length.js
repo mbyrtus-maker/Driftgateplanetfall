@@ -1,5 +1,5 @@
 //@src 16zzzzg_length.js
-// ============================================================ Beyond: game length (user, 11 Nov 2026)
+// ============================================================ game length (user, 11 Nov 2026)
 // "Game length needs to extend to 12-14 hours with the option to go longer." Wars ended at a median of 5.8 h (war check of
 // 10 Nov: 51% before hour 6; the Brood's wins at a median of 3.7 h), about when a pilot can first afford a company.
 // A galaxy carries a length setting, S.glen: 'std' (about 8 hours) or 'long', chosen on the start screen (the user settled
@@ -13,7 +13,7 @@
 //   tempo            the time between any side's offensives is multiplied by this (1 = as before)
 //   truce            1 = the other powers call a truce against a power on the win clock (TRUCE_POWERS; the user turned
 //                    this off on 8 Nov 2026, so it is 0 in every setting and only war checks try it)
-// The values are tuned by war checks (BEYOND_DESIGN.md "Game length"); a tune file sets LEN_SET.std.* or LEN_SET.long.*.
+// The values are tuned by war checks (PLANETFALL_DESIGN.md "Game length"); a tune file sets LEN_SET.std.* or LEN_SET.long.*.
 const LEN_SET={legacy:{quiet:0,full:0,bq:1,floor:0,hold:600,need:20,tempo:1,truce:0},
   std:{quiet:0,full:0,bq:1,floor:21600,hold:1800,need:24,tempo:1,truce:1,truceAt:20},   /* (user, 4 Dec 2026) the truce against a leader back on in Standard, trial: it forms at 20 systems, ends at 18 or fewer (galaxy run: 76% of games ended by hour 7, the hour-5 leader winning 66%) */
   long:{quiet:0,full:0,bq:1,floor:36000,hold:3600,need:24,tempo:1,truce:0}};

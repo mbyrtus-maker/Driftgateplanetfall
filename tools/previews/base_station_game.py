@@ -1,12 +1,12 @@
 # Driftgate Beyond: each base design's Depot 3 beside its bare Station and its Station with five buildings, as the game draws
 # them and at the same in-game scale (one camera distance for every cell), for review (10 Nov 2026).
-# Usage: flock /tmp/dgbeyond-browser.lock python3 tools/previews/base_station_game.py OUT.png [TITLE]
+# Usage: flock /tmp/dgplanetfall-browser.lock python3 tools/previews/base_station_game.py OUT.png [TITLE]
 import asyncio,json,os,sys,tempfile
 from playwright.async_api import async_playwright
 from PIL import Image,ImageDraw,ImageFont
 HERE=os.path.dirname(os.path.abspath(__file__))
 GAME='file://'+os.path.abspath(os.environ.get('DG_GAME',os.path.join(HERE,'..','..','index.html')))
-OUT=os.path.abspath(sys.argv[1] if len(sys.argv)>1 else os.path.join(HERE,'beyond_base_stations.png'))
+OUT=os.path.abspath(sys.argv[1] if len(sys.argv)>1 else os.path.join(HERE,'base_stations.png'))
 TITLE=sys.argv[2] if len(sys.argv)>2 else 'each level with its development modules, at one scale'
 DESIGNS=[(1,'Company standard'),(2,'Wheel'),(3,'Spire'),(4,'Truss cluster'),(5,'Disc'),(6,'Asteroid')]
 # development modules: Depot 1 a storage vault and a defence platform; Depot 2 adds production and a hangar; Depot 3 and the

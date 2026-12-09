@@ -1,5 +1,5 @@
 //@src 16zzzr_stdparts.js
-// ============================================================ Beyond: standard parts and systems at every station (user, 9 Nov 2026)
+// ============================================================ standard parts and systems at every station (user, 9 Nov 2026)
 // "I'm docked at Mirrorwater and standard parts aren't available. Standard parts should start at all stations with all systems
 // with some stock." (Restocking changed 10 Nov 2026, see stdTick.) This reverses part of 3 Nov 2026 ("markets sell only corporations' parts"): the makers' parts stay, and
 // beside them every power's and freeport's market now starts with STD.part of each standard part and STD.sys of

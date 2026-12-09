@@ -1,6 +1,6 @@
 //@src 16j_designs.js
-// ============================================================ faction hull designs (Beyond stage 6, first wave: the fighters)
-// Each power builds each fighter class its own way, with its own model (generated in code: tools/previews/beyond_hulls.py,
+// ============================================================ faction hull designs (design stage 6, first wave: the fighters)
+// Each power builds each fighter class its own way, with its own model (generated in code: tools/previews/hulls.py,
 // packed by tools/build_models.py as dz_*) and its own stats in more than one number. A design replaces the faction's flat
 // trait for that class; classes without a design yet keep the shared model and the trait. AI fleets fly their power's designs.
 // A pilot's design line (P.faction) follows the hull it last bought: a power's yard builds that power's designs, and each
@@ -24,7 +24,7 @@ function designOf(fac,cls){return(DESIGN[fac]||{})[cls]||null}
   B.hull*=k('hull');B.sCap*=k('shield');B.eCap*=k('energy');B.eRegen*=d.regen||k('energy');B.maxSpd*=k('speed');B.thrust*=k('acc');B.turn*=k('turn');B.radius*=k('radius');B.dmg*=k('dmg');B.design=d.name;return B}}
 {const o=vK;vK=function(P,key){const v=o.apply(this,arguments);if(key==='lockK'&&P){const d=designOf(P.faction,P.cls);if(d&&d.lock)return v*d.lock}return v}}
 // the design a dock's yard builds for a class: a power's yard its own, a freeport's the one rolled for it
-// (Beyond, 3 Nov 2026, the user: each freeport a random mix of hulls) every hull a freeport's yard builds is rolled to one
+// (3 Nov 2026, the user: each freeport a random mix of hulls) every hull a freeport's yard builds is rolled to one
 // power's line, work ships and scouts too, so each freeport offers a mix; older saves fill in the classes they lack
 // (user) favouring the nearest power: its line half the time, the other two a quarter each
 function yardNear(id){let best=null,bd=1e9;for(const f of FAC_IDS){const h=HOP[id]&&HOP[id][FAC_HOME(f)];if(h!=null&&h<bd){bd=h;best=f}}return best}
@@ -35,9 +35,9 @@ function yardDesign(c,cls){if(!c||c.kind!=='station')return null;if(c.owner==='n
 // buying a fighter takes this yard's design: your design line becomes that power's (it goes back if the purchase fails)
 {const o=dockAction;dockAction=function(act,arg){if(act==='hull'&&!S.unb){const c=dockCtx(),P=S.player,f=yardDesign(c,arg);if(f&&f!==P.faction){const f0=P.faction;P.faction=f;dockErr='';o.apply(this,arguments);
       if(!String(dockErr).startsWith('✓')){P.faction=f0;return}fitOf(P);if(W&&W.player){refreshPlayerStats();W.player.fac=f}dockErr+=` It's ${/^[AEIOU]/.test(FACTIONS[f].short)?'an':'a'} ${FACTIONS[f].short} design: the ${designOf(f,arg)?designOf(f,arg).name:FAC(f).hulls[arg]}.`;return}}return o.apply(this,arguments)}}
-// every freeport has a yard (Beyond): it builds the faction designs rolled for it, for anyone who can dock
+// every freeport has a yard: it builds the faction designs rolled for it, for anyone who can dock
 {const o=dockCtx;dockCtx=function(){const c=o.apply(this,arguments);if(c&&c.kind==='station'&&c.owner==='neutral'&&!S.unb)c.hulls=true;return c}}
-// ---- the powers' work ships (miners and haulers): their own approved models (tools/previews/beyond_work.py, packed as dz_*).
+// ---- the powers' work ships (miners and haulers): their own approved models (tools/previews/work.py, packed as dz_*).
 // Models only for now: the classes keep Driftgate 1's stats and slots, so no design line or stat changes come with them.
 const WORK_MDL={halcyon:{skiff:'dz_wren',prospector:'dz_plover',dredger:'dz_heron',courier:'dz_tern',freighter:'dz_albatross',bulker:'dz_pelican'},
   varkesh:{skiff:'dz_pick',prospector:'dz_gouge',dredger:'dz_sledge',courier:'dz_runner',freighter:'dz_bulwark',bulker:'dz_rampart'},

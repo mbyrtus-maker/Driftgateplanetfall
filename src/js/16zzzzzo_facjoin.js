@@ -1,6 +1,6 @@
 //@src 16zzzzzo_facjoin.js
 // ============================================================ joining a player's declared faction (28 Nov 2026)
-// The user: "make sure players can join a declared faction". The design (BEYOND_DESIGN, allegiance): any pilot may apply to
+// The user: "make sure players can join a declared faction". The design (PLANETFALL_DESIGN, allegiance): any pilot may apply to
 // swear to another player's declared faction at any time, no standing needed; its founder accepts or denies. A pilot can
 // leave, and apply again, to the same faction or another, whenever they like; the founder's approval is the only gate.
 //  - Who can apply: a pilot who isn't sworn to a power or the Unbound, doesn't lead a faction, isn't already a member, and isn't

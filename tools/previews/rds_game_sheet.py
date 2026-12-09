@@ -2,13 +2,13 @@
 # (Teal & Corvane, Marchgun, Spirewright, Coldwater Prospecting), with no labs, two and four at mixed grades, and four labs
 # offline (its control centre knocked out: the lights dim); and, for scale, a station beside its power's depot and a fighter.
 # Rendered in the built game (index.html) through rdsMesh and the 'rds' entity draw hook, in Chromium at deviceScaleFactor 2.
-# Usage: flock /tmp/dgbeyond-browser.lock python3 tools/previews/rds_game_sheet.py OUT.png
+# Usage: flock /tmp/dgplanetfall-browser.lock python3 tools/previews/rds_game_sheet.py OUT.png
 import asyncio,json,os,sys,tempfile
 from playwright.async_api import async_playwright
 from PIL import Image,ImageDraw,ImageFont
 HERE=os.path.dirname(os.path.abspath(__file__))
 GAME='file://'+os.path.abspath(os.environ.get('DG_GAME',os.path.join(HERE,'..','..','index.html')))
-OUT=os.path.abspath(sys.argv[1] if len(sys.argv)>1 else os.path.join(HERE,'beyond_rds_game.png'))
+OUT=os.path.abspath(sys.argv[1] if len(sys.argv)>1 else os.path.join(HERE,'rds_game.png'))
 ROWS=[('tcy','Halcyon','Teal & Corvane Yards'),('mg','Varkesh','Marchgun Ordnance'),('sw','Ostrova','Spirewright'),('cp','Freeports','Coldwater Prospecting')]
 COLS=[('No labs','a new maker: four empty sockets',[0,0,0,0],False),('Two labs','grades 2 and 4',[2,4,0,0],False),
       ('Four labs','grades 5, 3, 4 and 2',[5,3,4,2],False),('Four labs, offline','control centre knocked out: lights dim',[5,3,4,2],True)]

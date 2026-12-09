@@ -5,7 +5,7 @@
 // counts, XP and Varga's pay), and its getting-ready items until they're met. Click the header to fold it to one line (kept
 // on this device). Before an act opens it shows when the next one does. The chips below it (hold and so on) move down
 // so nothing overlaps.
-const STT={dt:.5,key:'dg_sttrack_fold',noteT:8};let sttT=0,sttH='';const STTN=[];
+const STT={dt:.5,key:'dgplanetfall.sttFold',noteT:8};let sttT=0,sttH='';const STTN=[];
 // story messages land here, not in the Recent feed: the newest shows at the top of the box for a few seconds
 function sttNote(msg,kind){STTN.push({msg:String(msg),kind:kind||'good',t:performance.now()});if(STTN.length>3)STTN.shift();sttT=0}
 function sttNotes(){const n=performance.now();while(STTN.length&&n-STTN[0].t>STT.noteT*1000)STTN.shift();return STTN.map(x=>`<div class="stt-x ${x.kind==='info'?'info':''}">${esc(x.msg.replace(/^[✓★✦]\s*/,''))}</div>`).join('')}

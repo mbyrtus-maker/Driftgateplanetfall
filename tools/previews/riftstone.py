@@ -3,9 +3,9 @@
 # The rift glow uses its own colour ('rift'), unlike any power's.
 import math
 import numpy as np
-from beyond_hulls import Mesh,GLOW,WIN,DARK
-from beyond_capitals import tube
-from beyond_stations import Rock,ROCK,ROCKD,put,frame_y,icosphere
+from hulls import Mesh,GLOW,WIN,DARK
+from capital_designs import tube
+from stations import Rock,ROCK,ROCKD,put,frame_y,icosphere
 
 class Jagged(Rock):
     # a sharper, more broken rock: deeper bumps and flat-cut facets

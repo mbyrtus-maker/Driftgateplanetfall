@@ -1,5 +1,5 @@
 //@src 16zzzh_systraits.js
-// ============================================================ Beyond: makers' systems have a strength and a weakness (user, 8 Nov 2026)
+// ============================================================ makers' systems have a strength and a weakness (user, 8 Nov 2026)
 // "All non-standard parts should have a weakness and a strength." A maker's system (drive, reactor, shield emitter, weapons
 // system, armour, cargo hold, blast rig, payload bay) now carries a trait: one stat up, another down, on top of what its grade
 // gives. The unbranded systems a ship comes with stay standard. The traits act on the pilot whose ship has the system

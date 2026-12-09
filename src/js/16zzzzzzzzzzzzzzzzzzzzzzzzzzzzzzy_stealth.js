@@ -1,5 +1,5 @@
 // ============================================================ STEP 6 STAGE 1: the stealth core (Walk around design, 7 Dec 2026; Opus)
-// The user's decisions are in BEYOND_DESIGN.md, "Walk around step 6: sabotage and heists, the user's decisions". This stage is
+// The user's decisions are in PLANETFALL_DESIGN.md, "Walk around step 6: sabotage and heists, the user's decisions". This stage is
 // the engine every sabotage and heist run is built on. It acts only on a STEALTH run (H.mis.stealth): boardings, wreck walks and
 // every test of them are unchanged, except two things that work on every boarding: X switches your weapon between lethal and
 // stun, and J knocks out an unaware guard from behind with any weapon (it was the sword's alone).

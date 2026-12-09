@@ -1,6 +1,6 @@
 //@src 16zzzzzx_cvconsole.js
 // ============================================================ the Corvette, stage 4: Hangar, Tender, Troops, Intel, Stealth, Prospector (29 Nov 2026)
-// BEYOND_DESIGN.md "Corvette modules", as decided with the user. A central console runs the Hangar, Tender, Intel and
+// PLANETFALL_DESIGN.md "Corvette modules", as decided with the user. A central console runs the Hangar, Tender, Intel and
 // Prospector (key 9 opens it while you fly a corvette; stage 5 lets you stand up from the helm and walk to it).
 //  - Hangar Bay: two berths, each 2 guard drones or 1 fighter. Drone berths give the corvette guard drones (the bay is
 //    refilled at docks like any drone bay; the hangar is its controller). A fighter berth takes a hired wingman: it launches

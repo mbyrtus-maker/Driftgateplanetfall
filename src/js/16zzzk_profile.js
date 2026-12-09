@@ -1,5 +1,5 @@
 //@src 16zzzk_profile.js
-// ============================================================ Beyond: your company profile (user, 8 Nov 2026)
+// ============================================================ your company profile (user, 8 Nov 2026)
 // "When a player is going to buy a depot or station kit they have to first fill out their faction screen. Name of faction.
 // Choose a logo. Choose a depot / station design from a list of six possible pre-created designs. Asteroid bases are one of
 // the choices. Deposit $100k into their faction's treasury to buy initial stock, pay for jobs etc. Set fee rates. Choose a

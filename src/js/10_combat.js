@@ -144,7 +144,7 @@ function blFire(e,P){const h=blHull(P.cls);if(!h)return;if((e.blCd||0)>W.t)retur
   {const H=e===W.player?blSightHit(e,blTgtNow()):(e._blAim&&e._blAim.length===3?{x:+e._blAim[0],y:+e._blAim[1],z:+e._blAim[2]}:null);e._blAim=null;var blAimAt=null;if(H&&isFinite(H.x)){const dx=H.x-ox,dy=H.y-oy,dz=H.z-oz,dl=hyp(dx,dy,dz)||1;if(dl<=blRange(P)*1.05){fx=dx/dl;fy=dy/dl;fz=dz/dl;vx0=vy0=vz0=0;const T=e===W.player?blTgtNow():null;blAimAt={x:H.x,y:H.y,z:H.z,a:T?T.id:null}}}}
   W.blShots=W.blShots||[];W.blShots.push({x:ox,y:oy,z:oz,vx:vx0+fx*sp,vy:vy0+fy*sp,vz:vz0+fz*sp,ttl:blRange(P)/sp,o:blKey(P),side:e.side,P,aim:blAimAt});
   P.blN--;e.blCd=W.t+h.cd;if(!MUTE&&(e===W.player))SFX.missile&&SFX.missile(.5,false)}
-// Beyond (3 Nov 2026): charges aim with the standard gun sight. The sight sits on the nose line 900 m out; a charge flies from
+// (3 Nov 2026): charges aim with the standard gun sight. The sight sits on the nose line 900 m out; a charge flies from
 // the launcher to the point on the targeted rock under that sight (where the camera's line through the sight meets the rock),
 // so it lands where the sight shows, with no separate reticle. Without a rock under the sight it flies along the nose.
 function blSightHit(p,T){if(!T||!W||p!==W.player)return null;qRot(p.q,0,0,1,_f);const sx=p.x+_f.x*900,sy=p.y+_f.y*900,sz=p.z+_f.z*900;let dx=sx-cam.x,dy=sy-cam.y,dz=sz-cam.z;const l=hyp(dx,dy,dz)||1;dx/=l;dy/=l;dz/=l;

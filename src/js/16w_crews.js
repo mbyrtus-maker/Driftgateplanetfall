@@ -1,5 +1,5 @@
 //@src 16w_crews.js
-// ============================================================ AI crews as ships you can see (Beyond, after stage 14)
+// ============================================================ AI crews as ships you can see (after stage 14)
 // Your depot's crews still do their work abstractly, every minute (16o_depots.js), so nothing here moves goods. While a
 // depot's system is loaded, each working crew also flies there as a ship on your side: miners hover at the system's rocks
 // with their beams on, haulers shuttle between the depot and a gate, guards circle the depot and fight what comes near it,

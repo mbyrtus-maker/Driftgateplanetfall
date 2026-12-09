@@ -1,5 +1,5 @@
 //@src 16p_stations.js
-// ============================================================ Stations, their buildings and your capital ships (Beyond stage 11)
+// ============================================================ Stations, their buildings and your capital ships (design stage 11)
 // A Station is an upgraded Depot (a Capital Keel, 2 Depot Frames and a Compact Seal, from its store or your hold). It counts
 // for the system (a Depot doesn't), has a stronger hull and shield, and grows by buildings: each level adds one building of
 // your choice around it, up to five: shipyard, external storage, defence platform, hangar, forge, market wing. Level = the

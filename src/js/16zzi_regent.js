@@ -1,5 +1,5 @@
 //@src 16zzi_regent.js
-// ============================================================ sleep mode: a stand-in leader for your own faction (Beyond, 4 Nov 2026)
+// ============================================================ sleep mode: a stand-in leader for your own faction (4 Nov 2026)
 // The user's ask: when the player is asleep, their faction still reacts. They appoint a leader with two traits (Allegiance tab);
 // it holds the faction while they're away and resigns when they come back. It takes over four ways: the Sleep button, after
 // 15 minutes idle, when a faction-leading guest leaves a multiplayer game, and while the game is closed (the galaxy catches up

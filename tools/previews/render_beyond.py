@@ -1,10 +1,10 @@
-# Renders preview sheets of the Beyond hull designs (tools/previews/beyond_hulls.py) in the game's faction palettes.
+# Renders preview sheets of the Beyond hull designs (tools/previews/hulls.py) in the game's faction palettes.
 # Usage: python3 render_beyond.py OUT.png   (flat-shaded, painter's algorithm, 3x supersampled)
 import math,sys,os
 import numpy as np
 from PIL import Image,ImageDraw,ImageFont
 sys.path.insert(0,os.path.dirname(__file__))
-from beyond_hulls import DESIGNS,FAMILY
+from hulls import DESIGNS,FAMILY
 
 FAC_HEX={'halcyon':'#4fd8d0','varkesh':'#ff7a3d','ostrova':'#b893ff','company':'#f0b24a','freeport':'#e8c878','pirate':'#d8cd98','brood':'#9be35a','wraith':'#bfe3ff','rift':'#ff4fc8','precursor':'#7fb0ff'}
 HULL={'halcyon':[.6,.61,.62],'varkesh':[.43,.41,.4],'ostrova':[.56,.54,.6],'company':[.57,.58,.6],'freeport':[.57,.58,.6],'pirate':[.5,.47,.42],'brood':[.5,.5,.5],'wraith':[.19,.2,.24],'rift':[.3,.28,.3],'precursor':[.6,.62,.6]}
@@ -126,20 +126,20 @@ def family(out,fam=None,title='Driftgate Beyond · Fighters by faction: Light, M
     g.text((24,Hh-26),'Preview only: not in the game yet. Hull names are Driftgate 1\'s faction names for each class.',font=fr(12),fill=(110,118,130))
     bg.save(out);print('wrote',out,bg.size)
 if __name__=='__main__':
-    a=sys.argv[1] if len(sys.argv)>1 else 'beyond_light_fighters.png'
+    a=sys.argv[1] if len(sys.argv)>1 else 'light_fighters.png'
     if 'miners' in a or 'haulers' in a:
-        from beyond_work import WORK
+        from work import WORK
         k=0 if 'miners' in a else 3
         fam=[(f,n,s[k:k+3]) for f,n,s in WORK]
         family(a,fam,'Driftgate Beyond · '+('Miners' if k==0 else 'Haulers')+' by faction: Light, Medium, Heavy',
                tuple(c+(' miner' if k==0 else ' hauler') for c in ('Light','Medium','Heavy')),ppu=60)
     elif 'capitals' in a:
-        from beyond_capitals import CAPITALS
+        from capital_designs import CAPITALS
         family(a,CAPITALS,'Driftgate Beyond · Capital ships by faction',('Escort','Destroyer','Carrier'),ppu=56,cw=560)
     elif 'unbound' in a:
-        from beyond_unbound import UNBOUND
+        from unbound import UNBOUND
         family(a,UNBOUND,'Driftgate Beyond · The Unbound: hulls kitbashed from all three factions',('','',''),ppu=64,cw=520)
     elif 'scouts_bombers' in a:
-        from beyond_recon import RECON
+        from recon import RECON
         family(a,RECON,'Driftgate Beyond · Scouts and bombers by faction',('Scout','Advanced scout','Bomber','Heavy bomber (two seats)'),ppu=78)
     else:family(a) if 'family' in a or 'fighters_by' in a else sheet(a)

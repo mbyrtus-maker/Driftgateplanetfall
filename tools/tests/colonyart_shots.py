@@ -1,6 +1,6 @@
 # Colony art: each stage on a rock world, and colonies on ice, jungle, ocean and gas-giant worlds, by day and at night, from
 # the air, from mid height and from between the towers; landing and take-off frames; tower collision.
-# Screenshots to /tmp/coart_*.png (DG_OUT). Run under flock /tmp/dgbeyond-browser.lock. Arguments filter the shots by name
+# Screenshots to /tmp/coart_*.png (DG_OUT). Run under flock /tmp/dgplanetfall-browser.lock. Arguments filter the shots by name
 # (e.g. `rock_s3 ocean`); DG_OWNER=<halcyon|varkesh|ostrova|neutral|pirate|player> builds the colony as that owner's; `land` runs the landing, take-off and collision part. DG_HUD=1 keeps the HUD in the pictures.
 import asyncio,json,os,sys
 from playwright.async_api import async_playwright

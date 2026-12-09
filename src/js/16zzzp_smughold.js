@@ -1,5 +1,5 @@
 //@src 16zzzp_smughold.js
-// ============================================================ Beyond: the Smuggler's hold, Unbound gear at Scrapheart (user, 9 Nov 2026)
+// ============================================================ the Smuggler's hold, Unbound gear at Scrapheart (user, 9 Nov 2026)
 // "Is there a cargo hold part that makes your cargo size smaller but harder to scan?" — "Add it at Scrapheart."
 //   A cargo hold system (the Loadout's cargo system, in place of the standard or a maker's hold): −20% hold, and a customs scan
 //   that finds contraband in your hold comes out clear half the time (on top of a hidden cargo container's own chance).

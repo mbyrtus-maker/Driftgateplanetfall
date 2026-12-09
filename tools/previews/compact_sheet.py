@@ -2,13 +2,13 @@
 # freeport security and traffic, independent pilots and anything else on the neutral side fly the three powers' hull designs
 # in the Compact's sand colour (src/js/16zzzzf_gfx.js). One of each class in each power's design, drawn in the built game
 # through the same shipMesh call the game makes for a Compact ship ('cz:<line>:neutral'), engines lit.
-# Usage: flock /tmp/dgbeyond-browser.lock python3 tools/previews/compact_sheet.py OUT.png
+# Usage: flock /tmp/dgplanetfall-browser.lock python3 tools/previews/compact_sheet.py OUT.png
 import asyncio,json,os,sys,tempfile,math
 from playwright.async_api import async_playwright
 from PIL import Image,ImageDraw,ImageFont
 HERE=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,HERE)
 from audit_game import JS_SETUP,GAME
-OUT=os.path.abspath(sys.argv[1] if len(sys.argv)>1 else os.path.join(HERE,'beyond_compact.png'))
+OUT=os.path.abspath(sys.argv[1] if len(sys.argv)>1 else os.path.join(HERE,'compact.png'))
 CLS=['interceptor','striker','heavy','scout','scout2','bomber','gunboat','skiff','prospector','dredger','courier','freighter','bulker','constructor','drone']
 LINES=['halcyon','varkesh','ostrova'];CW,CH=330,230
 async def main():

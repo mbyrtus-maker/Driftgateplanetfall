@@ -1,5 +1,5 @@
 //@src 16zi_small.js
-// ============================================================ the smaller items (Beyond, 3 Nov 2026)
+// ============================================================ the smaller items (3 Nov 2026)
 // 1. Beacon rigs and limpet racks are fitted parts, on scout hulls only. A beacon rig flips beacons and is never used up (user,
 //    9 Nov 2026; it used to hold one device a grade); a limpet rack holds one limpet a grade, restocked whenever you dock.
 //    No rig, no beacon flips; no rack, no limpets. Every scout hull comes with a beacon rig (16zzzw_scoutrig.js).

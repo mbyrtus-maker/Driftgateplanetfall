@@ -1,5 +1,5 @@
 //@src 16zzn_miners.js
-// ============================================================ Beyond: station miners (live space stage 1, 6 Nov 2026)
+// ============================================================ station miners (live space stage 1, 6 Nov 2026)
 // Every power's station and depot, the Brood's hive and each outpost a power or the Brood holds keeps a roster of miners,
 // each with its kit (plate, coil, guard drones) aboard. Off-screen the site's ore is its roster's work: the old flat rate at
 // full strength, less for every miner missing. In a live system the roster flies: out at the rocks, home to unload, a

@@ -3,9 +3,9 @@ import math,sys,os
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from render_beyond import rgb,FAC_HEX
 from stations_sheet import fit
-from beyond_faction_stations import FACTION_STATIONS,freeport
+from faction_stations import FACTION_STATIONS,freeport
 from PIL import Image,ImageDraw,ImageFont
-out=sys.argv[1] if len(sys.argv)>1 else 'beyond_faction_stations.png'
+out=sys.argv[1] if len(sys.argv)>1 else 'faction_stations.png'
 YAW,PIT=math.radians(-35),math.radians(24)
 LW,HD,RH=200,74,420;C=[(660,'Station'),(330,'Station from above'),(470,'Depot')]
 W=LW+sum(c for c,_ in C);rows=FACTION_STATIONS+[('freeport','Freeport Compact',freeport,None)];H=HD+RH*len(rows)+30

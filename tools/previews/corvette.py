@@ -12,15 +12,15 @@
 #   Brood "Matron"       - no sockets, grown: a brood-mother with brood sacs for mites, an ovipositor to latch on and infest, spitter polyps
 # Every hull has a small raised bridge with narrow windows. The hulls are built at their final size and not rescaled, so a pod
 # is the same size on every line.
-# Conventions as beyond_hulls.py: nose +z, up +y, a colour ROLE per triangle; built at its final length (5 to 6).
+# Conventions as hulls.py: nose +z, up +y, a colour ROLE per triangle; built at its final length (5 to 6).
 import math
 import numpy as np
-from beyond_hulls import Mesh,LIGHT,MID,DARK,ACC,GLASS,GLOW,WIN,loft,box,cbox,plate,barrel,ring,LENS,HEX,DIA,lens_role,hex_role,on_hull,cheek,loft_top,loft_side,drivebox,vanes,heatvent
-from beyond_work import finish,tube,abox,crystal,SP,STAR
-from beyond_recon import SMH,smh_role,dish,vee_tail
-import beyond_freehold as FH
-import beyond_freehold_capitals as FC
-import beyond_capitals as BC
+from hulls import Mesh,LIGHT,MID,DARK,ACC,GLASS,GLOW,WIN,loft,box,cbox,plate,barrel,ring,LENS,HEX,DIA,lens_role,hex_role,on_hull,cheek,loft_top,loft_side,drivebox,vanes,heatvent
+from work import finish,tube,abox,crystal,SP,STAR
+from recon import SMH,smh_role,dish,vee_tail
+import freehold as FH
+import freehold_capitals as FC
+import capital_designs as BC
 PI=math.pi
 L_POD,W_POD=1.15,.56          # the module envelope: every pod fits a 1.15 x .56 footprint, at most .42 tall
 
@@ -509,7 +509,7 @@ def brigand(pods=(None,None,None),docked=False):
         BC.tube(M,[(sx*.68,-.36,-.2),(sx*.7,-.36,-.2)],[.125,.125],ACC,.85,10)
     if docked:
         # a Skiff latched into the port cradle, belly to the hull (for the sheet: the game hangs the real fighter there)
-        import beyond_unbound as BU
+        import unbound as BU
         K=BU.skiff()
         for t,r in zip(K.T,K.R):M.T.append(np.array([(-.92-v[1],v[0],v[2]-.2) for v in t]));M.R.append(r)
     # the boarding clamp: the tube and its docking ring, two mandibles with teeth, a dorsal hook

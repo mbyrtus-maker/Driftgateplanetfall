@@ -1,6 +1,8 @@
 //@src 01_core.js
 (()=>{
 'use strict';
+// carry three settings over from their pre-Planetfall keys (dgb_ from Beyond, dg_ from Driftgate 1), once, so no pilot loses them
+try{for(const[o,n]of[['dgb_touchOff','dgplanetfall.touchOff'],['dg_comms_min','dgplanetfall.commsMin'],['dg_sttrack_fold','dgplanetfall.sttFold']]){const v=localStorage.getItem(o);if(v!==null&&localStorage.getItem(n)===null)localStorage.setItem(n,v)}}catch(e){}
 // ============================================================ utils
 const TAU=Math.PI*2;
 const rnd=(a,b)=>b===undefined?Math.random()*a:a+Math.random()*(b-a);
@@ -599,7 +601,7 @@ function vrLose(P,crate,s){const vr=vrOf(P.tune);for(const sl in vr){const id='v
 // combat grade curve: how many old-style grade steps each grade is worth for hull, shields, armour, guns, energy and missiles, so an
 // upgrade is an edge, not a wall. Same pilot skill, same hull: Grade 1 beats grade 2 about 40% of the time and grade 3 about 35%, on
 // every hull: MK_HULL gives heavy hulls (longer fights) a smaller step. Engines, holds, blast rigs and payload reloads keep their full steps.
-let MK_LV=[0,0,0.07,0.15,0.28,0.41],MK_K=1;   /* (30 Nov 2026, live) one grade up wins about 60%, grade 5 against grade 1 about 90% (baseline); was 0.178,0.36,0.48,0.6 */const MK_HULL={interceptor:0.9,striker:0.76,heavy:[0.8,0.58],bomber:0.93,gunboat:0.87,wraith:0.52,raider:0.72,corsair:0.91,plunderer:0.48};const MK_TOP=5;/* Beyond: grades 1-5 (AI ships stay at grades 1-3); stronger steps so one grade is worth more than any one variant */let SWARM_K=.35,MSL_K=1;/* swarm micro-missiles were deciding dogfights on their own: now harassment more than a kill */const mkL=t=>MK_LV[clamp(Math.round(t),1,5)]*MK_K;
+let MK_LV=[0,0,0.07,0.15,0.28,0.41],MK_K=1;   /* (30 Nov 2026, live) one grade up wins about 60%, grade 5 against grade 1 about 90% (baseline); was 0.178,0.36,0.48,0.6 */const MK_HULL={interceptor:0.9,striker:0.76,heavy:[0.8,0.58],bomber:0.93,gunboat:0.87,wraith:0.52,raider:0.72,corsair:0.91,plunderer:0.48};const MK_TOP=5;/* grades 1-5 (AI ships stay at grades 1-3); stronger steps so one grade is worth more than any one variant */let SWARM_K=.35,MSL_K=1;/* swarm micro-missiles were deciding dogfights on their own: now harassment more than a kill */const mkL=t=>MK_LV[clamp(Math.round(t),1,5)]*MK_K;
 function mkH(cls,t){const v=MK_HULL[cls];if(v==null)return(CLASSES[cls]&&CLASSES[cls].mkK)||1;return Array.isArray(v)?v[t>=3?1:0]:v}
 // every ship's shield capacity (30 Nov 2026: "globally strengthen shields by a small margin")
 const SHK={k:1.1};   // +10%: Halcyon v Ostrova 44% -> 49%, Varkesh v Ostrova 52% -> 50% (400 live fights each)

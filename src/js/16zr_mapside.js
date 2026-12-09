@@ -1,5 +1,5 @@
 //@src 16zr_mapside.js
-// ============================================================ the map's side panel, minimal (Beyond screens pass, 3 Nov 2026)
+// ============================================================ the map's side panel, minimal (screens pass, 3 Nov 2026)
 // For the picked system, on top: its name (live or from intel), who holds it, its station and your base there; Set course /
 // Clear course; a threat line when a strike is coming at it, with Guards intercept (that base's crews guard it, or a Guard
 // job is posted); then Your forces: your crews based here and every capital of yours, each with a tick box and its status.

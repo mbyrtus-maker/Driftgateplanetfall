@@ -1,6 +1,6 @@
 //@src 16zzzg_rdroll.js
-// ============================================================ Beyond: R&D can fail its trials; R&D is investment (user, 8 Nov 2026)
-// The economy test (BEYOND_DESIGN.md, "Economy test: do slow makers fail and leaders' shares climb?") found R&D quick and
+// ============================================================ R&D can fail its trials; R&D is investment (user, 8 Nov 2026)
+// The economy test (PLANETFALL_DESIGN.md, "Economy test: do slow makers fail and leaders' shares climb?") found R&D quick and
 // certain and share prices falling after every launch. The user: "Add an R&D random roll for success in each launch window.
 // And then we need to fix investment vs product launch."
 //   - The roll: when a project's trials end (its test pilot home, or the trials timer where no flight could go), it succeeds

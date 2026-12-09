@@ -1,5 +1,5 @@
 //@src 16n_holdings.js
-// ============================================================ Lairs and the Company screen (Beyond stage 9)
+// ============================================================ Lairs and the Company screen (design stage 9)
 // A Lair is a contractor's first base: hidden beside a large asteroid in any system with no station. Build one from your hold
 // (a Depot Frame and 6 Alloy Plate) near a large rock, with the comms build order or the Company screen's Holdings tab.
 // Up to four per pilot; one per pilot per system (several pilots can each hide one in the same system).

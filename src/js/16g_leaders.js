@@ -1,5 +1,5 @@
 //@src 16g_leaders.js
-// ============================================================ relations between the powers, and their leaders (Beyond stage 2)
+// ============================================================ relations between the powers, and their leaders (design stage 2)
 // Every pair of powers has a relation, -100..100, starting at 0 (Neutral). Interactions between their own ships and sworn
 // pilots move it: beacon flips, ships destroyed, strikes, captures and razes are negatives; trade pacts, aid and ceasefires
 // are positives. Bands: War below -50 (formally declared), Hostile -50..-10 (ships fight on sight), Neutral -10..25 (trade and
@@ -41,7 +41,7 @@ function warWith(a,b){a=sideNorm(a);b=sideNorm(b);if(!REL.on||!S.rel||!isPow(a)|
 function leaderNew(f,traits,n){const used=new Set(Object.values(S.leaders||{}).map(L=>L.name).concat((S.chron||[]).length?[]:[]));const pool=LEAD_NAMES[f].filter(x=>!used.has(x)&&!(S.leadPast||[]).includes(x));
   return{f,name:pick(pool.length?pool:LEAD_NAMES[f]),title:LEAD0[f].title,traits:traits.slice(0,2),since:S.T,cool:S.T+(S.T<60?rnd(90,200):rnd(REL.leadCool[0],REL.leadCool[1])),grudge:{},n:n||1,
     ship:{sid:FAC_HOME(f),alive:true,back:0,move:S.T+rnd(60,180)}}}
-// Beyond: each galaxy rolls its starting leaders' traits afresh (two different traits each, no two leaders with the same
+// each galaxy rolls its starting leaders' traits afresh (two different traits each, no two leaders with the same
 // pair), so the same story doesn't play out every time; LEADT.mode 'neutral' starts them with none (the balance runs) and
 // 'fixed' uses LEAD0's (Driftgate 1's) pairs
 const LEADT={mode:'random'};
@@ -136,7 +136,7 @@ function relTick(){if(!S||!S.rel)return;
   // a long losing war brings a new leader
   if(Math.random()<.05)for(const f of FAC_IDS){const L=leaderOf(f);if(!L||S.T-L.since<1800)continue;const lost=Object.values((S.loss||{})[f]||{}).reduce((x,y)=>x+y,0),wars=FAC_IDS.filter(g=>g!==f&&(pairOf(f,g)||{}).war);
     if(wars.length&&lost>=14&&wars.some(g=>S.T-pairOf(f,g).warT>1800&&sysCount(g)>sysCount(f)))succession(f,'bled')}
-  // a power cut down or bleeding ships ousts its own leader (Beyond): from 30 minutes into a leader's rule, losing half of the
+  // a power cut down or bleeding ships ousts its own leader: from 30 minutes into a leader's rule, losing half of the
   // systems it held at its best under this leader (at least 5), or 30 ships' worth of recent losses, brings a successor who
   // shares none of the ousted leader's traits; a successor who replaced an ousted leader gets an hour before it can happen again
   {S.lpk=S.lpk||{};const n=controlCounts();for(const f of FAC_IDS){const L=leaderOf(f);if(!L)continue;const k=L.name+L.n;const P=S.lpk[f]&&S.lpk[f].k===k?S.lpk[f]:(S.lpk[f]={k,pk:0});const h=n[f]||0;P.pk=Math.max(P.pk,h);

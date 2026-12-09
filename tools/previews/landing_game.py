@@ -3,7 +3,7 @@
 # tower with its hangar bay seen on approach (wide, with the building and the skyline), close (the field and the hangar), and
 # the moment of flying in; a night view of two of them; a tower on a gas giant and one over water; and a view with a kept open
 # pad and a tower bay together. Rendered in the built game (index.html) in Chromium.
-# Usage: flock /tmp/dgbeyond-browser.lock python3 tools/previews/landing_game.py [OUTDIR] [only: a shot-name prefix]
+# Usage: flock /tmp/dgplanetfall-browser.lock python3 tools/previews/landing_game.py [OUTDIR] [only: a shot-name prefix]
 import asyncio,json,os,sys
 from playwright.async_api import async_playwright
 from PIL import Image,ImageDraw,ImageFont

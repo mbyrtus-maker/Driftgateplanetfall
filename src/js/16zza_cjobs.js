@@ -1,5 +1,5 @@
 //@src 16zza_cjobs.js
-// ============================================================ Comms: Jobs here (Beyond, agreed 3 Nov 2026)
+// ============================================================ Comms: Jobs here (agreed 3 Nov 2026)
 // I opens Command; I again opens Jobs here; I after that steps through the ships around you. Jobs here lists the jobs in
 // this system (the docked board's "here" jobs) that suit your hull (jobFit), best pay first, from this system's station
 // board under the usual hiring rules; with no station that deals with you, what's happening here for the powers that hire

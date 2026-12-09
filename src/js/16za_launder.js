@@ -1,5 +1,5 @@
 //@src 16za_launder.js
-// ============================================================ laundering takes time in a Lair's stash (Beyond, 3 Nov 2026)
+// ============================================================ laundering takes time in a Lair's stash (3 Nov 2026)
 // Stage 9 took the stolen tag off goods the moment they went into a Lair's stash. The design says after a short spell, longer
 // for more tonnes: stolen goods stashed now carry their tag in the stash (L.lt, a list of batches) for 60 s plus 5 s a tonne.
 // Taken out before then, they come out still tagged; once the spell is over the tag is gone. Only tags move: the goods

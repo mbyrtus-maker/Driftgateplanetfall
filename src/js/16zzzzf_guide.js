@@ -1,5 +1,5 @@
 //@src 16zzzzf_guide.js
-// ============================================================ Beyond: the guided start (user, 11 Nov 2026)
+// ============================================================ the guided start (user, 11 Nov 2026)
 // "Stick the onboarding section as an option in the training menu": the top entry of Flight school, "Guided start: your
 // first contract", launches a REAL galaxy exactly as Launch does (same callsign, freeport, role and hull) with a guide on
 // that pilot (P.guide, saved with the game). Solo pilots and hosts only; a guest joins as a normal pilot.

@@ -1,5 +1,5 @@
 //@src 16zzs_crewruns.js
-// ============================================================ Beyond: your crews do real work (live space stage 1b, 6 Nov 2026)
+// ============================================================ your crews do real work (live space stage 1b, 6 Nov 2026)
 // Your depot's crews (16o_depots.js, 16w_crews.js) flew for show while the minute tick did their work. Now:
 //   - a mining crew's ship drills real rocks while the depot's system is open, filling its hold at its hull's rate (skiff 3,
 //     prospector 5, dredger 7 t a minute) and unloading at the depot; out of sight the minute tick mines as before;

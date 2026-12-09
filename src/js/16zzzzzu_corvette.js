@@ -1,11 +1,11 @@
 //@src 16zzzzzu_corvette.js
-// ============================================================ the Corvette, stage 1 (Beyond, 29 Nov 2026)
+// ============================================================ the Corvette, stage 1 (29 Nov 2026)
 // The user: "What could we do for a ship larger than the fighters and bombers but smaller than the capital ships?" ... "Let's
 // build on the Corvette ... it can then be outfitted however you want" ... "Let's limit to three. No fourth upgrade."
-// BEYOND_DESIGN.md "The Corvette" has the decided spec. This stage puts the hull in the game:
+// PLANETFALL_DESIGN.md "The Corvette" has the decided spec. This stage puts the hull in the game:
 //  - the class: hull 600, speed .75, turn 1.0, 40 t hold, radius 53 (between the Heavy Bomber's 20 and the escort's 87.5),
 //    20,000 cr, Pilot level 8. A corvette is the biggest ship a pilot flies directly.
-//  - one hull per line (tools/previews/beyond_corvette.py, approved 29 Nov 2026): Halcyon Egret, Varkesh Mastiff, Ostrova
+//  - one hull per line (tools/previews/corvette.py, approved 29 Nov 2026): Halcyon Egret, Varkesh Mastiff, Ostrova
 //    Chancel, the Freehold Yeoman; the Unbound Brigand and the Brood Matron have their fixed kit and no sockets.
 //  - three module sockets (the model's 'so' points and 'sn' ups), and each fitted module's pod drawn on its socket in the
 //    line's colours (the pods are packed once, cvp_<key>). A ship's fit is e.cvm (three keys or nulls; the player's is P.cvm).
@@ -15,7 +15,7 @@
 CLASSES.corvette={name:'Corvette',hull:600,shield:3,speed:.75,turn:1.0,weapon:1.15,cargo:40,drill:0,radius:53,rack:1,boost:.85,agile:.6,acc:.6,bcost:1.2,seats:4,swarm:2,
   desc:'The biggest ship a pilot flies: a small capital with three module sockets (weapons, payload, hangar, tender, troops, cargo, smuggling, intel, stealth, booster, prospector, mining), each with its own crew seat. Forward guns, a missile rack and a swarm launcher for the pilot.'};
 const CV={price:20000,plv:8,
-  // the twelve modules (the Mining Bay added 29 Nov 2026): the key, its name, what it does in a few words (BEYOND_DESIGN.md "Corvette modules")
+  // the twelve modules (the Mining Bay added 29 Nov 2026): the key, its name, what it does in a few words (PLANETFALL_DESIGN.md "Corvette modules")
   mods:[['weapons','Weapons Bay','A crewed turret: cannon, laser or point defence'],['payload','Payload Bay','Torpedoes, missiles or swarm volleys, crewed'],
     ['hangar','Hangar Bay','Two berths: drones, a fighter or your own ship'],['tender','Tender Bay','Repairs, rearms and charges ships within 400 m'],
     ['troops','Troop Bay','Three companies: take capital ships, board stations, depots and outposts, storm gates, land at drop zones'],['cargo','Cargo Bay','+80 t hold'],['smuggling','Smuggling Bay','30 t hidden from most scans'],

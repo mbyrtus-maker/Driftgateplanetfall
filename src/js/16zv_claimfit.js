@@ -1,5 +1,5 @@
 //@src 16zv_claimfit.js
-// ============================================================ Control Markers are fitted, one per utility slot (Beyond, 3 Nov 2026)
+// ============================================================ Control Markers are fitted, one per utility slot (3 Nov 2026)
 // A power's Control Marker (bought for Halcyon, Varkesh or Ostrova, in that power's colour) is a utility part: it takes a
 // utility slot on a fighter or bomber, and claims only while fitted (in your hold it is just cargo). Fit it on the Loadout
 // screen, from your hold or hangar, or buy one there for a power this station sells to ("Buy & fit"). Holding a fitted beacon

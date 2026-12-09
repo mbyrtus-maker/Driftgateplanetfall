@@ -1,6 +1,6 @@
 //@src 16zzzd_ptraits.js
-// ============================================================ Beyond: pilot traits (agreed with the user 7 Nov 2026)
-// Every AI pilot carries one trait that guides how it flies and fights while alive (BEYOND_DESIGN.md, "Pilot traits"). It sits
+// ============================================================ pilot traits (agreed with the user 7 Nov 2026)
+// Every AI pilot carries one trait that guides how it flies and fights while alive (PLANETFALL_DESIGN.md, "Pilot traits"). It sits
 // under the leader's style (16g_leaders.js: a power's pilots fly like its leader) and leans a pilot one way inside it.
 //   Rolled: when a ship launches (makeNPC), from its role's pool (fighter, scout, bomber, miner, hauler, capital) most of the
 //           time and the universal pool otherwise, Steady the common roll and the extreme traits rare. The Brood have none.

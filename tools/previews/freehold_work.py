@@ -11,13 +11,13 @@
 # dump doors). The haulers' spine is a girder: gantry frames where the clamps hang, dark webs between them, a dorsal ridge
 # and shoulder pipes, a power block astern; the bridge head is a cab wider than the spine. Containers have bevelled ends,
 # end doors, one flank stripe and skids, so three in a row read as three. Structural changes are named at each builder.
-# Work-ship conventions as in beyond_work.py: girth 1.12, mining heads by lens_head (recorded), charge launchers, a gun or two.
+# Work-ship conventions as in work.py: girth 1.12, mining heads by lens_head (recorded), charge launchers, a gun or two.
 import math
 import numpy as np
-from beyond_hulls import Mesh,LIGHT,MID,DARK,ACC,GLASS,GLOW,WIN,loft,box,cbox,plate,barrel,ring,on_hull,cheek,loft_top,loft_side
-from beyond_work import finish,tube,drill,lens_head,launcher,lights
-import beyond_freehold as FH
-from beyond_freehold import band,seams,wing,panels,inlay,cut,inset
+from hulls import Mesh,LIGHT,MID,DARK,ACC,GLASS,GLOW,WIN,loft,box,cbox,plate,barrel,ring,on_hull,cheek,loft_top,loft_side
+from work import finish,tube,drill,lens_head,launcher,lights
+import freehold as FH
+from freehold import band,seams,wing,panels,inlay,cut,inset
 PI=math.pi
 
 def RR(w,h,c,dx=0.0,dy=0.0,k=4):
@@ -76,7 +76,7 @@ def tip_pod(M,x,y,z0,z1,r):
     # a wing-tip pod: a slim tube with a pointed nose and a running light in it
     tube(M,[(x,y,z0),(x,y,z0+.04),(x,y,z1-.07),(x,y,z1)],[r*.6,r,r,r*.45],MID,.95,8);FH.lamp(M,(x,y,z1),r*.62)
 def wing_slab(M,sx,poly,y,th,k,x0,pan,d=.045):
-    # a bevelled wing (see beyond_freehold.wing) with a company panel cut to its planform between the spans in pan
+    # a bevelled wing (see freehold.wing) with a company panel cut to its planform between the spans in pan
     wing(M,sx,poly,y,th,k=k,x0=x0);panels(M,sx,poly,y,th,pan,d=d,k=k,x0=x0)
 def bridge(M,B,c,r,sq):
     # (28 Nov 2026, the user: fix the cockpits) a bridge hump rising out of the hull top aft and running down to the bow, with

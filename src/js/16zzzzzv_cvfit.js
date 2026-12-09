@@ -1,6 +1,6 @@
 //@src 16zzzzzv_cvfit.js
 // ============================================================ the Corvette, stage 2: modules as parts, fitting, mass (29 Nov 2026)
-// BEYOND_DESIGN.md "Corvette modules": "We will need a new category called Corvette Parts." Each of the eleven modules is a
+// PLANETFALL_DESIGN.md "Corvette modules": "We will need a new category called Corvette Parts." Each of the eleven modules is a
 // real part (cv_<key>), built from components like any other: fabricated at a dock (Trade → Fabricate → Corvette Parts),
 // sold in a market's Corvette Parts group where a station has them in store. The powers' home stations and the freeports
 // build one of each now and then from their own stores (mass conserved, nothing created). A fitted module belongs to the ship:

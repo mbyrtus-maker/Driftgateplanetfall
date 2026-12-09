@@ -2,7 +2,7 @@
 # For each line (Halcyon, Varkesh, Ostrova): a station port, a carrier, a destroyer and an escort, each in a close approach
 # view (the hangar through the field) and a wider view; the corvette's Hangar Bay module; and the Unbound Ravager, a freeport
 # and the Brood's Hive Ship and Gullet (a membrane, not a field). Rendered in the built game (index.html) in Chromium.
-# Usage: flock /tmp/dgbeyond-browser.lock python3 tools/previews/bays_game.py [OUTDIR] [only: a faction or shot-name prefix]
+# Usage: flock /tmp/dgplanetfall-browser.lock python3 tools/previews/bays_game.py [OUTDIR] [only: a faction or shot-name prefix]
 import asyncio,json,os,sys
 from playwright.async_api import async_playwright
 from PIL import Image,ImageDraw,ImageFont

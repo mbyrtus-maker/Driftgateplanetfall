@@ -1,5 +1,5 @@
 //@src 16zt_fees.js
-// ============================================================ your base's fees (Beyond, agreed 3 Nov 2026)
+// ============================================================ your base's fees (agreed 3 Nov 2026)
 // At a Depot or Station you own you set three fees, each between a minimum and a maximum (reworked 9 Nov 2026, the user: "should
 // be a per transaction fee, services fee (credits not percentage) and docking fee (default 0)"; it used to be a sell price %,
 // a buy offer % and a services %):

@@ -9,12 +9,12 @@
 # longer noses, plating seams and company bands; the collar ends in a tail cone and a bell nozzle; wings, blades and fins are
 # bevelled slabs with knife edges (they were flat plates), their panels cut to the planform; nacelles are small pod-and-collar
 # engines; each hull has a silhouette of its own (see each builder).
-# Same conventions as beyond_hulls.py: nose +z, up +y, a colour ROLE per triangle; finish() sets the length.
+# Same conventions as hulls.py: nose +z, up +y, a colour ROLE per triangle; finish() sets the length.
 import math
 import numpy as np
-from beyond_hulls import Mesh,LIGHT,MID,DARK,ACC,GLASS,GLOW,WIN,loft,box,plate,barrel,ring,on_hull,cheek,loft_top,loft_side,DIA
-from beyond_work import finish,tube
-from beyond_recon import torpedo,seat,dish,limpets
+from hulls import Mesh,LIGHT,MID,DARK,ACC,GLASS,GLOW,WIN,loft,box,plate,barrel,ring,on_hull,cheek,loft_top,loft_side,DIA
+from work import finish,tube
+from recon import torpedo,seat,dish,limpets
 PI=math.pi
 N=16
 

@@ -1,5 +1,5 @@
 //@src 16k_makers.js
-// ============================================================ makers: the corporations (Beyond stage 7)
+// ============================================================ makers: the corporations (design stage 7)
 // Each power hosts two makers and each freeport two more. A maker's works sit at its home station and turn components from
 // that station's market into its products at a set rate, for sale on that market. A maker's part is the slot part with the
 // maker's trait: a strength and usually a weakness. Fitted, upgraded or moved, a maker's part keeps its maker.

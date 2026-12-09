@@ -22,12 +22,12 @@
 # Structural changes are named at each builder.
 import math
 import numpy as np
-from beyond_hulls import Mesh,LIGHT,MID,DARK,ACC,GLASS,GLOW,WIN,loft,box,plate,ring,on_hull,loft_side,loft_top
-from beyond_work import finish,lights
-from beyond_capitals import tube,pd,spots,mouth,bayat,shieldgen,windows,sidewin,bore
-from beyond_recon import dish
-import beyond_freehold as FH
-from beyond_freehold import cut,inset
+from hulls import Mesh,LIGHT,MID,DARK,ACC,GLASS,GLOW,WIN,loft,box,plate,ring,on_hull,loft_side,loft_top
+from work import finish,lights
+from capital_designs import tube,pd,spots,mouth,bayat,shieldgen,windows,sidewin,bore
+from recon import dish
+import freehold as FH
+from freehold import cut,inset
 PI=math.pi
 # ------------------------------------------------------------------ shared shapes, kept local
 def RR(w,h,c,dx=0.0,dy=0.0,k=4):

@@ -1,5 +1,5 @@
 //@src 16zm_market2.js
-// ============================================================ the graphical market (Beyond screens pass, 3 Nov 2026)
+// ============================================================ the graphical market (screens pass, 3 Nov 2026)
 // Trade → Market shows tiles grouped as Ore, Components, Weapons, Utility parts and Payload (a filter for each), each with
 // its icon, price here, a stock meter and a mark (▲ wanted here, ▼ oversupplied). Your hold is a coloured bar on top. Pick a
 // tile: buy, sell and galaxy-average prices (from your scans), the price here while you've watched it, a quantity slider with

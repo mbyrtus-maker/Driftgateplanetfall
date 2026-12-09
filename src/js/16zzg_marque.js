@@ -1,5 +1,5 @@
 //@src 16zzg_marque.js
-// ============================================================ Scrapheart's own tabs; letters of marque (Beyond, 3 Nov 2026)
+// ============================================================ Scrapheart's own tabs; letters of marque (3 Nov 2026)
 // The user's asks: docked at Scrapheart (the Wrack), the top tabs have their own names: Overview, Plunder (Trade), Tavern
 // (Jobs), Ship, Marques (Allegiance). On Marques an independent pilot can take a power's letter of marque and fly its
 // privateer flag: while flying it you count as one of that power's own (its ships are friends; its enemies' ships attack you

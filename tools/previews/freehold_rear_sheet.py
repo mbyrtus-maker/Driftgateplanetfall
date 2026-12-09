@@ -5,16 +5,16 @@ sys.path.insert(0,os.path.dirname(__file__))
 import render_beyond as RB
 from PIL import Image,ImageDraw,ImageFont
 for k,v in {'fh_blue':'#4f86c6','fh_amber':'#f0b24a','fh_red':'#d8504a','fh_green':'#5fbf7a','fh_purple':'#a37ad8'}.items():RB.FAC_HEX[k]=v;RB.HULL[k]=[.6,.61,.62]
-from beyond_freehold import FREEHOLD
-from beyond_freehold_work import FREEHOLD_WORK
-from beyond_freehold_capitals import FREEHOLD_CAP
+from freehold import FREEHOLD
+from freehold_work import FREEHOLD_WORK
+from freehold_capitals import FREEHOLD_CAP
 def groups(sig):
     G=[]
     for (row,ships),f in zip(FREEHOLD,('fh_blue','fh_amber','fh_red')):G.append((row,f,[(n,c,fn) for n,c,fn in ships]))
     for (row,ships),f in zip(FREEHOLD_WORK,('fh_green','fh_purple')):G.append((row,f,[(n,c,fn) for n,c,fn in ships]))
     G.append(('Capitals','fh_blue',[(n,c,fn) for n,c,fn,_ in FREEHOLD_CAP]))
     if sig:
-        from beyond_freehold_lodestar import lodestar
+        from freehold_lodestar import lodestar
         G.append(('Signature','fh_blue',[('Lodestar','Signature bomber',lodestar)]))
     return G
 def cell(M,fac,W,H):
@@ -38,4 +38,4 @@ def main(out,sig=True):
             g.rectangle([x0+CW-165,y0+12,x0+CW-10,y0+128],outline=(34,40,54));bg.alpha_composite(st,(x0+CW-165+(155-st.width)//2,y0+14+(114-st.height)//2))
             g.text((x0+10,y0+CH-44),n,font=fb(18),fill=F);g.text((x0+10,y0+CH-22),cl,font=fr(12),fill=(130,138,150))
     bg.convert('RGB').save(out);print('wrote',out,bg.size)
-if __name__=='__main__':main(sys.argv[1] if len(sys.argv)>1 else 'beyond_freehold_rear.png','--no-sig' not in sys.argv)
+if __name__=='__main__':main(sys.argv[1] if len(sys.argv)>1 else 'freehold_rear.png','--no-sig' not in sys.argv)

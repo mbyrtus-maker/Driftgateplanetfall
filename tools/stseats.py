@@ -67,7 +67,7 @@ def seats(M,K,size,avoid=(),want=(),log=None,ports=()):
     # (every rim ray finds hull, within a turntable's radius of level), nothing stands in the turret's own space or close round
     # it, and the guns have open sky (most of 24 rays out to 75 degrees off its up run 70 m clear). Each of the K directions the
     # game used to spread the turrets in then takes the best seat near it: close to its direction, a low barbette, open sky.
-    from beyond_capitals import tube
+    from capital_designs import tube
     P=np.array(M.T,float).reshape(-1,3,3);lo=P.reshape(-1,3).min(0);hi=P.reshape(-1,3).max(0);c=(lo+hi)/2;half=float((hi-lo).max()/2);w=size/half
     T=(P-c)*w;TC=T.mean(1);V=np.concatenate([T.reshape(-1,3),TC]);R=RAD;out=[];noms=nominal(K);ext=np.abs(T.reshape(-1,3)).max(0)
     def near(q,r):return T[np.linalg.norm(TC-q,axis=1)<r+np.linalg.norm(T-TC[:,None,:],axis=2).max(1)]

@@ -3,9 +3,9 @@ import math,sys,os
 import numpy as np
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from render_beyond import render,rgb,FAC_HEX,rot
-from beyond_riftstone import riftstone,plain_rock
+from riftstone import riftstone,plain_rock
 from PIL import Image,ImageDraw,ImageFont
-out=sys.argv[1] if len(sys.argv)>1 else 'beyond_riftstone.png'
+out=sys.argv[1] if len(sys.argv)>1 else 'riftstone.png'
 class _M:pass
 def centred(M):
     T=np.array(M.T);cen=(T.reshape(-1,3).max(0)+T.reshape(-1,3).min(0))/2;N=_M();N.T=list(T-cen);N.R=M.R;return N,T-cen

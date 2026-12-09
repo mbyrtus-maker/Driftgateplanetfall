@@ -1,7 +1,7 @@
 # A tighter look than mdlcheck.py for parts that hang off their model (14 Nov 2026, after the Cairn's canopy: it floated
 # 0.015 clear of the hull, under mdlcheck's 0.02 report line and over its 0.012 "touching" line, so nothing was reported).
 # Lists every group of parts that is not within EPS of the rest of its model, with the gap (model half-size = 1), where it
-# is and how big. Most of what it lists is small or meant (see the notes in BEYOND_DESIGN.md); it is for looking, not a gate.
+# is and how big. Most of what it lists is small or meant (see the notes in PLANETFALL_DESIGN.md); it is for looking, not a gate.
 # Usage: python3 tools/mdlgaps.py [model ...] [min=0.008] [json=OUT.json]      (no names: every model in the pack)
 import sys,json,base64,gzip,os,numpy as np
 R=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,R);import mdlcheck as M

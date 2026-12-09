@@ -1,5 +1,5 @@
 //@src 16zzzb_aipilots.js
-// ============================================================ Beyond: AI pilots buy makers' parts like a player (7 Nov 2026)
+// ============================================================ AI pilots buy makers' parts like a player (7 Nov 2026)
 // The user (7 Nov 2026): "AI soaks should work just like player purchases". An AI pilot with a hull of its own and pay of its
 // own buys, fits and replaces makers' parts on the markets the way a pilot does: at the Market's price (mkPartPrice: the
 // station's price for the part, stPrice, and the pilot's market fee for its hull), off the station's shelf, the maker credited

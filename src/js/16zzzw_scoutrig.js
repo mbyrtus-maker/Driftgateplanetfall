@@ -1,5 +1,5 @@
 //@src 16zzzw_scoutrig.js
-// ============================================================ Beyond: every scout comes with a beacon rig (user, 9 Nov 2026)
+// ============================================================ every scout comes with a beacon rig (user, 9 Nov 2026)
 // "Scout should come with a beacon rig and it should not be used up when claiming a beacon." (The rig is never used up: see
 // 16zi_small.js.) A pilot docked at a station in a scout hull (Scout, Pathfinder, the Unbound's skiff) with no beacon rig
 // fitted gets one fitted, once for each hull it takes up: from its own vault if it keeps one there, else from the station's

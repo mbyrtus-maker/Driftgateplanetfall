@@ -42,7 +42,7 @@ const JOB_BIG=['fe','cu','ir','plate'],JOB_BAND={s:.5,m:.33,l:.17};
 function jobSize(item,n0){const b=wpick(JOB_BAND);if(b==='s'||!JOB_BIG.includes(item))return{n:n0,t:1};const r=b==='m'?[60,100]:[100,180];return{n:Math.max(n0,Math.round(rnd(r[0],r[1])/Math.max(1,mass(item)))),t:b==='m'?1.5:2}}
 const JOB_PART=10;   // partial deliveries: at least a quarter of the job, or 10 units, whichever is less
 function jobMin(k){return Math.min(k.n,JOB_PART,Math.ceil((k.n0||k.n)/4))}
-// delivery contracts (Beyond): every power posts them, up to three open each, for any contractor in good enough standing
+// delivery contracts: every power posts them, up to three open each, for any contractor in good enough standing
 function scheduleContract(){
   if(S.unb)return;const open=FAC_IDS.filter(x=>S.contracts.filter(c=>c.fac===x&&!c.st&&!c.blk).length<3);if(!open.length)return;const f=pick(open);
   const item=wpick({plate:3,wire:3,coil:2,ir:2,xc:1.5,lattice:.8}),js=jobSize(item,item==='plate'||item==='wire'?ri(6,14):item==='coil'?ri(3,6):item==='ir'?ri(10,24):item==='xc'?ri(8,18):ri(2,3)),n=js.n;

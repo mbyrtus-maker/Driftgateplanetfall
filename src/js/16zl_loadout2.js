@@ -1,5 +1,5 @@
 //@src 16zl_loadout2.js
-// ============================================================ the Loadout screen (Beyond screens pass, 3 Nov 2026)
+// ============================================================ the Loadout screen (screens pass, 3 Nov 2026)
 // Ship → Hangar (was Systems): a top-down schematic of your ship with every weapon and utility slot labelled around it
 // (its part, icon and grade pips) and a strip of its systems below. Click a slot or a system; the panel on the right shows it:
 //   - a part: its trait (maker's, your brand's, a Rift Shard's), its grade, the next upgrade with what you have of each

@@ -741,7 +741,7 @@ function cdsHtml(){const P=S.player,p=W.player,torp=CLASSES[P.cls].torp,cap=pRac
   {const l=W.flareCd||0;out.push(cdItem('Flares',null,1-l/5,l))}
   {const l=Math.max(0,(P.distT||0)-S.T);out.push(cdItem('Distress',null,1-l/90,l))}
   return out.join('')}
-let cmSig={s:''};try{if(localStorage.getItem('dg_comms_min')==='1')setTimeout(()=>{const c=$('hComms');if(c){c.classList.add('min');$('cmTog').textContent='show';$('cmHead').setAttribute('aria-expanded','false')}},0)}catch(e){}
+let cmSig={s:''};try{if(localStorage.getItem('dgplanetfall.commsMin')==='1')setTimeout(()=>{const c=$('hComms');if(c){c.classList.add('min');$('cmTog').textContent='show';$('cmHead').setAttribute('aria-expanded','false')}},0)}catch(e){}
 function commsUpdate(){const P=S.player,dl=Math.max(0,(P.distT||0)-S.T),fc=W.flareCd||0,nEv=innerHeight>=940?8:innerHeight>=820?6:5,last=FEED.slice(-nEv);
   $('hCds').innerHTML=cdsHtml();
   const ops=friendlyOps().filter(o=>o.kind==='local'||S.unb).slice(0,3),osig=ops.map(o=>o.label+opWhen(o)).join('~');

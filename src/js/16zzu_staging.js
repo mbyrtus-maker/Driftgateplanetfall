@@ -1,5 +1,5 @@
 //@src 16zzu_staging.js
-// ============================================================ Beyond: the Varkesh foundries and forward staging (6 Nov 2026)
+// ============================================================ the Varkesh foundries and forward staging (6 Nov 2026)
 // Two game rules the user chose to bring live space back into balance (no hidden mining rates).
 //
 // The Varkesh foundries (Varkesh's third perk, with its tougher hulls): the Dominion turns its ore into Alloy Plate and Conduit
@@ -12,7 +12,7 @@
 // at its forward depot, the one nearest a hostile system, shipped out from home by convoy (raidable). An offensive whose force
 // the staging stock can supply launches from there instead of from home: its force is taken from the staging stock (and what
 // home had set aside for it goes back into the warehouse), so the strike group flies a short way to its target.
-// Both switched off after the balance checks (6 Nov 2026, see BEYOND_DESIGN.md): on: true turns each back on.
+// Both switched off after the balance checks (6 Nov 2026, see PLANETFALL_DESIGN.md): on: true turns each back on.
 const VF={on:false,keep:40,depot:12};
 const STG={on:false,kit:{plate:36,wire:24,coil:14,missile:10,torpedo:10},every:180,min:1};
 // ---- the Varkesh foundries

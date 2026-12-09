@@ -1,5 +1,5 @@
 //@src 16zzx_surge.js
-// ============================================================ Beyond: Brood surges (6 Nov 2026; the user's proposal of 5 Nov, built)
+// ============================================================ Brood surges (6 Nov 2026; the user's proposal of 5 Nov, built)
 // The more the powers fight, the more the Brood surges: the salvage their wars leave behind fills a galaxy-wide surge meter;
 // full, the Brood throws one big, telegraphed wave at one system on the edge of its space, and the meter empties.
 //   - The meter: every ship destroyed and every load blown into debris adds its worth (a capital a lot, a fighter a little),

@@ -1,5 +1,5 @@
 //@src 16o_depots.js
-// ============================================================ Depots, your market, your AI crews and the Economy (Beyond stage 10)
+// ============================================================ Depots, your market, your AI crews and the Economy (design stage 10)
 // A Depot is your first open base: on every map, with Driftgate 1's depot modules (storage, production, defence, armour,
 // hangar, life support), a market, and a hangar for AI crews. Upgrade a Lair in place (2 Depot Frames, from your hold or its
 // stash, while docked there) or build one fresh in a system with no station (2 Depot Frames in your hold).

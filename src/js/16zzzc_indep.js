@@ -1,6 +1,6 @@
 //@src 16zzzc_indep.js
-// ============================================================ Beyond: independent pilots (agreed 7 Nov 2026, built 7 Nov 2026)
-// A standing population of independent AI contractors living the player's life on a small scale (BEYOND_DESIGN.md,
+// ============================================================ independent pilots (agreed 7 Nov 2026, built 7 Nov 2026)
+// A standing population of independent AI contractors living the player's life on a small scale (PLANETFALL_DESIGN.md,
 // "Proposal: independent pilots" and "Independent pilots: agreed"). Each is a tracked pilot (S.ind.list) with a name, a home
 // freeport, a hull and its fitted makers' parts (I.kit), a hold (I.hold), a purse (wallet ind_<id> in S.econ.treasury), a
 // Contractor Rating (I.rp) and standing with the powers (I.stand), and a personality (I.pt, 16zzzd_ptraits.js).
