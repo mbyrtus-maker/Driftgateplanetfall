@@ -11,7 +11,7 @@
 //  - gear from the body itself (tools/people.py: hair, a vest, shoulder and knee pads, a belt, boots, each a band of the
 //    body's faces stood off it, so it bends with it) by role; the old helmet for roles that wear one; the long gun in the right hand (its muzzle
 //    feeds n._mz as before)
-const WKP={ready:false,err:0,fade:.25,cap:60,
+const WKP={ready:false,err:0,fade:.25,cap:80,
   helm:.92,headY:.06,slim:.92,tex:false,
   clip:{}};
 // ---- loading the pack
@@ -88,7 +88,10 @@ function wpDraw(H,rel,t){const g=wpInit(),P=g.P,L=(H.Pl.npc||[]).concat(H.guests
   const sx=WKLOOK.sx;if(P.u.uTx)G.uniform4f(P.u.uTx,WKP.tex&&WKLOOK.tex?-sx[0]:0,sx[1],sx[2],sx[3]);G.uniform3fv(P.u.uEm,ZERO3);G.uniform1f(P.u.uA,1);
   for(let i=0;i<5;i++)G.enableVertexAttribArray(i);
   let drawn=0;const extra=[];
-  try{for(let i=0;i<L.length&&drawn<WKP.cap;i++){const n=L[i],F=n.fig,o=_iwo[i];if(!F||!o||n._x===undefined||o.n!==n)continue;const dy=Math.abs(o.y-H.y),d=hyp(o.x-H.x,o.z-H.z);if(dy>9||d>IW_PPL.far)continue;
+  // the nearest WKP.cap people (a crowded room has more than the cap: the far ones are left out, never the ones beside you)
+  const ord=[];for(let i=0;i<L.length;i++){const n=L[i],o=_iwo[i];if(!n.fig||!o||n._x===undefined||o.n!==n)continue;const dy=Math.abs(o.y-H.y),d=hyp(o.x-H.x,o.z-H.z);if(dy>9||d>IW_PPL.far)continue;ord.push([d+dy,i])}
+  if(ord.length>WKP.cap)ord.sort((a,b)=>a[0]-b[0]);
+  try{for(let j=0;j<ord.length&&drawn<WKP.cap;j++){const i=ord[j][1],n=L[i],F=n.fig,o=_iwo[i];
       const bd=g.B[(prHash('wpb'+(n.name||'')+i+(F.ph||0))&1)],s=wpChoose(n,F,t),st=F.wp||(F.wp={c:s.c,t0:t,p:null});
       if(st.c!==s.c){st.p={c:st.c,t:st.lt===undefined?0:st.lt,loop:st.loop};st.c=s.c;st.t0=t}st.lt=s.t;st.loop=s.loop;const k=st.p?clamp((t-st.t0)/WKP.fade,0,1):1;if(k>=1)st.p=null;
       const S=wpPose(bd,s,st.p,k);
