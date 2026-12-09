@@ -7325,3 +7325,21 @@ choices scattered over both columns. Now (`562_cvfit.js` `cvFitHtml`, `565_cvmod
   (8 early surges, median hour 8.5), Varkesh 15%, Halcyon 13%, Ostrova 13%, **none by hour 48 40%** (was 10 to 15%). Brood at 20%
   is within the 10 to 20% Matt accepts (from 10% in the run before: not traced, possibly noise at 40 galaxies).
 - Not done: the Wire and Coil shortage that keeps every power short of a carrier.
+
+### Capitals get built; the Brood waits 12 hours (Matt, 9 Dec 2026: "Fix that. Also put a less severe timer in the brood"; built, test copy only)
+- **Why every power was short of Wire and Coil for a capital (traced):** a capital project (`628_reserve.js`) funds only from what is
+  above a quarter hour of operations (`resOps`: 100 to 170 Coil and about 100 Wire a quarter hour, spent by campaign and planned
+  offensives, threat responses and distress calls), and the workshop turns new Wire into Coil and Coil into missiles in the same pass.
+  Copper came in at about 14,000 a power-hour but nothing was ever left over, so escorts and carriers sat at 65 to 99% for hours.
+- **Built (`945_comeback.js`):** in a persistent galaxy a capital project (shipyard, carrier, destroyer, escort) takes what it lacks
+  from the warehouse and fleet stores whatever operations would keep back, before and after each workshop conversion and after each
+  industry pass; while it still lacks Wire, Coil, Plate, missiles or torpedoes the power holds back new offensives (planned and
+  campaign; defence is never held). Spot checks at hour 24: projects complete within minutes, and the beaten powers field carriers.
+- **The Brood's wait (`921_broodclaim.js`, `BRCLAIM.cut`):** its hold can start 12 h into a galaxy and 12 h after the last Ascendancy
+  (the powers wait 24 h).
+- **Effect (40 galaxies, 48 h, with the tier, import and grace rules):** hours 24 to 48: leader median 20.5, second place 10.5 (5 or more
+  in 79% of hours), the lead changing hands 11 times. First Ascendancy: Halcyon 28%, Varkesh 13%, Ostrova 10%, **Brood 3%**, none by
+  hour 48 48%. The Brood still ran away early in 4 of 40 galaxies (36 systems) but only one held through hour 18.
+- **What-ifs replayed from the hourly counts (approximate):** Brood wait 6 h or none: Brood 8%; powers' hold 20 systems for 4 h:
+  none by hour 48 20%; 16 systems for 6 h: none 5%. Matt (9 Dec 2026): "We may have to look at ascendancy and legend points and change
+  one or the other": to decide.

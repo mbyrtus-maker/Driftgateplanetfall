@@ -25,3 +25,25 @@ TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(S&&!S.traini
 //   against tier 1 and the beaten powers couldn't size a strike they could win. In a persistent galaxy a power keeps the highest
 //   tier it has reached (S.tierPk); losing a forge no longer takes its shipwrights' know-how with it.
 {const o=factionTier;factionTier=function(f){const t=o.apply(this,arguments);try{if(S&&S.glen==='persist'&&FAC_IDS.includes(f)){const P=S.tierPk=S.tierPk||{};if(t>(P[f]||0))P[f]=t;return Math.max(t,P[f])}}catch(e){}return t}}
+// - Capitals get built (Matt, 9 Dec 2026: "Fix that", on every power being short of Wire and Coil for a carrier): a project
+//   (628_reserve.js) that has stalled took what was on hand once a minute, but Coil and Wire are spent as fast as the workshop makes
+//   them (campaign and planned offensives, threat responses), so at the minute mark there was none and carriers sat at 70 to 99%
+//   for hours. In a persistent galaxy a stalled project (or one 90% funded) also draws its missing goods straight after each
+//   industry pass, before the strikes take them.
+//   A capital project (shipyard, carrier, destroyer, escort) counts as stalled from the start: operations kept a running quarter
+//   hour of Wire and Coil back from it, and at the rate offensives spend them it never got any.
+//   It also holds back new offensives (planned and campaign) while such a project still lacks goods the strikes use, so the next
+//   few minutes' Wire, Coil, Plate and missiles go to it; defence (threat responses, distress calls) is never held back.
+let CMB_IN=0;
+function cmbLate(f){const P=RES.on&&S.res&&S.res[f]&&S.res[f].proj;if(!P)return null;if(['car','dst','esc','yard'].includes(P.k))return P;const pr=resProg(P);return pr>=RES.near||(P.lastP!=null&&pr<=P.lastP+1e-9&&S.T-(P.lastT||P.since||S.T)>=RES.stuck)?P:null}
+// what the stalled project lacks, taken from the warehouse and fleet stores whatever operations would keep back (resFundF keeps the
+// operations share back unless its own 'late' test holds)
+function cmbFund(f,P){P.fund=P.fund||{};for(const k in P.cost){let m=P.cost[k]-(P.fund[k]||0);for(const src of resStores(f)){if(m<=0)break;const got=inv.take(src,k,Math.min(m,src[k]||0));if(got>0){inv.add(P.fund,k,got);m-=got}}}
+  const p2=resProg(P);if(P.lastP==null||p2>P.lastP+1e-9){P.lastP=p2;P.lastT=S.T}}
+function cmbHold(f){if(!S||S.glen!=='persist'||!FAC_IDS.includes(f))return false;const P=cmbLate(f);if(!P||!['car','dst','esc','yard'].includes(P.k))return false;const L=resLeft(P);return['wire','coil','plate','missile','torpedo'].some(k=>L[k]>0)}
+{const o=planOffensive;planOffensive=function(f){try{if(cmbHold(f)){S.ai[f].next=S.T+rnd(25,45);return}}catch(e){}return o.apply(this,arguments)}}
+{const o=campOffensive;campOffensive=function(f){try{if(cmbHold(f))return null}catch(e){}return o.apply(this,arguments)}}
+{const o=factionIndustry;factionIndustry=function(f){const r=o.apply(this,arguments);try{if(S&&S.glen==='persist'&&FAC_IDS.includes(f)&&RES.on){const P=cmbLate(f);if(P){RES_IN++;try{cmbFund(f,P)}finally{RES_IN--}}}}catch(e){console.error(e)}return r}}
+// The workshop turns new Wire into Coil and Coil into missiles in the same pass that makes them, so the stalled project takes its
+// share before and after each conversion too.
+{const o=craftAbstract;craftAbstract=function(st){try{if(S&&S.glen==='persist'&&RES.on&&!CMB_IN){for(const f of FAC_IDS)if(st===S.econ.stock[f]){const P=cmbLate(f);if(P){CMB_IN=1;RES_IN++;try{cmbFund(f,P)}finally{RES_IN--;CMB_IN=0}}break}}}catch(e){}const r=o.apply(this,arguments);try{if(S&&S.glen==='persist'&&RES.on&&!CMB_IN){for(const f of FAC_IDS)if(st===S.econ.stock[f]){const P=cmbLate(f);if(P){CMB_IN=1;RES_IN++;try{cmbFund(f,P)}finally{RES_IN--;CMB_IN=0}}break}}}catch(e){}return r}}
