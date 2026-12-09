@@ -6710,6 +6710,42 @@ the server hosts a test galaxy, a guest joins on the test identity, a restart co
   `restore <hourly save>`.
 - Test: `tools/tests/persist_server.js`, 19 checks (offline wait, join on server start, token issue and refusal, build refusal,
   server stop and restart with the pilot waiting and reconnecting, say, ban, banned rejoin refused, records on disk).
+### Walk look: richer sci-fi textures and chunkier forms (graphics, 9 Dec 2026): PROTOTYPE, off in play
+The user, after a retro sci-fi shooter's longplay: "I still want a scifi look I just liked the textures and forms better". So no
+low resolution, no reduced palette and no change to the lighting; this is our own take on textured plating and heavy architecture.
+All in `src/js/892_walklook.js` (switch `WKLOOK.on`, default off; `.tex` and `.forms` each on their own), plus one uniform in the
+mesh shader (`12_render.js`). Try it on the page with `?walklook=1`, or `wlSet(true)` in the console (the room is rebuilt).
+- **Textures.** `uTx` (amount, texels per metre, grain, grime) paints the room meshes only (`drawMesh` turns it on for the room's
+  own mesh and off for people, robots and hulls; glowing parts stay clean). Worked out in the shader from the mesh's own
+  coordinates, picked by the face's main axis: floors in 1.2 m plates with dark seams, a lit lip, corner rivets and about one plate
+  in eight a grating; walls in staggered 1.3 m rows of panels with a lit top edge, a shadowed foot, a few vent panels and darker
+  skirting; ceilings in 2 m panels; a chunky texel grain and soft grime over all. No texture files.
+- **Forms** (through the `IW_ART.walls`, `.truss` and `.door` hooks of `iwBuild`, so every station, depot, freeport and colony
+  building gets them; the Lair, boarding decks and the hotel get the textures only): a deep plinth, ribs every ~3 m with a foot,
+  a collar and a lit slot, a 45 degree haunch where wall meets ceiling, a conduit pair under it, heavy ceiling beams, and a
+  stepped surround on every door. All within 0.3 m of a wall (you walk 0.4 m off it), above head height or round a door's own
+  frame, so collision and the solids list are unchanged. Long pieces are cut to 2.9 m so the prop-art pass chamfers them.
+- **Checks.** Flight: one flight frame drawn with the look off and on, 2,400,000 bytes read back, none differ (`uTx` reads 0 in
+  flight). `load.py` and `colwalk.py` pass (ledger exact). Before/after shots: `tools/tests/walklook_shots.py`
+  (`DG_OUT=<folder>`), copies in `/mnt/project-files/walklook/`.
+- **Asked the user** before making it the default.
+
+### Walk look: the people and their animation (graphics, 9 Dec 2026): PROTOTYPE, same switch
+The user, on the walk look's shots: "I like those but do a pass on the people and their animations. The background looks good
+in these tests." In `892_walklook.js`, behind `WKLOOK.on` and its own `.people` (figures) and `.anim` (animation) switches.
+- **Figures** (added to each part by wrapping `iwPart`; the look's figures cache under their own key): the old dark band over
+  the eyes is taken out and a face put in (eyes, brows, nose, ears, mouth, jaw); a neck seal, shoulder yokes, chest seams and
+  a raised chest plate, side panels; a belt buckle and pouches; cuffs, a knuckle ridge and a thumb; shoulder and elbow
+  patches; thigh pockets and knee pads; booted feet with a sole, toe cap, strap and laces. Civilians and bar staff get the
+  lighter set (buttons, no armour). The suit is painted by the shader (`uTx` negative): a fine weave, faint seams, light wear.
+- **Animation** (shaping each pose after `iwPose`, eased through `iwAnim` as before): the walk gets a hip drop, more
+  counter-twist of hips against shoulders, a level head that looks ahead, a straightening knee at heel strike and a push-off,
+  a little more elbow follow-through; standing figures breathe and run through habits on their own clock (look over the
+  shoulder, check the wrist, cross the arms, hands on hips, shift the weight, stretch); talkers nod, turn and gesture with
+  both hands; a figure turning on the spot steps its feet; seated figures glance round and lean back. Armed figures keep
+  their weapon hold (only the head and legs take the habits). What anyone does, where they go and how fast is unchanged.
+- **Checks.** Flight frame identical with the look on and off; `load.py` passes; shots and GIFs from
+  `tools/tests/walklook_people.py`, copies in `/mnt/project-files/walklook/people/`.
 
 **Step 3 built (9 Dec 2026): Ascendancy and the clocks** (`src/persist/906_ascend.js`, `909_clocks.js`; all values untuned).
 - A new length setting, `persist` (the only one in the test copy): 24 systems held for **6 hours** is an **Ascendancy**, never
@@ -6824,3 +6860,27 @@ Median time: powers 8.7 to 9.3 h, the Brood 6.5 h. **Second place at that moment
 (Varkesh), 6.5 (Ostrova) or 7.5 (Halcyon) systems, never more than 13.5; the winner led by a median of 26 systems. Runner-up was
 Varkesh 43% of the time, Ostrova 30%, Halcyon 27%, the Brood never. So galaxies snowball: by the time one power claims the galaxy
 the others are nearly gone. To run again on the test copy (with the persistent rules) once overreach is in (step 7).
+
+### Walk look: people from the Quaternius packs (prototype, 9 Dec 2026)
+The user chose "Quaternius base + animations" after the hand-made people pass didn't land. Behind the same walk-look switch (`?walklook=1`, `wlSet`; default look and flight view unchanged, flight frame checked pixel-identical), walk-around people are now skinned bodies:
+- **Assets (CC0):** Quaternius Universal Base Characters (male and female bodies) and the Universal Animation Library (standard rig), in `tools/kits/quaternius-people/` with their licences.
+- **Build:** `python3 tools/people.py` (reads glTF with `tools/gltf_read.py`) cuts the 65-bone rig to 23 bones, resamples 27 clips at 30 fps, and writes `src/data/pplbin.html` (gzip + base64, about 1.1 MB). Outfits are shells made from the body's own faces: jacket and pants (smoothed, pushed out per bone), with hair, long hair, vest, shoulder pads, belt, knee pads and boots added by role and faction.
+- **Game:** `src/js/895_walkpeople.js` draws them with GPU skinning that reuses the room shader, colours 12 body regions from each person's faction livery, and puts the old helmet on the head bone and the gun in the right hand. What a person is doing picks the clip: walk or jog, idle, talk, sit, drink, work, crouch, aim (up, level, down), shoot, stagger, knockdown and get up, and death.
+- **Rough parts:** heroic proportions from the base bodies, some jagged edges on gear, and long guns held with pistol poses. Not the default: ask the user before making it so.
+
+### Walk look on by default; guns from the Kenney Blaster Kit (9 Dec 2026)
+- **Default (the user, 9 Dec 2026: "Ok these for the people and your work on the backgrounds. Go."):** the walk look (rooms, forms, the Quaternius people) is now on by default. `?walklook=0` on the page, or `wlSet(false)`, turns it off. The flight view is unchanged (checked pixel-identical).
+- **Guns (the user: "Going to need to do a pass on guns and small props/drones as well"):** with the walk look on, people's guns and your own first-person guns are Kenney Blaster Kit models (CC0, `tools/kits/kenney-blaster-kit/`, packed by `python3 tools/guns.py` into `src/data/gunpk.html`; `src/js/898_walkguns.js`). Each is slimmed and painted from the kit's colour map in four regions: light metal, mid metal, dark, and accent mixed 45% toward the faction colour (`WGUN.acc`). Your guns: carbine g, rifle e, shotgun p, pistols h, pistol-and-sword k. People's guns by livery: Halcyon a, Varkesh q, Ostrova l, Unbound r, company j, others n. The heat glow is now a small emitter at the muzzle. `WGUN.on=false` brings back the old guns.
+- **Robots, drones, turrets and grenades** are painted with the rooms' panels and grime at a finer scale (`WKLOOK.px`) wherever the walk look paints a room. No CC0 drone pack that fits was found (Quaternius's Ultimate Space Kit enemies are cartoon blobs), so their shapes stay the hand-made ones approved on 5 Dec 2026.
+- Tests: the quick suite's failures (regent, kits, profile, orejobs, mlring and others) fail the same way on `main` without this change.
+
+### Walk look: guns combine both looks; green circles over people you can use (9 Dec 2026)
+- **Guns (the user: "For guns combine your look with the new look"):** the Kenney shapes keep their forms but take the old guns' pale shell (the kit's accent panels only 15% toward the colour, `WGUN.acc`) and the old guns' lit strips down each side, in the faction colour on people's guns and amber (cyan on the pistol-and-sword) on yours. The heat glow lights the strips and the muzzle.
+- **People you can use (the user: "Replace the billboards above people's heads with a small green circle if they can be interacted with"):** with the walk look on, a use point where someone stands (not someone walking a route) loses its name board, and a small green circle floats over that person's head, brighter within 2.6 m. The prompt at the foot of the screen still names them. Other pilots' name tags and boards on objects are unchanged (`wlPersonAt` and the `iwOverlay` wrapper in `892_walklook.js`).
+
+### Walk look: the ring replaces the boards; guns in your hands; crowds keep the near people (9 Dec 2026)
+- The user: "The point of the green circle was to remove the large boards above people's names. Also don't fill in the green circle." Over a person you can use, the room's holo label pane (built into the room mesh, `iwBuild`, for every use point) is now left out as well as the overlay name, and any sign board hung over them is hidden. The ring is an outline, not filled. Use points without a person keep their panes.
+- "Your hands aren't holding the gun in the new shots": each of your five guns has a shift (`WGUN.fp`) that puts its grip in your right glove and its fore-end on your left.
+- Found while checking: a room with more than `WKP.cap` people (the freeport cantina has 66) dropped the people at the end of the list, which could be the one beside you. Now the farthest are dropped, and the cap is 80.
+- The user, later on 9 Dec 2026: "Your silenced pistol and shotgun are better muzzles. The new rifle and carbine are good. The new pistol needs more work." The shotgun and the pistol-and-sword are back to their own models (and their heat glows). The dual pistols are now kit gun a, a little wider (`WGUN.fp` entry: slim .85), with a muzzle in the old guns' style (a shroud, dark rings and a lit emitter).
+- Corrected the same morning (the user: "I said the muzzles were good the guns need more details silenced pistol and shotgun. And the hands look misaligned on new pistol"): the shotgun and the pistol-and-sword use kit bodies again (p and k) with the old guns' muzzles fitted (`wgMuzzle`): the shotgun's emitter block with three lenses and side vents sleeves the kit gun's barrels, and the silenced pistol carries the old ringed suppressor. The dual pistols sit lower and further back, with the grip in your glove.
