@@ -7051,3 +7051,20 @@ GitHub Pages serves the repository's own name, `https://mbyrtus-maker.github.io/
 `DriftgatePlanetfall` returns 404. The galaxy server, its README and the test copy were fixed first (PR 45); the user chose to fix the
 live game too: `MP_HOME` (invite links and "Multiplayer runs from" in `15_multiplayer_dev.js`) and the full-screen hint in
 `13_hud_dock_map.js`. No identity changes (storage keys, host ids and topics are untouched).
+
+### The menus in the journal's datapad look (Matt, 9 Dec 2026; built, `899_menulook.js`)
+Matt: "Compared to the journal, the menu system of standard docking now looks dated. Please update the menus in the game to
+reflect the journal type look and feel."
+- **Looks only.** One style sheet, loaded last (`899_menulook.js`); no markup, action, tab or key changes. Every button, tab,
+  number key and Esc works as before.
+- **Where:** every console sheet (the dock, the Galaxy map, the Company screen, the Pilot's Manual, the leaderboard, the start
+  and win screens, the capital bridge consoles), the on-foot panels (`#lrMenu` unless it holds the journal, `#htMenu`, the
+  news panels) and the Comms menu.
+- **The look, taken from the journal (`887_journal.js`):** dark navy glass with scan lines, a cyan edge with cut corners and
+  lit corner bars; the title glows; the subtitle and the header figures' labels in mono capitals; the dock's seven tabs and
+  the company and bridge tabs as the journal's segmented, slanted tabs (the lit one cyan, the number key a cyan badge);
+  the dock's second row of tabs and the view switches inside a tab (market Table, company Summary/Income, job filters) as a
+  quieter mono strip; section heads (`.h3`) in mono cyan capitals over a fading rule; outlined cyan buttons; cards and job
+  rows as glass rows with a lit left edge; tables with mono heads and a lit row on hover; cyan-edged inputs and scrollbars.
+- **Kept:** faction colours on titles and names, amber for credits, pay and the main action (Launch, Show me the job, buy
+  buttons), red for danger, any colour a card sets on itself.
