@@ -10,3 +10,12 @@
 // galaxy is won instead.
 {const o=showStart;showStart=function(){const r=o.apply(this,arguments);
   try{const el=$('legacy');if(el&&/step 6, Game length/.test(el.innerHTML))el.textContent=`The galaxy never ends: holding ${ASC.need} systems for ${ASC.hold/3600} hours makes a side the Hegemon, and play goes on.`}catch(e){console.error(e)}return r}}
+// "Remove 'Create a galaxy for friends' from the persistent server menu and actually that entire section since you'll just be
+// joining the server" (the user, 9 Dec 2026): the heading, the create / code / Join row and the invite row go. The status line
+// stays, for the invitation, "server offline" and "reload the page" notices; the code comes from the invite link (and is
+// remembered from the last visit), and Launch joins the server.
+try{const st=document.createElement('style');st.textContent='#mpBox>.step,#mpBox>.mprow,#mpInv{display:none!important}';document.head.appendChild(st)}catch(e){console.error(e)}
+function pstJoinNote(){try{const s=$('mpStat');if(s&&/One of you creates a galaxy/.test(s.textContent)){const c=$('mpCode')&&$('mpCode').value.trim();
+  s.innerHTML=c?`You'll join the galaxy server <b>${esc(c)}</b>. Choose a callsign, freeport, role and ship, then press <b>Launch</b>.`:'Open the galaxy server\'s invite link to join it.'}}catch(e){console.error(e)}}
+{const o=showStart;showStart=function(){const r=o.apply(this,arguments);pstJoinNote();return r}}
+try{setTimeout(pstJoinNote,0);addEventListener('load',pstJoinNote)}catch(e){}
