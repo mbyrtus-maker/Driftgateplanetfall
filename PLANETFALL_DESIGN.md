@@ -7293,6 +7293,13 @@ Fixed (`907_bountyjobs.js`, `910_defendjobs.js`):
 Tests: `bountyjobs.py` and `persist_bounty.py` check the hostility (with a marque, before, holding, at the Wrack, dropped) on
 the server and on the guest's screen.
 
+### Two guns on a corvette's Weapons Bay (Matt, 9 Dec 2026)
+Matt: "So for the modules with choices, the payload bay the weapons bay, they should both get 2 since the gunner should be able to select between them". Asked what that meant, he chose "Two guns on the Weapons Bay" (the Payload Bay already carries torpedoes, swarm volleys and missiles and picks between them).
+- Each Weapons Bay mounts a first gun (as before) and a **second gun**, both picked on the modules screen. A bay's second gun starts as point defence (laser), or the cannon when its first gun is point defence.
+- The gunner switches by what is in its arc: point defence against incoming missiles and torpedoes (checked every shot), the main battery at a capital, station, outpost or works, the cannon, laser or flak battery at other ships, point defence at a ship within 600 m, otherwise the first gun.
+- In the gunner's seat yourself, 1 picks the first gun and 2 the second (Matt: "Why not use 1 & 2 to switch between the guns when in the gunner seat?").
+- Still one main battery per corvette, first and second guns counted together. AI corvettes' Weapons Bays get the default second gun too (mostly point defence), which makes them a little harder against missiles. `919_cvtwogun.js`.
+
 ### Intel Suite: guest claims and unknown signals (9 Dec 2026)
 - **A guest's Intel Suite now claims outposts.** Matt (a guest on the persistent test server) held Kestrel Forge's ring in an
   Ostrova corvette with an Intel Suite and was told to hold 8 s, but nothing happened. The host's claim loop (`structUpdate`,

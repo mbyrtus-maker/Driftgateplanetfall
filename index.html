@@ -23411,7 +23411,7 @@ function cvFitDo(P,c,act,arg){const F=cvFit(P.cvm),srcs=[P.cargo,c.storage];
 // is there; its gun or load choice, ammunition and berths go with it. Free at any dock, like fitting.
 function cvMove(P,i,j){if(!(i>=0&&i<3&&j>=0&&j<3)||i===j)return'No such socket.';const F=cvFit(P.cvm);if(!F[i])return'Nothing fitted there.';
   const sw=a=>{if(!Array.isArray(a))return a;const b=a.slice();while(b.length<3)b.push(null);[b[i],b[j]]=[b[j],b[i]];return b};
-  P.cvm=sw(F);P.cvo=sw(P.cvo||[null,null,null]);P.cva=sw(P.cva||[0,0,0]);if(P.cvb)P.cvb=sw(P.cvb);refreshPlayerStats();
+  P.cvm=sw(F);P.cvo=sw(P.cvo||[null,null,null]);P.cva=sw(P.cva||[0,0,0]);if(P.cvo2)P.cvo2=sw(P.cvo2);if(P.cvb)P.cvb=sw(P.cvb);refreshPlayerStats();
   return`✓ ${cvMod(F[i])[1]} moved to socket ${j+1}${F[j]?`; the ${cvMod(F[j])[1]} went to socket ${i+1}`:''}.`}
 {DOCK_ACT.on(["cvmove"],o=>function(act,arg){if(act==='cvmove'&&S&&S.player){const P=S.player;if(P.cls!=='corvette'||!P.docked){dockErr='Move modules on a corvette at a dock.';return}if(!cvSockets(P.faction)){dockErr='This corvette has no sockets.';return}
     const[a,b]=String(arg).split(':').map(Number);dockErr=cvMove(P,a,b);return}return o.apply(this,arguments)},'562_cvfit');}
@@ -23759,7 +23759,7 @@ function cvSeatFire(p,G,dt){G.cd-=dt;const firing=keys.Space||mouse.l||(typeof t
     qCopy(p.q,G.q);p.vx=G.vx;p.vy=G.vy;p.vz=G.vz;const si=lookLocked()?keyLook():steerInput();G.yaw=wrapA(G.yaw+si.yaw*1.9*dt);G.pitch=clamp(G.pitch-si.pitch*1.5*dt,-1.4,1.4);cvSeatFire(p,G,dt)}}catch(err){console.error(err)}return r},'571_cvcrew');}
 {const o=updateCamera;updateCamera=function(dt){const r=o.apply(this,arguments);try{const G=W&&W.cvSeat,p=W&&W.player;if(G&&p){const S0=cvSock(p,G.i);if(S0){turretQ(p,G,cam.q);qRot(cam.q,0,1,-2.4,_csf);const k=p.st.radius*.12;cam.x=S0.x+S0.nx*k+_csf.x*k*.6;cam.y=S0.y+S0.ny*k+_csf.y*k*.6;cam.z=S0.z+S0.nz*k+_csf.z*k*.6;cam.fov=(cam.fovBase||62)+4}}}catch(err){}return r}}
 {const o=drawOverlay;drawOverlay=function(){const r=o.apply(this,arguments);try{const G=W&&W.cvSeat;if(G){const c=octx;if(c){c.setTransform(DPR,0,0,DPR,0,0);const cx=VW/2,cy=VH/2;c.strokeStyle='rgba(240,178,74,.95)';c.lineWidth=1.5;c.beginPath();c.arc(cx,cy,20,0,TAU);c.stroke();c.fillStyle='#f0b24a';c.textAlign='center';c.font='700 13px "Saira Semi Condensed",sans-serif';
-    const X=S.player,lab=G.k==='payload'?`PAYLOAD BAY · ${cvPayTxt(cvBayLoad(X,G.i)).toUpperCase()}`:`WEAPONS BAY · ${CVM.opt.weapons.find(x=>x[0]===cvOpt(X,G.i,'weapons'))[1].toUpperCase()}`;c.fillText(`${lab} · SOCKET ${G.i+1}`,cx,cy-96);c.font='500 12px "Saira Semi Condensed",sans-serif';c.fillStyle='#cfd6e4';c.fillText(`Mouse aims · click or Space fires · ${kb('act')} or ${kb('cvleave')} stands up · the autopilot holds course`,cx,cy-78)}}}catch(err){}return r}}
+    const X=S.player,lab=G.k==='payload'?`PAYLOAD BAY · ${cvPayTxt(cvBayLoad(X,G.i)).toUpperCase()}`:`WEAPONS BAY · ${CVM.opt.weapons.find(x=>x[0]===cvOpt(X,G.i,'weapons'))[1].toUpperCase()}`;c.fillText(`${lab} · SOCKET ${G.i+1}`,cx,cy-96);c.font='500 12px "Saira Semi Condensed",sans-serif';c.fillStyle='#cfd6e4';c.fillText(`Mouse aims · click or Space fires · ${G.k==='weapons'?`${kb('kin')} / ${kb('las')} first or second gun · `:''}${kb('act')} or ${kb('cvleave')} stands up · the autopilot holds course`,cx,cy-78)}}}catch(err){}return r}}
 addEventListener('keydown',ev=>{try{if(!W||!W.cvSeat||ev.repeat)return;const k=keyOf(ev.code);if(k==='KeyE'||ev.code==='Backspace'){cvSeatLeave();ev.preventDefault();ev.stopImmediatePropagation()}}catch(e){}},true);
 // the console's Crew tab: the helm and every gunner's seat
 {const o=cvConTabs;cvConTabs=function(P){const T=o.apply(this,arguments);if([0,1,2].some(i=>cvSeatable(P,i)))T.unshift(['crew','Crew']);return T}}
@@ -23991,7 +23991,7 @@ function cvBerthHtml(c,P){if(P.cls!=='corvette'||!cvFighterBerths(P))return'';co
 function cvOwnEnt(){const P=S.player,r=cvOutRec(P);if(!r||!W)return null;return W.ents.find(e=>e.cvOwnRec===r.cvOut&&e.alive)||null}
 function cvLaunchOwn(){const P=S.player,p=W.player;if(P.cls!=='corvette'||P.docked||W.dead)return'Fly your corvette to launch from its hangar.';const b=cvBerthed(P);if(!b)return'No ship of yours in a fighter berth (berth one at a dock, under Loadout).';
   if(W.cvSeat)cvSeatLeave(true);if(p.stealth)stealthOff(false);const hpF=p.hull/p.st.hull,q={...p.q},at={x:p.x,y:p.y,z:p.z,vx:p.vx,vy:p.vy,vz:p.vz};
-  const rec=shipRec(P);rec.cvOut=S.nextId++;rec.hpF=hpF;rec.cvo=P.cvo&&P.cvo.slice();rec.cvb=JSON.parse(JSON.stringify(P.cvb||[]));rec.cvs=P.cvs||0;rec.cva=P.cva&&JSON.parse(JSON.stringify(P.cva));
+  const rec=shipRec(P);rec.cvOut=S.nextId++;rec.hpF=hpF;rec.cvo=P.cvo&&P.cvo.slice();rec.cvo2=P.cvo2&&P.cvo2.slice();rec.cvb=JSON.parse(JSON.stringify(P.cvb||[]));rec.cvs=P.cvs||0;rec.cva=P.cva&&JSON.parse(JSON.stringify(P.cva));
   P.ships.splice(P.ships.indexOf(b),1);delete b.cvBerth;P.ships.push(rec);shipLoad(P,b);refreshPlayerStats();p.hull=p.st.hull;p.shield=p.st.sCap;
   cvOwnSpawn(rec,at,q);qRot(q,0,-1,0,_u);p.x=at.x+_u.x*70;p.y=at.y+_u.y*70;p.z=at.z+_u.z*70;p.vx=at.vx;p.vy=at.vy;p.vz=at.vz;qCopy(p.q,q);cam.snap=true;SFX.launch&&SFX.launch();
   return`Launched in your ${FAC(P.faction).hulls[P.cls]}. The corvette's autopilot follows you; fly back within ${CVB.R} m and press ${kb('cvcon')} to land.`}
@@ -23999,7 +23999,7 @@ function cvOwnSpawn(rec,at,q){const P=S.player,fac=FAC_IDS.includes(P.faction)||
   const e=makeNPC('patrol',FAC_IDS.includes(fac)?fac:'halcyon','corvette',2,{},'own');e.side='player';e.fac=P.faction;e.st=cvStats(st,rec.cvm);e.hull=e.st.hull*(rec.hpF||1);e.shield=e.st.sCap;e.energy=e.st.eCap;e.cvm=cvFit(rec.cvm);e.cvo=rec.cvo;e.cva=rec.cva;e.load={};
   e.cvOwnRec=rec.cvOut;e.pname=null;e.x=at.x;e.y=at.y;e.z=at.z;e.vx=at.vx||0;e.vy=at.vy||0;e.vz=at.vz||0;if(q)qCopy(e.q,q);e.order={kind:'escort',tgt:W.player,until:W.t+1e6,slot:0,by:true,pid:curPid()};W.ents.push(e);return e}
 function cvLandOwn(){const P=S.player,p=W.player,r=cvOutRec(P),e=cvOwnEnt();if(!r)return'';if(P.docked||W.dead)return'';if(!e||d3(e,p)>CVB.R)return`Fly within ${CVB.R} m of your corvette to land.`;if(!CVB.cls(P.cls))return'Only a fighter-sized ship fits the berth.';
-  const back=shipRec(P);back.cvBerth=1;P.ships.splice(P.ships.indexOf(r),1);P.ships.push(back);shipLoad(P,r);P.cvo=r.cvo||P.cvo;P.cvb=r.cvb||P.cvb;P.cvs=r.cvs||0;P.cva=r.cva||e.cva;refreshPlayerStats();
+  const back=shipRec(P);back.cvBerth=1;P.ships.splice(P.ships.indexOf(r),1);P.ships.push(back);shipLoad(P,r);P.cvo=r.cvo||P.cvo;P.cvo2=r.cvo2||P.cvo2;P.cvb=r.cvb||P.cvb;P.cvs=r.cvs||0;P.cva=r.cva||e.cva;refreshPlayerStats();
   p.hull=p.st.hull*Math.max(.05,e.hull/e.st.hull);p.shield=Math.min(p.st.sCap,e.shield);p.x=e.x;p.y=e.y;p.z=e.z;p.vx=e.vx;p.vy=e.vy;p.vz=e.vz;qCopy(p.q,e.q);e.alive=false;W.ents.splice(W.ents.indexOf(e),1);cam.snap=true;SFX.clunk();
   return`Landed in the hangar: you have the helm of your ${FAC(P.faction).hulls.corvette}.`}
 // while you're out: the corvette follows you from system to system; lost, its modules go into the wreck
@@ -39505,6 +39505,53 @@ function mkCombatHull(P){return!!P&&!blHull(P.cls)&&!isScoutCls(P.cls)}
   if(!press)return;
   if(lockable(W.tgt)){fireMissile();return}
   if(W.t-(W.drillMsg||0)>3){W.drillMsg=W.t;flash(`No mining rig on this hull. Target a hostile (${kb('tgtH')}, ${kb('cycleH')} or ${kb('ahead')}), hold it in the lock ring, then ${kb('mine')}, ${kb('msl')}, right-click or middle-click fires a missile; ${kb('swarm')} fires a swarm.`)}}}
+
+//@src 919_cvtwogun.js
+// ============================================================ two guns on a corvette's Weapons Bay (Matt, 9 Dec 2026)
+// Matt: "So for the modules with choices, the payload bay the weapons bay, they should both get 2 since the gunner should be
+// able to select between them" (he chose "Two guns on the Weapons Bay": the Payload Bay already carries all three loads).
+//  - Each Weapons Bay mounts a first gun (P.cvo[i], as before) and a second gun (P.cvo2[i]), both picked at a dock. A new
+//    second gun defaults to point defence (laser), or to the cannon when the first gun is point defence.
+//  - Its gunner picks one each moment by what is in its arc: point defence against incoming missiles and torpedoes; the
+//    main battery at a capital, station, outpost or works; the cannon, laser or flak battery at other ships; point defence
+//    at a ship within 600 m; otherwise the first gun.
+//  - In the gunner's seat yourself: 1 fires the first gun, 2 the second.
+//  - Still one main battery per corvette, counting first and second guns.
+const CV2={re:.4};
+function cvPD(k){return k==='pdg'||k==='pdl'}
+function cvGunOk(k){return CVM.opt.weapons.some(a=>a[0]===k)}
+function cvGun2(X,i){const v=(X&&X.cvo2||[])[i];if(cvGunOk(v))return v;return cvPD(cvOpt(X,i,'weapons'))?'cannon':'pdl'}
+// another socket's first or second gun already a main battery?
+function cvMbcElse(X,i,second){const F=cvFit(X&&X.cvm);for(let j=0;j<3;j++){if(F[j]!=='weapons')continue;if(j!==i&&(cvOpt(X,j,'weapons')==='mbc'||cvGun2(X,j)==='mbc'))return true;if(j===i&&(second?cvOpt(X,j,'weapons'):cvGun2(X,j))==='mbc')return true}return false}
+// during a gunner's shot, cvOpt answers with the gun it picked for that socket
+{const o=cvOpt;cvOpt=function(x,i,k){if(k==='weapons'&&x&&x._cvAct&&x._cvAct[i])return x._cvAct[i];return o.apply(this,arguments)}}
+function cvGunPick(e,X,i,S0){const a=cvOpt(X,i,'weapons'),b=cvGun2(X,i);if(a===b)return a;const two=[a,b];
+  const pd=two.find(cvPD);if(pd&&cvMslFoe(e,S0,CVM.pdR))return pd;
+  if(two.includes('mbc')&&!cvMbcElse(X,i,b==='mbc')&&typeof battTarget==='function'&&battTarget(e,battRng(e)))return'mbc';
+  for(const k of two){if(cvPD(k)||k==='mbc')continue;const R=k==='laser'?CVM.lasR:k==='flak'?(typeof CUP!=='undefined'?CUP.flak.r:1500):CVM.canR;if(cvTgt(e,S0,R))return k}
+  if(pd&&cvTgt(e,S0,CVM.pdR))return pd;return a}
+{const o=cvGun;cvGun=function(e,i,S0,G,dt){const X=e&&(e.isPlayer?S.player:e);if(!X)return o.apply(this,arguments);
+  // incoming missiles are checked every shot; the rest of the pick holds for CV2.re seconds
+  const a=cvOpt(X,i,'weapons'),b=cvGun2(X,i),pd=cvPD(a)?a:cvPD(b)?b:null;
+  if(pd&&a!==b&&cvMslFoe(e,S0,CVM.pdR)){G.pk=pd;G.pkT=W.t}else if(!G.pk||W.t-(G.pkT||-9)>CV2.re){G.pk=cvGunPick(e,X,i,S0);G.pkT=W.t}
+  const was=X._cvAct;X._cvAct=Object.assign({},was,{[i]:G.pk});try{return o.apply(this,arguments)}finally{if(was)X._cvAct=was;else delete X._cvAct}}}
+// the gunner's seat: 1 and 2 pick the gun; the seat's label and shots use the one picked
+function cvSeatGun(X,G){return G.alt?cvGun2(X,G.i):cvOpt(X,G.i,'weapons')}
+{const o=cvSeatFire;cvSeatFire=function(p,G,dt){if(!G||G.k!=='weapons')return o.apply(this,arguments);const X=S.player;X._cvAct={[G.i]:cvSeatGun(X,G)};try{return o.apply(this,arguments)}finally{delete X._cvAct}}}
+{const o=drawOverlay;drawOverlay=function(){const G=W&&W.cvSeat;if(!G||G.k!=='weapons'||!S||!S.player)return o.apply(this,arguments);const X=S.player;X._cvAct={[G.i]:cvSeatGun(X,G)};try{return o.apply(this,arguments)}finally{delete X._cvAct}}}
+// (Matt, 9 Dec 2026: "Why not use 1 & 2 to switch between the guns when in the gunner seat?") 1 picks the first gun, 2 the second
+// (the keys bound to the machine gun and laser, which pick the helm's guns at the helm)
+addEventListener('keydown',ev=>{try{if(!W||!W.cvSeat||ev.repeat||W.cvSeat.k!=='weapons')return;const c=keyOf(ev.code);if(c!=='Digit1'&&c!=='Digit2')return;const G=W.cvSeat,X=S.player;
+  ev.preventDefault();ev.stopImmediatePropagation();const alt=c==='Digit2';if(!!G.alt===alt)return;G.alt=alt;const k=cvSeatGun(X,G);flash(`${alt?'Second':'First'} gun: ${CVM.opt.weapons.find(a=>a[0]===k)[1]}.`)}catch(e){}},true);
+// the modules screen: a second row of guns under the first
+{const o=cvOptHtml;cvOptHtml=function(i,k,P){const h=o.apply(this,arguments);if(k!=='weapons')return h;const cur=cvGun2(P,i);
+  return h+`<div class="cvsk-o"><span class="cvsk-l">Second gun</span><div class="cvseg" role="group" aria-label="Second gun for socket ${i+1}">${CVM.opt.weapons.map(([v,n])=>`<button class="btn sm${v===cur?' on':''}" data-act="cvopt2" data-arg="${i}:${v}" title="${esc(n)}" aria-pressed="${v===cur}">${esc(n.replace(/^Point defence: /,'PD '))}</button>`).join('')}</div><div class="cvsk-tip">The gunner switches by target: point defence at incoming missiles, the main battery at capitals and stations, the other guns at ships. In the seat yourself, ${esc(kb('kin'))} and ${esc(kb('las'))} pick the first and second gun.</div></div>`}}
+{DOCK_ACT.on(["cvopt2","cvopt"],o=>function(act,arg){if(!S||!S.player)return o.apply(this,arguments);const P=S.player,[a,v]=String(arg).split(':'),i=+a;
+  if(act==='cvopt'&&v==='mbc'&&cvGun2(P,i)==='mbc'){dockErr='That Weapons Bay\'s second gun is already the main battery.';return}
+  if(act!=='cvopt2')return o.apply(this,arguments);
+  if(P.cls!=='corvette'||cvFit(P.cvm)[i]!=='weapons'||!cvGunOk(v)){dockErr='Nothing to set there.';return}
+  if(v==='mbc'&&cvMbcElse(P,i,true)){dockErr='One main battery per corvette: another gun already is one.';return}
+  P.cvo2=P.cvo2||[null,null,null];P.cvo2[i]=v;dockErr=`✓ Socket ${i+1} second gun: ${CVM.opt.weapons.find(x=>x[0]===v)[1]}.`},'919_cvtwogun');}
 
 //@src 17_main.js
 // ============================================================ main loop
