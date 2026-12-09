@@ -6775,6 +6775,21 @@ systems: "Colonies only, more colonies". On who rebels rejoin: "Not the Hegemon 
   they made keeps its grade.
 - Ambition (`RD_AMB`) is unchanged: to watch over the week-long run.
 
+**Step 5a built (9 Dec 2026): the Devouring, strategic layer** (`src/persist/918_devouring.js`; numbers in `DEVQ`, untuned; test
+`tools/tests/persist_devour.js`, which also checks the ledger stays exact minute by minute).
+- The Brood completing the hold starts a **Devouring**: the Containment Accord is forced and held, and no power can ascend while it lasts.
+- **The chrysalis** at the hive holds 2,000 t of the Brood's biomass (taken from its stores; less if it has less) for 1.5 h. Powers'
+  ships within a jump wear it down (1 a minute a ship, 8 a capital; 1,500 to destroy). Destroyed: its biomass falls as wreckage
+  and the Queen never hatches.
+- **The Queen** (out of view): hull 3,000 under four armoured bladders of 300 (the shield's share), +10% for each pilot online at the
+  hatch, up to +50%. Every 20 minutes she jumps a system toward the one with the most colonies; she grazes the colonies where she is,
+  pays 6 t a minute of upkeep from her own store (to the drift) and starves (5 hull a minute) with nothing to eat; she kills half a
+  garrison ship a minute where she is (their kits fall as wreckage); ships within a jump wear her down, bladders first.
+- **Her death:** her store falls as wreckage, and Bloom Nodes more than 3 jumps from the hive wither at once (the feral stage is not
+  built). The Devouring ends once she is dead and the Brood is below 14. Alive for 24 h: a Brood triumph is logged.
+- **Not built yet:** the Queen in flight (a new model: graphics work for Fable, then her guns, bladders, broodlings and Great Maw),
+  boarding her, bounties and Legend for damaging her, creep and node growth around her, consumed colonies, map markers.
+
 ### The first-ascendancy test, baseline (9 Dec 2026; project instructions: "who reaches first ascendancy and what % of the time,
 and what second place looks like")
 Today's live build (before any persistent rule), 150 galaxies, 16 h, PPORT=mw, neutral leaders: the first side to complete the
