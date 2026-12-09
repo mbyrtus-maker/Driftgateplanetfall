@@ -7346,3 +7346,11 @@ choices scattered over both columns. Now (`562_cvfit.js` `cvFitHtml`, `565_cvmod
 
 ### Pilot records outlive a galaxy reset (9 Dec 2026)
 The user: "When a galaxy is reset, it should not reset pilot records. Those should remain separate." `pilots.json` already kept each pilot's token, Legend, bans and developer flag through a reset, but their Pilot level, XP, level tokens, perks and achievements (`P.px`) lived only in the galaxy save, so a reset lost them. `src/persist/945_pilotrec.js` copies each pilot's `px` into their server record on every save, and `903_master.js` hands it to the pilot's first join in a new galaxy. What a galaxy reset still clears is the galaxy itself: ships, credits, cargo, bases, standing. Only Reset pilot / Reset all pilots start a pilot over. Test: `tools/tests/persist_server_dev.js` (a pilot rejoins the new galaxy with the same Pilot level and XP).
+
+### Sims on Matt's PC, and the Brood producing faster (Matt, 9 Dec 2026)
+Matt: "No ascending still needs to be a majority of systems and the brood probably need to produce faster. I can run the simulations
+offline on my PC if you build it that way so its faster and we can look at it and the economy." The 24-system, 6-hour hold stays.
+- **`tools/pcsim/`:** `run_sims.bat` (installs Playwright and Chromium on the first run, then `node sim.js`), `sim.js` (the persistent
+  copy's strategic-only galaxies as `persist_sim.js`, plus each side's treasury, warehouse and fleet-store value, capitals, ship tier,
+  Wire, Coil and raw ore every hour), `report.js` (an HTML report). `--brood x` makes the Brood produce x times faster
+  (`BR0.brGraze` x, `BR0.brBuild` / x); `--tune file.js` for anything else. A copy is in `C:\Users\mbyrt\Driftgate\pcsim` with the page.

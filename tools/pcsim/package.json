@@ -1,0 +1,1 @@
+{"name":"planetfall-pcsim","private":true,"description":"Planetfall persistent-galaxy sims on your PC","dependencies":{"playwright":"^1.49.0"}}
