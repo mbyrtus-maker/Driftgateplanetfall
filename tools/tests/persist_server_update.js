@@ -23,7 +23,7 @@ async function waitFor(fn,ms){const t=Date.now();while(Date.now()-t<ms){if(fn())
   ok(!/new build/.test(out)&&count(/Hosting/)===1,'an unchanged page does not restart it');
   fs.appendFileSync(PAGE,'\n<!-- a new build -->\n');
   ok(await waitFor(()=>/A new build of the game is published/.test(out),60000),'a changed page is noticed');
-  ok(/restarts on a new build of the game in one minute/.test(out),'the pilots are warned');
+  ok(/restarting on it now \(nobody online\)/.test(out),'with nobody online it restarts at once, with no warning minute');
   ok(await waitFor(()=>count(/Hosting/)>=2,300000),'the server restarts on the new build');
   ok(/Saved the galaxy \(before restart/.test(out),'it saved before restarting');
   ok(count(/Continuing galaxy/)>=1,'it continues the same galaxy from the backup');

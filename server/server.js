@@ -4,14 +4,14 @@
 // normal invite link at any hour. The galaxy keeps running with nobody online, and it is backed up to disk.
 // See README.md in this folder. Usage:
 //   node server.js --galaxy my-galaxy-code [--name Server] [--game published|local|<url or path>] [--data ./data]
-//                  [--update-mins 2] [--backup-mins 1] [--log news|all] [--on-win new|stop] [--sig wss://host:port/path] [--mqtt url,url] [--ice none]
+//                  [--update-mins 1] [--backup-mins 1] [--log news|all] [--on-win new|stop] [--sig wss://host:port/path] [--mqtt url,url] [--ice none]
 'use strict';
 const fs=require('fs'),path=require('path'),http=require('http'),crypto=require('crypto');
 let chromium;try{({chromium}=require('playwright'))}catch(e){console.error('Playwright is not installed. In this folder run:  npm install  then  npx playwright install chromium');process.exit(1)}
 
 // ---------------------------------------------------------------- settings (config.json, then the command line)
 const PUBLISHED='https://mbyrtus-maker.github.io/Driftgateplanetfall/';
-const DEF={galaxy:'',name:'Server',game:'published',data:path.join(__dirname,'data'),backupMins:1,log:'news',hourlyKeep:48,onWin:'new',sig:'',mqtt:'',ice:'',port:0,faction:'halcyon',freeport:'mw',chrome:'',updateMins:2};
+const DEF={galaxy:'',name:'Server',game:'published',data:path.join(__dirname,'data'),backupMins:1,log:'news',hourlyKeep:48,onWin:'new',sig:'',mqtt:'',ice:'',port:0,faction:'halcyon',freeport:'mw',chrome:'',updateMins:1};
 const cfg=Object.assign({},DEF);
 try{const f=path.join(__dirname,'config.json');if(fs.existsSync(f))Object.assign(cfg,JSON.parse(fs.readFileSync(f,'utf8')))}catch(e){console.error('config.json could not be read:',e.message);process.exit(1)}
 {const a=process.argv.slice(2);for(let i=0;i<a.length;i++){const k=a[i].replace(/^--/,'').replace(/-([a-z])/g,(_,c)=>c.toUpperCase());if(!(k in DEF)){console.error('Unknown option '+a[i]);process.exit(1)}const v=a[i+1];i++;cfg[k]=typeof DEF[k]==='number'?Number(v):v}}
@@ -125,9 +125,9 @@ async function runHost(){
     // a new build published (the user, 9 Dec 2026): seen on two checks in a row, warn the pilots, save, and restart on it
     if(cfg.updateMins>0&&loadedHash&&Date.now()-lastU>=cfg.updateMins*60e3){lastU=Date.now();const h=await pageHash();
       if(!h||h===loadedHash)newSeen=null;else if(newSeen!==h)newSeen=h;
-      else{log('A new build of the game is published: restarting on it in 60 s.');
-        try{await ev(`(()=>{allFeed(${JSON.stringify('The galaxy server restarts on a new build of the game in one minute. When it asks, reload your page and rejoin.')},'warn');return 1})()`)}catch(e){}
-        for(let i=0;i<12&&!stopping;i++)await sleep(5000);if(stopping)break;
+      else{const on=s.pilots.length;log(`A new build of the game is published: restarting on it${on?' in 60 s':' now (nobody online)'}.`);
+        if(on){try{await ev(`(()=>{allFeed(${JSON.stringify('The galaxy server restarts on a new build of the game in one minute. When it asks, reload your page and rejoin.')},'warn');return 1})()`)}catch(e){}
+          for(let i=0;i<12&&!stopping;i++)await sleep(5000);if(stopping)break}
         throw Object.assign(new Error('Restarting on the new build of the game.'),{retry:1})}}
     if(s.won){const f=path.join(ARCH,`${s.gid}-won-by-${s.won}-${new Date().toISOString().slice(0,10)}.json`);
       if(fs.existsSync(LATEST))fs.renameSync(LATEST,f);log(`The galaxy was won by ${s.won}. Its last save is kept in ${f}.`);

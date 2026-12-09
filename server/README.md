@@ -31,7 +31,7 @@ the code into the multiplayer box.
 | `game` | `published` | `published` loads the game from GitHub Pages, so it always matches what your pilots load. `local` uses `../index.html` from this checkout, served on this PC only (pilots must then be on the same version). A path or URL also works. `test` loads the **persistent test copy** (`…/DriftgatePlanetfall/test/`) and `test-local` uses `../test/index.html` from this checkout (build it with `python3 tools/build.py --persist`); test galaxies keep their saves in `data-test/`, apart from the live game's. |
 | `chrome` | | Advanced: a Chromium to use instead of Playwright's own (its full path). |
 | `backupMins` | `1` | How often the galaxy is written to disk. |
-| `updateMins` | `2` | How often (in minutes) the server checks the game page for a newly published build. When the page has changed on two checks in a row, it warns the pilots online, waits a minute, saves and restarts on the new build, continuing the same galaxy. `0` turns it off. |
+| `updateMins` | `1` | How often (in minutes) the server checks the game page for a newly published build. When the page has changed on two checks in a row, it saves and restarts on the new build, continuing the same galaxy (with pilots online, it warns them and waits a minute first). `0` turns it off. |
 | `hourlyKeep` | `48` | How many hourly snapshots to keep. |
 | `onWin` | `new` | When a side wins the galaxy: `new` keeps the old galaxy's save and starts a fresh one on the same code a minute later; `stop` stops the server. |
 | `log` | `news` | `news` shows everything except routine notices (contracts, freeport requests); `all` shows everything. |
