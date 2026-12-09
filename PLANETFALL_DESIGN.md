@@ -7310,3 +7310,18 @@ choices scattered over both columns. Now (`562_cvfit.js` `cvFitHtml`, `565_cvmod
   the hover text says so); **Remove** small and red, at the right.
 - The head shows module mass and the speed cost ("no slowdown" at 0). The Payload Bay's description now says it carries all three
   loads at once (since the mixed Payload Bay). Nothing else changed: same actions (`cvfit`, `cvmove`, `cvrm`, `cvopt`), same rules.
+
+### Tech isn't lost with the forges (Matt, 9 Dec 2026: "Yes since the other two can't even get to 4"; built, test copy only, `945_comeback.js`)
+- **The leader's edge at the front, traced (12 galaxies to hour 24, then 6 more):** a power's ship tier is 1 + the forges it holds
+  (`factionTier`). In every locked galaxy the leader held all three forges and fielded tier 3 ships, while the beaten powers were on
+  tier 1 (Ostrova 2 with its perk). Sized against tier 3 garrisons, the losers could rarely plan a strike they expected to win
+  (1 to 8 offensives in 6 h against the leader's 15 to 34), and the leader's 3 to 5 capitals retook whatever they did take (most
+  recaptures came from `capitalTick`). The losers also had no carrier: every power was short of Wire and Coil for one (0 to 30 Wire
+  against the 12 a carrier takes) despite millions in the treasury.
+- **Built:** a power keeps the highest tier it has reached (`S.tierPk`); losing a forge no longer lowers it.
+- **Effect (40 galaxies, 48 h, hours 24 to 48; with the rebuilding imports and 2 h depot grace):** second place median **10.5
+  systems** (was 2 to 2.5), with 5 or more in 69% of hours (was 28 to 37%); leader median 21.5 (was 34); the lead changed hands a median
+  10 times a galaxy. At hour 48 the top three held a median 22, 11 and 5. **Ascendancy is now rarer:** first Ascendancy Brood 20%
+  (8 early surges, median hour 8.5), Varkesh 15%, Halcyon 13%, Ostrova 13%, **none by hour 48 40%** (was 10 to 15%). Brood at 20%
+  is within the 10 to 20% Matt accepts (from 10% in the run before: not traced, possibly noise at 40 galaxies).
+- Not done: the Wire and Coil shortage that keeps every power short of a carrier.
