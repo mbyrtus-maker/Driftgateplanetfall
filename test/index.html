@@ -39395,7 +39395,7 @@ function bwkMembranes(H,rel,t){const B=H.bd,cube=htUnit('cube'),q1={x:0,y:0,z:0,
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'3bfce2a66f',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'e8af5f39f9',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
@@ -40580,12 +40580,13 @@ const PST_DEVT={dev:1,devbx:1,devgd:1};
   return o.apply(this,arguments)}}
 // "where are the reset galaxy and reset pilot functions? ... Yes please add them to the cheat menu" (the user, 9 Dec 2026): the
 // server commands resetpilot, resetpilots and resetgalaxy, in a "Galaxy server" section of the developer panel. Only developer
-// pilots can run them (the host checks); each asks for a second click. Reset all pilots leaves out the one who asks; Reset
+// pilots can run them (the host checks); each asks for a second click. Pilot level +1 / +5 (by callsign) needs no second click. Reset all pilots leaves out the one who asks; Reset
 // galaxy is handed to server.js (PERSIST.req), which archives the galaxy and starts a new one on the same code, as the command does.
 PERSIST.req=null;
 (function(){const D=document.getElementById('dev');if(!D)return;const sec=document.createElement('div');
   sec.innerHTML=`<div class="dv-sec">Galaxy server</div>
     <div class="dv-s"><input id="pstCs" class="mpin" placeholder="Callsign" maxlength="16" autocomplete="off" spellcheck="false" aria-label="Callsign" style="flex:1 1 120px;min-width:0"><button type="button" class="btn" data-dev="pst:resetpilot">Reset pilot</button></div>
+    <div class="dv-s wr"><button type="button" class="btn" data-dev="pst:plv1">Pilot level +1</button><button type="button" class="btn" data-dev="pst:plv5">Pilot level +5</button></div>
     <div class="dv-s wr"><button type="button" class="btn" data-dev="pst:resetpilots">Reset all pilots</button><button type="button" class="btn" data-dev="pst:resetgalaxy">Reset galaxy</button></div>`;
   const msg=D.querySelector('#devMsg');while(sec.firstChild)D.insertBefore(sec.firstChild,msg)})();
 const PST_ASK={resetpilot:a=>`Reset ${a}'s pilot? They are removed and start a new pilot when they next join. Click again to confirm.`,
@@ -40593,10 +40594,17 @@ const PST_ASK={resetpilot:a=>`Reset ${a}'s pilot? They are removed and start a n
   resetgalaxy:()=>'Reset the galaxy? It is archived and a brand-new galaxy starts on the same code; everyone is disconnected. Click again to confirm.'};
 let pstArm=null;
 {const o=devDo;devDo=function(k){if(!/^pst:/.test(String(k)))return o.apply(this,arguments);const cmd=k.slice(4),arg=($('pstCs')&&$('pstCs').value.trim())||'',m=$('devMsg');
-  if(cmd==='resetpilot'&&!arg){m.textContent='Type the pilot\'s callsign first.';return}
+  if((cmd==='resetpilot'||/^plv/.test(cmd))&&!arg){m.textContent='Type the pilot\'s callsign first.';return}
+  if(/^plv/.test(cmd)){if(NET.cl){netSend({t:'pstadm',cmd,arg});m.textContent='Asked the galaxy server…'}else m.textContent=pstDevRun(curPid(),cmd,arg);try{SFX.clunk()}catch(e){}return}
   const key=cmd+'|'+arg;if(!pstArm||pstArm.key!==key||Date.now()-pstArm.t>8000){pstArm={key,t:Date.now()};m.textContent=PST_ASK[cmd](arg);return}
   pstArm=null;if(NET.cl){netSend({t:'pstadm',cmd,arg});m.textContent='Asked the galaxy server…'}else m.textContent=pstDevRun(curPid(),cmd,arg);try{SFX.clunk()}catch(e){}}}
-function pstDevRun(pid,cmd,arg){if(!PST_ASK[cmd])return'';
+// "Name Pilot and increase their level" (the user, 9 Dec 2026): the named pilot's Pilot level goes up by 1 or 5, each level's XP
+// added through xpAdd, as if earned (a token each, the usual "Pilot level" notice to them)
+function pstLevelUp(arg,k){const nm=String(arg).toLowerCase(),P=Object.values(S.pilots||{}).find(p=>p&&!p.retired&&String(p.name).toLowerCase()===nm)||(S.player&&String(S.player.name).toLowerCase()===nm?S.player:null);
+  if(!P)return'No pilot called '+arg+' in this galaxy.';const X=pxOf(P),l0=X.plv;
+  for(let i=0;i<k;i++){const n=pxNeed(X.plv)-X.into;if(!(xpAdd(P,Math.max(1,n),'developer')>0))break}
+  return`${P.name}: Pilot level ${l0} → ${X.plv} (${X.tok} token${X.tok===1?'':'s'} banked).`}
+function pstDevRun(pid,cmd,arg){if(cmd==='plv1'||cmd==='plv5')return pstLevelUp(arg,cmd==='plv5'?5:1);if(!PST_ASK[cmd])return'';
   if(cmd==='resetgalaxy'){PERSIST.req='resetgalaxy';allFeed('The galaxy server is resetting the galaxy: a brand-new galaxy starts in a moment.','warn');return'Resetting the galaxy…'}
   if(cmd==='resetpilots'){const R=PERSIST.srv;let n=0;for(const p in S.pilots||{}){if(p===pid||p===NET.me||S.pilots[p].retired)continue;pstReset(p,Object.values(MP.cl).find(x=>x.pid===p));n++}return`Reset ${n} pilot${n===1?'':'s'}.`}
   return pstAdmin('resetpilot',arg)}
