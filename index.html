@@ -6033,10 +6033,12 @@ function structUpdate(dt){
       if(t){OE.cool=1/os.rof;OE.aim=turretShot({x:OE.x,y:OE.y+40,z:OE.z},t,1250,os.dmg,o.owner,40)}else OE.cool=.25}}}
   const capturable=!o.owner||o.breached;
   if(capturable){
-    const claim=new Set(),rpClaim={},fbBy={};let block=false,noBeacon=false;
+    const claim=new Set(),rpClaim={},fbBy={},cvBy={};let block=false,noBeacon=false;
     for(const e of W.ents){if(e.type!=='ship'||!e.alive)continue;if((e.isPlayer&&(S.player.docked||W.dead)||mHid(e)))continue;if(d3(e,OE)>450)continue;
-      if(e.isPlayer&&!S.unb&&typeof cvClaimSide==='function'){const cf=cvClaimSide(S.player,o);if(cf){claim.add(cf);fbBy[cf]='cv';continue}}   // a corvette's Intel Suite: a reusable claim marker
+      // a corvette's Intel Suite is a reusable claim marker, for the host and for a guest pilot (a guest's claim runs as them)
+      if(e.isPlayer&&!S.unb&&typeof cvClaimSide==='function'){const cf=cvClaimSide(S.player,o);if(cf){claim.add(cf);fbBy[cf]='cv';continue}}
       if(e.isPlayer&&!S.unb){const fb=fbHeld(S.player,o);if(fb&&beaconCls(S.player.cls)){claim.add(fb);fbBy[fb]='me';continue}}
+      if(e.rp&&!S.unb&&typeof cvClaimSide==='function'){const R=S.pilots[e.rp],cf=R&&cvClaimSide(R,o);if(cf){if(fbBy[cf]!=='cv')cvBy[cf]=e.rp;claim.add(cf);fbBy[cf]='cv';continue}}
       if(e.rp&&!S.unb){const R=S.pilots[e.rp],fb=R&&fbHeld(R,o);if(fb&&beaconCls(R.cls)){claim.add(fb);fbBy[fb]=e.rp;continue}}
       if(e.isPlayer){if(!S.unb&&(S.player.cargo.beacon||0)>0&&beaconCls(S.player.cls)&&o.owner!=='player'&&o.owner!==S.player.sworn)claim.add('player');else if(o.owner==='player')block=true;else noBeacon=true}
       else if(e.rp){const R=S.pilots[e.rp];if(R&&(R.cargo.beacon||0)>0&&beaconCls(R.cls)&&o.owner!==e.side){claim.add(e.side);rpClaim[e.side]=e.rp}else if(o.owner===e.side)block=true;else if(W.t-(e.capMsgT||-9)>6){e.capMsgT=W.t;netMsg(e.rp,'flash',cbWhy(R,o))}}
@@ -6045,7 +6047,7 @@ function structUpdate(dt){
     {const lk=outLock(o.sector);if(lk)for(const c of[...claim])if(sideNorm(c)!==sideNorm(lk)){claim.delete(c);if(c==='player'&&W.t-(W.capMsgT||-9)>6){flash(`The ${sideName(sideNorm(lk))} station in this system holds ${o.name}: take the station first.`,true);W.capMsgT=W.t}}}
     if(claim.has('player')&&S.player.sworn)claim.delete(S.player.sworn);
     if(claim.size===1&&!block){const c=[...claim][0];if(o.cap.side!==c){o.cap.side=c;o.cap.p=0}o.cap.p+=dt/(fbBy[c]==='cv'?CVI.claimT:c==='player'?12:16);
-      if(o.cap.p>=1&&fbBy[c]==='cv'){cvClaimDone(o,c)}else if(o.cap.p>=1&&fbBy[c]){fbClaim(o,c,fbBy[c])}else if(o.cap.p>=1){if(c==='player'){inv.take(S.player.cargo,'beacon',1);const v=invVec({beacon:1});for(const e of RAWS)o.fort[e]+=v[e]}else if(rpClaim[c]){const RC=S.pilots[rpClaim[c]];inv.take(RC.cargo,'beacon',1);const v=invVec({beacon:1});for(const e of RAWS)o.fort[e]+=v[e];runAs(rpClaim[c],()=>feed(`You claimed ${o.name} for the ${FACTIONS[c].name}.`,'good'))}capture(o,c)}}
+      if(o.cap.p>=1&&fbBy[c]==='cv'){if(cvBy[c])runAs(cvBy[c],()=>cvClaimDone(o,c));else cvClaimDone(o,c)}else if(o.cap.p>=1&&fbBy[c]){fbClaim(o,c,fbBy[c])}else if(o.cap.p>=1){if(c==='player'){inv.take(S.player.cargo,'beacon',1);const v=invVec({beacon:1});for(const e of RAWS)o.fort[e]+=v[e]}else if(rpClaim[c]){const RC=S.pilots[rpClaim[c]];inv.take(RC.cargo,'beacon',1);const v=invVec({beacon:1});for(const e of RAWS)o.fort[e]+=v[e];runAs(rpClaim[c],()=>feed(`You claimed ${o.name} for the ${FACTIONS[c].name}.`,'good'))}capture(o,c)}}
     else if(claim.size>1){if(W.t-W.capMsgT>4&&claim.has('player')){flash('Claim contested. Clear hostiles from the ring.',true);W.capMsgT=W.t}}
     else o.cap.p=Math.max(0,o.cap.p-dt*.15);
     if(noBeacon&&W.t-W.capMsgT>6){flash(cbWhy(S.player,o));W.capMsgT=W.t}
@@ -23664,7 +23666,7 @@ function cvConRender(){const el=$('cvCon');if(!el||el.hidden)return;const P=S.pl
     (near.length?`<div class="cvc-list">${near.slice(0,6).map(o=>`<div>${esc(shipLabel(o))} · hull ${Math.round(o.hull/o.st.hull*100)}% · shield ${Math.round(o.shield/(o.st.sCap||1)*100)}%</div>`).join('')}</div>`:'')+`<p class="note">Repairs hull, tops up shields and energy and reloads pilots' missile racks within 400 m. Hull repairs use stores; fill them at any dock (Loadout).</p>`}
   else if(k==='troops'){const B=W.cvB||{},T=B.tgt;h+=`<div class="kv"><span>Companies aboard</span><b>${P.troops==null?cvTroopMax(P):P.troops} of ${cvTroopMax(P)}</b></div><div class="kv"><span>Landing</span><b>${T&&T.alive?`on ${esc(shipLabel(T))} · ${Math.round(B.t/CVI.tro.land*100)}% · ${(T.cvBoard||0)} of ${CVI.tro.need} aboard`:'no target'}</b></div><p class="note">Target a hostile capital ship, take its shields down and its hull under ${Math.round(CVI.tro.frac*100)}%, and hold within ${CVI.tro.R} m: the troops land on their own. Two companies aboard take it, up to your limits (1 carrier, 2 destroyers, 3 escorts). Brood ships can't be boarded.</p>`}
   else if(k==='intel'){const cd=Math.max(0,Math.ceil((P.cvCl||0)-S.T)),R=cvRecon(P),nb=NEIGH[P.sector]||[];
-    h+=`<div class="kv"><span>Radar</span><b>stealthed ships within ${CVI.radarR/1000} km · Lairs</b></div><div class="kv"><span>Markets</span><b>this system's stations and depots read live</b></div><div class="kv"><span>Claim marker</span><b>${cd?'resets in '+cd+' s':'ready: hold 8 s in an unclaimed or breached outpost\'s ring'}</b></div>`;
+    h+=`<div class="kv"><span>Radar</span><b>stealthed ships within ${CVI.radarR/1000} km · Lairs</b></div><div class="kv"><span>Markets</span><b>this system's stations and depots read live</b></div><div class="kv"><span>Unknown signals</span><b>out in the void: target one, hold within ${ANOM_R} m for ${ANOM_T} s to scan it</b></div><div class="kv"><span>Claim marker</span><b>${cd?'resets in '+cd+' s':'ready: hold 8 s in an unclaimed or breached outpost\'s ring'}</b></div>`;
     h+=`<div class="h3">Recon drones</div>`+R.map((D,i)=>{const st=D.sid&&S.T<D.at?`flying to ${DEF[D.sid].name}`:D.sid&&S.T<D.until?`on station over ${DEF[D.sid].name} · ${Math.ceil(D.until-S.T)} s`:S.T<D.ready?`recharging · ${Math.ceil(D.ready-S.T)} s`:'ready';return`<div class="kv"><span>Drone ${i+1}</span><b>${st}</b></div>`}).join('')+
       `<div class="cvc-row">${nb.map(s=>`<button class="btn sm" data-cv="rec" data-arg="${s}">Send to ${esc(DEF[s].name)}</button>`).join('')}</div><p class="note">What the suite learns is yours. It reaches your power only through an intel job that asks for it.</p>`}
   else if(k==='stealth'){h+=`<div class="kv"><span>Cloak</span><b>${p.stealth?'hidden beyond '+fmt(p.maskR)+' m':'off'}</b><button class="btn sm" data-cv="stl">${p.stealth?'Power up':'Cloak'} <kbd>${kb('stealth')}</kbd></button></div><div class="kv"><span>Reactor</span><b>${Math.round(p.energy/p.st.eCap*100)}%</b></div><p class="note">About 2 minutes on a full reactor. Hidden beyond ${fmt(CVI.stl.R)} m (${fmt(CVI.stl.Rt)} m with a Troop Bay). Your guns, your gunners firing, launching drones or boosting give you away: Hold Fire keeps the gunners quiet.</p>`}
@@ -23696,6 +23698,9 @@ function cvClaimWhy(P,o){if(!P||P.cls!=='corvette'||S.unb)return null;const pre=
   return`Hold the ring: your ${nm} claims ${o.name} for ${who} in ${CVI.claimT} s.`}
 {const o=opClaimPrompt;opClaimPrompt=function(P,op){try{const r=cvClaimWhy(P,op);if(r)return r}catch(e){console.error(e)}return o.apply(this,arguments)}}
 {const o=cbWhy;cbWhy=function(P,op){try{const r=cvClaimWhy(P,op);if(r)return r}catch(e){console.error(e)}return o.apply(this,arguments)}}
+// ---- (Matt, 9 Dec 2026) "Intel suites should work on unknown signals": a corvette with an Intel Suite sees, targets and
+// scans unknown signals in the void the way a scout does (scoutSees gates only the signals), for the host and for a guest.
+{const o=scoutSees;scoutSees=function(P){if(o.apply(this,arguments))return true;return!!P&&!P.docked&&P.cls==='corvette'&&cvHas(P,'intel')}}
 
 //@src 571_cvcrew.js
 // ============================================================ the Corvette, stage 5: crew seats, the Brigand and the Matron, AI corvettes (29 Nov 2026)
