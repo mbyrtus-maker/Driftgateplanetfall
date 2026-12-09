@@ -50,6 +50,10 @@ async function until(fn,ms){const t=Date.now();while(Date.now()-t<ms){try{if(awa
   ok(await until(()=>{try{return !!JSON.parse(fs.readFileSync(path.join(DATA,CODE,'pilots.json'),'utf8')).dev.devvy001}catch(e){return false}},15000)||
      await until(()=>fs.readdirSync(DATA,{recursive:true}).some(f=>/pilots\.json$/.test(f)&&/"dev":\{"devvy001"/.test(fs.readFileSync(path.join(DATA,f),'utf8'))),5000),'the developer list is saved in pilots.json');
   admin('dev');ok(await waitFor(/Developer pilots: Devvy/,10000),'dev alone lists them');
+  {const l0=await oev('pxOf(S.player).plv');
+   await gev("(()=>{$('pstCs').value='Other';devDo('pst:plv5');return 1})()");
+   ok(await until(async()=>(await oev('pxOf(S.player).plv'))>=l0+5,20000),'Pilot level +5 from the panel raises the named pilot five levels',{l0,l1:await oev('pxOf(S.player).plv')});
+   ok(await until(()=>gev("window.__fl.some(m=>/Other: Pilot level/.test(m))"),10000),'and the developer is told the new level',await gev('window.__fl.slice(-2)'))}
   await panel('resetpilot','Other');
   ok(await until(()=>oev("/reset your pilot/.test($('mpStat').textContent)"),20000),'with dev, Reset pilot from the panel resets the other pilot',await oev("$('mpStat').textContent"));
   ok(await gev('!!(NET.cl&&running)'),'the developer stays in the galaxy');
