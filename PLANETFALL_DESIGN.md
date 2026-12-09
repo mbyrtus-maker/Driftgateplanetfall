@@ -6462,3 +6462,27 @@ The user: AI pilots do take broker jobs out of view ("Yes they do. Commit"), on 
   first compartment's alarm clock: a guard ran for the panel and pulled the alarm about 15 s into the run. `stlInit` now clears
   every guard's sight, the frame's beams and every alarm clock and runner. The test checks ten entries start unseen with no clock
   running (in its galaxy it did not reproduce the old fault; the bot's runs did, on two of three entries at one station).
+
+### AI pilots take broker jobs out of view: as built (9 Dec 2026, `16…yw_aibroker.js`, test `tools/tests/aibroker.py`)
+The user chose "From pilots' own live runs" (the measuring bot above could not stand in for a pilot): nothing out of view is
+resolved by a number that was not measured live (the 30 Nov rule).
+- **The record:** every real quiet run a pilot finishes is counted by kind and guard tier: `sab:<tier>` (a station's service
+  door), `hs:<tier>` (a heist) and `cs:<stage>` (a colony's service door). Each count keeps the joint outcome (done, identified,
+  caught) and the time inside. It is kept in the galaxy (`S.stlRec`) and pooled in the browser (`dgplanetfall.stlrec.v1`), so a new
+  galaxy starts from every run played there before. Playtest pages, training, jail breaks and guests' copies don't count.
+- **The take:** every `WKG.aiPer` (300 s), an open scheme that no pilot holds or has reserved is taken, at `WKG.aiTake` (0.25) per
+  check, by the nearest docked independent within `WKG.aiReach` (6) jumps. The scheme must be a sabotage at a station or colony
+  (not a colony vault) or a vault heist, and its record needs `WKG.aiMin` (5) live runs. The independent flies the lanes as on any
+  run. If it is shot down or retires, the scheme opens again.
+- **The run:** the independent stays inside for the record's mean time, and the outcome is drawn from the record's own outcomes.
+  - Done: the pilot's effect (`sabApply`, `csApply` with its loyalty loss, or a vault's cut into its purse), and the boss pays the
+    broker's fee (`scPay`).
+  - Identified or caught: `scExpose`, unless the boss is a Wrecker.
+  - Caught: the ransom goes from its purse to the owner (a Clean Hands boss pays it).
+  - Not done: the scheme opens again.
+  - A chronicle line names the independent when it is done or caught. Credits only move by `transfer`, so the ledger stays exact.
+- **Until pilots have played enough quiet runs of a kind and tier, no AI pilot takes that kind of job.** A war check (`fastsim`)
+  has no player runs, so it is unchanged by this. Its effect on balance shows only in played galaxies.
+- *Not here:* archive and R&D heists, colony vaults, courier, capture and salvage schemes for AI pilots.
+- `indep.py` fails two checks ("upgrades its systems", "systems fall as salvage": `GATES[sid] is not iterable` in `openWorld`).
+  The same checks fail on main without this change, so they are not caused by it. Flagged.
