@@ -6429,3 +6429,11 @@ All numbers untuned, in `WKG`.
   false ones name another trait from the same list. Journal: "The bosses behind the work".
 - **Selling:** a duty officer of another power buys a known leader's (or the Dread Pirate's) secret for 1,500 cr from its treasury,
   and relations between buyer and that leader −5 (`WKG.secRel`); a fixer buys a rival CEO's. Once per boss per buyer.
+
+### Stage 6 as built: walk-around work in the storyline (9 Dec 2026, `16…yv_wkacts.js`, test `tools/tests/wkacts.py`)
+- **Moved** to the act where a pilot first meets them: the dealer (III); deck walking, safe, lock and the first case (IV);
+  colony sabotage (VI); the assassination (VII).
+- **New steps:** I a street walk (`street`); II buying from a vendor (`ok:vdbuy`) and a tram ride (`tram`); III a courier job for
+  a contact (`ok:wkgive`); IV walking your own base (`ownqm`) and winning a board game (`bdwin`); V a broker's job (`brokerdone`);
+  VI learning a boss's secret (`seclearn`); VII selling a scheme copy (`schsold`).
+- Act II's "Getting ready" cash is 4,800 (2,500, about 800 for a dealer's chart, about 1,500 for on-foot gear).

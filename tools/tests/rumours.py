@@ -98,7 +98,7 @@ async def stage2(pg,ev,chk,shot):
   r=json.loads(await ev("""(()=>{const P=S.player,st=id=>{const q=ACTS.flatMap(a=>a.steps).find(s=>s[0]===id);return q?stStepVal(P,q).ok:'missing'};const ct=wkContacts().find(c=>c.pat==='halcyon'),a={id:S.nextId++,key:'t|courier|0|9',gid:ct.id,gname:ct.name,gkind:'contact',payer:'halcyon',kind:'courier',tgt:{st:'hp',who:'x'},sid:'hp',pay:100,at:'x',atK:'st:hp',atSid:'hp',T:S.T,state:'done'};P.asg.push(a);P.wkRel[ct.id]={done:1};wkSettle(P,a);
     return JSON.stringify({i_rum:st('i_rum'),i_asg:st('i_asg'),v_asg:st('v_asg'),v_dealer:st('v_dealer'),iv_contact:st('iv_contact'),acts:ACTS.filter(A=>A.steps.some(s=>/^(i_rum|i_asg|ii_chart|ii_walk|iii_board|iv_contact|v_asg|v_dealer)$/.test(s[0]))).map(A=>A.n),ready2:ACTS[1].ready.map(x=>x[2]||0)})})()"""))
   chk('the storyline: hear a rumour and take an assignment (Act I), a contact who trusts you (Act IV), an official\'s assignment paid face to face and a roaming dealer found (Act V) all count; Act II\'s cash covers a chart',
-      r['i_rum'] is True and r['i_asg'] is True and r['v_asg'] is True and r['v_dealer'] is True and r['iv_contact'] is True and r['acts']==[1,2,3,4,5] and 3300 in r['ready2'],r)
+      r['i_rum'] is True and r['i_asg'] is True and r['v_asg'] is True and r['v_dealer'] is True and r['iv_contact'] is True and r['acts']==[1,2,3,4,5] and 4800 in r['ready2'],r)
   led=await ev(LED);chk('ledger exact after the storyline checks',led=='exact',led)
   await ev("(()=>{warWith=__ww;return 1})()")
 async def main():
