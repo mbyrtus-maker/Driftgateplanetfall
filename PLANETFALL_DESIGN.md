@@ -5704,6 +5704,26 @@ back rooms as sabotage; the door lists **Heists** below the sabotage targets. Th
 - **Not yet:** heist assignments and rumours pointing at a rich vault (sabotage has assignments; heists are freelance); co-op on a
   stealth run (each pilot's bag is already their own).
 
+### Heists: cutting the lab's lock, and clues to the codes (the user, 9 Dec 2026)
+(user: "For the prototype lab you should be able to cut the lock besides hacking it and maybe give a clue for a 4 digit and 5
+digit code") File `src/js/789_hslock.js`, checked in `tools/tests/heists.py`. Untuned: `HSL`.
+- **Cut the lock (prototype lab):** at the lab, F still hacks the lock; **T lights the torch** on it instead. Stay within 2 m and it
+  cuts through in 18 / 26 / 34 s by guard tier (the Plasma torch utility 2.5× faster), then the lab opens as a hack would. Every
+  second of cutting is a 12 m noise (a door's torch is 9): guards in reach turn suspicious and come to look. Step away or go down
+  and the torch goes out, but the cut so far stays; T lights it again. The trade: a hack is quiet and quick but a run of bad
+  guesses sets off the alarm; the torch can't fail, but it is slow and loud. Only the lab (the vault, archive and R&D lab are left
+  to the puzzle; extending the torch to the vault is an easy follow-up if wanted). In co-op the host cuts (guests' T is the host's).
+- **Clues to the code (every heist target):** the target's code is drawn when the run is built (`H.mis.hs.code`), and the staff
+  keep it written down: **cabinets with a note** stand in the back rooms (offices and crew rooms first; never the first room, the
+  lab itself or a stairwell). F at one reads it: some of the code's symbols in their places. The notes together leave **two
+  symbols to work out**: a 4-symbol code has one note with 2; a 5-symbol code has two notes, one with 2 and one with 1 (a 3-symbol
+  code, one note with 1). What you have read shows on the lock's panel ("From the notes you found: ■ ? ? ? ■"), with how many notes
+  are still out there; before any, the panel says where to look (and, at the lab, that T cuts it). The hacker drone's first
+  symbol still comes on top.
+- **Storyline:** no new objective; the Act V heist step ("Pull a heist ...") covers both ways in.
+- **Hooks for Fable:** the notes are a plain `cabinet` prop with station `hsclue<i>`; the cut has no sparks yet
+  (`H.bd.hs.cut` {on,d,need,x,z} while it burns), so a visual pass could add sparks and a glowing seam.
+
 ### Walk around step 6, stage 4: capture, the cell, escape and jailbreak (7 Dec 2026, Opus; for the user to tune live)
 File `src/js/16…yd_cell.js`, test `tools/tests/cell.py`, playtest group **Capture**. Untuned: `CELL`.
 - **Caught** on a sabotage or heist run (down inside): you wake in a cell at that station (`P.cell`). The weapon, armour, drone and

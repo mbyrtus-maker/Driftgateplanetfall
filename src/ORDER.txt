@@ -250,6 +250,7 @@ js/778_planart.js
 js/781_stealth.js
 js/784_sabotage.js
 js/787_heist.js
+js/789_hslock.js
 js/790_cell.js
 js/793_trav.js
 js/796_zerog.js
