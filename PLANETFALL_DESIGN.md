@@ -6486,3 +6486,10 @@ resolved by a number that was not measured live (the 30 Nov rule).
 - *Not here:* archive and R&D heists, colony vaults, courier, capture and salvage schemes for AI pilots.
 - `indep.py` fails two checks ("upgrades its systems", "systems fall as salvage": `GATES[sid] is not iterable` in `openWorld`).
   The same checks fail on main without this change, so they are not caused by it. Flagged.
+
+### Labels over people and stations on foot (the user, 9 Dec 2026)
+"That duty officer label is a bit much." The floating label over a person on foot (a duty officer, liaison, fixer, contact,
+governor's aide, stranger) now shows only their name; their role line ("Halcyon · Lumen Exchange · a broker") is no longer drawn
+over their head. It stays in the F prompt at the bottom of the screen and in their talk window, so a broker still reads "a broker"
+there as agreed. Every other station's grey second line shows only while you are near it and not standing at it: once you stand at
+it, the F prompt already says the same thing. (`16zzzz…a_interior.js`, the walk-around overlay; the Lair's own overlay is unchanged.)
