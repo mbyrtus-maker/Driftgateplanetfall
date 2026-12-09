@@ -6757,6 +6757,24 @@ systems: "Colonies only, more colonies". On who rebels rejoin: "Not the Hegemon 
   rose to ascend at hour 37. Each galaxy still ends its 60 h under one power holding 34 to 38 systems. First Ascendancy: Halcyon 2,
   Varkesh 1, at hours 31 to 44.
 
+**Step 6 built (9 Dec 2026): grades in a persistent galaxy** (`src/persist/915_grades.js`; numbers in `GRD`, untuned; test
+`tools/tests/persist_grades.js`).
+- **Slot points, settled as beside the slots:** the slots stay, and their parts must also fit a points budget: grade I and II cost 1
+  point, III and IV 2, V 3; a hull has one point per weapon slot for weapons and one per utility slot for utilities. A Light
+  Fighter (3 weapon slots) carries three grade I or II weapons, or one grade III and one grade I, or one grade V. **Grade caps by
+  hull class**, parts and systems alike: light hulls (interceptor, skiff, courier, scout, raider, Unbound skiff) III, heavy hulls
+  (heavy, gunboat, dredger, bulker, plunderer) V, the rest IV. Each power's design line: not yet. Checked on pilots' fits only:
+  the AI's refits and a hull swap that leaves a fit over budget are not checked yet.
+- **A range of grades:** launching a grade no longer breaks the old grades' stock into ore; it stays on sale. Every other works pass
+  builds the lowest kept grade of a line whose shelf is short, so a maker splits its works between its top grade and the grades
+  below. A lower grade is retired (no longer built; what's left stays on sale) when its shelf hasn't moved for 12 h. Freeport makers
+  never retire grades I and II. In a 14 h galaxy, 43 of 64 lines above grade I had more than one grade on the shelf.
+- **A fallen main station resets its makers:** when a power's capital goes dark (stormed, or its reactor sabotaged: both set
+  `S.coreDark`) or a freeport is knocked out (`fpDark`), the makers in `CORP_HOME` for it fail (the game's own `ceFail`), and new
+  companies take over their works 30 to 60 minutes later, every line back to grade I, tweaks gone, new traits (`ceReborn`). What
+  they made keeps its grade.
+- Ambition (`RD_AMB`) is unchanged: to watch over the week-long run.
+
 ### The first-ascendancy test, baseline (9 Dec 2026; project instructions: "who reaches first ascendancy and what % of the time,
 and what second place looks like")
 Today's live build (before any persistent rule), 150 galaxies, 16 h, PPORT=mw, neutral leaders: the first side to complete the
