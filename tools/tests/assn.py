@@ -35,6 +35,11 @@ async def main():
     chk("stage 2, Fable's throne room: the target seated, an elite detail (tougher), a maintenance shaft",r['vip'] and r['room']=='hall' and r['cn'] and r['seat'] and r['elite']>=2 and r['tough'] and r['mash'] and 'throne' in (r['name'] or '').lower(),r)
     r=json.loads(await ev("(()=>{const H=LR;const sh=H.st.find(s=>s.mash);H.site.def.use(H,sh);const early=!H.hack;bdEnd(H,'retreat');return JSON.stringify({early})})()"))
     chk('the shaft is not a way out before the job is done',r['early'],r)
+    # (9 Dec 2026) the playtest "target in front of you": the ruler stays seated on the throne (stealth's first frame and the
+    # decks' floor snap had stood them up, sunk in the seat) and you stand somewhere you can walk from (not inside the throne)
+    await ev("(()=>{ptJump('as_kill');return 1})()");await pg.wait_for_timeout(1200)
+    r=json.loads(await ev("(()=>{const H=LR,v=H.bd.foes.find(f=>f.vip),C=H.Pl.cn,x0=H.x,z0=H.z,free=lrFreeAt(H,H.x,H.z,H.y);H.keys={KeyS:true};for(let i=0;i<10;i++)lrTick(.05);H.keys={};const moved=Math.hypot(H.x-x0,H.z-z0);return JSON.stringify({sy:v.n.y,ty:C.target.y,act:v.n.act,sit:!!v.n.sit,free,moved})})()"))
+    chk('playtest, the target in front of you: the ruler sits on the throne and you can walk',abs(r['sy']-r['ty'])<.01 and r['ty']>.3 and r['act']=='sit' and r['sit'] and r['free'] and r['moved']>.3,r)
     # the kill, unseen: succession, no heat
     r=json.loads(await ev("(()=>{const n0=leaderOf('varkesh').name,h0=JSON.stringify(S.player.heat||{});ptJump('as_kill');return JSON.stringify({n0,h0})})()"))
     r2=json.loads(await wait("()=>{"+KILL+"const ko=v.ko,dead=v.dead;const ret=H.st.find(s=>s.retreat);H.site.def.use(H,ret);const still=LR===H;"+HATCH+"return JSON.stringify({dead,ko,still})}"))
