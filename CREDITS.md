@@ -24,4 +24,8 @@ Ambient space tracks in `music/`, chosen by the player. The files look like Pixa
 - `ostrova.mp3` (Ostrova space): "Space Ambient" by Leberch (Pixabay #509783)
 - `varkesh.mp3` (Varkesh space): "Space" by Leberch (Pixabay #440026)
 - `freeport.mp3` (freeports): "Cinematic Space" by Leberch (Pixabay #510707)
+- `vault.mp3` (vault hunts on foot; Matt's pick, 9 Dec 2026): "Mysterious Mystical Ambient" by Delosound (Pixabay #442832)
+- `stealth.mp3` (stealth runs: sabotage, assassinations, quiet runs): "Stealth Mission (Secret Spy Music)" by DesiFreeMusic (Pixabay #570851)
+- `colony.mp3` (colony wars on foot, either side): "War Epic" by PaulYudin (Pixabay #182501)
+- `heist.mp3` (heists): "The Professor's Gambit" (heist soundtrack) by Storm (storm_library, Pixabay #223347)
 

@@ -6267,6 +6267,40 @@ places". File `src/js/16…yo_hunt.js`, test `tools/tests/hunt.py`. Untuned: `MH
 - Unique drones are not built (a drone needs its own behaviour); Fable draws the unique gear's look.
 - **Storyline:** Act VII (the Vault), "Open an ancient vault".
 
+### Rival vault hunters fight (9 Dec 2026, Opus)
+The user, after a playtest: "Unless the other Vault hunters are going to engage in a firefight there's not much point in having
+them in the race." The cause: a rival on his way to a cache took the boarding drill's "on the move" step, which comes before its
+fight, so he walked past you without firing; and he and the ship's robots ignored each other. Now (`16…n_wkrival.js`, applies to
+every rival crew on a ruin or wreck walk, hunt ships included):
+- **He fights:** a rival with you (or a co-op pilot, or one of your soldiers) in sight stops on his way and fights with the guards'
+  own drill (cover, aim that tightens, bursts, venting). He strips no cache while he fights. He spots you by the guards' sight
+  (`BRD.g`: 45 m, his facing, 14 m by ear, all round once the alarm sounds); he no longer knows where you are the moment he comes
+  aboard (the old "hostile on sight"). The stealth runs' own sight (`STL`) is untouched: rivals were already outside it.
+- **He holds his ground:** a moment out of sight of whoever he fights (into cover, a robot behind a crate), he stays in the
+  drill for `WKR.hold` (3 s) before walking on, rather than drifting back to the caches mid-fight.
+- **He comes after you:** out of sight for `WKR.hold` (3 s), he goes to where he last saw you (within `WKR.chase`, 25 s, of losing
+  you), then back to the caches.
+- **The vault:** when a hunt ship's vault opens (fragments or torch), every rival standing hears it and makes for it; once it is
+  open they can strip it like any cache, so you hold it or lose its haul.
+- **Rivals and robots:** a robot fights a rival it notices, by the sight it uses on you; a rival fires on a robot that is awake (or
+  one you have turned) and slips past dormant ones. Rivals are always thought for, and so is an awake robot in a rival's
+  compartment. A rival or robot put down by the other is not your kill (`B.kills` unchanged); a rival's pack drops as before.
+- Untuned: `WKR.hold`, `WKR.chase`. Test: `tools/tests/rivfight.py`; `walkruins.py` now expects rivals not to know where you are
+  as they come aboard.
+### Mission music (Matt, 9 Dec 2026)
+Matt sent four tracks: "Vault hunting music", "Stealth missions", "Colony defense and assault missions" and "Heist music". Each
+kind of mission on foot now has its own track (`889_mismusic.js`, `MUS_MIS`), on the existing recorded-music system: streamed from
+`music/` beside the game (not embedded; the four add about 7.4 MB to the folder, nothing to `index.html`), loaded when first
+wanted, faded in over `MUS_FADE` (4 s) as you go in and out as you leave, replayed from the top after its end, on the Sound panel's
+music switch and volume. The first match wins:
+- `vault.mp3`: a hunt ship walked on foot (a co-op guest too, by the ship's site).
+- `heist.mp3`: heists.
+- `colony.mp3`: a colony war's drop zone on foot, either side (attack or defence).
+- `stealth.mp3`: every other quiet run (sabotage, assassinations, colony sabotage, cell break-ins, a mystery's quiet way in).
+While a mission track plays, the short boarding clip stays quiet. Ordinary ruin and wreck walks and boardings keep what they had.
+The tracks are re-encoded to 128 kbps and matched in loudness to the others (about -20 LUFS; the war track -18, like battle);
+credits in `CREDITS.md`. **Adding one:** an mp3 in `music/` and a line in `MUS_MIS`. Test: `tools/tests/mismusic.py`.
+
 ### Assassinations end in Fable's concept rooms (8 Dec 2026)
 The user: "Fable already did corporate office and throne rooms for assassinations." The run is now two stages. Stage 1 is the back-room stealth run on the station's own plan; it ends at "The throne room doors" (or "The chair's office doors"), where F slips through (`asStage2`). Stage 2 is a new `BD_SHIP` mission on Fable's room from `x_concept.js` (`cnPlan`, `H.cn` = the power or 'ceo', `H.cnM` = the maker): the antechamber, then the hall. Stage 1 ends with `M.asNext` set, so `asDone` waits for stage 2; being seen in either stage counts (`A.ident1`). In stage 2 the target takes the seated figure Fable put on the throne or behind the desk (`P.cn.target`), the elites stand at Fable's guard posts, the plan's other people are cleared away, and the plan's flames are drawn (`cnPost`). The retreat is back at the antechamber; the maintenance shaft stands by the target. `cnPlan` now takes the maker from `H.cnM` (it used the first maker). The `as_kill` jump stands you on free floor beside the seated target. Test: `tools/tests/assn.py`.
 

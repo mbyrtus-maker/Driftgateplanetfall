@@ -1115,7 +1115,8 @@ const bdCrackle=mineCrackle;mineCrackle=function(){if(LR)return;return bdCrackle
   {const D=B&&B.drone,on=inS&&!!D&&!B.down;if(on&&!AU.bdDr){const g=c.createGain();g.gain.value=0;const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=420;lp.connect(g);g.connect(AU.sfx);for(const f of[118,121.5]){const o=c.createOscillator();o.type='triangle';o.frequency.value=f;o.connect(lp);o.start()}AU.bdDr={g}}
     if(AU.bdDr)AU.bdDr.g.gain.setTargetAtTime(on?.012/(1+Math.hypot(D.x-LR.x,D.z-LR.z)/4):0,t,.3)}
   // boarding music (the user's track): in on boarding, out when it ends; its own switch, on the music volume; a little under the alarm
-  {const on=!!(LR&&running&&LR.site&&LR.site.def.combat&&LR.gates&&AU.on.bmus!==false&&AU.on.mvol>0&&SND.b.bdMusic&&!document.hidden);let M=AU.bdMus;
+  // (9 Dec 2026) not while a mission's own track plays (889_mismusic.js)
+  {const on=!!(LR&&running&&LR.site&&LR.site.def.combat&&LR.gates&&AU.on.bmus!==false&&AU.on.mvol>0&&SND.b.bdMusic&&!document.hidden&&!(AU.on.music&&musMis()));let M=AU.bdMus;
     if(on&&!M){const g=c.createGain();g.gain.value=0;g.connect(c.destination);M=AU.bdMus={g,next:t+.05,src:[],t0:t}}
     if(M){const b=SND.b.bdMusic;if(on&&b){M.t0=t;while(M.next<t+1){const s=c.createBufferSource();s.buffer=b;s.connect(M.g);s.start(Math.max(t,M.next));M.src.push(s);if(M.src.length>3)M.src.shift();M.next+=BD_MUS.every}}
       M.g.gain.setTargetAtTime(on?BD_MUS.vol*AU.on.mvol/35*(B&&B.alarm?BD_MUS.duck:1)*(B&&B.down?.5:1):0,t,on?BD_MUS.fadeIn:BD_MUS.fadeOut);if(!on&&t-M.t0>BD_MUS.fadeOut*5){for(const s of M.src)try{s.stop()}catch(e){}try{M.g.disconnect()}catch(e){}AU.bdMus=null}}}}catch(e){}return r}}
