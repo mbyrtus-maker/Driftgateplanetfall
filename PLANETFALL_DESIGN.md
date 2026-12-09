@@ -7145,7 +7145,7 @@ The user: "remove the boarding drill section on the overview", and of the start 
 The user: "Fingers need to be fixed", "this hairstyle blocks the eyes", "This hairstyle looks like a helmet".
 - **Fingers** (`tools/people.py`, `CURL`): the relaxed curl moved each finger vertex with its strongest knuckle alone, so vertices on a knuckle tore from their neighbours and the fingers hung off the palm in pieces. Each knuckle's turn is now a matrix (child first, then parent) and every vertex moves by the blend of its own joints' matrices by its original skin weights, as skinning does: the fingers bend whole.
 - **Hair**: the hairline sits 5.5 cm over the eyes at the brow and falls toward the nape, and clears the ears (it used to reach the brows, with a cut-out on the forehead). The hair has volume (thicker toward the crown, in soft lumps) and strands (its normals combed in streaks from the crown, so the light catches it in lines), so it no longer reads as a smooth helmet.
-### Helmets redesign (9 Dec 2026, in review)
+### Helmets redesign (9 Dec 2026, approved)
 The user: "The scifi helmets being used all look like diving bells", with pictures of angular, panelled sci-fi helmets for
 inspiration. `src/js/904_helmets.js` replaces the head part of every sealed helmet on foot (crew, guards, helmeted pilots,
 the Unbound's scrap helmets; not the militia's hats) with plated helmets: a squarer shell (a superellipsoid, `HELM.p` 2.6),
