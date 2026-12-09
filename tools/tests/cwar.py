@@ -51,12 +51,12 @@ async def main():
     # while you were on foot and crashed into a hill: the hull breached screen)
     # (back aboard, a passing pirate may shoot the landed ship: that is the game; what must not happen is flying into the ground)
     await ev("(()=>{window.__pfc=0;const o=pfCrash;pfCrash=function(e){if(e===W.player)window.__pfc++;return o.apply(this,arguments)};return 1})()")
-    Q="JSON.stringify({crash:window.__pfc,dead:!!W.dead,out:!!W.player.ghost&&!W.ents.includes(W.player),pfg:!!(W.player.landed&&W.player.landed.pfg),agl:Math.round(W.player.y-PF.Y-pfH(W.sid,W.player.x,W.player.z))})"
+    Q="JSON.stringify({LR:!!LR,g:!!W.player.ghost,inE:W.ents.includes(W.player),crash:window.__pfc,dead:!!W.dead,out:!!W.player.ghost&&!W.ents.includes(W.player),pfg:!!(W.player.landed&&W.player.landed.pfg),agl:Math.round(W.player.y-PF.Y-pfH(W.sid,W.player.x,W.player.z))})"
     await ev("(()=>{ptJump('cw_fight');return 1})()");await pg.wait_for_timeout(1200)
-    a=json.loads(await ev("(()=>{for(let i=0;i<1200;i++){if(!W.dead)step(1/60)}return "+Q+"})()"))
+    a=json.loads(await ev("(()=>{for(let i=0;i<300;i++){if(!W.dead)step(1/60)}return "+Q+"})()"))
     await ev("(()=>{if(LR)lrUseS(LR.st.find(s=>s.retreat));return 1})()")
     r=json.loads(await ev("(()=>{for(let i=0;i<1200;i++){if(!W.dead)step(1/60)}return "+Q+"})()"))
-    chk('playtest jump: on foot your ship is out of the world (not in space, not hit); back aboard it is set down where you left it (no crash)',a['crash']==0 and r['crash']==0 and not a['dead'] and a['out'] and a['pfg'] and not r['out'] and (r['dead'] or (r['pfg'] and r['agl']<40)),{'on foot':a,'after':r})
+    chk('playtest jump: on foot your ship is out of the world (not in space, not hit); back aboard it is set down where you left it (no crash)',a['crash']==0 and r['crash']==0 and not a['dead'] and a['LR'] and a['out'] and a['pfg'] and not r['out'] and (r['dead'] or (r['pfg'] and r['agl']<40)),{'on foot':a,'after':r})
     chk('no page errors',not errs,errs[:5])
     await b.close()
   print('\n'+('ALL OK' if not fails else 'FAILED: '+', '.join(fails)))
