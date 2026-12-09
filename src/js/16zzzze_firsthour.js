@@ -1,5 +1,5 @@
 //@src 16zzzze_firsthour.js
-// ============================================================ Beyond: the first hour, for every pilot (user, 11 Nov 2026)
+// ============================================================ the first hour, for every pilot (user, 11 Nov 2026)
 // From the review and the onboarding design (the user chose these four for everyone; the guided first contract itself is an
 // option on the Training menu): the starter ship arrives armed; the dock's Overview never says "Nothing waiting here" but
 // names one next step; (the Shipyard's current-hull label and the standing line are fixed in 13_hud_dock_map.js; one Jobs

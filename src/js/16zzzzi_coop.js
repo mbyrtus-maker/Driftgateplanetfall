@@ -1,6 +1,6 @@
 //@src 16zzzzi_coop.js
 // ============================================================ co-op audit fixes (mp-test bot, 21 Nov 2026)
-// Driftgate Beyond's multiplayer gone over against the co-op lessons from Ace of the Airways (BEYOND_DESIGN.md "Co-op audit
+// Driftgate Beyond's multiplayer gone over against the co-op lessons from Ace of the Airways (PLANETFALL_DESIGN.md "Co-op audit
 // against the Ace of the Airways lessons"). The fixes made inside other files: snapshot and flight-input order numbers
 // (15_multiplayer_dev.js: applySnap, netTick, hostRecv 'u'), full rows refreshing names, roles and weapons, AI ships'
 // gate departures sent to guests (gateOutFx, event 'go'), the Jobs-here count per system (16zza_cjobs.js), a shared win no

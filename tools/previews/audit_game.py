@@ -3,7 +3,7 @@
 # its guns fire from, the mining beams, a gunboat's or bomber's live turret, a capital's point-defence and main-gun points,
 # and a station's or base's live turrets on their seats. Rendered in the built game (index.html) in Chromium, through the
 # game's own mdlMesh/engFix/engGlow/bolt/drawTurret, so what the sheet shows is what the game's renderer does.
-# Usage: flock /tmp/dgbeyond-browser.lock python3 tools/previews/audit_game.py OUTDIR [TAG] [model ...]
+# Usage: flock /tmp/dgplanetfall-browser.lock python3 tools/previews/audit_game.py OUTDIR [TAG] [model ...]
 #   OUTDIR/audit_<TAG>_NN.png, seven models a sheet. DG_GAME picks the page (default: the repo's index.html).
 #   CELL=WxH, PER=rows a sheet, ZOOM=closer by that factor. VIEWSET=turret: side and three-quarter views; TURRET=yaw,pitch poses the live turret.
 #   CODE=1 adds the sheet of parts drawn in code (turrets, gate, beacon, crate, rocks, the Bloom Heart, shots, missiles).

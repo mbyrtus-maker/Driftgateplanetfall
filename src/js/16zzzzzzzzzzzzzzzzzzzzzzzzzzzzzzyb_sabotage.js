@@ -1,5 +1,5 @@
 // ============================================================ STEP 6 STAGE 2: sabotage (Walk around design, 7 Dec 2026; Opus)
-// The user's decisions (BEYOND_DESIGN.md, "Walk around step 6: sabotage and heists, the user's decisions"): dock and walk in only;
+// The user's decisions (PLANETFALL_DESIGN.md, "Walk around step 6: sabotage and heists, the user's decisions"): dock and walk in only;
 // you, your drone and co-op pilots, no companies; paid assignments or freelance; heat only if identified; real damage in the
 // galaxy with no off-screen battle; a sabotaged store's goods go to the Outer drift; a comms relay blinds its system.
 //   THE WAY IN  every station you may walk as a visitor (a power's, a freeport, an Unbound haven, another pilot's Depot or

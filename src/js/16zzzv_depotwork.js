@@ -1,6 +1,6 @@
 //@src 16zzzv_depotwork.js
-// ============================================================ Beyond: reasons to stop at a depot (agreed with the user 9 Nov 2026)
-// BEYOND_DESIGN.md, "Proposal: reasons to stop at a depot" and "Depot missions and salvage: agreed". Built: front levels,
+// ============================================================ reasons to stop at a depot (agreed with the user 9 Nov 2026)
+// PLANETFALL_DESIGN.md, "Proposal: reasons to stop at a depot" and "Depot missions and salvage: agreed". Built: front levels,
 // Depot missions (their own Jobs category) and salvage buyers. Shortage buy orders were turned down.
 // Front level (every minute, S.dpf): Front (2) an enemy power or the Brood holds a neighbouring system, or the depot is
 // damaged or raided; Border (1) it borders a system its power doesn't hold; Interior (0) neither. Pay ×1, ×1.25, ×1.5.

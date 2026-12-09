@@ -80,14 +80,14 @@ async def body(K):
   # 11. the win: solo saves kept; a guest joining a won galaxy sees the win screen, the win not counted twice
   for pg in (K.H,K.C):await pg.evaluate("c=>__dg.ev(c)","(()=>{localStorage.setItem(SAVE_KEY,'coop-sentinel');return 1})()")
   await Hh("(()=>{galaxyWon('halcyon');return 1})()");await K.wait(1500)
-  r=json.loads(await G("JSON.stringify({win:!$('win').hidden,save:localStorage.getItem(SAVE_KEY),lg:localStorage.getItem('dgbeyond.legacy')})"))
+  r=json.loads(await G("JSON.stringify({win:!$('win').hidden,save:localStorage.getItem(SAVE_KEY),lg:localStorage.getItem('dgplanetfall.legacy')})"))
   hs=await Hh("localStorage.getItem(SAVE_KEY)")
   chk('the guest sees the win',r['win'],r)
   chk('a shared win keeps every pilot\'s solo save',r['save']=='coop-sentinel' and hs=='coop-sentinel',{'guest':r['save'],'host':hs})
   lg0=r['lg']
   await G("(()=>{$('win').hidden=true;return 1})()")
   await Hh("(()=>{const c=Object.values(MP.cl)[0];hJoin(c);return 1})()");await K.wait(2500)
-  r=json.loads(await G("JSON.stringify({win:!$('win').hidden,lg:localStorage.getItem('dgbeyond.legacy'),running})"))
+  r=json.loads(await G("JSON.stringify({win:!$('win').hidden,lg:localStorage.getItem('dgplanetfall.legacy'),running})"))
   chk('a guest (re)joining a won galaxy sees the win screen',r['win'],r)
   chk('seeing it again does not count the win twice',r['lg']==lg0,{'before':lg0,'after':r['lg']})
   for pg in (K.H,K.C):await pg.evaluate("c=>__dg.ev(c)","(()=>{localStorage.removeItem(SAVE_KEY);return 1})()")

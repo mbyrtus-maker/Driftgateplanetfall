@@ -1,5 +1,5 @@
 //@src 16zzr_contract.js
-// ============================================================ Beyond: AI contractors fly the jobs (live space stage 5, 6 Nov 2026)
+// ============================================================ AI contractors fly the jobs (live space stage 5, 6 Nov 2026)
 // A job posted for other pilots (16zf_posted.js) that an AI pilot takes is no longer a timer: the taker is a tracked ship
 // (S.pjRuns) that flies the lanes hop by hop, shows in a live system and can be shot down.
 //   Supply  the taker buys the goods at the nearest market that has them (your credits, as before), carries them along the

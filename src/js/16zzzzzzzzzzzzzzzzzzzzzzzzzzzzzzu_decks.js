@@ -11,7 +11,7 @@
 // grenades, the co-op pilots. No shot passes between decks except where the decks open onto each other (a stairwell, a lift shaft).
 // Pacing holds: each deck change is a checkpoint like the door it replaces (the stair door takes that door's kind; the lift's door is
 // the same kind again, a second way through, like a second doorway). Guards and soldiers take the stairs (the lift is the pilots':
-// AI paths never use it). UNTUNED: BDECK. Hooks for Fable are listed by the playtest notes in BEYOND_DESIGN.md ("Decks").
+// AI paths never use it). UNTUNED: BDECK. Hooks for Fable are listed by the playtest notes in PLANETFALL_DESIGN.md ("Decks").
 // on: false for the older layout tests that count compartments and doors exactly
 const BDECK={on:true,rise:4.5,stairLen:14,stairHw:3.2,lift:{spd:1.6,ride:.4},loot:{destroyer:900,carrier:1600,depot:1200,station:2200},kinds:['destroyer','carrier','depot','station']};
 // ---- the floor under a point: a stair's ramp first, else the floor nearest the hint (no hint: the highest there)

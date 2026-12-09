@@ -1,5 +1,5 @@
 //@src 16zzzs_allegiance.js
-// ============================================================ Beyond: the dock's Allegiance tab, reorganised (user, 9 Nov 2026)
+// ============================================================ the dock's Allegiance tab, reorganised (user, 9 Nov 2026)
 // "Move all of the 'you' items to the top, reorganise the Powers, Leaders and Standing to be side by side in two columns,
 // rework the bonuses to be more concise."
 //   You (top): an audience or letters of marque where this dock offers them, your Contractor Rating, your standing with

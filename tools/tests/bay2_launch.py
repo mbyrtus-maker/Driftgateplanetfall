@@ -3,7 +3,7 @@
 #     returning fighter is taken in from in front of the mouth, within 70 m of it, with a drawing of it flying into the bay;
 #  2. a gate station's three defence fighters each appear in a bay of their own that faces the pilot, and fly out;
 #  3. the Brood gate's swarm of five does the same from the hive masses' membranes.
-# Usage: flock /tmp/dgbeyond-browser.lock python3 tools/tests/bay2_launch.py [index.html]
+# Usage: flock /tmp/dgplanetfall-browser.lock python3 tools/tests/bay2_launch.py [index.html]
 import asyncio,json,os,sys
 from playwright.async_api import async_playwright
 HERE=os.path.dirname(os.path.abspath(__file__))

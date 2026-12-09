@@ -1,5 +1,5 @@
 //@src 16zzv_bounty.js
-// ============================================================ Beyond: a richer galaxy, replenished (6 Nov 2026)
+// ============================================================ a richer galaxy, replenished (6 Nov 2026)
 // The user's call: with everything in the galaxy real, galaxies were running dry (a third of the fields' ore gone in 4 hours)
 // and stalling: sides that lost ground couldn't afford to build it back. So a galaxy starts richer and keeps getting fresh rock:
 //   - every asteroid field starts with half as much ore again, and every side's stores (the powers', the Brood's, the

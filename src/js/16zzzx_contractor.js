@@ -1,5 +1,5 @@
 //@src 16zzzx_contractor.js
-// ============================================================ Beyond: a contractor's keys (user, 9 Nov 2026)
+// ============================================================ a contractor's keys (user, 9 Nov 2026)
 // "I think the take order and drop order and join operation are carry overs from Driftgate 1, they can be hidden until you have
 // your own faction or declare an allegiance" and "O is engaging autopilot". For a pilot who neither flies for a power nor has
 // declared a faction: O (join operation) and P / Shift+P (take or pick an order) do nothing but say so, the operations list

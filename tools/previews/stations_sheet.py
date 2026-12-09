@@ -3,7 +3,7 @@ import math,sys,os
 import numpy as np
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from render_beyond import render,rgb,FAC_HEX,rot
-from beyond_stations import *
+from stations import *
 from PIL import Image,ImageDraw,ImageFont
 class _M:pass
 def fit(M,yaw,pitch,W,H,fac='company',fill=.86,zbuf=False):
@@ -16,7 +16,7 @@ ROWS=[('Lair',[('Lair 1','hidden: one hangar, a hatch, a whip antenna',lambda:la
       ('Buildings',[(n,'one per station level',fn) for n,fn in BUILDINGS]),
       ('Level 5',[('Standard station, level 5','yard, storage, defence, hangar, market',lambda:station_full('standard')),('Asteroid station, level 5','forge, yard, defence, storage, market',lambda:station_full('asteroid'))])]
 if __name__=='__main__':
-    out=sys.argv[1] if len(sys.argv)>1 else 'beyond_player_bases.png'
+    out=sys.argv[1] if len(sys.argv)>1 else 'player_bases.png'
     YAW,PIT=math.radians(-35),math.radians(24)
     CW,LW,HD=330,170,74;RHs=[300,280,380,250,460]
     W=LW+CW*6;H=HD+sum(RHs)+30

@@ -1,13 +1,13 @@
 # Driftgate Beyond: a player company's bases with their live turrets, as the game draws them (10 Nov 2026), for review.
 # Every design (1-6) at Depot 1, 2, 3 and as a Station with no buildings and with five, each from three angles (above, level,
 # below), the live turrets drawn by draw3D where bmTurrets seats them. Rendered in the built game (index.html) in Chromium.
-# Usage: flock /tmp/dgbeyond-browser.lock python3 tools/previews/base_turrets_game.py OUT.png [TITLE]
+# Usage: flock /tmp/dgplanetfall-browser.lock python3 tools/previews/base_turrets_game.py OUT.png [TITLE]
 import asyncio,json,os,sys,tempfile,math
 from playwright.async_api import async_playwright
 from PIL import Image,ImageDraw,ImageFont
 HERE=os.path.dirname(os.path.abspath(__file__))
 GAME='file://'+os.path.abspath(os.environ.get('DG_GAME',os.path.join(HERE,'..','..','index.html')))
-OUT=os.path.abspath(sys.argv[1] if len(sys.argv)>1 else os.path.join(HERE,'beyond_base_turrets.png'))
+OUT=os.path.abspath(sys.argv[1] if len(sys.argv)>1 else os.path.join(HERE,'base_turrets.png'))
 TITLE=sys.argv[2] if len(sys.argv)>2 else 'live turrets on every design'
 DESIGNS=[(1,'Company standard'),(2,'Wheel'),(3,'Spire'),(4,'Truss cluster'),(5,'Disc'),(6,'Asteroid')]
 CFG=[('Depot 1',"R.pst=0;R.bld=[];d.store=0;",300),('Depot 2',"R.pst=0;R.bld=[];d.store=3;",300),('Depot 3',"R.pst=0;R.bld=[];d.store=6;",300),

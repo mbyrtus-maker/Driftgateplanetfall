@@ -1,5 +1,5 @@
 //@src 16zzp_freight.js
-// ============================================================ Beyond: goods go by hauler (live space stage 4, 6 Nov 2026)
+// ============================================================ goods go by hauler (live space stage 4, 6 Nov 2026)
 // No chance-spawned haulers: every freighter in space is a tracked convoy (S.traders). And goods that used to jump between
 // places now ride a convoy (haulSend), which flies the lanes, shows in a live system and can be raided:
 //   - an outpost's surplus goes home (it went straight into the warehouse);

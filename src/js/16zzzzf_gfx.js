@@ -1,7 +1,7 @@
 //@src 16zzzzf_gfx.js
-// ============================================================ the graphics pass (Beyond, 11 Nov 2026)
+// ============================================================ the graphics pass (11 Nov 2026)
 // The user's ask: thrusters and guns with shape; parts oriented right and mounted right. This file is the game's side of it;
-// the models' side is in tools/ (brood.Mesh.vent, beyond_hulls.barrel, beyond_recon.seat, the pack's new points).
+// the models' side is in tools/ (brood.Mesh.vent, hulls.barrel, recon.seat, the pack's new points).
 //   - Engine flares sit on the nozzles. A model whose builder recorded its nozzles carries them as its engine points (the
 //     pack's 'ex'), one flare each; engFix no longer guesses for those.
 //   - Shots leave from the guns. Each model carries its gun muzzles ('g'). A shot is still simulated from the point it always

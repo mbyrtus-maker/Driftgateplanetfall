@@ -1,5 +1,5 @@
 //@src 16zzq_raiders.js
-// ============================================================ Beyond: raiders are tracked (live space stage 3, 6 Nov 2026)
+// ============================================================ raiders are tracked (live space stage 3, 6 Nov 2026)
 // No chance-spawned raider or Unbound wings any more. Every hostile wing out on the lanes is a tracked raid party (S.raids,
 // 16_expansion.js): a raid on a convoy or depot, as before, or now a prowl: a party sent to a hunting ground with no target,
 // waiting there a few minutes for whatever comes through (the Unbound out of the Wrack into the deep, the void, the hubs and

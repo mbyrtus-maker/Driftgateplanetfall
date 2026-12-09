@@ -9,8 +9,8 @@
 import math,sys,os
 import numpy as np
 HERE=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,HERE)
-import beyond_stations as BS
-import beyond_base_designs as BD
+import stations as BS
+import base_designs as BD
 K={'depot':48.0,'station':40.0}
 TS=1.15                       # the turret's scale on a model-seated base (12_render.js draw3D)
 LIFT=13.2*TS                  # the turntable's underside below the turret's origin (turretMesh: base ring to y -13.2)

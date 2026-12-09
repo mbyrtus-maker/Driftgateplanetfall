@@ -1,5 +1,5 @@
 //@src 16zzd_yard.js
-// ============================================================ the shipyard, reorganised (Beyond, 3 Nov 2026)
+// ============================================================ the shipyard, reorganised (3 Nov 2026)
 // The user's asks: the hull picked in a dropdown (grouped by kind: Fighters, Bombers, Haulers, Miners, Scouts, Other, with
 // prices) shows its full card and a button to take it, and turns in a box on the right with its numbers against yours; a hull your Rating
 // doesn't reach says what it needs in plain words (one Contractor Rating, earned by work for any power, not a power's own).

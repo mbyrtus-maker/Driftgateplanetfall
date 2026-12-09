@@ -1,5 +1,5 @@
 //@src 16ze_blackmarket.js
-// ============================================================ the Black market tab: smuggling run as a business (Beyond section 6, 3 Nov 2026)
+// ============================================================ the Black market tab: smuggling run as a business (design section 6, 3 Nov 2026)
 // On the Company screen. Your contacts are the freeports' fixers and the powers' quiet buyers wherever you've docked, and the
 // Rusty Tankard once you've been to Scrapheart. The tab lists every offer they have for you:
 //   - runs (the fixers' and the Tankard's, from 16l/16r): their goods carried into a power's station past its customs;

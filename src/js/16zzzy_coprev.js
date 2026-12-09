@@ -1,5 +1,5 @@
 //@src 16zzzy_coprev.js
-// ============================================================ Beyond: the base design, shown (user, 9 Nov 2026)
+// ============================================================ the base design, shown (user, 9 Nov 2026)
 // "On the base design need to show the selected design (and spin it animation) on the right side." The Company screen's
 // Profile tab shows the chosen base design on its right, turning slowly, as a Station (with buildings) or a Depot (toggle),
 // in the chosen colour. Drawn by the game's own renderer into a corner of its canvas at the start of a frame, copied to the

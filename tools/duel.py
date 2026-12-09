@@ -1,7 +1,7 @@
 # 1v1 duel jobs: argv = jobs.json N out.json ; each job [clsA,mkA,tuneA,clsB,mkB,tuneB]
-import asyncio,json,sys
+import asyncio,json,os,sys
 from playwright.async_api import async_playwright
-D='/tmp/claude-0/-home-claude/e4eb29fe-538d-5f56-aa4d-b952797c2573/scratchpad/'
+D=os.environ.get('FS_DIR','/tmp/dgplanetfall_sim/');os.makedirs(D,exist_ok=True)
 JOBS=json.load(open(sys.argv[1]));N=int(sys.argv[2]);OUT=sys.argv[3]
 SETUP=r"""(()=>{running=false;exitSector();
  const sid=SECTOR_DEFS.map(d=>d.id).find(id=>!S.stations[id]&&!(S.outposts&&S.outposts[id]));

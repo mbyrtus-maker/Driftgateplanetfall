@@ -1,5 +1,5 @@
 //@src 16q_strategic.js
-// ============================================================ the strategic map: a sector view with orders (Beyond stage 12)
+// ============================================================ the strategic map: a sector view with orders (design stage 12)
 // Clicking a system on the galaxy map (M) now opens a live top-down view of it beside the usual detail: its gates, station,
 // outpost, rocks (Riftstone in pink), your Lairs and depots, and the ships there (live when the system is loaded, otherwise
 // the capitals and convoys your intel knows of), with a count of threats. Below it, your forces there and their orders:

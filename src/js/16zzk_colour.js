@@ -1,5 +1,5 @@
 //@src 16zzk_colour.js
-// ============================================================ your company's colour (Beyond, decided 2 Nov 2026; built 6 Nov 2026)
+// ============================================================ your company's colour (decided 2 Nov 2026; built 6 Nov 2026)
 // You pick your company's colour with its name, from your first Depot (Holdings → Your brand), from a palette kept clear of
 // the powers', the Brood's, the Unbound's and the Compact's colours. It shows wherever your company does: your Lairs, Depots
 // and Stations (their lights, and their systems on the galaxy map), your AI pilots on radar, your declared faction. Free to

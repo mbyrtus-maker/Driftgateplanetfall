@@ -1,16 +1,16 @@
-# Driftgate Beyond: the model pack's station gun turret (beyond_stations.turret, 9 Nov 2026), before and after, for review:
+# Driftgate Beyond: the model pack's station gun turret (stations.turret, 9 Nov 2026), before and after, for review:
 # the turret alone from four angles in each power's colours, and the models that carry it (Depot 3, the defence platform,
 # design 2's Depot 3), old and new side by side. The old turret is kept here only for the comparison.
-# Usage: python3 tools/previews/turrets_sheet.py OUT.png   (the review copy: tools/previews/beyond_turrets.png)
+# Usage: python3 tools/previews/turrets_sheet.py OUT.png   (the review copy: tools/previews/turrets.png)
 import math,os,sys
 import numpy as np
 from PIL import Image,ImageDraw,ImageFont
 HERE=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,HERE)
 from render_beyond import render
-import beyond_stations as BS
-from beyond_hulls import Mesh,MID,DARK,box
-from beyond_capitals import tube
-import beyond_base_designs as BD
+import stations as BS
+from hulls import Mesh,MID,DARK,box
+from capital_designs import tube
+import base_designs as BD
 def turret_old(M,c,s=1.0,up=True):
     c=np.array(c,float);k=1 if up else -1
     BS.drum(M,c,c+[0,k*.08*s,0],.2*s,DARK,10)

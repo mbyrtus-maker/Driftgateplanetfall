@@ -1,5 +1,5 @@
 # Driftgate Beyond: the makers' R&D stations for the model pack (built 9 Nov 2026 from the approved preview of 6 Nov 2026,
-# tools/previews/beyond_corp.py; no shields: the maker's security wing and the host power's garrison defend it).
+# tools/previews/corp.py; no shields: the maker's security wing and the host power's garrison defend it).
 # The station is assembled in the game from parts, so it can grow a lab per product line:
 #   rds_<style>          the tower: the CEO's launch bay at its foot, the socket struts or clamps, the logo boards (blank: the
 #                        game draws the maker's mark on them), two turret seats; style halcyon | varkesh | ostrova | free
@@ -13,16 +13,16 @@
 import math,os,sys
 import numpy as np
 sys.path.insert(0,os.path.join(os.path.dirname(os.path.abspath(__file__)),'previews'))
-import beyond_corp as BC
-from beyond_hulls import Mesh,LIGHT,MID,DARK,ACC,GLASS,GLOW,WIN,plate,ring,box
-from beyond_capitals import tube
-from beyond_stations import put,outward,ry,drum
-from beyond_faction_stations import lathe,band,node,bridge,talon,tri_spire,pincer_clamp,turned,zdir,UP_CLAW
+import corp as BC
+from hulls import Mesh,LIGHT,MID,DARK,ACC,GLASS,GLOW,WIN,plate,ring,box
+from capital_designs import tube
+from stations import put,outward,ry,drum
+from faction_stations import lathe,band,node,bridge,talon,tri_spire,pincer_clamp,turned,zdir,UP_CLAW
 PI=math.pi
 STYLES={'halcyon':'halcyon','varkesh':'varkesh','ostrova':'ostrova','free':'freeport'}   # pack name -> the preview's style
 
 def lit(M,windows,sz,seed=7,navs=True):
-    # beyond_faction_stations.light_up with the window size given (so a lab built alone gets the same windows as on the
+    # faction_stations.light_up with the window size given (so a lab built alone gets the same windows as on the
     # assembled station): lit windows on LIGHT and MID plating, navigation beacons at the outermost points
     T=np.array(M.T);V=T.reshape(-1,3);cen=(V.max(0)+V.min(0))/2
     g=np.random.default_rng(seed);cand=[];area=[]
@@ -71,7 +71,7 @@ def to_local(M,p,R,s):
     N=Mesh();N.T=[((np.array(t)-p)@R)/s for t in M.T];N.R=list(M.R);return N
 
 def board_blank(M,c,a,size):
-    # beyond_corp.logo_board without the emblem: the dark board and its accent rim (the game draws the maker's mark on it)
+    # corp.logo_board without the emblem: the dark board and its accent rim (the game draws the maker's mark on it)
     B=Mesh();h=size/2
     plate(B,[(-h,-h,0),(h,-h,0),(h,h,0),(-h,h,0)],.03,DARK,.75)
     for p,q in (((-h,-h),(h,-h)),((h,-h),(h,h)),((h,h),(-h,h)),((-h,h),(-h,-h))):tube(B,[(p[0],p[1],.02),(q[0],q[1],.02)],[.016,.016],ACC,1.0,4,cap0=False,cap1=False)
@@ -85,7 +85,7 @@ def spokes(M,c,R,n=3,r=.012,off=PI/6):
     c=np.array(c,float)
     for k in range(n):a=off+k*2*PI/n;tube(M,[c,c+[math.cos(a)*R,0,math.sin(a)*R]],[r,r],DARK,.9,4)
 def bay_rails(B,c,w,h):
-    # under each row of the bay's guide lights (beyond_corp.ceo_bay), a dark rail from the hull out past the last light
+    # under each row of the bay's guide lights (corp.ceo_bay), a dark rail from the hull out past the last light
     for sx in (-1,1):x=c[0]+sx*w*.45;y=c[1]-h/2-.01;tube(B,[(x,y,c[2]-.2),(x,y,c[2]+.47)],[.014,.014],DARK,.9,4)
 def lab_fixes(B,s,grade):
     if grade>=3 and s!='ostrova':
@@ -151,13 +151,13 @@ def seat(M,o,d):
     # a turret seat where the ray meets the hull: a short dark drum on the surface with an accent ring; returns the turret point
     p,n=ray(M,o,d);top=p+n*.07
     drum(M,p-n*.02,top,.12,DARK,10);B=Mesh();ring(B,(0,0,0),.1,.016,ACC,seg=16,sides=4,axis='y')
-    from beyond_stations import frame_y
+    from stations import frame_y
     put(M,B,top,frame_y(n));return top,n
 def seat_gun(M,top,n):
-    # (9 Nov 2026) the gun on a seat: the company-style twin turret (beyond_stations.turret) standing on the drum, its barrels
+    # (9 Nov 2026) the gun on a seat: the company-style twin turret (stations.turret) standing on the drum, its barrels
     # turned away from the tower's axis (or up, on a seat that faces sideways); added after the windows are lit, so the
     # tower's lit windows are where they were
-    from beyond_stations import frame_y,turret
+    from stations import frame_y,turret
     h=np.array([top[0],0,top[2]],float);h=h/np.linalg.norm(h) if abs(n[1])>.7 and np.linalg.norm(h)>1e-6 else np.array([0,1.,0])
     B=Mesh();turret(B,(0,0,0),.5);put(M,B,top-n*.01,frame_y(n,h))
 # the two turret seats per style, each a ray (start, direction) onto the tower; kept clear of the launch bay (+z, low), the
@@ -170,7 +170,7 @@ TURRET_RAYS={
 def _vk(k,y):a=BC.v_face(k);u=np.array([math.cos(a),0,math.sin(a)]);return (tuple(u*2+[0,y,0]),tuple(-u))
 TURRET_RAYS['varkesh']=[_vk(1,1.02),_vk(2,-1.02)]                                  # upper spire on face 1, lower spire on face 2
 def varkesh_tower(M):
-    # beyond_corp.varkesh_rd without its labs: two triangular spires on an armoured waist, three talons up and three down,
+    # corp.varkesh_rd without its labs: two triangular spires on an armoured waist, three talons up and three down,
     # the pincer clamps on the upper faces (the labs' sockets), the CEO's bay in the first waist face, blank boards below
     VH,VR=BC.VH,BC.VR
     tri_spire(M,0,VH,VR,1);tri_spire(M,0,VH,VR,-1)
@@ -192,7 +192,7 @@ def tower_model(style):
     s=STYLES[style];M=Mesh()
     if s=='varkesh':info=varkesh_tower(M)
     else:
-        # beyond_corp.tower (bay and the company band included), the socket struts (always there), blank boards
+        # corp.tower (bay and the company band included), the socket struts (always there), blank boards
         BC.tower(M,s);boards=[]
         if s!='ostrova':c,w,h,_=BAY[style];bay_rails(M,c,w,h)
         if s=='halcyon':

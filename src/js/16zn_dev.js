@@ -1,7 +1,7 @@
 //@src 16zn_dev.js
-// ============================================================ the developer panel for Beyond (Ctrl+Alt+D, 3 Nov 2026)
+// ============================================================ the developer panel for Planetfall (Ctrl+Alt+D, 3 Nov 2026)
 // You aren't sworn to a faction, so the panel stops assuming one: every power (and the Unbound and the Brood) can be the
-// enemy, friendly wings and capitals fly as yours (contractor capitals), and "Vault" reads Hangar. A Beyond section adds:
+// enemy, friendly wings and capitals fly as yours (contractor capitals), and "Vault" reads Hangar. A design section adds:
 // standing (+25 / −25 with a chosen power or the Compact), Contractor Rating +1, heat cleared or raised, the kits for a Lair,
 // a Depot and a Station into your hold, an AI crew at your depot, Rift Shards and contraband, the Dread Pirate spawned here,
 // Scrapheart knocked out, and ten minutes of the galaxy run forward. Each one that makes goods moves the ledger baseline
@@ -10,7 +10,7 @@ const DVX={kits:{lair:{frame:1,plate:6},depot:{frame:2},station:{keel:1,frame:2,
 (function(){const D=document.getElementById('dev');if(!D)return;
   const res=D.querySelector('[data-dev="res"]');if(res)res.textContent=S&&S.player&&S.player.docked?'Storage here: +10 of each resource':'Hangar: +10 of each resource';
   const gb=D.querySelector('[data-dev="gunboat"]');
-  const sec=document.createElement('div');sec.innerHTML=`<div class="dv-sec">Beyond</div>
+  const sec=document.createElement('div');sec.innerHTML=`<div class="dv-sec">Powers and kits</div>
     <div class="dv-s"><label class="dv-l" for="devPow">Power</label><select id="devPow" aria-label="Power"></select><button type="button" class="btn" data-dev="bx:st+">Standing +25</button><button type="button" class="btn" data-dev="bx:st-">−25</button></div>
     <div class="dv-s wr"><button type="button" class="btn" data-dev="bx:rp">Rating +1</button><button type="button" class="btn" data-dev="bx:cool">Clear heat</button><button type="button" class="btn" data-dev="bx:hot">Heat +40</button></div>
     <div class="dv-s wr"><button type="button" class="btn" data-dev="bx:klair">Lair kit</button><button type="button" class="btn" data-dev="bx:kdepot">Depot kit</button><button type="button" class="btn" data-dev="bx:kst">Station kit</button><button type="button" class="btn" data-dev="bx:kbld">Building kit</button></div>

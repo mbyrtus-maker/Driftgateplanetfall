@@ -1,6 +1,6 @@
 //@src 16zzza_rd.js
-// ============================================================ Beyond: the corporate economy, stage 2: grades by invention (7 Nov 2026)
-// The user (7 Nov 2026): "R&D replaces Mk upgrades." From "Corporate R&D: grades by invention" in BEYOND_DESIGN.md.
+// ============================================================ the corporate economy, stage 2: grades by invention (7 Nov 2026)
+// The user (7 Nov 2026): "R&D replaces Mk upgrades." From "Corporate R&D: grades by invention" in PLANETFALL_DESIGN.md.
 //   - No upgrades in place: a part or a system no longer goes up a grade at a dock. A better part is a higher grade bought
 //     from the maker that invented it. (Training keeps the old upgrades.)
 //   - Systems are parts: drives, reactors, shield emitters, fire control, armour, blast rigs, cargo holds and payload bays

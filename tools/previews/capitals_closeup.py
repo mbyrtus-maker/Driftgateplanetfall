@@ -2,7 +2,7 @@
 import math,sys,os
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from render_beyond import render,rgb,FAC_HEX
-from beyond_capitals import CAPITALS
+from capital_designs import CAPITALS
 from PIL import Image,ImageDraw,ImageFont
 V=[('3/4 front',math.radians(-36),math.radians(22)),('side',math.radians(-90),0.0),('top',0.0,math.radians(89)),('3/4 rear',math.radians(-145),math.radians(20))]
 rows=[(f,n,c,fn) for f,fname,ships in CAPITALS for n,c,fn in ships]
@@ -16,4 +16,4 @@ for r,(f,n,c,fn) in enumerate(rows):
     for j,(_,yaw,p) in enumerate(V):
         im=render(M,f,yaw,p,CW,RH-10,52 if j==2 else 66);bg.paste(im,(LW+CW*j,y0),im)
     if r:g.line([(16,y0),(W-16,y0)],fill=(30,36,48))
-bg.save('beyond_capitals_closeup.png');print(bg.size)
+bg.save('capitals_closeup.png');print(bg.size)

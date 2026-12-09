@@ -216,8 +216,8 @@ function tradersTick(){if(NET.cl)return;S.traders=S.traders||[];for(const f of F
   try{raidsTick()}catch(e){frameErr('raids',e)}}
 function traderArrive(t){if(t.kind==='haul'){haulArrive(t);return}const B=S.stations[t.to],k=t.item,n=t.load[k]||0;
   if(!n){return}
-  if(!trCanUse(t.side,B)){frShip(t.side,t.to,t.load,'back','return');t.load={};return}   // market gone or turned: the goods go home (Beyond: by convoy)
-  // the Compact pays for what it can afford and takes only that; the rest goes home (Beyond: by convoy)
+  if(!trCanUse(t.side,B)){frShip(t.side,t.to,t.load,'back','return');t.load={};return}   // market gone or turned: the goods go home (by convoy)
+  // the Compact pays for what it can afford and takes only that; the rest goes home (by convoy)
   const pr=Math.max(1,Math.floor(stPrice(B,k)*.94)),d=B.owner==='neutral'?Math.min(n,Math.floor((S.econ.treasury.neutral||0)/pr)):n;
   if(d>0){inv.add(mkStock(B),k,d);inv.take(t.load,k,d);if(B.owner==='neutral')transfer('neutral',t.side,pr*d);mkOf(B)[k]+=d}
   if(Object.keys(t.load).some(x=>t.load[x]>0))frShip(t.side,t.to,t.load,'back','return');t.load={};

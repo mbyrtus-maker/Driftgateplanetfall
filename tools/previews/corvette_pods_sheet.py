@@ -3,8 +3,8 @@ import math,sys,os
 sys.path.insert(0,os.path.dirname(__file__))
 import render_beyond as RB
 from PIL import Image,ImageDraw,ImageFont
-from beyond_hulls import Mesh
-from beyond_corvette import PODS,mount,_socket
+from hulls import Mesh
+from corvette import PODS,mount,_socket
 RB.FAC_HEX['fh_amber']='#f0b24a';RB.HULL['fh_amber']=[.6,.61,.62]
 NOTE={'weapons':'Turret: flak, cannon or laser · a seat','hangar':'2 fighters or 4 drones','troops':'Marines: ground sites, boarding','cargo':'Hold space',
       'payload':'Torpedoes, missiles or mines','intel':'Scan, intercepts, mobile beacon','stealth':'Cloak (breaks on firing)','smuggling':'Looks like a Cargo Bay on purpose',
@@ -21,4 +21,4 @@ def main(out,fac='halcyon',ppu=150):
         im=RB.render(M,fac,math.radians(-40),math.radians(28),cw-20,ch-80,ppu,zbuf=True);bg.paste(im,(x0+4,y0+4),im)
         g.text((x0+14,y0+ch-70),nm,font=fb(18),fill=F);g.text((x0+14,y0+ch-42),NOTE[k],font=fr(12),fill=(150,156,168))
     bg.save(out);print('wrote',out,bg.size)
-if __name__=='__main__':main(sys.argv[1] if len(sys.argv)>1 else 'beyond_corvette_pods.png',*(sys.argv[2:3]))
+if __name__=='__main__':main(sys.argv[1] if len(sys.argv)>1 else 'corvette_pods.png',*(sys.argv[2:3]))

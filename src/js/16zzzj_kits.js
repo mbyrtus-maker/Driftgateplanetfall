@@ -1,5 +1,5 @@
 //@src 16zzzj_kits.js
-// ============================================================ Beyond: Lair, Depot and Station kits (user, 8 Nov 2026)
+// ============================================================ Lair, Depot and Station kits (user, 8 Nov 2026)
 // The user: the bases' recipes "should still be needed to create the kits, but they should be purchaseable on the market and
 // be able to be slotted into Cargo slots. They should require a certain tonnage cargo space (large)"; "Constructor is not a
 // player ship. So they should all only fit in the heavy hauler; it's end game stuff"; carried in the hold; any ship that can

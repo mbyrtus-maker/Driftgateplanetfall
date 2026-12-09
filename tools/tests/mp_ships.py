@@ -1,4 +1,4 @@
-# usage: python3 tools/tests/mp_beyond.py $PWD/index.html  (needs Playwright with Chromium)
+# usage: python3 tools/tests/mp_ships.py $PWD/index.html  (needs Playwright with Chromium)
 # Beyond's late additions over the faked link: a guest in the host's system sees the new models (destroyers, the Gullet,
 # escorts and carriers, Unbound and work ships) as the host spawns them; a destroyer duel and the Gullet's beam play out
 # with the guest watching; the guest buys a Medium Miner through the dock and cuts ore with the mining laser on the host;

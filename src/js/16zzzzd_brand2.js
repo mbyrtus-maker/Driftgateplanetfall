@@ -1,8 +1,8 @@
 //@src 16zzzzd_brand2.js
-// ============================================================ Beyond: the Brand screen, every buildable part (user, 9 Nov 2026)
+// ============================================================ the Brand screen, every buildable part (user, 9 Nov 2026)
 // "For 'My brand' you're going to have to move that into a separate screen and list all the parts that can be built. Might
 // do a similar screen to the market where you select the type of parts and then a menu from there." Asked which parts: all
-// of them, systems included. See BEYOND_DESIGN.md "The Brand screen".
+// of them, systems included. See PLANETFALL_DESIGN.md "The Brand screen".
 //   Company → Brand: the Market's part filters (Drive … Utility), the parts of the picked filter, the picked part's traits.
 //   New brand kinds: the drone controller; the name-only parts (landing kit, beacon rig, launch rack, cargo scanner, hidden
 //   hold); the eight systems (sys_<slot>). Branded parts and systems come in grades with the makers' recipes. Items carry

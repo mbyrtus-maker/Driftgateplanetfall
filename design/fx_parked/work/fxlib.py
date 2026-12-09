@@ -8,7 +8,7 @@ from PIL import Image,ImageDraw,ImageFont,ImageFilter
 PV='/home/claude/planetfall/tools/previews';TOOLS='/home/claude/planetfall/tools'
 sys.path.insert(0,PV);sys.path.insert(0,TOOLS)
 _cwd=os.getcwd();os.chdir(PV)
-import brood,beyond_hulls,beyond_recon,beyond_work,beyond_capitals,beyond_unbound
+import brood,hulls,recon,work,capital_designs,unbound
 import model_view as mv
 os.chdir(_cwd)
 IDX=json.load(open(TOOLS+'/models_idx.json'));BUF=gzip.decompress(base64.b64decode(open(TOOLS+'/models_gz.b64').read()))
@@ -26,7 +26,7 @@ def _wrap(fn,name):
         if _snap[0] is None and i1>i0+8:_snap[0]=(i0,i1,np.array([np.array(t,float) for t in M.T[i0:i1]]))
         return r
     g._orig=fn;return g
-_mods=[brood,beyond_hulls,beyond_recon,beyond_work,beyond_capitals,beyond_unbound]
+_mods=[brood,hulls,recon,work,capital_designs,unbound]
 _cache={}
 for m in _mods:
     for nm,f in list(vars(m).items()):

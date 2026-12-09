@@ -1,15 +1,15 @@
 # Driftgate Beyond: the Freehold line's drone (preview, not in the model pack yet). First pass, 29 Nov 2026.
 # The small guard and work craft that Freehold mining hulls and drone bays launch, at the size and proportions of the powers'
-# drones in beyond_support.py (Aegis, Ward, Halo). In the Freehold language and unmanned: a stubby round pod with the
+# drones in support.py (Aegis, Ward, Halo). In the Freehold language and unmanned: a stubby round pod with the
 # ribbed drive collar, a sensor eye in a company ring where a canopy would be, rounded stub pylons whose round-sectioned blades reach forward
 # past the nose (the Spur's, in small), a prong and a gun under the chin, a company band and panels.
-# Usage: python3 beyond_freehold_drone.py OUT.png  renders it beside the three powers' drones at one scale.
+# Usage: python3 freehold_drone.py OUT.png  renders it beside the three powers' drones at one scale.
 import math,sys,os
 sys.path.insert(0,os.path.dirname(__file__))
 import numpy as np
-from beyond_hulls import Mesh,LIGHT,MID,DARK,ACC,GLASS,GLOW,WIN,loft,box,plate,barrel,ring,DIA
-from beyond_work import finish
-import beyond_freehold as FH
+from hulls import Mesh,LIGHT,MID,DARK,ACC,GLASS,GLOW,WIN,loft,box,plate,barrel,ring,DIA
+from work import finish
+import freehold as FH
 def rowel():
     M=Mesh(231);C=lambda r,dy=0.0:FH.C(r,dy,n=12);pr=FH.PR(12)
     H=[(-.3,C(.1)),(-.16,C(.15)),(.1,C(.155)),(.28,C(.11,-.006)),(.37,C(.045,-.012))];loft(M,H,pr)
@@ -34,7 +34,7 @@ FREEHOLD_DRONE=[('Rowel Drone','Drone',rowel)]
 def sheet(out):
     import render_beyond as RB
     from PIL import Image,ImageDraw,ImageFont
-    import beyond_support as BS
+    import support as BS
     RB.FAC_HEX['fh_amber']='#f0b24a';RB.HULL['fh_amber']=[.6,.61,.62]
     D=[(f,ln,[x for x in L if x[1]=='Drone'][0]) for f,ln,L in BS.SUPPORT]+[('fh_amber','Freehold line',FREEHOLD_DRONE[0])]
     cw,ch=380,300;W=cw*4+40;Hh=90+ch*2+30;bg=Image.new('RGB',(W,Hh),(9,12,18));g=ImageDraw.Draw(bg)
@@ -49,4 +49,4 @@ def sheet(out):
         for k,(yw,p) in enumerate(((0,89),(142,20))):
             im=RB.render(M,fac,math.radians(yw),math.radians(p),(cw-20)//2,ch-40,170,zbuf=True);bg.paste(im,(x0+4+k*(cw-20)//2,90+ch),im)
     bg.save(out);print('wrote',out,bg.size)
-if __name__=='__main__':sheet(sys.argv[1] if len(sys.argv)>1 else 'beyond_freehold_drone.png')
+if __name__=='__main__':sheet(sys.argv[1] if len(sys.argv)>1 else 'freehold_drone.png')

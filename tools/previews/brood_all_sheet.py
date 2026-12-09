@@ -3,12 +3,12 @@ import math,sys,os
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from render_beyond import rgb,FAC_HEX
 from stations_sheet import fit
-from beyond_brood import gullet
+from brood_designs import gullet
 import brood
 from PIL import Image,ImageDraw,ImageFont
 class W_:
     def __init__(s,o):s.T,s.R=list(o[0]),list(o[2])
-out=sys.argv[1] if len(sys.argv)>1 else 'beyond_brood_all.png'
+out=sys.argv[1] if len(sys.argv)>1 else 'brood_all.png'
 NAMES={'b_skitter':'Skitter · interceptor','b_thresher':'Thresher · striker','b_carapace':'Carapace · heavy','b_sporemaw':'Sporemaw · bomber','b_grazer':'Grazer · miner',
        'b_gorger':'Gorger · hauler','b_weaver':'Weaver · constructor','b_watcher':'Watcher · scout','b_mite':'Mite · drone','b_leviathan':'Leviathan · frigate',
        'b_prowler':'Prowler · escort','b_hive':'Hive Ship · carrier'}

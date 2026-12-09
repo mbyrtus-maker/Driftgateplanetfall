@@ -154,7 +154,7 @@ function jobsList(c,P,srcs,hasOrders,hasMis){const f=P.sworn,out=[],hop=sid=>sid
     for(const x of (S.bcnMis&&S.bcnMis[f]||[]).filter(x=>S.T<x.until)){const B=S.beacons[x.sid],j=hop(x.sid);
       out.push({id:'bm:'+x.id,sid:x.sid,ty:'scout',title:`Beacon: ${esc(DEF[x.sid].name)}`,sub:`${B&&B.owner?`held by ${esc(FAC(B.owner).short)}`:'unclaimed'} · ${Math.max(0,Math.round((x.until-S.T)/60))} min left`,hops:j,where:far(j),payN:x.reward,pay:`+${fmt(x.reward)} cr`,need:scout?'':'Needs a Scout or Advanced Scout (free at core shipyards)',fix:scout?null:hullFix(c,P,isScoutCls,'scout'),btn:x.sid===P.sector?null:['croute',x.sid,'Set course'],
         detail:()=>`<p class="note" style="margin:0">Command pays this bounty on top of the usual ${BCN_FLIP} cr flip bonus and ${BCN_RES} cr/min residual. Hold within ${BCN_R} m of the beacon for ${BCN_T} s in a scout.</p>`})}}
-  // convoy raids and escorts by issuer (Beyond): for a sworn pilot its own faction, for a contractor the power that owns
+  // convoy raids and escorts by issuer: for a sworn pilot its own faction, for a contractor the power that owns
   // this station or at a freeport every power it stands Neutral or better with. The issuer pays the bounty and the escort fee.
   if(!S.unb)for(const f of jobIssuers(c,P)){
     for(const t of (S.traders||[]).filter(t=>t.kind==='haul'&&hostile(f,t.side)&&t.side!=='pirate'&&hop(t.sector)<=3&&(covered(t.sector)||hop(t.sector)<=1))){const j=hop(t.sector);
@@ -217,7 +217,7 @@ function homeHtml(c,P,srcs,p){const cards=[],card=(t,val,body,btns)=>`<div class
     cards.push(card('Deliver to a contract',`+${fmt(pay)} cr`,`${esc((FAC(k.fac||c.owner)||{short:sideName(k.fac||c.owner)}).short||'')} wants ${k.n} ${esc(ITEMS[k.item].name)}. You can bring ${n}${n<k.n?': partial delivery pays for what you bring':''}.`,`<button class="btn pri" data-act="deliver" data-arg="${k.id}">Deliver ${n}</button>`))}
   {const u=upgReady(c,P,srcs);if(u)cards.push(card(`Upgrade ready: ${u.sl.name} Grade ${u.t+1}`,'',`<span style="display:flex;flex-wrap:wrap;gap:4px">${Object.keys(u.r).map(i=>chip(i,u.r[i],countIn(i,srcs))).join('')}${u.fee?`<span class="req ok">${u.fee} cr fee</span>`:''}</span>`,`<button class="btn pri" data-act="upg" data-arg="${u.sl.id}">Fit Grade ${u.t+1}</button><button class="btn" data-act="tab" data-arg="upg">All systems</button>`))}
   {const r=repairCost(c,p);if(r.miss>=1)cards.push(card('Repair hull',`${Math.round(p.hull)} / ${Math.round(p.st.hull)}`,'Shields, energy and charges refill free while docked.',`<button class="btn" data-act="repair" ${P.credits<r.full?'disabled':''}>Repair${r.full?` · ${fmt(r.full)} cr`:' · free'}</button>`))}
-  // Beyond: a contractor's standing with every power, as words (the Allegiance tab comes with stage 2)
+  // a contractor's standing with every power, as words (the Allegiance tab comes with stage 2)
   let h=(P.sworn?'':`<div class="note" style="margin:0 0 12px">Your standing · ${STAND_POW.map(f=>{const v=standOf(f,P);return`<span style="white-space:nowrap"><b style="color:${sideCol(f)}">${esc(sideName(f))}</b> <span style="color:${standCol(v)}">${standName(v)}</span></span>`}).join(' · ')}</div>`)+`<div class="dhome"><div><div class="h3">Ready now</div>`+(cards.length?`<div class="rgrid">${cards.join('')}</div>`:`<div class="empty">Nothing waiting here. Your hold sells nowhere here, no contract matches it, and no upgrade is in reach yet.</div>`);
   {const J=dockJobs(c,P,srcs).sort((a,b)=>b.k.reward-a.k.reward),C=myCamp(),m=C&&C.mv,ops=FACTIONS[P.sworn]&&!S.unb?friendlyOps().length:0;
     if(J.length||m||ops){h+=`<div class="h3" style="margin-top:20px;display:flex;justify-content:space-between;align-items:baseline"><span>Jobs</span><button class="btn sm" data-act="tab" data-arg="jobs">All jobs</button></div><div class="tblw"><table class="t"><tbody>`;
@@ -272,7 +272,7 @@ function renderDock(){
     if(salv.length)h+=`<p class="note" style="margin:12px 0 6px">Missiles, torpedoes and swarm pods aren't traded: your launchers reload on a cooldown. Salvaged ones you carry can be sold off as scrap.</p><div class="act">${salv.map(k=>`<button class="btn sm" data-act="sell" data-arg="${k}:all">Sell ${countIn(k,srcs)} ${esc(ITEMS[k].name)} · ${fmt(mSell(c,k))} cr each</button>`).join('')}</div>`;
   }else if(dockTab==='fab'){
     h+=`<p class="note" style="margin:0 0 12px">Fabrication draws from your hold and ${c.storageName.toLowerCase()} and puts the result in your ${c.storageName.toLowerCase()}. Mass is conserved: a part weighs exactly what went into it.${c.fee?' This dock charges a 6% labour fee.':''}${c.forge?'':' Crystal Lattice and Resonance Cores need a Forge.'}</p>`;
-    // (Beyond, 3 Nov 2026) first choose Components (plates, wire, coils and the like) or Parts (weapons and utility gear)
+    // (3 Nov 2026) first choose Components (plates, wire, coils and the like) or Parts (weapons and utility gear)
     const fabAll=CRAFTABLE.filter(k=>!MUNITIONS.has(k)),fabOf=k=>ITEMS[k]&&ITEMS[k].cvm?'cvp':k==='beacon'||String(k).startsWith('bc_')?'bcn':['wpn','util'].includes(giKind(k))?giKind(k):ITEMS[k].part?(WPN[ITEMS[k].part]?'wpn':'util'):'comp',fabN=g=>fabAll.filter(k=>fabOf(k)===g),fabCan=g=>fabN(g).filter(k=>(!ITEMS[k].forge||c.forge||c.fab)&&haveIn(ITEMS[k].recipe,srcs)).length;
     // (user) the Market's menu without Ore: Components, Weapons, Utility parts, Beacons
     const FABK=[['comp','Components'],['wpn','Weapons'],['util','Utility parts'],['bcn','Beacons'],['cvp','Corvette Parts']].filter(([g])=>fabN(g).length);if(typeof brFabOn==='function'&&brFabOn(c,P))FABK.push(['brand','Your brand']);if(fabKind&&!FABK.some(x=>x[0]===fabKind))fabKind=null;
@@ -467,16 +467,16 @@ document.addEventListener('fullscreenchange',fsLabel);document.addEventListener(
 $('bFull').addEventListener('click',e=>{e.currentTarget.blur();toggleFull()});$('bHelp').addEventListener('click',()=>toggleSheet('help'));
 $('hComms').addEventListener('pointerdown',e=>{const ob=e.target.closest('[data-op]');if(ob&&W){e.preventDefault();e.stopPropagation();joinOp(friendlyOps()[+ob.dataset.op]);return}
   const od=e.target.closest('[data-ord]');if(od&&W&&od.dataset.ord){e.preventDefault();e.stopPropagation();ordPick=od.dataset.ord;planKey(false)}});
-$('cmHead').addEventListener('click',e=>{e.stopPropagation();const c=$('hComms'),mn=!c.classList.contains('min');c.classList.toggle('min',mn);$('cmTog').textContent=mn?'show':'hide';$('cmHead').setAttribute('aria-expanded',String(!mn));try{localStorage.setItem('dg_comms_min',mn?'1':'0')}catch(er){}$('cmHead').blur()});
+$('cmHead').addEventListener('click',e=>{e.stopPropagation();const c=$('hComms'),mn=!c.classList.contains('min');c.classList.toggle('min',mn);$('cmTog').textContent=mn?'show':'hide';$('cmHead').setAttribute('aria-expanded',String(!mn));try{localStorage.setItem('dgplanetfall.commsMin',mn?'1':'0')}catch(er){}$('cmHead').blur()});
 // (7 Nov 2026) a narrow or short window (under 900 px wide or 600 px tall) folds the Command panel to its header so it doesn't
 // cover the ship stats; the header still opens it, and a wider window brings back the player's own choice
 let cmNarrow=null;
-function cmFit(){const n=innerWidth<900||innerHeight<600;if(n===cmNarrow)return;cmNarrow=n;const c=$('hComms');if(!c)return;let own=false;try{own=localStorage.getItem('dg_comms_min')==='1'}catch(e){}
+function cmFit(){const n=innerWidth<900||innerHeight<600;if(n===cmNarrow)return;cmNarrow=n;const c=$('hComms');if(!c)return;let own=false;try{own=localStorage.getItem('dgplanetfall.commsMin')==='1'}catch(e){}
   const mn=n||own;c.classList.toggle('min',mn);$('cmTog').textContent=mn?'show':'hide';$('cmHead').setAttribute('aria-expanded',String(!mn))}
 addEventListener('resize',cmFit);setTimeout(cmFit,0);
 const mcv=$('mapCv'),mctx=mcv.getContext('2d');
 function mapXY0(d,w,h){const pad=46,sz=Math.min(w,h)-pad*2,ox=(w-sz)/2,oy=(h-sz)/2;return[ox+d.x*sz,oy+d.y*sz]}
-// Beyond (3 Nov 2026): systems that sit too close on the galaxy map are eased apart (kept near their places, gates unchanged), so
+// (3 Nov 2026): systems that sit too close on the galaxy map are eased apart (kept near their places, gates unchanged), so
 // every node has room for its name; computed once per map size
 let MAPSP={k:null,p:null};
 function mapSpread(w,h){const k=w+'x'+h;if(MAPSP.k===k)return MAPSP.p;const pad=46,sz=Math.min(w,h)-pad*2,u=sz/760,RR=d=>(d.kind==='core'?22:d.kind==='void'?13:18)*mapK(w,h),P={},O={},RD={};

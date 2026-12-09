@@ -1,5 +1,5 @@
 //@src 16zzzzc_devhulls.js
-// ============================================================ Beyond: fly any faction's hulls from the dev menu (user, 9 Nov 2026)
+// ============================================================ fly any faction's hulls from the dev menu (user, 9 Nov 2026)
 // "On the cheat menu you should be able to select a faction and then a hull, so you can fly all the ships in the game as a
 // developer." The dev menu's ship row now has a faction picker (Halcyon, Varkesh, Ostrova, the Unbound) and the hull list
 // for it: every hull a yard builds plus the Wraith in that power's design, and the power's own signature hull (the Gannet,

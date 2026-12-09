@@ -31,7 +31,7 @@ function strategicTick(){
 const SEAM_CAP=90,SEAM_N=3;
 // old saves: the home crystal seams go back to the outer drift (recycled into rock elsewhere), so nothing is lost
 function seamClear(){for(const f of FAC_IDS){const s=S.sectors[FAC_HOME(f)];if(!s)continue;for(const a of s.ast.filter(x=>x.seam)){S.drift=S.drift||{};for(const k in a.ore)S.drift[k]=(S.drift[k]||0)+a.ore[k];a.ore={};removeAst(s,a)}}}
-let CAP_BROOD_OWN=false;   // Beyond (6 Nov 2026): the Brood grows its capitals at its Bloom Nodes from ore (16zzy_bloom.js)
+let CAP_BROOD_OWN=false;   // (6 Nov 2026): the Brood grows its capitals at its Bloom Nodes from ore (16zzy_bloom.js)
 function escCostF(f){return escCost(f)}
 function facCar(f){return S.frigates.filter(x=>x.side===f&&isCar(x))}
 function capNeed(f){if(!S.yards[f])return yardCost(f);if(facCar(f).length<1)return carCostF(f);return null}
@@ -310,16 +310,16 @@ function frigOrders(t){let best=t.sector,bs=-1e9;const bro=t.side==='brood',bcc=
     if(frigatesIn(d.id).some(o=>o!==t&&o.side===t.side))sc-=3;
     {const C=S.coal;if(C&&t.side!=='brood'){const ow=sideNorm(sectorOwner(d.id));if(C.mem.includes(t.side)){if(ow===C.lead)sc+=5*BAL.coal;if(frigatesIn(d.id).some(o=>sideNorm(o.side)===C.lead))sc+=4}else if(t.side===C.lead){if(ow===t.side&&frigatesIn(d.id).some(o=>hostE(t.side,o)))sc+=4;if(ow!==t.side)sc-=2.5}}}
     if(sc>bs){bs=sc;best=d.id}}return best}
-let WIN_TIME=600;   // Beyond: hold 20 systems for 10 minutes (a galaxy's length setting may change it: 16zzzzg_length.js)
-// Beyond: station extraction rounds at random to the nearest whole unit (its expected value is the exact rate), so the
+let WIN_TIME=600;   // hold 20 systems for 10 minutes (a galaxy's length setting may change it: 16zzzzg_length.js)
+// station extraction rounds at random to the nearest whole unit (its expected value is the exact rate), so the
 // per-faction rates in BAL.ext tune smoothly instead of in whole-unit steps
 function sRound(x){return Math.floor(x+Math.random())}
-// a station's full-strength mining per 10 s (Beyond 6 Nov 2026: shared with its miners' live rate; see 16zzn_miners.js).
+// a station's full-strength mining per 10 s (6 Nov 2026: shared with its miners' live rate; see 16zzn_miners.js).
 // (9 Nov 2026, the user: "all depots, even faction depots, should not auto mine; they should use miners") a depot's store
 // modules add ore only through its miners too (scaled by its roster's work), so a depot with no miners gets no ore
 function stRate(R,cn){return(R.kind==='core'?5:R.kind==='hive'?BAL.brHive:R.owner==='player'?3:4)*(cn?2.2:1)*(BAL.ext[R.owner]||1)*(R.owner==='player'||R.owner==='brood'?1:BAL.aiEff)}
 function controlCounts(){const n={};for(const d of SECTOR_DEFS){let o=sectorOwner(d.id);if(o==='player')o=S.player.sworn||(S.player.decl?'player':null);if(o&&o!=='pirate'&&o!=='neutral')n[o]=(n[o]||0)+1}return n}
-let VIC_NEED=20;   // (a galaxy's length setting may change it: 16zzzzg_length.js) Beyond: 20 of the 42 systems that can be held (freeports and the Wrack can't), for WIN_TIME
+let VIC_NEED=20;   // (a galaxy's length setting may change it: 16zzzzg_length.js) 20 of the 42 systems that can be held (freeports and the Wrack can't), for WIN_TIME
 // ============================================================ the coalition: when one side nears galaxy control, the other factions call a truce and
 // turn on it. The Brood never joins: it keeps playing for its own dominance, and if the Brood is the one winning, all three factions unite against it.
 // the side a pilot's work counts for: their sworn faction, or the Freeport Compact for an independent contractor
@@ -347,7 +347,7 @@ function coalTick(){const TON=(typeof LEN!=='undefined'&&LEN.truceAt)||VIC_NEED;
 // Ties go to most stations and depots, then most capital ships, then the richest stores.
 // the Brood takes a galaxy only by holding 7 systems, never on the deadline count: it stays aggressive and spreads, and the
 // factions decide the deadline between them
-const TIE_T=1e12,TIE_SIDES=()=>[...FAC_IDS];   // Beyond: no deadline, a galaxy runs until someone wins
+const TIE_T=1e12,TIE_SIDES=()=>[...FAC_IDS];   // no deadline, a galaxy runs until someone wins
 function tieScore(sd){const n=controlCounts();return[n[sd]||0,Object.values(S.stations).filter(R=>sideNorm(R.owner)===sd&&R.kind!=='hive').length,(S.frigates||[]).filter(t=>sideNorm(t.side)===sd).length,Math.round(invValue(S.econ.stock[sd]||{}))]}
 function tieWinner(){let best=null,bs=null;for(const sd of TIE_SIDES()){const sc=tieScore(sd);if(!bs){best=sd;bs=sc;continue}for(let i=0;i<sc.length;i++){if(sc[i]>bs[i]){best=sd;bs=sc;break}if(sc[i]<bs[i])break}}return best}
 function tieLead(){const w=tieWinner();return w?[w,tieScore(w)[0]]:null}
@@ -383,7 +383,7 @@ function broodNear(sid){const t=territory('brood');return t.has(sid)||NEIGH[sid]
 // Aurorite and Vantium rock while its warehouse holds plenty (MINE_SKIP) and go for the Ferrite and Cuprite its war machine runs on
 const MINE_SKIP={xc:300,ir:300,au:300,nu:300};
 function mineSkip(f){const st=FAC_IDS.includes(f)&&S.econ.stock[f];if(!st)return{};const k={};for(const e in MINE_SKIP)if((st[e]||0)>MINE_SKIP[e])k[e]=1;return k}
-// Beyond (user, 10 Nov 2026: "Why do the Unbound almost immediately send a raid on my new depot in Saltmoor"): the Unbound prefer
+// (user, 10 Nov 2026: "Why do the Unbound almost immediately send a raid on my new depot in Saltmoor"): the Unbound prefer
 // targets near the Wrack, 1.2x next door down to 0.5x at the galaxy's edge; and a player's Depot weighs 0.5 like a power's
 // (it was 1.4, from Driftgate 1, where the player ran a faction)
 function pirNear(sec){const h=(HOP.wr&&HOP.wr[sec]!=null)?HOP.wr[sec]:9;return Math.max(.5,1.2-.1*h)}

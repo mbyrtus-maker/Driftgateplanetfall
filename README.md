@@ -1,6 +1,6 @@
-# Driftgate Beyond
+# Driftgate: Planetfall
 
-A new game in the Driftgate universe, forked from Driftgate 1 at v255 (Nov 2026; Driftgate 1 lives on in `mbyrtus-maker/driftgate`, frozen on the branch `driftgate1-v255`). It starts as Driftgate 1's code with its own identity: its own saves and settings (`dgbeyond.*` in browser storage), its own multiplayer rooms (`dgbeyond1-…`, so Beyond crews never meet Driftgate 1 crews) and its own title. Design for Beyond: see `BEYOND_DESIGN.md`.
+A game in the Driftgate universe. Its code began as a copy of Driftgate Beyond (7 Dec 2026), which was itself forked from Driftgate 1 at v255 (Nov 2026). Beyond (`mbyrtus-maker/DriftgateBeyond`) and Driftgate 1 (`mbyrtus-maker/driftgate`) are separate games now, and nothing flows between them and Planetfall. Planetfall has its own identity: its own saves and settings (`dgplanetfall.*` in browser storage), its own multiplayer rooms (`dgplanetfall1-…`) and its own title. Design: see `PLANETFALL_DESIGN.md`.
 
 ## Driftgate 1, as forked
 

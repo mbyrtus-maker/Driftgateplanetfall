@@ -1,5 +1,5 @@
 //@src 16zzh_fpdark.js
-// ============================================================ freeports never fall (Beyond, 3 Nov 2026)
+// ============================================================ freeports never fall (3 Nov 2026)
 // The user's call: the Brood can assault a freeport and disable it, but it comes back on in five minutes and is never
 // destroyed. Where the Brood (taking a system, or breaking its hull) would raze a freeport, it goes dark instead: no
 // docking, market or jobs and its guns silent, for five minutes; then it relights at half hull with full shields. A

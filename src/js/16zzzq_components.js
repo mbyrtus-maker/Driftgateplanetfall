@@ -1,6 +1,6 @@
 //@src 16zzzq_components.js
-// ============================================================ Beyond: four new components (agreed 8 Nov 2026; "Push the new components", 9 Nov 2026)
-// BEYOND_DESIGN.md, "Proposal, revised: four components as alternatives". Standard parts, standard systems and the AI fleets'
+// ============================================================ four new components (agreed 8 Nov 2026; "Push the new components", 9 Nov 2026)
+// PLANETFALL_DESIGN.md, "Proposal, revised: four components as alternatives". Standard parts, standard systems and the AI fleets'
 // kits keep today's recipes. The makers' own lines use the new components in place of a standard one, one for one, by the
 // maker's character, and R&D grades lean on Vantium and Aurorite:
 //   Vantium Plating 2 Vantium + 1 Ferrite · Aurorite Cell 1 Aurorite + 2 Cuprite · Optic Array 1 Xenocrystal + 2 Cuprite ·

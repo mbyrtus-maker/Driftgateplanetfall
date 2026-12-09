@@ -1,9 +1,9 @@
 # Driftgate Beyond: base designs for a player company's Depots and Stations (8 Nov 2026; the company profile picks one).
 # Looks only: every design has a Depot at levels 1-3 and a Station core with today's five hardpoints (HP_A at radius HP_R,
-# height HP_Y), so the six station buildings attach unchanged. Same company style as tools/previews/beyond_stations.py
+# height HP_Y), so the six station buildings attach unchanged. Same company style as tools/previews/stations.py
 # (drums, square trusses, containers, radiators, tanks, amber trim, floodlights) and the same units: a Depot spans about
 # +-2.5, a Station core about +-5 (the game draws them at BM.K.depot and BM.K.station).
-#   Design 1  Company standard   today's by_depot1-3 and by_core (beyond_stations.py, unchanged)
+#   Design 1  Company standard   today's by_depot1-3 and by_core (stations.py, unchanged)
 #   Design 2  Wheel              a standing habitat wheel on an axle; the Station's wheel rides on a keel that holds the pads
 #   Design 3  Spire              a tall stepped tower with balconies and a needle; the Station's pads hang off a skirt
 #   Design 4  Truss cluster      modules bolted into open cube frames, deliberately uneven
@@ -14,10 +14,10 @@
 # game puts its guns on the model. Up is +y.
 import math
 import numpy as np
-from beyond_hulls import Mesh,LIGHT,MID,DARK,ACC,GLASS,GLOW,WIN,box,plate,ring
-from beyond_capitals import tube,mouth
-from beyond_recon import dish
-from beyond_stations import (ry,frame_y,put,outward,drum,truss,tank,container,radiator,floods,mast,collar,turret,pad,Rock,
+from hulls import Mesh,LIGHT,MID,DARK,ACC,GLASS,GLOW,WIN,box,plate,ring
+from capital_designs import tube,mouth
+from recon import dish
+from stations import (ry,frame_y,put,outward,drum,truss,tank,container,radiator,floods,mast,collar,turret,pad,Rock,
                              rock_mouth,HP_R,HP_Y,HP_A,ROCK,ROCKD,depot as BS_depot,station_core as BS_core)
 PI=math.pi
 
@@ -49,12 +49,12 @@ def ring_y(M,y,R,r,role=MID,seg=48,sides=10,band=True):
 def u(a):return np.array([math.cos(a),0,math.sin(a)])
 SEATS={}
 def mast(M,base,h,r=.03):
-    # beyond_stations.mast with its halo held on three small spokes (there it floats round the mast)
+    # stations.mast with its halo held on three small spokes (there it floats round the mast)
     b=np.array(base,float);tube(M,[b,b+[0,h,0]],[r,r*.5],LIGHT,.9,5);M.blob(tuple(b+[0,h,0]),r*1.6,WIN,sub=1,noise=0)
     y=b+[0,h*.7,0];ring(M,tuple(y),r*3,r*.4,ACC,seg=12,sides=4,axis='y')
     for a in (0,2*PI/3,4*PI/3):tube(M,[y+u(a)*r*.4,y+u(a)*r*2.75],[r*.22,r*.22],DARK,.9,4,cap0=False,cap1=False)
 def container(M,c,size=(.5,.36,.9),role=MID,yaw=0.0):
-    # beyond_stations.container with its amber stripe stood clear of the ribs (set at an angle, the two nearly met and flickered)
+    # stations.container with its amber stripe stood clear of the ribs (set at an angle, the two nearly met and flickered)
     B=Mesh();w,h,l=size
     box(B,(0,0,0),size,role)
     for z in np.linspace(-l/2+.04,l/2-.04,4):box(B,(0,0,z),(w*1.04,h*1.04,.03),DARK)
@@ -388,7 +388,7 @@ _RK_M=Rock((-4.0,2.4,2.3),1.15,43,squash=(1.1,.85,1.0))
 
 # ================================================================== DESIGN 1: COMPANY STANDARD, the Station
 def std_core():
-    # beyond_stations.station_core('standard'): spine, hub, habitat ring, crown dock, tanks, radiators, the five pads. (10 Nov
+    # stations.station_core('standard'): spine, hub, habitat ring, crown dock, tanks, radiators, the five pads. (10 Nov
     # 2026) Over the crown a command tower lifts a wide lit command deck with a dome and mast, and a second, smaller habitat
     # ring circles the spine below the hub: the Station has two rings and a bridge, the Depot one drum and (at level 3) a ring.
     M=BS_core('standard',True)
@@ -527,7 +527,7 @@ def _dist_seg(P,a,b):
 def _samples(T):
     c=T.mean(1);return np.concatenate([T.reshape(-1,3),c])
 def all_buildings_mesh(M):
-    from beyond_stations import shipyard,ext_storage,defence_platform,hangar,forge,market_wing
+    from stations import shipyard,ext_storage,defence_platform,hangar,forge,market_wing
     for a in HP_A:
         for fn in (shipyard,ext_storage,defence_platform,hangar,forge,market_wing):put(M,fn(),(math.cos(a)*HP_R,HP_Y,math.sin(a)*HP_R),outward(a),.8)
     return M

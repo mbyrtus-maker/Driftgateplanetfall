@@ -1,5 +1,5 @@
 //@src 16zzy_bloom.js
-// ============================================================ Beyond: the Bloom grows from raw ore (user, 6 Nov 2026)
+// ============================================================ the Bloom grows from raw ore (user, 6 Nov 2026)
 // The user: "All Brood ships are just made with ore. All Brood upgrades are made with just ore, they do not need parts or kits
 // or anything. Rework the build priority order to make sure it has enough defence, then do upgrades to the nodes, then do
 // capital ships." (Earlier: "The Brood nodes upgrade with weapons, hull and shields, and make capitals.")

@@ -8,11 +8,11 @@
 #   Unbound   weld seams round every joint, festival lights strung between the pieces, a beacon mast, lit windows everywhere
 import math
 import numpy as np
-from beyond_hulls import Mesh,LIGHT,MID,DARK,ACC,GLASS,GLOW,WIN,box,plate,ring
-from beyond_capitals import tube,main_turret
-from beyond_recon import dish
-from beyond_stations import Rock,rock_mouth,put,frame_y,ry,outward,truss,container,tank,floods,mast,collar,shipyard
-from beyond_faction_stations import (lathe,band,zdir,crystal_at,bridge,hpd,swept_arm,talon,tri_spire,float_seg,
+from hulls import Mesh,LIGHT,MID,DARK,ACC,GLASS,GLOW,WIN,box,plate,ring
+from capital_designs import tube,main_turret
+from recon import dish
+from stations import Rock,rock_mouth,put,frame_y,ry,outward,truss,container,tank,floods,mast,collar,shipyard
+from faction_stations import (lathe,band,zdir,crystal_at,bridge,hpd,swept_arm,talon,tri_spire,float_seg,
                                      lights_string,light_up,OFF8)
 PI=math.pi
 def unit(v):v=np.array(v,float);return v/np.linalg.norm(v)

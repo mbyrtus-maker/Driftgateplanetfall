@@ -1,6 +1,6 @@
 //@src 16zzzo_rdstation.js
-// ============================================================ Beyond: the makers' R&D stations in space (decided 6–7 Nov 2026; built 9 Nov 2026)
-// BEYOND_DESIGN.md, "A maker's R&D station" and "Ore requests, Riftstone, and the black market's ...". Each maker keeps a
+// ============================================================ the makers' R&D stations in space (decided 6–7 Nov 2026; built 9 Nov 2026)
+// PLANETFALL_DESIGN.md, "A maker's R&D station" and "Ore requests, Riftstone, and the black market's ...". Each maker keeps a
 // small station of its own in its home system, RDS_G.dist from the host station on its own side of it, not dockable, drawn
 // by 16zzzn_rdsdraw.js (a lab in a socket for each product line it has taken through R&D, at its grade; its current
 // project's lab too). No shields (the user, 9 Nov 2026): it is defended by its two turret mounts, its own security wing

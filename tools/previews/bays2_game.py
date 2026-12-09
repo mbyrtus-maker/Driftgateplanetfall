@@ -3,7 +3,7 @@
 # wide; and a planetary gate station with its bays, close, wide and from the approach (Halcyon, Varkesh, Ostrova, an unheld
 # system's plain gate, and the Brood gate's membranes). Plus fighters at the mouths just after a launch.
 # Rendered in the built game (index.html) in Chromium.
-# Usage: flock /tmp/dgbeyond-browser.lock python3 tools/previews/bays2_game.py [OUTDIR] [only: a shot-name prefix]
+# Usage: flock /tmp/dgplanetfall-browser.lock python3 tools/previews/bays2_game.py [OUTDIR] [only: a shot-name prefix]
 import asyncio,json,os,sys
 from playwright.async_api import async_playwright
 from PIL import Image,ImageDraw,ImageFont

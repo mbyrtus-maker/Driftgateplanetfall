@@ -1,5 +1,5 @@
 //@src 16zzzz_dockjobs.js
-// ============================================================ Beyond: posting jobs from your base's own screen (user, 9 Nov 2026)
+// ============================================================ posting jobs from your base's own screen (user, 9 Nov 2026)
 // "Under the station menu we should be able to create jobs using the company treasury to pay for them." Docked at a Depot or
 // Station you own, its Station tab ends with "Post a job here": the kinds of posted job (Supply, Haul, Mine, Guard; see
 // 16zf_posted.js), the good and amount, the bid, and one Post button for this base. The fee comes from your company treasury

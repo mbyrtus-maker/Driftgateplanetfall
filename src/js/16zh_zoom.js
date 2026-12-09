@@ -1,5 +1,5 @@
 //@src 16zh_zoom.js
-// ============================================================ the strategic map zooms in; escort and patrol orders (Beyond section 9, 3 Nov 2026)
+// ============================================================ the strategic map zooms in; escort and patrol orders (design section 9, 3 Nov 2026)
 // The galaxy map (M) zooms into the selected system: the whole map becomes its sector view (live when the system is loaded,
 // otherwise from your intel), with your capitals and crews named. Zoom with the side panel's button, a double click on a
 // system or the mouse wheel; zoom out the same way (or the "◀ Galaxy" box). Two new orders for your capital ships:

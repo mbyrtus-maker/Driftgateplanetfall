@@ -1,5 +1,5 @@
 //@src 16zf_posted.js
-// ============================================================ posting jobs to other pilots, with bidding (Beyond section 9, 3 Nov 2026)
+// ============================================================ posting jobs to other pilots, with bidding (design section 9, 3 Nov 2026)
 // The Post jobs tab gains jobs for pilots who aren't yours: the Compact's contractors and the pilots of the powers that deal
 // with you (in multiplayer, the other players too). Four kinds, each for one of your depots:
 //   Supply: bring N of a good to the depot (the taker buys it at the nearest market that has it, at your expense);

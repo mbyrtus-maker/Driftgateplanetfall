@@ -1,5 +1,5 @@
 //@src 16i_intel.js
-// ============================================================ intel and claim work for contractors (Beyond stage 5)
+// ============================================================ intel and claim work for contractors (design stage 5)
 // A contractor's scouting is sold to one power at a time: the power whose intel job it has selected, or the one it picked
 // under "Intel work for" in the Jobs tab (Neutral standing or better). Beacon flips, limpets and anomaly finds go to that power
 // and are paid from its treasury; a sworn pilot's always go to its faction.

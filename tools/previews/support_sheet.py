@@ -6,10 +6,10 @@ from stations_sheet import fit
 from PIL import Image,ImageDraw,ImageFont
 out=sys.argv[1];brand=len(sys.argv)>2 and sys.argv[2]=='brand'
 if brand:
-    from beyond_brand import BRAND as ROWS
+    from brand import BRAND as ROWS
     title='Driftgate Beyond · House-brand hulls and the Wraith, centuries on';sub='The Gannet, Bombard and Vesper rebuilt in their factions\' Beyond languages; the Wraith as a conqueror\'s trophy · each scaled to fit'
 else:
-    from beyond_support import SUPPORT as ROWS
+    from support import SUPPORT as ROWS
     title='Driftgate Beyond · Support craft: constructors and drones';sub='One of each per faction, in its design language · each scaled to fit (drones are far smaller in game)'
 V=[(-36,22),(-90,0),(0,89)] if brand else [(-36,22),(0,89)]
 CW,RH,LW=330,300,220;ncol=max(len(sh) for _,_,sh in ROWS)*len(V);W=LW+CW*ncol;H=90+RH*len(ROWS)+20

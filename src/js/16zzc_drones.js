@@ -1,5 +1,5 @@
 //@src 16zzc_drones.js
-// ============================================================ the Drone controller; guard drones as ammunition (Beyond, 3 Nov 2026)
+// ============================================================ the Drone controller; guard drones as ammunition (3 Nov 2026)
 // The user's asks and choices:
 //  - A utility part, the Drone controller (pt_dronec), gives a pilot's ship its guard drones: without one fitted the drones
 //    stay in the bay. It fits the hulls with a drone bay only (the miners and haulers); the hull sets how many drones it

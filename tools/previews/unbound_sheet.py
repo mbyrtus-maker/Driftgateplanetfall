@@ -3,9 +3,9 @@ import math,sys,os
 import numpy as np
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from render_beyond import render,rgb,FAC_HEX,rot
-from beyond_unbound import UNBOUND
+from unbound import UNBOUND
 from PIL import Image,ImageDraw,ImageFont
-out=sys.argv[1] if len(sys.argv)>1 else 'beyond_unbound.png'
+out=sys.argv[1] if len(sys.argv)>1 else 'unbound.png'
 V=[('3/4 front',math.radians(-36),math.radians(22)),('side',math.radians(-90),0.0),('top',0.0,math.radians(89)),('3/4 rear',math.radians(-145),math.radians(20))]
 rows=[(n,c,fn) for _,_,ships in UNBOUND for n,c,fn in ships]
 NOTES={'Raider':'Ostrova boom with drive and tail · off-centre Halcyon cockpit pod · Varkesh engine behind it · one large swept Varkesh wing · crystal fin',

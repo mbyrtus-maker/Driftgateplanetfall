@@ -291,7 +291,7 @@ function pirFence(want){const st=S.econ.stock.pirate,fpA=fpNear('wr'),N=fpA&&dSt
   for(const k of['cu','nu','wire']){const need=(want[k]||0)-(st[k]||0);if(need<=0)continue;const n=Math.min(k==='nu'?3:k==='wire'?6:10,need,(N[k]||0)-(k==='nu'?4:k==='wire'?7:8));if(n<=0)continue;const pr=Math.ceil(baseValue(k)*(k==='wire'?1.4:1.5)),cost=pr*n;if((S.econ.treasury.pirate||0)<cost+1500)continue;inv.take(N,k,n);phAdd(buy,k,n);transfer('pirate','neutral',cost)}phFence(fpA,sell,buy)}
 function pirTick(){if(NET.cl||!S||S.training)return;pirSetup();const st=S.econ.stock.pirate,T=S.T,H=S.stations.wr,caps=pirCaps(),bld=S.events.filter(e=>e.type==='pirbuild'&&e.stage!=='done');
   const nE=caps.filter(isEsc).length+bld.filter(e=>e.cls==='escort').length,nC=caps.filter(isCar).length+bld.filter(e=>e.cls==='carrier').length;
-  // Beyond: the Ravager is the Unbound's only capital, so they build no sloops (escorts)
+  // the Ravager is the Unbound's only capital, so they build no sloops (escorts)
   const wantE=0*((T>=PIR_E1?1:0)+(T>=PIR_E2?1:0)),wantC=T>=PIR_C?1:0,next=nC<wantC?'carrier':nE<wantE?'escort':null,pre=!next&&T>=PIR_C-600&&nC<1?'carrier':null;
   // the salvage works: keels, lattice and cores for the slip (no Forge needed for rough Unbound work)
   craftAbstract(st,'lattice',1,next?8:3);craftAbstract(st,'core',1,next?3:1);if(next||pre){const nx=next||pre,kc=nx==='carrier'?6:1;craftAbstract(st,'keel',1,kc);if(nx==='carrier')craftAbstract(st,'frame',1,4)}
@@ -740,7 +740,7 @@ function hostE(a,e){if(e&&e.rp&&S.unb){if(a==='player'||a==='pirate'||a==='neutr
   return hostile(a,e&&e.side)}
 // an attack (missile, laser) from a source on a target: guest targets as above; a guest's weapons hit the Brood as the host's do
 function hostAt(side,src,e){if(e&&e.rp&&S.unb)return hostE(side,e);
-  // a contractor can fire on anyone (Beyond): its shots hit any power's ship, not only hostile ones; it costs standing (stage 1)
+  // a contractor can fire on anyone: its shots hit any power's ship, not only hostile ones; it costs standing (stage 1)
   if(src&&e&&!S.unb&&(src.isPlayer||src.rp)&&e.type==='ship'&&e!==src&&e.mom!==src&&!e.isPlayer&&!e.rp&&(FAC_IDS.includes(e.side)||e.side==='neutral')){const P=src.isPlayer?S.player:S.pilots&&S.pilots[src.rp];if(P&&!P.sworn&&!(e.order&&e.order.pid===(src.rp||NET.me||null))&&!e.hire&&!e.cvy)return true}if(src&&src.rp&&S.unb&&e&&e.side==='brood')return true;return hostile(side,e&&e.side)}
 
 // ============================================================ a carrier calls for a scout (Oct 2026)
@@ -1116,7 +1116,7 @@ function jobLive(T){if(!T)return false;const pre=jobPre(T.id),id=T.id.slice(pre.
   return false}
 function jobClear(){if(S&&S.player)S.player.job=null;if(NET.cl)netSend({t:'job',by:null})}
 function jobTrack(id){const j=(JOBS_LAST||[]).find(x=>x.id===id);if(!j)return;
-  // the job you fly is recorded with its issuer (Beyond): bounties on it are paid by the issuer and its war effort goes to them
+  // the job you fly is recorded with its issuer: bounties on it are paid by the issuer and its war effort goes to them
   S.player.job=j.by?{by:j.by,kind:j.ty,id:j.id,at:S.T}:null;if(NET.cl)netSend({t:'job',by:j.by||null,kind:j.ty,id:j.id});
   JTRACK={id:j.id,title:String(j.title).replace(/<[^>]+>/g,'').replace(/&amp;/g,'&').replace(/&#39;/g,"'").replace(/&quot;/g,'"'),sid:j.sid,ty:j.ty};
   feed(`Job selected: ${JTRACK.title}.`,'good');return j}

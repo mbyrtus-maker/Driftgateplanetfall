@@ -3,10 +3,10 @@
 # hulls carry. Each in its faction's language. Nose is +z, up +y.
 import math
 import numpy as np
-from beyond_hulls import Mesh,LIGHT,MID,DARK,ACC,GLASS,GLOW,WIN,loft,box,plate,ring,LENS,HEX,lens_role,hex_role,barrel
-from beyond_work import finish,abox,crystal,lights,sqdrive,lens_head
-from beyond_recon import SMH,smh_role,dish,mast
-from beyond_capitals import tube,stacks
+from hulls import Mesh,LIGHT,MID,DARK,ACC,GLASS,GLOW,WIN,loft,box,plate,ring,LENS,HEX,lens_role,hex_role,barrel
+from work import finish,abox,crystal,lights,sqdrive,lens_head
+from recon import SMH,smh_role,dish,mast
+from capital_designs import tube,stacks
 PI=math.pi
 OCT=lambda w,h,dx=0,dy=0:[(math.cos(a)*w+dx,math.sin(a)*h+dy) for a in np.linspace(PI/8,2*PI+PI/8,8,endpoint=False)]
 def oct_role(i,j):return ([LIGHT,LIGHT,LIGHT,MID,MID,DARK,DARK,MID][j],[1,.97,1,.95,.9,.85,.85,.92][j])

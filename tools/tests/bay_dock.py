@@ -7,7 +7,7 @@
 #     keel; Halcyon Sovereign: four bays);
 #  3. a carrier's craft is taken aboard at a bay mouth, not off the far side of the hull;
 #  4. a station: in range by its bay mouths, docking ends inside the bay, undocking starts inside it and comes out.
-# Usage: flock /tmp/dgbeyond-browser.lock python3 tools/tests/bay_dock.py [index.html]
+# Usage: flock /tmp/dgplanetfall-browser.lock python3 tools/tests/bay_dock.py [index.html]
 import asyncio,json,os,sys
 from playwright.async_api import async_playwright
 HERE=os.path.dirname(os.path.abspath(__file__))

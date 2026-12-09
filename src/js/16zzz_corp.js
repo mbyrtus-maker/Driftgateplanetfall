@@ -1,8 +1,8 @@
 //@src 16zzz_corp.js
-// ============================================================ Beyond: the corporate economy, stage 1 (7 Nov 2026)
+// ============================================================ the corporate economy, stage 1 (7 Nov 2026)
 // The makers get money of their own, buyers besides you, and lives: they earn, pay their way, tweak their products from
 // their sales, answer to their boards, pay dividends, and fail and are replaced. Built from "Corporations with money" and
-// "Corporate economy: last pass" in BEYOND_DESIGN.md (simulations v17 to v20). Grades through R&D, the R&D stations,
+// "Corporate economy: last pass" in PLANETFALL_DESIGN.md (simulations v17 to v20). Grades through R&D, the R&D stations,
 // meetings, bulk orders and corporate missions are the next stages.
 //   - Money: each maker has a treasury (S.econ.treasury['corp_'+m], so the ledger counts it), capitalised at the start by its
 //     home (its power, or the Compact for a freeport maker) with CE.start (8,000 cr since 8 Nov 2026, was 4,000: the game's makers carry more lines than

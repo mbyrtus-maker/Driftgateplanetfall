@@ -8,18 +8,18 @@
 #             a bridge, a shield generator, several drives
 import math
 import numpy as np
-from beyond_hulls import Mesh,LIGHT,MID,DARK,ACC,GLASS,GLOW,WIN,loft,box,plate,barrel,ring,LENS,HEX,DIA,lens_role,hex_role
-from beyond_work import finish,abox,crystal,lights,SP,STAR
-from beyond_recon import dish,torpedo,SMH,smh_role
+from hulls import Mesh,LIGHT,MID,DARK,ACC,GLASS,GLOW,WIN,loft,box,plate,barrel,ring,LENS,HEX,DIA,lens_role,hex_role
+from work import finish,abox,crystal,lights,SP,STAR
+from recon import dish,torpedo,SMH,smh_role
 PI=math.pi
 
 def tube(M,pts,rad,role,sh=1.0,sides=8,cap0=True,cap1=True):
-    # as beyond_work.tube, but picks a frame that also works for tubes standing straight up
+    # as work.tube, but picks a frame that also works for tubes standing straight up
     p=np.array(pts,float);d=p[-1]-p[0];up=(0,0,1) if abs(d[1])>.9*(np.linalg.norm(d)+1e-12) else (0,1,0)
     M.tube(pts,rad,sides,lambda i,j,n,q:(role,sh),cap0=cap0,cap1=cap1,up=up)
 def stacks(M,base,n,sp=.16,h=.3):
     # (29 Nov 2026) no longer stacks: n low heat vents set into the hull's back where the exhaust stacks stood
-    from beyond_hulls import heatvent
+    from hulls import heatvent
     for k in range(n):heatvent(M,(base[0]+k*sp-(n-1)*sp/2,base[1],base[2]),w=min(.15,sp*.8),l=.26)
 
 def deckwork(M,yt,hw,z0,z1,lifts=(),cats=(),glow=WIN):
@@ -136,8 +136,8 @@ def shrike():    # escort: a long layered lens hull: a broad torpedo prow, a rai
     # ---- (29 Nov 2026) detail pass: at 25% larger the escort read as a plain hull beside the corvettes. Plating seams and
     # panels, bow bands, port rows, sponson bay doors and bands, swept winglets and twin fins, spine blisters and a mast,
     # drive collar bands, a framed ventral bay. Nothing recorded moves and the hull's box is unchanged.
-    import beyond_freehold as FH
-    from beyond_hulls import loft_side,loft_top,on_hull
+    import freehold as FH
+    from hulls import loft_side,loft_top,on_hull
     L=lambda w,h,dy=0.0,dx=0.0:[(a+dx,b+dy) for a,b in LENS(w,h)]
     H=[(-2.3,LENS(.42,.3)),(-1.9,LENS(.5,.34)),(.9,LENS(.5,.34)),(1.6,LENS(.42,.28,-.02)),(2.05,LENS(.3,.18,-.04)),(2.25,LENS(.16,.1,-.05))]
     SPN=[(-1.8,LENS(.12,.06,.3)),(-1.5,LENS(.22,.12,.34)),(.8,LENS(.2,.11,.33)),(1.4,LENS(.08,.04,.3))]
@@ -171,8 +171,8 @@ def sovereign(): # carrier (2 Dec 2026: no flight deck, built round its hangars)
                  # row across the bow (two in the hull's blunt hangar prow either side of a beak, one at the head of each
                  # gallery), the bridge pod on the vault's crown, turrets on the galleries, a shield generator, nine drives
     M=Mesh(112)
-    import beyond_freehold as FH
-    from beyond_hulls import loft_side,loft_top,on_hull
+    import freehold as FH
+    from hulls import loft_side,loft_top,on_hull
     L=lambda w,h,dy=0.0,dx=0.0:[(a+dx,b+dy) for a,b in LENS(w,h)]
     H=[(-2.2,LENS(.7,.32)),(-1.5,LENS(1.1,.42)),(1.0,LENS(1.05,.42)),(1.75,LENS(.95,.39)),(2.12,LENS(.87,.36))]
     loft(M,H,lens_role)                                                                                            # the hull: its bow is the lower hangar's face
@@ -246,8 +246,8 @@ def vanguard():  # escort: a clean armoured smoothed-hex hull, a chisel prow wit
     # ---- (29 Nov 2026) detail pass: bolted armour plates on the shoulders and belt, seams, a glacis with the company slashes,
     # a fixed gun in each cheek, a deckhouse and cargo hatch, banded turret pylons with armour caps, a heat-sink bank over
     # the drives, slit ports, a framed ventral bay. Nothing recorded moves and the hull's box is unchanged.
-    import beyond_freehold as FH
-    from beyond_hulls import loft_side,loft_top,on_hull
+    import freehold as FH
+    from hulls import loft_side,loft_top,on_hull
     H=[(-2.2,SMH(.48,.36)),(1.0,SMH(.48,.36)),(1.7,SMH(.36,.26,-.02)),(2.15,SMH(.18,.1,-.05))]
     for z in (-1.9,-.9,.1,1.02,1.4,1.72):FH.band(M,H,z-.007,z+.007,DARK,1.25,lift=.003)
     for k,(z0,z1) in enumerate(((-2.12,-1.48),(-1.32,-.48),(-.32,.52),(.68,.98),(1.08,1.36))):
@@ -278,8 +278,8 @@ def bastille():  # carrier (2 Dec 2026: no flight deck, built round its hangars)
                  # gate above and behind them; turret pylons standing off the hull on two beams each, a stepped bridge
                  # aft on a plinth, armour bands, an eight-drive engine block
     M=Mesh(122)
-    import beyond_freehold as FH
-    from beyond_hulls import loft_side,loft_top,on_hull,heatvent
+    import freehold as FH
+    from hulls import loft_side,loft_top,on_hull,heatvent
     H=[(-2.3,SMH(1.0,.5)),(1.75,SMH(1.0,.5)),(2.25,SMH(.92,.42,-.04))]
     loft(M,H,smh_role)                                                                                             # slab hull
     C=[(-.72,SMH(.4,.05,.52)),(-.52,SMH(.56,.08,.535)),(1.4,SMH(.56,.08,.535)),(1.7,SMH(.4,.05,.52))]   # (2 Dec 2026, the user: "too bulky on top") a low armoured spine, not a citadel
@@ -344,7 +344,7 @@ def lantern():   # escort: a long faceted spire hull in three sections, two turr
     # ---- (29 Nov 2026) detail pass: crystal panels let into the facets, seams at the three sections' joins, lit ports, a
     # reactor glow and crystal nodes on the halos with collars where their spokes meet the hull, a sensor ring and crystal
     # fins at the prow, three crystal tail fins and a drive collar, a mast, a framed ventral bay. Nothing recorded moves.
-    import beyond_freehold as FH
+    import freehold as FH
     H=[(-2.3,OCT(.3,.28)),(-1.9,OCT(.4,.36)),(1.0,OCT(.38,.34)),(1.75,OCT(.24,.22)),(2.2,OCT(.08,.07))]
     for z in (-1.9,1.0):FH.band(M,H,z-.025,z+.025,ACC,.95,lift=.006)
     for z in (-1.5,-.5,.5,1.4):FH.band(M,H,z-.006,z+.006,DARK,1.25,lift=.003)
@@ -374,7 +374,7 @@ def cathedral(): # carrier (2 Dec 2026: no flight deck, built round its hangars)
                  # flank with a third and fourth portal in its gable end, two horizontal rings round the hull fore and aft
                  # carrying turrets and crystal holds, a spire bridge, a drive cluster
     M=Mesh(132)
-    import beyond_freehold as FH
+    import freehold as FH
     OCT=lambda w,h,dy=0:[(math.cos(a)*w,math.sin(a)*h+dy) for a in np.linspace(PI/8,2*PI+PI/8,8,endpoint=False)]
     oct_role=lambda i,j:([LIGHT,LIGHT,LIGHT,MID,MID,DARK,DARK,MID][j],[1,.97,1,.95,.9,.85,.85,.92][j])
     H=[(-2.4,OCT(.5,.36)),(-1.9,OCT(.85,.55)),(1.4,OCT(.82,.54)),(2.0,OCT(.74,.47))]
@@ -465,8 +465,8 @@ def peregrine(): # destroyer: a lens hull that splits into two prongs round a sp
     # ---- (29 Nov 2026) detail pass, to the Arbiter's level: plating seams and panels, bow bands and port rows, glowing
     # conduits and armour strakes along the prongs, braces from the prongs to the rail cannon, banded nacelles with canted
     # fins, ribs and blisters on the capacitor bank, a mast, drive collar bands, a framed ventral bay. Nothing recorded moves.
-    import beyond_freehold as FH
-    from beyond_hulls import loft_side,loft_top,on_hull
+    import freehold as FH
+    from hulls import loft_side,loft_top,on_hull
     L=lambda w,h,dy=0.0,dx=0.0:[(a+dx,b+dy) for a,b in LENS(w,h)]
     H=[(-2.3,LENS(.38,.28)),(-1.8,LENS(.52,.34)),(.3,LENS(.5,.34)),(.9,LENS(.3,.22))]
     CB=[(-1.2,LENS(.1,.05,.3)),(-1.0,LENS(.2,.09,.32)),(.2,LENS(.18,.08,.31)),(.5,LENS(.06,.03,.3))]
@@ -538,7 +538,7 @@ def ironclad():  # destroyer: an armoured smoothed-hex hull on a flared armour b
     giant_gun(M,(0,.34,.75))                                                                                       # the one giant main gun
     abox(M,(0,.43,-.35),(.72,.2,.95),MID,(1,1),.95)                                                                # the magazine house behind it
     abox(M,(0,.55,-.38),(.44,.08,.7),MID,(.9,.9),.9);abox(M,(0,.5,-.35),(.76,.05,.1),ACC,(1,1),.95)
-    from beyond_hulls import heatvent as _hv
+    from hulls import heatvent as _hv
     for z in (-.58,-.2):_hv(M,(0,.59,z),w=.2,l=.26)
     bridge_varkesh(M,(0,.34,-1.35),1.0)
     stacks(M,(0,.34,-1.95),2,.24,.26)
@@ -550,8 +550,8 @@ def ironclad():  # destroyer: an armoured smoothed-hex hull on a flared armour b
     # ---- (29 Nov 2026) detail pass, to the Arbiter's level: bolted armour plates on the shoulders and the belt, seams, a
     # glacis with the company slashes, casemate guns in the belt's bow, ammunition hoists beside the barbettes, a deck hatch,
     # a heat-sink bank and collar over the drives, slit ports, a framed ventral bay; heat vents where the stacks stood.
-    import beyond_freehold as FH
-    from beyond_hulls import loft_side,loft_top,on_hull
+    import freehold as FH
+    from hulls import loft_side,loft_top,on_hull
     H=[(-2.3,SMH(.48,.34)),(1.2,SMH(.48,.34)),(1.9,SMH(.34,.24,-.03)),(2.35,SMH(.14,.08,-.06))]
     BL=[(-2.2,SMH(.42,.1,-.2)),(-1.9,SMH(.62,.16,-.18)),(1.3,SMH(.62,.16,-.18)),(1.85,SMH(.4,.1,-.2))]
     for z in (-1.75,-1.0,-.1,.3,1.22,1.55,1.9):FH.band(M,H,z-.007,z+.007,DARK,1.25,lift=.003)
@@ -605,7 +605,7 @@ def prism():     # destroyer: a faceted hull carrying three long spars (two abov
     # ports, collars and blade struts on the three spars, a focusing ring joining them round the lens, emitter crystals at
     # their tips, rings on the conduit, a reactor glow and crystal nodes on the stern halo, crystal tail fins, a drive
     # collar, a mast, a framed ventral bay. Nothing recorded moves.
-    import beyond_freehold as FH
+    import freehold as FH
     H=[(-2.3,OCT(.3,.28)),(-1.8,OCT(.44,.38)),(.2,OCT(.4,.34)),(.85,OCT(.2,.18))]
     for z in (-1.8,.2):FH.band(M,H,z-.025,z+.025,ACC,.95,lift=.006)
     for z in (-1.3,-.8,-.3,.5):FH.band(M,H,z-.006,z+.006,DARK,1.25,lift=.003)

@@ -1,5 +1,5 @@
 //@src 16zd_fall.js
-// ============================================================ when your base falls: the power captures it or destroys it (Beyond, 3 Nov 2026)
+// ============================================================ when your base falls: the power captures it or destroys it (3 Nov 2026)
 // The design (section 9, decided 2 Nov): the AI that takes one of your Lairs, Depots or Stations decides whether to capture it,
 // gaining it at least 75% intact with its buildings and stores, or destroy it, so everything there is lost. A captured base
 // can be taken back; a destroyed one is gone.

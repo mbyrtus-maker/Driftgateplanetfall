@@ -3,9 +3,9 @@ import math,sys,os
 import numpy as np
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from render_beyond import render,rgb,FAC_HEX,rot
-from beyond_unbound import ravager
+from unbound import ravager
 from PIL import Image,ImageDraw,ImageFont
-out=sys.argv[1] if len(sys.argv)>1 else 'beyond_ravager.png'
+out=sys.argv[1] if len(sys.argv)>1 else 'ravager.png'
 V=[('3/4 front',math.radians(-36),math.radians(22)),('side',math.radians(-90),0.0),('top',0.0,math.radians(89)),('3/4 rear: the boarding pinnaces',math.radians(-145),math.radians(20)),('3/4 below: the hangar, bay doors open',math.radians(-40),math.radians(-30)),('below, from astern',math.radians(-150),math.radians(-28))]
 class _M:pass
 CW,CH=620,330;W=CW*2;H=110+CH*3+40

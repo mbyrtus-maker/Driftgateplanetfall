@@ -1,5 +1,5 @@
 //@src 16zx_mlaser.js
-// ============================================================ the mining laser, felt (Beyond, 3 Nov 2026)
+// ============================================================ the mining laser, felt (3 Nov 2026)
 // The laser cut too slowly to notice (a tonne every six seconds on a Light Miner) and said nothing while it worked. Now it
 // cuts about twice as fast, the beam's spot on the ring carries a ring that fills as the next tonne comes free, with the ore's
 // name, each tonne that lands in the hold is called out, and the key hint reads "hold: cut the ring" with the laser picked.

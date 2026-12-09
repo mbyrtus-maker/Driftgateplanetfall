@@ -1,9 +1,9 @@
-# Preview sheet for the Freehold work ships (beyond_freehold_work.py), laid out like freehold_sheet.py. Usage: python3 freehold_work_sheet.py OUT.png
+# Preview sheet for the Freehold work ships (freehold_work.py), laid out like freehold_sheet.py. Usage: python3 freehold_work_sheet.py OUT.png
 import math,sys,os
 sys.path.insert(0,os.path.dirname(__file__))
 import render_beyond as RB
 from PIL import Image,ImageDraw,ImageFont
-from beyond_freehold_work import FREEHOLD_WORK
+from freehold_work import FREEHOLD_WORK
 COLS={'fh_green':'#5fbf7a','fh_purple':'#a37ad8'}
 for k,v in COLS.items():RB.FAC_HEX[k]=v;RB.HULL[k]=[.6,.61,.62]
 ROWCOL=['fh_green','fh_purple']
@@ -26,4 +26,4 @@ def main(out,ppu=66):
         if r:g.line([(16,y0-6),(W-16,y0-6)],fill=(30,36,48))
     g.text((24,Hh-26),'Preview only: not in the game yet. Insets: from above, from behind. One scale throughout.',font=fr(12),fill=(110,118,130))
     bg.save(out);print('wrote',out,bg.size)
-if __name__=='__main__':main(sys.argv[1] if len(sys.argv)>1 else 'beyond_freehold_work.png')
+if __name__=='__main__':main(sys.argv[1] if len(sys.argv)>1 else 'freehold_work.png')

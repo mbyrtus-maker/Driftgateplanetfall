@@ -1,5 +1,5 @@
 //@src 16zzw_overgrowth.js
-// ============================================================ Beyond: the Brood passes its own Overgrowth (6 Nov 2026)
+// ============================================================ the Brood passes its own Overgrowth (6 Nov 2026)
 // The user: growth on the gates blocks the powers while the Brood can still jump. A gate sealed by Brood Overgrowth is a wall to
 // everyone but the Brood: the Brood's ships, raids, strike groups and Gorgers go through it as if it were open; everyone
 // else's (the powers', the Unbound's, contractors', your crews', you) can't. Out of sight, their parties now find a way round

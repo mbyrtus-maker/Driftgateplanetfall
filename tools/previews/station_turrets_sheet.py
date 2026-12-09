@@ -2,7 +2,7 @@
 # review. Drawn in the built game with the game's own calls: the station's mesh (stMesh) and its turrets where the game stands
 # them (mdlStationTurrets on a stand-in station, then drawTurret), the whole station first, then each turret close up from the
 # side (along the hull) and from three-quarters above. The measured check is tools/stseats.py.
-# Usage: flock /tmp/dgbeyond-browser.lock python3 tools/previews/station_turrets_sheet.py OUTDIR [MODEL ...]   (one PNG per model)
+# Usage: flock /tmp/dgplanetfall-browser.lock python3 tools/previews/station_turrets_sheet.py OUTDIR [MODEL ...]   (one PNG per model)
 import asyncio,json,os,sys,tempfile
 from playwright.async_api import async_playwright
 from PIL import Image,ImageDraw,ImageFont

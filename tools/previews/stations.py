@@ -9,9 +9,9 @@
 #   Buildings     shipyard, external storage, defence platform, hangar, forge, market wing
 import math
 import numpy as np
-from beyond_hulls import Mesh,LIGHT,MID,DARK,ACC,GLASS,GLOW,WIN,box,plate,ring,loft
-from beyond_capitals import tube,mouth
-from beyond_recon import dish
+from hulls import Mesh,LIGHT,MID,DARK,ACC,GLASS,GLOW,WIN,box,plate,ring,loft
+from capital_designs import tube,mouth
+from recon import dish
 ROCK,ROCKD=7,8
 PI=math.pi
 
@@ -389,7 +389,7 @@ def lair(level=1):
 def depot(level=1,guns=True):
     # an open hub on a vertical drum, a docking arm with a collar, a market beacon. Level 1 storage; level 2 production and a hangar;
     # level 3 defence turrets, armour plates and a life-support ring. guns=False leaves the turrets off: the game's player bases
-    # draw live turrets on seats instead (beyond_base_designs.depot_model, 10 Nov 2026)
+    # draw live turrets on seats instead (base_designs.depot_model, 10 Nov 2026)
     M=Mesh(210+level)
     drum(M,(0,-1.0,0),(0,1.0,0),.62,MID,16,bands=(.15,.85))                                                # hub drum
     M.blob((0,1.0,0),.62,LIGHT,sub=2,squash=(1,.45,1),noise=0)                                            # dome

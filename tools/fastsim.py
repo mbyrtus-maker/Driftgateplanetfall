@@ -4,7 +4,8 @@
 import asyncio,json,sys,time,collections
 from playwright.async_api import async_playwright
 import os
-D=os.environ.get('FS_DIR','/tmp/claude-0/-home-claude/e4eb29fe-538d-5f56-aa4d-b952797c2573/scratchpad/')
+D=os.environ.get('FS_DIR','/tmp/dgplanetfall_sim/')
+os.makedirs(D,exist_ok=True)
 FILE=sys.argv[1];GAMES=int(sys.argv[2]);H=float(sys.argv[3]) if len(sys.argv)>3 else 2.2
 TUNE=open(sys.argv[4]).read() if len(sys.argv)>4 and sys.argv[4] not in('','-') else ''
 WORKERS=int(sys.argv[5]) if len(sys.argv)>5 else 2;OUT=sys.argv[6] if len(sys.argv)>6 else None

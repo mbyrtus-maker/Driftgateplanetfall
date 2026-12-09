@@ -49,7 +49,7 @@ function fpConvoyOK(P){return P.sworn==='halcyon'&&(isFPsid(P.sector)||(P.route&
   if(!takeFrom(ld,srcs))return r;C.ships.push({cls:cl,tier,load:{...ld}});return r.replace(/✓ Convoy called: \d+/,`✓ Convoy called: ${C.ships.length}`)+' Freeport charter: one extra escort on this run.'}}
 {const o=convoyHtml;convoyHtml=function(c,P){if(P&&P.sworn==='halcyon'&&c&&c.owner==='neutral'&&isHaulCls(P.cls))return o.call(this,Object.assign({},c,{owner:P.sworn}),P)+'<p class="note" style="margin-top:4px">Halcyon charter: convoys to or from a Freeport fly with one extra escort.</p>';return o.apply(this,arguments)}}
 
-// ---- job bonuses (Beyond: keyed by the issuer, who pays them from its own treasury on top of the job's pay)
+// ---- job bonuses (keyed by the issuer, who pays them from its own treasury on top of the job's pay)
 // Halcyon +20% on Freeport hauling jobs (contracts posted at a Freeport and Freeport requests); Varkesh +20% on Aurorite
 // mining jobs (Aurorite contracts and Aurorite supply drives); Ostrova +40% on scouting pay (beacon flips, residuals and
 // missions, recon orders, Seeder spotting, limpet pings, lair finds, anomaly scans)
@@ -243,7 +243,7 @@ const DRIFT={ref:90,exp:.75,min:.25};
 function shipDriftMass(e){const P=S.player,C=CLASSES[P.cls]||{};let m=0;for(const k in P.cargo||{})m+=mass(k)*P.cargo[k];return(C.hull||100)+m}
 function driftLat(e){return clamp(Math.pow(DRIFT.ref/shipDriftMass(e),DRIFT.exp),DRIFT.min,1)}
 {const o=handling;handling=function(e){const h=o.apply(this,arguments);if(!e||!e.isPlayer||!S||!S.player)return h;return Object.assign({},h,{lat:driftLat(e)})}}
-// ---- Varkesh hulls repair themselves slowly (Beyond, 3 Nov 2026): every Varkesh-built ship (its AI ships, and a pilot flying a
+// ---- Varkesh hulls repair themselves slowly (3 Nov 2026): every Varkesh-built ship (its AI ships, and a pilot flying a
 // Varkesh design line) regains hull a few seconds after it was last hit; capitals more slowly, and off-screen too
 const VK_REGEN={k:.004,cap:.0012,delay:8};
 function vkRegen(e){return e&&e.type==='ship'&&e.alive&&e.fac==='varkesh'&&e.side!=='pirate'&&e.side!=='brood'}

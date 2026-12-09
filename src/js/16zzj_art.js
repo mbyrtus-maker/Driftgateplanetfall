@@ -1,5 +1,5 @@
 //@src 16zzj_art.js
-// ============================================================ the rest of the approved art (Beyond, 5 Nov 2026)
+// ============================================================ the rest of the approved art (5 Nov 2026)
 // The user's ask: push all approved art. What still drew as Driftgate 1's, and is now the approved Beyond look:
 //  - Constructors (Architect, Foundry, Loom). They were mapped since 2 Nov but never drew: the class is called "constructor",
 //    and looking that name up in a plain object finds every object's own constructor function, so the old model won.

@@ -1,5 +1,5 @@
 //@src 16zg_brand.js
-// ============================================================ your own brand, from Depot level (Beyond section 3, 3 Nov 2026)
+// ============================================================ your own brand, from Depot level (design section 3, 3 Nov 2026)
 // You name your company when you have a Depot, and shape its trait with points: for each kind of part, each strength you
 // buy costs points and each weakness you take pays them back, netting to zero, so a brand is a shape, not a free gain.
 // Parts built at your Depot's or Station's workshop carry the company's name and that trait, and sell on your market like

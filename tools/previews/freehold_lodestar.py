@@ -10,11 +10,11 @@
 # cheek guns (M.gun), the drives, and a turret seat (the bomber class's rear turret).
 import math
 import numpy as np
-from beyond_hulls import Mesh,LIGHT,MID,DARK,ACC,GLASS,GLOW,WIN,loft,plate,ring
-from beyond_work import tube
-from beyond_recon import seat,dish
-from beyond_hulls import box
-import beyond_freehold as FH
+from hulls import Mesh,LIGHT,MID,DARK,ACC,GLASS,GLOW,WIN,loft,plate,ring
+from work import tube
+from recon import seat,dish
+from hulls import box
+import freehold as FH
 PI=math.pi
 ARMS=5;FOCUS_Z=2.3
 
@@ -163,7 +163,7 @@ def lodestar():
     for sx in (1,-1):
         for z in (-.86,-.8,-.74,-.68):plate(M,[(sx*.09,-.27,z),(sx*.24,-.3,z),(sx*.24,-.37,z),(sx*.09,-.375,z)],.014,DARK,1.15)   # heat-sink vanes
     # (28 Nov 2026, the user: "add more ship parts to the hull so it's not just a cylinder with wings")
-    from beyond_hulls import barrel
+    from hulls import barrel
     for sx in (1,-1):
         Ck=[(-.05,RR(.05,.06,.03,sx*.22,-.04)),(.15,RR(.1,.11,.045,sx*.25,-.05)),(.78,RR(.09,.1,.04,sx*.23,-.06)),(.94,RR(.075,.085,.035,sx*.21,-.068))]
         loft(M,Ck,rr_role)                                                                                         # cheek sponson along each flank of the nose
@@ -230,7 +230,7 @@ def harrow():
     M=Mesh(232)
     w=lambda z:1.05-(z+.6)*.6                                                                                     # the wedge's half-width along z
     H=[(-1.0,E(.95,.1)),(-.6,E(1.05,.15)),(.2,E(w(.2),.17)),(.75,E(w(.75),.13,-.01)),(1.05,E(.06,.05,-.02))]
-    from beyond_hulls import on_hull
+    from hulls import on_hull
     loft(M,H,lambda i,j:(LIGHT,1.0) if 0<j<8 else (MID,.9))
     canopy(M,(0,.16,.4),.11,(.9,.7,1.8))
     for dx in (.38,-.38):
@@ -249,7 +249,7 @@ def harrow():
     seat(M,(0,loft_top_(H,-.55)+.015,-.55),.1)
     return finish_focus(M,focus,2.8)
 def loft_top_(H,z):
-    from beyond_hulls import loft_top;return loft_top(H,z)
+    from hulls import loft_top;return loft_top(H,z)
 
 # ------------------------------------------------------------------ option C, the Vise: a ringed pod held in two claw booms that arc out and curl in ahead of the nose
 def vise():

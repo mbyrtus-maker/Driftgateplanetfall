@@ -403,7 +403,7 @@ def sim(seed,params=None):
       # bulk orders (v17 experiment, off unless P['orders'] is set): a faction places an order for `units` of a maker's line
       # at time t0, paying list + order_premium, half up front; the maker gives the order up to order_share of its works
       # ticks until it is filled. Finished units are set aside for the buyer (not sold on the shelf; no craze, no rival
-      # tweaks), paid in full on completion. Missions are counted from the order (see BEYOND_DESIGN.md).
+      # tweaks), paid in full on completion. Missions are counted from the order (see PLANETFALL_DESIGN.md).
       OR=st.setdefault('_orders',[dict(o,done=0,paid=0.0,t_done=None,started=False) for o in (P['orders'] or [])])
       for o in OR:
         if now>=o['t0'] and not o['started']:

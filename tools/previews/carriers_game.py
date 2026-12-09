@@ -3,7 +3,7 @@
 # Freehold Homestead): the same set of views, rendered in the built game (index.html) in Chromium. Run once on the old
 # build with the tag 'before' and once on the new one with 'after'; 'sheets' then lays out the comparisons, the bay close
 # views, the wide views, one contact sheet per carrier, and the escorts' and destroyers' undersides (batteries and bays).
-# Usage: flock /tmp/dgbeyond-browser.lock python3 tools/previews/carriers_game.py shots before|after [OUTDIR] [only-prefix]
+# Usage: flock /tmp/dgplanetfall-browser.lock python3 tools/previews/carriers_game.py shots before|after [OUTDIR] [only-prefix]
 #        python3 tools/previews/carriers_game.py sheets [OUTDIR]
 #        DG_GAME=/path/to/index.html picks the build to render.
 import asyncio,json,os,sys,math

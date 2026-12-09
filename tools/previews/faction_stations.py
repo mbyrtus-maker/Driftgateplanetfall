@@ -8,11 +8,11 @@
 #            two corporate towers, hanging lanterns and strings of lights
 import math
 import numpy as np
-from beyond_hulls import Mesh,LIGHT,MID,DARK,ACC,GLASS,GLOW,WIN,box,plate,ring
-from beyond_work import crystal
-from beyond_capitals import tube,mouth,bridge_varkesh,main_turret
-from beyond_recon import dish
-from beyond_stations import ry,frame_y,put,outward,drum,truss,tank,radiator,floods,mast,collar,market_wing,container
+from hulls import Mesh,LIGHT,MID,DARK,ACC,GLASS,GLOW,WIN,box,plate,ring
+from work import crystal
+from capital_designs import tube,mouth,bridge_varkesh,main_turret
+from recon import dish
+from stations import ry,frame_y,put,outward,drum,truss,tank,radiator,floods,mast,collar,market_wing,container
 PI=math.pi
 ZY=np.array([[1.,0,0],[0,0,1],[0,-1,0]])    # local +z to world +y
 
@@ -100,7 +100,7 @@ def halcyon_depot():
 # ============================================================== VARKESH
 def pincer_clamp(B,L=1.4,w=.7):
     # a Varkesh docking clamp: an armoured arm ending in two pincer prongs with lit tips
-    from beyond_work import abox
+    from work import abox
     abox(B,(0,0,L/2),(w,w*.6,L),MID,(.9,.9))
     for sx in (1,-1):
         abox(B,(sx*w*.42,0,L+.35),(w*.28,w*.45,.7),MID,(.6,.6));node(B,(sx*w*.42,0,L+.72),.06)

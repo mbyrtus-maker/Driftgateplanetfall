@@ -1,5 +1,5 @@
 //@src 16l_smuggling.js
-// ============================================================ smuggling: contraband, heat, customs scans (Beyond stage 7b)
+// ============================================================ smuggling: contraband, heat, customs scans (design stage 7b)
 // Contraband is a mark on real goods, never a new good, so the ledger is unchanged:
 //   stolen      cargo salvaged from a power's ships or convoys stays tagged as that power's (P.stol[item][power] = units)
 //   run         goods carried on a black-market run, contraband for the power whose space they are smuggled into (P.run)

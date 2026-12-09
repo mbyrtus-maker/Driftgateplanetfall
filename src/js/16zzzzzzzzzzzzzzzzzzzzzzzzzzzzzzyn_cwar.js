@@ -1,6 +1,6 @@
 // ============================================================ STEP 8b: colony wars on foot (8 Dec 2026; Opus)
 // The user's answers, 8 Dec 2026: "One fight per drop zone"; beside you "Your side's companies there"; "Objectives shift the
-// numbers"; "Both" sides; drawn in "The colony's own streets". Design: BEYOND_DESIGN.md "Walk around step 8b". UNTUNED: MCW.
+// numbers"; "Both" sides; drawn in "The colony's own streets". Design: PLANETFALL_DESIGN.md "Walk around step 8b". UNTUNED: MCW.
 //   IN        a ground war, set down at a drop zone as a side's pilot: F lands troops and supplies as before; with nothing aboard, F
 //             takes you in on foot.
 //   FIGHT     the boarding engine's combat on that colony's own district plan (the zones dealt round the districts): your side's

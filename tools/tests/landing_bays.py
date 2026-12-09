@@ -8,7 +8,7 @@
 #  3. landing at a kept pad (the Market deck) is as before: down onto the deck, and straight up off it;
 #  4. the autopilot brings the ship to a stand off the mouth;
 #  5. nothing errors on a gas giant (in the cloud), at night, or on a planet with no colony.
-# Usage: flock /tmp/dgbeyond-browser.lock python3 tools/tests/landing_bays.py [index.html]
+# Usage: flock /tmp/dgplanetfall-browser.lock python3 tools/tests/landing_bays.py [index.html]
 import asyncio,json,os,sys
 from playwright.async_api import async_playwright
 HERE=os.path.dirname(os.path.abspath(__file__))

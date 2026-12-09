@@ -20,7 +20,7 @@ let selFac='halcyon',selCls='interceptor',selPort='mw';
 // tests: ?sworn=halcyon starts a pilot sworn to that faction at its home station, as Driftgate 1 did (the faction-behaviour tests)
 function testSworn(){try{const f=new URLSearchParams(location.search).get('sworn');return FAC_IDS.includes(f)?f:null}catch(e){return null}}
 function startPort(){return selFac==='pirate'||testSworn()?null:selPort}
-// Beyond: you start as an independent contractor at one of the three freeports. Until each freeport's yard rolls its own
+// you start as an independent contractor at one of the three freeports. Until each freeport's yard rolls its own
 // designs (stage 6), a freeport's starters are built in the nearest power's design line.
 const START_PORTS={mw:{design:'halcyon',near:'Between the Halcyon Accord and the Varkesh Dominion, across deep space'},cw:{design:'ostrova',near:'Between the Halcyon Accord and the Ostrova Collective, by the Wrack'},ew:{design:'varkesh',near:'Between the Varkesh Dominion and the Ostrova Collective'}};
 const ROLES={combat:{name:'Combat',desc:'Fight for outposts and stations, escort convoys, hunt the Brood.',ships:['interceptor','striker','heavy','bomber']},

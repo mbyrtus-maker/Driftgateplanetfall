@@ -3,7 +3,7 @@
 // The user: "The company logos should show somewhere on the company depots and stations." Every player Depot and Station
 // carries its owner's mark (CO_LOGO, the profile's logo) on boards lying on its hull, in the company's colour (coCol) and
 // lit, so it reads from normal flying distance. The pack gives each base model its board spots ('lg': centre, outward normal,
-// half-size; tools/previews/beyond_base_designs.logo_spots): two on a Depot, three on a Station, each on a nearly flat stretch
+// half-size; tools/previews/base_designs.logo_spots): two on a Depot, three on a Station, each on a nearly flat stretch
 // of hull with nothing in front of it, clear of the turrets, the docking lanes and the modules, facing well apart. The glyph is rasterised once per logo (a canvas, Path2D) into lit tiles on a dark board
 // with a rim, one mesh per logo and colour, so two companies' bases differ. Looks only.
 BM.lgN=40

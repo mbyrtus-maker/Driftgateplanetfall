@@ -3,10 +3,10 @@
 # language, built around the weapon that made its name. The Wraith, a conqueror's trophy, belongs to no faction: a faceted stealth wing.
 import math
 import numpy as np
-from beyond_hulls import Mesh,LIGHT,MID,DARK,ACC,GLASS,GLOW,WIN,loft,box,plate,ring,LENS,HEX,lens_role,barrel,loft_top,on_hull
-from beyond_work import finish,abox,crystal,lights,sqdrive,hatch,vanes,reactor
-from beyond_recon import SMH,smh_role,dish
-from beyond_capitals import tube,giant_gun,stacks
+from hulls import Mesh,LIGHT,MID,DARK,ACC,GLASS,GLOW,WIN,loft,box,plate,ring,LENS,HEX,lens_role,barrel,loft_top,on_hull
+from work import finish,abox,crystal,lights,sqdrive,hatch,vanes,reactor
+from recon import SMH,smh_role,dish
+from capital_designs import tube,giant_gun,stacks
 PI=math.pi
 OCT=lambda w,h,dx=0,dy=0:[(math.cos(a)*w+dx,math.sin(a)*h+dy) for a in np.linspace(PI/8,2*PI+PI/8,8,endpoint=False)]
 def oct_role(i,j):return ([LIGHT,LIGHT,LIGHT,MID,MID,DARK,DARK,MID][j],[1,.97,1,.95,.9,.85,.85,.92][j])

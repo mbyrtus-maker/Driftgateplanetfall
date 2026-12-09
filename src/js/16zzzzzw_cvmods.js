@@ -1,6 +1,6 @@
 //@src 16zzzzzw_cvmods.js
 // ============================================================ the Corvette, stage 3: Weapons, Payload, Cargo, Smuggling, Booster (29 Nov 2026)
-// BEYOND_DESIGN.md "Corvette modules", as decided with the user:
+// PLANETFALL_DESIGN.md "Corvette modules", as decided with the user:
 //  - Weapons Bay: a crewed turret on its own arc (the half-sky its socket faces). Choose Cannon, Laser or Point Defence at a
 //    dock (Loadout); Point Defence is a machine gun or a laser (your choice), 600 m, missiles and torpedoes first, then
 //    fighters. "No wage for AI gunners": an AI gunner always mans the seat (stage 5 lets a player sit in it instead).

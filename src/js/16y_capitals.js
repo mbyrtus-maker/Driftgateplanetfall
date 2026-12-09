@@ -1,5 +1,5 @@
 //@src 16y_capitals.js
-// ============================================================ destroyers and the Ravager (Beyond, after stage 14)
+// ============================================================ destroyers and the Ravager (after stage 14)
 // Driftgate 1 v255 removed its frigates, but their code paths survive wherever a capital isn't an escort or a carrier: the lance,
 // the stand-off from a station, the line-ship orders (frigOrders), the hardest-hitting abstract fight. Beyond's destroyer is that
 // line ship brought back (internal class 'frigate', shown as "destroyer"), with the approved models (Peregrine, Ironclad, Prism;

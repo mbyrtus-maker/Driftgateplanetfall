@@ -8,7 +8,7 @@
 #      Ostrova  diamond spires, halos, the Wisp's crescent, the Vigil's prongs and crossed rings, crystal bodies
 import math
 import numpy as np
-from beyond_hulls import Mesh,LIGHT,MID,DARK,ACC,GLASS,GLOW,WIN,loft,box,plate,barrel,ring,LENS,HEX,DIA,lens_role,hex_role,loft_top,on_hull,drivebox,cheek,loft_side,vanes,sternhatch,reactor
+from hulls import Mesh,LIGHT,MID,DARK,ACC,GLASS,GLOW,WIN,loft,box,plate,barrel,ring,LENS,HEX,DIA,lens_role,hex_role,loft_top,on_hull,drivebox,cheek,loft_side,vanes,sternhatch,reactor
 PI=math.pi
 
 def finish(M,length,girth=1.12):
@@ -37,7 +37,7 @@ def hatch(M,c,w,l,y=None):plate(M,[(c[0]-w/2,c[1],c[2]+l/2),(c[0]+w/2,c[1],c[2]+
 def stacks(M,base,n,sp=.16,h=.3,foot=None):
     # (29 Nov 2026) no longer stacks: n low heat vents set into the hull's back where the exhaust stacks stood (the user:
     # "just turn those into vents"). base: the point they stood on; foot: the hull's height under them where that is lower.
-    from beyond_hulls import heatvent
+    from hulls import heatvent
     for k in range(n):heatvent(M,(base[0]+k*sp-(n-1)*sp/2,base[1] if foot is None else foot,base[2]),w=min(.13,sp*.82))
 def lights(M,pts,r=.035):
     # floodlights

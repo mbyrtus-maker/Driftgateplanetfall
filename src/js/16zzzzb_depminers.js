@@ -1,5 +1,5 @@
 //@src 16zzzzb_depminers.js
-// ============================================================ Beyond: your Depot's miners (user, 9 Nov 2026)
+// ============================================================ your Depot's miners (user, 9 Nov 2026)
 // "Depots should not automatically mine; they should come with a few miners that then begin mining in that sector, and they
 // have to be rebuilt if destroyed." A Depot (or Station) you own used to fill its store from the system's rocks at a flat
 // rate with no ships. Now it keeps a roster of miners like the powers' depots (16zzn_miners.js): DM.n of them, built from

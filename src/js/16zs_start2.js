@@ -1,5 +1,5 @@
 //@src 16zs_start2.js
-// ============================================================ the title screen (Beyond screens pass, 3 Nov 2026)
+// ============================================================ the title screen (screens pass, 3 Nov 2026)
 // Two columns. Left: the title, then the steps in order: 1 Callsign; 2 Legend (collapsed: your level and start package,
 // opening to the perk choices and any Conqueror's spoils); 3 Freeport, 4 Role and 5 Ship (open: each header shows what's
 // picked and folds its cards away; Ship offers only the hulls you can start in); then Play with friends and the controls line. Right: a picture of the freeport you

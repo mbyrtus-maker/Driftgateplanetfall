@@ -1,5 +1,5 @@
 //@src 16r_wrack.js
-// ============================================================ Scrapheart Haven for contractors (Beyond stage 12b)
+// ============================================================ Scrapheart Haven for contractors (design stage 12b)
 // The Wrack sits hidden inside deep space. Its haven, Scrapheart, is neutral ground for contractors who keep the peace: its
 // guns and the Unbound ships in the Wrack leave you alone unless you've attacked the Unbound in the last minute. Dock there
 // for its market (sell anything: stolen goods and contraband included; the Unbound's stores buy and sell, paid from their

@@ -1,5 +1,5 @@
 //@src 16zb_haven.js
-// ============================================================ Scrapheart Haven knocked out: closed and looted (Beyond, 3 Nov 2026)
+// ============================================================ Scrapheart Haven knocked out: closed and looted (3 Nov 2026)
 // Scrapheart can be deactivated but never destroyed. When its hull is broken it goes dark for 30 minutes: its market and the
 // Rusty Tankard shut, the Unbound's raids thin to half, and their slip stops. Whoever broke it takes a quarter of every good
 // in the Unbound's stores and a quarter of their treasury, moved into the attacker's own stores (a power's stocks and treasury,

@@ -1,5 +1,5 @@
 //@src 16zzzu_myjobs.js
-// ============================================================ Beyond: the jobs you're on, in flight (user, 9 Nov 2026)
+// ============================================================ the jobs you're on, in flight (user, 9 Nov 2026)
 // "I can't see the job I'm currently on while in flight." The HUD's orders card showed only a job picked with Select job;
 // the jobs taken with their own button (freight, escorts, guard jobs, black-market runs and contracts) had no row. Each now
 // shows there while it lasts: what it is, where (and how far), and its pay or progress.

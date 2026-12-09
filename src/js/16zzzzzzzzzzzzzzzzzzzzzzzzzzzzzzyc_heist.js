@@ -1,6 +1,6 @@
 // ============================================================ STEP 6 STAGE 3: heists (Walk around design, 7 Dec 2026; Opus)
 // The same stealth runs as sabotage (the same service door, the place's own back rooms, the garrison at ease), to steal instead of
-// break. The user's decisions (BEYOND_DESIGN.md, step 6 decisions): loot moves real goods and credits between real owners; you carry
+// break. The user's decisions (PLANETFALL_DESIGN.md, step 6 decisions): loot moves real goods and credits between real owners; you carry
 // out only what you and your drone can carry, delivered to your stash; each co-op pilot their own loot.
 //   VAULT     anywhere a treasury stands behind the place (a power's, the Compact's at a freeport, the Unbound's at a haven): crack it
 //             (the hacking puzzle a tier up) and HST.vault[kind] cr (or HST.vaultK of the treasury, if less) move from that treasury

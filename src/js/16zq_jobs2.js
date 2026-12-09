@@ -1,5 +1,5 @@
 //@src 16zq_jobs2.js
-// ============================================================ the docked Jobs board, minimal (Beyond screens pass, 3 Nov 2026)
+// ============================================================ the docked Jobs board, minimal (screens pass, 3 Nov 2026)
 // The same jobs, filters, sort and buttons as before (data-act jfil, jsort, jsel and each job's own), drawn quietly:
 // the kinds as words with counts, "Sort: Pay ▾"; each row an icon for its kind in its issuer's colour, the title, the
 // issuer and the line under it, where, and the pay. The panel: kind and where, the title, who issues it and your standing

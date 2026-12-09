@@ -8,8 +8,8 @@ import numpy as np
 HERE=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,HERE)
 import render_beyond as RB
 from render_beyond import render,rot
-import beyond_stations as BS
-import beyond_base_designs as BD
+import stations as BS
+import base_designs as BD
 HUE='#4a8cff'
 RB.FAC_HEX['player']=HUE;RB.HULL['player']=[.57,.58,.6]
 class _M:pass
@@ -69,6 +69,6 @@ def screenshot(html,out):
         pg.goto('file://'+html);pg.wait_for_timeout(500);pg.screenshot(path=out,full_page=True);b.close()
     print('wrote',out)
 if __name__=='__main__':
-    out=os.path.abspath(sys.argv[1] if len(sys.argv)>1 else os.path.join(HERE,'beyond_base_designs.png'));mode=sys.argv[2] if len(sys.argv)>2 else 'both'
+    out=os.path.abspath(sys.argv[1] if len(sys.argv)>1 else os.path.join(HERE,'base_designs.png'));mode=sys.argv[2] if len(sys.argv)>2 else 'both'
     if mode in ('both','render'):renders()
     if mode in ('both','shot'):screenshot(page(),out)

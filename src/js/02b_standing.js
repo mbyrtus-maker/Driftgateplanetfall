@@ -1,5 +1,5 @@
 //@src 02b_standing.js
-// ============================================================ standing (Beyond)
+// ============================================================ standing
 // A pilot is an independent contractor with a standing toward every power, -100..100, starting at 0:
 //   P.stand  {halcyon, varkesh, ostrova, neutral}  (neutral = the Freeport Compact)
 //   P.sworn  the faction a pilot has sworn to (declared allegiance), or null for an independent contractor
@@ -25,7 +25,7 @@ function standCol(v){return STAND_BANDS[standBand(v)][1]}
 function helpFac(P){P=P||S.player;if(!P)return null;if(P.sworn)return FAC_IDS.includes(P.sworn)?P.sworn:null;let b=null,bv=STAND.dock;for(const f of FAC_IDS){const v=standOf(f,P);if(v>bv){bv=v;b=f}}return b}
 // the sector a pilot starts and respawns at: a contractor's freeport, or a sworn pilot's faction core
 function pilotHome(P){P=P||S.player;return P.home||FAC_HOME(P.sworn&&(FAC_IDS.includes(P.sworn)||P.sworn==='pirate')?P.sworn:P.faction)}
-// whose intel a pilot shares: their sworn faction's, or every power's for an independent contractor (Beyond decision 3)
+// whose intel a pilot shares: their sworn faction's, or every power's for an independent contractor (design decision 3)
 function intelSide(P,x){P=P||S.player;return P.sworn?x===P.sworn:FAC_IDS.includes(x)}
 // is this side hostile to this pilot: a sworn pilot follows its faction; a contractor goes by standing (Hostile below -50).
 // The Brood and the Unbound are always hostile. Allocation-free: it runs inside AI targeting.

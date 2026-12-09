@@ -1,5 +1,5 @@
 //@src 16h_loadout.js
-// ============================================================ weapon and utility slots (Beyond stage 3)
+// ============================================================ weapon and utility slots (design stage 3)
 // A pilot's ship is a hull with slots: weapon slots (machine gun, laser, missile launcher, torpedo launcher on bombers; mining
 // laser and charge launcher on mining hulls only) and utility slots (landing kit, cargo module, scanner). Each weapon is limited
 // differently: the machine gun by ammunition, the laser by reactor energy, launchers by payload. Payload (rounds, missiles,

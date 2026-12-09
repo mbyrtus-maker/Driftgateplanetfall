@@ -527,7 +527,7 @@ function useMesh(){G.useProgram(PM.p);G.uniformMatrix4fv(PM.u.uVP,false,VP);G.un
 function drawMesh(m,model,tint,em,alpha){G.uniformMatrix4fv(PM.u.uM,false,model);G.uniform3fv(PM.u.uTint,tint||ONE3);G.uniform3fv(PM.u.uEm,em||ZERO3);G.uniform1f(PM.u.uA,alpha===undefined?1:alpha);if(curMesh!==m){G.bindBuffer(G.ARRAY_BUFFER,m.buf);attribs([3,3,4],10);curMesh=m}G.drawArrays(m.mode,0,m.n)}
 let BBn=0;const BBmax=12000;
 function bbPush(ax,ay,az,r,g,b,a,u,v){const A=GEN.bb.arr,i=BBn*9;A[i]=ax;A[i+1]=ay;A[i+2]=az;A[i+3]=r;A[i+4]=g;A[i+5]=b;A[i+6]=a;A[i+7]=u;A[i+8]=v;BBn++}
-// an engine's glow (Beyond, 3 Nov 2026): the glow is a camera-facing disc, and seen from behind and above it leaned into the
+// an engine's glow (3 Nov 2026): the glow is a camera-facing disc, and seen from behind and above it leaned into the
 // hull round a recessed nozzle (the Varkesh drives sit in square housings), which cut its top off flat. It is now drawn
 // pulled towards the camera by its own size as far as the camera sits behind the engine, so it shows as a whole round
 // glow over the nozzle's circle; from the side or the front it stays on the nozzle, so the hull still hides it.
@@ -541,7 +541,7 @@ function sprite(x,y,z,s,c,a){if(BBn>=BBmax*6-6)return;const rx=-cX.x*s,ry=-cX.y*
 function streak(x1,y1,z1,x2,y2,z2,w,c,a){if(BBn>=BBmax*6-6)return;const dx=x2-x1,dy=y2-y1,dz=z2-z1,mx=(x1+x2)/2-cam.x,my=(y1+y2)/2-cam.y,mz=(z1+z2)/2-cam.z;let sx=dy*mz-dz*my,sy=dz*mx-dx*mz,sz=dx*my-dy*mx;const l=hyp(sx,sy,sz)||1;sx=sx/l*w;sy=sy/l*w;sz=sz/l*w;
   bbPush(x1-sx,y1-sy,z1-sz,c[0],c[1],c[2],a,0,-1);bbPush(x1+sx,y1+sy,z1+sz,c[0],c[1],c[2],a,0,1);bbPush(x2+sx,y2+sy,z2+sz,c[0],c[1],c[2],a,0,1);
   bbPush(x1-sx,y1-sy,z1-sz,c[0],c[1],c[2],a,0,-1);bbPush(x2+sx,y2+sy,z2+sz,c[0],c[1],c[2],a,0,1);bbPush(x2-sx,y2-sy,z2-sz,c[0],c[1],c[2],a,0,-1)}
-// a ship's thrust plume (Beyond, graphics stage 7, 12 Nov 2026): a strip from the nozzle along the exhaust that tapers from
+// a ship's thrust plume (graphics stage 7, 12 Nov 2026): a strip from the nozzle along the exhaust that tapers from
 // w0 to w1, coloured c0 at the nozzle and c1 at the tail. Its u runs 0 to 1 along it (eased, so the body stays bright for a
 // while) and v -1 to 1 across, so the billboard shader's round falloff makes it brightest at the nozzle's centre and soft at
 // every edge, fading to nothing at the tail.

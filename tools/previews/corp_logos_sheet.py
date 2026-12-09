@@ -1,10 +1,10 @@
 # Driftgate Beyond: the makers' logos for review (7 Nov 2026): the twelve makers' marks in their accents, then the twelve spare
 # marks a reborn maker takes (each in three makers' accents), every one also at the 20 px size the game's icons use.
-# Usage: python3 tools/previews/corp_logos_sheet.py  ->  tools/previews/beyond_corp_logos.png
+# Usage: python3 tools/previews/corp_logos_sheet.py  ->  tools/previews/corp_logos.png
 import os,sys,re
 from PIL import Image,ImageDraw,ImageFont
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
-from beyond_corp import LOGOS,SPARE_LOGOS,MAKERS,logo_names
+from corp import LOGOS,SPARE_LOGOS,MAKERS,logo_names
 HERE=os.path.dirname(os.path.abspath(__file__))
 NAMES=logo_names()
 BG=(10,12,20);INK=(220,224,232);DIM=(140,146,164)
@@ -45,4 +45,4 @@ for i,k in enumerate(sp):
     for j,c in enumerate(cols):
         sheet.paste(board(k,c,96),(x+j*104,y));sheet.paste(board(k,c,SMALL),(x+j*104+38,y+102))
     d.text((x,y+128),f"{k}: {NAMES[k]}",fill=INK,font=F2)
-out=os.path.join(HERE,'beyond_corp_logos.png');sheet.save(out);print('wrote',out)
+out=os.path.join(HERE,'corp_logos.png');sheet.save(out);print('wrote',out)

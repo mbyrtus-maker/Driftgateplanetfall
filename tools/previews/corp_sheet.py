@@ -6,11 +6,11 @@ from render_beyond import rgb,FAC_HEX,HULL
 from stations_sheet import fit
 import numpy as np
 from render_beyond import render,rot
-from beyond_corp import corp_station,MAKERS,LOGOS,logo_board
-from beyond_hulls import Mesh
+from corp import corp_station,MAKERS,LOGOS,logo_board
+from hulls import Mesh
 from PIL import Image,ImageDraw,ImageFont
 for m,_,home,col in MAKERS:FAC_HEX['mk_'+m]=col;HULL['mk_'+m]=HULL[home]
-out=sys.argv[1] if len(sys.argv)>1 else 'beyond_corp.png'
+out=sys.argv[1] if len(sys.argv)>1 else 'corp.png'
 YAW,PIT=math.radians(-35),math.radians(22)
 fb=lambda s:ImageFont.truetype('DejaVuSans-Bold.ttf',s);fr=lambda s:ImageFont.truetype('DejaVuSans.ttf',s)
 def bgimg(W,H):

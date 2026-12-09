@@ -5,7 +5,7 @@
 // borrowed the Driftgate 1 depot's ports (rings hanging about 124 m out, inside the bigger Station cores) and its modules
 // stood in a row 400 m away. The pack keeps each base model's collar faces ('pt') and a berth per module kind ('wb': the hull
 // point a truss strut starts from and the module stack's centre), found clear of the live turrets, the ports' approach lanes,
-// every hardpoint's building and each other (tools/previews/beyond_base_designs.py).
+// every hardpoint's building and each other (tools/previews/base_designs.py).
 // Modules on a player base are drawn at BM.wkS of their free-standing size (their hit spheres too); a kind's units stack on
 // its berth. A Station's shipyard works sit in its Shipyard building (the building is the slipway; no second yard is drawn).
 // The defence platform carries its turrets on its deck and keel, standing along the deck's normal like the base's own.

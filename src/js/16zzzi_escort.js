@@ -1,5 +1,5 @@
 //@src 16zzzi_escort.js
-// ============================================================ Beyond: formation flying, and miners hiring guards (user, 8 Nov 2026)
+// ============================================================ formation flying, and miners hiring guards (user, 8 Nov 2026)
 // "When targeting the ship you're escorting there should be an autopilot that puts you in formation with that craft so that
 // you both jump simultaneously and move across a sector together. Only breaking when there's enemy fighters or another
 // mission you'd rather take." And: "All miner pilots should be able to hire a guard/escort especially if they are going into

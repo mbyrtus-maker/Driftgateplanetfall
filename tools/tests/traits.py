@@ -14,7 +14,7 @@
 #   save     a galaxy saved and continued in a fresh tab keeps its pilots' trait profiles
 #   hour     an hour of strategy with rolled leaders: every leader keeps two valid traits and LEADP never goes stale
 # Lines start PASS, FAIL or GAP. FAIL is a bug and goes in the errors list. GAP is designed behaviour not built yet (the
-# design table in BEYOND_DESIGN.md 11c/12c says pilots do it, nothing in the code does): printed, not an error.
+# design table in PLANETFALL_DESIGN.md 11c/12c says pilots do it, nothing in the code does): printed, not an error.
 import asyncio,json,os,re,itertools
 from playwright.async_api import async_playwright
 HERE=os.path.dirname(os.path.abspath(__file__));ROOT=os.path.join(HERE,'..','..')
@@ -28,7 +28,7 @@ POWER={'Ambitious':{'range':1.3},'Opportunist':{'range':1.15},'Cautious':{'range
   'Ruthless':{'ruthless':True},'Zealous':{'zeal':True},'Scheming':{},'Wary':{},'Loyal':{},'Industrious':{}}
 PIRATE={'Bloodthirsty':{'range':1.3},'Showman':{'range':1.15},'Cunning':{'range':.9},'Paranoid':{'range':.8,'breakoff':.25},
   'Superstitious':{'breakoff':.3},'Greedy':{'honour':True,'ruthless':True},'Gallant':{'honour':True},'Kingmaker':{}}
-# the design's pilot behaviour for traits whose profile is plain (BEYOND_DESIGN.md 11c / 12c tables)
+# the design's pilot behaviour for traits whose profile is plain (PLANETFALL_DESIGN.md 11c / 12c tables)
 DESIGN_GAP={'Scheming':'hit and run, pick off isolated ships, ambush at gates','Wary':'keep their distance from allied ships; patrols scan more',
   'Loyal':'answer allies\' distress calls; guard allied convoys','Industrious':'guard miners and constructors first',
   'Mercantile':'guard convoys and traders before miners and outposts (only the break-off is built)',
@@ -36,7 +36,7 @@ DESIGN_GAP={'Scheming':'hit and run, pick off isolated ships, ambush at gates','
   'Kingmaker':'raid whichever power leads the galaxy (events only; pilots fly plain)',
   'Opportunist':'strike whoever is weakest, join fights as a third party (only the longer reach is built)',
   'Bloodthirsty':'finish jammed ships, hit escorts and patrols (only the longer chase is built; a hurt Bloodthirsty ship breaks off when its other trait says so, user 7 Nov 2026)'}
-# ---- pilot traits (agreed 7 Nov 2026, BEYOND_DESIGN.md "Pilot traits"): one trait per AI ship, under its leader's style.
+# ---- pilot traits (agreed 7 Nov 2026, PLANETFALL_DESIGN.md "Pilot traits"): one trait per AI ship, under its leader's style.
 # Starting pools by role, and the trait a pilot who comes back (aces, independents) learns from how it died. The Brood have none.
 PILOT_START={'universal':['Steady','Skittish','Unpredictable','Loyal','Greedy'],
   'fighter':['Hotshot','Sniper','Opportunist','Duelist','Guardian','Lone Wolf','Rock Hopper'],

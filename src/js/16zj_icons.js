@@ -1,5 +1,5 @@
 //@src 16zj_icons.js
-// ============================================================ goods icons and colours (Beyond screens pass, 3 Nov 2026)
+// ============================================================ goods icons and colours (screens pass, 3 Nov 2026)
 // Every good shows a shape by kind and a colour (user, 3 Nov): ore a hexagon in its own colour; components a square in the
 // colour of the most valuable ore they contain; weapons a dart in reds; utility parts a plus in yellows; missiles and torpedoes
 // a rocket and charges an octagon in magentas; machine-gun rounds a bullet; cash-only contraband a violet diamond.

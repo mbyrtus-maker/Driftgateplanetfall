@@ -8,7 +8,7 @@ FXNAME={'halcyon':'sheen + glint','varkesh':'vent smoke','ostrova':'lightning','
 BASE={'hal_pod':('halcyon','pod'),'hal_wing':('halcyon','wing'),'canopy':('halcyon','pod'),'dish':('halcyon','radome'),
       'var_slab':('varkesh','slab'),'var_gun':('varkesh','guns'),'sq_drive':('varkesh','drive'),'var_stub':('varkesh','stub'),
       'ost_spire':('ostrova','spire'),'crystal':('ostrova','crystal')}
-# per hull: what the top-level calls the default table cannot name (from the builders' own comments in beyond_unbound.py)
+# per hull: what the top-level calls the default table cannot name (from the builders' own comments in unbound.py)
 def rule_raider(r,k):
     if r['name']=='plate':return ('varkesh','wing') if k<2 else ('halcyon','tail')
     if r['name']=='tube':return ('varkesh','wing')
@@ -99,6 +99,6 @@ def build():
             cells[(r,c)]=label(finish(img,SS,bloom=.4),V,pix,parts,c==2)
         cnt={f:sum(1 for p in set((a,b) for a,b,_ in parts) if p[0]==f) for f in ('halcyon','varkesh','ostrova')}
         rl.append((name,f'Unbound {cls}\n{nm}, {len(M.P)} tris\nparts: {cnt["halcyon"]} Halcyon,\n{cnt["varkesh"]} Varkesh, {cnt["ostrova"]} Ostrova'));print(nm,len(parts),round(time.time()-t0,1),flush=True)
-    sheet('/tmp/fxmock/sheet_unbound.png','Unbound, High graphics: a patchwork, each salvaged part keeps its maker\'s effect','Mockup on the game\'s packed Unbound hulls. Parts are tagged from the builders (tools/previews/beyond_unbound.py): a Varkesh part smokes, an Ostrova part crackles, a Halcyon panel shines, a Freehold part carries the cycling charge.',4,3,cells,PW,PH,rl,COLS,
+    sheet('/tmp/fxmock/sheet_unbound.png','Unbound, High graphics: a patchwork, each salvaged part keeps its maker\'s effect','Mockup on the game\'s packed Unbound hulls. Parts are tagged from the builders (tools/previews/unbound.py): a Varkesh part smokes, an Ostrova part crackles, a Halcyon panel shines, a Freehold part carries the cycling charge.',4,3,cells,PW,PH,rl,COLS,
           foot='The packed Unbound hulls are welded from the three powers\' parts only; column C re-tags their Halcyon parts as Freehold salvage to show a player-faction part on the same hull (a mock, not a model change).\nWeld seams, scrap patches and ram spikes are the Unbound\'s own and carry no effect. Drawing only.')
 if __name__=='__main__':build()

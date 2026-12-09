@@ -3,8 +3,8 @@
 # a marine door each side and a ramp at the stern, four vectoring thrusters on stub pylons, landing skids, a point-defence gun.
 import math
 import numpy as np
-from beyond_hulls import Mesh,LIGHT,MID,DARK,ACC,GLASS,WIN,loft,box,plate
-from beyond_work import finish,abox,lights,tube
+from hulls import Mesh,LIGHT,MID,DARK,ACC,GLASS,WIN,loft,box,plate
+from work import finish,abox,lights,tube
 def assault():
     M=Mesh(77)
     # troop bay: a chamfered box, wider than tall, with an accent band

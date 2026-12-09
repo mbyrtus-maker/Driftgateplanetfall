@@ -9,7 +9,7 @@ You test multiplayer for Driftgate Planetfall, a single-file 3D browser space ga
 - The host's browser simulates everything; guests send inputs (position and triggers 20/s) and get their system back 15/s.
 - Code that acts for a guest runs on the host inside `runAs(pid,fn)`. Guest dock actions arrive as `{t:'act'}` and run through `dockAction` on the host. A feature that reads `S.player` directly where it should read the acting pilot is the most common bug: look for it first.
 - Planetfall's identity must hold: host ids `dgplanetfall1-<code>-host`, relay topics `dgplanetfall1/…`, tab channel `dgplanetfall`.
-- Code: `src/js/15_multiplayer_dev.js`, `16zzb_mpfix.js`. Design notes: search `BEYOND_DESIGN.md` for "Multiplayer audit" and "Guest tests".
+- Code: `src/js/15_multiplayer_dev.js`, `16zzb_mpfix.js`. Design notes: search `PLANETFALL_DESIGN.md` for "Multiplayer audit" and "Guest tests".
 
 ## Running the tests
 Build and syntax-check first (commands in `CLAUDE.md`). The tests open two pages in headless Chromium over a faked link (`tools/tests/mpkit.py`: a Halcyon contractor host, a Varkesh contractor guest) and take the page's absolute path:

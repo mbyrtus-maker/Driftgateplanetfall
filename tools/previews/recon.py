@@ -5,8 +5,8 @@
 #   Heavy Bomber: two seats in tandem and a rear turret, torpedoes
 import math
 import numpy as np
-from beyond_hulls import Mesh,LIGHT,MID,DARK,ACC,GLASS,GLOW,WIN,loft,box,plate,barrel,ring,LENS,HEX,DIA,lens_role,hex_role,on_hull,cheek,loft_side,loft_top
-from beyond_work import finish,tube,abox,crystal,lights,sqdrive,SP,STAR
+from hulls import Mesh,LIGHT,MID,DARK,ACC,GLASS,GLOW,WIN,loft,box,plate,barrel,ring,LENS,HEX,DIA,lens_role,hex_role,on_hull,cheek,loft_side,loft_top
+from work import finish,tube,abox,crystal,lights,sqdrive,SP,STAR
 PI=math.pi
 
 def torpedo(M,base,length=.6,r=.05,role=MID):

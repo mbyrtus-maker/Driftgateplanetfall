@@ -1,5 +1,5 @@
 //@src 16u_piracy.js
-// ============================================================ pirate gear for contractors (Beyond, after stage 14)
+// ============================================================ pirate gear for contractors (after stage 14)
 // The Unbound's tools, fitted to your own ship: a jammer in a weapon slot (key 4 toggles jam mode: your guns fire jam rounds
 // and your missiles fly as shock harpoons; jammers never kill and do nothing to a shielded ship) and a cargo hook in a utility
 // slot (hold F beside a ship jammed dark, within 150 m or 400 m on a harpoon tether, to hook its hold: 8 t a second, most

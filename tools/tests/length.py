@@ -16,7 +16,7 @@ async def main():
     await pg.evaluate("document.getElementById('mpName').value='Tester'")
     # the start screen's length choice: Standard is chosen; Long can be picked and is remembered; back to Standard for the rest
     r0=await pg.evaluate("(()=>{const b=[...document.querySelectorAll('#glens [data-glen]')];return{n:b.length,on:b.filter(x=>x.getAttribute('aria-pressed')==='true').map(x=>x.dataset.glen),txt:b.map(x=>x.textContent)}})()")
-    await pg.click('#glens [data-glen="long"]');r1=await pg.evaluate("(()=>({new:__dg.ev('LEN_NEW'),on:[...document.querySelectorAll('#glens [aria-pressed=true]')].map(x=>x.dataset.glen),ls:localStorage.getItem('dgbeyond.glen')}))()")
+    await pg.click('#glens [data-glen="long"]');r1=await pg.evaluate("(()=>({new:__dg.ev('LEN_NEW'),on:[...document.querySelectorAll('#glens [aria-pressed=true]')].map(x=>x.dataset.glen),ls:localStorage.getItem('dgplanetfall.glen')}))()")
     await pg.click('#glens [data-glen="std"]');r2=await pg.evaluate("__dg.ev('LEN_NEW')")
     check('the start screen offers Standard and Long, with Standard chosen',r0['n']==2 and r0['on']==['std'] and '24 systems held for 30 minutes' in r0['txt'][0] and 'hour 6' in r0['txt'][0],r0)
     check('picking Long sets the next galaxy\'s length and is remembered; Standard can be picked back',r1=={'new':'long','on':['long'],'ls':'long'} and r2=='std',[r1,r2])

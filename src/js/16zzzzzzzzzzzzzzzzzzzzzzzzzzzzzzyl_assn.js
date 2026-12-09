@@ -1,6 +1,6 @@
 // ============================================================ STEP 8a: assassinations on foot (8 Dec 2026; Opus)
 // The user's answers, 8 Dec 2026: on foot "When they're home"; "Freelance too"; framing: "Plant a rival's token"; the guard:
-// "Elite, scaled by power"; the way out after the kill: "An escape hatch". Design: BEYOND_DESIGN.md "Walk around step 8a:
+// "Elite, scaled by power"; the way out after the kill: "An escape hatch". Design: PLANETFALL_DESIGN.md "Walk around step 8a:
 // assassinations on foot". UNTUNED: MAS.
 //   HOME     a leader: the home station, while the flagship is there or not flying. A CEO: the works' host station, no shuttle out.
 //   IN       the service door lists the throne room / the corporate office; a stealth run, the target in the last room.

@@ -1,7 +1,7 @@
 //@src 16zzzf_sysfreight.js
-// ============================================================ Beyond: makers' goods seek buyers, by haul job (user, 8 Nov 2026)
+// ============================================================ makers' goods seek buyers, by haul job (user, 8 Nov 2026)
 // Morning: the user found no systems on the markets ("Makers ship them" agreed). Midday, the user's design check: "R&D
-// stages should be jobs. All parts made by makers should seek buyers. Haul jobs should be made." (BEYOND_DESIGN.md, "Makers'
+// stages should be jobs. All parts made by makers should seek buyers. Haul jobs should be made." (PLANETFALL_DESIGN.md, "Makers'
 // parts seek buyers; freight and materials are haul jobs; named test pilots").
 //   - Shelves: a maker keeps one of each of its lines on the shelves it serves (a power's maker: its power's core station and
 //     the freeports for every line, its power's other stations for its systems; a freeport maker: the freeports and each

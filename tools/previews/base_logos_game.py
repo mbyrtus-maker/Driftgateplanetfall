@@ -1,13 +1,13 @@
 # Driftgate Beyond: a player company's logo on its bases, as the game draws them (10 Nov 2026), for review. Two companies
 # (different marks and colours, set on the profile and brand as a player would) on four of the six designs, Depot 3 and the
 # bare Station: the whole base from flying distance, then each logo board close up (the camera along the board's normal).
-# Usage: flock /tmp/dgbeyond-browser.lock python3 tools/previews/base_logos_game.py OUT.png
+# Usage: flock /tmp/dgplanetfall-browser.lock python3 tools/previews/base_logos_game.py OUT.png
 import asyncio,json,os,sys,tempfile
 from playwright.async_api import async_playwright
 from PIL import Image,ImageDraw,ImageFont
 HERE=os.path.dirname(os.path.abspath(__file__))
 GAME='file://'+os.path.abspath(os.environ.get('DG_GAME',os.path.join(HERE,'..','..','index.html')))
-OUT=os.path.abspath(sys.argv[1] if len(sys.argv)>1 else os.path.join(HERE,'beyond_base_logos.png'))
+OUT=os.path.abspath(sys.argv[1] if len(sys.argv)>1 else os.path.join(HERE,'base_logos.png'))
 CO=[(3,'#4f7cff','Cobalt, mark 3'),(7,'#f0b24a','Gold, mark 7')]
 ROWS=[(1,'Company standard'),(2,'Wheel'),(5,'Disc'),(6,'Asteroid')]
 KINDS=[('Depot 3',0),('Station',1)]

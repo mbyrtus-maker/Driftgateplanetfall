@@ -1,5 +1,5 @@
 //@src 16zy_corps.js
-// ============================================================ every item has a maker (Beyond, 3 Nov 2026)
+// ============================================================ every item has a maker (3 Nov 2026)
 // The user's choices: markets sell only corporations' parts; components and payload carry a made-by label, with no traits.
 //  - Parts: each power's core station and each freeport sells only its two makers' parts. Each maker has a plain line (no
 //    trait) for every slot it covers, beside its trait parts; a slot no local maker covers goes to one of them (weapons and

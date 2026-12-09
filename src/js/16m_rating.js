@@ -1,5 +1,5 @@
 //@src 16m_rating.js
-// ============================================================ Contractor Rating (Beyond stage 8)
+// ============================================================ Contractor Rating (design stage 8)
 // Rating 1-10, per galaxy, rising with Rating points from work done for the powers (everything that raises standing through
 // standWork: deliveries, escorts, kills paid by a power, claims, beacon flips, limpets), anomaly scans and black-market runs.
 // Rating only goes up. It gates which hulls a yard will sell you and which grade your parts and systems can be upgraded to.

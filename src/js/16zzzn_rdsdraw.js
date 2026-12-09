@@ -1,7 +1,7 @@
 //@src 16zzzn_rdsdraw.js
-// ============================================================ the makers' R&D stations drawn (Beyond, built 9 Nov 2026)
-// Each maker's own small station in its home system (BEYOND_DESIGN.md "A maker's R&D station"; the approved preview of 6 Nov
-// 2026, tools/previews/beyond_corp.py; no shields since 9 Nov 2026). Its parts are in the model pack (tools/rdstation.py):
+// ============================================================ the makers' R&D stations drawn (built 9 Nov 2026)
+// Each maker's own small station in its home system (PLANETFALL_DESIGN.md "A maker's R&D station"; the approved preview of 6 Nov
+// 2026, tools/previews/corp.py; no shields since 9 Nov 2026). Its parts are in the model pack (tools/rdstation.py):
 // a tower per home style (rds_halcyon, rds_varkesh, rds_ostrova, rds_free) with the CEO's launch bay at its foot, two turret
 // seats and blank logo boards; a lab per style and grade (rdl_<style>_g2..g5) for each socket in use; a marker for an empty
 // socket (rdp_<style>). rdsMesh puts them together once per maker and lab set, in the maker's accent (MK_ACC) over its home's

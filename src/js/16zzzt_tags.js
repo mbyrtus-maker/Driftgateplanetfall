@@ -1,5 +1,5 @@
 //@src 16zzzt_tags.js
-// ============================================================ Beyond: pilot tags (user, 9 Nov 2026)
+// ============================================================ pilot tags (user, 9 Nov 2026)
 // "On pilot tags rather than saying 'Independent' just use [I] [H] [O] [V] [U] [B] as tags." Ships in the contacts list (and
 // an independent's name wherever it shows) carry a one-letter tag for their side: [I] independents (and the freeports'
 // neutral ships), [H] Halcyon, [O] Ostrova, [V] Varkesh, [U] the Unbound, [B] the Brood. Your own ships carry none.

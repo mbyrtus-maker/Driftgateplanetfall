@@ -1,5 +1,5 @@
 //@src 16zzzl_orejobs.js
-// ============================================================ Beyond: makers ask for Aurorite and Vantium; Riftstone covers a shortage (user, 9 Nov 2026)
+// ============================================================ makers ask for Aurorite and Vantium; Riftstone covers a shortage (user, 9 Nov 2026)
 // "Makers need to request it be mined. Job creation." (whenever they're short; no recipe change) and "If a power or maker is
 // short an ore, Riftstone black market missions should go live since it's a wild card ore and can make anything" (a
 // delivered Riftstone "stands in for one ore unit").

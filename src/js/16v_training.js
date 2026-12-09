@@ -130,7 +130,7 @@ TR_TRACKS.b3={name:'Combat',les:['Combat']};
 TR_TRACKS.b2={name:'Contracts and standing',les:['Contracts and standing']};
 TR_TRACKS.b1={name:'Flight and your first job',les:['Flight and your first job']};
 {const o=trPlan;trPlan=function(track){if(String(track).startsWith('b')){const s=BT_SECTIONS.find(x=>x.k===track);const i=s&&trIdx(s.les);return i>=0?[i]:[]}return o.apply(this,arguments)}}
-// a Beyond section starts as a contractor at the freeport picked on the start screen, with Beyond's ship systems on
+// a design section starts as a contractor at the freeport picked on the start screen, with Beyond's ship systems on
 {const o=trainStart;trainStart=function(track){if(!String(track).startsWith('b'))return o.apply(this,arguments);$('trPick').hidden=true;const plan=trPlan(track),cs=cleanCall($('mpName').value)||'Cadet';auInit();auApply();FEED.length=0;
   const port=START_PORTS[selPort]?selPort:'mw';newGame(START_PORTS[port].design,'interceptor',cs,port);S.player.name=cs;S.training={plan,k:0,i:plan[0],track,j:0,done:[],v:{},html:'',by:1};document.body.classList.add('trn');startWith(S);
   feed(`Welcome to flight school, ${cs}. This is a private practice galaxy: nothing here touches your saved pilot.`,'good');trEnter()}}

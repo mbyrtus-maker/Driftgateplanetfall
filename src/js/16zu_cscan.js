@@ -1,5 +1,5 @@
 //@src 16zu_cscan.js
-// ============================================================ the cargo scanner (Beyond, agreed 3 Nov 2026)
+// ============================================================ the cargo scanner (agreed 3 Nov 2026)
 // A utility part (built into every Unbound hull at grade 1). Target a ship within range (1,200 m + 150 m a grade) and hold
 // it there: at once a rough reading (the kinds of goods, about how many tonnes, about what they're worth); after the scan
 // (4 s, half a second less a grade, at least 2 s) the exact manifest. Hidden cargo containers keep their share out. The

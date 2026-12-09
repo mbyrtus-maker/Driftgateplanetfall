@@ -1,5 +1,5 @@
 //@src 16zc_dread.js
-// ============================================================ the Dread Pirate: the Unbound's leader (Beyond 12c, 3 Nov 2026)
+// ============================================================ the Dread Pirate: the Unbound's leader (design 12c, 3 Nov 2026)
 // The Unbound are led from the Wrack by the Dread Pirate (the title passes with the hat). It has two traits from the pirate
 // table, flies the Ravager when it's afloat or a Corsair with an ace escort otherwise, is met in the world and on radar by name,
 // and can be killed: every power pays the killer a bounty and a captain takes the hat. Unbound pilots fly like it, its traits

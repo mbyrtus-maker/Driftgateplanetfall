@@ -1,5 +1,5 @@
 //@src 16zzm_gatelock.js
-// ============================================================ gate lock kits (Beyond 6c, decided by the user 6 Nov 2026)
+// ============================================================ gate lock kits (design 6c, decided by the user 6 Nov 2026)
 // Pirate gear from the Wrack. Scrapheart Haven makes a kit every 10 minutes from the Unbound's stores (one Alloy Plate and
 // one Conduit each, so the ledger stays exact) while it has the materials and fewer than four on its shelf, and sells them
 // for 2,500 cr, one per pilot per hour. Owning one is no crime; carrying one is contraband, like the rest of the gear.

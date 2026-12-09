@@ -2,7 +2,7 @@
 // ============================================================ the baselines' levers (30 Nov 2026)
 // The combat design doc's Baselines table (set by the user, 30 Nov 2026) says where live fights should land. These are the
 // levers the live tuning turns to get there; their values are set from live measurements (tools/simfast.js, the baseline
-// job lists in tools/baseline/), never from the off-screen model. Values tuned live overnight 30 Nov - 1 Dec 2026. Each lever and what moved it is in BEYOND_DESIGN.md.
+// job lists in tools/baseline/), never from the off-screen model. Values tuned live overnight 30 Nov - 1 Dec 2026. Each lever and what moved it is in PLANETFALL_DESIGN.md.
 const BAL3={brNoSh:1.6,   /* (user, 1 Dec 2026) Brood ships and stations have no shields: hull + shield x this (1.6, live 1 Dec 2026: a shield recharges and hull does not, so the same total was worth less; 1.6 puts the even 4 v 4 fights back on the 10%-easier baseline) */
   
   perkDown:.03,      // a power's (and a declared faction's) weakness; its strength stays +12% (user: "smaller weakness")

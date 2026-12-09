@@ -3,9 +3,9 @@ import math,sys,os
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from render_beyond import rgb,FAC_HEX
 from stations_sheet import fit
-from beyond_unbound_base import scrapheart
+from unbound_base import scrapheart
 from PIL import Image,ImageDraw,ImageFont
-out=sys.argv[1] if len(sys.argv)>1 else 'beyond_unbound_haven.png'
+out=sys.argv[1] if len(sys.argv)>1 else 'unbound_haven.png'
 M=scrapheart();print(len(M.T))
 W,H=1700,1080;bg=Image.new('RGB',(W,H),(9,12,18));g=ImageDraw.Draw(bg)
 for y in range(H):g.line([(0,y),(W,y)],fill=(9+int(6*y/H),12+int(8*y/H),18+int(12*y/H)))

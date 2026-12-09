@@ -1,4 +1,4 @@
-# Screenshots of the rigs' meshes (ground and gas), day and night: /tmp/rigart_*.png. Run under flock /tmp/dgbeyond-browser.lock.
+# Screenshots of the rigs' meshes (ground and gas), day and night: /tmp/rigart_*.png. Run under flock /tmp/dgplanetfall-browser.lock.
 import asyncio,json,os,sys
 from playwright.async_api import async_playwright
 GAME='file://'+os.path.abspath(os.environ.get('DG_GAME',''+os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..','index.html')+''))

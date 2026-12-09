@@ -3,9 +3,9 @@ import math,sys,os
 import numpy as np
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from render_beyond import render,rgb,FAC_HEX,rot
-from beyond_assault import assault
+from assault import assault
 from PIL import Image,ImageDraw,ImageFont
-out=sys.argv[1] if len(sys.argv)>1 else 'beyond_assault.png'
+out=sys.argv[1] if len(sys.argv)>1 else 'assault.png'
 V=[('3/4 front',math.radians(-36),math.radians(22)),('side',math.radians(-90),0.0),('top',0.0,math.radians(89)),('3/4 rear: the ramp',math.radians(-150),math.radians(18))]
 F=[('halcyon','Halcyon Accord'),('varkesh','Varkesh Dominion'),('ostrova','Ostrova Collective'),('company','Your company (amber shown)')]
 class _M:pass

@@ -9,7 +9,7 @@ You look after the economy of Driftgate Planetfall, a single-file 3D browser spa
 **The ledger is exact.** Goods are never created or destroyed except by mining real rock; credits only move between the player, pilots, faction treasuries, the Freeport Compact and the makers. `ledger()` must stay exact; `devLedger(fn)` checks a single change. Any code path that adds or removes a unit or a credit without a matching move is a bug, whatever else it does.
 
 ## Where things are
-- Design: `ECONOMY_DESIGN.md`, and in `BEYOND_DESIGN.md` the sections on markets, makers, fees, the corporate economy (search "corporate economy", "Market", "Fees"). `DESIGN_NOTES.md` for Driftgate 1-era systems.
+- Design: `ECONOMY_DESIGN.md`, and in `PLANETFALL_DESIGN.md` the sections on markets, makers, fees, the corporate economy (search "corporate economy", "Market", "Fees"). `DESIGN_NOTES.md` for Driftgate 1-era systems.
 - Code: `src/js/03_economy.js` (core), `16zm_market2.js`, `16zt_fees.js`, `16zzp_freight.js`, `16zzz_corp.js` (corporations), `16zzza_rd.js` (grades by invention), `16k_makers.js`, `16o_depots.js`, `16ze_blackmarket.js`, `16za_launder.js`.
 - Simulation work for the corporations: `tools/corpsim/` (see its README).
 

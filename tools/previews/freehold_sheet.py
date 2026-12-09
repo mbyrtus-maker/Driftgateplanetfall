@@ -1,10 +1,10 @@
-# Preview sheet for the Freehold line (beyond_freehold.py): each class row painted in a sample company colour, a big 3/4 view
+# Preview sheet for the Freehold line (freehold.py): each class row painted in a sample company colour, a big 3/4 view
 # with a planform and a stern view inset, all at one scale. Usage: python3 freehold_sheet.py OUT.png
 import math,sys,os
 sys.path.insert(0,os.path.dirname(__file__))
 import render_beyond as RB
 from PIL import Image,ImageDraw,ImageFont
-from beyond_freehold import FREEHOLD
+from freehold import FREEHOLD
 COLS={'fh_blue':'#4f86c6','fh_amber':'#f0b24a','fh_red':'#d8504a'}
 for k,v in COLS.items():RB.FAC_HEX[k]=v;RB.HULL[k]=[.6,.61,.62]
 ROWCOL=['fh_blue','fh_amber','fh_red']
@@ -27,4 +27,4 @@ def main(out,ppu=88):
         if r:g.line([(16,y0-6),(W-16,y0-6)],fill=(30,36,48))
     g.text((24,Hh-26),'Preview only: not in the game yet. Insets: from above, from astern. A faction\'s fleet wears its founder\'s company colour.',font=fr(12),fill=(110,118,130))
     bg.save(out);print('wrote',out,bg.size)
-if __name__=='__main__':main(sys.argv[1] if len(sys.argv)>1 else 'beyond_freehold.png')
+if __name__=='__main__':main(sys.argv[1] if len(sys.argv)>1 else 'freehold.png')
