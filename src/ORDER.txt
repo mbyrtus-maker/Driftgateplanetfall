@@ -264,6 +264,8 @@ js/16zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzyk_s6fix.js
 js/16zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzyl_assn.js
 js/16zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzyn_cwar.js
 js/16zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzyo_hunt.js
+js/16zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzyp_vdrone.js
+js/16zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzyp_gateart.js
 js/16zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz_empcrew.js
 js/16zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz_wkone.js
 js/16zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz_wknav.js

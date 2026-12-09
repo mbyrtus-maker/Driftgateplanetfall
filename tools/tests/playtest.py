@@ -98,6 +98,8 @@ CHECKS=[
  ('hu_chart',"!!(LR&&wkChartStock(vdPlace(LR)).some(x=>x.kind==='hunt'))"),
  ('hu_vault',"!!(LR&&LR.mis&&LR.mis.hunt&&lrNear()&&(lrNear().helm||lrNear().wkCache!==undefined))"),
  ('hu_cut',"!!(LR&&LR.mis&&LR.mis.hunt)"),
+ ('hu_rare',"!!(LR&&LR.mis&&LR.mis.hunt)"),
+ ('vd_try',"!!(LR&&LR.bd&&LR.bd.drone&&LR.bd.drone.vk)"),
  ('loadout',"!!(!LR&&dockTab==='loadout'&&$('dBody').innerHTML.includes('What you own')&&BRD.wpnOrder.every(k=>bdFoot().own.w[k]))"),
 ]
 async def main():
