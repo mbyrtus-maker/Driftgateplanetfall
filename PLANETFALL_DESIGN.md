@@ -6660,3 +6660,30 @@ The eight functions with the most wrappers no longer get reassigned: each is a b
 - A difference only on a crash path: a keyed layer that began `const P=S.player` would throw when no game was running; it now isn't reached for other actions.
 - The other 1,950-odd wrappers (on 886 functions, most wrapped once or twice) stay as they are.
 - **Checks:** build and syntax ok. Quick suite: the 11 tests that fail (basedesigns, baserun, components, ctrbuild, econfix, guide, kits, mlring, orejobs, profile, regent) fail the same way on main `f93f532` before this change. Multiplayer: mp_coop, mp_guest_build, mp_guest_corp, mp_guest_kit pass; mp_guest_trade fails the same way on main. War check, 600 galaxies, 16 h, `PPORT=mw`, neutral leaders: this change **Ostrova 30%, Halcyon 24, Varkesh 23, Brood 14, unfinished 10**; main before it **Ostrova 30, Halcyon 24, Varkesh 22, Brood 13, unfinished 10**. No difference beyond noise. The Brood at 13–14% is under its 20% target on main too: a balance question for later, not this change.
+
+### Building the persistent galaxy: the test copy (the user, 9 Dec 2026; plan, building)
+The user: "Ok let's build the persistent server and game state. I'd like to do this as a separate test copy at first", including
+everything from the persistent server chat (the user: "they are all in the design doc"): "Proposal: the persistent galaxy",
+"Proposal: the server is the master, and every clock reviewed" and "Proposal: grades in a persistent galaxy" above.
+
+**How the test copy is kept apart from the live game.**
+- **One source, two builds.** The persistent rules live in their own files, `src/persist/*.js`, listed in `src/persist/ORDER.txt`.
+  `python3 tools/build.py` builds `index.html` exactly as today (the live game never sees them). `python3 tools/build.py --persist`
+  builds `test/index.html`: every live file, then the persist files, with the game's identity renamed in the output only.
+- **Its own identity** (so the two never share a save, a galaxy code or a tab): storage keys `dgpftest.*`, host ids `dgpftest1-…`,
+  relay topics `dgpftest1/…`, tab channel `dgpftest`, title "Driftgate: Planetfall (persistent test)". The live identity in
+  CLAUDE.md is unchanged.
+- **Published at** `https://mbyrtus-maker.github.io/DriftgatePlanetfall/test/` from the same GitHub Pages site: merging adds a
+  folder beside the live page and changes no byte of the live `index.html` (a check in the build refuses a persist PR that does).
+- **The server** gets `"game": "test"` and keeps that galaxy's saves under `server/data-test/`.
+
+**Order of work (each step a PR that leaves the live game unchanged):**
+1. The split build and the test page (above), and the server pointed at it.
+2. The server is the master: guests wait while it is down; game version pinned; pilot tokens and pilot records (Legend, XP,
+   credits, achievements) held by the server; up to 10 pilots; admin commands (message, kick, ban, restore).
+3. Ascendancy instead of a galaxy win, and the clocks table (galaxy clocks re-timed rule by rule; pilot clocks count only online
+   time); caps on everything kept in the save.
+4. Overreach and rebellion; the Brood thinning out.
+5. The Devouring: the chrysalis, the Queen in flight, boarding the Queen.
+6. Grades: slot points, a range of grades, makers reset when their station falls.
+7. The week-long run ("How to check it") and the first-ascendancy test (project instructions).
