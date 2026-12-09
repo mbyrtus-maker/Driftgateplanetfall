@@ -56,15 +56,15 @@ function igTake(P,id){const I=indById(id);if(!I||!I.hire||I.st==='down')return'T
 function fmClear(k){for(const t of S.traders||[])if(t.esc&&sameK(t.esc.k,k))t.esc=null;for(const I of indAll())if(I.guard&&sameK(I.guard.k,k))I.guard=null}
 // signing on to escort a convoy or a maker's flight ends a guard job
 {const o=cvSign;cvSign=function(t,k){try{for(const I of indAll())if(I.guard&&sameK(I.guard.k,k))I.guard=null}catch(e){}return o.apply(this,arguments)}}
-{const o=dockAction;dockAction=function(act,arg){if(act==='igtake'){if(NET.cl)return o.apply(this,arguments);dockErr=igTake(S.player,arg);return}return o.apply(this,arguments)}}
+{DOCK_ACT.on(["igtake"],o=>function(act,arg){if(act==='igtake'){if(NET.cl)return o.apply(this,arguments);dockErr=igTake(S.player,arg);return}return o.apply(this,arguments)},'355_escort');}
 // the Jobs board: guard jobs for miners within 3 jumps
-{const o=jobsList;jobsList=function(c,P,srcs){const out=o.apply(this,arguments);try{if(!igOn()||!c||c.kind!=='station')return out;const me=pkeyOf(P),hop=sid=>HOP[P.sector]&&HOP[P.sector][sid]!=null?HOP[P.sector][sid]:0,far=n=>n?`${n} jump${n>1?'s':''}`:'here';
+{JOBS_H.on(null,o=>function(c,P,srcs){const out=o.apply(this,arguments);try{if(!igOn()||!c||c.kind!=='station')return out;const me=pkeyOf(P),hop=sid=>HOP[P.sector]&&HOP[P.sector][sid]!=null?HOP[P.sector][sid]:0,far=n=>n?`${n} jump${n>1?'s':''}`:'here';
   for(const I of indAll()){const H=I.hire;if(!H||I.st==='down')continue;const G=I.guard,mine=G&&sameK(G.k,me);if(G&&!mine)continue;const j=hop(I.sector);if(j>IGD.near)continue;
     const where=H.st==='wait'?`waiting at ${esc(DEF[I.sector].name)}`:I.st==='work'?`mining in ${esc(DEF[I.sector].name)}`:`now in ${esc(DEF[I.sector].name)}`,left=Math.max(0,H.cap-(G?G.paid:0));
     out.push({id:'igd:'+I.id,by:'ind_'+I.id,sid:I.sector,ty:'fight',title:`Guard: ${esc(I.name)}'s ${esc(CLASSES[I.cls].name)}, mining ${esc(DEF[H.to].name)}`,
       sub:mine?`your job · paid ${fmt(G.paid)} of up to ${fmt(H.cap)} cr · ${where}`:`going ${esc(H.why)} · ${where} · up to ${fmt(H.cap)} cr`,hops:j,where:far(j),payN:left,pay:`${IGD.jump} cr a jump · ${IGD.min} cr a min`,
       btn:mine?(I.sector!==P.sector?['croute',I.sector,'Set course']:null):['igtake',I.id,'Take the job'],
-      detail:()=>`<p class="note" style="margin:0">${esc(I.name)}, an independent miner, is going ${esc(H.why)} to mine ${esc(DEF[H.to].name)} and is hiring a guard. Fly with it: ${IGD.jump} cr for each jump it makes with you in the system it leaves or enters, and ${IGD.min} cr for each minute you stay within ${(IGD.reach/1000).toFixed(1)} km while it mines, paid as you go from its own purse, up to ${fmt(H.cap)} cr. Target it and press ${kb('autopilot')} to fly in formation: you jump when it jumps.${H.st==='wait'?` It waits at ${esc(DEF[I.sector].name)} a few minutes for its guard.`:''}</p>`})}}catch(e){console.error(e)}return out}}
+      detail:()=>`<p class="note" style="margin:0">${esc(I.name)}, an independent miner, is going ${esc(H.why)} to mine ${esc(DEF[H.to].name)} and is hiring a guard. Fly with it: ${IGD.jump} cr for each jump it makes with you in the system it leaves or enters, and ${IGD.min} cr for each minute you stay within ${(IGD.reach/1000).toFixed(1)} km while it mines, paid as you go from its own purse, up to ${fmt(H.cap)} cr. Target it and press ${kb('autopilot')} to fly in formation: you jump when it jumps.${H.st==='wait'?` It waits at ${esc(DEF[I.sector].name)} a few minutes for its guard.`:''}</p>`})}}catch(e){console.error(e)}return out},'355_escort');}
 {const o=jbIssuer;jbIssuer=function(j){if(j&&typeof j.by==='string'&&j.by.startsWith('ind_')){const I=indById(j.by.slice(4));return I?`[I] ${I.name}`:"[I] an independent"}return o.apply(this,arguments)}}
 {const o=sideCol;sideCol=function(s){if(typeof s==='string'&&s.startsWith('ind_'))return'#c9b98f';return o.apply(this,arguments)}}
 // ---- the host, every frame: which ship each pilot is escorting (P.fmE), guard pay, and freighters that jump with their escort
@@ -116,6 +116,6 @@ function fmFly(p,dt){const F=W.fmn,R=F.ref;
 // the ship being guarded when you're in the same sector"). In the same system as the ship you guard or escort, it becomes your
 // target as you arrive (or undock, or take the job there), with a note on the formation key; and whenever you have no target
 // at all (a hostile you were fighting is dead), it is targeted again. A target you pick yourself is left alone.
-{const o=hudUpdate;hudUpdate=function(){const r=o.apply(this,arguments);try{if(!W||!W.player||S.player.docked){if(W)W.fmAuto=null;return r}if(W.dead||W.fmn)return r;const E=fmEnt();if(!E)return r;
+{HUD_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(!W||!W.player||S.player.docked){if(W)W.fmAuto=null;return r}if(W.dead||W.fmn)return r;const E=fmEnt();if(!E)return r;
   if(W.fmAuto!==E.id){W.fmAuto=E.id;if(!W.tgt||!W.tgt.ref||!(W.tgt.kind==='ship'&&W.tgt.ref.alive&&hostile('player',W.tgt.ref.side))){W.tgt={kind:'ship',ref:E};flash(`${fmName(E)} targeted: the ship you're ${E.indId!=null?'guarding':'escorting'}. Press ${kb('autopilot')} to fly in formation.`)}}
-  else if(!W.tgt||(W.tgt.ref&&W.tgt.ref.alive===false))W.tgt={kind:'ship',ref:E}}catch(e){}return r}}
+  else if(!W.tgt||(W.tgt.ref&&W.tgt.ref.alive===false))W.tgt={kind:'ship',ref:E}}catch(e){}return r},'355_escort');}

@@ -41,13 +41,13 @@ function cmpSwap(rc,from,to,n){for(let i=0;i<n;i++){let f=from;if(!(rc[f]>0)&&f=
 // ---- made at the powers' works and at freeports with production
 function cmpCraft(st,item,max,cap,keep){const r=ITEMS[item].recipe;let n=0;while(n<max&&(st[item]||0)<cap&&Object.keys(r).every(k=>(st[k]||0)-r[k]>=(keep[k]||0))){takeFrom(r,[st]);inv.add(st,item,1);n++}return n}
 function cmpIndustry(st){const keep={fe:80,cu:80};for(const k of CMP4)cmpCraft(st,k,2,30,keep)}
-{const o=strategicTick;strategicTick=function(){const r=o.apply(this,arguments);try{if(!NET.cl&&S&&!S.training&&S.econ){for(const f of FAC_IDS){const st=S.econ.stock[f];if(st)cmpIndustry(st)}
-    for(const R of mkStations())if(R.owner==='neutral'&&(devOf(R).prod||0)>=1&&!starving(R))cmpIndustry(storeOf(R))}}catch(e){console.error(e)}return r}}
+{TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(!NET.cl&&S&&!S.training&&S.econ){for(const f of FAC_IDS){const st=S.econ.stock[f];if(st)cmpIndustry(st)}
+    for(const R of mkStations())if(R.owner==='neutral'&&(devOf(R).prod||0)>=1&&!starving(R))cmpIndustry(storeOf(R))}}catch(e){console.error(e)}return r},'379_components');}
 // ---- the ledger: fitted maker systems and graded maker parts count as what they are
 function cmpFitDelta(R){const d={};const sub=(o,s)=>{for(const k in s)d[k]=(d[k]||0)-s[k]},add=(o)=>{for(const k in o)d[k]=(d[k]||0)+o[k]};
   for(const sl in(R.sysm||{})){const m=R.sysm[sl];if(!m)continue;const t=(R.tiers||{})[sl]||1,I=ITEMS[rdGid(`sy_${m}_${sl}`,t)];if(!I)continue;add(I.recipe);sub(null,compInv(sl,t))}
   const F=R.fit;if(F){for(const[ids,gr]of[[F.wi,F.g],[F.ui,F.ug]]){if(!ids)continue;ids.forEach((it,i)=>{const g=(gr||[])[i]||1;if(!it||g<2||!ITEMS[it]||!ITEMS[it].maker)return;const G=ITEMS[rdGid(it,g)];if(!G)return;add(G.recipe);sub(null,ITEMS[it].recipe);for(let t=2;t<=g;t++)sub(null,partUpg(t))})}}return d}
-{const o=ledger;ledger=function(){const r=o.apply(this,arguments);try{const Y=r.L['Your ship, hold, vault'];for(const P of allPilots()){if(!P)continue;for(const R of[P,...(P.ships||[])]){const v=invVec(cmpFitDelta(R));for(const e of RAWS){Y[e]+=v[e];r.tot[e]+=v[e]}}}}catch(e){console.error(e)}return r}}
+{LEDGER_H.on(null,o=>function(){const r=o.apply(this,arguments);try{const Y=r.L['Your ship, hold, vault'];for(const P of allPilots()){if(!P)continue;for(const R of[P,...(P.ships||[])]){const v=invVec(cmpFitDelta(R));for(const e of RAWS){Y[e]+=v[e];r.tot[e]+=v[e]}}}}catch(e){console.error(e)}return r},'379_components');}
 // (fitting a graded maker part already unpacks it into its line's part and the standard grade components; cmpFitDelta books
 // what its grade really holds, and taking it out gives the graded item back, so that stays exact)
 // stripping a ship's grades (a sale): a maker system gives back what its grades really hold, and stays fitted at its grade 1

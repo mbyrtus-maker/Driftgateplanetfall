@@ -47,7 +47,7 @@ function gjTick(){if(NET.cl||!S||S.training||!S.gasV||!S.econ)return;if(S.T<(S.g
 function gjOut(R){const si=R.silo||{},oR=!(prSiteOf(R)||{}).m,o={};for(const k in si){const n=(si[k]||0)-(k==='plate'||oR&&k==='hy'?(PR.keep[k]||0):0);if(n>0)o[k]=n}return o}
 function gjUnit(R,out){const k=Object.keys(out).sort((a,b)=>out[b]-out[a])[0]||'hy',h=gjHops(R.sid,gjHome(R.owner));return Math.max(3,Math.ceil(baseValue(k)*GJ.delK+GJ.delHop*h))}
 function gjKindName(j){return j.k==='pros'?'Prospect':j.k==='rig'?'Rig Build':'Gas Delivery'}
-{const o=strategicTick;strategicTick=function(){const r=o.apply(this,arguments);try{gjTick()}catch(e){console.error(e)}return r}}
+{TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{gjTick()}catch(e){console.error(e)}return r},'493_handover');}
 // ---- nobody took it: the power does it itself
 function gjAiTakeOver(j){const f=j.f,home=gjHome(f);
   if(j.k==='pros'&&!haulBusy('gpr:'+f)&&trPath(home,j.sid)){const st=S.econ.stock[f];if(!(st.plate>0))return;const t=haulSend(f,home,j.sid,{plate:inv.take(st,'plate',1)},'gpr:'+f,'probe run');if(t)t.gprobe={sid:j.sid,b:j.b};else inv.add(st,'plate',1)}
@@ -89,8 +89,8 @@ function gjDo(P,id){const j=gjFind(id);if(!j||j.taker!==pkeyOf(P))return'That jo
       return`✓ Delivered ${n} unit${n>1?'s':''} to ${S.stations[home].name}: +${fmt(got)} cr.${left?' More waits at the rig.':''}`}
     return j.carry?`Unload at ${S.stations[home].name}.`:`Dock at the rig on ${PLANETS[j.sid].name} to load its output.`}
   return''}
-{const o=dockAction;dockAction=function(act,arg){if(act!=='gjtake'&&act!=='gjdrop'&&act!=='gjdo')return o.apply(this,arguments);if(NET.cl){netSend({t:'act',act,arg});return}
-  dockErr=act==='gjtake'?gjTake(S.player,arg):act==='gjdrop'?gjDrop(S.player,arg):gjDo(S.player,arg);try{renderDock()}catch(e){}}}
+{DOCK_ACT.on(["gjdo","gjdrop","gjtake"],o=>function(act,arg){if(act!=='gjtake'&&act!=='gjdrop'&&act!=='gjdo')return o.apply(this,arguments);if(NET.cl){netSend({t:'act',act,arg});return}
+  dockErr=act==='gjtake'?gjTake(S.player,arg):act==='gjdrop'?gjDrop(S.player,arg):gjDo(S.player,arg);try{renderDock()}catch(e){}},'493_handover');}
 try{CO_REMOTE.add('gjtake');CO_REMOTE.add('gjdrop')}catch(e){}
 // deploying the power's kit makes the rig the power's
 {const o=prMakeRig;prMakeRig=function(owner,sid,s){if(owner==='player'){const P=S.player,j=gjMine(P).find(x=>x.k==='rig'&&x.kitOut);if(j){const R=o.call(this,j.f,sid,s);j.kitOut=0;
@@ -99,7 +99,7 @@ try{CO_REMOTE.add('gjtake');CO_REMOTE.add('gjdrop')}catch(e){}
 // loading a power's rig on your Gas Delivery job isn't a raid
 {const o=prRigHtml;prRigHtml=function(c,P){let h=o.apply(this,arguments);try{const R=c.rig,j=R&&gjMine(P).find(x=>x.k==='del'&&x.rig===R.id);if(j)h+=`<div class="rcard"><div class="rt"><span>Your Gas Delivery job</span><span class="rv">${fmt(j.unit)} cr a unit</span></div><div class="note" style="margin:6px 0">Load the output and unload at ${esc(S.stations[gjHome(j.f)].name)}. This is a job, not a raid.</div><div class="act"><button class="btn sm pri" type="button" data-act="gjdo" data-arg="${j.id}">Load the output</button></div></div>`}catch(e){console.error(e)}return h}}
 // ---- the Jobs board
-{const o=jobsList;jobsList=function(c,P){const out=o.apply(this,arguments);try{if(S.unb||!c||c.kind!=='station')return out;const k=pkeyOf(P),hop=sid=>gjHops(P.sector,sid),far=n=>n?`${n} jump${n>1?'s':''}`:'here';
+{JOBS_H.on(null,o=>function(c,P){const out=o.apply(this,arguments);try{if(S.unb||!c||c.kind!=='station')return out;const k=pkeyOf(P),hop=sid=>gjHops(P.sector,sid),far=n=>n?`${n} jump${n>1?'s':''}`:'here';
   for(const j of gjAll()){const mineJ=j.taker===k;if(!mineJ&&(gjHops(P.sector,j.sid)>GJ.near||!(c.owner===j.f||c.owner==='neutral')))continue;const pl=PLANETS[j.sid].name,home=gjHome(j.f),hereF=c.owner===j.f;
     let title,sub,pay,payN,btn=null,need='',ty='haul';
     if(j.k==='pros'){ty='scout';title=`Prospect: the ${PR.bandN[j.b]} band of ${pl} for ${fShort(j.f)}`;sub=`probe its wells, hand the survey in at a ${fShort(j.f)} station · a Scout's job`;payN=j.pay}
@@ -113,4 +113,4 @@ try{CO_REMOTE.add('gjtake');CO_REMOTE.add('gjdrop')}catch(e){}
       else{if(j.carry&&Object.keys(j.carry).length){btn=P.sector===home?['gjdo',j.id,'Deliver']:['croute',home,'Set course'];need=`Carrying ${Object.entries(j.carry).map(([g,n])=>`${n} ${ITEMS[g].name}`).join(', ')}.`}else{btn=['croute',j.sid,'Set course'];need='Dock at the rig to load its output.'}}}
     else{const T=xPilotOfKey(j.taker);need=`Taken by ${esc(T&&T.name||'another pilot')}.`}
     out.push({id:'gj:'+j.id,by:j.f,sid:j.sid,ty,title:esc(title),sub:esc(sub),hops:hop(j.sid),where:far(hop(j.sid)),payN,pay,btn,need,
-      detail:()=>`<p class="note" style="margin:0">${esc(gjHow(j))}${j.k==='rig'?' A kit you take off the job is the power\'s: dropping the job away from its home station, or letting it run out, counts as theft.':''}</p>${mineJ?`<div class="act" style="margin-top:8px"><button class="btn sm" type="button" data-act="gjdrop" data-arg="${j.id}">Drop this job</button></div>`:''}`})}}catch(e){console.error(e)}return out}}
+      detail:()=>`<p class="note" style="margin:0">${esc(gjHow(j))}${j.k==='rig'?' A kit you take off the job is the power\'s: dropping the job away from its home station, or letting it run out, counts as theft.':''}</p>${mineJ?`<div class="act" style="margin-top:8px"><button class="btn sm" type="button" data-act="gjdrop" data-arg="${j.id}">Drop this job</button></div>`:''}`})}}catch(e){console.error(e)}return out},'493_handover');}

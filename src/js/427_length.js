@@ -45,6 +45,6 @@ function lenBroodF(){if(!(LEN.bq<1)||!S)return 1;const a=LEN.quiet,b=Math.max(LE
   return o.apply(this,arguments)}}
 // tempo: the wait until a side's next offensive, stretched
 {const o=planOffensive;planOffensive=function(f){const r=o.apply(this,arguments);try{const a=S.ai&&S.ai[f];if(LEN.tempo!==1&&a&&a.next>S.T)a.next=S.T+(a.next-S.T)*LEN.tempo}catch(e){}return r}}
-{const o=strategicTick;strategicTick=function(){try{lenApply()}catch(e){}return o.apply(this,arguments)}}
+{TICK_H.on(null,o=>function(){try{lenApply()}catch(e){}return o.apply(this,arguments)},'427_length');}
 // the war check's record: the setting and its dials
 {const o=relStats;relStats=function(){const r=o.apply(this,arguments);try{r.glen=lenKey();r.len={...LEN}}catch(e){}return r}}

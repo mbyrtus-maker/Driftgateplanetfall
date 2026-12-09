@@ -55,24 +55,24 @@ function fpConvoyOK(P){return P.sworn==='halcyon'&&(isFPsid(P.sector)||(P.route&
 // missions, recon orders, Seeder spotting, limpet pings, lair finds, anomaly scans)
 function jobBonusK(P,k){if(!P||!k)return 0;if(k.fac==='halcyon'&&!k.st)return FPK.fpJob;if(k.fac==='varkesh'&&k.item==='au')return FPK.auJob;return 0}
 function jobBonusTag(f){return f==='halcyon'?'Halcyon charter':f==='varkesh'?'Dominion Aurorite':'Archive scouting'}
-{const o=dockAction;dockAction=function(act,arg){const P=S.player;let k0=0,f=P&&P.sworn;
+{DOCK_ACT.on(null,o=>function(act,arg){const P=S.player;let k0=0,f=P&&P.sworn;
   if(act==='deliver'){const k=S.contracts.find(x=>String(x.id)===String(arg));k0=jobBonusK(P,k);if(k)f=k.fac}
   else if(act==='cmine'){const C=myCamp(),m=C&&C.mv;if(m&&m.item==='au'&&f==='varkesh')k0=FPK.auJob}
   if(act==='sigconv'){sigConvert(dockCtx(),P);return}
-  const c0=P?P.credits:0,r=o.apply(this,arguments);if(k0>0&&P&&P.credits>c0){const b=transfer(f,'player',Math.round((P.credits-c0)*k0));if(b){const t=` ${jobBonusTag(f)} bonus +${fmt(b)} cr.`;if(typeof dockErr==='string'&&dockErr.startsWith('✓'))dockErr+=t;feed(`${jobBonusTag(f)} bonus: +${fmt(b)} cr from the ${FACTIONS[f].short} treasury.`,'good')}}return r}}
+  const c0=P?P.credits:0,r=o.apply(this,arguments);if(k0>0&&P&&P.credits>c0){const b=transfer(f,'player',Math.round((P.credits-c0)*k0));if(b){const t=` ${jobBonusTag(f)} bonus +${fmt(b)} cr.`;if(typeof dockErr==='string'&&dockErr.startsWith('✓'))dockErr+=t;feed(`${jobBonusTag(f)} bonus: +${fmt(b)} cr from the ${FACTIONS[f].short} treasury.`,'good')}}return r},'103_factions');}
 let FB_SCOUT=0;
 function fbScoutWrap(fn,test){return function(){const on=test?test.apply(this,arguments):true;if(on)FB_SCOUT++;try{return fn.apply(this,arguments)}finally{if(on)FB_SCOUT--}}}
 {const o=payKey;payKey=function(k,f,n){if(FB_SCOUT>0&&f==='ostrova'&&n>0){const P=xPilotOfKey(k);if(P){const b=Math.round(n*FPK.scoutPay);const got=o.call(this,k,f,n+b);if(got>n&&b>=20)keyFeed(k,`◆ Archive scouting bonus: +${fmt(got-n)} cr of that.`,'good');return got}}return o.apply(this,arguments)}}
 spotPay=fbScoutWrap(spotPay);beaconFlip=fbScoutWrap(beaconFlip);beaconTick=fbScoutWrap(beaconTick);capPingPay=fbScoutWrap(capPingPay);lairWorld=fbScoutWrap(lairWorld);anomOpen=fbScoutWrap(anomOpen);
 cvEnd=fbScoutWrap(cvEnd,function(t){return!!t&&t.side==='ostrova'});
 sideEnd=fbScoutWrap(sideEnd,function(f,P,o){return!!(o&&SIDE[o.kind]&&SIDE[o.kind].lane==='intel')});
-{const o=jobsList;jobsList=function(c,P){const L=o.apply(this,arguments);if(!P)return L;
+{JOBS_H.on(null,o=>function(c,P){const L=o.apply(this,arguments);if(!P)return L;
   for(const j of L){let k=0,f=j.by||P.sworn;const id=String(j.id);
     if(id.startsWith('k:')||id.startsWith('r:')){const K=S.contracts.find(x=>String(x.id)===id.slice(2));k=jobBonusK(P,K);if(K)f=K.fac}
     else if(id==='camp'&&f==='varkesh'){const C=myCamp(),m=C&&C.mv;if(m&&m.kind==='mine'&&m.item==='au')k=FPK.auJob}
     else if(f==='ostrova'&&(j.ty==='scout'||id.startsWith('ce:')))k=FPK.scoutPay;
     if(k>0){j.pay=`${j.pay} +${Math.round(k*100)}%`;j.sub=`${j.sub} · ${jobBonusTag(f)} +${Math.round(k*100)}%`;if(j.payN&&j.payN<1e8)j.payN=Math.round(j.payN*(1+k))}}
-  return L}}
+  return L},'103_factions');}
 
 // ---- signature hulls at the faction's own shipyard (its home core station), converted from the career hull you fly
 function sigFee(k){return Math.max(0,SIG[k].price-hullPrice(SIG[k].base))}
@@ -144,7 +144,7 @@ function railTick(){if(!W)return;for(const e of W.ents){if(!e.railC||e.type!=='s
 {const o=setWeapon;setWeapon=function(w){const c=S&&S.player&&S.player.cls;if(c==='bombard'||c==='vesper'){flash(c==='bombard'?'The Bombard fires only its shell cannon.':'The Vesper fires only its railgun.');return}return o.apply(this,arguments)}}
 
 // ---- the world tick for the above
-{const o=worldUpdate;worldUpdate=function(dt){const r=o.apply(this,arguments);try{wardTick();railTick()}catch(x){frameErr('factions',x)}return r}}
+{WORLD_H.on(null,o=>function(dt){const r=o.apply(this,arguments);try{wardTick();railTick()}catch(x){frameErr('factions',x)}return r},'103_factions');}
 
 // ---- cockpit panels for the three hulls (called from drawCockpit's panel chain)
 function sigPanel(kd,H){const{lab,bar,pip,x,sw,ty,sy,shh,P,p,fc}=H;
@@ -176,10 +176,10 @@ function sigCd(P,p){if(P.cls==='gannet'){const n=Math.floor(P.gcell==null?GAN.ce
   if(P.cls==='bombard'){const l=Math.max(0,p.cool||0);return cdItem('Shell',null,1-l/SHELL.cd,l)}
   if(P.cls==='vesper'){const k=railK(p),l=Math.max(0,(p.railCd||0)-W.t);return cdItem(k>0?`Rail ${Math.round(k*100)}%`:'Rail',null,l>0?1-l/RAIL.cd:1,l)}return''}
 {const o=cdsHtml;cdsHtml=function(){const P=S.player,p=W&&W.player,h=o.apply(this,arguments);if(!P||!p||!isSigCls(P.cls))return h;return sigCd(P,p)+h.replace(/<span class="cd[^"]*">(Missiles|Torps)[\s\S]*?<\/u><\/span>/,'')}}
-{const o=hudUpdate;hudUpdate=function(){const r=o.apply(this,arguments);const P=S&&S.player,p=W&&W.player;if(!P||!p||!isSigCls(P.cls))return r;const dr=CLASSES[P.cls].drones?` · drones ${(p.drones||[]).filter(d=>d.alive).length}/${CLASSES[P.cls].drones}`:'';
+{HUD_H.on(null,o=>function(){const r=o.apply(this,arguments);const P=S&&S.player,p=W&&W.player;if(!P||!p||!isSigCls(P.cls))return r;const dr=CLASSES[P.cls].drones?` · drones ${(p.drones||[]).filter(d=>d.alive).length}/${CLASSES[P.cls].drones}`:'';
   if(P.cls==='gannet'){$('hMslL').textContent='Cells';$('hMsl').textContent=`${Math.floor(P.gcell==null?GAN.cells:P.gcell)}/${GAN.cells}${dr}`}
   else if(P.cls==='bombard'){$('hMslL').textContent='Charges';$('hMsl').textContent=`${P.blN||0}/${blCap(P)}${dr}`;$('hWpn').textContent='SHELL';$('hWpn').style.color='var(--amber)'}
-  else if(P.cls==='vesper'){$('hMslL').textContent='Rail';$('hMsl').textContent=p.railC?Math.round(railK(p)*100)+'%':'ready';$('hWpn').textContent='RAILGUN';$('hWpn').style.color='#c9b6ff'}return r}}
+  else if(P.cls==='vesper'){$('hMslL').textContent='Rail';$('hMsl').textContent=p.railC?Math.round(railK(p)*100)+'%':'ready';$('hWpn').textContent='RAILGUN';$('hWpn').style.color='#c9b6ff'}return r},'103_factions');}
 
 // ---- Ostrova drive peek (Seer and Oracle): pick a neighbouring system on the map and spool the drive for 8 s (damage, a
 // jam bar or a tether breaks the spool). The scout jumps straight in, gate-free, at least 3 km from any gate or station, with
@@ -219,7 +219,7 @@ function peekTick(dt){const P=S.player,p=W&&W.player;if(!p||!S||CTX)return;
 // guests: the update a client sends while drained carries pk, and the host drains the guest's ship there too
 {const o=netSend;netSend=function(m,fast){if(m&&m.t==='u'&&S&&S.player&&S.player.peek)m.pk=1;return o.apply(this,arguments)}}
 function peekHostTick(){if(!NET.host||!W||typeof MP==='undefined'||!MP.inp)return;const now=performance.now();for(const e of W.ents){if(!e.rp||!e.alive)continue;const u=MP.inp[e.rp];if(u&&u.pk&&now-u.at<1500){e.boot=Math.max(e.boot||0,W.t+.5);e.shield=0;e.peek=1}else if(e.peek)e.peek=0}}
-{const o=worldUpdate;worldUpdate=function(dt){const r=o.apply(this,arguments);try{peekHostTick()}catch(x){frameErr('peek host',x)}return r}}
+{WORLD_H.on(null,o=>function(dt){const r=o.apply(this,arguments);try{peekHostTick()}catch(x){frameErr('peek host',x)}return r},'103_factions');}
 {const o=renderMapSide;renderMapSide=function(){const r=o.apply(this,arguments);try{const P=S&&S.player;if(P&&peekCan(P)&&typeof mapSel!=='undefined'&&mapSel&&mapSel!==P.sector&&NEIGH[P.sector]&&NEIGH[P.sector].includes(mapSel)){const el=$('mapSide'),why=peekWhyNot(mapSel),d=document.createElement('div');
   d.style.margin='0 0 10px';d.innerHTML=`<button class="btn" id="bPeek" type="button" ${why?'disabled':''} title="${esc(why||'Spool 8 s, jump in, 20 s drained, jump back')}">👁 Drive peek into ${esc(DEF[mapSel].name)}</button>${why?`<div class="note" style="margin-top:4px">${esc(why)}</div>`:'<div class="note" style="margin-top:4px">Spools 8 s, jumps in 3 km from anything, drained for 20 s, then jumps back.</div>'}`;el.prepend(d);
   const b=$('bPeek');if(b)b.onclick=()=>{if(peekStart(mapSel)){$('map').hidden=true}}}}catch(x){}return r}}
@@ -247,7 +247,7 @@ function driftLat(e){return clamp(Math.pow(DRIFT.ref/shipDriftMass(e),DRIFT.exp)
 // Varkesh design line) regains hull a few seconds after it was last hit; capitals more slowly, and off-screen too
 const VK_REGEN={k:.004,cap:.0012,delay:8};
 function vkRegen(e){return e&&e.type==='ship'&&e.alive&&e.fac==='varkesh'&&e.side!=='pirate'&&e.side!=='brood'}
-{const o=worldUpdate;worldUpdate=function(dt){const r=o.apply(this,arguments);try{if(W&&!NET.cl)for(const e of W.ents){if(!vkRegen(e)||W.t-e.lastHit<VK_REGEN.delay||!e.st||e.hull>=e.st.hull)continue;
-  e.hull=Math.min(e.st.hull,e.hull+e.st.hull*(e.role==='frigate'?VK_REGEN.cap:VK_REGEN.k)*dt)}}catch(err){}return r}}
-{const o=strategicTick;strategicTick=function(){const r=o.apply(this,arguments);try{if(!NET.cl)for(const t of S.frigates||[]){if(t.live||t.side!=='varkesh'||!(t.hull>0))continue;const mx=capHullMax(t);if(t.hull<mx&&S.T-(t.fightT||-1e9)>VK_REGEN.delay*4)t.hull=Math.min(mx,t.hull+mx*VK_REGEN.cap*10)}}catch(err){}return r}}
+{WORLD_H.on(null,o=>function(dt){const r=o.apply(this,arguments);try{if(W&&!NET.cl)for(const e of W.ents){if(!vkRegen(e)||W.t-e.lastHit<VK_REGEN.delay||!e.st||e.hull>=e.st.hull)continue;
+  e.hull=Math.min(e.st.hull,e.hull+e.st.hull*(e.role==='frigate'?VK_REGEN.cap:VK_REGEN.k)*dt)}}catch(err){}return r},'103_factions');}
+{TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(!NET.cl)for(const t of S.frigates||[]){if(t.live||t.side!=='varkesh'||!(t.hull>0))continue;const mx=capHullMax(t);if(t.hull<mx&&S.T-(t.fightT||-1e9)>VK_REGEN.delay*4)t.hull=Math.min(mx,t.hull+mx*VK_REGEN.cap*10)}}catch(err){}return r},'103_factions');}
 

@@ -38,20 +38,20 @@ function pjFinish(j,R,P){let note='';
   if(j.kind==='haul'){const s=pjSrc(R,j.item,'haul',P);let n=0,got=0;if(s){const mk=mkStock(s.D),f=s.D.owner,pr=Math.max(1,Math.floor(stPrice(s.D,j.item)*.95));n=Math.min(j.n,R.stock[j.item]||0,Math.floor((S.econ.treasury[f]||0)/pr));if(n>0){inv.take(R.stock,j.item,n);inv.add(mk,j.item,n);got=payTo(P,f,n*pr);eco(R,'jobs',got,`${n} ${ITEMS[j.item].name} sold at ${s.D.name}`)}}note=` ${n} sold for ${fmt(got)} cr`}
   if(j.kind==='mine'){const s=S.sectors[j.sid];let want=j.n,got=0;for(const a of s.ast.filter(x=>!x.rift&&!x.comet&&oreTotal(x)>0)){if(want<=0)break;while(want>0&&oreTotal(a)>0){const q=mainOre(a);inv.take(a.ore,q,1);inv.add(R.stock,q,1);want--;got++}if(oreTotal(a)<=0)removeAst(s,a)}note=` ${got} t cut`}
   const fee=payFrom(P,j.by,Math.min(j.bid,P.credits));eco(R,'jobs',-fee,`${j.who}'s fee`);j.state='done';j.paid=fee;j.msg=`done by ${j.who}:${note}${note?',':''} paid ${fmt(fee)} cr`;keyFeed(j.pid,`📋 ${pjTitle(j)}: ${j.msg}.`,'good')}
-{const o=strategicTick;strategicTick=function(){const r=o.apply(this,arguments);try{pjTick()}catch(err){console.error(err)}return r}}
+{TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{pjTick()}catch(err){console.error(err)}return r},'190_posted');}
 // a guarded depot's guns
 {const o=depGunK;depGunK=function(SE,t){const v=o.apply(this,arguments);const R=SE&&SE.rec;if(R&&R.owner==='player'&&pjList().some(j=>j.sid===R.sid&&j.kind==='guard'&&j.state==='taken'))return v*(1+PJB.guardK);return v}}
 // in multiplayer, another player can do a Supply job: dock at the depot with the goods
-{const o=jobsList;jobsList=function(c,P,srcs){const out=o.apply(this,arguments);try{if(S.unb||!c||c.kind!=='station')return out;const me=pkeyOf(P);
+{JOBS_H.on(null,o=>function(c,P,srcs){const out=o.apply(this,arguments);try{if(S.unb||!c||c.kind!=='station')return out;const me=pkeyOf(P);
   for(const j of pjList().filter(j=>j.kind==='supply'&&j.state==='open'&&j.pid!==me&&j.sid===P.sector)){const O=xPilotOfKey(j.pid),have=Math.min(j.n,P.cargo[j.item]||0);
     out.push({id:'pj:'+j.id,by:'player',sid:j.sid,ty:'haul',title:`${esc((O&&O.name)||'A contractor')} posts: ${j.n} ${esc(ITEMS[j.item].name)}`,sub:have?`You can deliver ${have} now`:`You carry none`,ok:have>0,hops:0,where:'here',payN:j.bid,pay:`${fmt(j.bid)} cr`,btn:have?['pjdo',j.id,`Deliver ${have} · +${fmt(Math.round(j.bid*have/j.n))} cr`]:null,
-      detail:()=>`<p class="note" style="margin:0">A job posted by another company: the goods go into its depot's store and it pays its bid.</p>`})}}catch(err){console.error(err)}return out}}
+      detail:()=>`<p class="note" style="margin:0">A job posted by another company: the goods go into its depot's store and it pays its bid.</p>`})}}catch(err){console.error(err)}return out},'190_posted');}
 function pjDo(P,id){const j=pjList().find(x=>String(x.id)===String(id)&&x.state==='open'&&x.kind==='supply');if(!j)return'That job is gone.';const R=S.stations[j.sid],O=xPilotOfKey(j.pid);if(!R||P.sector!==j.sid||P.docked!=='station')return'Dock at that depot.';
   const n=Math.min(j.n,P.cargo[j.item]||0);if(!n)return`You carry no ${ITEMS[j.item].name}.`;const fee=Math.min(Math.round(j.bid*n/j.n),O.credits);inv.take(P.cargo,j.item,n);inv.add(R.stock,j.item,n);
   let got=0;if(O!==P){got=payFrom(O,'neutral',fee);payTo(P,'neutral',got)}eco(R,'jobs',-got,`${P.name||'a contractor'} brought ${n} ${ITEMS[j.item].name}`);
   j.n-=n;j.bid-=Math.round(j.bid*n/(j.n+n));if(j.n<=0){j.state='done';j.who=P.name||'a contractor';j.paid=got;j.msg=`done by ${j.who}: paid ${fmt(got)} cr`}keyFeed(j.pid,`📋 ${P.name||'A contractor'} brought ${n} ${ITEMS[j.item].name} to ${R.name}: −${fmt(got)} cr.`,'info');return`✓ Delivered ${n} ${ITEMS[j.item].name}: +${fmt(got)} cr.`}
 function pjCancel(P,id){const j=pjList().find(x=>String(x.id)===String(id)&&x.pid===pkeyOf(P)&&x.state==='open');if(!j)return'Only an open job can be withdrawn.';j.state='done';j.msg='withdrawn';return'✓ Job withdrawn.'}
-{const o=dockAction;dockAction=function(act,arg){const P=S.player;if(act==='pjpost'){dockErr=pjPost(P,arg);return}if(act==='pjdo'){dockErr=pjDo(P,arg);return}if(act==='pjcancel'){dockErr=pjCancel(P,arg);return}return o.apply(this,arguments)}}
+{DOCK_ACT.on(["pjcancel","pjdo","pjpost"],o=>function(act,arg){const P=S.player;if(act==='pjpost'){dockErr=pjPost(P,arg);return}if(act==='pjdo'){dockErr=pjDo(P,arg);return}if(act==='pjcancel'){dockErr=pjCancel(P,arg);return}return o.apply(this,arguments)},'190_posted');}
 // ---- the Post jobs tab: a form per depot, the bids, and your posted jobs
 let pjForm={kind:'supply',item:'plate',n:20,bid:'medium'};
 {const o=coClick;coClick=function(act,arg){if(act==='pjf'){const[k,v]=String(arg).split(':');pjForm[k]=k==='n'?Math.max(1,(pjForm.n||0)+(+v)):v;renderCompany();return}

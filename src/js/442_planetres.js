@@ -50,8 +50,8 @@ function prRigName(R){return R.owner==='player'?'Your rig':`${sideName(R.owner)}
 // where a rig stands: on the ground (or afloat on an ocean), or above the cloud tops of a gas giant
 function prRigPos(R){const s=prSiteOf(R)||{x:0,z:0};let h=0;try{h=pfH(R.sid,s.x,s.z)}catch(e){}if(pfGas(R.sid))h=Math.max(h,0)+30;else if(PLANETS[R.sid].type==='ocean')h=Math.max(h,0);return{x:s.x,y:PF.Y+h,z:s.z}}
 // ---- the ledger: what's in the ground and the clouds, and on every rig
-{const o=ledger;ledger=function(){const r=o.apply(this,arguments);try{const L=r.L['Planets']=rawZ();for(const sid in S.pres||{})for(const s of S.pres[sid]){if(s.m){for(const g in s.m)L[g]+=s.m[g]}else L[s.k]+=s.amt}
-  for(const R of S.rigs||[]){invVec(R.kit||{},L);invVec(R.silo||{},L)}for(const e of RAWS)r.tot[e]+=L[e]}catch(e){console.error(e)}return r}}
+{LEDGER_H.on(null,o=>function(){const r=o.apply(this,arguments);try{const L=r.L['Planets']=rawZ();for(const sid in S.pres||{})for(const s of S.pres[sid]){if(s.m){for(const g in s.m)L[g]+=s.m[g]}else L[s.k]+=s.amt}
+  for(const R of S.rigs||[]){invVec(R.kit||{},L);invVec(R.silo||{},L)}for(const e of RAWS)r.tot[e]+=L[e]}catch(e){console.error(e)}return r},'442_planetres');}
 // ---- seeding: enough gas components in the powers' stores, their upgrade stocks and the freeports for grade 2
 // every power starts with one Rig Kit and knows the Hydrane wells of its nearest gas giant, so each can get its first gas rig up
 // early (balance, 24 Nov: whether a power got a gas rig at all came down to whether it happened to have spare Depot Frames, and the
@@ -120,8 +120,8 @@ function prKill(R,why){const s=prSiteOf(R),sec=S.sectors[R.sid];if(s)s.rig=null;
 // so there is no fight to decide; the powers' rigs keep guards)
 function prRaids(){for(const R of S.rigs||[]){if(R.owner!=='player'||Math.random()>PR.raidP||invMass(R.silo)<40)continue;if(!(S.raids||[]).some(r=>r.side==='pirate'&&r.sector===R.sid&&!r.live&&r.state==='wait'))continue;if(R.owner==='player'?S.player.sector===R.sid:covOf(R.owner,true).has(R.sid))continue;
   const got=raidGrab(R.silo,120,.5);if(!Object.keys(got).length)continue;pirLootTo(got,R.sid);if(R.owner==='player')feed(`☠ The Unbound raided your rig on ${PLANETS[R.sid].name}: ${invMass(got)} t taken from the silo.`,'bad')}}
-{const o=strategicTick;strategicTick=function(){const r=o.apply(this,arguments);try{if(!NET.cl&&S&&S.gasV){prInit();for(const R of(S.rigs||[]).slice())prRigWork(R);for(const R of(S.rigs||[]).slice())if(FAC_IDS.includes(R.owner))prAiLogistics(R);
-  for(const f of FAC_IDS)prAiTick(f);prSettle();prRaids()}}catch(e){console.error(e)}return r}}
+{TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(!NET.cl&&S&&S.gasV){prInit();for(const R of(S.rigs||[]).slice())prRigWork(R);for(const R of(S.rigs||[]).slice())if(FAC_IDS.includes(R.owner))prAiLogistics(R);
+  for(const f of FAC_IDS)prAiTick(f);prSettle();prRaids()}}catch(e){console.error(e)}return r},'442_planetres');}
 // ---- the player's Scout: surveys, core samples and probes; a Heavy Hauler deploys a Rig Kit
 function prBand(p){const d=-pfAgl(p);for(let b=0;b<3;b++)if(d>=PR.bands[b][0]&&d<PR.bands[b][1])return b;return -1}
 function prScout(){return PR_SCOUT.has(S.player.cls)}
@@ -178,16 +178,16 @@ function prSellable(f,P){return(P.svd||[]).map(x=>({x,s:prSites(x.sid)[x.i]})).f
 function prDataPay(L){return L.reduce((a,o)=>a+(o.s.m?PR.pay.well:PR.pay.dep),0)}
 function prDataHtml(c,P){if(!c||c.kind!=='station'||!FAC_IDS.includes(c.owner))return'';const L=prSellable(c.owner,P);if(!L.length)return'';const pay=prDataPay(L);
   return`<div class="rcard"><div class="rt"><span>Survey data</span><span class="rv">${L.length} site${L.length>1?'s':''}</span></div><div class="note" style="margin:6px 0">${esc(sideName(c.owner))} doesn't know ${L.length} of the deposits and wells you have sampled or probed. It pays ${fmt(pay)} cr and may set up its own rigs there.</div><div class="act"><button class="btn sm pri" data-act="prig" data-arg="sell" ${(S.econ.treasury[c.owner]||0)>=pay?'':'disabled'}>Sell survey data · ${fmt(pay)} cr</button></div></div>`}
-{const o=dockAction;dockAction=function(act,arg){const P=S.player;try{if(act==='prig'){prAct(arg);try{renderDock()}catch(e){}return}
+{DOCK_ACT.on(["mv","prig"],o=>function(act,arg){const P=S.player;try{if(act==='prig'){prAct(arg);try{renderDock()}catch(e){}return}
   if(act==='mv'&&P.docked==='rig'){const R=prRig(P.rigId);const[k,dir]=String(arg).split(':');if(R&&dir==='out'&&R.owner!=='player'){standHit(P,R.owner,8,'rig');heatAdd(R.owner,6,'rig');if(!P.raided||P.raided!==R.id){P.raided=R.id;feed(`You raided the ${sideName(R.owner)} rig on ${PLANETS[R.sid].name}.`,'bad')}}
-    if(R&&dir==='in'&&R.owner==='player'){const p=W.player,n=String(arg).split(':')[2],q=n==='all'?(P.cargo[k]||0):1;if(invMass(R.silo)+mass(k)*q>PR.silo){dockErr=`The silo holds ${PR.silo} t.`;try{renderDock()}catch(e){}return}}}}catch(e){console.error(e)}return o.apply(this,arguments)}}
+    if(R&&dir==='in'&&R.owner==='player'){const p=W.player,n=String(arg).split(':')[2],q=n==='all'?(P.cargo[k]||0):1;if(invMass(R.silo)+mass(k)*q>PR.silo){dockErr=`The silo holds ${PR.silo} t.`;try{renderDock()}catch(e){}return}}}}catch(e){console.error(e)}return o.apply(this,arguments)},'442_planetres');}
 function prAct(a){const P=S.player,c=dockCtx();if(a==='sell'){if(!c||c.kind!=='station')return;const f=c.owner,L=prSellable(f,P),pay=Math.min(prDataPay(L),S.econ.treasury[f]||0);if(!L.length||pay<=0)return;
     for(const o of L)o.s.kn[f]=1;S.econ.treasury[f]-=pay;P.credits+=pay;dockErr=`✓ Sold ${L.length} survey site${L.length>1?'s':''} to ${sideName(f)} for ${fmt(pay)} cr.`;return}
   const R=c.rig;if(!R)return;if(a==='sab'&&R.owner!=='player'){standHit(P,R.owner,40,'rig');heatAdd(R.owner,25,'rig');const sid=R.sid;prKill(R);feed(`You sabotaged the ${sideName(R.owner)} rig on ${PLANETS[sid].name}. Its kit and silo are wreckage now.`,'bad');undock();return}
   if(a==='pack'&&R.owner==='player'){if(invMass(R.silo)>0){dockErr='Empty the silo first.';return}if(P.cls!=='bulker'){dockErr='Only a Heavy Hauler can carry the Rig Kit.';return}const p=W.player;if(p.st.cargo-invMass(P.cargo)<mass('rigkit')){dockErr=`The Rig Kit needs ${mass('rigkit')} t of hold.`;return}
     const s=prSiteOf(R);if(s)s.rig=null;inv.addAll(P.cargo,R.kit);R.kit={};S.rigs=S.rigs.filter(x=>x!==R);feed(`Rig packed up on ${PLANETS[R.sid].name}: the Rig Kit is in your hold.`,'info');undock()}}
 // the storage note: this silo, not an outpost's store
-{const o=renderDock;renderDock=function(){const r=o.apply(this,arguments);try{if(S.player.docked==='rig'){const R=prRig(S.player.rigId),n=document.querySelector('#dock .note');if(n&&R&&dockTab==='storage')n.textContent=`${prRigName(R)}'s silo: ${invMass(R.silo)}/${PR.silo} t. ${R.owner==='player'?'Store gas fuel (ore rigs) and Alloy Plate (upkeep) here; load the output into your hold.':'Not your rig: whatever you load is taken from '+sideName(R.owner)+'.'} Hold space: ${W.player.st.cargo-invMass(S.player.cargo)} t free.`}}catch(e){}return r}}
+{RDOCK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(S.player.docked==='rig'){const R=prRig(S.player.rigId),n=document.querySelector('#dock .note');if(n&&R&&dockTab==='storage')n.textContent=`${prRigName(R)}'s silo: ${invMass(R.silo)}/${PR.silo} t. ${R.owner==='player'?'Store gas fuel (ore rigs) and Alloy Plate (upkeep) here; load the output into your hold.':'Not your rig: whatever you load is taken from '+sideName(R.owner)+'.'} Hold space: ${W.player.st.cargo-invMass(S.player.cargo)} t free.`}}catch(e){}return r},'442_planetres');}
 // ---- on screen: the rigs, standing on the ground or afloat over the cloud tops
 function prRigMesh(gas,fac){const key='prig'+(gas?'g':'s')+fac;if(MESH[key])return MESH[key];const g=new GB(),H=[.42,.43,.46],D=[.22,.22,.25],Y=[.86,.68,.3],fc=rgb(sideCol(fac)||'#8c91a5'),L=[1,.85,.5];
   if(!gas){g.set(0,6,0);g.box(70,12,70,D,0,1);for(const[x,z]of[[-22,-22],[22,-22],[-22,22]]){g.set(x,30,z);g.cyl(10,10,40,12,H,0);g.set(x,52,z);g.cyl(10,4,6,12,fc,.2)}
@@ -249,7 +249,7 @@ function rdUnstick(){if(!rdOn()||NET.cl)return;for(const m in MAKERS){const c=ce
   const st=mkStock(R),rc=I.recipe;rdCraftFor(st,rc,R);rdSupply(R,rc,m);
   if(haveIn(rc,[st])){takeFrom(rc,[st]);inv.addAll(P.proto=P.proto||{},rc);P.got=1;if(P.mj){try{const j=mfjAll().find(x=>x.id===P.mj);if(j)j.st='done'}catch(e){}}P.mj=null;P.mjAt=0;P.stage='trials';P.until=S.T+rnd(...RD.trial)}
   else if(parked)P.mjT=S.T+600}}
-{const o=strategicTick;strategicTick=function(){const r=o.apply(this,arguments);try{if(S&&!S.training)rdUnstick()}catch(e){console.error(e)}return r}}
+{TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(S&&!S.training)rdUnstick()}catch(e){console.error(e)}return r},'442_planetres');}
 // a test flight that never comes home no longer holds a project in trials for good: after 30 minutes the trials are called done
 // ambition: a maker with money to spare takes its best line up a grade once it has held its grade a while (grade 1 lines from
 // 40 minutes in, a grade 2 line after 50 minutes at grade 2), not only when the line is losing (the user wants grade 3 lines
@@ -269,4 +269,4 @@ function rdAmbition(){if(!rdOn()||NET.cl)return;if(S.T<(S.rdAmbT||0))return;S.rd
 const RD_GR={every:1800,keep:15000,k:5,pad:300};
 function rdGrant(m,g){const c=ceOf(m);if(!c||!RD.cost[g]||S.T<(c.grT||0))return 0;const sp=c.ceo==='Innovator'?1:c.ceo==='Cautious'?6:RD.spare,need=Math.ceil(RD.cost[g]+sp*ceUpkeep(m)+ceResBase(m)-ceT(m)+RD_GR.pad);if(need<=0)return 0;
   const pat=ceHomeWallet(m),T=S.econ.treasury[pat]||0;if(T<RD_GR.keep+need*RD_GR.k)return 0;c.grT=S.T+RD_GR.every;const n=transfer(pat,ceW(m),need);c.grant=(c.grant||0)+n;return n}
-{const o=strategicTick;strategicTick=function(){const r=o.apply(this,arguments);try{if(S&&!S.training){rdAmbition();for(const m in MAKERS){const c=ceOf(m),P=c&&c.rd;if(P&&P.stage==='trials'&&P.until>S.T+1e5&&S.T-(P.flyAt=P.flyAt||S.T)>1800)rdLaunch(m)}}}catch(e){console.error(e)}return r}}
+{TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(S&&!S.training){rdAmbition();for(const m in MAKERS){const c=ceOf(m),P=c&&c.rd;if(P&&P.stage==='trials'&&P.until>S.T+1e5&&S.T-(P.flyAt=P.flyAt||S.T)>1800)rdLaunch(m)}}}catch(e){console.error(e)}return r},'442_planetres');}

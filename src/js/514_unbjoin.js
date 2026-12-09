@@ -40,8 +40,8 @@ function ujHtml(P){if(S.unb||!P||!ujAtHaven(P))return'';const fav=Math.round(P.u
   if(P.sworn==='pirate'){const rk=UNB_RANKS[unbRank(P.inf||0)][0];return`<div class="rcard"><div class="rt"><span>☠ The Unbound</span><span class="rv">${esc(rk)}</span></div><div class="note" style="margin:6px 0">You fly for the Unbound. Infamy ${Math.floor(P.inf||0)}${unbRank(P.inf||0)<UNB_RANKS.length-1?` (next rank at ${UNB_RANKS[unbRank(P.inf||0)+1][1]})`:''}. Deeds: ${(P.deeds||[]).map(d=>esc(DEED_NAMES[d]||d)).join(', ')||'none yet'}. At the galaxy's end you earn a Legend point if the Brood haven't won, your rank is above Nuisance and you have a Deed.</div></div>`}
   return`<div class="rcard"><div class="rt"><span>☠ The Unbound</span><span class="rv">favour ${fav}</span></div><div class="note" style="margin:6px 0">Jobs done for the Unbound: ${n} of ${UJ.need}. ${ujOK(P)?`They'll take you in. Declaring costs ${UJ.cost} standing with each power, and leaving later won't win it back.`:P.decl?'You lead your own faction: the Unbound won\'t take you while you do.':`Run the Rusty Tankard's rumours to earn their trust.`}</div>${ujOK(P)?'<div class="act"><button class="btn sm pri" type="button" data-act="ujdecl">Declare for the Unbound</button></div>':''}</div>`}
 {const o=allegianceHtml;allegianceHtml=function(P){const h=o.apply(this,arguments);try{return ujHtml(P||S.player)+h}catch(e){console.error(e);return h}}}
-{const o=dockAction;dockAction=function(act,arg){if(act==='ujdecl'){const P=S.player;if(!ujAtHaven(P)){dockErr='Declare at Scrapheart Haven.';return}dockErr=ujDeclare(P);return}
-  if(act==='cofence'){dockErr=ujFence(S.player);return}return o.apply(this,arguments)}}
+{DOCK_ACT.on(["cofence","ujdecl"],o=>function(act,arg){if(act==='ujdecl'){const P=S.player;if(!ujAtHaven(P)){dockErr='Declare at Scrapheart Haven.';return}dockErr=ujDeclare(P);return}
+  if(act==='cofence'){dockErr=ujFence(S.player);return}return o.apply(this,arguments)},'493_handover');}
 // ---- colonies buy illegal goods: rioting ones, and a Trade world's Metropolis
 function ujColBuys(c){try{return(typeof loyState==='function'&&loyState(c)>=3)||(typeof roleHas==='function'&&roleHas(c,'trade')&&c.stage>=3)}catch(e){return false}}
 function ujFence(P){const c=coById(P.colId);if(!c||P.docked!=='col'||!ujColBuys(c))return'This colony isn\'t buying.';stolSync(P);const T=S.econ.treasury,payer=c.owner==='player'?null:c.owner;let got=0,n=0;
@@ -65,9 +65,9 @@ function ujRumMake(){const R=S.stations[WRACK.sid];if(!wrHaven(R))return null;co
   const to=pick(dests),f=S.stations[to].owner,core=S.stations[to].kind==='core',rating=core?'Severe':'Heavy',item=pick(goods),n=Math.min(st[item],ri(5,12));
   const x={id:S.nextId++,from:WRACK.sid,to,f,item,n,rating,payer:'pirate',rum:1,pay:Math.round(baseValue(item)*n*(1+BM_RATE[rating])+250+80*HOP[WRACK.sid][to]),until:S.T+900};S.bm=S.bm||[];S.bm.push(x);return x}
 function ujRumFill(){if(NET.cl||!S||S.training||S.unb)return;S.bm=S.bm||[];let n=S.bm.filter(x=>x.from===WRACK.sid&&!x.taken&&S.T<x.until).length,guard=0;while(n<UJ_RUM.min&&guard++<6){if(!ujRumMake())break;n++}}
-{const o=strategicTick;strategicTick=function(){const r=o.apply(this,arguments);try{ujRumFill()}catch(e){console.error(e)}return r}}
+{TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{ujRumFill()}catch(e){console.error(e)}return r},'493_handover');}
 {const o=openDock;openDock=function(){try{const P=S&&S.player;if(P&&P.sector===WRACK.sid)ujRumFill()}catch(e){}return o.apply(this,arguments)}}
-{const o=jobsList;jobsList=function(c,P){const out=o.apply(this,arguments);try{if(c&&c.rum){const t=x=>/Rusty Tankard/.test(x.title||'')?0:1;out.sort((a,b)=>t(a)-t(b))}}catch(e){}return out}}
+{JOBS_H.on(null,o=>function(c,P){const out=o.apply(this,arguments);try{if(c&&c.rum){const t=x=>/Rusty Tankard/.test(x.title||'')?0:1;out.sort((a,b)=>t(a)-t(b))}}catch(e){}return out},'493_handover');}
 // ---- scavenged ships (user, 30 Nov 2026: "The unbound. Each ship when built gets a random +12% strength and random -12%
 // weakness. This is because they are scavenged together ships."): every Unbound ship rolls one strength and one different
 // weakness from the six a declared faction chooses from (hull, shields, reactor, weapons, speed, agility), +12% / -12%,

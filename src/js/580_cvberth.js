@@ -18,11 +18,11 @@ function cvOutRec(P){return(P.ships||[]).find(r=>r&&r.cvOut)||null}
 function cvBerthHtml(c,P){if(P.cls!=='corvette'||!cvFighterBerths(P))return'';const b=cvBerthed(P),L=(P.ships||[]).filter(r=>r&&!r.cvBerth&&CVB.cls(r.cls));
   return`<div class="kv" style="gap:6px;margin:6px 0 0;flex-wrap:wrap"><span>Fighter berth</span><b>${b?`your ${esc(FAC(P.faction).hulls[b.cls]||CLASSES[b.cls].name)}`:'empty'}</b>`+(b?`<button class="btn sm" data-act="cvberth" data-arg="out">Back to the ship bay</button>`:L.map((r,i)=>`<button class="btn sm" data-act="cvberth" data-arg="${(P.ships||[]).indexOf(r)}">Berth your ${esc(FAC(P.faction).hulls[r.cls]||CLASSES[r.cls].name)}</button>`).join('')||'<span class="note" style="margin:0">no fighter-sized ship in your ship bay</span>')+`</div>`}
 {const o=cvStoreHtml;cvStoreHtml=function(c,P){return o.apply(this,arguments)+cvBerthHtml(c,P)}}
-{const o=dockAction;dockAction=function(act,arg){if(act==='cvberth'&&S&&S.player){const P=S.player;if(P.cls!=='corvette'||!P.docked){dockErr='Berth ships in a corvette at a dock.';return}
+{DOCK_ACT.on(["cvberth"],o=>function(act,arg){if(act==='cvberth'&&S&&S.player){const P=S.player;if(P.cls!=='corvette'||!P.docked){dockErr='Berth ships in a corvette at a dock.';return}
     if(arg==='out'){const b=cvBerthed(P);if(b)delete b.cvBerth;dockErr='✓ Back in your ship bay.';return}if(!cvFighterBerths(P)){dockErr='Make a hangar berth a fighter berth first (console, Hangar).';return}
-    const r=(P.ships||[])[+arg];if(!r||!CVB.cls(r.cls)){dockErr='Only a fighter-sized ship fits a berth.';return}const b=cvBerthed(P);if(b)delete b.cvBerth;r.cvBerth=1;dockErr=`✓ Your ${FAC(P.faction).hulls[r.cls]||CLASSES[r.cls].name} is berthed in the hangar.`;return}return o.apply(this,arguments)}}
+    const r=(P.ships||[])[+arg];if(!r||!CVB.cls(r.cls)){dockErr='Only a fighter-sized ship fits a berth.';return}const b=cvBerthed(P);if(b)delete b.cvBerth;r.cvBerth=1;dockErr=`✓ Your ${FAC(P.faction).hulls[r.cls]||CLASSES[r.cls].name} is berthed in the hangar.`;return}return o.apply(this,arguments)},'580_cvberth');}
 // a stored ship that rides in a berth isn't at the station: the ship bay won't swap to it there
-{const o=dockAction;dockAction=function(act,arg){if(act==='bfly'||act==='bsell'){const P=S.player,r=(P.ships||[])[+arg];if(r&&(r.cvBerth||r.cvOut)){dockErr=r.cvOut?'Your corvette is out with its autopilot: land in it first.':'That ship rides in your corvette\'s hangar: take it out of the berth first (Loadout).';return}}return o.apply(this,arguments)}}
+{DOCK_ACT.on(["bfly","bsell"],o=>function(act,arg){if(act==='bfly'||act==='bsell'){const P=S.player,r=(P.ships||[])[+arg];if(r&&(r.cvBerth||r.cvOut)){dockErr=r.cvOut?'Your corvette is out with its autopilot: land in it first.':'That ship rides in your corvette\'s hangar: take it out of the berth first (Loadout).';return}}return o.apply(this,arguments)},'580_cvberth');}
 
 // ---- launching in your own ship, and coming home
 function cvOwnEnt(){const P=S.player,r=cvOutRec(P);if(!r||!W)return null;return W.ents.find(e=>e.cvOwnRec===r.cvOut&&e.alive)||null}
@@ -46,7 +46,7 @@ function cvOwnTick(){const P=S&&S.player,r=P&&cvOutRec(P);if(!r||!W||NET.cl)retu
     feed(`Your ${FAC(P.faction).hulls.corvette} was destroyed while you were out. Its fitted modules are in the wreck.`,'bad');return}
   if(!e&&!P.docked&&!W.dead&&W.player)cvOwnSpawn(r,{x:W.player.x+rnd(-200,200),y:W.player.y+120,z:W.player.z+rnd(-200,200)},null);
   else if(e){r.hpF=e.hull/e.st.hull;r.cva=e.cva}}
-{const o=worldUpdate;worldUpdate=function(dt){const r=o.apply(this,arguments);try{cvOwnTick()}catch(err){if(!cvConErr.n++)console.error(err)}return r}}
+{WORLD_H.on(null,o=>function(dt){const r=o.apply(this,arguments);try{cvOwnTick()}catch(err){if(!cvConErr.n++)console.error(err)}return r},'580_cvberth');}
 // docking while out: the corvette waits outside (its entity goes; it comes back when you launch)
 {const o=finishDock;finishDock=function(){try{const e=cvOwnEnt();if(e){const i=W.ents.indexOf(e);if(i>=0)W.ents.splice(i,1)}}catch(err){}return o.apply(this,arguments)}}
 // keys: 9 in your own ship near the corvette lands; the console's Hangar tab gets the launch button
@@ -56,7 +56,7 @@ addEventListener('keydown',ev=>{try{if(ev.repeat||!running||!S||!W||!W.player||S
   body.insertAdjacentHTML('beforeend',`<div class="kv"><span>Your ship</span><b>${b?esc(FAC(P.faction).hulls[b.cls]||CLASSES[b.cls].name)+' in a fighter berth':cvFighterBerths(P)?'none berthed (Loadout, at a dock)':'no fighter berth'}</b>${b?'<button class="btn sm" data-cv="launch">Launch in it</button>':''}</div>`);el.dataset.h=''}catch(e){}}}
 {const o=cvConClick;cvConClick=function(ev){const b=ev.target.closest('[data-cv="launch"]');if(b){flash(cvLaunchOwn());cvConToggle(false);return}return o.apply(this,arguments)}}
 // a HUD hint while you're out
-{const o=hudUpdate;hudUpdate=function(){const r=o.apply(this,arguments);try{const P=S.player;if(cvOutRec(P)&&!P.docked&&W.player&&W.t-(W.cvLandMsg||-99)>12){const e=cvOwnEnt();if(e&&d3(e,W.player)<CVB.R){W.cvLandMsg=W.t;flash(`${kb('cvcon')} — land in your corvette's hangar`)}}}catch(e){}return r}}
+{HUD_H.on(null,o=>function(){const r=o.apply(this,arguments);try{const P=S.player;if(cvOutRec(P)&&!P.docked&&W.player&&W.t-(W.cvLandMsg||-99)>12){const e=cvOwnEnt();if(e&&d3(e,W.player)<CVB.R){W.cvLandMsg=W.t;flash(`${kb('cvcon')} — land in your corvette's hangar`)}}}catch(e){}return r},'580_cvberth');}
 
 // ---- guests: another pilot's fighter lands in a free fighter berth (the gunner's-seat plumbing, no turret)
 function cvOwnerOf(e){return e&&(e.isPlayer?S.player:e.rp&&S.pilots?S.pilots[e.rp]:null)}

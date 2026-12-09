@@ -68,7 +68,7 @@ function vdBuy(arg){const[pk,vi,key]=String(arg).split('|'),pl=vdPlaceK(pk),P=S.
   else if(t==='wu'){const u=F.upg[a]=F.upg[a]||{};u[b]=Math.min(BRD.upg.max,(u[b]|0)+1)}else if(t==='du'){const u=F.dup[a]=F.dup[a]||{};u[b]=Math.min(BRD.upg.max,(u[b]|0)+1)}else if(t==='rep')F.ac[a]=1;
   if(it.qty>0){S.vend=S.vend||{};const s=S.vend[pk+'|'+vi]=S.vend[pk+'|'+vi]||{};if(s._per!==Math.floor(S.T/VND.restock)){for(const x in s)delete s[x];s._per=Math.floor(S.T/VND.restock)}s[key]=(s[key]||0)+1}
   return`✓ ${it.label}: ${fmt(it.price)} cr to ${sideName(vdPayee(pl))}.`}
-{const o=dockAction;dockAction=function(act,arg){if(act==='vdbuy'){dockErr=vdBuy(arg);return}return o.apply(this,arguments)}}
+{DOCK_ACT.on(["vdbuy"],o=>function(act,arg){if(act==='vdbuy'){dockErr=vdBuy(arg);return}return o.apply(this,arguments)},'706_propart');}
 // the vendor's screen
 function vdHtml(H){const pl=vdPlace(H),v=pl&&vdVendors(pl)[H.vdi];if(!v)return'<div class="c-sub">Nobody is minding this stall.</div>';const F=bdFoot(),P=S.player,C=vdCond(pl),st=vdStock(pl,v);
   let h=`<div class="c-title" style="font-size:19px">${esc(v.name)} · ${esc(pl.name)}</div><div class="c-sub" style="margin:4px 0 10px">${esc(v.sub)} · cash only · you have ${fmt(P.credits)} cr${C.siege?' · <b>under siege: little stock, high prices</b>':C.war?' · <b>at war: prices up</b>':''}${C.boom?' · a boom: more stock, prices down':''}</div>`;

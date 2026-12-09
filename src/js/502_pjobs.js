@@ -72,11 +72,11 @@ function pjxDetail(j){const P=S.player;switch(j.kind){
   case'recon':return`Pass ${esc(PLANETS[j.sid].name)}'s gate, hold within 1 km of each of the three marked defence points for ${PJX.recHold} s, and get back out. Stay on the ground more than 2 minutes and the job is void. Scout or fighter.`;
   case'rig':return`Dock at the rig with ${PJX.rigPl} Alloy Plate and ${PJX.rigHy} t of Hydrane in your hold. Pays ${fmt(PJX.rig)} cr plus the goods at market value.`;
   case'envoy':return`Take the envoy aboard at ${esc(coById(j.colId)?coById(j.colId).name:'the colony')} and dock at ${j.side==='player'?'one of your Stations':'any '+esc(sideName(j.side))+' station'}. ${fmt(PJX.env)} cr, and the world's favour with that side rises by ${PJX.envFav}.`}return''}
-{const o=jobsList;jobsList=function(c,P,srcs,hasOrders,hasMis){const out=o.apply(this,arguments);try{if(S.training)return out;const mine=pjxMine(P);
+{JOBS_H.on(null,o=>function(c,P,srcs,hasOrders,hasMis){const out=o.apply(this,arguments);try{if(S.training)return out;const mine=pjxMine(P);
   for(const j of pjxL()){if(!pjxVisible(j,c,P))continue;const hop=HOP[P.sector]&&HOP[P.sector][j.sid]!=null?HOP[P.sector][j.sid]:0,on=P.pjx===j.id,now=on?pjxNow(j,P):null;
     const ty=j.kind==='salvage'?'mine':j.kind==='survey'||j.kind==='recon'?'scout':j.kind==='rig'||j.kind==='relief'||j.kind==='airdrop'||j.kind==='evac'||j.kind==='envoy'?'haul':'fight';
     out.push({id:'pjx:'+j.id,by:j.by,sid:j.sid,ty,title:esc(j.title),sub:`for ${esc(sideName(j.by))} · ${esc(PLANETS[j.sid]?PLANETS[j.sid].name:'')} · ${on?'yours: '+fmtT(Math.max(0,j.until-S.T))+' left':fmtT(Math.max(0,j.until-S.T))+' on the board'}`,hops:hop,where:hop?`${hop} jump${hop>1?'s':''}`:'here',
-      payN:j.pay||0,pay:j.kind==='evac'?`${PJX.evPer} cr each`:`${fmt(j.pay)} cr`,btn:now||(on?['croute',j.sid,'Set course']:['pjxtake',j.id,mine?'Finish your planet job first':'Take the job']),btn2:on?['pjxdrop',j.id,'Drop job']:null,detail:()=>`<p class="note" style="margin:0 0 8px">${pjxDetail(j)}</p>`})}}catch(e){console.error(e)}return out}}
+      payN:j.pay||0,pay:j.kind==='evac'?`${PJX.evPer} cr each`:`${fmt(j.pay)} cr`,btn:now||(on?['croute',j.sid,'Set course']:['pjxtake',j.id,mine?'Finish your planet job first':'Take the job']),btn2:on?['pjxdrop',j.id,'Drop job']:null,detail:()=>`<p class="note" style="margin:0 0 8px">${pjxDetail(j)}</p>`})}}catch(e){console.error(e)}return out},'493_handover');}
 // ---- taking, doing and dropping
 function pjxTake(id){const P=S.player,j=pjxById(id);if(!j||j.taken)return'That job has gone.';if(pjxMine(P))return'Finish or drop your planet job first.';
   if(j.kind==='survey'&&!isScoutCls(P.cls))return'Survey contracts need a Scout.';if(j.kind==='recon'&&!isScoutCls(P.cls)&&!PJX_FIGHT.includes(P.cls))return'Gate recon needs a Scout or a fighter.';
@@ -91,9 +91,9 @@ function pjxDo(id){const P=S.player,j=pjxById(id),p=W.player;if(!j||P.pjx!==j.id
   if(j.kind==='rig'){const R=prRig(j.rigId);if(!R)return'That rig is gone.';if((P.cargo.plate||0)<PJX.rigPl||(P.cargo.hy||0)<PJX.rigHy)return`You need ${PJX.rigPl} Alloy Plate and ${PJX.rigHy} t of Hydrane.`;
     inv.take(P.cargo,'plate',PJX.rigPl);inv.take(P.cargo,'hy',PJX.rigHy);inv.add(R.silo,'plate',PJX.rigPl);inv.add(R.silo,'hy',PJX.rigHy);R.worn=0;pjxDone(j,PJX.rig+PJX.rigPl*baseValue('plate')+PJX.rigHy*baseValue('hy'),'Rig repaired');return''}
   if(j.kind==='envoy'){j.aboard=1;return`✓ The envoy is aboard. Dock at ${j.side==='player'?'one of your Stations':pjxA(sideName(j.side))+' station'}.`}return''}
-{const o=dockAction;dockAction=function(act,arg){if(act==='pjxtake'){dockErr=pjxTake(arg);return}if(act==='pjxdo'){dockErr=pjxDo(arg);return}
+{DOCK_ACT.on(["pjxdo","pjxdrop","pjxtake"],o=>function(act,arg){if(act==='pjxtake'){dockErr=pjxTake(arg);return}if(act==='pjxdo'){dockErr=pjxDo(arg);return}
   if(act==='pjxdrop'){const j=pjxById(arg),P=S.player;if(j&&P.pjx===j.id){if(j.kind==='evac'&&j.aboard){const c=coById(j.colId);if(c)c.pop+=j.aboard/1000;j.aboard=0}j.taken=null;P.pjx=null;j.until=Math.max(j.until,S.T+300);if(STAND_POW.includes(j.by))standAdd(j.by,-2,'you dropped a job',P);dockErr='Job dropped.'}return}
-  return o.apply(this,arguments)}}
+  return o.apply(this,arguments)},'493_handover');}
 // ---- docking finishes some jobs: evacuees, pods and envoys are handed over at a station
 function pjxOnDock(){const P=S.player,j=pjxMine(P);if(!j||!P.docked)return;const R=S.stations[P.sector],st=P.docked==='station'&&R?R.owner:null;
   if(j.kind==='evac'&&j.aboard&&st===j.by){const n=j.aboard,c=coById(j.colId),to=(S.cols||[]).find(x=>x!==c&&x.owner===j.by);if(to)to.pop+=n/1000;j.aboard=0;j.trips--;const pay=pjxPay(j,n*PJX.evPer,P);
@@ -110,7 +110,7 @@ function pjxFly(dt){const P=S.player,j=pjxMine(P),p=W&&W.player;if(!j||!p||!p.al
       for(let i=0;i<j.pts.length;i++){const q=j.pts[i];if(j.got.includes(i))continue;if(hyp(p.x-q.x,p.z-q.z)<PJX.recR){q.h+=dt;if(q.h>=PJX.recHold){j.got.push(i);flash(`Defence point ${j.got.length} of 3 scouted.`)}}else q.h=0}}
     else if(j.got.length>=3)pjxDone(j,PJX.rec,`Gate recon of ${PLANETS[j.sid].name} done`)}}
 {const o=playerUpdate;playerUpdate=function(dt){const r=o.apply(this,arguments);try{if(!NET.cl)pjxFly(dt)}catch(e){console.error(e)}return r}}
-{const o=strategicTick;strategicTick=function(){const r=o.apply(this,arguments);try{if(!NET.cl&&S&&S.colV&&!S.training)pjxTriggers()}catch(e){console.error(e)}return r}}
+{TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(!NET.cl&&S&&S.colV&&!S.training)pjxTriggers()}catch(e){console.error(e)}return r},'493_handover');}
 // ---- markers on the surface
 {const o=pfHud;pfHud=function(){const r=o.apply(this,arguments);if(!S||!S.player||!W)return r;try{const P=S.player,j=pjxMine(P),p=W&&W.player,c0=octx;if(!j||!p||P.docked||W.sid!==j.sid||!pfIn(p))return r;c0.save();
   const g=(x,z)=>PF.Y+(pfGas(W.sid)?40:pfH(W.sid,x,z));

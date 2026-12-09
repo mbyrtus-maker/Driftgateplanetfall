@@ -70,7 +70,7 @@ function bmOpenTick(H){const q=H.Pl&&H.Pl.bmHid;if(!q)return;const was=H.bmWas;H
   const near=Math.hypot(H.x-q.x,H.z-q.z)<BMW.openR&&Math.abs((H.y||0)-q.y)<1.5;if(near&&!H.bmOpen){H.bmOpen=1;bmFx(H,'open',q)}else if(!near)H.bmOpen=0}
 for(const ST of[DR_SITE,CW_SITE]){const d=ST.def,o=d.tick;d.tick=function(H){const r=o?o.apply(this,arguments):undefined;try{bmDroneTick(H);bmShowTick(H);bmOpenTick(H)}catch(e){lrErr(e)}return r}}
 // the act: 'bmway' arg placeKey|how (a guest's drone find; done by the host in the guest's name)
-{const o=dockAction;dockAction=function(act,arg){if(act==='bmway'){const[pk,how]=String(arg).split('|');if(!vdPlaceK(pk)||!bmPlaceHas(vdPlaceK(pk))){dockErr='';return}bmLearn(S.player,pk,how==='drone'?'drone':'rumour');dockErr='';return}return o.apply(this,arguments)}}
+{DOCK_ACT.on(["bmway"],o=>function(act,arg){if(act==='bmway'){const[pk,how]=String(arg).split('|');if(!vdPlaceK(pk)||!bmPlaceHas(vdPlaceK(pk))){dockErr='';return}bmLearn(S.player,pk,how==='drone'?'drone':'rumour');dockErr='';return}return o.apply(this,arguments)},'775_bmway');}
 try{if(typeof CO_REMOTE!=='undefined')CO_REMOTE.add('bmway')}catch(e){}
 // ---- the storyline: learning a way in is part of buying a chart from a black-market dealer
 try{const st=ACTS.flatMap(a=>a.steps).find(s=>s[0]==='ii_chart');if(st){st[1]='Learn the hidden way into a black market (a rumour, a lead, a drone scan), and buy a chart from a black-market dealer';st[3]=P=>stCt(P,'chart')>=1&&stCt(P,'bmway')>=1}}catch(e){}

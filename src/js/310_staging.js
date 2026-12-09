@@ -28,7 +28,7 @@ function stgTick(){if(!STG.on)return;S.stg=S.stg||{};for(const f of[...FAC_IDS,'
   const key='stg:'+R.sid;if(haulBusy(key))continue;const home=S.econ.stock[f],ds=dStore(R),load={};if(!home)continue;
   for(const k in STG.kit){const lack=STG.kit[k]-(ds[k]||0);if(lack<=0)continue;const spare=Math.max(0,(home[k]||0)-STG.kit[k]);const n=Math.min(lack,spare);if(n>0)load[k]=inv.take(home,k,n)}
   if(Object.keys(load).length)haulSend(f,stgHome(f),R.sid,load,key,'staging')}}
-{const o=strategicTick;strategicTick=function(){const x=o.apply(this,arguments);try{if(!NET.cl&&!S.training){vfTick();stgTick()}}catch(e){console.error(e)}return x}}
+{TICK_H.on(null,o=>function(){const x=o.apply(this,arguments);try{if(!NET.cl&&!S.training){vfTick();stgTick()}}catch(e){console.error(e)}return x},'310_staging');}
 // an offensive launches from the forward depot when its staging stock can field the whole force
 {const o=prwStrikeStart;prwStrikeStart=function(ev){try{const g=S.stg&&S.stg[ev.att],R=g&&g.sid&&S.stations[g.sid];
   if(R&&R.owner===ev.att&&R.sid!==ev.sector&&Object.keys(ev.force).length){const ds=dStore(R),hf=HOP[R.sid][ev.sector],hh=HOP[stgHome(ev.att)]?HOP[stgHome(ev.att)][ev.sector]:99;

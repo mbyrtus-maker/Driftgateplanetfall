@@ -55,7 +55,7 @@ function brMake(P,k,n){const I=ITEMS[k],R=brMyBase(P);if(!I||I.brand==null)retur
   const N=brSlot(P);if(N==null||I.brand!==N)return'That is another company\'s brand.';const g=I.grade||1,cap=brGradeCap(R);if(g>cap)return`${R.name}'s workshop builds up to grade ${cap}.`;
   const r=I.recipe,srcs=[P.cargo,R.stock];if(!Object.keys(r).length)return'Nothing to build.';let made=0;const lim=n==='max'?999:Math.max(1,Math.round(+n||1));
   while(made<lim&&haveIn(r,srcs)){takeFrom(r,srcs);inv.add(R.stock,k,1);made++}return made?`✓ Built ${made} ${I.name} into ${R.name}'s store.`:`Not enough materials for the ${I.name}.`}
-{const o=dockAction;dockAction=function(act,arg){if(act==='make'&&!S.unb){const[k,n]=String(arg).split(':'),I=ITEMS[k];if(I&&I.brand!=null){dockErr=brMake(S.player,k,n);return}}return o.apply(this,arguments)}}
+{DOCK_ACT.on(["make"],o=>function(act,arg){if(act==='make'&&!S.unb){const[k,n]=String(arg).split(':'),I=ITEMS[k];if(I&&I.brand!=null){dockErr=brMake(S.player,k,n);return}}return o.apply(this,arguments)},'415_brand2');}
 let brFabG=1;
 function brFabOn(c,P){return!!(c&&c.baseOwner&&!S.unb&&brMyBase(P)&&brSlot(P)!=null)}
 function brFabHtml(c,P){const R=brMyBase(P),N=brSlot(P);if(!R||N==null)return'';const cap=brGradeCap(R);brFabG=clamp(brFabG,1,cap);const srcs=[P.cargo,R.stock];
@@ -66,7 +66,7 @@ function brFabHtml(c,P){const R=brMyBase(P),N=brSlot(P);if(!R||N==null)return'';
     h+=`<tr><td class="iname">${sw(id)}${esc(ITEMS[id].name)}<span class="mass">${MK_GN[grp]} · ${mass(id)} t</span></td><td>${Object.keys(r).map(i=>chip(i,r[i],countIn(i,srcs))).join('')}</td><td class="r num">${countIn(id,srcs)}</td>
       <td><div class="act"><button class="btn sm" data-act="make" data-arg="${id}:1" ${can?'':'disabled'}>Make 1</button><button class="btn sm" data-act="make" data-arg="${id}:max" ${can?'':'disabled'}>Make max</button></div></td></tr>`}
   h+=`</tbody></table></div>`;if(!any)h+=`<div class="empty">Nothing of your brand comes in grade ${brFabG}.</div>`;return h}
-{const o=dockClick;dockClick=function(act,arg){if(act==='brfabg'){brFabG=+arg||1;renderDock();return}return o.apply(this,arguments)}}
+{DOCKCLICK_H.on(null,o=>function(act,arg){if(act==='brfabg'){brFabG=+arg||1;renderDock();return}return o.apply(this,arguments)},'415_brand2');}
 // ---- the Brand screen
 function brKindsIn(grp){return BR_KINDS.filter(k=>{const s=brStd(k);return s&&ITEMS[s]&&mkGroup(s)===grp})}
 let brCat='p_wpn',brPick=null;
@@ -126,10 +126,10 @@ function brRdTick(){if(NET.cl||!S.brands||S.training||S.unb)return;const T=S.T;
         takeFrom(rc,[R.stock]);inv.addAll(P2.proto,rc);P2.got=1;P2.wait=0}P2.stage='trials';P2.until=T+rnd(...RD.trial);continue}
     if(P2.stage==='trials'){(B.g=B.g||{})[P2.k]=P2.g;inv.addAll(R.stock,{});const rc=ITEMS[gid].recipe;inv.addAll(R.stock,P2.proto);P2.proto={};if(haveIn(rc,[R.stock])){takeFrom(rc,[R.stock]);inv.add(R.stock,gid,1)}
       B.rd=null;brRdFeed({rd:P2},`✓ R&D done: your brand launches the ${ITEMS[gid].name}. The prototype is in ${R.name}'s store; the workshop builds it from now on.`,'ok')}}}
-{const o=strategicTick;strategicTick=function(){const r=o.apply(this,arguments);try{brRdTick()}catch(e){console.error(e)}return r}}
+{TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{brRdTick()}catch(e){console.error(e)}return r},'415_brand2');}
 // the prototype's components are counted while they sit in the lab
-{const o=ledger;ledger=function(){const r=o.apply(this,arguments);try{const L=r.L.Stations;for(const n in S.brands||{}){const P2=S.brands[n]&&S.brands[n].rd;if(!P2||!P2.proto)continue;const v=invVec(P2.proto);for(const e of RAWS){L[e]+=v[e];r.tot[e]+=v[e]}}}catch(e){}return r}}
-{const o=dockAction;dockAction=function(act,arg){if(act==='brrd'){dockErr=brRdStart(S.player,arg);return}return o.apply(this,arguments)}}
+{LEDGER_H.on(null,o=>function(){const r=o.apply(this,arguments);try{const L=r.L.Stations;for(const n in S.brands||{}){const P2=S.brands[n]&&S.brands[n].rd;if(!P2||!P2.proto)continue;const v=invVec(P2.proto);for(const e of RAWS){L[e]+=v[e];r.tot[e]+=v[e]}}}catch(e){}return r},'415_brand2');}
+{DOCK_ACT.on(["brrd"],o=>function(act,arg){if(act==='brrd'){dockErr=brRdStart(S.player,arg);return}return o.apply(this,arguments)},'415_brand2');}
 {const o=coClick;coClick=function(act,arg){if(act==='brrd'){if(NET.cl){netSend({t:'act',act,arg});coErr='Working…';renderCompany();return}dockAction(act,arg);coErr=dockErr;renderCompany();return}return o.apply(this,arguments)}}
 // building waits for the research
 {const o=brItemAt;brItemAt=function(N,k,g){if(g>brResG(N,k))return null;return o.apply(this,arguments)}}

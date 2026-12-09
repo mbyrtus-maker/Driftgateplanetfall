@@ -30,7 +30,7 @@ function surgeHarvest(){const g=surgeOf();for(const id of surgeZone()){const d=S
 // make n of an item in a store from what the store holds, its parts first
 function surgeCraft(st,item,n){const r=ITEMS[item]&&ITEMS[item].recipe;if(!r)return;let k=0;while((st[item]||0)<n&&k<200){k++;for(const x in r)if((st[x]||0)<r[x])surgeCraft(st,x,r[x]);if(!haveIn(r,[st]))return;takeFrom(r,[st]);inv.add(st,item,1)}}
 function surgeFit(ld,srcs,st){if(haveIn(ld,srcs))return true;for(const x in ld){let have=0;for(const s of srcs)have+=s[x]||0;if(have<ld[x])surgeCraft(st,x,(st[x]||0)+ld[x]-have)}return haveIn(ld,srcs)}
-{const o=ledger;ledger=function(){const r=o.apply(this,arguments);try{const L=r.L['Faction & Unbound stores'],v=invVec((S.surge&&S.surge.store)||{});for(const e of RAWS){L[e]+=v[e];r.tot[e]+=v[e]}}catch(e){}return r}}
+{LEDGER_H.on(null,o=>function(){const r=o.apply(this,arguments);try{const L=r.L['Faction & Unbound stores'],v=invVec((S.surge&&S.surge.store)||{});for(const e of RAWS){L[e]+=v[e];r.tot[e]+=v[e]}}catch(e){}return r},'319_surge');}
 // the target: on the edge of Brood space, held by someone else, with something to take
 function surgeTargets(){const g=surgeOf(),c=[];for(const d of SECTOR_DEFS){const sid=d.id;if(broodHeld(sid)||!NEIGH[sid].some(n=>broodHeld(n)))continue;
     const R=S.stations[sid],oid=OUT_BY_SECTOR[sid],o=oid&&S.outposts[oid];let tgt=null;
@@ -56,7 +56,7 @@ function surgeTick(){if(NET.cl||!S||S.training)return;const g=surgeOf();surgeHar
   if(S.T-g.last<SURGE.gap||S.T<600)return;const bar=surgeBar();if(!g.half&&g.m>=bar*.5){g.half=1;allFeed('The Bloom stirs: the war\'s dead are feeding it.','news')}
   if(g.m>=bar&&S.T>=(g.retry||0)){if(surgeLaunch())g.half=0;else g.retry=S.T+120}}
 function surgeFell(ev){if(!ev.st&&!ev.target)return false;if(ev.st){const R=S.stations[ev.st];return!R||R.owner==='brood'}const o=S.outposts[ev.target];return!!o&&o.owner==='brood'}
-{const o=strategicTick;strategicTick=function(){const x=o.apply(this,arguments);try{surgeTick()}catch(e){console.error(e)}return x}}
+{TICK_H.on(null,o=>function(){const x=o.apply(this,arguments);try{surgeTick()}catch(e){console.error(e)}return x},'319_surge');}
 // the gauge on the galaxy map
 {const o=mapSectorNow;mapSectorNow=function(sid){let h=o.apply(this,arguments);try{if(DEF[sid].kind==='hive'||broodHeld(sid)){const g=surgeOf(),p=Math.min(100,Math.round(g.m/surgeBar()*100));h+=`<span>The Bloom stirs</span><b style="color:${FACTIONS.brood.col}">${g.live?'surging now':p+'% to the next surge'}</b>`}}catch(e){}return h}}
 // ---- a surge that breaks through digs in (user, 6 Nov 2026): the Brood keeps what a surge wins

@@ -297,12 +297,12 @@ addEventListener('keyup',ev=>{const B=W&&W.cvBr;if(B){B.keys[ev.code]=false;ev.s
 addEventListener('mousemove',ev=>{const B=W&&W.cvBr;if(!B||cvConOpen())return;const k=.0024;if(document.pointerLockElement){B.yaw-=ev.movementX*k;B.pitch=clamp(B.pitch-ev.movementY*k,-1.2,1.2)}else{B.yaw-=(ev.movementX||0)*k*1.4;B.pitch=clamp(B.pitch-(ev.movementY||0)*k*1.4,-1.2,1.2)}ev.stopImmediatePropagation()},true);
 addEventListener('mousedown',ev=>{const B=W&&W.cvBr;if(!B||cvConOpen())return;const g=$('gl');if(ev.target===g){try{if(!document.pointerLockElement&&g.requestPointerLock)g.requestPointerLock()}catch(e){}ev.stopImmediatePropagation();ev.preventDefault()}},true);
 // each frame: the autopilot holds course; you walk the deck
-{const o=worldUpdate;worldUpdate=function(dt){const r=o.apply(this,arguments);try{const B=W&&W.cvBr,p=W&&W.player;if(B){if(!p||S.player.cls!=='corvette'||S.player.docked||W.dead||!p.alive){cvBrLeave(true);return r}
+{WORLD_H.on(null,o=>function(dt){const r=o.apply(this,arguments);try{const B=W&&W.cvBr,p=W&&W.player;if(B){if(!p||S.player.cls!=='corvette'||S.player.docked||W.dead||!p.alive){cvBrLeave(true);return r}
     qCopy(p.q,B.q);p.vx=B.vx;p.vy=B.vy;p.vz=B.vz;if(cvConOpen())return r;const K=B.keys,f=(K.KeyW||K.ArrowUp?1:0)-(K.KeyS||K.ArrowDown?1:0),s=(K.KeyD?1:0)-(K.KeyA?1:0);
     if(K.ArrowLeft)B.yaw+=1.8*dt;if(K.ArrowRight)B.yaw-=1.8*dt;const sy=Math.sin(B.yaw),cy=Math.cos(B.yaw),v=CVBR.walk*dt*((f&&s)?.71:1);
     let nx=B.x+(sy*f-cy*s)*v,nz=B.z+(cy*f+sy*s)*v;{const q=cvBrWalkOK(B,nx,nz);nx=q[0];nz=q[1]}
     for(const[x0,z0,hw,hd]of cvBrSolids(S.unb?'pirate':S.player.faction)){const hw2=hw+CVBR.body,hd2=hd+CVBR.body;if(Math.abs(nx-x0)<hw2&&Math.abs(nz-z0)<hd2){if(Math.abs(B.x-x0)>=hw2)nx=B.x;else nz=B.z}}
-    if(Math.hypot(nx-B.x,nz-B.z)>0)B.bob=(B.bob||0)+dt*8;B.x=nx;B.z=nz}}catch(err){console.error(err)}return r}}
+    if(Math.hypot(nx-B.x,nz-B.z)>0)B.bob=(B.bob||0)+dt*8;B.x=nx;B.z=nz}}catch(err){console.error(err)}return r},'583_cvbridge');}
 // the camera at your eyes; your hull hidden around you (12_render.js asks cvBrHide)
 function cvBrHide(e){return false}
 // ---- (user, 29 Nov 2026) "The corvette bridge doesn't show the outside of the ship from the helm view." The hull is about
@@ -379,8 +379,8 @@ function cvLeaveKey(){const P=S.player;if(!W||P.cls!=='corvette'||P.docked||W.de
 addEventListener('keydown',ev=>{try{if(ev.repeat||ev.ctrlKey||ev.altKey||ev.metaKey||!running||!S||!W)return;const t=ev.target;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.tagName==='SELECT'||t.isContentEditable))return;
   if(keyOf(ev.code)!=='Minus')return;if(cvLeaveKey()){ev.preventDefault();ev.stopImmediatePropagation()}}catch(e){console.error(e)}},true);
 // the Command panel's quick keys list the corvette's own keys while you fly one
-{const o=hudUpdate;hudUpdate=function(){const r=o.apply(this,arguments);try{const k=$('cKeys'),P=S&&S.player;if(!k)return r;let el=k.querySelector('.cvk');
+{HUD_H.on(null,o=>function(){const r=o.apply(this,arguments);try{const k=$('cKeys'),P=S&&S.player;if(!k)return r;let el=k.querySelector('.cvk');
   const on=P&&P.cls==='corvette'&&!P.docked;if(!on){if(el)el.remove();return r}const t=`<kbd>${esc(kb('cvleave'))}</kbd>${W&&(W.cvBr||W.cvSeat)?'Back to the helm':'Leave seat'}`;
   if(!el){el=document.createElement('div');el.className='cvk';k.appendChild(el)}if(el.innerHTML!==t)el.innerHTML=t;
-  for(const[c,id,l]of[['cvk2','cvcon','Corvette console'],['cvk3','cvhold',P.cvHold?'Hold fire: ON':'Hold fire']]){let d=k.querySelector('.'+c);if(!d){d=document.createElement('div');d.className=c;k.appendChild(d)}const h=`<kbd>${esc(kb(id))}</kbd>${l}`;if(d.innerHTML!==h)d.innerHTML=h}}catch(e){}return r}}
-{const o=hudUpdate;hudUpdate=function(){const r=o.apply(this,arguments);try{const P=S&&S.player;if(!(P&&P.cls==='corvette'&&!P.docked)){const k=$('cKeys');if(k)for(const c of['cvk2','cvk3']){const d=k.querySelector('.'+c);if(d)d.remove()}}}catch(e){}return r}}
+  for(const[c,id,l]of[['cvk2','cvcon','Corvette console'],['cvk3','cvhold',P.cvHold?'Hold fire: ON':'Hold fire']]){let d=k.querySelector('.'+c);if(!d){d=document.createElement('div');d.className=c;k.appendChild(d)}const h=`<kbd>${esc(kb(id))}</kbd>${l}`;if(d.innerHTML!==h)d.innerHTML=h}}catch(e){}return r},'583_cvbridge');}
+{HUD_H.on(null,o=>function(){const r=o.apply(this,arguments);try{const P=S&&S.player;if(!(P&&P.cls==='corvette'&&!P.docked)){const k=$('cKeys');if(k)for(const c of['cvk2','cvk3']){const d=k.querySelector('.'+c);if(d)d.remove()}}}catch(e){}return r},'583_cvbridge');}

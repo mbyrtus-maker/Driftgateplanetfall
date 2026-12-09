@@ -17,7 +17,7 @@ const MK_GN={parts:'Parts',ore:'Ore',comp:'Components',p_drive:'Drive',p_reactor
 // prices seen here, while docked (a minute apart, 30 readings)
 function mkWatch(){const P=S.player;if(!P||!P.docked||S.unb)return;let c;try{c=dockCtx()}catch(e){return}if(!c||!c.market)return;const key=P.sector;P.pxh=P.pxh||{};const H=P.pxh[key]=P.pxh[key]||{T:0,p:{}};if(S.T-H.T<60)return;H.T=S.T;
   for(const k of Object.keys(c.market)){if(!(c.market[k]>0)||!ITEMS[k])continue;const a=H.p[k]=H.p[k]||[];a.push(mSell(c,k));if(a.length>30)a.shift()}}
-{const o=strategicTick;strategicTick=function(){const r=o.apply(this,arguments);try{mkWatch()}catch(e){}return r}}
+{TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{mkWatch()}catch(e){}return r},'211_market2');}
 function mkScan(P,k){const I=P.pintel||{},L=[];for(const sid in I){const x=I[sid];if(x&&x.s&&x.s[k]>0)L.push({sid,s:x.s[k],T:x.T})}return L}
 function mkHtml(c,P){const st=c.market,srcs=[P.cargo,c.storage],p=W.player,cap=p.st.cargo,used=invMass(P.cargo);
   const items=ITEM_ORDER.filter(k=>k!=='beacon'&&!String(k).startsWith('bc_')&&!MUNITIONS.has(k)&&ITEMS[k]&&((st[k]||0)>0||countIn(k,srcs)>0));
@@ -66,15 +66,15 @@ function mkHtml(c,P){const st=c.market,srcs=[P.cargo,c.storage],p=W.player,cap=p
   // Control Markers, where they're sold: a line under the tiles (the buy, load and hull-fix buttons the table had)
   if(mkFilter==='p_util'&&claimSold(c,P))h+=`<div class="mkbest" style="margin-top:14px;align-items:center;gap:10px"><span style="display:inline-flex;gap:8px;align-items:center">${gIcon('beacon',18)}<b>Control Marker</b> <span class="mass" style="margin:0">${mass('beacon')} t · takes an unclaimed or breached outpost · you ${P.cargo.beacon||0} · hangar ${c.storage.beacon||0}</span></span><span class="act"><button class="btn sm" data-act="buybeacon" ${P.credits>=CLAIM_PRICE?'':'disabled'}>Buy 1 · ${fmt(CLAIM_PRICE)} cr</button>${P.cargo.beacon?'':(c.storage.beacon?(beaconCls(P.cls)?`<button class="btn sm" data-act="mv" data-arg="beacon:out:1">Load</button>`:(f=>f?`<button class="btn sm" data-act="${f[0]}" data-arg="${f[1]}">${esc(f[2])}</button>`:'<span class="mass" style="margin:0">fighters and bombers only</span>')(hullFix(c,P,beaconCls,'interceptor'))):'')}</span></div>`;
   return h}
-{const o=renderDock;renderDock=function(){const r=o.apply(this,arguments);try{if(dockTab!=='market'||S.unb||mkView!=='tiles')return r;const c=dockCtx(),P=S.player,B=$('dBody');if(!c||!c.market||!B)return r;
+{RDOCK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(dockTab!=='market'||S.unb||mkView!=='tiles')return r;const c=dockCtx(),P=S.player,B=$('dBody');if(!c||!c.market||!B)return r;
   const keep=[];let seen=false;for(const el of B.children){if(/Makers' works here/.test(el.textContent||'')&&el.classList.contains('h3'))seen=true;if(seen)keep.push(el)}
   const salv=[...B.querySelectorAll('p.note')].filter(n=>/aren't traded/.test(n.textContent));const salvAct=salv.length?salv[0].nextElementSibling:null;
   const host=document.createElement('div');host.innerHTML=mkHtml(c,P);const tailBox=document.createElement('div');tailBox.style.marginTop='18px';
   for(const el of keep)tailBox.appendChild(el);if(salv[0]){tailBox.appendChild(salv[0]);if(salvAct)tailBox.appendChild(salvAct)}
-  B.innerHTML='';B.appendChild(host);B.appendChild(tailBox);const q=$('mkQ');if(q){q.addEventListener('change',e=>{mkQty=+e.target.value;renderDock()});q.addEventListener('input',e=>{const l=q.previousElementSibling&&q.previousElementSibling.querySelector('b');if(l)l.textContent=e.target.value})}}catch(err){console.error(err)}return r}}
-{const o=dockClick;dockClick=function(act,arg){if(act==='fabk'){fabKind=arg||null;renderDock();return}if(act==='mksel'){mkSel=arg;mkQty=1;renderDock();return}if(act==='mkf'){mkFilter=arg;renderDock();return}if(act==='mkview'){mkView=arg;renderDock();return}return o.apply(this,arguments)}}
+  B.innerHTML='';B.appendChild(host);B.appendChild(tailBox);const q=$('mkQ');if(q){q.addEventListener('change',e=>{mkQty=+e.target.value;renderDock()});q.addEventListener('input',e=>{const l=q.previousElementSibling&&q.previousElementSibling.querySelector('b');if(l)l.textContent=e.target.value})}}catch(err){console.error(err)}return r},'211_market2');}
+{DOCKCLICK_H.on(null,o=>function(act,arg){if(act==='fabk'){fabKind=arg||null;renderDock();return}if(act==='mksel'){mkSel=arg;mkQty=1;renderDock();return}if(act==='mkf'){mkFilter=arg;renderDock();return}if(act==='mkview'){mkView=arg;renderDock();return}return o.apply(this,arguments)},'211_market2');}
 // the table view gets a way back
-{const o=renderDock;renderDock=function(){const r=o.apply(this,arguments);try{if(dockTab==='market'&&!S.unb&&mkView==='table'){const B=$('dBody');if(B)B.insertAdjacentHTML('afterbegin',`<div class="act" style="margin-bottom:8px"><button class="btn sm" data-act="mkview" data-arg="tiles">Tiles view</button></div>`)}}catch(e){}return r}}
+{RDOCK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(dockTab==='market'&&!S.unb&&mkView==='table'){const B=$('dBody');if(B)B.insertAdjacentHTML('afterbegin',`<div class="act" style="margin-bottom:8px"><button class="btn sm" data-act="mkview" data-arg="tiles">Tiles view</button></div>`)}}catch(e){}return r},'211_market2');}
 // ---- (user, 8 Nov 2026: "the parts don't show their strengths and weaknesses over a standard part", in the market) the
 // Market's detail panel compares a part with the standard one: a maker's traits (strengths green, weaknesses red), what its
 // grade adds; for a system, the difference it makes to your current hull's stats against the standard grade 1 system.

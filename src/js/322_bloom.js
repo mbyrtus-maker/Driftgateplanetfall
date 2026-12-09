@@ -47,7 +47,7 @@ function isBroodStore(s){if(!s||!S||!S.econ)return false;if(s===S.econ.stock.bro
   try{const bs=srcs.filter(isBroodStore);if(!bs.length)return r;const want={};for(const k in req){let h=0;for(const s of srcs)h+=s&&s[k]||0;if(h<req[k])want[k]=req[k]-h}
     const hv=S.econ.stock.brood,pools=[...bs.filter(s=>s!==hv),...(phBroodNear(bs)?[hv]:[])];if(!bloomGrow(bs[0],want,pools,bloomHold(BRP)))return false}catch(e){console.error(e);return r}
   return o.apply(this,arguments)}}
-{const o=ledger;ledger=function(){const r=o.apply(this,arguments);try{const L=r.L['Faction & Unbound stores'];for(const e of RAWS){const d=(S.bxm&&S.bxm[e])||0;L[e]+=d;r.tot[e]+=d}}catch(e){}return r}}
+{LEDGER_H.on(null,o=>function(){const r=o.apply(this,arguments);try{const L=r.L['Faction & Unbound stores'];for(const e of RAWS){const d=(S.bxm&&S.bxm[e])||0;L[e]+=d;r.tot[e]+=d}}catch(e){}return r},'322_bloom');}
 // the step each kind of build belongs to
 function bloomStep(step,fn){return function(){const p=BRP;BRP=step;try{return fn.apply(this,arguments)}finally{BRP=p}}}
 grKit=bloomStep('def',grKit);mrKit=bloomStep('def',mrKit);dispatchResponse=bloomStep('def',dispatchResponse);ogGuardTick=bloomStep('def',ogGuardTick);
@@ -62,7 +62,7 @@ function bloomGrowTick(){if(NET.cl||!S||S.training)return;const A=S.ai.brood=S.a
   const u=bloomNextUp();if(!u)return;const{R,k}=u,cost=bloomPay(R,u.m,'up');if(!cost)return;
   inv.addAll(R.fort,cost);devOf(R)[k]++;if(R.wk&&R.wk[k]!==undefined)R.wk[k]+=WK_HP[k];applyDev(R);
   sidFeed(R.sid,`⚠ ${R.name} in ${DEF[R.sid].name} has grown ${k==='def'?'more spore batteries':'a thicker carapace'} (level ${depotLevel(R)}).`,'warn')}
-{const o=strategicTick;strategicTick=function(){const r=o.apply(this,arguments);try{bloomGrowTick()}catch(e){console.error(e)}return r}}
+{TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{bloomGrowTick()}catch(e){console.error(e)}return r},'322_bloom');}
 CAP_BROOD_OWN=true;
 // capitals, once defence and the next node upgrade are covered
 function bloomCapTick(){if(NET.cl||!S||S.training)return;const T=S.T,f='brood',A=S.ai.brood=S.ai.brood||{};if(T<(A.capT||0))return;A.capT=T+rnd(40,70);
@@ -70,4 +70,4 @@ function bloomCapTick(){if(NET.cl||!S||S.training)return;const T=S.T,f='brood',A
   const fr=L.filter(bloomFront),P=(fr.length?fr:L).slice().sort((a,b)=>invMass(dStore(b))-invMass(dStore(a)));for(const R of P){const kit=bloomPay(R,c.m,'cap');if(!kit)continue;
     S.events.push({id:S.nextId++,type:c.type,t0:T,yard:f,att:f,sector:R.sid,force:kit,until:T+(c.type==='escbuild'?ESCORT_TIME:FRIGATE_TIME),stage:'building',bloom:1});
     sidFeed(R.sid,`⚠ ${R.name} in ${DEF[R.sid].name} is swelling: the Brood is growing a ${c.type==='escbuild'?'Prowler':'Leviathan'} there.`,'warn');return}}
-{const o=strategicTick;strategicTick=function(){const r=o.apply(this,arguments);try{bloomCapTick()}catch(e){console.error(e)}return r}}
+{TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{bloomCapTick()}catch(e){console.error(e)}return r},'322_bloom');}

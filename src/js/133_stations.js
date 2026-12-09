@@ -30,10 +30,10 @@ function capBuild(P,R,kind){if(!isPSta(R)||!hasB(R,'yard'))return'Capital ships 
   if(kind==='esc'&&S.frigates.filter(t=>fMine(t)&&isEsc(t)).length>=ESC_CAP.player)return`You can keep ${ESC_CAP.player} escorts.`;if(kind!=='esc'&&S.frigates.filter(t=>fMine(t)&&isCar(t)).length>=1)return'You can keep one carrier.';
   if(!haveIn(cost,srcs))return`It needs ${lackText(cost,Object.assign({},R.stock,P.cargo))}.`;S.yards[k]=S.yards[k]||{sector:R.sid,fort:{},pst:R.sid};const force={};takeFrom(cost,srcs);inv.addAll(force,cost);
   S.events.push({id:S.nextId++,type,t0:S.T,yard:k,att:k,sector:R.sid,force,until:S.T+(kind==='esc'?ESCORT_TIME:FRIGATE_TIME),stage:'building'});return`✓ ${kind==='esc'?'An Escort':'A Carrier'} is laid down in your slip at ${R.name}.`}
-{const o=dockAction;dockAction=function(act,arg){const P=S.player;
+{DOCK_ACT.on(["capbld","stabld","staup"],o=>function(act,arg){const P=S.player;
   if(act==='staup'){dockErr=staUp(P,S.stations[arg]);return}
   if(act==='stabld'){const[sid,k]=String(arg).split(':');dockErr=staBuild(P,S.stations[sid],k);return}
-  if(act==='capbld'){const[sid,k]=String(arg).split(':');dockErr=capBuild(P,S.stations[sid],k);return}return o.apply(this,arguments)}}
+  if(act==='capbld'){const[sid,k]=String(arg).split(':');dockErr=capBuild(P,S.stations[sid],k);return}return o.apply(this,arguments)},'133_stations');}
 {const o=coClick;coClick=function(act,arg){if(['staup','stabld','capbld'].includes(act)){if(NET.cl){netSend({t:'act',act,arg});coErr='Working…';renderCompany();return}dockAction(act,arg);coErr=dockErr;renderCompany();return}return o.apply(this,arguments)}}
 // Holdings: each depot's road to a Station, and each Station's buildings and slips
 {const o=holdingsHtml;holdingsHtml=function(P){let h=o.apply(this,arguments);const D=myDepots(P);if(!D.length)return h;

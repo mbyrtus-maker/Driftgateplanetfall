@@ -41,7 +41,7 @@ function cellFree(P,how){const C=cellOf(P);if(!C)return;const R=cellPlace(C),wd=
   keyFeed(pkeyOf(P),'🔓 '+txt,'good');try{if(P===S.player&&$('dock').hidden)openDock('home')}catch(e){}try{save()}catch(e){}}
 function cellRansom(P){const C=cellOf(P);if(!C)return'';const to=S.econ.treasury[C.owner]!==undefined?C.owner:'neutral',paid=transfer('player',to,Math.min(C.ransom,Math.max(0,Math.floor(P.credits))));C.paid=paid;cellFree(P,'ransom');return''}
 // waited out: released when the time is up (the galaxy's own tick), standing lost with the captor
-{const o=strategicTick;strategicTick=function(){const r=o.apply(this,arguments);try{if(!NET.cl&&S)for(const P of allPilots()){const C=cellOf(P);if(C&&S.T>=C.until){try{standAdd(C.owner,-CELL.stand,'held in their cells',P)}catch(e){}cellFree(P,'wait')}}}catch(e){console.error(e)}return r}}
+{TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(!NET.cl&&S)for(const P of allPilots()){const C=cellOf(P);if(C&&S.T>=C.until){try{standAdd(C.owner,-CELL.stand,'held in their cells',P)}catch(e){}cellFree(P,'wait')}}}catch(e){console.error(e)}return r},'778_planart');}
 // the ship impounded: no undocking, no walking the station while you are held
 {const o=undock;undock=function(){if(cellOf(S.player)){flash('Your ship is impounded while you are held.',true);return}return o.apply(this,arguments)}}
 {const o=drEnter;drEnter=function(){if(cellOf(S.player)&&!(LR&&LR.mis&&LR.mis.cellEsc))return'You are held in a cell.';return o.apply(this,arguments)}}

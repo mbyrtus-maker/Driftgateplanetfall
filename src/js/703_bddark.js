@@ -28,13 +28,13 @@ function bdDarken(R,P){const sid=R.sid;S.coreDark=S.coreDark||{};S.coreDark[sid]
 {const o=grLive;grLive=function(){if(W&&bdDark(W.sid))return;return o.apply(this,arguments)}}
 {const o=mrLive;mrLive=function(){if(W&&bdDark(W.sid))return;return o.apply(this,arguments)}}
 {const o=upgStockTick;upgStockTick=function(){const hid=[];for(const sid in(S&&S.coreDark)||{}){const R=S.stations[sid];if(R&&R.kind==='core'&&bdDark(sid)){R.kind='coreDark';hid.push(R)}}try{return o.apply(this,arguments)}finally{for(const R of hid)R.kind='core'}}}
-{const o=strategicTick;strategicTick=function(){const r=o.apply(this,arguments);try{if(NET.cl||!S||!S.coreDark)return r;const dS=Math.max(0,S.T-(S.coreDarkT||S.T));S.coreDarkT=S.T;
+{TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(NET.cl||!S||!S.coreDark)return r;const dS=Math.max(0,S.T-(S.coreDarkT||S.T));S.coreDarkT=S.T;
     for(const sid in S.coreDark){const R=S.stations[sid];
       if(S.T>=S.coreDark[sid]){delete S.coreDark[sid];if(R){R.shield=Math.round(R.sMax*.3)}if(W&&W.sid===sid&&W.stationEnt)W.stationEnt.offline=0;allFeed(`${R?R.name:'The station'} is lit again.`,'news');continue}
       if(R)R.shield=0;if(W&&W.sid===sid&&W.stationEnt){W.stationEnt.shield=0;W.stationEnt.offline=Math.max(W.stationEnt.offline||0,W.t+5)}
       // its slip stops; haulers bound for it hold off a jump short
       for(const ev of S.events||[])if(ev.sector===sid&&ev.stage==='building'&&ev.until)ev.until+=dS;
-      for(const t of S.traders||[])if(t.to===sid&&t.leg>=t.path.length-2)t.next=Math.max(t.next,S.T+15)}}catch(e){console.error(e)}return r}}
+      for(const t of S.traders||[])if(t.to===sid&&t.leg>=t.path.length-2)t.next=Math.max(t.next,S.T+15)}}catch(e){console.error(e)}return r},'703_bddark');}
 // on the map's sector panel and the target line: how long it stays dark
 {const o=mpHtml;mpHtml=function(sid){const h=o.apply(this,arguments);try{if(bdDark(sid))return h.replace('<div class="note" style="margin:4px 0 10px">Held by',`<div class="note" style="margin:4px 0 6px;color:#ff9a8a"><b>Disabled: ${Math.ceil(bdDarkLeft(sid)/60)} min</b> · its command centre was stormed</div><div class="note" style="margin:4px 0 10px">Held by`)}catch(e){}return h}}
 // your companies come home from a disabled core (there is nothing to hold)

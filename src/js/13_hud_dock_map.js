@@ -6,7 +6,7 @@ function structRows(ref,selR){const L=[];for(const[E,id]of[[W.stationEnt,'S'],[W
 // (optimization pass, 28 Nov 2026) measured after the frame, not mid-frame (see ovlHud)
 let hudFitT=0;function hudFit(){const n=performance.now();if(n-hudFitT<250)return;hudFitT=n;setTimeout(hudFitNow,0)}
 function hudFitNow(){const cr=$('contacts'),br=$('hBR');if(!cr||!br||cr.offsetParent===null)return;const top=cr.getBoundingClientRect().top,b=br.getBoundingClientRect().top,h=Math.max(90,Math.floor(b-top-10));if(cr._mh!==h){cr._mh=h;cr.style.maxHeight=h+'px';cr.style.overflow='hidden'}}
-function hudUpdate(){hudFit();
+function hudUpdateBase(){hudFit();
   if(apOn!==apSaid){apSaid=apOn;say(apOn?'Engaging autopilot':'Disengaging autopilot')}
   const P=S.player,p=W.player,d=DEF[W.sid],oid=OUT_BY_SECTOR[W.sid],o=oid&&S.outposts[oid];
   $('hSec').textContent=d.name;
@@ -72,6 +72,8 @@ function hudUpdate(){hudFit();
   $('hPrompt').innerHTML=pr?`<span class="${alert?'alert':''}">${esc(pr)}</span>`:'';
   renderFeed();drawRadar();
 }
+// hudUpdate: one base and the layers each system adds (HUD_H.on(acts|null, o=>function(...){...}, file)), run as a chain; HUD_H.layers lists them
+const HUD_H=hookable(hudUpdateBase);function hudUpdate(){return HUD_H.chain('').apply(this,arguments)}
 
 // ---- goods bought on a market can't fill supply contracts or campaign drives: every pilot keeps a tally of what they bought.
 // Selling clears bought units first; the tally never exceeds what the pilot still owns. Undelivered campaign consignments are
@@ -136,7 +138,7 @@ function openDock(tab){dockErr='';if($('dock').hidden)dockTab=tab||'home';if(S&&
 // picked job's details and its button sit beside the list. Jobs this hull can't do stay listed, dimmed, saying what they need.
 let jobFilter='all',jobSort='pay',jobSel=null;
 const JOB_TY={haul:'Haul',mine:'Mine',fight:'Fight',scout:'Scout'};
-function jobsList(c,P,srcs,hasOrders,hasMis){const f=P.sworn,out=[],hop=sid=>sid&&HOP[P.sector]&&HOP[P.sector][sid]!=null?HOP[P.sector][sid]:0,far=n=>n?`${n} jump${n>1?'s':''}`:'here',scout=isScoutCls(P.cls),C=myCamp(),m=C&&C.mv;
+function jobsListBase(c,P,srcs,hasOrders,hasMis){const f=P.sworn,out=[],hop=sid=>sid&&HOP[P.sector]&&HOP[P.sector][sid]!=null?HOP[P.sector][sid]:0,far=n=>n?`${n} jump${n>1?'s':''}`:'here',scout=isScoutCls(P.cls),C=myCamp(),m=C&&C.mv;
   if(m&&(hasOrders||hasMis)){const sid=m.sector||m.obj||m.to||null,ty=m.kind==='mine'?'mine':m.kind==='haul'?'haul':'fight';out.push({id:'camp',ty,pin:1,title:esc(m.title||'Campaign move'),sub:`${esc(FACTIONS[f].short)} campaign · ${controlCounts()[f]||0} of ${VIC_NEED} systems held`,hops:hop(sid),where:sid&&DEF[sid]?far(hop(sid)):'',pay:'bonus',payN:1e9,btn:m.acc.includes(pkey())?['campon','','Set course']:['campon','','Select job'],btn2:m.acc.includes(pkey())?['jdrop','c:'+m.id,'Drop job']:null,detail:()=>campDockHtml(c,P,srcs)})}
   if(c.contracts&&!S.unb){const fp=c.owner==='neutral',iss=fp||jobIssuers(c,P).includes(c.owner),list=S.contracts.filter(k=>fp?k.st===P.sector&&!k.blk:iss&&k.fac===c.owner&&(!k.st||(k.blk&&k.st===P.sector))),reqs=S.contracts.filter(k=>k.st&&k.st!==P.sector&&!k.blk),blks=S.contracts.filter(k=>k.blk&&!fp&&iss&&k.fac===c.owner&&k.st!==P.sector);
     for(const k of list){const have=k.st?fpDeliverable(P,k,srcs):deliverable(P,k.item,srcs),ok=have>=jobMin(k),n=Math.min(have,k.n);
@@ -167,6 +169,8 @@ function jobsList(c,P,srcs,hasOrders,hasMis){const f=P.sworn,out=[],hop=sid=>sid
         detail:()=>`<p class="note" style="margin:0">Fly with one of our supply convoys: each jump it makes with you in the system it leaves or enters counts. Raiders sent to intercept it meet you in the open. Command pays when it docks, if you were with it for at least ${Math.round(ESC_CV.need*100)}% of the jumps left when you signed on.</p>`})}}
   }
   return out}
+// jobsList: one base and the layers each system adds (JOBS_H.on(acts|null, o=>function(...){...}, file)), run as a chain; JOBS_H.layers lists them
+const JOBS_H=hookable(jobsListBase);function jobsList(c,P,srcs,hasOrders,hasMis){return JOBS_H.chain('').apply(this,arguments)}
 function jobsHtml(c,P,srcs,hasOrders,hasMis){const all=jobsList(c,P,srcs,hasOrders,hasMis),cnt=t=>t==='all'?all.length:all.filter(j=>j.ty===t).length;
   if(jobFilter!=='all'&&!JOB_TY[jobFilter])jobFilter='all';
   const L=all.filter(j=>jobFilter==='all'||j.ty===jobFilter).sort((a,b)=>(jobRank(a,P)-jobRank(b,P))||(b.pin||0)-(a.pin||0)||(!!a.need-!!b.need)||(jobSort==='dist'?(a.hops-b.hops)||(b.payN-a.payN):((b.ok?1:0)-(a.ok?1:0))||(b.payN-a.payN)));
@@ -243,7 +247,7 @@ function renderRepair(c,P,p){const r=repairCost(c,p),f=p.hull/p.st.hull,el=$('dR
   if(r.miss<1){el.innerHTML=`<span>Hull ${Math.round(p.hull)} / ${Math.round(p.st.hull)}</span><div class="hb"><i style="width:100%"></i></div>`;return}
   const afford=r.rate?Math.min(r.miss,Math.floor(P.credits/r.rate)):r.miss,lbl=!r.rate?'Repair hull · free':afford>=r.miss?`Repair hull · ${fmt(r.full)} cr`:afford>0?`Repair ${Math.round(afford)} hull · ${fmt(Math.ceil(afford*r.rate))} cr`:'Repair hull';
   el.innerHTML=`<span>Hull ${Math.round(p.hull)} / ${Math.round(p.st.hull)}</span><div class="hb"><i class="${f<.35?'low':''}" style="width:${f*100}%"></i></div><button class="btn" type="button" data-act="repair" ${afford<1?'disabled':''}>${lbl}</button>`}
-function renderDock(){
+function renderDockBase(){
   const c=dockCtx(),P=S.player,p=W.player,srcs=[P.cargo,c.storage];{const R=mR(c);if(R)mkOf(R)}   // local prices exist before the first sale, so what's shown is what's paid
   $('dTitle').textContent=c.name;$('dTitle').style.color=sideCol(c.owner);$('dSub').textContent=c.sub;
   $('dMeta').innerHTML=`<div>Credits<b class="amber">${fmt(P.credits)}</b></div><div>Hold<b>${invMass(P.cargo)}/${p.st.cargo} t</b></div><div>${c.storageName}<b>${invMass(c.storage)} t</b></div>${c.wallet?`<div>${sideName(c.wallet)} treasury<b>${fmt(S.econ.treasury[c.wallet])}</b></div>`:''}`;
@@ -361,9 +365,11 @@ function renderDock(){
   renderRepair(c,P,p);
   $('dBody').innerHTML=h;$('dErr').textContent=dockErr;$('dErr').className='err'+(dockErr.startsWith('✓')?' okmsg':'');
 }
+// renderDock: one base and the layers each system adds (RDOCK_H.on(acts|null, o=>function(...){...}, file)), run as a chain; RDOCK_H.layers lists them
+const RDOCK_H=hookable(renderDockBase);function renderDock(){return RDOCK_H.chain('').apply(this,arguments)}
 $('dock').addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b||b.disabled)return;if(b.dataset.act==='patron'){const i=document.getElementById('patName'),v=i?i.value:'';if(S&&S.player)S.player.patName=v;b.dataset.arg=String(b.dataset.arg||'').split('|')[0]+'|'+v.replace(/[|<>]/g,'').slice(0,24)}dockClick(b.dataset.act,b.dataset.arg||'')});
-function dockClick(act,arg){dockErr='';
+function dockClickBase(act,arg){dockErr='';
   if(act==='launch'){undock();return}
   if(act==='quit'){quitGame();return}
   if(act==='invite'){$('bInvite').click();dockErr=`Invite link copied: ${inviteURL(MP.code)}`;renderDock();return}
@@ -379,7 +385,9 @@ function dockClick(act,arg){dockErr='';
   if(NET.cl&&act==='csell'&&arg!=='yes'&&arg!=='no'){const q=csellQuote(P);if(!q.bare){csAsk=1;renderDock();return}}if(NET.cl&&act==='csell'&&arg==='no'){csAsk=0;renderDock();return}
   if(NET.cl){if(act==='csell')csAsk=0;netSend({t:'act',act,arg});dockErr='Working…';renderDock();return}
   dockAction(act,arg);renderDock()}
-function dockAction(act,arg){const c=dockCtx(),P=S.player,p=W.player,srcs=[P.cargo,c.storage];if(act==='fence'){unbFence(arg);return}if(act==='work'){unbBuildWork(arg);return}if(act==='launder'){unbLaunder();return}if(act==='unbvar'){unbBuyVar(arg);return}if(act==='callcap'){const[k,sid]=String(arg).split(':');callCap(k,sid);return}if(act==='unbhull'){unbHull(arg);return}if(act==='fixer'){unbFixer(arg);return}if(act==='hire'){hireBuy(c,arg);return}if(act==='hireend'){hireEnd();return}if(act==='patron'){patBuy(c,arg);return}if(act==='insure'){insBuy(c);return}
+// dockClick: one base and the layers each system adds (DOCKCLICK_H.on(acts|null, o=>function(...){...}, file)), run as a chain; DOCKCLICK_H.layers lists them
+const DOCKCLICK_H=hookable(dockClickBase);function dockClick(act,arg){return DOCKCLICK_H.chain('').apply(this,arguments)}
+function dockActionBase(act,arg){const c=dockCtx(),P=S.player,p=W.player,srcs=[P.cargo,c.storage];if(act==='fence'){unbFence(arg);return}if(act==='work'){unbBuildWork(arg);return}if(act==='launder'){unbLaunder();return}if(act==='unbvar'){unbBuyVar(arg);return}if(act==='callcap'){const[k,sid]=String(arg).split(':');callCap(k,sid);return}if(act==='unbhull'){unbHull(arg);return}if(act==='fixer'){unbFixer(arg);return}if(act==='hire'){hireBuy(c,arg);return}if(act==='hireend'){hireEnd();return}if(act==='patron'){patBuy(c,arg);return}if(act==='insure'){insBuy(c);return}
   if(act==='sell'&&S.unb&&c.owner==='neutral'){const k=String(arg).split(':')[0];if((P.stolen||{})[k]&&!(P.xpdr&&!((P.xpdrOut||0)>S.T))){dockErr='Stolen goods sell at a Freeport only under false colours (K).';return}}
   if(act==='sellhold'){let n=0,cr=0;const c0=P.credits;for(const k of holdSellable(c,P)){const q=P.cargo[k]||0;if(!q)continue;dockAction('sell',k+':'+q);n++}cr=P.credits-c0;if(!dockErr||dockErr.startsWith('✓'))dockErr=cr>0?`✓ Sold your hold for ${fmt(cr)} cr.`:'Nothing in your hold sells here.';return}
   if(act==='hullsw'){dockAction('bstore','');if(!String(dockErr).startsWith('✓'))return;const m=dockErr;dockAction('hull',arg);if(String(dockErr).startsWith('✓'))dockErr=m.split('.')[0]+'. '+dockErr;return}
@@ -448,6 +456,8 @@ function dockAction(act,arg){const c=dockCtx(),P=S.player,p=W.player,srcs=[P.car
     dockErr=`✓ Escort contract: the convoy is in ${DEF[t.sector].name}, bound for ${DEF[t.to].name}. Stay with it for ${E.need} jump${E.need>1?'s':''}.${t.sector!==P.sector?' Course set: launch and press J.':''} Target it and press ${kb('autopilot')} to fly in formation.`}
   else if(act==='fort'){const o=c.o,r=fortRecipe(o.level+1);if(takeFrom(r,srcs)){const v=invVec(r);for(const e2 of RAWS)o.fort[e2]+=v[e2];o.level++;const os=oStats(o);o.shield=os.sMax;o.hull=os.hMax;dockErr=`✓ ${o.name} fortified to level ${o.level}.`}}
 }
+// dockAction: one base and the layers each system adds (DOCK_ACT.on(acts|null, o=>function(...){...}, file)), run as a chain, only the layers for this act; DOCK_ACT.layers lists them
+const DOCK_ACT=hookable(dockActionBase);function dockAction(act,arg){return DOCK_ACT.chain(act).apply(this,arguments)}
 
 // ============================================================ map
 let mapSel=null,resetArm=false;
@@ -607,7 +617,7 @@ function renderMapSide(){
   if($('bReset'))$('bReset').onclick=()=>{if(!resetArm){resetArm=true;renderMapSide();return}resetArm=false;if(!S||!S.training)try{localStorage.removeItem(SAVE_KEY)}catch(e){}if(W)exitSector();W=null;S=null;running=false;$('map').hidden=true;$('hud').hidden=true;$('dock').hidden=true;buildSectorScene(null);showStart()};
 }
 function allPilots(){if(!S.pilots)return[S.player];const a=Object.values(S.pilots);if(S.player&&!a.includes(S.player))a.push(S.player);return a}
-function ledger(){
+function ledgerBase(){
   const z=()=>(rawZ());
   const L={'Asteroid fields':z(),'Drifting debris':z(),'Salvage crates':z(),'Capital wrecks':z(),'Faction & Unbound stores':z(),'Fleets in muster':z(),'Outposts':z(),'Stations':z(),'Outer drift (recycling)':z(),'Ships in this sector':z(),'Your ship, hold, vault':z()};
   for(const id in S.sectors){const s=S.sectors[id];for(const a of s.ast)invVec(a.ore,L['Asteroid fields']);for(const e of RAWS)L['Drifting debris'][e]+=s.debris[e]+((s.rsd&&s.rsd[e])||0)+((s.din&&s.din[e])||0);for(const c of s.crates)invVec(c.inv,L['Salvage crates']);for(const c of s.clouds||[])invVec(c.ore,L['Salvage crates']);for(const w of s.wrecks||[])for(const p of w.pts)invVec(p.ore,L['Capital wrecks'])}
@@ -623,6 +633,8 @@ function ledger(){
   for(const k in S.econ.treasury)credits+=S.econ.treasury[k];
   const tot=z();for(const k in L)for(const e of RAWS)tot[e]+=L[k][e];return{L,tot,credits};
 }
+// ledger: one base and the layers each system adds (LEDGER_H.on(acts|null, o=>function(...){...}, file)), run as a chain; LEDGER_H.layers lists them
+const LEDGER_H=hookable(ledgerBase);function ledger(){return LEDGER_H.chain('').apply(this,arguments)}
 
 // same-station round trips are flat for 10 minutes (lots are sold at one quoted price, so buying a lot and selling it straight
 // back, or the reverse, used to pay); between stations nothing changes

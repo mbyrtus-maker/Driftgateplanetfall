@@ -41,15 +41,15 @@ function ccRunsTick(){for(const r of ccRuns().slice()){if(S.T<r.next)continue;co
       r.state='back';r.next=S.T+CC.run*(r.hops+.5);continue}
     inv.addAll(c.store,r.load);if(invMass(r.load)>0)keyFeed(r.pid,`🛬 ${r.name} brought ${Object.keys(r.load).map(k=>`${r.load[k]} ${ITEMS[k].name}`).join(', ')} home to ${c.name}.`,'good');r.load={};m.run=null;ccRuns().splice(ccRuns().indexOf(r),1)}}
 {const o=crewTick;crewTick=function(){const r=o.apply(this,arguments);try{typeof coRun==='function'?coRun(ccTick):ccTick()}catch(e){console.error(e)}return r}}
-{const o=ledger;ledger=function(){const r=o.apply(this,arguments);try{const L=r.L['Your ship, hold, vault'];for(const x of S.ccRuns||[]){const v=invVec(x.load||{});for(const e of RAWS){L[e]+=v[e];r.tot[e]+=v[e]}}}catch(e){}return r}}
+{LEDGER_H.on(null,o=>function(){const r=o.apply(this,arguments);try{const L=r.L['Your ship, hold, vault'];for(const x of S.ccRuns||[]){const v=invVec(x.load||{});for(const e of RAWS){L[e]+=v[e];r.tot[e]+=v[e]}}}catch(e){}return r},'487_colcrew');}
 // guards slow a siege of the colony's gate (460_planetwar.js asks ccGuardK)
 function ccGuardK(c){if(!c||c.owner!=='player')return 1;let g=(c.crew||[]).filter(m=>m.job==='guard'&&!m.laid).length;
   for(const j of(typeof pjList==='function'?pjList():[]))if(j.sid===ccKey(c)&&j.kind==='guard'&&j.state==='taken')g++;return 1-CC.guardK*Math.min(CC.guardMax,g)}
 // the depot code sees the colony while it runs: hiring, jobs, letting go, posting, the posted jobs' clock and their titles
-{const o=dockAction;dockAction=function(act,arg){if(['crewhire','crewjob','crewfire','pjpost','pjcancel'].includes(act)&&/^C\d+:/.test(String(arg))){const c=ccCol(String(arg).split(':')[0]);
+{DOCK_ACT.on(["crewfire","crewhire","crewjob","pjcancel","pjpost"],o=>function(act,arg){if(['crewhire','crewjob','crewfire','pjpost','pjcancel'].includes(act)&&/^C\d+:/.test(String(arg))){const c=ccCol(String(arg).split(':')[0]);
     if(act==='crewhire'){const cls=String(arg).split(':')[1];if(DEP.mine[cls]){dockErr='A colony has nothing to mine: hire a hauler or a fighter.';return}if(c&&(c.crew||[]).length>=CC.cap){dockErr=`${c.name} houses ${CC.cap} crews.`;return}}
     if(act==='pjpost'){const k=String(arg).split(':')[1];if(k==='mine'){dockErr='A colony has no rock to mine.';return}}
-    const a=arguments,t=this;return ccWith(()=>o.apply(t,a))}return o.apply(this,arguments)}}
+    const a=arguments,t=this;return ccWith(()=>o.apply(t,a))}return o.apply(this,arguments)},'487_colcrew');}
 {const o=pjTick;pjTick=function(){const a=arguments,t=this;return ccWith(()=>o.apply(t,a))}}
 {const o=pjTitle;pjTitle=function(){const a=arguments,t=this;return ccWith(()=>o.apply(t,a))}}
 {const o=pjMean;pjMean=function(){const a=arguments,t=this;return ccWith(()=>o.apply(t,a))}}
@@ -88,8 +88,8 @@ function ccPostHtml(P,c){const F=pjForm,key=ccKey(c);if(!['supply','haul','guard
   return o.apply(this,arguments)}}
 // the colony's own dock: a Manage tab with the same views
 {const o=dockTabsX;dockTabsX=function(tabs,c,P){const r=o.apply(this,arguments);try{if(c&&c.kind==='col'&&c.col&&ccMineOf(c.col,P)&&!tabs.some(t=>t[0]==='manage'))tabs.push(['manage','Manage'])}catch(e){}return r}}
-{const o=renderDock;renderDock=function(){const r=o.apply(this,arguments);try{const c=dockCtx();if(dockTab==='manage'&&c&&c.kind==='col'&&c.col&&ccMineOf(c.col,S.player)){uxStyle();const C=c.col,b={key:'C:'+C.id,C,kind:'Colony'};
-    $('dBody').innerHTML=`<div id="dcoBody"><div style="display:flex;gap:8px;align-items:center;margin:0 0 8px"><span class="note" style="margin:0;flex:1">${esc(C.name)} · ${esc(coStage(C))} · ${coPop(C)} people · ${(C.crew||[]).length}/${CC.cap} crews</span><button class="btn sm" type="button" data-co="uxgo" data-arg="overview:summary">Company screen ›</button></div>${uxBaseView(S.player,b,true)}</div>`}}catch(e){console.error(e)}return r}}
+{RDOCK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{const c=dockCtx();if(dockTab==='manage'&&c&&c.kind==='col'&&c.col&&ccMineOf(c.col,S.player)){uxStyle();const C=c.col,b={key:'C:'+C.id,C,kind:'Colony'};
+    $('dBody').innerHTML=`<div id="dcoBody"><div style="display:flex;gap:8px;align-items:center;margin:0 0 8px"><span class="note" style="margin:0;flex:1">${esc(C.name)} · ${esc(coStage(C))} · ${coPop(C)} people · ${(C.crew||[]).length}/${CC.cap} crews</span><button class="btn sm" type="button" data-co="uxgo" data-arg="overview:summary">Company screen ›</button></div>${uxBaseView(S.player,b,true)}</div>`}}catch(e){console.error(e)}return r},'487_colcrew');}
 // ---- (user, 25 Nov 2026: "Colony guards should be stationed at the gate") a colony's crews fly in its system, at its
 // planetary gate (the ring stands for the colony in 157_crews.js: guards circle it and fight what comes near; a guard shot
 // down is a crew lost). The live crew code is lent the colonies the same way as the job code.
@@ -106,7 +106,7 @@ function ccPostHtml(P,c){const F=pjForm,key=ccKey(c);if(!['supply','haul','guard
 const CRQ={rate:.25,cap:[3,6,10,16],fee:250};
 function crpHold(P){const p=W&&W.player;return Math.max(2,Math.floor(((p&&p.st&&p.st.cargo)||20)/10))}
 function recTick(){const h=10/3600;for(const c of S.cols||[]){if((c.store.food||0)<1)continue;c.recr=Math.min(CRQ.cap[c.stage]||3,(c.recr||0)+CRQ.rate*c.pop*h)}}
-{const o=strategicTick;strategicTick=function(){const r=o.apply(this,arguments);try{if(!NET.cl&&S&&!S.unb)recTick()}catch(e){console.error(e)}return r}}
+{TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(!NET.cl&&S&&!S.unb)recTick()}catch(e){console.error(e)}return r},'487_colcrew');}
 function crpBaseCol(R){return R&&R.col?R.col:null}
 // where a base's recruits are: its own quarters, your colonies in its system, your ship if you're docked there
 function crpSources(R,P){const L=[],c=crpBaseCol(R);if(c)L.push({k:'col',c,n:Math.floor(c.recr||0)});else L.push({k:'base',n:R.recr||0});
@@ -116,7 +116,7 @@ function crpAvail(R,P){return crpSources(R,P).reduce((a,s)=>a+s.n,0)}
 function crpTake(R,P){for(const s of crpSources(R,P)){if(s.n<1)continue;if(s.k==='ship')P.crewAboard--;else if(s.k==='base')R.recr--;else s.c.recr-=1;return s}return null}
 {const o=crewHire;crewHire=function(R,P,cls){if(!R||!P)return o.apply(this,arguments);if(crpAvail(R,P)<1)return`No recruits for ${R.name}: crews come from colonies. Take recruits aboard at a colony and bring them here${R.col?'':', or hire at a base in a colony\'s system'}.`;
   const n0=(R.crew||[]).length,r=o.apply(this,arguments);if((R.crew||[]).length>n0){const s=crpTake(R,P);return r+(s?` (a recruit from ${s.k==='ship'?'your ship':s.k==='base'?'its quarters':s.c.name})`:'')}return r}}
-{const o=dockAction;dockAction=function(act,arg){const P=S.player;
+{DOCK_ACT.on(["crewfire","crpaboard","crpashore"],o=>function(act,arg){const P=S.player;
   if(act==='crewfire'){const[sid,id]=String(arg).split(':'),c=ccCol(sid),R=c?null:S.stations[sid],L=c?c.crew:R&&R.crew,had=L&&L.some(x=>String(x.id)===id);const r=o.apply(this,arguments);
     try{const now=(c?c.crew:R&&R.crew)||[];if(had&&!now.some(x=>String(x.id)===id)){if(c)c.recr=(c.recr||0)+1;else if(R)R.recr=(R.recr||0)+1}}catch(e){}return r}
   if(act==='crpaboard'){const ctx=dockCtx(),c=ctx&&ctx.kind==='col'&&ctx.col;if(!c){dockErr='Recruits are taken aboard at a colony.';return}const room=crpHold(P)-(P.crewAboard||0),n=Math.min(Math.floor(c.recr||0),room,Math.max(1,+arg||1));
@@ -125,7 +125,7 @@ function crpTake(R,P){for(const s of crpSources(R,P)){if(s.n<1)continue;if(s.k==
     c.recr-=n;P.crewAboard=(P.crewAboard||0)+n;dockErr=`✓ ${n} recruit${n>1?'s':''} aboard (${P.crewAboard} of ${crpHold(P)}). Dock at one of your bases to put them ashore or hire them there.`;return}
   if(act==='crpashore'){const ctx=dockCtx(),c=ctx&&ctx.kind==='col'&&ctx.col&&ctx.col.owner==='player'?ctx.col:null,R=!c&&P.docked==='station'&&S.stations[P.sector];const n=P.crewAboard||0;
     if(!n){dockErr='No recruits aboard.';return}if(c)c.recr=(c.recr||0)+n;else if(R&&R.owner==='player')R.recr=(R.recr||0)+n;else{dockErr='Put recruits ashore at a base of yours.';return}P.crewAboard=0;dockErr=`✓ ${n} recruit${n>1?'s':''} ashore.`;return}
-  return o.apply(this,arguments)}}
+  return o.apply(this,arguments)},'487_colcrew');}
 {const o=coClick;coClick=function(act,arg){if(act==='crpaboard'||act==='crpashore'){if(NET.cl){netSend({t:'act',act,arg});coErr='Working…';return}dockAction(act,arg);coErr=dockErr;renderCompany();return}return o.apply(this,arguments)}}
 try{CO_REMOTE.add('crpaboard');CO_REMOTE.add('crpashore')}catch(e){}
 function crpLine(R,P,dock){const S0=crpSources(R,P),tot=S0.reduce((a,s)=>a+s.n,0),c=crpBaseCol(R);

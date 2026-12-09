@@ -45,7 +45,7 @@ function spFitted(f){return Object.values((S.corpFit||{})[f]||{}).reduce((a,b)=>
   if(!canLost&&START_HULLS.includes(lost)===false){I.lost=first}
   const r=o.apply(this,arguments);if(I.cls&&R&&I.st==='dock'&&indAll().includes(I)&&indAlive(I)&&!(I.hullMat&&Object.keys(I.hullMat).length)){if(START_HULLS.includes(I.cls)){const p=spAiPrice(I.cls);if(indPurse(I)<p||!spBuild(I,R,I.cls)){indRetire(I);return r}transfer(indW(I),'neutral',p)}else if(!spBuild(I,R,I.cls)){indRetire(I);return r}}return r}}
 // ---- the ledger: AI hulls in service
-{const o=ledger;ledger=function(){const r=o.apply(this,arguments);try{const L=r.L['AI hulls in service']=rawZ();for(const I of(S.ind&&S.ind.list)||[])if(I.hullMat)invVec(I.hullMat,L);for(const e of RAWS)r.tot[e]+=L[e]}catch(e){}return r}}
+{LEDGER_H.on(null,o=>function(){const r=o.apply(this,arguments);try{const L=r.L['AI hulls in service']=rawZ();for(const I of(S.ind&&S.ind.list)||[])if(I.hullMat)invVec(I.hullMat,L);for(const e of RAWS)r.tot[e]+=L[e]}catch(e){}return r},'604_shipsparts');}
 // ---- old saves: the independents already flying get their hulls' materials recorded as built (minted into the ledger once,
 // the one time this is allowed: those hulls were made before materials counted), and live makers get the new start
 {const o=migrate;migrate=function(){const r=o.apply(this,arguments);try{if(S&&!S.spV&&!S.training){S.spV=1;
@@ -85,8 +85,8 @@ function spTrCheck(){S.trHull=S.trHull||{};
     else if(H.home)inv.addAll(S.econ.stock[H.f]||(S.econ.stock[H.f]={}),H.kit);
     else{const s=S.sectors[H.sid];if(s)toDebris(s,H.kit);else inv.addAll(S.econ.stock[H.f]||(S.econ.stock[H.f]={}),H.kit)}delete S.trHull[id]}}
 {const o=traderArrive;traderArrive=function(t){try{const H=S.trHull&&S.trHull[t.id];if(H)H.home=1}catch(e){}return o.apply(this,arguments)}}
-{const o=strategicTick;strategicTick=function(){const r=o.apply(this,arguments);try{if(!NET.cl&&S&&!S.training)spTrCheck()}catch(e){console.error(e)}return r}}
-{const o=ledger;ledger=function(){const r=o.apply(this,arguments);try{const L=r.L['AI hulls in service']||(r.L['AI hulls in service']=rawZ());const v=rawZ();for(const id in S.trHull||{})invVec(S.trHull[id].kit,v);for(const f in S.trPool||{})for(const c in S.trPool[f])for(let i=0;i<(S.trPool[f][c]||0);i++)invVec(HULL_COST[c]||{},v);for(const e of RAWS){L[e]+=v[e];r.tot[e]+=v[e]}}catch(e){}return r}}
+{TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(!NET.cl&&S&&!S.training)spTrCheck()}catch(e){console.error(e)}return r},'604_shipsparts');}
+{LEDGER_H.on(null,o=>function(){const r=o.apply(this,arguments);try{const L=r.L['AI hulls in service']||(r.L['AI hulls in service']=rawZ());const v=rawZ();for(const id in S.trHull||{})invVec(S.trHull[id].kit,v);for(const f in S.trPool||{})for(const c in S.trPool[f])for(let i=0;i<(S.trPool[f][c]||0);i++)invVec(HULL_COST[c]||{},v);for(const e of RAWS){L[e]+=v[e];r.tot[e]+=v[e]}}catch(e){}return r},'604_shipsparts');}
 // the starting merchant fleets (new galaxies and saves from before 30 Nov 2026); the ledger is rebased with them
 {const o=migrate;migrate=function(){const r=o.apply(this,arguments);try{if(S&&!S.trPoolV&&!S.training){S.trPoolV=1;for(const f of FAC_IDS){const p=spTrPool(f);for(const c in SP_TRPOOL)p[c]=(p[c]||0)+SP_TRPOOL[c]}const l=ledger();S.ledger0={tot:l.tot,credits:l.credits}}}catch(e){console.error(e)}return r}}
 // ---- no one-off contractors (user, 29 Nov 2026: "the one off contractor should be an actual pilot with an actual hull"): a

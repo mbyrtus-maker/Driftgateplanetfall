@@ -23,11 +23,11 @@ function pgHookTick(dt){const p=W.player,P=S.player,T=keys.KeyE?pgHookTarget():n
     p._hk-=m;inv.take(cg,k,1);inv.add(P.cargo,k,1);if(FAC_IDS.includes(T.side)){stolAdd(P,k,T.side,1);smHeat(P,T.side,PG2.hookHeat*m,'hooking its cargo');standHit(P,T.side,m*2,'convoy')}moved+=m}
   if(moved&&W.t-(W._hkMsg||0)>1.5){W._hkMsg=W.t;flash(`☠ Hooking ${shipLabel(T)}'s hold: ${invMass(P.cargo)}/${p.st.cargo} t.`)}}
 {const o=actPress;actPress=function(){if(!NET.cl&&pgHookTarget())return;return o.apply(this,arguments)}}
-{const o=worldUpdate;worldUpdate=function(dt){const r=o.apply(this,arguments);try{if(W&&W===LW&&W.player&&!NET.cl&&!S.unb)pgHookTick(dt)}catch(err){console.error(err)}return r}}
+{WORLD_H.on(null,o=>function(dt){const r=o.apply(this,arguments);try{if(W&&W===LW&&W.player&&!NET.cl&&!S.unb)pgHookTick(dt)}catch(err){console.error(err)}return r},'148_piracy');}
 // jamming a power's ship is remembered (for customs) and costs standing like any attack
 {const o=jamHit;jamHit=function(e,b){const src=b&&b.src,P=src&&pilotOfEnt(src);if(P&&!S.unb&&FAC_IDS.includes(e.side)){P.jamT=P.jamT||{};P.jamT[e.side]=S.T}return o.apply(this,arguments)}}
 // customs: pirate gear aboard raises the scanning power's heat (fitted gear can't be hidden; gear in the hold can)
 {const o=scanResolve;scanResolve=function(P,f,key){const g=gearOn(P);o.apply(this,arguments);if(!g)return;const hot=P.jamT&&S.T-(P.jamT[f]||-1e9)<PG2.jamMem,inHold=(P.cargo.pt_jammer||0)+(P.cargo.pt_hook||0),fitted=g-inHold;
   if(!fitted&&inHold&&hideCap(P)>=inHold*mass('pt_hook'))return;smHeat(P,f,hot?PG2.heatHeavy:PG2.heatLight,'pirate gear found aboard');scanSay(key,`⚠ ${FACTIONS[f].short} customs logged pirate gear on your ship${hot?', and they know you jammed one of theirs':''}.`,true)}}
 // the HUD gun readout says when jam mode is on
-{const o=hudUpdate;hudUpdate=function(){const r=o.apply(this,arguments);try{if(loadOn()&&W&&W.player&&W.player.jamMode&&!S.unb){const el=$('hWpn');el.textContent='JAM';el.style.color='#b7c6ff'}}catch(err){}return r}}
+{HUD_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(loadOn()&&W&&W.player&&W.player.jamMode&&!S.unb){const el=$('hWpn');el.textContent='JAM';el.style.color='#b7c6ff'}}catch(err){}return r},'148_piracy');}

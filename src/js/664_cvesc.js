@@ -13,18 +13,18 @@ function cveCombat(P){return!!P&&!LEG_HAUL.has(P.cls)&&!LEG_MINE.has(P.cls)&&!LE
 function cveConvoys(){return(S.traders||[]).filter(t=>t.kind==='haul'&&t.cfit&&FAC_IDS.includes(t.side))}
 function cveMine(P){const k=pkeyOf(P);return cveConvoys().find(t=>t.esc&&sameK(t.esc.k,k))||null}
 // the Jobs board
-{const o=jobsList;jobsList=function(c,P,srcs){const out=o.apply(this,arguments);try{if(S.unb||S.training||!c||c.kind!=='station'||!P)return out;const me=pkeyOf(P),hop=sid=>HOP[P.sector]&&HOP[P.sector][sid]!=null?HOP[P.sector][sid]:9;
+{JOBS_H.on(null,o=>function(c,P,srcs){const out=o.apply(this,arguments);try{if(S.unb||S.training||!c||c.kind!=='station'||!P)return out;const me=pkeyOf(P),hop=sid=>HOP[P.sector]&&HOP[P.sector][sid]!=null?HOP[P.sector][sid]:9;
   for(const t of cveConvoys()){const mine=t.esc&&sameK(t.esc.k,me);if(t.esc&&!mine)continue;const j=hop(t.sector);if(j>CVE.near&&!mine)continue;if(!mine&&!cveCombat(P))continue;
     const to=t.path[t.path.length-1],left=Math.max(0,t.path.length-1-t.leg),pay=cvePay(t);
     out.push({id:'cve:'+t.id,by:t.side,sid:t.sector,ty:'cvesc',title:`Convoy Escort: ${esc(FACTIONS[t.side].short)} refit parts to ${esc(DEF[to].name)}`,
       sub:mine?`your job · with it ${t.esc.w} of ${t.esc.h} jumps · now in ${esc(DEF[t.sector].name)}`:`now in ${esc(DEF[t.sector].name)} · ${left} jump${left===1?'':'s'} to go · ${fmt(Math.round(cveVal(t)))} cr of parts`,
       hops:j,where:j?`${j} jump${j>1?'s':''}`:'here',payN:pay,pay:`${fmt(pay)} cr on arrival`,
       btn:mine?(t.sector!==P.sector?['croute',t.sector,'Set course']:null):['cvetake',t.id,'Take the job'],
-      detail:()=>`<p class="note" style="margin:0">${esc(FACTIONS[t.side].name)} is bringing ${fmt(Math.round(cveVal(t)))} cr of refit parts home from a freeport. Fly with the convoy: each jump it makes with you in the system it leaves or the one it enters counts. If you were with it for at least half its jumps when it docks at ${esc(DEF[to].name)}, ${esc(FACTIONS[t.side].short)} pays ${Math.round(CVE.share*100)}% of the cargo's value (${fmt(pay)} cr). Raiders and the Unbound go after these convoys.</p>`})}}catch(e){console.error(e)}return out}}
+      detail:()=>`<p class="note" style="margin:0">${esc(FACTIONS[t.side].name)} is bringing ${fmt(Math.round(cveVal(t)))} cr of refit parts home from a freeport. Fly with the convoy: each jump it makes with you in the system it leaves or the one it enters counts. If you were with it for at least half its jumps when it docks at ${esc(DEF[to].name)}, ${esc(FACTIONS[t.side].short)} pays ${Math.round(CVE.share*100)}% of the cargo's value (${fmt(pay)} cr). Raiders and the Unbound go after these convoys.</p>`})}}catch(e){console.error(e)}return out},'652_landbays');}
 function cveTake(P,id){const t=cveConvoys().find(x=>String(x.id)===String(id));if(!t)return'That convoy has docked or is gone.';if(t.esc)return'Another pilot is escorting it.';if(cveMine(P))return'You are escorting a convoy already.';
   if(!cveCombat(P))return'A Convoy Escort takes a combat hull.';if(typeof pilotHostile==='function'&&pilotHostile(P,t.side))return`${FACTIONS[t.side].short} won't hire you.`;
   t.esc={k:pkeyOf(P),w:0,h:0,T:S.T};return`✓ Convoy Escort taken: ${FACTIONS[t.side].short}'s parts convoy, now in ${DEF[t.sector].name}, bound for ${DEF[t.path[t.path.length-1]].name}. Fly with it.`}
-{const o=dockAction;dockAction=function(act,arg){if(act!=='cvetake')return o.apply(this,arguments);if(NET.cl){netSend({t:'act',act,arg});return}dockErr=cveTake(S.player,arg);try{renderDock()}catch(e){}}}
+{DOCK_ACT.on(["cvetake"],o=>function(act,arg){if(act!=='cvetake')return o.apply(this,arguments);if(NET.cl){netSend({t:'act',act,arg});return}dockErr=cveTake(S.player,arg);try{renderDock()}catch(e){}},'652_landbays');}
 try{CO_REMOTE.add('cvetake')}catch(e){}
 // each jump: were you there?
 {const o=cvStep;cvStep=function(t,prev){try{if(t&&t.cfit&&t.esc){const P=xPilotOfKey(t.esc.k);t.esc.h++;if(P&&!P.dead&&(P.sector===prev||P.sector===t.sector))t.esc.w++}}catch(e){}return o.apply(this,arguments)}}

@@ -64,8 +64,8 @@ function bmRunTick(){if(NET.cl||!S||S.unb)return;for(const r of bmRuns()){if(r.s
       r.state='paid';r.got=got;r.msg=`delivered: +${fmt(got)} cr${r.who==='hire'?' (your broker\'s cut)':''}`;keyFeed(r.pid,`✓ ${r.name}'s run into ${D?D.name:DEF[x.to].name} ${r.msg}.`,'good')}
     r.done=S.T;crewDone()}
   const done=bmRuns().filter(r=>r.state!=='run');if(done.length>BMX.log*4)S.bmRuns=bmRuns().filter(r=>r.state==='run'||done.indexOf(r)>=done.length-BMX.log*4)}
-{const o=strategicTick;strategicTick=function(){const r=o.apply(this,arguments);try{bmRunTick()}catch(err){console.error(err)}return r}}
-{const o=ledger;ledger=function(){const r=o.apply(this,arguments);try{const L=r.L['Fleets in muster'];for(const x of S.bmRuns||[]){const v=invVec(x.load||{});for(const e of RAWS){L[e]+=v[e];r.tot[e]+=v[e]}}}catch(e){}return r}}
+{TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{bmRunTick()}catch(err){console.error(err)}return r},'187_blackmarket');}
+{LEDGER_H.on(null,o=>function(){const r=o.apply(this,arguments);try{const L=r.L['Fleets in muster'];for(const x of S.bmRuns||[]){const v=invVec(x.load||{});for(const e of RAWS){L[e]+=v[e];r.tot[e]+=v[e]}}}catch(e){}return r},'187_blackmarket');}
 // a crew away on a run isn't in the world and can't be given other orders
 {const o=crewSync;crewSync=function(){const L=[];for(const R of Object.values(S.stations||{}))for(const c of(R&&R.crew)||[])if(c.job==='run'&&!c.laid){c.laid=true;L.push(c)}try{return o.apply(this,arguments)}finally{for(const c of L)c.laid=false}}}
 // ---- buying and selling at the contact (docked there)
@@ -81,8 +81,8 @@ function bmRequest(P,kind){if(S.T<(P.bmReqT||0))return`Your contacts need ${fmtT
   else if(kind==='rum'){if(!met.includes(WRACK.sid))return'Go to Scrapheart Haven first: the Rusty Tankard only talks to faces it knows.';if(typeof havenDown==='function'&&havenDown())return'Scrapheart is dark.';x=bmRun(WRACK.sid)}
   else if(kind==='buy'){const L=met.filter(s=>FAC_IDS.includes(S.stations[s].owner));if(!L.length)return"Dock at a power's station first: its quiet buyers are your contacts.";for(let i=0;i<6&&!x;i++)x=bmSell(pick(L))}
   if(!x)return'Nothing doing just now.';P.bmReqT=S.T+BMX.req;return`✓ New offer: ${bmDesc(x)}.`}
-{const o=dockAction;dockAction=function(act,arg){const P=S.player;if(act==='bmassign'){const[id,who]=String(arg).split(':');dockErr=bmAssign(P,id,who);return}if(act==='bmdeal'){dockErr=bmDeal(P,arg);return}if(act==='bmreq'){dockErr=bmRequest(P,arg);return}
-  if(act==='crewjob'){const[sid,id]=String(arg).split(':'),R=S.stations[sid],c=R&&(R.crew||[]).find(x=>String(x.id)===id);if(c&&c.job==='run'){dockErr=`${c.name} is away on a run.`;return}}return o.apply(this,arguments)}}
+{DOCK_ACT.on(["bmassign","bmdeal","bmreq","crewjob"],o=>function(act,arg){const P=S.player;if(act==='bmassign'){const[id,who]=String(arg).split(':');dockErr=bmAssign(P,id,who);return}if(act==='bmdeal'){dockErr=bmDeal(P,arg);return}if(act==='bmreq'){dockErr=bmRequest(P,arg);return}
+  if(act==='crewjob'){const[sid,id]=String(arg).split(':'),R=S.stations[sid],c=R&&(R.crew||[]).find(x=>String(x.id)===id);if(c&&c.job==='run'){dockErr=`${c.name} is away on a run.`;return}}return o.apply(this,arguments)},'187_blackmarket');}
 {const o=coClick;coClick=function(act,arg){if(act==='bmfilt'){bmFilter=arg;renderCompany();return}if(['bmassign','bmdeal','bmreq'].includes(act)){if(NET.cl){netSend({t:'act',act,arg});coErr='Working…';renderCompany();return}dockAction(act,arg);coErr=dockErr;renderCompany();return}return o.apply(this,arguments)}}
 // ---- the tab
 {const o=coTabs;coTabs=function(){const L=o.apply(this,arguments);return S&&S.unb?L:[...L,['bm','Black market']]}}

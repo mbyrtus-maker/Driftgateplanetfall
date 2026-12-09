@@ -38,10 +38,10 @@ function dgrMsg(r){const g=dgrNew;dgrNew=false;return String(r).startsWith('✓'
 {const o=depFromLair;depFromLair=function(P,L){return dgrMsg(o.apply(this,arguments))}}
 // a depot of yours from before (its miners may have been lost to the roster bug fixed on 25 Nov, and a store with no
 // makings never rebuilt them) gets its three free Light Miners once
-{const o=strategicTick;strategicTick=function(){const r=o.apply(this,arguments);try{if(!NET.cl&&S&&S.stations)for(const sid in S.stations){const R=S.stations[sid];if(R&&R.owner==='player'&&R.kind==='depot'&&!R.fm)fmSeed(R)}}catch(e){console.error(e)}return r}}
+{TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(!NET.cl&&S&&S.stations)for(const sid in S.stations){const R=S.stations[sid];if(R&&R.owner==='player'&&R.kind==='depot'&&!R.fm)fmSeed(R)}}catch(e){console.error(e)}return r},'484_freeminers');}
 // ---- (user, 28 Nov 2026: option 3, "We are breaking our economy time for this so we can fast track the galaxy a little") the
 // Brood's match for the powers' free miners: each new Bloom Node grows its FM.n grazers at once (the economy exception is
 // written down in CLAUDE.md). A war check after the powers' free miners had the Brood at 2% of galaxies (20% before).
 FM.brood=6;
 function fmBrood(){if(NET.cl||!S||S.training)return;for(const R of bloomNodes())if(!R.fm){const n0=FM.n;FM.n=FM.brood;try{fmSeed(R)}finally{FM.n=n0}}}
-{const o=strategicTick;strategicTick=function(){const r=o.apply(this,arguments);try{fmBrood()}catch(e){console.error(e)}return r}}
+{TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{fmBrood()}catch(e){console.error(e)}return r},'484_freeminers');}

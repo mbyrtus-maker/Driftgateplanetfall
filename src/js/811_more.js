@@ -31,7 +31,7 @@ function morMatch(a,x){return a.tgt.what==='rd'?x.k==='rd'&&x.m===a.tgt.m:x.k===
 function morCheck(P){for(const a of P.asg||[])if(a.state==='open'&&a.kind==='heist'&&(P.hsData||[]).some(x=>morMatch(a,x))){a.state='done';a.doneT=S.T;try{keyFeed(pkeyOf(P),`✓ Assignment done: you hold the copy ${a.gname} wants. Report to them at ${a.at} to be paid.`,'good')}catch(e){}}}
 {const o=hsDone;hsDone=function(o2,M){const r=o.apply(this,arguments);try{morCheck(S.player)}catch(e){lrErr(e)}return r}}
 // paid in person: the copy is handed over (and if you sold it meanwhile, there is nothing to hand over)
-{const o=dockAction;dockAction=function(act,arg){if(act==='wkpay'){const P=S.player,a=(P.asg||[]).find(x=>String(x.id)===String(arg).split('|')[0]);if(a&&a.kind==='heist'&&a.state==='done'){const i=(P.hsData||[]).findIndex(x=>morMatch(a,x));if(i<0){dockErr='"You don\'t have it any more. Come back when you do."';a.state='open';return}P.hsData.splice(i,1)}}return o.apply(this,arguments)}}
+{DOCK_ACT.on(["wkpay"],o=>function(act,arg){if(act==='wkpay'){const P=S.player,a=(P.asg||[]).find(x=>String(x.id)===String(arg).split('|')[0]);if(a&&a.kind==='heist'&&a.state==='done'){const i=(P.hsData||[]).findIndex(x=>morMatch(a,x));if(i<0){dockErr='"You don\'t have it any more. Come back when you do."';a.state='open';return}P.hsData.splice(i,1)}}return o.apply(this,arguments)},'799_travart');}
 // a copy sold to someone else first takes the job back to open
 {const o=hsSell;hsSell=function(P,g,i){const r=o.apply(this,arguments);try{for(const a of P.asg||[])if(a.kind==='heist'&&a.state==='done'&&!(P.hsData||[]).some(x=>morMatch(a,x)))a.state='open'}catch(e){}return r}}
 // ---- dragging a body (G on a stealth run)

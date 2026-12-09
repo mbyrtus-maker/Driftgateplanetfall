@@ -44,7 +44,7 @@ depTradeTick=function(){for(const R of Object.values(S.stations||{})){if(!R||R.o
 function feeSet(P,arg){const[sid,k,d]=String(arg).split(':'),R=S.stations[sid];if(!R||R.owner!=='player'||(R.pid||'me')!==pkeyOf(P))return'Not your base.';
   if(k==='reset'){R.fees={};return`✓ ${R.name}'s fees are back at the galaxy defaults.`}const D=FEE[k];if(!D||!D.step||!FEE_KEYS.includes(k))return'';const F=feeOf(R);
   const v=Math.round(clamp(F[k]+(+d||0)*D.step,D.min,D.max)/D.step)*D.step;R.fees=R.fees||{};R.fees[k]=k==='tx'?Math.round(v*100)/100:Math.round(v);return`✓ ${R.name}: ${D.name.toLowerCase()} ${feeFmt(k,R.fees[k])}.`}
-{const o=dockAction;dockAction=function(act,arg){if(act==='feeset'){dockErr=feeSet(S.player,arg);return}return o.apply(this,arguments)}}
+{DOCK_ACT.on(["feeset"],o=>function(act,arg){if(act==='feeset'){dockErr=feeSet(S.player,arg);return}return o.apply(this,arguments)},'232_fees');}
 {const o=coClick;coClick=function(act,arg){if(act==='feeset'){if(NET.cl){netSend({t:'act',act,arg});coErr='Working…';renderCompany();return}dockAction(act,arg);coErr=dockErr;renderCompany();return}return o.apply(this,arguments)}}
 // ---- shown: Holdings detail (Fees), the map panel
 function feeHtml(R){const F=feeOf(R),reps=feeReps(R),tv=Math.round(60*reps*(1-FEE.skip)*feeTd(F)),tv0=Math.round(60*reps*(1-FEE.skip)),pv=Math.round(60*feeVisitP(R,F)),pv0=Math.round(60*feeVisitP(R,feeOf(null)));

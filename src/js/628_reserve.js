@@ -91,7 +91,7 @@ function resFundF(f,P){const ops=resOps(f),stores=resStores(f),pr=resProg(P),lat
 function resFundTick(){for(const f of FAC_IDS){const R=resOf(f),P=R.proj,st=S.econ.stock[f];if(!P||!st)continue;RES_IN++;try{resFundF(f,P)}finally{RES_IN--}
   if(resProg(P)>=1-1e-9){if(resStart(f,P))R.done=(R.done||0)+1;R.proj=null}}}
 // the projects' funds are on the ledger
-{const o=ledger;ledger=function(){const r=o.apply(this,arguments);try{const L=r.L['Projects']=rawZ();for(const f of FAC_IDS){const P=S.res&&S.res[f]&&S.res[f].proj;if(P&&P.fund)invVec(P.fund,L)}for(const Q of resPlayerQueues())for(const x of Q)if(x.fund)invVec(x.fund,L);for(const e of RAWS)r.tot[e]=(r.tot[e]||0)+L[e]}catch(e){console.error(e)}return r}}
+{LEDGER_H.on(null,o=>function(){const r=o.apply(this,arguments);try{const L=r.L['Projects']=rawZ();for(const f of FAC_IDS){const P=S.res&&S.res[f]&&S.res[f].proj;if(P&&P.fund)invVec(P.fund,L)}for(const Q of resPlayerQueues())for(const x of Q)if(x.fund)invVec(x.fund,L);for(const e of RAWS)r.tot[e]=(r.tot[e]||0)+L[e]}catch(e){console.error(e)}return r},'628_reserve');}
 // ---- supply contracts
 function resShortRaw(f){const N=resNeed(f);if(!N)return null;const short={};for(const k in N){const d=N[k]-resHave(f,k);if(d>0)short[k]=d}
   // the workshop turns wire, plate and spare ore into what's short, so what it already holds counts first (2 Dec 2026: copper
@@ -117,7 +117,7 @@ function resFreeports(){for(const c of S.contracts||[]){if(!c.sup||!(c.n>0))cont
   S.contracts=(S.contracts||[]).filter(c=>!c.sup||c.n>0)}
 function resTick(){if(!RES.on||!S||NET.cl||S.training)return;const m=Math.floor(S.T/RES.every);if(S.resMin===m)return;S.resMin=m;
   resRates();resProjTick();resFundTick();resContracts();resFreeports();resPlayerTick()}
-{const o=strategicTick;strategicTick=function(){try{resTick()}catch(e){console.error(e)}return o.apply(this,arguments)}}
+{TICK_H.on(null,o=>function(){try{resTick()}catch(e){console.error(e)}return o.apply(this,arguments)},'628_reserve');}
 // ============================================================ the player's faction queues projects (user, 2 Dec 2026)
 // "For a player faction, they can also 'queue' a stationworks project or capital prior to having the materials and the faction
 // will begin its project reserve just like the AI." "Also move station works and capital ships into the same build screen."
@@ -186,7 +186,7 @@ function fpoTick(){if(NET.cl||!S||!S.contracts)return;for(const c of S.contracts
     const t=haulSend('neutral',from,c.st,{[c.item]:n},'fpo:'+c.id+(n<c.n?':'+S.T:''),`the Compact's own run for ${R.name}'s request`);if(!t){inv.add(src,c.item,n);continue}
     if(n>=c.n)S.contracts.splice(S.contracts.indexOf(c),1);else{c.n-=n;c.n0=c.n;c.seen=S.T}
     if(covered(c.st))feed(`No pilot took ${R.name}'s request: the Freeport Compact is sending its own freighter with ${n} ${ITEMS[c.item].name}.`,'info')}}
-{const o=strategicTick;strategicTick=function(){const r=o.apply(this,arguments);try{fpoTick()}catch(e){console.error(e)}return r}}
+{TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{fpoTick()}catch(e){console.error(e)}return r},'628_reserve');}
 
 // ---- a carrier's order nobody has taken for CAR_JOB.wait seconds (user, 4 Dec 2026): the power buys the goods from a freeport's
 // shelf at the order's price (paid to the Compact) and ships them to the order's dock in its own convoy (a real, raidable
@@ -198,7 +198,7 @@ function carJobTick(){if(NET.cl||!S||!S.contracts)return;for(const c of S.contra
     const n0=Math.min(c.n,best);if(!F||n0<Math.min(c.n,CAR_JOB.min))continue;const price=Math.round(c.reward*n0/c.n);if((S.econ.treasury[c.fac]||0)<price)continue;
     const n=inv.take(dStore(S.stations[F]),c.item,n0);if(n<=0)continue;const t=haulSend(c.fac,F,c.st,{[c.item]:n},'carjob:'+c.id,`supplies for the carrier ${c.carName||''}`.trim());
     if(!t){inv.add(dStore(S.stations[F]),c.item,n);continue}const paid=transfer(c.fac,'neutral',price);c.reward=Math.max(0,c.reward-paid);c.n-=n;if(c.n<=0)S.contracts.splice(S.contracts.indexOf(c),1)}}
-{const o=strategicTick;strategicTick=function(){const r=o.apply(this,arguments);try{carJobTick()}catch(e){console.error(e)}return r}}
+{TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{carJobTick()}catch(e){console.error(e)}return r},'628_reserve');}
 
 // ---- a power's colony short of what its warehouse can't send (4 Dec 2026: the galaxy runs showed Halcyon's first colony, on a
 // rock world with no Biomass to farm, out of food by hour 5 and stuck at about 21k people while the farming colonies grew on;
@@ -213,4 +213,4 @@ function coBuyTick(){if(NET.cl||!S||!S.cols)return;for(const c of S.cols){const 
     if(!F||!Object.keys(load).length||(S.econ.treasury[f]||0)<cost)continue;const sh=dStore(S.stations[F]),got={};for(const k in load){const n=inv.take(sh,k,load[k]);if(n>0)got[k]=n}
     if(!Object.keys(got).length)continue;const t=haulSend(f,F,c.sid,got,'cob:'+c.id,'colony supplies');if(!t){inv.addAll(sh,got);continue}t.colId=c.id;
     let p=0;for(const k in got)p+=Math.ceil(baseValue(k)*COB.markup)*got[k];transfer(f,'neutral',p)}}
-{const o=strategicTick;strategicTick=function(){const r=o.apply(this,arguments);try{coBuyTick()}catch(e){console.error(e)}return r}}
+{TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{coBuyTick()}catch(e){console.error(e)}return r},'628_reserve');}

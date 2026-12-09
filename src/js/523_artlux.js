@@ -24,8 +24,8 @@ function alWho(key){const[kind,id]=key.split(':');if(kind==='lead'){const L=lead
 function alCollector(c){const sid=S.player.sector,R=S.stations[sid];if(!R)return null;const own=R.owner;
   if(FAC_IDS.includes(own))return alKey('lead',own);if(own==='pirate'&&typeof wrHaven==='function'&&wrHaven(R)&&!S.unb)return alKey('dp','dp');
   if(own==='neutral'&&S.corp){let best=null,bd=99;for(const m in MAKERS){if(!S.corp[m]||S.corp[m].dead)continue;const h=mkHomeSid(m),d=h===sid?-1:(HOP[h]&&HOP[h][sid]!=null?HOP[h][sid]:99);if(d<bd){bd=d;best=m}}return best?alKey('ceo',best):null}return null}
-{const o=dockAction;dockAction=function(act,arg){if(act!=='sell'||NET.cl)return o.apply(this,arguments);const k=String(arg).split(':')[0];if(!(k.startsWith('a_')&&ART[k.slice(2)]))return o.apply(this,arguments);
-  const c=dockCtx(),n0=(c&&c.market&&c.market[k])||0;const r=o.apply(this,arguments);try{const n1=(c&&c.market&&c.market[k])||0;if(n1>n0){const key=alCollector(c);if(key){const R=alRec(key);for(let i=0;i<n1-n0;i++)R.jobs.push({sid:S.player.sector,k});alShip(key);dockErr+=` ${alWho(key)} will come for it in person.`}}}catch(e){console.error(e)}return r}}
+{DOCK_ACT.on(["sell"],o=>function(act,arg){if(act!=='sell'||NET.cl)return o.apply(this,arguments);const k=String(arg).split(':')[0];if(!(k.startsWith('a_')&&ART[k.slice(2)]))return o.apply(this,arguments);
+  const c=dockCtx(),n0=(c&&c.market&&c.market[k])||0;const r=o.apply(this,arguments);try{const n1=(c&&c.market&&c.market[k])||0;if(n1>n0){const key=alCollector(c);if(key){const R=alRec(key);for(let i=0;i<n1-n0;i++)R.jobs.push({sid:S.player.sector,k});alShip(key);dockErr+=` ${alWho(key)} will come for it in person.`}}}catch(e){console.error(e)}return r},'493_handover');}
 // ---- the collectors' ships
 function alShip(key){const[kind,id]=key.split(':');if(kind==='lead'){const L=leaderOf(id);return L&&L.ship}if(kind==='dp'){const D=dpOf();return D&&D.ship}const R=alRec(key);if(!R.ship){const h=mkHomeSid(id);R.ship={sid:h,home:h,alive:true,live:0,move:S.T+rnd(30,90),back:0}}return R.ship}
 function alHop(from,to){if(from===to)return to;let b=from,bd=(HOP[from]||{})[to]??99;for(const n of NEIGH[from]||[]){const d=(HOP[n]||{})[to];if(d!=null&&d<bd){bd=d;b=n}}return b}
@@ -40,7 +40,7 @@ function alTick(){if(NET.cl||!S||S.training)return;for(const key in alS()){const
   const to=j?j.sid:(key.startsWith('ceo')&&Sh.goHome?Sh.home:null);if(!to)continue;if(to===Sh.sid&&!j){Sh.goHome=0;continue}
   if(S.T>=Sh.move){Sh.sid=alHop(Sh.sid,to);Sh.move=S.T+rnd(AL.hop[0],AL.hop[1])}
   if(key.startsWith('ceo')){const w=WORLDS[Sh.sid];if(w&&!(typeof STRAT_SIM==='function'&&STRAT_SIM()))alCeoSpawn(key,w)}}}
-{const o=strategicTick;strategicTick=function(){const r=o.apply(this,arguments);try{alTick()}catch(e){console.error(e)}return r}}
+{TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{alTick()}catch(e){console.error(e)}return r},'493_handover');}
 // a leader or the Dread Pirate on an errand keeps to it: their own wander waits while one is pending
 {const o=leaderShipTick;leaderShipTick=function(){for(const f of FAC_IDS){const R=alS()[alKey('lead',f)],L=leaderOf(f);if(R&&R.jobs.length&&L&&L.ship&&L.ship.move<=S.T+5)L.ship.move=S.T+999}return o.apply(this,arguments)}}
 {const o=dpTick;dpTick=function(){const R=alS()[alKey('dp','dp')],D=dpOf();if(R&&R.jobs.length&&D&&D.ship&&D.ship.move<=S.T+5)D.ship.move=S.T+999;return o.apply(this,arguments)}}

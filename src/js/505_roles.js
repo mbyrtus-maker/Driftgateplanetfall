@@ -35,8 +35,8 @@ function roleSet(c,r,slot){if(!roleOK(c).includes(r))return'That world can\'t ta
 // forge: hull prices at the owner's stations near a Forge world
 {const o=hullPrice;hullPrice=function(k){const v=o.apply(this,arguments);try{const P=S&&S.player;if(v>0&&P&&P.docked==='station'){const R=S.stations[P.sector];if(R&&R.owner){const side=R.owner==='player'?'player':R.owner,cut=roleBest('forge',side,P.sector);if(cut>0)return Math.round(v*(1-cut))}}}catch(e){}return v}}
 // lab: R&D runs faster at the owner's makers and at makers based nearby
-{const o=strategicTick;strategicTick=function(){const r=o.apply(this,arguments);try{if(NET.cl||!S||!S.corp)return r;const labs=(S.cols||[]).filter(c=>roleHas(c,'lab'));if(!labs.length)return r;
-  for(const m in MAKERS){const ce=ceOf(m);if(!ce||ce.dead||!ce.rd)continue;const home=MAKERS[m].home,hs=mkHomeSid(m);let k=0;for(const c of labs)if(c.owner===home||roleNear(hs,c))k=Math.max(k,roleK(c,'lab'));if(k>0)ce.rd.until-=10*k}}catch(e){console.error(e)}return r}}
+{TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(NET.cl||!S||!S.corp)return r;const labs=(S.cols||[]).filter(c=>roleHas(c,'lab'));if(!labs.length)return r;
+  for(const m in MAKERS){const ce=ceOf(m);if(!ce||ce.dead||!ce.rd)continue;const home=MAKERS[m].home,hs=mkHomeSid(m);let k=0;for(const c of labs)if(c.owner===home||roleNear(hs,c))k=Math.max(k,roleK(c,'lab'));if(k>0)ce.rd.until-=10*k}}catch(e){console.error(e)}return r},'493_handover');}
 // ---- choosing, on the colony card (your own colonies)
 {const o=coHtml;coHtml=function(c,P){let h=o.apply(this,arguments);try{const L=roleOK(c),nm=roleNames(c);let t='';
   if(nm.length)t+=`<div class="note" style="margin:4px 0">Role: <b class="amber">${nm.map(esc).join(' + ')}</b>${(c.roleOff||0)>S.T?` (retooling, ${fmtT(c.roleOff-S.T)})`:''}.</div>`;
@@ -46,6 +46,6 @@ function roleSet(c,r,slot){if(!roleOK(c).includes(r))return'That world can\'t ta
     if(c.stage>=3&&c.role&&!c.role2){const L2=L.filter(r=>r!==c.role);if(L2.length)t+=`<div class="act" style="margin:4px 0">Second role: ${L2.map(r=>btn(r,2)).join(' ')}</div>`}
     if(c.stage<2)t+=`<div class="note" style="margin:4px 0">At City it can take a role: ${L.map(r=>esc(ROLE[r].n)).join(' or ')}.</div>`}
   if(t)h=h.replace(/(<\/div>\s*)$/,t+'$1')}catch(e){console.error(e)}return h}}
-{const o=dockAction;dockAction=function(act,arg){if(act==='corole'){const P=S.player,c=coById(P.colId);if(c&&c.owner==='player'){const[s,r]=String(arg).split(':');dockErr=roleSet(c,r,+s)}return}return o.apply(this,arguments)}}
+{DOCK_ACT.on(["corole"],o=>function(act,arg){if(act==='corole'){const P=S.player,c=coById(P.colId);if(c&&c.owner==='player'){const[s,r]=String(arg).split(':');dockErr=roleSet(c,r,+s)}return}return o.apply(this,arguments)},'493_handover');}
 // ---- on the map side panel and the colony's label
 {const o=renderMapSide;renderMapSide=function(){const r=o.apply(this,arguments);try{const c=PLANETS[mapSel]&&coOf(mapSel),el=$('mapSide');if(c&&el){const nm=roleNames(c);if(nm.length){const n=[...el.querySelectorAll('.note')].find(x=>/^Colony:/.test(x.textContent));if(n)n.textContent+=' · '+nm.join(' + ')}}}catch(e){}return r}}

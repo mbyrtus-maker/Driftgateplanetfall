@@ -80,7 +80,7 @@ function hsSell(P,g,i){const x=(P.hsData||[])[i];if(!x)return'';const cap=Math.f
   try{stEv(P,'heistsold')}catch(e){}return`✓ Sold: ${x.k==='intel'?`${sideName(x.f)}'s schemes`:`${MAKERS[x.m].name}'s design`} for ${fmt(got)} cr${dup?' (they bought one of these lately: a quarter of the price)':''}.`}
 {const o=wkGiverTalk;wkGiverTalk=function(H,gid,i0){const r=o.apply(this,arguments);try{const P=S.player,pl=wkPlaceH(H),g=pl&&wkGiversAt(pl,P).find(x=>x.id===gid),D=H.wkD;if(!g||!D)return r;const i=hsBuyerFor(g,P);if(i<0)return r;const x=P.hsData[i];
     D.opts.splice(Math.max(0,D.opts.length-1),0,{t:`"I have something you'll want." (${x.k==='intel'?sideName(x.f)+'\'s schemes':MAKERS[x.m].name+'\'s design'})`,fn:H2=>{dockClick('hssell',[pl.k,g.id,i].join('|~|'));const m=dockErr;wkGiverTalk(H2,gid,0);H2.wkD.lines.unshift(m);dockErr=''}});try{lrPanelDraw()}catch(e){}}catch(e){lrErr(e)}return r}}
-{const o=dockAction;dockAction=function(act,arg){if(act==='hssell'){const[pk,gid,i]=String(arg).split('|~|'),P=S.player,{g}=wkGiverOf(pk,gid,P);dockErr=g?hsSell(P,g,+i):'They are not here.';return}return o.apply(this,arguments)}}
+{DOCK_ACT.on(["hssell"],o=>function(act,arg){if(act==='hssell'){const[pk,gid,i]=String(arg).split('|~|'),P=S.player,{g}=wkGiverOf(pk,gid,P);dockErr=g?hsSell(P,g,+i):'They are not here.';return}return o.apply(this,arguments)},'778_planart');}
 // ---- the storyline: Act V beside sabotage
 (function(){if(typeof ACTS==='undefined')return;const a=ACTS.find(a=>a.n===5);if(a&&!a.steps.some(s=>s[0]==='v_heist'))a.steps.push(['v_heist','Pull a heist: through a service door, take a vault, a design or a prototype, and get it out',900,P=>stCt(P,'heistdone')>=1])})();
 // ---- the playtest menu

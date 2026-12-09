@@ -41,7 +41,7 @@ function intelWant(f,sid,cand){S.intelReq=S.intelReq||{};const q=S.intelReq[f]=S
   return r}}
 // a recon order completed: the faction has its look
 {const o=sideEnd;sideEnd=function(f,P,ob,ok){if(ok&&ob&&ob.kind==='recon')try{intelRecord(f,ob.sector)}catch(e){}return o.apply(this,arguments)}}
-{const o=strategicTick;strategicTick=function(){const r=o.apply(this,arguments);try{scoutIntelTick()}catch(e){console.error(e)}return r}}
+{TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{scoutIntelTick()}catch(e){console.error(e)}return r},'619_intel');}
 // the smallest strike the model expects to win: fighters always at least half (and at least two), bombers only against a station
 // the smallest strike (4..maxN ships, fighters at least half) the fitted model gives INTEL.win against what was last seen
 // there; null if none does. strikeSize also needs the stores to field it

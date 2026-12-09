@@ -81,7 +81,7 @@ function pxSpend(P,arg){const X=pxOf(P);if(!(X.tok>0))return'No tokens banked: e
   if(what==='perk'){const D=PXC.perks.find(p=>p[0]===tr);if(!D)return'Pick a perk track.';if((X.perk[tr]||0)>=PXC.perkMax)return`${D[1]} is at +${PXC.perkMax}% already.`;X.tok--;X.perk[tr]=(X.perk[tr]||0)+1;pxDirty=1;
     if(P===S.player&&W&&W.player)refreshPlayerStats();return`✓ Token spent: ${D[1]} +${X.perk[tr]}%.`}
   return'Pick what to spend the token on.'}
-{const o=dockAction;dockAction=function(act,arg){if(act!=='pxtok')return o.apply(this,arguments);if(NET.cl){netSend({t:'act',act,arg});return}dockErr=pxSpend(S.player,arg)}}
+{DOCK_ACT.on(["pxtok"],o=>function(act,arg){if(act!=='pxtok')return o.apply(this,arguments);if(NET.cl){netSend({t:'act',act,arg});return}dockErr=pxSpend(S.player,arg)},'493_handover');}
 // ---- XP sources
 // exploring (every pilot, checked each second), docking places, landings, buildings, declaring, Rating
 function pxTick(){if(!pxLive())return;for(const P of allPilots()){if(!P)continue;if(!P.px){if(P.name)pxAdopt(P);else P.px=pxFresh()}const G=pxG(P),sid=P.sector;
@@ -104,7 +104,7 @@ function pxTick(){if(!pxLive())return;for(const P of allPilots()){if(!P)continue
   // a landing on a planet's surface (the pilot flying here)
   try{const p=W&&W.player,P=S.player;if(p&&!P.docked&&typeof pfIn==='function'&&pfIn(p)&&typeof pfSurf==='function'&&pfSurf(W.sid)&&(p.landed||p.y-PF.Y<60)){const G=pxG(P);if(!G.land[W.sid]){G.land[W.sid]=1;xpAdd(P,PXC.site.land,`first landing: ${(PLANETS[W.sid]||{}).name||DEF[W.sid].name}`);pxCnt(P,'land');pxEarn(P,'surface')}}}catch(e){}
   pxPersist()}
-{let acc=0;const h=hudUpdate;hudUpdate=function(){const r=h.apply(this,arguments);try{const t=performance.now();if(t-acc>1000){acc=t;pxTick()}pxHud()}catch(e){console.error(e)}return r}}
+{let acc=0;HUD_H.on(null,h=>function(){const r=h.apply(this,arguments);try{const t=performance.now();if(t-acc>1000){acc=t;pxTick()}pxHud()}catch(e){console.error(e)}return r},'493_handover');}
 // anomalies
 {const o=anomOpen;anomOpen=function(sid,A,k){const r=o.apply(this,arguments);try{const P=xPilotOfKey(k)||S.player;if(xpAdd(P,PXC.site.anom,'anomaly scanned'))pxCnt(P,'anom')}catch(e){}return r}}
 // jobs: a paid job (80 + 40 a jump, less to the same destination within 30 min), and standing work (30 a point)
@@ -133,11 +133,11 @@ function pxMine(P,t,per){if(!(t>0)||!pxHuman(P))return;const G=pxG(P);G.fr+=t*pe
 {const o=mlCut;mlCut=function(e,P){const m0=invMass(P.cargo);const r=o.apply(this,arguments);try{if(pxLive()&&pxLocal(P))pxMine(P,invMass(P.cargo)-m0,3)}catch(er){}return r}}
 // trade: 1 XP per 50 cr of profit over what you paid (an even share of the hold's cost per unit), up to 600 an hour; hidden-market sales likewise
 function pxBasis(P){return P.pxCost||(P.pxCost={})}
-{const o=dockAction;dockAction=function(act,arg){const P=S&&S.player;if(!pxLive()||!P||!['buy','sell','fence','launder'].includes(act))return o.apply(this,arguments);
+{DOCK_ACT.on(null,o=>function(act,arg){const P=S&&S.player;if(!pxLive()||!P||!['buy','sell','fence','launder'].includes(act))return o.apply(this,arguments);
   const k=String(arg).split(':')[0],n0=P.cargo[k]||0,cr0=P.credits;const r=o.apply(this,arguments);
   try{const dn=(P.cargo[k]||0)-n0,dc=P.credits-cr0,B=pxBasis(P),b=B[k]||(B[k]={n:0,cr:0});
     if(act==='buy'&&dn>0&&dc<0){b.n+=dn;b.cr+=-dc}
-    else if(dn<0&&dc>0){const sold=-dn,unit=b.n>0?b.cr/b.n:0,use=Math.min(sold,b.n);b.n-=use;b.cr-=unit*use;const profit=dc-unit*use;if(profit>0)xpAdd(P,Math.floor(profit/50),act==='sell'?'sale at a profit':'hidden-market sale',act==='sell'?'trade':'hook')}}catch(e){console.error(e)}return r}}
+    else if(dn<0&&dc>0){const sold=-dn,unit=b.n>0?b.cr/b.n:0,use=Math.min(sold,b.n);b.n-=use;b.cr-=unit*use;const profit=dc-unit*use;if(profit>0)xpAdd(P,Math.floor(profit/50),act==='sell'?'sale at a profit':'hidden-market sale',act==='sell'?'trade':'hook')}}catch(e){console.error(e)}return r},'493_handover');}
 // war: an outpost claimed with a Control Marker; a raid on your base beaten off
 {const o=fbClaim;fbClaim=function(o2,f,by){const r=o.apply(this,arguments);try{const P=xPilotOfKey(by==='me'?'me':by);if(xpAdd(P,PXC.claim,'outpost claimed'))pxCnt(P,'claim')}catch(e){}return r}}
 {const o=raidWipe;raidWipe=function(r){try{const R=r&&r.dep&&S.stations[r.dep];if(R&&R.owner==='player'&&pxLive()){const P=xPilotOfKey(R.pid||'me');if(xpAdd(P,PXC.strike,'strike on your base beaten off'))pxCnt(P,'strike')}}catch(e){}return o.apply(this,arguments)}}
@@ -147,7 +147,7 @@ function pxBasis(P){return P.pxCost||(P.pxCost={})}
 function pxTrainDone(){const T=S&&S.training;if(!T||T.pxDone||!T.plan||!T.plan.length||trCur())return;T.pxDone=1;const nm=(S.player&&S.player.name)||cleanCall(($('mpName')||{}).value||'');if(!nm)return;
   try{const d=legLoad(),r=legRec(nm,d);if(!r)return;const X=pxClean(r.px);if(X.cnt.trained)return;X.cnt.trained=1;const add=PXC.train+(X.ach.first?0:PX_TIER[0][1]);X.ach.first=X.ach.first||1;X.xp+=add;X.into+=add;
     X.log.push({t:0,n:add,why:'Training finished, and First Light'});while(X.into>=pxNeed(X.plv)){X.into-=pxNeed(X.plv);X.plv++;X.tok++}r.px=X;legSave(d);feed(`★ Training finished: +${add} XP for ${nm}, Pilot level ${X.plv}. Achievement: First Light.`,'good');flash(`+${add} XP · Training finished`)}catch(e){console.error(e)}}
-{const o=hudUpdate;hudUpdate=function(){const r=o.apply(this,arguments);try{if(S&&S.training)pxTrainDone()}catch(e){}return r}}
+{HUD_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(S&&S.training)pxTrainDone()}catch(e){}return r},'493_handover');}
 // ---- the HUD: a bar under the ship's name, floating gains; click it for the Pilot page
 function pxHudEl(){let el=$('hPx');if(el)return el;const s=$('hShip');if(!s)return null;el=document.createElement('div');el.id='hPx';el.title='Pilot XP: click for the Pilot page';
   el.innerHTML='<div class="pxl"><span class="pxt"></span><span class="pxk"></span></div><div class="pxb"><i></i></div><div class="pxf"></div>';s.insertAdjacentElement('afterend',el);el.addEventListener('click',e=>{e.stopPropagation();pxOpen()});return el}
@@ -179,7 +179,7 @@ function pxHtml(P){const X=pxOf(P),need=pxNeed(X.plv),L=Math.min(20,X.plv),cr=px
   return h}
 {const g=DOCK_TOP.findIndex(x=>x[0]==='company');DOCK_TOP.splice(g<0?DOCK_TOP.length:g+1,0,['pilot','Pilot',['pilot']])}
 {const o=dockTabsX;dockTabsX=function(tabs,c,P){const r=o.apply(this,arguments);try{if(S&&!S.training&&P&&P.px&&!tabs.some(t=>t[0]==='pilot'))tabs.push(['pilot',P.px.tok?`Pilot ★${P.px.tok}`:'Pilot'])}catch(e){}return r}}
-{const o=renderDock;renderDock=function(){const r=o.apply(this,arguments);try{if(dockTab==='pilot'&&S&&S.player&&S.player.px){const B=$('dBody');if(B)B.innerHTML=pxHtml(S.player)}}catch(e){console.error(e)}return r}}
+{RDOCK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(dockTab==='pilot'&&S&&S.player&&S.player.px){const B=$('dBody');if(B)B.innerHTML=pxHtml(S.player)}}catch(e){console.error(e)}return r},'493_handover');}
 function pxOpen(){if(!S||S.training||!S.player||!S.player.px)return;if(S.player.docked){dockTab='pilot';renderDock();return}let el=$('pxPanel');if(!el){el=document.createElement('div');el.id='pxPanel';document.body.appendChild(el);
     el.addEventListener('click',e=>{if(e.target===el||e.target.closest('[data-px="close"]')){el.remove();return}const b=e.target.closest('[data-act="pxtok"]');if(b&&!b.disabled){dockErr='';dockAction('pxtok',b.dataset.arg);pxPanelDraw()}})}pxPanelDraw()}
 function pxPanelDraw(){const el=$('pxPanel');if(!el)return;el.innerHTML=`<div><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><div class="h2" style="margin:0">Pilot</div><button class="btn sm" data-px="close">Close</button></div>${dockErr&&/token|treasury|Rating|perk|\+\d+%/i.test(dockErr)?`<p class="note" style="margin:0 0 8px">${esc(dockErr)}</p>`:''}${pxHtml(S.player)}</div>`}

@@ -35,6 +35,6 @@ function sttPos(){const el=$('hStory'),TL=$('hTL'),ML=$('hML');if(!el)return;
       if(nat){if(m.height&&m.top<r.bottom+8){ML.style.top=Math.round(r.bottom+8)+'px';ML.style.transform='none'}}
       else{ML.style.top='';ML.style.transform='';const m2=ML.getBoundingClientRect();if(m2.height&&m2.top<r.bottom+8){ML.style.top=Math.round(r.bottom+8)+'px';ML.style.transform='none'}}}}
   else if(ML&&ML.style.top){ML.style.top='';ML.style.transform=''}}
-{const o=hudUpdate;hudUpdate=function(){const r=o.apply(this,arguments);try{const n=performance.now();if(n-sttT>STT.dt*1000){sttT=n;sttDraw()}}catch(e){frameErr&&frameErr('sttrack',e)}return r}}
+{HUD_H.on(null,o=>function(){const r=o.apply(this,arguments);try{const n=performance.now();if(n-sttT>STT.dt*1000){sttT=n;sttDraw()}}catch(e){frameErr&&frameErr('sttrack',e)}return r},'553_sttrack');}
 // a guest's story messages come from the host
 {const o=clientRecv;clientRecv=function(m){try{if(m&&m.t==='msg'&&m.k==='stnote'){sttNote(Array.isArray(m.a)?m.a[0]:m.a);return}}catch(e){}return o.apply(this,arguments)}}

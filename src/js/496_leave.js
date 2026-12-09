@@ -29,9 +29,9 @@ function leaveHtml(P){P=P||S.player;if(!P||S.training)return'';
     `Dissolve ${esc(P.decl.name)}? It falls back into a company and keeps its ships and holdings. Your standings stay where they are.`);
   return''}
 {const o=allegianceHtml;allegianceHtml=function(P){const h=o.apply(this,arguments);try{return leaveHtml(P)+h}catch(e){console.error(e);return h}}}
-{const o=dockClick;dockClick=function(act,arg){if((act==='leavefac'||act==='dissolve')&&(arg==='ask'||arg==='no')){dockErr='';lvAsk=arg==='ask'?act:null;renderDock();return}
-  if(act==='leavefac'||act==='dissolve')lvAsk=null;return o.apply(this,arguments)}}
-{const o=dockAction;dockAction=function(act,arg){const P=S.player;
+{DOCKCLICK_H.on(null,o=>function(act,arg){if((act==='leavefac'||act==='dissolve')&&(arg==='ask'||arg==='no')){dockErr='';lvAsk=arg==='ask'?act:null;renderDock();return}
+  if(act==='leavefac'||act==='dissolve')lvAsk=null;return o.apply(this,arguments)},'493_handover');}
+{DOCK_ACT.on(["dissolve","leavefac"],o=>function(act,arg){const P=S.player;
   if(act==='leavefac'&&arg==='yes'){dockErr=leaveSworn(P);return}
   if(act==='dissolve'&&arg==='yes'){dockErr=dissolveDecl(P);return}
-  return o.apply(this,arguments)}}
+  return o.apply(this,arguments)},'493_handover');}

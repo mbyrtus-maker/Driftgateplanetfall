@@ -21,7 +21,7 @@ function wntTick(){if(NET.cl||!W||!S||S.training||S.unb)return;
       const pat=W.ents.find(x=>x.npc&&x.alive&&x.type==='ship'&&x.side===f&&(x.role==='patrol'||x.role==='escort'||x.role==='flight'||x.role==='frigate')&&d3(x,e)<SM.scanR);if(!pat)continue;
       P.scan={f,t:WNT.scanT,by:pat.id,key,wanted:1};(P.wntT=P.wntT||{})[f]=S.T+WNT.gap;
       scanSay(key,`⛔ ${FACTIONS[f].short} patrol: you are wanted (${heatWord(heatOf(f,P))[0]} heat). Hold still for a scan (${WNT.scanT} s).`,true);break}}}
-{const o=worldUpdate;worldUpdate=function(dt){const r=o.apply(this,arguments);try{if(W&&!NET.cl)wntTick()}catch(err){console.error(err)}return r}}
+{WORLD_H.on(null,o=>function(dt){const r=o.apply(this,arguments);try{if(W&&!NET.cl)wntTick()}catch(err){console.error(err)}return r},'880_wanted')}
 // the scan: a wanted pilot is stopped, contraband or not
 {const o=scanResolve;scanResolve=function(P,f,key){const hot=wntOn(P,f);const r=o.apply(this,arguments);try{if(!hot)return r;(P.wntT=P.wntT||{})[f]=S.T+WNT.gap;const fine=wntFine(P,f);
     if(P.caught&&P.caught.f===f){P.caught.fine+=fine;P.caught.wanted=fine}

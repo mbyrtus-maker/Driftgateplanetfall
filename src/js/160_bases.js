@@ -55,7 +55,7 @@ function bmTurrets(R){const T=bmSeats(R);if(T)return T.map(t=>t.p);
 {const o=mdlStationTurrets;mdlStationTurrets=function(SE){const R=SE&&SE.rec;if(!SE._mt&&bmOwned(R)&&bmReady()){SE._mt=1;devEnt(SE);const T=bmSeats(R),P=T?T.map(t=>t.p):bmTurrets(R);
   SE.turrets.filter(t=>!t.mod).forEach((tu,i)=>{tu.p=P[i%P.length].slice();if(T)tu.n=T[i%T.length].n.slice();else delete tu.n});SE._bmShape=bmShape(R);SE._subL=null;return}return o.apply(this,arguments)}}
 // a base that changes shape (a new level or building, or a new design) re-seats its turrets
-{const o=worldUpdate;worldUpdate=function(dt){const r=o.apply(this,arguments);try{const SE=W&&W.stationEnt,R=SE&&SE.rec;if(SE&&SE._bmShape&&bmOwned(R)){const sh=bmShape(R);if(sh!==SE._bmShape)SE._mt=0}}catch(err){}return r}}
+{WORLD_H.on(null,o=>function(dt){const r=o.apply(this,arguments);try{const SE=W&&W.stationEnt,R=SE&&SE.rec;if(SE&&SE._bmShape&&bmOwned(R)){const sh=bmShape(R);if(sh!==SE._bmShape)SE._mt=0}}catch(err){}return r},'160_bases');}
 // Lairs: the rock with the hangar cut into it, and its beacon above
 // (4 Dec 2026) the docking bay is part of the Lair's model now (rock_bay in tools/previews/stations.py: the mouth is
 // cut level for the turn below, so keep the two in step). The pack keeps the bay's points in model units (MDL.i.by_lairN.bay:

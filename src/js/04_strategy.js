@@ -1,6 +1,6 @@
 //@src 04_strategy.js
 // ============================================================ strategic sim
-function strategicTick(){
+function strategicTickBase(){
   const T=S.T;
   for(const d of SECTOR_DEFS){
     const s=S.sectors[d.id],here=!!WORLDS[d.id];
@@ -26,6 +26,8 @@ function strategicTick(){
   for(const f of[...FAC_IDS,'pirate','brood'])if(T>=S.ai[f].next){S.ai[f].next=T+(f==='pirate'?rnd(110,170):f==='brood'?rnd(95,150)*BAL.brOff:rnd(75,135));planOffensive(f)}
   for(const f of[...FAC_IDS,'brood'])if(T>=(S.ai[f].build||0)){S.ai[f].build=T+(f==='brood'?rnd(220,340)*BAL.brBuild:rnd(150,260));planBuild(f)}
 }
+// strategicTick: one base and the layers each system adds (TICK_H.on(acts|null, o=>function(...){...}, file)), run as a chain; TICK_H.layers lists them
+const TICK_H=hookable(strategicTickBase);function strategicTick(){return TICK_H.chain('').apply(this,arguments)}
 // Xenocrystal seams: a small, limited vein in each faction's home system, so every faction (and its pilots) can make Lattice and Cores
 // without holding a Forge. Mass stays conserved: the seam is refilled only by drawing xenocrystal from drifting debris or from distant fields.
 const SEAM_CAP=90,SEAM_N=3;

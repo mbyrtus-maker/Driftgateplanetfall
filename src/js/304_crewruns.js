@@ -23,8 +23,8 @@ function crArrive(r){const R=S.stations[r.depot],c=crCrew(r);
   if(R&&R.owner==='player')inv.addAll(R.stock,r.load);else toDebris(S.sectors[r.sector],r.load);r.load={};if(c)c.run=null;crRuns().splice(crRuns().indexOf(r),1)}
 function crRunsTick(){if(NET.cl||!S)return;for(const r of crRuns().slice()){if(r.live)continue;const c=crCrew(r);if(!c){toDebris(S.sectors[r.sector],r.load);r.load={};crRuns().splice(crRuns().indexOf(r),1);continue}
   if(S.T<r.next)continue;if(r.leg>=r.path.length-1){crArrive(r);continue}r.leg++;r.sector=r.path[r.leg];r.next=S.T+CRR.hop;if(WORLDS[r.sector])inW(WORLDS[r.sector],()=>crSpawn(r,true))}}
-{const o=strategicTick;strategicTick=function(){const x=o.apply(this,arguments);try{crRunsTick()}catch(e){console.error(e)}return x}}
-{const o=ledger;ledger=function(){const r=o.apply(this,arguments);try{const L=r.L['Your ship, hold, vault'];for(const x of S.crRuns||[]){const v=invVec(x.load||{});for(const e of RAWS){L[e]+=v[e];r.tot[e]+=v[e]}}}catch(e){}return r}}
+{TICK_H.on(null,o=>function(){const x=o.apply(this,arguments);try{crRunsTick()}catch(e){console.error(e)}return x},'304_crewruns');}
+{LEDGER_H.on(null,o=>function(){const r=o.apply(this,arguments);try{const L=r.L['Your ship, hold, vault'];for(const x of S.crRuns||[]){const v=invVec(x.load||{});for(const e of RAWS){L[e]+=v[e];r.tot[e]+=v[e]}}}catch(e){}return r},'304_crewruns');}
 // live: the hauling crew's ship on its way
 function crSpawn(r,arrive){if(r.live||!W)return;const P=lairOwner({pid:r.pid||'me'})||S.player,e=makeNPC('crew',P.faction||'halcyon',r.cls,1,{},`crr:${r.id}`);e.side='player';e.crRun=r.id;e.pname=r.name;e.cargo=r.load;r.load={};r.live=true;
   const gs=GATES[W.sid]||[],prev=r.path[r.leg-1],gin=gs.find(g=>g.to===prev),SE=W.stationEnt;

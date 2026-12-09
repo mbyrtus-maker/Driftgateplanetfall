@@ -31,7 +31,7 @@ function scSellSecret(arg){const[pk,gid,b]=String(arg).split('|~|'),P=S.player,{
   const pay=Math.min(WKG.secPay,Math.floor(wkPurse(g.payer)*WKA.cap)),got=pay>0?transfer(g.payer,'player',pay):0;const k=b+'|'+scBossId(b);P.secSold=P.secSold||{};(P.secSold[k]=P.secSold[k]||{})[g.payer]=1;
   if(FAC_IDS.includes(b)&&FAC_IDS.includes(g.payer)){relAdd(g.payer,b,-WKG.secRel,'a secret sold');try{chron(`${sideName(g.payer)} has learned what kind of leader runs ${sideName(b)}, and trusts it less.`,'',[g.payer,b])}catch(e){}}
   try{stEv(P,'secsold')}catch(e){}return`✓ Sold: ${scBossName(b)}'s secret, for ${fmt(got)} cr.`}
-{const o=dockAction;dockAction=function(act,arg){if(act==='scask'){dockErr=scAsk(arg);return}if(act==='scsec'){dockErr=scSellSecret(arg);return}return o.apply(this,arguments)}}
+{DOCK_ACT.on(["scask","scsec"],o=>function(act,arg){if(act==='scask'){dockErr=scAsk(arg);return}if(act==='scsec'){dockErr=scSellSecret(arg);return}return o.apply(this,arguments)},'799_travart');}
 {const o=wkGiverTalk;wkGiverTalk=function(H,gid,i0){const r=o.apply(this,arguments);try{if(!WKG.on)return r;const P=S.player,pl=wkPlaceH(H),g=pl&&wkGiversAt(pl,P).find(x=>x.id===gid),D=H.wkD;if(!g||!D)return r;const at=Math.max(0,D.opts.length-1),add=[];
     const b=scBossOf(g);if(g.kind==='contact'&&b&&wkTier(P,g.id)>=3&&!scKnown(P,b))add.push({t:'"Who are we really working for?"',fn:H2=>{dockClick('scask',[pl.k,g.id].join('|~|'));const m=dockErr;wkGiverTalk(H2,gid,0);H2.wkD.lines.unshift(m);dockErr=''}});
     for(const x of scSecBuyers(g,P).slice(0,2))add.push({t:`"I know what ${scBossName(x)} really is." (${fmt(WKG.secPay)} cr)`,fn:H2=>{dockClick('scsec',[pl.k,g.id,x].join('|~|'));const m=dockErr;wkGiverTalk(H2,gid,0);H2.wkD.lines.unshift(m);dockErr=''}});

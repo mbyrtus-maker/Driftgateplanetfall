@@ -392,7 +392,7 @@ function ghostSync(){const p=W&&W.player;if(!p)return;const i=W.ents.indexOf(p);
   else{p.ghost=false;if(i<0&&p.alive&&!W.dead)W.ents.push(p)}}
 function unTargetPlayer(p){for(const e of W.ents){if(e.ai&&e.ai.tgt===p){e.ai.tgt=null;e.ai.t=0;e.ai.lock=0}if(e.ai&&e.ai.hunt===p)e.ai.hunt=null;if(e.tur&&e.tur.ai&&e.tur.ai.tgt===p)e.tur.ai.tgt=null}
   for(const m of W.missiles)if(m.tgt===p)m.tgt=null;if(W.hitDirs)W.hitDirs.length=0}
-function worldUpdate(dt){
+function worldUpdateBase(dt){
   W.t+=dt;W.fdt=dt;worksSync();if(S.unb)unbTick(dt);else hireWorld();{const br=broodHeld(W.sid);if(W.wasBr&&!br){S.truceT=S.truceT||{};S.truceT[W.sid]=S.T+30;feed(`The Bloom is burned out of ${DEF[W.sid].name}. The truce holds 30 seconds more, then the race to claim it begins.`,'news')}W.wasBr=br;W.haze=br;{const tr=truceAt(W.sid);if(tr&&!W.truce&&W===LW&&W.player)SFX.truce();W.truce=tr}}const loc=W===LW&&W.player;
   if(loc){
   ghostSync();
@@ -417,6 +417,8 @@ function worldUpdate(dt){
   if(W.shHit)W.shHit=Math.max(0,W.shHit-dt);
   if(W.shake)W.shake=Math.max(0,W.shake-dt*1.6);
 }
+// worldUpdate: one base and the layers each system adds (WORLD_H.on(acts|null, o=>function(...){...}, file)), run as a chain; WORLD_H.layers lists them
+const WORLD_H=hookable(worldUpdateBase);function worldUpdate(dt){return WORLD_H.chain('').apply(this,arguments)}
 function fxSpark(p,col,n){if(!W)return;const c=hexRGB(col);for(let i=0;i<n;i++){const d=rdir(),v=rnd(40,220);W.fx.push({x:p.x,y:p.y,z:p.z,vx:d.x*v,vy:d.y*v,vz:d.z*v,life:rnd(.15,.45),max:.45,c,sz:rnd(3,6)})}}
 function fxBoom(p,r,col){if(!W)return;SFX.boom(r,vAt(p));const c=hexRGB(col),w=[1,.88,.7];for(let i=0;i<46;i++){const d=rdir(),v=rnd(30,r*2.6);W.fx.push({x:p.x,y:p.y,z:p.z,vx:d.x*v,vy:d.y*v,vz:d.z*v,life:rnd(.4,1.3),max:1.3,c:Math.random()<.5?c:w,sz:rnd(5,12)})}W.fx.push({x:p.x,y:p.y,z:p.z,vx:0,vy:0,vz:0,life:.55,max:.55,c:w,sz:r*2.2,flash:true})}
 function fxShieldBreak(e){if(!W)return;const c=[.55,.8,1],R=e.st.radius*1.8;for(let i=0;i<40;i++){const d=rdir(),v=rnd(80,280);W.fx.push({x:e.x+d.x*R,y:e.y+d.y*R,z:e.z+d.z*R,vx:e.vx+d.x*v,vy:e.vy+d.y*v,vz:e.vz+d.z*v,life:rnd(.3,.9),max:.9,c,sz:rnd(3,7)})}W.fx.push({x:e.x,y:e.y,z:e.z,vx:e.vx,vy:e.vy,vz:e.vz,life:.5,max:.5,c:[.6,.85,1],sz:e.st.radius*4,flash:true})}

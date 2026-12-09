@@ -29,11 +29,11 @@ function brSave(P,arg){if(!myDepots(P).length)return'Your brand begins with your
   const same=JSON.stringify(pts)===JSON.stringify(B.pts||{});if(!same&&B.set){if(P.credits<BR.respec)return`Reshaping your brand costs ${fmt(BR.respec)} cr.`;payFrom(P,'neutral',BR.respec)}
   B.name=name;if(!same){B.pts=pts;B.set=(B.set||0)+1}return`✓ ${name}${same?' renamed':`${/s$/i.test(name)?"'":"'s"} brand ${B.set>1?'reshaped':'set'}`}.`}
 // built at your own Depot's or Station's workshop: your brand
-{const o=dockAction;dockAction=function(act,arg){if(act==='brsave'){dockErr=brSave(S.player,arg);return}
+{DOCK_ACT.on(["brsave","make"],o=>function(act,arg){if(act==='brsave'){dockErr=brSave(S.player,arg);return}
   if(act==='make'&&!S.unb){const P=S.player,R=P.docked==='station'&&S.stations[P.sector],k=String(arg).split(':')[0],I=ITEMS[k];
     if(R&&R.owner==='player'&&(R.pid||'me')===pkeyOf(P)&&I&&I.part&&k===PART[I.part]&&BR.step[I.part]){const N=brSlot(P,true),st=R.stock,n0=st[k]||0;const r=o.apply(this,arguments);const made=(st[k]||0)-n0;
       if(N!=null&&made>0){inv.take(st,k,made);inv.add(st,`bp${N}_${I.part}`,made);dockErr=`✓ Built ${made} ${ITEMS[`bp${N}_${I.part}`].name}.`}return r}}
-  return o.apply(this,arguments)}}
+  return o.apply(this,arguments)},'193_brand');}
 {const o=coClick;coClick=function(act,arg){if(act==='brstep'){const[k,t,d]=String(arg).split(':');brDraftGet();const g=(brDraft.pts[k]=brDraft.pts[k]||{});g[t]=clamp((g[t]||0)+(+d),-BR.range,BR.range);renderCompany();return}
   if(act==='brsave'){const nm=(document.getElementById('brName')||{}).value||'';brDraftGet();const spec=Object.keys(brDraft.pts).map(k=>`${k}:${Object.keys(brDraft.pts[k]).filter(t=>brDraft.pts[k][t]).map(t=>`${t}=${brDraft.pts[k][t]}`).join(',')}`).join(';');const a=`${encodeURIComponent(nm)}|${spec}`;
     if(NET.cl){netSend({t:'act',act,arg:a});coErr='Working…';renderCompany();return}dockAction(act,a);coErr=dockErr;brDraft=null;renderCompany();return}

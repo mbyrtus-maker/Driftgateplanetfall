@@ -26,19 +26,19 @@ function ctrBuildOpts(){const P=S.player,O=[];let sp;try{sp=lairSpot(P)}catch(e)
   if(k==='ctrdep'||k==='ctrsta'){coErr='';coClick(k==='ctrdep'?'depotbuild':'staup',k==='ctrsta'?W.sid:'');if(coErr)flash(coErr,!String(coErr).startsWith('✓')&&coErr!=='Working…');return}return o.apply(this,arguments)}}
 // ---- (user, 9 Nov 2026: "I cannot dock at my Lair" / "it worked after a bit") a new Lair takes 60 s to build; near your own
 // Lair the prompt now says so, with the seconds left, and once it's ready "F — dock at your Lair"
-{const o=hudUpdate;hudUpdate=function(){const r=o.apply(this,arguments);try{if(!W||!W.player||S.player.docked||W.dead||S.unb||W.lairIn)return r;const el=$('hPrompt');if(!el||el.textContent)return r;const k=curPid()||'me',p=W.player;
+{HUD_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(!W||!W.player||S.player.docked||W.dead||S.unb||W.lairIn)return r;const el=$('hPrompt');if(!el||el.textContent)return r;const k=curPid()||'me',p=W.player;
   const L=(S.lairs||[]).find(x=>x.sid===W.sid&&x.hull>0&&x.pid===k&&d3(x,p)<600);if(!L)return r;
-  el.innerHTML=`<span>${L.build>S.T?`Your Lair is still being built: ${Math.ceil(L.build-S.T)} s`:d3(L,p)<260?`${actKey()} — dock at your Lair`:'Your Lair: fly closer to dock'}</span>`}catch(e){}return r}}
+  el.innerHTML=`<span>${L.build>S.T?`Your Lair is still being built: ${Math.ceil(L.build-S.T)} s`:d3(L,p)<260?`${actKey()} — dock at your Lair`:'Your Lair: fly closer to dock'}</span>`}catch(e){}return r},'400_contractor');}
 // ---- (user, 9 Nov 2026: "it's not targetable though") your own Lairs in the system are targets: in the target cycle, with a
 // panel (level, stash, building or ready, who has found it) and the autopilot flies you to it
 function myLairsHere(){if(!W||!S)return[];const k=curPid()||'me';return(S.lairs||[]).filter(L=>L.sid===W.sid&&L.hull>0&&L.pid===k)}
 {const o=targetables;targetables=function(){const out=o.apply(this,arguments);try{for(const L of myLairsHere())out.push({kind:'lair',ref:L})}catch(e){}return out}}
 {const o=validTgt;validTgt=function(t){if(t&&t.kind==='lair')return myLairsHere().includes(t.ref);return o.apply(this,arguments)}}
 {const o=tRad;tRad=function(t){if(t&&t.kind==='lair')return 90;return o.apply(this,arguments)}}
-{const o=hudUpdate;hudUpdate=function(){const r=o.apply(this,arguments);try{if(W&&W.tgt&&W.tgt.kind==='lair'&&validTgt(W.tgt)&&W.player){const L=W.tgt.ref,d=Math.round(d3(L,W.player)),seen=Object.keys(L.seen||{}).filter(f=>L.seen[f]);
+{HUD_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(W&&W.tgt&&W.tgt.kind==='lair'&&validTgt(W.tgt)&&W.player){const L=W.tgt.ref,d=Math.round(d3(L,W.player)),seen=Object.keys(L.seen||{}).filter(f=>L.seen[f]);
   $('hTgt').innerHTML=`<div class="tp"><div class="tn" style="color:#f0b24a">Your Lair</div><div class="ts">Level ${L.lvl||1} · stash ${invMass(L.stash||{})}/${typeof lairStash==='function'?lairStash(L):200} t${L.build>S.T?` · being built: ${Math.ceil(L.build-S.T)} s`:''}</div>
     <div class="row">Range<b>${fmt(d)} m</b></div><div class="row">Hull<b>${Math.round(L.hull)}</b></div><div class="ts">${seen.length?`<span style="color:var(--amber)">Found by ${seen.map(f=>esc(FACTIONS[f].short)).join(', ')}: their ships attack it on sight.</span>`:'Hidden: no power has found it.'}</div>
-    <div class="ts">${L.build>S.T?'Not ready yet.':d<260?`${actKey()} to dock.`:`Fly within 260 m and press ${actKey()} to dock (${kb('autopilot')} flies you there).`}</div></div>`}}catch(e){}return r}}
+    <div class="ts">${L.build>S.T?'Not ready yet.':d<260?`${actKey()} to dock.`:`Fly within 260 m and press ${actKey()} to dock (${kb('autopilot')} flies you there).`}</div></div>`}}catch(e){}return r},'400_contractor');}
 // ---- (user, 9 Nov 2026: "I can't type in the name box, it keeps stealing the cursor") the Company screen redraws itself every
 // second, which replaced the box you were typing in. While a box or slider on it has the focus, the redraw waits; it runs
 // again as soon as you click elsewhere (any button)

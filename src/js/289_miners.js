@@ -27,9 +27,9 @@ function mrTick(){const R=(S.mrs=S.mrs||{}),keys=mrSites(),init=!S.mrInit;S.mrIn
   for(const key in R){const st=mrSite(key),ro=R[key];if(mrOn(st)&&ro.f===st.owner)continue;const s=S.sectors[ro.sid];for(const m of ro.m)if(!m.live&&s)toDebris(s,m.load);delete R[key]}
   for(const key of keys){const st=mrSite(key);let ro=R[key];if(!ro)ro=R[key]={f:st.owner,sid:st.sid,m:[],t:S.T,nid:1};const want=mrTarget(st);
     while(ro.m.length<want&&S.T>=ro.t){const k=mrKit(st);if(!k){ro.t=S.T+MR.retry;break}ro.m.push({id:ro.nid++,c:k.c,load:k.load,live:false,next:0});ro.t=init?S.T:S.T+MR.build;if(!init)break}}}
-{const o=strategicTick;strategicTick=function(){try{mrTick()}catch(e){console.error(e)}return o.apply(this,arguments)}}
+{TICK_H.on(null,o=>function(){try{mrTick()}catch(e){console.error(e)}return o.apply(this,arguments)},'289_miners');}
 // the kits docked count with the stations
-{const o=ledger;ledger=function(){const r=o.apply(this,arguments);try{const L=r.L.Stations;for(const k in S.mrs||{})for(const m of S.mrs[k].m){const v=invVec(m.load||{});for(const e of RAWS){L[e]+=v[e];r.tot[e]+=v[e]}}}catch(e){}return r}}
+{LEDGER_H.on(null,o=>function(){const r=o.apply(this,arguments);try{const L=r.L.Stations;for(const k in S.mrs||{})for(const m of S.mrs[k].m){const v=invVec(m.load||{});for(const e of RAWS){L[e]+=v[e];r.tot[e]+=v[e]}}}catch(e){}return r},'289_miners');}
 // 'mrs:<site>:<id>' holds a roster miner's kit; once it's gone the site's store (or its owner's) takes what comes home
 function mrEntry(key,id){const ro=mrRoster(key);return ro&&ro.m.find(m=>String(m.id)===String(id))||null}
 {const o=holderIn;holderIn=function(st,path){if(typeof path==='string'&&path.startsWith('mrs:')){const p=path.split(':'),ro=st.mrs&&st.mrs[p[1]],m=ro&&ro.m.find(x=>String(x.id)===p[2]);if(m)return m.load=m.load||{};
@@ -55,7 +55,7 @@ function mrLive(initial){if(!W||NET.cl)return;const R=S.mrs||{};for(const key in
 const MR_KIT=new Set(['plate','wire','drone']);
 function mrMend(){const R=S.mrs||{};for(const key in R){const ro=R[key];for(const m of ro.m)if(!m.live){let h=null;for(const k in m.load||{})if(!MR_KIT.has(k)){const st=mrSite(key);h=h||(st&&(st.R?storeOf(st.R):st.o.stock))||S.econ.stock[ro.f]||S.econ.stock.pirate;inv.add(h,k,inv.take(m.load,k,m.load[k]))}}
   for(const m of ro.m)if(m.live){const w=WORLDS[ro.sid];if(!w||!w.ents.some(e=>e.alive&&e.mrKey===key&&String(e.mrId)===String(m.id))){m.live=false;m.next=S.T+MR.turn[0]}}}}
-{const o=strategicTick;strategicTick=function(){try{mrMend()}catch(e){console.error(e)}return o.apply(this,arguments)}}
+{TICK_H.on(null,o=>function(){try{mrMend()}catch(e){console.error(e)}return o.apply(this,arguments)},'289_miners');}
 // no chance-spawned miners: the rosters are the miners
 {const o=popWants;popWants=function(){return o.apply(this,arguments).filter(w=>w[0]!=='miner')}}
 {const o=populateAll;populateAll=function(){try{if(!S.mrInit)mrTick();mrLive(true)}catch(e){console.error(e)}return o.apply(this,arguments)}}

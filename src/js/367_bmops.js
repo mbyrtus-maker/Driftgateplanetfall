@@ -32,7 +32,7 @@ function bmoTick(){if(NET.cl||!S||S.training||S.unb||!S.econ)return;const T=S.T;
   // CEOs: a shuttle now and then; a rival posts on it while it flies
   S.ceoT=S.ceoT||{};if(S.corp)for(const m in MAKERS){if(!ceAlive(m)||!mkAtHome(m))continue;if(S.ceoT[m]==null)S.ceoT[m]=T+rnd(...BMO.ceoEvery);if(T<S.ceoT[m]||ceoShuttle(m))continue;S.ceoT[m]=T+rnd(...BMO.ceoEvery);
     const t=ceoLaunch(m);if(!t)continue;const r=bmoRival(m);if(r&&ceT(r)>=BMO.ceo)L.push({id:S.nextId++,k:'ceo',by:'corp_'+r,tgt:m,tid:t.id,pay:BMO.ceo,T0:T,until:T+BMO.life,taker:null})}}
-{const o=strategicTick;strategicTick=function(){const r=o.apply(this,arguments);try{bmoTick()}catch(e){console.error(e)}return r}}
+{TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{bmoTick()}catch(e){console.error(e)}return r},'367_bmops');}
 // the shuttle's label, and it is no convoy for the powers' escorts (nor a maker's escort job)
 {const o=shipLabel;shipLabel=function(e){const t=e&&e.tradeT;if(t&&t.ceo&&MAKERS[t.ceo.m])return`${MAKERS[t.ceo.m].short} CEO ${t.ceo.name} · shuttle`;return o.apply(this,arguments)}}
 // ---- the work done
@@ -50,9 +50,9 @@ function bmoKillerKey(src,at){const a=at&&at.src;if(a&&a.rp)return a.rp;if(a&&a.
 function bmoTake(P,id){const x=bmoAll().find(y=>String(y.id)===String(id));if(!x)return'That contract is gone.';if(x.taker&&!bmoKeyOk(x.taker,P))return'Someone else has taken it.';x.taker=pkeyOf(P);
   if(x.k==='kill'){const Ld=leaderOf(x.tgt);if(Ld&&Ld.ship&&Ld.ship.sid&&Ld.ship.sid!==P.sector)P.route=Ld.ship.sid;return`✓ Contract taken: ${lName(x.tgt)} of ${FACTIONS[x.tgt].short}. ${bmoClientName(x.by)} pays ${fmt(x.pay)} cr when the flagship goes down to your guns.`}
   const t=(S.traders||[]).find(z=>z.id===x.tid);if(t&&t.sector!==P.sector)P.route=t.sector;return`✓ Contract taken: ${MAKERS[x.tgt].short}'s CEO ${t?t.ceo.name:''}. ${bmoClientName(x.by)} pays ${fmt(x.pay)} cr when the shuttle goes down to your guns.`}
-{const o=dockAction;dockAction=function(act,arg){if(act==='bmotake'){if(NET.cl)return o.apply(this,arguments);dockErr=bmoTake(S.player,arg);return}return o.apply(this,arguments)}}
+{DOCK_ACT.on(["bmotake"],o=>function(act,arg){if(act==='bmotake'){if(NET.cl)return o.apply(this,arguments);dockErr=bmoTake(S.player,arg);return}return o.apply(this,arguments)},'367_bmops');}
 // ---- the board (Jobs → Black market)
-{const o=jobsList;jobsList=function(c,P,srcs){const out=o.apply(this,arguments);try{if(S.unb||!c||c.kind!=='station')return out;const me=pkeyOf(P),hop=sid=>sid&&HOP[P.sector]&&HOP[P.sector][sid]!=null?HOP[P.sector][sid]:0,far=n=>n?`${n} jump${n>1?'s':''}`:'here';
+{JOBS_H.on(null,o=>function(c,P,srcs){const out=o.apply(this,arguments);try{if(S.unb||!c||c.kind!=='station')return out;const me=pkeyOf(P),hop=sid=>sid&&HOP[P.sector]&&HOP[P.sector][sid]!=null?HOP[P.sector][sid]:0,far=n=>n?`${n} jump${n>1?'s':''}`:'here';
   // CEO shuttles are no one's convoy to escort
   for(let i=out.length-1;i>=0;i--){const id=String(out[i].id);if(id.startsWith('ce:')||id.startsWith('mfe:')){const tid=id.split(':')[1],t=(S.traders||[]).find(z=>String(z.id)===tid);if(t&&t.ceo)out.splice(i,1)}}
   for(const x of bmoAll()){const mine=x.taker&&bmoKeyOk(x.taker,P);if(x.taker&&!mine)continue;let sid=null,title='',sub='',det='';
@@ -60,7 +60,7 @@ function bmoTake(P,id){const x=bmoAll().find(y=>String(y.id)===String(id));if(!x
       det=`${esc(bmoClientName(x.by))} is at war with ${esc(FACTIONS[x.tgt].name)} and wants its leader dead. The flagship flies with an ace escort. Shoot it down after taking the contract: ${fmt(x.pay)} cr from the client, on top of any bounty. ${esc(FACTIONS[x.tgt].short)} will hunt you for it.`}
     else{const t=(S.traders||[]).find(z=>z.id===x.tid);if(!t)continue;sid=t.sector;title=`Assassinate ${esc(MAKERS[x.tgt].short)}'s CEO ${esc(t.ceo.name)}`;sub=`for ${esc(bmoClientName(x.by))} · shuttle now in ${esc(DEF[sid].name)}, bound for ${esc(DEF[t.ceo.fp].name)} and back · Heavy heat with ${esc(FACTIONS[MAKERS[x.tgt].home]?FACTIONS[MAKERS[x.tgt].home].short:'the Compact')}`;
       det=`${esc(bmoClientName(x.by))} wants its rival's CEO gone. The CEO flies a light shuttle from the works at ${esc(DEF[t.from].name)} to ${esc(DEF[t.ceo.fp].name)} and back. Shoot it down after taking the contract: ${fmt(x.pay)} cr. The maker gets a new CEO and its shares take a knock.`}
-    const h=hop(sid);out.push({id:'bk:'+x.id,bm:1,by:x.by,sid,ty:'fight',title,sub:mine?`your contract · ${sub}`:sub,hops:h,where:sid?far(h):'?',payN:x.pay,pay:`${fmt(x.pay)} cr`,btn:mine?(sid&&sid!==P.sector?['croute',sid,'Set course']:null):['bmotake',x.id,'Take the contract'],detail:()=>`<p class="note" style="margin:0">${det}</p>`})}}catch(err){console.error(err)}return out}}
+    const h=hop(sid);out.push({id:'bk:'+x.id,bm:1,by:x.by,sid,ty:'fight',title,sub:mine?`your contract · ${sub}`:sub,hops:h,where:sid?far(h):'?',payN:x.pay,pay:`${fmt(x.pay)} cr`,btn:mine?(sid&&sid!==P.sector?['croute',sid,'Set course']:null):['bmotake',x.id,'Take the contract'],detail:()=>`<p class="note" style="margin:0">${det}</p>`})}}catch(err){console.error(err)}return out},'367_bmops');}
 // a shuttle lost is no supply convoy (no convoy news, no spilled cargo: it carries none)
 {const o=traderLost;traderLost=function(e){try{const id=e&&e.home&&e.home.split(':')[1],t=(S.traders||[]).find(x=>String(x.id)===id);if(t&&t.ceo){S.traders=S.traders.filter(x=>x!==t);return}}catch(err){console.error(err)}return o.apply(this,arguments)}}
 // (the caller takes it off the trader list)

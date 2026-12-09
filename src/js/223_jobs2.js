@@ -53,4 +53,4 @@ function jbGroup(all,P){const G={};for(const j of all){j._sibs=null;const k=jbKe
   for(const k in G){const L=G[k];if(L.length<2)continue;const best=L.find(j=>j.id===jobSel)||L.find(j=>j.by===JB_POW[k])||L.slice().sort((a,b)=>(!!a.need-!!b.need)||(standOf(b.by,P)-standOf(a.by,P)))[0];
     for(const j of L)if(j!==best)hide.add(j);best._sibs=L;best._gt=String(best.title).replace(new RegExp(` for ${esc(FAC(best.by).short).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}$`),'')}
   return all.filter(j=>!hide.has(j))}
-{const o=dockClick;dockClick=function(act,arg){if(act==='jpow'){const J=(JOBS_LAST||[]).find(j=>j.id===arg);if(J){const k=jbKey(J);if(k)JB_POW[k]=J.by;jobSel=J.id}renderDock();return}return o.apply(this,arguments)}}
+{DOCKCLICK_H.on(null,o=>function(act,arg){if(act==='jpow'){const J=(JOBS_LAST||[]).find(j=>j.id===arg);if(J){const k=jbKey(J);if(k)JB_POW[k]=J.by;jobSel=J.id}renderDock();return}return o.apply(this,arguments)},'223_jobs2');}

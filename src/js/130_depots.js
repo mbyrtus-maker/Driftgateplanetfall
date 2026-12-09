@@ -56,16 +56,16 @@ function crewTick(){for(const R of Object.values(S.stations||{})){if(!R||R.owner
     if(c.job==='haul'&&DEP.haul[c.cls]){c.hT=(c.hT||0)+DEP.crewT;if(c.hT<120)continue;c.hT=0;const fs=depTraders(O);let best=null,bh=99;for(const id in S.stations){const D=S.stations[id];if(!D||!fs.includes(D.owner))continue;const h=HOP[R.sid]&&HOP[R.sid][id];if(h!=null&&h<bh){bh=h;best=D}}if(!best)continue;
       let cap=DEP.haul[c.cls];const mk=mkStock(best),f=best.owner;for(const q in R.sell){if(cap<=0)break;const m=Math.min(Math.floor(cap/mass(q)),(R.stock[q]||0)-(R.sell[q]||0));if(m<=0)continue;const pr=Math.max(1,Math.floor(price(mk,q)*.95));const n=Math.min(m,Math.floor((S.econ.treasury[f]||0)/pr));if(n<=0)continue;inv.take(R.stock,q,n);inv.add(mk,q,n);const got=payTo(O,f,n*pr);cap-=n*mass(q);eco(R,'hauling',got,`${c.name} sold ${n} ${ITEMS[q].name} at ${best.name}`)}}}}}
 {const o=depGunK;depGunK=function(SE,t){const v=o.apply(this,arguments);const R=SE&&SE.rec;if(R&&R.owner==='player'&&R.crew){const g=R.crew.filter(c=>c.job==='guard'&&!c.laid).length;if(g)return v*(1+DEP.guardK*g)}return v}}
-{const o=strategicTick;strategicTick=function(){const r=o.apply(this,arguments);try{if(!NET.cl&&!S.training&&!S.unb){S.depT=S.depT||0;if(S.T>=S.depT){S.depT=S.T+DEP.tradeT;depTradeTick();crewTick()}}}catch(err){console.error(err)}return r}}
+{TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(!NET.cl&&!S.training&&!S.unb){S.depT=S.depT||0;if(S.T>=S.depT){S.depT=S.T+DEP.tradeT;depTradeTick();crewTick()}}}catch(err){console.error(err)}return r},'130_depots');}
 // ---- actions (docked, or from the Company screen)
-{const o=dockAction;dockAction=function(act,arg){const P=S.player;
+{DOCK_ACT.on(["crewfire","crewhire","crewjob","depotbuild","depotup","mkset"],o=>function(act,arg){const P=S.player;
   if(act==='depotup'){const L=(S.lairs||[]).find(x=>x.id===P.lairId);if(!L){dockErr='Dock at the Lair you want to upgrade.';return}const m=depFromLair(P,L);if(m.startsWith('✓'))try{openDock('home')}catch(e){}dockErr=m;return}
   if(act==='depotbuild'){dockErr=depFresh(P);return}
   if(act==='crewhire'){const[sid,cls]=String(arg).split(':'),R=S.stations[sid];if(!R||R.owner!=='player'||(R.pid||'me')!==pkeyOf(P)){dockErr='Not your depot.';return}dockErr=crewHire(R,P,cls);return}
   if(act==='crewjob'){const[sid,id,job]=String(arg).split(':'),R=S.stations[sid],c=R&&(R.crew||[]).find(x=>String(x.id)===id);if(!c||(R.pid||'me')!==pkeyOf(P)){dockErr='No such crew.';return}c.job=job;dockErr=`✓ ${c.name}: ${job}.`;return}
   if(act==='crewfire'){const[sid,id]=String(arg).split(':'),R=S.stations[sid];if(!R||(R.pid||'me')!==pkeyOf(P)){dockErr='Not your depot.';return}R.crew=(R.crew||[]).filter(x=>String(x.id)!==id);dockErr='✓ Crew let go.';return}
   if(act==='mkset'){const[sid,k,mode,n]=String(arg).split(':'),R=S.stations[sid];if(!R||(R.pid||'me')!==pkeyOf(P)||!ITEMS[k]){dockErr='Not your depot.';return}R.sell=R.sell||{};R.buy=R.buy||{};delete R.sell[k];delete R.buy[k];if(mode==='sell')R.sell[k]=Math.max(0,+n||0);if(mode==='buy')R.buy[k]=Math.max(0,+n||0);dockErr=mode==='off'?`✓ ${ITEMS[k].name}: not traded.`:`✓ ${ITEMS[k].name}: ${mode} ${mode==='sell'?`(keeping ${+n||0})`:`(up to ${+n||0})`}.`;return}
-  return o.apply(this,arguments)}}
+  return o.apply(this,arguments)},'130_depots');}
 // ---- the Company screen: Holdings lists depots too; Economy; Post jobs (your crews)
 {const o=coTabs;coTabs=function(){return[...o.apply(this,arguments),['economy','Economy'],['crews','Post jobs']]}}
 {const o=holdingsHtml;holdingsHtml=function(P){let h=o.apply(this,arguments);const D=myDepots(P);const L=P.docked==='lair'&&(S.lairs||[]).find(x=>x.id===P.lairId);

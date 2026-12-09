@@ -40,13 +40,13 @@ function fjFree(F,why){const M=fjMem(F);for(const k in M){const Q=fjPilot(k);if(
 {const o=pilotHostile;pilotHostile=function(P,x){if(o.apply(this,arguments))return true;P=P||S.player;if(!P||!P.fmem||P.decl)return false;const F=facFounder(P);return!!(F&&F!==P&&o.call(this,F,x))}}
 // a member can't declare its own faction, take a power's flag or declare for the Unbound while it flies for a player faction
 {const o=declOK;declOK=function(P){return!(P&&P.fmem)&&o.apply(this,arguments)}}
-{const o=dockAction;dockAction=function(act,arg){const P=S.player;
+{DOCK_ACT.on(["declare","fapp","fban","fjoin","fkick","fleave","marque","ujdecl"],o=>function(act,arg){const P=S.player;
   if((act==='declare'||act==='marque'||act==='ujdecl')&&P&&P.fmem){const F=facFounder(P);dockErr=`You fly for ${F?F.decl.name:'a player faction'}: leave it first.`;return}
   if(act==='fjoin'){dockErr=fjApply(P,String(arg));return}
   if(act==='fapp'){const s=String(arg),i=s.lastIndexOf(':');dockErr=fjAnswer(P,s.slice(0,i),s.slice(i+1)==='y');return}
   if(act==='fleave'){dockErr=fjLeave(P);return}
   if(act==='fkick'||act==='fban'){dockErr=fjRemove(P,String(arg),act==='fban');return}
-  return o.apply(this,arguments)}}
+  return o.apply(this,arguments)},'541_facjoin');}
 for(const a of['fjoin','fapp','fleave','fkick','fban'])CO_REMOTE.add(a);
 {const o=coClick;coClick=function(act,arg){if(['fjoin','fapp','fleave','fkick','fban'].includes(act)){if(NET.cl){netSend({t:'act',act,arg});coErr='Working…';renderCompany();return}dockAction(act,arg);coErr=dockErr;renderCompany();return}return o.apply(this,arguments)}}
 // the Allegiance tab: declared factions to apply to; a member's own faction and Leave; a founder's applications and roster

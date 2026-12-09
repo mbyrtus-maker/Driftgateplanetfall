@@ -35,4 +35,4 @@ function crewThink(e,dt){const R=S.stations[e.crewR];if(!R){despawn(e);return}co
 // crew ships don't take room from the system's traffic
 {const o=popCap;popCap=function(){return o.apply(this,arguments)+(W?W.ents.filter(e=>e.crewId&&e.alive).length:0)}}
 {const o=shipLabel;shipLabel=function(e){if(e&&e.crewId)return`${e.pname} · your ${{mine:'miner',haul:'hauler',guard:'guard',idle:'crew'}[e.job]||'crew'} (${CLASSES[e.cls].name})`;return o.apply(this,arguments)}}
-{const o=worldUpdate;worldUpdate=function(dt){const r=o.apply(this,arguments);try{if(W&&!NET.cl){W.crwT=(W.crwT||0)-dt;if(W.crwT<=0){W.crwT=CRW.sync;crewSync()}}}catch(err){console.error(err)}return r}}
+{WORLD_H.on(null,o=>function(dt){const r=o.apply(this,arguments);try{if(W&&!NET.cl){W.crwT=(W.crwT||0)-dt;if(W.crwT<=0){W.crwT=CRW.sync;crewSync()}}}catch(err){console.error(err)}return r},'157_crews');}

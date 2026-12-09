@@ -20,7 +20,7 @@ function yardSpin(){yardRaf=0;const cv=$('yardPic');if(!cv||$('dock').hidden||!G
   yardRaf=requestAnimationFrame(yardSpin)}
 // the user's second pass: a dropdown of hulls in their kinds, with prices; the picked hull's full card and a button to take it
 // on the left; the turning picture and its numbers (against your current hull) on the right
-{const o=renderDock;renderDock=function(){const r=o.apply(this,arguments);try{if(dockTab!=='ship'||S.unb)return r;const body=$('dBody'),box=body&&body.querySelector('.ships');if(!box||box.dataset.yd)return r;
+{RDOCK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(dockTab!=='ship'||S.unb)return r;const body=$('dBody'),box=body&&body.querySelector('.ships');if(!box||box.dataset.yd)return r;
   const btns=[...box.querySelectorAll('button.cls[data-act="hull"]')];if(!btns.length)return r;const P=S.player,c=dockCtx(),keys=btns.map(b=>b.dataset.arg);if(!yardSel||!keys.includes(yardSel))yardSel=P.cls;
   for(const b of btns)for(const t of b.querySelectorAll('.req.no'))t.textContent=t.textContent.replace(/^needs Rating (\d+)$/,(m,n)=>`needs Contractor Rating ${n} (you're ${ratingOf(P)}): earned by work for any power`);
   const cats=[...YARD_CAT,['other','Other',[]]];let opts='';
@@ -32,7 +32,7 @@ function yardSpin(){yardRaf=0;const cv=$('yardPic');if(!cv||$('dock').hidden||!G
     <div class="ydpic"><canvas id="yardPic" data-fac="${yardFac(c,P,k)}" aria-label="The selected ship"></canvas><div class="ydinfo">${yardInfo(c,P,k)}</div></div>`;
   if(sb){const card=document.createElement('div');card.className='cls ydc'+(P.cls===k?' on':'');card.innerHTML=sb.innerHTML;wrap.querySelector('.ydcard').appendChild(card)}
   wrap.querySelector('#yardSelEl').addEventListener('change',e=>{yardSel=e.target.value;renderDock()});
-  box.dataset.yd=1;box.replaceWith(wrap);if(!yardRaf)yardRaf=requestAnimationFrame(yardSpin)}catch(e){console.error(e)}return r}}
+  box.dataset.yd=1;box.replaceWith(wrap);if(!yardRaf)yardRaf=requestAnimationFrame(yardSpin)}catch(e){console.error(e)}return r},'262_yard');}
 // Station works: your own base (or your power's station when sworn) only
 {const o=dockCtx;dockCtx=function(){const c=o.apply(this,arguments);try{if(c&&c.works&&!c.haven&&c.owner!=='player'){c.works=false;if(dockTab==='works')dockTab='home'}}catch(e){}return c}}
 // the dock's top menu (user, 3 Nov 2026): Fabricate moves under Trade; Patronage (sponsoring a power's projects) under

@@ -17,8 +17,8 @@ function unbLairTick(){if(NET.cl||!S||S.training)return;const H=S.stations&&S.st
   unbLairs().push({id:S.nextId++,sid,fort,T0:S.T});S.unbLairT=S.T+ULR.cool;if(covered(sid))feed(`Rumour: the Unbound have set up a lair in ${DEF[sid].name}.`,'warn')}
 // (4 Dec 2026) the ledger counts a lair's fort (its Depot Frame and plate): it was left out, and each lair the Unbound set up
 // showed as 240 units of iron, copper and iridium gone (the galaxy runs' "stray copper drift")
-{const o=ledger;ledger=function(){const r=o.apply(this,arguments);try{const L=r.L.Stations;for(const x of S.unbLairs||[]){const v=invVec(x.fort||{});for(const e of RAWS){L[e]+=v[e];r.tot[e]+=v[e]}}}catch(e){}return r}}
-{const o=strategicTick;strategicTick=function(){const r=o.apply(this,arguments);try{unbLairTick()}catch(e){console.error(e)}return r}}
+{LEDGER_H.on(null,o=>function(){const r=o.apply(this,arguments);try{const L=r.L.Stations;for(const x of S.unbLairs||[]){const v=invVec(x.fort||{});for(const e of RAWS){L[e]+=v[e];r.tot[e]+=v[e]}}}catch(e){}return r},'616_unblairs');}
+{TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{unbLairTick()}catch(e){console.error(e)}return r},'616_unblairs');}
 // a lair launches raids and prowls with the haven's reach (kits from the Unbound's stores)
 {const o=raidSources;raidSources=function(side){const L=o.apply(this,arguments);if(side==='pirate'&&S.econ&&S.econ.stock.pirate)for(const x of unbLairs())L.push({sid:x.sid,srcs:[S.econ.stock.pirate],cap:null,reach:RAID.reachHaven,deep:false});return L}}
 // each lair is its own raiding base: it tries for a raid (or a prowl) on its own, and every lair raises how many Unbound parties

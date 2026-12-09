@@ -39,11 +39,11 @@ function zmOrder(P,act,arg){const[id,sid]=String(arg).split(':'),t=(S.frigates||
 {const o=sxOrder;sxOrder=function(act,arg){if(act==='zoom'){zmSet(arg||null);return''}
   if(act==='patrol'||act==='escort'){const a=`${arg}:${mapSel}`;if(NET.cl){netSend({t:'act',act:'zm'+act,arg:a});return'Working…'}const m=zmOrder(S.player,act,a);if(m)feed(m,'info');return m}
   if(act==='come'||act==='hold'){const t=(S.frigates||[]).find(x=>String(x.id)===String(arg)&&fMine(x));if(t){t.patrol=null;t.escort=null}}return o.apply(this,arguments)}}
-{const o=dockAction;dockAction=function(act,arg){if(act==='zmpatrol'||act==='zmescort'){dockErr=zmOrder(S.player,act.slice(2),arg);return}return o.apply(this,arguments)}}
+{DOCK_ACT.on(["zmescort","zmpatrol"],o=>function(act,arg){if(act==='zmpatrol'||act==='zmescort'){dockErr=zmOrder(S.player,act.slice(2),arg);return}return o.apply(this,arguments)},'196_zoom');}
 // the orders carried out (host): patrols move on after two minutes in each system; escorts follow their pilot
 function zmTick(){if(NET.cl||!S||S.unb)return;for(const t of S.frigates||[]){if(!(t.side==='player'||t.owner))continue;
     if(t.patrol){const p=t.patrol,want=p.route[p.i%p.route.length];if(t.sector===want){if(!p.next)p.next=S.T+ZM.stay;else if(S.T>=p.next){p.i=(p.i+1)%p.route.length;p.next=0;t.dest=p.route[p.i];t.jumpTo=null}}else if(t.dest!==want){t.dest=want;t.jumpTo=null}}
     else if(t.escort){const P=xPilotOfKey(t.escort.pid);if(!P){t.escort=null;continue}if(P.sector&&t.sector!==P.sector&&t.dest!==P.sector){t.dest=P.sector;t.jumpTo=null}}}}
-{const o=strategicTick;strategicTick=function(){const r=o.apply(this,arguments);try{zmTick()}catch(err){console.error(err)}return r}}
+{TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{zmTick()}catch(err){console.error(err)}return r},'196_zoom');}
 // a contractor's capitals are based at their owner's own yard (the base lookup assumed a sworn pilot and failed otherwise)
 {const o=capBase;capBase=function(t){if(t&&(t.side==='player'||t.owner)&&!S.unb){const k=t.owner&&t.owner!=='me'?'p:'+t.owner:'player';if(S.yards&&S.yards[k])return S.yards[k].sector;const f=t.side==='player'?sideNorm('player'):t.side;if(!FAC_IDS.includes(f))return t.sector}return o.apply(this,arguments)}}

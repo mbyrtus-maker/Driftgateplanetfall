@@ -105,10 +105,10 @@ function sabApply(what,R,P){if(!R)return;const T=SAB.t[what],sid=R.sid,nm=`${R.n
   if(P)for(const a of P.asg||[])if(a.state==='open'&&a.kind==='sabotage'&&a.tgt.sid===sid&&a.tgt.what===what){a.state='done';a.doneT=S.T;keyFeed(pkeyOf(P),`✓ Assignment done: ${T.name.toLowerCase()} at ${R.name}. Report to ${a.gname} at ${a.at} to be paid.`,'good');break}
   try{if(P)stEv(P,'sabdone')}catch(e){}}
 // the timers run with the galaxy's own tick; while they run: slips stop, guns stay silent, the blind see nothing
-{const o=strategicTick;strategicTick=function(){const r=o.apply(this,arguments);try{if(NET.cl||!S||!S.sab)return r;const dS=Math.max(0,S.T-(S.sabT||S.T));S.sabT=S.T;
+{TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(NET.cl||!S||!S.sab)return r;const dS=Math.max(0,S.T-(S.sabT||S.T));S.sabT=S.T;
     for(const sid in S.sab.slip){if(S.T>=S.sab.slip[sid]){delete S.sab.slip[sid];allFeed(`The shipyard slip at ${S.stations[sid]?S.stations[sid].name:DEF[sid].name} is working again.`,'news');continue}for(const ev of S.events||[])if(ev.sector===sid&&ev.stage==='building'&&ev.until)ev.until+=dS}
     for(const sid in S.sab.guns){const R=S.stations[sid];if(S.T>=S.sab.guns[sid]){delete S.sab.guns[sid];if(R)R.shield=Math.round((R.sMax||0)*.3);allFeed(`${R?R.name:'The station'}'s fire control is back.`,'news');continue}if(R)R.shield=0;if(W&&W.sid===sid&&W.stationEnt)W.stationEnt.shield=0}
-    for(const sid in S.sab.blind){if(S.T>=S.sab.blind[sid].until){delete S.sab.blind[sid];allFeed(`Comms are back in ${DEF[sid].name}.`,'news')}}}catch(e){console.error(e)}return r}}
+    for(const sid in S.sab.blind){if(S.T>=S.sab.blind[sid].until){delete S.sab.blind[sid];allFeed(`Comms are back in ${DEF[sid].name}.`,'news')}}}catch(e){console.error(e)}return r},'778_planart');}
 {const o=stHostile;stHostile=function(SE,e){if(SE&&SE.rec&&sabOn('guns',SE.rec.sid))return false;return o.apply(this,arguments)}}
 {const o=grLive;grLive=function(){if(W&&S&&S.sab&&sabOn('blind',W.sid))return;return o.apply(this,arguments)}}
 {const o=scanTick;scanTick=function(dt){if(W&&S&&S.sab&&sabOn('blind',W.sid))return;return o.apply(this,arguments)}}

@@ -112,7 +112,7 @@ function syfTick(){if(NET.cl||!S||S.training||S.unb||!rdOn())return;S.syf=S.syf|
     try{const spare=ceT(m)-ceReserve(m)-SYF.cushion;if(spare<=0)continue;
       if(mfjCount(m,'out')<SYF.outMax){const p=syfPlanOut(m);if(p)mfjPost(m,'out',p.from,p.to,p.load,false)}
       if(mfjCount(m,'in')<1){const p=syfPlanIn(m);if(p){const j=mfjPost(m,'in',p.from,p.to,p.load,true);if(mfjCost(j)+j.pay>spare)mfjDrop(j)}}}catch(e){console.error(e)}}}
-{const o=strategicTick;strategicTick=function(){const r=o.apply(this,arguments);try{syfTick()}catch(e){console.error(e)}return r}}
+{TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{syfTick()}catch(e){console.error(e)}return r},'346_sysfreight');}
 // ---- R&D: materials by haul job, trials by a named test pilot
 function rdMatStart(m){const c=ceOf(m),P=c.rd,R0=mkAtHome(m);if(!R0)return;const gid=rdGid(P.id,P.g),rc=ITEMS[gid].recipe;let best=null;
   for(const R of Object.values(S.stations)){if(!syfSrcOk(R0,R))continue;const ss=mkStock(R);if(!Object.keys(rc).every(k=>(ss[k]||0)>=rc[k]+(RD_CRAFT.has(k)?0:2)))continue;const h=HOP[R0.sid][R.sid];if(!best||h<best.h)best={R,h}}
@@ -152,9 +152,9 @@ function mfEscOK(P,t){return!(P.sworn&&t.side!=='neutral'&&hostile(P.sworn,t.sid
 function mfEsc(P,id){const t=(S.traders||[]).find(x=>String(x.id)===String(id)&&(x.syf||x.test));if(!t||!mfEscOK(P,t)||t.esc||cvLeft(t)<1)return'That flight no longer needs an escort.';
   const k=pkeyOf(P);for(const x of S.traders)if(x.esc&&x.esc.k===k)x.esc=null;const E=cvSign(t,k,P.name);if(t.sector!==P.sector)P.route=t.sector;
   return`✓ Signed on to escort the ${MAKERS[(t.syf||t.test).m].short} ${t.test?'test flight':'freighter'}: be with it for ${E.need} of its jumps. Target it and press ${kb('autopilot')} to fly in formation.`}
-{const o=dockAction;dockAction=function(act,arg){if(act==='mftake'||act==='mfdel'||act==='mfesc'){if(NET.cl)return o.apply(this,arguments);const P=S.player;dockErr=act==='mftake'?mfjTake(P,arg):act==='mfdel'?mfjDeliver(P,arg):mfEsc(P,arg);return}return o.apply(this,arguments)}}
+{DOCK_ACT.on(["mfdel","mfesc","mftake"],o=>function(act,arg){if(act==='mftake'||act==='mfdel'||act==='mfesc'){if(NET.cl)return o.apply(this,arguments);const P=S.player;dockErr=act==='mftake'?mfjTake(P,arg):act==='mfdel'?mfjDeliver(P,arg):mfEsc(P,arg);return}return o.apply(this,arguments)},'346_sysfreight');}
 // ---- the Jobs board: freight jobs at their source, Deliver at the destination, escorts within 3 jumps
-{const o=jobsList;jobsList=function(c,P,srcs){const out=o.apply(this,arguments);try{if(S.unb||!c||c.kind!=='station'||!S.mfj&&!(S.traders||[]).some(t=>t.syf||t.test))return out;const me=pkeyOf(P),hop=sid=>HOP[P.sector]&&HOP[P.sector][sid]!=null?HOP[P.sector][sid]:0,far=n=>n?`${n} jump${n>1?'s':''}`:'here';
+{JOBS_H.on(null,o=>function(c,P,srcs){const out=o.apply(this,arguments);try{if(S.unb||!c||c.kind!=='station'||!S.mfj&&!(S.traders||[]).some(t=>t.syf||t.test))return out;const me=pkeyOf(P),hop=sid=>HOP[P.sector]&&HOP[P.sector][sid]!=null?HOP[P.sector][sid]:0,far=n=>n?`${n} jump${n>1?'s':''}`:'here';
   for(let i=out.length-1;i>=0;i--){const id=String(out[i].id);if(id.startsWith('ce:')){const t=(S.traders||[]).find(x=>'ce:'+x.id===id);if(t&&(t.syf||t.test))out.splice(i,1)}}
   for(const j of mfjAll()){const mine=j.st==='taken'&&j.pk===me,D=S.stations[j.to];if(!D)continue;
     if(j.st==='open'&&j.from===P.sector){const val=mfjVal(j),room=shipStats(P.faction,P.cls,P.tiers,P.tune).cargo-invMass(P.cargo),mass0=invMass(j.load),busy=P.mfj&&mfjAll().some(x=>x.id===P.mfj&&x.st==='taken');
@@ -167,7 +167,7 @@ function mfEsc(P,id){const t=(S.traders||[]).find(x=>String(x.id)===String(id)&&
   for(const t of (S.traders||[]).filter(t=>(t.syf||t.test)&&cvLeft(t)>=1&&hop(t.sector)<=3)){if(!mfEscOK(P,t))continue;const E=t.esc,mine=E&&E.k===me,m=(t.syf||t.test).m,j=hop(t.sector),pay=mfEscPay(t,mine?Math.max(E.hops,E.need):Math.ceil(cvLeft(t)*ESC_CV.need));
     out.push({id:'mfe:'+t.id,by:'corp_'+m,sid:t.sector,ty:'fight',title:t.test?`Escort: test pilot ${esc(t.test.name)} (${esc(MAKERS[m].short)} prototype)`:`Escort: ${esc(MAKERS[m].short)} freighter to ${esc(DEF[t.to].name)}`,
       sub:mine?`escorting · ${E.hops}/${E.need} jumps`:E?`escorted by ${esc(E.name||'another pilot')}`:`${cvLeft(t)} jumps left · now in ${esc(DEF[t.sector].name)}`,hops:j,where:far(j),payN:pay,pay:`${fmt(pay)} cr`,btn:mine||E?null:['mfesc',t.id,'Escort'],
-      detail:()=>`<p class="note" style="margin:0">${t.test?`A prototype on its trials, flown out and home by ${esc(MAKERS[m].name)}'s test pilot. If it's shot down the prototype is lost.`:`${esc(MAKERS[m].name)}'s own freighter.`} Fly with it: each jump it makes with you in the system it leaves or enters counts. ${esc(MAKERS[m].short)} pays when it docks, if you were with it for at least ${Math.round(ESC_CV.need*100)}% of the jumps left when you signed on.</p>`})}}catch(err){console.error(err)}return out}}
+      detail:()=>`<p class="note" style="margin:0">${t.test?`A prototype on its trials, flown out and home by ${esc(MAKERS[m].name)}'s test pilot. If it's shot down the prototype is lost.`:`${esc(MAKERS[m].name)}'s own freighter.`} Fly with it: each jump it makes with you in the system it leaves or enters counts. ${esc(MAKERS[m].short)} pays when it docks, if you were with it for at least ${Math.round(ESC_CV.need*100)}% of the jumps left when you signed on.</p>`})}}catch(err){console.error(err)}return out},'346_sysfreight');}
 {const o=jbIssuer;jbIssuer=function(j){if(j&&typeof j.by==='string'&&j.by.startsWith('corp_')){const m=j.by.slice(5);return MAKERS[m]?MAKERS[m].name:'A maker'}return o.apply(this,arguments)}}
 {const o=sideCol;sideCol=function(s){if(typeof s==='string'&&s.startsWith('corp_'))return'#9fb3d8';return o.apply(this,arguments)}}
 // the labels of a maker's freighter and test pilot

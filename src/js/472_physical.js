@@ -86,6 +86,6 @@ function phMrSide(f){return!!FACTIONS[f]||f==='neutral'||f==='pirate'}
 {const o0=mrOn;mrOn=function(st){if(!!st&&phMrSide(st.owner)&&!!MR.n[st.kind]&&!(st.o&&st.o.type==='yard'))return true;return o0.apply(this,arguments)}}
 {const o=mrSrcs;mrSrcs=function(st){if(st&&st.owner==='neutral')return st.R?[storeOf(st.R)]:[st.o.stock];return o.apply(this,arguments)}}
 // the Unbound's ore mined at the Hollow waits in their miners' holds until there's a freighter's worth
-{const o=ledger;ledger=function(){const r=o.apply(this,arguments);try{const L=r.L['Fleets in muster'],v=invVec(S.phHo||{});for(const e of RAWS){L[e]+=v[e];r.tot[e]+=v[e]}}catch(e){}return r}}
+{LEDGER_H.on(null,o=>function(){const r=o.apply(this,arguments);try{const L=r.L['Fleets in muster'],v=invVec(S.phHo||{});for(const e of RAWS){L[e]+=v[e];r.tot[e]+=v[e]}}catch(e){}return r},'472_physical');}
 // a fenced delivery is the Unbound's once it reaches the Wrack: the Compact freighter unloads into their store
 {const o=haulArrive;haulArrive=function(t){if(t&&t.side==='neutral'&&String(t.key||'').startsWith('fence:in')&&t.to==='wr'&&!t.own&&!t.car){cvEnd(t,true);const R=S.stations.wr;inv.addAll(R&&R.owner==='pirate'?storeOf(R):S.econ.stock.pirate,t.load||{});t.load={};return}return o.apply(this,arguments)}}
