@@ -7037,8 +7037,6 @@ wrappers that act only for it. Numbers are in `QB` and untuned.
   command when `DG_TEST_EVAL` is set (the tests set it; it is off otherwise).
 - **Not yet:** co-op aboard her; tuning.
 
-- **Not yet:** a guest's side end to end through the server (the host's handlers are tested; the guest's entry is not); co-op aboard
-  her; tuning.
 
 ### Walk look: people fixes and terminal names on screens (9 Dec 2026)
 The user's notes on the walk look's shots: "This guy is probably supposed to be holding a box", "These people are missing their midsections and constantly talking with robot hands", "Also missing wrists", "move the banners down on to the screens, probably need to use a different font or screen color", "shipyard should be on the terminal screen not floating above it".
