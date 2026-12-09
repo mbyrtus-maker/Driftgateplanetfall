@@ -7036,3 +7036,12 @@ wrappers that act only for it. Numbers are in `QB` and untuned.
   copy of her can be replaced by the host's sync: the boarding follows whichever copy is alive. The server takes a test-only `eval`
   command when `DG_TEST_EVAL` is set (the tests set it; it is off otherwise).
 - **Not yet:** co-op aboard her; tuning.
+
+
+### Walk look: people fixes and terminal names on screens (9 Dec 2026)
+The user's notes on the walk look's shots: "This guy is probably supposed to be holding a box", "These people are missing their midsections and constantly talking with robot hands", "Also missing wrists", "move the banners down on to the screens, probably need to use a different font or screen color", "shipyard should be on the terminal screen not floating above it".
+- **Waist and wrists** (`tools/people.py`): the body keeps the waist and cuff region of the Quaternius outfit meshes (it used to drop region 5 with the bare-skin parts), so no gap shows between shirt and trousers or at the wrists. Clothing whose colour comes out close to the skin tone is darkened toward the outfit's dark colour (`wpCloth`), so a shirt never reads as bare skin.
+- **Hands**: the bind-pose fingers are curled a little toward the palm (`CURL` in `people.py`), so open hands no longer look like stiff robot hands.
+- **Talking**: the talking loop plays only now and then (`WKP.talk`: 3.2 s out of every 11 s, offset per person); the rest of the time a talker stands in the idle loop.
+- **Carrying**: a carrier holds the crate in both hands at chest height (two-bone IK on each arm, `wpIK`, targets `WKP.carry`), and the crate is drawn between the hands; the old figure's crate and a drinker's cup are replaced by ones at the new hands.
+- **Terminal names on the screen** (`892_walklook.js`, `WKSCR`): a use point whose anchor is a console has no holo pane or floating name any more; the console's own screen shows the name, large light text on a dark screen in the station's colour (gold while you stand at it, grey when it is shut to you), with its line under it. Stations with a person at them keep the green ring instead. Applies to every console terminal (Shipyard, Ship terminal, Crew roster, Cargo, Trading desk, Warehouse, Works, Upgrade, Defence, Gunnery, Hire, Slip and the boarding consoles). The flight view is unchanged (checked frame by frame).
