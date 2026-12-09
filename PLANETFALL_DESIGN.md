@@ -7045,3 +7045,22 @@ The user's notes on the walk look's shots: "This guy is probably supposed to be 
 - **Talking**: the talking loop plays only now and then (`WKP.talk`: 3.2 s out of every 11 s, offset per person); the rest of the time a talker stands in the idle loop.
 - **Carrying**: a carrier holds the crate in both hands at chest height (two-bone IK on each arm, `wpIK`, targets `WKP.carry`), and the crate is drawn between the hands; the old figure's crate and a drinker's cup are replaced by ones at the new hands.
 - **Terminal names on the screen** (`892_walklook.js`, `WKSCR`): a use point whose anchor is a console has no holo pane or floating name any more; the console's own screen shows the name, large light text on a dark screen in the station's colour (gold while you stand at it, grey when it is shut to you), with its line under it. Stations with a person at them keep the green ring instead. Applies to every console terminal (Shipyard, Ship terminal, Crew roster, Cargo, Trading desk, Warehouse, Works, Upgrade, Defence, Gunnery, Hire, Slip and the boarding consoles). The flight view is unchanged (checked frame by frame).
+
+### Corvette hulls in the module pods' armour language: shelved, not approved (9 Dec 2026)
+The user asked for renders of the six corvette hulls given the same visual upgrade as the restyled module pods, then: "not
+approved. Hold these in a design doc for later use." **Nothing is in the game.** Kept for later:
+- **Renders** (project files): `cvhulls/cvhulls_family_after.png`, `cvhulls/cvhulls_family_before.png`, and one before/after
+  sheet per line, `cvhulls/cvhull_<egret|mastiff|chancel|yeoman|brigand|matron>_before_after.png`.
+- **Code:** `tools/previews/corvette.py` has the upgrade behind `HULL_UP=False` (with it off the six hulls hash identically
+  to the approved ones, so packing changes nothing); `_up_mastiff` … `_up_matron` add the detail. Sheets:
+  `python3 tools/previews/corvette_hulls_sheet.py OUTDIR [egret|mastiff|chancel|yeoman|brigand|matron|family|family0]`.
+- **What each line got:** Mastiff, lapped bolted flank plates, a stepped citadel under the bridge, shingled bow shoulders, a
+  raised glacis under the slashes, skirts on the pod sill. Egret, mid-grey lobster plates on the neck, feather plates on the
+  sponsons, a stepped slab ahead of the spine pod. Chancel, scale plates on the spire, bolted caps on the rail ends, stud
+  rings on the halos (crystals untouched). Yeoman, bolted skirt coamings round the pod trenches, lapped chamfer plates, a
+  stepped slab under the deckhouse. Brigand, mismatched and missing scavenged plates, irregular bolts, no bands or lamps.
+  Matron (grown, no bolts), chitin scutes on the shoulders, bone knuckles on the spine, glowing pores.
+- **Open points if it is revived:** the Mastiff's flanks read a little checkerboard; the Matron's change is very subtle;
+  +800 to +3,500 triangles a hull (mostly bolt heads); the corvette bridge view (`583_cvbridge.js`) was not checked.
+  Sockets, bridge, guns, drives, length and height are unchanged on all six.
+
