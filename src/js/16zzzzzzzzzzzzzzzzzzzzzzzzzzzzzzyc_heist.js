@@ -19,7 +19,7 @@
 //             then the sabotage rules for being caught (identified, heat, standing, ransom until stage 4's cell).
 // Heat and standing on the way out follow the sabotage rules (identified only). UNTUNED: HST. Co-op: each pilot's bag is their own
 // (P.wkBag), but co-op on a stealth run is not in yet (flag).
-const HST={on:true,vault:{core:6000,station:4000,depot:2500,freeport:3500},vaultK:.08,intel:3000,intelT:2700,rd:3500,
+const HST={on:true,vault:{core:12000,station:6000,depot:3500,freeport:3500},vaultK:.08,intel:4500,intelT:2700,rd:5000,dupK:.25,
   t:{vault:{name:'Vault',room:'Vault',use:'Crack the vault'},intel:{name:'Archive',room:'Archive',use:'Copy the war picture'},rd:{name:'R&D lab',room:'R&D lab',use:'Copy the design'},proto:{name:'Prototype lab',room:'Prototype lab',use:'Open the lab'}},
   order:['vault','intel','rd','proto']};
 // the maker whose home this is, with a project running
@@ -74,10 +74,10 @@ function hsDone(o,M){const P=S.player,Y=M.hs,R=S.stations[Y.sid],caught=o.res===
   return sabDone(o,Object.assign({},M,{sab:{what:'reactor',sid:Y.sid,owner:Y.owner},sabSet:false,sabBlown:true,sabDoneNow:false,hsQuiet:1}))}
 // ---- selling what you copied: a duty officer at war with the archive's power; another maker's fixer for a design
 function hsBuyerFor(g,P){const L=P.hsData||[];if(g.kind==='official'&&FAC_IDS.includes(g.payer))return L.findIndex(x=>x.k==='intel'&&x.f!==g.payer&&warWith(g.payer,x.f));if(g.kind==='fixer')return L.findIndex(x=>x.k==='rd'&&'corp_'+x.m!==g.payer);return-1}
-function hsSell(P,g,i){const x=(P.hsData||[])[i];if(!x)return'';const cap=Math.floor(wkPurse(g.payer)*WKA.cap),pay=Math.min(cap,x.k==='intel'?HST.intel:HST.rd),got=pay>0?transfer(g.payer,'player',pay):0;P.hsData.splice(i,1);
-  if(x.k==='intel'){S.hsIntel=S.hsIntel||{};(S.hsIntel[g.payer]=S.hsIntel[g.payer]||{})[x.f]=S.T+HST.intelT;try{standWork(P,g.payer,4,'war intel')}catch(e){}}
-  else{const b=g.payer.slice(5),c=ceOf(b);if(c&&c.rd&&c.rd.stage==='design')c.rd.until=S.T}
-  try{stEv(P,'heistsold')}catch(e){}return`✓ Sold: ${x.k==='intel'?`${sideName(x.f)}'s war picture`:`${MAKERS[x.m].name}'s design`} for ${fmt(got)} cr.`}
+function hsSell(P,g,i){const x=(P.hsData||[])[i];if(!x)return'';const cap=Math.floor(wkPurse(g.payer)*WKA.cap),dupKey=x.k==='intel'?x.f:'rd:'+x.m,dup=((S.hsIntel||{})[g.payer]||{})[dupKey]>S.T,pay=Math.round(Math.min(cap,x.k==='intel'?HST.intel:HST.rd)*(dup?HST.dupK:1)),got=pay>0?transfer(g.payer,'player',pay):0;P.hsData.splice(i,1);
+  if(x.k==='intel'){S.hsIntel=S.hsIntel||{};(S.hsIntel[g.payer]=S.hsIntel[g.payer]||{})[x.f]=S.T+HST.intelT;if(!dup)try{standWork(P,g.payer,4,'war intel')}catch(e){}}
+  else{S.hsIntel=S.hsIntel||{};(S.hsIntel[g.payer]=S.hsIntel[g.payer]||{})[dupKey]=S.T+HST.intelT;const b=g.payer.slice(5),c=ceOf(b);if(c&&c.rd&&c.rd.stage==='design')c.rd.until=S.T}
+  try{stEv(P,'heistsold')}catch(e){}return`✓ Sold: ${x.k==='intel'?`${sideName(x.f)}'s war picture`:`${MAKERS[x.m].name}'s design`} for ${fmt(got)} cr${dup?' (they bought one of these lately: a quarter of the price)':''}.`}
 {const o=wkGiverTalk;wkGiverTalk=function(H,gid,i0){const r=o.apply(this,arguments);try{const P=S.player,pl=wkPlaceH(H),g=pl&&wkGiversAt(pl,P).find(x=>x.id===gid),D=H.wkD;if(!g||!D)return r;const i=hsBuyerFor(g,P);if(i<0)return r;const x=P.hsData[i];
     D.opts.splice(Math.max(0,D.opts.length-1),0,{t:`"I have something you'll want." (${x.k==='intel'?sideName(x.f)+'\'s war picture':MAKERS[x.m].name+'\'s design'})`,fn:H2=>{dockClick('hssell',[pl.k,g.id,i].join('|~|'));const m=dockErr;wkGiverTalk(H2,gid,0);H2.wkD.lines.unshift(m);dockErr=''}});try{lrPanelDraw()}catch(e){}}catch(e){lrErr(e)}return r}}
 {const o=dockAction;dockAction=function(act,arg){if(act==='hssell'){const[pk,gid,i]=String(arg).split('|~|'),P=S.player,{g}=wkGiverOf(pk,gid,P);dockErr=g?hsSell(P,g,+i):'They are not here.';return}return o.apply(this,arguments)}}

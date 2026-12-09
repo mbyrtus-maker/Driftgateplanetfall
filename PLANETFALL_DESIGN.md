@@ -5608,7 +5608,7 @@ weapon (it was the sword's alone).
   found starts that compartment's alarm clock (its runner). Bodies can't be moved yet (flag: dragging a body away is a natural next step).
 - **Non-lethal:** X, the stun setting (your shots put a man down unconscious: 85% damage, robots 30%, a little more heat, a blue beam);
   J, a knockout from behind (any weapon; the sword's takedown on the stun setting). The knocked out wake after 240 s and go searching.
-- **Cameras:** on the walls of some compartments by guard tier (35, 50, 65, 80%), in the far corner from the way in, sweeping. Full
+- *Superseded (numbers): see "Walk-around tuning, round 1".* **Cameras:** on the walls of some compartments by guard tier (35, 50, 65, 80%), in the far corner from the way in, sweeping. Full
   on you: recorded, and the nearest two guards sent to look. Seen a body: the same. Loop one at its junction box (F, the hacking puzzle;
   a hacker drone's Z from range), EMP it for 30 s, or loop them all and wipe their recordings at the security console.
 - **The witness tracker:** a guard who spots you is a witness while he lives (out cold counts); a robot or a camera records you.
@@ -5663,7 +5663,7 @@ File `src/js/16…yb_sabotage.js`, test `tools/tests/sabotage.py`, playtest jump
   **Caught** (down inside): +20 heat, −6 standing on top, and for now ransomed back to your ship (`BRD.ransom` to the owner) until
   stage 4 brings the cell.
 - **Assignments:** a power's duty officer (its enemies' stations, at war) and contacts from tier 2 (any station not their patron's)
-  offer **Sabotage**: a named station and target, 2,200 cr plus the target's share, from the giver's purse; done when that target
+  *Superseded (numbers): see "Walk-around tuning, round 1".* offer **Sabotage**: a named station and target, 2,200 cr plus the target's share, from the giver's purse; done when that target
   is hit; paid in person. A target that changes hands calls it off.
 - **Storyline:** Act V, "Sabotage a target in the galaxy: through a station's service door, hit it, and get back out".
 - **Flag for the user:** sworn pilots can dock only at their own side's, allies' and freeports' stations, so sabotage is a
@@ -5687,7 +5687,7 @@ screen's own projection (Fable's wireframe or the plain one), only in compartmen
 ### Walk around step 6, stage 3: heists (7 Dec 2026, Opus; for the user to tune live)
 File `src/js/16…yc_heist.js`, test `tools/tests/heists.py`, playtest group **Heists**. Untuned: `HST`. The same service door and
 back rooms as sabotage; the door lists **Heists** below the sabotage targets. The target console takes the hacking puzzle a tier up.
-- **Vault** (any place with a treasury behind it: a power's, the Compact's at a freeport, the Unbound's at a haven): 6,000 cr at a
+- *Superseded (numbers): see "Walk-around tuning, round 1".* **Vault** (any place with a treasury behind it: a power's, the Compact's at a freeport, the Unbound's at a haven): 6,000 cr at a
   capital, 4,000 a Station, 3,500 a freeport, 2,500 a Depot, or 8% of the treasury if less; moved to you at once (credits weigh nothing).
 - **Archive** (a power's station): its war picture, a copy you carry (`P.hsData`); sell it to a duty officer of a power at war with
   it (3,000 cr from that treasury, capped as assignments are; +4 standing). The buyer's sight is recorded (`S.hsIntel`, 45 min).
@@ -5881,7 +5881,7 @@ watch: "Colonists' militia". File `src/js/16…yi_colony.js`, test `tools/tests/
 - **Storehouse** (charges): 35% of every good in the colony's store goes to the Outer drift (troops and colony kits stay).
 - **Power plant** (charges): the works stop for 30 min (`c.sabDark`): no farming, no specialty output, no workshop plate and
   wire, no tax, no troops raised. People still eat. The colony screen says so.
-- **Treasury vault** (the hacking puzzle): a cut of the owner's treasury (1,200 / 2,000 / 3,200 / 4,500 by stage, at most 6% of
+- *Superseded (numbers): see "Walk-around tuning, round 1".* **Treasury vault** (the hacking puzzle): a cut of the owner's treasury (1,200 / 2,000 / 3,200 / 4,500 by stage, at most 6% of
   it). Only where the owner has a treasury. Caught inside, it goes back.
 - **Ground defences** (a virus): the planet's gate goes dark for 20 min (the planet war's own dark state): no scans, no defence
   fighters, and a power at war there may land and bombard.
@@ -6265,3 +6265,63 @@ The user chose phases 1 and 2 of the fork plan (https://claude.ai/artifact/2kqYL
 - **Comments:** the "Beyond:" prefixes and "(Beyond, date)" tags in `src/` are gone, dates kept; "Beyond stage N" reads "design stage N". A few historical notes ("Beyond's saves", "rewritten for Beyond") stay, since they describe where code came from.
 - **Root clutter** (`hv*.png`, `esc.json`, `live_out/`, three `run_*.py`) moved to `tools/old/root/`.
 - Phases 3 (plain source file names) and 4 (untangling the most-wrapped handlers) are not started.
+
+### Walk-around tuning, round 1 (9 Dec 2026, Opus; for the user to agree)
+The walk-around's dials (steps 6 to 8c) were placeholders. This round sets each one against what the game measures, not by feel.
+File `src/js/16…yq_vempty.js` (the vault rule), test `tools/tests/vempty.py`; the values sit in each step's own dial object.
+- **Measured** (`/tmp` probe on a real galaxy after 3 h of strategic time; every non-player station walked through its service door):
+  a Depot, freeport or haven run is 12 to 13 compartments, 9 on the route to the target, about 137 m from the door to the target
+  console, 11 guards on watch and 1 robot, 3 to 6 cameras; a home capital (tier 3) is 24 compartments, 14 on the route, about
+  270 m, 22 guards, 2 robots and 18 to 21 cameras. The median compartment is 14 to 16 m across, the largest 44 m. Walking on
+  foot is 3.3 m/s in back rooms, 1.65 crouched, 5.6 running. Treasuries at 3 h: the powers 380 to 430k, the Compact 285k, the
+  Unbound 49k, the makers 20 to 50k, independents 0.3 to 16k.
+- **Time model:** door to door, a basic run (out and back, half crouched, about 25 s a compartment waiting or taking a guard,
+  20 s a camera on the route, 3 min at the door and dock) is about 10 minutes; a home capital about 17.
+- **Pay targets** (the pay ladder, "Pay by activity and risk": mining 16 to 28k cr an hour is the baseline, deep work about 1.6
+  times, combat below; "the higher the risk the better the pay"): a stealth run at basic guards pays about the mining baseline
+  (about 21k an hour), rising to deep-work rates against a home capital's (about 42k an hour), since being caught costs the kit
+  you carried (a rifle, medium armour and a drone: about 5,000 cr, bought back at 60%) and the ransom. Case work is steady and
+  safer, like intel work (about 14k an hour, "steady below mining").
+- **Decided (the user, 9 Dec 2026): a cracked vault stays "Empty until its next payday".** A station's vault or a colony's
+  treasury vault, once cracked, gives nothing until a payday hour of that place begins (18% of hours, so about 5.5 h on
+  average); the door says "cracked lately: empty until its next payday" and going in for it is refused. Caught inside, the money
+  goes back and the vault is full again. A colony's payday is seeded the same way on its own key; it refills the vault but gives
+  no 2.5x bonus. Before this a pilot could crack the same Depot vault every ten minutes. Playtest jumps find every vault full.
+
+| Dial | Was | Now | Why |
+|---|---|---|---|
+| `SAB.pay` (a sabotage job's base) | 2,200 | 2,600 | with a reactor's 900, a basic run pays 3,500: about 21k an hour at 10 min |
+| `SAB.tierK` (new: the job's pay by the place's guard tier) | none (flat) | 1, 1.5, 2.2, 3.4 | a home capital's reactor was paid like a Depot's; now 11,900 for a 17 min run against 22 elite guards: about 42k an hour |
+| `HST.vault` Depot / freeport / Station / capital | 2,500 / 3,500 / 4,000 / 6,000 | 3,500 / 3,500 / 6,000 / 12,000 | the same ladder as sabotage (a capital's 12,000 is about 42k an hour); `HST.vaultK` 8% still caps a haven's at about 3,900 (the Unbound hold 49k) |
+| `HST.intel`, `HST.rd` (a war picture, a design, sold) | 3,000, 3,500 | 4,500, 5,000 | a run and a trip to a buyer at war is about 15 min: about 18 to 20k an hour |
+| `HST.dupK` (new) | none | 0.25 | a buyer who bought that power's picture (or that maker's design) within `HST.intelT` (45 min) pays a quarter: before, one archive could be copied and sold over and over |
+| `CSAB.vault` by colony stage | 1,200 / 2,000 / 3,200 / 4,500 | 2,000 / 3,000 / 4,500 / 6,000 | a little under a station's (the militia are slower to make you out); `CSAB.vaultK` 6% still caps it |
+| Colony sabotage jobs | the station job's price | `SAB.pay` + the colony target's own (storehouse 600, power plant 900, vault 500, defences 700) | the colony job kept whatever the station job beside it had been priced at |
+| `MYS.pay`, `MYS.perPlace` (a case) | 1,600, 300 | 4,000, 1,500 | a case over two or three places with jumps between takes about 25 to 30 min: 5,500 to 7,000 is about 13 to 14k an hour, intel work's rate; before it was about 4.5k |
+| `STL.cam.p` (a compartment's chance of a camera, by guard tier) | 35, 50, 65, 80% | 30, 40, 50, 60% | a home capital had 18 to 21 cameras, about 11 on the route, each a junction-box puzzle (over 3 minutes of puzzles a run); now about 14, 8 on the route; a Depot keeps 3 to 4 |
+
+**Kept, and why** (each still in its object):
+- **Stealth sight and noise (`STL`):** a guard sees 30 m (the median room is 16 m, the biggest 44 m, so a long hall still has a
+  blind end), a cone of about 104 degrees, at once within 1.8 m; suspicion fills in 0.7 s point blank, about 2.7 s at the edge
+  of sight, which leaves time to duck back. Footsteps reach a third of a median room on tile (5.5 m), half on grating (9 m), and
+  crouching cuts them to under 3 m. A knockout lasts 240 s: a basic run is about 6 minutes inside, so a guard dropped early
+  wakes as you leave (pressure without a lockdown). These need the user's hands to judge further.
+- **Sabotage (`SAB`):** charges 4 s, fuse 90 s (the route back from a Depot's target is about 80 s crouched, so walking out
+  beats the fuse easily and crouching all the way only just does); heat 25 for being identified (Hot is 35, so identified with
+  two kills shuts that side's docks to you); the darkness timers (20 to 40 min) are the in-flight core-dark rule's scale.
+- **Heists and payday (`HST`, `MOR`):** payday 2.5x, at most 20% of the treasury: with the vault empty until the next payday a
+  pay chest is a rare jackpot (a capital's 30,000 on its payday), announced by rumours. Heist jobs pay the sale price x1.25.
+- **The cell (`CELL`, `BRD.ransom`):** the ransom 1,500 against a 20 minute wait (5 to 9k of the baseline's income): paying is
+  the sensible choice unless you are broke, which is what waiting is for. Seized gear back at 60%.
+- **Access (`ACC`):** the bribe (400 cr, +60% a tier: 1,100 at a capital) against a pass (600, one use) and a bought uniform
+  (900, one run) or the Disguise utility (1,500, kept): the reusable kit costs most. Masked on a public deck, 2 heat a minute
+  reaches Hot in about 17 minutes. The transponder change 2,500 is half a Depot vault run.
+- **Assassinations (`MAS`):** the agent token 2,500 (the transponder change's price); a frame costs relations 25 (war is -50,
+  so a framed murder takes a cool pair half way).
+- **Mysteries (`MYS`):** 3 clues against the culprit for a confession and 2 for security to hold them (of about 5 that touch
+  the culprit), a wrong accusation 0.6 of the pay, ran off 0.5, a failed case 4 standing, the getaway 300 s to undock.
+- **Colony wars (`MCW`) and the vault hunts (`MHU`, `MVD`):** not changed. Their effects (a quarter of the companies at a zone,
+  charts at 900 and 2,500, the collector's 2,000) move ground wars and the hunt chain, which need a war check or a playtest to
+  judge; flagged for the user.
+- *Not in this round:* step 5's assignment pay (`WKA`: salvage 900, courier 300 + 150 a jump) is far below these and the pay
+  ladder too; it is outside steps 6 to 8c, flagged for the user.
