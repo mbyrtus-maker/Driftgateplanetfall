@@ -6496,3 +6496,11 @@ it, the F prompt already says the same thing. (`682_interior.js`, the walk-aroun
 
 ### Plain source file names, phase 3 of the fork plan (9 Dec 2026)
 The user asked for phases 3 and 4 of the fork plan (https://claude.ai/artifact/2kqYL9SvjCqa5PEwTvGcw1). Phase 3: the 260 add-on files `16…_name.js` (load order once set by ever-longer z-chains, up to 34 z's) are now `NNN_name.js`, numbered 100 to 877 in steps of 3 in the order of `src/ORDER.txt` (`16_expansion.js` is `100_expansion.js`, `16f_factions.js` is `103_factions.js`, the last walk-around file is `877_walkfx.js`). Driftgate 1's core files (`01_core.js` to `15_multiplayer_dev.js`, `17_main.js`) keep their names. Every reference in comments, docs, agents and tools follows (559 in 235 files). `ORDER.txt` alone sets the order, so a new file takes a free number between its neighbours and a plain name. Check: the built game is byte-identical to the one before once old names are mapped to new. `onfoot_input.py`'s audit, which picked the on-foot files by their z-count, now takes every file numbered 670 or later except `874_cockpit.js` (the same 69 files plus the hotel).
+
+### Door signs stay inside their room (the user, 9 Dec 2026)
+Matt saw a "…RIVATE" sign poking through the wall of the Forge hall beside the Service passage door. It was the stairwell's
+locked-door sign ("Service passage · PRIVATE"): door signs are sized to their text (up to 6.4 m), and a door near a corner of a
+narrow room (the 5.8 m stairwell, passages, the Combat information centre, boarding hangars) slid the sign through the side wall
+into the room next door. An audit of 360 boarding layouts found such a sign in about one in three, and every freeport and station
+walk had three (stairs, office, upper passage). Fixed in `iwBuild` (`682_interior.js`): a door sign is clamped to its own room's
+wall (0.15 m clear) and slid along the lintel away from the corner; the lettering shrinks to fit when it must.
