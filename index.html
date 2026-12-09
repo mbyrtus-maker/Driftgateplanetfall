@@ -7446,7 +7446,7 @@ function fsEl(){return document.fullscreenElement||document.webkitFullscreenElem
 function toggleFull(){try{if(fsEl()){(document.exitFullscreen||document.webkitExitFullscreen).call(document);return}
   const el=document.documentElement,rq=el.requestFullscreen||el.webkitRequestFullscreen;if(!rq||document.fullscreenEnabled===false){fsBlocked();return}
   const pr=rq.call(el,{navigationUI:'hide'});if(pr&&pr.catch)pr.catch(fsBlocked)}catch(e){fsBlocked()}}
-function fsBlocked(){flash('Full screen isn\'t allowed in this embedded view. Open the game on its own page (mbyrtus-maker.github.io/DriftgatePlanetfall) to play full screen.',true)}
+function fsBlocked(){flash('Full screen isn\'t allowed in this embedded view. Open the game on its own page (mbyrtus-maker.github.io/Driftgateplanetfall) to play full screen.',true)}
 function fsLabel(){const b=$('bFull');if(b)b.innerHTML=fsEl()?'Exit full <kbd>F11</kbd>':'Full <kbd>F11</kbd>';setTimeout(()=>{resize();if(!$('map').hidden)drawMap()},60)}
 document.addEventListener('fullscreenchange',fsLabel);document.addEventListener('webkitfullscreenchange',fsLabel);
 $('bFull').addEventListener('click',e=>{e.currentTarget.blur();toggleFull()});$('bHelp').addEventListener('click',()=>toggleSheet('help'));
@@ -7950,7 +7950,7 @@ $('bContinue').addEventListener('click',()=>{auInit();auApply();const s=loadSave
 // trigger state 20 times a second. Trades, docking, jumps and missile launches are requests the host carries out.
 // Every pilot's browser keeps the latest galaxy checkpoint, so anyone can host the next session, and if the host leaves
 // mid-session the next browser takes over from the last checkpoint. With nobody online the galaxy simply waits.
-const MP_HOME='https://mbyrtus-maker.github.io/DriftgatePlanetfall/';
+const MP_HOME='https://mbyrtus-maker.github.io/Driftgateplanetfall/';
 const MPV=1,MP={st:'off',code:'',name:'',pid:'',hostId:'',myId:'',sig:null,sigCfg:null,ice:null,links:{},host:null,cl:{},inp:{},rp:{},
   seenEv:new Set(),nst:{old:0,big:0,err:0,sec:0},snT:0,syT:0,prT:0,ckT:0,uT:0,since:0,ckpt:null,hostPid:null,roster:[],mid:0,pend:[],needPilot:false,elect:0,ckMeta:null};
 const rid=n=>{let s='';const a='abcdefghijkmnpqrstuvwxyz23456789';for(let i=0;i<n;i++)s+=a[Math.floor(Math.random()*a.length)];return s};

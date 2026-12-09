@@ -18,7 +18,7 @@ if PERSIST:
   text=text.replace("'__PERSIST_BUILD__'","'"+hashlib.sha1(text.encode()).hexdigest()[:10]+"'")
   for a,b in [('dgplanetfall','dgpftest'),('<title>Driftgate: Planetfall</title>','<title>Driftgate: Planetfall (persistent test)</title>'),
               ('<h1>Driftgate: Planetfall</h1>','<h1>Driftgate: Planetfall <small>persistent test</small></h1>'),
-              ("'https://mbyrtus-maker.github.io/DriftgatePlanetfall/'","'https://mbyrtus-maker.github.io/Driftgateplanetfall/test/'"),
+              ("'https://mbyrtus-maker.github.io/Driftgateplanetfall/'","'https://mbyrtus-maker.github.io/Driftgateplanetfall/test/'"),
               ("'music/","'../music/")]:
     assert a in text,'persist build: nothing to rename for '+a
     text=text.replace(a,b)
