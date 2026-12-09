@@ -28,7 +28,7 @@ function cvBerthHtml(c,P){if(P.cls!=='corvette'||!cvFighterBerths(P))return'';co
 function cvOwnEnt(){const P=S.player,r=cvOutRec(P);if(!r||!W)return null;return W.ents.find(e=>e.cvOwnRec===r.cvOut&&e.alive)||null}
 function cvLaunchOwn(){const P=S.player,p=W.player;if(P.cls!=='corvette'||P.docked||W.dead)return'Fly your corvette to launch from its hangar.';const b=cvBerthed(P);if(!b)return'No ship of yours in a fighter berth (berth one at a dock, under Loadout).';
   if(W.cvSeat)cvSeatLeave(true);if(p.stealth)stealthOff(false);const hpF=p.hull/p.st.hull,q={...p.q},at={x:p.x,y:p.y,z:p.z,vx:p.vx,vy:p.vy,vz:p.vz};
-  const rec=shipRec(P);rec.cvOut=S.nextId++;rec.hpF=hpF;rec.cvo=P.cvo&&P.cvo.slice();rec.cvb=JSON.parse(JSON.stringify(P.cvb||[]));rec.cvs=P.cvs||0;rec.cva=P.cva&&JSON.parse(JSON.stringify(P.cva));
+  const rec=shipRec(P);rec.cvOut=S.nextId++;rec.hpF=hpF;rec.cvo=P.cvo&&P.cvo.slice();rec.cvo2=P.cvo2&&P.cvo2.slice();rec.cvb=JSON.parse(JSON.stringify(P.cvb||[]));rec.cvs=P.cvs||0;rec.cva=P.cva&&JSON.parse(JSON.stringify(P.cva));
   P.ships.splice(P.ships.indexOf(b),1);delete b.cvBerth;P.ships.push(rec);shipLoad(P,b);refreshPlayerStats();p.hull=p.st.hull;p.shield=p.st.sCap;
   cvOwnSpawn(rec,at,q);qRot(q,0,-1,0,_u);p.x=at.x+_u.x*70;p.y=at.y+_u.y*70;p.z=at.z+_u.z*70;p.vx=at.vx;p.vy=at.vy;p.vz=at.vz;qCopy(p.q,q);cam.snap=true;SFX.launch&&SFX.launch();
   return`Launched in your ${FAC(P.faction).hulls[P.cls]}. The corvette's autopilot follows you; fly back within ${CVB.R} m and press ${kb('cvcon')} to land.`}
@@ -36,7 +36,7 @@ function cvOwnSpawn(rec,at,q){const P=S.player,fac=FAC_IDS.includes(P.faction)||
   const e=makeNPC('patrol',FAC_IDS.includes(fac)?fac:'halcyon','corvette',2,{},'own');e.side='player';e.fac=P.faction;e.st=cvStats(st,rec.cvm);e.hull=e.st.hull*(rec.hpF||1);e.shield=e.st.sCap;e.energy=e.st.eCap;e.cvm=cvFit(rec.cvm);e.cvo=rec.cvo;e.cva=rec.cva;e.load={};
   e.cvOwnRec=rec.cvOut;e.pname=null;e.x=at.x;e.y=at.y;e.z=at.z;e.vx=at.vx||0;e.vy=at.vy||0;e.vz=at.vz||0;if(q)qCopy(e.q,q);e.order={kind:'escort',tgt:W.player,until:W.t+1e6,slot:0,by:true,pid:curPid()};W.ents.push(e);return e}
 function cvLandOwn(){const P=S.player,p=W.player,r=cvOutRec(P),e=cvOwnEnt();if(!r)return'';if(P.docked||W.dead)return'';if(!e||d3(e,p)>CVB.R)return`Fly within ${CVB.R} m of your corvette to land.`;if(!CVB.cls(P.cls))return'Only a fighter-sized ship fits the berth.';
-  const back=shipRec(P);back.cvBerth=1;P.ships.splice(P.ships.indexOf(r),1);P.ships.push(back);shipLoad(P,r);P.cvo=r.cvo||P.cvo;P.cvb=r.cvb||P.cvb;P.cvs=r.cvs||0;P.cva=r.cva||e.cva;refreshPlayerStats();
+  const back=shipRec(P);back.cvBerth=1;P.ships.splice(P.ships.indexOf(r),1);P.ships.push(back);shipLoad(P,r);P.cvo=r.cvo||P.cvo;P.cvo2=r.cvo2||P.cvo2;P.cvb=r.cvb||P.cvb;P.cvs=r.cvs||0;P.cva=r.cva||e.cva;refreshPlayerStats();
   p.hull=p.st.hull*Math.max(.05,e.hull/e.st.hull);p.shield=Math.min(p.st.sCap,e.shield);p.x=e.x;p.y=e.y;p.z=e.z;p.vx=e.vx;p.vy=e.vy;p.vz=e.vz;qCopy(p.q,e.q);e.alive=false;W.ents.splice(W.ents.indexOf(e),1);cam.snap=true;SFX.clunk();
   return`Landed in the hangar: you have the helm of your ${FAC(P.faction).hulls.corvette}.`}
 // while you're out: the corvette follows you from system to system; lost, its modules go into the wreck
