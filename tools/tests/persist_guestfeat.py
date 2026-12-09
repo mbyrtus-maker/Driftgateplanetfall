@@ -1,8 +1,7 @@
 # A guest through the real galaxy server (the persistent test copy, pkit.py): the Planetfall features the older co-op tests don't
 # cover. On foot at a freeport (the walk, the bar's rumour into the journal, a vendor's medkit paid on the server), the journal in
-# flight and docked, a corvette with the Armour Bay fabricated and fitted through the server, and every on-foot run's way in
-# (a wreck, a ruin, a vault hunt ship, a station's and a colony's service door, the troop bay), each of which a guest can only
-# join behind a host pilot. The server's own pilot never leads one, so these report what a guest is told.
+# flight and docked, a corvette with the Armour Bay fabricated and fitted through the server. (The on-foot runs a guest starts
+# themselves, which the server runs for them, have their own tests: persist_srv*.py.)
 #   python3 tools/tests/persist_guestfeat.py     (build both copies first)
 import json,os,sys
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
@@ -50,20 +49,6 @@ async def body(K):
   g=await K.G("JSON.stringify(S.player.cvm||null)")
   K.check('the guest\'s copy shows the Armour Bay fitted','armour' in (g or ''),g)
   await K.ledger('after the Armour Bay')
-  # ---- the on-foot runs' ways in, as a guest (the server's pilot never leads one)
-  r=await J("""(()=>{const out={};const msgs=[];const of=flash;flash=function(m){msgs.push(String(m));return of.apply(this,arguments)};
-    try{const s=(typeof ruAll==='function'?ruAll():[]).find(s=>!s.hunt);if(s){msgs.length=0;const ok=wkWreckEnter({ru:s.id});out.ruin={ok,LR:!!LR,msg:msgs.slice(-1)[0]||''}}}catch(e){out.ruin={err:String(e)}}
-    try{const h=(typeof huAll==='function'?huAll():[])[0];if(h){msgs.length=0;const ok=wkWreckEnter({ru:h.ru});out.hunt={ok,LR:!!LR,msg:msgs.slice(-1)[0]||''}}}catch(e){out.hunt={err:String(e)}}
-    try{msgs.length=0;const ok=wkWreckEnter({wr:1,sid:S.player.sector});out.wreck={ok,LR:!!LR,msg:msgs.slice(-1)[0]||''}}catch(e){out.wreck={err:String(e)}}
-    try{const R=Object.values(S.stations).find(R=>R&&R.hull>0&&['varkesh','ostrova','halcyon'].includes(R.owner)&&R.kind!=='depot');const h=sabDoorHtml({R});const t=h.replace(/<[^>]+>/g,' ').replace(/\\s+/g,' ');out.door={host:/host/i.test(t),txt:t.slice(0,240)}}catch(e){out.door={err:String(e).slice(0,200)}}
-    try{const c=(S.cols||[]).find(c=>c&&c.owner&&c.owner!=='player');if(c){const h=csDoorHtml({c});const t=h.replace(/<[^>]+>/g,' ').replace(/\\s+/g,' ');out.coldoor={host:/host/i.test(t),txt:t.slice(0,240)}}}catch(e){out.coldoor={err:String(e).slice(0,200)}}
-    try{const oc=cvHas;cvHas=()=>true;const od=S.player.docked;S.player.docked=null;out.troop=cvTroopHatch();S.player.docked=od;cvHas=oc}catch(e){out.troop={err:String(e).slice(0,200)}}
-    flash=of;return JSON.stringify(out)})()""")
-  print('ways in:',json.dumps(r,indent=1)[:3000],flush=True)
-  K.check('GAP: a guest can walk a ruin alone (no host pilot to follow)',r.get('ruin',{}).get('LR',False),r.get('ruin'))
-  K.check('GAP: a guest can board a vault hunt ship alone',r.get('hunt',{}).get('LR',False),r.get('hunt'))
-  K.check('GAP: a guest can board a battle wreck alone',r.get('wreck',{}).get('LR',False),r.get('wreck'))
-  K.check('GAP: a guest can go through a station\'s service door alone (sabotage, heists, assassinations, jailbreaks)',not r.get('door',{}).get('host',True),r.get('door'))
-  K.check('GAP: a guest can go through a colony\'s service door alone',not r.get('coldoor',{}).get('host',True),r.get('coldoor'))
-  K.check('GAP: a guest can board from their own Troop Bay',isinstance(r.get('troop'),str) and 'host' not in r.get('troop',''),r.get('troop'))
+  # the on-foot runs' ways in (wrecks, ruins, vault hunts, service doors, boarding, mysteries, ground wars) are the galaxy server's
+  # runs for a guest now: persist_srvwalk.py, persist_srvstealth.py, persist_srvboard.py, persist_srvmys.py, persist_srvcwar.py
 pkit_run(body)

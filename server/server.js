@@ -41,6 +41,9 @@ function startLocal(file,top){return new Promise(res=>{const root=top||path.dirn
 function writeAtomic(f,text){const t=f+'.tmp';fs.writeFileSync(t,text);fs.renameSync(t,f)}
 let lastHourly=0;
 async function backup(page,why){try{
+  // the galaxy is going down (shutting down, a restart, a reset): end every on-foot run the server is running for a pilot first, as
+  // a walk out does (finds go home by freighter, companies come home), so nothing is left inside a run that the save cannot hold
+  if(why&&why!=='started')try{await page.evaluate(()=>window.__dg.ev('typeof srvEndAll==="function"?srvEndAll():0'))}catch(e){}
   const text=await page.evaluate(()=>{const ck=window.__dg.hostSave();return ck?JSON.stringify(ck):null});
   if(!text)return false;writeAtomic(LATEST,text);
   try{const pr=await page.evaluate(()=>window.__dg.ev('typeof PERSIST!=="undefined"?JSON.stringify(PERSIST.srv):""'));if(pr)writeAtomic(PILOTS,pr)}catch(e){}

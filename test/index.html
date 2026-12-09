@@ -38816,7 +38816,7 @@ function wgMuzzle(k,pal){const g=new GB(),rx=qAxis(1,0,0,Math.PI/2,{x:0,y:0,z:0,
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'af23a007ec',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'1481fd87c7',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
@@ -39966,6 +39966,10 @@ function srvCwEnter(m){const Y=m.M.cw,c=coById(Y.cid);if(!c||LR){netSend({t:'bdl
   const fr=cwFrame(c,Y.dist,S.player);let r='x';try{r=iwEnter(BD_SHIP,{dk:'col',O:fr.O,q:fr.q,sid:c.sid,x:{mis,mirror:true,cg:{t:0,shots:[],fig:{},pl:{},start:[m.x,m.z]},c,cid:c.id,dist:Y.dist},hello:`Drop zone ${Y.zi+1}, ${c.name}: ${fmt1(m.M.A)} of your side's companies here, ${fmt1(m.M.G)} of theirs. You lead: take the objectives (F), clear the district, and the zone is yours. Your lander is behind you. The galaxy server runs the fight.`})}catch(e){lrErr(e);LR=null}
   if(r!==''||!LR){netSend({t:'bdleave'});return}LR.x=m.x;LR.z=m.z;LR.mis.host='you'}
 {const o=clientRecv;clientRecv=function(m){try{if(m&&m.t==='bdin'&&m.cw&&m.srv){srvCwEnter(m);return}}catch(e){lrErr(e)}return o.apply(this,arguments)}}
+// ---- stage 5: the galaxy going down (the server's shutdown, a restart or a reset): every run ends as a walk out does, first
+function srvEndAll(){let n=0;for(const R of Object.values(SRUN)){if(R.fin)continue;n++;R.res='retreat';R.msg='The galaxy server is restarting: you are back aboard your ship.';
+    srvIn(R,()=>{try{bdEnd(LR,'retreat')}catch(e){lrErr(e)}if(LR===R.H)lrLeave(true)});srvFinish(R)}
+  for(const pid of Object.keys(SASB)){const X=SASB[pid],P=S.pilots[pid];if(P)P.troops=(P.troops||0)+X.n;delete SASB[pid]}return n}
 
 //@src 17_main.js
 // ============================================================ main loop

@@ -271,3 +271,7 @@ function srvCwEnter(m){const Y=m.M.cw,c=coById(Y.cid);if(!c||LR){netSend({t:'bdl
   const fr=cwFrame(c,Y.dist,S.player);let r='x';try{r=iwEnter(BD_SHIP,{dk:'col',O:fr.O,q:fr.q,sid:c.sid,x:{mis,mirror:true,cg:{t:0,shots:[],fig:{},pl:{},start:[m.x,m.z]},c,cid:c.id,dist:Y.dist},hello:`Drop zone ${Y.zi+1}, ${c.name}: ${fmt1(m.M.A)} of your side's companies here, ${fmt1(m.M.G)} of theirs. You lead: take the objectives (F), clear the district, and the zone is yours. Your lander is behind you. The galaxy server runs the fight.`})}catch(e){lrErr(e);LR=null}
   if(r!==''||!LR){netSend({t:'bdleave'});return}LR.x=m.x;LR.z=m.z;LR.mis.host='you'}
 {const o=clientRecv;clientRecv=function(m){try{if(m&&m.t==='bdin'&&m.cw&&m.srv){srvCwEnter(m);return}}catch(e){lrErr(e)}return o.apply(this,arguments)}}
+// ---- stage 5: the galaxy going down (the server's shutdown, a restart or a reset): every run ends as a walk out does, first
+function srvEndAll(){let n=0;for(const R of Object.values(SRUN)){if(R.fin)continue;n++;R.res='retreat';R.msg='The galaxy server is restarting: you are back aboard your ship.';
+    srvIn(R,()=>{try{bdEnd(LR,'retreat')}catch(e){lrErr(e)}if(LR===R.H)lrLeave(true)});srvFinish(R)}
+  for(const pid of Object.keys(SASB)){const X=SASB[pid],P=S.pilots[pid];if(P)P.troops=(P.troops||0)+X.n;delete SASB[pid]}return n}

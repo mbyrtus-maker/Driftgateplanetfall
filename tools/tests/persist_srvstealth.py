@@ -31,6 +31,16 @@ async def body(K):
   await K.wait(1500)
   hud=json.loads(await K.G("JSON.stringify({stl:!!(LR.bd&&LR.bd.stl),lvl:LR.bd&&LR.bd.stl&&LR.bd.stl.lvl,foes:LR.bd.foes.length,cams:(LR.cams||[]).length})"))
   K.check('the stealth picture reaches the leader (the ladder, guards, cameras)',hud['stl'] and hud['foes']>0,hud)
+  # the leader's J knocks a guard out from behind (on the server), and G drags the body
+  q=json.loads(await K.Hh("""(()=>{let out=null;const R=SRUN.clipid1;srvIn(R,()=>{const H=LR,B=H.bd;for(const f of B.foes){f.off=true;f.seen=false;f.st=0;f.sus=0;f.alertT=1e9}const g=B.foes.find(o=>o.k!=='robot'&&!o.emp&&!o.dead);const x=H.x,z=H.z+1.4;g.off=false;Object.assign(g,{x,z,y:H.y,yaw:0,gy:0,beat:null,beat0:null,st:0,sus:0,seen:false,room:H.room,post:{x,z,yaw:0},zz:false});if(g.n){g.n.x=g.x;g.n.z=g.z}R.ko=B.foes.indexOf(g);out={x:H.x,z:H.z}});return JSON.stringify(out)})()"""))
+  await K.G("(()=>{const H=LR;H.x=%s;H.z=%s;H.yaw=0;H.pitch=0;H.bd.crouch=1;return 1})()"%(json.dumps(q['x']),json.dumps(q['z'])));await K.wait(1200)
+  await K.G("(()=>{LR.site.def.onMouse(LR,2,true);return 1})()");await K.wait(1500)
+  r=json.loads(await K.Hh("(()=>{const R=SRUN.clipid1,g=R.H.bd.foes[R.ko];return JSON.stringify({ko:!!g.ko,dead:!!g.dead})})()"))
+  K.check("the leader's J knocks a guard out from behind (worked by the server)",r['ko'] and r['dead'],r)
+  await K.G("(()=>{LR.site.def.onKey(LR,'KeyG');return 1})()");await K.wait(1500)
+  r=json.loads(await K.Hh("(()=>{const R=SRUN.clipid1,g=R.H.bd.foes[R.ko];return JSON.stringify({drag:R.H.bd.drag===g})})()"))
+  K.check("the leader's G picks up the body (on the server)",r['drag'],r)
+  await K.G("(()=>{LR.site.def.onKey(LR,'KeyG');return 1})()");await K.wait(800)
   # the guards put down on the server (stunned), so the test walks; the leader goes to the reactor console
   await K.Hh("(()=>{const R=SRUN.clipid1;srvIn(R,()=>{for(const f of LR.bd.foes)if(!f.dead){f.ko=true;f.koT=1e9;f.dead=true}});return 1})()")
   await K.G("(()=>{const H=LR,s=H.st.find(x=>x.helm);H.x=s.x;H.z=s.z;H.room=bdRoomAt(H,H.x,H.z)||H.room;return 1})()");await K.wait(1500)

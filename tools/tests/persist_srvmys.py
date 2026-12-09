@@ -49,4 +49,13 @@ async def body(K):
   await K.Hh("(()=>{for(const w of Object.values(WORLDS))for(const e of w.ents||[])if(e.mysAid===%d&&e.alive)e.hull=e.st.hull*.1;return 1})()"%c['id']);await K.wait(3000)
   r=json.loads(await K.Hh("JSON.stringify({state:%s})"%(ST%c['id'])));g=json.loads(await K.G("JSON.stringify(FEED.slice(-4).map(f=>f.msg))"))
   K.check('knocked down, they give up: the case closes on the server, the guest told',r['state']=='done' and any('gives up' in m for m in g),{**r,'feed':g})
+  # the galaxy going down mid-run: the run ends as a walk out does, the guest back aboard
+  await K.undock(1000);await K.G("(()=>{const p=W.player,E=W.stationEnt;if(E){p.x=E.x+(E.st&&E.st.radius||200)+150;p.y=E.y;p.z=E.z;p.vx=p.vy=p.vz=0}return 1})()");await K.wait(1500)
+  d=await K.dock(3000)
+  c=json.loads(await K.Hh(mk('murder',None)));await K.wait(1500)
+  await K.G("(()=>{dockClick('mysacc','%d|%d|draw');return 1})()"%(c['id'],c['cul']));await K.wait(5000)
+  n0=json.loads(await K.Hh("JSON.stringify(Object.keys(SRUN))"))
+  n=await K.Hh("srvEndAll()");await K.wait(2500)
+  r=json.loads(await K.Hh("JSON.stringify({runs:Object.keys(SRUN)})"));g=json.loads(await K.G("JSON.stringify({LR:!!LR,feed:FEED.slice(-2).map(f=>f.msg)})"))
+  K.check('the server going down mid-run ends it first (as a walk out), the guest back aboard',n0==['clipid1'] and n==1 and r['runs']==[] and not g['LR'],{'before':n0,'n':n,**r,**g})
 pkit_run(body)
