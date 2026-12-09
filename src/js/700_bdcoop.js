@@ -138,7 +138,8 @@ function bdcEnd(m){const X=W&&W.bdOn;if(LR&&LR.mirror){try{lrLeave(true)}catch(e
 {const d=BD_SHIP.def,o=d.tick;d.tick=function(H){if(!H.mirror)return o.apply(this,arguments);if(!H.bd){const M=H.mis,B=H.bd=bdNew(H);B.A=M.A;B.G=B.G0=1;B.clear={};B.trail=[];B.allies=[];B.drone=null;B.dst=[];B.sq=0;H.gates={};for(const D of H.Pl.doors)if(D.gate)H.gates[D.gate]={};H.guests=[]}bdTick(H)}}
 {const d=BD_SHIP.def,o=d.use;d.use=function(H,s){if(H.mirror){if(s.retreat){netSend({t:'bdleave'});bdSay(H.bd,'Falling back…');return true}bdSay(H.bd,`${H.mis.host} works the doors and consoles`);return true}return o.apply(this,arguments)}}
 {const d=BD_SHIP.def,o=d.onKey;d.onKey=function(H,c){if(H.mirror){const B=H.bd;if(c==='KeyH'){if(!B.down&&B.hp<BRD.hp&&(B.med>0))H.cg.med=1;return}if(c==='KeyR'||c==='KeyY'||c==='KeyF'||c==='Enter')return o.apply(this,arguments);
-    if(/^(Digit|Numpad)[1-7]$/.test(c)||['Tab','KeyG','KeyN','KeyT','KeyZ','KeyB','KeyU','KeyJ'].includes(c)){bdSay(B,`${H.mis.host} leads: orders, doors and drones are theirs`);return}return}return o.apply(this,arguments)}}
+    if(c==='KeyJ'&&typeof wkJournalKey==='function'){wkJournalKey(H);return}
+    if(/^(Digit|Numpad)[1-7]$/.test(c)||['Tab','KeyG','KeyN','KeyT','KeyZ','KeyB','KeyU'].includes(c)){bdSay(B,`${H.mis.host} leads: orders, doors and drones are theirs`);return}return}return o.apply(this,arguments)}}
 {const d=BD_SHIP.def,o=d.onMouse;d.onMouse=function(H,b,dn){if(H.mirror&&b===2)return;return o.apply(this,arguments)}}
 // your shots and throws go to the host (what you see of them is yours at once; what they hit is the host's word)
 {const o=bdShoot;bdShoot=function(H){if(H&&H.mirror&&H.cg)H.cg.shots.push([bdcR(H.yaw,1000),bdcR(H.pitch,1000)]);return o.apply(this,arguments)}}

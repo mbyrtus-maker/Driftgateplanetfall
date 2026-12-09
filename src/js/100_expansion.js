@@ -561,7 +561,7 @@ function ujobOffer(){const P=S.player,k=pkey(),J=ujobs();if(J.filter(j=>!j.on&&j
 function ujobEnd(j,ok,why){const J=ujobs();if(J.includes(j))J.splice(J.indexOf(j),1);if(!j.on)return;
   if(!ok){feed(`✗ Job failed: ${j.title}${why?' ('+why+')':''}.`,'warn');return}const got=transfer('pirate','player',j.pay);infAdd(j.inf,'a haven job');if(!CTX||isMe(CTX))SFX.count&&SFX.count(true);feed(`☠ Job done: ${j.title}. The haven pays +${fmt(got)} cr${got<j.pay?' (all the treasury had)':''}, and your Infamy grows.`,'good')}
 function ujobCourse(j){const P=S.player;let to=j.kind==='mine'?j.sid:j.at;if(!to)return;ujAt[j.id]=to;if(to===P.sector){flash(j.kind==='mine'?`You're in ${DEF[to].name}: find the ${FACTIONS[j.f].short} miners (Q cycles hostiles).`:`The ${FACTIONS[j.f].short} convoy comes through here: wait by the gate it uses.`);return}
-  P.route=to;if(W&&!P.docked){apOn=true;const g=routeNext();if(g)W.tgt={kind:'gate',ref:g};flash(`Course set to ${DEF[to].name}. Autopilot on: steer to take back control.`)}else flash(`Course set to ${DEF[to].name}. Undock and press J to fly it.`)}
+  P.route=to;if(W&&!P.docked){apOn=true;const g=routeNext();if(g)W.tgt={kind:'gate',ref:g};flash(`Course set to ${DEF[to].name}. Autopilot on: steer to take back control.`)}else flash(`Course set to ${DEF[to].name}. Undock and press ${kb('autopilot')} to fly it.`)}
 // host: every pilot's jobs, each in that pilot's context (their sector, their feed, their wallet)
 function ujobTick(){if(!S||!S.unb||NET.cl||S.training)return;const J=ujobs();for(const j of J)if(!j.k)j.k=pkey();
   for(const P of allPilots()){if(!P)continue;runAs(P.pid&&!isMe(P.pid)?P.pid:null,()=>{ujobTickFor();if(ujPilotOn(P)&&Math.random()<UJOB.chance)ujobOffer()})}
@@ -698,7 +698,7 @@ function fleetHtml(){const pf=S.player.sworn;if(!pf&&!S.unb)return'';const L=(S.
 {const o=renderMapSide;renderMapSide=function(){const r=o.apply(this,arguments);try{const el=$('mapSide');if(!el||!S||!S.player)return r;const own=[...el.querySelectorAll('.h3')].find(e=>e.textContent==='Your capital fleet');
     if(own)own.parentElement.insertAdjacentHTML('afterend',fleetHtml());else el.insertAdjacentHTML('afterbegin',fleetHtml());
     for(const b of el.querySelectorAll('#fleetBox [data-fsel]'))b.onclick=()=>{mapSel=b.dataset.fsel;drawMap();renderMapSide()};
-    for(const b of el.querySelectorAll('#fleetBox [data-fcourse]'))b.onclick=e=>{e.stopPropagation();const sid=b.dataset.fcourse;S.player.route=sid;feed(`Course set for ${DEF[sid].name}. Press J in flight to engage autopilot.`,'info');drawMap();renderMapSide()}}catch(e){frameErr('fleet panel',e)}return r}}
+    for(const b of el.querySelectorAll('#fleetBox [data-fcourse]'))b.onclick=e=>{e.stopPropagation();const sid=b.dataset.fcourse;S.player.route=sid;feed(`Course set for ${DEF[sid].name}. Press ${kb('autopilot')} in flight to engage autopilot.`,'info');drawMap();renderMapSide()}}catch(e){frameErr('fleet panel',e)}return r}}
 // comms, Command page: fly to the nearest friendly capital
 function capNearest(){let best=null,bh=1e9;for(const t of S.frigates||[]){if(!capFriendly(t))continue;const h=HOP[S.player.sector][t.sector];if(h<bh){bh=h;best=t}}return best}
 {const o=cmOpts;cmOpts=function(T){const O=o.apply(this,arguments);try{if(W&&T===W.player){const t=capNearest();if(t){W.tocapId=t.id;O.push({k:'tocap',l:`Fly to the nearest capital: ${t.name} (${capJumps(t.sector)})`})}}}catch(e){}return O}}
@@ -1125,7 +1125,7 @@ function jobTrack(id){const j=(JOBS_LAST||[]).find(x=>x.id===id);if(!j)return;
     // the job's own course or sign-on action, if it had one
     const own=j._own;
     jobTrack(arg);if(own&&['croute','cvint','opjoin','cvesc'].includes(own[0]))o.call(this,own[0],String(own[1]));else if(j.sid&&j.sid!==S.player.sector&&DEF[j.sid])o.call(this,'croute',j.sid);
-    const P=S.player;if(P.route)P.ordRoute=P.route;if(!dockErr||!dockErr.startsWith('✓'))dockErr=P.route&&P.route!==P.sector?`✓ Job selected. Course set to ${DEF[P.route].name}. Launch and press J.`:'✓ Job selected.';renderDock();return}
+    const P=S.player;if(P.route)P.ordRoute=P.route;if(!dockErr||!dockErr.startsWith('✓'))dockErr=P.route&&P.route!==P.sector?`✓ Job selected. Course set to ${DEF[P.route].name}. Launch and press ${kb('autopilot')}.`:'✓ Job selected.';renderDock();return}
   if(act==='jdrop'&&String(arg).startsWith('t:')){if(JTRACK){feed(`Job dropped: ${JTRACK.title}.`,'warn');JTRACK=null;jobClear();ordClearCourse()}dockErr='Job dropped.';renderDock();return}
   return o.apply(this,arguments)},'100_expansion');}
 // the Drop-order key: the picked signed order first, then the selected open job, then any signed order

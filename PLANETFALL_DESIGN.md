@@ -6861,6 +6861,41 @@ Median time: powers 8.7 to 9.3 h, the Brood 6.5 h. **Second place at that moment
 Varkesh 43% of the time, Ostrova 30%, Halcyon 27%, the Brood never. So galaxies snowball: by the time one power claims the galaxy
 the others are nearly gone. To run again on the test copy (with the persistent rules) once overreach is in (step 7).
 
+### The journal as a pilot's datapad, in flight and on foot (Matt, 9 Dec 2026; built, `887_journal.js`)
+Matt: "The journal doesn't look sci-fi. ... the journal needs to be accessible in flight and on foot. Decode what from the
+flight screens belong there and combine them. Also it needs to be less wordy somehow. Maybe a separate log with all the
+conversational clues" and "Clues should be in the journal, maybe another tab".
+- **One datapad everywhere.** **J** on foot, in flight and docked, or the top bar's **Journal** button; on the dock's Overview
+  whenever anything is in it. Number keys 1 to 5 pick a tab while it is open (in flight they don't fire weapons then); Esc
+  closes it in flight. *Superseded the same day: it first opened on Shift+J in flight because J was the autopilot.*
+- **The autopilot moved to Shift+F** (Matt, 9 Dec 2026: "Remap autopilot so j can universally call up the journal", then
+  "Move autopilot default to shift f"; for a few minutes it was ;). Its logic code is Semicolon; the default key is the
+  pseudo-code `Shift+KeyF` in `KEY_PHYS`, read by a capture handler in `09_input.js` ahead of every other key handler, so
+  Shift+F never also interacts (F while boosting no longer docks: let go of Shift). Rebinding the autopilot in the manual
+  keeps Shift when it is held. Journal is its own action in the key list (Screens). Every "press J" hint names
+  `kb('autopilot')`.
+- **The knockout is the right mouse button** (Matt: "Knockout should just be right click so it's either sword or
+  knockout"): right-click already swung the sword; with no sword it is now the knockout from behind, and J on a boarding
+  or stealth run opens the journal (a guest's right-click goes to the host as `stko`).
+- **The look:** dark navy glass with scan lines, a cyan edge with cut corners and lit corner bars, the display face for the
+  title, mono type for tags and numbers, segmented tabs with counts. It replaces the paper-ledger look of 7 Dec (`721_folkart.js`'s
+  `.wkbook` no longer wraps it).
+- **Five tabs**, and what came in from the flight screens:
+  - **Active**: the story act's next steps (the HUD's Story box), the jobs you are on (the HUD's orders card: freight,
+    escorts, guard jobs, runs, contracts), assignments and cases one line each (a case shows clues found and suspects
+    marked), hunts, and **Where to go** with Map and Course buttons.
+  - **Leads**: one line per rumour: a kind tag (Ruin, Wreck, Dealer, Convoy, Vault, Back way, Secret, Hunt), the words cut to
+    one line (the full words on hover), the system and jumps, a reliability chip, the age, ☆ mark and ✕ drop. Names you bought,
+    schemes and the bosses' secrets sit below.
+  - **Clues** (the conversational log Matt asked for): the case board (suspects, clues, alibis) and **What you heard**, every
+    rumour word for word with who told you, where, when and how reliable.
+  - **Story**: the current act in full (the Pilot page's story section).
+  - **Log**: the galaxy news (the HUD's News box, the last 60 stories) and the ship's Recent feed, newest first.
+- The HUD keeps its News, Recent and Story boxes for now (glanceable while flying); taking them off the HUD is a one-line
+  change if Matt wants the screen clearer.
+- Every action is the one the systems already had (`wklead`, `mysmark`, `hudec`, `wknav`, `ststay`); in flight a guest's go to
+  the host like any dock action (added to `CO_REMOTE`). Test: `tools/tests/journal.py`.
+
 ### Walk look: people from the Quaternius packs (prototype, 9 Dec 2026)
 The user chose "Quaternius base + animations" after the hand-made people pass didn't land. Behind the same walk-look switch (`?walklook=1`, `wlSet`; default look and flight view unchanged, flight frame checked pixel-identical), walk-around people are now skinned bodies:
 - **Assets (CC0):** Quaternius Universal Base Characters (male and female bodies) and the Universal Animation Library (standard rig), in `tools/kits/quaternius-people/` with their licences.

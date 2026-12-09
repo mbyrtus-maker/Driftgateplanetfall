@@ -439,7 +439,7 @@ function fpAct(act,arg,c,P,srcs){
   if(act==='dev'){const R=S.stations[P.sector];if(!R||R.owner!=='player'||!DEV[arg])return;if(devBuild(R,arg,[R.stock,P.vault,P.cargo]))dockErr=`✓ ${DEV_TXT[arg][0]} built (level ${devOf(R)[arg]}).`;else dockErr='Not enough materials, or no crew room: build more life support.';return true}
   if(act==='refit'){const F=fpOf(P.sector),R=REFITS[arg];if(!F||!R||!F.refits.includes(arg))return true;const rf=P.tune=P.tune||{};rf.rf=rf.rf||{};if(rf.rf[arg])return true;
     if(P.credits<R.cr){dockErr='Not enough credits.';return true}transfer('player','neutral',R.cr);rf.rf[arg]=1;if(!CTX)refreshPlayerStats();dockErr=`✓ ${R.name} fitted.`;return true}
-  if(act==='croute'){if(DEF[arg]){P.route=arg;dockErr=`Course set to ${DEF[arg].name}. Launch and press J to fly it.`}return true}
+  if(act==='croute'){if(DEF[arg]){P.route=arg;dockErr=`Course set to ${DEF[arg].name}. Launch and press ${kb('autopilot')} to fly it.`}return true}
   return false}
 
 // ============================================================ faction campaigns
@@ -677,7 +677,7 @@ function sideCourse(o){const P=S.player;let to=o.sector;
     if(!I){const L=icptLane(o,P);o.tgt=null;o.at=L.sid;o.onLane=1;to=L.sid;if(to!==P.sector)flash(`No ${FACTIONS[o.vs].short} freighter you can catch right now. Course set to ${DEF[to].name}, on their supply lane${L.n?` (${L.n} convoy${L.n>1?'s':''} routed through it)`:''}: wait there and you'll be told when one is inbound.`);else{flash(`Wait here, on the ${FACTIONS[o.vs].short} supply lane: you'll be told when a freighter is inbound.`);return}}
     else{o.tgt=I.t.id;o.at=I.c;o.onLane=0;to=I.c;if(to!==P.sector)flash(`Intercept: a ${FACTIONS[o.vs].short} freighter (${haulWhat(I.t)}) is in ${DEF[I.t.sector].name}, bound for ${DEF[I.t.to].name}. Meet it in ${DEF[to].name}, about ${I.j} jump${I.j===1?'':'s'} away.`)}}
   if(!to)return;if(to===P.sector){if(o.kind==='interdict'){icptMark(o);flash(`The ${FACTIONS[o.vs].short} freighter ${S.traders.find(t=>t.id===o.tgt&&t.sector===P.sector)?'is in this system: it is targeted':'comes through this system: wait for it by the gate it uses'}.`)}else flash('You are in the system for this order.');return}
-  P.route=to;if(W&&!P.docked){apOn=true;const g=routeNext();if(g)W.tgt={kind:'gate',ref:g};flash(`Course set to ${DEF[to].name}. Autopilot on: steer to take back control.`)}else flash(`Course set to ${DEF[to].name}. Undock and press J to fly it.`)}
+  P.route=to;if(W&&!P.docked){apOn=true;const g=routeNext();if(g)W.tgt={kind:'gate',ref:g};flash(`Course set to ${DEF[to].name}. Autopilot on: steer to take back control.`)}else flash(`Course set to ${DEF[to].name}. Undock and press ${kb('autopilot')} to fly it.`)}
 function campRes(f,P){P.res=P.res||{};const pk=P.next,m=P.mv;if(!pk||!m||!(m.kind==='mine'||m.kind==='haul'))return;const st=S.econ.stock[f],ld=loadout('patrol',factionTier(f),'striker'),want={};
   for(const k in ld)want[k]=ld[k]*(pk.kind==='build'?2:4);if(pk.kind==='build'){for(const k in FWD_COST)want[k]=(want[k]||0)+FWD_COST[k];for(const k in CONSTR_LD)want[k]=(want[k]||0)+CONSTR_LD[k]}
   for(const k in want){const need=want[k]-(P.res[k]||0);if(need<=0)continue;const n=Math.min(need,Math.floor((st[k]||0)*CAMP_RES_K));if(n>0)inv.add(P.res,k,inv.take(st,k,n))}}
@@ -696,7 +696,7 @@ function campCourse(m){const P=S.player;let to=m.sector;
   if(m.kind==='haul')to=(P.cargo[m.item]||0)>0?m.to:m.from;
   else if(m.kind==='mine')to=(P.cargo[m.item]||0)>=5?nearestOwnStation(m.f,P.sector)||m.sector:(oreField(m.item,P.sector,m.f)||P.sector);
   if(!to)return;if(to===P.sector){flash(m.kind==='mine'?((P.cargo[m.item]||0)>=5?`Dock here to deliver your ${ITEMS[m.item].name} (Jobs).`:`${ITEMS[m.item].name} is in the rocks here: target a rock (Tab) and hold F to mine, then dock at a ${FACTIONS[m.f].short} station.`):m.kind==='haul'?'You are there: dock and open Jobs.':'You are in the target system. Hold near the action.');return}
-  P.route=to;if(W&&!P.docked){apOn=true;const g=routeNext();if(g)W.tgt={kind:'gate',ref:g};flash(`Course set to ${DEF[to].name}. Autopilot on: steer to take back control.`)}else flash(`Course set to ${DEF[to].name}. Undock and press J to fly it.`)}
+  P.route=to;if(W&&!P.docked){apOn=true;const g=routeNext();if(g)W.tgt={kind:'gate',ref:g};flash(`Course set to ${DEF[to].name}. Autopilot on: steer to take back control.`)}else flash(`Course set to ${DEF[to].name}. Undock and press ${kb('autopilot')} to fly it.`)}
 // every order your faction has going: the campaign move first, then its strikes, convoys and calls to defend (not trouble right here)
 let ordPick=null;
 function ordKey(o){return o.t==='side'?'s'+o.o.id:o.t==='camp'?'c'+o.m.id:o.op.ev&&o.op.ev.id!=null?'e'+o.op.ev.id:o.op.kind+':'+(o.op.ev&&o.op.ev.type)+':'+o.op.sector}

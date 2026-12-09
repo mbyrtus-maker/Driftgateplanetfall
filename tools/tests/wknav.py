@@ -24,7 +24,7 @@ async def main():
     r=json.loads(await ev("""(()=>{htLock=function(){};const P=S.player;if($('dock').hidden)openDock('home');const here=P.sector;
       const s=ruL().find(s=>s.sid&&pfSolid(s.sid)&&wkSiteSid(s)!==here);if(!s)return JSON.stringify({noRuin:1});window.__ru=s.id;
       const a={id:S.nextId++,key:'t|salvage',gid:'tg',gname:'Test Fixer',gkind:'fixer',payer:'neutral',stand:null,kind:'salvage',tgt:{ru:s.id},sid:wkSiteSid(s),pay:500,txt:'test',what:'survey record',rival:0,at:'Here',atK:'st:'+here,atSid:here,T:S.T,state:'open'};(P.asg=P.asg||[]).push(a);
-      const L=navTargets(P),h=wkJournalHtml(P,true),home=$('dock').innerHTML;openDock('home');const home2=$('dock').innerHTML;
+      JRN.tab='now';const L=navTargets(P),h=wkJournalHtml(P,true),home=$('dock').innerHTML;openDock('home');const home2=$('dock').innerHTML;
       return JSON.stringify({sid:wkSiteSid(s),here,L:L.map(t=>[t.sid,t.label,t.k]),where:h.includes('Where to go'),btns:(h.match(/data-act="wknav"/g)||[]).length,home:home2.includes('Where to go')})})()"""))
     chk('a salvage assignment on a ruin is a place to go: the journal lists it under "Where to go" with Show on map and Set course (in the docked home screen too)',
         r.get('L') and r['L'][0][0]==r['sid'] and r['where'] and r['btns']==2 and r['home'],r)

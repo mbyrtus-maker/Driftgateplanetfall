@@ -2,7 +2,7 @@
 // The user's decisions are in PLANETFALL_DESIGN.md, "Walk around step 6: sabotage and heists, the user's decisions". This stage is
 // the engine every sabotage and heist run is built on. It acts only on a STEALTH run (H.mis.stealth): boardings, wreck walks and
 // every test of them are unchanged, except two things that work on every boarding: X switches your weapon between lethal and
-// stun, and J knocks out an unaware guard from behind with any weapon (it was the sword's alone).
+// stun, and right-click knocks out an unaware guard from behind with any weapon (it was the sword's alone).
 //   SIGHT     every guard, robot and camera sees in a cone (STL.g, STL.r, STL.cam), out to a range, through nothing solid. What
 //             it sees of you fills its SUSPICION (0 to 1): faster close in, in the middle of its cone, the more of you shows (the
 //             boarding's six body points), slower crouched, still, or on its edge. Within STL.g.near it knows you at once. Out of
@@ -20,7 +20,7 @@
 //   BODIES    anyone down (dead, or knocked out) is a body. The first guard or camera to see one sends that compartment
 //             searching; the second body found starts that compartment's alarm clock (its runner: the boarding's own).
 //   NON-LETHAL  X: the stun setting (your shots put a man down unconscious instead of dead; a little less damage, robots
-//             barely feel it); J: a knockout from behind (any weapon) or the sword's takedown on the stun setting. A man knocked
+//             barely feel it); right-click: a knockout from behind (any weapon) or the sword's takedown on the stun setting. A man knocked
 //             out wakes after STL.ko.wake s and goes searching.
 //   CAMERAS   on the walls of some compartments (STL.cam.p by guard tier), sweeping. One that fills on you records you and sends
 //             the nearest guards to where you were; one that sees a body does the same. Hack its junction box (F, or a hacker
@@ -204,7 +204,7 @@ function stlKO(H,f,cause){const B=H.bd,t=W.t;f.dead=true;f.ko=true;f.deadT=t;f.h
   if(B.heat>h0)B.heat=h0+(B.heat-h0)*STL.stun.heat;for(let i=n0;i<B.fx.length;i++)if(B.fx[i].me)B.fx[i].c=[.45,.75,1];return r}}
 // noise of your shots on a stealth run (the boarding's own rule rouses those in the same compartment)
 {const o=bdShoot;bdShoot=function(H){const B=H.bd,s0=B&&B.shots;const r=o.apply(this,arguments);try{if(stlOn(H)&&B.shots>s0){const W0=bdW(B);stlHear(H,H.x,H.z,W0.silent?STL.noise.silent:STL.noise.shot,!W0.silent)}}catch(e){lrErr(e)}return r}}
-// J: the sword's takedown (unconscious on the stun setting); with any other weapon, a knockout from behind
+// right mouse (Matt, 9 Dec 2026: "Knockout should just be right click so it's either sword or knockout"; it was J): the sword's takedown (unconscious on the stun setting); with any other weapon, a knockout from behind
 {const o=bdSword;bdSword=function(H){const B=H.bd;if(!B)return o.apply(this,arguments);if(!bdW(B).sword)return stlStrike(H);if(!B.stun)return o.apply(this,arguments);STL_NL='melee';try{return o.apply(this,arguments)}finally{STL_NL=null}}}
 function stlStrike(H){const B=H.bd,t=W.t,K=STL.ko;if(B.down||t-(B.swing||-9)<K.cd)return null;const d=bdAim(H);let tg=null,bd=K.reach;
   for(const f of B.foes){if(f.dead||f.k==='robot'||f.emp)continue;const dx=f.x-H.x,dz=f.z-H.z,L=Math.hypot(dx,dz);if(L<bd&&(dx*d[0]+dz*d[2])/Math.max(.01,L)>K.cone){bd=L;tg=f}}
@@ -239,7 +239,7 @@ function stlExercise(kind,tier){const xk=BD_EXK[kind]?kind:'depot',K=BD_EXK[xk],
     alive:H=>S.player.docked==='station'&&S.player.sector===H.sid,
     done:o=>{try{if($('dock').hidden)openDock('home')}catch(e){}const X=mis.stlOut||{},win=o.res==='win';if(win&&!X.ident)try{stEv(S.player,'stclean')}catch(e){}
       flash(o.res==='down'?'Stealth exercise over: you went down. On a real run you would wake in a cell.':`Stealth exercise ${win?'done: in and out':'ended'} · ${X.ident?`IDENTIFIED (${X.wit?X.wit+' witness'+(X.wit===1?'':'es'):''}${X.wit&&X.rec?', ':''}${X.rec?'on camera':''})`:'unidentified'} · ${X.ko|0} knocked out, ${X.kill|0} killed`)}};
-  return iwEnter(BD_SHIP,{dk:'station',O:fr.O,q:fr.q,sid:R.sid,x:{mis},hello:'Stealth exercise: on your own, the garrison at ease. Reach the console and get back out unseen. C crouches (quiet), Shift runs (loud), J knocks out from behind, X switches stun and lethal.'})}
+  return iwEnter(BD_SHIP,{dk:'station',O:fr.O,q:fr.q,sid:R.sid,x:{mis},hello:'Stealth exercise: on your own, the garrison at ease. Reach the console and get back out unseen. C crouches (quiet), Shift runs (loud), right-click knocks out from behind, X switches stun and lethal.'})}
 {const o=homeHtml;homeHtml=function(c,P,srcs,p){let h=o.apply(this,arguments);try{if(c&&c.kind==='station'&&!LR&&P===S.player&&drOpenOK()&&!(CTX&&CTX!==NET.me))h=h.replace('<button class="btn" type="button" data-act="bdexk"','<button class="btn" type="button" data-act="stlex" title="On your own, the garrison at ease: in and out unseen">Stealth exercise: '+BD_EXK[bdExKind()].a+'</button><button class="btn" type="button" data-act="bdexk"')}catch(e){lrErr(e)}return h}}
 {DOCKCLICK_H.on(null,o=>function(act,arg){if(act==='stlex'){dockErr='';let m='';try{m=stlExercise(bdExKind(),0)}catch(e){lrErr(e);LR=null;m='The exercise is not rigged just now.'}if(m){dockErr=m;try{renderDock()}catch(e){}}return}return o.apply(this,arguments)},'778_planart');}
 // ---- the HUD on a stealth run (bdShipHud hands over to this): the ladder, who has noticed you, your noise, the witnesses
@@ -261,7 +261,7 @@ function stlHud(H,c,SF){const B=H.bd,X=B.stl,t=W.t;if(!X)return;const L=STL_LV[X
   {const x=28;let y=150;c.textAlign='left';c.font=`700 11px ${SF}`;c.fillStyle=B.stun?'#9fd0ff':'rgba(236,228,207,.9)';c.fillText(`WEAPON · ${B.stun?'STUN':'LETHAL'}`,x,y);y+=16;c.font=`500 11px ${SF}`;
     const wit=B.foes.filter(f=>f.wit&&(!f.dead||f.ko)).length,rec=X.wiped?0:X.rec;c.fillStyle=wit||rec?'#ffae5a':'#7fe3a0';c.fillText(wit||rec?`IDENTIFIABLE · ${wit?wit+' witness'+(wit===1?'':'es'):''}${wit&&rec?' · ':''}${rec?'on camera':''}`:'NOT IDENTIFIED',x,y);y+=15;
     c.fillStyle='rgba(236,228,207,.8)';c.fillText(`Knocked out ${X.ko} · killed ${X.kill} · bodies found ${X.bodies}`,x,y);y+=20;c.fillStyle='rgba(207,214,228,.7)';
-    ['C crouch (quiet) · Shift run (loud)','J knock out from behind · X stun / lethal','F at a junction box: loop its camera','G drags a body out of sight','The security console loops them all'].forEach(l=>{c.fillText(l,x,y);y+=14})}}
+    ['C crouch (quiet) · Shift run (loud)','Right-click knock out from behind · X stun / lethal','F at a junction box: loop its camera','G drags a body out of sight','The security console loops them all'].forEach(l=>{c.fillText(l,x,y);y+=14})}}
 // ---- the stand-in cameras (Fable's IW_ART.camDraw replaces them): a housing, a lens, a light by its state
 {const d=BD_SHIP.def,o=d.live;d.live=function(H,rel,t){const r=o.apply(this,arguments);try{if(H.cams&&H.cams.length){const cube=htUnit('cube');for(const c of H.cams){c.st=c.off||c.offT>W.t?-1:c.st;
     if(typeof IW_ART==='object'&&IW_ART&&IW_ART.on&&IW_ART.camDraw){try{IW_ART.camDraw(H,rel,c,t)}catch(e){lrErr(e)}continue}
@@ -316,7 +316,7 @@ if(typeof PT_J!=='undefined'){PT_J.push(
       for(let k=5;k>=1.5;k-=.5){const x=b.x+Math.sin(b.yaw)*k,z=b.z+Math.cos(b.yaw)*k;if(x>R.x0+.6&&x<R.x1-.6&&z>R.z0+.6&&z<R.z1-.6&&bdNavFree(H,x,z)){a.x=x;a.z=z;break}}if(a.n){a.n.x=a.x;a.n.z=a.z}const by=b.yaw+Math.PI;b.yaw=b.gy=by;b.post={x:b.x,z:b.z,yaw:by};b.beat={p:[[b.x,b.z],[b.x+(a.x-b.x)*.5,b.z+(a.z-b.z)*.5]],i:1,w:W.t+8,ly:by};b.beat0=b.beat;
       // you: crouched beside the body, behind his back, watching him turn and come
       for(let k=2.5;k<=5;k+=.5){const x=a.x+Math.sin(by+Math.PI/2)*k*.6-Math.sin(by)*k*.4,z=a.z+Math.cos(by+Math.PI/2)*k*.6-Math.cos(by)*k*.4;if(bdNavFree(H,x,z)){H.x=x;H.z=z;break}}H.y=R.y||0;H.room=rm;ptFace(H,b.x,b.z);B.crouch=1;B.stl.sx=H.x;B.stl.sz=H.z})],
-  ['s_ko','Stealth','Knockouts and the stun setting (a guard with his back to you)','J knocks him out from behind; X switches your weapon to stun (blue beams: down, not dead); he wakes later and searches',()=>ptStl('escort',0,H=>{const B=H.bd,f=B.foes.filter(f=>f.k!=='robot'&&!f.emp).sort((a,b)=>H.Pl.ord.indexOf(a.room)-H.Pl.ord.indexOf(b.room))[0];if(!f)return;for(const k in H.gates)H.gates[k].open=true;for(const o of B.foes)if(o!==f&&o.k!=='robot'&&o.room===f.room){stlKO(H,o,'stun');o.found=1;o.wakeT=1e12}B.stl.ko=0;f.beat=null;f.post={x:f.x,z:f.z,yaw:f.yaw};H.x=f.x-Math.sin(f.yaw)*1.4;H.z=f.z-Math.cos(f.yaw)*1.4;H.room=f.room;ptFace(H,f.x,f.z)})]);
+  ['s_ko','Stealth','Knockouts and the stun setting (a guard with his back to you)','Right-click knocks him out from behind; X switches your weapon to stun (blue beams: down, not dead); he wakes later and searches',()=>ptStl('escort',0,H=>{const B=H.bd,f=B.foes.filter(f=>f.k!=='robot'&&!f.emp).sort((a,b)=>H.Pl.ord.indexOf(a.room)-H.Pl.ord.indexOf(b.room))[0];if(!f)return;for(const k in H.gates)H.gates[k].open=true;for(const o of B.foes)if(o!==f&&o.k!=='robot'&&o.room===f.room){stlKO(H,o,'stun');o.found=1;o.wakeT=1e12}B.stl.ko=0;f.beat=null;f.post={x:f.x,z:f.z,yaw:f.yaw};H.x=f.x-Math.sin(f.yaw)*1.4;H.z=f.z-Math.cos(f.yaw)*1.4;H.room=f.room;ptFace(H,f.x,f.z)})]);
   if(typeof PT_STORY!=='undefined')PT_STORY.push(['iv_stealth','s_ex'])}
 // ---- the storyline (CLAUDE.md's rule): Act IV, where a pilot with a company of their own first takes on quiet work
 (function(){if(typeof ACTS==='undefined')return;const a=ACTS.find(a=>a.n===4);if(a&&!a.steps.some(s=>s[0]==='iv_stealth'))a.steps.push(['iv_stealth','Run a stealth exercise at a station: reach the console and get back out unidentified',600,P=>stCt(P,'stclean')>=1])})();
