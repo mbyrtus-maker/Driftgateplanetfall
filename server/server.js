@@ -10,7 +10,7 @@ const fs=require('fs'),path=require('path'),http=require('http');
 let chromium;try{({chromium}=require('playwright'))}catch(e){console.error('Playwright is not installed. In this folder run:  npm install  then  npx playwright install chromium');process.exit(1)}
 
 // ---------------------------------------------------------------- settings (config.json, then the command line)
-const PUBLISHED='https://mbyrtus-maker.github.io/DriftgatePlanetfall/';
+const PUBLISHED='https://mbyrtus-maker.github.io/Driftgateplanetfall/';
 const DEF={galaxy:'',name:'Server',game:'published',data:path.join(__dirname,'data'),backupMins:1,log:'news',hourlyKeep:48,onWin:'new',sig:'',mqtt:'',ice:'',port:0,faction:'halcyon',freeport:'mw',chrome:''};
 const cfg=Object.assign({},DEF);
 try{const f=path.join(__dirname,'config.json');if(fs.existsSync(f))Object.assign(cfg,JSON.parse(fs.readFileSync(f,'utf8')))}catch(e){console.error('config.json could not be read:',e.message);process.exit(1)}
@@ -153,6 +153,8 @@ if(process.stdin.isTTY||process.env.DG_ADMIN_STDIN){const rl=require('readline')
       if(cmd==='__ev'&&process.env.DG_TEST_EVAL){const sp=arg.indexOf(' '),id=arg.slice(0,sp);let o;
         try{o={r:await page.evaluate(c=>window.__dg.ev(c),Buffer.from(arg.slice(sp+1),'base64').toString('utf8'))}}catch(e){o={e:String(e.message||e).slice(0,600)}}
         process.stdout.write('__evr '+id+' '+Buffer.from(JSON.stringify(o)).toString('base64')+'\n');return}
+      // tests only (DG_TEST_EVAL set by tools/tests): run code in the galaxy's page and print the result
+      if(cmd==='eval'&&process.env.DG_TEST_EVAL){log('EVAL '+String(await ev(arg)));return}
       if(!isPersist&&cmd!=='who'){log('Admin commands other than who, saves and restore need the persistent test copy (game test or test-local).');return}
       if(cmd==='who'&&!isPersist){log('Online: '+(JSON.parse(await ev('srvStatus()')).pilots.join(', ')||'nobody'));return}
       if(['say','who','kick','ban','unban','release','resetpilot','resetpilots'].includes(cmd)){log(await ev(`pstAdmin(${JSON.stringify(cmd)},${JSON.stringify(arg)})`));if(cmd!=='say'&&cmd!=='who')await backup(page);return}

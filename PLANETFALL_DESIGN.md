@@ -6697,7 +6697,7 @@ everything from the persistent server chat (the user: "they are all in the desig
 - **Its own identity** (so the two never share a save, a galaxy code or a tab): storage keys `dgpftest.*`, host ids `dgpftest1-…`,
   relay topics `dgpftest1/…`, tab channel `dgpftest`, title "Driftgate: Planetfall (persistent test)". The live identity in
   CLAUDE.md is unchanged.
-- **Published at** `https://mbyrtus-maker.github.io/DriftgatePlanetfall/test/` from the same GitHub Pages site: merging adds a
+- **Published at** `https://mbyrtus-maker.github.io/Driftgateplanetfall/test/` (lowercase p: the Pages path is the repo name, case-sensitive) from the same GitHub Pages site: merging adds a
   folder beside the live page and changes no byte of the live `index.html` (a check in the build refuses a persist PR that does).
 - **The server** gets `"game": "test"` and keeps that galaxy's saves under `server/data-test/`.
 
@@ -7082,3 +7082,43 @@ going down mid-run), `persist_srvcwar.py` (a drop zone on foot, an objective, ba
   the pilot record) nor the ledger.
 - **Not covered by a test yet:** heists, assassinations, jailbreaks and colony service doors (same path as the sabotage run), the chase
   on foot (same end path as the fight), the Troop Bay hatch (same path as the Assault Bay), a second guest following a guest's run.
+- **A guest through the real server (9 Dec 2026, the user: "Yes you should run that test"):** `tools/tests/persist_server_queen.js`
+  (20 checks) runs the galaxy server, a guest asks to board, fights her in their own game and wins, and the server settles her death,
+  the withering, Queenslayer and the Legend points. It found two gaps, now fixed in `930_queenboard.js`: a guest's ship rode her hull
+  unprotected on the server while they were aboard (it is now kept from harm while their companies are aboard, as the host's own ship
+  is), and a guest who dropped out mid-boarding left their companies marked aboard (they come home when the guest rejoins). A guest's
+  copy of her can be replaced by the host's sync: the boarding follows whichever copy is alive. The server takes a test-only `eval`
+  command when `DG_TEST_EVAL` is set (the tests set it; it is off otherwise).
+- **Not yet:** co-op aboard her; tuning.
+
+
+### Walk look: people fixes and terminal names on screens (9 Dec 2026)
+The user's notes on the walk look's shots: "This guy is probably supposed to be holding a box", "These people are missing their midsections and constantly talking with robot hands", "Also missing wrists", "move the banners down on to the screens, probably need to use a different font or screen color", "shipyard should be on the terminal screen not floating above it".
+- **Waist and wrists** (`tools/people.py`): the body keeps the waist and cuff region of the Quaternius outfit meshes (it used to drop region 5 with the bare-skin parts), so no gap shows between shirt and trousers or at the wrists. Clothing whose colour comes out close to the skin tone is darkened toward the outfit's dark colour (`wpCloth`), so a shirt never reads as bare skin.
+- **Hands**: the bind-pose fingers are curled a little toward the palm (`CURL` in `people.py`), so open hands no longer look like stiff robot hands.
+- **Talking**: the talking loop plays only now and then (`WKP.talk`: 3.2 s out of every 11 s, offset per person); the rest of the time a talker stands in the idle loop.
+- **Carrying**: a carrier holds the crate in both hands at chest height (two-bone IK on each arm, `wpIK`, targets `WKP.carry`), and the crate is drawn between the hands; the old figure's crate and a drinker's cup are replaced by ones at the new hands.
+- **Terminal names on the screen** (`892_walklook.js`, `WKSCR`): a use point whose anchor is a console has no holo pane or floating name any more; the console's own screen shows the name, large light text on a dark screen in the station's colour (gold while you stand at it, grey when it is shut to you), with its line under it. Stations with a person at them keep the green ring instead. Applies to every console terminal (Shipyard, Ship terminal, Crew roster, Cargo, Trading desk, Warehouse, Works, Upgrade, Defence, Gunnery, Hire, Slip and the boarding consoles). The flight view is unchanged (checked frame by frame).
+
+### The Pages address: a lowercase p (9 Dec 2026, persistent-server thread)
+GitHub Pages serves the repository's own name, `https://mbyrtus-maker.github.io/Driftgateplanetfall/`; the capitalised
+`DriftgatePlanetfall` returns 404. The galaxy server, its README and the test copy were fixed first (PR 45); the user chose to fix the
+live game too: `MP_HOME` (invite links and "Multiplayer runs from" in `15_multiplayer_dev.js`) and the full-screen hint in
+`13_hud_dock_map.js`. No identity changes (storage keys, host ids and topics are untouched).
+
+### The menus in the journal's datapad look (Matt, 9 Dec 2026; built, `899_menulook.js`)
+Matt: "Compared to the journal, the menu system of standard docking now looks dated. Please update the menus in the game to
+reflect the journal type look and feel."
+- **Looks only.** One style sheet, loaded last (`899_menulook.js`); no markup, action, tab or key changes. Every button, tab,
+  number key and Esc works as before.
+- **Where:** every console sheet (the dock, the Galaxy map, the Company screen, the Pilot's Manual, the leaderboard, the start
+  and win screens, the capital bridge consoles), the on-foot panels (`#lrMenu` unless it holds the journal, `#htMenu`, the
+  news panels) and the Comms menu.
+- **The look, taken from the journal (`887_journal.js`):** dark navy glass with scan lines, a cyan edge with cut corners and
+  lit corner bars; the title glows; the subtitle and the header figures' labels in mono capitals; the dock's seven tabs and
+  the company and bridge tabs as the journal's segmented, slanted tabs (the lit one cyan, the number key a cyan badge);
+  the dock's second row of tabs and the view switches inside a tab (market Table, company Summary/Income, job filters) as a
+  quieter mono strip; section heads (`.h3`) in mono cyan capitals over a fading rule; outlined cyan buttons; cards and job
+  rows as glass rows with a lit left edge; tables with mono heads and a lit row on hover; cyan-edged inputs and scrollbars.
+- **Kept:** faction colours on titles and names, amber for credits, pay and the main action (Launch, Show me the job, buy
+  buttons), red for danger, any colour a card sets on itself.

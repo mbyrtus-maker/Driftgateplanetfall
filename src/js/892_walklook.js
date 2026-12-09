@@ -129,6 +129,26 @@ function wlPersonAt(H,s){const L=H.Pl&&H.Pl.npc;if(!L)return null;let b=null,bd=
 {const o=iwBuild;iwBuild=function(P){try{if(P&&P.st){for(const s of P.st){if(s._wlNL){s.nolabel=s._wlNL0;s._wlNL=0}
     if(!WKLOOK.on||s.nolabel||s.kiosk)continue;const y=s.y||0;if((P.npc||[]).some(n=>!n.path&&n.x!==undefined&&Math.abs((n.y||0)-y)<1.2&&Math.min(hyp(n.x-s.a[0],n.z-s.a[1]),hyp(n.x-s.x,n.z-s.z))<1.6)){s._wlNL=1;s._wlNL0=s.nolabel;s.nolabel=1}}}}catch(e){}
   return o.apply(this,arguments)}}
+// ---- terminal names on the terminal's own screen (the user, 9 Dec 2026: "move the banners down on to the screens,
+// probably need to use a different font or screen color"; "shipyard should be on the terminal screen not floating above
+// it"): a use point whose anchor is a console loses its holo pane and floating name, and its screen shows the name
+// instead, light text on a dark screen in the station's colour (gold while you stand at it), with its line under it.
+const WKSCR={w:1.56,h:.52,cy:1.42,cz:-.2,tilt:.2,px:[480,160]};
+function wlScrFor(P,s){for(const q of P.props||[])if(q.k==='console'&&Math.abs(q.x-s.a[0])<.06&&Math.abs(q.z-s.a[1])<.06&&Math.abs((q.y||0)-(s.y||0))<.6)return q;return null}
+function wlScrQuad(q){const cy=Math.cos(q.yaw||0),sy=Math.sin(q.yaw||0),ct=Math.cos(WKSCR.tilt),st=Math.sin(WKSCR.tilt),W=(lx,dy)=>{const ly=WKSCR.cy+dy*ct,lz=WKSCR.cz-dy*st;return[q.x+lx*cy+lz*sy,(q.y||0)+ly,q.z-lx*sy+lz*cy]},hw=WKSCR.w/2,hh=WKSCR.h/2;
+  return[W(-hw,hh),W(hw,hh),W(-hw,-hh)]}
+function wlScrDraw(s){return(c,w,h,H,SF)=>{const on=lrNear()===s,col=on?'#ffd27a':s.shut?'rgba(170,176,190,.8)':s.hcs||'#bfe9ff';c.fillStyle='#0b1118';c.fillRect(0,0,w,h);
+  const g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'rgba(120,170,220,.10)');g.addColorStop(1,'rgba(0,0,0,.25)');c.fillStyle=g;c.fillRect(0,0,w,h);
+  c.strokeStyle=col;c.globalAlpha=.55;c.lineWidth=4;c.strokeRect(10,10,w-20,h-20);c.globalAlpha=1;c.textAlign='center';c.textBaseline='middle';
+  const t=(s.label||s.name).toUpperCase();let fs=54;c.font=`700 ${fs}px "Saira Semi Condensed",sans-serif`;while(c.measureText(t).width>w-48&&fs>22){fs-=2;c.font=`700 ${fs}px "Saira Semi Condensed",sans-serif`}
+  c.fillStyle=col;c.fillText(t,w/2,s.sub?h*.4:h/2);
+  if(s.sub){const u=s.shut?s.why:typeof s.sub==='function'?s.sub(H):s.sub;let f2=24;c.font=`500 ${f2}px ${SF}`;while(c.measureText(u).width>w-40&&f2>13){f2--;c.font=`500 ${f2}px ${SF}`}c.fillStyle='rgba(205,220,235,.85)';c.fillText(u,w/2,h*.74)}
+  c.textBaseline='alphabetic'}}
+{const o=iwBuild;iwBuild=function(P){try{if(P&&P.st){if(P.screens)P.screens=P.screens.filter(x=>!x._wl);
+    for(const s of P.st){if(s._wlSc){s.nolabel=s._wlSc[0];s.ovHide=s._wlSc[1];s._wlSc=null}
+      if(!WKLOOK.on||s.kiosk||s.id==='bed'||s.nolabel||s.ovHide||!s.a)continue;const q=wlScrFor(P,s);if(!q)continue;const y=s.y||0;if((P.npc||[]).some(n=>!n.path&&n.x!==undefined&&Math.abs((n.y||0)-y)<1.2&&Math.min(hyp(n.x-s.a[0],n.z-s.a[1]),hyp(n.x-s.x,n.z-s.z))<1.6))continue;
+      s._wlSc=[s.nolabel,s.ovHide];s.nolabel=1;s.ovHide=1;const Q=wlScrQuad(q);P.screens=P.screens||[];P.screens.push({a:Q[0],b:Q[1],c:Q[2],w:WKSCR.px[0],h:WKSCR.px[1],fn:wlScrDraw(s),room:s.room,_wl:1})}}}catch(e){}
+  return o.apply(this,arguments)}}
 // ---- ship bridges (the user, 9 Dec 2026: "Ok now improve the [bridges] in the same manner"): the capitals' bridges
 // (capBrMesh) and the corvette's bridge on foot (cvBrMesh) take the rooms' panels, plates and grime. They are drawn in
 // flight, outside the walk-around rooms, so their own meshes turn the texture on for that one draw; nothing else in the

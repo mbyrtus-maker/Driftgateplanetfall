@@ -19,9 +19,12 @@ async def body(K):
       S.pilots.clipid1.troops=4;BRD.g.see=0;BRD.r.see=0;return JSON.stringify({tok:t&&t.id,e:!!e,sec:e&&W.sid})})()"""))
   r=await escort();K.check('a crippled Varkesh escort beside the guest on the server (%s)'%gs,r['e'],r);tok=r['tok']
   await K.wait(3000)
-  r=json.loads(await K.G("""(()=>{S.player.troops=4;const n=srvAsbNear(),p=W.player;if(n){p.vx=p.vy=p.vz=0;p.x=n.t.e.x+n.t.r+40;p.y=n.t.e.y;p.z=n.t.e.z}const k=asbKey();return JSON.stringify({n:!!n,k,ask:!!(W.bdAsk&&W.bdAsk.srv),coop:!!(W.bdAsk&&W.bdAsk.coop)})})()"""))
+  # alongside her hull (the server hears where the guest is before the choice)
+  await K.G("(()=>{S.player.troops=4;const n=srvAsbNear(),p=W.player;if(n){p.vx=p.vy=p.vz=0;p.x=n.t.e.x+n.t.r+40;p.y=n.t.e.y;p.z=n.t.e.z}return 1})()");await K.wait(2500)
+  r=json.loads(await K.G("""(()=>{const n=srvAsbNear(),p=W.player;p.vx=p.vy=p.vz=0;const k=asbKey();return JSON.stringify({n:!!n,k,ask:!!(W.bdAsk&&W.bdAsk.srv),coop:!!(W.bdAsk&&W.bdAsk.coop)})})()"""))
   K.check('at her hull the guest gets the solo choice (send or go), no host to join',r['k'] and r['ask'],r)
   await K.G("(()=>{bdAskPick('go');return 1})()");await K.wait(5000)
+  print('flashes:',await K.G("JSON.stringify(__fl.slice(-3))"),flush=True)
   s=json.loads(await K.Hh("(()=>{const R=SRUN.clipid1;return JSON.stringify({runs:Object.keys(SRUN),k:R&&R.k,LR:!!LR,real:!!(R&&R.H.mis.real),A:R&&R.H.bd&&R.H.bd.A,troops:S.pilots.clipid1.troops})})()"))
   g=json.loads(await K.G("(()=>{const H=LR;return JSON.stringify({in:!!H,mirror:!!(H&&H.mirror),lead:!!(H&&H.mis.lead),foes:H&&H.bd?H.bd.foes.length:0,kind:H&&H.mis.kind})})()"))
   K.check('the server runs the boarding for the guest, its own pilot not aboard; the guest\'s four companies go across',s['runs']==['clipid1'] and s['k']=='bd' and s['real'] and not s['LR'] and s['A']==4 and s['troops']==0,s)
