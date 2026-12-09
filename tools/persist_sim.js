@@ -2,7 +2,8 @@
 // test/index.html strategic-only (as fastsim.py does, leaders neutral, the player an idle contractor at Mirrorwater) for HOURS of
 // game time each, with the persistent rules on (Ascendancy instead of a win, the clocks). Records every Ascendancy and Devouring,
 // each side's systems every hour, and the save's size.
-// usage: NODE_PATH=<playwright's node_modules> node tools/persist_sim.js GAMES HOURS [WORKERS=2] [OUT.json] [CHROME]
+// usage: [TUNE=tune.js] NODE_PATH=<playwright's node_modules> node tools/persist_sim.js GAMES HOURS [WORKERS=2] [OUT.json] [CHROME]
+// TUNE: code run in the game's scope before the first galaxy (e.g. OVR.brSteep=.4)
 'use strict';
 const fs=require('fs'),path=require('path');const {chromium}=require('playwright');
 const [GAMES,HOURS,WORKERS,OUT,CHROME]=[+process.argv[2]||4,+process.argv[3]||48,+process.argv[4]||2,process.argv[5]||'',process.argv[6]||''];
@@ -17,7 +18,7 @@ const SETUP=`(()=>{window._ps={};window._psStart=function(){FEED.length=0;for(co
   async function worker(w){const pg=await b.newPage();const errs=[];pg.on('pageerror',e=>errs.push(String(e).slice(0,160)));
     await pg.goto(FILE+'?name=Tester',{timeout:180000,waitUntil:'domcontentloaded'});await pg.waitForFunction('window.__dg&&__dg.ev("MDL.ready")',null,{timeout:120000});
     await pg.evaluate("selFac='halcyon';document.getElementById('bLaunch').click()");await pg.waitForTimeout(800);
-    await pg.evaluate(c=>__dg.ev(c),"LEADT.mode='neutral';1");await pg.evaluate(c=>__dg.ev(c),SETUP);
+    await pg.evaluate(c=>__dg.ev(c),"LEADT.mode='neutral';1");if(process.env.TUNE)await pg.evaluate(c=>__dg.ev(c),fs.readFileSync(process.env.TUNE,'utf8')+';1');await pg.evaluate(c=>__dg.ev(c),SETUP);
     while(next<GAMES){const g=next++;const t0=Date.now();await pg.evaluate(c=>__dg.ev(c),'_psStart()');let out='';
       while(!out)out=await pg.evaluate(c=>__dg.ev(c),`_psChunk(${HOURS*3600},360)`);
       const r=JSON.parse(out);r.errs=errs.splice(0);res.push(r);
