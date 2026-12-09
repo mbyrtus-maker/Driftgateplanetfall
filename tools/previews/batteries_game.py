@@ -1,6 +1,6 @@
 # Driftgate Planetfall: every escort, destroyer and battery-fitted corvette with its main batteries, and the stations' battery
 # emplacements, as the game draws them (2 Dec 2026), for review. One sheet per faction. Rendered in the built game
-# (index.html) in Chromium: the live turrets of src/js/16zzzzzzzzzzzzzzzb_battmounts.js on the approved hulls.
+# (index.html) in Chromium: the live turrets of src/js/634_battmounts.js on the approved hulls.
 # Usage: python3 tools/previews/batteries_game.py [OUTDIR] [only-sheet-key ...]
 import asyncio,json,os,sys,tempfile
 from playwright.async_api import async_playwright

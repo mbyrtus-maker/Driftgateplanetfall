@@ -1,6 +1,6 @@
 # Beyond: posting jobs to other pilots, with bidding. The galactic mean and the three bids (Low waits longest, Fast least),
 # the 200% cap; Supply (goods bought at the nearest market at your expense), Haul (sold for you), Mine (ore cut into the store)
-# and Guard (the depot's guns up) done by AI takers flying the jobs (16zzr_contract.js) and paid; a job withdrawn; another player delivering a Supply job; the
+# and Guard (the depot's guns up) done by AI takers flying the jobs (301_contract.js) and paid; a job withdrawn; another player delivering a Supply job; the
 # tab renders; the ledger stays exact
 import asyncio,json
 from playwright.async_api import async_playwright

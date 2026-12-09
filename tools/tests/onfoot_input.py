@@ -22,11 +22,13 @@ MOCK="""(()=>{window.__plkReq=0;window.__plkEl=null;const fire=()=>document.disp
   window.__txt=[];const ft=CanvasRenderingContext2D.prototype.fillText;CanvasRenderingContext2D.prototype.fillText=function(t){if(window.__rec&&typeof t==='string')window.__txt.push(t);return ft.apply(this,arguments)}})()"""
 # the E-key patterns a prompt must not carry (lean on Q/E and flight's E are not prompts on foot)
 EPAT=r"(<kbd>E</kbd>|^E — |\bE to [a-z]|\bE: [a-z]|\bpress E\b|\(E\)|\bE uses\b|\bE gets you\b|\bE stands you\b|\bE at the\b|P, E or Esc)"
+# the on-foot source files: every file numbered 670 or later in src/js (from 670_capup.js on, the order of src/ORDER.txt), but the cockpit's
+ONFOOT_FILES=sorted(f for f in os.listdir(os.path.join(ROOT,'src','js')) if f[:3].isdigit() and int(f[:3])>=670 and f!='874_cockpit.js')
 async def main():
   # ---- the static audit: the on-foot source files (walk-arounds, the hotel, boardings, wrecks, ruins, stealth)
   # The corvette's own bridge (cvbridge, cvcrew) is left as it was: a capital ship's bridge, not this job's.
   bad=[]
-  for p in sorted(glob.glob(os.path.join(ROOT,'src','js','16zzzzzzzzzzzzzzzzzzzzzzzzzz*.js')))+[os.path.join(ROOT,'src','js','16zzzzzzzh_hotel.js')]:
+  for p in [os.path.join(ROOT,'src','js',f) for f in ONFOOT_FILES+['607_hotel.js']]:
     for i,l in enumerate(open(p,encoding='utf-8').read().split('\n')):
       for m in re.finditer(r"'([^'\n]*)'|`([^`\n]*)`|\"([^\"\n]*)\"",l):
         s=m.group(1) or m.group(2) or m.group(3) or ''

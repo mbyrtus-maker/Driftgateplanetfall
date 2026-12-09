@@ -144,7 +144,7 @@ LOGOS={
 # Spare logos (7 Nov 2026): a maker that fails and reopens under a new name keeps its accent (it still belongs to its home
 # power) and takes one of these as its new mark, one no other maker shows (preferring one never used in the galaxy). Same
 # style as above: a flat glyph of a few convex pieces, readable on a 20 px icon. tools/corp_logos_js.py writes them (and the
-# makers' accents) into the game as src/js/16zzz_logos.js.
+# makers' accents) into the game as src/js/328_logos.js.
 def _arc(cx,cy,r,t,a0,a1,n=8,sy=1.0):
     # a thick arc from angle a0 to a1 (degrees) as n quads; sy squashes it into an ellipse
     A=np.radians(np.linspace(a0,a1,n+1));o=[]

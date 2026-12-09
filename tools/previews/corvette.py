@@ -70,7 +70,7 @@ def p_smuggling(P): # looks like a Cargo Bay on purpose (scans and eyes see a co
     p_cargo(P);box(P,(0,.18,-.15),(W_POD+.035,.12,.22),DARK,sh=1.15)
 def p_hangar(P):    # (2 Dec 2026, the user: "the hangar module should be facing outward as if in top of the module") a tall bay
                     # whose door is its roof, opening away from the hull: a slab-sided housing with a broad flat top for the
-                    # door (the game sets its field door and lit hangar there: BAY.pod in 16zzzzzzzzzzzzzzzzz_bays.js), lamps
+                    # door (the game sets its field door and lit hangar there: BAY.pod in 643_bays.js), lamps
                     # at the door's corners, ribbed walls, a lit gallery port in each end. Its door was a dark mouth forward.
     w,l=W_POD/2,L_POD/2
     sec=lambda o=0.0:[(w+o,.02),(w+o,.33+o*.4),(w-.05+o*.4,.42+o),(-(w-.05)-o*.4,.42+o),(-w-o,.33+o*.4),(-w-o,.02)]

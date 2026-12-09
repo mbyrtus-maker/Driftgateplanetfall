@@ -118,7 +118,7 @@ MODELS={
  'yard':('struct',lambda:comp([('hangar_largeA',(0,0,0),0,1.6),('hangar_largeA',(0,0,0),H,1.6,True),('platform_large',(2.6,-.2,0),H/2,1.3),('platform_large',(-2.6,-.2,0),H/2,1.3),('supports_high',(2.6,-.135,1.1),0,1),('supports_high',(-2.6,-.135,-1.1),0,1),('barrels_rail',(2.6,-.135,-.6),0,.9),('craft_cargoA',(-2.6,-.135,.5),H/2,.7),('machine_generator',(0,1.59,1.2),0,1)])),   # (7 Nov 2026) the deck gear stands on the platforms' recessed decks (-.135) and the roof generator on the solid roof (1.6) beside its open hatch
 }
 # (12 Nov 2026) Driftgate 1's fifteen kit ships are no longer packed: the Compact's ships, the last to draw them, fly the powers'
-# designs in sand (the user, 11 Nov 2026: "Sand colored same as the powers"; src/js/16zzzzf_gfx.js). The kit carrier and escort
+# designs in sand (the user, 11 Nov 2026: "Sand colored same as the powers"; src/js/424_gfx.js). The kit carrier and escort
 # stay as the fallback for a capital with no design line, and the old kit Bombard and Vesper as they were.
 for _k in ('interceptor','striker','heavy','bomber','scout','scout2','picket','gunboat','skiff','prospector','dredger','courier','freighter','bulker','constructor'):MODELS.pop(_k)
 for _k,_f in BROOD_MODELS.items():
@@ -368,7 +368,7 @@ def pack():
         if name in RAWPTS:EXTRA.setdefault(name,{}).update({k:[[round(float(x),4) for x in (q-c)/half] for q in v] for k,v in RAWPTS[name].items()})
         if name in SOCKN:EXTRA[name]['sn']=[[round(float(x),4) for x in n]+[round(sc/half,4)] for n,sc in SOCKN[name]]          # longest half-extent = 1 (ships draw at radius x1.25, like the hand-built ones)
         if name=='wk_def':
-            # (12 Nov 2026) the gun deck's top, where the game stands the defence platform's turrets (16zzzzf_gfx.js): found under the first turret's place
+            # (12 Nov 2026) the gun deck's top, where the game stands the defence platform's turrets (424_gfx.js): found under the first turret's place
             _t,_=_SS.rays(P,[np.array([math.cos(.4)*.74,2.0,math.sin(.4)*.74])],np.array([0,-1.,0]));EXTRA.setdefault(name,{})['dk']=round(float(2.0-_t[0]),4)
         tris=[];roles=[];shades=[]
         zlo=P[:,:,2].min();L=P[:,:,2].max()-zlo

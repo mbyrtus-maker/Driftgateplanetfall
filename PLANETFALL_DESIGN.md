@@ -726,7 +726,7 @@ Today one field, the pilot's `faction`, does two jobs: it picks the **hull desig
 - **Tests:** `?sworn=halcyon` on the page URL starts a pilot sworn to that faction (dock, jobs, ship, limpet, contacts and hull_tags use it). New: `standing.py` (in the quick suite) and `mp_contractor.py`. The fast simulator takes `PPORT=mw|cw|ew` for a contractor start, and `FS_DIR` for its scratch folder.
 
 ### Stage 2: faction relations and leaders
-**New state** (on `S`, so saved and sent to guests already): `S.rel` (relation per pair), `S.relLog` (recent entries, capped), `S.leaders` (per power: name, traits, ship, escort, grudges, cooldowns), `S.facEv` (cooldowns per pair), `S.chron` (the chronicle). New file `src/js/16g_leaders.js` after `16f_factions.js`.
+**New state** (on `S`, so saved and sent to guests already): `S.rel` (relation per pair), `S.relLog` (recent entries, capped), `S.leaders` (per power: name, traits, ship, escort, grudges, cooldowns), `S.facEv` (cooldowns per pair), `S.chron` (the chronicle). New file `src/js/106_leaders.js` after `103_factions.js`.
 
 **Steps:**
 1. **The ledger, read-only.** `relAdd`, `relBand`, the log, and an Allegiance tab at docks showing standings, relations between factions and the chronicle. No effect on play.
@@ -742,7 +742,7 @@ Today one field, the pilot's `faction`, does two jobs: it picks the **hull desig
 **War check** (four sides, 480 games each): nearly every galaxy has its first war by about 30 minutes; the Brood wins about 20%; the three powers share the rest evenly; and games that end on the deadline don't rise (the 2-hour deadline stays until the pacing work in stage 13, so a late first war would push wins onto it). The simulator reports when the first war starts, minutes each pair spends at war, alliances, betrayals, leader deaths and successions. New tests: relations (ledger arithmetic and bands) and leaders (an event fires on its trigger, the chronicle records it, a killed leader is succeeded).
 
 ### Stage 2: as built (2 Nov 2026)
-- **New file `16g_leaders.js`** (after `16f_factions.js`) holds relations and leaders; tunables in `REL`.
+- **New file `106_leaders.js`** (after `103_factions.js`) holds relations and leaders; tunables in `REL`.
 - **The ledger.** `S.rel` is a symmetric relation per pair of powers, −100..100, starting at 0 (Neutral). Bands: War below −50 (shown as War only once declared, Hostile until then), Hostile −50..−10, Neutral −10..25, Friendly 25..60, Allied above 60. `S.pair['a|b']` holds the pair's state: declared war, alliance, trade pact, embargo, cooldown, open demand, betrayal and when the war started. `relAdd` moves it and logs the reason; `S.chron` is the chronicle shown at docks.
 - **What moves it:** ships shot down (−0.8, capitals −5), beacon flips (−3), strikes planned (−4), captures (−12), depots taken (−18), stations razed (−24), raids (−3); pact trade warms it; a common enemy (a war with the same third power) warms it +0.3 a tick; it drifts back toward 0 slowly.
 - **Hostility between powers** follows the ledger: hostile below −10 or at war, never when allied; the Containment Accord and the coalition against a leader still override it. **`warWith`** (declared war, or the coalition against the leader) gates sieges, campaigns, `campTargets`, `resolveAbstract` and `resolveSiege` (through `fightsAt`); `planOffensive` skips outposts held by a power it isn't at war with, and a reprisal focus weights one target ×3.
@@ -755,7 +755,7 @@ Today one field, the pilot's `faction`, does two jobs: it picks the **hull desig
 - **Tests:** `relations.py` (in the quick suite): bands and hostility, a war declared on its trigger and a ceasefire, a border demand settled, a succession, the Allegiance tab, a leader spawned, shot down and succeeded, an hour of strategy. The fast simulator reports `relStats()`.
 
 ### Stage 3: as built (2 Nov 2026)
-- **New file `16h_loadout.js`.** A pilot's ship has weapon and utility slots: `P.fit = {cls, w: [...], u: [...]}`, reset to the hull's default fit when the hull changes. Tunables in `LOAD`; slot counts and default fits in `HULL_SLOTS`.
+- **New file `109_loadout.js`.** A pilot's ship has weapon and utility slots: `P.fit = {cls, w: [...], u: [...]}`, reset to the hull's default fit when the hull changes. Tunables in `LOAD`; slot counts and default fits in `HULL_SLOTS`.
 - **Slot counts** (the design's starting proposal): Light Fighter 3 weapon + 1 utility; Medium Fighter 4 + 1; Heavy Fighter 5 + 2; Bomber 3 + 1 (the first is its torpedo launcher); Heavy Bomber 4 + 2; Light, Medium and Heavy Miner 2 + 1, 3 + 1, 3 + 2; haulers 1 + 2, 2 + 2, 2 + 2; Scout 2 + 2, Advanced Scout 3 + 2. Mining tools fit only mining hulls, torpedoes only bombers.
 - **Weapons:**
   - The **machine gun** (key 1) spends a round a shot, 600 rounds per gun, and only 30% of a shot's old energy.
@@ -819,7 +819,7 @@ Today one field, the pilot's `faction`, does two jobs: it picks the **hull desig
 - **Tests:** `loadout.py` also covers the part items, fitting from storage, moving parts to a new hull, a grade upgrade, and the ledger after each step.
 
 ### Stage 5: as built (2 Nov 2026)
-- **New file `16i_intel.js`.** Tunables are in `FB`.
+- **New file `112_intel.js`.** Tunables are in `FB`.
 - **Claim Beacons for any power.** Each power has its own beacon item (`bc_halcyon`, `bc_varkesh`, `bc_ostrova`, same recipe and mass as Driftgate 1's).
   - **Where they're sold:** a power's station sells its own power's beacon; a freeport sells all three. They are bought in the market tab's Claim Beacons section for the usual price, built from the station's plate and conduit, and paid to the seller's treasury.
   - **How a claim works:** a beacon claims for the power it was bought for, whoever carries it. Hold it in an unclaimed or breached outpost's ring in a fighter or bomber.
@@ -839,7 +839,7 @@ Today one field, the pilot's `faction`, does two jobs: it picks the **hull desig
 - **Tests:** `intel.py` (in the quick suite). It covers beacons sold by power, buying one, the market section, claim jobs listed, a claim's pay and standing, a claim in the ring in flight, intel routing, a contractor's beacon flip and limpet, scanners seeing anomalies, anomalies placed beyond the gates, and the intel bar, with the ledger checked throughout.
 
 ### Stage 6: as built (2 Nov 2026), first wave: the fighters
-- **New file `16j_designs.js`.**
+- **New file `115_designs.js`.**
 - **Models:** the nine approved fighter designs are in the model pack as `dz_swift`, `dz_kite`, `dz_osprey`, `dz_fang`, `dz_talon`, `dz_halberd`, `dz_mote`, `dz_wisp` and `dz_vigil`. `tools/build_models.py` packs them straight from `tools/previews/hulls.py`. `shipMesh` draws a power's design for its fighters, with the faction palette, so AI wings fly their own power's shapes.
 - **Stats:** a design replaces the faction's flat ±12% trait for its class, with multipliers on hull, shield, reactor capacity and recharge, top speed, thrust, turn and size (`DESIGN`):
 
@@ -860,7 +860,7 @@ Today one field, the pilot's `faction`, does two jobs: it picks the **hull desig
   - The duel harness is `tools/duel_designs.py`.
 
 ### Stage 7: as built (2 Nov 2026)
-- **New file `16k_makers.js`.** The twelve makers in `MAKERS` (names still placeholders), each with its home station and its products. Every product is the slot part with the maker's trait (`mp_<maker>_<part>` items, same recipe and mass as the standard part):
+- **New file `118_makers.js`.** The twelve makers in `MAKERS` (names still placeholders), each with its home station and its products. Every product is the slot part with the maker's trait (`mp_<maker>_<part>` items, same recipe and mass as the standard part):
 
   | Maker | Home | Products and trait |
   |---|---|---|
@@ -886,7 +886,7 @@ Today one field, the pilot's `faction`, does two jobs: it picks the **hull desig
 - **Tests:** `makers.py` (in the quick suite). It covers the makers and their homes, product names and traits, the first stock, the works building from components with the ledger exact, Marchgun's damage and rounds, Wakefire's magazine, Coldwater Refit's grade cap, makers kept through a hull change, the market's works list, the Loadout offering makers' parts, and half an hour of works.
 
 ### Stage 7b: as built (2 Nov 2026)
-- **New file `16l_smuggling.js`.** Tunables are in `SM`.
+- **New file `121_smuggling.js`.** Tunables are in `SM`.
 - **Contraband** is a mark on real goods, never a new good, so the ledger is unchanged:
   - **Stolen:** crates spilled by a power's ships or convoys carry its mark. Scooping them tags the goods (`P.stol[item][power]`), and the tags shrink as the goods leave your hold and vault.
   - **Black-market run goods:** contraband for the power whose space they are run into.
@@ -920,7 +920,7 @@ Today one field, the pilot's `faction`, does two jobs: it picks the **hull desig
 - **Tests:** `smuggling.py` (in the quick suite). It covers stolen tags, contraband by power, heat words, a surrender, a bribe, a run and its hostility, cooling, the hidden container, Riftstone placement and cutting, and a black-market run taken and delivered, with the ledger checked throughout.
 
 ### Stage 8: as built (2 Nov 2026)
-- **New file `16m_rating.js`.** **Contractor Rating 1–10** per galaxy, kept as Rating points in `P.rp`.
+- **New file `124_rating.js`.** **Contractor Rating 1–10** per galaxy, kept as Rating points in `P.rp`.
   - **Points come from:** 20 points per standing point earned through work for a power (deliveries, escorts, kills paid by a power, claims, beacon flips, limpets: everything that goes through `standWork`), 60 per anomaly scan and 80 per black-market run delivered.
   - **Thresholds:** 150, 350, 600, 950, 1,400, 1,950, 2,600, 3,400 and 4,300 points for Ratings 2 to 10. A delivery is worth roughly 60–120 points.
   - **Rating never falls.** A level-up is announced with what it opens.
@@ -935,7 +935,7 @@ Today one field, the pilot's `faction`, does two jobs: it picks the **hull desig
 - **Tests:** `rating.py` (in the quick suite). It covers the start screen cards, starting at Rating 1, a hull refused at Rating 1, work raising the Rating, the hull allowed at Rating 2, the grade caps, a part upgrade and a system upgrade capped, Rating not falling with standing, and the Allegiance tab. `designs.py` and `loadout.py` now give their pilot a high Rating first.
 
 ### Stage 9: as built (2 Nov 2026)
-- **New file `16n_holdings.js`.** It builds on Driftgate 1's Unbound Lair (docking into the rock, the stash, repairs), now for contractors.
+- **New file `127_holdings.js`.** It builds on Driftgate 1's Unbound Lair (docking into the rock, the stash, repairs), now for contractors.
 - **Building a Lair:**
   - **Materials:** a Depot Frame and 6 Alloy Plate in your hold (lighter than the proposal's 20 plate, so a Medium Hauler can carry it).
   - **Where:** within 700 m of a large asteroid (50 t of ore or more, not Riftstone) in any system with no station.
@@ -955,7 +955,7 @@ Today one field, the pilot's `faction`, does two jobs: it picks the **hull desig
 - **Tests:** `lairs.py` (in the quick suite). It covers the Company screen, no Lair where there's a station, missing materials, building with the ledger exact, ready after the build time, one per system, docking, laundering in the stash, the stash's capacity, lying low, level 2, paid rearming at a Lair, the Holdings tab, and a hostile scout finding the Lair and ships wearing it down.
 
 ### Stage 10: as built (2 Nov 2026)
-- **New file `16o_depots.js`.** Tunables are in `DEP`.
+- **New file `130_depots.js`.** Tunables are in `DEP`.
 - **Depots:**
   - **Building one:** upgrade a Lair in place (2 Depot Frames from your hold or its stash, while docked there), or build fresh in flight (2 Depot Frames in your hold) in a system with no station, outside the powers' home space.
   - **Upgrading a Lair in place:** the stash becomes the depot's store, and the Lair's fortifications become the depot's.
@@ -984,7 +984,7 @@ Today one field, the pilot's `faction`, does two jobs: it picks the **hull desig
 - **Tests:** `depots.py` (in the quick suite). It covers a Lair upgraded to a Depot with the store from the stash, your market selling and buying through traders, hiring within the hangar's room, crews mining and paying wages, laid-up ships, an unpaid crew leaving, and the Holdings, Economy and Post jobs tabs, with the ledger checked throughout.
 
 ### Stage 11: as built (2 Nov 2026)
-- **New file `16p_stations.js`.**
+- **New file `133_stations.js`.**
 - **Upgrading a Depot to a Station** (Holdings tab): a Capital Keel, 2 Depot Frames and a Compact Seal, from the depot's store or your hold. It gets 1.8× hull and shield.
 - **Only a Station holds the system for you.** A Depot alone doesn't count (`sectorOwner` skips it).
 - **Buildings:** one per level, up to five, chosen from six. Each takes a Depot Frame, 20 Alloy Plate and 4 Flux Coils, which go into the station's fortifications. A station's level is its number of buildings (at least 1).
@@ -1004,7 +1004,7 @@ Today one field, the pilot's `faction`, does two jobs: it picks the **hull desig
 - **Tests:** `stations.py` (in the quick suite). It covers a Depot not holding the system, a Station that does, four buildings and their effects, an Escort laid down at level 3 and launched, and the Carrier refused below level 5, with the ledger checked throughout.
 
 ### Stage 12: as built (2 Nov 2026)
-- **New file `16q_strategic.js`.** The galaxy map (M) now opens a **sector view** for the selected system, above its usual detail.
+- **New file `136_strategic.js`.** The galaxy map (M) now opens a **sector view** for the selected system, above its usual detail.
   - **What it draws:** top-down, its gates (named for where they lead), its station in its owner's colour, its rocks (Riftstone in pink), your Lairs, and the ships there. Ships are live when the system is loaded; elsewhere it shows the capitals and convoys your intel knows of.
   - It counts ships and threats (the Brood, the Unbound, and powers hostile to you).
 - **Orders from the view:**
@@ -1022,7 +1022,7 @@ Today one field, the pilot's `faction`, does two jobs: it picks the **hull desig
   - **Map drawing:** systems are drawn spread out from the centre (radius r becomes 0.48·(r/0.48)^0.72) so the crowded inner rings have room. Quiet systems' names are smaller and dimmer.
   - **System ids:** existing ones keep their ore; new systems take their kind's ore mix. The freeports keep their ids, and their start-screen blurbs describe where they now sit.
   - The test checks no two gate lines cross, and that every freeport's two gates lead into deep space.
-- **Scrapheart Haven for contractors** (new file `16r_wrack.js`):
+- **Scrapheart Haven for contractors** (new file `139_wrack.js`):
   - **Neutral ground:** while you keep the peace, its guns and the Unbound in the Wrack hold their fire. Attacking an Unbound ship breaks the peace for a minute.
   - **Its market** buys and sells anything, stolen goods and contraband included, from the Unbound's stores and treasury.
   - **The Rusty Tankard's rumours** are black-market runs out of Scrapheart into the powers' stations within six jumps: Heavy heat, or Severe into a core. They are paid by the Unbound on delivery and count for your Rating.
@@ -1036,7 +1036,7 @@ Today one field, the pilot's `faction`, does two jobs: it picks the **hull desig
   - `mp_loopback.py` is retired with Unbound mode.
 
 ### Stage 13: as built (2 Nov 2026)
-- **New file `16s_declare.js`.**
+- **New file `142_declare.js`.**
 - **Winning:** **20 systems held for 10 minutes** (`VIC_NEED` 20, `WIN_TIME` 600). The freeports and the Wrack can't be held, which leaves 42 of the 46 systems. **No deadline:** the two-hour tie-break is gone, so a galaxy runs until someone wins, and the HUD clock is hidden.
 - **Declaring a faction** (Allegiance tab) takes a Station of your own.
   - Declared, your Stations count toward the galaxy as your faction's systems, and you can win. Lead, and the three powers' truce turns on you (their ships become hostile).
@@ -1054,7 +1054,7 @@ Today one field, the pilot's `faction`, does two jobs: it picks the **hull desig
 - **Tests:** `declare.py` (in the quick suite). It covers the win rules, declaring refused without a Station, a Station and declaring, the truce on a declared leader, an alliance accepted and a tribute refused, the Allegiance tab, the faction ending with its last Station, and the Brood's scale.
 
 ### Stage 14: as built (2 Nov 2026)
-- **New file `16t_legend.js`: Legend reworked** (kept per callsign on the device, beside Driftgate 1's record).
+- **New file `145_legend.js`: Legend reworked** (kept per callsign on the device, beside Driftgate 1's record).
 - **Legend points**, each once per galaxy:
   - Rating 5: 1, and Rating 10: 1 more
   - your first Lair: 1, Depot: 1, Station: 2
@@ -1086,7 +1086,7 @@ Today one field, the pilot's `faction`, does two jobs: it picks the **hull desig
 - **Tests:** `legend.py` (in the quick suite). It covers the package picker, a level 10 start package with the ledger exact, a point awarded once per galaxy, a win banking spoils, and the next galaxy carrying them (Renown, war chest, the Wraith) with a starting Station and the ledger exact.
 
 ### After stage 14: pirate gear (2 Nov 2026)
-- **New file `16u_piracy.js`.**
+- **New file `148_piracy.js`.**
 - **The gear:**
   - **Jammer:** a weapon part. Key 4 toggles jam mode: guns fire jam rounds and missiles fly as shock harpoons, as the Unbound's do. Jammers never kill and do nothing to a shielded ship.
   - **Cargo hook:** a utility part. Hold E beside a ship jammed dark (150 m, or 400 m on a harpoon tether) to hook its hold at 8 t a second, most valuable first. What you take is tagged stolen from its owner and costs heat and standing with it.
@@ -1097,7 +1097,7 @@ Today one field, the pilot's `faction`, does two jobs: it picks the **hull desig
 - **Tests:** `piracy.py` covers Scrapheart's stock, fitting the gear, jamming a hauler dark and hooking its hold (stolen tags, heat, standing, ledger exact), and the customs heat.
 
 ### Training rewrite: section 1 (2 Nov 2026)
-- **New file `16v_training.js`.** Training is now ten short sections, each started on its own from the Training button. The picker lists all ten, with the unbuilt ones marked "coming soon".
+- **New file `151_training.js`.** Training is now ten short sections, each started on its own from the Training button. The picker lists all ten, with the unbuilt ones marked "coming soon".
   - A section starts you as an independent contractor docked at the freeport picked on the start screen, in a private practice galaxy.
   - Beyond's ship systems (slots, payload, the landing kit) are on; customs, Rating and crews stay quiet.
 - **Section 1, Flight and your first job** (agreed with the user: flight, the controls, the ways to fly, and simple job acceptance), 21 steps:
@@ -1128,7 +1128,7 @@ Today one field, the pilot's `faction`, does two jobs: it picks the **hull desig
 - **Tests:** `train_flight.py` covers the picker and the start state, then walks all 21 steps through the game's own controls and state.
 
 ### After stage 14: AI crews as ships you can see (2 Nov 2026)
-- **New file `16w_crews.js`.** While a depot's system is loaded, each of its working crews flies there as a ship on your side, labelled with the pilot's name and job:
+- **New file `157_crews.js`.** While a depot's system is loaded, each of its working crews flies there as a ship on your side, labelled with the pilot's name and job:
   - **Miners** hover at the system's nearest rock with their beams on.
   - **Haulers** shuttle between the depot and the nearest gate.
   - **Guards** circle the depot and fight anything hostile that comes within about 2.6 km of it.
@@ -1141,7 +1141,7 @@ Today one field, the pilot's `faction`, does two jobs: it picks the **hull desig
 
 ### After stage 14: base models (2 Nov 2026)
 - **The approved company-style models** from `tools/previews/stations.py` are in the model pack (`by_*`, kind `base`: no stern glow, dark trusses stay dark). The pack records each base model's centre and half-extent so the game can reassemble them.
-- **New file `16x_bases.js`** draws your bases with them:
+- **New file `160_bases.js`** draws your bases with them:
   - **Lairs:** the rock with its hangar cut in (level 1), or with the second berth, forge vent, stash and dish (level 2).
   - **Depots:** by level (1 storage; 2 production and hangar; 3 turrets, armour plates and the life-support ring).
   - **Stations:** the core with its five hardpoints, and each building you've added on a hardpoint, in the order you built them (shipyard, external storage, defence platform, hangar, forge, market wing). Each shape is assembled once and cached.
@@ -1161,7 +1161,7 @@ Driftgate 1 v255 removed its frigates, but their code paths survive everywhere a
 - **Models:** the approved Peregrine (Halcyon), Ironclad (Varkesh), Prism (Ostrova) and Gullet (Brood) go into the model pack; turrets sit on the models' own point-defence mounts.
 - **The Ravager** (the Unbound's only capital): Driftgate 1's Unbound "destroyer" (their carrier, with its plundered wing and boarding pinnaces) becomes the Ravager with the approved model, and gains the charged main gun (its Varkesh giant gun: 3 s charge with shields down, 500 a shot, 6 s to reload). **The Unbound stop building sloops** (their escorts), so the Ravager is their one capital: one per galaxy at first, laid down at Scrapheart from minute 80 as their carrier was.
 - **Balance:** this adds a capital to every power and takes the sloops from the Unbound, so it moves faction strength. The targets aren't set yet; a war check on the new map comes after.
-- **New file `16y_capitals.js`**; the Unbound's slip changes are in `16_expansion.js` (`pirTick`).
+- **New file `169_capitals.js`**; the Unbound's slip changes are in `100_expansion.js` (`pirTick`).
 - **As built, beyond the spec:** the Gullet turns its whole body onto its target and fires only when the maw bears. The Peregrine has eight mounts; six carry turrets (its middle pair stays bare), so every destroyer fires six. AI powers lay one down when the carrier is out (or they can afford both), more readily at war, and rush it at war as they do carriers. A destroyer's shield is down for as long as its gun charges: anything hitting it then goes straight to the hull.
 - **Not yet:**
   - Beyond's approved escorts and carriers (Shrike, Sovereign and the rest) and the other Unbound hulls in the model pack; escorts and carriers still draw as Driftgate 1's.
@@ -1172,7 +1172,7 @@ Driftgate 1 v255 removed its frigates, but their code paths survive everywhere a
 - **Tests:** `destroyers.py` (in the quick suite) covers a power laying one down and launching it (two assault ships, hull and shield, model, turrets on its mounts), a destroyer duel (shields down while charging, a 600 hit), the Gullet's beam hitting three ships in a line, your level 4 Station laying one down (refused below level 4, one at a time), the Ravager's name, model and gun, no sloops laid down, and the ledger throughout.
 
 ### Training rewrite: section 2 (2 Nov 2026)
-- **Section 2, Contracts and standing** (agreed with the user 2 Nov 2026), 13 steps, in `16v_training.js`. It starts at the picked freeport with a freeport request set up to the nearest other freeport (three jumps), for a good this freeport sells and you don't already own.
+- **Section 2, Contracts and standing** (agreed with the user 2 Nov 2026), 13 steps, in `151_training.js`. It starts at the picked freeport with a freeport request set up to the nearest other freeport (three jumps), for a good this freeport sells and you don't already own.
   1. Open the Allegiance tab.
   2. Standing: the scale, the five bands and what each opens or closes, how work raises it and damage lowers it, the drift back to 0, the Compact's standing.
   3. Between the powers: the relations table, leaders and the Chronicle; war work costs a quarter of its standing with the enemy, and freeport work never does.
@@ -1191,7 +1191,7 @@ Driftgate 1 v255 removed its frigates, but their code paths survive everywhere a
 - **Tests:** `train_contracts.py` (in the quick suite) walks all 13 steps through the game's own actions, with the payment, the standing and the ledger checked.
 
 ### Training rewrite: section 3 (2 Nov 2026)
-- **Section 3, Combat** (agreed with the user 2 Nov 2026), 14 steps, in `16v_training.js`. It puts you in a Light Fighter at the picked freeport.
+- **Section 3, Combat** (agreed with the user 2 Nov 2026), 14 steps, in `151_training.js`. It puts you in a Light Fighter at the picked freeport.
   1. Launch; three Unbound target drones (they don't fire) wait ahead.
   2. Target the nearest hostile.
   3. Cycle hostiles (and the other targeting keys).
@@ -1210,7 +1210,7 @@ Driftgate 1 v255 removed its frigates, but their code paths survive everywhere a
 - **Tests:** `train_combat.py` (in the quick suite) walks all 14 steps through the game's own actions, with the ledger checked.
 
 ### Training rewrite: section 4 (2 Nov 2026)
-- **Section 4, Mining** (agreed with the user 2 Nov 2026), 13 steps, in `16v_training.js`. It puts you in a Medium Miner with its stock tools: a charge launcher, a mining laser and a gun, and the landing kit. The hull swap goes through the practice galaxy's books, so the ledger stays exact.
+- **Section 4, Mining** (agreed with the user 2 Nov 2026), 13 steps, in `151_training.js`. It puts you in a Medium Miner with its stock tools: a charge launcher, a mining laser and a gun, and the landing kit. The hull swap goes through the practice galaxy's books, so the ledger stays exact.
   1. Launch.
   2. Target a rock.
   3. Reading a rock: its ring, fault points and rescanning.
@@ -1229,7 +1229,7 @@ Driftgate 1 v255 removed its frigates, but their code paths survive everywhere a
 ### Every approved design in the game (2 Nov 2026)
 - **Asked by the user:** the starter miners and haulers still drew as Driftgate 1's; push the entire design live.
 - **The model pack now holds every approved Beyond model** (about 3 MB in the page, 79 new models), built from the preview scripts by `tools/build_models.py`:
-  - **Each power's work ships** (Wren, Plover, Heron, Tern, Albatross, Pelican; Pick, Gouge, Sledge, Runner, Bulwark, Rampart; Glim, Lumen, Delve, Drift, Cairn, Monolith), mapped in `16j_designs.js`.
+  - **Each power's work ships** (Wren, Plover, Heron, Tern, Albatross, Pelican; Pick, Gouge, Sledge, Runner, Bulwark, Rampart; Glim, Lumen, Delve, Drift, Cairn, Monolith), mapped in `115_designs.js`.
   - **Scouts, advanced scouts, bombers and heavy bombers** (Lark, Skylark, Condor, Harrier; Jackal, Wolfhound, Maul, Warhound; Seer, Oracle, Obelisk, Sentinel).
   - **Constructors and drones** (Architect, Foundry, Loom; Aegis, Ward and Halo drones).
   - **Escorts and carriers** (Shrike, Sovereign; Vanguard, Bastille; Lantern, Cathedral). Their turret mounts, sub-target points (drives, shield generator, torpedo tubes, bays) and the carriers' deck spots are recorded from the models as they're built, so turrets, Shift+T systems and deck landings sit on the new hulls.
@@ -1238,7 +1238,7 @@ Driftgate 1 v255 removed its frigates, but their code paths survive everywhere a
   - **The powers' stations and depots** (the Halcyon lens, the Varkesh Talon Citadel, the Ostrova station, and their depots), **the freeport** and **Scrapheart Haven**. Station turrets are set onto each model's own surface, and docking ports come from the new geometry.
   - **The Riftstone rock**, in its hot pink.
   - Brood fins come from `tools/brood.py`, already in the pack.
-- **New file `16z_models.js`** maps classes to models (models only: no stat changes come with them) and fixes each power's destroyer name in its hull list (Peregrine, Ironclad, Prism).
+- **New file `172_models.js`** maps classes to models (models only: no stat changes come with them) and fixes each power's destroyer name in its hull list (Peregrine, Ironclad, Prism).
 - **Not yet:** the shared assault ship model (assault ships are still loads aboard capitals, never drawn); Driftgate 1's station works modules still draw round stations as before.
 
 ### Bug sweep (2 Nov 2026)
@@ -1259,7 +1259,7 @@ Driftgate 1 v255 removed its frigates, but their code paths survive everywhere a
 - **A fix first:** a station's extraction each tick was rounded to whole units, so `BAL.ext` moved the balance in steps (Halcyon's depots went from 2 units to 1 at a mining rate of about 0.536, swinging its wins from 36% to 14%). Extraction now rounds up or down at random (`sRound`), so its average is the exact rate.
 - **Runs so far** (no players, 16-hour cap): with the fix and the old rates, Halcyon 39%, Brood 23%, Ostrova 21%, Varkesh 12%, none 5%. Best so far, 600 galaxies with mining rates Halcyon 0.52, Varkesh 2.1, Ostrova 0.86 and a weaker Brood ramp ([[1,.4],[5,.78],[12,1.45]]): Ostrova 26%, Brood 25%, Varkesh 24%, Halcyon 22%, none 3%. Varkesh needs the most help: its Ambitious, Vengeful leader keeps it at war with both other powers. The numbers aren't in the game yet.
 - **The user's direction (2 Nov 2026):** don't balance on leader traits; the balance pass is neutral (every starting leader without traits in the balance runs), and traits are left to cause problems in play. A power that is cut down or bleeds enough ousts its own leader.
-- **Leaders ousted (built, `16g_leaders.js`, `LEAD_OUST`):** from 30 minutes into a leader's rule, a power that loses half the systems it held at its best under that leader (at least 5), or runs up 30 ships' worth of recent losses, ousts the leader. The successor shares none of the ousted leader's traits and leans Cautious or Patient; after an ousting the new leader has an hour's grace. About 3 ousted leaders a galaxy in the runs, mostly from a power in collapse.
+- **Leaders ousted (built, `106_leaders.js`, `LEAD_OUST`):** from 30 minutes into a leader's rule, a power that loses half the systems it held at its best under that leader (at least 5), or runs up 30 ships' worth of recent losses, ousts the leader. The successor shares none of the ousted leader's traits and leans Cautious or Patient; after an ousting the new leader has an hour's grace. About 3 ousted leaders a galaxy in the runs, mostly from a power in collapse.
 - **Neutral runs (300 galaxies):** original rates: Halcyon 37%, Brood 31%, Ostrova 17%, Varkesh 12%, none 3% (100 galaxies). Rates Halcyon 0.55, Varkesh 1.5, Ostrova 1.0 with the Brood ramp [[1,.4],[5,.78],[12,1.45]]: Brood 27%, Ostrova 25%, Halcyon 23%, Varkesh 22%, none 3%. Not in the game yet; "none" still runs short of 5%.
 - **Tuned on stats with neutral leaders (3 Nov 2026), now in the game:** `BAL.ext` Halcyon 0.54, Varkesh 1.7, Ostrova 0.95 (was 0.712, 1.2, 0.84); the Brood ramp [[1,.37],[5,.73],[12,1.37]] (was [[1,.5],[5,1],[12,2]]). 600 galaxies: Halcyon 27%, Ostrova 25%, Varkesh 25%, Brood 21%, none 2%. A second 300-galaxy check of the built game gave Brood 28%, Halcyon 25%, Varkesh 23%, Ostrova 22%, so the Brood may sit a few points over 20%; a larger confirming run was under way. `fastsim.py` now starts every leader neutral unless `LEADERS=1`. Game length and the no-winner share aren't targets (the user, 3 Nov 2026).
 
@@ -1286,7 +1286,7 @@ Asked by the user: why would a side need a boost to compete? Each test below is 
 
 ### Starting leaders rolled for each galaxy (3 Nov 2026, built)
 - **Asked by the user:** so the same story doesn't play out every galaxy, the starting leaders' traits differ each time.
-- **As built (`16g_leaders.js`, `LEADT`, `leadRoll`):** every new galaxy gives each power's first leader two different traits drawn from the fourteen, and no two leaders get the same pair. Titles stay with the power (Chair of the Merchant Houses, Marshal, First Archivist); names were already drawn at random. `fastsim.py` starts leaders neutral for balance runs (`LEADT.mode='neutral'`), and `LEADERS=1` rolls them as a real galaxy does.
+- **As built (`106_leaders.js`, `LEADT`, `leadRoll`):** every new galaxy gives each power's first leader two different traits drawn from the fourteen, and no two leaders get the same pair. Titles stay with the power (Chair of the Merchant Houses, Marshal, First Archivist); names were already drawn at random. `fastsim.py` starts leaders neutral for balance runs (`LEADT.mode='neutral'`), and `LEADERS=1` rolls them as a real galaxy does.
 - **The live balance with rolled leaders (600 galaxies):** Varkesh 28%, Halcyon 26%, Ostrova 22%, Brood 20%, none 4%. Rolled traits average out across galaxies, where the fixed pairs had given Ostrova 32%.
 
 ### Proposal: balance through perks instead of hidden mining rates (3 Nov 2026, not built)
@@ -1315,11 +1315,11 @@ Today each power's AI mines at its own hidden rate (Halcyon 0.53, Varkesh 1.75, 
 
 ### Lairs: laundering takes time (3 Nov 2026)
 - Lying low (heat cools three times as fast while docked at your Lair) and laundering were built in stage 9; the stage 7b "not yet" list was out of date.
-- **New file `16za_launder.js`:** as the design says, laundering now takes a spell instead of being instant. Stolen goods put in a Lair's stash keep their tag for 60 s plus 5 s a tonne (10 t of Iridium: 1 min 50 s). Taken out early, they come out still tagged; when the spell ends the tag is gone and you're told. The dock header shows what's still being laundered. Only tags move, never goods.
+- **New file `175_launder.js`:** as the design says, laundering now takes a spell instead of being instant. Stolen goods put in a Lair's stash keep their tag for 60 s plus 5 s a tonne (10 t of Iridium: 1 min 50 s). Taken out early, they come out still tagged; when the spell ends the tag is gone and you're told. The dock header shows what's still being laundered. Only tags move, never goods.
 - **Tests:** `lairs.py` now also covers goods taken out early (still tagged) and the spell ending.
 
 ### Scrapheart Haven knocked out (3 Nov 2026)
-- **New file `16zb_haven.js`.** When Scrapheart's hull is broken it is knocked out, never destroyed, for 30 minutes:
+- **New file `178_haven.js`.** When Scrapheart's hull is broken it is knocked out, never destroyed, for 30 minutes:
   - its market and the Rusty Tankard shut (docking still works), and no new rumours are posted;
   - its guns stay dark;
   - Unbound wings turn up half as often, and their slip stops (a build in it waits);
@@ -1328,7 +1328,7 @@ Today each power's AI mines at its own hidden rate (Halcyon 0.53, Varkesh 1.75, 
 - **Tests:** `galaxy.py` covers the knock-out (the haven at 1 hull, a quarter of the plate and credits moved, the market and rumours shut), the reopening at half hull, and the ledger.
 
 ### The Dread Pirate: as built (3 Nov 2026)
-- **New file `16zc_dread.js`.** The Unbound are led by the Dread Pirate (the title passes with the hat). Each galaxy rolls a name (Marrow, Black Agnes, Saltjaw, Iron Nell…) and two traits from the pirate table: Bloodthirsty, Greedy, Cunning, Showman, Superstitious, Gallant, Paranoid, Kingmaker. The war check starts it without traits, like the powers' leaders.
+- **New file `181_dread.js`.** The Unbound are led by the Dread Pirate (the title passes with the hat). Each galaxy rolls a name (Marrow, Black Agnes, Saltjaw, Iron Nell…) and two traits from the pirate table: Bloodthirsty, Greedy, Cunning, Showman, Superstitious, Gallant, Paranoid, Kingmaker. The war check starts it without traits, like the powers' leaders.
 - **Its ship.** Aboard the Ravager while the Ravager is afloat (going down with it if it's sunk); otherwise a Corsair with three times the hull, twice the shields and an ace escort, moving every few minutes among the Wrack and nearby systems (a Paranoid captain stays within two jumps, a Superstitious one keeps out of Brood space). Met in a system, it's named on radar (☠ the Dread Pirate …).
 - **Killed.** Every power pays its killer 3,000 cr (9,000 in all). It's back with a new captain after 15 minutes. The successor's traits follow what happened: killed by a power → Bloodthirsty, with a grudge against that power; killed by a contractor → Paranoid, with a 2,500 cr bounty on that pilot; Scrapheart looted → Paranoid or Cunning; a rich treasury → Greedy or Showman; a power within four systems of winning → Kingmaker (these last two are checked now and then after an hour in the hat).
 - **Pilots fly like it:** its traits set the Unbound's leader profile (how far they chase, whether they break off, whether they spare a beaten ship), the same way the powers' leaders set theirs.
@@ -1346,7 +1346,7 @@ Today each power's AI mines at its own hidden rate (Halcyon 0.53, Varkesh 1.75, 
 - Everything moves credits between wallets and treasuries; no goods are made. **Test:** `dread.py` (roll, spawn, killed by you with the bounties and a Paranoid successor, aboard and sunk with the Ravager, events, hoard prices, the hunt job, the rumour, the ledger).
 
 ### When your base falls: capture or destroy (3 Nov 2026)
-- **New file `16zd_fall.js`.** However a power breaks one of your Depots or Stations (assault ships, a siege, or guns alone), its leader chooses:
+- **New file `184_fall.js`.** However a power breaks one of your Depots or Stations (assault ships, a siege, or guns alone), its leader chooses:
   - **Capture** (a Station 85%, a Depot 55% of the time to start with; +20 points for an Ambitious, Mercantile, Industrious or Opportunist leader, −15 for a Vengeful one, −30 if the base is away from the power's own space; a Ruthless leader always destroys). The base flies the power's flag at 75–90% hull with its buildings and modules and its store, less up to a quarter lost as debris in the fighting. A captured Station holds the system for that power. Your crews leave and your market orders lapse; your vault there stays yours. You're told, and the dock says it was captured from a contractor.
   - **Destroy:** Driftgate 1's raze (its stores spill and drift).
 - **Taking it back:** break a captured base's hull yourself (or land assault ships on it) and it's yours again, with its store, at a third of its hull.
@@ -1355,7 +1355,7 @@ Today each power's AI mines at its own hidden rate (Halcyon 0.53, Varkesh 1.75, 
 - **Test:** `fall.py` (a Station captured with its building and store, holding the system for Varkesh, crews gone; taken back; destroyed; a Lair impounded; the ledger).
 
 ### The Black market tab: as built (3 Nov 2026)
-- **New file `16ze_blackmarket.js`;** a sixth Company tab, **Black market**.
+- **New file `187_blackmarket.js`;** a sixth Company tab, **Black market**.
 - **Contacts:** a freeport's fixers and a power's quiet buyers become your contacts when you dock there; the Rusty Tankard once you've been to Scrapheart.
 - **Offers** from your contacts, each with its heat rating and the power whose heat it raises, its pay, and how far away it is:
   - **runs** (the fixers' and the Tankard's, from stages 9 and 12b), now priced at the destination's market rather than the goods' base value;
@@ -1373,7 +1373,7 @@ Today each power's AI mines at its own hidden rate (Halcyon 0.53, Varkesh 1.75, 
 - Goods only move (a run's load is counted in the ledger while it's under way). **Test:** `blackmarket.py`.
 
 ### Posting jobs to other pilots, with bidding: as built (3 Nov 2026)
-- **New file `16zf_posted.js`;** the Post jobs tab gains **Jobs for other pilots**, below your crews. Four kinds, for any of your depots:
+- **New file `190_posted.js`;** the Post jobs tab gains **Jobs for other pilots**, below your crews. Four kinds, for any of your depots:
   - **Supply:** bring N of a good to the depot. The taker buys it at the nearest market that has it, at your expense, as far as your credits go.
   - **Haul:** sell N of a good from the depot's store at the nearest market that deals with you. The proceeds are yours.
   - **Mine:** cut N t of ore from the depot's system into its store.
@@ -1384,7 +1384,7 @@ Today each power's AI mines at its own hidden rate (Halcyon 0.53, Varkesh 1.75, 
 - Depot spending shows on the Economy tab under "jobs". Goods only move. **Test:** `postjobs.py`.
 
 ### Your own brand: as built (3 Nov 2026)
-- **New file `16zg_brand.js`;** a **Your brand** section on the Holdings tab once you have a Depot.
+- **New file `193_brand.js`;** a **Your brand** section on the Holdings tab once you have a Depot.
 - **Company name:** you name your company there (24 characters; it starts as "<your name>'s Works"). Its colour is picked there too (built 6 Nov 2026, see "Small items: as built").
 - **The trait, with points:** for each kind of part (machine gun, laser, missile, torpedo and charge launchers, mining laser, cargo module, scanner), each trait can be set from −3 to +3 steps. Strengths cost points and weaknesses pay them back, and each kind's points must net to zero (or to a bonus, which the Legend can give later). Steps:
   - damage ±4%, rounds ±8%, energy draw ∓5%, lock time ∓5%, cutting rate ±5%, hold ±3%, scanner reach ±10%, top speed ±1%;
@@ -1395,7 +1395,7 @@ Today each power's AI mines at its own hidden rate (Halcyon 0.53, Varkesh 1.75, 
 - **Test:** `brand.py`.
 
 ### The strategic map zooms in; escort and patrol orders (3 Nov 2026)
-- **New file `16zh_zoom.js`.** The galaxy map (M) **zooms into the selected system**: the whole map becomes its sector view, live when the system is loaded and from your intel otherwise. Your capitals, your crews, you, any leader or the Dread Pirate there, and the station are named. Zoom in with the side panel's **Zoom in** button, a double click on a system or the mouse wheel. Zoom out the same way, or with the **◀ Galaxy** box.
+- **New file `196_zoom.js`.** The galaxy map (M) **zooms into the selected system**: the whole map becomes its sector view, live when the system is loaded and from your intel otherwise. Your capitals, your crews, you, any leader or the Dread Pirate there, and the station are named. Zoom in with the side panel's **Zoom in** button, a double click on a system or the mouse wheel. Zoom out the same way, or with the **◀ Galaxy** box.
 - **Two new orders for your capital ships**, under Patrols and escorts in the side panel:
   - **Patrol:** it sweeps the selected system and its neighbours (not the powers' home systems, the freeports or the Wrack), two minutes in each, round and round.
   - **Escort me:** it follows you from system to system (in multiplayer, whoever gave the order).
@@ -1404,7 +1404,7 @@ Today each power's AI mines at its own hidden rate (Halcyon 0.53, Varkesh 1.75, 
 - **Test:** `zoom.py`.
 
 ### The smaller items (3 Nov 2026)
-- **New file `16zi_small.js`.**
+- **New file `199_small.js`.**
 - **Beacon rigs and limpet racks are fitted parts** (utility slots, scout hulls only, built at any workshop, stocked at the freeports and at Ostrova's core).
   - A beacon rig holds one beacon device a grade, and a limpet rack one limpet a grade. Both are restocked whenever you dock.
   - With no rig you can't flip beacons, and with no rack you carry no limpets.
@@ -1481,10 +1481,10 @@ The canvas's "Minimal pass" rows hold a minimal version of every screen; the ori
   - Title screen: the order is Callsign, Legend (collapsed), Freeport and Ship (both expanded). On the right, a picture of the chosen freeport with the chosen ship; in the game these are the live 3D models.
 
 ### Screens pass: as built, part 1 (3 Nov 2026)
-- **Goods icons and colours** (`16zj_icons.js`): every good in the dock's lists, chips and swatches carries the agreed shape and colour, through `gIcon(k)`.
+- **Goods icons and colours** (`202_icons.js`): every good in the dock's lists, chips and swatches carries the agreed shape and colour, through `gIcon(k)`.
   - Components take the colour of the most valuable ore in them.
   - Weapons are reds, utility parts yellows, payload magentas, cash-only contraband a violet diamond.
-- **The Hangar** (`16zk_hangar.js`): the Vault is called the Hangar everywhere it shows, and one Ship → Hangar sub-tab holds both:
+- **The Hangar** (`205_hangar.js`): the Vault is called the Hangar everywhere it shows, and one Ship → Hangar sub-tab holds both:
   - **ships berthed here:** Fly this ship, Sell, upgrade while berthed, and berth the one you're flying;
   - your cargo (store and load);
   - ships berthed elsewhere;
@@ -1494,7 +1494,7 @@ The canvas's "Minimal pass" rows hold a minimal version of every screen; the ori
   - Berths are per station: 2 at a freeport or a power's station; at your own Depot, one more per hangar module; at your own Station, two more with a hangar building.
   - Old saves' berthed ships are placed where you next dock.
   - Contractors can use Ship here: a Compact freighter (`haulSend('neutral', …)`) brings up to 120 t for 60 cr + 2 cr a tonne a jump, and can be raided.
-- **Loadout** (`16zl_loadout2.js`): Ship → Loadout (was Systems) is the agreed screen. It shows:
+- **Loadout** (`208_loadout2.js`): Ship → Loadout (was Systems) is the agreed screen. It shows:
   - a top-down schematic (fighter, miner or hauler outline) with every weapon and utility slot around it, each showing its part icon, name and grade pips;
   - the systems strip below, with pips and Aurora ✦;
   - Rearm and the payload counts.
@@ -1508,7 +1508,7 @@ The canvas's "Minimal pass" rows hold a minimal version of every screen; the ori
   - every part that fits, with where it is or its price ("Fit" / "Buy & fit").
 
   Picking a system shows its full old Systems row (grade, components, fee, To Grade, Attune, variants) and the upgrade note. The Shipyard tab's old loadout block is gone, since it lives here now.
-- **Graphical market** (`16zm_market2.js`): Trade → Market shows the agreed design:
+- **Graphical market** (`211_market2.js`): Trade → Market shows the agreed design:
   - tiles in groups (Ore, Components, Weapons, Utility parts, Payload), with a filter for each;
   - each tile has an icon, the buy price, a ▲ / ▼ mark, a stock meter, the stock and what you hold;
   - your hold as a coloured bar.
@@ -1523,7 +1523,7 @@ The canvas's "Minimal pass" rows hold a minimal version of every screen; the ori
   "Table" switches back to the old list, with every button it had. Claim Beacons, where sold, also have their own line under the tiles (Buy 1, Load, the hull fix).. The makers' works and salvage sales stay underneath.
 
 ### Screens pass: as built, part 2: the Company screen (3 Nov 2026)
-- **Files:** `16zo_company2.js` (the header and Holdings), `16zp_company3.js` (Allegiance, Economy, Jobs, Black market). CSS `.co*` in `page.html`.
+- **Files:** `217_company2.js` (the header and Holdings), `220_company3.js` (Allegiance, Economy, Jobs, Black market). CSS `.co*` in `page.html`.
 - **Every tab is a list on the left and the picked row's detail on the right**, with a few views across the top. **Full view** on every tab shows the old screen with everything on it, so no control is lost (checked against the old screens).
 - **Header:** the company's name (your brand's, or your faction's once declared), then credits · Rating · upkeep an hour · bases. The tab once called Post jobs is now **Jobs**.
 - **Holdings:**
@@ -1561,7 +1561,7 @@ The canvas's "Minimal pass" rows hold a minimal version of every screen; the ori
 - **Tests:** `company2.py` is new. `blackmarket.py`, `declare.py` and `stations.py` read the new screens.
 
 ### Screens pass: the docked Jobs board (3 Nov 2026)
-- **File:** `16zq_jobs2.js`. It shows the same jobs, filters, sort and buttons as before, drawn quietly.
+- **File:** `223_jobs2.js`. It shows the same jobs, filters, sort and buttons as before, drawn quietly.
 - **Filters and sort:** the kinds are words with counts (All, Haul, Mine, Fight, Scout), with "Sort: Pay ▾" (or Distance) beside them.
 - **Each row:** an icon for its kind (square haul, hexagon mine, dart fight, triangle scout, shield campaign) in the issuer's colour; the title; the issuer and the job's line; where (with ✓ yours); and the pay.
 - **The panel:**
@@ -1574,7 +1574,7 @@ The canvas's "Minimal pass" rows hold a minimal version of every screen; the ori
 - **Tests:** `jobs.py`, `ship.py` and `hull_tags.py` read the new classes (`.jrow2`, `.jdet2`).
 
 ### Screens pass: the map's side panel (3 Nov 2026)
-- **File:** `16zr_mapside.js`.
+- **File:** `226_mapside.js`.
 - **For the picked system, on top:**
   - its name (live or from intel), Zoom in ▸ / ◀ Galaxy;
   - who holds it, its station and your base there, and how far it is;
@@ -1588,7 +1588,7 @@ The canvas's "Minimal pass" rows hold a minimal version of every screen; the ori
 - The mockup's "Move to…" (click the map to place a crew) isn't built: crews don't take map positions.
 
 ### Screens pass: the title screen (3 Nov 2026)
-- **File:** `16zs_start2.js`. The layout has two columns, built from the existing sheet, so every id, card and button is unchanged.
+- **File:** `229_start2.js`. The layout has two columns, built from the existing sheet, so every id, card and button is unchanged.
 - **Left column:** the title, then the steps:
   1. Callsign.
   2. **Legend**, collapsed. Its header shows your level and start package; open, it shows the perk choices (the next locked level shown greyed), the medium-hull choice, any Conqueror's spoils, and a link to the Leaderboard.
@@ -1601,7 +1601,7 @@ The canvas's "Minimal pass" rows hold a minimal version of every screen; the ori
 - **Ship offers only the hulls you can start in** (user, 3 Nov). You never start with credits, so the hulls you'd have to buy (with their prices) are no longer listed: each role shows its starter hull, and the Unbound their two. The Legend medium-hull perk still swaps in its hull at launch.
 
 ### The developer panel without a faction (Ctrl+Alt+D, 3 Nov 2026)
-- **New file `16zn_dev.js`.**
+- **New file `214_dev.js`.**
 - Every power can now be picked as the enemy side, along with the Unbound and the Brood.
 - The friendly heavy bomber flies as yours, and "Vault" reads Hangar.
 - **A new Beyond section:**
@@ -1674,7 +1674,7 @@ The canvas's "Minimal pass" rows hold a minimal version of every screen; the ori
   - **Mirrorwater:** the approved design as it was: four docking arms.
   - **Coldwater Drift:** three longer docking arms, and a lit ring round its waist on three spokes.
   - **Ember Wake:** four arms swept down like a crown, and a short beacon mast above the upper welcome gate.
-- **Models:** `by_freeport`, `by_freeport_cw` and `by_freeport_ew`, chosen by the station's system (`FP_MDL` in `16z_models.js`). All three are the same overall size.
+- **Models:** `by_freeport`, `by_freeport_cw` and `by_freeport_ew`, chosen by the station's system (`FP_MDL` in `172_models.js`). All three are the same overall size.
 - **Docking ports:** each freeport's ports are now set at the heads of its docking arms (`PTS` in `build_models.py`), not found from the silhouette. So Coldwater has three ports.
 - **The title screen's picture** now shows the real freeport model for the picked port (it showed the generic station before).
 
@@ -1692,7 +1692,7 @@ The canvas's "Minimal pass" rows hold a minimal version of every screen; the ori
 - **The user's report:**
   - You couldn't equip or buy a power's Claim Beacon: the new Market tiles had dropped the "Claim Beacons" section.
   - Asked for: (a) a beacon takes a utility slot; (b) you fit it on the Loadout screen; (c) you buy a specific power's beacon, in its colour.
-- **As built** (`16zv_claimfit.js`):
+- **As built** (`238_claimfit.js`):
   - **The beacon is a utility part:** a power's Claim Beacon (Halcyon, Varkesh, Ostrova) carries that power's colour on the utility icon. It fits fighters and bombers only (as before), it has no grades, and it claims only while fitted (in a hold it's just cargo).
   - **Fitting:** on the Loadout, pick a utility slot. Its "Fit instead" list offers the beacons you have, and "Buy & fit" for each power this station sells beacons for (every power at a freeport, its own at a power's station), at 450 cr.
   - **Claiming:** hold a fitted beacon in an unclaimed or breached outpost's ring (as before). The claim uses the beacon up and leaves the slot empty: fit your landing kit back.
@@ -1701,7 +1701,7 @@ The canvas's "Minimal pass" rows hold a minimal version of every screen; the ori
 
 ### Docking ports you can see (3 Nov 2026)
 - **The user's report:** the docking ports on stations and depots weren't obvious.
-- **In flight** (`16zw_ports.js`), within 4 km of a station, depot or outpost, every docking port is marked:
+- **In flight** (`241_ports.js`), within 4 km of a station, depot or outpost, every docking port is marked:
   - a ring on the port, with a pulse spreading out from it;
   - a line of approach lights running out from the port the way you come in, chasing inward;
   - **green** where you may dock, **red** where you're refused.
@@ -1719,7 +1719,7 @@ The canvas's "Minimal pass" rows hold a minimal version of every screen; the ori
 ### The mining laser, made to work in play (3 Nov 2026)
 - **The user's report:** the mining laser didn't seem to work.
 - **What was wrong:** it did cut, but only when the beam sat on the rock's thin ring, which you rarely see from range. Even then it took six seconds a tonne on a Light Miner, and it said nothing while it worked.
-- **The fixes** (`16zx_mlaser.js`):
+- **The fixes** (`244_mlaser.js`):
   - **The beam finds the ring:** when the beam strikes the rock off the ring and the nearest ring point facing you is within 25 degrees of your nose and in range (380 m), it swings onto the ring and cuts there. Aiming at the rock is enough.
   - **About twice as fast:** a tonne every three seconds on a Light Miner (Medium 2 s, Heavy 1.5 s).
   - **On screen:** a ring at the beam's spot fills as the next tonne comes free, with "CUTTING CUPRITE · 84 t LEFT", and each tonne that lands is called out with your hold ("+1 t Cuprite · hold 12 / 30 t").
@@ -1765,7 +1765,7 @@ The canvas's "Minimal pass" rows hold a minimal version of every screen; the ori
 - **The user's choices:**
   - Markets sell only corporations' parts. *Superseded: see "Standard parts and systems at every station" (9 Nov 2026).*
   - Components and payload carry a made-by label, with no traits.
-- **As built** (`16zy_corps.js`):
+- **As built** (`247_corps.js`):
   - **Parts:**
     - Each power's core station and each freeport sells only its two makers' parts.
     - Each maker now has a **plain line** (no trait, "standard") beside its trait parts, for every slot it covers.
@@ -1789,7 +1789,7 @@ The canvas's "Minimal pass" rows hold a minimal version of every screen; the ori
 
 ### Docking ports get their art; turrets keep off them (3 Nov 2026)
 - **The user's report:** docking ports needed their art, and a docking at Ember Wake seemed to go into a turret.
-- **Art** (`16zw_ports.js`): every port of a station, depot or outpost now has a docking collar in the world:
+- **Art** (`241_ports.js`): every port of a station, depot or outpost now has a docking collar in the world:
   - a hull-grey ring with a dark lip;
   - a green lit ring inside it;
   - four amber guide lights round it;
@@ -1810,7 +1810,7 @@ The canvas's "Minimal pass" rows hold a minimal version of every screen; the ori
 
 ### The leaders' news box (3 Nov 2026)
 - **The user's ask:** a news report on top of the ticker showing each faction leader's latest position or declaration, keeping up to three before they fade.
-- **What goes in** (`16zz_news.js`, a wrapper on the chronicle):
+- **What goes in** (`250_news.js`, a wrapper on the chronicle):
   - every chronicle line a leader speaks, which opens with their title and name: border demands, embargoes, trade pacts, aid, alliance offers and refusals, reprisals, declarations of war, ceasefire offers, betrayals;
   - the galaxy's big turns: alliances, ceasefires, successions;
   - the Dread Pirate's fortunes (shot down, taking the hat), under the Unbound.
@@ -1841,7 +1841,7 @@ The canvas's "Minimal pass" rows hold a minimal version of every screen; the ori
   - **Multiplayer:** as built, a guest's pick uses the messages the board and Comms already send (`job` for the tracked job and its issuer, `plan` for a campaign or side order, `cvesc` for an escort, run on the host inside `runAs`), so no new message was needed. It can only sign on, track, join or target; anything that moves goods stays a docked action.
   - **Training:** off.
 - **Decided (user, 3 Nov 2026):** jobs that don't fit your hull are hidden; this system only; the Unbound get Prey here.
-- **As built** (`16zza_cjobs.js`): the page reads the board's own job list (`jobsList`) for a board built for this system without docking. The same convoy offered by two issuers shows once, at the better pay. The quick-keys line in the Comms panel reads "I I Jobs here: 2" (or "Prey here"). Picking a convoy raid targets the freighter if it's in range of your sensors; picking an escort also points Comms at the freighter.
+- **As built** (`253_cjobs.js`): the page reads the board's own job list (`jobsList`) for a board built for this system without docking. The same convoy offered by two issuers shows once, at the better pay. The quick-keys line in the Comms panel reads "I I Jobs here: 2" (or "Prey here"). Picking a convoy raid targets the freighter if it's in range of your sensors; picking an escort also points Comms at the freighter.
 - **Test:** `comms_jobs.py` (in the quick suite): a fighter and a miner in the same freeport system see their own kinds first; picking an escort signs on, and picking a contract tracks it; jobs for other hulls and dock-only jobs stay off with their count line; an Unbound pilot sees Prey here with scanner readings; a guest's pick runs on the host; the ledger stays exact.
 
 ### Engine glows round over their nozzles (3 Nov 2026)
@@ -1858,7 +1858,7 @@ The canvas's "Minimal pass" rows hold a minimal version of every screen; the ori
 - **The user's question:** is all the multiplayer code in place?
 - **Checked:** every system built in this pass, from a guest's side, plus the six multiplayer tests (contractor, faction guest, guest jump, sub-targets, signature hulls, Beyond's late additions), which all pass.
 - **Already fine:** the news box, the lived-in markets, corporations, docking fees and turret placement are all host state that reaches guests in the sync; port markers, the map labels, engine glows, drone size and the title screen are drawn on each screen; charges aim with the guest's sight (sent with the shot); the mining laser assist runs on the host for a guest (`mp_ships` cuts with it); Comms Jobs here uses the board's and Comms' own messages.
-- **Two gaps, now closed** (`16zzb_mpfix.js`):
+- **Two gaps, now closed** (`256_mpfix.js`):
   - **Running your company from flight.** The host can manage its company from anywhere, but a guest's orders went as dock actions, which the host refuses unless the guest is docked. So a flying guest couldn't set a crew's job or send guards to intercept from the map, set fees, send a capital on patrol or escort, upgrade or build a depot or Station, post or cancel a job, run a black-market deal, save a brand or declare a faction. These company actions now run for a guest wherever they are, as they do for the host. Everything else (trading, fitting, repairs, the vault) still needs the dock. The Company screen and the map panel show the host's answer instead of staying on "Working…".
   - **The cargo scanner for guests.** It only ever worked for the host. A guest now scans with the same range and timing on their own screen; the host checks their scanner and range, sends back the hold's contents (the rough reading at once, the exact one when the scan completes), and runs the noticing and the heat for them.
 - **Also fixed on the way:** the scanner read a supply freighter's own hold, which is empty: a convoy's goods are in its trade record. It now reads the convoy's load, for everyone. Comms Prey here says "empty hold" for an empty exact scan.
@@ -1879,7 +1879,7 @@ The canvas's "Minimal pass" rows hold a minimal version of every screen; the ori
 
 ### Shipyard, Loadout, Station works, the Drone controller and drones as ammunition (3 Nov 2026)
 The user's asks, with their choices (Drone controller on drone-bay hulls only; drones refilled at Rearm with credits; Station works hidden unless it's yours; Rating shown plainly):
-- **Shipyard** (`16zzd_yard.js`, reworked the same evening at the user's second pass):
+- **Shipyard** (`262_yard.js`, reworked the same evening at the user's second pass):
   - **A dropdown of hulls** grouped by kind (Fighters, Bombers, Haulers, Miners, Scouts, Other), each with its name, class and price ("2,100 cr", "free", "yours"), plus "needs Rating 2" where your Rating doesn't reach it.
   - Under it, **the picked hull's full card** (description, tags, requirement) and **a button to take it** ("Take the Wren · free"), or why you can't: "Needs Contractor Rating 2 (you're 1)", not enough credits, or orbital docks only. It starts on the hull you fly.
   - **On the right, the picked hull turning in a box**, with its hull, shield, top speed, hold, drones and slots, each against your current hull (+76 in green, −77 m/s in red).
@@ -1888,7 +1888,7 @@ The user's asks, with their choices (Drone controller on drone-bay hulls only; d
 - **Station works** shows only at your own Depot or Station. Anywhere else it was read-only information with nothing to do. Scrapheart's Works (Unbound) is unchanged.
 - **The dock's top menu** (user): **Fabricate** moves under **Trade** (after Best runs); **Patronage** (sponsoring a power's projects) moves under **Allegiance**; the order is Overview 1, Trade 2, Jobs 3, Ship 4, **Allegiance 5**, **Station 6**. **Station** (Station works, your outpost) shows only at your own base.
 - **Loadout: fit only what you have.** A slot's "Fit instead" list offers only the parts in your hold or hangar, each with **Fit**. When there are none it says so and points to the Market. Fitting never buys any more. The Market is where you buy parts, Claim Beacons included. The Jobs board's Claim job keeps its **Buy & fit** (it buys the beacon and fits it in one go).
-- **The Drone controller** (`pt_dronec`, a utility part, `16zzc_drones.js`):
+- **The Drone controller** (`pt_dronec`, a utility part, `259_drones.js`):
   - It launches and commands your guard drones: without one fitted, the drones stay in the bay. It fits only hulls with a drone bay (the miners and haulers).
   - The hull sets how many drones it carries. Each grade above 1 makes them tougher (+25% hull) and harder-hitting (+15% damage).
   - Every miner and hauler gets one more utility slot for it and comes with one fitted: new pilots, and hulls taken at a shipyard (your own controller from the hold or vault first, otherwise the shipyard builds a standard one from the station's stores).
@@ -1914,7 +1914,7 @@ The user's asks, with their choices (Drone controller on drone-bay hulls only; d
 ### An audience with a power's leader (designed and built 3 Nov 2026)
 - **The user's ask:** at a faction station you can request an audience with its power's leader. It tells you how long until the leader docks there to grant it; then you spend allegiance points on requests (non-aggression pact, allies against someone, open trade, ceasefire, war, anything else that fits). It opens once you have your own faction.
 - **The user's choices:** you pay in your **standing with that power**; **all the requests**, plus others that fit; agreements **last a set time**; leaders **can refuse**, swayed by their traits.
-- **As built** (`16zzf_audience.js`), on the **Allegiance** tab when docked at a power's station:
+- **As built** (`265_audience.js`), on the **Allegiance** tab when docked at a power's station:
   - **Before you've declared a faction:** an Audience panel names the leader and explains that leaders grant audiences only to the heads of factions (declare yours from Company → Holdings with a Station of your own). Nothing to press.
   - **Request an audience:** the leader's flagship sets course for this station, a jump at a time, and the panel shows where it is and **about how long until it docks** (30 s, plus 45 s a jump). It won't come if you're Hostile with that power or the leader isn't flying. A leader holds one audience at a time.
   - **The audience** opens when the flagship docks (you're told) and lasts **five minutes**, while you're docked there. Each request shows its price in standing, how long it lasts, the standing it needs, and the leader's mood on it (keen, open to it, reluctant, won't hear of it). Ask, and the leader grants or refuses. A refusal costs nothing, but that request waits three minutes. Afterwards the leader won't receive you for ten minutes.
@@ -1939,7 +1939,7 @@ The user's asks, with their choices (Drone controller on drone-bay hulls only; d
 
 ### Scrapheart's own tabs; letters of marque (3 Nov 2026)
 - **The user's ask:** the tabs at the Wrack get their own names, and the last one becomes a place to take a power's letter of marque.
-- **Tabs at Scrapheart** (`16zzg_marque.js`): **Overview**, **Plunder** (Trade: its market and fabricating), **Tavern** (Jobs: the Rusty Tankard's rumours), **Ship**, **Marques** (Allegiance). Only the names change; every other station keeps the usual ones.
+- **Tabs at Scrapheart** (`268_marque.js`): **Overview**, **Plunder** (Trade: its market and fabricating), **Tavern** (Jobs: the Rusty Tankard's rumours), **Ship**, **Marques** (Allegiance). Only the names change; every other station keeps the usual ones.
 - **Letters of marque** (on Marques): an independent pilot (not sworn, not leading a declared faction) can fly any power's **privateer flag** if it stands them Unwelcome or better. While flying it:
   - **You count as one of that power's own.** Its ships are friendly. The ships of anyone it's hostile to (and the Brood) attack you, and their stations refuse you; its stations take you in.
   - **The Unbound see a privateer** and leave you be (unless you've just attacked them).
@@ -1953,7 +1953,7 @@ The user's asks, with their choices (Drone controller on drone-bay hulls only; d
 ### Freeports never fall (3 Nov 2026)
 - **The user's report:** at Coldwater Drift there was no freeport. All three freeports are made in every new galaxy; theirs had almost certainly been razed by the Brood, which razes a freeport when it takes a system (Driftgate 1's rule). The Compact rebuilt it only after 20 minutes, with materials, and with no Brood capital ship there.
 - **The user's call:** the Brood can assault a freeport and disable it, but it turns back on in five minutes and is never destroyed.
-- **Now** (`16zzh_fpdark.js`): where a freeport would be razed (the Brood taking its system, or its hull broken), it is **knocked out** instead, like Scrapheart. For **five minutes** it's dark: no docking, no market, no jobs, its guns silent, and it takes no more damage. Then it **relights** at half hull with full shields (announced in Recent). A freeport an older galaxy lost is rebuilt as soon as the game loads.
+- **Now** (`271_fpdark.js`): where a freeport would be razed (the Brood taking its system, or its hull broken), it is **knocked out** instead, like Scrapheart. For **five minutes** it's dark: no docking, no market, no jobs, its guns silent, and it takes no more damage. Then it **relights** at half hull with full shields (announced in Recent). A freeport an older galaxy lost is rebuilt as soon as the game loads.
 - **Test:** `fpdark.py` (in the quick suite).
 - **Distress and defences** (user: freeports should call for help and be well defended):
   - A freeport already sent a distress call when hit: the powers answer with wings, and every pilot hears it ("Press O to respond"). Now one also goes out when the Brood's swarm closes on a freeport's system (a minute out, or engaged) and when the Brood knocks one out.
@@ -2058,7 +2058,7 @@ You can change the appointment any time you're awake. Without a stand-in nothing
 1. **Sleep button.** On the Allegiance tab and in the pause menu: "Hand over to <name> and sleep". The galaxy keeps running with the tab open, and a dim overlay shows "<name> holds <faction>" with a small live log. Any key or click wakes you.
 2. **Idle.** After 15 minutes with no input (keys, mouse, touch), with the option on, the same overlay appears. Open menus don't stop the timer: a player asleep at their dock screen is still asleep.
 3. **Multiplayer.** A guest who leads a faction disconnects. The host keeps the faction playing under the guest's stand-in, with the guest's ship docked at its Station (safe), until the guest rejoins.
-4. **Closed game (single player).** *Paused for now (user, 4 Nov 2026: "pause the galaxy if no player is connected; we will revisit later"). The galaxy waits while nobody is playing, as before; the catch-up below is built but switched off (`RG.catchUp` in `16zzi_regent.js`).* The save records when you left. On reopening, the galaxy catches up on the time you were away (capped at 12 hours) with the strategic simulation the balance checks use, behind a progress screen: "Catching up 6 h 40 min… <name> holds <faction>". You can stop it early, and the rest of the time is skipped. Your ship is docked at your Station meanwhile.
+4. **Closed game (single player).** *Paused for now (user, 4 Nov 2026: "pause the galaxy if no player is connected; we will revisit later"). The galaxy waits while nobody is playing, as before; the catch-up below is built but switched off (`RG.catchUp` in `274_regent.js`).* The save records when you left. On reopening, the galaxy catches up on the time you were away (capped at 12 hours) with the strategic simulation the balance checks use, behind a progress screen: "Catching up 6 h 40 min… <name> holds <faction>". You can stop it early, and the rest of the time is skipped. Your ship is docked at your Station meanwhile.
 
 **What the stand-in does (each trait leans its choices):**
 - **Answers the powers.**
@@ -2104,7 +2104,7 @@ You can change the appointment any time you're awake. Without a stand-in nothing
 
 ### All approved art live (5 Nov 2026)
 - **The user's ask:** push all approved art.
-- **What still drew as Driftgate 1's, now the approved look** (new file `16zzj_art.js`):
+- **What still drew as Driftgate 1's, now the approved look** (new file `277_art.js`):
   - **The constructors** (Architect, Foundry, Loom). They were mapped on 2 Nov but never drew. The class is called `constructor`, and looking that name up in a plain object finds every object's built-in constructor function, so the old model won. Lookups now check the object's own keys.
   - **The Unbound fly only their six designs**, as decided on 2 Nov. Every class they fly now draws as one of them:
     - fighters: Raider, Corsair and Plunderer;
@@ -2125,10 +2125,10 @@ You can change the appointment any time you're awake. Without a stand-in nothing
 
 ### Small items: as built (6 Nov 2026)
 **The user's word (6 Nov 2026):** publish the company colour and the three Dread Pirate successions; the haven makes a gate lock kit every 10 minutes (publish the kits); the defence set redocks after 20 s clear and the scout launches for the beacon; push the escort changes for capital ships and the carrier.
-- **Company colour** (`16zzk_colour.js`): Holdings → Your brand gets a **Company colour** row: Gold (the default, Driftgate's old player colour), Crimson, Rose, Cobalt, Sky, Magenta, Lemon, Pearl, all clear of the powers', the Brood's, the Unbound's and the Compact's colours. Free to change until you declare a faction, fixed after. It's stored on your brand slot (`S.brands[N].col`), so each pilot of a multiplayer galaxy has their own. `PLAYER_COL` (now a `let`) follows the local pilot's colour, so everything drawn for "you" (your marker, your AI pilots, your declared faction, the 'player' side's colour) is in it; meshes for the 'player' side are rebuilt when it changes. Each pilot's Depots and Stations are lit in their own owner's colour (a 'co:#rrggbb' side for the model palette), your Lairs in yours, and the galaxy map draws a system a pilot's Station holds in that pilot's colour. A guest's choice runs on the host (`cocol`, also allowed while flying). Test: `brand.py`.
-- **Dread Pirate successions** (`16zc_dread.js`): the captain's time is now counted: Unbound ships killed by the Brood in the last hour (8 or more: a Superstitious successor), raids that came home with nothing in a row (`raidUnload` with no loot or `raidWipe`; 5 in a row: Cunning; one with loot resets the run), and tributes paid (3 or more: Gallant; ransoms will count when they're built). Checked now and then after an hour in the hat, after the existing Kingmaker and fat-years checks. Test: `dread.py`.
-- **Gate lock kits** (`16zzm_gatelock.js`), as in section 6c: the item `glock` (one Alloy Plate and one Conduit, 6 t), made at Scrapheart every 10 minutes from the Unbound's stores while fewer than four are on its shelf, sold at 2,500 cr (1,250 back), one per pilot per hour; it counts as pirate gear for customs. Within 300 m of a gate with a kit aboard, the HUD says so and **F** sets it (a guest's request runs on the host). It arms in 20 s at 500 hull with a warning to both sides, then seals the gate both ways for 5 minutes through the existing closed-gate state (`S.gateDown`) at 2,000 hull; one lock, one hull, seen from both sides (as Overgrowth); no shield, no regrowth, full damage from every weapon; no kill bounty, but the power whose gate it is pays the breaker 800 cr and posts a "Break the gate lock" job. Burnt out or broken, its plate and conduit fall as debris; while it stands they count in the ledger under the Unbound's stores. Not on the Wrack's or a freeport's gates, not on a home system's last open gate, one per gate. A live convoy that reaches a locked gate waits at it (`gateLocked`), and the first time a pilot's lock traps a power's convoy that power's standing with the pilot drops 5; off-screen traffic routes round a locked gate (as round Overgrowth) or waits. Setting a lock where the gate's power has a ship within 4 km or its beacon costs 8 standing and 30 heat. The Unbound lock the convoy's next gate when their raiders wait for it (45% of the time, ×1.6 under a Cunning or Greedy captain, ×0.5 under a Paranoid one), with a kit from the haven's shelf: off-screen it raises the raid's odds by a quarter; live, the lock arms as the convoy comes in. Test: `gatelock.py`.
-- **Capital escorts ride the jump** (`16zzl_capescort.js`): fighters with a Guard or Escort order on a capital fly to a berth on its hull once the drive passes 75% of its spin-up and hold there, guns cold; a broken spin-up frees them. At the jump their load goes into the capital's hold and they are listed on the capital (`t.riders`); they come out beside it in the next live system with their order's time still running. A carrier's own wing craft (except any out on a strike next door) fly home and land past 75%. Freighters and other ships it escorts are left behind.
+- **Company colour** (`280_colour.js`): Holdings → Your brand gets a **Company colour** row: Gold (the default, Driftgate's old player colour), Crimson, Rose, Cobalt, Sky, Magenta, Lemon, Pearl, all clear of the powers', the Brood's, the Unbound's and the Compact's colours. Free to change until you declare a faction, fixed after. It's stored on your brand slot (`S.brands[N].col`), so each pilot of a multiplayer galaxy has their own. `PLAYER_COL` (now a `let`) follows the local pilot's colour, so everything drawn for "you" (your marker, your AI pilots, your declared faction, the 'player' side's colour) is in it; meshes for the 'player' side are rebuilt when it changes. Each pilot's Depots and Stations are lit in their own owner's colour (a 'co:#rrggbb' side for the model palette), your Lairs in yours, and the galaxy map draws a system a pilot's Station holds in that pilot's colour. A guest's choice runs on the host (`cocol`, also allowed while flying). Test: `brand.py`.
+- **Dread Pirate successions** (`181_dread.js`): the captain's time is now counted: Unbound ships killed by the Brood in the last hour (8 or more: a Superstitious successor), raids that came home with nothing in a row (`raidUnload` with no loot or `raidWipe`; 5 in a row: Cunning; one with loot resets the run), and tributes paid (3 or more: Gallant; ransoms will count when they're built). Checked now and then after an hour in the hat, after the existing Kingmaker and fat-years checks. Test: `dread.py`.
+- **Gate lock kits** (`286_gatelock.js`), as in section 6c: the item `glock` (one Alloy Plate and one Conduit, 6 t), made at Scrapheart every 10 minutes from the Unbound's stores while fewer than four are on its shelf, sold at 2,500 cr (1,250 back), one per pilot per hour; it counts as pirate gear for customs. Within 300 m of a gate with a kit aboard, the HUD says so and **F** sets it (a guest's request runs on the host). It arms in 20 s at 500 hull with a warning to both sides, then seals the gate both ways for 5 minutes through the existing closed-gate state (`S.gateDown`) at 2,000 hull; one lock, one hull, seen from both sides (as Overgrowth); no shield, no regrowth, full damage from every weapon; no kill bounty, but the power whose gate it is pays the breaker 800 cr and posts a "Break the gate lock" job. Burnt out or broken, its plate and conduit fall as debris; while it stands they count in the ledger under the Unbound's stores. Not on the Wrack's or a freeport's gates, not on a home system's last open gate, one per gate. A live convoy that reaches a locked gate waits at it (`gateLocked`), and the first time a pilot's lock traps a power's convoy that power's standing with the pilot drops 5; off-screen traffic routes round a locked gate (as round Overgrowth) or waits. Setting a lock where the gate's power has a ship within 4 km or its beacon costs 8 standing and 30 heat. The Unbound lock the convoy's next gate when their raiders wait for it (45% of the time, ×1.6 under a Cunning or Greedy captain, ×0.5 under a Paranoid one), with a kit from the haven's shelf: off-screen it raises the raid's odds by a quarter; live, the lock arms as the convoy comes in. Test: `gatelock.py`.
+- **Capital escorts ride the jump** (`283_capescort.js`): fighters with a Guard or Escort order on a capital fly to a berth on its hull once the drive passes 75% of its spin-up and hold there, guns cold; a broken spin-up frees them. At the jump their load goes into the capital's hold and they are listed on the capital (`t.riders`); they come out beside it in the next live system with their order's time still running. A carrier's own wing craft (except any out on a strike next door) fly home and land past 75%. Freighters and other ships it escorts are left behind.
 - **The carrier's defence set** (same file): five fighters (heavy, two strikers, two interceptors) and a scout per power's or pilot's carrier (not the Brood's Hive Ships or the Ravager), their kits aboard like the wings' (plate and coil), filled from the faction's (or pilot's) stores at a refit and replaced first by the carrier's fabricator; the carrier asks for their kits with its wings'. Docked until a threat (a hostile ship within 4.5 km, fire on it, a missile or torpedo at it); then they launch one every 0.35 s, fight within 1.5 km of it, and land once it has been clear for 20 s. The scout launches for its own jobs: the system's beacon when it isn't locked (it counts as a flipper for the carrier's side) and its limpet on an enemy capital attacking the carrier (one, rearmed aboard). They take no other orders and aren't in the wings' lists; the Hangar console shows a line for them. Test: `capescort.py`.
 
 **Published 6 Nov 2026** (commit c2406fe; Beyond artifact version 44). War check, two runs of 600 galaxies, 16 h, the player an idle contractor at Mirrorwater: Brood 26% / 26%, Halcyon 26% / 26%, Varkesh 20% / 23%, Ostrova 24% / 21%, unfinished 4% / 5%. The build before (743f9b0): Brood 22%, Halcyon 28%, Varkesh 24%, Ostrova 21%. The Brood stands about 4 points over its 20% target, a little more than run noise; the retune comes with the live-space stages (stage 7), which move the powers' stores anyway.
@@ -2154,7 +2154,7 @@ You can change the appointment any time you're awake. Without a stand-in nothing
 6. **The cap.** Measure what the game can draw (frame time with 17, 24, 32 and 40 ships in a system on the test renderer), then raise the cap where systems are busy (home systems, hubs, contested holdings); tracked units over the cap wait out of sight (docked, or just past the gate) rather than vanish.
 7. **Balance.** One war check once every stage is built (user, 6 Nov 2026: "save balance checks until it's all built, because each phase is going to affect it anyway"); the per-faction knobs move from hidden mining rates to miner builds, garrison sizes and logistics. Stages after 1 aren't published until then.
 
-**Stage 2 as built (6 Nov 2026, `16zzo_garrison.js`; test `garrison.py`): garrisons.**
+**Stage 2 as built (6 Nov 2026, `292_garrison.js`; test `garrison.py`): garrisons.**
 - **Every site a power or the Brood holds keeps a garrison, and it grows with the site's upgrades** (user, 6 Nov 2026): a home station 3, plus one for each level its defence, armour and hangar modules come to (counted as a depot's level is: their levels together, a third each, hangar up to 3); a depot one more than its level (level 1: 2 fighters, level 4: 5); a forward depot 1; an outpost one more than its level; the Brood's hive 4. (First built at 3 each and 6 at the hive: the war check gave the Brood 32% and the powers 17 to 20%, the powers' muster drained into the garrisons of every depot they put up.) A garrison fighter is built with the power's patrol loadout at its current tier (a lower tier, or a light fighter, when the stores are short), its kit taken from the muster first, then the warehouse, and kept aboard. Garrisons are built at once when a galaxy starts or an old save loads. **Three minutes after its last loss, a garrison is made up to full at once** (user, 6 Nov 2026; it was one fighter every 3 minutes), as far as the power's stores have kits (if they run short it tries again each minute).
 - **Live:** `popWants` no longer asks for patrols. The garrison docked at a site flies as its patrol wing (wings of three; the hive's two), out on patrol when the system opens. A wing cut down breaks off as before, but a garrison ship flies home and docks rather than leaving the system; docked ships rearm for 40 to 80 s and launch again as a wing once two are ready (or all that are docked). Over the ship cap they wait docked.
 - **Off-screen:** when an offensive or siege hits a site, its docked garrison is the defending force (`resolveAbstract`, `resolveSiege`), plus one fighter from the muster when the power saw the attack coming (it had two or three from the muster before, whatever it had). Each garrison ship is lost with the battle's loss share (its kit falls as debris); the survivors keep their kits.
@@ -2164,7 +2164,7 @@ You can change the appointment any time you're awake. Without a stand-in nothing
 
 **The rule restated (user, 6 Nov 2026):** after this, everything exists in the galaxy: goods are carried by haulers, ore is mined by miners. In the background the game only tracks things; in a live system the tracked things are created.
 
-**Stage 4 as built (6 Nov 2026, `16zzp_freight.js`; test `freight.py`): goods go by hauler.**
+**Stage 4 as built (6 Nov 2026, `295_freight.js`; test `freight.py`): goods go by hauler.**
 - **No chance haulers:** `popWants` no longer asks for haulers (or the escort wings that rode with them). Every freighter you see is a tracked convoy.
 - **Goods that jumped now ride a convoy** (`haulSend`: it flies the lanes hop by hop, shows in a live system, can be raided and escorted):
   - an outpost's surplus (over 25 of each good, kits kept) goes home once there's a hold's worth (30 units); it went straight into the warehouse;
@@ -2174,7 +2174,7 @@ You can change the appointment any time you're awake. Without a stand-in nothing
   - a merchant whose market is gone, or a supply convoy whose station was lost, turns for home with its load rather than vanishing into the warehouse.
 - **Still jumping (to go with stage 3, the fleets):** an offensive's or build party's force going home when it's done (`finishOffensive`, `finishBuild`, sorties), a power's ships home from the player's convoy escort; a black-market run caught (goods to the catching power); a pilot's shipment whose pilot is gone. The Brood and the Unbound have no freighters: the Brood's outposts still send their surplus straight home, and the Unbound's loot comes home with their raids.
 
-**Stage 3 as built (6 Nov 2026, `16zzq_raiders.js`; test `raiders.py`): raiders are tracked.**
+**Stage 3 as built (6 Nov 2026, `298_raiders.js`; test `raiders.py`): raiders are tracked.**
 - **No chance raiders:** `popWants` no longer asks for raider wings (the powers' or the Brood's) or Unbound wings. Every hostile wing on the lanes is a tracked raid party (`S.raids`).
 - **Prowls:** besides raids on a convoy or depot (as before), a side sends a party with no target to a hunting ground within its reach, where it waits 4 minutes for whatever comes through, then goes home (or takes a target if one turns up): the Unbound from the Wrack (and their capitals) into the deep, the void, the hubs and the contested systems (deep most often); a power from any of its stations into an enemy's border systems; the Brood around its own territory. About one Unbound prowl every 8 minutes, a power's every 14, the Brood's every 21; up to 5 Unbound raid parties out at once, 3 a power's, 2 the Brood's.
 - **A waiting prowl springs on any hostile convoy** that comes through out of sight (a hold worth at least 40 cr), fighting it by the raid odds.
@@ -2184,7 +2184,7 @@ You can change the appointment any time you're awake. Without a stand-in nothing
 - **Offensives fly to their targets (stage 3b, same file):** an offensive, once formed at its side's home, travels the lanes hop by hop as a tracked strike group (a raid party carrying the offensive's force, 35 s a jump), showing in any live system on its way. At the target it becomes the offensive again: it jumps in and fights live, or the battle is resolved out of sight as before. A group cut down to one ship on the way calls the offensive off and flies home. (It used to appear at the target 60 to 75 s after forming, from wherever its stores were.)
 - **Still spawned at the spot:** a lockdown's response wings launch from the station itself (from its stores, not its garrison); aces' hunting wings and the Dread Pirate's appear by the pilot they hunt; build parties still arrive by an ETA.
 
-**Stage 5 as built (6 Nov 2026, `16zzr_contract.js`; tests `contract.py`, `postjobs.py`): AI contractors fly the jobs.** A job posted for other pilots that an AI takes is a tracked ship (`S.pjRuns`), not a timer. It flies the lanes hop by hop (45 s a jump out of sight), shows in a live system labelled "Compact contractor · Supply" or "Varkesh contractor · Mine", and can be shot down: the job fails, no fee, and its hold falls as salvage.
+**Stage 5 as built (6 Nov 2026, `301_contract.js`; tests `contract.py`, `postjobs.py`): AI contractors fly the jobs.** A job posted for other pilots that an AI takes is a tracked ship (`S.pjRuns`), not a timer. It flies the lanes hop by hop (45 s a jump out of sight), shows in a live system labelled "Compact contractor · Supply" or "Varkesh contractor · Mine", and can be shot down: the job fails, no fee, and its hold falls as salvage.
 - **Supply:** the taker buys the goods at the nearest market that has them (your credits, when it signs on), carries them along the lanes and puts them into your depot's store.
 - **Haul:** the taker loads the goods at your depot, carries them to the nearest market that deals with you and sells them there (the proceeds are yours when it sells).
 - **Mine:** the taker flies in from the nearest market and mines the depot's rocks: out of sight at 0.35 t a second; live it drills a real rock, unloads at the depot when full, and leaves when the tonnes are cut.
@@ -2192,41 +2192,41 @@ You can change the appointment any time you're awake. Without a stand-in nothing
 - The Post jobs tab shows where each taker is ("in Coldwater Drift, 2 jumps out", "mining: 6 of 15 t", "on guard, 12:40 left"). Fees are paid when the job is done. A Compact contractor flies the Compact's colours (only the Brood and the Unbound attack it).
 - **Not yet:** off-screen raids don't hunt contractors (they hunt convoys); in multiplayer a guest's takers fly only when the host has the system open, as all tracked ships do.
 
-**Stage 1b as built (6 Nov 2026, `16zzs_crewruns.js`; test `crewruns.py`): your crews do real work.**
+**Stage 1b as built (6 Nov 2026, `304_crewruns.js`; test `crewruns.py`): your crews do real work.**
 - **Mining crews:** while the depot's system is open, a mining crew's ship drills real rocks at its hull's rate (skiff 3, prospector 5, dredger 7 t a minute), fills its hold (up to four minutes' work) and unloads at the depot; the minute tick no longer mines for it while the system is open. Out of sight the minute tick mines as before (tracked work).
 - **Hauling crews:** every two minutes a hauling crew loads what the depot is set to sell and flies it to the nearest market that deals with you along the lanes (`S.crRuns`), sells it there, and flies home empty. It shows in any live system on its way, and if it's shot down the crew is lost and its hold is salvage. (The goods were sold from the depot directly before.)
 - Guards and idle crews are as they were; a crew away on a run isn't at the depot.
 
-**Stage 6 as built (6 Nov 2026, `16zzt_cap.js`): the ship cap.** Measured on the test renderer (software WebGL at 1280x720, in Halcyon Prime): simulating the system costs 0.2 ms a frame with 10 ships, 0.5 to 0.8 ms with 27 to 58, 1.1 ms with 74, so the simulation isn't the limit; drawing is (software rendering 50 to 83 ms a frame up to 50 ships, 100 ms at 58 and over; a real GPU is many times faster). With every ship a tracked unit the cap no longer rations chance spawns; it's where tracked units over it wait out of sight (miners and garrison fighters stay docked; convoys, raids and capitals always fly). New caps: a home system or hub 40, the deep 24, the void 12, any other system 32 (was 17 everywhere and 6 in the void); your crews still don't count.
+**Stage 6 as built (6 Nov 2026, `307_cap.js`): the ship cap.** Measured on the test renderer (software WebGL at 1280x720, in Halcyon Prime): simulating the system costs 0.2 ms a frame with 10 ships, 0.5 to 0.8 ms with 27 to 58, 1.1 ms with 74, so the simulation isn't the limit; drawing is (software rendering 50 to 83 ms a frame up to 50 ships, 100 ms at 58 and over; a real GPU is many times faster). With every ship a tracked unit the cap no longer rations chance spawns; it's where tracked units over it wait out of sight (miners and garrison fighters stay docked; convoys, raids and capitals always fly). New caps: a home system or hub 40, the deep 24, the void 12, any other system 32 (was 17 everywhere and 6 in the void); your crews still don't count.
 
 **Balance, first check with every stage built (6 Nov 2026):** 600 galaxies, 16 h, the player an idle contractor at Mirrorwater: Brood 45%, Halcyon 17%, Ostrova 17%, Varkesh 10%, unfinished 10% (target: the Brood about 20%, each power about 25%). Being retuned. Each stage turned off on its own (300 galaxies each): offensives arriving as before 45% (no effect); no prowls 40%; kits and outpost surplus not by convoy 35% (the biggest cost: a depot's kit request shared its one supply convoy with its upgrade and capital requests, holding them up). Fix: kits ride a convoy of their own (`kit:<depot>`).
 Then (300 galaxies each): kits on their own convoy 49% (no better: more kits now flow out of the warehouse); the powers' station mining (`BAL.ext`) up 30% for all three: Brood 17%, Ostrova 30%, Varkesh 21%, Halcyon 19%; up 20%: Brood 31%, Halcyon 24%, Ostrova 20%, Varkesh 16%; Halcyon +25%, Varkesh +30%, Ostrova +20%: Ostrova 25%, Halcyon 22%, Brood 22%, Varkesh 18%, unfinished 13%. Set briefly to Halcyon 1.27, Varkesh 1.38, Ostrova 1.2, then **reverted (user, 6 Nov 2026): we stopped balancing with mining rates on 3 Nov ("Balance through perks"); balance with actual game changes.** `BAL.ext` stays 1.0 each.
 **Balanced with game changes (user, 6 Nov 2026): the Brood's goods made physical, and the Brood ramp trimmed.**
-- **The Brood's goods ride Gorgers and Bloaters** (`16zzp_freight.js`): a Bloom Node (the Brood's depot) keeps its own store (its mining went straight into the hive's store before) and ships its ore to the hive by convoy once there's a hold's worth; a Brood outpost's surplus goes to the hive the same way; the Brood's miners and garrisons away from the hive are kitted from their site's store and ask the hive for kits by convoy; Brood plunder goes to the hive by convoy. All of it can be raided by the powers.
+- **The Brood's goods ride Gorgers and Bloaters** (`295_freight.js`): a Bloom Node (the Brood's depot) keeps its own store (its mining went straight into the hive's store before) and ships its ore to the hive by convoy once there's a hold's worth; a Brood outpost's surplus goes to the hive the same way; the Brood's miners and garrisons away from the hive are kitted from their site's store and ask the hive for kits by convoy; Brood plunder goes to the hive by convoy. All of it can be raided by the powers.
 - **Result, the Brood's goods physical (300 galaxies):** Halcyon 29%, Ostrova 24%, Varkesh 20%, Brood 13%, unfinished 14%. The Brood falls under target, so its ramp (`DECL.brood`, how fast it builds, attacks and grazes as it holds more systems) goes up rather than down: checking ×1.2.
-- **Varkesh's tougher hulls in the new fights** (`16zzq_raiders.js`): raids on convoys, depots and garrisons, and prowls against a garrison, are battles nobody watches, so each side's toughness (`FACTIONS[f].tough`, Varkesh 1.12) now shifts their odds and the garrison's losses as it already did in offensives and sieges. Live space added these fights without the perk, part of why Varkesh fell behind.
+- **Varkesh's tougher hulls in the new fights** (`298_raiders.js`): raids on convoys, depots and garrisons, and prowls against a garrison, are battles nobody watches, so each side's toughness (`FACTIONS[f].tough`, Varkesh 1.12) now shifts their odds and the garrison's losses as it already did in offensives and sieges. Live space added these fights without the perk, part of why Varkesh fell behind.
 - **Checks (300 galaxies each):** the Brood ramp ×1.2 (before the toughness fix): Halcyon 22%, Ostrova 19%, Brood 18%, Varkesh 14%, unfinished 28% (too many stalled galaxies). The toughness fix with the ramp unchanged: Halcyon 30%, Ostrova 23%, Varkesh 21%, Brood 11%, unfinished 14%. Diagnostics (three galaxies, 4 h): Varkesh's warehouse runs short of Alloy Plate (often under 20 against 100 to 190 for the others) and its expansion varies from 5 to 22 depots; its ore income was about 10% lower in a 2 h sample. Under study.
 - The toughness fix with the ramp ×1.1: Halcyon 24%, Varkesh 20%, Ostrova 19%, Brood 15%, unfinished 23%. Raising the Brood ramp lifts it but stalls more galaxies (unfinished 14% unchanged, 23% at ×1.1, 28% at ×1.2): wars drag now that offensives and supplies travel and can be cut off.
-- **Decided (user, 6 Nov 2026): the Varkesh foundries and forward staging** (`16zzu_staging.js`; test `staging.py`):
+- **Decided (user, 6 Nov 2026): the Varkesh foundries and forward staging** (`310_staging.js`; test `staging.py`):
   - **The Varkesh foundries** (a third Varkesh perk with its tougher hulls): Varkesh's warehouse smelts its ore into Alloy Plate and Conduit down to a 40-ore reserve (80 for the others), and every Varkesh depot smelts plate and conduit from its own ore (up to 12 of each a tick) as if it had a production module, so its miners and garrison are fitted from their own depot. Each plate still takes 3 Ferrite and each conduit 3 Cuprite: nothing is created. Found: Varkesh ran short of plate (often under 20 in its warehouse against 100 to 190 for the others), and live space spends plate on every site's miners and garrison.
   - **Forward staging:** each power and the Brood keep a staging stock (36 plate, 24 conduit, 14 coil, 10 missiles, 10 torpedoes, as far as home can spare them over the same again) at their forward depot, the one fewest jumps from a system held by a power or side they fight, shipped out by convoy every 3 minutes as needed (raidable). An offensive whose whole force the staging stock can field launches from there, if it's nearer the target than home: the force is taken from the staging stock and what home had set aside goes back into its warehouse. The galaxy map's system panel shows a forward depot and its staging stock.
   - **Checked and switched off (300 galaxies each):** both together: Brood 32%, Ostrova 22%, Halcyon 14%, Varkesh 4%, unfinished 28%. The foundries alone: Halcyon 30%, Ostrova 30%, Brood 14%, Varkesh 5%, unfinished 20% (the depots' smelted plate stays at the depots while their raw ore no longer goes home, and the lower reserve keeps Varkesh's warehouse under the import line: less ore at home, not more; a plate always costs 3 Ferrite, so a foundry can't make plate out of nothing). Staging alone: Brood 24%, Halcyon 20%, Ostrova 13%, Varkesh 13%, unfinished 31% (the staging stock drains the warehouses). Both are off (`VF.on`, `STG.on`), the code kept; the test turns them on.
 - **What the stalled galaxies look like** (galaxies unfinished at 16 h): garrisons refilled every 15 minutes instead of 3 changed little (Halcyon 29%, Ostrova 25%, Varkesh 18%, Brood 11%, unfinished 17%). In the unfinished ones nobody holds much: the leader holds a median of 6 to 9 systems at the end (20 wins), every power often down to its 2 home systems with most of the galaxy unclaimed, after about 10 wars (5 to 7 in finished galaxies). The same pattern was there before live space (33 of 600 unfinished in the build of 5 Nov), but now it's two to three times as common: sites are lost and not built again.
 - **Found:** a galaxy runs dry. One sample: its fields held about 156,000 t at the start and 97,000 t after 4 hours, 11 systems already under 30% of their ore.
-- **Decided (user, 6 Nov 2026): a richer galaxy, replenished every hour** (`16zzv_bounty.js`, numbers to tweak): every asteroid field starts with half as much ore again, and every side's stores (the powers', the Brood's, the Unbound's, the muster pools and the freeports') start half as full again. Every hour fresh rock drifts in from the outer drift: new asteroids worth 8% of the galaxy's starting ore, placed in the systems whose fields are most worked out (by how far they've fallen from their own start), of the ores each system carries, 40 to 90 t a rock, at most 70 rocks a system. It is new matter, added to the ledger's starting totals as it arrives (as charting new space was), so the ledger stays exact; the News says so. In a sample galaxy the fields went from about 204,000 t to 222,000 t over 8 hours: replenishing slightly more than the galaxy mines.
+- **Decided (user, 6 Nov 2026): a richer galaxy, replenished every hour** (`313_bounty.js`, numbers to tweak): every asteroid field starts with half as much ore again, and every side's stores (the powers', the Brood's, the Unbound's, the muster pools and the freeports') start half as full again. Every hour fresh rock drifts in from the outer drift: new asteroids worth 8% of the galaxy's starting ore, placed in the systems whose fields are most worked out (by how far they've fallen from their own start), of the ores each system carries, 40 to 90 t a rock, at most 70 rocks a system. It is new matter, added to the ledger's starting totals as it arrives (as charting new space was), so the ledger stays exact; the News says so. In a sample galaxy the fields went from about 204,000 t to 222,000 t over 8 hours: replenishing slightly more than the galaxy mines.
   - **Check (300 galaxies):** Halcyon 49%, Varkesh 24%, Ostrova 21%, Brood 1%, unfinished 5%. The stalls are gone (5%, as before live space), and Varkesh is back to 24%, but the Brood collapses and Halcyon runs away. Next: the Brood ramp ×1.5 and ×2.
   - **The Trade Charter dialled down (user, 6 Nov 2026):** prospectors on 1% of chances (was 5%), bulk freeport buying on 0.5% of ticks (was 2%): Halcyon 35%, Ostrova 30%, Varkesh 26%, Brood 1%, unfinished 9%. With the Brood ramp ×1.5 as well: Ostrova 23%, Varkesh 23%, Halcyon 22%, Brood 1%, unfinished 30% (the ramp only drags wars out).
   - **More Brood grazing (user, 6 Nov 2026):** the Brood grazed only while its Ferrite or Cuprite was under 300, which the richer stores put it over from the start; grazing now has knobs (`BAL.brGrazeCap`, `BAL.brGrazeN`, ore stripped per graze). Cap 450 and 9 a graze, with the weaker charter: Ostrova 29%, Halcyon 23%, Varkesh 19%, Brood 8%, unfinished 21%. In the rich galaxy the Brood rarely grows: it peaks at a median of 5 systems and reaches 20 in 8% of galaxies (26% before the galaxy was made richer). Checking: cap 600 and 12 a graze; cap 450 and 9 with the powers less set on Brood depots (`BAL.antiBrood` 1.4 from 1.9).
   - Cap 600 and 12 a graze: Brood 15%, Halcyon 21%, Varkesh 14%, Ostrova 12%, unfinished 39%.
-  - **The Brood starts stronger (user, 6 Nov 2026):** its stores and muster start fuller again on top of the richer galaxy (`BRST.store` in `16zzv_bounty.js`). Checking ×2 and ×3 with the 450/9 grazing and the weaker charter.
+  - **The Brood starts stronger (user, 6 Nov 2026):** its stores and muster start fuller again on top of the richer galaxy (`BRST.store` in `313_bounty.js`). Checking ×2 and ×3 with the 450/9 grazing and the weaker charter.
   - The powers less set on Brood depots (`BAL.antiBrood` 1.4): Ostrova 30%, Halcyon 28%, Varkesh 18%, Brood 3%, unfinished 20% (dropped). The Brood's stores ×2: Halcyon 30%, Ostrova 29%, Varkesh 22%, Brood 3%, unfinished 16%: stores aren't what holds the Brood back; in the rich galaxy it can't take and hold ground (its offensives, at most 10 ships, break on garrisons that refill from deep stores).
 - **Now in the code:** the Trade Charter dialled down (prospectors 1%, bulk buying 0.5%), Brood grazing up to 450 Ferrite or Cuprite and 9 a graze.
-- **The Brood fields the biggest swarms (user, 6 Nov 2026):** its offensives up to 16 ships (the powers' 8; it was 10), 5 more than a power would send to the same target (was 2), and its raiding and prowling parties 6 strong (the others' 3) (`BRSW` in `16zzv_bounty.js`, `BAL.brN` 5). Checking.
-- **The Brood passes its own Overgrowth (user, 6 Nov 2026; `16zzw_overgrowth.js`):** a gate sealed by Brood Overgrowth is a wall to everyone but the Brood. The Brood's ships, raids, strike groups and Gorgers go through it as if it were open; everyone else's (the powers', the Unbound's, contractors', your crews', you) can't: out of sight their parties go round it or wait (only convoys did before: raids, strike groups and forces home went straight through), and live their ships hold at the sealed gate while their raids pick another way out. A gate lock kit still seals a gate both ways for everyone. Test: `raiders.py`.
+- **The Brood fields the biggest swarms (user, 6 Nov 2026):** its offensives up to 16 ships (the powers' 8; it was 10), 5 more than a power would send to the same target (was 2), and its raiding and prowling parties 6 strong (the others' 3) (`BRSW` in `313_bounty.js`, `BAL.brN` 5). Checking.
+- **The Brood passes its own Overgrowth (user, 6 Nov 2026; `316_overgrowth.js`):** a gate sealed by Brood Overgrowth is a wall to everyone but the Brood. The Brood's ships, raids, strike groups and Gorgers go through it as if it were open; everyone else's (the powers', the Unbound's, contractors', your crews', you) can't: out of sight their parties go round it or wait (only convoys did before: raids, strike groups and forces home went straight through), and live their ships hold at the sealed gate while their raids pick another way out. A gate lock kit still seals a gate both ways for everyone. Test: `raiders.py`.
 
-**Order (user, 6 Nov 2026):** stage 2 next; then **stage 1b, your crews made real**: today (`16w_crews.js`) a depot's crews fly in its system for show while the minute tick does the work; crew miners will mine and unload for real and crew haulers carry real goods (raidable), guards as now.
+**Order (user, 6 Nov 2026):** stage 2 next; then **stage 1b, your crews made real**: today (`157_crews.js`) a depot's crews fly in its system for show while the minute tick does the work; crew miners will mine and unload for real and crew haulers carry real goods (raidable), guards as now.
 
-**Stage 1 as built (6 Nov 2026, `16zzn_miners.js`; test `miners.py`):**
+**Stage 1 as built (6 Nov 2026, `289_miners.js`; test `miners.py`):**
 - **Rosters:** each power's home station 4 miners, each depot 3, the Brood's hive 4, each outpost a power or the Brood holds (not the Wrack's yard) 2. A miner is a skiff, prospector or dredger (1:2:1) with its kit aboard: the miner loadout's plate and coil, and guard drones if the stores keep 6 or more spare. Kits come from the site's own store first, then its owner's warehouse (a depot's kits still come straight from the warehouse until stage 4 ships them). The rosters are built at once when a galaxy starts or an old save loads; a short roster builds one miner every 4 minutes, trying again each minute while the stores lack a kit.
 - **Off-screen:** a site mines its old full rate (`stRate`, unchanged: core 5, depot 4, hive the Brood's rate, times capital need, `BAL.ext` and the AI's efficiency; outposts 2 + level) times its roster's work: each miner counts by its drill against the average (a skiff 0.7, a prospector 0.95, a dredger 1.4), divided by the roster's full size, at most 1.5.
 - **Live:** `popWants` no longer asks for miners at all. When a system opens, the roster miners docked there are placed at its rocks already at work; after unloading they dock for 30 to 60 s and launch again from the station or outpost. Over the ship cap they wait docked. They drill at a rate set so that, counting the trips (60% of their time at the rocks), they mine what they would off-screen. Unloading puts the ore in the site's store; the kit goes back aboard.
@@ -2257,7 +2257,7 @@ Then (300 galaxies each): kits on their own convoy 49% (no better: more kits now
 
   The strike AI's hold point (`ai.picket`, a station siege position) isn't carrier code and keeps its name. destroyers and stations pass.
 
-### Brood surges (proposal 5 Nov 2026; core built 6 Nov 2026, `16zzx_surge.js`, not yet published)
+### Brood surges (proposal 5 Nov 2026; core built 6 Nov 2026, `319_surge.js`, not yet published)
 **Built (6 Nov 2026), after the user chose surges over the Overgrowth wall as the Brood's lever ("Let's look at more surges"):**
 - **The meter** (`S.surge.m`): every ship killed live that isn't the Brood's adds its cargo's worth plus 150 credits (a capital 3,000), and every load blown into a system's debris (off-screen battles, wrecked holds and kits) adds its worth. Double next to Brood space; nothing inside Brood space counts. It drains a tenth an hour.
 - **The bar:** `SURGE.bar` = 60,000 credits of salvage, divided by (1 + 0.2 × Brood systems held), times `k`. A surge that is beaten off raises `k` by a quarter; one that breaks through resets it. One surge at a time, 30 minutes apart, none in the first 10 minutes. The galaxy map's Brood systems show the gauge ("The Bloom stirs: N% to the next surge"); News at half full.
@@ -2271,16 +2271,16 @@ Then (300 galaxies each): kits on their own convoy 49% (no better: more kits now
   - **A surge that breaks through digs in:** an outpost it takes is garrisoned by the wave's survivors (up to 12 ships, on top of the usual garrison); a station it razes is seeded at once with a Bloom Node grown from the surge mass (two frames' worth), with the survivors standing guard, and once the node takes root they become its garrison. Leftover kit flies home.
 - **War check with both fixes (300 galaxies, 16 h):** Ostrova 30%, Varkesh 29%, Halcyon 29%, Brood 4%, unfinished 8%. The stalls are fixed and the powers are even; the Brood is short.
 - **Why the Brood loses (diagnosed 6 Nov 2026, 8 galaxies × 6 h):** it gained 358 systems and lost 354, nearly all left empty: its Bloom Nodes lived a median 4 minutes. Most were razed by the powers' carriers parked next to Brood space (an AI carrier strikes any hostile depot next door every 150 s, and off-screen the strike meets only the depot's level, not its garrison), the rest by sieges and other capitals. And 87% of its offensives couldn't be kitted (short of Conduit, Plate and torpedoes, with about 100k credits of other stores). Surges themselves worked: 78 launched, 66 broke through, 64 dug in.
-- **The user's answer (6 Nov 2026): Bloom Nodes should use Overgrowth to hold off carriers.** Built (`16zzw_overgrowth.js`): a carrier's strike wing flies through the gate, so a gate sealed by Overgrowth now stops it (an off-screen carrier strike can't be launched across it, a live sortie can't be ordered across it, and one already on its way is called back). A Bloom Node with a hostile capital next door seeds Overgrowth on the gate between at once, from the Brood's stores or the surge mass, outside the usual two or three growths (one gate per node seeding at a time); it seals in 90 seconds like any other, and the far side's power can burn it off as before. The carrier itself can still come in (capitals don't use gates).
+- **The user's answer (6 Nov 2026): Bloom Nodes should use Overgrowth to hold off carriers.** Built (`316_overgrowth.js`): a carrier's strike wing flies through the gate, so a gate sealed by Overgrowth now stops it (an off-screen carrier strike can't be launched across it, a live sortie can't be ordered across it, and one already on its way is called back). A Bloom Node with a hostile capital next door seeds Overgrowth on the gate between at once, from the Brood's stores or the surge mass, outside the usual two or three growths (one gate per node seeding at a time); it seals in 90 seconds like any other, and the far side's power can burn it off as before. The carrier itself can still come in (capitals don't use gates).
 - **Also found (4 galaxies × 5 h):** every Bloom Node stays level 1 (the AI's module building, `devTick`, runs for the powers and the freeports but not the Brood); the Brood flies almost no capitals (2 Leviathans built in 20 galaxy-hours, 0.06 alive on average against 2 carriers per power: one at a time, none before minute 55, and rarely the kit); and the Brood has no answer to a capital next door (the powers' hunter groups, `threatTick`, don't run for it). Proposed: nodes grow, and the Bloom senses capitals (a Sporemaw hunting swarm at the carrier, the Leviathan to the node, an earlier and cheaper Leviathan). The user's answer is below (nodes grow and make capitals from raw ore); the hunting response isn't built.
 - **War check, Overgrowth guard alone (150 galaxies, 16 h):** Brood 40%, Ostrova 16%, Varkesh 15%, Halcyon 13%, unfinished 14%. Overshoots: the dial is `OG.guardMax` (most guard growths at once).
-- **The user (6 Nov 2026): "The Brood don't need parts or components: they convert raw ore into depot upgrades and capital ships. The Brood nodes upgrade with weapons, hull and shields, and make capitals."** Built (`16zzy_bloom.js`):
+- **The user (6 Nov 2026): "The Brood don't need parts or components: they convert raw ore into depot upgrades and capital ships. The Brood nodes upgrade with weapons, hull and shields, and make capitals."** Built (`322_bloom.js`):
   - **Nodes grow.** Every 60 to 100 seconds the Brood grows a module on one of its Bloom Nodes: weapons (the defence platform) or hull and shields (the hull and shield works), up to level 3 each, so a node climbs to depot level 3. Nodes facing an enemy (a hostile system or capital next door) are three times as likely to be picked. No crew (no life support needed).
   - (Superseded by the ore-for-everything rule below.) **The Bloom eats rock, not recipes.** A growth costs the mass of ore its kit would be made of (Alloy Plate is 3 t, and so on), in whatever ore the Brood has to spare: the node's own store first, then the hive's, most plentiful first (the hive keeps 150 Ferrite, 150 Cuprite, 100 Iridium and 50 Crystal back for its swarms), and last the hive's spare Alloy Plate and Conduit, digested back (60 plate and 40 conduit kept). The ore goes into the node's fortification (debris when it dies). Before this the Brood sat on thousands of tonnes of Iridium, Crystal, Aurorite and Vantium it had no use for, while Cuprite held everything up.
   - **Capitals grown at the nodes.** The Brood grows its Leviathan (one at a time, from minute 55) and Prowlers (up to 2) at the Bloom Node nearest the enemy with the fullest store, from the same mass of ore; the hive's old parts-based build is off (`CAP_BROOD_OWN`). In 3 galaxies × 5 h: nodes mostly at level 3, 3 Leviathans and 41 Prowlers grown, Brood capitals alive 0.53 on average (from 0.06).
 - **Overgrowth guard cap (150 galaxies each, full Bloom build; Brood / unfinished):** no cap 40% / 9%; 1 at once 14% / 9%; 2 at once 12% / 4%; 3 at once 19% / 4% (Ostrova 29, Varkesh 24, Halcyon 23). `OG.guardMax` is 3.
 - **Why the Brood stays under 20% (6 Nov 2026, 20 galaxies × 10 h):** it either snowballs or never starts. In the galaxies it lost, its peak was about 5 systems (median, 300 galaxies) and it held 1 to 4 at a time; in the ones it won, it had a Leviathan or two alive and its hive ore grew to 5,000 to 14,000 t. In every galaxy it lost it never grew a Leviathan: its hive sat at the swarms' reserve (about 450 t) all game, because node growth spent every spare tonne first (about 4,500 t an hour, mostly on nodes razed at level 1, about half by carriers), and 85% of its swarms still couldn't be kitted. Its ore: about 15,000 t an hour in (11,000 from its nodes' mining, 3,300 grazing, raid loot), out on swarms (6,000), node growth (4,500), new nodes (1,400), distress answers (1,400) and life support (1,200).
-- **The user's rules (6 Nov 2026): "All Brood ships are just made with ore. All Brood upgrades are made with just ore, they do not need parts or kits or anything. Rework the build priority order to make sure it has enough defence and then do upgrades to the nodes and then do capital ships."** Built (`16zzy_bloom.js`, rewritten):
+- **The user's rules (6 Nov 2026): "All Brood ships are just made with ore. All Brood upgrades are made with just ore, they do not need parts or kits or anything. Rework the build priority order to make sure it has enough defence and then do upgrades to the nodes and then do capital ships."** Built (`322_bloom.js`, rewritten):
   - **Ore, not parts, for everything.** When a Brood store (the hive, its muster, a node's store, the surge mass) is asked for a kit it hasn't got, it grows the missing parts there and then from its ore, by mass, most plentiful ore first. The ore changes kind but not mass; the ledger books the change as "Bloom transmutation" (`S.bxm`), so it stays exact. Node modules and capitals take the ore itself.
   - **Spending order:** 1. defence (garrisons at the hive and every node made up to strength, miners, the guard Overgrowth against carriers, ships answering an attack); 2. node upgrades (the next module, front nodes first, hull first); 3. capitals (Leviathan, then Prowlers); 4. everything else (swarms, surges, Seeders, ordinary Overgrowth, capital wings). Each step may only spend the hive's ore beyond what the steps before it still need (`bloomHold`); a node's own store pays for its own growth first.
 - **Balancing the all-ore Brood (150 galaxies each, 16 h; Brood / Ostrova / Varkesh / Halcyon / unfinished):** as built 53 / 12 / 11 / 9 / 13 (it runs away); swarms back to their old size (`BAL.brN` 2, up to 10) 51 / 13 / 13 / 14 / 8; grazing back to 300 cap and 6 a bite 34 / 21 / 21 / 22 / 0; one guard Overgrowth at a time 28 / 25 / 18 / 12 / 14; grazing back plus one guard 15 / 35 / 22 / 22 / 5; grazing back plus 2.0 bites a tick 31 / 27 / 18 / 17 / 5; **grazing 300 cap, 5 a bite, 1.6 bites a tick: 22 / 26 / 22 / 24 / 4.** Grazing is the dial once the Brood can use any ore. Set in `BAL` (`brGrazeCap:300,brGrazeN:5,brGraze:1.6`, from 450, 9, 2.7; grazing 3.2 after the Hollow Relay's removal, with the Trade Charter quartered). The bigger swarms (`BAL.brN` 5, `BRSW`) and the guard cap of 3 stay.
@@ -2723,7 +2723,7 @@ A review of everything decided above for gaps and conflicts, and the user's answ
 
 **Decided (user, 7 Nov 2026): upgrades in place go.** R&D replaces the Mk upgrades: systems become parts, and a better grade comes only from the maker that invented it.
 
-### The corporate economy, stage 1: money, buyers, tweaks, CEOs, failure (built 7 Nov 2026, `16zzz_corp.js`)
+### The corporate economy, stage 1: money, buyers, tweaks, CEOs, failure (built 7 Nov 2026, `325_corp.js`)
 The user (7 Nov 2026): "push the corporate code live". Stage 1 is the makers' money and lives; grades through R&D (replacing the Mk upgrades), the R&D stations, meetings, bulk orders and corporate missions are the next stages.
 - **Treasuries:** each maker's money is a wallet (`S.econ.treasury['corp_'+m]`, so the ledger counts it), capitalised at the start with 3,000 cr (4,000 from stage 2) by its home (its power, or the Compact for a freeport maker).
 - **Income:** every sale of its parts, on any market, less the station's 15% dues (kept by the station's owner). No maker's part sells below 15% over its component cost after dues (the profit floor raises some prices, most at the freeports).
@@ -2738,7 +2738,7 @@ The user (7 Nov 2026): "push the corporate code live". Stage 1 is the makers' mo
 - **Economy check (AI only, 2 galaxies × 16 h):** 1.5 failures and replacements a galaxy, about 28 tweaks and 3 CEO changes, about 5,700 cr of dividends; makers sell 1 to 5 parts an hour each; the ledger exact.
 - **Not in stage 1:** grades and R&D (stage 2, below), R&D stations and their attacks, meetings, bulk orders, corporate missions, merchants carrying parts, storage charges and markdowns, demand spikes and crazes, pilot share trading.
 
-### The corporate economy, stage 2: grades by invention (built 7 Nov 2026, `16zzza_rd.js`)
+### The corporate economy, stage 2: grades by invention (built 7 Nov 2026, `334_rd.js`)
 The user (7 Nov 2026): "R&D replaces Mk upgrades", then "Publish next phase".
 - **No upgrades in place.** A part or a system no longer goes up a grade at a dock (the Loadout's grade buttons and the hangar's upgrades are gone; training keeps them). A better part is a higher grade bought from the maker that invented it.
 - **Systems are parts.** Drives, reactors, shield emitters, fire control, armour, blast rigs, cargo holds and payload bays are made by makers too (simulation v10's line-up: drives Teal & Corvane, Ember, Coldwater Refit; reactors Archive, Spirewright, Ember; shields Archive, Brightline, Refit; fire control Wakefire, Spirewright, Marchgun; armour Teal & Corvane, Hold Foundry, Quicksilver; cargo holds Hold Foundry, Quicksilver, Prospecting; blast rigs Hold Foundry, Prospecting; payload bays Wakefire, Mirrorwater). At a dock, Loadout → a system lists the system parts you hold for it with **Install**: the new one goes in, the old one goes to your hold or hangar as a part (the systems ships come with are unbranded). Its recipe is the system's components at that grade, so the ledger only moves goods.
@@ -2808,7 +2808,7 @@ Five sub-bots (war-sim, economy, mp-test, training-mission, visuals; `.claude/ag
 - **Company colours: Crimson and Magenta kept (user).** Forest and Bronze were tried for an hour (to clear the hostile red and the target highlight) and dropped; a save holding one reads as the colour it replaced.
 - **Flight labels don't overlap;** edge arrows keep clear of labels and HUD panels. The gun line reads "600 ROUNDS"; the missile count shows once.
 - **Small windows:** below 900 px wide or 600 px tall the Command panel folds to its header and the stats and radar shrink.
-- **Makers' logos in the game.** A maker that fails and reopens keeps its accent (it still belongs to its home power) and takes one of 12 spare logos (an anvil, a gear wheel, a comet and its tails, a key, a lattice, a crane hook, a sextant, a swept wing of three feathers, a lightning bolt, a ringed planet, a turbine of three blades, a bridge span), never one another maker shows, preferring one not yet used in this galaxy; the News names it. Until the R&D stations carry their logo boards, logos show in the Corporations view (row and detail, on a dark board with an accent rim), the Market's made-by line and works list, and the Loadout. The art lives in `tools/previews/corp.py`; `tools/corp_logos_js.py` writes it into `src/js/16zzz_logos.js`; review sheet `tools/previews/corp_logos.png`.
+- **Makers' logos in the game.** A maker that fails and reopens keeps its accent (it still belongs to its home power) and takes one of 12 spare logos (an anvil, a gear wheel, a comet and its tails, a key, a lattice, a crane hook, a sextant, a swept wing of three feathers, a lightning bolt, a ringed planet, a turbine of three blades, a bridge span), never one another maker shows, preferring one not yet used in this galaxy; the News names it. Until the R&D stations carry their logo boards, logos show in the Corporations view (row and detail, on a dark board with an accent rim), the Market's made-by line and works list, and the Loadout. The art lives in `tools/previews/corp.py`; `tools/corp_logos_js.py` writes it into `src/js/328_logos.js`; review sheet `tools/previews/corp_logos.png`.
 
 ### Proposal: independent pilots (7 Nov 2026, for the user's OK; not built)
 **Why:** the user (7 Nov 2026): "AI soaks should work just like player purchases", and asked for a new AI pilot population (option 1) over retuning the makers. Today the only buyers of makers' parts in a galaxy without players are the powers' refits; the contractors who fly posted jobs are one-off ships with no purse, and your depot's crews exist only once a player hires them. So in an AI-only galaxy 10 to 12 of 12 makers lose 1k to 3k each over 4 hours.
@@ -2845,7 +2845,7 @@ The proposal above is agreed, with the user's answers to its questions:
 Build: stages 1 to 4 as listed, then the soak (target: AI-only galaxy at 4 h, most makers within ±1,000 cr, at most one failure) and a war check.
 
 ### Crews buy makers' parts; war check after the bug pass (7 Nov 2026)
-- **Your depot's crews shop like a pilot** (`16zzzb_aipilots.js`, economy bot). Half of a crew's wage is its own pay, kept in its own purse (up to a cap); the rest goes to the Compact as before. A hauling crew docked at a market to sell your goods buys one part per slot its work uses (hauler: cargo module; miner: mining laser; guard: laser or gun), grades up to your Contractor Rating, at the Market's price (`mkPartPrice`), off the station's shelf, the maker paid through `ceSale` and the price moved as a player's buy moves it. An old part goes back to the shelf; a crew shot down drops its purse to the Compact and its parts as debris. Ledger exact (`econfix.py`). This only helps galaxies with players' depots; AI-only galaxies wait for the independent pilots (proposal above).
+- **Your depot's crews shop like a pilot** (`337_aipilots.js`, economy bot). Half of a crew's wage is its own pay, kept in its own purse (up to a cap); the rest goes to the Compact as before. A hauling crew docked at a market to sell your goods buys one part per slot its work uses (hauler: cargo module; miner: mining laser; guard: laser or gun), grades up to your Contractor Rating, at the Market's price (`mkPartPrice`), off the station's shelf, the maker paid through `ceSale` and the price moved as a player's buy moves it. An old part goes back to the shelf; a crew shot down drops its purse to the Compact and its parts as debris. Ledger exact (`econfix.py`). This only helps galaxies with players' depots; AI-only galaxies wait for the independent pilots (proposal above).
 - **War check on merged main (600 galaxies, 16 h, neutral leaders):** Varkesh 26%, Halcyon 22%, Brood 22%, Ostrova 19%, unfinished 11% (65). Against the target (Brood 20, powers 25 each): Brood and Varkesh on target, Halcyon slightly low, Ostrova about 6 points low (it lost the Hollow Relay's tolls), and unfinished galaxies up from about 3% to 11% (the Brood ramp fix and capitals needing war to besiege both slow galaxies down). Not retuned yet.
 - Tests on merged main: quick suite all pass after a test fix (`regent.py` now clears the Station's distress during its calm period: a live Unbound raid had rightly kept the crew on guard); multiplayer suite all pass (`mp_guest_build` failed once under load and passed alone).
 
@@ -2908,9 +2908,9 @@ Some death traits share a name with a starting trait (Homebody, Safe Routes): a 
 - **`tools/tests/traits.py`** (quick suite, under a minute): trait names in every table and call, each leader trait's pilot profile and every pair's blend, rolls and neutral mode, event weights, live targeting and break-off for every power, the Unbound and every combat role, successions, Continue from a save, an hour of strategy; it carries the agreed pilot-trait tables and checks all 60 names once they're in the code. FAIL lines are bugs; GAP lines are designed but not built.
 - **First run (commit 0b90cc7): 74 passed, 4 failed, 23 gaps.** Failures: after **Continue** from a save, every side's pilots fly plain until a leader dies (`leadersInit` returns early on a saved galaxy and nothing else rebuilds `LEADP`); the profile's **`stay`** flag is never read, so Bloodthirsty's "stay and fight" does nothing. Gaps: break-off only for patrols, escorts and raiders; capitals, scouts, traders and drones never read a trait; Scheming, Wary, Loyal, Industrious and Kingmaker have no pilot effect; a founder's traits on declaring are not built. Not fixed: for the user's call.
 - **Seen on the way (economy bot's):** saving in flight and pressing Continue adds 15 Vantium each time.
-- **Fixed (user: "fix it"): Continue keeps trait behaviour.** `startWith` now rebuilds the pilot profiles from the saved leaders and the Dread Pirate (wrapper in `16g_leaders.js`). `traits.py`: 77 passed, 1 failed (the unread `stay` flag, waiting on the user), 23 gaps; `relations`, `dread`, `regent`, `declare`, `start_screen`, `load` pass.
+- **Fixed (user: "fix it"): Continue keeps trait behaviour.** `startWith` now rebuilds the pilot profiles from the saved leaders and the Dread Pirate (wrapper in `106_leaders.js`). `traits.py`: 77 passed, 1 failed (the unread `stay` flag, waiting on the user), 23 gaps; `relations`, `dread`, `regent`, `declare`, `start_screen`, `load` pass.
 - **Break-off wins over Bloodthirsty (user, 7 Nov 2026).** Asked whether a Bloodthirsty Dread Pirate should never break off (like Vengeful) or let its other trait's break-off win: "break off wins". The unread `stay` flag is removed from both profile builders; Bloodthirsty keeps its longer chase (×1.3), and with Superstitious or Paranoid its hurt ships break off. Vengeful leaders' pilots still never break off. Finishing jammed ships and hitting escorts first remain a gap.
-### Independent pilots and pilot traits: as built (7 Nov 2026, `16zzzc_indep.js`, `16zzzd_ptraits.js`)
+### Independent pilots and pilot traits: as built (7 Nov 2026, `340_indep.js`, `343_ptraits.js`)
 **Independent pilots** (stages 1 to 4 of the agreed design):
 - **Population:** 4 per freeport at the start (12 a galaxy), each with a name, home freeport, role (hauler, miner or fighter, weighted 4 : 3.5 : 2.5), a free light hull of its line, a 1,500 cr stake moved from the Compact (wallet `ind_<id>`) and its first part bought off its freeport's shelf. A newcomer every 20 to 40 minutes while a freeport has fewer than 4; at most 6 a freeport and 18 a galaxy. Credits and goods move exactly (ledger checked).
 - **Posted jobs:** the nearest free independent whose role fits (Supply and Haul a hauler, Mine a miner, Guard a fighter) signs on, named on the job ("Mara Venn, an independent"); its route starts where it is; the fee is paid into its purse. The one-off Compact or power contractor only when no independent is free.
@@ -2969,12 +2969,12 @@ The user: "A lot of changes have been made. Please run a bug sweep thoroughly th
 - **New guest test** (`mp_guest_sweep.py`): the week's systems from a guest's side: every screen including the Corporations view, upgrades in place and fabricating a maker's part refused, a maker's sale, a grade 2 part fitted and taken out, a system installed, the map panels. All pass.
 - **Fixed:** a ship's label (the target box, the scanner list) crashed for an Unbound capital (the Ravager, the Dread Pirate's ship: the Unbound aren't in the powers' table) and for a ship with no faction of its own (a guest saw it in the multiplayer tests); the News ticker crashed on a story filed under the Compact (a freeport maker's news) and an AI contractor's label on one of a pilot's own ships; a black-market run whose buyer's station had since been destroyed broke the freeport's Jobs list (it is no longer offered, and taking one that has just lost its buyer says the run is gone); taking out a graded part named it as its line's grade 1 part; the convoy messages and the Market's freighter list read a side's short name straight from the powers' table, so a pilot's own shipment home (it flies under the Compact) crashed them when it was destroyed or listed. Every such read now goes through `fShort(side)` (any side: a power, the Brood, the Unbound, the Compact, the player).
 - **The convoy test** (`mp_guest_convoy.py`) failed its raid checks, alone as well as in the suite, for two reasons in the test, not the game: the host syncs a guest every 5 s of game time, which with two pages on one machine is half a minute or more, so the guest hadn't heard of the test's convoy yet (the test now sends a sync); and it chose its two warring powers before the first strategic tick had set up relations (until then every pair reads as at war), so by the time the guest shot the freighter the powers were at peace and nobody paid (it now waits for that tick). With both, it passes. The game's own board and bounty were right throughout (the host, acting for the guest, listed the raid).
-- **Already fixed by the other chats' passes:** a guest's copy of the makers' names, traits and grades (`16zzb_mpfix.js`); the Install button on a guest.
+- **Already fixed by the other chats' passes:** a guest's copy of the makers' names, traits and grades (`256_mpfix.js`); the Install button on a guest.
 
 ### Makers ship their systems; systems on the Loadout ship (8 Nov 2026)
 The user: "I don't see drive, reactor, shield emitter, armor parts in the market … Cargo and payload bay either", and the systems "are just a list on the bottom of the layout, they should have a place in the image of the ship in the loadout screen".
 - **Why they were missing.** A new galaxy seeded about 50 systems over 9 stations; after that only each maker's home works built them, a few at a time, and most homes stalled within the hour when their market ran out of wire. Payload bays never appeared: grade 1 is built into every hull and has no recipe.
-- **Agreed: makers ship them** (`16zzzf_sysfreight.js`).
+- **Agreed: makers ship them** (`346_sysfreight.js`).
   - Out: every 1.5 to 2.5 minutes a maker with no freighter of its systems under way sends one from home to the market that lacks most of them (freeports and core stations first, where pilots dock most) (up to 4, aiming for one of each line on each shelf). A power's maker serves its own power's stations and the three freeports; a freeport's maker serves the freeports and each power's core station. The maker pays the carrier 40 cr + 10 a jump. It flies under the home's colours, so it is a real convoy (raided, escorted). What it lands goes on that market, and a sale there pays the maker as at home.
   - In: when the home lacks what its next systems take (wire, plate, coil, or what a Calibration Matrix, lattice or core is made of), the maker buys it at the nearest market with spare (keeping 8 there; never from a power at war with the home's owner), pays that market's price, and ships it home (up to 12 units a run).
   - A maker ships, and buys for its systems, only while it holds 1,500 cr above its reserve (in a first trial without that margin most makers sank to their reserve within three hours).
@@ -2989,7 +2989,7 @@ The user's design check: powers gather ore into components, then hulls, capitals
 - **Haul jobs: both kinds.** A *freight job* puts the goods in your hold: carry them to the destination by a deadline and deliver at its Jobs board. An *escort job* rides with the maker's freighter when nobody took the freight job.
 - **R&D:** funding (and the lab time of design) stays in the back end; **materials are a haul job**; **trials are flown by named NPC test pilots in the world**, not a pilot job.
 
-**As designed (built the same day, `16zzzf_sysfreight.js`):**
+**As designed (built the same day, `346_sysfreight.js`):**
 - **Every maker's line seeks buyers, not only systems.** A maker keeps one of each of its lines on the shelves it serves: a power's maker at its power's stations (systems) and core station (all lines) and the three freeports; a freeport maker at the freeports and each power's core station (all lines). A line that sold at a shelf in the last hour is kept at two there. A shelf holding a line that hasn't sold there for 2 hours sends one on to a hub that lacks it.
 - **Freight jobs** are posted at the source station's Jobs board (paid by the maker, shown as its job): *Freight for Wakefire: 3 parts to Coldwater Station*.
   - **Pay:** 40 cr + 15 a jump + 4% of the goods' value.
@@ -3025,7 +3025,7 @@ The user's design check: powers gather ore into components, then hulls, capitals
 - 1.3: 23 / 24 / 25 / 24 / 4
 - 1.0: 20 / 29 / 27 / 23 / 1
 **Set: 1.3.** The user: "Set it for 1.3 I like the even of it". The powers are even and the Brood is 3 points over its target.
-**Note for tune files:** set `BR0.brGraze`, not `BAL.brGraze`. The Brood's ramp (`broodRamp`, `16s_declare.js`) resets BAL's Brood dials from BR0 every tick, so a tune of BAL.brGraze does nothing.
+**Note for tune files:** set `BR0.brGraze`, not `BAL.brGraze`. The Brood's ramp (`broodRamp`, `142_declare.js`) resets BAL's Brood dials from BR0 every tick, so a tune of BAL.brGraze does nothing.
 
 ### Economy test: do slow makers fail and leaders' shares climb? (user, 8 Nov 2026)
 The user asked for a test: "Companies that do not react to the market fast enough or take too long with their R&D should fail due to cash flow or market stock price fall. Companies that react and have a high selling product or overtake the previous leader due to their R&D should see a surge and their stock price should climb."
@@ -3040,7 +3040,7 @@ The user asked for a test: "Companies that do not react to the market fast enoug
 - **Prices swing wildly:** the median hourly move is 17%, makers sit at the 1.0 floor 13% of the time, and boards replace a CEO 14 times a galaxy (two falling hours in a row).
 
 ### R&D can fail its trials; R&D is investment; the leader's premium (user, 8 Nov 2026)
-The user, after the economy test: "Add an R&D random roll for success in each launch window. And then we need to fix investment vs product launch." Built (`16zzzg_rdroll.js`, `ceHour` in `16zzz_corp.js`):
+The user, after the economy test: "Add an R&D random roll for success in each launch window. And then we need to fix investment vs product launch." Built (`349_rdroll.js`, `ceHour` in `325_corp.js`):
 - **The roll in the launch window.** When a project's trials end, it succeeds on 75% at grade 2, 65% at 3, 55% at 4 and 45% at 5. An Innovator CEO adds 10%, and each failed trial before adds 10% (the lab learns).
   - Failure: the prototype is broken back into its components (into the maker's own store) and the project goes back to a redesign (half the grade's design time), then new materials and another test flight. News: "… prototype failed its trials".
 - **The lab costs money while a project runs:** 60 cr an hour at grade 2, 150 at 3, 300 at 4 and 600 at 5, paid to the host station's owner. A slow or unlucky project drains cash.
@@ -3179,7 +3179,7 @@ The user: "All non-standard parts should have a weakness and a strength."
   - Mirrorwater missile and torpedo launchers −12% and −10% lock time, each −1% top speed;
   - Coldwater Refit missile launcher +1 a launcher, +15% lock time.
   Landing kits have nothing to vary, and the makers' "standard" lines are standard by name.
-- **Makers' systems carry a trait** (`16zzzh_systraits.js`, `SYS_TR`), acting on the pilot whose ship has the system installed:
+- **Makers' systems carry a trait** (`352_systraits.js`, `SYS_TR`), acting on the pilot whose ship has the system installed:
 
 | Maker | Drive | Reactor | Shield emitter | Weapons system | Armour | Cargo hold | Blast rig | Payload bay |
 |---|---|---|---|---|---|---|---|---|
@@ -3231,7 +3231,7 @@ The user: "Esc to close comms when it's what's used to get a cursor, probably no
 - Closing comms (Esc, the comms key again, or picking an option) gives mouse steering back, if comms was what freed it.
 
 ### Escort pay, formation flying and guard jobs for miners (user, 8 Nov 2026)
-The user: "Claim missions are like 1800, escort missions are like 180. Seems odd." Claim jobs pay a flat 400 cr fee plus 1,400 (unclaimed) or 2,600 (held); escorts paid 60 + 45 a jump + 4% of the cargo, a rate carried over from Driftgate 1 and never set against claims. Then: "Yes raise escort pay. Also when targeting the ship you're escorting there should be an autopilot that puts you in formation with that craft so that you both jump simultaneously and move across a sector together. Only breaking when there's enemy fighters or another mission you'd rather take." And: "Guarding a mining vessel it may not jump, so that pay should be in time increments", and "All miner pilots should be able to hire a guard/escort especially if they are going into deep space or unfriendly space." (`16zzzi_escort.js`)
+The user: "Claim missions are like 1800, escort missions are like 180. Seems odd." Claim jobs pay a flat 400 cr fee plus 1,400 (unclaimed) or 2,600 (held); escorts paid 60 + 45 a jump + 4% of the cargo, a rate carried over from Driftgate 1 and never set against claims. Then: "Yes raise escort pay. Also when targeting the ship you're escorting there should be an autopilot that puts you in formation with that craft so that you both jump simultaneously and move across a sector together. Only breaking when there's enemy fighters or another mission you'd rather take." And: "Guarding a mining vessel it may not jump, so that pay should be in time increments", and "All miner pilots should be able to hire a guard/escort especially if they are going into deep space or unfriendly space." (`355_escort.js`)
 - **Escort pay:** 150 cr a jump (was 45), plus the 60 cr base and 4% of the cargo. A 3-jump convoy with 2,000 cr of goods pays about 590; makers' escorts pay 60% of that. Claim jobs are unchanged and stay the best-paid single job (risk, a Control Marker, standing).
 - **Formation:** the host marks for each pilot the ship it is escorting or guarding in its system (`P.fmE`, sent to a guest in its pilot record). Target that ship and press J: autopilot holds a slot 150 m off its side and 110 m back and matches its speed (the hint bar shows *J formation*). When it jumps (it reaches its gate, or vanishes at one) and you are within 1.6 km, you jump with it, and on arrival you fall back in on it within 25 s (unless you take the stick first). Steering or thrust breaks off; so do hostile fighters within 2.5 km of you or it, which are targeted for you. Press J on it again to fall back in. Works for convoy escorts, the makers' freighters and test pilots, and guard jobs.
 - **Jumping together:** an escorted freighter that reaches its gate with its escort within 1.6 km jumps at once (it no longer waits for the galaxy's next 10 s tick), so the two arrive together and the jump counts for the escort.
@@ -3240,7 +3240,7 @@ The user: "Claim missions are like 1800, escort missions are like 180. Seems odd
 - **Tests:** `tools/tests/escort.py` (in the quick suite).
 
 ### Lair, Depot and Station kits (user, 8 Nov 2026)
-The user: the bases' recipes "should still be needed to create the kits, but they should be purchaseable on the market and be able to be slotted into Cargo slots. They should require a certain tonnage cargo space (large)." Answers: carried in the hold; "Constructor is not a player ship. So they should all only fit in the heavy hauler; it's end game stuff"; any ship that can carry one deploys it; "They are freely stocked at all stations." (`16zzzj_kits.js`)
+The user: the bases' recipes "should still be needed to create the kits, but they should be purchaseable on the market and be able to be slotted into Cargo slots. They should require a certain tonnage cargo space (large)." Answers: carried in the hold; "Constructor is not a player ship. So they should all only fit in the heavy hauler; it's end game stuff"; any ship that can carry one deploys it; "They are freely stocked at all stations." (`358_kits.js`)
 - **Items:** Lair Kit (1 Depot Frame, 6 Alloy Plate), Depot Kit (2 Depot Frames), Station Kit (1 Capital Keel, 2 Depot Frames, 1 Compact Seal). They weigh **150, 180 and 220 t**, and only a **Heavy Hauler's** hold takes one: an upgraded Medium Hauler's hold can pass 200 t, so the hull is the rule, not only the tonnage. Bought in another hull, a kit goes to your hangar and won't load. A Heavy Hauler (230 t) carries one kit at a time until its hold is upgraded. Kits are also fabricated at a dock from the recipe, like any component, and they are listed under Market → Components.
 - **Stocked at every market:** every power's and freeport's market has one of each kit while a pilot is docked there. Each is assembled from that market's own store, from the recipe's components or, where those run short, from what they are made of, down to ore. A bought kit is replaced. When no pilot is docked, unsold kits are broken back into exactly what they were made from, so the stock is never tied up and the AI economy is untouched. A kit the store can't make isn't shown: at the start the powers hold no Nullite, so their markets have no Station Kit until they do, while the freeports do. Prices follow the market's usual pricing at its value (about 1,600 cr for a Depot Kit at a power's core).
 - **Deploying:** a kit in the hold (or in the base's store, for an upgrade) stands in for the loose materials. It builds a Lair beside a rock, builds a Depot here (any hull: no Constructor), upgrades a Lair to a Depot, and upgrades a Depot to a Station. It is unpacked into its components at that moment and used as they would be. The loose materials still work as before.
@@ -3256,7 +3256,7 @@ The user: "When a player is going to buy a depot or station kit they have to fir
 - **Fees:** the four fee rates (sell price, buy offer, services, docking fee) set here are the defaults for every new base, with "apply to all my bases".
 - **Colour:** a hue slider (any hue at full brightness), kept at least 25° from the powers', the Brood's, the Unbound's and the Compact's hues. It replaces the eight-colour palette; an old save's palette colour carries over.
 - **Multiplayer:** each pilot has their own profile and treasury; a guest fills it in on the host through the usual `{t:'act'}` actions.
-- **Built (8–9 Nov 2026):** `16zzzk_profile.js` (profile, gate, treasury swap around the base business: depTradeTick, crewHire, crewTick, the posted jobs and their runs, crew runs, capBuild), the Profile tab, `coDefault(P)` for tests and old paths. The twelve logos (`CO_LOGO`, `coLogoSvg`) and the five new designs (`BM_DESIGNS`, `bmDesignOf`) come from the visuals bot; until they land the tab shows numbered placeholders and the six names. Tests: `tools/tests/profile.py`; the tests that build Depots call `coDefault` first.
+- **Built (8–9 Nov 2026):** `361_profile.js` (profile, gate, treasury swap around the base business: depTradeTick, crewHire, crewTick, the posted jobs and their runs, crew runs, capBuild), the Profile tab, `coDefault(P)` for tests and old paths. The twelve logos (`CO_LOGO`, `coLogoSvg`) and the five new designs (`BM_DESIGNS`, `bmDesignOf`) come from the visuals bot; until they land the tab shows numbered placeholders and the six names. Tests: `tools/tests/profile.py`; the tests that build Depots call `coDefault` first.
 - **Kits always stocked** (the user: "every station should always carry one of each kit"): a market whose store lacks an ore for a kit draws it from the other markets' stores, the freeports first, and gives it back there when an unsold kit is broken up. So the powers' markets carry a Station Kit from the start.
 
 ### War check after escorts and guard jobs (9 Nov 2026)
@@ -3264,9 +3264,9 @@ The user: "When a player is going to buy a depot or station kit they have to fir
 
 ### The profile's art: six base designs and twelve player marks (visuals bot, 8 Nov 2026; preview for approval)
 Built for "Your company profile" above; the profile screen itself is the main session's. Preview sheet: `tools/previews/base_designs.png` (`tools/previews/base_designs_sheet.py`).
-- **Base designs** (`BM_DESIGNS` in `16x_bases.js`; models in `tools/previews/base_designs.py`, in the pack as `by_d<N>_depot1-3` and `by_d<N>_core`): 1 Company standard (today's), 2 Wheel (a standing habitat wheel on an axle; the Station's wheel rides a keel that holds the pads), 3 Spire (a tall stepped tower with balconies and a needle), 4 Truss cluster (modules bolted into open cube frames, deliberately uneven), 5 Disc (a flat lens with a lit rim and docking slots), 6 Asteroid (built into a large rock: glass hab domes, docking arms, lights; the Station a bigger rock with the pads on its rim). Same company style and units as today's set; each Depot grows the same way (1 storage; 2 production and a hangar; 3 turrets, armour, a life-support ring) and every core keeps the five hardpoints, so the buildings attach unchanged.
+- **Base designs** (`BM_DESIGNS` in `160_bases.js`; models in `tools/previews/base_designs.py`, in the pack as `by_d<N>_depot1-3` and `by_d<N>_core`): 1 Company standard (today's), 2 Wheel (a standing habitat wheel on an axle; the Station's wheel rides a keel that holds the pads), 3 Spire (a tall stepped tower with balconies and a needle), 4 Truss cluster (modules bolted into open cube frames, deliberately uneven), 5 Disc (a flat lens with a lit rim and docking slots), 6 Asteroid (built into a large rock: glass hab domes, docking arms, lights; the Station a bigger rock with the pads on its rim). Same company style and units as today's set; each Depot grows the same way (1 storage; 2 production and a hangar; 3 turrets, armour, a life-support ring) and every core keeps the five hardpoints, so the buildings attach unchanged.
 - **Hooks:** `bmDesignOf(R)` (returns `R.design||1`; the main session wraps it to read the owner's profile), `bmDesign(R)` (the record, falling back to the standard set when a model is missing), `bmModel(R)`. The mesh cache key carries the design; a design change re-seats the turrets. Designs 2-6 carry their turret seats in the pack (`tp`: 6 on each Depot, 8 on each core), so the guns sit on the model.
-- **Marks:** twelve heraldic marks for player companies only, apart from every maker's and spare mark: a crown, an anchor, a spiral, a watchtower, a hawk with its wings spread, a star in a ring, crossed hammers, three waves, a shield and chevron, a trident, an hourglass, a fox's head. `CO_LOGO[i]` and `coLogoSvg(i,size,col,board)` in `src/js/16zzz_cologos.js`, written by `tools/corp_logos_js.py` from `tools/previews/cologos.py`; the profile stores the index.
+- **Marks:** twelve heraldic marks for player companies only, apart from every maker's and spare mark: a crown, an anchor, a spiral, a watchtower, a hawk with its wings spread, a star in a ring, crossed hammers, three waves, a shield and chevron, a trident, an hourglass, a fox's head. `CO_LOGO[i]` and `coLogoSvg(i,size,col,board)` in `src/js/331_cologos.js`, written by `tools/corp_logos_js.py` from `tools/previews/cologos.py`; the profile stores the index.
 - Test: `tools/tests/basedesigns.py` (every design builds as a Depot 1-3 and a Station with buildings, seats on the model, re-seating, fallback, the marks; screenshots to `DG_OUT`).
 - **Default profiles (9 Nov 2026):** a profile made by `coDefault` (a Legend start, the developer tools, tests) passes the gate but has no treasury, so its base business runs on the pilot's own credits until the treasury is opened from the Profile tab with the 100,000 cr deposit. Found when the Regent test's crew couldn't be hired from an empty treasury.
 - **Art approved** (the user, 9 Nov 2026: "Approved"): the six base designs and twelve logos on the preview sheet.
@@ -3278,20 +3278,20 @@ The user asked whether the powers mine Vantium and Aurorite. They do, up to 300 
 - **Spy on a maker's R&D (Black market):** while a maker runs an R&D project, a rival maker posts the job. Plant a limpet on the station that hosts the target's works (a scout, hold the limpet key within 600 m, as on a capital). Pay comes from the client. The client's next trial gets +10% (it learns from the rival's work), and the target hears of it. Heat: Light with the station's owner.
 - **Sabotage a maker's R&D (Black market):** while a maker runs an R&D project, its host station shows an **R&D lab** system (Shift+T picks it). Unlike the station's other systems it is an outside annex that can be hit with the shields up. Destroying it sets the project back: the stage it is in starts over. It is repaired when the project ends. A rival maker posts the job. Heat: Heavy with the station's owner (Severe at a core), and the station's turrets answer.
 - **Assassination (Black market):** the Dread Pirate hunt moves here from the main board. A power at war with another posts a contract on the enemy leader's flagship (Severe heat with that power; the usual succession follows). A rival maker posts a contract on a maker's CEO, who now flies a shuttle now and then between the works and a freeport. Shot down, the maker gets a new CEO and its share price takes a 10% knock.
-- **Built so far (9 Nov 2026):** ore requests and Riftstone buyers (`16zzzl_orejobs.js`, `tools/tests/orejobs.py`); Jobs → Black market now lists any job marked `bm` (the Dread Pirate hunt and its rumour moved there). Neither touches the AI economy (only a pilot's delivery moves goods), so no war check.
+- **Built so far (9 Nov 2026):** ore requests and Riftstone buyers (`364_orejobs.js`, `tools/tests/orejobs.py`); Jobs → Black market now lists any job marked `bm` (the Dread Pirate hunt and its rumour moved there). Neither touches the AI economy (only a pilot's delivery moves goods), so no war check.
 - **Changed (the user, 9 Nov 2026):** "Makers don't store those ores; they go to the powers to make the new components that makers need." A maker's request is delivered into its host's store (the power whose station holds its works, or the Compact at a freeport), paid by the maker, and posted when that store is under 40 (brought up to 60; one maker per host and ore at a time). Riftstone buyers are the powers (under 50 of an ore) and freeports whose makers' requests have gone unfilled for 10 minutes; makers no longer have buyers of their own. "Rift stone causes light heat everywhere if caught": Riftstone is contraband in every power's space, Ostrova included, at Light heat. "Spying is +20%." "Remove corporate station shields. They are defended by their own garrison and the powers' garrison": each maker's works becomes its own structure beside the host station (no shields, with the R&D lab), defended by the maker's security wing and the host's garrison.
-- **Built (9 Nov 2026):** the assassination contracts (`16zzzm_bmops.js`, `tools/tests/bmops.py`): leader contracts 4,000 cr from the client (on top of the existing bounty), Severe heat; CEO shuttles every 30–60 minutes to the nearest freeport and back, a rival's contract 3,000 cr, a new CEO and a 10% knock at the next valuation. Spying and sabotage wait for the makers' R&D stations (the user, 9 Nov 2026: build the approved stations of 6–7 Nov, with no shields, defended by the maker's own security and the host's garrison).
+- **Built (9 Nov 2026):** the assassination contracts (`367_bmops.js`, `tools/tests/bmops.py`): leader contracts 4,000 cr from the client (on top of the existing bounty), Severe heat; CEO shuttles every 30–60 minutes to the nearest freeport and back, a rival's contract 3,000 cr, a new CEO and a 10% knock at the next valuation. Spying and sabotage wait for the makers' R&D stations (the user, 9 Nov 2026: build the approved stations of 6–7 Nov, with no shields, defended by the maker's own security and the host's garrison).
 
 ### The makers' R&D stations: models and drawing (visuals bot, 9 Nov 2026)
 The approved stations of 6 Nov 2026 (`tools/previews/corp.py`) in the model pack and the renderer, with no shield (the user, 9 Nov 2026). The gameplay (placement, sub-systems, offline and escrow, spy and sabotage jobs) is the main session's.
 - **Pack** (`tools/rdstation.py`, read by `tools/build_models.py`; kind `base`, so each part keeps its centre and half-extent): `rds_halcyon`, `rds_varkesh`, `rds_ostrova`, `rds_free` (the tower: the CEO's launch bay at its foot, socket struts or Varkesh's pincer clamps, blank logo boards, two turret seats); `rdl_<style>_g2`..`g5` (a lab at its grade, built in its socket's frame, +z outward; Ostrova's brings its energy bridge back to the tower); `rdp_<style>` (an empty socket's lit pad; Ostrova a glowing node; Varkesh only under the lower spire, as approved).
 - **Points in each tower's entry** (packed like `tp` and `sub`): `tp` the two turret seats; `sub.cc` the control centre (Halcyon the glass dome, Varkesh the upper spire's window band, Ostrova the great middle segment, the freeports the drum's crown); `sub.bay` the launch bay; `sub.sock` the four sockets; `sub.lab` each lab's centre; `sub.logo` the boards (Varkesh has three, on its lower faces, as approved; the others four). Unpacked: `sk` [yaw, pitch, scale, pad] per socket, `lg` [yaw, pitch, size] per board, `bd` the bay's facing, `rr` the radius with four labs.
-- **Drawing** (`src/js/16zzzn_rdsdraw.js`): `RDS_STYLE(m)`; `rdsMesh(m,labs,offline)` builds and caches the station in the maker's accent (`MK_ACC`) over its home's hull colour, with its current mark (`mkLogoOf`, from `MK_LOGO`'s paths) lit on the boards; offline the accent, lights and windows dim. `rdsPoints(m)` gives the points in metres in the station's frame ({sockets:[{p,yaw,pitch,c}], cc, bay, bayDir, tp, logo, r}); `rdsAt(e,p)` puts one in the world. Entities `{type:'rds',x,y,z,q,m,labs,offline}` in `W.ents` draw in the world pass (a wrapper on `drawWorks`), with a flash when `e.lastHit` is recent. Scale `RDS.K` = 13 m a tower unit: about 50 m in radius with four labs, half a power depot.
+- **Drawing** (`src/js/370_rdsdraw.js`): `RDS_STYLE(m)`; `rdsMesh(m,labs,offline)` builds and caches the station in the maker's accent (`MK_ACC`) over its home's hull colour, with its current mark (`mkLogoOf`, from `MK_LOGO`'s paths) lit on the boards; offline the accent, lights and windows dim. `rdsPoints(m)` gives the points in metres in the station's frame ({sockets:[{p,yaw,pitch,c}], cc, bay, bayDir, tp, logo, r}); `rdsAt(e,p)` puts one in the world. Entities `{type:'rds',x,y,z,q,m,labs,offline}` in `W.ents` draw in the world pass (a wrapper on `drawWorks`), with a flash when `e.lastHit` is recent. Scale `RDS.K` = 13 m a tower unit: about 50 m in radius with four labs, half a power depot.
 - **Model check fixes:** parts the preview left hanging in space are held on: spokes for the rings round the masts, a rail under each row of the bay's guide lights, the test cell a back plate and its rails run on to the target ring, a mount for the test piece, a root for the freeport lab's radiators, Halcyon's crown mast down to its pod and a strut to each of its logo boards, the freeport socket trusses down to the drum. Ostrova's pieces float by design (its islands in `mdlcheck.py` are the floating segments, halos, bridges and guide lights).
 - Preview of the game's drawing: `tools/previews/rds_game_sheet.py` → `tools/previews/rds_game.png`.
 
 ### The makers' R&D stations in play (built 9 Nov 2026)
-The approved stations of 6–7 Nov (models and drawing by the visuals bot, above) are now in the galaxy (`16zzzo_rdstation.js`, `tools/tests/rdstation.py`), with the user's change of 9 Nov: no shields.
+The approved stations of 6–7 Nov (models and drawing by the visuals bot, above) are now in the galaxy (`373_rdstation.js`, `tools/tests/rdstation.py`), with the user's change of 9 Nov: no shields.
 - **Where:** in the maker's home system, 4.5 km from the host station, on its own side of it (the two makers of a home opposite each other), clear of the gates. Not dockable. Its labs are the product lines it has taken through R&D, highest grade first, with the current project's lab always shown (up to four).
 - **Systems:** control centre (1,600), a lab per socket (700), two turret mounts (450). Shots and lasers hit the system they pass through; the target panel lists them. Untouched for 90 s, a system mends 5% every 10 s.
 - **Defence:** its two turrets fire on anyone hostile to the host; when it is hit, its security wing (three fighters of the host's side) launches (once every 5 minutes), the host's garrison gets a distress call, and a contractor who fires on it is fair game for the host's ships for a minute. A grey area, not a crime: no standing lost.
@@ -3302,7 +3302,7 @@ The approved stations of 6–7 Nov (models and drawing by the visuals bot, above
 - **Pay and heat (the user, 9 Nov 2026):** "All black market jobs should pay well and cause heat except the ones affecting the Unbound." Assassination of a leader 8,000 cr (Severe heat with its power), of a CEO 5,000 (Heavy heat with the maker's home power), spying 3,000 (Light), sabotage 4,000 (Heavy) with the host power, a Riftstone sale 3.3 × the Riftstone's value a unit (was 2.2) and Light heat with the buyer's power on delivery (more if a patrol scans it). Where the power is the Compact (a freeport), its standing falls instead (heat ÷ 5). The Dread Pirate's hunt and its rumour bring none. Smuggling runs keep their heat-if-caught. A client posts a contract when it can pay it (was 1.5–2× the pay).
 
 ### The Smuggler's hold (user, 9 Nov 2026; built)
-The user: "Is there a cargo hold part that makes your cargo size smaller but harder to scan?" — "Add it at Scrapheart." (`16zzzp_smughold.js`, `tools/tests/smughold.py`)
+The user: "Is there a cargo hold part that makes your cargo size smaller but harder to scan?" — "Add it at Scrapheart." (`376_smughold.js`, `tools/tests/smughold.py`)
 - A cargo hold system, installed on the Loadout in place of the standard or a maker's hold: **−20% hold**, and **a customs scan that finds contraband comes out clear half the time** (before the hidden cargo container's own chance).
 - Unbound gear: made at Scrapheart from the Unbound's stores (a standard hold's makings, so the ledger counts it like any fitted hold) every 15 minutes while fewer than two are on its market; 3,500 cr (1,750 back). Not itself contraband.
 
@@ -3318,7 +3318,7 @@ The guest build test failed now and then at "Lair built": the guest saw a good s
 Every deep and quiet system has two Riftstone rocks (the two richest in Xenocrystal), as before.
 
 ### The four components, built (user, 9 Nov 2026: "Push the new components")
-Built as the revised proposal says (`16zzzq_components.js`, `tools/tests/components.py`):
+Built as the revised proposal says (`379_components.js`, `tools/tests/components.py`):
 - **Items:** Vantium Plating (2 Vantium, 1 Ferrite), Aurorite Cell (1 Aurorite, 2 Cuprite), Optic Array (1 Xenocrystal, 2 Cuprite), Thrust Vane (1 Iridium, 2 Ferrite). Traded on every market (Market → Components) and made by Fabricate.
 - **Who makes them:** the powers' works, keeping 80 Ferrite and 80 Cuprite (as their plate and conduit making does), up to 30 of each; freeports with production; and a maker's works from the station's ore when the market has none (like matrices). A maker whose host is short of Aurorite or Vantium asks for it to be mined, as before, so those requests now feed real parts.
 - **Where they go:**
@@ -3336,7 +3336,7 @@ Built as the revised proposal says (`16zzzq_components.js`, `tools/tests/compone
 - **Galaxy check** (4 h, with independent miners filling ore requests, `e345d46`): R&D launches 17 (10 without the miners, 18 before the components), graded parts on the shelves 44, about 86 parts sold an hour, every market with all three kits, the ledger exact.
 
 ### Standard parts and systems at every station (user, 9 Nov 2026)
-"I'm docked at Mirrorwater and standard parts aren't available. Standard parts should start at all stations with all systems with some stock." Simulation v6 (5 Nov) had settled that every station keeps the standard parts, but the corporations' conversion (`corpConvert`, after 3 Nov's "markets sell only corporations' parts") had turned them into makers' plain parts, so freeports such as Mirrorwater had none. Built in `16zzzr_stdparts.js`:
+"I'm docked at Mirrorwater and standard parts aren't available. Standard parts should start at all stations with all systems with some stock." Simulation v6 (5 Nov) had settled that every station keeps the standard parts, but the corporations' conversion (`corpConvert`, after 3 Nov's "markets sell only corporations' parts") had turned them into makers' plain parts, so freeports such as Mirrorwater had none. Built in `382_stdparts.js`:
 - Every power's and freeport's market starts with 3 of each standard part and 2 of each standard grade 1 system (drive, reactor, shield emitter, weapons, armour, cargo hold, blast rig); a power's depot keeps 1 of each. The makers' parts stay beside them.
 - Every 10 minutes a station short of one builds it from its own store (turning its own ore into plate, conduit or coil when needed); a power's depot that can't falls back on its power's warehouse, which spends ore only above the 80 Ferrite and 80 Cuprite the powers keep. Depots built during the game start empty and fill as goods allow (about three quarters of the kinds on the shelf two hours in).
 - A save from before gets the starting stock once on load (the ledger is rebased then, as at a new galaxy's start). The ledger stays exact otherwise.
@@ -3348,9 +3348,9 @@ Built as the revised proposal says (`16zzzq_components.js`, `tools/tests/compone
 - Jobs: the Sort button sits at the top of the job list, above the pay column, instead of at the far end of the kind filters.
 
 ### The Allegiance tab, pilot tags and your jobs in flight (user, 9 Nov 2026)
-- **Allegiance (dock tab), reorganised** ("move all of the 'you' items to the top, reorganise the Powers, Leaders and Standing side by side in two columns, rework the bonuses to be more concise"): at the top, everything about you: an audience or letters of marque where the dock offers them, your Contractor Rating, your standing with each power and the freeports with that power's heat on the same row, the Dread Pirate's bounty on you, your faction, your regent. Below, two columns: left, each power with its leader (title, name, traits, where it flies) and its bonuses in three short lines (Ships, Perk, Career), and the Unbound; right, the standing between the powers and the chronicle. `16zzzs_allegiance.js` (replaces the old chain of wrappers).
-- **Pilot tags** ("rather than saying Independent, use [I] [H] [O] [V] [U] [B]"): the contacts list tags every ship by side: [I] independents and the freeports' ships, [H] Halcyon, [O] Ostrova, [V] Varkesh, [U] the Unbound, [B] the Brood (your own ships none). An independent's label reads "[I] Name · what it's doing · trait", and a job it posts is issued by "[I] Name". `16zzzt_tags.js`.
-- **The jobs you're on, in flight** ("I can't see the job I'm currently on while in flight"): the HUD's orders card showed only a job picked with Select job. Freight, escorts, guard jobs, black-market runs and black-market contracts taken with their own button now each have a row there while they last: kind, what, where and how far, pay or progress. `16zzzu_myjobs.js`, test `myjobs.py`.
+- **Allegiance (dock tab), reorganised** ("move all of the 'you' items to the top, reorganise the Powers, Leaders and Standing side by side in two columns, rework the bonuses to be more concise"): at the top, everything about you: an audience or letters of marque where the dock offers them, your Contractor Rating, your standing with each power and the freeports with that power's heat on the same row, the Dread Pirate's bounty on you, your faction, your regent. Below, two columns: left, each power with its leader (title, name, traits, where it flies) and its bonuses in three short lines (Ships, Perk, Career), and the Unbound; right, the standing between the powers and the chronicle. `385_allegiance.js` (replaces the old chain of wrappers).
+- **Pilot tags** ("rather than saying Independent, use [I] [H] [O] [V] [U] [B]"): the contacts list tags every ship by side: [I] independents and the freeports' ships, [H] Halcyon, [O] Ostrova, [V] Varkesh, [U] the Unbound, [B] the Brood (your own ships none). An independent's label reads "[I] Name · what it's doing · trait", and a job it posts is issued by "[I] Name". `388_tags.js`.
+- **The jobs you're on, in flight** ("I can't see the job I'm currently on while in flight"): the HUD's orders card showed only a job picked with Select job. Freight, escorts, guard jobs, black-market runs and black-market contracts taken with their own button now each have a row there while they last: kind, what, where and how far, pay or progress. `391_myjobs.js`, test `myjobs.py`.
 - The Jobs detail's first button (e.g. "Buy & fit a Halcyon Control Marker") wraps instead of running past the panel's edge.
 
 ### Convoy raids by issuer, order keys for the sworn, Varkesh's perk (user, 9 Nov 2026)
@@ -3408,7 +3408,7 @@ A Front or Border depot posts up to three jobs at a time. They are listed only o
 5. Should the finder's fee for returned cargo exist at all, or should stolen goods stay a black-market matter?
 
 ### Depot missions and salvage: agreed and built (user, 9 Nov 2026)
-The user's answers to the proposal above: "1 should have their own category called 'Depot missions' and it tells the pilots they have to fly there to take them. 2 No. 5 salvage is fine." So front-line work and salvage are built, and the shortage buy orders are not. The proposal's other open questions go with what it proposed: only players take depot missions, and the premiums and the finder's fee are as written. `16zzzv_depotwork.js`, test `depotwork.py`.
+The user's answers to the proposal above: "1 should have their own category called 'Depot missions' and it tells the pilots they have to fly there to take them. 2 No. 5 salvage is fine." So front-line work and salvage are built, and the shortage buy orders are not. The proposal's other open questions go with what it proposed: only players take depot missions, and the premiums and the finder's fee are as written. `394_depotwork.js`, test `depotwork.py`.
 - **Front levels** (every 30 s, `S.dpf`):
   - Front: an enemy power or the Brood holds a neighbouring system, or the depot is damaged, raided, or was hit in the last 30 minutes.
   - Border: it borders a system its power doesn't hold.
@@ -3434,13 +3434,13 @@ The user's answers to the proposal above: "1 should have their own category call
 ### Control Markers always on the shelf (user, 9 Nov 2026)
 "Control markers should always be available, especially at the start of a galaxy there should be 2 control markers available for every faction." Markers used to be built at the moment of purchase from the station's plate and conduit, so a station short of either sold none. Now:
 - **Starting stock:** every station that sells a power's markers keeps 2 of each on its shelf from the galaxy's start. That's its own power's markers at a power's station or depot, and all three powers' at a freeport. The Market tile shows how many are in stock.
-- **Restocking:** like the standard parts (`16zzzr_stdparts.js`): from the station's own store, and at a depot from its power's warehouse.
+- **Restocking:** like the standard parts (`382_stdparts.js`): from the station's own store, and at a depot from its power's warehouse.
 - **Buying:** takes a shelf marker first, and builds one from plate and conduit only when the shelf is empty.
 - **Old saves:** a save from before gets the markers once on load (the ledger is rebased then).
 - **Test:** `stdparts.py`.
 
 ### Your charge targeted for you (user, 9 Nov 2026)
-"When taking guard missions [or escort] it would be helpful to target the ship being guarded when you're in the same sector as a friendly target." In the same system as the ship you guard or escort (`P.fmE`, set by the host), it becomes your target as you arrive, undock or take the job there, with a note that the autopilot key flies in formation. A target you picked yourself, or a hostile you're fighting, is left alone; whenever you have no target (the hostile is dead), your charge is targeted again. Host and guests alike (`16zzzi_escort.js`; test in `escort.py`).
+"When taking guard missions [or escort] it would be helpful to target the ship being guarded when you're in the same sector as a friendly target." In the same system as the ship you guard or escort (`P.fmE`, set by the host), it becomes your target as you arrive, undock or take the job there, with a note that the autopilot key flies in formation. A target you picked yourself, or a hostile you're fighting, is left alone; whenever you have no target (the hostile is dead), your charge is targeted again. Host and guests alike (`355_escort.js`; test in `escort.py`).
 
 ### The mining ring turns with its rock; scouts' beacon rigs; parts only on their hulls (user, 9 Nov 2026)
 - **The mining laser's ring** ("targeting doesn't work, ring seems to go wherever it wishes"):
@@ -3449,7 +3449,7 @@ The user's answers to the proposal above: "1 should have their own category call
   - **Multiplayer:** every rock's tumble now runs on the galaxy clock `S.T` rather than each client's sector clock, so the host, which cuts for its guests, and the guests see a rock turned the same way. Landing on rocks uses the same pose.
   - **Test:** `mlring.py`.
 - **Beacon rigs are never used up** ("it should not be used up when claiming a beacon"): fitted, a rig flips beacons as often as you like. Without one there are no flips (it used to hold one device a grade, restocked on docking).
-- **Every scout comes with a beacon rig** ("scout should come with a beacon rig"): taking up a scout hull (Scout, Pathfinder, the Unbound's skiff) at a station fits one, from your vault if you keep one there, else from the station's shelf with the hull. Once per hull: taken out by hand, it stays out (`16zzzw_scoutrig.js`).
+- **Every scout comes with a beacon rig** ("scout should come with a beacon rig"): taking up a scout hull (Scout, Pathfinder, the Unbound's skiff) at a station fits one, from your vault if you keep one there, else from the station's shelf with the hull. Once per hull: taken out by hand, it stays out (`397_scoutrig.js`).
 - **Parts only on their hulls** ("only scouts should be able to equip them, similar to mining lasers and blast chargers only on mining vessels"):
   - **Already true when fitting:** beacon rigs and limpet racks on scouts, mining lasers and charge launchers on mining hulls.
   - **The gap closed:** a new hull used to carry utility parts across into any empty slot, so a scout's rig could end up on a fighter. Now a new hull keeps only the utility parts that fit it (`utilOK`: rigs and racks on scouts, drone controllers on miners and haulers, Control Markers on fighters and bombers), and the rest go to the vault.
@@ -3460,7 +3460,7 @@ The user's answers to the proposal above: "1 should have their own category call
 - **Causes:**
   - A new hull carried across only the parts the old ship had, so a hauler or miner bought from a fighter had an empty Drone controller slot. No controller means no drones.
   - The drone bay refills at the automatic rearm when you dock, which runs before a hull bought, or a controller fitted, at that same dock.
-- **Fixes** (`16zzzw_scoutrig.js`):
+- **Fixes** (`397_scoutrig.js`):
   - Every miner and hauler comes with a Drone controller, the way scouts come with a beacon rig: from your vault if you keep one, else from the station's shelf with the hull. This happens once per hull taken up.
   - The bay is filled straight away when a hull is taken or a controller fitted.
   - Launching tops up a bay that isn't full (host, single player, and a guest's launch on the host), on the same terms as the rearm: your own drones from hold or vault first, then drones the station builds, at their price.
@@ -3476,7 +3476,7 @@ Asked "what key is it to use a Lair Kit": a contractor builds a Lair from Comms 
 - The operations list is empty for a contractor.
 - Backspace still drops a selected job.
 - The training courses keep the keys.
-- Code: `16zzzx_contractor.js`.
+- Code: `400_contractor.js`.
 
 ### O builds Lairs, Depots and Stations for a contractor (user, 9 Nov 2026)
 "I need O to work for establishing lairs, depots and stations. The comms command isn't working." *Supersedes the O part of "A contractor's O and P keys" above.*
@@ -3488,14 +3488,14 @@ Asked "what key is it to use a Lair Kit": a contractor builds a Lair from Comms 
   - the distress call.
 - **When it can't be done yet,** each entry says why: too far from a big rock, a system with a station or in a power's home space, no kit. A Depot or Station without a company profile asks you to fill it out first.
 - **The quick keys** show "O: Build here: Lair, Depot, Station". P still says orders are for sworn or declared pilots.
-- **Code and test:** `16zzzx_contractor.js`, test `ctrbuild.py`.
+- **Code and test:** `400_contractor.js`, test `ctrbuild.py`.
 
 ### Your Lair: a target, and a prompt while it builds (user, 9 Nov 2026)
 "The menu should just say O Build here", "I cannot dock at my Lair" ("it worked after a bit"), "it's not targetable though."
 - **Quick keys:** they read "O: Build here".
 - **Building:** a new Lair takes 60 s to build. Near your own Lair the prompt now says so with the seconds left, and once it's ready reads "E — dock at your Lair" (or "fly closer to dock").
 - **Targeting:** your own Lairs in the system are targets: in the target cycle, with a panel (level, stash, building or ready, hull, which powers have found it, how to dock). The autopilot flies you there.
-- **Code and test:** `16zzzx_contractor.js`; test `ctrbuild.py`.
+- **Code and test:** `400_contractor.js`; test `ctrbuild.py`.
 
 ### Your company on the Allegiance tab (user, 9 Nov 2026)
 "Need a set up my company screen added in the Allegiance menu, or am I missing something to be able to see the company screen?"
@@ -3507,7 +3507,7 @@ Asked "what key is it to use a Lair Kit": a contractor builds a Lair from Comms 
 
 ### Typing on the Company screen (user, 9 Nov 2026)
 "I can't type in the name box, it keeps stealing the cursor."
-- **Cause:** the Company screen redraws itself every second (`16n_holdings.js`), which replaced the text box being typed in.
+- **Cause:** the Company screen redraws itself every second (`127_holdings.js`), which replaced the text box being typed in.
 - **Fix:** while a text box, list or slider on the Company screen has the focus, the redraw waits. It resumes the moment you click a button or anywhere else.
 - **Covers:** the profile name, the brand designer and any other box there.
 - **Checked:** typing a full name at a normal pace, with the screen open for several seconds, keeps every letter and the cursor.
@@ -3517,7 +3517,7 @@ Asked "what key is it to use a Lair Kit": a contractor builds a Lair from Comms 
 - **The preview:** the Company screen's Profile tab shows the chosen base design on its right, turning slowly, in the chosen colour, with the design's name and description.
 - **Station or Depot:** a toggle shows it as a Station (with five buildings) or a Depot.
 - **How it's drawn:** by the game's own renderer, into a corner of its canvas at the start of each frame. It is copied to the preview and then painted over by the frame, so nothing shows on the main view.
-- **Code:** `16zzzy_coprev.js`.
+- **Code:** `403_coprev.js`.
 
 ### Base fees reworked: transaction %, services cr, docking cr (user, 9 Nov 2026)
 "Fees screen doesn't make sense, should be a per transaction fee, services fee (credits not percentage) and docking fee (default 0)"; asked, the transaction fee is a percent of each trade. *Supersedes the four fees of "your base's fees" (3 Nov).*
@@ -3548,16 +3548,16 @@ Asked "what key is it to use a Lair Kit": a contractor builds a Lair from Comms 
 ### Post jobs from your base's own screen (user, 9 Nov 2026)
 "Under the station menu we should be able to create jobs using the company treasury to pay for them."
 - **Where:** docked at a Depot or Station you own, its Station tab ends with **Post a job here**.
-- **What you set:** the posted-job kinds (Supply, Haul, Mine, Guard; `16zf_posted.js`), the good and amount, the bid (Low, Medium, Fast), and one Post button for this base. The button shows the fee and how soon a taker should come.
+- **What you set:** the posted-job kinds (Supply, Haul, Mine, Guard; `190_posted.js`), the good and amount, the bid (Low, Medium, Fast), and one Post button for this base. The button shows the fee and how soon a taker should come.
 - **Paying:** fees come from the company treasury once your company is funded (`coRun` around `pjPost`, `pjTick` and `pjFinish`); the tab shows the treasury.
 - **This base's jobs:** listed below with their status, and Withdraw on the open ones. The same jobs remain on the Company screen's Jobs tab.
-- **Code:** `16zzzz_dockjobs.js`.
+- **Code:** `406_dockjobs.js`.
 - **Checked:** with a funded company, docked at a new Depot, a Mine job posted from the tab appears in the list.
 
 ### Your Depot's miners (user, 9 Nov 2026)
 "Depots should not automatically mine; they should come with a few miners that then begin mining in that sector, and they have to be rebuilt if destroyed."
 - **Before:** a Depot (or Station) you own filled its store from the system's rocks at a flat rate, with no ships.
-- **Now:** it keeps a roster of 3 miners like the powers' depots (16zzn_miners.js).
+- **Now:** it keeps a roster of 3 miners like the powers' depots (289_miners.js).
   - Live, they fly out to the rocks and home to unload. Off-screen they mine at their share of the old rate.
   - No miners, no mining.
   - A miner shot down is gone with its kit. The depot builds another from its store (plate, conduit, any drones it can spare) every 4 minutes while the store holds the makings.
@@ -3565,12 +3565,12 @@ Asked "what key is it to use a Lair Kit": a contractor builds a Lair from Comms 
 - **On screen:** the depot's Station tab shows its miners.
 - **Hired crews:** your hired crews' miners work as before, on top of the roster.
 - **The ledger:** stays exact. A save from before (its kits hold the old recipe) is rebased once.
-- **Code and test:** `16zzzzb_depminers.js`; test `depminers.py`.
+- **Code and test:** `409_depminers.js`; test `depminers.py`.
 - **Not yet checked with a war check:** the Depot Kit's recipe grew, and the powers' stores build the kits.
 
 ### No depot mines without miners (user, 9 Nov 2026)
 "All depots, even faction depots, should not auto mine; they should use miners to get ore."
-- **Already true:** the powers' depots (and cores, the Brood's hives and held outposts) already mined through their rosters off-screen, and only by their flying miners live (16zzn_miners.js).
+- **Already true:** the powers' depots (and cores, the Brood's hives and held outposts) already mined through their rosters off-screen, and only by their flying miners live (289_miners.js).
 - **What was left:** a depot's store modules added a flat amount of ore every tick on top, miners or not. That bonus now also goes through the roster (scaled by its work), so a depot with no miners gets no ore at all.
 - **Your own depots:** see "Your Depot's miners" above.
 - **Not changed:** the freeports (not depots) still keep their flat extraction.
@@ -3581,7 +3581,7 @@ Asked "what key is it to use a Lair Kit": a contractor builds a Lair from Comms 
 - **What each lists:** a power lists every hull a yard builds and the Wraith, in its design, plus its signature hull (Gannet, Bombard, Vesper). The Unbound lists the Raider, Corsair, Plunderer, Skiff and Wraith.
 - **Flying one:** sets your ship's faction (its look, its design's stats and its names) to the one picked.
 - **Multiplayer:** works for guests too (the host applies it).
-- **Code:** `16zzzzc_devhulls.js`.
+- **Code:** `412_devhulls.js`.
 - **Checked:** the Bombard, Corsair, Gannet, Vesper, Ostrova Heavy Hauler and Unbound Skiff each fly, and the ledger stays exact.
 
 ### Your base's Station tab: Works, Jobs, Company (user, 9 Nov 2026)
@@ -3635,7 +3635,7 @@ Asked "what key is it to use a Lair Kit": a contractor builds a Lair from Comms 
 - **The control:** the dev menu has a system picker (every system, with who holds its station) and **Jump to system**.
 - **What it does:** undocks you if docked, then puts you in that system at once: 500 m from its station if it has one, else just inside a gate.
 - **Multiplayer:** a guest teleports on its own screen and the host moves its ship there.
-- **Code:** `16zzzzc_devhulls.js`.
+- **Code:** `412_devhulls.js`.
 
 ### Why a base is "under threat" (user, 9 Nov 2026)
 "Why is my depot considered under threat?" On the Company screen a base reads "under threat" when a power's, the Brood's or the Unbound's strike is aimed at it (an offensive event against its station), or "damaged" when its hull is under 60%. The label now says which: "under threat: Varkesh strike inbound (lands in 1:10)" or "…attacking", or "damaged (hull under 60%)".
@@ -3649,14 +3649,14 @@ a fixer's runs, quiet buyers (Riftstone), bounties. Test: orejobs.py.
 
 ### Crews in heavy hulls (9 Nov 2026)
 The user: "why can't we hire heavy fighters? Is that a limitation somewhere for a depot?" It wasn't a rule, just a
-hard-coded list of 8 hulls in three hire screens. Now one list, `CREW_HULLS` (16o_depots.js): the three miners, the three
+hard-coded list of 8 hulls in three hire screens. Now one list, `CREW_HULLS` (130_depots.js): the three miners, the three
 haulers, Light, Medium and Heavy Fighters, Bombers and Heavy Bombers. Your Contractor Rating gates each as before (Heavy
 Fighter and Bomber 4, Heavy Bomber 6). Combat hulls start as guards. Scouts stay off: no crew job uses them. Test: baserun.py.
 
 ### The Station line says what's missing (9 Nov 2026)
 The user: "I have a station kit but cannot build a station, I have setup my company properly." A Station Kit works (checked:
 company set, a Depot, the kit in the hold, O → Upgrade → done), but the build menu only said "fly to your Depot's system".
-The three things that stop it are now named on the line (`ctrStaWhy`, `kitWhere` in 16zzzx_contractor.js):
+The three things that stop it are now named on the line (`ctrStaWhy`, `kitWhere` in 400_contractor.js):
 - no Depot yet: "you need a Depot first: a Station grows from one" (a Lair becomes a Depot with a Depot Kit);
 - the kit waiting in a hangar: a kit bought outside a Heavy Hauler goes to that station's hangar, and the line names the
   station and says to carry it in a Heavy Hauler;
@@ -3666,7 +3666,7 @@ Test: ctrbuild.py.
 ### Declare works from the dock; a Station reads as a Station (9 Nov 2026)
 - The user: "Declare my faction doesn't seem to work either." The dock's Allegiance tab draws Declare and the alliance and
   tribute answers as Company buttons (`data-co`). The dock passed those to `coClick` only inside its Company tab, so the
-  click did nothing. They now go through on the Allegiance tab too (16zzzz_dockjobs.js). Test: baserun.py.
+  click did nothing. They now go through on the Allegiance tab too (406_dockjobs.js). Test: baserun.py.
 - The user: "I upgrade a depot to a station it says it did it, but I'm still looking at a depot." The model does change
   (`bmModel` follows `R.pst`; checked in a test). The dock line for your own base said "Your depot" either way and now
   says "Your Station".
@@ -3715,7 +3715,7 @@ parts it covers, the user chose everything buildable, systems included.
 - **Building:** Station → Fab → Your brand, at your own base (the owner only). Pick a grade, then each of your brand's
   parts and systems at that grade with its recipe and Make 1 / Make max, into the base's store. Making a standard part
   there still turns it into your brand's (unchanged).
-- **Code:** 16zzzzd_brand2.js.
+- **Code:** 415_brand2.js.
   - Items: `bp<N>_<kind>` and `bp<N>_<kind>_g<g>`; systems `sy_bp<N>_<slot>` and `sy_bp<N>_<slot>_g<g>`. They carry
     `brand:N`, never `maker` (no corporation's sales or R&D touch them).
   - An installed brand system is recorded as `P.sysm[slot]='bp<N>'`, and `sysTr` reads its traits from the brand.
@@ -3736,7 +3736,7 @@ Test: baserun.py.
 ### Holdings: a strike in transit shows jumps out (10 Nov 2026)
 The user: "it says it lands in 1666666666666666666666666662.20." A strike flying the lanes as a real fleet parks its event's
 `eta` at 1e12 (the fleet, `S.raids` with `.strike`, carries the timing), and the label printed it. Now
-`coThreatEta` (16zo_company2.js) reads the fleet: "N jumps out · about m:ss" (the next jump's time plus `RAID.hop` per jump
+`coThreatEta` (217_company2.js) reads the fleet: "N jumps out · about m:ss" (the next jump's time plus `RAID.hop` per jump
 left). Without a fleet it shows the event's eta only when it's a real time. Test: baserun.py.
 
 ### Brand R&D: your lines rise a grade by invention, like the makers' (10 Nov 2026)
@@ -3745,7 +3745,7 @@ the base's cap could be built). Then: "Add the R&D panel that follows the code w
 same as the corps."
 - Every brand line starts at grade 1 (a payload bay at 2, like the makers'); the name-only parts have no grades.
 - One project at a time per brand, for a line's next grade, from Company → Brand → (a part) → R&D. Following the makers
-  (16zzza_rd.js `RD`):
+  (334_rd.js `RD`):
   - **funding:** G2 750, G3 2,000, G4 4,500, G5 9,000 cr from the company treasury, to the Compact's yards for the lab. The
     lab goes up at your base with the highest workshop cap.
   - **design:** 15, 30, 45 or 60 minutes.
@@ -3758,7 +3758,7 @@ same as the corps."
 - The prototype's components are counted by the ledger while they sit in the lab (as the makers' are).
 - Guests can start R&D for their own brand while undocked (`brrd` is in `CO_REMOTE`).
 - The screen shows the running project across the top, and each part's researched grade in the list.
-- Code: 16zzzzd_brand2.js (`brRdStart`, `brRdTick`, `brResG`). Test: brand2.py.
+- Code: 415_brand2.js (`brRdStart`, `brRdTick`, `brResG`). Test: brand2.py.
 ### Your bases' turrets sit on the hull (visuals bot, 10 Nov 2026)
 The user: "the turrets are out of position, at least on the Disc station I just created." Three causes, on every design:
 the live turret's origin (where its head pitches) sat on the seat, so its turntable (13 units below the origin, 15 m at the
@@ -3770,7 +3770,7 @@ Spire's balcony seats under its level-3 ring, the Truss cluster's into its frame
   normal) in tools/previews/base_designs.py, snapped onto the hull in the pack, with a turret plinth there (a drum whose
   skirt reaches the hull all round, a dark deck, an amber edge, four marker lamps) on the four live seats. The pack keeps the
   plinth top as `tp` and the normal as `tn`.
-- The game (16x_bases.js `bmSeats`) stands each live turret on its plinth: origin `BM.tuLift` (13.2 x 1.15) up the normal,
+- The game (160_bases.js `bmSeats`) stands each live turret on its plinth: origin `BM.tuLift` (13.2 x 1.15) up the normal,
   `tu.n` the normal, and draw3D turns the mount along `tu.n` (12_render.js; other stations still face out from the centre).
   Hits on turrets (subLocal) use `tu.p`, so they match what's drawn; a re-seat clears the cached sub-system points.
 - Seats moved: the standard Depot's to the dome's shoulders, the hub's flank and the tank top; the Disc's between its
@@ -3787,7 +3787,7 @@ buildings, and each design's bare core was its Depot's shape at about the same s
   lesser spires on bridges round the tower; Truss cluster a lattice tower to a lit command pod with a dish and two big lit
   hab spheres outside the frame; Disc stacked saucers (a second lens on a tall column); Asteroid a habitat ring round the
   crown dock and a moonlet on a lattice bridge. Buildings still attach at BM_HP (they draw 25% bigger with the core).
-- **Docking ports are the model's own collars** (pack `pt`, 16x2_basemods.js wraps portName and mdlPorts): one on each
+- **Docking ports are the model's own collars** (pack `pt`, 163_basemods.js wraps portName and mdlPorts): one on each
   Depot, 2-5 on each Station. Before, every player base used the Driftgate 1 depot's three ports, rings hanging 124 m out
   (inside the bigger cores). base_seats_check.py checks each port sits on its collar and its lane keeps 40 m off the turrets.
 - **Development modules stand on the base** (the coordinator, after Job 1's report: "a player Depot's development modules
@@ -3803,7 +3803,7 @@ buildings, and each design's bare core was its Depot's shape at about the same s
 ### Your company's logo on your bases (visuals bot, 10 Nov 2026)
 The user: "The company logos should show somewhere on the company depots and stations." Every player Depot and Station now
 carries its owner's mark (the profile's logo, `P.co.logo` into CO_LOGO) on boards lying on its hull, in the company's colour
-(`coCol`), lit: a dark plate with a coloured rim and the glyph in lit tiles (16x3_baselogos.js). The glyph is rasterised once
+(`coCol`), lit: a dark plate with a coloured rim and the glyph in lit tiles (166_baselogos.js). The glyph is rasterised once
 per mark from its SVG path (a canvas, Path2D, 40x40, runs merged into rectangles); the board mesh is cached per mark and
 colour, so two companies' bases differ and a change of mark or colour shows at once. Each base model has its board spots in
 the pack (`lg`: centre, normal, half-size; base_designs.logo_spots): the model seen along 74 directions as a depth map,
@@ -3815,7 +3815,7 @@ Sheet: tools/previews/base_logos_game.py. Test: basedesigns.py.
 The user: "The preview should include the station model as well so depot and station." The base design preview (Company
 → Profile, and the dock's Company tab) now draws both side by side, each turning: a full Depot (level 3) and a Station
 with its five buildings. Each carries the company's logo boards in its chosen colour, placed as on a live base. The
-Station/Depot toggle is gone. Code: 16zzzy_coprev.js (`coPrevOne`).
+Station/Depot toggle is gone. Code: 403_coprev.js (`coPrevOne`).
 
 ### Station buildings on the Works tab; Holdings tells buildings and modules apart (10 Nov 2026)
 The user: "In the company screen under holdings my station shows buildings open all across the board but I've already built
@@ -3896,12 +3896,12 @@ War check (war bot; build `c7c21f3`, 600 galaxies, 16 h, `PPORT=mw`, neutral lea
 The user: "incoming raids should also be in the overview of a depot or station." Docked at your own Depot or Station, the
 Overview tab now opens with a red line when a strike is on its way ("Raid incoming · a strike from <who> is on its way to
 <base> (N jumps out · about m:ss)") or attacking ("Under attack"). It uses the same `coThreat` / `coThreatEta` as Holdings
-(16zo_company2.js, a `homeHtml` wrapper). Test: baserun.py.
+(217_company2.js, a `homeHtml` wrapper). Test: baserun.py.
 
 ### Rift Shard on a part with no trait (10 Nov 2026, review)
 Found in review. Since the Brand screen gave the name-only parts (landing kit, beacon rig, launch rack, cargo scanner,
 hidden hold) an empty entry in `BR.step`, a Rift Shard used while upgrading one of them picked a trait from an empty list
-and threw. It now says the shard burned out, as it did before (16zi_small.js `pupr`).
+and threw. It now says the shard burned out, as it did before (199_small.js `pupr`).
 
 ### Proposed, not agreed: onboarding, war length and system texture (11 Nov 2026)
 The user, after the review and rating: "Design the onboarding, suggest how long a war would need to last, not all 46 need
@@ -3935,7 +3935,7 @@ all of them, we'll need to go step by step through that." Then, asked:
 - **System texture:** each system reviewed with the user one at a time before any is built.
 
 ### The first hour, for every pilot (11 Nov 2026)
-Built from the decision above (16zzzze_firsthour.js, 16zq_jobs2.js, 13_hud_dock_map.js). Test: firsthour.py.
+Built from the decision above (418_firsthour.js, 223_jobs2.js, 13_hud_dock_map.js). Test: firsthour.py.
 - **The starter ship arrives armed.** A new pilot (and a joining guest) starts with rounds, rack and charges full, so the
   first dock no longer bills "Rearmed: 600 rounds for 90 cr". A new pilot starts with the full 1,800 cr.
 - **The Overview's next step.** Where "Ready now" had nothing, it shows one step with a button (`nextStep`):
@@ -3996,8 +3996,8 @@ whether to rebuild them or drop them, the user: "Sand colored same as the powers
 pilots and freeport traders fly the three powers' hull designs in the Compact's sand colour; the old kit ship models go
 once nothing draws them. With the graphics pass (stage 4); gameplay sizes and stats stay each class's own.
 ### The guided start, built (11 Nov 2026)
-Built from "Decided: onboarding as a Training option" above. Code: `16zzzzf_guide.js` (new), with one line each in
-`13_hud_dock_map.js` (the dock's tab list asks `gdHide('bm')`), `16zzzc_indep.js` (`indNew(sid,role)`), `16zq_jobs2.js` and
+Built from "Decided: onboarding as a Training option" above. Code: `421_guide.js` (new), with one line each in
+`13_hud_dock_map.js` (the dock's tab list asks `gdHide('bm')`), `340_indep.js` (`indNew(sid,role)`), `223_jobs2.js` and
 `14_save_start_legend_training.js` (the two lesson fixes below). Test: `guide.py` (in the quick suite).
 - **The entry.** First in the Flight school list: "Guided start: your first contract". It presses Launch for you (same
   callsign check, freeport, role, hull, welcome and first save) and puts a guide on the pilot: `P.guide` (step, role, home,
@@ -4062,7 +4062,7 @@ Built from "Decided: onboarding as a Training option" above. Code: `16zzzzf_guid
   - the Mote's top lance ran through its canopy;
   - the Kite's, Osprey's and Mote's guns hung clear of the hull;
   - the Bombard's cannon was an open pipe.
-- **Shots leave from the muzzles, in the drawing only.** The pack carries each model's muzzles (`g`), mining heads (`ml`) and turret seat (`ts`). A shot is simulated from the point it always was; its drawing starts at the muzzle and eases onto the true path in 0.15 s, its tail growing out of the muzzle (`gfxShot`, `gfxShotPos` in `16zzzzf_gfx.js`), with a short muzzle flash. Mining beams are drawn from the mining heads. Aim, hits and balance are untouched.
+- **Shots leave from the muzzles, in the drawing only.** The pack carries each model's muzzles (`g`), mining heads (`ml`) and turret seat (`ts`). A shot is simulated from the point it always was; its drawing starts at the muzzle and eases onto the true path in 0.15 s, its tail growing out of the muzzle (`gfxShot`, `gfxShotPos` in `424_gfx.js`), with a short muzzle flash. Mining beams are drawn from the mining heads. Aim, hits and balance are untouched.
 - **The live turret.** `gturretMesh` is a smaller, shaped turret (a turntable and yoke that only turn, a trunnion block and twin guns that pitch on it; the Brood's is grown). It stands on the model's own seat: a plinth on the Condor, Maul, Obelisk and Wrecker, a fairing or pod on the Warhound and Sentinel, the tail spine on the Harrier, a mound of flesh on the Sporemaw and Thresher. The turrets modelled into the Harrier, Warhound and Sentinel are gone (a tail boom and a tail sensor block keep those two hulls' boxes). **The turret mount point moved** (`turMount`: where turret shots start and the gunner sits): from (0, 0.2 or 0.28, -0.38) for every hull to each hull's seat plus the trunnion height.
 - **Point-defence turrets on capitals** (`capital_designs.pd`) are shaped too, on the same seats, and `Mesh.seat_parts` builds a pedestal under any whose foot ended above the hull (the Ironclad's stood 0.027 clear of its belt).
 - **Missiles and torpedoes** have a finned body (`mslMesh`), drawn along their flight in front of the old streak and glow.
@@ -4080,7 +4080,7 @@ The hulls players fly most, looked over part by part after the nozzles and guns 
 - **Not changed:** Ostrova drives stay small (their look); the Wraith is still coarse; escorts' torpedoes still drop from under the hull rather than from a tube.
 
 ### The Compact's ships fly the powers' designs, in sand (visuals bot, 12 Nov 2026)
-The user, 11 Nov 2026: **"Sand colored same as the powers."** The fifteen Driftgate 1 kit ships are not rebuilt. Every ship that drew one (freeport security and traffic, independent pilots, anything on the neutral side) now draws its class in one of the three powers' designs, painted in the Compact's sand (`src/js/16zzzzf_gfx.js`: `meshFac`, `czLine`, `czPick`).
+The user, 11 Nov 2026: **"Sand colored same as the powers."** The fifteen Driftgate 1 kit ships are not rebuilt. Every ship that drew one (freeport security and traffic, independent pilots, anything on the neutral side) now draws its class in one of the three powers' designs, painted in the Compact's sand (`src/js/424_gfx.js`: `meshFac`, `czLine`, `czPick`).
 - **Which design:** the one its home freeport's Shipyard sells for that class (`S.yardRoll`, rolled once per freeport and kept in the save): an independent pilot's home port; otherwise the freeport of the system the ship is in; otherwise a freeport picked by the system's name. No dice: the same ship draws the same design every frame, and the design is found again the same way after a save and load (nothing new is saved). Checked in the built game: 12 of 12 independents draw `S.yardRoll[home port][class]`, and a fresh copy of every neutral ship in the system picks the same design as the live one.
 - **Gameplay unchanged:** class, stats and hit size are the class's own. The powers' Swift and Fang are 0.95x and 1.04x the Light Fighter's radius when a power flies them; a Compact ship drawn as one keeps the class's radius. One thing follows the drawn hull: `shipBelly` (how low a landed ship sits on a rock) reads the drawn model, so it now reads the power's design.
 - **Every place the old models were used:** the world draw, engine flares, wrecks (`mf`), `shipBelly`, and any other side that asks for one of these classes with no model of its own (it gets a power's design too). The Unbound keep their own designs for every class (art test). Hull names and tags on a Compact ship still give the class ("Light Fighter"), not the design's name.
@@ -4091,7 +4091,7 @@ The user, 11 Nov 2026: **"Sand colored same as the powers."** The fifteen Driftg
 ### Graphics pass, stage 5: turret seats on stations, depots, freeports, the Haven and the defence platform (visuals bot, 12 Nov 2026)
 The user, 11 Nov 2026: **"Careful on the turrets, some of them are floating above their hulls."** Stage 2 seated the ships' turrets; this is the stations'.
 - **What was wrong:** the powers' stations and depots, the three freeports and Scrapheart Haven had no seats. The game put each live turret at the middle of whichever face lay furthest out in a fixed direction, with its up pointing away from the station's centre. Measured (`tools/stseats.py --old`): 60 of 60 fail. Every turntable was sunk 15.2 m into what it found; most stood on an edge (0 to 7 of 12 rim points over hull); leans up to 47 degrees. The defence platform's turrets (a station's Defence works) were worse: 12 of 12 hung 8 m over the gun deck upside down, their up pointing at the platform from the station above.
-- **Seats:** each of the ten models now carries a barbette for every live turret it can have (6 on a station and the Haven, 4 on a depot, 12 on a freeport): a low drum with a chamfered rim and an accent band, its foot let into the hull. `tools/stseats.py` finds each spot: rays are sent at the hull from all round; a spot is kept if the hull is solid under the whole turntable, nothing stands in or close round the turret's space, the guns have open sky (most of 24 rays out to 75 degrees run 70 m clear), and it is 38% of the station's size (never under 55 m) from every docking port, the rule since `16zw_ports.js`. Each of the directions the game used to spread the turrets in takes the best spot near it, so the turrets are spread round the station as before. The pack keeps each seat's deck point and normal (`sp`); the game stands the turntable on the deck, upright to the hull (`stSeats`, `16zzzzf_gfx.js`).
+- **Seats:** each of the ten models now carries a barbette for every live turret it can have (6 on a station and the Haven, 4 on a depot, 12 on a freeport): a low drum with a chamfered rim and an accent band, its foot let into the hull. `tools/stseats.py` finds each spot: rays are sent at the hull from all round; a spot is kept if the hull is solid under the whole turntable, nothing stands in or close round the turret's space, the guns have open sky (most of 24 rays out to 75 degrees run 70 m clear), and it is 38% of the station's size (never under 55 m) from every docking port, the rule since `241_ports.js`. Each of the directions the game used to spread the turrets in takes the best spot near it, so the turrets are spread round the station as before. The pack keeps each seat's deck point and normal (`sp`); the game stands the turntable on the deck, upright to the hull (`stSeats`, `424_gfx.js`).
 - **A forward depot** is a depot drawn at 80/105 of its size with two of its four turrets: they take two opposite seats and are drawn at 80/105 too, so they fit the seats.
 - **The defence platform:** its turrets stand upright on the gun deck's top, at the same places round the deck but 0.60 of the platform's size out instead of 0.74 (8.7 m nearer the middle), where all two, four or six clear both the deck's kerb and the fire-control block. The drum stacks moved to the deck's corners; the braces hang from the deck's underside and the keel block reaches the deck (both had hung loose).
 - **Measured now:** 90 of 90 pass (78 station seats, 12 on the platform): gap 0.0 m, 12 of 12 rim points on the deck, tilt 0. Docking ports: the same before and after on all ten models (to 0.1 m); nearest turret to a port 61 m (Varkesh forward depot) to 176 m. No model's box changed.
@@ -4107,7 +4107,7 @@ The parts the game draws without a model. Stage 2 already gave the live turret a
 
 ### Game length: the dials are in, at today's values (12 Nov 2026)
 The user (11 Nov): "game length needs to extend to 12-14 hours with the option to go longer"; built after the graphics
-pass. Step one is the dials, with no change in play yet (16zzzzg_length.js; test length.py):
+pass. Step one is the dials, with no change in play yet (427_length.js; test length.py):
 - A galaxy carries `S.glen`: 'std' for every new galaxy, 'long' as the option; a save from before has none and keeps the
   old rules ('legacy').
 - `LEN_SET[glen]` holds the setting's dials, read into `LEN` every strategic tick:
@@ -4172,7 +4172,7 @@ Asked which rule change to test next toward 12 to 14 hours (overstretch, tougher
 - **Standard** (`LEN_SET.std`, every new galaxy unless Long is picked): 24 systems held for 30 minutes, and no win before hour 6. Quick look (120 galaxies, 30 h): median 7.7 h, the powers' wins 9.6 h, none before hour 6, the Brood 24%, Halcyon 22, Varkesh 28, Ostrova 20, 5% unfinished.
 - **Long** (`LEN_SET.long`): 24 systems held for an hour, and no win before hour 10. Quick look (120 galaxies, 40 h): median 11.0 h, the Brood 22%, Halcyon 19, Ostrova 26, Varkesh 27, 6% unfinished. More than half of the galaxies end at exactly hour 11 (the floor plus the hold): the leader has usually already won and waits the floor out.
 - **A galaxy saved before the setting** has no `S.glen` and keeps 20 systems for 10 minutes.
-- **Start screen:** step 6, "Game length", under the ship choice (`#glens`, built by `16zzzzg_length.js` after the start layout); the choice is kept in `dgbeyond.glen` and stamped on the galaxy by `newGame`. A guest reads the host's setting from the galaxy it is sent.
+- **Start screen:** step 6, "Game length", under the ship choice (`#glens`, built by `427_length.js` after the start layout); the choice is kept in `dgbeyond.glen` and stamped on the galaxy by `newGame`. A guest reads the host's setting from the galaxy it is sent.
 - **Wording:** the map's "Galaxy control" line adds the length and "no win before hour N" until the floor passes; the start screen and the Pilot's Manual state the rule.
 - Test: `length.py`. The 600-galaxy war check on Standard is recorded below when it finishes.
 
@@ -4204,7 +4204,7 @@ Console, seat, table and door positions, `BRIDGE.cons`, `BR_SOLID` and the overl
 The user supplied two sound files: "one is the countdown for jumping one is the sound effect of jumping."
 
 - **The clips.** The countdown file is three 420 Hz beeps a second apart and a 720 Hz beep at 3.0 s. The jump file is 11.4 s: a quiet charge, the blast at 4.80 s, a tail to about 9.5 s. `tools/snd_add.py DIR` cuts them into the pack as `cdBeep`, `cdGo` and `hjump` (9.6 s), encoded like the rest (mono, 22.05 kHz, 48 kbit MP3); the pack grows from 353 to 430 KB. The source files are not in the repository: their names follow Pixabay's pattern, whose licence allows use in a game without credit but not passing the files on by themselves. `build_snd.py` would not carry them, so rerun `snd_add.py` after any full rebuild of the pack.
-- **In play** (`16zzzzh_jumpsnd.js`; the gate countdown in `11_player.js` calls `gjCount`, `gjCharge` and `gjGo`):
+- **In play** (`430_jumpsnd.js`; the gate countdown in `11_player.js` calls `gjCount`, `gjCharge` and `gjGo`):
   - The charge starts 4.85 s before the jump (0.15 s into the 5-second hold), so the blast lands as the ship jumps. 4.85 s is where the blast starts in the clip once a browser has decoded it.
   - The low beep sounds at 3, 2 and 1 seconds to go, and the high beep with the blast, as in the user's file. The counts at 5 and 4 are silent under the rising charge.
   - Leaving the approach, losing alignment or being jammed fades the charge out in a quarter of a second.
@@ -4218,7 +4218,7 @@ The user supplied two sound files: "one is the countdown for jumping one is the 
 ### Gate jump: the gate powers up, the jump lasts as long as its sound, and the countdown follows the sound's clock (14 Nov 2026)
 The user, on the first version of the jump sounds: "timing on the jump sounds is a little off, the build up needs a visual at the gate showing that powerup and the 'jump' animation doesn't last long enough with the sound".
 
-- **The gate powers up with the charge** (`gateFx`, `gateChK`, `gateDiscA`, `gateDiscC` in `16zzzzh_jumpsnd.js`; drawn from `12_render.js`). The level runs from 0 as the charge sound starts to 1 at the jump: the twelve emitters light one after another round the ring, each throwing a beam toward the centre that reaches further as the charge builds; a core of light grows at the centre and pulses faster; sparks are drawn inward; the ring's film brightens. At the jump the core flashes and a ring of light is thrown outward. Only the gate the pilot is using shows it.
+- **The gate powers up with the charge** (`gateFx`, `gateChK`, `gateDiscA`, `gateDiscC` in `430_jumpsnd.js`; drawn from `12_render.js`). The level runs from 0 as the charge sound starts to 1 at the jump: the twelve emitters light one after another round the ring, each throwing a beam toward the centre that reaches further as the charge builds; a core of light grows at the centre and pulses faster; sparks are drawn inward; the ring's film brightens. At the jump the core flashes and a ring of light is thrown outward. Only the gate the pilot is using shows it.
 - **The jump is longer:** 2 s out through the ring (was 1.3) and 2.2 s of streaks on arrival (was 1.1), 4.2 s in all against the sound's 4 s of blast and tail. The streaks come up in 0.4 s (was 1.1 s after a 0.25 s wait). `JUMP_OUT` and `JIN.d` are used only by the pilot's own jump and its picture.
 - **The ship lunges with the blast.** It used to drift to the ring's centre for 0.55 s after the jump began, so the blast sounded and nothing moved. It now leaves at 320 m/s in the first frame (through the ring's centre while the ring is ahead, then along the axis) and builds to about 6 km/s. This is my reading of "a little off"; the user did not say which part.
 - **The countdown follows the sound's clock while the charge plays** (`gjCharge`). The game's clock can run behind real time when frames are slow, and the sound cannot, so the beeps and the jump could land late against the clip. A gap of over a second (the game was paused) restarts the clip at the right place.
@@ -4262,7 +4262,7 @@ The user, on 0.17 s plus the output delay: "the flash is just a touch late now".
 The user: "ai npcs jumping through a gate while pilot is in sector I dont' need to see all the beams and the flash but they should do something rather than blink out of existence".
 
 - **Before:** an AI ship charged at the gate for 5 s with a growing glow, then was removed with one flash where it sat, 60 m short of the ring (a trader was removed 260 m short, with no charge at all).
-- **Now** (`gateOutFx`, `gateGhostMesh`, `gateGhostFx` in `16zzzzh_jumpsnd.js`): the ship is still removed from the world at once, so nothing in the game changes (tokens, cargo, tests of who is where). What stays for 0.6 s is a picture of it (`W.gouts`): the hull lunges to the ring's centre in 0.16 s and on through it, stretching along its line of flight, with a streak of its side's colour behind; as it crosses, the ring gives a small flash and its film pulses. No beams and no burst: those stay the pilot's own.
+- **Now** (`gateOutFx`, `gateGhostMesh`, `gateGhostFx` in `430_jumpsnd.js`): the ship is still removed from the world at once, so nothing in the game changes (tokens, cargo, tests of who is where). What stays for 0.6 s is a picture of it (`W.gouts`): the hull lunges to the ring's centre in 0.16 s and on through it, stretching along its line of flight, with a streak of its side's colour behind; as it crosses, the ring gives a small flash and its film pulses. No beams and no burst: those stay the pilot's own.
 - **Where:** `npcGateJump` (flights, haulers, ships leaving, contract and crew runs, independents) and traders reaching a gate (`traderThink`). A ship more than 700 m from a gate, or one that warps out away from a gate (a sortie called home), keeps the old flash.
 - **Arrivals:** a ship that appears beside a gate still has its own flash; the gate's film now pulses with it (`fxWarp` wrapper, within 650 m of a gate).
 - **Not done:** a guest pilot does not see the picture, because the host runs the AI and a guest only sees the ship vanish from the snapshot. No sound was added.
@@ -4284,7 +4284,7 @@ The user: "the cockpit on the cairn is off the hull". The Ostrova medium hauler'
 The user: "on the title screen separate the animated ship from the station. Two different animations, leave the station where it is and have the ship model spin through the various axis so you can see it fully".
 
 - **Before:** the chosen ship sat at the lower left of the title picture, swaying a little and bobbing, under a station that turned slowly; the two read as one scene and the ship only ever showed one side.
-- **Now** (`stShowQ`, `ST_SHOW` in `16zs_start2.js`): the station is where it was, with its slow spin. The ship has its own place, centred under it and a little larger, and its own animation: from its three-quarter pose it makes one full turn about each of its axes in turn (round to either side, a loop nose over tail, a roll), 5 s each with eased starts and stops and 0.7 s still between. A full turn ends in the starting pose, so the three follow on without a jump, and every face of the hull comes round in about 17 s.
+- **Now** (`stShowQ`, `ST_SHOW` in `229_start2.js`): the station is where it was, with its slow spin. The ship has its own place, centred under it and a little larger, and its own animation: from its three-quarter pose it makes one full turn about each of its axes in turn (round to either side, a loop nose over tail, a roll), 5 s each with eased starts and stops and 0.7 s still between. A full turn ends in the starting pose, so the three follow on without a jump, and every face of the hull comes round in about 17 s.
 - With reduced motion set in the browser the picture is still, as before.
 
 ### Title picture: the ship in its own panel, under the station's title (14 Nov 2026)
@@ -4294,7 +4294,7 @@ The user: "move the ship animation further down below the title of the station a
 The user: "cockpit on the fang overlaps with the hull from some angles".
 
 - **Cause:** not the model. `mdlcheck.py` and `mdlgaps.py` are clean on `dz_fang`, and in flight the canopy stands clear of the hull. The title screen's pictures were painted triangle by triangle, back to front, onto a 2D canvas (`stDraw`). That has no depth buffer, so a thin part lying on a large face is painted over by the face from some angles: the Fang's slit canopy on its flat-topped hull is the plainest case. It only showed once the ship began turning through every axis.
-- **Now** the station and the ship on the title screen are drawn by the game's own renderer (`stGL` in `16zs_start2.js`): the models go into a corner of the 3D canvas at the start of the next 3D frame, before that frame clears it; the corner is read back, the background colour is made clear, and the result is laid over each panel's 2D backdrop of glow and stars. Same poses, places and sizes as before; the light is fixed from the upper left front. The ship's rim mesh is drawn too, as in flight.
+- **Now** the station and the ship on the title screen are drawn by the game's own renderer (`stGL` in `229_start2.js`): the models go into a corner of the 3D canvas at the start of the next 3D frame, before that frame clears it; the corner is read back, the background colour is made clear, and the result is laid over each panel's 2D backdrop of glow and stars. Same poses, places and sizes as before; the light is fixed from the upper left front. The ship's rim mesh is drawn too, as in flight.
 - **Fallback:** if the 3D canvas is smaller than a panel, the old painter is used.
 - Tests: `start_screen.py` and `load.py` pass. Checked by eye on the Fang at twelve moments of its turn, old against new.
 ### Floating parts seated across the ship models (visuals bot, 14 Nov 2026)
@@ -4333,8 +4333,8 @@ The user: "read coop lessons from Ace of Airways and make sure to run through yo
 7. *Drawing by guessing ahead:* **needs the user.** `clientWorld` draws other ships at the last snapshot plus velocity times its age, eased in, with no cap on the age; the host's stand-ins (`netWorld`) do the same capped at 0.25 s. So a ship that turns is drawn overshooting and snaps back, and during a stall every ship keeps coasting. Smallest change: cap the age in `clientWorld` at 0.25 to 0.5 s; the full fix (drawing 0.1 s in the past between two real snapshots, as Airways does) is a new scheme.
 8. *A guest's hits judged on the host:* **needs the user.** A guest's own shots are drawn locally but do nothing; the host fires the guest's guns from its stand-in (`netWorld`, `fire(e)` when the input says the trigger is down), a ping and the stand-in's lag behind what the guest aimed at. Smallest change, as Airways: the guest reports its hits (target id, damage, weapon) and the host checks them (alive, hostile, in range, damage capped per second) and applies them through `damageShip` under `runAs`, its own copies of that guest's bullets ignoring ships.
 9. *A silent cap:* **partly fixed.** Transport drops are now counted (`MP.nst`, above). Rate guards (flares one per 4 s, fire only with input under 0.6 s old) are deliberate and not counted.
-10. *State inherited by a new game or system:* **bug, fixed.** The Jobs-here count on the quick-keys line (`cjCnt`, `16zza_cjobs.js`) was keyed on the world's clock only; a new system's clock starts at zero, so after a jump it kept the last system's count until the new clock passed the old one (a guest makes a new world at every jump). It is now also keyed on the world. The module-level caches keyed on `S.T` (`BSC`, `CE_FAIR`, `SYF_W`) compare for equality and `BSC`/`SYF_W` also on `S`: fine.
-11. *Between "over" and the debrief:* **two bugs, fixed.** (a) `galaxyWon` deleted `dgbeyond.save.v1` on every pilot's browser; in a shared galaxy that key is the pilot's unrelated solo save (`save()` never writes it online). It is now kept, except for a host whose shared galaxy came from that save. (b) After a win the host's step stops, so a guest who joins or reconnects gets no `won` message and sat in a frozen galaxy with no word why. A guest now shows the win screen when it is welcomed into a won galaxy, without counting the win twice in its record (`16zzzzi_coop.js`).
+10. *State inherited by a new game or system:* **bug, fixed.** The Jobs-here count on the quick-keys line (`cjCnt`, `253_cjobs.js`) was keyed on the world's clock only; a new system's clock starts at zero, so after a jump it kept the last system's count until the new clock passed the old one (a guest makes a new world at every jump). It is now also keyed on the world. The module-level caches keyed on `S.T` (`BSC`, `CE_FAIR`, `SYF_W`) compare for equality and `BSC`/`SYF_W` also on `S`: fine.
+11. *Between "over" and the debrief:* **two bugs, fixed.** (a) `galaxyWon` deleted `dgbeyond.save.v1` on every pilot's browser; in a shared galaxy that key is the pilot's unrelated solo save (`save()` never writes it online). It is now kept, except for a host whose shared galaxy came from that save. (b) After a win the host's step stops, so a guest who joins or reconnects gets no `won` message and sat in a frozen galaxy with no word why. A guest now shows the win screen when it is welcomed into a won galaxy, without counting the win twice in its record (`433_coop.js`).
 12. *Back into the session:* **fine.** A downed guest respawns (`rpDeath`, `clientRespawn`); a docked one undocks into the running world; one who left rejoins with the same pid (`hJoin`); a repeated hello replaces the old link's record and respawns its ship; the host leaving hands over (`hostGone`, `takeOver`); `quitGame` is the clean way out.
 13. *Same spot / names:* **bug, fixed** for gates: every pilot came out of a gate at the same point on its axis, so two pilots through together arrived inside each other. In a shared galaxy each pilot's arrival is now set 70 m off the axis by its place on the roster (the first, normally the host, on the axis as before; `doJump` wrapper). Names: **fine** (the callsign goes with the hello; a taken name is refused).
 14. *Spoiling another's content:* **fine** as far as checked: kills pay by damage share (`payKill`), boards are open to all, the Guided start is host-only and refuses a guest with a message. **Unsure:** an order (escort, guard) from a guest sworn to the same power can be given to another pilot's hired wingman (`hostRecv` 'order' checks only the side).
@@ -4342,7 +4342,7 @@ The user: "read coop lessons from Ace of Airways and make sure to run through yo
 
 **The leads.** The jump sound, countdown and gate beams run on the jumping pilot's own screen, a guest's too; other pilots see the jumping ship's real lunge through its pose. The shield-hit hot spot is now also drawn on a guest's own ship where a replayed shot strikes it (`damageShip`; the flash itself came from the host already). The game length reaches the guest with the galaxy and is now applied the moment it joins (it waited for a 3-second timer). The title-picture hook in `draw3D` does nothing once a game runs (`stWant` is set only by the start screen). The "next step" card, brand screens, job grouping, raid alerts, miner labels and the Station kit read synced state or go through `dockAction`/`CO_REMOTE`; no host-only path found.
 ### Controller support (21 Nov 2026)
-The user asked for controller support ("Also add controller support"). Built in `src/js/16zzzzi_pad.js` (wrappers on `frame`, `steerInput`, `kb`, `fmMan`); small edits: the roll line in `11_player.js` (`PADIN.roll`), `keysNow` in `13_hud_dock_map.js` (`kb('subCycle')`), the Controller section and `#padList` in the manual (`page.html`). Test: `tools/tests/pad.py` (fake pad), in the quick list.
+The user asked for controller support ("Also add controller support"). Built in `src/js/436_pad.js` (wrappers on `frame`, `steerInput`, `kb`, `fmMan`); small edits: the roll line in `11_player.js` (`PADIN.roll`), `keysNow` in `13_hud_dock_map.js` (`kb('subCycle')`), the Controller section and `#padList` in the manual (`page.html`). Test: `tools/tests/pad.py` (fake pad), in the quick list.
 - **Mapping** (one table, `PAD_MAP`; Xbox names, PlayStation names follow the pad). Buttons alone / LB held / Back held (Back tapped alone = galaxy map):
   RT fire, fire, fire; LT thrust, brake, thrust; RB afterburner, track, pick a system (Shift+T); A act, nose target (G), comms; B missile, swarm, distress; X nearest hostile, cycle hostiles, join operation; Y mine, nearest rock, sign on to order; D-up switch gun, detonate, next order; D-down flares, cancel charges, drop order; D-left previous target, mining tool, stealth; D-right next target, jam mode, target attacker; L3 autopilot, flight assist, none; R3 camera, auto-level, sound; Start manual, company, touch buttons. Left stick steers, right stick rolls (X) and zooms the chase camera (Y).
 - **Every action goes through the key handler:** a button sends the physical key bound to the action as a synthetic key event, so rebinding and all the keyboard path's rules apply; only steering and roll are fed in analog (`steerInput`, which the bridge and gun seat also use). Triggers are digital (threshold with hysteresis), not analog thrust: thrust has no throttle to scale.
@@ -4379,20 +4379,20 @@ The drive flares follow the recorded nozzles (`ex`), each sized by its nozzle, s
 - **Officers:** every officer of the company can use the war room. To build: ranks, and ways to promote, demote, kick,
   ban and lower the standing of members.
 - **AI overseer:** you can appoint one. It takes over running the company or faction, including while you are out flying.
-- **A declared faction's own standing** (built 28 Nov 2026, `16zzzzzn_facstand.js`): seeded from the founder's standing when
+- **A declared faction's own standing** (built 28 Nov 2026, `538_facstand.js`): seeded from the founder's standing when
   declared; the founder's actions and the faction's ships count in full, a member's at 35%; proposals, tribute, audiences,
   docking and hostility read it; the founder's personal record is kept beside it. Members are pilots with `P.fmem` (joining a
   player faction is still to be built).
 - **Declaring a faction** (decided 28 Nov 2026): the founder chooses the faction's brand trait for its hulls as part of
   declaring, and every ship of the faction changes to the Freehold designs.
-- **Joining a player's declared faction** (built 28 Nov 2026, `16zzzzzo_facjoin.js`): a pilot who isn't sworn to a power or
+- **Joining a player's declared faction** (built 28 Nov 2026, `541_facjoin.js`): a pilot who isn't sworn to a power or
   the Unbound, doesn't lead a faction and isn't barred applies from the Allegiance tab; the founder accepts or turns it down
   (applications last 30 minutes). A member (`P.fmem`) joins as a Recruit, its actions move the faction's standing at 35%,
   the faction's enemies are its enemies, and it can't declare, take a power's flag or declare for the Unbound until it
   leaves. The founder can remove a member, or remove and bar; a member can leave and apply again at any time; a faction
   that falls or is dissolved frees its members. Rank ladder on the roster: Recruit, Pilot, Officer, Commander, Founder
   (what each may do comes with the war room and the AI overseer).
-- **The Freehold line in the game** (built 28 Nov 2026, `16zzzzzp_freehold.js`, models packed as dz_*): declaring takes a
+- **The Freehold line in the game** (built 28 Nov 2026, `544_freehold.js`, models packed as dz_*): declaring takes a
   brand trait (one strength +12%, one weakness -12% among hull, shields, reactor, speed, agility, weapons; older declared
   factions set it on the Allegiance tab). Founder and members fly the 'freehold' design line (a design line only, never a
   side or power); a hull bought anywhere is built to it; leaving or the faction falling puts the old line back. Every
@@ -4402,7 +4402,7 @@ The drive flares follow the recorded nozzles (`ex`), each sized by its nozzle, s
   on as one for 2.4 s, 90% of a torpedo's damage in all with torpedo multipliers on capitals and stations, a 14 s cooldown,
   and turning cut to 12% while it fires.
 
-## The Corvette (decided 29 Nov 2026; built 29 Nov 2026, see src/js/16zzzzzu_corvette.js and after)
+## The Corvette (decided 29 Nov 2026; built 29 Nov 2026, see src/js/559_corvette.js and after)
 The biggest ship a pilot flies directly: about three fighter lengths, half an escort. One hull per line (Halcyon, Varkesh,
 Ostrova, the Unbound, the Brood, the Freehold line), always **three module sockets** (top and both flanks), no fourth: no
 upgrade adds one (user: "Keep it always at three"). Modules are real parts (built from components, bought, sold, kept in the
@@ -4677,7 +4677,7 @@ Ostrova 49% (was 44%), Varkesh v Ostrova 50% (was 52%); Brood v Halcyon 41%, v V
 ## Halcyon's Charter dividend (30 Nov 2026)
 User: "give Halcyon aligned players a credit bonus". A pilot sworn to Halcyon earns 5% more on every credit paid to it by a
 power, the Compact, the pirates or a maker (jobs, bounties, contracts, sales), paid from Halcyon's treasury (HAL_DIV,
-16zzzs_allegiance.js); its own company's payments don't count. Offsets Halcyon's ships being the slightly weaker line live
+385_allegiance.js); its own company's payments don't count. Offsets Halcyon's ships being the slightly weaker line live
 (Varkesh beats Halcyon 54%).
 
 ## Trade Charter halved; Unbound scavenged ships (30 Nov 2026)
@@ -4685,7 +4685,7 @@ Halcyon's Trade Charter at half rate (BAL.halProsp .005 -> .0025, halImp .0025 -
 every change of 30 Nov (traits only, shields +10%, Ostrova weapons, halved Charter): Ostrova 34%, Varkesh 23%, Brood 22%,
 Halcyon 19%, none 1%; median 7.2 h, 90% by 22.3 h.
 User: "The unbound. Each ship when built gets a random +12% strength and random -12% weakness ... scavenged together ships."
-unbScav (16zzzzzg_unbjoin.js): one strength and one different weakness from hull, shields, reactor, weapons, speed, agility,
+unbScav (514_unbjoin.js): one strength and one different weakness from hull, shields, reactor, weapons, speed, agility,
 kept through refits (docFit). Live, 400 fights: the Unbound still win 4% against perk-less ships (was 3%): their scrap hulls,
 not their perks, make them weak.
 
@@ -4712,7 +4712,7 @@ losses, raidOdds, prwSkirmishes, resolveCapHit token rolls) are to be deleted on
 
 ## Balance to the baselines (overnight 30 Nov - 1 Dec 2026)
 The user set baselines for every area of combat (combat design doc, "Baselines" table) and asked for the game to be tuned
-to them overnight, then a galaxy run for winner shares. Live fights only; levers in `src/js/16zzzzzzzzz_bal3.js` plus:
+to them overnight, then a galaxy run for winner shares. Live fights only; levers in `src/js/613_bal3.js` plus:
 - Torpedoes: no damage to fighters (TORP_SMALL 0, user); per-class multipliers TORP_VS escort 45, destroyer 3, carrier 11
   (were 5/4/4); escorts' own torpedoes x25 on escorts, x0.6 on destroyers; carrier wing torpedoes x1.75. TORP_K (base, which the
   Lancebreaker follows) stays 1; stations', outposts' and works' torpedo damage unchanged.
@@ -4739,7 +4739,7 @@ time in 400 s (baseline: a coin flip in 2-3 min), a lone raider catches a freigh
 - Destroyer main cannon slower (cooldown 6 s, was 4); escort torpedo reload 8 s (was 12); the x0.6 cut on escort torpedoes
   against destroyers is removed. (Why escorts could never win: about 290 a hit against about 6,200 hull and shields, 10 shots
   a minute at best, dead in about 60 s.)
-- The Unbound build up to 3 forward lairs (16zzzzzzzzzz_unblairs.js) at least 3 jumps from the Wrack, where hostile convoy
+- The Unbound build up to 3 forward lairs (616_unblairs.js) at least 3 jumps from the Wrack, where hostile convoy
   routes pass, paid from their stores (LAIR.cost); each launches raids and prowls with the haven's reach. No model in open space
   yet and nothing attacks them: open question.
 - Constructor parties fly with four fighters, weighted to Medium and Heavy (was three patrol picks).
@@ -4762,7 +4762,7 @@ None of these has been measured yet; every live result before them is out of dat
   top of their torpedoes and point defence. More Unbound patrols in deep space: prowl rate .04 (was .02), up to 8 out (was 5),
   deep systems weigh 6 in their pick (was 3), and each lair tries for a prowl at 4% a check (was 2%).
 - (1 Dec 2026, user) Escort main battery removed again: it is the fallback if faster torpedoes don't fix escorts against destroyers.
-- (1 Dec 2026, user) Scout before you strike (16zzzzzzzzzzz_intel.js): a side attacks only on intel no older than 15 minutes
+- (1 Dec 2026, user) Scout before you strike (619_intel.js): a side attacks only on intel no older than 15 minutes
   (sensors: covOf; the Brood: its space and neighbours, its swarms, its own scout; completed recon orders). Without it the powers
   post a recon order on the jobs board (at most 2 at a time) and send a scout; the Brood sends its scout. With it, planOffensive
   sizes the strike by the live-fitted model to an expected 65% win, from 4 up to 10 ships (the Brood up to 16), and passes the
@@ -4781,7 +4781,7 @@ None of these has been measured yet; every live result before them is out of dat
 - Destroyer point defence back to normal accuracy (4 guns kept) now torpedoes are faster.
 
 ### Planetfall: the hotel room (1 Dec 2026)
-The user: "On planets. Add a 'Hotel room' choice when docked on a planet dock. If someone chooses that for 100cr they get to go relax in a hotel room." Built the way the bridges are (`16zzzzzzzh_hotel.js`, after the bridge modules).
+The user: "On planets. Add a 'Hotel room' choice when docked on a planet dock. If someone chooses that for 100cr they get to go relax in a hotel room." Built the way the bridges are (`607_hotel.js`, after the bridge modules).
 - **Where:** docked at any pad of a colony, the Overview carries a card, **Hotel room · 100 cr**. It is refused with a note if you hold less than 100 cr.
 - **The fee:** 100 cr, once per stay, by `transfer()` from the pilot to the colony's owner (the Freeport Compact at a colony of your own). Counted credits; `ledger()` is unchanged by a stay.
 - **The room** hangs in a tower beside the pad you docked at (112 m off, 62 m up, moved clear of any building), its glass corner turned to the colony's centre. It is drawn in two passes: the world as always with the camera in the room, then depth is cleared and the room is drawn with a 7 cm near plane, relative to the camera in double precision. So the view through the glass is the game's own surface: the colony's mesh and skylanes, the sky at the planet's real hour, the fog of a real storm.
@@ -4795,7 +4795,7 @@ The user: "On planets. Add a 'Hotel room' choice when docked on a planet dock. I
 ### 2 Dec 2026: Brood back near 20%; economy and perks
 - Unbound toll target: 2% of convoys (user; was 20%). Any frontier world, a power's home frontier included, is fair game for
   Unbound raids; only the powers' cores and the hive stay off limits (PIR_OK0).
-- Brood on its biomass economy (16zzzzzzzzzzzzz_biomass.js): depletion, colony grazing, a biomass build clock, a 5000 t store
+- Brood on its biomass economy (625_biomass.js): depletion, colony grazing, a biomass build clock, a 5000 t store
   with rot; upkeep 4.5 t a system as a steady tax (starvation dropped as a goal: at 0 upkeep the Brood won 59%, at 35 it won 0%).
 - Containment: Brood check at 7, Containment Accord at 8 (off below 6). 100 galaxies: Brood 18%, Halcyon 33%, Ostrova 25%,
   Varkesh 20%.
@@ -4811,7 +4811,7 @@ The user: "On planets. Add a 'Hotel room' choice when docked on a planet dock. I
   minute what its warehouse holds above 15 minutes of normal operations (its running spend on finished goods) moves into the
   project, off the market (ledger line Projects); the progress is the funded share of its value; at 100% it is laid down. Until
   then the power is in saving mode and each of its stations and depots works one extra miner. The yards and devTick no longer
-  start a power's projects from its warehouse (16zzzzzzzzzzzzzz_reserve.js).
+  start a power's projects from its warehouse (628_reserve.js).
 - Supply contracts: for the raw ore its shortfall is made of, a power posts orders (delivered to any of its docks, paid from its
   treasury). Price by supply and demand: base value x (1 + how short, + 10% per 10 min unfilled), up to 2.5x. Independents mine
   them, the player delivers, freeports sell into them from their shelves when the price beats their own.
@@ -4821,7 +4821,7 @@ The user: "On planets. Add a 'Hotel room' choice when docked on a planet dock. I
 
 ### Docking bays (Planetfall, 2 Dec 2026)
 The user: "Graphics work on docking bays. Should be glowing transparent blueish doors that allow you to see the internal hangar bay slightly as you approach. These would apply to stations, carriers, the corvette module, destroyers, escorts (they allow players to dock). The ships disappear once 'docked' and they launch from the same bay when they depart."
-- `src/js/16zzzzzzzzzzzzzzzzz_bays.js`, presentation only. A bay at every docking port of a station, depot or outpost (seated on the drawn model's arm tip), two bow bays on each carrier (the models' own `bay` points), a belly bay on each escort and destroyer, one on the Ravager, membranes on the Brood's capitals, and one on each Hangar Bay pod of a corvette.
+- `src/js/643_bays.js`, presentation only. A bay at every docking port of a station, depot or outpost (seated on the drawn model's arm tip), two bow bays on each carrier (the models' own `bay` points), a belly bay on each escort and destroyer, one on the Ravager, membranes on the Brood's capitals, and one on each Hangar Bay pod of a corvette.
 - Each bay: a collar on the hull, a translucent field across a recessed mouth (ripple, shimmer, bright rim; it thins with distance and angle), and a lit hangar behind it drawn only through the mouth (a stencil portal: the WebGL context now asks for a stencil buffer; without one the field is drawn opaque with no hangar). A fighter of the line is parked on the deck.
 - Looks: Halcyon rounded and pale with teal light; Varkesh a chamfered armoured jaw with amber lamps; Ostrova a pointed arch with a halo ring and crystal pylons; the Unbound a patched scrap frame with a flickering field; freeports and the Freehold a plain work bay; the Brood a veined membrane in a fleshy rim, no field.
 - Flows (state and timing unchanged): docking at a port ends inside the bay and undocking starts inside it; a capital ship's berth is its bay (no ship stays clamped to the hull; leaving the bridge flies out of the same bay); a carrier's craft launch from the bow bays in turn and landing craft are drawn flying in; AI ships removed beside a dock are drawn flying into the nearest bay, and AI ships that appear beside a dock in the viewed system start in its nearest bay; a corvette's drones, your own fighter and a guest use its hangar.
@@ -4829,7 +4829,7 @@ The user: "Graphics work on docking bays. Should be glowing transparent blueish 
 
 ### Carriers built round their hangars; the bay mouths are the docking points (2 Dec 2026)
 The user: "the carriers probably don't need the decks anymore so we can rework their graphics." Then, the same day: "On the corvettes the hangar module should be facing outward as if in top of the module."; "Varkesh destroyer has two annihilation cannons remove one. Ostrava annihilator should be the large crystal the arms are holding. And the batteries should either all be on pylons or all on hull." ("The pylon hull comment was just for ostrava."); "Halcyon destroyer hangar bay opening move to the back and ostrava destroyer move to the bottom."; "These are the docking points for ships to land on these vessels and stations." Graphics and where docking happens only: no damage, timing, cost or permission changes.
-- **Carriers** (no flight deck, no deck spots; `bayat()` in the builders records each bay mouth as the model's `bay` points, `BAY.car` in `16zzzzzzzzzzzzzzzzz_bays.js` gives each mouth's facing; launches and landings take the bays in turn):
+- **Carriers** (no flight deck, no deck spots; `bayat()` in the builders records each bay mouth as the model's `bay` points, `BAY.car` in `643_bays.js` gives each mouth's facing; launches and landings take the bays in turn):
   - (Revised the same day; the user: "Carriers are too bulky on top and the halcyon looks dumb with a point sticking out." The hangars are inside the hull and along the flanks; nothing stands tall where the deck lay.)
   - Halcyon Sovereign: a low fairing with roof lights in the hull's own line where the deck lay, a hangar gallery down each flank running aft into its engine boom, four bays in a row across the bow (two in a clean rounded bow plate, one at the head of each gallery; no beak), the bridge on the centreline.
   - Varkesh Bastille: a low armoured spine with heat sinks on the roof; the blunt bow is a gatehouse of three gates side by side under one brow, piers between them.
@@ -4839,18 +4839,18 @@ The user: "the carriers probably don't need the decks anymore so we can rework t
   - Freehold Homestead: the wedge's back plated over with a low roof and roof lights where the deck lay; its two bays are the side hulls' hangar mouths, as before.
 - **Corvette Hangar Bay module:** the pod's door is its roof, opening away from the hull along its socket's own way out (`BAY.pod`; pod model `cvp_hangar`).
 - **Destroyers:** the Ironclad carries one giant gun (a magazine house where the second stood); the Prism's held crystal is its Annihilator (the shot already left its tip; the charge now glows in the crystal, `mgChargeDraw`); the Prism's three batteries ride its three spars; the Peregrine's bay is a hangar block under the stern opening aft, the Prism's a gondola under the keel spar opening downward. The Ostrova Lantern's two batteries were both on the hull already. Batteries moved clear of bays: the Ravager's third (it stood before the jaw) and the Gullet's ventral cannon (it stood on the belly membrane's rim).
-- **Docking goes by the bay mouth** (`16zzzzzzzzzzzzzzzzzz_baydock.js`): in range means near a mouth (320 m at a capital ship, 260 m at a station or outpost, 340 m at a corvette's Hangar Bay; it was a distance from the host's middle or hull, any side), the docking takes the nearest of all a host's bays, the autopilot comes round to stand off the mouth, a carrier's craft are taken aboard at a mouth, and the HUD marks the mouth. The 5 s docking, its speed limits and who may dock are as they were. Check: `tools/tests/bay_dock.py` (batteries against bays on every escort, destroyer and the Ravager; docking, leaving and the autopilot at the Peregrine, the Prism, the Sovereign and the Bastille; a carrier's craft; a station).
+- **Docking goes by the bay mouth** (`646_baydock.js`): in range means near a mouth (320 m at a capital ship, 260 m at a station or outpost, 340 m at a corvette's Hangar Bay; it was a distance from the host's middle or hull, any side), the docking takes the nearest of all a host's bays, the autopilot comes round to stand off the mouth, a carrier's craft are taken aboard at a mouth, and the HUD marks the mouth. The 5 s docking, its speed limits and who may dock are as they were. Check: `tools/tests/bay_dock.py` (batteries against bays on every escort, destroyer and the Ravager; docking, leaving and the autopilot at the Peregrine, the Prism, the Sovereign and the Bastille; a carrier's craft; a station).
 - Previews: `tools/previews/carriers/` (`tools/previews/carriers_game.py shots before|after`, then `sheets`).
 
 ### Bays on station hangar works and planetary gates (2 Dec 2026)
-The user: "Did you update hangar bays for station works and hangar bays on planetary gates as well?" They were not; now they are (`src/js/16zzzzzzzzzzzzzzzzzzz_bays2.js`, on top of the docking bays). Graphics and launch and landing positions only.
+The user: "Did you update hangar bays for station works and hangar bays on planetary gates as well?" They were not; now they are (`src/js/649_bays2.js`, on top of the docking bays). Graphics and launch and landing positions only.
 - **Hangar works (depots):** every hall has a bay in its owner's style. The outermost hall's bay is the mouth in its outward end over the launch deck: `hgLive`'s fighters start inside it and fly out at the same 90 m/s; a returning fighter (`hgReturn`) comes round to the front of the mouth and is taken in within 70 m of it as before, drawn flying in through the field. A hall closed off by the next hall out has a bay on each flank; on a player base (halls stacked) each hall has its end bay. The hall's old lit door frame is removed. No other works launch or take in ships.
 - **Planetary gate station:** twelve bays, three on each face of each stadium hangar section, in the top tier between its ribs (radius 670 m). `pfGateLaunch`'s three fighters start one to a bay, in the bays facing the pilot, at the same 120 m/s; no jump flash in open space. Nothing docks at a gate station, so its bays are launch points only. Gate fighters still retire by leaving the system.
 - **Brood gate:** a membrane over each vent of the three hive masses (nine). `pfBroodSwarm`'s swarm in space comes out of the membranes facing its quarry. The swarm at the exit ring over a surface is unchanged.
 - Checks: `tools/tests/bay2_launch.py`; previews `tools/previews/bays2_game.py` → `tools/previews/bays2/`.
 
 ### The cockpit view, rebuilt (Planetfall, 2 Dec 2026)
-The user: "the cockpit interior view rarely gets used because it lacks information" and "Fable can completely rework the cockpit view. It wasn't awesome to begin with." Code: `src/js/16zzzzzzzzzzzzzzzzzzzz_cockpit.js` (`ckDraw`); previews: `tools/previews/cockpit_game.py` → `tools/previews/cockpit/`.
+The user: "the cockpit interior view rarely gets used because it lacks information" and "Fable can completely rework the cockpit view. It wasn't awesome to begin with." Code: `src/js/874_cockpit.js` (`ckDraw`); previews: `tools/previews/cockpit_game.py` → `tools/previews/cockpit/`.
 - **What V shows.** A full cockpit interior for every hull in its line's style (Halcyon smooth alloy and rounded glass; Varkesh angular gunmetal, hazard paint, segmented gauges; Ostrova ribbed violet lacquer, arched lens displays, diamond gauges; the Freehold line plated slab with corner-bracketed displays in the company colour; the Unbound welded scrap with crooked salvaged screens). The hull sets the frame (`CK_CLS`: strut weight, canopy bow, bubble canopy for scouts, bridge windows for the corvette) and its own instruments.
 - **Dashboard (five displays):** scope (the game's own radar picture), contacts, own ship (shield and hull gauge with hit wedges, reactor, speed, gun and rounds, rack, seeker lock, cooldowns, the status chips, and the hull's instrument boxes: drill, hold, manifest, depot frames, launch cells, shell cannon, railgun, neighbour report, corvette sockets), target, navigation with the comms feed (an Unbound pilot's infamy, false colours and heat are here). On the coaming: warning lamps (missile, lock, shield, hull, reactor, jam, storm, hold, terrain; heat for the Unbound), a master caution window (the chase view's "hull critical / shields down" lines; advisory lamps otherwise) and a comms ticker.
 - **Head-up glass:** speed and reactor tapes, thrust/boost and assist, target name, range and closure, the gun and the seeker. The game's own sight, lead marker, brackets, lock ring, threat arrows and markers are drawn through the canopy only (clipped at the coaming); the threat ring is smaller there.
@@ -4886,7 +4886,7 @@ The user approved a four-stage build on the Lair's walk (uncommitted for review;
   *Changed behaviour:* a pilot docked at another pilot's Depot used to see and use the owner's store and modules; a plain
   guest now has its own vault there and the owner's actions are refused.
 - **Every power's stations, freeports and Unbound havens** are walkable as visitors in their own style set (the Brood has no
-  interiors). **Colony exteriors** follow the owner in architecture, not just colour (`facTop` in `16zzzzlb_colonyart.js`):
+  interiors). **Colony exteriors** follow the owner in architecture, not just colour (`facTop` in `451_colonyart.js`):
   Halcyon domes, Varkesh bastions and stacks, Ostrova spires, freeport billboards and containers, Unbound welded plates.
 - **Colonies** (`…zc_colwalk.js`): one district at a time under the real sky, weather and air traffic, on a spot of the real
   colony; tram stops (stations, so on the quick menu) reach the others. Outpost: pad yard and prefab modules. Town: terminal
@@ -5362,7 +5362,7 @@ constants object per stage, listed for the user after each stage. No off-screen 
 ### Proposal: the persistent galaxy (user, 7 Dec 2026; agreed in chat, NOT built)
 The user: "I'm looking to change to a persistent server complete with rebellions and the like and not a winner per se. The win
 condition would still hold for pilots anytime a power reaches it, but it wouldn't stop the galaxy." Built on what exists: colony
-loyalty and breakaway (`16zzzzz_loyalty.js`), the Brood's biomass upkeep (4.5 t a system), the Containment Accord, boarding on foot.
+loyalty and breakaway (`499_loyalty.js`), the Brood's biomass upkeep (4.5 t a system), the Containment Accord, boarding on foot.
 All numbers below are starting values, untuned. Nothing here creates or destroys goods: every drain moves real credits, goods or
 biomass, and every rule works the same in view and out of view.
 
@@ -5488,7 +5488,7 @@ everything and see if they need to be extended or shortened on a persistent gala
 All times below are game seconds (1 s on the server = 1 s of real time). "Today" values are from the code on 7 Dec 2026. The proposed
 values are starting points for a week-long test run, not tuned.
 
-#### Galaxy ending and Ascendancy (`16zzzzg_length.js`, `04_strategy.js`)
+#### Galaxy ending and Ascendancy (`427_length.js`, `04_strategy.js`)
 | Clock | Today | Persistent galaxy |
 |---|---|---|
 | Win floor (no claim before) | Standard 21,600 (6 h), Long 36,000 (10 h) | Becomes the time **between Ascendancies**: none within 24 h of the last, and none before the galaxy's first 24 h. |
@@ -5497,7 +5497,7 @@ values are starting points for a week-long test run, not tuned.
 | Truce against the leader | Standard: forms at 20, ends at 18 or fewer | Keep, aimed at the Hegemon (proposal). |
 | Galaxy length setting (Standard / Long) | chosen at the start | Not used on a server: a server galaxy has one persistent setting. |
 
-#### War, diplomacy and leaders (`04_strategy.js`, `16g_leaders.js`, `16s_declare.js`, `16zzf_audience.js`)
+#### War, diplomacy and leaders (`04_strategy.js`, `106_leaders.js`, `142_declare.js`, `265_audience.js`)
 | Clock | Today | Persistent galaxy |
 |---|---|---|
 | Time between a side's offensives (`LEN.tempo`) | 1 | **Raise to about 2 to 3,** so a war runs for days rather than hours, and a pilot who plays an evening sees its fronts move rather than settle. Check with a war check. |
@@ -5509,7 +5509,7 @@ values are starting points for a week-long test run, not tuned.
 | Home core dark after a storming (`BDK.disT`) | 2,700 | Keep: a raid's payoff, short enough not to cripple a power for a day. |
 | Leaders and stand-ins | the regent takes over after 15 min idle (`RG.idle`) | Keep. On a server every faction founder is "asleep" most of the time, so the regent's choices matter more; give the founder a standing-orders screen. |
 
-#### The Brood (`02_state.js` BAL, `16zzzzzzzzzzzzz_biomass.js`, `16_expansion.js`, `16zzx_surge.js`, `16zzzzo_creep.js`)
+#### The Brood (`02_state.js` BAL, `625_biomass.js`, `100_expansion.js`, `319_surge.js`, `466_creep.js`)
 | Clock | Today | Persistent galaxy |
 |---|---|---|
 | Brood level ramp (`BAL.brLevT`) | 3,300 | Keep (growth pace is balanced; persistence adds the overreach drain instead). |
@@ -5523,7 +5523,7 @@ values are starting points for a week-long test run, not tuned.
 | Hive dormancy after the Queen dies on foot | 12 h (proposal) | **3 to 7 days**: "much later than any other method" in real days. |
 | Hegemon re-arm and the Queen's re-arm (below 14, back to 20) | proposal | Keep; add a floor of 24 h between Devourings. |
 
-#### Colonies, planets and overreach (`16zzzzz_loyalty.js`, `16zzzzl_colonies.js`, `16zzzzm_planetwar.js`, `16zzzzzd_weather.js`)
+#### Colonies, planets and overreach (`499_loyalty.js`, `448_colonies.js`, `460_planetwar.js`, `508_weather.js`)
 | Clock | Today | Persistent galaxy |
 |---|---|---|
 | Loyalty per hour (`LOY`) | stocked +6, guards +2, short −5, blockaded −4 | Keep the hourly rates; a colony with a supply route stays loyal on its own. |
@@ -5533,10 +5533,10 @@ values are starting points for a week-long test run, not tuned.
 | Domes (`DOME.wait`) | 1,200 | Keep (pilot-started building). |
 | Day and weather (`WX.day`, `PF.DAY`) | 2,400 (a 40 min day), storms 2 to 5 min | Keep: atmosphere, not balance. |
 
-#### Pilots' companies while the pilot is away (`16o_depots.js`, `16zzzzv_colcrew.js`, `16w_crews.js`, `16n_holdings.js`)
+#### Pilots' companies while the pilot is away (`130_depots.js`, `487_colcrew.js`, `157_crews.js`, `127_holdings.js`)
 | Clock | Today | Persistent galaxy |
 |---|---|---|
-| Running a company or faction while its pilot is away | the **AI overseer** (designed: "it takes over running the company or faction, including while you are out flying"), the stand-in leader for a declared faction (`16zzi_regent.js`, after 15 min idle), and a declared faction draws kits from its stores with no wages | **The overseer is how a pilot's holdings live through the 24-hour day:** it runs the company or faction, earns, pays and defends while the pilot is offline, so wages (`DEP.wage` 300 cr an hour) and running costs carry on as today. On a server it is handed over at logout as well as when idle; the pilot reads its report at login. (Corrected by the user, 7 Dec 2026: an earlier draft here proposed a "mothball" order instead; it is dropped.) |
+| Running a company or faction while its pilot is away | the **AI overseer** (designed: "it takes over running the company or faction, including while you are out flying"), the stand-in leader for a declared faction (`274_regent.js`, after 15 min idle), and a declared faction draws kits from its stores with no wages | **The overseer is how a pilot's holdings live through the 24-hour day:** it runs the company or faction, earns, pays and defends while the pilot is offline, so wages (`DEP.wage` 300 cr an hour) and running costs carry on as today. On a server it is handed over at logout as well as when idle; the pilot reads its report at login. (Corrected by the user, 7 Dec 2026: an earlier draft here proposed a "mothball" order instead; it is dropped.) |
 | Depot, Station, Lair attacked while the owner is offline | as now | **Warn the owner** (a message waiting at login, and in the server log); garrison rebuilds as today (`GR.build` 180). No invulnerability: the economy and the war stay real. |
 | A pilot who logs off in flight | today: "left the galaxy", the ship leaves the world | Keep: an offline pilot's ship is not in space. |
 
@@ -5547,7 +5547,7 @@ values are starting points for a week-long test run, not tuned.
 | A pilot's accepted job (`PJX.run` 3,600, `TJ.hold` 3,600, `GJ.hold` 3,600, `PXC.jobFall` 1,800) | runs on galaxy time | **A pilot clock:** counts only while the pilot is online, so a job taken before logging off is still there next time (or is handed back with no penalty after 24 h). |
 | Contracts a pilot posts (`PJB.wait` 180, `guardT` 1,200) | galaxy time | Keep: they are filled by whoever is online. |
 
-#### Heat, crime and bounties (`16l_smuggling.js`, `01_core.js` UNB_HEAT, `16u_piracy.js`, `16zc_dread.js`, `16zb_haven.js`)
+#### Heat, crime and bounties (`121_smuggling.js`, `01_core.js` UNB_HEAT, `148_piracy.js`, `181_dread.js`, `178_haven.js`)
 | Clock | Today | Persistent galaxy |
 |---|---|---|
 | Customs heat cooling (`SM.cool`), Unbound heat (`UNB_HEAT.cool` 1/60 a second) | about 60 heat an hour | **A pilot clock:** logging off for an hour would otherwise wipe a wanted pilot clean. |
@@ -5555,7 +5555,7 @@ values are starting points for a week-long test run, not tuned.
 | Dread Pirate season and cooldowns (`DP.season` 1,200, `cool` 240 to 480, `back` 900) | as listed | **Extend the season to a day**, so a whole community can hunt it. |
 | Scrapheart Haven knocked out (`HAVEN.down`) | 1,800 | Keep. |
 
-#### Progression (`16t_legend.js`, `16zzzzzk_pilotxp.js`)
+#### Progression (`145_legend.js`, `529_pilotxp.js`)
 | Clock | Today | Persistent galaxy |
 |---|---|---|
 | Legend points | earned when a galaxy is won; carried by the device | Earned at Ascendancy (full or half, proposal), at a Queen kill and at milestones; **held by the server.** |
@@ -5565,7 +5565,7 @@ values are starting points for a week-long test run, not tuned.
 
 #### Things used up, and things that pile up
 **Resources don't run dry** (the user, 7 Dec 2026): everything destroyed recycles into the galaxy. A wreck's salvage stays where it
-fell, half its raw ore re-forms there and half heads for the nearest capital and reseeds outward (`16zzzzzzzzzzzz_reseed.js`, the
+fell, half its raw ore re-forms there and half heads for the nearest capital and reseeds outward (`622_reseed.js`, the
 50/50 split of 2 Dec 2026); the Brood's biomass and ore fall as wreckage the same way. So unless all fighting stops and everything
 has been built, ore keeps coming back, and the ledger stays exact. (An earlier draft here said ore and deposits needed a new regrowth
 rule; that was wrong.)
@@ -5988,7 +5988,7 @@ nothing): schemes are the one thing an AI leader can't see.
 - **Fence:** buys stolen designs and blueprints; courier runs to move them.
 - **Scrapper:** salvage of battle wrecks, for parts.
 - **Squeaky clean:** no hidden work; turns in pilots it catches.
-- **Pattern Hunter** (the user, 8 Dec 2026): hunts the builders' relic blueprints (`16zzzzze_ruins.js`: a blueprint builds a
+- **Pattern Hunter** (the user, 8 Dec 2026): hunts the builders' relic blueprints (`517_ruins.js`: a blueprint builds a
   Pattern copy of a relic; the Vault's builds the real relic).
   - Its broker posts salvage jobs to ruins, ancient wrecks and Vaults for their blueprints, and **buys blueprints from pilots well
     above any other buyer**.
@@ -6058,7 +6058,7 @@ gone, new traits rolled. Parts already made keep their grade and tweaks, so a lo
 - **"Falls" means stormed or shut down** (the user, 8 Dec 2026): the station goes dark either way, by a storming of its command
   centre (`16…de_bddark.js`) or by sabotage of its reactor (`16…yb_sabotage.js`).
 - **The freeport makers reset too** (the user): `mw`, `cw` and `ew`'s makers start over when the Brood knocks their freeport out
-  (`16zzh_fpdark.js`).
+  (`271_fpdark.js`).
 
 **Open:** ambition still raises lines on the galaxy's age; with slot points, a range of grades and resets it may need nothing more, or
 it may follow demand instead (a maker goes up a grade only when buyers want it and can pay). To check over the week-long run.
@@ -6492,4 +6492,7 @@ resolved by a number that was not measured live (the 30 Nov rule).
 governor's aide, stranger) now shows only their name; their role line ("Halcyon · Lumen Exchange · a broker") is no longer drawn
 over their head. It stays in the F prompt at the bottom of the screen and in their talk window, so a broker still reads "a broker"
 there as agreed. Every other station's grey second line shows only while you are near it and not standing at it: once you stand at
-it, the F prompt already says the same thing. (`16zzzz…a_interior.js`, the walk-around overlay; the Lair's own overlay is unchanged.)
+it, the F prompt already says the same thing. (`682_interior.js`, the walk-around overlay; the Lair's own overlay is unchanged.)
+
+### Plain source file names, phase 3 of the fork plan (9 Dec 2026)
+The user asked for phases 3 and 4 of the fork plan (https://claude.ai/artifact/2kqYL9SvjCqa5PEwTvGcw1). Phase 3: the 260 add-on files `16…_name.js` (load order once set by ever-longer z-chains, up to 34 z's) are now `NNN_name.js`, numbered 100 to 877 in steps of 3 in the order of `src/ORDER.txt` (`16_expansion.js` is `100_expansion.js`, `16f_factions.js` is `103_factions.js`, the last walk-around file is `877_walkfx.js`). Driftgate 1's core files (`01_core.js` to `15_multiplayer_dev.js`, `17_main.js`) keep their names. Every reference in comments, docs, agents and tools follows (559 in 235 files). `ORDER.txt` alone sets the order, so a new file takes a free number between its neighbours and a plain name. Check: the built game is byte-identical to the one before once old names are mapped to new. `onfoot_input.py`'s audit, which picked the on-foot files by their z-count, now takes every file numbered 670 or later except `874_cockpit.js` (the same 69 files plus the hotel).

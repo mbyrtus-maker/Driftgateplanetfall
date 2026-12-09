@@ -1,6 +1,6 @@
 # Driftgate Beyond: the Compact's ships (12 Nov 2026), for review. The user, 11 Nov 2026: "Sand colored same as the powers":
 # freeport security and traffic, independent pilots and anything else on the neutral side fly the three powers' hull designs
-# in the Compact's sand colour (src/js/16zzzzf_gfx.js). One of each class in each power's design, drawn in the built game
+# in the Compact's sand colour (src/js/424_gfx.js). One of each class in each power's design, drawn in the built game
 # through the same shipMesh call the game makes for a Compact ship ('cz:<line>:neutral'), engines lit.
 # Usage: flock /tmp/dgplanetfall-browser.lock python3 tools/previews/compact_sheet.py OUT.png
 import asyncio,json,os,sys,tempfile,math

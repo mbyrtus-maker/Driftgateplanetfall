@@ -1,6 +1,6 @@
 # Driftgate Beyond: the company profile's art for review (8 Nov 2026): the six base designs (Depot 1/2/3 and the Station core
 # with three buildings on its hardpoints) in a sample player hue, and the twelve player-company marks as the game draws them
-# (coLogoSvg from src/js/16zzz_cologos.js), with the makers' and spare marks beside them for comparison.
+# (coLogoSvg from src/js/331_cologos.js), with the makers' and spare marks beside them for comparison.
 # Usage: python3 tools/previews/base_designs_sheet.py OUT.png [render|shot]
 #   render: the model pictures only (no browser); shot: the page only (Chromium, deviceScaleFactor 2); default both.
 import math,os,sys,json
@@ -34,7 +34,7 @@ def renders():
         im=shot(station(core()),SW*2,CH*2,2*CH/2/5.8);im.save(os.path.join(OUTD,'d%d_station.png'%n));print(n,'station',flush=True)
 def page():
     R=os.path.join(HERE,'..','..','src','js')
-    co=open(os.path.join(R,'16zzz_cologos.js')).read();mk=open(os.path.join(R,'16zzz_logos.js')).read()
+    co=open(os.path.join(R,'331_cologos.js')).read();mk=open(os.path.join(R,'328_logos.js')).read()
     rows=''.join(f"""<div class="row"><div class="lab"><b>{n}. {name}</b><span>{note}</span><code>by_{'d%d_'%n if n>1 else ''}depot1-3 · by_{'d%d_'%n if n>1 else ''}core</code></div>
       {''.join(f'<figure><img src="base_designs_parts/d{n}_depot{lv}.png" width="{DW}" height="{CH}"><figcaption>Depot {lv}</figcaption></figure>' for lv in (1,2,3))}
       <figure><img src="base_designs_parts/d{n}_station.png" width="{SW}" height="{CH}"><figcaption>Station core + shipyard, storage, market wing</figcaption></figure></div>""" for n,name,note,_,_ in ROWS)

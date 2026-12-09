@@ -31,7 +31,7 @@ function strategicTick(){
 const SEAM_CAP=90,SEAM_N=3;
 // old saves: the home crystal seams go back to the outer drift (recycled into rock elsewhere), so nothing is lost
 function seamClear(){for(const f of FAC_IDS){const s=S.sectors[FAC_HOME(f)];if(!s)continue;for(const a of s.ast.filter(x=>x.seam)){S.drift=S.drift||{};for(const k in a.ore)S.drift[k]=(S.drift[k]||0)+a.ore[k];a.ore={};removeAst(s,a)}}}
-let CAP_BROOD_OWN=false;   // (6 Nov 2026): the Brood grows its capitals at its Bloom Nodes from ore (16zzy_bloom.js)
+let CAP_BROOD_OWN=false;   // (6 Nov 2026): the Brood grows its capitals at its Bloom Nodes from ore (322_bloom.js)
 function escCostF(f){return escCost(f)}
 function facCar(f){return S.frigates.filter(x=>x.side===f&&isCar(x))}
 function capNeed(f){if(!S.yards[f])return yardCost(f);if(facCar(f).length<1)return carCostF(f);return null}
@@ -287,7 +287,7 @@ const force={};takeFrom(EC,[st]);inv.addAll(force,EC);S.events.push({id:S.nextId
       // the station's guns fire on any hostile capital; the capital's strike on it needs a war between powers (capSiegeAt)
       if(!capSiegeAt(sid,t)){}else if(isCar(t)&&t.side==='pirate'&&!WORLDS[sid]&&sid===own){   /* (3 Dec 2026) the Ravager in the system: one raid, decided by its live table (LS, sig R) like any assault; then it moves on */
         t.ravT=t.ravT||{};if(!(t.ravT[sid]>S.T-180)){t.ravT[sid]=S.T;const B=lfBattle([{cap:'carrier',side:'pirate'}],intelDefence(sid,t.side),{doc:typeof rtDoc==='function'?rtDoc('pirate'):'N'});
-          t.hull-=B.lossC*hM;if(B.aWon){Rs.hull=0;razeStation(sid,t.side)}if(t.hull>0){t.dest=null}}}   /* the Ravager in the system: its wings, its batteries and its gun at the live rate; broken, the station is raided (16zzzzzzzzzzzzzzzzz_unbraid.js), never taken */
+          t.hull-=B.lossC*hM;if(B.aWon){Rs.hull=0;razeStation(sid,t.side)}if(t.hull>0){t.dest=null}}}   /* the Ravager in the system: its wings, its batteries and its gun at the live rate; broken, the station is raided (640_unbraid.js), never taken */
       else if(isCar(t)){carStrikeOff(t,sid)}else if(!WORLDS[sid]&&sid===own){
         Rs.shield=0;Rs.hull-=lfRate('hit',tk,sk)*Rs.hMax*DT;
         if(Rs.hull<=0){if(Rs.kind==='depot'){if(Rs.owner!=='brood'&&t.side!=='brood'){const g=garrison(Rs),n=capLoads(sid,t.side);if(n>=g){useLoads(sid,t.side,g,Rs);captureDepot(sid,t.side)}else if(n>0||fOwn(t))Rs.hull=1;else razeStation(sid,t.side)}else razeStation(sid,t.side)}else if(Rs.kind==='free')razeStation(sid,'brood');else Rs.hull=1}}}
@@ -310,16 +310,16 @@ function frigOrders(t){let best=t.sector,bs=-1e9;const bro=t.side==='brood',bcc=
     if(frigatesIn(d.id).some(o=>o!==t&&o.side===t.side))sc-=3;
     {const C=S.coal;if(C&&t.side!=='brood'){const ow=sideNorm(sectorOwner(d.id));if(C.mem.includes(t.side)){if(ow===C.lead)sc+=5*BAL.coal;if(frigatesIn(d.id).some(o=>sideNorm(o.side)===C.lead))sc+=4}else if(t.side===C.lead){if(ow===t.side&&frigatesIn(d.id).some(o=>hostE(t.side,o)))sc+=4;if(ow!==t.side)sc-=2.5}}}
     if(sc>bs){bs=sc;best=d.id}}return best}
-let WIN_TIME=600;   // hold 20 systems for 10 minutes (a galaxy's length setting may change it: 16zzzzg_length.js)
+let WIN_TIME=600;   // hold 20 systems for 10 minutes (a galaxy's length setting may change it: 427_length.js)
 // station extraction rounds at random to the nearest whole unit (its expected value is the exact rate), so the
 // per-faction rates in BAL.ext tune smoothly instead of in whole-unit steps
 function sRound(x){return Math.floor(x+Math.random())}
-// a station's full-strength mining per 10 s (6 Nov 2026: shared with its miners' live rate; see 16zzn_miners.js).
+// a station's full-strength mining per 10 s (6 Nov 2026: shared with its miners' live rate; see 289_miners.js).
 // (9 Nov 2026, the user: "all depots, even faction depots, should not auto mine; they should use miners") a depot's store
 // modules add ore only through its miners too (scaled by its roster's work), so a depot with no miners gets no ore
 function stRate(R,cn){return(R.kind==='core'?5:R.kind==='hive'?BAL.brHive:R.owner==='player'?3:4)*(cn?2.2:1)*(BAL.ext[R.owner]||1)*(R.owner==='player'||R.owner==='brood'?1:BAL.aiEff)}
 function controlCounts(){const n={};for(const d of SECTOR_DEFS){let o=sectorOwner(d.id);if(o==='player')o=S.player.sworn||(S.player.decl?'player':null);if(o&&o!=='pirate'&&o!=='neutral')n[o]=(n[o]||0)+1}return n}
-let VIC_NEED=20;   // (a galaxy's length setting may change it: 16zzzzg_length.js) 20 of the 42 systems that can be held (freeports and the Wrack can't), for WIN_TIME
+let VIC_NEED=20;   // (a galaxy's length setting may change it: 427_length.js) 20 of the 42 systems that can be held (freeports and the Wrack can't), for WIN_TIME
 // ============================================================ the coalition: when one side nears galaxy control, the other factions call a truce and
 // turn on it. The Brood never joins: it keeps playing for its own dominance, and if the Brood is the one winning, all three factions unite against it.
 // the side a pilot's work counts for: their sworn faction, or the Freeport Compact for an independent contractor
@@ -327,7 +327,7 @@ function sideNorm(sd){return sd==='player'?(S.player.sworn||'neutral'):sd}
 function coalNames(m){const n=m.map(f=>FACTIONS[f].short);return n.length>1?n.slice(0,-1).join(', ')+' and '+n[n.length-1]:n[0]}
 // (8 Nov 2026, the user) no truce against a power or your declared faction at 20 systems: only the Containment Accord
 // against the Brood remains. TRUCE_POWERS=false skips the truce; a saved truce against a power is dropped.
-let TRUCE_POWERS=false;   // (a galaxy's length setting may switch it: LEN.truce in 16zzzzg_length.js; off in every setting unless the user agrees)
+let TRUCE_POWERS=false;   // (a galaxy's length setting may switch it: LEN.truce in 427_length.js; off in every setting unless the user agrees)
 function coalTick(){const TON=(typeof LEN!=='undefined'&&LEN.truceAt)||VIC_NEED;   /* (user, 4 Dec 2026) the truce can form before the win count (Standard: at 20) */
   if(!TRUCE_POWERS){S.ffa=null;if(S.coal&&S.coal.lead!=='brood')S.coal=null}const n=controlCounts();let lead=null,best=0;for(const k in n){if(k==='pirate')continue;if(n[k]>best){best=n[k];lead=k}}
   const C=S.coal,pf=S.player.sworn,nb=n.brood||0;

@@ -1,7 +1,7 @@
 # Driftgate Beyond: twelve marks for player companies (8 Nov 2026; the company profile picks one). Same style as the makers'
 # logos in corp.py (a flat glyph of a few pieces in a [-1,1] box, y up here, readable on a 20 px icon) but heraldic
 # emblems, so none reads as a maker's or a spare mark. tools/corp_logos_js.py writes them into the game as
-# src/js/16zzz_cologos.js (CO_LOGO, in this order: the profile stores the index).
+# src/js/331_cologos.js (CO_LOGO, in this order: the profile stores the index).
 import math
 import numpy as np
 from corp import _circ,_bar,_arc,_rot

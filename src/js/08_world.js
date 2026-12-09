@@ -181,7 +181,7 @@ function frigateThink(e,dt){const t=e.tok;if(!t||!S.frigates.includes(t)){e.role
 const BRIDGE={off:[0,.36,.05],cons:[{id:'strat',name:'Strategic map',x:0,z:2,col:'#6fb7ff'},{id:'nav',name:'Helm',x:10,z:11.6,face:[0,-1],col:'#7ad9a7'},{id:'wpn',name:'Weapons',x:-10,z:11.6,face:[0,-1],col:'#ff8a6a'},{id:'eng',name:'Engineering',x:-15,z:-8,col:'#f0b24a'},{id:'hatch',name:'Hatch · back to your fighter',x:15,z:-11,col:'#ece4cf'},{id:'cmd',name:'Command chair',x:0,z:-6.2,col:'#f0b24a'},{id:'comms',name:'Comms',x:16,z:-1,col:'#c99cff'}]};
 // furniture you can't walk through (x, z, radius) and the reach for each console
 const BR_SOLID=[[0,2,3.9],[16,-1,2.3],[10,11.6,2.3],[-10,11.6,2.3],[10,8.7,1],[-10,8.7,1],[0,-6.2,1.5],[2.9,-5.1,1],[-2.9,-5.1,1],[-15,-8,2.4],[-19.5,-12.5,1.9],[-17,-13.8,1.5]],BR_REACH={strat:6,cmd:3.4,hatch:5.5};
-// The bridge's interior is built per line and class in 16zzzzzzf_capbridge.js (capBrMesh): console, seat and table positions
+// The bridge's interior is built per line and class in 589_capbridge.js (capBrMesh): console, seat and table positions
 // match BRIDGE.cons / BR_SOLID, so walking, reach and the overlay labels are the same aboard every capital.
 function bridgeMesh(fac,F){return capBrMesh(F||{fac:fac||'halcyon'})}
 const BR_SUN=[.62,.6,.56],BR_AMB=[.42,.43,.47];
