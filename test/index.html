@@ -23165,15 +23165,16 @@ function capCls(t){if(!t)return null;let f=t.side;if(f==='player'){try{if(typeof
 //  - the developer panel (Ctrl+Alt+D): fly one, and spawn friendly or enemy corvettes with the modules you pick.
 // What the modules do comes in later stages (sockets and fitting, then each module); for now they are drawn and carried.
 CLASSES.corvette={name:'Corvette',hull:600,shield:3,speed:.75,turn:1.0,weapon:1.15,cargo:40,drill:0,radius:53,rack:1,boost:.85,agile:.6,acc:.6,bcost:1.2,seats:4,swarm:2,
-  desc:'The biggest ship a pilot flies: a small capital with three module sockets (weapons, payload, hangar, tender, troops, cargo, smuggling, intel, stealth, booster, prospector, mining), each with its own crew seat. Forward guns, a missile rack and a swarm launcher for the pilot.'};
+  desc:'The biggest ship a pilot flies: a small capital with three module sockets (weapons, payload, hangar, tender, troops, cargo, smuggling, intel, stealth, booster, prospector, mining, armour), each with its own crew seat. Forward guns, a missile rack and a swarm launcher for the pilot.'};
 const CV={price:20000,plv:8,
-  // the twelve modules (the Mining Bay added 29 Nov 2026): the key, its name, what it does in a few words (PLANETFALL_DESIGN.md "Corvette modules")
+  // the thirteen modules (the Mining Bay added 29 Nov 2026, the Armour Bay 9 Dec 2026): the key, its name, what it does in a few words (PLANETFALL_DESIGN.md "Corvette modules")
   mods:[['weapons','Weapons Bay','A crewed turret: cannon, laser or point defence'],['payload','Payload Bay','Torpedoes, missiles or swarm volleys, crewed'],
     ['hangar','Hangar Bay','Two berths: drones, a fighter or your own ship'],['tender','Tender Bay','Repairs, rearms and charges ships within 400 m'],
     ['troops','Troop Bay','Three companies: take capital ships, board stations, depots and outposts, storm gates, land at drop zones'],['cargo','Cargo Bay','+80 t hold'],['smuggling','Smuggling Bay','30 t hidden from most scans'],
     ['intel','Intel Suite','Radar, market scan, claim marker, recon drones'],['stealth','Stealth Suite','Hidden beyond 900 m'],
     ['booster','Engine Booster','Faster, quicker to turn and to jump'],['prospector','Prospector','Finds gas bands and extraction sites'],
-    ['mining','Mining Bay','Four mining drones: they fan out and laser the ore you pick']],
+    ['mining','Mining Bay','Four mining drones: they fan out and laser the ore you pick'],
+    ['armour','Armour Bay','+25% hull and shields, 4% less hull damage']],
   // a line's sample fit (the approved sheets): what an AI corvette of that line carries unless told otherwise
   fit:{halcyon:['weapons','hangar','tender'],varkesh:['weapons','troops','payload'],ostrova:['intel','prospector','stealth'],freehold:['cargo','booster','smuggling']},
   mdl:{halcyon:'dz_egret',varkesh:'dz_mastiff',ostrova:'dz_chancel',freehold:'dz_yeoman',pirate:'dz_brigand',brood:'dz_matron'},
@@ -23268,12 +23269,15 @@ function devCvUI(force){const box=$('devCvm');if(!box||(box.children.length&&!fo
 // Stacking: three sockets, any module in any socket, but at most one Intel Suite, Stealth Suite and Mining Bay on a
 // ship (Troop Bays stack, 3 companies each: user, 29 Nov 2026) (user, 29 Nov 2026: a corvette does other hulls' roles slightly worse than the dedicated ships, never better).
 // Mass: no grades; every module costs speed by its mass, about 3% a point (a Cargo Bay or Hangar Bay is heavy, a suite light).
-// The Engine Booster gives +20% speed, +25% afterburner and +15% turn; a Cargo Bay +80 t of hold.
+// The Engine Booster gives +20% speed, +25% afterburner and +15% turn; a Cargo Bay +80 t of hold; an Armour Bay +25% hull and shields.
 const CVF={pt:.03,
   rc:{weapons:{plate:4,coil:2,wire:2},payload:{plate:3,coil:2,wire:2},hangar:{plate:6,wire:2,coil:1},tender:{plate:3,wire:3,coil:2},troops:{plate:5,wire:2},
-    cargo:{plate:6},smuggling:{plate:5,coil:2},intel:{wire:4,coil:3},stealth:{coil:4,wire:2,plate:1},booster:{plate:2,coil:3,wire:2},prospector:{wire:3,coil:2,plate:1},mining:{plate:4,wire:3,coil:2}},
-  mass:{weapons:2,payload:2,hangar:3,tender:2,troops:3,cargo:2,smuggling:2,intel:1,stealth:1,booster:1,prospector:1,mining:2},
-  one:new Set(['intel','stealth','mining']),cargo:80};
+    cargo:{plate:6},smuggling:{plate:5,coil:2},intel:{wire:4,coil:3},stealth:{coil:4,wire:2,plate:1},booster:{plate:2,coil:3,wire:2},prospector:{wire:3,coil:2,plate:1},mining:{plate:4,wire:3,coil:2},armour:{plate:6,lattice:1,coil:1}},
+  mass:{weapons:2,payload:2,hangar:3,tender:2,troops:3,cargo:2,smuggling:2,intel:1,stealth:1,booster:1,prospector:1,mining:2,armour:3},
+  one:new Set(['intel','stealth','mining']),cargo:80,
+  // (9 Dec 2026, the user: "a new module for the Corvette that improves the armor hull and shield") each Armour Bay: +25% hull, +25% shield
+  // capacity, 4 points of damage reduction on hull hits; heavy (mass 3); they stack like Cargo Bays
+  arm:{hull:.25,sh:.25,dr:.04}};
 for(const[k,n]of CV.mods){const id='cv_'+k;ITEMS[id]={name:n,recipe:{...CVF.rc[k]},col:'#c9b48a',cvm:k};ITEM_ORDER.push(id);CRAFTABLE.push(id)}
 function cvId(k){return'cv_'+k}
 function cvMass(fit){return cvFit(fit).reduce((a,k)=>a+(k?CVF.mass[k]:0),0)}
@@ -23281,7 +23285,10 @@ function cvMass(fit){return cvFit(fit).reduce((a,k)=>a+(k?CVF.mass[k]:0),0)}
 function cvCanFit(F,i,k){if(!CV_KEYS.includes(k))return'No such module.';if(CVF.one.has(k)&&cvFit(F).some((x,j)=>j!==i&&x===k))return`One ${cvMod(k)[1]} to a ship.`;return''}
 // the stats a fit gives a corvette's own (st from shipStats); kept on the ship as st.cvK so it is applied once
 function cvStats(st,fit){if(!st||st.cvK)return st;const f=cvFit(fit),pts=cvMass(f),k=Math.max(.6,1-CVF.pt*pts),bo=f.includes('booster');
-  const o=Object.assign({},st);o.cvK=1;o.maxSpd*=k*(bo?1.2:1);o.thrust*=k*(bo?1.2:1);o.turn*=bo?1.15:1;if(o.boost)o.boost*=bo?1.25:1;o.cargo=(o.cargo||0)+CVF.cargo*f.filter(x=>x==='cargo').length;return o}
+  const o=Object.assign({},st);o.cvK=1;o.maxSpd*=k*(bo?1.2:1);o.thrust*=k*(bo?1.2:1);o.turn*=bo?1.15:1;if(o.boost)o.boost*=bo?1.25:1;o.cargo=(o.cargo||0)+CVF.cargo*f.filter(x=>x==='cargo').length;
+  const ar=f.filter(x=>x==='armour').length;if(ar){o.hull*=1+CVF.arm.hull*ar;o.sCap*=1+CVF.arm.sh*ar;o.dr=(o.dr||0)+CVF.arm.dr*ar}return o}
+// the Armour Bay's pod: until it has its own model (a visuals job) it borrows the Troop Bay's armoured pod
+{const o=mdlHas;mdlHas=function(name){if(name==='cvp_armour'&&MDL.ready&&!MDL.i.cvp_armour&&MDL.i.cvp_troops)MDL.i.cvp_armour=MDL.i.cvp_troops;return o.apply(this,arguments)}}
 {const o=refreshPlayerStats;refreshPlayerStats=function(){const r=o.apply(this,arguments);try{const P=S&&S.player,p=W&&W.player;if(p&&P&&P.cls==='corvette'){const h=p.st.hull;p.st=cvStats(p.st,P.cvm)}}catch(err){console.error(err)}return r}}
 // AI and dev corvettes: their fit sets their stats once
 function cvNpcStats(e){if(e&&e.cls==='corvette'&&e.st&&!e.st.cvK)e.st=cvStats(e.st,e.cvm)}
@@ -38646,7 +38653,7 @@ function wgMuzzle(k,pal){const g=new GB(),rx=qAxis(1,0,0,Math.PI/2,{x:0,y:0,z:0,
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'251655880c',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'3ab7021cf4',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
