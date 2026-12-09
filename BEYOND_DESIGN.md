@@ -6170,3 +6170,27 @@ File `src/js/16…yk_s6fix.js`, tests `tools/tests/s6fix.py`, `mp_colstealth.py`
 - **A door jammed open** (`16…l_breachart.js`, `IW_ART.doorLeaves`): the leaves pull back to about 1.6 m clear (from 1 m), one
   leaf leans bent and shudders, amber flickering edge strips, an amber failing bar on the lintel instead of the red lockdown bar,
   a lit sill line through the gap.
+
+### Walk around step 8a: assassinations on foot (the user, 8 Dec 2026; building)
+The user's step 8 answers: assassinations first; then colony wars ("One fight per drop zone"), then a new on-foot ancient-vault
+hunt ("A new on-foot chain"). For assassinations: a leader or CEO can be hit on foot **"When they're home"**; **"Freelance too"**
+(no contract needed); framing: **"Plant a rival's token"**; the guard: **"Elite, scaled by power"**; the way out after the kill:
+**"An escape hatch"** (not the way in, no lockdown on the kill). File `src/js/16…yl_assn.js`, test `tools/tests/assn.py`. Untuned:
+`MAS`.
+- **Who is home:** a power's leader is in the throne room at the home station (`FAC_HOME`) while the flagship is there or not
+  flying (a new leader's ship not yet out); a maker's CEO is in the corporate office at the works' host station (`mkAtHome`)
+  while no shuttle run is out.
+- **The way in:** the station's service door (a way through the door as at any service door) lists the throne room or the
+  office when the target is home. A stealth run (the garrison on watch), the target in the last room with an elite detail.
+- **The guard:** elite guards beside the target (`MAS.elite`: tougher, alert), their number growing with the power's share of
+  the galaxy's systems; for a CEO, the maker's security (fixed `MAS.ceo`) plus the host's watch. The target does not fight.
+- **The kill:** shot, cut or a knockout (on the target a knockout is a silent kill). Then the way in is closed to you: the
+  **maintenance shaft** beside the target (F: hack it, tier by the place; T: blow it, loud) takes you straight out.
+- **What follows:** as in flight: the leader's succession (`succession(f,'killed')`, the new leader's ship out later) or a new
+  CEO and the share knock; a black-market contract you hold is paid. Heat only if you were identified (Severe with the power,
+  Heavy with the maker's home power), as the decided rule "Heat when caught: only if identified".
+- **Framing:** a rival power's **agent token** from a black-market dealer (`ft:<power>`, `MAS.token` cr; on-foot gear, under the
+  vendor exception). F at the body plants it. If you leave unidentified, the dead leader's power blames that rival: relations
+  fall (`MAS.frame`) and its grudge goes on the framed power; nobody hunts you. Identified, the framing fails and the heat is yours.
+- **Caught:** the cell, as on any quiet run.
+- **Storyline:** Act V, "Kill a leader or a CEO on foot, and get out".

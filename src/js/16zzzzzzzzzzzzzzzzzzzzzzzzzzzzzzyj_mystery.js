@@ -133,7 +133,7 @@ function mysConfront(a,i,how){if(!a)return'';const P=S.player,cs=a.tgt.cs,pk=how
 function mysSetup(H){const M=H.mis,Y=M.mys,B=H.bd;if(Y.how==='free')return;B.foes.length=0;H.Pl.npc=H.Pl.npc.filter(n=>n.role!=='guard');for(const k in H.gates)H.gates[k].open=true;H.Pl._nav=null;
   const O=H.st.find(s=>s.helm),ex=O?O.x:H.x,ez=O?O.z:H.z,path=bdPath(H,H.x,H.z,ex,ez)||[[ex,ez]];let pt=path[path.length-1],k0=path.length-1;{const want=Y.how==='chase'?MYS.chase.ahead:10;let px=H.x,pz=H.z,acc=0;for(let k=0;k<path.length;k++){const q=path[k],d=Math.hypot(q[0]-px,q[1]-pz);if(acc+d>=want){const t=(want-acc)/(d||1),x=px+(q[0]-px)*t,z=pz+(q[1]-pz)*t;pt=bdNavFree(H,x,z)?[x,z]:q;k0=k-1;break}acc+=d;px=q[0];pz=q[1]}}
   const room=bdRoomAt(H,pt[0],pt[1])||H.room,yaw=Math.atan2(H.x-pt[0],H.z-pt[1]),c=bdGuard(H,pt[0],pt[1],yaw,{room});c.mysCul=1;c.y=H.Pl.rooms[room]?H.Pl.rooms[room].y||0:0;
-  if(Y.how==='chase'){c.off=true;c.flee=1;c.path=path.slice(k0+1).concat([[ex,ez]]);c.pi=0;Y.ex=[ex,ez]}
+  if(Y.how==='chase'){c.flee=1;c.path=path.slice(k0+1).concat([[ex,ez]]);c.pi=0;Y.ex=[ex,ez]}
   else{c.seen=true;c.alertT=W.t;for(let n=0;n<MYS.fight.n;n++){const q=path[Math.min(path.length-1,k0+1+n)]||pt,x=q[0]+(n?.9:-.9),z=q[1]+(n?.6:-.6);if(!bdNavFree(H,x,z))continue;const f=bdGuard(H,x,z,yaw,{room:bdRoomAt(H,x,z)||room});f.mysFoe=1;f.seen=true;f.alertT=W.t}}}
 // (set on the first frame, once you stand at the start)
 {const d=BD_SHIP.def,o=d.bdTick;d.bdTick=function(H,dt){const r=o.apply(this,arguments);try{const M=H&&H.mis,Y=M&&M.mys,B=H&&H.bd;if(!Y||!B||H.mirror||M.mysEnd)return r;if(!Y.set){Y.set=1;mysSetup(H);return r}
