@@ -6420,3 +6420,12 @@ All numbers untuned, in `WKG`.
   guards, relations, counter-scheme), a design to a random rival maker (which skips its design stage, as a fixer's purchase does).
   Dealers don't yet sell copies to pilots.
 - **The cut:** a hidden job (an assignment with a client) paid in a freeport pays the Compact 10% of the fee, out of what you get.
+
+### Stage 5 as built: learning and selling a boss's secret (9 Dec 2026, `16…yu_secknow.js`, test `tools/tests/secknow.py`)
+- **For certain:** a copy of a power's schemes (the archive heist) shows its leader's secret; a contact at tier 3 answers "Who are we
+  really working for?" with the client and its secret. Kept in `P.secKnown[boss]` while that boss lasts.
+- **A hint:** after 3 paid jobs for one boss (`WKG.hintN`), the journal says what kind of work it favours (`SC_HINT`), without the name.
+- **Rumours:** up to 2 bosses whose home is in reach join a place's rumour pool (`WKG.rumN`); true by the source's reliability,
+  false ones name another trait from the same list. Journal: "The bosses behind the work".
+- **Selling:** a duty officer of another power buys a known leader's (or the Dread Pirate's) secret for 1,500 cr from its treasury,
+  and relations between buyer and that leader −5 (`WKG.secRel`); a fixer buys a rival CEO's. Once per boss per buyer.
