@@ -204,6 +204,7 @@ js/640_unbraid.js
 js/643_bays.js
 js/646_baydock.js
 js/649_bays2.js
+js/650_rdsbay.js
 js/652_landbays.js
 js/655_capgroup.js
 js/658_indgas.js
