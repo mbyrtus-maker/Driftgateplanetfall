@@ -6697,7 +6697,7 @@ everything from the persistent server chat (the user: "they are all in the desig
 - **Its own identity** (so the two never share a save, a galaxy code or a tab): storage keys `dgpftest.*`, host ids `dgpftest1-…`,
   relay topics `dgpftest1/…`, tab channel `dgpftest`, title "Driftgate: Planetfall (persistent test)". The live identity in
   CLAUDE.md is unchanged.
-- **Published at** `https://mbyrtus-maker.github.io/DriftgatePlanetfall/test/` from the same GitHub Pages site: merging adds a
+- **Published at** `https://mbyrtus-maker.github.io/Driftgateplanetfall/test/` (lowercase p: the Pages path is the repo name, case-sensitive) from the same GitHub Pages site: merging adds a
   folder beside the live page and changes no byte of the live `index.html` (a check in the build refuses a persist PR that does).
 - **The server** gets `"game": "test"` and keeps that galaxy's saves under `server/data-test/`.
 

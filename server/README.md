@@ -20,7 +20,7 @@ server introduces the browsers, then they talk directly over WebRTC. **You don't
 - To stop it, press **Ctrl+C** in the window. It saves first.
 - Your PC needs to stay awake. In Windows, set Power & sleep to "Never" while it is serving.
 
-**Invite link:** `https://mbyrtus-maker.github.io/DriftgatePlanetfall/?galaxy=YOUR-CODE`. Pilots can also open the game and type
+**Invite link:** `https://mbyrtus-maker.github.io/Driftgateplanetfall/?galaxy=YOUR-CODE`. Pilots can also open the game and type
 the code into the multiplayer box.
 
 ## Settings (`config.json`, or the same names on the command line, e.g. `--backup-mins 5`)

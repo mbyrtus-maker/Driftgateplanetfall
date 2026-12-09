@@ -10,7 +10,7 @@ const fs=require('fs'),path=require('path'),http=require('http');
 let chromium;try{({chromium}=require('playwright'))}catch(e){console.error('Playwright is not installed. In this folder run:  npm install  then  npx playwright install chromium');process.exit(1)}
 
 // ---------------------------------------------------------------- settings (config.json, then the command line)
-const PUBLISHED='https://mbyrtus-maker.github.io/DriftgatePlanetfall/';
+const PUBLISHED='https://mbyrtus-maker.github.io/Driftgateplanetfall/';
 const DEF={galaxy:'',name:'Server',game:'published',data:path.join(__dirname,'data'),backupMins:1,log:'news',hourlyKeep:48,onWin:'new',sig:'',mqtt:'',ice:'',port:0,faction:'halcyon',freeport:'mw',chrome:''};
 const cfg=Object.assign({},DEF);
 try{const f=path.join(__dirname,'config.json');if(fs.existsSync(f))Object.assign(cfg,JSON.parse(fs.readFileSync(f,'utf8')))}catch(e){console.error('config.json could not be read:',e.message);process.exit(1)}
