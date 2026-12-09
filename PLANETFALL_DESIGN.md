@@ -7148,3 +7148,28 @@ The user: "Fingers need to be fixed", "this hairstyle blocks the eyes", "This ha
 
 ### Journal as a sub-tab of the docked Pilot tab (Matt, 9 Dec 2026; built, `887_journal.js`)
 Matt: "Add a journal button to the pilot tab 7", then "put Journal next to Loadout - Pilot Loadout Journal". The docked menu's Pilot tab (key 7) has three sub-tabs: Pilot, Loadout, Journal. Journal shows the datapad in the dock (the same view as the Overview's copy, its five tabs clickable); J still opens the sheet over the dock as before. Not in training. Test: `tools/tests/journal.py` ("the Pilot tab reads Pilot, Loadout, Journal"). (A first try put a Journal bar at the top of the Pilot sub-tab; Matt moved it to the sub-tab row.)
+### Helmets redesign (9 Dec 2026, approved)
+The user: "The scifi helmets being used all look like diving bells", with pictures of angular, panelled sci-fi helmets for
+inspiration. `src/js/904_helmets.js` replaces the head part of every sealed helmet on foot (crew, guards, helmeted pilots,
+the Unbound's scrap helmets; not the militia's hats) with plated helmets: a squarer shell (a superellipsoid, `HELM.p` 2.6),
+plates wrapped onto it with a lip (brow ridge, crown spine, cheek guards, temple plates, a flared neck guard with vents),
+comm pods at the ears and a jaw with a breathing grille. The face by role: crew a wide EVA visor, a work lamp and a breather;
+pilots an angular goggle visor over a breathing mask with a comm boom; guards a sealed faceplate with a visor lit in the
+power's colour (a T, a slit with twin lenses, a chevron or a split brow by variant). Each power's mark: Halcyon swept fins,
+Varkesh horn plates and a heavier jaw, Ostrova a tall crest and round violet lenses, the Unbound mismatched plates and one big
+lens. Looks only. `helmSet(false)` or `?helmets=0` shows the old helmets; `tools/tests/helmets.py` renders before/after.
+### Start screen fits without scrolling (9 Dec 2026)
+The user: "A lot of repeating information in these, can we consolidate it all so we don't have to scroll on the starting screen?"
+Built (live and persistent copies, `229_start2.js`, `14_save_start_legend_training.js`, `page.html`):
+- Freeport cards: the name, a small ship of the design line beside "Halcyon design", and where it lies. The two lines every card
+  repeated ("Freeport · starter hulls in the X design line", "Standing: Neutral with every power") are said once under the cards.
+- Step 5 (ship): no second ship picture or name (the right-hand picture and the step's header show them) and no hull list when
+  only one hull can be started in (the Unbound's two still show). What's left: the description and the six stat bars in a 3x2 grid.
+- The callsign box sits on its step's line; steps, role and freeport cards are tighter.
+- Play with friends and the controls line moved to the right column under the pictures (below 900 px wide they stack under the
+  steps, without the pictures). Its help line is one sentence now.
+- On short screens (under 860 px tall) the pictures and title shrink.
+- Persistent copy: the "persistent test" tag goes under the title instead of being cut off, and the line that pointed to the
+  removed step 6 now says how a persistent galaxy is won (24 systems for 6 hours makes the Hegemon; play goes on).
+Result: both copies fit with no scrolling at 1920x1080 and 1920x941 (a 1080p screen with browser bars); the persistent copy also
+fits at 1366x768. The live copy at 1366x768 scrolls about 130 px (its Game length step).

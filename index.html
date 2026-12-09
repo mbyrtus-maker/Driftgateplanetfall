@@ -218,11 +218,14 @@ table.t td.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white
 #dBody .corow.dim{opacity:.55}#dBody .cowrap.jb2{grid-template-columns:minmax(0,1fr) 400px}.mptitle{font-family:var(--f-disp,'Big Shoulders Display',sans-serif);font-weight:800;font-size:22px;letter-spacing:.08em;text-transform:uppercase}
 .mpforce{display:flex;gap:10px;align-items:center;width:100%;background:transparent;border:0;border-bottom:1px solid rgba(35,45,69,.55);padding:8px 4px;color:var(--ivory,#ece4cf);font:inherit;font-size:13px;text-align:left;cursor:pointer}.mpforce.on{background:rgba(240,178,74,.06)}
 .mpchk{width:12px;height:12px;border:1px solid #36435f;flex:none}.mpforce.on .mpchk{background:var(--amber,#f0b24a);border-color:var(--amber,#f0b24a)}.mpslot-course .note{margin:6px 0 8px}
-.st2{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:6px}.st2l{min-width:0}.st2r{position:sticky;top:0;align-self:start;padding:18px 26px 0 0}#stPic{width:100%;height:262px;display:block}#stShip{width:100%;height:190px;display:block;margin-top:16px;border-top:1px solid rgba(236,228,207,.14)}
+.st2{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:6px}.st2l{min-width:0}.st2r{position:sticky;top:0;align-self:start;padding:18px 26px 0 0}#stPic{width:100%;height:220px;display:block}#stShip{width:100%;height:160px;display:block;margin-top:10px;border-top:1px solid rgba(236,228,207,.14)}
 .st2cap{display:flex;justify-content:space-between;gap:10px;padding:2px 4px 0}.st2cap b{display:block;font-family:var(--f-display);font-weight:800;font-size:18px;letter-spacing:.06em;text-transform:uppercase}.st2cap .lab{display:block}
 .st2h{cursor:pointer;user-select:none}.st2h:hover,.st2h:focus-visible{color:var(--ivory)}.st2v{font-style:normal;text-transform:none;letter-spacing:0;color:var(--ivory);font-size:13px;margin-left:6px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.st2c{color:var(--faint);font-weight:400}
-.st2leg{padding:0 26px 4px}#start .st2l .brand h1{font-size:min(50px,5vw);white-space:nowrap}#stLeg .lgs{display:flex;flex-direction:column;gap:5px;font-size:13px}
-@media (max-width:900px){.st2{grid-template-columns:1fr}.st2r{display:none}}
+.st2leg{padding:0 26px 4px}.st2pn{padding:6px 26px 0;font-size:11.5px;max-width:none}#start .st2l .note{max-width:none}.shippick.one{grid-template-columns:minmax(0,1fr)}
+#start .step .st2name{flex:0 1 300px;margin-left:8px;padding:6px 10px;font-size:14px;text-transform:none;letter-spacing:0}#start .st2l .brand h1{font-size:min(50px,5vw);white-space:nowrap}#start .st2l .brand h1 small{display:block;font-size:.36em;letter-spacing:.22em;margin-top:6px}#stLeg .lgs{display:flex;flex-direction:column;gap:5px;font-size:13px}
+.st2r .step,.st2r .mprow,.st2r .snote{padding-left:0;padding-right:0}.st2r .mpinv{margin:8px 0 0}.st2r .mpbox{margin-top:10px;border-top:1px solid rgba(236,228,207,.14)}.st2r .mprow .btn.pri{flex:1 1 100%}.st2r .mpor{flex:1 1 100%;font-size:12px;margin:-2px 0 -4px}
+@media (max-height:860px) and (min-width:901px){#stPic{height:130px}#stShip{height:104px;margin-top:4px}#start .st2l .brand h1{font-size:min(40px,4vw)}.brand p{font-size:12.5px;margin-top:4px}}
+@media (max-width:900px){.st2{grid-template-columns:1fr}.st2r{position:static;padding:0 26px}#stPic,#stShip,.st2cap{display:none}.st2r .mpbox{border-top:0}}
 #company .console{max-width:100%;min-width:0}#company .tabs{overflow-x:auto;min-width:0}#company .c-head{min-width:0;flex-wrap:wrap}#coBody{min-height:min(540px,58vh)}.colist{min-width:0}.codet .act{justify-content:flex-start}.corow{display:grid;grid-template-columns:24px minmax(0,1fr) auto 130px;gap:12px;align-items:center;width:100%;background:transparent;border:0;border-bottom:1px solid rgba(35,45,69,.7);padding:9px 4px;text-align:left;color:var(--ivory,#ece4cf);font:inherit;font-size:13px;cursor:pointer}
 .corow:hover{background:rgba(240,178,74,.04)}.corow.on{background:rgba(240,178,74,.07);box-shadow:inset 2px 0 0 var(--amber,#f0b24a)}.corow .cost{font-size:12px;display:flex;gap:6px;align-items:center;justify-content:flex-end}
 .cdot{display:inline-block;width:7px;height:7px;border-radius:50%;flex:none}.coalert{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-left:2px solid var(--amber,#f0b24a);padding:7px 10px;margin:0 0 10px;font-size:13px}
@@ -263,39 +266,39 @@ table.t td.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white
 .brand h1{font-family:var(--f-display);font-weight:800;font-size:clamp(36px,6vw,70px);letter-spacing:.12em;line-height:.85;margin:0;text-transform:uppercase;background:linear-gradient(180deg,var(--ivory) 30%,#9aa3b9);-webkit-background-clip:text;background-clip:text;color:transparent}
 .brand p{color:var(--dim);max-width:80ch;margin:8px 0 0;line-height:1.45;font-size:13.5px}
 .facs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:0 26px}
-.fac{position:relative;text-align:left;background:var(--sheet-2);border:1px solid var(--line);padding:10px 14px;cursor:pointer;display:grid;gap:4px;min-width:0}
+.fac{position:relative;text-align:left;background:var(--sheet-2);border:1px solid var(--line);padding:8px 12px;cursor:pointer;display:grid;grid-template-columns:64px minmax(0,1fr);column-gap:8px;row-gap:3px;align-items:center;align-content:start;min-width:0}
 .fac:hover,.fac:focus-visible{border-color:var(--line-hi);outline:none}
 .fac[aria-pressed="true"]{border-color:var(--fc);box-shadow:inset 0 0 0 1px var(--fc)}
-.fac canvas{width:100%;height:58px;display:block}
-.fac .fn{font-family:var(--f-display);font-weight:800;font-size:22px;letter-spacing:.08em;text-transform:uppercase;color:var(--fc);line-height:1}
-.fac .fb{font-size:13px;color:var(--dim);line-height:1.4}
-.fac .ft{font-family:var(--f-mono);font-size:11.5px;color:var(--ivory)}
+.fac canvas{width:64px;height:38px;display:block;grid-row:2}.fac .fn{grid-column:1/-1}
+.fac .fn{font-family:var(--f-display);font-weight:800;font-size:19px;letter-spacing:.08em;text-transform:uppercase;color:var(--fc);line-height:1}
+.fac .fb{font-size:12px;color:var(--dim);line-height:1.35;grid-column:1/-1}
+.fac .ft{font-family:var(--f-mono);font-size:11px;color:var(--ivory)}
 .cls{background:var(--sheet-2);border:1px solid var(--line);padding:8px 12px;cursor:pointer;text-align:left;min-width:150px}
 .cls[aria-pressed="true"]{border-color:var(--amber)}
 .cls b{display:block;font-family:var(--f-display);font-weight:600;font-size:16px;letter-spacing:.1em;text-transform:uppercase}
 .cls span{font-size:12px;color:var(--dim)}
 #start .console{height:100%}
 .sbody{flex:1;min-height:0;overflow:auto;padding-bottom:10px}
-.step{display:flex;align-items:center;gap:10px;padding:14px 26px 8px;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
+.step{display:flex;align-items:center;gap:10px;padding:8px 26px 5px;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
 .step i{font-style:normal;display:grid;place-items:center;width:22px;height:22px;border:1px solid var(--amber);color:var(--amber);font-family:var(--f-mono);font-size:12px;letter-spacing:0}
 .roles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:0 26px}
-.role{background:var(--sheet-2);border:1px solid var(--line);padding:12px 14px;cursor:pointer;text-align:left;display:grid;gap:4px;min-width:0}
-.role b{font-family:var(--f-display);font-weight:700;font-size:19px;letter-spacing:.1em;text-transform:uppercase}
-.role span{font-size:12.5px;color:var(--dim);line-height:1.4}
+.role{background:var(--sheet-2);border:1px solid var(--line);padding:8px 12px;cursor:pointer;text-align:left;display:grid;gap:4px;min-width:0}
+.role b{font-family:var(--f-display);font-weight:700;font-size:16px;letter-spacing:.1em;text-transform:uppercase}
+.role span{font-size:12px;color:var(--dim);line-height:1.35}
 .role[aria-pressed="true"]{border-color:var(--amber);box-shadow:inset 0 0 0 1px var(--amber)}
 .role:hover,.cls:hover{border-color:var(--line-hi)}
 .shippick{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:12px;padding:0 26px}
 .ships{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;align-content:start}
 .ships .cls{min-width:0;display:grid;gap:2px}
 .ships .cls em{font-style:normal;font-size:11px;color:var(--amber);letter-spacing:.08em;text-transform:uppercase}
-.shipcard{background:var(--sheet-2);border:1px solid var(--line);padding:12px 14px;display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;align-items:center;min-width:0}
+.shipcard{background:var(--sheet-2);border:1px solid var(--line);padding:8px 12px;display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:center;min-width:0}
 .shipcard canvas{width:150px;height:120px;display:block}
 .shipcard .sn2{font-family:var(--f-display);font-weight:800;font-size:22px;letter-spacing:.08em;text-transform:uppercase;line-height:1}
 .shipcard .sc{font-size:11px;color:var(--amber);letter-spacing:.1em;text-transform:uppercase;margin:3px 0 6px}
-.shipcard .sd{font-size:12.5px;color:var(--dim);line-height:1.4;margin-bottom:8px}
+.shipcard .sd{font-size:12px;color:var(--dim);line-height:1.35;margin-bottom:6px}.shipcard .sbars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:16px}
 .sbar{display:grid;grid-template-columns:70px 1fr;gap:8px;align-items:center;font-size:11px;color:var(--dim);margin:3px 0}
 .sbar div{height:5px;background:rgba(255,255,255,.07)}.sbar div i{display:block;height:100%;background:var(--amber)}
-.snote{padding:16px 26px 0;font-size:12px}
+.snote{padding:10px 26px 0;font-size:12px}
 .startfoot{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:12px 26px 16px;flex-wrap:wrap;border-top:1px solid var(--line);background:var(--sheet)}
 .ssum{font-size:13px;color:var(--dim)}
 #bTrain{position:relative;border-color:var(--amber);color:var(--amber);box-shadow:0 0 0 1px rgba(240,178,74,.35),0 0 14px rgba(240,178,74,.25);animation:trglow 2.4s ease-in-out infinite}
@@ -354,10 +357,10 @@ table.t td.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white
   #feed{top:calc(100px + env(safe-area-inset-top,0px));transform:none;width:calc(100% - 32px)}
   .fd{font-size:11.5px}
   .facs{grid-template-columns:1fr}
-  .fac canvas{height:64px}
+  .fac canvas{height:48px}
   .roles{grid-template-columns:1fr}
   .shippick{grid-template-columns:1fr}
-  .shipcard{grid-template-columns:110px minmax(0,1fr)}.shipcard canvas{width:110px;height:96px}
+  .shipcard .sbars{grid-template-columns:1fr 1fr}
   .fac .fb:nth-of-type(n){font-size:12px}
   .mapwrap{grid-template-columns:1fr;grid-template-rows:minmax(300px,1fr) auto}
   .mapside{border-left:0;border-top:1px solid var(--line)}
@@ -456,7 +459,7 @@ table.t td.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white
         <div class="mpbox" id="mpBox"><div class="step"><i>✦</i><span>Play with friends <small style="color:var(--faint);font-weight:400">(optional)</small></span></div>
           <div class="mprow"><button class="btn pri" id="bNewGal" type="button">Create a galaxy for friends</button><span class="mpor">or enter a friend's code</span><input id="mpCode" class="mpin" placeholder="e.g. amber-falcon-42" maxlength="24" autocomplete="off" spellcheck="false"><button class="btn" id="bMp" type="button">Join</button></div>
           <div class="mpinv" id="mpInv" hidden><span>Invite link</span><code id="mpLink"></code><button class="btn sm" id="bCopy" type="button">Copy link</button></div>
-          <div class="note snote" id="mpStat">To play together, one of you presses <b>Create a galaxy for friends</b> and sends the invite link (or the code) to the others. Everyone who uses the same code shares one galaxy, up to four pilots. Leave it empty to play solo.</div></div>
+          <div class="note snote" id="mpStat">One of you creates a galaxy and sends the invite link or code; up to four pilots share it. Leave it empty to play solo.</div></div>
         <div class="step"><i>1</i><span>Your callsign</span></div>
         <div class="mprow" style="margin:0 0 4px"><input id="mpName" class="mpin" placeholder="Callsign (required)" maxlength="16" autocomplete="off" spellcheck="false" style="flex:0 1 320px"></div>
         <div class="step"><i>2</i><span>Choose your starting freeport</span></div>
@@ -7653,19 +7656,19 @@ function roleOf(cls){for(const r in ROLES)if(ROLES[r].ships.includes(cls))return
 function shipCard(){const C=CLASSES[selCls],st=shipStats(selFac,selCls,1),all=CLS_IDS.map(k=>shipStats(selFac,k,1)),mx=f=>Math.max(...all.map(f));
   const bars=[['Speed',x=>x.maxSpd],['Agility',x=>x.turn],['Armour',x=>x.hull],['Shields',x=>x.sCap],['Firepower',x=>x.dmg],['Hold',x=>x.cargo]].map(([l,f])=>`<div class="sbar"><span>${l}</span><div><i style="width:${Math.round(f(st)/mx(f)*100)}%"></i></div></div>`).join('');
   const extra='';const r=HULL_COST[selCls]||{},lock=!START_HULLS.includes(selCls);
-  $('shipcard').innerHTML=`<canvas data-prev="${selFac}" data-big="1"></canvas><div><div class="sn2" style="color:${FAC(selFac).col}">${esc(FAC(selFac).hulls[selCls])}</div><div class="sc">${C.name}</div><div class="sd">${esc(C.desc)}${extra?' '+extra:''}</div>${bars}${lock?`<div class="sd" style="margin:8px 0 0;color:var(--amber)">You start in a starter hull. Buy one of these later at a core station Shipyard for ${fmt(hullPrice(selCls))} cr each; lose it and you're back in a starter.</div>`:''}</div>`;
+  $('shipcard').innerHTML=`<div><div class="sd">${esc(C.desc)}${extra?' '+extra:''}</div><div class="sbars">${bars}</div>${lock?`<div class="sd" style="margin:8px 0 0;color:var(--amber)">You start in a starter hull. Buy one of these later at a core station Shipyard for ${fmt(hullPrice(selCls))} cr each; lose it and you're back in a starter.</div>`:''}</div>`;
   const start=launchCls();$('ssum').innerHTML=`<b>${selFac==='pirate'?esc(FAC(selFac).name):esc(DEF[selPort].name)+' · independent contractor'}</b> · ${ROLES[selRole].name} · you launch in a <b>${esc(FAC(selFac).hulls[start])}</b> ${CLASSES[start].name}`;{const code=($('mpCode')&&$('mpCode').value||'').trim();$('bLaunch').textContent=!NET.on&&mpSlug(code)&&mpOK()&&!$('mpBox').hidden?`Join “${code}” in a ${FAC(selFac).hulls[start]}`:`Launch in a ${FAC(selFac).hulls[start]}`}}
 function showStart(){{let fresh=true;try{fresh=!localStorage.getItem(SAVE_KEY)}catch(e){}const b=$('bTrain');if(b)b.classList.toggle('fresh',fresh)}
   $('start').hidden=false;{const n=$('mpName');n.readOnly=!!NET.on;n.title=NET.on?'Your callsign is fixed while you are connected to a galaxy. Leave the galaxy to change it.':'';if(NET.on&&MP.name)n.value=MP.name}{const lg=loadLegacy();$('legacy').innerHTML=lg.last?`Last galaxy won by <b style="color:${sideCol(lg.last)}">${esc(lg.last==='brood'?'the Brood':FACTIONS[lg.last].name)}</b>: ${lg.last==='brood'?'nothing carries over from a Brood win':'they start this one with a finished capital shipyard and 40% richer stores'}. Galaxies won: ${Object.keys(lg.wins||{}).map(k=>`${sideName(k)} ${lg.wins[k]}`).join(' · ')}.`:'Win the galaxy by holding enough systems for long enough (step 6, Game length, sets how many and how long). There is no deadline: a galaxy runs until someone wins.'}$('bContinue').hidden=!loadSave()||NET.on;if(!ROLES[selRole].ships.includes(selCls))selRole=roleOf(selCls);
   if(selRole==='scouting')selRole='combat';$('roles').innerHTML=Object.keys(ROLES).filter(r=>r!=='scouting').map(r=>`<button class="role" type="button" data-role="${r}" aria-pressed="${r===selRole}"><b>${ROLES[r].name}</b><span>${ROLES[r].desc}</span></button>`).join('');
-  {const crew=unbCrewGal(),fgal=unbFacGal(),ul=unbLegendOK(cleanCall($('mpName').value))&&!fgal,U=FAC('pirate');if(selFac==='pirate')selFac='halcyon';$('facs').innerHTML=Object.keys(START_PORTS).map(sid=>{const Q=START_PORTS[sid],F=FACTIONS[Q.design],on=selFac!=='pirate'&&sid===selPort;return`<button class="fac" type="button" data-fac="${Q.design}" data-port="${sid}" aria-pressed="${on}" style="--fc:#e8c878"><canvas data-prev="${Q.design}"></canvas><div class="fn">${esc(DEF[sid].name)}</div><div class="fb">${esc(Q.near)}</div><div class="ft">Freeport · starter hulls in the ${esc(F.short)} design line</div><div class="fb">Standing: Neutral with every power</div></button>`}).join('')}
+  {const crew=unbCrewGal(),fgal=unbFacGal(),ul=unbLegendOK(cleanCall($('mpName').value))&&!fgal,U=FAC('pirate');if(selFac==='pirate')selFac='halcyon';$('facs').innerHTML=Object.keys(START_PORTS).map(sid=>{const Q=START_PORTS[sid],F=FACTIONS[Q.design],on=selFac!=='pirate'&&sid===selPort;return`<button class="fac" type="button" data-fac="${Q.design}" data-port="${sid}" aria-pressed="${on}" style="--fc:#e8c878"><canvas data-prev="${Q.design}"></canvas><div class="fn">${esc(DEF[sid].name)}</div><div class="ft">${esc(F.short)} design</div><div class="fb">${esc(Q.near)}</div></button>`}).join('')}
   if(selFac==='pirate'){$('roles').innerHTML='<div class="note" style="padding:8px">Pirates don\'t work: no mining or hauling hulls. You start in a Raider (the crew\'s eyes, best at jamming freighters) or a Skiff (a scout: fast, a 35 t hold, flips beacons outside faction home space); the Corsair and Plunderer are sold at the haven (Ship → Hulls).</div>'}
   $('clsrow').innerHTML=(selFac==='pirate'?UNB_HULLS:CLS_IDS).map(k=>`<button class="cls" type="button" data-cls="${k}" aria-pressed="${k===selCls}" ${selFac==='pirate'||ROLES[selRole].ships.includes(k)?'':'hidden'}><b>${FAC(selFac).hulls[k]}</b><em>${CLASSES[k].name}</em><span style="font-size:11px;color:var(--faint)">${selFac==='pirate'?(UNB_START.includes(k)?'starting hull':'🔒 '+fmt(UNB_PRICE[k])+' cr at the haven'):START_HULLS.includes(k)?'starting hull':'🔒 '+fmt(hullPrice(k))+' cr'}</span></button>`).join('');
   shipCard();
   requestAnimationFrame(drawPreviews);
 }
 function drawPreviews(){document.querySelectorAll('canvas[data-prev]').forEach(c=>{const f=c.dataset.prev,w=c.clientWidth,h=c.clientHeight;if(!w)return;c.width=w*DPR;c.height=h*DPR;const g=c.getContext('2d');g.setTransform(DPR,0,0,DPR,0,0);g.clearRect(0,0,w,h);
-  drawShip2D(g,f,selCls,w*.5,h*.52,c.dataset.big?Math.min(h*.5,w*.42):Math.min(h*.56,w*.23)*(.75+CLASSES[selCls].radius/80),false)})}
+  drawShip2D(g,f,selCls,w*.5,h*.52,c.dataset.big?Math.min(h*.5,w*.42):Math.min(h*.56,w*.4)*(.75+CLASSES[selCls].radius/80),false)})}
 // small software renderer for the start-screen previews: real ship meshes, flat shaded, painter-sorted
 // angled flight view: seen from above and behind, banked a little, nose climbing toward the upper right
 const SHIP2D_Q=(()=>{const A=(x,y,z,a)=>qAxis(x,y,z,a,q0());return qMul(A(0,0,1,.15),qMul(A(1,0,0,.6),qMul(A(0,1,0,2.25),A(0,0,1,.3),q0()),q0()),q0())})();
@@ -8522,7 +8525,7 @@ function quitGame(){if(!S||!running)return;const wasNet=NET.on,code=MP.code;
   else if(NET.cl){const p=W&&W.player;netSend({t:'bye',...(p&&!S.player.docked?{x:p.x,y:p.y,z:p.z,vx:0,vy:0,vz:0,q:[p.q.x,p.q.y,p.q.z,p.q.w]}:{})})}
   else save();
   setTimeout(()=>{try{hideSheets()}catch(e){}mpShutdown();if(W)exitSector();WORLDS={};LW=null;W=null;S=null;running=false;apOn=false;$('hud').hidden=true;$('dock').hidden=true;$('deathMsg').hidden=true;$('start').hidden=false;buildSectorScene(null);showStart();
-    mpStatus(wasNet?`Saved and left “${esc(code)}”. Join again any time to pick up where you left off.`:'To play together, one of you presses <b>Create a galaxy for friends</b> and sends the invite link (or the code) to the others. Everyone who uses the same code shares one galaxy, up to four pilots. Leave it empty to play solo.');
+    mpStatus(wasNet?`Saved and left “${esc(code)}”. Join again any time to pick up where you left off.`:'One of you creates a galaxy and sends the invite link or code; up to four pilots share it. Leave it empty to play solo.');
     if(!wasNet)$('ssum').innerHTML='<b>Saved.</b> Press <b>Continue saved pilot</b> to fly again.'},wasNet?250:30)}
 function mpShutdown(){if(MP.sig){MP.sig.close();MP.sig=null}for(const q of MP.mq||[])q.close();MP.mq=[];for(const L of Object.values(MP.links))linkClose(L,true);MP.links={};MP.host=null;MP.cl={};MP.rp={};MP.inp={};MP.elect=0;MP.st='off';MP.roster=[];NET.on=false;NET.host=false;NET.cl=false;const b=$('bMp');if(b)b.disabled=false;const n=$('mpName');if(n){n.readOnly=false;n.title=''}}
 //@src 100_expansion.js
@@ -13078,7 +13081,7 @@ function stGL(c,cv,draw){const W=cv.width,H=cv.height,w=cv.clientWidth,h=cv.clie
   catch(e){return false}finally{G.disable(G.SCISSOR_TEST);VP.set(sv)}}
 function stPicNow(t){const cv=$('stPic');if(!cv||!G||!MDL.ready)return;const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;if(cv.width!==Math.round(w*DPR)||cv.height!==Math.round(h*DPR)){cv.width=w*DPR;cv.height=h*DPR}const c=cv.getContext('2d');c.setTransform(DPR,0,0,DPR,0,0);c.clearRect(0,0,w,h);
   const pir=selFac==='pirate',port=pir?WRACK.sid:selPort,col=pir?sideCol('pirate'):'#e8c878',line=FAC(selFac).col||'#5fa8ff';
-  const sy=Math.min(144,h*.55),sr=Math.min(w,400)*.36;const g=c.createRadialGradient(w*.62,sy,10,w*.62,sy,Math.max(w,h)*.7);g.addColorStop(0,'rgba(40,52,84,.55)');g.addColorStop(1,'rgba(5,7,13,0)');c.fillStyle=g;c.fillRect(0,0,w,h);
+  const sy=Math.min(144,h*.55),sr=Math.min(Math.min(w,400)*.36,h*.45);const g=c.createRadialGradient(w*.62,sy,10,w*.62,sy,Math.max(w,h)*.7);g.addColorStop(0,'rgba(40,52,84,.55)');g.addColorStop(1,'rgba(5,7,13,0)');c.fillStyle=g;c.fillRect(0,0,w,h);
   let sd=port.split('').reduce((a,ch)=>a*31+ch.charCodeAt(0),7)>>>0;const rr=()=>(sd=(sd*1664525+1013904223)>>>0)/4294967296;c.fillStyle='rgba(236,228,207,.55)';for(let i=0;i<70;i++){c.beginPath();c.arc(rr()*w,rr()*h,rr()*1.1+.2,0,TAU);c.fill()}
   try{const nm=pir?'by_haven':stMdlName('neutral','free',port),m=nm&&MDL.i[nm]?stMesh(nm,pir?'pirate':'neutral',pir?240:210):stationMesh(pir?'pirate':'neutral','station');const r=stR(m.core.data),qs=qMul(ST_Q,qAxis(0,1,0,t*.12,q0()),q0()),spin=m.spin&&m.spin.data&&m.spin.data.length>30?qMul(qs,qAxis(0,1,0,t*.35,q0()),q0()):null;
     if(!stGL(c,cv,put=>{put(m.core,qs,w*.6,sy,sr,r);if(spin)put(m.spin,spin,w*.6,sy,sr,r)})){stDraw(c,m.core.data,qs,w*.6,sy,sr/r,.95);if(spin)stDraw(c,m.spin.data,spin,w*.6,sy,sr/r,.95)}}catch(e){}
@@ -13103,8 +13106,17 @@ function stShipPic(t,port,line){const cv=$('stShip');if(!cv)return;const w=cv.cl
   const W2=document.createElement('div');W2.className='st2';W2.appendChild(L);W2.appendChild(R);
   const brand=sb.querySelector('.brand'),legacy=$('legacy'),ver=$('ver'),mp=$('mpBox'),nameRow=$('mpName').closest('.mprow'),notes=kids.filter(e=>e.classList.contains('snote')&&e!==legacy&&e!==ver);
   const [sCall,sPort,sRole,sShip]=steps,legStep=document.createElement('div');legStep.className='step';legStep.innerHTML='<i>2</i><span>Legend</span>';const legBody=document.createElement('div');legBody.id='stLeg';legBody.className='st2leg';
-  for(const el of[brand,legacy,ver,sCall,nameRow,legStep,legBody,sPort,$('facs'),sRole,$('roles'),sShip,sb.querySelector('.shippick'),mp,...notes])if(el)L.appendChild(el);
-  for(const el of kids)if(el.parentElement===sb)L.appendChild(el);
+  // (9 Dec 2026, the user: "A lot of repeating information in these, can we consolidate it all so we don't have to scroll on the
+  // starting screen?") The callsign box sits on its step's own line; what every freeport shares is said once under the cards
+  // (stPortNote), not on each card; step 5 drops its ship picture and name (the picture on the right and the step's header
+  // show them) and its hull list when there is only one hull to start in.
+  // The later steps added after the ship (Game length) still land in the left column: they are inserted after .shippick.
+  const pNote=document.createElement('div');pNote.id='stPortNote';pNote.className='note st2pn';pNote.textContent='Every freeport starts you Neutral with every power, in a starter hull of its design line.';
+  if(nameRow){const n=$('mpName');n.classList.add('st2name');sCall.appendChild(n);nameRow.remove()}
+  // Play with friends and the controls line go to the right column, under the pictures, so the steps fit without scrolling.
+  for(const el of[brand,legacy,ver,sCall,legStep,legBody,sPort,$('facs'),pNote,sRole,$('roles'),sShip,sb.querySelector('.shippick')])if(el)L.appendChild(el);
+  for(const el of[mp,...notes])if(el)R.appendChild(el);
+  for(const el of kids)if(el.parentElement===sb&&el!==nameRow)L.appendChild(el);
   sb.appendChild(W2);
   const mk=(st,k,n)=>{st.dataset.st=k;st.classList.add('st2h');st.setAttribute('role','button');st.tabIndex=0;st.querySelector('i').textContent=n;st.insertAdjacentHTML('beforeend','<em class="st2v"></em><b class="st2c"></b>')};
   mk(legStep,'legend',2);mk(sPort,'port',3);mk(sRole,'role',4);mk(sShip,'ship',5);
@@ -13125,12 +13137,13 @@ function stLegHtml(){const me=cleanCall($('mpName').value);if(!me)return{sum:'en
   return{sum:`level ${lvl}${legbTitle(lvl)?' · '+legbTitle(lvl):''} · ${pkg.length?pkg.map(i=>LEGB_PERKS[i].name).join(', '):'no perks picked'}`,h}}
 function stSync(){const sb=$('start');if(!sb||!sb.querySelector('.st2'))return;const set=(k,v,body)=>{const h=sb.querySelector(`.st2h[data-st="${k}"]`);if(!h)return;h.querySelector('.st2v').textContent=v;h.querySelector('.st2c').textContent=stOpen[k]?'▴':'▾';h.setAttribute('aria-expanded',stOpen[k]);for(const b of body)if(b)b.hidden=!stOpen[k]};
   let lg;try{lg=stLegHtml()}catch(e){lg={sum:'',h:''}}const LB=$('stLeg');if(stOpen.legend)LB.innerHTML=lg.h;
-  const pir=selFac==='pirate';set('legend',lg.sum,[LB]);set('port',pir?FAC('pirate').name:`${DEF[selPort].name} · ${FAC(selFac).short} design line`,[$('facs')]);set('role',pir?'Unbound':ROLES[selRole].name,[$('roles')]);
+  const pir=selFac==='pirate';set('legend',lg.sum,[LB]);set('port',pir?FAC('pirate').name:`${DEF[selPort].name} · ${FAC(selFac).short} design line`,[$('facs'),$('stPortNote')]);set('role',pir?'Unbound':ROLES[selRole].name,[$('roles')]);
   set('ship',`${FAC(selFac).hulls[selCls]} · ${CLASSES[selCls].name}`,[sb.querySelector('.shippick')]);stPic()}
 // only the hulls you can start in are offered: you never start with credits, so the bought hulls stay off the title screen
 function stStartable(k){return selFac==='pirate'?UNB_START.includes(k):START_HULLS.includes(k)}
 {const o=showStart;showStart=function(){try{if(!stStartable(selCls)){const L=selFac==='pirate'?UNB_START:(ROLES[selRole]||ROLES.combat).ships;selCls=L.find(stStartable)||(selFac==='pirate'?UNB_START[0]:START_HULLS[0])}}catch(e){}
-  const r=o.apply(this,arguments);try{for(const b of $('clsrow').querySelectorAll('[data-cls]'))if(!stStartable(b.dataset.cls))b.hidden=true;stSync()}catch(e){console.error(e)}return r}}
+  const r=o.apply(this,arguments);try{for(const b of $('clsrow').querySelectorAll('[data-cls]'))if(!stStartable(b.dataset.cls))b.hidden=true;
+    const one=[...$('clsrow').querySelectorAll('[data-cls]')].filter(b=>!b.hidden).length<2;$('clsrow').hidden=one;$('clsrow').parentElement.classList.toggle('one',one);stSync()}catch(e){console.error(e)}return r}}
 
 //@src 232_fees.js
 // ============================================================ your base's fees (agreed 3 Nov 2026)
@@ -38997,6 +39010,118 @@ function brCrewDraw(BM){const B=W.bridge;if(!B||!B.f||!WKLOOK.on||!WKP.ready||WK
   catch(e){WKP.err++;console.error('bridge crew',e)}
   finally{G.disableVertexAttribArray(4);G.disableVertexAttribArray(3);G.bindBuffer(G.ELEMENT_ARRAY_BUFFER,null);curMesh=null;G.useProgram(PM.p)}}
 {const o=drawMesh;drawMesh=function(m,M){const r=o.apply(this,arguments);if(m&&m._capBr&&W&&W.bridge&&M)brCrewDraw(new Float32Array(M));return r}}
+
+// ---- Helmets (graphics, 9 Dec 2026). The user: "The scifi helmets being used all look like diving bells", with pictures of
+// angular, panelled helmets for inspiration (visors, faceplates, comm pods at the ears, vents, breathing grilles, paint).
+// Every sealed helmet on foot (crew, guards, helmeted pilots, the Unbound's scrap helmets) is now built from plates that sit
+// on an egg-shaped shell (longer front to back, a ridge over the crown) instead of a ball with a round window:
+//  - plates follow the shell's curve (an outline wrapped onto the shell, with a lip of thickness so its edges catch the
+//    light); the figure's smoothing rounds each plate's face and keeps its edges crisp
+//  - the visor is shaped by the role: the crew's wide EVA visor with a work lamp, the pilot's angular goggle visor over a
+//    breathing mask with a comm boom, the guard's sealed faceplate with a lit visor (a T, a slit with twin lenses, a chevron
+//    or a split brow), every one with a brow ridge, cheek guards, a jaw with a breathing grille, comm pods at the ears and a
+//    flared neck guard behind
+//  - each power adds its own mark: Halcyon clean swept fins, Varkesh heavy horns and a thick jaw, Ostrova a tall crest and
+//    round violet lenses, the Unbound mismatched scrap plates and a single big lens; the paint is the wearer's livery
+// Looks only: where anyone stands, what they do and what they carry are unchanged. HELM.on switches it (helmSet(false)).
+const HELM={on:true,
+  // the shell: centre and radii (x across, y up, z ahead) in the head part's frame (the old ball was .175 x .18 x .175 at y .2)
+  c:[0,.215,-.012],r:[.148,.168,.175],
+  // the shell's squareness: 2 is an egg, higher is boxier (flatter face and sides, firmer corners)
+  p:2.6};
+try{if(/[?&]helmets=0/.test(location.search))HELM.on=false}catch(e){}
+// switch at run time: the figures' meshes are cached by livery, so the cache is dropped
+function helmSet(on){HELM.on=!!on;for(const k in MESH)if(k.slice(0,5)==='iwp3|')delete MESH[k];return HELM.on}
+function hlWears(L){if(!L||L.style==='militia')return false;const r=L.role;return r==='crew'||r==='guard'||(r==='pilot'&&!(L.vi&1))||(L.style==='unbound'&&L.vi!==2)}
+{const o=iwPart;iwPart=function(g,k,L,oo){if(!(HELM.on&&k==='head'&&hlWears(L)))return o.apply(this,arguments);
+  const kit=typeof L.kit==='string'?L.kit.replace(/\|wl$/,''):L.kit;try{hlHead(g,L,oo,kit)}catch(e){lrErr(e);return o.apply(this,arguments)}}}
+// a point on the shell, grown by `off`: ax 'f' front (u=x,v=y), 'b' back (u=x,v=y), 'l'/'r' sides (u=z,v=y), 't' top (u=x,v=z)
+function hlOn(ax,u,v,off){const c=HELM.c,r=HELM.r,e=HELM.p,R=[r[0]+off,r[1]+off,r[2]+off],A=t=>Math.abs(t)**e,root=w=>Math.max(w,0)**(1/e);let x,y,z;
+  if(ax==='f'||ax==='b'){x=u;y=v;z=c[2]+(ax==='f'?1:-1)*R[2]*root(1-A(x/R[0])-A((y-c[1])/R[1]))}
+  else if(ax==='l'||ax==='r'){z=u;y=v;x=(ax==='l'?1:-1)*R[0]*root(1-A((z-c[2])/R[2])-A((y-c[1])/R[1]))}
+  else{x=u;z=v;y=c[1]+R[1]*root(1-A(x/R[0])-A((z-c[2])/R[2]))}
+  return[x,y,z]}
+function hlHead(g,L,o,kit){const q=o?o.q:q0(),T={x:0,y:0,z:0},ox=o?o.x:0,oy=o?o.y:0,oz=o?o.z:0,
+    at=(x,y,z,lq)=>{qRot(q,x,y,z,T);return g.set(ox+T.x,oy+T.y,oz+T.z,lq?qMul(q,lq,q0()):q)},
+    hard=f=>f(),
+    B=(x,y,z,w,h,d,col,em,lq)=>hard(()=>{const m=Math.min(w,h,d);if(m>=.03&&g.cbox)at(x,y,z,lq).cbox(w,h,d,col,em||0,Math.min(.008,m*.2));else at(x,y,z,lq).box(w,h,d,col,em||0)}),
+    SP=(x,y,z,rx,ry,rz,col,em)=>{qRot(q,x,y,z,T);g.set(ox+T.x,oy+T.y,oz+T.z,q,rx,ry,rz).sphere(1,5,8,col,em||0)},
+    CY=(x,y,z,r1,r2,h,n,col,em,lq)=>hard(()=>at(x,y,z,lq).cyl(r1,r2,h,n,col,em||0,true)),
+    // a plate: an outline (u,v pairs, convex) wrapped onto the shell at `off`, `t` thick
+    P=(ax,pts,off,t,col,em,lip)=>hard(()=>{g.set(ox,oy,oz,q);const n=pts.length,cu=pts.reduce((s,p)=>s+p[0],0)/n,cv=pts.reduce((s,p)=>s+p[1],0)/n,K=4,ring=[];
+      for(let i=0;i<n;i++){const a=pts[i],b=pts[(i+1)%n];for(let s=0;s<K;s++){const f=s/K;ring.push([a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f])}}
+      const m=ring.length,cen=hlOn(ax,cu,cv,off-t*2),pt=(i,f,dd)=>hlOn(ax,cu+(ring[i%m][0]-cu)*f,cv+(ring[i%m][1]-cv)*f,off-dd);
+      for(let i=0;i<m;i++){g.tri(pt(i,.001,0),pt(i,.34,0),pt(i+1,.34,0),col,em||0,cen);for(const[f0,f1]of[[.34,.67],[.67,1]]){g.quad(pt(i,f0,0),pt(i,f1,0),pt(i+1,f1,0),pt(i+1,f0,0),col,em||0,cen)}
+        // the lip: the plate's edge, down to the shell
+        g.quad(pt(i,1,0),pt(i+1,1,0),pt(i+1,1,t),pt(i,1,t),lip||scaleC(col,.82),0,hlOn(ax,cu,cv,off-t*.5))}}),
+    // a strip of grille slats across a plate
+    S=(ax,u0,u1,v0,v1,nn,off,col)=>{for(let i=0;i<nn;i++){const v=v0+(v1-v0)*(i+.5)/nn,h=Math.abs(v1-v0)/nn*.4;P(ax,[[u0,v-h],[u1,v-h],[u1,v+h],[u0,v+h]],off,.006,col)}};
+  const r=L.role,st=L.style,vi=L.vi|0,D=L.D,C=L.C,V=L.V,MET=[.55,.57,.6],GL=scaleC(V,1.2),
+    hc=r==='guard'?scaleC(L.B,.9):L.mis?L.mis[(vi+4)%5]:mixC(L.A,[1,1,1],r==='crew'?.35:.15),
+    // the plates' paint: the shell, a second tone, the trim
+    h2=L.mis?L.mis[(vi+2)%5]:r==='guard'?mixC(L.A,hc,.55):mixC(hc,D,.3),h3=L.mis?L.mis[(vi+3)%5]:st==='varkesh'?mixC(hc,[.15,.13,.12],.45):mixC(hc,L.B,.5),DK=scaleC(D,.8),
+    lens=st==='halcyon'?[.35,.95,.9]:st==='varkesh'?[1,.55,.18]:st==='ostrova'?[.72,.5,1]:st==='unbound'?[1,.6,.2]:mixC(C,[.4,.8,1],.5);
+  // the neck seal and the shell (rings from the crown down, open under the jaw)
+  B(0,.035,0,.14,.07,.14,D);
+  {g.set(ox,oy,oz,q);const c=HELM.c,R=HELM.r,nl=12,nm=24,cen=[c[0],c[1],c[2]],th=i=>i/nl*Math.PI*.8,
+      sp=(a,k)=>Math.sign(a)*Math.abs(a)**k,k2=2/HELM.p,pp=(t,p)=>[sp(Math.sin(t),k2)*sp(Math.cos(p),k2)*R[0],c[1]+sp(Math.cos(t),k2)*R[1],c[2]+sp(Math.sin(t),k2)*sp(Math.sin(p),k2)*R[2]];
+    for(let i=0;i<nl;i++)for(let j=0;j<nm;j++){const p1=j/nm*TAU,p2=(j+1)/nm*TAU;g.quad(pp(th(i),p1),pp(th(i),p2),pp(th(i+1),p2),pp(th(i+1),p1),hc,0,cen)}}
+  const c=HELM.c,zf=c[2]+HELM.r[2];
+  // the crown: a raised spine front to back, panels either side of it
+  P('t',[[-.026,-.15],[.026,-.15],[.03,.12],[0,.16],[-.03,.12]],.012,.012,h2);
+  for(const sx of[-1,1])P('t',[[sx*.045,-.12],[sx*.075,-.12],[sx*.08,.05],[sx*.05,.08]],.006,.006,h3);
+  // the back: a flared neck guard in three plates, a vent strip
+  P('b',[[-.12,.05],[.12,.05],[.13,.1],[.1,.16],[-.1,.16],[-.13,.1]],.014,.014,h2);
+  for(const sx of[-1,1])P('b',[[sx*.03,.17],[sx*.11,.17],[sx*.1,.25],[sx*.03,.27]],.008,.008,h3);
+  S('b',-.07,.07,.075,.14,4,.02,DK);
+  // the sides: cheek guards from temple to jaw, comm pods over the ears
+  for(const[sx,ax]of[[1,'l'],[-1,'r']]){
+    P(ax,[[.02,.06],[.13,.06],[.15,.12],[.11,.2],[.04,.2]],.014,.014,h2);
+    P(ax,[[-.11,.13],[-.01,.13],[.0,.25],[-.07,.28],[-.13,.23]],.008,.008,h3);
+    const px=sx*(HELM.r[0]+.012);
+    const pod=st==='halcyon'?0:st==='varkesh'?1:st==='ostrova'?2:3;
+    if(pod===1){B(px+sx*.012,.2,-.03,.035,.085,.085,DK);B(px+sx*.03,.2,-.03,.006,.05,.014,lens,.6)}
+    else{CY(px+sx*.014,.2,-.03,.05,.044,.032,pod===0?12:6,DK,0,qAxis(0,0,1,Math.PI/2,q0()));CY(px+sx*.032,.2,-.03,.03,.03,.008,pod===0?12:6,MET,0,qAxis(0,0,1,Math.PI/2,q0()));CY(px+sx*.037,.2,-.03,.014,.014,.006,8,C,.7,qAxis(0,0,1,Math.PI/2,q0()))}
+    // the faction's mark on the sides
+    if(st==='halcyon')P(ax,[[.06,.24],[.08,.262],[-.14,.335],[-.155,.315]],.02,.012,mixC(hc,[1,1,1],.4));
+    else if(st==='varkesh'){P(ax,[[.07,.24],[.02,.28],[-.19,.31],[-.11,.24]],.024,.024,h2);P(ax,[[-.02,.12],[.06,.1],[-.04,.07],[-.17,.12]],.026,.026,h3)}}
+  // the face by role
+  const brow=(y0,y1,w)=>P('f',[[-w,y0],[w,y0],[w*.9,y1],[0,y1+.012],[-w*.9,y1]],.018,.018,h2);
+  const jaw=(w,y0,y1,stick)=>{P('f',[[-w,y1],[w,y1],[w*.75,y0+.01],[w*.35,y0-.012],[-w*.35,y0-.012],[-w*.75,y0+.01]],.022+stick,.02+stick,h2);S('f',-w*.45,w*.45,y0+.006,y1-.025,4,.026+stick,DK)};
+  if(r==='crew'){
+    // EVA: a wide wraparound visor, a work lamp and a breather at the jaw
+    brow(.285,.31,.13);
+    P('f',[[-.13,.15],[.13,.15],[.145,.22],[.12,.285],[-.12,.285],[-.145,.22]],.012,.01,V,.14,DK);
+    P('f',[[-.1,.255],[-.02,.262],[-.05,.27],[-.11,.265]],.016,.004,GL,.4);
+    jaw(.09,.06,.145,0);B(.13,.09,.1,.045,.05,.05,DK);CY(.15,.07,.12,.02,.02,.04,8,MET,0,qAxis(1,0,0,1.2,q0()));
+    {const lp=hlOn('r',.06,.27,.03);B(lp[0],lp[1],lp[2],.04,.04,.06,DK);B(lp[0],lp[1],lp[2]+.031,.032,.03,.004,[1,.95,.8],1)}P('f',[[-.06,.296],[.06,.296],[.06,.304],[-.06,.304]],.034,.006,[.95,.72,.1],.2);
+    if(kit==='zg'||st==='lair'){for(const sx of[-1,1])B(sx*.1,.33,-.12,.012,.14,.012,MET,0,qAxis(1,0,0,-.4,q0()))}}
+  else if(r==='pilot'){
+    // a flight helmet: an angular goggle visor over a breathing mask with a hose, a comm boom from the left pod
+    brow(.275,.3,.12);
+    P('f',[[-.13,.2],[-.04,.18],[0,.19],[.04,.18],[.13,.2],[.12,.265],[-.12,.265]],.014,.012,V,.16,DK);
+    P('f',[[.03,.245],[.1,.25],[.09,.257],[.03,.255]],.018,.004,GL,.5);
+    P('f',[[-.075,.07],[.075,.07],[.09,.13],[.045,.17],[-.045,.17],[-.09,.13]],.03,.03,h3);
+    S('f',-.035,.035,.085,.13,3,.034,DK);CY(.06,.07,.1,.018,.018,.08,8,DK,0,qAxis(0,0,1,1.1,q0()));
+    B(.135,.14,.08,.01,.01,.14,DK,0,qAxis(0,1,0,.5,q0()));B(.1,.12,.15,.022,.022,.022,DK);B(0,.32,.12,.03,.01,.05,C,.6)}
+  else{
+    // a sealed faceplate: the visor by variant, lit in the power's colour
+    const w=st==='varkesh'?.14:.13;brow(st==='varkesh'?.27:.28,st==='varkesh'?.31:.305,w+.01);
+    const lit=(pts,o2)=>P('f',pts,.014+(o2||0),.008,lens,.75,DK);
+    const vv=st==='ostrova'?4:st==='unbound'?5:vi%4;
+    if(vv===0){P('f',[[-.12,.215],[.12,.215],[.115,.255],[-.115,.255]],.012,.008,V,.1,DK);lit([[-.11,.226],[.11,.226],[.105,.24],[-.105,.24]]);P('f',[[-.026,.14],[.026,.14],[.03,.215],[-.03,.215]],.012,.008,V,.1,DK);lit([[-.01,.15],[.01,.15],[.01,.21],[-.01,.21]])}
+    else if(vv===1){P('f',[[-.13,.205],[.13,.205],[.12,.235],[-.12,.235]],.012,.008,V,.1,DK);for(const sx of[-1,1])lit([[sx*.03,.21],[sx*.09,.21],[sx*.085,.229],[sx*.035,.229]],.002)}
+    else if(vv===2){P('f',[[-.13,.25],[0,.2],[0,.235],[-.12,.275]],.012,.008,V,.1,DK);P('f',[[0,.2],[.13,.25],[.12,.275],[0,.235]],.012,.008,V,.1,DK);lit([[-.1,.248],[0,.218],[0,.228],[-.095,.258]]);lit([[0,.218],[.1,.248],[.095,.258],[0,.228]])}
+    else if(vv===3){for(const sx of[-1,1]){P('f',[[sx*.015,.2],[sx*.125,.215],[sx*.12,.25],[sx*.02,.245]],.012,.008,V,.1,DK);lit([[sx*.03,.215],[sx*.11,.225],[sx*.105,.238],[sx*.03,.232]])}P('f',[[-.012,.18],[.012,.18],[.014,.3],[-.014,.3]],.024,.02,h2)}
+    else if(vv===4){P('f',[[-.13,.2],[.13,.2],[.12,.255],[-.12,.255]],.012,.008,V,.1,DK);for(const sx of[-1,1]){CY(sx*.055,.228,zf-.012,.032,.03,.024,10,DK,0,qAxis(1,0,0,Math.PI/2,q0()));CY(sx*.055,.228,zf+.002,.022,.022,.006,10,lens,.8,qAxis(1,0,0,Math.PI/2,q0()))}
+      P('t',[[-.012,-.17],[.012,-.17],[.012,.1],[0,.15],[-.012,.1]],.05,.05,h2)}
+    else{P('f',[[-.13,.2],[.13,.2],[.12,.255],[-.12,.255]],.012,.008,h2);CY(-.045,.228,zf-.006,.045,.04,.03,8,DK,0,qAxis(1,0,0,Math.PI/2,q0()));CY(-.045,.228,zf+.012,.03,.03,.008,8,lens,.8,qAxis(1,0,0,Math.PI/2,q0()));CY(.06,.23,zf,.018,.018,.02,6,lens,.5,qAxis(1,0,0,Math.PI/2,q0()));B(.12,.33,.04,.05,.04,.06,DK);B(.12,.33,.072,.04,.03,.004,[1,.85,.5],.9)}
+    jaw(st==='varkesh'?.11:.095,.055,.15,st==='varkesh'?.008:0);
+    if(st==='halcyon')B(0,.295,zf-.01,.05,.008,.01,lens,.6)}
+  // the Unbound: rivets and a patch
+  if(L.mis){P('l',[[-.06,.22],[.04,.2],[.03,.28],[-.05,.29]],.02,.01,L.mis[(vi+1)%5]);for(let i=0;i<4;i++)B(-.14+i*.02,.28,.12-i*.01,.012,.012,.012,MET)}
+  // what a kit adds to the head (the gate-weave's crest, an earpiece), except kits that drew their own helmet face
+  if(kit&&kit!=='zg'&&kit!=='zgR'&&kit!=='rival'&&typeof IW_ART==='object'&&IW_ART.kit){const L2=Object.create(L);L2.kit=kit;IW_ART.kit('head',L2,B,SP)}}
 
 //@src 17_main.js
 // ============================================================ main loop
