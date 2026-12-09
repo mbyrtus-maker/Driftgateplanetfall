@@ -1,7 +1,7 @@
 //@src persist/933_queenart.js
 // Boarding the Brood Queen on foot: the art (graphics, 9 Dec 2026; test copy only). The fight is 930_queenboard.js; this file
 // only draws it, in place of that file's stand-ins (QB_ART.draw returns true), from the approved sheets (tools/queen_foot.py,
-// packed by tools/queen_foot_pack.py into 932_queenfootmdl.js: QFM, models in metres with named rigid parts).
+// packed by tools/queen_foot_pack.py into src/js/905_broodfootmdl.js: QFM, models in metres with named rigid parts).
 // Nothing here moves a creature, changes what blocks you or a shot, or touches a number of the fight.
 //  - Her defenders (mite, spitter, warrior, Royal Guard): the approved models, their parts swung about their pivots: a walk
 //    cycle while f.mv, a lunge on f.bite (a spitter: on its shot, read from the fight's beams), a collapse from f.deadAt.

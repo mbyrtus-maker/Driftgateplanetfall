@@ -782,7 +782,10 @@ function bdShipPlan(H){const M=H.mis,L=M.lay||(M.lay=bdLayout(M)),S0=iwStyle(M.o
   P.foes=(L.robots||[]).map(r=>({room:r.room,x:r.x,z:r.z,y:ly(r.x,r.z),yaw:r.yaw||0,k:'robot',face:r.face,emp:r.emp?1:0,ei:r.ei|0}));P.posts=L.posts||{};
   // stations: the way back, the doors, the security console, the objective
   P.stn('retreat',L.retreat[0],L.retreat[1],ly(L.retreat[0],L.retreat[1]),L.retreat[2],L.retreat[3],L.retreat[4]||'Boarding tube',M.ex?'end the exercise':'fall back to your ship',{retreat:1,ly:2.6});
-  for(const d of L.doors)if(d.gate){const s=d.stn,k=d.kind;P.stn(d.gate,s[0],s[1],ly(s[0],s[1]),s[2],s[3],d.sname||(k==='bulk'?'Bulkhead':k==='key'?'Officer\'s door':'Door lock'),d.ssub||(k==='bulk'?'opens when this compartment is clear · T: torch, then trace the line':k==='key'?'F: the officer\'s key, or hack it · T: cut it':'F: hack it · T: cut it'),{gate:d.gate,ly:d.ly||2.3})}
+  // (9 Dec 2026, Matt's Brood wreck: "the torch didn't work") a door's lock stands at the door's own floor: a lock at the top of a
+  // collapsed deck or a stairwell stood at the slope's foot height, out of reach (no hack, no torch) from where you stand by it
+  const dly=(d,x,z)=>{const D=P.doors.find(o=>o.gate===d.gate),y=ly(x,z);return D&&Math.abs((D.y||0)-y)>1.2?(D.y||0):y};
+  for(const d of L.doors)if(d.gate){const s=d.stn,k=d.kind;P.stn(d.gate,s[0],s[1],dly(d,s[0],s[1]),s[2],s[3],d.sname||(k==='bulk'?'Bulkhead':k==='key'?'Officer\'s door':'Door lock'),d.ssub||(k==='bulk'?'opens when this compartment is clear · T: torch, then trace the line':k==='key'?'F: the officer\'s key, or hack it · T: cut it':'F: hack it · T: cut it'),{gate:d.gate,ly:d.ly||2.3})}
   for(const r of L.robots||[])if(r.emp)P.stn('emp'+(r.ei|0),r.x,r.z-1.15,ly(r.x,r.z),r.x,r.z,'Heavy laser emplacement','F: man it once its crew is down',{empGun:1,ei:r.ei|0,ly:2.3});
   if(L.sec){const q=L.sec;P.prop('console',q.p[0],q.p[1],ly(q.x,q.z),q.p[2],{c:[.9,.3,.3]});P.stn('sec',q.x,q.z,ly(q.x,q.z),q.p[0],q.p[1],'Security console',(L.robots||[]).length>1?'hack it: shut the robots down':'hack it: shut the robot down',{sec:1,ly:2.3})}
   {const q=L.obj;P.prop('console',q.p[0],q.p[1],ly(q.x,q.z),q.p[2],q.pa||{});P.stn('helm',q.x,q.z,ly(q.x,q.z),q.p[0],q.p[1],q.name||'Helm',q.sub||'take the ship',{helm:1,ly:2.3})}
