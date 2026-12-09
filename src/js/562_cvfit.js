@@ -28,6 +28,11 @@ function cvStats(st,fit){if(!st||st.cvK)return st;const f=cvFit(fit),pts=cvMass(
   const o=Object.assign({},st);o.cvK=1;o.maxSpd*=k*(bo?1.2:1);o.thrust*=k*(bo?1.2:1);o.turn*=bo?1.15:1;if(o.boost)o.boost*=bo?1.25:1;o.cargo=(o.cargo||0)+CVF.cargo*f.filter(x=>x==='cargo').length;
   const ar=f.filter(x=>x==='armour').length;if(ar){o.hull*=1+CVF.arm.hull*ar;o.sCap*=1+CVF.arm.sh*ar;o.dr=(o.dr||0)+CVF.arm.dr*ar}return o}
 {const o=refreshPlayerStats;refreshPlayerStats=function(){const r=o.apply(this,arguments);try{const P=S&&S.player,p=W&&W.player;if(p&&P&&P.cls==='corvette'){const h=p.st.hull;p.st=cvStats(p.st,P.cvm)}}catch(err){console.error(err)}return r}}
+// a guest's corvette on the host (MP.rp): its fit sets its stats too, as the guest's own page does (Matt, 9 Dec 2026: an
+// Armour Bay corvette flown as a guest flared its shields every few seconds: the guest's page counted the Armour Bay, the host
+// didn't, so each sync knocked the shield back to the bare hull's cap)
+function cvRpStats(e,P){if(!e||!P||e.cls!=='corvette'||!e.st||e.st.cvK)return;e.st=cvStats(e.st,P.cvm);e.hull=clamp(P.hull||e.st.hull,1,e.st.hull);e.shield=clamp(P.shield||0,0,e.st.sCap)}
+{const o=spawnRP;spawnRP=function(pid){const r=o.apply(this,arguments);try{cvRpStats(MP.rp[pid],S.pilots[pid])}catch(err){console.error(err)}return r}}
 // AI and dev corvettes: their fit sets their stats once
 function cvNpcStats(e){if(e&&e.cls==='corvette'&&e.st&&!e.st.cvK)e.st=cvStats(e.st,e.cvm)}
 {const o=devCorvettes;devCorvettes=function(){const r=o.apply(this,arguments);try{for(const e of W.ents)if(e.cls==='corvette'&&!e.isPlayer)cvNpcStats(e)}catch(err){}return r}}

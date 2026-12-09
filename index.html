@@ -4820,9 +4820,9 @@ function actKey(){return touchUI()?'Act':kb('act')}
 const KEY_ACTS=[
  ['Flight',[['thrust','KeyW','Thrust'],['brake','KeyS','Brake (reverse thrust with assist off)'],['rollL','KeyA','Roll left'],['rollR','KeyD','Roll right'],
   ['fa','KeyX','Flight assist on/off: on, sideways slip bleeds off; off, pure drift. In a planet\'s air: hover (VTOL) or wing flight'],['level','KeyL','Auto-level on/off'],['autopilot','Semicolon','Autopilot to your target or the next jump on your course'],['act','KeyE','Interact: dock, launch, land on a rock or a planet, board a ship, a wreck or a ruin, take a frigate\'s bridge, hook a jammed ship']]],
- ['Weapons',[['fire','Space','Fire the selected gun (or left-click)'],['kin','Digit1','Machine gun (uses ammunition)'],['las','Digit2','Laser (uses reactor energy)'],['msl','KeyC','Launch a missile once locked (or middle-click)'],
+ ['Weapons',[['fire','Space','Fire the selected gun (or left-click)'],['kin','Digit1','Machine gun (uses ammunition)'],['las','Digit2','Laser (uses reactor energy)'],['msl','KeyC','Launch a missile once locked (or middle-click). On a hull with no mining rig, the mining key and right-click launch one too'],
   ['swarm','Digit3','Swarm pods: Heavy Fighter, Bombers, Advanced Scout, Wraith'],['jam','Digit4','Jam mode (with a jammer fitted): guns fire jam rounds, missiles become shock harpoons'],['flare','KeyB','Flares: spoof missiles tracking you (30 energy)'],['track','KeyZ','Hold: auto-turn onto the target\'s lead marker']]],
- ['Mining',[['mine','KeyF','Fire a blast charge at the targeted rock; hold on a chunk or cloud to scoop (or right-click). In a Scout: hold to plant a limpet'],['det','Digit5','Detonate your charges (back off 120 m first)'],['cancel','Digit6','Cancel set charges (they return to the magazine)'],['mtool','Digit7','Switch mining part: charge launcher ⇄ mining laser (when both are fitted in your weapon slots)']]],
+ ['Mining',[['mine','KeyF','Fire a blast charge at the targeted rock; hold on a chunk or cloud to scoop (or right-click). In a Scout: hold to plant a limpet. On a fighting hull (no mining rig): launch a missile at your lock'],['det','Digit5','Detonate your charges (back off 120 m first)'],['cancel','Digit6','Cancel set charges (they return to the magazine)'],['mtool','Digit7','Switch mining part: charge launcher ⇄ mining laser (when both are fitted in your weapon slots)']]],
  ['Targets',[['tgtH','KeyT','Nearest hostile (Shift: pick a system on the targeted capital or station; it can be hit once the shield is down)'],['cycleH','KeyQ','Cycle hostiles, nearest first'],['ahead','KeyG','The ship closest to your nose'],['ast','KeyR','Nearest rock (again: rescan it)'],['cycle','Tab','Cycle all targets, gates included (Shift+Tab: backwards)'],['assist','KeyY','Whoever is attacking a friendly']]],
  ['Command',[['comms','KeyI','Comms: Command, then the friendly ships nearby'],['distress','KeyU','Distress call'],['op','KeyO','Join the top friendly operation (a contractor: build a Lair, Depot or Station here)'],['orders','KeyP','Sign on to the picked order (Shift: pick the next)'],['ordDrop','Backspace','Drop the order or job you are on: sign off and clear its course'],['stealth','KeyK','Wraith stealth, or Unbound false colours']]],
  ['Screens',[['map','KeyM','Galaxy map'],['journal','KeyJ','Journal: what you are on, leads, clues, the story and the log (in flight, docked and on foot; 1 to 5 pick a tab)'],['company','Digit0','Company screen'],['help','KeyH','This manual'],['cam','KeyV','Chase or cockpit camera'],['sound','KeyN','Sound: all on, music off, muted'],['touch','Backquote','Show or hide touch buttons']]]];
@@ -5502,7 +5502,7 @@ function updateLock(dt){const L=W.lock,P=S.player,p=W.player,T=lockable(W.tgt);i
   if(T.type==='ship'){const lp=leadPoint(p,T,p.st.shotSpd||SHOT_SPD),lx=lp.x-p.x,ly=lp.y-p.y,lz=lp.z-p.z,ll=hyp(lx,ly,lz)||1;ang=Math.min(ang,Math.acos(clamp((_f.x*lx+_f.y*ly+_f.z*lz)/ll,-1,1)))}
   const RNG=CLASSES[P.cls].torp?TORP_RANGE:MISSILE_RANGE,ok=L.locked?(ang<.5&&d<RNG*1.25):(ang<LOCK_CONE&&d<RNG);
   if(ok&&!L.locked&&W.t-(L.bT||0)>.5-.35*L.p){L.bT=W.t;SFX.beep(150+L.p*60)}
-  if(ok){if(!L.locked){L.p+=dt/(lockTime(P.tiers.weapon,CLASSES[P.cls].torp)*vK(P,'lockK'));if(L.p>=1){L.p=1;L.locked=true;SFX.beep(220,1.4);setTimeout(()=>SFX.beep(220,1.4),140);flash(CLASSES[P.cls].torp?'Torpedo lock. Press C to launch.':'Missile lock. Press C or middle-click to launch.')}}}
+  if(ok){if(!L.locked){L.p+=dt/(lockTime(P.tiers.weapon,CLASSES[P.cls].torp)*vK(P,'lockK'));if(L.p>=1){L.p=1;L.locked=true;SFX.beep(220,1.4);setTimeout(()=>SFX.beep(220,1.4),140);flash(CLASSES[P.cls].torp?`Torpedo lock. Press ${kb('msl')} to launch.`:`Missile lock. Press ${kb('msl')}, ${kb('mine')}, right-click or middle-click to launch.`)}}}
   else{L.locked=false;L.p=Math.max(0,L.p-dt*.5)}
   L.d=d}
 function fireMissile(){if(!W||!running||S.player.docked||W.dead||W.docking)return;if(W.player&&jamDark(W.player)){flash('Jammed: launchers dark.',true);return}if(S.unb&&W.player&&W.player.jamMode&&S.player.cls==='plunderer'){if(fireJamTorp())return}if(W.player&&W.player.stealth)return;if(W.player&&(W.player.landed||(W.player.boot&&W.t<W.player.boot))){flash(W.player.landed?'Systems are powered down. Lift off first (F).':'Systems rebooting…',true);return}const P=S.player,L=W.lock;
@@ -7033,7 +7033,7 @@ function hudUpdateBase(){hudFit();
     else if(W.tgt.kind==='rds')th=rdsTgtHtml(T,dist);
     else if(W.tgt.kind==='works'){const fr=wkHp(T)/wkMax(T);th=`<div class="tp"><div class="tn" style="color:${sideCol(T.fac)}">${esc(T.name)}</div>${hostile('player',T.fac)?'<div class="ts" style="color:var(--amber)">Armoured: only torpedoes and capital guns damage it</div>':''}<div class="ts">${T.fac==='player'?'Your':FACTIONS[T.fac]?FACTIONS[T.fac].short:'Freeport'} ${T.k==='yard'||T.k==='yardb'?'capital shipyard':'station module'+(T.lvl>1?' · level '+T.lvl:'')}${T.k==='yardb'?' · '+Math.round(wkProg(T)*100)+'% built':''}</div><div class="row">Structure<b>${Math.round(fr*100)}%</b></div><div class="mini"><i style="width:${fr*100}%;background:var(--ivory)"></i></div><div class="row">Range<b>${fmt(dist)} m</b></div></div>`}
     else if(W.tgt.kind==='station')th=`<div class="tp"><div class="tn" style="color:${sideCol(T.fac)}">${esc(T.name)}</div>${hostile('player',T.fac)?'<div class="ts" style="color:var(--amber)">Armoured: only torpedoes damage it</div>':''}<div class="ts">${T.fac==='player'?'Your':FACTIONS[T.fac]?FACTIONS[T.fac].name:sideName(T.fac)} ${T.kind==='hive'?'hive':T.core?'station':'depot'}${T.rec?` · hull ${Math.round(T.rec.hull/T.rec.hMax*100)}%`:''} · ${T.turrets.length} turrets${T.offline?' · OFFLINE':''}</div>${T.rec&&T.rec.owner==='brood'&&T.rec.kind==='depot'?`<div class="ts" style="color:#9be35a">${T.rec.built!=null&&S.T-T.rec.built<CONTAIN.youngT?`Rooting: burn it in ${fmtT(CONTAIN.youngT-(S.T-T.rec.built))} for ${fmt(CONTAIN.young)} cr · `:''}Gut: ${fmt(invMass(T.rec.gut||{}))} t of ore</div>`:''}<div class="row">Shield<b>${Math.round(T.shield)}</b></div><div class="mini"><i style="width:${T.shield/T.sMax*100}%;background:#6fb7ff"></i></div><div class="row">Range<b>${fmt(dist)} m</b></div></div>`}
-  if(th&&W.lock.ref&&W.tgt&&W.lock.ref===W.tgt.ref){const L=W.lock;th=th.slice(0,-6)+`<div class="row">Missile lock<b style="color:${L.locked?'var(--danger)':'var(--amber)'}">${L.locked?'LOCKED · press C':Math.round(L.p*100)+'%'}</b></div><div class="mini"><i style="width:${L.p*100}%;background:${L.locked?'var(--danger)':'var(--amber)'}"></i></div></div>`}
+  if(th&&W.lock.ref&&W.tgt&&W.lock.ref===W.tgt.ref){const L=W.lock;th=th.slice(0,-6)+`<div class="row">Missile lock<b style="color:${L.locked?'var(--danger)':'var(--amber)'}">${L.locked?'LOCKED · press '+kb('msl'):Math.round(L.p*100)+'%'}</b></div><div class="mini"><i style="width:${L.p*100}%;background:${L.locked?'var(--danger)':'var(--amber)'}"></i></div></div>`}
   else if(th&&lockable(W.tgt)&&P.rack>0)th=th.slice(0,-6)+`<div class="ts">Keep it inside the dashed lock ring to lock missiles.</div></div>`;
   if(th&&W.tgt&&validTgt(W.tgt)&&(W.tgt.kind==='ship'||W.tgt.kind==='station')){const sp=subPanel(W.tgt.ref);if(sp)th=th.replace(/<\/div>$/,sp+'</div>')}
   if(th&&W.tgt&&W.tgt.kind==='station'&&W.tgt.ref.rec&&W.tgt.ref.rec.kind==='depot'){const R=W.tgt.ref.rec;th=th.replace('</div>',`</div><div class="ts">Depot level ${depotLevel(R)} of 4 · ${garrison(R)} assault load${garrison(R)>1?'s':''} to capture</div>`)}
@@ -7544,7 +7544,7 @@ function broodMeter(b){const col=b>=6?'var(--danger)':b>=5?'var(--amber)':sideCo
 function keysNow(){const P=S.player,p=W&&W.player;if(!p||P.docked||W.bridge||W.gunseat||W.dead||touchUI())return[];const k=[],T=W.tgt&&validTgt(W.tgt)?W.tgt:null;
   if(blHull(P.cls)){const set=(S.sectors[W.sid].charges||[]).filter(ch=>ch.o===blKey(P)).length;if(T&&(T.kind==='ast'||T.kind==='wpt'))k.push([kb('mine'),'charge']);if(set)k.push([kb('det'),`detonate ${set}`],[kb('cancel'),'cancel']);if(p.mining)k.push([kb('mine'),'hold to scoop'])}
   if(isScoutCls(P.cls)&&!P.limpetUsed&&limpetTarget())k.push([kb('mine'),'hold: limpet']);
-  if(T&&T.kind==='ship'&&hostile('player',T.ref.side)){if(W.lock&&W.lock.locked&&P.rack>0)k.push([kb('msl'),'missile']);if((P.swarm||0)>0&&swarmCap(P))k.push([kb('swarm'),'swarm']);k.push([kb('track'),'hold to track'])}
+  if(T&&T.kind!=='ship'&&W.lock&&W.lock.locked&&W.lock.ref===T.ref&&P.rack>0)k.push([kb('msl'),CLASSES[P.cls].torp?'torpedo':'missile']);if(T&&T.kind==='ship'&&hostile('player',T.ref.side)){if(W.lock&&W.lock.locked&&P.rack>0)k.push([kb('msl'),'missile']);if((P.swarm||0)>0&&swarmCap(P))k.push([kb('swarm'),'swarm']);k.push([kb('track'),'hold to track'])}
   // a capital or station with systems: Shift+T picks one (they can be hit once its shield is down)
   if(T&&(T.kind==='ship'||T.kind==='station')&&subRecOf(T.ref)&&hostile('player',T.kind==='station'?T.ref.fac:T.ref.side)){const sel=W.tsub&&W.tsub.E===T.ref;k.push([kb('subCycle'),!subOpen(T.ref)?'systems (shield up)':sel?'next system':'pick a system'])}
   if(W.missiles.some(m=>m.tgt===p&&m.kind!=='swarm'))k.unshift([kb('flare'),'flares']);
@@ -22845,7 +22845,7 @@ function fhPicker(btnAct,lbl){const row=(s,cur)=>Object.keys(FH.TR).map(k=>`<but
   return h}}
 // ---- who flies the line: a founder and its members; leaving puts the old design line back
 function fhSync(P){if(!P)return;const inF=!!facFounder(P)||!!(P.devFh&&P.faction==='freehold');if(inF&&P.faction!=='freehold'){P.fac0=P.faction;P.faction='freehold'}else if(!inF&&P.faction==='freehold'){P.faction=FAC_IDS.includes(P.fac0)?P.fac0:'halcyon';P.fac0=null}else return;
-  try{fitOf(P)}catch(e){}if(S.player===P&&W&&W.player){refreshPlayerStats();W.player.fac=P.faction}const k=pkeyOf(P);if(MP.rp&&MP.rp[k]){MP.rp[k].fac=P.faction;MP.rp[k].st=shipStats(P.faction,P.cls,P.tiers,P.tune)}}
+  try{fitOf(P)}catch(e){}if(S.player===P&&W&&W.player){refreshPlayerStats();W.player.fac=P.faction}const k=pkeyOf(P);if(MP.rp&&MP.rp[k]){MP.rp[k].fac=P.faction;MP.rp[k].st=shipStats(P.faction,P.cls,P.tiers,P.tune);if(P.cls==='corvette'&&typeof cvStats==='function')MP.rp[k].st=cvStats(MP.rp[k].st,P.cvm)}}
 function fhRefresh(){for(const P of allPilots())fhSync(P);if(S.player&&W&&W.player&&S.player.faction==='freehold')refreshPlayerStats();for(const k in MESH)if(k.includes('freehold'))delete MESH[k]}
 {TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{for(const P of allPilots())fhSync(P)}catch(e){}return r},'544_freehold');}
 {WORLD_H.on(null,o=>function(dt){const r=o.apply(this,arguments);try{const P=S&&S.player,p=W&&W.player;if(P&&p&&p.fac!==P.faction&&(P.faction==='freehold'||p.fac==='freehold')){p.fac=P.faction;refreshPlayerStats()}if(P&&p&&P.cls==='lodestar'&&!P.docked&&!W.dead&&!mouse.free){const r=!!mouse.r;if(r&&!p.lbR)lbFire();p.lbR=r}lbTick(dt)}catch(x){frameErr('freehold',x)}return r},'544_freehold');}
@@ -23326,6 +23326,11 @@ function cvStats(st,fit){if(!st||st.cvK)return st;const f=cvFit(fit),pts=cvMass(
   const o=Object.assign({},st);o.cvK=1;o.maxSpd*=k*(bo?1.2:1);o.thrust*=k*(bo?1.2:1);o.turn*=bo?1.15:1;if(o.boost)o.boost*=bo?1.25:1;o.cargo=(o.cargo||0)+CVF.cargo*f.filter(x=>x==='cargo').length;
   const ar=f.filter(x=>x==='armour').length;if(ar){o.hull*=1+CVF.arm.hull*ar;o.sCap*=1+CVF.arm.sh*ar;o.dr=(o.dr||0)+CVF.arm.dr*ar}return o}
 {const o=refreshPlayerStats;refreshPlayerStats=function(){const r=o.apply(this,arguments);try{const P=S&&S.player,p=W&&W.player;if(p&&P&&P.cls==='corvette'){const h=p.st.hull;p.st=cvStats(p.st,P.cvm)}}catch(err){console.error(err)}return r}}
+// a guest's corvette on the host (MP.rp): its fit sets its stats too, as the guest's own page does (Matt, 9 Dec 2026: an
+// Armour Bay corvette flown as a guest flared its shields every few seconds: the guest's page counted the Armour Bay, the host
+// didn't, so each sync knocked the shield back to the bare hull's cap)
+function cvRpStats(e,P){if(!e||!P||e.cls!=='corvette'||!e.st||e.st.cvK)return;e.st=cvStats(e.st,P.cvm);e.hull=clamp(P.hull||e.st.hull,1,e.st.hull);e.shield=clamp(P.shield||0,0,e.st.sCap)}
+{const o=spawnRP;spawnRP=function(pid){const r=o.apply(this,arguments);try{cvRpStats(MP.rp[pid],S.pilots[pid])}catch(err){console.error(err)}return r}}
 // AI and dev corvettes: their fit sets their stats once
 function cvNpcStats(e){if(e&&e.cls==='corvette'&&e.st&&!e.st.cvK)e.st=cvStats(e.st,e.cvm)}
 {const o=devCorvettes;devCorvettes=function(){const r=o.apply(this,arguments);try{for(const e of W.ents)if(e.cls==='corvette'&&!e.isPlayer)cvNpcStats(e)}catch(err){}return r}}
@@ -23397,10 +23402,16 @@ const CVM={opt:{weapons:[['cannon','Cannon'],['laser','Laser'],['pdg','Point def
   cap:{torp:4,msl:10,swarm:6},pdR:600,canR:1000,lasR:900,smug:30,smugBeat:.3,gate:.7};
 CVF.cargoSmug=CVM.smug;
 function cvOpt(x,i,k){const o=(x&&x.cvo)||[];const L=CVM.opt[k];if(!L)return null;return L.some(a=>a[0]===o[i])?o[i]:L[0][0]}
-function cvAmmo(x,i,k){x.cva=x.cva||[0,0,0];return x.cva[i]}
-function cvRearm(x){const F=cvFit(x.cvm);x.cva=[0,1,2].map(i=>F[i]==='payload'?CVM.cap[cvOpt(x,i,'payload')]:0)}
+// (Matt, 9 Dec 2026) a Payload Bay carries all three loads at once: 4 torpedoes, 6 swarm volleys and 10 missiles (CVM.mix, the
+// old single loads all together). A socket's load is x.cva[i] = {torp, swarm, msl}; an old save's single number is filled anew.
+CVM.mix={torp:4,swarm:6,msl:10};
+function cvBayLoad(x,i){x.cva=x.cva||[0,0,0];let a=x.cva[i];if(!a||typeof a!=='object'){a=x.cva[i]=cvFit(x.cvm)[i]==='payload'?Object.assign({},CVM.mix):{torp:0,swarm:0,msl:0}}return a}
+function cvPayN(a){return a?(a.torp||0)+(a.swarm||0)+(a.msl||0):0}
+function cvAmmo(x,i,k){return cvPayN(cvBayLoad(x,i))}
+function cvRearm(x){const F=cvFit(x.cvm);x.cva=[0,1,2].map(i=>F[i]==='payload'?Object.assign({},CVM.mix):{torp:0,swarm:0,msl:0})}
+function cvPayTxt(a){return`${a.torp||0} torpedoes · ${a.swarm||0} swarm volleys · ${a.msl||0} missiles`}
 // the Loadout's choice per socket (called by cvFitHtml)
-function cvOptHtml(i,k,P){const L=CVM.opt[k];if(!L)return'';const cur=cvOpt(P,i,k);return`<div class="kv" style="gap:6px;margin:0 0 6px 18px;flex-wrap:wrap"><span class="note" style="margin:0">${k==='weapons'?'Gun':'Load'}</span>${L.map(([v,n])=>`<button class="btn sm${v===cur?' on':''}" data-act="cvopt" data-arg="${i}:${v}" aria-pressed="${v===cur}">${esc(n)}</button>`).join('')}${k==='payload'?`<span class="note" style="margin:0">${cvAmmo(P,i)||0} / ${CVM.cap[cur]} aboard</span>`:''}</div>`}
+function cvOptHtml(i,k,P){if(k==='payload')return`<div class="kv" style="gap:6px;margin:0 0 6px 18px;flex-wrap:wrap"><span class="note" style="margin:0">Load: ${cvPayTxt(cvBayLoad(P,i))} aboard (full: ${cvPayTxt(CVM.mix)}). The gunner picks: torpedoes for stations, capitals, outposts and works; swarm volleys for most ships; missiles last.</span></div>`;const L=CVM.opt[k];if(!L)return'';const cur=cvOpt(P,i,k);return`<div class="kv" style="gap:6px;margin:0 0 6px 18px;flex-wrap:wrap"><span class="note" style="margin:0">${k==='weapons'?'Gun':'Load'}</span>${L.map(([v,n])=>`<button class="btn sm${v===cur?' on':''}" data-act="cvopt" data-arg="${i}:${v}" aria-pressed="${v===cur}">${esc(n)}</button>`).join('')}${k==='payload'?`<span class="note" style="margin:0">${cvAmmo(P,i)||0} / ${CVM.cap[cur]} aboard</span>`:''}</div>`}
 {DOCK_ACT.on(["cvopt"],o=>function(act,arg){if(act==='cvopt'&&S&&S.player){const P=S.player,[a,v]=String(arg).split(':'),i=+a,F=cvFit(P.cvm),k=F[i];if(P.cls!=='corvette'||!CVM.opt[k]||!CVM.opt[k].some(x=>x[0]===v)){dockErr='Nothing to set there.';return}
     P.cvo=P.cvo||[null,null,null];P.cvo[i]=v;if(k==='payload')cvRearm(P);dockErr=`✓ Socket ${i+1}: ${CVM.opt[k].find(x=>x[0]===v)[1]}.`;return}return o.apply(this,arguments)},'565_cvmods');}
 // docked: every payload bay is rearmed full (stage 2's fit/remove also lands here: refreshPlayerStats runs on both)
@@ -23432,11 +23443,19 @@ function cvGun(e,i,S0,G,dt){const k=cvOpt(e.isPlayer?S.player:e,i,'weapons'),st=
   const R=k==='laser'?CVM.lasR:CVM.canR,t=cvTgt(e,S0,R,o=>isBmb(o.cls)?.7:o.ai&&o.ai.tgt===e?.6:1);if(!t){G.cd=.3;return}
   if(k==='laser'){G.cd=.45;cvBeam(e,S0,t.x,t.y,t.z,.11);damageShip(t,st.dmg*.6,e.side,{x:t.x,y:t.y,z:t.z,src:e},'laser');cvSnd(e,v=>SFX.laserNpc(v))}
   else{G.cd=1/(st.rof*.75);G.b=-(G.b||1);cvShot(e,S0,t,st.dmg*1.05,SHOT_SPD);cvSnd(e,v=>SFX.kinetic(v))}}
-// one Payload Bay's gunner: torpedoes at capital ships and stations' guns, missiles and swarm volleys at fighters and bombers
-function cvPayload(e,i,S0,G,dt){const X=e.isPlayer?S.player:e,k=cvOpt(X,i,'payload');X.cva=X.cva||[0,0,0];G.cd-=dt;if(G.cd>0||!(X.cva[i]>0))return;const tier=e.isPlayer?S.player.tiers.weapon:e.tier||1;
-  if(k==='torp'){const t=cvTgt(e,S0,2600,o=>o.role==='frigate'||o.tok?1:9);if(!t||!(t.role==='frigate'||t.tok)){G.cd=1;return}launchMissile(e,t,tier,'torpedo',0,true);X.cva[i]--;G.cd=7;return}
-  if(k==='msl'){const t=cvTgt(e,S0,1600,o=>isBmb(o.cls)||o.cls==='heavy'?.6:1);if(!t){G.cd=.8;return}launchMissile(e,t,tier,'missile',0,true);X.cva[i]--;G.cd=3;return}
-  const t=cvTgt(e,S0,1300);if(!t){G.cd=.8;return}for(let j=0;j<4;j++)launchMissile(e,t,tier,'swarm',(j-1.5)*.25,true);X.cva[i]--;G.cd=6}
+// one Payload Bay's gunner (Matt, 9 Dec 2026): torpedoes at what only a torpedo can crack (a hostile station, outpost or
+// works, or a capital ship); swarm volleys at any other ship, the usual choice; missiles last, when the volleys are spent.
+// With no torpedo left a big target takes swarms and missiles like anything else.
+function cvBigFoes(e,S0,R){const L=[],sd=e.isPlayer?'player':e.side,H=f=>!!f&&f!=='neutral'&&hostile(sd,f);
+  const SE=W.stationEnt;if(SE&&H(SE.fac)&&!SE.offline)L.push(SE);const OE=W.outpostEnt;if(OE&&OE.o&&!OE.o.breached&&H(OE.o.owner))L.push(OE);
+  for(const k of W.works||[])if(H(k.fac))L.push(k);for(const o of W.ents)if(cvFoe(e,o)&&(o.role==='frigate'||o.tok))L.push(o);
+  let best=null,bd=R;for(const o of L){const d=d3(o,S0);if(d<bd&&cvArc(S0,o.x,o.y,o.z)){bd=d;best=o}}return best}
+function cvPayShoot(e,t,tier,k){if(k==='swarm'){for(let j=0;j<4;j++)launchMissile(e,t,tier,'swarm',(j-1.5)*.25,true)}else launchMissile(e,t,tier,k==='torp'?'torpedo':'missile',0,true)}
+function cvPayload(e,i,S0,G,dt){const X=e.isPlayer?S.player:e,a=cvBayLoad(X,i);G.cd-=dt;if(G.cd>0||!cvPayN(a))return;const tier=e.isPlayer?S.player.tiers.weapon:e.tier||1;
+  if(a.torp>0){const t=cvBigFoes(e,S0,2600);if(t){cvPayShoot(e,t,tier,'torp');a.torp--;G.cd=7;return}}
+  if(a.swarm>0){const t=cvTgt(e,S0,1300);if(t){cvPayShoot(e,t,tier,'swarm');a.swarm--;G.cd=6;return}}
+  if(a.msl>0){const t=cvTgt(e,S0,1600,o=>isBmb(o.cls)||o.cls==='heavy'?.6:1);if(t){cvPayShoot(e,t,tier,'msl');a.msl--;G.cd=3;return}}
+  G.cd=.8}
 function cvGunners(e,dt){if(!e||!e.alive||e.cls!=='corvette'||e.landed||jamDark(e)||(e.boot&&W.t<e.boot))return;if(e.isPlayer&&(S.player.docked||W.dead||W.jump))return;
   const X=e.isPlayer?S.player:e,F=cvFit(X.cvm);if(!F.some(k=>k==='weapons'||k==='payload'))return;if(X.cvHold)return;
   e.cvg=e.cvg||[{cd:rnd(.5)},{cd:rnd(.5)},{cd:rnd(.5)}];if(!e.isPlayer&&!e.cva)cvRearm(e);
@@ -23677,9 +23696,13 @@ function cvSeatAim(p,G){turretQ(p,G,_csq);qRot(_csq,0,0,1,_csf);return _csf}
 function cvSeatFire(p,G,dt){G.cd-=dt;const firing=keys.Space||mouse.l||(typeof touch!=='undefined'&&touch.fire);if(!firing||G.cd>0)return;const S0=cvSock(p,G.i);if(!S0)return;const f=cvSeatAim(p,G);
   if(!cvArc(S0,S0.x+f.x*100,S0.y+f.y*100,S0.z+f.z*100)){if(W.t-(G.msg||-9)>1.5){G.msg=W.t;flash('Blocked by the hull: this seat covers the half-sky its module faces.',true)}G.cd=.2;return}
   if(p.stealth)stealthOff(true);const X=S.player;
-  if(G.k==='payload'){const k=cvOpt(X,G.i,'payload');X.cva=X.cva||[0,0,0];if(!(X.cva[G.i]>0)){flash('This bay is empty: it rearms at any dock.',true);G.cd=.6;return}
-    let best=null,bs=1e9;for(const o of W.ents){if(!cvFoe(p,o))continue;const dx=o.x-S0.x,dy=o.y-S0.y,dz=o.z-S0.z,d=hyp(dx,dy,dz);if(d>2600)continue;const c=(dx*f.x+dy*f.y+dz*f.z)/d;if(c<Math.cos(.3))continue;const sc=d*(2-c);if(sc<bs){bs=sc;best=o}}
-    if(!best){flash('No hostile near the sight.',true);G.cd=.4;return}const tier=X.tiers.weapon||1;if(k==='swarm'){for(let j=0;j<4;j++)launchMissile(p,best,tier,'swarm',(j-1.5)*.25,true);G.cd=2}else{launchMissile(p,best,tier,k==='torp'?'torpedo':'missile',0,true);G.cd=k==='torp'?3:1}X.cva[G.i]--;SFX.missile&&SFX.missile(1,k==='torp');return}
+  if(G.k==='payload'){const A=cvBayLoad(X,G.i);if(!cvPayN(A)){flash('This bay is empty: it rearms at any dock.',true);G.cd=.6;return}
+    // what's under the sight: a ship, or a station, outpost or works; the load is picked as the AI gunner picks it
+    const C=W.ents.filter(o=>cvFoe(p,o)),sd='player',H=fc=>!!fc&&fc!=='neutral'&&hostile(sd,fc);if(W.stationEnt&&H(W.stationEnt.fac)&&!W.stationEnt.offline)C.push(W.stationEnt);if(W.outpostEnt&&W.outpostEnt.o&&!W.outpostEnt.o.breached&&H(W.outpostEnt.o.owner))C.push(W.outpostEnt);for(const k of W.works||[])if(H(k.fac))C.push(k);
+    let best=null,bs=1e9;for(const o of C){const dx=o.x-S0.x,dy=o.y-S0.y,dz=o.z-S0.z,d=hyp(dx,dy,dz);if(d>2600)continue;const c=(dx*f.x+dy*f.y+dz*f.z)/d;if(c<Math.cos(o.type==='ship'?.3:.45))continue;const sc=d*(2-c);if(sc<bs){bs=sc;best=o}}
+    if(!best){flash('No hostile near the sight.',true);G.cd=.4;return}const tier=X.tiers.weapon||1,big=best.type!=='ship'||best.role==='frigate'||!!best.tok;
+    const k=big&&A.torp>0?'torp':A.swarm>0?'swarm':A.msl>0?'msl':A.torp>0?'torp':null;if(!k){G.cd=.4;return}if(k==='torp'&&!big){flash('Only torpedoes left: they are for stations, outposts, works and capitals.',true);G.cd=.6;return}
+    cvPayShoot(p,best,tier,k);A[k]--;G.cd=k==='torp'?3:k==='swarm'?2:1;SFX.missile&&SFX.missile(1,k==='torp');return}
   const k=cvOpt(X,G.i,'weapons'),st=p.st;
   if(k==='laser'||k==='pdl'){const R=k==='laser'?CVM.lasR:CVM.pdR;let hit=null,best=R;for(const o of W.ents){if(!cvFoe(p,o))continue;const lx=o.x-S0.x,ly=o.y-S0.y,lz=o.z-S0.z,t=lx*f.x+ly*f.y+lz*f.z;if(t<0||t>best)continue;const d2=lx*lx+ly*ly+lz*lz-t*t,r=o.st.radius*1.4+8;if(d2<r*r){best=t;hit=o}}
     const L=hit?best:R;W.beams.push({src:p,o:{x:S0.x,y:S0.y,z:S0.z},x:S0.x+f.x*L,y:S0.y+f.y*L,z:S0.z+f.z*L,ttl:.1,col:cvCol(p)});if(hit)damageShip(hit,st.dmg*(k==='laser'?.6:.4),p.side,{x:hit.x,y:hit.y,z:hit.z,src:p},'laser');G.cd=k==='laser'?.45:.3;SFX.laserNpc&&SFX.laserNpc(.6);return}
@@ -23689,7 +23712,7 @@ function cvSeatFire(p,G,dt){G.cd-=dt;const firing=keys.Space||mouse.l||(typeof t
     qCopy(p.q,G.q);p.vx=G.vx;p.vy=G.vy;p.vz=G.vz;const si=lookLocked()?keyLook():steerInput();G.yaw=wrapA(G.yaw+si.yaw*1.9*dt);G.pitch=clamp(G.pitch-si.pitch*1.5*dt,-1.4,1.4);cvSeatFire(p,G,dt)}}catch(err){console.error(err)}return r},'571_cvcrew');}
 {const o=updateCamera;updateCamera=function(dt){const r=o.apply(this,arguments);try{const G=W&&W.cvSeat,p=W&&W.player;if(G&&p){const S0=cvSock(p,G.i);if(S0){turretQ(p,G,cam.q);qRot(cam.q,0,1,-2.4,_csf);const k=p.st.radius*.12;cam.x=S0.x+S0.nx*k+_csf.x*k*.6;cam.y=S0.y+S0.ny*k+_csf.y*k*.6;cam.z=S0.z+S0.nz*k+_csf.z*k*.6;cam.fov=(cam.fovBase||62)+4}}}catch(err){}return r}}
 {const o=drawOverlay;drawOverlay=function(){const r=o.apply(this,arguments);try{const G=W&&W.cvSeat;if(G){const c=octx;if(c){c.setTransform(DPR,0,0,DPR,0,0);const cx=VW/2,cy=VH/2;c.strokeStyle='rgba(240,178,74,.95)';c.lineWidth=1.5;c.beginPath();c.arc(cx,cy,20,0,TAU);c.stroke();c.fillStyle='#f0b24a';c.textAlign='center';c.font='700 13px "Saira Semi Condensed",sans-serif';
-    const X=S.player,lab=G.k==='payload'?`PAYLOAD BAY · ${(X.cva||[])[G.i]||0} ${cvOpt(X,G.i,'payload')==='torp'?'torpedoes':cvOpt(X,G.i,'payload')==='swarm'?'volleys':'missiles'}`:`WEAPONS BAY · ${CVM.opt.weapons.find(x=>x[0]===cvOpt(X,G.i,'weapons'))[1].toUpperCase()}`;c.fillText(`${lab} · SOCKET ${G.i+1}`,cx,cy-96);c.font='500 12px "Saira Semi Condensed",sans-serif';c.fillStyle='#cfd6e4';c.fillText(`Mouse aims · click or Space fires · ${kb('act')} or ${kb('cvleave')} stands up · the autopilot holds course`,cx,cy-78)}}}catch(err){}return r}}
+    const X=S.player,lab=G.k==='payload'?`PAYLOAD BAY · ${cvPayTxt(cvBayLoad(X,G.i)).toUpperCase()}`:`WEAPONS BAY · ${CVM.opt.weapons.find(x=>x[0]===cvOpt(X,G.i,'weapons'))[1].toUpperCase()}`;c.fillText(`${lab} · SOCKET ${G.i+1}`,cx,cy-96);c.font='500 12px "Saira Semi Condensed",sans-serif';c.fillStyle='#cfd6e4';c.fillText(`Mouse aims · click or Space fires · ${kb('act')} or ${kb('cvleave')} stands up · the autopilot holds course`,cx,cy-78)}}}catch(err){}return r}}
 addEventListener('keydown',ev=>{try{if(!W||!W.cvSeat||ev.repeat)return;const k=keyOf(ev.code);if(k==='KeyE'||ev.code==='Backspace'){cvSeatLeave();ev.preventDefault();ev.stopImmediatePropagation()}}catch(e){}},true);
 // the console's Crew tab: the helm and every gunner's seat
 {const o=cvConTabs;cvConTabs=function(P){const T=o.apply(this,arguments);if([0,1,2].some(i=>cvSeatable(P,i)))T.unshift(['crew','Crew']);return T}}
@@ -23921,7 +23944,7 @@ function cvBerthHtml(c,P){if(P.cls!=='corvette'||!cvFighterBerths(P))return'';co
 function cvOwnEnt(){const P=S.player,r=cvOutRec(P);if(!r||!W)return null;return W.ents.find(e=>e.cvOwnRec===r.cvOut&&e.alive)||null}
 function cvLaunchOwn(){const P=S.player,p=W.player;if(P.cls!=='corvette'||P.docked||W.dead)return'Fly your corvette to launch from its hangar.';const b=cvBerthed(P);if(!b)return'No ship of yours in a fighter berth (berth one at a dock, under Loadout).';
   if(W.cvSeat)cvSeatLeave(true);if(p.stealth)stealthOff(false);const hpF=p.hull/p.st.hull,q={...p.q},at={x:p.x,y:p.y,z:p.z,vx:p.vx,vy:p.vy,vz:p.vz};
-  const rec=shipRec(P);rec.cvOut=S.nextId++;rec.hpF=hpF;rec.cvo=P.cvo&&P.cvo.slice();rec.cvb=JSON.parse(JSON.stringify(P.cvb||[]));rec.cvs=P.cvs||0;rec.cva=P.cva&&P.cva.slice();
+  const rec=shipRec(P);rec.cvOut=S.nextId++;rec.hpF=hpF;rec.cvo=P.cvo&&P.cvo.slice();rec.cvb=JSON.parse(JSON.stringify(P.cvb||[]));rec.cvs=P.cvs||0;rec.cva=P.cva&&JSON.parse(JSON.stringify(P.cva));
   P.ships.splice(P.ships.indexOf(b),1);delete b.cvBerth;P.ships.push(rec);shipLoad(P,b);refreshPlayerStats();p.hull=p.st.hull;p.shield=p.st.sCap;
   cvOwnSpawn(rec,at,q);qRot(q,0,-1,0,_u);p.x=at.x+_u.x*70;p.y=at.y+_u.y*70;p.z=at.z+_u.z*70;p.vx=at.vx;p.vy=at.vy;p.vz=at.vz;qCopy(p.q,q);cam.snap=true;SFX.launch&&SFX.launch();
   return`Launched in your ${FAC(P.faction).hulls[P.cls]}. The corvette's autopilot follows you; fly back within ${CVB.R} m and press ${kb('cvcon')} to land.`}
@@ -39402,6 +39425,25 @@ function bwkMembranes(H,rel,t){const B=H.bd,cube=htUnit('cube'),q1={x:0,y:0,z:0,
 {const d=BD_WRK.def,o=d.live;d.live=function(H,rel,t){if(!bwkIs(H)||!bwkArt()||!H.gates||!H.Pl)return o?o.apply(this,arguments):undefined;const hid=[];
   for(const D of H.Pl.doors){const g=D.gate&&H.gates[D.gate];if(g&&!g.open&&bdGK(H,D.gate)==='membrane'){g.open=true;hid.push(g)}}let r;try{r=o?o.apply(this,arguments):undefined}finally{for(const g of hid)g.open=false}
   try{bwkMembranes(H,rel,t)}catch(e){lrErr(e)}return r}}
+
+//@src 916_misslekey.js
+// ============================================================ missiles on the mining key, and corvettes lock stations (Matt, 9 Dec 2026)
+// Matt, flying a corvette: "I wasn't able to target a bloom node it wouldn't lock anything. How do I fire the various missiles /
+// swarm missiles used to be E. It just gave me a mining error this time. Is it right click?"
+//  - The mining key (E since 8 Dec 2026) and right-click did nothing on a hull with no mining rig but say so. On such a hull
+//    (not a miner, not a scout with limpets) they now launch a missile at the locked target, the same as C or middle-click.
+//    With no hostile targeted they say which keys fire what. Miners and scouts keep E and right-click exactly as before.
+//  - A corvette's missile rack locks a hostile station (a Bloom Node, a power's depot or station) and its works, as the
+//    torpedo hulls always could. Fighters still can't: their missiles stay for ships and outposts.
+function mkCombatHull(P){return!!P&&!blHull(P.cls)&&!isScoutCls(P.cls)}
+{const o=lockable;lockable=function(t){const r=o.apply(this,arguments);if(r||!t||!S||!S.player||!isCorv(S.player)||!validTgt(t))return r;const R=t.ref;
+  if(t.kind==='station'&&W.stationEnt===R&&hostile('player',R.fac))return R;if(t.kind==='works'&&hostile('player',R.fac))return R;return null}}
+{const o=blPilotUpdate;blPilotUpdate=function(p,P,st,sec,dt){if(!mkCombatHull(P)||(P.cargo&&P.cargo.glock>0&&typeof glGateNear==='function'&&glGateNear(p)))return o.apply(this,arguments);
+  const hold=!!(keys.KeyF||mouse.r||touch.mine),press=hold&&!p.blHeld;p.blHeld=hold;p.mining=null;
+  {const ch=!NET.cl&&chunkAt(p,sec);if(ch){p.mining=ch;p.mining0=ch;blCollect(p,P,ch,dt,sec);return}}
+  if(!press)return;
+  if(lockable(W.tgt)){fireMissile();return}
+  if(W.t-(W.drillMsg||0)>3){W.drillMsg=W.t;flash(`No mining rig on this hull. Target a hostile (${kb('tgtH')}, ${kb('cycleH')} or ${kb('ahead')}), hold it in the lock ring, then ${kb('mine')}, ${kb('msl')}, right-click or middle-click fires a missile; ${kb('swarm')} fires a swarm.`)}}}
 
 //@src 17_main.js
 // ============================================================ main loop

@@ -14,10 +14,16 @@ const CVM={opt:{weapons:[['cannon','Cannon'],['laser','Laser'],['pdg','Point def
   cap:{torp:4,msl:10,swarm:6},pdR:600,canR:1000,lasR:900,smug:30,smugBeat:.3,gate:.7};
 CVF.cargoSmug=CVM.smug;
 function cvOpt(x,i,k){const o=(x&&x.cvo)||[];const L=CVM.opt[k];if(!L)return null;return L.some(a=>a[0]===o[i])?o[i]:L[0][0]}
-function cvAmmo(x,i,k){x.cva=x.cva||[0,0,0];return x.cva[i]}
-function cvRearm(x){const F=cvFit(x.cvm);x.cva=[0,1,2].map(i=>F[i]==='payload'?CVM.cap[cvOpt(x,i,'payload')]:0)}
+// (Matt, 9 Dec 2026) a Payload Bay carries all three loads at once: 4 torpedoes, 6 swarm volleys and 10 missiles (CVM.mix, the
+// old single loads all together). A socket's load is x.cva[i] = {torp, swarm, msl}; an old save's single number is filled anew.
+CVM.mix={torp:4,swarm:6,msl:10};
+function cvBayLoad(x,i){x.cva=x.cva||[0,0,0];let a=x.cva[i];if(!a||typeof a!=='object'){a=x.cva[i]=cvFit(x.cvm)[i]==='payload'?Object.assign({},CVM.mix):{torp:0,swarm:0,msl:0}}return a}
+function cvPayN(a){return a?(a.torp||0)+(a.swarm||0)+(a.msl||0):0}
+function cvAmmo(x,i,k){return cvPayN(cvBayLoad(x,i))}
+function cvRearm(x){const F=cvFit(x.cvm);x.cva=[0,1,2].map(i=>F[i]==='payload'?Object.assign({},CVM.mix):{torp:0,swarm:0,msl:0})}
+function cvPayTxt(a){return`${a.torp||0} torpedoes · ${a.swarm||0} swarm volleys · ${a.msl||0} missiles`}
 // the Loadout's choice per socket (called by cvFitHtml)
-function cvOptHtml(i,k,P){const L=CVM.opt[k];if(!L)return'';const cur=cvOpt(P,i,k);return`<div class="kv" style="gap:6px;margin:0 0 6px 18px;flex-wrap:wrap"><span class="note" style="margin:0">${k==='weapons'?'Gun':'Load'}</span>${L.map(([v,n])=>`<button class="btn sm${v===cur?' on':''}" data-act="cvopt" data-arg="${i}:${v}" aria-pressed="${v===cur}">${esc(n)}</button>`).join('')}${k==='payload'?`<span class="note" style="margin:0">${cvAmmo(P,i)||0} / ${CVM.cap[cur]} aboard</span>`:''}</div>`}
+function cvOptHtml(i,k,P){if(k==='payload')return`<div class="kv" style="gap:6px;margin:0 0 6px 18px;flex-wrap:wrap"><span class="note" style="margin:0">Load: ${cvPayTxt(cvBayLoad(P,i))} aboard (full: ${cvPayTxt(CVM.mix)}). The gunner picks: torpedoes for stations, capitals, outposts and works; swarm volleys for most ships; missiles last.</span></div>`;const L=CVM.opt[k];if(!L)return'';const cur=cvOpt(P,i,k);return`<div class="kv" style="gap:6px;margin:0 0 6px 18px;flex-wrap:wrap"><span class="note" style="margin:0">${k==='weapons'?'Gun':'Load'}</span>${L.map(([v,n])=>`<button class="btn sm${v===cur?' on':''}" data-act="cvopt" data-arg="${i}:${v}" aria-pressed="${v===cur}">${esc(n)}</button>`).join('')}${k==='payload'?`<span class="note" style="margin:0">${cvAmmo(P,i)||0} / ${CVM.cap[cur]} aboard</span>`:''}</div>`}
 {DOCK_ACT.on(["cvopt"],o=>function(act,arg){if(act==='cvopt'&&S&&S.player){const P=S.player,[a,v]=String(arg).split(':'),i=+a,F=cvFit(P.cvm),k=F[i];if(P.cls!=='corvette'||!CVM.opt[k]||!CVM.opt[k].some(x=>x[0]===v)){dockErr='Nothing to set there.';return}
     P.cvo=P.cvo||[null,null,null];P.cvo[i]=v;if(k==='payload')cvRearm(P);dockErr=`✓ Socket ${i+1}: ${CVM.opt[k].find(x=>x[0]===v)[1]}.`;return}return o.apply(this,arguments)},'565_cvmods');}
 // docked: every payload bay is rearmed full (stage 2's fit/remove also lands here: refreshPlayerStats runs on both)
@@ -49,11 +55,19 @@ function cvGun(e,i,S0,G,dt){const k=cvOpt(e.isPlayer?S.player:e,i,'weapons'),st=
   const R=k==='laser'?CVM.lasR:CVM.canR,t=cvTgt(e,S0,R,o=>isBmb(o.cls)?.7:o.ai&&o.ai.tgt===e?.6:1);if(!t){G.cd=.3;return}
   if(k==='laser'){G.cd=.45;cvBeam(e,S0,t.x,t.y,t.z,.11);damageShip(t,st.dmg*.6,e.side,{x:t.x,y:t.y,z:t.z,src:e},'laser');cvSnd(e,v=>SFX.laserNpc(v))}
   else{G.cd=1/(st.rof*.75);G.b=-(G.b||1);cvShot(e,S0,t,st.dmg*1.05,SHOT_SPD);cvSnd(e,v=>SFX.kinetic(v))}}
-// one Payload Bay's gunner: torpedoes at capital ships and stations' guns, missiles and swarm volleys at fighters and bombers
-function cvPayload(e,i,S0,G,dt){const X=e.isPlayer?S.player:e,k=cvOpt(X,i,'payload');X.cva=X.cva||[0,0,0];G.cd-=dt;if(G.cd>0||!(X.cva[i]>0))return;const tier=e.isPlayer?S.player.tiers.weapon:e.tier||1;
-  if(k==='torp'){const t=cvTgt(e,S0,2600,o=>o.role==='frigate'||o.tok?1:9);if(!t||!(t.role==='frigate'||t.tok)){G.cd=1;return}launchMissile(e,t,tier,'torpedo',0,true);X.cva[i]--;G.cd=7;return}
-  if(k==='msl'){const t=cvTgt(e,S0,1600,o=>isBmb(o.cls)||o.cls==='heavy'?.6:1);if(!t){G.cd=.8;return}launchMissile(e,t,tier,'missile',0,true);X.cva[i]--;G.cd=3;return}
-  const t=cvTgt(e,S0,1300);if(!t){G.cd=.8;return}for(let j=0;j<4;j++)launchMissile(e,t,tier,'swarm',(j-1.5)*.25,true);X.cva[i]--;G.cd=6}
+// one Payload Bay's gunner (Matt, 9 Dec 2026): torpedoes at what only a torpedo can crack (a hostile station, outpost or
+// works, or a capital ship); swarm volleys at any other ship, the usual choice; missiles last, when the volleys are spent.
+// With no torpedo left a big target takes swarms and missiles like anything else.
+function cvBigFoes(e,S0,R){const L=[],sd=e.isPlayer?'player':e.side,H=f=>!!f&&f!=='neutral'&&hostile(sd,f);
+  const SE=W.stationEnt;if(SE&&H(SE.fac)&&!SE.offline)L.push(SE);const OE=W.outpostEnt;if(OE&&OE.o&&!OE.o.breached&&H(OE.o.owner))L.push(OE);
+  for(const k of W.works||[])if(H(k.fac))L.push(k);for(const o of W.ents)if(cvFoe(e,o)&&(o.role==='frigate'||o.tok))L.push(o);
+  let best=null,bd=R;for(const o of L){const d=d3(o,S0);if(d<bd&&cvArc(S0,o.x,o.y,o.z)){bd=d;best=o}}return best}
+function cvPayShoot(e,t,tier,k){if(k==='swarm'){for(let j=0;j<4;j++)launchMissile(e,t,tier,'swarm',(j-1.5)*.25,true)}else launchMissile(e,t,tier,k==='torp'?'torpedo':'missile',0,true)}
+function cvPayload(e,i,S0,G,dt){const X=e.isPlayer?S.player:e,a=cvBayLoad(X,i);G.cd-=dt;if(G.cd>0||!cvPayN(a))return;const tier=e.isPlayer?S.player.tiers.weapon:e.tier||1;
+  if(a.torp>0){const t=cvBigFoes(e,S0,2600);if(t){cvPayShoot(e,t,tier,'torp');a.torp--;G.cd=7;return}}
+  if(a.swarm>0){const t=cvTgt(e,S0,1300);if(t){cvPayShoot(e,t,tier,'swarm');a.swarm--;G.cd=6;return}}
+  if(a.msl>0){const t=cvTgt(e,S0,1600,o=>isBmb(o.cls)||o.cls==='heavy'?.6:1);if(t){cvPayShoot(e,t,tier,'msl');a.msl--;G.cd=3;return}}
+  G.cd=.8}
 function cvGunners(e,dt){if(!e||!e.alive||e.cls!=='corvette'||e.landed||jamDark(e)||(e.boot&&W.t<e.boot))return;if(e.isPlayer&&(S.player.docked||W.dead||W.jump))return;
   const X=e.isPlayer?S.player:e,F=cvFit(X.cvm);if(!F.some(k=>k==='weapons'||k==='payload'))return;if(X.cvHold)return;
   e.cvg=e.cvg||[{cd:rnd(.5)},{cd:rnd(.5)},{cd:rnd(.5)}];if(!e.isPlayer&&!e.cva)cvRearm(e);

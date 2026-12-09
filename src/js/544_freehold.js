@@ -68,7 +68,7 @@ function fhPicker(btnAct,lbl){const row=(s,cur)=>Object.keys(FH.TR).map(k=>`<but
   return h}}
 // ---- who flies the line: a founder and its members; leaving puts the old design line back
 function fhSync(P){if(!P)return;const inF=!!facFounder(P)||!!(P.devFh&&P.faction==='freehold');if(inF&&P.faction!=='freehold'){P.fac0=P.faction;P.faction='freehold'}else if(!inF&&P.faction==='freehold'){P.faction=FAC_IDS.includes(P.fac0)?P.fac0:'halcyon';P.fac0=null}else return;
-  try{fitOf(P)}catch(e){}if(S.player===P&&W&&W.player){refreshPlayerStats();W.player.fac=P.faction}const k=pkeyOf(P);if(MP.rp&&MP.rp[k]){MP.rp[k].fac=P.faction;MP.rp[k].st=shipStats(P.faction,P.cls,P.tiers,P.tune)}}
+  try{fitOf(P)}catch(e){}if(S.player===P&&W&&W.player){refreshPlayerStats();W.player.fac=P.faction}const k=pkeyOf(P);if(MP.rp&&MP.rp[k]){MP.rp[k].fac=P.faction;MP.rp[k].st=shipStats(P.faction,P.cls,P.tiers,P.tune);if(P.cls==='corvette'&&typeof cvStats==='function')MP.rp[k].st=cvStats(MP.rp[k].st,P.cvm)}}
 function fhRefresh(){for(const P of allPilots())fhSync(P);if(S.player&&W&&W.player&&S.player.faction==='freehold')refreshPlayerStats();for(const k in MESH)if(k.includes('freehold'))delete MESH[k]}
 {TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{for(const P of allPilots())fhSync(P)}catch(e){}return r},'544_freehold');}
 {WORLD_H.on(null,o=>function(dt){const r=o.apply(this,arguments);try{const P=S&&S.player,p=W&&W.player;if(P&&p&&p.fac!==P.faction&&(P.faction==='freehold'||p.fac==='freehold')){p.fac=P.faction;refreshPlayerStats()}if(P&&p&&P.cls==='lodestar'&&!P.docked&&!W.dead&&!mouse.free){const r=!!mouse.r;if(r&&!p.lbR)lbFire();p.lbR=r}lbTick(dt)}catch(x){frameErr('freehold',x)}return r},'544_freehold');}
