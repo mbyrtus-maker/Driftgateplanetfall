@@ -93,7 +93,12 @@ class Mesh:
             for a,b,cc in F:ab,bc,ca=mid(a,b),mid(b,cc),mid(cc,a);NF+=[(a,ab,ca),(b,bc,ab),(cc,ca,bc),(ab,bc,ca)]
             F=NF
         P=[np.array(c)+v*r*np.array(squash)*(1+noise*(s.rng.random()-.5)) for v in V]
+        n0=len(s.T)
         for a,b,cc in F:s.tri(P[a],P[b],P[cc],role,1.0,ref=c)
+        # (9 Dec 2026) a glass blob drawn long and low is a cockpit canopy: noted, so seat_canopies can sink it into its hull
+        if role==GLASS and sub>=2 and squash[2]>=1.4*squash[1] and squash[2]>=1.2*squash[0] and squash[1]<=squash[0]*1.05:
+            if not hasattr(s,'canopies'):s.canopies=[]
+            s.canopies.append((n0,len(s.T)))
     # a curved tapering spine / leg / tentacle from base along a bend; joints add knuckles
     def spine(s,base,d1,d2,length,r0,role=LIGHT,sides=5,segs=7,r1=0.0,joint=None):
         base=np.array(base,float);d1=np.array(d1,float);d1/=np.linalg.norm(d1);d2=np.array(d2,float);d2/=np.linalg.norm(d2)
@@ -300,6 +305,54 @@ class Mesh:
                     e[0]=np.array(e[0],float)+sh
                     if iscut:e[1]=np.array(e[1],float)+sh
                 if Mesh.SEATLOG is not None:Mesh.SEATLOG.append('seated: gap %.3f at %s (%d tris) %s %.3f'%(gap,np.round(ctr,3).tolist(),len(ti),how,float(np.linalg.norm(sh))))
+    # (9 Dec 2026, the user: "that cockpit still sits too high on the hull") Mesh.CANOPY_VIS: on ships (AUTOSEAT), every
+    # canopy (a glass blob drawn long and low, noted by blob) that shows more than this share of its height above the hull
+    # under it is lowered until it shows that share, and pitched to follow the hull's slope under it, so it sits in the hull
+    # instead of on it. The hull height is found by rays straight down at the canopy's middle and near each end; a canopy
+    # with no hull close under it (on a pylon, over a gap, its own hull a ring) is left as built, as is one whose move would
+    # change the model's box (except lowering its top where the model is longer or wider than it is tall: the pack scales by the longest side). `M.canopy_keep=True` keeps a builder's canopies as they are; DG_NOCANOPY=1 turns it off, and build_models.py leaves the capitals' bridge glass alone (CANOPY_ON); DG_SEATLOG lists every move.
+    CANOPY_VIS=.28;CANOPY_ON=True
+    def seat_canopies(s):
+        import os;cs=getattr(s,'canopies',[])
+        if not cs or getattr(s,'canopy_keep',False) or not Mesh.CANOPY_ON or os.environ.get('DG_NOCANOPY'):return
+        T=np.array(s.T,float).reshape(-1,3,3);lo=T.reshape(-1,3).min(0);hi=T.reshape(-1,3).max(0)
+        for a,b in cs:
+            if b>len(T) or any(s.R[i][0]!=GLASS for i in range(a,b)):continue
+            G=T[a:b].reshape(-1,3);gl,gh=G.min(0),G.max(0);c=(gl+gh)/2;rx,ry,rz=(gh-gl)/2
+            if rz<1.2*ry:continue
+            msk=np.ones(len(T),bool);msk[a:b]=False
+            for a2,b2 in cs:msk[a2:b2]=False                 # a canopy doesn't stand on another (tandem seats)
+            O=T[msk];e1=O[:,1]-O[:,0];e2=O[:,2]-O[:,0]
+            def down(x,z,cap):
+                o=np.array([x,cap,z]);d=np.array([0,-1.0,0]);h=np.cross(d,e2);det=(e1*h).sum(1);ok=np.abs(det)>1e-12;f=1/np.where(ok,det,1)
+                sv=o-O[:,0];u=f*(sv*h).sum(1);q=np.cross(sv,e1);v=f*(q@d);t=f*(e2*q).sum(1)
+                hit=ok&(u>=-1e-9)&(v>=-1e-9)&(u+v<=1+1e-9)&(t>0)
+                return None if not hit.any() else cap-float(t[hit].min())
+            top=gh[1]-1e-4;x=c[0]+.003*rx;H=[down(x,c[2]+k*.6*rz,top) for k in (-1,0,1)]
+            log=Mesh.SEATLOG
+            hb,hc,hf=H
+            if hc is None or hc<gl[1]-.5*ry:
+                if log is not None:log.append('canopy left (no hull close under it) at %s'%np.round(c,3).tolist())
+                continue
+            vis=(gh[1]-hc)/(2*ry)
+            if vis<=Mesh.CANOPY_VIS+.02:continue
+            ok=lambda h:h is not None and h>=gl[1]-1.5*ry
+            # nose down where the hull falls away forward (from the two ends, or the middle and the end that has hull under it)
+            pitch=math.atan2(hb-hf,1.2*rz) if ok(hb) and ok(hf) else math.atan2(hc-hf,.6*rz) if ok(hf) else math.atan2(hb-hc,.6*rz) if ok(hb) else 0.0
+            pitch=max(-.26,min(.26,pitch))
+            dy=-(vis-Mesh.CANOPY_VIS)*2*ry;ca,sa=math.cos(pitch),math.sin(pitch)
+            P=G-c;Y=P[:,1]*ca-P[:,2]*sa;Z=P[:,1]*sa+P[:,2]*ca  # about x through the canopy's middle: +pitch drops the nose (+z)
+            NP=np.stack([P[:,0],Y,Z],1)+c+np.array([0,dy,0])
+            Ro=O.reshape(-1,3);nlo=np.minimum(Ro.min(0),NP.min(0));nhi=np.maximum(Ro.max(0),NP.max(0))
+            # the box may only shrink from the top, and only where its height is not what scales the model (its longest side)
+            ext=hi-lo;tall=ext[1]>=ext.max()-1e-9;nlo2=nlo.copy();nhi2=nhi.copy();nhi2[1]=hi[1] if not tall else nhi2[1]
+            if (np.abs(nlo2-lo)>2e-5).any() or (np.abs(nhi2-hi)>2e-5).any() or nhi[1]>hi[1]+2e-5:
+                if log is not None:log.append('canopy left (would change the box) at %s'%np.round(c,3).tolist())
+                continue
+            NT=NP.reshape(-1,3,3)
+            for k,i in enumerate(range(a,b)):s.T[i]=NT[k]
+            T[a:b]=NT
+            if log is not None:log.append('canopy seated at %s: showed %.2f of its height, now %.2f; down %.3f, pitched %.1f deg'%(np.round(c,3).tolist(),vis,Mesh.CANOPY_VIS,-dy,math.degrees(pitch)))
     def out(s):
         # the mesh for the pack (triangles, no normals, roles), the nozzles' throats opened; LAST keeps what was recorded:
         # each part's point, and 'pid', the part number of every triangle (0: hull) so a check can tell a part from the hull
@@ -307,7 +360,7 @@ class Mesh:
         if s.style=='brood' and not s.gun and len(s.T):
             # a Brood hull spits from its mouth: the point between its foremost parts (mandibles, maw), on the centreline
             V=np.array(s.T,float).reshape(-1,3);f=V[V[:,2]>V[:,2].max()-.06].mean(0);s.gun.append([np.array([0.0,f[1],V[:,2].max()]),(len(s.T),len(s.T))])
-        if Mesh.AUTOSEAT and not getattr(s,'noseat',False):s.seat_floaters()
+        if Mesh.AUTOSEAT and not getattr(s,'noseat',False):s.seat_canopies();s.seat_floaters()
         s.seat_parts();pid=np.zeros(len(s.T),int);k=0;LAST={'eng':[],'gun':[],'mine':[],'seat':[],'pd':[]}
         for key,L in (('eng',s.eng),('gun',s.gun),('mine',s.mine),('seat',s.seat),('pd',s.pd)):
             for e in L:
