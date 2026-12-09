@@ -6523,3 +6523,8 @@ you ran from a scan. The user chose **Wanted in space** (`880_wanted.js`):
 - Test: `tools/tests/wanted.py` (in the quick suite): a clean pilot at Warm is not stopped, at Hot is; paying, a bribe and running;
   Burning hostile without a run; flying cools at half speed; a live patrol stops a hot pilot once and not again at once; ledger
   exact throughout.
+### Throne room playtest fix: the ruler seated, the pilot free to walk (9 Dec 2026)
+Matt: in the playtest "In the throne room, the target in front of you" the leader wasn't on the throne and he couldn't move.
+- **The seat:** the target was seated by `asSetup`, then stealth's first frame (`stlInit`) stood every guard up ('ready') and the decks' floor snap (`bdDeckTick`) put every foe's figure on the floor, so the ruler stood sunk in the throne. The target now keeps a `v.seat` (height and pose), put back after both (`asSeat` in `823_assn.js`) until it is knocked out or killed. This held in a real run's stage 2 as well, not only the playtest.
+- **The walk:** `ptAsAtTarget` placed the pilot 1.8 m in front of the ruler, which the nav grid called free but is inside the throne's solid, so every step was refused. It now tries 1.3 to 4 m on each side and takes the first spot the walker's own collision (`lrFreeAt`) allows.
+- Test: `tools/tests/assn.py` checks both (fails before the fix, passes after).
