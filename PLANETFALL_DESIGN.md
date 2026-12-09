@@ -7265,3 +7265,19 @@ copy as of `0670902` (40 galaxies, 48 h, neutral leaders, no pilots). First to c
 
 ### Market: the Corvette Parts list shows its modules (9 Dec 2026)
 Matt: "Says corvette parts 4, but doesn't display anything or allow me to choose." The market's tile list (`mkHtml` in `211_market2.js`) drew its groups from Ore, Components and the eight Parts filters only, so the Corvette Parts group (`cvp`, added by `562_cvfit.js`) counted its goods on the button but drew no tiles. The list now includes `cvp`; every other category was checked (tiles match the count). The Ctrl+Alt+D corvette socket menus already list all thirteen modules from `CV.mods` (Armour Bay last) in the current build.
+
+### A beaten power can climb back: rebuilding imports and a captured depot holds (Matt, 9 Dec 2026; built, test copy only, `945_comeback.js`)
+Matt chose both fixes proposed for the losing powers stuck on 1.5 systems ("Both actually"). Numbers in `CMB`.
+- **Rebuilding imports:** a power on 4 systems or fewer while another side holds 16 or more buys ore and processed goods (Ferrite,
+  Cuprite, Plate, Wire, Coil) from the freeports with its treasury above 150,000 cr, up to 1,500 / 1,500 / 600 / 500 / 150, 80 at a
+  time each minute, through the game's own `fpImport` (freeport stock down, price moves, credits to the Compact, goods home on a supply
+  convoy that can be raided). It also buys parts from its makers at twice the rate (`ceRefitRate`).
+- **A captured depot holds:** a depot that changes hands by capture can't be captured or razed by anyone else for 2 h (`R.grace`
+  keeps it off every strike list; a siege or carrier strike already on its way finds it held).
+- **Effect (40 galaxies, 48 h each, hours 24 to 48, against the 40 before):** both fire (one beaten power imported about 30,000
+  units in a day; 180 to 240 recaptures blocked a galaxy), but the floor barely moves. Second place median 2 to 2.5 systems; hours
+  with second place on 5 or more 28% to 37%; leader median 34 to 33.5. First Ascendancy: Ostrova 40%, Varkesh 25%, Brood 13%, Halcyon
+  8%, none 15%. With a 30-minute grace and the imports at 40% of these amounts: no change (second place 2, 26% of hours).
+- **Why it isn't enough (traced on 2 galaxies):** the beaten powers keep capturing the leader's depots, and once the grace runs out
+  the leader takes them back (49 recaptures in 6 h in one galaxy). The goods arrive but are spent on offensives that don't hold.
+  What the leader has that they lack is not yet traced (its forces near the front, capitals, or the number of borders it attacks from).
