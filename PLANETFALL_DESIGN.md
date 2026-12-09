@@ -6790,6 +6790,18 @@ systems: "Colonies only, more colonies". On who rebels rejoin: "Not the Hegemon 
 - **Not built yet:** the Queen in flight (a new model: graphics work for Fable, then her guns, bladders, broodlings and Great Maw),
   boarding her, bounties and Legend for damaging her, creep and node growth around her, consumed colonies, map markers.
 
+**Step 7, the first week-long run (9 Dec 2026):** `tools/persist_sim.js 6 168` on the test copy with steps 3 to 6 (6 galaxies, a week
+each, strategic-only, neutral leaders, no pilots).
+- **The galaxy keeps moving:** the lead changed hands 8 to 39 times a week; 5 of 6 galaxies had 2 to 4 Ascendancies (the sixth one);
+  40 to 120 rebellions a galaxy (one galaxy had none: its colonies never rioted); 3 to 9 colonies standing at the end.
+- **But long lock-ins remain:** stretches of 2 to 3 days with one power on 34 to 39 systems and the other two on their home systems
+  (1 to 1.5 each), before a collapse (for example Halcyon 36 to 39 from hour 48 to 96, then down to 3 by hour 120).
+- **The Brood never matters after hour 24:** its average was 1.0 to 1.2 systems, its peak 4 to 6 in five galaxies. In the sixth it
+  reached 36 systems before hour 24, when no claim can stand, and was beaten back; so no Devouring happened in any galaxy.
+- **The save does not grow without end:** 0.65 to 0.70 MB at hour 6, 0.77 to 0.85 MB from hour 48 to the end of the week, flat.
+- **First-ascendancy test on the test copy:** Halcyon 3 of 6, Varkesh 2, Ostrova 1; at hour 30 in five galaxies (the leader at hour 24
+  plus the 6 h hold), 48 in one. Second place at that moment held a median of 1.5 to 2.5 systems.
+
 ### The first-ascendancy test, baseline (9 Dec 2026; project instructions: "who reaches first ascendancy and what % of the time,
 and what second place looks like")
 Today's live build (before any persistent rule), 150 galaxies, 16 h, PPORT=mw, neutral leaders: the first side to complete the
