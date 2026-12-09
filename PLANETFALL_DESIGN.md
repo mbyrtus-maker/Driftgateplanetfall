@@ -7282,5 +7282,5 @@ The user: "When a galaxy is reset, it should not reset pilot records. Those shou
 Matt: "So for the modules with choices, the payload bay the weapons bay, they should both get 2 since the gunner should be able to select between them". Asked what that meant, he chose "Two guns on the Weapons Bay" (the Payload Bay already carries torpedoes, swarm volleys and missiles and picks between them).
 - Each Weapons Bay mounts a first gun (as before) and a **second gun**, both picked on the modules screen. A bay's second gun starts as point defence (laser), or the cannon when its first gun is point defence.
 - The gunner switches by what is in its arc: point defence against incoming missiles and torpedoes (checked every shot), the main battery at a capital, station, outpost or works, the cannon, laser or flak battery at other ships, point defence at a ship within 600 m, otherwise the first gun.
-- In the gunner's seat yourself, the mining key (E) switches between the two.
+- In the gunner's seat yourself, 1 picks the first gun and 2 the second (Matt: "Why not use 1 & 2 to switch between the guns when in the gunner seat?").
 - Still one main battery per corvette, first and second guns counted together. AI corvettes' Weapons Bays get the default second gun too (mostly point defence), which makes them a little harder against missiles. `919_cvtwogun.js`.

@@ -7,7 +7,7 @@
 //  - Its gunner picks one each moment by what is in its arc: point defence against incoming missiles and torpedoes; the
 //    main battery at a capital, station, outpost or works; the cannon, laser or flak battery at other ships; point defence
 //    at a ship within 600 m; otherwise the first gun.
-//  - In the gunner's seat yourself: the mining key switches between the two guns.
+//  - In the gunner's seat yourself: 1 fires the first gun, 2 the second.
 //  - Still one main battery per corvette, counting first and second guns.
 const CV2={re:.4};
 function cvPD(k){return k==='pdg'||k==='pdl'}
@@ -27,15 +27,17 @@ function cvGunPick(e,X,i,S0){const a=cvOpt(X,i,'weapons'),b=cvGun2(X,i);if(a===b
   const a=cvOpt(X,i,'weapons'),b=cvGun2(X,i),pd=cvPD(a)?a:cvPD(b)?b:null;
   if(pd&&a!==b&&cvMslFoe(e,S0,CVM.pdR)){G.pk=pd;G.pkT=W.t}else if(!G.pk||W.t-(G.pkT||-9)>CV2.re){G.pk=cvGunPick(e,X,i,S0);G.pkT=W.t}
   const was=X._cvAct;X._cvAct=Object.assign({},was,{[i]:G.pk});try{return o.apply(this,arguments)}finally{if(was)X._cvAct=was;else delete X._cvAct}}}
-// the gunner's seat: the mining key swaps the guns; the seat's label and shots use the one picked
+// the gunner's seat: 1 and 2 pick the gun; the seat's label and shots use the one picked
 function cvSeatGun(X,G){return G.alt?cvGun2(X,G.i):cvOpt(X,G.i,'weapons')}
 {const o=cvSeatFire;cvSeatFire=function(p,G,dt){if(!G||G.k!=='weapons')return o.apply(this,arguments);const X=S.player;X._cvAct={[G.i]:cvSeatGun(X,G)};try{return o.apply(this,arguments)}finally{delete X._cvAct}}}
 {const o=drawOverlay;drawOverlay=function(){const G=W&&W.cvSeat;if(!G||G.k!=='weapons'||!S||!S.player)return o.apply(this,arguments);const X=S.player;X._cvAct={[G.i]:cvSeatGun(X,G)};try{return o.apply(this,arguments)}finally{delete X._cvAct}}}
-addEventListener('keydown',ev=>{try{if(!W||!W.cvSeat||ev.repeat||W.cvSeat.k!=='weapons')return;if(keyOf(ev.code)!=='KeyF')return;const G=W.cvSeat,X=S.player;
-  if(cvGun2(X,G.i)===cvOpt(X,G.i,'weapons'))return;G.alt=!G.alt;const k=cvSeatGun(X,G);flash(`Gun: ${CVM.opt.weapons.find(a=>a[0]===k)[1]}.`);ev.preventDefault();ev.stopImmediatePropagation()}catch(e){}},true);
+// (Matt, 9 Dec 2026: "Why not use 1 & 2 to switch between the guns when in the gunner seat?") 1 picks the first gun, 2 the second
+// (the keys bound to the machine gun and laser, which pick the helm's guns at the helm)
+addEventListener('keydown',ev=>{try{if(!W||!W.cvSeat||ev.repeat||W.cvSeat.k!=='weapons')return;const c=keyOf(ev.code);if(c!=='Digit1'&&c!=='Digit2')return;const G=W.cvSeat,X=S.player;
+  ev.preventDefault();ev.stopImmediatePropagation();const alt=c==='Digit2';if(!!G.alt===alt)return;G.alt=alt;const k=cvSeatGun(X,G);flash(`${alt?'Second':'First'} gun: ${CVM.opt.weapons.find(a=>a[0]===k)[1]}.`)}catch(e){}},true);
 // the modules screen: a second row of guns under the first
 {const o=cvOptHtml;cvOptHtml=function(i,k,P){const h=o.apply(this,arguments);if(k!=='weapons')return h;const cur=cvGun2(P,i);
-  return h+`<div class="cvsk-o"><span class="cvsk-l">Second gun</span><div class="cvseg" role="group" aria-label="Second gun for socket ${i+1}">${CVM.opt.weapons.map(([v,n])=>`<button class="btn sm${v===cur?' on':''}" data-act="cvopt2" data-arg="${i}:${v}" title="${esc(n)}" aria-pressed="${v===cur}">${esc(n.replace(/^Point defence: /,'PD '))}</button>`).join('')}</div><div class="cvsk-tip">The gunner switches by target: point defence at incoming missiles, the main battery at capitals and stations, the other guns at ships. In the seat yourself, ${esc(kb('mine'))} switches.</div></div>`}}
+  return h+`<div class="cvsk-o"><span class="cvsk-l">Second gun</span><div class="cvseg" role="group" aria-label="Second gun for socket ${i+1}">${CVM.opt.weapons.map(([v,n])=>`<button class="btn sm${v===cur?' on':''}" data-act="cvopt2" data-arg="${i}:${v}" title="${esc(n)}" aria-pressed="${v===cur}">${esc(n.replace(/^Point defence: /,'PD '))}</button>`).join('')}</div><div class="cvsk-tip">The gunner switches by target: point defence at incoming missiles, the main battery at capitals and stations, the other guns at ships. In the seat yourself, ${esc(kb('kin'))} and ${esc(kb('las'))} pick the first and second gun.</div></div>`}}
 {DOCK_ACT.on(["cvopt2","cvopt"],o=>function(act,arg){if(!S||!S.player)return o.apply(this,arguments);const P=S.player,[a,v]=String(arg).split(':'),i=+a;
   if(act==='cvopt'&&v==='mbc'&&cvGun2(P,i)==='mbc'){dockErr='That Weapons Bay\'s second gun is already the main battery.';return}
   if(act!=='cvopt2')return o.apply(this,arguments);
