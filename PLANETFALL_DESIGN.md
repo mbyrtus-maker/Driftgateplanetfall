@@ -7028,5 +7028,11 @@ wrappers that act only for it. Numbers are in `QB` and untuned.
 - **Test:** `tools/tests/persist_queenboard.js` (32 checks: no way in until a bladder tears, the layout, membranes, defenders, the three
   phases, acid and flood damage, the ribs, her death and the withering with the ledger exact, dormancy and waking, a guest's ask and
   end through the host).
-- **Not yet:** a guest's side end to end through the server (the host's handlers are tested; the guest's entry is not); co-op aboard
-  her; tuning.
+- **A guest through the real server (9 Dec 2026, the user: "Yes you should run that test"):** `tools/tests/persist_server_queen.js`
+  (20 checks) runs the galaxy server, a guest asks to board, fights her in their own game and wins, and the server settles her death,
+  the withering, Queenslayer and the Legend points. It found two gaps, now fixed in `930_queenboard.js`: a guest's ship rode her hull
+  unprotected on the server while they were aboard (it is now kept from harm while their companies are aboard, as the host's own ship
+  is), and a guest who dropped out mid-boarding left their companies marked aboard (they come home when the guest rejoins). A guest's
+  copy of her can be replaced by the host's sync: the boarding follows whichever copy is alive. The server takes a test-only `eval`
+  command when `DG_TEST_EVAL` is set (the tests set it; it is off otherwise).
+- **Not yet:** co-op aboard her; tuning.

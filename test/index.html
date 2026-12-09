@@ -38816,7 +38816,7 @@ function wgMuzzle(k,pal){const g=new GB(),rx=qAxis(1,0,0,Math.PI/2,{x:0,y:0,z:0,
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'bb28deba32',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'aad2af206a',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
@@ -39345,9 +39345,10 @@ function qbGo(e){const P=S.player;if(NET.cl){if(qbGo.wait&&W.t-qbGo.wait<5)retur
 function qbTake(P){const n=P.troops,e=(()=>{const t=qvTok('queen'),w=t&&WORLDS[t.sector];return w?inW(w,()=>frigEnt(t)):null})(),hk=e?.4+clamp(e.hull/e.st.hull,0,1):1;
   P.troops=0;P.qbOn={n,T:S.T};return{queen:1,n,A:n,G:qbGar()*hk,kind:'queen',seed:1+Math.floor(Math.random()*2e9)}}
 function qbEnter(e,st){const p=W.player;if(!e||!p||LR)return false;W.bdOn={e,st,off:{x:p.x-e.x,y:p.y-e.y,z:p.z-e.z}};W.tgt=null;
-  const mis={real:1,queen:1,noBay:1,st,kind:'queen',lvl:0,owner:'brood',name:QV.name,tier:0,A:st.A,G:st.G,alive:()=>!!(W&&W.bdOn&&W.bdOn.e.alive&&!S.player.docked),done:o=>bdBoardDone(o)};let m='x';
+  const mis={real:1,queen:1,noBay:1,st,kind:'queen',lvl:0,owner:'brood',name:QV.name,tier:0,A:st.A,G:st.G,alive:()=>{const X=W&&W.bdOn;if(!X||S.player.docked)return false;if(!X.e.alive){const q=qbQueenEnt();if(q)X.e=q}return!!X.e.alive},done:o=>bdBoardDone(o)};let m='x';
   try{m=iwEnter(BD_SHIP,{dk:'board',O:{x:e.x,y:e.y+BD_UP,z:e.z},q:{x:e.q.x,y:e.q.y,z:e.q.z,w:e.q.w},sid:W.sid,x:{mis},hello:`Into the Brood Queen through a torn bladder, with ${st.n} compan${st.n===1?'y':'ies'}. Her membranes open only to the torch or a breaching charge. Find her throne and kill her heart.`})}catch(err){lrErr(err);LR=null}
   if(m!==''||!LR){W.bdOn=null;return false}return true}
+// (a guest's copy of her can be replaced by the host's sync: the boarding follows whichever copy is alive)
 // ---- how it ends: nothing is captured; the host settles the companies and her death
 {const o=bdBoardDone;bdBoardDone=function(r){const X=W&&W.bdOn;if(!X||!X.st||!X.st.queen)return o.apply(this,arguments);if(X.fin)return;X.fin=1;const e=X.e;W.bdOn=null;bdPush(e);
   if(NET.cl){netSend({t:'qbend',res:r.res,A:r.A});if(r.res==='win')flash('Her heart is dead.');return}qbSettle(S.player,pkeyOf(S.player),r.res,r.A)}}
@@ -39361,6 +39362,10 @@ function qbSettle(P,pid,res,A){const o=P&&P.qbOn;if(!o)return;delete P.qbOn;cons
   qbSettle(P,c.pid,String(m.res),+m.A||0);return}}catch(e){console.error(e)}return o.apply(this,arguments)}}
 {const o=clientRecv;clientRecv=function(m){try{if(m&&m.t==='qbno'){flash(String(m.why||'No way in')+'.',true);return}
   if(m&&m.t==='qbok'){const e=qbQueenEnt();if(!e||!qbEnter(e,m.st)){netSend({t:'qbend',res:'retreat',A:m.st&&m.st.n||0});flash('The boarding tube would not seal.',true)}return}}catch(e){console.error(e)}return o.apply(this,arguments)}}
+// a guest aboard her: their ship rides her hull on the host and takes no damage meanwhile (as the host's own does); a guest who
+// (re)joins cannot be aboard, so companies left marked aboard come home
+{const o=damageShip;damageShip=function(e){try{if(e&&e.rp&&!NET.cl&&S.pilots&&S.pilots[e.rp]&&S.pilots[e.rp].qbOn)return}catch(x){}return o.apply(this,arguments)}}
+{const o=hJoin;hJoin=function(c){try{const P=c&&S.pilots&&S.pilots[c.pid];if(P&&P.qbOn)qbSettle(P,c.pid,'retreat',P.qbOn.n)}catch(e){console.error(e)}return o.apply(this,arguments)}}
 // no co-op joins aboard her (her creatures are drawn here, not as the walk-around's figures a mirror shows)
 if(typeof bdcAnnounce==='function'){const o=bdcAnnounce;bdcAnnounce=function(H){if(qbIs(H))return;return o.apply(this,arguments)}}
 // ---- her insides: a long route of organs, every way shut by a membrane, to the throne chamber at the far end
