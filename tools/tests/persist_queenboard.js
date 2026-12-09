@@ -36,6 +36,9 @@ const CHROME=process.argv[2]||'';let fails=0;const ok=(c,m)=>{console.log((c?'PA
     H.x=(R.x0+R.x1)/2;H.z=R.z1-3;for(const a of B.allies){a.x=H.x+1;a.z=H.z+1}return 1})()`);
   await pg.waitForFunction('__dg.ev("LR&&LR.bd.qb&&LR.bd.qb.ph===1")',null,{timeout:30000}).catch(()=>{});
   const p1=await J(`(()=>{const H=LR,B=H.bd,X=B.qb;return JSON.stringify({ph:X.ph,ob:bdObjective(H),sacs:B.foes.filter(f=>f.bk==='sac'&&!f.off).length,heartOff:X.heart.off})})()`);
+  const los=await J(`(()=>{const H=LR,B=H.bd,R=H.Pl.rooms.throne,X=B.qb,b=H.Pl.qbRibs[0],c=f=>[f.x,f.y+f.h/2,f.z];const fl=[X.cx,1.5,R.z0+24],rib=[b.x,1.6+1.5,(b.z0+b.z1)/2];
+    const org=B.foes.filter(f=>f.bk==='sac'||f.bk==='heart');return JSON.stringify({y:org.map(f=>f.y),floor:org.map(f=>bdLOS(H,fl,c(f))),rib:org.map(f=>bdLOS(H,rib,c(f)))})})()`);
+  ok(los.y.every(y=>y>4)&&los.floor.every(Boolean)&&los.rib.filter(Boolean).length>=3,'her sacs and heart hang high in her and can be shot from the floor and a rib: '+JSON.stringify(los));
   ok(p1.ph===1&&p1.sacs===4&&p1.heartOff,'phase 1: her crown sacs open to fire, her heart sealed: '+p1.ob);
   // her Maw's acid and the spitters hurt
   const ac=await J(`(()=>{const H=LR,B=H.bd,X=B.qb;B.shield=0;B.hp=100;B.armor=40;X.pools.push({x:H.x,z:H.z,r:3,at:W.t,until:W.t+60});window.__a0={hp:B.hp,ar:B.armor};return 1})()`);

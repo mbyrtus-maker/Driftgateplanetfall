@@ -104,7 +104,7 @@ function qbRibY(b,z){const K=QB.boss.ribs,u=Math.min(z-b.z0,b.z1-z);return u<=0?
   return X.ph===1?`Burst her crown sacs: ${n('sac')} left · keep moving, her Maw sprays acid`:X.ph===2?`The Royal Guard: ${n('guard')} left`:'Her heart is bare: kill it · keep to her ribs, out of the flood'}}
 {const d=BD_SHIP.def,o=d.title;d.title=function(H){if(qbIs(H))return`${QV.name} · on foot`;return o.apply(this,arguments)}}
 // ---- her defenders
-function qbFoe(H,bk,x,z,room,o){const K=QB.k[bk],R=H.Pl.rooms[room],f=Object.assign({x,z,y:R&&R.y||0,yaw:0,hp:K.hp,armor:K.armor,hp0:K.hp,r:K.r,h:K.h,dead:false,seen:false,alertT:1e9,nextShot:0,burst:0,k:'brood',bk,room,home:[x,z],ph:Math.random()*9},o||{});H.bd.foes.push(f);return f}
+function qbFoe(H,bk,x,z,room,o){const K=QB.k[bk],R=H.Pl.rooms[room],f=Object.assign({x,z,y:R&&R.y||0,yaw:0,hp:K.hp,armor:K.armor,hp0:K.hp,r:K.r,h:K.h,dead:false,seen:false,alertT:1e9,nextShot:0,burst:0,k:'brood',bk,room,home:[x,z],ph:Math.random()*9},o||{});if(K.fixed)f.y0=f.y;H.bd.foes.push(f);return f}
 // a free spot in a compartment (clear of cover), toward its far end
 function qbSpot(H,room,rn){const R=H.Pl.rooms[room];if(!R)return null;for(let i=0;i<14;i++){const x=R.x0+1.6+rn()*(R.x1-R.x0-3.2),z=R.z0+1.6+rn()*(R.z1-R.z0-3.2)*.8;if(!bdBlocked(H,x,(R.y||0)+.6,z)&&!bdBlocked(H,x,(R.y||0)+1.4,z))return[x,z]}return[(R.x0+R.x1)/2,(R.z0+R.z1)/2]}
 function qbGarrison(H,G){const Pl=H.Pl,rn=cvBrRng(prHash('qb'+(H.mis.st&&H.mis.st.seed||1))),ids=Pl.ord.filter(id=>QB.mix[id]),N=Math.max(4,Math.round(G*BRD.co.size)),w=ids.map(id=>Pl.gw[id]||1),ws=w.reduce((a,b)=>a+b,0);let n=0;
@@ -133,7 +133,7 @@ function qbFoeTick(H,f,dt){const K=QB.k[f.bk],B=H.bd,t=W.t;if(f.dead||f.off||K.f
 {const o=bdFoeTick;bdFoeTick=function(H,f,dt){if(f&&f.bk)return qbFoeTick(H,f,dt);return o.apply(this,arguments)}}
 // blasts do less to her heavier creatures; her heart and sacs cannot be hurt while sealed (f.off keeps shots off them)
 {const o=bdHurtFoe;bdHurtFoe=function(H,f,dmg){if(f&&f.bk){const K=QB.k[f.bk];if(K.blastK&&typeof BD_HIT!=='undefined'&&BD_HIT&&BD_HIT.cause==='blast')dmg*=K.blastK;if(f.hp-dmg<=0&&!f.dead){f.deadAt=W.t}}return o.call(this,H,f,dmg)}}
-// ---- the throne chamber: the boss
+// ---- the throne chamber: the boss (her sacs and heart hang high in her: f.y0, kept each tick, since the decks put every unit on the floor)
 function qbBossInit(H){const B=H.bd,R=H.Pl.rooms.throne;if(!R)return;const cx=(R.x0+R.x1)/2,X=B.qb={ph:0,pools:[],acidT:0,mitesT:0,flood:0,floodT:0,cx,R};
   for(const[u,z,y]of[[-5,9,7],[5,9,7],[-2.5,6,9.2],[2.5,6,9.2]])qbFoe(H,'sac',cx+u,R.z0+z,'throne',{y,off:true,seen:true});
   X.heart=qbFoe(H,'heart',cx,R.z0+7.4,'throne',{y:4.2,off:true,seen:true});
@@ -157,7 +157,7 @@ function qbBossTick(H,dt){const B=H.bd,X=B.qb,t=W.t;if(!X||B.down)return;const R
 function qbRegrow(H){const B=H.bd,t=W.t;if(!(B.qbPool>0)||t<(B.qbRgT||0))return;B.qbRgT=t+QB.regrowT;const here=bdRoomAt(H,H.x,H.z);
   const f=B.foes.find(o=>o.dead&&!QB.k[o.bk].fixed&&o.room!=='throne'&&o.room!==here&&B.clear[o.room]&&Math.hypot(o.x-H.x,o.z-H.z)>24&&t-(o.deadAt||0)>QB.regrowT);if(!f)return;
   Object.assign(f,{dead:false,hp:f.hp0,armor:QB.k[f.bk].armor,x:f.home[0],z:f.home[1],seen:false,tg:null,alertT:1e9,path:null});delete B.clear[f.room];B.qbPool--;bdSay(B,`Something regrows in the ${(H.Pl.names[f.room]||'dark').toLowerCase()} behind you`)}
-{const d=BD_SHIP.def,o=d.bdTick;d.bdTick=function(H,dt){const r=o.apply(this,arguments);try{if(qbIs(H)&&H.bd&&!H.mirror){if(!H.bd.qb)qbBossInit(H);qbBossTick(H,dt);qbRegrow(H)}}catch(e){lrErr(e)}return r}}
+{const d=BD_SHIP.def,o=d.bdTick;d.bdTick=function(H,dt){const r=o.apply(this,arguments);try{if(qbIs(H)&&H.bd&&!H.mirror){if(!H.bd.qb)qbBossInit(H);for(const f of H.bd.foes)if(f.y0!=null)f.y=f.y0;qbBossTick(H,dt);qbRegrow(H)}}catch(e){lrErr(e)}return r}}
 // ---- the stand-ins (Fable's models replace them through QB_ART)
 const QB_COL={mite:[.42,.5,.22],spitter:[.5,.62,.2],warrior:[.32,.36,.2],guard:[.5,.36,.5],sac:[.85,.75,.3],heart:[.8,.15,.22]};
 function qbDrawFoe(H,rel,f,t,cube){const K=QB.k[f.bk],c=QB_COL[f.bk]||[.5,.5,.3],q=qAxis(0,1,0,f.yaw||0,{x:0,y:0,z:0,w:1}),q2={x:0,y:0,z:0,w:1};qMul(H.q,q,q2);
