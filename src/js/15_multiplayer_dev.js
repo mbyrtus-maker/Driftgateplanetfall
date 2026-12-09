@@ -578,6 +578,6 @@ function quitGame(){if(!S||!running)return;const wasNet=NET.on,code=MP.code;
   else if(NET.cl){const p=W&&W.player;netSend({t:'bye',...(p&&!S.player.docked?{x:p.x,y:p.y,z:p.z,vx:0,vy:0,vz:0,q:[p.q.x,p.q.y,p.q.z,p.q.w]}:{})})}
   else save();
   setTimeout(()=>{try{hideSheets()}catch(e){}mpShutdown();if(W)exitSector();WORLDS={};LW=null;W=null;S=null;running=false;apOn=false;$('hud').hidden=true;$('dock').hidden=true;$('deathMsg').hidden=true;$('start').hidden=false;buildSectorScene(null);showStart();
-    mpStatus(wasNet?`Saved and left “${esc(code)}”. Join again any time to pick up where you left off.`:'To play together, one of you presses <b>Create a galaxy for friends</b> and sends the invite link (or the code) to the others. Everyone who uses the same code shares one galaxy, up to four pilots. Leave it empty to play solo.');
+    mpStatus(wasNet?`Saved and left “${esc(code)}”. Join again any time to pick up where you left off.`:'One of you creates a galaxy and sends the invite link or code; up to four pilots share it. Leave it empty to play solo.');
     if(!wasNet)$('ssum').innerHTML='<b>Saved.</b> Press <b>Continue saved pilot</b> to fly again.'},wasNet?250:30)}
 function mpShutdown(){if(MP.sig){MP.sig.close();MP.sig=null}for(const q of MP.mq||[])q.close();MP.mq=[];for(const L of Object.values(MP.links))linkClose(L,true);MP.links={};MP.host=null;MP.cl={};MP.rp={};MP.inp={};MP.elect=0;MP.st='off';MP.roster=[];NET.on=false;NET.host=false;NET.cl=false;const b=$('bMp');if(b)b.disabled=false;const n=$('mpName');if(n){n.readOnly=false;n.title=''}}
