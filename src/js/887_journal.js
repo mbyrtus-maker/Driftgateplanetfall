@@ -120,6 +120,9 @@ try{const st=document.createElement('style');st.textContent=`
 .jr-story .rcard{background:rgba(255,255,255,.03);border:0;border-left:2px solid #f0c850;border-radius:0;padding:8px 10px}.jr-story .kv{display:flex;justify-content:space-between;gap:10px;font-size:12.5px}.jr-story .kv b{font:500 11px var(--f-mono,monospace)}.jr-story .rt{display:flex;justify-content:space-between;font-weight:600;color:#f4ecd6}
 #jrSheet{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:60;width:min(800px,94vw);pointer-events:auto}
 #lrMenu .jr{margin:0}.rcard .jr-dock{margin:-4px}
+.jr-open{appearance:none;display:flex;align-items:center;gap:10px;width:100%;margin:0 0 14px;padding:9px 14px;cursor:pointer;text-align:left;background:linear-gradient(180deg,rgba(89,199,255,.16),rgba(89,199,255,.04));border:1px solid rgba(89,199,255,.4);color:#d6e4f2;font:13px/1.3 var(--f-ui,sans-serif);clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%)}
+.jr-open:hover{background:linear-gradient(180deg,rgba(89,199,255,.3),rgba(89,199,255,.08));border-color:#59c7ff}.jr-open b{font:600 12px var(--f-ui,sans-serif);letter-spacing:.18em;text-transform:uppercase;color:#fff;text-shadow:0 0 8px rgba(89,199,255,.55)}
+.jr-open span{flex:1;color:#7f93ad;font-size:12px}.jr-open kbd{font:10px var(--f-mono,monospace);color:#cfe9ff;border:1px solid rgba(89,199,255,.4);padding:0 4px;background:rgba(89,199,255,.08)}
 `;document.head.appendChild(st)}catch(e){}
 // ---- in flight (and docked): a sheet of its own over the HUD, J or the top bar's button
 function jrSheet(){let el=$('jrSheet');if(el)return el;el=document.createElement('div');el.id='jrSheet';el.hidden=true;el.setAttribute('role','dialog');el.setAttribute('aria-label','Journal');document.body.appendChild(el);
@@ -153,5 +156,8 @@ addEventListener('keydown',e=>{try{if(!running||!S||!S.player||LR||(typeof HT!==
   if(H&&H.panel==='journal'&&a==='ststay'){dockClick('ststay','');lrPanelDraw();return}return o.apply(this,arguments)}}
 {const o=lrPanelDraw;lrPanelDraw=function(){const H=LR,jr=H&&H.panel==='journal';let y=0;if(jr)try{const b=document.querySelector('#lrMenu .jr-body');if(b)y=b.scrollTop}catch(e){}
   const r=o.apply(this,arguments);if(jr)try{const el=document.getElementById('lrMenu');Object.assign(el.style,{background:'transparent',border:'0',borderRadius:'0',padding:'0',width:'min(800px,94vw)',maxWidth:'min(800px,94vw)',top:'52%'});const b=el.querySelector('.jr-body');if(b)b.scrollTop=y}catch(e){}return r}}
+// ---- docked: the Pilot tab opens the journal with a button of its own (Matt, 9 Dec 2026: "Add a journal button to the pilot tab")
+{RDOCK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(dockTab==='pilot'&&S&&S.player&&!S.training){const B=$('dBody');if(B&&!B.querySelector('.jr-open'))B.insertAdjacentHTML('afterbegin',`<button class="jr-open" type="button" data-act="jropen"><b>Journal</b><span>What you are on, leads, clues, the story and the log</span><kbd>${kb('journal')}</kbd></button>`)}}catch(e){console.error(e)}return r},'887_journal');}
+{DOCKCLICK_H.on(null,o=>function(act,arg){if(act==='jropen'){jrToggle(true);return}return o.apply(this,arguments)},'887_journal');}
 // ---- docked: tabs switch on the Overview's copy
 {DOCKCLICK_H.on(null,o=>function(act,arg){if(act==='jrtab'){JRN.tab=arg;dockErr='';renderDock();return}return o.apply(this,arguments)},'887_journal');}
