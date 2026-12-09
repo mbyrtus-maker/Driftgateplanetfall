@@ -7179,3 +7179,6 @@ Built (live and persistent copies, `229_start2.js`, `14_save_start_legend_traini
   removed step 6 now says how a persistent galaxy is won (24 systems for 6 hours makes the Hegemon; play goes on).
 Result: both copies fit with no scrolling at 1920x1080 and 1920x941 (a 1080p screen with browser bars); the persistent copy also
 fits at 1366x768. The live copy at 1366x768 scrolls about 130 px (its Game length step).
+
+### The persistent copy's start screen: no "Play with friends" (9 Dec 2026)
+The user: "Remove 'Create a galaxy for friends' from the persistent server menu and actually that entire section since you'll just be joining the server". `939_overview.js` hides the section's heading, the create / code / Join row and the invite row on the persistent copy (the live game keeps them). The status line under the pictures stays, because it carries the invitation and the server's "offline" and "reload" notices. The galaxy code comes from the server's invite link (and is remembered from the last visit); without one the line says to open the invite link. Launch joins the server as before.

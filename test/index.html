@@ -39129,7 +39129,7 @@ function hlHead(g,L,o,kit){const q=o?o.q:q0(),T={x:0,y:0,z:0},ox=o?o.x:0,oy=o?o.
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'2acc5b6dbb',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'e6a3e0a949',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
@@ -40301,6 +40301,15 @@ function srvEndAll(){let n=0;for(const R of Object.values(SRUN)){if(R.fin)contin
 // galaxy is won instead.
 {const o=showStart;showStart=function(){const r=o.apply(this,arguments);
   try{const el=$('legacy');if(el&&/step 6, Game length/.test(el.innerHTML))el.textContent=`The galaxy never ends: holding ${ASC.need} systems for ${ASC.hold/3600} hours makes a side the Hegemon, and play goes on.`}catch(e){console.error(e)}return r}}
+// "Remove 'Create a galaxy for friends' from the persistent server menu and actually that entire section since you'll just be
+// joining the server" (the user, 9 Dec 2026): the heading, the create / code / Join row and the invite row go. The status line
+// stays, for the invitation, "server offline" and "reload the page" notices; the code comes from the invite link (and is
+// remembered from the last visit), and Launch joins the server.
+try{const st=document.createElement('style');st.textContent='#mpBox>.step,#mpBox>.mprow,#mpInv{display:none!important}';document.head.appendChild(st)}catch(e){console.error(e)}
+function pstJoinNote(){try{const s=$('mpStat');if(s&&/One of you creates a galaxy/.test(s.textContent)){const c=$('mpCode')&&$('mpCode').value.trim();
+  s.innerHTML=c?`You'll join the galaxy server <b>${esc(c)}</b>. Choose a callsign, freeport, role and ship, then press <b>Launch</b>.`:'Open the galaxy server\'s invite link to join it.'}}catch(e){console.error(e)}}
+{const o=showStart;showStart=function(){const r=o.apply(this,arguments);pstJoinNote();return r}}
+try{setTimeout(pstJoinNote,0);addEventListener('load',pstJoinNote)}catch(e){}
 
 //@src 17_main.js
 // ============================================================ main loop
