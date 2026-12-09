@@ -30,7 +30,7 @@ async def main():
     # a dealer buys a copy and sells it on
     r=json.loads(await ev("""(()=>{const P=S.player,f='varkesh',buyer='halcyon';S.sch[f]={bid:scBossId(f),L:[],T:S.T};const R=Object.values(S.stations).find(X=>X&&X.owner===buyer&&X.hull>0&&X.kind!=='hive');S.sch[f].L.push({kind:'sabotage',tgt:{sid:R.sid,what:'reactor',owner:buyer},v:buyer,id:'scD',boss:f,sec:'Wrecker',T0:S.T,until:S.T+3600,state:'open'});
       P.hsData=[{k:'intel',f,T:S.T,sch:scCopy(f)}];const pl=vdPlace(LR),c0=P.credits,r0=relOf(buyer,f);const m=scDealerSell(pl.k+'|~|0');return JSON.stringify({m,got:P.credits-c0,left:P.hsData.length,rel:r0-relOf(buyer,f),guard:scGuarded(R.sid)})})()"""))
-    chk('a dealer buys a copy of schemes (60%) and sells it on: the named power acts on it',r['got']==int(3000*.6) and r['left']==0 and r['rel']>0 and r['guard'],r)
+    chk('a dealer buys a copy of schemes (60%) and sells it on: the named power acts on it',r['got']==int(4500*.6) and r['left']==0 and r['rel']>0 and r['guard'],r)
     # the Compact's cut
     r=json.loads(await ev("""(()=>{const P=S.player,R=S.stations.mw;const a={id:S.nextId++,key:'cut',gid:'x',gname:'X',payer:'halcyon',boss:'halcyon',kind:'courier',tgt:{},pay:1000,state:'done',atSid:R.sid,atK:'st:'+R.sid};P.asg=[a];const c0=P.credits,t0=wkPurse('neutral');wkSettle(P,a);return JSON.stringify({net:P.credits-c0,cut:wkPurse('neutral')-t0})})()"""))
     chk('a hidden job paid inside a freeport: the Compact takes its cut',r['cut']==100 and r['net']==900,r)
