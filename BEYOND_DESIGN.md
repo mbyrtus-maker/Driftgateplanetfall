@@ -6215,3 +6215,28 @@ sides; drawn in "The colony's own streets". File `src/js/16…yn_cwar.js`, test 
   left, else you are taken (the colony's cell if the colony's side took you; else you wake at your ship).
 - Host only for now (co-op guests fight on in the abstract).
 - **Storyline:** Act VI (colonies), "Fight at a drop zone on foot".
+
+### Walk around step 8c: the ancient-vault hunts (the user, 8 Dec 2026; building)
+The user's answers: "A new on-foot chain" (separate from the Vault); inside a vault: "Unique on-foot gear, An ancient blueprint, A
+big haul, A bigger mystery"; "Rare: the full chain; small: short"; the rival: "They take some, you can still go"; where: "Deep
+places". File `src/js/16…yo_hunt.js`, test `tools/tests/hunt.py`. Untuned: `MHU`.
+- **The ships:** placed with the galaxy (like the ruins and the Vault, so their hauls are real from the start; an older save gets
+  them when loaded, the ledger's base reset as the ruins' was): **one rare** ancient ship in a gas giant's Deep band, and
+  `MHU.small` **small** ones drifting in deep space (systems with no station). Each is an ancient wreck walked on foot (the
+  wreck walk: dark, locked, ancient robots), hidden from scans and probes until its hunt shows it to you.
+- **Small hunt:** a lead (a rumour) → a hunt chart from a black-market dealer's charts → one key fragment (the last chamber of
+  a named trapped ruin, or an archive heist at a named station) → the ship. Its vault: a Pattern blueprint, ancient parts, and
+  **a bigger mystery**: the lead to the rare hunt.
+- **Rare hunt (one per galaxy):** a lead (a rumour, rarely, or a small hunt's vault) → the chart → the chart's log decoded by a
+  **hacker drone** you own (the journal) → **a collector** in a Halcyon station's public rooms (`MHU.collector` cr) names where the
+  two fragments are → **an Ostrova archive heist** and **a trapped ruin's last chamber** → the ship, in a gas giant's Deep band.
+  Its vault: **unique on-foot gear** (the Builder's lance, a rifle with an odd trait, or Gate-weave armour: one each per galaxy;
+  given straight to you), **an ancient blueprint** (it builds the real relic, like the Vault's), relic parts and ancient
+  components, and **a bigger mystery**: an Archivist's log (the existing Vault's trail).
+- **The vault:** the ship's last chamber is sealed. Your key fragments open it; without them, T cuts it open (6 s): the alarm
+  sounds and the ship's robots wake. A **rival crew** (the existing wreck-walk rivals, a real independent's crew) boards behind
+  you on every hunt ship and strips caches; they can't get into the sealed vault before you open it, and what they carry off is
+  theirs unless you put them down.
+- **The journal** lists each hunt you are on: the step you are at and where to go next.
+- Unique drones are not built (a drone needs its own behaviour); Fable draws the unique gear's look.
+- **Storyline:** Act VII (the Vault), "Open an ancient vault".

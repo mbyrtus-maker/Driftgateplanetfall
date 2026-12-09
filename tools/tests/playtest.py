@@ -95,6 +95,9 @@ CHECKS=[
  ('cw_zone',"!!(!S.player.docked&&pwOf(W.sid)&&pwOf(W.sid).war&&cwarAt())"),
  ('cw_fight',"!!(LR&&LR.mis&&LR.mis.cw)"),
  ('cw_obj',"!!(LR&&LR.mis&&LR.mis.cw&&lrNear()&&lrNear().cwObj)"),
+ ('hu_chart',"!!(LR&&wkChartStock(vdPlace(LR)).some(x=>x.kind==='hunt'))"),
+ ('hu_vault',"!!(LR&&LR.mis&&LR.mis.hunt&&lrNear()&&(lrNear().helm||lrNear().wkCache!==undefined))"),
+ ('hu_cut',"!!(LR&&LR.mis&&LR.mis.hunt)"),
  ('loadout',"!!(!LR&&dockTab==='loadout'&&$('dBody').innerHTML.includes('What you own')&&BRD.wpnOrder.every(k=>bdFoot().own.w[k]))"),
 ]
 async def main():
@@ -112,7 +115,7 @@ async def main():
     r=json.loads(await ev("(()=>{save();return JSON.stringify({on:PLT.on,save:localStorage.getItem('dgplanetfall.save.v1'),btn:!!document.getElementById('ptBtn')})})()"))
     chk('?playtest=1 turns the sandbox on: a save() writes nothing over the player\'s save; the PLAYTEST button shows',r['on'] and r['save']=='PLAYTEST-MARKER' and r['btn'],r)
     await pg.keyboard.press('F8');await pg.wait_for_timeout(400)
-    r=json.loads(await ev("(()=>{const el=document.getElementById('ptMenu');return JSON.stringify({open:!!el&&!el.hidden,n:el?el.querySelectorAll('[data-pt]').length:0,story:!!el&&el.innerHTML.includes('STORYLINE'),groups:['BOARDING','FREEPORT','GIVERS','RUINS AND WRECKS','STEALTH','SABOTAGE','HEISTS','CAPTURE','RESTRICTED','MYSTERIES','ASSASSINATION','COLONY WAR','LOADOUT','CO-OP'].every(g=>el&&el.innerHTML.includes(g))})})()"))
+    r=json.loads(await ev("(()=>{const el=document.getElementById('ptMenu');return JSON.stringify({open:!!el&&!el.hidden,n:el?el.querySelectorAll('[data-pt]').length:0,story:!!el&&el.innerHTML.includes('STORYLINE'),groups:['BOARDING','FREEPORT','GIVERS','RUINS AND WRECKS','STEALTH','SABOTAGE','HEISTS','CAPTURE','RESTRICTED','MYSTERIES','ASSASSINATION','COLONY WAR','ANCIENT VAULT','LOADOUT','CO-OP'].every(g=>el&&el.innerHTML.includes(g))})})()"))
     chk('F8 opens the menu: every group of jumps and the storyline steps',r['open'] and r['n']>=25 and r['story'] and r['groups'],r)
     if OUT:await pg.screenshot(path=os.path.join(OUT,'pt_menu.png'))
     # (the user, 8 Dec 2026: "I need the F8 test menu restored, and I need to be able to choose a loadout") Backslash too; the button on top; the title's note
