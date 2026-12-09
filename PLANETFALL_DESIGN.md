@@ -7019,9 +7019,13 @@ wrappers that act only for it. Numbers are in `QB` and untuned.
   dormant for 3 to 7 days (`S.brDorm`): it cannot be razed, and its stores are swept to wreckage while it sleeps. It wakes with six
   grazers (the free starter miners' exception). Every pilot aboard earns Queenslayer (Legendary) and 3 Legend points (an
   Ascendancy gives 1). The ledger is exact throughout.
-- **Art:** the creatures, her body, the ribs, the acid and the flood are drawn as stand-ins; Fable's models (`tools/queen_foot.py`)
-  replace them through `QB_ART`.
-- **Test:** `tools/tests/persist_queenboard.js` (31 checks: no way in until a bladder tears, the layout, membranes, defenders, the three
+- **Art (Fable, 9 Dec 2026):** `src/persist/933_queenart.js` with the model pack `932_queenfootmdl.js` (from `tools/queen_foot_pack.py`):
+  the approved creatures animated (walk, lunge, collapse), the Queen on a root mound over her cover block with her heart in her
+  throat, the crown sacs on stalks, the ribs, guard cells that open, the acid spray and pools, the flood, living membranes, and an
+  organic interior style for her missions only. Screenshots `board_*.png` in the project files. Fable found that the decks
+  (`760_decks.js`) dropped every unit to the floor, so her sacs and heart sat inside her body where no shot could reach them; fixed
+  by keeping their heights (`f.y0`) each tick, and the test now checks they can be shot from the floor and a rib.
+- **Test:** `tools/tests/persist_queenboard.js` (32 checks: no way in until a bladder tears, the layout, membranes, defenders, the three
   phases, acid and flood damage, the ribs, her death and the withering with the ledger exact, dormancy and waking, a guest's ask and
   end through the host).
 - **Not yet:** a guest's side end to end through the server (the host's handlers are tested; the guest's entry is not); co-op aboard

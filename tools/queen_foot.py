@@ -312,7 +312,8 @@ def queen_heart():
     c=Q.MAW_C;z=FW;mz=[.3,.45,.56,.62];mr=[.19,.2,.22,.245]
     M.tube([c+z*v for v in mz],mr,14,lambda i,j,n,p:(ACC if i<2 else MID,.86+.1*(j%2)),cap0=False,cap1=False,noise=.02)
     M.tube([c+z*v for v in mz[::-1]],[r*.88 for r in mr[::-1]],14,lambda i,j,n,p:(DARK,.7),cap0=False,cap1=False)
-    M.blob(c+z*.5,.18,WIN,sub=2,squash=(1,1,.5),noise=.04);M.blob(c+z*.585,.1,GLOW,sub=1,squash=(1,1,.5),noise=.04)
+    with M.part('throat',c+z*.5):                                              # the glow in her throat (in the game: her heart, bare in the last phase)
+        M.blob(c+z*.5,.18,WIN,sub=2,squash=(1,1,.5),noise=.04);M.blob(c+z*.585,.1,GLOW,sub=1,squash=(1,1,.5),noise=.04)
     for k in range(12):
         a=(k+.5)/12*2*math.pi;r=np.array([math.cos(a),math.sin(a),0]);M.spine(c+r*.22+z*.62,-r*.6+z,-r+z*.35,.1,.02,LIGHT,sides=4,segs=2)
     for k,a in enumerate(Q.JAW_A):
