@@ -6730,6 +6730,28 @@ the server hosts a test galaxy, a guest joins on the test identity, a restart co
   37 to 40, the others 1 or 2 each, the Brood 1). Without overreach a persistent galaxy freezes under its first Hegemon: step 4 is
   what keeps it moving. Save size 0.67 MB at 6 h, 0.79 MB at 60 h, growing slowly.
 
+**Step 4 built (9 Dec 2026): overreach, rebellion, the Brood thinning out** (`src/persist/912_overreach.js`; numbers in `OVR`,
+untuned). The user (9 Dec 2026), on garrisons: "Garrisons rebel too" (a sim at hour 12 had 5 colonies in 46 systems, so a
+colony-only rebellion would almost never fire).
+- **Strain** for a power over 6 systems, on each system it holds outside its home systems: 0.25 per system over, up to double far
+  from its capital, x1.5 for a conquest under 2 h old, x1.5 for the Hegemon.
+- **Garrison pay:** 150 cr an hour per point of strain from the power's treasury, to the Freeport Compact's treasury (the wages are
+  spent at the freeports; colonies have no purse of their own). **Colonies** in strained systems lose min(strain, 7) loyalty an hour.
+- **Garrison loyalty** (`R.gl`, from 70) on every power's depot or station outside its home systems: an hour, strained −min(strain, 7),
+  paid +3, store stocked (60 t) +4, under attack −4, unstrained +5. A garrison paid and stocked holds; neglect and raids don't.
+- **Rebellion:** a garrison at 0, or most of a system's colonies rioting: the station declares for the Freeport Compact (`R.rebel`,
+  owner 'neutral'), with what it holds. After 2 h the powers next to it court it (2,000 cr an hour each, to the rebels; +10 favour an
+  hour, the old owner at half); at 70 favour it joins that power with its garrison at 40.
+- **The Brood thins out:** past 12 systems its upkeep per system rises 10% for each system over, so a big Bloom starves and its
+  outermost nodes wither (the existing starvation in `625_biomass.js`). The feral stage of the proposal (nodes that stop spreading and
+  attack before they wither) is not built: withering is at once.
+- Not yet: rebellion contract work (arms to rebels, suppression, courting supplies); pilots courting rebel stations; powers taking
+  rebel stations by force (the AI's offensives skip Compact stations).
+- **First runs (3 galaxies, 60 h):** 19 to 35 rebellions a galaxy, mostly where colonies riot. Galaxies move more than without
+  overreach (in one, Halcyon held 38 to 40 systems from hour 12, ascended at hour 30, fell to 17 by hour 42, and Ostrova rose to
+  ascend at hour 60), but each still settles under one power holding 32 to 39 systems, the other two powers on their home systems
+  (1 to 2.5) and the Brood on 1. Rebels are mostly won back by the dominant power, which borders them all. Tuning is step 7.
+
 ### The first-ascendancy test, baseline (9 Dec 2026; project instructions: "who reaches first ascendancy and what % of the time,
 and what second place looks like")
 Today's live build (before any persistent rule), 150 galaxies, 16 h, PPORT=mw, neutral leaders: the first side to complete the
