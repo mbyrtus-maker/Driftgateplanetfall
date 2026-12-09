@@ -70,7 +70,7 @@ function ccCrewsHtml(P,c){const C=c.crew||[],key=ccKey(c),g=C.filter(m=>m.job===
   if(!C.length)h+='<div class="empty">No crews here yet.</div>';
   h+=`<div class="lab" style="margin-top:14px">Hire a crew here</div>`;
   if(C.length>=CC.cap)h+=`<div class="note">${esc(c.name)} houses ${CC.cap} crews.</div>`;
-  else h+=ccHulls().map(x=>{const ok=hullRatingOK(P,x),pr=Math.max(800,hullPrice(x));return`<div class="coln"><span style="flex:1">${esc(CLASSES[x].name)} <span class="mass">${DEP.haul[x]?'supply runs':'guards'}${ok?'':' · needs a higher Rating'}</span></span><button class="btn sm" type="button" data-co="crewhire" data-arg="${key}:${x}" ${ok&&P.credits>=pr?'':'disabled'}>Hire · ${fmt(pr)} cr</button></div>`}).join('');
+  else h+=ccHulls().map(x=>{const ok=hullRatingOK(P,x),pr=Math.max(800,hullPrice(x));return`<div class="coln"><span style="flex:1">${esc(CLASSES[x].name)} <span class="mass">${DEP.haul[x]?'supply runs':'guards'}${ok?'':` · needs ${esc(hullNeed(P,x))}`}</span></span><button class="btn sm" type="button" data-co="crewhire" data-arg="${key}:${x}" ${ok&&P.credits>=pr?'':'disabled'}>Hire · ${fmt(pr)} cr</button></div>`}).join('');
   return h}
 function ccPostHtml(P,c){const F=pjForm,key=ccKey(c);if(!['supply','haul','guard'].includes(F.kind))F.kind='supply';if(!CC.goods.includes(F.item))F.item='food';F.sid=key;
   const mean=ccWith(()=>pjMean(F.kind,S.stations[key],F.item,F.n)),bid=Math.round(mean*(PJB.bids[F.bid]||1));

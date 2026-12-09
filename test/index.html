@@ -10805,7 +10805,10 @@ function hullsAt(r){return Object.keys(HULL_RATING).filter(k=>HULL_RATING[k]===r
 {const o=openDock;openDock=function(){const had=S.player&&S.player.run;const r=o.apply(this,arguments);try{if(had&&!S.player.run)rpAdd(S.player,RATING.run,'a black-market run')}catch(err){}return r}}
 // ---- hulls by Rating: a yard won't sell a hull above your Rating (the free starters and the Wraith aside)
 function hullRatingOK(P,k){return S.unb||S.training||!!P.sworn||ratingOf(P)>=(HULL_RATING[k]||1)}
-{DOCK_ACT.on(["hull","hullsw","pup","upg"],o=>function(act,arg){if((act==='hull'||act==='hullsw')&&!hullRatingOK(S.player,arg)){dockErr=`The ${CLASSES[arg].name} needs Contractor Rating ${HULL_RATING[arg]} (you're ${ratingOf(S.player)}).`;return}
+// (Matt, 9 Dec 2026: "needs Contractor Rating 1 (you're 8)" on the corvette) what a hull you can't take needs, in words: a gate that
+// isn't the Rating (the corvette's Pilot level) wraps this so every message names the real one. long adds how it is earned.
+function hullNeed(P,k,long){return`Contractor Rating ${HULL_RATING[k]||1} (you're ${ratingOf(P)})${long?': earned by work for any power':''}`}
+{DOCK_ACT.on(["hull","hullsw","pup","upg"],o=>function(act,arg){if((act==='hull'||act==='hullsw')&&!hullRatingOK(S.player,arg)){dockErr=`The ${CLASSES[arg].name} needs ${hullNeed(S.player,arg)}.`;return}
   // (4 Nov 2026, a guest test) a part's next grade above your Rating says so, as a system's does (it said the part couldn't be upgraded further)
   if(act==='pup'&&!S.unb&&!S.training){const P=S.player,[g,i0]=String(arg).split(':'),F=fitOf(P),k=((g==='w'?F.w:F.u)||[])[+i0],t=(((g==='w'?F.g:F.ug)||[])[+i0]||1)+1;if(k&&k!=='land'&&k!=='claim'&&t<=MK_TOP&&t>gradeCap(P)){dockErr=`Grade ${t} parts need Contractor Rating ${GRADE_RATING[t]} (you're ${ratingOf(P)}).`;return}}
   if(act==='upg'&&!S.unb&&!S.training){const P=S.player,t=(P.tiers[arg]||1)+1;if(t>gradeCap(P)){dockErr=`Grade ${t} needs Contractor Rating ${GRADE_RATING[t]} (you're ${ratingOf(P)}).`;return}}return o.apply(this,arguments)},'124_rating');}
@@ -10963,7 +10966,7 @@ function payFrom(P,to,n){if(P===S.player)return transfer('player',to,n);const k=
 function payTo(P,from,n){if(P===S.player)return transfer(from,'player',n);const k=pkeyOf(P);let got=0;runAs(k,()=>{got=transfer(from,'player',n)});return got}
 // ---- AI crews (abstract: they work while you're away, every minute of game time)
 function crewCap(R){return DEP.hangar0+((devOf(R).hangar)||0)}
-function crewHire(R,P,cls){R.crew=R.crew||[];if(R.crew.length>=crewCap(R))return`The hangar holds ${crewCap(R)} crew${crewCap(R)>1?'s':''}: add a hangar module for more.`;if(!hullRatingOK(P,cls))return`The ${CLASSES[cls].name} needs Contractor Rating ${HULL_RATING[cls]}.`;
+function crewHire(R,P,cls){R.crew=R.crew||[];if(R.crew.length>=crewCap(R))return`The hangar holds ${crewCap(R)} crew${crewCap(R)>1?'s':''}: add a hangar module for more.`;if(!hullRatingOK(P,cls))return`The ${CLASSES[cls].name} needs ${hullNeed(P,cls)}.`;
   const pr=Math.max(800,hullPrice(cls));if(P.credits<pr)return`A crew with a ${CLASSES[cls].name} costs ${fmt(pr)} cr.`;payFrom(P,'neutral',pr);eco(R,'hire',-pr,`hired a crew and a ${CLASSES[cls].name}`);
   const nm=pick(['Ash','Brannock','Cole','Dace','Ember','Fenn','Garrow','Hale','Iver','Juno','Kestrel','Lark','Maro','Nell','Orrin','Pike','Quill','Rook','Sable','Tamsin','Vale','Wren'])+' '+pick(['Ostler','Varga','Mire','Coyle','Strand','Holt','Dray','Penn','Rask','Tull']);
   R.crew.push({id:S.nextId++,name:nm,cls,job:blHull(cls)?'mine':isHaulCls(cls)?'haul':'guard',laid:false,hired:S.T});return`✓ ${nm} signs on with a ${CLASSES[cls].name}.`}
@@ -12887,7 +12890,7 @@ function jbDetail(P,D,crews,posted){const k=coPk.crews;
   if(k==='hire'){if(!coHire||!D.some(R=>R.sid===coHire))coHire=D[0].sid;const R=S.stations[coHire],full=(R.crew||[]).length>=crewCap(R);
     let d=`<div class="ldname"><b>Hire a pilot</b></div><div class="note" style="margin:0 0 10px">AI crews work from a depot while you fly: miners cut rock into its store, haulers sell what you mark for sale, fighters guard it. Each draws ${fmt(DEP.wage)} cr an hour and an Alloy Plate of running costs.</div>`;
     d+=`<div class="lab">Base</div><div class="coopts">${D.map(Q=>`<button class="${coHire===Q.sid?'on':''}" type="button" data-co="cohire" data-arg="${Q.sid}">${esc(Q.name)} · ${(Q.crew||[]).length}/${crewCap(Q)}</button>`).join('')}</div>`;
-    d+=`<div class="lab">Hull</div>${full?`<div class="note">${esc(R.name)}'s hangar is full: upgrade it, or let a pilot go.</div>`:CREW_HULLS.map(x=>{const ok=hullRatingOK(P,x),pr=Math.max(800,hullPrice(x));return`<div class="coln"><span style="flex:1">${esc(CLASSES[x].name)}${ok?'':' <span class="mass">needs a higher Rating</span>'}</span><button class="btn sm" type="button" data-co="crewhire" data-arg="${R.sid}:${x}" ${ok&&P.credits>=pr?'':'disabled'}>Hire · ${fmt(pr)} cr</button></div>`}).join('')}`;return d}
+    d+=`<div class="lab">Hull</div>${full?`<div class="note">${esc(R.name)}'s hangar is full: upgrade it, or let a pilot go.</div>`:CREW_HULLS.map(x=>{const ok=hullRatingOK(P,x),pr=Math.max(800,hullPrice(x));return`<div class="coln"><span style="flex:1">${esc(CLASSES[x].name)}${ok?'':` <span class="mass">needs ${esc(hullNeed(P,x))}</span>`}</span><button class="btn sm" type="button" data-co="crewhire" data-arg="${R.sid}:${x}" ${ok&&P.credits>=pr?'':'disabled'}>Hire · ${fmt(pr)} cr</button></div>`}).join('')}`;return d}
   if(k&&k.startsWith('c:')){const[,sid,id]=k.split(':'),z=crews.find(q=>q.R.sid===sid&&String(q.c.id)===id);if(!z)return'';const{R,c}=z;
     return`<div class="lab">Your pilot · ${esc(R.name)}</div><div class="ldname"><b>${esc(c.name)}</b></div><div class="note" style="margin:0 0 12px">${esc(CLASSES[c.cls].name)} · −${fmt(DEP.wage)} cr an hour${c.laid&&c.job!=='run'?' · <span style="color:var(--danger)">laid up: no Alloy Plate in the store</span>':''}${c.job==='run'?' · on a black-market run':''}</div>
       <div class="lab">Job</div><div class="coopts">${['mine','haul','guard','idle'].map(j=>`<button class="${c.job===j?'on':''}" type="button" data-co="crewjob" data-arg="${R.sid}:${c.id}:${j}" ${j==='mine'&&!DEP.mine[c.cls]||j==='haul'&&!DEP.haul[c.cls]||c.job==='run'?'disabled':''}>${JB_WORD[j]}</button>`).join('')}</div>
@@ -13751,7 +13754,7 @@ const YARD_CAT=[['fighters','Fighters',['interceptor','striker','heavy','wraith'
 let yardSel=null,yardRaf=0;
 function yardCatOf(k){const c=YARD_CAT.find(x=>x[2].includes(k));return c?c[0]:'other'}
 function yardFac(c,P,k){if(k===P.cls)return P.faction;return(typeof yardDesign==='function'&&yardDesign(c,k))||P.faction}
-function yardPrice(P,k){if(P.cls===k)return'yours';const pr=hullOwned(P,k)?0:hullPrice(k)-vchOf(P,k),t=pr>0?`${fmt(pr)} cr`:'free';return hullRatingOK(P,k)?t:`${t} · needs Rating ${HULL_RATING[k]}`}
+function yardPrice(P,k){if(P.cls===k)return'yours';const pr=hullOwned(P,k)?0:hullPrice(k)-vchOf(P,k),t=pr>0?`${fmt(pr)} cr`:'free';return hullRatingOK(P,k)?t:`${t} · needs Rating ${HULL_RATING[k]||1}`}
 function yardStats(c,P,k){const st=k===P.cls?shipStats(P.faction,P.cls,P.tiers,P.tune):shipStats(yardFac(c,P,k),k,baseTiers()),C=CLASSES[k],D=slotsOf(k,designOf(yardFac(c,P,k),k)?yardFac(c,P,k):null);
   return{hull:Math.round(st.hull),shield:Math.round(st.sCap),speed:Math.round(st.maxSpd),hold:st.cargo,drones:C.drones||0,w:D.w.length,u:D.u.length}}
 function yardInfo(c,P,k){const a=yardStats(c,P,k),b=k===P.cls?null:yardStats(c,P,P.cls),C=CLASSES[k],d=(x,y,u)=>b&&x!==y?` <span class="mass" style="margin:0;color:${x>y?'#7ad9a7':'var(--danger)'}">${x>y?'+':'−'}${fmt(Math.abs(x-y))}${u||''}</span>`:'',kv=(n,x,y,u)=>`<div class="kv"><span>${n}</span><b>${fmt(x)}${u||''}${d(x,y,u)}</b></div>`;
@@ -13765,13 +13768,13 @@ function yardSpin(){yardRaf=0;const cv=$('yardPic');if(!cv||$('dock').hidden||!G
 // on the left; the turning picture and its numbers (against your current hull) on the right
 {RDOCK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(dockTab!=='ship'||S.unb)return r;const body=$('dBody'),box=body&&body.querySelector('.ships');if(!box||box.dataset.yd)return r;
   const btns=[...box.querySelectorAll('button.cls[data-act="hull"]')];if(!btns.length)return r;const P=S.player,c=dockCtx(),keys=btns.map(b=>b.dataset.arg);if(!yardSel||!keys.includes(yardSel))yardSel=P.cls;
-  for(const b of btns)for(const t of b.querySelectorAll('.req.no'))t.textContent=t.textContent.replace(/^needs Rating (\d+)$/,(m,n)=>`needs Contractor Rating ${n} (you're ${ratingOf(P)}): earned by work for any power`);
+  for(const b of btns)for(const t of b.querySelectorAll('.req.no'))if(/^needs Rating \d+$/.test(t.textContent))t.textContent=`needs ${hullNeed(P,b.dataset.arg,1)}`;
   const cats=[...YARD_CAT,['other','Other',[]]];let opts='';
   for(const[k,n]of cats){const L=keys.filter(x=>yardCatOf(x)===k);if(!L.length)continue;opts+=`<optgroup label="${n}">${L.map(x=>`<option value="${x}"${x===yardSel?' selected':''}>${esc(FAC(yardFac(c,P,x)).hulls[x]||CLASSES[x].name)} · ${esc(CLASSES[x].name)} · ${esc(yardPrice(P,x))}</option>`).join('')}</optgroup>`}
   const sb=btns.find(b=>b.dataset.arg===yardSel),k=yardSel,can=sb&&!sb.disabled&&P.cls!==k,pr=yardPrice(P,k);
   const wrap=document.createElement('div');wrap.className='yd2';
   wrap.innerHTML=`<div class="ydleft"><label class="lab" for="yardSelEl" style="display:block;margin-bottom:4px">Hull</label><select id="yardSelEl" class="ydsel">${opts}</select><div class="ydcard"></div>
-      <div class="act" style="margin-top:10px;justify-content:flex-start"><button class="btn${can?' pri':''}" type="button" data-act="hull" data-arg="${k}" ${can?'':'disabled'}>${P.cls===k?'Your current hull':can?`Take the ${esc(FAC(yardFac(c,P,k)).hulls[k]||CLASSES[k].name)} · ${esc(pr)}`:(!hullRatingOK(P,k)?`Needs Contractor Rating ${HULL_RATING[k]} (you're ${ratingOf(P)})`:sb&&/orbital docks/.test(sb.textContent)?'Sold at orbital docks only':P.credits<(hullPrice(k)-vchOf(P,k))?`${esc(pr)}: not enough credits`:`Not available here`)}</button></div></div>
+      <div class="act" style="margin-top:10px;justify-content:flex-start"><button class="btn${can?' pri':''}" type="button" data-act="hull" data-arg="${k}" ${can?'':'disabled'}>${P.cls===k?'Your current hull':can?`Take the ${esc(FAC(yardFac(c,P,k)).hulls[k]||CLASSES[k].name)} · ${esc(pr)}`:(!hullRatingOK(P,k)?`Needs ${hullNeed(P,k)}`:sb&&/orbital docks/.test(sb.textContent)?'Sold at orbital docks only':P.credits<(hullPrice(k)-vchOf(P,k))?`${esc(pr)}: not enough credits`:`Not available here`)}</button></div></div>
     <div class="ydpic"><canvas id="yardPic" data-fac="${yardFac(c,P,k)}" aria-label="The selected ship"></canvas><div class="ydinfo">${yardInfo(c,P,k)}</div></div>`;
   if(sb){const card=document.createElement('div');card.className='cls ydc'+(P.cls===k?' on':'');card.innerHTML=sb.innerHTML;wrap.querySelector('.ydcard').appendChild(card)}
   wrap.querySelector('#yardSelEl').addEventListener('change',e=>{yardSel=e.target.value;renderDock()});
@@ -17382,7 +17385,7 @@ function baseOfArg(act,arg){const a=String(arg||'');if(act==='pjcancel'){const j
 function djCrewHtml(c,P,R){const O=baseOwnerP(R)||P,cash=djTreas(O),crew=R.crew||[],full=crew.length>=crewCap(R);
   let h=`<div class="h3" style="margin-top:4px">Pilots at ${esc(R.name)} · ${crew.length}/${crewCap(R)}</div><p class="note" style="margin:0 0 8px">AI crews work from this base while you fly: miners cut rock into its store, haulers sell what you mark for sale, fighters guard it. Each draws ${fmt(DEP.wage)} cr an hour from the company treasury (<b class="mono">${fmt(cash)} cr</b>) and an Alloy Plate of running costs.</p>`;
   for(const q of crew)h+=`<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:4px 0;border-top:1px solid var(--line,#1d2740)"><b style="min-width:130px">${esc(q.name)}</b><span class="note" style="margin:0;min-width:110px">${esc(CLASSES[q.cls].name)}${q.laid&&q.job!=='run'?' · <span style="color:var(--danger)">laid up</span>':''}</span>${['mine','haul','guard','idle'].map(j=>`<button class="btn sm${q.job===j?' pri':''}" type="button" data-act="crewjob" data-arg="${R.sid}:${q.id}:${j}" ${j==='mine'&&!DEP.mine[q.cls]||j==='haul'&&!DEP.haul[q.cls]||q.job==='run'?'disabled':''}>${JB_WORD[j]}</button>`).join('')}<span style="flex:1"></span><button class="btn sm" type="button" data-act="crewfire" data-arg="${R.sid}:${q.id}" ${q.job==='run'?'disabled':''}>Let go</button></div>`;
-  h+=`<div class="lab" style="margin-top:10px">Hire a pilot</div>`+(full?`<div class="note">The hangar is full: add a hangar module (Works), or let a pilot go.</div>`:`<div style="display:flex;gap:6px;flex-wrap:wrap">${CREW_HULLS.map(x=>{const ok=hullRatingOK(P,x),pr=Math.max(800,hullPrice(x));return`<button class="btn sm" type="button" data-act="crewhire" data-arg="${R.sid}:${x}" ${ok&&cash>=pr?'':'disabled'} title="${ok?'':'needs a higher Contractor Rating'}">${esc(CLASSES[x].name)} · ${fmt(pr)} cr</button>`}).join('')}</div>`);
+  h+=`<div class="lab" style="margin-top:10px">Hire a pilot</div>`+(full?`<div class="note">The hangar is full: add a hangar module (Works), or let a pilot go.</div>`:`<div style="display:flex;gap:6px;flex-wrap:wrap">${CREW_HULLS.map(x=>{const ok=hullRatingOK(P,x),pr=Math.max(800,hullPrice(x));return`<button class="btn sm" type="button" data-act="crewhire" data-arg="${R.sid}:${x}" ${ok&&cash>=pr?'':'disabled'} title="${ok?'':`needs ${esc(hullNeed(P,x))}`}">${esc(CLASSES[x].name)} · ${fmt(pr)} cr</button>`}).join('')}</div>`);
   return h}
 {const o=djHtml;djHtml=function(c,P,R){let h='';try{h=djCrewHtml(c,P,R)}catch(e){console.error(e)}const O=baseOwnerP(R);if(O&&O!==P){const g=S.player;S.player=O;try{return h+o.call(this,c,O,R).replace('Post a job here','Post a job here for '+esc(O.name||'the owner'))}finally{S.player=g}}return h+o.apply(this,arguments)}}
 // Station → Works: who can run this base (the owner sets it)
@@ -21183,7 +21186,7 @@ function uxCrews(P,R){const C=R.crew||[],t=coThreat(R),dv=devOf(R),g=C.filter(c=
   // (user, 25 Nov 2026: "Hire crew isn't going anywhere") hiring happens right here: one row per hull, its price and a Hire button
   h+=`<div class="lab" style="margin-top:14px">Hire a crew here</div>`;
   if(C.length>=crewCap(R))h+='<div class="note">Berths full: build the Hangar module, or let a crew go.</div>';
-  else h+=`<div class="note" style="margin:2px 0 6px">The hull is paid from your credits; wages come from the treasury.</div>`+CREW_HULLS.map(x=>{const ok=hullRatingOK(P,x),pr=Math.max(800,hullPrice(x));return`<div class="coln"><span style="flex:1">${esc(CLASSES[x].name)} <span class="mass">${DEP.mine[x]?'mines':''}${DEP.mine[x]&&DEP.haul[x]?' · ':''}${DEP.haul[x]?'hauls':''}${!DEP.mine[x]&&!DEP.haul[x]?'guards':''}${ok?'':' · needs a higher Rating'}</span></span><button class="btn sm" type="button" data-co="crewhire" data-arg="${R.sid}:${x}" ${ok&&P.credits>=pr?'':'disabled'}>Hire · ${fmt(pr)} cr</button></div>`}).join('');
+  else h+=`<div class="note" style="margin:2px 0 6px">The hull is paid from your credits; wages come from the treasury.</div>`+CREW_HULLS.map(x=>{const ok=hullRatingOK(P,x),pr=Math.max(800,hullPrice(x));return`<div class="coln"><span style="flex:1">${esc(CLASSES[x].name)} <span class="mass">${DEP.mine[x]?'mines':''}${DEP.mine[x]&&DEP.haul[x]?' · ':''}${DEP.haul[x]?'hauls':''}${!DEP.mine[x]&&!DEP.haul[x]?'guards':''}${ok?'':` · needs ${esc(hullNeed(P,x))}`}</span></span><button class="btn sm" type="button" data-co="crewhire" data-arg="${R.sid}:${x}" ${ok&&P.credits>=pr?'':'disabled'}>Hire · ${fmt(pr)} cr</button></div>`}).join('');
   return h}
 // ---- the frame: five sections and a strip of views
 function uxStyle(){if($('uxCss'))return;const s=document.createElement('style');s.id='uxCss';s.textContent=`
@@ -21366,7 +21369,7 @@ function ccCrewsHtml(P,c){const C=c.crew||[],key=ccKey(c),g=C.filter(m=>m.job===
   if(!C.length)h+='<div class="empty">No crews here yet.</div>';
   h+=`<div class="lab" style="margin-top:14px">Hire a crew here</div>`;
   if(C.length>=CC.cap)h+=`<div class="note">${esc(c.name)} houses ${CC.cap} crews.</div>`;
-  else h+=ccHulls().map(x=>{const ok=hullRatingOK(P,x),pr=Math.max(800,hullPrice(x));return`<div class="coln"><span style="flex:1">${esc(CLASSES[x].name)} <span class="mass">${DEP.haul[x]?'supply runs':'guards'}${ok?'':' · needs a higher Rating'}</span></span><button class="btn sm" type="button" data-co="crewhire" data-arg="${key}:${x}" ${ok&&P.credits>=pr?'':'disabled'}>Hire · ${fmt(pr)} cr</button></div>`}).join('');
+  else h+=ccHulls().map(x=>{const ok=hullRatingOK(P,x),pr=Math.max(800,hullPrice(x));return`<div class="coln"><span style="flex:1">${esc(CLASSES[x].name)} <span class="mass">${DEP.haul[x]?'supply runs':'guards'}${ok?'':` · needs ${esc(hullNeed(P,x))}`}</span></span><button class="btn sm" type="button" data-co="crewhire" data-arg="${key}:${x}" ${ok&&P.credits>=pr?'':'disabled'}>Hire · ${fmt(pr)} cr</button></div>`}).join('');
   return h}
 function ccPostHtml(P,c){const F=pjForm,key=ccKey(c);if(!['supply','haul','guard'].includes(F.kind))F.kind='supply';if(!CC.goods.includes(F.item))F.item='food';F.sid=key;
   const mean=ccWith(()=>pjMean(F.kind,S.stations[key],F.item,F.n)),bid=Math.round(mean*(PJB.bids[F.bid]||1));
@@ -23234,6 +23237,7 @@ function cvLineFit(fac){return cvSockets(fac)?(CV.fit[fac]||CV.fit.halcyon).slic
 // ---- Pilot level 8: a corvette takes a seasoned pilot (Pilot level, not Contractor Rating)
 function cvPlvOK(P){return!!(S.unb||S.training||(pxOf(P)||{}).plv>=CV.plv)}
 {const o=hullRatingOK;hullRatingOK=function(P,k){if(k==='corvette'&&!cvPlvOK(P))return false;return o.apply(this,arguments)}}
+{const o=hullNeed;hullNeed=function(P,k,long){if(k==='corvette'&&!cvPlvOK(P))return`Pilot level ${CV.plv} (you're level ${(pxOf(P)||{}).plv||1})${long?': earned by XP from any work':''}`;return o.apply(this,arguments)}}
 {const o=yardPrice;yardPrice=function(P,k){if(k==='corvette'&&P.cls!==k&&!cvPlvOK(P)){const pr=hullOwned(P,k)?0:hullPrice(k)-vchOf(P,k);return`${pr>0?fmt(pr)+' cr':'free'} · needs Pilot level ${CV.plv}`}return o.apply(this,arguments)}}
 // sold where a shipyard sells hulls, except Scrapheart, which sells only the Brigand (an Unbound hull): the Brigand nowhere else
 function cvYardOK(c){return!!c&&c.kind==='station'}
@@ -39391,7 +39395,7 @@ function bwkMembranes(H,rel,t){const B=H.bd,cube=htUnit('cube'),q1={x:0,y:0,z:0,
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'9eb24da679',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'3bfce2a66f',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").

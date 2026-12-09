@@ -13,6 +13,7 @@ Set `DG_GAME` to test another file, and `DG_OUT` for where screenshots go (defau
 | Test | Checks |
 |---|---|
 | load.py | the game loads with no page errors |
+| corvette_gate.py | the corvette's lock names Pilot level 8 (yard tag, button, dock error, crew lists), not "Contractor Rating 1" |
 | standing.py | Beyond stage 1: freeport start unsworn, standing bands, hostility and docking by standing, bounty payers, jobs by issuer, attacking costs standing and draws aggro, drift, respawn at the freeport, ledger, a minute of flight |
 | relations.py | Beyond stage 2: relation bands and hostility, war declared on its trigger, ceasefire, border demand, succession, Allegiance tab, a leader shot down and succeeded, an hour of strategy |
 | loadout.py | Beyond stage 3: default fits and slot rules, machine-gun rounds, unfitted weapons refuse, no reload in flight, missiles x2, rearm paid to the treasury, landing kit, cargo module, mining laser on the ring (ledger exact), a blast breaks the ring, Loadout section, a minute of flight |
