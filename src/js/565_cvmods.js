@@ -14,9 +14,9 @@ const CVM={opt:{weapons:[['cannon','Cannon'],['laser','Laser'],['pdg','Point def
   cap:{torp:4,msl:10,swarm:6},pdR:600,canR:1000,lasR:900,smug:30,smugBeat:.3,gate:.7};
 CVF.cargoSmug=CVM.smug;
 function cvOpt(x,i,k){const o=(x&&x.cvo)||[];const L=CVM.opt[k];if(!L)return null;return L.some(a=>a[0]===o[i])?o[i]:L[0][0]}
-// (Matt, 9 Dec 2026) a Payload Bay carries all three loads at once: torpedoes, swarm volleys and missiles (CVM.mix, half
-// of each old single load). A socket's load is x.cva[i] = {torp, swarm, msl}; an old save's single number is filled anew.
-CVM.mix={torp:2,swarm:3,msl:5};
+// (Matt, 9 Dec 2026) a Payload Bay carries all three loads at once: 4 torpedoes, 6 swarm volleys and 10 missiles (CVM.mix, the
+// old single loads all together). A socket's load is x.cva[i] = {torp, swarm, msl}; an old save's single number is filled anew.
+CVM.mix={torp:4,swarm:6,msl:10};
 function cvBayLoad(x,i){x.cva=x.cva||[0,0,0];let a=x.cva[i];if(!a||typeof a!=='object'){a=x.cva[i]=cvFit(x.cvm)[i]==='payload'?Object.assign({},CVM.mix):{torp:0,swarm:0,msl:0}}return a}
 function cvPayN(a){return a?(a.torp||0)+(a.swarm||0)+(a.msl||0):0}
 function cvAmmo(x,i,k){return cvPayN(cvBayLoad(x,i))}
