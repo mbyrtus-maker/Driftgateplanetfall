@@ -64,8 +64,8 @@ async def main():
     # ---- docked: the Overview carries it; its tabs switch
     r=json.loads(await ev("""(()=>{const P=S.player;exitSector();P.docked=null;enterSector(P.sector);const E=W.stationEnt,p=W.player;if(E){p.x=E.x;p.y=E.y;p.z=E.z}P.docked='station';openDock('home');dockTab='home';JRN.tab='now';renderDock();const a=!!document.querySelector('#dBody .jr.jr-dock');dockClick('jrtab','clues');const b=document.getElementById('dBody').innerHTML.includes('What you heard');return JSON.stringify({a,b})})()"""))
     chk('docked, the Overview shows the datapad and its tabs switch',r['a'] and r['b'],r)
-    r=json.loads(await ev("(()=>{dockTab='pilot';renderDock();const b=document.querySelector('#dBody .jr-open');if(b)b.click();const o=jrOpen();jrToggle(false);dockTab='home';renderDock();return JSON.stringify({b:!!b,o})})()"))
-    chk('docked, the Pilot tab has a Journal button that opens it',r['b'] and r['o'],r)
+    r=json.loads(await ev("(()=>{dockTab='pilot';renderDock();const subs=[...document.querySelectorAll('#dTabs .tab:not(.mtab)')].map(b=>b.dataset.arg);document.querySelector('#dTabs [data-arg=journal]').click();const t=dockTab,j=!!document.querySelector('#dBody .jr.jr-dock');dockClick('jrtab','story');const st=JRN.tab==='story'&&dockTab==='journal';JRN.tab='now';dockTab='home';renderDock();return JSON.stringify({subs,t,j,st})})()"))
+    chk('docked, the Pilot tab reads Pilot, Loadout, Journal; Journal shows the datapad and its tabs switch',r['subs']==['pilot','loadout','journal'] and r['t']=='journal' and r['j'] and r['st'],r)
     await shot('jr_dock.png')
     # ---- a stealth run: J is the journal there too; the right mouse button is the sword or the knockout (Matt, 9 Dec 2026)
     await ev("(()=>{dockTab='home';ptJump('s_ex');return 1})()");await pg.wait_for_timeout(2500)
