@@ -48,7 +48,7 @@ const STL={on:true,
   body:{see:20,alarmAt:2},
   ko:{wake:240,reach:1.9,cone:.5,cd:.8},
   stun:{dmg:.85,robot:.3,heat:1.15},
-  cam:{p:[.35,.5,.65,.8],box:[2.4,3,3.8,4.8],fov:.8,see:17,rate:1.1,sweep:.65,sweepSpd:.4,empT:30,cool:6,send:2},
+  cam:{p:[.3,.4,.5,.6],box:[2.4,3,3.8,4.8],fov:.8,see:17,rate:1.1,sweep:.65,sweepSpd:.4,empT:30,cool:6,send:2},
   hud:{range:45},
   // the map's picture of the guards (the deck map, and the boarding planning screen when it calls stlMapDraw): a guard is shown,
   // with his sight cone, his beat and where he is headed, while you or your drone have seen him within 'mem' s; a camera once seen

@@ -24,12 +24,12 @@
 //   Host only: co-op pilots don't follow you in at a colony yet.
 // Graphics hook for Fable: CW plan's P.sabDoor {x,z,yaw,room} (the door on the wall); the militia are boarding guards with
 // H.mis.militia set (a look of their own is Fable's).
-const CSAB={on:true,store:.35,vault:[1200,2000,3200,4500],vaultK:.06,mil:{g:[2.2,3,3.8,4.6],sus:.65},
+const CSAB={on:true,store:.35,vault:[2000,3000,4500,6000],vaultK:.06,mil:{g:[2.2,3,3.8,4.6],sus:.65},
   rooms:['hall','markt','yard','street'],
-  t:{cstore:{name:'Storehouse',room:'Storehouse',how:'charges',dur:0,txt:'blow the storehouse: a share of its goods lost to the drift'},
-     cpower:{name:'Power plant',room:'Power plant',how:'charges',dur:1800,txt:'blow the power plant: the colony\'s works stop'},
-     cvault:{name:'Treasury vault',room:'Treasury vault',how:'virus',dur:0,txt:'crack the vault: a cut of the owner\'s treasury'},
-     cdef:{name:'Ground defences',room:'Defence control',how:'virus',dur:1200,txt:'upload a virus to defence control: the planet\'s gate goes dark'}},
+  t:{cstore:{name:'Storehouse',room:'Storehouse',how:'charges',dur:0,pay:600,txt:'blow the storehouse: a share of its goods lost to the drift'},
+     cpower:{name:'Power plant',room:'Power plant',how:'charges',dur:1800,pay:900,txt:'blow the power plant: the colony\'s works stop'},
+     cvault:{name:'Treasury vault',room:'Treasury vault',how:'virus',dur:0,pay:500,txt:'crack the vault: a cut of the owner\'s treasury'},
+     cdef:{name:'Ground defences',room:'Defence control',how:'virus',dur:1200,pay:700,txt:'upload a virus to defence control: the planet\'s gate goes dark'}},
   order:['cstore','cpower','cvault','cdef']};
 Object.assign(SAB.t,CSAB.t);
 function csPurse(c){return c&&c.owner!=='player'&&S.econ.treasury[c.owner]!==undefined?c.owner:null}
@@ -107,7 +107,8 @@ if(typeof PT_J!=='undefined'){PT_J.push(
     const cs=(S.cols||[]).filter(ok).sort((a,b)=>HOP[pl.sid][a.sid]-HOP[pl.sid][b.sid]||a.id-b.id),nr=cs.filter(c=>HOP[pl.sid][c.sid]<=SAB.reach+tier),L=nr.length?nr:cs.slice(0,3);if(!L.length)return out;
     const ns=Object.values(S.stations).filter(R=>R&&R.hull>0&&R.kind!=='hive'&&R.owner!=='brood'&&R.owner!==g.payer&&(foes?foes.includes(R.owner):R.owner!=='player')&&HOP[pl.sid]&&HOP[pl.sid][R.sid]!==undefined&&HOP[pl.sid][R.sid]<=SAB.reach+tier).length||1;
     const r=wkRng('csj|'+x.key+'|'+pkeyOf(P));if(r()>=L.length/(L.length+ns))return out;const c=L[Math.floor(r()*L.length)],tg=csTargets(c);if(!tg.length)return out;const what=tg[Math.floor(r()*tg.length)],T=CSAB.t[what];
-    out[i]=Object.assign({},x,{tgt:{sid:c.sid,col:c.id,what,owner:c.owner},sid:c.sid,txt:`${c.name}, the ${(CO.st[c.stage]||'colony').toLowerCase()} on ${PLANETS[c.sid].name} (${sideName(c.owner)}). Get in through its service door in the Spaceport district and ${T.txt.replace(/:.*$/,'')}. Don't be seen: if the militia know your face, we never met.`})}catch(e){lrErr(e)}return out}}
+    const cap=Math.floor(wkPurse(g.payer)*WKA.cap),pay=Math.min(cap,Math.round((SAB.pay+(T.pay||0))*(1+WKA.pay.tier*(tier-1))/10)*10);if(pay<WKA.min)return out;
+    out[i]=Object.assign({},x,{pay,tgt:{sid:c.sid,col:c.id,what,owner:c.owner},sid:c.sid,txt:`${c.name}, the ${(CO.st[c.stage]||'colony').toLowerCase()} on ${PLANETS[c.sid].name} (${sideName(c.owner)}). Get in through its service door in the Spaceport district and ${T.txt.replace(/:.*$/,'')}. Don't be seen: if the militia know your face, we never met.`})}catch(e){lrErr(e)}return out}}
 // ---- the playtest menu: held at a colony, and a friend to break out of one
 function ptColCell(){const c=ptColony();if(!c)return null;S.player.sworn=null;try{const F=bdFoot();F.own.w.carbine=1;F.wpn='carbine'}catch(e){}cellStart(S.player,c,{});return c}
 if(typeof PT_J!=='undefined')PT_J.push(

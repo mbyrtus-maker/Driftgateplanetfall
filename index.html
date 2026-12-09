@@ -34474,7 +34474,7 @@ const STL={on:true,
   body:{see:20,alarmAt:2},
   ko:{wake:240,reach:1.9,cone:.5,cd:.8},
   stun:{dmg:.85,robot:.3,heat:1.15},
-  cam:{p:[.35,.5,.65,.8],box:[2.4,3,3.8,4.8],fov:.8,see:17,rate:1.1,sweep:.65,sweepSpd:.4,empT:30,cool:6,send:2},
+  cam:{p:[.3,.4,.5,.6],box:[2.4,3,3.8,4.8],fov:.8,see:17,rate:1.1,sweep:.65,sweepSpd:.4,empT:30,cool:6,send:2},
   hud:{range:45},
   // the map's picture of the guards (the deck map, and the boarding planning screen when it calls stlMapDraw): a guard is shown,
   // with his sight cone, his beat and where he is headed, while you or your drone have seen him within 'mem' s; a camera once seen
@@ -34786,7 +34786,7 @@ const SAB={on:true,plant:4,fuse:90,reach:1.8,store:.35,
      relay:{name:'Comms relay',room:'Comms relay',how:'virus',dur:1500,pay:500,txt:'upload a virus to the comms relay: the system goes blind for its owner'}},
   order:['reactor','slip','array','store','relay'],
   heat:{ident:25,kill:6,ko:1,caught:20},stand:{ident:8,kill:2,ko:.3,caught:6},
-  pay:2200,reach:3};
+  pay:2600,tierK:[1,1.5,2.2,3.4],reach:3};
 // where a run's target stands: the station, or (colony service doors, 8 Dec 2026) the colony
 function sabPlace(M){return M.sab.col!=null?coById(M.sab.col):S.stations[M.sab.sid]}
 function sabFx(H,ev,info){try{if(typeof IW_ART==='object'&&IW_ART&&IW_ART.sabFx)IW_ART.sabFx(H,ev,info)}catch(e){lrErr(e)}}
@@ -34889,7 +34889,7 @@ WK_KN.sabotage='Sabotage';WKA.pay.sabotage=SAB.pay;
     const L=Object.values(S.stations).filter(R=>R&&R.hull>0&&R.kind!=='hive'&&R.owner!=='brood'&&R.owner!==g.payer&&(foes?foes.includes(R.owner):R.owner!=='player')&&HOP[pl.sid]&&HOP[pl.sid][R.sid]!==undefined).sort((a,b)=>HOP[pl.sid][a.sid]-HOP[pl.sid][b.sid]||(a.sid<b.sid?-1:1));
     // within reach, else the nearest few
     {const nr=L.filter(R=>HOP[pl.sid][R.sid]<=SAB.reach+tier);L.length=nr.length?0:Math.min(3,L.length);if(nr.length)L.push(...nr)}
-    if(!L.length)return out;const R=L[Math.floor(r()*L.length)],tg=sabTargets(R),what=tg[Math.floor(r()*tg.length)],T=SAB.t[what],cap=Math.floor(wkPurse(g.payer)*WKA.cap),pay=Math.min(cap,Math.round((SAB.pay+T.pay)*(1+WKA.pay.tier*(tier-1))/10)*10);if(pay<WKA.min)return out;
+    if(!L.length)return out;const R=L[Math.floor(r()*L.length)],tg=sabTargets(R),what=tg[Math.floor(r()*tg.length)],T=SAB.t[what],cap=Math.floor(wkPurse(g.payer)*WKA.cap),pay=Math.min(cap,Math.round((SAB.pay+T.pay)*(SAB.tierK[sabTier(R)]||1)*(1+WKA.pay.tier*(tier-1))/10)*10);if(pay<WKA.min)return out;
     out.push({key,kind:'sabotage',tgt:{sid:R.sid,what,owner:R.owner},sid:R.sid,pay,txt:`${R.name} in ${DEF[R.sid].name} (${sideName(R.owner)}). Get in through a service door and ${T.txt.replace(/:.*$/,'')}. Don't be seen: if they know your face, we never met.`})}catch(e){lrErr(e)}return out}}
 // a target that changes hands or is gone: the job is off
 {const o=wkAsgTick;wkAsgTick=function(){try{if(!NET.cl&&S)for(const P of[S.player,...Object.values(S.pilots||{})]){if(!P||!P.asg)continue;for(const a of P.asg)if(a.state==='open'&&a.kind==='sabotage'){const R=a.tgt.col!=null?coById(a.tgt.col):S.stations[a.tgt.sid];if(!R||(a.tgt.col==null&&R.hull<=0)||R.owner!==a.tgt.owner)wkAsgFail(P,a,'The target has changed hands.')}}}catch(e){console.error(e)}return o.apply(this,arguments)}}
@@ -34928,7 +34928,7 @@ if(typeof PT_J!=='undefined'){PT_J.push(
 //             then the sabotage rules for being caught (identified, heat, standing, ransom until stage 4's cell).
 // Heat and standing on the way out follow the sabotage rules (identified only). UNTUNED: HST. Co-op: each pilot's bag is their own
 // (P.wkBag), but co-op on a stealth run is not in yet (flag).
-const HST={on:true,vault:{core:6000,station:4000,depot:2500,freeport:3500},vaultK:.08,intel:3000,intelT:2700,rd:3500,
+const HST={on:true,vault:{core:12000,station:6000,depot:3500,freeport:3500},vaultK:.08,intel:4500,intelT:2700,rd:5000,dupK:.25,
   t:{vault:{name:'Vault',room:'Vault',use:'Crack the vault'},intel:{name:'Archive',room:'Archive',use:'Copy the war picture'},rd:{name:'R&D lab',room:'R&D lab',use:'Copy the design'},proto:{name:'Prototype lab',room:'Prototype lab',use:'Open the lab'}},
   order:['vault','intel','rd','proto']};
 // the maker whose home this is, with a project running
@@ -34983,10 +34983,10 @@ function hsDone(o,M){const P=S.player,Y=M.hs,R=S.stations[Y.sid],caught=o.res===
   return sabDone(o,Object.assign({},M,{sab:{what:'reactor',sid:Y.sid,owner:Y.owner},sabSet:false,sabBlown:true,sabDoneNow:false,hsQuiet:1}))}
 // ---- selling what you copied: a duty officer at war with the archive's power; another maker's fixer for a design
 function hsBuyerFor(g,P){const L=P.hsData||[];if(g.kind==='official'&&FAC_IDS.includes(g.payer))return L.findIndex(x=>x.k==='intel'&&x.f!==g.payer&&warWith(g.payer,x.f));if(g.kind==='fixer')return L.findIndex(x=>x.k==='rd'&&'corp_'+x.m!==g.payer);return-1}
-function hsSell(P,g,i){const x=(P.hsData||[])[i];if(!x)return'';const cap=Math.floor(wkPurse(g.payer)*WKA.cap),pay=Math.min(cap,x.k==='intel'?HST.intel:HST.rd),got=pay>0?transfer(g.payer,'player',pay):0;P.hsData.splice(i,1);
-  if(x.k==='intel'){S.hsIntel=S.hsIntel||{};(S.hsIntel[g.payer]=S.hsIntel[g.payer]||{})[x.f]=S.T+HST.intelT;try{standWork(P,g.payer,4,'war intel')}catch(e){}}
-  else{const b=g.payer.slice(5),c=ceOf(b);if(c&&c.rd&&c.rd.stage==='design')c.rd.until=S.T}
-  try{stEv(P,'heistsold')}catch(e){}return`✓ Sold: ${x.k==='intel'?`${sideName(x.f)}'s war picture`:`${MAKERS[x.m].name}'s design`} for ${fmt(got)} cr.`}
+function hsSell(P,g,i){const x=(P.hsData||[])[i];if(!x)return'';const cap=Math.floor(wkPurse(g.payer)*WKA.cap),dupKey=x.k==='intel'?x.f:'rd:'+x.m,dup=((S.hsIntel||{})[g.payer]||{})[dupKey]>S.T,pay=Math.round(Math.min(cap,x.k==='intel'?HST.intel:HST.rd)*(dup?HST.dupK:1)),got=pay>0?transfer(g.payer,'player',pay):0;P.hsData.splice(i,1);
+  if(x.k==='intel'){S.hsIntel=S.hsIntel||{};(S.hsIntel[g.payer]=S.hsIntel[g.payer]||{})[x.f]=S.T+HST.intelT;if(!dup)try{standWork(P,g.payer,4,'war intel')}catch(e){}}
+  else{S.hsIntel=S.hsIntel||{};(S.hsIntel[g.payer]=S.hsIntel[g.payer]||{})[dupKey]=S.T+HST.intelT;const b=g.payer.slice(5),c=ceOf(b);if(c&&c.rd&&c.rd.stage==='design')c.rd.until=S.T}
+  try{stEv(P,'heistsold')}catch(e){}return`✓ Sold: ${x.k==='intel'?`${sideName(x.f)}'s war picture`:`${MAKERS[x.m].name}'s design`} for ${fmt(got)} cr${dup?' (they bought one of these lately: a quarter of the price)':''}.`}
 {const o=wkGiverTalk;wkGiverTalk=function(H,gid,i0){const r=o.apply(this,arguments);try{const P=S.player,pl=wkPlaceH(H),g=pl&&wkGiversAt(pl,P).find(x=>x.id===gid),D=H.wkD;if(!g||!D)return r;const i=hsBuyerFor(g,P);if(i<0)return r;const x=P.hsData[i];
     D.opts.splice(Math.max(0,D.opts.length-1),0,{t:`"I have something you'll want." (${x.k==='intel'?sideName(x.f)+'\'s war picture':MAKERS[x.m].name+'\'s design'})`,fn:H2=>{dockClick('hssell',[pl.k,g.id,i].join('|~|'));const m=dockErr;wkGiverTalk(H2,gid,0);H2.wkD.lines.unshift(m);dockErr=''}});try{lrPanelDraw()}catch(e){}}catch(e){lrErr(e)}return r}}
 {const o=dockAction;dockAction=function(act,arg){if(act==='hssell'){const[pk,gid,i]=String(arg).split('|~|'),P=S.player,{g}=wkGiverOf(pk,gid,P);dockErr=g?hsSell(P,g,+i):'They are not here.';return}return o.apply(this,arguments)}}
@@ -36137,12 +36137,12 @@ if(typeof PT_J!=='undefined'){PT_J.push(
 //   Host only: co-op pilots don't follow you in at a colony yet.
 // Graphics hook for Fable: CW plan's P.sabDoor {x,z,yaw,room} (the door on the wall); the militia are boarding guards with
 // H.mis.militia set (a look of their own is Fable's).
-const CSAB={on:true,store:.35,vault:[1200,2000,3200,4500],vaultK:.06,mil:{g:[2.2,3,3.8,4.6],sus:.65},
+const CSAB={on:true,store:.35,vault:[2000,3000,4500,6000],vaultK:.06,mil:{g:[2.2,3,3.8,4.6],sus:.65},
   rooms:['hall','markt','yard','street'],
-  t:{cstore:{name:'Storehouse',room:'Storehouse',how:'charges',dur:0,txt:'blow the storehouse: a share of its goods lost to the drift'},
-     cpower:{name:'Power plant',room:'Power plant',how:'charges',dur:1800,txt:'blow the power plant: the colony\'s works stop'},
-     cvault:{name:'Treasury vault',room:'Treasury vault',how:'virus',dur:0,txt:'crack the vault: a cut of the owner\'s treasury'},
-     cdef:{name:'Ground defences',room:'Defence control',how:'virus',dur:1200,txt:'upload a virus to defence control: the planet\'s gate goes dark'}},
+  t:{cstore:{name:'Storehouse',room:'Storehouse',how:'charges',dur:0,pay:600,txt:'blow the storehouse: a share of its goods lost to the drift'},
+     cpower:{name:'Power plant',room:'Power plant',how:'charges',dur:1800,pay:900,txt:'blow the power plant: the colony\'s works stop'},
+     cvault:{name:'Treasury vault',room:'Treasury vault',how:'virus',dur:0,pay:500,txt:'crack the vault: a cut of the owner\'s treasury'},
+     cdef:{name:'Ground defences',room:'Defence control',how:'virus',dur:1200,pay:700,txt:'upload a virus to defence control: the planet\'s gate goes dark'}},
   order:['cstore','cpower','cvault','cdef']};
 Object.assign(SAB.t,CSAB.t);
 function csPurse(c){return c&&c.owner!=='player'&&S.econ.treasury[c.owner]!==undefined?c.owner:null}
@@ -36220,7 +36220,8 @@ if(typeof PT_J!=='undefined'){PT_J.push(
     const cs=(S.cols||[]).filter(ok).sort((a,b)=>HOP[pl.sid][a.sid]-HOP[pl.sid][b.sid]||a.id-b.id),nr=cs.filter(c=>HOP[pl.sid][c.sid]<=SAB.reach+tier),L=nr.length?nr:cs.slice(0,3);if(!L.length)return out;
     const ns=Object.values(S.stations).filter(R=>R&&R.hull>0&&R.kind!=='hive'&&R.owner!=='brood'&&R.owner!==g.payer&&(foes?foes.includes(R.owner):R.owner!=='player')&&HOP[pl.sid]&&HOP[pl.sid][R.sid]!==undefined&&HOP[pl.sid][R.sid]<=SAB.reach+tier).length||1;
     const r=wkRng('csj|'+x.key+'|'+pkeyOf(P));if(r()>=L.length/(L.length+ns))return out;const c=L[Math.floor(r()*L.length)],tg=csTargets(c);if(!tg.length)return out;const what=tg[Math.floor(r()*tg.length)],T=CSAB.t[what];
-    out[i]=Object.assign({},x,{tgt:{sid:c.sid,col:c.id,what,owner:c.owner},sid:c.sid,txt:`${c.name}, the ${(CO.st[c.stage]||'colony').toLowerCase()} on ${PLANETS[c.sid].name} (${sideName(c.owner)}). Get in through its service door in the Spaceport district and ${T.txt.replace(/:.*$/,'')}. Don't be seen: if the militia know your face, we never met.`})}catch(e){lrErr(e)}return out}}
+    const cap=Math.floor(wkPurse(g.payer)*WKA.cap),pay=Math.min(cap,Math.round((SAB.pay+(T.pay||0))*(1+WKA.pay.tier*(tier-1))/10)*10);if(pay<WKA.min)return out;
+    out[i]=Object.assign({},x,{pay,tgt:{sid:c.sid,col:c.id,what,owner:c.owner},sid:c.sid,txt:`${c.name}, the ${(CO.st[c.stage]||'colony').toLowerCase()} on ${PLANETS[c.sid].name} (${sideName(c.owner)}). Get in through its service door in the Spaceport district and ${T.txt.replace(/:.*$/,'')}. Don't be seen: if the militia know your face, we never met.`})}catch(e){lrErr(e)}return out}}
 // ---- the playtest menu: held at a colony, and a friend to break out of one
 function ptColCell(){const c=ptColony();if(!c)return null;S.player.sworn=null;try{const F=bdFoot();F.own.w.carbine=1;F.wpn='carbine'}catch(e){}cellStart(S.player,c,{});return c}
 if(typeof PT_J!=='undefined')PT_J.push(
@@ -36235,7 +36236,7 @@ if(typeof PT_J!=='undefined')PT_J.push(
 // Design: PLANETFALL_DESIGN.md "Walk around step 7: mysteries". UNTUNED: MYS.
 //   a.tgt.cs  the case, built once from the offer's seed (victim, suspects, culprit, motive, places, clues): the same for a guest
 //   a.ms      what you have done: clues found, suspects asked, your marks, wrong accusations, the stage, a getaway in flight
-const MYS={on:true,p:.45,reach:3,pay:1600,perPlace:300,talk:3,arrest:2,wrongK:.6,ranK:.5,failStand:4,agentP:.35,rel:12,
+const MYS={on:true,p:.45,reach:3,pay:4000,perPlace:1500,talk:3,arrest:2,wrongK:.6,ranK:.5,failStand:4,agentP:.35,rel:12,
   fight:{n:2},chase:{spd:4.8,catch:1.5,ahead:7},flee:{t:300,give:.25},free:{g:1.2},
   w:{murder:4,missing:3,sabotage:3},end:{captive:1,dead:1,hiding:1,ran:1},
   trades:[['mechanic','dock hand'],['freighter pilot','courier pilot'],['medic','security officer'],['trader','ore buyer']],
@@ -36953,6 +36954,36 @@ function gaHud(H,c,SF){try{const B=H&&H.bd;if(!B||B.hide||B.down)return;const gC
       c.beginPath();c.rect(x,y,w*v,10);c.clip();c.strokeStyle='rgba(10,16,30,.5)';c.lineWidth=1;c.beginPath();for(let i=-10;i<w;i+=7){c.moveTo(x+i,y+10);c.lineTo(x+i+10,y);c.moveTo(x+i,y);c.lineTo(x+i+10,y+10)}c.stroke();c.restore()}
     if(B.wpn==='gatelance'&&!H.manEmp){c.save();c.font=`700 11px ${SF}`;const hx=VW-262,tw=c.measureText(bdW(B).name.toUpperCase()).width;gaHudRing(c,hx+tw+12,VH-88,4.6,gC,1.5);c.fillStyle='#e6f6ff';c.fillRect(hx+tw+11,VH-89,2,2);c.restore()}}catch(e){lrErr(e)}}
 for(const ST of gaSites()){const o=ST.def.hud;if(!o)continue;ST.def.hud=function(H,c,SF,near){const r=o.apply(this,arguments);gaHud(H,c,SF);return r}}
+
+// ============================================================ a cracked vault stays empty until its next payday (9 Dec 2026; Opus)
+// The user (9 Dec 2026), asked whether a cracked vault should stay empty for a while: "Empty until its next payday". Without it a
+// pilot could crack the same Depot vault every ten minutes. Design: PLANETFALL_DESIGN.md "Walk-around tuning, round 1".
+//   EMPTIED  a station's vault (heists) or a colony's treasury vault (colony service doors), once cracked, gives nothing until a
+//            payday hour of that place begins after the crack (MOR.pay: a seeded hour per place, 18% of hours, so about 5.5 h on
+//            average). A colony's payday is seeded the same way on its own key ('col'+id); it refills the vault but gives no
+//            bonus (paydays' 2.5x is the stations' heist rule). The door says so, and going in for the vault is refused.
+//   CAUGHT   everything taken goes back to the treasury, so the vault is full again (the mark is cleared).
+// S.hsEmpty[key] = the game time of the crack (key: a station's sid, or 'col'+colony id). Saved with the galaxy.
+const VEM={look:72};
+function vemPaydayK(k,h){return wkRng('pay|'+k+'|'+h)()<MOR.pay.p}
+function vemEmpty(k){const E=S.hsEmpty&&S.hsEmpty[k];if(E===undefined)return false;const h0=Math.floor(E/MOR.pay.per),h1=Math.floor(S.T/MOR.pay.per);
+  for(let h=h0+1;h<=Math.min(h1,h0+VEM.look);h++)if(vemPaydayK(k,h)){delete S.hsEmpty[k];return false}
+  if(h1>h0+VEM.look){delete S.hsEmpty[k];return false}return true}
+function vemMark(k){S.hsEmpty=S.hsEmpty||{};S.hsEmpty[k]=S.T}
+function vemClear(k){if(S.hsEmpty)delete S.hsEmpty[k]}
+const VEM_TXT='cracked lately: empty until its next payday';
+// ---- a station's vault
+{const o=hsVaultCut;hsVaultCut=function(R){if(R&&vemEmpty(R.sid))return 0;return o.apply(this,arguments)}}
+{const o=hsEnter;hsEnter=function(R,what){if(what==='vault'&&R&&vemEmpty(R.sid))return`The vault at ${R.name} was ${VEM_TXT}.`;return o.apply(this,arguments)}}
+{const o=hsCrack;hsCrack=function(H){const r=o.apply(this,arguments);try{const Y=H&&H.mis&&H.mis.hs;if(Y&&Y.what==='vault'&&Y.took&&Y.took.cr>0)vemMark(Y.sid)}catch(e){lrErr(e)}return r}}
+{const o=hsDone;hsDone=function(ob,M){const r=o.apply(this,arguments);try{if(ob&&ob.res==='down'&&M&&M.hs&&M.hs.what==='vault')vemClear(M.hs.sid)}catch(e){lrErr(e)}return r}}
+{const o=sabDoorHtml;sabDoorHtml=function(H){const h=o.apply(this,arguments);try{if(H&&H.R&&vemEmpty(H.R.sid))return h.replace(/\b0 cr from [^<]*?'s treasury/,VEM_TXT)}catch(e){}return h}}
+// ---- a colony's treasury vault
+{const o=csVaultCut;csVaultCut=function(c){if(c&&vemEmpty('col'+c.id))return 0;return o.apply(this,arguments)}}
+{const o=csApply;csApply=function(what,c,P){const had=what==='cvault'&&c?csVaultCut(c):0;const r=o.apply(this,arguments);try{if(had>0)vemMark('col'+c.id)}catch(e){lrErr(e)}return r}}
+{const o=csDone;csDone=function(ob,M){const r=o.apply(this,arguments);try{if(ob&&ob.res==='down'&&M&&M.sab&&M.sab.what==='cvault'&&M.sab.col!==undefined)vemClear('col'+M.sab.col)}catch(e){lrErr(e)}return r}}
+// ---- the playtest menu: a jump always finds the vaults full (a jump is a fresh start, not a second visit)
+{const o=ptJump;ptJump=function(){if(S&&S.hsEmpty)S.hsEmpty={};return o.apply(this,arguments)}}
 
 //@src 16zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz_empcrew.js
 // ============================================================ the emplacement's gunner stays on the gun (the user's playtest, 8 Dec 2026:
