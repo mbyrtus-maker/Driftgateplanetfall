@@ -6693,3 +6693,20 @@ everything from the persistent server chat (the user: "they are all in the desig
 settings and `data-test/`. Test: `tools/tests/persist_server.js` (with `tools/tests/sigserver.js`, a bare local matchmaking server):
 the server hosts a test galaxy, a guest joins on the test identity, a restart continues from disk with the guest's pilot kept. Every
 `src/` change now needs both builds; the live `index.html` is byte-identical to a build without the persist files.
+
+**Step 2 built (9 Dec 2026): the server is the master** (`src/persist/903_master.js`, `server/server.js`).
+- Only the galaxy server hosts (`MP.server`). A pilot's browser that finds the galaxy's name free lets it go at once, says "the
+  galaxy server is offline" and checks again every 20 s (`PST.wait`); one whose server goes away mid-flight shows the same banner and
+  waits for it (`PST.regone` 15 s between tries) instead of taking over. Guests keep no galaxy checkpoints; the server adopts none.
+- **Build pinning:** `PERSIST.build` is a hash of the test build (filled in by `build.py --persist`); the server turns away a
+  browser on another build ("reload the page").
+- **Pilot tokens:** on a pilot id's first join the server issues a token, kept on that device per galaxy code
+  (`dgpftest.tok.<code>`); the same pilot id without it is turned away. `release <callsign>` lets the next device claim it.
+- **Pilot records on the server:** `PERSIST.srv` (tokens, records, bans; never in `S`, so never sent to guests), saved by the
+  server as `data-test/<code>/pilots.json` with every backup. A new pilot starts from the server's record (Legend 0 until step 3
+  awards it), never from the device's own Legend. Credits, Pilot XP, perks and achievements already live in the galaxy save.
+- **Up to 10 pilots** (`PERSIST.max`); an eleventh is told the galaxy is full.
+- **Admin console** (type in the server window): `who`, `say <message>`, `kick`, `ban`, `unban`, `release <callsign>`, `saves`,
+  `restore <hourly save>`.
+- Test: `tools/tests/persist_server.js`, 19 checks (offline wait, join on server start, token issue and refusal, build refusal,
+  server stop and restart with the pilot waiting and reconnecting, say, ban, banned rejoin refused, records on disk).

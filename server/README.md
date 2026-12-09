@@ -37,6 +37,12 @@ the code into the multiplayer box.
 | `freeport` | `mw` | The freeport where the server pilot parks. |
 | `sig`, `mqtt`, `ice` | | Advanced: the game's own matchmaking overrides, passed through unchanged. |
 
+## Admin commands (the persistent test copy)
+Type in the server window: `who`, `say <message>`, `kick <callsign>`, `ban <callsign>`, `unban <callsign>`,
+`release <callsign>` (let that pilot join from a new device), `saves` (the latest hourly saves) and `restore <hourly save>`
+(`saves` and `restore` work on any galaxy). On the test copy the server is the only host: pilots wait while it is down,
+each pilot's device gets a token on first join, and up to 10 pilots can be online. Pilot records are kept in `pilots.json`.
+
 ## Saves
 Everything is in `data/<code>/`:
 - `latest.json`: the running galaxy. The server always continues from it.

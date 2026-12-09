@@ -14,6 +14,8 @@ if PERSIST:
 parts=[(n,open(os.path.normpath(os.path.join(SRC,n)),encoding='utf-8',newline='').read().split('\n')) for n in names]
 text=join_parts(parts)
 if PERSIST:
+  import hashlib
+  text=text.replace("'__PERSIST_BUILD__'","'"+hashlib.sha1(text.encode()).hexdigest()[:10]+"'")
   for a,b in [('dgplanetfall','dgpftest'),('<title>Driftgate: Planetfall</title>','<title>Driftgate: Planetfall (persistent test)</title>'),
               ('<h1>Driftgate: Planetfall</h1>','<h1>Driftgate: Planetfall <small>persistent test</small></h1>'),
               ("'https://mbyrtus-maker.github.io/DriftgatePlanetfall/'","'https://mbyrtus-maker.github.io/DriftgatePlanetfall/test/'"),
