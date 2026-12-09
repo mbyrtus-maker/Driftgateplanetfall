@@ -6885,5 +6885,17 @@ The user chose "Quaternius base + animations" after the hand-made people pass di
 - The user, later on 9 Dec 2026: "Your silenced pistol and shotgun are better muzzles. The new rifle and carbine are good. The new pistol needs more work." The shotgun and the pistol-and-sword are back to their own models (and their heat glows). The dual pistols are now kit gun a, a little wider (`WGUN.fp` entry: slim .85), with a muzzle in the old guns' style (a shroud, dark rings and a lit emitter).
 - Corrected the same morning (the user: "I said the muzzles were good the guns need more details silenced pistol and shotgun. And the hands look misaligned on new pistol"): the shotgun and the pistol-and-sword use kit bodies again (p and k) with the old guns' muzzles fitted (`wgMuzzle`): the shotgun's emitter block with three lenses and side vents sleeves the kit gun's barrels, and the silenced pistol carries the old ringed suppressor. The dual pistols sit lower and further back, with the grip in your glove.
 
+### The Brood Queen's model (9 Dec 2026, persistent-server thread)
+- **Approved by the user (v2, "Approved"):** after a first pass that read as a giant Gullet (the user: "Make her more unique"),
+  Fable redesigned her as an upright crowned figure, taller than long: four armoured bladders set round her head like a crown
+  between bone tines (torn, they are the boarding way in), a Great Maw of three hooked jaws on her breast, a girdle of twelve
+  spitter polyps at her waist, eight birthing wombs and an egg cluster at her hips, and a gown of webbed bone ribs behind.
+  The chrysalis is an upright ribbed pod rooted on the hive's crown. Proposed sizes: the Queen 650 tall, the chrysalis 240 tall.
+- **Test copy only:** the models are `b_queen`, `b_queen_t1` to `b_queen_t4` (bladders torn in order) and `b_chrysalis`, packed by
+  `tools/queen_pack.py` (from `tools/queen.py`) into `src/persist/924_queenmdl.js`, which appends them to the model pack at load.
+  The live pack is unchanged. `sub` points: bladder 4, maw 1, pd 12, bay 8, eng 3. `QPACK=tools/queen python3 tools/mdlcheck.py`
+  checks them (clean). Previews and in-game shots: `tools/previews/queen_sheet.py`, `tools/tests/queenmdl.py`.
+- **Not wired in yet:** nothing spawns her; the Queen in flight (guns, bladders, broodlings, Great Maw) and boarding come next.
+
 ### Walk look: ship bridges get the room textures (9 Dec 2026)
 The user: "Ok now improve the [bridges] in the same manner" (they meant "the bridges of ships", not helmets). With the walk look on, the capitals' bridges (`capBrMesh`: carrier, frigate and escort in every line) and the corvette's bridge on foot (`cvBrMesh`) take the rooms' panels, plates, gratings and grime (`WKLOOK.tx`). They are drawn in flight, so their meshes (flag `_wlBr`) turn the texture on for their own draw only. The flight frame is unchanged (checked pixel-identical). Boarded ships' bridges were already walk-around rooms and had the textures.
