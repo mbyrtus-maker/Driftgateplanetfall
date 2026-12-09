@@ -613,12 +613,12 @@ table.t td.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white
             <p>The mouse steers and <kbd>W</kbd> thrusts. <kbd>Shift</kbd> lights the afterburner, which drains the reactor, your ship's energy store. The reactor does not recharge while the afterburner burns.</p>
             <p>Flight assist (<kbd>X</kbd>) bleeds off sideways slip, so you fly where you point. Switch it off to drift on your heading and turn freely.</p>
             <p>To jump, point your nose straight through a gate ring, within 20°, and hold steady. The gate counts down 5 seconds, then flings you to the next system.</p>
-            <p>Open the galaxy map (<kbd>M</kbd>), pick a system and choose Set course here. Autopilot (<kbd>J</kbd>) then flies you to your target or the next gate. Press <kbd>F</kbd> near a station to dock.</p>
+            <p>Open the galaxy map (<kbd>M</kbd>), pick a system and choose Set course here. Autopilot (<kbd>;</kbd>) then flies you to your target or the next gate. Press <kbd>F</kbd> near a station to dock.</p>
             <div class="h3">Planets</div>
             <p>Fifteen systems have a planet: rock, ice, jungle and ocean worlds, and six gas giants. Planets are vast, far beyond the system's edge: you can't fly to one, only through its gate.</p>
             <p>Each planet's <b>planetary gate</b> is a ring several times a jumpgate's size, built into a gate station run by the power that holds the system. Gate control scans you as you come in: fly through below your top speed (no afterburner) and you pass. Too fast and you're turned away. Leaving has no speed limit.</p>
             <p>The scan also checks your hold for that power's <b>contraband</b>, and your standing. Fail it and passage is refused; keep coming and the gate station launches defence fighters that hunt you. A <b>Scan masker</b> (a utility part: Scrapheart Haven sells a few, or fabricate your own; quiet buyers on the Black market pay well to have them smuggled into the powers' stations) hides contraband from gate scans about half the time at grade 1, more at higher grades. Gates in systems no power holds don't check cargo.</p>
-            <p>You leave through the same ring, which hangs high in the sky above the landing region, tilted steeply up: climb up through it. Autopilot (<kbd>J</kbd>) with the gate or ring targeted flies you through.</p>
+            <p>You leave through the same ring, which hangs high in the sky above the landing region, tilted steeply up: climb up through it. Autopilot (<kbd>;</kbd>) with the gate or ring targeted flies you through.</p>
             <p>In the air your ship flies like a jet: it goes where the nose points. <kbd>W</kbd> is full throttle, nothing held is cruise and <kbd>S</kbd> throttles down; the engine takes a moment to spool. Climbing costs speed and diving gains it. Steering left or right <b>banks you into the turn</b>; let go and she rolls level and holds her height. Too slow and you <b>stall</b>: the nose drops and you sink. A full hold handles twice as badly as in space. Hitting the ground damages your hull.</p>
             <p>A gas giant's gate opens into its <b>upper atmosphere</b>, above a deck of cloud. Dive into the clouds to hide: sight is short in there. Below about 500 m into the deck the pressure starts to crush your hull.</p>
             <p><b>Terrain and cloud block sight and radar</b>, for you and for anyone hunting you. Break line of sight for 8 seconds and a patrol loses you: a clean escape that adds no heat. Hostiles that had you in their sights follow you through the gate a few seconds later. At night patrols see less far.</p>
@@ -3422,7 +3422,7 @@ function fpAct(act,arg,c,P,srcs){
   if(act==='dev'){const R=S.stations[P.sector];if(!R||R.owner!=='player'||!DEV[arg])return;if(devBuild(R,arg,[R.stock,P.vault,P.cargo]))dockErr=`✓ ${DEV_TXT[arg][0]} built (level ${devOf(R)[arg]}).`;else dockErr='Not enough materials, or no crew room: build more life support.';return true}
   if(act==='refit'){const F=fpOf(P.sector),R=REFITS[arg];if(!F||!R||!F.refits.includes(arg))return true;const rf=P.tune=P.tune||{};rf.rf=rf.rf||{};if(rf.rf[arg])return true;
     if(P.credits<R.cr){dockErr='Not enough credits.';return true}transfer('player','neutral',R.cr);rf.rf[arg]=1;if(!CTX)refreshPlayerStats();dockErr=`✓ ${R.name} fitted.`;return true}
-  if(act==='croute'){if(DEF[arg]){P.route=arg;dockErr=`Course set to ${DEF[arg].name}. Launch and press J to fly it.`}return true}
+  if(act==='croute'){if(DEF[arg]){P.route=arg;dockErr=`Course set to ${DEF[arg].name}. Launch and press ${kb('autopilot')} to fly it.`}return true}
   return false}
 
 // ============================================================ faction campaigns
@@ -3660,7 +3660,7 @@ function sideCourse(o){const P=S.player;let to=o.sector;
     if(!I){const L=icptLane(o,P);o.tgt=null;o.at=L.sid;o.onLane=1;to=L.sid;if(to!==P.sector)flash(`No ${FACTIONS[o.vs].short} freighter you can catch right now. Course set to ${DEF[to].name}, on their supply lane${L.n?` (${L.n} convoy${L.n>1?'s':''} routed through it)`:''}: wait there and you'll be told when one is inbound.`);else{flash(`Wait here, on the ${FACTIONS[o.vs].short} supply lane: you'll be told when a freighter is inbound.`);return}}
     else{o.tgt=I.t.id;o.at=I.c;o.onLane=0;to=I.c;if(to!==P.sector)flash(`Intercept: a ${FACTIONS[o.vs].short} freighter (${haulWhat(I.t)}) is in ${DEF[I.t.sector].name}, bound for ${DEF[I.t.to].name}. Meet it in ${DEF[to].name}, about ${I.j} jump${I.j===1?'':'s'} away.`)}}
   if(!to)return;if(to===P.sector){if(o.kind==='interdict'){icptMark(o);flash(`The ${FACTIONS[o.vs].short} freighter ${S.traders.find(t=>t.id===o.tgt&&t.sector===P.sector)?'is in this system: it is targeted':'comes through this system: wait for it by the gate it uses'}.`)}else flash('You are in the system for this order.');return}
-  P.route=to;if(W&&!P.docked){apOn=true;const g=routeNext();if(g)W.tgt={kind:'gate',ref:g};flash(`Course set to ${DEF[to].name}. Autopilot on: steer to take back control.`)}else flash(`Course set to ${DEF[to].name}. Undock and press J to fly it.`)}
+  P.route=to;if(W&&!P.docked){apOn=true;const g=routeNext();if(g)W.tgt={kind:'gate',ref:g};flash(`Course set to ${DEF[to].name}. Autopilot on: steer to take back control.`)}else flash(`Course set to ${DEF[to].name}. Undock and press ${kb('autopilot')} to fly it.`)}
 function campRes(f,P){P.res=P.res||{};const pk=P.next,m=P.mv;if(!pk||!m||!(m.kind==='mine'||m.kind==='haul'))return;const st=S.econ.stock[f],ld=loadout('patrol',factionTier(f),'striker'),want={};
   for(const k in ld)want[k]=ld[k]*(pk.kind==='build'?2:4);if(pk.kind==='build'){for(const k in FWD_COST)want[k]=(want[k]||0)+FWD_COST[k];for(const k in CONSTR_LD)want[k]=(want[k]||0)+CONSTR_LD[k]}
   for(const k in want){const need=want[k]-(P.res[k]||0);if(need<=0)continue;const n=Math.min(need,Math.floor((st[k]||0)*CAMP_RES_K));if(n>0)inv.add(P.res,k,inv.take(st,k,n))}}
@@ -3679,7 +3679,7 @@ function campCourse(m){const P=S.player;let to=m.sector;
   if(m.kind==='haul')to=(P.cargo[m.item]||0)>0?m.to:m.from;
   else if(m.kind==='mine')to=(P.cargo[m.item]||0)>=5?nearestOwnStation(m.f,P.sector)||m.sector:(oreField(m.item,P.sector,m.f)||P.sector);
   if(!to)return;if(to===P.sector){flash(m.kind==='mine'?((P.cargo[m.item]||0)>=5?`Dock here to deliver your ${ITEMS[m.item].name} (Jobs).`:`${ITEMS[m.item].name} is in the rocks here: target a rock (Tab) and hold F to mine, then dock at a ${FACTIONS[m.f].short} station.`):m.kind==='haul'?'You are there: dock and open Jobs.':'You are in the target system. Hold near the action.');return}
-  P.route=to;if(W&&!P.docked){apOn=true;const g=routeNext();if(g)W.tgt={kind:'gate',ref:g};flash(`Course set to ${DEF[to].name}. Autopilot on: steer to take back control.`)}else flash(`Course set to ${DEF[to].name}. Undock and press J to fly it.`)}
+  P.route=to;if(W&&!P.docked){apOn=true;const g=routeNext();if(g)W.tgt={kind:'gate',ref:g};flash(`Course set to ${DEF[to].name}. Autopilot on: steer to take back control.`)}else flash(`Course set to ${DEF[to].name}. Undock and press ${kb('autopilot')} to fly it.`)}
 // every order your faction has going: the campaign move first, then its strikes, convoys and calls to defend (not trouble right here)
 let ordPick=null;
 function ordKey(o){return o.t==='side'?'s'+o.o.id:o.t==='camp'?'c'+o.m.id:o.op.ev&&o.op.ev.id!=null?'e'+o.op.ev.id:o.op.kind+':'+(o.op.ev&&o.op.ev.type)+':'+o.op.sector}
@@ -4811,13 +4811,13 @@ function actKey(){return touchUI()?'Act':kb('act')}
 // translated to the default code of the action bound to it, and a default key whose action moved elsewhere does nothing.
 const KEY_ACTS=[
  ['Flight',[['thrust','KeyW','Thrust'],['brake','KeyS','Brake (reverse thrust with assist off)'],['rollL','KeyA','Roll left'],['rollR','KeyD','Roll right'],
-  ['fa','KeyX','Flight assist on/off: on, sideways slip bleeds off; off, pure drift. In a planet\'s air: hover (VTOL) or wing flight'],['level','KeyL','Auto-level on/off'],['autopilot','KeyJ','Autopilot to your target or the next jump on your course'],['act','KeyE','Interact: dock, launch, land on a rock or a planet, board a ship, a wreck or a ruin, take a frigate\'s bridge, hook a jammed ship']]],
+  ['fa','KeyX','Flight assist on/off: on, sideways slip bleeds off; off, pure drift. In a planet\'s air: hover (VTOL) or wing flight'],['level','KeyL','Auto-level on/off'],['autopilot','Semicolon','Autopilot to your target or the next jump on your course'],['act','KeyE','Interact: dock, launch, land on a rock or a planet, board a ship, a wreck or a ruin, take a frigate\'s bridge, hook a jammed ship']]],
  ['Weapons',[['fire','Space','Fire the selected gun (or left-click)'],['kin','Digit1','Machine gun (uses ammunition)'],['las','Digit2','Laser (uses reactor energy)'],['msl','KeyC','Launch a missile once locked (or middle-click)'],
   ['swarm','Digit3','Swarm pods: Heavy Fighter, Bombers, Advanced Scout, Wraith'],['jam','Digit4','Jam mode (with a jammer fitted): guns fire jam rounds, missiles become shock harpoons'],['flare','KeyB','Flares: spoof missiles tracking you (30 energy)'],['track','KeyZ','Hold: auto-turn onto the target\'s lead marker']]],
  ['Mining',[['mine','KeyF','Fire a blast charge at the targeted rock; hold on a chunk or cloud to scoop (or right-click). In a Scout: hold to plant a limpet'],['det','Digit5','Detonate your charges (back off 120 m first)'],['cancel','Digit6','Cancel set charges (they return to the magazine)'],['mtool','Digit7','Switch mining part: charge launcher ⇄ mining laser (when both are fitted in your weapon slots)']]],
  ['Targets',[['tgtH','KeyT','Nearest hostile (Shift: pick a system on the targeted capital or station; it can be hit once the shield is down)'],['cycleH','KeyQ','Cycle hostiles, nearest first'],['ahead','KeyG','The ship closest to your nose'],['ast','KeyR','Nearest rock (again: rescan it)'],['cycle','Tab','Cycle all targets, gates included (Shift+Tab: backwards)'],['assist','KeyY','Whoever is attacking a friendly']]],
  ['Command',[['comms','KeyI','Comms: Command, then the friendly ships nearby'],['distress','KeyU','Distress call'],['op','KeyO','Join the top friendly operation (a contractor: build a Lair, Depot or Station here)'],['orders','KeyP','Sign on to the picked order (Shift: pick the next)'],['ordDrop','Backspace','Drop the order or job you are on: sign off and clear its course'],['stealth','KeyK','Wraith stealth, or Unbound false colours']]],
- ['Screens',[['map','KeyM','Galaxy map'],['company','Digit0','Company screen'],['help','KeyH','This manual'],['cam','KeyV','Chase or cockpit camera'],['sound','KeyN','Sound: all on, music off, muted'],['touch','Backquote','Show or hide touch buttons']]]];
+ ['Screens',[['map','KeyM','Galaxy map'],['journal','KeyJ','Journal: what you are on, leads, clues, the story and the log (in flight, docked and on foot; 1 to 5 pick a tab)'],['company','Digit0','Company screen'],['help','KeyH','This manual'],['cam','KeyV','Chase or cockpit camera'],['sound','KeyN','Sound: all on, music off, muted'],['touch','Backquote','Show or hide touch buttons']]]];
 const KEY_FIXED=[['Mouse','Steer: the further from the centre ring, the harder you turn'],['Arrows','Pitch and yaw without the mouse'],['Shift','Afterburner'],['Click','Target a ship, or a row in Contacts'],['Wheel','Chase camera distance'],['Esc','Close a screen; in flight, free the mouse cursor (the ship holds its heading). Esc again to steer'],['F11','Full screen']];
 const KEY_DEF={};for(const[,L]of KEY_ACTS)for(const[id,code]of L)KEY_DEF[id]=code;
 // (the user, 8 Dec 2026: interact on F, mining on E) the code the game's logic reads for an action stays KEY_DEF (act reads KeyE, mine
@@ -4831,7 +4831,7 @@ function keyRemap(){KEY_P2D={};KEY_AWAY=new Set();for(const id in KEY_DEF){const
 keyRemap();
 // the default code a physical key stands for ('' = a key whose action was moved away and nothing else took it)
 function keyOf(code){if(KEY_P2D[code])return KEY_P2D[code];return KEY_AWAY.has(code)?'':code}
-function keyName(code){return !code?'—':code.startsWith('Key')?code.slice(3):code.startsWith('Digit')?code.slice(5):code==='Backquote'?'`':code==='Space'?'Space':code==='Tab'?'Tab':code.replace(/^Arrow/,'')}
+function keyName(code){return !code?'—':code.startsWith('Key')?code.slice(3):code.startsWith('Digit')?code.slice(5):code==='Backquote'?'`':code==='Semicolon'?';':code==='Quote'?"'":code==='Comma'?',':code==='Period'?'.':code==='Slash'?'/':code==='Space'?'Space':code==='Tab'?'Tab':code.replace(/^Arrow/,'')}
 // the key a pilot presses for an action now (for prompts, lessons and the manual)
 function kb(id){return keyName(keyPh(id))}
 let keyWait=null;
@@ -4895,7 +4895,7 @@ addEventListener('keydown',e=>{touchLast=false;if(e.code==='F11'){e.preventDefau
   if(c==='KeyR')targetNearest('ast');
   if(c==='Tab')cycleTarget(e.shiftKey?-1:1);
   if(c==='KeyV')toggleCam();
-  if(c==='KeyJ'){toggleAutopilot();return}
+  if(c==='Semicolon'){toggleAutopilot();return}
   if(c==='KeyK'&&S.unb){xpdrToggle();return}
   if(c==='KeyK'&&S.player.cls==='wraith'){stealthOn();return}
   if(c==='KeyK'){flash('Constructors fly for faction command now: open comms (I) and choose 3 to call one in here.');return}
@@ -5701,7 +5701,7 @@ function joinOp(op){if(!op)return;
   S.player.route=op.sector;
   if(op.kind==='assist'&&op.ev.stage==='inbound'){op.ev.hold=Math.max(op.ev.hold||0,S.T+Math.min(220,40*op.hops+40));if(NET.cl)netSend({t:'hold',id:op.ev.id,hold:op.ev.hold});feed(`${FAC(op.ev.att).short} ${op.ev.type==='build'?'constructor convoy':'strike group'} will hold at the gate to ${DEF[op.sector].name} for you (up to ${Math.round(op.ev.hold-S.T)}s).`,'good')}
   else feed(`Course set to ${DEF[op.sector].name}${op.ev.type==='build'?' to stop the Seeder':' to defend '+evName(op.ev)}. ${op.eta?`It lands in ${op.eta}s.`:''}`,'info');
-  if(W&&!S.player.docked){apOn=true;const g=routeNext();if(g)W.tgt={kind:'gate',ref:g};flash('Autopilot engaged on course. Steer to take back control.')}else flash('Course set. Undock and press J to fly it.')}
+  if(W&&!S.player.docked){apOn=true;const g=routeNext();if(g)W.tgt={kind:'gate',ref:g};flash('Autopilot engaged on course. Steer to take back control.')}else flash(`Course set. Undock and press ${kb('autopilot')} to fly it.`)}
 function nearestHostileTo(v){let b=null,bd=2500;for(const e of W.ents)if(e.type==='ship'&&e.alive&&!e.isPlayer&&hostile('player',e.side)){const d=d3(e,v);if(d<bd){bd=d;b=e}}return b}
 function assistTarget(){const lt=localTrouble();if(lt.length){joinOp(lt[0]);return}
   let b=null,bd=1e9;for(const e of W.ents)if(e.npc&&e.alive&&hostile('player',e.side)&&e.ai.tgt&&!e.ai.tgt.isPlayer&&friendSide(e.ai.tgt.side||e.ai.tgt.fac)){const d=d3(e,W.player);if(d<bd){bd=d;b=e}}
@@ -5740,7 +5740,7 @@ function pbuildTick(dt){const B=W.pbuild;if(!B)return;if((B.pid||NET.me)!==(CTX|
   if(!haveIn(DEPOT_COST,[P.cargo])||S.stations[W.sid]){feed('Construction failed: the frames are gone.','bad');return}
   takeFrom(DEPOT_COST,[P.cargo]);const Rr=makeStation(W.sid,NET.on?(S.player.sworn||'player'):'player','depot',B,{...DEPOT_COST});addStationEnt(Rr);fxBoom(Rr,160,PLAYER_COL);SFX.clunk();
   feed(`${Rr.name} is online. Dock to use its store; it mines this sector for you and its turrets defend it.`,'good');save()}
-// a new course (map, dock, job, operation, convoy) points the target at its next gate, so J flies the course rather than
+// a new course (map, dock, job, operation, convoy) points the target at its next gate, so the autopilot flies the course rather than
 // the old target (often the station you just launched from). A target picked after the course is left alone.
 let routeSeen;
 function courseWatch(){const P=S.player;if(P.route===routeSeen)return;routeSeen=P.route;if(!P.route||!W||P.route===W.sid)return;const g=routeNext();if(g&&!(W.tgt&&W.tgt.kind==='ship'&&hostile('player',W.tgt.ref.side)))W.tgt={kind:'gate',ref:g}}
@@ -6973,7 +6973,7 @@ function hudUpdateBase(){hudFit();
   const P=S.player,p=W.player,d=DEF[W.sid],oid=OUT_BY_SECTOR[W.sid],o=oid&&S.outposts[oid];
   $('hSec').textContent=d.name;
   {const Rs=S.stations[W.sid];$('hSub').textContent=(d.home?`${FACTIONS[d.home].short} ${d.kind==='core'?'core space':'frontier'}`:d.kind==='den'?'Unbound territory':d.kind==='hub'?'Junction':d.kind==='hive'?'Brood hive':d.kind==='deep'?'Deep space':d.kind==='void'?'Quiet space':'Contested')+(Rs?` · ${Rs.name}`:'')+(o?` · ${o.name}: ${o.owner?sideName(o.owner):'unclaimed'}`:'')+(!Rs&&!o?' · no station':'')}
-  const chips=[],sc=[];if(S.coal)chips.push([`Truce vs ${S.coal.lead==='brood'?'the Brood':FACTIONS[S.coal.lead].short}`,S.coal.lead===S.player.sworn?'bad':'warn']);if(S.ffa)chips.push([`Free-for-all · ${sideName(S.ffa.hold)} on the clock`,'warn']);{const nb=controlCounts().brood||0;if(nb>=4&&!(S.victory&&S.victory.side==='brood'))chips.push([`Brood ${nb}/${VIC_NEED} systems${nb>=5?` · ${VIC_NEED-nb} from the win clock`:''}`,nb>=6?'bad':nb>=5?'warn':''])}if(S.victory){const n=controlCounts()[S.victory.side]||0;chips.push([`${S.victory.side==='brood'?'Brood':sideName(S.victory.side)} holds ${n}/${SECTOR_DEFS.length} systems · galaxy falls in ${fmtT(Math.max(0,WIN_TIME-(S.T-S.victory.since)))}`,S.victory.side===S.player.sworn?'good':'bad'])}if(!S.won&&S.T>TIE_T-1800){const L=tieLead();chips.push([`Deadline in ${fmtT(Math.max(0,TIE_T-S.T))} · ${L?(L[0]==='brood'?'Brood':sideName(L[0]))+' leads with '+L[1]:'no leader'}`,L&&L[0]===S.player.sworn?'good':'warn'])}if(W.pbuild)sc.push([`Building depot ${Math.round(W.pbuild.prog*100)}%${d3(W.pbuild,p)>350?' · return to the site':''}`,'good']);if(W.scaffold)chips.push([`${sideName(W.scaffold.owner)} construction ${Math.round(W.scaffold.prog*100)}%`,friendSide(W.scaffold.owner)?'good':'bad']);if(apOn)sc.push(['Autopilot · J to cancel','good']);if(S.player.route)sc.push([`Course: ${DEF[S.player.route].name}`,'warn']);if(S.player.level===false)sc.push(['Auto-level off','warn']);if(S.sectors[W.sid].storm>S.T)chips.push(['Ion storm','warn']);
+  const chips=[],sc=[];if(S.coal)chips.push([`Truce vs ${S.coal.lead==='brood'?'the Brood':FACTIONS[S.coal.lead].short}`,S.coal.lead===S.player.sworn?'bad':'warn']);if(S.ffa)chips.push([`Free-for-all · ${sideName(S.ffa.hold)} on the clock`,'warn']);{const nb=controlCounts().brood||0;if(nb>=4&&!(S.victory&&S.victory.side==='brood'))chips.push([`Brood ${nb}/${VIC_NEED} systems${nb>=5?` · ${VIC_NEED-nb} from the win clock`:''}`,nb>=6?'bad':nb>=5?'warn':''])}if(S.victory){const n=controlCounts()[S.victory.side]||0;chips.push([`${S.victory.side==='brood'?'Brood':sideName(S.victory.side)} holds ${n}/${SECTOR_DEFS.length} systems · galaxy falls in ${fmtT(Math.max(0,WIN_TIME-(S.T-S.victory.since)))}`,S.victory.side===S.player.sworn?'good':'bad'])}if(!S.won&&S.T>TIE_T-1800){const L=tieLead();chips.push([`Deadline in ${fmtT(Math.max(0,TIE_T-S.T))} · ${L?(L[0]==='brood'?'Brood':sideName(L[0]))+' leads with '+L[1]:'no leader'}`,L&&L[0]===S.player.sworn?'good':'warn'])}if(W.pbuild)sc.push([`Building depot ${Math.round(W.pbuild.prog*100)}%${d3(W.pbuild,p)>350?' · return to the site':''}`,'good']);if(W.scaffold)chips.push([`${sideName(W.scaffold.owner)} construction ${Math.round(W.scaffold.prog*100)}%`,friendSide(W.scaffold.owner)?'good':'bad']);if(apOn)sc.push([`Autopilot · ${kb('autopilot')} to cancel`,'good']);if(S.player.route)sc.push([`Course: ${DEF[S.player.route].name}`,'warn']);if(S.player.level===false)sc.push(['Auto-level off','warn']);if(S.sectors[W.sid].storm>S.T)chips.push(['Ion storm','warn']);
   for(const g of GATES[W.sid])if(S.gateDown[gateKey(W.sid,g.to)])chips.push(['Gate to '+DEF[g.to].name+(ogSealed(W.sid,g.to)?' sealed by the Brood':' down'),'bad']);
   for(const ev of S.events){if(ev.sector!==W.sid)continue;if(ev.type==='comet')chips.push(['Comet in sector','good']);if(ev.type==='derelict')chips.push(['Derelict cargo','good']);if(ev.type==='offensive'){if(ev.stage==='engaged')chips.push([`${sideName(ev.att)} assault in progress`,'bad']);else if(evKnown(ev))chips.push([`${sideName(ev.att)} ${ev.att==='brood'?'swarm':'strike'} ETA ${evEtaTxt(ev)}`,'warn'])}if(ev.type==='build'&&ev.stage==='inbound'&&evKnown(ev))chips.push([`${sideName(ev.att)} ${ev.att==='brood'?'Seeder':'constructor'} ETA ${evEtaTxt(ev)}`,friendSide(ev.att)?'good':'warn'])}
   if(o&&o.cap.p>0)sc.push([`${o.name}: ${sideName(o.cap.side)} claiming ${Math.round(o.cap.p*100)}%`,o.cap.side==='player'?'good':'warn']);
@@ -7014,7 +7014,7 @@ function hudUpdateBase(){hudFit();
     else if(W.tgt.kind==='crate')th=`<div class="tp"><div class="tn">${T.derelict?'Derelict cargo':'Salvage'}</div><div class="ts">${Object.keys(T.inv).map(k=>`${T.inv[k]} ${ITEMS[k].name}`).join(' · ')}</div><div class="row">Range<b>${fmt(dist)} m</b></div><div class="ts">Fly into it to scoop.</div></div>`;
     else if(W.tgt.kind==='outpost'){const o2=T.o,os=oStats(o2);th=`<div class="tp"><div class="tn" style="color:${sideCol(o2.owner)}">${esc(o2.name)}</div><div class="ts">${o2.owner?sideName(o2.owner):'Unclaimed'} · Level ${o2.level}${o2.breached?' · BREACHED':''}</div><div class="ts">${TYPE_TEXT[o2.type]}</div>
       <div class="row">Shield<b>${Math.round(o2.shield)}</b></div><div class="mini"><i style="width:${o2.shield/os.sMax*100}%;background:#6fb7ff"></i></div><div class="row">Hull<b>${Math.round(o2.hull)}</b></div><div class="mini"><i style="width:${o2.hull/os.hMax*100}%;background:var(--ivory)"></i></div><div class="row">Range<b>${fmt(dist)} m</b></div></div>`}
-    else if(W.tgt.kind==='gate'){const down=S.gateDown[gateKey(W.sid,T.to)],nx=routeNext();th=`<div class="tp"><div class="tn">Jumpgate</div><div class="ts">To ${esc(DEF[T.to].name)}${down?(ogSealed(W.sid,T.to)?' · SEALED BY BROOD OVERGROWTH':' · COLLAPSED'):''}${nx&&nx.to===T.to?' · next jump on your course':''}</div><div class="row">Range<b>${fmt(dist)} m</b></div><div class="ts">J autopilot · hold Z to face it</div></div>`}
+    else if(W.tgt.kind==='gate'){const down=S.gateDown[gateKey(W.sid,T.to)],nx=routeNext();th=`<div class="tp"><div class="tn">Jumpgate</div><div class="ts">To ${esc(DEF[T.to].name)}${down?(ogSealed(W.sid,T.to)?' · SEALED BY BROOD OVERGROWTH':' · COLLAPSED'):''}${nx&&nx.to===T.to?' · next jump on your course':''}</div><div class="row">Range<b>${fmt(dist)} m</b></div><div class="ts">${kb('autopilot')} autopilot · hold ${kb('track')} to face it</div></div>`}
     else if(W.tgt.kind==='rds')th=rdsTgtHtml(T,dist);
     else if(W.tgt.kind==='works'){const fr=wkHp(T)/wkMax(T);th=`<div class="tp"><div class="tn" style="color:${sideCol(T.fac)}">${esc(T.name)}</div>${hostile('player',T.fac)?'<div class="ts" style="color:var(--amber)">Armoured: only torpedoes and capital guns damage it</div>':''}<div class="ts">${T.fac==='player'?'Your':FACTIONS[T.fac]?FACTIONS[T.fac].short:'Freeport'} ${T.k==='yard'||T.k==='yardb'?'capital shipyard':'station module'+(T.lvl>1?' · level '+T.lvl:'')}${T.k==='yardb'?' · '+Math.round(wkProg(T)*100)+'% built':''}</div><div class="row">Structure<b>${Math.round(fr*100)}%</b></div><div class="mini"><i style="width:${fr*100}%;background:var(--ivory)"></i></div><div class="row">Range<b>${fmt(dist)} m</b></div></div>`}
     else if(W.tgt.kind==='station')th=`<div class="tp"><div class="tn" style="color:${sideCol(T.fac)}">${esc(T.name)}</div>${hostile('player',T.fac)?'<div class="ts" style="color:var(--amber)">Armoured: only torpedoes damage it</div>':''}<div class="ts">${T.fac==='player'?'Your':FACTIONS[T.fac]?FACTIONS[T.fac].name:sideName(T.fac)} ${T.kind==='hive'?'hive':T.core?'station':'depot'}${T.rec?` · hull ${Math.round(T.rec.hull/T.rec.hMax*100)}%`:''} · ${T.turrets.length} turrets${T.offline?' · OFFLINE':''}</div>${T.rec&&T.rec.owner==='brood'&&T.rec.kind==='depot'?`<div class="ts" style="color:#9be35a">${T.rec.built!=null&&S.T-T.rec.built<CONTAIN.youngT?`Rooting: burn it in ${fmtT(CONTAIN.youngT-(S.T-T.rec.built))} for ${fmt(CONTAIN.young)} cr · `:''}Gut: ${fmt(invMass(T.rec.gut||{}))} t of ore</div>`:''}<div class="row">Shield<b>${Math.round(T.shield)}</b></div><div class="mini"><i style="width:${T.shield/T.sMax*100}%;background:#6fb7ff"></i></div><div class="row">Range<b>${fmt(dist)} m</b></div></div>`}
@@ -7338,12 +7338,12 @@ function dockClickBase(act,arg){dockErr='';
   if(act==='tab'){dockTab=arg;csAsk=0;renderDock();return}
   if(act==='jsel'){jobSel=arg;renderDock();return}if(act==='jfil'){jobFilter=arg;jobSel=null;renderDock();return}if(act==='jsort'){jobSort=arg;renderDock();return}
   if(act==='cvint'){const t=(S.traders||[]).find(x=>String(x.id)===String(arg));if(!t){dockErr='That convoy is gone.';renderDock();return}const sid=cvIntercept(t,S.player.sector);S.player.route=sid;
-    dockErr=`✓ Intercept course set to ${DEF[sid].name}${sid===t.sector?', where the convoy is now':sid===t.to?', the convoy\'s destination':', on the convoy\'s route'}. Launch and press J.`;renderDock();return}
-  if(act==='vcourse'){S.player.route=arg;dockErr=`✓ Course set to ${DEF[arg].name}. Launch and press J.`;renderDock();return}
-  if(act==='sideon'){const C=myCamp(),o=C&&sideOf(C).find(x=>String(x.id)===arg);if(o)sideTake(o);dockErr=S.player.route&&S.player.route!==S.player.sector?`✓ Job selected. Course set to ${DEF[S.player.route].name}. Launch and press J.`:'✓ Job selected.';renderDock();return}
-  if(act==='campon'){const C=myCamp(),m=C&&C.mv;if(m){const k=pkey();if(!m.acc.includes(k)){if(NET.cl){netSend({t:'plan',id:m.id});m.acc.push(k);feed(`Signed on: ${m.title}. ${campHow(m)}`,'good')}else campAccept(k,m)}campCourse(m)}dockErr=S.player.route&&S.player.route!==S.player.sector?`✓ Job selected. Course set to ${DEF[S.player.route].name}. Launch and press J.`:'✓ Job selected.';renderDock();return}
+    dockErr=`✓ Intercept course set to ${DEF[sid].name}${sid===t.sector?', where the convoy is now':sid===t.to?', the convoy\'s destination':', on the convoy\'s route'}. Launch and press ${kb('autopilot')}.`;renderDock();return}
+  if(act==='vcourse'){S.player.route=arg;dockErr=`✓ Course set to ${DEF[arg].name}. Launch and press ${kb('autopilot')}.`;renderDock();return}
+  if(act==='sideon'){const C=myCamp(),o=C&&sideOf(C).find(x=>String(x.id)===arg);if(o)sideTake(o);dockErr=S.player.route&&S.player.route!==S.player.sector?`✓ Job selected. Course set to ${DEF[S.player.route].name}. Launch and press ${kb('autopilot')}.`:'✓ Job selected.';renderDock();return}
+  if(act==='campon'){const C=myCamp(),m=C&&C.mv;if(m){const k=pkey();if(!m.acc.includes(k)){if(NET.cl){netSend({t:'plan',id:m.id});m.acc.push(k);feed(`Signed on: ${m.title}. ${campHow(m)}`,'good')}else campAccept(k,m)}campCourse(m)}dockErr=S.player.route&&S.player.route!==S.player.sector?`✓ Job selected. Course set to ${DEF[S.player.route].name}. Launch and press ${kb('autopilot')}.`:'✓ Job selected.';renderDock();return}
   if(act==='jdrop'){const t=arg.split(':'),C=myCamp(),k=pkey(),x=C&&(t[0]==='c'?(C.mv&&String(C.mv.id)===t[1]?C.mv:null):sideOf(C).find(o=>String(o.id)===t[1]));if(x){if(NET.cl){netSend({t:'unplan',id:x.id});const i=x.acc.indexOf(k);if(i>=0)x.acc.splice(i,1)}else ordUnsign(k,C,x.id);ordClearCourse();feed(`Signed off: ${x.title}.`,'warn');dockErr='Job dropped. Your part so far still counts.'}renderDock();return}
-  if(act==='opjoin'){joinOp(friendlyOps()[+arg]);dockErr=S.player.route?`✓ Course set to ${DEF[S.player.route].name}. Launch and press J.`:'';renderDock();return}
+  if(act==='opjoin'){joinOp(friendlyOps()[+arg]);dockErr=S.player.route?`✓ Course set to ${DEF[S.player.route].name}. Launch and press ${kb('autopilot')}.`:'';renderDock();return}
   if(NET.cl&&act==='csell'&&arg!=='yes'&&arg!=='no'){const q=csellQuote(P);if(!q.bare){csAsk=1;renderDock();return}}if(NET.cl&&act==='csell'&&arg==='no'){csAsk=0;renderDock();return}
   if(NET.cl){if(act==='csell')csAsk=0;netSend({t:'act',act,arg});dockErr='Working…';renderDock();return}
   dockAction(act,arg);renderDock()}
@@ -7403,7 +7403,7 @@ function dockActionBase(act,arg){const c=dockCtx(),P=S.player,p=W.player,srcs=[P
   else if(act==='cmine'||act==='cload'||act==='chaul')campAct(act,c,P,srcs);
   else if(fpAct(act,arg,c,P,srcs)){}
   else if(act==='hbuy'){const k=S.contracts.find(x=>String(x.id)===arg),b=k&&fpBuyable(c,P,k);if(!b||b.n<=0){dockErr=k&&b&&b.need<=0?'You already have enough for that request.':'Nothing to buy here for that request, or no room in your hold.';}else{let got=0,spent=0;const pr0=rtBuy(c,k.item,mBuy(c,k.item));for(let i=0;i<b.n;i++){const pr=pr0;if(!(c.market[k.item]>0)||P.credits<pr)break;transfer('player',c.wallet,pr);inv.take(c.market,k.item,1);inv.add(P.cargo,k.item,1);got++;spent+=pr}{const R=mR(c);if(R&&got){mkOf(R)[k.item]=(R.mk[k.item]||0)-got*pMk()}}if(got)rtNote(c,k.item,'buy',pr0);
-    if(got){P.bought=P.bought||{};P.bought[k.item]=(P.bought[k.item]||0)+got;if(c.owner==='neutral'){const F=(P.fpBought=P.fpBought||{})[P.sector]=(P.fpBought||{})[P.sector]||{};F[k.item]=(F[k.item]||0)+got}P.route=k.st;dockErr=`✓ Bought ${got} ${ITEMS[k.item].name} into your hold for ${fmt(spent)} cr. Course set to ${S.stations[k.st]?S.stations[k.st].name:DEF[k.st].name}: launch and press J.`}}}
+    if(got){P.bought=P.bought||{};P.bought[k.item]=(P.bought[k.item]||0)+got;if(c.owner==='neutral'){const F=(P.fpBought=P.fpBought||{})[P.sector]=(P.fpBought||{})[P.sector]||{};F[k.item]=(F[k.item]||0)+got}P.route=k.st;dockErr=`✓ Bought ${got} ${ITEMS[k.item].name} into your hold for ${fmt(spent)} cr. Course set to ${S.stations[k.st]?S.stations[k.st].name:DEF[k.st].name}: launch and press ${kb('autopilot')}.`}}}
   else if(act==='convoy'){if(NET.cl){netSend({t:'convoy',dest:P.route});dockErr='Asked command for an escort wing…'}else dockErr=convoyCall()}else if(act==='convoyoff'){if(NET.cl)netSend({t:'convoyoff'});else convoyEnd(false,'you called it off');dockErr='Convoy called off.'}
   else if(act==='deliver'){const k=S.contracts.find(x=>String(x.id)===arg);if(k){k.n0=k.n0||k.n}const nm=k&&ITEMS[k.item].name,have=k?(k.st?fpDeliverable(P,k,srcs):deliverable(P,k.item,srcs)):0,mn=k?jobMin(k):0,d=k?Math.min(k.n,have):0;
     if(k&&k.st&&k.st!==P.sector){dockErr=`Deliver this one in person at ${S.stations[k.st]?S.stations[k.st].name:DEF[k.st].name}.`}
@@ -7415,7 +7415,7 @@ function dockActionBase(act,arg){const c=dockCtx(),P=S.player,p=W.player,srcs=[P
       dockErr=done?`✓ Contract complete${d<k.n0?` (you brought the last ${d} of ${k.n0})`:''}. +${fmt(got)} cr.`:`✓ Delivered ${d} ${nm}: +${fmt(got)} cr. ${k.n} more still wanted.`;feed(done?`Contract delivered: +${fmt(got)} cr.`:`Part delivery: ${d} ${nm}, +${fmt(got)} cr (${k.n} still wanted).`,'good')}}
   else if(act==='cvesc'){const t=(S.traders||[]).find(x=>String(x.id)===String(arg)&&x.kind==='haul');if(!t||!escortOK(P,t.side)||t.esc||cvLeft(t)<1){dockErr='That convoy no longer needs an escort.';return}
     const k=P.pid||'me';for(const x of S.traders)if(x.esc&&x.esc.k===k)x.esc=null;const E=cvSign(t,k,P.name);if(t.sector!==P.sector)P.route=t.sector;
-    dockErr=`✓ Escort contract: the convoy is in ${DEF[t.sector].name}, bound for ${DEF[t.to].name}. Stay with it for ${E.need} jump${E.need>1?'s':''}.${t.sector!==P.sector?' Course set: launch and press J.':''} Target it and press ${kb('autopilot')} to fly in formation.`}
+    dockErr=`✓ Escort contract: the convoy is in ${DEF[t.sector].name}, bound for ${DEF[t.to].name}. Stay with it for ${E.need} jump${E.need>1?'s':''}.${t.sector!==P.sector?' Course set: launch and press '+kb('autopilot')+'.':''} Target it and press ${kb('autopilot')} to fly in formation.`}
   else if(act==='fort'){const o=c.o,r=fortRecipe(o.level+1);if(takeFrom(r,srcs)){const v=invVec(r);for(const e2 of RAWS)o.fort[e2]+=v[e2];o.level++;const os=oStats(o);o.shield=os.sMax;o.hull=os.hMax;dockErr=`✓ ${o.name} fortified to level ${o.level}.`}}
 }
 // dockAction: one base and the layers each system adds (DOCK_ACT.on(acts|null, o=>function(...){...}, file)), run as a chain, only the layers for this act; DOCK_ACT.layers lists them
@@ -7568,13 +7568,13 @@ function renderMapSide(){
       ${mine.length>1?`<button class="btn" type="button" data-fall="1">All capital ships to ${esc(DEF[mapSel].name)}</button>`:''}</div>`+h}}
   {const ops=friendlyOps().filter(o=>o.kind!=='local');h=`<div><div class="h3">Friendly operations</div>${ops.length?ops.map((o,i)=>`<div class="opr ${o.kind}"><div><b>${o.kind==='assist'?'Assist':'Defend'}</b> ${esc(o.label)}<br><span>${esc(DEF[o.sector].name)} · ${esc(opWhen(o))}</span></div>${o.hops?`<button class="btn${o.kind==='defend'?' bad':' pri'}" type="button" data-mop="${i}">${o.kind==='assist'?'Join':'Defend'}</button>`:''}</div>`).join(''):'<p class="note" style="margin:0">No friendly strikes or threats right now. They appear here, on this map, and in the flight HUD.</p>'}</div>`+h}
   if(NET.on&&MP.roster.length)h=`<div><div class="h3">Pilots online · ${esc(MP.code)}</div><div class="kv">${MP.roster.map(r=>`<span style="color:${sideCol(r[2])}">${esc(r[1])}${r[5]?' (host)':''}</span><b>${esc(DEF[r[3]].name)}${r[4]?' · docked':''}${r[0]!==MP.pid&&r[3]!==S.player.sector?` · ${HOP[S.player.sector][r[3]]} jumps <button class="btn sm" type="button" data-pc="${r[3]}" style="margin-left:4px">Course</button>`:''}</b>`).join('')}</div><p class="note" style="margin:6px 0 0">Press Enter in flight to message everyone.</p></div>`+h;
-  h=h.replace('<div><div class="h3" style','<div>'+(mapSel!==S.player.sector?`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px"><button class="btn pri" id="bCourse" type="button">Set course here</button>${S.player.route?'<button class="btn" id="bClear" type="button">Clear course</button>':''}</div>`:S.player.route?'<div style="margin-bottom:10px"><button class="btn" id="bClear" type="button">Clear course</button></div>':'')+(S.player.route?`<div class="note" style="margin-bottom:8px">Course to ${esc(DEF[S.player.route].name)}: ${HOP[S.player.route][S.player.sector]} jump${HOP[S.player.route][S.player.sector]===1?'':'s'}. Press J in flight to fly it.</div>`:'')+'<div class="h3" style');
+  h=h.replace('<div><div class="h3" style','<div>'+(mapSel!==S.player.sector?`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px"><button class="btn pri" id="bCourse" type="button">Set course here</button>${S.player.route?'<button class="btn" id="bClear" type="button">Clear course</button>':''}</div>`:S.player.route?'<div style="margin-bottom:10px"><button class="btn" id="bClear" type="button">Clear course</button></div>':'')+(S.player.route?`<div class="note" style="margin-bottom:8px">Course to ${esc(DEF[S.player.route].name)}: ${HOP[S.player.route][S.player.sector]} jump${HOP[S.player.route][S.player.sector]===1?'':'s'}. Press ${kb('autopilot')} in flight to fly it.</div>`:'')+'<div class="h3" style');
   if(!NET.on)h+=`<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn bad" id="bReset" type="button">${resetArm?'Confirm: erase pilot':'New pilot'}</button></div>`;
   $('mapSide').innerHTML=h;
   for(const b of $('mapSide').querySelectorAll('[data-fsend],[data-fall]'))b.onclick=()=>{for(const t of S.frigates)if(fMine(t)&&(b.dataset.fall||String(t.id)===b.dataset.fsend)){t.dest=mapSel;t.jumpTo=null;feed(`${t.name} ordered to ${DEF[mapSel].name}.`,'info');if(NET.cl)netSend({t:'fdest',id:t.id,dest:mapSel})}drawMap();renderMapSide()};
   for(const b of $('mapSide').querySelectorAll('[data-mop]'))b.onclick=()=>{joinOp(friendlyOps().filter(o=>o.kind!=='local')[+b.dataset.mop]);drawMap();renderMapSide()};
-  for(const b of document.querySelectorAll('[data-pc]'))b.onclick=()=>{const sid=b.dataset.pc;S.player.route=sid;feed(`Course set for ${DEF[sid].name}. Press J in flight to engage autopilot.`,'info');drawMap();renderMapSide()};
-  if($('bCourse'))$('bCourse').onclick=()=>{S.player.route=mapSel;feed(`Course set for ${DEF[mapSel].name}. Press J in flight to engage autopilot.`,'info');drawMap();renderMapSide()};
+  for(const b of document.querySelectorAll('[data-pc]'))b.onclick=()=>{const sid=b.dataset.pc;S.player.route=sid;feed(`Course set for ${DEF[sid].name}. Press ${kb('autopilot')} in flight to engage autopilot.`,'info');drawMap();renderMapSide()};
+  if($('bCourse'))$('bCourse').onclick=()=>{S.player.route=mapSel;feed(`Course set for ${DEF[mapSel].name}. Press ${kb('autopilot')} in flight to engage autopilot.`,'info');drawMap();renderMapSide()};
   if($('bClear'))$('bClear').onclick=()=>{S.player.route=null;apOn=false;drawMap();renderMapSide()};
   if($('bReset'))$('bReset').onclick=()=>{if(!resetArm){resetArm=true;renderMapSide();return}resetArm=false;if(!S||!S.training)try{localStorage.removeItem(SAVE_KEY)}catch(e){}if(W)exitSector();W=null;S=null;running=false;$('map').hidden=true;$('hud').hidden=true;$('dock').hidden=true;buildSectorScene(null);showStart()};
 }
@@ -9077,7 +9077,7 @@ function ujobOffer(){const P=S.player,k=pkey(),J=ujobs();if(J.filter(j=>!j.on&&j
 function ujobEnd(j,ok,why){const J=ujobs();if(J.includes(j))J.splice(J.indexOf(j),1);if(!j.on)return;
   if(!ok){feed(`✗ Job failed: ${j.title}${why?' ('+why+')':''}.`,'warn');return}const got=transfer('pirate','player',j.pay);infAdd(j.inf,'a haven job');if(!CTX||isMe(CTX))SFX.count&&SFX.count(true);feed(`☠ Job done: ${j.title}. The haven pays +${fmt(got)} cr${got<j.pay?' (all the treasury had)':''}, and your Infamy grows.`,'good')}
 function ujobCourse(j){const P=S.player;let to=j.kind==='mine'?j.sid:j.at;if(!to)return;ujAt[j.id]=to;if(to===P.sector){flash(j.kind==='mine'?`You're in ${DEF[to].name}: find the ${FACTIONS[j.f].short} miners (Q cycles hostiles).`:`The ${FACTIONS[j.f].short} convoy comes through here: wait by the gate it uses.`);return}
-  P.route=to;if(W&&!P.docked){apOn=true;const g=routeNext();if(g)W.tgt={kind:'gate',ref:g};flash(`Course set to ${DEF[to].name}. Autopilot on: steer to take back control.`)}else flash(`Course set to ${DEF[to].name}. Undock and press J to fly it.`)}
+  P.route=to;if(W&&!P.docked){apOn=true;const g=routeNext();if(g)W.tgt={kind:'gate',ref:g};flash(`Course set to ${DEF[to].name}. Autopilot on: steer to take back control.`)}else flash(`Course set to ${DEF[to].name}. Undock and press ${kb('autopilot')} to fly it.`)}
 // host: every pilot's jobs, each in that pilot's context (their sector, their feed, their wallet)
 function ujobTick(){if(!S||!S.unb||NET.cl||S.training)return;const J=ujobs();for(const j of J)if(!j.k)j.k=pkey();
   for(const P of allPilots()){if(!P)continue;runAs(P.pid&&!isMe(P.pid)?P.pid:null,()=>{ujobTickFor();if(ujPilotOn(P)&&Math.random()<UJOB.chance)ujobOffer()})}
@@ -9214,7 +9214,7 @@ function fleetHtml(){const pf=S.player.sworn;if(!pf&&!S.unb)return'';const L=(S.
 {const o=renderMapSide;renderMapSide=function(){const r=o.apply(this,arguments);try{const el=$('mapSide');if(!el||!S||!S.player)return r;const own=[...el.querySelectorAll('.h3')].find(e=>e.textContent==='Your capital fleet');
     if(own)own.parentElement.insertAdjacentHTML('afterend',fleetHtml());else el.insertAdjacentHTML('afterbegin',fleetHtml());
     for(const b of el.querySelectorAll('#fleetBox [data-fsel]'))b.onclick=()=>{mapSel=b.dataset.fsel;drawMap();renderMapSide()};
-    for(const b of el.querySelectorAll('#fleetBox [data-fcourse]'))b.onclick=e=>{e.stopPropagation();const sid=b.dataset.fcourse;S.player.route=sid;feed(`Course set for ${DEF[sid].name}. Press J in flight to engage autopilot.`,'info');drawMap();renderMapSide()}}catch(e){frameErr('fleet panel',e)}return r}}
+    for(const b of el.querySelectorAll('#fleetBox [data-fcourse]'))b.onclick=e=>{e.stopPropagation();const sid=b.dataset.fcourse;S.player.route=sid;feed(`Course set for ${DEF[sid].name}. Press ${kb('autopilot')} in flight to engage autopilot.`,'info');drawMap();renderMapSide()}}catch(e){frameErr('fleet panel',e)}return r}}
 // comms, Command page: fly to the nearest friendly capital
 function capNearest(){let best=null,bh=1e9;for(const t of S.frigates||[]){if(!capFriendly(t))continue;const h=HOP[S.player.sector][t.sector];if(h<bh){bh=h;best=t}}return best}
 {const o=cmOpts;cmOpts=function(T){const O=o.apply(this,arguments);try{if(W&&T===W.player){const t=capNearest();if(t){W.tocapId=t.id;O.push({k:'tocap',l:`Fly to the nearest capital: ${t.name} (${capJumps(t.sector)})`})}}}catch(e){}return O}}
@@ -9641,7 +9641,7 @@ function jobTrack(id){const j=(JOBS_LAST||[]).find(x=>x.id===id);if(!j)return;
     // the job's own course or sign-on action, if it had one
     const own=j._own;
     jobTrack(arg);if(own&&['croute','cvint','opjoin','cvesc'].includes(own[0]))o.call(this,own[0],String(own[1]));else if(j.sid&&j.sid!==S.player.sector&&DEF[j.sid])o.call(this,'croute',j.sid);
-    const P=S.player;if(P.route)P.ordRoute=P.route;if(!dockErr||!dockErr.startsWith('✓'))dockErr=P.route&&P.route!==P.sector?`✓ Job selected. Course set to ${DEF[P.route].name}. Launch and press J.`:'✓ Job selected.';renderDock();return}
+    const P=S.player;if(P.route)P.ordRoute=P.route;if(!dockErr||!dockErr.startsWith('✓'))dockErr=P.route&&P.route!==P.sector?`✓ Job selected. Course set to ${DEF[P.route].name}. Launch and press ${kb('autopilot')}.`:'✓ Job selected.';renderDock();return}
   if(act==='jdrop'&&String(arg).startsWith('t:')){if(JTRACK){feed(`Job dropped: ${JTRACK.title}.`,'warn');JTRACK=null;jobClear();ordClearCourse()}dockErr='Job dropped.';renderDock();return}
   return o.apply(this,arguments)},'100_expansion');}
 // the Drop-order key: the picked signed order first, then the selected open job, then any signed order
@@ -16192,10 +16192,10 @@ function sysTrSum(P,key){let s=0;const M=P&&P.sysm;if(!M)return 0;for(const sl i
 // mission you'd rather take." And: "All miner pilots should be able to hire a guard/escort especially if they are going into
 // deep space or unfriendly space", paid in time while it mines (a miner may not jump).
 //   Formation: the host marks, for each pilot, the ship it is escorting or guarding in that pilot's system (P.fmE, its entity
-//     id; it reaches a guest in the pilot record). Target that ship and press J (autopilot): you hold a slot off its side and
+//     id; it reaches a guest in the pilot record). Target that ship and press the autopilot key: you hold a slot off its side and
 //     match its speed. When it jumps (it reaches its gate, or vanishes there) and you are within 1.6 km, you jump with it, and
 //     on arrival you fall back in on it. Steering or thrust breaks off; so do hostile fighters within 2.5 km of you or it
-//     (they are targeted for you). Press J on it again to fall back in.
+//     (they are targeted for you). Press it on it again to fall back in.
 //   The escorted freighter jumps when it reaches its gate if its escort is within 1.6 km (no wait for the galaxy's clock), so
 //     the two arrive together.
 //   Guard jobs: an independent miner setting off to mine in, or through, deep space, Brood or pirate borders, or a power's
@@ -19057,7 +19057,7 @@ function pfShade(){const c=octx,p=W&&W.player;if(!p||!pfSurf(W.sid)||!pfIn(p)||S
 function pfHudText(){try{$('hud').classList.toggle('pfs',!!(W&&W.player&&!S.player.docked&&pfSurf(W.sid)&&pfIn(W.player)))}catch(e){}if(!W||!W.player||S.player.docked)return;const pl=PLANETS[W.sid];if(!pl)return;const p=W.player,g=pfGeo(W.sid),on=pfIn(p)&&pfSurf(W.sid);
   if(on){$('hSub').textContent=`${pl.type==='gas'?'Upper atmosphere of':'Surface of'} ${pl.name} · ${PF_TYPE[pl.type]} · ${pfClock(W.sid)}`;const pr=$('hPrompt');if(pr&&/asteroid/.test(pr.innerHTML))pr.innerHTML=pr.innerHTML.replace('on this asteroid','here').replace('on the asteroid','on the ground')}
   if(W.tgt&&W.tgt.kind==='pgate'){const R=W.tgt.ref,d=Math.round(d3(p,R)),sp=Math.round(hyp(p.vx,p.vy,p.vz));
-    $('hTgt').innerHTML=`<div class="tp"><div class="tn">${on?'Exit ring':'Planetary gate'}</div><div class="ts">${on?`Back to ${esc(DEF[W.sid].name)} · fly up through it`:`To ${pl.type==='gas'?'the upper atmosphere':'the surface'} of ${esc(pl.name)}, ${PF_TYPE[pl.type]}`}</div><div class="row">Range<b>${fmt(d)} m</b></div><div class="row">Your speed<b style="color:${pfBandOk(sp)?'var(--ok)':'var(--amber)'}">${sp} m/s</b></div><div class="ts">Gate control clears ships below top speed · J autopilot flies you through</div></div>`}}
+    $('hTgt').innerHTML=`<div class="tp"><div class="tn">${on?'Exit ring':'Planetary gate'}</div><div class="ts">${on?`Back to ${esc(DEF[W.sid].name)} · fly up through it`:`To ${pl.type==='gas'?'the upper atmosphere':'the surface'} of ${esc(pl.name)}, ${PF_TYPE[pl.type]}`}</div><div class="row">Range<b>${fmt(d)} m</b></div><div class="row">Your speed<b style="color:${pfBandOk(sp)?'var(--ok)':'var(--amber)'}">${sp} m/s</b></div><div class="ts">Gate control clears ships below top speed · ${kb('autopilot')} autopilot flies you through</div></div>`}}
 // ---- the galaxy map: a planet beside each system that has one
 {const o=drawMap;drawMap=function(){const r=o.apply(this,arguments);try{const w=mcv.clientWidth,h=mcv.clientHeight,c=mctx;c.save();for(const sid in PLANETS){if(!DEF[sid])continue;const[x,y]=mapXY(DEF[sid],w,h),pl=PLANETS[sid],col=pfLookOf(sid).sp,X=x+15,Y=y-13;
     c.fillStyle=`rgb(${col.map(v=>Math.round(v*255)).join(',')})`;c.beginPath();c.arc(X,Y,4.5,0,TAU);c.fill();c.strokeStyle='rgba(5,7,13,.9)';c.lineWidth=1;c.stroke();if(pl.type==='gas'){c.strokeStyle='rgba(236,228,207,.7)';c.beginPath();c.ellipse(X,Y,8,2.4,-.3,0,TAU);c.stroke()}}c.restore()}catch(e){}return r}}
@@ -37693,7 +37693,7 @@ function empCrewHolds(H,f){const e=f&&f.crewOf;if(!e||f.dead||f.crewFree)return 
 // Every place you know you want to reach: your assignments (a salvage site, a courier's receiver, a capture target's nearest
 // holding), your marked leads and the sites your bought charts marked.
 // - The journal lists them under "Where to go" with Show on map (the galaxy map opens on that system) and Set course (the jump
-//   route, as Set course anywhere: launch and press J for the autopilot).
+//   route, as Set course anywhere: launch and press the autopilot key).
 // - The galaxy map rings their systems (assignments cyan, leads amber; Fable can style them: IW_ART.navMap) and the system's panel
 //   names them.
 // - In the target system a HUD waypoint shows the place and its distance: a ruin or a wreck in space, the station of a courier's
@@ -38298,8 +38298,8 @@ function wvArm(){try{if(LR&&!LR.rm&&!LR.veil){LR.veil=1;wvShow()}}catch(e){}}
 // "The journal doesn't look sci-fi. Two changes: the journal needs to be accessible in flight and on foot. Decode what from
 // the flight screens belong there and combine them. Also it needs to be less wordy somehow. Maybe a separate log with all
 // the conversational clues" · "Clues should be in the journal, maybe another tab".
-// One pilot's datapad, the same everywhere: J on foot, Shift+J (or the top bar's Journal button) in flight and docked, and
-// on the dock's Overview. Five tabs (number keys 1 to 5 while it is open):
+// One pilot's datapad, the same everywhere: J on foot, in flight and docked (or the top bar's Journal button), and
+// on the dock's Overview (the autopilot moved to ;, the same day). Five tabs (number keys 1 to 5 while it is open):
 //   Active · what you are doing now: the story act's next steps (the HUD's Story box), the jobs you are on (the HUD's orders
 //            card), assignments and cases one line each, hunts, and the places to go (Map and Course buttons)
 //   Leads  · one line per rumour: a kind tag, the words cut to one line, the system and jumps, how reliable, how old; mark
@@ -38366,7 +38366,7 @@ function jrLogHtml(P){const L=[];try{for(const x of(S.newsLog||[]))L.push({T:x.T
 function jrHtml(P,ctx){P=P||S.player;if(!JRN.T.some(t=>t[0]===JRN.tab))JRN.tab='now';const c=jrCounts(P),X=typeof pxOf==='function'?pxOf(P):null;
   const tabs=JRN.T.map(([k,n],i)=>{const v=c[k];return`<button class="jr-tab${JRN.tab===k?' on':''}" type="button" ${jrAttr(ctx)}="jrtab" data-arg="${k}"><span>${n}</span>${v?`<i>${v}</i>`:''}${ctx==='dock'?'':`<s>${i+1}</s>`}</button>`}).join('');
   const body=JRN.tab==='leads'?jrLeadsHtml(P,ctx):JRN.tab==='clues'?jrCluesHtml(P,ctx):JRN.tab==='story'?jrStoryHtml(P,ctx):JRN.tab==='log'?jrLogHtml(P):jrNowHtml(P,ctx);
-  const key=ctx==='foot'?'J':'⇧J',msg=ctx!=='dock'&&dockErr?`<div class="jr-msg${/^✓/.test(dockErr)?' ok':''}">${esc(dockErr)}</div>`:'';
+  const key=ctx==='foot'?'J':kb('journal'),msg=ctx!=='dock'&&dockErr?`<div class="jr-msg${/^✓/.test(dockErr)?' ok':''}">${esc(dockErr)}</div>`:'';
   const close=ctx==='foot'?`<button class="jr-b" type="button" data-lr="x">Close <kbd>${key}</kbd></button>`:ctx==='flight'?`<button class="jr-b" type="button" data-act="jrx">Close <kbd>${key}</kbd></button>`:'';
   return`<div class="jr jr-${ctx}"><div class="jr-hd"><div><div class="jr-ttl">Journal</div><div class="jr-sub">Pilot datapad · <b>${esc(P.name||'Pilot')}</b>${X?` · Lvl <b>${X.plv}</b>`:''} · <b>${esc(jrSys(P.sector))}</b></div></div><div class="jr-hk">${ctx==='dock'?'':`<kbd>1</kbd>–<kbd>5</kbd> tabs · `}<kbd>${key}</kbd></div></div>
 <div class="jr-tabs" role="tablist">${tabs}</div><div class="jr-body">${body}</div>${msg}${close?`<div class="jr-ft">${close}</div>`:''}</div>`}
@@ -38416,7 +38416,7 @@ try{const st=document.createElement('style');st.textContent=`
 #jrSheet{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:60;width:min(800px,94vw);pointer-events:auto}
 #lrMenu .jr{margin:0}.rcard .jr-dock{margin:-4px}
 `;document.head.appendChild(st)}catch(e){}
-// ---- in flight (and docked): a sheet of its own over the HUD, Shift+J or the top bar's button
+// ---- in flight (and docked): a sheet of its own over the HUD, J or the top bar's button
 function jrSheet(){let el=$('jrSheet');if(el)return el;el=document.createElement('div');el.id='jrSheet';el.hidden=true;el.setAttribute('role','dialog');el.setAttribute('aria-label','Journal');document.body.appendChild(el);
   el.addEventListener('click',jrSheetClick);return el}
 function jrOpen(){const el=$('jrSheet');return!!(el&&!el.hidden)}
@@ -38431,15 +38431,15 @@ function jrSheetClick(e){const b=e.target.closest&&e.target.closest('[data-act]'
 // a guest's journal actions reach the host in flight too (the host runs them as for any dock action)
 try{for(const a of['wklead','mysmark','hudec','ststay'])CO_REMOTE.add(a)}catch(e){}
 {const o=clientRecv;clientRecv=function(m){const r=o.apply(this,arguments);try{if(m&&m.t==='actr'&&jrOpen()){if(m.err!=null)dockErr=m.err;jrDraw()}}catch(e){}return r}}
-// keys: Shift+J opens and closes it anywhere but on foot (J alone stays the autopilot); while it is open 1 to 5 pick a tab, Esc closes
+// keys: J opens and closes it anywhere (on foot the walk's own handler does it); the autopilot moved to ; for it (Matt, 9 Dec
+// 2026: "Remap autopilot so j can universally call up the journal"); while it is open 1 to 5 pick a tab, Esc closes
 addEventListener('keydown',e=>{try{if(!running||!S||!S.player||LR||(typeof HT!=='undefined'&&HT))return;const t=e.target;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.tagName==='SELECT'||t.isContentEditable))return;
-  if(e.code==='KeyJ'&&e.shiftKey&&!e.ctrlKey&&!e.altKey&&!e.metaKey){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)jrToggle();return}
+  if(keyOf(e.code)==='KeyJ'&&!e.ctrlKey&&!e.altKey&&!e.metaKey){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)jrToggle();return}
   if(!jrOpen())return;if(e.code==='Escape'){e.preventDefault();e.stopImmediatePropagation();jrToggle(false);return}
   const m=/^Digit([1-5])$/.exec(e.code);if(m&&!e.ctrlKey&&!e.altKey&&!e.metaKey){e.preventDefault();e.stopImmediatePropagation();JRN.tab=JRN.T[+m[1]-1][0];dockErr='';jrDraw();return}}catch(er){console.error(er)}},true);
 // the top bar's button (beside the Map)
-(function(){try{const m=$('bMap');if(!m||$('bJr'))return;const b=document.createElement('button');b.className='hbtn';b.id='bJr';b.type='button';b.innerHTML='Journal <kbd>⇧J</kbd>';m.insertAdjacentElement('afterend',b);
+(function(){try{const m=$('bMap');if(!m||$('bJr'))return;const b=document.createElement('button');b.className='hbtn';b.id='bJr';b.type='button';b.innerHTML=`Journal <kbd>${kb('journal')}</kbd>`;m.insertAdjacentElement('afterend',b);
   b.addEventListener('click',()=>{try{jrToggle()}catch(e){console.error(e)}})}catch(e){}})();
-KEY_FIXED.push(['Shift+J','Journal: what you are on, leads, clues, the story and the log (J on foot; 1 to 5 pick a tab)']);try{keyListRender()}catch(e){}
 // it stays live while open (skipped while the pointer is on it, so a click is never lost to a redraw); it closes with the game
 {HUD_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(jrOpen()){const n=performance.now();if(!running||!S||LR){$('jrSheet').hidden=true}else if(n-jrT>JRN.dt*1000){jrT=n;if(!$('jrSheet').matches(':hover'))jrDraw()}}}catch(e){}return r},'887_journal');}
 // ---- on foot: the walk's panel gets the datapad's own frame; 1 to 5 pick a tab; its scroll is kept through the redraws

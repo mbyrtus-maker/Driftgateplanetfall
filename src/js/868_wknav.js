@@ -4,7 +4,7 @@
 // Every place you know you want to reach: your assignments (a salvage site, a courier's receiver, a capture target's nearest
 // holding), your marked leads and the sites your bought charts marked.
 // - The journal lists them under "Where to go" with Show on map (the galaxy map opens on that system) and Set course (the jump
-//   route, as Set course anywhere: launch and press J for the autopilot).
+//   route, as Set course anywhere: launch and press the autopilot key).
 // - The galaxy map rings their systems (assignments cyan, leads amber; Fable can style them: IW_ART.navMap) and the system's panel
 //   names them.
 // - In the target system a HUD waypoint shows the place and its distance: a ruin or a wreck in space, the station of a courier's

@@ -19,7 +19,7 @@ HELP=r"""window.H={
   const sp=Math.max(0,Math.min(p.st.maxSpd,(d-(stop||0))*1.5));p.vx=dx/d*sp+(pt.vx||0);p.vy=dy/d*sp+(pt.vy||0);p.vz=dz/d*sp+(pt.vz||0);return Math.round(d)},
  // autopilot (J) to the current target. Under swiftshader the game runs at a fraction of real time, so a long leg is cut short by
  // moving the ship to 150 m before the autopilot's approach point; the real autopilot then flies the last stretch and stops.
- ap(){const T=apTarget();if(!T)return'no target';if(!apOn)H.key('KeyJ');const R=T.ref,p=W.player;
+ ap(){const T=apTarget();if(!T)return'no target';if(!apOn)H.key('Semicolon');const R=T.ref,p=W.player;
   const stand=T.kind==='station'||T.kind==='outpost'?230:T.kind==='ast'?astR(R)+140:T.kind==='ship'?180:T.kind==='beacon'?90:0;
   const dx=R.x-p.x,dy=R.y-p.y,dz=R.z-p.z,d=hyp(dx,dy,dz)||1;
   if(d-stand>400){p.x=R.x-dx/d*(stand+150);p.y=R.y-dy/d*(stand+150);p.z=R.z-dz/d*(stand+150);p.vx=(R.vx||0)+dx/d*60;p.vy=(R.vy||0)+dy/d*60;p.vz=(R.vz||0)+dz/d*60;faceInstant(p,dx,dy,dz)}
@@ -103,7 +103,7 @@ MAP_CLOSE="$('map').hidden?'closed':H.key('KeyM')"
 ACTS=[
  # 0 Flight (7)
  LAUNCH,"keys.KeyW=true","keys.ShiftLeft=true",
- "keys.KeyW=keys.ShiftLeft=false;H.tab('gate')==='gate'&&!apOn?H.key('KeyJ'):apOn","apOn?H.key('KeyJ'):'off'",
+ "keys.KeyW=keys.ShiftLeft=false;H.tab('gate')==='gate'&&!apOn?H.key('Semicolon'):apOn","apOn?H.key('Semicolon'):'off'",
  "$('sndPop').hidden?($('bSnd').click(),'clicked Sound'):'open'","$('sndPop').hidden?'closed':H.key('Escape')",
  # 1 Weapons (6). Flares cost 30 energy (playerFlares), and the laser fire of the missile step drains it, so cease fire until it is back
  "H.tgt()","H.drone()",

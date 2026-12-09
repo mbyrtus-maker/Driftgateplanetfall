@@ -1,6 +1,6 @@
 # usage: python3 tools/tests/journal.py   (DG_OUT=<folder> keeps screenshots)
-# The journal, redesigned (the user, 9 Dec 2026): one sci-fi datapad on foot (J), in flight (Shift+J or the top bar's
-# Journal button; J alone stays the autopilot) and on the dock's Overview; five tabs (Active, Leads, Clues, Story, Log) picked
+# The journal, redesigned (the user, 9 Dec 2026): one sci-fi datapad on foot (J), in flight (J or the top bar's
+# Journal button), the autopilot moved to ; (Matt, 9 Dec 2026) and on the dock's Overview; five tabs (Active, Leads, Clues, Story, Log) picked
 # with 1 to 5; leads one line each, the words in Clues; marking a lead works from the flight sheet; Esc closes it.
 import asyncio,json,os
 from playwright.async_api import async_playwright
@@ -38,11 +38,11 @@ async def main():
     chk('Leads: one row per lead with Mark and Drop, no quoted words; Clues: the case board and every lead word for word',h2.count('|drop"')==r['leads'] and '“' not in h2 and 'Case board' in h3 and h3.count('class="jr-q"')==r['leads'],{'drops':h2.count('|drop"'),'q':h3.count('class="jr-q"')})
     await pg.keyboard.press('KeyJ');await pg.wait_for_timeout(300)
     chk('J closes it',json.loads(await ev("JSON.stringify(LR&&LR.panel||null)")) is None)
-    # ---- in flight: Shift+J (not the autopilot), the tabs, a click, Esc
+    # ---- in flight: J (not the autopilot), the tabs, a click, Esc
     await ev("(()=>{lrPanel(null);lrLeave(true);if(!$('dock').hidden)undock();JRN.tab='now';return 1})()");await pg.wait_for_timeout(3500)
-    await pg.keyboard.down('Shift');await pg.keyboard.press('KeyJ');await pg.keyboard.up('Shift');await pg.wait_for_timeout(500)
+    await pg.keyboard.press('KeyJ');await pg.wait_for_timeout(500)
     r=json.loads(await ev("JSON.stringify({open:jrOpen(),ap:apOn,flight:!!document.querySelector('#jrSheet .jr.jr-flight'),docked:S.player.docked})"))
-    chk('in flight Shift+J opens the journal sheet and leaves the autopilot alone',r['open'] and r['flight'] and not r['ap'] and not r['docked'],r)
+    chk('in flight J opens the journal sheet and leaves the autopilot alone',r['open'] and r['flight'] and not r['ap'] and not r['docked'],r)
     await shot('jr_flight.png')
     await pg.keyboard.press('Digit2');await pg.wait_for_timeout(300)
     r=json.loads(await ev("""(()=>{const P=S.player,L=P.leads[0],m0=L.mark,w0=S.player.weapon;document.querySelector('#jrSheet [data-act=wklead][data-arg="'+L.id+'|mark"]').click();const m1=L.mark;const n0=P.leads.length,D=P.leads[P.leads.length-1];document.querySelector('#jrSheet [data-act=wklead][data-arg="'+D.id+'|drop"]').click();return JSON.stringify({tab:JRN.tab,m0,m1,dropped:!P.leads.includes(D),n:P.leads.length,n0})})()"""))
@@ -56,9 +56,10 @@ async def main():
     await ev("document.getElementById('bJr').click()");await pg.wait_for_timeout(300)
     r=json.loads(await ev("(()=>{const o=jrOpen();document.getElementById('bJr').click();return JSON.stringify({o,c:jrOpen()})})()"))
     chk('the top bar\'s Journal button opens and closes it',r['o'] and not r['c'],r)
-    await pg.keyboard.press('KeyJ');await pg.wait_for_timeout(300)
-    r=json.loads(await ev("JSON.stringify({ap:apOn,open:jrOpen()})"))
-    chk('J alone is still the autopilot in flight',not r['open'],r)
+    await pg.keyboard.press('Tab');await pg.wait_for_timeout(200)
+    await pg.keyboard.press('Semicolon');await pg.wait_for_timeout(300)
+    r=json.loads(await ev("JSON.stringify({ap:apOn,open:jrOpen(),kb:kb('autopilot'),kj:kb('journal')})"))
+    chk('; is the autopilot now (and opens no journal); the key names say ; and J',r['ap'] and not r['open'] and r['kb']==';' and r['kj']=='J',r)
     await ev("(()=>{if(apOn)toggleAutopilot();return 1})()")
     # ---- docked: the Overview carries it; its tabs switch
     r=json.loads(await ev("""(()=>{const P=S.player;exitSector();P.docked=null;enterSector(P.sector);const E=W.stationEnt,p=W.player;if(E){p.x=E.x;p.y=E.y;p.z=E.z}P.docked='station';openDock('home');dockTab='home';JRN.tab='now';renderDock();const a=!!document.querySelector('#dBody .jr.jr-dock');dockClick('jrtab','clues');const b=document.getElementById('dBody').innerHTML.includes('What you heard');return JSON.stringify({a,b})})()"""))

@@ -6829,9 +6829,13 @@ the others are nearly gone. To run again on the test copy (with the persistent r
 Matt: "The journal doesn't look sci-fi. ... the journal needs to be accessible in flight and on foot. Decode what from the
 flight screens belong there and combine them. Also it needs to be less wordy somehow. Maybe a separate log with all the
 conversational clues" and "Clues should be in the journal, maybe another tab".
-- **One datapad everywhere.** On foot **J** (as before); in flight and docked **Shift+J** or the top bar's **Journal** button
-  (J alone stays the autopilot: every letter key is taken in flight); on the dock's Overview whenever anything is in it. Number
-  keys 1 to 5 pick a tab while it is open (in flight they don't fire weapons then); Esc closes it in flight.
+- **One datapad everywhere.** **J** on foot, in flight and docked, or the top bar's **Journal** button; on the dock's Overview
+  whenever anything is in it. Number keys 1 to 5 pick a tab while it is open (in flight they don't fire weapons then); Esc
+  closes it in flight. *Superseded the same day: it first opened on Shift+J in flight because J was the autopilot.*
+- **The autopilot moved to ; (semicolon)** (Matt, 9 Dec 2026: "Remap autopilot so j can universally call up the journal").
+  Every letter was taken in flight; ; sits under the right hand beside L. Journal is now its own action in the key list
+  (Screens), so either can be rebound in the manual. Every "press J" hint now names the autopilot key (`kb('autopilot')`).
+  On a stealth run J is still the knockout from behind.
 - **The look:** dark navy glass with scan lines, a cyan edge with cut corners and lit corner bars, the display face for the
   title, mono type for tags and numbers, segmented tabs with counts. It replaces the paper-ledger look of 7 Dec (`721_folkart.js`'s
   `.wkbook` no longer wraps it).

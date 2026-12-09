@@ -5,10 +5,10 @@
 // mission you'd rather take." And: "All miner pilots should be able to hire a guard/escort especially if they are going into
 // deep space or unfriendly space", paid in time while it mines (a miner may not jump).
 //   Formation: the host marks, for each pilot, the ship it is escorting or guarding in that pilot's system (P.fmE, its entity
-//     id; it reaches a guest in the pilot record). Target that ship and press J (autopilot): you hold a slot off its side and
+//     id; it reaches a guest in the pilot record). Target that ship and press the autopilot key: you hold a slot off its side and
 //     match its speed. When it jumps (it reaches its gate, or vanishes there) and you are within 1.6 km, you jump with it, and
 //     on arrival you fall back in on it. Steering or thrust breaks off; so do hostile fighters within 2.5 km of you or it
-//     (they are targeted for you). Press J on it again to fall back in.
+//     (they are targeted for you). Press it on it again to fall back in.
 //   The escorted freighter jumps when it reaches its gate if its escort is within 1.6 km (no wait for the galaxy's clock), so
 //     the two arrive together.
 //   Guard jobs: an independent miner setting off to mine in, or through, deep space, Brood or pirate borders, or a power's

@@ -3,8 +3,8 @@
 // "The journal doesn't look sci-fi. Two changes: the journal needs to be accessible in flight and on foot. Decode what from
 // the flight screens belong there and combine them. Also it needs to be less wordy somehow. Maybe a separate log with all
 // the conversational clues" · "Clues should be in the journal, maybe another tab".
-// One pilot's datapad, the same everywhere: J on foot, Shift+J (or the top bar's Journal button) in flight and docked, and
-// on the dock's Overview. Five tabs (number keys 1 to 5 while it is open):
+// One pilot's datapad, the same everywhere: J on foot, in flight and docked (or the top bar's Journal button), and
+// on the dock's Overview (the autopilot moved to ;, the same day). Five tabs (number keys 1 to 5 while it is open):
 //   Active · what you are doing now: the story act's next steps (the HUD's Story box), the jobs you are on (the HUD's orders
 //            card), assignments and cases one line each, hunts, and the places to go (Map and Course buttons)
 //   Leads  · one line per rumour: a kind tag, the words cut to one line, the system and jumps, how reliable, how old; mark
@@ -71,7 +71,7 @@ function jrLogHtml(P){const L=[];try{for(const x of(S.newsLog||[]))L.push({T:x.T
 function jrHtml(P,ctx){P=P||S.player;if(!JRN.T.some(t=>t[0]===JRN.tab))JRN.tab='now';const c=jrCounts(P),X=typeof pxOf==='function'?pxOf(P):null;
   const tabs=JRN.T.map(([k,n],i)=>{const v=c[k];return`<button class="jr-tab${JRN.tab===k?' on':''}" type="button" ${jrAttr(ctx)}="jrtab" data-arg="${k}"><span>${n}</span>${v?`<i>${v}</i>`:''}${ctx==='dock'?'':`<s>${i+1}</s>`}</button>`}).join('');
   const body=JRN.tab==='leads'?jrLeadsHtml(P,ctx):JRN.tab==='clues'?jrCluesHtml(P,ctx):JRN.tab==='story'?jrStoryHtml(P,ctx):JRN.tab==='log'?jrLogHtml(P):jrNowHtml(P,ctx);
-  const key=ctx==='foot'?'J':'⇧J',msg=ctx!=='dock'&&dockErr?`<div class="jr-msg${/^✓/.test(dockErr)?' ok':''}">${esc(dockErr)}</div>`:'';
+  const key=ctx==='foot'?'J':kb('journal'),msg=ctx!=='dock'&&dockErr?`<div class="jr-msg${/^✓/.test(dockErr)?' ok':''}">${esc(dockErr)}</div>`:'';
   const close=ctx==='foot'?`<button class="jr-b" type="button" data-lr="x">Close <kbd>${key}</kbd></button>`:ctx==='flight'?`<button class="jr-b" type="button" data-act="jrx">Close <kbd>${key}</kbd></button>`:'';
   return`<div class="jr jr-${ctx}"><div class="jr-hd"><div><div class="jr-ttl">Journal</div><div class="jr-sub">Pilot datapad · <b>${esc(P.name||'Pilot')}</b>${X?` · Lvl <b>${X.plv}</b>`:''} · <b>${esc(jrSys(P.sector))}</b></div></div><div class="jr-hk">${ctx==='dock'?'':`<kbd>1</kbd>–<kbd>5</kbd> tabs · `}<kbd>${key}</kbd></div></div>
 <div class="jr-tabs" role="tablist">${tabs}</div><div class="jr-body">${body}</div>${msg}${close?`<div class="jr-ft">${close}</div>`:''}</div>`}
@@ -121,7 +121,7 @@ try{const st=document.createElement('style');st.textContent=`
 #jrSheet{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:60;width:min(800px,94vw);pointer-events:auto}
 #lrMenu .jr{margin:0}.rcard .jr-dock{margin:-4px}
 `;document.head.appendChild(st)}catch(e){}
-// ---- in flight (and docked): a sheet of its own over the HUD, Shift+J or the top bar's button
+// ---- in flight (and docked): a sheet of its own over the HUD, J or the top bar's button
 function jrSheet(){let el=$('jrSheet');if(el)return el;el=document.createElement('div');el.id='jrSheet';el.hidden=true;el.setAttribute('role','dialog');el.setAttribute('aria-label','Journal');document.body.appendChild(el);
   el.addEventListener('click',jrSheetClick);return el}
 function jrOpen(){const el=$('jrSheet');return!!(el&&!el.hidden)}
@@ -136,15 +136,15 @@ function jrSheetClick(e){const b=e.target.closest&&e.target.closest('[data-act]'
 // a guest's journal actions reach the host in flight too (the host runs them as for any dock action)
 try{for(const a of['wklead','mysmark','hudec','ststay'])CO_REMOTE.add(a)}catch(e){}
 {const o=clientRecv;clientRecv=function(m){const r=o.apply(this,arguments);try{if(m&&m.t==='actr'&&jrOpen()){if(m.err!=null)dockErr=m.err;jrDraw()}}catch(e){}return r}}
-// keys: Shift+J opens and closes it anywhere but on foot (J alone stays the autopilot); while it is open 1 to 5 pick a tab, Esc closes
+// keys: J opens and closes it anywhere (on foot the walk's own handler does it); the autopilot moved to ; for it (Matt, 9 Dec
+// 2026: "Remap autopilot so j can universally call up the journal"); while it is open 1 to 5 pick a tab, Esc closes
 addEventListener('keydown',e=>{try{if(!running||!S||!S.player||LR||(typeof HT!=='undefined'&&HT))return;const t=e.target;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.tagName==='SELECT'||t.isContentEditable))return;
-  if(e.code==='KeyJ'&&e.shiftKey&&!e.ctrlKey&&!e.altKey&&!e.metaKey){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)jrToggle();return}
+  if(keyOf(e.code)==='KeyJ'&&!e.ctrlKey&&!e.altKey&&!e.metaKey){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)jrToggle();return}
   if(!jrOpen())return;if(e.code==='Escape'){e.preventDefault();e.stopImmediatePropagation();jrToggle(false);return}
   const m=/^Digit([1-5])$/.exec(e.code);if(m&&!e.ctrlKey&&!e.altKey&&!e.metaKey){e.preventDefault();e.stopImmediatePropagation();JRN.tab=JRN.T[+m[1]-1][0];dockErr='';jrDraw();return}}catch(er){console.error(er)}},true);
 // the top bar's button (beside the Map)
-(function(){try{const m=$('bMap');if(!m||$('bJr'))return;const b=document.createElement('button');b.className='hbtn';b.id='bJr';b.type='button';b.innerHTML='Journal <kbd>⇧J</kbd>';m.insertAdjacentElement('afterend',b);
+(function(){try{const m=$('bMap');if(!m||$('bJr'))return;const b=document.createElement('button');b.className='hbtn';b.id='bJr';b.type='button';b.innerHTML=`Journal <kbd>${kb('journal')}</kbd>`;m.insertAdjacentElement('afterend',b);
   b.addEventListener('click',()=>{try{jrToggle()}catch(e){console.error(e)}})}catch(e){}})();
-KEY_FIXED.push(['Shift+J','Journal: what you are on, leads, clues, the story and the log (J on foot; 1 to 5 pick a tab)']);try{keyListRender()}catch(e){}
 // it stays live while open (skipped while the pointer is on it, so a click is never lost to a redraw); it closes with the game
 {HUD_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(jrOpen()){const n=performance.now();if(!running||!S||LR){$('jrSheet').hidden=true}else if(n-jrT>JRN.dt*1000){jrT=n;if(!$('jrSheet').matches(':hover'))jrDraw()}}}catch(e){}return r},'887_journal');}
 // ---- on foot: the walk's panel gets the datapad's own frame; 1 to 5 pick a tab; its scroll is kept through the redraws
