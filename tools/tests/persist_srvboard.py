@@ -26,10 +26,12 @@ async def body(K):
   await K.G("(()=>{bdAskPick('go');return 1})()");await K.wait(5000)
   print('flashes:',await K.G("JSON.stringify(__fl.slice(-3))"),flush=True)
   s=json.loads(await K.Hh("(()=>{const R=SRUN.clipid1;return JSON.stringify({runs:Object.keys(SRUN),k:R&&R.k,LR:!!LR,real:!!(R&&R.H.mis.real),A:R&&R.H.bd&&R.H.bd.A,troops:S.pilots.clipid1.troops})})()"))
+  if not s['runs']:print('ended early:',await K.Hh("String(window.__why)+' LV '+String(window.__lv)"),flush=True)
   g=json.loads(await K.G("(()=>{const H=LR;return JSON.stringify({in:!!H,mirror:!!(H&&H.mirror),lead:!!(H&&H.mis.lead),foes:H&&H.bd?H.bd.foes.length:0,kind:H&&H.mis.kind})})()"))
   K.check('the server runs the boarding for the guest, its own pilot not aboard; the guest\'s four companies go across',s['runs']==['clipid1'] and s['k']=='bd' and s['real'] and not s['LR'] and s['A']==4 and s['troops']==0,s)
   K.check('the guest is aboard, leading, in the boarding copy',g['in'] and g['mirror'] and g['lead'] and g['kind']=='escort',g)
   await K.wait(1500)
+  if not await K.G("!!LR"):print('ended early (2):',await K.Hh("String(window.__why)+' LV '+String(window.__lv)"),await K.G("JSON.stringify(__fl.slice(-4))"),flush=True)
   g=json.loads(await K.G("JSON.stringify({foes:LR.bd.foes.length,allies:LR.bd.allies.length})"))
   K.check('the garrison and the guest\'s own squad reach the leader',g['foes']>0 and g['allies']>0,g)
   # the garrison put down on the server; the leader walks to the helm and takes it
