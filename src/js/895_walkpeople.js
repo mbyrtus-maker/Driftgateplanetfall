@@ -106,9 +106,9 @@ function wpDraw(H,rel,t){const g=wpInit(),P=g.P,L=(H.Pl.npc||[]).concat(H.guests
     for(const e of extra){const F=e.F,L0=F.L,bd=e.bd,Wh=bd.W.Head;
       if(!(e.n.fall||F.act==='die')||true){if(wpHelm(L0)){const M=iwSuit(L0);_wpM2.set(MM);wpM(_wpL,e.M,e.Sh);mModel(_wpM2,Wh[0],Wh[1]-WKP.headY-.02,Wh[2],q0(),WKP.helm,WKP.helm,WKP.helm);wpM(MM,_wpL,_wpM2);WKLS.hideOK=1;drawMesh(M.head,MM,F.tint);WKLS.hideOK=0}
         }
-      if(F._armed&&!(e.n.fall||F.act==='die')){wpM(_wpL,e.M,e.Sr);wpM(MM,_wpL,bd.gun);WKLS.hideOK=1;drawMesh(iwGunMesh(L0),MM,ONE3);WKLS.hideOK=0;
+      if(F._armed&&!(e.n.fall||F.act==='die')){wpM(_wpL,e.M,e.Sr);wpM(MM,_wpL,bd.gun);const gm=iwGunMesh(L0),mY=gm&&gm._muz?gm._muz[1]:.055,mZ=gm&&gm._muz?gm._muz[2]:IW_GUN_MZ;WKLS.hideOK=1;drawMesh(gm,MM,ONE3);WKLS.hideOK=0;
         // the muzzle in the place's frame
-        wpM(_wpL,e.Sr,bd.gun);const mx=_wpL[8]*IW_GUN_MZ+_wpL[4]*.055+_wpL[12],my=_wpL[9]*IW_GUN_MZ+_wpL[5]*.055+_wpL[13],mz=_wpL[10]*IW_GUN_MZ+_wpL[6]*.055+_wpL[14];qRot(qAxis(0,1,0,e.yaw,_wpq3),mx*e.sw,my*e.sc,mz*e.sw,_wpv);const m=e.n._mz||(e.n._mz=[0,0,0]);m[0]=e.x+_wpv.x;m[1]=e.o.y+_wpv.y;m[2]=e.z+_wpv.z}}}
+        wpM(_wpL,e.Sr,bd.gun);const mx=_wpL[8]*mZ+_wpL[4]*mY+_wpL[12],my=_wpL[9]*mZ+_wpL[5]*mY+_wpL[13],mz=_wpL[10]*mZ+_wpL[6]*mY+_wpL[14];qRot(qAxis(0,1,0,e.yaw,_wpq3),mx*e.sw,my*e.sc,mz*e.sw,_wpv);const m=e.n._mz||(e.n._mz=[0,0,0]);m[0]=e.x+_wpv.x;m[1]=e.o.y+_wpv.y;m[2]=e.z+_wpv.z}}}
   finally{WKLS.skipP=true}
   WKP.n=drawn}
 // ---- in place of the old figures

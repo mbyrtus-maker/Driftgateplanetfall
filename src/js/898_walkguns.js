@@ -1,0 +1,38 @@
+// ============================================================ walk look: guns from the Kenney Blaster Kit (9 Dec 2026)
+// The user: "Going to need to do a pass on guns and small props/drones as well." With the walk look on (WKLOOK.on), the
+// guns people carry and the guns in your own hands are the Kenney Blaster Kit's (CC0; tools/guns.py packs them into the
+// gunpk tag), slimmed and painted in the livery: light and mid metal, dark parts, and the accent in the faction's colour.
+// A gun's heat glow (the old "vent" meshes) is a small emitter at its muzzle. WGUN.on=false brings back the old guns.
+const WGUN={on:true,
+  // your own guns: kit gun, length (m), slim (x, y), muzzle-tip glow
+  fp:{gun:['g',.74],gun_rifle:['e',1.25],gun_shotgun:['p',.92],gun_pistol:['h',.3],gun_pistolS:['k',.3]},
+  // people's guns by livery
+  npc:{halcyon:'a',varkesh:'q',ostrova:'l',unbound:'r',company:'j',civ:'n'},npcLen:.62,slim:[.56,.66],
+  // how much of the faction colour the accent panels take (the rest is the body metal)
+  acc:.45};
+let _wgD=null;
+function wgData(){if(_wgD===null){try{const el=document.getElementById('gunpk');_wgD=el?JSON.parse(el.textContent):false}catch(e){_wgD=false}}return _wgD}
+function wgOn(){return WGUN.on&&typeof WKLOOK==='object'&&WKLOOK.on&&!!wgData()}
+// pal: [light, mid, dark, accent]; glow: only the muzzle emitter, for the heat overlay
+function wgPal(L,M,M2,D,A){const k=WGUN.acc;return[M,M2,D,[M[0]+(A[0]-M[0])*k,M[1]+(A[1]-M[1])*k,M[2]+(A[2]-M[2])*k]]}
+function wgMesh(id,len,pal,glow){const key='wg|'+id+'|'+len+'|'+(glow?'g':pal.map(c=>c.map(v=>Math.round(v*31)).join('.')).join('|'));if(MESH[key])return MESH[key];
+  const G0=wgData()[id],g=new GB(),v=G0.v,sx=len*WGUN.slim[0]/2000,sy=len*WGUN.slim[1]/2000,sz=len/2000,W=[1,1,1];
+  if(glow){const mz=G0.muz,rx=qAxis(1,0,0,Math.PI/2,{x:0,y:0,z:0,w:1});g.set(0,mz[1]*len*WGUN.slim[1],mz[2]*len+.002,rx).cyl(.011,.011,.004,8,W,1);g.T=null}
+  else for(let i=0;i<G0.r.length;i++){const r=G0.r[i],o=i*9;g.tri([v[o]*sx,v[o+1]*sy,v[o+2]*sz],[v[o+3]*sx,v[o+4]*sy,v[o+5]*sz],[v[o+6]*sx,v[o+7]*sy,v[o+8]*sz],pal[r],0)}
+  const m=g.upload();m._muz=[0,G0.muz[1]*len*WGUN.slim[1],G0.muz[2]*len];return MESH[key]=m}
+// your own guns
+{const o=bdGunMesh;bdGunMesh=function(k){if(wgOn()){const f=WGUN.fp[k];if(f)return wgMesh(f[0],f[1],wgPal(null,[.62,.64,.68],[.3,.32,.37],[.1,.11,.135],k==='gun_pistolS'?[.35,.9,1]:[.95,.6,.15]));
+    const vk={vent:'gun',vent_rifle:'gun_rifle',vent_shotgun:'gun_shotgun',vent_pistol:'gun_pistol'}[k];if(vk){const f2=WGUN.fp[vk];return wgMesh(f2[0],f2[1],null,true)}}
+  return o.apply(this,arguments)}}
+// people's guns
+{const o=iwGunMesh;iwGunMesh=function(L){if(!wgOn()||!L||L.gl)return o.apply(this,arguments);const st=L.style,id=WGUN.npc[st]||WGUN.npc.civ,
+    M=st==='halcyon'?[.8,.82,.85]:st==='ostrova'?[.36,.33,.46]:st==='unbound'?[.5,.4,.3]:[.52,.54,.58],M2=scaleC(M,.55),D=[.09,.09,.11];
+  const m=wgMesh(id,WGUN.npcLen,wgPal(L,M,M2,D,L.C));m._wlG=1;return m}}
+// ---- robots, drones, turrets, grenades and the guns: painted with the rooms' panels and grime at a finer scale (WKLOOK.px)
+function wgT(m){if(m)m._wlT=1;return m}
+{const o=iwBotMesh;iwBotMesh=function(){return wgT(o.apply(this,arguments))}}
+{const o=bdRobotMesh;bdRobotMesh=function(){return wgT(o.apply(this,arguments))}}
+{const o=bdDroneMesh2;bdDroneMesh2=function(){return wgT(o.apply(this,arguments))}}
+{const o=bdTurretMesh;bdTurretMesh=function(){return wgT(o.apply(this,arguments))}}
+{const o=bdGrenMesh;bdGrenMesh=function(){return wgT(o.apply(this,arguments))}}
+{const o=wgMesh;wgMesh=function(id,len,pal,glow){const m=o.apply(this,arguments);return glow?m:wgT(m)}}

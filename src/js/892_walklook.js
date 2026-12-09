@@ -13,20 +13,22 @@
 //    collars and yokes, chest seams, belts and pouches, cuffs and knuckles, knee pads, booted feet with soles), a woven suit
 //    texture with seams and wear, and livelier animation (a fuller walk, idle habits, talking with the whole body, steps
 //    when turning on the spot). Movement, paths and what anyone does are unchanged: only how they are drawn and posed.
-// Switches: WKLOOK.on (everything), .tex, .forms, .people, .anim; try it with ?walklook=1 on the page, or wlSet(true|false) from the console.
-const WKLOOK={on:false,tex:true,forms:true,people:true,anim:true,skin:true,
+// Switches: WKLOOK.on (everything), .tex, .forms, .people, .anim; on by default since 9 Dec 2026 (the user: "Go"); ?walklook=0 on the page turns it off, or wlSet(true|false) from the console.
+const WKLOOK={on:true,tex:true,forms:true,people:true,anim:true,skin:true,
   // texture: amount (0 to 1), texels per metre (the grain's size), grain strength, grime strength
   tx:[1,24,.04,.16],
   // a person's suit: amount, texels per metre, weave, wear
-  sx:[1,140,.02,.06]};
-try{if(/[?&]walklook=1/.test(location.search))WKLOOK.on=true}catch(e){}
+  sx:[1,140,.02,.06],
+  // small things (guns, robots, drones): the room's panels and grime at a finer scale
+  px:[.8,70,.03,.08]};
+try{if(/[?&]walklook=0/.test(location.search))WKLOOK.on=false}catch(e){}
 const WKLS={rm:null};
 // switch it at run time: the room you stand in is rebuilt so the forms come and go too
 function wlSet(on){WKLOOK.on=!!on;try{if(LR){LR.rm=null}if(HT){HT.rm=null}}catch(e){}return WKLOOK.on}
 function wlTexOn(m){if(!PM.u.uTx)return;const k=WKLOOK.tx;G.uniform4f(PM.u.uTx,k[0],k[1],k[2],k[3])}
 function wlTexOff(){try{if(PM.u.uTx){G.useProgram(PM.p);G.uniform4f(PM.u.uTx,0,0,0,0)}}catch(e){}}
 // only the room's own meshes are painted: drawMesh turns the texture on for them and off for everything else (people, hulls)
-{const o=drawMesh;drawMesh=function(m){if(WKLS.rm){const md=m===WKLS.rm||m===WKLS.rm2?1:m&&m._wlP&&WKLOOK.people?2:0;if(md!==WKLS.cur){WKLS.cur=md;if(md===1)wlTexOn();else if(md===2){const k=WKLOOK.sx;G.uniform4f(PM.u.uTx,-k[0],k[1],k[2],k[3])}else G.uniform4f(PM.u.uTx,0,0,0,0)}}return o.apply(this,arguments)}}
+{const o=drawMesh;drawMesh=function(m){if(WKLS.rm){const md=m===WKLS.rm||m===WKLS.rm2?1:m&&m._wlP&&WKLOOK.people?2:m&&m._wlT&&WKLOOK.tex?3:0;if(md!==WKLS.cur){WKLS.cur=md;if(md===1)wlTexOn();else if(md===2){const k=WKLOOK.sx;G.uniform4f(PM.u.uTx,-k[0],k[1],k[2],k[3])}else if(md===3){const k=WKLOOK.px;G.uniform4f(PM.u.uTx,k[0],k[1],k[2],k[3])}else G.uniform4f(PM.u.uTx,0,0,0,0)}}return o.apply(this,arguments)}}
 function wlWrapDraw(fn,get){return function(){const live=WKLOOK.on&&WKLOOK.tex&&PM&&PM.u.uTx;if(live){const H=get();WKLS.rm=H&&H.rm||null;WKLS.rm2=null;WKLS.cur=null}
   try{return fn.apply(this,arguments)}finally{if(live){WKLS.rm=null;WKLS.cur=null;wlTexOff()}}}}
 lrDrawRoom=wlWrapDraw(lrDrawRoom,()=>LR);
