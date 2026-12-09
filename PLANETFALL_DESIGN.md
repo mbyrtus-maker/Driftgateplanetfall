@@ -6710,3 +6710,22 @@ the server hosts a test galaxy, a guest joins on the test identity, a restart co
   `restore <hourly save>`.
 - Test: `tools/tests/persist_server.js`, 19 checks (offline wait, join on server start, token issue and refusal, build refusal,
   server stop and restart with the pilot waiting and reconnecting, say, ban, banned rejoin refused, records on disk).
+### Walk look: richer sci-fi textures and chunkier forms (graphics, 9 Dec 2026): PROTOTYPE, off in play
+The user, after a retro sci-fi shooter's longplay: "I still want a scifi look I just liked the textures and forms better". So no
+low resolution, no reduced palette and no change to the lighting; this is our own take on textured plating and heavy architecture.
+All in `src/js/892_walklook.js` (switch `WKLOOK.on`, default off; `.tex` and `.forms` each on their own), plus one uniform in the
+mesh shader (`12_render.js`). Try it on the page with `?walklook=1`, or `wlSet(true)` in the console (the room is rebuilt).
+- **Textures.** `uTx` (amount, texels per metre, grain, grime) paints the room meshes only (`drawMesh` turns it on for the room's
+  own mesh and off for people, robots and hulls; glowing parts stay clean). Worked out in the shader from the mesh's own
+  coordinates, picked by the face's main axis: floors in 1.2 m plates with dark seams, a lit lip, corner rivets and about one plate
+  in eight a grating; walls in staggered 1.3 m rows of panels with a lit top edge, a shadowed foot, a few vent panels and darker
+  skirting; ceilings in 2 m panels; a chunky texel grain and soft grime over all. No texture files.
+- **Forms** (through the `IW_ART.walls`, `.truss` and `.door` hooks of `iwBuild`, so every station, depot, freeport and colony
+  building gets them; the Lair, boarding decks and the hotel get the textures only): a deep plinth, ribs every ~3 m with a foot,
+  a collar and a lit slot, a 45 degree haunch where wall meets ceiling, a conduit pair under it, heavy ceiling beams, and a
+  stepped surround on every door. All within 0.3 m of a wall (you walk 0.4 m off it), above head height or round a door's own
+  frame, so collision and the solids list are unchanged. Long pieces are cut to 2.9 m so the prop-art pass chamfers them.
+- **Checks.** Flight: one flight frame drawn with the look off and on, 2,400,000 bytes read back, none differ (`uTx` reads 0 in
+  flight). `load.py` and `colwalk.py` pass (ledger exact). Before/after shots: `tools/tests/walklook_shots.py`
+  (`DG_OUT=<folder>`), copies in `/mnt/project-files/walklook/`.
+- **Asked the user** before making it the default.

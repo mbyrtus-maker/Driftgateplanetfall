@@ -6100,10 +6100,11 @@ function program(vs,fs,attrs){const p=G.createProgram();G.attachShader(p,shader(
 let PM,PB,PP,PS,PSH;
 function initGL(){
   G.disable(G.DITHER);
-  PM=program(`attribute vec3 aP;attribute vec3 aN;attribute vec4 aC;uniform mat4 uM,uVP;uniform vec3 uTP,uTP2;varying vec3 vN;varying vec4 vC;varying vec3 vT,vT2;varying float vD;void main(){vec4 w=uM*vec4(aP,1.);vN=(uM*vec4(aN,0.)).xyz;vC=aC;vT=w.xyz-uTP;vT2=w.xyz-uTP2;vD=length(w.xyz);gl_Position=uVP*w;}`,
+  PM=program(`attribute vec3 aP;attribute vec3 aN;attribute vec4 aC;uniform mat4 uM,uVP;uniform vec3 uTP,uTP2;varying vec3 vN;varying vec4 vC;varying vec3 vT,vT2;varying float vD;varying vec3 vO,vON;void main(){vec4 w=uM*vec4(aP,1.);vN=(uM*vec4(aN,0.)).xyz;vC=aC;vO=aP;vON=aN;vT=w.xyz-uTP;vT2=w.xyz-uTP2;vD=length(w.xyz);gl_Position=uVP*w;}`,
+    // (graphics, 9 Dec 2026, prototype) uTx (amount, texels per metre, texel grain, grime): surface texture on the walk's rooms (plates, panels, seams, grating, vents, grime), worked out from the mesh's own coordinates; zero (as flight leaves it) draws nothing new. See 892_walklook.js
     // (graphics, 9 Dec 2026, prototype) the walk's grade, all neutral at zero (as flight leaves them): uHS/uHG add to the ambient on faces that look up/down along uUp, uKey adds to the key light where it is weak (none once uSun is past .6), uRoll is the knee of a soft highlight roll-off, uFog (colour, most) and uFogD (per metre) a distance haze; see …_walkfx.js
     // (graphics, 7 Dec 2026) two torches: cones of light from uTP along uTD (yours) and uTP2 along uTD2 (your drone's), colours uTC, uTC2 (zero, as they are unless set: off; positions are camera-relative, as every model is). 16…k_ruinart.js
-    `precision mediump float;uniform vec3 uL,uSun,uAmb,uEm,uTint,uTD,uTC,uTD2,uTC2;uniform float uA;varying vec3 vN;varying vec4 vC;varying vec3 vT,vT2;uniform vec3 uHS,uHG,uUp;uniform float uKey,uRoll,uFogD;uniform vec4 uFog;varying float vD;void main(){vec3 n=vN/(length(vN)+1e-5);float d=max(dot(n,uL),0.);float b=max(dot(n,-uL),0.);vec3 c=vC.rgb*uTint;vec3 hf=1.+mix(uHG,uHS,dot(n,uUp)*.5+.5);vec3 lit=c*(uAmb*hf+uSun*d*(1.+uKey*clamp(1.-uSun.g*1.6,0.,1.))+uAmb*.6*b*hf);if(uTC.r+uTC.g+uTC.b>0.){float dl=length(vT)+1e-4;vec3 tv=vT/dl;float cn=smoothstep(.8,.95,dot(tv,uTD));float at=1./(1.+.03*dl+.006*dl*dl);lit+=c*uTC*at*(cn*(.3+.7*max(dot(n,-tv),0.))+.05);}if(uTC2.r+uTC2.g+uTC2.b>0.){float dl=length(vT2)+1e-4;vec3 tv=vT2/dl;float cn=smoothstep(.84,.96,dot(tv,uTD2));float at=1./(1.+.03*dl+.006*dl*dl);lit+=c*uTC2*at*cn*(.3+.7*max(dot(n,-tv),0.));}if(uRoll>0.){vec3 x=max(lit-uRoll,0.);lit=min(lit,vec3(uRoll))+(1.-uRoll)*(1.-exp(-x/(1.-uRoll)));}vec3 col=mix(lit,c,vC.a)+uEm;gl_FragColor=vec4(col*uA,uA);if(uFog.a>0.){float fg=uFog.a*(1.-exp(-vD*uFogD))*(1.-.45*vC.a);if(uA>.999)gl_FragColor.rgb=mix(col,uFog.rgb,fg);else gl_FragColor*=1.-fg;}}`,['aP','aN','aC']);
+    `precision mediump float;uniform vec3 uL,uSun,uAmb,uEm,uTint,uTD,uTC,uTD2,uTC2;uniform float uA;varying vec3 vN;varying vec4 vC;varying vec3 vT,vT2;uniform vec3 uHS,uHG,uUp;uniform float uKey,uRoll,uFogD;uniform vec4 uFog;varying float vD;uniform vec4 uTx;varying vec3 vO,vON;float wh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float wn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(wh(i),wh(i+vec2(1.,0.)),f.x),mix(wh(i+vec2(0.,1.)),wh(i+vec2(1.,1.)),f.x),f.y);}float wsm(vec2 f,float w){vec2 e=min(f,1.-f);return smoothstep(0.,w,min(e.x,e.y));}float wtex(){vec3 an=abs(vON);vec2 uv;float k;if(an.y>=an.x&&an.y>=an.z){uv=vO.xz;k=vON.y>0.?0.:1.;}else if(an.x>an.z){uv=vec2(vO.z,vO.y);k=2.;}else{uv=vec2(vO.x,vO.y);k=2.;}vec2 tq=floor(uv*uTx.y);float m=1.,nz=wh(tq*.0713+vec2(k*3.1,1.7))*2.-1.,gr=wn(uv*.55)*.6+wn(uv*2.1)*.4;if(k<.5){vec2 s=uv/1.2,f=fract(s);float h=wh(floor(s)),sm=wsm(f,.018);m=(.9+.15*h)*mix(.42,1.,sm)*(1.+.14*(1.-smoothstep(.0,.04,1.-f.y))*sm);if(h>.88){float e=min(min(f.x,1.-f.x),min(f.y,1.-f.y));m*=mix(1.,.6+.4*step(.45,fract(uv.x*12.)),step(.1,e));}vec2 rv=min(f,1.-f)*1.2-.075;m*=mix(.5,1.,smoothstep(.016,.028,length(rv)));}else if(k<1.5){vec2 s=uv/2.,f=fract(s);m=(.86+.14*wh(floor(s)))*mix(.5,1.,wsm(f,.012));}else{float row=floor(uv.y/1.3),fy=fract(uv.y/1.3),pw=1.5+.9*wh(vec2(row,7.)),sx=uv.x/pw+wh(vec2(row,3.)),fx=fract(sx),h=wh(vec2(floor(sx),row)),sm=wsm(vec2(fx,fy),.016);m=(.9+.13*h)*mix(.45,1.,sm)*(1.+.2*(1.-smoothstep(0.,.05,1.-fy))*sm)*(1.-.14*(1.-smoothstep(0.,.09,fy)));if(h>.9&&fy>.25&&fy<.75&&fx>.14&&fx<.86)m*=.62+.38*step(.5,fract(uv.y*12.));if(h<.1&&fy>.3&&fy<.7&&fx>.2&&fx<.8)m*=1.12;m*=1.-.18*(1.-smoothstep(0.,1.1,uv.y));}m*=(1.+nz*uTx.z)*(1.-uTx.w*smoothstep(.38,.9,gr));return mix(1.,m,uTx.x);}void main(){vec3 n=vN/(length(vN)+1e-5);float d=max(dot(n,uL),0.);float b=max(dot(n,-uL),0.);vec3 c=vC.rgb*uTint;if(uTx.x>0.)c*=mix(wtex(),1.,clamp(vC.a,0.,1.));vec3 hf=1.+mix(uHG,uHS,dot(n,uUp)*.5+.5);vec3 lit=c*(uAmb*hf+uSun*d*(1.+uKey*clamp(1.-uSun.g*1.6,0.,1.))+uAmb*.6*b*hf);if(uTC.r+uTC.g+uTC.b>0.){float dl=length(vT)+1e-4;vec3 tv=vT/dl;float cn=smoothstep(.8,.95,dot(tv,uTD));float at=1./(1.+.03*dl+.006*dl*dl);lit+=c*uTC*at*(cn*(.3+.7*max(dot(n,-tv),0.))+.05);}if(uTC2.r+uTC2.g+uTC2.b>0.){float dl=length(vT2)+1e-4;vec3 tv=vT2/dl;float cn=smoothstep(.84,.96,dot(tv,uTD2));float at=1./(1.+.03*dl+.006*dl*dl);lit+=c*uTC2*at*cn*(.3+.7*max(dot(n,-tv),0.));}if(uRoll>0.){vec3 x=max(lit-uRoll,0.);lit=min(lit,vec3(uRoll))+(1.-uRoll)*(1.-exp(-x/(1.-uRoll)));}vec3 col=mix(lit,c,vC.a)+uEm;gl_FragColor=vec4(col*uA,uA);if(uFog.a>0.){float fg=uFog.a*(1.-exp(-vD*uFogD))*(1.-.45*vC.a);if(uA>.999)gl_FragColor.rgb=mix(col,uFog.rgb,fg);else gl_FragColor*=1.-fg;}}`,['aP','aN','aC']);
   PB=program(`attribute vec3 aP;attribute vec4 aC;attribute vec2 aU;uniform mat4 uVP;varying vec4 vC;varying vec2 vU;void main(){vC=aC;vU=aU;gl_Position=uVP*vec4(aP,1.);}`,
     `precision mediump float;varying vec4 vC;varying vec2 vU;void main(){float f=max(0.,1.-length(vU));f*=f;gl_FragColor=vec4(vC.rgb*f*vC.a,1.);}`,['aP','aC','aU']);
   PP=program(`attribute vec3 aP;attribute vec4 aC;attribute float aS;uniform mat4 uVP;uniform vec3 uOff;uniform float uPx;varying vec4 vC;void main(){vC=aC;gl_Position=uVP*vec4(aP+uOff,1.);gl_PointSize=aS*uPx;}`,
@@ -38314,6 +38315,58 @@ const MUS_MIS=[
 for(const[k,u]of MUS_MIS)MUS_TRK[k]=u;
 function musMis(){try{const H=LR,M=H&&H.mis;if(!M||!running)return null;for(const[k,,f]of MUS_MIS)if(f(M)&&!MZ.bad[k])return k}catch(e){}return null}
 {const o=musKey;musKey=function(){return musMis()||o.apply(this,arguments)}}
+
+// ---- Walk look (graphics, 9 Dec 2026): PROTOTYPE, off in play until the user has seen it. The user liked the textures and
+// the forms of a retro sci-fi shooter's interiors and wants the same richness in the walk-around while keeping our sci-fi look
+// (no low resolution, no reduced palette). Two parts, each behind its own switch; nothing here touches where you stand, what
+// blocks you, a store or a message, and flight draws exactly as before (the shader's uTx stays zero outside a walk).
+//  - textures: the mesh shader's uTx paints the room meshes with floor plates (seams, rivets, some grating), wall panels in
+//    staggered rows (a lit top edge, a shadowed foot, vents, darker skirting), ceiling panels, a chunky texel grain and grime,
+//    all worked out from the mesh's own coordinates; glowing parts are left clean. People, robots and hulls are not painted.
+//  - forms: chunkier architecture added while a room is built (iwBuild's wall, door and ceiling hooks in IW_ART): a deep
+//    plinth, ribs with a foot and a collar every few metres, a 45 degree haunch where wall meets ceiling, a conduit along the
+//    top, heavy ceiling beams, and a stepped surround on every door. All of it stays within 0.3 m of a wall (you walk 0.4 m
+//    off it), above head height or around a door's own frame, so nothing new stands in your way.
+// Switches: WKLOOK.on (everything), .tex, .forms; try it with ?walklook=1 on the page, or wlSet(true|false) from the console.
+const WKLOOK={on:false,tex:true,forms:true,
+  // texture: amount (0 to 1), texels per metre (the grain's size), grain strength, grime strength
+  tx:[1,24,.04,.16]};
+try{if(/[?&]walklook=1/.test(location.search))WKLOOK.on=true}catch(e){}
+const WKLS={rm:null};
+// switch it at run time: the room you stand in is rebuilt so the forms come and go too
+function wlSet(on){WKLOOK.on=!!on;try{if(LR){LR.rm=null}if(HT){HT.rm=null}}catch(e){}return WKLOOK.on}
+function wlTexOn(m){if(!PM.u.uTx)return;const k=WKLOOK.tx;G.uniform4f(PM.u.uTx,k[0],k[1],k[2],k[3])}
+function wlTexOff(){try{if(PM.u.uTx){G.useProgram(PM.p);G.uniform4f(PM.u.uTx,0,0,0,0)}}catch(e){}}
+// only the room's own meshes are painted: drawMesh turns the texture on for them and off for everything else (people, hulls)
+{const o=drawMesh;drawMesh=function(m){if(WKLS.rm){const on=m===WKLS.rm||m===WKLS.rm2;if(on!==WKLS.cur){WKLS.cur=on;if(on)wlTexOn();else G.uniform4f(PM.u.uTx,0,0,0,0)}}return o.apply(this,arguments)}}
+function wlWrapDraw(fn,get){return function(){const live=WKLOOK.on&&WKLOOK.tex&&PM&&PM.u.uTx;if(live){const H=get();WKLS.rm=H&&H.rm||null;WKLS.rm2=null;WKLS.cur=null}
+  try{return fn.apply(this,arguments)}finally{if(live){WKLS.rm=null;WKLS.cur=null;wlTexOff()}}}}
+lrDrawRoom=wlWrapDraw(lrDrawRoom,()=>LR);
+htDrawRoom=wlWrapDraw(htDrawRoom,()=>HT);
+// ---- forms. Long pieces are cut into lengths of at most 2.9 m so the prop-art pass chamfers every one of them
+function wlRun(a,b,fn){const L=b-a;if(L<.05)return;const n=Math.max(1,Math.ceil(L/2.9)),s=L/n;for(let i=0;i<n;i++)fn(a+s*(i+.5),s-.02)}
+const wlQ45=(hz)=>hz?qAxis(1,0,0,Math.PI/4,q0()):qAxis(0,0,1,Math.PI/4,q0());
+{const o=IW_ART.walls;IW_ART.walls=function(x){const r=o.apply(this,arguments);try{if(WKLOOK.on&&WKLOOK.forms)wlWall(x)}catch(e){lrErr(e)}return r}}
+function wlWall(o){const{bx,S0,R,hz,f,N,a,b,y0}=o,nn=hz?N[2]:N[0],H0=R.h,y1=y0+H0,MT=S0.metal,DK=S0.dark,TR=S0.trim,
+    P=(al,y,w,h,col,dp,th,q,em)=>{const p=f-nn*dp;if(hz)bx(al,y,p,w,h,th,col,em,q);else bx(p,y,al,th,h,w,col,em,q)};
+  const a0=a+.12,b0=b-.12;if(b0-a0<.6)return;
+  // the plinth: a deep, dark foot along the wall with a lighter lip
+  wlRun(a0,b0,(m,w)=>{P(m,y0+.21,w,.42,scaleC(DK,1.15),.1,.2);P(m,y0+.44,w,.05,scaleC(TR,.9),.13,.06)});
+  // the haunch: a 45 degree block along the wall's head, and a conduit pair under it
+  if(H0>=2.8&&!R.noceil){const q=wlQ45(hz);wlRun(a0,b0,(m,w)=>{P(m,y1-.02,w,.5,scaleC(MT,.92),.02,.5,q);P(m,y1-.62,w,.1,scaleC(MT,.7),.08,.1);P(m,y1-.78,w,.07,scaleC(S0.acc,.5),.07,.07)})}
+  // ribs: a pilaster with a foot and a collar, and a lit slot in it, every three metres or so
+  if(b0-a0<1.3)return;const n=Math.max(1,Math.floor((b0-a0)/2.9));const lit=IW_ART.lit?IW_ART.lit(S0):S0.lightC;
+  for(let i=0;i<=n;i++){const al=a0+.55+(b0-a0-1.1)*i/n;P(al,y0+H0/2,.34,H0-.02,scaleC(MT,1.04),.1,.2);P(al,y0+.32,.48,.64,scaleC(DK,1.05),.14,.28);P(al,y0+Math.min(2.45,H0-.6),.46,.2,TR,.14,.26);
+    if(!R.dimw)P(al,y0+1.45,.06,.9,lit,.205,.02,null,.8)}}
+{const o=IW_ART.truss;IW_ART.truss=function(x){const r=o.apply(this,arguments);try{if(WKLOOK.on&&WKLOOK.forms)wlBeams(x)}catch(e){lrErr(e)}return r}}
+// heavy beams across the ceiling (where the room has its light truss), with a chamfered cap where each meets the wall
+function wlBeams(o){const{bx,R,nx,w,d,S0}=o;if(R.h<3.4)return;const y1=R.y+R.h,MT=scaleC(S0.metal,.95),DK=S0.dark;
+  for(let i=1;i<nx;i++){const x=R.x0+w*i/nx;wlRun(R.z0+.1,R.z1-.1,(m,l)=>bx(x,y1-.24,m,.36,.48,l,MT));for(const z of[R.z0+.35,R.z1-.35])bx(x,y1-.6,z,.5,.3,.5,DK)}}
+{const o=IW_ART.door;IW_ART.door=function(x){const r=o.apply(this,arguments);try{if(WKLOOK.on&&WKLOOK.forms)wlDoor(x)}catch(e){lrErr(e)}return r}}
+// a stepped surround round every door: thick outer jambs and a heavy lintel, both sides of the wall
+function wlDoor(o){const{bx,D,hz,t,col,h,S0}=o,th=t+.16,ow=D.w/2+.24+.16,ht=Math.min(h+.1,6),c=scaleC(col,.85);
+  for(const s of[-1,1]){if(hz)bx(D.c+s*ow,D.y+ht/2,D.z,.32,ht,th,c);else bx(D.x,D.y+ht/2,D.c+s*ow,th,ht,.32,c)}
+  if(hz)bx(D.c,D.y+ht+.08,D.z,D.w+.48+.64,.16,th,c);else bx(D.x,D.y+ht+.08,D.c,th,.16,D.w+.48+.64,c)}
 
 //@src 17_main.js
 // ============================================================ main loop
