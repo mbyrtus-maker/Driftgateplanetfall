@@ -6194,3 +6194,24 @@ hunt ("A new on-foot chain"). For assassinations: a leader or CEO can be hit on 
   fall (`MAS.frame`) and its grudge goes on the framed power; nobody hunts you. Identified, the framing fails and the heat is yours.
 - **Caught:** the cell, as on any quiet run.
 - **Storyline:** Act V, "Kill a leader or a CEO on foot, and get out".
+
+### Walk around step 8b: colony wars on foot (the user, 8 Dec 2026; building)
+The user's answers: "One fight per drop zone"; beside you, "Your side's companies there"; "Objectives shift the numbers"; "Both"
+sides; drawn in "The colony's own streets". File `src/js/16…yn_cwar.js`, test `tools/tests/cwar.py`. Untuned: `MCW`.
+- **Going in:** in a colony's ground war (the existing planet-war rules), set down at a drop zone as a side's pilot (your
+  colony, your sworn side's, or a side that hired you). F lands your troops and supplies as before; with nothing aboard, F
+  takes you in on foot.
+- **The fight:** the boarding engine's combat in that colony's own district streets (the drop zones are dealt round the
+  districts), your side's companies at that zone beside you (one squad at a time, the next following when it falls), the other
+  side's companies at that zone holding the district. No civilians; barricades for cover. Losses come off the zone's real
+  counts when you come out.
+- **Objectives** (a few per fight, seeded): **an artillery post** (F: spike it; the other side loses `MCW.art` of its
+  companies at the zone), **a shield generator** (F: charges; their fortification down, `MCW.shield`), **a supply drop** (F:
+  take it: their food and medicine at the zone move to your side's: a real transfer, nothing made), **the wounded** (F: get them
+  out; `MCW.wounded` of the companies your side lost in this fight come back), **a mounted gun** (F: take it; the other side
+  loses `MCW.gun` companies). **The district's key building** (the colony hall or the spaceport): with the district clear of the
+  other side, F takes the zone for your side.
+- **Out:** back to your lander (the way you came) at any time; losses count. Go down: your companies carry you out if any are
+  left, else you are taken (the colony's cell if the colony's side took you; else you wake at your ship).
+- Host only for now (co-op guests fight on in the abstract).
+- **Storyline:** Act VI (colonies), "Fight at a drop zone on foot".
