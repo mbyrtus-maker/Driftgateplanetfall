@@ -357,7 +357,7 @@ def pack():
             m=dict(old_idx[name])
             while len(blob)%4:blob+=b'\0'
             o=m['o'];m['o']=len(blob);blob+=old_blob[o:o+m['n']*20];idx[name]=m;continue
-        _BRD.LAST=None;_BRD.Mesh.AUTOSEAT=((kind=='ship' or name in SEAT_STRUCT) and not _os.environ.get('DG_NOSEAT'));_BRD.Mesh.SEATLOG=[] if _os.environ.get('DG_SEATLOG') else None;P,N,R=fn()
+        _BRD.LAST=None;_BRD.Mesh.AUTOSEAT=((kind=='ship' or name in SEAT_STRUCT) and not _os.environ.get('DG_NOSEAT'));_BRD.Mesh.CANOPY_ON=name not in ('dz_sovereign','dz_bastille','dz_cathedral');_BRD.Mesh.SEATLOG=[] if _os.environ.get('DG_SEATLOG') else None;P,N,R=fn()
         if _BRD.Mesh.SEATLOG:print(name,'seat log:',*_BRD.Mesh.SEATLOG,sep='\n   ')
         P=np.array(P,dtype=float).reshape(-1,3,3);meta=_BRD.LAST or {}
         allp=P.reshape(-1,3);lo,hi=allp.min(0),allp.max(0);c=(lo+hi)/2
