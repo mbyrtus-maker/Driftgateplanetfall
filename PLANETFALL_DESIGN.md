@@ -4581,6 +4581,23 @@ the Story's gold timed jobs (Phase 2).
 Matron too), choosing the three modules for each (Weapons variants, Payload loads, Hangar contents...), fully armed and
 loaded; and fly one yourself with a chosen fit. Built with the hull (stage 1-2), so every later stage can be tested at once.
 
+### The Armour Bay: a thirteenth corvette module (the user, 9 Dec 2026; built 9 Dec 2026)
+The user: "Create a new module for the Corvette that improves the armor hull and shield." Starting values, open to tuning:
+- **Armour Bay** (`cv_armour`, mass 3, a Corvette Part like the others): +25% hull, +25% shield capacity, and 4 points of
+  damage reduction on hull hits (hull damage taken x0.96). No seat, no console use. Stacks like Cargo Bays (two of a kind may
+  stack): each bay adds the same again. Mass 3 costs about 9% of speed per bay, like a Hangar or Troop Bay.
+- **Numbers on a grade-1 Halcyon Egret** (bare: 1,164 hull, 710 shield, 160 m/s): one bay 1,455 hull, 887 shield, 4% less hull
+  damage, 146 m/s; two 1,746 / 1,064 / 8% / 131 m/s; three 2,037 / 1,242 / 12% / 117 m/s. Three bays stay under an escort's
+  2,522 hull and 1,656 shield (a corvette does other hulls' roles slightly worse, never better), and a triple-armoured corvette
+  has no Weapons or Payload Bay, only the pilot's forward guns.
+- **Recipe:** 6 Alloy Plate, 1 Lattice, 1 Coil (base value about 405 cr, beside the Weapons Bay's 356 and the Stealth
+  Suite's 484). Fabricated at any dock and stocked now and then by the powers' home stations and the freeports, like the
+  other modules (no exception to the economy rule: built from their own stores).
+- **No grades** (corvette modules have none; the persistent copy's slot points don't apply to sockets).
+- **Its pod:** until it has its own model it borrows the Troop Bay's pod (`mdlHas` aliases `cvp_armour` to `cvp_troops`).
+  A dedicated pod is a job for the visuals bot.
+- Test: `tools/tests/cvarmour.py` (fabricate, fit three, stats, pod, an AI corvette with the fit, ledger exact).
+
 ### Pay by activity and risk (decided and built, 29 Nov 2026)
 The user: "Early hauling should be just under mining. Mid game mining and hauling should be about equal, late game hauling
 should clearly be more profitable than mining." ... combat "is the most fun activity so we need to incentivize the other two

@@ -13,15 +13,16 @@
 //  - the developer panel (Ctrl+Alt+D): fly one, and spawn friendly or enemy corvettes with the modules you pick.
 // What the modules do comes in later stages (sockets and fitting, then each module); for now they are drawn and carried.
 CLASSES.corvette={name:'Corvette',hull:600,shield:3,speed:.75,turn:1.0,weapon:1.15,cargo:40,drill:0,radius:53,rack:1,boost:.85,agile:.6,acc:.6,bcost:1.2,seats:4,swarm:2,
-  desc:'The biggest ship a pilot flies: a small capital with three module sockets (weapons, payload, hangar, tender, troops, cargo, smuggling, intel, stealth, booster, prospector, mining), each with its own crew seat. Forward guns, a missile rack and a swarm launcher for the pilot.'};
+  desc:'The biggest ship a pilot flies: a small capital with three module sockets (weapons, payload, hangar, tender, troops, cargo, smuggling, intel, stealth, booster, prospector, mining, armour), each with its own crew seat. Forward guns, a missile rack and a swarm launcher for the pilot.'};
 const CV={price:20000,plv:8,
-  // the twelve modules (the Mining Bay added 29 Nov 2026): the key, its name, what it does in a few words (PLANETFALL_DESIGN.md "Corvette modules")
+  // the thirteen modules (the Mining Bay added 29 Nov 2026, the Armour Bay 9 Dec 2026): the key, its name, what it does in a few words (PLANETFALL_DESIGN.md "Corvette modules")
   mods:[['weapons','Weapons Bay','A crewed turret: cannon, laser or point defence'],['payload','Payload Bay','Torpedoes, missiles or swarm volleys, crewed'],
     ['hangar','Hangar Bay','Two berths: drones, a fighter or your own ship'],['tender','Tender Bay','Repairs, rearms and charges ships within 400 m'],
     ['troops','Troop Bay','Three companies: take capital ships, board stations, depots and outposts, storm gates, land at drop zones'],['cargo','Cargo Bay','+80 t hold'],['smuggling','Smuggling Bay','30 t hidden from most scans'],
     ['intel','Intel Suite','Radar, market scan, claim marker, recon drones'],['stealth','Stealth Suite','Hidden beyond 900 m'],
     ['booster','Engine Booster','Faster, quicker to turn and to jump'],['prospector','Prospector','Finds gas bands and extraction sites'],
-    ['mining','Mining Bay','Four mining drones: they fan out and laser the ore you pick']],
+    ['mining','Mining Bay','Four mining drones: they fan out and laser the ore you pick'],
+    ['armour','Armour Bay','+25% hull and shields, 4% less hull damage']],
   // a line's sample fit (the approved sheets): what an AI corvette of that line carries unless told otherwise
   fit:{halcyon:['weapons','hangar','tender'],varkesh:['weapons','troops','payload'],ostrova:['intel','prospector','stealth'],freehold:['cargo','booster','smuggling']},
   mdl:{halcyon:'dz_egret',varkesh:'dz_mastiff',ostrova:'dz_chancel',freehold:'dz_yeoman',pirate:'dz_brigand',brood:'dz_matron'},
