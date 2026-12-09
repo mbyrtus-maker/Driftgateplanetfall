@@ -7063,3 +7063,20 @@ The user, after the bridge crew: "They are sitting on top of the chairs rather t
 - **Sitting:** the sitting loop keeps the hips 0.34 m behind the body's root and 0.56 m up; the crew were placed with the root on the seat, so they sat on the chair's back. The root now sits 0.3 m forward of the seat's centre and low (`BRCREW.fwd`, `BRCREW.y`), which puts the hips on the cushion and the back against the backrest.
 - **Waist and wrists** (`tools/people.py`): the gaps were the clothing's edges. Each region (sleeve, cuff, glove, collar, torso, belt band, trousers, boots) used to be decided per vertex by the bone that moves it most, a border that wanders vertex to vertex; the jacket and trousers, smoothed and stood off the body, then frayed along those borders into saw teeth that showed the body (or nothing) through them. Now the regions are straight cuts on the rest pose (`prule`): faces that cross a cut are split along it (`pcut`, after the suit is smoothed), each face takes one region, and a corner shared by two regions is split. A garment's edge keeps to the body, with the smoothing coming in over three rings of points; the stand-off push is blended between bones instead of stepping at each bone's border. The body stays whole under the clothes (set 8 mm in), so a lifted hem shows the body in the same colour, never a hole. The separate belt shell is left off (its edge frayed over the band; the waist band is the belt).
 - Pack size: about 1.58 MB of text (was 1.13 MB) for the extra cut faces.
+
+### The menus in the journal's datapad look (Matt, 9 Dec 2026; built, `899_menulook.js`)
+Matt: "Compared to the journal, the menu system of standard docking now looks dated. Please update the menus in the game to
+reflect the journal type look and feel."
+- **Looks only.** One style sheet, loaded last (`899_menulook.js`); no markup, action, tab or key changes. Every button, tab,
+  number key and Esc works as before.
+- **Where:** every console sheet (the dock, the Galaxy map, the Company screen, the Pilot's Manual, the leaderboard, the start
+  and win screens, the capital bridge consoles), the on-foot panels (`#lrMenu` unless it holds the journal, `#htMenu`, the
+  news panels) and the Comms menu.
+- **The look, taken from the journal (`887_journal.js`):** dark navy glass with scan lines, a cyan edge with cut corners and
+  lit corner bars; the title glows; the subtitle and the header figures' labels in mono capitals; the dock's seven tabs and
+  the company and bridge tabs as the journal's segmented, slanted tabs (the lit one cyan, the number key a cyan badge);
+  the dock's second row of tabs and the view switches inside a tab (market Table, company Summary/Income, job filters) as a
+  quieter mono strip; section heads (`.h3`) in mono cyan capitals over a fading rule; outlined cyan buttons; cards and job
+  rows as glass rows with a lit left edge; tables with mono heads and a lit row on hover; cyan-edged inputs and scrollbars.
+- **Kept:** faction colours on titles and names, amber for credits, pay and the main action (Launch, Show me the job, buy
+  buttons), red for danger, any colour a card sets on itself.
