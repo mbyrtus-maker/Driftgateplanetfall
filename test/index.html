@@ -39000,7 +39000,7 @@ function brCrewDraw(BM){const B=W.bridge;if(!B||!B.f||!WKLOOK.on||!WKP.ready||WK
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'321f6ed17b',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'869b5e737e',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
@@ -40159,6 +40159,15 @@ function srvCwEnter(m){const Y=m.M.cw,c=coById(Y.cid);if(!c||LR){netSend({t:'bdl
 function srvEndAll(){let n=0;for(const R of Object.values(SRUN)){if(R.fin)continue;n++;R.res='retreat';R.msg='The galaxy server is restarting: you are back aboard your ship.';
     srvIn(R,()=>{try{bdEnd(LR,'retreat')}catch(e){lrErr(e)}if(LR===R.H)lrLeave(true)});srvFinish(R)}
   for(const pid of Object.keys(SASB)){const X=SASB[pid],P=S.pilots[pid];if(P)P.troops=(P.troops||0)+X.n;delete SASB[pid]}return n}
+
+// ---------------------------------------------------------------- the persistent copy's trimmed screens (the user, 9 Dec 2026)
+// "remove the boarding drill section on the overview" and the start screen's "Game length" step ("Can remove this on the
+// persistent server"). Only the cards go: the drill, the exercises and the on-foot loadout tab still work, and a persistent
+// galaxy still takes its never-ending length (906_ascend sets LEN_NEW).
+{const o=homeHtml;homeHtml=function(c,P,srcs,p){let h=o.apply(this,arguments);
+  try{h=h.replace(/<div class="rcard" style="margin-top:12px"><div class="rt"><span>Boarding drill<\/span>[\s\S]*?<div class="act">[\s\S]*?<\/div><\/div>/,'')}catch(e){console.error(e)}return h}}
+{const o=lenPickDraw;lenPickDraw=function(){const r=o.apply(this,arguments);
+  try{const el=$('glens');if(el){el.style.display='none';const a=el.previousElementSibling,b=el.nextElementSibling;if(a&&a.classList.contains('step'))a.style.display='none';if(b&&b.classList.contains('note'))b.style.display='none'}}catch(e){console.error(e)}return r}}
 
 //@src 17_main.js
 // ============================================================ main loop
