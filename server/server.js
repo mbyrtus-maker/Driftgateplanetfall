@@ -85,7 +85,7 @@ async function runHost(){
   await ev(INJECT);
   // the persistent test copy: the server's pilot records (tokens, Legend, bans) from disk
   if(await ev('typeof PERSIST!=="undefined"')){let pr={};try{if(fs.existsSync(PILOTS))pr=JSON.parse(fs.readFileSync(PILOTS,'utf8'))}catch(e){log('pilots.json could not be read:',e.message)}
-    await ev(`(()=>{const R=${JSON.stringify(pr)};for(const k of['tok','rec','ban'])PERSIST.srv[k]=R[k]||{};return 1})()`);isPersist=true;log(`Persistent test copy (build ${await ev('PERSIST.build')}): ${Object.keys(pr.rec||{}).length} pilot records.`)}
+    await ev(`(()=>{const R=${JSON.stringify(pr)};for(const k of['tok','rec','ban','dev'])PERSIST.srv[k]=R[k]||{};return 1})()`);isPersist=true;log(`Persistent test copy (build ${await ev('PERSIST.build')}): ${Object.keys(pr.rec||{}).length} pilot records.`)}
   // the galaxy from disk: the newest backup is put where the game keeps its own copy, so it continues from there
   if(fs.existsSync(LATEST)){const text=fs.readFileSync(LATEST,'utf8');await page.evaluate(([k,t])=>{localStorage.setItem(k,t)},[(await ev("SAVE_KEY.split('.')[0]"))+'.mp.'+slug,text]);
     try{const ck=JSON.parse(text);log(`Continuing galaxy ${ck.gid} from the backup (game time ${(ck.T/3600).toFixed(1)} h).`)}catch(e){}}
@@ -115,6 +115,8 @@ async function runHost(){
       try{await page.evaluate(()=>{for(const k of Object.keys(localStorage))if(/\.mp\./.test(k))localStorage.removeItem(k)})}catch(e){}
       throw Object.assign(new Error('reset'),{retry:1,fresh:true})}
     if(restoreReq){const f=restoreReq;restoreReq=null;fs.copyFileSync(f,LATEST);log('Restoring the galaxy from '+path.basename(f)+'…');throw Object.assign(new Error('restore'),{retry:1,fresh:true})}
+    // a developer pilot's "Reset galaxy" in the developer panel (942_devadmin.js) asks for the same reset as the command
+    if(isPersist){try{if(await ev('(()=>{const r=PERSIST.req;PERSIST.req=null;return r==="resetgalaxy"})()')){log('Reset galaxy, asked from the developer panel.');resetReq=true;continue}}catch(e){}}
     try{s=JSON.parse(await ev('srvStatus()'))}catch(e){throw Object.assign(new Error('Lost the game page: '+e.message),{retry:5})}
     const who=s.pilots.join(', ');if(who!==known){known=who;log(`Pilots online: ${s.pilots.length?who:'none'}`);await backup(page);lastB=Date.now()}
     if(Date.now()-lastLog>=600e3){lastLog=Date.now();log(`Game time ${(s.T/3600).toFixed(2)} h · systems ${Object.entries(s.counts).map(([k,v])=>k+' '+v).join(', ')||'none held'} · pilots ${s.pilots.length} online, ${s.known} known`)}
@@ -151,7 +153,7 @@ async function shutdown(){if(downDone)return;downDone=true;stopping=true;
   if(page){await backup(page,'shutting down');try{await ev('(()=>{const ck=hostSave();for(const c of readyCl()){if(ck)send(c.L,{t:"ckpt",ck});send(c.L,{t:"hostquit"})}return 1})()');await sleep(800)}catch(e){}}
   await closePage();try{if(browser)await browser.close()}catch(e){}if(local)local.srv.close();log('Server stopped.');process.exit(0)}
 // ---------------------------------------------------------------- admin console (type in the server window)
-const HELP='Commands: who · say <message> · kick <callsign> · ban <callsign> · unban <callsign> · release <callsign> (let the pilot join from a new device) · resetpilot <callsign> · resetpilots confirm · saves · restore <hourly save name> · resetgalaxy confirm (a brand-new galaxy on the same code; the old one is archived) · help';
+const HELP='Commands: who · say <message> · kick <callsign> · ban <callsign> · unban <callsign> · release <callsign> (let the pilot join from a new device) · resetpilot <callsign> · resetpilots confirm · dev <callsign> (let a pilot use the developer tools, Ctrl+Alt+D) · undev <callsign> · dev (list them) · saves · restore <hourly save name> · resetgalaxy confirm (a brand-new galaxy on the same code; the old one is archived) · help';
 if(process.stdin.isTTY||process.env.DG_ADMIN_STDIN){const rl=require('readline').createInterface({input:process.stdin});
   rl.on('line',async line=>{const m=/^\s*(\S+)\s*(.*)$/.exec(line);if(!m)return;const cmd=m[1].toLowerCase(),arg=m[2].trim();
     try{if(cmd==='help'){log(HELP);return}
@@ -169,7 +171,7 @@ if(process.stdin.isTTY||process.env.DG_ADMIN_STDIN){const rl=require('readline')
       if(cmd==='eval'&&process.env.DG_TEST_EVAL){log('EVAL '+String(await ev(arg)));return}
       if(!isPersist&&cmd!=='who'){log('Admin commands other than who, saves and restore need the persistent test copy (game test or test-local).');return}
       if(cmd==='who'&&!isPersist){log('Online: '+(JSON.parse(await ev('srvStatus()')).pilots.join(', ')||'nobody'));return}
-      if(['say','who','kick','ban','unban','release','resetpilot','resetpilots'].includes(cmd)){log(await ev(`pstAdmin(${JSON.stringify(cmd)},${JSON.stringify(arg)})`));if(cmd!=='say'&&cmd!=='who')await backup(page);return}
+      if(['say','who','kick','ban','unban','release','resetpilot','resetpilots','dev','undev'].includes(cmd)){log(await ev(`pstAdmin(${JSON.stringify(cmd)},${JSON.stringify(arg)})`));if(cmd!=='say'&&cmd!=='who'&&!(cmd==='dev'&&!arg))await backup(page);return}
       log('Unknown command. '+HELP)}catch(e){log('Command failed:',e.message)}})}
 process.on('SIGINT',()=>{log('Stopping (saving first)…');shutdown()});process.on('SIGTERM',()=>shutdown());process.on('SIGHUP',()=>shutdown());
 main().catch(e=>{console.error(e);process.exit(1)});
