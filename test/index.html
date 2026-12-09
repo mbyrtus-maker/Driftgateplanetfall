@@ -38816,7 +38816,7 @@ function wgMuzzle(k,pal){const g=new GB(),rx=qAxis(1,0,0,Math.PI/2,{x:0,y:0,z:0,
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'7a48ecc972',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'aabbe2cadc',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
@@ -39845,6 +39845,66 @@ for(const D of[DR_SITE.def,CW_SITE.def]){const o=D.panelAct;D.panelAct=function(
 {const d=BD_SHIP.def,o=d.use;d.use=function(H,s){if(srvLead(H)&&s&&!s.retreat){netSend({t:'sruse',i:H.st.indexOf(s),id:s.id});return true}return o.apply(this,arguments)}}
 // the leader's HUD on a stealth run: the stealth HUD, without "with the host"
 {const d=BD_SHIP.def,o=d.bdHud;d.bdHud=function(H,c,SF){if(srvLead(H)&&H.mis.stealth&&H.bd&&H.bd.stl){try{stlHud(H,c,SF)}catch(e){lrErr(e)}return}return o.apply(this,arguments)}}
+// ---- stage 4: boarding from a guest's own Assault Bay or Troop Bay. In co-op a guest could only join the host's boarding; here
+// the guest picks at the hull as a solo pilot does: send the companies (the short fight, worked by the server for that pilot) or
+// go with them (a boarding run on the server, the guest leading, others in reach can join it as in co-op).
+const SASB={};
+function srvBdTgt(m){if(m.sid){const E=W.stationEnt;return E&&E.rec&&E.rec.sid===m.sid&&E.rec.hull>0?E:null}return bdcTgtLocal({tok:m.tok})}
+function srvBdT(e){if(!e)return null;if(e.rec)return{k:e.rec.kind==='core'?'core':'depot',e,name:e.name||e.rec.name,r:e.r||240};return{k:'frigate',e,name:e.name||'capital ship',r:e.st.radius}}
+function srvBdReach(t,cv){const p=W.player;if(!p||!t)return false;if(cv&&t.k==='frigate')return typeof cvBoardable==='function'&&cvBoardable(p,t.e);return d3(t.e,p)-t.r<=Math.max(120,t.r*.6)+40}
+function srvBoard(c,m){const pid=c.pid,P=S.pilots[pid],no=s=>{try{send(c.L,{t:'bdno',m:s})}catch(e){}};if(!P)return;
+  if(SRUN[pid]||SASB[pid])return no('Your companies are already across.');if(P.docked)return no('Launch first.');
+  if(m.k==='bd'&&Object.keys(SRUN).length>=SRV.max)return no('The galaxy server is running as many boardings and walks as it can just now: try again in a minute.');
+  let R=null,msg='';const oL=LR;LR=null;
+  try{runAs(pid,()=>{const oBd=W.bdOn,oAsb=W.asb;W.bdOn=null;W.asb=null;
+      try{const t=srvBdT(srvBdTgt(m));if(!t||!asbTargets().concat(m.cv?[t]:[]).some(x=>x.e===t.e)){msg='Nothing in reach to board.';return}
+        if(!srvBdReach(t,m.cv)){msg='Out of reach: close on her hull again.';return}if(!(P.troops>0)){msg='No companies aboard.';return}
+        if(m.k==='asb'){const p=W.player,rv=hyp(p.vx-(t.e.vx||0),p.vy-(t.e.vy||0),p.vz-(t.e.vz||0));if(rv>ASB.relV){msg=`Too fast to board: match speed (${Math.round(rv)} m/s, under ${ASB.relV}).`;return}
+          if((t.k==='core'||t.k==='depot')&&!P.sworn&&!(t.e.rec&&t.e.rec.was)){msg='An unsworn pilot can\'t hold a station: swear to a power first.';return}
+          const n0=P.troops;P.troops=0;SASB[pid]={t,n:n0,t0:W.t,sid:P.sector};msg='ok:'+`Boarding ${t.name}: ${n0} compan${n0===1?'y':'ies'} away.`;return}
+        if(!bdCanWalk(t)){msg=t.k==='frigate'?'She can\'t be boarded.':'An unsworn pilot can\'t hold a station: swear to a power first.';return}
+        if(t.k==='frigate'&&m.cv&&typeof cvCapRoom==='function'){const why=cvCapRoom(t.e.tok);if(why){msg='Troops stand down: '+why;return}}
+        const og=bdGrenPick,gs=BRD.gren.order.includes(m.gsel)?m.gsel:'frag';bdGrenPick=()=>gs;W.bdVia=m.cv?'cv':'asb';
+        try{if(bdBoardGo(t)&&LR)R={pid,c,k:'bd',H:LR,wkOn:W.wkOn,bdOn:W.bdOn,lastU:W.t,fxq:[],evq:[]};else msg='The boarding tube would not seal: try again.'}finally{bdGrenPick=og}}
+      finally{if(R&&LR===R.H){}W.bdOn=oBd;W.asb=oAsb}})}
+  catch(e){lrErr(e);msg=msg||'The boarding would not start.'}finally{LR=oL}
+  if(msg.startsWith('ok:')){srvSayFlash(c,msg.slice(3));return}
+  if(!R)return no(msg||'The boarding would not start.');
+  R.H.srv={pid};SRUN[pid]=R;const H=R.H,Mi=H.mis,st=R.bdOn.st;
+  send(c.L,{t:'bdin',srv:1,M:{kind:Mi.kind,lvl:Mi.lvl||0,name:Mi.name,owner:Mi.owner,tier:Mi.tier||0,seed:Mi.seed!=null?Mi.seed:st.seed},tgt:{tok:st.tok,sid:st.sid},n:st.n,x:H.x,z:H.z,host:P.name||'you'})}
+function srvSayFlash(c,s){try{send(c.L,{t:'srflash',m:s})}catch(e){}}
+// the sent companies' short fight, for each pilot who sent one (the solo game's own fight, that pilot's world swapped in)
+function srvAsbTick(){for(const pid of Object.keys(SASB)){const X=SASB[pid],P=S.pilots[pid];if(!P||P.sector!==X.sid){delete SASB[pid];continue}
+    runAs(pid,()=>{const o=W.asb;W.asb=X;try{asbTick()}catch(e){lrErr(e)}finally{if(!W.asb)delete SASB[pid];W.asb=o}})}}
+{const o=step;step=function(dt){const r=o.apply(this,arguments);try{if(srvOn()&&Object.keys(SASB).length)srvAsbTick()}catch(e){lrErr(e)}return r}}
+// a boarding run on the server: the hull it rides (the target moves), the companies' count kept on the boarding, and its end when
+// the target is gone (as the solo game's hold does); a leader who goes down pays the ransom as a co-op guest does
+function srvBdHold(R){const X=W.bdOn,H=LR;if(!X||!H||!X.e)return;const e=X.e;if(H.O){H.O.x=e.x;H.O.y=e.y+BD_UP;H.O.z=e.z}if(H.bd){X.st.A=H.bd.A;X.st.G=H.bd.G}}
+function srvBdAfter(R){const X=W.bdOn;if(X&&!X.fin&&!X.coop&&LR!==R.H){try{bdBoardDone({res:'retreat',A:X.st.A,G:X.st.G})}catch(e){lrErr(e)}}
+  if(W.bdCell){try{bdRansom()}catch(e){lrErr(e)}}if(W.bdOn&&W.bdOn.fin)W.bdOn=null}
+{const o=srvIn;srvIn=function(R,fn){if(R.k!=='bd')return o.apply(this,arguments);return o.call(this,R,()=>{let r;try{srvBdHold(R);r=fn()}finally{try{srvBdHold(R);srvBdAfter(R)}catch(e){lrErr(e)}}return r})}}
+// neither ship is hurt while the companies are across (the solo hold)
+{const o=damageShip;damageShip=function(e){if(srvOn()&&e)for(const R of Object.values(SRUN))if(R.bdOn&&R.bdOn.e===e&&!R.fin&&!R.bdOn.fin)return;return o.apply(this,arguments)}}
+// the server's word for the board choice
+{const o=hostRecv;hostRecv=function(L,m){if(srvOn()&&m&&m.t==='srbd'){const c=MP.cl[L.peer];if(c&&c.ready)try{srvBoard(c,m)}catch(e){lrErr(e)}return}
+  // a pilot in reach joining a guest's boarding (the co-op join, on the run they join)
+  if(srvOn()&&m&&m.t==='bdjoin'&&!m.st&&!m.wk){const c=MP.cl[L.peer];const F=c&&c.ready&&Object.values(SRUN).find(R=>!R.fin&&R.k==='bd'&&R.bdOn&&(m.sid?R.bdOn.st.sid===m.sid:R.bdOn.st.tok!=null&&R.bdOn.st.tok===m.tok));if(F){srvIn(F,()=>bdcJoin(c,m));return}}
+  return o.apply(this,arguments)}}
+// ---- the guest: the choice at the hull, as a solo pilot's, its pick sent to the server
+// (a guest's capital ships come in the world copy's list of others' entities as well as its own)
+function srvAsbNear(){const p=W.player,L=asbTargets(),P=S.player;if(P.cls!=='corvette')for(const e of Object.values(W.pup||{}))if(e&&e.role==='frigate'&&e.alive&&!L.some(t=>t.e===e)&&hostile('player',e.side)&&(e.shield||0)<=1&&e.st&&e.hull<e.st.hull*.5)L.push({k:'frigate',e,name:e.name||'capital ship',r:e.st.radius});
+  let b=null,bd=1e9;for(const t of L){const d=d3(t.e,p)-t.r;if(d<bd){bd=d;b=t}}return b?{t:b,d:bd}:null}
+function srvBdAskOK(){const p=W&&W.player,P=S&&S.player;return!!(srvCl0()&&p&&P&&!P.docked&&!W.dead&&!LR&&!W.bdOn&&!pfIn(p))}
+{const o=asbKey;asbKey=function(){try{if(srvBdAskOK()){if(W.bdAsk&&W.bdAsk.srv)return bdAskPick('send');if(W.bdAsk||bdcCanJoin()||wkcJoinKey())return o.apply(this,arguments);
+      const P=S.player,n=srvAsbNear();if(n&&n.d<=Math.max(120,n.t.r*.6)){if(!(P.troops>0))return o.apply(this,arguments);let walk=false;const oc=NET.cl;NET.cl=false;try{walk=bdCanWalk(n.t)}finally{NET.cl=oc}
+        if(!walk){netSend({t:'srbd',k:'asb',tok:n.t.e.tok?n.t.e.tok.id:n.t.e.tokId,sid:n.t.e.rec?n.t.e.rec.sid:null});return true}
+        W.bdAsk={e:n.t.e,t0:W.t,srv:1};SFX.ping&&SFX.ping();return true}}}catch(e){lrErr(e)}return o.apply(this,arguments)}}
+{const o=cvTroopHatch;cvTroopHatch=function(){if(!srvCl0())return o.apply(this,arguments);const oc=NET.cl;NET.cl=false;let r;try{r=o.apply(this,arguments)}finally{NET.cl=oc}if(r===''&&W.bdAsk)W.bdAsk.srv=1;return r}}
+{const o=bdAskPick;bdAskPick=function(k){const A=W&&W.bdAsk;if(!A||!A.srv)return o.apply(this,arguments);W.bdAsk=null;if(k==='cancel'){flash('Boarding called off.');return true}
+  const e=A.e,tgt={tok:e.tok?e.tok.id:e.tokId,sid:e.rec?e.rec.sid:null};W.bdVia=A.cv?'cv':'asb';
+  netSend({t:'srbd',k:k==='go'?'bd':'asb',...tgt,cv:A.cv?1:0,gsel:bdGrenPick()});flash(k==='go'?'Going across…':'Companies away…');return true}}
+{const o=clientRecv;clientRecv=function(m){try{if(m&&m.t==='srflash'){flash(String(m.m||''));return}}catch(e){lrErr(e)}return o.apply(this,arguments)}}
+{const o=bdAskTgt;bdAskTgt=function(A){if(A&&A.srv&&!A.cv&&srvCl0()){const n=srvAsbNear();return n&&n.t.e===A.e&&n.d<=Math.max(120,n.t.r*.6)?n.t:null}return o.apply(this,arguments)}}
 
 //@src 17_main.js
 // ============================================================ main loop
