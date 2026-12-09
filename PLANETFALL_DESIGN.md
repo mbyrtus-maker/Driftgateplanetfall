@@ -6993,3 +6993,36 @@ console commands (the server has no other screen):
   token and joins next time as a brand-new pilot (Legend from nothing); a device still using the old id is refused with the same
   message. Test: `tools/tests/persist_server.js` (31 checks).
 
+
+### Boarding the Brood Queen (9 Dec 2026, persistent-server thread; test copy only)
+The user approved Fable's art for her defenders, her insides and her on foot, and the boss phases ("Approved"), then "Go". Built in
+`src/persist/930_queenboard.js` on the boarding (`691_boarding.js`), as the other on-foot missions are: `mis.queen` on `BD_SHIP` and
+wrappers that act only for it. Numbers are in `QB` and untuned.
+- **The way in:** only through a torn bladder (one or more of her four), at her hull with your companies, on foot (key 2). Sending
+  companies in alone (key 1) and a corvette's troop landings are refused: she is killed, not captured. No assault-bay breach: you
+  start in the torn bladder. A guest asks the host (`qbask`), which checks her, takes their companies and answers (`qbok`); the guest
+  fights her in their own game and reports the end (`qbend`), and the host settles it. No co-op joins aboard her yet.
+- **Her insides (`BDL.queen`):** torn bladder, acid gut, Brood nursery, spinal passage, guard cells, throne chamber (42 m long, 14 m
+  high). Four living membranes, opened only by the torch or a breaching charge: nothing to hack, and the hack kit, key ring, disguise
+  and cloner do nothing in her.
+- **Her defenders (`QB.k`):** mites (30 hp, fast biters), spitters (keep their distance; acid that also eats armour), warriors (heavy;
+  blasts do 30%), the Royal Guard (elite; fall back to their cells when badly hurt; blasts do 50%). Her garrison is 5 companies plus
+  one per 1,500 t of the Brood's biomass (at most 9), x (0.4 + her hull left), as every boarding's is; a company is four slots and a
+  mite fills half of one. The dead regrow in rooms you have cleared and left (one every 30 s, up to half as many again).
+- **The throne chamber:** (1) Her four crown sacs (300 each) are the targets; her Maw sprays acid where one of you stands (a pool after
+  a 1.2 s warning, 14 a second, 6 s) and four spitters guard her. (2) Six Royal Guard step out of the walls and mites drop from her hips
+  (three every 9 s, up to 12). (3) Her cisterns tear and the chamber floods with acid (5 a second on the floor); two ribs stand clear of
+  it (walk up their ends), and her heart (1,500) is bare. Its death wins.
+- **Her death on foot (`qbWin`):** she dies as in flight (`dvqDie`, her store falls as wreckage) and the Devouring ends at once. The
+  Brood wither galaxy-wide: every Brood ship in an open system dies as if shot down, every Brood capital token, garrison and miner
+  dies with its kit falling as wreckage, every Bloom Node is razed, and the Brood's stores fall as wreckage at the hive. The hive goes
+  dormant for 3 to 7 days (`S.brDorm`): it cannot be razed, and its stores are swept to wreckage while it sleeps. It wakes with six
+  grazers (the free starter miners' exception). Every pilot aboard earns Queenslayer (Legendary) and 3 Legend points (an
+  Ascendancy gives 1). The ledger is exact throughout.
+- **Art:** the creatures, her body, the ribs, the acid and the flood are drawn as stand-ins; Fable's models (`tools/queen_foot.py`)
+  replace them through `QB_ART`.
+- **Test:** `tools/tests/persist_queenboard.js` (31 checks: no way in until a bladder tears, the layout, membranes, defenders, the three
+  phases, acid and flood damage, the ribs, her death and the withering with the ledger exact, dormancy and waking, a guest's ask and
+  end through the host).
+- **Not yet:** a guest's side end to end through the server (the host's handlers are tested; the guest's entry is not); co-op aboard
+  her; tuning.
