@@ -38451,6 +38451,13 @@ function wlPersonAt(H,s){const L=H.Pl&&H.Pl.npc;if(!L)return null;let b=null,bd=
 {const o=iwBuild;iwBuild=function(P){try{if(P&&P.st){for(const s of P.st){if(s._wlNL){s.nolabel=s._wlNL0;s._wlNL=0}
     if(!WKLOOK.on||s.nolabel||s.kiosk)continue;const y=s.y||0;if((P.npc||[]).some(n=>!n.path&&n.x!==undefined&&Math.abs((n.y||0)-y)<1.2&&Math.min(hyp(n.x-s.a[0],n.z-s.a[1]),hyp(n.x-s.x,n.z-s.z))<1.6)){s._wlNL=1;s._wlNL0=s.nolabel;s.nolabel=1}}}}catch(e){}
   return o.apply(this,arguments)}}
+// ---- ship bridges (the user, 9 Dec 2026: "Ok now improve the [bridges] in the same manner"): the capitals' bridges
+// (capBrMesh) and the corvette's bridge on foot (cvBrMesh) take the rooms' panels, plates and grime. They are drawn in
+// flight, outside the walk-around rooms, so their own meshes turn the texture on for that one draw; nothing else in the
+// flight view changes.
+{const o=capBrMesh;capBrMesh=function(){const m=o.apply(this,arguments);if(m)m._wlBr=1;return m}}
+{const o=cvBrMesh;cvBrMesh=function(){const m=o.apply(this,arguments);if(m)m._wlBr=1;return m}}
+{const o=drawMesh;drawMesh=function(m){if(!(m&&m._wlBr&&WKLOOK.on&&WKLOOK.tex&&PM&&PM.u.uTx))return o.apply(this,arguments);wlTexOn();try{return o.apply(this,arguments)}finally{G.uniform4f(PM.u.uTx,0,0,0,0);WKLS.cur=null}}}
 
 // ---- Walk people (graphics, 9 Dec 2026): PROTOTYPE, part of the walk look (WKLOOK.on, and its own switch WKLOOK.skin).
 // The user: "I feel like you can do the background but not the people. Is there a pack of assets we can use?", then chose
