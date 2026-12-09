@@ -7051,3 +7051,9 @@ GitHub Pages serves the repository's own name, `https://mbyrtus-maker.github.io/
 `DriftgatePlanetfall` returns 404. The galaxy server, its README and the test copy were fixed first (PR 45); the user chose to fix the
 live game too: `MP_HOME` (invite links and "Multiplayer runs from" in `15_multiplayer_dev.js`) and the full-screen hint in
 `13_hud_dock_map.js`. No identity changes (storage keys, host ids and topics are untouched).
+
+### Crew at the capitals' bridge stations (9 Dec 2026)
+The user: "On the bridges of capital ships have npcs sitting at each station", "not in the command chair though".
+- `901_bridgecrew.js`: a crew member sits at Helm, Weapons, Engineering and Comms on every capital's bridge (carrier, destroyer, escort; every line), drawn with the walk look's skinned people in the line's own uniform (officers and pilots, no helmets). They sit in the sitting loop with both hands on the console's desk (two-bone IK, `wpIK`) and a little typing (`BRCREW.tap`). The command chair stays empty: it is the player's.
+- Helm and Weapons already had seats; Engineering and Comms each get one, 2.9 m out on the line the console faces (as the forward seats are), with a solid circle in `BR_SOLID` so you walk round it. The consoles are still in reach from beside the seat.
+- Drawn only while you are aboard (right after the bridge mesh, in its frame), only with the walk look on; nothing else in flight changes (the flight frame is identical with it on and off). The bridge test's triangle cap went from 15,000 to 15,500 for the two new seats (Halcyon's bridges were 15,004 and 15,128).

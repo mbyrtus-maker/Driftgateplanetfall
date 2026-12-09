@@ -1,4 +1,4 @@
-# the capitals' bridges, one interior per line and class (capBrMesh): every mesh builds, stays under 15k triangles and is cached
+# the capitals' bridges, one interior per line and class (capBrMesh): every mesh builds, stays under 15.5k triangles (15k until the crew seats at Engineering and Comms, 9 Dec 2026) and is cached
 # under its own key; the plan the game walks (BRIDGE.cons, BR_SOLID, reach, the chair) is the same aboard all of them; screenshots
 import asyncio,os
 from playwright.async_api import async_playwright
@@ -14,7 +14,7 @@ async def main():
     print('meshes',await ev("""(()=>{const P=S.player,out=[],keys=new Set();W.capE={};for(const ln of['halcyon','varkesh','ostrova','freehold','pirate'])for(const cl of['carrier','frigate','escort']){
       if(ln==='freehold'){P.devFh=1;P.faction='freehold'}else if(ln!=='pirate'){P.devFh=0;P.faction=ln}
       const t={carrier:makeCarrier,escort:makeEscort,frigate:makeDestroyer}[cl]('player',W.sid,{});let e=W.ents.find(x=>x.tok===t)||spawnFrigate(t,true);if(ln==='pirate')e.fac='pirate';e.x+=4000*(Object.keys(W.capE).length+1);W.capE[ln+cl]=e;
-      const n0=Object.keys(MESH).length,m=bridgeMesh(e.fac,e),n=m.n/3;if(capBrLine(e)!==ln||capBrCls(e)!==cl)out.push('LINE '+ln+cl);if(n>15000||n<6000)out.push('TRIS '+ln+cl+' '+n);if(bridgeMesh(e.fac,e)!==m)out.push('CACHE '+ln+cl);
+      const n0=Object.keys(MESH).length,m=bridgeMesh(e.fac,e),n=m.n/3;if(capBrLine(e)!==ln||capBrCls(e)!==cl)out.push('LINE '+ln+cl);if(n>15500||n<6000)out.push('TRIS '+ln+cl+' '+n);if(bridgeMesh(e.fac,e)!==m)out.push('CACHE '+ln+cl);
       keys.add(Object.keys(MESH).find(k=>MESH[k]===m))}return(out.length?'BAD '+out:'ok')+' keys '+keys.size})()"""))
     print('walk',await ev("""(()=>{const e=W.capE.varkeshfrigate;enterBridge(e);const B=W.bridge,r=[];for(const c of BRIDGE.cons){B.x=c.x;B.z=c.id==='hatch'?c.z-3:c.z+(c.face?-3:0);if(c.id==='strat'){B.x=0;B.z=7}if(c.id==='cmd'){B.x=0;B.z=-3.6}if(c.id==='comms'){B.x=13;B.z=-.5}if(c.id==='eng'){B.x=-12.2;B.z=-6.5}const n=bridgeNear();r.push(c.id+(n&&n.id===c.id?'':'!'+(n&&n.id)))}
       B.x=.5;B.z=2;B.vx=B.vz=0;bridgeUpdate(.016);const d=Math.hypot(B.x,B.z-2);sitChair();const s=B.seat;closeConsole();return r.join(' ')+' table '+(d>=4.59)+' seat '+s+' stood '+!B.seat})()"""))
