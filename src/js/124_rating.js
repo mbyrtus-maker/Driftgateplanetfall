@@ -19,7 +19,10 @@ function hullsAt(r){return Object.keys(HULL_RATING).filter(k=>HULL_RATING[k]===r
 {const o=openDock;openDock=function(){const had=S.player&&S.player.run;const r=o.apply(this,arguments);try{if(had&&!S.player.run)rpAdd(S.player,RATING.run,'a black-market run')}catch(err){}return r}}
 // ---- hulls by Rating: a yard won't sell a hull above your Rating (the free starters and the Wraith aside)
 function hullRatingOK(P,k){return S.unb||S.training||!!P.sworn||ratingOf(P)>=(HULL_RATING[k]||1)}
-{DOCK_ACT.on(["hull","hullsw","pup","upg"],o=>function(act,arg){if((act==='hull'||act==='hullsw')&&!hullRatingOK(S.player,arg)){dockErr=`The ${CLASSES[arg].name} needs Contractor Rating ${HULL_RATING[arg]} (you're ${ratingOf(S.player)}).`;return}
+// (Matt, 9 Dec 2026: "needs Contractor Rating 1 (you're 8)" on the corvette) what a hull you can't take needs, in words: a gate that
+// isn't the Rating (the corvette's Pilot level) wraps this so every message names the real one. long adds how it is earned.
+function hullNeed(P,k,long){return`Contractor Rating ${HULL_RATING[k]||1} (you're ${ratingOf(P)})${long?': earned by work for any power':''}`}
+{DOCK_ACT.on(["hull","hullsw","pup","upg"],o=>function(act,arg){if((act==='hull'||act==='hullsw')&&!hullRatingOK(S.player,arg)){dockErr=`The ${CLASSES[arg].name} needs ${hullNeed(S.player,arg)}.`;return}
   // (4 Nov 2026, a guest test) a part's next grade above your Rating says so, as a system's does (it said the part couldn't be upgraded further)
   if(act==='pup'&&!S.unb&&!S.training){const P=S.player,[g,i0]=String(arg).split(':'),F=fitOf(P),k=((g==='w'?F.w:F.u)||[])[+i0],t=(((g==='w'?F.g:F.ug)||[])[+i0]||1)+1;if(k&&k!=='land'&&k!=='claim'&&t<=MK_TOP&&t>gradeCap(P)){dockErr=`Grade ${t} parts need Contractor Rating ${GRADE_RATING[t]} (you're ${ratingOf(P)}).`;return}}
   if(act==='upg'&&!S.unb&&!S.training){const P=S.player,t=(P.tiers[arg]||1)+1;if(t>gradeCap(P)){dockErr=`Grade ${t} needs Contractor Rating ${GRADE_RATING[t]} (you're ${ratingOf(P)}).`;return}}return o.apply(this,arguments)},'124_rating');}

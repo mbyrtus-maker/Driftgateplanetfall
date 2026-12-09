@@ -41,7 +41,7 @@ function payFrom(P,to,n){if(P===S.player)return transfer('player',to,n);const k=
 function payTo(P,from,n){if(P===S.player)return transfer(from,'player',n);const k=pkeyOf(P);let got=0;runAs(k,()=>{got=transfer(from,'player',n)});return got}
 // ---- AI crews (abstract: they work while you're away, every minute of game time)
 function crewCap(R){return DEP.hangar0+((devOf(R).hangar)||0)}
-function crewHire(R,P,cls){R.crew=R.crew||[];if(R.crew.length>=crewCap(R))return`The hangar holds ${crewCap(R)} crew${crewCap(R)>1?'s':''}: add a hangar module for more.`;if(!hullRatingOK(P,cls))return`The ${CLASSES[cls].name} needs Contractor Rating ${HULL_RATING[cls]}.`;
+function crewHire(R,P,cls){R.crew=R.crew||[];if(R.crew.length>=crewCap(R))return`The hangar holds ${crewCap(R)} crew${crewCap(R)>1?'s':''}: add a hangar module for more.`;if(!hullRatingOK(P,cls))return`The ${CLASSES[cls].name} needs ${hullNeed(P,cls)}.`;
   const pr=Math.max(800,hullPrice(cls));if(P.credits<pr)return`A crew with a ${CLASSES[cls].name} costs ${fmt(pr)} cr.`;payFrom(P,'neutral',pr);eco(R,'hire',-pr,`hired a crew and a ${CLASSES[cls].name}`);
   const nm=pick(['Ash','Brannock','Cole','Dace','Ember','Fenn','Garrow','Hale','Iver','Juno','Kestrel','Lark','Maro','Nell','Orrin','Pike','Quill','Rook','Sable','Tamsin','Vale','Wren'])+' '+pick(['Ostler','Varga','Mire','Coyle','Strand','Holt','Dray','Penn','Rask','Tull']);
   R.crew.push({id:S.nextId++,name:nm,cls,job:blHull(cls)?'mine':isHaulCls(cls)?'haul':'guard',laid:false,hired:S.T});return`✓ ${nm} signs on with a ${CLASSES[cls].name}.`}

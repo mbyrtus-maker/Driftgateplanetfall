@@ -48,6 +48,7 @@ function cvLineFit(fac){return cvSockets(fac)?(CV.fit[fac]||CV.fit.halcyon).slic
 // ---- Pilot level 8: a corvette takes a seasoned pilot (Pilot level, not Contractor Rating)
 function cvPlvOK(P){return!!(S.unb||S.training||(pxOf(P)||{}).plv>=CV.plv)}
 {const o=hullRatingOK;hullRatingOK=function(P,k){if(k==='corvette'&&!cvPlvOK(P))return false;return o.apply(this,arguments)}}
+{const o=hullNeed;hullNeed=function(P,k,long){if(k==='corvette'&&!cvPlvOK(P))return`Pilot level ${CV.plv} (you're level ${(pxOf(P)||{}).plv||1})${long?': earned by XP from any work':''}`;return o.apply(this,arguments)}}
 {const o=yardPrice;yardPrice=function(P,k){if(k==='corvette'&&P.cls!==k&&!cvPlvOK(P)){const pr=hullOwned(P,k)?0:hullPrice(k)-vchOf(P,k);return`${pr>0?fmt(pr)+' cr':'free'} · needs Pilot level ${CV.plv}`}return o.apply(this,arguments)}}
 // sold where a shipyard sells hulls, except Scrapheart, which sells only the Brigand (an Unbound hull): the Brigand nowhere else
 function cvYardOK(c){return!!c&&c.kind==='station'}

@@ -8,7 +8,7 @@ const YARD_CAT=[['fighters','Fighters',['interceptor','striker','heavy','wraith'
 let yardSel=null,yardRaf=0;
 function yardCatOf(k){const c=YARD_CAT.find(x=>x[2].includes(k));return c?c[0]:'other'}
 function yardFac(c,P,k){if(k===P.cls)return P.faction;return(typeof yardDesign==='function'&&yardDesign(c,k))||P.faction}
-function yardPrice(P,k){if(P.cls===k)return'yours';const pr=hullOwned(P,k)?0:hullPrice(k)-vchOf(P,k),t=pr>0?`${fmt(pr)} cr`:'free';return hullRatingOK(P,k)?t:`${t} · needs Rating ${HULL_RATING[k]}`}
+function yardPrice(P,k){if(P.cls===k)return'yours';const pr=hullOwned(P,k)?0:hullPrice(k)-vchOf(P,k),t=pr>0?`${fmt(pr)} cr`:'free';return hullRatingOK(P,k)?t:`${t} · needs Rating ${HULL_RATING[k]||1}`}
 function yardStats(c,P,k){const st=k===P.cls?shipStats(P.faction,P.cls,P.tiers,P.tune):shipStats(yardFac(c,P,k),k,baseTiers()),C=CLASSES[k],D=slotsOf(k,designOf(yardFac(c,P,k),k)?yardFac(c,P,k):null);
   return{hull:Math.round(st.hull),shield:Math.round(st.sCap),speed:Math.round(st.maxSpd),hold:st.cargo,drones:C.drones||0,w:D.w.length,u:D.u.length}}
 function yardInfo(c,P,k){const a=yardStats(c,P,k),b=k===P.cls?null:yardStats(c,P,P.cls),C=CLASSES[k],d=(x,y,u)=>b&&x!==y?` <span class="mass" style="margin:0;color:${x>y?'#7ad9a7':'var(--danger)'}">${x>y?'+':'−'}${fmt(Math.abs(x-y))}${u||''}</span>`:'',kv=(n,x,y,u)=>`<div class="kv"><span>${n}</span><b>${fmt(x)}${u||''}${d(x,y,u)}</b></div>`;
@@ -22,13 +22,13 @@ function yardSpin(){yardRaf=0;const cv=$('yardPic');if(!cv||$('dock').hidden||!G
 // on the left; the turning picture and its numbers (against your current hull) on the right
 {RDOCK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(dockTab!=='ship'||S.unb)return r;const body=$('dBody'),box=body&&body.querySelector('.ships');if(!box||box.dataset.yd)return r;
   const btns=[...box.querySelectorAll('button.cls[data-act="hull"]')];if(!btns.length)return r;const P=S.player,c=dockCtx(),keys=btns.map(b=>b.dataset.arg);if(!yardSel||!keys.includes(yardSel))yardSel=P.cls;
-  for(const b of btns)for(const t of b.querySelectorAll('.req.no'))t.textContent=t.textContent.replace(/^needs Rating (\d+)$/,(m,n)=>`needs Contractor Rating ${n} (you're ${ratingOf(P)}): earned by work for any power`);
+  for(const b of btns)for(const t of b.querySelectorAll('.req.no'))if(/^needs Rating \d+$/.test(t.textContent))t.textContent=`needs ${hullNeed(P,b.dataset.arg,1)}`;
   const cats=[...YARD_CAT,['other','Other',[]]];let opts='';
   for(const[k,n]of cats){const L=keys.filter(x=>yardCatOf(x)===k);if(!L.length)continue;opts+=`<optgroup label="${n}">${L.map(x=>`<option value="${x}"${x===yardSel?' selected':''}>${esc(FAC(yardFac(c,P,x)).hulls[x]||CLASSES[x].name)} · ${esc(CLASSES[x].name)} · ${esc(yardPrice(P,x))}</option>`).join('')}</optgroup>`}
   const sb=btns.find(b=>b.dataset.arg===yardSel),k=yardSel,can=sb&&!sb.disabled&&P.cls!==k,pr=yardPrice(P,k);
   const wrap=document.createElement('div');wrap.className='yd2';
   wrap.innerHTML=`<div class="ydleft"><label class="lab" for="yardSelEl" style="display:block;margin-bottom:4px">Hull</label><select id="yardSelEl" class="ydsel">${opts}</select><div class="ydcard"></div>
-      <div class="act" style="margin-top:10px;justify-content:flex-start"><button class="btn${can?' pri':''}" type="button" data-act="hull" data-arg="${k}" ${can?'':'disabled'}>${P.cls===k?'Your current hull':can?`Take the ${esc(FAC(yardFac(c,P,k)).hulls[k]||CLASSES[k].name)} · ${esc(pr)}`:(!hullRatingOK(P,k)?`Needs Contractor Rating ${HULL_RATING[k]} (you're ${ratingOf(P)})`:sb&&/orbital docks/.test(sb.textContent)?'Sold at orbital docks only':P.credits<(hullPrice(k)-vchOf(P,k))?`${esc(pr)}: not enough credits`:`Not available here`)}</button></div></div>
+      <div class="act" style="margin-top:10px;justify-content:flex-start"><button class="btn${can?' pri':''}" type="button" data-act="hull" data-arg="${k}" ${can?'':'disabled'}>${P.cls===k?'Your current hull':can?`Take the ${esc(FAC(yardFac(c,P,k)).hulls[k]||CLASSES[k].name)} · ${esc(pr)}`:(!hullRatingOK(P,k)?`Needs ${hullNeed(P,k)}`:sb&&/orbital docks/.test(sb.textContent)?'Sold at orbital docks only':P.credits<(hullPrice(k)-vchOf(P,k))?`${esc(pr)}: not enough credits`:`Not available here`)}</button></div></div>
     <div class="ydpic"><canvas id="yardPic" data-fac="${yardFac(c,P,k)}" aria-label="The selected ship"></canvas><div class="ydinfo">${yardInfo(c,P,k)}</div></div>`;
   if(sb){const card=document.createElement('div');card.className='cls ydc'+(P.cls===k?' on':'');card.innerHTML=sb.innerHTML;wrap.querySelector('.ydcard').appendChild(card)}
   wrap.querySelector('#yardSelEl').addEventListener('change',e=>{yardSel=e.target.value;renderDock()});
