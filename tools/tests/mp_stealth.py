@@ -51,7 +51,7 @@ async def body(K):
   q=json.loads(await Hh("""(()=>{const H=LR,B=H.bd,f=B.foes[__f];f.seen=false;f.st=0;f.sus=0;f.alertT=1e9;f.off=true;const g=B.foes.find(o=>o!==f&&o.k!=='robot'&&!o.emp&&!o.dead);g.off=false;Object.assign(g,{x:f.x+2,z:f.z+1,y:f.y,yaw:0,gy:0,beat:null,beat0:null,st:0,sus:0,seen:false,room:f.room,post:{x:f.x+2,z:f.z+1,yaw:0},zz:false});if(g.n){g.n.x=g.x;g.n.z=g.z}window.__g=B.foes.indexOf(g);return JSON.stringify({x:g.x,z:g.z-1.4})})()"""))
   await G("(()=>{const H=LR;H.x=%s;H.z=%s;H.yaw=0;H.pitch=0;H.bd.crouch=1;return 1})()"%(J(q['x']),J(q['z'])))
   await K.wait(1200)
-  await G("(()=>{LR.site.def.onKey(LR,'KeyJ');return 1})()")
+  await G("(()=>{LR.site.def.onMouse(LR,2,true);return 1})()")
   await K.wait(1500)
   r=json.loads(await Hh("(()=>{const g=LR.bd.foes[__g];return JSON.stringify({ko:!!g.ko,dead:g.dead})})()"))
   chk('the guest\'s J knocks a guard out from behind (through the host): down, unconscious',r['ko'] and r['dead'],r)

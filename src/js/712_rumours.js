@@ -97,8 +97,8 @@ function wkJournalHtml(P,inDock){const L=(P.leads||[]).slice().sort((a,b)=>(b.ma
 // the systems your marked leads point to (the galaxy map's sector panel names them; a map marker is Fable's to draw: wkMarks())
 function wkMarks(P){P=P||S.player;const o={};for(const L of(P&&P.leads)||[])if(L.mark&&L.sid)(o[L.sid]=o[L.sid]||[]).push(L);return o}
 {const o=mpHtml;mpHtml=function(sid){let h=o.apply(this,arguments);try{const M=wkMarks()[sid];if(M&&M.length)h+=`<div class="note" style="margin:6px 0 0;color:#f0b24a">★ ${M.length} marked lead${M.length===1?'':'s'}: ${M.map(L=>esc(L.txt)).join(' · ')}</div>`}catch(e){}return h}}
-// in the dock: the journal on the Overview (when there is anything in it)
-{const o=homeHtml;homeHtml=function(c,P,srcs,p){let h=o.apply(this,arguments);try{if(P===S.player&&!LR&&(P.leads||[]).length)h+=`<div class="rcard" style="margin-top:12px">${wkJournalHtml(P,true)}</div>`}catch(e){lrErr(e)}return h}}
+// in the dock: the journal on the Overview (when there is anything in it: 887_journal.js's jrAny, 9 Dec 2026)
+{const o=homeHtml;homeHtml=function(c,P,srcs,p){let h=o.apply(this,arguments);try{if(P===S.player&&!LR&&jrAny(P))h+=`<div class="rcard" style="margin-top:12px;padding:0;background:none;border:0">${wkJournalHtml(P,true)}</div>`}catch(e){lrErr(e)}return h}}
 {DOCKCLICK_H.on(null,o=>function(act,arg){const r=o.apply(this,arguments);if(act==='wklead'||act==='wkrum'||act==='wkover')try{if(LR&&LR.panel&&LR.panel!=='dock')lrPanelDraw();else if(!$('dock').hidden)renderDock()}catch(e){}return r},'706_propart');}
 // ---- on foot: J opens the journal anywhere you walk (wired in the walk's key handler); the barkeep sells, the talkers talk
 function wkJournalKey(H){if(!H)return;if(H.panel==='journal'){lrPanel(null);return}dockErr='';lrPanel('journal')}

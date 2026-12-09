@@ -36,7 +36,7 @@ function joinOp(op){if(!op)return;
   S.player.route=op.sector;
   if(op.kind==='assist'&&op.ev.stage==='inbound'){op.ev.hold=Math.max(op.ev.hold||0,S.T+Math.min(220,40*op.hops+40));if(NET.cl)netSend({t:'hold',id:op.ev.id,hold:op.ev.hold});feed(`${FAC(op.ev.att).short} ${op.ev.type==='build'?'constructor convoy':'strike group'} will hold at the gate to ${DEF[op.sector].name} for you (up to ${Math.round(op.ev.hold-S.T)}s).`,'good')}
   else feed(`Course set to ${DEF[op.sector].name}${op.ev.type==='build'?' to stop the Seeder':' to defend '+evName(op.ev)}. ${op.eta?`It lands in ${op.eta}s.`:''}`,'info');
-  if(W&&!S.player.docked){apOn=true;const g=routeNext();if(g)W.tgt={kind:'gate',ref:g};flash('Autopilot engaged on course. Steer to take back control.')}else flash('Course set. Undock and press J to fly it.')}
+  if(W&&!S.player.docked){apOn=true;const g=routeNext();if(g)W.tgt={kind:'gate',ref:g};flash('Autopilot engaged on course. Steer to take back control.')}else flash(`Course set. Undock and press ${kb('autopilot')} to fly it.`)}
 function nearestHostileTo(v){let b=null,bd=2500;for(const e of W.ents)if(e.type==='ship'&&e.alive&&!e.isPlayer&&hostile('player',e.side)){const d=d3(e,v);if(d<bd){bd=d;b=e}}return b}
 function assistTarget(){const lt=localTrouble();if(lt.length){joinOp(lt[0]);return}
   let b=null,bd=1e9;for(const e of W.ents)if(e.npc&&e.alive&&hostile('player',e.side)&&e.ai.tgt&&!e.ai.tgt.isPlayer&&friendSide(e.ai.tgt.side||e.ai.tgt.fac)){const d=d3(e,W.player);if(d<bd){bd=d;b=e}}
@@ -75,7 +75,7 @@ function pbuildTick(dt){const B=W.pbuild;if(!B)return;if((B.pid||NET.me)!==(CTX|
   if(!haveIn(DEPOT_COST,[P.cargo])||S.stations[W.sid]){feed('Construction failed: the frames are gone.','bad');return}
   takeFrom(DEPOT_COST,[P.cargo]);const Rr=makeStation(W.sid,NET.on?(S.player.sworn||'player'):'player','depot',B,{...DEPOT_COST});addStationEnt(Rr);fxBoom(Rr,160,PLAYER_COL);SFX.clunk();
   feed(`${Rr.name} is online. Dock to use its store; it mines this sector for you and its turrets defend it.`,'good');save()}
-// a new course (map, dock, job, operation, convoy) points the target at its next gate, so J flies the course rather than
+// a new course (map, dock, job, operation, convoy) points the target at its next gate, so the autopilot flies the course rather than
 // the old target (often the station you just launched from). A target picked after the course is left alone.
 let routeSeen;
 function courseWatch(){const P=S.player;if(P.route===routeSeen)return;routeSeen=P.route;if(!P.route||!W||P.route===W.sid)return;const g=routeNext();if(g&&!(W.tgt&&W.tgt.kind==='ship'&&hostile('player',W.tgt.ref.side)))W.tgt={kind:'gate',ref:g}}
