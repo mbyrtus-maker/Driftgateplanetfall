@@ -34,7 +34,7 @@ async def main():
     async def shot(name,dist,side,up,fov=40,host=0):
       await ev(f"__look({dist},{side},{up},{fov},{host})");await pg.wait_for_timeout(400)
       await pg.locator('#gl').screenshot(path=os.path.join(OUT,name+'.png'));print(name,flush=True)
-    for st in ['halcyon','varkesh','ostrova','free']:
+    for st in (sys.argv[2].split(',') if len(sys.argv)>2 else ['halcyon','varkesh','ostrova','free']):
       print(st,await ev(f"JSON.stringify(__go('{st}'))"),flush=True)
       await shot(f'{st}_close',45,.35,.15,42)
       await shot(f'{st}_wide',230,.9,.35,40,.7)

@@ -22,7 +22,7 @@ async def main():
         const E=W.ents.find(e=>e.type==='rds'&&e.m===m),B=bayDescs(E)||[],Pt=rdsPoints(m),w=B.length?bayWorld(E,0,{{q:q0()}}):null,b=rdsAt(E,Pt.bay),o={{x:0,y:0,z:0}};qRot(E.q,Pt.bayDir[0],Pt.bayDir[1],Pt.bayDir[2],o);
         const p=W.player;p.x=w.x+w.nx*90;p.y=w.y+w.ny*90+12;p.z=w.z+w.nz*90;qLook(-w.nx,-w.ny,-w.nz,0,1,0,p.q);p.vx=p.vy=p.vz=0;
         return JSON.stringify({{m,n:B.length,sty:B[0]&&B[0].sty,w:B[0]&&+(B[0].w*2).toFixed(1),host:bayHosts().includes(E),at:w?+Math.hypot(w.x-b.x,w.y-b.y,w.z-b.z).toFixed(2):-1,out:w?+(w.nx*o.x+w.ny*o.y+w.nz*o.z).toFixed(3):0}})}})()"""))
-      check(f'{st}: one bay at the tower\'s launch bay, facing out, in its style, about 6 m across',r['n']==1 and r['sty']==st and r['host'] and r['at']<1 and r['out']>.99 and 4<r['w']<9,r)
+      check(f'{st}: one bay at the tower\'s launch bay (Halcyon\'s moved clear of the lens), facing out, in its style, about 6 m across',r['n']==1 and r['sty']==st and r['host'] and r['at']<2.5 and r['out']>.99 and 4<r['w']<9,r)
       await pg.wait_for_timeout(600)
       r=json.loads(await ev("JSON.stringify({drawn:BAY_L.some(B=>B.E.type==='rds')})"))
       check(f'{st}: drawn in flight',r['drawn'],r)
