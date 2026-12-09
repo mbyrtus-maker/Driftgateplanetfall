@@ -109,11 +109,11 @@ function wptsIn(sec){const o=[];for(const w of(sec&&sec.wrecks)||[])for(const p 
 function mineFind(sec,id){return sec.ast.find(a=>a.id===id)||wptsIn(sec).find(p=>p.id===id)||null}
 function wreckOf(sec,p){return((sec&&sec.wrecks)||[]).find(w=>w.pts.includes(p))||null}
 // ============================================================ blast mining (pilots): scan a rock, fire charges at its fault points from up to 300 m, back off
-// and detonate (5) or cancel (6), then fly into the chunks that come loose to scoop them (or hold F by one). Each charge blows off one chunk of its fault-point
+// and detonate (5) or cancel (6), then fly into the chunks that come loose to scoop them (or hold the mining key, E, by one). Each charge blows off one chunk of its fault-point
 // section (up to the launcher's size: 7, 9 or 14 units) and releases 90% of it on point, 50% near, 25% off, so a full hold takes
 // several charges and placement, not time on the rock, sets a miner's pay. Wreck sections crack at their joint, and a reactor core needs every charge on point or it all blows.
 // Nothing is made or lost: unreleased ore, and nuggets left when a cloud thins out, go to the system's debris pool.
-const BL={spd:300,near:15,blastR:120,cloudLife:90,collectR:250,coreR:600,coreDmg:520,chgDmg:22,stationR:400,scanT:20,eyeR:100};
+const BL={spd:300,near:15,blastR:120,cloudLife:90,collectR:250,coreR:600,coreDmg:520,chgDmg:22,stationR:400,scanT:30,eyeR:100};
 const BL_HULL={skiff:{n:5,reload:90,coll:6,cd:1,k:2.5},prospector:{n:6,reload:100,coll:9,cd:.5,k:2.6},dredger:{n:7,reload:110,coll:12,cd:.34,k:3}};
 const BL_REL={on:.9,near:.5,off:.25};
 function blHull(cls){return BL_HULL[cls]||null}
@@ -214,7 +214,7 @@ function blCollect(e,P,c,dt,s){const room=e.st.cargo-invMass(P.cargo);if(room<1)
 function chunkAt(e,s){for(const c of s.clouds||[])if(c.chunk&&d3(c,e)<c.cr+e.st.radius+30)return c;return null}
 // ships and drones inside a cloud stay off radar and can't be locked from more than 300 m away
 function blCov(o,from){if(!from||!W||!o||o.type==='station')return false;const s=S.sectors[W.sid];if(!s||!s.clouds||!s.clouds.length)return false;for(const c of s.clouds)if(d3(o,c)<c.r&&d3(o,from)>300)return true;return false}
-// pilot controls (local pilot): F fires on press, holding F by a cloud collects it
+// pilot controls (local pilot): the mining key (logic code KeyF, pressed as E by default) fires on press, holding it by a cloud collects it
 function blPilotUpdate(p,P,st,sec,dt){const hold=!!(keys.KeyF||mouse.r||touch.mine),press=hold&&!p.blHeld;p.blHeld=hold;p.mining=null;
   if(!blHull(P.cls)){if(isScoutCls(P.cls)&&!FAC_IDS.includes(P.faction)){if(press&&W.t-(W.drillMsg||0)>3){W.drillMsg=W.t;flash('The Skiff carries no limpets and no blast rig: limpets are faction scout kit. It flips beacons and finds marks.')}return}if(isScoutCls(P.cls)){limpetHold(hold,dt);return}if(press&&W.t-(W.drillMsg||0)>3){flash('No blast rig on this hull: only mining ships (Light, Medium and Heavy Miner) can mine. Switch at a core station Shipyard.');W.drillMsg=W.t}return}
   {const ch=!NET.cl&&chunkAt(p,sec);if(ch){p.mining=ch;p.mining0=ch;blCollect(p,P,ch,dt,sec)}}
@@ -246,7 +246,7 @@ function blDraw(c){const p=W.player,P=S.player,s=S.sectors[W.sid];if(!p||!blHull
         if(T.wpt&&T.k==='core'){c.fillStyle='#ff5d4f';c.fillText('CORE · ON POINT ONLY',L.x,L.y-rr-6)}});
       if(pr){const A=proj(pr.at.x,pr.at.y,pr.at.z);if(!A.behind){const q=bi>=0?pts[bi]:null,qd=q?d3(pr.at,q):1e9,cl=!pr.ok?'range':qd<=win?'on':qd<=BL.near?'near':'off',col={on:'#7ad9a7',near:'#f0b24a',off:'#ff5d4f',range:GREY}[cl];
         if(q&&cl!=='on'&&pr.ok){const Q=proj(q.x,q.y,q.z);if(!Q.behind){c.strokeStyle=col;c.globalAlpha=.6;c.setLineDash([3,3]);c.beginPath();c.moveTo(A.x,A.y);c.lineTo(Q.x,Q.y);c.stroke();c.setLineDash([]);c.globalAlpha=1}}
-        pip={at:pr.at,col,lab:cl==='range'?`OUT OF RANGE · ${Math.round(pr.d)} / ${Math.round(blRange(P))} M`:cl==='on'?'ON POINT · FIRE (F)':`${cl==='near'?'NEAR':'OFF'} · ${Math.round(qd)} M`}}}}
+        pip={at:pr.at,col,lab:cl==='range'?`OUT OF RANGE · ${Math.round(pr.d)} / ${Math.round(blRange(P))} M`:cl==='on'?`ON POINT · FIRE (${kb('mine')})`:`${cl==='near'?'NEAR':'OFF'} · ${Math.round(qd)} M`}}}}
     else{if(pr)pip={at:pr.at,col:pr.ok?'#e8e4d8':GREY,lab:pr.ok?'ON ROCK · R TO SHOW FAULT POINTS':`OUT OF RANGE · ${Math.round(pr.d)} / ${Math.round(blRange(P))} M`};
       else if(dist<blRange(P)+astR(T)+600){const L=proj(T.x,T.y,T.z);if(!L.behind){c.fillStyle='rgba(240,178,74,.9)';c.fillText('SCAN FADED · PRESS R TO RESCAN',L.x,L.y-Math.max(14,projR(L.d,astR(T)))-10)}}}}
   // the charge reticle is always up in a mining hull in flight: on the rock where a charge would land, or where its run ends if it would miss

@@ -7148,6 +7148,12 @@ The user: "Fingers need to be fixed", "this hairstyle blocks the eyes", "This ha
 
 ### Journal as a sub-tab of the docked Pilot tab (Matt, 9 Dec 2026; built, `887_journal.js`)
 Matt: "Add a journal button to the pilot tab 7", then "put Journal next to Loadout - Pilot Loadout Journal". The docked menu's Pilot tab (key 7) has three sub-tabs: Pilot, Loadout, Journal. Journal shows the datapad in the dock (the same view as the Overview's copy, its five tabs clickable); J still opens the sheet over the dock as before. Not in training. Test: `tools/tests/journal.py` ("the Pilot tab reads Pilot, Loadout, Journal"). (A first try put a Journal bar at the top of the Pilot sub-tab; Matt moved it to the sub-tab row.)
+### Mining prompts show E; scan rings last longer (Matt, 9 Dec 2026)
+- Matt: "The keys for mining are messed up because they say to use F when you should use E." Since the 8 Dec remap (interact on F, mining on E), several in-flight mining texts still said F. They now read the pilot's own key (`kb('mine')`, so a rebind shows too): the charge launcher's on-point label (`ON POINT · FIRE (E)`), the mining-tool switch message, a mining contract's hint (target key from `kb('cycle')`), the limpet detail in the intel panel, and the welcome line in a new game and a hosted game (launch on `kb('act')`, target a rock on `kb('ast')`). Static texts that load before the key map (the Scout's limpet line in the hull list) and the manual's mining section say E. On-foot prompts stay on F (that is the on-foot use key).
+- Matt: "mining scanning disappears too fast, have the rings last a little longer." Every scan lasts 1.5 times as long: the base scan 20 → 30 s (`BL.scanT`), the scanner part 40 → 60 s (`LOAD.scanT`), the Survey rig refit 60 → 90 s.
+- `train_mining.py` sticks at step 10 (dock at the freeport) both before and after this change: not caused by it.
+
+
 ### Helmets redesign (9 Dec 2026, approved)
 The user: "The scifi helmets being used all look like diving bells", with pictures of angular, panelled sci-fi helmets for
 inspiration. `src/js/904_helmets.js` replaces the head part of every sealed helmet on foot (crew, guards, helmeted pilots,
