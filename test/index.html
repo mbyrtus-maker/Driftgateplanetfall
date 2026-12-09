@@ -38816,7 +38816,7 @@ function wgMuzzle(k,pal){const g=new GB(),rx=qAxis(1,0,0,Math.PI/2,{x:0,y:0,z:0,
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'2255316209',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'af23a007ec',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
@@ -39941,6 +39941,31 @@ function srvMysFlee(){for(const pid of Object.keys(S.pilots||{})){if(pid===NET.m
 // the getaway ship's end, for the guest whose case it is
 {const o=killShip;killShip=function(e){if(srvOn()&&e&&e.mysPid&&S.pilots[e.mysPid])return runAs(e.mysPid,()=>o.apply(this,arguments));return o.apply(this,arguments)}}
 {const o=despawn;despawn=function(e){if(srvOn()&&e&&e.mysPid&&S.pilots[e.mysPid]&&CTX!==e.mysPid)return runAs(e.mysPid,()=>o.apply(this,arguments));return o.apply(this,arguments)}}
+// ---- stage 4c: a colony's ground war for a guest: F at the gate or a drop zone (storm the gate, a bombardment run, land troops and
+// supplies) worked by the server for that pilot, and with nothing aboard, in on foot at the drop zone: a run on the server, the
+// guest leading. (In co-op all of this was the host's: a guest's F did nothing.)
+function srvPw(c){const pid=c.pid,P=S.pilots[pid];if(!P)return;const no=s=>{try{send(c.L,{t:'srdoor',m:s})}catch(e){}};let R=null,msg='',did=false;const oL=LR;LR=null;
+  try{runAs(pid,()=>{const A=MCW.on&&cwarAt(),p=W.player,loaded=(P.troops||0)>0||(P.cargo.food||0)>0||(P.cargo.med||0)>0;
+      if(A&&A.side&&!loaded){if(SRUN[pid]){msg='You are already in.';return}if(Object.keys(SRUN).length>=SRV.max){msg='The galaxy server is running as many on-foot runs as it can just now: try again in a minute.';return}
+        if(!p.landed&&pfAgl(p)>80){msg='Set down at the drop zone to go in on foot.';return}
+        const oC=CTX;CTX=NET.me;try{msg=cwarEnter(A.c,A.zi,A.side)||''}finally{CTX=oC}if(!msg&&LR)R={pid,c,k:'cw',H:LR,wkOn:W.wkOn,bdOn:W.bdOn,lastU:W.t,fxq:[],evq:[]};else if(LR&&!R)lrLeave(true);return}
+      did=pwKey()})}
+  catch(e){lrErr(e);msg=msg||'Not here.'}finally{LR=oL}
+  if(!R){if(msg)no(msg);else if(!did)no('Nothing to do here.');return}
+  R.H.srv={pid};SRUN[pid]=R;const H=R.H,Mi=H.mis,Y=Mi.cw;
+  send(c.L,{t:'bdin',srv:1,cw:1,M:{cw:{cid:Y.cid,sid:Y.sid,zi:Y.zi,side:Y.side,dist:Y.dist,A0:Y.A0,G0:Y.G0},kind:Mi.kind,lvl:Mi.lvl||0,owner:Mi.owner,name:Mi.name,tier:Mi.tier||0,seed:Mi.seed,A:Mi.A,G:Mi.G},n:0,x:H.x,z:H.z,host:P.name||'you'})}
+{const o=hostRecv;hostRecv=function(L,m){if(srvOn()&&m&&m.t==='srun'&&m.k==='pw'){const c=MP.cl[L.peer];if(c&&c.ready)try{srvPw(c)}catch(e){lrErr(e)}return}return o.apply(this,arguments)}}
+// the guest: F (or the mine key) at a planet in a war goes to the server
+function srvPwHere(){const p=W&&W.player,P=S&&S.player,sid=W&&W.sid;if(!srvCl0()||!p||!P||P.docked||W.dead||LR||!PLANETS[sid])return false;const w=S.pw&&S.pw[sid];
+  if(pfIn(p))return!!(w&&w.war&&w.war.ph==='ground');const g=pfGeo(sid);if(!g||!g.ring)return false;const d=hyp(p.x-g.ring.x,p.y-g.ring.y,p.z-g.ring.z);return d<2500&&!!(w&&(w.war||(P.troops||0)>0&&d<1300))}
+{const o=pwKey;pwKey=function(){try{if(srvPwHere()){netSend({t:'srun',k:'pw'});return true}}catch(e){lrErr(e)}return o.apply(this,arguments)}}
+{const o=actPress;actPress=function(){try{if(!LR&&!HT&&srvPwHere()&&pfIn(W.player)){const p=W.player;if(p.landed||(pfAgl(p)<=80&&hyp(p.vx,p.vy,p.vz)<=LAND_SPD)){netSend({t:'srun',k:'pw'});return}}}catch(e){lrErr(e)}return o.apply(this,arguments)}}
+// the server's yes for a drop zone: the battle's copy on the colony's own streets, led by this guest
+function srvCwEnter(m){const Y=m.M.cw,c=coById(Y.cid);if(!c||LR){netSend({t:'bdleave'});return}
+  const mis={coop:1,noBay:1,cw:Object.assign({done:{}},Y),kind:m.M.kind,lvl:m.M.lvl,owner:m.M.owner,name:m.M.name,tier:m.M.tier,seed:m.M.seed,A:m.M.A,G:m.M.G,host:m.host,lead:1,alive:()=>!!(NET.cl&&MP.host&&W&&W.sid===c.sid),done:()=>{}};
+  const fr=cwFrame(c,Y.dist,S.player);let r='x';try{r=iwEnter(BD_SHIP,{dk:'col',O:fr.O,q:fr.q,sid:c.sid,x:{mis,mirror:true,cg:{t:0,shots:[],fig:{},pl:{},start:[m.x,m.z]},c,cid:c.id,dist:Y.dist},hello:`Drop zone ${Y.zi+1}, ${c.name}: ${fmt1(m.M.A)} of your side's companies here, ${fmt1(m.M.G)} of theirs. You lead: take the objectives (F), clear the district, and the zone is yours. Your lander is behind you. The galaxy server runs the fight.`})}catch(e){lrErr(e);LR=null}
+  if(r!==''||!LR){netSend({t:'bdleave'});return}LR.x=m.x;LR.z=m.z;LR.mis.host='you'}
+{const o=clientRecv;clientRecv=function(m){try{if(m&&m.t==='bdin'&&m.cw&&m.srv){srvCwEnter(m);return}}catch(e){lrErr(e)}return o.apply(this,arguments)}}
 
 //@src 17_main.js
 // ============================================================ main loop
