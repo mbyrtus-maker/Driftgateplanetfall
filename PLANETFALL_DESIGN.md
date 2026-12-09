@@ -6746,3 +6746,53 @@ in these tests." In `892_walklook.js`, behind `WKLOOK.on` and its own `.people` 
   their weapon hold (only the head and legs take the habits). What anyone does, where they go and how fast is unchanged.
 - **Checks.** Flight frame identical with the look on and off; `load.py` passes; shots and GIFs from
   `tools/tests/walklook_people.py`, copies in `/mnt/project-files/walklook/people/`.
+
+**Step 3 built (9 Dec 2026): Ascendancy and the clocks** (`src/persist/906_ascend.js`, `909_clocks.js`; all values untuned).
+- A new length setting, `persist` (the only one in the test copy): 24 systems held for **6 hours** is an **Ascendancy**, never
+  before hour 24 of the galaxy nor within 24 h of the last one (`ASC`). The ascended power is the **Hegemon** (`S.hegemon`); it can't
+  ascend again until it falls below 14 systems and climbs back. Pilots sworn to it (or a declared faction's owner) earn a full Legend
+  point, every other pilot half, kept in the server's pilot records. The Brood completing the hold is logged as a **Devouring**
+  (step 5 adds the chrysalis and the Queen) and is disarmed the same way. The galaxy never ends; `S.asc` records each one.
+- The truce against the leader stays on (forms at 20). War tempo 2 (`LEN.tempo`).
+- **Galaxy clocks:** relation drift halved, war weariness `WE.tau` 3 h, leader tenure 6 h and grace 24 h, declared-faction proposals
+  hourly, Brood surge warning 15 min, creep a day a world (grow and wither x0.23), colony breakaway 12 h, Dread Pirate season a day.
+  Not yet: slower sieges of a pilot's own colony; caps on unclaimed riches (the week-long run decides).
+- **Pilot clocks** (server only): while a pilot is offline their heat stays where it was, jammer memory doesn't age, their XP
+  diminishing-returns record doesn't age, and every job they hold (any record with `until` and `taker`/`taken` = them) has its
+  deadline pushed on by the time away.
+- **The long-run tool:** `tools/persist_sim.js GAMES HOURS [WORKERS] [OUT] [CHROME]` plays test-copy galaxies strategic-only (as
+  `fastsim.py`) and reports the first Ascendancy and second place.
+- **First run (1 galaxy, 60 h):** Varkesh ascended at hour 30 holding 40 of 44 systems, then nothing moved for 30 hours (it held
+  37 to 40, the others 1 or 2 each, the Brood 1). Without overreach a persistent galaxy freezes under its first Hegemon: step 4 is
+  what keeps it moving. Save size 0.67 MB at 6 h, 0.79 MB at 60 h, growing slowly.
+
+**Step 4 built (9 Dec 2026): overreach, rebellion, the Brood thinning out** (`src/persist/912_overreach.js`; numbers in `OVR`,
+untuned). The user (9 Dec 2026), on garrisons: "Garrisons rebel too" (a sim at hour 12 had 5 colonies in 46 systems, so a
+colony-only rebellion would almost never fire).
+- **Strain** for a power over 6 systems, on each system it holds outside its home systems: 0.25 per system over, up to double far
+  from its capital, x1.5 for a conquest under 2 h old, x1.5 for the Hegemon.
+- **Garrison pay:** 150 cr an hour per point of strain from the power's treasury, to the Freeport Compact's treasury (the wages are
+  spent at the freeports; colonies have no purse of their own). **Colonies** in strained systems lose min(strain, 7) loyalty an hour.
+- **Garrison loyalty** (`R.gl`, from 70) on every power's depot or station outside its home systems: an hour, strained −min(strain, 7),
+  paid +3, store stocked (60 t) +4, under attack −4, unstrained +5. A garrison paid and stocked holds; neglect and raids don't.
+- **Rebellion:** a garrison at 0, or most of a system's colonies rioting: the station declares for the Freeport Compact (`R.rebel`,
+  owner 'neutral'), with what it holds. After 2 h the powers next to it court it (2,000 cr an hour each, to the rebels; +10 favour an
+  hour, the old owner at half); at 70 favour it joins that power with its garrison at 40.
+- **The Brood thins out:** past 12 systems its upkeep per system rises 10% for each system over, so a big Bloom starves and its
+  outermost nodes wither (the existing starvation in `625_biomass.js`). The feral stage of the proposal (nodes that stop spreading and
+  attack before they wither) is not built: withering is at once.
+- Not yet: rebellion contract work (arms to rebels, suppression, courting supplies); pilots courting rebel stations; powers taking
+  rebel stations by force (the AI's offensives skip Compact stations).
+- **First runs (3 galaxies, 60 h):** 19 to 35 rebellions a galaxy, mostly where colonies riot. Galaxies move more than without
+  overreach (in one, Halcyon held 38 to 40 systems from hour 12, ascended at hour 30, fell to 17 by hour 42, and Ostrova rose to
+  ascend at hour 60), but each still settles under one power holding 32 to 39 systems, the other two powers on their home systems
+  (1 to 2.5) and the Brood on 1. Rebels are mostly won back by the dominant power, which borders them all. Tuning is step 7.
+
+### The first-ascendancy test, baseline (9 Dec 2026; project instructions: "who reaches first ascendancy and what % of the time,
+and what second place looks like")
+Today's live build (before any persistent rule), 150 galaxies, 16 h, PPORT=mw, neutral leaders: the first side to complete the
+24-system hold, i.e. who would reach the first Ascendancy. **Ostrova 31%, Halcyon 25%, Varkesh 17%, the Brood 15%, none by 16 h 12%.**
+Median time: powers 8.7 to 9.3 h, the Brood 6.5 h. **Second place at that moment is far behind:** the runner-up held a median of 4.5
+(Varkesh), 6.5 (Ostrova) or 7.5 (Halcyon) systems, never more than 13.5; the winner led by a median of 26 systems. Runner-up was
+Varkesh 43% of the time, Ostrova 30%, Halcyon 27%, the Brood never. So galaxies snowball: by the time one power claims the galaxy
+the others are nearly gone. To run again on the test copy (with the persistent rules) once overreach is in (step 7).
