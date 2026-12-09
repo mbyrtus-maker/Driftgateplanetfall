@@ -7274,3 +7274,6 @@ choices scattered over both columns. Now (`562_cvfit.js` `cvFitHtml`, `565_cvmod
   the hover text says so); **Remove** small and red, at the right.
 - The head shows module mass and the speed cost ("no slowdown" at 0). The Payload Bay's description now says it carries all three
   loads at once (since the mixed Payload Bay). Nothing else changed: same actions (`cvfit`, `cvmove`, `cvrm`, `cvopt`), same rules.
+
+### Pilot records outlive a galaxy reset (9 Dec 2026)
+The user: "When a galaxy is reset, it should not reset pilot records. Those should remain separate." `pilots.json` already kept each pilot's token, Legend, bans and developer flag through a reset, but their Pilot level, XP, level tokens, perks and achievements (`P.px`) lived only in the galaxy save, so a reset lost them. `src/persist/945_pilotrec.js` copies each pilot's `px` into their server record on every save, and `903_master.js` hands it to the pilot's first join in a new galaxy. What a galaxy reset still clears is the galaxy itself: ships, credits, cargo, bases, standing. Only Reset pilot / Reset all pilots start a pilot over. Test: `tools/tests/persist_server_dev.js` (a pilot rejoins the new galaxy with the same Pilot level and XP).

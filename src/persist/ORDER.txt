@@ -13,3 +13,4 @@
 936_srvruns.js
 939_overview.js
 942_devadmin.js
+945_pilotrec.js

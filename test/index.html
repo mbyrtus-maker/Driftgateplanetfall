@@ -39493,7 +39493,7 @@ function mkCombatHull(P){return!!P&&!blHull(P.cls)&&!isScoutCls(P.cls)}
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'5c5f68039d',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'e5e31c5bec',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
@@ -39552,7 +39552,7 @@ function pstOnline(){return new Set(Object.values(MP.cl).filter(c=>c.ready||c.he
     if(!R.tok[pid]){R.tok[pid]=rid(16);}
     R.rec[pid]=Object.assign(R.rec[pid]||{leg:{lvl:0,pts:0},first:Date.now()},{name:String(m.name||'Pilot').slice(0,16),last:Date.now()});
     const r=o.call(this,L,m);if(MP.cl[L.peer])send(L,{t:'ptok',tok:R.tok[pid]});return r}
-  if(m.t==='newpilot'){const c=MP.cl[L.peer],rec=c&&PERSIST.srv.rec[c.pid];m=Object.assign({},m,{leg:rec&&rec.leg?JSON.parse(JSON.stringify(rec.leg)):{lvl:0,pts:0}})}
+  if(m.t==='newpilot'){const c=MP.cl[L.peer],rec=c&&PERSIST.srv.rec[c.pid];m=Object.assign({},m,{leg:Object.assign(rec&&rec.leg?JSON.parse(JSON.stringify(rec.leg)):{lvl:0,pts:0},rec&&rec.px?{px:JSON.parse(JSON.stringify(rec.px))}:{})})}
   if(m.t==='ckup')m=Object.assign({},m,{ck:null});
   return o.call(this,L,m)}}
 // admin (server/server.js's console): a message to everyone, kick, ban, release a pilot's device
@@ -40717,6 +40717,16 @@ function pstDevRun(pid,cmd,arg){if(cmd==='plv1'||cmd==='plv5')return pstLevelUp(
   let r='';try{r=pstDevRun(pid,String(m.cmd||''),String(m.arg||'').slice(0,16))}catch(e){console.error(e);r='That failed on the server.'}
   try{console.log('[feed:warn] '+(c.name||pid)+' (developer panel): '+m.cmd+(m.arg?' '+m.arg:'')+' · '+r)}catch(e){}
   if(r&&MP.cl[L.peer])netMsg(pid,'flash',r)}}
+
+// ---------------------------------------------------------------- pilot records outlive the galaxy (the user, 9 Dec 2026)
+// "When a galaxy is reset, it should not reset pilot records. Those should remain separate." pilots.json already kept each
+// pilot's token, Legend, bans and developer flag through a galaxy reset; their Pilot level, XP, tokens, perks and achievements
+// (P.px) lived only in the galaxy save, so a reset lost them. Now every save copies each pilot's px into their server record
+// (PERSIST.srv.rec[pid].px, saved in pilots.json), and a pilot's first join in a new galaxy starts from it (903_master's
+// newpilot). Only Reset pilot / Reset all pilots start a pilot over (a new pilot id, so a new record).
+function pstRecSync(){if(!MP.server||!S||!S.pilots)return;const R=PERSIST.srv.rec;
+  for(const pid in S.pilots){const P=S.pilots[pid];if(!P||P.retired||pid===NET.me||!R[pid]||!P.px)continue;try{R[pid].px=pxClean(P.px)}catch(e){}}}
+{const o=hostSave;hostSave=function(){try{pstRecSync()}catch(e){console.error(e)}return o.apply(this,arguments)}}
 
 //@src 17_main.js
 // ============================================================ main loop
