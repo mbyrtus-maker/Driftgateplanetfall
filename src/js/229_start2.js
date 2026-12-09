@@ -49,7 +49,7 @@ function stGL(c,cv,draw){const W=cv.width,H=cv.height,w=cv.clientWidth,h=cv.clie
   catch(e){return false}finally{G.disable(G.SCISSOR_TEST);VP.set(sv)}}
 function stPicNow(t){const cv=$('stPic');if(!cv||!G||!MDL.ready)return;const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;if(cv.width!==Math.round(w*DPR)||cv.height!==Math.round(h*DPR)){cv.width=w*DPR;cv.height=h*DPR}const c=cv.getContext('2d');c.setTransform(DPR,0,0,DPR,0,0);c.clearRect(0,0,w,h);
   const pir=selFac==='pirate',port=pir?WRACK.sid:selPort,col=pir?sideCol('pirate'):'#e8c878',line=FAC(selFac).col||'#5fa8ff';
-  const sy=Math.min(144,h*.55),sr=Math.min(w,400)*.36;const g=c.createRadialGradient(w*.62,sy,10,w*.62,sy,Math.max(w,h)*.7);g.addColorStop(0,'rgba(40,52,84,.55)');g.addColorStop(1,'rgba(5,7,13,0)');c.fillStyle=g;c.fillRect(0,0,w,h);
+  const sy=Math.min(144,h*.55),sr=Math.min(Math.min(w,400)*.36,h*.45);const g=c.createRadialGradient(w*.62,sy,10,w*.62,sy,Math.max(w,h)*.7);g.addColorStop(0,'rgba(40,52,84,.55)');g.addColorStop(1,'rgba(5,7,13,0)');c.fillStyle=g;c.fillRect(0,0,w,h);
   let sd=port.split('').reduce((a,ch)=>a*31+ch.charCodeAt(0),7)>>>0;const rr=()=>(sd=(sd*1664525+1013904223)>>>0)/4294967296;c.fillStyle='rgba(236,228,207,.55)';for(let i=0;i<70;i++){c.beginPath();c.arc(rr()*w,rr()*h,rr()*1.1+.2,0,TAU);c.fill()}
   try{const nm=pir?'by_haven':stMdlName('neutral','free',port),m=nm&&MDL.i[nm]?stMesh(nm,pir?'pirate':'neutral',pir?240:210):stationMesh(pir?'pirate':'neutral','station');const r=stR(m.core.data),qs=qMul(ST_Q,qAxis(0,1,0,t*.12,q0()),q0()),spin=m.spin&&m.spin.data&&m.spin.data.length>30?qMul(qs,qAxis(0,1,0,t*.35,q0()),q0()):null;
     if(!stGL(c,cv,put=>{put(m.core,qs,w*.6,sy,sr,r);if(spin)put(m.spin,spin,w*.6,sy,sr,r)})){stDraw(c,m.core.data,qs,w*.6,sy,sr/r,.95);if(spin)stDraw(c,m.spin.data,spin,w*.6,sy,sr/r,.95)}}catch(e){}
@@ -74,8 +74,17 @@ function stShipPic(t,port,line){const cv=$('stShip');if(!cv)return;const w=cv.cl
   const W2=document.createElement('div');W2.className='st2';W2.appendChild(L);W2.appendChild(R);
   const brand=sb.querySelector('.brand'),legacy=$('legacy'),ver=$('ver'),mp=$('mpBox'),nameRow=$('mpName').closest('.mprow'),notes=kids.filter(e=>e.classList.contains('snote')&&e!==legacy&&e!==ver);
   const [sCall,sPort,sRole,sShip]=steps,legStep=document.createElement('div');legStep.className='step';legStep.innerHTML='<i>2</i><span>Legend</span>';const legBody=document.createElement('div');legBody.id='stLeg';legBody.className='st2leg';
-  for(const el of[brand,legacy,ver,sCall,nameRow,legStep,legBody,sPort,$('facs'),sRole,$('roles'),sShip,sb.querySelector('.shippick'),mp,...notes])if(el)L.appendChild(el);
-  for(const el of kids)if(el.parentElement===sb)L.appendChild(el);
+  // (9 Dec 2026, the user: "A lot of repeating information in these, can we consolidate it all so we don't have to scroll on the
+  // starting screen?") The callsign box sits on its step's own line; what every freeport shares is said once under the cards
+  // (stPortNote), not on each card; step 5 drops its ship picture and name (the picture on the right and the step's header
+  // show them) and its hull list when there is only one hull to start in.
+  // The later steps added after the ship (Game length) still land in the left column: they are inserted after .shippick.
+  const pNote=document.createElement('div');pNote.id='stPortNote';pNote.className='note st2pn';pNote.textContent='Every freeport starts you Neutral with every power, in a starter hull of its design line.';
+  if(nameRow){const n=$('mpName');n.classList.add('st2name');sCall.appendChild(n);nameRow.remove()}
+  // Play with friends and the controls line go to the right column, under the pictures, so the steps fit without scrolling.
+  for(const el of[brand,legacy,ver,sCall,legStep,legBody,sPort,$('facs'),pNote,sRole,$('roles'),sShip,sb.querySelector('.shippick')])if(el)L.appendChild(el);
+  for(const el of[mp,...notes])if(el)R.appendChild(el);
+  for(const el of kids)if(el.parentElement===sb&&el!==nameRow)L.appendChild(el);
   sb.appendChild(W2);
   const mk=(st,k,n)=>{st.dataset.st=k;st.classList.add('st2h');st.setAttribute('role','button');st.tabIndex=0;st.querySelector('i').textContent=n;st.insertAdjacentHTML('beforeend','<em class="st2v"></em><b class="st2c"></b>')};
   mk(legStep,'legend',2);mk(sPort,'port',3);mk(sRole,'role',4);mk(sShip,'ship',5);
@@ -96,9 +105,10 @@ function stLegHtml(){const me=cleanCall($('mpName').value);if(!me)return{sum:'en
   return{sum:`level ${lvl}${legbTitle(lvl)?' · '+legbTitle(lvl):''} · ${pkg.length?pkg.map(i=>LEGB_PERKS[i].name).join(', '):'no perks picked'}`,h}}
 function stSync(){const sb=$('start');if(!sb||!sb.querySelector('.st2'))return;const set=(k,v,body)=>{const h=sb.querySelector(`.st2h[data-st="${k}"]`);if(!h)return;h.querySelector('.st2v').textContent=v;h.querySelector('.st2c').textContent=stOpen[k]?'▴':'▾';h.setAttribute('aria-expanded',stOpen[k]);for(const b of body)if(b)b.hidden=!stOpen[k]};
   let lg;try{lg=stLegHtml()}catch(e){lg={sum:'',h:''}}const LB=$('stLeg');if(stOpen.legend)LB.innerHTML=lg.h;
-  const pir=selFac==='pirate';set('legend',lg.sum,[LB]);set('port',pir?FAC('pirate').name:`${DEF[selPort].name} · ${FAC(selFac).short} design line`,[$('facs')]);set('role',pir?'Unbound':ROLES[selRole].name,[$('roles')]);
+  const pir=selFac==='pirate';set('legend',lg.sum,[LB]);set('port',pir?FAC('pirate').name:`${DEF[selPort].name} · ${FAC(selFac).short} design line`,[$('facs'),$('stPortNote')]);set('role',pir?'Unbound':ROLES[selRole].name,[$('roles')]);
   set('ship',`${FAC(selFac).hulls[selCls]} · ${CLASSES[selCls].name}`,[sb.querySelector('.shippick')]);stPic()}
 // only the hulls you can start in are offered: you never start with credits, so the bought hulls stay off the title screen
 function stStartable(k){return selFac==='pirate'?UNB_START.includes(k):START_HULLS.includes(k)}
 {const o=showStart;showStart=function(){try{if(!stStartable(selCls)){const L=selFac==='pirate'?UNB_START:(ROLES[selRole]||ROLES.combat).ships;selCls=L.find(stStartable)||(selFac==='pirate'?UNB_START[0]:START_HULLS[0])}}catch(e){}
-  const r=o.apply(this,arguments);try{for(const b of $('clsrow').querySelectorAll('[data-cls]'))if(!stStartable(b.dataset.cls))b.hidden=true;stSync()}catch(e){console.error(e)}return r}}
+  const r=o.apply(this,arguments);try{for(const b of $('clsrow').querySelectorAll('[data-cls]'))if(!stStartable(b.dataset.cls))b.hidden=true;
+    const one=[...$('clsrow').querySelectorAll('[data-cls]')].filter(b=>!b.hidden).length<2;$('clsrow').hidden=one;$('clsrow').parentElement.classList.toggle('one',one);stSync()}catch(e){console.error(e)}return r}}

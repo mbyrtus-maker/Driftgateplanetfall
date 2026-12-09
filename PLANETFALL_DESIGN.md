@@ -7150,3 +7150,19 @@ The user: "Fingers need to be fixed", "this hairstyle blocks the eyes", "This ha
 - Matt: "The keys for mining are messed up because they say to use F when you should use E." Since the 8 Dec remap (interact on F, mining on E), several in-flight mining texts still said F. They now read the pilot's own key (`kb('mine')`, so a rebind shows too): the charge launcher's on-point label (`ON POINT · FIRE (E)`), the mining-tool switch message, a mining contract's hint (target key from `kb('cycle')`), the limpet detail in the intel panel, and the welcome line in a new game and a hosted game (launch on `kb('act')`, target a rock on `kb('ast')`). Static texts that load before the key map (the Scout's limpet line in the hull list) and the manual's mining section say E. On-foot prompts stay on F (that is the on-foot use key).
 - Matt: "mining scanning disappears too fast, have the rings last a little longer." Every scan lasts 1.5 times as long: the base scan 20 → 30 s (`BL.scanT`), the scanner part 40 → 60 s (`LOAD.scanT`), the Survey rig refit 60 → 90 s.
 - `train_mining.py` sticks at step 10 (dock at the freeport) both before and after this change: not caused by it.
+
+### Start screen fits without scrolling (9 Dec 2026)
+The user: "A lot of repeating information in these, can we consolidate it all so we don't have to scroll on the starting screen?"
+Built (live and persistent copies, `229_start2.js`, `14_save_start_legend_training.js`, `page.html`):
+- Freeport cards: the name, a small ship of the design line beside "Halcyon design", and where it lies. The two lines every card
+  repeated ("Freeport · starter hulls in the X design line", "Standing: Neutral with every power") are said once under the cards.
+- Step 5 (ship): no second ship picture or name (the right-hand picture and the step's header show them) and no hull list when
+  only one hull can be started in (the Unbound's two still show). What's left: the description and the six stat bars in a 3x2 grid.
+- The callsign box sits on its step's line; steps, role and freeport cards are tighter.
+- Play with friends and the controls line moved to the right column under the pictures (below 900 px wide they stack under the
+  steps, without the pictures). Its help line is one sentence now.
+- On short screens (under 860 px tall) the pictures and title shrink.
+- Persistent copy: the "persistent test" tag goes under the title instead of being cut off, and the line that pointed to the
+  removed step 6 now says how a persistent galaxy is won (24 systems for 6 hours makes the Hegemon; play goes on).
+Result: both copies fit with no scrolling at 1920x1080 and 1920x941 (a 1080p screen with browser bars); the persistent copy also
+fits at 1366x768. The live copy at 1366x768 scrolls about 130 px (its Game length step).
