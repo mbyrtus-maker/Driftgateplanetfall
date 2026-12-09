@@ -7262,3 +7262,6 @@ copy as of `0670902` (40 galaxies, 48 h, neutral leaders, no pilots). First to c
 - **No corvette jobs against the Brood (Matt: "The brood are at 23/24 systems and there's no corvette jobs"):** the corvette Strike
   task only ever named a power's foe or the Unbound. Built: every power and the Compact also offer a Strike on a Brood-held system
   within 4 jumps (`cvBroodStrike` in `574_cvjobs.js`): destroy 5 Brood ships there, 5,400 cr from the issuer's treasury.
+
+### Market: the Corvette Parts list shows its modules (9 Dec 2026)
+Matt: "Says corvette parts 4, but doesn't display anything or allow me to choose." The market's tile list (`mkHtml` in `211_market2.js`) drew its groups from Ore, Components and the eight Parts filters only, so the Corvette Parts group (`cvp`, added by `562_cvfit.js`) counted its goods on the button but drew no tiles. The list now includes `cvp`; every other category was checked (tiles match the count). The Ctrl+Alt+D corvette socket menus already list all thirteen modules from `CV.mods` (Armour Bay last) in the current build.
