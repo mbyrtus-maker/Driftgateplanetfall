@@ -283,13 +283,13 @@ function despawnRP(pid,keepWorld){const e=MP.rp[pid];if(!e)return;{const P0=S.pi
 // run player code (trades, tolls, bounties, deaths) as a remote pilot: S.player and the world's player ship are swapped in
 function runAs(pid,fn){if(!pid||pid===NET.me||!S.pilots||!S.pilots[pid])return fn();
   const R=S.pilots[pid],oP=S.player,oC=CTX,oW=W,oM=MUTE,w=WORLDS[R.sector]||W;let ent=MP.rp[pid];
-  if(!ent){const st=shipStats(R.faction,R.cls,R.tiers,R.tune);ent={ghost:true,type:'ship',st,cls:R.cls,fac:R.faction,side:R.sworn||'neutral',hull:clamp(R.hull,1,st.hull),shield:R.shield||0,energy:st.eCap,x:R.x||0,y:R.y||0,z:R.z||0,vx:0,vy:0,vz:0,q:q0(),drones:[],alive:true}}
+  if(!ent){const st=fitStats(R);ent={ghost:true,type:'ship',st,cls:R.cls,fac:R.faction,side:R.sworn||'neutral',hull:clamp(R.hull,1,st.hull),shield:R.shield||0,energy:st.eCap,x:R.x||0,y:R.y||0,z:R.z||0,vx:0,vy:0,vz:0,q:q0(),drones:[],alive:true}}
   W=w;const oWP=w?w.player:null;if(w)w.player=ent;S.player=R;CTX=pid;MUTE=true;
   try{return fn()}finally{if(w)w.player=oWP;if(ent.ghost){R.hull=ent.hull;R.shield=ent.shield}S.player=oP;CTX=oC;W=oW;MUTE=oM}}
 function rpDeath(e){const pid=e.rp,P=S.pilots[pid];
   runAs(pid,()=>{playerDeath(e)});
   despawnRP(pid,true);const old=WORLDS[P.sector];
-  const st=shipStats(P.faction,P.cls,P.tiers,P.tune);P.hull=st.hull;P.shield=st.sCap;P.energy=st.eCap;P.sector=pilotHome(P);P.x=P.y=P.z=0;P.vx=P.vy=P.vz=0;P.docked='station';droneTopUp(P,P.vault,P.faction);delete MP.inp[pid];
+  const st=fitStats(P);P.hull=st.hull;P.shield=st.sCap;P.energy=st.eCap;P.sector=pilotHome(P);P.x=P.y=P.z=0;P.vx=P.vy=P.vz=0;P.docked='station';droneTopUp(P,P.vault,P.faction);delete MP.inp[pid];
   if(old&&old!==LW&&!worldBusy(old)){if(old===W)setTimeout(()=>{if(WORLDS[old.sid]===old&&old!==LW&&!worldBusy(old))closeWorld(old)},0);else closeWorld(old)}if(!WORLDS[P.sector])openWorld(P.sector);
   const c=Object.values(MP.cl).find(x=>x.pid===pid&&x.ready);if(c){sendPR(c,true,true);send(c.L,{t:'dead'})}netRoster()}
 function resolveTgt(id){if(id==='S')return W.stationEnt;if(id==='O')return W.outpostEnt;if(NET.host&&id==='p_'+NET.me)return W.player;return W.ents.find(x=>x.id===id&&x.alive)||null}

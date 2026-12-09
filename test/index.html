@@ -5419,7 +5419,7 @@ function playerDeath(p0){apOn=false;closeComms();if(S.unb)try{takeEnd()}catch(e)
 }
 function respawn(){if(W&&W.player){W.player.landed=null;W.player.stealth=false;W.player.maskR=0;W.player.masked=false;W.player.boot=0}if(NET.cl){clientRespawn();return}
   $('deathMsg').hidden=true;const P=S.player;exitSector();
-  const st=shipStats(P.faction,P.cls,P.tiers,P.tune);P.hull=st.hull;P.shield=st.sCap;P.energy=st.eCap;P.sector=pilotHome(P);P.x=P.y=P.z=0;P.vx=P.vy=P.vz=0;P.docked='station';droneTopUp(P,P.vault,P.faction);
+  const st=fitStats(P);P.hull=st.hull;P.shield=st.sCap;P.energy=st.eCap;P.sector=pilotHome(P);P.x=P.y=P.z=0;P.vx=P.vy=P.vz=0;P.docked='station';droneTopUp(P,P.vault,P.faction);
   enterSector(P.sector);openDock();save();
 }
 function damageStation(E,dmg,by,kind,src){if(E&&E===W.stationEnt&&E.shield>0&&!E.offline&&src&&src.x!==undefined){const B=stBub(E);shHitRec(E,src.x-B.x,src.y-B.y,src.z-B.z,B.q,B.rx,B.ry,B.rz)}if(E&&E.fac==='brood'&&E.rec){const k=src&&src.rp?src.rp:by==='player'?'me':null;if(k){(E.rec.pHits=E.rec.pHits||{})[k]=S.T;E.rec.pHit=W.t}}if(by==='player'&&W.player&&d3(E,W.player)<3000)musHit(((E.shield||0)>0)||((E.rec&&E.rec.shield)||0)>0);if(NET.cl||(E.fac==='neutral'&&by!=='brood'))return;{const sp=src&&src.rp?S.pilots&&S.pilots[src.rp]:by==='player'?S.player:null;if(sp&&STAND_POW.includes(E.fac))standHit(sp,E.fac,dmg*.25,'station')}if(by&&E.fac&&hostile(by==='player'?(S.player.sworn||'player'):by,E.fac))distressCall(W.sid,E.name,E.fac,by==='player'?(S.player.sworn||'player'):by);if(kind!=='torpedo'&&kind!=='capital'){dmg*=capChip(kind);if(by==='player'&&W.t-(W.immT||-99)>8){W.immT=W.t;flash(`Guns and missiles only chip station armour; torpedoes do the real damage. With its shield down, Shift+${kb('tgtH')} picks its turrets, generator, hangars and docking ring: shoot those.`,true)}}
@@ -8244,13 +8244,13 @@ function despawnRP(pid,keepWorld){const e=MP.rp[pid];if(!e)return;{const P0=S.pi
 // run player code (trades, tolls, bounties, deaths) as a remote pilot: S.player and the world's player ship are swapped in
 function runAs(pid,fn){if(!pid||pid===NET.me||!S.pilots||!S.pilots[pid])return fn();
   const R=S.pilots[pid],oP=S.player,oC=CTX,oW=W,oM=MUTE,w=WORLDS[R.sector]||W;let ent=MP.rp[pid];
-  if(!ent){const st=shipStats(R.faction,R.cls,R.tiers,R.tune);ent={ghost:true,type:'ship',st,cls:R.cls,fac:R.faction,side:R.sworn||'neutral',hull:clamp(R.hull,1,st.hull),shield:R.shield||0,energy:st.eCap,x:R.x||0,y:R.y||0,z:R.z||0,vx:0,vy:0,vz:0,q:q0(),drones:[],alive:true}}
+  if(!ent){const st=fitStats(R);ent={ghost:true,type:'ship',st,cls:R.cls,fac:R.faction,side:R.sworn||'neutral',hull:clamp(R.hull,1,st.hull),shield:R.shield||0,energy:st.eCap,x:R.x||0,y:R.y||0,z:R.z||0,vx:0,vy:0,vz:0,q:q0(),drones:[],alive:true}}
   W=w;const oWP=w?w.player:null;if(w)w.player=ent;S.player=R;CTX=pid;MUTE=true;
   try{return fn()}finally{if(w)w.player=oWP;if(ent.ghost){R.hull=ent.hull;R.shield=ent.shield}S.player=oP;CTX=oC;W=oW;MUTE=oM}}
 function rpDeath(e){const pid=e.rp,P=S.pilots[pid];
   runAs(pid,()=>{playerDeath(e)});
   despawnRP(pid,true);const old=WORLDS[P.sector];
-  const st=shipStats(P.faction,P.cls,P.tiers,P.tune);P.hull=st.hull;P.shield=st.sCap;P.energy=st.eCap;P.sector=pilotHome(P);P.x=P.y=P.z=0;P.vx=P.vy=P.vz=0;P.docked='station';droneTopUp(P,P.vault,P.faction);delete MP.inp[pid];
+  const st=fitStats(P);P.hull=st.hull;P.shield=st.sCap;P.energy=st.eCap;P.sector=pilotHome(P);P.x=P.y=P.z=0;P.vx=P.vy=P.vz=0;P.docked='station';droneTopUp(P,P.vault,P.faction);delete MP.inp[pid];
   if(old&&old!==LW&&!worldBusy(old)){if(old===W)setTimeout(()=>{if(WORLDS[old.sid]===old&&old!==LW&&!worldBusy(old))closeWorld(old)},0);else closeWorld(old)}if(!WORLDS[P.sector])openWorld(P.sector);
   const c=Object.values(MP.cl).find(x=>x.pid===pid&&x.ready);if(c){sendPR(c,true,true);send(c.L,{t:'dead'})}netRoster()}
 function resolveTgt(id){if(id==='S')return W.stationEnt;if(id==='O')return W.outpostEnt;if(NET.host&&id==='p_'+NET.me)return W.player;return W.ents.find(x=>x.id===id&&x.alive)||null}
@@ -23326,6 +23326,9 @@ function cvStats(st,fit){if(!st||st.cvK)return st;const f=cvFit(fit),pts=cvMass(
   const o=Object.assign({},st);o.cvK=1;o.maxSpd*=k*(bo?1.2:1);o.thrust*=k*(bo?1.2:1);o.turn*=bo?1.15:1;if(o.boost)o.boost*=bo?1.25:1;o.cargo=(o.cargo||0)+CVF.cargo*f.filter(x=>x==='cargo').length;
   const ar=f.filter(x=>x==='armour').length;if(ar){o.hull*=1+CVF.arm.hull*ar;o.sCap*=1+CVF.arm.sh*ar;o.dr=(o.dr||0)+CVF.arm.dr*ar}return o}
 {const o=refreshPlayerStats;refreshPlayerStats=function(){const r=o.apply(this,arguments);try{const P=S&&S.player,p=W&&W.player;if(p&&P&&P.cls==='corvette'){const h=p.st.hull;p.st=cvStats(p.st,P.cvm)}}catch(err){console.error(err)}return r}}
+// a pilot's ship stats with its corvette fit counted (Matt, 9 Dec 2026: a guest's Armour Bay corvette couldn't be repaired
+// past the bare hull: the host's docked stand-in for the guest, runAs's ghost, was built without the fit)
+function fitStats(P){const st=shipStats(P.faction,P.cls,P.tiers,P.tune);return P.cls==='corvette'?cvStats(st,P.cvm):st}
 // a guest's corvette on the host (MP.rp): its fit sets its stats too, as the guest's own page does (Matt, 9 Dec 2026: an
 // Armour Bay corvette flown as a guest flared its shields every few seconds: the guest's page counted the Armour Bay, the host
 // didn't, so each sync knocked the shield back to the bare hull's cap)
@@ -28482,7 +28485,7 @@ function lvOther(){if(!NET.on||!W||!S||S.unb||S.training)return null;const p=W.p
   if(ok){if(isFinite(+m.x)&&isFinite(+m.y)&&isFinite(+m.z)&&hyp(e.x-m.x,e.y-m.y,e.z-m.z)<2500){e.x=+m.x;e.y=+m.y;e.z=+m.z}ok=d3(L,e)<320}
   if(!ok){send(c.L,{t:'nodock'});return}
   despawnRP(pid,true);P.docked='lair';P.lairId=L.id;P.vx=P.vy=P.vz=0;P.limpetUsed=false;delete MP.inp[pid];if(MP.hook)delete MP.hook[pid];
-  try{const st=shipStats(P.faction,P.cls,P.tiers,P.tune);P.hull=st.hull;P.shield=st.sCap}catch(x){}
+  try{const st=fitStats(P);P.hull=st.hull;P.shield=st.sCap}catch(x){}
   try{if(P.convoy&&P.sector===P.convoy.dest)runAs(pid,()=>convoyEnd(true))}catch(x){}netRoster();try{sendPR(c,false,true)}catch(x){}}}
 {const o=hostRecv;hostRecv=function(L,m){try{if(m&&m.t==='act'&&S&&!S.unb){const c=MP.cl[L.peer],pid=c&&c.pid,P=pid&&S.pilots[pid];if(P&&P.docked==='lair'&&runAs(pid,()=>!!lvVisit(S.player))){
       let err='';if(!LV_OK.has(String(m.act)))err='That is the Lair owner\'s: a visitor can repair and rearm here.';else try{err=runAs(pid,()=>{dockErr='';dockAction(String(m.act),String(m.arg||''));return dockErr})}catch(x){err='That did not work.'}
@@ -39490,7 +39493,7 @@ function mkCombatHull(P){return!!P&&!blHull(P.cls)&&!isScoutCls(P.cls)}
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'1ddc4f0e00',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'5c5f68039d',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").

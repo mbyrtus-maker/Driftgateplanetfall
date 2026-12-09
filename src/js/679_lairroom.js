@@ -671,7 +671,7 @@ function lvOther(){if(!NET.on||!W||!S||S.unb||S.training)return null;const p=W.p
   if(ok){if(isFinite(+m.x)&&isFinite(+m.y)&&isFinite(+m.z)&&hyp(e.x-m.x,e.y-m.y,e.z-m.z)<2500){e.x=+m.x;e.y=+m.y;e.z=+m.z}ok=d3(L,e)<320}
   if(!ok){send(c.L,{t:'nodock'});return}
   despawnRP(pid,true);P.docked='lair';P.lairId=L.id;P.vx=P.vy=P.vz=0;P.limpetUsed=false;delete MP.inp[pid];if(MP.hook)delete MP.hook[pid];
-  try{const st=shipStats(P.faction,P.cls,P.tiers,P.tune);P.hull=st.hull;P.shield=st.sCap}catch(x){}
+  try{const st=fitStats(P);P.hull=st.hull;P.shield=st.sCap}catch(x){}
   try{if(P.convoy&&P.sector===P.convoy.dest)runAs(pid,()=>convoyEnd(true))}catch(x){}netRoster();try{sendPR(c,false,true)}catch(x){}}}
 {const o=hostRecv;hostRecv=function(L,m){try{if(m&&m.t==='act'&&S&&!S.unb){const c=MP.cl[L.peer],pid=c&&c.pid,P=pid&&S.pilots[pid];if(P&&P.docked==='lair'&&runAs(pid,()=>!!lvVisit(S.player))){
       let err='';if(!LV_OK.has(String(m.act)))err='That is the Lair owner\'s: a visitor can repair and rearm here.';else try{err=runAs(pid,()=>{dockErr='';dockAction(String(m.act),String(m.arg||''));return dockErr})}catch(x){err='That did not work.'}
