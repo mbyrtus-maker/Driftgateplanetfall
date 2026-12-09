@@ -38558,7 +38558,7 @@ function wpDraw(H,rel,t){const g=wpInit(),P=g.P,L=(H.Pl.npc||[]).concat(H.guests
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'f2cd0813e2',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'e1d74fa04c',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
@@ -38712,47 +38712,174 @@ TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{pclkTick()}catc
 // - Garrison pay: each strained system costs OVR.pay x strain credits an hour from the power's treasury, paid as wages that the
 //   garrison spends at the Compact's freeports (to the 'neutral' treasury: colonies have no purse of their own).
 // - Loyalty pressure: colonies in strained systems lose min(strain, OVR.cap) loyalty an hour (a colony stocked and guarded, +8, holds).
-// - Garrisons (the user's choice, 9 Dec 2026: "Garrisons rebel too"): every power's depot or station outside its home systems has a
-//   garrison loyalty (R.gl, 0-100, from OVR.gl0). An hour: strained, minus min(strain, OVR.cap); paid in full +OVR.paid; its store
-//   stocked (OVR.stockMin t) +OVR.stocked; under attack OVR.attacked; unstrained +OVR.calm.
-// - Rebellion: a garrison at 0, or most of a system's colonies Rioting, and its station declares for the Freeport Compact (owner
+// - More colonies (the user, 9 Dec 2026: "Colonies only, more colonies"; garrisons don't rebel on their own): a power may keep one
+//   colony for every OVR.colPer systems it holds (at least the game's CO.aiMax), and tries to found one OVR.colTries times as often.
+// - Rebellion: most of a system's colonies Rioting, and its station declares for the Freeport Compact (owner
 //   'neutral', R.rebel). After OVR.rebMin, the powers next to it court it (OVR.courtCr an hour from their treasury to the rebels'
-//   wages, +OVR.courtFav favour, the old owner at half); at OVR.joinFav it joins that power at OVR.joinGl.
+//   wages, +OVR.courtFav favour); at OVR.joinFav it joins that power at OVR.joinGl. Rebels never rejoin the Hegemon or the power they
+//   left (the user, 9 Dec 2026: "Not the Hegemon or old master"), so freed systems go to the other powers.
 // - The Brood thins out: past OVR.brFrom systems its upkeep a system rises by OVR.brSteep for each system over, so a big Bloom
 //   starves and its outermost nodes wither (625_biomass.js's starvation), freeing their systems.
-const OVR={from:6,k:.25,far:1,fresh:1.5,freshT:7200,heg:1.5,pay:150,cap:7,gl0:70,paid:3,stocked:4,stockMin:60,attacked:-4,calm:5,
+const OVR={from:6,k:.25,far:1,fresh:1.5,freshT:7200,heg:1.5,pay:150,cap:7,colPer:3,colTries:3,
   rebMin:7200,courtCr:2000,courtFav:10,joinFav:70,joinGl:40,brFrom:12,brSteep:.1,every:60};
 const ovrPower=f=>FAC_IDS.includes(f);
 function ovrStrain(f,sid,n){n=n||controlCounts();const over=(n[f]||0)-OVR.from;if(over<=0||DEF[sid].home)return 0;
   const cap=FAC_HOME(f),h=cap&&HOP[cap]?Math.min(6,HOP[cap][sid]||0):0,R=S.stations[sid];
   let s=OVR.k*over*(1+OVR.far*h/6);if(R&&R.built&&S.T-R.built<OVR.freshT)s*=OVR.fresh;if(S.hegemon===f)s*=OVR.heg;return s}
-function ovrAttacked(sid){return(S.events||[]).some(ev=>ev.to===sid&&ev.stage!=='done'&&ev.type==='offensive')}
-function ovrRebel(R,why){const from=R.owner;R.owner='neutral';R.rebel={from,T:S.T,fav:{}};R.gl=50;try{sectorOwnerReset()}catch(e){}
+function ovrRebel(R,why){const from=R.owner;R.owner='neutral';R.rebel={from,T:S.T,fav:{}};try{sectorOwnerReset()}catch(e){}
   S.rebN=(S.rebN||0)+1;(S.rebLog=S.rebLog||[]).push([Math.round(S.T),R.sid,from,why]);if(S.rebLog.length>60)S.rebLog.shift();
   if(!STRAT_SIM())allFeed(`⚑ Rebellion: the garrison of ${R.name} (${DEF[R.sid].name}) has declared for the Freeport Compact${why==='colonies'?': its colonies are rioting':''}. ${sideName(from)} has overreached.`,'warn')}
-function ovrJoin(R,f){const was=R.rebel.from;R.owner=f;R.gl=OVR.joinGl;delete R.rebel;try{sectorOwnerReset()}catch(e){}
+function ovrJoin(R,f){const was=R.rebel.from;R.owner=f;delete R.rebel;try{sectorOwnerReset()}catch(e){}
   if(!STRAT_SIM())allFeed(`⚑ The rebels of ${DEF[R.sid].name} have been won over by ${sideName(f)}${f===was?', their old masters':''}.`,'news')}
 function ovrHour(h){const n=controlCounts(),T=S.econ.treasury;S.ovr={};
   for(const sid in S.stations){const R=S.stations[sid];if(!R)continue;
     if(R.rebel){if(R.owner!=='neutral'){delete R.rebel;continue}
       if(S.T-R.rebel.T<OVR.rebMin)continue;
-      for(const f of FAC_IDS){if(!NEIGH[sid].some(x=>sectorOwner(x)===f))continue;const paid=transfer(f,'neutral',OVR.courtCr*h);if(paid<OVR.courtCr*h*.99)continue;
-        R.rebel.fav[f]=(R.rebel.fav[f]||0)+OVR.courtFav*h*(f===R.rebel.from?.5:1)}
+      for(const f of FAC_IDS){if(f===S.hegemon||f===R.rebel.from||!NEIGH[sid].some(x=>sectorOwner(x)===f))continue;const paid=transfer(f,'neutral',OVR.courtCr*h);if(paid<OVR.courtCr*h*.99)continue;
+        R.rebel.fav[f]=(R.rebel.fav[f]||0)+OVR.courtFav*h}
       let best=null;for(const f in R.rebel.fav)if(R.rebel.fav[f]>=OVR.joinFav&&(!best||R.rebel.fav[f]>R.rebel.fav[best]))best=f;if(best)ovrJoin(R,best);continue}
     const f=R.owner;if(!ovrPower(f)||DEF[sid].home||R.kind==='core')continue;
     const st=ovrStrain(f,sid,n);(S.ovr[f]=S.ovr[f]||{sys:0,strain:0,pay:0}).sys++;S.ovr[f].strain+=st;
-    if(typeof R.gl!=='number')R.gl=OVR.gl0;
-    let d;if(st<=0)d=OVR.calm;else{const want=OVR.pay*st*h,paid=transfer(f,'neutral',want);S.ovr[f].pay+=paid;
-      d=-Math.min(st,OVR.cap)+(paid>=want*.99?OVR.paid:0)+(invMass(dStore(R))>=OVR.stockMin?OVR.stocked:0)}
-    if(ovrAttacked(sid))d+=OVR.attacked;
-    R.gl=clamp(R.gl+d*h,0,100);
+    if(st>0)S.ovr[f].pay+=transfer(f,'neutral',OVR.pay*st*h);
     const cols=(S.cols||[]).filter(c=>c.sid===sid&&c.owner===f),riot=cols.filter(c=>loyState(c)>=3).length;
-    if(R.gl<=0)ovrRebel(R,'garrison');else if(cols.length&&riot*2>cols.length)ovrRebel(R,'colonies')}}
+    if(cols.length&&riot*2>cols.length)ovrRebel(R,'colonies')}}
 TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(S&&!S.training&&S.glen==='persist'&&!NET.cl){S.ovrT=S.ovrT==null?S.T:S.ovrT;const dt=S.T-S.ovrT;if(dt>=OVR.every){S.ovrT=S.T;ovrHour(dt/3600)}}}catch(e){console.error(e)}return r},'912_overreach');
 // colonies in strained systems lose loyalty (capped so that good government holds)
 {const o=coTick;coTick=function(c){const r=o.apply(this,arguments);try{if(S.glen==='persist'&&ovrPower(c.owner)){const st=ovrStrain(c.owner,c.sid);if(st>0)loyAdd(c,-Math.min(st,OVR.cap)*coH())}}catch(e){console.error(e)}return r}}
+// more colonies: a bigger power keeps more, and tries more often
+{const o=coAiFound;coAiFound=function(f){if(!S||S.glen!=='persist')return o.apply(this,arguments);const m0=CO.aiMax;
+  try{CO.aiMax=Math.max(m0,Math.floor((controlCounts()[f]||0)/OVR.colPer));for(let i=0;i<OVR.colTries;i++)o.apply(this,arguments)}finally{CO.aiMax=m0}}}
 // the Brood's upkeep steepens past a size
 {const o=bioUpkeep;bioUpkeep=function(){const r=o.apply(this,arguments);try{if(S&&S.glen==='persist'){const sys=controlCounts().brood||0,over=sys-OVR.brFrom;if(over>0)return r+sys*BIO.sys*OVR.brSteep*over}}catch(e){}return r}}
+
+//@src persist/915_grades.js
+// Persistent galaxy step 6: grades in a persistent galaxy (PLANETFALL_DESIGN.md, "Proposal: grades in a persistent galaxy"). The
+// user: "What about having a slot count, so a grade I and grade V laser have different slot counts on a ship and you can only slot
+// certain things? I don't like maintenance fees. I'm fine with a range of goods. I think if the faction's main station falls the
+// corporations tied to it start over as well." Every number is a starting value (GRD), untuned.
+// 1. Slot points (beside the slots, settled here: the slots stay, and the parts in them must also fit a points budget). A part costs
+//    GRD.pts[grade] points; a hull has one point per weapon slot for its weapons and one per utility slot for its utilities. A hull
+//    class also caps the grade it takes, parts and systems alike: light III, medium IV, heavy V. Pilots' fits only so far (the AI's
+//    refits and a hull swap that leaves a fit over budget are not checked yet).
+// 2. A range of grades: launching a grade no longer retires the old ones (their stock stays on sale). The works keep building each
+//    lower grade a line still sells: a grade is retired (no longer built, what's left stays on sale) when its shelf hasn't moved for
+//    GRD.retire. Freeport makers always keep grades I and II.
+// 3. A fallen main station resets its makers: when a power's capital goes dark (stormed or its reactor sabotaged) or the Brood knock
+//    a freeport out, the makers tied to it (CORP_HOME) fail and a new company takes their works over later, every line back to grade I,
+//    tweaks gone, new traits (the game's own failure and rebirth). Parts already made keep their grade.
+const GRD={pts:{1:1,2:1,3:2,4:2,5:3},cap:{light:3,medium:4,heavy:5},retire:12*3600,keepFP:2,
+  cls:{light:['interceptor','skiff','courier','scout','raider','uskiff'],heavy:['heavy','gunboat','dredger','bulker','plunderer']}};
+function grdClass(cls){return GRD.cls.light.includes(cls)?'light':GRD.cls.heavy.includes(cls)?'heavy':'medium'}
+function grdCapOf(cls){return GRD.cap[grdClass(cls)]}
+function grdPts(g){return GRD.pts[Math.max(1,Math.min(5,g|0||1))]}
+function grdUsed(F,side,skip){const ks=side==='w'?F.w:F.u,gs=(side==='w'?F.g:F.ug)||[];let n=0;(ks||[]).forEach((k,i)=>{if(k&&i!==skip)n+=grdPts(gs[i]||1)});return n}
+function grdBudget(P,side){const s=slotsOf(P.cls,P.faction);return(side==='w'?s.w:s.u).length}
+const grdOn=()=>!!S&&S.glen==='persist'&&!S.training&&!S.unb;
+// ---- 1. slot points and the hull's grade cap
+{const o=fitDo;fitDo=function(c,P,arg){if(!grdOn())return o.apply(this,arguments);const[side,i0,k]=String(arg).split(':');
+  if(k&&ITEMS[k]&&(side==='w'||side==='u')){const g=ITEMS[k].grade||1,cap=grdCapOf(P.cls);
+    if(g>cap)return`A ${grdClass(P.cls)} hull takes parts up to grade ${cap}: the ${ITEMS[k].name} is grade ${g}.`;
+    let F=null;try{F=fitOf(P)}catch(e){}if(F){const used=grdUsed(F,side,+i0),bud=grdBudget(P,side);
+      if(used+grdPts(g)>bud)return`Not enough slot points: the ${ITEMS[k].name} takes ${grdPts(g)}, and this hull has ${bud-used} of ${bud} free. Higher grades take more points (grade I and II 1, III and IV 2, V 3).`}}
+  return o.apply(this,arguments)}}
+{const o=rdSysFit;rdSysFit=function(arg){if(grdOn()){const[sl,id]=String(arg).split(':'),I=ITEMS[id],P=S.player;if(I&&(I.grade||1)>grdCapOf(P.cls))return`A ${grdClass(P.cls)} hull takes systems up to grade ${grdCapOf(P.cls)}: the ${I.name} is grade ${I.grade}.`}
+  return o.apply(this,arguments)}}
+// ---- 2. a range of grades
+// launching a grade keeps the old grades' stock on sale: set it aside while the launch retires it, then put it back
+{const o=rdLaunch;rdLaunch=function(m){if(!grdOn())return o.apply(this,arguments);const c=ceOf(m),P=c&&c.rd;if(!P)return o.apply(this,arguments);
+  const id=P.id,g=P.g,aside=[];for(const sid in S.stations){const X=S.stations[sid];if(!X||X.owner==='player')continue;let ms;try{ms=mkStock(X)}catch(e){continue}
+    for(let h=1;h<g;h++){const old=rdGid(id,h),n=ms[old]||0;if(n){inv.take(ms,old,n);aside.push([ms,old,n])}}}
+  try{return o.apply(this,arguments)}finally{for(const[ms,old,n]of aside)inv.add(ms,old,n);(c.lo=c.lo||{})[id]=c.lo[id]||1}}}
+function grdFP(m){return!FAC_IDS.includes(MAKERS[m].home)}
+// the grade the works build this pass: the line's top grade, or (every other pass) its lowest kept grade whose shelf is short
+let GRD_LOW=false;
+{const o=rdLineG;rdLineG=function(m,id){const top=o.apply(this,arguments);if(!GRD_LOW)return top;const c=ceOf(m),lo=(c&&c.lo&&c.lo[id])||1;if(lo>=top)return top;
+  const R=mkAtHome(m),st=R?mkStock(R):{};for(let h=lo;h<top;h++){const gid=rdGid(id,h);if(ITEMS[gid]&&Object.keys(ITEMS[gid].recipe).length&&(st[gid]||0)<CE.shelf+1)return h}return top}}
+{const o=makersTick;makersTick=function(){if(!grdOn())return o.apply(this,arguments);const due=S.T>=(S.mkT||0);if(due)S.grdPass=(S.grdPass||0)+1;
+  GRD_LOW=due&&S.grdPass%2===1;try{return o.apply(this,arguments)}finally{GRD_LOW=false}}}
+// a kept lower grade is retired once its shelf hasn't moved (sold) for GRD.retire
+function grdRetire(){for(const m in MAKERS){const c=ceOf(m),R=mkAtHome(m);if(!c||c.dead||!R)continue;const st=mkStock(R);c.lo=c.lo||{};c.mv=c.mv||{};
+  for(const id of MK_LINE[m]||[]){const top=rdLineG(m,id);const lo=c.lo[id]||1;if(lo>=top)continue;const gid=rdGid(id,lo),n=st[gid]||0,v=c.mv[gid];
+    if(!v||n<v.n){c.mv[gid]={n,T:S.T};continue}if(n>v.n)v.n=n;
+    if(S.T-v.T>=GRD.retire&&!(grdFP(m)&&lo<GRD.keepFP)){c.lo[id]=lo+1;delete c.mv[gid];if(!STRAT_SIM())ceNews(m,`stops building the ${ITEMS[gid]?ITEMS[gid].name:gid}: it hasn't sold in ${Math.round(GRD.retire/3600)} hours (what's left stays on sale).`)}}}}
+// ---- 3. a fallen main station resets its makers
+function grdHomeSid(k){return FAC_IDS.includes(k)?FAC_HOME(k):k}
+function grdFallen(sid){try{return bdDark(sid)||fpDark(sid)}catch(e){return false}}
+function grdFalls(){S.grdFall=S.grdFall||{};for(const k in CORP_HOME){const sid=grdHomeSid(k);if(!sid)continue;const now=grdFallen(sid);
+  if(now&&!S.grdFall[sid]){S.grdFall[sid]=S.T;const L=CORP_HOME[k].filter(m=>ceAlive(m));
+    if(L.length&&!STRAT_SIM())allFeed(`📉 ${S.stations[sid]?S.stations[sid].name:DEF[sid].name} has gone dark: ${L.map(m=>MAKERS[m].name).join(' and ')} collapse${L.length>1?'':'s'}. New companies will take over their works and start every line again at grade I. What they made keeps its grade, and may never be made again.`,'warn');
+    for(const m of L)try{ceFail(m,'fall')}catch(e){console.error(e)}}
+  else if(!now&&S.grdFall[sid])delete S.grdFall[sid]}}
+TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(grdOn()&&!NET.cl&&S.corp){grdFalls();if(S.T>=(S.grdRetT||0)){S.grdRetT=S.T+600;grdRetire()}}}catch(e){console.error(e)}return r},'915_grades');
+
+//@src persist/918_devouring.js
+// Persistent galaxy step 5a: the Devouring, strategic layer (PLANETFALL_DESIGN.md, "Proposal: the persistent galaxy" 4). Built here:
+// the Devouring's state, the chrysalis and the Queen out of view (how the galaxy's fleets fight her, where she goes, what she eats, how
+// she dies) and the ending. Not built yet: the Queen in flight (her model is graphics work, for Fable, then her guns, bladders,
+// broodlings and Great Maw), boarding her on foot, bounties, creep and node growth around her, consumed colonies. Numbers: DEVQ, untuned.
+// - Trigger: the Brood completing the 24-system hold (906_ascend.js logs it as a Devouring). The Containment Accord is forced (every
+//   power drops its wars) and no power can reach Ascendancy while the Devouring lasts.
+// - The chrysalis: DEVQ.chrysT (1.5 h, the clocks review) at the hive, holding DEVQ.bio t of the Brood's biomass (40% of a full
+//   store) taken from its stores. Unmoving, launching nothing. Powers' ships within a jump wear it down (DEVQ.ship a minute each,
+//   DEVQ.cap for a capital). Destroyed: its biomass falls as wreckage at the hive, and the Queen never hatches.
+// - The Queen: hull DEVQ.hull and DEVQ.blad armoured bladders of DEVQ.bladHp over it (the shield's share: no shields), +10% for each
+//   pilot online when she hatches, up to +50%. Every DEVQ.jumpT she jumps one system toward the system with the most colonies.
+//   Each minute she grazes the colonies where she is (BIO.col of their stores into hers) and spends DEVQ.upkeep t of her store (to
+//   the drift, as the Brood's upkeep); with nothing to eat she starves (DEVQ.starve hull a minute). She kills DEVQ.kill garrison
+//   ships a minute where she is (their kits fall as wreckage); ships within a jump wear her down, bladders first.
+// - Her death: her store falls as wreckage where she dies, and the Bloom Nodes farther than DEVQ.feralHop jumps from the hive wither
+//   at once (the feral stage is not built: they die back as starving nodes do). The Devouring ends once she is dead and the Brood
+//   is below 14 systems.
+// - If she lives DEVQ.triumph (24 h) the galaxy logs a Brood triumph; she lives on until killed.
+const DEVQ={chrysT:5400,bio:2000,chrysHp:1500,hull:3000,blad:4,bladHp:300,pilotK:.1,pilotMax:.5,jumpT:1200,upkeep:6,starve:5,kill:.5,
+  ship:1,cap:8,feralHop:3,triumph:86400,end:14};
+function dvqHive(){const d=SECTOR_DEFS.find(x=>x.kind==='hive');return d?d.id:null}
+function dvqAt(sid){const L=[sid,...(NEIGH[sid]||[])];let ships=0,caps=0;
+  for(const k in S.gar||{}){const ro=S.gar[k];if(!ro||!FAC_IDS.includes(ro.f))continue;const s=k.slice(2);if(k[0]==='S'&&L.includes(s))ships+=ro.m.length}
+  for(const t of S.frigates||[])if(t&&t.hull>0&&FAC_IDS.includes(t.side)&&L.includes(t.sector))caps++;return{ships,caps}}
+function dvqStart(){if(S.dev)return;const sid=dvqHive();if(!sid)return;const store={};let left=DEVQ.bio;
+  for(const s of bioStores()){if(left<=0)break;for(const e of RAWS){if(left<=0)break;const q=Math.min(s[e]||0,left);if(q>0){inv.take(s,e,q);store[e]=(store[e]||0)+q;left-=q}}}
+  S.dev={st:'chrysalis',T0:S.T,sid,until:S.T+DEVQ.chrysT,hp:DEVQ.chrysHp,store,log:[]};
+  S.ffa=null;S.coal={lead:'brood',mem:[...FAC_IDS],since:S.T,accord:1};
+  if(!STRAT_SIM())allFeed(`☠ The Devouring: the Brood spin a chrysalis at ${DEF[sid].name}. A Queen hatches in ${Math.round(DEVQ.chrysT/60)} minutes unless it is destroyed. The Containment Accord is in force: every power has dropped its wars.`,'bad')}
+function dvqEnd(why){const D=S.dev;if(!D)return;S.devLog=S.devLog||[];S.devLog.push({T0:D.T0,end:Math.round(S.T),why,queen:D.st});S.dev=null;
+  if(!STRAT_SIM())allFeed(`The Devouring is over: ${why}.`,'news')}
+function dvqWreck(sid){const D=S.dev,s=S.sectors[sid];if(s&&D.store){toDebris(s,D.store);D.store={}}}
+function dvqKillShips(sid,n){const s=S.sectors[sid];let k=0;for(const key in S.gar||{}){if(k>=n)break;const ro=S.gar[key];if(!ro||!FAC_IDS.includes(ro.f)||key!=='S.'+sid)continue;
+    while(k<n&&ro.m.length){const m=ro.m.shift();if(s)toDebris(s,m.load||{});k++}}return k}
+function dvqMinute(){const D=S.dev;if(!D)return;const near=dvqAt(D.sid),dmg=near.ships*DEVQ.ship+near.caps*DEVQ.cap;
+  if(D.st==='chrysalis'){D.hp-=dmg;
+    if(D.hp<=0){dvqWreck(D.sid);D.st='dead';if(!STRAT_SIM())allFeed(`The Brood's chrysalis at ${DEF[D.sid].name} has been destroyed: the Queen will never hatch. Its biomass lies in the wreckage.`,'good');return}
+    if(S.T>=D.until){const on=NET.host?readyCl().length:0,k=1+Math.min(DEVQ.pilotMax,DEVQ.pilotK*on);D.st='queen';D.hull=D.hullMax=Math.round(DEVQ.hull*k);D.blad=Array(DEVQ.blad).fill(Math.round(DEVQ.bladHp*k));D.jumpAt=S.T+DEVQ.jumpT;D.hatch=S.T;
+      if(!STRAT_SIM())allFeed(`☠ The Brood Queen has hatched at ${DEF[D.sid].name}. She will move on the systems with the most colonies.`,'bad')}
+    return}
+  if(D.st!=='queen')return;
+  // she is worn down by the ships within a jump: bladders first, then her hull
+  let left=dmg;for(let i=0;i<D.blad.length&&left>0;i++){const t=Math.min(D.blad[i],left);D.blad[i]-=t;left-=t}D.hull-=left;
+  // she eats, pays her upkeep, or starves
+  for(const c of S.cols||[]){if(c.sid!==D.sid||c.owner==='brood')continue;const st=c.store||{};for(const k of Object.keys(st)){const n=Math.floor((st[k]||0)*BIO.col);if(n>0)inv.add(D.store,k,inv.take(st,k,n))}}
+  const paid=(()=>{const Dr=S.drift=S.drift||{};let need=DEVQ.upkeep;for(const e of RAWS){const q=Math.min(D.store[e]||0,need);if(q>0){inv.take(D.store,e,q);Dr[e]=(Dr[e]||0)+q;need-=q}if(need<=0)break}return DEVQ.upkeep-need})();
+  if(paid<DEVQ.upkeep*.99)D.hull-=DEVQ.starve;
+  // she kills what is near her
+  D.killAcc=(D.killAcc||0)+DEVQ.kill;if(D.killAcc>=1){const n=Math.floor(D.killAcc);D.killAcc-=n;dvqKillShips(D.sid,n)}
+  if(D.hull<=0){const sid=D.sid;dvqWreck(sid);D.st='dead';D.died=S.T;const hive=dvqHive();let n=0;
+    for(const R of bloomNodes().filter(R=>hive&&HOP[hive][R.sid]>DEVQ.feralHop)){try{razeStation(R.sid,'starve');n++}catch(e){console.error(e)}}
+    if(!STRAT_SIM())allFeed(`👑 The Brood Queen is dead at ${DEF[sid].name}. Her biomass lies in the wreckage${n?`, and ${n} far Bloom Nodes wither`:''}.`,'good');return}
+  // she moves on the systems with the most colonies
+  if(S.T>=D.jumpAt){D.jumpAt=S.T+DEVQ.jumpT;const cnt={};for(const c of S.cols||[])if(c.owner!=='brood')cnt[c.sid]=(cnt[c.sid]||0)+1;
+    let tgt=null;for(const s in cnt)if(!tgt||cnt[s]>cnt[tgt]||(cnt[s]===cnt[tgt]&&HOP[D.sid][s]<HOP[D.sid][tgt]))tgt=s;
+    if(tgt&&tgt!==D.sid){const nx=NEIGH[D.sid].filter(x=>HOP[x]&&HOP[x][tgt]!=null).sort((a,b)=>HOP[a][tgt]-HOP[b][tgt])[0];if(nx){D.sid=nx;if(!STRAT_SIM()&&(cnt[nx]||covered(nx)))allFeed(`☠ The Brood Queen has jumped to ${DEF[nx].name}.`,'bad')}}}
+  if(!D.triumph&&S.T-D.hatch>=DEVQ.triumph){D.triumph=S.T;if(!STRAT_SIM())allFeed(`The Brood Queen has lived for a day: the galaxy records a Brood triumph.`,'bad')}}
+function dvqTick(){const D=S.dev;if(!D)return;const m=Math.floor(S.T/60);if(D.min===m)return;D.min=m;dvqMinute();
+  if(S.dev&&S.dev.st==='dead'&&(controlCounts().brood||0)<DEVQ.end)dvqEnd(S.dev.died?'the Queen is dead and the Brood are pushed back':'the chrysalis was destroyed and the Brood are pushed back');
+  // the Accord holds while the Devouring lasts
+  if(S.dev&&!(S.coal&&S.coal.lead==='brood')){S.ffa=null;S.coal={lead:'brood',mem:[...FAC_IDS],since:S.T,accord:1}}}
+TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(S&&!S.training&&S.glen==='persist'&&!NET.cl)dvqTick()}catch(e){console.error(e)}return r},'918_devouring');
+// a Devouring starts on the Brood's hold; no power reaches Ascendancy while it lasts
+{const o=ascend;ascend=function(side){const r=o.apply(this,arguments);try{if(side==='brood')dvqStart()}catch(e){console.error(e)}return r}}
+{const o=victoryTick;victoryTick=function(){if(S&&S.dev&&S.glen==='persist'){const n=controlCounts();if((n.brood||0)<VIC_NEED||!ascArmed('brood')){S.victory=null;S.vicLastT=S.T;return}}return o.apply(this,arguments)}}
+// the chrysalis's and the Queen's biomass is real goods: count it in the ledger
+{LEDGER_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(S.dev&&S.dev.store){const L=r.L['Faction & Unbound stores'];const v=invVec(S.dev.store);for(const e of RAWS){L[e]+=v[e];r.tot[e]+=v[e]}}}catch(e){}return r},'918_devouring');}
 
 //@src 17_main.js
 // ============================================================ main loop

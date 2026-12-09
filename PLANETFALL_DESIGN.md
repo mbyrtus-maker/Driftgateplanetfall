@@ -6767,26 +6767,76 @@ in these tests." In `892_walklook.js`, behind `WKLOOK.on` and its own `.people` 
   what keeps it moving. Save size 0.67 MB at 6 h, 0.79 MB at 60 h, growing slowly.
 
 **Step 4 built (9 Dec 2026): overreach, rebellion, the Brood thinning out** (`src/persist/912_overreach.js`; numbers in `OVR`,
-untuned). The user (9 Dec 2026), on garrisons: "Garrisons rebel too" (a sim at hour 12 had 5 colonies in 46 systems, so a
-colony-only rebellion would almost never fire).
+untuned). The user (9 Dec 2026), asked whether garrisons should rebel too because a sim at hour 12 had only 5 colonies in 46
+systems: "Colonies only, more colonies". On who rebels rejoin: "Not the Hegemon or old master".
 - **Strain** for a power over 6 systems, on each system it holds outside its home systems: 0.25 per system over, up to double far
   from its capital, x1.5 for a conquest under 2 h old, x1.5 for the Hegemon.
 - **Garrison pay:** 150 cr an hour per point of strain from the power's treasury, to the Freeport Compact's treasury (the wages are
   spent at the freeports; colonies have no purse of their own). **Colonies** in strained systems lose min(strain, 7) loyalty an hour.
-- **Garrison loyalty** (`R.gl`, from 70) on every power's depot or station outside its home systems: an hour, strained −min(strain, 7),
-  paid +3, store stocked (60 t) +4, under attack −4, unstrained +5. A garrison paid and stocked holds; neglect and raids don't.
-- **Rebellion:** a garrison at 0, or most of a system's colonies rioting: the station declares for the Freeport Compact (`R.rebel`,
-  owner 'neutral'), with what it holds. After 2 h the powers next to it court it (2,000 cr an hour each, to the rebels; +10 favour an
-  hour, the old owner at half); at 70 favour it joins that power with its garrison at 40.
+- **More colonies:** a power may keep one colony for every 3 systems it holds (at least the game's 2) and tries to found one three
+  times as often. (Built first with garrisons rebelling on their own too; the user chose colonies only, the same day.)
+- **Rebellion:** most of a system's colonies rioting: the station declares for the Freeport Compact (`R.rebel`, owner 'neutral'),
+  with what it holds. After 2 h the powers next to it court it (2,000 cr an hour each, to the rebels; +10 favour an hour); at 70
+  favour it joins that power. **Rebels never rejoin the Hegemon or the power they left**, so freed systems go to the others.
 - **The Brood thins out:** past 12 systems its upkeep per system rises 10% for each system over, so a big Bloom starves and its
   outermost nodes wither (the existing starvation in `625_biomass.js`). The feral stage of the proposal (nodes that stop spreading and
   attack before they wither) is not built: withering is at once.
 - Not yet: rebellion contract work (arms to rebels, suppression, courting supplies); pilots courting rebel stations; powers taking
   rebel stations by force (the AI's offensives skip Compact stations).
-- **First runs (3 galaxies, 60 h):** 19 to 35 rebellions a galaxy, mostly where colonies riot. Galaxies move more than without
+- **First runs (3 galaxies, 60 h; garrison rebellions on, rebels free to rejoin anyone):** 19 to 35 rebellions a galaxy, mostly where colonies riot. Galaxies move more than without
   overreach (in one, Halcyon held 38 to 40 systems from hour 12, ascended at hour 30, fell to 17 by hour 42, and Ostrova rose to
   ascend at hour 60), but each still settles under one power holding 32 to 39 systems, the other two powers on their home systems
   (1 to 2.5) and the Brood on 1. Rebels are mostly won back by the dominant power, which borders them all. Tuning is step 7.
+- **Runs with the user's choices (3 galaxies, 60 h; colonies only, more colonies, rebels shun the Hegemon and old master):** 9 to 39
+  rebellions a galaxy, and the lead changes hands: in one, Ostrova held 40.5 systems at hour 24 and was down to 17.5 by hour 30,
+  then Halcyon rose to ascend at hour 44; in another Ostrova held 41 at hour 18 and was on its home systems by hour 30 while Varkesh
+  rose to ascend at hour 37. Each galaxy still ends its 60 h under one power holding 34 to 38 systems. First Ascendancy: Halcyon 2,
+  Varkesh 1, at hours 31 to 44.
+
+**Step 6 built (9 Dec 2026): grades in a persistent galaxy** (`src/persist/915_grades.js`; numbers in `GRD`, untuned; test
+`tools/tests/persist_grades.js`).
+- **Slot points, settled as beside the slots:** the slots stay, and their parts must also fit a points budget: grade I and II cost 1
+  point, III and IV 2, V 3; a hull has one point per weapon slot for weapons and one per utility slot for utilities. A Light
+  Fighter (3 weapon slots) carries three grade I or II weapons, or one grade III and one grade I, or one grade V. **Grade caps by
+  hull class**, parts and systems alike: light hulls (interceptor, skiff, courier, scout, raider, Unbound skiff) III, heavy hulls
+  (heavy, gunboat, dredger, bulker, plunderer) V, the rest IV. Each power's design line: not yet. Checked on pilots' fits only:
+  the AI's refits and a hull swap that leaves a fit over budget are not checked yet.
+- **A range of grades:** launching a grade no longer breaks the old grades' stock into ore; it stays on sale. Every other works pass
+  builds the lowest kept grade of a line whose shelf is short, so a maker splits its works between its top grade and the grades
+  below. A lower grade is retired (no longer built; what's left stays on sale) when its shelf hasn't moved for 12 h. Freeport makers
+  never retire grades I and II. In a 14 h galaxy, 43 of 64 lines above grade I had more than one grade on the shelf.
+- **A fallen main station resets its makers:** when a power's capital goes dark (stormed, or its reactor sabotaged: both set
+  `S.coreDark`) or a freeport is knocked out (`fpDark`), the makers in `CORP_HOME` for it fail (the game's own `ceFail`), and new
+  companies take over their works 30 to 60 minutes later, every line back to grade I, tweaks gone, new traits (`ceReborn`). What
+  they made keeps its grade.
+- Ambition (`RD_AMB`) is unchanged: to watch over the week-long run.
+
+**Step 5a built (9 Dec 2026): the Devouring, strategic layer** (`src/persist/918_devouring.js`; numbers in `DEVQ`, untuned; test
+`tools/tests/persist_devour.js`, which also checks the ledger stays exact minute by minute).
+- The Brood completing the hold starts a **Devouring**: the Containment Accord is forced and held, and no power can ascend while it lasts.
+- **The chrysalis** at the hive holds 2,000 t of the Brood's biomass (taken from its stores; less if it has less) for 1.5 h. Powers'
+  ships within a jump wear it down (1 a minute a ship, 8 a capital; 1,500 to destroy). Destroyed: its biomass falls as wreckage
+  and the Queen never hatches.
+- **The Queen** (out of view): hull 3,000 under four armoured bladders of 300 (the shield's share), +10% for each pilot online at the
+  hatch, up to +50%. Every 20 minutes she jumps a system toward the one with the most colonies; she grazes the colonies where she is,
+  pays 6 t a minute of upkeep from her own store (to the drift) and starves (5 hull a minute) with nothing to eat; she kills half a
+  garrison ship a minute where she is (their kits fall as wreckage); ships within a jump wear her down, bladders first.
+- **Her death:** her store falls as wreckage, and Bloom Nodes more than 3 jumps from the hive wither at once (the feral stage is not
+  built). The Devouring ends once she is dead and the Brood is below 14. Alive for 24 h: a Brood triumph is logged.
+- **Not built yet:** the Queen in flight (a new model: graphics work for Fable, then her guns, bladders, broodlings and Great Maw),
+  boarding her, bounties and Legend for damaging her, creep and node growth around her, consumed colonies, map markers.
+
+**Step 7, the first week-long run (9 Dec 2026):** `tools/persist_sim.js 6 168` on the test copy with steps 3 to 6 (6 galaxies, a week
+each, strategic-only, neutral leaders, no pilots).
+- **The galaxy keeps moving:** the lead changed hands 8 to 39 times a week; 5 of 6 galaxies had 2 to 4 Ascendancies (the sixth one);
+  40 to 120 rebellions a galaxy (one galaxy had none: its colonies never rioted); 3 to 9 colonies standing at the end.
+- **But long lock-ins remain:** stretches of 2 to 3 days with one power on 34 to 39 systems and the other two on their home systems
+  (1 to 1.5 each), before a collapse (for example Halcyon 36 to 39 from hour 48 to 96, then down to 3 by hour 120).
+- **The Brood never matters after hour 24:** its average was 1.0 to 1.2 systems, its peak 4 to 6 in five galaxies. In the sixth it
+  reached 36 systems before hour 24, when no claim can stand, and was beaten back; so no Devouring happened in any galaxy.
+- **The save does not grow without end:** 0.65 to 0.70 MB at hour 6, 0.77 to 0.85 MB from hour 48 to the end of the week, flat.
+- **First-ascendancy test on the test copy:** Halcyon 3 of 6, Varkesh 2, Ostrova 1; at hour 30 in five galaxies (the leader at hour 24
+  plus the 6 h hold), 48 in one. Second place at that moment held a median of 1.5 to 2.5 systems.
 
 ### The first-ascendancy test, baseline (9 Dec 2026; project instructions: "who reaches first ascendancy and what % of the time,
 and what second place looks like")
