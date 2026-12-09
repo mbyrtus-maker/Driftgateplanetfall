@@ -669,7 +669,8 @@ function iwMini(off){let el=document.getElementById('lrMini');const on=!off&&!!(
 // a system's traffic and threats in words (the taverns' rumours, the command centres' boards)
 function iwTrafficLine(sid){let n=0,th=0;try{const T=lrTraffic(sid);n=T.length;th=T.filter(e=>e.th).length}catch(e){}return{n,th}}
 // a test's check: every station can be walked to from where you start (a flood over the floor, as lrTry walks it)
-function iwReach(H){const Pl=H.Pl,seen=new Set(),Q=[],st=.5,key=(x,z,y)=>Math.round(x/st)+','+Math.round(z/st)+','+Math.round(y*2),sv={x:H.x,z:H.z,y:H.y,room:H.room};
+function iwReach(H){return lrSolWith(H,()=>iwReach0(H))}
+function iwReach0(H){const Pl=H.Pl,seen=new Set(),Q=[],st=.5,key=(x,z,y)=>Math.round(x/st)+','+Math.round(z/st)+','+Math.round(y*2),sv={x:H.x,z:H.z,y:H.y,room:H.room};
   const push=(x,z,y)=>{const k=key(x,z,y);if(seen.has(k))return;seen.add(k);Q.push([x,z,y])};push(Pl.spawn[0],Pl.spawn[1],Pl.spawn[3]||0);const rooms=new Set();
   while(Q.length&&seen.size<400000){const[x,z,y]=Q.pop();for(const[dx,dz]of[[st,0],[-st,0],[0,st],[0,-st]]){const f=lrFloorAt(Pl,x+dx,z+dz,y);if(!f||!lrFreeAt(H,x+dx,z+dz,f.y))continue;rooms.add(f.room);push(x+dx,z+dz,f.y)}}
   const miss=[];for(const s of H.st){let ok=false;for(const[dx,dz]of[[0,0],[st,0],[-st,0],[0,st],[0,-st],[st,st],[-st,-st],[st,-st],[-st,st]])if(seen.has(key(s.x+dx,s.z+dz,s.y))){ok=true;break}if(!ok)miss.push(s.id)}
@@ -692,7 +693,8 @@ function iwSolidAudit(H){const bad={},kinds={};for(const p of H.Pl.props||[]){ki
 // ---- a second audit, by the drawn shape itself (it needs no list of props, so it covers the Lair and the hotel too): any
 // drawn corner at body height (0.35 to 1.4 m above the deck) in open standing room, with standing room all round it, belongs
 // to something you could walk through. Returns the places, gathered to one a metre.
-function iwGeoAudit(H){const d=H.rm&&H.rm.data;if(!d)return{err:'no mesh'};const st=(x,z,y)=>{const f=lrFloorAt(H.Pl,x,z,y);return!!f&&Math.abs(f.y-y)<.5&&lrFreeAt(H,x,z,f.y)?f:null},seen={},out=[];let n=0;
+function iwGeoAudit(H){return lrSolWith(H,()=>iwGeoAudit0(H))}
+function iwGeoAudit0(H){const d=H.rm&&H.rm.data;if(!d)return{err:'no mesh'};const st=(x,z,y)=>{const f=lrFloorAt(H.Pl,x,z,y);return!!f&&Math.abs(f.y-y)<.5&&lrFreeAt(H,x,z,f.y)?f:null},seen={},out=[];let n=0;
   for(let i=0;i<d.length;i+=10){const x=d[i],y=d[i+1],z=d[i+2];if(d[i+9]>.5)continue;const f=lrFloorAt(H.Pl,x,z,y);if(!f)continue;const h=y-f.y;if(h<.35||h>1.4)continue;n++;if(!lrFreeAt(H,x,z,f.y))continue;let all=true;for(const[a,b]of[[.3,0],[-.3,0],[0,.3],[0,-.3],[.21,.21],[-.21,.21],[.21,-.21],[-.21,-.21]])if(!st(x+a,z+b,f.y)){all=false;break}if(!all)continue;
     const k=Math.round(x)+'|'+Math.round(z)+'|'+Math.round(f.y);if(!seen[k]){seen[k]=1;out.push([Math.round(x*10)/10,Math.round(z*10)/10,Math.round(f.y*10)/10,f.room||''])}}return{checked:n,bad:out}}
 function htGeoAudit(){const H=HT;if(!H||!H.rm||!H.rm.data)return{err:'no hotel'};const d=H.rm.data,L=H.L,Pl=htPlan(H.li),S0=L.stair,ax=S0.ax==='x',st=(x,z)=>Math.abs(x)<L.X-.4&&Math.abs(z)<L.Z-.4&&htFreeAt(L,x,z,Pl.g),seen={},out=[];let n=0;
