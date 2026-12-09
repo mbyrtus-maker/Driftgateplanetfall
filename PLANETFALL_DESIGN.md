@@ -6599,3 +6599,21 @@ The user: "Stealth seems very hard still, things have almost 360 degree vision a
 - **Result:** a body 8 m in front of a guard is found after 1.75 s (was 0.1), 3 m in front 1.15 s; behind him at 3 m, never (it
   was found within 3 m whatever way he faced). Sneaking up from behind still works 5 in 5. A searching guard who walks his search
   points still turns all the way round over a few seconds: keep out of his sight while he searches.
+
+### The lag spike on "Walk around" (Matt, 9 Dec 2026; built)
+Matt: "There's a lag spike when I hit walk around". Profiled entering a Station on foot (headless Chromium, software GL): not a
+shader compile (no shader is compiled on the way in). The place is built on its first frame on foot, and two parts of that build
+were slow: **the lamp bake** (`lrBake`, every vertex against every lamp: 767,000 vertices and 485 lamps at a Station, about
+2.4 s there) and **the walk-through audit** (`iwAutoSolid`: `iwGeoAudit` and `iwReach` asking `lrFreeAt`/`lrFloorAt`, each a
+scan of every solid and floor zone, about 0.9 s). Meanwhile the dock menu stood frozen on screen.
+- The bake bins the lamps on a grid over the floor plan; each vertex reads only the lamps whose reach (3 radii, as before)
+  covers its cell, in the same order. Colours are identical to the old bake (checked on a real Station mesh: no difference);
+  about 5x faster (2.4 s to 0.5 s there).
+- While the audit runs, the solids and floor zones are binned on a 2 m grid (`lrSolWith`, `LR_SG`); results identical (same
+  audit, same reach, same solids); about 4x faster. Walking and every other caller use the plain scans as before.
+- `886_walkveil.js`: "Walk around" (Station, Depot, colony, Lair) puts up a dark veil at once, shows it for one frame, builds
+  the place on the next and fades the veil off (0.35 s), so the moment reads as stepping off, not a freeze.
+- Total first frame at a Station in the test machine: about 4.2 s before, about 1.4 s after (a real GPU machine is faster still).
+- Not changed: a place is rebuilt whole when its people change, e.g. an independent pilot arriving in the system adds a
+  "stranger" at the bar (`wkGiversAt` is in the site key). In a brand-new galaxy that happens a few seconds in, as the first
+  independents spawn. That rebuild is now about a third of its old cost too.
