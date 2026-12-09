@@ -310,6 +310,134 @@ def done(M,S,pods):
     # fit the pods and centre the model at its built size (no rescale: a pod is the same size on every line)
     fit(M,S,pods);P=np.array(M.T,float).reshape(-1,3);return finish(M,float(P[:,2].max()-P[:,2].min()),1.0)
 
+# ------------------------------------------------------------------ the hulls in the module pods' armour language (9 Dec 2026,
+# PREVIEW ONLY: HULL_UP is False, so the pack and the game build the approved 29 Nov hulls unchanged). The user: "show me
+# renders of the corvettes getting the same upgrade". Each line keeps its silhouette, sockets, bridge, guns and drives; what
+# is added is surface armour in the pods' language, said in the line's own accent: lapped plates wrapped on the hull
+# (_shingle) with LIGHT bolt heads, stepped chamfered slabs, glacis plates with a company panel, dark strakes, small lamps.
+# Nothing added reaches past a hull's old bounds, so its centre, length and socket points are the same either way.
+HULL_UP=False
+def upgraded(fn):
+    # a builder that makes its hull with the armour upgrade on (for the sheets; the pack never calls this)
+    def g(*a,**k):
+        global HULL_UP
+        old=HULL_UP;HULL_UP=True
+        try:return fn(*a,**k)
+        finally:HULL_UP=old
+    g.__name__=getattr(fn,'__name__','builder')+'_up';return g
+def _hpt(H,z,jf,lift=0.0):
+    # a point on a lofted hull's skin at z, jf of the way round its section's points (1.5: midway between points 1 and 2)
+    P=FH.sec_at(H,z);n=len(P);cx=sum(p[0] for p in P)/n;cy=sum(p[1] for p in P)/n;j=int(math.floor(jf));t=jf-j;a,b=P[j%n],P[(j+1)%n]
+    x,y=a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t;d=math.hypot(x-cx,y-cy) or 1;return (x+(x-cx)/d*lift,y+(y-cy)/d*lift,z)
+def _shingle(M,H,zs,jss,roles=(MID,DARK),lifts=(.014,.03),shs=(1.0,1.32),lap=.025,bolts=(),br=.018,alt=0,inset=.07):
+    # lapped plates wrapped on a lofted hull between the stations zs, over the section points jss (as FH.band's js): every
+    # other one stands proud and overlaps its neighbours, as the pods' skirt plates do; a bolt head near each end at bolts
+    for k in range(len(zs)-1):
+        q=(k+alt)%2;a,b=zs[k]-(lap if q else -.008),zs[k+1]+(lap if q else -.008)
+        for js in jss:FH.band(M,H,a,b,roles[q],shs[q],lift=lifts[q],js=js)
+        for jf in bolts:
+            for z in (a+inset,b-inset):M.blob(_hpt(H,z,jf,lifts[q]+br*.2),br,LIGHT,sub=0,noise=0)
+def _hbolts(P,pts,r=.016):
+    for p in pts:P.blob(tuple(p),r,LIGHT,sub=0,noise=0)
+def _up_mastiff(M,BOW,ENG):
+    # Varkesh, the plainest reading: the engine block's flanks and shoulders in lapped bolted plates, a stepped citadel
+    # under the conning bridge, shingled bow shoulders, a raised glacis under the bow's slashes, skirts along the pod sill
+    zs=[-1.94,-1.7,-1.45,-1.2,-.96]
+    _shingle(M,ENG,zs,[(0,1),(4,5)],lifts=(.014,.03),bolts=(.2,.8,4.2,4.8),br=.02)
+    _shingle(M,ENG,zs,[(1,2),(3,4)],lifts=(.012,.026),bolts=(1.5,3.5),br=.018,alt=1)
+    cbox(M,(0,.562,-1.3),(1.3,.044,.72),MID,sh=1.08,ch=.3);cbox(M,(0,.6,-1.4),(.86,.036,.56),DARK,sh=1.25,ch=.35)
+    for sx in (1,-1):
+        box(M,(sx*.3,.546,-1.92),(.05,.014,.3),DARK,sh=1.2);_lamp(M,(sx*.58,.586,-1.0),.022)
+        _hbolts(M,[(sx*.58,.586,z) for z in (-1.2,-1.4,-1.6)],.016)
+        for k in range(6):
+            q=k%2;z=-.6+.3*k;x=sx*(.932+.012*q);h=.15+(.03 if q else 0)
+            plate(M,[(x,-.462,z-h+.02),(x,-.462,z+h-.02),(x,-.338,z+h),(x,-.338,z-h)],.02,(MID,DARK)[q],(1.0,1.2)[q])
+            _hbolts(M,[(x+sx*.012,-.395,z+dz) for dz in (-.08,.08)],.014)
+    zb=[1.46,1.74,2.02,2.3,2.58]
+    _shingle(M,BOW,zb,[(1,2),(3,4)],lifts=(.012,.026),bolts=(1.5,3.5),br=.018)
+    _shingle(M,BOW,[1.46,1.72,1.98],[(0,1),(4,5)],lifts=(.014,.03),bolts=(.25,.82,4.18,4.75),br=.018,alt=1)
+    on_hull(M,BOW,1.62,2.36,.42,.014,MID,1.1);on_hull(M,BOW,2.44,2.74,.03,.012,DARK,1.2)
+def _up_egret(M,H,SPN):
+    # Halcyon, fine and swept: lobster plates lapped over the neck, feather plates on the sponsons' shoulders fore and aft
+    # of the pods, a glacis with a company panel where each sponson swells past its pod, a stepped slab ahead of the spine
+    # pod, strakes on the dorsal ridges
+    _shingle(M,H,[1.5,1.72,1.94,2.16],[(1,5)],roles=(MID,MID),shs=(1.1,.86),lifts=(.008,.02),bolts=(1.35,4.65),br=.014,lap=.02)
+    FH.band(M,H,1.42,1.44,DARK,1.2,lift=.004,js=(0,6))
+    for sx in (1,-1):
+        A=SPN[sx];up=(0,3) if sx>0 else (3,6);jb=(1.0,2.0) if sx>0 else (4.0,5.0)
+        _shingle(M,A,[.96,1.16,1.36,1.56],[up],roles=(MID,MID),shs=(1.1,.86),lifts=(.008,.02),bolts=jb,br=.013,lap=.02,inset=.05)
+        _shingle(M,A,[-1.94,-1.72,-1.5],[(1,3) if sx>0 else (3,5)],roles=(MID,MID),shs=(1.1,.86),lifts=(.008,.02),bolts=((2.0,) if sx>0 else (4.0,)),br=.013,lap=.02,inset=.05)
+        for a,b,c,d in ((.4,.7,.47,.62),(-1.22,-.98,-1.16,-1.04)):
+            FH.band(M,A,a,b,MID,1.05,lift=.012,js=(0,2) if sx>0 else (4,6));FH.band(M,A,c,d,ACC,.95,lift=.021,js=(0,1) if sx>0 else (5,6))
+        for z in (-1.35,-.85,-.35,.05):box(M,(sx*.42,.521,z),(.05,.014,.2),DARK,sh=1.2)
+        _lamp(M,(sx*.42,.485,.47),.02)
+    on_hull(M,H,-.12,.24,.24,.024,MID,1.05);on_hull(M,H,-.06,.18,.16,.044,MID,1.14);on_hull(M,H,0.0,.12,.09,.052,ACC,.95)
+    _hbolts(M,[(sx*.2,loft_top(H,z,sx*.2)+.026,z) for sx in (1,-1) for z in (-.07,.19)],.013)
+def _up_chancel(M,H,z0,z1,Rh,rr):
+    # Ostrova, faceted: scale plates lapped down the spire's upper diagonal facets fore and aft, a stepped cap with bolt
+    # heads on each rail end (the fore ones with a company panel and a lamp), a ring of studs on each halo's face, a dark
+    # strake down the spire's back and a company band round its neck
+    _shingle(M,H,[1.3,1.56,1.82,2.08],[(1,2),(3,4)],roles=(MID,MID),shs=(1.1,.86),lifts=(.008,.02),bolts=(1.5,3.5),br=.014,lap=.02,inset=.06)
+    _shingle(M,H,[-1.94,-1.67,-1.4],[(1,2),(3,4)],roles=(MID,MID),shs=(1.1,.86),lifts=(.008,.02),bolts=(1.5,3.5),br=.014,lap=.02,inset=.06)
+    FH.band(M,H,1.3,2.06,DARK,1.2,lift=.005,js=(2,3));FH.band(M,H,2.13,2.19,ACC,.95,lift=.008)
+    def cap(fore):
+        def b(P):
+            _slab(P,0,.04,.42,.15,MID,ch=.35);_slab(P,.04,.066,.26,.1,DARK,sh=1.2,ch=.4)
+            _hbolts(P,[(sx*.165,.042,sz*.04) for sx in (1,-1) for sz in (1,-1)],.012)
+            if fore:box(P,(0,.069,0),(.12,.01,.06),ACC,sh=.95);_lamp(P,(0,.076,0),.014)
+        return b
+    for ux,uy in ((0,1),(1,0),(-1,0),(0,-1)):
+        for z,fore in ((z0+.09,False),(z1-.09,True)):mount(M,cap(fore),(ux*(rr+.005),uy*(rr+.005),z),(ux,uy,0))
+    for z,dz in ((z0,.058),(z1,.043)):
+        for k in range(16):a=(k+.5)*PI/8;M.blob((math.cos(a)*Rh,math.sin(a)*Rh,z+dz),.02,LIGHT,sub=0,noise=0)
+def _up_yeoman(M,AF,FW):
+    # Freehold, already layered: the pod trenches get coamings of lapped, leaning skirt plates on eave and sill (the pods'
+    # own skirts, hull-sized), the hull's chamfers lapped eave plates with bolt heads, a stepped slab under the deckhouse,
+    # a company panel on the glacis at each end of a trench
+    for sx in (1,-1):
+        for sy in (1,-1):
+            for k in range(6):
+                q=k%2;z=-.74+.22*k;h=.11+(.025 if q else 0);o=.014*q
+                plate(M,[(sx*(.704+o),sy*.275,z-h+.02),(sx*(.704+o),sy*.275,z+h-.02),(sx*(.684+o),sy*.42,z+h),(sx*(.684+o),sy*.42,z-h)],.02,(MID,DARK)[q],(1.0,1.2)[q])
+                _hbolts(M,[(sx*(.706+o),sy*.35,z+dz) for dz in (-.055,.055)],.013)
+            _lamp(M,(sx*.672,sy*.365,.6),.018)
+        for z,d in ((.59,1),(-.95,-1)):
+            xa,xb=loft_side(FW if d>0 else AF,z,0)+.012,loft_side(FW if d>0 else AF,z+d*.09,0)+.012
+            plate(M,[(sx*xa,-.13,z),(sx*xb,-.13,z+d*.09),(sx*xb,.13,z+d*.09),(sx*xa,.13,z)],.016,ACC,.95)
+    zf=[.8,1.08,1.36,1.64,1.92,2.2];za=[-1.9,-1.62,-1.34,-1.08]
+    _shingle(M,FW,zf,[(0,1),(2,3)],lifts=(.01,.024),bolts=(.5,2.5),br=.015);_shingle(M,AF,za,[(0,1),(2,3)],lifts=(.01,.024),bolts=(.5,2.5),br=.016)
+    _shingle(M,FW,zf,[(6,7),(4,5)],lifts=(.01,.024),bolts=(6.5,4.5),br=.015,alt=1);_shingle(M,AF,za,[(6,7),(4,5)],lifts=(.01,.024),bolts=(6.5,4.5),br=.016,alt=1)
+    cbox(M,(0,.515,-1.5),(1.0,.05,.86),MID,sh=1.06,ch=.3)
+    _hbolts(M,[(sx*.43,.542,z) for sx in (1,-1) for z in (-1.84,-1.16)],.016)
+    for sx in (1,-1):_lamp(M,(sx*.43,.542,-1.5),.018)
+def _up_brigand(M,HU,ST):
+    # The Unbound, the same language scavenged: a few plates lapped where they would fit, none matching (one pale stolen
+    # one), a gap where one is missing, bolts with some lost, one crooked glacis against the hold with an off-centre
+    # panel; no new bands and no lamps
+    for a,b,role,sh,lift,js,bj in ((-1.25,-.9,MID,.85,.016,(1,2),(1.3,1.7)),(-.94,-.58,DARK,.8,.034,(1,2),(1.5,)),(.32,.66,LIGHT,.9,.016,(1,2),(1.3,1.7)),(.62,.86,MID,.8,.032,(1,2),(1.6,)),
+                              (.26,.6,DARK,.8,.03,(3,4),(3.4,)),(-1.22,-.94,MID,.9,.018,(3,4),(3.3,3.7)),(.48,.86,MID,.82,.018,(0,1),(.2,.8))):
+        FH.band(M,HU,a,b,role,sh,lift=lift,js=js)
+        for k,jf in enumerate(bj):
+            for z in ((a+.06,b-.06) if k==0 else (a+.06,)):M.blob(_hpt(HU,z,jf,lift+.004),.018,LIGHT,sub=0,noise=0)
+    FH.band(M,ST,-2.12,-1.74,MID,.8,lift=.022,js=(6,8));FH.band(M,ST,-1.78,-1.5,DARK,.8,lift=.036,js=(6,7))
+    for z in (-2.05,-1.82):M.blob(_hpt(ST,z,7.0,.026),.018,LIGHT,sub=0,noise=0)
+    plate(M,[(-.24,.505,.44),(.2,.505,.44),(.19,.67,.3),(-.22,.67,.3)],.025,MID,.8)
+    g=lambda x,t:(x,.505+.165*t+.0105,.44-.14*t+.0125);plate(M,[g(-.17,.22),g(.0,.28),(g(.0,.72)),g(-.15,.7)],.02,ACC,.85)
+    _hbolts(M,[g(x,t) for x,t in ((.13,.2),(.13,.75),(-.2,.85))],.015)
+    for c,w,l,n in (((.2,.506,-.95),.2,.3,(0,1,0)),((-.565,.1,.55),.3,.34,(-1,0,0)),((.565,-.05,-.95),.3,.3,(1,0,0))):
+        c=np.array(c,float);n=np.array(n,float);u=np.cross(n,[0,0,1.]);v=np.cross(n,u)
+        _hbolts(M,[c+u*w*a+v*l*b+n*.01 for a,b in ((-.36,-.36),(.36,-.3),(.36,.36))],.015)
+def _up_matron(M,R):
+    # The Brood, grown: no bolts and no plates. Its own equivalent: a row of pointed chitin scutes lapping rearward down
+    # each shoulder over the carapace's lower edge, knuckles of bone along the spine, and pores glowing in the seams
+    # between the dorsal plates
+    def at(s,e,z,l,zr):e=math.radians(e);return (s*math.cos(e)*R(zr)*l,math.sin(e)*R(zr)*.86*l,z)
+    for s in (1,-1):
+        for z in (.34,.1,-.14,-.38,-.62):
+            zc=z-.02;plate(M,[at(s,10,zc+.1,1.11,zc),at(s,42,zc+.1,1.11,zc),at(s,37,zc-.06,1.14,zc),at(s,26,zc-.15,1.17,zc),at(s,13,zc-.05,1.14,zc)],.014,MID,1.12)
+        for z in (.26,.02,-.22,-.46,-.7):M.blob(at(s,58,z,1.1,z),.011,GLOW,sub=1)
+    for z in (.5,.32,.14,-.74,-.86):M.blob((0,R(z)*.86*1.1,z),.022,LIGHT,sub=1,squash=(1,.7,1.5))
+
 # ------------------------------------------------------------------ HALCYON: Egret (fourth pass, 29 Nov 2026). A wading bird in
 # flight: a needle prow on a long slender neck, a deep lens body with a raised dorsal deck, the flank pods carried on the
 # shoulders like folded coverts (canted 25 degrees up), gull wings spread BEHIND them (up to a knee, down to a shield node),
@@ -380,10 +508,11 @@ def mastiff(pods=(None,None,None)):
     cheek(M,BOW,2.05,.95,.058,-.1)
     BC.pd(M,(0,loft_top(BOW,1.45)-.004,1.45),.085,MID)
     for sx in (1,-1):
-        for k in range(2):z=2.25-.22*k;plate(M,[(sx*.12,loft_top(BOW,z,.12)+.006,z),(sx*.34,loft_top(BOW,z-.2,.34)+.006,z-.2),(sx*.34,loft_top(BOW,z-.32,.34)+.006,z-.32),(sx*.12,loft_top(BOW,z-.12,.12)+.006,z-.12)],.018,ACC,.95)
-        box(M,(sx*.985,.02,-1.45),(.06,.56,1.0),LIGHT,sh=.9)
-        for zz in (-1.85,-1.45,-1.05):
-            for yy in (-.18,.22):M.blob((sx*1.016,yy,zz),.022,DARK,sub=0,noise=0)
+        for k in range(2):z=2.25-.22*k;sl=.006+(.016 if HULL_UP else 0);plate(M,[(sx*.12,loft_top(BOW,z,.12)+sl,z),(sx*.34,loft_top(BOW,z-.2,.34)+sl,z-.2),(sx*.34,loft_top(BOW,z-.32,.34)+sl,z-.32),(sx*.12,loft_top(BOW,z-.12,.12)+sl,z-.12)],.018,ACC,.95)
+        if not HULL_UP:
+            box(M,(sx*.985,.02,-1.45),(.06,.56,1.0),LIGHT,sh=.9)
+            for zz in (-1.85,-1.45,-1.05):
+                for yy in (-.18,.22):M.blob((sx*1.016,yy,zz),.022,DARK,sub=0,noise=0)
         box(M,(sx*.99,.02,-1.45),(.062,.07,.9),ACC,sh=.95)
         for dy in (.22,-.22):drivebox(M,(sx*.44,dy,-2.5),(.36,.34,.26),-2.68,.13)                         # four square drives
         heatvent(M,(sx*.62,.54,-1.9),w=.18,l=.3)                                                          # heat vents in the engine block's back (29 Nov 2026: they were upright exhaust stacks)
@@ -397,6 +526,7 @@ def mastiff(pods=(None,None,None)):
     for sx in (1,-1):plate(M,[(sx*.176,.965,-1.2),(sx*.19,.965,-1.45),(sx*.19,1.0,-1.45),(sx*.176,1.0,-1.2)],.012,GLASS,1.0)
     BC.tube(M,[(0,1.05,-1.5),(0,1.42,-1.56)],[.018,.01],LIGHT,.9,5);ring(M,(0,1.26,-1.535),.05,.008,ACC,seg=10,sides=4,axis='y')
     box(M,(0,.56,-.95),(.5,.06,.2),DARK,sh=1.1)
+    if HULL_UP:_up_mastiff(M,BOW,ENG)
     return done(M,S,pods)
 
 # ------------------------------------------------------------------ OSTROVA: Reliquary (fourth pass, 29 Nov 2026). A cut gem
@@ -478,11 +608,11 @@ def egret(pods=(None,None,None)):
     M=Mesh(301);S=[]
     L=lambda w,h,dy=0.0,dx=0.0:[(a+dx,b+dy) for a,b in LENS(w,h)]
     H=[(-2.4,L(.4,.3)),(-1.9,L(.52,.42)),(-.6,L(.56,.48)),(.6,L(.54,.46)),(1.25,L(.5,.42,-.01)),(1.8,L(.42,.34,-.03)),(2.3,L(.3,.24,-.05)),(2.7,L(.17,.13,-.07)),(2.95,L(.06,.045,-.085)),(3.02,L(.012,.01,-.09))]   # a full faired lens bow flowing out of the body (29 Nov 2026: it was a thin needle neck)
-    loft(M,H,lens_role)
+    loft(M,H,lens_role);SPN={}
     for sx in (1,-1):
         # one flowing lens sponson down each flank, waisted amidships; the flank pod lies in the waist on a faired plinth
         # (29 Nov 2026, the user: "smoothed over and remove the side shelves": no keel block, sills or cut ends)
-        A=[(z,L(w,h,0,sx*dx)) for z,dx,w,h in ((-2.4,.82,.2,.18),(-1.95,.82,.3,.26),(-1.25,.8,.31,.28),(-.95,.68,.22,.27),(.35,.68,.22,.27),(.7,.78,.3,.27),(1.2,.72,.25,.23),(1.7,.58,.16,.15),(2.1,.42,.06,.06),(2.25,.36,.01,.01))];loft(M,A,lens_role);F=A
+        A=[(z,L(w,h,0,sx*dx)) for z,dx,w,h in ((-2.4,.82,.2,.18),(-1.95,.82,.3,.26),(-1.25,.8,.31,.28),(-.95,.68,.22,.27),(.35,.68,.22,.27),(.7,.78,.3,.27),(1.2,.72,.25,.23),(1.7,.58,.16,.15),(2.1,.42,.06,.06),(2.25,.36,.01,.01))];loft(M,A,lens_role);F=A;SPN[sx]=A
         pad(M,A,-.3,(sx*1.0,0,0),S,sink=.12)
         FH.band(M,A,-1.45,-1.39,ACC,.95,lift=.006,js=(0,6));FH.band(M,F,.84,.9,ACC,.95,lift=.006,js=(0,6))
         M.tube([(sx*.82,0,-2.38),(sx*.82,0,-2.47)],[.17,.155],10,lambda i,j,n,p:(DARK,.95),cap0=False,cap1=False);M.vent((sx*.82,0,-2.5),.13)
@@ -506,6 +636,7 @@ def egret(pods=(None,None,None)):
     ports(M,H,.06,[2.3+.11*k for k in range(3)],l=.06,h=.016)
     BC.pd(M,(0,loft_top(H,.35)-.006,.35),.075);BC.pd(M,(0,loft_top(H,-1.85)-.01,-1.85),.07)
     BC.shieldgen(M,(0,-.28,.9),.12,up=False)
+    if HULL_UP:_up_egret(M,H,SPN)
     return done(M,S,pods)
 
 # ------------------------------------------------------------------ OSTROVA: Chancel, the chosen design (29 Nov 2026: the user
@@ -562,6 +693,7 @@ def chancel(pods=(None,None,None)):
         plate(M,[(ca*.15,sa*.15,-2.0),(ca*.6,sa*.6,-2.5),(ca*.6,sa*.6,-2.85),(ca*.15,sa*.15,-2.6)],.04,LIGHT,.95)
         loft(M,[(-2.05,DIA(.02,.02,x,y)),(-2.4,DIA(.14,.14,x,y)),(-3.05,DIA(.12,.12,x,y))],SP,cap1=False)
         tube(M,[(x,y,-2.95),(x,y,-3.08)],[.115,.115],MID,.95,8,cap1=False);ring(M,(x,y,-2.92),.13,.022,ACC,seg=12,sides=4);M.vent((x,y,-3.1),.1,.1)
+    if HULL_UP:_up_chancel(M,H,z0,z1,Rh,rr)
     return done(M,S,pods)
 
 # ------------------------------------------------------------------ FREEHOLD: Yeoman, reworked (29 Nov 2026, from the user's
@@ -624,6 +756,7 @@ def yeoman(pods=(None,None,None)):
         a=k*PI/3;ca,sa=math.cos(a),math.sin(a);R=1.02;r0=.4 if abs(ca)>.9 else .36
         BC.tube(M,[(ca*r0,sa*r0,-1.95),(ca*(R-.12),sa*(R-.12),-2.2)],[.1,.085],MID,.95,6)
         FH.nacelle(M,(ca*R,sa*R,-2.55),.25,1.6,ribs=1)
+    if HULL_UP:_up_yeoman(M,AF,FW)
     return done(M,S,pods)
 
 # ------------------------------------------------------------------ THE UNBOUND: Brigand (first pass, 29 Nov 2026; the user:
@@ -718,6 +851,7 @@ def brigand(pods=(None,None,None),docked=False):
     for c,w,l,n in (((.2,.506,-.95),.2,.3,(0,1,0)),((-.565,.1,.55),.3,.34,(-1,0,0)),((.565,-.05,-.95),.3,.3,(1,0,0)),((.1,.505,.2),.18,.2,(0,1,0))):
         c=np.array(c,float);n=np.array(n,float);u=np.cross(n,[0,0,1.]);v=np.cross(n,u);plate(M,[c-u*w/2-v*l/2,c+u*w/2-v*l/2*.8,c+u*w/2+v*l/2,c-u*w/2*.7+v*l/2],.014,DARK,.75)
     for x,y in ((.25,.2),(-.25,.2),(.3,-.25),(-.3,-.25)):BC.tube(M,[(x,y-.06,1.9),(x*.9,y-.06,2.12)],[.03,.002],DARK,.9,5,cap1=False)
+    if HULL_UP:_up_brigand(M,HU,ST)
     return done(M,S,pods)
 
 # ------------------------------------------------------------------ THE BROOD: Matron (first pass, 29 Nov 2026; the user: "Also
@@ -762,6 +896,7 @@ def matron(pods=(None,None,None)):
     for k in range(5):
         a=k/5*2*math.pi+.3;M.spine([math.cos(a)*.06,math.sin(a)*.06,-.97],[math.cos(a)*.4,math.sin(a)*.4,-1],[math.cos(a)*.6,math.sin(a)*.6,-.5],.5,.03,ACC,segs=8)
     for a in (PI/2,PI*7/6,PI*11/6):M.vent([math.cos(a)*.07,math.sin(a)*.06,-.99],.035)
+    if HULL_UP:_up_matron(M,R)
     P=np.array(M.T,float).reshape(-1,3);return finish(M,5.6,1.0)
 
 from brood import styled as _styled
