@@ -207,7 +207,7 @@ function carEnt(t){const w=WORLDS[t.sector];return w&&w.ents.find(e=>e.tok===t&&
 function carHave(t){const away=sortiesOf(t).reduce((a,v)=>a+v.craft.length+(v.stage==='gather'?0:0),0);if(t.live){const e=carEnt(t);if(e)return carWingNow(e,WORLDS[t.sector]).length+away}return(t.wing||[]).length+away}
 function carWingNow(e,w){return(e.flights||[]).filter(p=>p.alive&&w&&w.ents.includes(p)).map(p=>p.cls).concat(e.bay||[])}
 // a craft lands and waits in the hangar (its kit goes back aboard); launching takes the kit back out
-// a craft coming home to its carrier: it flies to the ship and is taken aboard when it is close (16zzzzzzzzzzzzzzzzzz_baydock.js
+// a craft coming home to its carrier: it flies to the ship and is taken aboard when it is close (646_baydock.js
 // brings it to a bay mouth instead)
 function carHome(e,M,dt){const d=d3(e,M);if(d<M.st.radius+110){carStow(M,e);return}steer(e,M.x,M.y,M.z,dt,true);faceTo(e,M,dt);e.thrusting=true}
 function carStow(M,p){inv.addAll(M.load,p.load||{});p.load={};const i=W.ents.indexOf(p);if(i>=0)W.ents.splice(i,1);p.alive=false;M.flights=(M.flights||[]).filter(x=>x!==p);(M.bay=M.bay||[]).push(p.cls);if(W.tgt&&W.tgt.ref===p)W.tgt=null}
@@ -224,7 +224,7 @@ const CAR_JOB={life:1800,wait:480,min:10};
 function carOrder(t,f,need){if(S.contracts.some(c=>c.car===t.id))return;let item=null,n=0;for(const k in need){if(need[k]>0){item=k;n=need[k];break}}if(!item)return;
   // (user, 4 Dec 2026) a carrier's order names a dock: the power's station or depot nearest the carrier, where its supply
   // ships load for the carrier; it stays up CAR_JOB.life seconds, so independents (who take only orders with a destination) and
-  // the Compact's own freighter (carJobTick, 16zzzzzzzzzzzzzz_reserve.js) can fill it as well as a pilot
+  // the Compact's own freighter (carJobTick, 628_reserve.js) can fill it as well as a pilot
   let st=null,bh=1e9;for(const id in S.stations){const R=S.stations[id];if(!R||R.owner!==f||!(isDepotF(R)||id===FAC_HOME(f)))continue;const h=(HOP[id]&&HOP[id][t.sector])||0;if(h<bh){bh=h;st=id}}
   const reward=Math.ceil(baseValue(item)*n*1.8/10)*10;S.contracts.push({id:S.nextId++,fac:f,item,n,n0:n,reward,until:S.T+CAR_JOB.life,car:t.id,carName:t.name,st:st||undefined,t0:S.T});
   if(f===S.player.sworn)feed(`The carrier ${t.name} needs ${n} ${ITEMS[item].name} to build fighters. Order posted: ${fmt(reward)} cr for delivery to any ${FACTIONS[f].short} dock.`,'info')}

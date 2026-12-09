@@ -784,7 +784,7 @@ function drawOverlay(){
   if(touch.on){c.strokeStyle='rgba(236,228,207,.35)';c.lineWidth=1.5;c.beginPath();c.arc(touch.ox,touch.oy,70,0,TAU);c.stroke();c.fillStyle='rgba(240,178,74,.6)';const m=Math.min(70,hyp(touch.dx,touch.dy)),a=Math.atan2(touch.dy,touch.dx);c.beginPath();c.arc(touch.ox+Math.cos(a)*m,touch.oy+Math.sin(a)*m,16,0,TAU);c.fill()}
 }
 // The cockpit view (V). The whole interior (frame, dash, displays, head-up glass) is drawn by ckDraw in
-// 16zzzzzzzzzzzzzzzzzzzz_cockpit.js; this table gives each hull its frame and its own instruments.
+// 874_cockpit.js; this table gives each hull its frame and its own instruments.
 // w: strut weight · top: where the side struts meet the canopy rim (fraction of width) · brow: the canopy bow's style
 // inner: extra strut pairs · mull: unused (the user, 9 Nov 2026, "no cockpit view should have a line down the middle") · dash: the slim dash's height
 // panels: the hull's instruments (the dashboard shows the ones in CK_BOX on its own-ship display)

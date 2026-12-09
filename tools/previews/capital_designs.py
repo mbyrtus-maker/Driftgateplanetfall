@@ -63,7 +63,7 @@ def mouth(M,c,w,h,d=.25,proud=0.0):
         tube(M,[(c[0]+a[0],c[1]+a[1],c[2]+.01),(c[0]+b[0],c[1]+b[1],c[2]+.01)],[.012,.012],WIN,1.0,4,cap0=False,cap1=False)
 def bayat(M,c):
     # (2 Dec 2026) a hangar bay's mouth at c: nothing is drawn (the game sets its glowing field door and the lit hangar there,
-    # src/js/16zzzzzzzzzzzzzzzzz_bays.js); the pack's builder records the point as the model's 'bay' (tools/build_models.py)
+    # src/js/643_bays.js); the pack's builder records the point as the model's 'bay' (tools/build_models.py)
     return None
 def xloft(M,secs,role,cap0=True,cap1=True):
     # as loft, but along x: secs = [(x,[(z,y),...])]

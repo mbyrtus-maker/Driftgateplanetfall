@@ -1,11 +1,11 @@
 # Driftgate Beyond: turret seats on the powers' stations and depots, the freeports and Scrapheart Haven (12 Nov 2026).
 # The user, 11 Nov 2026: "Careful on the turrets, some of them are floating above their hulls." These ten models had no seats:
-# the game put each live turret at the middle of whichever face lay furthest out in a fixed direction (stSurf, 16z_models.js),
+# the game put each live turret at the middle of whichever face lay furthest out in a fixed direction (stSurf, 172_models.js),
 # with its "up" pointing away from the station's centre. That lands on halo rims, arm tips and mast ends, sinks the turntable a
 # full 15 m into whatever it found, and leans the turret by whatever the face's slope happens to be.
 # Now each model carries real seats: a barbette (a low drum with a chamfered rim, its foot let into the hull) on a spot where the
 # hull is solid under the whole turntable, standing along the hull's own normal there. The pack keeps each seat's deck point and
-# normal ('sp' in the index); the game stands the turret's turntable on the deck (16zzzzf_gfx.js).
+# normal ('sp' in the index); the game stands the turret's turntable on the deck (424_gfx.js).
 #   seats(M,K,size,...)   find K seats on a finished mesh (builder units), build their barbettes into it, record them
 #   measure(T,p,n,...)    the seat check: how a turret drawn with its pivot at p and its up along n meets the triangles T
 # The check itself, before and after, for every model: python3 tools/stseats.py [--old] [MODEL ...]
@@ -21,7 +21,7 @@ SIZE={'by_st_halcyon':170,'by_st_varkesh':170,'by_st_ostrova':170,'by_dp_halcyon
 # Most are worked out in the game from the model's outline, so they are kept here as read from the built game; a seat's barbette
 # does not move them (checked: the ports before and after the seats went in are the same to 0.1 m).
 PORTS=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'stseats_ports.json')))
-COUNT={k:(4 if k.startswith('by_dp_') else 12 if k.startswith('by_freeport') else 6) for k in SIZE}   # live turrets on each (STN, 02_state.js; a freeport's twelve: 16zzh_fpdark.js)
+COUNT={k:(4 if k.startswith('by_dp_') else 12 if k.startswith('by_freeport') else 6) for k in SIZE}   # live turrets on each (STN, 02_state.js; a freeport's twelve: 271_fpdark.js)
 def rays(T,O,d):
     # nearest hit of each ray O[i] + t d (t>0) on triangles T: distances (inf: none) and the hit faces' normals, turned to face the ray
     e1=T[:,1]-T[:,0];e2=T[:,2]-T[:,0];p=np.cross(d,e2);det=(e1*p).sum(1);ok=np.abs(det)>1e-12;inv=np.where(ok,1/np.where(ok,det,1),0)
@@ -60,7 +60,7 @@ def seats(M,K,size,avoid=(),want=(),log=None,ports=()):
     # Find K seats on the finished mesh M and build their barbettes into it. size: the model's half-extent in metres in game.
     # want: seats the builder asks for itself, as (point on the hull, normal) in builder units; avoid: points to keep clear of
     # (docking ports). ports: the model's docking ports as the game has them (metres, from the model's centre; PORTS below): a
-    # turret's pivot keeps 38% of the station's size, and never under 55 m, from each (the game's rule since 16zw_ports.js).
+    # turret's pivot keeps 38% of the station's size, and never under 55 m, from each (the game's rule since 241_ports.js).
     # Returns [(deck point, normal)] in builder units, and records them in M.stn.
     # How: rays are sent at the hull from all round (toward its axis, and straight down and up onto its decks); wherever one lands,
     # a barbette is tried there, standing along the hull's own normal. It is kept if the hull is solid under the whole turntable
@@ -152,7 +152,7 @@ def pack_model(name):
     R_=os.path.dirname(os.path.abspath(__file__));idx=json.load(open(R_+'/models_idx.json'));blob=gzip.decompress(base64.b64decode(open(R_+'/models_gz.b64').read()))
     m=idx[name];T=np.frombuffer(blob,'<i2',m['n']*9,m['o']).reshape(-1,3,3).astype(float)/32767;return T,m
 def game_seats(m,size,n,k=1.0):
-    # the game's rule (16zzzzf_gfx.js): turret i of n takes seat floor(i*K/n); its pivot stands the turntable's height above the deck
+    # the game's rule (424_gfx.js): turret i of n takes seat floor(i*K/n); its pivot stands the turntable's height above the deck
     sp=m.get('sp') or [];K=len(sp);out=[]
     for i in range(n):
         s=sp[(i*K//n if n<K else i)%K];p=np.array(s[:3],float)*size;nn=np.array(s[3:6],float);out.append((p+nn*LIFT*k,nn))
@@ -175,7 +175,7 @@ if __name__=='__main__':
             for i in range(n):
                 a=i/n*2*math.pi+.4
                 if old or m.get('dk') is None:p=np.array([math.cos(a)*u*.74,-u*.18,math.sin(a)*u*.74]);nn=p+np.array([0,-(150+u*1.5),0.]);nn/=np.linalg.norm(nn)
-                else:p=np.array([math.cos(a)*u*.6,u*m['dk']+LIFT,math.sin(a)*u*.6]);nn=np.array([0,1.,0])   # .6: GST.wkr, 16zzzzf_gfx.js
+                else:p=np.array([math.cos(a)*u*.6,u*m['dk']+LIFT,math.sin(a)*u*.6]);nn=np.array([0,1.,0])   # .6: GST.wkr, 424_gfx.js
                 r=measure(T*u,p,nn);ok=passes(r);bad+=not ok
                 print('wk_def (%d turrets) turret %d  gap %+6.1f  rim %+6.1f..%+6.1f %2d/12  tilt %5.1f  %s'%(n,i+1,r['gap'],r['rim_lo'],r['rim_hi'],r['rim_n'],r['tilt'],'ok' if ok else 'FAIL'))
     print(bad,'seats fail')

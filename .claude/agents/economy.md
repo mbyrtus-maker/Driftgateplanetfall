@@ -10,7 +10,7 @@ You look after the economy of Driftgate Planetfall, a single-file 3D browser spa
 
 ## Where things are
 - Design: `ECONOMY_DESIGN.md`, and in `PLANETFALL_DESIGN.md` the sections on markets, makers, fees, the corporate economy (search "corporate economy", "Market", "Fees"). `DESIGN_NOTES.md` for Driftgate 1-era systems.
-- Code: `src/js/03_economy.js` (core), `16zm_market2.js`, `16zt_fees.js`, `16zzp_freight.js`, `16zzz_corp.js` (corporations), `16zzza_rd.js` (grades by invention), `16k_makers.js`, `16o_depots.js`, `16ze_blackmarket.js`, `16za_launder.js`.
+- Code: `src/js/03_economy.js` (core), `211_market2.js`, `232_fees.js`, `295_freight.js`, `325_corp.js` (corporations), `334_rd.js` (grades by invention), `118_makers.js`, `130_depots.js`, `187_blackmarket.js`, `175_launder.js`.
 - Simulation work for the corporations: `tools/corpsim/` (see its README).
 
 ## Checks you run

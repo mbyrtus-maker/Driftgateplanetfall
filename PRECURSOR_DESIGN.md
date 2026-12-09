@@ -50,7 +50,7 @@ To draw the core "glowing while it is cut", draw `pcore` with a palette whose em
 
 - Authored in **metres**, y up, with the origin each site wants (below). They are packed as kind `base`, so the index
   keeps each model's box centre `c` and half-extent `h` in metres: **a packed point `v` stands at `v*h + c`** in the
-  model's own metres. `stMesh()` in `16z_models.js` shows the pattern (scale `size/h`, shift by `-c`); here `size` is
+  model's own metres. `stMesh()` in `172_models.js` shows the pattern (scale `size/h`, shift by `-c`); here `size` is
   `h` itself, so `mdlTris(name,fac,M.h,g,PREC_PAL)` shifted by `+M.c` gives the model at true size about its origin.
 - Each entry also carries, in the packed frame (multiply by `h`, add `c` for metres):
   - `cc`: where the core sits, the centre of the socket's bore. Draw `pcore` here.

@@ -27,7 +27,7 @@ capK = [best('L1 bare'), best('L2 bare'), best('L3 bare')]; capK.append(capK[2])
 platK = [best(f'L{L} platform') for L in range(1, 5)]
 fK = FR['fK']
 step(f'3/4 tuned: capK {capK}  platK {platK}  fK {fK}')
-p = 'src/js/16_expansion.js'; s = open(p, encoding='utf-8').read()
+p = 'src/js/100_expansion.js'; s = open(p, encoding='utf-8').read()
 fmt = lambda v: '[' + ','.join(f'{x:.4g}' for x in v) + ']'
 s = re.sub(r'capK:\[[^\]]*\],platK:\[[^\]]*\]', f'capK:{fmt(capK)},platK:{fmt(platK)}', s, count=1)
 s = re.sub(r'(?<![a-zA-Z])fK:\[[^\]]*\]', f'fK:{fmt(fK)}', s, count=1)

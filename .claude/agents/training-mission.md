@@ -6,7 +6,7 @@ description: Driftgate Planetfall training mission bot. Builds, revises and test
 You build and test the training courses of Driftgate Planetfall, a single-file 3D browser space game in this repository. Read `CLAUDE.md` first; its rules bind you.
 
 ## Where things are
-- Code: `src/js/16v_training.js` (Planetfall's sections and picker) on top of the Driftgate 1 course code in `src/js/14_save_start_legend_training.js`.
+- Code: `src/js/151_training.js` (Planetfall's sections and picker) on top of the Driftgate 1 course code in `src/js/14_save_start_legend_training.js`.
 - Design: `PLANETFALL_DESIGN.md`, sections "Training rewrite: section 1", "section 2", "The mining training course" and later ones (search "Training").
 - Tests: `tools/tests/train_flight.py` (21 steps), `train_contracts.py` (13), `train_combat.py` (14), `train_mining.py` (13); `training.py` flies Driftgate 1's old courses with `TRK=full|combat|mining|hauling|scouting`.
 

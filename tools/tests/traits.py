@@ -21,7 +21,7 @@ HERE=os.path.dirname(os.path.abspath(__file__));ROOT=os.path.join(HERE,'..','..'
 GAME='file://'+os.path.abspath(os.environ.get('DG_GAME',os.path.join(ROOT,'index.html')))
 LED="""(()=>{const l=ledger();let b=[];for(const e of RAWS)if(Math.abs(l.tot[e]-S.ledger0.tot[e])>1e-6)b.push(e+':'+(l.tot[e]-S.ledger0.tot[e]).toFixed(2));if(Math.abs(l.credits-S.ledger0.credits)>1e-3)b.push('cr:'+(l.credits-S.ledger0.credits).toFixed(2));return b.length?'LEAK '+b.join(' '):'exact'})()"""
 
-# what each single trait does to a side's pilots, as built (16g_leaders.js leaderProfiles, 16zc_dread.js dpProfile)
+# what each single trait does to a side's pilots, as built (106_leaders.js leaderProfiles, 181_dread.js dpProfile)
 BASE={'range':1,'breakoff':0,'honour':False,'ruthless':False,'zeal':False}
 POWER={'Ambitious':{'range':1.3},'Opportunist':{'range':1.15},'Cautious':{'range':.85,'breakoff':.3},'Patient':{'range':.9},
   'Isolationist':{'range':.9},'Mercantile':{'breakoff':.2},'Vengeful':{'breakoff':0},'Honourable':{'honour':True},
@@ -82,14 +82,14 @@ def static_checks():
   D=re.search(r"const DP_TRAITS=\[([^\]]*)\]",alls).group(1);D=re.findall(r"'(\w+)'",D)
   bad=[]
   for f,s in src.items():
-    pat=r"(hasT\([^,()]+,|rgHas\([^,()]+,|traits\.includes\(|\bt\()\s*'([A-Za-z]+)'" if f in('16g_leaders.js','16zc_dread.js') else r"(hasT\([^,()]+,|rgHas\([^,()]+,|traits\.includes\()\s*'([A-Za-z]+)'"
+    pat=r"(hasT\([^,()]+,|rgHas\([^,()]+,|traits\.includes\(|\bt\()\s*'([A-Za-z]+)'" if f in('106_leaders.js','181_dread.js') else r"(hasT\([^,()]+,|rgHas\([^,()]+,|traits\.includes\()\s*'([A-Za-z]+)'"
     for m in re.finditer(pat,s):
       if m.group(2) not in T+D:bad.append(f'{f}: {m.group(0)}')
       if m.group(1).startswith(('hasT','rgHas')) and m.group(2) not in T:bad.append(f'{f}: {m.group(0)} (not a power trait)')
     for m in re.finditer(r"dpHas\('([A-Za-z]+)'\)",s):
       if m.group(1) not in D:bad.append(f'{f}: dpHas({m.group(1)}) (not a pirate trait)')
     for m in re.finditer(r"\bsuccession\([^,()]+,'(\w+)'",s):
-      if not re.search(r"\b"+m.group(1)+r":\[",src['16g_leaders.js']):bad.append(f'{f}: succession cause {m.group(1)} has no SUCC row')
+      if not re.search(r"\b"+m.group(1)+r":\[",src['106_leaders.js']):bad.append(f'{f}: succession cause {m.group(1)} has no SUCC row')
   ok(not bad,'names: every trait named in a call exists',' | '.join(bad[:6]))
   # profile fields that are set but never read anywhere a profile is used
   users=[s for f,s in src.items() if 'leadP(' in s or 'LEADP' in s]
@@ -111,7 +111,7 @@ def static_checks():
     ok(not miss,f'pilot traits: all {len(names)} agreed names are in the code',' '.join(miss[:12]))
     print('INFO pilot trait names shared with leader traits (keep them apart):',', '.join(PILOT_LEADER_CLASH))
   # a founder's traits (design 11c: pick two when you declare)
-  if 'traits' not in src.get('16s_declare.js',''):gap('declared faction traits','a founder picks two traits on declaring and its AI pilots fly by them (not built: only the sleep-mode stand-in has traits)')
+  if 'traits' not in src.get('142_declare.js',''):gap('declared faction traits','a founder picks two traits on declaring and its AI pilots fly by them (not built: only the sleep-mode stand-in has traits)')
   return T,D
 
 async def main():

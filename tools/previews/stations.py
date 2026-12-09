@@ -154,7 +154,7 @@ def rock_mouth(M,rk,d,w=.9,h=.5,hint=(0,1,0)):
 
 # ------------------------------------------------------------------ LAIR
 # (4 Dec 2026) the Lair's docking bay: a real hangar cut into the rock. The game draws a Lair turned (lairDrawB in
-# src/js/16x_bases.js: qAxis(.2,1,.1,.6), normalised); LAIR_R is that turn, so the bay is cut level in the world: its
+# src/js/160_bases.js: qAxis(.2,1,.1,.6), normalised); LAIR_R is that turn, so the bay is cut level in the world: its
 # mouth looks along the horizon (2 degrees up) and its deck lies flat, in space and on a surface Lair alike.
 def _lair_turn():
     s=math.sin(.3);q=np.array([.2*s,1*s,.1*s,math.cos(.3)]);x,y,z,w=q/np.linalg.norm(q)

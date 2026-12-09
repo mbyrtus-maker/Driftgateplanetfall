@@ -248,7 +248,7 @@ function renderDock(){
   const hasOrders=!S.unb&&c.contracts||(c.wallet&&!!P.sworn&&c.wallet===P.sworn&&S.plans&&S.plans[P.sworn]),hasMis=!!FACTIONS[P.sworn];
   const tabs=[['home','Overview']];if(!S.unb&&!S.training)tabs.push(['news','News']);if(c.haven)tabs.push(['fence','Fence'],['black','Hulls'],['marks','Marks'],['wanted','Wanted'],['works','Works']);if(c.market)tabs.push(['market','Market']);if(c.rum)tabs.push(['bmk','Black market']);if(!c.haven)tabs.push(['trade','Best runs']);if(hasOrders||hasMis||(!S.unb&&!S.training&&c.ownBase))tabs.push(['jobs','Jobs']);if(!S.unb&&!S.training&&(c.owner==='neutral'||c.rum||c.ownBase||FAC_IDS.includes(c.owner)))tabs.push(['bmjobs','Black market']);tabs.push(['fab','Fabricate'],['upg','Systems']);if(c.refit)tabs.push(['refit','Refits']);if(c.works)tabs.push(['works',c.ownBase?'Works':'Station works']);if(c.ownBase){tabs.push(['bjobs','Jobs']);if(c.baseOwner)tabs.push(['bco','Company'])};if(patOK(c,P))tabs.push(['patron','Patronage']);if(hireOK(c,P))tabs.push(['hire','Hire pilots']);if(c.fortify)tabs.push(['outpost','Outpost']);if(!c.haven&&!S.unb)tabs.push(['ship','Shipyard']);tabs.push(['storage',c.storageName]);if(c.lair){}else if(c.storage===P.vault&&!S.unb)tabs.push(['bay',`Hangar ${shipsCount(P)}/${BAY_MAX}`]);
   if(!S.unb&&(!S.training||S.training.by))tabs.push(['allegiance','Allegiance']);
-  // a guided pilot's first day has no Black market tabs (16zzzzf_guide.js)
+  // a guided pilot's first day has no Black market tabs (421_guide.js)
   if(typeof gdHide==='function'&&gdHide('bm'))for(let i=tabs.length-1;i>=0;i--)if(tabs[i][0]==='bmjobs'||tabs[i][0]==='bmk')tabs.splice(i,1);
   if(typeof dockTabsX==='function')dockTabsX(tabs,c,P);
   if(dockTab==='orders'||dockTab==='missions')dockTab='jobs';

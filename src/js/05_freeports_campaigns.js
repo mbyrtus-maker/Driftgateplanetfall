@@ -106,7 +106,7 @@ function worksSync(){const SE=W.stationEnt;W.works=W.works||[];const want=SE&&SE
     if(NET.cl&&w.lowHp)for(const c of w.col.slice(0,3))fxBoom(c,c.r*1.4,sideCol(w.fac))}
   for(const d of want){let w=W.works.find(x=>x.id===d.id);if(!w){w={type:'works',lastHit:-99,...d};W.works.push(w);W.ents.push(w)}
     Object.assign(w,d);const L=wkLayout(SE.kind,w.k,w.lvl,w.slot),sig=w.lvl+'|'+(w.slot||0)+'|'+MDL.ready+'|'+SE.x+','+SE.y+','+SE.z+'|'+(L.sig||'');if(w.sig===sig)continue;w.sig=sig;
-    // (10 Nov 2026) a layout may draw its modules smaller (sc: a player base's, 16x2_basemods.js), hide the model (hide) or
+    // (10 Nov 2026) a layout may draw its modules smaller (sc: a player base's, 163_basemods.js), hide the model (hide) or
     // hang them on a strut from a hull point (hub)
     w.sc=L.sc||1;w.hide=!!L.hide;w.hub=L.hub||null;const q=SE.q||q0();w.q=qNorm(qMul(q,qAxis(0,1,0,L.yaw,q0()),q0()));
     w.parts=L.parts.map(p=>{qRot(q,p[0],p[1],p[2],_u);return{x:SE.x+_u.x,y:SE.y+_u.y,z:SE.z+_u.z}});
@@ -223,7 +223,7 @@ function hgMesh(fac){const key='hgr'+fac;if(MESH[key])return MESH[key];const g=n
   g.set(0,0,0).box(u*1.7,u*.55,u*1.25,M);g.set(0,u*.31,0).box(u*1.6,u*.08,u*1.02,L);
   for(let i=-2;i<=2;i++)g.set(i*u*.36,0,0).box(u*.07,u*.63,u*1.32,D);
   g.set(u*.86,0,0).box(u*.04,u*.38,u*.92,[.03,.035,.045]);
-  // (2 Dec 2026) the lit frame round the mouth gave way to the hall's bay collar (16zzzzzzzzzzzzzzzzzzz_bays2.js)
+  // (2 Dec 2026) the lit frame round the mouth gave way to the hall's bay collar (649_bays2.js)
   g.set(u*1.3,-u*.24,0).box(u*.9,u*.04,u*.74,D);
   for(let i=0;i<5;i++)for(const z of[-1,1])g.set(u*(.95+i*.17),-u*.21,z*u*.31).box(u*.05,u*.02,u*.05,F,.9);
   g.set(-u*.5,u*.45,u*.3).cyl(u*.025,u*.02,u*.22,6,D);g.set(-u*.5,u*.57,u*.3).sphere(u*.04,4,8,A,.5);
