@@ -6447,3 +6447,18 @@ A graphics-only pass on the walk-around layer (the Lair, Depots and Stations, po
 - **Cuts.** A 0.4 s fade up from black when a walk starts or ends, on a tram ride, and between the hotel and the street: an overlay over the 3D view only; nothing waits for it (`WKFX.fade`, off with reduced motion).
 - **Not done:** a true fade out before a cut (it would need the state change delayed), shadows in the hotel room, walls' base darkening (walls are not in the solids list), and the people's walk cycle (no clear jank seen).
 - **Checks.** Flight is identical: one paused flight frame drawn with the new shader and the old one, 4,816,000 bytes read back, none differ. `lairwalk_shots`, `people_shots`, `colwalk`, `depotwalk` pass with the ledger exact. Before and after screenshots: `/mnt/project-files/walkvisuals/`.
+
+### AI broker jobs: the live stealth bot, and two fixes to a quiet run's start (9 Dec 2026)
+The user: AI pilots do take broker jobs out of view ("Yes they do. Commit"), on the recommended "calibrate from live runs first".
+- **The bot** (`tools/calib_stealth/bot.js`, `runner.py KIND N OUT.json`, KIND sab|hs|cs): a scripted pilot that runs real quiet
+  runs through the game's own stealth engine. It walks crouched along `bdPath`, backs off along its trail when a guard or camera
+  grows suspicious, knocks out an unaware guard from behind (J), hacks door locks with a Mastermind solver (4 s a guess, an
+  assumption), plants or cracks at the target, and walks out; once spotted it runs for the way out.
+- **First result:** spotted within 4 to 40 s at every tier (6 runs, depots and home cores), the target never reached. It does not
+  stand in for a pilot yet, so its numbers are not used. Asked the user how out-of-view jobs should be measured instead.
+- **Two bugs it found, fixed** (`stlInit` in `16…y_stealth.js`; test `tools/tests/stlstart.py`): a quiet run's first frame is the
+  boarding's own tick, before the stealth rules start. (1) A guard within earshot of the way in could be marked as having seen you,
+  so the run began spotted. (2) Your companies (taken off for a quiet run, but present on that frame) could fire, which started the
+  first compartment's alarm clock: a guard ran for the panel and pulled the alarm about 15 s into the run. `stlInit` now clears
+  every guard's sight, the frame's beams and every alarm clock and runner. The test checks ten entries start unseen with no clock
+  running (in its galaxy it did not reproduce the old fault; the bot's runs did, on two of three entries at one station).
