@@ -5,6 +5,7 @@
 import asyncio,json,os
 from playwright.async_api import async_playwright
 GAME='file://'+os.path.abspath(os.environ.get('DG_GAME',os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..','index.html')))
+LED="""(()=>{const l=ledger();let b=[];for(const e of RAWS)if(Math.abs(l.tot[e]-S.ledger0.tot[e])>1e-6)b.push(e);if(Math.abs(l.credits-S.ledger0.credits)>1e-6)b.push('cr');return b.length?'DRIFT '+b.join(' '):'exact'})()"""
 fails=[]
 def chk(name,ok,info=''):
   print(('ok   ' if ok else 'FAIL ')+name+(' · '+str(info)[:700] if info!='' else ''),flush=True)
@@ -18,7 +19,6 @@ async def main():
     await pg.wait_for_function('window.__dg&&__dg.ev("!!(S&&S.player)")',timeout=30000);await pg.evaluate("__dg.ev('coDefault(S.player)')")
     ev=lambda c:pg.evaluate('c=>__dg.ev(c)',c)
     await pg.wait_for_timeout(3000);await ev("(()=>{try{relInit()}catch(e){}return 1})()")
-    led0=await ev("JSON.stringify(ledger())")
     # secrets set by hand, then a tick: each makes schemes of its kind
     r=json.loads(await ev("""(()=>{const set=(f,s)=>{scSecret(f);leaderOf(f).sec=s};set('halcyon','Wrecker');set('varkesh','Starver');set('ostrova','Spymaster');S.sch={};scTick();
       const o={};for(const f of FAC_IDS)o[f]=scOpen(f).map(e=>e.kind+':'+(e.tgt.col!=null?'col':'')+(e.tgt.what||'')+':'+e.v);return JSON.stringify(o)})()"""))
@@ -47,7 +47,7 @@ async def main():
       return JSON.stringify({sec:d.sec,n:d.sch.length,jr:jr.includes('Schemes you hold'),m,relDrop:rel0-relOf(buyer,f),guard:sabGar(R)/g0,counter:scOpen(buyer).some(e=>e.counter&&e.v===f)})})()"""))
     chk('the archive heist copies the power\'s schemes and its leader\'s secret, listed in the journal',r.get('sec')=='Wrecker' and r.get('n',0)>=1 and r.get('jr'),r)
     chk('sold to the power it names: guards doubled at the target, relations fall, a counter-scheme',r.get('relDrop',0)>0 and abs(r.get('guard',0)-2)<.01 and r.get('counter'),r)
-    led1=await ev("JSON.stringify(ledger())")
+    led=await ev(LED);chk('ledger exact',led=='exact',led)
     chk('no page errors',not errs,errs[:5])
     await b.close()
   print('\n'+('ALL OK' if not fails else 'FAILED: '+', '.join(fails)))

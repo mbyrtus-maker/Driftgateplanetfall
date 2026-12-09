@@ -6387,3 +6387,21 @@ freeport targets out; 5 learning and selling secrets; 6 storyline; 7 checks (led
   buyer against the schemer. The journal lists copies you hold, in red where aimed at your own faction.
 - Not yet: AI pilots taking schemes out of view (the user's answer on the 30 Nov off-screen rule is pending); a player faction
   acting on a copy beyond reading it; colony militia doubled (only station garrisons are).
+
+### Stage 3 as built: what on-foot work does to the galaxy (9 Dec 2026, `16…ys_schfx.js`, test `tools/tests/schfx.py`)
+All numbers untuned, in `WKG`.
+- **Caught or identified on a broker's job** (station or colony sabotage, a heist): the victim learns the client. Relations
+  between victim and client −6 (`relCaught`; a declared faction's standing with that power if the victim is a player faction); a
+  maker's CEO exposed is replaced by its board (new CEO, new secret, its schemes die); a Wrecker disowns you instead (the client
+  hidden, −4 more standing with the victim); a Clean Hands client pays your ransom from its own purse and you walk out ("Your
+  client paid …"). Nothing for freelance runs.
+- **Colony loyalty:** storehouse or power plant blown −10 at once; a saboteur caught by the militia +3; a case solved +5 at the
+  scene, a wrong accusation −5, a failed case −8 (a station scene: its owner's colonies in that system).
+- **Cases from schemes:** every case with a culprit has `cs.boss` (the old agent power if any; else a power other than the scene's
+  owner or the Dread Pirate; a sabotaged ship prefers a Saboteur CEO). The record clue adds "a credit chit traced to <boss>". Solved,
+  the boss is exposed as above (relations −`MYS.rel`, 12, as the old agent murders; a CEO replaced).
+- **Scheme courier packets:** an Agitator's arms run, delivered, −6 loyalty at its colony; a Spymaster's sealed report gives the
+  client the receiving power's schemes, acted on as a sold copy (guards, relations, counter-scheme).
+- **Flight recorders:** a capital wreck records who killed it (`s.lost`); its recorder handed in on any salvage assignment drops
+  relations between the wreck's power and the killer by 4 (once per wreck).
+- **A leader killed** (`succession(f,'killed')`, on foot or in flight): its home system's colonies −3 loyalty; its schemes die.
