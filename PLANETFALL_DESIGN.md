@@ -7045,3 +7045,9 @@ The user's notes on the walk look's shots: "This guy is probably supposed to be 
 - **Talking**: the talking loop plays only now and then (`WKP.talk`: 3.2 s out of every 11 s, offset per person); the rest of the time a talker stands in the idle loop.
 - **Carrying**: a carrier holds the crate in both hands at chest height (two-bone IK on each arm, `wpIK`, targets `WKP.carry`), and the crate is drawn between the hands; the old figure's crate and a drinker's cup are replaced by ones at the new hands.
 - **Terminal names on the screen** (`892_walklook.js`, `WKSCR`): a use point whose anchor is a console has no holo pane or floating name any more; the console's own screen shows the name, large light text on a dark screen in the station's colour (gold while you stand at it, grey when it is shut to you), with its line under it. Stations with a person at them keep the green ring instead. Applies to every console terminal (Shipyard, Ship terminal, Crew roster, Cargo, Trading desk, Warehouse, Works, Upgrade, Defence, Gunnery, Hire, Slip and the boarding consoles). The flight view is unchanged (checked frame by frame).
+
+### The Pages address: a lowercase p (9 Dec 2026, persistent-server thread)
+GitHub Pages serves the repository's own name, `https://mbyrtus-maker.github.io/Driftgateplanetfall/`; the capitalised
+`DriftgatePlanetfall` returns 404. The galaxy server, its README and the test copy were fixed first (PR 45); the user chose to fix the
+live game too: `MP_HOME` (invite links and "Multiplayer runs from" in `15_multiplayer_dev.js`) and the full-screen hint in
+`13_hud_dock_map.js`. No identity changes (storage keys, host ids and topics are untouched).
