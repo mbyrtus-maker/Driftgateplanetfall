@@ -20,6 +20,12 @@
    out.push('held '+k*10+' s for '+d.mins+' min contract, paid '+(P.credits-cr)+' (expected '+dfjPay(d)+'), story ev '+stCt(P,'defend'))}
  else out.push('no defend contract');
  out.push('ledger '+LED());
+ // held bounty targets are hostile to the holder (a letter of marque would otherwise keep the Unbound peaceful), except at the Wrack
+ {const sec0=P.sector;P.marque='halcyon';P.sector=FAC_HOME('halcyon');S.btyT=0;BTY.p=1;for(let i=0;i<5&&!btyAll().some(x=>!x.taker&&x.vs==='pirate');i++){S.btyT=0;btyTick()}const j3=btyAll().find(x=>!x.taker&&x.vs==='pirate');
+  if(j3){const h0=pilotHostile(P,'pirate');const m=btyTake(P,j3.id);P.marque=null;const mk=btyTake(P,j3.id);const h1=pilotHostile(P,'pirate'),h1b=hostile('player','pirate');P.marque='halcyon';P.sector='wr';const hw=pilotHostile(P,'pirate');P.sector=FAC_HOME('halcyon');const h1m=pilotHostile(P,'pirate');btyDrop(P,j3.id);const h2=pilotHostile(P,'pirate');P.marque=null;
+   out.push('unbound hostile with a marque: before '+h0+', holding '+h1m+' (no marque '+h1+'/'+h1b+'), at the Wrack '+hw+', dropped '+h2+' | ground '+j3.sid+' (never wr) | marque refusal? '+m.slice(0,40))}
+  else out.push('no unbound bounty for the hostility check');P.sector=sec0}
+ out.push('unbound grounds: '+btyAll().filter(x=>x.vs==='pirate').map(x=>x.sid).join(','));
  // the board shows them
  P.sector=FAC_HOME('halcyon');enterSector(P.sector);P.docked='station';const L=jobsList(dockCtx(),P,[],false,false);out.push('board rows: bounty '+L.filter(x=>String(x.id).startsWith('bty:')).length+', defend '+L.filter(x=>String(x.id).startsWith('dfj:')).length);
  out.push('hud: '+(jobHudRow().match(/Bounty|Defend/g)||[]).length+' rows');
