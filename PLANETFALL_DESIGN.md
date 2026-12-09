@@ -7145,6 +7145,16 @@ The user: "remove the boarding drill section on the overview", and of the start 
 The user: "Fingers need to be fixed", "this hairstyle blocks the eyes", "This hairstyle looks like a helmet".
 - **Fingers** (`tools/people.py`, `CURL`): the relaxed curl moved each finger vertex with its strongest knuckle alone, so vertices on a knuckle tore from their neighbours and the fingers hung off the palm in pieces. Each knuckle's turn is now a matrix (child first, then parent) and every vertex moves by the blend of its own joints' matrices by its original skin weights, as skinning does: the fingers bend whole.
 - **Hair**: the hairline sits 5.5 cm over the eyes at the brow and falls toward the nape, and clears the ears (it used to reach the brows, with a cut-out on the forehead). The hair has volume (thicker toward the crown, in soft lumps) and strands (its normals combed in streaks from the crown, so the light catches it in lines), so it no longer reads as a smooth helmet.
+### Helmets redesign (9 Dec 2026, approved)
+The user: "The scifi helmets being used all look like diving bells", with pictures of angular, panelled sci-fi helmets for
+inspiration. `src/js/904_helmets.js` replaces the head part of every sealed helmet on foot (crew, guards, helmeted pilots,
+the Unbound's scrap helmets; not the militia's hats) with plated helmets: a squarer shell (a superellipsoid, `HELM.p` 2.6),
+plates wrapped onto it with a lip (brow ridge, crown spine, cheek guards, temple plates, a flared neck guard with vents),
+comm pods at the ears and a jaw with a breathing grille. The face by role: crew a wide EVA visor, a work lamp and a breather;
+pilots an angular goggle visor over a breathing mask with a comm boom; guards a sealed faceplate with a visor lit in the
+power's colour (a T, a slit with twin lenses, a chevron or a split brow by variant). Each power's mark: Halcyon swept fins,
+Varkesh horn plates and a heavier jaw, Ostrova a tall crest and round violet lenses, the Unbound mismatched plates and one big
+lens. Looks only. `helmSet(false)` or `?helmets=0` shows the old helmets; `tools/tests/helmets.py` renders before/after.
 ### Start screen fits without scrolling (9 Dec 2026)
 The user: "A lot of repeating information in these, can we consolidate it all so we don't have to scroll on the starting screen?"
 Built (live and persistent copies, `229_start2.js`, `14_save_start_legend_training.js`, `page.html`):
