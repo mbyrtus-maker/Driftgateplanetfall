@@ -7030,3 +7030,27 @@ wrappers that act only for it. Numbers are in `QB` and untuned.
   end through the host).
 - **Not yet:** a guest's side end to end through the server (the host's handlers are tested; the guest's entry is not); co-op aboard
   her; tuning.
+
+### Guests and every listed feature, through the server (Matt, 9 Dec 2026; checked, one plan agreed, building)
+Matt: "Before we launch the persistent server we should make sure guests can do all the features we have listed for the game."
+- **How it was checked.** `tools/tests/pkit.py` runs the co-op tests with the guest joined to the real galaxy server on the test copy
+  (`server/server.js` on `test/index.html`, the local matchmaking server, WebRTC over loopback, the server's pilot token): `DG_PERSIST=1
+  python3 tools/tests/mp_<x>.py` for the mpkit tests, `python3 tools/tests/pkit_legacy.py mp_<x>` for the older two-page tests.
+  The server answers the test through a test-only console command (`__ev`, only with `DG_TEST_EVAL=1`). `persist_guestfeat.py` covers
+  what the older tests don't (on foot, vendors, rumours, the journal, the Armour Bay, the ways into on-foot runs).
+- **The gap found:** every on-foot run is host-led in co-op: a guest only follows a host pilot in. On the server the host is the
+  parked Server pilot, which never goes in, so a guest can't walk a ruin or wreck, board a vault hunt ship, go through a station's or
+  colony's service door (sabotage, heists, jailbreaks, assassinations), board from the Troop Bay or the Assault Bay, confront a
+  mystery's culprit or fight a colony war on foot. Matt chose (decision card): **the server runs many runs at once**, cheat-proof
+  as co-op is now, instead of each guest's browser running its own or one run at a time.
+- **The plan.** The server keeps a list of runs. Each is an ordinary run object (what `LR` holds), started for a guest inside
+  `runAs(pid)` so the run's pilot, world and rewards are that guest's. Every step the server swaps each run in (`LR` = that run, inside
+  `runAs`), steps its fight without any screen work, sends its snapshot to the pilots in it, and swaps it back out. The server's own
+  pilot is in none of them. The guest who starts a run leads it: their body is the run's main body (their position and keys arrive
+  as today's co-op input), and the host-only actions of co-op (doors, consoles, hacks, the drone, squad orders, the helm, the prize)
+  come from the leader as requests the server carries out in their name. Other guests can follow the leader in, as they follow a
+  host today. The guest's screen is today's co-op guest copy, with the leader's controls added.
+- **Stages:** (1) the run list and the swap, and wreck and ruin walks (vault hunt ships included) led by a guest; (2) the leader's
+  controls (doors, consoles, hacks, drone); (3) stealth runs through service doors (sabotage, heists, jailbreaks, assassinations,
+  colony doors, the planning screen); (4) boarding from the Troop and Assault Bays, mystery confrontations and chases, colony wars on
+  foot; (5) a cap on runs at once, and runs ended cleanly (settled, loot home) when the server restarts.

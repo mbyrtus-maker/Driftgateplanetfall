@@ -70,4 +70,8 @@ async def _main(body,gcls,gfac,gport):
     await b.close()
   print('FAILED: '+', '.join(K.fails) if K.fails else 'ALL OK',flush=True)
   sys.exit(1 if K.fails else 0)
-def run(body,gcls='interceptor',gfac='varkesh',gport='ew'):asyncio.run(_main(body,gcls,gfac,gport))
+def run(body,gcls='interceptor',gfac='varkesh',gport='ew'):
+  # DG_PERSIST=1: the same test with the guest joined to the real galaxy server on the persistent test copy (pkit.py)
+  if os.environ.get('DG_PERSIST'):
+    from pkit import pkit_run;return pkit_run(body,gcls,gfac,gport)
+  asyncio.run(_main(body,gcls,gfac,gport))
