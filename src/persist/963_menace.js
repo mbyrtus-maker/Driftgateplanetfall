@@ -15,3 +15,8 @@ OVR.brFrom=MEN.from;OVR.brSteep=MEN.steep;
 // 2c. A small Brood grazes harder: on MEN.small systems or fewer its grazing (bites a tick, BAL.brGraze) is multiplied by MEN.graze[n].
 MEN.graze={1:3,2:2.5,3:2,4:1.5};
 {const o=broodRamp;broodRamp=function(){const r=o.apply(this,arguments);try{if(S&&S.glen==='persist'){const c=controlCounts().brood||0;if(c<=MEN.small)BAL.brGraze*=MEN.graze[Math.max(1,c)]||1}}catch(e){}return r}}
+// 2d. A small Brood grows quietly: on MEN.small systems or fewer its offensives run at the slowest clock (MEN.offK), while Seeders,
+//    garrisons and grazing keep the spring's fast clock. A 12-hour check had a 1-to-2-system Brood launching about 50 offensives an
+//    hour, which kept every power hunting its new nodes (966_menace2.js: a power the Brood has hit lately hunts them in earnest).
+MEN.offK=.31;
+{const o=broodRamp;broodRamp=function(){const r=o.apply(this,arguments);try{if(S&&S.glen==='persist'&&(controlCounts().brood||0)<=MEN.small)BAL.brOff=BR0.brOff/MEN.offK}catch(e){}return r}}

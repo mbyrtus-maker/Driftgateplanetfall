@@ -20,3 +20,4 @@
 954_broodstart.js
 960_nosurge.js
 963_menace.js
+966_menace2.js

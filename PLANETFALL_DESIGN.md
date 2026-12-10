@@ -7474,3 +7474,11 @@ Devouring still possible (the 20% target may give way to the menace; to settle w
   booms at 12 to 17 (none past 17) but most galaxies fell to 1 and stayed (the hive held 0 to 70 t of ore: its fields didn't re-form
   and its ore went straight into garrisons); with the grazing spring, 5 of 8 grew to 12 to 18, held, then fell back to 1 to 4 by hour
   5 to 6; 3 of 8 stayed at 1 to 3. PC check: 20 galaxies, 48 h.
+
+### The Brood as a constant menace: rules 3 and 4, and the powers' mood (10 Dec 2026)
+Persistent build only (`src/persist/966_menace2.js`, plus step 2d in `963_menace.js` and a `BAL.capBrood` dial in `04_strategy.js`'s `frigOrders`, default 7, so the live game is unchanged).
+- **Hunt the leader:** the Brood's offensives weigh targets held by the power with the most systems x3 (the `focus` a reprisal uses).
+- **Pressed:** a power the Brood has attacked in the last 30 minutes (`S.brHit`) runs the full Brood check (Brood targets x4, others x0.4). The others carry on with their own wars.
+- **Why a small Brood couldn't regrow** (12-hour local checks, 8 galaxies): every new node was razed within 3 to 5 minutes, first by power capitals passing through (`capSiegeAt` razes any hostile station a capital is in, whatever `frigOrders` scored), then by the powers' offensives (a power at peace with its neighbours has no other target, so even a weight of 0.1 still picked the Brood) and their war campaigns (`campTargets`, Brood nodes x1.5). Its own raids every few minutes kept every power "pressed".
+- **The powers' mood (`S.menHunt`):** the powers are calm about the Brood until it holds 7 systems; then they stay roused until it is down to 2. While calm, a power's offensives and campaigns don't target Brood nodes, its capitals leave them alone unless it has an offensive on that system, and the Brood's raids don't count as pressing. This is a state that changes only with the Brood's system count, not a timer. Keying the calm to "4 systems or fewer" instead pinned the Brood at 4 to 6; the 2-to-7 band makes a wave.
+- Result, 8 galaxies x 12 h: after the early boom the Brood holds 3 to 6 systems through hours 6 to 12 (before: 1 to 2). A 20-galaxy 48-hour check is next.
