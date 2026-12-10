@@ -7548,3 +7548,26 @@ Torpedoes to kill, every one landing, no shield regen (grade 1 / 3 / 5):
 - Bloom Nodes: 9/7/5 with no armour, up to 30/21/17 with all armour.
 - Capitals (cores) 27/19/15. Hive 26/19/15. Freeports 34/25/19. Haven 15/11/9.
 - Outposts: L1 5/4/3 to L5 12/8/7. Brood outposts: L1 6/4/3 to L5 14/10/8.
+
+### Torpedo baseline: one damage, point defence as a %, toughness by torpedoes to kill (Matt, 10 Dec 2026)
+**Why:** torpedoes had per-class multipliers (TORP_VS: escort ×45, carrier ×11, destroyer ×3; escorts' own torpedoes ×25 on escorts; wing ×1.75; stations ×5, outposts ×3), tuned on 30 Nov to make strike groups land on win odds. They covered for point defence that varied widely: measured live (8 fights a pairing, grade 3), the share of torpedoes shot down was escort 65% from fighters and 99% from another escort, carrier 58% from fighters and 13% from a wing, destroyer 4% from fighters. One torpedo of any grade killed an escort, so out of view escorts lived minutes. Matt: "We should baseline torpedo damage, effectiveness of point defense as a % hit, and then set hull + shields accordingly."
+
+**The rules:**
+- **One torpedo damage** against every capital, station and outpost: 600 at grade 1, +20% a grade (1,080 at grade 5). No per-class multipliers. Shield and hull take the same damage.
+- **Point defence as a %:** the share of torpedoes aimed at a target that its point defence shoots down. It is a roll per torpedo as it closes, with the point-defence fire shown on screen, scaled by the share of its point-defence mounts still working (sub-targets). It no longer depends on how well the guns happen to track. It is capped at 90%.
+- **Toughness = landed hits to kill × 600** (shield + hull at grade 1).
+
+| Target | Point defence | Landed hits to kill |
+|---|---|---|
+| Escort | 60% | 4 |
+| Destroyer | 30% | 7 |
+| Carrier | 50% | 10 |
+| Leviathan | 30% (pencilled in, Matt to confirm) | 12 |
+| Outpost L1 / L2 / L3 / L4 / L5 | 25 / 30 / 35 / 40 / 45% (20% + 5% a level) | 4 / 5 / 7 / 8 / 9 |
+| Depot L1 / L2 / L3 / L4 | 30 / 35 / 40 / 45% (Matt said max 50%; read as 45% at L4, with modules above that; to confirm) | 5 / 7 / 9 / 11 |
+| Station L1 to L5 | 40 / 47.5 / 55 / 62.5 / 70% (Matt: 40% and 70% at L5; read as +7.5% a level; to confirm) | 8 / 10 / 12 / 14 / 16 |
+
+- **Defence modules** add +12.5% point defence each (read as each; to confirm), within the 90% cap. Armour modules no longer set toughness: the level does.
+- **Bloom Nodes, faction capitals, the hive, freeports, the Unbound haven:** toughness stays at today's figures on the new damage (Bloom Node 12 to 39, capital 36, hive 35, freeport 46, haven 20). Point defence: Bloom Nodes as depots by level, the rest 50%, until Matt sets them.
+- **Point-defence mounts, visible and sub-targetable** (Matt: "Have fable add the visual for point defense and wire them up for sub targeting"). Outposts, depots and stations get point-defence mounts on their models (Fable: models and the firing effect). Each one is a sub-target like a capital's PD turret, and the % scales with the mounts still working. Outposts join the sub-target system for this.
+- **After the build:** re-measure the out-of-view battle tables (LF) from live fights, then run a war check and a persistent-galaxy check against the canon.
