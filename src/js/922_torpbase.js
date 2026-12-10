@@ -42,7 +42,8 @@ function tbApplySt(R){const n=tbStHits(R);if(!n||R.kind==='free')return;const si
 {const o=damageStation;damageStation=function(E,dmg,by,kind){if(kind==='torpedo')dmg*=TB.dmg/(160*TORP_STATION);return o.apply(this,[E,dmg,by,kind,...[].slice.call(arguments,4)])}}
 {const o=damageOutpost;damageOutpost=function(E,dmg,by){if(TB.cur&&TB.cur.kind==='torpedo')dmg*=TB.dmg/(160*3);return o.apply(this,[E,dmg,by,...[].slice.call(arguments,3)])}}
 // point defence: the target's share, and the share of its mounts still working (sub-targets; overridden by the mounts file)
-function pdPct(E){if(!E)return 0;if(E.type==='station'&&E.rec)return tbStPd(E.rec);if(E.type==='outpost'&&E.o)return TB.out.pd[Math.max(1,Math.min(5,E.o.level||1))-1];
+// a crippled station gone dark (E.offline) has no point defence
+function pdPct(E){if(!E)return 0;if(E.type==='station'&&E.offline&&W&&E.offline>W.t)return 0;if(E.type==='station'&&E.rec)return tbStPd(E.rec);if(E.type==='outpost'&&E.o)return TB.out.pd[Math.max(1,Math.min(5,E.o.level||1))-1];
   if(E.role==='frigate'&&E.tok){const T=TB.capT[tbCapKey(E.tok)];return T?T[0]:0}return 0}
 function pdWorkFrac(E){if(E&&E.role==='frigate'&&E.tok){const n=capPdN(E.tok);return n?1-subTurDown(E.tok)/n:1}return 1}
 function fxPdKill(E,m){if(!MUTE){fxSpark(m,'#ffe0b0',6);fxBoom(m,24,'#ffcf5a')}}
