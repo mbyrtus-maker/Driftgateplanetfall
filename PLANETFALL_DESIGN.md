@@ -7313,3 +7313,10 @@ Matt: "So for the modules with choices, the payload bay the weapons bay, they sh
   counts as a scout for the void's unknown signals (`scoutSees`, which gates only the signals): it sees, targets and scans
   them (hold within 320 m for 8 s) like a scout or a Scanner fit, host and guest. The corvette console's Intel tab says so.
   Test: `tools/tests/cvanom.py`.
+
+### A guest's autopilot keeps an unknown signal (9 Dec 2026)
+Matt: "An unknown signal pushes me away from it in my corvette." A guest's copy of the galaxy is replaced at every state sync,
+so each unknown signal became a new object; the guest's target still pointed at the old one, `validTgt` called it gone, and
+the autopilot let go about 600 m out. The corvette then coasted through the signal and away, and the scan never finished.
+The signal target now follows its signal by id (`validTgt`, `100_expansion.js`), so the autopilot flies in and holds while
+the suite scans. Test: `tools/tests/mp_cvanom.py` (faked link and `DG_PERSIST=1`); the old build fails it.
