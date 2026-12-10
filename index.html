@@ -39637,6 +39637,11 @@ function tbNodeLvl(R){return 1+Math.min(2,Math.floor(tbNodeAge(R)/(TB.grow/2)))}
 function tbNodeStamp(){if(!S||!S.stations)return;const old=!TB.seen&&S.T>60;TB.seen=1;for(const R of Object.values(S.stations)){if(!R||R.kind!=='depot')continue;
     if(R.owner!=='brood'){if(R.tbBorn!=null)delete R.tbBorn;continue}if(R.tbBorn==null)R.tbBorn=old?S.T-TB.grow:S.T}}
 TICK_H.on(null,o=>function(){try{if(!NET.cl)tbNodeStamp()}catch(e){}return o.apply(this,arguments)},'922_torpbase');
+// Carrier cannon (Matt, 10 Dec 2026: "will call it carrier cannons 1/2 damage of a battery"): every carrier (the powers' and
+// the Brood's) carries one main gun at half a main battery's damage (150 a hit, every 7 s, same range), so a carrier whose
+// wing has left a destroyer badly hurt can finish it. The Unbound's Ravager keeps its three full batteries.
+BATT.n.carrier=1;BATT.carK=.5;
+{const o=battShot;battShot=function(e,from,T){const t=e&&e.tok,half=t&&t.cls==='carrier'&&!(BATT.side[sideNorm(e.side)]||{}).carrier;if(!half)return o.apply(this,arguments);const d0=BATT.dmg;BATT.dmg=d0*BATT.carK;try{return o.apply(this,arguments)}finally{BATT.dmg=d0}}}
 
 //@src 925_pdmounts.js
 // ============================================================ point-defence mounts (Matt, 10 Dec 2026)

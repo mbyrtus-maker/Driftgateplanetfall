@@ -7656,3 +7656,7 @@ Matt: "put bloom nodes on a timer, they start equivalent to a l1 depot and grow 
 
 ### PC re-measure, first results (10 Dec 2026)
 Escort beats a carrier with its wing 62–65% on the PC re-measure (the escort's guns strip the wing). Matt keeps it: "Its almost 50/50 and makes an interesting rock paper scissors scenario with capitals." Destroyer beats escort 75–78% and a carrier 53–78%; carrier against carrier draws ~90%.
+
+### Carrier cannon (10 Dec 2026)
+Matt: "will call it carrier cannons 1/2 damage of a battery". Every carrier (the powers' and the Brood's) carries one main gun at half a main battery's damage: 150 a hit every 7 s, 2.6 km, capitals and stations only (`922_torpbase.js`, `BATT.n.carrier=1`, `BATT.carK=.5`). The Ravager keeps its three full batteries. Before building, one full battery measured: carrier with its wing beat a destroyer ~80% and an escort 100%. Measured with the half cannon (simfast caps, 24 fights each, both sides): carrier with its wing v destroyer, carrier wins ~56% (79% / 33%); v escort, carrier wins ~75% (79% / 71%); carrier v carrier now ends in a kill (63% / 38%, 82 s, was ~90% draws); a wingless carrier still loses to a destroyer 100%.
+The PC re-measure of 10 Dec measured carriers without the cannon: carrier jobs need re-running before the tables are refitted.
