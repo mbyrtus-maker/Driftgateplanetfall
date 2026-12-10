@@ -26447,7 +26447,15 @@ const BATT_MT={
   // hull now, between the jaw and the drop bay
   dz_ravager:{sty:'pirate',s:.07,m:[{o:[.27,0,0],n:[0,1,0],r:1},{o:[-.25,0,0],n:[0,1,0],r:1},{o:[-.006,0,.15],n:[0,-1,0],r:1}]},
   // (2 Dec 2026) the Gullet's ventral cannon stood on the rim of its belly membrane (its bay): it grows further aft now
-  b_gullet:{sty:'brood',s:.088,m:[{o:[0,0,-.35],n:[.6,.8,0],r:1},{o:[0,0,-.35],n:[-.6,.8,0],r:1},{o:[0,0,-.5],n:[0,-1,0],r:1}]}};
+  b_gullet:{sty:'brood',s:.088,m:[{o:[0,0,-.35],n:[.6,.8,0],r:1},{o:[0,0,-.35],n:[-.6,.8,0],r:1},{o:[0,0,-.5],n:[0,-1,0],r:1}]},
+  // (Matt, 10 Dec 2026: "I like the carrier cannon, you can just reuse the graphics of main battery and add one to each carrier
+  // design") every carrier's one carrier cannon: a single main-battery turret in its side's style, on the hull's back, trained
+  // forward, clear of the flight deck's landing spots and the hangar mouths
+  dz_sovereign:{sty:'halcyon',s:.075,m:[{o:[0,0,.8],n:[0,1,0],r:1}]},
+  dz_bastille:{sty:'varkesh',s:.075,m:[{o:[0,0,.8],n:[0,1,0],r:1}]},
+  dz_cathedral:{sty:'ostrova',s:.075,m:[{o:[0,0,.75],n:[0,1,0],r:1}]},
+  b_hive:{sty:'brood',s:.08,m:[{o:[0,0,.5],n:[0,1,0],r:1,c:1}]},
+  dz_homestead:{sty:'freehold',s:.075,m:[{o:[0,0,.42],n:[0,1,0],r:1}]}};
 // the turret's own measures, in turret units (the mount's s turns them into model units): the deck lies BATT_G.deck under
 // the pivot, the muzzle BATT_G.len ahead of it
 const BATT_G={deck:.6,len:3.5,slew:1.6,low:-.04,rec:.45};
@@ -26482,7 +26490,7 @@ function battSeats(name){if(name in BATT_SEATS)return BATT_SEATS[name];const D=B
   return BATT_SEATS[name]=out}
 // which model a capital ship is drawn from, and how many batteries it shows
 function battMdl(e){const t=e&&e.tok;if(!t||e.role!=='frigate'||e.type!=='ship')return null;if(e.side==='brood')return BROOD_MDL[e.cls]||null;
-  if(e.side==='pirate')return isCar(t)?DST.mdl.pirate:null;const F=fmFac(e.fac);return isDst(t)?DST.mdl[F]||null:isEsc(t)?(FAC_MDL[F]&&FAC_MDL[F].escort)||null:null}
+  if(e.side==='pirate')return isCar(t)?DST.mdl.pirate:null;const F=fmFac(e.fac);return isDst(t)?DST.mdl[F]||null:isEsc(t)?(FAC_MDL[F]&&FAC_MDL[F].escort)||null:isCar(t)?(FAC_MDL[F]&&FAC_MDL[F].carrier)||null:null}
 function battShown(e){const t=e&&e.tok;if(!t)return 0;return battCnt(e.side,t.cls)||(BATT_SHOW[e.side]&&BATT_SHOW[e.side][t.cls])||0}
 // a corvette's battery sockets: every Weapons Bay set to Main battery. The bay's pod keeps its cradle and body; its own small
 // turret (every face of the pod that reaches above BATT_CV.top, in the pod's units) gives way to the battery, which stands on the pod's roof.
