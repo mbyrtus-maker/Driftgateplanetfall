@@ -7519,3 +7519,20 @@ The cloud runner's proxy (a power holding 24 for 4 h after hour 24, outside a De
 ### Perfect balance over 8 days, compared with Hegemon x1.25 (10 Dec 2026, PC)
 PC, 20 galaxies x 192 h, the perfect-balance build (62f3681: hold 6 h, no Queen at 21, Halcyon +25%, Hegemon x1.5), results `pcsim\results\2026-12-10-19-06_g20_h192_brood1`. First Ascendancies 10/20 (Varkesh 5, Halcyon 4, Ostrova 1), median about 61 h, the winner on 24.5 to 32.5 with second place on 3.5 to 8.5. Seconds 2/20: G8 Ostrova 121 h after Varkesh, G11 Varkesh again 35 h after its first. No thirds. Lead share of hours: Halcyon 47%, Varkesh 26%, Ostrova 26%, Brood 2%. No Devourings at all (the Queen only comes at 21 in the current build), Brood median 5 systems, rebellions median 35 per galaxy. 9 of 10 winners fell below 14 and re-armed 3 to 120 h later; rivals often reached 25 to 32 after a win but did not hold 6 h.
 Against the current build (hold 4 h, 1-in-3 Queen at 21, Halcyon +18%, Hegemon x1.25; run `2026-12-10-18-51`): firsts 9 vs 10, seconds 4 vs 2, Queen visits 68 vs 0, rebellions 31 vs 35, Halcyon's lead share 35% vs 47%. The current build gives more second Ascendancies and a more even lead with about the same rate of firsts.
+
+### The canon, and the war feeds the Brood (Matt, 10 Dec 2026; design agreed, not built yet)
+**The canon (Matt, 10 Dec 2026):** "A galaxy at constant war. A hegemon can be established at x amount of systems and they slowly die off due to rebellions and attacks from the other powers until a new one rises. At the same time the brood feeds in the darkness of the most remote systems and rises to become a menace to the galaxy as a result of all of this war. The powers occasionally have to combine forces and drive the brood back slashing and burning it to almost nothing, then their war continues until a new power rises." A galaxy that doesn't play out like this hasn't established the canon. Every persistent-galaxy check is now scored against these beats.
+
+**Score of the 8-day PC run (no strain, 20 galaxies, days 2 to 8):**
+- Constant war: yes. The clear lead (4+ systems ahead) changed hands about 9 times a galaxy; 13 to 63 rebellions each.
+- A Hegemon rises and dies off: yes. A power reached 21+ systems 74 times (about 4 a galaxy) and 68 of those fell back to 14 or fewer; one galaxy never had one.
+- The Brood rises *because of the war*: no. The Brood grows only by grazing ore, and fighting feeds it nothing. It sat at 3 to 8 systems (median 5), at 9+ only 1.3% of the time. Its menace is the Queen, who comes from a rule (a power reaches 21, one chance in 3), not from the war.
+- The powers unite and burn it to almost nothing: partly. They unite against every Queen and kill her, but the Brood was at 2 or fewer systems only 5% of the time.
+
+**Systems:** 46 in all; the 3 freeports and the Wrack can't be held, leaving 42. A power's colony in a system it holds adds half a system. Ascendancy needs 24, 57% of the 42.
+
+**The change (Matt: "I like those changes"):** the war becomes the Brood's food.
+- Wreckage from battles (dead capitals and ships, razed stations), in Brood systems and the systems next to them, is gathered by the Brood's grazers as biomass, the way a salvager works a wreck. This works the same in view and out of view. It is real matter that already exists, so it fits the economy rule.
+- Heavy fighting near the dark edges grows the Brood, and a galaxy at peace starves it. Capitals die often, so they are the biggest meal.
+- When the war-fed Brood surges on its own, the Queen-at-21 rule (975_queen21.js) can be retired. This needs a check first.
+- Each step is scored against the canon above.
