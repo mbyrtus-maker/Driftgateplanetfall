@@ -7536,3 +7536,15 @@ Against the current build (hold 4 h, 1-in-3 Queen at 21, Halcyon +18%, Hegemon x
 - Heavy fighting near the dark edges grows the Brood, and a galaxy at peace starves it. Capitals die often, so they are the biggest meal.
 - When the war-fed Brood surges on its own, the Queen-at-21 rule (975_queen21.js) can be retired. This needs a check first.
 - Each step is scored against the canon above.
+
+### Capitals stay out of Bloom Node systems while the powers are calm (10 Dec 2026)
+Traced capital deaths in the cloud (4 galaxies × 96 h, after day 1): 4,774 deaths. The biggest single cause (1,761, 37%) was escorts killed by Bloom Node guns, with a median life of 2 minutes. While the powers are calm (966_menace2.js), capSiegeAt stops a capital from striking a Brood node, but the node's guns still fire on it, and frigOrders still scored the node's system +1 to +7. Fix: while calm, a node's system scores -4 (like any station a capital can't attack). Same check after the fix: 3,559 deaths, 241 to Bloom Node guns (−86%), Brood median 5 (p90 8, the same as before). Median capital life only moved from 4 to 5 minutes (p75 from 11 to 19). The rest is torpedoes: one torpedo of any grade kills an escort (TORP_VS.escort 45, so 7,200 damage against about 4,900 shield and hull). The "about 4 hits" comment in 10_combat.js is out of date.
+Torpedoes to kill, every one landing, no shield regen (grade 1 / 3 / 5):
+- Escorts (every power and the Prowler): 1 / 1 / 1.
+- Carriers: 5 / 3–4 / 3 (pilot); 3 / 2 / 2 (wing).
+- Destroyers: 13–14 / 10 / 8 (pilot).
+- Leviathan: 4 / 3 / 3.
+- Depots, with no armour: L1 8/6/5, L4 11/8/6. With all armour: L2 16/12/9, L3 27/19/15, L4 34/24/19.
+- Bloom Nodes: 9/7/5 with no armour, up to 30/21/17 with all armour.
+- Capitals (cores) 27/19/15. Hive 26/19/15. Freeports 34/25/19. Haven 15/11/9.
+- Outposts: L1 5/4/3 to L5 12/8/7. Brood outposts: L1 6/4/3 to L5 14/10/8.

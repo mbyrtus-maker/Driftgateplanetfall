@@ -27,10 +27,13 @@ function menPressed(f){return (S.brHit&&S.brHit[f]||-1e9)>S.T-MEN2.hurt}
 // node lived 4.5 minutes): a Brood node scores BAL.capBrood in frigOrders (7, against 3 for a rival's depot), scaled here, for a power the Brood
 // isn't pressing, to 1 + 6 x min(1, Brood systems / MEN2.big): a power the Brood has hit lately hunts its nodes as before.
 {const o=frigOrders;frigOrders=function(t){if(!S||S.glen!=='persist'||!t||t.side==='brood')return o.apply(this,arguments);const c0=BAL.capBrood;
-  const f=sideNorm(t.side);BAL.capBrood=menPressed(f)?7:1+6*Math.min(1,(controlCounts().brood||0)/MEN2.big);try{return o.apply(this,arguments)}finally{BAL.capBrood=c0}}}
+  const f=sideNorm(t.side);BAL.capBrood=menPressed(f)?7:menQuiet()?-4:1+6*Math.min(1,(controlCounts().brood||0)/MEN2.big);try{return o.apply(this,arguments)}finally{BAL.capBrood=c0}}}
 // A capital passing through also razed a Brood node in any system it entered, whatever frigOrders scored (capSiegeAt is only "hostile
 // and at war"). So while the Brood holds fewer than MEN2.big systems, an AI power's capital leaves a Brood node alone unless the Brood
 // has pressed that power lately or the power has an offensive on that system: it doesn't go out of its way, and it doesn't stop on the way.
+// (10 Dec 2026) Calm, a capital won't strike a Brood node but the node's guns still fire on it: escorts parked in Bloom Node systems
+// were the biggest single cause of capital deaths (37% after day 1, median life 2 minutes). So while calm a node's system scores -4
+// in frigOrders, like any station a capital can't attack, and the capitals stay out.
 {const o=capSiegeAt;capSiegeAt=function(sid,t){const r=o.apply(this,arguments);if(!r)return r;try{if(S&&S.glen==='persist'&&t&&!fOwn(t)){const R=S.stations[sid],f=sideNorm(t.side);
   if(R&&R.owner==='brood'&&FAC_IDS.includes(f)&&menQuiet()&&!S.events.some(e=>e.type==='offensive'&&sideNorm(e.att)===f&&e.sector===sid&&e.stage!=='done'))return false}}catch(e){}return r}}
 // A small Brood's raids don't rouse the powers: on MEN.small systems or fewer its offensives mark no power as pressed (S.brHit), so its
