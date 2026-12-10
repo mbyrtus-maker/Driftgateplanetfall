@@ -3,7 +3,7 @@
 // multipliers. Point defence is a share: each torpedo closing on a target is shot down with the target's % (scaled by the share
 // of its point-defence mounts still working, pdWorkFrac), one roll at TB.rollR metres. Toughness is landed hits to kill x TB.dmg.
 // AI guns no longer shoot torpedoes down (the roll is their point defence); a pilot's own guns still can.
-const TB={dmg:600,cap:.9,mod:.125,rollR:800,
+const TB={dmg:600,gSpd:.05,gPd:.05,cap:.9,mod:.125,rollR:800,
   // capitals: [point defence, landed hits to kill]
   capT:{escort:[.6,4],frigate:[.3,7],carrier:[.5,10],bescort:[.6,4],bcarrier:[.3,12],bfrigate:[.3,7]},
   // shield + hull each class had before (a plain side, no perks), measured 10 Dec 2026: scaled so a plain ship meets its hits
@@ -48,7 +48,15 @@ function pdWorkFrac(E){if(E&&E.role==='frigate'&&E.tok){const n=capPdN(E.tok);re
 function fxPdKill(E,m){if(!MUTE){fxSpark(m,'#ffe0b0',6);fxBoom(m,24,'#ffcf5a')}}
 function tbRollTgt(T){return!!T&&((T.type==='station'&&T.rec)||(T.type==='outpost'&&T.o)||(T.role==='frigate'&&T.tok))}
 function tbPdTick(){if(NET.cl||!W)return;for(const m of W.missiles.slice()){if(m.kind!=='torpedo'||m.tbR||m.harp||m.jt)continue;const T=m.tgt;if(!tbRollTgt(T)){continue}m.tbM=1;
-  if(d3(m,T)>TB.rollR)continue;m.tbR=1;const p=Math.min(TB.cap,pdPct(T)*pdWorkFrac(T));if(Math.random()<p){fxPdKill(T,m);TB.pdKill=1;try{killTorp(m,T.fac||T.side||(T.o&&T.o.owner))}finally{TB.pdKill=0}}}}
+  if(d3(m,T)>TB.rollR)continue;m.tbR=1;const p=Math.min(TB.cap,Math.max(0,pdPct(T)*pdWorkFrac(T)-TB.gPd*((m.tier||1)-1)));if(Math.random()<p){fxPdKill(T,m);TB.pdKill=1;try{killTorp(m,T.fac||T.side||(T.o&&T.o.owner))}finally{TB.pdKill=0}}}}
 {WORLD_H.on(null,o=>function(dt){const r=o.apply(this,arguments);try{tbPdTick()}catch(x){frameErr('torpedo point defence',x)}return r},'922_torpbase');}
 // AI guns on a torpedo under the roll: no effect (the roll is their point defence); a pilot's own guns still shoot it down
 {const o=killTorp;killTorp=function(m,bySide){if(m&&m.tbM&&!TB.pdKill&&bySide!=='player'&&!(m.tgt&&m.tgt.type==='works')){m.hp=110;return}return o.apply(this,arguments)}}
+// (Matt, 10 Dec 2026) grades: no extra damage; each grade above 1 flies a torpedo TB.gSpd faster and point defence misses it
+// TB.gPd more often (the lock is already faster by grade: lockTime)
+{const o=launchMissile;launchMissile=function(e,tgt,tier,kind){const n=W?W.missiles.length:0;const r=o.apply(this,arguments);try{if(W&&W.missiles.length>n){const m=W.missiles[W.missiles.length-1];m.tier=Math.max(1,tier||1);if(m.kind==='torpedo')m.spdK=1+TB.gSpd*(m.tier-1)}}catch(x){}return r}}
+// payload (Matt, 10 Dec 2026: "Tune the payload count of bombers and other craft to meet their kill ratios"): 2 torpedoes for a
+// bomber, a gunboat and a carrier's bombers. Live, 4 fighters + 4 bombers at 2 each: escort killed 45% (baseline 60), destroyer 40% (40)
+TB.load=2;
+{const o=loadout;loadout=function(role,t,cls){const r=o.apply(this,arguments);if(r&&r.torpedo&&(cls==='bomber'||cls==='gunboat'))r.torpedo=TB.load;return r}}
+{const o=carKit;carKit=function(c){const r=o.apply(this,arguments);if(r&&r.torpedo)r.torpedo=TB.load;return r}}
