@@ -39588,7 +39588,7 @@ function tbCapK(t){const k=tbCapKey(t),T=TB.capT[k];return T&&TB.capWas[k]?T[1]*
 {const o=spawnFrigate;spawnFrigate=function(t){const e=o.apply(this,arguments);try{if(e&&e.st&&t){const sc=e.st.sCap*tbCapK(t);e.st={...e.st,sCap:sc};e.shield=Math.min(e.shield,sc)}}catch(x){}return e}}
 // stations: toughness by type and level (shield:hull kept as each type had it; the Brood have no shields)
 function tbStKind(R){if(!R)return null;if(R.kind==='core'||R.kind==='hive'||R.kind==='haven')return['home',5];if(R.kind==='free')return['free',1];
-  if(R.kind!=='depot')return null;if(R.owner==='brood')return['node',3];if(R.fwd)return['dep',1];if(R.pst)return['sta',Math.min(5,staLvl(R))];return['dep',Math.min(4,depotLevel(R))]}
+  if(R.kind!=='depot')return null;if(R.owner==='brood')return['dep',Math.min(3,depotLevel(R))];if(R.fwd)return['dep',1];if(R.pst)return['sta',Math.min(5,staLvl(R))];return['dep',Math.min(4,depotLevel(R))]}
 function tbStHits(R){const k=tbStKind(R);if(!k)return 0;const[t,l]=k;return t==='node'||t==='home'||t==='free'?TB[t].hits:TB[t].hits[l-1]}
 function tbStDef(R){if(!R)return 0;if(R.pst)return(R.bld||[]).filter(b=>b==='defence').length;return R.kind==='depot'?(devOf(R).def||0):0}
 function tbStPd(R){const k=tbStKind(R);if(!k)return 0;const[t,l]=k;const b=t==='node'||t==='home'||t==='free'?TB[t].pd:TB[t].pd[l-1];return Math.min(TB.cap,b+TB.mod*tbStDef(R))}
@@ -39625,6 +39625,18 @@ function tbPdTick(){if(NET.cl||!W)return;for(const m of W.missiles.slice()){if(m
 TB.load=2;
 {const o=loadout;loadout=function(role,t,cls){const r=o.apply(this,arguments);if(r&&r.torpedo&&(cls==='bomber'||cls==='gunboat'))r.torpedo=TB.load;return r}}
 {const o=carKit;carKit=function(c){const r=o.apply(this,arguments);if(r&&r.torpedo)r.torpedo=TB.load;return r}}
+// Bloom Nodes grow (Matt, 10 Dec 2026: "put bloom nodes on a timer, they start equivalent to a l1 depot and grow to equal a
+// l3 depot"): a node is an L1 depot when it takes root, L2 after TB.grow/2 seconds and L3 after TB.grow. Its own node
+// upgrades (defence and armour) still count, so a node is at whichever level is higher, never above L3. A node's age is
+// stamped the first time the strategic tick sees it held by the Brood (a captured depot that turns Brood starts again);
+// nodes already standing when a saved galaxy loads count as fully grown.
+TB.grow=7200;
+function tbNodeAge(R){return R&&R.tbBorn!=null?Math.max(0,S.T-R.tbBorn):0}
+function tbNodeLvl(R){return 1+Math.min(2,Math.floor(tbNodeAge(R)/(TB.grow/2)))}
+{const o=depotLevel;depotLevel=function(R){const l=o.apply(this,arguments);try{if(R&&R.kind==='depot'&&R.owner==='brood'&&!R.fwd)return Math.min(3,Math.max(l,tbNodeLvl(R)))}catch(e){}return l}}
+function tbNodeStamp(){if(!S||!S.stations)return;const old=!TB.seen&&S.T>60;TB.seen=1;for(const R of Object.values(S.stations)){if(!R||R.kind!=='depot')continue;
+    if(R.owner!=='brood'){if(R.tbBorn!=null)delete R.tbBorn;continue}if(R.tbBorn==null)R.tbBorn=old?S.T-TB.grow:S.T}}
+TICK_H.on(null,o=>function(){try{if(!NET.cl)tbNodeStamp()}catch(e){}return o.apply(this,arguments)},'922_torpbase');
 
 //@src 925_pdmounts.js
 // ============================================================ point-defence mounts (Matt, 10 Dec 2026)
