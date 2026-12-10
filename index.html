@@ -23841,12 +23841,18 @@ function cvJobPool(c,P){const out=[],f=c.owner,slot=Math.floor(S.T/CVJ.slot),nea
     if((S.frigates||[]).some(t=>t.side===f))out.push({k:'ord',f,sid:null,pay:CVJ.pay.ord});
     const ops=Object.values(S.outposts||{}).filter(o=>{const sid=o.sector||o.sid;return sid&&HOP[P.sector]&&HOP[P.sector][sid]!=null&&HOP[P.sector][sid]<=CVJ.hop&&o.owner!==f&&(!o.owner||hostile(f,o.owner))});
     const op=ops.length?ops[(prHash(P.sector+'op'+slot)>>>0)%ops.length]:null;if(op)out.push({k:'claim',f,sid:op.sector||op.sid,oid:op.id,oname:op.name,held:!!op.owner,pay:op.owner?CVJ.pay.claimHeld:CVJ.pay.claim});
-    const hs=Object.keys(DEF).filter(s=>HOP[P.sector]&&HOP[P.sector][s]!=null&&HOP[P.sector][s]<=CVJ.hop&&(()=>{const o=sectorOwner(s);return o&&o!==f&&(o==='pirate'||(FAC_IDS.includes(o)&&hostile(f,o)))})());const ss=hs.length?hs[(prHash(P.sector+'st'+slot)>>>0)%hs.length]:null;if(ss)out.push({k:'strike',f,sid:ss,foe:sectorOwner(ss),pay:CVJ.pay.strike})}
+    const hs=Object.keys(DEF).filter(s=>HOP[P.sector]&&HOP[P.sector][s]!=null&&HOP[P.sector][s]<=CVJ.hop&&(()=>{const o=sectorOwner(s);return o&&o!==f&&(o==='pirate'||(FAC_IDS.includes(o)&&hostile(f,o)))})());const ss=hs.length?hs[(prHash(P.sector+'st'+slot)>>>0)%hs.length]:null;if(ss)out.push({k:'strike',f,sid:ss,foe:sectorOwner(ss),pay:CVJ.pay.strike});const bs=cvBroodStrike(P,f,slot);if(bs)out.push(bs)}
   if(FAC_IDS.includes(f)||f==='neutral'){const st=(f==='neutral'?(S.stations[P.sector]||{}).stock:S.econ.stock[f])||{},L=['fe','cu','ir','xc'];const ore=L.slice().sort((a,b)=>(st[a]||0)-(st[b]||0))[(prHash(P.sector+'or'+slot)>>>0)%2];
     const amt=30+10*((prHash(P.sector+'am'+slot)>>>0)%4);out.push({k:'ore',f,sid:null,ore,amt,pay:Math.min(CVJ.pay.oreMax,Math.round(amt*baseValue(ore)*CVJ.pay.ore+CVJ.pay.oreBase))})}
   if(f==='neutral')out.push({k:'road',f:'neutral',sid:null,pay:CVJ.pay.roadDone});
+  if(f==='neutral'){const bs=cvBroodStrike(P,f,slot);if(bs)out.push(bs)}
   if(f==='neutral')for(let i=0;i<3;i++){const L=cvSmugLeg(c,P,slot,i);if(L)out.push(L)}
   return out}
+// (Matt, 9 Dec 2026: "The brood are at 23/24 systems and there's no corvette jobs") a Strike on Brood space: every power and
+// the Compact pay to thin the Bloom in a Brood-held system within CVJ.hop jumps (the Strike above only ever named the powers' foes
+// and the Unbound). Paid from the issuer's treasury like any task.
+function cvBroodStrike(P,f,slot){const H=HOP[P.sector];if(!H)return null;const L=Object.keys(DEF).filter(s=>H[s]!=null&&H[s]<=CVJ.hop&&broodHeld(s));if(!L.length)return null;
+  const sid=L[(prHash(P.sector+'bs'+slot)>>>0)%L.length];return{k:'strike',f,sid,foe:'brood',pay:CVJ.pay.strike}}
 // the jobs: the pool shuffled for this station and half hour, cut into two or three tasks each
 const CVJ_OFF={};
 function cvJobOffers(c,P){const f=c.owner,slot=Math.floor(S.T/CVJ.slot),all=cvJobPool(c,P),smug=all.filter(cvJobBlack),pool=all.filter(t=>!cvJobBlack(t)).map((t,i)=>({t,r:(prHash(c.id+':'+t.k+':'+slot)>>>0)})).sort((a,b)=>a.r-b.r).map(x=>x.t);const out=[];

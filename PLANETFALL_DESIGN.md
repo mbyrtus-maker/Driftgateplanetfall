@@ -7248,8 +7248,44 @@ Matt, after a deploy: "I've ctrl-f5 my browser several times now and I'm getting
 ### Joining while the server catches up with a new build (9 Dec 2026)
 Matt couldn't join for a few minutes after back-to-back merges: his page was already on the new build while the server was still on the one before (it found the new one at its next checks and restarted). Now the server checks every minute (`updateMins` 1) and, with nobody online, restarts at once instead of after the warning minute; a refused page that is already newer than the server (still different after its one reload) says the server is switching to the new build and to press Launch again in a minute or two, instead of "reload".
 
+### First-ascendancy test on the test copy, and why the powers sit on 1.5 systems (Matt, 9 Dec 2026)
+Matt: "in how many simulated galaxies are the brood the first to ascendancy now?" `tools/persist_sim.js 40 48 4` on the test
+copy as of `0670902` (40 galaxies, 48 h, neutral leaders, no pilots). First to complete the 24-system hold: **Varkesh 28%, Ostrova
+28%, Halcyon 23%, the Brood 10% (a Devouring), none by 48 h 13%.** The powers at hour 30 to 46 (median 30: the 24-hour wait plus the
+6 h hold), the Brood at hours 8 to 10. Second place at that moment held a median 1.5 systems (at most 4.5); the winner led by 32 to 35.
+- **The Brood's early runaway** (as in the live test galaxy, 21 systems at hour 2.4): 4 of 40 galaxies here, 8 of 80 in a 4 h trace.
+  In those the Brood already held 4 to 8 systems at hour 1 and its sieges razed about 34 power depots in the first 2 h (about 12 in
+  other galaxies), while the powers razed few of its nodes (0.4 vs 1.9 in the half hour after the first hour); its offensives rose
+  to 22 a half hour while the powers' fell. By hour 2 the powers are on their home systems (2.5 each) and the Brood fills the empty
+  systems. Matt (9 Dec 2026): "for now we'll assume its in the brood's normal 10-20% range": no change.
+- **Why the other powers sit on 1.5 (traced, 12 galaxies, hours 18 to 24):** the losers keep attacking: 80 to 470 offensives in those
+  6 h, most at the leader, and they do take its depots (9 to 23 captures a galaxy), but the leader takes each one straight back
+  (about as many captures the other way), and not one offensive at the leader changed a system's owner for good. The losers are
+  not short of money (3 to 6.8 M cr against the leader's 1.5 to 2.3 M) but of goods: their stores hold 250 to 400 thousand credits'
+  worth against the leader's 600 to 1,500 thousand, because the leader holds the ore fields and the losers have nothing to mine but
+  their home systems. Their home systems can't be taken, so they sit on that floor. Fixes proposed to Matt, not built.
+- **No corvette jobs against the Brood (Matt: "The brood are at 23/24 systems and there's no corvette jobs"):** the corvette Strike
+  task only ever named a power's foe or the Unbound. Built: every power and the Compact also offer a Strike on a Brood-held system
+  within 4 jumps (`cvBroodStrike` in `574_cvjobs.js`): destroy 5 Brood ships there, 5,400 cr from the issuer's treasury.
+
 ### Market: the Corvette Parts list shows its modules (9 Dec 2026)
 Matt: "Says corvette parts 4, but doesn't display anything or allow me to choose." The market's tile list (`mkHtml` in `211_market2.js`) drew its groups from Ore, Components and the eight Parts filters only, so the Corvette Parts group (`cvp`, added by `562_cvfit.js`) counted its goods on the button but drew no tiles. The list now includes `cvp`; every other category was checked (tiles match the count). The Ctrl+Alt+D corvette socket menus already list all thirteen modules from `CV.mods` (Armour Bay last) in the current build.
+
+### A beaten power can climb back: rebuilding imports and a captured depot holds (Matt, 9 Dec 2026; built, test copy only, `948_comeback.js`)
+Matt chose both fixes proposed for the losing powers stuck on 1.5 systems ("Both actually"). Numbers in `CMB`.
+- **Rebuilding imports:** a power on 4 systems or fewer while another side holds 16 or more buys ore and processed goods (Ferrite,
+  Cuprite, Plate, Wire, Coil) from the freeports with its treasury above 150,000 cr, up to 1,500 / 1,500 / 600 / 500 / 150, 80 at a
+  time each minute, through the game's own `fpImport` (freeport stock down, price moves, credits to the Compact, goods home on a supply
+  convoy that can be raided). It also buys parts from its makers at twice the rate (`ceRefitRate`).
+- **A captured depot holds:** a depot that changes hands by capture can't be captured or razed by anyone else for 2 h (`R.grace`
+  keeps it off every strike list; a siege or carrier strike already on its way finds it held).
+- **Effect (40 galaxies, 48 h each, hours 24 to 48, against the 40 before):** both fire (one beaten power imported about 30,000
+  units in a day; 180 to 240 recaptures blocked a galaxy), but the floor barely moves. Second place median 2 to 2.5 systems; hours
+  with second place on 5 or more 28% to 37%; leader median 34 to 33.5. First Ascendancy: Ostrova 40%, Varkesh 25%, Brood 13%, Halcyon
+  8%, none 15%. With a 30-minute grace and the imports at 40% of these amounts: no change (second place 2, 26% of hours).
+- **Why it isn't enough (traced on 2 galaxies):** the beaten powers keep capturing the leader's depots, and once the grace runs out
+  the leader takes them back (49 recaptures in 6 h in one galaxy). The goods arrive but are spent on offensives that don't hold.
+  What the leader has that they lack is not yet traced (its forces near the front, capitals, or the number of borders it attacks from).
 
 ### Corvette weapons: missiles on the mining key, station locks, the mixed Payload Bay (Matt, 9 Dec 2026)
 Matt, flying a corvette: "I wasn't able to target a bloom node it wouldn't lock anything. How do I fire the various missiles / swarm missiles used to be E. It just gave me a mining error this time. Is it right click?" Then: "the payload bay, should have missiles, swarm missiles, and torpedoes loaded. Gunners should cycle through them based on target (AI should know a station requires torpedo fire) (Swarm missiles are better in most cases) (Missiles are the final weapon)". And: "my Ostrova corvette is taking a shield flare hit every few seconds forcing it to stay at 623 shields".
@@ -7275,8 +7311,49 @@ choices scattered over both columns. Now (`562_cvfit.js` `cvFitHtml`, `565_cvmod
 - The head shows module mass and the speed cost ("no slowdown" at 0). The Payload Bay's description now says it carries all three
   loads at once (since the mixed Payload Bay). Nothing else changed: same actions (`cvfit`, `cvmove`, `cvrm`, `cvopt`), same rules.
 
+### Tech isn't lost with the forges (Matt, 9 Dec 2026: "Yes since the other two can't even get to 4"; built, test copy only, `948_comeback.js`)
+- **The leader's edge at the front, traced (12 galaxies to hour 24, then 6 more):** a power's ship tier is 1 + the forges it holds
+  (`factionTier`). In every locked galaxy the leader held all three forges and fielded tier 3 ships, while the beaten powers were on
+  tier 1 (Ostrova 2 with its perk). Sized against tier 3 garrisons, the losers could rarely plan a strike they expected to win
+  (1 to 8 offensives in 6 h against the leader's 15 to 34), and the leader's 3 to 5 capitals retook whatever they did take (most
+  recaptures came from `capitalTick`). The losers also had no carrier: every power was short of Wire and Coil for one (0 to 30 Wire
+  against the 12 a carrier takes) despite millions in the treasury.
+- **Built:** a power keeps the highest tier it has reached (`S.tierPk`); losing a forge no longer lowers it.
+- **Effect (40 galaxies, 48 h, hours 24 to 48; with the rebuilding imports and 2 h depot grace):** second place median **10.5
+  systems** (was 2 to 2.5), with 5 or more in 69% of hours (was 28 to 37%); leader median 21.5 (was 34); the lead changed hands a median
+  10 times a galaxy. At hour 48 the top three held a median 22, 11 and 5. **Ascendancy is now rarer:** first Ascendancy Brood 20%
+  (8 early surges, median hour 8.5), Varkesh 15%, Halcyon 13%, Ostrova 13%, **none by hour 48 40%** (was 10 to 15%). Brood at 20%
+  is within the 10 to 20% Matt accepts (from 10% in the run before: not traced, possibly noise at 40 galaxies).
+- Not done: the Wire and Coil shortage that keeps every power short of a carrier.
+
+### Capitals get built; the Brood waits 12 hours (Matt, 9 Dec 2026: "Fix that. Also put a less severe timer in the brood"; built, test copy only)
+- **Why every power was short of Wire and Coil for a capital (traced):** a capital project (`628_reserve.js`) funds only from what is
+  above a quarter hour of operations (`resOps`: 100 to 170 Coil and about 100 Wire a quarter hour, spent by campaign and planned
+  offensives, threat responses and distress calls), and the workshop turns new Wire into Coil and Coil into missiles in the same pass.
+  Copper came in at about 14,000 a power-hour but nothing was ever left over, so escorts and carriers sat at 65 to 99% for hours.
+- **Built (`948_comeback.js`):** in a persistent galaxy a capital project (shipyard, carrier, destroyer, escort) takes what it lacks
+  from the warehouse and fleet stores whatever operations would keep back, before and after each workshop conversion and after each
+  industry pass; while it still lacks Wire, Coil, Plate, missiles or torpedoes the power holds back new offensives (planned and
+  campaign; defence is never held). Spot checks at hour 24: projects complete within minutes, and the beaten powers field carriers.
+- **The Brood's wait (`921_broodclaim.js`, `BRCLAIM.cut`):** its hold can start 12 h into a galaxy and 12 h after the last Ascendancy
+  (the powers wait 24 h).
+- **Effect (40 galaxies, 48 h, with the tier, import and grace rules):** hours 24 to 48: leader median 20.5, second place 10.5 (5 or more
+  in 79% of hours), the lead changing hands 11 times. First Ascendancy: Halcyon 28%, Varkesh 13%, Ostrova 10%, **Brood 3%**, none by
+  hour 48 48%. The Brood still ran away early in 4 of 40 galaxies (36 systems) but only one held through hour 18.
+- **What-ifs replayed from the hourly counts (approximate):** Brood wait 6 h or none: Brood 8%; powers' hold 20 systems for 4 h:
+  none by hour 48 20%; 16 systems for 6 h: none 5%. Matt (9 Dec 2026): "We may have to look at ascendancy and legend points and change
+  one or the other": to decide.
+
 ### Pilot records outlive a galaxy reset (9 Dec 2026)
 The user: "When a galaxy is reset, it should not reset pilot records. Those should remain separate." `pilots.json` already kept each pilot's token, Legend, bans and developer flag through a reset, but their Pilot level, XP, level tokens, perks and achievements (`P.px`) lived only in the galaxy save, so a reset lost them. `src/persist/945_pilotrec.js` copies each pilot's `px` into their server record on every save, and `903_master.js` hands it to the pilot's first join in a new galaxy. What a galaxy reset still clears is the galaxy itself: ships, credits, cargo, bases, standing. Only Reset pilot / Reset all pilots start a pilot over. Test: `tools/tests/persist_server_dev.js` (a pilot rejoins the new galaxy with the same Pilot level and XP).
+
+### Sims on Matt's PC, and the Brood producing faster (Matt, 9 Dec 2026)
+Matt: "No ascending still needs to be a majority of systems and the brood probably need to produce faster. I can run the simulations
+offline on my PC if you build it that way so its faster and we can look at it and the economy." The 24-system, 6-hour hold stays.
+- **`tools/pcsim/`:** `run_sims.bat` (installs Playwright and Chromium on the first run, then `node sim.js`), `sim.js` (the persistent
+  copy's strategic-only galaxies as `persist_sim.js`, plus each side's treasury, warehouse and fleet-store value, capitals, ship tier,
+  Wire, Coil and raw ore every hour), `report.js` (an HTML report). `--brood x` makes the Brood produce x times faster
+  (`BR0.brGraze` x, `BR0.brBuild` / x); `--tune file.js` for anything else. A copy is in `C:\Users\mbyrt\Driftgate\pcsim` with the page.
 
 ### Bounty targets are hostile to the holder (the user's playtest, 9 Dec 2026)
 The user: "I took a bounty on unbound pirates but they were not marked as hostile and if I fired on them they would fire back
