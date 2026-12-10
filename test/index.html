@@ -39566,7 +39566,7 @@ addEventListener('keydown',ev=>{try{if(!W||!W.cvSeat||ev.repeat||W.cvSeat.k!=='w
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'04c67e13fc',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'7b7fdbb920',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
@@ -41033,16 +41033,17 @@ BAL3.perkUp.halcyon=.18;FACTIONS.halcyon.trait.shield=1.18;FACTIONS.halcyon.trai
 LF.s.halcyon=+(LF.s.halcyon*Math.sqrt(1.18/1.25)).toFixed(4);
 
 //@src persist/975_queen21.js
-// The Brood Queen answers a power that grows too big (Matt, 10 Dec 2026: the Queen "triggers at 21 [systems held by a power] then again",
-// and "she shouldn't be there every time someone hits 21"). When a power reaches QUEEN21.at systems the Devouring starts
-// (dvqStart, 918_devouring.js: the chrysalis at the hive, the Containment Accord, no Ascendancy until it is over). She comes again
-// only after the Devouring is over and the biggest power has fallen to QUEEN21.rearm. A test with re-arming at 18: 2 to 6 Devourings
-// per galaxy in 96 h and 1 Ascendancy in 10 galaxies (4 without her), so the re-arm is 14.
-// The Brood completing its own 24-system hold still starts a Devouring as before. S.q21: armed (true) or waiting to re-arm.
-const QUEEN21={at:21,rearm:14};
-function q21Tick(){if(NET.cl||!S||S.glen!=='persist'||S.training)return;const cc=controlCounts();let mx=0;for(const f of FAC_IDS)mx=Math.max(mx,cc[f]||0);
-  if(S.q21===undefined)S.q21=true;if(!S.q21&&!S.dev&&mx<=QUEEN21.rearm)S.q21=true;
-  if(S.q21&&!S.dev&&mx>=QUEEN21.at){S.q21=false;dvqStart()}}
+// The Brood Queen may answer a power that grows too big (Matt, 10 Dec 2026: the Queen "triggers at 21 [systems held by a power]",
+// "she shouldn't be there every time someone hits 21", "a random chance at appearing when someone hits 21 like 33% of the time").
+// Each time a power reaches QUEEN21.at systems there is a QUEEN21.chance the Devouring starts (dvqStart, 918_devouring.js: the
+// chrysalis at the hive, the Containment Accord, no Ascendancy until it is over). That power rolls again only after falling to
+// QUEEN21.rearm and climbing back. A test with a sure Queen (re-arming at 18) had 2 to 6 Devourings per galaxy in 96 h and 1 Ascendancy
+// in 10 galaxies (4 without her). The Brood completing its own 24-system hold still starts a Devouring as before.
+// S.q21[f]: true once power f has rolled at this climb.
+const QUEEN21={at:21,chance:1/3,rearm:18};
+function q21Tick(){if(NET.cl||!S||S.glen!=='persist'||S.training)return;const cc=controlCounts();S.q21=S.q21||{};
+  for(const f of FAC_IDS){const n=cc[f]||0;if(S.q21[f]&&n<=QUEEN21.rearm)S.q21[f]=false;
+    if(!S.q21[f]&&n>=QUEEN21.at){S.q21[f]=true;if(!S.dev&&Math.random()<QUEEN21.chance)dvqStart()}}}
 {TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{q21Tick()}catch(e){console.error(e)}return r},'975_queen21');}
 
 //@src 17_main.js
