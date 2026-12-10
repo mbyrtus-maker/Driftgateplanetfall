@@ -39566,7 +39566,7 @@ addEventListener('keydown',ev=>{try{if(!W||!W.cvSeat||ev.repeat||W.cvSeat.k!=='w
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'ee1b25316c',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'7b7fdbb920',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
@@ -41045,15 +41045,6 @@ function q21Tick(){if(NET.cl||!S||S.glen!=='persist'||S.training)return;const cc
   for(const f of FAC_IDS){const n=cc[f]||0;if(S.q21[f]&&n<=QUEEN21.rearm)S.q21[f]=false;
     if(!S.q21[f]&&n>=QUEEN21.at){S.q21[f]=true;if(!S.dev&&Math.random()<QUEEN21.chance)dvqStart()}}}
 {TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{q21Tick()}catch(e){console.error(e)}return r},'975_queen21');}
-
-//@src persist/978_overreach21.js
-// A power on 21 systems or more strains harder (Matt, 10 Dec 2026, "Do number 4": a power at 21+ pays more overreach upkeep, so it
-// ascends by holding rather than by flattening everyone). With the 1-in-3 Queen, second place held only 1.5 to 5.5 systems at
-// each Ascendancy. Every strained system of a power holding OVR21.at systems or more carries OVR21.k times its strain (912_overreach.js):
-// more garrison pay from its treasury and faster loyalty loss in its colonies. Stacks with the Hegemon's x1.5.
-const OVR21={at:21,k:1.25};
-// k 1.25 (Matt, same day, "Soften to x1.25"): x1.5 halved the Ascendancies (11 to 5 of 20) while second place at a win rose only from 4.5 to 5.5 systems.
-{const o=ovrStrain;ovrStrain=function(f,sid,n){const s=o.apply(this,arguments);if(!s)return s;const c=(n||controlCounts())[f]||0;return c>=OVR21.at?s*OVR21.k:s}}
 
 //@src 17_main.js
 // ============================================================ main loop
