@@ -7582,3 +7582,4 @@ Matt: "Point defense can be upgraded by +2% per grade. Main cannons can increase
 - A capital's grade is t.grade (1 to 5) where set; otherwise it is its power's tier (factionTier: 1 plus forges held, up to 3). The Brood and the Unbound are grade 1.
 - Each grade above 1 adds +2 points to its point defence (an escort is 60% at grade 1 and 68% at grade 5) and +5% damage to its guns (everything it fires except torpedoes and missiles), against ships and stations.
 - Not built yet: how a pilot's own capital gains grades (no upgrade path or parts yet; t.grade is the hook), hull plating and shields (next conversation).
+- **Escort point defence 53%** (Matt: "Escort target is it lives 40%", against 4 fighters + 4 bombers at 2 torpedoes each). Live, 30 fights each: 60% lived 55%, 55% lived 43%, 50% lived 37%. So 53% is set, for the Prowler too. The table's 60% is superseded.
