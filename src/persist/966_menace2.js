@@ -9,7 +9,8 @@
 //    And a small Brood is a nuisance, not a priority: a power's weight on Brood targets (BAL.antiBrood, 1.9) is scaled by
 //    min(1, Brood systems / MEN2.big). The first 20-galaxy check of steps 1 and 2 had the Brood flickering between 1 and 2 systems
 //    for 40 hours: every node it seeded was razed at once by the power next door.
-const MEN2={lead:3,hurt:1800,big:7,smallW:0,calm:2};
+const MEN2={lead:3,hurt:1800,big:9,smallW:0,calm:2};
+// big 9 (later the same day): 7 gave waves of 2 to 7 only; 11 left the Brood parked at 8 to 10 for 20 hours under the size brake; 9 gives waves of 2 to 8 or 9 every few hours.
 // (later the same day) on MEN.small systems or fewer the weight is MEN2.smallW, 0 (0.1 left 106 offensives on small-Brood nodes in 4 galaxies: a power at peace with its neighbours has no other target; the size scaling alone (2/7 at 2 systems) also
 // had the powers' offensives razing most of a small Brood's new nodes.
 function menLeader(){const cc=controlCounts();let b=null;for(const f of FAC_IDS)if(!b||(cc[f]||0)>(cc[b]||0))b=f;return b}
