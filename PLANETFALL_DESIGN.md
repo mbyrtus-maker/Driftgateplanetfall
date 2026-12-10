@@ -7407,3 +7407,23 @@ the power has no system next to Brood space, or while the Brood can't field a wi
 gap. Why: the first-Ascendancy runs showed the eventual winner reaching 24 at a median of hour 20 with second place on 9.5, then the
 other two collapsing; the first power to 16 (hour 3, second on 13.5) won only 5 of 20. Smoke run (4 galaxies, 8 h): it fired 6 times,
 at 20 to 22 systems. The sims record firings as `sld` ([seconds, power, systems]). Matt's PC batch of 27 (Brood with no wait) is the check.
+
+### The Bloom heartland, surge re-arm at 12, Ostrova's weapons (10 Dec 2026)
+- **Surges on a real climb** (Matt: "Implement #2"): `SURGELD.rearm` 12 (was 16), and only the power with the most systems sets one off.
+  The first run (re-arm 16) fired 183 times in 27 galaxies, about 7 a galaxy.
+- **Ostrova on neutral stats** (27 galaxies, PC): its median systems drew level with the other powers (hour 48: Hal 11.5, Var 9.5, Ost 13.5;
+  first Ascendancy none 16, Brood 3, Hal 3, Var 3, Ost 2). Its real trait was weapons +12%, shields −3% (613_bal3.js: the others'
+  strengths are +25% and +20%; Ostrova's was never raised). Matt: "Increase weapons and soften shield cut slightly": persistent build
+  `957_ostrova.js`, weapons +20%, shields −2%.
+- **The Bloom heartland** (Matt: "add 2 more bloom systems to the map that start as heartland for the brood with planets"):
+  `899_heartmap.js` (loaded right after 02_state.js through the new `src/persist/EARLY.txt`, read by `tools/build.py --persist`) adds
+  The Rootbed (`rb`) and Sporefall (`sp`), deep systems linked only to the Bloom, Brood home systems (a Bloom Node at the start, only
+  the Brood builds there, with no station they stay the Brood's); `954_heartland.js` gives them planets (Rootmother, Sporewell, jungle),
+  Bloom traffic, leaves them out of controlCounts (every Brood-size rule assumed a Brood opening on 1 system; counted, the powers'
+  Brood check fired at once) and off the powers' strike lists. Ascendancy still 24 of 42.
+- **Why the heartland made the Brood run away** (smoke runs, 4 to 6 galaxies, 8 h: Brood on 34 to 38 of 48 systems by hour 3,
+  even at 0.3x grazing): the Brood's clock (625_biomass.js) runs from BIO.kMin 0.31 to kMax 1.15 as its biomass fills a runway of
+  BIO.floor (5,000 t) while it is small. The two heartland nodes mine rich fields that can't be taken from them, so the biomass
+  reaches the runway in about 30 minutes (without them about 60, and it falls back as nodes are lost) and the Brood attacks and
+  grows at full rate from then on. Removing the two starting nodes (systems kept) put the Brood back to 1 to 3 systems in 5 of 6
+  galaxies. The dial is BIO.floor: PC sweep at 5,000, 8,000 and 12,000.

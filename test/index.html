@@ -1910,6 +1910,19 @@ function migrate(st){S=st;for(const P of[S.player,...Object.values(S.pilots||{})
   for(const f of FAC_IDS)if(S.ai[f].build===undefined)S.ai[f].build=S.T+rnd(60,150);
   if(ch){const L1=ledger();if(!S.ledger0.tot.au)S.ledger0.tot.au=0;for(const e of RAWS)S.ledger0.tot[e]+=L1.tot[e]-L0.tot[e];feed('New space charted: deep sectors, constructors, and something growing in The Bloom.','warn')}
   if(!S.nuV){S.nuV=1;S.ledger0.tot.nu=ledger().tot.nu;if(ch)feed('Survey: Vantium, a dense green-veined ore, has been charted in Kestrel Drift, The Shoal, Cinder Reach and Hollow Verge. Capital Keels now need it.','info')}}
+//@src persist/899_heartmap.js
+// The Bloom's heartland (Matt, 10 Dec 2026: "add 2 more bloom systems to the map that start as heartland for the brood with planets").
+// Persistent build only, loaded right after 02_state.js (src/persist/EARLY.txt) so every table built from the map later (HOP, the
+// pirates' routes, the ore lists) includes them. Two deep systems behind the Bloom, each linked only to it, so a power reaches them
+// through the hive. Each is a Brood home system (home:'brood'), as the powers' frontier systems are theirs: the game starts a Bloom
+// Node there, only the Brood may build there, and with no station the system still counts as the Brood's. Each has a planet
+// (951_heartland.js adds them to PLANETS). Brood systems that can be held go from 42 to 44; Ascendancy still needs 24, a majority.
+const HEART=[{id:'rb',name:'The Rootbed',x:0.44,y:0.535,kind:'deep',home:'brood',heart:1,ores:{fe:4,cu:3,ir:3,xc:2}},
+  {id:'sp',name:'Sporefall',x:0.56,y:0.535,kind:'deep',home:'brood',heart:1,ores:{fe:3,cu:4,ir:3,xc:2}}];
+function heartGates(d){return NEIGH[d.id].map(n=>{const e=DEF[n],a=Math.atan2(e.y-d.y,e.x-d.x),h=Math.round(((hashStr(d.id+n)%2400)-1200)*1.25);return{to:n,x:Math.round(Math.cos(a)*2500*SPACE),y:h,z:Math.round(Math.sin(a)*2500*SPACE)}})}
+for(const d of HEART){SECTOR_DEFS.push(d);DEF[d.id]=d;NEIGH[d.id]=['bl'];NEIGH.bl.push(d.id);LINKS.push(['bl',d.id])}
+for(const id of ['bl',...HEART.map(d=>d.id)])GATES[id]=heartGates(DEF[id]);
+
 //@src 02b_standing.js
 // ============================================================ standing
 // A pilot is an independent contractor with a standing toward every power, -100..100, starting at 0:
@@ -39566,7 +39579,7 @@ addEventListener('keydown',ev=>{try{if(!W||!W.cvSeat||ev.repeat||W.cvSeat.k!=='w
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'8cb14cb0ac',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'26a1ce1783',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
@@ -40862,19 +40875,48 @@ function cmbHold(f){if(!S||S.glen!=='persist'||!FAC_IDS.includes(f))return false
 // SURGELD.rearm systems before it can set off another. It waits while another surge is under way, while the power has no system next to
 // Brood space, or while the Brood can't field a wave that wins (trying again every SURGELD.retry seconds); it doesn't wait out the
 // 30-minute gap between surges. Same in view and out of view.
-const SURGELD={at:20,rearm:16,retry:120};
+// (Matt, 10 Dec 2026: surges fired too often, about 7 a galaxy) re-arm at 12, not 16, and only the power with the most systems sets one off.
+const SURGELD={at:20,rearm:12,retry:120};
 let SURGE_ONLY=null;
 {const o=surgeTargets;surgeTargets=function(){const L=o.apply(this,arguments);if(!SURGE_ONLY||!L)return L;const f=SURGE_ONLY;
   const r=L.filter(x=>x.tgt.st?(S.stations[x.tgt.st]&&S.stations[x.tgt.st].owner===f):(S.outposts[x.tgt.out]&&S.outposts[x.tgt.out].owner===f));return r.length?r:null}}
 function surgeLeadTick(){if(NET.cl||!S||S.training||S.glen!=='persist')return;const g=surgeOf(),A=S.surgeLd=S.surgeLd||{},n=controlCounts();
   for(const f of FAC_IDS){const c=n[f]||0,a=A[f]=A[f]||{};if(c<=SURGELD.rearm){a.done=0;continue}
     if(a.done||c<SURGELD.at||g.live||S.T<(a.retry||0))continue;
+    if(FAC_IDS.some(x=>x!==f&&(n[x]||0)>c))continue;
     let ok=false;SURGE_ONLY=f;try{ok=surgeLaunch()}finally{SURGE_ONLY=null}
     if(ok){a.done=1;g.half=0;(S.surgeLdLog=S.surgeLdLog||[]).push([Math.round(S.T),f,c]);if(S.surgeLdLog.length>60)S.surgeLdLog.shift();
       if(!STRAT_SIM())allFeed(`☣ The Bloom turns on ${sideName(f)}: ${c} systems, and the Brood has noticed.`,'warn')}
     else a.retry=S.T+SURGELD.retry;
     break}}
 {TICK_H.on(null,o=>function(){const x=o.apply(this,arguments);try{surgeLeadTick()}catch(e){console.error(e)}return x},'951_surgelead');}
+
+//@src persist/954_heartland.js
+// The Bloom's heartland, part 2 (the systems themselves are in 899_heartmap.js): each heartland system has an overgrown planet, and
+// its traffic is the Bloom's own (Brood patrols and grazers, as at the hive) rather than a power home's miners, patrols and haulers.
+PLANETS.rb={name:'Rootmother',type:'jungle'};PLANETS.sp={name:'Sporewell',type:'jungle'};
+{const o=popWants;popWants=function(){const d=W&&DEF[W.sid];if(d&&d.heart)return[['patrol','brood',2,1,4],['miner','brood',3,1]];return o.apply(this,arguments)}}
+// The heartland is a floor, not a head start: it isn't counted in a side's systems (controlCounts), as the freeports aren't. Every rule
+// that reads the Brood's size (its ramp, the surge bar, the powers' Brood check and the Accord, the leaders, Ascendancy's 24 of 42)
+// was set for a Brood that opens on the Bloom alone; counting the heartland, the Brood opened on 3 against the powers' 2.5, the
+// powers' Brood check (more systems than this power) fired at once and held them back from neutral space, and a smoke run had the
+// Brood on 36 of 48 systems by hour 3. The heartland still gives the Brood two Bloom Nodes that graze, grow ships and can't be lost.
+function heartHeld(){let k=0;for(const d of SECTOR_DEFS)if(d.heart&&sectorOwner(d.id)==='brood')k++;return k}
+{const o=controlCounts;controlCounts=function(){const n=o.apply(this,arguments);for(const d of SECTOR_DEFS)if(d.heart){const w=sectorOwner(d.id);if(n[w])n[w]-=1}return n}}
+// The powers don't strike at the heartland: a Bloom Node there sits behind the hive, and razing it wins nothing (only the Brood may build
+// there, and the system stays the Brood's). Without this the powers sent fleet after fleet through the Bloom at it in the first hour,
+// and their losses next to Brood space filled the surge meter (a smoke run: 8 strikes at the heartland in 60 minutes, then the
+// Brood surged across the galaxy). planOffensive doesn't see the heartland's stations when a power plans.
+{const o=planOffensive;planOffensive=function(f){if(!FAC_IDS.includes(f))return o.apply(this,arguments);const hid={};
+  for(const d of SECTOR_DEFS)if(d.heart&&S.stations[d.id]&&S.stations[d.id].owner==='brood'){hid[d.id]=S.stations[d.id];delete S.stations[d.id]}
+  try{return o.apply(this,arguments)}finally{for(const k in hid)if(!S.stations[k])S.stations[k]=hid[k]}}}
+
+//@src persist/957_ostrova.js
+// Ostrova's ship trait (Matt, 10 Dec 2026: "Increase weapons and soften shield cut slightly"). With 613_bal3.js's perks the powers'
+// strengths were Halcyon shields +25%, Varkesh hull +20% and Ostrova weapons +12% (never raised), each with a 3% weakness, and Ostrova
+// trailed in every first-Ascendancy run; on neutral stats it drew level (27 galaxies, 10 Dec 2026). Persistent build: weapons +20% (as
+// Varkesh's strength), shields -2%. The live game keeps +12% / -3% until this is ported.
+BAL3.perkUp.ostrova=.2;bal3Perks();FACTIONS.ostrova.trait.shield=.98;FACTIONS.ostrova.traitText=FACTIONS.ostrova.traitText.replace(/Shields −\d+%/,'Shields −2%');
 
 //@src 17_main.js
 // ============================================================ main loop
