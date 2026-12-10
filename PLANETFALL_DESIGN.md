@@ -7397,3 +7397,61 @@ so each unknown signal became a new object; the guest's target still pointed at 
 the autopilot let go about 600 m out. The corvette then coasted through the signal and away, and the scan never finished.
 The signal target now follows its signal by id (`validTgt`, `100_expansion.js`), so the autopilot flies in and holds while
 the suite scans. Test: `tools/tests/mp_cvanom.py` (faked link and `DG_PERSIST=1`); the old build fails it.
+
+### Point-defence mounts: seen on every hull, and sub-targets (Matt, 10 Dec 2026)
+Matt: "Have fable add the visual for point defense and wire them up for sub targeting." This is the visible half of the
+torpedo baseline ("Torpedo baseline: one damage, point defence as a %"): that note sets each target's point-defence % and
+scales it by the share of its mounts still working; this one puts the mounts on the hulls and makes them targets. Code:
+`src/js/925_pdmounts.js`. Nothing here sets a %, a torpedo's damage or a torpedo count.
+
+**How a mount looks.** A six-barrel rotary gun under a white radome, on a turntable with a yoke, in its owner's colours;
+the Brood grow a spore gland (a mound of flesh with bone spurs, a blistered sac, a chitin nozzle with a lit throat). A mount
+trains on the torpedo it is engaging (a capital's also on a fighter close in), sweeps its own sky when idle, spins up and
+throws tracers when it fires, and stands dark and drooped, smoking, when it is destroyed.
+
+**Where they are.**
+- **Capitals** (escort, destroyer, carrier, the Ravager, the Brood's Prowler, Gullet and Leviathan): one live mount on each
+  point-defence turret the ship already had (6; destroyers 4). The hull models carried a small fixed turret at each of those
+  points; it is cut out of the drawn hull (found by its shape, 144 triangles each) so the live mount stands in its place. The
+  model pack is unchanged. The sub-target is the one capitals always had ("Point defence turret N", 300).
+- **Stations, depots and outposts:** new mounts, each set where a ray from outside first meets the hull that is drawn, on a
+  face broad enough to carry it (not a spar or a thin plate) and clear of the gun turrets. They are a new sub-target, "Point
+  defence mount N" (the Brood's "Spore gland N"), 400 each, hit once the shield is down like a turret mount.
+
+| Structure | Mounts |
+|---|---|
+| Outpost, level 1 / 2 / 3 / 4 / 5 | 2 / 2 / 3 / 3 / 4 |
+| Depot, level 1 / 2 / 3 / 4 (a forward depot: 2) | 3 / 3 / 4 / 4 |
+| Station (faction capital), Scrapheart Haven | 5 |
+| Freeport, Brood hive | 6 |
+| Bloom Node | 3 |
+| Each Defence module (up to 3) | +1 |
+
+**Sub-targeting.**
+- Stations and depots list point defence beside their turrets: the target panel reads "Turrets 6/6 · PD 4/5", Shift+T cycles
+  through each mount, the HUD rings them. Kinetic shots and lasers hit them once the shield is down.
+- **Outposts join the sub-target system** with their mounts alone (they have no other systems): same panel line, same Shift+T,
+  same HUD rings. A shot or laser that lands on a mount damages the mount and not the hull.
+- **AI fighters** on a shield-down station or outpost go for its point defence first (as they already did on capitals), the most
+  damaged mount first, so the bombers' torpedoes land.
+- **Repair:** a station's mounts mend with its other systems, from its own stores (1 Alloy Plate and 1 Conduit a step, ledger
+  exact). An outpost's mend out of combat for 30 s, a tenth every 10 s, with no stores spent, as a capital's turrets do (an
+  outpost keeps no stores of its own). A breached outpost drops the state: the next owner starts with working mounts.
+- A neutral freeport shows its mounts and they fire, but a freeport is not sub-targetable (it never was).
+- **A fix that came with it:** kinetic shots at a station's systems were only tested within 175 m of its middle, so since
+  stations were doubled in size a turret mount further out could only be hit by lasers. Shots are now tested out to the
+  station's real size.
+
+**What the torpedo baseline reads** (its hooks `pdWorkFrac` and `fxPdKill` are wrapped once, whichever file loads first):
+- `pdmFrac(E)`: the share of E's mounts still working (dead mounts only; a damaged mount still counts). Capitals keep the
+  baseline's own count of their 'pd' turrets, which is the same thing.
+- `pdmFx(E,m)`: the nearest working mount that can see missile m snaps onto it and fires: tracers up the line, sparks at the
+  muzzle, a burst at m, the point-defence sound.
+
+**Not done here, to decide:** mounts can only be hit with the shield down (the rule for every sub-target). A station's shield
+falls mostly to torpedoes, so its point defence can be thinned only after the first volleys land; if point defence should be
+hittable through a shield, that is one line (`subOpen`). The storyline doc has no objective for this yet.
+
+**Tests:** `tools/tests/pdmounts.js` (39 checks: counts by level, seats on a station, capitals and an outpost, the model
+turrets cut, shots and a laser on mounts, shield-up refusal, the share working, the panel and map lines, AI fighters picking
+point defence, repair with the ledger exact). Preview sheets: `node tools/previews/pd_game.js` (`tools/previews/pd/`).
