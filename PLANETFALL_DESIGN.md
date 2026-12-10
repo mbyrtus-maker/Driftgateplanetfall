@@ -7436,3 +7436,12 @@ at 20 to 22 systems. The sims record firings as `sld` ([seconds, power, systems]
 - **No surges** (Matt, 10 Dec 2026: "Let's remove the surges."): `960_nosurge.js` stops both the meter surges and the leader surges in
   the persistent build (`951_surgelead.js` stays in the source but never fires). PC 12,000 floor with the heartland: Brood 23 of 27;
   across 5,000/8,000/12,000 the Brood reached about 36 systems by hour 3 every time, the floor only changing how long it held them.
+
+### Brood boom or bust: what decides it (10 Dec 2026)
+Matt: "what pushes the brood back and forces it into 1 system ... and what determines a boom". 32 galaxies logged minute by minute
+(persistent build, no surges, the Brood's starting node; diag script kept out of the repo):
+- **Bust:** the powers' strikes on Bloom Nodes. 16 to 46 power offensives on Brood nodes in the first 2.5 h, 10 to 23 nodes razed;
+  none withered or starved. BROOD_CHECK (Brood at 7 systems, or more than this power: Brood targets x4, others x0.4) turns them all on it.
+- **Boom:** Brood capitals. In every boom a Leviathan and Prowlers came out about minute 40 to 50 and lived; capitalTick then razed
+  31 to 43 power stations in 90 minutes. Busts built none or lost them in minutes. The gate is the Brood reaching DECL.hiveAt (4)
+  systems: broodRamp sets `BAL.brLevT=Math.min(BR0.brLevT,S.T)`, so the minute-55 floor (3300 s) never holds once it has 4.
