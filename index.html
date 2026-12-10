@@ -39624,6 +39624,15 @@ function tbPdTick(){if(NET.cl||!W)return;for(const m of W.missiles.slice()){if(m
 TB.load=2;
 {const o=loadout;loadout=function(role,t,cls){const r=o.apply(this,arguments);if(r&&r.torpedo&&(cls==='bomber'||cls==='gunboat'))r.torpedo=TB.load;return r}}
 {const o=carKit;carKit=function(c){const r=o.apply(this,arguments);if(r&&r.torpedo)r.torpedo=TB.load;return r}}
+// capital upgrades (Matt, 10 Dec 2026): a capital's grade (t.grade 1-5 where set; otherwise its side's tier, factionTier) adds
+// TB.cPd point defence and TB.cGun main-cannon damage a grade above 1. Hull plating and shields: to come.
+TB.cPd=.02;TB.cGun=.05;
+function capGrade(t){if(!t)return 1;if(t.grade)return Math.max(1,Math.min(5,t.grade));const f=sideNorm(t.side);return FAC_IDS.includes(f)?factionTier(f):1}
+{const o=pdPct;pdPct=function(E){const p=o.apply(this,arguments);return E&&E.role==='frigate'&&E.tok?p+TB.cPd*(capGrade(E.tok)-1):p}}
+function tbCapSrc(at){const s=at&&(at.src||at);return s&&s.role==='frigate'&&s.tok?s:null}
+function tbGunK(at,kind){const k=kind||(at&&at.kind);if(k==='torpedo'||k==='missile'||k==='swarm')return 1;const s=tbCapSrc(at);return s?1+TB.cGun*(capGrade(s.tok)-1):1}
+{const o=damageShip;damageShip=function(e,dmg,sd,at,kind){return o.call(this,e,dmg*tbGunK(at,kind),sd,at,kind)}}
+{const o=damageStation;damageStation=function(E,dmg,by,kind,src){return o.call(this,E,dmg*tbGunK(src,kind),by,kind,src)}}
 
 //@src 17_main.js
 // ============================================================ main loop
