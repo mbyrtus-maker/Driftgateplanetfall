@@ -7642,3 +7642,11 @@ hittable through a shield, that is one line (`subOpen`). The storyline doc has n
 **Tests:** `tools/tests/pdmounts.js` (39 checks: counts by level, seats on a station, capitals and an outpost, the model
 turrets cut, shots and a laser on mounts, shield-up refusal, the share working, the panel and map lines, AI fighters picking
 point defence, repair with the ledger exact). Preview sheets: `node tools/previews/pd_game.js` (`tools/previews/pd/`).
+
+### Capital roles and capital-on-capital fights (10 Dec 2026)
+The torpedo baseline cut capital hull and shields, so capital-on-capital fights were checked (simfast caps, 30 fights per matchup, old build `f9bf534^` against new). Old to new: destroyer v carrier with its wing, carrier won 100% before, destroyer wins ~80% now; escort v carrier 0% to 50%; destroyer v escort 97% to 80%; carrier v carrier now mostly a draw (the wings wipe each other out); escort duels 67 s to 27 s.
+Matt set the roles, and kept the new results as they stand ("Nope that's accurate"):
+- **Destroyer:** built to take down capitals and stations; weak to bombers.
+- **Escort:** shreds fighters and bombers, takes on depots and outposts, loses to stations and high-level depots.
+- **Carrier:** can kill anything if it commits its wing to it, but is vulnerable while the whole wing is away. Against a destroyer, the wing (~5 bombers × 2 torpedoes) lands ~6 of the 7 hits needed, so the carrier wins only if the wing gets lucky or its fighters knock out the destroyer's point defence before the bombers fire (AI fighters already go for capital PD first once shields are down, `100_expansion.js`).
+Measured and not adopted: carrier bombers carrying 3 torpedoes (destroyer ~88% killed) and carriers taking half damage from capital guns (made little difference alone).
