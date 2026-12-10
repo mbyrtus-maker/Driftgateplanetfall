@@ -7450,3 +7450,27 @@ Matt: "what pushes the brood back and forces it into 1 system ... and what deter
   razing; before, 7 of 16). Removed. With that rule off, BROOD_CHECK.n 5: 6 of 16 booms; 4: 5 of 16 (noise is about ±3 at 16).
   So capitals were the Brood's vehicle in a boom, not its cause: a Brood that gets past about 7 systems before the powers strike its
   nodes outgrows them whatever it spends its ore on.
+
+### The Brood as a constant menace (Matt, 10 Dec 2026)
+Matt: "The Brood's purpose is to be a menace to the powers able to take on one easily and fall when two or more gang up on it. Its
+supposed to be constant, so it grows and shrinks and regrows, it should be a bigger menace to the current leader in system count. And
+yes in some games it'll be completely contained to its hive system but that should be relatively rare." And: "if the powers beat the
+hive its shutdown for a time which they can do to buy time for an ascendancy run or something although difficult to do." Agreed
+plan ("Do it"; sims no bigger than 20 galaxies), built in this order with a check after each step:
+1. **Size brake (the shrink):** past a comfortable size the Brood's upkeep a system climbs steeply; unpaid upkeep starves garrisons,
+   then withers the outermost node (625_biomass.js's starvation, which never fired: at 36 systems a booming Brood paid about 1,000 t
+   a minute and its biomass still grew from 13,000 to 30,000 t, fed by what it razed).
+2. **Spring when small (the regrowth):** the fewer systems it holds, the faster its clock (build, Seeder and attack rates); today a
+   small Brood runs slowest (k about 0.75 on the hive alone).
+3. **It hunts the leader:** its offensives and Seeders favour the power with the most systems about 3x (1.5x today).
+4. **Ganging up beats it:** its attacks are sized to beat one power's local defence, not two; a power joins against it when the Brood
+   borders or attacks it, instead of all three at 7 systems (BROOD_CHECK).
+5. **The hive can be beaten:** the Bloom becomes a target (the hardest in the galaxy: garrison, defences, every Brood ship in reach
+   recalled); won, the hive is dormant for a time (start 6 h): no ships, Seeders or attacks; it wakes small, and the spring takes over.
+Success measures (PC sims): the Brood's median size 4 to 10 systems; under ~15% of hours on the hive alone; the leader hit hardest;
+Devouring still possible (the 20% target may give way to the menace; to settle with Matt from the numbers).
+- **Steps 1 and 2 built** (`963_menace.js`): brake MEN.from 8, MEN.steep 1; spring: clock at least 1.15/1.05/0.95/0.85 on 1/2/3/4
+  systems, a small Brood's fields re-form, and its grazing x3/2.5/2/1.5. Local check (8 galaxies, 6 h): the brake alone capped
+  booms at 12 to 17 (none past 17) but most galaxies fell to 1 and stayed (the hive held 0 to 70 t of ore: its fields didn't re-form
+  and its ore went straight into garrisons); with the grazing spring, 5 of 8 grew to 12 to 18, held, then fell back to 1 to 4 by hour
+  5 to 6; 3 of 8 stayed at 1 to 3. PC check: 20 galaxies, 48 h.
