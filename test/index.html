@@ -39566,7 +39566,7 @@ addEventListener('keydown',ev=>{try{if(!W||!W.cvSeat||ev.repeat||W.cvSeat.k!=='w
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'4886bdaba6',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'3f1c0b55da',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
@@ -40894,6 +40894,13 @@ BAL3.perkUp.ostrova=.2;bal3Perks();FACTIONS.ostrova.trait.shield=.98;FACTIONS.os
 const BSTART={ring:['gs','cd','ld','ae','ud']};
 {const o=newGame;newGame=function(){const r=o.apply(this,arguments);try{if(S.glen==='persist'||typeof PERSIST==='object'){const st=S.econ.stock.brood,sid=BSTART.ring[Math.floor(Math.random()*BSTART.ring.length)];
   if(!S.stations[sid]&&haveIn(DEPOT_COST,[st])){takeFrom(DEPOT_COST,[st]);makeStation(sid,'brood','depot',stationSite(sid),{...DEPOT_COST});S.broodStart=sid;try{sectorOwnerReset()}catch(e){}}}}catch(e){console.error(e)}return r}}
+
+//@src persist/960_nosurge.js
+// No Brood surges in the persistent galaxy (Matt, 10 Dec 2026: "Let's remove the surges."). Neither the salvage meter's surges
+// (319_surge.js) nor the leader surges (951_surgelead.js) fire, and the Bloom no longer harvests the war's debris into a surge store.
+// The meter's feed is left in place but nothing reads it; the galaxy map drops "The Bloom stirs".
+surgeTick=function(){};surgeLeadTick=function(){};
+{const o=mapSectorNow;mapSectorNow=function(sid){const h=o.apply(this,arguments);return typeof h==='string'?h.replace(/<span>The Bloom stirs<\/span><b[^>]*>[^<]*<\/b>/,''):h}}
 
 //@src 17_main.js
 // ============================================================ main loop

@@ -7433,3 +7433,6 @@ at 20 to 22 systems. The sims record firings as `sld` ([seconds, power, systems]
   halved the runaways; Seeders 2x or 4x slower only slowed it. `899_heartmap.js`, `954_heartland.js` and `EARLY.txt` are gone
   (build.py keeps EARLY.txt support). `954_broodstart.js`: a new persistent galaxy roots one ordinary Bloom Node in one of the five
   deep systems around the Bloom, at random, paid from the Brood's starting stores. Smoke (6 galaxies, 6 h): 2 runaways, 4 normal.
+- **No surges** (Matt, 10 Dec 2026: "Let's remove the surges."): `960_nosurge.js` stops both the meter surges and the leader surges in
+  the persistent build (`951_surgelead.js` stays in the source but never fires). PC 12,000 floor with the heartland: Brood 23 of 27;
+  across 5,000/8,000/12,000 the Brood reached about 36 systems by hour 3 every time, the floor only changing how long it held them.
