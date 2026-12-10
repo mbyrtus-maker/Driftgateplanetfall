@@ -111,7 +111,7 @@ function cvFitDo(P,c,act,arg){const F=cvFit(P.cvm),srcs=[P.cargo,c.storage];
 // is there; its gun or load choice, ammunition and berths go with it. Free at any dock, like fitting.
 function cvMove(P,i,j){if(!(i>=0&&i<3&&j>=0&&j<3)||i===j)return'No such socket.';const F=cvFit(P.cvm);if(!F[i])return'Nothing fitted there.';
   const sw=a=>{if(!Array.isArray(a))return a;const b=a.slice();while(b.length<3)b.push(null);[b[i],b[j]]=[b[j],b[i]];return b};
-  P.cvm=sw(F);P.cvo=sw(P.cvo||[null,null,null]);P.cva=sw(P.cva||[0,0,0]);if(P.cvb)P.cvb=sw(P.cvb);refreshPlayerStats();
+  P.cvm=sw(F);P.cvo=sw(P.cvo||[null,null,null]);P.cva=sw(P.cva||[0,0,0]);if(P.cvo2)P.cvo2=sw(P.cvo2);if(P.cvb)P.cvb=sw(P.cvb);refreshPlayerStats();
   return`✓ ${cvMod(F[i])[1]} moved to socket ${j+1}${F[j]?`; the ${cvMod(F[j])[1]} went to socket ${i+1}`:''}.`}
 {DOCK_ACT.on(["cvmove"],o=>function(act,arg){if(act==='cvmove'&&S&&S.player){const P=S.player;if(P.cls!=='corvette'||!P.docked){dockErr='Move modules on a corvette at a dock.';return}if(!cvSockets(P.faction)){dockErr='This corvette has no sockets.';return}
     const[a,b]=String(arg).split(':').map(Number);dockErr=cvMove(P,a,b);return}return o.apply(this,arguments)},'562_cvfit');}

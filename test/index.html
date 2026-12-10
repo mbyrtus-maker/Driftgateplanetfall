@@ -6033,10 +6033,12 @@ function structUpdate(dt){
       if(t){OE.cool=1/os.rof;OE.aim=turretShot({x:OE.x,y:OE.y+40,z:OE.z},t,1250,os.dmg,o.owner,40)}else OE.cool=.25}}}
   const capturable=!o.owner||o.breached;
   if(capturable){
-    const claim=new Set(),rpClaim={},fbBy={};let block=false,noBeacon=false;
+    const claim=new Set(),rpClaim={},fbBy={},cvBy={};let block=false,noBeacon=false;
     for(const e of W.ents){if(e.type!=='ship'||!e.alive)continue;if((e.isPlayer&&(S.player.docked||W.dead)||mHid(e)))continue;if(d3(e,OE)>450)continue;
-      if(e.isPlayer&&!S.unb&&typeof cvClaimSide==='function'){const cf=cvClaimSide(S.player,o);if(cf){claim.add(cf);fbBy[cf]='cv';continue}}   // a corvette's Intel Suite: a reusable claim marker
+      // a corvette's Intel Suite is a reusable claim marker, for the host and for a guest pilot (a guest's claim runs as them)
+      if(e.isPlayer&&!S.unb&&typeof cvClaimSide==='function'){const cf=cvClaimSide(S.player,o);if(cf){claim.add(cf);fbBy[cf]='cv';continue}}
       if(e.isPlayer&&!S.unb){const fb=fbHeld(S.player,o);if(fb&&beaconCls(S.player.cls)){claim.add(fb);fbBy[fb]='me';continue}}
+      if(e.rp&&!S.unb&&typeof cvClaimSide==='function'){const R=S.pilots[e.rp],cf=R&&cvClaimSide(R,o);if(cf){if(fbBy[cf]!=='cv')cvBy[cf]=e.rp;claim.add(cf);fbBy[cf]='cv';continue}}
       if(e.rp&&!S.unb){const R=S.pilots[e.rp],fb=R&&fbHeld(R,o);if(fb&&beaconCls(R.cls)){claim.add(fb);fbBy[fb]=e.rp;continue}}
       if(e.isPlayer){if(!S.unb&&(S.player.cargo.beacon||0)>0&&beaconCls(S.player.cls)&&o.owner!=='player'&&o.owner!==S.player.sworn)claim.add('player');else if(o.owner==='player')block=true;else noBeacon=true}
       else if(e.rp){const R=S.pilots[e.rp];if(R&&(R.cargo.beacon||0)>0&&beaconCls(R.cls)&&o.owner!==e.side){claim.add(e.side);rpClaim[e.side]=e.rp}else if(o.owner===e.side)block=true;else if(W.t-(e.capMsgT||-9)>6){e.capMsgT=W.t;netMsg(e.rp,'flash',cbWhy(R,o))}}
@@ -6045,7 +6047,7 @@ function structUpdate(dt){
     {const lk=outLock(o.sector);if(lk)for(const c of[...claim])if(sideNorm(c)!==sideNorm(lk)){claim.delete(c);if(c==='player'&&W.t-(W.capMsgT||-9)>6){flash(`The ${sideName(sideNorm(lk))} station in this system holds ${o.name}: take the station first.`,true);W.capMsgT=W.t}}}
     if(claim.has('player')&&S.player.sworn)claim.delete(S.player.sworn);
     if(claim.size===1&&!block){const c=[...claim][0];if(o.cap.side!==c){o.cap.side=c;o.cap.p=0}o.cap.p+=dt/(fbBy[c]==='cv'?CVI.claimT:c==='player'?12:16);
-      if(o.cap.p>=1&&fbBy[c]==='cv'){cvClaimDone(o,c)}else if(o.cap.p>=1&&fbBy[c]){fbClaim(o,c,fbBy[c])}else if(o.cap.p>=1){if(c==='player'){inv.take(S.player.cargo,'beacon',1);const v=invVec({beacon:1});for(const e of RAWS)o.fort[e]+=v[e]}else if(rpClaim[c]){const RC=S.pilots[rpClaim[c]];inv.take(RC.cargo,'beacon',1);const v=invVec({beacon:1});for(const e of RAWS)o.fort[e]+=v[e];runAs(rpClaim[c],()=>feed(`You claimed ${o.name} for the ${FACTIONS[c].name}.`,'good'))}capture(o,c)}}
+      if(o.cap.p>=1&&fbBy[c]==='cv'){if(cvBy[c])runAs(cvBy[c],()=>cvClaimDone(o,c));else cvClaimDone(o,c)}else if(o.cap.p>=1&&fbBy[c]){fbClaim(o,c,fbBy[c])}else if(o.cap.p>=1){if(c==='player'){inv.take(S.player.cargo,'beacon',1);const v=invVec({beacon:1});for(const e of RAWS)o.fort[e]+=v[e]}else if(rpClaim[c]){const RC=S.pilots[rpClaim[c]];inv.take(RC.cargo,'beacon',1);const v=invVec({beacon:1});for(const e of RAWS)o.fort[e]+=v[e];runAs(rpClaim[c],()=>feed(`You claimed ${o.name} for the ${FACTIONS[c].name}.`,'good'))}capture(o,c)}}
     else if(claim.size>1){if(W.t-W.capMsgT>4&&claim.has('player')){flash('Claim contested. Clear hostiles from the ring.',true);W.capMsgT=W.t}}
     else o.cap.p=Math.max(0,o.cap.p-dt*.15);
     if(noBeacon&&W.t-W.capMsgT>6){flash(cbWhy(S.player,o));W.capMsgT=W.t}
@@ -8777,7 +8779,8 @@ function anomWorld(dt){if(NET.cl||!W||DEF[W.sid].kind!=='void')return;const L=an
 function anomLocal(dt){if(!NET.cl||!W||!W.player)return;const p=W.player,L=anomsIn(W.sid);let A=null,bd=ANOM_R;if(scoutSees(S.player))for(const a of L){const d=d3(a,p);if(d<bd){bd=d;A=a}}if(!A){p.anS=null;return}if(!p.anS||p.anS.id!==A.id)p.anS={id:A.id,t:0};p.anS.t=Math.min(ANOM_T,p.anS.t+dt)}
 function anomPanel(T,dist){const p=W.player,sc=p&&p.anS&&p.anS.id===T.id?p.anS.t/ANOM_T:0;return`<div class="tp"><div class="tn" style="color:#6ff2cf">Unknown signal</div><div class="ts">A faint, irregular return out in quiet space. Could be anything the last war left behind.</div><div class="row">Range<b>${fmt(dist)} m</b></div>${sc>0?`<div class="row">Scan<b>${Math.round(sc*100)}%</b></div>`:''}<div class="ts">Hold within ${ANOM_R} m for ${ANOM_T} s to scan it (+${ANOM_FEE} cr survey fee).</div></div>`}
 {const o=targetables;targetables=function(){const out=o.apply(this,arguments);if(W&&S&&scoutSees(S.player))for(const A of anomsIn(W.sid))out.push({kind:'anom',ref:A});return out}}
-{const o=validTgt;validTgt=function(t){if(t&&t.kind==='anom')return anomVisible(t.ref);return o.apply(this,arguments)}}
+// a guest's signals are fresh objects after every state sync: a target (and the autopilot flying to it) follows its signal by id
+{const o=validTgt;validTgt=function(t){if(t&&t.kind==='anom'){if(t.ref&&!anomsIn(W.sid).includes(t.ref)){const A=anomsIn(W.sid).find(a=>a.id===t.ref.id);if(A)t.ref=A}return anomVisible(t.ref)}return o.apply(this,arguments)}}
 {const o=tRad;tRad=function(t){if(t&&t.kind==='anom')return 30;return o.apply(this,arguments)}}
 {const o=enterSector;enterSector=function(sid){const r=o.apply(this,arguments);try{const n=anomsIn(sid).length;if(n&&scoutSees(S.player))setTimeout(()=>{if(W&&W.sid===sid)feed(`◇ Long-range radar: ${n} unknown signal${n>1?'s':''} in ${DEF[sid].name}. Tab to target, then hold within ${ANOM_R} m to scan.`,'info')},1800)}catch(e){}return r}}
 
@@ -23409,7 +23412,7 @@ function cvFitDo(P,c,act,arg){const F=cvFit(P.cvm),srcs=[P.cargo,c.storage];
 // is there; its gun or load choice, ammunition and berths go with it. Free at any dock, like fitting.
 function cvMove(P,i,j){if(!(i>=0&&i<3&&j>=0&&j<3)||i===j)return'No such socket.';const F=cvFit(P.cvm);if(!F[i])return'Nothing fitted there.';
   const sw=a=>{if(!Array.isArray(a))return a;const b=a.slice();while(b.length<3)b.push(null);[b[i],b[j]]=[b[j],b[i]];return b};
-  P.cvm=sw(F);P.cvo=sw(P.cvo||[null,null,null]);P.cva=sw(P.cva||[0,0,0]);if(P.cvb)P.cvb=sw(P.cvb);refreshPlayerStats();
+  P.cvm=sw(F);P.cvo=sw(P.cvo||[null,null,null]);P.cva=sw(P.cva||[0,0,0]);if(P.cvo2)P.cvo2=sw(P.cvo2);if(P.cvb)P.cvb=sw(P.cvb);refreshPlayerStats();
   return`✓ ${cvMod(F[i])[1]} moved to socket ${j+1}${F[j]?`; the ${cvMod(F[j])[1]} went to socket ${i+1}`:''}.`}
 {DOCK_ACT.on(["cvmove"],o=>function(act,arg){if(act==='cvmove'&&S&&S.player){const P=S.player;if(P.cls!=='corvette'||!P.docked){dockErr='Move modules on a corvette at a dock.';return}if(!cvSockets(P.faction)){dockErr='This corvette has no sockets.';return}
     const[a,b]=String(arg).split(':').map(Number);dockErr=cvMove(P,a,b);return}return o.apply(this,arguments)},'562_cvfit');}
@@ -23664,7 +23667,7 @@ function cvConRender(){const el=$('cvCon');if(!el||el.hidden)return;const P=S.pl
     (near.length?`<div class="cvc-list">${near.slice(0,6).map(o=>`<div>${esc(shipLabel(o))} · hull ${Math.round(o.hull/o.st.hull*100)}% · shield ${Math.round(o.shield/(o.st.sCap||1)*100)}%</div>`).join('')}</div>`:'')+`<p class="note">Repairs hull, tops up shields and energy and reloads pilots' missile racks within 400 m. Hull repairs use stores; fill them at any dock (Loadout).</p>`}
   else if(k==='troops'){const B=W.cvB||{},T=B.tgt;h+=`<div class="kv"><span>Companies aboard</span><b>${P.troops==null?cvTroopMax(P):P.troops} of ${cvTroopMax(P)}</b></div><div class="kv"><span>Landing</span><b>${T&&T.alive?`on ${esc(shipLabel(T))} · ${Math.round(B.t/CVI.tro.land*100)}% · ${(T.cvBoard||0)} of ${CVI.tro.need} aboard`:'no target'}</b></div><p class="note">Target a hostile capital ship, take its shields down and its hull under ${Math.round(CVI.tro.frac*100)}%, and hold within ${CVI.tro.R} m: the troops land on their own. Two companies aboard take it, up to your limits (1 carrier, 2 destroyers, 3 escorts). Brood ships can't be boarded.</p>`}
   else if(k==='intel'){const cd=Math.max(0,Math.ceil((P.cvCl||0)-S.T)),R=cvRecon(P),nb=NEIGH[P.sector]||[];
-    h+=`<div class="kv"><span>Radar</span><b>stealthed ships within ${CVI.radarR/1000} km · Lairs</b></div><div class="kv"><span>Markets</span><b>this system's stations and depots read live</b></div><div class="kv"><span>Claim marker</span><b>${cd?'resets in '+cd+' s':'ready: hold 8 s in an unclaimed or breached outpost\'s ring'}</b></div>`;
+    h+=`<div class="kv"><span>Radar</span><b>stealthed ships within ${CVI.radarR/1000} km · Lairs</b></div><div class="kv"><span>Markets</span><b>this system's stations and depots read live</b></div><div class="kv"><span>Unknown signals</span><b>out in the void: target one, hold within ${ANOM_R} m for ${ANOM_T} s to scan it</b></div><div class="kv"><span>Claim marker</span><b>${cd?'resets in '+cd+' s':'ready: hold 8 s in an unclaimed or breached outpost\'s ring'}</b></div>`;
     h+=`<div class="h3">Recon drones</div>`+R.map((D,i)=>{const st=D.sid&&S.T<D.at?`flying to ${DEF[D.sid].name}`:D.sid&&S.T<D.until?`on station over ${DEF[D.sid].name} · ${Math.ceil(D.until-S.T)} s`:S.T<D.ready?`recharging · ${Math.ceil(D.ready-S.T)} s`:'ready';return`<div class="kv"><span>Drone ${i+1}</span><b>${st}</b></div>`}).join('')+
       `<div class="cvc-row">${nb.map(s=>`<button class="btn sm" data-cv="rec" data-arg="${s}">Send to ${esc(DEF[s].name)}</button>`).join('')}</div><p class="note">What the suite learns is yours. It reaches your power only through an intel job that asks for it.</p>`}
   else if(k==='stealth'){h+=`<div class="kv"><span>Cloak</span><b>${p.stealth?'hidden beyond '+fmt(p.maskR)+' m':'off'}</b><button class="btn sm" data-cv="stl">${p.stealth?'Power up':'Cloak'} <kbd>${kb('stealth')}</kbd></button></div><div class="kv"><span>Reactor</span><b>${Math.round(p.energy/p.st.eCap*100)}%</b></div><p class="note">About 2 minutes on a full reactor. Hidden beyond ${fmt(CVI.stl.R)} m (${fmt(CVI.stl.Rt)} m with a Troop Bay). Your guns, your gunners firing, launching drones or boosting give you away: Hold Fire keeps the gunners quiet.</p>`}
@@ -23696,6 +23699,9 @@ function cvClaimWhy(P,o){if(!P||P.cls!=='corvette'||S.unb)return null;const pre=
   return`Hold the ring: your ${nm} claims ${o.name} for ${who} in ${CVI.claimT} s.`}
 {const o=opClaimPrompt;opClaimPrompt=function(P,op){try{const r=cvClaimWhy(P,op);if(r)return r}catch(e){console.error(e)}return o.apply(this,arguments)}}
 {const o=cbWhy;cbWhy=function(P,op){try{const r=cvClaimWhy(P,op);if(r)return r}catch(e){console.error(e)}return o.apply(this,arguments)}}
+// ---- (Matt, 9 Dec 2026) "Intel suites should work on unknown signals": a corvette with an Intel Suite sees, targets and
+// scans unknown signals in the void the way a scout does (scoutSees gates only the signals), for the host and for a guest.
+{const o=scoutSees;scoutSees=function(P){if(o.apply(this,arguments))return true;return!!P&&!P.docked&&P.cls==='corvette'&&cvHas(P,'intel')}}
 
 //@src 571_cvcrew.js
 // ============================================================ the Corvette, stage 5: crew seats, the Brigand and the Matron, AI corvettes (29 Nov 2026)
@@ -23754,7 +23760,7 @@ function cvSeatFire(p,G,dt){G.cd-=dt;const firing=keys.Space||mouse.l||(typeof t
     qCopy(p.q,G.q);p.vx=G.vx;p.vy=G.vy;p.vz=G.vz;const si=lookLocked()?keyLook():steerInput();G.yaw=wrapA(G.yaw+si.yaw*1.9*dt);G.pitch=clamp(G.pitch-si.pitch*1.5*dt,-1.4,1.4);cvSeatFire(p,G,dt)}}catch(err){console.error(err)}return r},'571_cvcrew');}
 {const o=updateCamera;updateCamera=function(dt){const r=o.apply(this,arguments);try{const G=W&&W.cvSeat,p=W&&W.player;if(G&&p){const S0=cvSock(p,G.i);if(S0){turretQ(p,G,cam.q);qRot(cam.q,0,1,-2.4,_csf);const k=p.st.radius*.12;cam.x=S0.x+S0.nx*k+_csf.x*k*.6;cam.y=S0.y+S0.ny*k+_csf.y*k*.6;cam.z=S0.z+S0.nz*k+_csf.z*k*.6;cam.fov=(cam.fovBase||62)+4}}}catch(err){}return r}}
 {const o=drawOverlay;drawOverlay=function(){const r=o.apply(this,arguments);try{const G=W&&W.cvSeat;if(G){const c=octx;if(c){c.setTransform(DPR,0,0,DPR,0,0);const cx=VW/2,cy=VH/2;c.strokeStyle='rgba(240,178,74,.95)';c.lineWidth=1.5;c.beginPath();c.arc(cx,cy,20,0,TAU);c.stroke();c.fillStyle='#f0b24a';c.textAlign='center';c.font='700 13px "Saira Semi Condensed",sans-serif';
-    const X=S.player,lab=G.k==='payload'?`PAYLOAD BAY · ${cvPayTxt(cvBayLoad(X,G.i)).toUpperCase()}`:`WEAPONS BAY · ${CVM.opt.weapons.find(x=>x[0]===cvOpt(X,G.i,'weapons'))[1].toUpperCase()}`;c.fillText(`${lab} · SOCKET ${G.i+1}`,cx,cy-96);c.font='500 12px "Saira Semi Condensed",sans-serif';c.fillStyle='#cfd6e4';c.fillText(`Mouse aims · click or Space fires · ${kb('act')} or ${kb('cvleave')} stands up · the autopilot holds course`,cx,cy-78)}}}catch(err){}return r}}
+    const X=S.player,lab=G.k==='payload'?`PAYLOAD BAY · ${cvPayTxt(cvBayLoad(X,G.i)).toUpperCase()}`:`WEAPONS BAY · ${CVM.opt.weapons.find(x=>x[0]===cvOpt(X,G.i,'weapons'))[1].toUpperCase()}`;c.fillText(`${lab} · SOCKET ${G.i+1}`,cx,cy-96);c.font='500 12px "Saira Semi Condensed",sans-serif';c.fillStyle='#cfd6e4';c.fillText(`Mouse aims · click or Space fires · ${G.k==='weapons'?`${kb('kin')} / ${kb('las')} first or second gun · `:''}${kb('act')} or ${kb('cvleave')} stands up · the autopilot holds course`,cx,cy-78)}}}catch(err){}return r}}
 addEventListener('keydown',ev=>{try{if(!W||!W.cvSeat||ev.repeat)return;const k=keyOf(ev.code);if(k==='KeyE'||ev.code==='Backspace'){cvSeatLeave();ev.preventDefault();ev.stopImmediatePropagation()}}catch(e){}},true);
 // the console's Crew tab: the helm and every gunner's seat
 {const o=cvConTabs;cvConTabs=function(P){const T=o.apply(this,arguments);if([0,1,2].some(i=>cvSeatable(P,i)))T.unshift(['crew','Crew']);return T}}
@@ -23992,7 +23998,7 @@ function cvBerthHtml(c,P){if(P.cls!=='corvette'||!cvFighterBerths(P))return'';co
 function cvOwnEnt(){const P=S.player,r=cvOutRec(P);if(!r||!W)return null;return W.ents.find(e=>e.cvOwnRec===r.cvOut&&e.alive)||null}
 function cvLaunchOwn(){const P=S.player,p=W.player;if(P.cls!=='corvette'||P.docked||W.dead)return'Fly your corvette to launch from its hangar.';const b=cvBerthed(P);if(!b)return'No ship of yours in a fighter berth (berth one at a dock, under Loadout).';
   if(W.cvSeat)cvSeatLeave(true);if(p.stealth)stealthOff(false);const hpF=p.hull/p.st.hull,q={...p.q},at={x:p.x,y:p.y,z:p.z,vx:p.vx,vy:p.vy,vz:p.vz};
-  const rec=shipRec(P);rec.cvOut=S.nextId++;rec.hpF=hpF;rec.cvo=P.cvo&&P.cvo.slice();rec.cvb=JSON.parse(JSON.stringify(P.cvb||[]));rec.cvs=P.cvs||0;rec.cva=P.cva&&JSON.parse(JSON.stringify(P.cva));
+  const rec=shipRec(P);rec.cvOut=S.nextId++;rec.hpF=hpF;rec.cvo=P.cvo&&P.cvo.slice();rec.cvo2=P.cvo2&&P.cvo2.slice();rec.cvb=JSON.parse(JSON.stringify(P.cvb||[]));rec.cvs=P.cvs||0;rec.cva=P.cva&&JSON.parse(JSON.stringify(P.cva));
   P.ships.splice(P.ships.indexOf(b),1);delete b.cvBerth;P.ships.push(rec);shipLoad(P,b);refreshPlayerStats();p.hull=p.st.hull;p.shield=p.st.sCap;
   cvOwnSpawn(rec,at,q);qRot(q,0,-1,0,_u);p.x=at.x+_u.x*70;p.y=at.y+_u.y*70;p.z=at.z+_u.z*70;p.vx=at.vx;p.vy=at.vy;p.vz=at.vz;qCopy(p.q,q);cam.snap=true;SFX.launch&&SFX.launch();
   return`Launched in your ${FAC(P.faction).hulls[P.cls]}. The corvette's autopilot follows you; fly back within ${CVB.R} m and press ${kb('cvcon')} to land.`}
@@ -24000,7 +24006,7 @@ function cvOwnSpawn(rec,at,q){const P=S.player,fac=FAC_IDS.includes(P.faction)||
   const e=makeNPC('patrol',FAC_IDS.includes(fac)?fac:'halcyon','corvette',2,{},'own');e.side='player';e.fac=P.faction;e.st=cvStats(st,rec.cvm);e.hull=e.st.hull*(rec.hpF||1);e.shield=e.st.sCap;e.energy=e.st.eCap;e.cvm=cvFit(rec.cvm);e.cvo=rec.cvo;e.cva=rec.cva;e.load={};
   e.cvOwnRec=rec.cvOut;e.pname=null;e.x=at.x;e.y=at.y;e.z=at.z;e.vx=at.vx||0;e.vy=at.vy||0;e.vz=at.vz||0;if(q)qCopy(e.q,q);e.order={kind:'escort',tgt:W.player,until:W.t+1e6,slot:0,by:true,pid:curPid()};W.ents.push(e);return e}
 function cvLandOwn(){const P=S.player,p=W.player,r=cvOutRec(P),e=cvOwnEnt();if(!r)return'';if(P.docked||W.dead)return'';if(!e||d3(e,p)>CVB.R)return`Fly within ${CVB.R} m of your corvette to land.`;if(!CVB.cls(P.cls))return'Only a fighter-sized ship fits the berth.';
-  const back=shipRec(P);back.cvBerth=1;P.ships.splice(P.ships.indexOf(r),1);P.ships.push(back);shipLoad(P,r);P.cvo=r.cvo||P.cvo;P.cvb=r.cvb||P.cvb;P.cvs=r.cvs||0;P.cva=r.cva||e.cva;refreshPlayerStats();
+  const back=shipRec(P);back.cvBerth=1;P.ships.splice(P.ships.indexOf(r),1);P.ships.push(back);shipLoad(P,r);P.cvo=r.cvo||P.cvo;P.cvo2=r.cvo2||P.cvo2;P.cvb=r.cvb||P.cvb;P.cvs=r.cvs||0;P.cva=r.cva||e.cva;refreshPlayerStats();
   p.hull=p.st.hull*Math.max(.05,e.hull/e.st.hull);p.shield=Math.min(p.st.sCap,e.shield);p.x=e.x;p.y=e.y;p.z=e.z;p.vx=e.vx;p.vy=e.vy;p.vz=e.vz;qCopy(p.q,e.q);e.alive=false;W.ents.splice(W.ents.indexOf(e),1);cam.snap=true;SFX.clunk();
   return`Landed in the hangar: you have the helm of your ${FAC(P.faction).hulls.corvette}.`}
 // while you're out: the corvette follows you from system to system; lost, its modules go into the wreck
@@ -39272,8 +39278,10 @@ function btyFoeName(j){return j.vs==='brood'?'Brood':j.vs==='pirate'?'Unbound':f
 function btyIssuer(f){return f==='neutral'?'the Freeport Compact':FACTIONS[f]?FACTIONS[f].name:sideName(f)}
 function btyPay(j){return j.n*BTY.kinds[j.k].per+BTY.bonus}
 // the hunting ground: the target side's ground nearest the issuer's home (a course to set; kills count anywhere)
-function btyGround(f,vs){const home=f==='neutral'?null:FAC_HOME(f),T=[...territory(vs)].filter(sid=>DEF[sid]);
-  if(vs==='pirate')for(const id in S.outposts||{}){const o=S.outposts[id];if(o&&o.owner==='pirate'&&DEF[o.sector])T.push(o.sector)}
+// (9 Dec 2026, the user's playtest: an Unbound cull sent him to the Wrack, where Scrapheart's peace keeps the Unbound off an
+// independent pilot.) The Unbound's ground is their forward lairs, outposts and stations, never the Wrack itself.
+function btyGround(f,vs){const home=f==='neutral'?null:FAC_HOME(f),T=[...territory(vs)].filter(sid=>DEF[sid]&&!(vs==='pirate'&&sid===WRACK.sid));
+  if(vs==='pirate'){for(const id in S.outposts||{}){const o=S.outposts[id];if(o&&o.owner==='pirate'&&DEF[o.sector]&&o.sector!==WRACK.sid)T.push(o.sector)}try{for(const L of unbLairs())if(L&&DEF[L.sid])T.push(L.sid)}catch(e){}}
   if(!T.length)return null;if(!home)return T[ri(0,T.length-1)];return T.sort((a,b)=>btyHops(home,a)-btyHops(home,b))[0]}
 // ---- the issuers' choices
 function btyTick(){if(NET.cl||!S||S.training||!S.econ||S.unb)return;if(S.T<(S.btyT||0))return;S.btyT=S.T+BTY.every;const L=btyAll(),T=S.T;
@@ -39303,6 +39311,7 @@ function btyDone(P,j){const L=btyAll(),i=L.indexOf(j);if(i>=0)L.splice(i,1);cons
 function btyTake(P,id){const j=btyFind(id);if(!j)return'That bounty is over.';if(j.taker&&xPilotOfKey(j.taker)===P)return'You hold this bounty already.';if(j.taker)return'Another pilot has taken this bounty.';
   if(btyMine(P).length>=BTY.max)return`You can hold ${BTY.max} bounties at once.`;if(j.f!=='neutral'&&pilotHostile(P,j.f))return`${fShort(j.f)} won't hire you.`;
   if(P.sworn&&!hostile(P.sworn,j.vs))return`${sideName(P.sworn)} is not at war with the ${btyFoeName(j)}.`;
+  try{if(marqOf(P)===j.vs)return`You fly ${fShort(j.vs)}'s letter of marque.`}catch(e){}
   j.taker=pkeyOf(P);j.until=S.T+BTY.hold;if(j.f!=='neutral')P.job={by:j.f,kind:'fight',id:'bty:'+j.id,at:S.T};if(j.sid&&DEF[j.sid]&&j.sid!==P.sector)P.route=j.sid;
   return`✓ ${BTY.kinds[j.k].name} taken for ${btyIssuer(j.f)}: destroy ${j.n} ${btyFoeName(j)} ships within ${Math.round(BTY.hold/60)} minutes, anywhere.${j.sid&&j.sid!==P.sector?` Course set to ${DEF[j.sid].name}, their nearest ground.`:''}`}
 function btyDrop(P,id){const j=btyFind(id);if(!j||!j.taker||xPilotOfKey(j.taker)!==P)return'That bounty isn\'t yours.';j.taker=null;j.got=0;j.until=Math.max(S.T+600,j.T0+BTY.life);if(P.job&&P.job.id==='bty:'+j.id)P.job=null;return'Bounty dropped: it\'s back on the board.'}
@@ -39324,6 +39333,14 @@ function btyRows(P){return btyMine(P).map(j=>{const h=j.sid?btyHops(P.sector,j.s
 {const o=jobHudRow;jobHudRow=function(){const r=o.apply(this,arguments);try{if(S&&S.player&&!S.unb)return r+btyRows(S.player)}catch(e){}return r}}
 // ---- the storyline: Act V (Offers, a combat hull) asks for one finished bounty
 try{const A=ACTS.find(a=>a.n===5);if(A&&!A.steps.some(s=>s[0]==='v_bty'))A.steps.splice(3,0,['v_bty','Finish a Bounty contract from the Jobs board (war, Brood hunt or Unbound cull)',700,P=>stCt(P,'bounty')>=1])}catch(e){console.error(e)}
+// ---- the targets are your enemies while you hold the bounty (the user's playtest, 9 Dec 2026: "I took a bounty on unbound
+// pirates but they were not marked as hostile and if I fired on them they would fire back but then left me alone.")
+// A held War bounty or Unbound cull makes its side hostile to the holder, both ways, for as long as it's held: marked as hostile
+// on the HUD, and they keep fighting (no 60-second grudge that lapses, no letter-of-marque truce with the Unbound). The Wrack
+// stays neutral ground: in Scrapheart's system the Unbound still leave an independent pilot be (and its haven still docks them).
+// The Brood is always hostile. Holding a War bounty on a power also means its stations won't take you in while you hold it.
+function btyHolds(P,x){const B=S&&S.bty;if(!B||!B.L.length||!P)return false;const me=xPilotOfKey(pkeyOf(P));return B.L.some(j=>j.taker&&j.vs===x&&j.k!=='brood'&&S.T<=j.until&&xPilotOfKey(j.taker)===me)}
+{const o=pilotHostile;pilotHostile=function(P,x){try{const Q=P||S.player;if(x&&x!=='player'&&x!=='neutral'&&!S.unb&&Q&&Q.sworn!==x&&!(x==='pirate'&&Q.sector===WRACK.sid)&&btyHolds(Q,x))return true}catch(e){}return o.apply(this,arguments)}}
 
 //@src 910_defendjobs.js
 // ============================================================ Defend contracts (the user, 9 Dec 2026)
@@ -39387,6 +39404,9 @@ function dfjRows(P){return dfjMine(P).map(j=>{const h=btyHops(P.sector,j.sid),wh
 {const o=jobHudRow;jobHudRow=function(){const r=o.apply(this,arguments);try{if(S&&S.player&&!S.unb)return r+dfjRows(S.player)}catch(e){}return r}}
 // ---- the storyline: Act V's bounty step takes a Defend contract too
 try{const A=ACTS.find(a=>a.n===5),s=A&&A.steps.find(s=>s[0]==='v_bty');if(s){s[1]='Finish a Bounty or Defend contract from the Jobs board';s[3]=P=>stCt(P,'bounty')+stCt(P,'defend')>=1}}catch(e){console.error(e)}
+// the attackers are your enemies while you hold the contract (as for a held bounty, 907_bountyjobs.js; the Wrack stays neutral)
+function dfjHolds(P,x){const B=S&&S.dfj;if(!B||!B.L.length||!P)return false;const me=xPilotOfKey(pkeyOf(P));return B.L.some(j=>j.taker&&j.att===x&&xPilotOfKey(j.taker)===me)}
+{const o=pilotHostile;pilotHostile=function(P,x){try{const Q=P||S.player;if(x&&x!=='player'&&x!=='neutral'&&!S.unb&&Q&&Q.sworn!==x&&!(x==='pirate'&&Q.sector===WRACK.sid)&&dfjHolds(Q,x))return true}catch(e){}return o.apply(this,arguments)}}
 
 //@src 913_broodwreck.js
 // ============================================================ Brood wrecks on foot (Matt's playtest, 9 Dec 2026: "Had the wreck of a
@@ -39493,13 +39513,60 @@ function mkCombatHull(P){return!!P&&!blHull(P.cls)&&!isScoutCls(P.cls)}
   if(lockable(W.tgt)){fireMissile();return}
   if(W.t-(W.drillMsg||0)>3){W.drillMsg=W.t;flash(`No mining rig on this hull. Target a hostile (${kb('tgtH')}, ${kb('cycleH')} or ${kb('ahead')}), hold it in the lock ring, then ${kb('mine')}, ${kb('msl')}, right-click or middle-click fires a missile; ${kb('swarm')} fires a swarm.`)}}}
 
+//@src 919_cvtwogun.js
+// ============================================================ two guns on a corvette's Weapons Bay (Matt, 9 Dec 2026)
+// Matt: "So for the modules with choices, the payload bay the weapons bay, they should both get 2 since the gunner should be
+// able to select between them" (he chose "Two guns on the Weapons Bay": the Payload Bay already carries all three loads).
+//  - Each Weapons Bay mounts a first gun (P.cvo[i], as before) and a second gun (P.cvo2[i]), both picked at a dock. A new
+//    second gun defaults to point defence (laser), or to the cannon when the first gun is point defence.
+//  - Its gunner picks one each moment by what is in its arc: point defence against incoming missiles and torpedoes; the
+//    main battery at a capital, station, outpost or works; the cannon, laser or flak battery at other ships; point defence
+//    at a ship within 600 m; otherwise the first gun.
+//  - In the gunner's seat yourself: 1 fires the first gun, 2 the second.
+//  - Still one main battery per corvette, counting first and second guns.
+const CV2={re:.4};
+function cvPD(k){return k==='pdg'||k==='pdl'}
+function cvGunOk(k){return CVM.opt.weapons.some(a=>a[0]===k)}
+function cvGun2(X,i){const v=(X&&X.cvo2||[])[i];if(cvGunOk(v))return v;return cvPD(cvOpt(X,i,'weapons'))?'cannon':'pdl'}
+// another socket's first or second gun already a main battery?
+function cvMbcElse(X,i,second){const F=cvFit(X&&X.cvm);for(let j=0;j<3;j++){if(F[j]!=='weapons')continue;if(j!==i&&(cvOpt(X,j,'weapons')==='mbc'||cvGun2(X,j)==='mbc'))return true;if(j===i&&(second?cvOpt(X,j,'weapons'):cvGun2(X,j))==='mbc')return true}return false}
+// during a gunner's shot, cvOpt answers with the gun it picked for that socket
+{const o=cvOpt;cvOpt=function(x,i,k){if(k==='weapons'&&x&&x._cvAct&&x._cvAct[i])return x._cvAct[i];return o.apply(this,arguments)}}
+function cvGunPick(e,X,i,S0){const a=cvOpt(X,i,'weapons'),b=cvGun2(X,i);if(a===b)return a;const two=[a,b];
+  const pd=two.find(cvPD);if(pd&&cvMslFoe(e,S0,CVM.pdR))return pd;
+  if(two.includes('mbc')&&!cvMbcElse(X,i,b==='mbc')&&typeof battTarget==='function'&&battTarget(e,battRng(e)))return'mbc';
+  for(const k of two){if(cvPD(k)||k==='mbc')continue;const R=k==='laser'?CVM.lasR:k==='flak'?(typeof CUP!=='undefined'?CUP.flak.r:1500):CVM.canR;if(cvTgt(e,S0,R))return k}
+  if(pd&&cvTgt(e,S0,CVM.pdR))return pd;return a}
+{const o=cvGun;cvGun=function(e,i,S0,G,dt){const X=e&&(e.isPlayer?S.player:e);if(!X)return o.apply(this,arguments);
+  // incoming missiles are checked every shot; the rest of the pick holds for CV2.re seconds
+  const a=cvOpt(X,i,'weapons'),b=cvGun2(X,i),pd=cvPD(a)?a:cvPD(b)?b:null;
+  if(pd&&a!==b&&cvMslFoe(e,S0,CVM.pdR)){G.pk=pd;G.pkT=W.t}else if(!G.pk||W.t-(G.pkT||-9)>CV2.re){G.pk=cvGunPick(e,X,i,S0);G.pkT=W.t}
+  const was=X._cvAct;X._cvAct=Object.assign({},was,{[i]:G.pk});try{return o.apply(this,arguments)}finally{if(was)X._cvAct=was;else delete X._cvAct}}}
+// the gunner's seat: 1 and 2 pick the gun; the seat's label and shots use the one picked
+function cvSeatGun(X,G){return G.alt?cvGun2(X,G.i):cvOpt(X,G.i,'weapons')}
+{const o=cvSeatFire;cvSeatFire=function(p,G,dt){if(!G||G.k!=='weapons')return o.apply(this,arguments);const X=S.player;X._cvAct={[G.i]:cvSeatGun(X,G)};try{return o.apply(this,arguments)}finally{delete X._cvAct}}}
+{const o=drawOverlay;drawOverlay=function(){const G=W&&W.cvSeat;if(!G||G.k!=='weapons'||!S||!S.player)return o.apply(this,arguments);const X=S.player;X._cvAct={[G.i]:cvSeatGun(X,G)};try{return o.apply(this,arguments)}finally{delete X._cvAct}}}
+// (Matt, 9 Dec 2026: "Why not use 1 & 2 to switch between the guns when in the gunner seat?") 1 picks the first gun, 2 the second
+// (the keys bound to the machine gun and laser, which pick the helm's guns at the helm)
+addEventListener('keydown',ev=>{try{if(!W||!W.cvSeat||ev.repeat||W.cvSeat.k!=='weapons')return;const c=keyOf(ev.code);if(c!=='Digit1'&&c!=='Digit2')return;const G=W.cvSeat,X=S.player;
+  ev.preventDefault();ev.stopImmediatePropagation();const alt=c==='Digit2';if(!!G.alt===alt)return;G.alt=alt;const k=cvSeatGun(X,G);flash(`${alt?'Second':'First'} gun: ${CVM.opt.weapons.find(a=>a[0]===k)[1]}.`)}catch(e){}},true);
+// the modules screen: a second row of guns under the first
+{const o=cvOptHtml;cvOptHtml=function(i,k,P){const h=o.apply(this,arguments);if(k!=='weapons')return h;const cur=cvGun2(P,i);
+  return h+`<div class="cvsk-o"><span class="cvsk-l">Second gun</span><div class="cvseg" role="group" aria-label="Second gun for socket ${i+1}">${CVM.opt.weapons.map(([v,n])=>`<button class="btn sm${v===cur?' on':''}" data-act="cvopt2" data-arg="${i}:${v}" title="${esc(n)}" aria-pressed="${v===cur}">${esc(n.replace(/^Point defence: /,'PD '))}</button>`).join('')}</div><div class="cvsk-tip">The gunner switches by target: point defence at incoming missiles, the main battery at capitals and stations, the other guns at ships. In the seat yourself, ${esc(kb('kin'))} and ${esc(kb('las'))} pick the first and second gun.</div></div>`}}
+{DOCK_ACT.on(["cvopt2","cvopt"],o=>function(act,arg){if(!S||!S.player)return o.apply(this,arguments);const P=S.player,[a,v]=String(arg).split(':'),i=+a;
+  if(act==='cvopt'&&v==='mbc'&&cvGun2(P,i)==='mbc'){dockErr='That Weapons Bay\'s second gun is already the main battery.';return}
+  if(act!=='cvopt2')return o.apply(this,arguments);
+  if(P.cls!=='corvette'||cvFit(P.cvm)[i]!=='weapons'||!cvGunOk(v)){dockErr='Nothing to set there.';return}
+  if(v==='mbc'&&cvMbcElse(P,i,true)){dockErr='One main battery per corvette: another gun already is one.';return}
+  P.cvo2=P.cvo2||[null,null,null];P.cvo2[i]=v;dockErr=`✓ Socket ${i+1} second gun: ${CVM.opt.weapons.find(x=>x[0]===v)[1]}.`},'919_cvtwogun');}
+
 //@src persist/900_persist.js
 // The persistent-galaxy test copy (PLANETFALL_DESIGN.md, "Building the persistent galaxy: the test copy"). Only in test/index.html,
 // built by `python3 tools/build.py --persist`; the live game never loads this file. PERSIST holds the test copy's settings.
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'0126137342',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'3f5afb0ab4',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").

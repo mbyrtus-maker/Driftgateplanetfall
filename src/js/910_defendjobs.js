@@ -60,3 +60,6 @@ function dfjRows(P){return dfjMine(P).map(j=>{const h=btyHops(P.sector,j.sid),wh
 {const o=jobHudRow;jobHudRow=function(){const r=o.apply(this,arguments);try{if(S&&S.player&&!S.unb)return r+dfjRows(S.player)}catch(e){}return r}}
 // ---- the storyline: Act V's bounty step takes a Defend contract too
 try{const A=ACTS.find(a=>a.n===5),s=A&&A.steps.find(s=>s[0]==='v_bty');if(s){s[1]='Finish a Bounty or Defend contract from the Jobs board';s[3]=P=>stCt(P,'bounty')+stCt(P,'defend')>=1}}catch(e){console.error(e)}
+// the attackers are your enemies while you hold the contract (as for a held bounty, 907_bountyjobs.js; the Wrack stays neutral)
+function dfjHolds(P,x){const B=S&&S.dfj;if(!B||!B.L.length||!P)return false;const me=xPilotOfKey(pkeyOf(P));return B.L.some(j=>j.taker&&j.att===x&&xPilotOfKey(j.taker)===me)}
+{const o=pilotHostile;pilotHostile=function(P,x){try{const Q=P||S.player;if(x&&x!=='player'&&x!=='neutral'&&!S.unb&&Q&&Q.sworn!==x&&!(x==='pirate'&&Q.sector===WRACK.sid)&&dfjHolds(Q,x))return true}catch(e){}return o.apply(this,arguments)}}

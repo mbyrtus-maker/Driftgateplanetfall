@@ -7354,3 +7354,46 @@ offline on my PC if you build it that way so its faster and we can look at it an
   copy's strategic-only galaxies as `persist_sim.js`, plus each side's treasury, warehouse and fleet-store value, capitals, ship tier,
   Wire, Coil and raw ore every hour), `report.js` (an HTML report). `--brood x` makes the Brood produce x times faster
   (`BR0.brGraze` x, `BR0.brBuild` / x); `--tune file.js` for anything else. A copy is in `C:\Users\mbyrt\Driftgate\pcsim` with the page.
+
+### Bounty targets are hostile to the holder (the user's playtest, 9 Dec 2026)
+The user: "I took a bounty on unbound pirates but they were not marked as hostile and if I fired on them they would fire back
+but then left me alone." Cause: an Unbound cull's course pointed at the Unbound's home ground, the Wrack, where Scrapheart's
+peace keeps the Unbound off an independent pilot (`wrPeace`); firing on them only set a 60-second grudge (`P.aggro.pirate`,
+`STAND.aggro`), after which they left him alone. A letter of marque does the same everywhere (`268_marque.js`).
+Fixed (`907_bountyjobs.js`, `910_defendjobs.js`):
+- While a pilot holds a War bounty or an Unbound cull, its side is hostile to them both ways (`pilotHostile`): marked hostile on
+  the HUD, and they keep fighting, marque or not. Same for a held Defend contract and its attacker. Dropping, finishing or
+  running out ends it. A held War bounty on a power also means its stations won't take you in while you hold it.
+- The Wrack stays neutral ground: in its system the Unbound still leave an independent pilot be, and an Unbound cull's course
+  never points there (its forward lairs, outposts and stations elsewhere, or "anywhere" when it holds none).
+- You can't take a War bounty on the power whose letter of marque you fly.
+Tests: `bountyjobs.py` and `persist_bounty.py` check the hostility (with a marque, before, holding, at the Wrack, dropped) on
+the server and on the guest's screen.
+
+### Two guns on a corvette's Weapons Bay (Matt, 9 Dec 2026)
+Matt: "So for the modules with choices, the payload bay the weapons bay, they should both get 2 since the gunner should be able to select between them". Asked what that meant, he chose "Two guns on the Weapons Bay" (the Payload Bay already carries torpedoes, swarm volleys and missiles and picks between them).
+- Each Weapons Bay mounts a first gun (as before) and a **second gun**, both picked on the modules screen. A bay's second gun starts as point defence (laser), or the cannon when its first gun is point defence.
+- The gunner switches by what is in its arc: point defence against incoming missiles and torpedoes (checked every shot), the main battery at a capital, station, outpost or works, the cannon, laser or flak battery at other ships, point defence at a ship within 600 m, otherwise the first gun.
+- In the gunner's seat yourself, 1 picks the first gun and 2 the second (Matt: "Why not use 1 & 2 to switch between the guns when in the gunner seat?").
+- Still one main battery per corvette, first and second guns counted together. AI corvettes' Weapons Bays get the default second gun too (mostly point defence), which makes them a little harder against missiles. `919_cvtwogun.js`.
+
+### Intel Suite: guest claims and unknown signals (9 Dec 2026)
+- **A guest's Intel Suite now claims outposts.** Matt (a guest on the persistent test server) held Kestrel Forge's ring in an
+  Ostrova corvette with an Intel Suite and was told to hold 8 s, but nothing happened. The host's claim loop (`structUpdate`,
+  `11_player.js`) checked the Intel Suite only for the host's own ship; a guest's ship (`e.rp`) was checked only for a fitted
+  Control Marker or a beacon, so it fell through to the reminder flash. Now a guest's suite claims the same way: progress
+  shows in the guest's centre prompt ("Intel Suite claiming Kestrel Forge for Ostrova: N%", from the synced `o.cap`), and
+  `cvClaimDone` runs as the guest (`runAs`), so the cooldown, claim-job pay, standing and the "claimed" flash are theirs. A
+  claimed forge counts in `forgesOwned`, so the power's ship tiers follow. Test: `tools/tests/mp_cvclaim.py` (faked link, and
+  `DG_PERSIST=1` through the real galaxy server); the old build fails it the way Matt saw.
+- **The Intel Suite scans unknown signals** (Matt: "Intel suites should work on unknown signals"). A corvette with the suite
+  counts as a scout for the void's unknown signals (`scoutSees`, which gates only the signals): it sees, targets and scans
+  them (hold within 320 m for 8 s) like a scout or a Scanner fit, host and guest. The corvette console's Intel tab says so.
+  Test: `tools/tests/cvanom.py`.
+
+### A guest's autopilot keeps an unknown signal (9 Dec 2026)
+Matt: "An unknown signal pushes me away from it in my corvette." A guest's copy of the galaxy is replaced at every state sync,
+so each unknown signal became a new object; the guest's target still pointed at the old one, `validTgt` called it gone, and
+the autopilot let go about 600 m out. The corvette then coasted through the signal and away, and the scan never finished.
+The signal target now follows its signal by id (`validTgt`, `100_expansion.js`), so the autopilot flies in and holds while
+the suite scans. Test: `tools/tests/mp_cvanom.py` (faked link and `DG_PERSIST=1`); the old build fails it.
