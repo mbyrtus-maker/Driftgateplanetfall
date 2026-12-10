@@ -7576,7 +7576,8 @@ Torpedoes to kill, every one landing, no shield regen (grade 1 / 3 / 5):
 - **No grades for damage** (Matt: "no grades for torpedoes or missiles... No increase damage scaling, to make this easier"). torpDmg, missileDmg and swarmDmg are the same at every grade (01_core.js). A better launcher locks faster (lockTime, already 7% a grade). Its torpedoes fly 5% faster a grade, and point defence stops them 5 points less often a grade (an escort's 60% is 40% against grade 5). Torpedoes carry their grade (m.tier).
 - **Payload:** 2 torpedoes for a bomber, a gunboat and a carrier's bombers (were 3). Live, 4 fighters + 4 bombers, 20 fights each: 2 torpedoes each killed an escort 45% (baseline 60%) and a destroyer 40% (40%); 3 torpedoes each killed them 95% and 100%. Measured point defence: escort 58%, destroyer 22 to 36%. The carrier: 0% at any payload, because its wing breaks the group first (Matt to choose).
 
-### Capital upgrades: point defence and main cannons (Matt, 10 Dec 2026)
+### Capital upgrades: point defence and main cannons (Matt, 10 Dec 2026; design in progress, not built)
+Matt (same day): "Don't do anything with capital upgrades until we finish that design doc." A first build (57f417b) was taken out again; the notes below are the starting point for that doc.
 Matt: "Point defense can be upgraded by +2% per grade. Main cannons can increase damage +5% per grade. Hull extra plating and shield upgrades tbd after next conversation."
 - A capital's grade is t.grade (1 to 5) where set; otherwise it is its power's tier (factionTier: 1 plus forges held, up to 3). The Brood and the Unbound are grade 1.
 - Each grade above 1 adds +2 points to its point defence (an escort is 60% at grade 1 and 68% at grade 5) and +5% damage to its guns (everything it fires except torpedoes and missiles), against ships and stations.
