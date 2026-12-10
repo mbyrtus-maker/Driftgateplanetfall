@@ -7427,3 +7427,9 @@ at 20 to 22 systems. The sims record firings as `sld` ([seconds, power, systems]
   reaches the runway in about 30 minutes (without them about 60, and it falls back as nodes are lost) and the Brood attacks and
   grows at full rate from then on. Removing the two starting nodes (systems kept) put the Brood back to 1 to 3 systems in 5 of 6
   galaxies. The dial is BIO.floor: PC sweep at 5,000, 8,000 and 12,000.
+- **Heartland removed, a starting node instead** (Matt, 10 Dec 2026: "delete the two new systems and give it one system outside of
+  its hive to start with"). PC sweep with the heartland: BIO.floor 5,000: Brood 22 of 27 (median 7.7 h); 8,000: 22 of 27 (7.5 h),
+  so the clock's runway was not the lever. Local probes (6 galaxies): no free grazers at the heartland nodes or no ore there each
+  halved the runaways; Seeders 2x or 4x slower only slowed it. `899_heartmap.js`, `954_heartland.js` and `EARLY.txt` are gone
+  (build.py keeps EARLY.txt support). `954_broodstart.js`: a new persistent galaxy roots one ordinary Bloom Node in one of the five
+  deep systems around the Bloom, at random, paid from the Brood's starting stores. Smoke (6 galaxies, 6 h): 2 runaways, 4 normal.
