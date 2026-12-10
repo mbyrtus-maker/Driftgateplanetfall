@@ -12,7 +12,7 @@ const SETUP=`(()=>{window._ps={};window._psStart=function(){FEED.length=0;for(co
   newGame('halcyon',launchCls(),'Tester','mw');S.player.name='Tester';startWith(S);running=false;exitSector();W=null;_ps={hours:[],sizes:[]};return S.glen};
  window._psChunk=function(maxT,n){for(let i=0;i<n&&S.T<maxT;i++){S.T+=10;strategicTick();updateEvents();
     if(S.T%3600===0){_ps.hours.push(controlCounts());if(S.T%(6*3600)===0)_ps.sizes.push([S.T/3600,JSON.stringify(S).length])}}
-  return S.T>=maxT?JSON.stringify({asc:S.asc||[],hours:_ps.hours,sizes:_ps.sizes,glen:S.glen,reb:S.rebN||0,rebLog:S.rebLog||[],ovr:S.ovr||null,bioWithered:S.bioWithered||0,rebels:Object.values(S.stations).filter(R=>R.rebel).length,devLog:S.devLog||[],dev:S.dev?S.dev.st:null,cols:(S.cols||[]).length}):''};return 1})()`;
+  return S.T>=maxT?JSON.stringify({asc:S.asc||[],hours:_ps.hours,sizes:_ps.sizes,glen:S.glen,reb:S.rebN||0,rebLog:S.rebLog||[],ovr:S.ovr||null,bioWithered:S.bioWithered||0,rebels:Object.values(S.stations).filter(R=>R.rebel).length,devLog:S.devLog||[],sld:S.surgeLdLog||[],dev:S.dev?S.dev.st:null,cols:(S.cols||[]).length}):''};return 1})()`;
 (async()=>{const b=await chromium.launch(Object.assign({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']},CHROME?{executablePath:CHROME}:{}));
   const res=[];let next=0;
   async function worker(w){const pg=await b.newPage();const errs=[];pg.on('pageerror',e=>errs.push(String(e).slice(0,160)));

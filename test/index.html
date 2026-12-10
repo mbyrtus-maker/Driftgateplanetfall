@@ -39566,7 +39566,7 @@ addEventListener('keydown',ev=>{try{if(!W||!W.cvSeat||ev.repeat||W.cvSeat.k!=='w
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'3f5afb0ab4',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'8cb14cb0ac',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
@@ -40853,6 +40853,28 @@ function cmbHold(f){if(!S||S.glen!=='persist'||!FAC_IDS.includes(f))return false
 // The workshop turns new Wire into Coil and Coil into missiles in the same pass that makes them, so the stalled project takes its
 // share before and after each conversion too.
 {const o=craftAbstract;craftAbstract=function(st){try{if(S&&S.glen==='persist'&&RES.on&&!CMB_IN){for(const f of FAC_IDS)if(st===S.econ.stock[f]){const P=cmbLate(f);if(P){CMB_IN=1;RES_IN++;try{cmbFund(f,P)}finally{RES_IN--;CMB_IN=0}}break}}}catch(e){}const r=o.apply(this,arguments);try{if(S&&S.glen==='persist'&&RES.on&&!CMB_IN){for(const f of FAC_IDS)if(st===S.econ.stock[f]){const P=cmbLate(f);if(P){CMB_IN=1;RES_IN++;try{cmbFund(f,P)}finally{RES_IN--;CMB_IN=0}}break}}}catch(e){}return r}}
+
+//@src persist/951_surgelead.js
+// The Brood surges at a power that grows too big (Matt, 10 Dec 2026: "When a power moves from 16 systems into 20 the brood should
+// attack that power with a surge"). A power reaching SURGELD.at systems sets off a Brood surge against it, whatever the surge meter
+// holds: the wave goes to that power's system on the edge of Brood space with the most salvage lately (else the richest), built from
+// the Brood's stores like any surge (319_surge.js), and empties the meter as any surge does. It fires once; the power must fall back to
+// SURGELD.rearm systems before it can set off another. It waits while another surge is under way, while the power has no system next to
+// Brood space, or while the Brood can't field a wave that wins (trying again every SURGELD.retry seconds); it doesn't wait out the
+// 30-minute gap between surges. Same in view and out of view.
+const SURGELD={at:20,rearm:16,retry:120};
+let SURGE_ONLY=null;
+{const o=surgeTargets;surgeTargets=function(){const L=o.apply(this,arguments);if(!SURGE_ONLY||!L)return L;const f=SURGE_ONLY;
+  const r=L.filter(x=>x.tgt.st?(S.stations[x.tgt.st]&&S.stations[x.tgt.st].owner===f):(S.outposts[x.tgt.out]&&S.outposts[x.tgt.out].owner===f));return r.length?r:null}}
+function surgeLeadTick(){if(NET.cl||!S||S.training||S.glen!=='persist')return;const g=surgeOf(),A=S.surgeLd=S.surgeLd||{},n=controlCounts();
+  for(const f of FAC_IDS){const c=n[f]||0,a=A[f]=A[f]||{};if(c<=SURGELD.rearm){a.done=0;continue}
+    if(a.done||c<SURGELD.at||g.live||S.T<(a.retry||0))continue;
+    let ok=false;SURGE_ONLY=f;try{ok=surgeLaunch()}finally{SURGE_ONLY=null}
+    if(ok){a.done=1;g.half=0;(S.surgeLdLog=S.surgeLdLog||[]).push([Math.round(S.T),f,c]);if(S.surgeLdLog.length>60)S.surgeLdLog.shift();
+      if(!STRAT_SIM())allFeed(`☣ The Bloom turns on ${sideName(f)}: ${c} systems, and the Brood has noticed.`,'warn')}
+    else a.retry=S.T+SURGELD.retry;
+    break}}
+{TICK_H.on(null,o=>function(){const x=o.apply(this,arguments);try{surgeLeadTick()}catch(e){console.error(e)}return x},'951_surgelead');}
 
 //@src 17_main.js
 // ============================================================ main loop

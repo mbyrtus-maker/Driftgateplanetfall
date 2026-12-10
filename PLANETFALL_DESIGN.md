@@ -7397,3 +7397,13 @@ so each unknown signal became a new object; the guest's target still pointed at 
 the autopilot let go about 600 m out. The corvette then coasted through the signal and away, and the scan never finished.
 The signal target now follows its signal by id (`validTgt`, `100_expansion.js`), so the autopilot flies in and holds while
 the suite scans. Test: `tools/tests/mp_cvanom.py` (faked link and `DG_PERSIST=1`); the old build fails it.
+
+### The Brood surges at a power reaching 20 systems (10 Dec 2026)
+Matt, 9 Dec 2026 (PT): "When a power moves from 16 systems into 20 the brood should attack that power with a surge." Built in
+`src/persist/951_surgelead.js` (persistent build only): a power reaching `SURGELD.at` (20) systems sets off a Brood surge against
+its system on the edge of Brood space, whatever the surge meter holds (built from the Brood's stores like any surge, empties the
+meter). Once per climb: the power must fall back to `SURGELD.rearm` (16) to set off another. It waits while another surge is live, while
+the power has no system next to Brood space, or while the Brood can't field a winning wave (retry every 2 min); it skips the 30-minute
+gap. Why: the first-Ascendancy runs showed the eventual winner reaching 24 at a median of hour 20 with second place on 9.5, then the
+other two collapsing; the first power to 16 (hour 3, second on 13.5) won only 5 of 20. Smoke run (4 galaxies, 8 h): it fired 6 times,
+at 20 to 22 systems. The sims record firings as `sld` ([seconds, power, systems]). Matt's PC batch of 27 (Brood with no wait) is the check.
