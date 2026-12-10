@@ -7568,6 +7568,6 @@ Torpedoes to kill, every one landing, no shield regen (grade 1 / 3 / 5):
 | Station L1 to L5 | 40 / 47.5 / 55 / 62.5 / 70% (Matt: 40% and 70% at L5; read as +7.5% a level; to confirm) | 8 / 10 / 12 / 14 / 16 |
 
 - **Defence modules** add +12.5% point defence each (read as each; to confirm), within the 90% cap. Armour modules no longer set toughness: the level does.
-- **Bloom Nodes, faction capitals, the hive, freeports, the Unbound haven:** toughness stays at today's figures on the new damage (Bloom Node 12 to 39, capital 36, hive 35, freeport 46, haven 20). Point defence: Bloom Nodes as depots by level, the rest 50%, until Matt sets them.
+- **Home systems and Bloom Nodes** (Matt: "All home systems are L5 Stations. Bloom nodes are L3 Depots"). The three faction capitals, the Brood hive and the Unbound haven are L5 stations (16 hits, 70%). Every Bloom Node is an L3 depot (9 hits, 40%), whatever its modules. Freeports stay at today's toughness (46 hits) with 50% point defence until Matt sets them.
 - **Point-defence mounts, visible and sub-targetable** (Matt: "Have fable add the visual for point defense and wire them up for sub targeting"). Outposts, depots and stations get point-defence mounts on their models (Fable: models and the firing effect). Each one is a sub-target like a capital's PD turret, and the % scales with the mounts still working. Outposts join the sub-target system for this.
 - **After the build:** re-measure the out-of-view battle tables (LF) from live fights, then run a war check and a persistent-galaxy check against the canon.
