@@ -7445,3 +7445,8 @@ Matt: "what pushes the brood back and forces it into 1 system ... and what deter
 - **Boom:** Brood capitals. In every boom a Leviathan and Prowlers came out about minute 40 to 50 and lived; capitalTick then razed
   31 to 43 power stations in 90 minutes. Busts built none or lost them in minutes. The gate is the Brood reaching DECL.hiveAt (4)
   systems: broodRamp sets `BAL.brLevT=Math.min(BR0.brLevT,S.T)`, so the minute-55 floor (3300 s) never holds once it has 4.
+- **Tried: Brood capitals only after a power has one** (Matt: "Try 2"), local check, 16 galaxies, 3 h: the powers' first capital came
+  at minute 152 to 180 (5 galaxies none by 3 h), and the Brood boomed in 11 of 16 without any capital (offensives and Seeders did the
+  razing; before, 7 of 16). Removed. With that rule off, BROOD_CHECK.n 5: 6 of 16 booms; 4: 5 of 16 (noise is about ±3 at 16).
+  So capitals were the Brood's vehicle in a boom, not its cause: a Brood that gets past about 7 systems before the powers strike its
+  nodes outgrows them whatever it spends its ore on.
