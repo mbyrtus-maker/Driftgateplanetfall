@@ -7653,3 +7653,6 @@ Measured and not adopted: carrier bombers carrying 3 torpedoes (destroyer ~88% k
 
 ### Bloom Nodes grow from L1 to L3 (10 Dec 2026)
 Matt: "put bloom nodes on a timer, they start equivalent to a l1 depot and grow to equal a l3 depot." *Superseded: the earlier "Bloom Nodes are L3 Depots" (torpedo baseline) now applies only to a grown node.* A node is an L1 depot when it takes root (5 torpedo hits, PD 30%), L2 after 1 hour (7, 35%) and L3 after 2 hours (9, 40%), `TB.grow=7200` s of game time in `922_torpbase.js`. Its guns, gun range and garrison follow the same level, as for a power's depot (they all read `depotLevel`). The Brood's own node upgrades (defence, armour) still count: a node stands at whichever level is higher, never above L3. Age is stamped by the strategic tick the first time it sees the depot held by the Brood; a captured depot that turns Brood starts again at L1; nodes already standing when a saved galaxy loads count as grown. The 2-hour growth was my pick (Matt gave no length).
+
+### PC re-measure, first results (10 Dec 2026)
+Escort beats a carrier with its wing 62–65% on the PC re-measure (the escort's guns strip the wing). Matt keeps it: "Its almost 50/50 and makes an interesting rock paper scissors scenario with capitals." Destroyer beats escort 75–78% and a carrier 53–78%; carrier against carrier draws ~90%.
