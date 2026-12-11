@@ -8135,6 +8135,7 @@ said so. `934_olwhelp.js`, for each warrant you hold, a HUD chip and a feed line
 Matt: "Doesn't look I can drop bounties or Wanted missions, both of which I should be able to drop from my list / journal". Drop
 buttons were only on the issuer's Jobs board. The journal's Active tab (in flight and docked) now lists every bounty and warrant you
 hold under "Bounties and warrants", each with a Drop button (guests' drops reach the host in flight).
+  *Superseded: the separate "Bounties and warrants" list is gone; see "Drop buttons in the job rows" below.*
 - **Fresher sightings** (Matt: "Wanted with last seen 22 mins ago, seems silly"). Sightings came only from crimes and live
   ships, so most were stale. Now an outlaw is also reported by any station it passes that doesn't harbour it, as it jumps in and
   every 2 minutes while it prowls there (`olwSight`, `OUT.sightGap`; a Ghost still slips past most). An hour into a test galaxy, 6
@@ -8185,3 +8186,10 @@ normally and tells the host.
 
 ### A drinker's cup in the hand (11 Dec 2026)
 Matt: "The cup is clearly not in his hand." Seated drinkers in a bar had the cup drawn at the right hand bone's origin (the wrist) plus a fixed nudge, so it hung beside the closed fist. `895_walkpeople.js` now places it with `wpCupAt`: from the pose after the fingers curl, the four fingers' knuckles, the hand's line (wrist to knuckles) and the way the fingers curl (the palm's side); the cup sits 3 cm back from the knuckles and 3 cm out on the palm's side (`WKP.cup.back`, `WKP.cup.palm`), so the fingers wrap round it in every pose and build. `WKP.cup.on=false` puts it back at the wrist. Check: `tools/tests/cupgrip.py` (seated drinkers of four styles, before and after, front, quarter, side and mid-sip). Suit code (`940_suits.js`) untouched.
+
+### Drop buttons in the job rows (Matt, 11 Dec 2026)
+Matt: "Move the drop button up into the jobs area on the right push the credits and time to the left". Each bounty and warrant
+row in the journal's Jobs section (Active tab, in flight and docked) now ends with its own Drop button at the far right, on the pay
+line, with the pay and time just left of it. The separate "Bounties and warrants" list under Where to go is removed: it only
+repeated those rows. `btyRows` / `olwRows` leave a `<!--jrdrop:ACT:ID-->` marker (invisible on the HUD job box), and the journal
+(`olhDropBtns` in `934_olwhelp.js`) turns it into the button; on foot the marker is dropped, as the list was before.

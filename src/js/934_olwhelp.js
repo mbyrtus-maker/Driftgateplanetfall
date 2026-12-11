@@ -38,11 +38,12 @@ function olhChip(){const P=S&&S.player;if(!P||P.docked||!W||!W.player||!S.outl)r
     for(const w of(S.sectors[W.sid]&&S.sectors[W.sid].wrecks)||[]){if(hyp(p.x-w.x,p.y-w.y,p.z-w.z)>=w.R+WKW.reach.space)continue;W.olhEmpty=W.t;
       if(hyp(p.vx,p.vy,p.vz)>WKW.relV)flash(`Too fast to go aboard: slow to under ${WKW.relV} m/s.`,true);else if(!(w.pts||[]).some(q=>oreTotal(q)>0))flash('That wreck has been picked clean: nothing left aboard to go in for.',true);break}}}catch(e){}return r}}
 // ---- dropping a bounty or a warrant anywhere (Matt, 11 Dec 2026: "Doesn't look I can drop bounties or Wanted missions, both of which I
-// should be able to drop from my list / journal"). The drop buttons were only on the issuer's Jobs board. The journal's Now tab (in
-// flight, docked, and from the dock's Overview) lists each bounty and warrant you hold with a Drop button; it runs btydrop / olwdrop
-// (a guest's go to the host, in flight too: both are in CO_REMOTE).
-function olhDropRows(P,ctx){const at=typeof jrAttr==='function'?jrAttr(ctx):'data-act',L=[];
-  try{for(const j of btyMine(P))L.push([`${BTY.kinds[j.k].name}: ${btyFoeName(j)} ships ${j.got}/${j.n}`,'btydrop',j.id])}catch(e){}
-  try{for(const C of olwMine(P))L.push([`Warrant: ${olwLabel(C)} (${fmt(olwBounty(C))} cr)`,'olwdrop',C.id])}catch(e){}
-  if(!L.length)return'';return`<div class="jr-jobs">${L.map(([t,a,id])=>`<div style="display:flex;gap:8px;align-items:center;margin:0 0 4px"><span style="flex:1">${esc(t)}</span><button class="btn sm" type="button" ${at}="${a}" data-arg="${esc(String(id))}">Drop</button></div>`).join('')}</div>`}
-{const o=jrNowHtml;jrNowHtml=function(P,ctx){let h=o.apply(this,arguments);try{if(ctx!=='foot'){const d=olhDropRows(P,ctx);if(d)h+=(typeof jrSec==='function'?jrSec('Bounties and warrants'):'')+d}}catch(e){}return h}}
+// should be able to drop from my list / journal"). The drop buttons were only on the issuer's Jobs board. Each bounty and warrant row in
+// the journal's Jobs section (in flight, docked, and from the dock's Overview) carries a Drop button at its right, beside the pay (Matt,
+// 11 Dec 2026: "Move the drop button up into the jobs area on the right push the credits and time to the left"; it was a separate
+// "Bounties and warrants" list below). btyRows / olwRows leave a <!--jrdrop:ACT:ID--> marker (nothing on the HUD); the journal turns it
+// into the button, which runs btydrop / olwdrop (a guest's go to the host, in flight too: both are in CO_REMOTE). On foot the walk's
+// panel has no handler for them, so the marker is just dropped.
+function olhDropBtns(h,ctx){return String(h).replace(/<!--jrdrop:(btydrop|olwdrop):([^>]*?)-->/g,(m,a,id)=>ctx==='foot'?'':`<button class="jr-b jr-drop" type="button" ${jrAttr(ctx)}="${a}" data-arg="${id}" title="Drop this job">Drop</button>`)}
+{const o=jrNowHtml;jrNowHtml=function(P,ctx){const h=o.apply(this,arguments);try{return olhDropBtns(h,ctx)}catch(e){return h}}}
+try{const st=document.createElement('style');st.textContent=`.jr-jobs .os{align-items:center}.jr-jobs .os .ok{margin-left:auto;white-space:nowrap}.jr-jobs .os .jr-drop{margin:-2px 0 -2px 2px}`;document.head.appendChild(st)}catch(e){}
