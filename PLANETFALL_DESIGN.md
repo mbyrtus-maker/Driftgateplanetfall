@@ -7681,3 +7681,12 @@ Galaxy run (PC, 20 × 192 h): Halcyon's treasury drained 1.8M → 0.15M while Va
 - **Calder is a jungle world** (Matt chose "Make Halcyon's home world farmable"): `439_planets.js`. It farms Food like Vorhaal; its specialty ores become cu/nu/ir (were fe/cu/ir).
 - **Refit reserve:** the powers buy makers' parts for their fleets only from money above 250k (`CE.refit.keep`, was 3,000), half a power's 500k start.
 Not re-run (Matt: "Just send me the fix don't bother rerunning").
+
+### Final run: 20 galaxies to a third Ascendancy or 600 h (10 Dec 2026, PC)
+Build db058d3 (torpedo baseline, carrier cannon, Bloom Node growth, refitted tables, Unbound plunder in holds, Calder a jungle world, 250k refit reserve). Results `pcsim\results\2026-12-11-03-15_g3_g20_h600` (sim3.js), 50 min. 11 galaxies reached a third Ascendancy, 9 ran 600 h (median stop 476 h). 0 page errors; credits ledger exact; ore drift ≤2.6 units in 7 galaxies (a fixed one-off, not growing).
+- **Ascendancies:** 1st 20/20 (median h 53, 28–212; Ostrova 9, Varkesh 7, Halcyon 4). 2nd 15/20 (median h 156; same power as the first 8 of 15). 3rd 11/20 (median h 270; Varkesh 7, Ostrova 4, Halcyon 0). The Brood was second at 17/20 firsts, 13/15 seconds, 9/11 thirds; winners on 31–32, runner-up ~5. 46 Hegemon reigns, median 12 h, longest 235 h; a Hegemon 20% of hours. No Devourings. Sector share at the end: Varkesh 39%, Ostrova 33%, Halcyon 15%, Brood 13%.
+- **Capitals:** still disposable (median life 11–12 min for the powers, Brood 2, Unbound 3); ~100 built and lost a day per power early, 10–40 after day 20; ~2 alive per power. Matt keeps them as they are.
+- **Economy:** Halcyon fixed early (11.5M day 2, 15M day 4) but drains slowly (≈1M by day 20); Varkesh now goes broke (≈0 from day 16, 0 by h 240 in 7 of 13 galaxies); Ostrova rich but broke in 4. The neutral treasury grows 2.4M → 40M by day 25 and the powers' warehouses swell (13–16M of stock): a one-way drain of the powers' cash into neutral, to look at.
+- **Makers:** 152 failures a galaxy (8.7 a galaxy-day, was 10.4), nearly all floor liquidations, spread evenly; median 10 of 12 alive at the end; share prices slide from ~2,150 to ~1,050 over 25 days.
+- **Unbound:** ~1,500 raids a galaxy, plunder per raid 1,263 cr / 67 t (was 34,300 cr): the hold fix landed. Treasury 1.3M by day 25. They win 51% as attacker (was 65%).
+- **Around the first Ascendancy (12 h before v 24 h after):** treasuries rise (winner 11.6M → 17.5M), capital output flat, maker failures flat, Unbound raids fall 76 → 60 per 12 h.
