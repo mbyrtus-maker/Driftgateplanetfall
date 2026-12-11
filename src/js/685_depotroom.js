@@ -55,7 +55,7 @@ function drArgBase(act,arg){try{return baseOfArg(act,arg)}catch(e){return null}}
       if(role==='officer'&&DR_PROXY.has(act)&&!NET.cl){const T=drArgBase(act,arg);if(!T||T===R){const O=baseOwnerP(R);if(O&&O!==P){const g=S.player;S.player=O;try{o.apply(this,arguments)}finally{S.player=g}
             if(String(dockErr).startsWith('✓'))keyFeed(R.pid||'me',`${P.name||'An officer'} at ${R.name}: ${String(dockErr).replace(/^✓ /,'')}`,'info');return}}}}}catch(e){lrErr(e)}return o.apply(this,arguments)},'685_depotroom');}
 // ---- hulls on the deck
-function drHull(cls,tiers,tune){const P=S.player;try{let fac=P.faction;try{fac=meshFac({side:'player',fac:W.player.fac,cls,tiers:tiers||{},tune:tune||{}})}catch(e){}let rad=CLASSES[cls]&&CLASSES[cls].radius||12;try{rad=shipStats(P.faction,cls,tiers||{},tune||{}).radius}catch(e){}return lrHull(fac,cls,rad)}catch(e){lrErr(e);return null}}
+function drHull(cls,tiers,tune,cvm){const P=S.player;try{let fac=P.faction;try{fac=meshFac({side:'player',fac:W.player.fac,cls,tiers:tiers||{},tune:tune||{}})}catch(e){}let rad=CLASSES[cls]&&CLASSES[cls].radius||12;try{rad=shipStats(P.faction,cls,tiers||{},tune||{}).radius}catch(e){}return lrHull(fac,cls,rad,cls==='corvette'&&cvm?{cvm}:null)}catch(e){lrErr(e);return null}}
 function drStored(R,P){return(P.ships||[]).filter(r=>r&&(!r.at||r.at===R.sid)).slice(0,BAY_MAX)}
 function drSlip(R){try{if(R.owner!=='player')return S.events.find(e=>(e.type==='escbuild'||e.type==='frigbuild')&&e.sector===R.sid&&e.stage==='building'&&e.att===R.owner)||null;const k=yardKeyOf(R);return S.events.find(e=>(e.type==='escbuild'||e.type==='frigbuild')&&e.att===k&&e.stage==='building')||null}catch(e){return null}}
 function drFrame(R){const SE=W.stationEnt,c=SE||R,a=(prHash('drf'+R.sid)%6283)/1000,dx=Math.cos(a),dz=Math.sin(a),rad=(SE&&SE.st&&SE.st.radius)||220;
@@ -64,7 +64,7 @@ function drStoreCap(R){return 240*(1+(devOf(R).store||0))+(hasB(R,'storage')?600
 // ---- the plan
 function drPlan(H){const R=H.R,P0=S.player,d=devOf(R),pub=R.owner!=='player',big=pub&&R.kind!=='depot',pst=!!R.pst||pub,lvl=pub?(big?5:2):pst?staLvl(R):0,B=k=>pub?(big||k==='market'||k==='storage'):pst&&hasB(R,k),role=drRole(R,P0),own=role==='owner'||pub,F=IW.F,F2=2*IW.F,W0=DRM.W,hav=R.owner==='pirate';
   const S0=iwStyle(R.owner,pub?0:pst?.3+.14*lvl:0,R.pid||'me'),P=iwPlan(S0,prHash('dr'+R.sid)%997),HZ=[.95,.64,.1],nm=(k,def)=>iwName(S0,k,def);
-  const me=H.me||{hw:6,hl:8,lw:1.6,ll:6,top:5,y:1.5},st=own?drStored(R,P0).map(r=>({r,h:drHull(r.cls,r.tiers,r.tune)})).filter(x=>x.h):[];
+  const me=H.me||{hw:6,hl:8,lw:1.6,ll:6,top:5,y:1.5},st=own?drStored(R,P0).map(r=>({r,h:drHull(r.cls,r.tiers,r.tune,r.cvm)})).filter(x=>x.h):[];
   const hgL=d.hangar||0,fcl=['interceptor','striker','heavy'].filter(c=>CLASSES[c]).slice(0,Math.max(1,Math.min(3,hgL))),fh=fcl.map(c=>drHull(c)).filter(Boolean);
   let fw=6,fl=7,ft=4;for(const h of fh){fw=Math.max(fw,h.hw+.8);fl=Math.max(fl,h.hl+.8);ft=Math.max(ft,h.top-.95+1.2)}
   let sw=0,sl=0,stop=0;for(const x of st){sw=Math.max(sw,x.h.hw+1);sl=Math.max(sl,x.h.hl+1);stop=Math.max(stop,x.h.top)}
