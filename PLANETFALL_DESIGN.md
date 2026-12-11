@@ -8408,6 +8408,17 @@ Matt: "Make sure the player faction (once created) shows up on the allegiance or
   before; `src/persist/990_pfrel.js` adds the declared factions.
 - Code: `relSides`, `relBandX` and friends in `106_leaders.js`. Test: `tools/tests/pfrelboards.py` (on `test/index.html`).
 
+### Payload Bay torpedoes on the missile-weapon key (Matt, 11 Dec 2026; persistent test copy only)
+Matt: "I have a payload bay armed, and its only cycling through missiles and swarm pods. It should cycle through to torpedoes as
+well." Cause: the 2 key's cycle (`930_wpncycle.js`) lists only the hull's own launchers (its rack, swarm pods, a scout's darts); a
+corvette's Payload Bay torpedoes were fired only by the bay's gunner (AI, or you in its seat), so the pilot could never pick them.
+Now (`src/persist/1002_baytorp.js`) a corvette with a Payload Bay adds **Bay torpedoes** to the cycle. With it picked, the launch key
+(C, middle-click, the mining key) fires one of the bay's torpedoes at the locked target, taken from the first bay that has one (the
+same 4 a bay the gunner uses, rearmed full at any dock); the HUD label shows how many are left. As in the gunner's seat, torpedoes
+go only at a station, outpost, works or capital ship (a ship is refused with a hint to cycle back). A guest's launch is sent to the
+host (`{t:'msl',k:'cvt'}`) and taken from the guest's pilot record there. Test: `tools/tests/mp_cvbaytorp.py test/index.html`.
+Found on the way, not fixed: the host's stand-in ship for a guest's corvette (`MP.rp[pid]`) carries no `cvm`, so `cvGunners`
+finds no Weapons or Payload Bay on it and a guest's AI gunners never fire on the host.
 ### A guest's corvette keeps its line and its Armour Bay (Matt, 11 Dec 2026; persistent test copy only)
 Matt: "I bought the Mastiff, but I'm in an Egret when I launched", then "My shields and hull are flickering up and down (I have an armour module loaded)". Two bugs, both fixed in `src/persist/996_cvline.js`; test `tools/tests/mp_cvline.py` (a Halcyon guest buys a Varkesh corvette at a freeport yard, fits an Armour Bay, launches).
 - **Wrong hull.** A freeport yard rolls each hull to one power's line; buying another power's corvette there moves the pilot's design line (`P.faction`) on the host, and the guest's pilot record follows by sync. But the guest's own ship (`W.player.fac`) kept the line it was made with (only the Freehold had a check for this), so the guest drew and statted an Egret while the host flew a Mastiff. Now every frame a pilot's own ship takes its pilot's line when the two differ (not in Unbound galaxies).
@@ -8426,7 +8437,7 @@ Matt: "The guns on Bloom nodes and Hive etc should look like spitters not like g
 - **Untouched:** turret counts, positions, sub-targets, damage, range, aim, and the shot itself (`sty` stays 'turret', which the hit logic reads).
 - Before/after sheets: `/mnt/project-files/spitters/`, made by `tools/previews/spitters_game.js` (Node Playwright; page, output folder, tag) and `tools/previews/spitters_sheet.py`.
 ### Deeds, the deed broker and the depot black-market jobs: built (Matt, 11 Dec 2026; persistent test copy only)
-Builds "Agreed: how a player power gets a system in a full galaxy" (`src/persist/1002_deeds.js`; values in `DL` and `DLB`).
+Builds "Agreed: how a player power gets a system in a full galaxy" (`src/persist/1005_deeds.js`; values in `DL` and `DLB`).
 - **The deed broker** is a vendor on foot (vendor 5, a booth in the concourse) at every power's capital and every freeport. A
   power's capital sells that power's deeds; a freeport sells the Compact's rebel and Brood deeds and lists every power's deed
   for sale with where to buy it. Paid from the company treasury when it is funded, else from the pilot's credits.

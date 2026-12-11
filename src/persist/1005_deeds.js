@@ -1,4 +1,4 @@
-//@src persist/1002_deeds.js
+//@src persist/1005_deeds.js
 // Deeds: how a player power gets a system in a full galaxy (Matt, 11 Dec 2026; PLANETFALL_DESIGN.md, "Agreed: how a player power
 // gets a system in a full galaxy"). Persistent galaxy only (S.glen==='persist'). Numbers in DL as agreed ("Numbers work").
 // Nothing is made: a deed moves credits (buyer to seller) and a base's ownership; its store either goes with it, paid at market
@@ -68,7 +68,7 @@ function dlTick(){if(!dlOn()||NET.cl)return;for(const d of dlDeeds()){const R=S.
     if(d.st==='wait'){if(!R){d.st='hold';d.until=S.T+DL.hold;keyFeed(d.pid,`⚑ The Bloom Node in ${DEF[d.sid].name} is gone: your deed holds the system for ${Math.round(DL.hold/3600)} hours. Bring a Depot Kit.`,'good')}else if(R.owner!=='brood'){d.st='lapsed';keyFeed(d.pid,`Your Brood deed to ${DEF[d.sid].name} lapsed: ${sideName(R.owner)} took the system first.`,'warn')}}
     else if(d.st==='hold'){if(R&&R.owner==='player'&&(R.pid||'me')===d.pid)d.st='used';else if(S.T>=d.until){d.st='lapsed';keyFeed(d.pid,`Your Brood deed to ${DEF[d.sid].name} lapsed: nothing was built in time.`,'warn')}}}
   const L=dlDeeds();if(L.length>80)S.deeds=L.filter(d=>d.st==='wait'||d.st==='hold'||S.T-d.T<86400)}
-TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(S&&S.T>=(S.dlT||0)){S.dlT=S.T+10;dlTick()}}catch(e){console.error(e)}return r},'1002_deeds');
+TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(S&&S.T>=(S.dlT||0)){S.dlT=S.T+10;dlTick()}}catch(e){console.error(e)}return r},'1005_deeds');
 // nobody else builds in a held system: the powers and the Brood (canBuildIn), other pilots (a Depot or a Lair)
 {const o=canBuildIn;canBuildIn=function(sid,side){try{if(dlOn()&&side!=='player'&&dlHold(sid))return false}catch(e){}return o.apply(this,arguments)}}
 function dlHoldWhy(P,sid){const d=dlOn()&&dlHold(sid);return d&&d.pid!==pkeyOf(P)?`A company holds the deed to ${DEF[sid].name}: nobody else may build here for ${fmtT(d.until-S.T)}.`:''}
@@ -115,7 +115,7 @@ function dlbPost(){const L=bmoAll(),T=S.T,terr={};for(const f of FAC_IDS)terr[f]
       const R=C[Math.floor(Math.random()*C.length)];L.push({id:S.nextId++,k,by:f,sid:R.sid,owner:R.owner,opid:R.pid||null,pay,T0:T,until:T+DLB.life,taker:null})}}}
 function dlbTick(){if(!dlOn()||NET.cl||S.unb||!S.econ)return;const L=bmoAll();for(let i=L.length-1;i>=0;i--){const x=L[i];if(x.k!=='blow'&&x.k!=='flip')continue;const R=S.stations[x.sid];if(S.T>x.until||!R||R.owner!==x.owner||!dlbOwnerFought(x.by,R))L.splice(i,1)}
   if(S.T>=(S.dlbT||0)){S.dlbT=S.T+DLB.every;dlbPost()}}
-TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(S&&S.T>=(S.dlbT2||0)){S.dlbT2=S.T+30;dlbTick()}}catch(e){console.error(e)}return r},'1002_deeds');
+TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(S&&S.T>=(S.dlbT2||0)){S.dlbT2=S.T+30;dlbTick()}}catch(e){console.error(e)}return r},'1005_deeds');
 function dlbName(x){const R=S.stations[x.sid];return R?R.name:DEF[x.sid].name}
 function dlbOwnerName(x){if(x.owner==='player'){const O=xPilotOfKey(x.opid||'me'),F=O&&facFounder(O);return F&&F.decl?F.decl.name:'a company'}return sideName(x.owner)}
 {const o=bmoTake;bmoTake=function(P,id){const x=bmoAll().find(y=>String(y.id)===String(id));if(!x||(x.k!=='blow'&&x.k!=='flip'))return o.apply(this,arguments);if(x.taker&&!bmoKeyOk(x.taker,P))return'Someone else has taken it.';x.taker=pkeyOf(P);if(x.sid!==P.sector)P.route=x.sid;
@@ -126,7 +126,7 @@ function dlbOwnerName(x){if(x.owner==='player'){const O=xPilotOfKey(x.opid||'me'
     const title=x.k==='blow'?`Blow up ${esc(dlbName(x))}`:`Flip ${esc(dlbName(x))}`,sub=`for ${esc(bmoClientName(x.by))} · ${esc(DEF[sid].name)} (${esc(who)}) · ${x.k==='blow'?'Severe heat with its owner':'heat only if you are seen'}`;
     const det=x.k==='blow'?`${esc(bmoClientName(x.by))} wants the depot gone. Destroy it with you in the system after taking the contract: ${fmt(x.pay)} cr. The system is then open to build in.`
       :`${esc(bmoClientName(x.by))} wants the depot, quietly. Dock there, go through the service door, reach the command console and hack it: the depot flies ${esc(bmoClientName(x.by))}'s flag and ${fmt(x.pay)} cr is yours. Seen, ${esc(who)} knows your face.`;
-    out.push({id:'bk:'+x.id,bm:1,by:x.by,sid,ty:x.k==='blow'?'fight':'scout',title,sub:mine?`your contract · ${sub}`:sub,hops:h,where:h?`${h} jump${h>1?'s':''}`:'here',payN:x.pay,pay:`${fmt(x.pay)} cr`,btn:mine?(sid!==P.sector?['croute',sid,'Set course']:null):['bmotake',x.id,'Take the contract'],detail:()=>`<p class="note" style="margin:0">${det}</p>`})}}catch(e){console.error(e)}return out},'1002_deeds');}
+    out.push({id:'bk:'+x.id,bm:1,by:x.by,sid,ty:x.k==='blow'?'fight':'scout',title,sub:mine?`your contract · ${sub}`:sub,hops:h,where:h?`${h} jump${h>1?'s':''}`:'here',payN:x.pay,pay:`${fmt(x.pay)} cr`,btn:mine?(sid!==P.sector?['croute',sid,'Set course']:null):['bmotake',x.id,'Take the contract'],detail:()=>`<p class="note" style="margin:0">${det}</p>`})}}catch(e){console.error(e)}return out},'1005_deeds');}
 // blow up: done when the depot is destroyed (by anyone) with the taker in the system
 {const o=razeStation;razeStation=function(sid,by){const R=S.stations[sid];const r=o.apply(this,arguments);try{if(dlOn()&&R&&S.stations[sid]!==R){const L=bmoAll();for(let i=L.length-1;i>=0;i--){const x=L[i];if(x.k!=='blow'||x.sid!==sid)continue;L.splice(i,1);
       const P=x.taker?xPilotOfKey(x.taker):null;if(!P||P.sector!==sid)continue;const got=payKey(x.taker,bmoClientW(x.by),x.pay);if(FAC_IDS.includes(x.owner))bmoHeat(P,x.owner,'Severe','a depot blown up');keyFeed(x.taker,`💥 Contract done: ${DEF[sid].name}'s depot is gone. ${bmoClientName(x.by)} pays +${fmt(got)} cr.`,'good')}}}catch(e){console.error(e)}return r}}

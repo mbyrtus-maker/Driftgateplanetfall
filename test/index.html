@@ -41176,7 +41176,7 @@ function fwDraw(H,rel,t){const Pl=H.Pl;if(!Pl||!Pl.props)return;if(!Pl._fw||Pl._
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'5d59c77276',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'0ae7c691ac',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
@@ -43143,7 +43143,36 @@ let _spitB=null;
       sprite(x2+sx*ca+tx*sa+dx*st,y2+sy*ca+ty*sa+dy*st,z2+sz*ca+tz*sa+dz*st,R*(.95+.18*Math.sin(t*11+i*2+ph)),G1,.7*a)}
     sprite(x2,y2,z2,R*.75,G2,.8*a);sprite(x2,y2,z2,R*.3,[1,1,.85],.55*a)}}
 
-//@src persist/1002_deeds.js
+// ==== A corvette's Payload Bay torpedoes on the missile-weapon key (Matt, 11 Dec 2026; persistent test copy only)
+// Matt: "I have a payload bay armed, and its only cycling through missiles and swarm pods. It should cycle through to torpedoes
+// as well." The cycle key (930_wpncycle.js) offered only the hull's own rack and swarm pods; a Payload Bay's torpedoes were fired
+// only by its gunner (AI, or you in its seat). Now a corvette with a Payload Bay fitted adds "Bay torpedoes" to the cycle: with it
+// picked, the launch key fires one of the bay's torpedoes at the locked target, taken from the first bay that has one (the same
+// load the gunner uses: 4 a bay, rearmed full at any dock). As in the gunner's seat, torpedoes go only at a station, outpost,
+// works or capital ship. A guest's launch runs on the host (k:'cvt'), taken from the guest's pilot record there (S.pilots[pid].cva: the host's
+// stand-in ship for a guest's corvette carries no fit of its own).
+function btBays(P){if(!P||P.cls!=='corvette')return[];const K=(typeof cvKit==='function'&&cvKit(null,S.unb?'pirate':P.faction))||cvFit(P.cvm);const L=[];for(let i=0;i<3;i++)if(K[i]==='payload')L.push(i);return L}
+function btLeft(P){let n=0;for(const i of btBays(P))n+=cvBayLoad(P,i).torp||0;return n}
+function btTake(X,bays){for(const i of bays){const a=cvBayLoad(X,i);if((a.torp||0)>0){a.torp--;return true}}return false}
+function btBig(T){return!!T&&(T.type!=='ship'||T.role==='frigate'||!!T.tok)}
+{const o=mslOpts;mslOpts=function(P){const L=o.apply(this,arguments);if(btBays(P).length&&!L.includes('cvtorp'))L.push('cvtorp');return L}}
+{const o=mslName;mslName=function(P,k){if(k==='cvtorp')return'Bay torpedoes';return o.apply(this,arguments)}}
+function btFire(){if(!W||!running||S.player.docked||W.dead||W.docking)return;const P=S.player,p=W.player,L=W.lock;if(!p)return;
+  if(jamDark(p)){flash('Jammed: launchers dark.',true);return}if(p.stealth)return;if(p.landed||(p.boot&&W.t<p.boot)){flash(p.landed?'Systems are powered down. Lift off first (F).':'Systems rebooting…',true);return}
+  const bays=btBays(P);if(!bays.length)return;if(!btLeft(P)){flash('No torpedoes left in the Payload Bay: it rearms at any dock.',true);return}
+  if(!L.locked||!L.ref){flash(lockable(W.tgt)?'No lock yet. Keep the target inside the lock ring.':'Target a hostile station, outpost, works or capital ship first.',true);return}
+  if(!btBig(L.ref)){flash('Bay torpedoes are for stations, outposts, works and capital ships. Cycle to missiles or swarm pods for ships.',true);return}
+  if(W.mslCd>0)return;W.mslCd=1.2;btTake(P,bays);
+  if(NET.cl){netSend({t:'msl',tg:netTid(L.ref),k:'cvt'});SFX.missile(1,true)}else launchMissile(p,L.ref,P.tiers.weapon,'torpedo',0,true);
+  flash(`Bay torpedo away. ${btLeft(P)} left.`)}
+{const o=fireMissile;fireMissile=function(){const P=S&&S.player;if(P&&P.cls==='corvette'&&mslSel(P)==='cvtorp')return btFire();return o.apply(this,arguments)}}
+// the host launches a guest's bay torpedo from its own copy of the guest's bay
+{const o=hMissile;hMissile=function(pid,m){if(m&&m.k==='cvt'){const e=MP.rp[pid],P=S.pilots[pid];if(!e||!P||P.cls!=='corvette')return;inW(worldOf(e),()=>{const T=resolveTgt(String(m.tg));if(!T||T===e||!btBig(T))return;
+    const bays=btBays(P);if(!btTake(P,bays))return;runAs(pid,()=>launchMissile(e,T,P.tiers.weapon,'torpedo',0,true))});return}return o.apply(this,arguments)}}
+// the HUD shows how many are left while bay torpedoes are picked
+{HUD_H.on(null,o=>function(){const r=o.apply(this,arguments);try{const P=S&&S.player;if(W&&W.player&&P&&!P.docked&&P.cls==='corvette'&&mslSel(P)==='cvtorp'){const el=$('hMslL');if(el)el.textContent=`▸ Bay torpedoes ${btLeft(P)}`}}catch(e){}return r},'1002_baytorp')}
+
+//@src persist/1005_deeds.js
 // Deeds: how a player power gets a system in a full galaxy (Matt, 11 Dec 2026; PLANETFALL_DESIGN.md, "Agreed: how a player power
 // gets a system in a full galaxy"). Persistent galaxy only (S.glen==='persist'). Numbers in DL as agreed ("Numbers work").
 // Nothing is made: a deed moves credits (buyer to seller) and a base's ownership; its store either goes with it, paid at market
@@ -43213,7 +43242,7 @@ function dlTick(){if(!dlOn()||NET.cl)return;for(const d of dlDeeds()){const R=S.
     if(d.st==='wait'){if(!R){d.st='hold';d.until=S.T+DL.hold;keyFeed(d.pid,`⚑ The Bloom Node in ${DEF[d.sid].name} is gone: your deed holds the system for ${Math.round(DL.hold/3600)} hours. Bring a Depot Kit.`,'good')}else if(R.owner!=='brood'){d.st='lapsed';keyFeed(d.pid,`Your Brood deed to ${DEF[d.sid].name} lapsed: ${sideName(R.owner)} took the system first.`,'warn')}}
     else if(d.st==='hold'){if(R&&R.owner==='player'&&(R.pid||'me')===d.pid)d.st='used';else if(S.T>=d.until){d.st='lapsed';keyFeed(d.pid,`Your Brood deed to ${DEF[d.sid].name} lapsed: nothing was built in time.`,'warn')}}}
   const L=dlDeeds();if(L.length>80)S.deeds=L.filter(d=>d.st==='wait'||d.st==='hold'||S.T-d.T<86400)}
-TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(S&&S.T>=(S.dlT||0)){S.dlT=S.T+10;dlTick()}}catch(e){console.error(e)}return r},'1002_deeds');
+TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(S&&S.T>=(S.dlT||0)){S.dlT=S.T+10;dlTick()}}catch(e){console.error(e)}return r},'1005_deeds');
 // nobody else builds in a held system: the powers and the Brood (canBuildIn), other pilots (a Depot or a Lair)
 {const o=canBuildIn;canBuildIn=function(sid,side){try{if(dlOn()&&side!=='player'&&dlHold(sid))return false}catch(e){}return o.apply(this,arguments)}}
 function dlHoldWhy(P,sid){const d=dlOn()&&dlHold(sid);return d&&d.pid!==pkeyOf(P)?`A company holds the deed to ${DEF[sid].name}: nobody else may build here for ${fmtT(d.until-S.T)}.`:''}
@@ -43260,7 +43289,7 @@ function dlbPost(){const L=bmoAll(),T=S.T,terr={};for(const f of FAC_IDS)terr[f]
       const R=C[Math.floor(Math.random()*C.length)];L.push({id:S.nextId++,k,by:f,sid:R.sid,owner:R.owner,opid:R.pid||null,pay,T0:T,until:T+DLB.life,taker:null})}}}
 function dlbTick(){if(!dlOn()||NET.cl||S.unb||!S.econ)return;const L=bmoAll();for(let i=L.length-1;i>=0;i--){const x=L[i];if(x.k!=='blow'&&x.k!=='flip')continue;const R=S.stations[x.sid];if(S.T>x.until||!R||R.owner!==x.owner||!dlbOwnerFought(x.by,R))L.splice(i,1)}
   if(S.T>=(S.dlbT||0)){S.dlbT=S.T+DLB.every;dlbPost()}}
-TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(S&&S.T>=(S.dlbT2||0)){S.dlbT2=S.T+30;dlbTick()}}catch(e){console.error(e)}return r},'1002_deeds');
+TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(S&&S.T>=(S.dlbT2||0)){S.dlbT2=S.T+30;dlbTick()}}catch(e){console.error(e)}return r},'1005_deeds');
 function dlbName(x){const R=S.stations[x.sid];return R?R.name:DEF[x.sid].name}
 function dlbOwnerName(x){if(x.owner==='player'){const O=xPilotOfKey(x.opid||'me'),F=O&&facFounder(O);return F&&F.decl?F.decl.name:'a company'}return sideName(x.owner)}
 {const o=bmoTake;bmoTake=function(P,id){const x=bmoAll().find(y=>String(y.id)===String(id));if(!x||(x.k!=='blow'&&x.k!=='flip'))return o.apply(this,arguments);if(x.taker&&!bmoKeyOk(x.taker,P))return'Someone else has taken it.';x.taker=pkeyOf(P);if(x.sid!==P.sector)P.route=x.sid;
@@ -43271,7 +43300,7 @@ function dlbOwnerName(x){if(x.owner==='player'){const O=xPilotOfKey(x.opid||'me'
     const title=x.k==='blow'?`Blow up ${esc(dlbName(x))}`:`Flip ${esc(dlbName(x))}`,sub=`for ${esc(bmoClientName(x.by))} · ${esc(DEF[sid].name)} (${esc(who)}) · ${x.k==='blow'?'Severe heat with its owner':'heat only if you are seen'}`;
     const det=x.k==='blow'?`${esc(bmoClientName(x.by))} wants the depot gone. Destroy it with you in the system after taking the contract: ${fmt(x.pay)} cr. The system is then open to build in.`
       :`${esc(bmoClientName(x.by))} wants the depot, quietly. Dock there, go through the service door, reach the command console and hack it: the depot flies ${esc(bmoClientName(x.by))}'s flag and ${fmt(x.pay)} cr is yours. Seen, ${esc(who)} knows your face.`;
-    out.push({id:'bk:'+x.id,bm:1,by:x.by,sid,ty:x.k==='blow'?'fight':'scout',title,sub:mine?`your contract · ${sub}`:sub,hops:h,where:h?`${h} jump${h>1?'s':''}`:'here',payN:x.pay,pay:`${fmt(x.pay)} cr`,btn:mine?(sid!==P.sector?['croute',sid,'Set course']:null):['bmotake',x.id,'Take the contract'],detail:()=>`<p class="note" style="margin:0">${det}</p>`})}}catch(e){console.error(e)}return out},'1002_deeds');}
+    out.push({id:'bk:'+x.id,bm:1,by:x.by,sid,ty:x.k==='blow'?'fight':'scout',title,sub:mine?`your contract · ${sub}`:sub,hops:h,where:h?`${h} jump${h>1?'s':''}`:'here',payN:x.pay,pay:`${fmt(x.pay)} cr`,btn:mine?(sid!==P.sector?['croute',sid,'Set course']:null):['bmotake',x.id,'Take the contract'],detail:()=>`<p class="note" style="margin:0">${det}</p>`})}}catch(e){console.error(e)}return out},'1005_deeds');}
 // blow up: done when the depot is destroyed (by anyone) with the taker in the system
 {const o=razeStation;razeStation=function(sid,by){const R=S.stations[sid];const r=o.apply(this,arguments);try{if(dlOn()&&R&&S.stations[sid]!==R){const L=bmoAll();for(let i=L.length-1;i>=0;i--){const x=L[i];if(x.k!=='blow'||x.sid!==sid)continue;L.splice(i,1);
       const P=x.taker?xPilotOfKey(x.taker):null;if(!P||P.sector!==sid)continue;const got=payKey(x.taker,bmoClientW(x.by),x.pay);if(FAC_IDS.includes(x.owner))bmoHeat(P,x.owner,'Severe','a depot blown up');keyFeed(x.taker,`💥 Contract done: ${DEF[sid].name}'s depot is gone. ${bmoClientName(x.by)} pays +${fmt(got)} cr.`,'good')}}}catch(e){console.error(e)}return r}}
