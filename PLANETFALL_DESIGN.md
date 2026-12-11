@@ -8365,3 +8365,19 @@ when it has jobs; a new type starts on its All; anything unmatched is Other.
 - **Mine:** Ore contracts, Maker quotas, Salvage. **Scout:** Beacons, Recon, Surveys. **Depot:** Convoys, Pickets, Sweeps, Recoveries.
 - **Corvette:** Combat, Frontier, Intel, Black market, Field (the contract's kind). Corvette jobs still show in any hull, marked "Needs a corvette".
 Each job keeps its own kind outside the board. Test: `tools/tests/jobcats.py`.
+### A new company Depot is protected for two days (Matt, 11 Dec 2026; built in the persistent test copy)
+Matt: "A players new depot should probably get a couple of days of protection since its very likely there's large factions in
+the game." Part of "Agreed: how a player power gets a system in a full galaxy". Persistent galaxy only (`src/persist/982_newdepot.js`).
+- **Which bases:** every Depot a company builds (from a Depot Kit, or a Lair raised to a Depot). A base taken by force (stormed,
+  or flipped once that is built) gets the existing 2-hour capture hold (`948_comeback.js`) instead. Bought deeds, once built,
+  should take this protection too.
+- **How long:** 48 hours of galaxy time (`NDP.t`). The server's galaxy runs in real time and doesn't pause while the owner is
+  offline, so it is 48 real hours from the build, not 48 hours of the owner's play.
+- **What it means:** no side, AI or player, can hurt, take or get inside it. It is off every AI strike list (`R.grace`: planned
+  offensives and Brood surges, plus campaign targets), no capital lays siege to it, no gun damages it (its shield holds), it
+  can't be captured or razed (the Unbound's raids included), and it can't be assaulted, boarded or sabotaged (no sabotage
+  schemes name it either). The dock's Depot room already shows "SAFE FROM STRIKES" with the time left.
+- **Ends early if its owner strikes first:** the owning pilot damaging another side's station (a power's, a freeport's or
+  another company's; not the Brood's or the Unbound's, so clearing the Brood is free) ends the protection of all their Depots.
+- The live game's 20-minute first-Depot grace (`484_freeminers.js`) is unchanged.
+- Test: `tools/tests/persist_newdepot.js`.
