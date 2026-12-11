@@ -7401,7 +7401,7 @@ the suite scans. Test: `tools/tests/mp_cvanom.py` (faked link and `DG_PERSIST=1`
 
 ### The Brood surges at a power reaching 20 systems (10 Dec 2026)
 Matt, 9 Dec 2026 (PT): "When a power moves from 16 systems into 20 the brood should attack that power with a surge." Built in
-`src/persist/951_surgelead.js` (persistent build only): a power reaching `SURGELD.at` (20) systems sets off a Brood surge against
+`src/persist/952_surgelead.js` (persistent build only): a power reaching `SURGELD.at` (20) systems sets off a Brood surge against
 its system on the edge of Brood space, whatever the surge meter holds (built from the Brood's stores like any surge, empties the
 meter). Once per climb: the power must fall back to `SURGELD.rearm` (16) to set off another. It waits while another surge is live, while
 the power has no system next to Brood space, or while the Brood can't field a winning wave (retry every 2 min); it skips the 30-minute
@@ -7435,7 +7435,7 @@ at 20 to 22 systems. The sims record firings as `sld` ([seconds, power, systems]
   (build.py keeps EARLY.txt support). `954_broodstart.js`: a new persistent galaxy roots one ordinary Bloom Node in one of the five
   deep systems around the Bloom, at random, paid from the Brood's starting stores. Smoke (6 galaxies, 6 h): 2 runaways, 4 normal.
 - **No surges** (Matt, 10 Dec 2026: "Let's remove the surges."): `960_nosurge.js` stops both the meter surges and the leader surges in
-  the persistent build (`951_surgelead.js` stays in the source but never fires). PC 12,000 floor with the heartland: Brood 23 of 27;
+  the persistent build (`952_surgelead.js` stays in the source but never fires). PC 12,000 floor with the heartland: Brood 23 of 27;
   across 5,000/8,000/12,000 the Brood reached about 36 systems by hour 3 every time, the floor only changing how long it held them.
 
 ### Brood boom or bust: what decides it (10 Dec 2026)
@@ -7590,7 +7590,7 @@ Matt: "Point defense can be upgraded by +2% per grade. Main cannons can increase
 Matt: "Have fable add the visual for point defense and wire them up for sub targeting." This is the visible half of the
 torpedo baseline ("Torpedo baseline: one damage, point defence as a %"): that note sets each target's point-defence % and
 scales it by the share of its mounts still working; this one puts the mounts on the hulls and makes them targets. Code:
-`src/js/925_pdmounts.js`. Nothing here sets a %, a torpedo's damage or a torpedo count.
+`src/js/921_pdmounts.js`. Nothing here sets a %, a torpedo's damage or a torpedo count.
 
 **How a mount looks.** A six-barrel rotary gun under a white radome, on a turntable with a yoke, in its owner's colours;
 the Brood grow a spore gland (a mound of flesh with bone spurs, a blistered sac, a chitin nozzle with a lit throat). A mount
@@ -7653,13 +7653,13 @@ Matt set the roles, and kept the new results as they stand ("Nope that's accurat
 Measured and not adopted: carrier bombers carrying 3 torpedoes (destroyer ~88% killed) and carriers taking half damage from capital guns (made little difference alone).
 
 ### Bloom Nodes grow from L1 to L3 (10 Dec 2026)
-Matt: "put bloom nodes on a timer, they start equivalent to a l1 depot and grow to equal a l3 depot." *Superseded: the earlier "Bloom Nodes are L3 Depots" (torpedo baseline) now applies only to a grown node.* A node is an L1 depot when it takes root (5 torpedo hits, PD 30%), L2 after 1 hour (7, 35%) and L3 after 2 hours (9, 40%), `TB.grow=7200` s of game time in `922_torpbase.js`. Its guns, gun range and garrison follow the same level, as for a power's depot (they all read `depotLevel`). The Brood's own node upgrades (defence, armour) still count: a node stands at whichever level is higher, never above L3. Age is stamped by the strategic tick the first time it sees the depot held by the Brood; a captured depot that turns Brood starts again at L1; nodes already standing when a saved galaxy loads count as grown. The 2-hour growth was my pick (Matt gave no length).
+Matt: "put bloom nodes on a timer, they start equivalent to a l1 depot and grow to equal a l3 depot." *Superseded: the earlier "Bloom Nodes are L3 Depots" (torpedo baseline) now applies only to a grown node.* A node is an L1 depot when it takes root (5 torpedo hits, PD 30%), L2 after 1 hour (7, 35%) and L3 after 2 hours (9, 40%), `TB.grow=7200` s of game time in `920_torpbase.js`. Its guns, gun range and garrison follow the same level, as for a power's depot (they all read `depotLevel`). The Brood's own node upgrades (defence, armour) still count: a node stands at whichever level is higher, never above L3. Age is stamped by the strategic tick the first time it sees the depot held by the Brood; a captured depot that turns Brood starts again at L1; nodes already standing when a saved galaxy loads count as grown. The 2-hour growth was my pick (Matt gave no length).
 
 ### PC re-measure, first results (10 Dec 2026)
 Escort beats a carrier with its wing 62–65% on the PC re-measure (the escort's guns strip the wing). Matt keeps it: "Its almost 50/50 and makes an interesting rock paper scissors scenario with capitals." Destroyer beats escort 75–78% and a carrier 53–78%; carrier against carrier draws ~90%.
 
 ### Carrier cannon (10 Dec 2026)
-Matt: "will call it carrier cannons 1/2 damage of a battery". Every carrier (the powers' and the Brood's) carries one main gun at half a main battery's damage: 150 a hit every 7 s, 2.6 km, capitals and stations only (`922_torpbase.js`, `BATT.n.carrier=1`, `BATT.carK=.5`). The Ravager keeps its three full batteries. Before building, one full battery measured: carrier with its wing beat a destroyer ~80% and an escort 100%. Measured with the half cannon (simfast caps, 24 fights each, both sides): carrier with its wing v destroyer, carrier wins ~56% (79% / 33%); v escort, carrier wins ~75% (79% / 71%); carrier v carrier now ends in a kill (63% / 38%, 82 s, was ~90% draws); a wingless carrier still loses to a destroyer 100%.
+Matt: "will call it carrier cannons 1/2 damage of a battery". Every carrier (the powers' and the Brood's) carries one main gun at half a main battery's damage: 150 a hit every 7 s, 2.6 km, capitals and stations only (`920_torpbase.js`, `BATT.n.carrier=1`, `BATT.carK=.5`). The Ravager keeps its three full batteries. Before building, one full battery measured: carrier with its wing beat a destroyer ~80% and an escort 100%. Measured with the half cannon (simfast caps, 24 fights each, both sides): carrier with its wing v destroyer, carrier wins ~56% (79% / 33%); v escort, carrier wins ~75% (79% / 71%); carrier v carrier now ends in a kill (63% / 38%, 82 s, was ~90% draws); a wingless carrier still loses to a destroyer 100%.
 The PC re-measure of 10 Dec measured carriers without the cannon: carrier jobs need re-running before the tables are refitted.
 
 ### Plan: galaxy run to three Ascendancies, watching capitals and the economy (10 Dec 2026, proposed)
@@ -7675,7 +7675,7 @@ Matt: "Plan a galaxy sim next with 3 ascendancies. And we want to watch capital 
 The PC re-measure (all 12 steps, `tools/remeasure.js`, finished 4:23 PM), with the 169 carrier jobs re-run on the carrier-cannon build (`tools/remeasure_carrier.js`), refitted with `fit_live.py assemble2` + `fit` and `build_siege_table.js`. One set was broken on the PC: 199 of 275 Unbound sieges (`unb_s`) counted as instant wins (0 s, station untouched), apparently a raid flag already set on the target before the trial; the harness now clears it (`calib_siege.py`, 2680ad3). Matt chose not to re-run it ("don't bother rerun just move on to galaxy results and check unbound in it"), so those 199 rows keep their previous fit's values; the other 76 are new. Unbound behaviour is checked in the next galaxy run instead. Lone carriers now take depots and Bloom Nodes 74–100% (the cannon fires on stations; Matt kept it).
 
 ### Unbound plunder fits in their holds (10 Dec 2026)
-Galaxy run (PC, 20 × 192 h, e09dfc6): about 1,270 Unbound raids a galaxy, a full assault carrying off ~1,800 t (10% of the owner's whole faction stock, `UNBRAID.share`), 1.6M t and ~43M cr of goods a galaxy. Matt: fix the Unbound plunder first. Now (`928_unbhold.js`) a raid takes at most what the raiders can hold: the summed holds of the Unbound ships in the system live (a capital 400 t), or of the assault's ships out of view (the offensive's `cls`), at least 40 t, never more than the 10% share; spread across the goods in proportion as before, shipped by `frShip` as before. Check: a Varkesh depot with 39,710 t in stock, four-ship assault (2 Raiders, Corsair, Plunderer): 348 t taken (was ~3,970 t).
+Galaxy run (PC, 20 × 192 h, e09dfc6): about 1,270 Unbound raids a galaxy, a full assault carrying off ~1,800 t (10% of the owner's whole faction stock, `UNBRAID.share`), 1.6M t and ~43M cr of goods a galaxy. Matt: fix the Unbound plunder first. Now (`929_unbhold.js`) a raid takes at most what the raiders can hold: the summed holds of the Unbound ships in the system live (a capital 400 t), or of the assault's ships out of view (the offensive's `cls`), at least 40 t, never more than the 10% share; spread across the goods in proportion as before, shipped by `frShip` as before. Check: a Varkesh depot with 39,710 t in stock, four-ship assault (2 Raiders, Corsair, Plunderer): 348 t taken (was ~3,970 t).
 
 ### Halcyon's treasury: a farmable home world and a refit reserve (10 Dec 2026)
 Galaxy run (PC, 20 × 192 h): Halcyon's treasury drained 1.8M → 0.15M while Varkesh and Ostrova piled up 17–25M. Trace (one galaxy, 36 h): nearly all of a power's income is colony tax (`coMint`, new money). Halcyon's home colony, Calder, was a rock world, which can't farm Food; Varkesh's (Vorhaal, jungle) and Ostrova's (Thalassa, ocean) farm their own. Calder ran out of Food and Med by hour 12 and shrank from 50k to 7k people while Thalassa reached 320k and had paid 12M by hour 30. Halcyon still bought refit parts until down to 3,000 cr. Fixes:

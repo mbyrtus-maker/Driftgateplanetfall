@@ -15,7 +15,8 @@
 942_devadmin.js
 945_pilotrec.js
 948_comeback.js
-951_surgelead.js
+951_outlawsrv.js
+952_surgelead.js
 957_ostrova.js
 954_broodstart.js
 960_nosurge.js
@@ -25,4 +26,3 @@
 972_halcyon.js
 975_queen21.js
 978_fpaid.js
-951_outlawsrv.js

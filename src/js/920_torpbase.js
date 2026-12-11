@@ -34,7 +34,7 @@ function tbApplySt(R){const n=tbStHits(R);if(!n||R.kind==='free')return;const si
   if(W&&W.stationEnt&&W.stationEnt.rec===R){const E=W.stationEnt;E.sMax=R.sMax;if(E.st)E.st={...E.st,sCap:R.sMax};E.shield=Math.min(E.shield,R.sMax)}}
 {const o=applyDev;applyDev=function(R){const r=o.apply(this,arguments);try{if(R){R.tbSig=null;tbApplySt(R)}}catch(x){}return r}}
 {const o=makeStation;makeStation=function(){const R=o.apply(this,arguments);try{if(R)tbApplySt(R)}catch(x){}return R}}
-{TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(S&&S.stations)for(const k in S.stations)tbApplySt(S.stations[k])}catch(x){}return r},'922_torpbase');}
+{TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(S&&S.stations)for(const k in S.stations)tbApplySt(S.stations[k])}catch(x){}return r},'920_torpbase');}
 // outposts: toughness and point defence by level
 {const o=oStats;oStats=function(ob){const r=o.apply(this,arguments);try{const L=Math.max(1,Math.min(5,ob&&ob.level||1)),tot=TB.out.hits[L-1]*TB.dmg,sh=ob&&ob.owner==='brood'?0:r.sMax/(r.sMax+r.hMax);r.sMax=Math.round(tot*sh);r.hMax=Math.round(tot-r.sMax)}catch(x){}return r}}
 // torpedo damage to stations and outposts: TB.dmg at grade 1 (stations were x5, outposts x3 of 160)
@@ -50,7 +50,7 @@ function fxPdKill(E,m){if(!MUTE){fxSpark(m,'#ffe0b0',6);fxBoom(m,24,'#ffcf5a')}}
 function tbRollTgt(T){return!!T&&((T.type==='station'&&T.rec)||(T.type==='outpost'&&T.o)||(T.role==='frigate'&&T.tok))}
 function tbPdTick(){if(NET.cl||!W)return;for(const m of W.missiles.slice()){if(m.kind!=='torpedo'||m.tbR||m.harp||m.jt)continue;const T=m.tgt;if(!tbRollTgt(T)){continue}m.tbM=1;
   if(d3(m,T)>TB.rollR)continue;m.tbR=1;const p=Math.min(TB.cap,Math.max(0,pdPct(T)*pdWorkFrac(T)-TB.gPd*((m.tier||1)-1)));if(Math.random()<p){fxPdKill(T,m);TB.pdKill=1;try{killTorp(m,T.fac||T.side||(T.o&&T.o.owner))}finally{TB.pdKill=0}}}}
-{WORLD_H.on(null,o=>function(dt){const r=o.apply(this,arguments);try{tbPdTick()}catch(x){frameErr('torpedo point defence',x)}return r},'922_torpbase');}
+{WORLD_H.on(null,o=>function(dt){const r=o.apply(this,arguments);try{tbPdTick()}catch(x){frameErr('torpedo point defence',x)}return r},'920_torpbase');}
 // AI guns on a torpedo under the roll: no effect (the roll is their point defence); a pilot's own guns still shoot it down
 {const o=killTorp;killTorp=function(m,bySide){if(m&&m.tbM&&!TB.pdKill&&bySide!=='player'&&!(m.tgt&&m.tgt.type==='works')){m.hp=110;return}return o.apply(this,arguments)}}
 // (Matt, 10 Dec 2026) grades: no extra damage; each grade above 1 flies a torpedo TB.gSpd faster and point defence misses it
@@ -72,7 +72,7 @@ function tbNodeLvl(R){return 1+Math.min(2,Math.floor(tbNodeAge(R)/(TB.grow/2)))}
 {const o=depotLevel;depotLevel=function(R){const l=o.apply(this,arguments);try{if(R&&R.kind==='depot'&&R.owner==='brood'&&!R.fwd)return Math.min(3,Math.max(l,tbNodeLvl(R)))}catch(e){}return l}}
 function tbNodeStamp(){if(!S||!S.stations)return;const old=!TB.seen&&S.T>60;TB.seen=1;for(const R of Object.values(S.stations)){if(!R||R.kind!=='depot')continue;
     if(R.owner!=='brood'){if(R.tbBorn!=null)delete R.tbBorn;continue}if(R.tbBorn==null)R.tbBorn=old?S.T-TB.grow:S.T}}
-TICK_H.on(null,o=>function(){try{if(!NET.cl)tbNodeStamp()}catch(e){}return o.apply(this,arguments)},'922_torpbase');
+TICK_H.on(null,o=>function(){try{if(!NET.cl)tbNodeStamp()}catch(e){}return o.apply(this,arguments)},'920_torpbase');
 // Carrier cannon (Matt, 10 Dec 2026: "will call it carrier cannons 1/2 damage of a battery"): every carrier (the powers' and
 // the Brood's) carries one main gun at half a main battery's damage (150 a hit, every 7 s, same range), so a carrier whose
 // wing has left a destroyer badly hurt can finish it. The Unbound's Ravager keeps its three full batteries.

@@ -1,4 +1,4 @@
-// Driftgate Planetfall: point-defence mounts (src/js/925_pdmounts.js). Counts by level, mounts seated on every hull, the capital's
+// Driftgate Planetfall: point-defence mounts (src/js/921_pdmounts.js). Counts by level, mounts seated on every hull, the capital's
 // fixed model turrets cut for the live ones, 'pdm' sub-targets on stations and outposts hit by shots and lasers, the share
 // still working (pdmFrac), the firing effect (pdmFx), repair (a station's from its stores, ledger exact; an outpost's out of
 // combat), and a stretch of live flight with no page errors.

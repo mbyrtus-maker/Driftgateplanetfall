@@ -1,4 +1,4 @@
-//@src 925_pdmounts.js
+//@src 921_pdmounts.js
 // ============================================================ point-defence mounts (Matt, 10 Dec 2026)
 // Matt: "Have fable add the visual for point defense and wire them up for sub targeting."
 // Every capital ship, station, depot and outpost carries its point defence as live mounts drawn on its hull: a rotary gun
@@ -10,7 +10,7 @@
 //   Stations, depots, outposts   new mounts, set on the hull where a ray from outside first meets the model that is drawn.
 //               They are a new sub-target, 'pdm' ("Point defence mount N"; the Brood's "Spore gland N"), each its own
 //               target once the shield is down, like a turret mount. Outposts join the sub-target system for this.
-// What the torpedo baseline (922_torpbase.js) reads, through its two hooks:
+// What the torpedo baseline (920_torpbase.js) reads, through its two hooks:
 //   pdmFrac(E)   the share of E's point-defence mounts still working (pdWorkFrac for stations and outposts)
 //   pdmFx(E,m)   the nearest working mount trains on missile m and fires: tracers, muzzle sparks, the burst at m (fxPdKill)
 // Nothing here sets a point-defence %, a torpedo's damage or a count of torpedoes: those are the baseline's.
@@ -220,7 +220,7 @@ function pdmOutDamage(E,s,dmg,side,src){if(NET.cl)return;const rec=subRecOf(E);i
     if(off){c.strokeStyle='rgba(150,150,150,.75)';c.beginPath();c.moveTo(L.x-4,L.y-4);c.lineTo(L.x+4,L.y+4);c.moveTo(L.x+4,L.y-4);c.lineTo(L.x-4,L.y+4);c.stroke();continue}
     if(!open)continue;c.strokeStyle=sel?'#ffd27a':'rgba(255,120,100,.55)';c.beginPath();c.arc(L.x,L.y,sel?7:4,0,TAU);c.stroke()}
   if(pk&&open){const L=proj(pk.x,pk.y,pk.z);if(!L.behind){c.fillStyle='#ffd27a';c.textAlign='center';c.fillText(subName(rec,pk.k,pk.i),L.x,L.y-12)}}}}
-HUD_H.on(null,o=>function(){const r=o.apply(this,arguments);try{const t=W&&W.tgt;if(t&&t.kind==='outpost'&&validTgt(t)&&subRecOf(t.ref)&&hostile('player',t.ref.o.owner)){const el=$('hTgt'),sp=subPanel(t.ref);if(el&&sp&&el.innerHTML.indexOf('Systems')<0)el.innerHTML=el.innerHTML.replace(/<\/div>$/,sp+'</div>')}}catch(e){}return r},'925_pdmounts');
+HUD_H.on(null,o=>function(){const r=o.apply(this,arguments);try{const t=W&&W.tgt;if(t&&t.kind==='outpost'&&validTgt(t)&&subRecOf(t.ref)&&hostile('player',t.ref.o.owner)){const el=$('hTgt'),sp=subPanel(t.ref);if(el&&sp&&el.innerHTML.indexOf('Systems')<0)el.innerHTML=el.innerHTML.replace(/<\/div>$/,sp+'</div>')}}catch(e){}return r},'921_pdmounts');
 // AI fighters on a shield-down station or outpost go for its point defence first (so the bombers' torpedoes land), the most
 // damaged mount first; the sub-target code that follows flies the attack on the part picked here
 {const o=fight;fight=function(e,t,dt){try{const ai=e&&e.ai;if(ai&&t&&(t.type==='station'||t.type==='outpost')&&e.role!=='frigate'&&!isBmb(e.cls)&&!e.isPlayer&&subOpen(t)){const rec=subRecOf(t);
@@ -231,4 +231,4 @@ HUD_H.on(null,o=>function(){const r=o.apply(this,arguments);try{const t=W&&W.tgt
 // out of combat for 30 s, a tenth a tick, as a capital's turrets do (no stores spent: an outpost keeps none of its own)
 function pdmOutTick(){for(const id in S.outposts){const r=S.outposts[id];if(!r||!r.sub)continue;if(!r.owner||r.breached){delete r.sub;delete r.subHit;continue}const A=r.sub.pdm;if(!Array.isArray(A)){delete r.sub;delete r.subHit;continue}
     if(S.T-(r.subHit||-99)<SUBT.calm)continue;let full=true;for(let i=0;i<A.length;i++){if(A[i]<PDM.hp)A[i]=Math.min(PDM.hp,A[i]+PDM.hp*PDM.calmRep);if(A[i]<PDM.hp)full=false}if(full){delete r.sub;delete r.subHit}}}
-TICK_H.on(null,o=>function(){try{pdmHook();pdmOutTick()}catch(e){frameErr('point-defence mounts',e)}return o.apply(this,arguments)},'925_pdmounts');
+TICK_H.on(null,o=>function(){try{pdmHook();pdmOutTick()}catch(e){frameErr('point-defence mounts',e)}return o.apply(this,arguments)},'921_pdmounts');

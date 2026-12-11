@@ -631,7 +631,7 @@ const TORP_SPD=506,TORP_RANGE=2700;   /* (user, 1 Dec 2026) a little faster: +15
 // carrier 20% of the time. Stations, outposts and works divide TORP_K back out: their torpedo damage is unchanged.
 let TORP_K=1;const TORP_VS={escort:45,frigate:3,carrier:11};   /* tuned live 30 Nov 2026 (was escort 5, destroyer 4, carrier 4) */
 // (Matt, 10 Dec 2026) no grades for torpedoes or missiles: the same damage at every grade; a better launcher locks faster and
-// its torpedoes fly faster, harder for point defence (922_torpbase.js)
+// its torpedoes fly faster, harder for point defence (920_torpbase.js)
 const missileDmg=t=>80*MSL_K,torpDmg=t=>160*TORP_K,swarmDmg=t=>24*SWARM_K,SWARM_N=8,BARE_MUL=1.8,TORP_STATION=5,
   SPEED_K=.75, // every ship and missile flies at three quarters of the original pace (missiles keep their range)
   MK={missile:{spd:780*SPEED_K,acc:520*SPEED_K,turn:3,ttl:8/SPEED_K,k:1},torpedo:{spd:TORP_SPD*SPEED_K,acc:253*SPEED_K,turn:1.25,ttl:13/SPEED_K,k:2.2},swarm:{spd:950*SPEED_K,acc:700*SPEED_K,turn:4.6,ttl:5/SPEED_K,k:.6}},lockTime=(t,torp)=>(torp?2.6:1.5)*(1-.07*(t-1));

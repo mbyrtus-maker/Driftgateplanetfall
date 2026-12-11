@@ -2,9 +2,6 @@
 // Persistent galaxy step 3a: Ascendancy replaces the galaxy win (PLANETFALL_DESIGN.md, "Proposal: the persistent galaxy" 2 and
 // "Galaxy ending and Ascendancy" in the clocks review). The galaxy never ends:
 // - Holding ASC.need (24) systems for ASC.hold (4 h since 10 Dec 2026) makes a power the Hegemon: every pilot is told, pilots sworn to it (or a
-//   declared faction's owner, for 'player') earn a full Legend point and every other pilot half a point, kept in the server's
-//   pilot records (PERSIST.srv.rec). The galaxy goes on and the save is kept.
-// - Holding ASC.need (24) systems for ASC.hold (6 h) makes a power the Hegemon: every pilot is told, pilots sworn to it (or a
 //   declared faction's owner, for 'player') earn a Victory, kept in the server's pilot records (PERSIST.srv.rec.vic). Since
 //   11 Dec 2026 an Ascendancy gives no Legend points (they come from achievements: 958_legendach.js). The galaxy goes on.
 // - No Ascendancy before the galaxy's first ASC.first (24 h), nor within ASC.gap (24 h) of the last.
