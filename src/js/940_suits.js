@@ -46,9 +46,10 @@ function suTones(L){const T=hlTones(L),k=suKind(L),DK=[.11,.115,.13],acc=mixC(T.
   if(k===4)return{base:T.hc,pan:T.h2,trim:T.h3,glow:T.lens,glove:scaleC(T.h2,.6),boot:scaleC(T.h3,.55),vest:mixC(T.h2,T.h3,.5),pad:T.h3};
   const tr=SU_TR[L.trade]|0;
   return{base:T.hc,pan,trim:acc,glow:T.lens,glove:scaleC(pan,.8),boot:scaleC(pan,.75),vest:tr===2?scaleC(DK,1.2):pan,pad:acc}}
-// the gear a suit wears (no hair under a helmet, no loose jacket over a fitted flight suit)
+// the gear a suit wears (no hair under a helmet, no loose jacket over a fitted flight suit, and no vest on one either: the
+// vest is cut from the loose jacket, so on a fitted suit it stood off the back of the shoulders like a wing, 11 Dec 2026)
 {const o=wpParts;wpParts=function(L){if(!suWho(L))return o.apply(this,arguments);const k=suKind(L),tr=L.trade;
-  const p=['body','pants','boots'];if(k!==2)p.push('jacket');if(k===3||k===4||tr==='cargo'||tr==='miner'||k===2)p.push('vest');if(k===3||k===4||tr==='mech'||tr==='eng')p.push('pads');if(k!==2)p.push('knees');if(!wpHelm(L))p.push('hair');return p}}
+  const p=['body','pants','boots'];if(k!==2)p.push('jacket');if(k===3||k===4||tr==='cargo'||tr==='miner')p.push('vest');if(k===3||k===4||tr==='mech'||tr==='eng')p.push('pads');if(k!==2)p.push('knees');if(!wpHelm(L))p.push('hair');return p}}
 // ---- the shader: the people's program gets the pattern (its vertex shader passes each point's region on; the fragment
 // shader paints by the rest-pose point and its normal)
 const SU_FS=`uniform vec4 uSu,uSj;uniform vec3 uSa,uSb,uSc,uSd;varying float vR;float suE=0.;
@@ -70,7 +71,7 @@ vec3 suPaint(vec3 c){
     if(fr>.5&&ax<.007&&p.y<yoke+.02)o=T*.7;
     if(wk&&tr>.5&&tr<1.5)o=mix(o,hv,suBand(p.y,chs-.02,chs+.018)*step(ax,.2));
     if((fl||tr>2.5)&&fr>.5&&p.x>.03&&p.x<.1&&p.y>chs-.005&&p.y<chs+.045){o=T*.6;if(p.x>.04&&p.x<.09&&p.y>chs+.005&&p.y<chs+.035){o=Lt;suE=.85;}}
-    if(fl&&abs(ax-.13)<.006&&p.y<yoke){o=Lt;suE=.7;}
+    if(fl&&abs(ax-.13)<.006&&p.y<yoke&&n.z>.6){o=Lt;suE=.7;}
     return o;}
   if(suR(9.)){vec3 o=A;
     if(ax<.29)o=B;
