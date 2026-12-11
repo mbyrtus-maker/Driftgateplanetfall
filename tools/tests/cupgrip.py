@@ -1,7 +1,7 @@
 # usage: DG_OUT=<folder> python3 tools/tests/cupgrip.py   (DG_GAME=<file>, DG_CHROME=<chrome binary> optional)
 # A drinker's cup in the hand (11 Dec 2026, 895_walkpeople.js, WKP.cup): seated drinkers of several styles and builds, the
 # cup before (WKP.cup.on false: at the wrist) and after (in the closed fingers); on the persistent test copy
-# (DG_GAME=test/index.html) before is PCUP.on false (an upright box) and after the round cup turned with the fist (1017_cupgrip.js), from the front, a quarter and the side.
+# (DG_GAME=test/index.html) before is PCUP.on false (an upright box) and after the round cup turned with the fist (1035_cupgrip.js), from the front, a quarter and the side.
 # CUP_PALM=<m> tries another palm offset. Prints page errors.
 import asyncio,json,os,sys
 from playwright.async_api import async_playwright
