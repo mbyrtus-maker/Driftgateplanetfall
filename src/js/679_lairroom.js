@@ -429,7 +429,7 @@ function lrPanel(k){const H=LR;if(!H)return;if(k==='menu')k=null;lrPanelHide();i
   else if(k==='co'){H.viaMenu=true;try{if($('company').hidden)toggleCompany();if($('company').hidden)H.panel=null}catch(e){lrErr(e);H.panel=null}if(!H.panel)htLock()}
   else lrPanelDraw()}
 function lrPanelAct(a,arg){const H=LR;if(!H)return;const P=S.player,L=H.L;
-  if(a==='x'){lrPanel(null);return}if(a==='lo'){try{bdLockerAct(arg)}catch(e){lrErr(e)}lrPanelDraw();return}if(a==='vd'){try{vdAct(H,arg)}catch(e){lrErr(e)}if(LR&&LR.panel==='vendor')lrPanelDraw();return}if(a==='menu'||a==='co'||a==='news'){lrPanel(a);return}if(a==='fast'){lrFastGo(+arg);return}if(H.site){H.site.panelAct(H,a,arg);return}
+  if(a==='x'){lrPanel(null);return}if(a==='lo'){try{bdLockerAct(arg)}catch(e){lrErr(e)}lrPanelDraw();return}if(a==='vdtab'){try{vdTabAct(H,arg)}catch(e){lrErr(e)}if(LR&&LR.panel==='vendor')lrPanelDraw();return}if(a==='vd'){try{vdAct(H,arg)}catch(e){lrErr(e)}if(LR&&LR.panel==='vendor')lrPanelDraw();return}if(a==='menu'||a==='co'||a==='news'){lrPanel(a);return}if(a==='fast'){lrFastGo(+arg);return}if(H.site){H.site.panelAct(H,a,arg);return}
   if(a==='sel'){if(arg===L.sid||(H.lv>=2&&(NEIGH[L.sid]||[]).includes(arg))){H.sel=arg;H.mapT=-9}lrPanel(null);return}
   if(!lrOwner(L))return;
   if(a==='scrub1'){lrAct('mv',arg+':in:all');return}

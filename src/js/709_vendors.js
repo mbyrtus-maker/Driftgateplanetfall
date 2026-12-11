@@ -69,12 +69,17 @@ function vdBuy(arg){const[pk,vi,key]=String(arg).split('|'),pl=vdPlaceK(pk),P=S.
   if(it.qty>0){S.vend=S.vend||{};const s=S.vend[pk+'|'+vi]=S.vend[pk+'|'+vi]||{};if(s._per!==Math.floor(S.T/VND.restock)){for(const x in s)delete s[x];s._per=Math.floor(S.T/VND.restock)}s[key]=(s[key]||0)+1}
   return`✓ ${it.label}: ${fmt(it.price)} cr to ${sideName(vdPayee(pl))}.`}
 {DOCK_ACT.on(["vdbuy"],o=>function(act,arg){if(act==='vdbuy'){dockErr=vdBuy(arg);return}return o.apply(this,arguments)},'706_propart');}
-// the vendor's screen
+// the vendor's screen (its tabs' short names)
+const VD_TABN={'Weapon upgrades':'Upgrades','Utility kit':'Kit','Grenades and supplies':'Supplies','Drone upgrades':'Drone mods','Stolen blueprints':'Blueprints','Your seized gear':'Seized gear'};
 function vdHtml(H){const pl=vdPlace(H),v=pl&&vdVendors(pl)[H.vdi];if(!v)return'<div class="c-sub">Nobody is minding this stall.</div>';const F=bdFoot(),P=S.player,C=vdCond(pl),st=vdStock(pl,v);
   let h=`<div class="c-title" style="font-size:19px">${esc(v.name)} · ${esc(pl.name)}</div><div class="c-sub" style="margin:4px 0 10px">${esc(v.sub)} · cash only · you have ${fmt(P.credits)} cr${C.siege?' · <b>under siege: little stock, high prices</b>':C.war?' · <b>at war: prices up</b>':''}${C.boom?' · a boom: more stock, prices down':''}</div>`;
-  let g='';h+='<div style="max-height:52vh;overflow:auto;text-align:left">';for(const it of st){if(it.grp!==g){g=it.grp;h+=`<div class="lab" style="margin:8px 0 4px">${esc(g)}</div>`}const mine=vdOwned(F,it.key),out=it.qty===0,poor=P.credits<it.price;
+  // (Matt, 11 Dec 2026: "List is too long needs to be broken into tabs") one tab per section, the journal's tabs; the tab is kept per vendor
+  const grps=[...new Set(st.map(x=>x.grp))],tk=pl.k+'|'+H.vdi;if(H.vdTabK!==tk||!grps.includes(H.vdTab)){H.vdTabK=tk;H.vdTab=grps[0]}const tab=H.vdTab;
+  if(grps.length>1)h+=`<div class="jr-tabs vd-tabs" role="tablist" style="--jc:#59c7ff;flex-wrap:wrap">${grps.map(g=>`<button class="jr-tab${g===tab?' on':''}" type="button" role="tab" aria-selected="${g===tab}" data-lr="vdtab" data-arg="${esc(g)}"><span>${esc(VD_TABN[g]||g)}</span><i>${st.filter(x=>x.grp===g).length}</i></button>`).join('')}</div>`;
+  h+='<div style="max-height:52vh;overflow:auto;text-align:left">';for(const it of st){if(it.grp!==tab)continue;const mine=vdOwned(F,it.key),out=it.qty===0,poor=P.credits<it.price;
     h+=`<div style="display:flex;gap:8px;align-items:center;margin:0 0 4px"><span style="flex:1">${esc(it.label)}${it.key.startsWith('c:')?` <span class="note" style="margin:0">(you have ${F.stock[it.key.slice(2)]||0})</span>`:''}</span><span class="note" style="margin:0;min-width:60px;text-align:right">${it.qty<0?'':out?'sold out':it.qty+' left'}</span><span style="min-width:70px;text-align:right">${fmt(it.price)} cr</span><button class="btn sm${mine||out||poor?'':' pri'}" type="button" data-lr="vd" data-arg="${esc(it.key)}"${mine||out||poor?' disabled':''}>${mine?'Owned':'Buy'}</button></div>`}
   return h+`</div>${dockErr?`<div class="note" style="margin:10px 0 0;color:${/^✓/.test(dockErr)?'var(--good,#7fe3a0)':'var(--amber)'}">${esc(dockErr)}</div>`:''}<div class="note" style="margin:8px 0 0">What you buy is yours to set at the loadout locker in your quarters. Fresh stock every ${Math.round(VND.restock/60)} minutes.</div><div class="act" style="justify-content:center;margin-top:10px"><button class="btn" type="button" data-lr="x">Close <kbd>F</kbd></button></div>`}
+function vdTabAct(H,g){H.vdTab=g}
 function vdAct(H,key){const pl=vdPlace(H);if(!pl)return;dockClick('vdbuy',pl.k+'|'+H.vdi+'|'+key)}
 // ---- the stalls: placed in a station's concourse and cantina, a colony's market, cantina and streets, against a wall where it is free,
 // else standing free on the floor, clear of doors and stations. The back-room dealer keeps to the cantina, else a quiet corner of the concourse.
