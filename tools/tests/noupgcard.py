@@ -1,5 +1,5 @@
 # usage: python3 tools/tests/noupgcard.py   (DG_GAME=<file> tests another build)
-# Tests the persistent test copy, test/index.html (src/persist/1017_noupgcard.js). With 4 Alloy Plate aboard at a friendly station
+# Tests the persistent test copy, test/index.html (src/persist/1026_noupgcard.js). With 4 Alloy Plate aboard at a friendly station
 # the dock home shows no "Upgrade ready" card and no Fit Grade button, the Ship tab has no "upgrade you can fit" dot, the red
 # "Upgrades in place are gone" line is not up, and the old card still shows when companies are off (upgReady itself untouched).
 # gradeCap is lifted to 5 so the old check would fire (Matt was level 10).

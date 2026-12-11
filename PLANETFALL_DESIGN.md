@@ -8571,6 +8571,23 @@ Matt: "when you buy the deed to the system you get the colony. So make sure that
 
 ### Deed payments for a guest, and where the money comes from (Matt, 11 Dec 2026)
 Matt: "I bought the deed to the system but didn't actually lose any credits." A guest on the galaxy server pays correctly: `tools/tests/persist_deedguest.py` buys a Brood deed through the broker's button (5,000 cr off the guest's credits, on the server and in the guest's copy) and a rebel deed with the company treasury open (37,500 cr off the treasury, none off the guest's credits), ledger exact. With a company treasury open, the deed is paid from the treasury, not the pilot's credits shown on the HUD, which was the reason (Matt confirmed: "yes company treasury paid it"). The receipt now says where the money came from ("from your credits" / "from your company treasury (N cr left)"). `tools/tests/pkit.py` takes `CHROME=<path>` for the browser.
+### Guests on the server: Brood nests, recruits and actions at a colony (11 Dec 2026, persistent copy only)
+Matt: "Yes fix the shots", hiring "tells me I need to recruit from a colony", and "Company screen while docked on a colony, for the space
+depot when I go to hire 'You are not docked here anymore' ... I should be able to run my company from any docked position."
+- **Brood nests** (`src/persist/1017_nestshots.js`): `466_creep.js` only counted a nest hit from the host's own ship while the host's
+  own ship was low over the planet, so on the galaxy server (every pilot a guest) no shot hurt a nest. Now a guest's ship shot
+  (`b.src.rp`) below half altitude that crosses a nest hits it, in any open planet world, with the same damage (420 a nest), burn-back
+  (5 points), 30-minute regrowth and neutral standing (to that pilot); the burn is reported to that pilot. Host shots are left to
+  `466_creep.js`.
+- **Actions while landed** (`src/persist/1023_surfacts.js`): a guest landed at a colony, rig or hidden market counts as docked
+  (`mpDockedNow`), so the company shortcut in `256_mpfix.js` skipped them, but the host's `act` handler only takes stations, lairs and
+  outposts, so every action there was refused with "You are not docked here any more" (Company-screen hiring for a base, Take aboard
+  and Put ashore for recruits, a colony's store). The host now runs them for that guest as at a station while the place still exists.
+- **Recruits** (`src/persist/1020_recruits.js`): working as designed: a hire takes a recruit from the base's quarters, a colony of
+  yours in the same system, or your ship when docked at the base (`487_colcrew.js`). A bought base with no colony of yours in its
+  system starts with none (a deed now brings the system's colony with it, PR 123, and that colony counts). Fixed: how many recruits a ship
+  carries was read from the host's own ship; it is now the pilot's own ship (cargo / 10, at least 2).
+- Test: `tools/tests/persist_recruitnest.py` (all pass, ledger exact).
 
 ### No "Upgrade ready" card in a company galaxy (Matt, 11 Dec 2026; persistent test copy only)
-Matt's screenshot showed the dock home offering "Upgrade ready: Armor Grade 2" with a Fit Grade 2 button (4 Alloy Plate), and the red line "Upgrades in place are gone…" at the bottom. The red line is the answer to that button: with companies on (`rdOn()`, every persistent galaxy) upgrades in place are gone and `334_rd.js` refuses `upg`; a better part or system is a higher grade bought from its maker (Market) and fitted or installed (Loadout). The card, and the "An upgrade you can fit now" dot on the Ship tab, still came from Driftgate 1's material check `upgReady`, which never learned about that rule. `src/persist/1017_noupgcard.js` makes `upgReady` find nothing while `rdOn()`, so neither shows. The "Upgrades" card below it (the makers' new grades, `475_upgnews.js`) is current and stays. Slot points (PR 103) were not involved.
+Matt's screenshot showed the dock home offering "Upgrade ready: Armor Grade 2" with a Fit Grade 2 button (4 Alloy Plate), and the red line "Upgrades in place are gone…" at the bottom. The red line is the answer to that button: with companies on (`rdOn()`, every persistent galaxy) upgrades in place are gone and `334_rd.js` refuses `upg`; a better part or system is a higher grade bought from its maker (Market) and fitted or installed (Loadout). The card, and the "An upgrade you can fit now" dot on the Ship tab, still came from Driftgate 1's material check `upgReady`, which never learned about that rule. `src/persist/1026_noupgcard.js` makes `upgReady` find nothing while `rdOn()`, so neither shows. The "Upgrades" card below it (the makers' new grades, `475_upgnews.js`) is current and stays. Slot points (PR 103) were not involved.
