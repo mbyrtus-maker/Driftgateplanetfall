@@ -43,4 +43,5 @@
 1017_nestshots.js
 1020_recruits.js
 1023_surfacts.js
-1026_pjform.js
+1026_noupgcard.js
+1029_pjform.js
