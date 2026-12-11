@@ -8110,6 +8110,7 @@ its mouth; a fire without them is the lair forge's, unchanged), so the flames li
 it (`679_lairroom.js`, `682_interior.js`). The station forge has a metal grate under the flames so they no longer float, its
 solid reaches 1.8 m in front of its centre (was 1.4) so no one walks into the hearth, and the smith stands 0.3 m further back
 (`685_depotroom.js`).
+
 ### A corvette in a walk-around hangar carries its module pods (Matt, 11 Dec 2026)
 Matt, with a picture of his Chancel on its cradle in a hangar on foot: "Probably shouldn't see a hole where my hangar is". The
 ship drawn in a walk-around hangar (a station's public berths, the Lair, your Depot or Station, a capital's hangar) was built
