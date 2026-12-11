@@ -1,6 +1,7 @@
 # usage: DG_OUT=<folder> python3 tools/tests/cupgrip.py   (DG_GAME=<file>, DG_CHROME=<chrome binary> optional)
 # A drinker's cup in the hand (11 Dec 2026, 895_walkpeople.js, WKP.cup): seated drinkers of several styles and builds, the
-# cup before (WKP.cup.on false: at the wrist) and after (in the closed fingers), from the front, a quarter and the side.
+# cup before (WKP.cup.on false: at the wrist) and after (in the closed fingers); on the persistent test copy
+# (DG_GAME=test/index.html) before is PCUP.on false (an upright box) and after the round cup turned with the fist (1035_cupgrip.js), from the front, a quarter and the side.
 # CUP_PALM=<m> tries another palm offset. Prints page errors.
 import asyncio,json,os,sys
 from playwright.async_api import async_playwright
@@ -46,8 +47,9 @@ async def main():
         px=Image.open(path[:-4]+'_try.png').convert('L').crop((0,0,1280,60)).tobytes();v=sum(px)/len(px)
         if best is None or v<best:best=v;os.replace(path[:-4]+'_try.png',path)
       if os.path.exists(path[:-4]+'_try.png'):os.remove(path[:-4]+'_try.png')
-    async def setOn(on):await ev("(()=>{WKP.cup.on=%s;if(%s)WKP.cup.palm=%s;return 1})()"%(on,json.dumps(bool(os.environ.get('CUP_PALM'))).lower(),os.environ.get('CUP_PALM','0')))
-    sets=[('front',0,2.2,.9,DRINK,-.25,1.3,(140,160,1140,760)),('quarter',-.8,2.2,.9,DRINK,-.25,1.3,(140,160,1140,760)),('side',1.4,2.2,.9,DRINK,-.25,1.3,(140,160,1140,760)),('sip',-.8,2.2,.9,DRINK,-.25,2.6,(140,160,1140,760))]
+    async def setOn(on):await ev("(()=>{if(typeof PCUP==='object')PCUP.on=%s;else WKP.cup.on=%s;if(%s)WKP.cup.palm=%s;return 1})()"%(on,on,json.dumps(bool(os.environ.get('CUP_PALM'))).lower(),os.environ.get('CUP_PALM','0')))
+    sets=[('front',0,2.2,.9,DRINK,-.25,1.3,(140,160,1140,760)),('quarter',-.8,2.2,.9,DRINK,-.25,1.3,(140,160,1140,760)),('side',1.4,2.2,.9,DRINK,-.25,1.3,(140,160,1140,760)),('sip',-.8,2.2,.9,DRINK,-.25,2.6,(140,160,1140,760)),
+      ('close_rest',-.5,1.1,.9,DRINK[1:2],-.6,5,(390,200,890,600)),('close_sip',-.4,1.2,.9,DRINK[1:2],-.45,1.3,(390,60,890,540)),('close_sip_side',1.3,1.2,.9,DRINK[1:2],-.45,1.3,(390,60,890,540)),('close_sip_level',0,1.2,.9,DRINK[1:2],-.5,1.3,(390,60,890,540)),('close_rest_side',1.2,1.1,.9,DRINK[1:2],-.6,5,(390,200,890,600))]
     only=os.environ.get('ONLY')
     for tag,yaw,D,sp,W0,pit,tf,crop in sets:
       if only and only not in tag:continue
