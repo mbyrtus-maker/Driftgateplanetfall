@@ -203,7 +203,7 @@ function ckPaintDyn(L,p,t){const cv=CK.dy||(CK.dy=document.createElement('canvas
   // -- warning lamps, master caution, comms ticker (the coaming)
   {const ly=top+11,lh=19,inc=W.missiles.some(m=>m.tgt===p),hold=invMass(P.cargo)/(st.cargo||1);let lw=0;for(const e of W.ents)if(e.npc&&e.alive&&e.ai.tgt===p&&(e.ai.lock||0)>lw)lw=e.ai.lock;
     const storm=S.sectors[W.sid].storm>S.T,jam=gateLocked(p),agl=typeof pfIn==='function'&&PLANETS[W.sid]&&pfIn(p)?pfAgl(p):null,heat=S.unb?Math.max(...FAC_IDS.map(f=>(P.heat||{})[f]||0)):0;
-    const R='#ff5d4f',A='#f0b24a',lamps=[['MISSILE',inc,R,1],['LOCK',!inc&&lw>.3,A,1],['SHIELD',p.shield<=.5&&!p.stealth?1:p.shield<st.sCap*.3&&!p.stealth,p.shield<=.5?R:A,p.shield<=.5],['HULL',p.hull<st.hull*.6,p.hull<st.hull*.35?R:A,p.hull<st.hull*.35],
+    const R='#ff5d4f',A='#f0b24a',lamps=[['MISSILE',inc,R,1],['LOCK',!inc&&lw>.3,A,1],['SHIELD',p.shield<=.5&&!(p.stealth&&p.cls!=='wraith')?1:p.shield<st.sCap*.3&&!(p.stealth&&p.cls!=='wraith'),p.shield<=.5?R:A,p.shield<=.5],['HULL',p.hull<st.hull*.6,p.hull<st.hull*.35?R:A,p.hull<st.hull*.35],
       ['REACTOR',p.energy<st.eCap*.2,A,0],['JAM',jam,'#b7c6ff',jamDark(p)],['STORM',storm,A,0],['HOLD',hold>=.98,A,0],['TERRAIN',agl!=null&&pfSurf(W.sid)&&!pfGas(W.sid)&&agl<150&&!p.landed,R,agl!=null&&agl<60]];
     if(S.unb)lamps.push(['HEAT',heat>=50,heat>=75?R:A,heat>=75]);
     const a=L.pn[0].x,b=L.pn[1].x+L.pn[1].w,n=lamps.length,lwid=(b-a-(n-1)*4)/n;c.font='700 8.5px "Saira Semi Condensed",sans-serif';

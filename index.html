@@ -1022,7 +1022,7 @@ const CLASSES={
   bomber:{name:'Bomber',swarm:2,acc:.78,hull:205,shield:1.2,speed:.8,turn:1.5,weapon:1.25,cargo:34,drill:0,radius:22,torp:true,boost:.85,agile:.7,seats:2,turK:1.6,turOwnE:1,desc:'Torpedoes that crack stations and outposts, swarm launcher, and a rear dorsal turret (an AI gunner mans it, or a wingmate can climb in). Slow.'},
   skiff:{name:'Light Miner',hull:90,shield:.85,speed:1.1,turn:2.5,weapon:.48,cargo:30,drill:1.1,radius:14,rack:0,boost:1.05,agile:1.05,acc:1.1,drones:2,lasers:1,desc:'1 charge launcher, 2 guard drones, small hold. Nimble enough to run.'},
   prospector:{lasers:2,drones:3,name:'Medium Miner',hull:125,shield:1,speed:1,turn:2.2,weapon:.57,cargo:50,drill:1.5,radius:17,rack:0,boost:1,agile:.9,desc:'2 charge launchers, 3 guard drones, mid hold.'},
-  wraith:{name:'Wraith',hull:82,shield:.89,speed:1.3,turn:3.25,weapon:1.6,cargo:0,drill:0,radius:12,rack:0,swarm:2,boost:1.2,agile:1.4,acc:1.35,bcost:.75,radar:true,desc:'Legendary Ace hull. Quad cannons and lasers, two swarm pod batteries, no hold and no blast rig. K switches stealth: hidden beyond 600 m, but no shields, guns, missile locks or afterburner while hidden.'},
+  wraith:{name:'Wraith',hull:82,shield:.89,speed:1.3,turn:3.25,weapon:1.6,cargo:0,drill:0,radius:12,rack:0,swarm:2,boost:1.2,agile:1.4,acc:1.35,bcost:.75,radar:true,desc:'Legendary Ace hull. Quad cannons and lasers and a launcher bay that takes 6 missiles, 2 torpedoes or 4 swarm pods (swap the launcher at a dock), no hold and no blast rig. K switches stealth: hidden beyond 600 m with shields still up, but no guns, missile locks or afterburner while hidden.'},
   // (28 Nov 2026, user) all capital ships 25% larger: escort 70→87.5, carrier 120→150, frigate 110→137.5
   escort:{name:'Escort',hull:1300,shield:7,speed:.62,turn:.62,weapon:.9,cargo:0,drill:0,radius:87.5,rack:0,boost:1,agile:.55,acc:.55,desc:'Light capital ship.'},
   carrier:{name:'Carrier',hull:2500,shield:14,speed:.36,turn:.26,weapon:0,cargo:0,drill:0,radius:150,rack:0,boost:1,agile:.25,acc:.3,desc:'Fleet carrier.'},
@@ -3340,14 +3340,15 @@ function landOn(a){const p=W.player;apOn=false;if(hyp(p.vx,p.vy,p.vz)>LAND_SPD){
   if(NET.cl)netSend({t:'land',on:1});SFX.clunk();flash(`Landed. Systems down: you are off enemy sensors beyond ${MASK_NEAR} m. Radar stays live. F to lift off.`);return true}
 function liftOff(){const p=W&&W.player;if(!p||!p.landed)return;const L=p.landed;p.landed=null;p.masked=false;p.boot=W.t+BOOT_T;p.vx=L.nx*30;p.vy=L.ny*30;p.vz=L.nz*30;
   if(NET.cl)netSend({t:'land',on:0});SFX.boost();flash(`Lifting off. Systems rebooting: weapons in ${BOOT_T} s, shields charge from empty after that.`)}
-// ---- the Wraith's stealth mode (K): hidden beyond 600 m; no shields, guns, missile locks or afterburner while hidden.
+// ---- the Wraith's stealth mode (K): hidden beyond 600 m; no guns, missile locks or afterburner while hidden. Its shields stay
+// up and keep recharging while hidden (the user, 11 Dec 2026: "That's part of its advantage"); the corvette's cloak still drops them.
 // Normal thrusters still work. Leaving stealth (K again, or being hit) reboots like lifting off an asteroid.
 const STEALTH_R=600;
 function stealthOn(){const p=W&&W.player,P=S.player;if(!p||P.cls!=='wraith'||P.docked||W.dead||p.landed||W.bridge)return;if(p.stealth){stealthOff(false);return}
-  p.stealth=true;p.masked=true;p.maskR=STEALTH_R;p.shield=0;p.boosting=false;apOn=false;p.mining=null;unTargetPlayer(p);for(const m of W.missiles)if(m.tgt===p&&d3(m,p)>STEALTH_R)m.tgt=null;if(W.lock){W.lock.p=0;W.lock.locked=false}
-  if(NET.cl)netSend({t:'stealth',on:1});SFX.clunk();flash(`Stealth: hidden beyond ${STEALTH_R} m. Shields, guns, locks and afterburner are down. K to power up.`)}
+  p.stealth=true;p.masked=true;p.maskR=STEALTH_R;p.boosting=false;apOn=false;p.mining=null;unTargetPlayer(p);for(const m of W.missiles)if(m.tgt===p&&d3(m,p)>STEALTH_R)m.tgt=null;if(W.lock){W.lock.p=0;W.lock.locked=false}
+  if(NET.cl)netSend({t:'stealth',on:1});SFX.clunk();flash(`Stealth: hidden beyond ${STEALTH_R} m. Shields stay up; guns, locks and afterburner are down. K to power up.`)}
 function stealthOff(hit){const p=W&&W.player;if(!p||!p.stealth)return;p.stealth=false;p.masked=false;p.maskR=0;p.boot=W.t+BOOT_T;if(NET.cl)netSend({t:'stealth',on:0});SFX.boost();
-  flash(hit?`Hit! Stealth broken. Systems rebooting: weapons in ${BOOT_T} s, shields charge from empty after that.`:`Powering up. Weapons in ${BOOT_T} s, shields charge from empty after that.`,!!hit)}
+  flash(hit?`Hit! Stealth broken. Systems rebooting: weapons in ${BOOT_T} s.`:`Powering up. Weapons in ${BOOT_T} s.`,!!hit)}
 function landedTick(dt){const p=W.player,L=p.landed,a=S.sectors[W.sid].ast.find(x=>x.id===L.aid);if(!a){liftOff();flash('The rock broke up under you.',true);return}
   p.vx=p.vy=p.vz=0;p.shield=0;p.thrusting=p.boosting=false;p.mining=null;
   // look around while sat on the rock: the stick turns the ship on its belly, and tips the nose a little up or down
@@ -5997,7 +5998,7 @@ function physics(e,dt){if(e.inJump)return;
   // (user, 8 Nov 2026) a pilot's reactor doesn't recharge while the afterburner is lit: on a light fighter the burn (21 a second)
   // was below the recharge (22), so boosting never touched the energy bar
   e.cool-=dt;if(!e.landed&&!(pl&&e.boosting))e.energy=Math.min(e.st.eCap,e.energy+e.st.eRegen*dt*(e.boot&&W.t<e.boot?4:1)*(e.st.surge&&W.t-(e.lastFire||-9)<e.st.surge?(e.st.surgeK||0):1));
-  if(!(S.sectors[W.sid].storm>S.T)&&W.t-e.lastHit>(e.st.shDelay||2.5)&&!e.landed&&!e.stealth&&!(e.boot&&W.t<e.boot))e.shield=Math.min(e.st.sCap,e.shield+e.st.sCap*(e.cls==='frigate'||e.cls==='carrier'?.012*pmul(e.tok,'shd'):e.cls==='escort'?.025*pmul(e.tok,'shd'):.09*(e.st.shRegK||1))*dt*(W.haze&&e.side!=='brood'&&!e.st.hazeImm?.85:1));
+  if(!(S.sectors[W.sid].storm>S.T)&&W.t-e.lastHit>(e.st.shDelay||2.5)&&!e.landed&&!(e.stealth&&e.cls!=='wraith')&&!(e.boot&&W.t<e.boot))e.shield=Math.min(e.st.sCap,e.shield+e.st.sCap*(e.cls==='frigate'||e.cls==='carrier'?.012*pmul(e.tok,'shd'):e.cls==='escort'?.025*pmul(e.tok,'shd'):.09*(e.st.shRegK||1))*dt*(W.haze&&e.side!=='brood'&&!e.st.hazeImm?.85:1));
   if(e.shDown&&e.shield>e.st.sCap*.2){e.shDown=false;e.shUpT=W.t}
   jamDrain(e,dt);if(e.spores&&e.spores.length&&e.side!=='brood'){e.spores=e.spores.filter(t=>t>W.t);if(e.spores.length&&e.hull>1)e.hull=Math.max(1,e.hull-.5*e.spores.length*dt)}
   if(e.side==='brood'&&W.t-e.lastHit>3&&e.hull<e.st.hull&&!(e.noRegen>W.t))e.hull=Math.min(e.st.hull,e.hull+e.st.hull*.025*dt);
@@ -6999,7 +7000,7 @@ function hudUpdateBase(){hudFit();
 
   // your own ship's status lives with the ship readout at the bottom: hold, mining, handling, flight modes
   {const m=invMass(P.cargo),cap=p.st.cargo||1,f=m/cap;sc.unshift([`Hold ${m}/${cap} t`,f>=.98?'bad':f>.7?'warn':''])}
-  if(p.stealth)sc.unshift([`Stealth · hidden beyond ${STEALTH_R} m · no shields, guns, locks or afterburner · K to power up`,'good']);else if(p.landed)sc.unshift(['Landed · powered down · hidden from enemy radar · F to lift off','good']);else if(p.boot&&W.t<p.boot)sc.unshift([`Systems rebooting · weapons in ${Math.ceil(p.boot-W.t)} s`,'warn']);
+  if(p.stealth)sc.unshift([`Stealth · hidden beyond ${STEALTH_R} m · shields up · no guns, locks or afterburner · K to power up`,'good']);else if(p.landed)sc.unshift(['Landed · powered down · hidden from enemy radar · F to lift off','good']);else if(p.boot&&W.t<p.boot)sc.unshift([`Systems rebooting · weapons in ${Math.ceil(p.boot-W.t)} s`,'warn']);
   if(p.mining&&!P.docked){const k=mainOre(p.mining);sc.splice(1,0,[`Mining ${k?ITEMS[k].name:'rock'}${invMass(P.cargo)>=p.st.cargo-.5?' · hold full':''}`,invMass(P.cargo)>=p.st.cargo-.5?'bad':'good'])}
   {const H=handling(p);if(H.L>.2&&!P.docked)sc.push([`Laden ${Math.round(H.L*100)}% · ${HEAVY_CLS.has(P.cls)?'heavy':'slower'} handling −${Math.round((1-H.turn)*100)}% turn`,H.L>.65&&HEAVY_CLS.has(P.cls)?'bad':'warn'])}
   keysNowRender();try{firstTips()}catch(e){}
@@ -7172,7 +7173,7 @@ function hullTags(k){const C=CLASSES[k]||{},T=[],dr=C.drones||0;if(k==='construc
   if(isScoutCls(k)){T.push('Flips beacons','Plants limpets','Finds lairs');if(C.swarm)T.push('Swarm pods');return T}
   if(blHull(k)){T.push('Blast mining','Salvages wrecks');if(dr)T.push(`${dr} drone${dr>1?'s':''}`);return T}
   if(isHaulCls(k)){T.push(`Hauls ${C.cargo} t`,'Calls convoys');if(dr)T.push(`${dr} drone${dr>1?'s':''}`);return T}
-  if(C.torp)T.push('Torpedoes break stations and capitals');else T.push('Fights');if(C.swarm)T.push('Swarm pods');if(k==='wraith')T.push('Stealth');if(beaconCls(k)&&(C.cargo||0)>=mass('beacon'))T.push('Control Marker');return T}
+  if(C.torp)T.push('Torpedoes break stations and capitals');else T.push('Fights');if(k==='wraith'&&loadOn())T.push('Launcher bay: missiles, torpedoes or swarm pods');else if(C.swarm)T.push('Swarm pods');if(k==='wraith')T.push('Stealth');if(beaconCls(k)&&(C.cargo||0)>=mass('beacon'))T.push('Control Marker');return T}
 const tagsHtml=k=>!hullTags(k).length?'':`<span class="htags">${hullTags(k).map(t=>`<i>${esc(t)}</i>`).join('')}</span>`;
 // the cheapest way into a hull that can do a job: fly one you keep in the hangar, store this ship and take a free starter,
 // switch here, or set course to the nearest shipyard
@@ -7903,7 +7904,7 @@ const TRAIN=[
   {ack:1,setup:trPostGone,ok:()=>!!S.training.ack,x:'<b>Outposts.</b> Claimed, an outpost is yours to fortify with parts at its dock, and it fights back with its own turrets. The three <b>Forges</b> make Crystal Lattice and Resonance Cores faster than anywhere else. The <b>Wrack Salvage Yard</b> harvests debris.'},
   {ack:1,ok:()=>!!S.training.ack,x:'<b>Fighting together.</b> When your faction runs a strike or defence, press <kbd>'+kb('op')+'</kbd> to join it. <kbd>'+kb('assist')+'</kbd> targets whoever is attacking a nearby friendly, and <kbd>'+kb('distress')+'</kbd> sends a distress call that brings your faction’s wings.'},
   {ack:1,ok:()=>!!S.training.ack,x:'<b>The Brood</b> grow from The Bloom, one system at a time. Their swarms raid stations, their capital ships hunt, and they feed on wrecks. The Brood lesson covers fighting them.'},
-  {ack:1,ok:()=>!!S.training.ack,x:'<b>Special hulls.</b> The <b>Wraith</b> (Legend level 10) cloaks with <kbd>'+kb('stealth')+'</kbd>: hidden beyond 600 m, but no guns, shields or locks until you press <kbd>'+kb('stealth')+'</kbd> again or take a hit. Both bombers carry a rear dorsal turret: an AI gunner mans it, or another pilot can board and man it while you fly.'}]},
+  {ack:1,ok:()=>!!S.training.ack,x:'<b>Special hulls.</b> The <b>Wraith</b> (Legend level 10) cloaks with <kbd>'+kb('stealth')+'</kbd>: hidden beyond 600 m with its shields still up, but no guns or locks until you press <kbd>'+kb('stealth')+'</kbd> again or take a hit. Its launcher bay takes a missile, torpedo or swarm launcher, swapped at a dock. Both bombers carry a rear dorsal turret: an AI gunner mans it, or another pilot can board and man it while you fly.'}]},
  {t:'The Brood',steps:[
   {x:'Open the galaxy map (<kbd>'+kb('map')+'</kbd>). The Bloom sits at the top; Brood-held systems are <b>hatched</b>. A dashed ring with <b>SEEDER</b> and a countdown marks where a Seeder is heading; <b>ROOTING</b> counts down a young Bloom Node; <b>◆ FEED</b> marks a feeding ground.',ok:()=>!$('map').hidden},
   {x:'Close the map (<kbd>'+kb('map')+'</kbd>).',ok:()=>$('map').hidden},
@@ -8140,7 +8141,7 @@ function hostRecv(L,m){let c=MP.cl[L.peer];
     case 'dock':hDock(c,m);break;
     case 'undock':hUndock(pid,m);break;
     case 'bridge':hBridge(c,m);break;
-    case 'stealth':{const e=MP.rp[c.pid];if(e&&m.on&&(P.cls!=='wraith'||P.docked))break;if(e)inW(worldOf(e),()=>{e.stealth=!!m.on;e.masked=!!m.on;e.maskR=m.on?STEALTH_R:0;if(m.on){e.shield=0;unTargetPlayer(e);for(const x of W.missiles||[])if(x.tgt===e&&d3(x,e)>STEALTH_R)x.tgt=null}else e.boot=W.t+BOOT_T});break}
+    case 'stealth':{const e=MP.rp[c.pid];if(e&&m.on&&(P.cls!=='wraith'||P.docked))break;if(e)inW(worldOf(e),()=>{e.stealth=!!m.on;e.masked=!!m.on;e.maskR=m.on?STEALTH_R:0;if(m.on){unTargetPlayer(e);for(const x of W.missiles||[])if(x.tgt===e&&d3(x,e)>STEALTH_R)x.tgt=null}else e.boot=W.t+BOOT_T});break}
     case 'land':{const e=MP.rp[c.pid];if(e)inW(worldOf(e),()=>{e.masked=!!m.on;e.landed=m.on?{}:null;if(m.on){e.shield=0;unTargetPlayer(e);for(const x of W.missiles||[])if(x.tgt===e)x.tgt=null}else e.boot=W.t+BOOT_T});break}
     case 'gseat':hSeat(c,m);break;
     case 'g':{if(P.docked!=='turret')break;MP.ginp=MP.ginp||{};const o=MP.ginp[pid]||{};MP.ginp[pid]={yaw:+m.yaw||0,pitch:+m.pitch||0,f:m.f?1:0,at:performance.now(),msl:o.msl||0};break}
@@ -23553,7 +23554,7 @@ function cvSmugHtml(c,P){const n=(S.econ.stock.pirate||{}).cv_smuggling||0,pr=cv
 //    only by an intel job that asks for it (stage 6).
 //  - Stealth Suite: K hides the corvette beyond 900 m (1,500 m with a Troop Bay fitted) for about 2 minutes on a full
 //    reactor. Your guns, your gunners firing, launching drones or boosting give you away (Hold Fire, 8, keeps the gunners
-//    quiet). Shields drop while hidden, as on the Wraith. A cloaked ship slips through a gate unscanned.
+//    quiet). Shields drop while hidden (the Wraith keeps its shields up since 11 Dec 2026; the corvette does not). A cloaked ship slips through a gate unscanned.
 //  - Prospector: a survey started from the console: about 20 s, then 3 minutes to reset. In a planet's system it finds every
 //    gas band well or ore deposit (sampled as a scout's probe or core sample would); the data is yours, as a scout's is.
 const CVI={radarR:3000,claimT:8,claimCd:120,rec:{n:2,go:12,on:90,re:120},pro:{t:20,cd:180},
@@ -38127,7 +38128,7 @@ function ckPaintDyn(L,p,t){const cv=CK.dy||(CK.dy=document.createElement('canvas
   // -- warning lamps, master caution, comms ticker (the coaming)
   {const ly=top+11,lh=19,inc=W.missiles.some(m=>m.tgt===p),hold=invMass(P.cargo)/(st.cargo||1);let lw=0;for(const e of W.ents)if(e.npc&&e.alive&&e.ai.tgt===p&&(e.ai.lock||0)>lw)lw=e.ai.lock;
     const storm=S.sectors[W.sid].storm>S.T,jam=gateLocked(p),agl=typeof pfIn==='function'&&PLANETS[W.sid]&&pfIn(p)?pfAgl(p):null,heat=S.unb?Math.max(...FAC_IDS.map(f=>(P.heat||{})[f]||0)):0;
-    const R='#ff5d4f',A='#f0b24a',lamps=[['MISSILE',inc,R,1],['LOCK',!inc&&lw>.3,A,1],['SHIELD',p.shield<=.5&&!p.stealth?1:p.shield<st.sCap*.3&&!p.stealth,p.shield<=.5?R:A,p.shield<=.5],['HULL',p.hull<st.hull*.6,p.hull<st.hull*.35?R:A,p.hull<st.hull*.35],
+    const R='#ff5d4f',A='#f0b24a',lamps=[['MISSILE',inc,R,1],['LOCK',!inc&&lw>.3,A,1],['SHIELD',p.shield<=.5&&!(p.stealth&&p.cls!=='wraith')?1:p.shield<st.sCap*.3&&!(p.stealth&&p.cls!=='wraith'),p.shield<=.5?R:A,p.shield<=.5],['HULL',p.hull<st.hull*.6,p.hull<st.hull*.35?R:A,p.hull<st.hull*.35],
       ['REACTOR',p.energy<st.eCap*.2,A,0],['JAM',jam,'#b7c6ff',jamDark(p)],['STORM',storm,A,0],['HOLD',hold>=.98,A,0],['TERRAIN',agl!=null&&pfSurf(W.sid)&&!pfGas(W.sid)&&agl<150&&!p.landed,R,agl!=null&&agl<60]];
     if(S.unb)lamps.push(['HEAT',heat>=50,heat>=75?R:A,heat>=75]);
     const a=L.pn[0].x,b=L.pn[1].x+L.pn[1].w,n=lamps.length,lwid=(b-a-(n-1)*4)/n;c.font='700 8.5px "Saira Semi Condensed",sans-serif';
@@ -40064,6 +40065,48 @@ function legWraithShow(P){let el=$('lgWraith');if(el&&!el.hidden)return;if(!el){
 #lgWraith .lgsp{position:relative;height:min(46vh,420px);margin:6px 0}#lgWraith canvas{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 0 22px rgba(240,200,80,.35))}
 #lgWraith .lgsp i{position:absolute;left:50%;top:50%;width:3px;height:34%;transform-origin:50% 0;transform:rotate(var(--a));background:linear-gradient(rgba(240,200,80,.0),rgba(240,200,80,.22) 40%,rgba(240,200,80,0));animation:lgray 3.2s ease-in-out infinite;animation-delay:var(--d)}@keyframes lgray{50%{opacity:.35}}
 #lgWraith .lgk3{font-size:14px;color:var(--ivory,#eee);opacity:.85;margin:4px auto 6px;max-width:620px}#lgWraith .lgk4{font-size:13px;color:#ffe9a6;margin-bottom:14px}#lgWraith .btn{width:auto;min-width:180px}`;document.head.appendChild(st)}
+
+//@src 964_wraithbay.js
+// ============================================================ the Wraith's launcher bay (Matt, 11 Dec 2026)
+// Matt: "You can change out its missile launchers as well. It can hold 2 torpedoes, 4 swarm missiles, or 6 regular missiles."
+// The Wraith's built-in swarm batteries become a fifth weapon slot, the launcher bay, which takes one launcher part, swapped at
+// a dock like any other part:
+//   Missile launcher  6 missiles   (+1 a grade above 1)   rearmed at a dock, as on every hull
+//   Torpedo launcher  2 torpedoes  (+1 a grade above 1)   rearmed at a dock; the Wraith is the one non-bomber that takes it
+//   Swarm launcher    4 swarm pods (+1 a grade above 1)   reload in flight, as swarm pods always have
+// The Swarm launcher is a new part (pt_swarm), built from components like the others; it fits only the Wraith's bay.
+// Swapping to a different kind of launcher empties the bay's payload (missiles don't turn into torpedoes).
+// Training and the Unbound (loadOn() false) keep the old Wraith: two swarm batteries and no rack.
+// The Wraith's other edges (free at any core Shipyard once unlocked, shields up while stealthed) are in 05/11/15/145.
+const WRB={slot:4,cap:{missile:6,torpedo:2,swarm:4},kinds:['missile','torpedo','swarm']};
+WPN.swarm={name:'Swarm launcher',desc:'Wraith launcher bay only. Four swarm pods that reload in flight, a pod more a grade.'};
+PART.swarm='pt_swarm';PART_RC.swarm={plate:2,wire:2,coil:1};PART_COL.swarm='#ff8fc0';
+ITEMS.pt_swarm={name:WPN.swarm.name,recipe:PART_RC.swarm,col:PART_COL.swarm,part:'swarm',trTxt:'Standard: no strength, no weakness. Every station keeps a few.'};ITEM_ORDER.push('pt_swarm');CRAFTABLE.push('pt_swarm');
+HULL_SLOTS.wraith.w=['gun','gun','laser','laser','missile'];
+function wrbOn(P){return!!P&&P.cls==='wraith'&&loadOn()}
+// what the launcher bay holds: 'missile', 'torpedo', 'swarm' or ''
+function wrbKind(P){if(!wrbOn(P))return'';const k=fitOf(P).w[WRB.slot]||'';return WRB.kinds.includes(k)?k:''}
+function wrbCap(P,k){const F=fitOf(P);return WRB.cap[k]+((F.g&&F.g[WRB.slot])||1)-1}
+// run fn with the Wraith counted as a torpedo hull while its bay holds a torpedo launcher (firing, rearming, the dock and HUD)
+function wrbTorp(P,fn){if(wrbKind(P)!=='torpedo')return fn();const C=CLASSES.wraith,t=C.torp;C.torp=true;try{return fn()}finally{C.torp=t}}
+// slots: guns and lasers in the first four, a launcher in the bay; the Swarm launcher fits nowhere else
+{const o=wpnOK;wpnOK=function(cls,k,i){if(cls==='wraith'){if(i===WRB.slot)return WRB.kinds.includes(k);if(WRB.kinds.includes(k))return false}else if(k==='swarm')return false;return o.apply(this,arguments)}}
+// a Wraith fitted before the bay existed gains the empty fifth slot
+{const o=fitOf;fitOf=function(P){const F=o.apply(this,arguments);if(P&&P.cls==='wraith'&&F.cls==='wraith'&&Array.isArray(F.w)&&F.w.length===WRB.slot){F.w.push('');F.g.push(1);if(F.wi)F.wi.push(null)}return F}}
+{const o=pRack;pRack=function(P){if(!wrbOn(P))return o.apply(this,arguments);const k=wrbKind(P);if(k!=='missile'&&k!=='torpedo')return 0;return wrbCap(P,k)+(typeof mkTr==='function'?mkTr(P,k,'mag',true):0)}}
+{const o=swarmCap;swarmCap=function(P){if(!wrbOn(P))return o.apply(this,arguments);return wrbKind(P)==='swarm'?wrbCap(P,'swarm'):0}}
+// a different kind of launcher in the bay starts empty
+{const o=fitDo;fitDo=function(c,P,arg){if(!wrbOn(P))return o.apply(this,arguments);const k0=wrbKind(P),r=o.apply(this,arguments),k1=wrbKind(P);
+  if(k0!==k1){P.rack=0;P.mslT=0;P.swarm=k1==='swarm'?0:Math.min(P.swarm||0,swarmCap(P));P.swT=0;if(typeof r==='string'&&r.startsWith('✓')&&k1&&k1!=='swarm')return r+' The bay starts empty: rearm to load it.'}
+  if((P.swarm||0)>swarmCap(P))P.swarm=swarmCap(P);return r}}
+{const o=fireSwarm;fireSwarm=function(){const P=S&&S.player;if(wrbOn(P)&&!swarmCap(P)){flash(`No swarm launcher in the bay: fit one at a dock.`,true);return}return o.apply(this,arguments)}}
+{const o=fireMissile;fireMissile=function(){const P=S&&S.player,a=arguments;return wrbTorp(P,()=>o.apply(this,a))}}
+{const o=hMissile;hMissile=function(pid,m){const P=S.pilots&&S.pilots[pid],a=arguments;if(m&&m.k==='s'&&wrbOn(P)&&!swarmCap(P))return;return wrbTorp(P,()=>o.apply(this,a))}}
+{const o=rearmQuote;rearmQuote=function(P){const a=arguments;return wrbTorp(P,()=>o.apply(this,a))}}
+{const o=rearmDo;rearmDo=function(c,P){const a=arguments;return wrbTorp(P,()=>o.apply(this,a))}}
+{const o=loadoutHtml;loadoutHtml=function(c,P){const a=arguments;return wrbTorp(P,()=>o.apply(this,a))}}
+HUD_H.on(null,o=>function(){const a=arguments;return wrbTorp(S&&S.player,()=>o.apply(this,a))},'964_wraithbay');
+RDOCK_H.on(null,o=>function(){const a=arguments;return wrbTorp(S&&S.player,()=>o.apply(this,a))},'964_wraithbay');
 
 //@src 17_main.js
 // ============================================================ main loop

@@ -349,14 +349,15 @@ function landOn(a){const p=W.player;apOn=false;if(hyp(p.vx,p.vy,p.vz)>LAND_SPD){
   if(NET.cl)netSend({t:'land',on:1});SFX.clunk();flash(`Landed. Systems down: you are off enemy sensors beyond ${MASK_NEAR} m. Radar stays live. F to lift off.`);return true}
 function liftOff(){const p=W&&W.player;if(!p||!p.landed)return;const L=p.landed;p.landed=null;p.masked=false;p.boot=W.t+BOOT_T;p.vx=L.nx*30;p.vy=L.ny*30;p.vz=L.nz*30;
   if(NET.cl)netSend({t:'land',on:0});SFX.boost();flash(`Lifting off. Systems rebooting: weapons in ${BOOT_T} s, shields charge from empty after that.`)}
-// ---- the Wraith's stealth mode (K): hidden beyond 600 m; no shields, guns, missile locks or afterburner while hidden.
+// ---- the Wraith's stealth mode (K): hidden beyond 600 m; no guns, missile locks or afterburner while hidden. Its shields stay
+// up and keep recharging while hidden (the user, 11 Dec 2026: "That's part of its advantage"); the corvette's cloak still drops them.
 // Normal thrusters still work. Leaving stealth (K again, or being hit) reboots like lifting off an asteroid.
 const STEALTH_R=600;
 function stealthOn(){const p=W&&W.player,P=S.player;if(!p||P.cls!=='wraith'||P.docked||W.dead||p.landed||W.bridge)return;if(p.stealth){stealthOff(false);return}
-  p.stealth=true;p.masked=true;p.maskR=STEALTH_R;p.shield=0;p.boosting=false;apOn=false;p.mining=null;unTargetPlayer(p);for(const m of W.missiles)if(m.tgt===p&&d3(m,p)>STEALTH_R)m.tgt=null;if(W.lock){W.lock.p=0;W.lock.locked=false}
-  if(NET.cl)netSend({t:'stealth',on:1});SFX.clunk();flash(`Stealth: hidden beyond ${STEALTH_R} m. Shields, guns, locks and afterburner are down. K to power up.`)}
+  p.stealth=true;p.masked=true;p.maskR=STEALTH_R;p.boosting=false;apOn=false;p.mining=null;unTargetPlayer(p);for(const m of W.missiles)if(m.tgt===p&&d3(m,p)>STEALTH_R)m.tgt=null;if(W.lock){W.lock.p=0;W.lock.locked=false}
+  if(NET.cl)netSend({t:'stealth',on:1});SFX.clunk();flash(`Stealth: hidden beyond ${STEALTH_R} m. Shields stay up; guns, locks and afterburner are down. K to power up.`)}
 function stealthOff(hit){const p=W&&W.player;if(!p||!p.stealth)return;p.stealth=false;p.masked=false;p.maskR=0;p.boot=W.t+BOOT_T;if(NET.cl)netSend({t:'stealth',on:0});SFX.boost();
-  flash(hit?`Hit! Stealth broken. Systems rebooting: weapons in ${BOOT_T} s, shields charge from empty after that.`:`Powering up. Weapons in ${BOOT_T} s, shields charge from empty after that.`,!!hit)}
+  flash(hit?`Hit! Stealth broken. Systems rebooting: weapons in ${BOOT_T} s.`:`Powering up. Weapons in ${BOOT_T} s.`,!!hit)}
 function landedTick(dt){const p=W.player,L=p.landed,a=S.sectors[W.sid].ast.find(x=>x.id===L.aid);if(!a){liftOff();flash('The rock broke up under you.',true);return}
   p.vx=p.vy=p.vz=0;p.shield=0;p.thrusting=p.boosting=false;p.mining=null;
   // look around while sat on the rock: the stick turns the ship on its belly, and tips the nose a little up or down
