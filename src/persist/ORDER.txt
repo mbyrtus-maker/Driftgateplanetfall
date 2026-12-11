@@ -27,3 +27,4 @@
 975_queen21.js
 978_fpaid.js
 981_doorclear.js
+984_barchat.js
