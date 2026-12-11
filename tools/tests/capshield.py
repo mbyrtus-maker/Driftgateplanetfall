@@ -47,7 +47,7 @@ async def main():
       devLedger(()=>{for(const k of ['kr','nt','lattice','plate','coil','wire'])inv.add(st,k,300)});for(let i=0;i<3;i++)cupAiTick();return JSON.stringify({c:c.up,e:e.up})})()"""))
     print('powers',r);check('power carrier takes the capacitor',r['c'].get('shc')==1 and not r['c'].get('shr'));check('power escort takes the recharger',r['e'].get('shr')==1 and not r['e'].get('shc'))
     # out of sight: hunter groups read the +SC / +SR live tables, duels and guns the measured share
-    r=json.loads(await ev("""(()=>{const sig=['E','D','C'];const ok=sig.every(k=>LH[k+'+SC']&&LH[k+'+SR']);let e=null;devLedger(()=>{e=makeEscort('varkesh','gs',{})});const t0=cupShTake(e);e.up={shc:1};const t1=cupShTake(e);e.up={shr:1};const t2=cupShTake(e);devLedger(()=>{S.frigates=S.frigates.filter(x=>x!==e)});return JSON.stringify({ok,t0,t1,t2})})()"""))
+    r=json.loads(await ev("""(()=>{const sig=['E','D','C'];const ok=sig.every(k=>LH[k+'+SC']&&LH[k+'+SR']&&LH[k+'+N']);let e=null;devLedger(()=>{e=makeEscort('varkesh','gs',{})});const t0=cupShTake(e);e.up={shc:1};const t1=cupShTake(e);e.up={shr:1};const t2=cupShTake(e);devLedger(()=>{S.frigates=S.frigates.filter(x=>x!==e)});return JSON.stringify({ok,t0,t1,t2})})()"""))
     print('out of sight',r);check('live tables and damage shares',r['ok'] and r['t0']==1 and r['t1']<1 and r['t2']<1,r)
     # the Overview panel lists them
     h=await ev("""(()=>{const P=S.player;if(S.player.sector!==window._SID)return 'moved';P.docked='station';openDock('home');return document.body.innerHTML})()""")

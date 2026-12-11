@@ -568,9 +568,9 @@ function lfHunt(A,caps){if(typeof LH==='undefined')return null;const sig=caps.ma
     let lo=K[0],hi=K[K.length-1];for(let j=1;j<K.length;j++)if(n<=K[j][0]){lo=K[j-1];hi=K[j];break}const f=hi[0]===lo[0]?0:(n-lo[0])/(hi[0]-lo[0]);at=i=>atP(lo[1],i)+(atP(hi[1],i)-atP(lo[1],i))*f}
   // (4 Dec 2026) flak batteries: blended toward the live flak table (every capital fitted, LH[sig+'+F']) by the share fitted
   const PF=LH[sig+'+F'],fk=PF?caps.filter(t=>typeof cupHas==='function'&&cupHas(t,'flak')).length/caps.length:0;if(fk>0){const a0=at;at=i=>a0(i)+(atP(PF,i)-a0(i))*fk}
-  // (11 Dec 2026) shield upgrades: blended the same way toward the live tables with every capital carrying a capacitor
-  // (LH[sig+'+SC']) or a recharger (LH[sig+'+SR']), by the share fitted
-  for(const[x,k]of[['+SC','shc'],['+SR','shr']]){const PS=LH[sig+x],sk=PS?caps.filter(t=>typeof cupHas==='function'&&cupHas(t,k)).length/caps.length:0;if(sk>0){const a1=at;at=i=>a1(i)+(atP(PS,i)-a1(i))*sk}}
+  // (11 Dec 2026) shield upgrades: the live difference between every capital carrying a capacitor (LH[sig+'+SC']) or a
+  // recharger (LH[sig+'+SR']) and none (LH[sig+'+N'], measured with them on the same build), added by the share fitted
+  for(const[x,k]of[['+SC','shc'],['+SR','shr']]){const PS=LH[sig+x],PN=LH[sig+'+N'],sk=PS&&PN?caps.filter(t=>typeof cupHas==='function'&&cupHas(t,k)).length/caps.length:0;if(sk>0){const a1=at;at=i=>Math.max(0,Math.min(1,a1(i)+(atP(PS,i)-atP(PN,i))*sk))}}
   const aWon=Math.random()<at(1);return{aWon,p:at(1),lossA:aWon?at(4):at(3),lossB:aWon?1:at(2),live:1}}
 function lfCapFight(A,caps,force,s){const D=caps.map(lfCapUnit),L=lfHunt(A,caps),B=L||lfBattle(A,D);
   if(L){if(force){if(force.torpedo)toDebris(s,{torpedo:inv.take(force,'torpedo',force.torpedo)});loseInv(force,B.lossA,s)}for(const t of caps){const hM=capHullMax(t);if(B.aWon)t.hull=0;else t.hull-=B.lossB*hM}return B}
