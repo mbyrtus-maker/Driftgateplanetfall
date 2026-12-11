@@ -1,4 +1,4 @@
-//@src persist/996_spitters.js
+//@src persist/999_spitters.js
 // ==== Brood spitter turrets (Matt, 11 Dec 2026: "The guns on Bloom nodes and Hive etc should look like spitters not like guns").
 // Graphics only, the persistent test copy only. A Brood structure's live turret (a Bloom Node, the Hive, a Brood-held outpost) is
 // drawn as a grown spitter instead of the powers' twin-barrel gun: a mound of flesh rooted to the hull with bone spurs and scutes,
