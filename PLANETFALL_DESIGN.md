@@ -8091,4 +8091,4 @@ PC, 20 galaxies to 120 h on `main` with PR 88, against the donation run (cut at 
 
 ### Varkesh self-repair halved (Matt, 11 Dec 2026)
 Matt: "Half it's self repair", after the retreat check showed Varkesh's lead growing. `VK_REGEN`: fighters 0.2%/s (was 0.4), capitals 0.06%/s live and 0.6% a 10-s tick out of view (were 0.12%/s and 1.2%), still only after 30 s out of combat.
-- Next step if Varkesh still leads (Matt): "If we need to go further we will cap the self repair at below 100
+- Next step if Varkesh still leads (Matt): "If we need to go further we will cap the self repair at below 100%".
