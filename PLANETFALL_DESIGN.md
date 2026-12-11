@@ -8683,3 +8683,9 @@ fly for awhile." (`src/persist/1040_overseer.js`)
   is the stand-in's usual hand-back, with its report. If no stand-in was appointed, one is (as on declaring).
 - The "always" setting for the overseer stays (a standing order, no report); the button is the quick, reported version.
 - Test: `tools/tests/persist_overseer.py` (19 checks).
+
+### A posted job's contractor is never stuck "live" without a ship (Matt, 11 Dec 2026; persistent test copy only)
+Matt: "is that conduit ever coming?" His Supply job (20 Conduit to Cinder Reach Depot), taken by Dorran Venn, an independent, showed "under way" with "16666666051:50 left". `src/persist/1043_pjlive.js`:
+- **The stuck run.** While a contractor's ship flies in an open system its run is marked live (`301_contract.js`), and the out-of-sight clock skips live runs because the ship itself delivers. A save puts the ship's hold back on the run but keeps the live mark, so after the galaxy is loaded again (a server restart, e.g. after a new build) there is no ship and no clock, and the job waits forever (reproduced: 20 game minutes after a reload, nothing moved). Now the host's job clock drops the live mark from any run whose ship is in no open system; the run carries on along the lanes with its load (respawned at once if its system is open). A job already stuck this way finishes on its own once this build runs. Not confirmed against the server's own save, but it is the only way found for a taken job to stop moving.
+- **The time left.** A taken job's due time is a placeholder 10^12 s once a contractor flies it (the run ends the job, not a timer), and Company → Jobs printed it as hours left. It now shows where the contractor is (`pjRunLine`: "in Glass Shallows, 2 jumps out", "on guard, 12:00 left", "mining: 8 of 20 t"); the host copies the line onto the job (`j.line`) for guests.
+Test: `tools/tests/pjlive.py` (fails on the old build, passes on this one).
