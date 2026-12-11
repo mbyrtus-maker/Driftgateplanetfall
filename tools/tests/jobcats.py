@@ -1,10 +1,10 @@
 # usage: python3 tools/tests/jobcats.py   (DG_OUT=<folder> keeps screenshots; DG_GAME=<file> tests another build)
 # Tests the persistent test copy, test/index.html (src/persist/987_jobcats.js; build with tools/build.py --persist).
-# The Jobs board's Fight tab is five tabs (Matt, 11 Dec 2026): Bounties, Escorts, Raids, Guard and Brood; the old Escort tab is
-# folded into Escorts; every Brood job is under Brood; corvette jobs are listed in any hull, marked "Needs a corvette".
-# After 40 minutes of galaxy at a freeport: the tabs and their counts, no Fight or second Escort tab, each tab's rows of the
-# right kind (a tab may be empty in a given galaxy, but Bounties and Corvette never are), rows keep their own kind (fight) after the board is drawn (the job you fly, Comms jobs), a combat hull opens
-# on All, a corvette job can't be taken from an interceptor but can from a corvette; ledger exact, no page errors.
+# The Jobs board's two rows (Matt, 11 Dec 2026): the job type (All, Haul, Mine, Fight, Scout, Depot, Corvette), opened on your hull's
+# type, and filters within it (Fight: Bounties, Escorts, Raids, Guard, Brood; the other types their own). After 40 minutes of galaxy
+# at a freeport: the type row (no separate Escort tab), an interceptor opens on Fight, each filter's rows are of that filter, a new
+# type starts on its All, rows keep their own kind after drawing (the job you fly, Comms jobs), a corvette opens on Corvette,
+# corvette jobs listed in an interceptor but taken only in a corvette; ledger exact, no page errors.
 import asyncio,json,os,sys
 from playwright.async_api import async_playwright
 GAME='file://'+os.path.abspath(os.environ.get('DG_GAME',os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..','test','index.html')))
@@ -14,7 +14,8 @@ fails=[]
 def chk(name,ok,info=''):
   print(('ok   ' if ok else 'FAIL ')+name+(' · '+str(info) if info!='' else ''),flush=True)
   if not ok:fails.append(name)
-TABS="""(()=>[...document.querySelectorAll('#dock .coviews button[data-act=jfil]')].map(b=>b.dataset.arg+'='+b.textContent.trim()))()"""
+TABS="""(()=>[...document.querySelectorAll('#dock .jctype button[data-act=jfil]')].map(b=>b.dataset.arg+'='+b.textContent.trim()))()"""
+SUBS="""(()=>[...document.querySelectorAll('#dock .jcsub button[data-act=jsub]')].map(b=>b.dataset.arg+'='+b.textContent.trim()))()"""
 ROWS="""(()=>[...document.querySelectorAll('#dock [data-act=jsel]')].map(b=>b.dataset.arg))()"""
 async def main():
   async with async_playwright() as p:
@@ -33,25 +34,40 @@ async def main():
     await ev("(()=>{running=false;exitSector();W=null;for(let i=0;i<240;i++){S.T+=10;strategicTick();updateEvents()}return 1})()")
     await ev("(()=>{const P=S.player;P.sector='cw';P.docked=null;enterSector('cw');P.docked='station';openDock('jobs');dockTab='jobs';renderDock();return 1})()")
     await pg.wait_for_timeout(500)
-    tabs=await ev(TABS);print('tabs',tabs)
+    tabs=await ev(TABS);print('types',tabs)
     keys=[t.split('=')[0] for t in tabs]
-    chk('the five kinds are tabs',all(k in keys for k in ['bounty','escort','raid','guard','brood']),keys)
-    chk('no Fight tab and no second Escort tab',('fight' not in keys) and ('cvesc' not in keys),keys)
-    chk('a combat hull opens on All',await ev("jobFilter")=='all',await ev("jobFilter"))
-    await shot('jobs_all.png')
-    # each tab: its rows are of that kind
-    for k in ['bounty','escort','raid','guard','brood','corv']:
-      await ev(f"(()=>{{dockClick('jfil','{k}');return 1}})()");await pg.wait_for_timeout(250)
+    chk('the type row: Haul, Mine, Fight, Scout, Depot, Corvette, no All',keys==['haul','mine','fight','scout','depot','corv'],keys)
+    chk('the Corvette type counts its jobs in an interceptor',not tabs[-1].endswith(' 0'),tabs[-1])
+    chk('an interceptor opens on Fight',await ev("jobFilter")=='fight',await ev("jobFilter"))
+    subs=await ev(SUBS);print('fight filters',subs)
+    sk=[t.split('=')[0] for t in subs]
+    chk('Fight has the filter row with Bounties and Brood','all' not in sk and 'bounty' in sk and 'brood' in sk,sk)
+    await shot('jobs_fight.png')
+    async def rows_of(ty):
       ids=await ev(ROWS)
-      kinds=json.loads(await ev("(()=>{JB_CAT=true;const L=jobsList(dockCtx(),S.player,[],true,true);JB_CAT=false;const m={};for(const j of L)m[j.id]=j.ty;return JSON.stringify(m)})()"))
-      bad=[i for i in ids if kinds.get(i)!=k]
-      chk(f'{k}: every row is a {k} job',not bad and (len(ids)>0 or k not in ('bounty','corv')),f'{len(ids)} rows, wrong: {bad[:3]}')
-      if k in ('bounty','brood','escort','corv'):await shot(f'jobs_{k}.png')
-      if k=='brood':
-        t=await ev("(()=>[...document.querySelectorAll('#dock [data-act=jsel] b')].map(b=>b.textContent).join(' | '))()");print('  brood rows:',t[:300])
-      if k=='bounty':
-        t=await ev("(()=>[...document.querySelectorAll('#dock [data-act=jsel] b')].map(b=>b.textContent).join(' | '))()");chk('Unbound culls are under Bounties','Unbound cull' in t,t[:200])
-    chk('rows keep their own kind after drawing',await ev("(JOBS_LAST||[]).filter(j=>JOB_CAT[j.ty]||j._ty0).length")==0)
+      m=json.loads(await ev("(()=>{JB_CAT=true;jobSub='all';const L=jobsList(dockCtx(),S.player,[],true,true);JB_CAT=false;const m={};for(const j of L){m[j.id]=[j.ty,j._sub||'other'];if(j._ty0){j.ty=j._ty0;delete j._ty0}}return JSON.stringify(m)})()"))
+      return ids,m
+    for ty in ['fight','haul','mine','scout','depot','corv']:
+      await ev(f"(()=>{{if(jobFilter!=='{ty}')dockClick('jfil','{ty}');return 1}})()");await pg.wait_for_timeout(200)
+      chk(f'{ty}: a new type starts with no filter',await ev("jobSub")=='all')
+      sk=[t.split('=')[0] for t in await ev(SUBS)]
+      print(' ',ty,'filters',await ev(SUBS))
+      for k in sk:
+        await ev(f"(()=>{{dockClick('jsub','{k}');return 1}})()");await pg.wait_for_timeout(150)
+        ids=await ev(ROWS);_,m=await rows_of(ty);await ev(f"(()=>{{jobSub='{k}';return 1}})()")
+        bad=[i for i in ids if m.get(i,[None,None])!=[ty,k]]
+        chk(f'{ty} / {k}: {len(ids)} rows, all of it',ids and not bad,bad[:3])
+        if (ty,k) in (('fight','bounty'),('fight','brood'),('haul','deliver')):await shot(f'jobs_{ty}_{k}.png')
+        if (ty,k)==('fight','bounty'):
+          await ev("(()=>{dockClick('jsub','bounty');return 1})()");await pg.wait_for_timeout(150)
+          chk('clicking the picked filter again turns it off',await ev("jobSub")=='all' and await ev("jobFilter")=='fight')
+          await ev("(()=>{dockClick('jsub','bounty');return 1})()");await pg.wait_for_timeout(150)
+          t=await ev("(()=>[...document.querySelectorAll('#dock [data-act=jsel] b')].map(b=>b.textContent).join(' | '))()");chk('Unbound culls are under Fight / Bounties','Unbound cull' in t,t[:160])
+      if ty=='corv':await shot('jobs_corv.png')
+    await ev("(()=>{if(jobFilter!=='corv')dockClick('jfil','corv');dockClick('jfil','corv');return 1})()");await pg.wait_for_timeout(150)
+    nall=len(await ev(ROWS));chk('clicking the picked type again shows every job',await ev("jobFilter")=='all' and nall>=sum(int(t.split(' ')[-1]) for t in tabs)-5,f'{await ev("jobFilter")} {nall} rows')
+    chk('no filter row with no type picked',await ev(SUBS)==[])
+    chk('rows keep their own kind after drawing',await ev("(JOBS_LAST||[]).filter(j=>j._ty0).length")==0)
     chk('the game kinds are unchanged outside the board',await ev("Object.keys(JOB_TY).join(',')")=='haul,mine,fight,scout,depot,corv,cvesc',await ev("Object.keys(JOB_TY).join(',')"))
     # a bounty selected from the board is recorded as a fight job
     r=await ev("(()=>{const L=jobsList(dockCtx(),S.player,[],true,true);const j=L.find(x=>String(x.id).startsWith('ce:'));if(!j)return'none';dockClick('jfil','all');renderDock();const r=JOBS_LAST.find(x=>x.id===j.id);return r?r.ty:'gone'})()")
@@ -61,7 +77,9 @@ async def main():
     chk('corvette jobs listed in an interceptor, marked, no take button',r['n']>0 and r['need'] and not r['btn'],r)
     r=await ev("(()=>{devCvMe&&devCvMe('halcyon',['weapons','intel','payload']);const P=S.player;const L=jobsList(dockCtx(),P,[],true,true).filter(j=>j.ty==='corv');const J=L.find(j=>j.btn&&j.btn[0]==='cvjtake');if(!J)return 'no take '+P.cls+' '+L.length;dockAction('cvjtake',J.btn[1]);return P.cls+' took '+(P.cvj?P.cvj.title:'nothing')+' · rows '+L.length})()")
     chk('in a corvette the job is taken',' took ' in r and 'nothing' not in r,r)
-    await ev("(()=>{dockClick('jfil','corv');return 1})()");await shot('jobs_corv_in_corvette.png')
+    await ev("(()=>{jbDockN++;renderDock();return 1})()");await pg.wait_for_timeout(300)
+    chk('a corvette opens on Corvette',await ev("jobFilter")=='corv',await ev("jobFilter"))
+    await shot('jobs_corv_in_corvette.png')
     chk('ledger exact',(await ev(LED))=='exact',await ev(LED))
     chk('no page errors',not errs,errs[:3])
     await b.close()
