@@ -7491,6 +7491,29 @@ trigger detection (i.e. kill someone fire a weapon trip an alarm)", "Also expens
 house and the black market. Worn and quiet, no guard, robot or camera sees you and your footsteps are silent, on stealth runs and in
 open fights alike (wreck walks, lairs, boardings). Firing any weapon or any foe killed shows you for 8 s (`SUIT.reveal`, each restarts
 it); a raised alarm shows you until the run ends. Knockouts stay quiet; doors, the torch and hacks still make their own noise. Like
-any vendor gear it is stocked from nothing (the 6 Dec 2026 exception). Not built: a look of its own (Fable), a co-op mate's suit on the
+any vendor gear it is stocked from nothing (the 6 Dec 2026 exception). *Superseded for the look: see "The stealth suit's look".* Not built: a co-op mate's suit on the
 host's guards.
+
+### The stealth suit's look (Matt, 11 Dec 2026; Fable; looks only)
+Matt: "Have fable build a black suit for it, skin tight with a really cool slit view helmet (slit red)". `src/js/931_suitart.js`;
+no rule of the suit (`928_stealthsuit.js`) is touched. `SGA.on=false`, `sgSet(false)` or `?suitart=0` draws it as plain armour again.
+- **The suit on a body:** the walk look's body with nothing over it (no jacket, vest, pads or boots), in black, a shade lighter at
+  the gloves, boots and collar so the shape still reads in a dark room.
+- **The helmet:** close to the skull (a shell of .124 x .16 x .152 against the plated helmets' .148 x .168 x .175; no pods, fins
+  or horns). A brow plate that comes to a point over the nose and two cheek plates that meet at a keel; between them one narrow
+  slit, lit red, a shallow V across the face that runs on round each temple as a thin blade of light. Slatted cheek vents, a low
+  spine over the crown, three plates down the nape with a small red tell-tale.
+- **First person:** black sleeves and gloves with a thin red seam, and the view through the slit: a thin brow at the top of the
+  screen (thin so the place's name still reads), the cheek edge along the foot and cut corners, drawn under the HUD's lettering
+  and rimmed in the slit's red. The rim is dim and steady while you are unseen and bright and beating while you can be seen,
+  with "UNSEEN" or "SEEN · 6 S" (or "SEEN · ALARM") under the brow. It replaces the mask's edge while the suit is worn.
+- **Who is seen in it:** your co-op mates as you see them and you as they see you, on boardings, wreck walks, lairs and stealth
+  runs (the host tells guests who wears one: `m.sg` on the boarding snapshot, as the gate-weave's `m.ga`). A guest's own visor
+  shows a level rim without the word (a guest is not told whether it is seen: the host's guards don't yet count a mate's suit,
+  as the suit's own note says).
+- **An NPC in it (a choice of mine, easy to take out):** an outlaw with the Ghost trait wears one when met at home on foot
+  (`f.sgSuit`, set in a wrapper on `olwVipPlace`). The look alone: how they fight and what they see is unchanged.
+- **Not done:** pilots standing on a station's public deck are still drawn in their deck clothes (armour is only worn on a run).
+- Test and pictures: `DG_OUT=<folder> python3 tools/tests/suitart.py` (before/after: three wearers on a deck, the helmet close
+  and turned, the first-person view unseen and seen; checks the suit's numbers, the snapshot and that the look comes off again).
 
