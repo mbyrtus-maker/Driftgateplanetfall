@@ -8023,3 +8023,10 @@ PC run, 20 galaxies to a 3rd Ascendancy or 600 h, build `e29f0b6` (Freeport Comp
 - **Freeport treasury** pinned at about 3.7M all run (40M by day 25). 1,929 rounds, median 60 per galaxy, first at a median hour 33, median 131k per recipient. Received: Ostrova 1,577 rounds / 198M, Halcyon 1,209 / 166M, Varkesh 1,072 / 126M.
 - **Ascendancies:** 1st 20/20, median h 46 (53); 2nd 19/20, h 106 (156); 3rd 14/20, h 175 (270). Varkesh took 30 of 53 (sector share at the end 49%, Halcyon 21, Ostrova 17, Brood 13). Runner-up mostly the Brood. Hegemons: 52 reigns, median 5 h, a Hegemon in 25% of hours. Devourings 0.
 - **Other:** capitals keep building late (80–120 a day on days 17–25, was 10–40); maker failures 8.6 per galaxy-day (8.7), median galaxy ends with all 12 makers; Unbound 1,358 cr per raid, 1.8M per galaxy. Late-day figures come from the few galaxies still running (9 at day 10, 6 at day 21).
+
+### Normal galaxies after the balance merge: the Brood wins early (11 Dec 2026)
+War checks, 20 galaxies each, 16 h, `PPORT=mw`, neutral leaders (cloud). The persistent galaxy is not affected (it has its own Brood rules in `src/persist/`).
+- Before the torpedo baseline (`f9bf534^`): Brood 5%, Ostrova 50%, Halcyon 15, Varkesh 15, unfinished 15.
+- `main` after PR 83: Brood 70%, 13 of its 14 wins at minute 390, the earliest a win can come. The gas-shield thread's 150-galaxy check on the same build: Brood 63%.
+- Same build, Bloom Nodes not growing (`TB.grow=1e12`): Brood 45%. No carrier cannon (`BATT.n.carrier=0`): 65%. Brood grazing 0.6: 80%; 0.3: 50% (20 galaxies, so ±10 points of noise).
+- Reading: grazing is not the lever. The Brood's systems become too hard for the powers to take early (Bloom Node toughness under the torpedo baseline, then growth). Waiting on Matt's choice of how to rebalance normal galaxies.
