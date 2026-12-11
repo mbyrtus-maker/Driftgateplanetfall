@@ -64,6 +64,10 @@ async function until(fn,ms){const t=Date.now();while(Date.now()-t<ms){try{if(awa
   admin('dev Devvy');await waitFor(/Devvy can now use the developer tools[\s\S]*Devvy can now use the developer tools/,10000);
   await gev("(()=>{$('pstCs').value='Devvy';devDo('pst:plv5');return 1})()");
   ok(await until(async()=>(await gev('pxOf(S.player).plv'))>=6,20000),'the developer raises their own Pilot level');
+  // (11 Dec 2026) Legend points come from achievements: the panel's "Next Legend level" awards them on the server, up to level 10 and the Wraith
+  for(let i=0;i<12&&(await gev('legLvOf(S.player)'))<10;i++){const l=await gev('legLvOf(S.player)');await gev("(()=>{devDo('lach:next');return 1})()");await until(async()=>(await gev('legLvOf(S.player)'))>l,15000)}
+  ok(await gev('legLvOf(S.player)')===10&&await gev('wraithOK(S.player)'),'Next Legend level from the panel reaches Legend level 10, and the Wraith',await gev('[legLvOf(S.player),legAchPts(S.player.px)]'));
+  ok(await until(()=>gev("window.__fl.some(m=>/Legend level 10 · the Wraith is unlocked/.test(m))"),10000),'and the developer is told',await gev('window.__fl.slice(-2)'));
   await sleep(8000);const lv=await gev('pxOf(S.player).plv'),xp=await gev('pxOf(S.player).xp');
   const gid0=(/galaxy (\w+)\)\. Invite/.exec(out)||[])[1];
   await panel('resetgalaxy');
@@ -75,6 +79,8 @@ async function until(fn,ms){const t=Date.now();while(Date.now()-t<ms){try{if(awa
   await g.evaluate("selFac='halcyon';document.getElementById('bLaunch').click()");
   ok(await until(()=>gev('!!(NET.cl&&S&&S.player&&running)'),120000),'the pilot rejoins the new galaxy');
   ok(await until(async()=>(await gev('pxOf(S.player).plv'))===lv&&(await gev('pxOf(S.player).xp'))===xp,30000),'keeping their Pilot level and XP',{lv,xp,now:[await gev('pxOf(S.player).plv'),await gev('pxOf(S.player).xp')]});
+  ok(await until(()=>gev('legLvOf(S.player)===10&&wraithOK(S.player)'),30000),'keeping Legend level 10 and the Wraith',await gev('[legLvOf(S.player),legAchPts(S.player.px)]'));
+  ok(await until(()=>{try{const f=fs.readdirSync(DATA,{recursive:true}).find(f=>/pilots\.json$/.test(f));const R=JSON.parse(fs.readFileSync(path.join(DATA,f),'utf8'));return R.rec.devvy001.leg&&R.rec.devvy001.leg.lvl===10}catch(e){return false}},20000),'the server record\'s Legend is worked out from the achievements (level 10)');
   ok(await until(()=>{try{const f=fs.readdirSync(DATA,{recursive:true}).find(f=>/pilots\.json$/.test(f));const R=JSON.parse(fs.readFileSync(path.join(DATA,f),'utf8'));return !!R.dev.devvy001&&R.rec.devvy001&&R.rec.devvy001.px&&R.rec.devvy001.px.plv===lv}catch(e){return false}},20000),'and their record (developer flag, Pilot level) stays in pilots.json');
   await b.close();srv.kill('SIGINT');await new Promise(r=>srv.on('exit',r));sig.kill();web.close();
   console.log(fails?`${fails} FAILED`:'ALL PASS');process.exit(fails?1:0)})().catch(e=>{console.error(e);process.exit(1)});

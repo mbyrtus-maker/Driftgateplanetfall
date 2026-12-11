@@ -5,5 +5,5 @@
 // (PERSIST.srv.rec[pid].px, saved in pilots.json), and a pilot's first join in a new galaxy starts from it (903_master's
 // newpilot). Only Reset pilot / Reset all pilots start a pilot over (a new pilot id, so a new record).
 function pstRecSync(){if(!MP.server||!S||!S.pilots)return;const R=PERSIST.srv.rec;
-  for(const pid in S.pilots){const P=S.pilots[pid];if(!P||P.retired||pid===NET.me||!R[pid]||!P.px)continue;try{R[pid].px=pxClean(P.px)}catch(e){}}}
+  for(const pid in S.pilots){const P=S.pilots[pid];if(!P||P.retired||pid===NET.me||!R[pid]||!P.px)continue;try{R[pid].px=pxClean(P.px);const n=legAchPts(R[pid].px);R[pid].leg={lvl:legLevel(n),pts:n}}catch(e){}}}
 {const o=hostSave;hostSave=function(){try{pstRecSync()}catch(e){console.error(e)}return o.apply(this,arguments)}}
