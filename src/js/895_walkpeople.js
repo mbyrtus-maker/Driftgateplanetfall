@@ -86,7 +86,7 @@ function wpIK(bd,ik,S){const N=WKP.H.bones,Wd=_wpW,P3=(m,o)=>{o[0]=m[12];o[1]=m[
     const l1=Math.hypot(B[0]-A[0],B[1]-A[1],B[2]-A[2]),l2=Math.hypot(C[0]-B[0],C[1]-B[1],C[2]-B[2]);let dx=T[0]-A[0],dy=T[1]-A[1],dz=T[2]-A[2],d=Math.hypot(dx,dy,dz)||1e-4;
     const n=[dx/d,dy/d,dz/d];d=clamp(d,.05,(l1+l2)*.999);const a=(l1*l1-l2*l2+d*d)/(2*d),h=Math.sqrt(Math.max(0,l1*l1-a*a));
     // the pole: down and out to the arm's own side
-    const side=Math.sign(A[0]-ch[12])||1;let pl=[side*.5,-1,-.15];const pd=pl[0]*n[0]+pl[1]*n[1]+pl[2]*n[2];pl=[pl[0]-n[0]*pd,pl[1]-n[1]*pd,pl[2]-n[2]*pd];const lp=Math.hypot(pl[0],pl[1],pl[2])||1;
+    const side=Math.sign(A[0]-ch[12])||1,po=ik.pole||[.5,-1,-.15];let pl=[side*po[0],po[1],po[2]];const pd=pl[0]*n[0]+pl[1]*n[1]+pl[2]*n[2];pl=[pl[0]-n[0]*pd,pl[1]-n[1]*pd,pl[2]-n[2]*pd];const lp=Math.hypot(pl[0],pl[1],pl[2])||1;
     const E=[A[0]+n[0]*a+pl[0]/lp*h,A[1]+n[1]*a+pl[1]/lp*h,A[2]+n[2]*a+pl[2]/lp*h];
     const R1=wpRotBetween([B[0]-A[0],B[1]-A[1],B[2]-A[2]],[E[0]-A[0],E[1]-A[1],E[2]-A[2]]);const A0=[A[0],A[1],A[2]];for(const i of[iu,il,ih])wpRotAbout(Wd[i],R1,A0);
     const B2=P3(Wd[il],[0,0,0]),C2=P3(Wd[ih],[0,0,0]),R2=wpRotBetween([C2[0]-B2[0],C2[1]-B2[1],C2[2]-B2[2]],[T[0]-B2[0],T[1]-B2[1],T[2]-B2[2]]);for(const i of[il,ih])wpRotAbout(Wd[i],R2,B2);

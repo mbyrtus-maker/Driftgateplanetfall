@@ -38924,7 +38924,7 @@ function wpIK(bd,ik,S){const N=WKP.H.bones,Wd=_wpW,P3=(m,o)=>{o[0]=m[12];o[1]=m[
     const l1=Math.hypot(B[0]-A[0],B[1]-A[1],B[2]-A[2]),l2=Math.hypot(C[0]-B[0],C[1]-B[1],C[2]-B[2]);let dx=T[0]-A[0],dy=T[1]-A[1],dz=T[2]-A[2],d=Math.hypot(dx,dy,dz)||1e-4;
     const n=[dx/d,dy/d,dz/d];d=clamp(d,.05,(l1+l2)*.999);const a=(l1*l1-l2*l2+d*d)/(2*d),h=Math.sqrt(Math.max(0,l1*l1-a*a));
     // the pole: down and out to the arm's own side
-    const side=Math.sign(A[0]-ch[12])||1;let pl=[side*.5,-1,-.15];const pd=pl[0]*n[0]+pl[1]*n[1]+pl[2]*n[2];pl=[pl[0]-n[0]*pd,pl[1]-n[1]*pd,pl[2]-n[2]*pd];const lp=Math.hypot(pl[0],pl[1],pl[2])||1;
+    const side=Math.sign(A[0]-ch[12])||1,po=ik.pole||[.5,-1,-.15];let pl=[side*po[0],po[1],po[2]];const pd=pl[0]*n[0]+pl[1]*n[1]+pl[2]*n[2];pl=[pl[0]-n[0]*pd,pl[1]-n[1]*pd,pl[2]-n[2]*pd];const lp=Math.hypot(pl[0],pl[1],pl[2])||1;
     const E=[A[0]+n[0]*a+pl[0]/lp*h,A[1]+n[1]*a+pl[1]/lp*h,A[2]+n[2]*a+pl[2]/lp*h];
     const R1=wpRotBetween([B[0]-A[0],B[1]-A[1],B[2]-A[2]],[E[0]-A[0],E[1]-A[1],E[2]-A[2]]);const A0=[A[0],A[1],A[2]];for(const i of[iu,il,ih])wpRotAbout(Wd[i],R1,A0);
     const B2=P3(Wd[il],[0,0,0]),C2=P3(Wd[ih],[0,0,0]),R2=wpRotBetween([C2[0]-B2[0],C2[1]-B2[1],C2[2]-B2[2]],[T[0]-B2[0],T[1]-B2[1],T[2]-B2[2]]);for(const i of[il,ih])wpRotAbout(Wd[i],R2,B2);
@@ -39276,6 +39276,17 @@ function hlOn(ax,u,v,off){const c=HELM.c,r=HELM.r,e=HELM.p,R=[r[0]+off,r[1]+off,
   else if(ax==='l'||ax==='r'){z=u;y=v;x=(ax==='l'?1:-1)*R[0]*root(1-A((z-c[2])/R[2])-A((y-c[1])/R[1]))}
   else{x=u;z=v;y=c[1]+R[1]*root(1-A(x/R[0])-A((z-c[2])/R[2]))}
   return[x,y,z]}
+// the helmet's paint (the shell, a second tone, the trim, the dark, the lenses' light): shared with the suit below the neck
+// (940_suits.js), so the two always read as one
+// a shell lightened toward white, but never into a skin tone (a lightened orange or tan read as a bald head, and the suit in
+// it as bare skin, 11 Dec 2026): it is lightened less until it clears
+function hlSkinC(c){return c[0]>c[1]&&c[1]>c[2]&&c[0]-c[2]>.12&&c[0]-c[2]<.5&&c[0]>.4}
+function hlLift(c,k){let o=mixC(c,[1,1,1],k);while(k>0&&hlSkinC(o)){k-=.05;o=mixC(c,[1,1,1],Math.max(0,k))}return o}
+function hlTones(L){const r=L.role,st=L.style,vi=L.vi|0,D=L.D,C=L.C,
+    hc=r==='guard'?scaleC(L.B,.9):L.mis?L.mis[(vi+4)%5]:hlLift(L.A,r==='crew'?.35:.15),
+    h2=L.mis?L.mis[(vi+2)%5]:r==='guard'?mixC(L.A,hc,.55):mixC(hc,D,.3),h3=L.mis?L.mis[(vi+3)%5]:st==='varkesh'?mixC(hc,[.15,.13,.12],.45):mixC(hc,L.B,.5),DK=scaleC(D,.8),
+    lens=st==='halcyon'?[.35,.95,.9]:st==='varkesh'?[1,.55,.18]:st==='ostrova'?[.72,.5,1]:st==='unbound'?[1,.6,.2]:mixC(C,[.4,.8,1],.5);
+  return{hc,h2,h3,DK,lens}}
 function hlHead(g,L,o,kit){const q=o?o.q:q0(),T={x:0,y:0,z:0},ox=o?o.x:0,oy=o?o.y:0,oz=o?o.z:0,
     at=(x,y,z,lq)=>{qRot(q,x,y,z,T);return g.set(ox+T.x,oy+T.y,oz+T.z,lq?qMul(q,lq,q0()):q)},
     hard=f=>f(),
@@ -39292,10 +39303,7 @@ function hlHead(g,L,o,kit){const q=o?o.q:q0(),T={x:0,y:0,z:0},ox=o?o.x:0,oy=o?o.
     // a strip of grille slats across a plate
     S=(ax,u0,u1,v0,v1,nn,off,col)=>{for(let i=0;i<nn;i++){const v=v0+(v1-v0)*(i+.5)/nn,h=Math.abs(v1-v0)/nn*.4;P(ax,[[u0,v-h],[u1,v-h],[u1,v+h],[u0,v+h]],off,.006,col)}};
   const r=L.role,st=L.style,vi=L.vi|0,D=L.D,C=L.C,V=L.V,MET=[.55,.57,.6],GL=scaleC(V,1.2),
-    hc=r==='guard'?scaleC(L.B,.9):L.mis?L.mis[(vi+4)%5]:mixC(L.A,[1,1,1],r==='crew'?.35:.15),
-    // the plates' paint: the shell, a second tone, the trim
-    h2=L.mis?L.mis[(vi+2)%5]:r==='guard'?mixC(L.A,hc,.55):mixC(hc,D,.3),h3=L.mis?L.mis[(vi+3)%5]:st==='varkesh'?mixC(hc,[.15,.13,.12],.45):mixC(hc,L.B,.5),DK=scaleC(D,.8),
-    lens=st==='halcyon'?[.35,.95,.9]:st==='varkesh'?[1,.55,.18]:st==='ostrova'?[.72,.5,1]:st==='unbound'?[1,.6,.2]:mixC(C,[.4,.8,1],.5);
+    T5=hlTones(L),hc=T5.hc,h2=T5.h2,h3=T5.h3,DK=T5.DK,lens=T5.lens;
   // the neck seal and the shell (rings from the crown down, open under the jaw)
   B(0,.035,0,.14,.07,.14,D);
   {g.set(ox,oy,oz,q);const c=HELM.c,R=HELM.r,nl=12,nm=24,cen=[c[0],c[1],c[2]],th=i=>i/nl*Math.PI*.8,
@@ -40710,6 +40718,126 @@ TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{crtTick()}catch
 // a retreating capital's orders are its repair base (outermost, over the capital groups' orders)
 {const o=frigOrders;frigOrders=function(t){if(t&&t.crt&&crtSide(t))return t.crt;return o.apply(this,arguments)}}
 
+// ---- Suits that match their helmets, and the box carry (graphics, 11 Dec 2026). Matt: "All the clothes on all the people
+// need to match their helmets now", with pictures of EVA and flight suits (colours, panels and trim that run from the helmet
+// down through the torso, arms, legs and boots, and differ by trade), and "how to carry a box" (two pictures of a box held
+// against the chest, both arms under it). Looks only: who stands where, what they do and what they carry are unchanged.
+//  - the paint: everyone who wears a sealed helmet (crew, guards, helmeted pilots, the Unbound) is dressed in the helmet's own
+//    tones (hlTones, 904_helmets.js: the shell, a second tone, the trim, the lenses' light), so helmet and suit read as one
+//  - the panels: the people's shader paints a pattern on the body by where a point lies on the rest pose (yoke, side panels,
+//    zip, stripes down the arms and legs, knee and shin panels, cuffs, soles, a lit chest unit), by kind of suit:
+//      work (crew): a coverall in the shell's tone, second-tone yoke, forearms and knees, the trade's marks: a mechanic's
+//        thigh pockets, an engineer's high-visibility bands, a loader's dark harness, a miner's dark shins and chest lamp
+//      flight (helmeted pilots): a fitted suit, stripes in the trim down the arms and legs with a lit line along them
+//      armour (guards): a dark undersuit under plates in the helmet's shell colour (chest, shoulders, thighs, knees, shins,
+//        forearms), ribbed, trimmed
+//      scrap (the Unbound): the same pieces from mismatched salvage, every limb a different scrap colour like the helmet
+//  - the carry: the crate held against the chest, both arms under it, the forearms along its sides and the hands cupped
+//    under its bottom (palms up and in, fingers curled)
+// Those without a helmet (civilians, officers, bare-headed pilots, militia) and the stealth suit are unchanged.
+// SUITS.on=false (or ?suits=0) and WKP.carry2.on=false bring back the old clothes and the old carry.
+const SUITS={on:true};
+try{if(/[?&]suits=0/.test(location.search))SUITS.on=false}catch(e){}
+WKP.carry2={on:true,
+  // the hands (from the chest, body frame: +x the person's left, +z ahead), the elbows' pull (out, down, back), the crate
+  ik:{L:[.168,-.205,.335],R:[-.168,-.205,.335],pole:[.7,-1,-.5]},crate:{at:[0,-.06,.3],s:.3},
+  // each hand's fingers' and palm's direction (the left hand's; the right is its mirror): the palm against the crate's side,
+  // turned up under its bottom edge, the fingers ahead and curled under it
+  fing:[-.12,-.1,.99],palm:[-.82,.57,0]};
+// the trade a person's room gives them (crew only)
+function suTrade(role,room,vi){if(role!=='crew')return'';const r=String(room||'').toLowerCase();
+  if(/eng|reactor|power/.test(r))return'eng';if(/drill|mine|ore|rock/.test(r))return'miner';if(/store|vault|cargo|dock/.test(r))return'cargo';
+  if(/hangar|yard|craft|shop|bay/.test(r))return'mech';return['mech','eng','cargo','miner'][(vi|0)%4]}
+{const o=iwCast;iwCast=function(H,n){const f=o.apply(this,arguments);try{if(f&&f.L&&!f.L.trade)f.L.trade=suTrade(f.L.role,n.room,f.L.vi)}catch(e){}return f}}
+function suWho(L){return!!(SUITS.on&&L&&wpHelm(L)&&L.style!=='militia'&&!(typeof sgKit==='function'&&sgKit(L))&&L.kit!=='gateweave')}
+// the kind of suit: 1 work, 2 flight, 3 armour, 4 scrap; the trade: 0 mechanic, 1 engineer, 2 loader, 3 miner
+function suKind(L){return L.style==='unbound'?4:L.role==='guard'?3:L.role==='pilot'?2:1}
+const SU_TR={mech:0,eng:1,cargo:2,miner:3};
+// the four tones the shader paints with: the base, the panels, the trim, the light
+function suTones(L){const T=hlTones(L),k=suKind(L),DK=[.11,.115,.13],acc=mixC(T.h3,T.lens,.35);
+  if(k===3)return{base:mixC(T.h2,T.DK,.45),pan:T.hc,trim:T.h3,glow:T.lens,glove:scaleC(T.h2,.55),boot:scaleC(T.h2,.5),vest:T.hc,pad:T.hc};
+  const pan=mixC(T.h2,DK,.55);
+  if(k===2)return{base:T.hc,pan,trim:T.h3,glow:T.lens,glove:scaleC(pan,.8),boot:scaleC(pan,.75),vest:scaleC(pan,.9),pad:acc};
+  if(k===4)return{base:T.hc,pan:T.h2,trim:T.h3,glow:T.lens,glove:scaleC(T.h2,.6),boot:scaleC(T.h3,.55),vest:mixC(T.h2,T.h3,.5),pad:T.h3};
+  const tr=SU_TR[L.trade]|0;
+  return{base:T.hc,pan,trim:acc,glow:T.lens,glove:scaleC(pan,.8),boot:scaleC(pan,.75),vest:tr===2?scaleC(DK,1.2):pan,pad:acc}}
+// the gear a suit wears (no hair under a helmet, no loose jacket over a fitted flight suit)
+{const o=wpParts;wpParts=function(L){if(!suWho(L))return o.apply(this,arguments);const k=suKind(L),tr=L.trade;
+  const p=['body','pants','boots'];if(k!==2)p.push('jacket');if(k===3||k===4||tr==='cargo'||tr==='miner'||k===2)p.push('vest');if(k===3||k===4||tr==='mech'||tr==='eng')p.push('pads');if(k!==2)p.push('knees');return p}}
+// ---- the shader: the people's program gets the pattern (its vertex shader passes each point's region on; the fragment
+// shader paints by the rest-pose point and its normal)
+const SU_FS=`uniform vec4 uSu,uSj;uniform vec3 uSa,uSb,uSc,uSd;varying float vR;float suE=0.;
+bool suR(float k){return abs(vR-k)<.5;}
+float suBand(float v,float a,float b){return step(a,v)*step(v,b);}
+vec3 suPaint(vec3 c){if(uSu.x<.5)return c;
+  vec3 p=vO,n=normalize(vON+1e-5);float ax=abs(p.x),sx=p.x>=0.?1.:-1.,ox=n.x*sx,pel=uSj.x,nek=uSj.y,kne=uSj.z,chs=mix(pel,nek,.62),k=uSu.x,tr=uSu.y,fr=step(.15,n.z);
+  vec3 A=uSa,B=uSb,T=uSc,Lt=uSd,hv=mix(T,vec3(1.,.96,.82),.55),dk=A*.35;
+  bool wk=k<1.5,fl=abs(k-2.)<.5,ar=abs(k-3.)<.5,sc=k>3.5;
+  // scrap: each limb its own salvage
+  if(sc){float s=p.x>0.?1.:0.;if(suR(9.)){A=s>.5?B:T;B=uSa;}else if(suR(2.)&&p.y<kne+.05){A=s>.5?T:B;}}
+  if(suR(1.)){vec3 o=ar?A:A;float yoke=nek-.15+.05*clamp(ax/.2,0.,1.);
+    if(p.y>yoke)o=ar?B:B;
+    if(!ar&&ax>.125&&p.y<yoke)o=B;
+    if(ar&&p.y<yoke&&p.y>pel+.09&&fr>.5)o=B*(.82+.18*step(.12,fract((p.y-pel)/.075)));
+    if(fr>.5&&ax<.007&&p.y<yoke+.02)o=T*.7;
+    if(wk&&tr>.5&&tr<1.5)o=mix(o,hv,suBand(p.y,chs-.02,chs+.018)*step(ax,.2));
+    if((fl||tr>2.5)&&fr>.5&&p.x>.03&&p.x<.1&&p.y>chs-.005&&p.y<chs+.045){o=T*.6;if(p.x>.04&&p.x<.09&&p.y>chs+.005&&p.y<chs+.035){o=Lt;suE=.85;}}
+    if(fl&&abs(ax-.13)<.006&&p.y<yoke){o=Lt;suE=.7;}
+    return o;}
+  if(suR(9.)){vec3 o=A;
+    if(ax<.29)o=B;
+    if(wk&&ax>.47)o=B;
+    if(ar&&ax>.46&&n.y>-.35)o=B;
+    if(fl&&n.y>.8)o=T;
+    if(fl&&n.y>.975){o=Lt;suE=.7;}
+    if(wk&&tr>.5&&tr<1.5)o=mix(o,hv,suBand(ax,.43,.465));
+    if((wk||sc)&&abs(ax-.47)<.006)o=T*.8;
+    return o;}
+  if(suR(5.)||suR(6.))return T;
+  if(suR(2.)){vec3 o=A;
+    if(wk&&ox>.62)o=B;
+    if(fl&&ox>.8)o=T;
+    if(fl&&ox>.975){o=Lt;suE=.7;}
+    if(abs(p.y-kne)<.075&&n.z>.1)o=ar?B:B;
+    if(wk&&tr>2.5&&p.y<kne-.075)o=B*.7;
+    if(ar&&p.y<kne-.09&&n.z>-.1)o=B*(.85+.15*step(.1,fract(p.y/.09)));
+    if(ar&&p.y>kne+.13&&p.y<pel-.09&&n.z>.15)o=B;
+    if(wk&&tr<.5&&ox>.4&&p.y>pel-.32&&p.y<pel-.16)o=B*(.86+.14*step(.025,pel-.16-p.y));
+    if(wk&&tr>.5&&tr<1.5)o=mix(o,hv,suBand(p.y,kne-.22,kne-.185));
+    return o;}
+  if(suR(3.)){vec3 o=c;if(p.y<.04)o=T;else if(p.y>.15&&p.y<.18)o=T*.85;return o;}
+  if(suR(10.)){vec3 o=c;if(ar)o=c*(.84+.16*step(.1,fract((p.y-pel)/.08)));if(abs(ax-.075)<.012&&!ar)o=c*.7;
+    if(wk&&tr>2.5&&fr>.5&&p.x>.03&&p.x<.11&&p.y>chs&&p.y<chs+.05){o=Lt;suE=.9;}return o;}
+  return c;}
+`;
+{const o=wpInit;wpInit=function(){if(WKP.gl)return WKP.gl;const p0=program;
+  program=function(vs,fs,at){{vs=vs.replace('varying vec3 vO,vON;','varying vec3 vO,vON;varying float vR;').replace('vO=aP;','vO=aP;vR=aR;');
+      fs=fs.replace('void main(){',SU_FS+'void main(){').replace('vec3 c=vC.rgb*uTint;','vec3 c=suPaint(vC.rgb)*uTint;').replace('vec3 col=mix(lit,c,vC.a)+uEm;','vec3 col=mix(lit,c,max(vC.a,suE))+uEm;')}
+    return p0(vs,fs,at)};
+  try{return o.apply(this,arguments)}finally{program=p0}}}
+// the palette, and the pattern's uniforms (set here: the people's program is the one in use when wpDraw asks for the palette)
+{const o=wpPal;wpPal=function(F,out){const r=o.apply(this,arguments),g=WKP.gl,L=F&&F.L,u=g&&g.P&&g.P.u;
+  if(!u||!u.uSu)return r;
+  if(!suWho(L)){G.uniform4f(u.uSu,0,0,0,0);return r}
+  const T=suTones(L),put=(i,c)=>{out[i*3]=c[0];out[i*3+1]=c[1];out[i*3+2]=c[2]};
+  put(1,T.base);put(2,T.base);put(9,T.base);put(3,T.boot);put(4,T.glove);put(5,T.trim);put(6,T.trim);put(10,T.vest);put(11,T.pad);
+  const W=(WKP._bd||g.B[0]).b.W;G.uniform4f(u.uSu,suKind(L),SU_TR[L.trade]|0,0,0);G.uniform4f(u.uSj,W.pelvis[1],W.neck_01[1],W.calf_l[1],Math.abs(W.hand_l[0]));
+  G.uniform3fv(u.uSa,T.base);G.uniform3fv(u.uSb,T.pan);G.uniform3fv(u.uSc,T.trim);G.uniform3fv(u.uSd,T.glow);return r}}
+// ---- the carry: the arms reach under the crate, then each hand is turned palm up and in under its bottom
+const _suR=new Float32Array(9);
+function suBasis(f,p){const N=a=>{const l=Math.hypot(a[0],a[1],a[2])||1;return[a[0]/l,a[1]/l,a[2]/l]},X=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+  f=N(f);let d=p[0]*f[0]+p[1]*f[1]+p[2]*f[2];p=N([p[0]-f[0]*d,p[1]-f[1]*d,p[2]-f[2]*d]);return[f,p,X(f,p)]}
+function suHands(bd,S){const K=WKP.carry2,N=WKP.H.bones;
+  for(const sd of[1,-1]){const nm=sd>0?'hand_l':'hand_r',ih=N.indexOf(nm),w=_wpW[ih],o=ih*16,j=bd.W[nm];
+    const D=suBasis([K.fing[0]*sd,K.fing[1],K.fing[2]],[K.palm[0]*sd,K.palm[1],K.palm[2]]),R0=suBasis([sd,0,0],[0,-1,0]);
+    // R = D * R0^T (columns: where the rest pose's finger, palm and thumb directions go)
+    for(let c=0;c<3;c++)for(let r=0;r<3;r++)_suR[c*3+r]=D[0][r]*R0[0][c]+D[1][r]*R0[1][c]+D[2][r]*R0[2][c];
+    const m=S.subarray(o,o+16),k=Math.cbrt(Math.abs(m[0]*(m[5]*m[10]-m[6]*m[9])-m[4]*(m[1]*m[10]-m[2]*m[9])+m[8]*(m[1]*m[6]-m[2]*m[5])))||1;
+    for(let c=0;c<3;c++)for(let r=0;r<3;r++)S[o+c*4+r]=_suR[c*3+r]*k;S[o+3]=S[o+7]=S[o+11]=0;S[o+15]=1;
+    for(let r=0;r<3;r++)S[o+12+r]=w[12+r]-k*(_suR[r]*j[0]+_suR[3+r]*j[1]+_suR[6+r]*j[2])}}
+{const o=wpPose;wpPose=function(bd,s,p,k,ik){WKP._bd=bd;if(ik&&ik===WKP.carry&&WKP.carry2.on){const S=o.call(this,bd,s,p,k,WKP.carry2.ik);try{suHands(bd,S)}catch(e){}return S}return o.apply(this,arguments)}}
+{const o=wpDraw;wpDraw=function(){const c0=WKP.crate;if(WKP.carry2.on)WKP.crate=WKP.carry2.crate;try{return o.apply(this,arguments)}finally{WKP.crate=c0}}}
+
 //@src 958_legendach.js
 // ============================================================ Legend points from achievements; Victories on their own (Matt, 11 Dec 2026)
 // "Lets also separate legend points from victories." Agreed plan (PLANETFALL_DESIGN.md, "Legend points from achievements, Victories
@@ -40869,7 +40997,7 @@ RDOCK_H.on(null,o=>function(){const a=arguments;return wrbTorp(S&&S.player,()=>o
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'57a9de1283',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'9c7aa1eb26',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").

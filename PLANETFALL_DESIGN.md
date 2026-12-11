@@ -8143,6 +8143,14 @@ Not built: War bounties (kills anywhere, course to the target side's nearest gro
 ships of that side.
 
 
+### Suits that match their helmets, and the box carry (Matt, 11 Dec 2026; looks only, `940_suits.js`)
+Matt: "All the clothes on all the people need to match their helmets now", with pictures of EVA and flight suits (colours, panels and trim running from the helmet down to the boots, different by trade), and "how to carry a box" (a box held against the chest, both arms under it). Nothing anyone does changes.
+- **One set of tones.** The helmet's paint is now `hlTones(L)` (904_helmets.js: shell, second tone, trim, dark, lenses); the suit of everyone who wears a sealed helmet (crew, guards, helmeted pilots, the Unbound) is painted from the same tones, so helmet and suit read as one. A shell lightened toward white is lightened less if it would land on a skin tone (`hlLift`): a lightened orange or tan read as a bald head and, on the suit, as bare skin, so Varkesh and the companies' orange crew now wear orange helmets and suits.
+- **Panels, by kind of suit.** The people's shader paints a pattern from where a point lies on the rest pose and which way it faces (region from `tools/people.py`): yoke, side panels, zip, stripes, knee and shin panels, cuffs, soles, a lit chest unit. Work suits (crew) are a coverall in the shell's tone with dark yoke, sides and forearms and trim pads; the trade comes from the room (`suTrade`): a mechanic's thigh pockets, an engineer's high-visibility bands, a loader's dark harness, a miner's dark shins and chest lamp. Flight suits (helmeted pilots) have no loose jacket, trim stripes down the arms and legs with a lit line. Armour (guards) is a dark undersuit under ribbed plates in the helmet's shell colour (chest, shoulders, thighs, knees, shins, forearms). Scrap (the Unbound) gives every limb a different salvage colour, like the helmet.
+- **Unchanged:** people without a helmet (civilians, officers, bare-headed pilots, militia), the stealth suit, gate-weave.
+- **The carry** (`WKP.carry2`): the crate (now 0.3 m) sits against the chest, the elbows pulled back and out, the forearms along its sides and each hand turned palm up and in under its bottom edge with the fingers curled under it (the old carry held it out in front by its sides with the arms inside the crate). `wpIK` takes an elbow pull (`ik.pole`).
+- Switches: `SUITS.on=false` or `?suits=0`; `WKP.carry2.on=false`. Before/after renders: `tools/tests/suits.py`.
+
 ### A corvette in a walk-around hangar carries its module pods (Matt, 11 Dec 2026)
 Matt, with a picture of his Chancel on its cradle in a hangar on foot: "Probably shouldn't see a hole where my hangar is". The
 ship drawn in a walk-around hangar (a station's public berths, the Lair, your Depot or Station, a capital's hangar) was built

@@ -314,6 +314,7 @@ js/933_bountyach.js
 js/934_olwhelp.js
 js/936_yardrep.js
 js/939_capretreat.js
+js/940_suits.js
 js/958_legendach.js
 js/964_wraithbay.js
 js/17_main.js
