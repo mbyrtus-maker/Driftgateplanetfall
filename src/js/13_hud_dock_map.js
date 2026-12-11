@@ -19,7 +19,7 @@ function hudUpdateBase(){hudFit();
 
   // your own ship's status lives with the ship readout at the bottom: hold, mining, handling, flight modes
   {const m=invMass(P.cargo),cap=p.st.cargo||1,f=m/cap;sc.unshift([`Hold ${m}/${cap} t`,f>=.98?'bad':f>.7?'warn':''])}
-  if(p.stealth)sc.unshift([`Stealth · hidden beyond ${STEALTH_R} m · no shields, guns, locks or afterburner · K to power up`,'good']);else if(p.landed)sc.unshift(['Landed · powered down · hidden from enemy radar · F to lift off','good']);else if(p.boot&&W.t<p.boot)sc.unshift([`Systems rebooting · weapons in ${Math.ceil(p.boot-W.t)} s`,'warn']);
+  if(p.stealth)sc.unshift([`Stealth · hidden beyond ${STEALTH_R} m · shields up · no guns, locks or afterburner · K to power up`,'good']);else if(p.landed)sc.unshift(['Landed · powered down · hidden from enemy radar · F to lift off','good']);else if(p.boot&&W.t<p.boot)sc.unshift([`Systems rebooting · weapons in ${Math.ceil(p.boot-W.t)} s`,'warn']);
   if(p.mining&&!P.docked){const k=mainOre(p.mining);sc.splice(1,0,[`Mining ${k?ITEMS[k].name:'rock'}${invMass(P.cargo)>=p.st.cargo-.5?' · hold full':''}`,invMass(P.cargo)>=p.st.cargo-.5?'bad':'good'])}
   {const H=handling(p);if(H.L>.2&&!P.docked)sc.push([`Laden ${Math.round(H.L*100)}% · ${HEAVY_CLS.has(P.cls)?'heavy':'slower'} handling −${Math.round((1-H.turn)*100)}% turn`,H.L>.65&&HEAVY_CLS.has(P.cls)?'bad':'warn'])}
   keysNowRender();try{firstTips()}catch(e){}
@@ -192,7 +192,7 @@ function hullTags(k){const C=CLASSES[k]||{},T=[],dr=C.drones||0;if(k==='construc
   if(isScoutCls(k)){T.push('Flips beacons','Plants limpets','Finds lairs');if(C.swarm)T.push('Swarm pods');return T}
   if(blHull(k)){T.push('Blast mining','Salvages wrecks');if(dr)T.push(`${dr} drone${dr>1?'s':''}`);return T}
   if(isHaulCls(k)){T.push(`Hauls ${C.cargo} t`,'Calls convoys');if(dr)T.push(`${dr} drone${dr>1?'s':''}`);return T}
-  if(C.torp)T.push('Torpedoes break stations and capitals');else T.push('Fights');if(C.swarm)T.push('Swarm pods');if(k==='wraith')T.push('Stealth');if(beaconCls(k)&&(C.cargo||0)>=mass('beacon'))T.push('Control Marker');return T}
+  if(C.torp)T.push('Torpedoes break stations and capitals');else T.push('Fights');if(k==='wraith'&&loadOn())T.push('Launcher bay: missiles, torpedoes or swarm pods');else if(C.swarm)T.push('Swarm pods');if(k==='wraith')T.push('Stealth');if(beaconCls(k)&&(C.cargo||0)>=mass('beacon'))T.push('Control Marker');return T}
 const tagsHtml=k=>!hullTags(k).length?'':`<span class="htags">${hullTags(k).map(t=>`<i>${esc(t)}</i>`).join('')}</span>`;
 // the cheapest way into a hull that can do a job: fly one you keep in the hangar, store this ship and take a free starter,
 // switch here, or set course to the nearest shipyard

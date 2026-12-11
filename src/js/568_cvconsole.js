@@ -17,7 +17,7 @@
 //    only by an intel job that asks for it (stage 6).
 //  - Stealth Suite: K hides the corvette beyond 900 m (1,500 m with a Troop Bay fitted) for about 2 minutes on a full
 //    reactor. Your guns, your gunners firing, launching drones or boosting give you away (Hold Fire, 8, keeps the gunners
-//    quiet). Shields drop while hidden, as on the Wraith. A cloaked ship slips through a gate unscanned.
+//    quiet). Shields drop while hidden (the Wraith keeps its shields up since 11 Dec 2026; the corvette does not). A cloaked ship slips through a gate unscanned.
 //  - Prospector: a survey started from the console: about 20 s, then 3 minutes to reset. In a planet's system it finds every
 //    gas band well or ore deposit (sampled as a scout's probe or core sample would); the data is yours, as a scout's is.
 const CVI={radarR:3000,claimT:8,claimCd:120,rec:{n:2,go:12,on:90,re:120},pro:{t:20,cd:180},
