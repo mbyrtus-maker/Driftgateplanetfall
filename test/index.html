@@ -41176,7 +41176,7 @@ function fwDraw(H,rel,t){const Pl=H.Pl;if(!Pl||!Pl.props)return;if(!Pl._fw||Pl._
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'d35fc00c39',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'e9f2e2a042',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
@@ -43889,11 +43889,21 @@ function nsGuestHit(w,sid,L,b,dt){for(const n of L){const g=pfGas(sid)?coDeck(si
           if(nsGuestHit(w,sid,L,b,dt))W.shots.splice(i,1)}}}}}catch(e){console.error(e)}return o.apply(this,arguments)}}
 
 //@src persist/1020_recruits.js
-// Recruits for a guest on the galaxy server (Matt, 11 Dec 2026: hiring "tells me I need to recruit from a colony"). Persistent
-// galaxy copy only. Hiring a crew takes a recruit (487_colcrew.js, as designed: crews come from colonies). How many recruits a
-// ship carries was read from the host's own ship (W.player), so on the server a guest's hold was the server's idle ship's, not
-// theirs. Here it is the pilot's own ship (cargo / 10, at least 2), host or guest.
-{const o=crpHold;crpHold=function(P){try{if(S&&S.glen==='persist'&&P&&P.cls){const st=shipStats(P.faction,P.cls,P.tiers,P.tune);if(st&&st.cargo>0)return Math.max(2,Math.floor(st.cargo/10))}}catch(e){console.error(e)}return o.apply(this,arguments)}}
+// Players hire crews for cash (Matt, 11 Dec 2026: "ok for players. Remove the need to hire recruits from colonies. Just let them
+// hire for cash."). Persistent galaxy copy only. 487_colcrew.js made every crew hire take a recruit raised by a colony (from the
+// base's quarters, a colony of yours in its system, or your ship); here a pilot's or company's hire (a player, a guest, or the
+// company overseer, all through crewHire) needs none: the hull's price from your credits and the wages, as before the recruits.
+// No recruit is taken, the Recruits bar and the colony's Recruits card are gone, and Take aboard is refused. Colonies still
+// raise recruits (recTick), which nothing uses now; recruits already aboard or ashore are simply unused. No goods move: the
+// ledger is untouched. The AI powers never hired through crewHire and are unchanged.
+const RCASH=()=>!!(S&&S.glen==='persist');
+{const o=crpAvail;crpAvail=function(R,P){return RCASH()?Infinity:o.apply(this,arguments)}}
+{const o=crpTake;crpTake=function(R,P){return RCASH()?null:o.apply(this,arguments)}}
+{const o=crpLine;crpLine=function(R,P,dock){return RCASH()?'':o.apply(this,arguments)}}
+{const o=coHtml;coHtml=function(c,P){const h=o.apply(this,arguments);if(!RCASH()||typeof h!=='string')return h;
+  // (later layers may add their own lines inside the card, so only the recruit part is cut and the card keeps the rest)
+  return h.replace(/(<div class="rcard" style="margin-top:10px">)<div class="rt"><span>Recruits<\/span>[\s\S]*?Take as many as fit<\/button><\/div>/,'$1').replace(/<div class="rcard" style="margin-top:10px"><\/div>/,'')}}
+{DOCK_ACT.on(['crpaboard'],o=>function(act,arg){if(RCASH()){dockErr='Crews are hired for cash at your bases now: no recruits needed.';return}return o.apply(this,arguments)},'1020_recruits');}
 
 //@src persist/1023_surfacts.js
 // A guest's dock actions at a colony, a rig or a hidden market (Matt, 11 Dec 2026: "Company screen while docked on a colony, for
