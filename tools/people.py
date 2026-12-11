@@ -102,10 +102,10 @@ def body(fn):
       P.append(p);N.append(nn);JJ.append(kj);WW.append(w);R.append(reg);I.append(ix+vb);vb+=len(p);DJ+=list(dj);MC+=[mc]*len(p)
   P,N,JJ,WW,R,I=np.concatenate(P),np.concatenate(N),np.concatenate(JJ),np.concatenate(WW),np.concatenate(R),np.concatenate(I)
   P,N=dress_smooth(P,N,R,I)
-  # cut the faces that cross a border, so every border is a straight line (new points blend their two ends' position, normal
+  # cut the faces that cross a border, so every border is a straight line (the shoulder pads' borders too, 11 Dec 2026) (new points blend their two ends' position, normal
   # and bone weights); done after the suit is smoothed, which would bend a cut line back into teeth
   hx=abs(W['hand_l'][0]);py=W['pelvis'][1];fy=W['foot_l'][1];ny=W['neck_01'][1];cy=W['spine_03'][1];ky=W['calf_l'][1]
-  P,N,JJ,WW,I,DJ,MC=pcut(P,N,JJ,WW,I,DJ,[(0,v,1,1.15) for v in(.235,hx-.065,hx-.012)]+[(1,v,0,None) for v in(ny-.035,py+.075,py+.02,fy+.2,py+.12,cy+.2,cy+.08,py+.005,py+.07,ky-.06,ky+.07)]+[(0,.21,1,py+.1),(0,hx*.42,1,1.15),(0,.1,1,ny-.08)],MC)
+  P,N,JJ,WW,I,DJ,MC=pcut(P,N,JJ,WW,I,DJ,[(0,v,1,1.15) for v in(.235,hx-.065,hx-.012)]+[(1,v,0,None) for v in(ny+.05,ny+.01,ny-.035,py+.075,py+.02,fy+.2,py+.12,cy+.2,cy+.08,py+.005,py+.07,ky-.06,ky+.07)]+[(0,.21,1,py+.1),(0,hx*.42,1,1.15),(0,.1,1,ny-.08)]+[(0,abs(W['upperarm_l'][0])*.7,1,W['upperarm_l'][1]-.1),(1,W['upperarm_l'][1]-.025,0,None),(0,abs(W['upperarm_l'][0])+.02,1,W['upperarm_l'][1]-.1)],MC)
   # one region per face, from its centre (and the bone that holds most of its corners, for the head); a corner shared by faces
   # of two regions is split
   F=I.reshape(-1,3);P2=list(P);N2=list(N);K2=list(JJ);W2=list(WW);vr={};F2=F.copy()
@@ -132,8 +132,10 @@ def prule(W,x,y,bh,mc):
   ax=abs(x);hx=abs(W['hand_l'][0]);py=W['pelvis'][1];fy=W['foot_l'][1];ny=W['neck_01'][1]
   if mc==1:return 7
   if mc==2:return 8
-  if bh=='Head':return 0
-  if bh=='neck_01' and y>ny+.05:return 0
+  # the skin above the collar by a straight line, not by which bone holds a face: by bone, the collar's top edge ran in saw
+  # teeth up the neck (Matt, 11 Dec 2026: "texture tearing"); the head's own faces (the jaw, the chin) stay skin a little lower
+  if y>ny+.05 and ax<.235:return 0
+  if bh=='Head' and y>ny+.01:return 0
   if ax>.235 and y>1.15:return 4 if ax>=hx-.012 else 5 if ax>=hx-.065 else 9
   if y>ny-.035 and ax<.1:return 6
   if y>py+.075:return 1
@@ -219,13 +221,14 @@ def shells(P,N,J,W,R,I,Wj):
   hy=Wj['Head'][1];ny=Wj['neck_01'][1];py=Wj['pelvis'][1];cy=Wj['spine_03'][1];ky=Wj['calf_l'][1];ty=Wj['thigh_l'][1];fy=Wj['hand_l'][0]
   Pa=np.array(P);Ra=np.array(R)
   Na=np.array(N)
+  CUR=[None]
   def band(name,reg,off,test,loose=0,src=None,shape=None):
     nonlocal Pa,Ra,Na
     if src:Pa=np.array(P);Ra=np.array(R);Na=np.array(N);a,c=parts[src];FF=np.array(out[a:a+c]).reshape(-1,3)
     else:FF=F
     s=len(out);idx={};faces=[]
     for f in FF:
-      pts=np.array([P0[v] for v in f]);rs=Ra[f]
+      pts=np.array([P0[v] for v in f]);rs=Ra[f];CUR[0]=f
       if not test(pts,rs):continue
       faces.append(f)
       for v in f:
@@ -278,6 +281,10 @@ def shells(P,N,J,W,R,I,Wj):
       for v in f:out.append(base+idx[v])
     parts[name]=[s,len(out)-s];print(' ',name,(len(out)-s)//3,'faces')
   H0=lambda pts,rs:all(r==0 for r in rs)
+  # how much of a face's skin weight is on the upper arms (the face being tested: CUR[0])
+  UA=[ALL.index('upperarm_l'),ALL.index('upperarm_r')]
+  def arm(f=None):
+    f=CUR[0] if f is None else f;return max(sum(int(W[v][c]) for c in range(4) if int(J[v][c]) in UA) for v in f)/255.
   band('jacket',-1,.012,lambda p,r:all(x in(1,9) for x in r),loose=.04)
   band('pants',-1,.01,lambda p,r:all(x in(2,5) for x in r),loose=.035)
   # hair (the user, 9 Dec 2026: "this hairstyle blocks the eyes", "looks like a helmet"): the hairline sits 5.5 cm over the
@@ -297,7 +304,9 @@ def shells(P,N,J,W,R,I,Wj):
     return Q,Nq
   band('hair',8,.012,lambda p,r:H0(p,r) and hairline(p.mean(0),ny+.04),shape=hairfx)
   band('hairlong',8,.016,lambda p,r:H0(p,r) and (hairline(p.mean(0),ny-.02) or (p[:,2].max()<hc[2]-.02 and p[:,1].min()>ny-.02)),shape=hairfx)
-  band('vest',10,.03,src='jacket',test=lambda p,r:all(x==1 for x in r) and py+.12<p[:,1].mean()<cy+.2 and abs(p[:,0].mean())<.21)
+  # (no faces the upper arm moves: on a broad back they swung out as a wing behind the shoulder when the arm came down;
+  # Matt, 11 Dec 2026: "texture tearing")
+  band('vest',10,.03,src='jacket',test=lambda p,r:all(x==1 for x in r) and py+.12<p[:,1].mean()<cy+.2 and abs(p[:,0].mean())<.21 and arm()<.12)
   # shoulder pads: a cap over the top of the shoulder, from the vest's edge over the joint to a third of the upper arm (Matt,
   # 11 Dec 2026: "Spaces between back and shoulder plates"). They used to be a ring round the top of the upper arm only, which
   # began 2 cm out from the vest's edge, so the bare shoulder showed between the back plate and the pad
@@ -305,7 +314,7 @@ def shells(P,N,J,W,R,I,Wj):
   def cap(p,r):
     c=p.mean(0);ax=abs(c[0])
     if not all(x in(1,9) for x in r) or ax<ux*.7 or ax>abs(fy)*.42:return False
-    if ax<ux+.02:return c[1]>uy-.015
+    if ax<ux+.02:return c[1]>uy-.025
     return c[1]-uy>-.025 and c[1]>cy+.08
   band('pads',11,.035,src='jacket',test=lambda p,r:cap(p,r))
   band('belt',5,.02,src='pants',test=lambda p,r:all(x in(1,2,5) for x in r) and py+.005<p[:,1].mean()<py+.07)
