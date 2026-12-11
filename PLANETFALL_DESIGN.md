@@ -8412,15 +8412,27 @@ Matt: "Make sure the player faction (once created) shows up on the allegiance or
 Matt: "I have a payload bay armed, and its only cycling through missiles and swarm pods. It should cycle through to torpedoes as
 well." Cause: the 2 key's cycle (`930_wpncycle.js`) lists only the hull's own launchers (its rack, swarm pods, a scout's darts); a
 corvette's Payload Bay torpedoes were fired only by the bay's gunner (AI, or you in its seat), so the pilot could never pick them.
-Now (`src/persist/996_baytorp.js`) a corvette with a Payload Bay adds **Bay torpedoes** to the cycle. With it picked, the launch key
+Now (`src/persist/1002_baytorp.js`) a corvette with a Payload Bay adds **Bay torpedoes** to the cycle. With it picked, the launch key
 (C, middle-click, the mining key) fires one of the bay's torpedoes at the locked target, taken from the first bay that has one (the
 same 4 a bay the gunner uses, rearmed full at any dock); the HUD label shows how many are left. As in the gunner's seat, torpedoes
 go only at a station, outpost, works or capital ship (a ship is refused with a hint to cycle back). A guest's launch is sent to the
 host (`{t:'msl',k:'cvt'}`) and taken from the guest's pilot record there. Test: `tools/tests/mp_cvbaytorp.py test/index.html`.
 Found on the way, not fixed: the host's stand-in ship for a guest's corvette (`MP.rp[pid]`) carries no `cvm`, so `cvGunners`
 finds no Weapons or Payload Bay on it and a guest's AI gunners never fire on the host.
+### A guest's corvette keeps its line and its Armour Bay (Matt, 11 Dec 2026; persistent test copy only)
+Matt: "I bought the Mastiff, but I'm in an Egret when I launched", then "My shields and hull are flickering up and down (I have an armour module loaded)". Two bugs, both fixed in `src/persist/996_cvline.js`; test `tools/tests/mp_cvline.py` (a Halcyon guest buys a Varkesh corvette at a freeport yard, fits an Armour Bay, launches).
+- **Wrong hull.** A freeport yard rolls each hull to one power's line; buying another power's corvette there moves the pilot's design line (`P.faction`) on the host, and the guest's pilot record follows by sync. But the guest's own ship (`W.player.fac`) kept the line it was made with (only the Freehold had a check for this), so the guest drew and statted an Egret while the host flew a Mastiff. Now every frame a pilot's own ship takes its pilot's line when the two differ (not in Unbound galaxies).
+- **Flicker.** `refreshPlayerStats` (08_world.js) scales hull by new cap over old cap against the bare hull's cap, before `562_cvfit.js` adds the Armour Bay's +25%; so each refresh cut an armoured corvette's hull by a fifth (1449 to 1159) and clamped its shield to the bare cap, and the host's next sync put them back. A layer redoes the scaling against the fitted caps after all layers have run. This also hit single-player corvettes (hull lost a fifth at each refresh, without a sync to put it back).
 ### The Jobs window keeps its size (Matt, 11 Dec 2026; persistent test copy only)
 Matt: "The filters on the jobs menus don't resize the entire screen its jarring. Just resize the jobs screen inside the window (so default
 to max size have open space when its smaller)." The dock window shrank to fit its contents, so a filter with few jobs pulled the whole
 window in. On the Jobs tab (`#dock.jbfull`, set each render in `src/persist/987_jobcats.js`) the window now keeps its full height; the
 list changes inside it and a short list leaves open space. Other tabs size as before. Checked in `tools/tests/jobcats.py`.
+
+### Brood spitter turrets (Matt, 11 Dec 2026)
+Matt: "The guns on Bloom nodes and Hive etc should look like spitters not like guns." Graphics only, and **the persistent test copy only** (`src/persist/999_spitters.js`; the live build still draws the twin-barrel gun).
+- **The turret.** A Brood structure's live turret (a Bloom Node, the Hive, a Brood-held outpost) is drawn as a grown spitter: `turretMesh('brood')` returns `spitMesh()` (cached as `tur:spit`) in place of the powers' gun. The base is a mound of flesh with a puckered socket, bone spurs and scutes, lit blisters and roots; the head is a swollen pod under three chitin plates with lit seams, a crest of spines, veins and blisters, a venom sac at the back, and a maw of seven lips and seven teeth round a lit throat. No barrels: the maw ends about 18 forward of the pivot where the barrels reached 48. It keeps `drawTurret`'s contract (pivot at the origin, +z the way it fires, base at about y = -13), so seats, scale (1.6) and aim are unchanged.
+- **The pulse.** `drawTurret` notes each spitter's throat as it is drawn, and a layer on `gateFx` (the start of the sprite pass) draws two additive sprites there on a slow sine of `W.t`. An offline structure's spitters stay dark.
+- **The spit.** A shot with `sty` 'turret' and `side` 'brood' is drawn as a glob (a halo, three lobes rolling round a bright core) with a trail of seven shrinking droplets, instead of a bolt: `gfxShotPos` remembers the shot being drawn and `bolt` draws the glob for it. Every other shot is drawn as before. Brood capitals' turret shots use the same path, so they spit globs too.
+- **Untouched:** turret counts, positions, sub-targets, damage, range, aim, and the shot itself (`sty` stays 'turret', which the hit logic reads).
+- Before/after sheets: `/mnt/project-files/spitters/`, made by `tools/previews/spitters_game.js` (Node Playwright; page, output folder, tag) and `tools/previews/spitters_sheet.py`.

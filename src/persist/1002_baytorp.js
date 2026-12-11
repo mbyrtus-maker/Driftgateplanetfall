@@ -25,4 +25,4 @@ function btFire(){if(!W||!running||S.player.docked||W.dead||W.docking)return;con
 {const o=hMissile;hMissile=function(pid,m){if(m&&m.k==='cvt'){const e=MP.rp[pid],P=S.pilots[pid];if(!e||!P||P.cls!=='corvette')return;inW(worldOf(e),()=>{const T=resolveTgt(String(m.tg));if(!T||T===e||!btBig(T))return;
     const bays=btBays(P);if(!btTake(P,bays))return;runAs(pid,()=>launchMissile(e,T,P.tiers.weapon,'torpedo',0,true))});return}return o.apply(this,arguments)}}
 // the HUD shows how many are left while bay torpedoes are picked
-{HUD_H.on(null,o=>function(){const r=o.apply(this,arguments);try{const P=S&&S.player;if(W&&W.player&&P&&!P.docked&&P.cls==='corvette'&&mslSel(P)==='cvtorp'){const el=$('hMslL');if(el)el.textContent=`▸ Bay torpedoes ${btLeft(P)}`}}catch(e){}return r},'996_baytorp')}
+{HUD_H.on(null,o=>function(){const r=o.apply(this,arguments);try{const P=S&&S.player;if(W&&W.player&&P&&!P.docked&&P.cls==='corvette'&&mslSel(P)==='cvtorp'){const el=$('hMslL');if(el)el.textContent=`▸ Bay torpedoes ${btLeft(P)}`}}catch(e){}return r},'1002_baytorp')}

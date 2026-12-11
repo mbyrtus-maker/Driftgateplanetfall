@@ -32,4 +32,6 @@
 987_jobcats.js
 990_pfrel.js
 993_redalert.js
-996_baytorp.js
+996_cvline.js
+999_spitters.js
+1002_baytorp.js
