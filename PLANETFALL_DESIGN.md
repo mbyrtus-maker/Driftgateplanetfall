@@ -8407,3 +8407,9 @@ Matt: "Make sure the player faction (once created) shows up on the allegiance or
 - **Persistent test copy only** (Matt, 11 Dec 2026: main is deprecated): the live game's `relSides()` lists the powers only, as
   before; `src/persist/990_pfrel.js` adds the declared factions.
 - Code: `relSides`, `relBandX` and friends in `106_leaders.js`. Test: `tools/tests/pfrelboards.py` (on `test/index.html`).
+
+### The Jobs window keeps its size (Matt, 11 Dec 2026; persistent test copy only)
+Matt: "The filters on the jobs menus don't resize the entire screen its jarring. Just resize the jobs screen inside the window (so default
+to max size have open space when its smaller)." The dock window shrank to fit its contents, so a filter with few jobs pulled the whole
+window in. On the Jobs tab (`#dock.jbfull`, set each render in `src/persist/987_jobcats.js`) the window now keeps its full height; the
+list changes inside it and a short list leaves open space. Other tabs size as before. Checked in `tools/tests/jobcats.py`.

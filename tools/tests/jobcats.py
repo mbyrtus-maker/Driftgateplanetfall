@@ -67,6 +67,15 @@ async def main():
     await ev("(()=>{if(jobFilter!=='corv')dockClick('jfil','corv');dockClick('jfil','corv');return 1})()");await pg.wait_for_timeout(150)
     nall=len(await ev(ROWS));chk('clicking the picked type again shows every job',await ev("jobFilter")=='all' and nall>=sum(int(t.split(' ')[-1]) for t in tabs)-5,f'{await ev("jobFilter")} {nall} rows')
     chk('no filter row with no type picked',await ev(SUBS)==[])
+    # the window keeps its height whatever the filter (Matt: resizing the whole window was jarring); other tabs are left alone
+    H=[]
+    for k in ['bounty','guard','brood','escort']:
+      await ev(f"(()=>{{if(jobFilter!=='fight')dockClick('jfil','fight');if(jobSub!=='{k}')dockClick('jsub','{k}');return 1}})()");await pg.wait_for_timeout(150)
+      H.append(await ev("Math.round(document.querySelector('#dock>.console').getBoundingClientRect().height)"))
+      if k=='guard':await shot('jobs_short_list.png')
+    chk('the Jobs window keeps one height across filters',len(set(H))==1,H)
+    th=await ev("(()=>{dockTab='trade';renderDock();const h=Math.round(document.querySelector('#dock>.console').getBoundingClientRect().height);const c=document.getElementById('dock').classList.contains('jbfull');dockTab='jobs';renderDock();return h+' '+c})()")
+    chk('another tab is not held at full height',th.endswith('false'),th)
     chk('rows keep their own kind after drawing',await ev("(JOBS_LAST||[]).filter(j=>j._ty0).length")==0)
     chk('the game kinds are unchanged outside the board',await ev("Object.keys(JOB_TY).join(',')")=='haul,mine,fight,scout,depot,corv,cvesc',await ev("Object.keys(JOB_TY).join(',')"))
     # a bounty selected from the board is recorded as a fight job

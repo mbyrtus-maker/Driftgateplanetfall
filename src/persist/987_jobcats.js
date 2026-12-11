@@ -88,3 +88,8 @@ function jcBar(){const rows=JC_ALL.filter(j=>!(String(j.id).startsWith('bmr:')||
 // all") no All buttons: nothing picked is all; clicking the picked type or filter again turns it off
 DOCKCLICK_H.on(null,o=>function(act,arg){if(act==='jsub'){jobSub=String(arg)===jobSub?'all':String(arg);jobSel=null;renderDock();return}
   if(act==='jfil'&&!JB_BM&&String(arg)===jobFilter&&jobFilter!=='all'){jobFilter='all';jobSub='all';jobSel=null;renderDock();return}if(act==='jfil'&&arg!==jobFilter)jobSub='all';return o.apply(this,arguments)},'987_jobcats');
+// ---- (Matt, 11 Dec 2026: "The filters on the jobs menus don't resize the entire screen its jarring. Just resize the jobs screen
+// inside the window (so default to max size have open space when its smaller)") on the Jobs tab the dock window keeps its full
+// height whatever the filter shows; the list changes inside it and a short one leaves open space below.
+try{const st=document.createElement('style');st.textContent='#dock.jbfull>.console{height:100%}#dock.jbfull #dBody{flex:1 1 auto}';document.head.appendChild(st)}catch(e){console.error(e)}
+RDOCK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{const d=document.getElementById('dock');if(d)d.classList.toggle('jbfull',typeof dockTab!=='undefined'&&dockTab==='jobs'&&!!S&&!S.unb)}catch(e){}return r},'987_jobcats');
