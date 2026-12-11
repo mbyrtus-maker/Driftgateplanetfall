@@ -8168,3 +8168,17 @@ open, beside the storage wing and out into the shipyard's slip, so from the yard
 ship lifting off its pad in Matt's picture). The deck also ran through the storage wing. Now (`685_depotroom.js`) the deck has
 its west wall, open only behind the crew room's window, and the crew room is as wide as the storage wing when that is built, so
 the deck stands clear of it. The deck still reaches into the slip's open space; from the yard it now reads as a closed block.
+
+### Resuming landed at a colony (11 Dec 2026)
+Matt, on the persistent galaxy: "logged back in while docked at a colony tower ... I can continue to redock but not getting
+menu and if I try to fly I'm stuck on the dock". A game resumed docked (a guest joining or reconnecting, or a load) only knew
+station and outpost docks: for a colony pad it looked for the system's outpost, found none and quietly dropped the pilot into
+flight. On a guest the host still had them landed ('col', no ship in space), so their flying went nowhere and landing again was
+refused (the host had no ship to land). Now `dockResume()` (`14_save_start_legend_training.js`) decides whether a resumed dock
+can be shown, and each planet dock adds its kind: a colony pad (`448_colonies.js`), a rig (`442_planetres.js`), a hidden market
+(`466_creep.js`). The ship is set on the pad and the dock opens. If a guest's game still can't show the dock, it tells the host
+it is out in space (`{t:'undock'}`), so the two never disagree again. A single-player save made at a colony pad (or in the
+hotel room) now also loads at the pad, as the hotel notes always said. Test: `tools/tests/mp_colrejoin.py`.
+The way out on a build without the fix: in the browser console, `__dg.ev("S.player.docked='col';undock()")` lifts off
+normally and tells the host.
+

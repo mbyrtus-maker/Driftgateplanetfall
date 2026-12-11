@@ -394,7 +394,9 @@ function mpClientStart(m){const first=!running;if(W)exitSector();WORLDS={};LW=nu
   if(!S.player){mpStatus('The host has no record of you.',true);return}
   if(S.player.docked==='bridge')S.player.docked='station';
   if(first)FEED.length=0;running=true;$('start').hidden=true;$('hud').hidden=false;showTouch();enterSector(S.player.sector);
-  if(S.player.docked){const E=S.player.docked==='station'?W.stationEnt:W.outpostEnt;if(!E)S.player.docked=null;else openDock()}
+  // a dock this game can't put the guest back at: tell the host they're out in space, or it keeps them docked with no ship
+  // flying (11 Dec 2026, Matt stuck at a colony pad after rejoining)
+  if(S.player.docked){if(dockResume(true))openDock();else{S.player.docked=null;const p=W.player;netSend({t:'undock',x:p.x,y:p.y,z:p.z,vx:0,vy:0,vz:0,q:[p.q.x,p.q.y,p.q.z,p.q.w]})}}
   hudUpdate();const hn=(MP.roster.find(r=>r[5])||[])[1];feed(first?`Joined “${MP.code}”${hn?` hosted by ${hn}`:''}.`:'Reconnected to the galaxy.','good');flash(first?`Joined ${hn?hn+'\u2019s':'the'} galaxy “${MP.code}”.`:'Reconnected.');
   for(const r of MP.roster)if(r[0]!==MP.pid){const h=HOP[S.player.sector][r[3]];feed(`${r[1]} (${FAC(r[2]).short}) is ${h===0?'in this system':`at ${DEF[r[3]].name}, ${h} jump${h>1?'s':''} away`}${r[4]?', docked':''}.${h?' Map (M) can set a course to them.':''}`,'info')}}
 const OWN=['x','y','z','vx','vy','vz','q','fa','level','wpn','route','sector','docked','capSeen'];

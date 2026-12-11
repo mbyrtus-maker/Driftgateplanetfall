@@ -4,6 +4,10 @@ function serialize(){const o=W;W=LW;syncPlayer();W=o;if(NET.host)netSyncPilots()
   for(const w of Object.values(WORLDS)){for(const e of w.ents)if(e.npc){const h=holderIn(c,e.home)||c.econ.stock[e.side];inv.addAll(h,e.load);inv.addAll(h,e.cargo)}for(const m of w.missiles){const v=invVec(m.inv),d=c.sectors[w.sid].debris;for(const k of RAWS)d[k]+=v[k]}}for(const ev of c.events)if(ev.stage==='engaged'){ev.stage='inbound';ev.eta=c.T+3}return c}
 function save(){if(!S||NET.on||S.training)return;try{localStorage.setItem(SAVE_KEY,JSON.stringify(serialize()))}catch(e){}}
 function loadSave(){try{const t=localStorage.getItem(SAVE_KEY);if(!t)return null;const o=JSON.parse(t);return o&&o.v===3&&o.player?o:null}catch(e){return null}}
+// resuming a game (a load, or a guest joining) docked: can this pilot be put back at that dock here? Docks on a planet
+// (colonies, rigs, hidden markets) add their own kinds (448_colonies.js and on); mp: a guest joining, where the host already
+// checked the dock
+function dockResume(mp){const k=S.player.docked,E=k==='station'?W.stationEnt:W.outpostEnt;return!!E&&(mp||!(E.type==='outpost'&&!canDock(E)))}
 function startWith(state){
   migrate(state);if(S.vbPend){S.vbPend=0;if(!S.training&&!NET.cl){const lg=loadLegacy(),vb=lg.vb;if(vb){delete lg.vb;try{localStorage.setItem('dgplanetfall.legacy',JSON.stringify(lg))}catch(e){}devLedger(()=>{S.player.credits+=vb.cr||0;inv.addAll(S.player.vault,vb.items||{})});
     feed(`★★ Victory bonus from the last galaxy${vb.side&&DOCTRINE[vb.side]?` (for serving the ${DOCTRINE[vb.side].name})`:''}: +${fmt(vb.cr||0)} cr, and ${Object.entries(vb.items||{}).map(([i,c])=>c+' '+ITEMS[i].name).join(', ')} in your vault.`,'good')}}}
@@ -11,7 +15,7 @@ function startWith(state){
   enterSector(S.player.sector);
   if(S.player.docked==='turret')S.player.docked=null;
   if(S.player.docked==='bridge'){const F=W.ents.find(e=>e.role==='frigate'&&e.tok&&fMine(e.tok));S.player.docked=null;if(F)enterBridge(F)}
-  else if(S.player.docked){const E=S.player.docked==='station'?W.stationEnt:W.outpostEnt;if(!E||(E.type==='outpost'&&!canDock(E)))S.player.docked=null;else openDock()}
+  else if(S.player.docked){if(!dockResume(false))S.player.docked=null;else openDock()}
   hudUpdate();
 }
 

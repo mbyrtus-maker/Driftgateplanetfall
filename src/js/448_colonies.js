@@ -138,6 +138,10 @@ function coDockNow(c){const P=S.player,p=W.player;const q=coPos(c);p.x=q.x;p.y=q
   if(c)coTakeoffStart(c);else{p.y+=300;p.pfSpd=(pfAero(p.cls,p.st).stall||80)*1.5}
   setTimeout(launchPlayerDrones,0);save()}}
 {const o=mpDockedNow;mpDockedNow=function(P){return P&&P.docked==='col'?true:o.apply(this,arguments)}}
+// resuming at a colony's pad (a load, or a guest rejoining): the ship sits on the pad and the dock opens (11 Dec 2026: a guest
+// who rejoined there was dropped into flight while the host kept them landed, so they could neither fly nor land again)
+{const o=dockResume;dockResume=function(mp){const P=S.player;if(P.docked!=='col')return o.apply(this,arguments);const c=coById(P.colId),p=W.player;
+  if(!c||c.sid!==W.sid||!p)return false;const q=coPos(c);p.x=q.x;p.y=q.y+(p.st.radius||12)+2;p.z=q.z;p.vx=p.vy=p.vz=0;P.x=p.x;P.y=p.y;P.z=p.z;return true}}
 // what a foreign colony pays for its needs: base value, up to 2.5x when it's running out
 function coPrice(c,k){const hr=coHours(c,k);return Math.ceil(baseValue(k)*(1.3+1.2*clamp(1-hr/CO.aiFill,0,1)))}
 function coHtml(c,P){const mine=P&&c.owner==='player',ns=coNeeds(c);let h=`<div class="rcard"><div class="rt"><span>${esc(c.name)} · ${esc(PLANETS[c.sid].name)}</span><span class="rv">${coStage(c)} · ${coPop(c)} people</span></div>`;

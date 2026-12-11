@@ -165,6 +165,9 @@ function prDock(R){const P=S.player,p=W.player;if(NET.cl){flash('Rigs are run fr
   const q=R?prRigPos(R):{x:p.x,y:p.y,z:p.z},a=Math.random()*TAU,cx=Math.cos(a),cz=Math.sin(a),sp=(pfAero(p.cls,p.st).stall||80)*1.5;p.x=q.x+cx*120;p.y=q.y+260;p.z=q.z+cz*120;faceInstant(p,cx,.05,cz);p.pfSpd=sp;p.vx=cx*sp;p.vy=0;p.vz=cz*sp;
   setTimeout(launchPlayerDrones,0);cam.snap=true;save()}}
 {const o=mpDockedNow;mpDockedNow=function(P){return P&&P.docked==='rig'?true:o.apply(this,arguments)}}
+// resuming at a rig (a load): the ship sits on the rig's crane pad and the dock opens
+{const o=dockResume;dockResume=function(mp){const P=S.player;if(P.docked!=='rig')return o.apply(this,arguments);const R=prRig(P.rigId),p=W.player;
+  if(!R||R.sid!==W.sid||!p)return false;const q=prRigPos(R);p.x=q.x;p.y=q.y+40;p.z=q.z;p.vx=p.vy=p.vz=0;P.x=p.x;P.y=p.y;P.z=p.z;return true}}
 function prRigHtml(c,P){const R=c.rig;if(!R)return`<div class="empty">This rig is gone.</div>`;const s=prSiteOf(R),si=R.silo||{},mine=c.rigMine;
   let h=`<div class="rcard"><div class="rt"><span>${esc(prRigName(R))} · ${esc(PLANETS[R.sid].name)}</span><span class="rv">${esc(R.st||'running')}</span></div><div class="note" style="margin:6px 0">`;
   h+=s?`${esc(prWhat(s))}: ${fmt(prAmt(s))} t left. `:'';h+=`Silo ${invMass(si)}/${PR.silo} t. Fuel: ${prSiteOf(R)&&prSiteOf(R).m?'the gas it pumps':`${GASES.reduce((a,g)=>a+(si[g]||0),0)} t of gas in the silo`} (one every 2 min, Hydrane first). Upkeep: ${si.plate||0} Alloy Plate (one every 2 min; without, half rate).`;
