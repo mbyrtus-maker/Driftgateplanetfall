@@ -306,5 +306,6 @@ js/925_tagger.js
 js/928_stealthsuit.js
 js/930_wpncycle.js
 js/933_bountyach.js
+js/958_legendach.js
 js/17_main.js
 end.html
