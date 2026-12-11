@@ -8092,3 +8092,11 @@ PC, 20 galaxies to 120 h on `main` with PR 88, against the donation run (cut at 
 ### Varkesh self-repair halved (Matt, 11 Dec 2026)
 Matt: "Half it's self repair", after the retreat check showed Varkesh's lead growing. `VK_REGEN`: fighters 0.2%/s (was 0.4), capitals 0.06%/s live and 0.6% a 10-s tick out of view (were 0.12%/s and 1.2%), still only after 30 s out of combat.
 - Next step if Varkesh still leads (Matt): "If we need to go further we will cap the self repair at below 100%".
+
+### Varkesh self-repair halved: the last check (11 Dec 2026)
+PC, 20 galaxies to 120 h on `main` with PR 89, against the capital-retreat run. Matt: this is the last simulation run before testing and bug hunting. No page errors, ledger exact.
+- **Ascendancies:** 1st in 16/20, median h 41: Varkesh 8, Halcyon 4, Ostrova 4 (was 14/2/1). 2nd in 9/20 (4), median h 79.
+- **Sector share** (Halcyon / Varkesh / Ostrova / Brood): h24 23/43/22/13 (Varkesh still starts fast); h48 34/27/28/11; h96 33/23/30/14; end 32/28/28/13.
+- **Capital lives level:** destroyers 0.3 h median for all three powers, carriers 0.2 h, escorts 0.1–0.2 h. Capitals alive at h120: 2.4 / 2.7 / 2.7. Built per galaxy 1,713.
+- About 970 retreats and 4,576 Alloy Plate of yard repair per galaxy.
+- **Result:** the three powers finish level. The cap below 100% (Matt's next step) isn't needed for now.
