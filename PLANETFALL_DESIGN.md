@@ -8189,3 +8189,67 @@ row in the journal's Jobs section (Active tab, in flight and docked) now ends wi
 line, with the pay and time just left of it. The separate "Bounties and warrants" list under Where to go is removed: it only
 repeated those rows. `btyRows` / `olwRows` leave a `<!--jrdrop:ACT:ID-->` marker (invisible on the HUD job box), and the journal
 (`olhDropBtns` in `934_olwhelp.js`) turns it into the button; on foot the marker is dropped, as the list was before.
+
+### Agreed: how a player power gets a system in a full galaxy (Matt, 11 Dec 2026; agreed, NOT built)
+**The question** (Matt): "if the powers and brood have depots in nearly every system how is a player power supposed to be
+established?" **Found in the code:** each system holds one base (`S.stations[sid]`), and a player builds a Lair or a Depot
+only in a system with none (`depCan`, `lairSpot`, `canBuildIn`), outside the powers' home systems, the freeports and the Bloom.
+Declaring a faction needs a Station. The persistent galaxy had 2 empty systems at hour 3.3, so the only routes left were
+force: storming a power's base on foot and keeping it (`bdKeepBase`, 6 Dec 2026), or destroying a base and building on its
+spot from a Depot Kit. Brood nodes can't be boarded, and an overreached power's rebels go to the Freeport Compact and then to
+a neighbouring power, never to a player.
+
+**Matt's answer:** "Buy a system is the most friendly way. Players that want to buy a depot on the far systems can purchase a
+deed. Players can destroy a depot and establish theirs. Or players can run a sabotage mission, get to the command center of a
+depot and flip its allegiance to theirs. Systems that have rebelled and belong to the Freeport compact are cheaper. Lastly a
+player can buy a deed for a brood system (super cheap) and no power will build there for a time once the brood have been
+removed from that system."
+
+**The five routes, as proposed (numbers are starting values, to be agreed):**
+1. **A deed to a far system (buy from a power).** A power sells deeds to its Depots far from its capital (not home systems, not
+   its capital; proposed: 3 or more jumps out). Bought at that power's station, on a new Deeds section of the Market, by a
+   pilot with a company profile who isn't Hostile or Unwelcome with it. Price: a set price by the base's level (proposed Depot
+   60,000 cr, Station +40,000 a level), more for a system with planets or rich ore, less while overreach strains it. The base
+   becomes the company's on the spot, as `bdKeepBase` does, and its store is the power's to keep: it goes home by convoy,
+   unless the buyer pays for it at market price. Credits go to the power's treasury. Economy rule: credits and goods only
+   move, so no exception is needed. Its garrison and capitals leave; the power's standing is unchanged.
+2. **A deed to a rebel system (buy from the Freeport Compact), cheaper.** A system that has rebelled to the Compact
+   (`R.rebel`) can be bought at any freeport for about half the power price, paid to the Compact ('neutral'). It ends the
+   powers' courting of that system. The power it rebelled from thinks a little less of the buyer.
+3. **A deed to a Brood system, very cheap.** Sold by the Compact (proposed 5,000 cr) for a system the Brood holds. The deed is
+   good once its Bloom Node has been burned out (by anyone): for a set time after that (proposed 2 hours), no power builds there
+   (`canBuildIn` refuses every side but the deed holder), so the holder can bring a Depot Kit. Unused in that time, the deed
+   lapses with no refund. One live Brood deed per company at a time.
+4. **Destroy a depot and build your own.** Already works: with the base destroyed, a pilot in the system with a Depot Kit
+   builds at once, before a power's build crew arrives. Unchanged.
+5. **Sabotage: flip its allegiance.** A new sabotage target (`SAB.t`, `784_sabotage.js`): through the service door, a stealth
+   run to the command centre's console, a hack there, and the Depot or Station is the company's with its store, as when stormed.
+   No companies, by the sabotage rules. Proposed: Depots and Stations up to level 3 only (not capitals); the old owner takes the
+   standing hit of a stormed base if the pilot was identified, and none if not.
+
+**Matt's additions (11 Dec 2026): "This requires a new merchant to handle deeds. And new blackmarket tasks to blow up or sabotage a depot."**
+- **The deed broker, a new merchant on foot.** A broker people walk to, as the on-foot vendors (`709_vendors.js`): at every
+  power's core station (that power's far-system deeds) and at every freeport (the Compact's rebel and Brood deeds, and a list of
+  every deed on sale in the galaxy, to be bought where it is sold). Talking to the broker opens the Deeds screen: each system on
+  offer with its seller, price, base level, store, planets and ore, and what the deed does. The broker's credits go to the
+  seller's treasury through `transfer()`, so the ledger stays exact; a deed is paperwork, not a good, so no economy exception is
+  needed. On the map and the dock's Market a line points to the nearest broker.
+- **New black-market jobs on a depot** (Jobs → Black market, `367_bmops.js`, and as brokers' schemes, `844_schemes.js`):
+  - **Blow up a depot:** a client (a rival power, or a company with a Brood or rebel deed nearby) posts a contract to destroy a
+    named Depot. Done when the Depot is destroyed with the taker in the system; paid by the client, Severe heat with its owner
+    if identified. The system is then open for route 4 (destroy and build).
+  - **Flip a depot:** the sabotage flip of route 5 as a paid job: the client names the Depot, the taker flips it at its command
+    console, and it goes to the client (a power or a company), which pays. Freelance, the taker keeps it for their own company.
+  - Proposed: posted by powers at war with the owner and by declared player factions; a company can post one from its base's
+    Post a job panel, paid from its treasury.
+
+**Settled by Matt (11 Dec 2026):** "Definitely wont sell if you're at war with them. Numbers work." A power never sells a deed to
+a pilot or company at war with it (nor to a member of a faction at war with it). The starting values above stand: Depot deed
+60,000 cr, +40,000 a Station level; rebel deeds half; Brood deed 5,000 cr with a 2-hour hold-off; far systems 3 or more jumps
+from the capital; flips up to Station level 3; a bought base keeps its defences and modules. Build waits on the project rule
+(persistent-server work after the walk-around milestones).
+- **Offline (answered by Matt, 11 Dec 2026: "We already established an AI overseer"):** a base bought, flipped or built this way
+  is held while its owner is offline by the AI overseer, as every holding is (see the clocks table in "Proposal: the server is
+  the master", and `274_regent.js`, the stand-in leader, for a declared faction). It runs, pays and defends the base; nothing new
+  is needed for these routes.
+Persistent-server work waits on the project's milestones, so this is design until then.
