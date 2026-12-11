@@ -301,6 +301,11 @@ js/910_defendjobs.js
 js/913_broodwreck.js
 js/916_misslekey.js
 js/919_cvtwogun.js
+js/922_outlaws.js
+js/925_tagger.js
+js/928_stealthsuit.js
+js/930_wpncycle.js
+js/933_bountyach.js
 js/958_legendach.js
 js/17_main.js
 end.html
