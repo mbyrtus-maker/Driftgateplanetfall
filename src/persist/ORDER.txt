@@ -32,3 +32,4 @@
 987_jobcats.js
 990_pfrel.js
 993_redalert.js
+996_baytorp.js

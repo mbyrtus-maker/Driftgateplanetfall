@@ -8407,3 +8407,15 @@ Matt: "Make sure the player faction (once created) shows up on the allegiance or
 - **Persistent test copy only** (Matt, 11 Dec 2026: main is deprecated): the live game's `relSides()` lists the powers only, as
   before; `src/persist/990_pfrel.js` adds the declared factions.
 - Code: `relSides`, `relBandX` and friends in `106_leaders.js`. Test: `tools/tests/pfrelboards.py` (on `test/index.html`).
+
+### Payload Bay torpedoes on the missile-weapon key (Matt, 11 Dec 2026; persistent test copy only)
+Matt: "I have a payload bay armed, and its only cycling through missiles and swarm pods. It should cycle through to torpedoes as
+well." Cause: the 2 key's cycle (`930_wpncycle.js`) lists only the hull's own launchers (its rack, swarm pods, a scout's darts); a
+corvette's Payload Bay torpedoes were fired only by the bay's gunner (AI, or you in its seat), so the pilot could never pick them.
+Now (`src/persist/996_baytorp.js`) a corvette with a Payload Bay adds **Bay torpedoes** to the cycle. With it picked, the launch key
+(C, middle-click, the mining key) fires one of the bay's torpedoes at the locked target, taken from the first bay that has one (the
+same 4 a bay the gunner uses, rearmed full at any dock); the HUD label shows how many are left. As in the gunner's seat, torpedoes
+go only at a station, outpost, works or capital ship (a ship is refused with a hint to cycle back). A guest's launch is sent to the
+host (`{t:'msl',k:'cvt'}`) and taken from the guest's pilot record there. Test: `tools/tests/mp_cvbaytorp.py test/index.html`.
+Found on the way, not fixed: the host's stand-in ship for a guest's corvette (`MP.rp[pid]`) carries no `cvm`, so `cvGunners`
+finds no Weapons or Payload Bay on it and a guest's AI gunners never fire on the host.
