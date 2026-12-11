@@ -202,11 +202,29 @@ IW_ART.gun=(X,x,y,z,len,col)=>{const{f}=X,D=[.09,.09,.11],rz=qAxis(0,1,0,Math.PI
 IW_ART.draw.gearshop=X=>{const{f,S0,v,GL}=X,MT=S0.metal,A=S0.acc,lit=IW_ART.lit(S0),k=S0.key;IW_ART.counter(X,4,1,true);
   // on the counter: two pistols on a mat, a cell charger with three cells
   f(-1.1,1.07,.1).box(.7,.01,.4,[.1,.1,.12]);for(const sx of[-1,1]){f(-1.1+sx*.17,1.1,.1).cbox(.2,.05,.04,MT,0,.01);f(-1.16+sx*.17,1.085,.16).box(.04,.03,.09,[.09,.09,.11])}f(1.2,1.12,.1).cbox(.4,.12,.22,S0.dark,0,.02);for(let j=0;j<3;j++)f(1.08+j*.12,1.22,.1).cyl(.035,.035,.1,7,[.4,.9,1],.8);
-  // behind: the gun wall (a framed panel, four long guns on pegs, a lit header) and an armour stand either side
-  f(0,1.25,-1.5).cbox(3,2.3,.12,k==='unbound'?[.36,.3,.24]:mixC(S0.trim,[.5,.52,.56],.5),0,.03);for(let j=0;j<4;j++)f(0,.6+j*.38,-1.435).box(2.8,.02,.01,S0.dark);f(0,2.44,-1.44).box(2.8,.06,.03,lit,.9);for(const sx of[-1,1])f(sx*1.52,1.25,-1.48).cbox(.1,2.4,.18,MT,0,.03);
-  [[.9,1.9,A],[1.15,1.52,MT],[.8,1.14,[.3,.32,.36]],[1.25,.76,scaleC(A,.6)]].forEach((q,j)=>{IW_ART.gun(X,(j%2?.25:-.3),q[1],-1.4,q[0],q[2]);for(const px of[-.35,.4])f(px+(j%2?.25:-.3),q[1]-.07,-1.41).box(.03,.03,.08,MT)});
+  // behind: the gun wall and an armour stand either side. (Matt, 11 Dec 2026: "Simplistic models on wall behind gunsmith") a
+  // framed slatwall in the house colours, a lit header, and real mounts: a pair of wall brackets with cradle arms under each
+  // long gun, a peg and backing plate for each pistol, a tag light under each piece. The guns themselves are the real on-foot
+  // weapon models (IW_ART.gsWall, drawn each frame while you are near, as the shop racks are); the box guns stay only for
+  // the old look (IW_ART.rackLo).
+  {const B0=GB.prototype.box0,frm=k==='unbound'?[.36,.3,.24]:mixC(S0.trim,[.5,.52,.56],.5),bk=k==='unbound'?[.22,.19,.16]:k==='halcyon'?[.78,.8,.83]:scaleC(mixC(S0.trim,[.2,.21,.24],.6),.75),sl=scaleC(bk,k==='halcyon'?.9:1.25),DK=S0.dark;
+    f(0,1.25,-1.5).cbox(3,2.3,.12,frm,0,.03);B0.call(f(0,1.4,-1.435),2.76,1.9,.012,bk);for(let j=0;j<10;j++)B0.call(f(0,.55+j*.19,-1.426),2.74,.035,.01,sl);
+    f(0,2.44,-1.44).box(2.8,.06,.03,lit,.9);B0.call(f(0,2.36,-1.43),2.8,.06,.03,DK);for(const sx of[-1,1])f(sx*1.52,1.25,-1.48).cbox(.1,2.4,.18,MT,0,.03);
+    const brk=(x,y)=>{B0.call(f(x,y,-1.415),.06,.12,.02,MT);B0.call(f(x,y-.035,-1.37),.035,.03,.1,MT);B0.call(f(x,y-.005,-1.325),.035,.06,.014,MT);B0.call(f(x,y-.02,-1.37),.022,.01,.07,[.06,.06,.07])},
+      peg=(x,y)=>{B0.call(f(x,y,-1.418),.18,.22,.014,DK);f(x,y+.04,-1.38,cvRx(Math.PI/2)).cyl(.012,.012,.08,6,MT);B0.call(f(x,y-.085,-1.408),.08,.02,.006,lit,.8)};
+    for(const g of IW_ART.gsSlots){if(g[4]==='gun_pistol'||g[4]==='gun_pistolS')peg(g[0],g[1]);else for(const o of[-1,1])brk(g[0]+o*g[2]*.27,g[1]-.055);B0.call(f(g[0],g[1]-.11,-1.415),.1,.022,.008,[.9,.88,.8],.25)}
+    // the cradle behind the counter: drawers of cells and parts
+    for(let j=0;j<3;j++){B0.call(f(-.95+j*.95,.5,-1.36),.86,.8,.16,v(DK),0,.02);for(let r=0;r<3;r++)B0.call(f(-.95+j*.95,.24+r*.26,-1.275),.72,.2,.012,scaleC(MT,.8),0,.004)}
+    if(IW_ART.rackLo)IW_ART.gsSlots.forEach((q,j)=>IW_ART.gun(X,q[0],q[1],-1.37,q[2],j%2?MT:A))}
   for(const sx of[-1,1]){const x=sx*2.15,z=-1.35,c=sx<0?scaleC(A,.75):[.34,.36,.4];f(x,.04,z).cyl(.26,.3,.08,8,S0.dark);f(x,.6,z).cyl(.03,.03,1.1,6,MT);f(x,1.32,z).cbox(.44,.5,.26,c,0,.08);f(x,1.02,z).cbox(.36,.14,.22,scaleC(c,.8),0,.04);for(const s2 of[-1,1])f(x+s2*.27,1.5,z,null,1,.75,1).sphere(.1,4,7,scaleC(c,.85));f(x,1.74,z).sphere(.13,5,8,scaleC(c,.9));f(x,1.74,z+.115).box(.16,.035,.02,lit,.8)}
   GL(0,2.2,-.6,lit,.35,3.4)};
+// the gun wall's pieces: [x, y (the gun's middle), length on the wall, -, model] in the counter's frame (the wall's face at z -1.44)
+IW_ART.gsSlots=[[-.5,2.06,1.44,0,'gun_rifle'],[.85,2.06,.85,0,'gun'],[-.72,1.7,.75,0,'gun_shotgun'],[.62,1.7,.85,0,'gun'],[-1.02,1.3,.44,0,'gun_pistol'],[-.18,1.3,.4,0,'gun_pistolS'],[.92,1.3,.44,0,'gun_pistol']];
+// drawn each frame near a gun wall: each model laid flat along the wall, centred on its slot, resting on its mounts
+IW_ART.gsWall=(H,rel)=>{const P=H.Pl;if(!P||!P.props||IW_ART.rackLo)return;let L=P._gsW;if(!L){L=P._gsW=[];for(const p of P.props)if(p.k==='gearshop')L.push(p)}if(!L.length)return;let any=false;
+  for(const p of L){const y0=p.y||0;if(Math.abs(y0-H.y)>3||Math.hypot(p.x-H.x,p.z-H.z)>IW_ART.rackFar)continue;if(!any){any=true;G.disable(G.BLEND);G.depthMask(true)}const c=Math.cos(p.yaw),s=Math.sin(p.yaw),yaw=p.yaw+Math.PI/2,ax=Math.sin(yaw),az=Math.cos(yaw);
+    for(const g of IW_ART.gsSlots){const m=bdGunMesh(g[4]);if(!m)continue;const sc=IW_ART.gsK*(g[4]==='gun_rifle'?1.08:1),mid=((m._tail!==undefined&&m._muz)?(m._tail+m._muz[2])/2:0)*sc,lz=-1.37,wx=p.x+g[0]*c+lz*s-ax*mid,wz=p.z-g[0]*s+lz*c-az*mid;
+      qAxis(0,1,0,yaw,_emq);qMul(H.q,_emq,_emq2);let oy=0;try{const fp=wgOn()&&WGUN.fp[g[4]];if(fp)oy=-fp[2][1]*sc}catch(e){}rel(wx,y0+g[1]+oy+IW_ART.gsDy,wz,_emq2,sc);drawMesh(m,MM)}}};IW_ART.gsK=1.15;IW_ART.gsDy=0;
 IW_ART.miniDrone=(X,x,y,z,yaw,col)=>{const{f}=X,q=cvRy(yaw);f(x,y,z,q).cbox(.2,.07,.26,col,0,.025);for(const sx of[-1,1])for(const sz of[-1,1])f(x+sx*.19,y+.02,z+sz*.15).torus(.085,.014,8,3,[.2,.22,.25]);f(x,y-.01,z+.14,q).box(.08,.025,.012,[.4,.9,1],1)};
 IW_ART.draw.droneshop=X=>{const{f,S0,v,GL}=X,MT=S0.metal,lit=IW_ART.lit(S0);IW_ART.counter(X,3.6,1,false);
   // a rail overhead with three display drones on drop rods; a charging pad and a stripped drone on the counter; parts bins behind
@@ -281,6 +299,10 @@ function iwSignBoard(H,s){if(s._bn===undefined){let R=H.Pl.rooms&&H.Pl.rooms[s.r
     s._bn=[0,0,s.x,s.z,'z'];if(R){const D=[[s.z-R.z0,0,1,s.x,R.z0],[R.z1-s.z,0,-1,s.x,R.z1],[s.x-R.x0,1,0,R.x0,s.z],[R.x1-s.x,-1,0,R.x1,s.z]].sort((a,b)=>a[0]-b[0])[0];if(D[0]<2.6&&!R.sky)s._bn=[D[1],D[2],D[3],D[4],''];else s._bn[4]=(R.x1-R.x0)>(R.z1-R.z0)?'x':'z'}}
   const b=s._bn;return iwBoard(H,b[2],s.y,b[3],b[0],b[1],s.t,s.t2?(typeof s.t2==='function'?s.t2(H):s.t2):'',{big:s.big,col:s.col,ax:b[4]})}
 
+// (Matt, 11 Dec 2026: the tiny label on the gunsmith's wall) a sign with no room of its own (the board over your ship in the
+// hangar, "SWIFT · LIGHT FIGHTER / public berth 1") is drawn over everything, so from inside a shop or the back room, rooms
+// built against the hangar's wall, it showed through the wall. From inside those rooms only their own signs are drawn.
+{const o=iwSignBoard;iwSignBoard=function(H,s){try{const id=H&&H.room,R=id&&/^(gunshop|kitshop|backroom)(_c)?$/.test(id)&&H.Pl.rooms[id];if(R&&s&&s.room!==id&&!(s.x>=R.x0-.3&&s.x<=R.x1+.3&&s.z>=R.z0-.3&&s.z<=R.z1+.3))return}catch(e){}return o.apply(this,arguments)}}
 // ============================================================ boarded ships' compartments, dressed by their use (6 Dec 2026)
 // Destroyers and carriers (the layouts in 16…db_bdlayout.js). Looks only: everything here is on a wall (within a hand's reach
 // of it), on the deck as paint, or overhead above head height, so the layout's cover, collision and routes are untouched.
@@ -619,7 +641,7 @@ IW_ART.vdDress=(P,g,glow,K)=>{const S0=P.S,MT=S0.metal,DK=S0.dark,AC=S0.acc,lit=
 // smoke off the ashtray (drawn with the room's lit pass)
 IW_ART.vdRack=(H,rel,t)=>{const L=H.Pl&&H.Pl._vdRk;if(!L||!L.length)return;let any=false;for(const r of L){if(Math.abs(r[1]-H.y-1.5)>3||Math.hypot(r[0]-H.x,r[2]-H.z)>IW_ART.rackFar)continue;if(!any){any=true;G.disable(G.BLEND);G.depthMask(true)}const sw=r[4]==='sword';qAxis(0,1,0,r[3],_emq);if(sw)qMul(_emq,qAxis(1,0,0,-Math.PI/2,_emq3),_emq);   /* point up; the flat of the blade already faces the room */qMul(H.q,_emq,_emq2);rel(r[0],r[1]+(sw?-.3:.03),r[2],_emq2,sw?1.5:1.15);drawMesh(bdGunMesh(r[4]),MM);
     if(!sw){rel(r[0],r[1]-.1,r[2],H.q,.05,.02,.05);drawMesh(htUnit('cube'),MM,[.3,.8,1],[.3,.8,1])}}};IW_ART.rackFar=16;
-IW_ART.vdPost=(H,rel,t)=>{try{if(IW_ART.on)IW_ART.vdRack(H,rel,t)}catch(e){}const s=H&&H.Pl&&H.Pl._vdSmoke;if(!s||!IW_ART.on)return;G.enable(G.BLEND);G.blendFunc(G.ONE,G.ONE);G.depthMask(false);const cube=htUnit('cube');for(let j=0;j<9;j++){const u=(t*(.16+j*.017)+j*.31)%1,a=j*2.1+t*.4;rel(s[0]+Math.sin(a)*.16*u+Math.sin(u*5+j)*.06,s[1]+u*1.9,s[2]+Math.cos(a*.8)*.16*u,H.q,.05+u*.22);_emc[0]=.16;_emc[1]=.15;_emc[2]=.14;drawMesh(cube,MM,_emc,ZERO3,(1-u)*Math.min(1,u*6)*.5)}};
+IW_ART.vdPost=(H,rel,t)=>{try{if(IW_ART.on)IW_ART.vdRack(H,rel,t)}catch(e){}try{if(IW_ART.on)IW_ART.gsWall(H,rel)}catch(e){lrErr(e)}const s=H&&H.Pl&&H.Pl._vdSmoke;if(!s||!IW_ART.on)return;G.enable(G.BLEND);G.blendFunc(G.ONE,G.ONE);G.depthMask(false);const cube=htUnit('cube');for(let j=0;j<9;j++){const u=(t*(.16+j*.017)+j*.31)%1,a=j*2.1+t*.4;rel(s[0]+Math.sin(a)*.16*u+Math.sin(u*5+j)*.06,s[1]+u*1.9,s[2]+Math.cos(a*.8)*.16*u,H.q,.05+u*.22);_emc[0]=.16;_emc[1]=.15;_emc[2]=.14;drawMesh(cube,MM,_emc,ZERO3,(1-u)*Math.min(1,u*6)*.5)}};
 for(const ST of[DR_SITE,CW_SITE]){const o=ST.def.post;ST.def.post=function(H,rel,t){if(o)o.apply(this,arguments);try{IW_ART.vdPost(H,rel,t)}catch(e){}}}
 // the triangle budget in the biggest places (a Station with its shops and back room): fewer bevels on thin and on large boxes there
 IW_ART.big={minDim:.3,maxDim:2.2,varkesh:{minDim:.55,maxDim:1.4}};   // Varkesh's is the heaviest set, so it gives up more
