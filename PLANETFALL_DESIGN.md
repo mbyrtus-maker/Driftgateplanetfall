@@ -8031,3 +8031,11 @@ War checks, 20 galaxies each, 16 h, `PPORT=mw`, neutral leaders (cloud). The per
 - Same build, Bloom Nodes not growing (`TB.grow=1e12`): Brood 45%. No carrier cannon (`BATT.n.carrier=0`): 65%. Brood grazing 0.6: 80%; 0.3: 50% (20 galaxies, so ±10 points of noise).
 - Reading: grazing is not the lever. The Brood's systems become too hard for the powers to take early (Bloom Node toughness under the torpedo baseline, then growth).
 - **Left as it is (Matt, 11 Dec 2026):** "Normal galaxies will be gone once persistence is ready." Only the persistent galaxy is balanced from here on.
+
+### Why Varkesh leads the persistent galaxy (11 Dec 2026)
+From the donation run's 20 galaxy files (PC, `e29f0b6`), no new run:
+- **Not a head start.** Mean systems at hour 12: Halcyon 16.8, Ostrova 10.1, Varkesh 8.7 (Varkesh ahead in 4 of 20). By hour 36 Varkesh leads (14.5 to 10.1 and 9.4, ahead in 10 of 20). It wins the capital war that follows.
+- **Its capitals last longer.** Median life from launch: Varkesh destroyer 930 s (Halcyon 810, Ostrova 820), carrier 840 s (640, 630), escort 650 s (510, 540). It keeps about 50% more capitals alive at once (2.5–4.5 against 1.1–2.9). It also builds the most destroyers (8,658 against 7,406 and 6,288).
+- **Its hunter groups kill the most capitals.** Power capitals killed by Varkesh hunter groups: 10,622. Halcyon's: 6,833. Ostrova's: 5,315.
+- **Its warehouse swells:** 17.8M of stock at day 25, against 6.7M (Halcyon) and 3.2M (Ostrova).
+- **Reading:** the Dominion perk carries over to capitals. Hull is +12% (scaled on top of the torpedo-baseline toughness), and capitals self-repair at 0.12%/s live (`VK_REGEN.cap`). Out of view a capital 32 s clear of a fight regains 1.2% of its hull every strategic tick (`103_factions.js`). With capital fights now lasting minutes, a capital that heals between fights and comes back full wins the attrition war. Donations are not the cause: Varkesh received the least (126M), since it is usually leading.
