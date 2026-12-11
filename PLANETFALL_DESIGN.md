@@ -8050,3 +8050,11 @@ From the donation run's 20 galaxy files (PC, `e29f0b6`), no new run:
 - **Its hunter groups kill the most capitals.** Power capitals killed by Varkesh hunter groups: 10,622. Halcyon's: 6,833. Ostrova's: 5,315.
 - **Its warehouse swells:** 17.8M of stock at day 25, against 6.7M (Halcyon) and 3.2M (Ostrova).
 - **Reading:** the Dominion perk carries over to capitals. Hull is +12% (scaled on top of the torpedo-baseline toughness), and capitals self-repair at 0.12%/s live (`VK_REGEN.cap`). Out of view a capital 32 s clear of a fight regains 1.2% of its hull every strategic tick (`103_factions.js`). With capital fights now lasting minutes, a capital that heals between fights and comes back full wins the attrition war. Donations are not the cause: Varkesh received the least (126M), since it is usually leading.
+
+### Yard repair for capitals (Matt, 11 Dec 2026)
+Matt: "what do you think if we allow Depots and shipyards to repair friendly capitals that sit in their rings?", then "Build it." Before this, only Varkesh capitals ever regained hull (the Dominion self-repair); every other capital fought on with whatever hull it had left, which is most of Varkesh's lead (see "Why Varkesh leads the persistent galaxy").
+- **Who:** a capital (escort, destroyer, carrier) of a power or a pilot, holding in a system whose Depot or Station is its own side's, not travelling (`t.dest` empty) and 30 s clear of a fight (`fightT`, and live `lastHit`). Live it must be within 6 km of the station. The Brood and the Unbound don't use it.
+- **Rate** (`936_yardrep.js`, `YREP`), a fraction of full hull every strategic tick (10 s), live and out of view alike: Depot L1 0.4%, L2 0.5%, L3 0.6%, L4 0.7%; a Station, home system or the side's shipyard system 0.85%. Half hull to full: about 21 minutes at an L1 Depot, about 10 at a yard.
+- **Cost (economy rule):** 1 Alloy Plate from that base's own store for each tenth of the capital's hull put back, spent to the drift as station sub-target repair is, so the ledger stays exact. No plate, no repair.
+- **Varkesh** keeps its self-repair (Matt chose to leave it): it heals anywhere, the others only at home.
+- Test: `node tools/tests/yardrep.js`. Not yet measured in galaxies: the next PC run checks whether Varkesh's lead shrinks.
