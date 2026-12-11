@@ -31,6 +31,7 @@ function brCrewDraw(BM){const B=W.bridge;if(!B||!B.f||!WKLOOK.on||!WKP.ready||WK
       tl=Math.max(0,Math.sin(t*9.1+ph))*a,tr=Math.max(0,Math.sin(t*8.3+ph*1.7+1.3))*a,sw=Math.sin(t*.37+ph)*.05,
       ik={L:[I.L[0]+sw,I.L[1]+tl,I.L[2]],R:[I.R[0]+sw,I.R[1]+tr,I.R[2]]};
       const S=wpPose(bd,{c:'Sitting_Idle_Loop',t:t+ph*3,loop:true},null,1,ik);
+      wpFingers(bd,S,.3,.3);
       const fw=BRCREW.fwd*BRCREW.k;mModel(_brT,s[1]+Math.sin(s.yaw)*fw,BRCREW.y*BRCREW.k,s[2]+Math.cos(s.yaw)*fw,qAxis(0,1,0,s.yaw,_brq),BRCREW.k*WKP.slim,BRCREW.k,BRCREW.k*WKP.slim);wpM(_brM,BM,_brT);
       G.uniformMatrix4fv(P.u.uM,false,_brM);G.uniformMatrix4fv(P.u['uBn[0]']||P.u.uBn,false,S);G.uniform3fv(P.u['uPal[0]']||P.u.uPal,wpPal(F,g.pal));
       G.bindBuffer(G.ARRAY_BUFFER,bd.p);G.vertexAttribPointer(0,3,G.FLOAT,false,0,0);G.bindBuffer(G.ARRAY_BUFFER,bd.nn);G.vertexAttribPointer(1,3,G.FLOAT,false,0,0);G.bindBuffer(G.ARRAY_BUFFER,bd.j);G.vertexAttribPointer(2,4,G.UNSIGNED_BYTE,false,0,0);

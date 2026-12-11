@@ -7786,7 +7786,7 @@ trigger detection (i.e. kill someone fire a weapon trip an alarm)", "Also expens
 house and the black market. Worn and quiet, no guard, robot or camera sees you and your footsteps are silent, on stealth runs and in
 open fights alike (wreck walks, lairs, boardings). Firing any weapon or any foe killed shows you for 8 s (`SUIT.reveal`, each restarts
 it); a raised alarm shows you until the run ends. Knockouts stay quiet; doors, the torch and hacks still make their own noise. Like
-any vendor gear it is stocked from nothing (the 6 Dec 2026 exception). Not built: a look of its own (Fable), a co-op mate's suit on the
+any vendor gear it is stocked from nothing (the 6 Dec 2026 exception). *Superseded for the look: see "The stealth suit's look".* Not built: a co-op mate's suit on the
 host's guards.
 
 ### Weapon keys: 1 cycles guns, 2 cycles missile weapons, 3 free (Matt, 11 Dec 2026; built)
@@ -7805,4 +7805,84 @@ Bronze), **Tagged** (a tracker on a wanted outlaw, Bronze), **Dead or Alive** (o
 and bring its outlaw out, Silver), **Manhunter** (5 outlaws, Silver), **House Call** (take one in its quarters at its marque station,
 Gold), **Payday** (a single bounty of 10,000 cr or more, Gold), **Most Wanted** (15 outlaws, Gold), **Rogues' Gallery** (an outlaw of
 each of the eight traits, Legendary). Counters `outl` and `outlTr` in the pilot's record.
+
+### The stealth suit's look (Matt, 11 Dec 2026; Fable; looks only)
+Matt: "Have fable build a black suit for it, skin tight with a really cool slit view helmet (slit red)". `src/js/931_suitart.js`;
+no rule of the suit (`928_stealthsuit.js`) is touched. `SGA.on=false`, `sgSet(false)` or `?suitart=0` draws it as plain armour again.
+- **The suit on a body:** the walk look's body with nothing over it (no jacket, vest, pads or boots), in black, a shade lighter at
+  the gloves, boots and collar so the shape still reads in a dark room.
+- **The helmet:** close to the skull (a shell of .124 x .16 x .152 against the plated helmets' .148 x .168 x .175; no pods, fins
+  or horns). A brow plate that comes to a point over the nose and two cheek plates that meet at a keel; between them one narrow
+  slit, lit red, a shallow V across the face that runs on round each temple as a thin blade of light. Slatted cheek vents, a low
+  spine over the crown, three plates down the nape with a small red tell-tale.
+- **First person:** black sleeves and gloves with a thin red seam, and the view through the slit: a thin brow at the top of the
+  screen (thin so the place's name still reads), the cheek edge along the foot and cut corners, drawn under the HUD's lettering
+  and rimmed in the slit's red. The rim is dim and steady while you are unseen and bright and beating while you can be seen,
+  with "UNSEEN" or "SEEN · 6 S" (or "SEEN · ALARM") under the brow. It replaces the mask's edge while the suit is worn.
+- **Who is seen in it:** your co-op mates as you see them and you as they see you, on boardings, wreck walks, lairs and stealth
+  runs (the host tells guests who wears one: `m.sg` on the boarding snapshot, as the gate-weave's `m.ga`). A guest's own visor
+  shows a level rim without the word (a guest is not told whether it is seen: the host's guards don't yet count a mate's suit,
+  as the suit's own note says).
+- **An NPC in it (a choice of mine, easy to take out):** an outlaw with the Ghost trait wears one when met at home on foot
+  (`f.sgSuit`, set in a wrapper on `olwVipPlace`). The look alone: how they fight and what they see is unchanged.
+- **Not done:** pilots standing on a station's public deck are still drawn in their deck clothes (armour is only worn on a run).
+- Test and pictures: `DG_OUT=<folder> python3 tools/tests/suitart.py` (before/after: three wearers on a deck, the helmet close
+  and turned, the first-person view unseen and seen; checks the suit's numbers, the snapshot and that the look comes off again).
+
+### People hold their guns in both hands (Matt, 11 Dec 2026; Fable; looks only)
+Matt, with pictures of two-handed stances: "the guns are being held wrong. Please fix hands and guns." The cause: the people pack
+has only pistol clips, so a long gun hung from the right hand at arm's length and the left hand did nothing (the "long guns held
+with pistol poses" listed as a rough part on 9 Dec). Now (`WKP.hold` and `wpHold` in `895_walkpeople.js`) the gun is set against
+the body and both arms are brought to it:
+- **At rest and on the move (low ready):** across the body, muzzle down and to the left, the right hand on the grip at the
+  waist, the left under the fore-end.
+- **Aiming, firing and crouched:** the butt in the right shoulder's pocket (it follows the shoulder as the body leans), the
+  barrel along the aim (up and down with `aimP`), the cheek to the gun, the left hand under the fore-end. A shot pushes the gun
+  back 3.5 cm and lifts the muzzle; the change between the two stances eases over about a fifth of a second.
+- **Hands:** each arm reaches by the two-bone solver the carried crates already use; the right hand is turned as it grips in the
+  aiming clip, the left is its mirror turned under the fore-end (`lroll`). The bodies have no finger bones, so fingers do not close.
+  *Superseded: see "Finger bones, and the first-person support hand" below.*
+- The muzzle the fight draws its shots from (`n._mz`) is the drawn gun's. Not held: seated, down, knocked over or getting up (no
+  gun is drawn then, as before for seated and dead). `WKP.hold.on=false` brings back the old hold.
+- Your own first-person guns are unchanged (their hands were set on 9 Dec).
+- Test and pictures: `DG_OUT=<folder> python3 tools/tests/gunhold.py` (six people before and after from the front, a quarter and
+  the side, two close; checks an aiming guard's muzzle).
+
+### Finger bones, and the first-person support hand (Matt, 11 Dec 2026; Fable; looks only)
+Matt: "First person the left hand is floating, is that intentional? I think you need to add finger bones." It was not intended.
+- **First person** (`691_boarding.js` `bdViewGun`, `898_walkguns.js` `WGUN.lh`, `wgLH`): with a kit gun the support arm was placed for
+  the old block guns, so the glove hung in the air left of the carbine, rifle and shotgun. `WGUN.lh[weapon]` is now
+  `[dx,dy,dz,yaw,roll]` from the gun's grip; the forearm comes up from the lower left and the glove sits under the fore-end. Guns with
+  no entry (pistols and the block guns with the kit look off) keep the old place.
+- **Finger bones** (`tools/people.py` `FING`, `src/data/pplbin.html`): the pack now carries 20 finger bones on each body (index,
+  middle, ring, little, thumb; two knuckles each side; the third knuckle keeps a baked 35 degree curl, 20 for the thumb) after the 23
+  clip bones, 43 in all (`WKP.nbT`; the shader's `uBn` is that long). The clips do not move them: the game does
+  (`895_walkpeople.js` `wpFingers`, `WKP.fing`), building each finger on its hand as the hand stands after the pose, the arms' reach
+  and the hold, from a hand's bind frame (`bw`) and each knuckle's curl axis (`cx`, toward the palm). `relax` and `grip` are the two
+  knuckles' angles for fingers and thumb; the trigger finger closes half way (`trig`). Hands on a gun close (right 1, left .9), a hand
+  on a carried crate or a drink closes part way, every other hand is relaxed; the bridge crew's are relaxed (`901_bridgecrew.js`).
+  `WKP.fing.on=false` shows the flat hands again (the test's before picture).
+- **The hold retuned for closed hands** (`WKP.hold`): the trigger hand's palm moved to the grip's right face (`wr` x -.022) so the
+  fingers wrap the grip instead of passing through it; the support hand turned palm up under the fore-end (`lroll` -.6, `wl`
+  `[.03,-.055,-.05]`) so it cups the fore-end.
+- **Checks**: `tools/tests/gunhold.py` adds `gunhold_hands.png` and `gunhold_hands_front.png` (flat fingers against finger bones) and
+  still passes its muzzle check; `suitart.py`, `stealth.py` and `outlaws.js` pass. First person was checked by eye for the carbine,
+  rifle and shotgun. The first-person gloves are their own block model and have no finger bones.
+
+### First-person arms built on the gun (Matt, 10 Dec 2026; Fable; looks only)
+Matt sent a reference picture (two arms on a rifle seen from the eye, both hands closed on it) with "Try this". Read as: make
+our first-person arms look like that. Built our own, nothing taken from the pack in the picture.
+- `932_fparms.js` (`FPA`): with a kit carbine, rifle or shotgun the two old block arms are not drawn (`bdGunMesh('arm')` gives an
+  empty mesh while `FPA.hide`), and two arms are built in the gun's own frame and drawn with the gun's transform, so they cannot
+  drift off it: a tapered forearm from an elbow below the view (`eR`, `eL`) to each wrist, a palm, four fingers of three joints
+  with knuckles, a two-joint thumb. The trigger hand's palm lies on the grip's right face, fingers round its front, the trigger
+  finger nearly straight (`cR`); the support hand is cupped under the fore-end (the gun's `_fore` mark plus `fore`), fingers up
+  the far side, thumb up the near one (`cL`).
+- Sleeves by armour: standard (the old sleeve's colours and lit seam, tinted `BD_ARM`), the stealth suit (black, ribbed, the red
+  seam), gate-weave (its plate colours and light).
+- Pistols, the sword hand, the gate lance and the old block guns keep the old arm. `?fparms=0` or `FPA.on=false`: the old arms.
+- Not done: the gun still sits low and right, so the trigger hand is partly under the HUD; lifting the gun toward the middle
+  like the reference would also move the muzzle the shots are drawn from (`bdMuzzle`), which is a play change to agree first.
+- Checks: `suitart.py` and `stealth.py` pass; looked at by eye for the three guns in standard armour and the stealth suit,
+  and the carbine in gate-weave.
 

@@ -7,8 +7,13 @@ const WGUN={on:true,
   // your own guns: kit gun, length (m), the shift (x, y, z) that puts its grip in your hand and its fore-end on your other glove,
   // an old-style muzzle (see wgMuzzle), and a slim (x, y) of its own
   fp:{gun:['g',.74,[-.045,-.04,-.02]],gun_rifle:['e',1.25,[-.045,-.04,-.02]],gun_shotgun:['p',.62,[-.045,-.04,-.02],'shot'],gun_pistol:['a',.38,[0,-.1,-.09],1,[.85,.85]],gun_pistolS:['k',.32,[0,-.06,-.04],'sil',[.85,.85]]},
+  // where your other hand takes each long gun (from the gun's place: x to the left, y up, z ahead; then its turn and its roll):
+  // on the fore-end, not beside it (Matt, 11 Dec 2026: "First person the left hand is floating")
+  lh:{carbine:[.04,-.055,.3,-.6,.6],rifle:[.04,-.055,.38,-.6,.6],shotgun:[.04,-.055,.28,-.6,.6]},
   // people's guns by livery
   npc:{halcyon:'a',varkesh:'q',ostrova:'l',unbound:'r',company:'j',civ:'n'},npcLen:.62,slim:[.56,.66],
+  // where along the barrel (of the way from the grip to the muzzle) the other hand takes a person's gun
+  fore:.6,
   // how much of the faction colour the accent panels take (the rest is the body metal)
   acc:.15,
   // how far each old-style muzzle reaches past the kit gun's own
@@ -31,11 +36,12 @@ function wgMesh(id,len,pal,glow,off,muz,sl){off=off||[0,0,0];const SL=sl||WGUN.s
   // detailed): 1 a short shroud and lit tip, 'sil' the old silenced pistol's suppressor, 'shot' the old shotgun's emitter block
   if(muz&&!glow){const mz=G0.muz,yy=mz[1]*len*SL[1],zz=mz[2]*len-(WGUN.muzB[muz]||0),h=wgMuzzle(muz,pal);for(let k=0;k<h.d.length;k+=10){h.d[k+1]+=yy;h.d[k+2]+=zz}for(const x of h.d)g.d.push(x)}
   if(off[0]||off[1]||off[2])for(let i=0;i<g.d.length;i+=10){g.d[i]+=off[0];g.d[i+1]+=off[1];g.d[i+2]+=off[2]}
-  const m=g.upload();m._muz=[off[0],G0.muz[1]*len*SL[1]+off[1],G0.muz[2]*len+off[2]+(WGUN.muzL[muz]||0)];return MESH[key]=m}
+  const m=g.upload();m._muz=[off[0],G0.muz[1]*len*SL[1]+off[1],G0.muz[2]*len+off[2]+(WGUN.muzL[muz]||0)];m._tail=G0.tail*len+off[2];m._fore=G0.muz[2]*len*WGUN.fore+off[2];m._forey=G0.muz[1]*len*SL[1]+off[1]-.03;return MESH[key]=m}
 // your own guns
 {const o=bdGunMesh;bdGunMesh=function(k){if(wgOn()){const f=WGUN.fp[k];if(f)return wgMesh(f[0],f[1],wgPal(null,[.62,.64,.68],[.3,.32,.37],[.1,.11,.135],k==='gun_pistolS'?[.35,.9,1]:[.95,.6,.15]),false,f[2],f[3],f[4]);
     let vk={vent:'gun',vent_rifle:'gun_rifle',vent_shotgun:'gun_shotgun',vent_pistol:'gun_pistol'}[k];try{if(k==='vent_pistol'&&LR&&LR.bd&&LR.bd.wpn==='psword')vk='gun_pistolS'}catch(e){}if(vk){const f2=WGUN.fp[vk];return wgMesh(f2[0],f2[1],null,true,f2[2],f2[3],f2[4])}}
   return o.apply(this,arguments)}}
+function wgLH(w){return wgOn()?WGUN.lh[w]||null:null}
 // people's guns
 {const o=iwGunMesh;iwGunMesh=function(L){if(!wgOn()||!L||L.gl)return o.apply(this,arguments);const st=L.style,id=WGUN.npc[st]||WGUN.npc.civ,
     M=st==='halcyon'?[.8,.82,.85]:st==='ostrova'?[.36,.33,.46]:st==='unbound'?[.5,.4,.3]:[.52,.54,.58],M2=scaleC(M,.55),D=[.09,.09,.11];
