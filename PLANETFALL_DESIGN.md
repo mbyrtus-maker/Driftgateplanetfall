@@ -8029,4 +8029,5 @@ War checks, 20 galaxies each, 16 h, `PPORT=mw`, neutral leaders (cloud). The per
 - Before the torpedo baseline (`f9bf534^`): Brood 5%, Ostrova 50%, Halcyon 15, Varkesh 15, unfinished 15.
 - `main` after PR 83: Brood 70%, 13 of its 14 wins at minute 390, the earliest a win can come. The gas-shield thread's 150-galaxy check on the same build: Brood 63%.
 - Same build, Bloom Nodes not growing (`TB.grow=1e12`): Brood 45%. No carrier cannon (`BATT.n.carrier=0`): 65%. Brood grazing 0.6: 80%; 0.3: 50% (20 galaxies, so ±10 points of noise).
-- Reading: grazing is not the lever. The Brood's systems become too hard for the powers to take early (Bloom Node toughness under the torpedo baseline, then growth). Waiting on Matt's choice of how to rebalance normal galaxies.
+- Reading: grazing is not the lever. The Brood's systems become too hard for the powers to take early (Bloom Node toughness under the torpedo baseline, then growth).
+- **Left as it is (Matt, 11 Dec 2026):** "Normal galaxies will be gone once persistence is ready." Only the persistent galaxy is balanced from here on.
