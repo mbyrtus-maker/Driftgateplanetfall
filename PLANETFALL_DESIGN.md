@@ -8684,6 +8684,20 @@ every 30 s of game time (at once on load) moves the fraction of every raw in sto
 and rocks into the outer drift, which the ledger counts. Old saves are cleaned on their first tick. After the fix: 4 h off
 screen, no fractions anywhere, ledger exact, and the probe saw no fractional write at all in 2 h (the sweep had nothing to do).
 Test: `tools/tests/persist_wholeunits.js`. No war check: the Brood pays the same upkeep, and at most 1 t more per Bloom build.
+### "Let the AI run it": one-click hand-over buttons for the company and the faction (Matt, 11 Dec 2026; persistent test copy)
+Matt: "Need a button to let the AI take over the company. And a button to let the AI take over the faction. I may just want to
+fly for awhile." (`src/persist/1040_overseer.js`)
+- A bar at the top of the **Company screen** and the dock's **Home** tab (and so the Allegiance tab, inside the Company screen)
+  has **Let the AI run my company** and, for a declared faction, **Let the AI run my faction**. Each button becomes **Take back
+  the company** / **Take back the faction** while the AI is in charge. Guests can press them in flight (`ovfly`, `rgfly`).
+- The company: the overseer goes on duty (`P.ovs.fly`, duty `fly`) and runs it exactly as when you're offline (see "The company
+  overseer"), while you fly. Taking it back ends its watch with a report.
+- The faction: the stand-in leader takes charge as with Sleep (`P.asleep`, marked `fly`), but **without the sleep screen**, and no
+  key or click wakes it: you keep flying. While it holds the faction the overseer runs the company too (both roles). Taking it back
+  is the stand-in's usual hand-back, with its report. If no stand-in was appointed, one is (as on declaring).
+- The "always" setting for the overseer stays (a standing order, no report); the button is the quick, reported version.
+- Test: `tools/tests/persist_overseer.py` (19 checks).
+
 ### A posted job's contractor is never stuck "live" without a ship (Matt, 11 Dec 2026; persistent test copy only)
 Matt: "is that conduit ever coming?" His Supply job (20 Conduit to Cinder Reach Depot), taken by Dorran Venn, an independent, showed "under way" with "16666666051:50 left". `src/persist/1043_pjlive.js`:
 - **The stuck run.** While a contractor's ship flies in an open system its run is marked live (`301_contract.js`), and the out-of-sight clock skips live runs because the ship itself delivers. A save puts the ship's hold back on the run but keeps the live mark, so after the galaxy is loaded again (a server restart, e.g. after a new build) there is no ship and no clock, and the job waits forever (reproduced: 20 game minutes after a reload, nothing moved). Now the host's job clock drops the live mark from any run whose ship is in no open system; the run carries on along the lanes with its load (respawned at once if its system is open). A job already stuck this way finishes on its own once this build runs. Not confirmed against the server's own save, but it is the only way found for a taken job to stop moving.
