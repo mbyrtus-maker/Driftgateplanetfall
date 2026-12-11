@@ -49,7 +49,7 @@ async def main():
       if os.path.exists(path[:-4]+'_try.png'):os.remove(path[:-4]+'_try.png')
     async def setOn(on):await ev("(()=>{if(typeof PCUP==='object')PCUP.on=%s;else WKP.cup.on=%s;if(%s)WKP.cup.palm=%s;return 1})()"%(on,on,json.dumps(bool(os.environ.get('CUP_PALM'))).lower(),os.environ.get('CUP_PALM','0')))
     sets=[('front',0,2.2,.9,DRINK,-.25,1.3,(140,160,1140,760)),('quarter',-.8,2.2,.9,DRINK,-.25,1.3,(140,160,1140,760)),('side',1.4,2.2,.9,DRINK,-.25,1.3,(140,160,1140,760)),('sip',-.8,2.2,.9,DRINK,-.25,2.6,(140,160,1140,760)),
-      ('close_rest',-.5,1.1,.9,DRINK[1:2],-.6,5,(390,200,890,600)),('close_sip',-.4,1.2,.9,DRINK[1:2],-.45,1.3,(390,60,890,540)),('close_sip_side',1.3,1.2,.9,DRINK[1:2],-.45,1.3,(390,60,890,540)),('close_rest_side',1.2,1.1,.9,DRINK[1:2],-.6,5,(390,200,890,600))]
+      ('close_rest',-.5,1.1,.9,DRINK[1:2],-.6,5,(390,200,890,600)),('close_sip',-.4,1.2,.9,DRINK[1:2],-.45,1.3,(390,60,890,540)),('close_sip_side',1.3,1.2,.9,DRINK[1:2],-.45,1.3,(390,60,890,540)),('close_sip_level',0,1.2,.9,DRINK[1:2],-.5,1.3,(390,60,890,540)),('close_rest_side',1.2,1.1,.9,DRINK[1:2],-.6,5,(390,200,890,600))]
     only=os.environ.get('ONLY')
     for tag,yaw,D,sp,W0,pit,tf,crop in sets:
       if only and only not in tag:continue

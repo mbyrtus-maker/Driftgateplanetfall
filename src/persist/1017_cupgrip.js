@@ -17,8 +17,13 @@ const PCUP={on:true,r:.032,h:.1,back:.034,palm:.034,up:.012,roll:1};
 // the fist, little finger to index, both in the body's frame: +x the person's left, +z ahead). The arm's reach then takes the
 // wrist to PCUP.sip.wrist (from the chest), which puts the cup's rim at the lips.
 PCUP.sip={d:[.3,.5,.87],u:[-.25,.87,-.5],wrist:[-.06,.25,.19]};
-let _pcF=null,_pcE=0;
-{const o=wpChoose;wpChoose=function(n,F,t){if(_pcMouth0)BXC.sip.mouth=PCUP.on?PCUP.sip.wrist:_pcMouth0;const s=o.apply(this,arguments);_pcF=PCUP.on&&F&&F.act==='drink'&&!n.fall&&s&&s.c.indexOf('Sitting')===0?F:null;
+// The lips are found on the face itself (Matt: "still hitting your eyes with the cup and not your lips"): PCUP.lips, a point on
+// the bind-pose body (the head bone sits at mouth height, the nose tip 6 cm above), carried by the head's skin matrix, and the
+// cup's rim set just in front of it (PCUP.rim, from the lips in the body's frame). Each drinker learns, at the top of a sip,
+// where the wrist must go for that (F._pcW, from the chest), and the next sips reach there.
+PCUP.lips=[0,1.597,.1];PCUP.rim=[0,-.008,.03];
+let _pcF=null,_pcE=0,_pcCur=null;
+{const o=wpChoose;wpChoose=function(n,F,t){if(_pcMouth0)BXC.sip.mouth=PCUP.on?(F&&F._pcW)||PCUP.sip.wrist:_pcMouth0;const s=o.apply(this,arguments);_pcF=PCUP.on&&F&&F.act==='drink'&&!n.fall&&s&&s.c.indexOf('Sitting')===0?F:null;
   _pcE=_pcF&&s.c==='Sitting_Idle_Loop'&&typeof bxSipK==='function'&&!BXC.off?bxSipK(F,IW_PPL.tfix!=null?IW_PPL.tfix:t):0;return s}}
 const _pcMouth0=typeof BXC==='object'?BXC.sip.mouth:null;
 const _pcR=new Float32Array(9);
@@ -41,7 +46,7 @@ function pcRollHand(bd,S,e){const N=WKP.H.bones,ih=N.indexOf('hand_r'),b=bd.b.bo
     A[i]=R[0]*v0+R[3]*v1+R[6]*v2+(col===3?o[0]:0);A[i+1]=R[1]*v0+R[4]*v1+R[7]*v2+(col===3?o[1]:0);A[i+2]=R[2]*v0+R[5]*v1+R[8]*v2+(col===3?o[2]:0)}};
   // the skin matrices and the joints of the hand and its fingers, turned about the wrist
   rot(S,ih*16);rot(W,0);for(const i of F){rot(S,i*16);rot(_wpW[i],0)}}
-{const o=wpFingers;wpFingers=function(bd,S){const F=_pcF,e=_pcE;_pcF=null;_pcE=0;const r=o.apply(this,arguments);if(F&&PCUP.on)try{pcRollHand(bd,S,e)}catch(er){}return r}}
+{const o=wpFingers;wpFingers=function(bd,S){const F=_pcF,e=_pcE;_pcF=null;_pcE=0;_pcCur=F?{F,e,bd}:null;const r=o.apply(this,arguments);if(F&&PCUP.on)try{pcRollHand(bd,S,e)}catch(er){}return r}}
 let _pcQ=[],_pcI=0;
 function pcCupMesh(){if(MESH.pc_cup)return MESH.pc_cup;const g=new GB(),C=[.86,.74,.36],D=[.32,.18,.08],r=PCUP.r,h=PCUP.h;
   g.set(0,0,0).cyl(r*.86,r,h,12,C,0,false);g.set(0,-h/2,0).cyl(r*.86,r*.86,.004,12,C,0);g.set(0,h/2-.012,0).cyl(r*.95,r*.95,.003,12,D,0);
@@ -58,6 +63,11 @@ function pcCupMesh(){if(MESH.pc_cup)return MESH.pc_cup;const g=new GB(),C=[.86,.
   let u=[ix[0]-pk[0],ix[1]-pk[1],ix[2]-pk[2]];const up=u[0]*p[0]+u[1]*p[1]+u[2]*p[2];u=N([u[0]-p[0]*up,u[1]-p[1]*up,u[2]-p[2]*up]);const x=N(X(u,p)),z=X(x,u);
   const ctr=[0,1,2].map(i=>k[i]-d[i]*PCUP.back+p[i]*PCUP.palm+u[i]*PCUP.up);
   _pcQ.push({M:new Float32Array(_wpMM),L:new Float32Array([x[0],x[1],x[2],0,u[0],u[1],u[2],0,z[0],z[1],z[2],0,ctr[0],ctr[1],ctr[2],1])});
+  const C=_pcCur;_pcCur=null;
+  if(C&&C.e>.97&&C.bd===bd)try{const N=WKP.H.bones,ih=N.indexOf('Head'),ic=N.indexOf('spine_03'),Wh=_wpW[ih],Sh=wpM(_pcMM,Wh,bd.ibm[ih]),q=PCUP.lips,
+      lip=[0,1,2].map(i=>Sh[i]*q[0]+Sh[4+i]*q[1]+Sh[8+i]*q[2]+Sh[12+i]),ch=_wpW[ic],h=PCUP.h/2,
+      want=[0,1,2].map(i=>lip[i]+PCUP.rim[i]-(ctr[i]+u[i]*h-wh[12+i])-ch[12+i]),w0=C.F._pcW;
+    C.F._pcW=w0?w0.map((v,i)=>v+(want[i]-v)*.5):want}catch(er){}
   return ctr}}
 {const o=wpDraw;wpDraw=function(){_pcQ=[];_pcI=0;try{return o.apply(this,arguments)}finally{PCUP._last=_pcQ;_pcQ=[];_pcI=0}}}
 // the live game draws the cup as a unit box tinted _wpC: in its place, the next queued cup, turned with its hand
