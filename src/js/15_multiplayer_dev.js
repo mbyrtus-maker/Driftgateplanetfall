@@ -176,7 +176,7 @@ function hostRecv(L,m){let c=MP.cl[L.peer];
     case 'dock':hDock(c,m);break;
     case 'undock':hUndock(pid,m);break;
     case 'bridge':hBridge(c,m);break;
-    case 'stealth':{const e=MP.rp[c.pid];if(e&&m.on&&(P.cls!=='wraith'||P.docked))break;if(e)inW(worldOf(e),()=>{e.stealth=!!m.on;e.masked=!!m.on;e.maskR=m.on?STEALTH_R:0;if(m.on){e.shield=0;unTargetPlayer(e);for(const x of W.missiles||[])if(x.tgt===e&&d3(x,e)>STEALTH_R)x.tgt=null}else e.boot=W.t+BOOT_T});break}
+    case 'stealth':{const e=MP.rp[c.pid];if(e&&m.on&&(P.cls!=='wraith'||P.docked))break;if(e)inW(worldOf(e),()=>{e.stealth=!!m.on;e.masked=!!m.on;e.maskR=m.on?STEALTH_R:0;if(m.on){unTargetPlayer(e);for(const x of W.missiles||[])if(x.tgt===e&&d3(x,e)>STEALTH_R)x.tgt=null}else e.boot=W.t+BOOT_T});break}
     case 'land':{const e=MP.rp[c.pid];if(e)inW(worldOf(e),()=>{e.masked=!!m.on;e.landed=m.on?{}:null;if(m.on){e.shield=0;unTargetPlayer(e);for(const x of W.missiles||[])if(x.tgt===e)x.tgt=null}else e.boot=W.t+BOOT_T});break}
     case 'gseat':hSeat(c,m);break;
     case 'g':{if(P.docked!=='turret')break;MP.ginp=MP.ginp||{};const o=MP.ginp[pid]||{};MP.ginp[pid]={yaw:+m.yaw||0,pitch:+m.pitch||0,f:m.f?1:0,at:performance.now(),msl:o.msl||0};break}
