@@ -317,6 +317,7 @@ These reuse what Driftgate 1 has where they can: the station's task tabs, the Jo
 - **Across galaxies:** Legend, reworked (section 10a).
 
 ### 10a. Legend: what carries between galaxies
+*Superseded (11 Dec 2026): Legend points now come only from achievements and the Wraith unlocks at Legend level 10; see "Legend points from achievements, Victories on their own".*
 Starting from nothing in every galaxy doesn't fit a game where you can build up to a Station. Legend has two parts: **Legend levels**, which build up across every galaxy you play, and **Conqueror's spoils**, a one-off reward for the pilots who won the last galaxy. Kept per callsign on the device, as Driftgate 1's Legend is.
 
 **Earning Legend points** (kept for good)
@@ -7400,7 +7401,7 @@ the suite scans. Test: `tools/tests/mp_cvanom.py` (faked link and `DG_PERSIST=1`
 
 ### The Brood surges at a power reaching 20 systems (10 Dec 2026)
 Matt, 9 Dec 2026 (PT): "When a power moves from 16 systems into 20 the brood should attack that power with a surge." Built in
-`src/persist/951_surgelead.js` (persistent build only): a power reaching `SURGELD.at` (20) systems sets off a Brood surge against
+`src/persist/952_surgelead.js` (persistent build only): a power reaching `SURGELD.at` (20) systems sets off a Brood surge against
 its system on the edge of Brood space, whatever the surge meter holds (built from the Brood's stores like any surge, empties the
 meter). Once per climb: the power must fall back to `SURGELD.rearm` (16) to set off another. It waits while another surge is live, while
 the power has no system next to Brood space, or while the Brood can't field a winning wave (retry every 2 min); it skips the 30-minute
@@ -7434,7 +7435,7 @@ at 20 to 22 systems. The sims record firings as `sld` ([seconds, power, systems]
   (build.py keeps EARLY.txt support). `954_broodstart.js`: a new persistent galaxy roots one ordinary Bloom Node in one of the five
   deep systems around the Bloom, at random, paid from the Brood's starting stores. Smoke (6 galaxies, 6 h): 2 runaways, 4 normal.
 - **No surges** (Matt, 10 Dec 2026: "Let's remove the surges."): `960_nosurge.js` stops both the meter surges and the leader surges in
-  the persistent build (`951_surgelead.js` stays in the source but never fires). PC 12,000 floor with the heartland: Brood 23 of 27;
+  the persistent build (`952_surgelead.js` stays in the source but never fires). PC 12,000 floor with the heartland: Brood 23 of 27;
   across 5,000/8,000/12,000 the Brood reached about 36 systems by hour 3 every time, the floor only changing how long it held them.
 
 ### Brood boom or bust: what decides it (10 Dec 2026)
@@ -7589,7 +7590,7 @@ Matt: "Point defense can be upgraded by +2% per grade. Main cannons can increase
 Matt: "Have fable add the visual for point defense and wire them up for sub targeting." This is the visible half of the
 torpedo baseline ("Torpedo baseline: one damage, point defence as a %"): that note sets each target's point-defence % and
 scales it by the share of its mounts still working; this one puts the mounts on the hulls and makes them targets. Code:
-`src/js/925_pdmounts.js`. Nothing here sets a %, a torpedo's damage or a torpedo count.
+`src/js/921_pdmounts.js`. Nothing here sets a %, a torpedo's damage or a torpedo count.
 
 **How a mount looks.** A six-barrel rotary gun under a white radome, on a turntable with a yoke, in its owner's colours;
 the Brood grow a spore gland (a mound of flesh with bone spurs, a blistered sac, a chitin nozzle with a lit throat). A mount
@@ -7652,13 +7653,13 @@ Matt set the roles, and kept the new results as they stand ("Nope that's accurat
 Measured and not adopted: carrier bombers carrying 3 torpedoes (destroyer ~88% killed) and carriers taking half damage from capital guns (made little difference alone).
 
 ### Bloom Nodes grow from L1 to L3 (10 Dec 2026)
-Matt: "put bloom nodes on a timer, they start equivalent to a l1 depot and grow to equal a l3 depot." *Superseded: the earlier "Bloom Nodes are L3 Depots" (torpedo baseline) now applies only to a grown node.* A node is an L1 depot when it takes root (5 torpedo hits, PD 30%), L2 after 1 hour (7, 35%) and L3 after 2 hours (9, 40%), `TB.grow=7200` s of game time in `922_torpbase.js`. Its guns, gun range and garrison follow the same level, as for a power's depot (they all read `depotLevel`). The Brood's own node upgrades (defence, armour) still count: a node stands at whichever level is higher, never above L3. Age is stamped by the strategic tick the first time it sees the depot held by the Brood; a captured depot that turns Brood starts again at L1; nodes already standing when a saved galaxy loads count as grown. The 2-hour growth was my pick (Matt gave no length).
+Matt: "put bloom nodes on a timer, they start equivalent to a l1 depot and grow to equal a l3 depot." *Superseded: the earlier "Bloom Nodes are L3 Depots" (torpedo baseline) now applies only to a grown node.* A node is an L1 depot when it takes root (5 torpedo hits, PD 30%), L2 after 1 hour (7, 35%) and L3 after 2 hours (9, 40%), `TB.grow=7200` s of game time in `920_torpbase.js`. Its guns, gun range and garrison follow the same level, as for a power's depot (they all read `depotLevel`). The Brood's own node upgrades (defence, armour) still count: a node stands at whichever level is higher, never above L3. Age is stamped by the strategic tick the first time it sees the depot held by the Brood; a captured depot that turns Brood starts again at L1; nodes already standing when a saved galaxy loads count as grown. The 2-hour growth was my pick (Matt gave no length).
 
 ### PC re-measure, first results (10 Dec 2026)
 Escort beats a carrier with its wing 62–65% on the PC re-measure (the escort's guns strip the wing). Matt keeps it: "Its almost 50/50 and makes an interesting rock paper scissors scenario with capitals." Destroyer beats escort 75–78% and a carrier 53–78%; carrier against carrier draws ~90%.
 
 ### Carrier cannon (10 Dec 2026)
-Matt: "will call it carrier cannons 1/2 damage of a battery". Every carrier (the powers' and the Brood's) carries one main gun at half a main battery's damage: 150 a hit every 7 s, 2.6 km, capitals and stations only (`922_torpbase.js`, `BATT.n.carrier=1`, `BATT.carK=.5`). The Ravager keeps its three full batteries. Before building, one full battery measured: carrier with its wing beat a destroyer ~80% and an escort 100%. Measured with the half cannon (simfast caps, 24 fights each, both sides): carrier with its wing v destroyer, carrier wins ~56% (79% / 33%); v escort, carrier wins ~75% (79% / 71%); carrier v carrier now ends in a kill (63% / 38%, 82 s, was ~90% draws); a wingless carrier still loses to a destroyer 100%.
+Matt: "will call it carrier cannons 1/2 damage of a battery". Every carrier (the powers' and the Brood's) carries one main gun at half a main battery's damage: 150 a hit every 7 s, 2.6 km, capitals and stations only (`920_torpbase.js`, `BATT.n.carrier=1`, `BATT.carK=.5`). The Ravager keeps its three full batteries. Before building, one full battery measured: carrier with its wing beat a destroyer ~80% and an escort 100%. Measured with the half cannon (simfast caps, 24 fights each, both sides): carrier with its wing v destroyer, carrier wins ~56% (79% / 33%); v escort, carrier wins ~75% (79% / 71%); carrier v carrier now ends in a kill (63% / 38%, 82 s, was ~90% draws); a wingless carrier still loses to a destroyer 100%.
 The PC re-measure of 10 Dec measured carriers without the cannon: carrier jobs need re-running before the tables are refitted.
 
 ### Plan: galaxy run to three Ascendancies, watching capitals and the economy (10 Dec 2026, proposed)
@@ -7674,7 +7675,7 @@ Matt: "Plan a galaxy sim next with 3 ascendancies. And we want to watch capital 
 The PC re-measure (all 12 steps, `tools/remeasure.js`, finished 4:23 PM), with the 169 carrier jobs re-run on the carrier-cannon build (`tools/remeasure_carrier.js`), refitted with `fit_live.py assemble2` + `fit` and `build_siege_table.js`. One set was broken on the PC: 199 of 275 Unbound sieges (`unb_s`) counted as instant wins (0 s, station untouched), apparently a raid flag already set on the target before the trial; the harness now clears it (`calib_siege.py`, 2680ad3). Matt chose not to re-run it ("don't bother rerun just move on to galaxy results and check unbound in it"), so those 199 rows keep their previous fit's values; the other 76 are new. Unbound behaviour is checked in the next galaxy run instead. Lone carriers now take depots and Bloom Nodes 74–100% (the cannon fires on stations; Matt kept it).
 
 ### Unbound plunder fits in their holds (10 Dec 2026)
-Galaxy run (PC, 20 × 192 h, e09dfc6): about 1,270 Unbound raids a galaxy, a full assault carrying off ~1,800 t (10% of the owner's whole faction stock, `UNBRAID.share`), 1.6M t and ~43M cr of goods a galaxy. Matt: fix the Unbound plunder first. Now (`928_unbhold.js`) a raid takes at most what the raiders can hold: the summed holds of the Unbound ships in the system live (a capital 400 t), or of the assault's ships out of view (the offensive's `cls`), at least 40 t, never more than the 10% share; spread across the goods in proportion as before, shipped by `frShip` as before. Check: a Varkesh depot with 39,710 t in stock, four-ship assault (2 Raiders, Corsair, Plunderer): 348 t taken (was ~3,970 t).
+Galaxy run (PC, 20 × 192 h, e09dfc6): about 1,270 Unbound raids a galaxy, a full assault carrying off ~1,800 t (10% of the owner's whole faction stock, `UNBRAID.share`), 1.6M t and ~43M cr of goods a galaxy. Matt: fix the Unbound plunder first. Now (`929_unbhold.js`) a raid takes at most what the raiders can hold: the summed holds of the Unbound ships in the system live (a capital 400 t), or of the assault's ships out of view (the offensive's `cls`), at least 40 t, never more than the 10% share; spread across the goods in proportion as before, shipped by `frShip` as before. Check: a Varkesh depot with 39,710 t in stock, four-ship assault (2 Raiders, Corsair, Plunderer): 348 t taken (was ~3,970 t).
 
 ### Halcyon's treasury: a farmable home world and a refit reserve (10 Dec 2026)
 Galaxy run (PC, 20 × 192 h): Halcyon's treasury drained 1.8M → 0.15M while Varkesh and Ostrova piled up 17–25M. Trace (one galaxy, 36 h): nearly all of a power's income is colony tax (`coMint`, new money). Halcyon's home colony, Calder, was a rock world, which can't farm Food; Varkesh's (Vorhaal, jungle) and Ostrova's (Thalassa, ocean) farm their own. Calder ran out of Food and Med by hour 12 and shrank from 50k to 7k people while Thalassa reached 320k and had paid 12M by hour 30. Halcyon still bought refit parts until down to 3,000 cr. Fixes:
@@ -7703,3 +7704,326 @@ Matt: "gas upgrades for cap ships to increase shields. Either recharge or capaci
 - **Live results (11 Dec 2026, on the torpedo-baseline + carrier-cannon build, 42 hunter-group setups × 40 fights each):** hunters win 21.8% against plain capitals, 19.4% against flak, 20.5% against capacitors, 21.3% against rechargers; capital hull left after the fight 52.8%, 55.7%, 58.6%, 54.9%. The plain, wing and flak tables were re-measured on the same build at the same time, but are **not** swapped in: see the war check. The recharger helps little against hunter groups because they keep firing, so the shields rarely get their 1.5 s; it is worth more in a duel or between waves.
 - Test: `tools/tests/capshield.py`.
 - **War check (11 Dec 2026; 16 h, `PPORT=mw`, neutral leaders, no tune file):** on the build underneath (the torpedo-baseline and carrier-cannon refit, `e29f0b6`, 150 galaxies) the Brood already win 63% (Ostrova 15, Varkesh 9, Halcyon 6, unfinished 7). With the shield upgrades and the hunter tables (`LH`) all re-measured on that build, the Brood won 90% (150 galaxies). Split, 120 galaxies each: with the old `LH` and the shield upgrades, the Brood 59%; with the new `LH` and the powers fitting no shields, the Brood 85%. So the shield upgrades don't move the balance; the re-measured plain hunter tables do (on this build capitals beat hunter groups more often, the Brood's capitals included). The old plain tables are kept here until Matt decides.
+
+### Legend points from achievements, Victories on their own (11 Dec 2026): BUILT
+Matt: "Lets also separate legend points from victories." Then, offered levels or achievements, he agreed to achievements ("Sure
+but I need to see what you're building before you build it"). He approved it ("Its ok, we don't have regular pilots yet"), asked whether the total still works with the bounty achievements, and asked for a cheat.
+
+**Today (found while reading the code).** Two Legend scales live side by side. The live game (`145_legend.js`) keeps `bp` per
+callsign: Rating 5 and 10, first Lair, Depot, Station, declaring, an ace or Hive Ship (1 to 2 each, once per galaxy), and your
+faction winning (6) or being allied with the winner (3); levels at 2, 4, 7, 10, 14, 18, 23, 28, 34, 40 unlock the start-package
+perks. The persistent galaxy (`906_ascend.js`, `930_queenboard.js`) keeps `leg.pts` on the server: an Ascendancy gives a full point
+to the Hegemon's sworn pilots and half to everyone else, the Queen gives 3, on Driftgate 1's scale (`LEG_LV`). The Unbound unlock
+reads Driftgate 1's `pts` (1 point). **The Wraith:** no level unlocks it. In the live game only Conqueror's spoils grant it, and
+the yard then lists it but won't hand it over (`dockAction` 'hull' still asks for the old `P.lvl>=10`, which `145_legend.js` pins
+at 0). In the persistent galaxy it can't be had at all.
+
+**Proposal.**
+1. **One Legend scale, from achievements only.** A pilot's Legend points are the sum of the achievements on their record, by tier:
+   Bronze 1, Silver 2, Gold 3, Legendary 5. Worked out from the achievements already earned, so nothing is counted twice and old
+   records convert themselves. Every new achievement (the bounty-hunting set being designed in another thread) counts by its tier.
+2. **Victories are their own count**, with no Legend points: galaxy wins (your faction, or your declared faction) in the live
+   game, and Ascendancies won while sworn to the new Hegemon in the persistent galaxy. Shown on the leaderboard and the Pilot page.
+   The victory achievements (Victor, Triple Crown) stay as achievements and pay their XP, but give **no** Legend points.
+   Legendary Ace (reach Legend level 10) gives none either (it would count itself).
+3. **What goes:** the deed points (Rating, Lair, Depot, Station, declaring, ace: each is already an achievement or pays XP), the
+   win (6) and ally (3) points, the Ascendancy's 1 and ½, the Queen's direct 3 (Queenslayer is a Legendary achievement: 5), and
+   the Unbound's end-of-galaxy point (Free Captain, Gold: 3).
+4. **Levels:** keep the live game's ten levels (2, 4, 7, 10, 14, 18, 23, 28, 34, 40 points) and its start-package perks; the
+   persistent galaxy uses the same table (Driftgate 1's `LEG_LV` retires).
+5. **The Wraith at Legend level 10 (40 points)**, at any shipyard, in both builds; removed from Conqueror's spoils (the flagship,
+   war chest, veteran crews and Renown stay). The yard's check is fixed to match. The achievements without the victory ones are
+   worth 45 points today (6 Bronze, 8 Silver, 6 Gold, 1 Legendary; Queenslayer adds 5 in the persistent galaxy), so the Wraith
+   needs nearly all of them, which the XP they pay puts around Pilot level 25 to 30.
+6. **The Unbound unlock:** Legend level 1 (2 points) instead of one Driftgate 1 point.
+
+**Existing pilots.** Points are recomputed from their achievements; anyone whose old total came from wins or deeds may drop a
+level (and lose start perks above it). Their wins are kept as Victories (`wins`, `asc` on the records).
+
+**Built** (`src/js/958_legendach.js`, with small edits in `13_hud_dock_map.js`, `01_core.js`, `04_strategy.js`, `14_…training.js`,
+`15_multiplayer_dev.js`, `514_unbjoin.js`, and the persistent `903_master.js`, `906_ascend.js`, `930_queenboard.js`, `945_pilotrec.js`):
+- **The levels follow the achievements' total** (Matt: "We just added some does the total still work?"). With the nine bounty
+  achievements (PR 79) the total is 67 (the persistent copy adds Queenslayer). The ten levels are set for 67:
+  3, 6, 10, 14, 20, 25, 32, 39, 48, 56 (`LEGA.base`), and each step scales with the real total (`LEGA.ref`), so level 10 stays
+  about 85% of everything whichever achievements are in the build: 40 of 45 on `main` before PR 79, 56 of 67 after it, 60 of 72 in the
+  persistent copy. Level 1 is 2 to 3 points (any two or three Bronze achievements).
+- Points are worked out wherever they are read: the device record (`legLoad` fills `bp` and `pts`), the server record (`pstRecSync`
+  writes `rec.leg` from `rec.px`; a first join in a new galaxy works it out again), and in play from the pilot's own `P.px` (so the
+  Wraith unlocks mid-galaxy, persistent copy included). Driftgate 1's `legLevel` now reads the same table.
+- **The Wraith:** `wraithOK(P)` (Legend level 10) decides the yard list, the 'hull' action and `hullRatingOK`; the yard's lock reads
+  "Legend level 10 (you're level N)". This also fixes the spoils Wraith that the yard listed but would not hand over.
+- **Victories:** `rec.vic` and `rec.wins` on the device record (a galaxy won for the faction you flew most for, 30+ minutes, or for
+  your own declared faction; an Unbound crew's rank-and-Deed end), `rec.vic` on the server record (an Ascendancy while sworn to the
+  new Hegemon; no half points). The leaderboard has a Victories column; the Pilot page shows Legend level, points and Victories.
+- **Cheat** (developer panel, "Legend" section): pick an achievement and Award it, Next Legend level (awards the next unearned
+  point-paying achievements in list order until the level rises), or All achievements. Each is earned as in play (its XP and
+  notice). A guest asks the host; on the galaxy server it needs the `dev` flag like the rest of the panel.
+- Tests: `tools/tests/legend_ach.py` (both builds, 15 checks); `tools/tests/persist_server_dev.js` gains three (the cheat reaches
+  level 10 and the Wraith on the server; both survive a galaxy reset in `pilots.json`); `tools/tests/legend.py`'s fixture now holds
+  achievements instead of a raw `bp`.
+- **The unlock screen** (Matt: "Unlocking it needs a special screen showing it animated in front of you spinning"): the first time a
+  callsign's pilot is at Legend level 10, a full-screen reveal shows the Wraith turning (the shipyard's model renderer, growing in
+  as it appears), with its description and "Take it free at any shipyard". Once per callsign on the device (`rec.wraithSeen`),
+  checked once a second from the HUD, so it shows however level 10 is reached (play, the cheat, a guest's sync). Click, Enter,
+  Space or Esc closes it. Test: `legend_ach.py` (shows, closes, stays closed).
+- Not done: the storyline objective (the Pilot XP design doc) for the Wraith at Legend level 10.
+### Outlaws: criminal aces and bounty hunting (Matt, 11 Dec 2026; built, untuned)
+Matt: "lets add some independent pilots who do bad things, give them nefarious traits spread them around space (they may even
+have marquees from faction powers) and make them huntable via bounties on ships and on foot. In this fashion a pilot can choose
+to become a bounty hunter, it also adds a little more danger to deep space. These criminal pilots are like aces sort of they fly
+all different types of ships (even corvettes) and they house themselves in friendly (marquee) stations or in their lairs. You
+could even get a tip on where a lair is, have it show up on your map and go invade the lair to capture one of these guys."
+Then: "Go ahead and code the bounty idea." Built in `src/js/922_outlaws.js` (`OUT`) and, for the galaxy server, `src/persist/951_outlawsrv.js`.
+**Who they are.** A galaxy keeps `OUT.n` (8) named outlaws (`S.outl`), each with a name and a nickname, a hull (interceptor,
+striker, heavy or a corvette), a crew, a bounty, and one **nefarious trait**, which also picks the pilot trait they fly with:
+- *Butcher* (Greedy): preys on miners. Out of sight, shoots down independent miners where they prowl.
+- *Hijacker* (Greedy): hits freighters. Out of sight, takes down a power's supply convoy; half its load goes to the lair's stash.
+- *Cutthroat* (Opportunist): goes after pilots; hunts a warrant holder across the whole system, and a pilot it has shot down raises its bounty most.
+- *Duelist* (Duelist): picks fights one on one; flies alone, never surrenders on foot.
+- *Smuggler* (Hit and Run): runs contraband; its crimes are smuggling runs (no kills), so its bounty grows slowly; breaks off when hurt.
+- *Ghost* (Shadow): hard to track: tips on it are wrong more often and its "last seen" goes stale.
+- *Turncoat* (Skittish): sells anyone out; surrenders early on foot.
+- *Warlord* (Hotshot): a bigger wing in flight and a bigger crew at home.
+About 40% carry a **letter of marque** from a power (never the Brood): they fly that power's flag in flight, are harboured at one
+of its stations (their home; its service door lists their quarters), and that power never posts a warrant on them. The rest keep a
+**lair**: a gutted hulk (a destroyer wreck that does not break up) in quiet space (`LAIR.kinds`, no station, not a home system).
+The hulk was stripped long ago and holds no goods of its own (a place, not salvage: nothing is made). At first it was to be paid
+for from the Unbound's stores like a pilot's Lair, but their stores hold only about 25 plate early on and 30 a lair starved them
+(and lairs then failed to be made, so most outlaws came out marque holders). What the gang steals is kept in the hulk (its
+stash: the den's cache on foot), and the ledger counts that as a wreck's. Lairless outlaws fly the Unbound's flag (side `pirate`). A new outlaw turns up every 30 to 50 minutes
+while there are fewer than `OUT.n`.
+**What they do.** Home for 10 to 20 minutes, then a spree: 1 to 4 jumps out to where its trait finds prey (mining systems, trade
+lanes, freeports), prowling there 5 to 10 minutes, then home. In a live system it flies a real ship with a wing (one or two
+fighters; a Warlord three; a Duelist none), built from its patron's stores like an ace's wing (the sponsor's for a marque holder,
+the Unbound's otherwise; no stores, no sortie), its kit going back to the store when it leaves and falling as debris when it dies.
+It is tuned like an ace (`aceBoost`). Its kills in view are its crimes; out of view, the trait's crime (above) with `OUT.crimeP`
+a minute. Every crime raises the **pledges** on its head: the side it hurt pledges more (a power for its ships and convoys, the
+Freeport Compact for independents and pilots). The bounty is the sum, from `OUT.base` up to `OUT.cap`.
+**Warrants (bounties on the Jobs board).** Each outlaw has one warrant, shown at every station of a pledging power and at freeports
+(Fight filter): "Wanted: <name>, dead or alive". Taking it (up to `OUT.max` at once) sets a course to where it was **last seen**
+(updated whenever it is seen live or commits a crime in a system with a station; a Ghost's goes stale), shows that on the
+galaxy map's system panel, makes it hunt you if you share a system, and makes the work count as a job for the biggest pledger
+(standing, Pilot XP). Anyone may bring an outlaw in, warrant or not; only the warrant adds the job.
+**Pay.** Destroyed in flight: the bounty, shared by damage like an ace's (`aceKilled`'s shares); the outlaw is dead. Killed on foot:
+the bounty. **Taken alive** on foot: the bounty times `OUT.alive` (1.5). Each pledger pays its own share from its treasury
+(what it can; credits move, nothing is made). A dead or captured outlaw is gone for good; a newcomer takes its place later.
+**Tips and lairs on the map.** On the warrant: "Buy a tip" (`OUT.tip` cr, to the station's owner) on where it holes up. The tip goes
+into the journal as a marked *Wanted* lead (so the galaxy map's system panel names it); it is right `OUT.tipRel` of the time (a Ghost
+less), otherwise it names a system it was seen in before. Barkeeps and dealers can also pass on where an outlaw holes up as an
+ordinary rumour.
+**Invading a lair (on foot).** Fly to the hulk, come alongside slowly and press the mining key: a wreck walk (`718_wrecks.js`)
+through the hulk's six compartments, dark, its doors locked, with the outlaw's crew (`OUT.crew`, more for a Warlord) waiting as
+armed scavengers. If the outlaw is home it is in the last compartment, armed and tough (an elite guard). Bring it below
+`OUT.surr` of its health (a Turncoat sooner, a Duelist never) and it **surrenders**: walk up to it to cuff it (taken alive), or
+keep shooting (killed). A stun knockout also takes it alive. The stash is the last cache's loot as in any wreck walk (what you
+carry out goes to your base). Then out the way you came: the warrant pays as you leave. An outlaw away on a spree leaves only
+its crew and stash.
+**Troops in a lair (Matt, 11 Dec 2026: "can they bring a troop company with them?").** A pilot whose ship carries companies (a
+corvette's Troop Bay, a hauler's Assault Bay) brings all of them in, as in a capital-ship boarding: one squad of four at your side,
+the next coming aboard when it falls, each soldier lost a quarter company lost. What is left goes back aboard on the way out
+(`olwCoTake`/`olwCoIn`/`olwCoOut`). Companies are not ledger goods; a corvette's are replaced at docks as before.
+**Its quarters at a marque station (on foot).** Docked at the station that harbours it while it is home, the service door
+lists "<name>'s quarters": a stealth run of the back rooms (the station's garrison on watch), the outlaw and two of its crew in
+the last room, the same surrender and cuffs. Seen or caught: that power's heat (Heavy), as for any run; caught, the cells.
+**Shooting one** costs no standing with anyone (as with independents), and any pilot's shots hit it, sworn or not.
+**Multiplayer and the galaxy server.** Everything runs on the host; `S.outl` reaches guests with the state. Take, drop and tip are
+dock actions (`dockAction`, run as the guest). In co-op a guest follows the host into a lair as into any wreck walk. On the galaxy
+server a guest's mining key at the hulk starts a server-run wreck walk (`936_srvruns.js`, as for any wreck), and the quarters
+are a service-door run (`SRV_DOOR.olwgo`, `951_outlawsrv.js`); the pay, the job and the outlaw's capture are the guest's.
+**Storyline:** Act V (Offers) gets "Bring in a wanted outlaw, dead or alive (a warrant from the Jobs board)" (900 XP). No hull or
+cash beyond a combat hull and a tip (400 cr), so Act V's "Getting ready" is unchanged. The Pilot XP doc's storyline table still
+needs the step added (the artifact is Matt's to update).
+**Balance:** outlaws take a few power convoys and independents out of sight (a Hijacker or a Butcher on a spree, about one crime
+every few minutes between them), a small new drain on the powers' logistics. Not yet in a war check: run one when the PC is free.
+**Not built (later):** a lair model of its own (it is a destroyer hulk), outlaws taking jobs or trading, a captured outlaw handed
+over in person (the pay comes on leaving), outlaws hunting each other.
+
+### Scouts' tagging darts, easier limpets, and standing for bounties (Matt, 11 Dec 2026; built)
+- **Tagging dart** (`925_tagger.js`; first on its own key `.`, then, the same day, the scout's "Tracker darts" missile weapon, picked with 2 and fired with the launch key: see "Weapon keys" below). Matt: "allow scouts to 'tag' ships (lock-on followed by a
+  micromissile) that puts a tracker on them. This allows bounty hunters in the area to see the criminals on the maps", "Reuse limpet
+  code probably, except easier". A scout targets a ship within `TAG.R` (2,000 m) and fires it: a 1.5 s lock (the target must
+  stay targeted and in range), then a micromissile (no damage; flares and point defence beat it). On a ship it plants a tracker
+  (3 darts a dock, refilled free at any dock like the limpet). A tracked outlaw is seen wherever it goes for 30 minutes: a pulsing
+  ring and its name on the galaxy map, and a line in the system panel, for every pilot holding its warrant and every pilot within 3
+  jumps. Guests send `{t:'tag'}` and the host launches the dart from their ship.
+- **Limpets made easy** (Matt: "simplify limpets as well. Its too difficult right now for scouts to survey placing one on a cap
+  ship"). The same key fires the scout's limpet as a dart at an enemy capital, station or depot from 2,000 m (one a dock, as before);
+  a miss gives the limpet back. Holding the mining key within 600 m still works.
+- **Standing** (Matt: "Gain standing with non-marqueed powers when turning in a criminal. Never lose standing."). Every pilot paid
+  for an outlaw gains standing with every power except the one whose marque it flies (`OUT.stand` 2, ×1.5 with the warrant, ×1.25
+  taken alive). It uses `standAdd`, so no power's enemies mark it down, and nothing about hunting outlaws costs standing.
+
+### The stealth suit (Matt, 11 Dec 2026; built, untuned)
+Matt: "Add a stealthsuit armor to the game, even lighter than light armor but you can't be detected unless you do something to
+trigger detection (i.e. kill someone fire a weapon trip an alarm)", "Also expensive". `928_stealthsuit.js`: a fourth armour,
+**Stealth suit** (`BRD.armorT.ghost`: 15 armour, absorbs 25%, pace 1.12), **6,000 cr** (heavy armour is 2,000), rare: Ostrova's
+house and the black market. Worn and quiet, no guard, robot or camera sees you and your footsteps are silent, on stealth runs and in
+open fights alike (wreck walks, lairs, boardings). Firing any weapon or any foe killed shows you for 8 s (`SUIT.reveal`, each restarts
+it); a raised alarm shows you until the run ends. Knockouts stay quiet; doors, the torch and hacks still make their own noise. Like
+any vendor gear it is stocked from nothing (the 6 Dec 2026 exception). *Superseded for the look: see "The stealth suit's look".* Not built: a co-op mate's suit on the
+host's guards.
+
+### Weapon keys: 1 cycles guns, 2 cycles missile weapons, 3 free (Matt, 11 Dec 2026; built)
+Matt: "Have one cycle main weapons. Have 2 cycle missile weapons (missiles, swarms pods, torpedoes, tracker missile). Leave 3 open
+for now." `930_wpncycle.js`: **1** switches between the machine gun and the laser (a Bombard and a Vesper keep their one gun).
+**2** steps through the missile weapons the hull carries: its rack (missiles, or torpedoes on a torpedo hull), swarm pods, and a
+scout's tracker darts; the HUD's missile label shows the one picked (`P.msel`). **C**, middle-click, and the mining key on a hull
+with no mining rig fire the one picked (a swarm, a tracker dart's lock, or a missile at the lock as before). **3** does nothing; the
+`.` tag key is gone. The key ids stay `kin` and `las` (saved rebinds keep working); the gamepad's gun button cycles the guns and its
+swarm button now cycles missile weapons. Training text and the manual say the new keys.
+
+### Bounty-hunting achievements (Matt, 11 Dec 2026; built)
+Matt: "Add achievements around bounty hunting." Nine Pilot achievements (`933_bountyach.js`, added to `PX_ACH`, so they show on the
+Pilot page and the hotel's trophy wall), each for the pilot paid at least a quarter of the bounty: **Bounty Hunter** (first outlaw,
+Bronze), **Tagged** (a tracker on a wanted outlaw, Bronze), **Dead or Alive** (one taken alive, Silver), **Lair Breaker** (raid a lair
+and bring its outlaw out, Silver), **Manhunter** (5 outlaws, Silver), **House Call** (take one in its quarters at its marque station,
+Gold), **Payday** (a single bounty of 10,000 cr or more, Gold), **Most Wanted** (15 outlaws, Gold), **Rogues' Gallery** (an outlaw of
+each of the eight traits, Legendary). Counters `outl` and `outlTr` in the pilot's record.
+
+### The stealth suit's look (Matt, 11 Dec 2026; Fable; looks only)
+Matt: "Have fable build a black suit for it, skin tight with a really cool slit view helmet (slit red)". `src/js/931_suitart.js`;
+no rule of the suit (`928_stealthsuit.js`) is touched. `SGA.on=false`, `sgSet(false)` or `?suitart=0` draws it as plain armour again.
+- **The suit on a body:** the walk look's body with nothing over it (no jacket, vest, pads or boots), in black, a shade lighter at
+  the gloves, boots and collar so the shape still reads in a dark room.
+- **The helmet:** close to the skull (a shell of .124 x .16 x .152 against the plated helmets' .148 x .168 x .175; no pods, fins
+  or horns). A brow plate that comes to a point over the nose and two cheek plates that meet at a keel; between them one narrow
+  slit, lit red, a shallow V across the face that runs on round each temple as a thin blade of light. Slatted cheek vents, a low
+  spine over the crown, three plates down the nape with a small red tell-tale.
+- **First person:** black sleeves and gloves with a thin red seam, and the view through the slit: a thin brow at the top of the
+  screen (thin so the place's name still reads), the cheek edge along the foot and cut corners, drawn under the HUD's lettering
+  and rimmed in the slit's red. The rim is dim and steady while you are unseen and bright and beating while you can be seen,
+  with "UNSEEN" or "SEEN · 6 S" (or "SEEN · ALARM") under the brow. It replaces the mask's edge while the suit is worn.
+- **Who is seen in it:** your co-op mates as you see them and you as they see you, on boardings, wreck walks, lairs and stealth
+  runs (the host tells guests who wears one: `m.sg` on the boarding snapshot, as the gate-weave's `m.ga`). A guest's own visor
+  shows a level rim without the word (a guest is not told whether it is seen: the host's guards don't yet count a mate's suit,
+  as the suit's own note says).
+- **An NPC in it (a choice of mine, easy to take out):** an outlaw with the Ghost trait wears one when met at home on foot
+  (`f.sgSuit`, set in a wrapper on `olwVipPlace`). The look alone: how they fight and what they see is unchanged.
+- **Not done:** pilots standing on a station's public deck are still drawn in their deck clothes (armour is only worn on a run).
+- Test and pictures: `DG_OUT=<folder> python3 tools/tests/suitart.py` (before/after: three wearers on a deck, the helmet close
+  and turned, the first-person view unseen and seen; checks the suit's numbers, the snapshot and that the look comes off again).
+
+### People hold their guns in both hands (Matt, 11 Dec 2026; Fable; looks only)
+Matt, with pictures of two-handed stances: "the guns are being held wrong. Please fix hands and guns." The cause: the people pack
+has only pistol clips, so a long gun hung from the right hand at arm's length and the left hand did nothing (the "long guns held
+with pistol poses" listed as a rough part on 9 Dec). Now (`WKP.hold` and `wpHold` in `895_walkpeople.js`) the gun is set against
+the body and both arms are brought to it:
+- **At rest and on the move (low ready):** across the body, muzzle down and to the left, the right hand on the grip at the
+  waist, the left under the fore-end.
+- **Aiming, firing and crouched:** the butt in the right shoulder's pocket (it follows the shoulder as the body leans), the
+  barrel along the aim (up and down with `aimP`), the cheek to the gun, the left hand under the fore-end. A shot pushes the gun
+  back 3.5 cm and lifts the muzzle; the change between the two stances eases over about a fifth of a second.
+- **Hands:** each arm reaches by the two-bone solver the carried crates already use; the right hand is turned as it grips in the
+  aiming clip, the left is its mirror turned under the fore-end (`lroll`). The bodies have no finger bones, so fingers do not close.
+  *Superseded: see "Finger bones, and the first-person support hand" below.*
+- The muzzle the fight draws its shots from (`n._mz`) is the drawn gun's. Not held: seated, down, knocked over or getting up (no
+  gun is drawn then, as before for seated and dead). `WKP.hold.on=false` brings back the old hold.
+- Your own first-person guns are unchanged (their hands were set on 9 Dec).
+- Test and pictures: `DG_OUT=<folder> python3 tools/tests/gunhold.py` (six people before and after from the front, a quarter and
+  the side, two close; checks an aiming guard's muzzle).
+
+### Finger bones, and the first-person support hand (Matt, 11 Dec 2026; Fable; looks only)
+Matt: "First person the left hand is floating, is that intentional? I think you need to add finger bones." It was not intended.
+- **First person** (`691_boarding.js` `bdViewGun`, `898_walkguns.js` `WGUN.lh`, `wgLH`): with a kit gun the support arm was placed for
+  the old block guns, so the glove hung in the air left of the carbine, rifle and shotgun. `WGUN.lh[weapon]` is now
+  `[dx,dy,dz,yaw,roll]` from the gun's grip; the forearm comes up from the lower left and the glove sits under the fore-end. Guns with
+  no entry (pistols and the block guns with the kit look off) keep the old place.
+- **Finger bones** (`tools/people.py` `FING`, `src/data/pplbin.html`): the pack now carries 20 finger bones on each body (index,
+  middle, ring, little, thumb; two knuckles each side; the third knuckle keeps a baked 35 degree curl, 20 for the thumb) after the 23
+  clip bones, 43 in all (`WKP.nbT`; the shader's `uBn` is that long). The clips do not move them: the game does
+  (`895_walkpeople.js` `wpFingers`, `WKP.fing`), building each finger on its hand as the hand stands after the pose, the arms' reach
+  and the hold, from a hand's bind frame (`bw`) and each knuckle's curl axis (`cx`, toward the palm). `relax` and `grip` are the two
+  knuckles' angles for fingers and thumb; the trigger finger closes half way (`trig`). Hands on a gun close (right 1, left .9), a hand
+  on a carried crate or a drink closes part way, every other hand is relaxed; the bridge crew's are relaxed (`901_bridgecrew.js`).
+  `WKP.fing.on=false` shows the flat hands again (the test's before picture).
+- **The hold retuned for closed hands** (`WKP.hold`): the trigger hand's palm moved to the grip's right face (`wr` x -.022) so the
+  fingers wrap the grip instead of passing through it; the support hand turned palm up under the fore-end (`lroll` -.6, `wl`
+  `[.03,-.055,-.05]`) so it cups the fore-end.
+- **Checks**: `tools/tests/gunhold.py` adds `gunhold_hands.png` and `gunhold_hands_front.png` (flat fingers against finger bones) and
+  still passes its muzzle check; `suitart.py`, `stealth.py` and `outlaws.js` pass. First person was checked by eye for the carbine,
+  rifle and shotgun. The first-person gloves are their own block model and have no finger bones.
+
+### First-person arms built on the gun (Matt, 10 Dec 2026; Fable; looks only)
+Matt sent a reference picture (two arms on a rifle seen from the eye, both hands closed on it) with "Try this". Read as: make
+our first-person arms look like that. Built our own, nothing taken from the pack in the picture.
+- `932_fparms.js` (`FPA`): with a kit carbine, rifle or shotgun the two old block arms are not drawn (`bdGunMesh('arm')` gives an
+  empty mesh while `FPA.hide`), and two arms are built in the gun's own frame and drawn with the gun's transform, so they cannot
+  drift off it: a tapered forearm from an elbow below the view (`eR`, `eL`) to each wrist, a palm, four fingers of three joints
+  with knuckles, a two-joint thumb. The trigger hand's palm lies on the grip's right face, fingers round its front, the trigger
+  finger nearly straight (`cR`); the support hand is cupped under the fore-end (the gun's `_fore` mark plus `fore`), fingers up
+  the far side, thumb up the near one (`cL`).
+- Sleeves by armour: standard (the old sleeve's colours and lit seam, tinted `BD_ARM`), the stealth suit (black, ribbed, the red
+  seam), gate-weave (its plate colours and light).
+- Pistols, the sword hand, the gate lance and the old block guns keep the old arm. `?fparms=0` or `FPA.on=false`: the old arms.
+- Not done: the gun still sits low and right, so the trigger hand is partly under the HUD; lifting the gun toward the middle
+  like the reference would also move the muzzle the shots are drawn from (`bdMuzzle`), which is a play change to agree first.
+- Checks: `suitart.py` and `stealth.py` pass; looked at by eye for the three guns in standard armour and the stealth suit,
+  and the carbine in gate-weave.
+
+### Legend points from achievements, Victories on their own (11 Dec 2026): BUILT
+Matt: "Lets also separate legend points from victories." Then, offered levels or achievements, he agreed to achievements ("Sure
+but I need to see what you're building before you build it"). He approved it ("Its ok, we don't have regular pilots yet"), asked whether the total still works with the bounty achievements, and asked for a cheat.
+
+**Today (found while reading the code).** Two Legend scales live side by side. The live game (`145_legend.js`) keeps `bp` per
+callsign: Rating 5 and 10, first Lair, Depot, Station, declaring, an ace or Hive Ship (1 to 2 each, once per galaxy), and your
+faction winning (6) or being allied with the winner (3); levels at 2, 4, 7, 10, 14, 18, 23, 28, 34, 40 unlock the start-package
+perks. The persistent galaxy (`906_ascend.js`, `930_queenboard.js`) keeps `leg.pts` on the server: an Ascendancy gives a full point
+to the Hegemon's sworn pilots and half to everyone else, the Queen gives 3, on Driftgate 1's scale (`LEG_LV`). The Unbound unlock
+reads Driftgate 1's `pts` (1 point). **The Wraith:** no level unlocks it. In the live game only Conqueror's spoils grant it, and
+the yard then lists it but won't hand it over (`dockAction` 'hull' still asks for the old `P.lvl>=10`, which `145_legend.js` pins
+at 0). In the persistent galaxy it can't be had at all.
+
+**Proposal.**
+1. **One Legend scale, from achievements only.** A pilot's Legend points are the sum of the achievements on their record, by tier:
+   Bronze 1, Silver 2, Gold 3, Legendary 5. Worked out from the achievements already earned, so nothing is counted twice and old
+   records convert themselves. Every new achievement (the bounty-hunting set being designed in another thread) counts by its tier.
+2. **Victories are their own count**, with no Legend points: galaxy wins (your faction, or your declared faction) in the live
+   game, and Ascendancies won while sworn to the new Hegemon in the persistent galaxy. Shown on the leaderboard and the Pilot page.
+   The victory achievements (Victor, Triple Crown) stay as achievements and pay their XP, but give **no** Legend points.
+   Legendary Ace (reach Legend level 10) gives none either (it would count itself).
+3. **What goes:** the deed points (Rating, Lair, Depot, Station, declaring, ace: each is already an achievement or pays XP), the
+   win (6) and ally (3) points, the Ascendancy's 1 and ½, the Queen's direct 3 (Queenslayer is a Legendary achievement: 5), and
+   the Unbound's end-of-galaxy point (Free Captain, Gold: 3).
+4. **Levels:** keep the live game's ten levels (2, 4, 7, 10, 14, 18, 23, 28, 34, 40 points) and its start-package perks; the
+   persistent galaxy uses the same table (Driftgate 1's `LEG_LV` retires).
+5. **The Wraith at Legend level 10 (40 points)**, at any shipyard, in both builds; removed from Conqueror's spoils (the flagship,
+   war chest, veteran crews and Renown stay). The yard's check is fixed to match. The achievements without the victory ones are
+   worth 45 points today (6 Bronze, 8 Silver, 6 Gold, 1 Legendary; Queenslayer adds 5 in the persistent galaxy), so the Wraith
+   needs nearly all of them, which the XP they pay puts around Pilot level 25 to 30.
+6. **The Unbound unlock:** Legend level 1 (2 points) instead of one Driftgate 1 point.
+
+**Existing pilots.** Points are recomputed from their achievements; anyone whose old total came from wins or deeds may drop a
+level (and lose start perks above it). Their wins are kept as Victories (`wins`, `asc` on the records).
+
+**Built** (`src/js/958_legendach.js`, with small edits in `13_hud_dock_map.js`, `01_core.js`, `04_strategy.js`, `14_…training.js`,
+`15_multiplayer_dev.js`, `514_unbjoin.js`, and the persistent `903_master.js`, `906_ascend.js`, `930_queenboard.js`, `945_pilotrec.js`):
+- **The levels follow the achievements' total** (Matt: "We just added some does the total still work?"). With the nine bounty
+  achievements (PR 79) the total is 67 (the persistent copy adds Queenslayer). The ten levels are set for 67:
+  3, 6, 10, 14, 20, 25, 32, 39, 48, 56 (`LEGA.base`), and each step scales with the real total (`LEGA.ref`), so level 10 stays
+  about 85% of everything whichever achievements are in the build: 40 of 45 on `main` before PR 79, 56 of 67 after it, 60 of 72 in the
+  persistent copy. Level 1 is 2 to 3 points (any two or three Bronze achievements).
+- Points are worked out wherever they are read: the device record (`legLoad` fills `bp` and `pts`), the server record (`pstRecSync`
+  writes `rec.leg` from `rec.px`; a first join in a new galaxy works it out again), and in play from the pilot's own `P.px` (so the
+  Wraith unlocks mid-galaxy, persistent copy included). Driftgate 1's `legLevel` now reads the same table.
+- **The Wraith:** `wraithOK(P)` (Legend level 10) decides the yard list, the 'hull' action and `hullRatingOK`; the yard's lock reads
+  "Legend level 10 (you're level N)". This also fixes the spoils Wraith that the yard listed but would not hand over.
+- **Victories:** `rec.vic` and `rec.wins` on the device record (a galaxy won for the faction you flew most for, 30+ minutes, or for
+  your own declared faction; an Unbound crew's rank-and-Deed end), `rec.vic` on the server record (an Ascendancy while sworn to the
+  new Hegemon; no half points). The leaderboard has a Victories column; the Pilot page shows Legend level, points and Victories.
+- **Cheat** (developer panel, "Legend" section): pick an achievement and Award it, Next Legend level (awards the next unearned
+  point-paying achievements in list order until the level rises), or All achievements. Each is earned as in play (its XP and
+  notice). A guest asks the host; on the galaxy server it needs the `dev` flag like the rest of the panel.
+- Tests: `tools/tests/legend_ach.py` (both builds, 15 checks); `tools/tests/persist_server_dev.js` gains three (the cheat reaches
+  level 10 and the Wraith on the server; both survive a galaxy reset in `pilots.json`); `tools/tests/legend.py`'s fixture now holds
+  achievements instead of a raw `bp`.
+- **The unlock screen** (Matt: "Unlocking it needs a special screen showing it animated in front of you spinning"): the first time a
+  callsign's pilot is at Legend level 10, a full-screen reveal shows the Wraith turning (the shipyard's model renderer, growing in
+  as it appears), with its description and "Take it free at any shipyard". Once per callsign on the device (`rec.wraithSeen`),
+  checked once a second from the HUD, so it shows however level 10 is reached (play, the cheat, a guest's sync). Click, Enter,
+  Space or Esc closes it. Test: `legend_ach.py` (shows, closes, stays closed).
+- Not done: the storyline objective (the Pilot XP design doc) for the Wraith at Legend level 10.
+### The Wraith rework: shields in stealth, a launcher bay (Matt, 11 Dec 2026)
+Matt: "Rework the wraith so it keeps its shields while it stealths. That's part of its advantage." and "Also once acquired the Wraith becomes a freehull for you to buy. You can change out its missile launchers as well. It can hold 2 torpedoes, 4 swarm missiles, or 6 regular missiles."
+- **Shields in stealth (Wraith only).** Stealth (K) no longer zeroes the Wraith's shields, and they keep recharging while hidden (`11_player.js` regen, `05_freeports_campaigns.js` `stealthOn`, the host's guest handler in `15_multiplayer_dev.js`). Guns, missile locks and the afterburner are still down while hidden, a hit still breaks stealth, and powering up still reboots the weapons for `BOOT_T` (shield regen waits for the reboot too, but the charge is kept). The corvette's cloak (`568_cvconsole.js`) still drops its shields. The cockpit's SHIELD lamp works in stealth on the Wraith.
+- **Free hull.** Already the case: once unlocked (Legend level 10, or the Conqueror's spoils) the Wraith is in every core Shipyard at 0 cr (`hullPrice`), uninsurable because it costs nothing to take again.
+- **Launcher bay** (`964_wraithbay.js`). The two built-in swarm batteries become a fifth weapon slot that takes one launcher part, swapped at a dock: a Missile launcher (6 missiles), a Torpedo launcher (2 torpedoes; the Wraith is the only non-bomber that takes one) or the new **Swarm launcher** part (`pt_swarm`, plate 2, wire 2, coil 1; 4 swarm pods that reload in flight as swarm pods always have). Each grade above 1 adds one round, as on other launchers. Missiles and torpedoes are rearmed at a dock and priced as on any hull. Changing the kind of launcher empties the bay. A new Wraith's default fit has the missile launcher; a Wraith fitted before this gains an empty fifth slot. Training and the Unbound keep the old Wraith (two swarm batteries, no rack).

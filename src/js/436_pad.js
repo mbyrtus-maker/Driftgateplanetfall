@@ -15,7 +15,7 @@
 const PADIN={yaw:0,pitch:0,roll:0};
 const PAD_B={A:0,B:1,X:2,Y:3,LB:4,RB:5,LT:6,RT:7,BACK:8,START:9,L3:10,R3:11,UP:12,DOWN:13,LEFT:14,RIGHT:15};
 // THE MAPPING TABLE. One row per button: [button, alone, with LB held, with Back held]. An action is a key-binding id from
-// KEY_ACTS, or one of: boost (Shift), gunsel (machine gun / laser, whichever is not selected), cycleBack (Shift+Tab),
+// KEY_ACTS, or one of: boost (Shift), gunsel (1: cycle the main guns), cycleBack (Shift+Tab),
 // subCycle (Shift+T), ordNext (Shift+P). '' means the button does nothing on that layer.
 // (8 Dec 2026) a fifth entry is the corvette's layer: LB and Back held together (the console, leaving a seat, the hold).
 // LB and Back are the layer buttons themselves; sticks and the camera are described in PAD_STICKS below.
@@ -24,7 +24,7 @@ const PAD_MAP=[
  ['LT','thrust','brake','thrust'],
  ['RB','boost','track','subCycle'],
  ['A','act','ahead','comms','cvcon'],
- ['B','msl','swarm','distress','cvleave'],
+ ['B','msl','las','distress','cvleave'],
  ['X','tgtH','cycleH','op','cvhold'],
  ['Y','mine','ast','orders'],
  ['UP','gunsel','det','ordNext'],
@@ -35,7 +35,7 @@ const PAD_MAP=[
  ['R3','cam','level','sound'],
  ['START','help','company','touch']];
 const PAD_STICKS=[['Left stick','Steer: pitch and yaw (further = harder), the same as the mouse'],['Right stick left / right','Roll'],['Right stick up / down','Chase camera: zoom in / out'],['Back, tapped','Galaxy map (held, it is the second layer)'],['LB, held','The first layer: targets, weapons and mining']];
-const PAD_SHORT={fire:'Fire the selected gun',thrust:'Thrust',brake:'Brake / reverse',boost:'Afterburner',track:'Hold: turn onto the target\'s lead marker',subCycle:'Pick a system on the target',act:'Dock, launch, land, board, hook',ahead:'Target the ship closest to my nose',comms:'Comms',msl:'Launch a missile',swarm:'Swarm pods',distress:'Distress call',tgtH:'Target the nearest hostile',cycleH:'Cycle hostiles',op:'Join the top operation',mine:'Mine: charge, scoop, limpet',ast:'Target the nearest rock',orders:'Sign on to the picked order',gunsel:'Switch gun: machine gun or laser',det:'Detonate charges',cancel:'Cancel charges',ordNext:'Pick the next order',flare:'Flares',ordDrop:'Drop the order or job',cycleBack:'Previous target',mtool:'Switch mining part: charges ⇄ laser',stealth:'Stealth, or false colours',cycle:'Next target (gates too)',jam:'Jam mode',assist:'Target whoever attacks a friendly',autopilot:'Autopilot',fa:'Flight assist on/off',cam:'Chase or cockpit camera',level:'Auto-level on/off',sound:'Sound: on, music off, muted',help:'This manual',company:'Company screen',touch:'Touch buttons on/off',map:'Galaxy map'};
+const PAD_SHORT={fire:'Fire the selected gun',thrust:'Thrust',brake:'Brake / reverse',boost:'Afterburner',track:'Hold: turn onto the target\'s lead marker',subCycle:'Pick a system on the target',act:'Dock, launch, land, board, hook',ahead:'Target the ship closest to my nose',comms:'Comms',msl:'Launch a missile',las:'Cycle missile weapons',distress:'Distress call',tgtH:'Target the nearest hostile',cycleH:'Cycle hostiles',op:'Join the top operation',mine:'Mine: charge, scoop, limpet',ast:'Target the nearest rock',orders:'Sign on to the picked order',gunsel:'Switch gun: machine gun or laser',det:'Detonate charges',cancel:'Cancel charges',ordNext:'Pick the next order',flare:'Flares',ordDrop:'Drop the order or job',cycleBack:'Previous target',mtool:'Switch mining part: charges ⇄ laser',stealth:'Stealth, or false colours',cycle:'Next target (gates too)',jam:'Jam mode',assist:'Target whoever attacks a friendly',autopilot:'Autopilot',fa:'Flight assist on/off',cam:'Chase or cockpit camera',level:'Auto-level on/off',sound:'Sound: on, music off, muted',help:'This manual',company:'Company screen',touch:'Touch buttons on/off',map:'Galaxy map'};
 Object.assign(PAD_SHORT,{cvcon:'Corvette: the module console',cvleave:'Corvette: leave your seat, or back to the helm',cvhold:'Corvette: Hold Fire on and off'});
 const PAD_NAMES={xb:['A','B','X','Y','LB','RB','LT','RT','View','Menu','L3','R3','D-pad up','D-pad down','D-pad left','D-pad right'],ps:['Cross','Circle','Square','Triangle','L1','R1','L2','R2','Create','Options','L3','R3','D-pad up','D-pad down','D-pad left','D-pad right']};
 const PAD_ROW=[];
@@ -55,7 +55,7 @@ function padBtnName(i){return(PAD.ps?PAD_NAMES.ps:PAD_NAMES.xb)[i]||('Button '+i
 // the same action list, as the player would read it for the connected pad
 function padRevBuild(){const R={},nm=r=>padBtnName(PAD_B[r]),lb=padBtnName(4),bk=padBtnName(8);
   for(const r of PAD_MAP){const n=nm(r[0]);if(r[1]&&!R[r[1]])R[r[1]]=n;if(r[2]&&!R[r[2]])R[r[2]]=lb+' + '+n;if(r[3]&&!R[r[3]])R[r[3]]=bk+' + '+n;if(r[4]&&!R[r[4]])R[r[4]]=lb+' + '+bk+' + '+n}
-  R.kin=R.las=R.gunsel;R.rollL='Right stick left';R.rollR='Right stick right';R.map=bk+' (tap)';PAD.rev=R;PAD.revPs=PAD.ps}
+  R.kin=R.gunsel;R.rollL='Right stick left';R.rollR='Right stick right';R.map=bk+' (tap)';PAD.rev=R;PAD.revPs=PAD.ps}
 function padKbName(id){if(!PAD.rev||PAD.revPs!==PAD.ps)padRevBuild();return PAD.rev[id]||''}
 // prompts, lessons and the manual name the controller button while the controller was the last thing used
 function padLead(){return PAD.live&&PAD.tPad>PAD.tOther}
@@ -120,7 +120,7 @@ function padCode(id){return keyPh(id)||''}
 function padResolve(id){
   switch(id){
     case'boost':return['ShiftLeft',false];
-    case'gunsel':return[padCode(S&&S.player&&S.player.wpn==='laser'?'kin':'las'),false];
+    case'gunsel':return[padCode('kin'),false];
     case'cycleBack':return[padCode('cycle'),true];
     case'subCycle':return[padCode('tgtH'),true];
     case'ordNext':return[padCode('orders'),true]}

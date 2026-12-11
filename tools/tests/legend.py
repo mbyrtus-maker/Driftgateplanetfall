@@ -16,7 +16,7 @@ async def main():
     pg.on('pageerror',lambda e:errs.append(str(e)))
     pg.on('console',lambda m:errs.append('console: '+m.text[:300]) if m.type=='error' and 'Failed to load resource' not in m.text else None)
     await launch(pg);ev=lambda c:pg.evaluate('c=>__dg.ev(c)',c)
-    await ev("(()=>{localStorage.setItem(LEG_KEY,JSON.stringify({recs:{tester:{name:'Tester',pts:0,wins:{},bp:40,pkg:[1,2,3,4]}}}));$('mpName').value='Tester';return 1})()")
+    await ev("(()=>{localStorage.setItem(LEG_KEY,JSON.stringify({recs:{tester:{name:'Tester',pts:0,wins:{},pkg:[1,2,3,4],px:{xp:0,plv:1,ach:Object.fromEntries(PX_ACH.map(a=>[a[0],1]))}}}}));$('mpName').value='Tester';return 1})()")
     print('picker',await ev("(()=>{legOpen();return $('legBody').innerText.slice(0,400).replace(/\\n/g,' | ')})()"))
     await ev("(()=>{$('legend').hidden=true;return 1})()");await go(pg)
     print('start package',await ev("JSON.stringify({rating:ratingOf(),credits:S.player.credits,cls:S.player.cls,grades:fitOf(S.player).g,lvl:S.player.lvl})"))

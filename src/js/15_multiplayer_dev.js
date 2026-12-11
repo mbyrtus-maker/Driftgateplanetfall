@@ -160,7 +160,7 @@ function hostRecv(L,m){let c=MP.cl[L.peer];
     if(running&&S.player)hJoin(c);else send(L,{t:'msg',k:'stat',a:['The host is choosing their ship. You will join as soon as they launch.']});return}
   if(!c)return;
   if(m.t==='ckup'){if(c.adopt&&m.ck&&m.ck.S){c.adopt=false;mpAdoptGalaxy(m.ck)}else if(running)hJoin(c);return}
-  if(m.t==='newpilot'){if(!running||!S.player)return;if(!S.pilots[c.pid]){const lg=m.leg&&typeof m.leg==='object'?m.leg:null;if(S.unb){if(m.fac!=='pirate'||!lg||!((lg.pts||0)>=1)){send(L,{t:'msg',k:'flash',a:[m.fac!=='pirate'?'This is an Unbound crew galaxy: everyone here flies for the pirates.':'Joining an Unbound crew takes a Legend point of your own, earned flying for a faction.',true]});return}const NP=newPilot(c.pid,c.name,'pirate','raider',lg);runAs(c.pid,()=>unbP())}else if(FAC_IDS.includes(m.fac)&&START_HULLS.includes(m.cls))newPilot(c.pid,c.name,m.fac,m.cls,lg,typeof m.port==='string'?m.port:null);else{send(L,{t:'msg',k:'flash',a:['This galaxy flies for the factions. Unbound crews need a galaxy of their own.',true]});return}}hJoin(c);return}
+  if(m.t==='newpilot'){if(!running||!S.player)return;if(!S.pilots[c.pid]){const lg=m.leg&&typeof m.leg==='object'?m.leg:null;if(S.unb){if(m.fac!=='pirate'||!lg||!(legLevel(lg.pts||0)>=1)){send(L,{t:'msg',k:'flash',a:[m.fac!=='pirate'?'This is an Unbound crew galaxy: everyone here flies for the pirates.':'Joining an Unbound crew takes Legend level 1 of your own, earned from achievements.',true]});return}const NP=newPilot(c.pid,c.name,'pirate','raider',lg);runAs(c.pid,()=>unbP())}else if(FAC_IDS.includes(m.fac)&&START_HULLS.includes(m.cls))newPilot(c.pid,c.name,m.fac,m.cls,lg,typeof m.port==='string'?m.port:null);else{send(L,{t:'msg',k:'flash',a:['This galaxy flies for the factions. Unbound crews need a galaxy of their own.',true]});return}}hJoin(c);return}
   if(!c.ready)return;const pid=c.pid,P=S.pilots[pid];if(!P)return;
   switch(m.t){
     case 'u':{if(P.docked)break;if(m.s&&m.s!==P.sector){MP.nst.sec++;break}if(typeof m.n==='number'){if(m.n<=(c.uN||0)){MP.nst.old++;break}c.uN=m.n}MP.inp[pid]={...m,at:performance.now()};P.x=m.x;P.y=m.y;P.z=m.z;P.vx=m.vx;P.vy=m.vy;P.vz=m.vz;P.q=m.q;P.fa=!!m.fa;P.wpn=m.w==='l'?'laser':'kinetic';P.route=m.rt||null;break}
@@ -176,7 +176,7 @@ function hostRecv(L,m){let c=MP.cl[L.peer];
     case 'dock':hDock(c,m);break;
     case 'undock':hUndock(pid,m);break;
     case 'bridge':hBridge(c,m);break;
-    case 'stealth':{const e=MP.rp[c.pid];if(e&&m.on&&(P.cls!=='wraith'||P.docked))break;if(e)inW(worldOf(e),()=>{e.stealth=!!m.on;e.masked=!!m.on;e.maskR=m.on?STEALTH_R:0;if(m.on){e.shield=0;unTargetPlayer(e);for(const x of W.missiles||[])if(x.tgt===e&&d3(x,e)>STEALTH_R)x.tgt=null}else e.boot=W.t+BOOT_T});break}
+    case 'stealth':{const e=MP.rp[c.pid];if(e&&m.on&&(P.cls!=='wraith'||P.docked))break;if(e)inW(worldOf(e),()=>{e.stealth=!!m.on;e.masked=!!m.on;e.maskR=m.on?STEALTH_R:0;if(m.on){unTargetPlayer(e);for(const x of W.missiles||[])if(x.tgt===e&&d3(x,e)>STEALTH_R)x.tgt=null}else e.boot=W.t+BOOT_T});break}
     case 'land':{const e=MP.rp[c.pid];if(e)inW(worldOf(e),()=>{e.masked=!!m.on;e.landed=m.on?{}:null;if(m.on){e.shield=0;unTargetPlayer(e);for(const x of W.missiles||[])if(x.tgt===e)x.tgt=null}else e.boot=W.t+BOOT_T});break}
     case 'gseat':hSeat(c,m);break;
     case 'g':{if(P.docked!=='turret')break;MP.ginp=MP.ginp||{};const o=MP.ginp[pid]||{};MP.ginp[pid]={yaw:+m.yaw||0,pitch:+m.pitch||0,f:m.f?1:0,at:performance.now(),msl:o.msl||0};break}

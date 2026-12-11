@@ -1,4 +1,4 @@
-//@src 928_unbhold.js
+//@src 929_unbhold.js
 // ============================================================ Unbound plunder fits in their holds (Matt, 10 Dec 2026)
 // A raid used to carry off 10% of the owner's whole faction stock (UNBRAID.share), about 1,800 t an assault and 1.6M t a galaxy
 // in 8 days, far more than the raiders could carry (economy rule: as if pilots were doing it). Now a raid takes at most what

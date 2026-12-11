@@ -1,8 +1,8 @@
 # usage: python3 tools/people.py   (writes src/data/pplbin.html)
 # The walk-around people (9 Dec 2026, prototype; 892_walklook.js): Quaternius's Universal Base Characters (two bodies) and the
 # Universal Animation Library (clips), both CC0, from tools/kits/quaternius-people. Packed as gzip + base64 in one script tag:
-#   a JSON header (bones, bodies, clips, byte offsets) then the binary. Bones: the 65-bone humanoid cut to 23 (fingers go to
-#   the hand, leaf bones to their parent). Each vertex keeps 4 bone weights and a region (skin, torso, legs, boots, gloves,
+#   a JSON header (bones, bodies, clips, byte offsets) then the binary. Bones: the 65-bone humanoid cut to 23 for the clips, plus 20 finger
+#   bones the game poses itself (leaf bones go to their parent). Each vertex keeps 4 bone weights and a region (skin, torso, legs, boots, gloves,
 #   belt, collar, eyes, brows, sleeves) that the game colours with a figure's livery. Clips are resampled at 30 frames a
 #   second: each kept bone's rotation (int16 x4) and the pelvis's position (float32 x3, in the animation library's units;
 #   the game scales it by the body's own hip height).
@@ -14,13 +14,19 @@ KIT=os.path.join(os.path.dirname(os.path.abspath(__file__)),'kits','quaternius-p
 OUT=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','src','data','pplbin.html')
 KEEP=['root','pelvis','spine_01','spine_02','spine_03','neck_01','Head','clavicle_l','upperarm_l','lowerarm_l','hand_l','clavicle_r','upperarm_r','lowerarm_r','hand_r','thigh_l','calf_l','foot_l','ball_l','thigh_r','calf_r','foot_r','ball_r']
 CLIPS=['Idle_Loop','Idle_Talking_Loop','Walk_Loop','Walk_Formal_Loop','Jog_Fwd_Loop','Sprint_Loop','Sitting_Idle_Loop','Sitting_Talking_Loop','Sitting_Enter','Sitting_Exit','Pistol_Idle_Loop','Pistol_Aim_Neutral','Pistol_Aim_Up','Pistol_Aim_Down','Pistol_Shoot','Death01','Hit_Chest','Hit_Head','Interact','Crouch_Idle_Loop','Crouch_Fwd_Loop','PickUp_Table','Fixing_Kneeling','Push_Loop','Spell_Simple_Idle_Loop','Idle_Torch_Loop','Dance_Loop']
+# finger bones (11 Dec 2026, Matt: "I think you need to add finger bones"): two to a finger and to the thumb (the tip joint rides
+# on the middle one, with its curl baked into the mesh). No clip moves them: the game curls them itself (relaxed, or closed
+# round a grip), so the clips stay as they were. 23 + 20 = 43 bones.
+FING=[f+k+sd for sd in('_l','_r') for f in('index','middle','ring','pinky','thumb') for k in('_01','_02')]
+ALL=KEEP+FING
+TIP={'index':35,'middle':35,'ring':35,'pinky':35,'thumb':20}
 FPS=30
 # finger curl in degrees at each knuckle (base, middle, tip)
 CURL={'index':[30,40,30],'middle':[34,42,30],'ring':[38,44,30],'pinky':[42,46,30],'thumb':[8,16,12]}
 def kept(name):
-  if name in KEEP:return name
+  if name in ALL:return name
   for s in('_l','_r'):
-    if name.endswith(s)and any(name.startswith(f) for f in('index','middle','pinky','ring','thumb')):return 'hand'+s
+    if name.endswith(s)and any(name.startswith(f) for f in('index','middle','pinky','ring','thumb')):return name.split('_')[0]+('_01' if '_01_' in name else '_02')+s
   if name.startswith('ball_leaf'):return 'ball'+name[-2:]
   raise KeyError(name)
 def qmat(q):
@@ -38,10 +44,16 @@ def world(d,i,par):
   return M
 def body(fn):
   d,acc=load(os.path.join(KIT,fn));par=parents(d);nm=[n['name'] for n in d['nodes']];sk=d['skins'][0];J=sk['joints'];IBM=acc(sk['inverseBindMatrices']).reshape(-1,4,4).transpose(0,2,1)
-  ki={k:i for i,k in enumerate(KEEP)};bones=[]
-  for k in KEEP:
+  ki={k:i for i,k in enumerate(ALL)};bones=[]
+  for k in ALL:
     i=nm.index(k);n=d['nodes'][i];p=par.get(i);pk=nm[p] if p is not None else None
     bones.append({'n':k,'p':ki.get(pk,-1),'t':n.get('translation',[0,0,0]),'r':n.get('rotation',[0,0,0,1]),'s':n.get('scale',[1,1,1]),'ibm':IBM[J.index(i)].T.reshape(-1).tolist()})
+    # a hand's bind frame (the game builds the fingers on the hand as posed: skin matrix x this)
+    if k.startswith('hand_'):bones[-1]['bw']=np.linalg.inv(IBM[J.index(i)]).T.reshape(-1).tolist()
+    if k in FING:
+      # the axis a knuckle curls about (toward the palm), in the bone's own frame
+      nx=nm.index(k.replace('_01_','_02_') if '_01_' in k else k.replace('_02_','_03_'));Wb=world(d,i,par);dv=world(d,nx,par)[:3,3]-Wb[:3,3];dv/=max(np.linalg.norm(dv),1e-9)
+      ax=np.cross(dv,np.array([0,-1,0.]));ax/=max(np.linalg.norm(ax),1e-9);Rw=Wb[:3,:3]/np.linalg.norm(Wb[:3,:3],axis=0);cx=Rw.T@ax;bones[-1]['cx']=(cx/np.linalg.norm(cx)).tolist()
   base=world(d,par[nm.index('root')],par)
   # the rest pose's joint positions (to place region borders)
   W={k:(world(d,nm.index(k),par)@np.array([0,0,0,1]))[:3] for k in KEEP}
@@ -57,9 +69,9 @@ def body(fn):
         acc_={}
         for c in range(4):acc_[kj[v,c]]=acc_.get(kj[v,c],0)+w[v,c]
         it=sorted(acc_.items(),key=lambda x:-x[1])[:4]+[(0,0)]*4;kj[v]=[a for a,b in it[:4]];w[v]=[b for a,b in it[:4]]
-      dj=[KEEP[kj[v,0]] for v in range(len(p))];oj=[nm[J[j[v,np.argmax(acc(A['WEIGHTS_0'])[v])]]] for v in range(len(p))]
-      # relaxed hands: the fingers (merged into the hand bone) curl toward the palm in the bind pose, so no pose shows them flat
-      # and spread (the user, 9 Dec 2026: "robot hands")
+      dj=[ALL[kj[v,0]] for v in range(len(p))];oj=[nm[J[j[v,np.argmax(acc(A['WEIGHTS_0'])[v])]]] for v in range(len(p))]
+      # the fingertips: the tip joint has no bone of its own (it rides on the middle one), so its curl is set in the bind pose
+      # (was: the whole relaxed curl, when the fingers were part of the hand bone; the user, 9 Dec 2026: "robot hands")
       # Each knuckle's turn is a matrix in the rest frame (a child's turn first, then its parent's), and every vertex moves by the
       # blend of its own joints' matrices by its original skin weights, as skinning does: moved by its strongest joint alone,
       # a vertex on a knuckle tore away from its neighbours and the fingers hung off the palm in pieces (the user, 9 Dec 2026:
@@ -71,6 +83,8 @@ def body(fn):
           if not all(n_ in nm for n_ in names):continue
           piv=[world(d,nm.index(n_),par)[:3,3].copy() for n_ in names];tip=world(d,nm.index(f+'_04_leaf'+side),par)[:3,3].copy();M=np.eye(4)
           for k in range(3):
+            if k<2:MJ[names[k]]=M.copy();continue
+            angs=[0,0,TIP[f]]
             dv=(piv[k+1] if k<2 else tip)-piv[k];dv/=max(np.linalg.norm(dv),1e-9);ax=np.cross(dv,np.array([0,-1,0.]));la=np.linalg.norm(ax)
             if la>1e-6:
               ax/=la;th=np.radians(angs[k]);K=np.array([[0,-ax[2],ax[1]],[ax[2],0,-ax[0]],[-ax[1],ax[0],0]]);Rm=np.eye(3)+np.sin(th)*K+(1-np.cos(th))*K@K
@@ -321,7 +335,7 @@ def clips():
   rest=d['nodes'][nm.index('pelvis')].get('translation',[0,0,0])
   return out,rest
 def main():
-  hdr={'fps':FPS,'bones':KEEP,'bodies':[],'clips':[]};blob=bytearray()
+  hdr={'fps':FPS,'bones':KEEP,'fing':FING,'bodies':[],'clips':[]};blob=bytearray()
   def put(a):
     while len(blob)%4:blob.append(0)
     o=len(blob);blob.extend(np.ascontiguousarray(a).tobytes());return o

@@ -11,8 +11,8 @@ function actKey(){return touchUI()?'Act':kb('act')}
 const KEY_ACTS=[
  ['Flight',[['thrust','KeyW','Thrust'],['brake','KeyS','Brake (reverse thrust with assist off)'],['rollL','KeyA','Roll left'],['rollR','KeyD','Roll right'],
   ['fa','KeyX','Flight assist on/off: on, sideways slip bleeds off; off, pure drift. In a planet\'s air: hover (VTOL) or wing flight'],['level','KeyL','Auto-level on/off'],['autopilot','Semicolon','Autopilot to your target or the next jump on your course'],['act','KeyE','Interact: dock, launch, land on a rock or a planet, board a ship, a wreck or a ruin, take a frigate\'s bridge, hook a jammed ship']]],
- ['Weapons',[['fire','Space','Fire the selected gun (or left-click)'],['kin','Digit1','Machine gun (uses ammunition)'],['las','Digit2','Laser (uses reactor energy)'],['msl','KeyC','Launch a missile once locked (or middle-click). On a hull with no mining rig, the mining key and right-click launch one too'],
-  ['swarm','Digit3','Swarm pods: Heavy Fighter, Bombers, Advanced Scout, Wraith'],['jam','Digit4','Jam mode (with a jammer fitted): guns fire jam rounds, missiles become shock harpoons'],['flare','KeyB','Flares: spoof missiles tracking you (30 energy)'],['track','KeyZ','Hold: auto-turn onto the target\'s lead marker']]],
+ ['Weapons',[['fire','Space','Fire the selected gun (or left-click)'],['kin','Digit1','Cycle main guns: machine gun (ammunition) and laser (reactor energy)'],['las','Digit2','Cycle missile weapons: missiles or torpedoes, swarm pods, tracker darts (scouts). The launch key fires the one selected'],['msl','KeyC','Fire the selected missile weapon (or middle-click): a missile or torpedo once locked, a swarm, a tracker dart. On a hull with no mining rig, the mining key and right-click launch one too'],
+  ['jam','Digit4','Jam mode (with a jammer fitted): guns fire jam rounds, missiles become shock harpoons'],['flare','KeyB','Flares: spoof missiles tracking you (30 energy)'],['track','KeyZ','Hold: auto-turn onto the target\'s lead marker']]],
  ['Mining',[['mine','KeyF','Fire a blast charge at the targeted rock; hold on a chunk or cloud to scoop (or right-click). In a Scout: hold to plant a limpet. On a fighting hull (no mining rig): launch a missile at your lock'],['det','Digit5','Detonate your charges (back off 120 m first)'],['cancel','Digit6','Cancel set charges (they return to the magazine)'],['mtool','Digit7','Switch mining part: charge launcher ⇄ mining laser (when both are fitted in your weapon slots)']]],
  ['Targets',[['tgtH','KeyT','Nearest hostile (Shift: pick a system on the targeted capital or station; it can be hit once the shield is down)'],['cycleH','KeyQ','Cycle hostiles, nearest first'],['ahead','KeyG','The ship closest to your nose'],['ast','KeyR','Nearest rock (again: rescan it)'],['cycle','Tab','Cycle all targets, gates included (Shift+Tab: backwards)'],['assist','KeyY','Whoever is attacking a friendly']]],
  ['Command',[['comms','KeyI','Comms: Command, then the friendly ships nearby'],['distress','KeyU','Distress call'],['op','KeyO','Join the top friendly operation (a contractor: build a Lair, Depot or Station here)'],['orders','KeyP','Sign on to the picked order (Shift: pick the next)'],['ordDrop','Backspace','Drop the order or job you are on: sign off and clear its course'],['stealth','KeyK','Wraith stealth, or Unbound false colours']]],
@@ -89,14 +89,13 @@ addEventListener('keydown',e=>{touchLast=false;if(e.code==='F11'){e.preventDefau
   if(c==='KeyQ')cycleHostile();
   if(c==='KeyG')targetAhead();
   if(c==='KeyC')fireMissile();
-  if(c==='Digit3'){if(blHull(S.player.cls))flash(`Mining ships carry no swarm launcher: ${kb('det')} detonates your charges, ${kb('cancel')} cancels them.`);else fireSwarm()}
   if(c==='Digit5'&&blHull(S.player.cls))blKeyPress('det');
   if(c==='Digit6'&&blHull(S.player.cls))blKeyPress('cancel');
   if(c==='Digit7'&&blHull(S.player.cls))mtoolToggle();
   if(c==='Digit4'&&(S.unb||loadOn()&&fitN(S.player,'jammer')))jamToggle();
   if(c==='KeyB')playerFlares();
-  if(c==='Digit1')setWeapon('kinetic');
-  if(c==='Digit2')setWeapon('laser');
+  if(c==='Digit1')wpnCycle();
+  if(c==='Digit2')mslCycle();
   if(c==='KeyR')targetNearest('ast');
   if(c==='Tab')cycleTarget(e.shiftKey?-1:1);
   if(c==='KeyV')toggleCam();

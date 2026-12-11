@@ -1,4 +1,4 @@
-//@src persist/951_surgelead.js
+//@src persist/952_surgelead.js
 // The Brood surges at a power that grows too big (Matt, 10 Dec 2026: "When a power moves from 16 systems into 20 the brood should
 // attack that power with a surge"). A power reaching SURGELD.at systems sets off a Brood surge against it, whatever the surge meter
 // holds: the wave goes to that power's system on the edge of Brood space with the most salvage lately (else the richest), built from
@@ -20,4 +20,4 @@ function surgeLeadTick(){if(NET.cl||!S||S.training||S.glen!=='persist')return;co
       if(!STRAT_SIM())allFeed(`☣ The Bloom turns on ${sideName(f)}: ${c} systems, and the Brood has noticed.`,'warn')}
     else a.retry=S.T+SURGELD.retry;
     break}}
-{TICK_H.on(null,o=>function(){const x=o.apply(this,arguments);try{surgeLeadTick()}catch(e){console.error(e)}return x},'951_surgelead');}
+{TICK_H.on(null,o=>function(){const x=o.apply(this,arguments);try{surgeLeadTick()}catch(e){console.error(e)}return x},'952_surgelead');}
