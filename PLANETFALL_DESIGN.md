@@ -8369,3 +8369,16 @@ the game." Part of "Agreed: how a player power gets a system in a full galaxy". 
   another company's; not the Brood's or the Unbound's, so clearing the Brood is free) ends the protection of all their Depots.
 - The live game's 20-minute first-Depot grace (`484_freeminers.js`) is unchanged.
 - Test: `tools/tests/persist_newdepot.js`.
+
+### A declared player faction on the relations boards (Matt, 11 Dec 2026; persistent test copy only)
+Matt: "Make sure the player faction (once created) shows up on the allegiance or war powers friendly - hostile boards."
+- **Where:** every "Between the powers" board now has a row and a column for each declared player faction, in its brand colour
+  under its own name: the dock's Allegiance tab, the dock Home tab's war card, the Company screen's Allegiance → Between the
+  powers, and each power's Relations list on the Company screen.
+- **What it reads:** the faction's own standing with each power (`538_facstand.js`), on the powers' War to Allied scale: an
+  alliance with that power is Allied; a power it fights (Hostile standing, `pilotHostile`) is War; Unwelcome is Hostile;
+  Neutral is Neutral; Trusted or Partner is Friendly. Two player factions keep no ledger between them yet, so they read Neutral.
+- The player-faction cells aren't clickable (the pair history is kept between powers only).
+- **Persistent test copy only** (Matt, 11 Dec 2026: main is deprecated): the live game's `relSides()` lists the powers only, as
+  before; `src/persist/990_pfrel.js` adds the declared factions.
+- Code: `relSides`, `relBandX` and friends in `106_leaders.js`. Test: `tools/tests/pfrelboards.py` (on `test/index.html`).
