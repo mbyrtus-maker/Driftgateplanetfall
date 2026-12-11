@@ -304,5 +304,10 @@ js/919_cvtwogun.js
 js/922_torpbase.js
 js/925_pdmounts.js
 js/928_unbhold.js
+js/922_outlaws.js
+js/925_tagger.js
+js/928_stealthsuit.js
+js/930_wpncycle.js
+js/933_bountyach.js
 js/17_main.js
 end.html
