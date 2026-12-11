@@ -529,9 +529,12 @@ function lrDrawRoom(){const H=LR,Pl=H.Pl,t=W.t,cr0=CAMREL;if(!H.rm)H.rm=H.site?H
     // added as light: the pressure curtain and the window glass, the forge's fire
     G.enable(G.BLEND);G.blendFunc(G.ONE,G.ONE);G.depthMask(false);rel(0,0,0);drawMesh(H.rm.glass,MM,ONE3,ZERO3,.035+.008*Math.sin(t*2.1));if(H.rm.field)lrFieldDraw(H,H.rm.field,rel,t);{const fo=H.site?H.Pl.fit:{x:Pl.term.x,y:2.25,z:Pl.term.z-.6,r:.8};if(fo)try{lrFitHolo(H,rel,t,fo)}catch(e){lrErr(e)}}
     const flame=htUnit('flame'),disc=htUnit('disc'),cube=htUnit('cube'),c=[1,.45,.12],c2=[1,.85,.5];
-    for(const fi of H.rm.fires){const pu=1+.1*Math.sin(t*5.3)+.06*Math.sin(t*13.7);rel(fi.x-.6,.02,fi.z,H.q,1.6,1,1.3);drawMesh(disc,MM,c,ZERO3,.16*pu);
-      for(let i=0;i<5;i++){const u=(i-2)/2,zz=fi.z+u*fi.w,hh=.35+.3*(.5+.5*Math.sin(t*3.1+i*1.7))+.08*Math.sin(t*9.3+i*2.3);rel(fi.x,fi.y,zz,H.q,.26,hh,.26);drawMesh(flame,MM,c,ZERO3,.4);rel(fi.x,fi.y,zz,H.q,.12,hh*.7,.12);drawMesh(flame,MM,c2,ZERO3,.55)}
-      for(let i=0;i<6;i++){const u=(t*(.35+i*.06)+i*.37)%1;rel(fi.x-.1-u*.5,fi.y+.2+u*1.1,fi.z+Math.sin(i*2.4)*fi.w,H.q,.02);drawMesh(cube,MM,c2,ZERO3,.9*(1-u))}}
+    // (11 Dec 2026, Matt: the fire "is trying to light that person on fire") a fire's row of flames runs along its hearth (ax, az) and
+    // its glow and sparks go out of the hearth's mouth (nx, nz); a fire without them is the lair forge's, mouth to -x
+    for(const fi of H.rm.fires){const pu=1+.1*Math.sin(t*5.3)+.06*Math.sin(t*13.7),ax=fi.ax==null?0:fi.ax,az=fi.az==null?1:fi.az,nx=fi.nx==null?-1:fi.nx,nz=fi.nz==null?0:fi.nz,xn=Math.abs(nx)>Math.abs(nz);
+      rel(fi.x+nx*.6,.02,fi.z+nz*.6,H.q,xn?1.6:1.3,1,xn?1.3:1.6);drawMesh(disc,MM,c,ZERO3,.16*pu);
+      for(let i=0;i<5;i++){const u=(i-2)/2,hh=.35+.3*(.5+.5*Math.sin(t*3.1+i*1.7))+.08*Math.sin(t*9.3+i*2.3);rel(fi.x+ax*u*fi.w,fi.y,fi.z+az*u*fi.w,H.q,.26,hh,.26);drawMesh(flame,MM,c,ZERO3,.4);rel(fi.x+ax*u*fi.w,fi.y,fi.z+az*u*fi.w,H.q,.12,hh*.7,.12);drawMesh(flame,MM,c2,ZERO3,.55)}
+      for(let i=0;i<6;i++){const u=(t*(.35+i*.06)+i*.37)%1,o=.1+u*.5,a=Math.sin(i*2.4)*fi.w;rel(fi.x+nx*o+ax*a,fi.y+.2+u*1.1,fi.z+nz*o+az*a,H.q,.02);drawMesh(cube,MM,c2,ZERO3,.9*(1-u))}}
     if(H.site&&H.site.def&&H.site.def.post)try{H.site.def.post(H,rel,t)}catch(e){lrErr(e)}
     if(!H.site&&H.pubB&&typeof bdPubPost==='function')try{bdPubPost(H,rel,t)}catch(e){lrErr(e)}
     // last of all, the weapon in your hands: it clears the depth buffer, so nothing in the room may be drawn after it
