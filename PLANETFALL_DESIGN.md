@@ -8588,3 +8588,11 @@ depot when I go to hire 'You are not docked here anymore' ... I should be able t
   system starts with none (a deed now brings the system's colony with it, PR 123, and that colony counts). Fixed: how many recruits a ship
   carries was read from the host's own ship; it is now the pilot's own ship (cargo / 10, at least 2).
 - Test: `tools/tests/persist_recruitnest.py` (all pass, ledger exact).
+
+### Posting a job: the store, the cap and what each kind does (Matt, 11 Dec 2026; persistent test copy only)
+Matt, at Cinder Reach Depot, picked Haul, Conduit, 20, Medium on Post a job here; the line read "Sell 20 Conduit from Cinder Reach Depot" and Post failed with "The store has only 4 Conduit." A Haul job takes goods out of the base's store and sells them at the nearest market that deals with you (the proceeds are yours), so it needs the goods in the store; Supply buys them elsewhere and brings them in and needs none. `src/persist/1026_pjform.js` changes every Post a job panel (Station → Jobs at your base, Company → Jobs → Post a job, a colony's Post a job):
+- Haul is labelled **Haul & sell**, and a line under the kinds says what the chosen kind does (Supply, Haul, Mine, Guard).
+- Each good's button shows how many the store holds; for Haul, goods with none are greyed out, and a Haul job opens on the good the store holds most of when the picked one is empty.
+- The amount is capped at the store (Haul) or the rock left in the system (Mine), the cap shows beside the amount, and +1 and +10 turn off at it. With nothing to haul (or no rock), Post is off and the panel says why (and suggests a Supply job).
+- Supply and Guard need nothing from the store and are unchanged. `pjPost` still refuses a short store, for a guest whose panel is a sync behind.
+Test: `CHROME=/opt/pw-browsers/chromium python3 tools/tests/pjform.py` (runs on `test/index.html`).
