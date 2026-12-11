@@ -8304,3 +8304,21 @@ curved (Halcyon) styles and rust-brown on scrap ones. Its footprint grows from r
 wherever a `fount` prop does: Station concourses from level 4 (and every freeport and core station), colony parks and squares,
 and the Heights. Checked with `stationwalk.py` and `colwalk.py` (both ALL OK). Before and after shots in the project's
 `fountain/` folder.
+
+
+### Brood systems hold no outlaws (Matt, 11 Dec 2026; built)
+Matt: "Brood nodes should never share space even with unbound or criminals. Criminals will rehome elsewhere, unbound will avoid
+brood sectors." Code: `937_broodclear.js` (both the live game and the persistent copy). A Brood system (`brSys`) is one the Brood
+holds (`broodHeld`) or where a Brood station stands.
+- **Outlaws rehome.** Checked every 10 s: an outlaw whose lair's system turns Brood finds a new stripped hulk in quiet space outside
+  Brood systems (the outlaw-lair exception) and moves there; the old hulk is left as an ordinary wreck with whatever stolen goods
+  are in its stash, as when an outlaw is gone. Hunters on the warrant are told. Not while anyone (solo, co-op or a guest on the
+  server) is walking the old hulk: it waits until they come out. No free spot: it stays and tries again.
+- **The Unbound avoid Brood space.** New outlaw lairs (`olwLairSpot`), Unbound forward lairs (`unbLairSpot`), the hidden-market
+  job and setting a kit down (`466_creep.js`), and the Unbound's choice of outpost to take (`04_strategy.js`) all skip Brood
+  systems. An Unbound forward lair already standing when the Brood takes its system is overrun: its fort spills as debris, as a
+  razed station's does (ledger exact). An Unbound outpost there already turns Brood with the node (`outLockSync`), and Scrapheart
+  Haven's system can't turn Brood (a haven is never razed).
+- **Left as they are:** a pilot's own Lair, and a hidden market already open on a planet when the Brood takes the system (the creep
+  and the Brood's attack on the colony deal with it).
+- Test: `tools/tests/broodclear.js` (run it with `DG_GAME=test/index.html` for the persistent copy too).

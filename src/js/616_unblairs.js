@@ -8,7 +8,7 @@
 // Open question for the user: it has no model in open space yet and nothing attacks it.
 const ULR={max:3,minHop:3,chance:.02,cool:900};
 function unbLairs(){return S.unbLairs=S.unbLairs||[]}
-function unbLairSpot(){const c=[];for(const d of SECTOR_DEFS){const id=d.id;if(d.home||!LAIR.kinds.includes(d.kind)||S.stations[id]||(HOP.wr&&(HOP.wr[id]??0)<ULR.minHop))continue;
+function unbLairSpot(){const c=[];for(const d of SECTOR_DEFS){const id=d.id;if(d.home||!LAIR.kinds.includes(d.kind)||S.stations[id]||brSys(id)||(HOP.wr&&(HOP.wr[id]??0)<ULR.minHop))continue;
     if(unbLairs().some(L=>L.sid===id))continue;let w=1;for(const t of S.traders||[])if(t.kind==='haul'&&t.side!=='pirate'&&(t.path||[]).includes(id))w++;c.push([id,w])}
   return c.length?wpickArr(c):null}
 function unbLairTick(){if(NET.cl||!S||S.training)return;const H=S.stations&&S.stations.wr;if(!H||H.owner!=='pirate')return;
