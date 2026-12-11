@@ -311,6 +311,7 @@ js/930_wpncycle.js
 js/931_suitart.js
 js/932_fparms.js
 js/933_bountyach.js
+js/934_olwhelp.js
 js/936_yardrep.js
 js/939_capretreat.js
 js/940_suits.js

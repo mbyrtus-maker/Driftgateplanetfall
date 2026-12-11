@@ -21,7 +21,7 @@
 const OUT={on:true,n:8,first:300,arrive:[1800,3000],marqP:.4,base:2000,cap:14000,
   crime:{ship:300,conv:450,ind:350,pilot:700,smug:250},crimeP:.15,rest:[600,1200],prowl:[300,600],hop:60,reach:4,
   alive:1.5,max:2,tip:400,tipRel:.75,crew:4,surr:.35,cuffR:1.9,carry:30,
-  boost:{hull:2,sh:1.5,dmg:1.25},vip:{hp:2.5,armor:2},keep:24,stand:2};
+  boost:{hull:2,sh:1.5,dmg:1.25},vip:{hp:2.5,armor:2},keep:24,stand:2,sightGap:120};
 const OUT_TR={
   Butcher:{pt:'Greedy',prey:'mine',wing:1,crew:0,crime:'ind',d:'preys on miners'},
   Hijacker:{pt:'Greedy',prey:'lane',wing:1,crew:0,crime:'conv',d:'robs freighters and keeps the cargo'},
@@ -76,6 +76,9 @@ function olwPrey(C){const from=C.sector,tr=olwTr(C),near=[];for(const d of SECTO
   else if(tr.prey==='pilot'&&Math.random()<.6)L=[...new Set(allPilots().filter(P=>P&&!P.docked&&near.includes(P.sector)).map(P=>P.sector))];
   const ok=id=>!C.marq||sectorOwner(id)!==C.marq;L=L.filter(ok);if(!L.length)L=near.filter(ok);if(!L.length)L=near;return pick(L)}
 function olwGo(C,k,to){const p=trPath(C.sector,to)||[C.sector];C.run={k,to,path:p,leg:0,next:S.T+OUT.hop*.5};C.st='out'}
+// sightings (Matt, 11 Dec 2026: "Wanted with last seen 22 mins ago, seems silly"): an outlaw passing a station that doesn't harbour it is
+// reported, as it jumps in and every OUT.sightGap s while it prowls there (a Ghost slips past most of them: olwSeen)
+function olwSight(C,sid){const R=S.stations&&S.stations[sid];if(R&&R.hull>0&&R.owner!==C.marq)olwSeen(C,sid)}
 function olwSeen(C,sid,live){if(!sid)return;if(olwTr(C).ghost&&!live&&Math.random()<.6)return;C.seen={sid,T:S.T};if(C.trail[C.trail.length-1]!==sid){C.trail.push(sid);if(C.trail.length>8)C.trail.shift()}}
 function olwEnt(C){for(const sid in WORLDS)for(const e of WORLDS[sid].ents)if(e.alive&&e.outId===C.id)return{e,w:WORLDS[sid]};return null}
 function olwLeave(C){const x=olwEnt(C);if(!x)return;const L=[x.e].concat(x.e.grp?x.e.grp.members:[]);for(const m of L)if(m&&m.alive){m.role='leave';if(m.ai){m.ai.hunt=null;m.ai.tgt=null}}}
@@ -88,10 +91,10 @@ function olwTick(){if(!olwOn()||NET.cl||!S.econ)return;const A=S.outl=S.outl||{L
     const x=olwEnt(C);if(x)olwSeen(C,x.w.sid,true);
     if(C.st==='home'){if(S.T>=C.next){const to=olwPrey(C);if(to)olwGo(C,'out',to);else C.next=S.T+300}continue}
     const r=C.run;if(!r){C.st='home';C.next=S.T+rnd(OUT.rest[0],OUT.rest[1]);continue}
-    if(r.k==='prowl'){if(!WORLDS[C.sector])olwCrimeOff(C);if(S.T>=r.until){olwLeave(C);olwGo(C,'home',olwHome(C))}else olwLiveSpawn(C,false);continue}
+    if(r.k==='prowl'){if(!WORLDS[C.sector])olwCrimeOff(C);if(S.T>=(C.sightT||0)){C.sightT=S.T+OUT.sightGap;olwSight(C,C.sector)}if(S.T>=r.until){olwLeave(C);olwGo(C,'home',olwHome(C))}else olwLiveSpawn(C,false);continue}
     if(S.T<r.next){olwLiveSpawn(C,r.leg>0);continue}
     if(r.leg>=r.path.length-1){if(r.k==='home'){olwLeave(C);C.st='home';C.run=null;C.sector=olwHome(C);C.next=S.T+rnd(OUT.rest[0],OUT.rest[1])}else{r.k='prowl';r.until=S.T+rnd(OUT.prowl[0],OUT.prowl[1])}continue}
-    olwLeave(C);r.leg++;C.sector=r.path[r.leg];r.next=S.T+OUT.hop;olwLiveSpawn(C,true)}
+    olwLeave(C);r.leg++;C.sector=r.path[r.leg];r.next=S.T+OUT.hop;olwSight(C,C.sector);olwLiveSpawn(C,true)}
   if(olwAll().length>OUT.keep){const L=olwAll();for(let i=0;i<L.length&&L.length>OUT.keep;i++)if(L[i].st==='dead'||L[i].st==='caught'){L.splice(i,1);i--}}}
 {TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{olwTick()}catch(e){console.error(e)}return r},'922_outlaws');}
 // ---- crimes: pledges rise on the outlaw's head
@@ -232,7 +235,7 @@ function olwTip(P,id){const C=olwById(id);if(!C||C.st==='dead'||C.st==='caught')
 {DOCK_ACT.on(['olwtake','olwdrop','olwtip'],o=>function(act,arg){if(act!=='olwtake'&&act!=='olwdrop'&&act!=='olwtip')return o.apply(this,arguments);if(NET.cl){netSend({t:'act',act,arg});return}
   dockErr=act==='olwtake'?olwTake(S.player,arg):act==='olwdrop'?olwDrop(S.player,arg):olwTip(S.player,arg);try{if(!$('dock').hidden)renderDock()}catch(e){}},'922_outlaws');}
 try{CO_REMOTE.add('olwdrop')}catch(e){}
-function olwSeenTxt(C,P){const s=C.seen;if(!s||!DEF[s.sid])return'not seen yet';const m=Math.max(0,Math.round((S.T-s.T)/60)),h=olwHops(P.sector,s.sid);return`last seen in ${DEF[s.sid].name}${h<9?` (${h?h+' jump'+(h>1?'s':''):'here'})`:''}, ${m<1?'just now':m+' min ago'}`}
+function olwSeenTxt(C,P){const s=C.seen;if(!s||!DEF[s.sid])return'not seen yet';const m=Math.max(0,Math.round((S.T-s.T)/60)),h=olwHops(P.sector,s.sid);return`last seen in ${DEF[s.sid].name}${h<9?` (${h?h+' jump'+(h>1?'s':''):'here'})`:''}, ${m<1?'just now':m+' min ago'}${m>=10?' (likely moved on: buy a tip, or ask a scout to tag them)':''}`}
 function olwHow(C,P){return`${olwLabel(C)} is a ${C.tr}: ${olwTr(C).d}. ${C.kills?`${C.kills} kill${C.kills>1?'s':''}, `:''}${C.crimes} crime${C.crimes===1?'':'s'} on record. Flies a ${hullName(olwSide(C),C.cls)}${olwTr(C).wing?` with ${olwTr(C).wing} wingm${olwTr(C).wing>1?'en':'an'}`:', alone'}. ${C.marq?`Holds ${fShort(C.marq)}'s letter of marque: harboured at one of its stations.`:'Holes up in a lair somewhere in quiet space.'} Pledged: ${Object.keys(C.pl).map(k=>`${olwIss(k)} ${fmt(C.pl[k])} cr`).join(', ')}. Destroyed in flight or killed on foot pays the bounty (shared by damage in flight); taken alive on foot pays ${OUT.alive}×. Anyone may bring them in; the warrant tells you where they were last seen and counts as a job. A tip on where they hole up costs ${fmt(OUT.tip)} cr here.`}
 {JOBS_H.on(null,o=>function(c,P){const out=o.apply(this,arguments);try{if(!olwOn()||!c||c.kind!=='station'||!Array.isArray(out))return out;
   for(const C of olwLive()){const mineJ=olwHeld(C,P),pl=Object.keys(C.pl||{});if(!mineJ&&!(c.owner==='neutral'||pl.includes(c.owner)))continue;if(c.owner===C.marq&&!mineJ)continue;
