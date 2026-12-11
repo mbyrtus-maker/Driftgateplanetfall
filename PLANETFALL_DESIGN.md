@@ -6087,6 +6087,7 @@ only slot certain things? I don't like maintenance fees. I'm fine with a range o
 the corporations tied to it start over as well. That could make certain parts ultra-rare: they may not get the same tweaks or
 upgrades in future runs."
 
+*Superseded: shelved for a later design, see "Slot points shelved" (11 Dec 2026).*
 **1. Slot points.** A ship's weapon and other slots become a budget of **slot points**, and a part costs more points the higher its
 grade. Starting values: grades I and II cost 1 point, III and IV cost 2, V costs 3. A hull's points start from today's slot counts
 (Light Fighter 3, Medium 3–4, Heavy 4–5, miners 2–3, haulers 1–2, bombers 2 plus the torpedo launcher), so a Light Fighter can carry
@@ -6830,6 +6831,7 @@ systems: "Colonies only, more colonies". On who rebels rejoin: "Not the Hegemon 
 
 **Step 6 built (9 Dec 2026): grades in a persistent galaxy** (`src/persist/915_grades.js`; numbers in `GRD`, untuned; test
 `tools/tests/persist_grades.js`).
+- *Superseded: slot points and grade caps are shelved, see "Slot points shelved" (11 Dec 2026).*
 - **Slot points, settled as beside the slots:** the slots stay, and their parts must also fit a points budget: grade I and II cost 1
   point, III and IV 2, V 3; a hull has one point per weapon slot for weapons and one per utility slot for utilities. A Light
   Fighter (3 weapon slots) carries three grade I or II weapons, or one grade III and one grade I, or one grade V. **Grade caps by
@@ -8277,3 +8279,16 @@ Matt: "texture tearing", with a bare-headed pilot whose collar ran in jagged tee
 - **The vest's "wing":** the vest is cut from the loose jacket, so on a fitted flight suit (no jacket under it) it stood off the back of the shoulders like a wing. Flight suits no longer wear the vest (`940_suits.js`, `wpParts`). Their lit chest lines are kept to the front (`n.z>.6`); on the side of the chest they had drawn a wiggly glowing shape. The vest also leaves out faces the upper arm moves (`arm()<.12`).
 - **The shoulder caps** have straight borders: cuts at 70% of the shoulder joint's width, the joint's width +2 cm, and 2.5 cm under the joint. One height (`uy-.025`) applies to both the torso and the arm part, so their edge no longer steps.
 - Pictures: `rolesuits/tearing_*_before_after.png` in the project files.
+
+
+### Slot points shelved (Matt, 11 Dec 2026)
+Matt: "this is all messed up because the starter hull is over slotted and I can't fit a missile launcher. Remove the slot cost
+points and system for now. We'll revisit this as a later design."
+- **Removed from the test copy** (`src/persist/915_grades.js`): the slot points budget (grades I and II 1 point, III and IV 2, V 3)
+  and the hull class grade caps (light III, medium IV, heavy V) on parts and systems. Fitting goes by the slots alone again, as in
+  the live game, which never had them.
+- **Kept:** the rest of step 6, a range of grades on the makers' shelves and makers reset when their main station falls.
+- **To revisit as a later design.** What went wrong: the budget was one point per slot, so a starter hull's grade I and II fit
+  already used every point, and any higher-grade part (or a launcher swap) was refused; the Loadout never showed the points; a hull
+  swap could leave a fit over budget; AI refits were never checked.
+- Test: `tools/tests/persist_grades.js` now checks that a grade IV laser fits a light hull with no points or grade refusal.
