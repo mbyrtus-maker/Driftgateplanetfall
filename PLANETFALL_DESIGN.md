@@ -7588,6 +7588,6 @@ our first-person arms look like that. Built our own, nothing taken from the pack
 - Pistols, the sword hand, the gate lance and the old block guns keep the old arm. `?fparms=0` or `FPA.on=false`: the old arms.
 - Not done: the gun still sits low and right, so the trigger hand is partly under the HUD; lifting the gun toward the middle
   like the reference would also move the muzzle the shots are drawn from (`bdMuzzle`), which is a play change to agree first.
-- Checks: `suitart.py` and `stealth.py` pass; looked at by eye for the three guns in standard armour and the stealth suit;
-  gate-weave sleeves not looked at.
+- Checks: `suitart.py` and `stealth.py` pass; looked at by eye for the three guns in standard armour and the stealth suit,
+  and the carbine in gate-weave.
 
