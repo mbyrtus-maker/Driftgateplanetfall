@@ -8482,15 +8482,15 @@ Founder 10).
 
 | Level | Perk |
 |---|---|
-| 1 | +1 Contractor Rating on top of the Rating you start with (Rating 1 to 2) |
+| 1 | +1 Contractor Rating on top of the Rating you start with (Rating 1 to 2). *Superseded: +2, automatic; see "Rating perks: additive, when earned" below.* |
 | 2 | +10,000 starting credits (was 5,000) |
 | 3 | Standing perk: every medium hull (Medium Fighter, Miner and Hauler, the Scout) and the Corvette costs you nothing at a yard, bare (the corvette's sockets empty; you outfit them). Rating and Pilot level gates stay. A free hull trades in for nothing. Replaces the equipped starting hull. |
 | 4 | A choice on the start screen: three grade 2 parts fitted, or three corvette modules (you pick which) in your vault |
-| 5 | +3 Contractor Rating (Rating 1 to 4) |
+| 5 | +3 Contractor Rating (Rating 1 to 4). *Superseded: +4, automatic; see below.* |
 | 6 | A Lair level 2 kit: your first Lair needs no materials and goes up at level 2 (was level 1) |
 | 7 | Special (signature) hulls need only Trusted standing, not Partner (unchanged in effect, renamed) |
 | 8 | A Depot Kit in your vault (was a placed level 1 Depot); a Heavy Hauler carries it out to deploy |
-| 9 | +4 Contractor Rating (Rating 1 to 5), and +2 brand trait points for each kind of part: your brand's strengths may outweigh its weaknesses by 2 (`brBudget`; was Rating 6, and the brand points were never built) |
+| 9 | *Superseded: +5, automatic; see below.* +4 Contractor Rating (Rating 1 to 5), and +2 brand trait points for each kind of part: your brand's strengths may outweigh its weaknesses by 2 (`brBudget`; was Rating 6, and the brand points were never built) |
 | 10 | A level 1 Station near home (unchanged) |
 
 **Readings chosen (Claude, for Matt to confirm):**
@@ -8517,3 +8517,16 @@ Unbound declaration, the start-screen and leaderboard choice for perk 4, the ser
 `tools/tests/persist_legperks.py` (test copy; `DG_CHROME` for a Chromium path): the picker, a level 10 package (+1 Rating, +10,000,
 free hulls, three modules) with the ledger exact, a free Medium Fighter, the Unbound declaration, brand points, the server's check at
 levels 0, 9 and 10, Ratings from perks 5 and 9, and a level 2 Lair. `legend_ach.py` and `persist_server.js` pass on the test copy.
+
+### Rating perks: additive, when earned (11 Dec 2026): BUILT (persistent test copy only)
+Matt, after the perks above: "Perks should now be additive so +2 +4 +5 to whatever rating you have at the time of earning it".
+- **Perks 1, 5 and 9 are no longer start-package picks.** Each is granted once per pilot, the moment the pilot reaches its Legend
+  level (an achievement earned in play, `pxEarn`, or the developer award), and adds **+2, +4 and +5** to the Contractor Rating the
+  pilot has then, keeping progress within the band (`P.rp` rises by the gap between the two Ratings' thresholds), capped at 10.
+  They stack: a pilot who reaches level 9 has had all three. Perk 9's +2 brand trait points come with it. A notice says what it gave.
+- **A pilot made at a level** (a new pilot, or one after a galaxy reset) gets the Rating perks for every level already reached, at
+  once (Rating 1 +2 +4 +5 is 10 at level 9). Pilots already flying get theirs at their next achievement (`P.legRate` records which
+  were given). The package's budget and the one-base-perk rule now cover the other seven perks; the start screen marks 1, 5 and 9
+  with ✦ instead of a tick box.
+- **Reading chosen:** "+2 +4 +5" replaces the +1, +3, +4 of the first list. Tested in `persist_legperks.py` (level 10: Rating 10;
+  level 5: Rating 7; a pilot at Rating 3 reaching level 1 in play goes to 5; the ledger exact).
