@@ -1,5 +1,5 @@
 # usage: python3 tools/tests/redalert.py   (DG_OUT=<folder> keeps screenshots; DG_GAME=<file> tests another build)
-# Tests the persistent test copy, test/index.html (src/persist/990_redalert.js; build with tools/build.py --persist).
+# Tests the persistent test copy, test/index.html (src/persist/993_redalert.js; build with tools/build.py --persist).
 # Red alert on foot (Matt, 11 Dec 2026): walking a Station that comes under attack turns the lights red with turning beacons,
 # sounds the klaxon, sends guards to the doors, crew and officers to consoles, everyone else into cover; when it is over they
 # go back to what they were doing. Checks: no alert while quiet; a real hit on the station (damageStation) raises it; people reach

@@ -8354,7 +8354,7 @@ corvette (stage 6's design), so in any other hull the tab read 0. They are now l
 no take button; in a corvette they are taken as before. Test: `tools/tests/jobcats.py` (and `mp_cvjobs_guest.py`, a guest's corvette board).
 ### Red alert on foot when a station is attacked (Matt, 11 Dec 2026; persistent test copy only)
 Matt: "If you are walking around a station that gets attacked, red lights should start swirling in the station and people should run for cover and/or battlestations." "When it resets to green, they resume what they were doing." "If the battle is just a few seconds, its probably not worth triggering the alarm, but if the shields are dropping significantly or hull is scratched definitely red alert."
-- **Where:** `src/persist/990_redalert.js`, so `test/index.html` only. It covers every Station and Depot walk (`DR_SITE`: the powers' Stations, the freeports, the Unbound haven, your own). Colony walks are not included yet.
+- **Where:** `src/persist/993_redalert.js`, so `test/index.html` only. It covers every Station and Depot walk (`DR_SITE`: the powers' Stations, the freeports, the Unbound haven, your own). Colony walks are not included yet.
 - **When:** a *fight* is a run of hits on the station (its shield or hull seen to drop, or its entity's `lastHit` moving) with no gap longer than 8 s (`RA.gap`). Red alert sounds when, in one fight, the hull loses anything at all (`RA.hull` 0), or the shield loses 15% of its full strength (`RA.shield`), or the fight has gone on 12 s (`RA.long`). A stray shot, a short burst or shots far apart do nothing. Once on, it holds until the station has gone 30 s without a hit (`RA.hold`). The check reads the synced station record, so a guest walking the station sees it too. `RA.force` (true or false) overrides it for tests.
 - **Lights and sound:** the room's light turns red and dims, and a red key light sweeps round the walls (`RA.spin`). A rotating red beacon over each doorway of the rooms near you throws two turning beams and a red patch on the deck. A red vignette pulses at the screen's edge with a "RED ALERT · <station> under attack" banner. Everything fades in and out over 1.2 s. The boarding alarm's siren sounds every 2.4 s (`RA.klaxon`, `RA.vol`), with a line on screen when the alert starts ("All hands to battle stations; civilians take cover") and when it ends ("All clear").
 - **People:** after a short reaction (0.25–1.5 s each) everyone runs, round what stands in the room, to a spot by role. Guards take a post either side of a doorway of their room, weapon up, watching the door. Crew and officers go to a free console in their room (a crew hand already at one stays on it); crew with none work a wall panel, officers with none stand and direct. Everyone else (civilians, pilots, drinkers at the bar) crouches in cover beside the nearest solid thing, away from the doors, or against a wall away from the doors. Anyone you deal with at a counter or station (barkeep, vendor, contact) ducks where they stand, so they stay usable. Nobody leaves their room, so doors and stations stay as they were.
@@ -8378,3 +8378,16 @@ the game." Part of "Agreed: how a player power gets a system in a full galaxy". 
   another company's; not the Brood's or the Unbound's, so clearing the Brood is free) ends the protection of all their Depots.
 - The live game's 20-minute first-Depot grace (`484_freeminers.js`) is unchanged.
 - Test: `tools/tests/persist_newdepot.js`.
+
+### A declared player faction on the relations boards (Matt, 11 Dec 2026; persistent test copy only)
+Matt: "Make sure the player faction (once created) shows up on the allegiance or war powers friendly - hostile boards."
+- **Where:** every "Between the powers" board now has a row and a column for each declared player faction, in its brand colour
+  under its own name: the dock's Allegiance tab, the dock Home tab's war card, the Company screen's Allegiance → Between the
+  powers, and each power's Relations list on the Company screen.
+- **What it reads:** the faction's own standing with each power (`538_facstand.js`), on the powers' War to Allied scale: an
+  alliance with that power is Allied; a power it fights (Hostile standing, `pilotHostile`) is War; Unwelcome is Hostile;
+  Neutral is Neutral; Trusted or Partner is Friendly. Two player factions keep no ledger between them yet, so they read Neutral.
+- The player-faction cells aren't clickable (the pair history is kept between powers only).
+- **Persistent test copy only** (Matt, 11 Dec 2026: main is deprecated): the live game's `relSides()` lists the powers only, as
+  before; `src/persist/990_pfrel.js` adds the declared factions.
+- Code: `relSides`, `relBandX` and friends in `106_leaders.js`. Test: `tools/tests/pfrelboards.py` (on `test/index.html`).

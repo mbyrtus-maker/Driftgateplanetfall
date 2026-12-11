@@ -30,4 +30,5 @@
 982_newdepot.js
 984_barchat.js
 987_jobcats.js
-990_redalert.js
+990_pfrel.js
+993_redalert.js
