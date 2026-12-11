@@ -7641,6 +7641,10 @@ function serialize(){const o=W;W=LW;syncPlayer();W=o;if(NET.host)netSyncPilots()
   for(const w of Object.values(WORLDS)){for(const e of w.ents)if(e.npc){const h=holderIn(c,e.home)||c.econ.stock[e.side];inv.addAll(h,e.load);inv.addAll(h,e.cargo)}for(const m of w.missiles){const v=invVec(m.inv),d=c.sectors[w.sid].debris;for(const k of RAWS)d[k]+=v[k]}}for(const ev of c.events)if(ev.stage==='engaged'){ev.stage='inbound';ev.eta=c.T+3}return c}
 function save(){if(!S||NET.on||S.training)return;try{localStorage.setItem(SAVE_KEY,JSON.stringify(serialize()))}catch(e){}}
 function loadSave(){try{const t=localStorage.getItem(SAVE_KEY);if(!t)return null;const o=JSON.parse(t);return o&&o.v===3&&o.player?o:null}catch(e){return null}}
+// resuming a game (a load, or a guest joining) docked: can this pilot be put back at that dock here? Docks on a planet
+// (colonies, rigs, hidden markets) add their own kinds (448_colonies.js and on); mp: a guest joining, where the host already
+// checked the dock
+function dockResume(mp){const k=S.player.docked,E=k==='station'?W.stationEnt:W.outpostEnt;return!!E&&(mp||!(E.type==='outpost'&&!canDock(E)))}
 function startWith(state){
   migrate(state);if(S.vbPend){S.vbPend=0;if(!S.training&&!NET.cl){const lg=loadLegacy(),vb=lg.vb;if(vb){delete lg.vb;try{localStorage.setItem('dgplanetfall.legacy',JSON.stringify(lg))}catch(e){}devLedger(()=>{S.player.credits+=vb.cr||0;inv.addAll(S.player.vault,vb.items||{})});
     feed(`★★ Victory bonus from the last galaxy${vb.side&&DOCTRINE[vb.side]?` (for serving the ${DOCTRINE[vb.side].name})`:''}: +${fmt(vb.cr||0)} cr, and ${Object.entries(vb.items||{}).map(([i,c])=>c+' '+ITEMS[i].name).join(', ')} in your vault.`,'good')}}}
@@ -7648,7 +7652,7 @@ function startWith(state){
   enterSector(S.player.sector);
   if(S.player.docked==='turret')S.player.docked=null;
   if(S.player.docked==='bridge'){const F=W.ents.find(e=>e.role==='frigate'&&e.tok&&fMine(e.tok));S.player.docked=null;if(F)enterBridge(F)}
-  else if(S.player.docked){const E=S.player.docked==='station'?W.stationEnt:W.outpostEnt;if(!E||(E.type==='outpost'&&!canDock(E)))S.player.docked=null;else openDock()}
+  else if(S.player.docked){if(!dockResume(false))S.player.docked=null;else openDock()}
   hudUpdate();
 }
 
@@ -8364,7 +8368,9 @@ function mpClientStart(m){const first=!running;if(W)exitSector();WORLDS={};LW=nu
   if(!S.player){mpStatus('The host has no record of you.',true);return}
   if(S.player.docked==='bridge')S.player.docked='station';
   if(first)FEED.length=0;running=true;$('start').hidden=true;$('hud').hidden=false;showTouch();enterSector(S.player.sector);
-  if(S.player.docked){const E=S.player.docked==='station'?W.stationEnt:W.outpostEnt;if(!E)S.player.docked=null;else openDock()}
+  // a dock this game can't put the guest back at: tell the host they're out in space, or it keeps them docked with no ship
+  // flying (11 Dec 2026, Matt stuck at a colony pad after rejoining)
+  if(S.player.docked){if(dockResume(true))openDock();else{S.player.docked=null;const p=W.player;netSend({t:'undock',x:p.x,y:p.y,z:p.z,vx:0,vy:0,vz:0,q:[p.q.x,p.q.y,p.q.z,p.q.w]})}}
   hudUpdate();const hn=(MP.roster.find(r=>r[5])||[])[1];feed(first?`Joined “${MP.code}”${hn?` hosted by ${hn}`:''}.`:'Reconnected to the galaxy.','good');flash(first?`Joined ${hn?hn+'\u2019s':'the'} galaxy “${MP.code}”.`:'Reconnected.');
   for(const r of MP.roster)if(r[0]!==MP.pid){const h=HOP[S.player.sector][r[3]];feed(`${r[1]} (${FAC(r[2]).short}) is ${h===0?'in this system':`at ${DEF[r[3]].name}, ${h} jump${h>1?'s':''} away`}${r[4]?', docked':''}.${h?' Map (M) can set a course to them.':''}`,'info')}}
 const OWN=['x','y','z','vx','vy','vz','q','fa','level','wpn','route','sector','docked','capSeen'];
@@ -19289,6 +19295,9 @@ function prDock(R){const P=S.player,p=W.player;if(NET.cl){flash('Rigs are run fr
   const q=R?prRigPos(R):{x:p.x,y:p.y,z:p.z},a=Math.random()*TAU,cx=Math.cos(a),cz=Math.sin(a),sp=(pfAero(p.cls,p.st).stall||80)*1.5;p.x=q.x+cx*120;p.y=q.y+260;p.z=q.z+cz*120;faceInstant(p,cx,.05,cz);p.pfSpd=sp;p.vx=cx*sp;p.vy=0;p.vz=cz*sp;
   setTimeout(launchPlayerDrones,0);cam.snap=true;save()}}
 {const o=mpDockedNow;mpDockedNow=function(P){return P&&P.docked==='rig'?true:o.apply(this,arguments)}}
+// resuming at a rig (a load): the ship sits on the rig's crane pad and the dock opens
+{const o=dockResume;dockResume=function(mp){const P=S.player;if(P.docked!=='rig')return o.apply(this,arguments);const R=prRig(P.rigId),p=W.player;
+  if(!R||R.sid!==W.sid||!p)return false;const q=prRigPos(R);p.x=q.x;p.y=q.y+40;p.z=q.z;p.vx=p.vy=p.vz=0;P.x=p.x;P.y=p.y;P.z=p.z;return true}}
 function prRigHtml(c,P){const R=c.rig;if(!R)return`<div class="empty">This rig is gone.</div>`;const s=prSiteOf(R),si=R.silo||{},mine=c.rigMine;
   let h=`<div class="rcard"><div class="rt"><span>${esc(prRigName(R))} · ${esc(PLANETS[R.sid].name)}</span><span class="rv">${esc(R.st||'running')}</span></div><div class="note" style="margin:6px 0">`;
   h+=s?`${esc(prWhat(s))}: ${fmt(prAmt(s))} t left. `:'';h+=`Silo ${invMass(si)}/${PR.silo} t. Fuel: ${prSiteOf(R)&&prSiteOf(R).m?'the gas it pumps':`${GASES.reduce((a,g)=>a+(si[g]||0),0)} t of gas in the silo`} (one every 2 min, Hydrane first). Upkeep: ${si.plate||0} Alloy Plate (one every 2 min; without, half rate).`;
@@ -19624,6 +19633,10 @@ function coDockNow(c){const P=S.player,p=W.player;const q=coPos(c);p.x=q.x;p.y=q
   if(c)coTakeoffStart(c);else{p.y+=300;p.pfSpd=(pfAero(p.cls,p.st).stall||80)*1.5}
   setTimeout(launchPlayerDrones,0);save()}}
 {const o=mpDockedNow;mpDockedNow=function(P){return P&&P.docked==='col'?true:o.apply(this,arguments)}}
+// resuming at a colony's pad (a load, or a guest rejoining): the ship sits on the pad and the dock opens (11 Dec 2026: a guest
+// who rejoined there was dropped into flight while the host kept them landed, so they could neither fly nor land again)
+{const o=dockResume;dockResume=function(mp){const P=S.player;if(P.docked!=='col')return o.apply(this,arguments);const c=coById(P.colId),p=W.player;
+  if(!c||c.sid!==W.sid||!p)return false;const q=coPos(c);p.x=q.x;p.y=q.y+(p.st.radius||12)+2;p.z=q.z;p.vx=p.vy=p.vz=0;P.x=p.x;P.y=p.y;P.z=p.z;return true}}
 // what a foreign colony pays for its needs: base value, up to 2.5x when it's running out
 function coPrice(c,k){const hr=coHours(c,k);return Math.ceil(baseValue(k)*(1.3+1.2*clamp(1-hr/CO.aiFill,0,1)))}
 function coHtml(c,P){const mine=P&&c.owner==='player',ns=coNeeds(c);let h=`<div class="rcard"><div class="rt"><span>${esc(c.name)} · ${esc(PLANETS[c.sid].name)}</span><span class="rv">${coStage(c)} · ${coPop(c)} people</span></div>`;
@@ -20670,6 +20683,9 @@ function hmNear(){const p=W&&W.player;if(!p||!pfIn(p)||!pfSurf(W.sid))return nul
 {const o=dockCtx;dockCtx=function(){const P=S.player;if(P.docked!=='hmk')return o.apply(this,arguments);const H=hmOf(P.hmSid)||{stock:{}};return{kind:'hmk',name:`Hidden market · ${PLANETS[P.hmSid].name}`,sub:'The Unbound · contraband and stolen goods welcome',owner:'pirate',market:H.stock,wallet:'pirate',fee:false,forge:false,fab:false,storage:P.vault,storageName:'Vault',hulls:false,contracts:false,fortify:false,works:false,hidden:true}}}
 {const o=undock;undock=function(){const P=S.player;if(P.docked!=='hmk')return o.apply(this,arguments);P.docked=null;$('dock').hidden=true;const p=W.player;p.alive=true;p.y+=200;p.pfSpd=(pfAero(p.cls,p.st).stall||80)*1.5;cam.snap=true;save()}}
 {const o=mpDockedNow;mpDockedNow=function(P){return P&&P.docked==='hmk'?true:o.apply(this,arguments)}}
+// resuming at a hidden market (a load): the ship sits by it and the dock opens
+{const o=dockResume;dockResume=function(mp){const P=S.player;if(P.docked!=='hmk')return o.apply(this,arguments);const H=hmOf(P.hmSid),p=W.player;
+  if(!H||P.hmSid!==W.sid||!p)return false;const g=pfGas(W.sid)?coDeck(W.sid,H.x,H.z):coGround(W.sid,H.x,H.z);p.x=H.x;p.y=PF.Y+g+30;p.z=H.z;p.vx=p.vy=p.vz=0;P.x=p.x;P.y=p.y;P.z=p.z;return true}}
 {const o=homeHtml;homeHtml=function(c,P,srcs,p){if(c&&c.kind==='hmk')return`<div class="rcard"><div class="rt"><span>${esc(c.name)}</span><span class="rv">The Unbound</span></div><div class="note" style="margin:6px 0">A market the planet's owner doesn't know about. Trade has its stock and takes contraband and stolen goods; when the colony runs short it buys supplies here at ${CRP.hm.buy}x the price.</div></div>`;return o.apply(this,arguments)}}
 {const o=updateCamera;updateCamera=function(dt){const P=S&&S.player;if(P&&W&&P.docked==='hmk'){const H=hmOf(P.hmSid);if(H){const g=coGround(W.sid,H.x,H.z),a=W.t*.12;cam.x=H.x+Math.cos(a)*220;cam.y=PF.Y+g+110;cam.z=H.z+Math.sin(a)*220;qLook(H.x-cam.x,PF.Y+g-cam.y,H.z-cam.z,0,1,0,cam.q);return}}return o.apply(this,arguments)}}
 function hmMesh(){if(MESH.hmk)return MESH.hmk;const g=new GB(),C=[.3,.3,.26],D=[.2,.2,.18],Pu=[.75,.45,1],Am=[1,.7,.35];
