@@ -7397,3 +7397,38 @@ so each unknown signal became a new object; the guest's target still pointed at 
 the autopilot let go about 600 m out. The corvette then coasted through the signal and away, and the scan never finished.
 The signal target now follows its signal by id (`validTgt`, `100_expansion.js`), so the autopilot flies in and holds while
 the suite scans. Test: `tools/tests/mp_cvanom.py` (faked link and `DG_PERSIST=1`); the old build fails it.
+
+### Proposal: Legend points from achievements, Victories on their own (11 Dec 2026): AWAITING THE USER'S OK
+Matt: "Lets also separate legend points from victories." Then, offered levels or achievements, he agreed to achievements ("Sure
+but I need to see what you're building before you build it"). Nothing is built until he approves this note.
+
+**Today (found while reading the code).** Two Legend scales live side by side. The live game (`145_legend.js`) keeps `bp` per
+callsign: Rating 5 and 10, first Lair, Depot, Station, declaring, an ace or Hive Ship (1 to 2 each, once per galaxy), and your
+faction winning (6) or being allied with the winner (3); levels at 2, 4, 7, 10, 14, 18, 23, 28, 34, 40 unlock the start-package
+perks. The persistent galaxy (`906_ascend.js`, `930_queenboard.js`) keeps `leg.pts` on the server: an Ascendancy gives a full point
+to the Hegemon's sworn pilots and half to everyone else, the Queen gives 3, on Driftgate 1's scale (`LEG_LV`). The Unbound unlock
+reads Driftgate 1's `pts` (1 point). **The Wraith:** no level unlocks it. In the live game only Conqueror's spoils grant it, and
+the yard then lists it but won't hand it over (`dockAction` 'hull' still asks for the old `P.lvl>=10`, which `145_legend.js` pins
+at 0). In the persistent galaxy it can't be had at all.
+
+**Proposal.**
+1. **One Legend scale, from achievements only.** A pilot's Legend points are the sum of the achievements on their record, by tier:
+   Bronze 1, Silver 2, Gold 3, Legendary 5. Worked out from the achievements already earned, so nothing is counted twice and old
+   records convert themselves. Every new achievement (the bounty-hunting set being designed in another thread) counts by its tier.
+2. **Victories are their own count**, with no Legend points: galaxy wins (your faction, or your declared faction) in the live
+   game, and Ascendancies won while sworn to the new Hegemon in the persistent galaxy. Shown on the leaderboard and the Pilot page.
+   The victory achievements (Victor, Triple Crown) stay as achievements and pay their XP, but give **no** Legend points.
+   Legendary Ace (reach Legend level 10) gives none either (it would count itself).
+3. **What goes:** the deed points (Rating, Lair, Depot, Station, declaring, ace: each is already an achievement or pays XP), the
+   win (6) and ally (3) points, the Ascendancy's 1 and ½, the Queen's direct 3 (Queenslayer is a Legendary achievement: 5), and
+   the Unbound's end-of-galaxy point (Free Captain, Gold: 3).
+4. **Levels:** keep the live game's ten levels (2, 4, 7, 10, 14, 18, 23, 28, 34, 40 points) and its start-package perks; the
+   persistent galaxy uses the same table (Driftgate 1's `LEG_LV` retires).
+5. **The Wraith at Legend level 10 (40 points)**, at any shipyard, in both builds; removed from Conqueror's spoils (the flagship,
+   war chest, veteran crews and Renown stay). The yard's check is fixed to match. The achievements without the victory ones are
+   worth 45 points today (6 Bronze, 8 Silver, 6 Gold, 1 Legendary; Queenslayer adds 5 in the persistent galaxy), so the Wraith
+   needs nearly all of them, which the XP they pay puts around Pilot level 25 to 30.
+6. **The Unbound unlock:** Legend level 1 (2 points) instead of one Driftgate 1 point.
+
+**Existing pilots.** Points are recomputed from their achievements; anyone whose old total came from wins or deeds may drop a
+level (and lose start perks above it). Their wins are kept as Victories (`wins`, `asc` on the records).
