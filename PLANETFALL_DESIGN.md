@@ -8100,3 +8100,13 @@ PC, 20 galaxies to 120 h on `main` with PR 89, against the capital-retreat run. 
 - **Capital lives level:** destroyers 0.3 h median for all three powers, carriers 0.2 h, escorts 0.1–0.2 h. Capitals alive at h120: 2.4 / 2.7 / 2.7. Built per galaxy 1,713.
 - About 970 retreats and 4,576 Alloy Plate of yard repair per galaxy.
 - **Result:** the three powers finish level. The cap below 100% (Matt's next step) isn't needed for now.
+
+### The station forge's fire (11 Dec 2026)
+Matt, in a Station's forge hall: the fire "is trying to light that person on fire". The forge's row of five flames was drawn by
+the lair forge's code, which always ran the row along the room's z and put the floor glow and sparks out to -x (the lair forge's
+mouth faces -x). The station forge faces +z, so its flames stuck straight out of the black hearth panel for a metre, into the
+smith who stands in front of it. Fixed: a fire now carries its hearth's direction (`ax, az` along the hearth, `nx, nz` out of
+its mouth; a fire without them is the lair forge's, unchanged), so the flames line the panel and the glow and sparks come out of
+it (`679_lairroom.js`, `682_interior.js`). The station forge has a metal grate under the flames so they no longer float, its
+solid reaches 1.8 m in front of its centre (was 1.4) so no one walks into the hearth, and the smith stands 0.3 m further back
+(`685_depotroom.js`).
