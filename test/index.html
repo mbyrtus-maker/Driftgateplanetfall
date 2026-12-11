@@ -41176,7 +41176,7 @@ function fwDraw(H,rel,t){const Pl=H.Pl;if(!Pl||!Pl.props)return;if(!Pl._fw||Pl._
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'e9f2e2a042',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'7b8a0d94ca',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
@@ -43986,7 +43986,8 @@ function pjfFix(R,goods){const F=pjForm;if(!R)return;const st=R.stock||{};
   if(F.kind==='haul'&&!((st[F.item]||0)>=1)){let b=null,bn=0;for(const k of goods){const n=st[k]||0;if(n>bn){bn=n;b=k}}if(b)F.item=b}
   const cap=pjfCap(R,F);if(cap!=null&&cap>=1)F.n=Math.max(1,Math.min(F.n||1,cap))}
 // after it draws: stock on the goods, the cap beside the amount, the kind's line, and Post off when it can't be done
-function pjfPatch(h,R,goods){if(!R||typeof h!=='string')return h;const F=pjForm,st=R.stock||{},cap=pjfCap(R,F),haul=F.kind==='haul';
+function pjfPatch(h,R,goods,cash,bid){if(!R||typeof h!=='string')return h;const F=pjForm,st=R.stock||{},cap=pjfCap(R,F),haul=F.kind==='haul';
+  if(cash!=null&&bid!=null)h=h.replace(/(<button[^>]*data-(?:act|co)="pjpost"[^>]*?)(\s*disabled)?>/,(m,a)=>`${a}${cash>=bid?'':' disabled'}>`);
   h=h.replace(/(<button[^>]*data-(?:act|co)="pjf" data-arg="item:(\w+)")([^>]*)>([\s\S]*?)<\/button>/g,(m,a,k,b,lab)=>{if(!goods.includes(k))return m;const n=Math.floor(st[k]||0),off=haul&&n<1;
     b=b.replace(/\s*title="[^"]*"/,'');return`${a}${b}${off?' disabled':''} title="${n} in the store">${lab} <span class="mono" style="opacity:.7">${n}</span></button>`});
   const iK=h.lastIndexOf('data-arg="kind:');if(iK>=0&&PJF_SAY[F.kind]){const iE=h.indexOf('</div>',iK);if(iE>=0)h=h.slice(0,iE+6)+`<div class="note" style="margin:0 0 6px">${esc(PJF_SAY[F.kind])}</div>`+h.slice(iE+6)}
@@ -43996,14 +43997,37 @@ function pjfPatch(h,R,goods){if(!R||typeof h!=='string')return h;const F=pjForm,
       h=h.replace(/(<button[^>]*data-(?:act|co)="pjpost"[^>]*?)(\s*disabled)?>([\s\S]*?<\/button>)/,`$1 disabled>$3<div class="note" style="margin:4px 0 0;color:var(--danger)">${why}</div>`)}}
   return h}
 const PJF_GOODS=['fe','cu','ir','au','nu','xc','plate','wire','coil','lattice','frame'];
+// the fee for the form as it stands, at a base (sid: a depot's, or a colony's key)
+function pjfBid(sid){const F=pjForm;const mean=ccWith(()=>pjMean(F.kind,S.stations[sid],F.item,F.n));return Math.round(mean*(PJB.bids[F.bid]||1))}
+// ---- jobs for your colonies, from anywhere you post jobs (Matt, 11 Dec 2026: "In the colony office I can't create jobs. In the
+// depot office I can't create jobs for the colony. Need to be able to create jobs for colonies.")
+// The colony's own Post a job (its dock's Manage tab and the Jobs office on foot) and Company → Jobs → Post a job tested the
+// fee against your own credits, though the fee comes from your company treasury once it is set up (coRun): with a full treasury
+// and a thin wallet Post stayed off. Every panel now tests the treasury (djTreas), as Station → Jobs always did. The depot office
+// (Station → Jobs, the posting desk on foot) gets a "Post for" row naming this base and each of your colonies, and Company →
+// Jobs → Post a job lists your colonies beside your depots under Where: picking a colony shows the colony's own form (Supply,
+// Sell from its store, Guard; no Mine).
+function pjfColBtns(P,on,attr,arg){return uxCols(P).map(c=>`<button class="${attr==='act'?'btn sm':''}${on===ccKey(c)?(attr==='act'?' pri':'on'):''}" type="button" data-${attr}="pjf" data-arg="${arg}:${ccKey(c)}">${esc(c.name)} <span class="mono" style="opacity:.6">colony</span></button>`).join('')}
 // Station → Jobs at your base
-{const o=djHtml;djHtml=function(c,P,R){const g=PJF_GOODS.filter(k=>ITEMS[k]);try{pjfFix(R,g)}catch(e){console.error(e)}const h=o.apply(this,arguments);try{return pjfPatch(h,R,g)}catch(e){console.error(e);return h}}}
+{const o=djHtml;djHtml=function(c,P,R){const g=PJF_GOODS.filter(k=>ITEMS[k]),O=(R&&baseOwnerP(R))||P,mine=O===P,C=mine?uxCols(P):[],col=C.find(x=>ccKey(x)===pjForm.at)||null;
+  if(!col){if(pjForm.item&&!g.includes(pjForm.item))pjForm.item='plate';try{pjfFix(R,g)}catch(e){console.error(e)}}
+  let h=o.apply(this,arguments);
+  try{if(!col)h=pjfPatch(h,R,g,djTreas(O),pjfBid(R.sid))}catch(e){console.error(e)}
+  try{if(C.length){const tag='<div class="h3" style="margin-top:22px">Post a job here',i=h.indexOf(tag);if(i>=0){
+      const strip=`<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:0 0 8px"><span class="note" style="margin:0">Post for:</span><button class="btn sm${col?'':' pri'}" type="button" data-act="pjf" data-arg="at:${R.sid}">${esc(R.name)}</button>${pjfColBtns(P,col&&ccKey(col),'act','at')}</div>`;
+      if(col){const body=ccPostHtml(P,col).replace(/data-co="(pjf|pjpost|pjcancel)"/g,'data-act="$1"');h=h.slice(0,i)+`<div class="h3" style="margin-top:22px">Post a job for ${esc(col.name)}</div>`+strip+body}
+      else{const e=h.indexOf('</div>',i);if(e>=0)h=h.slice(0,e+6)+strip+h.slice(e+6)}}}}catch(e){console.error(e)}
+  return h}}
 // Company → Jobs → Post a job
-{const o=jbDetail;jbDetail=function(P,D){if(coPk.crews!=='post'||!D||!D.length)return o.apply(this,arguments);const F=pjForm,g=PJF_GOODS.filter(k=>ITEMS[k]);if(!F.sid||!D.some(R=>R.sid===F.sid))F.sid=D[0].sid;const R=S.stations[F.sid];
-  try{pjfFix(R,g)}catch(e){console.error(e)}const h=o.apply(this,arguments);try{return pjfPatch(h,R,g)}catch(e){console.error(e);return h}}}
+{const o=jbDetail;jbDetail=function(P,D){if(coPk.crews!=='post'||!D||!D.length)return o.apply(this,arguments);const F=pjForm,g=PJF_GOODS.filter(k=>ITEMS[k]),C=uxCols(P),col=C.find(x=>ccKey(x)===F.sid)||null;
+  if(col){const where=`<div class="lab">2 · Where</div><div class="coopts">${D.map(Q=>`<button type="button" data-co="pjf" data-arg="sid:${Q.sid}">${esc(Q.name)}</button>`).join('')}${pjfColBtns(P,F.sid,'co','sid')}</div>`;
+    return`<div class="ldname"><b>Post a job for ${esc(col.name)}</b></div>${where}${ccPostHtml(P,col)}`}
+  if(!F.sid||!D.some(R=>R.sid===F.sid))F.sid=D[0].sid;if(F.item&&!g.includes(F.item))F.item='plate';const R=S.stations[F.sid];
+  try{pjfFix(R,g)}catch(e){console.error(e)}let h=o.apply(this,arguments);
+  try{h=pjfPatch(h,R,g,djTreas(P),pjfBid(R.sid));if(C.length)h=h.replace(/(<div class="lab">2 · Where<\/div><div class="coopts">[\s\S]*?)(<\/div>)/,(m,a,b)=>a+pjfColBtns(P,F.sid,'co','sid')+b)}catch(e){console.error(e)}return h}}
 // a colony's Post a job (its store is the colony's own; it labels Haul "Sell from its store" already)
 {const o=ccPostHtml;ccPostHtml=function(P,c){const g=CC.goods.filter(k=>ITEMS[k]),R={sid:c.sid,stock:c.store||{}};if(!['supply','haul','guard'].includes(pjForm.kind))pjForm.kind='supply';if(!CC.goods.includes(pjForm.item))pjForm.item='food';
-  try{pjfFix(R,g)}catch(e){console.error(e)}const h=o.apply(this,arguments);try{return pjfPatch(h,R,g)}catch(e){console.error(e);return h}}}
+  try{pjfFix(R,g)}catch(e){console.error(e)}const h=o.apply(this,arguments);try{return pjfPatch(h,R,g,djTreas(P),pjfBid(ccKey(c)))}catch(e){console.error(e);return h}}}
 
 // ==== A drinker's cup held in the fist (Matt, 11 Dec 2026; the persistent test copy only)
 // Matt, after the first fix (wpCupAt, 895_walkpeople.js): "Still not holding the cup correctly". Since the bar chat (984_barchat.js)
