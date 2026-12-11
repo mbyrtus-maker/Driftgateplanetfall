@@ -38,3 +38,4 @@
 1002_baytorp.js
 1005_deeds.js
 1008_hair.js
+1011_mapslots.js
