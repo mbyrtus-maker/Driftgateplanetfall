@@ -8080,3 +8080,15 @@ Matt: "capitals should not self repair on or off screen unless they are varkesh 
 - **Retreat** (`939_capretreat.js`, `CRT`): every 10 s, live and out of view, a power's capital (not a pilot's; the Brood never; the Unbound keep their 55% rule) at 40% or under of full hull + shields (out of view hull alone: the tables put damage on the hull) reckons its side's odds in the system (`lfOdds`: its side's capitals there against hostile capitals and a hostile station). At 50% or under, or with nothing hostile left, it heads for the nearest friendly Depot or Station and stays until repaired to 90%; above 50% it fights on. The galaxy feed reports it.
 - **Yard repair faster:** empty to full at an L1 Depot 6 min, L2 5, L3 4, L4 3.5, a Station or yard 3 (`YREP`); plate is now paid up front (1 per tenth of hull), so an empty store repairs nothing.
 - Tests: `node tools/tests/capretreat.js`, `yardrep.js`, `vkregen.js`. Not yet measured in galaxies; the live and off-screen combat tables were measured without the retreat.
+
+### Capital retreat: the quick check (11 Dec 2026)
+PC, 20 galaxies to 120 h on `main` with PR 88, against the donation run (cut at 120 h) and the yard-repair run. No page errors, ledger exact.
+- **Ascendancies:** 1st in 17/20, median h 42: Varkesh 14, Halcyon 2, Ostrova 1 (yard repair: 12/6/1). 2nd in only 4/20 (10).
+- **Sector share** (Halcyon / Varkesh / Ostrova / Brood): h48 20/51/17/12; end 21/42/24/12.
+- **Capital lives:** Varkesh destroyers and carriers live longer (median 0.4 and 0.3 h; past 2 h 8% and 10%, were 5–6%); the other powers' about as before. Capitals alive at h120: 2.2 / 2.7 / 1.9. Built per galaxy 1,526 (1,849 before).
+- About 834 retreats and 4,012 Alloy Plate of yard repair per galaxy; most capitals that retreat still die soon after.
+- **Reading:** with the free heal gone, Varkesh is the only power that also heals away from a yard, so its lead grew. Waiting on Matt.
+
+### Varkesh self-repair halved (Matt, 11 Dec 2026)
+Matt: "Half it's self repair", after the retreat check showed Varkesh's lead growing. `VK_REGEN`: fighters 0.2%/s (was 0.4), capitals 0.06%/s live and 0.6% a 10-s tick out of view (were 0.12%/s and 1.2%), still only after 30 s out of combat.
+- Next step if Varkesh still leads (Matt): "If we need to go further we will cap the self repair at below 100%".
