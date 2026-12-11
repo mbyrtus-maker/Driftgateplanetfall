@@ -31,3 +31,4 @@
 984_barchat.js
 987_jobcats.js
 990_pfrel.js
+993_redalert.js
