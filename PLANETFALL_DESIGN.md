@@ -7546,9 +7546,30 @@ the body and both arms are brought to it:
   back 3.5 cm and lifts the muzzle; the change between the two stances eases over about a fifth of a second.
 - **Hands:** each arm reaches by the two-bone solver the carried crates already use; the right hand is turned as it grips in the
   aiming clip, the left is its mirror turned under the fore-end (`lroll`). The bodies have no finger bones, so fingers do not close.
+  *Superseded: see "Finger bones, and the first-person support hand" below.*
 - The muzzle the fight draws its shots from (`n._mz`) is the drawn gun's. Not held: seated, down, knocked over or getting up (no
   gun is drawn then, as before for seated and dead). `WKP.hold.on=false` brings back the old hold.
 - Your own first-person guns are unchanged (their hands were set on 9 Dec).
 - Test and pictures: `DG_OUT=<folder> python3 tools/tests/gunhold.py` (six people before and after from the front, a quarter and
   the side, two close; checks an aiming guard's muzzle).
 
+### Finger bones, and the first-person support hand (Matt, 11 Dec 2026; Fable; looks only)
+Matt: "First person the left hand is floating, is that intentional? I think you need to add finger bones." It was not intended.
+- **First person** (`691_boarding.js` `bdViewGun`, `898_walkguns.js` `WGUN.lh`, `wgLH`): with a kit gun the support arm was placed for
+  the old block guns, so the glove hung in the air left of the carbine, rifle and shotgun. `WGUN.lh[weapon]` is now
+  `[dx,dy,dz,yaw,roll]` from the gun's grip; the forearm comes up from the lower left and the glove sits under the fore-end. Guns with
+  no entry (pistols and the block guns with the kit look off) keep the old place.
+- **Finger bones** (`tools/people.py` `FING`, `src/data/pplbin.html`): the pack now carries 20 finger bones on each body (index,
+  middle, ring, little, thumb; two knuckles each side; the third knuckle keeps a baked 35 degree curl, 20 for the thumb) after the 23
+  clip bones, 43 in all (`WKP.nbT`; the shader's `uBn` is that long). The clips do not move them: the game does
+  (`895_walkpeople.js` `wpFingers`, `WKP.fing`), building each finger on its hand as the hand stands after the pose, the arms' reach
+  and the hold, from a hand's bind frame (`bw`) and each knuckle's curl axis (`cx`, toward the palm). `relax` and `grip` are the two
+  knuckles' angles for fingers and thumb; the trigger finger closes half way (`trig`). Hands on a gun close (right 1, left .9), a hand
+  on a carried crate or a drink closes part way, every other hand is relaxed; the bridge crew's are relaxed (`901_bridgecrew.js`).
+  `WKP.fing.on=false` shows the flat hands again (the test's before picture).
+- **The hold retuned for closed hands** (`WKP.hold`): the trigger hand's palm moved to the grip's right face (`wr` x -.022) so the
+  fingers wrap the grip instead of passing through it; the support hand turned palm up under the fore-end (`lroll` -.6, `wl`
+  `[.03,-.055,-.05]`) so it cups the fore-end.
+- **Checks**: `tools/tests/gunhold.py` adds `gunhold_hands.png` and `gunhold_hands_front.png` (flat fingers against finger bones) and
+  still passes its muzzle check; `suitart.py`, `stealth.py` and `outlaws.js` pass. First person was checked by eye for the carbine,
+  rifle and shotgun. The first-person gloves are their own block model and have no finger bones.

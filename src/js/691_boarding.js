@@ -567,7 +567,9 @@ const BD_VW={carbine:{m:'gun',v:'vent',cell:[-.13,.26,1],two:1},rifle:{m:'gun_ri
 function bdViewGun(H,B,t,at,gx,gy,gz,VS,sw){const V=BD_VW[B.wpn]||BD_VW.carbine,h=B.heat/BRD.heatMax,guns=V.dual?[[gx+.03,B.side>0?1:0],[-gx-.03,B.side<0?1:0]]:[[gx,1]],kz=B.kick*.03;if(V.dual||V.sword){gy+=.045;gz-=.04}
   for(const[x,kk]of guns){const z=gz+(kk?0:kz);at(x,gy,z,_bgq2,VS);drawMesh(bdGunMesh(V.m),MM);at(x-.015,gy-.07,z-.09,_bgq2,VS);drawMesh(bdGunMesh('arm'),MM,BD_ARM);
     {let cy=V.cell[0],cz=V.cell[1],glow=.55+.25*Math.sin(t*9),dim=1;if(sw>=0){if(sw<.4){cy-=sw/.4*.5;dim=.15;glow=.1}else{cy-=(1-(sw-.4)/.6)*.3;glow=1}}qRot(_bgq2,0,cy*VS,cz*VS,_bgv);const ox=_bgv.x,oy=_bgv.y,oz=_bgv.z;qRot(cam.q,x,gy,z,_bgv);mModel(MM,_bgv.x+ox,_bgv.y+oy,_bgv.z+oz,_bgq2,VS*V.cell[2],VS*V.cell[2],VS*V.cell[2]);_bgc[0]=.4*dim+.6*glow*.3;_bgc[1]=.9*glow;_bgc[2]=glow;drawMesh(bdGunMesh('cell'),MM,_bgc)}}
-  if(V.two){qMul(_bgq2,qAxis(0,1,0,-.55,_bgq),_bgq);at(gx+.09,gy-.065,gz+.11+(V.fwd||0),_bgq,VS);drawMesh(bdGunMesh('arm'),MM,BD_ARM)}
+  // the other hand, on the fore-end (a look may say where its own guns want it: wgLH, 898_walkguns.js)
+  if(V.two){const lh=typeof wgLH==='function'&&wgLH(B.wpn)||null;qMul(_bgq2,qAxis(0,1,0,lh?lh[3]:-.55,_bgq),_bgq);if(lh&&lh[4])qMul(_bgq,qAxis(0,0,1,lh[4],{x:0,y:0,z:0,w:1}),_bgq);
+    if(lh)at(gx+lh[0],gy+lh[1],gz+lh[2],_bgq,VS);else at(gx+.09,gy-.065,gz+.11+(V.fwd||0),_bgq,VS);drawMesh(bdGunMesh('arm'),MM,BD_ARM)}
   // the sword in the off hand: carried low at the hip, point forward and up across the view; the swing draws it up and across
   if(V.sword){const u=clamp((t-B.swing)/.34,0,1),k=u<1?Math.sin(Math.PI*u)*Math.sin(Math.PI*u*.5+.4)*1.15:0,sq={x:0,y:0,z:0,w:1},hx=-gx+.03-k*.13,hy=gy-.07+k*.11,hz=gz-.1+k*.16;at(hx+.01,hy-.03,hz-.07,_bgq2,VS);drawMesh(bdGunMesh('arm'),MM,BD_ARM);
     qMul(_bgq2,qAxis(0,1,0,-.2-k*.95,_bgq),sq);qMul(sq,qAxis(1,0,0,-.2+k*.45,_bgq),sq);qMul(sq,qAxis(0,0,1,.35+k*.85,_bgq),sq);at(hx,hy,hz,sq,VS);drawMesh(bdGunMesh('sword'),MM)}

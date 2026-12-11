@@ -2,7 +2,7 @@
 # How people hold their guns (11 Dec 2026, 895_walkpeople.js: WKP.hold). Six armed people on a deck (at rest, aiming, walking,
 # crouched, aiming high, at rest; one in the stealth suit), before (WKP.hold.on false: the gun hung from the right hand) and
 # after (both hands on it, the butt in the shoulder to aim, across the body at rest), from the front, a quarter and the side,
-# and two of them close. Checks that the muzzle the fight uses is where the gun is drawn. Prints page errors.
+# two of them close, and the hands close up with the fingers flat (WKP.fing.on false) and closed. Checks that the muzzle the fight uses is where the gun is drawn. Prints page errors.
 import asyncio,json,os
 from playwright.async_api import async_playwright
 from PIL import Image,ImageDraw
@@ -16,7 +16,7 @@ def side(parts,out,crop=None):
     y=i*(h+6);C.paste(im,(0,y));d.rectangle((4,y+2,12+7*len(lab),y+18),fill=(0,0,0));d.text((8,y+4),lab,fill=(255,255,255))
   C.save(out)
 LINE="""(()=>{const H=LR,yaw=%s,D=%s,sp=%s,two=%s,pit=%s,W1=[['halcyon','guard',0,'ready'],['varkesh','guard',2,'aimfire'],['ally','pilot',1,'walk'],['ostrova','guard',1,'crouch'],['company','guard',1,'aimfire'],['unbound','guard',0,'ready']],W0=two?[W1[0],W1[1]]:W1;
-  if(!H._c0)H._c0=[H.x,H.z];const px=H._c0[0],pz=H._c0[1]+D;H.x=px;H.z=pz-D;H.yaw=0;
+  if(!H._c0)H._c0=[H.x,H.z];const px=H._c0[0],pz=H._c0[1]+D;H.x=px+(window.__ox||0);H.z=pz-D;H.yaw=0;
   H.Pl.npc=W0.map(([st,role,vi,act],i)=>{const L=iwLivery(st,role,vi,[.3,.7,1]);if(st==='ally'){L.A=mixC([.3,.7,1],[.45,.47,.52],.3);L.B=scaleC([.3,.7,1],.6);if(typeof sgWear==='function')sgWear(L,true)}
     return{x:px-(i-(W0.length-1)/2)*sp,z:pz,y:H.y,yaw:Math.PI+yaw,room:H.room,sp:1,ph:i,fig:{L,act,armed:true,_armed:true,aimP:i===4?.45:0,sc:1,bw:1,tint:new Float32Array([1,1,1]),ph:i*1.7,sit:false}}});
   H.guests=[];H.pitch=pit;if(H.rm)H.rm.n=0;IW_PPL.tfix=3.1;for(const n of H.Pl.npc)n.fig.an=null;return 1})()"""
@@ -46,6 +46,16 @@ async def main():
       for on in(False,True):
         await ev("(WKP.hold.on=%s,1)"%('true' if on else 'false'));await shot(os.path.join(OUT,'_gh_%s_%d.png'%(tag,on)),(yaw,D,sp,two,pit))
       side([(os.path.join(OUT,'_gh_%s_0.png'%tag),'BEFORE'),(os.path.join(OUT,'_gh_%s_1.png'%tag),'AFTER')],os.path.join(OUT,'gunhold_%s.png'%tag),crop)
+    # the hands close up: the fingers as the pack had them (flat, WKP.fing.on false) and closed round the grip and the fore-end
+    await ev("(WKP.hold.on=true,1)")
+    await pg.evaluate("window.__ox=-1.5")
+    for tag,yaw in(('hands',-.5),('hands_front',.5)):
+      for on in(False,True):
+        await ev("(WKP.fing.on=%s,1)"%('true' if on else 'false'));f=os.path.join(OUT,'_gh_%s_%d.png'%(tag,on));await shot(f,(yaw,.7,3,1,-.38))
+        # (the deck is dim: lift the picture so the gloves read)
+        Image.open(f).convert('RGB').point(lambda v:int(255*(v/255)**.5)).save(f)
+      side([(os.path.join(OUT,'_gh_%s_0.png'%tag),'FLAT FINGERS'),(os.path.join(OUT,'_gh_%s_1.png'%tag),'FINGER BONES')],os.path.join(OUT,'gunhold_%s.png'%tag),(340,180,940,660))
+    await pg.evaluate("window.__ox=0");await ev("(WKP.fing.on=true,1)");await ev(LINE%(0,3.3,.85,0,-.02));await pg.wait_for_timeout(500)
     # the muzzle the fight draws its shots from is the drawn gun's (within the gun's length of the chest, ahead of the body)
     r=json.loads(await ev("(()=>{const n=LR.Pl.npc[1],m=n._mz,o=_iwo[1];return JSON.stringify({m:m&&[m[0]-o.x,m[1]-o.y,m[2]-o.z],yaw:o.yaw})})()"))
     m=r['m'];import math
