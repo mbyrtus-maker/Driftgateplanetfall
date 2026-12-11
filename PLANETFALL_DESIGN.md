@@ -8220,6 +8220,22 @@ removed from that system."
    No companies, by the sabotage rules. Proposed: Depots and Stations up to level 3 only (not capitals); the old owner takes the
    standing hit of a stormed base if the pilot was identified, and none if not.
 
+**Matt's additions (11 Dec 2026): "This requires a new merchant to handle deeds. And new blackmarket tasks to blow up or sabotage a depot."**
+- **The deed broker, a new merchant on foot.** A broker people walk to, as the on-foot vendors (`709_vendors.js`): at every
+  power's core station (that power's far-system deeds) and at every freeport (the Compact's rebel and Brood deeds, and a list of
+  every deed on sale in the galaxy, to be bought where it is sold). Talking to the broker opens the Deeds screen: each system on
+  offer with its seller, price, base level, store, planets and ore, and what the deed does. The broker's credits go to the
+  seller's treasury through `transfer()`, so the ledger stays exact; a deed is paperwork, not a good, so no economy exception is
+  needed. On the map and the dock's Market a line points to the nearest broker.
+- **New black-market jobs on a depot** (Jobs → Black market, `367_bmops.js`, and as brokers' schemes, `844_schemes.js`):
+  - **Blow up a depot:** a client (a rival power, or a company with a Brood or rebel deed nearby) posts a contract to destroy a
+    named Depot. Done when the Depot is destroyed with the taker in the system; paid by the client, Severe heat with its owner
+    if identified. The system is then open for route 4 (destroy and build).
+  - **Flip a depot:** the sabotage flip of route 5 as a paid job: the client names the Depot, the taker flips it at its command
+    console, and it goes to the client (a power or a company), which pays. Freelance, the taker keeps it for their own company.
+  - Proposed: posted by powers at war with the owner and by declared player factions; a company can post one from its base's
+    Post a job panel, paid from its treasury.
+
 **Open questions for Matt:** the deed prices; the standing gate for buying from a power; whether a power refuses to sell
 while at war with the buyer; the Brood deed's hold-off time; whether a bought base keeps its defences and modules (proposed yes);
 the sabotage flip's level cap; and how a lone company's base holds while its owner is offline on the persistent server.
