@@ -30,10 +30,17 @@ async def body(K):
   for i in range(4):
     if await G("mslSel(S.player)")=='cvtorp':break
     await G("(mslCycle(),1)")
+  await Hh("(()=>{window.__btN=0;const o=launchMissile;launchMissile=function(e,T,t,k){if(e&&e.rp&&k==='torpedo')window.__btN++;return o.apply(this,arguments)};return 1})()")
   h0=await Hh("cvBayLoad(S.pilots.clipid1,0).torp")
-  r=await G("(()=>{const T=W.stationEnt;if(!T)return'no target';W.lock={locked:true,ref:T,p:1};W.mslCd=0;fireMissile();return 'sent '+btLeft(S.player)})()")
+  for i in range(8):
+    for j in range(4):
+      if await G("mslSel(S.player)")=='cvtorp':break
+      await G("(mslCycle(),1)")
+    r=await G("(()=>{const T=W.stationEnt;if(!T)return'no target';const n=btLeft(S.player);W.lock={locked:true,ref:T,p:1};W.mslCd=0;fireMissile();return (btLeft(S.player)<n?'sent ':'not sent ')+btLeft(S.player)+' | '+(flashMsg&&flashMsg.m)})()")
+    if r.startswith('sent'):break
+    await K.wait(1000)
   await K.wait(1200)
-  h1=await Hh("cvBayLoad(S.pilots.clipid1,0).torp");tp=await Hh("inW(worldOf(MP.rp.clipid1),()=>W.missiles.filter(m=>m.kind==='torpedo'&&m.src===MP.rp.clipid1).length)")
-  print('guest fire',r,'host bay',h0,'->',h1,'torps in flight',tp)
+  h1=await Hh("cvBayLoad(S.pilots.clipid1,0).torp");tp=await Hh("window.__btN")
+  print('guest fire',r,'host bay',h0,'->',h1,'torpedoes launched',tp)
   check('guest bay torpedo launched on the host',h1==h0-1 and tp>=1,'%s %s'%(h1,tp))
 run(body,gfac='varkesh',gport='mw')
