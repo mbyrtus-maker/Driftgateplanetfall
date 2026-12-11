@@ -294,11 +294,11 @@ const force={};takeFrom(EC,[st]);inv.addAll(force,EC);S.events.push({id:S.nextId
         Rs.shield=0;Rs.hull-=lfRate('hit',tk,sk)*Rs.hMax*DT;
         if(Rs.hull<=0){if(Rs.kind==='depot'){if(Rs.owner!=='brood'&&t.side!=='brood'){const g=garrison(Rs),n=capLoads(sid,t.side);if(n>=g){useLoads(sid,t.side,g,Rs);captureDepot(sid,t.side)}else if(n>0||fOwn(t))Rs.hull=1;else razeStation(sid,t.side)}else razeStation(sid,t.side)}else if(Rs.kind==='free')razeStation(sid,'brood');else Rs.hull=1}}}
     if(isCar(t)&&hit>0&&(t.wing||[]).length){const lw=(sid===own&&Rs&&hostileStationAt(sid,t.side)?LF.wing[tk+'>'+lfStKey(Rs)]:LF.wing[tk+'>duel'])||0;for(let i=t.wing.length-1;i>=0;i--)if(Math.random()<lw*DT)wingLose(t,S.sectors[own])}
-    if(hit){t.fightT=S.T;t.hull-=hit;if(t.hull<=0)killFrigateToken(t,'in battle')}else t.hull=Math.min(hM,t.hull+hM*.03)}
+    if(hit){t.fightT=S.T;t.hull-=hit*(typeof cupShTake==='function'?cupShTake(t):1);   /* (11 Dec 2026) a shield upgrade: the live share of the hull damage it still takes */if(t.hull<=0)killFrigateToken(t,'in battle')}else t.hull=Math.min(hM,t.hull+hM*.03)}
   // outposts: a capital carrying an assault load breaks a hostile outpost's guns at the measured rate, then lands its assault
   for(const t of S.frigates.slice()){const own=t.side==='player'?'player':t.side;if(t.live||t.hull<=0||!(aAvail(t)>0)||frigatesIn(t.sector).some(o=>hostE(t.side,o))){t.hold=0;continue}
     const oid=OUT_BY_SECTOR[t.sector],o=oid&&S.outposts[oid];if(!o||!o.owner||WORLDS[t.sector]||!(fOwn(t)?hostile(t.side,o.owner):fightsAt(t.side,o.owner))||(own==='player'&&!!S.player.sworn&&o.owner===S.player.sworn)||outLockBars(t.sector,own)){t.hold=0;continue}
-    const os=oStats(o),tk=lfCapKey(t);if(o.hull==null)o.hull=os.hMax;o.shield=0;const ok=lfOutKey(o);o.hull-=lfRate('hit',tk,ok)*os.hMax*DT;t.hull-=lfRate('gun',ok,tk)*capHullMax(t)*DT;t.fightT=S.T;
+    const os=oStats(o),tk=lfCapKey(t);if(o.hull==null)o.hull=os.hMax;o.shield=0;const ok=lfOutKey(o);o.hull-=lfRate('hit',tk,ok)*os.hMax*DT;t.hull-=lfRate('gun',ok,tk)*capHullMax(t)*DT*(typeof cupShTake==='function'?cupShTake(t):1);t.fightT=S.T;
     if(t.hull<=0){killFrigateToken(t,`by the guns of ${o.name}`);continue}
     if(o.hull<=0){aSend(t,t.sector,ASSAULT.outLoss);o.hull=os.hMax*.3;capture(o,own)}}
 }
@@ -568,6 +568,9 @@ function lfHunt(A,caps){if(typeof LH==='undefined')return null;const sig=caps.ma
     let lo=K[0],hi=K[K.length-1];for(let j=1;j<K.length;j++)if(n<=K[j][0]){lo=K[j-1];hi=K[j];break}const f=hi[0]===lo[0]?0:(n-lo[0])/(hi[0]-lo[0]);at=i=>atP(lo[1],i)+(atP(hi[1],i)-atP(lo[1],i))*f}
   // (4 Dec 2026) flak batteries: blended toward the live flak table (every capital fitted, LH[sig+'+F']) by the share fitted
   const PF=LH[sig+'+F'],fk=PF?caps.filter(t=>typeof cupHas==='function'&&cupHas(t,'flak')).length/caps.length:0;if(fk>0){const a0=at;at=i=>a0(i)+(atP(PF,i)-a0(i))*fk}
+  // (11 Dec 2026) shield upgrades: the live difference between every capital carrying a capacitor (LH[sig+'+SC']) or a
+  // recharger (LH[sig+'+SR']) and none (LH[sig+'+N'], measured with them on the same build), added by the share fitted
+  for(const[x,k]of[['+SC','shc'],['+SR','shr']]){const PS=LH[sig+x],PN=LH[sig+'+N'],sk=PS&&PN?caps.filter(t=>typeof cupHas==='function'&&cupHas(t,k)).length/caps.length:0;if(sk>0){const a1=at;at=i=>Math.max(0,Math.min(1,a1(i)+(atP(PS,i)-atP(PN,i))*sk))}}
   const aWon=Math.random()<at(1);return{aWon,p:at(1),lossA:aWon?at(4):at(3),lossB:aWon?1:at(2),live:1}}
 function lfCapFight(A,caps,force,s){const D=caps.map(lfCapUnit),L=lfHunt(A,caps),B=L||lfBattle(A,D);
   if(L){if(force){if(force.torpedo)toDebris(s,{torpedo:inv.take(force,'torpedo',force.torpedo)});loseInv(force,B.lossA,s)}for(const t of caps){const hM=capHullMax(t);if(B.aWon)t.hull=0;else t.hull-=B.lossB*hM}return B}
