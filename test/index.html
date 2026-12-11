@@ -39886,13 +39886,31 @@ function pdmOutTick(){for(const id in S.outposts){const r=S.outposts[id];if(!r||
     if(S.T-(r.subHit||-99)<SUBT.calm)continue;let full=true;for(let i=0;i<A.length;i++){if(A[i]<PDM.hp)A[i]=Math.min(PDM.hp,A[i]+PDM.hp*PDM.calmRep);if(A[i]<PDM.hp)full=false}if(full){delete r.sub;delete r.subHit}}}
 TICK_H.on(null,o=>function(){try{pdmHook();pdmOutTick()}catch(e){frameErr('point-defence mounts',e)}return o.apply(this,arguments)},'925_pdmounts');
 
+//@src 928_unbhold.js
+// ============================================================ Unbound plunder fits in their holds (Matt, 10 Dec 2026)
+// A raid used to carry off 10% of the owner's whole faction stock (UNBRAID.share), about 1,800 t an assault and 1.6M t a galaxy
+// in 8 days, far more than the raiders could carry (economy rule: as if pilots were doing it). Now a raid takes at most what
+// the raiding ships can hold: the summed holds of the Unbound ships in the system (live), or of the assault's ships (out of
+// view, the offensive's cls), never more than the 10% share. The take is spread across the goods in proportion, as before.
+// Outposts (unbOutPlunder) keep taking their own small stock.
+const UNBHOLD={min:40};
+function unbHoldCap(sid){let c=0;
+  if(W&&W.sid===sid){for(const e of W.ents)if(e.npc&&e.alive&&e.hull>0&&sideNorm(e.side)==='pirate'&&e.type==='ship'){const K=CLASSES[e.cls];c+=e.tok?400:(K&&K.cargo)||40}}
+  else{const ev=(S.events||[]).filter(v=>v.type==='offensive'&&v.att==='pirate'&&v.sector===sid).pop();if(ev&&ev.cls)for(const k of ev.cls){const K=CLASSES[k];c+=(K&&K.cargo)||40}}
+  return Math.max(UNBHOLD.min,c)}
+{const o=unbPlunder;unbPlunder=function(R){if(!R)return o.apply(this,arguments);const owner=R.owner,st=owner==='neutral'?R.stock||{}:S.econ.stock[owner]||{};
+  const share={};for(const k in st){const m=Math.floor((st[k]||0)*UNBRAID.share);if(m>0)share[k]=m}
+  const tot=invMass(share),cap=unbHoldCap(R.sid);if(tot<=cap)return o.apply(this,arguments);
+  const f=cap/tot,got={};for(const k in share){const m=Math.floor(share[k]*f);if(m>0)got[k]=inv.take(st,k,m)}
+  if(Object.keys(got).length)frShip('pirate',R.sid,got,'plunder','plunder');return got}}
+
 //@src persist/900_persist.js
 // The persistent-galaxy test copy (PLANETFALL_DESIGN.md, "Building the persistent galaxy: the test copy"). Only in test/index.html,
 // built by `python3 tools/build.py --persist`; the live game never loads this file. PERSIST holds the test copy's settings.
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'1627522565',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'db71bd784b',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
