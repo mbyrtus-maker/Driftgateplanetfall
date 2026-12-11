@@ -55,7 +55,7 @@ function pstOnline(){return new Set(Object.values(MP.cl).filter(c=>c.ready||c.he
     if(!R.tok[pid]){R.tok[pid]=rid(16);}
     R.rec[pid]=Object.assign(R.rec[pid]||{leg:{lvl:0,pts:0},first:Date.now()},{name:String(m.name||'Pilot').slice(0,16),last:Date.now()});
     const r=o.call(this,L,m);if(MP.cl[L.peer])send(L,{t:'ptok',tok:R.tok[pid]});return r}
-  if(m.t==='newpilot'){const c=MP.cl[L.peer],rec=c&&PERSIST.srv.rec[c.pid];m=Object.assign({},m,{leg:Object.assign(rec&&rec.leg?JSON.parse(JSON.stringify(rec.leg)):{lvl:0,pts:0},rec&&rec.px?{px:JSON.parse(JSON.stringify(rec.px))}:{})})}
+  if(m.t==='newpilot'){const c=MP.cl[L.peer],rec=c&&PERSIST.srv.rec[c.pid];m=Object.assign({},m,{leg:Object.assign(rec&&rec.leg?JSON.parse(JSON.stringify(rec.leg)):{lvl:0,pts:0},rec&&rec.px?{px:JSON.parse(JSON.stringify(rec.px))}:{})});try{m.leg.pts=legAchPts(m.leg.px);m.leg.lvl=legLevel(m.leg.pts);m.leg.vic=(rec&&rec.vic)||0}catch(e){}}
   if(m.t==='ckup')m=Object.assign({},m,{ck:null});
   return o.call(this,L,m)}}
 // admin (server/server.js's console): a message to everyone, kick, ban, release a pilot's device
