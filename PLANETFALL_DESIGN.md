@@ -7526,3 +7526,21 @@ no rule of the suit (`928_stealthsuit.js`) is touched. `SGA.on=false`, `sgSet(fa
 - Test and pictures: `DG_OUT=<folder> python3 tools/tests/suitart.py` (before/after: three wearers on a deck, the helmet close
   and turned, the first-person view unseen and seen; checks the suit's numbers, the snapshot and that the look comes off again).
 
+### People hold their guns in both hands (Matt, 11 Dec 2026; Fable; looks only)
+Matt, with pictures of two-handed stances: "the guns are being held wrong. Please fix hands and guns." The cause: the people pack
+has only pistol clips, so a long gun hung from the right hand at arm's length and the left hand did nothing (the "long guns held
+with pistol poses" listed as a rough part on 9 Dec). Now (`WKP.hold` and `wpHold` in `895_walkpeople.js`) the gun is set against
+the body and both arms are brought to it:
+- **At rest and on the move (low ready):** across the body, muzzle down and to the left, the right hand on the grip at the
+  waist, the left under the fore-end.
+- **Aiming, firing and crouched:** the butt in the right shoulder's pocket (it follows the shoulder as the body leans), the
+  barrel along the aim (up and down with `aimP`), the cheek to the gun, the left hand under the fore-end. A shot pushes the gun
+  back 3.5 cm and lifts the muzzle; the change between the two stances eases over about a fifth of a second.
+- **Hands:** each arm reaches by the two-bone solver the carried crates already use; the right hand is turned as it grips in the
+  aiming clip, the left is its mirror turned under the fore-end (`lroll`). The bodies have no finger bones, so fingers do not close.
+- The muzzle the fight draws its shots from (`n._mz`) is the drawn gun's. Not held: seated, down, knocked over or getting up (no
+  gun is drawn then, as before for seated and dead). `WKP.hold.on=false` brings back the old hold.
+- Your own first-person guns are unchanged (their hands were set on 9 Dec).
+- Test and pictures: `DG_OUT=<folder> python3 tools/tests/gunhold.py` (six people before and after from the front, a quarter and
+  the side, two close; checks an aiming guard's muzzle).
+

@@ -38789,6 +38789,13 @@ const WKP={ready:false,err:0,fade:.25,cap:80,talk:{per:11,on:3.2},
   // a carried crate: where the hands go (from the chest, body frame: +x the person's left, +z ahead), the crate's centre and size
   carry:{L:[.2,-.1,.32],R:[-.2,-.1,.32]},crate:{at:[0,-.1,.32],s:.36},
   helm:.92,headY:.06,slim:.92,tex:false,sitF:.34,sitY:.56,
+  // how a long gun is held (11 Dec 2026, Matt: "the guns are being held wrong", with pictures of two-handed stances): the gun is
+  // set against the body, not hung from one hand, and both arms reach for it. Body frame: +x the person's left, +z ahead.
+  //  low: at rest and on the move, across the body, muzzle down and to the left (the grip from the chest, the gun's turn, dip
+  //       and cant); aim: the butt in the right shoulder's pocket (sho: from the shoulder joint; buttY: where on the butt), the
+  //       barrel along the aim; wr, wl: each wrist from the grip and from the fore-end (in the gun's frame); lroll: how far the
+  //       support hand turns under the fore-end; kick: a shot's push back (m) and muzzle rise
+  hold:{on:true,low:{at:[-.06,-.17,.22],yaw:.7,pitch:-.42,roll:.3},sho:[.05,.05,.06],buttY:0,aimK:.8,wr:[0,-.075,-.05],wl:[0,-.06,-.05],lroll:-.1,kick:[.035,.07],ease:9},
   clip:{}};
 // ---- loading the pack
 (async()=>{try{const be=document.getElementById('pplbin');if(!be||typeof DecompressionStream==='undefined')return;const bin=atob(be.textContent.trim()),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
@@ -38814,6 +38821,7 @@ void main(){vec4 w4=aW/max(aW.x+aW.y+aW.z+aW.w,1e-4);mat4 S=uBn[int(aJ.x+.5)]*w4
   for(const bd of B){const S=wpPose(bd,{c:'Pistol_Aim_Neutral',t:0},null,0),hi=H.bones.indexOf('hand_r'),m=S.subarray(hi*16,hi*16+16);
     const R=[m[0],m[1],m[2],m[4],m[5],m[6],m[8],m[9],m[10]],k=Math.cbrt(Math.abs(R[0]*(R[4]*R[8]-R[5]*R[7])-R[3]*(R[1]*R[8]-R[2]*R[7])+R[6]*(R[1]*R[5]-R[2]*R[4])))||1;
     // transpose (the inverse of a rotation): column-major 4x4
+    bd.hs=[m[0],m[1],m[2],m[4],m[5],m[6],m[8],m[9],m[10]];
     bd.gun=new Float32Array([R[0]/k/k,R[3]/k/k,R[6]/k/k,0,R[1]/k/k,R[4]/k/k,R[7]/k/k,0,R[2]/k/k,R[5]/k/k,R[8]/k/k,0,bd.W.hand_r[0],bd.W.hand_r[1],bd.W.hand_r[2],1])}
   return WKP.gl}
 // ---- small matrix helpers (column-major, as GL)
@@ -38853,6 +38861,35 @@ function wpIK(bd,ik,S){const N=WKP.H.bones,Wd=_wpW,P3=(m,o)=>{o[0]=m[12];o[1]=m[
     const R1=wpRotBetween([B[0]-A[0],B[1]-A[1],B[2]-A[2]],[E[0]-A[0],E[1]-A[1],E[2]-A[2]]);const A0=[A[0],A[1],A[2]];for(const i of[iu,il,ih])wpRotAbout(Wd[i],R1,A0);
     const B2=P3(Wd[il],[0,0,0]),C2=P3(Wd[ih],[0,0,0]),R2=wpRotBetween([C2[0]-B2[0],C2[1]-B2[1],C2[2]-B2[2]],[T[0]-B2[0],T[1]-B2[1],T[2]-B2[2]]);for(const i of[il,ih])wpRotAbout(Wd[i],R2,B2);
     for(const i of[iu,il,ih])wpM(S.subarray(i*16,i*16+16),Wd[i],bd.ibm[i])}}
+// ---- the hold: where the gun sits for what the person is doing, both arms brought to it, both hands turned to it. Returns the
+// gun's frame in the body's (column-major). Called straight after wpPose (it uses the pose's joints, _wpW).
+const _wpG=new Float32Array(16),_wpA3=new Float32Array(9),_wpB3=new Float32Array(9),_wpIKt={L:[0,0,0],R:[0,0,0]};
+function wp3(o,a,b){for(let c=0;c<3;c++)for(let r=0;r<3;r++)o[c*3+r]=a[r]*b[c*3]+a[3+r]*b[c*3+1]+a[6+r]*b[c*3+2];return o}
+function wpHold(bd,S,F,t,gm){const K=WKP.hold,N=WKP.H.bones,Wd=_wpW,ch=Wd[N.indexOf('spine_03')],sh=Wd[N.indexOf('upperarm_r')],act=F.act,
+    aim=act==='aim'||act==='raise'||act==='aimfire'||act==='crouch'?1:0,dt=clamp(t-(F._ght===undefined?t:F._ght),0,.1);
+  F._ght=t;F._gh=F._gh===undefined||IW_PPL.tfix!=null?aim:F._gh+(aim-F._gh)*Math.min(1,dt*K.ease);const e=F._gh*F._gh*(3-2*F._gh),lo=1-e;
+  let kick=0;if(F.shot!==undefined){const u=t-F.shot;if(u>=0&&u<.3)kick=Math.exp(-u*16)}
+  const yaw=K.low.yaw*lo,pitch=K.low.pitch*lo+clamp(F.aimP||0,-.7,.7)*K.aimK*e+kick*K.kick[1],roll=K.low.roll*lo,cp=Math.cos(pitch),
+    fx=Math.sin(yaw)*cp,fy=Math.sin(pitch),fz=Math.cos(yaw)*cp,xl=Math.hypot(fz,fx)||1;
+  // the gun's axes: z along the barrel, x to its left, y up; then the cant about the barrel
+  let ax=fz/xl,ay=0,az=-fx/xl,bx=fy*az-fz*ay,by=fz*ax-fx*az,bz=fx*ay-fy*ax;
+  if(roll){const c=Math.cos(roll),s2=Math.sin(roll),cx=ax*c+bx*s2,cy=ay*c+by*s2,cz=az*c+bz*s2;bx=bx*c-ax*s2;by=by*c-ay*s2;bz=bz*c-az*s2;ax=cx;ay=cy;az=cz}
+  const R=_wpA3;R[0]=ax;R[1]=ay;R[2]=az;R[3]=bx;R[4]=by;R[5]=bz;R[6]=fx;R[7]=fy;R[8]=fz;
+  const tail=gm&&gm._tail!==undefined?gm._tail:-.25,fore=gm&&gm._fore!==undefined?gm._fore:.22,fy0=gm&&gm._forey!==undefined?gm._forey:0,
+    P=(x,y,z,i)=>R[i]*x+R[3+i]*y+R[6+i]*z,G=_wpG;
+  // the grip: low, from the chest; aiming, so that the butt lies in the shoulder
+  for(let i=0;i<3;i++){const low=ch[12+i]+K.low.at[i],up=sh[12+i]+K.sho[i]-P(0,K.buttY,tail,i);G[12+i]=low*lo+up*e-R[6+i]*kick*K.kick[0]}
+  G[0]=ax;G[1]=ay;G[2]=az;G[3]=0;G[4]=bx;G[5]=by;G[6]=bz;G[7]=0;G[8]=fx;G[9]=fy;G[10]=fz;G[11]=0;G[15]=1;
+  // both arms to it
+  const T=_wpIKt;for(let i=0;i<3;i++){T.R[i]=G[12+i]+P(K.wr[0],K.wr[1],K.wr[2],i)-ch[12+i];T.L[i]=G[12+i]+P(K.wl[0],fy0+K.wl[1],fore+K.wl[2],i)-ch[12+i]}
+  wpIK(bd,T,S);
+  // both hands: the right as it grips in the aiming clip, turned with the gun; the left its mirror, rolled under the fore-end
+  const hs=bd.hs,B=_wpB3;
+  for(const sd of['R','L']){const ih=N.indexOf(sd==='R'?'hand_r':'hand_l'),j=bd.W[sd==='R'?'hand_r':'hand_l'],w=Wd[ih],o=ih*16;
+    if(sd==='R')wp3(B,R,hs);else{const c=Math.cos(K.lroll),s2=Math.sin(K.lroll),Q=[ax*c+bx*s2,ay*c+by*s2,az*c+bz*s2,bx*c-ax*s2,by*c-ay*s2,bz*c-az*s2,fx,fy,fz];wp3(B,Q,[hs[0],-hs[1],-hs[2],-hs[3],hs[4],hs[5],-hs[6],hs[7],hs[8]])}
+    for(let c=0;c<3;c++)for(let r=0;r<3;r++)S[o+c*4+r]=B[c*3+r];S[o+3]=S[o+7]=S[o+11]=0;S[o+15]=1;
+    for(let r=0;r<3;r++)S[o+12+r]=w[12+r]-(B[r]*j[0]+B[3+r]*j[1]+B[6+r]*j[2])}
+  return G}
 // ---- what a person is doing, as a clip
 function wpChoose(n,F,t){const A=F.an,act=F.act,sp=A?A.sp:0,ph=(F.ph||0)*1.7,armed=!!F._armed;let c='Idle_Loop',tt=t+ph,loop=true;
   if(n.fall||act==='die'){const D=F.die;return{c:'Death01',t:D?t-D.t0:9,loop:false}}
@@ -38897,6 +38934,8 @@ function wpDraw(H,rel,t){const g=wpInit(),P=g.P,L=(H.Pl.npc||[]).concat(H.guests
       const bd=g.B[(prHash('wpb'+(n.name||'')+i+(F.ph||0))&1)],s=wpChoose(n,F,t),st=F.wp||(F.wp={c:s.c,t0:t,p:null});
       if(st.c!==s.c){st.p={c:st.c,t:st.lt===undefined?0:st.lt,loop:st.loop};st.c=s.c;st.t0=t}st.lt=s.t;st.loop=s.loop;const k=st.p?clamp((t-st.t0)/WKP.fade,0,1):1;if(k>=1)st.p=null;
       const S=wpPose(bd,s,st.p,k,F.act==='carry'&&!(n.fall)?WKP.carry:null);
+      // a gun in both hands (not seated, not down)
+      let hG=null;if(WKP.hold.on&&F._armed&&s.c.indexOf('Sitting')!==0&&!(n.fall||F.act==='die'||F.act==='knockdown'||F.act==='getup'))try{hG=new Float32Array(wpHold(bd,S,F,t,iwGunMesh(F.L)))}catch(e){hG=null}
       // where: a death slides and turns the body as iwPeople's does
       let x=o.x,z=o.z,yaw=o.yaw;if((n.fall||F.act==='die')&&F.die){const D=F.die,u=t-D.t0,sm=q=>{q=clamp(q,0,1);return q*q*(3-2*q)};x+=D.dx*sm((u-.08)/.3);z+=D.dz*sm((u-.08)/.3);yaw=D.yaw0+(D.yawF-D.yaw0)*sm((u-.08)/.5)}
       const sc=F.sc||1,sw=sc*(F.bw||1)*WKP.slim,sit=s.c.indexOf('Sitting')===0;
@@ -38909,7 +38948,7 @@ function wpDraw(H,rel,t){const g=wpInit(),P=g.P,L=(H.Pl.npc||[]).concat(H.guests
       G.bindBuffer(G.ARRAY_BUFFER,bd.p);G.vertexAttribPointer(0,3,G.FLOAT,false,0,0);G.bindBuffer(G.ARRAY_BUFFER,bd.nn);G.vertexAttribPointer(1,3,G.FLOAT,false,0,0);G.bindBuffer(G.ARRAY_BUFFER,bd.j);G.vertexAttribPointer(2,4,G.UNSIGNED_BYTE,false,0,0);
       G.bindBuffer(G.ARRAY_BUFFER,bd.w);G.vertexAttribPointer(3,4,G.UNSIGNED_BYTE,true,0,0);G.bindBuffer(G.ARRAY_BUFFER,bd.r);G.vertexAttribPointer(4,1,G.UNSIGNED_BYTE,false,0,0);G.bindBuffer(G.ELEMENT_ARRAY_BUFFER,bd.ib);for(const pt of wpParts(F.L)){const r=bd.b.parts[pt];if(r&&r[1])G.drawElements(G.TRIANGLES,r[1],G.UNSIGNED_SHORT,r[0]*2)}drawn++;
       // the head's and the right hand's frames, for what goes on top (drawn with the mesh program after)
-      const hi=WKP.H.bones.indexOf('Head'),ri=WKP.H.bones.indexOf('hand_r');const ci=WKP.H.bones.indexOf('spine_03'),wc=_wpW[ci],wh=_wpW[ri];extra.push({n,F,o,bd,ch:[wc[12],wc[13],wc[14]],hr:[wh[12],wh[13],wh[14]],M:new Float32Array(_wpMM),Sh:new Float32Array(S.subarray(hi*16,hi*16+16)),Sr:new Float32Array(S.subarray(ri*16,ri*16+16)),x,z,yaw,sc,sw,sit})}}
+      const hi=WKP.H.bones.indexOf('Head'),ri=WKP.H.bones.indexOf('hand_r');const ci=WKP.H.bones.indexOf('spine_03'),wc=_wpW[ci],wh=_wpW[ri];extra.push({n,F,o,bd,ch:[wc[12],wc[13],wc[14]],hr:[wh[12],wh[13],wh[14]],M:new Float32Array(_wpMM),Sh:new Float32Array(S.subarray(hi*16,hi*16+16)),Sr:new Float32Array(S.subarray(ri*16,ri*16+16)),G:hG,x,z,yaw,sc,sw,sit})}}
   finally{G.disableVertexAttribArray(4);G.disableVertexAttribArray(3);G.bindBuffer(G.ELEMENT_ARRAY_BUFFER,null);curMesh=null;G.useProgram(PM.p)}
   // helmets and hair, guns (mesh program; the suit texture off)
   WKLS.skipP=false;try{if(PM.u.uTx)G.uniform4f(PM.u.uTx,0,0,0,0);WKLS.cur=0;
@@ -38920,9 +38959,9 @@ function wpDraw(H,rel,t){const g=wpInit(),P=g.P,L=(H.Pl.npc||[]).concat(H.guests
       if(F.act==='carry'&&!e.n.fall){const C=WKP.crate,sz=C.s;_wpM2.set([sz,0,0,0,0,sz,0,0,0,0,sz,0,e.ch[0]+C.at[0],e.ch[1]+C.at[1]-.52*sz,e.ch[2]+C.at[2],1]);wpM(MM,e.M,_wpM2);drawMesh(iwUnitCrate(),MM,DR_CT[((e.o&&e.o.i)||0)%5])}
       if(F.act==='drink'){_wpM2.set([.07,0,0,0,0,.11,0,0,0,0,.07,0,e.hr[0],e.hr[1]+.02,e.hr[2]+.05,1]);wpM(MM,e.M,_wpM2);_wpC[0]=.8;_wpC[1]=.7;_wpC[2]=.35;drawMesh(htUnit('cube'),MM,_wpC)}
       // no gun in the lap of someone sitting (the user, 9 Dec 2026: "has a gun in his lap")
-      if(F._armed&&!e.sit&&!(e.n.fall||F.act==='die')){wpM(_wpL,e.M,e.Sr);wpM(MM,_wpL,bd.gun);const gm=iwGunMesh(L0),mY=gm&&gm._muz?gm._muz[1]:.055,mZ=gm&&gm._muz?gm._muz[2]:IW_GUN_MZ;WKLS.hideOK=1;drawMesh(gm,MM,ONE3);WKLS.hideOK=0;
+      if(F._armed&&!e.sit&&!(e.n.fall||F.act==='die')&&(e.G||!WKP.hold.on)){if(e.G)wpM(MM,e.M,e.G);else{wpM(_wpL,e.M,e.Sr);wpM(MM,_wpL,bd.gun)}const gm=iwGunMesh(L0),mY=gm&&gm._muz?gm._muz[1]:.055,mZ=gm&&gm._muz?gm._muz[2]:IW_GUN_MZ;WKLS.hideOK=1;drawMesh(gm,MM,ONE3);WKLS.hideOK=0;
         // the muzzle in the place's frame
-        wpM(_wpL,e.Sr,bd.gun);const mx=_wpL[8]*mZ+_wpL[4]*mY+_wpL[12],my=_wpL[9]*mZ+_wpL[5]*mY+_wpL[13],mz=_wpL[10]*mZ+_wpL[6]*mY+_wpL[14];qRot(qAxis(0,1,0,e.yaw,_wpq3),mx*e.sw,my*e.sc,mz*e.sw,_wpv);const m=e.n._mz||(e.n._mz=[0,0,0]);m[0]=e.x+_wpv.x;m[1]=e.o.y+_wpv.y;m[2]=e.z+_wpv.z}}}
+        if(e.G)_wpL.set(e.G);else wpM(_wpL,e.Sr,bd.gun);const mx=_wpL[8]*mZ+_wpL[4]*mY+_wpL[12],my=_wpL[9]*mZ+_wpL[5]*mY+_wpL[13],mz=_wpL[10]*mZ+_wpL[6]*mY+_wpL[14];qRot(qAxis(0,1,0,e.yaw,_wpq3),mx*e.sw,my*e.sc,mz*e.sw,_wpv);const m=e.n._mz||(e.n._mz=[0,0,0]);m[0]=e.x+_wpv.x;m[1]=e.o.y+_wpv.y;m[2]=e.z+_wpv.z}}}
   finally{WKLS.skipP=true}
   WKP.n=drawn}
 // ---- in place of the old figures
@@ -38945,6 +38984,8 @@ const WGUN={on:true,
   fp:{gun:['g',.74,[-.045,-.04,-.02]],gun_rifle:['e',1.25,[-.045,-.04,-.02]],gun_shotgun:['p',.62,[-.045,-.04,-.02],'shot'],gun_pistol:['a',.38,[0,-.1,-.09],1,[.85,.85]],gun_pistolS:['k',.32,[0,-.06,-.04],'sil',[.85,.85]]},
   // people's guns by livery
   npc:{halcyon:'a',varkesh:'q',ostrova:'l',unbound:'r',company:'j',civ:'n'},npcLen:.62,slim:[.56,.66],
+  // where along the barrel (of the way from the grip to the muzzle) the other hand takes a person's gun
+  fore:.6,
   // how much of the faction colour the accent panels take (the rest is the body metal)
   acc:.15,
   // how far each old-style muzzle reaches past the kit gun's own
@@ -38967,7 +39008,7 @@ function wgMesh(id,len,pal,glow,off,muz,sl){off=off||[0,0,0];const SL=sl||WGUN.s
   // detailed): 1 a short shroud and lit tip, 'sil' the old silenced pistol's suppressor, 'shot' the old shotgun's emitter block
   if(muz&&!glow){const mz=G0.muz,yy=mz[1]*len*SL[1],zz=mz[2]*len-(WGUN.muzB[muz]||0),h=wgMuzzle(muz,pal);for(let k=0;k<h.d.length;k+=10){h.d[k+1]+=yy;h.d[k+2]+=zz}for(const x of h.d)g.d.push(x)}
   if(off[0]||off[1]||off[2])for(let i=0;i<g.d.length;i+=10){g.d[i]+=off[0];g.d[i+1]+=off[1];g.d[i+2]+=off[2]}
-  const m=g.upload();m._muz=[off[0],G0.muz[1]*len*SL[1]+off[1],G0.muz[2]*len+off[2]+(WGUN.muzL[muz]||0)];return MESH[key]=m}
+  const m=g.upload();m._muz=[off[0],G0.muz[1]*len*SL[1]+off[1],G0.muz[2]*len+off[2]+(WGUN.muzL[muz]||0)];m._tail=G0.tail*len+off[2];m._fore=G0.muz[2]*len*WGUN.fore+off[2];m._forey=G0.muz[1]*len*SL[1]+off[1]-.03;return MESH[key]=m}
 // your own guns
 {const o=bdGunMesh;bdGunMesh=function(k){if(wgOn()){const f=WGUN.fp[k];if(f)return wgMesh(f[0],f[1],wgPal(null,[.62,.64,.68],[.3,.32,.37],[.1,.11,.135],k==='gun_pistolS'?[.35,.9,1]:[.95,.6,.15]),false,f[2],f[3],f[4]);
     let vk={vent:'gun',vent_rifle:'gun_rifle',vent_shotgun:'gun_shotgun',vent_pistol:'gun_pistol'}[k];try{if(k==='vent_pistol'&&LR&&LR.bd&&LR.bd.wpn==='psword')vk='gun_pistolS'}catch(e){}if(vk){const f2=WGUN.fp[vk];return wgMesh(f2[0],f2[1],null,true,f2[2],f2[3],f2[4])}}
@@ -40067,7 +40108,7 @@ function sgSet(on){SGA.on=!!on;return SGA.on}
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'97fa6c0b5f',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'41f6a5f610',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
