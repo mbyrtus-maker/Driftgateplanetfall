@@ -41176,7 +41176,7 @@ function fwDraw(H,rel,t){const Pl=H.Pl;if(!Pl||!Pl.props)return;if(!Pl._fw||Pl._
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'2ba3627ebc',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'dccd3b8d96',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
@@ -43054,6 +43054,22 @@ function raDraw(H,rel,t){const k=H._raK||0;if(k<=0)return;const cube=htUnit('cub
       // the beam's patch on the deck, where it falls inside the room
       const fx=b.x+sx*2.6,fz=b.z+sz*2.6;if(fx>R.x0+.3&&fx<R.x1-.3&&fz>R.z0+.3&&fz<R.z1-.3){rel(fx,(R.y||0)+.03,fz,H.q,1.5,1,1.5);drawMesh(disc,MM,_raC,ZERO3,.13*k)}}}}
 {const o=DR_SITE.def.post;DR_SITE.def.post=function(H,rel,t){const r=o?o.apply(this,arguments):undefined;try{if(RA.on)raDraw(H,rel,t)}catch(e){lrErr(e)}return r}}
+
+//@src 996_cvline.js
+// ============================================================ a guest's ship follows its design line (Matt, 11 Dec 2026)
+// "I bought the Mastiff, but I'm in an Egret when I launched." A freeport yard sells another power's corvette (the Mastiff);
+// buying it moves the pilot's design line (P.faction) to Varkesh on the host, and the guest's page learns it from the sync.
+// But a guest's own ship (W.player) kept the line it was made with: only the host's buy set W.player.fac, and the guest's
+// W.player is its own, so the guest drew and statted an Egret (Halcyon's trait) while the host flew a Mastiff (Varkesh's),
+// and each sync knocked hull and shields between the two caps. The Freehold already had this check; now every line does.
+{WORLD_H.on(null,o=>function(dt){const r=o.apply(this,arguments);try{const P=S&&S.player,p=W&&W.player;
+  if(P&&p&&P.faction&&p.fac!==P.faction&&!S.unb){p.fac=P.faction;refreshPlayerStats()}}catch(x){frameErr('cvline',x)}return r},'996_cvline');}
+// "My shields and hull are flickering up and down" (Matt, 11 Dec 2026, Armour Bay fitted): refreshPlayerStats scales hull
+// by the new cap over the old one, but it does so in 08_world.js against the bare hull's cap, before 562_cvfit.js adds the
+// Armour Bay's +25%. So every refresh cut an armoured corvette's hull by a fifth and clamped its shield to the bare cap, and
+// the next sync from the host put them back. Here the scaling is redone against the fitted caps, once all layers have run.
+{const o=refreshPlayerStats;refreshPlayerStats=function(){const p=W&&W.player,old=p&&p.st,h=p&&p.hull,s=p&&p.shield;const r=o.apply(this,arguments);
+  try{if(p&&old&&p.st&&p.cls==='corvette'&&old.hull>0){p.hull=Math.min(p.st.hull,h*(p.st.hull/old.hull));p.shield=Math.min(p.st.sCap,s)}}catch(x){console.error(x)}return r}}
 
 //@src 17_main.js
 // ============================================================ main loop

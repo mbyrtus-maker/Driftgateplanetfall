@@ -8408,6 +8408,10 @@ Matt: "Make sure the player faction (once created) shows up on the allegiance or
   before; `src/persist/990_pfrel.js` adds the declared factions.
 - Code: `relSides`, `relBandX` and friends in `106_leaders.js`. Test: `tools/tests/pfrelboards.py` (on `test/index.html`).
 
+### A guest's corvette keeps its line and its Armour Bay (Matt, 11 Dec 2026; persistent test copy only)
+Matt: "I bought the Mastiff, but I'm in an Egret when I launched", then "My shields and hull are flickering up and down (I have an armour module loaded)". Two bugs, both fixed in `src/persist/996_cvline.js`; test `tools/tests/mp_cvline.py` (a Halcyon guest buys a Varkesh corvette at a freeport yard, fits an Armour Bay, launches).
+- **Wrong hull.** A freeport yard rolls each hull to one power's line; buying another power's corvette there moves the pilot's design line (`P.faction`) on the host, and the guest's pilot record follows by sync. But the guest's own ship (`W.player.fac`) kept the line it was made with (only the Freehold had a check for this), so the guest drew and statted an Egret while the host flew a Mastiff. Now every frame a pilot's own ship takes its pilot's line when the two differ (not in Unbound galaxies).
+- **Flicker.** `refreshPlayerStats` (08_world.js) scales hull by new cap over old cap against the bare hull's cap, before `562_cvfit.js` adds the Armour Bay's +25%; so each refresh cut an armoured corvette's hull by a fifth (1449 to 1159) and clamped its shield to the bare cap, and the host's next sync put them back. A layer redoes the scaling against the fitted caps after all layers have run. This also hit single-player corvettes (hull lost a fifth at each refresh, without a sync to put it back).
 ### The Jobs window keeps its size (Matt, 11 Dec 2026; persistent test copy only)
 Matt: "The filters on the jobs menus don't resize the entire screen its jarring. Just resize the jobs screen inside the window (so default
 to max size have open space when its smaller)." The dock window shrank to fit its contents, so a filter with few jobs pulled the whole
