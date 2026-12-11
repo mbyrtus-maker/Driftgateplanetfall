@@ -41176,7 +41176,7 @@ function fwDraw(H,rel,t){const Pl=H.Pl;if(!Pl||!Pl.props)return;if(!Pl._fw||Pl._
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'dc26730775',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'6465815b5f',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
@@ -43867,6 +43867,51 @@ function legpMine(){const me=cleanCall($('mpName').value);if(!me)return null;con
 {const o=legHtml;legHtml=function(){let h=o.apply(this,arguments);try{const m=legpMine();if(!m)return h;h=legpAutoBox(h.replace(LEGP_HULLSEL,''));const add=legpChoiceHtml(m.r,m.pkg),i=h.indexOf('<div style="margin-top:14px"><button type="button" class="btn sm" data-lgact="reset"');h=i>=0?h.slice(0,i)+add+h.slice(i):h+add}catch(e){console.error(e)}return h}}
 {const o=legSet;legSet=function(k,v){k=String(k);if(k!=='g2Pick'&&!/^cvMod[0-2]$/.test(k))return o.apply(this,arguments);const me=cleanCall($('mpName').value);if(!me)return;const d=legLoad(),r=legRec(me,d);if(!r)return;
   if(k==='g2Pick')r.g2Pick=v==='mods'?'mods':'parts';else{const a=legpMods(r.cvMods),i=+k.slice(5);if(CV_KEYS.includes(v))a[i]=v;r.cvMods=a}legSave(d)}}
+
+//@src persist/1017_nestshots.js
+// A guest's shots burn Brood nests (Matt, 11 Dec 2026: "Yes fix the shots"). Persistent galaxy copy only.
+// 466_creep.js counts a hit on a nest only from the host's own ship (b.src.isPlayer), and only while the host's own ship is low
+// over that planet (pfIn(W.player)). On the galaxy server every pilot is a guest, so nobody's shots hurt nests. Here, on the host,
+// a shot from a guest's ship (b.src.rp, the pilot's id) that crosses a nest in any open planet world hits it, with the same damage,
+// burn-back, regrowth and standing as the host's own shots; the burn is reported to that pilot. The host's own shots are left to
+// 466_creep.js, so nothing is counted twice. Nothing is made or moved: the ledger is untouched.
+function nsGuestHit(w,sid,L,b,dt){for(const n of L){const g=pfGas(sid)?coDeck(sid,n.x,n.z):coGround(sid,n.x,n.z);if(!pwSeg(b,dt,n.x,PF.Y+g+18,n.z,40))continue;
+    w.nh[n.i]=(w.nh[n.i]||CRP.nestHp)-(b.dmg||0);try{fxSpark&&fxSpark({x:n.x,y:PF.Y+g+20,z:n.z},'#d08cff',8)}catch(e){}
+    if(w.nh[n.i]<=0){w.nh[n.i]=CRP.nestHp;w.nk[n.i]=S.T+1800;w.creep=Math.max(0,w.creep-CRP.nestK);try{fxBoom&&fxBoom({x:n.x,y:PF.Y+g+20,z:n.z},50,'#c070ff')}catch(e){}
+      const pid=b.src.rp,msg=`Brood nest burned on ${PLANETS[sid].name}: the creep falls back.`;
+      try{keyFeed(pid,msg,'good')}catch(e){}
+      try{const P=(S.pilots||{})[pid];if(P)runAs(pid,()=>standWork(S.player,'neutral',3,'burning Brood nests'))}catch(e){console.error(e)}}
+    return true}
+  return false}
+{const o=shotsUpdate;shotsUpdate=function(dt){try{if(S&&S.glen==='persist'&&!NET.cl&&W&&W.shots&&W.shots.length&&PLANETS[W.sid]){const sid=W.sid,w=S.pw&&S.pw[sid];
+      if(w&&w.creep>0){const L=crpNests(sid,w);if(L.length){w.nh=w.nh||{};w.nk=w.nk||{};
+        for(let i=W.shots.length-1;i>=0;i--){const b=W.shots[i];if(!(b&&b.src&&b.src.rp&&!b.src.isPlayer))continue;if(!(b.y<PF.Y/2))continue;
+          if(nsGuestHit(w,sid,L,b,dt))W.shots.splice(i,1)}}}}}catch(e){console.error(e)}return o.apply(this,arguments)}}
+
+//@src persist/1020_recruits.js
+// Recruits for a guest on the galaxy server (Matt, 11 Dec 2026: hiring "tells me I need to recruit from a colony"). Persistent
+// galaxy copy only. Hiring a crew takes a recruit (487_colcrew.js, as designed: crews come from colonies). How many recruits a
+// ship carries was read from the host's own ship (W.player), so on the server a guest's hold was the server's idle ship's, not
+// theirs. Here it is the pilot's own ship (cargo / 10, at least 2), host or guest.
+{const o=crpHold;crpHold=function(P){try{if(S&&S.glen==='persist'&&P&&P.cls){const st=shipStats(P.faction,P.cls,P.tiers,P.tune);if(st&&st.cargo>0)return Math.max(2,Math.floor(st.cargo/10))}}catch(e){console.error(e)}return o.apply(this,arguments)}}
+
+//@src persist/1023_surfacts.js
+// A guest's dock actions at a colony, a rig or a hidden market (Matt, 11 Dec 2026: "Company screen while docked on a colony, for
+// the space depot when I go to hire 'You are not docked here anymore' ... I should be able to run my company from any docked
+// position"). Persistent galaxy copy only.
+// The host's 'act' handler (15_multiplayer_dev.js) only takes a guest docked at a station, a lair or an outpost, and the
+// company shortcut (256_mpfix.js) only a guest who is not docked; 448_colonies.js, 442_planetres.js and 466_creep.js count a
+// colony, rig or hidden-market pad as docked, so a guest landed there fell between the two and every action was refused: hiring
+// for a base from the Company screen, Take aboard for recruits, the colony's store. Here the host runs them for that guest as it
+// does at a station (runAs, dockAction, the answer and a sync back), while the place they are landed at still exists. What each
+// action allows is dockAction's own rule, as for the host.
+function saPlace(P){if(!P)return false;if(P.docked==='col')return!!coById(P.colId);if(P.docked==='rig')return!!prRig(P.rigId);if(P.docked==='hmk')return!!hmOf(P.hmSid);return false}
+{const o=hostRecv;hostRecv=function(L,m){try{if(S&&S.glen==='persist'&&m&&m.t==='act'){const c=MP.cl[L.peer],P=c&&c.ready&&S.pilots&&S.pilots[c.pid];
+      if(P&&(P.docked==='col'||P.docked==='rig'||P.docked==='hmk')){const pid=c.pid;
+        if(!saPlace(P)){send(L,{t:'actr',err:'You are not docked here any more.'});return}
+        let err='';const r0=P.route;try{err=runAs(pid,()=>{dockErr='';dockAction(m.act,String(m.arg||''));return dockErr})}catch(x){err='That did not work.';frameErr('guest dock action',x)}
+        send(L,P.route!==r0?{t:'actr',err,route:P.route||null}:{t:'actr',err});sendPR(c,false,true);send(L,syncMsg(c));return}}}catch(x){frameErr('guest surface action',x)}
+  return o.apply(this,arguments)}}
 
 //@src 17_main.js
 // ============================================================ main loop
