@@ -39643,6 +39643,35 @@ function legDevFill(){const s=$('dvAch');if(!s)return;const v=s.value,X=(S&&S.pl
 {const o=hostRecv;hostRecv=function(L,m){if(!(m&&m.t==='dev'&&m.k==='lach'&&NET.host))return o.apply(this,arguments);const c=MP.cl[L&&L.peer],pid=c&&c.pid,P=pid&&S.pilots&&S.pilots[pid];if(!P)return;
   if($('dev').hidden){netMsg(pid,'flash','Developer tools are off: the host has to open the developer panel (Ctrl+Alt+D) first.');return}
   let r='';try{r=legDevAch(P,String(m.cmd||''),String(m.id||'').slice(0,24))}catch(e){console.error(e);r='That failed on the host.'}if(r)netMsg(pid,'flash',r)}}
+// ---- the Wraith's unlock screen (Matt, 11 Dec 2026: "Unlocking it needs a special screen showing it animated in front of you
+// spinning"). The first time a callsign's pilot is at Legend level 10, a full-screen reveal shows the Wraith turning in front of
+// you (the shipyard's own model renderer, 229_start2's stDraw), with what it is and where to take it. Once per callsign on the
+// device (rec.wraithSeen); a guest sees it on their own screen. Click, Enter, Space or Esc closes it.
+let lgwT=0,lgwRaf=0;
+function legWraithSeen(P){try{const r=legPeek(P.name);return!!(r&&r.wraithSeen)}catch(e){return true}}
+function legWraithMark(P){try{const d=legLoad(),r=legRec(P.name,d);if(r){r.wraithSeen=Date.now();legSave(d)}}catch(e){}}
+function legWraithShow(P){let el=$('lgWraith');if(el&&!el.hidden)return;if(!el){el=document.createElement('div');el.id='lgWraith';document.body.appendChild(el)}
+  const sparks=Array.from({length:24},(_,i)=>`<i style="--a:${i*15}deg;--d:${(i%4)*.09}s"></i>`).join(''),C=CLASSES.wraith;
+  el.innerHTML=`<div class="lgw"><div class="lgk1">✦ Legend level ${LEGA.wraith} · Legendary Ace</div><div class="lgk2">The Wraith is yours</div><div class="lgsp">${sparks}<canvas id="lgwCv"></canvas></div>
+    <div class="lgk3">${esc(C.desc||'')}</div><div class="lgk4">Take it free at any shipyard: Ship → Fighters → Wraith.</div><button type="button" class="btn pri" id="lgwGo">Continue</button></div>`;
+  el.hidden=false;void el.offsetWidth;el.classList.add('on');try{document.exitPointerLock&&document.exitPointerLock()}catch(e){}try{SFX.rankUp?SFX.rankUp():SFX.ping&&SFX.ping()}catch(e){}
+  const t0=performance.now(),spin=()=>{lgwRaf=0;const cv=$('lgwCv');if(!cv||el.hidden)return;const w=cv.clientWidth,h=cv.clientHeight;
+    if(w&&h&&typeof shipMesh==='function'){if(cv.width!==Math.round(w*DPR)){cv.width=Math.round(w*DPR);cv.height=Math.round(h*DPR)}const c=cv.getContext('2d');c.setTransform(DPR,0,0,DPR,0,0);c.clearRect(0,0,w,h);
+      try{const d=shipMesh(P.faction||'halcyon','wraith').hull.data,t=(performance.now()-t0)/1000,k=Math.min(1,t/1.2),a=t*.9,q=qMul(qAxis(1,0,0,.32+.12*Math.sin(t*.7),q0()),qAxis(0,1,0,a,q0()),q0()),s=Math.min(w,h)*.47/stR(d)*(.55+.45*(1-Math.pow(1-k,3)));stDraw(c,d,q,w/2,h/2,s,1)}catch(e){}}
+    lgwRaf=requestAnimationFrame(spin)};spin();
+  const close=()=>{if(el.hidden)return;el.classList.remove('on');setTimeout(()=>{el.hidden=true;if(lgwRaf)cancelAnimationFrame(lgwRaf);lgwRaf=0},350);removeEventListener('keydown',key,true)},
+    key=e=>{if(['Enter','Space','Escape'].includes(e.code)){e.preventDefault();e.stopPropagation();close()}};
+  $('lgwGo').onclick=close;el.onclick=e=>{if(e.target===el)close()};setTimeout(()=>addEventListener('keydown',key,true),600)}
+// watched once a second while you fly or sit docked, so every way of reaching level 10 (an achievement in play, the cheat, a
+// guest's sync from the host, a pilot already there) shows it once
+{HUD_H.on(null,o=>function(){const r=o.apply(this,arguments);try{const now=performance.now();if(now-lgwT>1000){lgwT=now;const P=S&&S.player;
+  if(running&&P&&P.name&&P.px&&!S.training&&!S.unb&&legLvOf(P)>=LEGA.wraith&&!legWraithSeen(P)){legWraithMark(P);legWraithShow(P)}}}catch(e){}return r},'958_legendach.js')}
+{const st=document.createElement('style');st.textContent=`#lgWraith{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 45%,rgb(34,26,8),rgb(3,5,11) 70%);opacity:0;transition:opacity .45s}#lgWraith[hidden]{display:none}#lgWraith.on{opacity:1}
+#lgWraith .lgw{text-align:center;max-width:760px;width:92vw;transform:scale(.85);transition:transform .6s cubic-bezier(.2,1.4,.4,1)}#lgWraith.on .lgw{transform:scale(1)}
+#lgWraith .lgk1{font:800 15px/1 var(--mono,monospace);letter-spacing:.26em;text-transform:uppercase;color:#ffe9a6}#lgWraith .lgk2{font:900 46px/1.1 var(--f-display,sans-serif);color:#f0c850;text-shadow:0 0 26px rgba(240,200,80,.75);margin:10px 0 4px;letter-spacing:.06em}
+#lgWraith .lgsp{position:relative;height:min(46vh,420px);margin:6px 0}#lgWraith canvas{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 0 22px rgba(240,200,80,.35))}
+#lgWraith .lgsp i{position:absolute;left:50%;top:50%;width:3px;height:34%;transform-origin:50% 0;transform:rotate(var(--a));background:linear-gradient(rgba(240,200,80,.0),rgba(240,200,80,.22) 40%,rgba(240,200,80,0));animation:lgray 3.2s ease-in-out infinite;animation-delay:var(--d)}@keyframes lgray{50%{opacity:.35}}
+#lgWraith .lgk3{font-size:14px;color:var(--ivory,#eee);opacity:.85;margin:4px auto 6px;max-width:620px}#lgWraith .lgk4{font-size:13px;color:#ffe9a6;margin-bottom:14px}#lgWraith .btn{width:auto;min-width:180px}`;document.head.appendChild(st)}
 
 //@src 17_main.js
 // ============================================================ main loop

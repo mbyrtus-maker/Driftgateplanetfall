@@ -7455,4 +7455,9 @@ level (and lose start perks above it). Their wins are kept as Victories (`wins`,
 - Tests: `tools/tests/legend_ach.py` (both builds, 15 checks); `tools/tests/persist_server_dev.js` gains three (the cheat reaches
   level 10 and the Wraith on the server; both survive a galaxy reset in `pilots.json`); `tools/tests/legend.py`'s fixture now holds
   achievements instead of a raw `bp`.
+- **The unlock screen** (Matt: "Unlocking it needs a special screen showing it animated in front of you spinning"): the first time a
+  callsign's pilot is at Legend level 10, a full-screen reveal shows the Wraith turning (the shipyard's model renderer, growing in
+  as it appears), with its description and "Take it free at any shipyard". Once per callsign on the device (`rec.wraithSeen`),
+  checked once a second from the HUD, so it shows however level 10 is reached (play, the cheat, a guest's sync). Click, Enter,
+  Space or Esc closes it. Test: `legend_ach.py` (shows, closes, stays closed).
 - Not done: the storyline objective (the Pilot XP design doc) for the Wraith at Legend level 10.
