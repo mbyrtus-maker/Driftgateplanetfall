@@ -2559,7 +2559,7 @@ const force={};takeFrom(EC,[st]);inv.addAll(force,EC);S.events.push({id:S.nextId
         Rs.shield=0;Rs.hull-=lfRate('hit',tk,sk)*Rs.hMax*DT;
         if(Rs.hull<=0){if(Rs.kind==='depot'){if(Rs.owner!=='brood'&&t.side!=='brood'){const g=garrison(Rs),n=capLoads(sid,t.side);if(n>=g){useLoads(sid,t.side,g,Rs);captureDepot(sid,t.side)}else if(n>0||fOwn(t))Rs.hull=1;else razeStation(sid,t.side)}else razeStation(sid,t.side)}else if(Rs.kind==='free')razeStation(sid,'brood');else Rs.hull=1}}}
     if(isCar(t)&&hit>0&&(t.wing||[]).length){const lw=(sid===own&&Rs&&hostileStationAt(sid,t.side)?LF.wing[tk+'>'+lfStKey(Rs)]:LF.wing[tk+'>duel'])||0;for(let i=t.wing.length-1;i>=0;i--)if(Math.random()<lw*DT)wingLose(t,S.sectors[own])}
-    if(hit){t.fightT=S.T;t.hull-=hit*(typeof cupShTake==='function'?cupShTake(t):1);   /* (11 Dec 2026) a shield upgrade: the live share of the hull damage it still takes */if(t.hull<=0)killFrigateToken(t,'in battle')}else t.hull=Math.min(hM,t.hull+hM*.03)}
+    if(hit){t.fightT=S.T;t.hull-=hit*(typeof cupShTake==='function'?cupShTake(t):1);   /* (11 Dec 2026) a shield upgrade: the live share of the hull damage it still takes */if(t.hull<=0)killFrigateToken(t,'in battle')}}   /* (Matt, 11 Dec 2026) no free heal out of sight (was +3% a tick unhit): capitals repair only at a friendly Depot or Station (936_yardrep.js) or, Varkesh, out of combat (103_factions.js) */
   // outposts: a capital carrying an assault load breaks a hostile outpost's guns at the measured rate, then lands its assault
   for(const t of S.frigates.slice()){const own=t.side==='player'?'player':t.side;if(t.live||t.hull<=0||!(aAvail(t)>0)||frigatesIn(t.sector).some(o=>hostE(t.side,o))){t.hold=0;continue}
     const oid=OUT_BY_SECTOR[t.sector],o=oid&&S.outposts[oid];if(!o||!o.owner||WORLDS[t.sector]||!(fOwn(t)?hostile(t.side,o.owner):fightsAt(t.side,o.owner))||(own==='player'&&!!S.player.sworn&&o.owner===S.player.sworn)||outLockBars(t.sector,own)){t.hold=0;continue}
@@ -10043,11 +10043,13 @@ function driftLat(e){return clamp(Math.pow(DRIFT.ref/shipDriftMass(e),DRIFT.exp)
 {const o=handling;handling=function(e){const h=o.apply(this,arguments);if(!e||!e.isPlayer||!S||!S.player)return h;return Object.assign({},h,{lat:driftLat(e)})}}
 // ---- Varkesh hulls repair themselves slowly (3 Nov 2026): every Varkesh-built ship (its AI ships, and a pilot flying a
 // Varkesh design line) regains hull a few seconds after it was last hit; capitals more slowly, and off-screen too
-const VK_REGEN={k:.004,cap:.0012,delay:8};
+// (Matt, 11 Dec 2026: "Varkesh self healing hull should only start when out of combat") the repair waits 30 s clear of any hit
+// (capitals: of any fight, fightT), live and out of view alike; it was 8 s live and 32 s out of view
+const VK_REGEN={k:.004,cap:.0012,delay:30};
 function vkRegen(e){return e&&e.type==='ship'&&e.alive&&e.fac==='varkesh'&&e.side!=='pirate'&&e.side!=='brood'}
-{WORLD_H.on(null,o=>function(dt){const r=o.apply(this,arguments);try{if(W&&!NET.cl)for(const e of W.ents){if(!vkRegen(e)||W.t-e.lastHit<VK_REGEN.delay||!e.st||e.hull>=e.st.hull)continue;
+{WORLD_H.on(null,o=>function(dt){const r=o.apply(this,arguments);try{if(W&&!NET.cl)for(const e of W.ents){if(!vkRegen(e)||W.t-e.lastHit<VK_REGEN.delay||!e.st||e.hull>=e.st.hull)continue;if(e.tok&&e.tok.fightT!=null&&S.T-e.tok.fightT<VK_REGEN.delay)continue;
   e.hull=Math.min(e.st.hull,e.hull+e.st.hull*(e.role==='frigate'?VK_REGEN.cap:VK_REGEN.k)*dt)}}catch(err){}return r},'103_factions');}
-{TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(!NET.cl)for(const t of S.frigates||[]){if(t.live||t.side!=='varkesh'||!(t.hull>0))continue;const mx=capHullMax(t);if(t.hull<mx&&S.T-(t.fightT||-1e9)>VK_REGEN.delay*4)t.hull=Math.min(mx,t.hull+mx*VK_REGEN.cap*10)}}catch(err){}return r},'103_factions');}
+{TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(!NET.cl)for(const t of S.frigates||[]){if(t.live||t.side!=='varkesh'||!(t.hull>0))continue;const mx=capHullMax(t);if(t.hull<mx&&(t.fightT==null||S.T-t.fightT>VK_REGEN.delay))t.hull=Math.min(mx,t.hull+mx*VK_REGEN.cap*10)}}catch(err){}return r},'103_factions');}
 
 
 //@src 106_leaders.js
@@ -40579,27 +40581,64 @@ PX_ACH.push(
 // Matt: "allow Depots and shipyards to repair friendly capitals that sit in their rings" ("Build it.").
 // A power's (or a pilot's) capital holding in a system with its own side's Depot or Station, not travelling and 30 s clear of
 // any fight, regains hull every strategic tick (10 s), live and out of view alike. Rates are fractions of its full hull a tick:
-// a Depot by level (YREP.dep), a Station, home system or the side's shipyard system YREP.yard (half hull to full in about
-// 10 minutes). Live, the capital must be within YREP.ring metres of the station. Shields recharge on their own already.
+// a Depot by level (YREP.dep), a Station, home system or the side's shipyard system YREP.yard (empty to full in about 3 minutes). Live, the capital must be within YREP.ring metres of the station. Shields recharge on their own already.
 // Economy rule: the yard crew fit Alloy Plate from that base's own store, 1 for each tenth of the capital's hull put back;
 // spent plate goes to the drift (subBurn, as station sub-target repair), so the ledger stays exact. No plate, no repair.
 // Live, the entity's hull is repaired (the token takes it when the world unloads, 08_world.js).
 // The Brood and the Unbound don't use it (Bloom Nodes and lairs aren't yards). Varkesh's self-repair (103_factions.js) stacks.
-const YREP={calm:30,dep:[.004,.005,.006,.007],yard:.0085,ring:6000,per:.1,cost:{plate:1}};
+// (Matt, 11 Dec 2026: "they should fully repair in a matter of a few minutes not 10+") empty to full: L1 Depot 6 min, L2 5, L3 4,
+// L4 3.5, a Station or yard 3 (was 0.4-0.85% a tick)
+const YREP={calm:30,dep:[.028,.033,.042,.048],yard:.056,ring:6000,per:.1,cost:{plate:1}};
 function yrepBase(t){if(!t||t.side==='brood'||t.side==='pirate')return null;const R=S.stations&&S.stations[t.sector];
   if(!R||R.owner!==t.side||!(R.hull>0)||R.kind==='free'||R.kind==='hive'||R.kind==='haven')return null;return R}
 function yrepRate(t,R){const f=t.side,y=S.yards&&S.yards[f];if(R.kind!=='depot'||(y&&y.sector===t.sector)||R.pst)return YREP.yard;
   return YREP.dep[Math.max(1,Math.min(4,depotLevel(R)))-1]}
 function yrepTick(){if(NET.cl||!S||S.training)return;
-  for(const t of S.frigates||[]){if(!(t.hull>0)||t.dest)continue;const R=yrepBase(t);if(!R)continue;if(t.fightT!=null&&S.T-t.fightT<YREP.calm)continue;
+  for(const t of S.frigates||[]){if(!(t.hull>0)||(t.dest&&t.dest!==t.sector))continue;const R=yrepBase(t);if(!R)continue;if(t.fightT!=null&&S.T-t.fightT<YREP.calm)continue;
     const E=t.live?frigEnt(t):null,w=WORLDS[t.sector];let cur,mx;
     if(E){if(!E.st||(E.lastHit!==undefined&&w&&w.t-E.lastHit<YREP.calm))continue;const SE=w&&w.stationEnt;if(SE&&Math.hypot(E.x-SE.x,E.y-SE.y,E.z-SE.z)>YREP.ring)continue;cur=E.hull;mx=E.st.hull}
     else{cur=t.hull;mx=capHullMax(t)}
     if(!(mx>0)||cur>=mx)continue;
-    const add=Math.min(mx-cur,mx*yrepRate(t,R));t.yrAcc=(t.yrAcc||0)+add/mx;
-    if(t.yrAcc>=YREP.per){const src=storeOf(R);if(!src||!subBurn(src,YREP.cost)){t.yrAcc-=add/mx;continue}t.yrAcc-=YREP.per;t.yrPlate=(t.yrPlate||0)+1}
+    const add=Math.min(mx-cur,mx*yrepRate(t,R));
+    // paid up front: each plate buys a tenth of the hull; no plate in the store, no repair
+    if((t.yrAcc||0)<add/mx-1e-9){const src=storeOf(R);if(!src||!subBurn(src,YREP.cost))continue;t.yrAcc=(t.yrAcc||0)+YREP.per;t.yrPlate=(t.yrPlate||0)+1}t.yrAcc-=add/mx;
     if(E)E.hull=Math.min(mx,E.hull+add);else t.hull=Math.min(mx,cur+add)}}
 TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{yrepTick()}catch(e){frameErr('yard repair',e)}return r},'936_yardrep');
+
+//@src 939_capretreat.js
+// ============================================================ capitals retreat at 40% (Matt, 11 Dec 2026)
+// Matt: "Capitals should retreat when they only have 40% left of hull+shields. Unless their assault calculation shows they are
+// above 50% win rate. So two calcs (oh look I'm at 40% hull+shields) (odds of winning <= 50 then retreat else fight!) Brood
+// never retreat."
+// Every strategic tick (10 s), live and out of view, a power's capital (not a pilot's, not the Brood's; the Unbound keep their
+// own rule, home under 55%: pirOrders) checks its hull and shields against full. Live that is the ship's hull + shields; out of
+// view only hull is tracked (the off-screen tables put the damage straight on the hull, shields folded in), so hull alone.
+// At CRT.at or under it reckons its side's odds in the system from the live tables (lfOdds: its side's capitals there against
+// the hostile capitals and a hostile station there). At CRT.odds or under, or with nothing hostile left (it goes to be
+// repaired), it retreats: it heads for the nearest friendly Depot or Station (yard repair, 936_yardrep.js) and stays there
+// until repaired to CRT.back. Above CRT.odds it fights on and checks again the next tick.
+// Capitals get no other repair (the old free +3% a tick out of sight is gone), except Varkesh's own out of combat.
+const CRT={at:.4,odds:.5,back:.9};
+function crtFrac(t){const E=t.live?frigEnt(t):null;if(E&&E.st)return(Math.max(0,E.hull)+Math.max(0,E.shield||0))/Math.max(1,E.st.hull+(E.st.sCap||0));
+  return Math.max(0,t.hull)/Math.max(1,capHullMax(t))}
+function crtHull(t){const E=t.live?frigEnt(t):null;return E&&E.st?E.hull/Math.max(1,E.st.hull):t.hull/Math.max(1,capHullMax(t))}
+function crtFoes(t){const B=[];for(const o of S.frigates||[])if(o!==t&&o.hull>0&&o.sector===t.sector&&hostE(t.side,o))B.push(lfCapUnit(o));
+  const R=S.stations[t.sector];if(R&&R.hull>0&&hostileStationAt(t.sector,t.side)){const u=lfStUnit(R);if(u)B.push(u)}return B}
+function crtOdds(t){const B=crtFoes(t);if(!B.length)return null;const A=(S.frigates||[]).filter(o=>o.hull>0&&o.sector===t.sector&&o.side===t.side).map(lfCapUnit);
+  try{const r=lfOdds(A,B);return r&&isFinite(r.p)?r.p:.5}catch(e){return .5}}
+function crtHome(t){let best=null,bh=1e9;for(const k in S.stations){const R=S.stations[k];if(!R||R.owner!==t.side||!(R.hull>0)||R.kind==='free')continue;
+    const h=HOP[k]&&HOP[k][t.sector];if(h!=null&&h<bh){bh=h;best=k}}return best||capBase(t)}
+function crtSide(t){return!!t&&FAC_IDS.includes(t.side)&&!fOwn(t)&&!t.dummy}
+function crtTick(){if(NET.cl||!S||S.training)return;
+  for(const t of S.frigates||[]){if(!(t.hull>0)||!crtSide(t)){if(t.crt)delete t.crt;continue}
+    if(t.crt){if(t.sector===t.crt&&crtHull(t)>=CRT.back){delete t.crt;continue}
+      const R=S.stations[t.crt];if(!R||R.owner!==t.side||!(R.hull>0))t.crt=crtHome(t);if(t.dest!==t.crt){t.dest=t.crt;t.jumpTo=null;t.call=null}continue}
+    if(crtFrac(t)>CRT.at)continue;const p=crtOdds(t);t.crtP=p;if(p!=null&&p>CRT.odds)continue;
+    t.crt=crtHome(t);t.crtT=S.T;S.crtN=(S.crtN||0)+1;t.dest=t.crt;t.jumpTo=null;t.call=null;
+    if(t.sector!==t.crt&&(friendSide(t.side)||covered(t.sector)))feed(`${fShort(t.side)} ${capName(t).toLowerCase()} ${t.name} is badly damaged and falls back to ${DEF[t.crt].name} for repairs.`,friendSide(t.side)?'warn':'news')}}
+TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{crtTick()}catch(e){frameErr('capital retreat',e)}return r},'939_capretreat');
+// a retreating capital's orders are its repair base (outermost, over the capital groups' orders)
+{const o=frigOrders;frigOrders=function(t){if(t&&t.crt&&crtSide(t))return t.crt;return o.apply(this,arguments)}}
 
 //@src 958_legendach.js
 // ============================================================ Legend points from achievements; Victories on their own (Matt, 11 Dec 2026)
