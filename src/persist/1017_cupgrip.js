@@ -11,26 +11,37 @@
 // rolled about its own line (wrist to knuckles) until the index knuckle is above the little finger's, thumb up, as a mug is
 // held (PCUP.roll: how much of that turn, 0 to 1).
 const PCUP={on:true,r:.032,h:.1,back:.034,palm:.034,up:.012,roll:1};
-let _pcF=null;
-{const o=wpChoose;wpChoose=function(n,F){const s=o.apply(this,arguments);_pcF=PCUP.on&&F&&F.act==='drink'&&!n.fall&&s&&s.c.indexOf('Sitting')===0?F:null;return s}}
+// In a sip (984_barchat.js's bxSipK, 0 to 1) the hand is turned further, as a person drinks from a mug (Matt's references,
+// 11 Dec 2026: "Sip is wrong, your hold is close"): the knuckles face forward with the fingers curled in toward the face, the
+// thumb on top, and the cup in front of the mouth, its top tipped back to the lips (PCUP.sip: d the hand's line, u the line up
+// the fist, little finger to index, both in the body's frame: +x the person's left, +z ahead). The arm's reach then takes the
+// wrist to PCUP.sip.wrist (from the chest), which puts the cup's rim at the lips.
+PCUP.sip={d:[.3,.5,.87],u:[-.25,.87,-.5],wrist:[-.06,.25,.19]};
+let _pcF=null,_pcE=0;
+{const o=wpChoose;wpChoose=function(n,F,t){if(_pcMouth0)BXC.sip.mouth=PCUP.on?PCUP.sip.wrist:_pcMouth0;const s=o.apply(this,arguments);_pcF=PCUP.on&&F&&F.act==='drink'&&!n.fall&&s&&s.c.indexOf('Sitting')===0?F:null;
+  _pcE=_pcF&&s.c==='Sitting_Idle_Loop'&&typeof bxSipK==='function'&&!BXC.off?bxSipK(F,IW_PPL.tfix!=null?IW_PPL.tfix:t):0;return s}}
+const _pcMouth0=typeof BXC==='object'?BXC.sip.mouth:null;
 const _pcR=new Float32Array(9);
-function pcRollHand(bd,S){const N=WKP.H.bones,ih=N.indexOf('hand_r'),b=bd.b.bones,fg=bd.fg,W=_wpW[ih];if(ih<0||!W)return;
+function pcRollHand(bd,S,e){const N=WKP.H.bones,ih=N.indexOf('hand_r'),b=bd.b.bones,fg=bd.fg,W=_wpW[ih];if(ih<0||!W)return;
   const k=[0,0,0],P=i=>[_wpW[i][12],_wpW[i][13],_wpW[i][14]],F=[];let n=0,ix=null,pk=null;
   for(let i=WKP.nb;i<b.length;i++){const f=fg[i];if(!f||!f.r)continue;F.push(i);if(f.k)continue;const w=_wpW[i];k[0]+=w[12];k[1]+=w[13];k[2]+=w[14];n++;
     if(/^index/.test(b[i].n))ix=P(i);else if(/^pinky/.test(b[i].n))pk=P(i)}
-  if(!n||!ix||!pk)return;const o=[W[12],W[13],W[14]],L=a=>Math.hypot(a[0],a[1],a[2]),
-    d=[k[0]/n-o[0],k[1]/n-o[1],k[2]/n-o[2]],dl=L(d)||1;d[0]/=dl;d[1]/=dl;d[2]/=dl;
-  const pj=a=>{const t=a[0]*d[0]+a[1]*d[1]+a[2]*d[2];return[a[0]-d[0]*t,a[1]-d[1]*t,a[2]-d[2]*t]},a=pj([ix[0]-pk[0],ix[1]-pk[1],ix[2]-pk[2]]),g=pj([0,1,0]);
-  if(L(a)<1e-4||L(g)<.15)return;
-  // the angle from a to g about d
-  const cr=[a[1]*g[2]-a[2]*g[1],a[2]*g[0]-a[0]*g[2],a[0]*g[1]-a[1]*g[0]],ang=Math.atan2(cr[0]*d[0]+cr[1]*d[1]+cr[2]*d[2],a[0]*g[0]+a[1]*g[1]+a[2]*g[2])*PCUP.roll;
-  const c=Math.cos(ang),sn=Math.sin(ang),t=1-c,[x,y,z]=d,R=_pcR;
-  R[0]=t*x*x+c;R[1]=t*x*y+sn*z;R[2]=t*x*z-sn*y;R[3]=t*x*y-sn*z;R[4]=t*y*y+c;R[5]=t*y*z+sn*x;R[6]=t*x*z+sn*y;R[7]=t*y*z-sn*x;R[8]=t*z*z+c;
+  if(!n||!ix||!pk)return;const o=[W[12],W[13],W[14]],L=a=>Math.hypot(a[0],a[1],a[2]),Nn=a=>{const l=L(a)||1;return[a[0]/l,a[1]/l,a[2]/l]},
+    X=(a,c)=>[a[1]*c[2]-a[2]*c[1],a[2]*c[0]-a[0]*c[2],a[0]*c[1]-a[1]*c[0]],Dt=(a,c)=>a[0]*c[0]+a[1]*c[1]+a[2]*c[2],
+    pj=(a,d)=>{const t=Dt(a,d);return[a[0]-d[0]*t,a[1]-d[1]*t,a[2]-d[2]*t]};
+  const d=Nn([k[0]/n-o[0],k[1]/n-o[1],k[2]/n-o[2]]),a0=pj([ix[0]-pk[0],ix[1]-pk[1],ix[2]-pk[2]],d);if(L(a0)<1e-4)return;const a=Nn(a0);
+  // the target: at rest the same line, the fist rolled thumb up (PCUP.roll of the way); in a sip, PCUP.sip's turn
+  const g=pj([0,1,0],d),ur=L(g)<.15?a:Nn([a[0]+(Nn(g)[0]-a[0])*PCUP.roll,a[1]+(Nn(g)[1]-a[1])*PCUP.roll,a[2]+(Nn(g)[2]-a[2])*PCUP.roll]),
+    Q=PCUP.sip,ds=Nn(Q.d),us=Nn(pj(Q.u,ds)),dt=Nn([d[0]+(ds[0]-d[0])*e,d[1]+(ds[1]-d[1])*e,d[2]+(ds[2]-d[2])*e]),
+    ut=Nn(pj([ur[0]+(us[0]-ur[0])*e,ur[1]+(us[1]-ur[1])*e,ur[2]+(us[2]-ur[2])*e],dt));
+  const u=Nn(pj(a,d)),c1=X(d,u),c2=X(dt,ut),R=_pcR;
+  // R = [dt ut c2] [d u c1]^T (column-major)
+  for(let c=0;c<3;c++)for(let r=0;r<3;r++)R[c*3+r]=dt[r]*d[c]+ut[r]*u[c]+c2[r]*c1[c];
   const rot=(A,off)=>{for(let col=0;col<4;col++){const i=off+col*4,v0=A[i]-(col===3?o[0]:0),v1=A[i+1]-(col===3?o[1]:0),v2=A[i+2]-(col===3?o[2]:0);
     A[i]=R[0]*v0+R[3]*v1+R[6]*v2+(col===3?o[0]:0);A[i+1]=R[1]*v0+R[4]*v1+R[7]*v2+(col===3?o[1]:0);A[i+2]=R[2]*v0+R[5]*v1+R[8]*v2+(col===3?o[2]:0)}};
   // the skin matrices and the joints of the hand and its fingers, turned about the wrist
   rot(S,ih*16);rot(W,0);for(const i of F){rot(S,i*16);rot(_wpW[i],0)}}
-{const o=wpFingers;wpFingers=function(bd,S){const F=_pcF;_pcF=null;const r=o.apply(this,arguments);if(F&&PCUP.on&&PCUP.roll)try{pcRollHand(bd,S)}catch(e){}return r}}
+{const o=wpFingers;wpFingers=function(bd,S){const F=_pcF,e=_pcE;_pcF=null;_pcE=0;const r=o.apply(this,arguments);if(F&&PCUP.on)try{pcRollHand(bd,S,e)}catch(er){}return r}}
 let _pcQ=[],_pcI=0;
 function pcCupMesh(){if(MESH.pc_cup)return MESH.pc_cup;const g=new GB(),C=[.86,.74,.36],D=[.32,.18,.08],r=PCUP.r,h=PCUP.h;
   g.set(0,0,0).cyl(r*.86,r,h,12,C,0,false);g.set(0,-h/2,0).cyl(r*.86,r*.86,.004,12,C,0);g.set(0,h/2-.012,0).cyl(r*.95,r*.95,.003,12,D,0);
@@ -48,7 +59,7 @@ function pcCupMesh(){if(MESH.pc_cup)return MESH.pc_cup;const g=new GB(),C=[.86,.
   const ctr=[0,1,2].map(i=>k[i]-d[i]*PCUP.back+p[i]*PCUP.palm+u[i]*PCUP.up);
   _pcQ.push({M:new Float32Array(_wpMM),L:new Float32Array([x[0],x[1],x[2],0,u[0],u[1],u[2],0,z[0],z[1],z[2],0,ctr[0],ctr[1],ctr[2],1])});
   return ctr}}
-{const o=wpDraw;wpDraw=function(){_pcQ=[];_pcI=0;try{return o.apply(this,arguments)}finally{_pcQ=[];_pcI=0}}}
+{const o=wpDraw;wpDraw=function(){_pcQ=[];_pcI=0;try{return o.apply(this,arguments)}finally{PCUP._last=_pcQ;_pcQ=[];_pcI=0}}}
 // the live game draws the cup as a unit box tinted _wpC: in its place, the next queued cup, turned with its hand
 {const o=drawMesh;drawMesh=function(m,M,c){if(PCUP.on&&c===_wpC&&_pcI<_pcQ.length&&m===htUnit('cube')){const f=_pcQ[_pcI++];wpM(_pcMM,f.M,f.L);return o.call(this,pcCupMesh(),_pcMM,ONE3)}return o.apply(this,arguments)}}
 const _pcMM=new Float32Array(16);
