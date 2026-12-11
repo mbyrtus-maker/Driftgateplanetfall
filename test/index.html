@@ -41176,7 +41176,7 @@ function fwDraw(H,rel,t){const Pl=H.Pl;if(!Pl||!Pl.props)return;if(!Pl._fw||Pl._
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'7b1ce9b748',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'fb0c2026e0',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
@@ -43402,7 +43402,7 @@ function dlbFlip(R,P,ident){if(!R||R.kind!=='depot')return;const prev=R.owner,si
 //    length, long, ponytail, bun or top knot, one braid, two braids, space buns, curls, bald. Each body has its own weights
 //    (HAIR.w: the broader body more short cuts, the slighter more long styles; either can wear any).
 //  - how a style is built (hrBuild): the scalp is read from the body's head (a map of the skull's radius by direction, a little
-//    dilated so hair never sinks into skin). Hair is a shell of 24 columns round the head, each a profile from the crown down to
+//    dilated so hair never sinks into skin). Hair is a shell of 40 columns (in strand clumps of 3 or 4, thickest at each crest) round the head, each a profile from the crown down to
 //    where that column ends: the hairline over the face (or a fringe: straight, swept to one side, or parted to frame the face),
 //    over the ears, at the nape, or for longer styles a fall that hangs straight from the widest point of the head, cut in uneven
 //    tips. The shell has an inside layer (hugging the scalp, darker) joined to the outside at the tips, so a fall has thickness.
@@ -43413,7 +43413,7 @@ function dlbFlip(R,P,ident){if(!R||R.kind!=='depot')return;const prev=R.owner,si
 //    the head to turn. Hair at the sides stops at the neck, above the shoulders (the body is read within HAIR.bodyX of the middle:
 //    the neck, the collar, the chest and the back); only the back may fall further, down the back.
 // HAIR.on false puts the old hair shells back.
-const HAIR={on:true,na:24,margin:.024,bodyX:.16,
+const HAIR={on:true,na:40,margin:.024,bodyX:.16,
   // style families and their weights for the two bodies [broader, slighter]
   w:{buzz:[10,3],crew:[13,4],part:[12,5],quiff:[8,2],spiky:[7,3],mohawk:[3,2],under:[6,2],pixie:[1,6],sweep:[7,7],bob:[2,10],lob:[3,8],
     shoulder:[5,9],long:[3,8],pony:[5,10],bun:[5,7],braid:[2,7],braids:[1,5],spacebuns:[0,3],curls:[5,5],bald:[6,0]},
@@ -43485,17 +43485,18 @@ function hrBuild(g,hd,sp){const st=sp.st,NA=HAIR.na,r=hrRng(prHash('hrj'+st+sp.j
     if(st==='quiff')t+=.035*Math.exp(-(A*A)/(2*28*28))*_hrSm((ed-25)/30)*vol;
     if(st==='part'||st==='sweep'||st==='under'||st==='pixie'){const s=Math.sin(a)*side;t*=1+.35*s*up;if(st!=='part')t+=.012*Math.exp(-(A*A)/(2*35*35))*up}
     if(st==='under')t=.004+(t-.004)*_hrSm((ed-5)/30);
-    if(st==='curls'||st==='spiky')t+=(r()-.5)*.012;else t*=j.k%2?.8:1+.08*j.jit;return Math.max(t,.003)};
+    if(st==='curls'||st==='spiky')t+=(r()-.5)*.012;else t*=.74+.3*j.cl+.06*j.jit;return Math.max(t,.003)};
   // where each column ends, and whether it falls
-  const cols=[];for(let k=0;k<NA;k++){const a=-Math.PI+(k+.5)/NA*TAU,am=a*side,A=Math.abs(a)*180/Math.PI;let y=hrLine(hd,A),fall=false;
+  const CL=[];{let k=0;while(k<NA){const w=3+Math.floor(r()*2);for(let i=0;i<w&&k<NA;i++,k++)CL.push(Math.sin((i+.5)/w*Math.PI))}}
+  const cols=[];for(let k=0;k<NA;k++){const cl=CL[k];const a=-Math.PI+(k+.5)/NA*TAU,am=a*side,A=Math.abs(a)*180/Math.PI;let y=hrLine(hd,A),fall=false;
     if(st==='buzz'||st==='crew'||st==='quiff'||st==='spiky'||st==='mohawk'||st==='under')y+=A>100?.008:.003;
-    if(st!=='buzz'&&st!=='mohawk'&&A<60&&k%2)y+=.007;
+    if(st!=='buzz'&&st!=='mohawk'&&A<60)y+=.009*(1-cl);
     if(frT&&A<55){const w=_hrSm((55-A)/18),yf=frT==='bang'?et+.014:frT==='sweep'?et+.012+.05*_hrSm((am*180/Math.PI+40)/80):et+.065-.055*_hrSm(A/35);y=y+(Math.min(y,yf)-y)*w}
     if(fallY!==undefined&&fallY!==0&&A>=52){const w=_hrSm((A-52)/18);let yt=Math.max(fallY,sideMin*(A<125?1:0));if(backY!==undefined&&A>125)yt=Math.min(yt,backY+(sideMin-backY)*(1-_hrSm((A-125)/30)));
-      yt-=((k%2)?.022:0)+r()*.018;y=y+(yt-y)*w;fall=w>.05&&yt<hd.y0+.06}
-    cols.push({a,y,fall,jit:r(),k})}
+      yt-=.03*cl+r()*.012;y=y+(yt-y)*w;fall=w>.05&&yt<hd.y0+.06}
+    cols.push({a,y,fall,jit:r(),k,cl:CL[k]})}
   // each column: the inside (on the scalp) and the outside, as profiles (rho from the head's axis, y), resampled to nr+1 rings
-  const NR=fallY?9:7,O=[],I=[];
+  const NR=fallY?14:10,O=[],I=[];
   for(const C of cols){const a=C.a,sa=Math.sin(a),ca=Math.cos(a),pts=[];let rmax=0,ev=0;
     for(let ed=90;ed>=-86;ed-=4){const e=ed*Math.PI/180,R0=hrSk(hd,a,e)+.003,rho=R0*Math.cos(e),y=c[1]+R0*Math.sin(e);
       if(C.fall&&ed<10&&rho<rmax-.002)break;rmax=Math.max(rmax,rho);pts.push([rho,y,e]);ev=e;if(!C.fall&&y<C.y-.03)break}
@@ -43517,17 +43518,17 @@ function hrBuild(g,hd,sp){const st=sp.st,NA=HAIR.na,r=hrRng(prHash('hrj'+st+sp.j
     O.push(oc);I.push(ic)}
   // the faces: the outside in streaks of shade, the inside darker, the tips joined
   const ctr=[c[0],c[1]+.02,c[2]];
-  for(let k=0;k<NA;k++){const k1=(k+1)%NA,sh=.95+.08*cols[k].jit,cO=[sh,sh,sh],cI=[.45,.45,.45];
+  for(let k=0;k<NA;k++){const k1=(k+1)%NA,sh=.9+.08*cols[k].cl+.05*cols[k].jit,cO=[sh,sh,sh],cI=[.45,.45,.45];
     for(let j=0;j<NR;j++){g.quad(O[k][j],O[k1][j],O[k1][j+1],O[k][j+1],j===0?[sh*1.04,sh*1.04,sh*1.04]:cO,0,ctr);g.quad(I[k][j],I[k1][j],I[k1][j+1],I[k][j+1],cI,0,ctr)}
     g.quad(O[k][NR],O[k1][NR],I[k1][NR],I[k][NR],[sh*.8,sh*.8,sh*.8],0,ctr)}
   // the extras, from points on the scalp: outward from the skull at (a, e) by d
   const surf=(a,e,d)=>{const R0=hrSk(hd,a,e)+d,ce=Math.cos(e);return[c[0]+R0*ce*Math.sin(a),c[1]+R0*Math.sin(e),c[2]+R0*ce*Math.cos(a)]};
   const T0=TH[0]*vol;
-  if(st==='spiky'){const n=9+sp.v*3;for(let i=0;i<n;i++){const a=(r()*2-1)*Math.PI*.95,e=(40+r()*48)*Math.PI/180,b=surf(a,e,T0*.6),nn=hrN3(b[0]-c[0],b[1]-c[1],b[2]-c[2]),h=.04+r()*.035;
+  if(st==='spiky'){const n=14+sp.v*4;for(let i=0;i<n;i++){const a=(r()*2-1)*Math.PI*.95,e=(40+r()*48)*Math.PI/180,b=surf(a,e,T0*.6),nn=hrN3(b[0]-c[0],b[1]-c[1],b[2]-c[2]),h=.04+r()*.035;
     const tip=[b[0]+nn[0]*h,b[1]+nn[1]*h+.01,b[2]+nn[2]*h-.022];hrCone(g,b,tip,.017,4,[1,1,1],r)}}
   if(st==='mohawk'){for(let i=0;i<8;i++){const f=i/7,e=(35+f*130)*Math.PI/180,ee=e>Math.PI/2?Math.PI-e:e,a=e>Math.PI/2?Math.PI:0,b=surf(a,ee,.004),nn=hrN3(b[0]-c[0],b[1]-c[1],b[2]-c[2]),h=(.045+.035*Math.sin(f*Math.PI))*(1+.2*sp.v);
     const tip=[b[0]+nn[0]*h,b[1]+nn[1]*h,b[2]+nn[2]*h-.02];hrFin(g,b,tip,.028,.012,[1,1,1])}}
-  if(st==='curls'){const n=16+sp.v*4;for(let i=0;i<n;i++){const a=(r()*2-1)*Math.PI,e=(r()*85)*Math.PI/180,A=Math.abs(a);if(A<.9&&e<.75)continue;hrBlob(g,surf(a,e,T0*.8),.022+r()*.012,r)}}
+  if(st==='curls'){const n=24+sp.v*6;for(let i=0;i<n;i++){const a=(r()*2-1)*Math.PI,e=(r()*85)*Math.PI/180,A=Math.abs(a);if(A<.9&&e<.75)continue;hrBlob(g,surf(a,e,T0*.8),.018+r()*.012,r)}}
   if(st==='pony'){const eH=[8,30,48][sp.v]*Math.PI/180,A0=surf(Math.PI,eH,T0+.012);hrTie(g,A0,[0,0,-1],.026);hrTail(g,hd,A0,[.034,.042,.03,.008],.24+.06*sp.len,1,r)}
   if(st==='bun'){const e=[25,45,80][sp.v]*Math.PI/180,rb=.042+.008*sp.vol,A0=surf(Math.PI,e,T0+rb*.6);hrBlob(g,A0,rb,r)}
   if(st==='spacebuns'){for(const s of[-1,1]){const A0=surf(s*1.15,52*Math.PI/180,T0+.026);hrBlob(g,A0,.034,r)}}
@@ -43547,24 +43548,28 @@ function hrTie(g,A,d,rad){const ax=hrN3(...d),u=hrN3(...(Math.abs(ax[1])<.9?[ax[
   const ring=(o,rr)=>{const P=[];for(let i=0;i<n;i++){const t=i/n*TAU;P.push([A[0]+ax[0]*o+(u[0]*Math.cos(t)+v[0]*Math.sin(t))*rr,A[1]+ax[1]*o+(u[1]*Math.cos(t)+v[1]*Math.sin(t))*rr,A[2]+ax[2]*o+(u[2]*Math.cos(t)+v[2]*Math.sin(t))*rr])}return P};
   const P0=ring(-h/2,rad),P1=ring(h/2,rad);for(let i=0;i<n;i++)g.quad(P0[i],P0[(i+1)%n],P1[(i+1)%n],P1[i],col,0,A)}
 // a lumpy low-poly ball (bun)
-function hrBlob(g,C,rb,r){const nl=4,nm=7,J=[];for(let i=0;i<=nl;i++){J.push([]);for(let j=0;j<nm;j++)J[i].push(i===0||i===nl?1:.85+.3*r())}
+function hrBlob(g,C,rb,r){const nl=5,nm=9,J=[];for(let i=0;i<=nl;i++){J.push([]);for(let j=0;j<nm;j++)J[i].push(i===0||i===nl?1:.85+.3*r())}
   const P=(i,j)=>{const t=i/nl*Math.PI,p=(j%nm)/nm*TAU+(i%2)*.4,k=rb*J[i][j%nm];return[C[0]+Math.sin(t)*Math.cos(p)*k,C[1]+Math.cos(t)*k*.85,C[2]+Math.sin(t)*Math.sin(p)*k]};
   for(let i=0;i<nl;i++)for(let j=0;j<nm;j++){const s=(i+j)%2?.88:1;g.quad(P(i,j),P(i,j+1),P(i+1,j+1),P(i+1,j),[s,s,s],0,C)}}
 // a tail (kind 1: a ponytail, a tapered tube; kind 2: a braid, a chain of lobes) hanging from A: out behind, then down, kept off
 // the back (hrBody) by the margin and its own radius
-function hrTail(g,hd,A,rad,len,kind,r){const c=hd.c,M=HAIR.margin,n=kind===2?Math.round(len/.032):8,pts=[A.slice()];let p=A.slice(),dir=hrN3(A[0]-c[0],-.35,A[2]-c[2]);
+function hrTail(g,hd,A,rad,len,kind,r){const c=hd.c,M=HAIR.margin,n=kind===2?Math.round(len/.026):13,pts=[A.slice()];let p=A.slice(),dir=hrN3(A[0]-c[0],-.35,A[2]-c[2]);
   for(let i=1;i<=n;i++){const f=i/n,step=len/n;dir=hrN3(dir[0]*.6,dir[1]*.6-.5,dir[2]*.6);p=[p[0]+dir[0]*step,p[1]+dir[1]*step,p[2]+dir[2]*step];
     const R=rad[Math.min(3,Math.floor(f*3))],a=Math.atan2(p[0]-c[0],p[2]-c[2]),rh=Math.hypot(p[0]-c[0],p[2]-c[2]),need=Math.max(hrBody(hd,a,p[1]),p[1]>hd.y0?hrSk(hd,a,Math.asin(clamp((p[1]-c[1])/Math.max(rh,.01),-1,1))):0)+M+R;
     if(rh<need){const k=need/Math.max(rh,1e-4);p=[c[0]+(p[0]-c[0])*k,p[1],c[2]+(p[2]-c[2])*k]}pts.push(p.slice())}
+  // smoothed twice (the push off the back left kinks), the start kept
+  for(let it=0;it<2;it++)for(let i=1;i<pts.length-1;i++)for(let d=0;d<3;d++)pts[i][d]=(pts[i-1][d]+2*pts[i][d]+pts[i+1][d])/4;
   const radAt=f=>{const q=f*3,i=Math.min(2,Math.floor(q)),u=q-i;return rad[i]+(rad[i+1]-rad[i])*u};
-  if(kind===1){const ns=6,rings=[];for(let i=0;i<pts.length;i++){const f=i/(pts.length-1),q=pts[Math.min(pts.length-1,i+1)],o=pts[Math.max(0,i-1)],ax=hrN3(q[0]-o[0],q[1]-o[1],q[2]-o[2]),u=hrN3(...(Math.abs(ax[1])<.9?[ax[2],0,-ax[0]]:[1,0,0])),v=[ax[1]*u[2]-ax[2]*u[1],ax[2]*u[0]-ax[0]*u[2],ax[0]*u[1]-ax[1]*u[0]],R=radAt(f)*(.95+.1*r()),P=[];
-      for(let j=0;j<ns;j++){const t=j/ns*TAU;P.push([pts[i][0]+(u[0]*Math.cos(t)+v[0]*Math.sin(t))*R,pts[i][1]+(u[1]*Math.cos(t)+v[1]*Math.sin(t))*R,pts[i][2]+(u[2]*Math.cos(t)+v[2]*Math.sin(t))*R])}rings.push(P)}
+  if(kind===1){const ns=8,rings=[];let up=null;for(let i=0;i<pts.length;i++){const f=i/(pts.length-1),q=pts[Math.min(pts.length-1,i+1)],o=pts[Math.max(0,i-1)],ax=hrN3(q[0]-o[0],q[1]-o[1],q[2]-o[2]);
+      // the ring's frame carried along the tail (no sudden turn of the ring between two segments)
+      if(!up)up=Math.abs(ax[0])<.9?[1,0,0]:[0,1,0];const dd=up[0]*ax[0]+up[1]*ax[1]+up[2]*ax[2],u=hrN3(up[0]-ax[0]*dd,up[1]-ax[1]*dd,up[2]-ax[2]*dd);up=u;const v=[ax[1]*u[2]-ax[2]*u[1],ax[2]*u[0]-ax[0]*u[2],ax[0]*u[1]-ax[1]*u[0]],R=radAt(f),P=[];
+      for(let j=0;j<ns;j++){const t=j/ns*TAU,R2=R*(j%2?.84:1);P.push([pts[i][0]+(u[0]*Math.cos(t)+v[0]*Math.sin(t))*R2,pts[i][1]+(u[1]*Math.cos(t)+v[1]*Math.sin(t))*R2,pts[i][2]+(u[2]*Math.cos(t)+v[2]*Math.sin(t))*R2])}rings.push(P)}
     for(let i=0;i<rings.length-1;i++)for(let j=0;j<ns;j++){const s=j%2?.88:1;g.quad(rings[i][j],rings[i][(j+1)%ns],rings[i+1][(j+1)%ns],rings[i+1][j],[s,s,s],0,pts[i])}
     const e=pts[pts.length-1],q=pts[pts.length-2],tip=[e[0]+(e[0]-q[0])*.8,e[1]+(e[1]-q[1])*.8,e[2]+(e[2]-q[2])*.8],L=rings[rings.length-1];for(let j=0;j<ns;j++)g.tri(L[j],L[(j+1)%ns],tip,[.92,.92,.92],0,e)}
   else{for(let i=0;i<pts.length-1;i++){const f=i/(pts.length-1),a0=pts[i],a1=pts[i+1],m=[(a0[0]+a1[0])/2,(a0[1]+a1[1])/2,(a0[2]+a1[2])/2],ax=hrN3(a1[0]-a0[0],a1[1]-a0[1],a1[2]-a0[2]),u=hrN3(...(Math.abs(ax[1])<.9?[ax[2],0,-ax[0]]:[1,0,0])),R=radAt(f),s=(i%2?1:-1)*R*.35;
       const C=[m[0]+u[0]*s,m[1]+u[1]*s,m[2]+u[2]*s],e0=R*.7,top=[a0[0]-ax[0]*e0-u[0]*s*.4,a0[1]-ax[1]*e0-u[1]*s*.4,a0[2]-ax[2]*e0-u[2]*s*.4],bot=[a1[0]+ax[0]*e0+u[0]*s*.4,a1[1]+ax[1]*e0+u[1]*s*.4,a1[2]+ax[2]*e0+u[2]*s*.4],v=[ax[1]*u[2]-ax[2]*u[1],ax[2]*u[0]-ax[0]*u[2],ax[0]*u[1]-ax[1]*u[0]],Q=[];
-      for(let j=0;j<6;j++){const t=j/6*TAU;Q.push([C[0]+(u[0]*Math.cos(t)+v[0]*Math.sin(t))*R,C[1]+(u[1]*Math.cos(t)+v[1]*Math.sin(t))*R,C[2]+(u[2]*Math.cos(t)+v[2]*Math.sin(t))*R])}
-      for(let j=0;j<6;j++){const sh=j%2?.9:1;g.tri(top,Q[j],Q[(j+1)%6],[sh,sh,sh],0,C);g.tri(Q[j],bot,Q[(j+1)%6],[sh*.9,sh*.9,sh*.9],0,C)}}
+      for(let j=0;j<8;j++){const t=j/8*TAU;Q.push([C[0]+(u[0]*Math.cos(t)+v[0]*Math.sin(t))*R,C[1]+(u[1]*Math.cos(t)+v[1]*Math.sin(t))*R,C[2]+(u[2]*Math.cos(t)+v[2]*Math.sin(t))*R])}
+      for(let j=0;j<8;j++){const sh=j%2?.9:1;g.tri(top,Q[j],Q[(j+1)%8],[sh,sh,sh],0,C);g.tri(Q[j],bot,Q[(j+1)%8],[sh*.9,sh*.9,sh*.9],0,C)}}
     const e=pts[pts.length-1],q=pts[pts.length-2],d=hrN3(e[0]-q[0],e[1]-q[1],e[2]-q[2]);hrTie(g,e,d,.012);hrCone(g,e,[e[0]+d[0]*.05,e[1]+d[1]*.05,e[2]+d[2]*.05],.014,5,[1,1,1],r)}}
 // ---- who gets hair, and when it is drawn: each person drawn by wpDraw or the bridge crew is noted as their palette is set
 // (the pose, the body and the frame are known then), and the hair goes on after the bodies, with the mesh program

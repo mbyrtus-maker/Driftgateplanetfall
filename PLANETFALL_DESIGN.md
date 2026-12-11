@@ -8483,8 +8483,8 @@ wore one of two hair shells cut from the body (`hair`, `hairlong`, tools/people.
   dyes by the place's style: a third of the Unbound, few in Varkesh) and a shade shift, so no two in a room match.
 - **How a style is built (`hrBuild`):** the skull is read from the body's head skin (radius by direction). Hair is a shell of 24
   columns, each a profile from the crown to where that column ends (the hairline, a fringe, over the ears, the nape, or a fall that
-  hangs straight from the head's widest point, cut in uneven tips), with a darker inside layer joined at the tips so a fall has
-  thickness; every other column a little thinner, so strands read as ridges. Ponytails, braids, buns, curls, spikes and mohawk
+  hangs straight from the head's widest point, cut in pointed strand tips), with a darker inside layer joined at the tips so a fall has
+  thickness; 40 columns in strand clumps of 3 or 4 (thickest at each crest, parted between), 10 to 14 rings. Ponytails, braids, buns, curls, spikes and mohawk
   fins go on top. Meshes are cached per body and variant.
 - **No clipping:** nothing goes inside the head; below the skull every point is pushed out of the body (neck, collar, jacket,
   vest, pads within `HAIR.bodyX` of the middle; the arms left out) by `HAIR.margin` (2.4 cm, room for the head to turn). A fall
