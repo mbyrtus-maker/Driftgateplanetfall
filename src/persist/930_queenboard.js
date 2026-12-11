@@ -17,7 +17,7 @@
 //   Brood wither galaxy-wide: every Brood ship, garrison, miner and Bloom Node dies, their kits and ore falling as wreckage, and
 //   the Brood's stores fall as wreckage at the hive. The hive goes dormant for QB.dorm (3 to 7 days): it cannot be razed and
 //   nothing collects in its stores; when it wakes it grows FM.brood grazers (the free starter miners' exception). Every pilot
-//   aboard earns Queenslayer (a Legendary trophy) and QB.legend Legend points, the most any one deed gives.
+//   aboard earns Queenslayer (a Legendary achievement: 5 Legend points since 11 Dec 2026, when the direct points went).
 // The creatures, the chamber and her insides are drawn here as stand-ins; Fable's models (tools/queen_foot.py) replace them
 // through QB_ART when they are wired in.
 const QB={gar:5,garMax:9,perBio:1500,pool:.5,regrowT:30,legend:3,dorm:[259200,604800],
@@ -203,7 +203,7 @@ function qbWin(pids){const D=S.dev;if(!D||D.st!=='queen')return false;const t=qv
   if(!done){if(t)qvRemove(t);dvqDie()}
   const w=qbWither(),hive=dvqHive(),dur=QB.dorm[0]+Math.random()*(QB.dorm[1]-QB.dorm[0]);S.brDorm={T0:Math.round(S.T),until:Math.round(S.T+dur),by:pids.slice()};
   const names=[];for(const pid of pids){const P=S.pilots&&S.pilots[pid]||(pid===pkeyOf(S.player)?S.player:null);if(!P)continue;names.push(P.name||'a pilot');try{pxEarn(P,'queenslayer')}catch(e){}
-    if(typeof PERSIST==='object'&&PERSIST.srv&&!(MP.server&&pid===NET.me)){const R=PERSIST.srv.rec,r=R[pid]=R[pid]||{leg:{lvl:0,pts:0},name:P.name};r.leg=r.leg||{lvl:0,pts:0};r.leg.pts=(r.leg.pts||0)+QB.legend;try{r.leg.lvl=legLevel(r.leg.pts)}catch(e){}(r.slay=r.slay||[]).push(Math.round(S.T));feedTo(pid,`You earned ${QB.legend} Legend points for the Queen (${r.leg.pts} in all).`,'good')}}
+    if(typeof PERSIST==='object'&&PERSIST.srv&&!(MP.server&&pid===NET.me)){const R=PERSIST.srv.rec,r=R[pid]=R[pid]||{leg:{lvl:0,pts:0},name:P.name};r.leg=r.leg||{lvl:0,pts:0};(r.slay=r.slay||[]).push(Math.round(S.T))}}
   if(S.dev)dvqEnd(`the Brood Queen was killed on foot in her own throne chamber by ${names.join(', ')||'a boarding party'}`);
   if(!STRAT_SIM())allFeed(`👑 The Brood wither: ${w.ships} Brood ships and ${w.nodes} Bloom Node${w.nodes===1?'':'s'} die with their Queen. ${DEF[hive].name} lies dormant for ${Math.round(dur/86400)} days.`,'good');
   try{chron&&chron(`${names.join(', ')||'A boarding party'} killed the Brood Queen on foot. The Brood withered.`,'',['brood'])}catch(e){}return true}

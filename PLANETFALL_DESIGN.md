@@ -317,6 +317,7 @@ These reuse what Driftgate 1 has where they can: the station's task tabs, the Jo
 - **Across galaxies:** Legend, reworked (section 10a).
 
 ### 10a. Legend: what carries between galaxies
+*Superseded (11 Dec 2026): Legend points now come only from achievements and the Wraith unlocks at Legend level 10; see "Legend points from achievements, Victories on their own".*
 Starting from nothing in every galaxy doesn't fit a game where you can build up to a Station. Legend has two parts: **Legend levels**, which build up across every galaxy you play, and **Conqueror's spoils**, a one-off reward for the pilots who won the last galaxy. Kept per callsign on the device, as Driftgate 1's Legend is.
 
 **Earning Legend points** (kept for good)
@@ -7398,9 +7399,9 @@ the autopilot let go about 600 m out. The corvette then coasted through the sign
 The signal target now follows its signal by id (`validTgt`, `100_expansion.js`), so the autopilot flies in and holds while
 the suite scans. Test: `tools/tests/mp_cvanom.py` (faked link and `DG_PERSIST=1`); the old build fails it.
 
-### Proposal: Legend points from achievements, Victories on their own (11 Dec 2026): AWAITING THE USER'S OK
+### Legend points from achievements, Victories on their own (11 Dec 2026): BUILT
 Matt: "Lets also separate legend points from victories." Then, offered levels or achievements, he agreed to achievements ("Sure
-but I need to see what you're building before you build it"). Nothing is built until he approves this note.
+but I need to see what you're building before you build it"). He approved it ("Its ok, we don't have regular pilots yet"), asked whether the total still works with the bounty achievements, and asked for a cheat.
 
 **Today (found while reading the code).** Two Legend scales live side by side. The live game (`145_legend.js`) keeps `bp` per
 callsign: Rating 5 and 10, first Lair, Depot, Station, declaring, an ace or Hive Ship (1 to 2 each, once per galaxy), and your
@@ -7432,3 +7433,26 @@ at 0). In the persistent galaxy it can't be had at all.
 
 **Existing pilots.** Points are recomputed from their achievements; anyone whose old total came from wins or deeds may drop a
 level (and lose start perks above it). Their wins are kept as Victories (`wins`, `asc` on the records).
+
+**Built** (`src/js/958_legendach.js`, with small edits in `13_hud_dock_map.js`, `01_core.js`, `04_strategy.js`, `14_…training.js`,
+`15_multiplayer_dev.js`, `514_unbjoin.js`, and the persistent `903_master.js`, `906_ascend.js`, `930_queenboard.js`, `945_pilotrec.js`):
+- **The levels follow the achievements' total** (Matt: "We just added some does the total still work?"). With the nine bounty
+  achievements (PR 79) the total is 67 (the persistent copy adds Queenslayer). The ten levels are set for 67:
+  3, 6, 10, 14, 20, 25, 32, 39, 48, 56 (`LEGA.base`), and each step scales with the real total (`LEGA.ref`), so level 10 stays
+  about 85% of everything whichever achievements are in the build: 40 of 45 on `main` before PR 79, 56 of 67 after it, 60 of 72 in the
+  persistent copy. Level 1 is 2 to 3 points (any two or three Bronze achievements).
+- Points are worked out wherever they are read: the device record (`legLoad` fills `bp` and `pts`), the server record (`pstRecSync`
+  writes `rec.leg` from `rec.px`; a first join in a new galaxy works it out again), and in play from the pilot's own `P.px` (so the
+  Wraith unlocks mid-galaxy, persistent copy included). Driftgate 1's `legLevel` now reads the same table.
+- **The Wraith:** `wraithOK(P)` (Legend level 10) decides the yard list, the 'hull' action and `hullRatingOK`; the yard's lock reads
+  "Legend level 10 (you're level N)". This also fixes the spoils Wraith that the yard listed but would not hand over.
+- **Victories:** `rec.vic` and `rec.wins` on the device record (a galaxy won for the faction you flew most for, 30+ minutes, or for
+  your own declared faction; an Unbound crew's rank-and-Deed end), `rec.vic` on the server record (an Ascendancy while sworn to the
+  new Hegemon; no half points). The leaderboard has a Victories column; the Pilot page shows Legend level, points and Victories.
+- **Cheat** (developer panel, "Legend" section): pick an achievement and Award it, Next Legend level (awards the next unearned
+  point-paying achievements in list order until the level rises), or All achievements. Each is earned as in play (its XP and
+  notice). A guest asks the host; on the galaxy server it needs the `dev` flag like the rest of the panel.
+- Tests: `tools/tests/legend_ach.py` (both builds, 15 checks); `tools/tests/persist_server_dev.js` gains three (the cheat reaches
+  level 10 and the Wraith on the server; both survive a galaxy reset in `pilots.json`); `tools/tests/legend.py`'s fixture now holds
+  achievements instead of a raw `bp`.
+- Not done: the storyline objective (the Pilot XP design doc) for the Wraith at Legend level 10.

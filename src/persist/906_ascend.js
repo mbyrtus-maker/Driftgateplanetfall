@@ -2,8 +2,8 @@
 // Persistent galaxy step 3a: Ascendancy replaces the galaxy win (PLANETFALL_DESIGN.md, "Proposal: the persistent galaxy" 2 and
 // "Galaxy ending and Ascendancy" in the clocks review). The galaxy never ends:
 // - Holding ASC.need (24) systems for ASC.hold (6 h) makes a power the Hegemon: every pilot is told, pilots sworn to it (or a
-//   declared faction's owner, for 'player') earn a full Legend point and every other pilot half a point, kept in the server's
-//   pilot records (PERSIST.srv.rec). The galaxy goes on and the save is kept.
+//   declared faction's owner, for 'player') earn a Victory, kept in the server's pilot records (PERSIST.srv.rec.vic). Since
+//   11 Dec 2026 an Ascendancy gives no Legend points (they come from achievements: 958_legendach.js). The galaxy goes on.
 // - No Ascendancy before the galaxy's first ASC.first (24 h), nor within ASC.gap (24 h) of the last.
 // - A side that ascended is disarmed until it falls below ASC.rearm (14) systems and climbs back.
 // - The Brood completing the hold is a Devouring (step 5 adds the chrysalis and the Queen); for now it is logged, disarms the Brood
@@ -26,9 +26,9 @@ const ascArmed=sd=>!S.ascArm||S.ascArm[sd]!==false;
   return o.apply(this,arguments)}}
 function ascLegend(side){const R=PERSIST.srv.rec,got=[];
   for(const pid in S.pilots||{}){const P=S.pilots[pid];if(!P||(MP.server&&pid===NET.me))continue;
-    const full=side!=='brood'&&(P.sworn===side||(side==='player'&&!!P.decl));const pts=full?ASC.full:side==='brood'?0:ASC.half;if(!pts)continue;
-    const r=R[pid]=R[pid]||{leg:{lvl:0,pts:0},name:P.name};r.leg=r.leg||{lvl:0,pts:0};r.leg.pts=(r.leg.pts||0)+pts;try{r.leg.lvl=legLevel(r.leg.pts)}catch(e){}
-    (r.asc=r.asc||[]).push({side,T:Math.round(S.T),pts});got.push([pid,pts])}
+    const full=side!=='brood'&&(P.sworn===side||(side==='player'&&!!P.decl));if(!full)continue;
+    const r=R[pid]=R[pid]||{leg:{lvl:0,pts:0},name:P.name};r.vic=(r.vic||0)+1;P.vicN=r.vic;
+    (r.asc=r.asc||[]).push({side,T:Math.round(S.T),vic:1});got.push([pid,r.vic])}
   return got}
 function ascend(side,how){const n=controlCounts(),kind=side==='brood'?'devouring':'ascendancy';
   S.asc=S.asc||[];S.asc.push({side,T:Math.round(S.T),n:{...n},kind});S.ascArm=S.ascArm||{};S.ascArm[side]=false;S.victory=null;S.vicLastT=S.T;
@@ -36,8 +36,8 @@ function ascend(side,how){const n=controlCounts(),kind=side==='brood'?'devouring
   const got=kind==='ascendancy'?ascLegend(side):[];
   if(STRAT_SIM())return;
   const msg=kind==='devouring'?`☠ The Devouring: the Brood has held ${n.brood||0} systems for ${Math.round(WIN_TIME/3600)} hours. The galaxy goes on.`:
-    `👑 Ascendancy: ${sideName(side)} has held ${n[side]||0} systems for ${Math.round(WIN_TIME/3600)} hours and is now the Hegemon. Pilots sworn to it earn a Legend point, every other pilot half a point. The galaxy goes on; no new Ascendancy for ${Math.round(ASC.gap/3600)} hours.`;
+    `👑 Ascendancy: ${sideName(side)} has held ${n[side]||0} systems for ${Math.round(WIN_TIME/3600)} hours and is now the Hegemon. Pilots sworn to it earn a Victory. The galaxy goes on; no new Ascendancy for ${Math.round(ASC.gap/3600)} hours.`;
   allFeed(msg,kind==='devouring'?'bad':'good');try{if(running)flash(msg)}catch(e){}
-  if(NET.host)for(const c of readyCl()){const g=got.find(x=>x[0]===c.pid);if(g)feedTo(c.pid,`You earned ${g[1]===1?'a Legend point':'half a Legend point'} (${PERSIST.srv.rec[c.pid].leg.pts} in all).`,'good');send(c.L,{t:'msg',k:'flash',a:[msg]})}}
+  if(NET.host)for(const c of readyCl()){const g=got.find(x=>x[0]===c.pid);if(g)feedTo(c.pid,`★ Victory: you were sworn to the new Hegemon (${g[1]} in all).`,'good');send(c.L,{t:'msg',k:'flash',a:[msg]})}}
 {const o=galaxyWon;galaxyWon=function(side,how){if(!S||S.training||S.glen!=='persist')return o.apply(this,arguments);
   if(NET.cl)return;if(!ascArmed(side)){S.victory=null;return}ascend(side,how)}}
