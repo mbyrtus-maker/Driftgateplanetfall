@@ -8336,6 +8336,7 @@ Matt, with a screenshot of three drinkers alone at their tables in a Station bar
 - **The helmet comes off to drink:** `L.hOff` while the act is `drink`; `wpHelm` answers false (no helmet, the hair drawn) except inside `suWho`, so the suit stays.
 - `BXC.off=true` restores the old behaviour. Check: `tools/tests/barchat.py` (before and after, solo drinkers between sips and mid-sip, a pair beside a solo drinker; checks the pairing).
 ### The Jobs board's fight jobs in five tabs, and corvette jobs in any hull (Matt, 11 Dec 2026; persistent test copy only)
+*Superseded (same day): the five became filters under a Fight type; see "The Jobs board: a job type, then filters".*
 Matt: "In the job menu create some new categories instead of Fight - Bounties (add culls here as well), Escorts, Raids, Guard -
 Create a separate category for Brood (all brood missions here). Corvette is still strangely 0 jobs, do powers just not want to create corvette jobs?"
 `src/persist/987_jobcats.js`. The board's Fight tab is now Bounties, Escorts, Raids, Guard and Brood:
@@ -8362,6 +8363,17 @@ Matt: "If you are walking around a station that gets attacked, red lights should
 - **Untouched:** the economy, the save and the host's simulation. It changes only how the walk looks and sounds, and how the people move. It works by wrapping `iwPersonAt` and the Station site's `light`, `tick` and `post`, so the bar's seated animations and the helmets (being changed in another thread) are left alone. A person's own act, seat and weapon are saved when the alert starts and put back after.
 - **Check:** `tools/tests/redalert.py`.
 
+### The Jobs board: a job type, then filters (Matt, 11 Dec 2026; persistent test copy only)
+Matt: "Actually split it into two buttons, first button defaults to the ship type you have, Mine/Haul/Fight. Then you can filter or
+sort those jobs. The new categories now become filters under fight. We'll look at other jobs filters next or create them where you see them."
+`src/persist/987_jobcats.js`. The board has two rows: the **type** (All, Haul, Mine, Fight, Scout, Depot, Corvette), opened on your hull's
+type (a corvette opens on Corvette), and the **filter** within that type, with the Sort above the list as before. A filter shows only
+when it has jobs; a new type starts on its All; anything unmatched is Other.
+- **Fight:** Bounties, Escorts, Raids, Guard, Brood (as in the note above; the old Escort tab is part of Fight).
+- **Haul:** Freight (freight, makers' freight, contracts), Deliveries (freeport requests, Riftstone), Front line (blockade runs, front-line resupply), Planets (colony, rig and gas jobs).
+- **Mine:** Ore contracts, Maker quotas, Salvage. **Scout:** Beacons, Recon, Surveys. **Depot:** Convoys, Pickets, Sweeps, Recoveries.
+- **Corvette:** Combat, Frontier, Intel, Black market, Field (the contract's kind). Corvette jobs still show in any hull, marked "Needs a corvette".
+Each job keeps its own kind outside the board. Test: `tools/tests/jobcats.py`.
 ### A new company Depot is protected for two days (Matt, 11 Dec 2026; built in the persistent test copy)
 Matt: "A players new depot should probably get a couple of days of protection since its very likely there's large factions in
 the game." Part of "Agreed: how a player power gets a system in a full galaxy". Persistent galaxy only (`src/persist/982_newdepot.js`).
@@ -8378,6 +8390,10 @@ the game." Part of "Agreed: how a player power gets a system in a full galaxy". 
   another company's; not the Brood's or the Unbound's, so clearing the Brood is free) ends the protection of all their Depots.
 - The live game's 20-minute first-Depot grace (`484_freeminers.js`) is unchanged.
 - Test: `tools/tests/persist_newdepot.js`.
+Each job keeps its own kind outside the board. Test: `tools/tests/jobcats.py`.
+Then (Matt, same day): "Don't have all, default to all and if something is clicked a second time turn off that filter and go back to all."
+Neither row has an All button: no filter picked shows the type's every job, and clicking the picked type or filter again turns it off
+(the type row then shows every job). The type row still opens on your ship's type, as asked before.
 
 ### A declared player faction on the relations boards (Matt, 11 Dec 2026; persistent test copy only)
 Matt: "Make sure the player faction (once created) shows up on the allegiance or war powers friendly - hostile boards."

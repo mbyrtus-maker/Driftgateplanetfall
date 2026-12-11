@@ -41176,7 +41176,7 @@ function fwDraw(H,rel,t){const Pl=H.Pl;if(!Pl||!Pl.props)return;if(!Pl._fw||Pl._
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'a50b9e0058',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'4d73866b48',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
@@ -42798,26 +42798,35 @@ function bxSipK(F,t){const P=BXC.sip,u=((t+(F.ph||0)*5.3)%P.per+P.per)%P.per;if(
 {const o=wpHelm;wpHelm=function(L){if(L&&L.hOff&&!_bxSu&&!BXC.off)return false;return o.apply(this,arguments)}}
 {const o=suWho;suWho=function(L){_bxSu++;try{return o.apply(this,arguments)}finally{_bxSu--}}}
 
-// ==== The Jobs board's fight jobs in five kinds, and corvette jobs seen from any hull (Matt, 11 Dec 2026; persistent test copy only)
-// Matt: "In the job menu create some new categories instead of Fight - Bounties (add culls here as well), Escorts, Raids, Guard -
-// Create a separate category for Brood (all brood missions here). Corvette is still strangely 0 jobs."
-// The board's Fight tab becomes five tabs (Haul, Mine, Bounties, Escorts, Raids, Guard, Brood, Scout, ...):
-//   Bounties  bounties and culls (an Unbound cull, a war bounty), outlaws' Wanted posters, the Dread Pirate, an assassination
-//   Escorts   convoy escorts (the powers' supply and refit-parts convoys: the old separate Escort tab joins here), makers' freighters
-//   Raids     convoy raids and plunder, strikes, interdiction, sabotage, capital hunts, outpost claims, air support for an attacker
-//   Guard     Defend contracts, counter-attacks, guarding a miner, breaking a gate lock, air support for a defender, pod rescues
-//   Brood     every job against the Brood (a Brood hunt, a purge, a raid on a Brood convoy, a defence against a swarm), from any kind
-// Only the board is sorted this way: each job keeps its own kind (fight) for everything else (the job you fly, its issuer's bounties,
-// the Comms jobs list, the HUD), so the board puts its rows' kinds back once it is drawn. Combat hulls open the board on All.
+// ==== The Jobs board: a job type, then filters within it; corvette jobs seen from any hull (Matt, 11 Dec 2026; persistent test copy only)
+// Matt asked first for the Fight tab to become Bounties (with culls), Escorts, Raids, Guard and Brood, then (same day): "Actually split
+// it into two buttons, first button defaults to the ship type you have, Mine/Haul/Fight. Then you can filter or sort those jobs. The new
+// categories now become filters under fight. We'll look at other jobs filters next or create them where you see them."
+// So the board has two rows. The first is the job type (Haul, Mine, Fight, Scout, Depot, Corvette), opened on your hull's type
+// (a corvette opens on Corvette). The second filters the chosen type (the Sort stays above the list); a filter shows only when it
+// has jobs. Neither row has an All button (Matt): nothing picked is all, and clicking the picked type or filter again turns it off.
+//   Fight     Bounties (bounties and culls, Wanted posters, the Dread Pirate, assassinations), Escorts (supply, refit-parts and maker
+//             convoys: the old separate Escort tab is folded in), Raids (convoy raids and plunder, strikes, interdiction, sabotage,
+//             capital hunts, outpost claims, air support for an attacker), Guard (Defend contracts, counter-attacks, guarding a miner,
+//             breaking a gate lock, air support for a defender, pod rescues), Brood (every fight job against the Brood)
+//   Haul      Freight (freight, makers' freight, contracts), Deliveries (freeport requests, Riftstone), Front line (blockade runs,
+//             front-line resupply), Planets (colony, rig and gas jobs)
+//   Mine      Ore contracts, Maker quotas, Salvage
+//   Scout     Beacons, Recon, Surveys
+//   Depot     Convoys, Pickets, Sweeps, Recoveries (wrecks to recover)
+//   Corvette  Combat, Frontier, Intel, Black market, Field (the contract's kind)
+// Anything else lands in Other. Only the board sorts this way: each job keeps its own kind for everything else (the job you fly and its
+// issuer's bounties, Comms jobs, the HUD); the board puts the kinds back once it is drawn.
 // Corvette jobs were only listed while you flew a corvette, so in any other hull the Corvette tab read 0 though every power's
 // station and every freeport posts two or three. They are now listed in any hull too, marked "Needs a corvette", and taken in one.
-const JOB_CAT={bounty:'Bounties',escort:'Escorts',raid:'Raids',guard:'Guard',brood:'Brood'};
-let JB_CAT=false;
-const JB_CAT_SH={bounty:'15,2 18,11 28,11 20,17 23,27 15,21 7,27 10,17 2,11 12,11',escort:'15,3 26,9 26,18 15,27 4,18 4,9',raid:'15,2 24,26 15,20 6,26',guard:'4,4 26,4 26,16 15,27 4,16',brood:'15,3 24,8 27,18 19,27 11,27 3,18 6,8'};
-Object.assign(JB_SH,JB_CAT_SH);
-// the kind a board row is shown under (null: its own)
-function jobCat(j){if(!j||j.pin)return null;const ty=j.ty;if(ty!=='fight'&&ty!=='cvesc'&&ty!=='haul'&&ty!=='mine'&&ty!=='scout')return null;
-  const t=String(j.title||'').replace(/<[^>]+>/g,'');if(/\bBrood\b/i.test(t))return'brood';if(ty==='haul'||ty==='mine'||ty==='scout')return null;
+const JOB_SUB={fight:[['bounty','Bounties'],['escort','Escorts'],['raid','Raids'],['guard','Guard'],['brood','Brood']],
+  haul:[['freight','Freight'],['deliver','Deliveries'],['front','Front line'],['planet','Planets']],mine:[['contract','Ore contracts'],['quota','Maker quotas'],['salvage','Salvage']],
+  scout:[['beacon','Beacons'],['recon','Recon'],['survey','Surveys']],depot:[['convoy','Convoys'],['picket','Pickets'],['sweep','Sweeps'],['salvage','Recoveries']],
+  corv:[['combat','Combat'],['frontier','Frontier'],['intel','Intel'],['black','Black market'],['field','Field']]};
+const JB_TYPES=['haul','mine','fight','scout','depot','corv'];
+let JB_CAT=false,jobSub='all',JC_ALL=[];
+// a fight job's filter
+function jobCat(j){const t=String(j.title||'').replace(/<[^>]+>/g,'');if(/\bBrood\b/i.test(t))return'brood';
   const pre=jobPre(j.id),id=String(j.id).slice(pre.length+1);
   try{
     if(pre==='bty'){const b=btyAll().find(x=>String(x.id)===id);return b&&b.vs==='brood'?'brood':'bounty'}
@@ -42833,21 +42842,18 @@ function jobCat(j){if(!j||j.pin)return null;const ty=j.ty;if(ty!=='fight'&&ty!==
     if(pre==='pw'){const[sid,side]=id.split(':'),w=S.pw&&S.pw[sid]&&S.pw[sid].war;if(!w)return'raid';const foe=side===w.att?w.def:w.att;return foe==='brood'?'brood':side===w.att?'raid':'guard'}
     if(pre==='pjx')return'guard';
   }catch(e){}
-  return ty==='cvesc'?'escort':'raid'}
-// the board's kinds: Fight's place taken by the five, the old Escort tab folded into Escorts, "Depot missions" shortened to
-// Depot so the tabs keep to one line
-function jcTypes(T){const o={};for(const k in T){if(k==='fight')Object.assign(o,JOB_CAT);else if(k==='cvesc')continue;else o[k]=k==='depot'?'Depot':T[k]}for(const k in JOB_CAT)if(!o[k])o[k]=JOB_CAT[k];return o}
-// while the board is drawn: the five kinds in your hull's order (so the jobs your hull is for still come first)
-{const o=jobFit;jobFit=function(){const L=o.apply(this,arguments);if(!JB_CAT)return L;const out=[];for(const k of L)if(k==='fight')out.push(...Object.keys(JOB_CAT));else out.push(k);return out}}
-// the rows get their board kind (outermost layer: every other file's rows are in by now)
-JOBS_H.on(null,o=>function(){const out=o.apply(this,arguments);if(JB_CAT&&Array.isArray(out))for(const j of out){const c=jobCat(j);if(c&&!j._ty0){j._ty0=j.ty;j.ty=c}}return out},'987_jobcats');
-{const o=jbBoard;jbBoard=function(c,P){if(JB_BM||!S||S.unb)return o.apply(this,arguments);
-  const T0=Object.assign({},JOB_TY),T1=jcTypes(T0),fresh=jbDefKey!==(P.cls+'|'+jbDockN);for(const k in JOB_TY)delete JOB_TY[k];Object.assign(JOB_TY,T1);JB_CAT=true;
-  try{let h=o.apply(this,arguments);
-    // a combat hull opens on All (its jobs are now in five tabs), still ranked first
-    if(fresh&&JOB_CAT[jobFilter]){jobFilter='all';jobSel=null;for(const j of JOBS_LAST||[])if(j._ty0){j.ty=j._ty0;delete j._ty0}h=o.apply(this,arguments)}
-    return h}
-  finally{JB_CAT=false;for(const k in JOB_TY)delete JOB_TY[k];Object.assign(JOB_TY,T0);for(const j of JOBS_LAST||[])if(j._ty0){j.ty=j._ty0;delete j._ty0}}}}
+  return j._ty0==='cvesc'?'escort':'raid'}
+// any row's filter within its type (null: Other)
+function jobSubOf(j){const ty=j.ty,pre=jobPre(j.id),t=String(j.title||'').replace(/<[^>]+>/g,'');
+  if(ty==='fight')return jobCat(j);
+  if(ty==='haul')return['fr','mf','k'].includes(pre)?'freight':['r','rs'].includes(pre)?'deliver':['b','s'].includes(pre)?'front':['pjx','gj'].includes(pre)?'planet':null;
+  if(ty==='mine')return pre==='k'?'contract':pre==='oq'?'quota':pre==='pjx'?'salvage':null;
+  if(ty==='scout'){if(pre==='bm'||/^Beacon/i.test(t))return'beacon';if(/^Recon/i.test(t)||(pre==='pjx'&&/recon/i.test(t)))return'recon';if(pre==='gj'||pre==='pjx'||/Prospect|Survey/i.test(t))return'survey';return null}
+  if(ty==='depot')return/^Convoy/i.test(t)?'convoy':/^Picket/i.test(t)?'picket':/^Sweep/i.test(t)?'sweep':/^Recover/i.test(t)?'salvage':null;
+  if(ty==='corv')return/Combat/.test(t)?'combat':/Frontier/.test(t)?'frontier':/Intel/.test(t)?'intel':/Black-market/.test(t)?'black':/Field|Compact/.test(t)?'field':null;
+  return null}
+// the board's types: the old Escort tab folded into Fight, "Depot missions" shortened to Depot
+function jcTypes(T){const o={};for(const k in T){if(k==='cvesc')continue;o[k]=k==='depot'?'Depot':T[k]}return o}
 // ---- corvette jobs on the board in any hull: listed, marked, not taken
 JOBS_H.on(null,o=>function(c,P,srcs){const out=o.apply(this,arguments);try{if(S.unb||S.training||!c||c.kind!=='station'||!P||P.cls==='corvette'||!Array.isArray(out))return out;
   const gold=!((pxOf(P).cnt||{}).cvgold);
@@ -42855,6 +42861,33 @@ JOBS_H.on(null,o=>function(c,P,srcs){const out=o.apply(this,arguments);try{if(S.
     out.push({id:J.id,by:J.f,sid:sid||P.sector,ty:'corv',title:`${gold?'★ ':''}${esc(J.title)} · ${J.steps.length} tasks`,sub:esc(J.steps.map(s=>cvJobName(s.k)).join(', '))+' · '+esc(mods),hops,where:hops?`${hops} jump${hops>1?'s':''}`:'here',payN:tot,
       pay:`${fmt(tot)} cr${gold?' · ★ story bonus':''}`,gold,need:'Needs a corvette: fly one here (Hangar or shipyard) to take it',btn:null,
       detail:()=>cvJobDetail(J,P,false)})}}catch(e){console.error(e)}return out},'987_jobcats');
+// the rows get their board type and filter; rows outside the chosen filter are left off (outermost layer: every file's rows are in)
+JOBS_H.on(null,o=>function(){const out=o.apply(this,arguments);if(!JB_CAT||!Array.isArray(out))return out;
+  for(const j of out){if(j.ty==='cvesc'&&!j._ty0){j._ty0='cvesc';j.ty='fight'}j._sub=j.pin?null:jobSubOf(j)}
+  JC_ALL=out.slice();if(jobSub==='all'||jobFilter==='all')return out;return out.filter(j=>j.ty!==jobFilter||(j._sub||'other')===jobSub)},'987_jobcats');
+// the two rows, counted on every job (a job several powers offer counts once, as on the board)
+function jcBar(){const rows=JC_ALL.filter(j=>!(String(j.id).startsWith('bmr:')||j.bm)),seen=new Set(),U=[];for(const j of rows){const k=jbKey(j)||j.id;if(seen.has(k))continue;seen.add(k);U.push(j)}
+  const n=f=>U.filter(f).length,btn=(act,k,lab,on,c)=>`<button class="cov${on?' on':''}" type="button" data-act="${act}" data-arg="${k}" aria-pressed="${on}">${lab} ${c}</button>`;
+  let h=`<div class="coviews jctype">${Object.entries(JOB_TY).map(([k,lab])=>btn('jfil',k,lab,jobFilter===k,n(j=>j.ty===k))).join('')}</div>`;
+  const D=JOB_SUB[jobFilter];if(D){const T=U.filter(j=>j.ty===jobFilter),L=[...D.filter(([k])=>T.some(j=>j._sub===k)||jobSub===k)];if(T.some(j=>!j._sub))L.push(['other','Other']);
+    h+=`<div class="coviews jcsub" style="margin-top:-4px;font-size:.92em;opacity:.95"><span class="lab" style="margin:0 6px 0 0;align-self:center">Filter</span>${L.map(([k,lab])=>btn('jsub',k,lab,jobSub===k,T.filter(j=>(j._sub||'other')===k).length)).join('')}</div>`}
+  return h}
+{const o=jbBoard;jbBoard=function(c,P){if(JB_BM||!S||S.unb)return o.apply(this,arguments);
+  const T0=Object.assign({},JOB_TY),fresh=jbDefKey!==(P.cls+'|'+jbDockN);for(const k in JOB_TY)delete JOB_TY[k];Object.assign(JOB_TY,jcTypes(T0));JB_CAT=true;
+  try{if(fresh){jobSub='all';if(P.cls==='corvette'&&!S.training){jbDefKey=P.cls+'|'+jbDockN;jobFilter='corv';jobSel=null}}
+    if(!JOB_SUB[jobFilter])jobSub='all';
+    let h=o.apply(this,arguments);
+    // a filter that has emptied: back to the type's All
+    if(jobSub!=='all'&&!JC_ALL.some(j=>j.ty===jobFilter&&(j._sub||'other')===jobSub)){jobSub='all';for(const j of JOBS_LAST||[])if(j._ty0){j.ty=j._ty0;delete j._ty0}h=o.apply(this,arguments)}
+    h=h.replace(/<div class="coviews">[\s\S]*?<\/div>/,jcBar());
+    if(jobSub!=='all')h=h.replace('No jobs of this kind right now. Try All.','No jobs of this kind right now.');
+    return h}
+  finally{JB_CAT=false;for(const k in JOB_TY)delete JOB_TY[k];Object.assign(JOB_TY,T0);for(const j of JOBS_LAST||[])if(j._ty0){j.ty=j._ty0;delete j._ty0}}}}
+// the filter row's clicks; a new type starts on its All
+// (Matt, 11 Dec 2026: "Don't have all, default to all and if something is clicked a second time turn off that filter and go back to
+// all") no All buttons: nothing picked is all; clicking the picked type or filter again turns it off
+DOCKCLICK_H.on(null,o=>function(act,arg){if(act==='jsub'){jobSub=String(arg)===jobSub?'all':String(arg);jobSel=null;renderDock();return}
+  if(act==='jfil'&&!JB_BM&&String(arg)===jobFilter&&jobFilter!=='all'){jobFilter='all';jobSub='all';jobSel=null;renderDock();return}if(act==='jfil'&&arg!==jobFilter)jobSub='all';return o.apply(this,arguments)},'987_jobcats');
 
 //@src persist/990_pfrel.js
 // A declared player faction on every board of relations between the powers (Matt, 11 Dec 2026: "Make sure the player faction
