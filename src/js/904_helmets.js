@@ -28,6 +28,17 @@ function hlOn(ax,u,v,off){const c=HELM.c,r=HELM.r,e=HELM.p,R=[r[0]+off,r[1]+off,
   else if(ax==='l'||ax==='r'){z=u;y=v;x=(ax==='l'?1:-1)*R[0]*root(1-A((z-c[2])/R[2])-A((y-c[1])/R[1]))}
   else{x=u;z=v;y=c[1]+R[1]*root(1-A(x/R[0])-A((z-c[2])/R[2]))}
   return[x,y,z]}
+// the helmet's paint (the shell, a second tone, the trim, the dark, the lenses' light): shared with the suit below the neck
+// (940_suits.js), so the two always read as one
+// a shell lightened toward white, but never into a skin tone (a lightened orange or tan read as a bald head, and the suit in
+// it as bare skin, 11 Dec 2026): it is lightened less until it clears
+function hlSkinC(c){return c[0]>c[1]&&c[1]>c[2]&&c[0]-c[2]>.12&&c[0]-c[2]<.5&&c[0]>.4}
+function hlLift(c,k){let o=mixC(c,[1,1,1],k);while(k>0&&hlSkinC(o)){k-=.05;o=mixC(c,[1,1,1],Math.max(0,k))}return o}
+function hlTones(L){const r=L.role,st=L.style,vi=L.vi|0,D=L.D,C=L.C,
+    hc=r==='guard'?scaleC(L.B,.9):L.mis?L.mis[(vi+4)%5]:hlLift(L.A,r==='crew'?.35:.15),
+    h2=L.mis?L.mis[(vi+2)%5]:r==='guard'?mixC(L.A,hc,.55):mixC(hc,D,.3),h3=L.mis?L.mis[(vi+3)%5]:st==='varkesh'?mixC(hc,[.15,.13,.12],.45):mixC(hc,L.B,.5),DK=scaleC(D,.8),
+    lens=st==='halcyon'?[.35,.95,.9]:st==='varkesh'?[1,.55,.18]:st==='ostrova'?[.72,.5,1]:st==='unbound'?[1,.6,.2]:mixC(C,[.4,.8,1],.5);
+  return{hc,h2,h3,DK,lens}}
 function hlHead(g,L,o,kit){const q=o?o.q:q0(),T={x:0,y:0,z:0},ox=o?o.x:0,oy=o?o.y:0,oz=o?o.z:0,
     at=(x,y,z,lq)=>{qRot(q,x,y,z,T);return g.set(ox+T.x,oy+T.y,oz+T.z,lq?qMul(q,lq,q0()):q)},
     hard=f=>f(),
@@ -44,10 +55,7 @@ function hlHead(g,L,o,kit){const q=o?o.q:q0(),T={x:0,y:0,z:0},ox=o?o.x:0,oy=o?o.
     // a strip of grille slats across a plate
     S=(ax,u0,u1,v0,v1,nn,off,col)=>{for(let i=0;i<nn;i++){const v=v0+(v1-v0)*(i+.5)/nn,h=Math.abs(v1-v0)/nn*.4;P(ax,[[u0,v-h],[u1,v-h],[u1,v+h],[u0,v+h]],off,.006,col)}};
   const r=L.role,st=L.style,vi=L.vi|0,D=L.D,C=L.C,V=L.V,MET=[.55,.57,.6],GL=scaleC(V,1.2),
-    hc=r==='guard'?scaleC(L.B,.9):L.mis?L.mis[(vi+4)%5]:mixC(L.A,[1,1,1],r==='crew'?.35:.15),
-    // the plates' paint: the shell, a second tone, the trim
-    h2=L.mis?L.mis[(vi+2)%5]:r==='guard'?mixC(L.A,hc,.55):mixC(hc,D,.3),h3=L.mis?L.mis[(vi+3)%5]:st==='varkesh'?mixC(hc,[.15,.13,.12],.45):mixC(hc,L.B,.5),DK=scaleC(D,.8),
-    lens=st==='halcyon'?[.35,.95,.9]:st==='varkesh'?[1,.55,.18]:st==='ostrova'?[.72,.5,1]:st==='unbound'?[1,.6,.2]:mixC(C,[.4,.8,1],.5);
+    T5=hlTones(L),hc=T5.hc,h2=T5.h2,h3=T5.h3,DK=T5.DK,lens=T5.lens;
   // the neck seal and the shell (rings from the crown down, open under the jaw)
   B(0,.035,0,.14,.07,.14,D);
   {g.set(ox,oy,oz,q);const c=HELM.c,R=HELM.r,nl=12,nm=24,cen=[c[0],c[1],c[2]],th=i=>i/nl*Math.PI*.8,
