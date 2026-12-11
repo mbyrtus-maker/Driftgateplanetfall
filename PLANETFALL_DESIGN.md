@@ -8443,3 +8443,26 @@ Matt: "The AI on corvettes isn't working, my main battery never fired on my targ
 - **The locked target first.** Every corvette's gunners (host or guest) take the pilot's locked target when it is a foe in their arc and range: guns, swarms and missiles at a locked ship; torpedoes and the main battery at a locked station, outpost, works or capital. Otherwise they pick as before. The main battery still never fires at fighters (by design, "Main batteries and the Annihilator").
 - **Guest controls reach the host:** the lock (`cvtg`), Hold Fire (`cvhold`), taking a gunner's seat (`cvseat`, which stands that seat's AI gunner aside) and shots from the seat (`cvsf`: before, they were only drawn on the guest's screen and hit nothing). A docked guest's Payload Bay rearms on the host.
 - Test: `tools/tests/mp_cvgunners.py test/index.html` (guns, main battery, swarms or torpedoes, load spent from the record, Hold Fire, lock, seat and seat shots, ledger). `mp_cvberth.py` and `mp_cvclaim.py` still pass.
+### Deeds, the deed broker and the depot black-market jobs: built (Matt, 11 Dec 2026; persistent test copy only)
+Builds "Agreed: how a player power gets a system in a full galaxy" (`src/persist/1005_deeds.js`; values in `DL` and `DLB`).
+- **The deed broker** is a vendor on foot (vendor 5, a booth in the concourse) at every power's capital and every freeport. A
+  power's capital sells that power's deeds; a freeport sells the Compact's rebel and Brood deeds and lists every power's deed
+  for sale with where to buy it. Paid from the company treasury when it is funded, else from the pilot's credits.
+- **Power deeds:** Depots and Stations 3 or more jumps from the power's capital (never a home system or the capital). Depot
+  60,000 cr, +40,000 a Station level, x1.25 with a planet, x1.15 in a rich system (ore 12+), x0.75 while overreach strains it.
+  Never sold to a pilot at war with it (a faction member judged by its founder), nor to one under Unwelcome standing.
+  **Buy** ships the store back to the seller on a freighter; **With its store** adds the store at market price.
+- **Rebel deeds:** a system that rebelled to the Compact, half price, paid to the Compact; standing −6 with the rebels' old master.
+- **Brood deeds:** 5,000 cr to the Compact for a Brood-held system. Dormant until the node is gone (burned by anyone); then for
+  2 hours nobody else builds there (no power, the Brood, another pilot's Depot or Lair). Built in, it is used; unused, it
+  lapses with no refund; taken first by someone else, it lapses. One live Brood deed per company.
+- A bought base keeps its buildings, modules and hull and takes the 48-hour new-Depot protection.
+- **Black-market depot contracts** (Jobs → Black market): a power at war with a depot's owner (a power, or a declared faction
+  it fights) posts **Blow up** (7,000 cr; done when the depot is destroyed with the taker in the system; Severe heat with its
+  owner) and **Flip** (10,000 cr; the depot goes to the client) on a depot next to its space, one of each at a time, for 2 hours.
+- **The flip** is a new sabotage target, the command console (a hack), offered only at the service door (never in random
+  assignments or schemes), on Depots and Stations up to level 3 outside home systems. With a contract the depot goes to the
+  client (`captureDepot`); freelance it becomes your company's. Caught, it fails; identified, the old owner's standing hit
+  (and with a contract, Severe heat) follows.
+- **Not built yet:** a company posting its own depot contracts from its base, and a map or Market pointer to the nearest broker.
+- Test: `tools/tests/persist_deeds.js`.

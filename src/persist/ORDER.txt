@@ -36,3 +36,4 @@
 997_cvgunners.js
 999_spitters.js
 1002_baytorp.js
+1005_deeds.js
