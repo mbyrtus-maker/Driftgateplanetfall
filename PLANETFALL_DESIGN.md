@@ -8419,3 +8419,8 @@ go only at a station, outpost, works or capital ship (a ship is refused with a h
 host (`{t:'msl',k:'cvt'}`) and taken from the guest's pilot record there. Test: `tools/tests/mp_cvbaytorp.py test/index.html`.
 Found on the way, not fixed: the host's stand-in ship for a guest's corvette (`MP.rp[pid]`) carries no `cvm`, so `cvGunners`
 finds no Weapons or Payload Bay on it and a guest's AI gunners never fire on the host.
+### The Jobs window keeps its size (Matt, 11 Dec 2026; persistent test copy only)
+Matt: "The filters on the jobs menus don't resize the entire screen its jarring. Just resize the jobs screen inside the window (so default
+to max size have open space when its smaller)." The dock window shrank to fit its contents, so a filter with few jobs pulled the whole
+window in. On the Jobs tab (`#dock.jbfull`, set each render in `src/persist/987_jobcats.js`) the window now keeps its full height; the
+list changes inside it and a short list leaves open space. Other tabs size as before. Checked in `tools/tests/jobcats.py`.
