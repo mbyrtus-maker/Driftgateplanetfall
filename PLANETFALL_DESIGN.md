@@ -8183,7 +8183,7 @@ The way out on a build without the fix: in the browser console, `__dg.ev("S.play
 normally and tells the host.
 
 
-### Proposal: how a player power gets a system in a full galaxy (Matt, 11 Dec 2026; design only, NOT built)
+### Agreed: how a player power gets a system in a full galaxy (Matt, 11 Dec 2026; agreed, NOT built)
 **The question** (Matt): "if the powers and brood have depots in nearly every system how is a player power supposed to be
 established?" **Found in the code:** each system holds one base (`S.stations[sid]`), and a player builds a Lair or a Depot
 only in a system with none (`depCan`, `lairSpot`, `canBuildIn`), outside the powers' home systems, the freeports and the Bloom.
@@ -8236,9 +8236,11 @@ removed from that system."
   - Proposed: posted by powers at war with the owner and by declared player factions; a company can post one from its base's
     Post a job panel, paid from its treasury.
 
-**Open questions for Matt:** the deed prices; the standing gate for buying from a power; whether a power refuses to sell
-while at war with the buyer; the Brood deed's hold-off time; whether a bought base keeps its defences and modules (proposed yes);
-the sabotage flip's level cap.
+**Settled by Matt (11 Dec 2026):** "Definitely wont sell if you're at war with them. Numbers work." A power never sells a deed to
+a pilot or company at war with it (nor to a member of a faction at war with it). The starting values above stand: Depot deed
+60,000 cr, +40,000 a Station level; rebel deeds half; Brood deed 5,000 cr with a 2-hour hold-off; far systems 3 or more jumps
+from the capital; flips up to Station level 3; a bought base keeps its defences and modules. Build waits on the project rule
+(persistent-server work after the walk-around milestones).
 - **Offline (answered by Matt, 11 Dec 2026: "We already established an AI overseer"):** a base bought, flipped or built this way
   is held while its owner is offline by the AI overseer, as every holding is (see the clocks table in "Proposal: the server is
   the master", and `274_regent.js`, the stand-in leader, for a declared faction). It runs, pays and defends the base; nothing new
