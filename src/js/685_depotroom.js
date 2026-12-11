@@ -175,12 +175,16 @@ function drPlan(H){const R=H.R,P0=S.player,d=devOf(R),pub=R.owner!=='player',big
       // (6 Dec 2026, user: "the hangar wing overlooks something that is completely empty") with fewer than two crews' ships below, visiting hulls of the local traffic stand on the other pads
       for(const c of['freighter','striker'].slice(0,2-hs.length)){const h=drHull(c);if(h){h.vis=1;hs.push(h)}}let dw=10,dl=10,dt=8;for(const h of hs){dw=Math.max(dw,h.hw+2);dl=Math.max(dl,h.hl+2);dt=Math.max(dt,h.top+4)}
       for(let i=0;i<2;i++){P.prop('bunk',Rm.x0+1.6+i*2.5,Rm.z0+.9,0,0,{});P.prop('locker',Rm.x0+6.2+i*1,Rm.z0+.5,0,0,{})}P.prop('table',Rm.x0+3,Rm.z1-2.2,0,0,{mug:1});T('crewc','console',Rm.x0+8.6,Rm.z1-.7,0,Math.PI,'Crew roster','the pilots who fly from here',{tab:'manage',hsub:'crews',perm:'off'});
-      const zm=(Rm.z0+Rm.z1)/2,Ld=Math.max(20,2*(2*dl+2)+2);Rm.gaps.e.push([Rm.z0+1.2,Rm.z1-1.2,1,Math.min(Rm.h-.6,4),1]);const dk=P.room('deck2','Second deck',Rm.x1+.4,Rm.x1+.4+2*dw+6,zm-Ld/2,zm+Ld/2,-3,dt+4,{nozone:1,no:{w:1},cell:3,lsp:12,bare:1});
+      const zm=(Rm.z0+Rm.z1)/2,Ld=Math.max(20,2*(2*dl+2)+2);Rm.gaps.e.push([Rm.z0+1.2,Rm.z1-1.2,1,Math.min(Rm.h-.6,4),1]);const dk=P.room('deck2','Second deck',Rm.x1+.4,Rm.x1+.4+2*dw+6,zm-Ld/2,zm+Ld/2,-3,dt+4,{nozone:1,cell:3,lsp:12,bare:1});
+      // (Matt, 11 Dec 2026: "from the shipyard I can see into my hangar ... there's no wall where there should be one") the deck
+      // had no west wall at all, so where it runs past the crew room (beside the storage wing, out into the slip) it stood open:
+      // its west wall now stands, open only behind the crew room's window
+      dk.gaps.w.push([Rm.z0+1.2,Rm.z1-1.2,1,Math.min(Rm.h-.6,4)]);
       const pads=[];hs.forEach((h,i)=>{const sp={x:dk.x0+dw+3,z:zm+(hs.length>1?(i?1:-1)*(dl+1):0)},e={sp,h:Object.assign({},h,{y:h.y-3})};P.hulls.push(e);if(h.vis)(P.visH=P.visH||[]).push({e,y0:e.h.y,ph:i*37});P.prop('cradle',sp.x,sp.z,-3,0,{w:h.lw,d:h.ll});pads.push([sp.x-(dk.x0+dk.x1)/2,sp.z-zm,h.hw+1,h.hl+1])});
       P.prop('deckdress',(dk.x0+dk.x1)/2,zm,-3,0,{hw:(dk.x1-dk.x0)/2,hl:Ld/2,h:dt+4,pads});P.deck2={x0:dk.x0,x1:dk.x1,z0:dk.z0,z1:dk.z1,y:-3,h:dt+4};
       // a visiting ship now and then lifts a little off its pad on its thrusters and settles again
       if(P.visH){const o=P.hullsNow;P.hullsNow=Hh=>{try{for(const v of P.visH){const u=((W.t+v.ph)%75)/75,k=u<.72?0:Math.sin(Math.PI*(u-.72)/.28);v.e.h.y=v.y0+2.2*k*k+(k>0?.06*Math.sin(W.t*5):0)}}catch(e){}return o?o(Hh):P.hulls}}
-      P.sign(Rm.x1-1,4.4,zm,'Second deck',{t2:cr.length?cr.map(c=>c.name).join(' · '):'no crews yet',room:'crew'});for(let i=0;i<Math.min(2,cr.length);i++)P.person({x:Rm.x0+3+(i?1.05:-1.05),z:Rm.z1-2.2,yaw:i?-Math.PI/2:Math.PI/2,sit:1,room:'crew'})},11,10);
+      P.sign(Rm.x1-1,4.4,zm,'Second deck',{t2:cr.length?cr.map(c=>c.name).join(' · '):'no crews yet',room:'crew'});for(let i=0;i<Math.min(2,cr.length);i++)P.person({x:Rm.x0+3+(i?1.05:-1.05),z:Rm.z1-2.2,yaw:i?-Math.PI/2:Math.PI/2,sit:1,room:'crew'})},B('storage')?22:11,10);
     // the shipyard: an overlook over the slip, the hull laid down there at its true size
     if(B('yard')){const ev=drSlip(R),cls=ev&&ev.type==='frigbuild'?'carrier':'escort',sh=drHull(cls)||{hw:40,hl:80,top:30,y:12},SW=Math.max(CW+8,sh.hw+14),SL=2*sh.hl+30,sy=-Math.min(14,Math.max(6,sh.top*.3));
       const ov=P.room('yard',N.yard,-CW,CW,cz0-7.4,cz0-.4,0,5,{bare:0});P.door('conc','yard',0,5,{top:3.4});ov.gaps.n.push([-CW+1,CW-1,.9,4.3,1]);
