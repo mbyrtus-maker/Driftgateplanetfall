@@ -10081,12 +10081,13 @@ function pairOf(a,b){return S.pair&&S.pair[pkey2(a,b)]}
 function relOf(a,b){if(!S||!S.rel||!S.rel[a])return 0;const v=S.rel[a][b];return typeof v==='number'?v:0}
 function relBand(v){return v<REL.war?0:v<REL.hostile?1:v<=REL.friendly?2:v<=REL.allied?3:4}
 function relBandOf(a,b){const P=pairOf(a,b);if(P&&P.war)return 0;if(P&&P.ally)return 4;return Math.max(1,Math.min(3,relBand(relOf(a,b))))}
-// (Matt, 11 Dec 2026) the boards of relations between the powers also show every declared player faction ('pf:<founder>'): its
+// (Matt, 11 Dec 2026; persistent test copy only) the boards of relations between the powers also show every declared player faction ('pf:<founder>'): its
 // row and column read its own standing with each power (538_facstand.js) on the same War..Allied scale: an alliance is Allied,
 // a power it fights (pilotHostile) is War, Unwelcome is Hostile, Trusted or Partner is Friendly. Two player factions keep no
 // ledger between them yet, so they read Neutral.
 function relPFs(){try{return allPilots().filter(Q=>Q&&Q.decl)}catch(e){return[]}}
-function relSides(){return[...FAC_IDS,...relPFs().map(F=>'pf:'+pkeyOf(F))]}
+// the live game lists the powers only; the persistent test copy adds the declared factions (src/persist/990_pfrel.js)
+function relSides(){return FAC_IDS.slice()}
 function relPF(x){if(!String(x).startsWith('pf:'))return null;const k=String(x).slice(3);return relPFs().find(F=>pkeyOf(F)===k)||null}
 function relShort(x){const F=relPF(x);return F?(F.decl.name||`${F.name||'A pilot'}'s faction`):FAC(x).short}
 function relCol(x){const F=relPF(x);if(!F)return sideCol(x);try{const N=brSlot(F),c=N!=null&&S.brands&&S.brands[N]&&S.brands[N].col;if(c)return c}catch(e){}return PLAYER_COL}
@@ -41175,7 +41176,7 @@ function fwDraw(H,rel,t){const Pl=H.Pl;if(!Pl||!Pl.props)return;if(!Pl._fw||Pl._
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'d385b9f75e',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'cff974f764',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
@@ -42854,6 +42855,12 @@ JOBS_H.on(null,o=>function(c,P,srcs){const out=o.apply(this,arguments);try{if(S.
     out.push({id:J.id,by:J.f,sid:sid||P.sector,ty:'corv',title:`${gold?'★ ':''}${esc(J.title)} · ${J.steps.length} tasks`,sub:esc(J.steps.map(s=>cvJobName(s.k)).join(', '))+' · '+esc(mods),hops,where:hops?`${hops} jump${hops>1?'s':''}`:'here',payN:tot,
       pay:`${fmt(tot)} cr${gold?' · ★ story bonus':''}`,gold,need:'Needs a corvette: fly one here (Hangar or shipyard) to take it',btn:null,
       detail:()=>cvJobDetail(J,P,false)})}}catch(e){console.error(e)}return out},'987_jobcats');
+
+//@src persist/990_pfrel.js
+// A declared player faction on every board of relations between the powers (Matt, 11 Dec 2026: "Make sure the player faction
+// (once created) shows up on the allegiance or war powers friendly - hostile boards"). Persistent test copy only (Matt: main is
+// deprecated). The boards read relSides(); the helpers (relBandX, relShort, relCol) are in 106_leaders.js.
+relSides=function(){return[...FAC_IDS,...relPFs().map(F=>'pf:'+pkeyOf(F))]};
 
 //@src 17_main.js
 // ============================================================ main loop

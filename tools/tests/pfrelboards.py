@@ -1,8 +1,8 @@
-# A declared player faction shows on every board of relations between the powers (Matt, 11 Dec 2026): the dock's Allegiance
+# A declared player faction shows on every board of relations between the powers in the persistent test copy (Matt, 11 Dec 2026):
 # tab, the dock's Home (overview) card, the Company screen's Allegiance -> Between the powers, and each power's Relations list.
 import asyncio,os
 from playwright.async_api import async_playwright
-GAME='file://'+os.path.abspath(os.environ.get('DG_GAME',os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..','index.html')))
+GAME='file://'+os.path.abspath(os.environ.get('DG_GAME',os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..','test','index.html')))
 async def main():
   fails=0
   def ok(c,m):

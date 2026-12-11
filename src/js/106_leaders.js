@@ -20,12 +20,13 @@ function pairOf(a,b){return S.pair&&S.pair[pkey2(a,b)]}
 function relOf(a,b){if(!S||!S.rel||!S.rel[a])return 0;const v=S.rel[a][b];return typeof v==='number'?v:0}
 function relBand(v){return v<REL.war?0:v<REL.hostile?1:v<=REL.friendly?2:v<=REL.allied?3:4}
 function relBandOf(a,b){const P=pairOf(a,b);if(P&&P.war)return 0;if(P&&P.ally)return 4;return Math.max(1,Math.min(3,relBand(relOf(a,b))))}
-// (Matt, 11 Dec 2026) the boards of relations between the powers also show every declared player faction ('pf:<founder>'): its
+// (Matt, 11 Dec 2026; persistent test copy only) the boards of relations between the powers also show every declared player faction ('pf:<founder>'): its
 // row and column read its own standing with each power (538_facstand.js) on the same War..Allied scale: an alliance is Allied,
 // a power it fights (pilotHostile) is War, Unwelcome is Hostile, Trusted or Partner is Friendly. Two player factions keep no
 // ledger between them yet, so they read Neutral.
 function relPFs(){try{return allPilots().filter(Q=>Q&&Q.decl)}catch(e){return[]}}
-function relSides(){return[...FAC_IDS,...relPFs().map(F=>'pf:'+pkeyOf(F))]}
+// the live game lists the powers only; the persistent test copy adds the declared factions (src/persist/990_pfrel.js)
+function relSides(){return FAC_IDS.slice()}
 function relPF(x){if(!String(x).startsWith('pf:'))return null;const k=String(x).slice(3);return relPFs().find(F=>pkeyOf(F)===k)||null}
 function relShort(x){const F=relPF(x);return F?(F.decl.name||`${F.name||'A pilot'}'s faction`):FAC(x).short}
 function relCol(x){const F=relPF(x);if(!F)return sideCol(x);try{const N=brSlot(F),c=N!=null&&S.brands&&S.brands[N]&&S.brands[N].col;if(c)return c}catch(e){}return PLAYER_COL}
