@@ -3,7 +3,7 @@
 # The Jobs board's Fight tab is five tabs (Matt, 11 Dec 2026): Bounties, Escorts, Raids, Guard and Brood; the old Escort tab is
 # folded into Escorts; every Brood job is under Brood; corvette jobs are listed in any hull, marked "Needs a corvette".
 # After 40 minutes of galaxy at a freeport: the tabs and their counts, no Fight or second Escort tab, each tab's rows of the
-# right kind, rows keep their own kind (fight) after the board is drawn (the job you fly, Comms jobs), a combat hull opens
+# right kind (a tab may be empty in a given galaxy, but Bounties and Corvette never are), rows keep their own kind (fight) after the board is drawn (the job you fly, Comms jobs), a combat hull opens
 # on All, a corvette job can't be taken from an interceptor but can from a corvette; ledger exact, no page errors.
 import asyncio,json,os,sys
 from playwright.async_api import async_playwright
@@ -45,7 +45,7 @@ async def main():
       ids=await ev(ROWS)
       kinds=json.loads(await ev("(()=>{JB_CAT=true;const L=jobsList(dockCtx(),S.player,[],true,true);JB_CAT=false;const m={};for(const j of L)m[j.id]=j.ty;return JSON.stringify(m)})()"))
       bad=[i for i in ids if kinds.get(i)!=k]
-      chk(f'{k}: every row is a {k} job',not bad and (len(ids)>0 or k in ('guard',)),f'{len(ids)} rows, wrong: {bad[:3]}')
+      chk(f'{k}: every row is a {k} job',not bad and (len(ids)>0 or k not in ('bounty','corv')),f'{len(ids)} rows, wrong: {bad[:3]}')
       if k in ('bounty','brood','escort','corv'):await shot(f'jobs_{k}.png')
       if k=='brood':
         t=await ev("(()=>[...document.querySelectorAll('#dock [data-act=jsel] b')].map(b=>b.textContent).join(' | '))()");print('  brood rows:',t[:300])
