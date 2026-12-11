@@ -8352,3 +8352,20 @@ Comms jobs, the HUD): the board gives rows their tab while it draws and puts the
 (checked at every dock after 1 h of galaxy, and for a guest of the galaxy server), but the board only listed them while you flew a
 corvette (stage 6's design), so in any other hull the tab read 0. They are now listed in any hull, marked "Needs a corvette", with
 no take button; in a corvette they are taken as before. Test: `tools/tests/jobcats.py` (and `mp_cvjobs_guest.py`, a guest's corvette board).
+
+### A new company Depot is protected for two days (Matt, 11 Dec 2026; built in the persistent test copy)
+Matt: "A players new depot should probably get a couple of days of protection since its very likely there's large factions in
+the game." Part of "Agreed: how a player power gets a system in a full galaxy". Persistent galaxy only (`src/persist/982_newdepot.js`).
+- **Which bases:** every Depot a company builds (from a Depot Kit, or a Lair raised to a Depot). A base taken by force (stormed,
+  or flipped once that is built) gets the existing 2-hour capture hold (`948_comeback.js`) instead. Bought deeds, once built,
+  should take this protection too.
+- **How long:** 48 hours of galaxy time (`NDP.t`). The server's galaxy runs in real time and doesn't pause while the owner is
+  offline, so it is 48 real hours from the build, not 48 hours of the owner's play.
+- **What it means:** no side, AI or player, can hurt, take or get inside it. It is off every AI strike list (`R.grace`: planned
+  offensives and Brood surges, plus campaign targets), no capital lays siege to it, no gun damages it (its shield holds), it
+  can't be captured or razed (the Unbound's raids included), and it can't be assaulted, boarded or sabotaged (no sabotage
+  schemes name it either). The dock's Depot room already shows "SAFE FROM STRIKES" with the time left.
+- **Ends early if its owner strikes first:** the owning pilot damaging another side's station (a power's, a freeport's or
+  another company's; not the Brood's or the Unbound's, so clearing the Brood is free) ends the protection of all their Depots.
+- The live game's 20-minute first-Depot grace (`484_freeminers.js`) is unchanged.
+- Test: `tools/tests/persist_newdepot.js`.

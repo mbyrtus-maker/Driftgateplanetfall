@@ -27,5 +27,6 @@
 975_queen21.js
 978_fpaid.js
 981_doorclear.js
+982_newdepot.js
 984_barchat.js
 987_jobcats.js
