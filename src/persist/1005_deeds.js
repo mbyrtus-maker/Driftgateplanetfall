@@ -80,7 +80,23 @@ function dlHoldWhy(P,sid){const d=dlOn()&&dlHold(sid);return d&&d.pid!==pkeyOf(P
 VD_PROP.deed={k:'bmtable',hw:2.2,b:1.1};
 function dlBrokerAt(pl){if(!pl||!dlOn())return false;const R=S.stations[pl.sid];if(!R||String(pl.k)!=='st:'+pl.sid)return false;return(R.kind==='core'&&FAC_IDS.includes(R.owner)&&FAC_HOME(R.owner)===R.sid)||isFreeF(R)}
 {const o=vdVendors;vdVendors=function(pl){const v=o.apply(this,arguments);try{if(dlBrokerAt(pl)&&!v.some(x=>x.i===DL.vi))return v.concat([{i:DL.vi,kind:'deed',name:'Deed broker',sub:'titles to systems, bought and sold'}])}catch(e){console.error(e)}return v}}
-{const o=vdShopRoom;vdShopRoom=function(P,v){if(v&&v.kind==='deed')return false;return o.apply(this,arguments)}}
+// (Matt, 11 Dec 2026: "Deed broker needs a store in the bazaar") its store is in the market wing (a freeport's Bazaar, a power's
+// market floor): dlBazaar below. Where a place has no market wing, a shop of its own off the concourse or another room through a
+// door signed "Deed broker" (dlShop, as the other shops); failing that, the booth as before
+{const o=vdShopRoom;vdShopRoom=function(P,v,pref){if(v&&v.kind==='deed')return dlBazaar(P,v)||dlShop(P,v,pref||[]);return o.apply(this,arguments)}}
+// the market wing is hemmed in by other rooms, so its store is a storefront in the wing itself: it takes over the stall furthest
+// from the trading desk (the stall and its keeper go), a broker's desk where the stall stood, records cabinets against the wall
+// behind it and a "Deed broker" sign over it
+function dlBazaar(P,v){const m=P.rooms.market;if(!m)return false;const y=m.y||0,inM=q=>q.x>m.x0&&q.x<m.x1&&q.z>m.z0&&q.z<m.z1&&Math.abs((q.y||0)-y)<1;
+  const L=P.props.filter(q=>q.k==='stall'&&inM(q)).sort((a,b)=>b.x-a.x||a.z-b.z);const q=L[0];if(!q)return false;const yaw=q.yaw||0,s=Math.sin(yaw),c=Math.cos(yaw),x=q.x,z=q.z;
+  P.props=P.props.filter(o=>o!==q);P.sol=P.sol.filter(o=>!(Math.abs(o[0]-x)<1.2&&Math.abs(o[1]-z)<1.2&&Math.abs((o[4]||0)-y)<1));P.npc=P.npc.filter(n=>!(n.x!=null&&Math.hypot(n.x-x,n.z-z)<2&&!n.path));
+  iwVendorAt(P,VD_PROP.deed.k,x,z,y,yaw,{});try{for(const lx of[-1.7,1.7])P.prop('cabinet',x+lx*c-1.75*s,z-lx*s-1.75*c,y,yaw,{})}catch(e){}
+  P.sign(x-.6*s,y+3,z-.6*c,'Deed broker',{far:30,room:'market'});P.stn('vd'+v.i,x+s*1.9,z+c*1.9,y,x,z,v.name,v.sub,{vendor:1,vdi:v.i,perm:'all'});return true}
+function dlShop(P,v,pref){const D=VD_PROP.deed,first=['market','markt'],hs=first.concat(pref.filter(r=>!first.includes(r)),Object.keys(P.rooms).filter(r=>!first.includes(r)&&!pref.includes(r)&&!/^(hangar|slip|yard|deck2|stair|backroom|gunshop|kitshop|deedshop)/.test(r)));
+  const A=vdAnnex(P,hs,'deedshop','Deed broker',VD_ROOM.shop,'Deed broker')||vdAnnex(P,hs,'deedshop','Deed broker',[6,5.4,3.3],'Deed broker');if(!A)return false;
+  const R=A.R,s=Math.sin(A.yaw),c=Math.cos(A.yaw),cx=(R.x0+R.x1)/2,cz=(R.z0+R.z1)/2,half=(A.sd==='n'||A.sd==='s'?R.z1-R.z0:R.x1-R.x0)/2,bk=half-D.b-.45,x=cx-s*bk,z=cz-c*bk;
+  iwVendorAt(P,D.k,x,z,A.y,A.yaw,{});try{P.prop('cabinet',x-s*(D.b+.2)+c*1.9,z-c*(D.b+.2)-s*1.9,A.y,A.yaw,{});P.prop('cabinet',x-s*(D.b+.2)-c*1.9,z-c*(D.b+.2)+s*1.9,A.y,A.yaw,{})}catch(e){}
+  P.stn('vd'+v.i,x+s*1.9,z+c*1.9,A.y,x,z,v.name,v.sub,{vendor:1,vdi:v.i,perm:'all'});return true}
 function dlRow(R,here,P,own){const sid=R.sid,h=HOP[here]&&HOP[here][sid],pr=dlPrice(R),sv=dlBrood(R)?0:dlStoreVal(R),why=own?dlWhy(P,R):'',pl=typeof PLANETS!=='undefined'&&PLANETS[sid];
   const what=dlBrood(R)?'held by the Brood':R.pst?`Station, level ${staLvl(R)}`:'Depot',st=dlBrood(R)?'':` · store ${fmt(Math.round(invMass(dStore(R))))} t`;
   let btn='';if(own){btn=dlBrood(R)?`<button class="btn sm${why?'':' pri'}" type="button" data-lr="vd" data-arg="bd:${sid}"${why?' disabled':''}>Buy · ${fmt(pr)} cr</button>`

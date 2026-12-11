@@ -79,8 +79,9 @@ const CHROME=process.argv[2]||'';let fails=0;const ok=(c,m)=>{console.log((c?'PA
   ok(posted>0,'a power at war posts depot contracts ('+posted+')');
   const jb=await ev("(()=>{const L=jobsList({kind:'station'},S.player,[]);return L.filter(j=>String(j.id).startsWith('bk:')&&/Blow up|Flip/.test(j.title)).length})()");
   ok(jb>0,'they show on Jobs → Black market ('+jb+')');
-  // on foot: the broker's stall stands in the capital's concourse
-  const walk=await J(`(()=>{const P=S.player,sid='${cap}';try{undock()}catch(e){}exitSector();P.sector=sid;P.docked=null;enterSector(sid);finishDock(W.stationEnt);const m=drEnter();const s=LR&&LR.st.find(s=>s.vendor&&s.vdi===DL.vi);const r={m,stall:!!s,room:s&&s.room};try{lrLeave(true)}catch(e){}return JSON.stringify(r)})()`);
-  console.log('  ',JSON.stringify(walk));ok(walk.stall,'walking the capital, the deed broker has a stall');
+  // on foot: the broker has a signed storefront in the market wing (a freeport's Bazaar)
+  for(const [sid,nm] of [[cap,'Halcyon\'s capital'],[fp,'a freeport']]){
+    const walk=await J(`(()=>{const P=S.player,sid='${sid}';try{lrLeave(true)}catch(e){}try{undock()}catch(e){}exitSector();P.sector=sid;P.docked=null;enterSector(sid);finishDock(W.stationEnt);const m=drEnter();const Pl=LR&&LR.Pl,s=LR&&LR.st.find(s=>s.vendor&&s.vdi===DL.vi),sg=Pl&&(Pl.signs||[]).find(g=>g.t==='Deed broker');const r={m,stall:!!s,room:s&&s.room,sign:!!sg,host:sg&&sg.room,hostName:sg&&Pl.rooms[sg.room]&&Pl.rooms[sg.room].name};try{lrLeave(true)}catch(e){}return JSON.stringify(r)})()`);
+    console.log('  ',JSON.stringify(walk));ok(walk.stall&&walk.room==='market'&&walk.sign&&walk.host==='market',`walking ${nm}, the deed broker has a signed storefront in the ${walk.hostName}`)}
   ok(!errs.length,'no page errors '+errs.slice(0,2).join(' | '));
   await b.close();console.log(fails?fails+' FAILED':'all passed');process.exit(fails?1:0)})().catch(e=>{console.log('ERROR',e);process.exit(2)});
