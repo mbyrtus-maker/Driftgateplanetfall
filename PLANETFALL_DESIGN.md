@@ -8120,3 +8120,25 @@ its mouth; a fire without them is the lair forge's, unchanged), so the flames li
 it (`679_lairroom.js`, `682_interior.js`). The station forge has a metal grate under the flames so they no longer float, its
 solid reaches 1.8 m in front of its centre (was 1.4) so no one walks into the hearth, and the smith stands 0.3 m further back
 (`685_depotroom.js`).
+
+### Helping bounty hunters find their mark, and dropping bounties anywhere (Matt, 11 Dec 2026; built)
+Matt, on the galaxy server: "I took a bounty jumped to the system but all I saw was a wreckage I couldn't interact with and no sign
+of the bounty. What can we do to help bounty hunters?" A warrant sets course to where the outlaw was **last seen**, which may be stale
+(it moved on) or its home: an outlaw at home in its lair has no ship out, and the lair is a gutted hulk you enter on foot. Nothing
+said so. `934_olwhelp.js`, for each warrant you hold, a HUD chip and a feed line once per arrival:
+- **its ship is here:** the range, and it is targeted for you (unless you have a ship, station or other combat target already);
+- **its lair hulk is here:** that the hulk is the lair, whether the outlaw is inside, and how to go in (alongside under 30 m/s, F);
+- **its quarters are here** (a marque holder at home): dock and use the service door;
+- **you're where it was last seen and it has gone:** within 2 jumps (a Ghost: 1) the trail leads one jump its way and the course is
+  set; further, the trail is cold (buy a tip, or have a scout tag it).
+- An empty wreck now says it is picked clean, and a wreck approached too fast says to slow down, when you press F by it.
+Matt: "Doesn't look I can drop bounties or Wanted missions, both of which I should be able to drop from my list / journal". Drop
+buttons were only on the issuer's Jobs board. The journal's Active tab (in flight and docked) now lists every bounty and warrant you
+hold under "Bounties and warrants", each with a Drop button (guests' drops reach the host in flight).
+- **Fresher sightings** (Matt: "Wanted with last seen 22 mins ago, seems silly"). Sightings came only from crimes and live
+  ships, so most were stale. Now an outlaw is also reported by any station it passes that doesn't harbour it, as it jumps in and
+  every 2 minutes while it prowls there (`olwSight`, `OUT.sightGap`; a Ghost still slips past most). An hour into a test galaxy, 6
+  of 8 outlaws were seen within 3 minutes. A sighting 10 minutes old or more says the outlaw has likely moved on.
+Not built: War bounties (kills anywhere, course to the target side's nearest ground) get no extra finding help; their targets are any
+ships of that side.
+

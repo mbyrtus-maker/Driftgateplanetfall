@@ -40015,7 +40015,7 @@ TICK_H.on(null,o=>function(){try{pdmHook();pdmOutTick()}catch(e){frameErr('point
 const OUT={on:true,n:8,first:300,arrive:[1800,3000],marqP:.4,base:2000,cap:14000,
   crime:{ship:300,conv:450,ind:350,pilot:700,smug:250},crimeP:.15,rest:[600,1200],prowl:[300,600],hop:60,reach:4,
   alive:1.5,max:2,tip:400,tipRel:.75,crew:4,surr:.35,cuffR:1.9,carry:30,
-  boost:{hull:2,sh:1.5,dmg:1.25},vip:{hp:2.5,armor:2},keep:24,stand:2};
+  boost:{hull:2,sh:1.5,dmg:1.25},vip:{hp:2.5,armor:2},keep:24,stand:2,sightGap:120};
 const OUT_TR={
   Butcher:{pt:'Greedy',prey:'mine',wing:1,crew:0,crime:'ind',d:'preys on miners'},
   Hijacker:{pt:'Greedy',prey:'lane',wing:1,crew:0,crime:'conv',d:'robs freighters and keeps the cargo'},
@@ -40070,6 +40070,9 @@ function olwPrey(C){const from=C.sector,tr=olwTr(C),near=[];for(const d of SECTO
   else if(tr.prey==='pilot'&&Math.random()<.6)L=[...new Set(allPilots().filter(P=>P&&!P.docked&&near.includes(P.sector)).map(P=>P.sector))];
   const ok=id=>!C.marq||sectorOwner(id)!==C.marq;L=L.filter(ok);if(!L.length)L=near.filter(ok);if(!L.length)L=near;return pick(L)}
 function olwGo(C,k,to){const p=trPath(C.sector,to)||[C.sector];C.run={k,to,path:p,leg:0,next:S.T+OUT.hop*.5};C.st='out'}
+// sightings (Matt, 11 Dec 2026: "Wanted with last seen 22 mins ago, seems silly"): an outlaw passing a station that doesn't harbour it is
+// reported, as it jumps in and every OUT.sightGap s while it prowls there (a Ghost slips past most of them: olwSeen)
+function olwSight(C,sid){const R=S.stations&&S.stations[sid];if(R&&R.hull>0&&R.owner!==C.marq)olwSeen(C,sid)}
 function olwSeen(C,sid,live){if(!sid)return;if(olwTr(C).ghost&&!live&&Math.random()<.6)return;C.seen={sid,T:S.T};if(C.trail[C.trail.length-1]!==sid){C.trail.push(sid);if(C.trail.length>8)C.trail.shift()}}
 function olwEnt(C){for(const sid in WORLDS)for(const e of WORLDS[sid].ents)if(e.alive&&e.outId===C.id)return{e,w:WORLDS[sid]};return null}
 function olwLeave(C){const x=olwEnt(C);if(!x)return;const L=[x.e].concat(x.e.grp?x.e.grp.members:[]);for(const m of L)if(m&&m.alive){m.role='leave';if(m.ai){m.ai.hunt=null;m.ai.tgt=null}}}
@@ -40082,10 +40085,10 @@ function olwTick(){if(!olwOn()||NET.cl||!S.econ)return;const A=S.outl=S.outl||{L
     const x=olwEnt(C);if(x)olwSeen(C,x.w.sid,true);
     if(C.st==='home'){if(S.T>=C.next){const to=olwPrey(C);if(to)olwGo(C,'out',to);else C.next=S.T+300}continue}
     const r=C.run;if(!r){C.st='home';C.next=S.T+rnd(OUT.rest[0],OUT.rest[1]);continue}
-    if(r.k==='prowl'){if(!WORLDS[C.sector])olwCrimeOff(C);if(S.T>=r.until){olwLeave(C);olwGo(C,'home',olwHome(C))}else olwLiveSpawn(C,false);continue}
+    if(r.k==='prowl'){if(!WORLDS[C.sector])olwCrimeOff(C);if(S.T>=(C.sightT||0)){C.sightT=S.T+OUT.sightGap;olwSight(C,C.sector)}if(S.T>=r.until){olwLeave(C);olwGo(C,'home',olwHome(C))}else olwLiveSpawn(C,false);continue}
     if(S.T<r.next){olwLiveSpawn(C,r.leg>0);continue}
     if(r.leg>=r.path.length-1){if(r.k==='home'){olwLeave(C);C.st='home';C.run=null;C.sector=olwHome(C);C.next=S.T+rnd(OUT.rest[0],OUT.rest[1])}else{r.k='prowl';r.until=S.T+rnd(OUT.prowl[0],OUT.prowl[1])}continue}
-    olwLeave(C);r.leg++;C.sector=r.path[r.leg];r.next=S.T+OUT.hop;olwLiveSpawn(C,true)}
+    olwLeave(C);r.leg++;C.sector=r.path[r.leg];r.next=S.T+OUT.hop;olwSight(C,C.sector);olwLiveSpawn(C,true)}
   if(olwAll().length>OUT.keep){const L=olwAll();for(let i=0;i<L.length&&L.length>OUT.keep;i++)if(L[i].st==='dead'||L[i].st==='caught'){L.splice(i,1);i--}}}
 {TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{olwTick()}catch(e){console.error(e)}return r},'922_outlaws');}
 // ---- crimes: pledges rise on the outlaw's head
@@ -40226,7 +40229,7 @@ function olwTip(P,id){const C=olwById(id);if(!C||C.st==='dead'||C.st==='caught')
 {DOCK_ACT.on(['olwtake','olwdrop','olwtip'],o=>function(act,arg){if(act!=='olwtake'&&act!=='olwdrop'&&act!=='olwtip')return o.apply(this,arguments);if(NET.cl){netSend({t:'act',act,arg});return}
   dockErr=act==='olwtake'?olwTake(S.player,arg):act==='olwdrop'?olwDrop(S.player,arg):olwTip(S.player,arg);try{if(!$('dock').hidden)renderDock()}catch(e){}},'922_outlaws');}
 try{CO_REMOTE.add('olwdrop')}catch(e){}
-function olwSeenTxt(C,P){const s=C.seen;if(!s||!DEF[s.sid])return'not seen yet';const m=Math.max(0,Math.round((S.T-s.T)/60)),h=olwHops(P.sector,s.sid);return`last seen in ${DEF[s.sid].name}${h<9?` (${h?h+' jump'+(h>1?'s':''):'here'})`:''}, ${m<1?'just now':m+' min ago'}`}
+function olwSeenTxt(C,P){const s=C.seen;if(!s||!DEF[s.sid])return'not seen yet';const m=Math.max(0,Math.round((S.T-s.T)/60)),h=olwHops(P.sector,s.sid);return`last seen in ${DEF[s.sid].name}${h<9?` (${h?h+' jump'+(h>1?'s':''):'here'})`:''}, ${m<1?'just now':m+' min ago'}${m>=10?' (likely moved on: buy a tip, or ask a scout to tag them)':''}`}
 function olwHow(C,P){return`${olwLabel(C)} is a ${C.tr}: ${olwTr(C).d}. ${C.kills?`${C.kills} kill${C.kills>1?'s':''}, `:''}${C.crimes} crime${C.crimes===1?'':'s'} on record. Flies a ${hullName(olwSide(C),C.cls)}${olwTr(C).wing?` with ${olwTr(C).wing} wingm${olwTr(C).wing>1?'en':'an'}`:', alone'}. ${C.marq?`Holds ${fShort(C.marq)}'s letter of marque: harboured at one of its stations.`:'Holes up in a lair somewhere in quiet space.'} Pledged: ${Object.keys(C.pl).map(k=>`${olwIss(k)} ${fmt(C.pl[k])} cr`).join(', ')}. Destroyed in flight or killed on foot pays the bounty (shared by damage in flight); taken alive on foot pays ${OUT.alive}×. Anyone may bring them in; the warrant tells you where they were last seen and counts as a job. A tip on where they hole up costs ${fmt(OUT.tip)} cr here.`}
 {JOBS_H.on(null,o=>function(c,P){const out=o.apply(this,arguments);try{if(!olwOn()||!c||c.kind!=='station'||!Array.isArray(out))return out;
   for(const C of olwLive()){const mineJ=olwHeld(C,P),pl=Object.keys(C.pl||{});if(!mineJ&&!(c.owner==='neutral'||pl.includes(c.owner)))continue;if(c.owner===C.marq&&!mineJ)continue;
@@ -40588,6 +40591,55 @@ PX_ACH.push(
   try{if(C&&C.st!==st0&&(C.st==='dead'||C.st==='caught')){const P=S.player;if(C.st==='caught')pxEarn(P,'bhalive');pxEarn(P,M.outlQ?'bhquarters':'bhlair')}}catch(e){console.error(e)}return r}}
 {const o=tagHit;tagHit=function(m){const r=o.apply(this,arguments);try{const E=m&&m.tgt,T=m&&m.tag,C=E&&E.outId?olwById(E.outId):null;if(C&&T&&T.by&&C.tag&&C.tag.by===T.by){const P=pilotOfKey(T.by);if(P)pxEarn(P,'bhtag')}}catch(e){console.error(e)}return r}}
 
+// ============================================================ helping bounty hunters find their mark (Matt, 11 Dec 2026)
+// Matt, on the galaxy server: "I took a bounty jumped to the system but all I saw was a wreckage I couldn't interact with and no sign
+// of the bounty. What can we do to help bounty hunters?" A warrant sends you to where the outlaw was LAST SEEN, which may be stale
+// (it has moved on) or its home (an outlaw at home in its lair has no ship out: the "wreckage" is the lair hulk, and the way in is
+// on foot). So, for each warrant you hold, a chip on the HUD says what is here and what to do, refreshed every second:
+//   - its ship is in this system: the range, and it is targeted for you (once, when you have no target);
+//   - its lair hulk is in this system: "come alongside under 30 m/s and press F" (at home: the outlaw is inside);
+//   - it isn't here but you're where it was last seen: the trail. Within OLH.trail jumps (a Ghost's: 1) you're told which way it
+//     went and the course is set one jump that way; further off, the trail is cold: buy a tip or wait for a sighting.
+// Plus an empty wreck now says it is picked clean when you try to go in, instead of nothing.
+const OLH={trail:2,ghostTrail:1};
+function olhNext(from,to){const h=olwHops(from,to);if(h>=9||!h)return null;return(NEIGH[from]||[]).find(n=>olwHops(n,to)===h-1)||null}
+function olhShip(C){if(!W)return null;return W.ents.find(e=>e.alive&&e.type==='ship'&&(e.outId===C.id||(!e.outW&&e.pname&&e.pname.includes(C.nick))))||null}
+function olhState(P,C){const sid=W&&W.sid;if(!sid||P.docked)return null;const e=olhShip(C);if(e)return{k:'ship',e};
+  let to=null,seenHere=C.seen&&C.seen.sid===sid;if(seenHere){const reach=olwTr(C).ghost?OLH.ghostTrail:OLH.trail,h=olwHops(sid,C.sector);if(C.sector!==sid&&h<=reach)to=olhNext(sid,C.sector)}
+  if(C.lair&&C.lair.sid===sid)return{k:'lair',home:C.st==='home',to:C.st==='home'?null:to};
+  if(C.marq&&C.home&&C.home.sid===sid&&C.st==='home')return{k:'quarters'};
+  if(to)return{k:'trail',to};if(seenHere)return{k:'cold'};
+  return null}
+function olhChip(){const P=S&&S.player;if(!P||P.docked||!W||!W.player||!S.outl)return null;
+  for(const C of olwMine(P)){const s=olhState(P,C);if(!s)continue;const nm=olwShort(C);
+    if(s.k==='ship'){const d=d3(s.e,W.player);return[`☠ ${nm} is here: ${fmt(Math.round(d))} m${W.tgt&&W.tgt.ref===s.e?' · targeted':''}`,'warn']}
+    if(s.k==='lair'){const L=C.lair,d=Math.max(0,hyp(W.player.x-L.x,W.player.y-L.y,W.player.z-L.z)-L.R);return[`☠ The gutted hulk here is ${nm}'s lair${s.home?' (they are inside)':s.to?` (they are out: the trail leads to ${DEF[s.to].name})`:' (they are out)'}: ${fmt(Math.round(d))} m · come alongside under ${WKW.relV} m/s, then ${kb('act')} to go in on foot`,'warn']}
+    if(s.k==='quarters')return[`☠ ${nm} is in their quarters at ${(S.stations[W.sid]||{}).name||'the station'}: dock and use the service door`,'warn'];
+    if(s.k==='trail')return[`☠ ${nm}'s trail leads to ${DEF[s.to].name}: course set`,'warn'];
+    if(s.k==='cold')return[`☠ ${nm} was last seen here; the trail is cold. A tip at a station, or a scout's tracker, will find them`,'warn']}
+  return null}
+// once a second: target the mark's ship when you have none, and set the trail's course (each once per arrival)
+{const o=playerUpdate;playerUpdate=function(dt){const r=o.apply(this,arguments);try{if(S&&S.outl&&W&&W.player&&!S.player.docked&&!LR&&W.t>=(W.olhT||0)){W.olhT=W.t+1;const P=S.player;W.olhDone=W.olhDone||{};
+    for(const C of olwMine(P)){const s=olhState(P,C);if(!s)continue;const k=C.id+':'+W.sid+':'+s.k;if(W.olhDone[k])continue;W.olhDone[k]=1;const nm=olwLabel(C);
+      if(s.k==='ship'){if(!W.tgt||W.tgt.kind==='gate'||W.tgt.kind==='ast')W.tgt={kind:'ship',ref:s.e};feed(`☠ Your mark ${nm} is in this system${W.tgt&&W.tgt.ref===s.e?': targeted':''}.`,'warn')}
+      else if(s.k==='lair'){if(s.to){P.route=s.to;feed(`☠ ${nm} is out of their lair: the trail leads to ${DEF[s.to].name}. Course set.`,'warn')}else feed(`☠ This system holds ${nm}'s lair, a gutted hulk${s.home?' with them inside':''}. Come alongside under ${WKW.relV} m/s and press ${kb('act')} to go in on foot.`,'warn')}
+      else if(s.k==='trail'){P.route=s.to;feed(`☠ ${nm} has moved on: the trail leads to ${DEF[s.to].name}. Course set.`,'warn')}
+      else if(s.k==='cold')feed(`☠ ${nm} was last seen here, but the trail has gone cold. Buy a tip at a station, or have a scout tag them.`,'info')}}}catch(e){}return r}}
+{const o=spotChip;spotChip=function(){const r=o.apply(this,arguments);if(r)return r;try{return olhChip()}catch(e){return null}}}
+// an empty wreck: say so, rather than nothing
+{const o=asbKey;asbKey=function(){const r=o.apply(this,arguments);try{const P=S&&S.player,p=W&&W.player;if(p&&!P.docked&&!LR&&!W.bdOn&&!W.wkOn&&!pfIn(p)&&!wkNearWreck()&&W.t-(W.olhEmpty||-9)>3){
+    for(const w of(S.sectors[W.sid]&&S.sectors[W.sid].wrecks)||[]){if(hyp(p.x-w.x,p.y-w.y,p.z-w.z)>=w.R+WKW.reach.space)continue;W.olhEmpty=W.t;
+      if(hyp(p.vx,p.vy,p.vz)>WKW.relV)flash(`Too fast to go aboard: slow to under ${WKW.relV} m/s.`,true);else if(!(w.pts||[]).some(q=>oreTotal(q)>0))flash('That wreck has been picked clean: nothing left aboard to go in for.',true);break}}}catch(e){}return r}}
+// ---- dropping a bounty or a warrant anywhere (Matt, 11 Dec 2026: "Doesn't look I can drop bounties or Wanted missions, both of which I
+// should be able to drop from my list / journal"). The drop buttons were only on the issuer's Jobs board. The journal's Now tab (in
+// flight, docked, and from the dock's Overview) lists each bounty and warrant you hold with a Drop button; it runs btydrop / olwdrop
+// (a guest's go to the host, in flight too: both are in CO_REMOTE).
+function olhDropRows(P,ctx){const at=typeof jrAttr==='function'?jrAttr(ctx):'data-act',L=[];
+  try{for(const j of btyMine(P))L.push([`${BTY.kinds[j.k].name}: ${btyFoeName(j)} ships ${j.got}/${j.n}`,'btydrop',j.id])}catch(e){}
+  try{for(const C of olwMine(P))L.push([`Warrant: ${olwLabel(C)} (${fmt(olwBounty(C))} cr)`,'olwdrop',C.id])}catch(e){}
+  if(!L.length)return'';return`<div class="jr-jobs">${L.map(([t,a,id])=>`<div style="display:flex;gap:8px;align-items:center;margin:0 0 4px"><span style="flex:1">${esc(t)}</span><button class="btn sm" type="button" ${at}="${a}" data-arg="${esc(String(id))}">Drop</button></div>`).join('')}</div>`}
+{const o=jrNowHtml;jrNowHtml=function(P,ctx){let h=o.apply(this,arguments);try{if(ctx!=='foot'){const d=olhDropRows(P,ctx);if(d)h+=(typeof jrSec==='function'?jrSec('Bounties and warrants'):'')+d}}catch(e){}return h}}
+
 //@src 936_yardrep.js
 // ============================================================ yard repair for capitals (Matt, 11 Dec 2026)
 // Matt: "allow Depots and shipyards to repair friendly capitals that sit in their rings" ("Build it.").
@@ -40811,7 +40863,7 @@ RDOCK_H.on(null,o=>function(){const a=arguments;return wrbTorp(S&&S.player,()=>o
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'a81c5fc894',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'c403049838',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
