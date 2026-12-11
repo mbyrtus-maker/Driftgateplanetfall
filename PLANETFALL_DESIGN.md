@@ -6087,6 +6087,7 @@ only slot certain things? I don't like maintenance fees. I'm fine with a range o
 the corporations tied to it start over as well. That could make certain parts ultra-rare: they may not get the same tweaks or
 upgrades in future runs."
 
+*Superseded: shelved for a later design, see "Slot points shelved" (11 Dec 2026).*
 **1. Slot points.** A ship's weapon and other slots become a budget of **slot points**, and a part costs more points the higher its
 grade. Starting values: grades I and II cost 1 point, III and IV cost 2, V costs 3. A hull's points start from today's slot counts
 (Light Fighter 3, Medium 3–4, Heavy 4–5, miners 2–3, haulers 1–2, bombers 2 plus the torpedo launcher), so a Light Fighter can carry
@@ -6830,6 +6831,7 @@ systems: "Colonies only, more colonies". On who rebels rejoin: "Not the Hegemon 
 
 **Step 6 built (9 Dec 2026): grades in a persistent galaxy** (`src/persist/915_grades.js`; numbers in `GRD`, untuned; test
 `tools/tests/persist_grades.js`).
+- *Superseded: slot points and grade caps are shelved, see "Slot points shelved" (11 Dec 2026).*
 - **Slot points, settled as beside the slots:** the slots stay, and their parts must also fit a points budget: grade I and II cost 1
   point, III and IV 2, V 3; a hull has one point per weapon slot for weapons and one per utility slot for utilities. A Light
   Fighter (3 weapon slots) carries three grade I or II weapons, or one grade III and one grade I, or one grade V. **Grade caps by
@@ -8270,3 +8272,16 @@ Matt: "List is too long needs to be broken into tabs." Every on-foot vendor scre
 ### The gunsmith's gun wall gets real guns and mounts (11 Dec 2026)
 Matt: "Simplistic models on wall behind gunsmith." The gun wall behind every gunsmith's counter (`IW_ART.draw.gearshop` in `706_propart.js`, the booth in small places and the counter inside a Station's gun shop) hung four box guns on bare black lines over a flat grey panel. Now: a framed slatwall in the house colours with a lit header, the real on-foot weapon models (a long rifle and a carbine, a shotgun and a carbine, then two pistols and a silenced pistol; `IW_ART.gsSlots`), drawn each frame while you are within 16 m as the shop's side racks already were (`IW_ART.gsWall`), each long gun resting on a pair of wall brackets with cradle arms, each pistol on a peg with a backing plate and a lit tag, a tag strip under every piece, and drawers of cells behind the counter. The old box guns come back only with `IW_ART.rackLo`.
 The tiny label on that wall was not part of it: it was the sign over your own ship in the hangar ("SWIFT · LIGHT FIGHTER / public berth 1"). Signs are drawn over everything, and a sign with no room of its own showed from any room within range, so through the shop's wall. From inside a gun shop, outfitter or back room (or their side passages) only signs inside that room are drawn now.
+
+
+### Slot points shelved (Matt, 11 Dec 2026)
+Matt: "this is all messed up because the starter hull is over slotted and I can't fit a missile launcher. Remove the slot cost
+points and system for now. We'll revisit this as a later design."
+- **Removed from the test copy** (`src/persist/915_grades.js`): the slot points budget (grades I and II 1 point, III and IV 2, V 3)
+  and the hull class grade caps (light III, medium IV, heavy V) on parts and systems. Fitting goes by the slots alone again, as in
+  the live game, which never had them.
+- **Kept:** the rest of step 6, a range of grades on the makers' shelves and makers reset when their main station falls.
+- **To revisit as a later design.** What went wrong: the budget was one point per slot, so a starter hull's grade I and II fit
+  already used every point, and any higher-grade part (or a launcher swap) was refused; the Loadout never showed the points; a hull
+  swap could leave a fit over budget; AI refits were never checked.
+- Test: `tools/tests/persist_grades.js` now checks that a grade IV laser fits a light hull with no points or grade refusal.
