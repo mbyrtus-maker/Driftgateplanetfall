@@ -41065,7 +41065,7 @@ RDOCK_H.on(null,o=>function(){const a=arguments;return wrbTorp(S&&S.player,()=>o
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'996d5004d5',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'0027898d43',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
@@ -41284,33 +41284,16 @@ TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(S&&!S.traini
 // user: "What about having a slot count, so a grade I and grade V laser have different slot counts on a ship and you can only slot
 // certain things? I don't like maintenance fees. I'm fine with a range of goods. I think if the faction's main station falls the
 // corporations tied to it start over as well." Every number is a starting value (GRD), untuned.
-// 1. Slot points (beside the slots, settled here: the slots stay, and the parts in them must also fit a points budget). A part costs
-//    GRD.pts[grade] points; a hull has one point per weapon slot for its weapons and one per utility slot for its utilities. A hull
-//    class also caps the grade it takes, parts and systems alike: light III, medium IV, heavy V. Pilots' fits only so far (the AI's
-//    refits and a hull swap that leaves a fit over budget are not checked yet).
+// 1. Slot points and grade caps: SHELVED (Matt, 11 Dec 2026: "Remove the slot cost points and system for now. We'll revisit this as
+//    a later design."). Fitting goes by the slots alone again; the code is in git history (PR 'Shelve slot points').
 // 2. A range of grades: launching a grade no longer retires the old ones (their stock stays on sale). The works keep building each
 //    lower grade a line still sells: a grade is retired (no longer built, what's left stays on sale) when its shelf hasn't moved for
 //    GRD.retire. Freeport makers always keep grades I and II.
 // 3. A fallen main station resets its makers: when a power's capital goes dark (stormed or its reactor sabotaged) or the Brood knock
 //    a freeport out, the makers tied to it (CORP_HOME) fail and a new company takes their works over later, every line back to grade I,
 //    tweaks gone, new traits (the game's own failure and rebirth). Parts already made keep their grade.
-const GRD={pts:{1:1,2:1,3:2,4:2,5:3},cap:{light:3,medium:4,heavy:5},retire:12*3600,keepFP:2,
-  cls:{light:['interceptor','skiff','courier','scout','raider','uskiff'],heavy:['heavy','gunboat','dredger','bulker','plunderer']}};
-function grdClass(cls){return GRD.cls.light.includes(cls)?'light':GRD.cls.heavy.includes(cls)?'heavy':'medium'}
-function grdCapOf(cls){return GRD.cap[grdClass(cls)]}
-function grdPts(g){return GRD.pts[Math.max(1,Math.min(5,g|0||1))]}
-function grdUsed(F,side,skip){const ks=side==='w'?F.w:F.u,gs=(side==='w'?F.g:F.ug)||[];let n=0;(ks||[]).forEach((k,i)=>{if(k&&i!==skip)n+=grdPts(gs[i]||1)});return n}
-function grdBudget(P,side){const s=slotsOf(P.cls,P.faction);return(side==='w'?s.w:s.u).length}
+const GRD={retire:12*3600,keepFP:2};
 const grdOn=()=>!!S&&S.glen==='persist'&&!S.training&&!S.unb;
-// ---- 1. slot points and the hull's grade cap
-{const o=fitDo;fitDo=function(c,P,arg){if(!grdOn())return o.apply(this,arguments);const[side,i0,k]=String(arg).split(':');
-  if(k&&ITEMS[k]&&(side==='w'||side==='u')){const g=ITEMS[k].grade||1,cap=grdCapOf(P.cls);
-    if(g>cap)return`A ${grdClass(P.cls)} hull takes parts up to grade ${cap}: the ${ITEMS[k].name} is grade ${g}.`;
-    let F=null;try{F=fitOf(P)}catch(e){}if(F){const used=grdUsed(F,side,+i0),bud=grdBudget(P,side);
-      if(used+grdPts(g)>bud)return`Not enough slot points: the ${ITEMS[k].name} takes ${grdPts(g)}, and this hull has ${bud-used} of ${bud} free. Higher grades take more points (grade I and II 1, III and IV 2, V 3).`}}
-  return o.apply(this,arguments)}}
-{const o=rdSysFit;rdSysFit=function(arg){if(grdOn()){const[sl,id]=String(arg).split(':'),I=ITEMS[id],P=S.player;if(I&&(I.grade||1)>grdCapOf(P.cls))return`A ${grdClass(P.cls)} hull takes systems up to grade ${grdCapOf(P.cls)}: the ${I.name} is grade ${I.grade}.`}
-  return o.apply(this,arguments)}}
 // ---- 2. a range of grades
 // launching a grade keeps the old grades' stock on sale: set it aside while the launch retires it, then put it back
 {const o=rdLaunch;rdLaunch=function(m){if(!grdOn())return o.apply(this,arguments);const c=ceOf(m),P=c&&c.rd;if(!P)return o.apply(this,arguments);
