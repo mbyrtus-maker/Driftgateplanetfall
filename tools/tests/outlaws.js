@@ -23,6 +23,14 @@ STEPS.splice(3,0,["a scout tags an outlaw: the key locks, a dart flies, the trac
     if(F){F.x=p.x-700;F.y=p.y;F.z=p.z;W.tgt={kind:'ship',ref:F};tagKey();out.llock=!!W.tagL&&W.tagL.k;out.why=tagWhy(P,tagWhat(W.tgt,P));out.lt=!!limpetTarget();if(W.tagL){W.tagL.t=9;tagLockTick()}const j=W.missiles.findIndex(m=>m.tag&&m.tag.k==='limpet');if(j>=0){const m=W.missiles[j];m.x=F.x;m.y=F.y;m.z=F.z;detonate(m,j)}out.limpet=!!capPinged(tk,intelFor(P));out.used=P.limpetUsed;
       F.alive=false;W.ents=W.ents.filter(x=>x!==F&&!(x.role==='limpet'&&x.lh===F));S.frigates=S.frigates.filter(x=>x!==tk);S.ledger0=ledger()}else out.limpet='no capital'}finally{P.cls=cls0;if(P.sworn==='halcyon'&&out.sw0===undefined)P.sworn=null}return JSON.stringify(out)})()`,
   "r.lock&&r.dart&&r.left===2&&r.on&&r.sees&&r.map&&!r.farSees&&r.llock==='limpet'&&r.limpet&&r.used"]);
+// the stealth suit (Matt, 11 Dec 2026): unseen in a lair until you fire; then seen for a while
+STEPS.splice(STEPS.length,0,["the stealth suit: on sale at a price; in a lair the guards don't see you, firing shows you, then unseen again",
+  `(()=>{W.wkOn=null;const m=ptOlwLair(false);if(m)return JSON.stringify({m});const F=bdFoot(),a0=F.armor;F.own.a.ghost=1;F.armor='ghost';F.ac.ghost=1;const out={price:VND.armor.ghost,name:BRD.armorT.ghost.name};
+    const t=wkNearWreck();const ok=t&&wkWreckEnter(t);const H=LR;if(!H){F.armor=a0;return JSON.stringify({ok})}H.site.def.tick(H);H.site.def.bdTick(H,.02);const B=H.bd;out.arm=B.arm;
+    const f=B.foes.find(x=>!x.dead&&x.k!=='robot');f.x=H.x;f.z=H.z+3;f.yaw=Math.PI;f.room=bdRoomAt(H,H.x,H.z)||f.room;const up=[f.x,1.6,f.z];
+    out.hid=suitHid(H);out.seeHid=bdSeeAny(H,up,null,1);B.shots=(B.shots||0);const s0=B.shots;B.shots++;suitShow(H,'you fired');out.hid2=suitHid(H);
+    W.t+=SUIT.reveal+.1;out.hid3=suitHid(H);bdEnd(H,'retreat');if(LR===H)lrLeave(true);W.wkOn=null;F.armor=a0;return JSON.stringify(out)})()`,
+  "r.price>=5000&&r.arm==='ghost'&&r.hid&&!r.seeHid&&!r.hid2&&r.hid3"]);
 let fails=[];const chk=(n,c,x)=>{console.log((c?'ok   ':'FAIL ')+n+(x!==undefined?' · '+JSON.stringify(x).slice(0,900):''));if(!c)fails.push(n)};
 (async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});const pg=await b.newPage({viewport:{width:1280,height:760}});const errs=[];
   pg.on('pageerror',e=>errs.push(String(e)));pg.on('console',m=>{if(m.type()==='error'&&!/Failed to load resource/.test(m.text()))errs.push('console: '+m.text().slice(0,300))});

@@ -7484,3 +7484,13 @@ over in person (the pay comes on leaving), outlaws hunting each other.
   for an outlaw gains standing with every power except the one whose marque it flies (`OUT.stand` 2, ×1.5 with the warrant, ×1.25
   taken alive). It uses `standAdd`, so no power's enemies mark it down, and nothing about hunting outlaws costs standing.
 
+### The stealth suit (Matt, 11 Dec 2026; built, untuned)
+Matt: "Add a stealthsuit armor to the game, even lighter than light armor but you can't be detected unless you do something to
+trigger detection (i.e. kill someone fire a weapon trip an alarm)", "Also expensive". `928_stealthsuit.js`: a fourth armour,
+**Stealth suit** (`BRD.armorT.ghost`: 15 armour, absorbs 25%, pace 1.12), **6,000 cr** (heavy armour is 2,000), rare: Ostrova's
+house and the black market. Worn and quiet, no guard, robot or camera sees you and your footsteps are silent, on stealth runs and in
+open fights alike (wreck walks, lairs, boardings). Firing any weapon or any foe killed shows you for 8 s (`SUIT.reveal`, each restarts
+it); a raised alarm shows you until the run ends. Knockouts stay quiet; doors, the torch and hacks still make their own noise. Like
+any vendor gear it is stocked from nothing (the 6 Dec 2026 exception). Not built: a look of its own (Fable), a co-op mate's suit on the
+host's guards.
+
