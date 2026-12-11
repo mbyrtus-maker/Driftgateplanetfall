@@ -342,6 +342,8 @@ A solid galaxy that ends at Depot level earns about 4 points. A founder whose fa
 - **Rating perks don't stack:** pick one (Rating 2, 4 or 6).
 - **One base perk:** a Lair kit, a Depot or a Station, not more than one.
 
+*Superseded (11 Dec 2026) in the persistent test copy: the perks are redefined; see "The Legend perks, redefined".*
+
 | Level | Points to reach | Perk (costs its level in start points) |
 |---|---|---|
 | 1 | 2 | Start at Rating 2 · title *Journeyman* |
@@ -8466,3 +8468,52 @@ Builds "Agreed: how a player power gets a system in a full galaxy" (`src/persist
   (and with a contract, Severe heat) follows.
 - **Not built yet:** a company posting its own depot contracts from its base, and a map or Market pointer to the nearest broker.
 - Test: `tools/tests/persist_deeds.js`.
+
+
+### The Legend perks, redefined (11 Dec 2026): BUILT (persistent test copy only)
+Matt's list: "1. Increase your current rating by 1 - May declare for unbound / 2. +10k / 3. Medium Hulls and Corvettes are now free
+for you to purchase (you still have to outfit them) / 4. Three grade 2 parts or three free modules / 5. Gain +3 rating / 6. Free Lair
+level 2 kit / 7. Special hulls only require trusted standing not partner / 8. Free Depot Kit / 9. Gain +4 rating, gain extra brand
+trait points for your parts / 10. A level 1 station - The wraith".
+
+**The package rules stay:** each perk costs its level in start points, the budget is your Legend level (from achievements, see
+"Legend points from achievements"), one Rating perk (1, 5, 9) and one base perk (6, 8, 10). Titles stay (Journeyman 1, Veteran 5,
+Founder 10).
+
+| Level | Perk |
+|---|---|
+| 1 | +1 Contractor Rating on top of the Rating you start with (Rating 1 to 2) |
+| 2 | +10,000 starting credits (was 5,000) |
+| 3 | Standing perk: every medium hull (Medium Fighter, Miner and Hauler, the Scout) and the Corvette costs you nothing at a yard, bare (the corvette's sockets empty; you outfit them). Rating and Pilot level gates stay. A free hull trades in for nothing. Replaces the equipped starting hull. |
+| 4 | A choice on the start screen: three grade 2 parts fitted, or three corvette modules (you pick which) in your vault |
+| 5 | +3 Contractor Rating (Rating 1 to 4) |
+| 6 | A Lair level 2 kit: your first Lair needs no materials and goes up at level 2 (was level 1) |
+| 7 | Special (signature) hulls need only Trusted standing, not Partner (unchanged in effect, renamed) |
+| 8 | A Depot Kit in your vault (was a placed level 1 Depot); a Heavy Hauler carries it out to deploy |
+| 9 | +4 Contractor Rating (Rating 1 to 5), and +2 brand trait points for each kind of part: your brand's strengths may outweigh its weaknesses by 2 (`brBudget`; was Rating 6, and the brand points were never built) |
+| 10 | A level 1 Station near home (unchanged) |
+
+**Readings chosen (Claude, for Matt to confirm):**
+- **"Current rating"**: a pilot's Rating is per galaxy, so at the start it is 1 and the perks give 2, 4 and 5. If the boosts should
+  apply to a pilot already flying (in the persistent galaxy, a package is used once, when the pilot is made), that's a change.
+- **The parts after the dashes (1 and 10) come with the level, free, not as picks.** At Legend level 1 you may declare for the
+  Unbound at Scrapheart Haven without first running their three jobs (`ujOK`, `ujDeclare`), whether or not you take the Rating perk.
+  At Legend level 10 the Wraith stays a free unlock at any shipyard with its reveal screen (`958_legendach.js`), not part of the
+  Station perk, so a level 10 pilot doesn't have to spend the whole budget on the Station to have it. The start screen says both.
+- **"Special hulls"** are the signature hulls (the only hulls behind Partner standing).
+- **"Medium hulls"** are the Rating 2 tier: Medium Fighter, Medium Miner, Medium Hauler and the Scout.
+
+**Economy.** Every start perk is applied as the pilot is made, before its ledger baseline (as before): the credits, the modules and the
+Depot Kit join the galaxy then. A free hull moves no credits (the yard treats it as one you own). The level 2 Lair's fort is empty,
+as the level 1 kit's was. The ledger stays exact (tested).
+
+**The server now honours the package.** The persistent server builds each guest's pilot from its own record (`903_master.js`), which
+dropped the guest's picks, so no perk ever applied in the persistent galaxy. `1008_legperks.js` keeps the guest's picks from its
+`newpilot` message and checks them with `legbPkg` against the Legend level the server works out from the pilot's achievements, so a
+guest can't pick above their level. Conqueror's spoils are still not carried (the persistent galaxy has no end).
+
+**Built:** `src/persist/1008_legperks.js` (the perk table, start effects, the free hulls, the level 2 Lair, the brand points, the
+Unbound declaration, the start-screen and leaderboard choice for perk 4, the server's check). **Test:**
+`tools/tests/persist_legperks.py` (test copy; `DG_CHROME` for a Chromium path): the picker, a level 10 package (+1 Rating, +10,000,
+free hulls, three modules) with the ledger exact, a free Medium Fighter, the Unbound declaration, brand points, the server's check at
+levels 0, 9 and 10, Ratings from perks 5 and 9, and a level 2 Lair. `legend_ach.py` and `persist_server.js` pass on the test copy.
