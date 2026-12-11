@@ -33,8 +33,8 @@ async def main():
     r=json.loads(await ev("""(()=>{undock();const P=S.player,e=W.player;e.boot=0;e.stealth=false;const T=W.ents.find(o=>o.type==='ship'&&o.alive&&o!==e);if(!T)return JSON.stringify({err:'no ship'});
       W.lock={p:1,locked:true,ref:T};W.mslCd=0;const n=W.missiles.length;fireMissile();const m=W.missiles[n];const out={kind:m&&m.kind,rack:P.rack,torpFlag:!!CLASSES.wraith.torp};if(m)W.missiles.splice(n,1);return JSON.stringify(out)})()"""))
     chk('the Wraith fires a torpedo from the bay (rack 2 to 1); the class itself is not left marked as a torpedo hull',r.get('kind')=='torpedo' and r['rack']==1 and not r['torpFlag'],r)
-    r=json.loads(await ev("""(()=>{const P=S.player;give('pt_swarm');const m=fitDo(FC,P,'w:4:pt_swarm');const a={m,cap:swarmCap(P),rack:pRack(P),sw0:P.swarm};magTick(P,200);magTick(P,200);a.sw=P.swarm;return JSON.stringify(a)})()"""))
-    chk('a Swarm launcher in the bay: 4 swarm pods, no rack, reloading in flight',r['cap']==4 and r['rack']==0 and r['sw0']==0 and r['sw']==4,r)
+    r=json.loads(await ev("""(()=>{const P=S.player;give('pt_swarm');const m=fitDo(FC,P,'w:4:pt_swarm');const a={m,cap:swarmCap(P),rack:pRack(P),sw0:P.swarm};magTick(P,200);magTick(P,200);a.sw=P.swarm;a.opts=typeof mslOpts==='function'?mslOpts(P):null;return JSON.stringify(a)})()"""))
+    chk('a Swarm launcher in the bay: 4 swarm pods, no rack, reloading in flight',r['cap']==4 and r['rack']==0 and r['sw0']==0 and r['sw']==4 and r['opts'] in (None,['swarm']),r)
     r=json.loads(await ev("""(()=>{const P=S.player;give('pt_msl');fitDo(FC,P,'w:4:pt_msl');const a={cap:pRack(P),sw:swarmCap(P),swarmLeft:P.swarm};P.swarm=3;let said='';const f=flash;flash=t=>{said=t};try{fireSwarm()}finally{flash=f}a.said=said;a.after=P.swarm;return JSON.stringify(a)})()"""))
     chk('back to missiles: 6 rack, no swarm pods, and the swarm key refuses',r['cap']==6 and r['sw']==0 and r['after']==3 and 'No swarm launcher' in r['said'],r)
     # ---- shields in stealth

@@ -36,7 +36,7 @@ HELP=r"""window.H={
  // weapons lesson: keep a training drone targeted (T, then Q), close in (W), hold Z to track the lead marker and Space to fire:
  // lasers (2) while its shield is up, cannons (1) on the bare hull
  tgt(){if(!(W.tgt&&W.tgt.kind==='ship'&&W.tgt.ref.alive&&W.tgt.ref.train)){H.key('KeyT');for(let i=0;i<10&&!(W.tgt&&W.tgt.ref&&W.tgt.ref.train);i++)H.key('KeyQ')}return W.tgt&&W.tgt.ref&&W.tgt.ref.train?'drone targeted':'no drone'},
- drone(msl){H.tgt();const e=W.tgt&&W.tgt.ref;if(e&&e.train){const w=e.shield>1?'laser':'kinetic';if(S.player.wpn!==w)H.key(w==='laser'?'Digit2':'Digit1');keys.KeyW=d3(e,W.player)>200;if(msl&&W.lock.locked)H.key('KeyC')}
+ drone(msl){H.tgt();const e=W.tgt&&W.tgt.ref;if(e&&e.train){const w=e.shield>1?'laser':'kinetic';if(S.player.wpn!==w)H.key('Digit1');keys.KeyW=d3(e,W.player)>200;if(msl&&W.lock.locked)H.key('KeyC')}
   keys.KeyZ=keys.Space=true;return'firing ('+S.player.wpn+'), '+trDroneEnts().length+' drones'},
  // GAME BUG WORKAROUND: trMiner() swaps the hull to a Light Miner in flight, and blTick() then starts its blast magazine EMPTY on a
  // 90 s reload (blN was left at 0 by the previous non-mining hull), so "press F" only says "No charges left". Docking would fill it.
