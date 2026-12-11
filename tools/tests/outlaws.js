@@ -35,9 +35,13 @@ STEPS.splice(STEPS.length,0,["the stealth suit: on sale at a price; in a lair th
 STEPS.splice(STEPS.length,0,["weapon keys: 1 cycles the guns, 2 cycles missiles / swarm / tracker (a scout), the launch key fires the selected one, 3 does nothing",
   `(()=>{const P=S.player,cls0=P.cls,w0=P.wpn,out={};try{P.docked=null;running=true;const k=c=>{dispatchEvent(new KeyboardEvent('keydown',{code:c}));dispatchEvent(new KeyboardEvent('keyup',{code:c}))};
     P.wpn='kinetic';k('Digit1');out.w1=P.wpn;k('Digit1');out.w2=P.wpn;P.cls='scout2';refreshPlayerStats();out.opts=mslOpts(P).join(',');P.msel=null;out.s0=mslSel(P);k('Digit2');out.s1=mslSel(P);k('Digit2');out.s2=mslSel(P);
-    const e=W.ents.find(x=>x.type==='ship'&&x.alive&&!x.isPlayer&&x.role!=='limpet');if(e){e.x=W.player.x+500;e.y=W.player.y;e.z=W.player.z;W.tgt={kind:'ship',ref:e}}W.tagL=null;k('KeyC');out.tagL=!!W.tagL;out.why=tagWhy(P,tagWhat(W.tgt,P));out.e=!!e;if(!W.tagL){fireMissile();out.tagL2=!!W.tagL}W.tagL=null;
-    let f='';const o=flash;flash=m=>{f=m};k('Digit3');flash=o;out.three=f;out.keys3=KEY_ACTS.some(g=>g[1].some(a=>a[1]==='Digit3'))}finally{P.cls=cls0;P.wpn=w0;refreshPlayerStats()}return JSON.stringify(out)})()`,
+    let e=W.ents.find(x=>x.type==='ship'&&x.alive&&!x.isPlayer&&x.role!=='limpet'&&x.role!=='frigate');let mk=null;if(!e){mk=e=makeNPC('striker','varkesh','patrol',1,{});W.ents.push(e)}if(e){e.x=W.player.x+500;e.y=W.player.y;e.z=W.player.z;W.tgt={kind:'ship',ref:e}}W.tagL=null;k('KeyC');out.tagL=!!W.tagL;out.why=tagWhy(P,tagWhat(W.tgt,P));out.e=!!e;if(!W.tagL){fireMissile();out.tagL2=!!W.tagL}W.tagL=null;
+    if(mk){mk.alive=false;W.ents=W.ents.filter(x=>x!==mk)}let f='';const o=flash;flash=m=>{f=m};k('Digit3');flash=o;out.three=f;out.keys3=KEY_ACTS.some(g=>g[1].some(a=>a[1]==='Digit3'))}finally{P.cls=cls0;P.wpn=w0;refreshPlayerStats()}return JSON.stringify(out)})()`,
   "r.w1==='laser'&&r.w2==='kinetic'&&r.opts==='rack,swarm,tracker'&&r.s0==='rack'&&r.s1==='swarm'&&r.s2==='tracker'&&r.tagL&&!r.three&&!r.keys3"]);
+// bounty-hunting achievements (Matt, 11 Dec 2026), earned along the steps above
+STEPS.splice(STEPS.length,0,["bounty-hunting achievements: earned by the hunts above (first outlaw, tagged, alive, lair, quarters), counted toward Manhunter",
+  `(()=>{const X=pxOf(S.player);return JSON.stringify({ach:Object.keys(X.ach).filter(k=>k.startsWith('bh')),n:X.cnt.outl||0,tr:X.cnt.outlTr||0,defs:PX_ACH.filter(a=>a[0].startsWith('bh')).length})})()`,
+  "['bhfirst','bhtag','bhalive','bhlair','bhquarters'].every(k=>r.ach.includes(k))&&r.n>=3&&r.tr>=1&&r.defs===9"]);
 let fails=[];const chk=(n,c,x)=>{console.log((c?'ok   ':'FAIL ')+n+(x!==undefined?' · '+JSON.stringify(x).slice(0,900):''));if(!c)fails.push(n)};
 (async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});const pg=await b.newPage({viewport:{width:1280,height:760}});const errs=[];
   pg.on('pageerror',e=>errs.push(String(e)));pg.on('console',m=>{if(m.type()==='error'&&!/Failed to load resource/.test(m.text()))errs.push('console: '+m.text().slice(0,300))});

@@ -7503,3 +7503,11 @@ with no mining rig fire the one picked (a swarm, a tracker dart's lock, or a mis
 `.` tag key is gone. The key ids stay `kin` and `las` (saved rebinds keep working); the gamepad's gun button cycles the guns and its
 swarm button now cycles missile weapons. Training text and the manual say the new keys.
 
+### Bounty-hunting achievements (Matt, 11 Dec 2026; built)
+Matt: "Add achievements around bounty hunting." Nine Pilot achievements (`933_bountyach.js`, added to `PX_ACH`, so they show on the
+Pilot page and the hotel's trophy wall), each for the pilot paid at least a quarter of the bounty: **Bounty Hunter** (first outlaw,
+Bronze), **Tagged** (a tracker on a wanted outlaw, Bronze), **Dead or Alive** (one taken alive, Silver), **Lair Breaker** (raid a lair
+and bring its outlaw out, Silver), **Manhunter** (5 outlaws, Silver), **House Call** (take one in its quarters at its marque station,
+Gold), **Payday** (a single bounty of 10,000 cr or more, Gold), **Most Wanted** (15 outlaws, Gold), **Rogues' Gallery** (an outlaw of
+each of the eight traits, Legendary). Counters `outl` and `outlTr` in the pilot's record.
+
