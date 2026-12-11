@@ -8669,3 +8669,17 @@ Matt: "In the colony office I can't create jobs. In the depot office I can't cre
 - **The depot office posts for colonies.** Station → Jobs (and the posting desk on foot) has a "Post for" row: this base, then each of your colonies. Picking a colony shows the colony's own form (Supply, Sell from its store, Guard; a colony has no rock, so no Mine), and Post sends the job for that colony. Only the base's owner sees the colonies (a pilot given access to run a base posts for that base only).
 - **Company → Jobs → Post a job** lists your colonies beside your depots under Where, with the same colony form. (The Jobs page still needs a Depot to open at all.)
 Test: `tools/tests/pjform.py` (15 checks).
+
+### "Let the AI run it": one-click hand-over buttons for the company and the faction (Matt, 11 Dec 2026; persistent test copy)
+Matt: "Need a button to let the AI take over the company. And a button to let the AI take over the faction. I may just want to
+fly for awhile." (`src/persist/1040_overseer.js`)
+- A bar at the top of the **Company screen** and the dock's **Home** tab (and so the Allegiance tab, inside the Company screen)
+  has **Let the AI run my company** and, for a declared faction, **Let the AI run my faction**. Each button becomes **Take back
+  the company** / **Take back the faction** while the AI is in charge. Guests can press them in flight (`ovfly`, `rgfly`).
+- The company: the overseer goes on duty (`P.ovs.fly`, duty `fly`) and runs it exactly as when you're offline (see "The company
+  overseer"), while you fly. Taking it back ends its watch with a report.
+- The faction: the stand-in leader takes charge as with Sleep (`P.asleep`, marked `fly`), but **without the sleep screen**, and no
+  key or click wakes it: you keep flying. While it holds the faction the overseer runs the company too (both roles). Taking it back
+  is the stand-in's usual hand-back, with its report. If no stand-in was appointed, one is (as on declaring).
+- The "always" setting for the overseer stays (a standing order, no report); the button is the quick, reported version.
+- Test: `tools/tests/persist_overseer.py` (19 checks).

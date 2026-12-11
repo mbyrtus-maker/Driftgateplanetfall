@@ -68,10 +68,21 @@ async def main():
     await ev("(()=>{ovDuty=_ovDuty;return 1})()");await tick(1);await pg.wait_for_timeout(2000)
     w=json.loads(await ev("JSON.stringify({ov:!!S.player.ov,mg:_R.mg==null?null:_R.mg,rep:S.player.ovRep&&{name:S.player.ovRep.name,lines:S.player.ovRep.log.length},pop:!!document.getElementById('ovRepPop')&&!document.getElementById('ovRepPop').hidden})"))
     check('back online: it hands back, prices restored, the report pops up',not w['ov'] and w['mg'] is None and w['rep'] and w['rep']['lines']>=5 and w['pop'],w)
+    # "Let the AI run my company" on the Company screen, and take it back
+    f=json.loads(await ev("""(()=>{const el=$('company');el.hidden=false;renderCompany();const b=document.querySelector('#aiBar [data-ov=fly]');if(!b)return JSON.stringify({no:1});const t0=b.textContent;b.click();for(let i=0;i<3;i++){S.T+=10;strategicTick()}const by=S.player.ov&&S.player.ov.by;renderCompany();const b2=document.querySelector('#aiBar [data-ov=fly]');const t1=b2&&b2.textContent;b2.click();for(let i=0;i<2;i++){S.T+=10;strategicTick()}return JSON.stringify({t0,by,t1,after:!!S.player.ov,rep:S.player.ovRep&&S.player.ovRep.by})})()"""))
+    check('Company screen: "Let the AI run my company" hands over, "Take back" ends it with a report',f.get('t0')=='Let the AI run my company' and f.get('by')=='fly' and f.get('t1')=='Take back the company' and not f.get('after') and f.get('rep')=='fly',f)
     # declaring fills both roles
     d=await ev("""(()=>{const P=S.player,R=_R;delete P.ovs;devLedger(()=>{inv.add(R.stock,'keel',1);inv.add(R.stock,'frame',2);inv.add(R.stock,'seal',1);inv.add(R.stock,'plate',40)});staUp(P,R);const m=declare(P);return JSON.stringify({m,regent:P.regent,ovs:P.ovs})})()""")
     D=json.loads(d)
     check('declaring a faction appoints the stand-in and the overseer',D.get('regent') and D.get('ovs') and 'will run the company' in D['m'],d[:300])
+    # "Let the AI run my faction": the stand-in holds it while you fly, no overlay, a key doesn't wake it; take it back
+    await ev("(()=>{const el=$('company');el.hidden=false;renderCompany();document.querySelector('#aiBar [data-ov=rgfly]').click();return 1})()")
+    await pg.wait_for_timeout(1500);await pg.keyboard.press('KeyW');await pg.wait_for_timeout(1200);await ev("(()=>{for(let i=0;i<2;i++){S.T+=10;strategicTick()}return 1})()")
+    g=json.loads(await ev("JSON.stringify({asleep:!!S.player.asleep,fly:S.player.asleep&&S.player.asleep.fly,ov:!!document.getElementById('rgOv')&&!document.getElementById('rgOv').hidden,co:S.player.ov&&S.player.ov.by})"))
+    check('Company screen: "Let the AI run my faction" hands over; no sleep screen; a key does not wake it; the overseer runs the company too',g['asleep'] and g['fly'] and not g['ov'] and g['co']=='sleep',g)
+    await ev("(()=>{for(let i=0;i<3;i++){S.T+=10;strategicTick()}renderCompany();document.querySelector('#aiBar [data-ov=rgfly]').click();return 1})()");await pg.wait_for_timeout(1200)
+    g=json.loads(await ev("JSON.stringify({asleep:!!S.player.asleep,rep:S.player.rgRep&&S.player.rgRep.by,home:homeHtml.length>=0&&/Let the AI run my faction/.test(aiBarHtml(S.player))})"))
+    check('"Take back the faction" ends it, with the stand-in\'s report',not g['asleep'] and g['rep']=='fly' and g['home'],g)
     led=await ev(LED);check('ledger exact',led=='exact',led)
     check('no page errors',not errs,errs[:3])
     await b.close()
