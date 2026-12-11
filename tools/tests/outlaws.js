@@ -19,9 +19,9 @@ STEPS.splice(3,0,["a scout tags an outlaw: the key locks, a dart flies, the trac
     olwLiveSpawn(C,true);const e=W.ents.find(x=>x.alive&&x.outId===C.id&&!x.outW);if(!e)return JSON.stringify({spawn:0});const p=W.player;e.x=p.x+600;e.y=p.y;e.z=p.z;W.tgt={kind:'ship',ref:e};out.chip=(tagChip()||[''])[0];
     tagKey();out.lock=!!W.tagL;W.tagL.t=TAG.lockT+1;tagLockTick();const i=W.missiles.findIndex(m=>m.tag);out.dart=i>=0;out.left=P.tagN;if(i>=0){const m=W.missiles[i];m.x=e.x;m.y=e.y;m.z=e.z;detonate(m,i)}
     out.on=olwTagOn(C);out.sees=olwTagSees(C,P);out.map=/Tracked here/.test(mpHtml(C.sector));const far=SECTOR_DEFS.map(d=>d.id).find(s=>olwHops(P.sector,s)>TAG.see);const s0=C.sector;C.sector=far;out.farSees=olwTagSees(C,P);C.sector=s0;
-    if(!intelFor(P))P.sworn='halcyon';const iF=intelFor(P),foe=FAC_IDS.find(f=>f!==iF&&hostile(iF,f));let tk;devLedger(()=>{tk=makeDestroyer(foe,W.sid,{})});const F=W.ents.find(x=>x.alive&&x.tok===tk);
+    if(!intelFor(P))P.sworn='halcyon';const coal0=S.coal,rel0=REL.on;S.coal=null;REL.on=false;const iF=intelFor(P),foe=FAC_IDS.find(f=>f!==iF&&hostile(iF,f));out.foe=foe||'none';let tk;devLedger(()=>{tk=makeDestroyer(foe,W.sid,{})});const F=W.ents.find(x=>x.alive&&x.tok===tk);
     if(F){F.x=p.x-700;F.y=p.y;F.z=p.z;W.tgt={kind:'ship',ref:F};tagKey();out.llock=!!W.tagL&&W.tagL.k;out.why=tagWhy(P,tagWhat(W.tgt,P));out.lt=!!limpetTarget();if(W.tagL){W.tagL.t=9;tagLockTick()}const j=W.missiles.findIndex(m=>m.tag&&m.tag.k==='limpet');if(j>=0){const m=W.missiles[j];m.x=F.x;m.y=F.y;m.z=F.z;detonate(m,j)}out.limpet=!!capPinged(tk,intelFor(P));out.used=P.limpetUsed;
-      F.alive=false;W.ents=W.ents.filter(x=>x!==F&&!(x.role==='limpet'&&x.lh===F));S.frigates=S.frigates.filter(x=>x!==tk);S.ledger0=ledger()}else out.limpet='no capital'}finally{P.cls=cls0;if(P.sworn==='halcyon'&&out.sw0===undefined)P.sworn=null}return JSON.stringify(out)})()`,
+      F.alive=false;W.ents=W.ents.filter(x=>x!==F&&!(x.role==='limpet'&&x.lh===F));S.frigates=S.frigates.filter(x=>x!==tk);S.ledger0=ledger()}else out.limpet='no capital';S.coal=coal0;REL.on=rel0}finally{P.cls=cls0;if(P.sworn==='halcyon'&&out.sw0===undefined)P.sworn=null}return JSON.stringify(out)})()`,
   "r.lock&&r.dart&&r.left===2&&r.on&&r.sees&&r.map&&!r.farSees&&r.llock==='limpet'&&r.limpet&&r.used"]);
 // the stealth suit (Matt, 11 Dec 2026): unseen in a lair until you fire; then seen for a while
 STEPS.splice(STEPS.length,0,["the stealth suit: on sale at a price; in a lair the guards don't see you, firing shows you, then unseen again",
@@ -31,6 +31,13 @@ STEPS.splice(STEPS.length,0,["the stealth suit: on sale at a price; in a lair th
     out.hid=suitHid(H);out.seeHid=bdSeeAny(H,up,null,1);B.shots=(B.shots||0);const s0=B.shots;B.shots++;suitShow(H,'you fired');out.hid2=suitHid(H);
     W.t+=SUIT.reveal+.1;out.hid3=suitHid(H);bdEnd(H,'retreat');if(LR===H)lrLeave(true);W.wkOn=null;F.armor=a0;return JSON.stringify(out)})()`,
   "r.price>=5000&&r.arm==='ghost'&&r.hid&&!r.seeHid&&!r.hid2&&r.hid3"]);
+// weapon keys (Matt, 11 Dec 2026): 1 cycles main guns, 2 cycles missile weapons; the launch key fires the one selected; 3 is free
+STEPS.splice(STEPS.length,0,["weapon keys: 1 cycles the guns, 2 cycles missiles / swarm / tracker (a scout), the launch key fires the selected one, 3 does nothing",
+  `(()=>{const P=S.player,cls0=P.cls,w0=P.wpn,out={};try{P.docked=null;running=true;const k=c=>{dispatchEvent(new KeyboardEvent('keydown',{code:c}));dispatchEvent(new KeyboardEvent('keyup',{code:c}))};
+    P.wpn='kinetic';k('Digit1');out.w1=P.wpn;k('Digit1');out.w2=P.wpn;P.cls='scout2';refreshPlayerStats();out.opts=mslOpts(P).join(',');P.msel=null;out.s0=mslSel(P);k('Digit2');out.s1=mslSel(P);k('Digit2');out.s2=mslSel(P);
+    const e=W.ents.find(x=>x.type==='ship'&&x.alive&&!x.isPlayer&&x.role!=='limpet');if(e){e.x=W.player.x+500;e.y=W.player.y;e.z=W.player.z;W.tgt={kind:'ship',ref:e}}W.tagL=null;k('KeyC');out.tagL=!!W.tagL;out.why=tagWhy(P,tagWhat(W.tgt,P));out.e=!!e;if(!W.tagL){fireMissile();out.tagL2=!!W.tagL}W.tagL=null;
+    let f='';const o=flash;flash=m=>{f=m};k('Digit3');flash=o;out.three=f;out.keys3=KEY_ACTS.some(g=>g[1].some(a=>a[1]==='Digit3'))}finally{P.cls=cls0;P.wpn=w0;refreshPlayerStats()}return JSON.stringify(out)})()`,
+  "r.w1==='laser'&&r.w2==='kinetic'&&r.opts==='rack,swarm,tracker'&&r.s0==='rack'&&r.s1==='swarm'&&r.s2==='tracker'&&r.tagL&&!r.three&&!r.keys3"]);
 let fails=[];const chk=(n,c,x)=>{console.log((c?'ok   ':'FAIL ')+n+(x!==undefined?' · '+JSON.stringify(x).slice(0,900):''));if(!c)fails.push(n)};
 (async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});const pg=await b.newPage({viewport:{width:1280,height:760}});const errs=[];
   pg.on('pageerror',e=>errs.push(String(e)));pg.on('console',m=>{if(m.type()==='error'&&!/Failed to load resource/.test(m.text()))errs.push('console: '+m.text().slice(0,300))});

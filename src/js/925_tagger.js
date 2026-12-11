@@ -1,4 +1,4 @@
-// ============================================================ the scout's tagging dart (Matt, 11 Dec 2026)
+// ============================================================ the scout's tagging dart (Matt, 11 Dec 2026; fired as the scout's "Tracker" missile weapon, picked with 2, since Matt's weapon keys the same day)
 // "Assign a key and allow scouts to 'tag' ships (lock-on followed by a micromissile) that puts a tracker on them. This allows bounty
 // hunters in the area to see the criminals on the maps." · "Reuse limpet code probably, except easier" · "And actually simplify limpets
 // as well". A scout targets a ship, a capital, a station or a depot and presses the tag key: a short lock inside TAG.R, then a
@@ -6,8 +6,6 @@
 // it plants a tracker (one of TAG.n darts a dock). A tracked outlaw shows on the galaxy map, wherever it goes for TAG.life, to every
 // pilot holding its warrant and to every pilot within TAG.see jumps. The dart does no damage; point defence and flares beat it.
 const TAG={R:2000,lockT:1.5,n:3,life:1800,see:3,col:'#7fe3a0'};
-KEY_ACTS.find(g=>g[0]==='Weapons')[1].push(['tag','Period','Scout: tag your target with a micromissile (a short lock first). A tracker on a ship (a wanted outlaw shows on bounty hunters\' maps), your limpet on a capital, station or depot']);
-KEY_DEF.tag='Period';keyRemap();
 function tagDarts(P){return P.tagN==null?TAG.n:P.tagN}
 // what the dart can be aimed at: [entity, 'limpet'|'tracker'] or null
 function tagWhat(t,P){if(!t||!validTgt(t))return null;const E=t.ref;
@@ -62,8 +60,6 @@ function olwTagSees(C,P){if(!olwTagOn(C)||!P)return false;return olwHeld(C,P)||o
 // the HUD chip while a scout has something taggable targeted, and the lock's progress
 function tagChip(){const P=S.player;if(!W||!W.player||P.docked||!isScoutCls(P.cls))return null;const L=W.tagL;if(L)return[`📍 Tag lock ${Math.round(clamp(L.t/TAG.lockT,0,1)*100)}%`,'warn'];
   const w=tagWhat(W.tgt,P);if(!w)return null;const why=tagWhy(P,w);if(w[1]==='limpet'&&capPinged(lpRec(w[0]),intelFor(P)))return null;
-  return[why?`📍 ${why}`:`📍 ${kb('tag')}: ${w[1]==='limpet'?'limpet dart':`tracker dart (${tagDarts(P)} left)`}`,why?'warn':'good']}
+  const sel=typeof mslSel==='function'&&mslSel(P)==='tracker';return[why?`📍 ${why}`:sel?`📍 ${kb('msl')}: ${w[1]==='limpet'?'limpet dart':`tracker dart (${tagDarts(P)} left)`}`:`📍 ${kb('las')} to pick the tracker dart`,why?'warn':'good']}
 {const o=limpetChip;limpetChip=function(){const P=S.player;const w=W&&tagWhat(W.tgt,P);if(w&&w[1]==='limpet'&&!capPinged(lpRec(w[0]),intelFor(P))){const r=tagChip();if(r)return r}const r0=o.apply(this,arguments);if(r0)return r0;return tagChip()}}
 {HUD_H.on(null,o=>function(){const r=o.apply(this,arguments);try{tagLockTick()}catch(e){console.error(e)}return r},'925_tagger')}
-addEventListener('keydown',ev=>{try{if(ev.repeat||ev.ctrlKey||ev.altKey||ev.metaKey||!running||!S||!W||!W.player||LR)return;const t=ev.target;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.tagName==='SELECT'||t.isContentEditable))return;
-  if(keyOf(ev.code)==='Period'&&isScoutCls(S.player.cls)&&!S.player.docked){ev.preventDefault();tagKey()}}catch(e){console.error(e)}});
