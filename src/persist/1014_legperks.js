@@ -63,7 +63,7 @@ function legpUnb(P){try{return!!P&&!S.unb&&legLvOf(P)>=1}catch(e){return false}}
 // 3: a medium hull or the Corvette costs nothing (the yard treats it as one you own: no price, no trade-in later)
 {const o=hullOwned;hullOwned=function(P,k){if(P&&P.legFreeHull&&LEGP.medK.includes(k))return true;return o.apply(this,arguments)}}
 {RDOCK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{const P=S&&S.player;if(!P||!P.legFreeHull)return r;const body=$('dBody');if(!body)return r;
-  for(const b of body.querySelectorAll('button[data-act="hull"]')){if(!LEGP.medK.includes(b.dataset.arg))continue;for(const s of b.querySelectorAll('.req.ok'))if(s.textContent==='starter · free')s.textContent='Legend · free'}}catch(e){}return r},'1011_legperks.js')}
+  for(const b of body.querySelectorAll('button[data-act="hull"]')){if(!LEGP.medK.includes(b.dataset.arg))continue;for(const s of b.querySelectorAll('.req.ok'))if(s.textContent==='starter · free')s.textContent='Legend · free'}}catch(e){}return r},'1014_legperks.js')}
 // 6: the kit's Lair goes up at level 2
 {const o=lairMake;lairMake=function(P){const kit=P&&P.lairKit,n0=(S.lairs||[]).length;const r=o.apply(this,arguments);
   try{if(kit===2&&!P.lairKit&&(S.lairs||[]).length>n0){const L=S.lairs[S.lairs.length-1];L.lvl=2;return r+` Your Legend kit makes it a level 2 Lair: a ${LAIR_B.stash[2]} t stash, a workshop and a forge.`}}catch(e){}return r}}

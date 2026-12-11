@@ -8508,11 +8508,11 @@ Depot Kit join the galaxy then. A free hull moves no credits (the yard treats it
 as the level 1 kit's was. The ledger stays exact (tested).
 
 **The server now honours the package.** The persistent server builds each guest's pilot from its own record (`903_master.js`), which
-dropped the guest's picks, so no perk ever applied in the persistent galaxy. `1011_legperks.js` keeps the guest's picks from its
+dropped the guest's picks, so no perk ever applied in the persistent galaxy. `1014_legperks.js` keeps the guest's picks from its
 `newpilot` message and checks them with `legbPkg` against the Legend level the server works out from the pilot's achievements, so a
 guest can't pick above their level. Conqueror's spoils are still not carried (the persistent galaxy has no end).
 
-**Built:** `src/persist/1011_legperks.js` (the perk table, start effects, the free hulls, the level 2 Lair, the brand points, the
+**Built:** `src/persist/1014_legperks.js` (the perk table, start effects, the free hulls, the level 2 Lair, the brand points, the
 Unbound declaration, the start-screen and leaderboard choice for perk 4, the server's check). **Test:**
 `tools/tests/persist_legperks.py` (test copy; `DG_CHROME` for a Chromium path): the picker, a level 10 package (+1 Rating, +10,000,
 free hulls, three modules) with the ledger exact, a free Medium Fighter, the Unbound declaration, brand points, the server's check at
@@ -8555,3 +8555,10 @@ wore one of two hair shells cut from the body (`hair`, `hairlong`, tools/people.
   at the sides stops where it would meet the shoulder instead of being pushed over it; only long and shoulder-length hair lies
   down the back.
 - Line-up: `tools/tests/hairlineup.py OUT [styles]` (on `test/index.html`); `docs/pr/hair_lineup.png`.
+### Galaxy map: markers in fixed slots, tags that avoid each other (Matt, 11 Dec 2026)
+Matt: "Several keys are overlapping on the map" (a COMET tag on Kestrel Drift's depot and planet, a marker on Brinewell's ring, SCOUT and VAULT tags colliding). Each marker was drawn at its own offset by its own file (the depot square and the planet both at the node's top right, event tags and VAULT at the same spot on its right, SCOUT on its left, capitals under it), and the names were placed without knowing about the markers. Persistent copy only: `src/persist/1011_mapslots.js` draws the galaxy map in one pass.
+- **Fixed slots** on a ring round each node, one per kind of icon: beacon top left, lead pin on top, story/assignment star top right, planet right, wreck bottom right, capital row underneath, scouts bottom left (◇ with a count), depot left. The corners sit 35° off the horizontal so a name straight under or over the node clears them.
+- **One tag block per system**: every word tag (STORM, COMET, SALVAGE, BUILD, STRIKE/ASSIST/DEFEND, ▣ VAULT, YARD, ✕ WRECK with its timer, SEEDER, ROOTING, ◆ FEED, campaign plans, ☠ tagged outlaws, ▲ other pilots) stacks in one block.
+- **Placement**: names first, then tag blocks, each avoiding every node, icon, capital row, name and block, and staying nearer its own node than any other. Labels are placed in rounds (straight spots, then diagonals, then a ring out, then further with a leader line), so a crowded system can't take a neighbour's easy spot; with nowhere clear, a label takes the near spot that overlaps least.
+- Rings round the node (your position, coverage, assist/defend, seeder, campaign, nav, outlaw) are unchanged. The zoomed sector view, Unbound play and training keep the old drawing, and if the new pass throws, the old chain draws the map. The map key gains an "Around each system" row.
+- Checked with every system loaded with markers at 1024×640, 1400×860 and 1920×1080 windows, and a planets-only map at 1280×800, plus the zoomed sector view and back (`docs/pr/mapslots/`).
