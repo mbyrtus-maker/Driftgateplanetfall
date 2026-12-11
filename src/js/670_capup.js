@@ -9,7 +9,8 @@
 //   mount the flak battery.
 //   (11 Dec 2026) Two shield upgrades, gas-charged; a ship carries one or the other (the user chose "One or the other"):
 //   Shield capacitor bank (Kryon): +35% shield capacity. Shield recharger (Nitrel): recharge 60% faster, starting 1.5 s after a
-//   hit (was 2.5 s). Powers fit them after jump and flak: carriers and destroyers the capacitor, escorts the recharger.
+//   hit (was 2.5 s). Powers fit them after jump and flak: carriers the capacitor, destroyers and escorts the recharger (live, a
+//   destroyer's capacitor did nothing: its shields drop while the main gun charges).
 // The materials go aboard (t.upMat, in the ledger) and fall as debris with the ship. Off-screen fights measure flak only once a
 // live batch has measured it (until then a flak ship fights out of sight as one without).
 const CUP={flakN:{carrier:4,frigate:3,escort:2},jump:{k:1.35,cost:{hy:40,coil:20,plate:20},name:'Jump drive tuning'},flak:{cost:{gas:20,hy:20,plate:30,coil:10},name:'Flak battery',cd:2,r:1500,ar:120,dmg:70,spd:1400},cls:['carrier','escort','frigate'],
@@ -34,7 +35,7 @@ function cupWhyNot(t,k){if(!CUP_SH.includes(k))return'';if(!cupShOK(t))return'Th
 function cupFit(t,k,src){if(!cupOK(t)||cupHas(t,k)||!CUP[k]||cupWhyNot(t,k))return false;const c=cupCost(k,src,t);for(const i in c)if((src[i]||0)<c[i])return false;t.upMat=t.upMat||{};for(const i in c)inv.add(t.upMat,i,inv.take(src,i,c[i]));(t.up=t.up||{})[k]=1;if(k==='flak')t.up.gas=cupGas(src);if(CUP_SH.includes(k))cupShLive(t,k);return true}
 // the powers fit them at their yards
 function cupAiTick(){for(const t of S.frigates||[]){if(!cupOK(t)||!FAC_IDS.includes(t.side)||fOwn(t)||t.live||t.sector!==capBase(t))continue;const st=S.econ.stock[t.side];if(!st)continue;
-  for(const k of['jump','flak',isEsc(t)?'shr':'shc']){if(cupHas(t,k)||cupWhyNot(t,k))continue;const c=cupCost(k,st,t);let ok=true;for(const i in c)if((st[i]||0)<c[i]+20)ok=false;if(ok){cupFit(t,k,st);break}}}}
+  for(const k of['jump','flak',isCar(t)?'shc':'shr']){if(cupHas(t,k)||cupWhyNot(t,k))continue;const c=cupCost(k,st,t);let ok=true;for(const i in c)if((st[i]||0)<c[i]+20)ok=false;if(ok){cupFit(t,k,st);break}}}}
 {TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(!NET.cl&&S&&!S.training)cupAiTick()}catch(e){console.error(e)}return r},'652_landbays');}
 // the ledger, and the wreck
 {LEDGER_H.on(null,o=>function(){const r=o.apply(this,arguments);try{const L=r.L['Fleets in muster']||(r.L['Fleets in muster']=rawZ());for(const t of S.frigates||[])if(t.upMat){const v=invVec(t.upMat);for(const e of RAWS){L[e]+=v[e];r.tot[e]+=v[e]}}}catch(e){console.error(e)}return r},'652_landbays');}
@@ -69,3 +70,10 @@ function cupShLive(t,k){try{const w=WORLDS[t.sector],e=w&&w.ents.find(x=>x.tok==
 {const o=spawnFrigate;spawnFrigate=function(t,arrive){const e=o.apply(this,arguments);try{if(e&&t&&t.up){let sc=false;for(const k of CUP_SH)if(cupHas(t,k)){cupShSt(e,t,k);if(k==='shc')sc=true}
   if(sc)e.shield=Math.min(e.st.sCap,t.shield||e.st.sCap)}}catch(err){console.error(err)}return e}}
 {const o=pmul;pmul=function(t,k){const v=o.apply(this,arguments);return k==='shd'&&cupHas(t,'shr')?v*CUP.shr.k:v}}
+// ---- out of sight: hunter groups blend toward the live +SC / +SR tables (lfHunt, 04_strategy.js); a fitted capital trading
+// fire with capitals, a station's or an outpost's guns takes this share of the hull damage an unfitted one takes, measured
+// live (tools/calib_caps.py, the hull a capital lost to two destroyers in 90 s, fitted against unfitted)
+// (11 Dec 2026, 30-110 fights each) escort .66 / .78; destroyer 1.0 / .91 (its shields drop while the main gun charges, so the
+// capacitor's extra capacity is rarely up; 1.04 measured, held at 1); carrier (no craft aboard) .95 / .90
+const CUP_TAKE={escort:{shc:.66,shr:.78},frigate:{shc:1,shr:.91},carrier:{shc:.95,shr:.9}};
+function cupShTake(t){const T=t&&t.up&&CUP_TAKE[t.cls];if(!T)return 1;for(const k of CUP_SH)if(t.up[k])return T[k];return 1}
