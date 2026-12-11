@@ -8335,3 +8335,20 @@ Matt, with a screenshot of three drinkers alone at their tables in a Station bar
 - **Alone, or listening, they sit calm:** the seated idle clip. A drinker holds the cup in front of the belly (the idle clip rested the hand on the thigh, burying the cup) and lifts it to the mouth for a 2.6 s sip every 9 s, each on their own offset (`BXC.sip`, the arm's reach `wpIK`). The cup still sits in the closed fingers (`wpCupAt`, PR 98).
 - **The helmet comes off to drink:** `L.hOff` while the act is `drink`; `wpHelm` answers false (no helmet, the hair drawn) except inside `suWho`, so the suit stays.
 - `BXC.off=true` restores the old behaviour. Check: `tools/tests/barchat.py` (before and after, solo drinkers between sips and mid-sip, a pair beside a solo drinker; checks the pairing).
+### The Jobs board's fight jobs in five tabs, and corvette jobs in any hull (Matt, 11 Dec 2026; persistent test copy only)
+Matt: "In the job menu create some new categories instead of Fight - Bounties (add culls here as well), Escorts, Raids, Guard -
+Create a separate category for Brood (all brood missions here). Corvette is still strangely 0 jobs, do powers just not want to create corvette jobs?"
+`src/persist/987_jobcats.js`. The board's Fight tab is now Bounties, Escorts, Raids, Guard and Brood:
+- **Bounties:** bounties and culls (Unbound cull, war bounty), outlaws' Wanted posters, the Dread Pirate hunt, black-market assassinations.
+- **Escorts:** supply-convoy escorts, makers' freighter escorts, and the powers' refit-parts Convoy Escorts (the old separate Escort tab is folded in).
+- **Raids:** convoy raids and Rusty Tankard plunder, campaign strikes, interdiction, sabotage, capital hunts, outpost claims, air support for an attacker.
+- **Guard:** Defend contracts, counter-attacks, guarding an independent miner, breaking a gate lock, air support for a defender, pod rescues.
+- **Brood:** every job against the Brood, whatever its kind: Brood hunts, purges, raids on Brood convoys, defences against a swarm (any row whose title names the Brood).
+Only the board is sorted this way. Each job keeps its own kind (`fight`) for everything else (the job you fly and its issuer's bounties,
+Comms jobs, the HUD): the board gives rows their tab while it draws and puts the kinds back after. A combat hull opens the board on All.
+"Depot missions" is shortened to "Depot" so the tabs keep to one line.
+
+**Why Corvette read 0:** not a generator bug. Every power's station and depot and every freeport posts two or three corvette jobs
+(checked at every dock after 1 h of galaxy, and for a guest of the galaxy server), but the board only listed them while you flew a
+corvette (stage 6's design), so in any other hull the tab read 0. They are now listed in any hull, marked "Needs a corvette", with
+no take button; in a corvette they are taken as before. Test: `tools/tests/jobcats.py` (and `mp_cvjobs_guest.py`, a guest's corvette board).
