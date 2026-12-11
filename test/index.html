@@ -40102,13 +40102,29 @@ for(const ST of gaSites()){const o=ST.def.post;if(!o)continue;ST.def.post=functi
 {const o=olwVipPlace;olwVipPlace=function(H,C){const v=o.apply(this,arguments);try{if(v&&C&&C.tr==='Ghost')v.sgSuit=1}catch(e){}return v}}
 function sgSet(on){SGA.on=!!on;return SGA.on}
 
+// ============================================================ bounty-hunting achievements (Matt, 11 Dec 2026: "Add achievements around bounty hunting")
+// Pilot achievements (529_pilotxp.js) for hunting outlaws (922_outlaws.js): each counted for the pilot paid a share of the bounty
+// (a share of at least OUTA.share), so a wingman who only scratched the paint doesn't collect them. Counters: 'outl' (outlaws
+// brought in), 'outlTr' (traits brought in: the distinct ones, in pxOf(P).outlTr).
+const OUTA={share:.25,payday:10000};
+PX_ACH.push(
+  ['bhfirst','Bounty Hunter','Bring in your first outlaw',0],['bhtag','Tagged','Put a tracker on a wanted outlaw',0],
+  ['bhalive','Dead or Alive','Take an outlaw alive',1],['bhlair','Lair Breaker','Raid a lair and bring its outlaw out',1],['bh5','Manhunter','Bring in 5 outlaws',1,'outl',5],
+  ['bhquarters','House Call','Take an outlaw in their quarters at the station that harbours them',2],['bhpay','Payday','Collect a single bounty of 10,000 cr or more',2],['bh15','Most Wanted','Bring in 15 outlaws',2,'outl',15],
+  ['bhall','Rogues\' Gallery','Bring in an outlaw of every one of the eight kinds',3,'outlTr',8]);
+{const o=olwPay;olwPay=function(P,C,frac,mult,how){const got=o.apply(this,arguments);try{if(P&&C&&got>0&&frac>=OUTA.share){pxCnt(P,'outl');const X=pxOf(P);X.outlTr=X.outlTr||{};X.outlTr[C.tr]=1;X.cnt.outlTr=Object.keys(X.outlTr).length;
+    pxEarn(P,'bhfirst');if(got>=OUTA.payday)pxEarn(P,'bhpay');pxAchCheck(P)}}catch(e){console.error(e)}return got}}
+{const o=olwFootEnd;olwFootEnd=function(H,res){const M=H&&H.mis,C=M&&M.outl&&!M.outPaid?olwById(M.outl.id):null,st0=C&&C.st;const r=o.apply(this,arguments);
+  try{if(C&&C.st!==st0&&(C.st==='dead'||C.st==='caught')){const P=S.player;if(C.st==='caught')pxEarn(P,'bhalive');pxEarn(P,M.outlQ?'bhquarters':'bhlair')}}catch(e){console.error(e)}return r}}
+{const o=tagHit;tagHit=function(m){const r=o.apply(this,arguments);try{const E=m&&m.tgt,T=m&&m.tag,C=E&&E.outId?olwById(E.outId):null;if(C&&T&&T.by&&C.tag&&C.tag.by===T.by){const P=pilotOfKey(T.by);if(P)pxEarn(P,'bhtag')}}catch(e){console.error(e)}return r}}
+
 //@src persist/900_persist.js
 // The persistent-galaxy test copy (PLANETFALL_DESIGN.md, "Building the persistent galaxy: the test copy"). Only in test/index.html,
 // built by `python3 tools/build.py --persist`; the live game never loads this file. PERSIST holds the test copy's settings.
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'41f6a5f610',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'ccc56a8abd',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
