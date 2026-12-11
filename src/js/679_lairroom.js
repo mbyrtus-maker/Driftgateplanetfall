@@ -537,6 +537,8 @@ function lrDrawRoom(){const H=LR,Pl=H.Pl,t=W.t,cr0=CAMREL;if(!H.rm)H.rm=H.site?H
       rel(fi.x+nx*.6,.02,fi.z+nz*.6,H.q,xn?1.6:1.3,1,xn?1.3:1.6);drawMesh(disc,MM,c,ZERO3,.16*pu);
       for(let i=0;i<5;i++){const u=(i-2)/2,hh=.35+.3*(.5+.5*Math.sin(t*3.1+i*1.7))+.08*Math.sin(t*9.3+i*2.3);rel(fi.x+ax*u*fi.w,fi.y,fi.z+az*u*fi.w,H.q,.26,hh,.26);drawMesh(flame,MM,c,ZERO3,.4);rel(fi.x+ax*u*fi.w,fi.y,fi.z+az*u*fi.w,H.q,.12,hh*.7,.12);drawMesh(flame,MM,c2,ZERO3,.55)}
       for(let i=0;i<6;i++){const u=(t*(.35+i*.06)+i*.37)%1,o=.1+u*.5,a=Math.sin(i*2.4)*fi.w;rel(fi.x+nx*o+ax*a,fi.y+.2+u*1.1,fi.z+nz*o+az*a,H.q,.02);drawMesh(cube,MM,c2,ZERO3,.9*(1-u))}}
+    // (Matt, 11 Dec 2026) the fountains' moving water (967_fountain.js)
+    if(typeof fwDraw==='function')try{fwDraw(H,rel,t)}catch(e){lrErr(e)}
     if(H.site&&H.site.def&&H.site.def.post)try{H.site.def.post(H,rel,t)}catch(e){lrErr(e)}
     if(!H.site&&H.pubB&&typeof bdPubPost==='function')try{bdPubPost(H,rel,t)}catch(e){lrErr(e)}
     // last of all, the weapon in your hands: it clears the depth buffer, so nothing in the room may be drawn after it
