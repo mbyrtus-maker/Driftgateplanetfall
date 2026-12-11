@@ -8588,3 +8588,6 @@ depot when I go to hire 'You are not docked here anymore' ... I should be able t
   system starts with none (a deed now brings the system's colony with it, PR 123, and that colony counts). Fixed: how many recruits a ship
   carries was read from the host's own ship; it is now the pilot's own ship (cargo / 10, at least 2).
 - Test: `tools/tests/persist_recruitnest.py` (all pass, ledger exact).
+
+### No "Upgrade ready" card in a company galaxy (Matt, 11 Dec 2026; persistent test copy only)
+Matt's screenshot showed the dock home offering "Upgrade ready: Armor Grade 2" with a Fit Grade 2 button (4 Alloy Plate), and the red line "Upgrades in place are gone…" at the bottom. The red line is the answer to that button: with companies on (`rdOn()`, every persistent galaxy) upgrades in place are gone and `334_rd.js` refuses `upg`; a better part or system is a higher grade bought from its maker (Market) and fitted or installed (Loadout). The card, and the "An upgrade you can fit now" dot on the Ship tab, still came from Driftgate 1's material check `upgReady`, which never learned about that rule. `src/persist/1026_noupgcard.js` makes `upgReady` find nothing while `rdOn()`, so neither shows. The "Upgrades" card below it (the makers' new grades, `475_upgnews.js`) is current and stays. Slot points (PR 103) were not involved.
