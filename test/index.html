@@ -4820,8 +4820,8 @@ function actKey(){return touchUI()?'Act':kb('act')}
 const KEY_ACTS=[
  ['Flight',[['thrust','KeyW','Thrust'],['brake','KeyS','Brake (reverse thrust with assist off)'],['rollL','KeyA','Roll left'],['rollR','KeyD','Roll right'],
   ['fa','KeyX','Flight assist on/off: on, sideways slip bleeds off; off, pure drift. In a planet\'s air: hover (VTOL) or wing flight'],['level','KeyL','Auto-level on/off'],['autopilot','Semicolon','Autopilot to your target or the next jump on your course'],['act','KeyE','Interact: dock, launch, land on a rock or a planet, board a ship, a wreck or a ruin, take a frigate\'s bridge, hook a jammed ship']]],
- ['Weapons',[['fire','Space','Fire the selected gun (or left-click)'],['kin','Digit1','Machine gun (uses ammunition)'],['las','Digit2','Laser (uses reactor energy)'],['msl','KeyC','Launch a missile once locked (or middle-click). On a hull with no mining rig, the mining key and right-click launch one too'],
-  ['swarm','Digit3','Swarm pods: Heavy Fighter, Bombers, Advanced Scout, Wraith'],['jam','Digit4','Jam mode (with a jammer fitted): guns fire jam rounds, missiles become shock harpoons'],['flare','KeyB','Flares: spoof missiles tracking you (30 energy)'],['track','KeyZ','Hold: auto-turn onto the target\'s lead marker']]],
+ ['Weapons',[['fire','Space','Fire the selected gun (or left-click)'],['kin','Digit1','Cycle main guns: machine gun (ammunition) and laser (reactor energy)'],['las','Digit2','Cycle missile weapons: missiles or torpedoes, swarm pods, tracker darts (scouts). The launch key fires the one selected'],['msl','KeyC','Fire the selected missile weapon (or middle-click): a missile or torpedo once locked, a swarm, a tracker dart. On a hull with no mining rig, the mining key and right-click launch one too'],
+  ['jam','Digit4','Jam mode (with a jammer fitted): guns fire jam rounds, missiles become shock harpoons'],['flare','KeyB','Flares: spoof missiles tracking you (30 energy)'],['track','KeyZ','Hold: auto-turn onto the target\'s lead marker']]],
  ['Mining',[['mine','KeyF','Fire a blast charge at the targeted rock; hold on a chunk or cloud to scoop (or right-click). In a Scout: hold to plant a limpet. On a fighting hull (no mining rig): launch a missile at your lock'],['det','Digit5','Detonate your charges (back off 120 m first)'],['cancel','Digit6','Cancel set charges (they return to the magazine)'],['mtool','Digit7','Switch mining part: charge launcher ⇄ mining laser (when both are fitted in your weapon slots)']]],
  ['Targets',[['tgtH','KeyT','Nearest hostile (Shift: pick a system on the targeted capital or station; it can be hit once the shield is down)'],['cycleH','KeyQ','Cycle hostiles, nearest first'],['ahead','KeyG','The ship closest to your nose'],['ast','KeyR','Nearest rock (again: rescan it)'],['cycle','Tab','Cycle all targets, gates included (Shift+Tab: backwards)'],['assist','KeyY','Whoever is attacking a friendly']]],
  ['Command',[['comms','KeyI','Comms: Command, then the friendly ships nearby'],['distress','KeyU','Distress call'],['op','KeyO','Join the top friendly operation (a contractor: build a Lair, Depot or Station here)'],['orders','KeyP','Sign on to the picked order (Shift: pick the next)'],['ordDrop','Backspace','Drop the order or job you are on: sign off and clear its course'],['stealth','KeyK','Wraith stealth, or Unbound false colours']]],
@@ -4898,14 +4898,13 @@ addEventListener('keydown',e=>{touchLast=false;if(e.code==='F11'){e.preventDefau
   if(c==='KeyQ')cycleHostile();
   if(c==='KeyG')targetAhead();
   if(c==='KeyC')fireMissile();
-  if(c==='Digit3'){if(blHull(S.player.cls))flash(`Mining ships carry no swarm launcher: ${kb('det')} detonates your charges, ${kb('cancel')} cancels them.`);else fireSwarm()}
   if(c==='Digit5'&&blHull(S.player.cls))blKeyPress('det');
   if(c==='Digit6'&&blHull(S.player.cls))blKeyPress('cancel');
   if(c==='Digit7'&&blHull(S.player.cls))mtoolToggle();
   if(c==='Digit4'&&(S.unb||loadOn()&&fitN(S.player,'jammer')))jamToggle();
   if(c==='KeyB')playerFlares();
-  if(c==='Digit1')setWeapon('kinetic');
-  if(c==='Digit2')setWeapon('laser');
+  if(c==='Digit1')wpnCycle();
+  if(c==='Digit2')mslCycle();
   if(c==='KeyR')targetNearest('ast');
   if(c==='Tab')cycleTarget(e.shiftKey?-1:1);
   if(c==='KeyV')toggleCam();
@@ -7835,7 +7834,7 @@ const TRAIN=[
   {x:'Missiles: keep a target near your nose until the lock completes, then press <kbd>'+kb('msl')+'</kbd>. Missiles hit 1.8× harder once shields are down and reload on a cooldown.',setup:()=>{if(!trDroneEnts().length)trDrones()},ok:()=>W.missiles.some(m=>m.src===W.player)},
   {x:'If something locks onto you, press <kbd>'+kb('flare')+'</kbd> for flares: they spoof missiles tracking you and cost 30 energy (stop firing for a moment if the bar is low). Try it now.',ok:()=>W.flareCd>0},
   {x:'Finish the remaining drones.',ok:()=>!trDroneEnts().length},
-  {ack:1,ok:()=>!!S.training.ack,x:'<b>Bounties, swarms and wings.</b> Command pays a bounty for every enemy ship destroyed, more for bigger ships, shared by damage dealt. Heavy Fighters, Bombers, Heavy Bombers, Advanced Scouts and the Wraith also carry a swarm launcher (<kbd>'+kb('swarm')+'</kbd>): eight micro-missiles, most at your target and the rest at whoever flies beside it. Shields recharge 2.5 s after the last hit. Combat ships fly in wings, and when a wing is cut down to one or two ships the survivors run for home.'}]},
+  {ack:1,ok:()=>!!S.training.ack,x:'<b>Bounties, swarms and wings.</b> Command pays a bounty for every enemy ship destroyed, more for bigger ships, shared by damage dealt. Heavy Fighters, Bombers, Heavy Bombers, Advanced Scouts and the Wraith also carry a swarm launcher (pick it with <kbd>'+kb('las')+'</kbd>, fire with <kbd>'+kb('msl')+'</kbd>): eight micro-missiles, most at your target and the rest at whoever flies beside it. Shields recharge 2.5 s after the last hit. Combat ships fly in wings, and when a wing is cut down to one or two ships the survivors run for home.'}]},
  {t:'Mining and trade',setup:trMiner,steps:[
   {x:'Only mining ships carry a blast rig, so training has moved you into a <b>Light Miner</b>. Launch if you are docked (<kbd>'+kb('act')+'</kbd>), then press <kbd>'+kb('ast')+'</kbd> to target the nearest asteroid and fly to it.',ok:()=>W.tgt&&W.tgt.kind==='ast'},
   {x:'Mining is blasting. Fault-point rings show on the rock: from within 300 m, aim at one until it turns green and press <kbd>'+kb('mine')+'</kbd> to fire a charge (if the rings fade, <kbd>'+kb('ast')+'</kbd> scans again). Back off 120 m and press <kbd>'+kb('det')+'</kbd> to detonate (<kbd>'+kb('cancel')+'</kbd> cancels). Then fly into the chunks that come off (or hold <kbd>'+kb('mine')+'</kbd> by one) and scoop <b>3 ore</b>. Each charge blows off one chunk of the rock, so a full hold takes several charges. Charges on point release the most, so placement sets your pay. Every plate and coil in Driftgate was mined from a rock that already existed: nothing is created.',setup:()=>{S.training.v.ore=trOre()},ok:()=>trOre()-(S.training.v.ore||0)>=3},
@@ -10341,8 +10340,8 @@ function ldSay(e,t,bad){if(!e)return;const k='_ldm'+t.length;if(W.t-(e[k]||-9)<2
   if(sc&&(P.swarm||0)<sc){if(!(P.swT>0))P.swT=reloadT(P,'swarm');P.swT-=dt;if(P.swT<=0){P.swarm=sc;P.swT=0}}else P.swT=0}}
 // ---- the machine gun spends a round a shot (and little energy); extra guns or lasers of a kind add damage
 {const o=fire;fire=function(e){const P=loadOn()&&pilotOfEnt(e);if(!P)return o.apply(this,arguments);if(e.jamMode&&fitN(P,'jammer'))return o.apply(this,arguments);const n=fitN(P,'gun');
-  if(!n){ldSay(e,`No machine gun fitted.${fitN(P,'laser')?' Lasers: '+kb('las')+'.':''}`,true);return}
-  if(!(P.ammo>0)){ldSay(e,`Out of ammunition: dock to rearm.${fitN(P,'laser')?' Switch to lasers ('+kb('las')+').':''}`,true);return}
+  if(!n){ldSay(e,`No machine gun fitted.${fitN(P,'laser')?' Lasers: '+kb('kin')+'.':''}`,true);return}
+  if(!(P.ammo>0)){ldSay(e,`Out of ammunition: dock to rearm.${fitN(P,'laser')?' Switch to lasers ('+kb('kin')+').':''}`,true);return}
   const lf=e.lastFire,d=e.st.dmg;e.st.dmg=d*(1+LOAD.dupK*(n-1))*(1+PG.dmg*(fitG(P,'gun')-1));try{o.apply(this,arguments)}finally{e.st.dmg=d}
   if(e.lastFire!==lf){P.ammo=Math.max(0,P.ammo-1);e.energy=Math.min(e.st.eCap,e.energy+e.st.shotCost*LOAD.gunE)}}}
 {const o=fireLaser;fireLaser=function(e){const P=loadOn()&&pilotOfEnt(e);if(!P)return o.apply(this,arguments);const n=fitN(P,'laser');
@@ -11398,7 +11397,7 @@ TRAIN.push({t:'Combat',setup:()=>{const T=S.training;T.v={home:S.player.sector};
   {x:()=>`<b>Combat.</b> You're in a Light Fighter at the freeport. Ahead of you when you launch: three Unbound target drones that don't fire back. Press <kbd>${kb('act')}</kbd> to launch.`,ok:()=>!S.player.docked},
   {x:()=>`<b>Targeting.</b> Press <kbd>${kb('tgtH')}</kbd> to target the nearest hostile. Its box shows its shield and hull, and the HUD marks where to aim.`,setup:()=>bt3Top(1),ok:()=>{bt3Top(1);return!!(W.tgt&&W.tgt.kind==='ship'&&W.tgt.ref.train)}},
   {x:()=>`<kbd>${kb('cycleH')}</kbd> cycles hostiles, nearest first (<kbd>${kb('ahead')}</kbd> takes the one closest to your nose, <kbd>${kb('cycle')}</kbd> cycles everything, gates included). Cycle to another drone.`,setup:()=>{bt3Top(2);S.training.v.t1=W.tgt&&W.tgt.ref},ok:()=>{bt3Top(2);return!!(W.tgt&&W.tgt.kind==='ship'&&W.tgt.ref.train&&W.tgt.ref!==S.training.v.t1)}},
-  {x:()=>`<b>Your guns.</b> <kbd>${kb('kin')}</kbd> is the machine gun: it fires rounds from your magazine (docking rearms you, paid to the station). <kbd>${kb('las')}</kbd> is the laser: it burns reactor energy instead, the same energy your afterburner and flares draw on. Switch to the laser.`,ok:()=>S.player.wpn==='laser'},
+  {x:()=>`<b>Your guns.</b> <kbd>${kb('kin')}</kbd> cycles them. The machine gun fires rounds from your magazine (docking rearms you, paid to the station). The laser burns reactor energy instead, the same energy your afterburner and flares draw on. Switch to the laser.`,ok:()=>S.player.wpn==='laser'},
   {x:()=>`<b>Shoot one down.</b> <kbd>${kb('fire')}</kbd> or a click fires. Aim at the lead marker ahead of the target, not at the ship itself, or hold <kbd>${kb('track')}</kbd> to turn onto it. Either gun works; switch back with <kbd>${kb('kin')}</kbd> if the energy bar runs low.`,setup:()=>{bt3Top(1);S.training.v.d5=trDroneEnts().map(e=>e.id)},ok:()=>{const L=S.training.v.d5||[],live=new Set(trDroneEnts().map(e=>e.id));return L.some(id=>!live.has(id))}},
   {ack:1,ok:()=>!!S.training.ack,x:()=>`<b>Shields and hull.</b> Shields take hits first and recharge a few seconds after the last one; once they're down, every hit is hull, and hull only comes back when you dock (or repair at a Lair or carrier). Lasers are strongest against shields, rounds against bare hull. Break the shield, then switch.`},
   {x:()=>`<b>Missiles.</b> Keep a target near your nose until the lock ring closes, then press <kbd>${kb('msl')}</kbd>. Missiles hit harder once shields are down, and your rack reloads on a cooldown.`,setup:()=>{if(!trDroneEnts().length)trDrones()},ok:()=>W.missiles.some(m=>m.src===W.player)},
@@ -18303,7 +18302,7 @@ function arrSlot(pid){if(!NET.on||!pid)return 0;const i=(MP.roster||[]).findInde
 const PADIN={yaw:0,pitch:0,roll:0};
 const PAD_B={A:0,B:1,X:2,Y:3,LB:4,RB:5,LT:6,RT:7,BACK:8,START:9,L3:10,R3:11,UP:12,DOWN:13,LEFT:14,RIGHT:15};
 // THE MAPPING TABLE. One row per button: [button, alone, with LB held, with Back held]. An action is a key-binding id from
-// KEY_ACTS, or one of: boost (Shift), gunsel (machine gun / laser, whichever is not selected), cycleBack (Shift+Tab),
+// KEY_ACTS, or one of: boost (Shift), gunsel (1: cycle the main guns), cycleBack (Shift+Tab),
 // subCycle (Shift+T), ordNext (Shift+P). '' means the button does nothing on that layer.
 // (8 Dec 2026) a fifth entry is the corvette's layer: LB and Back held together (the console, leaving a seat, the hold).
 // LB and Back are the layer buttons themselves; sticks and the camera are described in PAD_STICKS below.
@@ -18312,7 +18311,7 @@ const PAD_MAP=[
  ['LT','thrust','brake','thrust'],
  ['RB','boost','track','subCycle'],
  ['A','act','ahead','comms','cvcon'],
- ['B','msl','swarm','distress','cvleave'],
+ ['B','msl','las','distress','cvleave'],
  ['X','tgtH','cycleH','op','cvhold'],
  ['Y','mine','ast','orders'],
  ['UP','gunsel','det','ordNext'],
@@ -18323,7 +18322,7 @@ const PAD_MAP=[
  ['R3','cam','level','sound'],
  ['START','help','company','touch']];
 const PAD_STICKS=[['Left stick','Steer: pitch and yaw (further = harder), the same as the mouse'],['Right stick left / right','Roll'],['Right stick up / down','Chase camera: zoom in / out'],['Back, tapped','Galaxy map (held, it is the second layer)'],['LB, held','The first layer: targets, weapons and mining']];
-const PAD_SHORT={fire:'Fire the selected gun',thrust:'Thrust',brake:'Brake / reverse',boost:'Afterburner',track:'Hold: turn onto the target\'s lead marker',subCycle:'Pick a system on the target',act:'Dock, launch, land, board, hook',ahead:'Target the ship closest to my nose',comms:'Comms',msl:'Launch a missile',swarm:'Swarm pods',distress:'Distress call',tgtH:'Target the nearest hostile',cycleH:'Cycle hostiles',op:'Join the top operation',mine:'Mine: charge, scoop, limpet',ast:'Target the nearest rock',orders:'Sign on to the picked order',gunsel:'Switch gun: machine gun or laser',det:'Detonate charges',cancel:'Cancel charges',ordNext:'Pick the next order',flare:'Flares',ordDrop:'Drop the order or job',cycleBack:'Previous target',mtool:'Switch mining part: charges ⇄ laser',stealth:'Stealth, or false colours',cycle:'Next target (gates too)',jam:'Jam mode',assist:'Target whoever attacks a friendly',autopilot:'Autopilot',fa:'Flight assist on/off',cam:'Chase or cockpit camera',level:'Auto-level on/off',sound:'Sound: on, music off, muted',help:'This manual',company:'Company screen',touch:'Touch buttons on/off',map:'Galaxy map'};
+const PAD_SHORT={fire:'Fire the selected gun',thrust:'Thrust',brake:'Brake / reverse',boost:'Afterburner',track:'Hold: turn onto the target\'s lead marker',subCycle:'Pick a system on the target',act:'Dock, launch, land, board, hook',ahead:'Target the ship closest to my nose',comms:'Comms',msl:'Launch a missile',las:'Cycle missile weapons',distress:'Distress call',tgtH:'Target the nearest hostile',cycleH:'Cycle hostiles',op:'Join the top operation',mine:'Mine: charge, scoop, limpet',ast:'Target the nearest rock',orders:'Sign on to the picked order',gunsel:'Switch gun: machine gun or laser',det:'Detonate charges',cancel:'Cancel charges',ordNext:'Pick the next order',flare:'Flares',ordDrop:'Drop the order or job',cycleBack:'Previous target',mtool:'Switch mining part: charges ⇄ laser',stealth:'Stealth, or false colours',cycle:'Next target (gates too)',jam:'Jam mode',assist:'Target whoever attacks a friendly',autopilot:'Autopilot',fa:'Flight assist on/off',cam:'Chase or cockpit camera',level:'Auto-level on/off',sound:'Sound: on, music off, muted',help:'This manual',company:'Company screen',touch:'Touch buttons on/off',map:'Galaxy map'};
 Object.assign(PAD_SHORT,{cvcon:'Corvette: the module console',cvleave:'Corvette: leave your seat, or back to the helm',cvhold:'Corvette: Hold Fire on and off'});
 const PAD_NAMES={xb:['A','B','X','Y','LB','RB','LT','RT','View','Menu','L3','R3','D-pad up','D-pad down','D-pad left','D-pad right'],ps:['Cross','Circle','Square','Triangle','L1','R1','L2','R2','Create','Options','L3','R3','D-pad up','D-pad down','D-pad left','D-pad right']};
 const PAD_ROW=[];
@@ -18343,7 +18342,7 @@ function padBtnName(i){return(PAD.ps?PAD_NAMES.ps:PAD_NAMES.xb)[i]||('Button '+i
 // the same action list, as the player would read it for the connected pad
 function padRevBuild(){const R={},nm=r=>padBtnName(PAD_B[r]),lb=padBtnName(4),bk=padBtnName(8);
   for(const r of PAD_MAP){const n=nm(r[0]);if(r[1]&&!R[r[1]])R[r[1]]=n;if(r[2]&&!R[r[2]])R[r[2]]=lb+' + '+n;if(r[3]&&!R[r[3]])R[r[3]]=bk+' + '+n;if(r[4]&&!R[r[4]])R[r[4]]=lb+' + '+bk+' + '+n}
-  R.kin=R.las=R.gunsel;R.rollL='Right stick left';R.rollR='Right stick right';R.map=bk+' (tap)';PAD.rev=R;PAD.revPs=PAD.ps}
+  R.kin=R.gunsel;R.rollL='Right stick left';R.rollR='Right stick right';R.map=bk+' (tap)';PAD.rev=R;PAD.revPs=PAD.ps}
 function padKbName(id){if(!PAD.rev||PAD.revPs!==PAD.ps)padRevBuild();return PAD.rev[id]||''}
 // prompts, lessons and the manual name the controller button while the controller was the last thing used
 function padLead(){return PAD.live&&PAD.tPad>PAD.tOther}
@@ -18408,7 +18407,7 @@ function padCode(id){return keyPh(id)||''}
 function padResolve(id){
   switch(id){
     case'boost':return['ShiftLeft',false];
-    case'gunsel':return[padCode(S&&S.player&&S.player.wpn==='laser'?'kin':'las'),false];
+    case'gunsel':return[padCode('kin'),false];
     case'cycleBack':return[padCode('cycle'),true];
     case'subCycle':return[padCode('tgtH'),true];
     case'ordNext':return[padCode('orders'),true]}
@@ -39510,8 +39509,8 @@ function mkCombatHull(P){return!!P&&!blHull(P.cls)&&!isScoutCls(P.cls)}
   const hold=!!(keys.KeyF||mouse.r||touch.mine),press=hold&&!p.blHeld;p.blHeld=hold;p.mining=null;
   {const ch=!NET.cl&&chunkAt(p,sec);if(ch){p.mining=ch;p.mining0=ch;blCollect(p,P,ch,dt,sec);return}}
   if(!press)return;
-  if(lockable(W.tgt)){fireMissile();return}
-  if(W.t-(W.drillMsg||0)>3){W.drillMsg=W.t;flash(`No mining rig on this hull. Target a hostile (${kb('tgtH')}, ${kb('cycleH')} or ${kb('ahead')}), hold it in the lock ring, then ${kb('mine')}, ${kb('msl')}, right-click or middle-click fires a missile; ${kb('swarm')} fires a swarm.`)}}}
+  if(lockable(W.tgt)||(typeof mslSel==='function'&&mslSel(P)!=='rack')){fireMissile();return}
+  if(W.t-(W.drillMsg||0)>3){W.drillMsg=W.t;flash(`No mining rig on this hull. Target a hostile (${kb('tgtH')}, ${kb('cycleH')} or ${kb('ahead')}), hold it in the lock ring, then ${kb('mine')}, ${kb('msl')}, right-click or middle-click fires the selected missile weapon (${kb('las')} cycles missiles, swarm pods and tracker darts).`)}}}
 
 //@src 919_cvtwogun.js
 // ============================================================ two guns on a corvette's Weapons Bay (Matt, 9 Dec 2026)
@@ -39832,7 +39831,7 @@ if(typeof PT_J!=='undefined'){PT_J.push(
   ['olw_quarters','Outlaws','A marque holder\'s quarters: the service door of their station','the door lists their quarters; Go in',()=>{const C=ptOlw(C=>!!C.marq);if(!C)return'No marque holder could be made.';C.st='home';C.run=null;C.sector=C.home.sid;C.next=S.T+3600;S.player.sworn=null;const m=ptWalk(C.home.sid);if(m)return m;S.player.accIn={sid:C.home.sid,until:S.T+1800,how:'stand'};const s=LR.st.find(s=>s.sabDoor);if(!ptStand(s))return'No service door.';lrUseS(s);return''}]);
   if(typeof PT_STORY!=='undefined')PT_STORY.push(['v_outlaw','olw_lair'])}
 
-// ============================================================ the scout's tagging dart (Matt, 11 Dec 2026)
+// ============================================================ the scout's tagging dart (Matt, 11 Dec 2026; fired as the scout's "Tracker" missile weapon, picked with 2, since Matt's weapon keys the same day)
 // "Assign a key and allow scouts to 'tag' ships (lock-on followed by a micromissile) that puts a tracker on them. This allows bounty
 // hunters in the area to see the criminals on the maps." · "Reuse limpet code probably, except easier" · "And actually simplify limpets
 // as well". A scout targets a ship, a capital, a station or a depot and presses the tag key: a short lock inside TAG.R, then a
@@ -39840,8 +39839,6 @@ if(typeof PT_J!=='undefined'){PT_J.push(
 // it plants a tracker (one of TAG.n darts a dock). A tracked outlaw shows on the galaxy map, wherever it goes for TAG.life, to every
 // pilot holding its warrant and to every pilot within TAG.see jumps. The dart does no damage; point defence and flares beat it.
 const TAG={R:2000,lockT:1.5,n:3,life:1800,see:3,col:'#7fe3a0'};
-KEY_ACTS.find(g=>g[0]==='Weapons')[1].push(['tag','Period','Scout: tag your target with a micromissile (a short lock first). A tracker on a ship (a wanted outlaw shows on bounty hunters\' maps), your limpet on a capital, station or depot']);
-KEY_DEF.tag='Period';keyRemap();
 function tagDarts(P){return P.tagN==null?TAG.n:P.tagN}
 // what the dart can be aimed at: [entity, 'limpet'|'tracker'] or null
 function tagWhat(t,P){if(!t||!validTgt(t))return null;const E=t.ref;
@@ -39896,11 +39893,9 @@ function olwTagSees(C,P){if(!olwTagOn(C)||!P)return false;return olwHeld(C,P)||o
 // the HUD chip while a scout has something taggable targeted, and the lock's progress
 function tagChip(){const P=S.player;if(!W||!W.player||P.docked||!isScoutCls(P.cls))return null;const L=W.tagL;if(L)return[`📍 Tag lock ${Math.round(clamp(L.t/TAG.lockT,0,1)*100)}%`,'warn'];
   const w=tagWhat(W.tgt,P);if(!w)return null;const why=tagWhy(P,w);if(w[1]==='limpet'&&capPinged(lpRec(w[0]),intelFor(P)))return null;
-  return[why?`📍 ${why}`:`📍 ${kb('tag')}: ${w[1]==='limpet'?'limpet dart':`tracker dart (${tagDarts(P)} left)`}`,why?'warn':'good']}
+  const sel=typeof mslSel==='function'&&mslSel(P)==='tracker';return[why?`📍 ${why}`:sel?`📍 ${kb('msl')}: ${w[1]==='limpet'?'limpet dart':`tracker dart (${tagDarts(P)} left)`}`:`📍 ${kb('las')} to pick the tracker dart`,why?'warn':'good']}
 {const o=limpetChip;limpetChip=function(){const P=S.player;const w=W&&tagWhat(W.tgt,P);if(w&&w[1]==='limpet'&&!capPinged(lpRec(w[0]),intelFor(P))){const r=tagChip();if(r)return r}const r0=o.apply(this,arguments);if(r0)return r0;return tagChip()}}
 {HUD_H.on(null,o=>function(){const r=o.apply(this,arguments);try{tagLockTick()}catch(e){console.error(e)}return r},'925_tagger')}
-addEventListener('keydown',ev=>{try{if(ev.repeat||ev.ctrlKey||ev.altKey||ev.metaKey||!running||!S||!W||!W.player||LR)return;const t=ev.target;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.tagName==='SELECT'||t.isContentEditable))return;
-  if(keyOf(ev.code)==='Period'&&isScoutCls(S.player.cls)&&!S.player.docked){ev.preventDefault();tagKey()}}catch(e){console.error(e)}});
 
 // ============================================================ the stealth suit (Matt, 11 Dec 2026)
 // "Add a stealthsuit armor to the game, even lighter than light armor but you can't be detected unless you do something to trigger
@@ -39924,6 +39919,22 @@ function suitShow(H,why){const B=H.bd;if(!suitOn(H))return;const was=suitHid(H);
 // back to unseen: a word when it settles
 {const d=BD_SHIP.def,o=d.bdTick;d.bdTick=function(H,dt){const r=o.apply(this,arguments);try{const B=H&&H.bd;if(B&&B.suitMsg&&suitHid(H)){B.suitMsg=0;bdSay(B,'Stealth suit: unseen again')}}catch(e){lrErr(e)}return r}}
 {const d=BD_WRK.def,o=d.bdTick;d.bdTick=function(H,dt){const r=o.apply(this,arguments);try{const B=H&&H.bd;if(B&&B.suitMsg&&suitHid(H)){B.suitMsg=0;bdSay(B,'Stealth suit: unseen again')}}catch(e){lrErr(e)}return r}}
+
+// ============================================================ weapon keys: 1 cycles main guns, 2 cycles missile weapons (Matt, 11 Dec 2026)
+// "Have one cycle main weapons. Have 2 cycle missile weapons (missiles, swarms pods, torpedoes, tracker missile). Leave 3 open for now."
+// 1: the machine gun and the laser in turn (a Bombard's shell cannon and a Vesper's railgun stay their only gun, as before).
+// 2: what the launch key (C, middle-click, and the mining key on a hull with no mining rig) fires: the hull's rack (missiles, or
+// torpedoes on a torpedo hull), its swarm pods, and on a scout its tracker darts (925_tagger.js). Only what the hull carries is offered.
+// P.msel keeps the choice ('rack', 'swarm', 'tracker'); it falls back to the first the hull has.
+function mslOpts(P){const C=CLASSES[P.cls]||{},L=[];if(pRack(P)>0||(C.rack||0)>0||(P.rack||0)>0)L.push('rack');if(swarmCap(P))L.push('swarm');if(isScoutCls(P.cls))L.push('tracker');return L}
+function mslSel(P){P=P||S.player;const L=mslOpts(P);return L.includes(P.msel)?P.msel:(L[0]||'rack')}
+function mslName(P,k){return k==='swarm'?'Swarm pods':k==='tracker'?'Tracker darts':CLASSES[P.cls]&&CLASSES[P.cls].torp?'Torpedoes':'Missiles'}
+function mslCycle(){if(!S||!running)return;const P=S.player,L=mslOpts(P);if(!L.length){flash('This hull carries no missile weapons.',true);return}
+  const i=L.indexOf(mslSel(P)),k=L[(i+1)%L.length];P.msel=k;flash(L.length<2?`${mslName(P,k)}: the only missile weapon on this hull.`:`${mslName(P,k)} selected: ${kb('msl')} fires.`)}
+function wpnCycle(){if(!S||!running)return;const P=S.player;setWeapon(P.wpn==='laser'?'kinetic':'laser')}
+{const o=fireMissile;fireMissile=function(){const P=S&&S.player;if(P){const k=mslSel(P);if(k==='swarm')return fireSwarm();if(k==='tracker')return tagKey()}return o.apply(this,arguments)}}
+// the HUD: the missile readout names the selected one
+{HUD_H.on(null,o=>function(){const r=o.apply(this,arguments);try{const P=S&&S.player;if(W&&W.player&&P&&!P.docked&&P.cls!=='bombard'&&P.cls!=='vesper'&&mslOpts(P).length>1){const k=mslSel(P),el=$('hMslL');if(el)el.textContent='▸ '+mslName(P,k)+(k==='tracker'?` ${tagDarts(P)}/${TAG.n}`:'')}}catch(e){}return r},'930_wpncycle')}
 
 // ============================================================ the stealth suit's look (graphics, 11 Dec 2026; Fable)
 // Matt: "Have fable build a black suit for it, skin tight with a really cool slit view helmet (slit red)". Looks only: the suit's
@@ -40056,7 +40067,7 @@ function sgSet(on){SGA.on=!!on;return SGA.on}
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'a6412bb1cd',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'97fa6c0b5f',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").

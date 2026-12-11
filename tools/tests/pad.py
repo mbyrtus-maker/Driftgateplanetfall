@@ -45,7 +45,7 @@ async def main():
     check('no pad: still not live',await ev("PAD.live===false"))
     # ---- every key action is on the pad (nothing keyboard-only)
     r=await ev("""(()=>{const ids=new Set();for(const r of PAD_MAP)for(const a of [r[1],r[2],r[3],r[4]])if(a)ids.add(a);const miss=[];
-      for(const[,L]of KEY_ACTS)for(const[id]of L){if(['rollL','rollR','map'].includes(id))continue;if(id==='kin'||id==='las'){if(!ids.has('gunsel'))miss.push(id);continue}if(!ids.has(id))miss.push(id)}
+      for(const[,L]of KEY_ACTS)for(const[id]of L){if(['rollL','rollR','map'].includes(id))continue;if(id==='kin'){if(!ids.has('gunsel'))miss.push(id);continue}if(!ids.has(id))miss.push(id)}
       for(const a of ids)if(!['boost','gunsel','cycleBack','subCycle','ordNext'].includes(a)&&!KEY_DEF[a])miss.push('?'+a);return JSON.stringify(miss)})()""")
     check('every key action has a pad button',r=='[]',r)
     # ---- connect
@@ -151,7 +151,7 @@ async def main():
         for m in mods:await setb(m,False)
         await F(4)
         ks=await ev("__ks.slice()")
-        if act=='gunsel':want='Digit1' if await ev("S.player.wpn==='laser'") else 'Digit2'
+        if act=='gunsel':want='Digit1'
         elif act in spec:want=spec[act]
         else:want=code[act]
         if not ks or ks[0]!=want:bad.append((lay,r[0],act,ks,want))

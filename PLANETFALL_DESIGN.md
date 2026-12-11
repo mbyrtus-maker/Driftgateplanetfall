@@ -7470,9 +7470,9 @@ every few minutes between them), a small new drain on the powers' logistics. Not
 over in person (the pay comes on leaving), outlaws hunting each other.
 
 ### Scouts' tagging darts, easier limpets, and standing for bounties (Matt, 11 Dec 2026; built)
-- **Tagging dart** (`925_tagger.js`, key `.` "tag", rebindable). Matt: "allow scouts to 'tag' ships (lock-on followed by a
+- **Tagging dart** (`925_tagger.js`; first on its own key `.`, then, the same day, the scout's "Tracker darts" missile weapon, picked with 2 and fired with the launch key: see "Weapon keys" below). Matt: "allow scouts to 'tag' ships (lock-on followed by a
   micromissile) that puts a tracker on them. This allows bounty hunters in the area to see the criminals on the maps", "Reuse limpet
-  code probably, except easier". A scout targets a ship within `TAG.R` (2,000 m) and presses the key: a 1.5 s lock (the target must
+  code probably, except easier". A scout targets a ship within `TAG.R` (2,000 m) and fires it: a 1.5 s lock (the target must
   stay targeted and in range), then a micromissile (no damage; flares and point defence beat it). On a ship it plants a tracker
   (3 darts a dock, refilled free at any dock like the limpet). A tracked outlaw is seen wherever it goes for 30 minutes: a pulsing
   ring and its name on the galaxy map, and a line in the system panel, for every pilot holding its warrant and every pilot within 3
@@ -7493,6 +7493,15 @@ open fights alike (wreck walks, lairs, boardings). Firing any weapon or any foe 
 it); a raised alarm shows you until the run ends. Knockouts stay quiet; doors, the torch and hacks still make their own noise. Like
 any vendor gear it is stocked from nothing (the 6 Dec 2026 exception). *Superseded for the look: see "The stealth suit's look".* Not built: a co-op mate's suit on the
 host's guards.
+
+### Weapon keys: 1 cycles guns, 2 cycles missile weapons, 3 free (Matt, 11 Dec 2026; built)
+Matt: "Have one cycle main weapons. Have 2 cycle missile weapons (missiles, swarms pods, torpedoes, tracker missile). Leave 3 open
+for now." `930_wpncycle.js`: **1** switches between the machine gun and the laser (a Bombard and a Vesper keep their one gun).
+**2** steps through the missile weapons the hull carries: its rack (missiles, or torpedoes on a torpedo hull), swarm pods, and a
+scout's tracker darts; the HUD's missile label shows the one picked (`P.msel`). **C**, middle-click, and the mining key on a hull
+with no mining rig fire the one picked (a swarm, a tracker dart's lock, or a missile at the lock as before). **3** does nothing; the
+`.` tag key is gone. The key ids stay `kin` and `las` (saved rebinds keep working); the gamepad's gun button cycles the guns and its
+swarm button now cycles missile weapons. Training text and the manual say the new keys.
 
 ### The stealth suit's look (Matt, 11 Dec 2026; Fable; looks only)
 Matt: "Have fable build a black suit for it, skin tight with a really cool slit view helmet (slit red)". `src/js/931_suitart.js`;

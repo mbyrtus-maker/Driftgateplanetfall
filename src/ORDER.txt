@@ -304,6 +304,7 @@ js/919_cvtwogun.js
 js/922_outlaws.js
 js/925_tagger.js
 js/928_stealthsuit.js
+js/930_wpncycle.js
 js/931_suitart.js
 js/17_main.js
 end.html

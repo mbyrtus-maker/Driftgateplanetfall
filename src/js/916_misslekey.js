@@ -14,5 +14,5 @@ function mkCombatHull(P){return!!P&&!blHull(P.cls)&&!isScoutCls(P.cls)}
   const hold=!!(keys.KeyF||mouse.r||touch.mine),press=hold&&!p.blHeld;p.blHeld=hold;p.mining=null;
   {const ch=!NET.cl&&chunkAt(p,sec);if(ch){p.mining=ch;p.mining0=ch;blCollect(p,P,ch,dt,sec);return}}
   if(!press)return;
-  if(lockable(W.tgt)){fireMissile();return}
-  if(W.t-(W.drillMsg||0)>3){W.drillMsg=W.t;flash(`No mining rig on this hull. Target a hostile (${kb('tgtH')}, ${kb('cycleH')} or ${kb('ahead')}), hold it in the lock ring, then ${kb('mine')}, ${kb('msl')}, right-click or middle-click fires a missile; ${kb('swarm')} fires a swarm.`)}}}
+  if(lockable(W.tgt)||(typeof mslSel==='function'&&mslSel(P)!=='rack')){fireMissile();return}
+  if(W.t-(W.drillMsg||0)>3){W.drillMsg=W.t;flash(`No mining rig on this hull. Target a hostile (${kb('tgtH')}, ${kb('cycleH')} or ${kb('ahead')}), hold it in the lock ring, then ${kb('mine')}, ${kb('msl')}, right-click or middle-click fires the selected missile weapon (${kb('las')} cycles missiles, swarm pods and tracker darts).`)}}}
