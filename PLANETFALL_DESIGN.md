@@ -8058,3 +8058,11 @@ Matt: "what do you think if we allow Depots and shipyards to repair friendly cap
 - **Cost (economy rule):** 1 Alloy Plate from that base's own store for each tenth of the capital's hull put back, spent to the drift as station sub-target repair is, so the ledger stays exact. No plate, no repair.
 - **Varkesh** keeps its self-repair (Matt chose to leave it): it heals anywhere, the others only at home.
 - Test: `node tools/tests/yardrep.js`. Not yet measured in galaxies: the next PC run checks whether Varkesh's lead shrinks.
+
+### Yard repair: the quick check (11 Dec 2026)
+PC, 20 galaxies to 120 h on `main` with yard repair (PR 87), against the donation run cut at 120 h. No page errors, ledger exact (ore and credit drift 0).
+- **Capital lives barely change:** the median capital still dies about 6 to 18 minutes after launch (Halcyon destroyer 0.2 → 0.3 h, the rest unchanged); the share living past 2 h rose about 1 point. Most capitals die in their first fight, before they could get home.
+- **More capitals alive at hour 120:** Halcyon 1.7 → 2.9, Varkesh 2.9 → 3.7, Ostrova 1.9 → 2.8; built per galaxy 1,849 → 1,687.
+- **Ascendancies:** 1st in 19/20 (17), median h 40 (39): Varkesh 12 (9), Halcyon 6 (5), Ostrova 1 (3). 2nd in 10/20 (11), Varkesh 7.
+- **Sector share** (Halcyon / Varkesh / Ostrova / Brood): h24 24/43/21/13 (27/30/30/13); h96 28/41/15/15 (30/40/15/14); end 30/37/18/15 (23/45/22/11).
+- **Reading:** yard repair helps the few capitals that survive a fight, but Varkesh's edge is inside the fight itself (+12% hull, self-repair 8 s after a hit). 20 galaxies are noisy (±10 points).
