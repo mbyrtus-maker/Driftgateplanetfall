@@ -7397,3 +7397,299 @@ so each unknown signal became a new object; the guest's target still pointed at 
 the autopilot let go about 600 m out. The corvette then coasted through the signal and away, and the scan never finished.
 The signal target now follows its signal by id (`validTgt`, `100_expansion.js`), so the autopilot flies in and holds while
 the suite scans. Test: `tools/tests/mp_cvanom.py` (faked link and `DG_PERSIST=1`); the old build fails it.
+
+### The Brood surges at a power reaching 20 systems (10 Dec 2026)
+Matt, 9 Dec 2026 (PT): "When a power moves from 16 systems into 20 the brood should attack that power with a surge." Built in
+`src/persist/951_surgelead.js` (persistent build only): a power reaching `SURGELD.at` (20) systems sets off a Brood surge against
+its system on the edge of Brood space, whatever the surge meter holds (built from the Brood's stores like any surge, empties the
+meter). Once per climb: the power must fall back to `SURGELD.rearm` (16) to set off another. It waits while another surge is live, while
+the power has no system next to Brood space, or while the Brood can't field a winning wave (retry every 2 min); it skips the 30-minute
+gap. Why: the first-Ascendancy runs showed the eventual winner reaching 24 at a median of hour 20 with second place on 9.5, then the
+other two collapsing; the first power to 16 (hour 3, second on 13.5) won only 5 of 20. Smoke run (4 galaxies, 8 h): it fired 6 times,
+at 20 to 22 systems. The sims record firings as `sld` ([seconds, power, systems]). Matt's PC batch of 27 (Brood with no wait) is the check.
+
+### The Bloom heartland, surge re-arm at 12, Ostrova's weapons (10 Dec 2026)
+- **Surges on a real climb** (Matt: "Implement #2"): `SURGELD.rearm` 12 (was 16), and only the power with the most systems sets one off.
+  The first run (re-arm 16) fired 183 times in 27 galaxies, about 7 a galaxy.
+- **Ostrova on neutral stats** (27 galaxies, PC): its median systems drew level with the other powers (hour 48: Hal 11.5, Var 9.5, Ost 13.5;
+  first Ascendancy none 16, Brood 3, Hal 3, Var 3, Ost 2). Its real trait was weapons +12%, shields −3% (613_bal3.js: the others'
+  strengths are +25% and +20%; Ostrova's was never raised). Matt: "Increase weapons and soften shield cut slightly": persistent build
+  `957_ostrova.js`, weapons +20%, shields −2%.
+- **The Bloom heartland** (Matt: "add 2 more bloom systems to the map that start as heartland for the brood with planets"):
+  `899_heartmap.js` (loaded right after 02_state.js through the new `src/persist/EARLY.txt`, read by `tools/build.py --persist`) adds
+  The Rootbed (`rb`) and Sporefall (`sp`), deep systems linked only to the Bloom, Brood home systems (a Bloom Node at the start, only
+  the Brood builds there, with no station they stay the Brood's); `954_heartland.js` gives them planets (Rootmother, Sporewell, jungle),
+  Bloom traffic, leaves them out of controlCounts (every Brood-size rule assumed a Brood opening on 1 system; counted, the powers'
+  Brood check fired at once) and off the powers' strike lists. Ascendancy still 24 of 42.
+- **Why the heartland made the Brood run away** (smoke runs, 4 to 6 galaxies, 8 h: Brood on 34 to 38 of 48 systems by hour 3,
+  even at 0.3x grazing): the Brood's clock (625_biomass.js) runs from BIO.kMin 0.31 to kMax 1.15 as its biomass fills a runway of
+  BIO.floor (5,000 t) while it is small. The two heartland nodes mine rich fields that can't be taken from them, so the biomass
+  reaches the runway in about 30 minutes (without them about 60, and it falls back as nodes are lost) and the Brood attacks and
+  grows at full rate from then on. Removing the two starting nodes (systems kept) put the Brood back to 1 to 3 systems in 5 of 6
+  galaxies. The dial is BIO.floor: PC sweep at 5,000, 8,000 and 12,000.
+- **Heartland removed, a starting node instead** (Matt, 10 Dec 2026: "delete the two new systems and give it one system outside of
+  its hive to start with"). PC sweep with the heartland: BIO.floor 5,000: Brood 22 of 27 (median 7.7 h); 8,000: 22 of 27 (7.5 h),
+  so the clock's runway was not the lever. Local probes (6 galaxies): no free grazers at the heartland nodes or no ore there each
+  halved the runaways; Seeders 2x or 4x slower only slowed it. `899_heartmap.js`, `954_heartland.js` and `EARLY.txt` are gone
+  (build.py keeps EARLY.txt support). `954_broodstart.js`: a new persistent galaxy roots one ordinary Bloom Node in one of the five
+  deep systems around the Bloom, at random, paid from the Brood's starting stores. Smoke (6 galaxies, 6 h): 2 runaways, 4 normal.
+- **No surges** (Matt, 10 Dec 2026: "Let's remove the surges."): `960_nosurge.js` stops both the meter surges and the leader surges in
+  the persistent build (`951_surgelead.js` stays in the source but never fires). PC 12,000 floor with the heartland: Brood 23 of 27;
+  across 5,000/8,000/12,000 the Brood reached about 36 systems by hour 3 every time, the floor only changing how long it held them.
+
+### Brood boom or bust: what decides it (10 Dec 2026)
+Matt: "what pushes the brood back and forces it into 1 system ... and what determines a boom". 32 galaxies logged minute by minute
+(persistent build, no surges, the Brood's starting node; diag script kept out of the repo):
+- **Bust:** the powers' strikes on Bloom Nodes. 16 to 46 power offensives on Brood nodes in the first 2.5 h, 10 to 23 nodes razed;
+  none withered or starved. BROOD_CHECK (Brood at 7 systems, or more than this power: Brood targets x4, others x0.4) turns them all on it.
+- **Boom:** Brood capitals. In every boom a Leviathan and Prowlers came out about minute 40 to 50 and lived; capitalTick then razed
+  31 to 43 power stations in 90 minutes. Busts built none or lost them in minutes. The gate is the Brood reaching DECL.hiveAt (4)
+  systems: broodRamp sets `BAL.brLevT=Math.min(BR0.brLevT,S.T)`, so the minute-55 floor (3300 s) never holds once it has 4.
+- **Tried: Brood capitals only after a power has one** (Matt: "Try 2"), local check, 16 galaxies, 3 h: the powers' first capital came
+  at minute 152 to 180 (5 galaxies none by 3 h), and the Brood boomed in 11 of 16 without any capital (offensives and Seeders did the
+  razing; before, 7 of 16). Removed. With that rule off, BROOD_CHECK.n 5: 6 of 16 booms; 4: 5 of 16 (noise is about ±3 at 16).
+  So capitals were the Brood's vehicle in a boom, not its cause: a Brood that gets past about 7 systems before the powers strike its
+  nodes outgrows them whatever it spends its ore on.
+
+### The Brood as a constant menace (Matt, 10 Dec 2026)
+Matt: "The Brood's purpose is to be a menace to the powers able to take on one easily and fall when two or more gang up on it. Its
+supposed to be constant, so it grows and shrinks and regrows, it should be a bigger menace to the current leader in system count. And
+yes in some games it'll be completely contained to its hive system but that should be relatively rare." And: "if the powers beat the
+hive its shutdown for a time which they can do to buy time for an ascendancy run or something although difficult to do." Agreed
+plan ("Do it"; sims no bigger than 20 galaxies), built in this order with a check after each step:
+1. **Size brake (the shrink):** past a comfortable size the Brood's upkeep a system climbs steeply; unpaid upkeep starves garrisons,
+   then withers the outermost node (625_biomass.js's starvation, which never fired: at 36 systems a booming Brood paid about 1,000 t
+   a minute and its biomass still grew from 13,000 to 30,000 t, fed by what it razed).
+2. **Spring when small (the regrowth):** the fewer systems it holds, the faster its clock (build, Seeder and attack rates); today a
+   small Brood runs slowest (k about 0.75 on the hive alone).
+3. **It hunts the leader:** its offensives and Seeders favour the power with the most systems about 3x (1.5x today).
+4. **Ganging up beats it:** its attacks are sized to beat one power's local defence, not two; a power joins against it when the Brood
+   borders or attacks it, instead of all three at 7 systems (BROOD_CHECK).
+5. **The hive can be beaten:** the Bloom becomes a target (the hardest in the galaxy: garrison, defences, every Brood ship in reach
+   recalled); won, the hive is dormant for a time (start 6 h): no ships, Seeders or attacks; it wakes small, and the spring takes over.
+Success measures (PC sims): the Brood's median size 4 to 10 systems; under ~15% of hours on the hive alone; the leader hit hardest;
+Devouring still possible (the 20% target may give way to the menace; to settle with Matt from the numbers).
+- **Steps 1 and 2 built** (`963_menace.js`): brake MEN.from 8, MEN.steep 1; spring: clock at least 1.15/1.05/0.95/0.85 on 1/2/3/4
+  systems, a small Brood's fields re-form, and its grazing x3/2.5/2/1.5. Local check (8 galaxies, 6 h): the brake alone capped
+  booms at 12 to 17 (none past 17) but most galaxies fell to 1 and stayed (the hive held 0 to 70 t of ore: its fields didn't re-form
+  and its ore went straight into garrisons); with the grazing spring, 5 of 8 grew to 12 to 18, held, then fell back to 1 to 4 by hour
+  5 to 6; 3 of 8 stayed at 1 to 3. PC check: 20 galaxies, 48 h.
+
+### The Brood as a constant menace: rules 3 and 4, and the powers' mood (10 Dec 2026)
+Persistent build only (`src/persist/966_menace2.js`, plus step 2d in `963_menace.js` and a `BAL.capBrood` dial in `04_strategy.js`'s `frigOrders`, default 7, so the live game is unchanged).
+- **Hunt the leader:** the Brood's offensives weigh targets held by the power with the most systems x3 (the `focus` a reprisal uses).
+- **Pressed:** a power the Brood has attacked in the last 30 minutes (`S.brHit`) runs the full Brood check (Brood targets x4, others x0.4). The others carry on with their own wars.
+- **Why a small Brood couldn't regrow** (12-hour local checks, 8 galaxies): every new node was razed within 3 to 5 minutes, first by power capitals passing through (`capSiegeAt` razes any hostile station a capital is in, whatever `frigOrders` scored), then by the powers' offensives (a power at peace with its neighbours has no other target, so even a weight of 0.1 still picked the Brood) and their war campaigns (`campTargets`, Brood nodes x1.5). Its own raids every few minutes kept every power "pressed".
+- **The powers' mood (`S.menHunt`):** the powers are calm about the Brood until it holds 7 systems; then they stay roused until it is down to 2. While calm, a power's offensives and campaigns don't target Brood nodes, its capitals leave them alone unless it has an offensive on that system, and the Brood's raids don't count as pressing. This is a state that changes only with the Brood's system count, not a timer. Keying the calm to "4 systems or fewer" instead pinned the Brood at 4 to 6; the 2-to-7 band makes a wave.
+- Result, 8 galaxies x 12 h: after the early boom the Brood holds 3 to 6 systems through hours 6 to 12 (before: 1 to 2). A 20-galaxy 48-hour check is next.
+- **Roused at 9 (later the same day):** 7 gave waves of only 2 to 7; 11 left the Brood parked at 8 to 10 for 20 hours under the size brake (it starts at 8); 9 gives waves from 2 up to 8 or 9 every few hours (12 galaxies x 36 h).
+
+### The Brood as a constant menace: rule 5, the hive assault (10 Dec 2026)
+Persistent build only (`src/persist/969_hive.js`). While the powers are roused (`S.menHunt`), a power that holds a station next to the Bloom and is at war with the Brood looks at the hive every 10 to 15 minutes. It sizes the assault like any strike (a fresh look, then the smallest group that wins at `INTEL.win` odds, up to `INTEL.maxN` ships) against the hive's guns (the live table's hive, 16, as strong as a capital's core), its hangar, its garrison and every Brood capital there. If it can't field a winning group, it doesn't go. The hive is never razed or taken. Won, it is dormant for `HIVE.sleep` (6 h, Matt: "shutdown for a time"): no offensives, Seeders, node upgrades or capitals. Its stores stay put, so the ledger stays exact. Local check, 12 galaxies x 36 h: one assault, which won at 14 h; the Brood then sat on 2 systems for 6 hours and regrew.
+
+### "Perfect balance": the saved persistent-galaxy config (Matt, 10 Dec 2026)
+Matt: "Save that last config as perfect balance." It is commit `62f3681` on `claude/project-thread-a5dyl3` (a local tag `perfect-balance` could not be pushed: the remote refuses tags from here), the persistent build with the Brood as a constant menace (rules 1 to 5: size brake from 8, small-Brood spring, hunt the leader x3, the powers roused at 9 Brood systems and calm again at 2, the hive assault with 6 h dormancy), Ostrova weapons +20% / shields −2%, one starting Bloom Node, no surges. PC check (20 galaxies x 48 h, neutral leaders, `nowait.js`, results `2026-12-10-05-25_g20_h48_brood1`): no Ascendancy by 48 h; from hour 24 the leader's median 16.5 systems and second place's 10.5; the lead changed hands a median 10 times; the Brood peaked at 8 to 18 per galaxy and held 1 system only 0.3% of the time. To play or test it: `git checkout 62f3681 && python3 tools/build.py && python3 tools/build.py --persist`. Tuning after this point (a leader emerging sooner) is measured against it.
+
+### Ascendancy hold 4 h (Matt, 10 Dec 2026)
+After "perfect balance" (`62f3681`) no leader ascended in 48 h on the PC. Cloud checks (20 galaxies x 48 h; a run reading the 5-minute snapshots, which matched the PC run for perfect balance: leader 16.5, second 11, 1 of 20): trimming the Brood's hunt of the leader to x2 (1 of 16) or x1 (3 of 20), rousing the powers at 8 (0 of 12) and easing overreach to start at 10 systems (0 of 20) didn't open it; with the Brood off entirely 4 of 12 ascended. The gate: leaders reach 24 in 14 of 20 galaxies but hold it only minutes to about 5 hours (with the Brood off, 4 to 22 h). Matt chose a shorter hold: `ASC.hold` 4 h (was 6 h) in `906_ascend.js`. On the same snapshots that gives about 3 of 20 by 48 h; a 96-hour check follows.
+
+### Halcyon's +25% cut to +18% (Matt, 10 Dec 2026)
+In the 96-hour check (20 galaxies, 4 h hold) Halcyon led half of all hours after hour 24 and reached 24 systems in 13 of 20 galaxies (Ostrova 7, Varkesh 5). Matt: cut it to 18%. Persistent build only (`src/persist/972_halcyon.js`): Halcyon's shields +18% (was +25%), and the live-fit side strength that fights out of view use (`LF.s.halcyon`, 1.125) scaled by sqrt(1.18/1.25) to 1.093. Found on the way: trait changes don't reach out-of-view fights by themselves. Ostrova's weapons +20% (`957_ostrova.js`) never changed `LF.s.ostrova` (1.065); fixed the same day (Matt: "fix Ostrova's off screen fighting"): 1.108.
+- Check after the cut (20 galaxies x 96 h, cloud, 4 h hold): 9 of 20 ascended (Varkesh 6, Ostrova 2, Halcyon 1; before the cut 4 of 19), median 65 h; hours in the lead after hour 24 Ostrova 31%, Halcyon 33%, Varkesh 36% (before: Halcyon 50%).
+
+### Test: the Queen at the Brood's high end (10 Dec 2026, a test tune only, not built)
+Matt: find the Brood's high end (about 16 to 18) and run half the galaxies with the Queen. Test tune: the Devouring (`dvqStart`, 918_devouring.js) starts when the Brood holds 16 systems, at most once per 6 h. 10 galaxies with it, 10 without, 96 h each, current settings. The Brood's high end is its opening boom: 16 to 20 systems in hours 1 to 4 in 7 of 10 galaxies; after hour 12 its peaks are 9 to 12 (once 17). With the tune the Devouring started in 6 of 10, every time at 1.6 to 3.7 h; no chrysalis was destroyed; each Queen hatched at 3 to 5 h, walked five systems toward the colonies (five of six took the same route, bl > gs > sk > cv > hr > hp) and died to the powers' ships 6 to 9 h after hatching, with the Brood down from 11 to 14 systems at her hatching to 3 to 7 at her death. None started again later. Ascended: 5 of 10 with the Queen (median 58 h), 3 of 10 without (median 46 h): too few galaxies to tell apart. The Brood after hour 12 was the same in both (median 5 systems, 8 or more about 20% of hours).
+- **Queen at 21 held by a power** (Matt, same day: "queen triggers at 21 [systems held by a power] then again"; a test tune only, not built): the Devouring starts when any power reaches 21 systems, and can start again once every power is back to 18 and the last one is over. 10 galaxies with it, 10 without, 96 h, after the Halcyon and Ostrova out-of-view fixes. With it: 2 to 6 Devourings per galaxy (median 4.5), the first at 5 to 38 h; every Queen hatched (no chrysalis was destroyed) and died 4 to 8 h later. Only 1 of 10 ascended (no Ascendancy can complete during a Devouring), against 4 of 10 without. The Brood after hour 12: median 6 and 8 or more 19% of hours with her, against 5 and 13% without.
+- **Built (Matt: "she shouldn't be there every time someone hits 21", then "a random chance at appearing when someone hits 21 like 33% of the time"):** `src/persist/975_queen21.js`. Each time a power reaches 21 systems there is a 1-in-3 chance the Devouring starts; that power rolls again only after falling to 18 and climbing back (`QUEEN21`). (A first version, a sure Queen re-armed when the biggest power fell to 14, was replaced before its check finished.) The Brood's own 24-system hold still starts one too.
+- Check of the 1-in-3 Queen (20 galaxies x 96 h, cloud, with the Halcyon and Ostrova out-of-view fixes): 0 to 6 Devourings per galaxy (median 2; powers climb past 21 again and again, so the rolls add up), every Queen killed. 11 of 20 ascended (Ostrova 5, Halcyon 3, Varkesh 3), from 27 to 88 h; second place 1.5 to 5.5 systems at the win. Hours in the lead after hour 24: Ostrova 40%, Halcyon 34%, Varkesh 26%. The Brood after hour 12: median 5, 8 or more 14% of hours.
+
+### Overreach x1.5 at 21+ systems (Matt, 10 Dec 2026, "Do number 4")
+`src/persist/978_overreach21.js`: every strained system of a power holding 21 systems or more carries 1.5 times its strain (more garrison pay, faster colony loyalty loss), meant to make a power ascend by holding rather than by flattening everyone (with the 1-in-3 Queen, second place held 1.5 to 5.5 systems at a win, median 4.5). Check, 20 galaxies x 96 h, cloud: 5 of 20 ascended (Varkesh 3, Halcyon 2; it was 11 of 20), second place at a win 2.5 to 6.5 (median 5.5); hours in the lead after hour 24 Varkesh 33%, Ostrova 33%, Halcyon 34% (Ostrova had 41%); Devourings per galaxy median 1.5 (was 2).
+- **x1.25** (Matt, "Soften to x1.25"; `8842458`). PC check (20 galaxies x 96 h, `nowait.js`, results `2026-12-10-18-18_g20_h96_brood1`): 5 of 20 ascended (Halcyon 2, Ostrova 2, Varkesh 1; 41 to 95 h, median 75 h). At each win the Brood was second with 6 to 8 systems; the best other power held 3.5 to 4. Hours in the lead after hour 24: Halcyon 38%, Ostrova 33%, Varkesh 27%; the lead changed hands a median 17 times. A median of 2 Devourings per galaxy (44 in all), every one beaten (43 Queens killed, 1 chrysalis destroyed). Varkesh weakest late (median 7.5 systems at 96 h).
+- **Removed** (Matt, same day: "let's remove strain"): `978_overreach21.js` is gone. It cost Ascendancies without widening second place at a win: a leader wins by eating its rivals on the way to 24, not through upkeep.
+
+### Second Ascendancies: an 8-day check (Matt, 10 Dec 2026)
+PC, 20 galaxies x 192 h, current build without the 21+ strain (`a88c5a9`), `nowait.js`; results `2026-12-10-18-31_g20_h192_brood1`. Only 4 of 20 galaxies had an Ascendancy (Varkesh 61 h and 81 h, Halcyon 58 h, Ostrova 86 h), all between 58 and 86 h, each a blowout (second place 3.5 to 10.5 systems). One galaxy had a second: Halcyon again, 55 h after its first. In the other three the Hegemon collapsed (to 1 to 6 systems within 48 h) and nobody else ascended in the 8 days. 4 of the 5 wins came 4 to 5 h after a Devouring ended. About 3 Devourings per galaxy (63 in all), every Queen killed. Hours in the lead: Halcyon 35%, Varkesh 29%, Ostrova 28%. The Brood's median 6 systems.
+The cloud runner's proxy (a power holding 24 for 4 h after hour 24, outside a Devouring, read from 5-minute snapshots) had 11 of 20 for the same rules in 96 h: it overstates Ascendancies. Trust the PC runner, which records the game's own Ascendancies.
+- **The galaxy after a win, and why no second** (same 8-day results): through days 3 to 8 the leader parks at 16 to 21 systems, the other two powers at 6 to 13 and the Brood at 4 to 8; the rest (about 6 to 10 systems) are rebels and freeports. Rebellions run 13 to 63 per galaxy. Every power is at tier 3, fleets are small, and treasuries pile up unused (millions of credits). Overreach strain from 6 systems sets the ceiling: past about 18, a leader's outer colonies riot and rebel as fast as it takes new ones, so it can't hold 24. The Queen bleeding the field is what lets a leader break through (4 of 5 wins came 4 to 5 h after a Queen was killed). A Hegemon (strain x1.5) lost its outer systems within a day or two.
+- **Hegemon strain x1.25** (Matt, "Set overreach to x1.25"): `OVR.heg` 1.5 to 1.25 in `912_overreach.js`.
+- **Check of Hegemon x1.25** (PC, 20 galaxies x 192 h, results `2026-12-10-18-51_g20_h192_brood1`): 9 of 20 had a first Ascendancy (Halcyon 4, Varkesh 4, Ostrova 1; 36 to 138 h, median 58.5 h), 4 had a second (2 by the same power, 2 by another; 41 to 137 h after the first), none a third. Second place at a win 3.5 to 9. Hours in the lead: Halcyon 35%, Varkesh 34%, Ostrova 28%. 1 to 7 Queen visits per galaxy (68 in all), every Queen killed. Rebellions per galaxy 8 to 85 (median 31); the three worst (66 to 85) had no Ascendancy. After a win the galaxy either locked (Ostrova held 27 to 31 for 124 h and so could never re-arm below 14) or the Hegemon collapsed within hours and the next power missed on timing (inside the 24 h gap, or short of the 4 h hold).
+- **Capitals are disposable** (cloud trace, 2 to 4 galaxies, 24 to 72 h): each power builds about 80 escorts, 35 carriers and 40 destroyers a day, and a capital's median life is about 6.5 minutes (two-thirds die in battle, most of the rest to hunter groups). So a power shows 0 to 2 at a time, the capital projects wait on keels and Compact Seals, and credits pile up unspent. Not the capital cap (6 per power).
+
+### Perfect balance over 8 days, compared with Hegemon x1.25 (10 Dec 2026, PC)
+PC, 20 galaxies x 192 h, the perfect-balance build (62f3681: hold 6 h, no Queen at 21, Halcyon +25%, Hegemon x1.5), results `pcsim\results\2026-12-10-19-06_g20_h192_brood1`. First Ascendancies 10/20 (Varkesh 5, Halcyon 4, Ostrova 1), median about 61 h, the winner on 24.5 to 32.5 with second place on 3.5 to 8.5. Seconds 2/20: G8 Ostrova 121 h after Varkesh, G11 Varkesh again 35 h after its first. No thirds. Lead share of hours: Halcyon 47%, Varkesh 26%, Ostrova 26%, Brood 2%. No Devourings at all (the Queen only comes at 21 in the current build), Brood median 5 systems, rebellions median 35 per galaxy. 9 of 10 winners fell below 14 and re-armed 3 to 120 h later; rivals often reached 25 to 32 after a win but did not hold 6 h.
+Against the current build (hold 4 h, 1-in-3 Queen at 21, Halcyon +18%, Hegemon x1.25; run `2026-12-10-18-51`): firsts 9 vs 10, seconds 4 vs 2, Queen visits 68 vs 0, rebellions 31 vs 35, Halcyon's lead share 35% vs 47%. The current build gives more second Ascendancies and a more even lead with about the same rate of firsts.
+
+### The canon, and the war feeds the Brood (Matt, 10 Dec 2026; design agreed, not built yet)
+**The canon (Matt, 10 Dec 2026):** "A galaxy at constant war. A hegemon can be established at x amount of systems and they slowly die off due to rebellions and attacks from the other powers until a new one rises. At the same time the brood feeds in the darkness of the most remote systems and rises to become a menace to the galaxy as a result of all of this war. The powers occasionally have to combine forces and drive the brood back slashing and burning it to almost nothing, then their war continues until a new power rises." A galaxy that doesn't play out like this hasn't established the canon. Every persistent-galaxy check is now scored against these beats.
+
+**Score of the 8-day PC run (no strain, 20 galaxies, days 2 to 8):**
+- Constant war: yes. The clear lead (4+ systems ahead) changed hands about 9 times a galaxy; 13 to 63 rebellions each.
+- A Hegemon rises and dies off: yes. A power reached 21+ systems 74 times (about 4 a galaxy) and 68 of those fell back to 14 or fewer; one galaxy never had one.
+- The Brood rises *because of the war*: no. The Brood grows only by grazing ore, and fighting feeds it nothing. It sat at 3 to 8 systems (median 5), at 9+ only 1.3% of the time. Its menace is the Queen, who comes from a rule (a power reaches 21, one chance in 3), not from the war.
+- The powers unite and burn it to almost nothing: partly. They unite against every Queen and kill her, but the Brood was at 2 or fewer systems only 5% of the time.
+
+**Systems:** 46 in all; the 3 freeports and the Wrack can't be held, leaving 42. A power's colony in a system it holds adds half a system. Ascendancy needs 24, 57% of the 42.
+
+**The change (Matt: "I like those changes"):** the war becomes the Brood's food.
+- Wreckage from battles (dead capitals and ships, razed stations), in Brood systems and the systems next to them, is gathered by the Brood's grazers as biomass, the way a salvager works a wreck. This works the same in view and out of view. It is real matter that already exists, so it fits the economy rule.
+- Heavy fighting near the dark edges grows the Brood, and a galaxy at peace starves it. Capitals die often, so they are the biggest meal.
+- When the war-fed Brood surges on its own, the Queen-at-21 rule (975_queen21.js) can be retired. This needs a check first.
+- Each step is scored against the canon above.
+
+### Capitals stay out of Bloom Node systems while the powers are calm (10 Dec 2026)
+Traced capital deaths in the cloud (4 galaxies × 96 h, after day 1): 4,774 deaths. The biggest single cause (1,761, 37%) was escorts killed by Bloom Node guns, with a median life of 2 minutes. While the powers are calm (966_menace2.js), capSiegeAt stops a capital from striking a Brood node, but the node's guns still fire on it, and frigOrders still scored the node's system +1 to +7. Fix: while calm, a node's system scores -4 (like any station a capital can't attack). Same check after the fix: 3,559 deaths, 241 to Bloom Node guns (−86%), Brood median 5 (p90 8, the same as before). Median capital life only moved from 4 to 5 minutes (p75 from 11 to 19). The rest is torpedoes: one torpedo of any grade kills an escort (TORP_VS.escort 45, so 7,200 damage against about 4,900 shield and hull). The "about 4 hits" comment in 10_combat.js is out of date.
+Torpedoes to kill, every one landing, no shield regen (grade 1 / 3 / 5):
+- Escorts (every power and the Prowler): 1 / 1 / 1.
+- Carriers: 5 / 3–4 / 3 (pilot); 3 / 2 / 2 (wing).
+- Destroyers: 13–14 / 10 / 8 (pilot).
+- Leviathan: 4 / 3 / 3.
+- Depots, with no armour: L1 8/6/5, L4 11/8/6. With all armour: L2 16/12/9, L3 27/19/15, L4 34/24/19.
+- Bloom Nodes: 9/7/5 with no armour, up to 30/21/17 with all armour.
+- Capitals (cores) 27/19/15. Hive 26/19/15. Freeports 34/25/19. Haven 15/11/9.
+- Outposts: L1 5/4/3 to L5 12/8/7. Brood outposts: L1 6/4/3 to L5 14/10/8.
+
+### Torpedo baseline: one damage, point defence as a %, toughness by torpedoes to kill (Matt, 10 Dec 2026)
+**Why:** torpedoes had per-class multipliers (TORP_VS: escort ×45, carrier ×11, destroyer ×3; escorts' own torpedoes ×25 on escorts; wing ×1.75; stations ×5, outposts ×3), tuned on 30 Nov to make strike groups land on win odds. They covered for point defence that varied widely: measured live (8 fights a pairing, grade 3), the share of torpedoes shot down was escort 65% from fighters and 99% from another escort, carrier 58% from fighters and 13% from a wing, destroyer 4% from fighters. One torpedo of any grade killed an escort, so out of view escorts lived minutes. Matt: "We should baseline torpedo damage, effectiveness of point defense as a % hit, and then set hull + shields accordingly."
+
+**The rules:**
+- **One torpedo damage** against every capital, station and outpost: 600 at grade 1, +20% a grade (1,080 at grade 5). No per-class multipliers. Shield and hull take the same damage.
+- **Point defence as a %:** the share of torpedoes aimed at a target that its point defence shoots down. It is a roll per torpedo as it closes, with the point-defence fire shown on screen, scaled by the share of its point-defence mounts still working (sub-targets). It no longer depends on how well the guns happen to track. It is capped at 90%.
+- **Toughness = landed hits to kill × 600** (shield + hull at grade 1).
+
+| Target | Point defence | Landed hits to kill |
+|---|---|---|
+| Escort | 60% | 4 |
+| Destroyer | 30% | 7 |
+| Carrier | 50% | 10 |
+| Leviathan | 30% (pencilled in, Matt to confirm) | 12 |
+| Outpost L1 / L2 / L3 / L4 / L5 | 25 / 30 / 35 / 40 / 45% (20% + 5% a level) | 4 / 5 / 7 / 8 / 9 |
+| Depot L1 / L2 / L3 / L4 | 30 / 35 / 40 / 45% (Matt said max 50%; read as 45% at L4, with modules above that; to confirm) | 5 / 7 / 9 / 11 |
+| Station L1 to L5 | 40 / 47.5 / 55 / 62.5 / 70% (Matt: 40% and 70% at L5; read as +7.5% a level; to confirm) | 8 / 10 / 12 / 14 / 16 |
+
+- **Defence modules** add +12.5% point defence each (read as each; to confirm), within the 90% cap. Armour modules no longer set toughness: the level does.
+- **Home systems and Bloom Nodes** (Matt: "All home systems are L5 Stations. Bloom nodes are L3 Depots"). The three faction capitals, the Brood hive and the Unbound haven are L5 stations (16 hits, 70%). Every Bloom Node is an L3 depot (9 hits, 40%), whatever its modules. Freeports stay at today's toughness (46 hits) with 50% point defence until Matt sets them.
+- **Point-defence mounts, visible and sub-targetable** (Matt: "Have fable add the visual for point defense and wire them up for sub targeting"). Outposts, depots and stations get point-defence mounts on their models (Fable: models and the firing effect). Each one is a sub-target like a capital's PD turret, and the % scales with the mounts still working. Outposts join the sub-target system for this.
+- **After the build:** re-measure the out-of-view battle tables (LF) from live fights, then run a war check and a persistent-galaxy check against the canon.
+
+### Torpedo baseline: no grades for torpedoes or missiles, payload 2 (Matt, 10 Dec 2026)
+- **No grades for damage** (Matt: "no grades for torpedoes or missiles... No increase damage scaling, to make this easier"). torpDmg, missileDmg and swarmDmg are the same at every grade (01_core.js). A better launcher locks faster (lockTime, already 7% a grade). Its torpedoes fly 5% faster a grade, and point defence stops them 5 points less often a grade (an escort's 60% is 40% against grade 5). Torpedoes carry their grade (m.tier).
+- **Payload:** 2 torpedoes for a bomber, a gunboat and a carrier's bombers (were 3). Live, 4 fighters + 4 bombers, 20 fights each: 2 torpedoes each killed an escort 45% (baseline 60%) and a destroyer 40% (40%); 3 torpedoes each killed them 95% and 100%. Measured point defence: escort 58%, destroyer 22 to 36%. The carrier: 0% at any payload, because its wing breaks the group first (Matt to choose).
+
+### Capital upgrades: point defence and main cannons (Matt, 10 Dec 2026; design in progress, not built)
+Matt (same day): "Don't do anything with capital upgrades until we finish that design doc." A first build (57f417b) was taken out again; the notes below are the starting point for that doc.
+Matt: "Point defense can be upgraded by +2% per grade. Main cannons can increase damage +5% per grade. Hull extra plating and shield upgrades tbd after next conversation."
+- A capital's grade is t.grade (1 to 5) where set; otherwise it is its power's tier (factionTier: 1 plus forges held, up to 3). The Brood and the Unbound are grade 1.
+- Each grade above 1 adds +2 points to its point defence (an escort is 60% at grade 1 and 68% at grade 5) and +5% damage to its guns (everything it fires except torpedoes and missiles), against ships and stations.
+- Not built yet: how a pilot's own capital gains grades (no upgrade path or parts yet; t.grade is the hook), hull plating and shields (next conversation).
+- **Escort point defence 53%** (Matt: "Escort target is it lives 40%", against 4 fighters + 4 bombers at 2 torpedoes each). Live, 30 fights each: 60% lived 55%, 55% lived 43%, 50% lived 37%. So 53% is set, for the Prowler too. The table's 60% is superseded.
+- **The carrier** (Matt: "Ok that's fine"): a 4 + 4 strike group never kills a carrier (0 of 16 at 2 torpedoes each). Its 12-craft wing breaks the group after about 3 torpedoes have landed, and the carrier takes 10. It stays that way: a carrier falls to capitals or bigger strikes.
+- **Carrier 5.5 hits** (3,300 shield + hull; Matt: "lower the hull and shields of the carrier until we get to 20%... Empty carrier only"). An empty carrier (no wing aboard) against 4 + 4 at 2 torpedoes each, 25 fights each: 5 hits killed it 40%, 6 hits 8%. 5.5 is set for about 20%. This supersedes the carrier note above (10 hits; a 4 + 4 group still can't touch a carrier with its wing out).
+### Point-defence mounts: seen on every hull, and sub-targets (Matt, 10 Dec 2026)
+Matt: "Have fable add the visual for point defense and wire them up for sub targeting." This is the visible half of the
+torpedo baseline ("Torpedo baseline: one damage, point defence as a %"): that note sets each target's point-defence % and
+scales it by the share of its mounts still working; this one puts the mounts on the hulls and makes them targets. Code:
+`src/js/925_pdmounts.js`. Nothing here sets a %, a torpedo's damage or a torpedo count.
+
+**How a mount looks.** A six-barrel rotary gun under a white radome, on a turntable with a yoke, in its owner's colours;
+the Brood grow a spore gland (a mound of flesh with bone spurs, a blistered sac, a chitin nozzle with a lit throat). A mount
+trains on the torpedo it is engaging (a capital's also on a fighter close in), sweeps its own sky when idle, spins up and
+throws tracers when it fires, and stands dark and drooped, smoking, when it is destroyed.
+
+**Where they are.**
+- **Capitals** (escort, destroyer, carrier, the Ravager, the Brood's Prowler, Gullet and Leviathan): one live mount on each
+  point-defence turret the ship already had (6; destroyers 4). The hull models carried a small fixed turret at each of those
+  points; it is cut out of the drawn hull (found by its shape, 144 triangles each) so the live mount stands in its place. The
+  model pack is unchanged. The sub-target is the one capitals always had ("Point defence turret N", 300).
+- **Stations, depots and outposts:** new mounts, each set where a ray from outside first meets the hull that is drawn, on a
+  face broad enough to carry it (not a spar or a thin plate) and clear of the gun turrets. They are a new sub-target, "Point
+  defence mount N" (the Brood's "Spore gland N"), 400 each, hit once the shield is down like a turret mount.
+
+| Structure | Mounts |
+|---|---|
+| Outpost, level 1 / 2 / 3 / 4 / 5 | 2 / 2 / 3 / 3 / 4 |
+| Depot, level 1 / 2 / 3 / 4 (a forward depot: 2) | 3 / 3 / 4 / 4 |
+| Station (faction capital), Scrapheart Haven | 5 |
+| Freeport, Brood hive | 6 |
+| Bloom Node | 3 |
+| Each Defence module (up to 3) | +1 |
+
+**Sub-targeting.**
+- Stations and depots list point defence beside their turrets: the target panel reads "Turrets 6/6 · PD 4/5", Shift+T cycles
+  through each mount, the HUD rings them. Kinetic shots and lasers hit them once the shield is down.
+- **Outposts join the sub-target system** with their mounts alone (they have no other systems): same panel line, same Shift+T,
+  same HUD rings. A shot or laser that lands on a mount damages the mount and not the hull.
+- **AI fighters** on a shield-down station or outpost go for its point defence first (as they already did on capitals), the most
+  damaged mount first, so the bombers' torpedoes land.
+- **Repair:** a station's mounts mend with its other systems, from its own stores (1 Alloy Plate and 1 Conduit a step, ledger
+  exact). An outpost's mend out of combat for 30 s, a tenth every 10 s, with no stores spent, as a capital's turrets do (an
+  outpost keeps no stores of its own). A breached outpost drops the state: the next owner starts with working mounts.
+- A neutral freeport shows its mounts and they fire, but a freeport is not sub-targetable (it never was).
+- **A fix that came with it:** kinetic shots at a station's systems were only tested within 175 m of its middle, so since
+  stations were doubled in size a turret mount further out could only be hit by lasers. Shots are now tested out to the
+  station's real size.
+
+**What the torpedo baseline reads** (its hooks `pdWorkFrac` and `fxPdKill` are wrapped once, whichever file loads first):
+- `pdmFrac(E)`: the share of E's mounts still working (dead mounts only; a damaged mount still counts). Capitals keep the
+  baseline's own count of their 'pd' turrets, which is the same thing.
+- `pdmFx(E,m)`: the nearest working mount that can see missile m snaps onto it and fires: tracers up the line, sparks at the
+  muzzle, a burst at m, the point-defence sound.
+
+**Not done here, to decide:** mounts can only be hit with the shield down (the rule for every sub-target). A station's shield
+falls mostly to torpedoes, so its point defence can be thinned only after the first volleys land; if point defence should be
+hittable through a shield, that is one line (`subOpen`). The storyline doc has no objective for this yet.
+
+**Tests:** `tools/tests/pdmounts.js` (39 checks: counts by level, seats on a station, capitals and an outpost, the model
+turrets cut, shots and a laser on mounts, shield-up refusal, the share working, the panel and map lines, AI fighters picking
+point defence, repair with the ledger exact). Preview sheets: `node tools/previews/pd_game.js` (`tools/previews/pd/`).
+
+### Capital roles and capital-on-capital fights (10 Dec 2026)
+The torpedo baseline cut capital hull and shields, so capital-on-capital fights were checked (simfast caps, 30 fights per matchup, old build `f9bf534^` against new). Old to new: destroyer v carrier with its wing, carrier won 100% before, destroyer wins ~80% now; escort v carrier 0% to 50%; destroyer v escort 97% to 80%; carrier v carrier now mostly a draw (the wings wipe each other out); escort duels 67 s to 27 s.
+Matt set the roles, and kept the new results as they stand ("Nope that's accurate"):
+- **Destroyer:** built to take down capitals and stations; weak to bombers.
+- **Escort:** shreds fighters and bombers, takes on depots and outposts, loses to stations and high-level depots.
+- **Carrier:** can kill anything if it commits its wing to it, but is vulnerable while the whole wing is away. Against a destroyer, the wing (~5 bombers × 2 torpedoes) lands ~6 of the 7 hits needed, so the carrier wins only if the wing gets lucky or its fighters knock out the destroyer's point defence before the bombers fire (AI fighters already go for capital PD first once shields are down, `100_expansion.js`).
+Measured and not adopted: carrier bombers carrying 3 torpedoes (destroyer ~88% killed) and carriers taking half damage from capital guns (made little difference alone).
+
+### Bloom Nodes grow from L1 to L3 (10 Dec 2026)
+Matt: "put bloom nodes on a timer, they start equivalent to a l1 depot and grow to equal a l3 depot." *Superseded: the earlier "Bloom Nodes are L3 Depots" (torpedo baseline) now applies only to a grown node.* A node is an L1 depot when it takes root (5 torpedo hits, PD 30%), L2 after 1 hour (7, 35%) and L3 after 2 hours (9, 40%), `TB.grow=7200` s of game time in `922_torpbase.js`. Its guns, gun range and garrison follow the same level, as for a power's depot (they all read `depotLevel`). The Brood's own node upgrades (defence, armour) still count: a node stands at whichever level is higher, never above L3. Age is stamped by the strategic tick the first time it sees the depot held by the Brood; a captured depot that turns Brood starts again at L1; nodes already standing when a saved galaxy loads count as grown. The 2-hour growth was my pick (Matt gave no length).
+
+### PC re-measure, first results (10 Dec 2026)
+Escort beats a carrier with its wing 62–65% on the PC re-measure (the escort's guns strip the wing). Matt keeps it: "Its almost 50/50 and makes an interesting rock paper scissors scenario with capitals." Destroyer beats escort 75–78% and a carrier 53–78%; carrier against carrier draws ~90%.
+
+### Carrier cannon (10 Dec 2026)
+Matt: "will call it carrier cannons 1/2 damage of a battery". Every carrier (the powers' and the Brood's) carries one main gun at half a main battery's damage: 150 a hit every 7 s, 2.6 km, capitals and stations only (`922_torpbase.js`, `BATT.n.carrier=1`, `BATT.carK=.5`). The Ravager keeps its three full batteries. Before building, one full battery measured: carrier with its wing beat a destroyer ~80% and an escort 100%. Measured with the half cannon (simfast caps, 24 fights each, both sides): carrier with its wing v destroyer, carrier wins ~56% (79% / 33%); v escort, carrier wins ~75% (79% / 71%); carrier v carrier now ends in a kill (63% / 38%, 82 s, was ~90% draws); a wingless carrier still loses to a destroyer 100%.
+The PC re-measure of 10 Dec measured carriers without the cannon: carrier jobs need re-running before the tables are refitted.
+
+### Plan: galaxy run to three Ascendancies, watching capitals and the economy (10 Dec 2026, proposed)
+Matt: "Plan a galaxy sim next with 3 ascendancies. And we want to watch capital ship production and the economy. Makers parts and failures etc." Runs after the carrier re-runs, the table refit and a war check, on the PC runner (it records the game's own Ascendancies; the cloud proxy overstates them).
+- **Galaxies and length:** 20 galaxies (the 20-galaxy limit), each run until its third Ascendancy or a cap of 600 game hours. In 192 h the last two checks had 9–10 first Ascendancies, 2–4 seconds and no third, so most galaxies will hit the cap; the cap keeps the run bounded.
+- **Every game hour, per side (three powers, Brood, Unbound):** systems held; capitals alive by class (escort, destroyer, carrier, Brood and Unbound hulls); capitals built and lost that hour, by class (wrappers on `makeEscort`, `makeDestroyer`, `makeCarrier`; a loss is a token leaving `S.frigates`), with what killed them where known; treasury; warehouse stock of the capital inputs (keel, lattice, core, wire, frame, coil, plate) and fleet parts (`S.econ.fleet`); capital projects waiting and what they wait on.
+- **Makers, every hour:** each maker's treasury, share price, lines open and shut, parts built and sold by line, refits bought by each power; every failure (`ceFail`, with its reason: floor or bankrupt), every rebirth, every CEO replaced, R&D grades reached.
+- **Economy checks:** `ledger()` exact every 6 h (any drift is a bug); total credits in power treasuries, makers, pilots and freeports; prices of the capital inputs at each home station.
+- **Around each Ascendancy:** the 12 h before and the 24 h after, side by side (capital output, treasuries, maker failures, prices), so we can see what the economy does after a win; the earlier note says treasuries pile up unspent and capitals live about 6.5 minutes.
+- **Report:** per galaxy JSON, plus a summary: Ascendancy times and winners, capitals built, lost and alive per power per day, maker failures per day and their causes, treasury and stock curves, and the before/after windows.
+
+### Out-of-view tables refitted on the torpedo-baseline build (10 Dec 2026)
+The PC re-measure (all 12 steps, `tools/remeasure.js`, finished 4:23 PM), with the 169 carrier jobs re-run on the carrier-cannon build (`tools/remeasure_carrier.js`), refitted with `fit_live.py assemble2` + `fit` and `build_siege_table.js`. One set was broken on the PC: 199 of 275 Unbound sieges (`unb_s`) counted as instant wins (0 s, station untouched), apparently a raid flag already set on the target before the trial; the harness now clears it (`calib_siege.py`, 2680ad3). Matt chose not to re-run it ("don't bother rerun just move on to galaxy results and check unbound in it"), so those 199 rows keep their previous fit's values; the other 76 are new. Unbound behaviour is checked in the next galaxy run instead. Lone carriers now take depots and Bloom Nodes 74–100% (the cannon fires on stations; Matt kept it).
+
+### Unbound plunder fits in their holds (10 Dec 2026)
+Galaxy run (PC, 20 × 192 h, e09dfc6): about 1,270 Unbound raids a galaxy, a full assault carrying off ~1,800 t (10% of the owner's whole faction stock, `UNBRAID.share`), 1.6M t and ~43M cr of goods a galaxy. Matt: fix the Unbound plunder first. Now (`928_unbhold.js`) a raid takes at most what the raiders can hold: the summed holds of the Unbound ships in the system live (a capital 400 t), or of the assault's ships out of view (the offensive's `cls`), at least 40 t, never more than the 10% share; spread across the goods in proportion as before, shipped by `frShip` as before. Check: a Varkesh depot with 39,710 t in stock, four-ship assault (2 Raiders, Corsair, Plunderer): 348 t taken (was ~3,970 t).
+
+### Halcyon's treasury: a farmable home world and a refit reserve (10 Dec 2026)
+Galaxy run (PC, 20 × 192 h): Halcyon's treasury drained 1.8M → 0.15M while Varkesh and Ostrova piled up 17–25M. Trace (one galaxy, 36 h): nearly all of a power's income is colony tax (`coMint`, new money). Halcyon's home colony, Calder, was a rock world, which can't farm Food; Varkesh's (Vorhaal, jungle) and Ostrova's (Thalassa, ocean) farm their own. Calder ran out of Food and Med by hour 12 and shrank from 50k to 7k people while Thalassa reached 320k and had paid 12M by hour 30. Halcyon still bought refit parts until down to 3,000 cr. Fixes:
+- **Calder is a jungle world** (Matt chose "Make Halcyon's home world farmable"): `439_planets.js`. It farms Food like Vorhaal; its specialty ores become cu/nu/ir (were fe/cu/ir).
+- **Refit reserve:** the powers buy makers' parts for their fleets only from money above 250k (`CE.refit.keep`, was 3,000), half a power's 500k start.
+Not re-run (Matt: "Just send me the fix don't bother rerunning").
+
+### Final run: 20 galaxies to a third Ascendancy or 600 h (10 Dec 2026, PC)
+Build db058d3 (torpedo baseline, carrier cannon, Bloom Node growth, refitted tables, Unbound plunder in holds, Calder a jungle world, 250k refit reserve). Results `pcsim\results\2026-12-11-03-15_g3_g20_h600` (sim3.js), 50 min. 11 galaxies reached a third Ascendancy, 9 ran 600 h (median stop 476 h). 0 page errors; credits ledger exact; ore drift ≤2.6 units in 7 galaxies (a fixed one-off, not growing).
+- **Ascendancies:** 1st 20/20 (median h 53, 28–212; Ostrova 9, Varkesh 7, Halcyon 4). 2nd 15/20 (median h 156; same power as the first 8 of 15). 3rd 11/20 (median h 270; Varkesh 7, Ostrova 4, Halcyon 0). The Brood was second at 17/20 firsts, 13/15 seconds, 9/11 thirds; winners on 31–32, runner-up ~5. 46 Hegemon reigns, median 12 h, longest 235 h; a Hegemon 20% of hours. No Devourings. Sector share at the end: Varkesh 39%, Ostrova 33%, Halcyon 15%, Brood 13%.
+- **Capitals:** still disposable (median life 11–12 min for the powers, Brood 2, Unbound 3); ~100 built and lost a day per power early, 10–40 after day 20; ~2 alive per power. Matt keeps them as they are.
+- **Economy:** Halcyon fixed early (11.5M day 2, 15M day 4) but drains slowly (≈1M by day 20); Varkesh now goes broke (≈0 from day 16, 0 by h 240 in 7 of 13 galaxies); Ostrova rich but broke in 4. The neutral treasury grows 2.4M → 40M by day 25 and the powers' warehouses swell (13–16M of stock): a one-way drain of the powers' cash into neutral, to look at.
+- **Makers:** 152 failures a galaxy (8.7 a galaxy-day, was 10.4), nearly all floor liquidations, spread evenly; median 10 of 12 alive at the end; share prices slide from ~2,150 to ~1,050 over 25 days.
+- **Unbound:** ~1,500 raids a galaxy, plunder per raid 1,263 cr / 67 t (was 34,300 cr): the hold fix landed. Treasury 1.3M by day 25. They win 51% as attacker (was 65%).
+- **Around the first Ascendancy (12 h before v 24 h after):** treasuries rise (winner 11.6M → 17.5M), capital output flat, maker failures flat, Unbound raids fall 76 → 60 per 12 h.
+
+### The Freeports fund the underdogs (10 Dec 2026, persistent only)
+Matt, on the 600 h run's one-way drain of the powers' cash into the Compact: "Actually that perfect. The Freeports will then donate money to the war efforts of the two powers that are behind. I'll let you choose the amount and cadence." Built in `src/persist/978_fpaid.js`: every 3 game hours the Compact keeps a 3M reserve and gives 30% of what it holds above that, split evenly between the two powers with the fewest systems (ties to the poorer); nothing under 20k. A feed line announces it; `S.fpaidLog` keeps the last 200. Credits only move between wallets (ledger exact). Check: a 10M Compact gave 1.05M each to Ostrova and Varkesh at hour 0, then 0.77M each to Halcyon and Ostrova at hour 3. At the 600 h run's growth (1.6–2.5M a day) that is roughly 0.4M per trailing power every 3 hours once the surplus builds. Not yet run in galaxies.

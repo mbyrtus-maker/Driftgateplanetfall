@@ -10,6 +10,11 @@ PERSIST='--persist' in sys.argv
 if PERSIST:
   pn=['persist/'+l.strip() for l in open(os.path.join(SRC,'persist','ORDER.txt')) if l.strip()]
   k=names.index('js/17_main.js');names=names[:k]+pn+names[k:]
+  # src/persist/EARLY.txt: persist files that must run before the galaxy's tables are built from the map (the Bloom heartland adds
+  # systems to SECTOR_DEFS), placed right after js/02_state.js
+  ep=os.path.join(SRC,'persist','EARLY.txt')
+  if os.path.exists(ep):
+    en=['persist/'+l.strip() for l in open(ep) if l.strip()];k=names.index('js/02_state.js')+1;names=names[:k]+en+names[k:]
   INDEX=os.path.join(ROOT,'test','index.html');os.makedirs(os.path.dirname(INDEX),exist_ok=True)
 parts=[(n,open(os.path.normpath(os.path.join(SRC,n)),encoding='utf-8',newline='').read().split('\n')) for n in names]
 text=join_parts(parts)

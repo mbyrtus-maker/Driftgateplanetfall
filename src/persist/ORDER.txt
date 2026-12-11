@@ -15,3 +15,13 @@
 942_devadmin.js
 945_pilotrec.js
 948_comeback.js
+951_surgelead.js
+957_ostrova.js
+954_broodstart.js
+960_nosurge.js
+963_menace.js
+966_menace2.js
+969_hive.js
+972_halcyon.js
+975_queen21.js
+978_fpaid.js

@@ -1,7 +1,7 @@
 //@src persist/906_ascend.js
 // Persistent galaxy step 3a: Ascendancy replaces the galaxy win (PLANETFALL_DESIGN.md, "Proposal: the persistent galaxy" 2 and
 // "Galaxy ending and Ascendancy" in the clocks review). The galaxy never ends:
-// - Holding ASC.need (24) systems for ASC.hold (6 h) makes a power the Hegemon: every pilot is told, pilots sworn to it (or a
+// - Holding ASC.need (24) systems for ASC.hold (4 h since 10 Dec 2026) makes a power the Hegemon: every pilot is told, pilots sworn to it (or a
 //   declared faction's owner, for 'player') earn a full Legend point and every other pilot half a point, kept in the server's
 //   pilot records (PERSIST.srv.rec). The galaxy goes on and the save is kept.
 // - No Ascendancy before the galaxy's first ASC.first (24 h), nor within ASC.gap (24 h) of the last.
@@ -9,7 +9,8 @@
 // - The Brood completing the hold is a Devouring (step 5 adds the chrysalis and the Queen); for now it is logged, disarms the Brood
 //   the same way, and the galaxy goes on.
 // S.asc: the galaxy's record of Ascendancies and Devourings [{side,T,n,kind}]; S.hegemon: the current Hegemon (or null).
-const ASC={need:24,hold:21600,first:86400,gap:86400,rearm:14,tempo:2,truceAt:20,full:1,half:.5};
+const ASC={need:24,hold:14400,first:86400,gap:86400,rearm:14,tempo:2,truceAt:20,full:1,half:.5};
+// hold 4 h, was 6 h (Matt, 10 Dec 2026, "Shorter hold (4 h instead of 6)"): with the Brood as a constant menace, leaders reached 24 in 14 of 20 galaxies but held it only minutes to about 5 hours.
 LEN_SET.persist={quiet:0,full:0,bq:1,floor:ASC.first,hold:ASC.hold,need:ASC.need,tempo:ASC.tempo,truce:1,truceAt:ASC.truceAt};
 LEN_INFO.persist=['Persistent','The galaxy never ends.'];
 LEN_NEW='persist';

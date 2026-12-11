@@ -16,8 +16,9 @@
 //   left (the user, 9 Dec 2026: "Not the Hegemon or old master"), so freed systems go to the other powers.
 // - The Brood thins out: past OVR.brFrom systems its upkeep a system rises by OVR.brSteep for each system over, so a big Bloom
 //   starves and its outermost nodes wither (625_biomass.js's starvation), freeing their systems.
-const OVR={from:6,k:.25,far:1,fresh:1.5,freshT:7200,heg:1.5,pay:150,cap:7,colPer:3,colTries:3,
+const OVR={from:6,k:.25,far:1,fresh:1.5,freshT:7200,heg:1.25,pay:150,cap:7,colPer:3,colTries:3,
   rebMin:7200,courtCr:2000,courtFav:10,joinFav:70,joinGl:40,brFrom:12,brSteep:.2,every:60};
+// heg 1.25, was 1.5 (Matt, 10 Dec 2026, "Set overreach to x1.25"): in an 8-day check three of four Hegemons collapsed to 1 to 6 systems within 48 h of ascending.
 const ovrPower=f=>FAC_IDS.includes(f);
 function ovrStrain(f,sid,n){n=n||controlCounts();const over=(n[f]||0)-OVR.from;if(over<=0||DEF[sid].home)return 0;
   const cap=FAC_HOME(f),h=cap&&HOP[cap]?Math.min(6,HOP[cap][sid]||0):0,R=S.stations[sid];
