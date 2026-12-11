@@ -8292,3 +8292,15 @@ points and system for now. We'll revisit this as a later design."
   already used every point, and any higher-grade part (or a launcher swap) was refused; the Loadout never showed the points; a hull
   swap could leave a fit over budget; AI refits were never checked.
 - Test: `tools/tests/persist_grades.js` now checks that a grade IV laser fits a light hull with no points or grade refusal.
+### The concourse fountain rebuilt (Matt, 11 Dec 2026)
+Matt, of the fountain on a Station's concourse: "If this is a water feature its a long ways away". The old `fount` prop was a
+flat blue disc in a ring with a dark post standing in it, and read as a lamp post. It is now a three-tier sci-fi water feature
+(`967_fountain.js`, `IW_ART.draw.fount`): a wide dark basin on a plinth with a glowing band and slits round its wall, a lit rim
+and a pool; a pedestal carrying a middle bowl; a slim column with light strips carrying a small top bowl; a spout. The water
+moves (`fwDraw`, called from `lrDrawRoom` beside the forge's fire, drawn as light): a jet plays from the spout and its drops
+fall into the top bowl, a sheet of water spills over each bowl's lip with streams of drops running down it, rings spread where
+it lands, and splashes jump at the foot of each sheet. The light is cyan in every style; the body is dark metal, pale on
+curved (Halcyon) styles and rust-brown on scrap ones. Its footprint grows from radius 1.6 to 2.1 (`IW_SOL.fount`). It stands
+wherever a `fount` prop does: Station concourses from level 4 (and every freeport and core station), colony parks and squares,
+and the Heights. Checked with `stationwalk.py` and `colwalk.py` (both ALL OK). Before and after shots in the project's
+`fountain/` folder.

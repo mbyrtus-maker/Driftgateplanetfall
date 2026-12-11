@@ -317,5 +317,6 @@ js/939_capretreat.js
 js/940_suits.js
 js/958_legendach.js
 js/964_wraithbay.js
+js/967_fountain.js
 js/17_main.js
 end.html
