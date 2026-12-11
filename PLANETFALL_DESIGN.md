@@ -7397,3 +7397,117 @@ so each unknown signal became a new object; the guest's target still pointed at 
 the autopilot let go about 600 m out. The corvette then coasted through the signal and away, and the scan never finished.
 The signal target now follows its signal by id (`validTgt`, `100_expansion.js`), so the autopilot flies in and holds while
 the suite scans. Test: `tools/tests/mp_cvanom.py` (faked link and `DG_PERSIST=1`); the old build fails it.
+
+### Outlaws: criminal aces and bounty hunting (Matt, 11 Dec 2026; built, untuned)
+Matt: "lets add some independent pilots who do bad things, give them nefarious traits spread them around space (they may even
+have marquees from faction powers) and make them huntable via bounties on ships and on foot. In this fashion a pilot can choose
+to become a bounty hunter, it also adds a little more danger to deep space. These criminal pilots are like aces sort of they fly
+all different types of ships (even corvettes) and they house themselves in friendly (marquee) stations or in their lairs. You
+could even get a tip on where a lair is, have it show up on your map and go invade the lair to capture one of these guys."
+Then: "Go ahead and code the bounty idea." Built in `src/js/922_outlaws.js` (`OUT`) and, for the galaxy server, `src/persist/951_outlawsrv.js`.
+**Who they are.** A galaxy keeps `OUT.n` (8) named outlaws (`S.outl`), each with a name and a nickname, a hull (interceptor,
+striker, heavy or a corvette), a crew, a bounty, and one **nefarious trait**, which also picks the pilot trait they fly with:
+- *Butcher* (Greedy): preys on miners. Out of sight, shoots down independent miners where they prowl.
+- *Hijacker* (Greedy): hits freighters. Out of sight, takes down a power's supply convoy; half its load goes to the lair's stash.
+- *Cutthroat* (Opportunist): goes after pilots; hunts a warrant holder across the whole system, and a pilot it has shot down raises its bounty most.
+- *Duelist* (Duelist): picks fights one on one; flies alone, never surrenders on foot.
+- *Smuggler* (Hit and Run): runs contraband; its crimes are smuggling runs (no kills), so its bounty grows slowly; breaks off when hurt.
+- *Ghost* (Shadow): hard to track: tips on it are wrong more often and its "last seen" goes stale.
+- *Turncoat* (Skittish): sells anyone out; surrenders early on foot.
+- *Warlord* (Hotshot): a bigger wing in flight and a bigger crew at home.
+About 40% carry a **letter of marque** from a power (never the Brood): they fly that power's flag in flight, are harboured at one
+of its stations (their home; its service door lists their quarters), and that power never posts a warrant on them. The rest keep a
+**lair**: a gutted hulk (a destroyer wreck that does not break up) in quiet space (`LAIR.kinds`, no station, not a home system).
+The hulk was stripped long ago and holds no goods of its own (a place, not salvage: nothing is made). At first it was to be paid
+for from the Unbound's stores like a pilot's Lair, but their stores hold only about 25 plate early on and 30 a lair starved them
+(and lairs then failed to be made, so most outlaws came out marque holders). What the gang steals is kept in the hulk (its
+stash: the den's cache on foot), and the ledger counts that as a wreck's. Lairless outlaws fly the Unbound's flag (side `pirate`). A new outlaw turns up every 30 to 50 minutes
+while there are fewer than `OUT.n`.
+**What they do.** Home for 10 to 20 minutes, then a spree: 1 to 4 jumps out to where its trait finds prey (mining systems, trade
+lanes, freeports), prowling there 5 to 10 minutes, then home. In a live system it flies a real ship with a wing (one or two
+fighters; a Warlord three; a Duelist none), built from its patron's stores like an ace's wing (the sponsor's for a marque holder,
+the Unbound's otherwise; no stores, no sortie), its kit going back to the store when it leaves and falling as debris when it dies.
+It is tuned like an ace (`aceBoost`). Its kills in view are its crimes; out of view, the trait's crime (above) with `OUT.crimeP`
+a minute. Every crime raises the **pledges** on its head: the side it hurt pledges more (a power for its ships and convoys, the
+Freeport Compact for independents and pilots). The bounty is the sum, from `OUT.base` up to `OUT.cap`.
+**Warrants (bounties on the Jobs board).** Each outlaw has one warrant, shown at every station of a pledging power and at freeports
+(Fight filter): "Wanted: <name>, dead or alive". Taking it (up to `OUT.max` at once) sets a course to where it was **last seen**
+(updated whenever it is seen live or commits a crime in a system with a station; a Ghost's goes stale), shows that on the
+galaxy map's system panel, makes it hunt you if you share a system, and makes the work count as a job for the biggest pledger
+(standing, Pilot XP). Anyone may bring an outlaw in, warrant or not; only the warrant adds the job.
+**Pay.** Destroyed in flight: the bounty, shared by damage like an ace's (`aceKilled`'s shares); the outlaw is dead. Killed on foot:
+the bounty. **Taken alive** on foot: the bounty times `OUT.alive` (1.5). Each pledger pays its own share from its treasury
+(what it can; credits move, nothing is made). A dead or captured outlaw is gone for good; a newcomer takes its place later.
+**Tips and lairs on the map.** On the warrant: "Buy a tip" (`OUT.tip` cr, to the station's owner) on where it holes up. The tip goes
+into the journal as a marked *Wanted* lead (so the galaxy map's system panel names it); it is right `OUT.tipRel` of the time (a Ghost
+less), otherwise it names a system it was seen in before. Barkeeps and dealers can also pass on where an outlaw holes up as an
+ordinary rumour.
+**Invading a lair (on foot).** Fly to the hulk, come alongside slowly and press the mining key: a wreck walk (`718_wrecks.js`)
+through the hulk's six compartments, dark, its doors locked, with the outlaw's crew (`OUT.crew`, more for a Warlord) waiting as
+armed scavengers. If the outlaw is home it is in the last compartment, armed and tough (an elite guard). Bring it below
+`OUT.surr` of its health (a Turncoat sooner, a Duelist never) and it **surrenders**: walk up to it to cuff it (taken alive), or
+keep shooting (killed). A stun knockout also takes it alive. The stash is the last cache's loot as in any wreck walk (what you
+carry out goes to your base). Then out the way you came: the warrant pays as you leave. An outlaw away on a spree leaves only
+its crew and stash.
+**Troops in a lair (Matt, 11 Dec 2026: "can they bring a troop company with them?").** A pilot whose ship carries companies (a
+corvette's Troop Bay, a hauler's Assault Bay) brings all of them in, as in a capital-ship boarding: one squad of four at your side,
+the next coming aboard when it falls, each soldier lost a quarter company lost. What is left goes back aboard on the way out
+(`olwCoTake`/`olwCoIn`/`olwCoOut`). Companies are not ledger goods; a corvette's are replaced at docks as before.
+**Its quarters at a marque station (on foot).** Docked at the station that harbours it while it is home, the service door
+lists "<name>'s quarters": a stealth run of the back rooms (the station's garrison on watch), the outlaw and two of its crew in
+the last room, the same surrender and cuffs. Seen or caught: that power's heat (Heavy), as for any run; caught, the cells.
+**Shooting one** costs no standing with anyone (as with independents), and any pilot's shots hit it, sworn or not.
+**Multiplayer and the galaxy server.** Everything runs on the host; `S.outl` reaches guests with the state. Take, drop and tip are
+dock actions (`dockAction`, run as the guest). In co-op a guest follows the host into a lair as into any wreck walk. On the galaxy
+server a guest's mining key at the hulk starts a server-run wreck walk (`936_srvruns.js`, as for any wreck), and the quarters
+are a service-door run (`SRV_DOOR.olwgo`, `951_outlawsrv.js`); the pay, the job and the outlaw's capture are the guest's.
+**Storyline:** Act V (Offers) gets "Bring in a wanted outlaw, dead or alive (a warrant from the Jobs board)" (900 XP). No hull or
+cash beyond a combat hull and a tip (400 cr), so Act V's "Getting ready" is unchanged. The Pilot XP doc's storyline table still
+needs the step added (the artifact is Matt's to update).
+**Balance:** outlaws take a few power convoys and independents out of sight (a Hijacker or a Butcher on a spree, about one crime
+every few minutes between them), a small new drain on the powers' logistics. Not yet in a war check: run one when the PC is free.
+**Not built (later):** a lair model of its own (it is a destroyer hulk), outlaws taking jobs or trading, a captured outlaw handed
+over in person (the pay comes on leaving), outlaws hunting each other.
+
+### Scouts' tagging darts, easier limpets, and standing for bounties (Matt, 11 Dec 2026; built)
+- **Tagging dart** (`925_tagger.js`; first on its own key `.`, then, the same day, the scout's "Tracker darts" missile weapon, picked with 2 and fired with the launch key: see "Weapon keys" below). Matt: "allow scouts to 'tag' ships (lock-on followed by a
+  micromissile) that puts a tracker on them. This allows bounty hunters in the area to see the criminals on the maps", "Reuse limpet
+  code probably, except easier". A scout targets a ship within `TAG.R` (2,000 m) and fires it: a 1.5 s lock (the target must
+  stay targeted and in range), then a micromissile (no damage; flares and point defence beat it). On a ship it plants a tracker
+  (3 darts a dock, refilled free at any dock like the limpet). A tracked outlaw is seen wherever it goes for 30 minutes: a pulsing
+  ring and its name on the galaxy map, and a line in the system panel, for every pilot holding its warrant and every pilot within 3
+  jumps. Guests send `{t:'tag'}` and the host launches the dart from their ship.
+- **Limpets made easy** (Matt: "simplify limpets as well. Its too difficult right now for scouts to survey placing one on a cap
+  ship"). The same key fires the scout's limpet as a dart at an enemy capital, station or depot from 2,000 m (one a dock, as before);
+  a miss gives the limpet back. Holding the mining key within 600 m still works.
+- **Standing** (Matt: "Gain standing with non-marqueed powers when turning in a criminal. Never lose standing."). Every pilot paid
+  for an outlaw gains standing with every power except the one whose marque it flies (`OUT.stand` 2, ×1.5 with the warrant, ×1.25
+  taken alive). It uses `standAdd`, so no power's enemies mark it down, and nothing about hunting outlaws costs standing.
+
+### The stealth suit (Matt, 11 Dec 2026; built, untuned)
+Matt: "Add a stealthsuit armor to the game, even lighter than light armor but you can't be detected unless you do something to
+trigger detection (i.e. kill someone fire a weapon trip an alarm)", "Also expensive". `928_stealthsuit.js`: a fourth armour,
+**Stealth suit** (`BRD.armorT.ghost`: 15 armour, absorbs 25%, pace 1.12), **6,000 cr** (heavy armour is 2,000), rare: Ostrova's
+house and the black market. Worn and quiet, no guard, robot or camera sees you and your footsteps are silent, on stealth runs and in
+open fights alike (wreck walks, lairs, boardings). Firing any weapon or any foe killed shows you for 8 s (`SUIT.reveal`, each restarts
+it); a raised alarm shows you until the run ends. Knockouts stay quiet; doors, the torch and hacks still make their own noise. Like
+any vendor gear it is stocked from nothing (the 6 Dec 2026 exception). Not built: a look of its own (Fable), a co-op mate's suit on the
+host's guards.
+
+### Weapon keys: 1 cycles guns, 2 cycles missile weapons, 3 free (Matt, 11 Dec 2026; built)
+Matt: "Have one cycle main weapons. Have 2 cycle missile weapons (missiles, swarms pods, torpedoes, tracker missile). Leave 3 open
+for now." `930_wpncycle.js`: **1** switches between the machine gun and the laser (a Bombard and a Vesper keep their one gun).
+**2** steps through the missile weapons the hull carries: its rack (missiles, or torpedoes on a torpedo hull), swarm pods, and a
+scout's tracker darts; the HUD's missile label shows the one picked (`P.msel`). **C**, middle-click, and the mining key on a hull
+with no mining rig fire the one picked (a swarm, a tracker dart's lock, or a missile at the lock as before). **3** does nothing; the
+`.` tag key is gone. The key ids stay `kin` and `las` (saved rebinds keep working); the gamepad's gun button cycles the guns and its
+swarm button now cycles missile weapons. Training text and the manual say the new keys.
+
+### Bounty-hunting achievements (Matt, 11 Dec 2026; built)
+Matt: "Add achievements around bounty hunting." Nine Pilot achievements (`933_bountyach.js`, added to `PX_ACH`, so they show on the
+Pilot page and the hotel's trophy wall), each for the pilot paid at least a quarter of the bounty: **Bounty Hunter** (first outlaw,
+Bronze), **Tagged** (a tracker on a wanted outlaw, Bronze), **Dead or Alive** (one taken alive, Silver), **Lair Breaker** (raid a lair
+and bring its outlaw out, Silver), **Manhunter** (5 outlaws, Silver), **House Call** (take one in its quarters at its marque station,
+Gold), **Payday** (a single bounty of 10,000 cr or more, Gold), **Most Wanted** (15 outlaws, Gold), **Rogues' Gallery** (an outlaw of
+each of the eight traits, Legendary). Counters `outl` and `outlTr` in the pilot's record.
+

@@ -15,6 +15,7 @@
 - **Exception (the user, 7 Dec 2026): stolen blueprints.** Back-room and roaming black-market dealers sell stolen blueprint copies made from nothing (the user chose "Add an exception"). As with on-foot vendor gear, the credits still move exactly (to the dealer's owner), so the ledger stays exact.
 
 - **Exception (the user, 8 Dec 2026): a mystery culprit's getaway ship.** When a case's culprit outruns you to the hangar, their ship launches made from nothing (the user chose "In flight too", which needed this). It carries no cargo and no components, so destroying it leaves no salvage, and it is gone when the chase ends (caught, destroyed or through the gate). Nothing it does touches a store.
+- **Exception (Matt, 11 Dec 2026): outlaw lairs.** An outlaw's lair is a stripped destroyer hulk made from nothing, holding no goods (Matt: "Lairs as an exception are fine"). Only stolen goods put in its stash count, as a wreck's; when the outlaw is gone the hulk becomes an ordinary wreck.
 
 ## Settled findings (read before stating a cause)
 Causes and decisions the user has confirmed or corrected. They override anything older in `PLANETFALL_DESIGN.md`. **Before you state why something happened, look it up here or in the design notes; don't go from memory or an earlier summary.** When the user corrects a finding, add or fix it here in the same turn, and mark the old claim where it stands in `PLANETFALL_DESIGN.md` with a one-line *Superseded: …* note.
