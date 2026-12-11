@@ -298,7 +298,16 @@ def shells(P,N,J,W,R,I,Wj):
   band('hair',8,.012,lambda p,r:H0(p,r) and hairline(p.mean(0),ny+.04),shape=hairfx)
   band('hairlong',8,.016,lambda p,r:H0(p,r) and (hairline(p.mean(0),ny-.02) or (p[:,2].max()<hc[2]-.02 and p[:,1].min()>ny-.02)),shape=hairfx)
   band('vest',10,.03,src='jacket',test=lambda p,r:all(x==1 for x in r) and py+.12<p[:,1].mean()<cy+.2 and abs(p[:,0].mean())<.21)
-  band('pads',11,.035,src='jacket',test=lambda p,r:all(x==9 for x in r) and p[:,1].mean()>cy+.08 and abs(p[:,0].mean())<abs(fy)*.42)
+  # shoulder pads: a cap over the top of the shoulder, from the vest's edge over the joint to a third of the upper arm (Matt,
+  # 11 Dec 2026: "Spaces between back and shoulder plates"). They used to be a ring round the top of the upper arm only, which
+  # began 2 cm out from the vest's edge, so the bare shoulder showed between the back plate and the pad
+  ux,uy,uz=Wj['upperarm_l']
+  def cap(p,r):
+    c=p.mean(0);ax=abs(c[0])
+    if not all(x in(1,9) for x in r) or ax<ux*.7 or ax>abs(fy)*.42:return False
+    if ax<ux+.02:return c[1]>uy-.015
+    return c[1]-uy>-.025 and c[1]>cy+.08
+  band('pads',11,.035,src='jacket',test=lambda p,r:cap(p,r))
   band('belt',5,.02,src='pants',test=lambda p,r:all(x in(1,2,5) for x in r) and py+.005<p[:,1].mean()<py+.07)
   band('boots',3,.016,lambda p,r:all(x==3 for x in r))
   band('knees',11,.02,src='pants',test=lambda p,r:all(x==2 for x in r) and ky-.06<p[:,1].mean()<ky+.07 and p[:,2].mean()>0)
