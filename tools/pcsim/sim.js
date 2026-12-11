@@ -20,7 +20,7 @@ const SETUP=`(()=>{window._ps={};window._psStart=function(){FEED.length=0;for(co
   o.neutral=[Math.round(S.econ.treasury.neutral||0)];return o};
  window._psChunk=function(maxT,n){for(let i=0;i<n&&S.T<maxT;i++){S.T+=10;strategicTick();updateEvents();
     if(S.T%3600===0){_ps.hours.push(controlCounts());_ps.eco.push(_psEco())}}
-  return S.T>=maxT?JSON.stringify({asc:S.asc||[],hours:_ps.hours,eco:_ps.eco,reb:S.rebN||0,devLog:S.devLog||[]}):''};return 1})()`;
+  return S.T>=maxT?JSON.stringify({asc:S.asc||[],hours:_ps.hours,eco:_ps.eco,reb:S.rebN||0,devLog:S.devLog||[],sld:S.surgeLdLog||[]}):''};return 1})()`;
 (async()=>{console.log(`Planetfall sims: ${A.games} galaxies x ${A.hours} h, ${A.workers} workers, Brood production x${A.brood}\npage ${page}\nresults ${outDir}`);
   const b=await chromium.launch();const res=[];let next=0;const t0=Date.now();
   const tune=(A.brood!==1?`BR0.brGraze*=${A.brood};BR0.brBuild/=${A.brood};`:'')+(A.tune?fs.readFileSync(A.tune,'utf8'):'');

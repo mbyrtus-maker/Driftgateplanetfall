@@ -1,3 +1,4 @@
 __pycache__/
 .claude/worktrees/
 tools/simcache/
+live_out/

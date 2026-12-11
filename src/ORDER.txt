@@ -301,10 +301,15 @@ js/910_defendjobs.js
 js/913_broodwreck.js
 js/916_misslekey.js
 js/919_cvtwogun.js
+js/920_torpbase.js
+js/921_pdmounts.js
 js/922_outlaws.js
 js/925_tagger.js
 js/928_stealthsuit.js
+js/929_unbhold.js
 js/930_wpncycle.js
+js/931_suitart.js
+js/932_fparms.js
 js/933_bountyach.js
 js/958_legendach.js
 js/964_wraithbay.js

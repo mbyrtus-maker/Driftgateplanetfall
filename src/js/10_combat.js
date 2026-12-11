@@ -472,7 +472,7 @@ function missilesUpdate(dt){
   for(let i=W.decoys.length-1;i>=0;i--){const d=W.decoys[i];d.life-=dt;d.x+=d.vx*dt;d.y+=d.vy*dt;d.z+=d.vz*dt;if(d.life<=0)W.decoys.splice(i,1)}
   const s=S.sectors[W.sid];
   for(let i=W.missiles.length-1;i>=0;i--){const m=W.missiles[i];if(!m)continue;m.ttl-=dt;if(!missileTgtValid(m.tgt)||(m.tgt&&m.tgt.maskR&&m.tgt.masked&&d3(m,m.tgt)>m.tgt.maskR))m.tgt=null;const T=m.tgt;
-    const tp=m.kind==='torpedo',K=MK[m.kind]||MK.missile;let sp=hyp(m.vx,m.vy,m.vz)||1,dx=m.vx/sp,dy=m.vy/sp,dz=m.vz/sp;sp=Math.min(K.spd,sp+K.acc*dt);
+    const tp=m.kind==='torpedo',K=MK[m.kind]||MK.missile;let sp=hyp(m.vx,m.vy,m.vz)||1,dx=m.vx/sp,dy=m.vy/sp,dz=m.vz/sp;sp=Math.min(K.spd*(m.spdK||1),sp+K.acc*(m.spdK||1)*dt);
     if(T){let rx=T.x-m.x,ry=T.y-m.y,rz=T.z-m.z;const tt=hyp(rx,ry,rz)/sp;rx+=(T.vx||0)*tt;ry+=(T.vy||0)*tt;rz+=(T.vz||0)*tt;const l=hyp(rx,ry,rz)||1;rx/=l;ry/=l;rz/=l;
       const ang=Math.acos(clamp(dx*rx+dy*ry+dz*rz,-1,1)),k=ang>1e-4?Math.min(1,K.turn*dt/ang):1;dx+=(rx-dx)*k;dy+=(ry-dy)*k;dz+=(rz-dz)*k;const n=hyp(dx,dy,dz)||1;dx/=n;dy/=n;dz/=n;
       if(T.type==='ship'&&T.npc&&!m.checked&&m.kind!=='swarm'&&d3(m,T)<750){m.checked=true;   // AI pilots don't waste their flares on a swarm's micro-missiles
