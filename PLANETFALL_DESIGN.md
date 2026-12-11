@@ -8120,3 +8120,21 @@ its mouth; a fire without them is the lair forge's, unchanged), so the flames li
 it (`679_lairroom.js`, `682_interior.js`). The station forge has a metal grate under the flames so they no longer float, its
 solid reaches 1.8 m in front of its centre (was 1.4) so no one walks into the hearth, and the smith stands 0.3 m further back
 (`685_depotroom.js`).
+
+### A corvette in a walk-around hangar carries its module pods (Matt, 11 Dec 2026)
+Matt, with a picture of his Chancel on its cradle in a hangar on foot: "Probably shouldn't see a hole where my hangar is". The
+ship drawn in a walk-around hangar (a station's public berths, the Lair, your Depot or Station, a capital's hangar) was built
+from its line and class alone, so a corvette was drawn with its three sockets empty: where the Hangar Bay and the other pods
+sit there was a gap in the hull you could see the hangar wall through. `lrHull` now takes the ship (or its record): your own
+ship passes itself, the Lair's berthed ship and the ships stored at your Depot pass their record's fit (`cvm`). Graphics only.
+*Superseded: Matt meant a missing wall, see "The hangar wing's second deck gets its west wall" below.* The missing pods were a real bug too and stay fixed.
+
+### The hangar wing's second deck gets its west wall (Matt, 11 Dec 2026)
+Matt, on the same picture: "no from the shipyard I can see into my hangar, the hole is there's no wall where there should be
+one". At a Station with the hangar building (and at the powers' stations), the crew room looks through a window onto the
+Second deck, where crews' and visitors' ships stand on pads. The deck was built with no west wall at all (`no:{w:1}`), on the
+idea that the crew room closed that side, but the deck runs about 120 m long and the crew room is 10 m: past it the deck stood
+open, beside the storage wing and out into the shipyard's slip, so from the yard overlook you looked straight into it (the
+ship lifting off its pad in Matt's picture). The deck also ran through the storage wing. Now (`685_depotroom.js`) the deck has
+its west wall, open only behind the crew room's window, and the crew room is as wide as the storage wing when that is built, so
+the deck stands clear of it. The deck still reaches into the slip's open space; from the yard it now reads as a closed block.
