@@ -7573,3 +7573,21 @@ Matt: "First person the left hand is floating, is that intentional? I think you 
 - **Checks**: `tools/tests/gunhold.py` adds `gunhold_hands.png` and `gunhold_hands_front.png` (flat fingers against finger bones) and
   still passes its muzzle check; `suitart.py`, `stealth.py` and `outlaws.js` pass. First person was checked by eye for the carbine,
   rifle and shotgun. The first-person gloves are their own block model and have no finger bones.
+
+### First-person arms built on the gun (Matt, 10 Dec 2026; Fable; looks only)
+Matt sent a reference picture (two arms on a rifle seen from the eye, both hands closed on it) with "Try this". Read as: make
+our first-person arms look like that. Built our own, nothing taken from the pack in the picture.
+- `932_fparms.js` (`FPA`): with a kit carbine, rifle or shotgun the two old block arms are not drawn (`bdGunMesh('arm')` gives an
+  empty mesh while `FPA.hide`), and two arms are built in the gun's own frame and drawn with the gun's transform, so they cannot
+  drift off it: a tapered forearm from an elbow below the view (`eR`, `eL`) to each wrist, a palm, four fingers of three joints
+  with knuckles, a two-joint thumb. The trigger hand's palm lies on the grip's right face, fingers round its front, the trigger
+  finger nearly straight (`cR`); the support hand is cupped under the fore-end (the gun's `_fore` mark plus `fore`), fingers up
+  the far side, thumb up the near one (`cL`).
+- Sleeves by armour: standard (the old sleeve's colours and lit seam, tinted `BD_ARM`), the stealth suit (black, ribbed, the red
+  seam), gate-weave (its plate colours and light).
+- Pistols, the sword hand, the gate lance and the old block guns keep the old arm. `?fparms=0` or `FPA.on=false`: the old arms.
+- Not done: the gun still sits low and right, so the trigger hand is partly under the HUD; lifting the gun toward the middle
+  like the reference would also move the muzzle the shots are drawn from (`bdMuzzle`), which is a play change to agree first.
+- Checks: `suitart.py` and `stealth.py` pass; looked at by eye for the three guns in standard armour and the stealth suit;
+  gate-weave sleeves not looked at.
+
