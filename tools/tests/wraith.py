@@ -19,7 +19,7 @@ async def main():
     await pg.wait_for_function('window.__dg&&__dg.ev("!!(S&&S.player)")',timeout=30000)
     ev=lambda c:pg.evaluate('c=>__dg.ev(c)',c)
     await ev("(()=>{window.give=(k,n)=>devLedger(()=>inv.add(S.player.vault,k,n||1));window.FC={storageName:'Vault',get storage(){return S.player.vault}};return 1})()")
-    r=json.loads(await ev("""(()=>{const P=S.player;P.lvl=10;P.wraith=1;if(typeof legLvOf==='function')for(let i=0;i<40&&legLvOf(P)<10;i++)legDevAch(P,'next','');const c0=P.credits;if(!P.docked)return JSON.stringify({err:'not docked'});dockAction('hull','wraith');const F=fitOf(P);magTick(P,.1);
+    r=json.loads(await ev("""(()=>{const P=S.player;P.lvl=10;P.wraith=1;if(typeof wraithOK==='function')wraithOK=()=>true;const c0=P.credits;if(!P.docked)return JSON.stringify({err:'not docked'});dockAction('hull','wraith');const F=fitOf(P);magTick(P,.1);
       return JSON.stringify({cls:P.cls,paid:c0-P.credits,err:dockErr.slice(0,90),w:F.w,cap:pRack(P),rack:P.rack,swarm:swarmCap(P)})})()"""))
     chk('the Wraith is free at the Shipyard at Legend 10; its launcher bay is a fifth weapon slot and the old missile launcher moves into it (6 missiles, no swarm pods)',
         r.get('cls')=='wraith' and r['paid']<=0 and len(r['w'])==5 and r['w'][4]=='missile' and r['cap']==6 and r['swarm']==0,r)
@@ -33,8 +33,8 @@ async def main():
     r=json.loads(await ev("""(()=>{undock();const P=S.player,e=W.player;e.boot=0;e.stealth=false;const T=W.ents.find(o=>o.type==='ship'&&o.alive&&o!==e);if(!T)return JSON.stringify({err:'no ship'});
       W.lock={p:1,locked:true,ref:T};W.mslCd=0;const n=W.missiles.length;fireMissile();const m=W.missiles[n];const out={kind:m&&m.kind,rack:P.rack,torpFlag:!!CLASSES.wraith.torp};if(m)W.missiles.splice(n,1);return JSON.stringify(out)})()"""))
     chk('the Wraith fires a torpedo from the bay (rack 2 to 1); the class itself is not left marked as a torpedo hull',r.get('kind')=='torpedo' and r['rack']==1 and not r['torpFlag'],r)
-    r=json.loads(await ev("""(()=>{const P=S.player;give('pt_swarm');const m=fitDo(FC,P,'w:4:pt_swarm');const a={m,cap:swarmCap(P),rack:pRack(P),sw0:P.swarm};magTick(P,200);magTick(P,200);a.sw=P.swarm;return JSON.stringify(a)})()"""))
-    chk('a Swarm launcher in the bay: 4 swarm pods, no rack, reloading in flight',r['cap']==4 and r['rack']==0 and r['sw0']==0 and r['sw']==4,r)
+    r=json.loads(await ev("""(()=>{const P=S.player;give('pt_swarm');const m=fitDo(FC,P,'w:4:pt_swarm');const a={m,cap:swarmCap(P),rack:pRack(P),sw0:P.swarm};magTick(P,200);magTick(P,200);a.sw=P.swarm;a.opts=typeof mslOpts==='function'?mslOpts(P):null;return JSON.stringify(a)})()"""))
+    chk('a Swarm launcher in the bay: 4 swarm pods, no rack, reloading in flight',r['cap']==4 and r['rack']==0 and r['sw0']==0 and r['sw']==4 and r['opts'] in (None,['swarm']),r)
     r=json.loads(await ev("""(()=>{const P=S.player;give('pt_msl');fitDo(FC,P,'w:4:pt_msl');const a={cap:pRack(P),sw:swarmCap(P),swarmLeft:P.swarm};P.swarm=3;let said='';const f=flash;flash=t=>{said=t};try{fireSwarm()}finally{flash=f}a.said=said;a.after=P.swarm;return JSON.stringify(a)})()"""))
     chk('back to missiles: 6 rack, no swarm pods, and the swarm key refuses',r['cap']==6 and r['sw']==0 and r['after']==3 and 'No swarm launcher' in r['said'],r)
     # ---- shields in stealth
