@@ -28657,6 +28657,11 @@ function iwGlyph(ch){const r=IW_FONT[ch];if(!r)return null;const o=[];for(let i=
 function iwText(g,str,cx,cy,cz,ux,uz,nx,nz,hgt,maxW,col){str=String(str).toUpperCase();let ps=hgt/7;const n=str.length;if(!n)return 0;if(n*6*ps-ps>maxW)ps=maxW/(n*6-1);const w=n*6*ps-ps,x0=-w/2,y0=cy+3.5*ps,K=[cx-nx*50,cy,cz-nz*50];g.T=null;
   for(let i=0;i<n;i++){const G0=iwGlyph(str[i]);if(!G0)continue;for(let r=0;r<7;r++){const bits=G0[r];let c=0;while(c<5){if(!(bits&(16>>c))){c++;continue}let e=c;while(e<5&&(bits&(16>>e)))e++;
         const a=x0+(i*6+c)*ps,b=x0+(i*6+e)*ps,yt=y0-r*ps,yb=yt-ps;g.quad([cx+ux*a,yb,cz+uz*a],[cx+ux*b,yb,cz+uz*b],[cx+ux*b,yt,cz+uz*b],[cx+ux*a,yt,cz+uz*a],col,1,K);c=e}}}return w}
+// how far a door's sign stands out from the door's centre line: the frame's face, or clear of the room's wall face and of
+// every pilaster, rib, arch or panel on that wall behind the sign (R.wd, recorded as the walls were dressed)
+function iwSignOff(D,R2,o,hz,t,sc,bw,by){const sd=hz?(o>0?'n':'s'):(o>0?'w':'e'),face=hz?(o>0?R2.z0:R2.z1):(o>0?R2.x0:R2.x1),df=o*(face-(hz?D.z:D.x));let dp=0;
+  for(const q of(R2.wd&&R2.wd[sd])||[])if(q[1]>sc-bw/2&&q[0]<sc+bw/2&&q[3]>by-.32&&q[2]<by+.32)dp=Math.max(dp,q[4]);
+  return Math.max(t/2+.035,df+(dp>0?dp+.06:.05)+.035)}
 // ---- the mesh of a plan
 function iwBuild(P){const g=new GB(),gl=new GB(),S0=P.S,rn=cvBrRng(9000+(P.seed||7)*31),glow=[],fires=[];let sid=0;
   const ACC=S0.acc,MT=S0.metal,DK=S0.dark,BLK=[.05,.055,.065],v=(c,a)=>scaleC(c,1-(a===undefined?S0.vary:a)+rn()*(a===undefined?S0.vary:a)*2);
@@ -28674,7 +28679,7 @@ function iwBuild(P){const g=new GB(),gl=new GB(),S0=P.S,rn=cvBrRng(9000+(P.seed|
       y0=R.y,y1=R.y+R.h,amp=R.rock?.8:0,cell=R.rock?3:Math.max(1.5,R.cell||1.8),da=R.dado===0||R.rock?0:S0.dado,wc=R.wcol||S0.wall,dc=R.dcol||S0.trim;
     const one=(a,b,ya,yb,col)=>{if(b-a<.03||yb-ya<.03)return;if(hz)sheet([a,ya,f],[b-a,0,0],[0,yb-ya,0],N,amp,cell,col);else sheet([f,ya,a],[0,0,b-a],[0,yb-ya,0],N,amp,cell,col)};
     const seg=(a,b,ya,yb)=>{if(da&&ya<=y0+.01&&yb>y0+da+.4){one(a,b,ya,y0+da,dc);one(a,b,y0+da,yb,wc)}else one(a,b,ya,yb,ya<y0+da-.01&&da?dc:wc)};
-    const pan=(a,b)=>{if(typeof IW_ART==='object'&&IW_ART.on&&IW_ART.walls&&!R.rock&&!R.sky&&b-a>=1.6)IW_ART.walls({bx,S0,R,hz,f,N,a,b,y0,y1})};
+    const pan=(a,b)=>{if(typeof IW_ART==='object'&&IW_ART.on&&IW_ART.walls&&!R.rock&&!R.sky&&b-a>=1.6)IW_ART.walls({bx,S0,R,hz,f,N,a,b,y0,y1,rec:(p,q,ya,yb,d)=>{if(R.wd)R.wd[sd].push([p,q,ya,yb,d])}})};
     let c=a0;for(const q of R.gaps[sd].slice().sort((p,r)=>p[0]-r[0])){seg(c,q[0],y0,y1);pan(c,q[0]);seg(q[0],q[1],y0,q[2]);seg(q[0],q[1],q[3],y1);
       if(q[4]){const p=hz?[[q[0],q[2],f],[q[1],q[2],f],[q[1],q[3],f],[q[0],q[3],f]]:[[f,q[2],q[0]],[f,q[2],q[1]],[f,q[3],q[1]],[f,q[3],q[0]]];gl.T=null;gl.quad(p[0],p[1],p[2],p[3],[.4,.62,.8],1,[p[0][0]-N[0]*50,p[0][1],p[0][2]-N[2]*50]);
         const n=Math.max(1,Math.round((q[1]-q[0])/3.2));for(let i=0;i<=n;i++){const a=q[0]+(q[1]-q[0])*i/n;if(hz)bx(a,(q[2]+q[3])/2,f,.09,q[3]-q[2],.14,S0.trim);else bx(f,(q[2]+q[3])/2,a,.14,q[3]-q[2],.09,S0.trim)}
@@ -28688,7 +28693,7 @@ function iwBuild(P){const g=new GB(),gl=new GB(),S0=P.S,rn=cvBrRng(9000+(P.seed|
     if(R.use)try{iwRoomTop(R,{bx,g,gl,glow,S0,rn,v})}catch(e){lrErr(e)}
     for(const sd of'nsew'){if(R.no[sd])continue;const hz=sd==='n'||sd==='s',a0=hz?R.x0:R.z0,a1=hz?R.x1:R.z1,L=a1-a0;
       const along=(sp,fn,hw)=>{const n=Math.max(1,Math.round(L/sp));for(let i=0;i<n;i++){const a=a0+L*(i+.5)/n;if(iwClear(R,sd,a,(hw||.45)+.25)&&a-(hw||0)>a0&&a+(hw||0)<a1)fn(a,i)}};
-      const wb=(a,dd,y,ww,hh,th,col,em)=>{const p=at(R,sd,a,dd);if(hz)bx(p[0],y,p[1],ww,hh,th,col,em);else bx(p[0],y,p[1],th,hh,ww,col,em)};
+      const wb=(a,dd,y,ww,hh,th,col,em)=>{const p=at(R,sd,a,dd);if(hz)bx(p[0],y,p[1],ww,hh,th,col,em);else bx(p[0],y,p[1],th,hh,ww,col,em);if(R.wd)R.wd[sd].push([a-ww/2,a+ww/2,y-hh/2,y+hh/2,dd+th/2])};
       // (5 Dec 2026, user: "doesn't look very futuristic") a line of light at the foot of every wall in the owner's colour and a
       // cove of light at its head; panes of light with running lines on the walls of the larger rooms
       const N=sd==='n'?[0,0,-1]:sd==='s'?[0,0,1]:sd==='w'?[-1,0,0]:[1,0,0];
@@ -28719,7 +28724,8 @@ function iwBuild(P){const g=new GB(),gl=new GB(),S0=P.S,rn=cvBrRng(9000+(P.seed|
   for(const R of P.rl){if(R.void){const C0=[.012,.014,.022];for(const k of['fcol','ccol','wcol','dcol'])R[k]=C0}const cell=R.cell||(Math.max(R.x1-R.x0,R.z1-R.z0)>44?3.2:1.9),y1=R.y+R.h;
     if(!R.nofloor)sheet([R.x0,R.y,R.z0],[R.x1-R.x0,0,0],[0,0,R.z1-R.z0],[0,-1,0],0,cell,R.fcol||S0.floor,.06);
     if(!R.sky&&!R.dome)sheet([R.x0,y1,R.z0],[R.x1-R.x0,0,0],[0,0,R.z1-R.z0],[0,1,0],R.rock?1.2:0,cell,R.ccol||S0.ceil,.05);
-    for(const sd of'nsew')wall(R,sd);dress(R);
+    // what stands out from each wall, by side ([a0,a1,y0,y1,depth]): a door's sign is set in front of it (11 Dec 2026)
+    R.wd={n:[],s:[],e:[],w:[]};for(const sd of'nsew')wall(R,sd);dress(R);
     if(R.dome){const xm=(R.x0+R.x1)/2,zm=(R.z0+R.z1)/2,ya=y1+R.dome,C=[.45,.7,.8];gl.T=null;for(const[a,b]of[[[R.x0,y1,R.z0],[R.x1,y1,R.z0]],[[R.x1,y1,R.z0],[R.x1,y1,R.z1]],[[R.x1,y1,R.z1],[R.x0,y1,R.z1]],[[R.x0,y1,R.z1],[R.x0,y1,R.z0]]])gl.tri(a,b,[xm,ya,zm],C,1,[xm,-50,zm]);
       for(const[x,z]of[[R.x0,R.z0],[R.x1,R.z0],[R.x1,R.z1],[R.x0,R.z1],[xm,R.z0],[xm,R.z1],[R.x0,zm],[R.x1,zm]]){const dx=xm-x,dz=zm-z,l=Math.hypot(dx,dz,R.dome),q=qLook(dx,R.dome,dz,0,1,0,q0());bx((x+xm)/2,(y1+ya)/2,(z+zm)/2,.14,.14,l,S0.trim,0,q)}}
     if(R.slab){bx((R.x0+R.x1)/2,R.y-.22,(R.z0+R.z1)/2,R.x1-R.x0,.4,R.z1-R.z0,v(MT,.04));for(const sd of R.rail||[]){const hz=sd==='n'||sd==='s',f=sd==='n'?R.z0:sd==='s'?R.z1:sd==='w'?R.x0:R.x1,a0=hz?R.x0:R.z0,a1=hz?R.x1:R.z1;let c=a0;for(const q of R.gaps[sd].slice().sort((p,r)=>p[0]-r[0]).concat([[a1,a1]])){if(q[0]-c>.2){const m=(c+q[0])/2,L=q[0]-c;if(hz){bx(m,R.y+1.05,f,L,.07,.07,S0.trim);bx(m,R.y+.55,f,L,.9,.03,[.4,.6,.7],.15)}else{bx(f,R.y+1.05,m,.07,.07,L,S0.trim);bx(f,R.y+.55,m,.03,.9,L,[.4,.6,.7],.15)}}c=q[1]}}}
@@ -28733,7 +28739,9 @@ function iwBuild(P){const g=new GB(),gl=new GB(),S0=P.S,rn=cvBrRng(9000+(P.seed|
       for(const o of[-1,1]){const R2=o<0?(D.ax==='s'||D.ax==='e'?D.A:D.B):(D.ax==='s'||D.ax==='e'?D.B:D.A);let lab=R2===D.A?D.la:D.lb;if(!lab)continue;if(by+.4>R2.y+R2.h&&!R2.sky)continue;if(D.lock)lab+=' · PRIVATE';
         // the sign: a dark panel flat on the lintel, its name lettered on it in light
         // kept inside the room it faces (9 Dec 2026): a door near a corner slid its sign through the side wall into the next room
-        const off=o*(t/2+.035),tw=Math.min(6.4,String(lab).length*.26+.5),lo=(hz?R2.x0:R2.z0)+.15,hi=(hz?R2.x1:R2.z1)-.15,bw2=Math.min(Math.max(bw,tw),hi-lo),sc=Math.max(lo+bw2/2,Math.min(hi-bw2/2,D.c)),tc=mixC(gc,[1,1,1],.55);
+        // and set in front of whatever stands out from that wall behind it (11 Dec 2026, Matt: "columns over signs": the walk look's
+        // pilasters beside a door stood proud of the sign, and where the rooms stand apart the wall's face is nearer the sign)
+        const tw=Math.min(6.4,String(lab).length*.26+.5),lo=(hz?R2.x0:R2.z0)+.15,hi=(hz?R2.x1:R2.z1)-.15,bw2=Math.min(Math.max(bw,tw),hi-lo),sc=Math.max(lo+bw2/2,Math.min(hi-bw2/2,D.c)),tc=mixC(gc,[1,1,1],.55),off=o*iwSignOff(D,R2,o,hz,t,sc,bw2,by);
         if(hz){bx(sc,by,D.z+off,bw2,.56,.07,BLK);bx(sc,by+.3,D.z+off,bw2,.04,.09,gc,1);bx(sc,by-.3,D.z+off,bw2,.04,.09,gc,1);iwText(g,lab,sc,by,D.z+off+o*.04,o,0,0,o,.3,bw2-.3,tc)}
         else{bx(D.x+off,by,sc,.07,.56,bw2,BLK);bx(D.x+off,by+.3,sc,.09,.04,bw2,gc,1);bx(D.x+off,by-.3,sc,.09,.04,bw2,gc,1);iwText(g,lab,D.x+off+o*.04,by,sc,0,-o,o,0,.3,bw2-.3,tc)}}}
     {const n=Math.max(2,Math.round(D.w/.5));for(let i=0;i<n;i++){if(i&1)continue;const a=D.c-D.w/2+D.w*(i+.5)/n;for(const o of[-1,1]){if(hz)bx(a,D.y+.013,D.z+o*(t/2+.22),D.w/n,.02,.3,[.95,.72,.1],.3);else bx(D.x+o*(t/2+.22),D.y+.013,a,.3,.02,D.w/n,[.95,.72,.1],.3)}}}
@@ -38703,7 +38711,7 @@ function wlRun(a,b,fn){const L=b-a;if(L<.05)return;const n=Math.max(1,Math.ceil(
 const wlQ45=(hz)=>hz?qAxis(1,0,0,Math.PI/4,q0()):qAxis(0,0,1,Math.PI/4,q0());
 {const o=IW_ART.walls;IW_ART.walls=function(x){const r=o.apply(this,arguments);try{if(WKLOOK.on&&WKLOOK.forms)wlWall(x)}catch(e){lrErr(e)}return r}}
 function wlWall(o){const{bx,S0,R,hz,f,N,a,b,y0}=o,nn=hz?N[2]:N[0],H0=R.h,y1=y0+H0,MT=S0.metal,DK=S0.dark,TR=S0.trim,
-    P=(al,y,w,h,col,dp,th,q,em)=>{const p=f-nn*dp;if(hz)bx(al,y,p,w,h,th,col,em,q);else bx(p,y,al,th,h,w,col,em,q)};
+    P=(al,y,w,h,col,dp,th,q,em)=>{const p=f-nn*dp;if(hz)bx(al,y,p,w,h,th,col,em,q);else bx(p,y,al,th,h,w,col,em,q);if(o.rec){const k=q?.71:.5;o.rec(al-w*k,al+w*k,y-h*k,y+h*k,dp+th*k)}};
   const a0=a+.12,b0=b-.12;if(b0-a0<.6)return;
   // the plinth: a deep, dark foot along the wall with a lighter lip
   wlRun(a0,b0,(m,w)=>{P(m,y0+.21,w,.42,scaleC(DK,1.15),.1,.2);P(m,y0+.44,w,.05,scaleC(TR,.9),.13,.06)});

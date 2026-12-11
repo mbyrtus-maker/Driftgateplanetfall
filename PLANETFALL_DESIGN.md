@@ -6590,6 +6590,16 @@ into the room next door. An audit of 360 boarding layouts found such a sign in a
 walk had three (stairs, office, upper passage). Fixed in `iwBuild` (`682_interior.js`): a door sign is clamped to its own room's
 wall (0.15 m clear) and slid along the lintel away from the corner; the lettering shrinks to fit when it must.
 
+### Door signs stand in front of the wall's pilasters (Matt, 11 Dec 2026)
+Matt: "columns over signs": at a Station's concourse the "Hangar · private rooms" sign read "HANG R · PRIVATE  OOMS". A long sign is
+wider than its door, and the walk look's pilasters (`wlWall`, every ~2.9 m and the first ~0.7 m past each doorway) stand 0.2 m
+proud of the wall; where two rooms stand apart (the concourse and its passage are 0.4 m apart) the wall's face is also nearer the
+sign than the door's centre line, so the sign stood only 0.11 m out and the pilasters covered it. Fixed in `iwBuild`
+(`682_interior.js`): as each wall is dressed it records what stands out from it (`R.wd`: the dressing's ribs, arches, panes and
+banners and the walk look's pilasters, plinths and haunches), and a door's sign is set in front of the room's wall face and of
+everything on that wall behind it (`iwSignOff`), never nearer than the door frame's face as before. Before/after (Halcyon,
+Varkesh, Ostrova concourse): `doorsigns/pillars_before_after.png` in the project files.
+
 ### Wanted in space: on-foot heat follows you out (the user, 9 Dec 2026)
 (user: "Not sure my gained heat on foot is following me in space?") Heat was already one number per power (`P.heat`), shared on
 foot and in flight, but in flight it only made customs scans a little likelier (which matter only with contraband aboard), it

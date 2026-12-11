@@ -38,7 +38,7 @@ function wlRun(a,b,fn){const L=b-a;if(L<.05)return;const n=Math.max(1,Math.ceil(
 const wlQ45=(hz)=>hz?qAxis(1,0,0,Math.PI/4,q0()):qAxis(0,0,1,Math.PI/4,q0());
 {const o=IW_ART.walls;IW_ART.walls=function(x){const r=o.apply(this,arguments);try{if(WKLOOK.on&&WKLOOK.forms)wlWall(x)}catch(e){lrErr(e)}return r}}
 function wlWall(o){const{bx,S0,R,hz,f,N,a,b,y0}=o,nn=hz?N[2]:N[0],H0=R.h,y1=y0+H0,MT=S0.metal,DK=S0.dark,TR=S0.trim,
-    P=(al,y,w,h,col,dp,th,q,em)=>{const p=f-nn*dp;if(hz)bx(al,y,p,w,h,th,col,em,q);else bx(p,y,al,th,h,w,col,em,q)};
+    P=(al,y,w,h,col,dp,th,q,em)=>{const p=f-nn*dp;if(hz)bx(al,y,p,w,h,th,col,em,q);else bx(p,y,al,th,h,w,col,em,q);if(o.rec){const k=q?.71:.5;o.rec(al-w*k,al+w*k,y-h*k,y+h*k,dp+th*k)}};
   const a0=a+.12,b0=b-.12;if(b0-a0<.6)return;
   // the plinth: a deep, dark foot along the wall with a lighter lip
   wlRun(a0,b0,(m,w)=>{P(m,y0+.21,w,.42,scaleC(DK,1.15),.1,.2);P(m,y0+.44,w,.05,scaleC(TR,.9),.13,.06)});
