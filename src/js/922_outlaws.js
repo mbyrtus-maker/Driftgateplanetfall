@@ -21,7 +21,7 @@
 const OUT={on:true,n:8,first:300,arrive:[1800,3000],marqP:.4,base:2000,cap:14000,
   crime:{ship:300,conv:450,ind:350,pilot:700,smug:250},crimeP:.15,rest:[600,1200],prowl:[300,600],hop:60,reach:4,
   alive:1.5,max:2,tip:400,tipRel:.75,crew:4,surr:.35,cuffR:1.9,carry:30,
-  boost:{hull:2,sh:1.5,dmg:1.25},vip:{hp:2.5,armor:2},keep:24};
+  boost:{hull:2,sh:1.5,dmg:1.25},vip:{hp:2.5,armor:2},keep:24,stand:2};
 const OUT_TR={
   Butcher:{pt:'Greedy',prey:'mine',wing:1,crew:0,crime:'ind',d:'preys on miners'},
   Hijacker:{pt:'Greedy',prey:'lane',wing:1,crew:0,crime:'conv',d:'robs freighters and keeps the cargo'},
@@ -137,7 +137,10 @@ function olwShotDown(C,e,src,at){const D=e.dmg||{},kp=at&&at.src&&at.src.rp,kill
     else{const k=at&&at.src,cid=k&&(k.outId||k.outW);if(cid){const C=olwById(cid);if(C&&C.st!=='dead'&&C.st!=='caught')olwCrimeLive(C,e)}}}}catch(x){console.error(x)}return o.apply(this,arguments)}}
 // pay: each pledger its share of what it pledged, from its treasury (what it can)
 function olwPay(P,C,frac,mult,how){let got=0;const parts=[];for(const k in C.pl||{}){const n=Math.round(C.pl[k]*frac*mult);if(n<=0)continue;const g=transfer(k,'player',n);got+=g;if(g)parts.push(`${olwIss(k)} ${fmt(g)}`)}
-  const k=pkeyOf(P),held=!!(C.hunt||{})[k];if(held){const f=olwTop(C);if(f&&STAND_POW.includes(f))try{standWork(P,f,3,'a warrant')}catch(e){}try{pxJob(P,'a bounty')}catch(e){}}
+  const k=pkeyOf(P),held=!!(C.hunt||{})[k];if(held){try{pxJob(P,'a bounty')}catch(e){}}
+  // standing (Matt, 11 Dec 2026): bringing one in gains standing with every power but the one whose marque it flies, and never costs any
+  // (standAdd, not standWork: no war penalty with the powers' enemies)
+  if(got>0)try{const n=Math.max(1,Math.round(OUT.stand*frac*(held?1.5:1)*(mult>1?1.25:1)));for(const f of FAC_IDS)if(f!==C.marq&&STAND_POW.includes(f))standAdd(f,n,`bringing in ${olwLabel(C)}`,P)}catch(e){}
   try{stEv(P,'outlaw')}catch(e){}feed(`☠ ${olwLabel(C)} ${how}. Bounty +${fmt(got)} cr${frac<.995?` for ${Math.round(frac*100)}% of the damage`:''}${parts.length>1?` (${parts.join(', ')})`:''}.`,'good');return got}
 function olwGone(C,how,by,where){C.st=how;C.run=null;C.goneT=S.T;const sid=C.sector;
   for(const k in C.hunt||{})keyFeed(k,`☠ The warrant on ${olwLabel(C)} is closed: ${how==='caught'?'taken alive':'dead'}${by?' ('+by+')':''}.`,'info');C.hunt={};

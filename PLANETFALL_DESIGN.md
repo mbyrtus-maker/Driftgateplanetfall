@@ -7468,3 +7468,19 @@ needs the step added (the artifact is Matt's to update).
 every few minutes between them), a small new drain on the powers' logistics. Not yet in a war check: run one when the PC is free.
 **Not built (later):** a lair model of its own (it is a destroyer hulk), outlaws taking jobs or trading, a captured outlaw handed
 over in person (the pay comes on leaving), outlaws hunting each other.
+
+### Scouts' tagging darts, easier limpets, and standing for bounties (Matt, 11 Dec 2026; built)
+- **Tagging dart** (`925_tagger.js`, key `.` "tag", rebindable). Matt: "allow scouts to 'tag' ships (lock-on followed by a
+  micromissile) that puts a tracker on them. This allows bounty hunters in the area to see the criminals on the maps", "Reuse limpet
+  code probably, except easier". A scout targets a ship within `TAG.R` (2,000 m) and presses the key: a 1.5 s lock (the target must
+  stay targeted and in range), then a micromissile (no damage; flares and point defence beat it). On a ship it plants a tracker
+  (3 darts a dock, refilled free at any dock like the limpet). A tracked outlaw is seen wherever it goes for 30 minutes: a pulsing
+  ring and its name on the galaxy map, and a line in the system panel, for every pilot holding its warrant and every pilot within 3
+  jumps. Guests send `{t:'tag'}` and the host launches the dart from their ship.
+- **Limpets made easy** (Matt: "simplify limpets as well. Its too difficult right now for scouts to survey placing one on a cap
+  ship"). The same key fires the scout's limpet as a dart at an enemy capital, station or depot from 2,000 m (one a dock, as before);
+  a miss gives the limpet back. Holding the mining key within 600 m still works.
+- **Standing** (Matt: "Gain standing with non-marqueed powers when turning in a criminal. Never lose standing."). Every pilot paid
+  for an outlaw gains standing with every power except the one whose marque it flies (`OUT.stand` 2, ×1.5 with the warrant, ×1.25
+  taken alive). It uses `standAdd`, so no power's enemies mark it down, and nothing about hunting outlaws costs standing.
+
