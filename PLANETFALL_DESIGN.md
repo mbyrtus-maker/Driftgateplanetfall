@@ -8238,5 +8238,9 @@ removed from that system."
 
 **Open questions for Matt:** the deed prices; the standing gate for buying from a power; whether a power refuses to sell
 while at war with the buyer; the Brood deed's hold-off time; whether a bought base keeps its defences and modules (proposed yes);
-the sabotage flip's level cap; and how a lone company's base holds while its owner is offline on the persistent server.
+the sabotage flip's level cap.
+- **Offline (answered by Matt, 11 Dec 2026: "We already established an AI overseer"):** a base bought, flipped or built this way
+  is held while its owner is offline by the AI overseer, as every holding is (see the clocks table in "Proposal: the server is
+  the master", and `274_regent.js`, the stand-in leader, for a declared faction). It runs, pays and defends the base; nothing new
+  is needed for these routes.
 Persistent-server work waits on the project's milestones, so this is design until then.
