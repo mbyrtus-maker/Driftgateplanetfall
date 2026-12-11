@@ -41,12 +41,13 @@ function ovDuty(P){if(!ovCan(P))return'';const k=pkeyOf(P);
   if(OV_OFF&&OV_OFF.has(k))return'away';
   if(NET.host&&!MP.server&&P!==S.player&&P.off)return'away';
   if(P.asleep)return'sleep';
+  if(P.ovs&&P.ovs.fly)return'fly';
   if(P.ovs&&P.ovs.mode==='always')return'always';return''}
 function ovStart(P,by){const s=ovOf(P);if(!s||P.ov)return;const t0=ovTreas(P);
   let floor=Math.round(t0*clamp(+s.reserve||0,0,.9));if(s.trait==='Cautious')floor=Math.max(floor,Math.min(t0,OV.cautiousH*ovWageH(P)));if(s.trait==='Penny-pincher')floor=Math.max(floor,Math.round(t0*.4));
   P.ov={by,T0:S.T,cr0:t0,floor,sys0:ovBases(P).length,log:[],hp:{},hit:{},crew0:{},mg0:{},plateT:{},next:S.T+20};
   for(const R of ovBases(P)){P.ov.crew0[R.sid]=(R.crew||[]).map(c=>c.cls);const mk=s.trait==='Premium'?1.15:s.trait==='Discounter'?.9:0;if(mk){P.ov.mg0[R.sid]=R.mg==null?null:R.mg;R.mg=mk}}
-  ovLog(P,`${ovName(P)} (${s.trait}) takes charge of ${coName(P)}${by==='away'?' while you are offline':by==='sleep'?' while your stand-in holds the faction':''}.`,'good')}
+  ovLog(P,`${ovName(P)} (${s.trait}) takes charge of ${coName(P)}${by==='away'?' while you are offline':by==='sleep'?' while your stand-in holds the faction':by==='fly'?' while you fly':''}.`,'good')}
 function ovEnd(P){const A=P.ov;if(!A)return;
   for(const R of ovBases(P)){for(const c of R.crew||[])if(c.ovJob){if(c.job==='guard')c.job=c.ovJob;delete c.ovJob}if(R.sid in A.mg0){if(A.mg0[R.sid]==null)delete R.mg;else R.mg=A.mg0[R.sid]}}
   if(A.by!=='always')P.ovRep={name:ovName(P),trait:P.ovs?P.ovs.trait:'',by:A.by,T0:A.T0,T1:S.T,dur:S.T-A.T0,cr0:A.cr0,cr1:ovTreas(P),sys0:A.sys0,sys1:ovBases(P).length,log:A.log.slice()};
@@ -120,10 +121,10 @@ function ovHtml(P){if(!ovCan(P))return'';const G=P.ovs||{name:'',trait:'Cautious
     <div class="act" style="justify-content:flex-start;gap:8px"><button class="btn pri" type="button" data-ov="set">${P.ovs&&!P.ovs.auto?'Update the appointment':'Appoint'}</button></div></div>`;
   if(P.ovRep)h+=ovRepHtml(P.ovRep,true);return h}
 function ovRepHtml(R,box){const d=R.cr1-R.cr0,ls=(R.log||[]).map(x=>`<li style="margin:2px 0;color:${x.kind==='bad'?'var(--danger)':x.kind==='warn'?'#ff9a4a':x.kind==='good'?'#9fd8a8':'var(--text)'}">${esc(x.msg)}</li>`).join('');
-  return`<div class="ldbox"${box?' style="margin:0 0 14px"':''}><div class="lab">${esc(R.name)}'s report</div><div class="note" style="margin:2px 0 6px">${esc(R.name)} (${esc(R.trait||'')}) ran your company for ${rgDur(R.dur)}${R.by==='away'?' while you were offline':R.by==='sleep'?' while your stand-in held the faction':''}. Treasury ${d>=0?'+':'−'}${fmt(Math.abs(Math.round(d)))} cr · Bases ${R.sys0} → ${R.sys1}.</div><ul style="margin:0;padding-left:18px;max-height:260px;overflow:auto">${ls||'<li>A quiet watch: nothing needed deciding.</li>'}</ul>${box?`<div class="act" style="justify-content:flex-start;margin-top:6px"><button class="btn sm" type="button" data-ov="dis">Dismiss the report</button></div>`:''}</div>`}
+  return`<div class="ldbox"${box?' style="margin:0 0 14px"':''}><div class="lab">${esc(R.name)}'s report</div><div class="note" style="margin:2px 0 6px">${esc(R.name)} (${esc(R.trait||'')}) ran your company for ${rgDur(R.dur)}${R.by==='away'?' while you were offline':R.by==='sleep'?' while your stand-in held the faction':R.by==='fly'?' while you flew':''}. Treasury ${d>=0?'+':'−'}${fmt(Math.abs(Math.round(d)))} cr · Bases ${R.sys0} → ${R.sys1}.</div><ul style="margin:0;padding-left:18px;max-height:260px;overflow:auto">${ls||'<li>A quiet watch: nothing needed deciding.</li>'}</ul>${box?`<div class="act" style="justify-content:flex-start;margin-top:6px"><button class="btn sm" type="button" data-ov="dis">Dismiss the report</button></div>`:''}</div>`}
 function ovSet(P,arg){if(!ovCan(P))return'An overseer runs a company with a base: set up your company and its first Depot.';const[n0,t,res,mode]=String(arg).split('|');
   if(!CE.ceos.includes(t))return'Pick a CEO trait.';const name=String(n0||'').replace(/[<>]/g,'').trim().slice(0,28)||(P.ovs&&P.ovs.name)||pick(OV.names);
-  if(P.ov)ovEnd(P);P.ovs={name,trait:t,reserve:clamp(+res||0,0,.9),mode:mode==='always'?'always':'off'};
+  if(P.ov)ovEnd(P);const fly=!!(P.ovs&&P.ovs.fly);P.ovs={name,trait:t,reserve:clamp(+res||0,0,.9),mode:mode==='always'?'always':'off'};if(fly)P.ovs.fly=1;
   return`✓ ${name} (${t}) will run ${coName(P)} ${P.ovs.mode==='always'?'at all times':'while you\'re offline'}.`}
 // an auto-appointed stand-in takes no idle hand-over; the panel still offers it ticked, as for any first appointment
 {const o=allegianceHtml;allegianceHtml=function(P){P=P||S.player;let h=o.apply(this,arguments);try{if(P.regent&&P.regent.auto)h=h.replace('id="rgIdle">','id="rgIdle" checked>');if(ovCan(P))return h+ovHtml(P)}catch(e){console.error(e)}return h}}
@@ -131,7 +132,7 @@ for(const k of['ovset','ovdis'])CO_REMOTE.add(k);
 {DOCK_ACT.on(['ovset','ovdis'],o=>function(act,arg){const P=S.player;if(act==='ovset'){dockErr=ovSet(P,arg);return}if(act==='ovdis'){if(P.ovRep)P.ovRep=null;dockErr='';return}return o.apply(this,arguments)},'1040_overseer');}
 function ovAct(act,arg){if(NET.cl){netSend({t:'act',act:'ov'+act,arg:String(arg||'')});return'Working…'}dockErr='';dockAction('ov'+act,arg);return dockErr}
 document.addEventListener('change',e=>{const t=e.target;if(!t||t.id!=='ovT')return;const tx=$('ovTx');if(tx)tx.textContent=`${t.value}: ${OV_TXT[t.value]||''}.`});
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-ov]');if(!b||b.disabled)return;e.stopPropagation();const k=b.dataset.ov;let m='';
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-ov="set"],[data-ov="dis"]');if(!b||b.disabled)return;e.stopPropagation();const k=b.dataset.ov;let m='';
   if(k==='set')m=ovAct('set',[($('ovName')||{}).value||'',$('ovT').value,$('ovRes').value,$('ovMode').value].map(v=>String(v).replace(/\|/g,'/')).join('|'));
   else if(k==='dis')m=ovAct('dis','');rgRerender(m)},true);
 // the report at login: shown once, when it is new
@@ -140,3 +141,29 @@ setInterval(()=>{try{const P=S&&S.player;if(!running||!P||!P.ovRep||P.ovRep.T1==
   let el=$('ovRepPop');if(!el){el=document.createElement('div');el.id='ovRepPop';el.setAttribute('role','dialog');el.style.cssText='position:fixed;inset:0;z-index:61;background:rgba(4,7,11,.7);display:flex;align-items:center;justify-content:center;padding:16px';document.body.appendChild(el)}
   el.innerHTML=`<div style="max-width:600px;width:100%;background:var(--panel,#12161c);border:1px solid rgba(240,178,74,.4);border-radius:10px;padding:16px 18px;color:var(--text,#ece4cf)">${ovRepHtml(P.ovRep,false)}<div class="act" style="justify-content:flex-end;margin-top:10px"><button class="btn pri" type="button" id="ovRepOk">Back to it</button></div></div>`;el.hidden=false;
   $('ovRepOk').onclick=()=>{el.hidden=true}}catch(e){}},1500);
+// ---- "Let the AI run it" (Matt, 11 Dec 2026: "Need a button to let the AI take over the company. And a button to let the AI take
+// over the faction. I may just want to fly for awhile."): one click each, on the Company screen, the Allegiance tab and the dock's
+// Home tab; the same button takes control back. The company's overseer runs while you fly (duty 'fly', with a report at the end).
+// The faction's stand-in holds it while you fly: the regent's sleep, marked fly, without its overlay and without waking at a key
+// (on this screen rgCU is set, which the sleep overlay, the key-to-wake and the idle hand-over all stand aside for).
+function ovFly(P,on){if(!ovCan(P))return'The AI runs a company with a base: set up your company and its first Depot.';ovOf(P);
+  if(+on){if(P.ovs.fly)return'';P.ovs.fly=1;return`✓ ${ovName(P)} (${P.ovs.trait}) runs ${coName(P)} while you fly. Take back control any time on the Company screen.`}
+  if(!P.ovs.fly)return'';delete P.ovs.fly;if(P.ov&&P.ov.by==='fly')ovEnd(P);return`✓ You run ${coName(P)} again. ${ovName(P)}'s report is on the Allegiance tab.`}
+function rgFly(P,on){if(!rgOn(P))return'The AI holds a declared faction: declare yours first.';
+  if(+on){if(P.asleep)return'';if(!P.regent)ovFill(P);const m=rgSleep(P,'button');if(!P.asleep)return m;P.asleep.fly=1;P.asleep.by='fly';P.asleep.log[0]&&(P.asleep.log[0].msg=`${rgName(P)} takes charge of ${P.decl.name} while you fly.`);
+    return`✓ ${rgName(P)} (${P.regent.traits.join(', ')}) holds ${P.decl.name} while you fly. Take back control any time on the Company screen.`}
+  if(!P.asleep||!P.asleep.fly)return'';return rgWake(P)}
+for(const k of['ovfly','rgfly'])CO_REMOTE.add(k);
+{DOCK_ACT.on(['ovfly','rgfly'],o=>function(act,arg){const P=S.player;if(act==='ovfly'){dockErr=ovFly(P,arg);return}if(act==='rgfly'){dockErr=rgFly(P,arg);return}return o.apply(this,arguments)},'1040_overseer_fly');}
+function aiBarHtml(P){if(!P||S.unb||S.training)return'';const co=ovCan(P),fa=rgOn(P);if(!co&&!fa)return'';const b=[];
+  if(co){const on=!!(P.ovs&&P.ovs.fly);b.push(`<span style="flex:1;min-width:220px">${on?`<b>${esc(ovName(P))}</b> is running ${esc(coName(P))}.`:`Your company: ${esc(coName(P))}.`}</span><button class="btn sm${on?'':' pri'}" type="button" data-ov="fly" data-arg="${on?0:1}">${on?'Take back the company':'Let the AI run my company'}</button>`)}
+  if(fa){const on=!!(P.asleep&&P.asleep.fly);b.push(`<span style="flex:1;min-width:220px">${on?`<b>${esc(rgName(P))}</b> is holding ${esc(P.decl.name)}.`:`Your faction: ${esc(P.decl.name)}.`}</span><button class="btn sm${on?'':' pri'}" type="button" data-ov="rgfly" data-arg="${on?0:1}" ${P.asleep&&!P.asleep.fly?'disabled':''}>${on?'Take back the faction':'Let the AI run my faction'}</button>`)}
+  return`<div class="uxgoal" id="aiBar" style="margin:0 0 12px;flex-direction:column;align-items:stretch;gap:6px">${b.map(x=>`<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">${x}</div>`).join('')}</div>`}
+{const o=renderCompany;renderCompany=function(){const r=o.apply(this,arguments);try{const el=$('coBody');if(el&&S&&S.player&&!$('aiBar'))el.insertAdjacentHTML('afterbegin',aiBarHtml(S.player))}catch(e){console.error(e)}return r}}
+{const o=homeHtml;homeHtml=function(c,P){const h=o.apply(this,arguments);try{return aiBarHtml(P||S.player)+h}catch(e){console.error(e)}return h}}
+// the client: the fly sleep shows no overlay and no key wakes it (rgCU set while it lasts; held 3 s for the host's answer)
+function rgFlyHold(){if(!rgCU)rgCU={fly:1,stop:false,T:performance.now()};else if(rgCU.fly)rgCU.T=performance.now();if($('rgOv'))$('rgOv').hidden=true}
+setInterval(()=>{try{const A=S&&S.player&&S.player.asleep;if(A&&A.fly)rgFlyHold();else if(rgCU&&rgCU.fly&&performance.now()-rgCU.T>3000)rgCU=null}catch(e){}},250);
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-ov="fly"],[data-ov="rgfly"]');if(!b||b.disabled)return;e.stopPropagation();e.preventDefault();const k=b.dataset.ov,on=b.dataset.arg;
+  if(k==='rgfly'&&on==='1')rgFlyHold();if(k==='rgfly'&&on==='0'&&rgCU&&rgCU.fly)rgCU.T=0;
+  const m=k==='rgfly'?rgAct('fly',on):ovAct(k,on);if(k==='rgfly'&&on==='0'&&!NET.cl&&rgCU&&rgCU.fly)rgCU=null;rgRerender(m)},true);
