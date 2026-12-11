@@ -19,7 +19,7 @@ async def main():
     await pg.wait_for_function('window.__dg&&__dg.ev("!!(S&&S.player)")',timeout=30000)
     ev=lambda c:pg.evaluate('c=>__dg.ev(c)',c)
     await ev("(()=>{window.give=(k,n)=>devLedger(()=>inv.add(S.player.vault,k,n||1));window.FC={storageName:'Vault',get storage(){return S.player.vault}};return 1})()")
-    r=json.loads(await ev("""(()=>{const P=S.player;P.lvl=10;P.wraith=1;const c0=P.credits;if(!P.docked)return JSON.stringify({err:'not docked'});dockAction('hull','wraith');const F=fitOf(P);magTick(P,.1);
+    r=json.loads(await ev("""(()=>{const P=S.player;P.lvl=10;P.wraith=1;if(typeof legLvOf==='function')for(let i=0;i<40&&legLvOf(P)<10;i++)legDevAch(P,'next','');const c0=P.credits;if(!P.docked)return JSON.stringify({err:'not docked'});dockAction('hull','wraith');const F=fitOf(P);magTick(P,.1);
       return JSON.stringify({cls:P.cls,paid:c0-P.credits,err:dockErr.slice(0,90),w:F.w,cap:pRack(P),rack:P.rack,swarm:swarmCap(P)})})()"""))
     chk('the Wraith is free at the Shipyard at Legend 10; its launcher bay is a fifth weapon slot and the old missile launcher moves into it (6 missiles, no swarm pods)',
         r.get('cls')=='wraith' and r['paid']<=0 and len(r['w'])==5 and r['w'][4]=='missile' and r['cap']==6 and r['swarm']==0,r)
