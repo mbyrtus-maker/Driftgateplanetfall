@@ -8677,10 +8677,15 @@ fractional write into a store, debris pool or rock found only two sources, both 
 (Bloom Node upgrades and capitals paid by a fractional mass). Brood haulers, wreck debris and the drift then re-formed the
 fractions in the rock, and every miner (your depot's Light Miners included) lifted a rock's last 0.34 t with it. The ledger
 was always exact; it just wasn't whole. In a fresh galaxy, 20 minutes in, stores already held fractions; by 4 hours 188 rocks did.
-`src/persist/1043_wholeunits.js`: `bioSpend` takes whole tonnes and carries the remainder to the next cycle (`S.bioOwe`, so the
+`src/persist/1046_wholeunits.js`: `bioSpend` takes whole tonnes and carries the remainder to the next cycle (`S.bioOwe`, so the
 Brood pays its exact upkeep over time and never starves for a carried fraction); `bloomPay` is charged the mass rounded up to a
 whole tonne (at most 1 t more per upgrade or capital); `driftSeed` re-forms rock from the drift's whole tonnes only; and a sweep
 every 30 s of game time (at once on load) moves the fraction of every raw in stores, holds, vaults, haulers' loads, debris pools
 and rocks into the outer drift, which the ledger counts. Old saves are cleaned on their first tick. After the fix: 4 h off
 screen, no fractions anywhere, ledger exact, and the probe saw no fractional write at all in 2 h (the sweep had nothing to do).
 Test: `tools/tests/persist_wholeunits.js`. No war check: the Brood pays the same upkeep, and at most 1 t more per Bloom build.
+### A posted job's contractor is never stuck "live" without a ship (Matt, 11 Dec 2026; persistent test copy only)
+Matt: "is that conduit ever coming?" His Supply job (20 Conduit to Cinder Reach Depot), taken by Dorran Venn, an independent, showed "under way" with "16666666051:50 left". `src/persist/1043_pjlive.js`:
+- **The stuck run.** While a contractor's ship flies in an open system its run is marked live (`301_contract.js`), and the out-of-sight clock skips live runs because the ship itself delivers. A save puts the ship's hold back on the run but keeps the live mark, so after the galaxy is loaded again (a server restart, e.g. after a new build) there is no ship and no clock, and the job waits forever (reproduced: 20 game minutes after a reload, nothing moved). Now the host's job clock drops the live mark from any run whose ship is in no open system; the run carries on along the lanes with its load (respawned at once if its system is open). A job already stuck this way finishes on its own once this build runs. Not confirmed against the server's own save, but it is the only way found for a taken job to stop moving.
+- **The time left.** A taken job's due time is a placeholder 10^12 s once a contractor flies it (the run ends the job, not a timer), and Company → Jobs printed it as hours left. It now shows where the contractor is (`pjRunLine`: "in Glass Shallows, 2 jumps out", "on guard, 12:00 left", "mining: 8 of 20 t"); the host copies the line onto the job (`j.line`) for guests.
+Test: `tools/tests/pjlive.py` (fails on the old build, passes on this one).

@@ -1,4 +1,4 @@
-// Goods stay in whole tonnes in the persistent test copy (src/persist/1043_wholeunits.js): the Brood's upkeep and Bloom payments
+// Goods stay in whole tonnes in the persistent test copy (src/persist/1046_wholeunits.js): the Brood's upkeep and Bloom payments
 // take whole tonnes, a save holding fractions is tidied into the outer drift, and the ledger stays exact.
 // usage: NODE_PATH=<playwright's node_modules> node tools/tests/persist_wholeunits.js [CHROME]
 'use strict';

@@ -1,4 +1,4 @@
-//@src persist/1043_wholeunits.js
+//@src persist/1046_wholeunits.js
 // ==== Goods in whole tonnes (Matt, 11 Dec 2026; the persistent test copy only)
 // Matt's screenshot: a depot store holding Ferrite 76.34104038971746 and Cuprite 78.4813243022476. Traced with a probe that
 // caught every fractional write into a store, a debris pool or a rock: the fractions are made by the Brood, nowhere else.
@@ -42,4 +42,4 @@ function wuSweep(){if(!S||!S.sectors)return 0;const D=S.drift=S.drift||rawZ();le
 // driftSeed: rock re-forms from whole tonnes only
 {const o=driftSeed;driftSeed=function(){const D=S.drift;if(!D)return o.apply(this,arguments);const fr={};for(const e in D){const f=wuFrac(D[e]);if(f>0){fr[e]=f;D[e]-=f}}
   try{return o.apply(this,arguments)}finally{for(const e in fr)D[e]=(D[e]||0)+fr[e]}}}
-TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(S&&!NET.cl&&S.T>=(S.wuT||0)){S.wuT=S.T+WU.every;wuSweep()}}catch(e){console.error(e)}return r},'1043_wholeunits');
+TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(S&&!NET.cl&&S.T>=(S.wuT||0)){S.wuT=S.T+WU.every;wuSweep()}}catch(e){console.error(e)}return r},'1046_wholeunits');
