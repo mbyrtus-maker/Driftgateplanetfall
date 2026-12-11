@@ -52,7 +52,7 @@ function olwIss(k){return k==='neutral'?'the Freeport Compact':FACTIONS[k]?FACTI
 function olwWhere(C){const h=olwHome(C);return C.lair?`a gutted hulk in ${DEF[h].name}`:S.stations[h]?`${S.stations[h].name} (${DEF[h].name}), under ${fShort(C.marq)}'s letter of marque`:DEF[h]?DEF[h].name:'?'}
 // ---- a newcomer
 function olwLairSpot(){const used=new Set(olwAll().filter(C=>C.lair).map(C=>C.lair.sid)),L=[];
-  for(const d of SECTOR_DEFS){const id=d.id;if(d.home||!LAIR.kinds.includes(d.kind)||S.stations[id]||id===WRACK.sid||used.has(id)||broodHeld(id))continue;L.push(id)}return L.length?pick(L):null}
+  for(const d of SECTOR_DEFS){const id=d.id;if(d.home||!LAIR.kinds.includes(d.kind)||S.stations[id]||id===WRACK.sid||used.has(id)||brSys(id))continue;L.push(id)}return L.length?pick(L):null}
 // the hulk: an old destroyer wreck, stripped long ago, that the gang has moved into. It holds no goods of its own (nothing is
 // made: it is a place, not salvage); what the gang steals is kept in it (its stash, the den's cache on foot), and it never breaks up
 function olwLairMake(C){const sid=olwLairSpot();if(!sid)return false;

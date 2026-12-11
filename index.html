@@ -2665,7 +2665,7 @@ function planOffensive(f){if(FACTIONS[f]&&f!=='brood'&&campBusy(f)){S.ai[f].next
   // the Brood hunts the strong: targets held by the faction with the most systems weigh up to 1.5x, the weakest down to 0.6x
   const bcc=f==='brood'?controlCounts():null,bmx=bcc?Math.max(1,...FAC_IDS.map(k=>bcc[k]||0)):1,bstr=ow=>!bcc||!FAC_IDS.includes(sideNorm(ow))?1:.6+.9*(bcc[sideNorm(ow)]||0)/bmx;
   for(const id in S.outposts){const o=S.outposts[id];if(o.owner===f||busy.has(id)||outLockBars(o.sector,f))continue;if(isPow(f)&&o.owner&&isPow(sideNorm(o.owner))&&!warWith(f,o.owner))continue;let w;
-    if(f==='pirate'&&o.owner==='brood')continue;if(f==='pirate'){if(id!=='wrack'&&!o.owner&&!RAID.pirHold)continue;w=id==='wrack'?6:(o.owner==='player'?2.2:1)*pirNear(o.sector)}
+    if(f==='pirate'&&(o.owner==='brood'||brSys(o.sector)))continue;if(f==='pirate'){if(id!=='wrack'&&!o.owner&&!RAID.pirHold)continue;w=id==='wrack'?6:(o.owner==='player'?2.2:1)*pirNear(o.sector)}
     else if(f==='brood'){if(o.owner==='pirate')continue;w=(o.owner?1.6*bstr(o.owner):2.2)*bw(o.sector)}
     else{w=!o.owner?3:o.owner==='player'?2:o.owner==='brood'?3.4:o.owner==='pirate'?(id==='wrack'?.8:2):1.4;w*=adjOf(o.sector)?1.6:.3}
     c.push([{out:id},w])}
@@ -20654,7 +20654,7 @@ const _crq={x:0,y:0,z:0,w:1};
 UTIL;ITEMS.hmkit={name:'Hidden Market Kit',recipe:{plate:4,wire:2,coil:1},col:'#c08cff'};ITEM_ORDER.push('hmkit');
 {const o=contraFor;contraFor=function(P,f){const out=o.apply(this,arguments);try{const n=(P.cargo&&P.cargo.hmkit)||0;if(n>0&&!out.some(x=>x.k==='hmkit'))out.push({k:'hmkit',n,why:'contraband'})}catch(e){}return out}}
 function hmOf(sid){return(S.hmk||{})[sid]||null}
-function hmJobPlanet(P){const L=(S.cols||[]).filter(c=>!hmOf(c.sid)&&c.owner!=='neutral'&&c.owner!=='brood');if(!L.length)return null;return L.sort((a,b)=>(HOP[P.sector]&&HOP[P.sector][a.sid]||9)-(HOP[P.sector]&&HOP[P.sector][b.sid]||9))[0]}
+function hmJobPlanet(P){const L=(S.cols||[]).filter(c=>!hmOf(c.sid)&&c.owner!=='neutral'&&c.owner!=='brood'&&!brSys(c.sid));if(!L.length)return null;return L.sort((a,b)=>(HOP[P.sector]&&HOP[P.sector][a.sid]||9)-(HOP[P.sector]&&HOP[P.sector][b.sid]||9))[0]}
 function hmKitSource(){const L=[S.econ.stock.pirate,...(()=>{try{return fpStores()}catch(e){return[]}})()].filter(Boolean);return L.find(st=>(st.plate||0)>=4&&(st.wire||0)>=2&&(st.coil||0)>=1)||null}
 {JOBS_H.on(null,o=>function(c,P,srcs,hasOrders,hasMis){const out=o.apply(this,arguments);try{if(c&&(c.haven||c.owner==='pirate')&&c.kind==='station'&&!P.hmj){const pc=hmJobPlanet(P),src=hmKitSource();if(pc&&src){const hop=HOP[P.sector]&&HOP[P.sector][pc.sid]!=null?HOP[P.sector][pc.sid]:0;
   out.push({id:'hm:'+pc.sid,by:'pirate',sid:pc.sid,ty:'haul',title:`Smuggling: a hidden market on ${esc(PLANETS[pc.sid].name)}`,sub:`for the Unbound · ${esc(pc.name)} · contraband`,hops:hop,where:hop?`${hop} jump${hop>1?'s':''}`:'here',payN:CRP.hm.pay,pay:`${fmt(CRP.hm.pay)} cr`,btn:['hmjob',pc.sid,'Take the kit'],
@@ -20664,7 +20664,7 @@ function hmKitSource(){const L=[S.econ.stock.pirate,...(()=>{try{return fpStores
   else{for(const k in ITEMS.hmkit.recipe)inv.take(src,k,ITEMS.hmkit.recipe[k]);inv.add(P.cargo,'hmkit',1);P.hmj={sid:arg,t:S.T};P.route=arg;dockErr=`✓ The Hidden Market Kit is in your hold. Get it onto ${PLANETS[arg].name}.`}}catch(e){console.error(e)}try{renderDock()}catch(e){}return}return o.apply(this,arguments)},'466_creep');}
 // set the kit down: F on the planet with the kit aboard, landed, far enough from the colony
 {const o=prKey;prKey=function(){const P=S.player,p=W&&W.player;if(p&&(P.cargo.hmkit||0)>0&&pfIn(p)&&pfSurf(W.sid)&&!P.docked&&!NET.cl){const sid=W.sid,c=coOf(sid);
-  if(hmOf(sid)){flash(`${PLANETS[sid].name} already has a hidden market.`,true);return true}if(!c){flash('A hidden market needs a colony to trade with: this planet has none.',true);return true}
+  if(hmOf(sid)){flash(`${PLANETS[sid].name} already has a hidden market.`,true);return true}if(brSys(sid)){flash('The Unbound won\'t open a market in Brood space.',true);return true}if(!c){flash('A hidden market needs a colony to trade with: this planet has none.',true);return true}
   if(hyp(p.x-c.x,p.z-c.z)<CRP.hm.minD){flash(`Too close to ${c.name}: set down at least ${CRP.hm.minD/1000} km away.`,true);return true}if(pfSolid(sid)&&!p.landed){flash('Land to set the kit down.',true);return true}
   inv.take(P.cargo,'hmkit',1);S.hmk=S.hmk||{};S.hmk[sid]={x:Math.round(p.x),z:Math.round(p.z),stock:{},kit:{hmkit:1},t:S.T};const pay=Math.min(CRP.hm.pay,S.econ.treasury.pirate||0);S.econ.treasury.pirate-=pay;P.credits+=pay;
   const job=P.hmj&&P.hmj.sid===sid;P.hmj=null;feed(`✓ A hidden market is open on ${PLANETS[sid].name}, out of sight of ${c.name}. The Unbound paid ${fmt(pay)} cr.${job?'':' (Not where they asked, but they\'ll take it.)'}`,'good');save();return true}
@@ -25905,7 +25905,7 @@ try{FACTIONS.varkesh.traitText+=' · Deep Drills: its stations, depots and outpo
 // Open question for the user: it has no model in open space yet and nothing attacks it.
 const ULR={max:3,minHop:3,chance:.02,cool:900};
 function unbLairs(){return S.unbLairs=S.unbLairs||[]}
-function unbLairSpot(){const c=[];for(const d of SECTOR_DEFS){const id=d.id;if(d.home||!LAIR.kinds.includes(d.kind)||S.stations[id]||(HOP.wr&&(HOP.wr[id]??0)<ULR.minHop))continue;
+function unbLairSpot(){const c=[];for(const d of SECTOR_DEFS){const id=d.id;if(d.home||!LAIR.kinds.includes(d.kind)||S.stations[id]||brSys(id)||(HOP.wr&&(HOP.wr[id]??0)<ULR.minHop))continue;
     if(unbLairs().some(L=>L.sid===id))continue;let w=1;for(const t of S.traders||[])if(t.kind==='haul'&&t.side!=='pirate'&&(t.path||[]).includes(id))w++;c.push([id,w])}
   return c.length?wpickArr(c):null}
 function unbLairTick(){if(NET.cl||!S||S.training)return;const H=S.stations&&S.stations.wr;if(!H||H.owner!=='pirate')return;
@@ -40119,7 +40119,7 @@ function olwIss(k){return k==='neutral'?'the Freeport Compact':FACTIONS[k]?FACTI
 function olwWhere(C){const h=olwHome(C);return C.lair?`a gutted hulk in ${DEF[h].name}`:S.stations[h]?`${S.stations[h].name} (${DEF[h].name}), under ${fShort(C.marq)}'s letter of marque`:DEF[h]?DEF[h].name:'?'}
 // ---- a newcomer
 function olwLairSpot(){const used=new Set(olwAll().filter(C=>C.lair).map(C=>C.lair.sid)),L=[];
-  for(const d of SECTOR_DEFS){const id=d.id;if(d.home||!LAIR.kinds.includes(d.kind)||S.stations[id]||id===WRACK.sid||used.has(id)||broodHeld(id))continue;L.push(id)}return L.length?pick(L):null}
+  for(const d of SECTOR_DEFS){const id=d.id;if(d.home||!LAIR.kinds.includes(d.kind)||S.stations[id]||id===WRACK.sid||used.has(id)||brSys(id))continue;L.push(id)}return L.length?pick(L):null}
 // the hulk: an old destroyer wreck, stripped long ago, that the gang has moved into. It holds no goods of its own (nothing is
 // made: it is a place, not salvage); what the gang steals is kept in it (its stash, the den's cache on foot), and it never breaks up
 function olwLairMake(C){const sid=olwLairSpot();if(!sid)return false;
@@ -40742,6 +40742,38 @@ function yrepTick(){if(NET.cl||!S||S.training)return;
     if((t.yrAcc||0)<add/mx-1e-9){const src=storeOf(R);if(!src||!subBurn(src,YREP.cost))continue;t.yrAcc=(t.yrAcc||0)+YREP.per;t.yrPlate=(t.yrPlate||0)+1}t.yrAcc-=add/mx;
     if(E)E.hull=Math.min(mx,E.hull+add);else t.hull=Math.min(mx,cur+add)}}
 TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{yrepTick()}catch(e){frameErr('yard repair',e)}return r},'936_yardrep');
+
+// ============================================================ Brood systems hold no outlaws (Matt, 11 Dec 2026)
+// Matt: "Brood nodes should never share space even with unbound or criminals. Criminals will rehome elsewhere, unbound will
+// avoid brood sectors." Design: PLANETFALL_DESIGN.md "Brood systems hold no outlaws".
+// - brSys(sid): a Brood system: one the Brood holds (broodHeld: its station or outpost, or the hive) or with a Brood station.
+// - An outlaw (922_outlaws.js) whose lair's system turns Brood rehomes: a new stripped hulk is found in quiet space outside Brood
+//   systems (the outlaw-lair exception), and the old one is left as an ordinary wreck with its stash, as when an outlaw is gone.
+//   Not while anyone is walking the old hulk (it waits for them to come out).
+// - An Unbound forward lair (616_unblairs.js) in a system the Brood takes is overrun: its fort spills as debris, as a razed
+//   station's does (the ledger stays exact). The Unbound never pick a Brood system for a new lair (unbLairSpot), a hidden market
+//   (466_creep.js) or an outpost to take (04_strategy.js); Scrapheart Haven's system can't turn Brood (a haven can't be razed).
+// Both the live game and the persistent server run this (the server copy loads every src/js file).
+const BRCLR={every:10};
+function brSys(sid){if(!sid||!DEF[sid]||!S)return false;if(broodHeld(sid))return true;const R=S.stations&&S.stations[sid];if(R&&R.owner==='brood')return true;
+  const oid=OUT_BY_SECTOR[sid],o=oid&&S.outposts&&S.outposts[oid];return!!(o&&o.owner==='brood')}
+// is anyone on foot in this hulk? the solo run (LR), any world's walk marker, and the galaxy server's runs for guests
+function brcWalked(id){const is=t=>!!t&&t.wr!=null&&String(t.wr)===String(id);
+  try{if(LR&&LR.mis&&is(LR.mis.tgt))return true;if(W&&W.wkOn&&is(W.wkOn.t))return true;for(const s in WORLDS){const X=WORLDS[s].wkOn;if(X&&is(X.t))return true}
+    if(typeof SRUN!=='undefined')for(const k in SRUN){const R=SRUN[k];if(R&&R.H&&R.H.mis&&is(R.H.mis.tgt))return true}}catch(e){}return false}
+// an outlaw moves out: a new hulk elsewhere first (none free: stay put and try again later), then the old one is abandoned
+function olwRehome(C){const L=C.lair;if(!L)return false;const old=L.sid;if(!olwLairMake(C)){C.lair=L;C.home={sid:old};return false}
+  const s=S.sectors[old];L.until=S.T+WRECK_LIFE*3;L.name=`the abandoned hulk of ${olwShort(C)}'s gang`;delete L.outl;if(s&&L.pts.some(p=>oreTotal(p)>0)){s.wrecks=s.wrecks||[];s.wrecks.push(L)}
+  const h=olwHome(C);if(C.st==='home'){C.sector=h;C.run=null}else if(C.run&&C.run.k==='home')olwGo(C,'home',h);
+  for(const k in C.hunt||{})keyFeed(k,`☠ ${olwLabel(C)}'s gang has fled the Brood in ${DEF[old].name}: they hole up somewhere new now.`,'info');
+  allFeed(`☠ The Brood has come to ${DEF[old].name}: ${olwLabel(C)}'s gang has abandoned its hulk and gone to ground elsewhere.`,'news');return true}
+// the Brood overruns an Unbound forward lair: the fort spills where it stood
+function unbLairOverrun(x){const s=S.sectors[x.sid];if(s)toDebris(s,x.fort||{});x.fort={};S.unbLairs=unbLairs().filter(y=>y!==x);
+  if(covered(x.sid)||(S.player&&S.player.sector===x.sid))feed(`☣ The Brood has overrun the Unbound lair in ${DEF[x.sid].name}.`,'news')}
+function brClearTick(){if(NET.cl||!S||S.training||!S.econ)return;if(S.T<(S.brcT||0))return;S.brcT=S.T+BRCLR.every;
+  if(S.outl&&olwOn())for(const C of olwLive())if(C.lair&&brSys(C.lair.sid)&&!brcWalked(C.lair.id))olwRehome(C);
+  for(const x of unbLairs().slice())if(brSys(x.sid))unbLairOverrun(x)}
+{TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{brClearTick()}catch(e){console.error(e)}return r},'937_broodclear');}
 
 //@src 939_capretreat.js
 // ============================================================ capitals retreat at 40% (Matt, 11 Dec 2026)
