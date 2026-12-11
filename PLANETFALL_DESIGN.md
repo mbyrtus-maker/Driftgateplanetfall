@@ -7675,3 +7675,9 @@ The PC re-measure (all 12 steps, `tools/remeasure.js`, finished 4:23 PM), with t
 
 ### Unbound plunder fits in their holds (10 Dec 2026)
 Galaxy run (PC, 20 × 192 h, e09dfc6): about 1,270 Unbound raids a galaxy, a full assault carrying off ~1,800 t (10% of the owner's whole faction stock, `UNBRAID.share`), 1.6M t and ~43M cr of goods a galaxy. Matt: fix the Unbound plunder first. Now (`928_unbhold.js`) a raid takes at most what the raiders can hold: the summed holds of the Unbound ships in the system live (a capital 400 t), or of the assault's ships out of view (the offensive's `cls`), at least 40 t, never more than the 10% share; spread across the goods in proportion as before, shipped by `frShip` as before. Check: a Varkesh depot with 39,710 t in stock, four-ship assault (2 Raiders, Corsair, Plunderer): 348 t taken (was ~3,970 t).
+
+### Halcyon's treasury: a farmable home world and a refit reserve (10 Dec 2026)
+Galaxy run (PC, 20 × 192 h): Halcyon's treasury drained 1.8M → 0.15M while Varkesh and Ostrova piled up 17–25M. Trace (one galaxy, 36 h): nearly all of a power's income is colony tax (`coMint`, new money). Halcyon's home colony, Calder, was a rock world, which can't farm Food; Varkesh's (Vorhaal, jungle) and Ostrova's (Thalassa, ocean) farm their own. Calder ran out of Food and Med by hour 12 and shrank from 50k to 7k people while Thalassa reached 320k and had paid 12M by hour 30. Halcyon still bought refit parts until down to 3,000 cr. Fixes:
+- **Calder is a jungle world** (Matt chose "Make Halcyon's home world farmable"): `439_planets.js`. It farms Food like Vorhaal; its specialty ores become cu/nu/ir (were fe/cu/ir).
+- **Refit reserve:** the powers buy makers' parts for their fleets only from money above 250k (`CE.refit.keep`, was 3,000), half a power's 500k start.
+Not re-run (Matt: "Just send me the fix don't bother rerunning").

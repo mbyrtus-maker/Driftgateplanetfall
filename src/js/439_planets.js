@@ -15,7 +15,7 @@ function pfCrash(e,what){if(NET.cl||!e||!e.alive||e.inJump||e.ghost)return false
   if(e.isPlayer&&W===LW){feed(`💥 You flew into ${what} at ${Math.round(hyp(e.vx,e.vy,e.vz))} m/s.`,'bad');flash(`Crashed into ${what}.`,true)}
   e.shield=0;damageShip(e,e.hull+1e6,null,e,'kinetic');return!e.alive}
 const PLANETS={
-  hp:{name:'Calder',type:'rock'},vb:{name:'Vorhaal',type:'jungle'},os:{name:'Thalassa',type:'ocean'},
+  hp:{name:'Calder',type:'jungle'},vb:{name:'Vorhaal',type:'jungle'},os:{name:'Thalassa',type:'ocean'},
   hu:{name:'Rime',type:'ice'},dl:{name:'Glacis',type:'ice'},qs:{name:'Hoarfrost',type:'ice'},
   cv:{name:'Coldlight Major',type:'gas',hue:[.62,.74,.86]},bw:{name:'Brinewell Giant',type:'gas',ring:1,hue:[.78,.64,.48]},fh:{name:'Fathom',type:'gas',ring:1,hue:[.48,.62,.78]},
   ke:{name:'Anvil',type:'rock'},ci:{name:'Cindermoss',type:'jungle'},sh:{name:'Shoalmere',type:'ocean'},

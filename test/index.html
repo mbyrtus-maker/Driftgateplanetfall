@@ -15132,7 +15132,7 @@ function bloomCapTick(){if(NET.cl||!S||S.training)return;const T=S.T,f='brood',A
 //     sale. 30 to 60 minutes later a new company opens at the same home, capitalised by the home, making the same kinds of
 //     part under a new name, with a new CEO and small fresh traits.
 const CE={floor0:.6,floorH:3,markup:1.5,shut:7200,start:8000,dues:.15,floor:1.15,base:60,lineF:.5,lineMin:10,shelf:1,cap:4,struggleH:2,reborn:[1800,3600],review:900,window:2700,twCool:1800,twMax:3,twStep:[.02,.04],trCap:.25,magCap:2,
-  refit:{peace:12,tension:16,war:24,every:300,keep:3000,away:.35,fp:1},wear:.5,div:.4,divHome:.6,grace:7200,
+  refit:{peace:12,tension:16,war:24,every:300,keep:250000,away:.35,fp:1},wear:.5,div:.4,divHome:.6,grace:7200,
   ceos:['Penny-pincher','Premium','Innovator','Expansionist','Cautious','Generous','Discounter','Restless']};
 const CE_KSTAT={gun:['dmg','ammo'],laser:['dmg','e'],missile:['mag','lock'],torpedo:['mag','lock'],charge:['mag'],mlaser:['ml','e'],cargo:['cargo'],scanner:['scan'],dronec:['dh','dd']};
 const CE_BAD={e:1,lock:1};   // stats where a rise is a weakness
@@ -18654,7 +18654,7 @@ function pfCrash(e,what){if(NET.cl||!e||!e.alive||e.inJump||e.ghost)return false
   if(e.isPlayer&&W===LW){feed(`💥 You flew into ${what} at ${Math.round(hyp(e.vx,e.vy,e.vz))} m/s.`,'bad');flash(`Crashed into ${what}.`,true)}
   e.shield=0;damageShip(e,e.hull+1e6,null,e,'kinetic');return!e.alive}
 const PLANETS={
-  hp:{name:'Calder',type:'rock'},vb:{name:'Vorhaal',type:'jungle'},os:{name:'Thalassa',type:'ocean'},
+  hp:{name:'Calder',type:'jungle'},vb:{name:'Vorhaal',type:'jungle'},os:{name:'Thalassa',type:'ocean'},
   hu:{name:'Rime',type:'ice'},dl:{name:'Glacis',type:'ice'},qs:{name:'Hoarfrost',type:'ice'},
   cv:{name:'Coldlight Major',type:'gas',hue:[.62,.74,.86]},bw:{name:'Brinewell Giant',type:'gas',ring:1,hue:[.78,.64,.48]},fh:{name:'Fathom',type:'gas',ring:1,hue:[.48,.62,.78]},
   ke:{name:'Anvil',type:'rock'},ci:{name:'Cindermoss',type:'jungle'},sh:{name:'Shoalmere',type:'ocean'},
@@ -39910,7 +39910,7 @@ function unbHoldCap(sid){let c=0;
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'db71bd784b',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'7574356801',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
