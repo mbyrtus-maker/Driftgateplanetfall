@@ -40,3 +40,4 @@
 1008_hair.js
 1011_mapslots.js
 1014_legperks.js
+1017_cupgrip.js
