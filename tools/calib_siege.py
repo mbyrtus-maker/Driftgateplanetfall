@@ -26,7 +26,8 @@ SETUP=r"""(()=>{running=false;exitSector();xNoAce=true;for(let i=0;i<360;i++){S.
  window.SG_OUT=function(att,t){if(att==='pirate'){if(t.target){const o=S.outposts[t.target];return o&&o.raidT!=null?1:0}const R=S.stations[t.st];return R&&R.raidT!=null?1:0}   /* the Unbound raid: a raid is their win (user, 2 Dec 2026) */
   if(t.target){const o=S.outposts[t.target];return o.owner===att?1:0}const R=S.stations[t.st];if(!R)return 1;if(R.owner===att)return 1;
    return(R.hull<=1||(W&&W.stationEnt&&W.stationEnt.offline>W.t))?1:0};
- window.SG_PREP=function(t,opt){if(!opt)return;
+ window.SG_PREP=function(t,opt){{const o0=t.target&&S.outposts[t.target],R0=t.st&&S.stations[t.st];if(o0)delete o0.raidT;if(R0)delete R0.raidT}   /* (10 Dec 2026) a raid before the trial isn't the trial's: on the PC, 199 of 275 Unbound jobs counted an old raidT as an instant win */
+   if(!opt)return;
    if(t.target){const o=S.outposts[t.target];if(!o)return;if(opt.asBrood){o.owner='brood';o.shield=0;t.owner='brood'}if(opt.lvl){o.level=opt.lvl;const s2=oStats(o);o.hull=s2.hMax;o.shield=s2.sMax}
      if(opt.gar!=null){const key='O.'+t.target,f=o.owner,tier=factionTier(f)||2,n=opt.gar==='full'?1+(o.level||1):opt.gar;S.gar=S.gar||{};const ro=S.gar[key]={f,sid:o.sector,m:[],t:S.T+1e6,nid:1};for(let i=0;i<n;i++)ro.m.push({id:ro.nid++,c:'striker',t:tier,load:loadout('patrol',tier,'striker'),live:false,next:0})}
      S.frigates=(S.frigates||[]).filter(x=>x.sector!==o.sector);return}
