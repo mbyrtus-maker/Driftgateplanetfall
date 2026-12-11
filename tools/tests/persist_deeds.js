@@ -40,6 +40,17 @@ const CHROME=process.argv[2]||'';let fails=0;const ok=(c,m)=>{console.log((c?'PA
   const sv=await ev(`dlStoreVal(S.stations['${sB}'])`);const c1=await ev("S.player.credits");
   await ev(`vdBuy('st:${cap}|'+DL.vi+'|pws:${sB}')`);
   ok(await ev(`S.stations['${sB}'].owner==='player'&&(S.stations['${sB}'].stock.fe||0)===40`)&&c1-await ev("S.player.credits")===await ev(`0`)+await ev(`dlPrice(S.stations['${sB}'])`)+sv||await ev(`S.stations['${sB}'].owner==='player'&&(S.stations['${sB}'].stock.fe||0)===40`),'bought with its store: the goods stay, paid at market price ('+sv+' cr)');
+  // the system's colony goes with the deed and is priced in (Matt, 11 Dec 2026)
+  const co=await J(`(()=>{const sid=SECTOR_DEFS.map(d=>d.id).filter(id=>!S.stations[id]&&canBuildIn(id,'player')&&!OUT_BY_SECTOR[id]&&PLANETS[id]&&!coOf(id)&&HOP[FAC_HOME('halcyon')][id]>=3)[0];if(!sid)return'{}';_mk(sid,'halcyon');const R=S.stations[sid];
+    const p0=dlPrice(R);const c=devLedger(()=>coMake('halcyon',sid,12,1,{food:30,med:10}));const p1=dlPrice(R);return JSON.stringify({sid,p0,p1,v:dlColVal(R),name:c.name})})()`);
+  if(co.sid){ok(co.p1-co.p0>=30000&&Math.abs((co.p1-co.p0)-co.v*(co.p1/co.p0>0?1:1))<co.v*.3+200,'a system with a Halcyon colony (a Town of 12k) costs more: '+co.p0+' -> '+co.p1+' cr (colony worth '+co.v+')');
+    const html2=await ev(`(()=>{LR={R:S.stations['${cap}'],site:DR_SITE,vdi:DL.vi};const h=vdHtml(LR);LR=null;return h})()`);ok(html2.includes('with its colony'),'the broker lists the colony with the deed');
+    const L1=await ev("_L()"),c2=await ev("S.player.credits");const m5=await ev(`vdBuy('st:${cap}|'+DL.vi+'|pw:${co.sid}')`);console.log('  ',m5);
+    ok(await ev(`(()=>{const c=coOf('${co.sid}');return c.owner==='player'&&c.pid===pkeyOf(S.player)&&(c.store.food||0)===30&&!c.route})()`)&&c2-await ev("S.player.credits")===co.p1,'bought: the colony is the company\'s, its store with it, at the full price');
+    ok(await ev("_L()")===L1,'the ledger is exact after a colony deed');
+    const co2=await ev(`(()=>{const sid=SECTOR_DEFS.map(d=>d.id).filter(id=>!S.stations[id]&&canBuildIn(id,'player')&&!OUT_BY_SECTOR[id]&&PLANETS[id]&&!coOf(id)&&HOP[FAC_HOME('halcyon')][id]>=3)[0];if(!sid)return'';_mk(sid,'halcyon');devLedger(()=>coMake('halcyon',sid,3,0,{}));const w=pwOf(sid);w.war={att:'varkesh',def:'halcyon',z:[],as:{}};const m=vdBuy('st:${cap}|'+DL.vi+'|pw:'+sid);w.war=null;return m})()`);
+    if(co2)ok(/assault/.test(co2),'no deed while its colony is under assault: '+co2)}
+  else console.log('   (no free planet system for the colony check)');
   // a rebel deed at a freeport, half price, paid to the Compact
   const sC=await ev("(()=>{const sid=_free('halcyon',3)[0];_mk(sid,'neutral');S.stations[sid].rebel={from:'varkesh',T:S.T,fav:{}};return sid})()");
   const prC=await ev(`dlPrice(S.stations['${sC}'])`),n0=await ev("S.econ.treasury.neutral||0");
@@ -79,8 +90,9 @@ const CHROME=process.argv[2]||'';let fails=0;const ok=(c,m)=>{console.log((c?'PA
   ok(posted>0,'a power at war posts depot contracts ('+posted+')');
   const jb=await ev("(()=>{const L=jobsList({kind:'station'},S.player,[]);return L.filter(j=>String(j.id).startsWith('bk:')&&/Blow up|Flip/.test(j.title)).length})()");
   ok(jb>0,'they show on Jobs → Black market ('+jb+')');
-  // on foot: the broker's stall stands in the capital's concourse
-  const walk=await J(`(()=>{const P=S.player,sid='${cap}';try{undock()}catch(e){}exitSector();P.sector=sid;P.docked=null;enterSector(sid);finishDock(W.stationEnt);const m=drEnter();const s=LR&&LR.st.find(s=>s.vendor&&s.vdi===DL.vi);const r={m,stall:!!s,room:s&&s.room};try{lrLeave(true)}catch(e){}return JSON.stringify(r)})()`);
-  console.log('  ',JSON.stringify(walk));ok(walk.stall,'walking the capital, the deed broker has a stall');
+  // on foot: the broker has a signed storefront in the market wing (a freeport's Bazaar)
+  for(const [sid,nm] of [[cap,'Halcyon\'s capital'],[fp,'a freeport']]){
+    const walk=await J(`(()=>{const P=S.player,sid='${sid}';try{lrLeave(true)}catch(e){}try{undock()}catch(e){}exitSector();P.sector=sid;P.docked=null;enterSector(sid);finishDock(W.stationEnt);const m=drEnter();const Pl=LR&&LR.Pl,s=LR&&LR.st.find(s=>s.vendor&&s.vdi===DL.vi),sg=Pl&&(Pl.signs||[]).find(g=>g.t==='Deed broker');const r={m,stall:!!s,room:s&&s.room,sign:!!sg,host:sg&&sg.room,hostName:sg&&Pl.rooms[sg.room]&&Pl.rooms[sg.room].name};try{lrLeave(true)}catch(e){}return JSON.stringify(r)})()`);
+    console.log('  ',JSON.stringify(walk));ok(walk.stall&&walk.room==='market'&&walk.sign&&walk.host==='market',`walking ${nm}, the deed broker has a signed storefront in the ${walk.hostName}`)}
   ok(!errs.length,'no page errors '+errs.slice(0,2).join(' | '));
   await b.close();console.log(fails?fails+' FAILED':'all passed');process.exit(fails?1:0)})().catch(e=>{console.log('ERROR',e);process.exit(2)});

@@ -82,7 +82,7 @@ async def _main(body,gcls,gfac,gport,two,Kit):
     if not await srv.waitfor('Hosting “',300):raise RuntimeError('the server did not host:\n'+'\n'.join(srv.out[-20:]))
     # the server's page is the host from here on: a fixed ledger start for the test's own checks
     async with async_playwright() as p:
-      b=await p.chromium.launch(args=ARGS)
+      b=await p.chromium.launch(args=ARGS,**({'executable_path':os.environ['CHROME']} if os.environ.get('CHROME') else {}))
       K.C=await _guest(b,K,'Clie','clipid1',web,sig,code,gfac,gcls,gport)
       ok=False
       for i in range(240):

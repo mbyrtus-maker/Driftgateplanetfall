@@ -29,7 +29,19 @@ function dlBrood(R){return!!(R&&R.owner==='brood'&&R.kind!=='hive')}
 function dlSeller(R){return R.owner==='brood'||R.owner==='neutral'?'neutral':R.owner}
 function dlPrice(R){if(dlBrood(R))return DL.brood;let p=DL.depot+(R.pst?DL.lvl*staLvl(R):0);const sid=R.sid,d=DEF[sid];
   try{if(typeof PLANETS!=='undefined'&&PLANETS[sid])p*=DL.planet}catch(e){}if(Object.values(d.ores||{}).reduce((a,b)=>a+b,0)>=DL.richOre)p*=DL.rich;
+  p+=dlColVal(R);
   if(dlRebel(R))p*=DL.rebel;else{try{if(typeof ovrStrain==='function'&&ovrStrain(R.owner,sid)>0)p*=DL.strain}catch(e){}}return Math.round(p/100)*100}
+// (Matt, 11 Dec 2026: "when you buy the deed to the system you get the colony. So make sure that's included in valuation.")
+// The seller's colony in the system goes with the deed, its people, garrison and store with it (the colony eats from its store,
+// so it is never shipped away). Its worth: DL.col by stage, DL.colPop a thousand people, and its store at base value; the rebel
+// and strain discounts apply to the whole deed. A colony someone else holds stays theirs. No deed while the colony is under assault.
+DL.col=[15000,30000,60000,120000];DL.colPop=500;
+function dlCol(R){if(!R||typeof coOf!=='function'||dlBrood(R))return null;const c=coOf(R.sid);return c&&c.owner===R.owner?c:null}
+function dlColStore(c){let v=0;for(const k in c.store||{}){const n=c.store[k]||0;if(n>0){let b=0;try{b=baseValue(k)}catch(e){}v+=n*Math.max(1,b||0)}}return Math.round(v)}
+function dlColVal(R){const c=dlCol(R);if(!c)return 0;return(DL.col[c.stage]||DL.col[0])+DL.colPop*(c.pop||0)+dlColStore(c)}
+function dlColWar(R){const c=dlCol(R),w=c&&S.pw&&S.pw[c.sid];return!!(w&&w.war)}
+function dlColGive(R,P,prev){if(typeof coOf!=='function')return null;const c=coOf(R.sid);if(!c||c.owner!==prev)return null;
+  c.owner='player';c.pid=pkeyOf(P);c.route=null;c.crew=[];c.eco=[];delete c.ccDev;try{const w=S.pw&&S.pw[c.sid];if(w)w.holder=null}catch(e){}return c}
 function dlStoreVal(R){const st=dStore(R);let v=0;for(const k in st){const n=st[k]||0;if(n>0)v+=n*Math.max(1,stPrice(R,k)||0)}return Math.round(v)}
 function dlList(kind){return Object.values(S.stations||{}).filter(R=>kind==='power'?dlPower(R):kind==='rebel'?dlRebel(R):dlBrood(R)).sort((a,b)=>a.sid<b.sid?-1:1)}
 // may this pilot buy it
@@ -37,10 +49,11 @@ function dlPayer(P){return coFunded(P)?P.co.w:'player'}
 function dlWhy(P,R){if(!R)return'That deed is no longer on sale.';if(!coReady(P))return coNeedTxt();if(P.sworn)return`You fly for ${sideName(P.sworn)}: a sworn pilot holds no bases of their own.`;
   const F=facFounder(P)||P,f=R.owner;
   if(FAC_IDS.includes(f)){if(pilotHostile(F,f))return`${FACTIONS[f].short} won't sell to anyone at war with it.`;if(standOf(f,F)<STAND.dock)return`${FACTIONS[f].short} won't deal with you: your standing is too low.`}
+  if(dlColWar(R))return`Its colony is under assault: no deed to ${DEF[R.sid].name} until the fighting ends.`;
   if(dlBrood(R)){const k=pkeyOf(P);if(dlDeeds().some(d=>d.pid===k&&(d.st==='wait'||d.st==='hold')))return'Your company already holds a live Brood deed.';if(dlDeeds().some(d=>d.sid===R.sid&&(d.st==='wait'||d.st==='hold')))return'Someone already holds the deed to that system.'}
   return''}
 // the base becomes the company's (a deed, or a flip): store with it, or shipped to the seller
-function dlGive(R,P,withStore){const sid=R.sid,prev=R.owner,st=dStore(R);R.stock=R.stock||{};
+function dlGive(R,P,withStore){const sid=R.sid,prev=R.owner,st=dStore(R);R.stock=R.stock||{};dlColGive(R,P,prev);
   if(withStore)inv.addAll(R.stock,st);else{const load={};for(const k in st)if((st[k]||0)>0)load[k]=st[k];if(Object.keys(load).length){const to=FAC_IDS.includes(prev)?FAC_HOME(prev):dlNearFP(sid);try{phMove(FAC_IDS.includes(prev)?prev:'neutral',sid,to||sid,load,'deed:'+sid+':'+S.nextId++,'a deed handover')}catch(e){console.error(e);inv.addAll(R.stock,load)}}}
   R.store={};R.owner='player';R.pid=pkeyOf(P);R.sell={};R.buy={};R.crew=[];R.eco=R.eco||[];delete R.was;delete R.rebel;devOf(R);R.name=`${DEF[sid].name} ${R.pst?'Station':'Depot'}`;
   if(typeof NDP!=='undefined'){R.ndp=S.T+NDP.t;R.grace=Math.max(R.grace||0,R.ndp)}
@@ -53,13 +66,14 @@ function dlBuy(P,key){if(!dlOn())return'No deeds are sold here.';const[t,sid]=St
   const why=dlWhy(P,R);if(why)return why;const seller=dlSeller(R),base=dlPrice(R),extra=t==='pws'?dlStoreVal(R):0,cost=base+extra,w=dlPayer(P);
   if(wallet(w).get()<cost)return`The deed costs ${fmt(cost)} cr: your ${w==='player'?'credits':'company treasury'} holds ${fmt(Math.floor(wallet(w).get()))}.`;
   const paid=transfer(w,seller,cost);if(paid!==cost){if(paid>0)transfer(seller,w,paid);return'The payment did not go through.'}
-  const k=pkeyOf(P),nm=DEF[sid].name;
+  const k=pkeyOf(P),nm=DEF[sid].name,src=w==='player'?' from your credits':` from your company treasury (${fmt(Math.floor(wallet(w).get()))} cr left)`;
   if(t==='bd'){dlDeeds().push({id:S.nextId++,sid,pid:k,T:S.T,st:S.stations[sid]?'wait':'hold',until:S.stations[sid]?0:S.T+DL.hold,paid:cost});
     try{chron(`A company bought the Compact's deed to ${nm}, held by the Brood.`,'',[])}catch(e){}
-    return`✓ The deed to ${nm} is yours: ${fmt(cost)} cr to the Freeport Compact. Once its Bloom Node is burned out, nobody but you may build there for ${Math.round(DL.hold/3600)} hours: bring a Depot Kit.`}
-  const prev=dlGive(R,P,t==='pws');
+    return`✓ The deed to ${nm} is yours: ${fmt(cost)} cr${src} to the Freeport Compact. Once its Bloom Node is burned out, nobody but you may build there for ${Math.round(DL.hold/3600)} hours: bring a Depot Kit.`}
+  const col=dlCol(R),prev=dlGive(R,P,t==='pws');
   try{chron(`${prev==='neutral'?`The rebels of ${nm} sold their deed`:`${sideName(prev)} sold ${nm}`} to a company.`,'',[prev])}catch(e){}
-  return`✓ ${R.name} is your company's: ${fmt(cost)} cr to ${seller==='neutral'?'the Freeport Compact':sideName(seller)}${t==='pws'?', its store included':', its store shipped back to the seller'}. New bases are protected for ${Math.round((typeof NDP!=='undefined'?NDP.t:0)/3600)} hours.`}
+  const cn=col&&col.owner==='player'?` and ${col.name}`:'';
+  return`✓ ${R.name}${cn} ${cn?'are':'is'} your company's: ${fmt(cost)} cr${src} to ${seller==='neutral'?'the Freeport Compact':sideName(seller)}${t==='pws'?', its store included':', its store shipped back to the seller'}. New bases are protected for ${Math.round((typeof NDP!=='undefined'?NDP.t:0)/3600)} hours.`}
 // a rebel deed costs the buyer a little standing with the rebels' old master
 {const o=dlGive;dlGive=function(R,P,withStore){const from=R&&R.rebel&&R.rebel.from;const r=o.apply(this,arguments);try{if(from&&FAC_IDS.includes(from))standAdd(from,-DL.rebelHit,'bought a rebel deed',P)}catch(e){}return r}}
 // ---- Brood deeds: dormant until the node is gone, then the hold
@@ -80,13 +94,29 @@ function dlHoldWhy(P,sid){const d=dlOn()&&dlHold(sid);return d&&d.pid!==pkeyOf(P
 VD_PROP.deed={k:'bmtable',hw:2.2,b:1.1};
 function dlBrokerAt(pl){if(!pl||!dlOn())return false;const R=S.stations[pl.sid];if(!R||String(pl.k)!=='st:'+pl.sid)return false;return(R.kind==='core'&&FAC_IDS.includes(R.owner)&&FAC_HOME(R.owner)===R.sid)||isFreeF(R)}
 {const o=vdVendors;vdVendors=function(pl){const v=o.apply(this,arguments);try{if(dlBrokerAt(pl)&&!v.some(x=>x.i===DL.vi))return v.concat([{i:DL.vi,kind:'deed',name:'Deed broker',sub:'titles to systems, bought and sold'}])}catch(e){console.error(e)}return v}}
-{const o=vdShopRoom;vdShopRoom=function(P,v){if(v&&v.kind==='deed')return false;return o.apply(this,arguments)}}
+// (Matt, 11 Dec 2026: "Deed broker needs a store in the bazaar") its store is in the market wing (a freeport's Bazaar, a power's
+// market floor): dlBazaar below. Where a place has no market wing, a shop of its own off the concourse or another room through a
+// door signed "Deed broker" (dlShop, as the other shops); failing that, the booth as before
+{const o=vdShopRoom;vdShopRoom=function(P,v,pref){if(v&&v.kind==='deed')return dlBazaar(P,v)||dlShop(P,v,pref||[]);return o.apply(this,arguments)}}
+// the market wing is hemmed in by other rooms, so its store is a storefront in the wing itself: it takes over the stall furthest
+// from the trading desk (the stall and its keeper go), a broker's desk where the stall stood, records cabinets against the wall
+// behind it and a "Deed broker" sign over it
+function dlBazaar(P,v){const m=P.rooms.market;if(!m)return false;const y=m.y||0,inM=q=>q.x>m.x0&&q.x<m.x1&&q.z>m.z0&&q.z<m.z1&&Math.abs((q.y||0)-y)<1;
+  const L=P.props.filter(q=>q.k==='stall'&&inM(q)).sort((a,b)=>b.x-a.x||a.z-b.z);const q=L[0];if(!q)return false;const yaw=q.yaw||0,s=Math.sin(yaw),c=Math.cos(yaw),x=q.x,z=q.z;
+  P.props=P.props.filter(o=>o!==q);P.sol=P.sol.filter(o=>!(Math.abs(o[0]-x)<1.2&&Math.abs(o[1]-z)<1.2&&Math.abs((o[4]||0)-y)<1));P.npc=P.npc.filter(n=>!(n.x!=null&&Math.hypot(n.x-x,n.z-z)<2&&!n.path));
+  iwVendorAt(P,VD_PROP.deed.k,x,z,y,yaw,{});try{for(const lx of[-1.7,1.7])P.prop('cabinet',x+lx*c-1.75*s,z-lx*s-1.75*c,y,yaw,{})}catch(e){}
+  P.sign(x-.6*s,y+3,z-.6*c,'Deed broker',{far:30,room:'market'});P.stn('vd'+v.i,x+s*1.9,z+c*1.9,y,x,z,v.name,v.sub,{vendor:1,vdi:v.i,perm:'all'});return true}
+function dlShop(P,v,pref){const D=VD_PROP.deed,first=['market','markt'],hs=first.concat(pref.filter(r=>!first.includes(r)),Object.keys(P.rooms).filter(r=>!first.includes(r)&&!pref.includes(r)&&!/^(hangar|slip|yard|deck2|stair|backroom|gunshop|kitshop|deedshop)/.test(r)));
+  const A=vdAnnex(P,hs,'deedshop','Deed broker',VD_ROOM.shop,'Deed broker')||vdAnnex(P,hs,'deedshop','Deed broker',[6,5.4,3.3],'Deed broker');if(!A)return false;
+  const R=A.R,s=Math.sin(A.yaw),c=Math.cos(A.yaw),cx=(R.x0+R.x1)/2,cz=(R.z0+R.z1)/2,half=(A.sd==='n'||A.sd==='s'?R.z1-R.z0:R.x1-R.x0)/2,bk=half-D.b-.45,x=cx-s*bk,z=cz-c*bk;
+  iwVendorAt(P,D.k,x,z,A.y,A.yaw,{});try{P.prop('cabinet',x-s*(D.b+.2)+c*1.9,z-c*(D.b+.2)-s*1.9,A.y,A.yaw,{});P.prop('cabinet',x-s*(D.b+.2)-c*1.9,z-c*(D.b+.2)+s*1.9,A.y,A.yaw,{})}catch(e){}
+  P.stn('vd'+v.i,x+s*1.9,z+c*1.9,A.y,x,z,v.name,v.sub,{vendor:1,vdi:v.i,perm:'all'});return true}
 function dlRow(R,here,P,own){const sid=R.sid,h=HOP[here]&&HOP[here][sid],pr=dlPrice(R),sv=dlBrood(R)?0:dlStoreVal(R),why=own?dlWhy(P,R):'',pl=typeof PLANETS!=='undefined'&&PLANETS[sid];
-  const what=dlBrood(R)?'held by the Brood':R.pst?`Station, level ${staLvl(R)}`:'Depot',st=dlBrood(R)?'':` · store ${fmt(Math.round(invMass(dStore(R))))} t`;
+  const what=dlBrood(R)?'held by the Brood':R.pst?`Station, level ${staLvl(R)}`:'Depot',st=dlBrood(R)?'':` · store ${fmt(Math.round(invMass(dStore(R))))} t`,col=dlCol(R),cs=col?` · with its colony ${col.name}, ${coStage(col)} of ${coPop(col)} people`:'';
   let btn='';if(own){btn=dlBrood(R)?`<button class="btn sm${why?'':' pri'}" type="button" data-lr="vd" data-arg="bd:${sid}"${why?' disabled':''}>Buy · ${fmt(pr)} cr</button>`
       :`<button class="btn sm${why?'':' pri'}" type="button" data-lr="vd" data-arg="pw:${sid}"${why?' disabled':''}>Buy · ${fmt(pr)} cr</button>${sv>0?` <button class="btn sm" type="button" data-lr="vd" data-arg="pws:${sid}"${why?' disabled':''}>With its store · ${fmt(pr+sv)} cr</button>`:''}`}
   else btn=`<span class="note" style="margin:0">at ${esc(FACTIONS[R.owner].short)}'s capital, ${esc(DEF[FAC_HOME(R.owner)].name)}</span>`;
-  return`<div style="display:flex;gap:8px;align-items:center;margin:0 0 6px;flex-wrap:wrap"><span style="flex:1;min-width:200px"><b>${esc(DEF[sid].name)}</b> <span class="note" style="margin:0">· ${esc(what)}${st}${pl?' · a planet':''} · ${h!=null?h+' jump'+(h===1?'':'s'):'?'}</span>${own&&why?`<div class="note" style="margin:0;color:var(--amber)">${esc(why)}</div>`:''}</span>${btn}</div>`}
+  return`<div style="display:flex;gap:8px;align-items:center;margin:0 0 6px;flex-wrap:wrap"><span style="flex:1;min-width:200px"><b>${esc(DEF[sid].name)}</b> <span class="note" style="margin:0">· ${esc(what)}${st}${pl?' · a planet':''}${esc(cs)} · ${h!=null?h+' jump'+(h===1?'':'s'):'?'}</span>${own&&why?`<div class="note" style="margin:0;color:var(--amber)">${esc(why)}</div>`:''}</span>${btn}</div>`}
 function dlHtml(H,pl){const P=S.player,R0=S.stations[pl.sid],fp=isFreeF(R0),here=pl.sid,w=dlPayer(P);
   let h=`<div class="c-title" style="font-size:19px">Deed broker · ${esc(pl.name)}</div><div class="c-sub" style="margin:4px 0 10px">${fp?'The Freeport Compact\'s registry: rebel systems and Brood-held systems':`${esc(FACTIONS[R0.owner].name)} sells its far systems`} · paid from your ${w==='player'?'credits':'company treasury'} (${fmt(Math.floor(wallet(w).get()))} cr)</div><div style="max-height:52vh;overflow:auto;text-align:left">`;
   const sec=(t,L,own,none)=>{h+=`<div class="h3" style="margin:8px 0 6px">${t}</div>`+(L.length?L.map(R=>dlRow(R,here,P,own)).join(''):`<div class="note" style="margin:0 0 6px">${none}</div>`)};
@@ -95,7 +125,7 @@ function dlHtml(H,pl){const P=S.player,R0=S.stations[pl.sid],fp=isFreeF(R0),here
     sec('Sold by the powers, at their capitals',dlList('power'),false,'No power has a system for sale.')}
   else sec(`${esc(FACTIONS[R0.owner].short)} systems for sale (${DL.hops}+ jumps from ${esc(DEF[pl.sid].name)})`,dlList('power').filter(R=>R.owner===R0.owner),true,'Nothing for sale: every system it holds is close to home.');
   const mine=dlDeeds().filter(d=>d.pid===pkeyOf(P)&&(d.st==='wait'||d.st==='hold'));if(mine.length)h+=`<div class="h3" style="margin:10px 0 6px">Your Brood deeds</div>`+mine.map(d=>`<div class="note" style="margin:0 0 4px">${esc(DEF[d.sid].name)}: ${d.st==='wait'?'waiting for the Bloom Node to burn':`yours to build in for ${fmtT(d.until-S.T)}`}</div>`).join('');
-  h+=`</div><div class="note" style="margin:8px 0 0">A deed gives you the base with its buildings and modules. Its store goes with it only if you pay for it; otherwise it is shipped to the seller. A power won't sell to anyone at war with it. New bases are protected for ${Math.round((typeof NDP!=='undefined'?NDP.t:0)/3600)} hours.</div>`;
+  h+=`</div><div class="note" style="margin:8px 0 0">A deed gives you the base with its buildings and modules, and the seller's colony in the system with its people, garrison and store (priced in). Its store goes with it only if you pay for it; otherwise it is shipped to the seller. A power won't sell to anyone at war with it. New bases are protected for ${Math.round((typeof NDP!=='undefined'?NDP.t:0)/3600)} hours.</div>`;
   return h+`${dockErr?`<div class="note" style="margin:10px 0 0;color:${/^✓/.test(dockErr)?'var(--good,#7fe3a0)':'var(--amber)'}">${esc(dockErr)}</div>`:''}<div class="act" style="justify-content:center;margin-top:10px"><button class="btn" type="button" data-lr="x">Close <kbd>F</kbd></button></div>`}
 {const o=vdHtml;vdHtml=function(H){try{const pl=vdPlace(H);if(pl&&H.vdi===DL.vi&&dlBrokerAt(pl))return dlHtml(H,pl)}catch(e){console.error(e)}return o.apply(this,arguments)}}
 {const o=vdBuy;vdBuy=function(arg){try{const[pk,vi,key]=String(arg).split('|');if(+vi===DL.vi){const pl=vdPlaceK(pk);if(!pl||!dlBrokerAt(pl))return'The broker is not here.';const R=S.stations[String(key).split(':')[1]];
