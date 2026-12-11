@@ -10045,7 +10045,8 @@ function driftLat(e){return clamp(Math.pow(DRIFT.ref/shipDriftMass(e),DRIFT.exp)
 // Varkesh design line) regains hull a few seconds after it was last hit; capitals more slowly, and off-screen too
 // (Matt, 11 Dec 2026: "Varkesh self healing hull should only start when out of combat") the repair waits 30 s clear of any hit
 // (capitals: of any fight, fightT), live and out of view alike; it was 8 s live and 32 s out of view
-const VK_REGEN={k:.004,cap:.0012,delay:30};
+// (Matt, 11 Dec 2026: "Half it's self repair") halved: fighters 0.2%/s, capitals 0.06%/s (were 0.4 and 0.12)
+const VK_REGEN={k:.002,cap:.0006,delay:30};
 function vkRegen(e){return e&&e.type==='ship'&&e.alive&&e.fac==='varkesh'&&e.side!=='pirate'&&e.side!=='brood'}
 {WORLD_H.on(null,o=>function(dt){const r=o.apply(this,arguments);try{if(W&&!NET.cl)for(const e of W.ents){if(!vkRegen(e)||W.t-e.lastHit<VK_REGEN.delay||!e.st||e.hull>=e.st.hull)continue;if(e.tok&&e.tok.fightT!=null&&S.T-e.tok.fightT<VK_REGEN.delay)continue;
   e.hull=Math.min(e.st.hull,e.hull+e.st.hull*(e.role==='frigate'?VK_REGEN.cap:VK_REGEN.k)*dt)}}catch(err){}return r},'103_factions');}

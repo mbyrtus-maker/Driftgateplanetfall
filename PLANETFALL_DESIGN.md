@@ -8088,3 +8088,6 @@ PC, 20 galaxies to 120 h on `main` with PR 88, against the donation run (cut at 
 - **Capital lives:** Varkesh destroyers and carriers live longer (median 0.4 and 0.3 h; past 2 h 8% and 10%, were 5–6%); the other powers' about as before. Capitals alive at h120: 2.2 / 2.7 / 1.9. Built per galaxy 1,526 (1,849 before).
 - About 834 retreats and 4,012 Alloy Plate of yard repair per galaxy; most capitals that retreat still die soon after.
 - **Reading:** with the free heal gone, Varkesh is the only power that also heals away from a yard, so its lead grew. Waiting on Matt.
+
+### Varkesh self-repair halved (Matt, 11 Dec 2026)
+Matt: "Half it's self repair", after the retreat check showed Varkesh's lead growing. `VK_REGEN`: fighters 0.2%/s (was 0.4), capitals 0.06%/s live and 0.6% a 10-s tick out of view (were 0.12%/s and 1.2%), still only after 30 s out of combat.
