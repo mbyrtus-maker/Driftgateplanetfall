@@ -8508,11 +8508,11 @@ Depot Kit join the galaxy then. A free hull moves no credits (the yard treats it
 as the level 1 kit's was. The ledger stays exact (tested).
 
 **The server now honours the package.** The persistent server builds each guest's pilot from its own record (`903_master.js`), which
-dropped the guest's picks, so no perk ever applied in the persistent galaxy. `1008_legperks.js` keeps the guest's picks from its
+dropped the guest's picks, so no perk ever applied in the persistent galaxy. `1011_legperks.js` keeps the guest's picks from its
 `newpilot` message and checks them with `legbPkg` against the Legend level the server works out from the pilot's achievements, so a
 guest can't pick above their level. Conqueror's spoils are still not carried (the persistent galaxy has no end).
 
-**Built:** `src/persist/1008_legperks.js` (the perk table, start effects, the free hulls, the level 2 Lair, the brand points, the
+**Built:** `src/persist/1011_legperks.js` (the perk table, start effects, the free hulls, the level 2 Lair, the brand points, the
 Unbound declaration, the start-screen and leaderboard choice for perk 4, the server's check). **Test:**
 `tools/tests/persist_legperks.py` (test copy; `DG_CHROME` for a Chromium path): the picker, a level 10 package (+1 Rating, +10,000,
 free hulls, three modules) with the ledger exact, a free Medium Fighter, the Unbound declaration, brand points, the server's check at
@@ -8530,3 +8530,28 @@ Matt, after the perks above: "Perks should now be additive so +2 +4 +5 to whatev
   with ✦ instead of a tick box.
 - **Reading chosen:** "+2 +4 +5" replaces the +1, +3, +4 of the first list. Tested in `persist_legperks.py` (level 10: Rating 10;
   level 5: Rating 7; a pilot at Rating 3 reaching level 1 in play goes to 5; the ledger exact).
+
+### Hairstyles for every bare head (11 Dec 2026)
+Matt sent reference sheets of low-poly hair (bobs, short cuts, braids, ponytails, buns, spiky, long and swept styles): "please fix
+all the people that aren't wearing helmets with their own unique styles when possible". Before, every bare-headed skinned person
+wore one of two hair shells cut from the body (`hair`, `hairlong`, tools/people.py) in one of four colours.
+- **Persistent test copy only** (`src/persist/1008_hair.js`, `HAIR`). Every person drawn without a helmet (walk-around people, the
+  drinkers who take their helmet off at the bar, the bare-headed pilots, the bridge crew) wears a low-poly hairstyle built from
+  the head it sits on and fixed to the head bone, like the helmet. The old shells are left off (`HAIR.on` false puts them back).
+- **Who gets what:** a seed from the person's identity: a named pilot by name (the same hair in every place), a person of a place
+  by the place's seed and their slot (as `iwCast` picks their role, so the same on every visit), the bridge crew by ship and seat.
+  The seed picks one of 20 families (buzz, crew, side part, quiff, spiky, mohawk, undercut, pixie, swept fringe, bob, lob,
+  shoulder length, long, ponytail, bun or top knot, one braid, two braids, space buns, curls, bald) by the body's own weights
+  (`HAIR.w`: the broader body more short cuts, the slighter more long styles; either can wear any), then a variant (fringe:
+  straight, swept or parted; part side, length, volume, strand jitter), the colour (ten natural shades, a tenth of them grey,
+  dyes by the place's style: a third of the Unbound, few in Varkesh) and a shade shift, so no two in a room match.
+- **How a style is built (`hrBuild`):** the skull is read from the body's head skin (radius by direction). Hair is a shell of 24
+  columns, each a profile from the crown to where that column ends (the hairline, a fringe, over the ears, the nape, or a fall that
+  hangs straight from the head's widest point, cut in pointed strand tips), with a darker inside layer joined at the tips so a fall has
+  thickness; 40 columns in strand clumps of 3 or 4 (thickest at each crest, parted between), 10 to 14 rings. Ponytails, braids, buns, curls, spikes and mohawk
+  fins go on top. Meshes are cached per body and variant.
+- **No clipping:** nothing goes inside the head; below the skull every point is pushed out of the body (neck, collar, jacket,
+  vest, pads within `HAIR.bodyX` of the middle; the arms left out) by `HAIR.margin` (2.4 cm, room for the head to turn). A fall
+  at the sides stops where it would meet the shoulder instead of being pushed over it; only long and shoulder-length hair lies
+  down the back.
+- Line-up: `tools/tests/hairlineup.py OUT [styles]` (on `test/index.html`); `docs/pr/hair_lineup.png`.
