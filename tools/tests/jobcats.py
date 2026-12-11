@@ -36,31 +36,37 @@ async def main():
     await pg.wait_for_timeout(500)
     tabs=await ev(TABS);print('types',tabs)
     keys=[t.split('=')[0] for t in tabs]
-    chk('the type row: Haul, Mine, Fight, Scout, Depot, Corvette',keys==['all','haul','mine','fight','scout','depot','corv'],keys)
+    chk('the type row: Haul, Mine, Fight, Scout, Depot, Corvette, no All',keys==['haul','mine','fight','scout','depot','corv'],keys)
     chk('the Corvette type counts its jobs in an interceptor',not tabs[-1].endswith(' 0'),tabs[-1])
     chk('an interceptor opens on Fight',await ev("jobFilter")=='fight',await ev("jobFilter"))
     subs=await ev(SUBS);print('fight filters',subs)
     sk=[t.split('=')[0] for t in subs]
-    chk('Fight has the filter row with Bounties and Brood',sk[:1]==['all'] and 'bounty' in sk and 'brood' in sk,sk)
+    chk('Fight has the filter row with Bounties and Brood','all' not in sk and 'bounty' in sk and 'brood' in sk,sk)
     await shot('jobs_fight.png')
     async def rows_of(ty):
       ids=await ev(ROWS)
       m=json.loads(await ev("(()=>{JB_CAT=true;jobSub='all';const L=jobsList(dockCtx(),S.player,[],true,true);JB_CAT=false;const m={};for(const j of L){m[j.id]=[j.ty,j._sub||'other'];if(j._ty0){j.ty=j._ty0;delete j._ty0}}return JSON.stringify(m)})()"))
       return ids,m
     for ty in ['fight','haul','mine','scout','depot','corv']:
-      await ev(f"(()=>{{dockClick('jfil','{ty}');return 1}})()");await pg.wait_for_timeout(200)
-      chk(f'{ty}: a new type starts on its All',await ev("jobSub")=='all')
+      await ev(f"(()=>{{if(jobFilter!=='{ty}')dockClick('jfil','{ty}');return 1}})()");await pg.wait_for_timeout(200)
+      chk(f'{ty}: a new type starts with no filter',await ev("jobSub")=='all')
       sk=[t.split('=')[0] for t in await ev(SUBS)]
       print(' ',ty,'filters',await ev(SUBS))
-      for k in sk[1:]:
+      for k in sk:
         await ev(f"(()=>{{dockClick('jsub','{k}');return 1}})()");await pg.wait_for_timeout(150)
         ids=await ev(ROWS);_,m=await rows_of(ty);await ev(f"(()=>{{jobSub='{k}';return 1}})()")
         bad=[i for i in ids if m.get(i,[None,None])!=[ty,k]]
         chk(f'{ty} / {k}: {len(ids)} rows, all of it',ids and not bad,bad[:3])
         if (ty,k) in (('fight','bounty'),('fight','brood'),('haul','deliver')):await shot(f'jobs_{ty}_{k}.png')
         if (ty,k)==('fight','bounty'):
+          await ev("(()=>{dockClick('jsub','bounty');return 1})()");await pg.wait_for_timeout(150)
+          chk('clicking the picked filter again turns it off',await ev("jobSub")=='all' and await ev("jobFilter")=='fight')
+          await ev("(()=>{dockClick('jsub','bounty');return 1})()");await pg.wait_for_timeout(150)
           t=await ev("(()=>[...document.querySelectorAll('#dock [data-act=jsel] b')].map(b=>b.textContent).join(' | '))()");chk('Unbound culls are under Fight / Bounties','Unbound cull' in t,t[:160])
       if ty=='corv':await shot('jobs_corv.png')
+    await ev("(()=>{if(jobFilter!=='corv')dockClick('jfil','corv');dockClick('jfil','corv');return 1})()");await pg.wait_for_timeout(150)
+    nall=len(await ev(ROWS));chk('clicking the picked type again shows every job',await ev("jobFilter")=='all' and nall>=sum(int(t.split(' ')[-1]) for t in tabs)-5,f'{await ev("jobFilter")} {nall} rows')
+    chk('no filter row with no type picked',await ev(SUBS)==[])
     chk('rows keep their own kind after drawing',await ev("(JOBS_LAST||[]).filter(j=>j._ty0).length")==0)
     chk('the game kinds are unchanged outside the board',await ev("Object.keys(JOB_TY).join(',')")=='haul,mine,fight,scout,depot,corv,cvesc',await ev("Object.keys(JOB_TY).join(',')"))
     # a bounty selected from the board is recorded as a fight job

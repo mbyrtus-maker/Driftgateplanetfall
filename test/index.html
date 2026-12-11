@@ -41164,7 +41164,7 @@ function fwDraw(H,rel,t){const Pl=H.Pl;if(!Pl||!Pl.props)return;if(!Pl._fw||Pl._
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'2205de5f9c',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'970ce170b2',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
@@ -42790,8 +42790,9 @@ function bxSipK(F,t){const P=BXC.sip,u=((t+(F.ph||0)*5.3)%P.per+P.per)%P.per;if(
 // Matt asked first for the Fight tab to become Bounties (with culls), Escorts, Raids, Guard and Brood, then (same day): "Actually split
 // it into two buttons, first button defaults to the ship type you have, Mine/Haul/Fight. Then you can filter or sort those jobs. The new
 // categories now become filters under fight. We'll look at other jobs filters next or create them where you see them."
-// So the board has two rows. The first is the job type (All, Haul, Mine, Fight, Scout, Depot, Corvette), opened on your hull's type
-// (a corvette opens on Corvette). The second filters the chosen type, with the Sort at its end; a filter shows only when it has jobs:
+// So the board has two rows. The first is the job type (Haul, Mine, Fight, Scout, Depot, Corvette), opened on your hull's type
+// (a corvette opens on Corvette). The second filters the chosen type (the Sort stays above the list); a filter shows only when it
+// has jobs. Neither row has an All button (Matt): nothing picked is all, and clicking the picked type or filter again turns it off.
 //   Fight     Bounties (bounties and culls, Wanted posters, the Dread Pirate, assassinations), Escorts (supply, refit-parts and maker
 //             convoys: the old separate Escort tab is folded in), Raids (convoy raids and plunder, strikes, interdiction, sabotage,
 //             capital hunts, outpost claims, air support for an attacker), Guard (Defend contracts, counter-attacks, guarding a miner,
@@ -42855,9 +42856,9 @@ JOBS_H.on(null,o=>function(){const out=o.apply(this,arguments);if(!JB_CAT||!Arra
 // the two rows, counted on every job (a job several powers offer counts once, as on the board)
 function jcBar(){const rows=JC_ALL.filter(j=>!(String(j.id).startsWith('bmr:')||j.bm)),seen=new Set(),U=[];for(const j of rows){const k=jbKey(j)||j.id;if(seen.has(k))continue;seen.add(k);U.push(j)}
   const n=f=>U.filter(f).length,btn=(act,k,lab,on,c)=>`<button class="cov${on?' on':''}" type="button" data-act="${act}" data-arg="${k}" aria-pressed="${on}">${lab} ${c}</button>`;
-  let h=`<div class="coviews jctype">${[['all','All'],...Object.entries(JOB_TY)].map(([k,lab])=>btn('jfil',k,lab,jobFilter===k,k==='all'?U.length:n(j=>j.ty===k))).join('')}</div>`;
-  const D=JOB_SUB[jobFilter];if(D){const T=U.filter(j=>j.ty===jobFilter),L=[['all','All '+(JOB_TY[jobFilter]||'').toLowerCase()],...D.filter(([k])=>T.some(j=>j._sub===k)||jobSub===k)];if(T.some(j=>!j._sub))L.push(['other','Other']);
-    h+=`<div class="coviews jcsub" style="margin-top:-4px;font-size:.92em;opacity:.95"><span class="lab" style="margin:0 6px 0 0;align-self:center">Filter</span>${L.map(([k,lab])=>btn('jsub',k,lab,jobSub===k,k==='all'?T.length:T.filter(j=>(j._sub||'other')===k).length)).join('')}</div>`}
+  let h=`<div class="coviews jctype">${Object.entries(JOB_TY).map(([k,lab])=>btn('jfil',k,lab,jobFilter===k,n(j=>j.ty===k))).join('')}</div>`;
+  const D=JOB_SUB[jobFilter];if(D){const T=U.filter(j=>j.ty===jobFilter),L=[...D.filter(([k])=>T.some(j=>j._sub===k)||jobSub===k)];if(T.some(j=>!j._sub))L.push(['other','Other']);
+    h+=`<div class="coviews jcsub" style="margin-top:-4px;font-size:.92em;opacity:.95"><span class="lab" style="margin:0 6px 0 0;align-self:center">Filter</span>${L.map(([k,lab])=>btn('jsub',k,lab,jobSub===k,T.filter(j=>(j._sub||'other')===k).length)).join('')}</div>`}
   return h}
 {const o=jbBoard;jbBoard=function(c,P){if(JB_BM||!S||S.unb)return o.apply(this,arguments);
   const T0=Object.assign({},JOB_TY),fresh=jbDefKey!==(P.cls+'|'+jbDockN);for(const k in JOB_TY)delete JOB_TY[k];Object.assign(JOB_TY,jcTypes(T0));JB_CAT=true;
@@ -42871,7 +42872,10 @@ function jcBar(){const rows=JC_ALL.filter(j=>!(String(j.id).startsWith('bmr:')||
     return h}
   finally{JB_CAT=false;for(const k in JOB_TY)delete JOB_TY[k];Object.assign(JOB_TY,T0);for(const j of JOBS_LAST||[])if(j._ty0){j.ty=j._ty0;delete j._ty0}}}}
 // the filter row's clicks; a new type starts on its All
-DOCKCLICK_H.on(null,o=>function(act,arg){if(act==='jsub'){jobSub=String(arg);jobSel=null;renderDock();return}if(act==='jfil'&&arg!==jobFilter)jobSub='all';return o.apply(this,arguments)},'987_jobcats');
+// (Matt, 11 Dec 2026: "Don't have all, default to all and if something is clicked a second time turn off that filter and go back to
+// all") no All buttons: nothing picked is all; clicking the picked type or filter again turns it off
+DOCKCLICK_H.on(null,o=>function(act,arg){if(act==='jsub'){jobSub=String(arg)===jobSub?'all':String(arg);jobSel=null;renderDock();return}
+  if(act==='jfil'&&!JB_BM&&String(arg)===jobFilter&&jobFilter!=='all'){jobFilter='all';jobSub='all';jobSel=null;renderDock();return}if(act==='jfil'&&arg!==jobFilter)jobSub='all';return o.apply(this,arguments)},'987_jobcats');
 
 //@src 17_main.js
 // ============================================================ main loop

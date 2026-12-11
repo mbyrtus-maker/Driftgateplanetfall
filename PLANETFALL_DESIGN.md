@@ -8381,3 +8381,7 @@ the game." Part of "Agreed: how a player power gets a system in a full galaxy". 
   another company's; not the Brood's or the Unbound's, so clearing the Brood is free) ends the protection of all their Depots.
 - The live game's 20-minute first-Depot grace (`484_freeminers.js`) is unchanged.
 - Test: `tools/tests/persist_newdepot.js`.
+Each job keeps its own kind outside the board. Test: `tools/tests/jobcats.py`.
+Then (Matt, same day): "Don't have all, default to all and if something is clicked a second time turn off that filter and go back to all."
+Neither row has an All button: no filter picked shows the type's every job, and clicking the picked type or filter again turns it off
+(the type row then shows every job). The type row still opens on your ship's type, as asked before.
