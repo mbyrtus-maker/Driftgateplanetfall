@@ -8183,6 +8183,10 @@ hotel room) now also loads at the pad, as the hotel notes always said. Test: `to
 The way out on a build without the fix: in the browser console, `__dg.ev("S.player.docked='col';undock()")` lifts off
 normally and tells the host.
 
+
+### A drinker's cup in the hand (11 Dec 2026)
+Matt: "The cup is clearly not in his hand." Seated drinkers in a bar had the cup drawn at the right hand bone's origin (the wrist) plus a fixed nudge, so it hung beside the closed fist. `895_walkpeople.js` now places it with `wpCupAt`: from the pose after the fingers curl, the four fingers' knuckles, the hand's line (wrist to knuckles) and the way the fingers curl (the palm's side); the cup sits 3 cm back from the knuckles and 3 cm out on the palm's side (`WKP.cup.back`, `WKP.cup.palm`), so the fingers wrap round it in every pose and build. `WKP.cup.on=false` puts it back at the wrist. Check: `tools/tests/cupgrip.py` (seated drinkers of four styles, before and after, front, quarter, side and mid-sip). Suit code (`940_suits.js`) untouched.
+
 ### Drop buttons in the job rows (Matt, 11 Dec 2026)
 Matt: "Move the drop button up into the jobs area on the right push the credits and time to the left". Each bounty and warrant
 row in the journal's Jobs section (Active tab, in flight and docked) now ends with its own Drop button at the far right, on the pay
