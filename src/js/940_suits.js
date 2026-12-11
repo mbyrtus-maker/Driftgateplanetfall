@@ -14,9 +14,11 @@
 //      scrap (the Unbound): the same pieces from mismatched salvage, every limb a different scrap colour like the helmet
 //  - the carry: the crate held against the chest, both arms under it, the forearms along its sides and the hands cupped
 //    under its bottom (palms up and in, fingers curled)
-// Those without a helmet (civilians, officers, bare-headed pilots, militia) and the stealth suit are unchanged.
+// SUITS.waist: the waist band in the trousers' colour with a slim belt on top, on everyone (it read as underwear).
+// Bare-headed pilots wear the flight suit with no helmet (SUITS.bare). Civilians, bar staff, officers, militia and the stealth
+// suit are unchanged.
 // SUITS.on=false (or ?suits=0) and WKP.carry2.on=false bring back the old clothes and the old carry.
-const SUITS={on:true};
+const SUITS={on:true,bare:true,waist:true};
 try{if(/[?&]suits=0/.test(location.search))SUITS.on=false}catch(e){}
 WKP.carry2={on:true,
   // the hands (from the chest, body frame: +x the person's left, +z ahead), the elbows' pull (out, down, back), the crate
@@ -29,7 +31,10 @@ function suTrade(role,room,vi){if(role!=='crew')return'';const r=String(room||''
   if(/eng|reactor|power/.test(r))return'eng';if(/drill|mine|ore|rock/.test(r))return'miner';if(/store|vault|cargo|dock/.test(r))return'cargo';
   if(/hangar|yard|craft|shop|bay/.test(r))return'mech';return['mech','eng','cargo','miner'][(vi|0)%4]}
 {const o=iwCast;iwCast=function(H,n){const f=o.apply(this,arguments);try{if(f&&f.L&&!f.L.trade)f.L.trade=suTrade(f.L.role,n.room,f.L.vi)}catch(e){}return f}}
-function suWho(L){return!!(SUITS.on&&L&&wpHelm(L)&&L.style!=='militia'&&!(typeof sgKit==='function'&&sgKit(L))&&L.kit!=='gateweave')}
+// bare-headed pilots (and the Unbound without a scrap helmet) wear the same suits, just with no helmet (Matt, 11 Dec 2026:
+// "Put these people in clothes like above as well, just without helmets"); civilians, bar staff and officers keep their clothes
+function suBare(L){return!!(SUITS.bare&&!wpHelm(L)&&(L.role==='pilot'||L.style==='unbound'))}
+function suWho(L){return!!(SUITS.on&&L&&(wpHelm(L)||suBare(L))&&L.style!=='militia'&&!(typeof sgKit==='function'&&sgKit(L))&&L.kit!=='gateweave')}
 // the kind of suit: 1 work, 2 flight, 3 armour, 4 scrap; the trade: 0 mechanic, 1 engineer, 2 loader, 3 miner
 function suKind(L){return L.style==='unbound'?4:L.role==='guard'?3:L.role==='pilot'?2:1}
 const SU_TR={mech:0,eng:1,cargo:2,miner:3};
@@ -43,13 +48,16 @@ function suTones(L){const T=hlTones(L),k=suKind(L),DK=[.11,.115,.13],acc=mixC(T.
   return{base:T.hc,pan,trim:acc,glow:T.lens,glove:scaleC(pan,.8),boot:scaleC(pan,.75),vest:tr===2?scaleC(DK,1.2):pan,pad:acc}}
 // the gear a suit wears (no hair under a helmet, no loose jacket over a fitted flight suit)
 {const o=wpParts;wpParts=function(L){if(!suWho(L))return o.apply(this,arguments);const k=suKind(L),tr=L.trade;
-  const p=['body','pants','boots'];if(k!==2)p.push('jacket');if(k===3||k===4||tr==='cargo'||tr==='miner'||k===2)p.push('vest');if(k===3||k===4||tr==='mech'||tr==='eng')p.push('pads');if(k!==2)p.push('knees');return p}}
+  const p=['body','pants','boots'];if(k!==2)p.push('jacket');if(k===3||k===4||tr==='cargo'||tr==='miner'||k===2)p.push('vest');if(k===3||k===4||tr==='mech'||tr==='eng')p.push('pads');if(k!==2)p.push('knees');if(!wpHelm(L))p.push('hair');return p}}
 // ---- the shader: the people's program gets the pattern (its vertex shader passes each point's region on; the fragment
 // shader paints by the rest-pose point and its normal)
 const SU_FS=`uniform vec4 uSu,uSj;uniform vec3 uSa,uSb,uSc,uSd;varying float vR;float suE=0.;
 bool suR(float k){return abs(vR-k)<.5;}
 float suBand(float v,float a,float b){return step(a,v)*step(v,b);}
-vec3 suPaint(vec3 c){if(uSu.x<.5)return c;
+vec3 suPaint(vec3 c){
+  // the waist band (region 5 round the hips) is in the trousers' colour but for a slim belt at its top: a broad band in the
+  // trim or jacket colour read as underwear showing through the trousers (Matt, 11 Dec 2026)
+  if(uSu.x<.5){if(uSu.z>.5&&suR(5.)&&abs(vO.x)<.3&&vO.y-uSj.x<.052)return uSa;return c;}
   vec3 p=vO,n=normalize(vON+1e-5);float ax=abs(p.x),sx=p.x>=0.?1.:-1.,ox=n.x*sx,pel=uSj.x,nek=uSj.y,kne=uSj.z,chs=mix(pel,nek,.62),k=uSu.x,tr=uSu.y,fr=step(.15,n.z);
   vec3 A=uSa,B=uSb,T=uSc,Lt=uSd,hv=mix(T,vec3(1.,.96,.82),.55),dk=A*.35;
   bool wk=k<1.5,fl=abs(k-2.)<.5,ar=abs(k-3.)<.5,sc=k>3.5;
@@ -73,6 +81,7 @@ vec3 suPaint(vec3 c){if(uSu.x<.5)return c;
     if(wk&&tr>.5&&tr<1.5)o=mix(o,hv,suBand(ax,.43,.465));
     if((wk||sc)&&abs(ax-.47)<.006)o=T*.8;
     return o;}
+  if(suR(5.)&&ax<.3&&uSu.z>.5){vec3 o=A;if(p.y-pel>.052){o=ar?B*.8:B*.7;if(fr>.5&&ax<.022)o=T;}return o;}
   if(suR(5.)||suR(6.))return T;
   if(suR(2.)){vec3 o=A;
     if(wk&&ox>.62)o=B;
@@ -98,10 +107,11 @@ vec3 suPaint(vec3 c){if(uSu.x<.5)return c;
 // the palette, and the pattern's uniforms (set here: the people's program is the one in use when wpDraw asks for the palette)
 {const o=wpPal;wpPal=function(F,out){const r=o.apply(this,arguments),g=WKP.gl,L=F&&F.L,u=g&&g.P&&g.P.u;
   if(!u||!u.uSu)return r;
-  if(!suWho(L)){G.uniform4f(u.uSu,0,0,0,0);return r}
+  const W=(WKP._bd||g.B[0]).b.W,wa=SUITS.waist?1:0;G.uniform4f(u.uSj,W.pelvis[1],W.neck_01[1],W.calf_l[1],Math.abs(W.hand_l[0]));
+  if(!suWho(L)){G.uniform4f(u.uSu,0,0,wa,0);G.uniform3f(u.uSa,out[6],out[7],out[8]);return r}
   const T=suTones(L),put=(i,c)=>{out[i*3]=c[0];out[i*3+1]=c[1];out[i*3+2]=c[2]};
   put(1,T.base);put(2,T.base);put(9,T.base);put(3,T.boot);put(4,T.glove);put(5,T.trim);put(6,T.trim);put(10,T.vest);put(11,T.pad);
-  const W=(WKP._bd||g.B[0]).b.W;G.uniform4f(u.uSu,suKind(L),SU_TR[L.trade]|0,0,0);G.uniform4f(u.uSj,W.pelvis[1],W.neck_01[1],W.calf_l[1],Math.abs(W.hand_l[0]));
+  G.uniform4f(u.uSu,suKind(L),SU_TR[L.trade]|0,wa,0);
   G.uniform3fv(u.uSa,T.base);G.uniform3fv(u.uSb,T.pan);G.uniform3fv(u.uSc,T.trim);G.uniform3fv(u.uSd,T.glow);return r}}
 // ---- the carry: the arms reach under the crate, then each hand is turned palm up and in under its bottom
 const _suR=new Float32Array(9);

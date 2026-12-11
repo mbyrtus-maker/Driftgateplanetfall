@@ -8257,3 +8257,10 @@ from the capital; flips up to Station level 3; a bought base keeps its defences 
   the master", and `274_regent.js`, the stand-in leader, for a declared faction). It runs, pays and defends the base; nothing new
   is needed for these routes.
 Persistent-server work waits on the project's milestones, so this is design until then.
+
+### Bare-headed pilots in flight suits, shoulder caps, and the waist band (Matt, 11 Dec 2026; looks only)
+Matt, of the bare-headed pilots in a station hall: "Put these people in clothes like above as well, just without helmets"; then "Spaces between back and shoulder plates. also underwear is bleeding through pants on almost everyone".
+- **Bare-headed pilots** (odd `vi`) and a bare-headed Unbound now wear the same suit as their helmeted kind (`940_suits.js`, `suBare`, switch `SUITS.bare`): the flight suit in the pilot's helmet tones, with their hair and no helmet. Civilians, bar staff, officers, militia and the stealth suit keep their clothes.
+- **Shoulder pads** (`tools/people.py`, `pads`, then `src/data/pplbin.html` rebuilt) are a cap over the top of the shoulder, from 70% of the shoulder joint's width out to 42% of the hand's reach, on the jacket's faces above the joint (on the arm, above its axis). They were a ring round the top of the upper arm that began 2 cm outside the vest's edge, so the bare shoulder showed between the back plate and the pad.
+- **The waist band** (region 5 at the hips, 5.5 cm deep) was a broad stripe in the trim (suits) or the jacket's second colour (everyone else), low on the hips: it read as underwear showing through the trousers. It is now in the trousers' colour, with a slim belt (its top 2.3 cm) in the suit's dark panel colour and a trim buckle at the front, or in the band's old colour on people without a suit (`SUITS.waist`; the people's shader, `uSu.z`).
+- Renders: `tools/tests/suits.py` (sets `bare_*`). Before/after pictures: `rolesuits/` in the project files.

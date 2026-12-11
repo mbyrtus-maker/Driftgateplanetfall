@@ -1,7 +1,7 @@
 # usage: DG_OUT=<folder> python3 tools/tests/suits.py   (DG_GAME=<file>, DG_CHROME=<chrome binary> optional)
 # Suits that match their helmets, and the box carry (11 Dec 2026, 940_suits.js). A line of helmeted people on a deck (crew in
 # their trades, pilots, guards of each power, the Unbound) and two crew carrying crates, before (SUITS.on false, WKP.carry2 off)
-# and after, from the front, a quarter, the side and the back, and the carriers close. Prints page errors.
+# and after, from the front (and, since 11 Dec, bare-headed pilots in flight suits without helmets: SUITS.bare), a quarter, the side and the back, and the carriers close. Prints page errors.
 import asyncio,json,os,sys
 from playwright.async_api import async_playwright
 from PIL import Image,ImageDraw
@@ -17,6 +17,8 @@ def side(parts,out,crop=None):
 # [style, role, vi, act, room]
 LINE_UP=[['halcyon','crew',0,'idle','hangar'],['varkesh','crew',1,'idle','eng'],['company','crew',3,'idle','store'],['freeport','crew',2,'idle','drill'],['ostrova','crew',0,'idle','yard'],
   ['halcyon','pilot',0,'idle','hall'],['varkesh','pilot',2,'idle','hall'],['halcyon','guard',0,'idle','defence'],['varkesh','guard',2,'idle','defence'],['ostrova','guard',1,'idle','defence'],['unbound','crew',0,'idle','yard'],['unbound','guard',1,'idle','defence']]
+# bare-headed pilots (odd vi) of each power, the companies and the freeports, a bare-headed Unbound, and a helmeted pilot beside them
+BARE=[['halcyon','pilot',1,'idle','hall'],['halcyon','pilot',3,'idle','hall'],['halcyon','pilot',0,'idle','hall'],['varkesh','pilot',1,'idle','hall'],['varkesh','pilot',3,'idle','hall'],['ostrova','pilot',1,'idle','hall'],['ostrova','pilot',3,'idle','hall'],['company','pilot',1,'idle','hall'],['freeport','pilot',3,'idle','hall'],['unbound','pilot',2,'idle','hall']]
 CARRY=[['company','crew',0,'carry','hangar'],['halcyon','crew',1,'carry','store'],['varkesh','crew',3,'carry','hangar']]
 LINE="""(()=>{const H=LR,yaw=%s,D=%s,sp=%s,W0=%s,pit=%s;
   if(!H._c0)H._c0=[H.x,H.z];const px=H._c0[0],pz=H._c0[1]+D;H.x=px+(window.__ox||0);H.z=pz-D;H.yaw=0;
@@ -48,14 +50,17 @@ async def main():
         px=Image.open(path[:-4]+'_try.png').convert('L').crop((0,0,1280,60)).tobytes();v=sum(px)/len(px)
         if best is None or v<best:best=v;os.replace(path[:-4]+'_try.png',path)
       if os.path.exists(path[:-4]+'_try.png'):os.remove(path[:-4]+'_try.png')
-    async def setOn(on):await ev("(()=>{if(typeof SUITS==='object')SUITS.on=%s;if(WKP.carry2)WKP.carry2.on=%s;return 1})()"%(on,on))
+    async def setOn(on,bare=False):
+      if bare:await ev("(()=>{SUITS.on=true;SUITS.bare=%s;return 1})()"%on);return
+      await ev("(()=>{if(typeof SUITS==='object'){SUITS.on=%s;SUITS.bare=%s}if(WKP.carry2)WKP.carry2.on=%s;return 1})()"%(on,on,on))
     sets=[('front',0,4.6,.62,LINE_UP,-.05,3.1,(0,170,1280,760)),('quarter',-.7,4.6,.62,LINE_UP,-.05,3.1,(0,170,1280,760)),('back',3.14,4.6,.62,LINE_UP,-.05,3.1,(0,170,1280,760)),
-      ('carry_quarter',-.7,2.4,1.1,CARRY,-.15,1.3,(140,120,1140,760)),('carry_side',1.45,2.4,1.1,CARRY,-.15,1.3,(140,120,1140,760)),('carry_front',0,2.4,1.1,CARRY,-.15,.4,(140,120,1140,760))]
+      ('carry_quarter',-.7,2.4,1.1,CARRY,-.15,1.3,(140,120,1140,760)),('carry_side',1.45,2.4,1.1,CARRY,-.15,1.3,(140,120,1140,760)),('carry_front',0,2.4,1.1,CARRY,-.15,.4,(140,120,1140,760)),
+      ('bare_front',0,3.8,.72,BARE,-.05,3.1,(0,140,1280,760)),('bare_quarter',-.7,3.8,.72,BARE,-.05,3.1,(0,140,1280,760)),('bare_back',3.14,3.8,.72,BARE,-.05,3.1,(0,140,1280,760))]
     only=os.environ.get('ONLY')
     for tag,yaw,D,sp,W0,pit,tf,crop in sets:
       if only and only not in tag:continue
       for on in(['false','true'] if not os.environ.get('AFTER_ONLY') else ['true']):
-        await setOn(on);await shot(os.path.join(OUT,'_su_%s_%s.png'%(tag,on)),(yaw,D,sp,json.dumps(W0),pit,tf))
+        await setOn(on,tag.startswith('bare'));await shot(os.path.join(OUT,'_su_%s_%s.png'%(tag,on)),(yaw,D,sp,json.dumps(W0),pit,tf))
       if os.environ.get('AFTER_ONLY'):os.replace(os.path.join(OUT,'_su_%s_true.png'%tag),os.path.join(OUT,'suits_%s.png'%tag));continue
       side([(os.path.join(OUT,'_su_%s_false.png'%tag),'BEFORE'),(os.path.join(OUT,'_su_%s_true.png'%tag),'AFTER')],os.path.join(OUT,'suits_%s.png'%tag),crop)
     for f in os.listdir(OUT):
