@@ -8128,3 +8128,21 @@ Matt: "All the clothes on all the people need to match their helmets now", with 
 - **Unchanged:** people without a helmet (civilians, officers, bare-headed pilots, militia), the stealth suit, gate-weave.
 - **The carry** (`WKP.carry2`): the crate (now 0.3 m) sits against the chest, the elbows pulled back and out, the forearms along its sides and each hand turned palm up and in under its bottom edge with the fingers curled under it (the old carry held it out in front by its sides with the arms inside the crate). `wpIK` takes an elbow pull (`ik.pole`).
 - Switches: `SUITS.on=false` or `?suits=0`; `WKP.carry2.on=false`. Before/after renders: `tools/tests/suits.py`.
+
+### A corvette in a walk-around hangar carries its module pods (Matt, 11 Dec 2026)
+Matt, with a picture of his Chancel on its cradle in a hangar on foot: "Probably shouldn't see a hole where my hangar is". The
+ship drawn in a walk-around hangar (a station's public berths, the Lair, your Depot or Station, a capital's hangar) was built
+from its line and class alone, so a corvette was drawn with its three sockets empty: where the Hangar Bay and the other pods
+sit there was a gap in the hull you could see the hangar wall through. `lrHull` now takes the ship (or its record): your own
+ship passes itself, the Lair's berthed ship and the ships stored at your Depot pass their record's fit (`cvm`). Graphics only.
+*Superseded: Matt meant a missing wall, see "The hangar wing's second deck gets its west wall" below.* The missing pods were a real bug too and stay fixed.
+
+### The hangar wing's second deck gets its west wall (Matt, 11 Dec 2026)
+Matt, on the same picture: "no from the shipyard I can see into my hangar, the hole is there's no wall where there should be
+one". At a Station with the hangar building (and at the powers' stations), the crew room looks through a window onto the
+Second deck, where crews' and visitors' ships stand on pads. The deck was built with no west wall at all (`no:{w:1}`), on the
+idea that the crew room closed that side, but the deck runs about 120 m long and the crew room is 10 m: past it the deck stood
+open, beside the storage wing and out into the shipyard's slip, so from the yard overlook you looked straight into it (the
+ship lifting off its pad in Matt's picture). The deck also ran through the storage wing. Now (`685_depotroom.js`) the deck has
+its west wall, open only behind the crew room's window, and the crew room is as wide as the storage wing when that is built, so
+the deck stands clear of it. The deck still reaches into the slip's open space; from the yard it now reads as a closed block.

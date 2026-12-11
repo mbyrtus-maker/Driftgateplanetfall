@@ -77,13 +77,15 @@ function lrPlan(lv,dm){dm=dm||{hw:0,hl:0,top:0};const key=lv+'|'+dm.hw+'|'+dm.hl
   return LR_PLAN[key]=P}
 // the hull standing on a cradle: its mesh, how big it is drawn (true size if the spot holds it) and what it takes up
 function lrBox(m){if(m._lrb)return m._lrb;const d=m.data,b=[1,.3,1,-.3];if(d&&d.length>30){let x=0,z=0,y0=9,y1=-9;for(let i=0;i<d.length;i+=10){x=Math.max(x,Math.abs(d[i]));z=Math.max(z,Math.abs(d[i+2]));y0=Math.min(y0,d[i+1]);y1=Math.max(y1,d[i+1])}b[0]=x;b[1]=y1;b[2]=z;b[3]=y0}return m._lrb=b}
-function lrHull(fac,cls,rad){let m=null;try{m=shipMesh(fac,cls)}catch(e){}if(!m||!m.hull)return null;const b=lrBox(m.hull),s=rad*1.25,d=m.hull.data,lim=b[3]+1.5/s;let lw=0,ll=0;
+// e (optional): the ship or its record, so a corvette is drawn with its own module pods (Matt, 11 Dec 2026: "Probably
+// shouldn't see a hole where my hangar is": the parked corvette showed bare sockets where its Hangar Bay and other pods sit)
+function lrHull(fac,cls,rad,e){let m=null;try{m=shipMesh(fac,cls,e)}catch(err){}if(!m||!m.hull)return null;const b=lrBox(m.hull),s=rad*1.25,d=m.hull.data,lim=b[3]+1.5/s;let lw=0,ll=0;
   // what of it a walker would run into: the part of the hull within head height of the deck
   if(d)for(let i=0;i<d.length;i+=10)if(d[i+1]<lim){lw=Math.max(lw,Math.abs(d[i]));ll=Math.max(ll,Math.abs(d[i+2]))}if(!lw){lw=b[0]*.2;ll=b[2]*.9}
   return{m,s,hw:b[0]*s,hl:b[2]*s,y:.95-b[3]*s,top:.95+(b[1]-b[3])*s,lw:Math.max(1.2,lw*s),ll:Math.max(2,ll*s)}}
-function lrMine(){const p=W.player;try{return lrHull(meshFac(p),p.cls,p.st.radius)}catch(e){lrErr(e);return null}}
+function lrMine(){const p=W.player;try{return lrHull(meshFac(p),p.cls,p.st.radius,p)}catch(e){lrErr(e);return null}}
 function lrBerthed(L){const P=S.player;if((L.lvl||1)<2||!lrOwner(L))return null;const R=lairBerthRec(L);if(!R)return null;
-  try{let fac=P.faction;try{fac=meshFac({side:'player',fac:W.player.fac,cls:R.cls,tiers:R.tiers,tune:R.tune})}catch(e){}return lrHull(fac,R.cls,shipStats(P.faction,R.cls,R.tiers,R.tune).radius)}catch(e){lrErr(e);return null}}
+  try{let fac=P.faction;try{fac=meshFac({side:'player',fac:W.player.fac,cls:R.cls,tiers:R.tiers,tune:R.tune})}catch(e){}return lrHull(fac,R.cls,shipStats(P.faction,R.cls,R.tiers,R.tune).radius,R.cls==='corvette'?{cvm:R.cvm}:null)}catch(e){lrErr(e);return null}}
 // the stations of the place as it stands now (they follow the level, your hull's size and who you are)
 function lrStations(H){const Pl=H.Pl,F=Pl.F,L=H.L,own=lrOwner(L),st=[],me=H.me||{hw:6,hl:8,lw:1.6,ll:6};const S1=(id,x,z,y,name,sub,o)=>{const f=lrFloorAt(Pl,x,z,y);st.push(Object.assign({id,x,z,y,name,sub,room:f?f.room:'hangar'},o||{}))};
   H.rampAt={x:Pl.ship.x+me.lw+1.5,z:Pl.ship.z+Math.min(me.hl*.5,me.ll*.6)};
