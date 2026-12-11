@@ -8613,3 +8613,43 @@ pilots and companies (`487_colcrew.js`, "crews come from colonies"; *Superseded*
   for cash). Colonies still raise recruits, which nothing uses now; recruits already aboard or ashore are unused. No goods move.
 - The AI powers never hired through `crewHire`: unchanged.
 - Test: `tools/tests/persist_recruitnest.py` (all pass, ledger exact).
+
+### The company overseer: an AI CEO for every company (Matt, 11 Dec 2026; built in the persistent test copy)
+Matt: "I think we only put the AI overseer on a faction. We will need it for a company as well. It essentially functions as a CEO
+of a maker." Then: "When declaring a faction both roles will need to be filled as well."
+- **What there was:** only a declared faction had a stand-in (`274_regent.js`), and only if its founder appointed one. An
+  undeclared company kept its crews mining, hauling and guarding while its pilot was offline (`130_depots.js` `crewTick`), and
+  paid wages from its treasury, but nobody decided anything: lost crews stayed lost, laid-up crews stayed laid up, nobody answered
+  an attack. The "AI overseer" in the declared-faction notes and the clocks table was designed, not built.
+- **Every company with a base has an overseer** (`src/persist/1040_overseer.js`, `P.ovs`): a name, one of the makers' CEO traits
+  (`CE.ceos`: Penny-pincher, Premium, Innovator, Expansionist, Cautious, Generous, Discounter, Restless), a reserve (a share of
+  the treasury it never spends below; 25% by default) and its hours (while you're offline, or always, while you fly too). One is
+  appointed for you, with a random trait, the first time your company has a base; change it on the Allegiance tab ("Company
+  overseer (your CEO)").
+- **On duty:** while its pilot is offline on the server (the same offline list as the pilot clocks, `pclkOffline`), or has left
+  a hosted game; while a declared faction's stand-in holds the faction (Sleep); and at all times if set to "always". When the
+  pilot comes back it hands back and its report pops up once (also kept on the Allegiance tab until dismissed).
+- **What it does** (each through the game's own actions, so the ledger stays exact and money comes from the company treasury):
+  - Crews: hires back crews lost (unpaid wages, wrecks) at their base, in the same hulls; hiring still needs recruits, and a
+    hire it can't make is reported once. Laid-up crews get a standing buy order for 20 Alloy Plate, and if no trader brings it in
+    10 minutes, a supply job for it.
+  - Store: ore over 300 t with no order on it is listed for sale, keeping 150.
+  - Production: a brand part a base sells is rebuilt from that base's own store up to the keep level + 2 (Expansionist + 4),
+    within the base's grade cap (as the workshop builds it), leaving two hours of the crews' Alloy Plate in the store.
+  - Prices: Premium prices the base markets 15% higher, Discounter 10% lower, while on duty (`R.mg`, put back at hand-back).
+  - Jobs: the supply job above, and a guard job for a base under attack that has no guard crews and no capitals.
+  - Defence: a base under attack calls its working crews home to guard it and sends the company's capitals; they go back to
+    work two minutes after the attack ends (a Cautious CEO keeps them on guard).
+  - Treasury: never below the reserve. Cautious keeps at least 6 hours of wages; Penny-pincher keeps at least 40% and hires back
+    only what was lost. Expansionist fills hangars (a miner if the system has rock, else a hauler, while 6 hours of wages stay
+    above the reserve) and adds Station buildings when the store has the materials. Innovator funds the brand's next R&D grade
+    for a line a base sells, when the treasury holds twice its cost above the reserve. Restless acts every minute (others every
+    two). Generous bids fast on jobs; Penny-pincher and Discounter bid low.
+- **A declared faction fills both roles:** declaring appoints a stand-in leader (Cautious, Industrious, 50% reserve, no idle
+  hand-over) if there is none, and the overseer if there is none; a faction declared before this gets its stand-in on the next
+  tick. While both are in charge the stand-in keeps diplomacy and defence, and the overseer runs the company: the stand-in's own
+  economy step (`rgEcon`) stands down, and its Industrious leaning (buildings) is carried out by the overseer.
+- **Not yet:** colonies' crews (`487_colcrew.js`) aren't rehired by the overseer; dividends to the pilot (a maker's Generous
+  CEO pays them) aren't paid.
+- Test: `tools/tests/persist_overseer.py` (16 checks, ledger exact); `persist_server.js` passes. `regent.py` on the test copy
+  fails the same two crew checks as on `main` (hiring now needs recruits).

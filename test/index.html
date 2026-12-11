@@ -41176,7 +41176,7 @@ function fwDraw(H,rel,t){const Pl=H.Pl;if(!Pl||!Pl.props)return;if(!Pl._fw||Pl._
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'5834cfe88a',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'a313232307',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
@@ -44004,6 +44004,149 @@ const PJF_GOODS=['fe','cu','ir','au','nu','xc','plate','wire','coil','lattice','
 // a colony's Post a job (its store is the colony's own; it labels Haul "Sell from its store" already)
 {const o=ccPostHtml;ccPostHtml=function(P,c){const g=CC.goods.filter(k=>ITEMS[k]),R={sid:c.sid,stock:c.store||{}};if(!['supply','haul','guard'].includes(pjForm.kind))pjForm.kind='supply';if(!CC.goods.includes(pjForm.item))pjForm.item='food';
   try{pjfFix(R,g)}catch(e){console.error(e)}const h=o.apply(this,arguments);try{return pjfPatch(h,R,g)}catch(e){console.error(e);return h}}}
+
+// ==== The company overseer: an AI CEO for a pilot's company (Matt, 11 Dec 2026; persistent test copy only)
+// Matt: "I think we only put the AI overseer on a faction. We will need it for a company as well. It essentially functions as a
+// CEO of a maker." and "When declaring a faction both roles will need to be filled as well." Until now only a declared faction
+// had a stand-in (274_regent.js), and only if its founder appointed one; an undeclared company's crews kept working on their
+// own while its pilot was offline (130_depots.js crewTick), but nobody hired, ordered, priced, posted jobs or answered an attack.
+// See "The company overseer: an AI CEO for every company" in PLANETFALL_DESIGN.md.
+//   - Every company with a base has an overseer (P.ovs): a name, one of the makers' CEO traits (325_corp.js CE.ceos), a reserve
+//     (a share of the treasury it never spends below) and its hours (while you're offline, or always). One is appointed for you
+//     the first time it is needed; change it on the Allegiance tab.
+//   - It is on duty while its pilot is offline on the server (or has left a hosted game), while a declared faction's stand-in
+//     holds the faction (Sleep), and at all times if set to "always". It hands back when the pilot returns, with a report.
+//   - Duties (each through the game's own actions, so the ledger stays exact and the money comes from the company treasury):
+//     crews: hires back crews lost (wages, wrecks) and orders Alloy Plate for laid-up crews, posting a supply job if no trader
+//     brings it; store: lists surplus ore for sale; production: keeps the brand parts a base sells restocked from its own store;
+//     prices: Premium and Discounter set the base markets' margin (+15%, -10%) while on duty; jobs: posts supply and guard jobs;
+//     defence: calls crews home to guard a base under attack, sends the company's capitals, posts a guard job; treasury: never
+//     below the reserve (a Cautious CEO keeps at least 6 hours of wages, a Penny-pincher hires back only what was lost).
+//     Expansionist fills hangars and adds Station buildings; Innovator funds the brand's next R&D grade; Restless acts every minute.
+//   - A declared faction fills both roles: declaring appoints the stand-in leader (if none) and the overseer (if none). While both
+//     are in charge the stand-in keeps diplomacy and defence, and the overseer runs the company (the stand-in's own economy step,
+//     rgEcon, stands down; its Industrious and Mercantile leanings are honoured by the overseer).
+const OV={econ:120,restless:60,calm:120,logMax:80,surplus:300,keep:150,shelf:2,shelfX:4,plate:20,plateWait:600,cautiousH:6,
+  names:['Vera Antell','Dorian Pask','Hollis Crane','Nadia Ferro','Teodor Lusk','Wynne Harrow','Calla Brisk','Emeric Sand','Ines Oaro','Bram Ketter']};
+const OV_TXT={'Penny-pincher':'hires back only what was lost; bids low on jobs; keeps a deeper reserve',Premium:'prices your markets 15% higher',
+  Innovator:'funds your brand\'s next R&D grade when the treasury allows',Expansionist:'fills your hangars and adds Station buildings',
+  Cautious:'keeps 6 hours of wages back; calls crews home at any attack and keeps them there; bids fast on guard jobs',
+  Generous:'bids fast on every job it posts',Discounter:'prices your markets 10% lower to move goods',Restless:'acts every minute, not every two'};
+function ovBases(P){return myDepots(P)}
+function ovCan(P){return!!(P&&coReady(P)&&!S.unb&&!S.training&&ovBases(P).length)}
+function ovOf(P){if(!ovCan(P))return null;if(!P.ovs)P.ovs={name:pick(OV.names),trait:pick(CE.ceos),reserve:.25,mode:'off',auto:1};return P.ovs}
+function ovHas(P,t){return!!(P&&P.ovs&&P.ovs.trait===t)}
+function ovName(P){return(P&&P.ovs&&P.ovs.name)||'Your overseer'}
+function ovTreas(P){return coFunded(P)?(S.econ.treasury[P.co.w]||0):P.credits}
+function ovSpend(P,n){const A=P.ov;return!!A&&ovTreas(P)-n>=A.floor}
+function ovLog(P,msg,kind){const A=P.ov;if(!A)return;A.log.push({T:S.T,msg,kind:kind||'info'});if(A.log.length>OV.logMax)A.log.shift()}
+function ovWageH(P){let n=0;for(const R of ovBases(P))n+=(R.crew||[]).length;return n*DEP.wage}
+// why the overseer is in charge now ('' if it isn't)
+let OV_OFF=null;
+function ovDuty(P){if(!ovCan(P))return'';const k=pkeyOf(P);
+  if(MP.server&&isMe(k))return'';
+  if(OV_OFF&&OV_OFF.has(k))return'away';
+  if(NET.host&&!MP.server&&P!==S.player&&P.off)return'away';
+  if(P.asleep)return'sleep';
+  if(P.ovs&&P.ovs.mode==='always')return'always';return''}
+function ovStart(P,by){const s=ovOf(P);if(!s||P.ov)return;const t0=ovTreas(P);
+  let floor=Math.round(t0*clamp(+s.reserve||0,0,.9));if(s.trait==='Cautious')floor=Math.max(floor,Math.min(t0,OV.cautiousH*ovWageH(P)));if(s.trait==='Penny-pincher')floor=Math.max(floor,Math.round(t0*.4));
+  P.ov={by,T0:S.T,cr0:t0,floor,sys0:ovBases(P).length,log:[],hp:{},hit:{},crew0:{},mg0:{},plateT:{},next:S.T+20};
+  for(const R of ovBases(P)){P.ov.crew0[R.sid]=(R.crew||[]).map(c=>c.cls);const mk=s.trait==='Premium'?1.15:s.trait==='Discounter'?.9:0;if(mk){P.ov.mg0[R.sid]=R.mg==null?null:R.mg;R.mg=mk}}
+  ovLog(P,`${ovName(P)} (${s.trait}) takes charge of ${coName(P)}${by==='away'?' while you are offline':by==='sleep'?' while your stand-in holds the faction':''}.`,'good')}
+function ovEnd(P){const A=P.ov;if(!A)return;
+  for(const R of ovBases(P)){for(const c of R.crew||[])if(c.ovJob){if(c.job==='guard')c.job=c.ovJob;delete c.ovJob}if(R.sid in A.mg0){if(A.mg0[R.sid]==null)delete R.mg;else R.mg=A.mg0[R.sid]}}
+  if(A.by!=='always')P.ovRep={name:ovName(P),trait:P.ovs?P.ovs.trait:'',by:A.by,T0:A.T0,T1:S.T,dur:S.T-A.T0,cr0:A.cr0,cr1:ovTreas(P),sys0:A.sys0,sys1:ovBases(P).length,log:A.log.slice()};
+  P.ov=null}
+// ---- the overseer's turn (host, inside runAs for a guest)
+function ovTick(P){const A=P.ov;if(!A)return;
+  {const now=ovBases(P).map(R=>R.sid);for(const sid of A.have||now)if(!now.includes(sid))ovLog(P,`✕ ${DEF[sid].name}: your ${A.haveN&&A.haveN[sid]||'base'} was lost.`,'bad');A.have=now;A.haveN=Object.fromEntries(ovBases(P).map(R=>[R.sid,R.pst?'Station':'Depot']))}
+  if(!P.asleep)ovDefend(P);
+  if(S.T>=A.next){A.next=S.T+(ovHas(P,'Restless')?OV.restless:OV.econ);ovEcon(P)}}
+function ovBid(P,guard){return ovHas(P,'Penny-pincher')||ovHas(P,'Discounter')?(guard&&ovHas(P,'Cautious')?'fast':'low'):ovHas(P,'Generous')||(guard&&ovHas(P,'Cautious'))?'fast':'medium'}
+function ovOpenJob(P,sid,kind,item){const k=pkeyOf(P);return pjList().some(j=>j.pid===k&&j.sid===sid&&j.kind===kind&&j.state!=='done'&&(item==null||j.item===item))}
+function ovPost(P,R,kind,item,n){const bid=ovBid(P,kind==='guard'),mean=pjMean(kind,R,item,n),cost=Math.round(mean*PJB.bids[bid]);if(!ovSpend(P,cost))return'';
+  const m=pjPost(P,`${R.sid}:${kind}:${item||''}:${n||0}:${bid}`);if(String(m).startsWith('✓'))ovLog(P,`${R.name}: ${m.replace(/^✓\s*/,'')}`,'info');return m}
+function ovDefend(P){const A=P.ov;
+  for(const R of ovBases(P)){const h0=A.hp[R.sid];A.hp[R.sid]=R.hull;const by=rgHitBy(R);if(!(by||(h0!=null&&R.hull<h0-Math.max(1,(R.hMax||1000)*.005))))continue;
+    const who=by&&by!=='unknown'?by:A.hit[R.sid]&&A.hit[R.sid].by||null,first=!A.hit[R.sid]||S.T-A.hit[R.sid].last>OV.calm;A.hit[R.sid]={by:who,last:S.T};if(!first)continue;
+    const out=[],cr=(R.crew||[]).filter(c=>c.job!=='guard'&&c.job!=='run'&&!c.laid);for(const c of cr){c.ovJob=c.job;c.job='guard'}if(cr.length)out.push(`${cr.length} crew${cr.length>1?'s':''} called home to guard it`);
+    const caps=rgCaps(P);for(const t of caps)zmOrder(P,'patrol',`${t.id}:${R.sid}`);if(caps.length)out.push(`${caps.map(t=>t.name).join(', ')} sent to defend it`);
+    ovLog(P,`⚠ ${R.name} is under attack${who?` by ${who==='brood'?'the Brood':who==='pirate'?'the Unbound':FACTIONS[who]?FACTIONS[who].short:who}`:''}. ${out.length?out.join('; ')+'.':'Nothing of yours is near enough to help.'}`,'bad');
+    if(!(R.crew||[]).some(c=>c.job==='guard'&&!c.laid)&&!caps.length&&!ovOpenJob(P,R.sid,'guard'))ovPost(P,R,'guard',null,0)}
+  for(const sid in A.hit){const H=A.hit[sid];if(S.T-H.last<OV.calm||H.done)continue;H.done=1;const R=S.stations[sid];if(!R)continue;
+    if(!ovHas(P,'Cautious'))for(const c of R.crew||[])if(c.ovJob){if(c.job==='guard')c.job=c.ovJob;delete c.ovJob}
+    ovLog(P,`${R.name} holds: the attack is over${ovHas(P,'Cautious')?' (its crews stay on guard)':''}.`,'good');delete A.hit[sid]}}
+// a hire that can't be made (no recruits, the hangar full) is reported once a base until it next succeeds
+function ovWhy(P,R,m){const A=P.ov,w=(A.why=A.why||{});if(w[R.sid]===m)return;w[R.sid]=m;ovLog(P,`${R.name}: couldn't hire. ${String(m)}`,'warn')}
+function ovHireCls(P,R){const rock=S.sectors[R.sid]&&S.sectors[R.sid].ast.some(a=>!a.rift&&!a.comet&&oreTotal(a)>0);
+  const L=rock?['dredger','prospector','skiff']:['bulker','freighter','courier'];return L.find(c=>CLASSES[c]&&hullRatingOK(P,c))||null}
+function ovEcon(P){const A=P.ov,N=brSlot(P),order=['hangar','defence','storage','forge','market','yard'].filter(k=>STA.B[k]),grow=ovHas(P,'Expansionist')||rgHas(P,'Industrious');
+  for(const R of ovBases(P)){R.buy=R.buy||{};R.sell=R.sell||{};R.stock=R.stock||{};
+    // laid-up crews: a standing order for Alloy Plate, and a supply job if no trader has brought it in 10 minutes
+    if((R.crew||[]).some(c=>c.laid)){if(!(R.buy.plate>0)){R.buy.plate=OV.plate;A.plateT[R.sid]=S.T;ovLog(P,`${R.name}: crews laid up for want of Alloy Plate; a buy order for ${OV.plate} is posted.`,'info')}
+      else if(S.T-(A.plateT[R.sid]||S.T)>=OV.plateWait&&!ovOpenJob(P,R.sid,'supply','plate')){A.plateT[R.sid]=S.T;ovPost(P,R,'supply','plate',OV.plate)}}
+    // crews lost (wages unpaid or ships destroyed) are hired again when the money is there
+    const was=(A.crew0[R.sid]||[]).slice();for(const c of(R.crew||[]).map(c=>c.cls)){const i=was.indexOf(c);if(i>=0)was.splice(i,1)}
+    for(const cls of was){const pr=Math.max(800,hullPrice(cls));if(!ovSpend(P,pr))break;const m=crewHire(R,P,cls);if(String(m).startsWith('✓')){ovLog(P,`${R.name}: hired a new ${CLASSES[cls].name} crew (${fmt(pr)} cr).`,'info');A.crew0[R.sid]=(R.crew||[]).map(c=>c.cls)}else{ovWhy(P,R,m);break}}
+    // Expansionist: a full hangar, while six hours of wages for the larger roster stay above the reserve
+    if(grow&&!ovHas(P,'Penny-pincher')&&(R.crew||[]).length<crewCap(R)){const cls=ovHireCls(P,R),pr=cls?Math.max(800,hullPrice(cls)):0;
+      if(cls&&ovSpend(P,pr+6*(ovWageH(P)+DEP.wage))){const m=crewHire(R,P,cls);if(String(m).startsWith('✓')){ovLog(P,`${R.name}: ${m.replace(/^✓\s*/,'')} (${fmt(pr)} cr)`,'info');A.crew0[R.sid]=(R.crew||[]).map(c=>c.cls)}else ovWhy(P,R,m)}}
+    // the store: surplus ore listed for sale
+    for(const k of RAWS.filter(e=>ITEMS[e]))if((R.stock[k]||0)>OV.surplus&&R.sell[k]==null&&R.buy[k]==null){R.sell[k]=OV.keep;ovLog(P,`${R.name}: listing surplus ${ITEMS[k].name} for sale (keeping ${OV.keep}).`,'info')}
+    // production: brand parts this base sells are restocked from its own store, leaving two hours of the crews' Alloy Plate
+    if(N!=null)for(const k in R.sell){const I=ITEMS[k];if(!I||I.brand!==N||(I.grade||1)>brGradeCap(R)||!I.recipe||!Object.keys(I.recipe).length)continue;
+      const want=(R.sell[k]||0)+(ovHas(P,'Expansionist')?OV.shelfX:OV.shelf);const runP=2*(R.crew||[]).length*((DEP.run&&DEP.run.plate)||0);let made=0;while((R.stock[k]||0)<want&&haveIn(I.recipe,[R.stock])&&(!I.recipe.plate||(R.stock.plate||0)-I.recipe.plate>=runP)){takeFrom(I.recipe,[R.stock]);inv.add(R.stock,k,1);made++}
+      if(made)ovLog(P,`${R.name}: built ${made} ${I.name} for the shelf.`,'info')}
+    // Expansionist (or an Industrious stand-in): Station buildings when the store has the materials
+    if(grow&&R.pst&&(R.bld||[]).length<5){const k=order.find(b=>!hasB(R,b));if(k&&haveIn(STA.bcost,[R.stock])){const m=staBuild(P,R,k);if(String(m).startsWith('✓')){ovLog(P,`${R.name}: ${m.replace(/^✓\s*/,'')}`,'good');if(P.asleep)rgLog(P,`${R.name}: ${m.replace(/^✓\s*/,'')}`,'good')}}}}
+  // Innovator: the brand's next grade, for a line one of the bases sells
+  if(ovHas(P,'Innovator')&&N!=null&&coFunded(P)){const B=brOf(N);if(B&&!B.rd){const lines=new Set();for(const R of ovBases(P))for(const k in R.sell||{}){const I=ITEMS[k];if(I&&I.brand===N)lines.add(I.sys?'sys_'+I.sys:I.part)}
+      for(const k of lines){if(!BR.step[k])continue;const g=brResG(N,k)+1;if(g>brMaxG(k)||!ovSpend(P,2*(RD.cost[g]||1e12)))continue;const m=brRdStart(P,k);if(String(m).startsWith('✓')){ovLog(P,m.replace(/^✓\s*/,''),'good');break}}}}}
+// the declared faction's stand-in leaves the company's economy to the overseer while both are in charge
+{const o=rgEcon;rgEcon=function(P){if(P&&P.ov)return;return o.apply(this,arguments)}}
+// ---- declaring fills both roles
+function ovFill(P){let n=0;if(P&&P.decl&&!P.regent){P.regent={name:pick(RG.names),traits:['Cautious','Industrious'],reserve:.5,idle:false,auto:1};n++}if(ovCan(P)&&!P.ovs){ovOf(P);n++}return n}
+{const o=declare;declare=function(P){const r=o.apply(this,arguments);try{if(String(r).startsWith('✓')&&ovFill(P))return r+` ${rgName(P)} (${P.regent.traits.join(', ')}) will hold the faction while you're away and ${ovName(P)} (${P.ovs?P.ovs.trait:''}) will run the company: change either on the Allegiance tab.`}catch(e){console.error(e)}return r}}
+// ---- the tick: hand over and back, then each overseer's turn
+{TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(!NET.cl&&S&&!S.training&&!S.unb){OV_OFF=MP.server&&NET.host&&typeof pclkOffline==='function'?new Set(pclkOffline()):null;
+    for(const P of allPilots()){if(!P||!coReady(P))continue;const pid=P===S.player?null:pkeyOf(P);
+      if(P.decl&&!P.regent&&!P.sworn)ovFill(P);if(!P.ovs)ovOf(P);
+      const d=ovDuty(P);if(!d){if(P.ov)runAs(pid,()=>ovEnd(P));continue}
+      if(P.ov&&P.ov.by!==d){runAs(pid,()=>ovEnd(P))}
+      if(!P.ov)runAs(pid,()=>ovStart(P,d));runAs(pid,()=>ovTick(P))}}}catch(e){console.error(e)}return r},'1040_overseer');}
+// ---- the Allegiance panel: appointing the overseer, and its last report
+function ovHtml(P){if(!ovCan(P))return'';const G=P.ovs||{name:'',trait:'Cautious',reserve:.25,mode:'off'},opt=CE.ceos.map(t=>`<option value="${t}"${t===G.trait?' selected':''}>${t}</option>`).join('');
+  let h=`<div class="ldbox" id="ovBox" style="margin:14px 0;border-left:3px solid var(--amber)"><div class="lab">Company overseer (your CEO)</div>
+    <p class="note" style="margin:4px 0 8px">${P.ov?`<b>${esc(ovName(P))} is running ${esc(coName(P))} now.</b> `:''}Your overseer runs ${esc(coName(P))} like a maker's CEO while you're offline${P.decl?' (beside your stand-in leader, who keeps the faction)':''}: it hires back lost crews, orders Alloy Plate, lists surplus ore, restocks the brand parts your bases sell, prices your markets as its trait leans, posts supply and guard jobs, and defends your bases, all from the company treasury and never below your reserve. When you return it hands back and reports.</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end"><label class="mass" style="margin:0">Name<br><input id="ovName" class="ydsel" style="width:170px" maxlength="28" value="${esc(G.name||'')}" placeholder="${esc(OV.names[0])}"></label>
+    <label class="mass" style="margin:0">CEO trait<br><select id="ovT" class="ydsel">${opt}</select></label>
+    <label class="mass" style="margin:0">Reserve<br><select id="ovRes" class="ydsel">${[0,.25,.5,.75,.9].map(v=>`<option value="${v}"${Math.abs(v-(+G.reserve||0))<.01?' selected':''}>${Math.round(v*100)}% of the treasury</option>`).join('')}</select></label>
+    <label class="mass" style="margin:0">On duty<br><select id="ovMode" class="ydsel"><option value="off"${G.mode!=='always'?' selected':''}>while I'm offline</option><option value="always"${G.mode==='always'?' selected':''}>always, while I fly too</option></select></label></div>
+    <p class="note" id="ovTx" style="margin:6px 0 8px">${esc(G.trait)}: ${esc(OV_TXT[G.trait]||'')}.</p>
+    <div class="act" style="justify-content:flex-start;gap:8px"><button class="btn pri" type="button" data-ov="set">${P.ovs&&!P.ovs.auto?'Update the appointment':'Appoint'}</button></div></div>`;
+  if(P.ovRep)h+=ovRepHtml(P.ovRep,true);return h}
+function ovRepHtml(R,box){const d=R.cr1-R.cr0,ls=(R.log||[]).map(x=>`<li style="margin:2px 0;color:${x.kind==='bad'?'var(--danger)':x.kind==='warn'?'#ff9a4a':x.kind==='good'?'#9fd8a8':'var(--text)'}">${esc(x.msg)}</li>`).join('');
+  return`<div class="ldbox"${box?' style="margin:0 0 14px"':''}><div class="lab">${esc(R.name)}'s report</div><div class="note" style="margin:2px 0 6px">${esc(R.name)} (${esc(R.trait||'')}) ran your company for ${rgDur(R.dur)}${R.by==='away'?' while you were offline':R.by==='sleep'?' while your stand-in held the faction':''}. Treasury ${d>=0?'+':'−'}${fmt(Math.abs(Math.round(d)))} cr · Bases ${R.sys0} → ${R.sys1}.</div><ul style="margin:0;padding-left:18px;max-height:260px;overflow:auto">${ls||'<li>A quiet watch: nothing needed deciding.</li>'}</ul>${box?`<div class="act" style="justify-content:flex-start;margin-top:6px"><button class="btn sm" type="button" data-ov="dis">Dismiss the report</button></div>`:''}</div>`}
+function ovSet(P,arg){if(!ovCan(P))return'An overseer runs a company with a base: set up your company and its first Depot.';const[n0,t,res,mode]=String(arg).split('|');
+  if(!CE.ceos.includes(t))return'Pick a CEO trait.';const name=String(n0||'').replace(/[<>]/g,'').trim().slice(0,28)||(P.ovs&&P.ovs.name)||pick(OV.names);
+  if(P.ov)ovEnd(P);P.ovs={name,trait:t,reserve:clamp(+res||0,0,.9),mode:mode==='always'?'always':'off'};
+  return`✓ ${name} (${t}) will run ${coName(P)} ${P.ovs.mode==='always'?'at all times':'while you\'re offline'}.`}
+// an auto-appointed stand-in takes no idle hand-over; the panel still offers it ticked, as for any first appointment
+{const o=allegianceHtml;allegianceHtml=function(P){P=P||S.player;let h=o.apply(this,arguments);try{if(P.regent&&P.regent.auto)h=h.replace('id="rgIdle">','id="rgIdle" checked>');if(ovCan(P))return h+ovHtml(P)}catch(e){console.error(e)}return h}}
+for(const k of['ovset','ovdis'])CO_REMOTE.add(k);
+{DOCK_ACT.on(['ovset','ovdis'],o=>function(act,arg){const P=S.player;if(act==='ovset'){dockErr=ovSet(P,arg);return}if(act==='ovdis'){if(P.ovRep)P.ovRep=null;dockErr='';return}return o.apply(this,arguments)},'1040_overseer');}
+function ovAct(act,arg){if(NET.cl){netSend({t:'act',act:'ov'+act,arg:String(arg||'')});return'Working…'}dockErr='';dockAction('ov'+act,arg);return dockErr}
+document.addEventListener('change',e=>{const t=e.target;if(!t||t.id!=='ovT')return;const tx=$('ovTx');if(tx)tx.textContent=`${t.value}: ${OV_TXT[t.value]||''}.`});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-ov]');if(!b||b.disabled)return;e.stopPropagation();const k=b.dataset.ov;let m='';
+  if(k==='set')m=ovAct('set',[($('ovName')||{}).value||'',$('ovT').value,$('ovRes').value,$('ovMode').value].map(v=>String(v).replace(/\|/g,'/')).join('|'));
+  else if(k==='dis')m=ovAct('dis','');rgRerender(m)},true);
+// the report at login: shown once, when it is new
+let ovLastRep=null;
+setInterval(()=>{try{const P=S&&S.player;if(!running||!P||!P.ovRep||P.ovRep.T1===ovLastRep)return;if(ovLastRep===null&&S.T-P.ovRep.T1>600){ovLastRep=P.ovRep.T1;return}ovLastRep=P.ovRep.T1;
+  let el=$('ovRepPop');if(!el){el=document.createElement('div');el.id='ovRepPop';el.setAttribute('role','dialog');el.style.cssText='position:fixed;inset:0;z-index:61;background:rgba(4,7,11,.7);display:flex;align-items:center;justify-content:center;padding:16px';document.body.appendChild(el)}
+  el.innerHTML=`<div style="max-width:600px;width:100%;background:var(--panel,#12161c);border:1px solid rgba(240,178,74,.4);border-radius:10px;padding:16px 18px;color:var(--text,#ece4cf)">${ovRepHtml(P.ovRep,false)}<div class="act" style="justify-content:flex-end;margin-top:10px"><button class="btn pri" type="button" id="ovRepOk">Back to it</button></div></div>`;el.hidden=false;
+  $('ovRepOk').onclick=()=>{el.hidden=true}}catch(e){}},1500);
 
 //@src 17_main.js
 // ============================================================ main loop
