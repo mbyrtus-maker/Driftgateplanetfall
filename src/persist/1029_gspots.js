@@ -1,4 +1,4 @@
-//@src persist/1026_gspots.js
+//@src persist/1029_gspots.js
 // ==== Visiting pilots never stand inside anyone (Matt, 11 Dec 2026; the persistent test copy only)
 // Matt's screenshot: in a Station's tavern a helmeted pilot in a grey suit stood right inside a bare-headed drinker, who looked
 // sunk to the shoulders (he was sitting at his table). The pilot was another player, drawn at one of the tavern's fixed guest
