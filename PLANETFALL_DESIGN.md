@@ -8663,3 +8663,9 @@ of a maker." Then: "When declaring a faction both roles will need to be filled a
   CEO pays them) aren't paid.
 - Test: `tools/tests/persist_overseer.py` (16 checks, ledger exact); `persist_server.js` passes. `regent.py` on the test copy
   fails the same two crew checks as on `main` (hiring now needs recruits).
+### Posting jobs for your colonies (Matt, 11 Dec 2026; persistent test copy only)
+Matt: "In the colony office I can't create jobs. In the depot office I can't create jobs for the colony. Need to be able to create jobs for colonies." In `src/persist/1032_pjform.js`:
+- **The fee is tested against the treasury everywhere.** A colony's Post a job (its dock's Manage tab, and the Jobs office in the Colony hall on foot) and Company → Jobs → Post a job turned Post off when your own credits were below the fee, though `pjPost` takes the fee from your company treasury once it is set up (`coRun`). Matt's company treasury was full, so a thin wallet is the likely reason Post stayed off at Cindermoss Hold (not confirmed on his server). They now test `djTreas`, as Station → Jobs always did.
+- **The depot office posts for colonies.** Station → Jobs (and the posting desk on foot) has a "Post for" row: this base, then each of your colonies. Picking a colony shows the colony's own form (Supply, Sell from its store, Guard; a colony has no rock, so no Mine), and Post sends the job for that colony. Only the base's owner sees the colonies (a pilot given access to run a base posts for that base only).
+- **Company → Jobs → Post a job** lists your colonies beside your depots under Where, with the same colony form. (The Jobs page still needs a Depot to open at all.)
+Test: `tools/tests/pjform.py` (15 checks).

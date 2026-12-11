@@ -37,9 +37,31 @@ async def main():
     check('Mine: capped at the rock left and says so',r['mine']['n']==min(20,r['mine']['rock']) and 't of rock left' in r['mine']['txt'],{'n':r['mine']['n'],'rock':r['mine']['rock']})
     check('Guard says what it does',r['guard'])
     check('Company → Jobs → Post a job gets the same',r['co'])
+    r=json.loads(await ev("""(()=>{const P=S.player,sid=_S,R=S.stations[sid];pjList().length=0;const ps=Object.keys(PLANETS).find(s=>!coOf(s)&&PLANETS[s].type!=='gas'&&!(S.stations[s]&&hostile(sideNorm('player'),S.stations[s].owner)));
+      const c=devLedger(()=>{const c=coMake('player',ps,3,0,{});inv.add(c.store,'plate',20);return c});const K=ccKey(c);window._C=c;
+      const cr0=P.credits;devLedger(()=>{S.econ.treasury[P.co.w]+=P.credits;P.credits=0});const out={};const d=$('dock');
+      pjForm.at=sid;Object.assign(pjForm,{kind:'supply',item:'plate',n:10,bid:'medium'});renderDock();
+      out.strip=!!d.querySelector(`[data-act=pjf][data-arg="at:${K}"]`);
+      out.depOn=!d.querySelector('[data-act=pjpost]').disabled;
+      d.querySelector(`[data-act=pjf][data-arg="at:${K}"]`).click();
+      const pb=d.querySelector('[data-act=pjpost]');out.colArg=pb&&pb.dataset.arg;out.colOn=pb&&!pb.disabled;out.colTxt=/Post a job for/.test(d.querySelector('#dBody').textContent);
+      if(pb&&!pb.disabled)pb.click();out.msg1=dockErr;
+      d.querySelector(`[data-act=pjf][data-arg="at:${sid}"]`).click();out.back=(d.querySelector('[data-act=pjpost]')||{}).dataset.arg;
+      exitSector();P.sector=c.sid;enterSector(c.sid);P.docked='col';P.colId=c.id;d.hidden=false;dockTab='manage';coHSub='post';pjForm.kind='supply';pjForm.item='food';renderDock();
+      const pc=d.querySelector('[data-co=pjpost]');out.atColOn=pc&&!pc.disabled;if(pc&&!pc.disabled)pc.click();out.msg2=dockErr;d.hidden=true;
+      coPk.crews='post';pjForm.sid=sid;const D=myDepots(P);let jd=jbDetail(P,D,[],[]);out.coWhere=jd.includes(`data-arg="sid:${K}"`);out.coDepOn=!/data-co="pjpost"[^>]*disabled/.test(jd);
+      pjForm.sid=K;jd=jbDetail(P,D,[],[]);out.coCol=jd.includes(`data-arg="${K}:`)&&/Post a job for/.test(jd)&&!/data-co="pjpost"[^>]*disabled/.test(jd);
+      out.posted=pjList().filter(j=>j.sid===K).length;devLedger(()=>{P.credits=cr0;S.econ.treasury[P.co.w]-=cr0});return JSON.stringify(out)})()"""))
+    check('Station → Jobs offers "Post for" your colonies; Post stays on with an empty wallet and a full treasury',r['strip'] and r['depOn'],r)
+    check('picking the colony there shows its form, and posting it works',r['colTxt'] and r['colOn'] and str(r['colArg']).startswith('C') and r['msg1'].startswith('✓'),{k:r[k] for k in ['colArg','colOn','msg1']})
+    check('back to the base, the form posts for the base again',str(r['back']).startswith(await ev('_S')+':'),r['back'])
+    check("the colony's own Post a job (Jobs office) posts from the treasury",r['atColOn'] and r['msg2'].startswith('✓'),r['msg2'])
+    check('Company → Jobs → Post a job lists the colony under Where and posts for it from the treasury',r['coWhere'] and r['coDepOn'] and r['coCol'] and r['posted']==2,r)
     if os.environ.get('SHOT'):
-      await ev("(()=>{const R=S.stations[_S];devLedger(()=>{R.stock.wire=4});pjList().length=0;Object.assign(pjForm,{kind:'haul',item:'wire',n:20});renderDock();const el=document.querySelector('#dock [data-act=pjpost]');el.scrollIntoView({block:'end'})})()")
+      await ev("(()=>{const P=S.player;if(P.docked)undock();exitSector();P.sector=_S;enterSector(_S);P.docked='station';$('dock').hidden=true;openDock('works');dockTab='bjobs';pjForm.at=_S;const R=S.stations[_S];devLedger(()=>{R.stock.wire=4});pjList().length=0;Object.assign(pjForm,{kind:'haul',item:'wire',n:20});renderDock();const el=document.querySelector('#dock [data-act=pjpost]');el.scrollIntoView({block:'end'})})()")
       await pg.wait_for_timeout(300);await pg.screenshot(path=os.environ['SHOT'])
+      await ev("(()=>{const P=S.player;if(P.docked)undock();exitSector();P.sector=_S;enterSector(_S);P.docked='station';$('dock').hidden=true;openDock('works');dockTab='bjobs';pjForm.at=ccKey(_C);renderDock();const el=document.querySelector('#dock [data-act=pjpost]');el.scrollIntoView({block:'end'})})()")
+      await pg.wait_for_timeout(300);await pg.screenshot(path=os.environ['SHOT'].replace('.png','_colony.png'))
     check('no errors',not errs,errs[:3])
     print('ALL OK' if not bad else 'FAILED: '+', '.join(bad))
     await b.close()
