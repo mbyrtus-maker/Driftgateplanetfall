@@ -7449,6 +7449,10 @@ armed scavengers. If the outlaw is home it is in the last compartment, armed and
 keep shooting (killed). A stun knockout also takes it alive. The stash is the last cache's loot as in any wreck walk (what you
 carry out goes to your base). Then out the way you came: the warrant pays as you leave. An outlaw away on a spree leaves only
 its crew and stash.
+**Troops in a lair (Matt, 11 Dec 2026: "can they bring a troop company with them?").** A pilot whose ship carries companies (a
+corvette's Troop Bay, a hauler's Assault Bay) brings all of them in, as in a capital-ship boarding: one squad of four at your side,
+the next coming aboard when it falls, each soldier lost a quarter company lost. What is left goes back aboard on the way out
+(`olwCoTake`/`olwCoIn`/`olwCoOut`). Companies are not ledger goods; a corvette's are replaced at docks as before.
 **Its quarters at a marque station (on foot).** Docked at the station that harbours it while it is home, the service door
 lists "<name>'s quarters": a stealth run of the back rooms (the station's garrison on watch), the outlaw and two of its crew in
 the last room, the same surrender and cuffs. Seen or caught: that power's heat (Heavy), as for any run; caught, the cells.

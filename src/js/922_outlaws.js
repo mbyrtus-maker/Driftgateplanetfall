@@ -163,8 +163,16 @@ function olwGone(C,how,by,where){C.st=how;C.run=null;C.goneT=S.T;const sid=C.sec
 // ---- inside the hulk: the crew (the wreck walk's scavengers), and the outlaw in the den when it is home
 function olwCrew(C){return OUT.crew+(olwTr(C).crew|0)}
 {const o=wkWreckInit;wkWreckInit=function(H){const M=H&&H.mis,C=M&&!H.mirror&&M.tgt&&M.tgt.wr!=null?olwByLair(M.tgt.wr):null;
-  if(C&&!M.outl){M.outl={id:C.id,home:C.st==='home'};M.scav=olwCrew(C);M.rival=false;M.G=M.scav/4}const r=o.apply(this,arguments);
-  try{if(C&&M.outl&&!M.outl.set){M.outl.set=1;olwVipPlace(H,C,M.outl.home);if(!M.outl.home)bdSay(H.bd,`Only ${olwShort(C)}'s crew is aboard: the outlaw is out on a spree`)}}catch(e){lrErr(e)}return r}}
+  if(C&&!M.outl){M.outl={id:C.id,home:C.st==='home',co:olwCoTake()};M.scav=olwCrew(C);M.rival=false;M.G=M.scav/4}const r=o.apply(this,arguments);
+  try{if(C&&M.outl&&!M.outl.set){M.outl.set=1;olwVipPlace(H,C,M.outl.home);olwCoIn(H);if(!M.outl.home)bdSay(H.bd,`Only ${olwShort(C)}'s crew is aboard: the outlaw is out on a spree`)}}catch(e){lrErr(e)}return r}}
+// troops: a pilot whose ship carries companies (a corvette's Troop Bay, a hauler's Assault Bay) brings them into the lair,
+// the way a capital-ship boarding does: one squad of four goes in with you, the next follows when it falls (bdShipTick);
+// what is left of them goes back aboard on the way out (Matt, 11 Dec 2026: "can they bring a troop company with them?")
+function olwCoTake(){const P=S.player,n=Math.floor(P&&P.troops||0);if(!(n>0))return 0;P.troops-=n;return n}
+function olwCoIn(H){const M=H.mis,B=H.bd,n=M.outl.co|0;if(!(n>0)||!B)return;B.A=n;bdSquad(H,Math.min(BRD.co.size,n*BRD.co.size),false);bdSay(B,`${n} compan${n===1?'y':'ies'} came aboard with you: one squad at your side, the next follows when it falls`)}
+function olwCoOut(H){const M=H&&H.mis,B=H&&H.bd;if(!M||!M.outl||!(M.outl.co>0)||M.outl.coBack)return;M.outl.coBack=1;const P=S.player,n=Math.max(0,Math.floor((B?B.A:0)+1e-6)),lost=M.outl.co-n;
+  P.troops=(P.troops||0)+n;if(lost>0)feed(`Your troops lost ${lost} compan${lost===1?'y':'ies'} in the lair.`,'warn')}
+{const o=bdEnd;bdEnd=function(H){try{if(!H.mirror)olwCoOut(H)}catch(e){lrErr(e)}return o.apply(this,arguments)}}
 function olwSpot(H,O,rm,r0,r1,k){for(let i=0;i<24;i++){const a=i*2.4+k,r=r0+(r1-r0)*((i%4)/3),x=O.a[0]+Math.sin(a)*r,z=O.a[1]+Math.cos(a)*r;if(bdNavFree(H,x,z)&&bdRoomAt(H,x,z)===rm)return[x,z]}return null}
 function olwVipPlace(H,C,home){const O=H.st.find(s=>s.helm);if(!O)return null;const rm=bdRoomAt(H,O.a[0],O.a[1])||O.room||H.room,B=H.bd,K=OUT.vip;const mk=(p,vip)=>{const f=bdGuard(H,p[0],p[1],Math.atan2(H.x-p[0],H.z-p[1]),{room:rm});f.elite=1;f.post={x:p[0],z:p[1],yaw:f.yaw};if(vip){f.outVip=C.id;f.hp*=K.hp;f.hp0=f.hp;f.armor*=K.armor;if(f.n){f.n.name=olwLabel(C);f.n.sub='wanted: dead or alive'}}return f};
   const out={vip:null};if(home){const p=olwSpot(H,O,rm,.8,3,0)||[O.a[0],O.a[1]];out.vip=mk(p,1)}
