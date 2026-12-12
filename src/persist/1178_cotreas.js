@@ -1,4 +1,4 @@
-//@src persist/1175_cotreas.js
+//@src persist/1178_cotreas.js
 // ============================================================ The Company screen's Treasury shows the treasury (Matt, 12 Dec 2026)
 // "This treasury is just my income, it's not the actual company treasury." Overview → Summary's Treasury tile
 // (481_coux.js uxOverview) printed P.credits, the pilot's own credits, not the company treasury (S.econ.treasury[P.co.w])
