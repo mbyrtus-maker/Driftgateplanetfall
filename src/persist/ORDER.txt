@@ -62,3 +62,4 @@
 1076_jrdrop.js
 1079_hotelstreet.js
 1082_nfworld.js
+1085_hgshort.js
