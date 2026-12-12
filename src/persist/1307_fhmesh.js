@@ -1,4 +1,4 @@
-//@src persist/1304_fhmesh.js
+//@src persist/1307_fhmesh.js
 // ============================================================ Freehold ships draw as Freehold ships (Matt, 12 Dec 2026; persistent galaxy only)
 // Matt: "I bought a hull at my station its named correctly but not using the correct visual models." The Freehold line has its own
 // models (dz_quill … dz_homestead, 544_freehold.js), and the yard's preview drew them, but in flight every ship is drawn through

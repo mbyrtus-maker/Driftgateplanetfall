@@ -5,7 +5,7 @@
 #  - its yard lists every hull with no Rating or Pilot level gate, each in the Freehold line (names and models)
 #  - the Hangar is there: buying a hull berths the upgraded ship it flies, at its own Station; flying the berthed ship again works
 #  - "Buy a Ram and convert" gives the Lodestar in one step
-#  - a bought hull flies in its Freehold model, on the guest and on the server (1304_fhmesh.js)
+#  - a bought hull flies in its Freehold model, on the guest and on the server (1307_fhmesh.js)
 #  - ledger exact throughout
 #   python3 tools/tests/persist_ownyard.py      (build both copies first; DG_OUT=<folder> keeps screenshots)
 import json,os,sys
@@ -89,8 +89,8 @@ async def body(K):
   await K.wait(2500)
   g=await GJ("(()=>{const m=shipMesh(meshFac(W.player),W.player.cls);return JSON.stringify({cls:S.player.cls,mf:meshFac(W.player),m:(designOf('freehold','heavy')||{}).m,mesh:m===MESH['freehold:fh:heavy']})})()")
   h2=await HJ("(()=>{const P=%s,e=MP.rp.clipid1||{fac:P.faction,cls:P.cls,side:'player'};return JSON.stringify({mf:meshFac(e),cls:e.cls,ai:meshFac({fac:'player',side:'player',cls:'heavy'})})})()"%HP)
-  chk('the bought Warden draws as the Freehold Warden on the guest and on the server (1304_fhmesh.js)',g['mf']=='freehold' and g['m']=='dz_warden' and g['mesh'] and h2['mf']=='freehold',{'guest':g,'server':h2})
-  # the Station's own crews (made 'player') arrive on the guest as the owner's line and draw Freehold (1307_fhrows.js)
+  chk('the bought Warden draws as the Freehold Warden on the guest and on the server (1307_fhmesh.js)',g['mf']=='freehold' and g['m']=='dz_warden' and g['mesh'] and h2['mf']=='freehold',{'guest':g,'server':h2})
+  # the Station's own crews (made 'player') arrive on the guest as the owner's line and draw Freehold (1310_fhrows.js)
   ids=await HJ("JSON.stringify((WORLDS['%s']?WORLDS['%s'].ents:[]).filter(e=>e.alive&&e.mrKey==='S.%s').map(e=>e.id))"%(sid,sid,sid))
   for _ in range(10):
     cr=await GJ("JSON.stringify(W.ents.filter(e=>%s.includes(e.id)).map(e=>[e.id,e.cls,e.fac,meshFac(e)]))"%json.dumps(ids))
@@ -98,7 +98,7 @@ async def body(K):
     await K.wait(1000)
   hf=await Hh("S.player.faction")
   chk("your Station's miners draw as Freehold ships on the guest (the server's own pilot is %s)"%hf,len(ids)>0 and len(cr)==len(ids) and all(c[2]=='freehold' and c[3]=='freehold' for c in cr) and hf!='freehold',{'host':ids,'guest':cr})
-  # a destroyer the guest owns arrives as the Freehold line too, whatever side it launched under (1307_fhrows.js)
+  # a destroyer the guest owns arrives as the Freehold line too, whatever side it launched under (1310_fhrows.js)
   dd=await HJ("(()=>{const P=%s;let t;devLedger(()=>{t=makeDestroyer(P.sworn||'varkesh','%s',{},'clipid1')});const e=WORLDS['%s'].ents.find(x=>x.alive&&x.tok===t);return JSON.stringify({id:e&&e.id,side:t.side,tok:t.id})})()"%(HP,sid,sid))
   for _ in range(10):
     dg=await GJ("(()=>{const e=W.ents.find(x=>x.id===%s);return JSON.stringify(e?{fac:e.fac,mf:meshFac(e),m:(typeof mgMdl==='function'&&mgMdl(e))||DST.mdl[fmFac(e.fac)]||''}:null)})()"%json.dumps(dd['id']))

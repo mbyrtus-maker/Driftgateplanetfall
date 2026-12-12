@@ -1,7 +1,7 @@
 # Company and faction colours on the galaxy server (Matt, 12 Dec 2026: "Faction powers shouldn't be allowed to use the green
 # you use for brood. You should give a tileset of allowed player faction colors to choose from"). The Profile offers six tiles,
 # each well clear of every side's colour; an old colour off the set (the slider's green) moves to a free tile and may be picked
-# again once; a tile another company holds is refused (src/persist/1310_copal.js).
+# again once; a tile another company holds is refused (src/persist/1313_copal.js).
 #   python3 tools/tests/persist_copal.py     (build the persistent copy first; DG_OUT=<dir> for screenshots)
 import json,os,sys
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))

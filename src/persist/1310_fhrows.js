@@ -4,7 +4,7 @@
 // 'player'. On the galaxy server shipRow (15_multiplayer_dev.js) turned fac 'player' into the SERVER's own pilot's faction (a
 // power), so a guest saw their own miners as, say, Halcyon ships. Now a 'player' ship's row carries its owner's faction: the
 // pilot who owns its base (or its fleet token, or the ship itself), so a declared faction's crews arrive as 'freehold' and draw
-// their Freehold design (1304_fhmesh.js). A capital (escort, destroyer, carrier) whose fleet token a declared pilot owns arrives
+// their Freehold design (1307_fhmesh.js). A capital (escort, destroyer, carrier) whose fleet token a declared pilot owns arrives
 // as 'freehold' whatever side it was launched under. The side is left as it was, so nothing about who fights whom changes.
 function frOwner(e){try{if(e.tok&&typeof e.tok.owner==='string')return e.tok.owner;if(typeof e.owner==='string'&&!FACTIONS[e.owner]&&e.owner!=='player')return e.owner;
   if(e.mrKey){const s=mrSite(e.mrKey);if(s&&s.owner==='player')return(s.R&&s.R.pid)||(s.o&&(s.o.pid||s.o.opid))||'me'}}catch(x){}return null}
