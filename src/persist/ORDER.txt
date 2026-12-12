@@ -106,3 +106,4 @@
 1289_hitflip.js
 1292_hpbay.js
 1295_hangarbld.js
+1298_ascprog.js
