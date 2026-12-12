@@ -1,4 +1,4 @@
-# Persistent test copy, 12 Dec 2026 (Matt: "Why am I hostile..."): src/persist/1178_rgstand.js. The stand-in no longer spends
+# Persistent test copy, 12 Dec 2026 (Matt: "Why am I hostile..."): src/persist/1181_rgstand.js. The stand-in no longer spends
 # standing it doesn't have, and the boards of relations show a declared faction's real band, its agreements and why.
 # Run: DG_SAVE=<a server latest.json with a declared faction> python3 tools/tests/persist_rgstand.py   (loads test/index.html)
 import asyncio,json,os

@@ -1,4 +1,4 @@
-//@src persist/1178_rgstand.js
+//@src persist/1181_rgstand.js
 // Why a power reads Hostile to your faction (Matt, 12 Dec 2026: "Why am I hostile, no audiences, no declarations to respond to,
 // and I haven't taken action against any of them."). Persistent test copy only (main is deprecated).
 // Found on the server save: the faction's stand-in (Industrious) asked Halcyon and Varkesh for trade pacts while Matt flew; each
