@@ -8974,3 +8974,11 @@ Matt: "Mining the ancient wreck takes forever. Please speed up the progression o
 
 ### Laser digging at 1% a second, and the hold a find needs (Matt, 12 Dec 2026; persistent test copy only)
 *Supersedes "Laser digging four times faster" above.* Matt: "ok no. 1% per second. Also you need to tell the player what size hull they need to hold the core turns out I need 57t on a medium miner is only 49t". Every dig site takes 100 s of beam in any miner that can cut it (the Vault still Heavy only); `src/persist/1127_digfast.js`. A find comes out whole into the hold at the end (`ruRecover`), so the journal's part 2 now names the tonnes it needs against your free hold (and what a Medium and Heavy Miner hold), and the dig readout warns from the start when the hold is too small. Matt also noted digging has no gameplay ("just point and shoot for 100 secs"); the storyline rework is being discussed.
+
+### Act II's ruin steps: a Scout, a ruin or wreck on foot, the artifact back to a station (Matt, 12 Dec 2026; persistent test copy only)
+Matt, after digging: "there's no game here… its just point and shoot for 100secs. Let's change this entire storyline. Get a scout. Find a ruin or a wreck and explore it on foot, get the cached artifact in the last chest and bring it back to a station for the last part." Built in `src/persist/1130_ruinstory.js`, tested through the real server with `tools/tests/persist_ruinstory.py`.
+- **ii_dig** is now "In a Scout, find a ruin or wreck, explore it on foot and take the artifact from the last chest" (tag `artcache`, counted on the server when a pilot takes an artifact from a site's last cache; a pilot who already dug one through the core keeps the step).
+- A ruin site's artifacts always lie in its **last cache**.
+- Leaving the way in, **artifacts ride home in your own ship's hold** (if it has room), not by the Compact freighter with the rest of your finds.
+- **ii_art** is the last part: "Bring the artifact back to a station and sell it in the Market, then see who flies out to collect it."
+- The journal shows the step in four parts with live status: 1. Get a Scout; 2. Find a ruin or wreck (Oyelaran's lead, or where your finds are); 3. Go in on foot (how close, which key); 4. Take the artifact from the last chest. Digging with a mining laser still works, but is no longer the story's way.

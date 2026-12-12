@@ -20,7 +20,7 @@ async def body(K):
   n=await HJ(f"(()=>{{const L=ruL().filter(s=>s.sid==={json.dumps(sid)}&&!s.spent&&!s.pool&&!s.hidden&&s.sz==='S');return JSON.stringify({{n:L.length}})}})()")
   K.check("a Small ruin on the guest's world",n['n']>0,n)
   j=await K.G("stHtml(S.player)")
-  K.check('journal: the ruin step in three parts with a lead button','1. Find a ruin.' in j and '2. Come back in a miner' in j and '3. Dig it out.' in j and 'data-act="rulead"' in j,'')
+  K.check('journal: the ruin step in parts with a lead button','2. Find a ruin or wreck.' in j and '4. Take the artifact' in j and 'data-act="rulead"' in j,'')
   r=await K.act('rulead','',3000);print('lead:',r)
   K.check('the server gives the guest a lead',"Oyelaran's lead" in (r or ''),r)
   L=await HJ(f"(()=>{{const P={H},L=P.ruLead;if(!L)return '{{}}';const s=ruById(L.id);return JSON.stringify({{id:L.id,sid:L.sid,x:L.x,z:L.z,r:L.r,d:Math.round(hyp(s.x-L.x,s.z-L.z)),route:P.route}})}})()")
@@ -44,7 +44,7 @@ async def body(K):
   for i in range(8):
     await K.wait(1000);j=await K.G("stHtml(S.player)")
     if 'Found: Small ruin' in j:break
-  K.check('journal: part 1 ticked with where the ruin is, part 2 the hold it needs','Found: Small ruin on' in j and 't free' in j,'')
+  K.check('journal: part 1 ticked with where the ruin is','Found: Small ruin on' in j,'')
   await K.G("clearInterval(window.__hold)")
   # ---- an ancient wreck past the edge (Matt's at Ember Wake stood at 5192, 2922, 2960) comes inside, and shows as floating in space
   w=await HJ(f"(()=>{{const s=ruMake({{sz:'A',sec:{json.dumps(sid)},x:5192,y:2922,z:2960}});s.loot=ruLoot('A',prRng(7));S.ledger0=ledger();s.found.clipid1=1;ruById({L['id']}).found.clipid1=0;rlEdgeFix();return JSON.stringify({{id:s.id,r:Math.round(hyp(s.x,s.y,s.z)),lim:ANOM_EDGE}})}})()")
@@ -52,7 +52,7 @@ async def body(K):
   for i in range(30):
     await K.wait(1000);j=await K.G("stHtml(S.player)")
     if 'floating in space' in j:break
-  print('journal part 1:',(j.split('1. Find a ruin.')+[''])[1][:300]);print('guest wreck:',await K.G(f"JSON.stringify((ruById({w['id']})||{{}}))"),'after',i,'s')
+  print('guest wreck:',await K.G(f"JSON.stringify((ruById({w['id']})||{{}}))"),'after',i,'s')
   K.check("journal: the wreck is floating in space and is the anomaly's old hull",'floating in space' in j and 'anomaly scan' in j,'')
   e=await K.G("(()=>{try{W.player.x=0;W.player.y=0;W.player.z=0;drawOverlay();return 'ok'}catch(e){return String(e)}})()")
   K.check('the HUD draws found wrecks in space',e=='ok',e)

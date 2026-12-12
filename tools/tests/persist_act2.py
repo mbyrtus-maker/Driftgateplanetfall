@@ -22,9 +22,9 @@ async def body(K):
   sid=g['sec']
   # ---- the journal before: each open step says how
   j=await K.G("stHtml(S.player)")
-  for k in ('inside the ring marked on your HUD','core cut','who will fly out in person','back way in','gunsmith or the outfitter','City size or bigger'):
+  for k in ('inside the ring marked on your HUD','who will fly out in person','back way in','gunsmith or the outfitter','City size or bigger'):
     K.check('journal says how: '+k,k in j,'')
-  K.check('journal: progress lines (no deposits, no ruins yet)','No deposits surveyed yet' in j and '1. Find a ruin.' in j,'')
+  K.check('journal: progress lines (no deposits, no ruins yet)','No deposits surveyed yet' in j and '1. Get a Scout.' in j,'')
   K.check('journal: names the colonies with a tram, or says walking a street counts','Colonies with a tram:' in j or 'walking any colony' in j,'')
   # (the test swaps hulls by hand, which the ledger counts as hulls made or lost: measure from after each swap)
   await K.Hh("(()=>{S.ledger0=ledger();return 1})()")
@@ -110,7 +110,7 @@ async def body(K):
   # ---- the journal afterwards (docked: done steps ticked, the rest still say how)
   await K.wait(2500)
   j=await K.G("stHtml(S.player)")
-  K.check('journal: the finished steps show done','✓ Fly a survey job' in j and '✓ Find a ruin' in j,'')
+  K.check('journal: the finished steps show done','✓ Fly a survey job' in j and '✓ In a Scout, find a ruin' in j,'')
   # ======== the other acts (Matt: "check all the other acts as well")
   # Act III open: its journal lines
   await K.Hh(f"(()=>{{const P={H};pxOf(P).plv=6;const St=stOf(P);for(const s of ACTS[1].steps)St.done[s[0]]=St.done[s[0]]||S.T;St.acts[2]=S.T;return 1}})()")
