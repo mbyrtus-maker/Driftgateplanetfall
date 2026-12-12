@@ -7334,6 +7334,7 @@ choices scattered over both columns. Now (`562_cvfit.js` `cvFitHtml`, `565_cvmod
   recaptures came from `capitalTick`). The losers also had no carrier: every power was short of Wire and Coil for one (0 to 30 Wire
   against the 12 a carrier takes) despite millions in the treasury.
 - **Built:** a power keeps the highest tier it has reached (`S.tierPk`); losing a forge no longer lowers it.
+- *Superseded (11 Dec 2026): forges are gone; a power's tier now comes from the stations it holds. See "No forges: their work moves to depots".*
 - **Effect (40 galaxies, 48 h, hours 24 to 48; with the rebuilding imports and 2 h depot grace):** second place median **10.5
   systems** (was 2 to 2.5), with 5 or more in 69% of hours (was 28 to 37%); leader median 21.5 (was 34); the lead changed hands a median
   10 times a galaxy. At hour 48 the top three held a median 22, 11 and 5. **Ascendancy is now rarer:** first Ascendancy Brood 20%
@@ -8732,12 +8733,43 @@ part fits none), each with its count, shown only when this market stocks it or y
 button: nothing picked shows every weapon part, a click shows only that type, a second click turns it off, and picking another
 category clears it. The picked tile moves into the type. The market window keeps its full height on the tiles view (the Jobs board's
 rule), so filtering changes only the tiles inside it. `src/persist/1058_wpntype.js`; test `tools/tests/wpntype.py`.
+### No forges: their work moves to depots (Matt, 11 Dec 2026; built, test copy only, `src/persist/1061_noforges.js`)
+Matt: "Remove forges and merge their capabilities into depots. You can figure out where the ship tier thing comes from or even if
+its needed anymore." Asked first what a forge was still for: since parts and systems are only built by their makers, the
+player's forge mostly fed the gone in-place upgrades, and the three forge outposts mattered mainly for a power's ship tier, which
+since 9 Dec is kept at its peak.
+- **Where ship tier comes from:** `factionTier` = 1 + `forgesOwned` (up to 3). It is the grade of a power's AI ships (every
+  patrol, strike, garrison and capital flight; also the smuggling scan grade and how far above it a power's refits buy). It is
+  still needed: it is the only thing that grades AI hulls (the makers' grades are for pilots and refits). In 4 test galaxies
+  every power reached tier 3 by hour 3 to 12 and kept it, so it shapes the first hours.
+- **Now:** `forgesOwned` counts steps of stations held: 1 at `NF.t2` (6), 2 at `NF.t3` (12). So a power's tier is 2 at 6
+  stations and 3 at 12, still kept at its peak (`S.tierPk`); the Brood's moves with its holdings (it had no peak with forges
+  either). Everything that read forges follows: the tier, the workshop's faster lattice and core output (16 lattices and 4
+  cores a tick instead of 8 and 2), the muster budget (+250 a step) and the gas burn gate. Ostrova's Patient Research (+1 tier
+  from 90 minutes, capped at 3) is unchanged.
+- **The three forge outposts are gone.** Kestrel Drift, Cinder Reach and The Shoal are open systems: whoever builds a depot holds
+  them. The Wrack's salvage yard stays.
+- **Your depots and Stations are a workshop and forge with no fee** (lattices and cores included). The Forge building is gone from
+  a Station's five berths (now chosen from shipyard, storage, defence, hangar, market wing). Lairs keep their level 2 workshop
+  and forge.
+- **A running galaxy** (once, on the host's first tick after the update): each forge outpost's store and fortifications drift as
+  debris in its system; pilots' goods stored there go to their vault; a pilot docked there is undocked; an attack on it is called
+  home with its force (`prwHome`); garrisons there are disbanded by `292_garrison.js` as for any lost site. A Station that had a
+  Forge gets the berth back and the building's goods (a Depot Frame, 20 Alloy Plate, 4 Flux Coils) in its store. Tested on a
+  3-hour save from the old build with goods in a Kestrel vault, a Station with a Forge and an attack on Kestrel under way: the
+  ledger is exact through the change, no page errors, and the galaxy ran on 3 hours.
+- **Check (cloud, `tools/persist_sim.js` with leaders neutral, 12 galaxies x 96 h each, same seeds' rules, before and after):**
+  first Ascendancy before: Varkesh 42%, Halcyon 33%, Ostrova 8%, none 17% (10 of 12, hours 28 to 87); after: Varkesh 50%,
+  Halcyon 17%, Ostrova 0%, none 33% (8 of 12, hours 28 to 74). Second place at the moment of a win: about 5 systems (mostly the
+  Brood) both times. Median hour a power reached tier 3: before Halcyon 1, Varkesh 6, Ostrova 2; after 4, 4 and 2 (the forge
+  race no longer hands one power tier 3 in the first hour). At 12 galaxies the spread is within noise (about ±14 points); a
+  20-galaxy PC run is the real check.
 ### Unknown signals lie inside the space edge (12 Dec 2026)
 Matt: "I scanned an anomaly (it still pushed me away, it loaded as derelict cargo and a hulk) but I could not close with either,
 it kept shoving me back." The cause was the space edge, not the signal: `anomPos` put a signal 700 to 1,800 m past the outermost
 gate, and in every quiet system the gates stand 4,500 to 4,700 m out, so most signals (and the cache or hulk each opens into, at
 the same spot) lay beyond the edge at 3,300 × SPACE = 5,940 m, where `physics()` pulls every ship back toward the centre at
-400 m/s². Persistent build, `src/persist/1061_anomedge.js`: a signal now spawns between its old inner bound and 500 m inside
+400 m/s². Persistent build, `src/persist/1064_anomedge.js`: a signal now spawns between its old inner bound and 500 m inside
 the edge (5,440 m), and the host's anomaly tick moves any signal, derelict cache or anomaly hulk (with its cut points) already
 lying beyond that line in along its bearing, so saved galaxies are fixed too. Only positions change; the ledger is untouched.
 Test: `tools/tests/anomedge.py` (takes the page as its argument, `test/index.html` by default; `CHROME=` for the browser); the
