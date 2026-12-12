@@ -5,6 +5,7 @@
 #  - its yard lists every hull with no Rating or Pilot level gate, each in the Freehold line (names and models)
 #  - the Hangar is there: buying a hull berths the upgraded ship it flies, at its own Station; flying the berthed ship again works
 #  - "Buy a Ram and convert" gives the Lodestar in one step
+#  - a bought hull flies in its Freehold model, on the guest and on the server (1304_fhmesh.js)
 #  - ledger exact throughout
 #   python3 tools/tests/persist_ownyard.py      (build both copies first; DG_OUT=<folder> keeps screenshots)
 import json,os,sys
@@ -85,6 +86,18 @@ async def body(K):
   m=await K.act('hull','heavy',3000)
   h=await HJ("(()=>{const P=%s;return JSON.stringify({cls:P.cls,ships:(P.ships||[]).map(s=>[s.cls,s.at,s.tiers.engine])})})()"%HP)
   chk('buying a hull at your own Station berths the upgraded Caravan there',h['cls']=='heavy' and ['bulker',sid,2] in h['ships'],{'msg':m,'host':h})
+  await K.wait(2500)
+  g=await GJ("(()=>{const m=shipMesh(meshFac(W.player),W.player.cls);return JSON.stringify({cls:S.player.cls,mf:meshFac(W.player),m:(designOf('freehold','heavy')||{}).m,mesh:m===MESH['freehold:fh:heavy']})})()")
+  h2=await HJ("(()=>{const P=%s,e=MP.rp.clipid1||{fac:P.faction,cls:P.cls,side:'player'};return JSON.stringify({mf:meshFac(e),cls:e.cls,ai:meshFac({fac:'player',side:'player',cls:'heavy'})})})()"%HP)
+  chk('the bought Warden draws as the Freehold Warden on the guest and on the server (1304_fhmesh.js)',g['mf']=='freehold' and g['m']=='dz_warden' and g['mesh'] and h2['mf']=='freehold',{'guest':g,'server':h2})
+  if OUT:
+    # in flight: the Warden before (a power's design in Freehold paint) and after the fix
+    await G("(()=>{$('dock').hidden=true;undock();return 1})()");await K.wait(4000)
+    for on,name in((0,'4_warden_in_flight_before.png'),(1,'5_warden_in_flight_after.png')):
+      await G("(()=>{FHM.on=%d;cam.mode='chase';return 1})()"%on);await K.wait(1500)
+      try:await K.C.screenshot(path=os.path.join(OUT,name),timeout=60000)
+      except Exception as e:print('  (no screenshot)',e)
+    await K.dock();await K.wait(1500)
   chk('no "keeps no hangar" refusal','keeps no hangar' not in (m or ''),m)
   await K.wait(2000)
   r=await GJ("(()=>{dockTab='bay';renderDock();return JSON.stringify({t:$('dBody').innerText.slice(0,400)})})()")

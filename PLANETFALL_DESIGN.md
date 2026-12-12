@@ -9242,6 +9242,7 @@ all be converted to player faction looking hulls and they aren't." Then: "I get 
 - **The hulls' looks.** At a declared faction's own yard every hull already is the Freehold design (names and models: Quill, Spur,
   Warden, Ram, Breaker, the Yeoman corvette, Packet, Drover, Caravan, Spade, Quarry, Bedrock, Outrider, Pathfinder), checked on the
   server path for a guest. No change was needed; if a hull still looks like a power's design in play, that is a separate report.
+  *Superseded: the names were right but the models were not (a power's design in Freehold paint); see "Freehold ships draw their own models".*
 - **The signature hull.** The Lodestar is never sold: it is a Ram (the Freehold Bomber) rebuilt at your Station's yard. The section
   now says that in plain words, and "Buy a Ram and convert it" does both in one step from any ship (action `oylode`).
 - **A goods leak in berthing (every yard).** The fresh hull's blank fit (`fitBlank`, PR 1064) lacked the drone-controller mark
@@ -9330,3 +9331,13 @@ Matt found the Hangar on his Station ugly (the pack's `by_hangar`: a half-drum r
 ### The dock's Overview fits its panel: no sideways scroll (test server, 12 Dec 2026)
 Matt: "overview screen scrolls right and left now it shouldn't do that" (Cinder Reach Station, with his declared faction). Cause: the Overview's two columns were a grid of `1.7fr 1fr`, and an fr column never shrinks below its widest line. The right column's "Between the powers" table kept every cell on one line (`white-space:nowrap`), and since a declared player faction joined it (`990_pfrel.js`) with its standing and agreements as tags ("Neutral +1 trade pact", `1250_rgstand.js`), the table grew past the panel (about 1,060 px of content in a 998 px panel); "Your goods" and its "Ship here · N cr" buttons were pushed out with it.
 Fix, style only, in `src/persist/1301_ovfit.js`: both columns may shrink to the panel and the right column gets a larger share (`1.25fr 1fr`; the dock panel is about 1,000 px wide at any window size); the table takes the card's width with fixed columns, a cell's band stays on one line and its tags drop under it, a long faction name in a column heading is cut short with the whole name on hover; a "Ship here" button sits beside or under its tonnage. The phone layout (one column under 760 px) is kept. PR 186's Ascendancy card (flex rows) fits the same column. Test: `tools/tests/persist_ovfit.py` (a guest through the real galaxy server, at 1024, 1280, 1400, 1600 and 1920 px); it fails on the build without this file.
+### Freehold ships draw their own models (Matt, 12 Dec 2026; persistent test copy only)
+Matt: "I bought a hull at my station its named correctly but not using the correct visual models." The Freehold line's models
+(`dz_quill` … `dz_homestead`, `544_freehold.js`) were never drawn: `424_gfx.js` treats any side that isn't one of the three powers
+as a Compact ship and gives it a power's design in its own paint, both in `meshFac` (every ship in flight) and in `shipMesh`'s
+layer (the yard's preview too). 'freehold' (a declared faction's pilots) fell into that, so a bought Warden flew as a power's
+heavy fighter in Freehold colours. Now a ship whose side is the Freehold line ('freehold', or 'player' while the viewer's
+`fmFac('player')` is the Freehold) draws its Freehold model whenever the line has one for its class. On the server a declared
+faction's AI crews carry side 'player' and the server's own pilot is not its founder, so they are not covered here.
+Code: `src/persist/1304_fhmesh.js`. Test: `tools/tests/persist_ownyard.py` (the bought Warden draws `dz_warden` on the guest and
+`meshFac` gives 'freehold' on the server; before/after pictures in `docs/pr/fhmesh/`).
