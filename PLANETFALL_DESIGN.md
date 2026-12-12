@@ -8758,3 +8758,9 @@ since 9 Dec is kept at its peak.
   Forge gets the berth back and the building's goods (a Depot Frame, 20 Alloy Plate, 4 Flux Coils) in its store. Tested on a
   3-hour save from the old build with goods in a Kestrel vault, a Station with a Forge and an attack on Kestrel under way: the
   ledger is exact through the change, no page errors, and the galaxy ran on 3 hours.
+- **Check (cloud, `tools/persist_sim.js` with leaders neutral, 12 galaxies x 96 h each, same seeds' rules, before and after):**
+  first Ascendancy before: Varkesh 42%, Halcyon 33%, Ostrova 8%, none 17% (10 of 12, hours 28 to 87); after: Varkesh 50%,
+  Halcyon 17%, Ostrova 0%, none 33% (8 of 12, hours 28 to 74). Second place at the moment of a win: about 5 systems (mostly the
+  Brood) both times. Median hour a power reached tier 3: before Halcyon 1, Varkesh 6, Ostrova 2; after 4, 4 and 2 (the forge
+  race no longer hands one power tier 3 in the first hour). At 12 galaxies the spread is within noise (about ±14 points); a
+  20-galaxy PC run is the real check.
