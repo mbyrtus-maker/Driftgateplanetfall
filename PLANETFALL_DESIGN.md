@@ -9255,3 +9255,19 @@ it again, stores a ship, buys the Lodestar in one step; ledger exact; the only f
 404s the baseline has too). `persist_berthfit.py` still passes.
 ### The Truss cluster Station's front bay moves to the drum's end (Matt, 12 Dec 2026; persistent galaxy only)
 Matt: "The hangar bay on the truss cluster station is behind a beam". The Truss cluster core (`by_d4_core`) docked at its two collars, out the front (+z) and back (-z) of its cube frame. The front collar stands right over hardpoint 1 (`BM_HP[0]`, +z): that hardpoint's truss runs out under the bay and the first building you put up stands on its pad in front of it, so from level or a little below the bay was hidden behind the building's frame and the truss. A sweep of approach lines within 30 degrees of each mouth (core, all five buildings, module stacks, turrets) found the front bay 16-20% blocked and the back bay clear. `src/persist/1256_trussbay.js` moves the front port to the end of the habitat drum on the +x side (`TRB.a` = -6 degrees from +x, drum height), in the gap between hardpoints 5 and 4: no approach line in that sweep is blocked. The collar stays as a fitting; the bay, dock prompt, autopilot, docking glide and launch all follow the port. Checked with all five buildings up: the autopilot comes in from the front, side, back and below without crossing the model, docks, and launches 377 m clear. Before/after sheets: `tools/previews/trussbay/`.
+
+### The overseer and stand-in fabricate from the store before posting jobs (Matt, 12 Dec 2026; persistent test copy only)
+Matt: "Also the AI of the company / faction are not fabricating things from stores to meet queues. They are just posting jobs."
+His Depot's Life support upgrade waited a long time for 7 Flux Coil and 1 Crystal Lattice. A queued project (`628_reserve.js`,
+`1052_pqueue.js`) was funded only with finished parts already in its base's store and posted a supply order for every part it
+lacked, though since 11 Dec every Depot and Station of yours is a workshop and forge with no fee (`1061_noforges.js`).
+Now (`src/persist/1262_ovfab.js`), each minute, after a queued project has taken what its store holds, the company's overseer (or
+the faction's stand-in) fabricates what it still lacks from what is left in that store, by the Fabricator's recipes and through
+any step needed (Flux Coil from Conduit and Iridium, the Conduit from Cuprite; Crystal Lattice from Alloy Plate and Crystal), then
+funds the project with it. It never uses a part the project needs as it is, and makes a unit only when its whole chain can be made.
+Parts it makes: Alloy Plate, Conduit, Seeker Missile, Flux Coil, Crystal Lattice, Depot Frame, Resonance Core, Capital Keel.
+Compact Seals (Freeport only) and Siege Torpedoes (no pilot makes them) are still ordered. Supply orders go up only for what can't
+be made. Laid-up crews: before ordering Alloy Plate the overseer or stand-in makes it from Ferrite in the store (and drops the
+plate buy order while the store has plate). Choice made here: this runs for every queue whether the pilot is online or not (a
+queued project is the pilot's order to build it); the log line goes to the overseer's or stand-in's report when on duty, else
+to the pilot's feed. The ledger stays exact (recipes keep raw content). Test: `tools/tests/persist_ovfab.py` (galaxy server).
