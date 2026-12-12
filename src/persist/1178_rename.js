@@ -46,7 +46,7 @@ function rnDo(P,arg){if(!P)return'No pilot.';const fac=!!P.decl;
   const a=String(arg||'').split(';').map(kv=>kv.startsWith('name=')?'name='+encodeURIComponent(P.decl?(cur||name):name):kv).join(';');
   const r=o.call(this,P,a);if(typeof r==='string'&&r.startsWith('✓')&&P.decl&&changed&&facFounder(P)===P){const m=rnDo(P,encodeURIComponent(name));if(!m.startsWith('✓'))return m}
   return r}}
-{DOCK_ACT.on(['corename'],o=>function(act,arg){if(act==='corename'){dockErr=rnDo(S.player,arg);return}return o.apply(this,arguments)},'1175_rename');}
+{DOCK_ACT.on(['corename'],o=>function(act,arg){if(act==='corename'){dockErr=rnDo(S.player,arg);return}return o.apply(this,arguments)},'1178_rename');}
 CO_REMOTE.add('corename');
 // ---- the Profile tab: the name row gets its own Rename button and is never locked
 {const o=coFormOf;coFormOf=function(P){const had=!!coForm;const F=o.apply(this,arguments);if(!had&&P&&P.decl&&F)F.name=P.decl.name;return F}}
