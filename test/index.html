@@ -41164,7 +41164,7 @@ function fwDraw(H,rel,t){const Pl=H.Pl;if(!Pl||!Pl.props)return;if(!Pl._fw||Pl._
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'7a13c1fff7',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'1566c5f817',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
@@ -46561,6 +46561,22 @@ DOCK_ACT.on(['make'],o=>function(act,arg){const[k,n0]=String(arg).split(':'),n=p
     // a Rift Shard may stand in for one missing part (199_small.js), as with Make max: never more than once
     if(/Rift Shard/.test(last))break}
   dockErr=made?`✓ Fabricated ${made} ${ITEMS[k].name}.`+(made<N?` Stopped short of ${N}: ${last.startsWith('✓')?'nothing left to make it from.':last}`:''):last},'1178_fabqty');
+
+//@src persist/1181_cotreas.js
+// ============================================================ The Company screen's Treasury shows the treasury (Matt, 12 Dec 2026)
+// "This treasury is just my income, it's not the actual company treasury." Overview → Summary's Treasury tile
+// (481_coux.js uxOverview) printed P.credits, the pilot's own credits, not the company treasury (S.econ.treasury[P.co.w])
+// that crews, markets, jobs, deeds and the overseer pay from. Persistent galaxy copy only. With a funded company the tile
+// shows the treasury and, under it, the pilot's own credits; before the treasury is opened the business runs on the pilot's
+// credits, so the tile says so. An Officer running another company (1115) sees that company's treasury (S.player is the
+// owner then), without the owner's personal credits. Display only: nothing moves, the ledger is untouched.
+function ctTile(P){const col='#f0b24a',t=(v,s)=>`<div class="uxtile"><span class="lab" style="margin:0">Treasury</span><b class="mono" style="color:${col}">${v}</b>${s?`<span class="note" style="margin:0">${s}</span>`:''}</div>`;
+  if(!coFunded(P))return t(fmt(P.credits)+' cr','your credits: no company treasury yet');
+  const tr=Math.floor(S.econ.treasury[P.co.w]||0),sw=typeof CMO_SW!=='undefined'&&CMO_SW;
+  return t(fmt(tr)+' cr',sw?'the company treasury':`your own credits ${fmt(Math.floor(P.credits))} cr`)}
+{const o=uxOverview;uxOverview=function(P){const h=o.apply(this,arguments);try{if(!P)return h;
+    const old=`<div class="uxtile"><span class="lab" style="margin:0">Treasury</span><b class="mono" style="color:#f0b24a">${fmt(P.credits)} cr</b></div>`;
+    if(h.indexOf(old)>=0)return h.replace(old,ctTile(P))}catch(e){console.error(e)}return h}}
 
 //@src 17_main.js
 // ============================================================ main loop
