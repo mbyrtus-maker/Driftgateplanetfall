@@ -82,3 +82,4 @@
 1142_robotshot.js
 1145_robotstep.js
 1148_salvgame.js
+1151_hgcargo.js

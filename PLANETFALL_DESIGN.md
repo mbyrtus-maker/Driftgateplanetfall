@@ -9043,3 +9043,6 @@ Matt: "the 'game' of salvaging wrecks has to be better than pointing at the wrec
 Matt: "Don't make it too hard." Same file, new numbers (`SG` in `src/persist/1148_salvgame.js`); these replace the figures in the section above.
 - **Seams:** the head counts within 25% of the site's size (at least 12 m), and within twice that it still cuts at half speed with no heat. Heat builds at 20 a second off the line and cools at 40 on it; an overheat is 1.5 s.
 - **Core cut:** the ring is 20% of the site's size (at least 10 m), turns once every 14 s (no half-speed band here: aiming at the ring's middle would hold it forever). The core cracks only after 6 s off it, or if the miner loses more than 15% of its hull during the cut.
+
+### The Hangar view shows your hold (Matt, 12 Dec 2026; persistent test copy only)
+Matt: "what hangar doesn't have a place that tells you your current cargo." The docked Ship > Hangar view listed ships, the loadout and parts, but not what the ship you fly carries. A **Your hold** card now opens that view: tonnes used of the hold's capacity, each good with its count and tonnes (heaviest first, or "The hold is empty"), how many personal items are in your bag, and what this station's hangar keeps for you. Built in `src/persist/1151_hgcargo.js` (a `renderDock` layer), tested through the real server in `tools/tests/persist_hgcargo.py`.
