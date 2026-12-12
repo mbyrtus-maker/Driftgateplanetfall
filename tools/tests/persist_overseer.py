@@ -93,6 +93,17 @@ async def main():
     await pg.wait_for_timeout(1500);await pg.keyboard.press('KeyW');await pg.wait_for_timeout(1200);await ev("(()=>{for(let i=0;i<2;i++){S.T+=10;strategicTick()}return 1})()")
     g=json.loads(await ev("JSON.stringify({asleep:!!S.player.asleep,fly:S.player.asleep&&S.player.asleep.fly,ov:!!document.getElementById('rgOv')&&!document.getElementById('rgOv').hidden,co:S.player.ov&&S.player.ov.by})"))
     check('Company screen: "Let the AI run my faction" hands over; no sleep screen; a key does not wake it; the overseer runs the company too',g['asleep'] and g['fly'] and not g['ov'] and g['co']=='sleep',g)
+    # the faction's stand-in grows the faction: deeds next door while peaceful; pressing claims, a flip contract, when it can't buy
+    fg=json.loads(await ev("""(()=>{const P=S.player,A=P.asleep;window._rgNext=rgNext;rgNext=()=>true;const f0='varkesh',cap=FAC_HOME(f0),free=SECTOR_DEFS.map(d=>d.id).filter(id=>!S.stations[id]&&!DEF[id].home&&HOP[cap][id]>=4&&!OUT_BY_SECTOR[id]);devLedger(()=>{for(const id of free.slice(0,2)){const R=makeStation(id,f0,'depot',{x:0,y:0,z:0},{});R.stock=R.stock||{}}});try{sectorOwnerReset()}catch(e){}standAdd(f0,40,'test',P);const out={glen:S.glen,deeds:dlList('power').length+dlList('rebel').length};
+      devLedger(()=>{S.econ.treasury[P.co.w]+=400000});const n0=myDepots(P).length;A.growT=0;rgGrow(P);out.bought=myDepots(P).length-n0;out.log1=A.log.map(x=>x.msg).filter(m=>/Expands|deed/.test(m));
+      devLedger(()=>{S.econ.treasury[P.co.w]=Math.max(0,rgFloor(P)+1000)});A.deedT=S.T-4000;A.T0=Math.min(A.T0,S.T-4000);const st0={};for(const f of FAC_IDS)st0[f]=standOf(f,P);
+      let hostile=null;for(let i=0;i<30&&!hostile;i++){A.strikeT=0;A.deedT=S.T-4000;hostile=rgPress(P)}out.rival=A.rival;out.hostile=hostile;out.st=[st0[A.rival],A.rival&&standOf(A.rival,P)];
+      devLedger(()=>{S.econ.treasury[P.co.w]+=60000});if(hostile)rgFlipPost(P,hostile);out.flip=bmoAll().filter(x=>x.k==='flip'&&x.by===P.co.w).map(x=>x.sid+':'+x.owner);out.name=out.flip.length?bmoClientName(P.co.w):'';
+      out.log2=A.log.map(x=>x.msg).filter(m=>/presses claims|black-market/.test(m)).slice(-2);rgNext=_rgNext;return JSON.stringify(out)})()"""))
+    print('  faction growth',json.dumps(fg)[:600])
+    check('the stand-in buys the deed to a system next door when it can afford it',fg['bought']>=1 and any('Expands peacefully' in l for l in fg['log1']),fg.get('log1'))
+    check('no deed it can buy: it presses claims on the weakest neighbour until hostile',fg['hostile'] and fg['st'][1]<fg['st'][0],fg['st'])
+    check('hostile: a flip contract on a Depot next door, paid from the faction treasury',len(fg['flip'])==1 and fg['name']!='a company',fg['flip'])
     await ev("(()=>{for(let i=0;i<3;i++){S.T+=10;strategicTick()}renderCompany();document.querySelector('#aiBar [data-ov=rgfly]').click();return 1})()");await pg.wait_for_timeout(1200)
     g=json.loads(await ev("JSON.stringify({asleep:!!S.player.asleep,rep:S.player.rgRep&&S.player.rgRep.by,home:homeHtml.length>=0&&/Let the AI run my faction/.test(aiBarHtml(S.player))})"))
     check('"Take back the faction" ends it, with the stand-in\'s report',not g['asleep'] and g['rep']=='fly' and g['home'],g)

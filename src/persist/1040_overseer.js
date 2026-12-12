@@ -213,10 +213,11 @@ function ovGrowBase(P,R){if(ovQueued(P,R))return;
   if(!R.pst&&depLvl(R)>=3&&ITEMS[OV_G.kit]){if((R.stock[OV_G.kit]||0)>=1){const m=ovNoHold(P,()=>staUp(P,R));if(String(m).startsWith('✓')){ovLog(P,m.replace(/^✓\s*/,''),'good');return}}
     else if(!ovOpenJob(P,R.sid,'supply',OV_G.kit)&&ovCanGrow(P,baseValue(OV_G.kit))){if(ovPost(P,R,'supply',OV_G.kit,1))return}}
   // capitals where the capital right and a level 3 shipyard allow
-  if(R.pst&&hasB(R,'yard')&&staLvl(R)>=3&&typeof capRight==='function'&&capRight(P)&&S.frigates.filter(t=>t.owner===pkeyOf(P)&&isEsc(t)).length<(ESC_CAP.player||1)){const c=pqCost(P,R,'esc');
-    if(c&&ovCanGrow(P,resVal(c))){const m=pqAdd(P,R,'esc');if(String(m).startsWith('✓')){ovLog(P,m.replace(/^✓\s*/,''),'good');return}}}
+  if(R.pst&&hasB(R,'yard')&&staLvl(R)>=3&&typeof capRight==='function'&&capRight(P)){const k=pkeyOf(P),mine=S.frigates.filter(t=>t.owner===k||(P===S.player&&fMine(t))),
+      kind=mine.filter(isEsc).length<(ESC_CAP.player||1)?'esc':staLvl(R)>=5&&!mine.some(t=>t.cls==='destroyer')?'dst':staLvl(R)>=5&&!mine.some(isCar)?'car':null,c=kind&&pqCost(P,R,kind);
+    if(c&&ovCanGrow(P,resVal(c))){const m=pqAdd(P,R,kind);if(String(m).startsWith('✓')){ovLog(P,m.replace(/^✓\s*/,''),'good');return}}}
   // a Station's next building
-  if(R.pst&&(R.bld||[]).length<5){const k=['hangar','defence','storage','forge','market','yard'].filter(b=>STA.B[b]).find(b=>!hasB(R,b));
+  if(R.pst&&(R.bld||[]).length<5){const k=(typeof capRight==='function'&&capRight(P)?['yard','hangar','defence','storage','forge','market']:['hangar','defence','storage','forge','market','yard']).filter(b=>STA.B[b]).find(b=>!hasB(R,b));
     if(k&&ovCanGrow(P,resVal(STA.bcost))){const m=pqAdd(P,R,'bld',k);if(String(m).startsWith('✓')){ovLog(P,m.replace(/^✓\s*/,''),'good');return}}}
   // the next development module
   const k=ovDevNext(P,R),c=k&&devNext(R,k);if(c&&ovCanGrow(P,resVal(c))){const m=pqAdd(P,R,'dev',k);if(String(m).startsWith('✓'))ovLog(P,m.replace(/^✓\s*/,''),'good')}}
@@ -232,3 +233,60 @@ function ovCrewGrow(P,R){const A=P.ov,C=R.crew||[];if(ovHas(P,'Penny-pincher'))r
     R.crew.splice(i,0,w);ovWhy(P,R,m)}}
 function ovGrow(P){if(!P.ov)return;try{ovColTick(P)}catch(e){console.error(e)}
   for(const R of ovBases(P)){R.stock=R.stock||{};try{ovGrowBase(P,R)}catch(e){console.error(e)}try{ovCrewGrow(P,R)}catch(e){console.error(e)}}}
+// ---- the faction's stand-in grows the faction too (Matt, 12 Dec 2026: "check the AI for faction power as well", then: "Ai for
+// faction power pushes towards capital ship construction, deeds of nearby systems (when peaceful) or starts pushing for hostile
+// relations if it can't buy them to start taking nearby systems."). It answered the powers, made diplomacy and defended, but never
+// expanded. Every 10 minutes while it holds the faction (asleep, or while you fly) it now:
+//   - capital ships: the company overseer beside it builds the Station's shipyard first, then queues an Escort (to the cap), then a
+//     Destroyer and a Carrier at a level 5 Station, ahead of other works;
+//   - peaceful expansion: buys the deed (1005_deeds.js) to a system next to the faction's own, rebel deeds (half price) first, while
+//     the treasury holds the reserve, 12 hours of wages and the price (x1.25 for an Ambitious, Opportunist, Industrious or Ruthless
+//     stand-in, x1.6 otherwise);
+//   - when it can't buy (no deed next door it may buy and afford) for 30 minutes: picks the weakest power holding a system
+//     next to the faction's (never an ally) and presses claims on it, standing -8 a step (-4 if Cautious or Patient) until the two
+//     are hostile; an Isolationist stand-in never does;
+//   - taking systems by force once hostile: its capitals (all but one, kept home) patrol that power's nearest base next door, and it
+//     posts a black-market flip contract on a Depot there (Jobs -> Black market, DLB.flip, paid from the faction's treasury to the
+//     pilot who hacks its command console; the Depot becomes the faction's). One contract at a time.
+// Deeds and flips move credits and ownership only, so the ledger stays exact.
+const RGG={every:600,wageH:12,strikeEvery:900,noDeed:1800,press:8,pressSoft:4};
+function rgTreas(P){return typeof dlPayer==='function'?wallet(dlPayer(P)).get():ovTreas(P)}
+function rgFloor(P){return P.ov?P.ov.floor:(P.asleep&&P.asleep.floor)||0}
+function rgMine(P){return new Set(myDepots(P).map(R=>R.sid))}
+function rgNext(P,R){const mine=rgMine(P);return[...mine].some(s=>(NEIGH[s]||[]).includes(R.sid))}
+function rgSpare(P){return rgTreas(P)-rgFloor(P)-RGG.wageH*ovWageH(P)}
+function rgExpand(P){const A=P.asleep;if(typeof dlBuy!=='function'||!dlOn())return false;if(!rgMine(P).size)return false;
+  const k=['Ambitious','Opportunist','Industrious','Ruthless'].some(t=>rgHas(P,t))?1.25:1.6,spare=rgSpare(P);
+  const L=[...dlList('rebel'),...dlList('power')].filter(R=>rgNext(P,R)&&!dlWhy(P,R)).sort((a,b)=>dlPrice(a)-dlPrice(b));
+  const R=L.find(R=>dlPrice(R)*k<=spare);if(!R)return false;
+  const m=dlBuy(P,'pw:'+R.sid);const ok=String(m).startsWith('✓');if(ok)A.deedT=S.T;rgLog(P,ok?`Expands peacefully: ${m.replace(/^✓\s*/,'')}`:`Tried to buy the deed to ${DEF[R.sid].name}: ${m}`,ok?'good':'warn');return ok}
+// the weakest power holding a system next to ours (not an ally)
+function rgRival(P){const cnt=controlCounts(),nb=FAC_IDS.filter(f=>!(P.allied&&P.allied[f])&&Object.values(S.stations).some(R=>R&&R.owner===f&&!DEF[R.sid].home&&rgNext(P,R)));return nb.sort((a,b)=>(cnt[a]||0)-(cnt[b]||0))[0]||null}
+function rgPress(P){const A=P.asleep;if(rgHas(P,'Isolationist'))return null;if(S.T-(A.deedT||A.T0)<RGG.noDeed)return null;
+  const f=A.rival&&FAC_IDS.includes(A.rival)&&!(P.allied&&P.allied[A.rival])?A.rival:rgRival(P);if(!f)return null;A.rival=f;
+  if(pilotHostile(P,f))return f;const n=rgHas(P,'Cautious')||rgHas(P,'Patient')?RGG.pressSoft:RGG.press;standAdd(f,-n,'your stand-in presses claims on its systems',P);
+  rgLog(P,`No deed to buy next door: presses claims on ${FACTIONS[f].short}'s systems (standing −${n}${pilotHostile(P,f)?'; the two are now hostile':''}).`,'warn');return pilotHostile(P,f)?f:null}
+// a flip contract posted by a declared faction: the Depot goes to the faction, paid from its treasury
+function rgFlipBy(P){return coFunded(P)?P.co.w:null}
+function rgFlipOwner(by){return allPilots().find(Q=>Q&&Q.co&&Q.co.w===by)||null}
+{const o=bmoClientName;bmoClientName=function(by){if(typeof by==='string'&&by.startsWith('co_')){const Q=rgFlipOwner(by);return Q?coName(Q):'a company'}return o.apply(this,arguments)}}
+{const o=dlbOwnerFought;dlbOwnerFought=function(f,R){if(typeof f==='string'&&f.startsWith('co_')){const Q=rgFlipOwner(f);return!!(Q&&R&&FAC_IDS.includes(R.owner)&&pilotHostile(Q,R.owner))}return o.apply(this,arguments)}}
+{const o=dlbFlip;dlbFlip=function(R,P,ident){const x=R&&bmoAll().find(y=>y.k==='flip'&&y.sid===R.sid&&y.taker&&bmoKeyOk(y.taker,P)&&typeof y.by==='string'&&y.by.startsWith('co_'));
+  if(!x)return o.apply(this,arguments);const Q=rgFlipOwner(x.by);if(!Q)return o.apply(this,arguments);const prev=R.owner,sid=R.sid;bmoAll().splice(bmoAll().indexOf(x),1);
+  dlGive(R,Q,true);const got=payKey(x.taker,x.by,x.pay);if(ident&&FAC_IDS.includes(prev))try{bmoHeat(P,prev,'Severe','a depot flipped')}catch(e){}
+  allFeed(`⚑ ${R.name} in ${DEF[sid].name} now answers to ${coName(Q)}: its command console was taken from inside.`,'warn');keyFeed(x.taker,`✓ Contract done: ${DEF[sid].name} is ${coName(Q)}'s. +${fmt(got)} cr.`,'good');
+  try{if(Q.asleep)rgLog(Q,`Takes ${DEF[sid].name} from ${sideName(prev)}: a hired pilot flipped its Depot (${fmt(got)} cr).`,'good')}catch(e){}}}
+function rgFlipPost(P,f){const by=rgFlipBy(P);if(!by||!DLB||rgSpare(P)<DLB.flip*1.5)return;const L=bmoAll();if(L.some(x=>x.k==='flip'&&x.by===by))return;
+  const C=Object.values(S.stations).filter(R=>R&&R.owner===f&&dlbTarget(R)&&rgNext(P,R)&&!L.some(x=>(x.k==='blow'||x.k==='flip')&&x.sid===R.sid));if(!C.length)return;
+  const R=C.sort((a,b)=>(a.hull/a.hMax)-(b.hull/b.hMax))[0];L.push({id:S.nextId++,k:'flip',by,sid:R.sid,owner:R.owner,opid:R.pid||null,pay:DLB.flip,T0:S.T,until:S.T+DLB.life,taker:null});
+  rgLog(P,`Posts a black-market contract: flip ${R.name} in ${DEF[R.sid].name} for ${fmt(DLB.flip)} cr, paid from the treasury when it is done.`,'warn')}
+function rgStrike(P,f){const A=P.asleep;if(S.T<(A.strikeT||0))return;A.strikeT=S.T+RGG.strikeEvery;const caps=rgCaps(P).filter(t=>!t.dead&&t.hp!==0);
+  const mine=rgMine(P),home=myStations(P)[0]||myDepots(P)[0];if(!home)return;
+  const tg=f?Object.values(S.stations).filter(R=>R&&R.owner===f&&!DEF[R.sid].home&&rgNext(P,R)).sort((a,b)=>(a.hull/a.hMax)-(b.hull/b.hMax))[0]:null;
+  if(tg&&caps.length>1){const go=caps.slice(1);for(const t of go)zmOrder(P,'patrol',`${t.id}:${tg.sid}`);zmOrder(P,'patrol',`${caps[0].id}:${home.sid}`);rgLog(P,`Strikes: ${go.map(t=>t.name).join(', ')} sent against ${FACTIONS[f].short} at ${tg.name}; ${caps[0].name} holds ${home.name}.`,'warn');return}
+  for(const t of caps)if(!t.patrol||!mine.has(t.patrol.base))zmOrder(P,'patrol',`${t.id}:${home.sid}`)}
+function rgGrow(P){if(!P.asleep||!rgOn(P))return;let bought=false,f=null;try{bought=rgExpand(P)}catch(e){console.error(e)}
+  if(!bought){try{f=rgPress(P)}catch(e){console.error(e)}}
+  try{rgStrike(P,f)}catch(e){console.error(e)}if(f)try{rgFlipPost(P,f)}catch(e){console.error(e)}}
+{TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(!NET.cl&&S&&!S.training&&!S.unb)for(const P of allPilots()){if(!P||!P.asleep||!P.regent||!rgOn(P))continue;
+    if(S.T<(P.asleep.growT||P.asleep.T0+60))continue;P.asleep.growT=S.T+RGG.every;const pid=P===S.player?null:pkeyOf(P);runAs(pid,()=>rgGrow(P))}}catch(e){console.error(e)}return r},'1040_overseer_rg');}

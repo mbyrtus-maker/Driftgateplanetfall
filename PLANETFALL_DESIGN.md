@@ -8885,3 +8885,25 @@ Now every 10 minutes on duty (Restless 5) it also (`src/persist/1040_overseer.js
 - Note: a queued project's supply orders are paid from the pilot's own credits, as for projects you queue yourself (1052).
 - Test: `tools/tests/persist_overseer.py` (colony route and job, module queued, hangar filled, crew upgraded, Station Kit sent for;
   ledger exact).
+
+### The faction's stand-in grows the faction (Matt, 12 Dec 2026; persistent test copy)
+Matt: "check the AI for faction power as well", then: "Ai for faction power pushes towards capital ship construction, deeds of
+nearby systems (when peaceful) or starts pushing for hostile relations if it can't buy them to start taking nearby systems."
+**What it did:** the stand-in (`274_regent.js`) answered the powers, made diplomacy by envoy, defended (crews home, capitals sent,
+joint defence asked), and a Zealous or Ruthless one struck back after an attack. It never built capitals, bought or took a system.
+**Now**, every 10 minutes while it holds the faction (Sleep, offline, or "Let the AI run my faction"), `src/persist/1040_overseer.js`:
+- **Capital ships first:** the company overseer beside it builds a faction founder's Station shipyard before other buildings, then
+  queues an Escort (to the cap of 3), then a Destroyer and a Carrier at a level 5 Station, ahead of development modules (through
+  the project queue).
+- **Peaceful expansion:** buys the deed (`1005_deeds.js`) to a system next to the faction's own, cheapest first (rebel deeds are
+  half price), while the treasury keeps the reserve, 12 hours of wages and the price (x1.25 for an Ambitious, Opportunist,
+  Industrious or Ruthless stand-in, x1.6 otherwise). The base's store is shipped back to the seller.
+- **Can't buy for 30 minutes** (no deed next door it may buy and afford): picks the weakest power holding a system next door (never
+  an ally) and presses claims on it, standing −8 every 10 minutes (−4 if Cautious or Patient) until the two are hostile. An
+  Isolationist stand-in never does.
+- **Taking systems by force** once hostile: its capitals, all but one kept home, patrol that power's weakest base next door; and it
+  posts a black-market **flip contract** on a Depot there (Jobs → Black market, `DLB.flip` 10,000 cr, paid from the faction's
+  treasury to the pilot who hacks the command console; the Depot becomes the faction's). One contract at a time. Taking a Station
+  by force still needs pilots (boarding); no AI ships capture bases for a player faction yet.
+- Everything goes in the stand-in's report. Deeds and flips move credits and ownership only; the ledger stays exact.
+- Test: `tools/tests/persist_overseer.py` (a deed bought next door; claims pressed to hostile; a flip contract posted).
