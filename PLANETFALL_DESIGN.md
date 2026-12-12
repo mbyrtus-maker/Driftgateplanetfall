@@ -9259,6 +9259,22 @@ Matt: "The hangar bay on the truss cluster station is behind a beam". The Truss 
 ### Post a job: Supply and Haul for any traded good (Matt, 12 Dec 2026; persistent test copy only)
 Matt, at Cindermoss Hold (his colony): "Apparently the AI can do it but I can't create a job for fuel cells." The company overseer posted "Bring 24 Fuel Cell to Cindermoss Hold" (`1040_overseer.js` posts for every colony need), but a colony's Post a job offered only Food, Alloy Plate, Med Supplies, Conduit, Flux Coil and Depot Frame (`CC.goods`), and a depot's only ores and five goods. `pjPost` itself always took any good. Every Post a job panel (a colony's, Station → Jobs at your base, Company → Jobs → Post a job) now lists every traded good in groups: Ore, Gas, Refined, Gas parts (Fuel Cell, Coolant Pack, Plasma Cell, Catalyst, Fusion Core), Colony, Munitions, Building and Freeport only. To keep the panel small (Matt: "Make sure filters are in place to not overwhelm the player"), the goods sit behind category tabs: only the picked good's group shows, and picking a tab picks its first good (for Haul, the one the store holds most of). A Haul job shows only tabs and goods the store holds. When no market that deals with you has the chosen good in stock, the panel warns that a taker may bring back less or none (an AI taker still buys what it finds when the job finishes, as before). `src/persist/1032_pjform.js` (`PJF_GROUPS`, `pjfGoodsRow`); test `tools/tests/persist_pjgoods.py` (a guest on the galaxy server posts a Fuel Cell job for its colony).
 
+### The overseer and stand-in fabricate from the store before posting jobs (Matt, 12 Dec 2026; persistent test copy only)
+Matt: "Also the AI of the company / faction are not fabricating things from stores to meet queues. They are just posting jobs."
+His Depot's Life support upgrade waited a long time for 7 Flux Coil and 1 Crystal Lattice. A queued project (`628_reserve.js`,
+`1052_pqueue.js`) was funded only with finished parts already in its base's store and posted a supply order for every part it
+lacked, though since 11 Dec every Depot and Station of yours is a workshop and forge with no fee (`1061_noforges.js`).
+Now (`src/persist/1262_ovfab.js`), each minute, after a queued project has taken what its store holds, the company's overseer (or
+the faction's stand-in) fabricates what it still lacks from what is left in that store, by the Fabricator's recipes and through
+any step needed (Flux Coil from Conduit and Iridium, the Conduit from Cuprite; Crystal Lattice from Alloy Plate and Crystal), then
+funds the project with it. It never uses a part the project needs as it is, and makes a unit only when its whole chain can be made.
+Parts it makes: Alloy Plate, Conduit, Seeker Missile, Flux Coil, Crystal Lattice, Depot Frame, Resonance Core, Capital Keel.
+Compact Seals (Freeport only) and Siege Torpedoes (no pilot makes them) are still ordered. Supply orders go up only for what can't
+be made. Laid-up crews: before ordering Alloy Plate the overseer or stand-in makes it from Ferrite in the store (and drops the
+plate buy order while the store has plate). Choice made here: this runs for every queue whether the pilot is online or not (a
+queued project is the pilot's order to build it); the log line goes to the overseer's or stand-in's report when on duty, else
+to the pilot's feed. The ledger stays exact (recipes keep raw content). Test: `tools/tests/persist_ovfab.py` (galaxy server).
+
 ### Capital ships list their parts in Build & upgrade (12 Dec 2026)
 Matt: "In the station bulid and upgrade menu it would help if for the capital ships I knew what parts need to be made and whats ready." Persistent test copy only (`src/persist/1280_capparts.js`, checks in `tools/tests/persist_basebuild.py`).
 - Under the Orbital Shipyard, each capital ship (Escort, Destroyer, Carrier) has its own block: the station level it needs, "N of M parts ready", and its button (Lay down, Queue, or Needs level N; in the slip or queued shows that instead).
