@@ -2040,6 +2040,7 @@ The user's asks, with their choices (Drone controller on drone-bay hulls only; d
   - **Fighters:** the vents sat flush with the drive faces and are set just behind them.
 - **Floating parts pulled in:** the stacks on the Sledge, Runner and Bulwark, the Pick's sponsons and drives, the Gouge's ore bins and launchers, and the Bombard's drives.
 - **Checks:** `mdlcheck` is clean on every Varkesh ship. The Varkesh station speck and the Ravager's two lit-window islands were already there and are untouched.
+
 ### Sleep mode: a stand-in leader for your own faction (designed and built 4 Nov 2026)
 **The user's ask:** when the player is asleep, their faction should still react to things. The player creates a leader, gives it two traits, and when they come back that leader resigns.
 
@@ -2914,6 +2915,7 @@ Some death traits share a name with a starting trait (Homebody, Safe Routes): a 
 - **Seen on the way (economy bot's):** saving in flight and pressing Continue adds 15 Vantium each time.
 - **Fixed (user: "fix it"): Continue keeps trait behaviour.** `startWith` now rebuilds the pilot profiles from the saved leaders and the Dread Pirate (wrapper in `106_leaders.js`). `traits.py`: 77 passed, 1 failed (the unread `stay` flag, waiting on the user), 23 gaps; `relations`, `dread`, `regent`, `declare`, `start_screen`, `load` pass.
 - **Break-off wins over Bloodthirsty (user, 7 Nov 2026).** Asked whether a Bloodthirsty Dread Pirate should never break off (like Vengeful) or let its other trait's break-off win: "break off wins". The unread `stay` flag is removed from both profile builders; Bloodthirsty keeps its longer chase (×1.3), and with Superstitious or Paranoid its hurt ships break off. Vengeful leaders' pilots still never break off. Finishing jammed ships and hitting escorts first remain a gap.
+
 ### Independent pilots and pilot traits: as built (7 Nov 2026, `340_indep.js`, `343_ptraits.js`)
 **Independent pilots** (stages 1 to 4 of the agreed design):
 - **Population:** 4 per freeport at the start (12 a galaxy), each with a name, home freeport, role (hauler, miner or fighter, weighted 4 : 3.5 : 2.5), a free light hull of its line, a 1,500 cr stake moved from the Compact (wallet `ind_<id>`) and its first part bought off its freeport's shelf. A newcomer every 20 to 40 minutes while a freeport has fewer than 4; at most 6 a freeport and 18 a galaxy. Credits and goods move exactly (ledger checked).
@@ -3608,6 +3610,7 @@ Asked "what key is it to use a Lair Kit": a contractor builds a Lair from Comms 
   - Each hangar module level adds one more, and a Station's Hangar building two more.
   - **Checked:** four crews hired at a new Depot; the fifth is refused with the hangar note.
   - **Not yet checked with a war check:** more crews mean more player-side miners and fighters.
+
 ### Shield bubbles on centre (user, 9 Nov 2026: "several stations' shield bubbles are off centre"; visuals bot)
 - **Cause:** every station's bubble was drawn at the entity's origin at one size (165 × 150 × 165 m; an outpost's 132 × 110 × 132), and shots met the shield on a 165 m sphere round the origin. Player Depots and Stations are built round their hub with the buildings to one side (the mesh's box up to 65 m off the origin, and a Station with five buildings reaches 282 m), and the freeports (226–260 m), the Haven (282 m) and the powers' stations (178–223 m) outgrow the old bubble: 12–15% of a power station's mesh, 36% of a freeport's, 56% of the Haven's and 41–56% of a player Station's stood outside it. The powers' depots, forward depots, the Bloom Heart and the outposts already fitted.
 - **Fix:** the bubble's centre and radii come from the mesh the game draws (`meshBub` in `12_render.js`): the centre of its box, an ellipsoid with no axis under 3/4 of the longest, scaled to take in every vertex with 6% to spare, never smaller than the old bubble; a spun mesh (a station's ring, an outpost) is taken round its y axis. `stBub` (stations, depots, freeports, the Haven, the Brood, all six player base designs including the Asteroid) and `opBub` (outposts) place it in the world, turned with the station. Cached on the mesh, so it follows a Station as buildings are added.
@@ -3763,6 +3766,7 @@ same as the corps."
 - Guests can start R&D for their own brand while undocked (`brrd` is in `CO_REMOTE`).
 - The screen shows the running project across the top, and each part's researched grade in the list.
 - Code: 415_brand2.js (`brRdStart`, `brRdTick`, `brResG`). Test: brand2.py.
+
 ### Your bases' turrets sit on the hull (visuals bot, 10 Nov 2026)
 The user: "the turrets are out of position, at least on the Disc station I just created." Three causes, on every design:
 the live turret's origin (where its head pitches) sat on the seat, so its turntable (13 units below the origin, 15 m at the
@@ -3782,6 +3786,7 @@ Spire's balcony seats under its level-3 ring, the Truss cluster's into its frame
   The Spire Depot 3's life-support ring is raised from 2.0 to 2.2 to clear its balcony guns.
 - Check: base_seats_check.py, every live seat on every design, Depot 1-3 and the Station with every building on every
   hardpoint: 0 out of place (was 80). Preview: tools/previews/base_turrets_game.py (in game, three angles). Test: basedesigns.py.
+
 ### Stations look unlike Depots; ports and modules on your base (visuals bot, 10 Nov 2026)
 The user upgraded a Wheel Depot to a Station and "it was the ring and looked just like the depot": a new Station has no
 buildings, and each design's bare core was its Depot's shape at about the same size (153 m against 110-146 m).
@@ -3999,6 +4004,7 @@ The graphics audit found the freeport (Compact) ships are still the old box-buil
 whether to rebuild them or drop them, the user: "Sand colored same as the powers." So freeport security, independent
 pilots and freeport traders fly the three powers' hull designs in the Compact's sand colour; the old kit ship models go
 once nothing draws them. With the graphics pass (stage 4); gameplay sizes and stats stay each class's own.
+
 ### The guided start, built (11 Nov 2026)
 Built from "Decided: onboarding as a Training option" above. Code: `421_guide.js` (new), with one line each in
 `13_hud_dock_map.js` (the dock's tab list asks `gdHide('bm')`), `340_indep.js` (`indNew(sid,role)`), `223_jobs2.js` and
@@ -4052,6 +4058,7 @@ Built from "Decided: onboarding as a Training option" above. Code: `421_guide.js
   on the hull's own kind, Fight, so "pick a job from the list" showed an empty list); and the pause between lesson steps
   no longer waits for a new system's clock to catch up after a jump (each system's world counts from 0).
 - Also fixed: the Next step card's "Launch (—)" now names the launch key.
+
 ### Graphics pass, stages 1 and 2: thrusters, guns and turret seats (visuals bot, 11 Nov 2026)
 - **The user's ask (11 Nov 2026):** "do a graphics pass over the game: make things look better, sleeker, less boxy. Make sure parts are oriented right and mounted correctly. Make sure visual textures aren't overlapping. Make sure thrusters and guns all have shape and visual acuity." And, on seeing the audit: "Careful on the turrets, some of them are floating above their hulls."
 - **Audit (stage 1).** Every one of the 175 pack models was drawn in the built game with what the game attaches to it (`tools/previews/audit_game.py`). The main findings:
@@ -4196,6 +4203,7 @@ The two effects stage 6 left for a pass on shaders. Purely visual: no gameplay v
 - **Where a hit is recorded:** `shHitShip(e,at)` wherever a ship's shield flash is set (`damageShip`'s three branches including capitals, and `jamHit`), from the shot's position; `damageStation` records a hit on the open system's station from the shooter's side. The direction is kept in the bubble's own frame in `e._shh` (visual state, three slots, oldest replaced); nothing in play reads it. Outposts get the rim flash only (their damage has no hit position).
 - **Multiplayer:** no network field. A guest runs the host's shots locally, and their hits go through `damageShip`'s guest branch and `damageStation` before its guest return, so a guest sees the hot spots on other ships and on the station where its local shots land; where only the snapshot's hit flag arrives (its own ship, and any hit its local shots missed) it sees the rim flash without a hot spot.
 - Review sheets were rendered in the real game (`draw3D`, the simulation stopped) before and after; the existing impact spark sprite (`e.hitPt`) is kept.
+
 ### Capital bridges: overlapping faces at the door and floor (visuals bot, 12 Nov 2026)
 The walkable bridge (`bridgeMesh` in `src/js/08_world.js`; one interior for carriers, destroyers and escorts, recoloured per power only) had faces lying in the same plane with different colours, which shimmered as the pilot moved. Found with a mesh check (dump `bridgeMesh(fac).data` for every power, find coplanar triangle pairs that overlap in area and differ in colour, keep only those a ray from the walkable room can see). Before: 27 visible overlapping pairs (7.35 square units); after: 0. The mesh is the same for every power's finish (only colours differ), so one result covers all.
 - **Hatch door:** the seven hazard stripes sat at the same depth as the door panel (and 0.02 in front of the frame below it), so each was bitten away in patches. They are now raised decals (`bridgeDecal`, a box with no back face) 0.03 proud of the door, lifted 0.03 off the floor tile.
@@ -4301,6 +4309,7 @@ The user: "cockpit on the fang overlaps with the hull from some angles".
 - **Now** the station and the ship on the title screen are drawn by the game's own renderer (`stGL` in `229_start2.js`): the models go into a corner of the 3D canvas at the start of the next 3D frame, before that frame clears it; the corner is read back, the background colour is made clear, and the result is laid over each panel's 2D backdrop of glow and stars. Same poses, places and sizes as before; the light is fixed from the upper left front. The ship's rim mesh is drawn too, as in flight.
 - **Fallback:** if the 3D canvas is smaller than a panel, the old painter is used.
 - Tests: `start_screen.py` and `load.py` pass. Checked by eye on the Fang at twelve moments of its turn, old against new.
+
 ### Floating parts seated across the ship models (visuals bot, 14 Nov 2026)
 The user, after the Cairn's canopy: "check the other models". `tools/mdlcheck.py` calls anything within .012 touching and reports gaps over .02, so a hair of air (.01 to .04 of a model's half-size) went unseen. New `tools/mdlgaps.py [model ...] [min=0.008] [json=OUT.json]` lists every group of parts not within .003 of the rest. `mdlcheck.islands()` now measures the gap exactly (every vertex, every triangle of the hull; before it looked at every few vertices and at hull triangles that had a vertex nearby, which made a part buried in a hull read as far from it).
 - **How it is fixed.** `Mesh.seat_floaters()` in `tools/brood.py`, run from `out()` when `Mesh.AUTOSEAT` is on (`build_models.py` turns it on for every ship and for a short list of structures, `SEAT_STRUCT`; `DG_NOSEAT=1` turns it off, `DG_SEATLOG=1` prints what moved). A part that hangs .003 to .05 clear of the hull proper moves straight toward the nearest point of it, by the gap plus .008 of sink. The model's box is kept exactly: a part that is one of its extremes is stretched toward the hull instead (far end fixed), and one that cannot be is left and listed. Assemblies (more than one piece, wider than .6) are not moved as one; a builder can list `M.keep_clear=[(point,radius)]` for what floats on purpose (the Vesper's slug). `model_view.py` seats the same way.
@@ -4324,6 +4333,7 @@ The user: "Check the wraith and update it's model." The graphics pass had left i
 
 ### Title pictures: no GL pixel read-back (21 Nov 2026)
 The title pictures' renderer (`stGL`, 14 Nov) read its corner of the 3D canvas back with `G.readPixels` on every picture. Chromium's driver logs "GPU stall due to ReadPixels" for each such call, which filled the console and turned up in the multiplayer tests' error lists (noticed by the mp-test bot during the co-op audit). The corner is now copied out with `drawImage` into a small 2D canvas and keyed there; the picture is the same and the warning is gone (2 warnings in 4 s on the old build, none on the new).
+
 ### Co-op audit against the Ace of the Airways lessons (mp-test bot, 21 Nov 2026)
 The user: "read coop lessons from Ace of Airways and make sure to run through your own code and fix anything that may occur." Beyond's multiplayer was gone over line by line against the fifteen lessons from a night of co-op playtesting on Ace of the Airways. New test `tools/tests/mp_coop.py` (in `run.sh mp`): every check in it fails on the code before this pass except the four marked fine.
 
@@ -4345,6 +4355,7 @@ The user: "read coop lessons from Ace of Airways and make sure to run through yo
 15. *Controller input:* **not applicable** (no `getGamepads` anywhere).
 
 **The leads.** The jump sound, countdown and gate beams run on the jumping pilot's own screen, a guest's too; other pilots see the jumping ship's real lunge through its pose. The shield-hit hot spot is now also drawn on a guest's own ship where a replayed shot strikes it (`damageShip`; the flash itself came from the host already). The game length reaches the guest with the galaxy and is now applied the moment it joins (it waited for a 3-second timer). The title-picture hook in `draw3D` does nothing once a game runs (`stWant` is set only by the start screen). The "next step" card, brand screens, job grouping, raid alerts, miner labels and the Station kit read synced state or go through `dockAction`/`CO_REMOTE`; no host-only path found.
+
 ### Controller support (21 Nov 2026)
 The user asked for controller support ("Also add controller support"). Built in `src/js/436_pad.js` (wrappers on `frame`, `steerInput`, `kb`, `fmMan`); small edits: the roll line in `11_player.js` (`PADIN.roll`), `keysNow` in `13_hud_dock_map.js` (`kb('subCycle')`), the Controller section and `#padList` in the manual (`page.html`). Test: `tools/tests/pad.py` (fake pad), in the quick list.
 - **Mapping** (one table, `PAD_MAP`; Xbox names, PlayStation names follow the pad). Buttons alone / LB held / Back held (Back tapped alone = galaxy map):
@@ -5620,6 +5631,7 @@ pace of a fight. They stay as they are; persistence changes nothing about a sing
 A **week-long run** of one galaxy with no pilots (the server's own simulation, or `fastsim.py` extended past 16 h) that reports, each
 day: each side's share of systems, wars started and ended, rebellions, Ascendancies, Devourings, ore in the rock against ore in
 stores, and the save's size. Any of these drifting steadily one way is a clock to fix.
+
 ### Walk around step 6, stage 1: the stealth core (7 Dec 2026, Opus; for the user to tune live)
 File `src/js/16…y_stealth.js`, test `tools/tests/stealth.py`, playtest jumps in a new **Stealth** group. Every number is untuned, in
 `STL`. It acts only on a **stealth run** (`H.mis.stealth`), so boardings and wreck walks are unchanged, with two exceptions that work
@@ -5655,6 +5667,7 @@ weapon (it was the sword's alone).
   1 suspicious, 2 recording, -1 off); `IW_ART.stlFx(H,ev,info)` on 'spot', 'body', 'ko', 'wake', 'camOff', 'obj'; a guard's `f.n.stl`
   (0 to 3) and `f.n.ko` for poses (a knocked-out guard falls as the dead do today; cause 'stun' or 'melee').
 - **Not yet:** co-op on a stealth run (stage 2: guests' perception and HUD); the mask and uniforms (stage 5).
+
 ### The boarding planning screen (the user, 7 Dec 2026)
 File `src/js/16…y_plan.js`; checked in `plan.py`; playtest jump "plan". P during a boarding opens it (P, E or Esc closes it).
 - **The fight goes on at full speed** behind it (the user's decision, for co-op): you can be shot while it is open; the map's edge
@@ -5812,6 +5825,7 @@ game runs every guard, camera and door; each guest walks their own body in a cop
 - **Out:** a guest who leaves by the way in, or is inside when the run ends, settles their own armour, supplies, goods (to their
   stash), heat, standing and known face. Down inside when it ends, or the host caught: that guest is caught too (their own cell).
 - A guest held in a cell can now be broken out by the host's jailbreak run, with other guests following.
+
 ### Black markets in the powers' colonies, behind a hidden way in (the user, 7 Dec 2026)
 (user: "Powers colonies should absolutely have black markets." and "The black market should have a secret entrance you have to
 learn about.") File `src/js/16…z_bmway.js`; checked in `vendors.py`, `rumours.py`; playtest jump "bmway". *Superseded: the note
@@ -5885,6 +5899,7 @@ UNTUNED `WZ`.
   its height).
 - **Hooks for Fable:** `P.zg`, `P.zgDeb` with `wzDebAt(H,d,t)`, `IW_ART.zgDeb(H,rel,list,t)` (stand-in cubes otherwise),
   `IW_ART.zgFx(H,ev,info)` on 'float', 'land', 'push', 'mag', 'bump'; `H.zg {f,h,vx,vy,vz,mag}`; units' `.zg`, `n.zg`, `n.zgGear`.
+
 ### On-foot art drawn after the weapon showed through walls: the weapon is now drawn last (8 Dec 2026, graphics only)
 
 **The fault.** The room's draw (`lrDrawRoom`) ends by calling the site's `post` hook. For every combat site that hook is `bdView`, which finished by clearing the depth buffer and drawing the weapon in your hands. The art passes chain onto `post` and call the older hook first, so everything they drew came after that clear with no room depth: it showed through walls and decks. The same happened on public decks once a weapon had been drawn or holstered (`bdPubPost` runs `bdView` first, then the vendors' art).
@@ -5975,6 +5990,7 @@ earlier colony note's fine-and-walk-out and its "no assignment names a colony".
   colonies come up in proportion to how many there are. Done when that target at that colony is hit; off if the colony changes
   hands. The colony's service door marks the job's target.
 - Playtest jumps: cs_cell, cs_jail. Test: `tools/tests/colsab.py`.
+
 ### Interact on F and mining on E, in flight too (the user, 8 Dec 2026)
 (user: "Nope, touch both. Switch them all to F." and, on the clash with mining: swap them.) The interact key is F everywhere: on
 foot (see above), on the corvette's deck and gunner seats, on a frigate's bridge, and in flight (dock, launch, land on a rock or a
@@ -6198,6 +6214,7 @@ chart's site included).
   near the marker" until you are down beside it (then the walk-in prompt takes over). Space ruins, wrecks and stations: the place itself.
 - Hooks for Fable: `navTargets(P)`, `navHud()`; `IW_ART.navMap(ctx,list,mapXY)` and `IW_ART.navHud(ctx,list)` draw instead of the
   plain markers when present and returning true.
+
 ### Step 6 fixes (8 Dec 2026, Opus)
 The user: "after you push step 7 do the fixes for step 6 outside of the intel war issue" (war intel waits for the server changes).
 File `src/js/16…yk_s6fix.js`, tests `tools/tests/s6fix.py`, `mp_colstealth.py`, and a drag check in `mp_stealth.py`. Untuned: `S6F`.
@@ -6316,6 +6333,7 @@ every rival crew on a ruin or wreck walk, hunt ships included):
   compartment. A rival or robot put down by the other is not your kill (`B.kills` unchanged); a rival's pack drops as before.
 - Untuned: `WKR.hold`, `WKR.chase`. Test: `tools/tests/rivfight.py`; `walkruins.py` now expects rivals not to know where you are
   as they come aboard.
+
 ### Mission music (Matt, 9 Dec 2026)
 Matt sent four tracks: "Vault hunting music", "Stealth missions", "Colony defense and assault missions" and "Heist music". Each
 kind of mission on foot now has its own track (`889_mismusic.js`, `MUS_MIS`), on the existing recorded-music system: streamed from
@@ -6455,6 +6473,7 @@ File `src/js/16…yq_vempty.js` (the vault rule), test `tools/tests/vempty.py`; 
   judge; flagged for the user.
 - *Not in this round:* step 5's assignment pay (`WKA`: salvage 900, courier 300 + 150 a jump) is far below these and the pay
   ladder too; it is outside steps 6 to 8c, flagged for the user.
+
 ### Walk-around missions that move the galaxy: agreed (the user, 9 Dec 2026; building)
 The user's thread "Tie walk-around missions to the galaxy". Design doc: https://claude.ai/artifact/Fq7zAB4QdV5RAVDr4B4kLu. The user
 took every recommendation on its six questions (decision cards, 9 Dec 2026):
@@ -6663,6 +6682,7 @@ you ran from a scan. The user chose **Wanted in space** (`880_wanted.js`):
 - Test: `tools/tests/wanted.py` (in the quick suite): a clean pilot at Warm is not stopped, at Hot is; paying, a bribe and running;
   Burning hostile without a run; flying cools at half speed; a live patrol stops a hot pilot once and not again at once; ledger
   exact throughout.
+
 ### Throne room playtest fix: the ruler seated, the pilot free to walk (9 Dec 2026)
 Matt: in the playtest "In the throne room, the target in front of you" the leader wasn't on the throne and he couldn't move.
 - **The seat:** the target was seated by `asSetup`, then stealth's first frame (`stlInit`) stood every guard up ('ready') and the decks' floor snap (`bdDeckTick`) put every foe's figure on the floor, so the ruler stood sunk in the throne. The target now keeps a `v.seat` (height and pose), put back after both (`asSeat` in `823_assn.js`) until it is knocked out or killed. This held in a real run's stage 2 as well, not only the playtest.
@@ -6686,11 +6706,13 @@ of his glance).
 - **Frags on robots** (`BRD.blast.robotK`, new, 1.75): a blast does 1.75 times its damage to a robot (the boarding's robots and
   emplacement guns; mines too). Three frags in a robot's lap leave it with no armour and 96 of 300 hull (before: 61 armour and
   208 hull), so a stack of frags plus some fire finishes one.
+
 ### Cockpit canopies seated into their hulls (9 Dec 2026)
 The user, with two hangar pictures of the Halcyon Swift and Kite: "That cockpit still sits too high on the hull" and "That cockpit also sits too high on the hull". The glass canopy domes were placed at a fixed height over hulls that taper under them, so they sat on top of the hull with half or more of their height showing (the Swift 54%, the Osprey 63%, the Heron 93%, the Pelican's clear of the nose it slopes down to), and on the nose's slope their front ends stood off it. Close up on foot in a hangar that read as a dome perched on the ship.
 - **Fix, one rule for every ship:** `Mesh.seat_canopies()` in `tools/brood.py`, run from `out()` before `seat_floaters` on ships (`AUTOSEAT`). `blob()` notes every canopy (a glass blob drawn long and low). For each, rays straight down at its middle and near each end find the hull under it; a canopy showing more than `CANOPY_VIS` (0.28) of its height is lowered until it shows that share, and pitched (up to 15°) to follow the hull's slope under it. A canopy with no hull close under its middle is left (the Rampart's); the move may lower the model's box top only where height is not its longest side (the pack scales by the longest side), so sizes are unchanged. The capitals' bridge glass is left alone (`CANOPY_ON` off for the Sovereign, Bastille and Cathedral). `M.canopy_keep=True` keeps a builder's canopies; `DG_NOCANOPY=1` turns the rule off; `DG_SEATLOG=1` lists each move.
 - **Seated (35 ships, 38 canopies):** Swift, Kite, Osprey, Wren, Plover, Heron, Tern, Albatross, Pelican, Lark, Skylark, Condor, Harrier, Architect, Gannet (Halcyon); Foundry, Bombard (Varkesh); Mote, Wisp, Vigil, Glim, Lumen, Delve, Drift, Cairn, Monolith, Oracle, Obelisk, Sentinel, Loom, Vesper (Ostrova); Raider, Skiff, Corsair, Plunderer, Wrecker (Unbound). Only the Wren's, Wrecker's and Albatross's pack entries moved (their points shift by up to .013 with the box centre); every other index entry is identical. `mdlcheck.py` is clean on all of them; `mdlgaps.py` shows only the Vesper's slug, as meant.
 - **Flight unchanged otherwise:** the cockpit view (V) does not use the model, and stats, hit sizes and mounts are the class's own. Before/after sheets: `cockpits/all_ships_1.png`, `all_ships_2.png` and the Swift in a freeport hangar and in flight (`cockpits/swift_*.png`) in the project files.
+
 ### On foot, your ship is out of the world (Matt, 9 Dec 2026; built)
 Matt hit a "Hull breached" screen in the playtest jump "On foot at a drop zone: your side's companies beside you", pressing F in "At a drop zone in a ground war" landed him on the merchant pads, and flight prompts ("F — dock at …") showed during every on-foot action. His rule: "Ship technically shouldn't exist in the world while I'm on a walk around."
 - **Cause of the crash:** the jump set `p.landed=true` instead of a real ground landing (`{pfg:1,…}`), so the landed tick read it as an asteroid landing, "the rock broke up", the ship lifted off in hover and flew on with nobody at the helm until it hit a hill (`pfCrash`). The jump also left the colony pad's take-off animation running, which held the ship at the merchant pads, 900 m from the zone. Both fixed in `ptCwar` (`826_cwar.js`).
@@ -6790,6 +6812,7 @@ the server hosts a test galaxy, a guest joins on the test identity, a restart co
   `restore <hourly save>`.
 - Test: `tools/tests/persist_server.js`, 19 checks (offline wait, join on server start, token issue and refusal, build refusal,
   server stop and restart with the pilot waiting and reconnecting, say, ban, banned rejoin refused, records on disk).
+
 ### Walk look: richer sci-fi textures and chunkier forms (graphics, 9 Dec 2026): PROTOTYPE, off in play
 The user, after a retro sci-fi shooter's longplay: "I still want a scifi look I just liked the textures and forms better". So no
 low resolution, no reduced palette and no change to the lighting; this is our own take on textured plating and heavy architecture.
@@ -7205,6 +7228,7 @@ The user: "Fingers need to be fixed", "this hairstyle blocks the eyes", "This ha
 
 ### Journal as a sub-tab of the docked Pilot tab (Matt, 9 Dec 2026; built, `887_journal.js`)
 Matt: "Add a journal button to the pilot tab 7", then "put Journal next to Loadout - Pilot Loadout Journal". The docked menu's Pilot tab (key 7) has three sub-tabs: Pilot, Loadout, Journal. Journal shows the datapad in the dock (the same view as the Overview's copy, its five tabs clickable); J still opens the sheet over the dock as before. Not in training. Test: `tools/tests/journal.py` ("the Pilot tab reads Pilot, Loadout, Journal"). (A first try put a Journal bar at the top of the Pilot sub-tab; Matt moved it to the sub-tab row.)
+
 ### Mining prompts show E; scan rings last longer (Matt, 9 Dec 2026)
 - Matt: "The keys for mining are messed up because they say to use F when you should use E." Since the 8 Dec remap (interact on F, mining on E), several in-flight mining texts still said F. They now read the pilot's own key (`kb('mine')`, so a rebind shows too): the charge launcher's on-point label (`ON POINT · FIRE (E)`), the mining-tool switch message, a mining contract's hint (target key from `kb('cycle')`), the limpet detail in the intel panel, and the welcome line in a new game and a hosted game (launch on `kb('act')`, target a rock on `kb('ast')`). Static texts that load before the key map (the Scout's limpet line in the hull list) and the manual's mining section say E. On-foot prompts stay on F (that is the on-foot use key).
 - Matt: "mining scanning disappears too fast, have the rings last a little longer." Every scan lasts 1.5 times as long: the base scan 20 → 30 s (`BL.scanT`), the scanner part 40 → 60 s (`LOAD.scanT`), the Survey rig refit 60 → 90 s.
@@ -7221,6 +7245,7 @@ pilots an angular goggle visor over a breathing mask with a comm boom; guards a 
 power's colour (a T, a slit with twin lenses, a chevron or a split brow by variant). Each power's mark: Halcyon swept fins,
 Varkesh horn plates and a heavier jaw, Ostrova a tall crest and round violet lenses, the Unbound mismatched plates and one big
 lens. Looks only. `helmSet(false)` or `?helmets=0` shows the old helmets; `tools/tests/helmets.py` renders before/after.
+
 ### Start screen fits without scrolling (9 Dec 2026)
 The user: "A lot of repeating information in these, can we consolidate it all so we don't have to scroll on the starting screen?"
 Built (live and persistent copies, `229_start2.js`, `14_save_start_legend_training.js`, `page.html`):
@@ -7239,6 +7264,7 @@ fits at 1366x768. The live copy at 1366x768 scrolls about 130 px (its Game lengt
 
 ### Between the powers on the dock Overview (the user, 9 Dec 2026)
 "This needs to be on the overview page right below 'The war'; you can shorten Upgrades and Coldwater-freeport on foot if needed." Every dock's Overview now has a **Between the powers** card in its right column, directly under **The war**: the same three-by-three table as Allegiance → Between the powers (War, Hostile, Neutral, Friendly, Allied, with *pact* and *embargo* tags), compact rows, hidden in an Unbound game. To make room: the **Upgrades** card shows the newest three grades on one line each (was five), and with none yet it is a single title line ("no new grade yet"); a visited station's **on foot** card (a freeport's or a power's) is one line with the Walk around button beside it. Code: `13_hud_dock_map.js` (homeHtml), `475_upgnews.js`, `685_depotroom.js` (drCardHtml). Looks only; no rule changes.
+
 ### The persistent copy's start screen: no "Play with friends" (9 Dec 2026)
 The user: "Remove 'Create a galaxy for friends' from the persistent server menu and actually that entire section since you'll just be joining the server". `939_overview.js` hides the section's heading, the create / code / Join row and the invite row on the persistent copy (the live game keeps them). The status line under the pictures stays, because it carries the invitation and the server's "offline" and "reload" notices. The galaxy code comes from the server's invite link (and is remembered from the last visit); without one the line says to open the invite link. Launch joins the server as before.
 
@@ -7278,6 +7304,7 @@ the state. Tests: `tools/tests/bountyjobs.py` (solo: posting, counting, pay, led
 guest through the real galaxy server: board, take, kills, HUD count, pay, Defend time held, drop in flight).
 **Storyline:** Act V (Offers, which asks for a combat hull) gets "Finish a Bounty or Defend contract from the Jobs board" (700
 XP); no hull or cash beyond Act V's own, so its "Getting ready" is unchanged.
+
 ### Developer tools on the galaxy server (9 Dec 2026)
 The user: "My ctrl-alt-d cheats aren't working on the persistent galaxy", then "where are the reset galaxy and reset pilot functions? ... Yes please add them to the cheat menu". The cause: a guest's developer panel sends its requests to the host, and the host runs them only while its own panel is open; the server's headless page never opens it, so every request was refused ("the host has to open the developer panel"). `src/persist/942_devadmin.js` (persistent copy only): the server keeps a list of developer pilots (`PERSIST.srv.dev`, saved in `pilots.json`), set with the server commands `dev <callsign>` / `undev <callsign>` (`dev` alone lists them). Their requests run as if the host's panel were open; everyone else's are refused with a note. The panel gains a "Galaxy server" section, for developer pilots only (the host checks): Reset pilot (by callsign), Reset all pilots (all but you) and Reset galaxy (handed to `server.js` through `PERSIST.req`, which archives it and starts a new galaxy on the same code, as the `resetgalaxy confirm` command does). Each asks for a second click. Test: `tools/tests/persist_server_dev.js` (20 checks).
 
@@ -7291,6 +7318,7 @@ Matt's playtest: "Had the wreck of a gullet brood ship. Boarded used the wrong t
 
 ### The corvette's lock names Pilot level (9 Dec 2026)
 Matt: the shipyard refused the Egret with "needs Contractor Rating 1 (you're 8)". The corvette is gated by **Pilot level 8**, not the Rating (`HULL_RATING.corvette` is 1 only as a placeholder), but the yard's tag, its locked button, the dock error and the crew-hire lists all printed the Rating gate. Every one of them now asks `hullNeed(P,k)` (`124_rating.js`) for the words, and `559_corvette.js` wraps it to say "Pilot level 8 (you're level N): earned by XP from any work". The check itself was right; only the message was wrong. Test: `tools/tests/corvette_gate.py` (both builds).
+
 ### Developer panel: raise a named pilot's level (9 Dec 2026)
 The user: "Add to the Cheat menu the ability Name Pilot and increase their level". The developer panel's "Galaxy server" section (persistent copy, developer pilots only) gains Pilot level +1 and +5 for the callsign typed in its box. Each level's XP is added through `xpAdd` as if earned, so the pilot banks a token per level and gets the usual "Pilot level" notice; the developer is told the new level. No second click. Test: two checks added to `tools/tests/persist_server_dev.js` (22 in all).
 
@@ -7643,6 +7671,7 @@ Matt: "Point defense can be upgraded by +2% per grade. Main cannons can increase
 - **Escort point defence 53%** (Matt: "Escort target is it lives 40%", against 4 fighters + 4 bombers at 2 torpedoes each). Live, 30 fights each: 60% lived 55%, 55% lived 43%, 50% lived 37%. So 53% is set, for the Prowler too. The table's 60% is superseded.
 - **The carrier** (Matt: "Ok that's fine"): a 4 + 4 strike group never kills a carrier (0 of 16 at 2 torpedoes each). Its 12-craft wing breaks the group after about 3 torpedoes have landed, and the carrier takes 10. It stays that way: a carrier falls to capitals or bigger strikes.
 - **Carrier 5.5 hits** (3,300 shield + hull; Matt: "lower the hull and shields of the carrier until we get to 20%... Empty carrier only"). An empty carrier (no wing aboard) against 4 + 4 at 2 torpedoes each, 25 fights each: 5 hits killed it 40%, 6 hits 8%. 5.5 is set for about 20%. This supersedes the carrier note above (10 hits; a 4 + 4 group still can't touch a carrier with its wing out).
+
 ### Point-defence mounts: seen on every hull, and sub-targets (Matt, 10 Dec 2026)
 Matt: "Have fable add the visual for point defense and wire them up for sub targeting." This is the visible half of the
 torpedo baseline ("Torpedo baseline: one damage, point defence as a %"): that note sets each target's point-defence % and
@@ -7824,6 +7853,7 @@ level (and lose start perks above it). Their wins are kept as Victories (`wins`,
   checked once a second from the HUD, so it shows however level 10 is reached (play, the cheat, a guest's sync). Click, Enter,
   Space or Esc closes it. Test: `legend_ach.py` (shows, closes, stays closed).
 - Not done: the storyline objective (the Pilot XP design doc) for the Wraith at Legend level 10.
+
 ### Outlaws: criminal aces and bounty hunting (Matt, 11 Dec 2026; built, untuned)
 Matt: "lets add some independent pilots who do bad things, give them nefarious traits spread them around space (they may even
 have marquees from faction powers) and make them huntable via bounties on ships and on foot. In this fashion a pilot can choose
@@ -8079,6 +8109,7 @@ level (and lose start perks above it). Their wins are kept as Victories (`wins`,
   checked once a second from the HUD, so it shows however level 10 is reached (play, the cheat, a guest's sync). Click, Enter,
   Space or Esc closes it. Test: `legend_ach.py` (shows, closes, stays closed).
 - Not done: the storyline objective (the Pilot XP design doc) for the Wraith at Legend level 10.
+
 ### The Wraith rework: shields in stealth, a launcher bay (Matt, 11 Dec 2026)
 Matt: "Rework the wraith so it keeps its shields while it stealths. That's part of its advantage." and "Also once acquired the Wraith becomes a freehull for you to buy. You can change out its missile launchers as well. It can hold 2 torpedoes, 4 swarm missiles, or 6 regular missiles."
 - **Shields in stealth (Wraith only).** Stealth (K) no longer zeroes the Wraith's shields, and they keep recharging while hidden (`11_player.js` regen, `05_freeports_campaigns.js` `stealthOn`, the host's guest handler in `15_multiplayer_dev.js`). Guns, missile locks and the afterburner are still down while hidden, a hit still breaks stealth, and powering up still reboots the weapons for `BOOT_T` (shield regen waits for the reboot too, but the charge is kept). The corvette's cloak (`568_cvconsole.js`) still drops its shields. The cockpit's SHIELD lamp works in stealth on the Wraith.
@@ -8314,6 +8345,7 @@ Matt, of the bare-headed pilots in a station hall: "Put these people in clothes 
 
 ### Vendor screens in tabs (Matt, 11 Dec 2026)
 Matt: "List is too long needs to be broken into tabs." Every on-foot vendor screen (gunsmith, outfitter, back-room dealer: one shared `vdHtml` in `709_vendors.js`) now shows one tab per section of its stock, in the journal's tab style (`.jr-tab`, with a count of items in each), and only the chosen section's rows below. Short tab names: Upgrades, Kit, Supplies, Drone mods, Blueprints, Seized gear (`VD_TABN`); the rest keep their section name. The chosen tab is kept per vendor (`LR.vdTab`, reset to the first tab at a new vendor or when the section is gone) and is local UI only, so it needs nothing for guests. A tab click is `data-lr="vdtab"` in `lrPanelAct`. The tabs wrap to a second row when there are many (the dealer has up to ten).
+
 ### The gunsmith's gun wall gets real guns and mounts (11 Dec 2026)
 Matt: "Simplistic models on wall behind gunsmith." The gun wall behind every gunsmith's counter (`IW_ART.draw.gearshop` in `706_propart.js`, the booth in small places and the counter inside a Station's gun shop) hung four box guns on bare black lines over a flat grey panel. Now: a framed slatwall in the house colours with a lit header, the real on-foot weapon models (a long rifle and a carbine, a shotgun and a carbine, then two pistols and a silenced pistol; `IW_ART.gsSlots`), drawn each frame while you are within 16 m as the shop's side racks already were (`IW_ART.gsWall`), each long gun resting on a pair of wall brackets with cradle arms, each pistol on a peg with a backing plate and a lit tag, a tag strip under every piece, and drawers of cells behind the counter. The old box guns come back only with `IW_ART.rackLo`.
 The tiny label on that wall was not part of it: it was the sign over your own ship in the hangar ("SWIFT · LIGHT FIGHTER / public berth 1"). Signs are drawn over everything, and a sign with no room of its own showed from any room within range, so through the shop's wall. From inside a gun shop, outfitter or back room (or their side passages) only signs inside that room are drawn now.
@@ -8337,6 +8369,7 @@ points and system for now. We'll revisit this as a later design."
   already used every point, and any higher-grade part (or a launcher swap) was refused; the Loadout never showed the points; a hull
   swap could leave a fit over budget; AI refits were never checked.
 - Test: `tools/tests/persist_grades.js` now checks that a grade IV laser fits a light hull with no points or grade refusal.
+
 ### The concourse fountain rebuilt (Matt, 11 Dec 2026)
 Matt, of the fountain on a Station's concourse: "If this is a water feature its a long ways away". The old `fount` prop was a
 flat blue disc in a ring with a dark post standing in it, and read as a lamp post. It is now a three-tier sci-fi water feature
@@ -8380,6 +8413,7 @@ Matt, with a screenshot of three drinkers alone at their tables in a Station bar
 - **Alone, or listening, they sit calm:** the seated idle clip. A drinker holds the cup in front of the belly (the idle clip rested the hand on the thigh, burying the cup) and lifts it to the mouth for a 2.6 s sip every 9 s, each on their own offset (`BXC.sip`, the arm's reach `wpIK`). The cup still sits in the closed fingers (`wpCupAt`, PR 98).
 - **The helmet comes off to drink:** `L.hOff` while the act is `drink`; `wpHelm` answers false (no helmet, the hair drawn) except inside `suWho`, so the suit stays.
 - `BXC.off=true` restores the old behaviour. Check: `tools/tests/barchat.py` (before and after, solo drinkers between sips and mid-sip, a pair beside a solo drinker; checks the pairing).
+
 ### The Jobs board's fight jobs in five tabs, and corvette jobs in any hull (Matt, 11 Dec 2026; persistent test copy only)
 *Superseded (same day): the five became filters under a Fight type; see "The Jobs board: a job type, then filters".*
 Matt: "In the job menu create some new categories instead of Fight - Bounties (add culls here as well), Escorts, Raids, Guard -
@@ -8398,6 +8432,7 @@ Comms jobs, the HUD): the board gives rows their tab while it draws and puts the
 (checked at every dock after 1 h of galaxy, and for a guest of the galaxy server), but the board only listed them while you flew a
 corvette (stage 6's design), so in any other hull the tab read 0. They are now listed in any hull, marked "Needs a corvette", with
 no take button; in a corvette they are taken as before. Test: `tools/tests/jobcats.py` (and `mp_cvjobs_guest.py`, a guest's corvette board).
+
 ### Red alert on foot when a station is attacked (Matt, 11 Dec 2026; persistent test copy only)
 Matt: "If you are walking around a station that gets attacked, red lights should start swirling in the station and people should run for cover and/or battlestations." "When it resets to green, they resume what they were doing." "If the battle is just a few seconds, its probably not worth triggering the alarm, but if the shields are dropping significantly or hull is scratched definitely red alert."
 - **Where:** `src/persist/993_redalert.js`, so `test/index.html` only. It covers every Station and Depot walk (`DR_SITE`: the powers' Stations, the freeports, the Unbound haven, your own). Colony walks are not included yet.
@@ -8419,6 +8454,7 @@ when it has jobs; a new type starts on its All; anything unmatched is Other.
 - **Mine:** Ore contracts, Maker quotas, Salvage. **Scout:** Beacons, Recon, Surveys. **Depot:** Convoys, Pickets, Sweeps, Recoveries.
 - **Corvette:** Combat, Frontier, Intel, Black market, Field (the contract's kind). Corvette jobs still show in any hull, marked "Needs a corvette".
 Each job keeps its own kind outside the board. Test: `tools/tests/jobcats.py`.
+
 ### A new company Depot is protected for two days (Matt, 11 Dec 2026; built in the persistent test copy)
 Matt: "A players new depot should probably get a couple of days of protection since its very likely there's large factions in
 the game." Part of "Agreed: how a player power gets a system in a full galaxy". Persistent galaxy only (`src/persist/982_newdepot.js`).
@@ -8464,10 +8500,12 @@ go only at a station, outpost, works or capital ship (a ship is refused with a h
 host (`{t:'msl',k:'cvt'}`) and taken from the guest's pilot record there. Test: `tools/tests/mp_cvbaytorp.py test/index.html`.
 Found on the way, not fixed: the host's stand-in ship for a guest's corvette (`MP.rp[pid]`) carries no `cvm`, so `cvGunners`
 finds no Weapons or Payload Bay on it and a guest's AI gunners never fire on the host.
+
 ### A guest's corvette keeps its line and its Armour Bay (Matt, 11 Dec 2026; persistent test copy only)
 Matt: "I bought the Mastiff, but I'm in an Egret when I launched", then "My shields and hull are flickering up and down (I have an armour module loaded)". Two bugs, both fixed in `src/persist/996_cvline.js`; test `tools/tests/mp_cvline.py` (a Halcyon guest buys a Varkesh corvette at a freeport yard, fits an Armour Bay, launches).
 - **Wrong hull.** A freeport yard rolls each hull to one power's line; buying another power's corvette there moves the pilot's design line (`P.faction`) on the host, and the guest's pilot record follows by sync. But the guest's own ship (`W.player.fac`) kept the line it was made with (only the Freehold had a check for this), so the guest drew and statted an Egret while the host flew a Mastiff. Now every frame a pilot's own ship takes its pilot's line when the two differ (not in Unbound galaxies).
 - **Flicker.** `refreshPlayerStats` (08_world.js) scales hull by new cap over old cap against the bare hull's cap, before `562_cvfit.js` adds the Armour Bay's +25%; so each refresh cut an armoured corvette's hull by a fifth (1449 to 1159) and clamped its shield to the bare cap, and the host's next sync put them back. A layer redoes the scaling against the fitted caps after all layers have run. This also hit single-player corvettes (hull lost a fifth at each refresh, without a sync to put it back).
+
 ### The Jobs window keeps its size (Matt, 11 Dec 2026; persistent test copy only)
 Matt: "The filters on the jobs menus don't resize the entire screen its jarring. Just resize the jobs screen inside the window (so default
 to max size have open space when its smaller)." The dock window shrank to fit its contents, so a filter with few jobs pulled the whole
@@ -8481,6 +8519,7 @@ Matt: "The guns on Bloom nodes and Hive etc should look like spitters not like g
 - **The spit.** A shot with `sty` 'turret' and `side` 'brood' is drawn as a glob (a halo, three lobes rolling round a bright core) with a trail of seven shrinking droplets, instead of a bolt: `gfxShotPos` remembers the shot being drawn and `bolt` draws the glob for it. Every other shot is drawn as before. Brood capitals' turret shots use the same path, so they spit globs too.
 - **Untouched:** turret counts, positions, sub-targets, damage, range, aim, and the shot itself (`sty` stays 'turret', which the hit logic reads).
 - Before/after sheets: `/mnt/project-files/spitters/`, made by `tools/previews/spitters_game.js` (Node Playwright; page, output folder, tag) and `tools/previews/spitters_sheet.py`.
+
 ### Corvette gunners fire for pilots on the server (Matt, 11 Dec 2026; persistent test copy only)
 Matt: "The AI on corvettes isn't working, my main battery never fired on my target, and my missiles swarm pods and torpedoes had to be fired by me."
 - **Cause.** On the server every pilot is a guest. The host ran a guest's corvette gunners (`cvGunners`, `565_cvmods.js`) on the guest's ship entity (`MP.rp[pid]`), which carries no fit: the fit, gun choices, bay load and Hold Fire live in the pilot's record (`S.pilots[pid]`). So the gunners found no Weapons or Payload Bay and never fired: no guns, no main battery, no torpedoes, swarms or missiles. A host's own corvette (single-player) was fine. The torpedo thread (PR 114) found the same stand-in gap.
@@ -8488,6 +8527,7 @@ Matt: "The AI on corvettes isn't working, my main battery never fired on my targ
 - **The locked target first.** Every corvette's gunners (host or guest) take the pilot's locked target when it is a foe in their arc and range: guns, swarms and missiles at a locked ship; torpedoes and the main battery at a locked station, outpost, works or capital. Otherwise they pick as before. The main battery still never fires at fighters (by design, "Main batteries and the Annihilator").
 - **Guest controls reach the host:** the lock (`cvtg`), Hold Fire (`cvhold`), taking a gunner's seat (`cvseat`, which stands that seat's AI gunner aside) and shots from the seat (`cvsf`: before, they were only drawn on the guest's screen and hit nothing). A docked guest's Payload Bay rearms on the host.
 - Test: `tools/tests/mp_cvgunners.py test/index.html` (guns, main battery, swarms or torpedoes, load spent from the record, Hold Fire, lock, seat and seat shots, ledger). `mp_cvberth.py` and `mp_cvclaim.py` still pass.
+
 ### Deeds, the deed broker and the depot black-market jobs: built (Matt, 11 Dec 2026; persistent test copy only)
 Builds "Agreed: how a player power gets a system in a full galaxy" (`src/persist/1005_deeds.js`; values in `DL` and `DLB`).
 - **The deed broker** is a vendor on foot (vendor 5, a booth in the concourse) at every power's capital and every freeport. A
@@ -8598,6 +8638,7 @@ wore one of two hair shells cut from the body (`hair`, `hairlong`, tools/people.
   at the sides stops where it would meet the shoulder instead of being pushed over it; only long and shoulder-length hair lies
   down the back.
 - Line-up: `tools/tests/hairlineup.py OUT [styles]` (on `test/index.html`); `docs/pr/hair_lineup.png`.
+
 ### Galaxy map: markers in fixed slots, tags that avoid each other (Matt, 11 Dec 2026)
 Matt: "Several keys are overlapping on the map" (a COMET tag on Kestrel Drift's depot and planet, a marker on Brinewell's ring, SCOUT and VAULT tags colliding). Each marker was drawn at its own offset by its own file (the depot square and the planet both at the node's top right, event tags and VAULT at the same spot on its right, SCOUT on its left, capitals under it), and the names were placed without knowing about the markers. Persistent copy only: `src/persist/1011_mapslots.js` draws the galaxy map in one pass.
 - **Fixed slots** on a ring round each node, one per kind of icon: beacon top left, lead pin on top, story/assignment star top right, planet right, wreck bottom right, capital row underneath, scouts bottom left (◇ with a count), depot left. The corners sit 35° off the horizontal so a name straight under or over the node clears them.
@@ -8628,6 +8669,7 @@ Matt: "Still hitting your eyes with the cup and not your lips." The sip's wrist 
 Matt's screenshot: a helmeted pilot in a grey suit stood right inside a bare-headed drinker behind a table, who looked sunk to the shoulders. The standing figure was another player, drawn at one of the tavern's fixed guest spots (`P.gspots`: four set coordinates in `685_depotroom.js`, and four in a colony cantina in `688_colwalk.js`). The tables and their seated drinkers grow with a Station's level and Life support, so at a full Station two of the spots fell on drinkers (0.49 m and 0.79 m away); at Ostrova's capital one fell beside the "two spacers talking" pair. Nothing else overlaps: a walk through every capital, freeport, power depot, player Station (no buildings to all six) and colony (each owner, stages 0 to 3, every district) found no two placed people within 0.8 m.
 - `src/persist/1029_gspots.js` (`gspFix`, run after each station and colony walk's plan): a guest spot stays where it is if it is on its room's floor and at least `GSP.npc` (1.1 m) from anyone standing or sitting, 1.7 m from a table, bench or sofa, 1 m from any other fitted prop, clear of solids, use spots, doors and the other guest spots. Otherwise it moves to the nearest free place in the same room (rings of 0.7 to 5 m); with nowhere free it is dropped (that visitor isn't drawn, as when there are more visitors than spots).
 - Checked: every spot in all the places above now stands 1.1 m or more from everyone. Before and after: `docs/pr/gspots/tavern_before_after.png`.
+
 ### Guests on the server: Brood nests, recruits and actions at a colony (11 Dec 2026, persistent copy only)
 Matt: "Yes fix the shots", hiring "tells me I need to recruit from a colony", and "Company screen while docked on a colony, for the space
 depot when I go to hire 'You are not docked here anymore' ... I should be able to run my company from any docked position."
@@ -8653,6 +8695,7 @@ Matt, at Cinder Reach Depot, picked Haul, Conduit, 20, Medium on Post a job here
 - The amount is capped at the store (Haul) or the rock left in the system (Mine), the cap shows beside the amount, and +1 and +10 turn off at it. With nothing to haul (or no rock), Post is off and the panel says why (and suggests a Supply job).
 - Supply and Guard need nothing from the store and are unchanged. `pjPost` still refuses a short store, for a guest whose panel is a sync behind.
 Test: `CHROME=/opt/pw-browsers/chromium python3 tools/tests/pjform.py` (runs on `test/index.html`).
+
 ### No "Upgrade ready" card in a company galaxy (Matt, 11 Dec 2026; persistent test copy only)
 Matt's screenshot showed the dock home offering "Upgrade ready: Armor Grade 2" with a Fit Grade 2 button (4 Alloy Plate), and the red line "Upgrades in place are gone…" at the bottom. The red line is the answer to that button: with companies on (`rdOn()`, every persistent galaxy) upgrades in place are gone and `334_rd.js` refuses `upg`; a better part or system is a higher grade bought from its maker (Market) and fitted or installed (Loadout). The card, and the "An upgrade you can fit now" dot on the Ship tab, still came from Driftgate 1's material check `upgReady`, which never learned about that rule. `src/persist/1026_noupgcard.js` makes `upgReady` find nothing while `rdOn()`, so neither shows. The "Upgrades" card below it (the makers' new grades, `475_upgnews.js`) is current and stays. Slot points (PR 103) were not involved.
 
@@ -8706,6 +8749,7 @@ of a maker." Then: "When declaring a faction both roles will need to be filled a
   CEO pays them) aren't paid.
 - Test: `tools/tests/persist_overseer.py` (16 checks, ledger exact); `persist_server.js` passes. `regent.py` on the test copy
   fails the same two crew checks as on `main` (hiring now needs recruits).
+
 ### Posting jobs for your colonies (Matt, 11 Dec 2026; persistent test copy only)
 Matt: "In the colony office I can't create jobs. In the depot office I can't create jobs for the colony. Need to be able to create jobs for colonies." In `src/persist/1032_pjform.js`:
 - **The fee is tested against the treasury everywhere.** A colony's Post a job (its dock's Manage tab, and the Jobs office in the Colony hall on foot) and Company → Jobs → Post a job turned Post off when your own credits were below the fee, though `pjPost` takes the fee from your company treasury once it is set up (`coRun`). Matt's company treasury was full, so a thin wallet is the likely reason Post stayed off at Cindermoss Hold (not confirmed on his server). They now test `djTreas`, as Station → Jobs always did.
@@ -8727,6 +8771,7 @@ every 30 s of game time (at once on load) moves the fraction of every raw in sto
 and rocks into the outer drift, which the ledger counts. Old saves are cleaned on their first tick. After the fix: 4 h off
 screen, no fractions anywhere, ledger exact, and the probe saw no fractional write at all in 2 h (the sweep had nothing to do).
 Test: `tools/tests/persist_wholeunits.js`. No war check: the Brood pays the same upkeep, and at most 1 t more per Bloom build.
+
 ### "Let the AI run it": one-click hand-over buttons for the company and the faction (Matt, 11 Dec 2026; persistent test copy)
 Matt: "Need a button to let the AI take over the company. And a button to let the AI take over the faction. I may just want to
 fly for awhile." (`src/persist/1040_overseer.js`)
@@ -8781,6 +8826,7 @@ Matt: "when I buy a new hull it did not berth my upgraded starter hull it moved 
 - **Old records:** ships berthed before this change carry no fit; flying one keeps the old rule (the fit follows the pilot).
 - Ledger: exact. A record's fit is counted with the record; selling it puts its parts in the Hangar; a corvette lost while you're out drops its fit in the wreck's crate; a lost Lair's berth drops it as debris.
 - `tools/tests/scoutrig.py`'s step "back in a fighter the rig goes to the vault" expects the old rule; on the persistent copy the scout is berthed with its rig instead.
+
 ### Market weapons get a type filter (Matt, 12 Dec 2026; persistent test copy only)
 Matt: "For parts - weapons - can I get a filter for type please." Trade → Market → Parts → Weapons now has a third row, **Type**:
 Machine guns, Lasers, Missile launchers, Torpedo launchers, Swarm launchers, Jammers, Fire control and Payload bays (Other if a weapon
@@ -8834,6 +8880,7 @@ since 9 Dec is kept at its peak.
   Brood) both times. Median hour a power reached tier 3: before Halcyon 1, Varkesh 6, Ostrova 2; after 4, 4 and 2 (the forge
   race no longer hands one power tier 3 in the first hour). At 12 galaxies the spread is within noise (about ±14 points); a
   20-galaxy PC run is the real check.
+
 ### Reporting back on an assignment: the giver waits where you took the job (Matt, 12 Dec 2026; persistent test copy only)
 (Matt: "I'm back at the station where I got a mission but can't seem to turn it in to anyone.") File `src/persist/1067_asgreport.js`.
 - An assignment is paid face to face by its giver at the place you took it. A stranger is one of the independent pilots in the
@@ -8849,6 +8896,7 @@ since 9 Dec is kept at its peak.
   a power under "Intel work for" at the top of a station's Jobs tab, or buying a Control Marker in a station's Market. Its text in
   the game now says so: "Sell your intel to a power: at a station's Jobs tab pick a power under "Intel work for", or buy a Control
   Marker in its Market". (The Pilot XP doc's storyline wording is unchanged.)
+
 ### Unknown signals lie inside the space edge (12 Dec 2026)
 Matt: "I scanned an anomaly (it still pushed me away, it loaded as derelict cargo and a hulk) but I could not close with either,
 it kept shoving me back." The cause was the space edge, not the signal: `anomPos` put a signal 700 to 1,800 m past the outermost
@@ -8880,6 +8928,7 @@ Test: `tools/tests/persist_hotelstreet.py` (a guest through the real galaxy serv
 
 ### The forge systems open without their outposts (12 Dec 2026)
 Matt couldn't join the server after the restart onto PR 147's build: "net hello TypeError: Cannot read properties of undefined (reading 'owner')". Reproduced with the live save: his pilot was landed at Cindermoss Hold in Cinder Reach, and opening that system's world on join ran the base `popWants` (`08_world.js`), which reads the outpost owner of every 'contested' system. PR 139 (`1061_noforges.js`) removed the forge outposts of Kestrel Drift, Cinder Reach and The Shoal but left them 'contested', so opening any of the three threw (joining there, or jumping in). His second try worked only because the first had already half-opened the world. Fixed in `src/persist/1082_nfworld.js`: while the wish list is drawn up, an outpost-kind system with no outpost lends `popWants` an empty, ownerless stand-in, removed before it returns (no goods, never saved), so every layer runs as for an unowned outpost. Checked with the live save: the join and all three systems open without errors (four errors before).
+
 ### The fighter hangar says what it is waiting for (Matt, 12 Dec 2026)
 Matt: "Why isn't it building fighters?" His Cinder Reach Depot's hangar (level 1) sat at 0 of 2 bays. From the live save (5:26 PM): the depot store held ore, Drones and a lens but no Alloy Plate, Conduit, Flux Coil or Seeker Missiles, and a Light Fighter is built from a kit of 2 Plate, 2 Conduit, 2 Flux Coil and 1 Missile taken from that store, so the hangar tried every minute or two and quietly gave up. (The station's own fort goods, 37 Plate and so on, are what the depot is built of and are never spent.) Two changes, persistent copy only (`src/persist/1085_hgshort.js`, test `tools/tests/hgshort.py`):
 - The hangar line on the depot screen now ends "Not building: the next Light Fighter is waiting for 2 Alloy Plate, … in the depot store" (or that the depot is short of life support), from what the last try lacked (`R.hgWait`, synced to guests with the station).
@@ -8900,6 +8949,7 @@ Matt: "Doesn't say how to survey or when its completed, no info on how to find a
   - **The Vault's echo points** were read only for the host's own Scout; the server reads them for every guest's Scout.
 - Checked and working on the server by code (server-run walks, service doors, boarding, the mystery's confrontation, ground war, dock actions in `runAs`): the rest. Not tested end to end: v_cell (whether a guest can be held and escape at all on the server), vi_secret, v_case.
 - Test: `tools/tests/persist_act2.py` (a guest through the real server: survey, ruin found, dug through the core cut, artifact sold with its collector named, chart, gear, tram, the tram fallback, a gas probe, a stealth exercise tag, capital command, the journal lines for Acts II and III; ledger exact).
+
 ### Your base, fighters and crews defend you in your own space (Matt, 12 Dec 2026; persistent test copy only)
 Matt: "Also my base, my fighters, my hires should protect me from criminals while in my space". What happened on the server before:
 - The base's turrets fired at whatever was hostile to the 'player' side in range, judged against the server's own pilot (an idle contractor), so an outlaw flying a power's flag under a letter of marque was never a target, even while it shot at you.
@@ -8970,6 +9020,7 @@ joint defence asked), and a Zealous or Ruthless one struck back after an attack.
 
 ### A contractor's beacon flip shows on a guest's screen (Matt, 12 Dec 2026)
 Matt: "I have a beacon rig, a scout ship, and selected intel for Ostrova and was unable to flip a beacon." His pilot (Smaggler, Advanced Scout, beacon rig fitted, intel work for Ostrova at Neutral standing) met every rule; the server does flip a beacon for such a guest (reproduced over the link: held 40 m from an open beacon, it flipped for Ostrova, credited to the guest). What failed was the guest's screen: the progress meter a guest runs for itself (`beaconLocal`, `06_events.js`) counted only for pilots sworn to a faction, so a contractor doing intel work saw "Flipping beacon 0%" for the whole hold and had no sign it was working, and a beacon already held by his own intel power read as one to flip. `src/persist/1100_bcnhold.js` (persistent test copy only): the host sends each guest in the system the real hold (side, progress, contested) about three times a second, and the guest shows it, running on smoothly between reports. The chip now names the side ("Flipping beacon for Ostrova 40%") and says why a beacon won't flip: no power picked under "Intel work for", standing too low, no beacon rig, contested, secured by another side (and for how long), out of range, or already held by your side. A sworn pilot keeps the chip it had. How a flip works is unchanged: a scout hull with its beacon rig, a power under "Intel work for" (or a selected intel job), Neutral standing or better, held within 250 m of an open or fading beacon for 10 s. Test: `tools/tests/persist_beaconflip.py $PWD/test/index.html`.
+
 ### Company members and ranks (Matt, 12 Dec 2026; persistent test copy only)
 Matt: "Add company Members as a tab in the company screen. And I need to be able to invite other pilots and promote / demote them through 5 ranks." `src/persist/1112_comembers.js`; test `tools/tests/persist_comembers.py` (two guests on the galaxy server).
 - **Members** is a sixth section of the Company screen (key 0), before Identity. It lists the company's roster (the owner, then members by rank, with an online dot and when they joined), the invites waiting, the pilots you can invite, a short log of recent changes, and the ranks.
@@ -8990,6 +9041,7 @@ Matt: "Officers should be able to run bases." `src/persist/1115_coofficers.js`, 
 - Its buttons act for the company, paid from the company treasury exactly as when the owner clicks them: crews (hire, set to work, let go), guards, markets and fees, posted jobs, base upgrades, Station buildings, capital ships, patrols and escorts, the production queue, the overseer and the stand-in (`CMO_ACTS`). Each is noted in the company's log ("Clue (Officer) changed a market").
 - Kept to the owner: the treasury's deposit and withdraw (members use their rank's daily draw instead), the company profile, the brand, declaring a faction, the black market, and building modules (needs the owner docked at the base).
 - On the server the guest's order carries `as` (the owner's id); the host checks the rank and the list, then runs it with `runAs(owner)`. A Recruit's or Associate's order, or an order not on the list, is refused. No goods move by this: the ledger is untouched.
+
 ### Survey jobs: a marked area where a scan is sure to find a deposit (Matt, 12 Dec 2026; persistent test copy only)
 Matt: "For doing a sweep for prospecting that needs to be a job that identifies an area that you can scan to successfully find one, just randomly flying over a colony takes a long time." Then: "update the story with those extra steps." Built in `src/persist/1121_survjobs.js`; tested through the real galaxy server with a guest in `tools/tests/persist_survjobs.py`.
 - **The job.** Each power keeps up to 2 untaken survey jobs on the board (a new one every 2.4 to 4.8 minutes while it has fewer), each on a solid world within 4 jumps of its home. The job marks a round area 900 m in radius whose centre lies within 500 m of a real deposit, so every point in the ring is inside the survey's 1.8 km reach. Shown at the power's own docks and at neutral ones (freeports, outposts, colonies) within 4 jumps of the world, under Scout jobs → Survey. Pays 550 cr plus 120 cr a jump from the power's home, from the power's treasury, on the spot. A pilot holds up to 2.
@@ -8998,6 +9050,7 @@ Matt: "For doing a sweep for prospecting that needs to be a job that identifies 
 - **A deposit charted by someone else now counts for you.** `prSurveyTick` skipped any deposit already revealed, and `s.rev` is one flag for the whole galaxy, so on the server once anyone had charted a world nobody else could survey it. A Scout low over an already-charted deposit now adds it to its own survey data too.
 - **The story, Act II.** New step "Take a survey job from a station's Jobs board" (300 XP) before the survey step, which now reads "Fly a survey job's marked area low in a Scout and chart its deposit" (it still counts for any deposit surveyed). The journal lists the survey jobs on the board near you, and your own job's world. A pilot who has already surveyed gets the new step at once, so nobody partway through Act II is held back. Hull and cash needs are unchanged (a Scout, already in Act II's "Getting ready").
 - **Not done:** the powers don't learn the deposit from the job (their rig choices, and faction balance, are as they were). Giving them the data, like a gas Prospect job, would need a war check.
+
 ### A guest docks at a colony's far tower bays (Matt, 12 Dec 2026; persistent test copy only)
 Matt: "At Thalassa, attempting to dock at exchange bay it flashes like I'm going to dock and then kicks me out again. Tried quitting and coming back same thing." The server checked a guest's colony landing (`hDock`, `607_hotel.js`) against the colony's Spaceport, since the guest's pad (its `W.coPadI`) was never sent. A City's or a Metropolis's Shipyard and Exchange bays stand in towers out in the midtown, often more than the 2.5 km allowed from the Spaceport (a Metropolis's Exchange about 3.5 km), so the server refused ('nodock') after the fly-in and the guest dropped back into flight. This had been so since the tower bays (3 Dec 2026), but only shows on the server, where every pilot is a guest.
 Fixed in `src/persist/1118_baydock.js`: the guest's dock message carries its pad; the server takes the landing within 2.5 km of that pad (or, when the server has not laid the colony out, which is usual, within the colony's built-up radius plus 2.5 km of its centre) and keeps the pad (`P.colPad`), so the guest's actions there are that pad's (the Exchange's contracts, the Shipyard's refit); undocking clears it. Before, the server also ran a guest's colony actions as the Spaceport's whatever pad they were at, and its syncs reset the guest's own pad to the Spaceport. Test: `tools/tests/persist_baydock.py`.
@@ -9062,6 +9115,7 @@ Matt: "Bag size can increase with better bag grades or drone grades. The least u
 - **Your drone's bag:** 4 wide, with 2 rows for each storage slot its kind has (as before), plus 1 row for every two upgrade levels bought for that drone.
 - **Balance:** every 5 minutes the server counts which drone each pilot in the galaxy flies. When the counts differ, the least-used kind gets 1 row more and the most-used kind 1 row less (never below one row), and every client is told.
 - A bag never shrinks below what's in it: the grid keeps every row an item is standing on.
+
 ### No brand parts: maker shares instead (Matt, 12 Dec 2026; persistent copy only)
 Matt: "Remove brand parts from players. Let's instead give them the ability to buy shares of other makers in the galaxy. Those
 shares pay dividends and increase in value over time. Does that actually happen with current maker share prices?"
@@ -9104,6 +9158,7 @@ held no brand items.
 - Guests act through `CO_REMOTE` (`shbuy`, `shsell`, `shsellco`) anywhere; the host runs them as the pilot. Credits only move.
 Test: `tools/tests/persist_shares.py` (a guest through the real galaxy server: 33 checks, the level 9 cash included; the only failure, "no errors", is two
 404s for `test/music/*.mp3`, which the baseline build has too).
+
 ### Security robots move to get a shot (Matt, 12 Dec 2026; persistent test copy only)
 Matt: "you can cheese the droid they don't move much so you hide behind a wall and peak out to hit their legs and they can't shoot you. They should probably be smart enough to move." Two causes: a robot that could not see you only ever walked within its own compartment (to the point nearest you), and when it did walk, its turn toward you and its turn toward the way it walked undid each other every frame (a robot turns on the spot before it walks), so it barely moved. `src/persist/1169_robotmove.js` (numbers in `RBM`) replaces that pursuit for alerted robots:
 - **Flank.** A robot that has had no shot for 2.2 s (0.9 s while it is being hit) picks a spot 4.5 to 16 m from where it last saw you (or where the shots came from), on floor it can walk to (any compartment, a route of at most 34 m), from which it sees that place at head and chest height. Nearer spots first; spots off to the side of its line to you (round the corner) are favoured.
@@ -9121,13 +9176,35 @@ Matt: "while they are down create a puzzle hacking game to shut them off. From e
 - **On the server** the run is the server's: the guest's F on a downed robot goes to it (`srrbh`), the puzzle comes back as the server's panel, and the snapshot carries which robots can be hacked and for how long. Test: `tools/tests/persist_robotmove.py` (the old robot stays put, the new one walks round and fires; the puzzle shuts one off for good from a guest's keys; running out of moves reboots another).
 
 ### Requesting an audience, shown wherever you look (Matt, 12 Dec 2026; persistent galaxy only)
-Matt: "I don't see in the allegiance tab where I can request an audience with a power". Audiences (`265_audience.js`, 3 Nov 2026) work on the galaxy server, but the button was drawn only in the dock's Allegiance tab while docked at one of that power's own stations, and only for the head of a declared faction. Anywhere else (a colony, a freeport, your own Station, in flight, the Company screen's Allegiance tab) nothing said audiences existed, and a pilot sworn to a power saw nothing at all. `src/persist/1178_audcard.js`:
+Matt: "I don't see in the allegiance tab where I can request an audience with a power". Audiences (`265_audience.js`, 3 Nov 2026) work on the galaxy server, but the button was drawn only in the dock's Allegiance tab while docked at one of that power's own stations, and only for the head of a declared faction. Anywhere else (a colony, a freeport, your own Station, in flight, the Company screen's Allegiance tab) nothing said audiences existed, and a pilot sworn to a power saw nothing at all. `src/persist/1202_audcard.js`:
 - the Company screen's Allegiance tab shows an **Audience** block on each power: the audience's state (requested, flagship on its way, open now) or a **Request an audience** button, live only where a request can be made, with the reason beside it when it can't (you fly for a power; declare your faction first; own a Station, then declare; the leader isn't flying, is busy or will receive you again in a while; you're Hostile; dock at one of their stations, nearest named with its jumps). A guest's request goes to the server as a dock action, as it does from the dock tab;
 - the dock's Allegiance tab, docked anywhere but a power's station, lists the same line for each power (not for a sworn pilot, who is told on the Company screen).
 The rules are unchanged: request at one of the power's stations, as the head of a declared faction. Test: `tools/tests/persist_audience.py` (one guest on the real galaxy server: locked with its reason, live once declared and docked, the server sends the flagship, the guest's screen shows it coming, and the dock tab lists it elsewhere).
 
 ### Faction officers request audiences too (Matt, 12 Dec 2026; persistent galaxy only)
-Matt: "Faction heads and officers can request audience and only once a player faction has been declared." (He also chose to keep sworn pilots out.) In `src/persist/1178_audcard.js`: the head of a declared faction and the Officers and up (ranks 3 to 5 of `1112_comembers.js`) of the head's company may request an audience and ask for agreements. An officer speaks for the faction: the audience, its agreements and the standing they cost are the faction's, kept on the head's record (`audHead`), so head and officers see and use one audience; where the officer is docked is what counts (the request runs as the head, standing at the officer's dock). The officer who asked also hears the flagship's news (`audBy`), and the chronicle notes who asked. Members below Officer, pilots sworn to a power, and companies that haven't declared see the button locked with that reason. Test: `tools/tests/persist_audofficer.py` (two guests: head and officer).
+Matt: "Faction heads and officers can request audience and only once a player faction has been declared." (He also chose to keep sworn pilots out.) In `src/persist/1202_audcard.js`: the head of a declared faction and the Officers and up (ranks 3 to 5 of `1112_comembers.js`) of the head's company may request an audience and ask for agreements. An officer speaks for the faction: the audience, its agreements and the standing they cost are the faction's, kept on the head's record (`audHead`), so head and officers see and use one audience; where the officer is docked is what counts (the request runs as the head, standing at the officer's dock). The officer who asked also hears the flagship's news (`audBy`), and the chronicle notes who asked. Members below Officer, pilots sworn to a power, and companies that haven't declared see the button locked with that reason. Test: `tools/tests/persist_audofficer.py` (two guests: head and officer).
+
+### Renaming your company or faction (Matt, 12 Dec 2026; persistent test copy only)
+Matt: "And players should be able to rename their factions and companies." Before this a company's name changed only through the whole Profile save, with no check against other names, and a declared faction kept "<pilot> Free Company" for good (the Profile's name box locked once you declared). `src/persist/1199_rename.js`:
+- **Company → Identity → Profile:** the Name row has its own **Rename** button. Before you declare it renames your company (the record in `S.brands`, which `coName` and every screen read); once you have declared, the row reads "Faction name" and renames the faction (`P.decl.name`: the war, relations, deeds and the overview). The company record keeps its old name underneath, and shows again if the faction falls back into a company.
+- **Who:** the company's owner, or the faction's leader (its founder, `facFounder`). Members running a company never see Identity (`1115_coofficers.js`); the action (`corename`) runs on the server as the pilot who sent it.
+- **Names:** 2 to 32 characters, letters, digits, spaces and `. , ' & - ! ?` (anything else is stripped, spaces squeezed). Unique in the galaxy whatever the case: not another pilot's company or faction, a power (full or short name), the Brood, the Unbound, the Compact or a maker corporation. The Profile's Save checks the same rules. One rename per 60 game seconds.
+- **Everyone sees it:** the server holds the name, so it reaches every guest with the galaxy sync (every 5 s) and is in the server's save; one feed line tells everyone online ("⚑ Smaggs is now the company …").
+- Test: `tools/tests/persist_rename.py` (two guests on the real galaxy server: rename, the rules, Save, a declared faction, the save and a server restart).
+
+### One place to build and upgrade a base (12 Dec 2026)
+Matt, after upgrading his Cinder Reach Depot to a Station: "its very confusing the modules of a depot can still be built but also station buildings can be built and what screens they are built on, can we consolidate all of that to make more sense for the end user?" Persistent test copy only (`src/persist/1190_basebuild.js`; test `tools/tests/persist_basebuild.py`, through the galaxy server).
+- **Before:** a Station's buildings had build buttons on two views (Status & buildings, and Modules, which drew them again above the modules); its modules had build buttons on two views too (a row on Status, the table on Modules); a Depot's Upgrade to a Station sat on Status; and two buildings shared names with modules (Defence platform twice, Hangar beside Fighter hangar).
+- **Now** a base has two views for this, the same in Company → Holdings and in the dock's Manage tab: **Status** only reports (level, buildings, modules, slips, queue) with one *Build & upgrade ›* button; **Build & upgrade** holds everything built there, in the order you meet it. A Depot: its modules, then *Next: Upgrade to a Station*. A Station: its five building berths (they set its level), its capital slips once it has the Orbital Shipyard, then *Modules kept from the Depot*. Buttons you can't pay for yet queue, as before (1052).
+- **The Depot's modules carry over to the Station unchanged** (chosen over folding them into buildings or hiding some, since every module still does a job no building does: turret mounts, hull and shields, ore room, fighter bays, crew berths, and refunding or folding them would move goods). They keep working, still level up, and stack with the buildings; each building row says which module it stacks with. The ledger is untouched.
+- **Renamed buildings** (display only; saved keys unchanged): Defence platform → *Defence bastion*, Hangar → *Crew hangar*, External storage → *Cargo terminal*.
+- The Overview's next goal for a Station upgrade or a building opens Build & upgrade.
+
+### The Company screen's Treasury tile shows the company treasury (Matt, 12 Dec 2026)
+Matt: "this treasury is just my income, it's not the actual company treasury." The Treasury tile on the Company screen (Overview → Summary, `481_coux.js` `uxOverview`) printed the pilot's own credits (`P.credits`), not the company treasury (`S.econ.treasury[P.co.w]`) that crews, markets, jobs, deeds and the overseer pay from. Persistent copy only, `src/persist/1181_cotreas.js`: with a funded company the tile shows the treasury, with "your own credits N cr" under it; before the treasury is opened (the business runs on the pilot's credits) it shows the credits and says "no company treasury yet"; an Officer running another company sees that company's treasury only. Display only, the ledger is untouched. Test: `tools/tests/persist_cotreas.py` (a guest on the galaxy server, with Matt's figures: treasury 303,319, credits 22,668).
 
 ### Picking a colony's world role from anywhere (12 Dec 2026)
 Matt: "Its not letting me pick", on Cindermoss Hold's "Pick a role: FARM WORLD / LAB WORLD" (a stage 2 Habitable world in Cinder Reach). Not a lock: the role buttons (`505_roles.js`) carried only the slot and role, and the server found the colony from where the pilot was landed, so they worked only while landed at that very colony. On the Company screen's Holdings the click went nowhere (that screen listens for `data-co`, the buttons were `data-act`); docked at a station the server found no colony and said nothing; a guest in flight was refused (only company orders run for a guest who is not docked). Now (`src/persist/1175_corole.js`, persistent copy only) each button carries its colony's id and works on the Company screen and in the dock, `corole` joins the company orders a guest can give from anywhere, and a refusal says why (not your colony, colony gone, already that role). The rules themselves are unchanged: a role from City (stage 2), changed once (30 minutes without output), a second at Metropolis. Test: `tools/tests/persist_corole.py`.
+
+### The Fabricate screen holds still, and you choose how many to make (Matt, 12 Dec 2026; persistent galaxy only)
+Matt: "Fabrication screen seems to update while I'm clicking instead of being reactive. Also would be helpful to be able to select how much to build rather than 1 or max." The dock screen is rebuilt whole every 2 s while docked and on every pilot record the server sends a guest, so a rebuild between a button's press and release swapped the button and the click was lost. `src/persist/1178_fabqty.js`: while a mouse button or finger is down on the dock screen (any tab) a rebuild waits until release; on the Fabricate tab a rebuild that would show nothing new (credits, hold, store, message line, dock, chosen kind) is skipped, and a click always redraws; while an amount box has focus a rebuild waits until you leave it. Each recipe row has an amount box (1 up to what your materials and the labour fee allow, remembered per item), a Make N button and Make max; Enter in the box makes that amount, and typing never reaches the dock's number keys. The server makes the amount one unit at a time through the same `make` action (every layer applies to each unit; a Rift Shard stands in at most once, as with Make max), and says when it stopped short. Test: `tools/tests/persist_fabqty.py` (guest on the galaxy server).

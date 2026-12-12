@@ -41164,7 +41164,7 @@ function fwDraw(H,rel,t){const Pl=H.Pl;if(!Pl||!Pl.props)return;if(!Pl._fw||Pl._
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'2791f1f64e',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'d8efb218a3',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
@@ -46508,6 +46508,217 @@ CO_REMOTE.add('corole');
 // the Company screen
 {const o=coClick;coClick=function(act,arg){if(act==='corole'){if(NET.cl){netSend({t:'act',act,arg});coErr='Working…';renderCompany();return}
   dockErr='';dockAction(act,arg);coErr=dockErr;renderCompany();return}return o.apply(this,arguments)}}
+
+// ============================================================ The Fabricate screen holds still, and you choose how many to make (Matt, 12 Dec 2026; persistent galaxy only)
+// Matt: "Fabrication screen seems to update while I'm clicking instead of being reactive. Also would be helpful to be able to
+// select how much to build rather than 1 or max."
+// Why it jumped: the dock screen is rebuilt whole (renderDockBase writes #dBody's innerHTML) every 2 s while docked (17_main.js)
+// and again on every pilot record the server sends a guest ('pr', 15_multiplayer_dev.js), which on the galaxy server comes
+// whenever anything about the pilot changes. A rebuild between a button's press and its release swaps the button for a new one,
+// so the click never lands; a rebuild while you type wipes what you typed.
+//  1. While a mouse button or finger is down on the dock screen, a rebuild waits until it is released (any tab: it only waits).
+//  2. On the Fabricate tab a rebuild that would show nothing new is skipped: the screen is redrawn only when something it shows
+//     changes (your credits, hold, store, the message line, the dock, the chosen kind) or when you click something.
+//  3. While you are typing an amount, a rebuild waits until you leave the box.
+//  4. Each recipe row has an amount box (1 up to what your materials allow) and a Make button for that amount; Make max stays.
+//     The server makes them one at a time through the same Fabricator action, so every rule (fees, the Forge, brands, the
+//     makers' own goods, a depot's missiles) applies to each unit exactly as before, and the ledger stays exact.
+const FQ={max:999};let fqSig=null,fqHeld=false,fqPend=false,fqForce=false;const fabQty={};
+function fqSigOf(){try{if(dockTab!=='fab'||!S||!S.player)return null;const c=dockCtx(),P=S.player;if(!c)return null;
+  return JSON.stringify([fabKind,dockErr,P.credits,P.cargo,c.storage,P.cls,P.sector,P.docked,c.name,!!c.forge,!!c.fab,c.fee||0])}catch(e){return null}}
+// how many of k the materials on hand (and the labour fee) allow
+function fqCan(k,c,P){const I=ITEMS[k],r=I&&I.recipe;if(!r)return 0;const srcs=[P.cargo,c.storage].filter(Boolean);let n=FQ.max;
+  for(const i in r)if(r[i]>0)n=Math.min(n,Math.floor(countIn(i,srcs)/r[i]));if(c.fee){const fee=Math.ceil(baseValue(k)*.06);if(fee>0)n=Math.min(n,Math.floor(P.credits/fee))}return Math.max(0,n)}
+function fqPatch(){if(dockTab!=='fab'||fabKind==='brand')return;const B=$('dBody'),c=dockCtx(),P=S.player;if(!B||!c)return;
+  for(const b of B.querySelectorAll('button[data-act="make"]')){const a=String(b.dataset.arg||'');if(!a.endsWith(':1'))continue;const k=a.slice(0,-2);if(!ITEMS[k])continue;
+    const m=b.disabled?0:fqCan(k,c,P),v=clamp(fabQty[k]||1,1,Math.max(1,m)),inp=document.createElement('input');
+    inp.type='number';inp.className='fabq';inp.min='1';inp.max=String(Math.max(1,m));inp.value=String(v);inp.dataset.k=k;inp.disabled=b.disabled;inp.title=m?`Up to ${m} with what you have`:'Missing materials';
+    inp.setAttribute('aria-label','How many '+ITEMS[k].name+' to make');inp.style.cssText='width:58px;padding:3px 4px;margin-right:4px;background:rgba(0,0,0,.35);color:inherit;border:1px solid rgba(255,255,255,.25);border-radius:4px;font:inherit';
+    b.dataset.arg=k+':'+v;b.textContent='Make '+v;b.parentNode.insertBefore(inp,b)}}
+function fqFlush(){if(!fqPend)return;fqPend=false;try{if(!$('dock').hidden&&S&&S.player&&S.player.docked)renderDock()}catch(e){console.error(e)}}
+RDOCK_H.on(null,o=>function(){const a=arguments,d=$('dock');if(!d||d.hidden){fqSig=null;return o.apply(this,a)}
+  if(fqForce)fqForce=false;else{if(fqHeld){fqPend=true;return}const ae=document.activeElement;if(ae&&ae.classList&&ae.classList.contains('fabq')&&d.contains(ae)){fqPend=true;return}
+    const s=fqSigOf();if(s&&s===fqSig)return}
+  const r=o.apply(this,a);fqSig=fqSigOf();try{fqPatch()}catch(e){console.error(e)}return r},'1178_fabqty');
+// a click always redraws (what it changed may not be in the signature)
+DOCKCLICK_H.on(null,o=>function(){fqForce=true;try{return o.apply(this,arguments)}finally{fqForce=false}},'1178_fabqty');
+{const o=openDock;openDock=function(){fqSig=null;fqForce=true;try{return o.apply(this,arguments)}finally{fqForce=false}}}
+{const d=$('dock');d.addEventListener('pointerdown',()=>{fqHeld=true},true);
+  const up=()=>{if(!fqHeld)return;fqHeld=false;setTimeout(fqFlush,0)};addEventListener('pointerup',up,true);addEventListener('pointercancel',up,true);addEventListener('blur',up);
+  d.addEventListener('focusout',e=>{if(e.target&&e.target.classList&&e.target.classList.contains('fabq'))setTimeout(fqFlush,0)});
+  d.addEventListener('input',e=>{const t=e.target;if(!t||!t.classList||!t.classList.contains('fabq'))return;const k=t.dataset.k,mx=+t.max||1,n=parseInt(t.value,10);
+    if(!(n>=1))return;const v=clamp(n,1,mx);fabQty[k]=v;const b=t.nextElementSibling;if(b&&b.dataset.act==='make'){b.dataset.arg=k+':'+v;b.textContent='Make '+v}});
+  d.addEventListener('change',e=>{const t=e.target;if(!t||!t.classList||!t.classList.contains('fabq'))return;const n=parseInt(t.value,10),mx=+t.max||1,v=clamp(n>=1?n:1,1,mx);t.value=String(v);fabQty[t.dataset.k]=v;
+    const b=t.nextElementSibling;if(b&&b.dataset.act==='make'){b.dataset.arg=t.dataset.k+':'+v;b.textContent='Make '+v}});
+  // typing in the box never reaches the game's keys; Enter makes that amount
+  document.addEventListener('keydown',e=>{const t=e.target;if(!t||!t.classList||!t.classList.contains('fabq'))return;if(e.key==='Escape'){t.blur();return}e.stopPropagation();
+    if(e.key==='Enter'){e.preventDefault();t.dispatchEvent(new Event('change',{bubbles:true}));const b=t.nextElementSibling;t.blur();if(b&&!b.disabled)b.click()}},true)}
+// the Fabricator makes a chosen amount one unit at a time, through every layer of the make action
+DOCK_ACT.on(['make'],o=>function(act,arg){const[k,n0]=String(arg).split(':'),n=parseInt(n0,10);
+  if(act!=='make'||n0==='max'||!(n>1)||!ITEMS[k])return o.apply(this,arguments);
+  const N=Math.min(n,FQ.max);let made=0,last='';
+  for(let i=0;i<N;i++){dockErr='';o.call(this,act,k+':1');last=String(dockErr||'');if(!last.startsWith('✓'))break;made++;
+    // a Rift Shard may stand in for one missing part (199_small.js), as with Make max: never more than once
+    if(/Rift Shard/.test(last))break}
+  dockErr=made?`✓ Fabricated ${made} ${ITEMS[k].name}.`+(made<N?` Stopped short of ${N}: ${last.startsWith('✓')?'nothing left to make it from.':last}`:''):last},'1178_fabqty');
+
+//@src persist/1181_cotreas.js
+// ============================================================ The Company screen's Treasury shows the treasury (Matt, 12 Dec 2026)
+// "This treasury is just my income, it's not the actual company treasury." Overview → Summary's Treasury tile
+// (481_coux.js uxOverview) printed P.credits, the pilot's own credits, not the company treasury (S.econ.treasury[P.co.w])
+// that crews, markets, jobs, deeds and the overseer pay from. Persistent galaxy copy only. With a funded company the tile
+// shows the treasury and, under it, the pilot's own credits; before the treasury is opened the business runs on the pilot's
+// credits, so the tile says so. An Officer running another company (1115) sees that company's treasury (S.player is the
+// owner then), without the owner's personal credits. Display only: nothing moves, the ledger is untouched.
+function ctTile(P){const col='#f0b24a',t=(v,s)=>`<div class="uxtile"><span class="lab" style="margin:0">Treasury</span><b class="mono" style="color:${col}">${v}</b>${s?`<span class="note" style="margin:0">${s}</span>`:''}</div>`;
+  if(!coFunded(P))return t(fmt(P.credits)+' cr','your credits: no company treasury yet');
+  const tr=Math.floor(S.econ.treasury[P.co.w]||0),sw=typeof CMO_SW!=='undefined'&&CMO_SW;
+  return t(fmt(tr)+' cr',sw?'the company treasury':`your own credits ${fmt(Math.floor(P.credits))} cr`)}
+{const o=uxOverview;uxOverview=function(P){const h=o.apply(this,arguments);try{if(!P)return h;
+    const old=`<div class="uxtile"><span class="lab" style="margin:0">Treasury</span><b class="mono" style="color:#f0b24a">${fmt(P.credits)} cr</b></div>`;
+    if(h.indexOf(old)>=0)return h.replace(old,ctTile(P))}catch(e){console.error(e)}return h}}
+
+// ==== One place to build and upgrade a base (Matt, 12 Dec 2026: "When I upgraded to a station, its very confusing the modules
+// of a depot can still be built but also station buildings can be built and what screens they are built on, can we consolidate
+// all of that to make more sense for the end user?"; persistent test copy only)
+// Before: a Station's buildings had build buttons on two views (Status & buildings, and Modules, which drew them again above the
+// modules), its modules had build buttons on two views too (a row on Status from 628, the table on Modules), a Depot's Upgrade to a
+// Station sat on Status, and two buildings shared names with modules (Defence platform; Hangar beside Fighter hangar).
+// Now, in Company → Holdings and in the dock's Manage tab alike:
+//   Status          reports only: level, buildings, the modules, slips and queue, with one button to Build & upgrade.
+//   Build & upgrade everything you build at that base, in the order you meet it. A Depot: its modules, then the upgrade to a
+//                   Station. A Station: its five building berths (they set its level), its capital slips once it has a
+//                   shipyard, then the modules it kept from the Depot.
+// What happens to a Depot's modules when it becomes a Station: they carry over unchanged (the choice made here). Every module
+// still does its job (turrets, hull and shields, ore room, fighter bays, crew berths), still levels up, and stacks with the
+// Station's buildings; each building row says which module it stacks with. Nothing is refunded, folded or lost, so the ledger
+// is untouched. The three buildings that clashed with module names are renamed (display only; saves keep the same keys):
+// Defence platform → Defence bastion, Hangar → Crew hangar, External storage → Cargo terminal.
+const BB={stack:{defence:'def',hangar:'hangar',storage:'store'}};
+if(STA&&STA.B){if(STA.B.defence)STA.B.defence=['Defence bastion','+50% to the station\'s guns and +50% hull'];
+  if(STA.B.hangar)STA.B.hangar=['Crew hangar','room for two more crews, and two more berths for your own ships'];
+  if(STA.B.storage)STA.B.storage=['Cargo terminal','traders take and bring twice the lot each call']}
+function bbMods(R){const d=devOf(R),L=DEV_KEYS.filter(k=>d[k]).map(k=>`${DEV_TXT[k][0]} ${d[k]}`);return L.length?L.join(' · '):'none yet'}
+function bbSlips(R){return(S.events||[]).filter(e=>['escbuild','frigbuild','dstbuild'].includes(e.type)&&e.att===yardKeyOf(R)&&e.stage==='building')}
+function bbSlipName(e){return e.type==='escbuild'?'Escort':e.type==='dstbuild'?'Destroyer':'Carrier'}
+function bbQueued(P,R,kind,arg){return(P.pq||[]).some(x=>x.sid===R.sid&&x.kind===kind&&(arg==null||x.arg===arg))}
+function bbGo(){return`<div class="act" style="margin-top:14px"><button class="btn sm pri" type="button" data-co="hsub" data-arg="modules">Build &amp; upgrade ›</button></div>`}
+// ---- Status: a report, no build buttons
+function bbStatus(P,R){const t=coThreat(R),B=R.bld||[],Q=(P.pq||[]).filter(x=>x.sid===R.sid);
+  let h=`<div class="note" style="margin:0 0 12px">${esc(R.name)} · store ${invMass(R.stock)} t · crews ${(R.crew||[]).length} / ${crewCap(R)} · hull ${Math.round(R.hull/R.hMax*100)}%${R.pst?' · holds the system':''}</div>`;
+  if(t&&t.hurt)h+=`<div class="coalert"><span class="cdot" style="background:var(--danger)"></span><span style="flex:1">Its hull is down</span><button class="btn sm" type="button" data-co="hgguard" data-arg="${R.sid}">Send a guard</button></div>`;
+  if(R.pst){h+=`<div class="lab">Station · level ${staLvl(R)} of 5 · ${B.length} of 5 buildings</div><div class="cobld">${[0,1,2,3,4].map(i=>B[i]?`<span>${esc(STA.B[B[i]]?STA.B[B[i]][0]:B[i])}</span>`:`<span class="open">open</span>`).join('')}</div>`;
+    h+=`<div class="lab" style="margin-top:12px">Modules kept from the Depot</div><div class="note" style="margin:4px 0 0">${bbMods(R)}</div>`;
+    const sl=bbSlips(R);if(sl.length)h+=`<div class="lab" style="margin-top:12px">In the slip</div>`+sl.map(e=>`<div class="note" style="margin:4px 0 0">${bbSlipName(e)} · ${fmtT(Math.max(0,e.until-S.T))}</div>`).join('')}
+  else{h+=`<div class="lab">Depot · level ${depLvl(R)} of 3 · modules</div><div class="note" style="margin:4px 0 0">${bbMods(R)}</div>`;
+    h+=`<div class="lab" style="margin-top:12px">Next step</div><div class="note" style="margin:4px 0 0">Upgrade to a Station: it holds the system and opens five building berths. Its modules come with it.</div>`}
+  if(Q.length)h+=`<div class="lab" style="margin-top:12px">Queued here</div><div class="note" style="margin:4px 0 0">${Q.map(x=>esc(pqName(x))).join(' · ')}</div>`;
+  return h+bbGo()}
+// ---- Build & upgrade: everything built at this base
+function bbWorks(P,R,dock){const here=P.docked==='station'&&P.sector===R.sid;let w=worksHtml(dockCtx(),P,[R.stock,P.vault||{},P.cargo],R);
+  // 133 draws the Station's buildings above the modules: they have their own section here
+  w=w.replace(/<div class="h3" style="margin-top:0">Station buildings[\s\S]*?<div class="h3" style="margin-top:0">Development modules<\/div>/,'');
+  if(!dock)w=w.replace(/data-act="dev" data-arg="([a-z]+)"( disabled)?/g,(m,k,dis)=>`data-co="uxdev" data-arg="${R.sid}:${k}"${dis||!here?' disabled':''}`);
+  // "who can run this base" is not building: it goes to the end of the view
+  let acc='';const i=w.indexOf('<div class="h3" style="margin-top:20px">Who can run this base');if(i>=0){const j=w.indexOf('<div class="lab" style="margin-top:14px">Queued here',i);acc=j>i?w.slice(i,j):w.slice(i);w=w.replace(acc,'')}
+  return{w:(dock||here?'':`<div class="note" style="margin:0 0 8px;color:#f0b24a">Dock at ${esc(R.name)} to build modules from your hold; from here they build from its store or queue.</div>`)+w,acc}}
+function bbBldRows(P,R){const B=R.bld||[],srcs=[P.cargo,R.stock],can=haveIn(STA.bcost,srcs),full=B.length>=5,dv=devOf(R);
+  let h=`<div class="cobld" style="margin:4px 0 8px">${[0,1,2,3,4].map(i=>B[i]?`<span>${esc(STA.B[B[i]]?STA.B[B[i]][0]:B[i])}</span>`:`<span class="open">open</span>`).join('')}</div>`;
+  if(!full)h+=`<div style="margin:4px 0 8px">Each building takes ${Object.keys(STA.bcost).map(k=>chip(k,STA.bcost[k],countIn(k,srcs))).join(' ')}</div>`;
+  h+=`<div class="tblw"><table class="t"><tbody>`;
+  for(const k of Object.keys(STA.B)){const has=hasB(R,k),mk=BB.stack[k],q=bbQueued(P,R,'bld',k);
+    const st=mk?(dv[mk]?` · stacks with your ${DEV_TXT[mk][0]} module (level ${dv[mk]})`:` · stacks with the ${DEV_TXT[mk][0]} module`):'';
+    let btn='';if(has)btn=`<span class="req ok">built</span>`;else if(q)btn=`<span class="mass" style="margin:0">queued</span>`;else if(full)btn=`<span class="mass" style="margin:0">berths full</span>`;
+    else btn=`<button class="btn sm" type="button" data-co="stabld" data-arg="${R.sid}:${k}" ${can?'':RES.on?'title="Queue it: funded from this store as materials come in"':'disabled'}>${can||!RES.on?'Build':'Queue'}</button>`;
+    h+=`<tr><td><b>${esc(STA.B[k][0])}</b><br><span class="mass" style="margin:0">${esc(STA.B[k][1])}${st}</span></td><td class="r">${btn}</td></tr>`}
+  return h+`</tbody></table></div>`}
+function bbCaps(P,R){if(!hasB(R,'yard'))return'';const srcs=[P.cargo,R.stock],right=typeof capRight!=='function'||capRight(P);
+  let h=`<div class="h3" style="margin-top:18px">Capital ships · ${esc(STA.B.yard[0])}</div>`;
+  if(!right)h+=`<p class="note" style="margin:0">${esc(typeof CAP_RIGHT_MSG==='string'?CAP_RIGHT_MSG:'Capital ships need a declared faction.')}</p>`;
+  else{const L=[['esc','Escort',3,()=>escCost('player')],['dst','Destroyer',DST.lvl,()=>dstCost('player')],['car','Carrier',5,()=>carCostF('player')]];
+    h+=`<div class="act" style="flex-wrap:wrap;margin-top:6px">${L.map(([k,n,lv,cf])=>{const ok=staLvl(R)>=lv,have=ok&&haveIn(cf(),srcs);return`<button class="btn sm" type="button" data-co="capbld" data-arg="${R.sid}:${k}" ${have?'':ok&&RES.on?'title="Queue it: funded from this store as materials come in"':'disabled'}>${n} · level ${lv}${have||!ok?'':' · queue'}</button>`}).join('')}</div>`}
+  return h+bbSlips(R).map(e=>`<div class="note" style="margin:4px 0 0">${bbSlipName(e)} in the slip: ${fmtT(Math.max(0,e.until-S.T))}</div>`).join('')}
+function bbBuild(P,R,dock){const srcs=[P.cargo,R.stock],{w,acc}=bbWorks(P,R,dock);let h='';
+  if(R.pst){h+=`<p class="note" style="margin:0 0 12px">${esc(R.name)} is a Station: its level comes from its buildings. The modules it had as a Depot came with it and keep working; they still level up below, and each building says which module it stacks with.</p>`;
+    h+=`<div class="h3" style="margin-top:0">Station buildings · level ${staLvl(R)} of 5</div>`+bbBldRows(P,R)+bbCaps(P,R);
+    h+=`<div class="h3" style="margin-top:18px">Modules kept from the Depot</div>`+w}
+  else{h+=`<p class="note" style="margin:0 0 12px">A Depot grows with modules (level 2 at three, 3 at six; life support makes room for more). Its next step is a Station, which holds the system and adds five building berths. The modules carry over to the Station and keep working.</p>`;
+    h+=`<div class="h3" style="margin-top:0">Modules · Depot level ${depLvl(R)} of 3</div>`+w;
+    h+=`<div class="h3" style="margin-top:18px">Next: Upgrade to a Station</div><p class="note" style="margin:0 0 6px">Holds ${esc(DEF[R.sid].name)} for you, a stronger hull and shield, and five building berths (they set the Station's level). Every module here comes with it.</p>`;
+    h+=`<div style="margin:6px 0">${countIn('kit_station',srcs)?'The Station Kit you have':`A Station Kit (one purchase on a station's Market; it rides in a Heavy Hauler), or its parts: ${coCost(STA.cost,srcs)}`}</div><div class="act"><button class="btn pri" type="button" data-co="staup" data-arg="${R.sid}" ${kitOr(STA.cost,srcs,'kit_station')?'':'disabled'}>Upgrade to a Station</button></div>`}
+  return h+acc}
+// ---- the views: Status and Build & upgrade, at Holdings and in the dock's Manage tab
+{const o=uxHSubs;uxHSubs=function(b){const V=o.apply(this,arguments);if(!b||!b.R||b.C||b.L)return V;return V.map(([k,n])=>k==='status'?[k,'Status']:k==='modules'?[k,'Build & upgrade']:[k,n])}}
+{const o=uxBaseView;uxBaseView=function(P,b,dock){if(!b||!b.R||b.C||b.L)return o.apply(this,arguments);
+  const V=dock?[...uxHSubs(b),['post','Post a job']]:uxHSubs(b);if(!V.some(v=>v[0]===coHSub))coHSub='status';const s=coHSub;if(s!=='status'&&s!=='modules')return o.apply(this,arguments);
+  let h=dock?'':`<div class="lab">${b.kind}</div><div class="ldname"><b>${esc(uxBaseName(b))}</b></div>`;h+=uxStrip(V,s,'hsub');
+  try{return h+(s==='status'?bbStatus(P,b.R):bbBuild(P,b.R,dock))}catch(e){console.error(e);return o.apply(this,arguments)}}}
+// the Overview's next goal opens Build & upgrade for a Station upgrade or a building
+{const o=uxGoal;uxGoal=function(P){const G=o.apply(this,arguments);try{if(G&&G[1]==='uxgo'&&/^holdings:D:[^:]+:status$/.test(G[2]||'')&&/Station|building/.test(G[0])){G[2]=G[2].replace(/:status$/,':modules');G[3]=/Station/.test(G[0])&&!/level 5/.test(G[0])?'Build & upgrade':G[3]}}catch(e){}return G}}
+
+// ============================================================ renaming your company or your faction (Matt, 12 Dec 2026; persistent galaxy only)
+// Matt: "And players should be able to rename their factions and companies." Before this a company's name could be changed only
+// through the whole Profile save, with no check against other names, and a declared faction kept the name it was declared with
+// ("<pilot> Free Company") for good: the Profile's name box was locked once you declared.
+//  - Company → Identity → Profile: the Name row gets a Rename button of its own. Before you declare it renames your company (the
+//    brand record in S.brands, which coName and every screen read); once you have declared, it renames your faction (P.decl.name,
+//    what the war, relations, deeds and the overview show), and the row says so.
+//  - Only the company's owner (the pilot who set it up) or the faction's leader (its founder) can rename it: members running the
+//    company never see Identity (1115_coofficers.js), and the action runs as the pilot who sent it, on the host.
+//  - Names: 2 to 32 characters, letters, digits, spaces and . , ' & - ! ?; spaces are squeezed. A name must be unique in the
+//    galaxy, whatever the case: not another pilot's company or faction, a power (full or short name), the Brood, the Unbound, the
+//    Compact, or a maker corporation. The Profile's Save checks the same.
+//  - The galaxy server runs it, so the new name is in S (S.brands, the pilot's decl) and reaches every guest with the galaxy sync,
+//    and is in the server's save. Everyone online sees one line in the feed. A rename can be done once every RN.gap game seconds.
+const RN={min:2,max:32,gap:60};
+function rnClean(s){return String(s==null?'':s).replace(/[^\p{L}\p{N} .,'&\-!?]/gu,'').replace(/\s+/g,' ').trim()}
+function rnKey(s){return rnClean(s).toLowerCase()}
+// every name in the galaxy that a player's company or faction may not take, except the pilot's own
+function rnTaken(P){const L=[],me=P?pkeyOf(P):null;const add=(n,w)=>{if(n)L.push([rnKey(n),w])};
+  try{for(const f of Object.keys(FACTIONS)){add(FACTIONS[f].name,FACTIONS[f].name);add(FACTIONS[f].short,FACTIONS[f].name)}}catch(e){}
+  for(const n of['Brood','The Brood','Unbound','The Unbound','Compact','The Compact'])add(n,n);
+  try{for(const k in MAKERS){add(MAKERS[k].name,MAKERS[k].name);add(MAKERS[k].short,MAKERS[k].name)}}catch(e){}
+  const mine=me!=null&&S.brandOf?S.brandOf[me]:null;
+  for(const N in S.brands||{}){if(mine!=null&&String(N)===String(mine))continue;const B=S.brands[N];if(B&&B.name)add(B.name,'another company')}
+  try{for(const Q of allPilots()){if(!Q||Q===P||(me!=null&&pkeyOf(Q)===me))continue;if(Q.decl&&Q.decl.name)add(Q.decl.name,'another faction')}}catch(e){}
+  return L}
+// '' if the name is fine, else why not
+function rnCheck(P,name){const n=rnClean(name);if(n.length<RN.min)return`A name needs at least ${RN.min} letters.`;if(n.length>RN.max)return`A name can be at most ${RN.max} characters.`;
+  if(!/[\p{L}\p{N}]/u.test(n))return'A name needs a letter or a digit.';const k=n.toLowerCase();for(const[t,w]of rnTaken(P))if(t===k)return`“${n}” is taken by ${w}. Pick another name.`;return''}
+function rnCur(P){return P.decl?P.decl.name:(()=>{try{const N=brSlot(P);return N!=null&&S.brands&&S.brands[N]?S.brands[N].name:''}catch(e){return''}})()}
+// rename the pilot's faction (if declared) or company; runs on the host as P
+function rnDo(P,arg){if(!P)return'No pilot.';const fac=!!P.decl;
+  if(!fac&&!coFunded(P))return'Set up your company first (Save on this tab), then you can rename it.';
+  if(fac&&facFounder(P)!==P)return'Only your faction\'s leader can rename it.';
+  let name=arg;try{name=decodeURIComponent(arg)}catch(e){}name=rnClean(name);const old=rnCur(P);
+  if(old&&name===old)return`Your ${fac?'faction':'company'} is already called ${name}.`;
+  const bad=rnCheck(P,name);if(bad)return bad;
+  if(P.rnT!=null&&S.T-P.rnT<RN.gap)return`You renamed it only just now: wait ${Math.ceil(RN.gap-(S.T-P.rnT))} s.`;
+  if(fac)P.decl.name=name;else{const N=brSlot(P,true);if(N==null)return'No company slot free in this galaxy.';S.brands[N].name=name}
+  P.rnT=S.T;try{allFeed(`⚑ ${old||(P.name||'A pilot')+'\'s company'} is now ${fac?'the faction':'the company'} ${name}.`,'news')}catch(e){}
+  return`✓ Your ${fac?'faction':'company'} is now called ${name}.`}
+// the Profile's Save: same name rules; a declared pilot's name box renames the faction
+{const o=coSave;coSave=function(P,arg){if(!P)return o.apply(this,arguments);let name='';for(const kv of String(arg||'').split(';')){const i=kv.indexOf('=');if(i>0&&kv.slice(0,i)==='name'){try{name=decodeURIComponent(kv.slice(i+1))}catch(e){name=kv.slice(i+1)}}}
+  name=rnClean(name);const cur=rnCur(P),changed=rnKey(name)!==rnKey(cur||'');
+  if(changed&&(!P.decl||facFounder(P)===P)){const bad=rnCheck(P,name);if(bad)return bad}
+  const a=String(arg||'').split(';').map(kv=>kv.startsWith('name=')?'name='+encodeURIComponent(P.decl?(cur||name):name):kv).join(';');
+  const r=o.call(this,P,a);if(typeof r==='string'&&r.startsWith('✓')&&P.decl&&changed&&facFounder(P)===P){const m=rnDo(P,encodeURIComponent(name));if(!m.startsWith('✓'))return m}
+  return r}}
+{DOCK_ACT.on(['corename'],o=>function(act,arg){if(act==='corename'){dockErr=rnDo(S.player,arg);return}return o.apply(this,arguments)},'1199_rename');}
+CO_REMOTE.add('corename');
+// ---- the Profile tab: the name row gets its own Rename button and is never locked
+{const o=coFormOf;coFormOf=function(P){const had=!!coForm;const F=o.apply(this,arguments);if(!had&&P&&P.decl&&F)F.name=P.decl.name;return F}}
+{const o=coProfHtml;coProfHtml=function(P){let h=o.apply(this,arguments);try{if(!P||!coFunded(P))return h;const F=coFormOf(P),fac=!!P.decl,lead=!fac||facFounder(P)===P;
+  const row=`<div class="lab">${fac?'Faction name':'Name'}</div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:4px 0 4px"><input id="coNm" type="text" maxlength="${RN.max}" value="${esc(F.name)}" ${lead?'':'disabled'} style="width:min(360px,100%)" aria-label="${fac?'Faction':'Company'} name"><button class="btn sm" type="button" data-co="corename" ${lead?'':'disabled'}>Rename</button></div>`
+    +`<div class="note" style="margin:0 0 12px">${fac?(lead?'Renames your declared faction: every pilot in the galaxy sees the new name.':'Only your faction\'s leader can rename it.'):'Renames your company: every pilot in the galaxy sees the new name.'} ${RN.min} to ${RN.max} characters; it must not match another company, faction, power or maker.</div>`;
+  h=h.replace(/<div class="lab">Name<\/div><input id="coNm"[^>]*>/,row)}catch(e){console.error(e)}return h}}
+{const o=coClick;coClick=function(act,arg){if(act==='corename'){const P=S.player,F=coFormOf(P),el=$('coNm');if(el)F.name=el.value;const g=encodeURIComponent(rnClean(F.name));
+    const bad=rnCheck(P,F.name);if(bad&&rnClean(F.name)!==rnCur(P)){coErr=bad;renderCompany();return}
+    if(NET.cl){netSend({t:'act',act:'corename',arg:g});coErr='Working…';renderCompany();return}
+    dockAction('corename',g);coErr=dockErr;if(dockErr.startsWith('✓'))coForm=null;renderCompany();return}
+  return o.apply(this,arguments)}}
+// a guest's form shows the new name once the server has renamed it (the reply carries it; the sync follows)
+{const o=renderCompany;renderCompany=function(){try{const m=/^✓ Your (?:company|faction) is now called (.+)\.$/.exec(coErr||'');if(coForm&&m)coForm.name=m[1]}catch(e){}return o.apply(this,arguments)}}
 
 // ============================================================ Requesting an audience, shown wherever you look (Matt, 12 Dec 2026; persistent galaxy only)
 // Matt: "I don't see in the allegiance tab where I can request an audience with a power". Audiences exist (265_audience.js), but

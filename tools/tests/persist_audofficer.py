@@ -14,11 +14,16 @@ async def body(K):
   K.check('the officer-to-be is docked at a Halcyon station',d=='station:hp',d)
   await K.Hh("""(()=>{const H=S.pilots.clipid2,O=S.pilots.clipid1;H.sworn=null;O.sworn=null;const fr=SECTOR_DEFS.map(d=>d.id).filter(id=>!S.stations[id]&&canBuildIn(id,'player')&&!OUT_BY_SECTOR[id])[0];devLedger(()=>{const R=makeStation(fr,'player','depot',stationSite(fr),{});R.pid='clipid2';R.pst=1});runAs('clipid2',()=>{const P=S.player;P.co=P.co||{};P.co.ok=1;P.co.fund=1;P.decl={name:'Clue Free Company',T:S.T};P.props=[];fsInit(P)});
     const C=cmCo('clipid2');C.m.clipid1={r:2,t:Math.round(S.T),wd:[]};const L=leaderOf('halcyon');L.ship.alive=true;L.ship.aud=null;if(facStand(H,'halcyon')<20)fsAdd(H,'halcyon',30,'test');return 1})()""")
-  await K.wait(3500)
+  for i in range(20):
+    await K.wait(1000)
+    if await K.G("cmMemberOf(pkeyOf(S.player))==='clipid2'&&!!(S.pilots.clipid2&&S.pilots.clipid2.decl)"):break
   g=await J("JSON.stringify({h:alDetail(S.player,'halcyon')})")
   b=g['h'][g['h'].find('data-co="audreq"'):][:80]
   K.check('an Associate: locked, only Officers and up',' disabled' in b and 'Only Officers and up of Clue Free Company' in g['h'],g['h'][-300:])
-  await K.Hh("(()=>{cmCo('clipid2').m.clipid1.r=3;return 1})()");await K.wait(3500)
+  await K.Hh("(()=>{cmCo('clipid2').m.clipid1.r=3;return 1})()")
+  for i in range(20):
+    await K.wait(1000)
+    if await K.G("cmRankIn('clipid2','clipid1')>=3"):break
   g=await J("JSON.stringify({h:alDetail(S.player,'halcyon'),d:allegianceHtml(S.player)})")
   b=g['h'][g['h'].find('data-co="audreq"'):][:80]
   K.check('an Officer, docked at their station: the Request button is live','disabled' not in b and 'Request an audience' in g['d'],[b,g['h'][-250:]])
