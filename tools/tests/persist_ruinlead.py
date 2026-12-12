@@ -20,7 +20,7 @@ async def body(K):
   n=await HJ(f"(()=>{{const L=ruL().filter(s=>s.sid==={json.dumps(sid)}&&!s.spent&&!s.pool&&!s.hidden&&s.sz==='S');return JSON.stringify({{n:L.length}})}})()")
   K.check("a Small ruin on the guest's world",n['n']>0,n)
   j=await K.G("stHtml(S.player)")
-  K.check('journal: the ruin step in three parts with a lead button','1. Find a ruin.' in j and '2. Come back in a miner' in j and '3. Dig it out.' in j and 'data-act="rulead"' in j,'')
+  K.check('journal: the ruin step in parts with a lead button','2. Find a ruin or wreck.' in j and '4. Take the artifact' in j and 'data-act="rulead"' in j,'')
   r=await K.act('rulead','',3000);print('lead:',r)
   K.check('the server gives the guest a lead',"Oyelaran's lead" in (r or ''),r)
   L=await HJ(f"(()=>{{const P={H},L=P.ruLead;if(!L)return '{{}}';const s=ruById(L.id);return JSON.stringify({{id:L.id,sid:L.sid,x:L.x,z:L.z,r:L.r,d:Math.round(hyp(s.x-L.x,s.z-L.z)),route:P.route}})}})()")
@@ -52,7 +52,7 @@ async def body(K):
   for i in range(30):
     await K.wait(1000);j=await K.G("stHtml(S.player)")
     if 'floating in space' in j:break
-  print('journal part 1:',(j.split('1. Find a ruin.')+[''])[1][:300]);print('guest wreck:',await K.G(f"JSON.stringify((ruById({w['id']})||{{}}))"),'after',i,'s')
+  print('guest wreck:',await K.G(f"JSON.stringify((ruById({w['id']})||{{}}))"),'after',i,'s')
   K.check("journal: the wreck is floating in space and is the anomaly's old hull",'floating in space' in j and 'anomaly scan' in j,'')
   e=await K.G("(()=>{try{W.player.x=0;W.player.y=0;W.player.z=0;drawOverlay();return 'ok'}catch(e){return String(e)}})()")
   K.check('the HUD draws found wrecks in space',e=='ok',e)
@@ -77,7 +77,7 @@ async def body(K):
   await K.G(f"""(()=>{{clearInterval(window.__hold);const p=W.player;window.__hold=setInterval(()=>{{const k=1-250/Math.hypot({q['x']},{q['y']},{q['z']});p.x={q['x']}*k;p.y={q['y']}*k;p.z={q['z']}*k;p.vx=p.vy=p.vz=0;qLook({q['x']}-p.x,{q['y']}-p.y,{q['z']}-p.z,0,1,0,p.q);qNorm(p.q);keys.KeyF=true}},30);return 1}})()""")
   await K.wait(8000)
   d=await HJ(f"(()=>{{const s=ruById({w['id']}),e=MP.rp.clipid1;return JSON.stringify({{dig:s.dig,d:Math.round(d3(e,ruPos(s))),r:Math.round(hyp(e.x,e.y,e.z))}})}})()")
-  K.check('the guest digs the wreck in space four times faster (no push, beam on it)',d['dig']>.52 and d['d']<400,d)
+  K.check('the guest digs the wreck in space at 1% a second (no push, beam on it)',d['dig']>.55 and d['d']<400,d)
   await K.G("clearInterval(window.__hold)")
   await K.ledger('end')
 pkit_run(body,gport='hp',gfac='halcyon')
