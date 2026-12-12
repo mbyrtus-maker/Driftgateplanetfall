@@ -53,3 +53,4 @@
 1049_colclear.js
 1052_pqueue.js
 1055_selhold.js
+1058_wpntype.js
