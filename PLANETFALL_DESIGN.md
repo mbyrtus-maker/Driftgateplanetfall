@@ -9295,3 +9295,6 @@ shipment bound for a base you own lands in its Depot store, where the dock shows
 screen opens. Ledger unchanged (goods only move). Code: `src/persist/1283_ownship.js`. Test: `tools/tests/persist_ownyard.py`
 (a guest through the real galaxy server orders a shipment from Ember Freeport; the Compact freighter flies it in and it lands in
 the Depot store; ledger exact).
+
+### A Station's Hangar building gets a docking bay's door (Matt, 12 Dec 2026; persistent galaxy only)
+Matt, of the long pale hall with a dark slab under its mouth on his Station: "what is that building supposed to be? And if its a hangar, then it should have the bay treatment, translucent shield etc." It is the Hangar you build on a Station hardpoint (`by_hangar`: a half-drum roof over a long box, its mouth in the outward end, the slab is its apron). Its mouth was a dark recess with a lit lip. `src/persist/1292_hpbay.js` gives it the same bay as the station's docking ports and the Fighter hangar works: collar, translucent glowing field, the lit hangar seen through it, in the base's bay style (a bay host per Hangar building, drawn by `bayDraw`). Graphics only: nothing docks or launches through it; it dims when the station is offline. Before/after: `tools/previews/hpbay/`.
