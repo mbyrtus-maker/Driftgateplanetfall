@@ -8803,3 +8803,13 @@ since 9 Dec is kept at its peak.
   a power under "Intel work for" at the top of a station's Jobs tab, or buying a Control Marker in a station's Market. Its text in
   the game now says so: "Sell your intel to a power: at a station's Jobs tab pick a power under "Intel work for", or buy a Control
   Marker in its Market". (The Pilot XP doc's storyline wording is unchanged.)
+### Unknown signals lie inside the space edge (12 Dec 2026)
+Matt: "I scanned an anomaly (it still pushed me away, it loaded as derelict cargo and a hulk) but I could not close with either,
+it kept shoving me back." The cause was the space edge, not the signal: `anomPos` put a signal 700 to 1,800 m past the outermost
+gate, and in every quiet system the gates stand 4,500 to 4,700 m out, so most signals (and the cache or hulk each opens into, at
+the same spot) lay beyond the edge at 3,300 × SPACE = 5,940 m, where `physics()` pulls every ship back toward the centre at
+400 m/s². Persistent build, `src/persist/1070_anomedge.js`: a signal now spawns between its old inner bound and 500 m inside
+the edge (5,440 m), and the host's anomaly tick moves any signal, derelict cache or anomaly hulk (with its cut points) already
+lying beyond that line in along its bearing, so saved galaxies are fixed too. Only positions change; the ledger is untouched.
+Test: `tools/tests/anomedge.py` (takes the page as its argument, `test/index.html` by default; `CHROME=` for the browser); the
+old build fails it (signals out to 6,512 m).
