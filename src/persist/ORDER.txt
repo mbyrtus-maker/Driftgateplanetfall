@@ -102,3 +102,4 @@
 1262_ovfab.js
 1280_capparts.js
 1283_ownship.js
+1286_fablocks.js
