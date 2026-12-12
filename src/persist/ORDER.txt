@@ -51,3 +51,5 @@
 1043_pjlive.js
 1046_wholeunits.js
 1049_colclear.js
+1052_pqueue.js
+1055_selhold.js
