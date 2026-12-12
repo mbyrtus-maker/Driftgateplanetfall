@@ -9141,3 +9141,29 @@ Matt: "this treasury is just my income, it's not the actual company treasury." T
 Matt: "Its not letting me pick", on Cindermoss Hold's "Pick a role: FARM WORLD / LAB WORLD" (a stage 2 Habitable world in Cinder Reach). Not a lock: the role buttons (`505_roles.js`) carried only the slot and role, and the server found the colony from where the pilot was landed, so they worked only while landed at that very colony. On the Company screen's Holdings the click went nowhere (that screen listens for `data-co`, the buttons were `data-act`); docked at a station the server found no colony and said nothing; a guest in flight was refused (only company orders run for a guest who is not docked). Now (`src/persist/1175_corole.js`, persistent copy only) each button carries its colony's id and works on the Company screen and in the dock, `corole` joins the company orders a guest can give from anywhere, and a refusal says why (not your colony, colony gone, already that role). The rules themselves are unchanged: a role from City (stage 2), changed once (30 minutes without output), a second at Metropolis. Test: `tools/tests/persist_corole.py`.
 ### The Fabricate screen holds still, and you choose how many to make (Matt, 12 Dec 2026; persistent galaxy only)
 Matt: "Fabrication screen seems to update while I'm clicking instead of being reactive. Also would be helpful to be able to select how much to build rather than 1 or max." The dock screen is rebuilt whole every 2 s while docked and on every pilot record the server sends a guest, so a rebuild between a button's press and release swapped the button and the click was lost. `src/persist/1178_fabqty.js`: while a mouse button or finger is down on the dock screen (any tab) a rebuild waits until release; on the Fabricate tab a rebuild that would show nothing new (credits, hold, store, message line, dock, chosen kind) is skipped, and a click always redraws; while an amount box has focus a rebuild waits until you leave it. Each recipe row has an amount box (1 up to what your materials and the labour fee allow, remembered per item), a Make N button and Make max; Enter in the box makes that amount, and typing never reaches the dock's number keys. The server makes the amount one unit at a time through the same `make` action (every layer applies to each unit; a Rift Shard stands in at most once, as with Make max), and says when it stopped short. Test: `tools/tests/persist_fabqty.py` (guest on the galaxy server).
+### Your own base's shipyard: every hull, its Hangar, the Lodestar said plainly (Matt, 12 Dec 2026; persistent test copy only)
+Matt, at his new Cinder Reach Station: "Not sure what this is, I should be able to buy any hull at my new station. Also they should
+all be converted to player faction looking hulls and they aren't." Then: "I get no hangar in my own station?!?!"
+- **The Hangar at your own Depot or Station.** Your own base's dock keeps its goods in the Depot store (`R.stock`), not a vault of
+  yours, and every Hangar check (the Hangar tab, store/fly/sell/upgrade a berthed ship, sell your ship, and PR 1064's berth when you
+  buy a hull) asked for the vault (`c.storage===P.vault`). So buying a hull there said "this station keeps no hangar for you",
+  although `hgBerths` has always given your own base its berths (2, +1 a hangar module, +2 with a Station's hangar building). Now,
+  for the owner (not visitors or officers), those screens and actions use the Depot store as the Hangar's store: a stored ship's
+  hold goes to the Depot store, ships are berthed at this base. Ledger: while one runs, the store is reached through `P.vault` and
+  the station's own stock field holds a scratch object merged back after, so nothing is counted twice.
+- **Every hull at your own yard.** The Contractor Rating and the corvette's Pilot level gates are lifted at your own base's yard
+  (the Legend Wraith keeps its Legend gate). Elsewhere they stand. Hulls are still bought for credits.
+- **The hulls' looks.** At a declared faction's own yard every hull already is the Freehold design (names and models: Quill, Spur,
+  Warden, Ram, Breaker, the Yeoman corvette, Packet, Drover, Caravan, Spade, Quarry, Bedrock, Outrider, Pathfinder), checked on the
+  server path for a guest. No change was needed; if a hull still looks like a power's design in play, that is a separate report.
+- **The signature hull.** The Lodestar is never sold: it is a Ram (the Freehold Bomber) rebuilt at your Station's yard. The section
+  now says that in plain words, and "Buy a Ram and convert it" does both in one step from any ship (action `oylode`).
+- **A goods leak in berthing (every yard).** The fresh hull's blank fit (`fitBlank`, PR 1064) lacked the drone-controller mark
+  (`dcg`), so `259_drones.js` gifted a controller inside the next `ledger()` count through a nested `devLedger`, and each berth of a
+  Caravan lost 12 Cuprite and 2 Iridium. A blank fit now carries the mark; the yard's standard gear fits the controller.
+- **"Berth this ship here"** was greyed out for want of grade 1 parts, though since PR 1064 the fresh starter comes free from the
+  yard: the button follows the action now.
+Code: `src/persist/1184_ownyard.js`. Test: `tools/tests/persist_ownyard.py` (a guest through the real galaxy server builds a Station
+with a hangar and yard, declares, sees every hull in the Freehold line with no gate, buys a hull with its Caravan berthed there, flies
+it again, stores a ship, buys the Lodestar in one step; ledger exact; the only failure, "no errors", is the two `test/music/*.mp3`
+404s the baseline has too). `persist_berthfit.py` still passes.
