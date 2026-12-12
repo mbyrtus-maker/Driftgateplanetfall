@@ -41164,7 +41164,7 @@ function fwDraw(H,rel,t){const Pl=H.Pl;if(!Pl||!Pl.props)return;if(!Pl._fw||Pl._
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'aaecf40a2b',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'a6eef28927',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
@@ -44808,6 +44808,19 @@ const HT_PR={'F — leave: back to your ship':{door:'F — hit the street: out i
 {const o=htOverlay;htOverlay=function(){const c=octx;let near=null;try{near=htNear()}catch(e){}if(!near||!c||!HT_PR)return o.apply(this,arguments);
   const ft=c.fillText;c.fillText=function(t,x,y){const m=HT_PR[t];if(m&&m[near.id])t=m[near.id];return ft.call(this,t,x,y)};try{return o.apply(this,arguments)}finally{delete c.fillText;if(c.fillText!==ft)c.fillText=ft}}}
 {const o=htEnter;htEnter=function(){const had=!!HT,r=o.apply(this,arguments);try{if(!had&&HT&&!r)flash('Your room. W A S D walk, the mouse looks (click to capture it), F uses what you stand at. The door hits the street; Q brings the dock menu back.')}catch(e){}return r}}
+
+// ==== The forge systems open without their outposts (Matt, 12 Dec 2026: "net hello TypeError: Cannot read properties of undefined
+// (reading 'owner')", can't join the server; persistent test copy only)
+// 1061_noforges.js took the forge outposts out of Kestrel Drift, Cinder Reach and The Shoal, but those systems are still 'contested'
+// in DEF, and the base popWants (08_world.js) reads the system's outpost owner without a check. So opening one of them (a pilot
+// joining or jumping in, or landed at a colony there, as Smaggler was at Cindermoss Hold) threw, and the join failed.
+// While the wish list is drawn up, a system of the outpost kinds with no outpost lends popWants an empty stand-in with no owner
+// (no goods, never saved: it is removed before the call returns), so every layer runs as for an unowned outpost.
+const NFW={id:'__nfw'};
+{const o=popWants;popWants=function(){let lent=false;try{const d=W&&DEF[W.sid],oid=W&&OUT_BY_SECTOR[W.sid];
+  if(d&&!d.home&&(d.kind==='contested'||d.kind==='hub'||d.kind==='den')&&!(oid&&S.outposts&&S.outposts[oid])){
+    OUT_BY_SECTOR[W.sid]=NFW.id;S.outposts[NFW.id]={owner:null,sector:W.sid,stock:{},fort:{}};lent=true}}catch(e){}
+  try{return o.apply(this,arguments)}finally{if(lent){delete S.outposts[NFW.id];delete OUT_BY_SECTOR[W.sid]}}}}
 
 //@src 17_main.js
 // ============================================================ main loop
