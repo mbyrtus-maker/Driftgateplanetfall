@@ -3,11 +3,12 @@
 // faction colors to choose from And none of them should be 'shades' away from the other factions." The Profile's colour was a
 // hue slider (361_profile.js) that kept only 25 degrees from each side's hue, so a bright green 30 degrees past the Brood's
 // (#47e154, hue 124) passed, and gold, lemon and sky sat a shade from the Compact, the Unbound and Halcyon. Now a company
-// picks one of five tiles, each 30 degrees of hue or more from every side (Pearl is near-white): Halcyon teal (177), Varkesh orange (19), Ostrova lavender (261), the
+// picks one of six tiles, each 30 degrees of hue or more from every side (Pearl is near-white; Forest, added the same evening at
+// Matt's ask "Need a shade of forest green for the player factions as well", is a dark green 48 degrees past the Brood's bright one): Halcyon teal (177), Varkesh orange (19), Ostrova lavender (261), the
 // Brood's green (92), the Unbound's khaki (50) and the Compact's gold (43). No two companies hold the same tile. A colour
 // already chosen off the set (the old slider or palette) moves to a free tile on its own, and that company may pick again
 // once, even after declaring. The picker in Holdings (CO_PAL, 280_colour.js) offers the same tiles.
-const CPAL=[{n:'Crimson',h:348},{n:'Rose',h:322},{n:'Magenta',h:298},{n:'Cobalt',h:222},{n:'Pearl',h:120,c:'#e6ebf2'}];
+const CPAL=[{n:'Crimson',h:348},{n:'Rose',h:322},{n:'Magenta',h:298},{n:'Cobalt',h:222},{n:'Forest',h:140,c:'#2e8049'},{n:'Pearl',h:120,c:'#e6ebf2'}];
 function cpCol(t){return t.c||hslHex(t.h,COP.sat,COP.lit)}
 function cpOf(col){if(!col)return null;const c=String(col).toLowerCase();return CPAL.find(t=>cpCol(t)===c)||null}
 function cpOfHue(h){h=Math.round(+h);return CPAL.find(t=>t.h===h)||null}
@@ -37,7 +38,7 @@ TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(S&&S.T>=(S.c
 function cpTiles(P,F){const N=brSlot(P),B=N!=null&&S.brands?S.brands[N]:null,lock=!!(P.decl&&!(B&&B.cpRe));
   return`<div class="lab">Colour</div><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0 4px">${CPAL.map(t=>{const c=cpCol(t),on=F.hue===t.h,who=cpHolder(t,N),off=(lock&&!on)||(!!who&&!on);
     return`<button class="btn sm" type="button" data-co="cof" data-arg="hue:${t.h}" aria-pressed="${on}" ${off?'disabled':''} title="${esc(who?`${t.n}: ${who} flies it`:t.n)}" style="display:inline-flex;gap:6px;align-items:center;padding:4px 10px;border-color:${on?c:'var(--line)'};${on?`box-shadow:0 0 0 1px ${c} inset;`:''}"><span style="display:inline-block;width:22px;height:22px;border-radius:5px;background:${c}"></span>${t.n}${who?' <small>(taken)</small>':''}</button>`}).join('')}</div>`+
-    `<div class="note" style="margin:0 0 12px">${lock?'Fixed now that you have declared a faction.':B&&B.cpRe&&P.decl?'Your old colour was too close to another side\'s, so it moved to a free tile. You may pick once more.':'Five colours, each well clear of the powers\', the Brood\'s, the Unbound\'s and the Compact\'s. No two companies share one.'}</div>`}
+    `<div class="note" style="margin:0 0 12px">${lock?'Fixed now that you have declared a faction.':B&&B.cpRe&&P.decl?'Your old colour was too close to another side\'s, so it moved to a free tile. You may pick once more.':'Six colours, each well clear of the powers\', the Brood\'s, the Unbound\'s and the Compact\'s. No two companies share one.'}</div>`}
 {const o=coProfHtml;coProfHtml=function(P){let h=o.apply(this,arguments);try{const a=h.indexOf('<div class="lab">Colour</div>');if(a<0)return h;const n1=h.indexOf('<div class="note"',a),e1=n1>=0?h.indexOf('</div>',n1):-1;if(e1<0)return h;
   h=h.slice(0,a)+cpTiles(P,coFormOf(P))+h.slice(e1+6);
   const N=brSlot(P),B=N!=null&&S.brands?S.brands[N]:null;if(P.decl&&B&&B.cpRe)h=h.replace(/(data-co="cosave")\s*disabled/,'$1')}catch(e){console.error(e)}return h}}

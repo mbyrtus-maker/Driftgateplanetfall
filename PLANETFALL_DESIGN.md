@@ -9387,3 +9387,10 @@ Matt: "Company tab should open the company screen once its been created. The cur
 - An Officer running someone else's company has no company of their own, so their tab stays the setup page.
 - Matt: "The treasury buttons should duplicate in the new overview screen." Overview → Summary gets the same Deposit 10,000 / 50,000 and Withdraw 10,000 / 50,000 / all buttons under its tiles (the owner only, as on the Profile; same `cotr` action, run by the server).
 - Test: `tools/tests/persist_cotabopen.py` (a guest through the real galaxy server: setup page, Save and open the treasury, Identity → Profile, the tab and its key, Rename through the server, ledger exact).
+
+### A Forest tile for player factions (Matt, 12 Dec 2026; persistent test copy only)
+Matt: "Need a shade of forest green for the player factions as well". The colour tiles ("Company and faction colours: five tiles")
+gain a sixth, Forest #2e8049: hue 140, 48 degrees past the Brood's bright green (92) and 37 from Halcyon's teal (177), and far
+darker than the Brood's (about half its brightness), so it never reads as Brood. The same rules hold: one company per tile; off-set
+colours (such as the old slider's bright green) still move to a free tile with one re-pick, so a pilot moved off a bright green
+can choose Forest. Code: `src/persist/1316_copal.js`. Test: `tools/tests/persist_copal.py`.

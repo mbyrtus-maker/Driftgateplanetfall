@@ -7,7 +7,7 @@ import json,os,sys
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from pkit import pkit_run
 OUT=os.environ.get('DG_OUT')
-PROF="""(()=>{const el=$('company');el.hidden=false;coTab='profile';renderCompany();const b=$('coBody');return JSON.stringify({tiles:[...b.querySelectorAll('[data-arg^="hue:"]')].map(x=>[x.textContent.trim(),x.disabled,x.getAttribute('aria-pressed')]),slider:!!$('coHue'),note:(b.textContent.match(/(Five colours|Your old colour|Fixed now)[^.]*\\./)||[''])[0]})})()"""
+PROF="""(()=>{const el=$('company');el.hidden=false;coTab='profile';renderCompany();const b=$('coBody');return JSON.stringify({tiles:[...b.querySelectorAll('[data-arg^="hue:"]')].map(x=>[x.textContent.trim(),x.disabled,x.getAttribute('aria-pressed')]),slider:!!$('coHue'),note:(b.textContent.match(/(Six colours|Your old colour|Fixed now)[^.]*\\./)||[''])[0]})})()"""
 async def body(K):
   G,Hh,chk=K.G,K.Hh,K.check
   async def GJ(js):return json.loads(await G(js))
@@ -15,7 +15,10 @@ async def body(K):
   # every tile stays well clear of every side's hue (30 degrees or more), Pearl is near-white
   d=await HJ("""(()=>{const sides=[...FAC_IDS.map(f=>FACTIONS[f].col),sideCol('brood'),sideCol('pirate'),sideCol('neutral')];const L=CPAL.map(t=>{const c=cpCol(t),h=hexHue(c);
     const[r,g,b]=hexRGB(c),sat=Math.max(r,g,b)-Math.min(r,g,b);return[t.n,c,sat<.15?999:Math.min(...sides.map(s=>{const x=hexHue(s);return Math.abs(((h-x)%360+540)%360-180)}))]});return JSON.stringify(L)})()""")
-  chk('five tiles, each 30 degrees or more from every side (Pearl near-white)',len(d)==5 and all(x[2]>=30 for x in d),d)
+  chk('six tiles, each 30 degrees or more from every side (Pearl near-white)',len(d)==6 and all(x[2]>=30 for x in d),d)
+  # Forest is dark: far darker than the Brood's green, as well as 30+ degrees of hue from it
+  lum=await HJ("(()=>{const L=c=>{const[r,g,b]=hexRGB(c);return .2126*r+.7152*g+.0722*b};return JSON.stringify([L(cpCol(CPAL.find(t=>t.n==='Forest'))),L(sideCol('brood'))])})()")
+  chk('Forest is a dark green, well below the Brood\'s brightness',lum[0]<lum[1]*.6,lum)
   # the guest's company once had the slider's green (#47e154, 30 degrees past the Brood's)
   await Hh("(()=>{runAs('clipid1',()=>{devLedger(()=>{coDefault(S.player);S.player.credits+=200000})});const N=brSlot(S.pilots.clipid1,true);S.brands[N].col='#47e154';S.player&&0;return 1})()")
   await Hh("(()=>{S.cpT=0;return 1})()");await K.wait(7000)
@@ -23,7 +26,7 @@ async def body(K):
   chk('the old green moved to a free tile, with one re-pick allowed',h['tile'] is not None and h['re'] and h['col']!='#47e154',h)
   # the guest's Profile shows tiles, no slider
   p=await GJ(PROF)
-  chk('the Profile shows five colour tiles and no hue slider',len(p['tiles'])==5 and not p['slider'],p)
+  chk('the Profile shows six colour tiles and no hue slider',len(p['tiles'])==6 and not p['slider'],p)
   if OUT:
     await K.wait(800)
     try:
