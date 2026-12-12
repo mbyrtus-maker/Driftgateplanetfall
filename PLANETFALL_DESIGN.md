@@ -8716,3 +8716,11 @@ Now (`src/persist/1052_pqueue.js`): every base owner may queue development modul
 
 ### Dropdowns stay open while you choose (Matt, 12 Dec 2026; persistent test copy only)
 Matt: "The hull drop down keep reseting before I can choose a hull." On the server a guest's dock is redrawn at every state sync (and the Company screen every second), so the Shipyard's hull list was rebuilt under the pointer. While a dropdown in the dock or the Company screen has the focus those redraws wait; choosing an option lets go of the focus first, so the screen redraws with the choice at once (`src/persist/1055_selhold.js`, checked in `mp_pqueue.py`).
+
+### Market weapons get a type filter (Matt, 12 Dec 2026; persistent test copy only)
+Matt: "For parts - weapons - can I get a filter for type please." Trade → Market → Parts → Weapons now has a third row, **Type**:
+Machine guns, Lasers, Missile launchers, Torpedo launchers, Swarm launchers, Jammers, Fire control and Payload bays (Other if a weapon
+part fits none), each with its count, shown only when this market stocks it or you carry it. As on the Jobs board there is no All
+button: nothing picked shows every weapon part, a click shows only that type, a second click turns it off, and picking another
+category clears it. The picked tile moves into the type. The market window keeps its full height on the tiles view (the Jobs board's
+rule), so filtering changes only the tiles inside it. `src/persist/1058_wpntype.js`; test `tools/tests/wpntype.py`.
