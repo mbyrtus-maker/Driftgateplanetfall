@@ -19,7 +19,7 @@
 //   kind of part (your brand's strengths may outweigh its weaknesses by 2).
 // - The persistent server builds each pilot from its own record; until now it dropped the guest's package. It now takes the
 //   guest's picks and checks them against the Legend level it works out itself (legbPkg), so a guest can't pick above it.
-const LEGP={medK:['striker','prospector','freighter','scout','corvette'],rate:{rp1:2,rp3:4,rp4:5},auto:{1:'rp1',5:'rp3',9:'rp4'},credits:10000,brand:2,defMods:['weapons','armour','cargo'],pend:{}};
+const LEGP={medK:['striker','prospector','freighter','scout','corvette'],rate:{rp1:2,rp3:4,rp4:5},auto:{1:'rp1',5:'rp3',9:'rp4'},credits:10000,brand:2,cash9:100000,defMods:['weapons','armour','cargo'],pend:{}};
 LEGB_PERKS.splice(1,10,
   {k:'rp1',name:'+2 Contractor Rating, added when you reach level 1',title:'Journeyman',grp:'rating',auto:1},
   {k:'cr10',name:'+10,000 starting credits'},
@@ -29,7 +29,7 @@ LEGB_PERKS.splice(1,10,
   {k:'lair2',name:'A Lair level 2 kit: your first Lair goes up at level 2, without materials',grp:'base'},
   {k:'trust',name:'Special (signature) hulls need only Trusted standing, not Partner'},
   {k:'depkit',name:'A free Depot Kit, in your vault',grp:'base'},
-  {k:'rp4',name:`+5 Contractor Rating, added when you reach level 9 (its brand trait points went with company brands, 12 Dec 2026)`,grp:'rating',auto:1},
+  {k:'rp4',name:`+5 Contractor Rating and ${fmt(LEGP.cash9)} cr, added when you reach level 9`,grp:'rating',auto:1},
   {k:'station',name:'Start with a level 1 Station',title:'Founder',grp:'base'});
 // the Rating perks are not picks: the package is made from the other seven
 {const o=legbPkg;legbPkg=function(picks,lvl){return o.call(this,(picks||[]).filter(i=>!LEGP.auto[+i]),lvl)}}
@@ -81,3 +81,11 @@ function legpMine(){const me=cleanCall($('mpName').value);if(!me)return null;con
 {const o=legHtml;legHtml=function(){let h=o.apply(this,arguments);try{const m=legpMine();if(!m)return h;h=legpAutoBox(h.replace(LEGP_HULLSEL,''));const add=legpChoiceHtml(m.r,m.pkg),i=h.indexOf('<div style="margin-top:14px"><button type="button" class="btn sm" data-lgact="reset"');h=i>=0?h.slice(0,i)+add+h.slice(i):h+add}catch(e){console.error(e)}return h}}
 {const o=legSet;legSet=function(k,v){k=String(k);if(k!=='g2Pick'&&!/^cvMod[0-2]$/.test(k))return o.apply(this,arguments);const me=cleanCall($('mpName').value);if(!me)return;const d=legLoad(),r=legRec(me,d);if(!r)return;
   if(k==='g2Pick')r.g2Pick=v==='mods'?'mods':'parts';else{const a=legpMods(r.cvMods),i=+k.slice(5);if(CV_KEYS.includes(v))a[i]=v;r.cvMods=a}legSave(d)}}
+// (Matt, 12 Dec 2026: "Level 9 now also gets a cash injection of $100k.") In place of the brand trait points that went with company
+// brands. Paid once from the Compact's treasury (credits move, so the ledger stays exact); what it can't pay yet is owed and paid
+// as soon as it can. A pilot already past level 9 is paid too.
+function legpCash(P,quiet){if(!P||!S||S.unb||S.training||NET.cl||!P.px)return;let l=0;try{l=legLvOf(P)}catch(e){return}if(l<9)return;if(P!==S.player&&!(S.pilots&&Object.values(S.pilots).includes(P)))return;
+  if(P.legCash==null)P.legCash=LEGP.cash9;if(!(P.legCash>0))return;const got=payTo(P,'neutral',P.legCash);if(got<=0)return;P.legCash-=got;
+  if(!quiet)try{keyFeed(pkeyOf(P),`✦ Legend level 9: ${fmt(got)} cr from the Freeport Compact${P.legCash>0?` (${fmt(P.legCash)} cr still to come)`:''}.`,'good')}catch(e){}}
+{const o=legpRate;legpRate=function(P,quiet){const r=o.apply(this,arguments);try{legpCash(P,quiet)}catch(e){console.error(e)}return r}}
+TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(!NET.cl&&S&&!S.training&&S.T>=(S.legCashT||0)){S.legCashT=S.T+60;for(const P of allPilots())legpCash(P)}}catch(e){console.error(e)}return r},'1014_legperks');

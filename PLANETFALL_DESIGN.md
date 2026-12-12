@@ -9061,7 +9061,9 @@ growth (a profitable maker keeps 60% of its profit, so its treasury and price cl
 brand R&D, the overseer's brand restock and its Innovator's brand R&D (`1040_overseer.js`). A standard part built at your own
 base stays standard (193_brand.js used to rebrand it). The company record in `S.brands` keeps the name and colour (Identity →
 Profile). Bases' sell markets and hauler sales runs are untouched. The Legend perk at level 9 keeps its +5 Rating; its brand
-trait points are gone.
+trait points are gone, and it pays 100,000 cr instead (Matt: "Level 9 now also gets a cash injection of $100k."), once,
+from the Compact's treasury so the ledger stays exact (`legpCash` in `1014_legperks.js`; what the Compact can't pay yet is owed
+(`P.legCash`) and paid when it can; pilots already past level 9 are paid too).
 Existing galaxies, once (`S.nbDone`): every brand part or system anywhere in `S` becomes the standard item of the same kind
 and grade with the same raw content (`nbTwin`); a graded brand part (no standard twin) in a store goes back into its recipe; a
 fitted brand system's mark (`P.sysm`) is cleared; a brand R&D project returns its prototype's components to its lab's store and
@@ -9082,5 +9084,5 @@ held no brand items.
   that rose most in six hours (over 5%, paying dividends, not struggling); it sells a struggling or floored maker's shares.
 - Storyline: Act IV gains "Buy a share in one of the galaxy's makers" (500 XP), with its how-to line.
 - Guests act through `CO_REMOTE` (`shbuy`, `shsell`, `shsellco`) anywhere; the host runs them as the pilot. Credits only move.
-Test: `tools/tests/persist_shares.py` (a guest through the real galaxy server: 32 checks; the only failure, "no errors", is two
+Test: `tools/tests/persist_shares.py` (a guest through the real galaxy server: 33 checks, the level 9 cash included; the only failure, "no errors", is two
 404s for `test/music/*.mp3`, which the baseline build has too).
