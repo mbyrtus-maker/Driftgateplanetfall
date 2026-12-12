@@ -56,3 +56,4 @@
 1058_wpntype.js
 1061_noforges.js
 1064_berthfit.js
+1067_asgreport.js
