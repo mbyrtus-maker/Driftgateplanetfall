@@ -101,3 +101,4 @@
 1259_audcard.js
 1262_ovfab.js
 1280_capparts.js
+1283_hitflip.js

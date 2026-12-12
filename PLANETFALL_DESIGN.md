@@ -9281,3 +9281,16 @@ Matt: "In the station bulid and upgrade menu it would help if for the capital sh
 - Its table lists every part: needed, in the station's store, in your hold, and a status: *ready*, or *N missing* with how to get it: made on the Fabricate tab from its recipe (your bases are a workshop and forge, 1061), with how many you can make now from what's on hand or which inputs you're short of, or "no recipe: buy it at a market and haul it in".
 - Shown even before you hold the capital right (577), so the parts can be gathered first. Display only; the ledger is untouched.
 - **Fixed along the way:** at your own base the dock's Manage tab read an empty store (store 0 t, Upgrade to a Station and the building buttons greyed out), because `1184_ownyard.js` draws every dock screen there with the Depot store lent to the Hangar. Manage is now drawn without that swap.
+
+### A power's ship turns hostile on your third hit, and you can lock it (Matt, 12 Dec 2026)
+Matt: "If I fire on an hit a ship like 3 times it should turn hostile. I need to be able to lock those targets. 1 or 2 hits could be a mistake." Persistent test copy only (`src/persist/1283_hitflip.js`, test `tools/tests/persist_hitflip.py`, passes over the faked link and on the real galaxy server with `DG_PERSIST=1`).
+
+**Why he couldn't lock.** A contractor's guns already hit any power's ship, and the first hit cost standing and set a minute of aggro with that power (`standHit`). On the galaxy server that aggro lived only on the server: the server's ships fought back, but the guest's own screen never heard of it, so `lockable()` refused the target ("Target a hostile first").
+
+**Now, per ship and per pilot:**
+- Hits 1 and 2 cost nothing: no standing, no aggro, the ship doesn't fight back. The shooter gets a warning ("Careful: you hit a Halcyon patrol (1 of 3)…"). A hit counts at most once every 0.75 s, so a burst of rounds or a laser sweep is one hit. The count is forgotten 20 s after the last hit.
+- The 3rd hit, or destroying the ship before it, is an attack: standing falls for the damage of all the hits (the first two included), and the power's ships fight back for the usual minute (`STAND.aggro`), refreshed by each hit. The ship is hostile and lockable.
+- A pilot already hostile to that power (aggro running, standing Hostile) and sworn pilots are not counted: every hit works as before.
+- The server sends each guest its aggro (seconds left per power) when it changes and once a second, so the guest's targeting, lock ring and missiles agree with the server. This also fixes the other aggro sources for guests: running from customs, a refused tribute, a planetfall gate launch.
+
+The main game's `tools/tests/standing.py` (one hit draws aggro) no longer holds on the test copy; that's the change.
