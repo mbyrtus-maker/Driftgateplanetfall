@@ -8742,6 +8742,21 @@ part fits none), each with its count, shown only when this market stocks it or y
 button: nothing picked shows every weapon part, a click shows only that type, a second click turns it off, and picking another
 category clears it. The picked tile moves into the type. The market window keeps its full height on the tiles view (the Jobs board's
 rule), so filtering changes only the tiles inside it. `src/persist/1058_wpntype.js`; test `tools/tests/wpntype.py`.
+
+### A sealed door after a failed hack, on the galaxy server (Matt, 12 Dec 2026, test copy only)
+Matt, at a small ruin: "I failed the hack, the alarm is off, I've pulled the torch out but cannot hack the door." **How it is meant
+to work** (unchanged): in a ruin or wreck walk, running out of tries at a lock raises the alarm, and every door still shut is
+**sealed**: F no longer hacks it ("Sealed by the alarm: T cuts it with the torch"). The way through is the torch: stand at the door's
+lock, press T, then hold fire and trace the marked line (a sealed door's is the whole frame, about 6 m, roughly 11 s of steady
+tracing, 4.5 s with the Plasma torch utility); the panel drops when the seam closes. Other ways: a Breaching charge in your kit
+(T sets it instead), or hacking the site's security console, which silences the alarm but leaves sealed doors sealed.
+**The bug:** on the server the walk is run by the server and the pilot's screen is a copy. The server told that copy only *that*
+a cut was going, not where, so the pilot saw no marked line and no progress bar, and holding fire fired the gun: the door could not
+be got through. Fixed in `src/persist/936_srvruns.js`: the snapshot carries the cut (door, distance along, line, side, cutting or
+not) and the pilot's copy rebuilds it, so the line, the molten seam and the CUTTING bar show as in a solo walk and the gun stays
+quiet while the torch is lit. Test `tools/tests/persist_srvtorch.py` (a guest fails a lock's hack on the server, lights the torch,
+traces the line on their own screen, the door opens).
+
 ### No forges: their work moves to depots (Matt, 11 Dec 2026; built, test copy only, `src/persist/1061_noforges.js`)
 Matt: "Remove forges and merge their capabilities into depots. You can figure out where the ship tier thing comes from or even if
 its needed anymore." Asked first what a forge was still for: since parts and systems are only built by their makers, the
@@ -8773,6 +8788,17 @@ since 9 Dec is kept at its peak.
   Brood) both times. Median hour a power reached tier 3: before Halcyon 1, Varkesh 6, Ostrova 2; after 4, 4 and 2 (the forge
   race no longer hands one power tier 3 in the first hour). At 12 galaxies the spread is within noise (about ±14 points); a
   20-galaxy PC run is the real check.
+### Unknown signals lie inside the space edge (12 Dec 2026)
+Matt: "I scanned an anomaly (it still pushed me away, it loaded as derelict cargo and a hulk) but I could not close with either,
+it kept shoving me back." The cause was the space edge, not the signal: `anomPos` put a signal 700 to 1,800 m past the outermost
+gate, and in every quiet system the gates stand 4,500 to 4,700 m out, so most signals (and the cache or hulk each opens into, at
+the same spot) lay beyond the edge at 3,300 × SPACE = 5,940 m, where `physics()` pulls every ship back toward the centre at
+400 m/s². Persistent build, `src/persist/1070_anomedge.js`: a signal now spawns between its old inner bound and 500 m inside
+the edge (5,440 m), and the host's anomaly tick moves any signal, derelict cache or anomaly hulk (with its cut points) already
+lying beyond that line in along its bearing, so saved galaxies are fixed too. Only positions change; the ledger is untouched.
+Test: `tools/tests/anomedge.py` (takes the page as its argument, `test/index.html` by default; `CHROME=` for the browser); the
+old build fails it (signals out to 6,512 m).
+
 
 ### Docking ends hover (Matt, 12 Dec 2026; persistent test copy only)
-Matt: "afterburner isn't working after hover flight and neither are the w keys to speed up". The autopilot leaves you hovering off a colony's bay or pad (`652_landbays.js`), and docking from there kept `pfHover` on. The take-off animation then handed over to hover, not wing flight: W climbed instead of speeding up and hover switches the afterburner off, until X was pressed (reproduced in the test copy: after launch, W for 3 s gave a 51 m/s climb and no speed; Shift+W no afterburner). `src/persist/1067_hoverclear.js` switches hover off on docking at a colony (`coDockNow`) and on every undock, so each launch leaves in wing flight; lifting off the bare ground still starts in hover. Covers guests too (the landing animation and undock run on the guest's own client). After the fix: launch at 101 m/s level, W 107, Shift+W afterburner lit.
+Matt: "afterburner isn't working after hover flight and neither are the w keys to speed up". The autopilot leaves you hovering off a colony's bay or pad (`652_landbays.js`), and docking from there kept `pfHover` on. The take-off animation then handed over to hover, not wing flight: W climbed instead of speeding up and hover switches the afterburner off, until X was pressed (reproduced in the test copy: after launch, W for 3 s gave a 51 m/s climb and no speed; Shift+W no afterburner). `src/persist/1073_hoverclear.js` switches hover off on docking at a colony (`coDockNow`) and on every undock, so each launch leaves in wing flight; lifting off the bare ground still starts in hover. Covers guests too (the landing animation and undock run on the guest's own client). After the fix: launch at 101 m/s level, W 107, Shift+W afterburner lit.
