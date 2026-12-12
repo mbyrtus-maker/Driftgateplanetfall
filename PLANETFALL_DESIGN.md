@@ -8881,5 +8881,51 @@ Matt: "As a player I can't build seeker missiles." A depot's hangar builds each 
 - **The depot makes them itself.** While its hangar has an empty bay (and life support), the depot assembles Seeker Missiles in its store from Conduit and Iridium there, up to 2 in stock, always leaving the 2 Conduit a fighter kit needs. Put Conduit (fabricated from 3 Cuprite) and Iridium in the depot store and the hangar takes care of itself.
 - **The Fabricator** lists Seeker Missile under Components when you are docked at your own Depot or Station, drawing from your hold and the depot store and putting the missiles in the depot store. Everywhere else it still leaves munitions out.
 - The hangar's "waiting for … Seeker Missile" line now says both ways.
+
+
+### The company overseer grows the company (Matt, 12 Dec 2026; persistent test copy)
+Matt: "Is the AI of the company actually running it? Making it powerful upgrading it, supporting the colony posting jobs upgrading
+gear etc?" **It wasn't.** In the live save (`latest.json`, game time 12 h) Smaggs' overseer had only listed surplus Vantium and
+priced the market (Premium); his colony Cindermoss Hold had no supply route, and the one project in the queue (life support at
+Cinder Reach) was his own. The overseer kept the company running but never grew it.
+Now every 10 minutes on duty (Restless 5) it also (`src/persist/1040_overseer.js`, `ovGrow`):
+- **Colonies:** gives each of your colonies with no supply route one from your nearest base (6 hours' stock), and posts a supply
+  job for any need under 2 hours (4 hours' worth, at least 10) when none is open for it.
+- **Bases, through the project queue** (`628_reserve.js` / `1052_pqueue.js`: funded from the base's store, supply orders for what is
+  missing), one project per base at a time and never beside one you queued yourself: life support when the modules are full, then
+  defence, storage, hangar, armour, production (defence and armour first after an attack); a Station's next building; an Escort
+  where the capital right and a level 3 shipyard allow.
+- **Depot to Station:** a Depot at level 3 posts a supply job for a Station Kit, and upgrades when the kit is in its store.
+- **Crews:** fills the hangar (all but a Penny-pincher), and with the hangar full moves the weakest miner or hauler up to the next
+  hull (Light → Medium → Heavy Miner; the haulers likewise), keeping the crew's name and job.
+- **Only when it can afford it:** the reserve plus 12 hours of wages plus the project's worth must stay in the treasury
+  (Penny-pincher x2, Cautious x1.5, Expansionist or an Industrious stand-in x0.6). It builds from the base's store, never from
+  your own hold.
+- Note: a queued project's supply orders are paid from the pilot's own credits, as for projects you queue yourself (1052).
+- Test: `tools/tests/persist_overseer.py` (colony route and job, module queued, hangar filled, crew upgraded, Station Kit sent for;
+  ledger exact).
+
+### The faction's stand-in grows the faction (Matt, 12 Dec 2026; persistent test copy)
+Matt: "check the AI for faction power as well", then: "Ai for faction power pushes towards capital ship construction, deeds of
+nearby systems (when peaceful) or starts pushing for hostile relations if it can't buy them to start taking nearby systems."
+**What it did:** the stand-in (`274_regent.js`) answered the powers, made diplomacy by envoy, defended (crews home, capitals sent,
+joint defence asked), and a Zealous or Ruthless one struck back after an attack. It never built capitals, bought or took a system.
+**Now**, every 10 minutes while it holds the faction (Sleep, offline, or "Let the AI run my faction"), `src/persist/1040_overseer.js`:
+- **Capital ships first:** the company overseer beside it builds a faction founder's Station shipyard before other buildings, then
+  queues an Escort (to the cap of 3), then a Destroyer and a Carrier at a level 5 Station, ahead of development modules (through
+  the project queue).
+- **Peaceful expansion:** buys the deed (`1005_deeds.js`) to a system next to the faction's own, cheapest first (rebel deeds are
+  half price), while the treasury keeps the reserve, 12 hours of wages and the price (x1.25 for an Ambitious, Opportunist,
+  Industrious or Ruthless stand-in, x1.6 otherwise). The base's store is shipped back to the seller.
+- **Can't buy for 30 minutes** (no deed next door it may buy and afford): picks the weakest power holding a system next door (never
+  an ally) and presses claims on it, standing −8 every 10 minutes (−4 if Cautious or Patient) until the two are hostile. An
+  Isolationist stand-in never does.
+- **Taking systems by force** once hostile: its capitals, all but one kept home, patrol that power's weakest base next door; and it
+  posts a black-market **flip contract** on a Depot there (Jobs → Black market, `DLB.flip` 10,000 cr, paid from the faction's
+  treasury to the pilot who hacks the command console; the Depot becomes the faction's). One contract at a time. Taking a Station
+  by force still needs pilots (boarding); no AI ships capture bases for a player faction yet.
+- Everything goes in the stand-in's report. Deeds and flips move credits and ownership only; the ledger stays exact.
+- Test: `tools/tests/persist_overseer.py` (a deed bought next door; claims pressed to hostile; a flip contract posted).
+
 ### A contractor's beacon flip shows on a guest's screen (Matt, 12 Dec 2026)
 Matt: "I have a beacon rig, a scout ship, and selected intel for Ostrova and was unable to flip a beacon." His pilot (Smaggler, Advanced Scout, beacon rig fitted, intel work for Ostrova at Neutral standing) met every rule; the server does flip a beacon for such a guest (reproduced over the link: held 40 m from an open beacon, it flipped for Ostrova, credited to the guest). What failed was the guest's screen: the progress meter a guest runs for itself (`beaconLocal`, `06_events.js`) counted only for pilots sworn to a faction, so a contractor doing intel work saw "Flipping beacon 0%" for the whole hold and had no sign it was working, and a beacon already held by his own intel power read as one to flip. `src/persist/1100_bcnhold.js` (persistent test copy only): the host sends each guest in the system the real hold (side, progress, contested) about three times a second, and the guest shows it, running on smoothly between reports. The chip now names the side ("Flipping beacon for Ostrova 40%") and says why a beacon won't flip: no power picked under "Intel work for", standing too low, no beacon rig, contested, secured by another side (and for how long), out of range, or already held by your side. A sworn pilot keeps the chip it had. How a flip works is unchanged: a scout hull with its beacon rig, a power under "Intel work for" (or a selected intel job), Neutral standing or better, held within 250 m of an open or fading beacon for 10 s. Test: `tools/tests/persist_beaconflip.py $PWD/test/index.html`.
