@@ -77,7 +77,7 @@ async def body(K):
   await K.G(f"""(()=>{{clearInterval(window.__hold);const p=W.player;window.__hold=setInterval(()=>{{const k=1-250/Math.hypot({q['x']},{q['y']},{q['z']});p.x={q['x']}*k;p.y={q['y']}*k;p.z={q['z']}*k;p.vx=p.vy=p.vz=0;qLook({q['x']}-p.x,{q['y']}-p.y,{q['z']}-p.z,0,1,0,p.q);qNorm(p.q);keys.KeyF=true}},30);return 1}})()""")
   await K.wait(8000)
   d=await HJ(f"(()=>{{const s=ruById({w['id']}),e=MP.rp.clipid1;return JSON.stringify({{dig:s.dig,d:Math.round(d3(e,ruPos(s))),r:Math.round(hyp(e.x,e.y,e.z))}})}})()")
-  K.check('the guest digs the wreck in space (no push, beam on it)',d['dig']>.5 and d['d']<400,d)
+  K.check('the guest digs the wreck in space four times faster (no push, beam on it)',d['dig']>.52 and d['d']<400,d)
   await K.G("clearInterval(window.__hold)")
   await K.ledger('end')
 pkit_run(body,gport='hp',gfac='halcyon')

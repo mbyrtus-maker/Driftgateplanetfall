@@ -41164,7 +41164,7 @@ function fwDraw(H,rel,t){const Pl=H.Pl;if(!Pl||!Pl.props)return;if(!Pl._fw||Pl._
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'e4940b16d3',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'ce0a0e0588',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
@@ -44998,7 +44998,7 @@ const A2_HOW={
   ii_land:P=>[`Fly through a solid world's planetary gate (the big ring by the planet, at 50 to 140 m/s), then come down under 60 m or touch down. Counts at once.`,''],
   ii_survey:P=>[`Take a Scout through a planetary gate to a solid world (not a gas giant) and fly under 600 m over the ground. Each deposit within 1.8 km shows up with a "Survey:" message and a marker on your HUD; the first one completes this step. Fly under 300 m and you find ruins at the same time.`,
     (()=>{const n=stSvd(P,false),w=a2Solid(P);return(n?`Deposits surveyed: ${n}.`:'No deposits surveyed yet.')+(w?` Nearest solid worlds: ${w}.`:'')})()],
-  ii_dig:P=>[`Find: a Scout under 300 m over a solid world picks up a ruin within 1.5 km ("Ruin found", then a marker on your HUD and map). Each solid world has two Small ruins, sometimes a Large one; an ancient wreck an anomaly scan turns up in space counts too, and a black-market dealer's location chart marks a ruin for you. Dig: come back in a Medium or Heavy Miner (both carry a mining laser; a Light Miner needs one fitted), point your nose at the ruin from within 380 m and hold ${kb('mine')}. A Small ruin takes 6 minutes of beam (3 in a Heavy Miner). The last 20% is the core cut: keep the beam on it (off for over 3 s cracks the core) and don't get hit. Done when it is dug out with the core intact; a cracked core means finding another ruin.`,
+  ii_dig:P=>[`Find: a Scout under 300 m over a solid world picks up a ruin within 1.5 km ("Ruin found", then a marker on your HUD and map). Each solid world has two Small ruins, sometimes a Large one; an ancient wreck an anomaly scan turns up in space counts too, and a black-market dealer's location chart marks a ruin for you. Dig: come back in a Medium or Heavy Miner (both carry a mining laser; a Light Miner needs one fitted), point your nose at the ruin from within 380 m and hold ${kb('mine')}. A Small ruin takes ${rlTime(RU.sz.S.lt[0])} of beam (${rlTime(RU.sz.S.lt[1])} in a Heavy Miner). The last 20% is the core cut: keep the beam on it (off for over 3 s cracks the core) and don't get hit. Done when it is dug out with the core intact; a cracked core means finding another ruin.`,
     (()=>{const L=a2Ruins(P);if(!L.length)return'No ruins found yet.';return'Ruins you have found: '+L.map(s=>`${ruName(s)} ${a2RuinWhere(s)}${s.dig>0?` (${Math.floor(s.dig*100)}% dug${s.core==='ok'?'':', core cracked'})`:''}`).join(', ')+'.'})()],
   ii_art:P=>[`Every ruin you dig out holds an artifact (an idol, a glyph tablet, a star-lens…). Sell one in the Market of any station or freeport (not your own). Counts on the sale. The receipt names who will fly out in person to collect it: that power's leader, the nearest maker's CEO, or at Scrapheart Haven the Dread Pirate. Their ship heads for that market; meet it there, or shoot it down and the artifact drops in its wreck.`,
     (()=>{const L=a2Arts(P);return L.length?`In your hold: ${L.join(', ')}.`:'No artifacts in your hold yet: dig out a ruin first.'})()],
@@ -45696,8 +45696,8 @@ function rlDigHtml(P){const k=pkeyOf(P),s=rlTarget(P),L=rlOf(P),ls=L&&ruById(L.i
   // 2. the miner
   h+=row(miner?ok:no,`<b>2. Come back in a miner with a mining laser.</b>`,miner?esc(`You're flying a ${CLASSES[P.cls].name} with a mining laser.`):esc(`You're in a ${CLASSES[P.cls]?CLASSES[P.cls].name:P.cls}. A Medium or Heavy Miner carries a mining laser; a Light Miner needs one fitted.`));
   // 3. dig
-  const how=s?`Point your nose at it from within 380 m and hold ${kb('mine')}. ${s.dig>0?`It's ${Math.floor(s.dig*100)}% dug: about ${rlMins(s,false)} more minutes of beam (${rlMins(s,true)} in a Heavy Miner).`:`It takes about ${rlMins(s,false)} minutes of beam (${rlMins(s,true)} in a Heavy Miner).`} The last 20% is the core cut: keep the beam on it (off for over 3 seconds cracks the core) and don't get hit. Done when it's dug out with the core intact${s.core==='ok'?'':'. This one\'s core is cracked: find another ruin'}.`
-    :`Point your nose at the ruin from within 380 m and hold ${kb('mine')}: a Small ruin takes 6 minutes of beam (3 in a Heavy Miner). The last 20% is the core cut: keep the beam on and don't get hit.`;
+  const how=s?`Point your nose at it from within 380 m and hold ${kb('mine')}. ${s.dig>0?`It's ${Math.floor(s.dig*100)}% dug: about ${rlTime(rlMins(s,false))} more of beam (${rlTime(rlMins(s,true))} in a Heavy Miner).`:`It takes about ${rlTime(rlMins(s,false))} of beam (${rlTime(rlMins(s,true))} in a Heavy Miner).`} The last 20% is the core cut: keep the beam on it (off for over 3 seconds cracks the core) and don't get hit. Done when it's dug out with the core intact${s.core==='ok'?'':'. This one\'s core is cracked: find another ruin'}.`
+    :`Point your nose at the ruin from within 380 m and hold ${kb('mine')}: a Small ruin takes ${rlTime(RU.sz.S.lt[0])} of beam (${rlTime(RU.sz.S.lt[1])} in a Heavy Miner). The last 20% is the core cut: keep the beam on and don't get hit.`;
   h+=row(no,`<b>3. Dig it out.</b>`,esc(how)+(s?esc(` Or go in on foot instead: come within about ${(RU.sz[s.sz].r||120)+WKW.reach.space} m slowly and press ${kb('act')} (that loots it but doesn't complete this step).`):''));
   return`<div class="note st-how" style="margin:0 0 8px 18px;line-height:1.4">${h}</div>`}
 {const o=a2HowHtml;a2HowHtml=function(P,id){if(id==='ii_dig'){try{return rlDigHtml(P)}catch(e){console.error(e)}}return o.apply(this,arguments)}}
@@ -45707,6 +45707,17 @@ function rlDigHtml(P){const k=pkeyOf(P),s=rlTarget(P),L=rlOf(P),ls=L&&ruById(L.i
 // space doesn't have (it has s.sec), so "Come alongside first." refused every ancient wreck. Its one check reads the system.
 {const o=srvStart;srvStart=function(c,m){const id=m&&m.k==='wk'&&m.tgt&&m.tgt.ru,s=id!=null&&ruById(id);if(!s||s.sid||!s.sec)return o.apply(this,arguments);
   const oR=ruById;let once=1;ruById=function(q){if(once&&String(q)===String(id)){once=0;return{sid:s.sec}}return oR.apply(this,arguments)};try{return o.apply(this,arguments)}finally{ruById=oR}}}
+
+//@src persist/1127_digfast.js
+// ============================================================ Laser digging four times faster (Matt, 12 Dec 2026; persistent galaxy only)
+// "Mining the ancient wreck takes forever. Please speed up the progression of the laser mining." Every dig site's beam time
+// (RU.sz[..].lt, Medium/Light then Heavy Miner, 517_ruins.js) is a quarter of what it was: a Small ruin 90 s (45 s Heavy), a
+// Large ruin or an ancient wreck 4 min (2 min), a capital wreck 5 min (2.5), the Vault 3.75 min (Heavy only). The core cut is
+// still the last 20% and the same rule (beam off over 3 s cracks it). What a dig yields is unchanged.
+const DIGFAST=4;
+for(const k in RU.sz){const D=RU.sz[k];if(D&&D.lt)D.lt=D.lt.map(v=>v/DIGFAST)}
+function rlTime(sec){sec=Math.max(0,Math.round(sec));return sec<120?`${sec} s`:`${Math.round(sec/6)/10} min`}
+rlMins=function(s,heavy){return RU.sz[s.sz].lt[heavy?1:0]*(1-(s.dig||0))}
 
 //@src 17_main.js
 // ============================================================ main loop
