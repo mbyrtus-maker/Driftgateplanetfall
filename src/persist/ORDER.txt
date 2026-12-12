@@ -59,3 +59,4 @@
 1067_asgreport.js
 1070_anomedge.js
 1073_hoverclear.js
+1076_jrdrop.js
