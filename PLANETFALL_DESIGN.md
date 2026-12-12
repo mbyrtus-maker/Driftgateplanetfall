@@ -8788,6 +8788,21 @@ since 9 Dec is kept at its peak.
   Brood) both times. Median hour a power reached tier 3: before Halcyon 1, Varkesh 6, Ostrova 2; after 4, 4 and 2 (the forge
   race no longer hands one power tier 3 in the first hour). At 12 galaxies the spread is within noise (about ±14 points); a
   20-galaxy PC run is the real check.
+### Reporting back on an assignment: the giver waits where you took the job (Matt, 12 Dec 2026; persistent test copy only)
+(Matt: "I'm back at the station where I got a mission but can't seem to turn it in to anyone.") File `src/persist/1067_asgreport.js`.
+- An assignment is paid face to face by its giver at the place you took it. A stranger is one of the independent pilots in the
+  system and the rooms show only one at a time, changing every shift, so the stranger who gave the job could have flown off or been
+  swapped; a contact follows their patron when it loses their home station; a maker's fixer follows the maker's home. With nobody
+  there a finished job could never be paid.
+- Now, while you hold an assignment (under way, or done and not yet paid), its giver stands at the place you took it: contacts and
+  strangers in the tavern or cantina, officials, liaisons, fixers and aides in the public rooms. Report back, or drop the job, as
+  before. Pay still comes from the giver's real purse (whatever it then holds); the ledger is untouched.
+- The journal's done line now says who, where and which room: "done: report to Ola Grieve at Mirrorwater Freeport, in the tavern or
+  cantina, to be paid".
+- The storyline step "Buy a power's intel at a station and read it on the map" (Act I) never involved a map: it completes on picking
+  a power under "Intel work for" at the top of a station's Jobs tab, or buying a Control Marker in a station's Market. Its text in
+  the game now says so: "Sell your intel to a power: at a station's Jobs tab pick a power under "Intel work for", or buy a Control
+  Marker in its Market". (The Pilot XP doc's storyline wording is unchanged.)
 ### Unknown signals lie inside the space edge (12 Dec 2026)
 Matt: "I scanned an anomaly (it still pushed me away, it loaded as derelict cargo and a hulk) but I could not close with either,
 it kept shoving me back." The cause was the space edge, not the signal: `anomPos` put a signal 700 to 1,800 m past the outermost
