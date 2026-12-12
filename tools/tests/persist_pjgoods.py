@@ -16,17 +16,20 @@ async def body(K):
   K.check('a colony of the guest\'s',r.get('key') is not None,r)
   key=r['key'];await K.wait(6500)
   h=await GJ(f"""(()=>{{const c=(S.cols||[]).find(x=>x.id==={json.dumps(r['col'])});pjForm.kind='supply';pjForm.item='fcell';pjForm.n=24;const h=ccPostHtml(S.player,c);
-    const it=[...h.matchAll(/data-arg="item:(\\w+)"/g)].map(m=>m[1]);return JSON.stringify({{it,item:pjForm.item,mine:ccMineOf?ccMineOf(c,S.player):null,groups:/>Gas parts</.test(h)&&/>Refined</.test(h)}})}})()""")
-  K.check('the colony panel lists Fuel Cell, Flux Coil and Crystal Lattice',all(k in h['it'] for k in ['fcell','coil','lattice']) and len(h['it'])>=30 and h['groups'],h)
+    const it=[...h.matchAll(/data-arg="item:(\\w+)"/g)].map(m=>m[1]);return JSON.stringify({{it,item:pjForm.item,mine:ccMineOf?ccMineOf(c,S.player):null,grp:/class="on" type="button" data-co="pjf" data-arg="grp:Gas parts"/.test(h),tabs:(h.match(/data-arg="grp:/g)||[]).length}})}})()""")
+  K.check('the colony panel shows only the Gas parts tab\'s goods (Fuel Cell picked), with a tab per group',h['it']==['fcell','cpack','pcell','catal','fcore'] and h['grp'] and h['tabs']>=8,h)
   K.check('Fuel Cell stays picked (not reset to Food)',h['item']=='fcell',h)
   g=await K.G(f"(()=>{{coErr='';try{{coClick('pjpost',{json.dumps(key)}+':supply:fcell:24:medium')}}catch(e){{return 'ERR '+e.message}}return coErr}})()")
   await K.wait(3500)
   j=await HJ(f"JSON.stringify(pjList().filter(j=>j.sid==={json.dumps(key)}&&j.kind==='supply'&&j.item==='fcell'&&j.pid==='clipid1').map(j=>({{n:j.n,state:j.state}})))")
   K.check('the guest posts "Bring 24 Fuel Cell" for the colony and the server has it',len(j)==1 and j[0]['n']==24,{'jobs':j,'sent':g})
+  t=await GJ(f"""(()=>{{const c=(S.cols||[]).find(x=>x.id==={json.dumps(r['col'])});coClick('pjf','grp:Refined');const it=pjForm.item;const h=ccPostHtml(S.player,c);
+    return JSON.stringify({{item:it,it:[...h.matchAll(/data-arg="item:(\\w+)"/g)].map(m=>m[1])}})}})()""")
+  K.check('picking the Refined tab picks Alloy Plate and shows only refined goods',t['item']=='plate' and t['it']==['plate','wire','coil','lattice','core'],t)
   # the depot panel too (Station → Jobs at your base)
   if r.get('dep'):
     d=await GJ(f"""(()=>{{const R=S.stations[{json.dumps(r['dep'])}];if(!R)return JSON.stringify({{none:1}});pjForm.at=R.sid;pjForm.kind='supply';pjForm.item='pcell';let h='';try{{h=djHtml({{kind:'station'}},S.player,R)}}catch(e){{return JSON.stringify({{err:e.message}})}}
       return JSON.stringify({{it:[...h.matchAll(/data-arg="item:(\\w+)"/g)].map(m=>m[1]),item:pjForm.item}})}})()""")
-    K.check('the depot panel lists every traded good too',all(k in d.get('it',[]) for k in ['fcell','pcell','food','coil','lattice']),d)
+    K.check('the depot panel shows the same tabs (Gas parts open for Plasma Cell)',d.get('it')==['fcell','cpack','pcell','catal','fcore'],d)
   await K.ledger('after posting')
 pkit_run(body)
