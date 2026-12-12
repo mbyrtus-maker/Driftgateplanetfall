@@ -8773,3 +8773,6 @@ since 9 Dec is kept at its peak.
   Brood) both times. Median hour a power reached tier 3: before Halcyon 1, Varkesh 6, Ostrova 2; after 4, 4 and 2 (the forge
   race no longer hands one power tier 3 in the first hour). At 12 galaxies the spread is within noise (about ±14 points); a
   20-galaxy PC run is the real check.
+
+### Docking ends hover (Matt, 12 Dec 2026; persistent test copy only)
+Matt: "afterburner isn't working after hover flight and neither are the w keys to speed up". The autopilot leaves you hovering off a colony's bay or pad (`652_landbays.js`), and docking from there kept `pfHover` on. The take-off animation then handed over to hover, not wing flight: W climbed instead of speeding up and hover switches the afterburner off, until X was pressed (reproduced in the test copy: after launch, W for 3 s gave a 51 m/s climb and no speed; Shift+W no afterburner). `src/persist/1067_hoverclear.js` switches hover off on docking at a colony (`coDockNow`) and on every undock, so each launch leaves in wing flight; lifting off the bare ground still starts in hover. Covers guests too (the landing animation and undock run on the guest's own client). After the fix: launch at 101 m/s level, W 107, Shift+W afterburner lit.
