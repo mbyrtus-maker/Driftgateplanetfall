@@ -66,5 +66,6 @@
 1088_storyhow.js
 1094_basedefend.js
 1097_hgmissile.js
-1100_dresscols.js
-1103_tavbunks.js
+1100_bcnhold.js
+1106_dresscols.js
+1109_tavbunks.js

@@ -4,10 +4,10 @@
 # couches"): every power's Station, the freeport and the Unbound haven as a visitor, your own Depot raised to a level 5 Station,
 # and the colonies. For each, the plan is built once with the pass off (IW_CCLR.off) to list the ribs that stood on a screen,
 # a pane or something against the wall, then with it on: none is left, every station can still be walked to, ledger exact.
-# Since 12 Dec 2026 (src/persist/1100_dresscols.js, Matt: "Columns blocking screens") the room's own risers count too: the
+# Since 12 Dec 2026 (src/persist/1106_dresscols.js, Matt: "Columns blocking screens") the room's own risers count too: the
 # layout check iwColAudit lists every column-like piece on any wall of any room that touches a screen, board, desk, pane or
 # seat, and must find none. A Depot with Life support 2 and a Fighter Hangar (Matt's) has no bunks in its tavern; they stand
-# in its Quarters (src/persist/1103_tavbunks.js).
+# in its Quarters (src/persist/1109_tavbunks.js).
 import asyncio,json,os,sys
 from playwright.async_api import async_playwright
 GAME='file://'+os.path.abspath(os.environ.get('DG_GAME',os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..','test','index.html')))
