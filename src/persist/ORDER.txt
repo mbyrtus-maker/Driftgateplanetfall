@@ -81,3 +81,4 @@
 1139_tavalarm.js
 1142_robotshot.js
 1145_robotstep.js
+1148_salvgame.js
