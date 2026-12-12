@@ -19,7 +19,7 @@
 //   kind of part (your brand's strengths may outweigh its weaknesses by 2).
 // - The persistent server builds each pilot from its own record; until now it dropped the guest's package. It now takes the
 //   guest's picks and checks them against the Legend level it works out itself (legbPkg), so a guest can't pick above it.
-const LEGP={medK:['striker','prospector','freighter','scout','corvette'],rate:{rp1:2,rp3:4,rp4:5},auto:{1:'rp1',5:'rp3',9:'rp4'},credits:10000,brand:2,defMods:['weapons','armour','cargo'],pend:{}};
+const LEGP={medK:['striker','prospector','freighter','scout','corvette'],rate:{rp1:2,rp3:4,rp4:5},auto:{1:'rp1',5:'rp3',9:'rp4'},credits:10000,brand:2,cash9:100000,defMods:['weapons','armour','cargo'],pend:{}};
 LEGB_PERKS.splice(1,10,
   {k:'rp1',name:'+2 Contractor Rating, added when you reach level 1',title:'Journeyman',grp:'rating',auto:1},
   {k:'cr10',name:'+10,000 starting credits'},
@@ -29,14 +29,14 @@ LEGB_PERKS.splice(1,10,
   {k:'lair2',name:'A Lair level 2 kit: your first Lair goes up at level 2, without materials',grp:'base'},
   {k:'trust',name:'Special (signature) hulls need only Trusted standing, not Partner'},
   {k:'depkit',name:'A free Depot Kit, in your vault',grp:'base'},
-  {k:'rp4',name:`+5 Contractor Rating and ${LEGP.brand} extra brand trait points for each kind of part, added when you reach level 9`,grp:'rating',auto:1},
+  {k:'rp4',name:`+5 Contractor Rating and ${fmt(LEGP.cash9)} cr, added when you reach level 9`,grp:'rating',auto:1},
   {k:'station',name:'Start with a level 1 Station',title:'Founder',grp:'base'});
 // the Rating perks are not picks: the package is made from the other seven
 {const o=legbPkg;legbPkg=function(picks,lvl){return o.call(this,(picks||[]).filter(i=>!LEGP.auto[+i]),lvl)}}
 // grant each Rating perk once, when its level is reached, on top of the Rating the pilot has then
 function legpRate(P,quiet,hint){if(!P||!S||S.unb||S.training||!P.px)return;let l=0;try{l=Math.max(legLvOf(P),hint|0)}catch(e){return}P.legRate=P.legRate||{};
   for(const L in LEGP.auto){if(l<+L||P.legRate[L])continue;P.legRate[L]=1;const k=LEGP.auto[L],n=LEGP.rate[k],r0=ratingOf(P),r1=Math.min(10,r0+n);if(r1>r0)P.rp=(P.rp||0)+RATING.need[r1]-RATING.need[r0];
-    if(k==='rp4')P.legBrand=LEGP.brand;if(!quiet)try{keyFeed(pkeyOf(P),`✦ Legend level ${L}: +${n} Contractor Rating (now Rating ${ratingOf(P)})${k==='rp4'?`, and ${LEGP.brand} extra brand trait points`:''}.`,'good')}catch(e){}}}
+    if(k==='rp4')P.legBrand=LEGP.brand;if(!quiet)try{keyFeed(pkeyOf(P),`✦ Legend level ${L}: +${n} Contractor Rating (now Rating ${ratingOf(P)}).`,'good')}catch(e){}}}
 {const o=pxEarn;pxEarn=function(P){const r=o.apply(this,arguments);try{legpRate(P)}catch(e){console.error(e)}return r}}
 function legpMods(a){const out=(Array.isArray(a)?a:[]).slice(0,3).map(String).filter(k=>CV_KEYS.includes(k));for(let i=out.length;i<3;i++)out.push(LEGP.defMods[i]);return out}
 // the client's picks travel with its start package
@@ -81,3 +81,10 @@ function legpMine(){const me=cleanCall($('mpName').value);if(!me)return null;con
 {const o=legHtml;legHtml=function(){let h=o.apply(this,arguments);try{const m=legpMine();if(!m)return h;h=legpAutoBox(h.replace(LEGP_HULLSEL,''));const add=legpChoiceHtml(m.r,m.pkg),i=h.indexOf('<div style="margin-top:14px"><button type="button" class="btn sm" data-lgact="reset"');h=i>=0?h.slice(0,i)+add+h.slice(i):h+add}catch(e){console.error(e)}return h}}
 {const o=legSet;legSet=function(k,v){k=String(k);if(k!=='g2Pick'&&!/^cvMod[0-2]$/.test(k))return o.apply(this,arguments);const me=cleanCall($('mpName').value);if(!me)return;const d=legLoad(),r=legRec(me,d);if(!r)return;
   if(k==='g2Pick')r.g2Pick=v==='mods'?'mods':'parts';else{const a=legpMods(r.cvMods),i=+k.slice(5);if(CV_KEYS.includes(v))a[i]=v;r.cvMods=a}legSave(d)}}
+// (Matt, 12 Dec 2026: "Level 9 now also gets a cash injection of $100k." and "No create it. It's an exception") In place of the
+// brand trait points that went with company brands: 100,000 cr made from nothing, once, booked through devLedger so the ledger's
+// credit total follows (an exception in CLAUDE.md). A pilot already past level 9 is paid too.
+function legpCash(P,quiet){if(!P||!S||S.unb||S.training||NET.cl||!P.px||P.legCash)return;let l=0;try{l=legLvOf(P)}catch(e){return}if(l<9)return;if(P!==S.player&&!(S.pilots&&Object.values(S.pilots).includes(P)))return;
+  P.legCash=1;devLedger(()=>{P.credits+=LEGP.cash9});if(!quiet)try{keyFeed(pkeyOf(P),`✦ Legend level 9: ${fmt(LEGP.cash9)} cr.`,'good')}catch(e){}}
+{const o=legpRate;legpRate=function(P,quiet){const r=o.apply(this,arguments);try{legpCash(P,quiet)}catch(e){console.error(e)}return r}}
+TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(!NET.cl&&S&&!S.training&&S.T>=(S.legCashT||0)){S.legCashT=S.T+60;for(const P of allPilots())legpCash(P)}}catch(e){console.error(e)}return r},'1014_legperks');

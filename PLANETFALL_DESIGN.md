@@ -9043,3 +9043,46 @@ Matt: "the 'game' of salvaging wrecks has to be better than pointing at the wrec
 Matt: "Don't make it too hard." Same file, new numbers (`SG` in `src/persist/1148_salvgame.js`); these replace the figures in the section above.
 - **Seams:** the head counts within 25% of the site's size (at least 12 m), and within twice that it still cuts at half speed with no heat. Heat builds at 20 a second off the line and cools at 40 on it; an overheat is 1.5 s.
 - **Core cut:** the ring is 20% of the site's size (at least 10 m), turns once every 14 s (no half-speed band here: aiming at the ring's middle would hold it forever). The core cracks only after 6 s off it, or if the miner loses more than 15% of its hull during the cut.
+
+### No brand parts: maker shares instead (Matt, 12 Dec 2026; persistent copy only)
+Matt: "Remove brand parts from players. Let's instead give them the ability to buy shares of other makers in the galaxy. Those
+shares pay dividends and increase in value over time. Does that actually happen with current maker share prices?"
+
+**What the shares did before.** Each maker (`325_corp.js`) was valued hourly at (treasury + stock at cost + R&D + 8 hours of
+smoothed profit) / 100 shares, with the market leader's premium, and paid 40% of a profitable hour as dividends, 60% to its
+home and 40% to the Compact. Nobody could own or trade a share ("rough value; shares aren't traded yet"). In the server save
+of 12 Dec 2026 01:27 (about 12 game hours), over the last 11 hourly valuations: `mg` 1,123 → 2,544, `ad` 585 →
+1,492, `sw` 625 → 1,174, `qs` 555 → 666, `cp` 888 → 1,056, `bl` 910 → 1,020; `wf` 922 → 873, `hf` 731 → 522, `tcy` 734 → 515,
+`ewd` 676 → 405; two makers (`mwa`, `cr`) had failed and been replaced, which wipes a share. So prices follow a maker's
+growth (a profitable maker keeps 60% of its profit, so its treasury and price climb), not a steady rise; the best paid about
+1% of its price an hour in dividends, the weakest about 0.2%.
+
+**Removed (`src/persist/1151_nobrand.js`).** Your brand's parts and systems (Fabricate → Your brand), shaping their traits,
+brand R&D, the overseer's brand restock and its Innovator's brand R&D (`1040_overseer.js`). A standard part built at your own
+base stays standard (193_brand.js used to rebrand it). The company record in `S.brands` keeps the name and colour (Identity →
+Profile). Bases' sell markets and hauler sales runs are untouched. The Legend perk at level 9 keeps its +5 Rating; its brand
+trait points are gone, and it pays 100,000 cr instead (Matt: "Level 9 now also gets a cash injection of $100k."), once,
+made from nothing (Matt: "No create it. It's an exception"; listed in CLAUDE.md), booked through `devLedger` (`legpCash` in
+`1014_legperks.js`); pilots already past level 9 are paid too.
+Existing galaxies, once (`S.nbDone`): every brand part or system anywhere in `S` becomes the standard item of the same kind
+and grade with the same raw content (`nbTwin`); a graded brand part (no standard twin) in a store goes back into its recipe; a
+fitted brand system's mark (`P.sysm`) is cleared; a brand R&D project returns its prototype's components to its lab's store and
+its funding from the Compact to the company treasury. The ledger stays exact (checked in the test). The server save of 12 Dec
+held no brand items.
+
+**Shares (`src/persist/1154_shares.js`).** The home and the Compact really hold 60 and 40 of a maker's 100 shares
+(`c.sh = {gen, p:{pilot:n}, w:{wallet:n}, paid}`), and sell them:
+- Company → Shares (the old Products section): every maker with its price, six-hour change, last hour's dividend a share and
+  its yield, your holding and what is on offer; Buy 1 / Buy 5 / Sell 1 / Sell all. Buy at the price + 2% from the bigger of
+  the home's and the Compact's holdings (the credits go to that seller); sell at the price − 2% to the home (the Compact if the
+  home can't pay). Pilots and companies together hold at most 49 of a maker's shares.
+- Dividends: after each hour, each share earns a hundredth of what the maker paid, taken from the home's and the Compact's part,
+  into the pilot's credits (a company's shares: its treasury); a feed line says how much. A liquidation (shares on the floor)
+  pays its treasury out the same way. A maker that fails outright leaves its shares worthless; the company reborn in its works
+  (`c.gen`) starts with fresh shares held by its home and the Compact.
+- The overseer's Innovator now invests: every 30 minutes, with spare treasury above its reserve, up to 5 shares of the maker
+  that rose most in six hours (over 5%, paying dividends, not struggling); it sells a struggling or floored maker's shares.
+- Storyline: Act IV gains "Buy a share in one of the galaxy's makers" (500 XP), with its how-to line.
+- Guests act through `CO_REMOTE` (`shbuy`, `shsell`, `shsellco`) anywhere; the host runs them as the pilot. Credits only move.
+Test: `tools/tests/persist_shares.py` (a guest through the real galaxy server: 33 checks, the level 9 cash included; the only failure, "no errors", is two
+404s for `test/music/*.mp3`, which the baseline build has too).

@@ -11,18 +11,18 @@
 //     holds the faction (Sleep), and at all times if set to "always". It hands back when the pilot returns, with a report.
 //   - Duties (each through the game's own actions, so the ledger stays exact and the money comes from the company treasury):
 //     crews: hires back crews lost (wages, wrecks) and orders Alloy Plate for laid-up crews, posting a supply job if no trader
-//     brings it; store: lists surplus ore for sale; production: keeps the brand parts a base sells restocked from its own store;
+//     brings it; store: lists surplus ore for sale (brand restock removed with brand parts, 12 Dec 2026: 1151_nobrand.js);
 //     prices: Premium and Discounter set the base markets' margin (+15%, -10%) while on duty; jobs: posts supply and guard jobs;
 //     defence: calls crews home to guard a base under attack, sends the company's capitals, posts a guard job; treasury: never
 //     below the reserve (a Cautious CEO keeps at least 6 hours of wages, a Penny-pincher hires back only what was lost).
-//     Expansionist fills hangars and adds Station buildings; Innovator funds the brand's next R&D grade; Restless acts every minute.
+//     Expansionist fills hangars and adds Station buildings; Innovator invests spare treasury in maker shares (1154_shares.js); Restless acts every minute.
 //   - A declared faction fills both roles: declaring appoints the stand-in leader (if none) and the overseer (if none). While both
 //     are in charge the stand-in keeps diplomacy and defence, and the overseer runs the company (the stand-in's own economy step,
 //     rgEcon, stands down; its Industrious and Mercantile leanings are honoured by the overseer).
 const OV={econ:120,restless:60,calm:120,logMax:80,surplus:300,keep:150,shelf:2,shelfX:4,plate:20,plateWait:600,cautiousH:6,
   names:['Vera Antell','Dorian Pask','Hollis Crane','Nadia Ferro','Teodor Lusk','Wynne Harrow','Calla Brisk','Emeric Sand','Ines Oaro','Bram Ketter']};
 const OV_TXT={'Penny-pincher':'hires back only what was lost; bids low on jobs; keeps a deeper reserve',Premium:'prices your markets 15% higher',
-  Innovator:'funds your brand\'s next R&D grade when the treasury allows',Expansionist:'fills your hangars and adds Station buildings',
+  Innovator:'invests spare treasury in rising makers\' shares, and sells a failing one',Expansionist:'fills your hangars and adds Station buildings',
   Cautious:'keeps 6 hours of wages back; calls crews home at any attack and keeps them there; bids fast on guard jobs',
   Generous:'bids fast on every job it posts',Discounter:'prices your markets 10% lower to move goods',Restless:'acts every minute, not every two'};
 function ovBases(P){return myDepots(P)}
@@ -75,7 +75,7 @@ function ovDefend(P){const A=P.ov;
 function ovWhy(P,R,m){const A=P.ov,w=(A.why=A.why||{});if(w[R.sid]===m)return;w[R.sid]=m;ovLog(P,`${R.name}: couldn't hire. ${String(m)}`,'warn')}
 function ovHireCls(P,R){const rock=S.sectors[R.sid]&&S.sectors[R.sid].ast.some(a=>!a.rift&&!a.comet&&oreTotal(a)>0);
   const L=rock?['dredger','prospector','skiff']:['bulker','freighter','courier'];return L.find(c=>CLASSES[c]&&hullRatingOK(P,c))||null}
-function ovEcon(P){if(S.T>=(P.ov.growT||0)){P.ov.growT=S.T+(ovHas(P,'Restless')?OV_G.every/2:OV_G.every);try{ovGrow(P)}catch(e){console.error(e)}}const A=P.ov,N=brSlot(P),order=['hangar','defence','storage','forge','market','yard'].filter(k=>STA.B[k]),grow=ovHas(P,'Expansionist')||rgHas(P,'Industrious');
+function ovEcon(P){if(S.T>=(P.ov.growT||0)){P.ov.growT=S.T+(ovHas(P,'Restless')?OV_G.every/2:OV_G.every);try{ovGrow(P)}catch(e){console.error(e)}}const A=P.ov,order=['hangar','defence','storage','forge','market','yard'].filter(k=>STA.B[k]),grow=ovHas(P,'Expansionist')||rgHas(P,'Industrious');
   for(const R of ovBases(P)){R.buy=R.buy||{};R.sell=R.sell||{};R.stock=R.stock||{};
     // laid-up crews: a standing order for Alloy Plate, and a supply job if no trader has brought it in 10 minutes
     if((R.crew||[]).some(c=>c.laid)){if(!(R.buy.plate>0)){R.buy.plate=OV.plate;A.plateT[R.sid]=S.T;ovLog(P,`${R.name}: crews laid up for want of Alloy Plate; a buy order for ${OV.plate} is posted.`,'info')}
@@ -85,15 +85,10 @@ function ovEcon(P){if(S.T>=(P.ov.growT||0)){P.ov.growT=S.T+(ovHas(P,'Restless')?
     for(const cls of was){const pr=Math.max(800,hullPrice(cls));if(!ovSpend(P,pr))break;const m=crewHire(R,P,cls);if(String(m).startsWith('✓')){ovLog(P,`${R.name}: hired a new ${CLASSES[cls].name} crew (${fmt(pr)} cr).`,'info')}else{ovWhy(P,R,m);break}}
     // the store: surplus ore listed for sale
     for(const k of RAWS.filter(e=>ITEMS[e]))if((R.stock[k]||0)>OV.surplus&&R.sell[k]==null&&R.buy[k]==null){R.sell[k]=OV.keep;ovLog(P,`${R.name}: listing surplus ${ITEMS[k].name} for sale (keeping ${OV.keep}).`,'info')}
-    // production: brand parts this base sells are restocked from its own store, leaving two hours of the crews' Alloy Plate
-    if(N!=null)for(const k in R.sell){const I=ITEMS[k];if(!I||I.brand!==N||(I.grade||1)>brGradeCap(R)||!I.recipe||!Object.keys(I.recipe).length)continue;
-      const want=(R.sell[k]||0)+(ovHas(P,'Expansionist')?OV.shelfX:OV.shelf);const runP=2*(R.crew||[]).length*((DEP.run&&DEP.run.plate)||0);let made=0;while((R.stock[k]||0)<want&&haveIn(I.recipe,[R.stock])&&(!I.recipe.plate||(R.stock.plate||0)-I.recipe.plate>=runP)){takeFrom(I.recipe,[R.stock]);inv.add(R.stock,k,1);made++}
-      if(made)ovLog(P,`${R.name}: built ${made} ${I.name} for the shelf.`,'info')}
     // Expansionist (or an Industrious stand-in): Station buildings when the store has the materials
     if(grow&&R.pst&&(R.bld||[]).length<5){const k=order.find(b=>!hasB(R,b));if(k&&haveIn(STA.bcost,[R.stock])){const m=ovNoHold(P,()=>staBuild(P,R,k));if(String(m).startsWith('✓')){ovLog(P,`${R.name}: ${m.replace(/^✓\s*/,'')}`,'good');if(P.asleep)rgLog(P,`${R.name}: ${m.replace(/^✓\s*/,'')}`,'good')}}}}
-  // Innovator: the brand's next grade, for a line one of the bases sells
-  if(ovHas(P,'Innovator')&&N!=null&&coFunded(P)){const B=brOf(N);if(B&&!B.rd){const lines=new Set();for(const R of ovBases(P))for(const k in R.sell||{}){const I=ITEMS[k];if(I&&I.brand===N)lines.add(I.sys?'sys_'+I.sys:I.part)}
-      for(const k of lines){if(!BR.step[k])continue;const g=brResG(N,k)+1;if(g>brMaxG(k)||!ovSpend(P,2*(RD.cost[g]||1e12)))continue;const m=brRdStart(P,k);if(String(m).startsWith('✓')){ovLog(P,m.replace(/^✓\s*/,''),'good');break}}}}}
+  // Innovator: spare treasury into maker shares (1154_shares.js)
+  if(ovHas(P,'Innovator')&&coFunded(P))try{shOverseer(P)}catch(e){console.error(e)}}
 // the declared faction's stand-in leaves the company's economy to the overseer while both are in charge
 {const o=rgEcon;rgEcon=function(P){if(P&&P.ov)return;return o.apply(this,arguments)}}
 // ---- declaring fills both roles
@@ -109,7 +104,7 @@ function ovFill(P){let n=0;if(P&&P.decl&&!P.regent){P.regent={name:pick(RG.names
 // ---- the Allegiance panel: appointing the overseer, and its last report
 function ovHtml(P){if(!ovCan(P))return'';const G=P.ovs||{name:'',trait:'Cautious',reserve:.25,mode:'off'},opt=CE.ceos.map(t=>`<option value="${t}"${t===G.trait?' selected':''}>${t}</option>`).join('');
   let h=`<div class="ldbox" id="ovBox" style="margin:14px 0;border-left:3px solid var(--amber)"><div class="lab">Company overseer (your CEO)</div>
-    <p class="note" style="margin:4px 0 8px">${P.ov?`<b>${esc(ovName(P))} is running ${esc(coName(P))} now.</b> `:''}Your overseer runs ${esc(coName(P))} like a maker's CEO while you're offline${P.decl?' (beside your stand-in leader, who keeps the faction)':''}: it hires back lost crews, orders Alloy Plate, lists surplus ore, restocks the brand parts your bases sell, prices your markets as its trait leans, posts supply and guard jobs, and defends your bases, all from the company treasury and never below your reserve. When you return it hands back and reports.</p>
+    <p class="note" style="margin:4px 0 8px">${P.ov?`<b>${esc(ovName(P))} is running ${esc(coName(P))} now.</b> `:''}Your overseer runs ${esc(coName(P))} like a maker's CEO while you're offline${P.decl?' (beside your stand-in leader, who keeps the faction)':''}: it hires back lost crews, orders Alloy Plate, lists surplus ore, prices your markets as its trait leans, posts supply and guard jobs, and defends your bases, all from the company treasury and never below your reserve. When you return it hands back and reports.</p>
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end"><label class="mass" style="margin:0">Name<br><input id="ovName" class="ydsel" style="width:170px" maxlength="28" value="${esc(G.name||'')}" placeholder="${esc(OV.names[0])}"></label>
     <label class="mass" style="margin:0">CEO trait<br><select id="ovT" class="ydsel">${opt}</select></label>
     <label class="mass" style="margin:0">Reserve<br><select id="ovRes" class="ydsel">${[0,.25,.5,.75,.9].map(v=>`<option value="${v}"${Math.abs(v-(+G.reserve||0))<.01?' selected':''}>${Math.round(v*100)}% of the treasury</option>`).join('')}</select></label>
