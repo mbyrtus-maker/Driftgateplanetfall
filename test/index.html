@@ -41176,7 +41176,7 @@ function fwDraw(H,rel,t){const Pl=H.Pl;if(!Pl||!Pl.props)return;if(!Pl._fw||Pl._
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'066e17ceed',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'f5c2280d9f',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
@@ -44502,7 +44502,43 @@ document.addEventListener('change',e=>{const t=e.target;if(t&&t.tagName==='SELEC
 {RDOCK_H.on(null,o=>function(){if(selHeld('dock'))return;return o.apply(this,arguments)},'1055_selhold');}
 {const o=renderCompany;renderCompany=function(){if(selHeld('company'))return;return o.apply(this,arguments)}}
 
-//@src persist/1058_berthfit.js
+// ==== Trade → Market → Parts → Weapons gets a weapon-type filter (Matt, 12 Dec 2026: "For parts - weapons - can I get a filter for
+// type please"; persistent test copy only)
+// Under Weapons a third row lists the weapon types this market has (or you carry): Machine guns, Lasers, Missile launchers, Torpedo
+// launchers, Swarm launchers, Jammers, Fire control and Payload bays; a type shows only when it has parts here. As on the Jobs board
+// (Matt, 11 Dec 2026) there is no All button: nothing picked shows every weapon part, clicking a type shows only it, clicking it again
+// turns it off. Picking another category (or another Parts filter) clears it. The market window keeps its full height whatever the
+// filter shows (Matt's rule for the Jobs board: "Just resize the jobs screen inside the window"): only the tiles change inside it.
+const WPT_TY=[['gun','Machine guns'],['laser','Lasers'],['missile','Missile launchers'],['torpedo','Torpedo launchers'],['swarm','Swarm launchers'],
+  ['jammer','Jammers'],['fc','Fire control'],['bay','Payload bays']];
+let mkWt=null;
+// a weapon part's type (null: none of the above, listed under Other)
+function wptOf(k){const I=ITEMS[k]||{};if(I.sys==='weapon')return'fc';if(I.sys==='payload')return'bay';const p=I.part;return WPT_TY.some(([t])=>t===p)?p:null}
+// the weapon parts the market's tiles show (the same goods mkHtml lists)
+function wptItems(c,P){const st=c.market,srcs=[P.cargo,c.storage];
+  return ITEM_ORDER.filter(k=>k!=='beacon'&&!String(k).startsWith('bc_')&&!MUNITIONS.has(k)&&ITEMS[k]&&((st[k]||0)>0||countIn(k,srcs)>0)&&mkGroup(k)==='p_wpn')}
+{const o=mkHtml;mkHtml=function(c,P){if(mkFilter!=='p_wpn'||S.unb){mkWt=null;return o.apply(this,arguments)}
+  let L=[];try{L=wptItems(c,P)}catch(e){console.error(e);return o.apply(this,arguments)}
+  const ty=k=>wptOf(k)||'other';if(mkWt&&!L.some(k=>ty(k)===mkWt))mkWt=null;
+  // the picked tile stays within the type
+  if(mkWt&&(!mkSel||mkGroup(mkSel)!=='p_wpn'||ty(mkSel)!==mkWt))mkSel=L.find(k=>ty(k)===mkWt)||mkSel;
+  let h=o.apply(this,arguments);
+  try{const T=[...WPT_TY.filter(([t])=>L.some(k=>ty(k)===t))];if(L.some(k=>ty(k)==='other'))T.push(['other','Other']);
+    const row=`<div class="obox-row obox-sys wptrow"><span class="lab" style="margin:0 6px 0 0;align-self:center">Type</span>${T.map(([t,lab])=>{const on=mkWt===t;return`<button class="obox${on?' on':''}" type="button" data-act="mkwt" data-arg="${t}" aria-pressed="${on}">${lab} <span>${L.filter(k=>ty(k)===t).length}</span></button>`}).join('')}</div>`;
+    // the row goes under the Parts filters
+    const i=h.indexOf('<div class="obox-row obox-sys">');const j=i<0?-1:h.indexOf('</div>',i);
+    if(j>=0&&T.length>1)h=h.slice(0,j+6)+row+h.slice(j+6);
+    // tiles of other types are left off
+    if(mkWt)h=h.replace(/<button class="mkt[^"]*" type="button"[^>]*data-act="mksel" data-arg="([^"]+)">[\s\S]*?<\/button>/g,(all,k)=>ty(k)===mkWt?all:'');
+  }catch(e){console.error(e)}
+  return h}}
+DOCKCLICK_H.on(null,o=>function(act,arg){if(act==='mkwt'){mkWt=String(arg)===mkWt?null:String(arg);renderDock();return}
+  if(act==='mkf')mkWt=null;return o.apply(this,arguments)},'1058_wpntype');
+// the market window keeps its full height on the tiles view (the Jobs board's rule, 987_jobcats.js)
+try{const st=document.createElement('style');st.textContent='#dock.mkfull>.console{height:100%}#dock.mkfull #dBody{flex:1 1 auto}';document.head.appendChild(st)}catch(e){console.error(e)}
+RDOCK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{const d=document.getElementById('dock');if(d)d.classList.toggle('mkfull',typeof dockTab!=='undefined'&&dockTab==='market'&&mkView==='tiles'&&!!S&&!S.unb)}catch(e){}return r},'1058_wpntype');
+
+//@src persist/1061_berthfit.js
 // Buying a hull berths the ship you fly (Matt, 12 Dec 2026: "when I buy a new hull it did not berth my upgraded starter hull it
 // moved the upgrades to my new ship ... It should berth your current ship and load with standard gear").
 // A ship record in the Hangar (and in a Lair berth or a corvette's fighter berth) now carries its own weapons and utilities fit
@@ -44559,15 +44595,15 @@ function bftKeep(P){if(!P||S.unb)return false;if(!START_HULLS.includes(P.cls))re
     inv.addAll(c.market||c.storage,baseKit());fitPartsTo(c.storage,P.fit);P.fit=null;inv.addAll(c.storage,P.bay||{});P.bay={};
     const i=P.ships.indexOf(rec);if(i>=0)P.ships.splice(i,1);bftRun(()=>shipLoad(P,rec));try{refreshPlayerStats();if(W&&W.player&&W.player.st)W.player.hull=Math.min(W.player.hull,W.player.st.hull)}catch(e){}dockErr=m;return r}
   BFT.std=1;let t='';try{t=bftStdFill(c,P)}finally{BFT.std=0}
-  dockErr+=` Your ${HN(old)} is berthed in the Hangar here with its upgrades, fit and drones (${hgHere(P).length}/${hgBerths(P)}).`+t;return r},'1058_berthfit');}
+  dockErr+=` Your ${HN(old)} is berthed in the Hangar here with its upgrades, fit and drones (${hgHere(P).length}/${hgBerths(P)}).`+t;return r},'1061_berthfit');}
 // storing and flying berthed ships: the record keeps its fit; a fresh starter taken in place of a stored ship comes standard
 {DOCK_ACT.on(['bstore'],o=>function(act,arg){const P=S.player,c=dockCtx();if(act!=='bstore'||!P||S.unb||BFT.on)return o.apply(this,arguments);
-  const r=bftRun(()=>o.apply(this,arguments),true);let t='';if(String(dockErr||'').startsWith('✓')&&c){BFT.std=1;try{t=bftStdFill(c,P)}finally{BFT.std=0}dockErr+=t}else if(!P.fit)fitOf(P);return r},'1058_berthfit');}
+  const r=bftRun(()=>o.apply(this,arguments),true);let t='';if(String(dockErr||'').startsWith('✓')&&c){BFT.std=1;try{t=bftStdFill(c,P)}finally{BFT.std=0}dockErr+=t}else if(!P.fit)fitOf(P);return r},'1061_berthfit');}
 {DOCK_ACT.on(['bfly','bsell'],o=>function(act,arg){const P=S.player,c=dockCtx();if(!P||S.unb||BFT.on||!c)return o.apply(this,arguments);
   if(act==='bsell'){const rec=hgHere(P)[+arg],r=o.apply(this,arguments);if(rec&&rec.fit&&!(P.ships||[]).includes(rec)){fitPartsTo(c.storage,rec.fit);delete rec.fit}return r}
   // flying a berthed ship: a bare starter is dropped rather than berthed, so its parts go to the Hangar
   BFT.last=null;const r=bftRun(()=>o.apply(this,arguments)),cur=BFT.last;BFT.last=null;
-  try{if(cur&&cur.fit&&!(P.ships||[]).includes(cur)){fitPartsTo(c.storage,cur.fit);delete cur.fit}}catch(e){console.error(e)}return r},'1058_berthfit');}
+  try{if(cur&&cur.fit&&!(P.ships||[]).includes(cur)){fitPartsTo(c.storage,cur.fit);delete cur.fit}}catch(e){console.error(e)}return r},'1061_berthfit');}
 // a Lair berth and a corvette's fighter berth swap whole ships too
 {const o=lbSwap;lbSwap=function(P,L){return bftRun(()=>o.apply(this,arguments))}}
 {const o=cvLaunchOwn;cvLaunchOwn=function(){return bftRun(()=>o.apply(this,arguments))}}
@@ -44577,7 +44613,7 @@ function bftKeep(P){if(!P||S.unb)return false;if(!START_HULLS.includes(P.cls))re
   const x=o.apply(this,arguments);try{if(r&&F&&!(P.ships||[]).includes(r)){const s=S.sectors[W.sid],items=fitItems(F);delete r.fit;if(Object.keys(items).length){const C=s.crates.length>n0?s.crates[s.crates.length-1]:null;if(C)inv.addAll(C.inv,items);else toDebris(s,items)}}}catch(e){console.error(e)}return x}}
 // counted: fits on berthed records (the Hangar, ships in corvette berths or out) and in Lair berths (lbInv, so a lost Lair's debris has them too)
 {const o=lbInv;lbInv=function(R){const x=o.apply(this,arguments);if(R&&R.fit)inv.addAll(x,fitItems(R.fit));return x}}
-{LEDGER_H.on(null,o=>function(){const r=o.apply(this,arguments);try{const Y=r.L['Your ship, hold, vault'];for(const P of allPilots()){if(!P)continue;for(const R of P.ships||[]){if(!R||!R.fit)continue;const v=invVec(fitItems(R.fit));for(const e of RAWS){Y[e]+=v[e];r.tot[e]+=v[e]}}}}catch(e){console.error(e)}return r},'1058_berthfit');}
+{LEDGER_H.on(null,o=>function(){const r=o.apply(this,arguments);try{const Y=r.L['Your ship, hold, vault'];for(const P of allPilots()){if(!P)continue;for(const R of P.ships||[]){if(!R||!R.fit)continue;const v=invVec(fitItems(R.fit));for(const e of RAWS){Y[e]+=v[e];r.tot[e]+=v[e]}}}}catch(e){console.error(e)}return r},'1061_berthfit');}
 
 //@src 17_main.js
 // ============================================================ main loop
