@@ -68,6 +68,19 @@ async function sev(code){const n0=out.length;admin('eval '+code.replace(/\n/g,' 
   r=await sev(`JSON.stringify({heg:S.hegemon,asc:S.asc.length,told:S.ascTold})`);console.log('  server:',r);ok(r&&/"heg":"ostrova"/.test(r),'Ostrova is the Hegemon');
   ok(!(await fed('/Ostrova.*clock is on hold: it ascended already/')),'no extra "on hold" message right after the Ascendancy');
   ok(await until(()=>gev(A,`/Hegemon: <b>Ostrova/.test(homeHtml(dockCtx(),S.player,[],W.player))`),20000),'the Overview card names the Hegemon');
+  // a declared player faction (Matt: "if I reach 24 systems the player faction ascends"): counted from its own Stations, its own clock
+  r=await sev(`(()=>{const P=S.pilots.guest0001;P.decl={name:'Test Free Company',T:S.T};const ids=SECTOR_DEFS.map(d=>d.id).filter(id=>S.stations[id]&&FAC_IDS.includes(S.stations[id].owner)).slice(0,2);for(const id of ids){const R=S.stations[id];R.owner='player';R.pid='guest0001';R.pst=1}return JSON.stringify({c:ascpPfCounts()['pf:guest0001']||0,ids})})()`);
+  console.log('  server:',r);ok(r&&/"c":[23]/.test(r),'the faction is counted from the Stations its head owns');
+  const PIN=`(()=>{window.__pc={'pf:guest0001':24.5};if(!window.__pcw){window.__pcw=1;const o2=ascpPfCounts;ascpPfCounts=function(){return window.__pc?Object.assign({},window.__pc):o2()}}window.__cc={ostrova:10,varkesh:8.5,halcyon:1.5,brood:4};ASC.first=0;return 1})()`;
+  await gev(A,PIN);await sev(`(()=>{${PIN};S.asc=[];S.hegemon=null;S.ascArm={};S.pfArm={};S.pfClk={};S.victory=null;S.ascTold={};lenApply();return 1})()`);
+  ok(await until(()=>fed('/Test Free Company holds 24.5 of 24 systems: its Ascendancy clock is running/'),40000),'every pilot hears the player faction\'s clock start');
+  ok(await until(()=>gev(A,`[...document.querySelectorAll('#hChips .chip')].some(s=>/Test Free Company 24\\.5\\/24 · Ascendancy in 3 h/.test(s.textContent))`),20000),'the guest\'s chip counts down to their own faction\'s Ascendancy');
+  ok(await gev(A,`/Test Free Company/.test(ascpCard())&&/Hegemon in/.test(ascpCard())`),'the Overview card shows the faction on the clock');
+  await sev(`(()=>{S.pfClk['pf:guest0001'].since=S.T-ASC.hold-5;return 1})()`);
+  ok(await until(()=>fed('/Ascendancy: Test Free Company has held 24.5 systems for 4 hours and is now the Hegemon/'),30000),'the guest hears their faction ascend');
+  ok(await until(()=>fed('/Victory: your faction is the new Hegemon/'),20000),'and is told of their Victory');
+  r=await sev(`JSON.stringify({heg:S.hegemon,vic:(PERSIST.srv.rec.guest0001||{}).vic,arm:S.pfArm})`);console.log('  server:',r);
+  ok(r&&/"heg":"pf:guest0001"/.test(r)&&/"vic":[1-9]/.test(r),'the faction is the Hegemon and its head earns a Victory');
   try{await gev(A,`(()=>{if(!S.player.docked)return 0;dockTab='home';renderDock();return 1})()`);await sleep(500);await A.screenshot({path:'/tmp/ascprog/dock_overview.png'})}catch(e){}
   await stopServer();await b.close();sig.kill();web.close();
   console.log(fails?`${fails} FAILED`:'ALL PASS');process.exit(fails?1:0)})().catch(async e=>{console.error(String(e).slice(0,300));try{await stopServer()}catch(x){}process.exit(1)});
