@@ -89,4 +89,5 @@
 1166_bagsize.js
 1169_robotmove.js
 1172_robothack.js
-1175_basebuild.js
+1175_corole.js
+1178_basebuild.js
