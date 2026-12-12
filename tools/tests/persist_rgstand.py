@@ -27,7 +27,7 @@ async def main():
     o=json.loads(await ev("""(()=>{const P=_P,h0=standOf('halcyon',P),v0=standOf('varkesh',P);const i=infOf(P);return JSON.stringify({h0,v0,i,h:standOf('halcyon',P),v:standOf('varkesh',P),line:infLine(P)})})()"""))
     print(o)
     check('Influence starts at 25',abs(o['i']-25)<1e-9,o['i'])
-    check('standing the trade pacts cost is given back, up to 0',(o['h0']>=0 or abs(o['h'])<1e-6) and (o['v0']>=0 or abs(o['v'])<1e-6),o)
+    check('standing the trade pacts cost is given back, up to 0, then +5 for each pact',abs(o['h']-5)<1e-6 and abs(o['v']-5)<1e-6,o)
     # the board: the real band, the pact as a tag, the reason on hover (Halcyon put back below -10 for the check)
     t=json.loads(await ev("""(()=>{const P=_P,g='pf:'+pkeyOf(P);P.decl.stand.halcyon=-10.5;const tb=relTbl(relSides(),'<span class="mass">'),gr=relGrid(relSides()),al=alDetail(P,'halcyon');
       return JSON.stringify({tb,gr,al,c:rgsCell(g,'halcyon')})})()"""))
@@ -42,8 +42,8 @@ async def main():
     OPEN="""const P=_P,f='ostrova';P.deals=(P.deals||[]).filter(d=>d.f!==f);P.aud=P.aud||{};P.aud[f]={stage:'here',sid:P.sector,cd:{},T:S.T,until:S.T+60};P.docked='station';P.decl.stand[f]=20;const lo=leaderOf(f),tr=lo.traits;lo.traits=['Industrious'];const r0=Math.random;Math.random=()=>0;"""
     a=json.loads(await ev("(()=>{"+OPEN+"""P.decl.inf=40;let m;try{m=audAsk(P,f,'tpact')}finally{Math.random=r0;lo.traits=tr}const h=audHtml(dockCtx?{}:{},P);return JSON.stringify({m,st:standOf(f,P),inf:P.decl.inf,deal:!!audDeal(P,f,'tpact')})})()"""))
     print(a)
-    check('a granted trade pact costs 15 Influence',a['m'].startswith('✓') and abs(a['inf']-25)<1e-9 and a['deal'] and '−15 Influence' in a['m'],a)
-    check('and no standing',abs(a['st']-20)<1e-9,a['st'])
+    check('a granted trade pact costs 15 Influence',a['m'].startswith('✓') and abs(a['inf']-25)<1e-9 and a['deal'] and '−15 Influence, +5 standing with Ostrova.' in a['m'],a)
+    check('and raises standing by 5',abs(a['st']-25)<1e-9,a['st'])
     a=json.loads(await ev("(()=>{"+OPEN+"""P.decl.inf=10;let m;try{m=audAsk(P,f,'tpact')}finally{Math.random=r0;lo.traits=tr}return JSON.stringify({m,inf:P.decl.inf,deal:!!audDeal(P,f,'tpact')})})()"""))
     check('not enough Influence: refused, nothing spent',not a['deal'] and a['inf']==10 and 'takes 15 Influence' in a['m'],a)
     # the audience screen: costs in Influence, unaffordable requests greyed out
@@ -59,7 +59,7 @@ async def main():
       P.decl.inf=30;let m1,m2;try{m1=rgAsk(P,f,'tpact');P.asleep.ask={};P.decl.inf=40;m2=rgAsk(P,f,'tpact')}finally{Math.random=r0;lo.traits=tr}return JSON.stringify({m1,m2,inf:P.decl.inf,st:standOf(f,P),why:(P.decl.why||{})[f]})})()"""))
     print(s2)
     check('the stand-in keeps 20 Influence spare (no pact at 30)',s2['m1']=='',s2)
-    check('at 40 it buys one, paying Influence, not standing',s2['m2'].startswith('✓') and abs(s2['inf']-25)<1e-9 and abs(s2['st']-20)<1e-9,s2)
+    check('at 40 it buys one, paying Influence and gaining standing',s2['m2'].startswith('✓') and abs(s2['inf']-25)<1e-9 and abs(s2['st']-25)<1e-9 and s2['why'][-1]['who']=='Sela Wyn',s2)
     al=await ev("(()=>{const s0=S.player;S.player=_P;try{return allegianceHtml(_P)}catch(e){return 'ERR '+e.message}finally{S.player=s0}})()")
     check('the Allegiance tab shows Influence and how it is earned','Influence <b' in al and 'paid in Influence' in al,al[:200] if 'ERR' in al else '')
     check('no page errors',not errs,errs[:3])
