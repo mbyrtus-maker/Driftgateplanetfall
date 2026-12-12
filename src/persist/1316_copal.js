@@ -32,7 +32,7 @@ CO_PAL.splice(0,CO_PAL.length,...CPAL.map(t=>({n:t.n,c:cpCol(t)})));
 // a colour off the set (older saves, the slider's greens) moves to a free tile; that company may choose again once
 function cpMigrate(){if(!S||!S.brands||NET.cl)return 0;let n=0;for(const N in S.brands){const B=S.brands[N];if(!B||!B.col||cpOf(B.col))continue;B.col=cpCol(cpFree(N));B.cpRe=1;n++}
   if(n){try{for(const k of Object.keys(MESH))if(k.includes('player')||k.includes('freehold')||k.startsWith('bm')||k.includes('co:'))delete MESH[k]}catch(e){}try{if(typeof fhRefresh==='function')fhRefresh()}catch(e){}}return n}
-TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(S&&S.T>=(S.cpT||0)){S.cpT=S.T+5;cpMigrate()}}catch(e){console.error(e)}return r},'1313_copal');
+TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(S&&S.T>=(S.cpT||0)){S.cpT=S.T+5;cpMigrate()}}catch(e){console.error(e)}return r},'1316_copal');
 // the Profile: tiles in place of the hue slider
 function cpTiles(P,F){const N=brSlot(P),B=N!=null&&S.brands?S.brands[N]:null,lock=!!(P.decl&&!(B&&B.cpRe));
   return`<div class="lab">Colour</div><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0 4px">${CPAL.map(t=>{const c=cpCol(t),on=F.hue===t.h,who=cpHolder(t,N),off=(lock&&!on)||(!!who&&!on);

@@ -9339,8 +9339,8 @@ layer (the yard's preview too). 'freehold' (a declared faction's pilots) fell in
 heavy fighter in Freehold colours. Now a ship whose side is the Freehold line ('freehold', or 'player' while the viewer's
 `fmFac('player')` is the Freehold) draws its Freehold model whenever the line has one for its class. On the server a declared
 faction's AI crews carry side 'player' and the server's own pilot is not its founder, so they are not covered here.
-*Superseded: see "A declared faction's AI crews and capitals fly Freehold hulls" below (1310_fhrows.js covers them).*
-Code: `src/persist/1307_fhmesh.js`. Test: `tools/tests/persist_ownyard.py` (the bought Warden draws `dz_warden` on the guest and
+*Superseded: see "A declared faction's AI crews and capitals fly Freehold hulls" below (1313_fhrows.js covers them).*
+Code: `src/persist/1310_fhmesh.js`. Test: `tools/tests/persist_ownyard.py` (the bought Warden draws `dz_warden` on the guest and
 `meshFac` gives 'freehold' on the server; before/after pictures in `docs/pr/fhmesh/`).
 
 ### A declared faction's AI crews and capitals fly Freehold hulls (Matt, 12 Dec 2026; persistent test copy only)
@@ -9351,9 +9351,9 @@ miners as, say, Halcyon ships, and a destroyer a declared pilot launched carried
 row carries its owner's faction: the pilot who owns its base (mrKey), its fleet token (`tok.owner`) or the ship. A 'player' ship
 takes that faction whatever it is; any other ship (not Brood or Unbound) takes it when it is 'freehold'. Sides are unchanged, so
 nothing about who fights whom moves. A guest rebuilt a known ship only when its class, side or role changed, so crews met before
-declaring kept their old line; a full row whose faction differs now rebuilds it too. Drawing then goes through 1307_fhmesh.js
+declaring kept their old line; a full row whose faction differs now rebuilds it too. Drawing then goes through 1310_fhmesh.js
 (Spade, Quarry, Bedrock for miners; Marshal, Arbiter, Homestead for capitals).
-Code: `src/persist/1310_fhrows.js`. Test: `tools/tests/persist_ownyard.py` (the Station's three miners arrive on the guest as
+Code: `src/persist/1313_fhrows.js`. Test: `tools/tests/persist_ownyard.py` (the Station's three miners arrive on the guest as
 'freehold' while the server's pilot is Halcyon; a destroyer the guest owns, launched under Varkesh, draws `dz_arbiter`).
 
 ### Company and faction colours: five tiles, each clear of every side (Matt, 12 Dec 2026; persistent test copy only)
@@ -9375,7 +9375,15 @@ Brood 92, Unbound 50, Compact 43):
 No two companies hold the same tile (a taken tile is marked and a save refused). A colour already off the set (the slider's, or
 an old palette colour) moves to the first free tile on its own, and that company may pick once more, even after declaring; after
 that the declared colour is fixed as before. The Holdings picker (CO_PAL) offers the same tiles. A brand with no colour reads as
-Crimson, not the Compact-like gold. Code: `src/persist/1313_copal.js`. Test: `tools/tests/persist_copal.py`.
+Crimson, not the Compact-like gold. Code: `src/persist/1316_copal.js`. Test: `tools/tests/persist_copal.py`.
 
 ### Sub-tabs look like buttons (Matt, 12 Dec 2026)
 Matt: "For a new player these do not look like things that can be clicked on add the datapad look around each button please", about the base's sub-tabs in the dock's Station tab (Status, Build & upgrade, Market & fees, Crews & guards, Store, Post a job). Persistent test copy only (`src/persist/1304_subtabs.js`, style only). Every row of in-tab switches drawn the same bare way now wears the datapad frame the main dock tabs use, a little smaller, with a lit hover and a clear selected state: the views inside a tab (`.cov`: a base's sub-tabs at the dock and in the Company screen's Holdings, the Company screen's view switches and Full view, the Jobs tab's type and filter rows, the market's chips), the market's filter row (`.mkf`) and the dock's second row of tabs (`.stab`, e.g. Jobs / Black market). No markup, layout or handlers change. Test: `tools/tests/persist_subtabs.py` (galaxy server; before/after screenshots).
+### The dock's Company tab opens the Company screen (Matt, 12 Dec 2026)
+Matt: "Company tab should open the company screen once its been created. The current profile page should be moved to identity once its been made and the initial treasury installed." Persistent test copy only (`src/persist/1307_cotabopen.js`, UI only).
+- Before the company has its treasury (no Save and deposit yet) the dock's Company tab is the setup page, unchanged.
+- The moment the deposit goes in (for a guest, with the server's reply and sync) the dock leaves the setup page for its Overview and the Company screen opens at **Identity → Profile**, where the profile now lives: name with its Rename button (1199_rename.js), look, fees, the treasury's deposit and withdraw.
+- From then on the tab (click or number key) opens the Company screen as key 0 does, where it was left (Overview the first time, with the company Treasury tile from 1181_cotreas.js). The dock's own tab stays selected underneath.
+- An Officer running someone else's company has no company of their own, so their tab stays the setup page.
+- Matt: "The treasury buttons should duplicate in the new overview screen." Overview → Summary gets the same Deposit 10,000 / 50,000 and Withdraw 10,000 / 50,000 / all buttons under its tiles (the owner only, as on the Profile; same `cotr` action, run by the server).
+- Test: `tools/tests/persist_cotabopen.py` (a guest through the real galaxy server: setup page, Save and open the treasury, Identity → Profile, the tab and its key, Rename through the server, ledger exact).

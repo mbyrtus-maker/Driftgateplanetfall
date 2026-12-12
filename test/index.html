@@ -41164,7 +41164,7 @@ function fwDraw(H,rel,t){const Pl=H.Pl;if(!Pl||!Pl.props)return;if(!Pl._fw||Pl._
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'d02bd2ad41',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'3041207864',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
@@ -47506,7 +47506,42 @@ try{const st=document.createElement('style');st.id='subtabsCss';st.textContent=[
   '#dTabs .stabs{gap:5px;padding-top:7px}'
 ].join('\n');document.head.appendChild(st)}catch(e){console.error(e)}
 
-//@src persist/1307_fhmesh.js
+//@src persist/1307_cotabopen.js
+// ============================================================ the dock's Company tab opens the Company screen (Matt, 12 Dec 2026)
+// "Company tab should open the company screen once its been created. The current profile page should be moved to identity once
+// its been made and the initial treasury installed." Persistent test copy only (main is deprecated).
+// Before: the dock's Company tab (481_coux.js, dcompHtml) showed the setup page; once the company was set up and funded it showed a
+// header with an "Open the Company screen" button over the whole profile, the same profile the Company screen has under Identity →
+// Profile. Now:
+//  - Before the company has its treasury (coFunded false: no name saved or no deposit yet) the tab is the setup page, unchanged.
+//  - Once it has its treasury, the tab (a click or its number key) opens the Company screen as key 0 does: where you left it, the
+//    Overview the first time. The dock's tab you were on stays selected underneath; closing the Company screen returns to it.
+//  - The profile (name with its Rename button, look, fees, the treasury's deposit and withdraw) lives only in Company → Identity →
+//    Profile. The moment the deposit goes in (at once on the host; with the server's reply and sync for a guest) the dock leaves
+//    the setup page for its Overview and the Company screen opens at Identity → Profile, so the pilot sees where the profile went.
+//  - A pilot who only runs someone else's company (an Officer, 1115_coofficers.js) has no company of their own: the tab stays
+//    their setup page.
+// UI only: nothing in S changes, no action is sent, the ledger is untouched.
+function ctoFunded(){try{return!!(S&&!S.unb&&S.player&&(!S.training||S.training.by)&&typeof coFunded==='function'&&coFunded(S.player))}catch(e){return false}}
+// open the Company screen (where it was, or at a section given as uxgo's "sec:sub")
+function ctoOpen(at){const el=$('company');if(!el||!S)return;if(at){coClick('uxgo',at);return}
+  el.hidden=false;if($('map'))$('map').hidden=true;if($('help'))$('help').hidden=true;coErr='';renderCompany()}
+// the tab's click
+{DOCKCLICK_H.on(null,o=>function(act,arg){if(act==='tab'&&arg==='dcomp'&&ctoFunded()){dockErr='';ctoOpen();return}return o.apply(this,arguments)},'1307_cotabopen');}
+// the tab's number key
+{const o=dockTop;dockTop=function(i){try{const T=DOCK_TOP[i];if(T&&T[0]==='company'&&ctoFunded()){dockErr='';ctoOpen();return}}catch(e){console.error(e)}return o.apply(this,arguments)}}
+// on the setup page when the treasury goes in (or sent there by another button): leave it for the Overview and open Identity → Profile
+{RDOCK_H.on(null,o=>function(){try{if(dockTab==='dcomp'&&ctoFunded()){dockTab='home';const dk=$('dock');if(dk&&!dk.hidden)setTimeout(()=>{try{ctoOpen('identity:profile')}catch(e){console.error(e)}},0)}}catch(e){console.error(e)}
+  return o.apply(this,arguments)},'1307_cotabopen');}
+// ---- the treasury's buttons on Overview → Summary too (Matt, 12 Dec 2026: "The treasury buttons should duplicate in the new overview
+// screen"): the same Deposit and Withdraw buttons as Identity → Profile, under the tiles, for the company's owner (an Officer running
+// someone else's company never gets them, as on the Profile). They send the same cotr action, run by the server for a guest.
+function ctoTrBtns(P){if(!P||!coFunded(P)||(typeof CMO_SW!=='undefined'&&CMO_SW))return'';const t=S.econ.treasury[P.co.w]||0;
+  return`<div class="act" style="margin:10px 0 0;display:flex;flex-wrap:wrap;gap:6px;align-items:center"><span class="lab" style="margin:0 6px 0 0">Treasury</span>${[10000,50000].map(n=>`<button class="btn sm" type="button" data-co="cotr" data-arg="in:${n}" ${P.credits<n?'disabled':''}>Deposit ${fmt(n)}</button>`).join('')}${[10000,50000].map(n=>`<button class="btn sm" type="button" data-co="cotr" data-arg="out:${n}" ${t<n?'disabled':''}>Withdraw ${fmt(n)}</button>`).join('')}<button class="btn sm" type="button" data-co="cotr" data-arg="out:all" ${t<1?'disabled':''}>Withdraw all</button></div>`}
+{const o=uxOverview;uxOverview=function(P){const h=o.apply(this,arguments);try{const b=ctoTrBtns(P);if(!b)return h;const k=h.indexOf('<div class="lab" style="margin-top:14px">Needs you');
+    return k>=0?h.slice(0,k)+b+h.slice(k):b+h}catch(e){console.error(e)}return h}}
+
+//@src persist/1310_fhmesh.js
 // ============================================================ Freehold ships draw as Freehold ships (Matt, 12 Dec 2026; persistent galaxy only)
 // Matt: "I bought a hull at my station its named correctly but not using the correct visual models." The Freehold line has its own
 // models (dz_quill … dz_homestead, 544_freehold.js), and the yard's preview drew them, but in flight every ship is drawn through
@@ -47529,7 +47564,7 @@ function fmIsFh(fac){try{return fac==='freehold'||(fac==='player'&&fmFac('player
 // 'player'. On the galaxy server shipRow (15_multiplayer_dev.js) turned fac 'player' into the SERVER's own pilot's faction (a
 // power), so a guest saw their own miners as, say, Halcyon ships. Now a 'player' ship's row carries its owner's faction: the
 // pilot who owns its base (or its fleet token, or the ship itself), so a declared faction's crews arrive as 'freehold' and draw
-// their Freehold design (1307_fhmesh.js). A capital (escort, destroyer, carrier) whose fleet token a declared pilot owns arrives
+// their Freehold design (1310_fhmesh.js). A capital (escort, destroyer, carrier) whose fleet token a declared pilot owns arrives
 // as 'freehold' whatever side it was launched under. The side is left as it was, so nothing about who fights whom changes.
 function frOwner(e){try{if(e.tok&&typeof e.tok.owner==='string')return e.tok.owner;if(typeof e.owner==='string'&&!FACTIONS[e.owner]&&e.owner!=='player')return e.owner;
   if(e.mrKey){const s=mrSite(e.mrKey);if(s&&s.owner==='player')return(s.R&&s.R.pid)||(s.o&&(s.o.pid||s.o.opid))||'me'}}catch(x){}return null}
@@ -47573,7 +47608,7 @@ CO_PAL.splice(0,CO_PAL.length,...CPAL.map(t=>({n:t.n,c:cpCol(t)})));
 // a colour off the set (older saves, the slider's greens) moves to a free tile; that company may choose again once
 function cpMigrate(){if(!S||!S.brands||NET.cl)return 0;let n=0;for(const N in S.brands){const B=S.brands[N];if(!B||!B.col||cpOf(B.col))continue;B.col=cpCol(cpFree(N));B.cpRe=1;n++}
   if(n){try{for(const k of Object.keys(MESH))if(k.includes('player')||k.includes('freehold')||k.startsWith('bm')||k.includes('co:'))delete MESH[k]}catch(e){}try{if(typeof fhRefresh==='function')fhRefresh()}catch(e){}}return n}
-TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(S&&S.T>=(S.cpT||0)){S.cpT=S.T+5;cpMigrate()}}catch(e){console.error(e)}return r},'1313_copal');
+TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(S&&S.T>=(S.cpT||0)){S.cpT=S.T+5;cpMigrate()}}catch(e){console.error(e)}return r},'1316_copal');
 // the Profile: tiles in place of the hue slider
 function cpTiles(P,F){const N=brSlot(P),B=N!=null&&S.brands?S.brands[N]:null,lock=!!(P.decl&&!(B&&B.cpRe));
   return`<div class="lab">Colour</div><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0 4px">${CPAL.map(t=>{const c=cpCol(t),on=F.hue===t.h,who=cpHolder(t,N),off=(lock&&!on)||(!!who&&!on);
