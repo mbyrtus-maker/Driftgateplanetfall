@@ -28,6 +28,21 @@ async def body(K):
   await K.G("(()=>{try{lrLeave&&lrLeave()}catch(e){}if(LR)try{LR=null}catch(e){}return 1})()")
   g=await GJ("(()=>{let m='';try{m=htEnter()}catch(e){m='ERR '+e.message}if(!HT)return JSON.stringify({no:m});const d=htPlan(HT.li).st.find(s=>s.id==='door');HT.x=d.x;HT.z=d.z;htUse();htPanel('co');return JSON.stringify({ht:!!HT,dock:!document.getElementById('dock').hidden,co:!document.getElementById('company').hidden})})()")
   K.check('Back to your ship (1) from the door: the dock screen, not the company screen',not g.get('ht') and g.get('dock') and not g.get('co'),g)
+  # the prompt line says what F does at the door and at the Hit the street spot, and a real F at the spot hits the street
+  PR="(id=>{const d=htPlan(HT.li).st.find(s=>s.id===id);HT.x=d.x;HT.z=d.z;HT.on='g';const T=[];const c=octx,f=c.fillText;c.fillText=function(t){T.push(String(t));return f.apply(this,arguments)};try{htOverlay()}finally{delete c.fillText}return T.filter(t=>/^F — /.test(t))[0]||''})"
+  g=await GJ("(()=>{try{htEnter()}catch(e){}if(!HT)return JSON.stringify({no:1});return JSON.stringify({door:"+PR+"('door'),street:"+PR+"('street')})})()")
+  K.check('the prompt at the door offers the ship or the street',"street" in g.get('door',''),g)
+  K.check('the prompt at the Hit the street spot says hit the street, not the bed',"hit the street" in g.get('street','') and 'bed' not in g.get('street',''),g)
+  g=await GJ("(()=>{window.dispatchEvent(new KeyboardEvent('keydown',{code:'KeyF',bubbles:true}));window.dispatchEvent(new KeyboardEvent('keyup',{code:'KeyF',bubbles:true}));return JSON.stringify({ht:!!HT,LR:!!LR})})()")
+  K.check('F at the Hit the street spot: out into the colony walk',not g['ht'] and g['LR'],g)
+  await K.wait(2500)
+  h=await HJ("JSON.stringify({street:stCt(S.pilots.clipid1,'street')})")
+  K.check('the server counts that street too',h['street']>=2,h)
+  await K.G("(()=>{try{lrLeave&&lrLeave()}catch(e){}if(LR)try{LR=null}catch(e){}return 1})()")
+  # a real F at the door asks
+  g=await GJ("(()=>{try{htEnter()}catch(e){}if(!HT)return JSON.stringify({no:1});const d=htPlan(HT.li).st.find(s=>s.id==='door');HT.x=d.x;HT.z=d.z;window.dispatchEvent(new KeyboardEvent('keydown',{code:'KeyF',bubbles:true}));window.dispatchEvent(new KeyboardEvent('keyup',{code:'KeyF',bubbles:true}));const r={ht:!!HT,panel:HT&&HT.panel,ask:!!(HT&&HT.doorAsk)};window.dispatchEvent(new KeyboardEvent('keydown',{code:'Digit2',bubbles:true}));r.after={ht:!!HT,LR:!!LR};return JSON.stringify(r)})()")
+  K.check('a real F at the door asks, and 2 hits the street',g.get('ask') and g.get('panel')=='menu' and g['after']['LR'] and not g['after']['ht'],g)
+  await K.G("(()=>{try{lrLeave&&lrLeave()}catch(e){}if(LR)try{LR=null}catch(e){}return 1})()")
   # the quick list's door goes straight back aboard, no question
   g=await GJ("(()=>{try{htEnter()}catch(e){}if(!HT)return JSON.stringify({no:1});const i=htPlan(HT.li).st.findIndex(s=>s.id==='door');htFastGo(i);return JSON.stringify({ht:!!HT,panel:HT&&HT.panel})})()")
   K.check('the quick list\'s door goes straight back aboard',not g.get('ht'),g)

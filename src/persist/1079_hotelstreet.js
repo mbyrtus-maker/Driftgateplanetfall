@@ -27,3 +27,9 @@ function htDoorAsk(){const H=HT;if(!H)return;htPanel('menu');H.doorAsk=true;
 {const o=htFastGo;htFastGo=function(i){const H=HT;if(H)H.fastUse=true;try{return o.apply(this,arguments)}finally{if(H)H.fastUse=false}}}
 // the door's label says so
 try{for(let i=0;i<HT_LAY.length;i++){const d=htPlan(i).st.find(s=>s.id==='door');if(d)d.sub='F: back to your ship, or hit the street'}}catch(e){}
+// (Matt, 12 Dec 2026, after the first fix: "Hit the street… it's next to the door but asks if I want to lie down on the bed") the
+// room's prompt line knew only the door, the couch and the console, and called anything else "lie down on the bed", so standing
+// at the Hit the street spot said that; and the door's line still said only "back to your ship". The two lines now say what F does.
+const HT_PR={'F — lie down on the bed':{street:'F — hit the street: out into the colony, at the hotel\'s door'},'F — leave: back to your ship':{door:'F — the door: back to your ship, or hit the street'}};
+{const o=htOverlay;htOverlay=function(){const c=octx;let near=null;try{near=htNear()}catch(e){}if(!near||!c||!HT_PR)return o.apply(this,arguments);
+  const ft=c.fillText;c.fillText=function(t,x,y){const m=HT_PR[t];if(m&&m[near.id])t=m[near.id];return ft.call(this,t,x,y)};try{return o.apply(this,arguments)}finally{delete c.fillText;if(c.fillText!==ft)c.fillText=ft}}}
