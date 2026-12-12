@@ -9242,6 +9242,7 @@ all be converted to player faction looking hulls and they aren't." Then: "I get 
 - **The hulls' looks.** At a declared faction's own yard every hull already is the Freehold design (names and models: Quill, Spur,
   Warden, Ram, Breaker, the Yeoman corvette, Packet, Drover, Caravan, Spade, Quarry, Bedrock, Outrider, Pathfinder), checked on the
   server path for a guest. No change was needed; if a hull still looks like a power's design in play, that is a separate report.
+  *Superseded: the names were right but the models were not (a power's design in Freehold paint); see "Freehold ships draw their own models".*
 - **The signature hull.** The Lodestar is never sold: it is a Ram (the Freehold Bomber) rebuilt at your Station's yard. The section
   now says that in plain words, and "Buy a Ram and convert it" does both in one step from any ship (action `oylode`).
 - **A goods leak in berthing (every yard).** The fresh hull's blank fit (`fitBlank`, PR 1064) lacked the drone-controller mark
@@ -9330,6 +9331,51 @@ Matt found the Hangar on his Station ugly (the pack's `by_hangar`: a half-drum r
 ### The dock's Overview fits its panel: no sideways scroll (test server, 12 Dec 2026)
 Matt: "overview screen scrolls right and left now it shouldn't do that" (Cinder Reach Station, with his declared faction). Cause: the Overview's two columns were a grid of `1.7fr 1fr`, and an fr column never shrinks below its widest line. The right column's "Between the powers" table kept every cell on one line (`white-space:nowrap`), and since a declared player faction joined it (`990_pfrel.js`) with its standing and agreements as tags ("Neutral +1 trade pact", `1250_rgstand.js`), the table grew past the panel (about 1,060 px of content in a 998 px panel); "Your goods" and its "Ship here · N cr" buttons were pushed out with it.
 Fix, style only, in `src/persist/1301_ovfit.js`: both columns may shrink to the panel and the right column gets a larger share (`1.25fr 1fr`; the dock panel is about 1,000 px wide at any window size); the table takes the card's width with fixed columns, a cell's band stays on one line and its tags drop under it, a long faction name in a column heading is cut short with the whole name on hover; a "Ship here" button sits beside or under its tonnage. The phone layout (one column under 760 px) is kept. PR 186's Ascendancy card (flex rows) fits the same column. Test: `tools/tests/persist_ovfit.py` (a guest through the real galaxy server, at 1024, 1280, 1400, 1600 and 1920 px); it fails on the build without this file.
+### Freehold ships draw their own models (Matt, 12 Dec 2026; persistent test copy only)
+Matt: "I bought a hull at my station its named correctly but not using the correct visual models." The Freehold line's models
+(`dz_quill` … `dz_homestead`, `544_freehold.js`) were never drawn: `424_gfx.js` treats any side that isn't one of the three powers
+as a Compact ship and gives it a power's design in its own paint, both in `meshFac` (every ship in flight) and in `shipMesh`'s
+layer (the yard's preview too). 'freehold' (a declared faction's pilots) fell into that, so a bought Warden flew as a power's
+heavy fighter in Freehold colours. Now a ship whose side is the Freehold line ('freehold', or 'player' while the viewer's
+`fmFac('player')` is the Freehold) draws its Freehold model whenever the line has one for its class. On the server a declared
+faction's AI crews carry side 'player' and the server's own pilot is not its founder, so they are not covered here.
+*Superseded: see "A declared faction's AI crews and capitals fly Freehold hulls" below (1313_fhrows.js covers them).*
+Code: `src/persist/1310_fhmesh.js`. Test: `tools/tests/persist_ownyard.py` (the bought Warden draws `dz_warden` on the guest and
+`meshFac` gives 'freehold' on the server; before/after pictures in `docs/pr/fhmesh/`).
+
+### A declared faction's AI crews and capitals fly Freehold hulls (Matt, 12 Dec 2026; persistent test copy only)
+Matt: "my AI should use those as well all my ships capital ships included should switch to freehold hulls when we declare a
+faction". A company's crews (its Depot's and Station's miners) are made with side and fac 'player'. On the galaxy server,
+`shipRow` (15_multiplayer_dev.js) turned fac 'player' into the server's own pilot's faction (a power), so a guest saw their own
+miners as, say, Halcyon ships, and a destroyer a declared pilot launched carried its launch side (their old power). Now a ship's
+row carries its owner's faction: the pilot who owns its base (mrKey), its fleet token (`tok.owner`) or the ship. A 'player' ship
+takes that faction whatever it is; any other ship (not Brood or Unbound) takes it when it is 'freehold'. Sides are unchanged, so
+nothing about who fights whom moves. A guest rebuilt a known ship only when its class, side or role changed, so crews met before
+declaring kept their old line; a full row whose faction differs now rebuilds it too. Drawing then goes through 1310_fhmesh.js
+(Spade, Quarry, Bedrock for miners; Marshal, Arbiter, Homestead for capitals).
+Code: `src/persist/1313_fhrows.js`. Test: `tools/tests/persist_ownyard.py` (the Station's three miners arrive on the guest as
+'freehold' while the server's pilot is Halcyon; a destroyer the guest owns, launched under Varkesh, draws `dz_arbiter`).
+
+### Company and faction colours: five tiles, each clear of every side (Matt, 12 Dec 2026; persistent test copy only)
+Matt: "Faction powers shouldn't be allowed to use the green you use for brood. You should give a tileset of allowed player
+faction colors to choose from And none of them should be 'shades' away from the other factions." The Profile's colour was a hue
+slider (361_profile.js) that kept only 25 degrees of hue from each side, so a bright green (#47e154, hue 124, the Brood's is 92)
+passed, and the Holdings palette's Gold, Lemon and Sky sat a shade from the Compact's gold, the Unbound's khaki and Halcyon's teal.
+Now a company picks one of five tiles, each 30 degrees of hue or more from every side (Halcyon 177, Varkesh 19, Ostrova 261,
+Brood 92, Unbound 50, Compact 43):
+
+| Tile | Colour | Nearest side |
+|---|---|---|
+| Crimson | #e14766 (348) | Varkesh, 31 degrees |
+| Rose | #e147a8 (322) | Ostrova, 57 |
+| Magenta | #dc47e1 (298) | Ostrova, 37 |
+| Cobalt | #4775e1 (222) | Ostrova, 38 |
+| Pearl | #e6ebf2 (near-white) | none |
+
+No two companies hold the same tile (a taken tile is marked and a save refused). A colour already off the set (the slider's, or
+an old palette colour) moves to the first free tile on its own, and that company may pick once more, even after declaring; after
+that the declared colour is fixed as before. The Holdings picker (CO_PAL) offers the same tiles. A brand with no colour reads as
+Crimson, not the Compact-like gold. Code: `src/persist/1316_copal.js`. Test: `tools/tests/persist_copal.py`.
 
 ### Sub-tabs look like buttons (Matt, 12 Dec 2026)
 Matt: "For a new player these do not look like things that can be clicked on add the datapad look around each button please", about the base's sub-tabs in the dock's Station tab (Status, Build & upgrade, Market & fees, Crews & guards, Store, Post a job). Persistent test copy only (`src/persist/1304_subtabs.js`, style only). Every row of in-tab switches drawn the same bare way now wears the datapad frame the main dock tabs use, a little smaller, with a lit hover and a clear selected state: the views inside a tab (`.cov`: a base's sub-tabs at the dock and in the Company screen's Holdings, the Company screen's view switches and Full view, the Jobs tab's type and filter rows, the market's chips), the market's filter row (`.mkf`) and the dock's second row of tabs (`.stab`, e.g. Jobs / Black market). No markup, layout or handlers change. Test: `tools/tests/persist_subtabs.py` (galaxy server; before/after screenshots).
