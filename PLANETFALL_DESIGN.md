@@ -8726,6 +8726,15 @@ Now (`src/persist/1052_pqueue.js`): every base owner may queue development modul
 ### Dropdowns stay open while you choose (Matt, 12 Dec 2026; persistent test copy only)
 Matt: "The hull drop down keep reseting before I can choose a hull." On the server a guest's dock is redrawn at every state sync (and the Company screen every second), so the Shipyard's hull list was rebuilt under the pointer. While a dropdown in the dock or the Company screen has the focus those redraws wait; choosing an option lets go of the focus first, so the screen redraws with the choice at once (`src/persist/1055_selhold.js`, checked in `mp_pqueue.py`).
 
+### Buying a hull berths the ship you fly (Matt, 12 Dec 2026)
+Matt: "when I buy a new hull it did not berth my upgraded starter hull it moved the upgrades to my new ship, which is not what I wanted. It should berth your current ship and load with standard gear." Persistent test copy only (`src/persist/1064_berthfit.js`; test `tools/tests/persist_berthfit.py`).
+- **Cause:** a Hangar record (`shipRec`) held only system grades, tune and drones; the weapons and utilities fit (`P.fit`) stayed with the pilot and `fitMigrate` moved it onto every new hull. Buying a hull also stripped the old ship's grades into the vault and traded it in.
+- **Now:** a ship record carries its own fit (`rec.fit`) whenever ships swap (buying a hull, Hangar store and fly, a Lair berth, a corvette's fighter berth). Buying a hull at a yard, when the ship you fly is worth keeping (any bought hull, or a starter with an upgraded system or an upgraded or maker part), berths it whole in this station's Hangar and you take the new hull with standard gear: grade 1 systems from grade 1 components (as `issueKit` gives a fresh starter), and each slot's standard part from your hold or Hangar, or built by the yard from the station's stores (as mining tools already were). A slot the yard can't fill stays empty and the receipt says so. No trade-in for a berthed ship (sell it later from the Hangar). A bare starter is not berthed (free, as before).
+- **Hangar full:** a bare bought hull is traded in as before; an upgraded ship is not sold off: the purchase is refused until a berth is free. A station without your Hangar refuses the same way. If the purchase fails after berthing (credits, Rating and the rest), you're put back in your own ship.
+- **Kit:** the new hull's grade 1 systems need the station's grade 1 components (Alloy Plate and Conduit); a station that has none refuses the purchase, as storing a ship already did.
+- **Old records:** ships berthed before this change carry no fit; flying one keeps the old rule (the fit follows the pilot).
+- Ledger: exact. A record's fit is counted with the record; selling it puts its parts in the Hangar; a corvette lost while you're out drops its fit in the wreck's crate; a lost Lair's berth drops it as debris.
+- `tools/tests/scoutrig.py`'s step "back in a fighter the rig goes to the vault" expects the old rule; on the persistent copy the scout is berthed with its rig instead.
 ### Market weapons get a type filter (Matt, 12 Dec 2026; persistent test copy only)
 Matt: "For parts - weapons - can I get a filter for type please." Trade → Market → Parts → Weapons now has a third row, **Type**:
 Machine guns, Lasers, Missile launchers, Torpedo launchers, Swarm launchers, Jammers, Fire control and Payload bays (Other if a weapon
@@ -8769,7 +8778,7 @@ Matt: "I scanned an anomaly (it still pushed me away, it loaded as derelict carg
 it kept shoving me back." The cause was the space edge, not the signal: `anomPos` put a signal 700 to 1,800 m past the outermost
 gate, and in every quiet system the gates stand 4,500 to 4,700 m out, so most signals (and the cache or hulk each opens into, at
 the same spot) lay beyond the edge at 3,300 × SPACE = 5,940 m, where `physics()` pulls every ship back toward the centre at
-400 m/s². Persistent build, `src/persist/1064_anomedge.js`: a signal now spawns between its old inner bound and 500 m inside
+400 m/s². Persistent build, `src/persist/1070_anomedge.js`: a signal now spawns between its old inner bound and 500 m inside
 the edge (5,440 m), and the host's anomaly tick moves any signal, derelict cache or anomaly hulk (with its cut points) already
 lying beyond that line in along its bearing, so saved galaxies are fixed too. Only positions change; the ledger is untouched.
 Test: `tools/tests/anomedge.py` (takes the page as its argument, `test/index.html` by default; `CHROME=` for the browser); the

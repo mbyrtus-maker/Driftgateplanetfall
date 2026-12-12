@@ -55,4 +55,5 @@
 1055_selhold.js
 1058_wpntype.js
 1061_noforges.js
-1064_anomedge.js
+1064_berthfit.js
+1070_anomedge.js
