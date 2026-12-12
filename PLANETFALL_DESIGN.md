@@ -8813,3 +8813,7 @@ the edge (5,440 m), and the host's anomaly tick moves any signal, derelict cache
 lying beyond that line in along its bearing, so saved galaxies are fixed too. Only positions change; the ledger is untouched.
 Test: `tools/tests/anomedge.py` (takes the page as its argument, `test/index.html` by default; `CHROME=` for the browser); the
 old build fails it (signals out to 6,512 m).
+
+
+### Docking ends hover (Matt, 12 Dec 2026; persistent test copy only)
+Matt: "afterburner isn't working after hover flight and neither are the w keys to speed up". The autopilot leaves you hovering off a colony's bay or pad (`652_landbays.js`), and docking from there kept `pfHover` on. The take-off animation then handed over to hover, not wing flight: W climbed instead of speeding up and hover switches the afterburner off, until X was pressed (reproduced in the test copy: after launch, W for 3 s gave a 51 m/s climb and no speed; Shift+W no afterburner). `src/persist/1073_hoverclear.js` switches hover off on docking at a colony (`coDockNow`) and on every undock, so each launch leaves in wing flight; lifting off the bare ground still starts in hover. Covers guests too (the landing animation and undock run on the guest's own client). After the fix: launch at 101 m/s level, W 107, Shift+W afterburner lit.
