@@ -1,4 +1,4 @@
-// Progress toward Ascendancy through the real galaxy server (src/persist/1286_ascprog.js; Matt, 12 Dec 2026: "Ostrava is at 27
+// Progress toward Ascendancy through the real galaxy server (src/persist/1289_ascprog.js; Matt, 12 Dec 2026: "Ostrava is at 27
 // systems but I don't see any indication of when they hit ascendancy"): a guest sees a power held back by the Devouring and why,
 // hears its clock start, the one-hour warning and the Ascendancy, and the Containment Accord holds through the Devouring.
 // usage (from the repo root, after `python3 tools/build.py --persist`):
