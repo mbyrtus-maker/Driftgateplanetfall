@@ -9402,3 +9402,12 @@ about half Varkesh's (0.28 against 0.57) and far below the Unbound's khaki and t
 near-white, so no hue applies. A company that held Rose moves to a free tile with one re-pick, as any off-set colour does. Black
 text on the dark screens is hard to read where a company's colour colours its name (a known cost of the tile Matt asked for).
 Code: `src/persist/1316_copal.js`. Test: `tools/tests/persist_copal.py`.
+
+### Storage: choose how many to store or load (Matt, 12 Dec 2026; persistent test copy only)
+Matt: "storage needs the number change as well right now its store 1 or store all". As on Fabricate ("The Fabricate screen
+holds still, and you choose how many to make"), each row of the Storage tab (your hangar or vault, an outpost's store, your own
+base's Depot store) has an amount box before Store and before Load, from 1 up to what you hold or what is stored; Store all and
+Load all stay. The box shares Fabricate's class, so the screen waits while you type, and Enter moves that amount. The server
+moves the amount through the same 'mv' action once, as "all" of exactly that many (the rest is set aside for that one call), so
+every rule on a move (a Lair's stash room, your hold's room, heavy kits, a rig raid, a colony's store) applies once, as for Store
+all, and the ledger stays exact. Code: `src/persist/1319_storqty.js`. Test: `tools/tests/persist_storqty.py`.
