@@ -8938,3 +8938,7 @@ Matt: "Add company Members as a tab in the company screen. And I need to be able
 - Everything is in `S.cmem` (keyed by the owner's pilot id: `m` members with rank, join time and draws; `inv` invites; `log`), so it is in the server save and reaches guests with the galaxy sync. The host runs every change (`cmOp`); a guest sends `{t:'cmem'}`, gets `{t:'cmr'}` back, and every pilot online gets the new roster at once (`{t:'cmst'}`).
 - **Economy rule:** pay-ins and draws are transfers between the member's credits and the owner's treasury; no goods move and the ledger stays exact.
 - Members don't yet run the owner's bases (crews, markets, building): that would be a later step if Matt wants it.
+
+
+### A player's new hull needs no materials (Matt, 12 Dec 2026)
+Matt: "Player hulls are supposed to be an exception they aren't supposed to require materials." *Superseded in "Buying a hull berths the ship you fly": the new hull's grade 1 systems no longer come from the station's Alloy Plate and Conduit, and its standard parts no longer come from your hold, Hangar or the station's stores.* The yard makes both from nothing (booked through `devLedger`, an exception now listed in `CLAUDE.md`); a hull costs credits only. A fresh starter taken when you store a ship comes the same way. The Hulls tab's note now describes berthing instead of the old trade-in. Persistent test copy only (`src/persist/1064_berthfit.js`).

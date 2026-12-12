@@ -24,6 +24,7 @@ async def main():
     chk('ledger exact before',await ev(LED)=='exact')
     hull=await ev("(()=>{const P=S.player;return YARD_IDS.find(k=>k!==P.cls&&!START_HULLS.includes(k)&&hullRatingOK(P,k)&&!DOCKS_ONLY.includes(k)&&k!=='corvette')})()")
     print('buying',hull)
+    await ev("(()=>{const c=dockCtx(),P=S.player;devLedger(()=>{for(const k in baseKit())for(const st of kitSrcs(c.storage,c.wallet,c.market))delete st[k]});return 1})()")
     s=json.loads(await ev(f"(()=>{{dockAction('hull','{hull}');return {ST}}})()"));print('after buy',json.dumps(s)[:700])
     chk('flying the new hull',s['cls']==hull,s['msg'])
     chk('new hull: grade 1 systems',all(v<=1 for v in s['tiers'].values()))
@@ -39,7 +40,7 @@ async def main():
     nb=[r for r in s['ships'] if r['cls']==hull];chk('bought hull berthed with its fit',len(nb)==1 and nb[0]['fit'] is not None)
     lg=await ev(LED);chk('ledger exact after flying the berthed ship',lg=='exact',lg)
     # a purchase that fails leaves you in your own ship
-    s=json.loads(await ev(f"(()=>{{const P=S.player;const c0=P.credits;devLedger(()=>{{P.credits=0;inv.addAll(dockCtx().market||dockCtx().storage,baseKit())}});S.ledger0=(()=>{{const l=ledger();return{{tot:l.tot,credits:l.credits}}}})();dockAction('hull','{hull}');return {ST}}})()"));print('broke',s['msg'])
+    s=json.loads(await ev(f"(()=>{{const P=S.player;const c0=P.credits;devLedger(()=>{{P.credits=0}});S.ledger0=(()=>{{const l=ledger();return{{tot:l.tot,credits:l.credits}}}})();dockAction('hull','{hull}');return {ST}}})()"));print('broke',s['msg'])
     chk('refused purchase (no credits): back in the upgraded starter',s['cls']==s0['cls'] and s['tiers'].get('weapon')==2 and s['fit']['g'][0]==2 and len(s['ships'])==1,s['msg'])
     lg=await ev(LED);chk('ledger exact after a refused purchase',lg=='exact',lg)
     # sell the berthed hull: its parts go to the Hangar
@@ -53,6 +54,8 @@ async def main():
     chk('stored ship keeps its fit',len(st)==1 and st[0]['fit'] and st[0]['fit']['g'][0]==2,s['msg'])
     chk('fresh starter at grade 1',all((g or 1)==1 for g in s['fit']['g']))
     lg=await ev(LED);chk('ledger exact after storing',lg=='exact',lg)
+    note=await ev("(()=>{dockTab='ship';renderDock();const n=[...$('dBody').querySelectorAll('.note')].map(x=>x.textContent).find(t=>/Starter hulls are free/.test(t))||'';return n})()")
+    chk('Hulls note describes berthing','berths the ship you fly' in note and 'trades a bought hull' not in note,note[:160])
     print('errors',errs[:4]);await b.close()
   print('RESULT', 'all passed' if not fails else 'FAILED: '+', '.join(fails))
 asyncio.run(main())
