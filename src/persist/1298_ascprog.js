@@ -1,4 +1,4 @@
-//@src persist/1289_ascprog.js
+//@src persist/1298_ascprog.js
 // Progress toward Ascendancy, shown and announced (Matt, 12 Dec 2026: "Ostrava is at 27 systems but I don't see any indication of
 // when they hit ascendancy"). The rule is 906_ascend.js's: hold ASC.need (24) systems for ASC.hold (4 h), never before the galaxy's
 // first day nor within a day of the last Ascendancy, never while the Devouring lasts (918_devouring.js, 975_queen21.js), and a side
@@ -65,7 +65,7 @@ function ascpChip(){const rows=ascpRows().filter(r=>r.side!=='brood');let r=rows
   return[`${nm} · ${ASC.need-Math.ceil(r.n)>0?`${ASC.need-Math.ceil(r.n)} more`:'at the line'} for the Ascendancy clock`,mine?'good':''];}
 HUD_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(ascpOn()){const el=$('hChips');if(el){
     for(const s of [...el.querySelectorAll('span.chip')])if(s.classList.contains('ascp')||/galaxy falls in/.test(s.textContent))s.remove();
-    const c=ascpChip();if(c){const sp=document.createElement('span');sp.className=`chip ${c[1]} ascp`;sp.textContent=c[0];sp.title=`Ascendancy: hold ${ASC.need} systems for ${ASC.hold/3600} hours and a power becomes the Hegemon. See the dock's Overview for every side.`;el.appendChild(sp)}}}}catch(e){}return r},'1289_ascprog');
+    const c=ascpChip();if(c){const sp=document.createElement('span');sp.className=`chip ${c[1]} ascp`;sp.textContent=c[0];sp.title=`Ascendancy: hold ${ASC.need} systems for ${ASC.hold/3600} hours and a power becomes the Hegemon. See the dock's Overview for every side.`;el.appendChild(sp)}}}}catch(e){}return r},'1298_ascprog');
 // the map's Galaxy control panel
 {const o=renderMapSide;renderMapSide=function(){const r=o.apply(this,arguments);try{if(ascpOn()){const el=$('mapSide');if(el){const h3=[...el.querySelectorAll('.h3')].find(x=>/^Galaxy control/.test(x.textContent));
     if(h3){h3.textContent=`Ascendancy · hold ${ASC.need} of ${SECTOR_DEFS.length} systems for ${ASC.hold/3600} hours`;const kv=h3.nextElementSibling;
@@ -85,7 +85,7 @@ function ascpTell(){if(NET.cl||!ascpOn()||STRAT_SIM())return;if(S.ascpAt!=null&&
     if(key==='clock'){const m=T[r.side+':m']||0;
       if(r.left<=900&&m<2){T[r.side+':m']=2;allFeed(`👑 15 minutes: ${nm} becomes the Hegemon unless it drops below ${ASC.need} systems.`,'warn')}
       else if(r.left<=3600&&m<1){T[r.side+':m']=1;allFeed(`👑 One hour: ${nm} holds ${n} systems and becomes the Hegemon in an hour unless it drops below ${ASC.need}.`,'warn')}}}}
-TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{ascpPfTick();ascpTell()}catch(e){console.error(e)}return r},'1289_ascprog');
+TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{ascpPfTick();ascpTell()}catch(e){console.error(e)}return r},'1298_ascprog');
 // the Containment Accord holds for the whole Devouring (918_devouring.js forces it; coalTick no longer drops it in between)
 {const o=coalTick;coalTick=function(){if(ascpOn()&&S.dev&&!NET.cl){if(!(S.coal&&S.coal.lead==='brood')){S.ffa=null;S.coal={lead:'brood',mem:[...FAC_IDS],since:S.T,accord:1}}return}return o.apply(this,arguments)}}
 // ---------------------------------------------------------------- player factions ascend too (Matt, 12 Dec 2026: "if I reach 24
