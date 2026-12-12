@@ -6330,6 +6330,16 @@ While a mission track plays, the short boarding clip stays quiet. Ordinary ruin 
 The tracks are re-encoded to 128 kbps and matched in loudness to the others (about -20 LUFS; the war track -18, like battle);
 credits in `CREDITS.md`. **Adding one:** an mp3 in `music/` and a line in `MUS_MIS`. Test: `tools/tests/mismusic.py`.
 
+### Ruins and wrecks music (Matt, 12 Dec 2026)
+Matt asked whether he had given walk-around events their own music: only the four mission tracks above; ruins, wrecks, bars and
+alarms had none. He then sent "Ruins and wrecks music" (Sonican's "Ancient Mystery", Pixabay #238994). On the persistent copy every
+walk aboard a wreck or into a ruin now plays `music/ruins.mp3` (`src/persist/1136_ruinmusic.js`, a last line in `MUS_MIS`, so a
+vault-hunt ship keeps the vault track): solo, with a co-op host, and in a walk the galaxy server runs for a guest (the mirror's
+mission carries `wreck:1`). As with the mission tracks, the short boarding combat loop stays quiet under it. Re-encoded to 128 kbps
+at about -20 LUFS like the others. *Superseded:* "Ordinary ruin and wreck walks and boardings keep what they had" above, for ruin
+and wreck walks on the persistent copy. Test: `tools/tests/persist_ruinmusic.py` (a guest's wreck walk on the server: the track is
+wanted, loads from `../music/`, fades in, and fades out after). The live game's `mismusic.py` is unchanged (main is frozen).
+
 ### Assassinations end in Fable's concept rooms (8 Dec 2026)
 The user: "Fable already did corporate office and throne rooms for assassinations." The run is now two stages. Stage 1 is the back-room stealth run on the station's own plan; it ends at "The throne room doors" (or "The chair's office doors"), where F slips through (`asStage2`). Stage 2 is a new `BD_SHIP` mission on Fable's room from `x_concept.js` (`cnPlan`, `H.cn` = the power or 'ceo', `H.cnM` = the maker): the antechamber, then the hall. Stage 1 ends with `M.asNext` set, so `asDone` waits for stage 2; being seen in either stage counts (`A.ident1`). In stage 2 the target takes the seated figure Fable put on the throne or behind the desk (`P.cn.target`), the elites stand at Fable's guard posts, the plan's other people are cleared away, and the plan's flames are drawn (`cnPost`). The retreat is back at the antechamber; the maintenance shaft stands by the target. `cnPlan` now takes the maker from `H.cnM` (it used the first maker). The `as_kill` jump stands you on free floor beside the seated target. Test: `tools/tests/assn.py`.
 

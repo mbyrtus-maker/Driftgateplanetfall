@@ -41164,7 +41164,7 @@ function fwDraw(H,rel,t){const Pl=H.Pl;if(!Pl||!Pl.props)return;if(!Pl._fw||Pl._
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'cd44a2c54a',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'ae469766ce',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
@@ -45923,6 +45923,14 @@ function pgSell(P,pl,v,op,id){const pay=vdPayee(pl);
   return`✓ Sold the ${pgName(e)} for ${fmt(pr)} cr.`}
 {const o=vdBuy;vdBuy=function(arg){try{const[pk,vi,key]=String(arg).split('|');if(String(key).indexOf('pg:')===0){const pl=vdPlaceK(pk),v=pl&&vdVendors(pl).find(x=>x.i===+vi);if(!v||(v.kind!=='black'&&v.kind!=='curio'))return'Nobody here buys that.';
   const rest=String(key).slice(3),j=rest.indexOf(':'),op=rest.slice(0,j),id=rest.slice(j+1);return pgSell(S.player,pl,v,op,id)}}catch(e){console.error(e);return'The deal fell through.'}return o.apply(this,arguments)}}
+
+// ============================================================ Ruins and wrecks music (Matt, 12 Dec 2026)
+// Matt's track for ruin and wreck walks ("Ruins and wrecks music": "Ancient Mystery" by Sonican, Pixabay #238994). It joins the
+// mission tracks of 889_mismusic.js (MUS_MIS): any walk aboard a wreck or into a ruin, in space or on a planet, solo, with a co-op
+// host or run for a guest by the galaxy server (the mirror's mission carries wreck:1 too). It comes last, so a vault-hunt ship
+// keeps the vault track. Streamed from music/ beside the game like the others (the persist build points it at ../music/).
+MUS_MIS.push(['ruins','../music/ruins.mp3',M=>!!M.wreck]);
+MUS_TRK.ruins='../music/ruins.mp3';
 
 //@src 17_main.js
 // ============================================================ main loop
