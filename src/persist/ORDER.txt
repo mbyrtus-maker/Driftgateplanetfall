@@ -54,3 +54,4 @@
 1052_pqueue.js
 1055_selhold.js
 1058_wpntype.js
+1061_anomedge.js
