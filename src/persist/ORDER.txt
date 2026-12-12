@@ -69,3 +69,4 @@
 1100_bcnhold.js
 1106_dresscols.js
 1109_tavbunks.js
+1112_comembers.js
