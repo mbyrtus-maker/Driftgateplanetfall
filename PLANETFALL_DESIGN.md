@@ -1140,6 +1140,7 @@ Today one field, the pilot's `faction`, does two jobs: it picks the **hull desig
 - **A crew ship destroyed is a crew lost:** the pilot and the hull leave the hangar, and you're told. Crew ships carry nothing, so a loss drops nothing and the ledger is untouched.
 - Changing a crew's job swaps its ship; crew ships don't take room from the system's ordinary traffic.
 - **Not yet:** in multiplayer, only the host's own crews fly (a guest's crews keep working abstractly).
+  *Superseded (persistent copy, 12 Dec 2026): every pilot's crews fly on the host; see "Your base, fighters and crews defend you in your own space".*
 - **Tests:** `crews.py` (in the quick suite) covers a miner, a hauler and a guard flying their jobs, a job change, a laid-up crew, a crew ship destroyed and the crew lost, no crew ships in other systems, and the ledger.
 
 ### After stage 14: base models (2 Nov 2026)
@@ -8854,3 +8855,25 @@ Matt: "Doesn't say how to survey or when its completed, no info on how to find a
   - **The Vault's echo points** were read only for the host's own Scout; the server reads them for every guest's Scout.
 - Checked and working on the server by code (server-run walks, service doors, boarding, the mystery's confrontation, ground war, dock actions in `runAs`): the rest. Not tested end to end: v_cell (whether a guest can be held and escape at all on the server), vi_secret, v_case.
 - Test: `tools/tests/persist_act2.py` (a guest through the real server: survey, ruin found, dug through the core cut, artifact sold with its collector named, chart, gear, tram, the tram fallback, a gas probe, a stealth exercise tag, capital command, the journal lines for Acts II and III; ledger exact).
+### Your base, fighters and crews defend you in your own space (Matt, 12 Dec 2026; persistent test copy only)
+Matt: "Also my base, my fighters, my hires should protect me from criminals while in my space". What happened on the server before:
+- The base's turrets fired at whatever was hostile to the 'player' side in range, judged against the server's own pilot (an idle contractor), so an outlaw flying a power's flag under a letter of marque was never a target, even while it shot at you.
+- The fighter hangar scrambled only for a hostile within 3,400 m of the depot, or when the depot itself was hit. A gang jumping you at the rocks or a gate launched nothing, and fighters went home after 20 s with nothing near the depot.
+- A player's hangar fighters were launched with the faction 'player', which has no faction record, so their first shot threw ("reading 'shot'") and they never fired.
+- Your crews never flew at all: only the host's own crews took to space (`157_crews.js`), and on the server the host is the server's pilot. Worse, a crew's off-screen mining stops while its system is open (`130_depots.js`), so a guest's miners mined nothing while the guest was in the system.
+
+Now (`src/persist/1094_basedefend.js`), in any open system where a pilot owns a base (a depot, station or colony) and is in flight there:
+- **Foes:** a criminal (an outlaw or its wing, or any Unbound ship) within 3,500 m of the pilot or the base, and any hostile ship whose target or hunt is the pilot's ship. Rebuilt every 0.4 s (`W.dfFoes`). Foes count as hostile to the base's side (`hostE`), so the turrets fire at them in range and the shots of the base, its fighters and its crews hit them, a marque outlaw included.
+- **The hangar** scrambles while there is a foe anywhere in the system, and its fighters go for the foe attacking the pilot (else the nearest); a returning fighter turns back. They now fly their owner's faction colours and fire.
+- **Crews:** every pilot's depot and colony crews fly on the host, as the host's own did (so a guest's miners also mine while the guest is there). Guards, idle crews and crews in fighting hulls go for the foes anywhere in the system; miners and haulers keep working and run for the base when hit, as before.
+- **Credit:** damage the base's turrets, fighters and crews do to a foe is credited to the base's owner (`at.gk`), so a bounty share or kill pay goes to the pilot, not to the server's pilot.
+- Docked or away, nothing changes: the base defends itself as before. Not judged as criminals: a power's ships that are not attacking you.
+- Nothing is made or moved: crew ships carry nothing (a miner's hold goes to the base as before) and fighters come from the hangar's bays. Ledger exact.
+
+Test: `tools/tests/persist_basedefend.py` (a guest through the real galaxy server: its crews fly, a raider attacking it 5 km from the depot is a foe, the hangar launches both fighters at it, the guard crew engages and the miner keeps mining, the damage is credited to the guest, a marque outlaw near it is hittable; ledger exact). `hgshort.py` and `persist_recruitnest.py` still pass. Every persist test here reports two guest-page 404s for a resource the local test server does not serve; they come up in tests this change doesn't touch too.
+
+### Players make Seeker Missiles for their depot's fighter hangar (12 Dec 2026)
+Matt: "As a player I can't build seeker missiles." A depot's hangar builds each fighter from a kit in the depot store (a Light Fighter: 2 Alloy Plate, 2 Conduit, 2 Flux Coil and 1 Seeker Missile; a Heavy Fighter 2 missiles), but nothing let a player make a missile: the Fabricator leaves munitions out (launchers reload on a cooldown, so pilots never make or trade missiles), no market sells them, and only the powers' and freeports' stockpiles assembled them (1 Conduit + 1 Iridium each). Persistent copy only (`src/persist/1097_hgmissile.js`, tests `tools/tests/hgmissile.py` and `tools/tests/persist_hgmissile.py`), at your own Depot or Station only, same recipe, so the ledger stays exact:
+- **The depot makes them itself.** While its hangar has an empty bay (and life support), the depot assembles Seeker Missiles in its store from Conduit and Iridium there, up to 2 in stock, always leaving the 2 Conduit a fighter kit needs. Put Conduit (fabricated from 3 Cuprite) and Iridium in the depot store and the hangar takes care of itself.
+- **The Fabricator** lists Seeker Missile under Components when you are docked at your own Depot or Station, drawing from your hold and the depot store and putting the missiles in the depot store. Everywhere else it still leaves munitions out.
+- The hangar's "waiting for … Seeker Missile" line now says both ways.
