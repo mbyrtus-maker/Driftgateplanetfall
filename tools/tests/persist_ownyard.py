@@ -90,6 +90,21 @@ async def body(K):
   g=await GJ("(()=>{const m=shipMesh(meshFac(W.player),W.player.cls);return JSON.stringify({cls:S.player.cls,mf:meshFac(W.player),m:(designOf('freehold','heavy')||{}).m,mesh:m===MESH['freehold:fh:heavy']})})()")
   h2=await HJ("(()=>{const P=%s,e=MP.rp.clipid1||{fac:P.faction,cls:P.cls,side:'player'};return JSON.stringify({mf:meshFac(e),cls:e.cls,ai:meshFac({fac:'player',side:'player',cls:'heavy'})})})()"%HP)
   chk('the bought Warden draws as the Freehold Warden on the guest and on the server (1304_fhmesh.js)',g['mf']=='freehold' and g['m']=='dz_warden' and g['mesh'] and h2['mf']=='freehold',{'guest':g,'server':h2})
+  # the Station's own crews (made 'player') arrive on the guest as the owner's line and draw Freehold (1307_fhrows.js)
+  ids=await HJ("JSON.stringify((WORLDS['%s']?WORLDS['%s'].ents:[]).filter(e=>e.alive&&e.mrKey==='S.%s').map(e=>e.id))"%(sid,sid,sid))
+  for _ in range(10):
+    cr=await GJ("JSON.stringify(W.ents.filter(e=>%s.includes(e.id)).map(e=>[e.id,e.cls,e.fac,meshFac(e)]))"%json.dumps(ids))
+    if cr and all(c[3]=='freehold' for c in cr):break
+    await K.wait(1000)
+  hf=await Hh("S.player.faction")
+  chk("your Station's miners draw as Freehold ships on the guest (the server's own pilot is %s)"%hf,len(ids)>0 and len(cr)==len(ids) and all(c[2]=='freehold' and c[3]=='freehold' for c in cr) and hf!='freehold',{'host':ids,'guest':cr})
+  # a destroyer the guest owns arrives as the Freehold line too, whatever side it launched under (1307_fhrows.js)
+  dd=await HJ("(()=>{const P=%s;let t;devLedger(()=>{t=makeDestroyer(P.sworn||'varkesh','%s',{},'clipid1')});const e=WORLDS['%s'].ents.find(x=>x.alive&&x.tok===t);return JSON.stringify({id:e&&e.id,side:t.side,tok:t.id})})()"%(HP,sid,sid))
+  for _ in range(10):
+    dg=await GJ("(()=>{const e=W.ents.find(x=>x.id===%s);return JSON.stringify(e?{fac:e.fac,mf:meshFac(e),m:(typeof mgMdl==='function'&&mgMdl(e))||DST.mdl[fmFac(e.fac)]||''}:null)})()"%json.dumps(dd['id']))
+    if dg and dg['mf']=='freehold':break
+    await K.wait(1000)
+  chk('a destroyer you own draws as the Freehold Arbiter on the guest',bool(dg) and dg['fac']=='freehold' and dg['mf']=='freehold' and dg['m']=='dz_arbiter',{'host':dd,'guest':dg})
   if OUT:
     # in flight: the Warden before (a power's design in Freehold paint) and after the fix
     await G("(()=>{$('dock').hidden=true;undock();return 1})()");await K.wait(4000)

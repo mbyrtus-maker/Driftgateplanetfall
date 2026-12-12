@@ -9339,5 +9339,40 @@ layer (the yard's preview too). 'freehold' (a declared faction's pilots) fell in
 heavy fighter in Freehold colours. Now a ship whose side is the Freehold line ('freehold', or 'player' while the viewer's
 `fmFac('player')` is the Freehold) draws its Freehold model whenever the line has one for its class. On the server a declared
 faction's AI crews carry side 'player' and the server's own pilot is not its founder, so they are not covered here.
+*Superseded: see "A declared faction's AI crews and capitals fly Freehold hulls" below (1307_fhrows.js covers them).*
 Code: `src/persist/1304_fhmesh.js`. Test: `tools/tests/persist_ownyard.py` (the bought Warden draws `dz_warden` on the guest and
 `meshFac` gives 'freehold' on the server; before/after pictures in `docs/pr/fhmesh/`).
+
+### A declared faction's AI crews and capitals fly Freehold hulls (Matt, 12 Dec 2026; persistent test copy only)
+Matt: "my AI should use those as well all my ships capital ships included should switch to freehold hulls when we declare a
+faction". A company's crews (its Depot's and Station's miners) are made with side and fac 'player'. On the galaxy server,
+`shipRow` (15_multiplayer_dev.js) turned fac 'player' into the server's own pilot's faction (a power), so a guest saw their own
+miners as, say, Halcyon ships, and a destroyer a declared pilot launched carried its launch side (their old power). Now a ship's
+row carries its owner's faction: the pilot who owns its base (mrKey), its fleet token (`tok.owner`) or the ship. A 'player' ship
+takes that faction whatever it is; any other ship (not Brood or Unbound) takes it when it is 'freehold'. Sides are unchanged, so
+nothing about who fights whom moves. A guest rebuilt a known ship only when its class, side or role changed, so crews met before
+declaring kept their old line; a full row whose faction differs now rebuilds it too. Drawing then goes through 1304_fhmesh.js
+(Spade, Quarry, Bedrock for miners; Marshal, Arbiter, Homestead for capitals).
+Code: `src/persist/1307_fhrows.js`. Test: `tools/tests/persist_ownyard.py` (the Station's three miners arrive on the guest as
+'freehold' while the server's pilot is Halcyon; a destroyer the guest owns, launched under Varkesh, draws `dz_arbiter`).
+
+### Company and faction colours: five tiles, each clear of every side (Matt, 12 Dec 2026; persistent test copy only)
+Matt: "Faction powers shouldn't be allowed to use the green you use for brood. You should give a tileset of allowed player
+faction colors to choose from And none of them should be 'shades' away from the other factions." The Profile's colour was a hue
+slider (361_profile.js) that kept only 25 degrees of hue from each side, so a bright green (#47e154, hue 124, the Brood's is 92)
+passed, and the Holdings palette's Gold, Lemon and Sky sat a shade from the Compact's gold, the Unbound's khaki and Halcyon's teal.
+Now a company picks one of five tiles, each 30 degrees of hue or more from every side (Halcyon 177, Varkesh 19, Ostrova 261,
+Brood 92, Unbound 50, Compact 43):
+
+| Tile | Colour | Nearest side |
+|---|---|---|
+| Crimson | #e14766 (348) | Varkesh, 31 degrees |
+| Rose | #e147a8 (322) | Ostrova, 57 |
+| Magenta | #dc47e1 (298) | Ostrova, 37 |
+| Cobalt | #4775e1 (222) | Ostrova, 38 |
+| Pearl | #e6ebf2 (near-white) | none |
+
+No two companies hold the same tile (a taken tile is marked and a save refused). A colour already off the set (the slider's, or
+an old palette colour) moves to the first free tile on its own, and that company may pick once more, even after declaring; after
+that the declared colour is fixed as before. The Holdings picker (CO_PAL) offers the same tiles. A brand with no colour reads as
+Crimson, not the Compact-like gold. Code: `src/persist/1310_copal.js`. Test: `tools/tests/persist_copal.py`.
