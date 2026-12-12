@@ -9049,7 +9049,7 @@ Matt: "what hangar doesn't have a place that tells you your current cargo." The 
 
 ### Hangar and Storage split, and parts compared with what's slotted (Matt, 12 Dec 2026; persistent test copy only)
 Matt: "Remove all cargo and vault info from hangar create a new tab called storage and list all the cargo bays hold across the galaxy and your current storage. Also list current cargo in your hangar. Need to be able to compare fitted parts on what's improving and decreasing as compared to what's currently slotted as well." Same file, `src/persist/1151_hgcargo.js`.
-- **Ship > Hangar** keeps the Your hold card (the ship's current cargo); the hangar's cargo table and "stored elsewhere" list are gone from it.
+- **Ship > Hangar** keeps the Your hold card (the ship's current cargo), under the ship's layout (Matt: "Put underneath layout."); the hangar's cargo table and "stored elsewhere" list are gone from it.
 - **Ship > Storage** (back as its own view): this station's hangar with Store and Load, as before, then **Across the galaxy**: your hold, every hangar and outpost store you have goods in (where, jumps, tonnes, value, what), and the ships berthed elsewhere.
 - **Part comparison:** every part offered for a slot (Your parts, and a slot's Fit instead list) has a line against the part in that slot now: ▲ green for better, ▼ red for worse, from the makers' traits and the grade the slot would lose (a swapped part goes in at grade 1; energy draw and lock time count as better when lower). A part of another kind says what it swaps; an empty slot says so.
 

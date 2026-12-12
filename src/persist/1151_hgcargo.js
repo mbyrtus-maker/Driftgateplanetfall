@@ -4,7 +4,7 @@
 // create a new tab called storage and list all the cargo bays hold across the galaxy and your current storage. Also list current
 // cargo in your hangar. Need to be able to compare fitted parts on what's improving and decreasing as compared to what's
 // currently slotted as well."
-//  - Ship > Hangar (dockTab 'upg'): a "Your hold" card (tonnes used of capacity, each good, the bag's count) opens the view; the
+//  - Ship > Hangar (dockTab 'upg'): a "Your hold" card (tonnes used of capacity, each good, the bag's count) sits under the ship's layout (Matt: "Put underneath layout."); the
 //    hangar's cargo table that 526_shipux.js put below the loadout is gone.
 //  - Ship > Storage (dockTab 'storage', which 526 had folded into Hangar): this station's hold/hangar table (Store/Load, as
 //    before), then "Across the galaxy": your hold, every hangar and outpost store you have goods in (jumps, tonnes, value,
@@ -33,7 +33,7 @@ function hcGalaxy(P){let h=`<div class="h3" style="margin-top:18px">Across the g
 {const o=dockTabsX;dockTabsX=function(tabs,c,P){const r=o.apply(this,arguments);try{if(HC.on&&!S.unb&&!S.training&&typeof shxOK==='function'&&shxOK(c,P)&&!shxIn&&!tabs.some(t=>t[0]==='storage'))tabs.push(['storage','Storage'])}catch(e){console.error(e)}return r}}
 {DOCKCLICK_H.on(null,o=>function(act,arg){if(act==='tab'&&arg==='storage'&&hcOK()&&shxOK(dockCtx(),S.player)){dockTab='storage';dockErr='';renderDock();return}return o.apply(this,arguments)},'1151_hgcargo');}
 {RDOCK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(!hcOK()||typeof shxIn!=='undefined'&&shxIn)return r;const P=S.player,c=dockCtx(),B=$('dBody');if(!B||!c)return r;
-  if(dockTab==='upg'){const g=B.querySelector(':scope > .shxgrid');if(g)while(g.nextSibling)g.nextSibling.remove();if(!document.getElementById('hcHold'))B.insertAdjacentHTML('afterbegin',hcHtml(P));hcCompare(B,P)}
+  if(dockTab==='upg'){const g=B.querySelector(':scope > .shxgrid');if(g)while(g.nextSibling)g.nextSibling.remove();if(!document.getElementById('hcHold'))B.insertAdjacentHTML('beforeend',hcHtml(P).replace('margin:0 0 12px','margin:18px 0 0'));hcCompare(B,P)}
   else if(dockTab==='storage'&&shxOK(c,P)){const kids=[...B.children],ci=kids.findIndex(e=>e.classList.contains('h3')&&/^Cargo/i.test(e.textContent));if(ci>0)kids.slice(0,ci).forEach(e=>e.remove());
     const h3=B.querySelector(':scope > .h3');if(h3&&/^Cargo/i.test(h3.textContent))h3.textContent=`Here at ${vaultName(P.vaultAt||P.sector)}`;
     for(const e of [...B.querySelectorAll('.h3')])if(/Stored elsewhere/i.test(e.textContent)){let n=e;while(n){const nx=n.nextSibling;n.remove();n=nx}break}
