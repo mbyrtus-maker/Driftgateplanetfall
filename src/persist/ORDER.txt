@@ -95,3 +95,5 @@
 1184_ownyard.js
 1190_basebuild.js
 1199_rename.js
+1250_rgstand.js
+1253_influence.js
