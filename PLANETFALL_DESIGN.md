@@ -9282,7 +9282,7 @@ Matt: "In the station bulid and upgrade menu it would help if for the capital sh
 - Shown even before you hold the capital right (577), so the parts can be gathered first. Display only; the ledger is untouched.
 - **Fixed along the way:** at your own base the dock's Manage tab read an empty store (store 0 t, Upgrade to a Station and the building buttons greyed out), because `1184_ownyard.js` draws every dock screen there with the Depot store lent to the Hangar. Manage is now drawn without that swap.
 
-### A power's ship turns hostile on your third hit, and you can lock it (Matt, 12 Dec 2026)
+### A ship turns hostile on your third hit, and you can lock it (Matt, 12 Dec 2026)
 Matt: "If I fire on an hit a ship like 3 times it should turn hostile. I need to be able to lock those targets. 1 or 2 hits could be a mistake." Persistent test copy only (`src/persist/1283_hitflip.js`, test `tools/tests/persist_hitflip.py`, passes over the faked link and on the real galaxy server with `DG_PERSIST=1`).
 
 **Why he couldn't lock.** A contractor's guns already hit any power's ship, and the first hit cost standing and set a minute of aggro with that power (`standHit`). On the galaxy server that aggro lived only on the server: the server's ships fought back, but the guest's own screen never heard of it, so `lockable()` refused the target ("Target a hostile first").
@@ -9292,5 +9292,7 @@ Matt: "If I fire on an hit a ship like 3 times it should turn hostile. I need to
 - The 3rd hit, or destroying the ship before it, is an attack: standing falls for the damage of all the hits (the first two included), and the power's ships fight back for the usual minute (`STAND.aggro`), refreshed by each hit. The ship is hostile and lockable.
 - A pilot already hostile to that power (aggro running, standing Hostile) and sworn pilots are not counted: every hit works as before.
 - The server sends each guest its aggro (seconds left per power) when it changes and once a second, so the guest's targeting, lock ring and missiles agree with the server. This also fixes the other aggro sources for guests: running from customs, a refused tribute, a planetfall gate launch.
+
+**Any ship (Matt, 12 Dec 2026: "Not just powers any ship.").** The same count covers an independent pilot and another company's crew ship (crews could not be hit before; your own crews still can't). On the 3rd hit that ship alone turns hostile to you for 90 s after your last hit: it shows under T, you can lock it, and it breaks off whatever it was doing to fight you while you are within 3.5 km (independents, crews and traders had their own flight that never fought; their rounds are tested against you even though their side isn't hostile to yours). Hitting an independent or a crew costs no standing and doesn't turn the Compact on you. A ship of no power (`fac` 'neutral') now fires, drawn with Halcyon's shot style. Other human pilots' ships, your own ships and drones are left as they were.
 
 The main game's `tools/tests/standing.py` (one hit draws aggro) no longer holds on the test copy; that's the change.

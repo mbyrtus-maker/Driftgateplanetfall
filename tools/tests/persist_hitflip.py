@@ -45,5 +45,32 @@ async def body(K):
   await HJ("(()=>{window._pn.alive=false;return JSON.stringify(1)})()")
   r=await spawn();k=await hit(dmg=5000)
   K.check('a ship destroyed by the first hit counts: standing lost and aggro',not k['alive'] and k['stand']<0 and k['aggro'],k)
+  # an independent pilot (Matt: "Not just powers any ship."): three hits turn that ship alone hostile; no standing, no aggro
+  r=await HJ("""(()=>{const e=MP.rp.clipid1,w=worldOf(e),P=S.pilots.clipid1;P.aggro={};P.stand.neutral=0;const I=indAll()[0];let n;inW(w,()=>{n=makeNPC('patrol','neutral','interceptor',1,{});n.indId=I?I.id:'x';n.x=e.x+300;n.y=e.y;n.z=e.z;n.vx=n.vy=n.vz=0;W.ents.push(n)});
+    const out=[];for(let i=0;i<3;i++){S.T+=1;inW(w,()=>{damageShip(n,5,'neutral',{src:e,kind:'kinetic',x:n.x,y:n.y,z:n.z},'kinetic');HF_CUR=n;out.push({n:(n.hfN.clipid1||{}).n,foe:hfFoe(n,'clipid1'),fights:hostE(n.side,e),shot:hostAt(n.side,n,e)});HF_CUR=null})}
+    window._ind=n;n.ai.frz=1;return JSON.stringify({nid:n.id,kind:hfKind(n,'clipid1'),out,aggro:hfAggroOf(P),stand:P.stand.neutral})})()""")
+  print('independent',r,flush=True)
+  o=r['out']
+  K.check('an independent counts as "ind"',r['kind']=='ind',r)
+  K.check('independent: hits 1 and 2 forgiven, hit 3 turns it hostile and it fights back',not o[0]['foe'] and not o[1]['foe'] and not o[1]['fights'] and o[2]['foe'] and o[2]['fights'] and o[2]['shot'],o)
+  K.check('independent: no standing lost and no Compact aggro',r['stand']==0 and not r['aggro'],r)
+  await K.wait(2500)
+  g=await GJ(f"(()=>{{const t=W.ents.find(x=>x.id=={json.dumps(r['nid'])});W.tgt=t?{{kind:'ship',ref:t}}:null;return JSON.stringify({{have:!!t,lock:!!lockable(W.tgt),inT:hostileList().includes(t),compact:hostile('player','neutral')}})}})()")
+  K.check('the guest can lock the independent (and T lists it) but the Compact stays friendly',g['have'] and g['lock'] and g['inT'] and not g['compact'],g)
+  # the provoked independent turns on the guest and its rounds land
+  h0=await HJ("(()=>{const e=MP.rp.clipid1,n=window._ind;e.hull=e.st.hull;e.shield=e.st.sCap;n.x=e.x+250;n.y=e.y;n.z=e.z;return JSON.stringify({h:e.hull+e.shield})})()")
+  hit=None
+  for i in range(12):
+    await K.wait(1000)
+    h=await HJ("(()=>{const e=MP.rp.clipid1,n=window._ind;n.x=e.x+250;n.y=e.y;n.z=e.z;return JSON.stringify({h:e.hull+e.shield,tgt:!!(n.ai&&n.ai.tgt===e),alive:n.alive,ind:n.indId,role:n.role})})()")
+    if h['h']<h0['h']-1:hit=h;break
+  print('fight back',h0,h,flush=True)
+  K.check('the provoked independent fires on the guest and hits',hit is not None,h)
+  # another company's crew ship: the guest's guns hit it, three hits turn it hostile; the guest's own crews are never hit
+  r=await HJ("""(()=>{const e=MP.rp.clipid1,w=worldOf(e);S.stations._hfX={pid:'otherpid',owner:'player',kind:'depot',crew:[]};S.stations._hfM={pid:'clipid1',owner:'player',kind:'depot',crew:[]};let n,m;
+    inW(w,()=>{n=makeNPC('crew','halcyon','interceptor',1,{});n.side='player';n.crewR='_hfX';m=makeNPC('crew','halcyon','interceptor',1,{});m.side='player';m.crewR='_hfM'});
+    const res={other:hfKind(n,'clipid1'),own:hfKind(m,'clipid1'),hitOther:hostAt('neutral',e,n),hitOwn:hostAt('neutral',e,m)};
+    for(let i=0;i<3;i++){S.T+=1;inW(w,()=>damageShip(n,5,'neutral',{src:e,kind:'kinetic',x:n.x,y:n.y,z:n.z},'kinetic'))}res.foe=hfFoe(n,'clipid1');delete S.stations._hfX;delete S.stations._hfM;return JSON.stringify(res)})()""")
+  K.check('another company\'s crew can be hit and turns hostile on hit 3; your own crew cannot be hit',r['other']=='co' and r['own'] is None and r['hitOther'] and not r['hitOwn'] and r['foe'],r)
   await HJ("(()=>{S.ledger0=ledger();return JSON.stringify(1)})()")
 run(body,gcls='interceptor',gfac='varkesh',gport='ew')
