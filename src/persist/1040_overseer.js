@@ -135,12 +135,23 @@ document.addEventListener('change',e=>{const t=e.target;if(!t||t.id!=='ovT')retu
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-ov="set"],[data-ov="dis"]');if(!b||b.disabled)return;e.stopPropagation();const k=b.dataset.ov;let m='';
   if(k==='set')m=ovAct('set',[($('ovName')||{}).value||'',$('ovT').value,$('ovRes').value,$('ovMode').value].map(v=>String(v).replace(/\|/g,'/')).join('|'));
   else if(k==='dis')m=ovAct('dis','');rgRerender(m)},true);
-// the report at login: shown once, when it is new
-let ovLastRep=null;
-setInterval(()=>{try{const P=S&&S.player;if(!running||!P||!P.ovRep||P.ovRep.T1===ovLastRep)return;if(ovLastRep===null&&S.T-P.ovRep.T1>600){ovLastRep=P.ovRep.T1;return}ovLastRep=P.ovRep.T1;
-  let el=$('ovRepPop');if(!el){el=document.createElement('div');el.id='ovRepPop';el.setAttribute('role','dialog');el.style.cssText='position:fixed;inset:0;z-index:61;background:rgba(4,7,11,.7);display:flex;align-items:center;justify-content:center;padding:16px';document.body.appendChild(el)}
-  el.innerHTML=`<div style="max-width:600px;width:100%;background:var(--panel,#12161c);border:1px solid rgba(240,178,74,.4);border-radius:10px;padding:16px 18px;color:var(--text,#ece4cf)">${ovRepHtml(P.ovRep,false)}<div class="act" style="justify-content:flex-end;margin-top:10px"><button class="btn pri" type="button" id="ovRepOk">Back to it</button></div></div>`;el.hidden=false;
-  $('ovRepOk').onclick=()=>{el.hidden=true}}catch(e){}},1500);
+// the reports at login, in one screen (Matt, 12 Dec 2026: "When I rejoin the ai screen pops up twice": the stand-in's report and
+// the overseer's each opened their own screen). Every fresh report (the stand-in's, the overseer's) goes into one screen; one that
+// lands while it is open joins it there. The stand-in's own popup (rgShowReport) feeds this screen instead of opening another.
+const OVP={seen:{},list:[],fresh:600};
+function ovRepKey(k,R){return k+':'+R.T1}
+function ovPopAdd(k,R){if(!R||R.T1==null)return;const key=ovRepKey(k,R);if(OVP.seen[key])return;OVP.seen[key]=1;
+  let el=$('ovRepPop');const open=el&&!el.hidden;if(!open)OVP.list=[];OVP.list.push([k,R]);
+  if(!el){el=document.createElement('div');el.id='ovRepPop';el.setAttribute('role','dialog');el.style.cssText='position:fixed;inset:0;z-index:61;background:rgba(4,7,11,.7);display:flex;align-items:center;justify-content:center;padding:16px';document.body.appendChild(el)}
+  const L=OVP.list.slice().sort((a,b)=>(a[0]==='rg'?0:1)-(b[0]==='rg'?0:1));
+  el.innerHTML=`<div style="max-width:600px;width:100%;max-height:88vh;overflow:auto;background:var(--panel,#12161c);border:1px solid rgba(240,178,74,.4);border-radius:10px;padding:16px 18px;color:var(--text,#ece4cf)">${L.map(([kk,RR])=>kk==='rg'?rgRepHtml(RR,false):ovRepHtml(RR,false)).join('<div style="height:10px"></div>')}<div class="act" style="justify-content:flex-end;margin-top:10px"><button class="btn pri" type="button" id="ovRepOk">Back to it</button></div></div>`;el.hidden=false;
+  $('ovRepOk').onclick=()=>{el.hidden=true;OVP.list=[]};const old=$('rgRepPop');if(old)old.hidden=true}
+rgShowReport=function(R){ovPopAdd('rg',R)};
+setInterval(()=>{try{const P=S&&S.player;if(!running||!P)return;
+  for(const[k,R]of[['rg',P.rgRep],['ov',P.ovRep]]){if(!R||R.T1==null||OVP.seen[ovRepKey(k,R)])continue;
+    if(S.T-R.T1>OVP.fresh){OVP.seen[ovRepKey(k,R)]=1;continue}
+    // a report the stand-in's own loop will also offer: shown here once, and the stand-in's loop then finds it seen
+    if(k==='rg')rgLastRep=R.T1;ovPopAdd(k,R)}}catch(e){}},1000);
 // ---- "Let the AI run it" (Matt, 11 Dec 2026: "Need a button to let the AI take over the company. And a button to let the AI take
 // over the faction. I may just want to fly for awhile."): one click each, on the Company screen, the Allegiance tab and the dock's
 // Home tab; the same button takes control back. The company's overseer runs while you fly (duty 'fly', with a report at the end).
