@@ -1,0 +1,110 @@
+# A guest through the real galaxy server (pkit.py) at its own Station's shipyard (Matt, 12 Dec 2026: "I should be able to buy any
+# hull at my new station", "they should all be converted to player faction looking hulls", "I get no hangar in my own station?!?!";
+# src/persist/1175_ownyard.js).
+#  - the guest builds a Lair, raises it to a Depot and a Station with a hangar and a shipyard, and declares its faction
+#  - its yard lists every hull with no Rating or Pilot level gate, each in the Freehold line (names and models)
+#  - the Hangar is there: buying a hull berths the upgraded ship it flies, at its own Station; flying the berthed ship again works
+#  - "Buy a Ram and convert" gives the Lodestar in one step
+#  - ledger exact throughout
+#   python3 tools/tests/persist_ownyard.py      (build both copies first; DG_OUT=<folder> keeps screenshots)
+import json,os,sys
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+from pkit import pkit_run
+J=json.dumps;HP="S.pilots.clipid1"
+OUT=os.environ.get('DG_OUT')
+async def body(K):
+  G,Hh,chk=K.G,K.Hh,K.check
+  async def GJ(js):return json.loads(await G(js))
+  async def HJ(js):return json.loads(await Hh(js))
+  async def shot(name,sel='#dock'):
+    if not OUT:return
+    await K.wait(1200)
+    try:
+      await G("(()=>{for(const e of document.querySelectorAll('#lvlUp,.lvlup,#plvUp,.toast'))e.remove();return 1})()")
+      el=await K.C.query_selector(sel);await el.screenshot(path=os.path.join(OUT,name),timeout=60000)
+    except Exception as e:print('  (no screenshot: %s)'%str(e)[:120],flush=True)
+  K.C.on('response',lambda r:print('  404:',r.url) if r.status==404 else None)
+  await G("(()=>{htLock=function(){};return 1})()")
+  sec=await G("S.player.sector")
+  sid=await Hh("""(()=>{const L=SECTOR_DEFS.map(d=>d.id).filter(id=>!S.stations[id]&&canBuildIn(id,'player')&&!OUT_BY_SECTOR[id]&&!DEF[id].home&&S.sectors[id].ast.some(a=>oreTotal(a)>=LAIR_B.rockMin+20&&!a.rift&&!a.comet));
+    return L.sort((a,b)=>HOP[%s][a]-HOP[%s][b])[0]})()"""%(J(sec),J(sec)))
+  await Hh("(()=>{const P=%s;P.rp=5000;coDefault(P);devLedger(()=>{inv.add(P.cargo,'frame',3);inv.add(P.cargo,'plate',6)});return 1})()"%HP)
+  await K.undock()
+  chk('flew to %s'%sid,await K.goto(sid),await G("S.player.sector"))
+  await G("""(()=>{const a=S.sectors[S.player.sector].ast.filter(r=>oreTotal(r)>=LAIR_B.rockMin+20&&!r.rift&&!r.comet)[0],p=W.player;p.x=a.x+astR(a)+150;p.y=a.y;p.z=a.z;p.vx=p.vy=p.vz=0;return 1})()""");await K.wait(2000)
+  for i in range(10):
+    if await G("(S.player.cargo.frame||0)>=1&&(S.player.cargo.plate||0)>=6"):break
+    await K.wait(500)
+  await G("lairBuildB()")
+  for i in range(16):
+    await K.wait(500)
+    if await Hh("lairsOf(%s).length>0"%HP):break
+  L=await HJ("(()=>{const L=lairsOf(%s)[0];return JSON.stringify(L?{id:L.id}:null)})()"%HP)
+  chk('Lair built',bool(L),L)
+  if not L:return
+  await Hh("(()=>{const L=lairsOf(%s)[0];L.build=Math.min(L.build,S.T);return 1})()"%HP)
+  for i in range(40):
+    if await G("(()=>{const L=(S.lairs||[]).find(x=>x.id===%d);return !!L&&!(L.build>S.T)})()"%L['id']):break
+    await K.wait(1000)
+  await K.wait(2500)
+  await G("(()=>{const L=S.lairs.find(x=>x.id===%d);lairDock(L);return 1})()"%L['id'])
+  for i in range(16):
+    await K.wait(500)
+    if await Hh("%s.docked"%HP)=='lair':break
+  await Hh("(()=>{devLedger(()=>inv.add(%s.cargo,'frame',2));return 1})()"%HP);await K.wait(1500)
+  await K.act('depotup','',3000)
+  if await Hh("%s.docked"%HP)!='station':
+    await K.undock(2500);await K.dock()
+  await Hh("(()=>{const R=S.stations[%s];devLedger(()=>{inv.addAll(R.stock,{keel:1,frame:8,seal:1,plate:120,coil:24})});return 1})()"%J(sid));await K.wait(1500)
+  await K.act('staup',sid,2500)
+  for b in('hangar','yard'):await K.act('stabld',sid+':'+b,2500)
+  bld=await Hh("JSON.stringify(S.stations[%s].bld||[])"%J(sid))
+  chk('the guest\'s Station has a hangar and a shipyard',all(x in bld for x in('hangar','yard')),bld)
+  await K.act('declare','shield:hull',3000)
+  for i in range(30):
+    if await G("S.player.faction==='freehold'"):break
+    await K.wait(1000)
+  chk('the guest leads a faction and flies the Freehold line',await G("S.player.faction==='freehold'"),await G("S.player.faction"))
+  # a low Rating and Pilot level, a Caravan with an upgraded system (worth berthing), and credits
+  await Hh("(()=>{const P=%s;devLedger(()=>{P.credits+=150000});P.rp=0;const x=pxOf(P);if(x)x.plv=2;return 1})()"%HP)
+  await K.wait(2500)
+  await K.act('hull','bulker',2500)
+  await Hh("(()=>{const P=%s;P.tiers.engine=2;return 1})()"%HP);await K.wait(2500)
+  await Hh("(()=>{S.ledger0=ledger();return 1})()")
+  # ---- the yard: every hull, Freehold names and models, no gates
+  r=await GJ("""(()=>{openDock('ship');dockTab='ship';renderDock();const o=[...document.querySelectorAll('#yardSelEl option')].map(o=>o.textContent),c=dockCtx();
+    const tabs=[...document.querySelectorAll('#dock [data-arg]')].map(b=>b.dataset.arg).filter(Boolean);
+    return JSON.stringify({opts:o,cls:S.player.cls,hulls:!!c.hulls,tabs,mdl:YARD_IDS.filter(k=>CLASSES[k]&&k!=='corvette').map(k=>[k,FAC_MDL.freehold[k]||'',$('yardPic')&&$('yardPic').dataset.fac]),cv:FAC('freehold').hulls.corvette})})()""")
+  print('yard options:',r['opts'])
+  chk('the yard lists every hull with no Rating or Pilot level gate',len(r['opts'])>=14 and not any('needs' in o for o in r['opts']),r['opts'])
+  chk('every hull is a Freehold design',all(str(m).startswith('dz_') for k,m,f in r['mdl']) and r['mdl'][0][2]=='freehold' and r['cv']=='Yeoman' and any(o.startswith('Yeoman') for o in r['opts']) and any(o.startswith('Ram') for o in r['opts']),r['mdl'])
+  await shot('1_yard_every_hull.png')
+  # ---- the Hangar at your own Station
+  r=await GJ("(()=>{dockTab='bay';renderDock();return JSON.stringify({t:$('dBody').innerText.slice(0,200)})})()")
+  chk('a Hangar tab at your own Station',len(r['t'])>20 and 'no hangar' not in r['t'],r)
+  m=await K.act('hull','heavy',3000)
+  h=await HJ("(()=>{const P=%s;return JSON.stringify({cls:P.cls,ships:(P.ships||[]).map(s=>[s.cls,s.at,s.tiers.engine])})})()"%HP)
+  chk('buying a hull at your own Station berths the upgraded Caravan there',h['cls']=='heavy' and ['bulker',sid,2] in h['ships'],{'msg':m,'host':h})
+  chk('no "keeps no hangar" refusal','keeps no hangar' not in (m or ''),m)
+  await K.wait(2000)
+  r=await GJ("(()=>{dockTab='bay';renderDock();return JSON.stringify({t:$('dBody').innerText.slice(0,400)})})()")
+  await shot('2_hangar_at_own_station.png')
+  i=await Hh("(()=>{const P=%s;let i=-1;runAs('clipid1',()=>{i=hgHere(S.player).findIndex(r=>r.cls==='bulker')});return i})()"%HP)
+  m=await K.act('bfly',str(i),3000)
+  h=await HJ("(()=>{const P=%s;return JSON.stringify({cls:P.cls,eng:P.tiers.engine,ships:(P.ships||[]).map(s=>s.cls)})})()"%HP)
+  chk('flying the berthed Caravan again at your own Station',h['cls']=='bulker' and h['eng']==2 and 'heavy' in h['ships'],{'msg':m,'host':h})
+  r=await GJ("(()=>{dockTab='bay';renderDock();const b=document.querySelector('button[data-act=\"bstore\"]');return JSON.stringify({on:!!b&&!b.disabled})})()")
+  chk('"Berth this ship here" is open at your own Station',r['on'],r)
+  l=await K.ledger('after the Hangar');chk('ledger exact after the Hangar',l=='exact',l)
+  # ---- the signature hull: said plainly, bought in one step
+  r=await GJ("(()=>{dockTab='ship';renderDock();const t=$('dBody').innerText;const i=t.indexOf('SIGNATURE')>=0?t.indexOf('SIGNATURE'):t.toLowerCase().indexOf('signature hull');return JSON.stringify({t:t.slice(i,i+600),btn:!!document.querySelector('[data-act=\"oylode\"]:not([disabled])')})})()")
+  chk('the signature section says how to get the Lodestar, with a one-step button',r['btn'] and 'no yard sells' in r['t'],r['t'][:300])
+  await G("(()=>{const e=document.querySelector('[data-act=\"oylode\"]');if(e)e.scrollIntoView();return 1})()");await shot('3_signature_hull.png')
+  m=await K.act('oylode','',4000)
+  h=await HJ("(()=>{const P=%s;return JSON.stringify({cls:P.cls,ships:(P.ships||[]).map(s=>s.cls)})})()"%HP)
+  chk('Buy a Ram and convert: the guest flies the Lodestar, the Caravan berthed',h['cls']=='lodestar' and 'bulker' in h['ships'],{'msg':m,'host':h})
+  l=await K.ledger('after the Lodestar');chk('ledger exact after the Lodestar',l=='exact',l)
+  # ---- elsewhere the gates stand: a freeport's yard still asks for Rating
+  ok=await Hh("(()=>{let r=null;runAs('clipid1',()=>{const P=S.player,d=P.docked;P.docked=null;r=hullRatingOK(P,'gunboat');P.docked=d});return r})()")
+  chk('away from your own yard the Rating gate stands',ok is False,ok)
+pkit_run(body,gport='ew')
