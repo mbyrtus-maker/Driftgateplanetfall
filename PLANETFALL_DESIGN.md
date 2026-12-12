@@ -9055,3 +9055,10 @@ Matt: "Remove all cargo and vault info from hangar create a new tab called stora
 
 ### The bag screens are journal datapads (Matt, 12 Dec 2026; persistent test copy only)
 Matt: "show me the personal inventory and drone inventory screens they should be similar in style to the journal". Built in `src/persist/1154_bagui.js` (looks and routing only). The bag key on foot opens an **Inventory** datapad in the journal's frame, header and tabs (1 to 3): **Personal** (your grid, with the picked item's card beside it: kind, size, worth, what a part fits; Fit, Rotate, Move to drone, Drop, Put down), **Drone** (the drone's grid, the same card, Move to your bag), **Aboard** (personal effects aboard your ship, with Fit and Drop). Tested in `tools/tests/persist_pgoods.py`.
+
+### Bag sizes: field packs, drone grades, and a balance for the least-used drones (Matt, 12 Dec 2026; persistent test copy only)
+Matt: "Bag size can increase with better bag grades or drone grades. The least used drones will have slightly larger cargo bags and the most used will have slightly smaller to help balance." Built in `src/persist/1157_bagsize.js`, tested through the real server in `tools/tests/persist_bagsize.py`.
+- **Your bag:** 6 wide and 4 rows, plus 1 row for each **Field pack** grade (1 to 3: 900, 2,000 and 4,000 cr, dearer at the back-room dealer). Field packs are sold on the Outfitter's new Bags tab and by back-room dealers. Like all on-foot gear they're stocked from nothing and paid in cash to the vendor's owner (the exception of 6 Dec 2026).
+- **Your drone's bag:** 4 wide, with 2 rows for each storage slot its kind has (as before), plus 1 row for every two upgrade levels bought for that drone.
+- **Balance:** every 5 minutes the server counts which drone each pilot in the galaxy flies. When the counts differ, the least-used kind gets 1 row more and the most-used kind 1 row less (never below one row), and every client is told.
+- A bag never shrinks below what's in it: the grid keeps every row an item is standing on.

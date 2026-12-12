@@ -41164,7 +41164,7 @@ function fwDraw(H,rel,t){const Pl=H.Pl;if(!Pl||!Pl.props)return;if(!Pl._fw||Pl._
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'d4cbb487b9',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'9f754a395e',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
@@ -46146,18 +46146,18 @@ function pguCard(sel,g,V,ds){if(!sel)return`<div class="jr-card"><div class="jr-
   if(sel.v)h+=`<div class="jr-s"><span>Worth about</span><b>${fmt(sel.v)} cr</b></div>`;if(pgPart(sel))h+=`<div class="jr-s"><span>${esc(pgPartWhat(sel))}</span></div>`;
   h+=`<div class="pgu-acts">`+(pgPart(sel)?`<button class="jr-b" type="button" data-lr="pgf" style="color:#7fe3a0;border-color:rgba(127,227,160,.6)">Fit it</button>`:'')+`<button class="jr-b" type="button" data-lr="pgr">Rotate</button>`+((other==='dr'&&!ds)?'':`<button class="jr-b" type="button" data-lr="pgmv">Move to ${other==='dr'?'drone':'your bag'}</button>`)+`<button class="jr-b" type="button" data-lr="pgd">Drop</button><button class="jr-b" type="button" data-lr="pgu">Put down</button></div>`;
   return h+`</div>`}
-pgHtml=function(){const V=pgView(),B=V.B,P=S.player,dD=[V.ds?PGD.drW:0,PGD.drH*V.ds],me=B.me||[],dr=B.dr||[];
+pgHtml=function(){const V=pgView(),B=V.B,P=S.player,dD=V.dm?V.dm.dr:[V.ds?PGD.drW:0,PGD.drH*V.ds],dM=V.dm?V.dm.me:PGD.me,me=B.me||[],dr=B.dr||[];
   if(PGU.tab==='dr'&&!V.ds&&!dr.length)PGU.tab='me';
   const cnt={me:me.length,dr:dr.length,fx:(V.fx||[]).length};
   const tabs=PGU.T.map(([k,n],i)=>`<button class="jr-tab${PGU.tab===k?' on':''}" type="button" data-lr="pgtab" data-arg="${k}"><span>${n}</span>${cnt[k]?`<i>${cnt[k]}</i>`:''}<s>${i+1}</s></button>`).join('');
   let body='';
   if(PGU.tab==='fx'){body=jrSec('Personal effects aboard',`<em>${V.fx.length} item${V.fx.length===1?'':'s'} · about ${fmt(pguWorth(V.fx))} cr</em>`)+(V.fx.length?V.fx.map(e=>{const k=pguCol(e);return`<div class="jr-row" style="border-left-color:${k[1]}"><span class="jr-k" style="color:${k[1]}">${pguKind(e)}</span><div class="jr-t" title="${esc(pgName(e))}">${esc(pgName(e))}<span class="jr-m"> · about ${fmt(e.v||0)} cr${pgPart(e)?' · '+esc(pgPartWhat(e)):''}</span></div>${V.adv?'':`${pgPart(e)?`<button class="jr-b" type="button" data-lr="pgfx" data-arg="${esc(e.id)}">Fit</button>`:''}<button class="jr-b" type="button" data-lr="pgdx" data-arg="${esc(e.id)}">Drop</button>`}</div>`}).join(''):`<div class="jr-empty">Nothing aboard yet: what you bring back from walk-around adventures rides here. Sell it to a back-room dealer or a Curio broker.</div>`)}
-  else{const g=PGU.tab,L=g==='me'?me:dr,D=g==='me'?PGD.me:dD,sel=PGSEL&&me.concat(dr).find(e=>e.id===PGSEL);
+  else{const g=PGU.tab,L=g==='me'?me:dr,D=g==='me'?dM:dD,sel=PGSEL&&me.concat(dr).find(e=>e.id===PGSEL);
     body=jrSec(g==='me'?'Your bag':'Your drone\'s bag',D[0]?`<em>${pguUsed(L)} / ${D[0]*D[1]} squares · about ${fmt(pguWorth(L))} cr</em>`:'')+`<div class="pgu-wrap"><div>${pguGrid(L,g,D)}</div><div class="pgu-side">${pguCard(sel,sel?(me.includes(sel)?'me':'dr'):g,V,V.ds)}<div class="jr-s dim" style="margin-top:8px"><span>Nothing here weighs a thing. ${V.adv?'Personal goods come aboard as your effects when you leave.':'Personal goods ride aboard whatever you fly.'}</span></div></div></div>`}
   const msg=dockErr?`<div class="jr-msg${/^✓/.test(dockErr)?' ok':''}">${esc(dockErr)}</div>`:'';
   return`<div class="jr jr-foot pgu"><div class="jr-hd"><div><div class="jr-ttl">Inventory</div><div class="jr-sub">Pilot gear · <b>${esc(P.name||'Pilot')}</b> · ${V.adv?'<b>on an adventure</b>':'<b>on foot</b>'}${V.ds?` · drone <b>${V.ds} bay${V.ds>1?'s':''}</b>`:''}</div></div><div class="jr-hk"><kbd>1</kbd>–<kbd>3</kbd> tabs · <kbd>${esc(pgKeyName())}</kbd> close</div></div>
 <div class="jr-tabs" role="tablist">${tabs}</div><div class="jr-body">${body}</div>${msg}<div class="jr-ft" style="gap:8px"><button class="jr-b" type="button" data-lr="pgk">${PGSET?'Press a key…':`Bag key: ${esc(pgKeyName())} · change`}</button><button class="jr-b" type="button" data-lr="x">Close <kbd>${esc(pgKeyName())}</kbd></button></div></div>`};
-function pguMove(){const V=pgView(),B=V.B,all=(B.me||[]).concat(B.dr||[]),e=all.find(x=>x.id===PGSEL);if(!e)return;const g=(B.me||[]).includes(e)?'dr':'me',D=g==='me'?PGD.me:[V.ds?PGD.drW:0,PGD.drH*V.ds],L=B[g]||[];
+function pguMove(){const V=pgView(),B=V.B,all=(B.me||[]).concat(B.dr||[]),e=all.find(x=>x.id===PGSEL);if(!e)return;const g=(B.me||[]).includes(e)?'dr':'me',D=V.dm?V.dm[g]:(g==='me'?PGD.me:[V.ds?PGD.drW:0,PGD.drH*V.ds]),L=B[g]||[];
   for(let y=0;y<D[1];y++)for(let x=0;x<D[0];x++)if(pgFree(L,D,e.w,e.h,x,y,e)){pgSend('mv',e.id,g,x,y);PGU.tab=g;return}dockErr=`No room for the ${pgName(e)} in ${g==='me'?'your bag':'your drone\'s bag'}${e.w!==e.h?' (try rotating it)':''}.`}
 {const o=lrPanelAct;lrPanelAct=function(a,arg){const H=LR;if(H&&H.panel==='pgbag'){if(a==='pgtab'){PGU.tab=arg;dockErr='';lrPanelDraw();return}if(a==='pgmv'){dockErr='';try{pguMove()}catch(e){console.error(e)}lrPanelDraw();return}}return o.apply(this,arguments)}}
 {const o=lrPanelKey;lrPanelKey=function(n){const H=LR;if(H&&H.panel==='pgbag'){if(n>=1&&n<=PGU.T.length){PGU.tab=PGU.T[n-1][0];dockErr='';lrPanelDraw()}return}return o.apply(this,arguments)}}
@@ -46170,6 +46170,37 @@ try{const st=document.createElement('style');st.textContent=`
 .pgu-it.on{box-shadow:0 0 12px rgba(255,210,122,.7);color:#fff}.pgu-it span{text-shadow:0 1px 2px #000}
 .pgu-acts{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
 `;document.head.appendChild(st)}catch(e){}
+
+//@src persist/1157_bagsize.js
+// ============================================================ Bag sizes: field packs, drone grades and a balance for the least-used drones (Matt, 12 Dec 2026; persistent galaxy only)
+// Matt: "Bag size can increase with better bag grades or drone grades. The least used drones will have slightly larger cargo bags
+// and the most used will have slightly smaller to help balance."
+//  - Your bag: 6 wide, 4 rows, +1 row a Field pack grade (1 to 3), sold by the Outfitter and the back-room dealer (on-foot gear from
+//    nothing, paid in cash to the vendor's owner, as every on-foot purchase: the exception of 6 Dec 2026).
+//  - Your drone's bag: 4 wide, 2 rows a storage slot of its kind (as before), +1 row for every two upgrade levels bought for it.
+//  - Balance: the server counts the drones the galaxy's pilots fly (every 5 minutes); the least used kind gets +1 row, the most used
+//    -1 row (never under one row), only when they differ. Every client hears it.
+//  - A bag never shrinks under what is in it: the grid keeps the rows its items stand on.
+const PBZ={pack:[900,2000,4000],max:3,every:300};let PGUSE={};
+function pbzLevels(F,d){const u=(F&&F.dup&&F.dup[d])||{};let n=0;for(const k in u)n+=u[k]|0;return n}
+function pbzExtent(P,g){try{const L=(pgOf(P)[g]||[]);return L.reduce((m,e)=>Math.max(m,e.y+e.h),0)}catch(e){return 0}}
+pgDims=function(P,g){const F=P&&P.foot;if(g==='me'){const rows=PGD.me[1]+Math.min(PBZ.max,(F&&F.pack)|0);return[PGD.me[0],Math.max(rows,pbzExtent(P,'me'))]}
+  const s=pgDrStore(P);if(!s)return[0,0];const d=F.drone,rows=Math.max(1,PGD.drH*s+Math.floor(pbzLevels(F,d)/2)+(PGUSE[d]|0));return[PGD.drW,Math.max(rows,pbzExtent(P,'dr'))]};
+function pbzCount(){const c={};for(const k of BRD.drones.order)c[k]=0;for(const pid in S.pilots||{}){const F=S.pilots[pid]&&S.pilots[pid].foot;if(F&&F.drone&&c[F.drone]!=null)c[F.drone]++}
+  const v=Object.values(c),mx=Math.max(...v),mn=Math.min(...v),o={};if(mx>mn)for(const k in c)o[k]=c[k]===mn?1:c[k]===mx?-1:0;return{c,o}}
+function pbzTell(){try{for(const c of Object.values(MP.cl||{}))if(c&&c.ready)send(c.L,{t:'pguse',o:PGUSE})}catch(e){}}
+{TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(!NET.cl&&S&&(S.T-(S.pbzT||-1e9))>=PBZ.every){S.pbzT=S.T;const n=pbzCount().o;const ch=JSON.stringify(n)!==JSON.stringify(PGUSE);PGUSE=n;if(ch||Math.random()<.2)pbzTell()}}catch(e){console.error(e)}return r},'1157_bagsize');}
+{const o=clientRecv;clientRecv=function(m){if(m&&m.t==='pguse'){PGUSE=m.o||{};return}return o.apply(this,arguments)}}
+// the adventure's snapshot carries the bag sizes the server uses
+{const o=bdcSnap;bdcSnap=function(H,M){const out=o.apply(this,arguments);try{if(out&&out.wk&&out.wk.pg){const P=S.pilots[M.pid];if(P)out.wk.dm={me:pgDims(P,'me'),dr:pgDims(P,'dr')}}}catch(e){}return out}}
+{const o=pgView;pgView=function(){const V=o.apply(this,arguments);try{const H=LR,X=H&&H.mirror&&H.cg&&H.cg.wk;V.dm=X&&X.dm?X.dm:{me:pgDims(S.player,'me'),dr:pgDims(S.player,'dr')}}catch(e){V.dm={me:PGD.me,dr:[V.ds?PGD.drW:0,PGD.drH*V.ds]}}return V}}
+// Field packs at the Outfitter and the back-room dealer
+{const o=vdStock;vdStock=function(pl,v){const out=o.apply(this,arguments);try{if(v&&(v.kind==='kit'||v.kind==='black')){const F=bdFoot(),l=((F.pack|0)+1);if(l<=PBZ.max){const black=v.kind==='black';out.push({key:'pk:'+l,label:`Field pack ${l} · your bag +1 row (6×${PGD.me[1]+l})`,grp:'Bags',price:Math.round(PBZ.pack[l-1]*(black?VND.black:1)),qty:-1})}}}catch(e){console.error(e)}return out}}
+{const o=vdBuy;vdBuy=function(arg){try{const[pk,vi,key]=String(arg).split('|');if(String(key).indexOf('pk:')===0){const pl=vdPlaceK(pk),P=S.player;if(!pl)return'This vendor is not here.';const v=vdVendors(pl).find(x=>x.i===+vi);if(!v)return'This vendor is not here.';
+  const it=vdStock(pl,v).find(x=>x.key===key);if(!it)return'Not for sale here.';if(P.credits<it.price)return`You need ${fmt(it.price)} cr.`;
+  const paid=transfer('player',vdPayee(pl),it.price);if(paid!==it.price){if(paid>0)transfer(vdPayee(pl),'player',paid);return'The payment did not go through.'}
+  const F=bdFoot();F.pack=Math.min(PBZ.max,(F.pack|0)+1);return`✓ ${it.label}: ${fmt(it.price)} cr to ${sideName(vdPayee(pl))}.`}}catch(e){console.error(e);return'The deal fell through.'}return o.apply(this,arguments)}}
+try{VD_TABN.Bags='Bags'}catch(e){}
 
 //@src 17_main.js
 // ============================================================ main loop

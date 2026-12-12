@@ -84,3 +84,4 @@
 1148_salvgame.js
 1151_hgcargo.js
 1154_bagui.js
+1157_bagsize.js
