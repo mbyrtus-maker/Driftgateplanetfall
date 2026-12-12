@@ -8670,6 +8670,20 @@ Matt: "In the colony office I can't create jobs. In the depot office I can't cre
 - **Company → Jobs → Post a job** lists your colonies beside your depots under Where, with the same colony form. (The Jobs page still needs a Depot to open at all.)
 Test: `tools/tests/pjform.py` (15 checks).
 
+### Goods in whole tonnes (Matt, 11 Dec 2026; persistent test copy only)
+Matt asked why his depot store showed Ferrite 76.34104038971746 and Cuprite 78.4813243022476. A probe that caught every
+fractional write into a store, debris pool or rock found only two sources, both the Brood: `bioSpend` (the biomass upkeep,
+0.6 t a ship plus 2% rot of the excess, burned from the hive and Brood depot stores into the outer drift) and `bloomPay`
+(Bloom Node upgrades and capitals paid by a fractional mass). Brood haulers, wreck debris and the drift then re-formed the
+fractions in the rock, and every miner (your depot's Light Miners included) lifted a rock's last 0.34 t with it. The ledger
+was always exact; it just wasn't whole. In a fresh galaxy, 20 minutes in, stores already held fractions; by 4 hours 188 rocks did.
+`src/persist/1046_wholeunits.js`: `bioSpend` takes whole tonnes and carries the remainder to the next cycle (`S.bioOwe`, so the
+Brood pays its exact upkeep over time and never starves for a carried fraction); `bloomPay` is charged the mass rounded up to a
+whole tonne (at most 1 t more per upgrade or capital); `driftSeed` re-forms rock from the drift's whole tonnes only; and a sweep
+every 30 s of game time (at once on load) moves the fraction of every raw in stores, holds, vaults, haulers' loads, debris pools
+and rocks into the outer drift, which the ledger counts. Old saves are cleaned on their first tick. After the fix: 4 h off
+screen, no fractions anywhere, ledger exact, and the probe saw no fractional write at all in 2 h (the sweep had nothing to do).
+Test: `tools/tests/persist_wholeunits.js`. No war check: the Brood pays the same upkeep, and at most 1 t more per Bloom build.
 ### "Let the AI run it": one-click hand-over buttons for the company and the faction (Matt, 11 Dec 2026; persistent test copy)
 Matt: "Need a button to let the AI take over the company. And a button to let the AI take over the faction. I may just want to
 fly for awhile." (`src/persist/1040_overseer.js`)
