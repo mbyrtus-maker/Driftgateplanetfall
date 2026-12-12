@@ -1,4 +1,4 @@
-//@src persist/1136_salvgame.js
+//@src persist/1148_salvgame.js
 // ============================================================ Cutting a wreck or ruin: trace the seams, then hold the ring through the core (Matt, 12 Dec 2026; persistent galaxy only)
 // Matt: "the 'game' of salvaging wrecks has to be better than pointing at the wreck and holding a button" (he chose "Both": seams
 // for the plates and basic materials, then a moving ring for the core cut). Every dig site with a mining laser (ruins, ancient

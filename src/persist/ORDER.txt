@@ -77,4 +77,8 @@
 1127_digfast.js
 1130_ruinstory.js
 1133_pgoods.js
-1136_salvgame.js
+1136_ruinmusic.js
+1139_tavalarm.js
+1142_robotshot.js
+1145_robotstep.js
+1148_salvgame.js
