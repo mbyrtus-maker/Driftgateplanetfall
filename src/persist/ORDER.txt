@@ -63,4 +63,4 @@
 1079_hotelstreet.js
 1082_nfworld.js
 1085_hgshort.js
-1088_act2how.js
+1088_storyhow.js

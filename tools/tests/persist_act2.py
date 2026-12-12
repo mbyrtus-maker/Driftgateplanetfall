@@ -1,5 +1,5 @@
 # A guest through the real galaxy server (pkit.py): Act II "The record", step by step (Matt, 12 Dec 2026: "Doesn't say how to
-# survey or when its completed, no info on how to find a ruin, no idea what 'watch who comes for it' is"; src/persist/1088_act2how.js).
+# survey or when its completed, no info on how to find a ruin, no idea what 'watch who comes for it' is"; src/persist/1088_storyhow.js).
 # A Scout surveys a solid world and finds a ruin from low, a Medium Miner digs it out with its laser through the core cut, the
 # artifact is sold (and a collector named), a chart, on-foot gear and a tram ride count, and the journal says how for each step.
 #   python3 tools/tests/persist_act2.py     (build both copies first)
@@ -48,8 +48,10 @@ async def body(K):
   await K.wait(3500)
   f=await HJ(f"(()=>{{const s=ruById({r['id']});return JSON.stringify({{found:!!s.found.clipid1}})}})()")
   K.check('the server finds the ruin for the guest\'s Scout',f['found'],f)
-  await K.wait(1500)
-  j=await K.G("stHtml(S.player)")
+  for i in range(10):
+    await K.wait(1000)
+    j=await K.G("stHtml(S.player)")
+    if "Ruins you have found: Small ruin" in j:break
   K.check('journal: lists the ruin found',"Ruins you have found: Small ruin" in j,'')
   # ---- 3. dig: a Medium Miner with its laser, nose on the ruin from 200 m, F held; started at 97% (in the core cut)
   await K.Hh(f"(()=>{{const P={H};P.cls='prospector';P.fit={{cls:'prospector',w:['charge','mlaser','gun'],u:['land'],g:[1,1,1],ug:[1]}};P.mtool='mlaser';const e=MP.rp.clipid1;if(e){{e.st=fitStats(P);e.cls=P.cls;e.energy=e.st.eCap;e.hull=e.st.hull}}const s=ruById({r['id']});s.dig=.97;S.ledger0=ledger();return 1}})()")
@@ -109,5 +111,39 @@ async def body(K):
   await K.wait(2500)
   j=await K.G("stHtml(S.player)")
   K.check('journal: the finished steps show done','✓ Survey a solid world' in j and '✓ Find a ruin' in j,'')
+  # ======== the other acts (Matt: "check all the other acts as well")
+  # Act III open: its journal lines
+  await K.Hh(f"(()=>{{const P={H};pxOf(P).plv=6;const St=stOf(P);for(const s of ACTS[1].steps)St.done[s[0]]=St.done[s[0]]||S.T;St.acts[2]=S.T;return 1}})()")
+  await K.wait(2500)
+  j=await K.G("stHtml(S.player)")
+  for k in ('drop a probe','Rig Kit in a Heavy Hauler','Prospect job','Middle and Deep bands','sealed packet'):
+    K.check('Act III journal says how: '+k,k in j,'')
+  # a gas probe from a guest's Scout: F under the cloud tops goes to the server, the probe falls and charts the wells for them
+  await K.Hh(f"(()=>{{const P={H};P.cls='scout';P.fit=null;fitOf(P);return 1}})()");await K.wait(2000)
+  await K.G("(()=>{S.player.cls='scout';S.player.fit=null;fitOf(S.player);return 1})()")
+  await K.undock();await K.wait(2000)
+  await K.Hh("(()=>{S.ledger0=ledger();return 1})()")
+  ok=await K.goto('cv');K.check('the guest reaches the gas giant\'s system',ok,'')
+  w=await HJ("(()=>{try{prInit()}catch(e){}const L=prSites('cv').filter(s=>s.b===1&&s.m&&!s.smp);const s=L[0];return JSON.stringify(s?{x:s.x,z:s.z,i:s.i}:{none:1})})()")
+  K.check('a Middle-band well in the gas giant',w.get('x') is not None,w)
+  await hold(w['x']+400,w['z'],-240)
+  await K.wait(2500)
+  g=await GJ("(()=>{const p=W.player;return JSON.stringify({pf:pfIn(p),band:prBand(p),agl:Math.round(pfAgl(p))})})()");print('in the band:',g)
+  K.check('the guest\'s Scout is in the Middle band',g['band']==1,g)
+  await K.G("(()=>{flashMsg=null;prKey();return 1})()")
+  for i in range(10):
+    await K.wait(1000)
+    h=await HJ(f"(()=>{{const P={H},st=ACTS[2].steps.find(s=>s[0]==='iii_probe');return JSON.stringify({{gas:stSvd(P,true),ok:!!st[3](P)}})}})()")
+    if h['ok']:break
+  K.check('the server drops the guest\'s probe and charts the wells (Act III probe step)',h['ok'],h)
+  await K.G("(()=>{clearInterval(window.__hold);return 1})()")
+  await K.ledger('after the probe')
+  # a stealth exercise's clean exit, counted on the guest's own screen, reaches the server
+  await K.G("(()=>{stEv(S.player,'stclean');return 1})()");await K.wait(2500)
+  h=await HJ(f"(()=>JSON.stringify({{n:stCt({H},'stclean')}}))()");K.check('a guest\'s clean stealth exercise counts on the server',h['n']>=1,h)
+  # a courier hand-over now raises its tag; a capital a guest commands counts for them
+  h=await HJ(f"(()=>{{const P={H},st=ACTS.flatMap(a=>a.steps).find(s=>s[0]==='vii_cap');const a=!!st[3](P);S.frigates=S.frigates||[];const t={{id:'t_test',owner:'clipid1',alive:true}};S.frigates.push(t);const b=!!st[3](P);S.frigates.splice(S.frigates.indexOf(t),1);return JSON.stringify({{before:a,with:b}})}})()")
+  K.check('a capital ship a guest commands counts for Act VII',(not h['before']) and h['with'],h)
+  h=await K.Hh("String(wkGive).includes('ok:wkgive')");K.check('a courier hand-over raises the story\'s tag',h,'')
   await K.Hh(f"(()=>{{const P={H};P.docked=null;return 1}})()")
 pkit_run(body,gport='hp',gfac='halcyon')
