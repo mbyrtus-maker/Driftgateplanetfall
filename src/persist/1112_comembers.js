@@ -17,8 +17,8 @@
 // galaxy sync; the host (the galaxy server) runs every change, a guest sends {t:'cmem'}. Treasury moves are transfers between
 // the member's credits and the owner's treasury: the ledger is untouched (no goods move).
 const CMON=()=>!!(S&&S.glen==='persist'&&!S.unb&&!S.training);
-const CM_RANK=[null,{n:'Recruit',wd:0,can:'Pays into the treasury'},{n:'Associate',wd:10000,can:'Draws up to 10,000 cr a day'},{n:'Officer',wd:50000,inv:1,can:'Draws up to 50,000 cr a day · invites pilots'},
-  {n:'Director',wd:250000,inv:1,mng:3,can:'Draws up to 250,000 cr a day · invites · promotes, demotes and removes up to Officer'},{n:'Executive',wd:Infinity,inv:1,mng:4,can:'No draw limit · invites · promotes, demotes and removes up to Director'}];
+const CM_RANK=[null,{n:'Recruit',wd:0,can:'Pays into the treasury'},{n:'Associate',wd:10000,can:'Draws up to 10,000 cr a day'},{n:'Officer',wd:50000,inv:1,can:'Draws up to 50,000 cr a day · invites pilots · runs the bases'},
+  {n:'Director',wd:250000,inv:1,mng:3,can:'Draws up to 250,000 cr a day · invites · runs the bases · promotes, demotes and removes up to Officer'},{n:'Executive',wd:Infinity,inv:1,mng:4,can:'No draw limit · invites · runs the bases · promotes, demotes and removes up to Director'}];
 const CM_OWNER=6,CM_MAX=24,CM_DAY=86400;
 function cmData(){if(!S.cmem||typeof S.cmem!=='object')S.cmem={};return S.cmem}
 function cmMe(){return pkeyOf(S.player)}
