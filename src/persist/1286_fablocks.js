@@ -1,4 +1,4 @@
-//@src persist/1283_fablocks.js
+//@src persist/1286_fablocks.js
 // ============================================================ The Fabricate screen says what a locked recipe needs (Matt, 12 Dec 2026; persistent galaxy only)
 // Matt: "I can't seem to build compact seals or seeker missiles in fabrication, am I missing a module or something?"
 // Nothing was missing from his Station (no module, level or building gates Fabricate at a dock). Two things:
@@ -41,4 +41,4 @@ function fblPatch(){if(dockTab!=='fab'||S.unb||S.training)return;const B=$('dBod
   const shown=new Set([...tb.querySelectorAll('button[data-act="make"]')].map(b=>String(b.dataset.arg||'').split(':')[0]));
   const add=[...FP_ONLY].filter(k=>ITEMS[k]);if(!shown.has('missile'))add.push('missile');
   tb.insertAdjacentHTML('beforeend',add.sort(byName).map(k=>fblRow(k,c,srcs,fblWhy(k,c))).join(''))}
-RDOCK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{fblPatch()}catch(e){console.error(e)}return r},'1283_fablocks');
+RDOCK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{fblPatch()}catch(e){console.error(e)}return r},'1286_fablocks');

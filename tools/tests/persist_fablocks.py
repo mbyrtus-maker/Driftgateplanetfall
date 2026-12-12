@@ -1,6 +1,6 @@
 # A guest through the real galaxy server (pkit.py) at its own Station set up like Matt's at Cinder Reach (12 Dec 2026: Life
 # Support 2, Defence 1, Armour 2, Hangar 1, no Production; Iridium and Cuprite in the store, no Conduit). "I can't seem to build
-# compact seals or seeker missiles in fabrication, am I missing a module or something?" (src/persist/1283_fablocks.js)
+# compact seals or seeker missiles in fabrication, am I missing a module or something?" (src/persist/1286_fablocks.js)
 #  - Components lists Compact Seal and Calibration Matrix, locked, with "buy it at a Freeport"
 #  - Seeker Missile is listed at your own Station (it had vanished: 1184_ownyard.js hid it while drawing), greyed, and says it is
 #    short a Conduit that can be made here from Cuprite

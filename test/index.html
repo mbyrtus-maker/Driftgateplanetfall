@@ -41164,7 +41164,7 @@ function fwDraw(H,rel,t){const Pl=H.Pl;if(!Pl||!Pl.props)return;if(!Pl._fw||Pl._
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'84597fbcf4',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'dab4812c98',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
@@ -47082,7 +47082,19 @@ bbCaps=function(P,R){if(!hasB(R,'yard'))return'';const srcs=[P.cargo,R.stock],ri
 // it is drawn without the swap (OY.depth makes oyRun a pass-through).
 {RDOCK_H.on(null,o=>function(){if(typeof OY==='object'&&typeof dockTab!=='undefined'&&dockTab==='manage'){OY.depth++;try{return o.apply(this,arguments)}finally{OY.depth--}}return o.apply(this,arguments)},'1280_capparts');}
 
-//@src persist/1283_fablocks.js
+//@src persist/1283_ownship.js
+// ============================================================ "Ship here" to your own base (Matt, 12 Dec 2026; persistent galaxy only)
+// Matt, at his own Station: "When I click 'Ship here' from a vault elsewhere I get: Can't ship from there: Goods ship only to a
+// station with your hangar." PR 177 (1184_ownyard.js) let your own base's Hangar use its Depot store, but the shipping order
+// (`shipv`) still ran without it, so shipQuote's vault check refused. Now the order runs the same way as the Hangar's actions,
+// and a shipment bound for a base you own lands in its Depot store (where the dock shows your goods), not in a vault of yours
+// there that no screen opens. Ledger: unchanged (goods only change places).
+{DOCK_ACT.on(['shipv'],o=>function(act,arg){const P=S.player;if(act!=='shipv'||!oyBase(P))return o.apply(this,arguments);return oyRun(P,()=>o.apply(this,arguments))},'1283_ownship');}
+function osBase(P,sid){const R=sid&&S.stations[sid];return R&&R.owner==='player'&&(R.pid||'me')===pkeyOf(P)&&R.stock?R:null}
+{const o=shipArrive;shipArrive=function(t){try{const w=t&&t.own;if(w&&!w.wk&&typeof w.to==='string'&&!w.to.startsWith('o:')){const P=isMe(w.k)?S.player:S.pilots&&S.pilots[w.k],R=P&&osBase(P,w.to);
+    if(R){const what=haulWhat(t);inv.addAll(R.stock,t.load);t.load={};keyFeed(w.k,`📦 Your shipment reached ${R.name}'s Depot store: ${what}.`,'good');return}}}catch(e){console.error(e)}return o.apply(this,arguments)}}
+
+//@src persist/1286_fablocks.js
 // ============================================================ The Fabricate screen says what a locked recipe needs (Matt, 12 Dec 2026; persistent galaxy only)
 // Matt: "I can't seem to build compact seals or seeker missiles in fabrication, am I missing a module or something?"
 // Nothing was missing from his Station (no module, level or building gates Fabricate at a dock). Two things:
@@ -47125,7 +47137,7 @@ function fblPatch(){if(dockTab!=='fab'||S.unb||S.training)return;const B=$('dBod
   const shown=new Set([...tb.querySelectorAll('button[data-act="make"]')].map(b=>String(b.dataset.arg||'').split(':')[0]));
   const add=[...FP_ONLY].filter(k=>ITEMS[k]);if(!shown.has('missile'))add.push('missile');
   tb.insertAdjacentHTML('beforeend',add.sort(byName).map(k=>fblRow(k,c,srcs,fblWhy(k,c))).join(''))}
-RDOCK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{fblPatch()}catch(e){console.error(e)}return r},'1283_fablocks');
+RDOCK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{fblPatch()}catch(e){console.error(e)}return r},'1286_fablocks');
 
 //@src 17_main.js
 // ============================================================ main loop

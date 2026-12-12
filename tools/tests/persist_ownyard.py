@@ -104,6 +104,24 @@ async def body(K):
   h=await HJ("(()=>{const P=%s;return JSON.stringify({cls:P.cls,ships:(P.ships||[]).map(s=>s.cls)})})()"%HP)
   chk('Buy a Ram and convert: the guest flies the Lodestar, the Caravan berthed',h['cls']=='lodestar' and 'bulker' in h['ships'],{'msg':m,'host':h})
   l=await K.ledger('after the Lodestar');chk('ledger exact after the Lodestar',l=='exact',l)
+  # ---- "Ship here" from a vault elsewhere to your own Station (1283_ownship.js): ordered, and it lands in the Depot store
+  await Hh("(()=>{const P=%s;devLedger(()=>{P.vaults=P.vaults||{};inv.add(P.vaults.ew=P.vaults.ew||{},'fe',20)});return 1})()"%HP);await K.wait(2500)
+  st0=await Hh("invMass(S.stations[%s].stock)"%J(sid))
+  await Hh("(()=>{window._osFeed=[];const o=keyFeed;keyFeed=function(k,m){if(k==='clipid1')_osFeed.push(String(m));return o.apply(this,arguments)};return 1})()")
+  m=await K.act('shipv','ew',3000)
+  h=await HJ("(()=>{const t=(S.traders||[]).find(t=>t.own&&t.own.k==='clipid1');return JSON.stringify(t?{to:t.own.to,load:t.load}:null)})()")
+  chk('"Ship here" to your own Station is ordered, not refused',h and h['to']==sid and 'only to a station' not in (m or ''),{'msg':m,'trader':h})
+  if h:
+    # the Compact freighter flies the route for real (the server has both systems open): wait for it to dock
+    gone=False
+    for i in range(80):
+      await K.wait(5000)
+      if not await Hh("(S.traders||[]).some(t=>t.own&&t.own.k==='clipid1')"):gone=True;break
+    st1=await Hh("invMass(S.stations[%s].stock)"%J(sid))
+    v=await Hh("JSON.stringify(Object.keys(%s.vaults||{}))"%HP)
+    fd=await Hh("(()=>{let f=false;for(const x of (_osFeed||[]))if(/Depot store/.test(x))f=true;return f})()")
+    chk('the shipment lands in your Depot store (not a hidden vault there)',gone and st1>st0 and J(sid) not in v and fd,{'arrived':gone,'before':st0,'after':st1,'vaults':v})
+    l=await K.ledger('after shipping');chk('ledger exact after shipping',l=='exact',l)
   # ---- elsewhere the gates stand: a freeport's yard still asks for Rating
   ok=await Hh("(()=>{let r=null;runAs('clipid1',()=>{const P=S.player,d=P.docked;P.docked=null;r=hullRatingOK(P,'gunboat');P.docked=d});return r})()")
   chk('away from your own yard the Rating gate stands',ok is False,ok)
