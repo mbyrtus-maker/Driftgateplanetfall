@@ -109,3 +109,4 @@
 1298_ascprog.js
 1301_ovfit.js
 1304_subtabs.js
+1307_cotabopen.js
