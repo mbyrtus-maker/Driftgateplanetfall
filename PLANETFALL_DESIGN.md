@@ -8788,3 +8788,13 @@ since 9 Dec is kept at its peak.
   Brood) both times. Median hour a power reached tier 3: before Halcyon 1, Varkesh 6, Ostrova 2; after 4, 4 and 2 (the forge
   race no longer hands one power tier 3 in the first hour). At 12 galaxies the spread is within noise (about ±14 points); a
   20-galaxy PC run is the real check.
+### Unknown signals lie inside the space edge (12 Dec 2026)
+Matt: "I scanned an anomaly (it still pushed me away, it loaded as derelict cargo and a hulk) but I could not close with either,
+it kept shoving me back." The cause was the space edge, not the signal: `anomPos` put a signal 700 to 1,800 m past the outermost
+gate, and in every quiet system the gates stand 4,500 to 4,700 m out, so most signals (and the cache or hulk each opens into, at
+the same spot) lay beyond the edge at 3,300 × SPACE = 5,940 m, where `physics()` pulls every ship back toward the centre at
+400 m/s². Persistent build, `src/persist/1070_anomedge.js`: a signal now spawns between its old inner bound and 500 m inside
+the edge (5,440 m), and the host's anomaly tick moves any signal, derelict cache or anomaly hulk (with its cut points) already
+lying beyond that line in along its bearing, so saved galaxies are fixed too. Only positions change; the ledger is untouched.
+Test: `tools/tests/anomedge.py` (takes the page as its argument, `test/index.html` by default; `CHROME=` for the browser); the
+old build fails it (signals out to 6,512 m).
