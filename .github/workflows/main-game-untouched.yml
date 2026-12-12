@@ -1,0 +1,16 @@
+# Fails a pull request that changes the deprecated main game's files (Matt, 12 Dec 2026). Only the persistent test copy
+# (src/persist/, test/index.html) is developed now. A PR Matt has agreed may change the main game can carry the label
+# "main-game-ok" to skip this check.
+name: Main game untouched
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+jobs:
+  check:
+    if: ${{ !contains(github.event.pull_request.labels.*.name, 'main-game-ok') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: sh tools/check_main_untouched.sh origin/${{ github.base_ref }}
