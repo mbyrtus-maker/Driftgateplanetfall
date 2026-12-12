@@ -17,7 +17,7 @@ async def body(K):
   # not declared: the block shows, locked, with why
   g=await J("JSON.stringify({h:alDetail(S.player,'halcyon'),d:allegianceHtml(S.player)})")
   b0=g['h'][g['h'].find('data-co="audreq"'):][:80]
-  K.check('Company Allegiance: the Audience block shows, locked, saying why','data-co="audreq"' in g['h'] and 'disabled' in b0 and 'heads of declared factions' in g['h'],g['h'][-600:])
+  K.check('Company Allegiance: the Audience block shows, locked, saying why','data-co="audreq"' in g['h'] and 'disabled' in b0 and 'head and officers of a declared faction' in g['h'],g['h'][-600:])
   x=await J("(()=>{const c=dockCtx(),R=S.stations[S.player.sector];return JSON.stringify({dk:S.player.docked,fi:FAC_IDS.includes('halcyon'),sec:S.player.sector,R:R?[R.sid,R.owner,R.name]:null,cs:c&&c.station?[c.station.sid,c.station.owner,c.station.name]:Object.keys(c||{}).slice(0,12),keys:Object.keys(S.stations).slice(0,8),c:!!c,a:c?audHtml(c,S.player):'',sw:S.player.sworn})})()")
   K.check('the dock Allegiance tab says audiences need a declared faction','heads of factions' in g['d'],[x,g['d'][:300]])
   # the server makes the guest the head of a declared faction, the leader flying
