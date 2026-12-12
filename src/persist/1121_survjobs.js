@@ -34,7 +34,7 @@ function svjTick(){if(NET.cl||!S||S.training||!S.pres||!S.econ)return;const Q=sv
     if(!C.length)continue;let x=Math.random()*C.reduce((a,c)=>a+c.w,0),c=C[0];for(const o of C){x-=o.w;if(x<=0){c=o;break}}
     const a=Math.random()*TAU,d=Math.random()*SVJ.off,h=svjHops(home,c.sid);
     L.push({id:Q.n++,f,sid:c.sid,i:c.s.i,x:Math.round(c.s.x+Math.cos(a)*d),z:Math.round(c.s.z+Math.sin(a)*d),r:SVJ.areaR,pay:SVJ.pay+SVJ.payHop*h,T0:T,until:T+SVJ.life,taker:null})}}
-{TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{svjTick()}catch(e){console.error(e)}return r},'1118_survjobs');}
+{TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{svjTick()}catch(e){console.error(e)}return r},'1121_survjobs');}
 // the old contract is not posted any more
 {const o=pjxAdd;pjxAdd=function(j){if(j&&j.kind==='survey')return null;return o.apply(this,arguments)}}
 // ---- taking and dropping (host; a guest's click goes to the server as an act)
@@ -45,7 +45,7 @@ function svjTake(P,id){const j=svjById(id);if(!j)return'That job is over.';const
   return`✓ Survey job taken for ${FACTIONS[j.f].name}. ${svjHow(j)}${PR_SCOUT.has(P.cls)?'':' You are not in a Scout: only a Scout can read the ground.'}`}
 function svjDrop(P,id){const j=svjById(id);if(!j||j.taker!==pkeyOf(P))return'That job isn\'t yours.';j.taker=null;j.until=Math.max(j.until,S.T+300);return'Survey job dropped: it\'s back on the board.'}
 {DOCK_ACT.on(['svjtake','svjdrop'],o=>function(act,arg){if(act!=='svjtake'&&act!=='svjdrop')return o.apply(this,arguments);if(NET.cl){netSend({t:'act',act,arg});return}
-  dockErr=act==='svjtake'?svjTake(S.player,arg):svjDrop(S.player,arg);try{renderDock()}catch(e){}},'1118_survjobs');}
+  dockErr=act==='svjtake'?svjTake(S.player,arg):svjDrop(S.player,arg);try{renderDock()}catch(e){}},'1121_survjobs');}
 // ---- the Jobs board
 {JOBS_H.on(null,o=>function(c,P){const out=o.apply(this,arguments);try{if(S.training||S.unb||!c||c.kind==='rig')return out;const k=pkeyOf(P);
   for(const j of svjL()){const mine=j.taker===k,hop=svjHops(P.sector,j.sid);if(!mine&&(j.taker||hop>SVJ.near||!(c.owner===j.f||c.owner==='neutral')))continue;
@@ -54,7 +54,7 @@ function svjDrop(P,id){const j=svjById(id);if(!j||j.taker!==pkeyOf(P))return'Tha
     if(mine){title='★ '+title+' (yours)';need=PR_SCOUT.has(P.cls)?'':'Needs a Scout: only a Scout can read the ground.'}
     out.push({id:'svj:'+j.id,by:j.f,sid:j.sid,ty:'scout',title:esc(title),sub:esc(sub),hops:hop,where,payN:j.pay,pay:`${fmt(j.pay)} cr`,need,
       btn:mine?['croute',j.sid,'Set course']:['svjtake',j.id,'Take job'],btn2:mine?['svjdrop',j.id,'Drop job']:null,
-      detail:()=>`<p class="note" style="margin:0">${esc(svjHow(j))}</p>`})}}catch(e){console.error(e)}return out},'1118_survjobs');}
+      detail:()=>`<p class="note" style="margin:0">${esc(svjHow(j))}</p>`})}}catch(e){console.error(e)}return out},'1121_survjobs');}
 // ---- in flight: the scan (runs inside prSurveyTick, which the host runs for its own ship and the server for every guest's)
 function svjScan(){const p=W&&W.player,P=S.player;if(NET.cl||!p||!P||P.docked||W.dead||!pfIn(p)||!pfSolid(W.sid))return;const L=svjMine(P).filter(j=>j.sid===W.sid);if(!L.length)return;
   if(!prScout()){if((p.svjNag||0)<W.t){p.svjNag=W.t+20;if(L.some(j=>hyp(p.x-j.x,p.z-j.z)<=j.r))flash('Survey area: only a Scout can read the ground.',true)}return}

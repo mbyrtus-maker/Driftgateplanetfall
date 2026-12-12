@@ -41164,7 +41164,7 @@ function fwDraw(H,rel,t){const Pl=H.Pl;if(!Pl||!Pl.props)return;if(!Pl._fw||Pl._
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'a940839973',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'c6b7f7e5d6',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
@@ -45512,6 +45512,31 @@ function cmoWith(fn){if(CMO_SW)return fn();const own=cmPil(cmAs),o0=S.player;if(
       const btn=`<div class="uxgoal" style="margin:0 0 10px"><span style="flex:1">As ${esc(CM_RANK[cmRankIn(mem,me)].n)} you run ${esc(cmCoName(mem))}'s bases: crews, markets, jobs, upgrades and buildings, paid from its treasury.</span><button class="btn sm pri" type="button" data-co="cmorun" data-arg="${esc(mem)}">Run ${esc(cmCoName(mem))}'s bases</button></div>`;
       const i=h.indexOf('<div class="act" style="margin:0 0 8px;display:flex');h=i>=0?h.slice(0,i)+btn+h.slice(i):h+btn}}catch(e){console.error(e)}return h}}
 
+//@src persist/1118_baydock.js
+// ==== A guest docks at any of a colony's pads, the far tower bays too (Matt, 12 Dec 2026: "At Thalassa, attempting to dock at
+// exchange bay it flashes like I'm going to dock and then kicks me out again. Tried quitting and coming back same thing";
+// persistent test copy only)
+// The server checked a guest's colony landing (hDock, 607_hotel.js) against coPos(colony), which on the server is the
+// Spaceport: the guest's own pad lives in the guest's W.coPadI, never sent. A City's or a Metropolis's Shipyard and Exchange
+// bays stand in towers out in the midtown, often more than the 2.5 km allowed from the Spaceport (a Metropolis's Exchange bay
+// about 3.5 km), so the server answered 'nodock' and the guest's screen dropped back into flight after the fly-in.
+// Now the guest says which pad it landed at (its W.coPadI: the server's syncs reset S.player.colPad, which the server never
+// had), and the server takes the landing if the guest's ship is within 2.5 km of that pad
+// (or, where the server has no layout built for the colony, within the colony's built-up radius plus 2.5 km of its centre,
+// where every pad and bay stands). The server keeps the pad (P.colPad), so the guest's actions there are that pad's (the
+// Exchange's contracts, the Shipyard's refit), and undocking clears it.
+{const o=netSend;netSend=function(m,fast){try{if(m&&m.t==='dock'&&m.d==='col'&&S&&S.player)m.pad=W&&W.coPadC===m.col&&W.coPadI?W.coPadI:(S.player.colPad||0)}catch(e){}return o.apply(this,arguments)}}
+// where pad i of colony C stands, or null when the server has not laid the colony out
+function bdPad(C,i){try{const L=CO_L[C.id];if(!L||!L.grid)return null;const P=coPads(C);return P[i]||null}catch(e){return null}}
+{const o=hDock;hDock=function(c,m){if(!(S&&S.glen==='persist'&&m&&m.d==='col'))return o.apply(this,arguments);
+  const pid=c.pid,P=S.pilots[pid],e=MP.rp[pid],C=coById(+m.col),i=Math.max(0,Math.min(3,Math.floor(+m.pad)||0));
+  let ok=!!(P&&e&&C&&C.sid===P.sector&&!(C.owner!=='player'&&hostile(P.sworn||'player',C.owner)))&&i<=C.stage;
+  if(ok){if(isFinite(+m.x)&&isFinite(+m.y)&&isFinite(+m.z)&&hyp(e.x-m.x,e.y-m.y,e.z-m.z)<2500){e.x=+m.x;e.y=+m.y;e.z=+m.z}
+    const q=bdPad(C,i);if(q)ok=d3(q,e)<CO.dockR;else ok=i===0?d3(coPos(C),e)<CO.dockR:hyp(e.x-C.x,e.z-C.z)<CO_R[C.stage]+CO.dockR}
+  if(!ok){send(c.L,{t:'nodock'});return}
+  despawnRP(pid,true);P.docked='col';P.colId=C.id;P.colPad=i;P.vx=P.vy=P.vz=0;delete MP.inp[pid];if(MP.hook)delete MP.hook[pid];netRoster()}}
+{const o=hUndock;hUndock=function(pid,m){const P=S&&S.pilots&&S.pilots[pid];if(P&&P.docked==='col')P.colPad=0;return o.apply(this,arguments)}}
+
 // ============================================================ Survey jobs: a marked area where a scan is sure to find a deposit (Matt, 12 Dec 2026)
 // "For doing a sweep for prospecting that needs to be a job that identifies an area that you can scan to successfully find one,
 // just randomly flying over a colony takes a long time." "Then update the story with those extra steps." Persistent galaxy only.
@@ -45548,7 +45573,7 @@ function svjTick(){if(NET.cl||!S||S.training||!S.pres||!S.econ)return;const Q=sv
     if(!C.length)continue;let x=Math.random()*C.reduce((a,c)=>a+c.w,0),c=C[0];for(const o of C){x-=o.w;if(x<=0){c=o;break}}
     const a=Math.random()*TAU,d=Math.random()*SVJ.off,h=svjHops(home,c.sid);
     L.push({id:Q.n++,f,sid:c.sid,i:c.s.i,x:Math.round(c.s.x+Math.cos(a)*d),z:Math.round(c.s.z+Math.sin(a)*d),r:SVJ.areaR,pay:SVJ.pay+SVJ.payHop*h,T0:T,until:T+SVJ.life,taker:null})}}
-{TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{svjTick()}catch(e){console.error(e)}return r},'1118_survjobs');}
+{TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{svjTick()}catch(e){console.error(e)}return r},'1121_survjobs');}
 // the old contract is not posted any more
 {const o=pjxAdd;pjxAdd=function(j){if(j&&j.kind==='survey')return null;return o.apply(this,arguments)}}
 // ---- taking and dropping (host; a guest's click goes to the server as an act)
@@ -45559,7 +45584,7 @@ function svjTake(P,id){const j=svjById(id);if(!j)return'That job is over.';const
   return`✓ Survey job taken for ${FACTIONS[j.f].name}. ${svjHow(j)}${PR_SCOUT.has(P.cls)?'':' You are not in a Scout: only a Scout can read the ground.'}`}
 function svjDrop(P,id){const j=svjById(id);if(!j||j.taker!==pkeyOf(P))return'That job isn\'t yours.';j.taker=null;j.until=Math.max(j.until,S.T+300);return'Survey job dropped: it\'s back on the board.'}
 {DOCK_ACT.on(['svjtake','svjdrop'],o=>function(act,arg){if(act!=='svjtake'&&act!=='svjdrop')return o.apply(this,arguments);if(NET.cl){netSend({t:'act',act,arg});return}
-  dockErr=act==='svjtake'?svjTake(S.player,arg):svjDrop(S.player,arg);try{renderDock()}catch(e){}},'1118_survjobs');}
+  dockErr=act==='svjtake'?svjTake(S.player,arg):svjDrop(S.player,arg);try{renderDock()}catch(e){}},'1121_survjobs');}
 // ---- the Jobs board
 {JOBS_H.on(null,o=>function(c,P){const out=o.apply(this,arguments);try{if(S.training||S.unb||!c||c.kind==='rig')return out;const k=pkeyOf(P);
   for(const j of svjL()){const mine=j.taker===k,hop=svjHops(P.sector,j.sid);if(!mine&&(j.taker||hop>SVJ.near||!(c.owner===j.f||c.owner==='neutral')))continue;
@@ -45568,7 +45593,7 @@ function svjDrop(P,id){const j=svjById(id);if(!j||j.taker!==pkeyOf(P))return'Tha
     if(mine){title='★ '+title+' (yours)';need=PR_SCOUT.has(P.cls)?'':'Needs a Scout: only a Scout can read the ground.'}
     out.push({id:'svj:'+j.id,by:j.f,sid:j.sid,ty:'scout',title:esc(title),sub:esc(sub),hops:hop,where,payN:j.pay,pay:`${fmt(j.pay)} cr`,need,
       btn:mine?['croute',j.sid,'Set course']:['svjtake',j.id,'Take job'],btn2:mine?['svjdrop',j.id,'Drop job']:null,
-      detail:()=>`<p class="note" style="margin:0">${esc(svjHow(j))}</p>`})}}catch(e){console.error(e)}return out},'1118_survjobs');}
+      detail:()=>`<p class="note" style="margin:0">${esc(svjHow(j))}</p>`})}}catch(e){console.error(e)}return out},'1121_survjobs');}
 // ---- in flight: the scan (runs inside prSurveyTick, which the host runs for its own ship and the server for every guest's)
 function svjScan(){const p=W&&W.player,P=S.player;if(NET.cl||!p||!P||P.docked||W.dead||!pfIn(p)||!pfSolid(W.sid))return;const L=svjMine(P).filter(j=>j.sid===W.sid);if(!L.length)return;
   if(!prScout()){if((p.svjNag||0)<W.t){p.svjNag=W.t+20;if(L.some(j=>hyp(p.x-j.x,p.z-j.z)<=j.r))flash('Survey area: only a Scout can read the ground.',true)}return}

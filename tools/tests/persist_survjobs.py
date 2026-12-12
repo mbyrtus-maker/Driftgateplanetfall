@@ -1,5 +1,5 @@
 # A guest through the real galaxy server (pkit.py): survey jobs with a marked area (Matt, 12 Dec 2026: "for doing a sweep for
-# prospecting that needs to be a job that identifies an area that you can scan to successfully find one"; src/persist/1118_survjobs.js).
+# prospecting that needs to be a job that identifies an area that you can scan to successfully find one"; src/persist/1121_survjobs.js).
 # The powers post survey jobs; the guest sees one on the Jobs board, takes it (Act II's new "Take a survey job" step counts),
 # flies a Scout low inside the marked ring over a deposit another pilot already charted, and the server charts it for the
 # guest and pays from the power's treasury; the survey step counts, the ledger stays exact. A deposit charted by someone else
