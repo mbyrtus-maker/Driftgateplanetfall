@@ -6330,6 +6330,47 @@ While a mission track plays, the short boarding clip stays quiet. Ordinary ruin 
 The tracks are re-encoded to 128 kbps and matched in loudness to the others (about -20 LUFS; the war track -18, like battle);
 credits in `CREDITS.md`. **Adding one:** an mp3 in `music/` and a line in `MUS_MIS`. Test: `tools/tests/mismusic.py`.
 
+### Ruins and wrecks music (Matt, 12 Dec 2026)
+Matt asked whether he had given walk-around events their own music: only the four mission tracks above; ruins, wrecks, bars and
+alarms had none. He then sent "Ruins and wrecks music" (Sonican's "Ancient Mystery", Pixabay #238994). On the persistent copy every
+walk aboard a wreck or into a ruin now plays `music/ruins.mp3` (`src/persist/1136_ruinmusic.js`, a last line in `MUS_MIS`, so a
+vault-hunt ship keeps the vault track): solo, with a co-op host, and in a walk the galaxy server runs for a guest (the mirror's
+mission carries `wreck:1`). As with the mission tracks, the short boarding combat loop stays quiet under it. Re-encoded to 128 kbps
+at about -20 LUFS like the others. *Superseded:* "Ordinary ruin and wreck walks and boardings keep what they had" above, for ruin
+and wreck walks on the persistent copy. Test: `tools/tests/persist_ruinmusic.py` (a guest's wreck walk on the server: the track is
+wanted, loads from `../music/`, fades in, and fades out after). The live game's `mismusic.py` is unchanged (main is frozen).
+
+### Tavern music and Matt's alarm (Matt, 12 Dec 2026)
+Matt sent "Low volume tavern music" (MonumeMusic, "Cyberpunk", Pixabay #603951) and "Alarms" (jeremayjimenez, "Greece EAS alarm",
+Pixabay #451404). Persistent copy only (`src/persist/1139_tavalarm.js`), both streamed from `music/` like the other tracks:
+- **Tavern music:** on an ordinary walk (not a mission), in any room fitted as a tavern (a Station's or Depot's tavern, a power
+  station's lounge or mess hall, a colony's cantina), `music/tavern.mp3` takes over from the space music at `MUS_TAV.vol` (0.35) of
+  the music volume, and hands back when you leave the room. Loudness matched (about -20 LUFS) before the cut.
+- **The alarm:** `music/alarm.mp3` is decoded once the sound runs and becomes the on-foot alarm loop (`SND.b.alarmL`): a failed
+  hack, a stealth alarm, a tripwire, reinforcements. A station's red alert on foot (993) loops it too (`PF_ALM`), in place of the
+  old klaxon, which the old alarm clip had been silencing (`BD_SFX.alarm` returns early when `alarmL` exists). Until it loads, or if
+  it can't, the old sounds stay.
+- Test: `tools/tests/persist_tavalarm.py` (a guest at a power's station on the galaxy server: the tavern track plays quietly in the
+  mess hall and fades out after; the alarm decodes; a red alert loops it and the all clear stops it).
+
+### Security robots' shots and footsteps, and the torch (Matt, 12 Dec 2026)
+Three more of Matt's sounds, persistent copy only, streamed from `music/` and decoded once the sound runs (until then, or if one
+can't load, the old sound stays):
+- **Robot shot** (`music/robotshot.mp3`, DavidDumaisAudio, Pixabay #316416, trimmed to the shot; `src/persist/1142_robotshot.js`):
+  every security robot's shot on foot (`BD_SFX.robotFire`), at the shooter's distance (`bdVol`) and now **panned** left or right
+  by where it stands from the way you face (`pfPan`; the place comes from the `bdVol` call made for each shot). A guest hears the
+  server's robots the same way (the co-op shot list calls the same sound).
+- **Robot footsteps** (`music/robotstep.mp3`, audiopapkin, Pixabay #445103; `src/persist/1145_robotstep.js`): one step for every
+  `PF_RST.stride` (pi/3, about 1.05 m) a robot walks, measured from where it is drawn each frame, so the steps keep time with its
+  walk on a guest's screen too and stop when it stands; loud by distance and panned like the shot. Replaces the old clip, which came
+  every 2.2 s while a robot had a target.
+- **The torch** (`music/torch.mp3`, u_xg7ssi08yr, Pixabay #421345; one burst cut to loop without a seam): loops while the torch cuts
+  (a sealed door, a vault's lock: wherever the game sounds the torch), in place of the old crackle, and fades a moment after.
+- Test: `tools/tests/persist_tavalarm.py` (a guest on the galaxy server: the shot panned right, left and centre; a robot walking 5 m
+  steps 4 times and none standing; the torch loops while cutting and stops).
+- **Superseded:** the ruins music and tavern files were first numbered 1130 and 1133; other work took those numbers, so they are
+  `1136_ruinmusic.js` and `1139_tavalarm.js`.
+
 ### Assassinations end in Fable's concept rooms (8 Dec 2026)
 The user: "Fable already did corporate office and throne rooms for assassinations." The run is now two stages. Stage 1 is the back-room stealth run on the station's own plan; it ends at "The throne room doors" (or "The chair's office doors"), where F slips through (`asStage2`). Stage 2 is a new `BD_SHIP` mission on Fable's room from `x_concept.js` (`cnPlan`, `H.cn` = the power or 'ceo', `H.cnM` = the maker): the antechamber, then the hall. Stage 1 ends with `M.asNext` set, so `asDone` waits for stage 2; being seen in either stage counts (`A.ident1`). In stage 2 the target takes the seated figure Fable put on the throne or behind the desk (`P.cn.target`), the elites stand at Fable's guard posts, the plan's other people are cleared away, and the plan's flames are drawn (`cnPost`). The retreat is back at the antechamber; the maintenance shaft stands by the target. `cnPlan` now takes the maker from `H.cnM` (it used the first maker). The `as_kill` jump stands you on free floor beside the seated target. Test: `tools/tests/assn.py`.
 

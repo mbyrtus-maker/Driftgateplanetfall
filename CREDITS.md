@@ -28,4 +28,10 @@ Ambient space tracks in `music/`, chosen by the player. The files look like Pixa
 - `stealth.mp3` (stealth runs: sabotage, assassinations, quiet runs): "Stealth Mission (Secret Spy Music)" by DesiFreeMusic (Pixabay #570851)
 - `colony.mp3` (colony wars on foot, either side): "War Epic" by PaulYudin (Pixabay #182501)
 - `heist.mp3` (heists): "The Professor's Gambit" (heist soundtrack) by Storm (storm_library, Pixabay #223347)
+- `ruins.mp3` (ruin and wreck walks, persistent copy): "Ancient Mystery" by Sonican (Pixabay #238994)
+- `tavern.mp3` (taverns and bars on foot, quietly, persistent copy): "Cyberpunk" by MonumeMusic (Pixabay #603951)
+- `alarm.mp3` (on-foot alarms and station red alerts, persistent copy): "Greece EAS alarm" by jeremayjimenez (Pixabay #451404)
+- `robotshot.mp3` (security robots' shots on foot, persistent copy): "Sci-fi weapon laser shot 04" by DavidDumaisAudio (Pixabay #316416)
+- `robotstep.mp3` (security robots' footsteps, persistent copy): "Big robot footstep 015" by audiopapkin (Pixabay #445103)
+- `torch.mp3` (the cutting torch on foot, persistent copy): "Welding torch (multiple)" by u_xg7ssi08yr (Pixabay #421345)
 

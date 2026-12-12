@@ -41164,7 +41164,7 @@ function fwDraw(H,rel,t){const Pl=H.Pl;if(!Pl||!Pl.props)return;if(!Pl._fw||Pl._
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'cd44a2c54a',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'509409aa73',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
@@ -45923,6 +45923,83 @@ function pgSell(P,pl,v,op,id){const pay=vdPayee(pl);
   return`✓ Sold the ${pgName(e)} for ${fmt(pr)} cr.`}
 {const o=vdBuy;vdBuy=function(arg){try{const[pk,vi,key]=String(arg).split('|');if(String(key).indexOf('pg:')===0){const pl=vdPlaceK(pk),v=pl&&vdVendors(pl).find(x=>x.i===+vi);if(!v||(v.kind!=='black'&&v.kind!=='curio'))return'Nobody here buys that.';
   const rest=String(key).slice(3),j=rest.indexOf(':'),op=rest.slice(0,j),id=rest.slice(j+1);return pgSell(S.player,pl,v,op,id)}}catch(e){console.error(e);return'The deal fell through.'}return o.apply(this,arguments)}}
+
+// ============================================================ Ruins and wrecks music (Matt, 12 Dec 2026)
+// Matt's track for ruin and wreck walks ("Ruins and wrecks music": "Ancient Mystery" by Sonican, Pixabay #238994). It joins the
+// mission tracks of 889_mismusic.js (MUS_MIS): any walk aboard a wreck or into a ruin, in space or on a planet, solo, with a co-op
+// host or run for a guest by the galaxy server (the mirror's mission carries wreck:1 too). It comes last, so a vault-hunt ship
+// keeps the vault track. Streamed from music/ beside the game like the others (the persist build points it at ../music/).
+MUS_MIS.push(['ruins','../music/ruins.mp3',M=>!!M.wreck]);
+MUS_TRK.ruins='../music/ruins.mp3';
+
+// ============================================================ Tavern music and Matt's alarm (Matt, 12 Dec 2026)
+// The persistent test copy only. Two of Matt's sounds, streamed from music/ beside the game like the other tracks.
+// - "Low volume tavern music" (MonumeMusic, "Cyberpunk", Pixabay #603951): while you walk a tavern or bar (any room fitted as one:
+//   a Station's or Depot's tavern, a power station's lounge or mess, a colony's cantina) on an ordinary walk, not a mission, the
+//   tavern track takes over from the space music, at MUS_TAV.vol of the music volume, and hands back when you leave the room.
+// - "Alarms" (jeremayjimenez, "Greece EAS alarm", Pixabay #451404): the on-foot alarm (a failed hack, a stealth alarm, a tripwire,
+//   reinforcements called) loops it in place of the old siren clip (it becomes SND.b.alarmL, so the boarding code's own loop plays
+//   it, from the ship's speakers); a station's red alert on foot (993_redalert.js) loops it too, instead of the old klaxon (which
+//   the old clip silenced anyway). It loads once the sound is running; until then, or if it can't load, the old sounds stay.
+const MUS_TAV={vol:.35,rooms:['tavern','cantina']};
+MUS_TRK.tavern='../music/tavern.mp3';
+const PF_ALM={url:'../music/alarm.mp3',vol:.11,lp:1900,st:0};
+function musTav(){try{const H=LR;if(!H||!running||!H.Pl||!H.Pl.rooms)return false;if(H.bd&&H.site&&H.site.def&&H.site.def.combat)return false;
+    if(!wkPlaceH(H))return false;const R=H.Pl.rooms[H.room];return!!R&&(R.use==='tavern'||MUS_TAV.rooms.includes(H.room))&&!MZ.bad.tavern}catch(e){}return false}
+{const o=musKey;musKey=function(){if(!musMis()&&musTav())return'tavern';return o.apply(this,arguments)}}
+// the tavern track sits under the room: its volume scaled after the music tick sets it
+{const o=musRecTick;musRecTick=function(dt){const r=o.apply(this,arguments);try{const a=MZ.el.tavern;if(a)a.volume=Math.max(0,Math.min(1,a._v*AU.on.mvol/100*MUS_TAV.vol))}catch(e){}return r}}
+// Matt's alarm: decoded once the sound runs, then it stands in for the alarm loop; the red alert loops it while the alert is on
+function pfAlmLoad(){if(PF_ALM.st||!auOK())return;PF_ALM.st=1;try{fetch(PF_ALM.url).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>AU.ctx.decodeAudioData(b)).then(b=>{PF_ALM.b=b;SND.b.alarmL=b;PF_ALM.st=2},()=>{PF_ALM.st=-1})}catch(e){PF_ALM.st=-1}}
+{const o=auFrame;auFrame=function(){const r=o.apply(this,arguments);try{pfAlmLoad();if(!auOK()||!PF_ALM.b)return r;const c=AU.ctx,t=c.currentTime,H=LR;
+    const on=!!(H&&running&&AU.on.sfx&&!MUTE&&H._raOn&&!(H.bd&&H.bd.alarm));let L=PF_ALM.L;
+    if(on&&!L){const s=c.createBufferSource(),g=c.createGain(),f=c.createBiquadFilter();s.buffer=PF_ALM.b;s.loop=true;f.type='lowpass';f.frequency.value=PF_ALM.lp;f.Q.value=.6;g.gain.value=0;s.connect(f);f.connect(g);g.connect(AU.sx);s.start();L=PF_ALM.L={s,g,t0:t}}
+    if(L){L.g.gain.setTargetAtTime(on?PF_ALM.vol:0,t,on?.25:.15);if(on)L.t0=t;else if(t-L.t0>1.2){try{L.s.stop()}catch(e){}PF_ALM.L=null}}}catch(e){}return r}}
+
+// ============================================================ Security robots' shot (Matt, 12 Dec 2026)
+// The persistent test copy only. Matt's "Security robots shooting" (DavidDumaisAudio, "Sci-fi weapon laser shot 04", Pixabay
+// #316416), streamed from music/ beside the game, trimmed to its shot (about 1 s), decoded once the sound runs. Every security
+// robot's shot on foot (BD_SFX.robotFire: yours in a solo run, and what a guest hears from the server's or host's robots) plays it
+// instead of the old pitched-down laser, at the shooter's distance as before (bdVol) and now panned left or right by where the
+// robot stands from the way you face. Until it loads, or if it can't, the old shot stays.
+const PF_RBS={url:'../music/robotshot.mp3',vol:.3,st:0,rate:[.96,1.04]};
+// bdVol is asked for the shooter's place just before each shot sound: keep it, so the shot can be panned
+let PF_SPOT=null;
+{const o=bdVol;bdVol=function(x,z){PF_SPOT={x,z};return o.apply(this,arguments)}}
+function pfRbsLoad(){if(PF_RBS.st||!auOK())return;PF_RBS.st=1;try{fetch(PF_RBS.url).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>AU.ctx.decodeAudioData(b)).then(b=>{PF_RBS.b=b;PF_RBS.st=2},()=>{PF_RBS.st=-1})}catch(e){PF_RBS.st=-1}}
+// left (-1) to right (+1) of where you face (on foot you face (sin yaw, cos yaw); your right is (-cos yaw, sin yaw))
+function pfPan(x,z){const H=LR;if(!H)return 0;const dx=x-H.x,dz=z-H.z,d=Math.hypot(dx,dz);if(d<.5)return 0;return clamp((dx*-Math.cos(H.yaw)+dz*Math.sin(H.yaw))/d,-1,1)*.85}
+{const o=BD_SFX.robotFire;BD_SFX.robotFire=function(v){pfRbsLoad();const b=PF_RBS.b;if(!b||!AU.sx)return o.apply(this,arguments);
+  try{const c=AU.ctx,s=c.createBufferSource(),g=c.createGain();s.buffer=b;s.playbackRate.value=(PF_RBS.rate[0]+Math.random()*(PF_RBS.rate[1]-PF_RBS.rate[0]))*(typeof PITCH==='number'?PITCH:1);g.gain.value=PF_RBS.vol*v;
+    let n=g;if(c.createStereoPanner&&PF_SPOT){const p=c.createStereoPanner();p.pan.value=pfPan(PF_SPOT.x,PF_SPOT.z);g.connect(p);n=p}s.connect(g);n.connect(AU.sx);s.start();PF_RBS.n=(PF_RBS.n||0)+1;PF_RBS.pan=n.pan?n.pan.value:0}catch(e){return o.apply(this,arguments)}}}
+{const o=auFrame;auFrame=function(){const r=o.apply(this,arguments);try{pfRbsLoad()}catch(e){}return r}}
+
+// ============================================================ Security robots' footsteps and the cutting torch (Matt, 12 Dec 2026)
+// The persistent test copy only. Two more of Matt's sounds, streamed from music/ beside the game and decoded once the sound runs;
+// until one loads, or if it can't, the old sound stays.
+// - "Security robot footsteps" (audiopapkin, "Big robot footstep 015", Pixabay #445103): a security robot on foot thumps once for
+//   every PF_RST.stride metres it walks (its walk animation's step: wph grows 3 a metre, a step each half turn), so the steps keep
+//   time with its walk and stop when it stands. Measured from where the robot is drawn, so a guest hears the server's or host's
+//   robots in step too. Each step is as loud as the robot is near (bdVol) and panned to its side (pfPan, 1142_robotshot.js). It
+//   replaces the old step clip, which came every 2.2 s whatever the robot did.
+// - "Torch sound effect" (u_xg7ssi08yr, "Welding torch", Pixabay #421345): while the torch is cutting (a sealed door, a vault's
+//   lock: wherever the game sounds the torch), one burst of it, cut to loop without a seam, plays in place of the old crackle, and
+//   stops a moment after the cut stops.
+const PF_RST={url:'../music/robotstep.mp3',vol:.4,stride:Math.PI/3,st:0};
+const PF_TOR={url:'../music/torch.mp3',vol:.3,st:0,last:-9};
+function pfBufLoad(O){if(O.st||!auOK())return;O.st=1;try{fetch(O.url).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>AU.ctx.decodeAudioData(b)).then(b=>{O.b=b;O.st=2},()=>{O.st=-1})}catch(e){O.st=-1}}
+function pfStep(r){const c=AU.ctx,v=bdVol(r.x,r.z);if(v<.03)return;const s=c.createBufferSource(),g=c.createGain();s.buffer=PF_RST.b;s.playbackRate.value=(.95+Math.random()*.1)*(typeof PITCH==='number'?PITCH:1);g.gain.value=PF_RST.vol*v;
+  let n=g;if(c.createStereoPanner){const p=c.createStereoPanner();p.pan.value=pfPan(r.x,r.z);g.connect(p);n=p}s.connect(g);n.connect(AU.sx);s.start();PF_RST.n=(PF_RST.n||0)+1}
+{const o=BD_SFX.robotStep;BD_SFX.robotStep=function(){if(PF_RST.b)return;return o.apply(this,arguments)}}
+{const o=BD_SFX.torch;BD_SFX.torch=function(){PF_TOR.last=performance.now()/1000;if(PF_TOR.b)return;return o.apply(this,arguments)}}
+{const o=auFrame;auFrame=function(){const r=o.apply(this,arguments);try{pfBufLoad(PF_RST);pfBufLoad(PF_TOR);if(!auOK())return r;const H=LR,B=H&&H.bd,inS=!!(H&&running&&AU.on.sfx&&!MUTE&&AU.sx);
+    // the robots' steps, from how far each has walked since the last frame
+    if(B&&B.foes&&PF_RST.b)for(const f of B.foes){if(!f||f.k!=='robot'||f.emp)continue;if(f.dead||f.off||f._sx===undefined){f._sx=f.x;f._sz=f.z;f._sd=0;continue}
+      const d=Math.hypot(f.x-f._sx,f.z-f._sz);f._sx=f.x;f._sz=f.z;if(d>3){f._sd=0;continue}f._sd+=d;if(f._sd>=PF_RST.stride){f._sd%=PF_RST.stride;if(inS)pfStep(f)}}
+    // the torch, looped while it cuts
+    if(PF_TOR.b){const c=AU.ctx,t=c.currentTime,on=inS&&performance.now()/1000-PF_TOR.last<.45;let L=PF_TOR.L;
+      if(on&&!L){const s=c.createBufferSource(),g=c.createGain();s.buffer=PF_TOR.b;s.loop=true;g.gain.value=0;s.connect(g);g.connect(AU.sx);s.start();L=PF_TOR.L={s,g,t0:t}}
+      if(L){L.g.gain.setTargetAtTime(on?PF_TOR.vol:0,t,on?.06:.12);if(on)L.t0=t;else if(t-L.t0>1){try{L.s.stop()}catch(e){}PF_TOR.L=null}}}}catch(e){}return r}}
 
 //@src 17_main.js
 // ============================================================ main loop
