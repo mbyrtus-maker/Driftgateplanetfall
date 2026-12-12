@@ -87,3 +87,5 @@
 1160_hgcargo.js
 1163_bagui.js
 1166_bagsize.js
+1169_robotmove.js
+1172_robothack.js
