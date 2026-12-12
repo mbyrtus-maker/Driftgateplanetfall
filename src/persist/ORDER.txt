@@ -63,5 +63,6 @@
 1079_hotelstreet.js
 1082_nfworld.js
 1085_hgshort.js
+1088_storyhow.js
 1094_basedefend.js
 1097_hgmissile.js
