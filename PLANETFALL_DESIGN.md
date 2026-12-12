@@ -8742,6 +8742,21 @@ part fits none), each with its count, shown only when this market stocks it or y
 button: nothing picked shows every weapon part, a click shows only that type, a second click turns it off, and picking another
 category clears it. The picked tile moves into the type. The market window keeps its full height on the tiles view (the Jobs board's
 rule), so filtering changes only the tiles inside it. `src/persist/1058_wpntype.js`; test `tools/tests/wpntype.py`.
+
+### A sealed door after a failed hack, on the galaxy server (Matt, 12 Dec 2026, test copy only)
+Matt, at a small ruin: "I failed the hack, the alarm is off, I've pulled the torch out but cannot hack the door." **How it is meant
+to work** (unchanged): in a ruin or wreck walk, running out of tries at a lock raises the alarm, and every door still shut is
+**sealed**: F no longer hacks it ("Sealed by the alarm: T cuts it with the torch"). The way through is the torch: stand at the door's
+lock, press T, then hold fire and trace the marked line (a sealed door's is the whole frame, about 6 m, roughly 11 s of steady
+tracing, 4.5 s with the Plasma torch utility); the panel drops when the seam closes. Other ways: a Breaching charge in your kit
+(T sets it instead), or hacking the site's security console, which silences the alarm but leaves sealed doors sealed.
+**The bug:** on the server the walk is run by the server and the pilot's screen is a copy. The server told that copy only *that*
+a cut was going, not where, so the pilot saw no marked line and no progress bar, and holding fire fired the gun: the door could not
+be got through. Fixed in `src/persist/936_srvruns.js`: the snapshot carries the cut (door, distance along, line, side, cutting or
+not) and the pilot's copy rebuilds it, so the line, the molten seam and the CUTTING bar show as in a solo walk and the gun stays
+quiet while the torch is lit. Test `tools/tests/persist_srvtorch.py` (a guest fails a lock's hack on the server, lights the torch,
+traces the line on their own screen, the door opens).
+
 ### No forges: their work moves to depots (Matt, 11 Dec 2026; built, test copy only, `src/persist/1061_noforges.js`)
 Matt: "Remove forges and merge their capabilities into depots. You can figure out where the ship tier thing comes from or even if
 its needed anymore." Asked first what a forge was still for: since parts and systems are only built by their makers, the
