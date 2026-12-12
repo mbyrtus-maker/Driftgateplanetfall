@@ -41164,7 +41164,7 @@ function fwDraw(H,rel,t){const Pl=H.Pl;if(!Pl||!Pl.props)return;if(!Pl._fw||Pl._
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'d8efb218a3',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'f556911f13',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
@@ -46578,6 +46578,61 @@ function ctTile(P){const col='#f0b24a',t=(v,s)=>`<div class="uxtile"><span class
     const old=`<div class="uxtile"><span class="lab" style="margin:0">Treasury</span><b class="mono" style="color:#f0b24a">${fmt(P.credits)} cr</b></div>`;
     if(h.indexOf(old)>=0)return h.replace(old,ctTile(P))}catch(e){console.error(e)}return h}}
 
+//@src persist/1184_ownyard.js
+// ============================================================ your own base's shipyard and Hangar (Matt, 12 Dec 2026; persistent galaxy only)
+// Matt, at his new Station: "I should be able to buy any hull at my new station" and "I get no hangar in my own station?!?!"
+//  1. The Hangar at your own Depot or Station. Your own base's dock keeps its goods in the Depot store (R.stock), not in a vault of
+//     yours, and every Hangar check (the Hangar tab, berthing, flying, selling or upgrading a berthed ship, selling your ship, and
+//     PR 1064's berth when you buy a hull) asked for the vault. So buying a hull there said "this station keeps no hangar for you",
+//     although hgBerths has always given your own base its berths (2, +1 a hangar module, +2 with a Station's hangar building).
+//     Now, for the owner, those screens and actions take the Depot store as the Hangar's store: a berthed ship's hold goes there,
+//     and the ships are berthed at this base (keyed by its system, as every Hangar is). Ledger: while one of them runs, the store is
+//     reached through P.vault and the station's own stock field holds a scratch object (merged back after), so it is counted once.
+//  2. Every hull at your own base's yard: the Contractor Rating and Pilot level gates are lifted there (the Legend Wraith keeps
+//     its own Legend gate). Hulls are still bought for credits, paid as everywhere.
+//  3. The signature hull, said plainly: the Lodestar is never sold; it is a Ram (the Freehold Bomber) rebuilt at your Station's
+//     yard. The section now says so, and "Buy a Ram and convert" does both in one step from any ship.
+const OY={depth:0};
+// the base you own and are docked at (owner only: a visitor keeps its own vault, an officer the owner's screens)
+function oyBase(P){try{if(!P||S.unb||S.training||P.docked!=='station')return null;const R=S.stations[P.sector];if(!R||R.owner!=='player'||(R.pid||'me')!==pkeyOf(P))return null;return R}catch(e){return null}}
+// run fn with the Depot store standing in as your vault here, so the Hangar's checks (c.storage===P.vault) pass
+function oyRun(P,fn){const R=oyBase(P);if(OY.depth||!R||!R.stock)return fn();const c0=dockCtx();if(!c0||c0.storage!==R.stock)return fn();
+  const real=R.stock,tmp={},v=P.vault,dc=dockCtx;OY.depth++;P.vault=real;R.stock=tmp;
+  dockCtx=function(){const c=dc.apply(this,arguments);if(c&&c.storage===tmp)c.storage=real;return c};
+  try{return fn()}finally{dockCtx=dc;if(R.stock===tmp)R.stock=real;inv.addAll(real,tmp);if(P.vault===real)P.vault=v;OY.depth--}}
+{DOCK_ACT.on(['bstore','bfly','bsell','bupg','csell','hull','hullsw'],o=>function(act,arg){const P=S.player;if(!oyBase(P))return o.apply(this,arguments);const r=oyRun(P,()=>o.apply(this,arguments));
+  try{if(act==='bstore'&&typeof dockErr==='string'&&dockErr.startsWith('✓'))dockErr=dockErr.replace(/ \(\d+\/\d+\)\./,` (${hgHere(P).length}/${hgBerths(P)}).`).replace(/your hold went to the (vault|hangar)/,'your hold went to the Depot store')}catch(e){}return r},'1184_ownyard');}
+{RDOCK_H.on(null,o=>function(){const P=S&&S.player;if(!oyBase(P))return o.apply(this,arguments);return oyRun(P,()=>o.apply(this,arguments))},'1184_ownyard');}
+// the words: at your own base the Hangar is this base's
+{RDOCK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{const P=S&&S.player,E=$('dErr');if(oyBase(P)&&E&&/keeps no hangar for you/.test(E.textContent))E.textContent=''}catch(e){}return r},'1184_ownyard');}
+// ---- every hull at your own base's yard
+function oyYard(P){const R=oyBase(P);if(!R)return false;try{const c=dockCtx();return!!(c&&c.hulls)}catch(e){return false}}
+{const o=hullRatingOK;hullRatingOK=function(P,k){if(k!=='wraith'&&P&&oyYard(P))return true;return o.apply(this,arguments)}}
+{const o=cvPlvOK;cvPlvOK=function(P){if(P&&oyYard(P))return true;return o.apply(this,arguments)}}
+// ---- the signature hull, said plainly, and bought in one step
+{const o=sigYardHtml;sigYardHtml=function(c,P){if(!P||P.faction!=='freehold'||!fhYard(c,P))return o.apply(this,arguments);
+  const k='lodestar',B=SIG[k].base,F=FAC('freehold'),fee=sigFee(k),bp=hullOwned(P,B)?0:hullPrice(B)-vchOf(P,B),cur=P.cls===k,inB=P.cls===B,can=inB?P.credits>=fee:P.credits>=bp+fee;
+  const cost=inB?(fee?`${fmt(fee)} cr`:'free'):`${fmt(bp+fee)} cr`,lbl=cur?'Your current hull':inB?`Convert your ${esc(F.hulls[B])} · ${cost}`:`Buy a ${esc(F.hulls[B])} and convert it · ${cost}`;
+  const ldD='No torpedoes: a five-emitter siege beam. With a lock (as for a torpedo), right click or C fires it for about 2.4 s at near a torpedo\'s damage, strongest against capital ships and stations, then a 14 s cooldown. It barely turns while firing, so it is for stations and capitals, not fighters. Its lasers fire on left click as usual.';
+  return`<div class="h3" style="margin-top:18px">Signature hull · the ${esc(F.hulls[k])}</div><div class="note" style="margin-bottom:8px">Each faction has one signature hull that no yard sells. Your faction's is the ${esc(F.hulls[k])}: a ${esc(F.hulls[B])} (your ${esc(CLASSES[B].name)}) rebuilt here at your Station's yard into a siege ship. Buy a ${esc(F.hulls[B])} above, or use the button below to buy one and convert it in one step. Your components, tunings and drones carry over.</div>`+
+    `<div class="ships" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr))"><div class="cls" aria-pressed="${cur}"><b>${esc(F.hulls[k])}</b><em>${esc(CLASSES[B].name)} conversion · signature hull</em><span>${ldD}</span><span style="display:flex;flex-wrap:wrap;gap:4px;margin-top:4px"><span class="req ${cur?'ok':can?'ok':'no'}">${cur?'current':can?cost:`${cost}: not enough credits`}</span></span></div></div>`+
+    `<div class="act" style="margin-top:8px;justify-content:flex-start"><button class="btn${!cur&&can?' pri':''}" type="button" data-act="${inB?'sigconv':'oylode'}" ${!cur&&can?'':'disabled'}>${lbl}</button></div>`}}
+{DOCK_ACT.on(['oylode'],o=>function(act,arg){if(act!=='oylode')return o.apply(this,arguments);const P=S.player,c=dockCtx(),B=SIG.lodestar.base;
+  if(!P||P.faction!=='freehold'||!fhYard(c,P)){dockErr='The Lodestar is converted at a Station shipyard of yours.';return}
+  if(P.cls==='lodestar'){dockErr='You already fly the Lodestar.';return}
+  if(P.cls!==B){if(P.credits<(hullOwned(P,B)?0:hullPrice(B)-vchOf(P,B))+sigFee('lodestar')){dockErr='Not enough credits for the Ram and its conversion.';return}
+    dockAction('hull',B);if(P.cls!==B)return;const m=String(dockErr||'');dockAction('sigconv');if(P.cls==='lodestar')dockErr=`✓ Bought a ${FAC('freehold').hulls[B]} and converted it: you now fly the ${FAC('freehold').hulls.lodestar}.`+(m.match(/ Your .* is berthed in the Hangar here[^.]*\./)||[''])[0];else dockErr=m+' '+dockErr;return}
+  dockAction('sigconv')},'1184_ownyard');}
+// ---- a goods leak in berthing a miner or hauler (found here, 12 Dec 2026; at every yard): the fresh hull's blank fit lacked the
+// drone-controller mark (dcg), so 259_drones.js's one-time gift of a controller ran inside the next ledger() count, through a
+// devLedger nested in it, and each berth of a Caravan lost 12 Cuprite and 2 Iridium from the ledger. A blank fit is a new fit:
+// it carries the mark, and the yard's standard gear (bftStdFill) fits the controller as its standard part.
+{const o=fitBlank;fitBlank=function(){const F=o.apply(this,arguments);if(F)F.dcg=1;return F}}
+// ---- "Berth this ship here" stayed greyed out for want of grade 1 parts, though since PR 1064 the fresh starter comes from the
+// yard with no parts (BFT.free): the button follows the action now, at every Hangar
+{RDOCK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(S&&!S.unb&&dockTab==='bay'){const P=S.player,B=$('dBody'),b=B&&B.querySelector('button[data-act="bstore"][disabled]'),n=b&&b.parentElement&&b.parentElement.querySelector('.note');
+  if(b&&n&&/No grade 1 parts here for a fresh starter/.test(n.textContent)&&hgHere(P).length<hgBerths(P)){b.disabled=false;n.textContent=`You take a fresh ${(FAC(P.faction)||{hulls:{}}).hulls[starterFor(P.cls)]||CLASSES[starterFor(P.cls)].name} from the yard, with standard gear.`}}}catch(e){}return r},'1184_ownyard');}
+
 // ==== One place to build and upgrade a base (Matt, 12 Dec 2026: "When I upgraded to a station, its very confusing the modules
 // of a depot can still be built but also station buildings can be built and what screens they are built on, can we consolidate
 // all of that to make more sense for the end user?"; persistent test copy only)
@@ -46720,6 +46775,110 @@ CO_REMOTE.add('corename');
 // a guest's form shows the new name once the server has renamed it (the reply carries it; the sync follows)
 {const o=renderCompany;renderCompany=function(){try{const m=/^✓ Your (?:company|faction) is now called (.+)\.$/.exec(coErr||'');if(coForm&&m)coForm.name=m[1]}catch(e){}return o.apply(this,arguments)}}
 
+//@src persist/1250_rgstand.js
+// Why a power reads Hostile to your faction (Matt, 12 Dec 2026: "Why am I hostile, no audiences, no declarations to respond to,
+// and I haven't taken action against any of them."). Persistent test copy only (main is deprecated).
+// Found on the server save: the faction's stand-in (Industrious) asked Halcyon and Varkesh for trade pacts while Matt flew; each
+// granted pact costs 15 standing (265_audience.js), so standing 0 fell to -15, below -10. On the boards of relations
+// (990_pfrel.js) anything below -10 read "Hostile", though both powers had just signed a pact with him.
+//  1. Agreements are paid in Influence, not standing, since 12 Dec 2026 (Matt: "I don't like that diplomatic actions cost
+//     standing"): see 1253_influence.js, which also sets how a stand-in spends it.
+//  2. The boards show a declared faction's real standing band (Unwelcome -11, not "Hostile"), its agreements with that power as
+//     tags, and a tooltip saying what moved it (the last few changes, with who and why) and what the band costs.
+const RGS={keep:5,by:null};
+function rgsRe(s){return String(s).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}
+// what the stand-in does is booked to it by name
+{const o=rgAsk;rgAsk=function(P,f,k,x){const was=RGS.by;RGS.by=P;try{return o.apply(this,arguments)}finally{RGS.by=was}}}
+// remember what moved a declared faction's standing (fsAdd is the one place it changes)
+{const o=fsAdd;fsAdd=function(F,f,n,why){const d=o.apply(this,arguments);try{if(d&&F&&F.decl){const W=F.decl.why=F.decl.why||{},L=W[f]=W[f]||[];
+  const who=RGS.by===F?rgName(F):'';L.push({T:S.T,n:Math.round(d*10)/10,why:String(why||''),who});
+  while(L.length>RGS.keep)L.shift()}}catch(e){console.error(e)}return d}}
+const RGS_BAND_D=['Hostile: their ships attack you on sight.','Unwelcome: no jobs, contracts or escorts from them, and their leader is cool to you.','','',''];
+function rgsDeals(F,f){try{return(F.deals||[]).filter(d=>d.f===f&&S.T<d.until)}catch(e){return[]}}
+function rgsDealName(d){const R=AUD_REQ[d.k];return(R?R.n:d.k).toLowerCase()+(d.x?' '+(d.x==='brood'?'the Brood':FAC(d.x).short):'')}
+function rgsWhy(F,f){const v=standOf(f,F),b=standBand(v),L=((F.decl&&F.decl.why)||{})[f]||[];
+  let t=`${F.decl.name} with ${sideName(f)}: ${STAND_BANDS[b][0]} ${v>0?'+':''}${Math.round(v)}.${RGS_BAND_D[b]?" "+RGS_BAND_D[b]:""}`;
+  const D=rgsDeals(F,f);if(D.length)t+=`\nAgreements: ${D.map(d=>`${rgsDealName(d)} (${fmtT(d.until-S.T)} left)`).join(', ')}.`;
+  if(L.length)t+=`\nWhat moved it:\n`+L.slice().reverse().map(e=>`${e.n>0?'+':''}${e.n}  ${e.why||'—'}${e.who?` (${e.who}, your stand-in)`:''}, ${fmtT(Math.max(0,S.T-e.T))} ago`).join('\n');
+  if(v<0)t+=`\nIt drifts back toward 0 by itself (about ${Math.round(STAND.drift*60*10)/10} a minute).`;return t}
+// a board cell between a declared faction and a power: its own band and value, agreements as tags, the reason on hover
+function rgsCell(a,b){const A=relPF(a),B=relPF(b);if(!A===!B)return null;const F=A||B,f=A?b:a;if(!FAC_IDS.includes(f))return null;
+  const bd=relBandX(a,b);let lab,col;if(bd===0||bd===4){lab=REL_BANDS[bd][0];col=REL_BANDS[bd][1]}else{const v=standOf(f,F);lab=`${standName(v)} ${v>0?'+':''}${Math.round(v)}`;col=standCol(v)}
+  const tags=rgsDeals(F,f).map(rgsDealName).join(', ');return{lab,col,tags,tip:rgsWhy(F,f)}}
+function rgsAttr(s){return esc(s).replace(/"/g,'&quot;').replace(/\n/g,'&#10;')}
+{const o=relTbl;relTbl=function(sides,tagOpen){try{return`<thead><tr><th></th>${sides.map(f=>`<th style="color:${relCol(f)}">${esc(relShort(f))}</th>`).join('')}</tr></thead><tbody>`+
+  sides.map(a=>`<tr><td style="color:${relCol(a)}"><b>${esc(relShort(a))}</b></td>${sides.map(b=>{if(a===b)return'<td style="color:var(--faint)">·</td>';const c=rgsCell(a,b);
+    if(c)return`<td title="${rgsAttr(c.tip)}"><b style="color:${c.col}">${esc(c.lab)}</b>${c.tags?`${tagOpen}${esc(c.tags)}</span>`:''}</td>`;
+    const bd=relBandX(a,b),P2=relPair(a,b),tags=[P2.pact?'pact':'',P2.emb?'embargo':''].filter(Boolean).join(', ');return`<td><b style="color:${REL_BANDS[bd][1]}">${REL_BANDS[bd][0]}</b>${tags?`${tagOpen}${tags}</span>`:''}</td>`}).join('')}</tr>`).join('')}catch(e){console.error(e);return o.apply(this,arguments)}}}
+{const o=relGrid;relGrid=function(sides){let h=o.apply(this,arguments);try{for(const a of sides)for(const b of sides){if(a===b)continue;const c=rgsCell(a,b);if(!c)continue;
+  const re=new RegExp(`(<span class="cov" data-co="" data-arg="${rgsRe(a)}:${rgsRe(b)}" style="[^"]*?)color:[^;]*;([^"]*")>[\\s\\S]*?</span>(?:</span>)?`);
+  h=h.replace(re,(m,p1,p2)=>`${p1}color:${c.col};${p2} title="${rgsAttr(c.tip)}">${esc(c.lab)}${c.tags?`<span class="mass">${esc(c.tags)}</span>`:''}</span>`)}}catch(e){console.error(e)}return h}}
+{const o=alDetail;alDetail=function(P,f){const h=o.apply(this,arguments);try{if(typeof h!=='string'||!FAC_IDS.includes(f))return h;let out=h;
+  for(const F of relPFs()){const g='pf:'+pkeyOf(F),c=rgsCell(f,g);if(!c)continue;const bd=relBandX(f,g),old=`<b style="color:${REL_BANDS[bd][1]}">${REL_BANDS[bd][0]}</b>`,
+    i=out.indexOf(esc(relShort(g)));if(i<0)continue;const j=out.indexOf(old,i);if(j<0)continue;
+    out=out.slice(0,j)+`<b style="color:${c.col}" title="${rgsAttr(c.tip)}">${esc(c.lab)}</b>${c.tags?`<span class="mass">${esc(c.tags)}</span>`:''}`+out.slice(j+old.length)}return out}catch(e){console.error(e);return h}}}
+
+//@src persist/1253_influence.js
+// Influence: what a declared faction pays for agreements with the powers (Matt, 12 Dec 2026: "I don't like that diplomatic
+// actions cost standing. Let's make a currency called influence, base it on regening over time based on stations and colonies
+// and money total. Leave standing tied to actions taken by powers or diplomatic agreements/disagreements that are meant to lower
+// standing."). Persistent test copy only (main is deprecated).
+//  - Every declared faction holds Influence (P.decl.inf). It regenerates every second on the host:
+//      0.25 a minute, + 0.5 a minute for each Station, + 0.25 for each Depot that is not a Station, + 0.5 for each colony
+//      you own, + 0.25 for each 100,000 cr you and your company treasury hold (at most +1.5).
+//    It holds at most 50, + 25 for each Station and each colony.
+//  - An agreement asked at an audience (265_audience.js) costs the same number in Influence that it used to cost in standing
+//    (a trade pact 15, an alliance 30, war 35...). Standing is no longer spent: a granted agreement raises it, +5 with that
+//    power (+10 for an alliance), as accepting their own alliance does (Matt: "Wouldn't a trade pact mean positive relations
+//    so an increase in standing?"). A leader still needs the standing band the
+//    request asks for, and still refuses for free.
+//  - Standing still moves with what the powers and you do, and with the diplomatic answers meant to move it: refusing a power's
+//    alliance or tribute demand, paying tribute, a ceasefire lifting you to Unwelcome (142_declare.js, 265_audience.js).
+//  - A stand-in spends Influence too, keeping INF.keep spare for a ceasefire, non-aggression pact or pardon.
+//  - Older saves: a faction starts with INF.start, and standing that agreements in force had already cost is given back,
+//    up to 0, then +5 for each of them, once.
+const INF={gain:5,gainAlly:10,base:.25,sta:.5,dep:.25,col:.5,cash:.25,cashPer:1e5,cashMax:1.5,cap0:50,capSta:25,capCol:25,start:25,keep:20};
+const INF_SAFE=['nap','cease','pardon'];
+function infCols(P){const k=pkeyOf(P);return(S.cols||[]).filter(c=>c&&c.owner==='player'&&(c.pid||'me')===k)}
+function infMoney(P){let m=Math.max(0,P.credits||0);try{const w=P.co&&P.co.w;if(w&&S.econ.treasury[w]>0)m+=S.econ.treasury[w]}catch(e){}return m}
+// the rate a minute and what makes it up
+function infRate(P){const D=myDepots(P),st=D.filter(R=>R.pst).length,dp=D.length-st,co=infCols(P).length,cash=Math.min(INF.cashMax,Math.floor(infMoney(P)/INF.cashPer)*INF.cash);
+  const parts=[['base',INF.base],[`${st} Station${st===1?'':'s'}`,st*INF.sta],[`${dp} Depot${dp===1?'':'s'}`,dp*INF.dep],[`${co} colon${co===1?'y':'ies'}`,co*INF.col],['money',cash]];
+  return{rate:parts.reduce((a,p)=>a+p[1],0),parts:parts.filter(p=>p[1]>0)}}
+function infCap(P){return INF.cap0+INF.capSta*myDepots(P).filter(R=>R.pst).length+INF.capCol*infCols(P).length}
+function infInit(P){const d=P&&P.decl;if(!d)return 0;if(typeof d.inf!=='number'||!isFinite(d.inf)){d.inf=INF.start;
+  // give back standing that agreements in force had cost, up to 0 (the old rule took it)
+  if(!d.infV){d.infV=1;try{const s=fsInit(P);for(const f of STAND_POW){const owed=(P.deals||[]).filter(x=>x.f===f&&S.T<x.until).reduce((a,x)=>a+((AUD_REQ[x.k]||{}).cost||0),0);
+    if(owed>0&&s&&s[f]<0){const n=Math.min(owed,-s[f]);fsAdd(P,f,n,'agreements are paid in Influence now')}
+    const nd=(P.deals||[]).filter(x=>x.f===f&&S.T<x.until).length;if(nd)fsAdd(P,f,nd*INF.gain,`${nd} agreement${nd>1?'s':''} in force`)}}catch(e){console.error(e)}}}
+  return d.inf}
+function infOf(P){P=P||S.player;return P&&P.decl?infInit(P):0}
+{const o=standDrift;standDrift=function(dt){o.apply(this,arguments);try{for(const P of allPilots()){if(!P||!P.decl)continue;infInit(P);
+  P.decl.inf=Math.min(infCap(P),P.decl.inf+infRate(P).rate*dt/60)}}catch(e){console.error(e)}}}
+{const o=declare;declare=function(P){const r=o.apply(this,arguments);try{if(P&&P.decl&&typeof P.decl.inf!=='number'){P.decl.inf=INF.start;P.decl.infV=1}}catch(e){console.error(e)}return r}}
+// an audience request: Influence instead of standing
+const INFA={on:null,last:null};
+{const o=audAsk;audAsk=function(P,f,k,x){const R=AUD_REQ[k];if(!R||!P||!P.decl)return o.apply(this,arguments);const have=infOf(P);
+  if(have<R.cost)return`${R.n} takes ${R.cost} Influence: you have ${Math.floor(have)}.`;
+  const was=INFA.on;INFA.on={P,f,why:`${R.n.toLowerCase()} granted`,paid:0};let m;try{m=o.apply(this,arguments)}finally{const A=INFA.on;INFA.on=was;
+    if(A.paid){P.decl.inf=Math.max(0,P.decl.inf-R.cost);INFA.last=P}}
+  let up=0;if(INFA.last===P){INFA.last=null;up=k==='ally'?INF.gainAlly:INF.gain;standAdd(f,up,`${R.n.toLowerCase()} signed`,P)}
+  if(typeof m==='string')m=m.replace(new RegExp(`−${R.cost} standing( with [^.]*)?\\.`),`−${R.cost} Influence${up?`, +${up} standing with ${FACTIONS[f].short}`:''}.`);return m}}
+{const o=standAdd;standAdd=function(f,n,why,P){const A=INFA.on;if(A&&(P||S.player)===A.P&&f===A.f&&why===A.why&&n<0){A.paid=1;return 0}return o.apply(this,arguments)}}
+// a stand-in keeps some Influence for a ceasefire, a non-aggression pact or a pardon
+{const o=rgAsk;rgAsk=function(P,f,k,x){try{const R=AUD_REQ[k];if(R&&P&&P.decl&&!INF_SAFE.includes(k)&&infOf(P)-R.cost<INF.keep)return''}catch(e){console.error(e)}return o.apply(this,arguments)}}
+// the audience screen: costs in Influence, and what you hold
+function infLine(P){const r=infRate(P);return`Influence <b style="color:#c9a8ff">${Math.floor(infOf(P))}</b> / ${infCap(P)} · +${(Math.round(r.rate*100)/100)} a minute (${r.parts.map(p=>`${p[0]} ${Math.round(p[1]*100)/100}`).join(', ')})`}
+{const o=audHtml;audHtml=function(c,P){P=P||S.player;let h=o.apply(this,arguments);try{if(typeof h!=='string'||!P||!P.decl)return h;const have=infOf(P);
+  h=h.replace(/−(\d+) standing(?=( · |<))/g,'−$1 Influence').replace('Each request is paid in standing; a refusal costs nothing.','Each request is paid in Influence and, if granted, raises your standing with them (+5, an alliance +10); a refusal costs nothing.');
+  // a request you can't afford is greyed out
+  h=h.replace(/(<b>([^<]*)<\/b> <span class="mass" style="margin:0">−(\d+) Influence[\s\S]*?<span class="act"[^>]*>)([\s\S]*?)(<\/span><\/div>)/g,(m,a,n,cost,btns,z)=>+cost>have?a+btns.replace(/data-act="audask"/g,'disabled data-act="audask"')+z:m);
+  const i=h.indexOf('<div class="note"');if(i>=0)h=h.slice(0,i)+`<div class="note" style="margin:2px 0 6px">${infLine(P)}</div>`+h.slice(i)}catch(e){console.error(e)}return h}}
+// the Allegiance tab: the faction's Influence beside its standing
+{const o=allegianceHtml;allegianceHtml=function(P){P=P||S.player;const h=o.apply(this,arguments);try{if(!P||!P.decl||typeof h!=='string')return h;const M=`${esc(P.decl.name)}: standing with the powers</div>`,i=h.indexOf(M);
+  const t=`<div class="note" style="margin:0 0 6px">${infLine(P)}. Agreements with the powers are paid in Influence; your standing moves only with what you and the powers do.</div>`;
+  return i>=0?h.slice(0,i+M.length)+t+h.slice(i+M.length):h+t}catch(e){console.error(e);return h}}}
+
 // ============================================================ Requesting an audience, shown wherever you look (Matt, 12 Dec 2026; persistent galaxy only)
 // Matt: "I don't see in the allegiance tab where I can request an audience with a power". Audiences exist (265_audience.js), but
 // the request button was drawn only in the dock's Allegiance tab while docked at one of that power's own stations, and only for
@@ -46730,7 +46889,7 @@ CO_REMOTE.add('corename');
 //  - the dock's Allegiance tab, docked anywhere that isn't a power's station, shows one line per power saying the same.
 // Who may ask (Matt, 12 Dec 2026: "Faction heads and officers can request audience and only once a player faction has been
 // declared."): the head of a declared faction, and the Officers and up (1112_comembers.js ranks 3 to 5) of the head's company.
-// An officer speaks for the faction: the audience, its agreements and the standing it costs are the faction's (kept on the
+// An officer speaks for the faction: the audience, its agreements and the Influence they cost are the faction's (kept on the
 // head's record, so head and officers see and use the same audience), and only where the officer is docked counts. A pilot
 // sworn to a power, or a member below Officer, can't ask. Request at one of the power's stations, as before.
 // the faction head pilot P speaks for at an audience: itself if it heads a declared faction, else the head of the company it is
@@ -46765,7 +46924,7 @@ function audState(P,f){const A=audOf(audHead(P)||P,f);if(!A||A.stage==='done')re
 {const o=alDetail;alDetail=function(P,f){let h=o.apply(this,arguments);try{if(FAC_IDS.includes(f)&&!S.unb){const st=audState(P,f),why=st?'':audWhy(P,f,true);
     h+=`<div class="lab" style="margin-top:14px">Audience</div>`;
     if(st)h+=`<div class="note" style="margin:2px 0 0;color:#7ad9a7">${esc(st)}</div>`;
-    else h+=`<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:4px"><button class="btn sm${why?'':' pri'}" type="button" data-co="audreq" data-arg="${f}" ${why?'disabled':''}>Request an audience</button><span class="note" style="margin:0;flex:1;min-width:180px">${why?esc(why):`${esc(lName(f))}'s flagship will come here; then ask for pacts, trade, aid and more, paid in standing.`}</span></div>`}}catch(e){console.error(e)}return h}}
+    else h+=`<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:4px"><button class="btn sm${why?'':' pri'}" type="button" data-co="audreq" data-arg="${f}" ${why?'disabled':''}>Request an audience</button><span class="note" style="margin:0;flex:1;min-width:180px">${why?esc(why):`${esc(lName(f))}'s flagship will come here; then ask for pacts, trade, aid and more, paid in Influence.`}</span></div>`}}catch(e){console.error(e)}return h}}
 {const o=coClick;coClick=function(act,arg){if(act==='audreq'){const f=String(arg||''),why=audWhy(S.player,f,true);if(why){coErr=why;renderCompany();return}
     if(NET.cl){netSend({t:'act',act:'audreq',arg:f});coErr='Working…';renderCompany();return}dockAction('audreq',f);coErr=dockErr;renderCompany();return}
   return o.apply(this,arguments)}}

@@ -8,7 +8,7 @@
 //  - the dock's Allegiance tab, docked anywhere that isn't a power's station, shows one line per power saying the same.
 // Who may ask (Matt, 12 Dec 2026: "Faction heads and officers can request audience and only once a player faction has been
 // declared."): the head of a declared faction, and the Officers and up (1112_comembers.js ranks 3 to 5) of the head's company.
-// An officer speaks for the faction: the audience, its agreements and the standing it costs are the faction's (kept on the
+// An officer speaks for the faction: the audience, its agreements and the Influence they cost are the faction's (kept on the
 // head's record, so head and officers see and use the same audience), and only where the officer is docked counts. A pilot
 // sworn to a power, or a member below Officer, can't ask. Request at one of the power's stations, as before.
 // the faction head pilot P speaks for at an audience: itself if it heads a declared faction, else the head of the company it is
@@ -43,7 +43,7 @@ function audState(P,f){const A=audOf(audHead(P)||P,f);if(!A||A.stage==='done')re
 {const o=alDetail;alDetail=function(P,f){let h=o.apply(this,arguments);try{if(FAC_IDS.includes(f)&&!S.unb){const st=audState(P,f),why=st?'':audWhy(P,f,true);
     h+=`<div class="lab" style="margin-top:14px">Audience</div>`;
     if(st)h+=`<div class="note" style="margin:2px 0 0;color:#7ad9a7">${esc(st)}</div>`;
-    else h+=`<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:4px"><button class="btn sm${why?'':' pri'}" type="button" data-co="audreq" data-arg="${f}" ${why?'disabled':''}>Request an audience</button><span class="note" style="margin:0;flex:1;min-width:180px">${why?esc(why):`${esc(lName(f))}'s flagship will come here; then ask for pacts, trade, aid and more, paid in standing.`}</span></div>`}}catch(e){console.error(e)}return h}}
+    else h+=`<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:4px"><button class="btn sm${why?'':' pri'}" type="button" data-co="audreq" data-arg="${f}" ${why?'disabled':''}>Request an audience</button><span class="note" style="margin:0;flex:1;min-width:180px">${why?esc(why):`${esc(lName(f))}'s flagship will come here; then ask for pacts, trade, aid and more, paid in Influence.`}</span></div>`}}catch(e){console.error(e)}return h}}
 {const o=coClick;coClick=function(act,arg){if(act==='audreq'){const f=String(arg||''),why=audWhy(S.player,f,true);if(why){coErr=why;renderCompany();return}
     if(NET.cl){netSend({t:'act',act:'audreq',arg:f});coErr='Working…';renderCompany();return}dockAction('audreq',f);coErr=dockErr;renderCompany();return}
   return o.apply(this,arguments)}}
