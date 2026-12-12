@@ -90,4 +90,5 @@
 1169_robotmove.js
 1172_robothack.js
 1175_corole.js
-1178_rename.js
+1178_fabqty.js
+1190_rename.js

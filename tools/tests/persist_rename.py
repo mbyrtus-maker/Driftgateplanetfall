@@ -1,5 +1,5 @@
 # Renaming your company or faction through the real galaxy server (pkit.py, two guests; Matt, 12 Dec 2026;
-# src/persist/1178_rename.js): the Rename button on Company → Identity → Profile, the new name on the server and on the other
+# src/persist/1190_rename.js): the Rename button on Company → Identity → Profile, the new name on the server and on the other
 # guest, the name rules (length, characters, unique against companies, factions, powers and makers), the Profile's Save keeping
 # the same rules, renaming a declared faction (leader only), and the names kept in the server's save and after a restart.
 #   python3 tools/tests/persist_rename.py     (build the persistent copy first: python3 tools/build.py --persist)
