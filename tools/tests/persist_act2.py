@@ -24,7 +24,7 @@ async def body(K):
   j=await K.G("stHtml(S.player)")
   for k in ('inside the ring marked on your HUD','core cut','who will fly out in person','back way in','gunsmith or the outfitter','City size or bigger'):
     K.check('journal says how: '+k,k in j,'')
-  K.check('journal: progress lines (no deposits, no ruins yet)','No deposits surveyed yet' in j and 'No ruins found yet' in j,'')
+  K.check('journal: progress lines (no deposits, no ruins yet)','No deposits surveyed yet' in j and '1. Find a ruin.' in j,'')
   K.check('journal: names the colonies with a tram, or says walking a street counts','Colonies with a tram:' in j or 'walking any colony' in j,'')
   # (the test swaps hulls by hand, which the ledger counts as hulls made or lost: measure from after each swap)
   await K.Hh("(()=>{S.ledger0=ledger();return 1})()")
@@ -51,8 +51,8 @@ async def body(K):
   for i in range(10):
     await K.wait(1000)
     j=await K.G("stHtml(S.player)")
-    if "Ruins you have found: Small ruin" in j:break
-  K.check('journal: lists the ruin found',"Ruins you have found: Small ruin" in j,'')
+    if "Found: Small ruin" in j:break
+  K.check('journal: lists the ruin found',"Found: Small ruin" in j,'')
   # ---- 3. dig: a Medium Miner with its laser, nose on the ruin from 200 m, F held; started at 97% (in the core cut)
   await K.Hh(f"(()=>{{const P={H};P.cls='prospector';P.fit={{cls:'prospector',w:['charge','mlaser','gun'],u:['land'],g:[1,1,1],ug:[1]}};P.mtool='mlaser';const e=MP.rp.clipid1;if(e){{e.st=fitStats(P);e.cls=P.cls;e.energy=e.st.eCap;e.hull=e.st.hull}}const s=ruById({r['id']});s.dig=.97;S.ledger0=ledger();return 1}})()")
   await K.wait(2500)
