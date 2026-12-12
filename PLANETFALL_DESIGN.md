@@ -9051,7 +9051,7 @@ shares pay dividends and increase in value over time. Does that actually happen 
 **What the shares did before.** Each maker (`325_corp.js`) was valued hourly at (treasury + stock at cost + R&D + 8 hours of
 smoothed profit) / 100 shares, with the market leader's premium, and paid 40% of a profitable hour as dividends, 60% to its
 home and 40% to the Compact. Nobody could own or trade a share ("rough value; shares aren't traded yet"). In the server save
-of 12 Dec 2026 01:27 (about 12 game hours), over the last 11 hourly valuations: Magnetar-line `mg` 1,123 → 2,544, `ad` 585 →
+of 12 Dec 2026 01:27 (about 12 game hours), over the last 11 hourly valuations: `mg` 1,123 → 2,544, `ad` 585 →
 1,492, `sw` 625 → 1,174, `qs` 555 → 666, `cp` 888 → 1,056, `bl` 910 → 1,020; `wf` 922 → 873, `hf` 731 → 522, `tcy` 734 → 515,
 `ewd` 676 → 405; two makers (`mwa`, `cr`) had failed and been replaced, which wipes a share. So prices follow a maker's
 growth (a profitable maker keeps 60% of its profit, so its treasury and price climb), not a steady rise; the best paid about
