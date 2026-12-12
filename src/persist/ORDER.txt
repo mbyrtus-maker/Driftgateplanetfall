@@ -76,3 +76,4 @@
 1124_ruinlead.js
 1127_digfast.js
 1130_ruinstory.js
+1133_pgoods.js
