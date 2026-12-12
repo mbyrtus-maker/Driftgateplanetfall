@@ -1,4 +1,4 @@
-//@src persist/1061_berthfit.js
+//@src persist/1064_berthfit.js
 // Buying a hull berths the ship you fly (Matt, 12 Dec 2026: "when I buy a new hull it did not berth my upgraded starter hull it
 // moved the upgrades to my new ship ... It should berth your current ship and load with standard gear").
 // A ship record in the Hangar (and in a Lair berth or a corvette's fighter berth) now carries its own weapons and utilities fit
@@ -55,15 +55,15 @@ function bftKeep(P){if(!P||S.unb)return false;if(!START_HULLS.includes(P.cls))re
     inv.addAll(c.market||c.storage,baseKit());fitPartsTo(c.storage,P.fit);P.fit=null;inv.addAll(c.storage,P.bay||{});P.bay={};
     const i=P.ships.indexOf(rec);if(i>=0)P.ships.splice(i,1);bftRun(()=>shipLoad(P,rec));try{refreshPlayerStats();if(W&&W.player&&W.player.st)W.player.hull=Math.min(W.player.hull,W.player.st.hull)}catch(e){}dockErr=m;return r}
   BFT.std=1;let t='';try{t=bftStdFill(c,P)}finally{BFT.std=0}
-  dockErr+=` Your ${HN(old)} is berthed in the Hangar here with its upgrades, fit and drones (${hgHere(P).length}/${hgBerths(P)}).`+t;return r},'1061_berthfit');}
+  dockErr+=` Your ${HN(old)} is berthed in the Hangar here with its upgrades, fit and drones (${hgHere(P).length}/${hgBerths(P)}).`+t;return r},'1064_berthfit');}
 // storing and flying berthed ships: the record keeps its fit; a fresh starter taken in place of a stored ship comes standard
 {DOCK_ACT.on(['bstore'],o=>function(act,arg){const P=S.player,c=dockCtx();if(act!=='bstore'||!P||S.unb||BFT.on)return o.apply(this,arguments);
-  const r=bftRun(()=>o.apply(this,arguments),true);let t='';if(String(dockErr||'').startsWith('✓')&&c){BFT.std=1;try{t=bftStdFill(c,P)}finally{BFT.std=0}dockErr+=t}else if(!P.fit)fitOf(P);return r},'1061_berthfit');}
+  const r=bftRun(()=>o.apply(this,arguments),true);let t='';if(String(dockErr||'').startsWith('✓')&&c){BFT.std=1;try{t=bftStdFill(c,P)}finally{BFT.std=0}dockErr+=t}else if(!P.fit)fitOf(P);return r},'1064_berthfit');}
 {DOCK_ACT.on(['bfly','bsell'],o=>function(act,arg){const P=S.player,c=dockCtx();if(!P||S.unb||BFT.on||!c)return o.apply(this,arguments);
   if(act==='bsell'){const rec=hgHere(P)[+arg],r=o.apply(this,arguments);if(rec&&rec.fit&&!(P.ships||[]).includes(rec)){fitPartsTo(c.storage,rec.fit);delete rec.fit}return r}
   // flying a berthed ship: a bare starter is dropped rather than berthed, so its parts go to the Hangar
   BFT.last=null;const r=bftRun(()=>o.apply(this,arguments)),cur=BFT.last;BFT.last=null;
-  try{if(cur&&cur.fit&&!(P.ships||[]).includes(cur)){fitPartsTo(c.storage,cur.fit);delete cur.fit}}catch(e){console.error(e)}return r},'1061_berthfit');}
+  try{if(cur&&cur.fit&&!(P.ships||[]).includes(cur)){fitPartsTo(c.storage,cur.fit);delete cur.fit}}catch(e){console.error(e)}return r},'1064_berthfit');}
 // a Lair berth and a corvette's fighter berth swap whole ships too
 {const o=lbSwap;lbSwap=function(P,L){return bftRun(()=>o.apply(this,arguments))}}
 {const o=cvLaunchOwn;cvLaunchOwn=function(){return bftRun(()=>o.apply(this,arguments))}}
@@ -73,4 +73,4 @@ function bftKeep(P){if(!P||S.unb)return false;if(!START_HULLS.includes(P.cls))re
   const x=o.apply(this,arguments);try{if(r&&F&&!(P.ships||[]).includes(r)){const s=S.sectors[W.sid],items=fitItems(F);delete r.fit;if(Object.keys(items).length){const C=s.crates.length>n0?s.crates[s.crates.length-1]:null;if(C)inv.addAll(C.inv,items);else toDebris(s,items)}}}catch(e){console.error(e)}return x}}
 // counted: fits on berthed records (the Hangar, ships in corvette berths or out) and in Lair berths (lbInv, so a lost Lair's debris has them too)
 {const o=lbInv;lbInv=function(R){const x=o.apply(this,arguments);if(R&&R.fit)inv.addAll(x,fitItems(R.fit));return x}}
-{LEDGER_H.on(null,o=>function(){const r=o.apply(this,arguments);try{const Y=r.L['Your ship, hold, vault'];for(const P of allPilots()){if(!P)continue;for(const R of P.ships||[]){if(!R||!R.fit)continue;const v=invVec(fitItems(R.fit));for(const e of RAWS){Y[e]+=v[e];r.tot[e]+=v[e]}}}}catch(e){console.error(e)}return r},'1061_berthfit');}
+{LEDGER_H.on(null,o=>function(){const r=o.apply(this,arguments);try{const Y=r.L['Your ship, hold, vault'];for(const P of allPilots()){if(!P)continue;for(const R of P.ships||[]){if(!R||!R.fit)continue;const v=invVec(fitItems(R.fit));for(const e of RAWS){Y[e]+=v[e];r.tot[e]+=v[e]}}}}catch(e){console.error(e)}return r},'1064_berthfit');}

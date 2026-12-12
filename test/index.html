@@ -41176,7 +41176,7 @@ function fwDraw(H,rel,t){const Pl=H.Pl;if(!Pl||!Pl.props)return;if(!Pl._fw||Pl._
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'f5c2280d9f',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'e9ed62c504',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
@@ -44538,7 +44538,51 @@ DOCKCLICK_H.on(null,o=>function(act,arg){if(act==='mkwt'){mkWt=String(arg)===mkW
 try{const st=document.createElement('style');st.textContent='#dock.mkfull>.console{height:100%}#dock.mkfull #dBody{flex:1 1 auto}';document.head.appendChild(st)}catch(e){console.error(e)}
 RDOCK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{const d=document.getElementById('dock');if(d)d.classList.toggle('mkfull',typeof dockTab!=='undefined'&&dockTab==='market'&&mkView==='tiles'&&!!S&&!S.unb)}catch(e){}return r},'1058_wpntype');
 
-//@src persist/1061_berthfit.js
+// ==== No forges: their work moves to depots (Matt, 11 Dec 2026: "Remove forges and merge their capabilities into depots. You can
+// figure out where the ship tier thing comes from or even if its needed anymore."; persistent test copy only)
+// What a forge did, and where it goes now:
+// - The three forge outposts (Kestrel, Shoal, Cinder Forge) are gone from the galaxy. Their systems (Kestrel Drift, Cinder Reach,
+//   The Shoal) are open systems like the quiet ones: whoever builds a depot there holds them.
+// - A power's ship tier was 1 + the forges it held (up to 3), kept at its peak since 9 Dec (948_comeback.js). It now comes from
+//   the stations it holds: tier 2 at NF.t2, tier 3 at NF.t3 (still kept at its peak for a power; the Brood's moves with its
+//   holdings, as it did with forges). forgesOwned() now counts these steps (0 to 2), so everything that read forges follows:
+//   the tier, the faster lattice and core workshop, the bigger muster budget and the gas burn gate.
+// - The player's Forge building is gone from a Station's choices: every depot and Station of yours is a workshop and forge with
+//   no fee. A Station that had one gets the berth back and its building's goods (from its fortifications) in its store.
+// - Lairs keep their level 2 workshop and forge: a Lair isn't a forge, and it becomes a depot when upgraded.
+// Existing galaxies: each forge outpost is broken up once. Its store and fortifications drift as debris in its system, pilots'
+// goods stored there go to their vault, a pilot docked there is undocked, and an attack on it is called home with its force.
+// The ledger stays exact (goods only move).
+const NF={t2:6,t3:12,gone:['kestrel','shoal','cinder']};
+for(const id of NF.gone){const D=OUTPOST_DEFS[id];if(D){delete OUT_BY_SECTOR[D.sector];delete OUTPOST_DEFS[id]}}
+if(STA&&STA.B)delete STA.B.forge;
+function nfHeld(f){let n=0;for(const id in S.stations){const R=S.stations[id];if(R&&R.owner===f)n++}return n}
+// the old forge count, now from holdings: 0, 1 or 2 steps
+{const o=forgesOwned;forgesOwned=function(f){if(!S||S.training)return o.apply(this,arguments);const n=nfHeld(f);return(n>=NF.t2?1:0)+(n>=NF.t3?1:0)}}
+// your depots and Stations are a workshop and forge with no fee
+{const o=dockCtx;dockCtx=function(){const c=o.apply(this,arguments);try{const P=S.player;if(c&&c.kind==='station'&&c.owner==='player'&&P.docked==='station'){const R=S.stations[P.sector];
+  if(R&&R.owner==='player'){c.fab=true;c.forge=true;c.fee=false}}}catch(e){}return c}}
+// a pilot's vaults, home goods and dock at a gone outpost
+function nfPilots(id){const k='o:'+id;for(const P of allPilots()){if(!P)continue;if(P.vaults&&P.vaults[k]){P.vault=P.vault||{};inv.addAll(P.vault,P.vaults[k]);delete P.vaults[k]}
+  if(P.docked===id){P.docked=null}}}
+// break up the forge outposts of a galaxy made before this change
+function nfMigrate(){if(!S||S.training||S.nfDone)return;S.nfDone=1;let n=0;
+  for(const id of NF.gone){const o=S.outposts&&S.outposts[id];if(!o)continue;n++;const s=S.sectors[o.sector];
+    if(s){toDebris(s,o.stock||{});toDebris(s,o.fort||{})}o.stock={};o.fort={};
+    for(const ev of S.events||[]){if(ev.target!==id||ev.stage==='done')continue;const F=ev.force||{};if(Object.keys(F).length){let ok=false;if(ev.att)try{prwHome(ev.att,ev.sector,{...F});ok=true}catch(e){}
+      if(!ok&&s)toDebris(s,F)}ev.force={};ev.stage='done'}
+    nfPilots(id);
+    for(const w of Object.values(WORLDS||{})){if(!w)continue;if(w.outpostEnt&&w.outpostEnt.o===o)w.outpostEnt=null;if(w.ents)w.ents=w.ents.filter(e=>!(e.type==='outpost'&&e.o===o))}
+    delete S.outposts[id]}
+  // a Station's Forge building: the berth comes back, and the building's goods go to its store
+  for(const sid in S.stations){const R=S.stations[sid];if(!R||!Array.isArray(R.bld)||!R.bld.includes('forge'))continue;R.bld=R.bld.filter(k=>k!=='forge');
+    const back={};for(const k in STA.bcost){const m=Math.min(STA.bcost[k],(R.fort||{})[k]||0);if(m>0)back[k]=inv.take(R.fort,k,m)}inv.addAll(R.stock=R.stock||{},back)}
+  try{sectorOwnerReset()}catch(e){}if(n)try{allFeed('⚒ The forges have gone dark: lattices and cores are made at depots now, and a power\'s shipwrights work from the stations it holds.')}catch(e){}}
+TICK_H.on(null,o=>function(){try{if(!NET.cl)nfMigrate()}catch(e){console.warn('nfMigrate',e)}return o.apply(this,arguments)},'1061_noforges');
+// an old haul or path naming a gone outpost's store lands in its owner's stock
+{const o=holderIn;holderIn=function(st,path){if(typeof path==='string'&&path.startsWith('out:')){const p=path.split(':');if(!st.outposts[p[1]])return st.econ.stock[p[2]]||st.econ.stock.pirate}return o.apply(this,arguments)}}
+
+//@src persist/1064_berthfit.js
 // Buying a hull berths the ship you fly (Matt, 12 Dec 2026: "when I buy a new hull it did not berth my upgraded starter hull it
 // moved the upgrades to my new ship ... It should berth your current ship and load with standard gear").
 // A ship record in the Hangar (and in a Lair berth or a corvette's fighter berth) now carries its own weapons and utilities fit
@@ -44595,15 +44639,15 @@ function bftKeep(P){if(!P||S.unb)return false;if(!START_HULLS.includes(P.cls))re
     inv.addAll(c.market||c.storage,baseKit());fitPartsTo(c.storage,P.fit);P.fit=null;inv.addAll(c.storage,P.bay||{});P.bay={};
     const i=P.ships.indexOf(rec);if(i>=0)P.ships.splice(i,1);bftRun(()=>shipLoad(P,rec));try{refreshPlayerStats();if(W&&W.player&&W.player.st)W.player.hull=Math.min(W.player.hull,W.player.st.hull)}catch(e){}dockErr=m;return r}
   BFT.std=1;let t='';try{t=bftStdFill(c,P)}finally{BFT.std=0}
-  dockErr+=` Your ${HN(old)} is berthed in the Hangar here with its upgrades, fit and drones (${hgHere(P).length}/${hgBerths(P)}).`+t;return r},'1061_berthfit');}
+  dockErr+=` Your ${HN(old)} is berthed in the Hangar here with its upgrades, fit and drones (${hgHere(P).length}/${hgBerths(P)}).`+t;return r},'1064_berthfit');}
 // storing and flying berthed ships: the record keeps its fit; a fresh starter taken in place of a stored ship comes standard
 {DOCK_ACT.on(['bstore'],o=>function(act,arg){const P=S.player,c=dockCtx();if(act!=='bstore'||!P||S.unb||BFT.on)return o.apply(this,arguments);
-  const r=bftRun(()=>o.apply(this,arguments),true);let t='';if(String(dockErr||'').startsWith('✓')&&c){BFT.std=1;try{t=bftStdFill(c,P)}finally{BFT.std=0}dockErr+=t}else if(!P.fit)fitOf(P);return r},'1061_berthfit');}
+  const r=bftRun(()=>o.apply(this,arguments),true);let t='';if(String(dockErr||'').startsWith('✓')&&c){BFT.std=1;try{t=bftStdFill(c,P)}finally{BFT.std=0}dockErr+=t}else if(!P.fit)fitOf(P);return r},'1064_berthfit');}
 {DOCK_ACT.on(['bfly','bsell'],o=>function(act,arg){const P=S.player,c=dockCtx();if(!P||S.unb||BFT.on||!c)return o.apply(this,arguments);
   if(act==='bsell'){const rec=hgHere(P)[+arg],r=o.apply(this,arguments);if(rec&&rec.fit&&!(P.ships||[]).includes(rec)){fitPartsTo(c.storage,rec.fit);delete rec.fit}return r}
   // flying a berthed ship: a bare starter is dropped rather than berthed, so its parts go to the Hangar
   BFT.last=null;const r=bftRun(()=>o.apply(this,arguments)),cur=BFT.last;BFT.last=null;
-  try{if(cur&&cur.fit&&!(P.ships||[]).includes(cur)){fitPartsTo(c.storage,cur.fit);delete cur.fit}}catch(e){console.error(e)}return r},'1061_berthfit');}
+  try{if(cur&&cur.fit&&!(P.ships||[]).includes(cur)){fitPartsTo(c.storage,cur.fit);delete cur.fit}}catch(e){console.error(e)}return r},'1064_berthfit');}
 // a Lair berth and a corvette's fighter berth swap whole ships too
 {const o=lbSwap;lbSwap=function(P,L){return bftRun(()=>o.apply(this,arguments))}}
 {const o=cvLaunchOwn;cvLaunchOwn=function(){return bftRun(()=>o.apply(this,arguments))}}
@@ -44613,7 +44657,7 @@ function bftKeep(P){if(!P||S.unb)return false;if(!START_HULLS.includes(P.cls))re
   const x=o.apply(this,arguments);try{if(r&&F&&!(P.ships||[]).includes(r)){const s=S.sectors[W.sid],items=fitItems(F);delete r.fit;if(Object.keys(items).length){const C=s.crates.length>n0?s.crates[s.crates.length-1]:null;if(C)inv.addAll(C.inv,items);else toDebris(s,items)}}}catch(e){console.error(e)}return x}}
 // counted: fits on berthed records (the Hangar, ships in corvette berths or out) and in Lair berths (lbInv, so a lost Lair's debris has them too)
 {const o=lbInv;lbInv=function(R){const x=o.apply(this,arguments);if(R&&R.fit)inv.addAll(x,fitItems(R.fit));return x}}
-{LEDGER_H.on(null,o=>function(){const r=o.apply(this,arguments);try{const Y=r.L['Your ship, hold, vault'];for(const P of allPilots()){if(!P)continue;for(const R of P.ships||[]){if(!R||!R.fit)continue;const v=invVec(fitItems(R.fit));for(const e of RAWS){Y[e]+=v[e];r.tot[e]+=v[e]}}}}catch(e){console.error(e)}return r},'1061_berthfit');}
+{LEDGER_H.on(null,o=>function(){const r=o.apply(this,arguments);try{const Y=r.L['Your ship, hold, vault'];for(const P of allPilots()){if(!P)continue;for(const R of P.ships||[]){if(!R||!R.fit)continue;const v=invVec(fitItems(R.fit));for(const e of RAWS){Y[e]+=v[e];r.tot[e]+=v[e]}}}}catch(e){console.error(e)}return r},'1064_berthfit');}
 
 //@src 17_main.js
 // ============================================================ main loop

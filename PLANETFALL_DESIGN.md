@@ -7334,6 +7334,7 @@ choices scattered over both columns. Now (`562_cvfit.js` `cvFitHtml`, `565_cvmod
   recaptures came from `capitalTick`). The losers also had no carrier: every power was short of Wire and Coil for one (0 to 30 Wire
   against the 12 a carrier takes) despite millions in the treasury.
 - **Built:** a power keeps the highest tier it has reached (`S.tierPk`); losing a forge no longer lowers it.
+- *Superseded (11 Dec 2026): forges are gone; a power's tier now comes from the stations it holds. See "No forges: their work moves to depots".*
 - **Effect (40 galaxies, 48 h, hours 24 to 48; with the rebuilding imports and 2 h depot grace):** second place median **10.5
   systems** (was 2 to 2.5), with 5 or more in 69% of hours (was 28 to 37%); leader median 21.5 (was 34); the lead changed hands a median
   10 times a galaxy. At hour 48 the top three held a median 22, 11 and 5. **Ascendancy is now rarer:** first Ascendancy Brood 20%
@@ -8726,7 +8727,7 @@ Now (`src/persist/1052_pqueue.js`): every base owner may queue development modul
 Matt: "The hull drop down keep reseting before I can choose a hull." On the server a guest's dock is redrawn at every state sync (and the Company screen every second), so the Shipyard's hull list was rebuilt under the pointer. While a dropdown in the dock or the Company screen has the focus those redraws wait; choosing an option lets go of the focus first, so the screen redraws with the choice at once (`src/persist/1055_selhold.js`, checked in `mp_pqueue.py`).
 
 ### Buying a hull berths the ship you fly (Matt, 12 Dec 2026)
-Matt: "when I buy a new hull it did not berth my upgraded starter hull it moved the upgrades to my new ship, which is not what I wanted. It should berth your current ship and load with standard gear." Persistent test copy only (`src/persist/1061_berthfit.js`; test `tools/tests/persist_berthfit.py`).
+Matt: "when I buy a new hull it did not berth my upgraded starter hull it moved the upgrades to my new ship, which is not what I wanted. It should berth your current ship and load with standard gear." Persistent test copy only (`src/persist/1064_berthfit.js`; test `tools/tests/persist_berthfit.py`).
 - **Cause:** a Hangar record (`shipRec`) held only system grades, tune and drones; the weapons and utilities fit (`P.fit`) stayed with the pilot and `fitMigrate` moved it onto every new hull. Buying a hull also stripped the old ship's grades into the vault and traded it in.
 - **Now:** a ship record carries its own fit (`rec.fit`) whenever ships swap (buying a hull, Hangar store and fly, a Lair berth, a corvette's fighter berth). Buying a hull at a yard, when the ship you fly is worth keeping (any bought hull, or a starter with an upgraded system or an upgraded or maker part), berths it whole in this station's Hangar and you take the new hull with standard gear: grade 1 systems from grade 1 components (as `issueKit` gives a fresh starter), and each slot's standard part from your hold or Hangar, or built by the yard from the station's stores (as mining tools already were). A slot the yard can't fill stays empty and the receipt says so. No trade-in for a berthed ship (sell it later from the Hangar). A bare starter is not berthed (free, as before).
 - **Hangar full:** a bare bought hull is traded in as before; an upgraded ship is not sold off: the purchase is refused until a berth is free. A station without your Hangar refuses the same way. If the purchase fails after berthing (credits, Rating and the rest), you're put back in your own ship.
@@ -8741,3 +8742,34 @@ part fits none), each with its count, shown only when this market stocks it or y
 button: nothing picked shows every weapon part, a click shows only that type, a second click turns it off, and picking another
 category clears it. The picked tile moves into the type. The market window keeps its full height on the tiles view (the Jobs board's
 rule), so filtering changes only the tiles inside it. `src/persist/1058_wpntype.js`; test `tools/tests/wpntype.py`.
+### No forges: their work moves to depots (Matt, 11 Dec 2026; built, test copy only, `src/persist/1061_noforges.js`)
+Matt: "Remove forges and merge their capabilities into depots. You can figure out where the ship tier thing comes from or even if
+its needed anymore." Asked first what a forge was still for: since parts and systems are only built by their makers, the
+player's forge mostly fed the gone in-place upgrades, and the three forge outposts mattered mainly for a power's ship tier, which
+since 9 Dec is kept at its peak.
+- **Where ship tier comes from:** `factionTier` = 1 + `forgesOwned` (up to 3). It is the grade of a power's AI ships (every
+  patrol, strike, garrison and capital flight; also the smuggling scan grade and how far above it a power's refits buy). It is
+  still needed: it is the only thing that grades AI hulls (the makers' grades are for pilots and refits). In 4 test galaxies
+  every power reached tier 3 by hour 3 to 12 and kept it, so it shapes the first hours.
+- **Now:** `forgesOwned` counts steps of stations held: 1 at `NF.t2` (6), 2 at `NF.t3` (12). So a power's tier is 2 at 6
+  stations and 3 at 12, still kept at its peak (`S.tierPk`); the Brood's moves with its holdings (it had no peak with forges
+  either). Everything that read forges follows: the tier, the workshop's faster lattice and core output (16 lattices and 4
+  cores a tick instead of 8 and 2), the muster budget (+250 a step) and the gas burn gate. Ostrova's Patient Research (+1 tier
+  from 90 minutes, capped at 3) is unchanged.
+- **The three forge outposts are gone.** Kestrel Drift, Cinder Reach and The Shoal are open systems: whoever builds a depot holds
+  them. The Wrack's salvage yard stays.
+- **Your depots and Stations are a workshop and forge with no fee** (lattices and cores included). The Forge building is gone from
+  a Station's five berths (now chosen from shipyard, storage, defence, hangar, market wing). Lairs keep their level 2 workshop
+  and forge.
+- **A running galaxy** (once, on the host's first tick after the update): each forge outpost's store and fortifications drift as
+  debris in its system; pilots' goods stored there go to their vault; a pilot docked there is undocked; an attack on it is called
+  home with its force (`prwHome`); garrisons there are disbanded by `292_garrison.js` as for any lost site. A Station that had a
+  Forge gets the berth back and the building's goods (a Depot Frame, 20 Alloy Plate, 4 Flux Coils) in its store. Tested on a
+  3-hour save from the old build with goods in a Kestrel vault, a Station with a Forge and an attack on Kestrel under way: the
+  ledger is exact through the change, no page errors, and the galaxy ran on 3 hours.
+- **Check (cloud, `tools/persist_sim.js` with leaders neutral, 12 galaxies x 96 h each, same seeds' rules, before and after):**
+  first Ascendancy before: Varkesh 42%, Halcyon 33%, Ostrova 8%, none 17% (10 of 12, hours 28 to 87); after: Varkesh 50%,
+  Halcyon 17%, Ostrova 0%, none 33% (8 of 12, hours 28 to 74). Second place at the moment of a win: about 5 systems (mostly the
+  Brood) both times. Median hour a power reached tier 3: before Halcyon 1, Varkesh 6, Ostrova 2; after 4, 4 and 2 (the forge
+  race no longer hands one power tier 3 in the first hour). At 12 galaxies the spread is within noise (about ±14 points); a
+  20-galaxy PC run is the real check.
