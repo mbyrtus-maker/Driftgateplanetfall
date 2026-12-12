@@ -41164,7 +41164,7 @@ function fwDraw(H,rel,t){const Pl=H.Pl;if(!Pl||!Pl.props)return;if(!Pl._fw||Pl._
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'ce0a0e0588',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'8070501a81',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
@@ -45694,7 +45694,9 @@ function rlDigHtml(P){const k=pkeyOf(P),s=rlTarget(P),L=rlOf(P),ls=L&&ruById(L.i
     esc(`Fly a Scout through ${PLANETS[ls.sid].name}'s planetary gate and stay under 300 m inside the ring on your HUD. The ruin is somewhere inside it; "Ruin found" pops up as you pass over it.`)+(isScoutCls(P.cls)?'':' <b>Only a Scout can find it.</b>'));
   else h+=row(no,`<b>1. Find a ruin.</b> Ask Oyelaran where to look: he marks a ring on a world where a Scout is sure to find one.`,`<button class="btn sm" type="button" data-act="rulead">Get a lead from Oyelaran</button>`);
   // 2. the miner
-  h+=row(miner?ok:no,`<b>2. Come back in a miner with a mining laser.</b>`,miner?esc(`You're flying a ${CLASSES[P.cls].name} with a mining laser.`):esc(`You're in a ${CLASSES[P.cls]?CLASSES[P.cls].name:P.cls}. A Medium or Heavy Miner carries a mining laser; a Light Miner needs one fitted.`));
+  let hold='';if(s){const m=digNeed(s),room=digRoom(P,W&&W.player);hold=` Everything in it comes out into your hold at the end: it needs ${m} t free${miner?` (you have ${room} t free${m>room?': empty your hold or bring a bigger miner':''})`:''}. A Medium Miner holds about ${CLASSES.prospector.cargo} t, a Heavy Miner about ${CLASSES.dredger.cargo} t.`}
+  const holdOk=!s||!miner||digNeed(s)<=digRoom(P,W&&W.player);
+  h+=row(miner&&holdOk?ok:no,`<b>2. Come back in a miner with a mining laser and room in the hold.</b>`,esc((miner?`You're flying a ${CLASSES[P.cls].name} with a mining laser.`:`You're in a ${CLASSES[P.cls]?CLASSES[P.cls].name:P.cls}. A Medium or Heavy Miner carries a mining laser; a Light Miner needs one fitted.`)+hold));
   // 3. dig
   const how=s?`Point your nose at it from within 380 m and hold ${kb('mine')}. ${s.dig>0?`It's ${Math.floor(s.dig*100)}% dug: about ${rlTime(rlMins(s,false))} more of beam (${rlTime(rlMins(s,true))} in a Heavy Miner).`:`It takes about ${rlTime(rlMins(s,false))} of beam (${rlTime(rlMins(s,true))} in a Heavy Miner).`} The last 20% is the core cut: keep the beam on it (off for over 3 seconds cracks the core) and don't get hit. Done when it's dug out with the core intact${s.core==='ok'?'':'. This one\'s core is cracked: find another ruin'}.`
     :`Point your nose at the ruin from within 380 m and hold ${kb('mine')}: a Small ruin takes ${rlTime(RU.sz.S.lt[0])} of beam (${rlTime(RU.sz.S.lt[1])} in a Heavy Miner). The last 20% is the core cut: keep the beam on and don't get hit.`;
@@ -45709,15 +45711,21 @@ function rlDigHtml(P){const k=pkeyOf(P),s=rlTarget(P),L=rlOf(P),ls=L&&ruById(L.i
   const oR=ruById;let once=1;ruById=function(q){if(once&&String(q)===String(id)){once=0;return{sid:s.sec}}return oR.apply(this,arguments)};try{return o.apply(this,arguments)}finally{ruById=oR}}}
 
 //@src persist/1127_digfast.js
-// ============================================================ Laser digging four times faster (Matt, 12 Dec 2026; persistent galaxy only)
-// "Mining the ancient wreck takes forever. Please speed up the progression of the laser mining." Every dig site's beam time
-// (RU.sz[..].lt, Medium/Light then Heavy Miner, 517_ruins.js) is a quarter of what it was: a Small ruin 90 s (45 s Heavy), a
-// Large ruin or an ancient wreck 4 min (2 min), a capital wreck 5 min (2.5), the Vault 3.75 min (Heavy only). The core cut is
-// still the last 20% and the same rule (beam off over 3 s cracks it). What a dig yields is unchanged.
-const DIGFAST=4;
-for(const k in RU.sz){const D=RU.sz[k];if(D&&D.lt)D.lt=D.lt.map(v=>v/DIGFAST)}
+// ============================================================ Laser digging at 1% a second, and the hold a find needs (Matt, 12 Dec 2026; persistent galaxy only)
+// "Mining the ancient wreck takes forever. Please speed up the progression of the laser mining", then (after 4x faster): "ok no.
+// 1% per second. Also you need to tell the player what size hull they need to hold the core turns out I need 57t on a medium
+// miner is only 49t". Every dig site (RU.sz[..].lt, 517_ruins.js) now takes 100 s of beam in any miner that can cut it (the Vault
+// still takes a Heavy Miner). The core cut is still the last 20% with the same rule. A find comes out whole into your hold at the
+// end (ruRecover), so the journal and the dig readout now say how many tonnes it needs free, against what you have, from the start.
+const DIG_T=100;
+for(const k in RU.sz){const D=RU.sz[k];if(D&&D.lt)D.lt=D.lt.map(v=>v>0?DIG_T:0)}
 function rlTime(sec){sec=Math.max(0,Math.round(sec));return sec<120?`${sec} s`:`${Math.round(sec/6)/10} min`}
 rlMins=function(s,heavy){return RU.sz[s.sz].lt[heavy?1:0]*(1-(s.dig||0))}
+function digNeed(s){return Math.ceil(invMass(s.loot||{}))}
+function digRoom(P,p){const cap=p&&p.st&&p.st.cargo!=null?p.st.cargo:(fitStats(P).cargo||0);return Math.floor(cap-invMass(P.cargo||{}))}
+// the readout while digging says so as soon as the hold can't take it
+{const o=ruDig;ruDig=function(p,P,s,dt){const r=o.apply(this,arguments);try{if(!s.spent&&s.dig<.99&&ruDigRate(P,s)>0){const m=digNeed(s),room=digRoom(P,p);
+  if(m>room)ldSay(p,`${ruName(s)}: ${Math.floor(s.dig*100)}% · hold too small: it needs ${m} t free, you have ${room} t. Empty your hold or bring a bigger miner.`,true)}}catch(e){console.error(e)}return r}}
 
 //@src 17_main.js
 // ============================================================ main loop
