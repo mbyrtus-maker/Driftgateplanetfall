@@ -1,4 +1,4 @@
-//@src persist/1151_hgcargo.js
+//@src persist/1160_hgcargo.js
 // ============================================================ Hangar, Storage and part comparison (Matt, 12 Dec 2026; persistent galaxy only)
 // Matt: "what hangar doesn't have a place that tells you your current cargo", then: "Remove all cargo and vault info from hangar
 // create a new tab called storage and list all the cargo bays hold across the galaxy and your current storage. Also list current
@@ -31,7 +31,7 @@ function hcGalaxy(P){let h=`<div class="h3" style="margin-top:18px">Across the g
   return h}
 // the Storage tab comes back at a hangar station
 {const o=dockTabsX;dockTabsX=function(tabs,c,P){const r=o.apply(this,arguments);try{if(HC.on&&!S.unb&&!S.training&&typeof shxOK==='function'&&shxOK(c,P)&&!shxIn&&!tabs.some(t=>t[0]==='storage'))tabs.push(['storage','Storage'])}catch(e){console.error(e)}return r}}
-{DOCKCLICK_H.on(null,o=>function(act,arg){if(act==='tab'&&arg==='storage'&&hcOK()&&shxOK(dockCtx(),S.player)){dockTab='storage';dockErr='';renderDock();return}return o.apply(this,arguments)},'1151_hgcargo');}
+{DOCKCLICK_H.on(null,o=>function(act,arg){if(act==='tab'&&arg==='storage'&&hcOK()&&shxOK(dockCtx(),S.player)){dockTab='storage';dockErr='';renderDock();return}return o.apply(this,arguments)},'1160_hgcargo');}
 {RDOCK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(!hcOK()||typeof shxIn!=='undefined'&&shxIn)return r;const P=S.player,c=dockCtx(),B=$('dBody');if(!B||!c)return r;
   if(dockTab==='upg'){const g=B.querySelector(':scope > .shxgrid');if(g)while(g.nextSibling)g.nextSibling.remove();if(!document.getElementById('hcHold'))B.insertAdjacentHTML('beforeend',hcHtml(P).replace('margin:0 0 12px','margin:18px 0 0'));hcCompare(B,P)}
   else if(dockTab==='storage'&&shxOK(c,P)){const kids=[...B.children],ci=kids.findIndex(e=>e.classList.contains('h3')&&/^Cargo/i.test(e.textContent));if(ci>0)kids.slice(0,ci).forEach(e=>e.remove());
@@ -39,7 +39,7 @@ function hcGalaxy(P){let h=`<div class="h3" style="margin-top:18px">Across the g
     for(const e of [...B.querySelectorAll('.h3')])if(/Stored elsewhere/i.test(e.textContent)){let n=e;while(n){const nx=n.nextSibling;n.remove();n=nx}break}
     if(!document.getElementById('hcAll'))B.insertAdjacentHTML('beforeend',hcGalaxy(P));
     const T=$('dTabs');if(T)for(const b of T.querySelectorAll('button[data-arg="storage"]:not(.mtab)'))if(b.firstChild&&b.firstChild.nodeType===3)b.firstChild.nodeValue='Storage'}
-  }catch(e){console.error(e)}return r},'1151_hgcargo');}
+  }catch(e){console.error(e)}return r},'1160_hgcargo');}
 // ---- part comparison
 const HC_GR={gun:{dmg:.1},laser:{dmg:.1},missile:{mag:1},torpedo:{mag:1},charge:{mag:1},mlaser:{ml:.15},cargo:{cargo:.05},scanner:{scan:.2},dronec:{dh:.25,dd:.15},lrack:{mag:1}};
 const HC_LOW=new Set(['e','lock']);

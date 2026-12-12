@@ -1,6 +1,6 @@
 # A guest through the real galaxy server (pkit.py): Ship > Hangar shows the hold and no hangar cargo; Ship > Storage lists this
 # station's hangar (Store/Load) and every hold and hangar across the galaxy; parts offered for a slot say what gets better or
-# worse against the part fitted now (src/persist/1151_hgcargo.js; Matt, 12 Dec 2026).
+# worse against the part fitted now (src/persist/1160_hgcargo.js; Matt, 12 Dec 2026).
 #   python3 tools/tests/persist_hgcargo.py     (build test/index.html first; SHOT=1 saves /tmp/hg_*.png)
 import os,sys
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))

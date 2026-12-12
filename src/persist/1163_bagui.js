@@ -1,4 +1,4 @@
-//@src persist/1154_bagui.js
+//@src persist/1163_bagui.js
 // ============================================================ The bag screens look like the journal (Matt, 12 Dec 2026; persistent galaxy only)
 // Matt: "show me the personal inventory and drone inventory screens they should be similar in style to the journal". The bag
 // (1133_pgoods.js, its key on foot) is now the journal's datapad: the same frame, header and tabs, 1 to 3 picking a tab:

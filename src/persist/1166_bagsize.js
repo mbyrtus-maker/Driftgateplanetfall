@@ -1,4 +1,4 @@
-//@src persist/1157_bagsize.js
+//@src persist/1166_bagsize.js
 // ============================================================ Bag sizes: field packs, drone grades and a balance for the least-used drones (Matt, 12 Dec 2026; persistent galaxy only)
 // Matt: "Bag size can increase with better bag grades or drone grades. The least used drones will have slightly larger cargo bags
 // and the most used will have slightly smaller to help balance."
@@ -16,7 +16,7 @@ pgDims=function(P,g){const F=P&&P.foot;if(g==='me'){const rows=PGD.me[1]+Math.mi
 function pbzCount(){const c={};for(const k of BRD.drones.order)c[k]=0;for(const pid in S.pilots||{}){const F=S.pilots[pid]&&S.pilots[pid].foot;if(F&&F.drone&&c[F.drone]!=null)c[F.drone]++}
   const v=Object.values(c),mx=Math.max(...v),mn=Math.min(...v),o={};if(mx>mn)for(const k in c)o[k]=c[k]===mn?1:c[k]===mx?-1:0;return{c,o}}
 function pbzTell(){try{for(const c of Object.values(MP.cl||{}))if(c&&c.ready)send(c.L,{t:'pguse',o:PGUSE})}catch(e){}}
-{TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(!NET.cl&&S&&(S.T-(S.pbzT||-1e9))>=PBZ.every){S.pbzT=S.T;const n=pbzCount().o;const ch=JSON.stringify(n)!==JSON.stringify(PGUSE);PGUSE=n;if(ch||Math.random()<.2)pbzTell()}}catch(e){console.error(e)}return r},'1157_bagsize');}
+{TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(!NET.cl&&S&&(S.T-(S.pbzT||-1e9))>=PBZ.every){S.pbzT=S.T;const n=pbzCount().o;const ch=JSON.stringify(n)!==JSON.stringify(PGUSE);PGUSE=n;if(ch||Math.random()<.2)pbzTell()}}catch(e){console.error(e)}return r},'1166_bagsize');}
 {const o=clientRecv;clientRecv=function(m){if(m&&m.t==='pguse'){PGUSE=m.o||{};return}return o.apply(this,arguments)}}
 // the adventure's snapshot carries the bag sizes the server uses
 {const o=bdcSnap;bdcSnap=function(H,M){const out=o.apply(this,arguments);try{if(out&&out.wk&&out.wk.pg){const P=S.pilots[M.pid];if(P)out.wk.dm={me:pgDims(P,'me'),dr:pgDims(P,'dr')}}}catch(e){}return out}}

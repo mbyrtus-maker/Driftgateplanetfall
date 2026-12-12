@@ -1,4 +1,4 @@
-# A guest through the real galaxy server (pkit.py): bag sizes (src/persist/1157_bagsize.js; Matt, 12 Dec 2026: "Bag size can
+# A guest through the real galaxy server (pkit.py): bag sizes (src/persist/1166_bagsize.js; Matt, 12 Dec 2026: "Bag size can
 # increase with better bag grades or drone grades. The least used drones will have slightly larger cargo bags and the most used
 # will have slightly smaller"). A Field pack bought at the Outfitter adds a row to your bag (credits to the vendor's owner, ledger
 # exact); drone upgrade levels add rows to the drone's bag; the least and most used drones get one row more and one less.

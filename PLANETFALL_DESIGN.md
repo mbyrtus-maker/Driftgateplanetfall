@@ -9045,20 +9045,62 @@ Matt: "Don't make it too hard." Same file, new numbers (`SG` in `src/persist/114
 - **Core cut:** the ring is 20% of the site's size (at least 10 m), turns once every 14 s (no half-speed band here: aiming at the ring's middle would hold it forever). The core cracks only after 6 s off it, or if the miner loses more than 15% of its hull during the cut.
 
 ### The Hangar view shows your hold (Matt, 12 Dec 2026; persistent test copy only)
-Matt: "what hangar doesn't have a place that tells you your current cargo." The docked Ship > Hangar view listed ships, the loadout and parts, but not what the ship you fly carries. A **Your hold** card now opens that view: tonnes used of the hold's capacity, each good with its count and tonnes (heaviest first, or "The hold is empty"), how many personal items are in your bag, and what this station's hangar keeps for you. Built in `src/persist/1151_hgcargo.js` (a `renderDock` layer), tested through the real server in `tools/tests/persist_hgcargo.py`.
+Matt: "what hangar doesn't have a place that tells you your current cargo." The docked Ship > Hangar view listed ships, the loadout and parts, but not what the ship you fly carries. A **Your hold** card now opens that view: tonnes used of the hold's capacity, each good with its count and tonnes (heaviest first, or "The hold is empty"), how many personal items are in your bag, and what this station's hangar keeps for you. Built in `src/persist/1160_hgcargo.js` (a `renderDock` layer), tested through the real server in `tools/tests/persist_hgcargo.py`.
 
 ### Hangar and Storage split, and parts compared with what's slotted (Matt, 12 Dec 2026; persistent test copy only)
-Matt: "Remove all cargo and vault info from hangar create a new tab called storage and list all the cargo bays hold across the galaxy and your current storage. Also list current cargo in your hangar. Need to be able to compare fitted parts on what's improving and decreasing as compared to what's currently slotted as well." Same file, `src/persist/1151_hgcargo.js`.
+Matt: "Remove all cargo and vault info from hangar create a new tab called storage and list all the cargo bays hold across the galaxy and your current storage. Also list current cargo in your hangar. Need to be able to compare fitted parts on what's improving and decreasing as compared to what's currently slotted as well." Same file, `src/persist/1160_hgcargo.js`.
 - **Ship > Hangar** keeps the Your hold card (the ship's current cargo), under the ship's layout (Matt: "Put underneath layout."); the hangar's cargo table and "stored elsewhere" list are gone from it.
 - **Ship > Storage** (back as its own view): this station's hangar with Store and Load, as before, then **Across the galaxy**: your hold, every hangar and outpost store you have goods in (where, jumps, tonnes, value, what), and the ships berthed elsewhere.
 - **Part comparison:** every part offered for a slot (Your parts, and a slot's Fit instead list) has a line against the part in that slot now: ▲ green for better, ▼ red for worse, from the makers' traits and the grade the slot would lose (a swapped part goes in at grade 1; energy draw and lock time count as better when lower). A part of another kind says what it swaps; an empty slot says so.
 
 ### The bag screens are journal datapads (Matt, 12 Dec 2026; persistent test copy only)
-Matt: "show me the personal inventory and drone inventory screens they should be similar in style to the journal". Built in `src/persist/1154_bagui.js` (looks and routing only). The bag key on foot opens an **Inventory** datapad in the journal's frame, header and tabs (1 to 3): **Personal** (your grid, with the picked item's card beside it: kind, size, worth, what a part fits; Fit, Rotate, Move to drone, Drop, Put down), **Drone** (the drone's grid, the same card, Move to your bag), **Aboard** (personal effects aboard your ship, with Fit and Drop). Tested in `tools/tests/persist_pgoods.py`.
+Matt: "show me the personal inventory and drone inventory screens they should be similar in style to the journal". Built in `src/persist/1163_bagui.js` (looks and routing only). The bag key on foot opens an **Inventory** datapad in the journal's frame, header and tabs (1 to 3): **Personal** (your grid, with the picked item's card beside it: kind, size, worth, what a part fits; Fit, Rotate, Move to drone, Drop, Put down), **Drone** (the drone's grid, the same card, Move to your bag), **Aboard** (personal effects aboard your ship, with Fit and Drop). Tested in `tools/tests/persist_pgoods.py`.
 
 ### Bag sizes: field packs, drone grades, and a balance for the least-used drones (Matt, 12 Dec 2026; persistent test copy only)
-Matt: "Bag size can increase with better bag grades or drone grades. The least used drones will have slightly larger cargo bags and the most used will have slightly smaller to help balance." Built in `src/persist/1157_bagsize.js`, tested through the real server in `tools/tests/persist_bagsize.py`.
+Matt: "Bag size can increase with better bag grades or drone grades. The least used drones will have slightly larger cargo bags and the most used will have slightly smaller to help balance." Built in `src/persist/1166_bagsize.js`, tested through the real server in `tools/tests/persist_bagsize.py`.
 - **Your bag:** 6 wide and 4 rows, plus 1 row for each **Field pack** grade (1 to 3: 900, 2,000 and 4,000 cr, dearer at the back-room dealer). Field packs are sold on the Outfitter's new Bags tab and by back-room dealers. Like all on-foot gear they're stocked from nothing and paid in cash to the vendor's owner (the exception of 6 Dec 2026).
 - **Your drone's bag:** 4 wide, with 2 rows for each storage slot its kind has (as before), plus 1 row for every two upgrade levels bought for that drone.
 - **Balance:** every 5 minutes the server counts which drone each pilot in the galaxy flies. When the counts differ, the least-used kind gets 1 row more and the most-used kind 1 row less (never below one row), and every client is told.
 - A bag never shrinks below what's in it: the grid keeps every row an item is standing on.
+### No brand parts: maker shares instead (Matt, 12 Dec 2026; persistent copy only)
+Matt: "Remove brand parts from players. Let's instead give them the ability to buy shares of other makers in the galaxy. Those
+shares pay dividends and increase in value over time. Does that actually happen with current maker share prices?"
+
+**What the shares did before.** Each maker (`325_corp.js`) was valued hourly at (treasury + stock at cost + R&D + 8 hours of
+smoothed profit) / 100 shares, with the market leader's premium, and paid 40% of a profitable hour as dividends, 60% to its
+home and 40% to the Compact. Nobody could own or trade a share ("rough value; shares aren't traded yet"). In the server save
+of 12 Dec 2026 01:27 (about 12 game hours), over the last 11 hourly valuations: `mg` 1,123 → 2,544, `ad` 585 →
+1,492, `sw` 625 → 1,174, `qs` 555 → 666, `cp` 888 → 1,056, `bl` 910 → 1,020; `wf` 922 → 873, `hf` 731 → 522, `tcy` 734 → 515,
+`ewd` 676 → 405; two makers (`mwa`, `cr`) had failed and been replaced, which wipes a share. So prices follow a maker's
+growth (a profitable maker keeps 60% of its profit, so its treasury and price climb), not a steady rise; the best paid about
+1% of its price an hour in dividends, the weakest about 0.2%.
+
+**Removed (`src/persist/1151_nobrand.js`).** Your brand's parts and systems (Fabricate → Your brand), shaping their traits,
+brand R&D, the overseer's brand restock and its Innovator's brand R&D (`1040_overseer.js`). A standard part built at your own
+base stays standard (193_brand.js used to rebrand it). The company record in `S.brands` keeps the name and colour (Identity →
+Profile). Bases' sell markets and hauler sales runs are untouched. The Legend perk at level 9 keeps its +5 Rating; its brand
+trait points are gone, and it pays 100,000 cr instead (Matt: "Level 9 now also gets a cash injection of $100k."), once,
+made from nothing (Matt: "No create it. It's an exception"; listed in CLAUDE.md), booked through `devLedger` (`legpCash` in
+`1014_legperks.js`); pilots already past level 9 are paid too.
+Existing galaxies, once (`S.nbDone`): every brand part or system anywhere in `S` becomes the standard item of the same kind
+and grade with the same raw content (`nbTwin`); a graded brand part (no standard twin) in a store goes back into its recipe; a
+fitted brand system's mark (`P.sysm`) is cleared; a brand R&D project returns its prototype's components to its lab's store and
+its funding from the Compact to the company treasury. The ledger stays exact (checked in the test). The server save of 12 Dec
+held no brand items.
+
+**Shares (`src/persist/1154_shares.js`).** The home and the Compact really hold 60 and 40 of a maker's 100 shares
+(`c.sh = {gen, p:{pilot:n}, w:{wallet:n}, paid}`), and sell them:
+- Company → Shares (the old Products section): every maker with its price, six-hour change, last hour's dividend a share and
+  its yield, your holding and what is on offer; Buy 1 / Buy 5 / Sell 1 / Sell all. Buy at the price + 2% from the bigger of
+  the home's and the Compact's holdings (the credits go to that seller); sell at the price − 2% to the home (the Compact if the
+  home can't pay). Pilots and companies together hold at most 49 of a maker's shares.
+- Dividends: after each hour, each share earns a hundredth of what the maker paid, taken from the home's and the Compact's part,
+  into the pilot's credits (a company's shares: its treasury); a feed line says how much. A liquidation (shares on the floor)
+  pays its treasury out the same way. A maker that fails outright leaves its shares worthless; the company reborn in its works
+  (`c.gen`) starts with fresh shares held by its home and the Compact.
+- The overseer's Innovator now invests: every 30 minutes, with spare treasury above its reserve, up to 5 shares of the maker
+  that rose most in six hours (over 5%, paying dividends, not struggling); it sells a struggling or floored maker's shares.
+- Storyline: Act IV gains "Buy a share in one of the galaxy's makers" (500 XP), with its how-to line.
+- Guests act through `CO_REMOTE` (`shbuy`, `shsell`, `shsellco`) anywhere; the host runs them as the pilot. Credits only move.
+Test: `tools/tests/persist_shares.py` (a guest through the real galaxy server: 33 checks, the level 9 cash included; the only failure, "no errors", is two
+404s for `test/music/*.mp3`, which the baseline build has too).
