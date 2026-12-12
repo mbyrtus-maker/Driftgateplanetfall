@@ -67,3 +67,5 @@
 1094_basedefend.js
 1097_hgmissile.js
 1100_bcnhold.js
+1106_dresscols.js
+1109_tavbunks.js
