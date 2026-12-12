@@ -41176,7 +41176,7 @@ function fwDraw(H,rel,t){const Pl=H.Pl;if(!Pl||!Pl.props)return;if(!Pl._fw||Pl._
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'b1273f655f',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'6b9de1d8e1',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
@@ -42129,7 +42129,7 @@ function srvSnapOut(R){const H=R.H,B=H.bd,t=W.t;if(!B)return;
   if(B.msg&&B.msgT!==R.msgT){R.msgT=B.msgT;R.evq.push(['m',B.msg])}
   if(t<(R.snapT||0))return;R.snapT=t+SRV.snap;
   const M={pid:R.pid,name:S.player.name,B,down:!!B.down,A:B.A||0,fxq:R.fxq,evq:R.evq,x:H.x,z:H.z,yaw:H.yaw,crouch:B.crouch>.5?1:0,c:R.c,st:H.mis&&H.mis.stealth?1:0};
-  const out=bdcSnap(H,M);out.pl=out.pl.filter(r=>r[0]!==NET.me);out.srv=1;out.cut=B.cut?1:0;if(out.stl&&out.stl.s)out.stl.s.forEach((q,i)=>{const f=B.foes[i];if(f)q[2]=f.wit?1:0});try{send(R.c.L,out,true)}catch(e){}}
+  const out=bdcSnap(H,M);out.pl=out.pl.filter(r=>r[0]!==NET.me);out.srv=1;out.cut=B.cut?srvCutOut(B.cut):0;if(out.stl&&out.stl.s)out.stl.s.forEach((q,i)=>{const f=B.foes[i];if(f)q[2]=f.wit?1:0});try{send(R.c.L,out,true)}catch(e){}}
 {const o=step;step=function(dt){const r=o.apply(this,arguments);try{if(srvOn()&&Object.keys(SRUN).length)srvTickAll(dt)}catch(e){lrErr(e)}return r}}
 // what pilots in a run send: the leader's to their run; a follower's to the run they followed into
 function srvRunOfMate(pid){return Object.values(SRUN).find(R=>R.H&&R.H.bd&&R.H.bd.mates&&R.H.bd.mates[pid])}
@@ -42178,7 +42178,16 @@ for(const D of[BD_SHIP.def,BD_WRK.def]){
   {const o=D.panelKey;D.panelKey=function(H,n){if(srvLead(H)&&H.srvP&&H.panel===H.srvP.k){netSend({t:'srpact',n});return}return o?o.apply(this,arguments):undefined}}
   {const o=D.onKey;D.onKey=function(H,c){if(srvLead(H)&&(SRV_KEYS.includes(c)||/^(Digit|Numpad)[1-7]$/.test(c))&&!(H.panel&&/^(Digit|Numpad)/.test(c))){netSend({t:'srkey',c});return}return o?o.apply(this,arguments):undefined}}}
 // the torch: while the server says a cut is going, the leader's trigger goes to it (the trace is worked there)
-{const o=bdcApply;bdcApply=function(H,m){const r=o.apply(this,arguments);try{if(srvLead(H)){const on=!!m.cut;if(on!==!!H.cg.cut){H.cg.cut=on;if(!on)H.cg.trS=false}}}catch(e){lrErr(e)}return r}}
+// (Matt, 12 Dec 2026: "I failed the hack, the alarm is off, I've pulled the torch out but cannot hack the door") the server sent
+// only that a cut was going, so the leader's screen drew no marked line to trace and no progress bar, and holding fire fired the
+// gun instead: the sealed door could not be got through. The snapshot now carries the cut itself (which door, how far along, which
+// line, which side, cutting or not) and the leader's copy rebuilds it, so the line, the seam and the bar show as in a solo walk.
+function srvCutOut(c){return[c.id,bdcR(c.d,100),c.on?1:0,c.sd,c.P===BRD.torch.frame?1:0]}
+function srvCutIn(H,a){const B=H.bd;if(!Array.isArray(a)){B.cut=null;return}const[id,d,on,sd,fr]=a,D=H.Pl.doors.find(q=>q.gate===id);if(!D){B.cut=null;return}
+  let c=B.cut;if(!c||c.id!==id||c.fr!==fr){const P=fr?BRD.torch.frame:BRD.torch.lock,L=[0];for(let i=1;i<P.length;i++)L.push(L[i-1]+Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]));
+    const s=H.st.find(q=>q.gate===id),ns=D.ax==='n'||D.ax==='s';c=B.cut={id,fr,P,L,len:L[L.length-1],D,ns,x:s&&s.a?s.a[0]:D.x,z:s&&s.a?s.a[1]:D.z,t:0}}
+  c.d=+d||0;c.on=!!on;c.sd=sd||1;c.t=c.d/c.len*BRD.torchT}
+{const o=bdcApply;bdcApply=function(H,m){const r=o.apply(this,arguments);try{if(srvLead(H)){const on=!!m.cut;if(on!==!!H.cg.cut){H.cg.cut=on;if(!on)H.cg.trS=false}srvCutIn(H,m.cut)}}catch(e){lrErr(e)}return r}}
 {const o=bdcMirrorTick;bdcMirrorTick=function(H,dt){const r=o.apply(this,arguments);try{if(srvLead(H)){const on=!!(H.cg.cut&&H.bd.trig);if(on!==!!H.cg.trS){H.cg.trS=on;netSend({t:'srtr',on:on?1:0})}}}catch(e){lrErr(e)}return r}}
 // ---- stage 3: service doors. The guest's door shows the solo choices (no host to wait for), and its picks go to the server
 function srvDoorSolo(fn,self,args,join){if(!srvCl0()||join)return fn.apply(self,args);const o=NET.cl;NET.cl=false;try{return fn.apply(self,args)}finally{NET.cl=o}}
