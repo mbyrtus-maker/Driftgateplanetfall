@@ -41164,7 +41164,7 @@ function fwDraw(H,rel,t){const Pl=H.Pl;if(!Pl||!Pl.props)return;if(!Pl._fw||Pl._
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'59c24e6283',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'e4ccc487bc',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
@@ -45931,12 +45931,13 @@ function pgSell(P,pl,v,op,id){const pay=vdPayee(pl);
 // wrecks, gas-giant and capital wrecks, the Vault) now cuts like this; the rate is unchanged (1% a second, 1127_digfast.js):
 //  - SEAMS (0 to 80%): SG.n seams on the site's hull, one at a time, each an arc seeded by the site (the same for everyone). The
 //    cut's head runs along the seam as you cut; progress only while your crosshair (the beam runs along your nose) is on the
-//    head, within SG.tolS of the site's size. Off the line with the beam on builds heat; at 100 the beam cuts out for SG.lock s.
+//    head, within SG.tolS of the site's size (within SG.near times that it still cuts at half speed, with no heat). Off the line with the beam on builds heat; at 100 the beam cuts out for SG.lock s.
 //  - CORE (80 to 100%): a ring circles on the side facing you (a turn every SG.per s); progress only while the crosshair is in it.
-//    Off it (or the beam off) for over 3 s cracks the core, as before; a hit on the miner still cracks it.
+//    Off it (or the beam off) for over SG.gap s cracks the core; losing over SG.hit of the hull cracks it.
+// Eased the same day (Matt: "Don't make it too hard"): wider seam and ring, a half-speed band, slower heat and ring, 6 s grace.
 // On the server the dig runs for the guest's ship (1088_storyhow.js); the server sends the guest the live cut (dig, heat, on/off)
 // a few times a second, so the guest's HUD draws the seam's head and the ring where the server checks them.
-const SG={n:4,tolS:.15,tolC:.11,minS:8,minC:6,heatUp:40,heatDn:30,lock:2.5,per:9,ringR:.35,send:.25};
+const SG={n:4,tolS:.25,tolC:.2,minS:12,minC:10,near:2,nearK:.5,heatUp:20,heatDn:40,lock:1.5,per:14,ringR:.35,gap:6,hit:.15,send:.25};
 const RUDG={};
 const _sgf={x:0,y:0,z:1};
 function sgC(s){const q=ruPos(s),R=RU.sz[s.sz].r,surf=!!(s.sid&&!pfGas(s.sid));return{x:q.x,y:q.y+(surf?R*.25:0),z:q.z,R:R*(surf?.6:.5),surf}}
@@ -45955,13 +45956,14 @@ function sgTarget(s,p,dig){const ph=sgPhase(dig),C=sgC(s);if(ph.core)return{T:sg
 ruDig=function(p,P,s,dt){const rate=ruDigRate(P,s);if(!rate){ldSay(p,s.sz==='V'?'The '+RU_V+' takes a Heavy Miner\'s lasers.':'This miner can\'t cut it.',true);return}
   if(p.sgLock&&W.t<p.sgLock){ldSay(p,'Beam overheated: it comes back in a moment.',true);sgTell(p,s,false);return}
   const need=LOAD.ml.e*dt;if(p.energy<need){ldSay(p,'Mining laser: not enough reactor energy.');return}p.energy-=need;
-  const G=sgTarget(s,p,s.dig),on=sgAimDist(p,G.T)<=G.tol;W.beams.push({src:p,x:G.T.x,y:G.T.y,z:G.T.z,ttl:.06,col:on?'#c8a8ff':'#ff9a7a',ml:1});
+  const G=sgTarget(s,p,s.dig),ad=sgAimDist(p,G.T),on=ad<=G.tol,near=!on&&!G.core&&ad<=G.tol*SG.near;W.beams.push({src:p,x:G.T.x,y:G.T.y,z:G.T.z,ttl:.06,col:on?'#c8a8ff':'#ff9a7a',ml:1});
   const k=pkeyOf(P);s.by=k;p.sgHeat=p.sgHeat||0;
   if(G.core){if(!s.coreAt){s.coreAt=1;s.hull0=p.hull;s.lastOn=W.t;flash('Core cut: keep the crosshair in the ring as it circles, and don\'t get hit.')}
-    if(s.core==='ok'&&s.lastOn&&W.t-s.lastOn>RU.coreGap)ruCrack(s,'the beam came off it');if(on)s.lastOn=W.t}
+    if(s.core==='ok'&&s.lastOn&&W.t-s.lastOn>SG.gap)ruCrack(s,'the beam came off it');if(on)s.lastOn=W.t}
   if(on){p.sgHeat=Math.max(0,p.sgHeat-SG.heatDn*dt);if(s.dig<.99)s.dig=Math.min(.99,s.dig+rate*dt)}
+  else if(near){if(s.dig<.99)s.dig=Math.min(.99,s.dig+rate*SG.nearK*dt)}
   else if(!G.core){p.sgHeat+=SG.heatUp*dt;if(p.sgHeat>=100){p.sgHeat=60;p.sgLock=W.t+SG.lock;ldSay(p,'Off the seam too long: the beam overheated.',true)}}
-  if(s.coreAt&&s.core==='ok'&&p.hull<s.hull0-.5)ruCrack(s,'the miner took a hit');
+  if(s.coreAt&&s.core==='ok'&&p.hull<s.hull0-Math.max(.5,((p.st&&p.st.hull)||100)*SG.hit))ruCrack(s,'the miner took a hit');
   sgTell(p,s,on);
   if(s.dig>=.99)ruRecover(p,P,s);
   else if(typeof digNeed==='function'&&digNeed(s)>digRoom(P,p)){ldSay(p,`${ruName(s)}: ${Math.floor(s.dig*100)}% · hold too small: it needs ${digNeed(s)} t free, you have ${digRoom(P,p)} t. Empty your hold or bring a bigger miner.`,true);return}
