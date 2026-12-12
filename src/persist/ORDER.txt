@@ -61,3 +61,4 @@
 1073_hoverclear.js
 1076_jrdrop.js
 1079_hotelstreet.js
+1082_nfworld.js
