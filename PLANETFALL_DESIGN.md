@@ -1140,6 +1140,7 @@ Today one field, the pilot's `faction`, does two jobs: it picks the **hull desig
 - **A crew ship destroyed is a crew lost:** the pilot and the hull leave the hangar, and you're told. Crew ships carry nothing, so a loss drops nothing and the ledger is untouched.
 - Changing a crew's job swaps its ship; crew ships don't take room from the system's ordinary traffic.
 - **Not yet:** in multiplayer, only the host's own crews fly (a guest's crews keep working abstractly).
+  *Superseded (persistent copy, 12 Dec 2026): every pilot's crews fly on the host; see "Your base, fighters and crews defend you in your own space".*
 - **Tests:** `crews.py` (in the quick suite) covers a miner, a hauler and a guard flying their jobs, a job change, a laid-up crew, a crew ship destroyed and the crew lost, no crew ships in other systems, and the ledger.
 
 ### After stage 14: base models (2 Nov 2026)
@@ -8838,3 +8839,21 @@ Matt couldn't join the server after the restart onto PR 147's build: "net hello 
 Matt: "Why isn't it building fighters?" His Cinder Reach Depot's hangar (level 1) sat at 0 of 2 bays. From the live save (5:26 PM): the depot store held ore, Drones and a lens but no Alloy Plate, Conduit, Flux Coil or Seeker Missiles, and a Light Fighter is built from a kit of 2 Plate, 2 Conduit, 2 Flux Coil and 1 Missile taken from that store, so the hangar tried every minute or two and quietly gave up. (The station's own fort goods, 37 Plate and so on, are what the depot is built of and are never spent.) Two changes, persistent copy only (`src/persist/1085_hgshort.js`, test `tools/tests/hgshort.py`):
 - The hangar line on the depot screen now ends "Not building: the next Light Fighter is waiting for 2 Alloy Plate, … in the depot store" (or that the depot is short of life support), from what the last try lacked (`R.hgWait`, synced to guests with the station).
 - A player's depot asked for half again the kit (3, 3, 3 and 2 Missiles for a Light Fighter): the ×1.5 is a power's reserve on its shared stockpile, which a power's own depots already skip. A player's depot now builds as soon as its store holds the kit. Each fighter still takes exactly its kit, so the ledger is unchanged.
+
+### Your base, fighters and crews defend you in your own space (Matt, 12 Dec 2026; persistent test copy only)
+Matt: "Also my base, my fighters, my hires should protect me from criminals while in my space". What happened on the server before:
+- The base's turrets fired at whatever was hostile to the 'player' side in range, judged against the server's own pilot (an idle contractor), so an outlaw flying a power's flag under a letter of marque was never a target, even while it shot at you.
+- The fighter hangar scrambled only for a hostile within 3,400 m of the depot, or when the depot itself was hit. A gang jumping you at the rocks or a gate launched nothing, and fighters went home after 20 s with nothing near the depot.
+- A player's hangar fighters were launched with the faction 'player', which has no faction record, so their first shot threw ("reading 'shot'") and they never fired.
+- Your crews never flew at all: only the host's own crews took to space (`157_crews.js`), and on the server the host is the server's pilot. Worse, a crew's off-screen mining stops while its system is open (`130_depots.js`), so a guest's miners mined nothing while the guest was in the system.
+
+Now (`src/persist/1094_basedefend.js`), in any open system where a pilot owns a base (a depot, station or colony) and is in flight there:
+- **Foes:** a criminal (an outlaw or its wing, or any Unbound ship) within 3,500 m of the pilot or the base, and any hostile ship whose target or hunt is the pilot's ship. Rebuilt every 0.4 s (`W.dfFoes`). Foes count as hostile to the base's side (`hostE`), so the turrets fire at them in range and the shots of the base, its fighters and its crews hit them, a marque outlaw included.
+- **The hangar** scrambles while there is a foe anywhere in the system, and its fighters go for the foe attacking the pilot (else the nearest); a returning fighter turns back. They now fly their owner's faction colours and fire.
+- **Crews:** every pilot's depot and colony crews fly on the host, as the host's own did (so a guest's miners also mine while the guest is there). Guards, idle crews and crews in fighting hulls go for the foes anywhere in the system; miners and haulers keep working and run for the base when hit, as before.
+- **Credit:** damage the base's turrets, fighters and crews do to a foe is credited to the base's owner (`at.gk`), so a bounty share or kill pay goes to the pilot, not to the server's pilot.
+- Docked or away, nothing changes: the base defends itself as before. Not judged as criminals: a power's ships that are not attacking you.
+- Nothing is made or moved: crew ships carry nothing (a miner's hold goes to the base as before) and fighters come from the hangar's bays. Ledger exact.
+
+Test: `tools/tests/persist_basedefend.py` (a guest through the real galaxy server: its crews fly, a raider attacking it 5 km from the depot is a foe, the hangar launches both fighters at it, the guard crew engages and the miner keeps mining, the damage is credited to the guest, a marque outlaw near it is hittable; ledger exact). `hgshort.py` and `persist_recruitnest.py` still pass. Every persist test here reports two guest-page 404s for a resource the local test server does not serve; they come up in tests this change doesn't touch too.
+
