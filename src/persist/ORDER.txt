@@ -104,3 +104,4 @@
 1283_ownship.js
 1286_fablocks.js
 1292_hpbay.js
+1295_hangarbld.js

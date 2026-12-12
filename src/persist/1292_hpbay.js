@@ -8,6 +8,7 @@
 // (the station's own bays still take docking), and the door dims with the station's like the others when the base is offline.
 //   HPB.m  the mouth in the building's own model units (centre, half-width, half-height), as the model puts it;
 //          HPB.d how deep the hangar behind it is drawn, HPB.zb how far the collar's skirt runs back
+//          (1295_hangarbld.js rebuilds the building and sets these to the recess in its gateway)
 const HPB={m:[0,-.05,3.33],w:.75,h:.35,d:2.2,zb:.3};
 // one bay host per Hangar building on the Station in view, standing on the station (the station's own frame and scale)
 function hpbHosts(){const SE=W&&W.stationEnt,R=SE&&SE.rec;if(!SE||!R||!R.pst||!bmOwned(R)||!bmReady())return null;const L=[];
