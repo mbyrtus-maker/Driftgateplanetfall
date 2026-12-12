@@ -41164,7 +41164,7 @@ function fwDraw(H,rel,t){const Pl=H.Pl;if(!Pl||!Pl.props)return;if(!Pl._fw||Pl._
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'ebf53c062d',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'3cfc3ad308',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
@@ -46878,6 +46878,20 @@ function infLine(P){const r=infRate(P);return`Influence <b style="color:#c9a8ff"
 {const o=allegianceHtml;allegianceHtml=function(P){P=P||S.player;const h=o.apply(this,arguments);try{if(!P||!P.decl||typeof h!=='string')return h;const M=`${esc(P.decl.name)}: standing with the powers</div>`,i=h.indexOf(M);
   const t=`<div class="note" style="margin:0 0 6px">${infLine(P)}. Agreements with the powers are paid in Influence; your standing moves only with what you and the powers do.</div>`;
   return i>=0?h.slice(0,i+M.length)+t+h.slice(i+M.length):h+t}catch(e){console.error(e);return h}}}
+
+// ============================================================ The Truss cluster Station's front bay moves clear of hardpoint 1 (Matt, 12 Dec 2026; persistent galaxy only)
+// Matt: "The hangar bay on the truss cluster station is behind a beam". The Truss cluster core (design 4, by_d4_core) docks at
+// its two collars, straight out the front (+z) and back (-z) of its cube frame. The back one opens between two hardpoints, but
+// the front one stands right over hardpoint 1 (BM_HP[0], +z): that hardpoint's truss runs out under the bay, and the first
+// building you put up (a shipyard, say) stands on its pad in front of the bay, so from level or a little below the bay was hidden
+// behind the building's frame and the truss (a sweep of approach lines within 30 degrees of the mouth: 16-20% blocked with
+// buildings up, the back bay 0%). The front bay moves to the end of the habitat drum on the +x side (TRB.a degrees round from
+// +x, at the drum's height), which opens into the gap between hardpoints 5 and 4 (306 and 18 degrees): no approach line within
+// 30 degrees is blocked by the core, any building, a module stack or a turret. The collar stays on the model as a fitting.
+// Only the port moves; the bay, the dock prompt, the autopilot's way in and the launch all follow the port (643_bays.js, 646_baydock.js).
+const TRB={a:-6,r:154,y:6};
+{const o=mdlPorts;mdlPorts=function(name){const P=o.apply(this,arguments);if(name!=='by_d4_core'||!P||P.length<1||P._tb)return P;
+  const a=TRB.a*Math.PI/180,Q=P.map(p=>p.slice());Q[0]=[Math.cos(a)*TRB.r,TRB.y,Math.sin(a)*TRB.r];Q._tb=1;PORTS[name]=Q;return Q}}
 
 //@src 17_main.js
 // ============================================================ main loop

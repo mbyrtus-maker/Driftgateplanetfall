@@ -97,3 +97,4 @@
 1199_rename.js
 1250_rgstand.js
 1253_influence.js
+1256_trussbay.js
