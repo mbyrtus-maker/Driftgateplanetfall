@@ -77,3 +77,4 @@
 1127_digfast.js
 1130_ruinstory.js
 1133_pgoods.js
+1136_salvgame.js
