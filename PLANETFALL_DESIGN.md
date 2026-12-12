@@ -9271,3 +9271,10 @@ be made. Laid-up crews: before ordering Alloy Plate the overseer or stand-in mak
 plate buy order while the store has plate). Choice made here: this runs for every queue whether the pilot is online or not (a
 queued project is the pilot's order to build it); the log line goes to the overseer's or stand-in's report when on duty, else
 to the pilot's feed. The ledger stays exact (recipes keep raw content). Test: `tools/tests/persist_ovfab.py` (galaxy server).
+
+### Capital ships list their parts in Build & upgrade (12 Dec 2026)
+Matt: "In the station bulid and upgrade menu it would help if for the capital ships I knew what parts need to be made and whats ready." Persistent test copy only (`src/persist/1280_capparts.js`, checks in `tools/tests/persist_basebuild.py`).
+- Under the Orbital Shipyard, each capital ship (Escort, Destroyer, Carrier) has its own block: the station level it needs, "N of M parts ready", and its button (Lay down, Queue, or Needs level N; in the slip or queued shows that instead).
+- Its table lists every part: needed, in the station's store, in your hold, and a status: *ready*, or *N missing* with how to get it: made on the Fabricate tab from its recipe (your bases are a workshop and forge, 1061), with how many you can make now from what's on hand or which inputs you're short of, or "no recipe: buy it at a market and haul it in".
+- Shown even before you hold the capital right (577), so the parts can be gathered first. Display only; the ledger is untouched.
+- **Fixed along the way:** at your own base the dock's Manage tab read an empty store (store 0 t, Upgrade to a Station and the building buttons greyed out), because `1184_ownyard.js` draws every dock screen there with the Depot store lent to the Hangar. Manage is now drawn without that swap.
