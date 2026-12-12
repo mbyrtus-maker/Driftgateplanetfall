@@ -1,6 +1,6 @@
 # One place to build and upgrade a base (Matt, 12 Dec 2026: "When I upgraded to a station, its very confusing the modules of a
 # depot can still be built but also station buildings can be built and what screens they are built on"), through the real
-# galaxy server (pkit.py). src/persist/1181_basebuild.js.
+# galaxy server (pkit.py). src/persist/1190_basebuild.js.
 # A guest owns a Depot with three modules; docked there, Manage → Status only reports and Manage → Build & upgrade holds the
 # modules and the Station upgrade. The guest upgrades to a Station from that view; the same view then holds the Station's
 # buildings, its capital slips and the modules it kept from the Depot, which still work and still level up. A building and a
