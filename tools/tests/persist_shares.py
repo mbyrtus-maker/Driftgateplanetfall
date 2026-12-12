@@ -87,6 +87,6 @@ async def body(K):
   # Legend level 9 pays 100,000 cr from the Compact, once (Matt, 12 Dec 2026)
   r=await HJ("""(()=>{const P=S.pilots.clipid1;const o=legLvOf;legLvOf=Q=>Q===P?9:o(Q);const c0=P.credits,n0=S.econ.treasury.neutral,L0=Math.round(ledger().credits);const n1=n0;
     legpCash(P);const a=P.credits-c0;legpCash(P);const b=P.credits-c0;legLvOf=o;return JSON.stringify({a,b,comp:n1-S.econ.treasury.neutral,due:P.legCash,txt:(LEGB_PERKS.find(x=>x&&x.k==='rp4')||{}).name,n0})})()""")
-  K.check('level 9 pays 100,000 cr once, from the Compact',r['a']==100000 and r['b']==100000 and r['comp']==100000 and r['due']==0 and '100,000' in r['txt'],r)
+  K.check('level 9 pays 100,000 cr once, made from nothing (the Compact untouched)',r['a']==100000 and r['b']==100000 and r['comp']==0 and '100,000' in r['txt'],r)
   await K.G("(()=>{$('company').hidden=true;return 1})()")
 pkit_run(body)

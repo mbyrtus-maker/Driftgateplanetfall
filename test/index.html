@@ -41164,7 +41164,7 @@ function fwDraw(H,rel,t){const Pl=H.Pl;if(!Pl||!Pl.props)return;if(!Pl._fw||Pl._
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'274c2dd6a8',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'6c8b8374dd',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
@@ -43892,12 +43892,11 @@ function legpMine(){const me=cleanCall($('mpName').value);if(!me)return null;con
 {const o=legHtml;legHtml=function(){let h=o.apply(this,arguments);try{const m=legpMine();if(!m)return h;h=legpAutoBox(h.replace(LEGP_HULLSEL,''));const add=legpChoiceHtml(m.r,m.pkg),i=h.indexOf('<div style="margin-top:14px"><button type="button" class="btn sm" data-lgact="reset"');h=i>=0?h.slice(0,i)+add+h.slice(i):h+add}catch(e){console.error(e)}return h}}
 {const o=legSet;legSet=function(k,v){k=String(k);if(k!=='g2Pick'&&!/^cvMod[0-2]$/.test(k))return o.apply(this,arguments);const me=cleanCall($('mpName').value);if(!me)return;const d=legLoad(),r=legRec(me,d);if(!r)return;
   if(k==='g2Pick')r.g2Pick=v==='mods'?'mods':'parts';else{const a=legpMods(r.cvMods),i=+k.slice(5);if(CV_KEYS.includes(v))a[i]=v;r.cvMods=a}legSave(d)}}
-// (Matt, 12 Dec 2026: "Level 9 now also gets a cash injection of $100k.") In place of the brand trait points that went with company
-// brands. Paid once from the Compact's treasury (credits move, so the ledger stays exact); what it can't pay yet is owed and paid
-// as soon as it can. A pilot already past level 9 is paid too.
-function legpCash(P,quiet){if(!P||!S||S.unb||S.training||NET.cl||!P.px)return;let l=0;try{l=legLvOf(P)}catch(e){return}if(l<9)return;if(P!==S.player&&!(S.pilots&&Object.values(S.pilots).includes(P)))return;
-  if(P.legCash==null)P.legCash=LEGP.cash9;if(!(P.legCash>0))return;const got=payTo(P,'neutral',P.legCash);if(got<=0)return;P.legCash-=got;
-  if(!quiet)try{keyFeed(pkeyOf(P),`✦ Legend level 9: ${fmt(got)} cr from the Freeport Compact${P.legCash>0?` (${fmt(P.legCash)} cr still to come)`:''}.`,'good')}catch(e){}}
+// (Matt, 12 Dec 2026: "Level 9 now also gets a cash injection of $100k." and "No create it. It's an exception") In place of the
+// brand trait points that went with company brands: 100,000 cr made from nothing, once, booked through devLedger so the ledger's
+// credit total follows (an exception in CLAUDE.md). A pilot already past level 9 is paid too.
+function legpCash(P,quiet){if(!P||!S||S.unb||S.training||NET.cl||!P.px||P.legCash)return;let l=0;try{l=legLvOf(P)}catch(e){return}if(l<9)return;if(P!==S.player&&!(S.pilots&&Object.values(S.pilots).includes(P)))return;
+  P.legCash=1;devLedger(()=>{P.credits+=LEGP.cash9});if(!quiet)try{keyFeed(pkeyOf(P),`✦ Legend level 9: ${fmt(LEGP.cash9)} cr.`,'good')}catch(e){}}
 {const o=legpRate;legpRate=function(P,quiet){const r=o.apply(this,arguments);try{legpCash(P,quiet)}catch(e){console.error(e)}return r}}
 TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(!NET.cl&&S&&!S.training&&S.T>=(S.legCashT||0)){S.legCashT=S.T+60;for(const P of allPilots())legpCash(P)}}catch(e){console.error(e)}return r},'1014_legperks');
 
