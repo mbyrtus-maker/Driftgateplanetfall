@@ -29,14 +29,14 @@ LEGB_PERKS.splice(1,10,
   {k:'lair2',name:'A Lair level 2 kit: your first Lair goes up at level 2, without materials',grp:'base'},
   {k:'trust',name:'Special (signature) hulls need only Trusted standing, not Partner'},
   {k:'depkit',name:'A free Depot Kit, in your vault',grp:'base'},
-  {k:'rp4',name:`+5 Contractor Rating and ${LEGP.brand} extra brand trait points for each kind of part, added when you reach level 9`,grp:'rating',auto:1},
+  {k:'rp4',name:`+5 Contractor Rating, added when you reach level 9 (its brand trait points went with company brands, 12 Dec 2026)`,grp:'rating',auto:1},
   {k:'station',name:'Start with a level 1 Station',title:'Founder',grp:'base'});
 // the Rating perks are not picks: the package is made from the other seven
 {const o=legbPkg;legbPkg=function(picks,lvl){return o.call(this,(picks||[]).filter(i=>!LEGP.auto[+i]),lvl)}}
 // grant each Rating perk once, when its level is reached, on top of the Rating the pilot has then
 function legpRate(P,quiet,hint){if(!P||!S||S.unb||S.training||!P.px)return;let l=0;try{l=Math.max(legLvOf(P),hint|0)}catch(e){return}P.legRate=P.legRate||{};
   for(const L in LEGP.auto){if(l<+L||P.legRate[L])continue;P.legRate[L]=1;const k=LEGP.auto[L],n=LEGP.rate[k],r0=ratingOf(P),r1=Math.min(10,r0+n);if(r1>r0)P.rp=(P.rp||0)+RATING.need[r1]-RATING.need[r0];
-    if(k==='rp4')P.legBrand=LEGP.brand;if(!quiet)try{keyFeed(pkeyOf(P),`✦ Legend level ${L}: +${n} Contractor Rating (now Rating ${ratingOf(P)})${k==='rp4'?`, and ${LEGP.brand} extra brand trait points`:''}.`,'good')}catch(e){}}}
+    if(k==='rp4')P.legBrand=LEGP.brand;if(!quiet)try{keyFeed(pkeyOf(P),`✦ Legend level ${L}: +${n} Contractor Rating (now Rating ${ratingOf(P)}).`,'good')}catch(e){}}}
 {const o=pxEarn;pxEarn=function(P){const r=o.apply(this,arguments);try{legpRate(P)}catch(e){console.error(e)}return r}}
 function legpMods(a){const out=(Array.isArray(a)?a:[]).slice(0,3).map(String).filter(k=>CV_KEYS.includes(k));for(let i=out.length;i<3;i++)out.push(LEGP.defMods[i]);return out}
 // the client's picks travel with its start package
