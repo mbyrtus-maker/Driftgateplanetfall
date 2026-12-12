@@ -31,4 +31,4 @@ bbCaps=function(P,R){if(!hasB(R,'yard'))return'';const srcs=[P.cargo,R.stock],ri
 // own base with the Depot store lent to the Hangar (R.stock swapped for an empty scratch object while it draws), so Manage showed
 // "store 0 t", every part as missing, and greyed out Upgrade to a Station and the building buttons. Manage has no Hangar on it, so
 // it is drawn without the swap (OY.depth makes oyRun a pass-through).
-{RDOCK_H.on(null,o=>function(){if(typeof OY==='object'&&typeof dockTab!=='undefined'&&dockTab==='manage'){OY.depth++;try{return o.apply(this,arguments)}finally{OY.depth--}}return o.apply(this,arguments)},'1259_capparts');}
+{RDOCK_H.on(null,o=>function(){if(typeof OY==='object'&&typeof dockTab!=='undefined'&&dockTab==='manage'){OY.depth++;try{return o.apply(this,arguments)}finally{OY.depth--}}return o.apply(this,arguments)},'1280_capparts');}

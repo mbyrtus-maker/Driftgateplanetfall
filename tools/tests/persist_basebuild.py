@@ -85,7 +85,7 @@ async def body(K):
   K.check('the server builds the module at the Station',h['dev']['store']==2,h)
   g=await manage('modules');await shot(K,'5_station_build_after','#dock')
   if NEW:K.check('the Shipyard shows as built, with capital ships under it','Capital ships' in g['body'],g['body'][:1500])
-  # (Matt, 12 Dec 2026: "for the capital ships I knew what parts need to be made and whats ready"; 1259_capparts.js)
+  # (Matt, 12 Dec 2026: "for the capital ships I knew what parts need to be made and whats ready"; 1280_capparts.js)
   cp=json.loads(await K.G("JSON.stringify([...document.querySelectorAll('#dcoBody .bbcap')].map(d=>d.textContent))"))
   K.check('each capital ship has its own parts block',len(cp)==3 and cp[0].startswith('Escort') and cp[2].startswith('Carrier'),[c[:60] for c in cp])
   K.check('a block counts ready parts and lists what each needs, store and hold',all('parts ready' in c and 'Needed' in c and 'Store' in c and 'Hold' in c for c in cp),cp[:1])
