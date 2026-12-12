@@ -1,4 +1,4 @@
-//@src persist/1193_influence.js
+//@src persist/1253_influence.js
 // Influence: what a declared faction pays for agreements with the powers (Matt, 12 Dec 2026: "I don't like that diplomatic
 // actions cost standing. Let's make a currency called influence, base it on regening over time based on stations and colonies
 // and money total. Leave standing tied to actions taken by powers or diplomatic agreements/disagreements that are meant to lower

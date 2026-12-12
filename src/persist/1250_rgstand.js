@@ -1,11 +1,11 @@
-//@src persist/1190_rgstand.js
+//@src persist/1250_rgstand.js
 // Why a power reads Hostile to your faction (Matt, 12 Dec 2026: "Why am I hostile, no audiences, no declarations to respond to,
 // and I haven't taken action against any of them."). Persistent test copy only (main is deprecated).
 // Found on the server save: the faction's stand-in (Industrious) asked Halcyon and Varkesh for trade pacts while Matt flew; each
 // granted pact costs 15 standing (265_audience.js), so standing 0 fell to -15, below -10. On the boards of relations
 // (990_pfrel.js) anything below -10 read "Hostile", though both powers had just signed a pact with him.
 //  1. Agreements are paid in Influence, not standing, since 12 Dec 2026 (Matt: "I don't like that diplomatic actions cost
-//     standing"): see 1193_influence.js, which also sets how a stand-in spends it.
+//     standing"): see 1253_influence.js, which also sets how a stand-in spends it.
 //  2. The boards show a declared faction's real standing band (Unwelcome -11, not "Hostile"), its agreements with that power as
 //     tags, and a tooltip saying what moved it (the last few changes, with who and why) and what the band costs.
 const RGS={keep:5,by:null};

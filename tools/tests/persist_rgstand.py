@@ -1,4 +1,4 @@
-# Persistent test copy, 12 Dec 2026 (Matt: "Why am I hostile..."): src/persist/1190_rgstand.js and 1193_influence.js. Agreements
+# Persistent test copy, 12 Dec 2026 (Matt: "Why am I hostile..."): src/persist/1250_rgstand.js and 1253_influence.js. Agreements
 # are paid in Influence, not standing, and the boards of relations show a declared faction's real band, its agreements and why.
 # Run: DG_SAVE=<a server latest.json with a declared faction> python3 tools/tests/persist_rgstand.py   (loads test/index.html)
 import asyncio,json,os

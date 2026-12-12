@@ -92,5 +92,7 @@
 1175_corole.js
 1178_fabqty.js
 1181_cotreas.js
-1190_rgstand.js
-1193_influence.js
+1190_basebuild.js
+1199_rename.js
+1250_rgstand.js
+1253_influence.js
