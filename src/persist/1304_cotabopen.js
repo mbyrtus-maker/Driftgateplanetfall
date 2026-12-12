@@ -25,3 +25,10 @@ function ctoOpen(at){const el=$('company');if(!el||!S)return;if(at){coClick('uxg
 // on the setup page when the treasury goes in (or sent there by another button): leave it for the Overview and open Identity → Profile
 {RDOCK_H.on(null,o=>function(){try{if(dockTab==='dcomp'&&ctoFunded()){dockTab='home';const dk=$('dock');if(dk&&!dk.hidden)setTimeout(()=>{try{ctoOpen('identity:profile')}catch(e){console.error(e)}},0)}}catch(e){console.error(e)}
   return o.apply(this,arguments)},'1304_cotabopen');}
+// ---- the treasury's buttons on Overview → Summary too (Matt, 12 Dec 2026: "The treasury buttons should duplicate in the new overview
+// screen"): the same Deposit and Withdraw buttons as Identity → Profile, under the tiles, for the company's owner (an Officer running
+// someone else's company never gets them, as on the Profile). They send the same cotr action, run by the server for a guest.
+function ctoTrBtns(P){if(!P||!coFunded(P)||(typeof CMO_SW!=='undefined'&&CMO_SW))return'';const t=S.econ.treasury[P.co.w]||0;
+  return`<div class="act" style="margin:10px 0 0;display:flex;flex-wrap:wrap;gap:6px;align-items:center"><span class="lab" style="margin:0 6px 0 0">Treasury</span>${[10000,50000].map(n=>`<button class="btn sm" type="button" data-co="cotr" data-arg="in:${n}" ${P.credits<n?'disabled':''}>Deposit ${fmt(n)}</button>`).join('')}${[10000,50000].map(n=>`<button class="btn sm" type="button" data-co="cotr" data-arg="out:${n}" ${t<n?'disabled':''}>Withdraw ${fmt(n)}</button>`).join('')}<button class="btn sm" type="button" data-co="cotr" data-arg="out:all" ${t<1?'disabled':''}>Withdraw all</button></div>`}
+{const o=uxOverview;uxOverview=function(P){const h=o.apply(this,arguments);try{const b=ctoTrBtns(P);if(!b)return h;const k=h.indexOf('<div class="lab" style="margin-top:14px">Needs you');
+    return k>=0?h.slice(0,k)+b+h.slice(k):b+h}catch(e){console.error(e)}return h}}

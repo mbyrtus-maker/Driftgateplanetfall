@@ -6,6 +6,7 @@
 #    Profile, with the Rename button (PR 174) and the treasury's deposit and withdraw
 #  - from then on the tab (click or number key) opens the Company screen, Overview the first time, with the company treasury tile
 #    (PR 171); the dock's own tab stays underneath
+#  - the Overview has the treasury's Deposit and Withdraw buttons too, run by the server
 #  - Rename on Identity → Profile still works through the server; ledger exact
 #   python3 tools/tests/persist_cotabopen.py     (build test/index.html first; DG_OUT=<folder> keeps screenshots)
 import json,os,sys
@@ -47,6 +48,19 @@ async def body(K):
   chk('clicking the Company tab opens the Company screen at Overview',s['co'] and s['sec']=='overview' and s['tab']=='home',s)
   chk('the Overview shows the company treasury tile',"Treasury" in s['cbody'],s['cbody'][:300])
   await shot('#company','3_company_tab_opens_overview.png')
+  # the treasury buttons on the Overview too, run by the server
+  nb=await G("document.querySelectorAll('#coBody button[data-co=\"cotr\"]').length")
+  chk('the Overview has the treasury buttons (2 deposit, 3 withdraw)',nb==5,nb)
+  t0=await Hh("Math.floor(S.econ.treasury.co_clipid1)")
+  await K.C.click('#coBody button[data-co="cotr"][data-arg="in:10000"]');await K.wait(5000)
+  t1=await Hh("Math.floor(S.econ.treasury.co_clipid1)")
+  chk('Deposit 10,000 on the Overview goes into the treasury on the server',t1-t0==10000,[t0,t1])
+  await K.C.click('#coBody button[data-co="cotr"][data-arg="out:50000"]');await K.wait(5000)
+  t2=await Hh("Math.floor(S.econ.treasury.co_clipid1)")
+  chk('Withdraw 50,000 on the Overview comes out of it',t1-t2==50000,[t1,t2])
+  s=await GJ(ST)
+  chk('the Overview tile shows the new treasury',f"{t2:,} cr" in s['cbody'],s['cbody'][:200])
+  await shot('#company','4_overview_treasury_buttons.png')
   await G("(()=>{$('company').hidden=true;return 1})()");await K.wait(300)
   await G("(()=>{dockTop(DOCK_TOP.findIndex(g=>g[0]==='company'));return 1})()");await K.wait(500)
   s=await GJ(ST)
