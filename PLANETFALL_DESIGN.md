@@ -9281,3 +9281,11 @@ Matt: "In the station bulid and upgrade menu it would help if for the capital sh
 - Its table lists every part: needed, in the station's store, in your hold, and a status: *ready*, or *N missing* with how to get it: made on the Fabricate tab from its recipe (your bases are a workshop and forge, 1061), with how many you can make now from what's on hand or which inputs you're short of, or "no recipe: buy it at a market and haul it in".
 - Shown even before you hold the capital right (577), so the parts can be gathered first. Display only; the ledger is untouched.
 - **Fixed along the way:** at your own base the dock's Manage tab read an empty store (store 0 t, Upgrade to a Station and the building buttons greyed out), because `1184_ownyard.js` draws every dock screen there with the Depot store lent to the Hangar. Manage is now drawn without that swap.
+### "Ship here" to your own base (Matt, 12 Dec 2026; persistent test copy only)
+Matt, at his own Station: "When I click 'Ship here' from a vault elsewhere I get: Can't ship from there: Goods ship only to a
+station with your hangar." PR 177 (`1184_ownyard.js`) let your own base's Hangar use its Depot store, but the shipping order
+(`shipv`) still ran without that, so `shipQuote`'s vault check refused it. Now the order runs like the Hangar's actions, and a
+shipment bound for a base you own lands in its Depot store, where the dock shows your goods, not in a vault of yours there that no
+screen opens. Ledger unchanged (goods only move). Code: `src/persist/1283_ownship.js`. Test: `tools/tests/persist_ownyard.py`
+(a guest through the real galaxy server orders a shipment from Ember Freeport; the Compact freighter flies it in and it lands in
+the Depot store; ledger exact).
