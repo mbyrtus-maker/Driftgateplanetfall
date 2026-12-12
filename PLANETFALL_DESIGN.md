@@ -8862,3 +8862,26 @@ Matt: "As a player I can't build seeker missiles." A depot's hangar builds each 
 - **The depot makes them itself.** While its hangar has an empty bay (and life support), the depot assembles Seeker Missiles in its store from Conduit and Iridium there, up to 2 in stock, always leaving the 2 Conduit a fighter kit needs. Put Conduit (fabricated from 3 Cuprite) and Iridium in the depot store and the hangar takes care of itself.
 - **The Fabricator** lists Seeker Missile under Components when you are docked at your own Depot or Station, drawing from your hold and the depot store and putting the missiles in the depot store. Everywhere else it still leaves munitions out.
 - The hangar's "waiting for … Seeker Missile" line now says both ways.
+
+
+### The company overseer grows the company (Matt, 12 Dec 2026; persistent test copy)
+Matt: "Is the AI of the company actually running it? Making it powerful upgrading it, supporting the colony posting jobs upgrading
+gear etc?" **It wasn't.** In the live save (`latest.json`, game time 12 h) Smaggs' overseer had only listed surplus Vantium and
+priced the market (Premium); his colony Cindermoss Hold had no supply route, and the one project in the queue (life support at
+Cinder Reach) was his own. The overseer kept the company running but never grew it.
+Now every 10 minutes on duty (Restless 5) it also (`src/persist/1040_overseer.js`, `ovGrow`):
+- **Colonies:** gives each of your colonies with no supply route one from your nearest base (6 hours' stock), and posts a supply
+  job for any need under 2 hours (4 hours' worth, at least 10) when none is open for it.
+- **Bases, through the project queue** (`628_reserve.js` / `1052_pqueue.js`: funded from the base's store, supply orders for what is
+  missing), one project per base at a time and never beside one you queued yourself: life support when the modules are full, then
+  defence, storage, hangar, armour, production (defence and armour first after an attack); a Station's next building; an Escort
+  where the capital right and a level 3 shipyard allow.
+- **Depot to Station:** a Depot at level 3 posts a supply job for a Station Kit, and upgrades when the kit is in its store.
+- **Crews:** fills the hangar (all but a Penny-pincher), and with the hangar full moves the weakest miner or hauler up to the next
+  hull (Light → Medium → Heavy Miner; the haulers likewise), keeping the crew's name and job.
+- **Only when it can afford it:** the reserve plus 12 hours of wages plus the project's worth must stay in the treasury
+  (Penny-pincher x2, Cautious x1.5, Expansionist or an Industrious stand-in x0.6). It builds from the base's store, never from
+  your own hold.
+- Note: a queued project's supply orders are paid from the pilot's own credits, as for projects you queue yourself (1052).
+- Test: `tools/tests/persist_overseer.py` (colony route and job, module queued, hangar filled, crew upgraded, Station Kit sent for;
+  ledger exact).

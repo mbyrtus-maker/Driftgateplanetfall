@@ -44,7 +44,7 @@ async def main():
     for l in a['log']:print('   log:',l[:170])
     check('offline: the overseer takes charge',a['ov'] and a['ov']['by']=='away',a['ov'])
     check('Premium prices the market 15% higher',abs((a['mg'] or 0)-1.15)<1e-9,a['mg'])
-    check('a lost crew is hired back',len(a['crew'])==2 and any('hired a new' in l for l in a['log']),a['crew'])
+    check('a lost crew is hired back',sum(1 for c in a['crew'] if c.startswith('skiff'))==2 and any('hired a new' in l for l in a['log']),a['crew'])
     check('surplus ore is listed for sale',a['sell'].get('fe')==150,a['sell'])
     # laid up: the plate order, then (no trader brings it) a supply job after 10 minutes
     await ev("(()=>{for(const c of _R.crew)c.runK=.99;return 1})()");await tick(14)
@@ -63,6 +63,19 @@ async def main():
     await ev("(()=>{S.distress=(S.distress||[]).filter(d=>d.sid!==_R.sid);return 1})()");await tick(20)
     a=json.loads(await ev("""JSON.stringify({crew:_R.crew.map(c=>c.job),log:S.player.ov.log.map(x=>x.msg)})"""))
     check('the attack over, crews back to work',all(j=='mine' for j in a['crew']) and any('attack is over' in l for l in a['log']),a['crew'])
+    # growing the company: a colony supported, modules queued, the hangar filled, gear upgraded
+    g0=await ev("""(()=>{const P=S.player;const pl=Object.keys(PLANETS).find(k=>!coOf(k)&&!PLANETS[k].gas);let c;devLedger(()=>{c=coMake('player',pl,3,0,{})});window._C=c;P.ov.growT=0;P.ov.next=0;return JSON.stringify({col:c.name,route:c.route||null,crew:_R.crew.length,cap:crewCap(_R)})})()""")
+    await tick(3)
+    g=json.loads(await ev("""JSON.stringify({route:_C.route&&_C.route.src,jobs:pjList().filter(j=>j.sid===ccKey(_C)).map(j=>j.kind+':'+j.item),pq:(S.player.pq||[]).filter(x=>x.sid===_R.sid).map(x=>x.kind+':'+x.arg),crew:_R.crew.map(c=>c.cls),log:S.player.ov.log.map(x=>x.msg).slice(-8)})"""))
+    for l in g['log']:print('   grow:',l[:170])
+    check('a colony of yours gets a supply route from your base',g['route']==('s:'+json.loads(setup)['sid']),g['route'])
+    check('a colony need running short gets a supply job',any(j.startswith('supply:') for j in g['jobs']),g['jobs'])
+    check('the base grows: a development module is queued',any(x.startswith('dev:') for x in g['pq']),g['pq'])
+    check('the hangar is filled',len(g['crew'])>2,g['crew'])
+    up=json.loads(await ev("""(()=>{const P=S.player;devLedger(()=>{S.econ.treasury[P.co.w]+=60000});while(_R.crew.length<crewCap(_R))_R.crew.push({id:S.nextId++,name:'Filler '+_R.crew.length,cls:'skiff',job:'mine',laid:false,hired:S.T});P.ov.growT=0;P.ov.next=0;for(let i=0;i<2;i++){S.T+=10;strategicTick()}return JSON.stringify({crew:_R.crew.map(c=>c.cls),log:P.ov.log.map(x=>x.msg).slice(-3)})})()"""))
+    check('with the hangar full, a crew moves up to a better hull',any(c in ('prospector','dredger') for c in up['crew']) and any('moves up' in l for l in up['log']),up)
+    kit=json.loads(await ev("""(()=>{const P=S.player;for(const x of (P.pq||[]).filter(x=>x.sid===_R.sid))pqCancel(P,x.id);const d=devOf(_R);d.store=2;d.prod=1;d.def=1;d.armor=1;d.hangar=1;d.life=2;_R.dev=d;P.ov.growT=0;P.ov.next=0;for(let i=0;i<2;i++){S.T+=10;strategicTick()}return JSON.stringify({lvl:depLvl(_R),jobs:pjList().filter(j=>j.sid===_R.sid&&j.state!=='done').map(j=>j.kind+':'+j.item),log:P.ov.log.map(x=>x.msg).slice(-3)})})()"""))
+    check('a full Depot sends for a Station Kit',any(j=='supply:kit_station' for j in kit['jobs']),kit)
     check('never below the reserve',await ev("S.econ.treasury[S.player.co.w]>=S.player.ov.floor"),await ev("S.econ.treasury[S.player.co.w]+' / '+S.player.ov.floor"))
     # back online: hand back, prices restored, report shown
     await ev("(()=>{ovDuty=_ovDuty;return 1})()");await tick(1);await pg.wait_for_timeout(2000)
