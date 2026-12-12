@@ -6340,6 +6340,19 @@ at about -20 LUFS like the others. *Superseded:* "Ordinary ruin and wreck walks 
 and wreck walks on the persistent copy. Test: `tools/tests/persist_ruinmusic.py` (a guest's wreck walk on the server: the track is
 wanted, loads from `../music/`, fades in, and fades out after). The live game's `mismusic.py` is unchanged (main is frozen).
 
+### Tavern music and Matt's alarm (Matt, 12 Dec 2026)
+Matt sent "Low volume tavern music" (MonumeMusic, "Cyberpunk", Pixabay #603951) and "Alarms" (jeremayjimenez, "Greece EAS alarm",
+Pixabay #451404). Persistent copy only (`src/persist/1139_tavalarm.js`), both streamed from `music/` like the other tracks:
+- **Tavern music:** on an ordinary walk (not a mission), in any room fitted as a tavern (a Station's or Depot's tavern, a power
+  station's lounge or mess hall, a colony's cantina), `music/tavern.mp3` takes over from the space music at `MUS_TAV.vol` (0.35) of
+  the music volume, and hands back when you leave the room. Loudness matched (about -20 LUFS) before the cut.
+- **The alarm:** `music/alarm.mp3` is decoded once the sound runs and becomes the on-foot alarm loop (`SND.b.alarmL`): a failed
+  hack, a stealth alarm, a tripwire, reinforcements. A station's red alert on foot (993) loops it too (`PF_ALM`), in place of the
+  old klaxon, which the old alarm clip had been silencing (`BD_SFX.alarm` returns early when `alarmL` exists). Until it loads, or if
+  it can't, the old sounds stay.
+- Test: `tools/tests/persist_tavalarm.py` (a guest at a power's station on the galaxy server: the tavern track plays quietly in the
+  mess hall and fades out after; the alarm decodes; a red alert loops it and the all clear stops it).
+
 ### Assassinations end in Fable's concept rooms (8 Dec 2026)
 The user: "Fable already did corporate office and throne rooms for assassinations." The run is now two stages. Stage 1 is the back-room stealth run on the station's own plan; it ends at "The throne room doors" (or "The chair's office doors"), where F slips through (`asStage2`). Stage 2 is a new `BD_SHIP` mission on Fable's room from `x_concept.js` (`cnPlan`, `H.cn` = the power or 'ceo', `H.cnM` = the maker): the antechamber, then the hall. Stage 1 ends with `M.asNext` set, so `asDone` waits for stage 2; being seen in either stage counts (`A.ident1`). In stage 2 the target takes the seated figure Fable put on the throne or behind the desk (`P.cn.target`), the elites stand at Fable's guard posts, the plan's other people are cleared away, and the plan's flames are drawn (`cnPost`). The retreat is back at the antechamber; the maintenance shaft stands by the target. `cnPlan` now takes the maker from `H.cnM` (it used the first maker). The `as_kill` jump stands you on free floor beside the seated target. Test: `tools/tests/assn.py`.
 

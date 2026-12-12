@@ -78,3 +78,4 @@
 1130_ruinstory.js
 1133_pgoods.js
 1136_ruinmusic.js
+1139_tavalarm.js
