@@ -1,6 +1,6 @@
 # The Company screen's Treasury tile on the galaxy server (Matt, 12 Dec 2026: "this treasury is just my income, it's not the
 # actual company treasury"). The guest's Overview → Summary shows the company treasury the server keeps, with their own
-# credits under it, and before the treasury is opened says it is their credits (src/persist/1178_cotreas.js).
+# credits under it, and before the treasury is opened says it is their credits (src/persist/1181_cotreas.js).
 #   python3 tools/tests/persist_cotreas.py     (build the persistent copy first)
 import json,os,re,sys
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
