@@ -1,6 +1,6 @@
 # A guest through the real galaxy server (pkit.py): the dock's Company tab (Matt, 12 Dec 2026: "Company tab should open the
 # company screen once its been created. The current profile page should be moved to identity once its been made and the initial
-# treasury installed.") src/persist/1304_cotabopen.js
+# treasury installed.") src/persist/1307_cotabopen.js
 #  - no company yet: the tab is the setup page, as before
 #  - Save and open the treasury (through the server): the dock leaves the setup page and the Company screen opens at Identity →
 #    Profile, with the Rename button (PR 174) and the treasury's deposit and withdraw

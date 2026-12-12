@@ -1,4 +1,4 @@
-//@src persist/1304_cotabopen.js
+//@src persist/1307_cotabopen.js
 // ============================================================ the dock's Company tab opens the Company screen (Matt, 12 Dec 2026)
 // "Company tab should open the company screen once its been created. The current profile page should be moved to identity once
 // its been made and the initial treasury installed." Persistent test copy only (main is deprecated).
@@ -19,12 +19,12 @@ function ctoFunded(){try{return!!(S&&!S.unb&&S.player&&(!S.training||S.training.
 function ctoOpen(at){const el=$('company');if(!el||!S)return;if(at){coClick('uxgo',at);return}
   el.hidden=false;if($('map'))$('map').hidden=true;if($('help'))$('help').hidden=true;coErr='';renderCompany()}
 // the tab's click
-{DOCKCLICK_H.on(null,o=>function(act,arg){if(act==='tab'&&arg==='dcomp'&&ctoFunded()){dockErr='';ctoOpen();return}return o.apply(this,arguments)},'1304_cotabopen');}
+{DOCKCLICK_H.on(null,o=>function(act,arg){if(act==='tab'&&arg==='dcomp'&&ctoFunded()){dockErr='';ctoOpen();return}return o.apply(this,arguments)},'1307_cotabopen');}
 // the tab's number key
 {const o=dockTop;dockTop=function(i){try{const T=DOCK_TOP[i];if(T&&T[0]==='company'&&ctoFunded()){dockErr='';ctoOpen();return}}catch(e){console.error(e)}return o.apply(this,arguments)}}
 // on the setup page when the treasury goes in (or sent there by another button): leave it for the Overview and open Identity → Profile
 {RDOCK_H.on(null,o=>function(){try{if(dockTab==='dcomp'&&ctoFunded()){dockTab='home';const dk=$('dock');if(dk&&!dk.hidden)setTimeout(()=>{try{ctoOpen('identity:profile')}catch(e){console.error(e)}},0)}}catch(e){console.error(e)}
-  return o.apply(this,arguments)},'1304_cotabopen');}
+  return o.apply(this,arguments)},'1307_cotabopen');}
 // ---- the treasury's buttons on Overview → Summary too (Matt, 12 Dec 2026: "The treasury buttons should duplicate in the new overview
 // screen"): the same Deposit and Withdraw buttons as Identity → Profile, under the tiles, for the company's owner (an Officer running
 // someone else's company never gets them, as on the Profile). They send the same cotr action, run by the server for a guest.
