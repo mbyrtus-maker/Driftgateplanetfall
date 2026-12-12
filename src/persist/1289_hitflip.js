@@ -82,7 +82,7 @@ function hfMsg(pid){const P=S.pilots[pid];return{t:'hfag',a:hfAggroOf(P),f:hfFoe
 function hfPush(k,P,now){try{if(!NET.host||!P||P===S.player||isMe(k))return;const pid=Object.keys(S.pilots||{}).find(x=>S.pilots[x]===P);if(!pid)return;
   const t=performance.now();if(!now&&P._hfSent&&t-P._hfSent<HF.sync/2)return;P._hfSent=t;const c=readyCl().find(x=>x.pid===pid);if(c)send(c.L,hfMsg(pid))}catch(e){console.error(e)}}
 WORLD_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(NET.host&&S&&S.pilots){const t=performance.now();if(!HF.at||t-HF.at>=HF.sync){HF.at=t;
-  for(const c of readyCl()){const P=S.pilots[c.pid];if(!P)continue;const m=hfMsg(c.pid),key=Object.keys(m.a).join(',')+'|'+m.f.join(',');if(key==='|'&&!P._hfLast)continue;P._hfLast=key==='|'?'':key;send(c.L,m)}}}}catch(e){console.error(e)}return r},'1283_hitflip');
+  for(const c of readyCl()){const P=S.pilots[c.pid];if(!P)continue;const m=hfMsg(c.pid),key=Object.keys(m.a).join(',')+'|'+m.f.join(',');if(key==='|'&&!P._hfLast)continue;P._hfLast=key==='|'?'':key;send(c.L,m)}}}}catch(e){console.error(e)}return r},'1289_hitflip');
 // guest: take the server's aggro and hostile ships as they stand
 {const o=clientRecv;clientRecv=function(m){if(m&&m.t==='hfag'){try{const P=S&&S.player;if(P){const A={};for(const f in m.a||{})if(STAND_POW.includes(f)||f==='pirate')A[f]=S.T+(+m.a[f]||0);P.aggro=A}
   if(W)W.hfFoeIds=new Set((m.f||[]).map(String))}catch(e){console.error(e)}return}return o.apply(this,arguments)}}

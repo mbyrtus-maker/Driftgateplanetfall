@@ -1,5 +1,5 @@
 # A power's ship turns hostile on a guest's third hit and the guest can lock it (Matt, 12 Dec 2026: "If I fire on an hit a ship
-# like 3 times it should turn hostile. I need to be able to lock those targets. 1 or 2 hits could be a mistake."; src/persist/1283_hitflip.js).
+# like 3 times it should turn hostile. I need to be able to lock those targets. 1 or 2 hits could be a mistake."; src/persist/1289_hitflip.js).
 # A contractor guest hits a Halcyon patrol: hits 1 and 2 cost no standing and set no aggro (and a burst inside 0.75 s is one hit);
 # the 3rd hit costs standing for all three, sets aggro on the server, the server's ship counts the guest as hostile, and the guest's
 # own screen gets the aggro so lockable() takes the target. The count is forgotten 20 s after the last hit. A one-shot kill counts.

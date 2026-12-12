@@ -41164,7 +41164,7 @@ function fwDraw(H,rel,t){const Pl=H.Pl;if(!Pl||!Pl.props)return;if(!Pl._fw||Pl._
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'a84e43a66c',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'02d21afe32',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
@@ -47082,6 +47082,63 @@ bbCaps=function(P,R){if(!hasB(R,'yard'))return'';const srcs=[P.cargo,R.stock],ri
 // it is drawn without the swap (OY.depth makes oyRun a pass-through).
 {RDOCK_H.on(null,o=>function(){if(typeof OY==='object'&&typeof dockTab!=='undefined'&&dockTab==='manage'){OY.depth++;try{return o.apply(this,arguments)}finally{OY.depth--}}return o.apply(this,arguments)},'1280_capparts');}
 
+//@src persist/1283_ownship.js
+// ============================================================ "Ship here" to your own base (Matt, 12 Dec 2026; persistent galaxy only)
+// Matt, at his own Station: "When I click 'Ship here' from a vault elsewhere I get: Can't ship from there: Goods ship only to a
+// station with your hangar." PR 177 (1184_ownyard.js) let your own base's Hangar use its Depot store, but the shipping order
+// (`shipv`) still ran without it, so shipQuote's vault check refused. Now the order runs the same way as the Hangar's actions,
+// and a shipment bound for a base you own lands in its Depot store (where the dock shows your goods), not in a vault of yours
+// there that no screen opens. Ledger: unchanged (goods only change places).
+{DOCK_ACT.on(['shipv'],o=>function(act,arg){const P=S.player;if(act!=='shipv'||!oyBase(P))return o.apply(this,arguments);return oyRun(P,()=>o.apply(this,arguments))},'1283_ownship');}
+function osBase(P,sid){const R=sid&&S.stations[sid];return R&&R.owner==='player'&&(R.pid||'me')===pkeyOf(P)&&R.stock?R:null}
+{const o=shipArrive;shipArrive=function(t){try{const w=t&&t.own;if(w&&!w.wk&&typeof w.to==='string'&&!w.to.startsWith('o:')){const P=isMe(w.k)?S.player:S.pilots&&S.pilots[w.k],R=P&&osBase(P,w.to);
+    if(R){const what=haulWhat(t);inv.addAll(R.stock,t.load);t.load={};keyFeed(w.k,`📦 Your shipment reached ${R.name}'s Depot store: ${what}.`,'good');return}}}catch(e){console.error(e)}return o.apply(this,arguments)}}
+
+//@src persist/1286_fablocks.js
+// ============================================================ The Fabricate screen says what a locked recipe needs (Matt, 12 Dec 2026; persistent galaxy only)
+// Matt: "I can't seem to build compact seals or seeker missiles in fabrication, am I missing a module or something?"
+// Nothing was missing from his Station (no module, level or building gates Fabricate at a dock). Two things:
+//  - A bug: Seeker Missiles had vanished from the Fabricator at your own Depot or Station. 1097_hgmissile.js lists them only when
+//    the dock's store is the base's own stock (c.storage===R.stock), but 1184_ownyard.js (merged the same day) draws the owner's
+//    dock screen with the stock moved behind P.vault and a scratch object in R.stock, so that test always failed while drawing.
+//    The Make action itself still worked; only the row was gone. hgmOwnBase now also accepts the store standing in as the vault.
+//  - Compact Seals and Calibration Matrices are made only by the Freeport Compact's works (05_freeports_campaigns.js FP_MAKE)
+//    and sold only at Freeports (01_core.js FP_ONLY). They were never in the Fabricator's list, so they simply weren't there.
+//  - Seeker Missiles are made only at your own Depot or Station (1097_hgmissile.js), from 1 Conduit and 1 Iridium; Matt's Station
+//    store had Iridium but no Conduit, which the row never pointed out.
+// Now, under Components:
+//  1. Compact Seal and Calibration Matrix rows show, greyed, with where to get them (buy at a Freeport).
+//  2. Away from your own base, a greyed Seeker Missile row says to make it at your own Depot or Station.
+//  3. A recipe you can't make because a component is short says which, and that you can make that component here first,
+//     from what (Conduit from 3 Cuprite, and so on), with how many of those you have; a short Seal or Matrix says buy it at a
+//     Freeport. (A short ore needs no line: its red chip already says it.)
+// Display only: nothing here makes, moves or prices anything, so the ledger is untouched.
+{const o=hgmOwnBase;hgmOwnBase=function(c){if(o.apply(this,arguments))return true;
+  try{const P=S.player,R=c&&c.kind==='station'&&S.stations[P.sector];return!!(OY.depth&&R&&oyBase(P)===R&&c.owner==='player'&&!c.visitor&&c.storage&&c.storage===P.vault)}catch(e){return false}}}
+const FBL={sealTxt:'Made only by the Freeport Compact’s works, never by pilots.'};
+function fblRow(k,c,srcs,why){return`<tr class="fblk"><td class="iname">${sw(k)}${esc(ITEMS[k].name)}<span class="mass">${mass(k)} t</span></td><td><span class="req no">${why}</span></td><td class="r num">${countIn(k,srcs)}</td><td><div class="act"><button class="btn sm" type="button" disabled>Locked</button></div></td></tr>`}
+function fblWhy(k,c){const fp=c&&c.owner==='neutral'&&!c.ownBase;
+  if(FP_ONLY.has(k))return FBL.sealTxt+(fp?' Buy it in this Freeport’s Market.':' Buy it at a Freeport.');
+  if(k==='missile')return'Made only at your own Depot or Station’s Fabricator (1 Conduit, 1 Iridium), into its store for the fighter hangar.';return''}
+// what a greyed recipe is short of, and how to make that here
+function fblShort(k,srcs){const r=ITEMS[k]&&ITEMS[k].recipe;if(!r)return'';const out=[];
+  for(const i in r){const lack=r[i]-countIn(i,srcs);if(lack<=0)continue;const I=ITEMS[i];if(!I)continue;
+    if(CRAFTABLE.includes(i)&&!MUNITIONS.has(i)&&I.recipe){const sub=Object.keys(I.recipe).map(j=>`${I.recipe[j]} ${esc(ITEMS[j].name)} (you have ${countIn(j,srcs)})`).join(' + ');
+      out.push(`Short ${lack} ${esc(I.name)}: make it first under Components, each from ${sub}.`)}
+    else if(FP_ONLY.has(i))out.push(`Short ${lack} ${esc(I.name)}: buy it at a Freeport.`)}
+  return out.length?`<div class="mass fblh" style="margin:4px 0 0;white-space:normal">${out.join(' ')}</div>`:''}
+function fblPatch(){if(dockTab!=='fab'||S.unb||S.training)return;const B=$('dBody'),c=dockCtx(),P=S.player;if(!B||!c||!P)return;
+  const srcs=[P.cargo,c.storage].filter(Boolean),tb=B.querySelector('table.t tbody');if(!tb)return;
+  // 3: a short component, on every kind's list
+  for(const b of tb.querySelectorAll('button[data-act="make"]')){if(!b.disabled)continue;const k=String(b.dataset.arg||'').split(':')[0];if(!ITEMS[k])continue;
+    const td=b.closest('tr')&&b.closest('tr').children[1];if(!td||td.querySelector('.fblh'))continue;if(ITEMS[k].forge&&!c.forge&&!c.fab)continue;td.insertAdjacentHTML('beforeend',fblShort(k,srcs))}
+  // 1 and 2: the locked components
+  if(fabKind!=='comp'||tb.querySelector('tr.fblk'))return;
+  const shown=new Set([...tb.querySelectorAll('button[data-act="make"]')].map(b=>String(b.dataset.arg||'').split(':')[0]));
+  const add=[...FP_ONLY].filter(k=>ITEMS[k]);if(!shown.has('missile'))add.push('missile');
+  tb.insertAdjacentHTML('beforeend',add.sort(byName).map(k=>fblRow(k,c,srcs,fblWhy(k,c))).join(''))}
+RDOCK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{fblPatch()}catch(e){console.error(e)}return r},'1286_fablocks');
+
 // ==== Any ship turns hostile on your third hit, and you can lock it (Matt, 12 Dec 2026: "If I fire on an hit a ship like 3 times it
 // should turn hostile. I need to be able to lock those targets. 1 or 2 hits could be a mistake." / "Not just powers any ship.";
 // persistent test copy only)
@@ -47166,7 +47223,7 @@ function hfMsg(pid){const P=S.pilots[pid];return{t:'hfag',a:hfAggroOf(P),f:hfFoe
 function hfPush(k,P,now){try{if(!NET.host||!P||P===S.player||isMe(k))return;const pid=Object.keys(S.pilots||{}).find(x=>S.pilots[x]===P);if(!pid)return;
   const t=performance.now();if(!now&&P._hfSent&&t-P._hfSent<HF.sync/2)return;P._hfSent=t;const c=readyCl().find(x=>x.pid===pid);if(c)send(c.L,hfMsg(pid))}catch(e){console.error(e)}}
 WORLD_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(NET.host&&S&&S.pilots){const t=performance.now();if(!HF.at||t-HF.at>=HF.sync){HF.at=t;
-  for(const c of readyCl()){const P=S.pilots[c.pid];if(!P)continue;const m=hfMsg(c.pid),key=Object.keys(m.a).join(',')+'|'+m.f.join(',');if(key==='|'&&!P._hfLast)continue;P._hfLast=key==='|'?'':key;send(c.L,m)}}}}catch(e){console.error(e)}return r},'1283_hitflip');
+  for(const c of readyCl()){const P=S.pilots[c.pid];if(!P)continue;const m=hfMsg(c.pid),key=Object.keys(m.a).join(',')+'|'+m.f.join(',');if(key==='|'&&!P._hfLast)continue;P._hfLast=key==='|'?'':key;send(c.L,m)}}}}catch(e){console.error(e)}return r},'1289_hitflip');
 // guest: take the server's aggro and hostile ships as they stand
 {const o=clientRecv;clientRecv=function(m){if(m&&m.t==='hfag'){try{const P=S&&S.player;if(P){const A={};for(const f in m.a||{})if(STAND_POW.includes(f)||f==='pirate')A[f]=S.T+(+m.a[f]||0);P.aggro=A}
   if(W)W.hfFoeIds=new Set((m.f||[]).map(String))}catch(e){console.error(e)}return}return o.apply(this,arguments)}}
