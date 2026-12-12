@@ -1,5 +1,5 @@
-# Persistent test copy, 12 Dec 2026 (Matt: "Why am I hostile..."): src/persist/1181_rgstand.js. The stand-in no longer spends
-# standing it doesn't have, and the boards of relations show a declared faction's real band, its agreements and why.
+# Persistent test copy, 12 Dec 2026 (Matt: "Why am I hostile..."): src/persist/1190_rgstand.js and 1193_influence.js. Agreements
+# are paid in Influence, not standing, and the boards of relations show a declared faction's real band, its agreements and why.
 # Run: DG_SAVE=<a server latest.json with a declared faction> python3 tools/tests/persist_rgstand.py   (loads test/index.html)
 import asyncio,json,os
 from playwright.async_api import async_playwright
@@ -19,29 +19,49 @@ async def main():
     ev=lambda c:pg.evaluate('c=>__dg.ev(c)',c)
     if SAVE:
       ck=open(SAVE).read()
-      r=await ev("(()=>{const ck=JSON.parse(%s);mpAdoptState(ck.S);const P=Object.values(S.pilots).find(Q=>Q&&Q.decl);S.player=P;window._P=P;return P?P.decl.name:'none'})()"%json.dumps(ck))
+      r=await ev("(()=>{const ck=JSON.parse(%s);mpAdoptState(ck.S);const P=Object.values(S.pilots).find(Q=>Q&&Q.decl);window._P=P;return P?P.decl.name:'none'})()"%json.dumps(ck))
     else:
       r=await ev("(()=>{const P=S.player;P.decl={name:'Test Free Company',T:S.T};fsInit(P);P.decl.stand.halcyon=-10.5;P.deals=[{f:'halcyon',k:'tpact',x:null,until:S.T+900}];window._P=P;return P.decl.name})()")
     print('faction',r)
-    # the board: the real band, the pact as a tag, the reason on hover (Halcyon below -10 with a trade pact)
-    t=json.loads(await ev("""(()=>{const P=_P,g='pf:'+pkeyOf(P),v=standOf('halcyon',P);const tb=relTbl(relSides(),'<span class="mass">'),gr=relGrid(relSides()),al=alDetail(P,'halcyon');
-      return JSON.stringify({v,tb,gr,al,c:rgsCell(g,'halcyon')})})()"""))
+    # an older save: Influence starts at 25 and the standing agreements in force had cost comes back, up to 0
+    o=json.loads(await ev("""(()=>{const P=_P,h0=standOf('halcyon',P),v0=standOf('varkesh',P);const i=infOf(P);return JSON.stringify({h0,v0,i,h:standOf('halcyon',P),v:standOf('varkesh',P),line:infLine(P)})})()"""))
+    print(o)
+    check('Influence starts at 25',abs(o['i']-25)<1e-9,o['i'])
+    check('standing the trade pacts cost is given back, up to 0',(o['h0']>=0 or abs(o['h'])<1e-6) and (o['v0']>=0 or abs(o['v'])<1e-6),o)
+    # the board: the real band, the pact as a tag, the reason on hover (Halcyon put back below -10 for the check)
+    t=json.loads(await ev("""(()=>{const P=_P,g='pf:'+pkeyOf(P);P.decl.stand.halcyon=-10.5;const tb=relTbl(relSides(),'<span class="mass">'),gr=relGrid(relSides()),al=alDetail(P,'halcyon');
+      return JSON.stringify({tb,gr,al,c:rgsCell(g,'halcyon')})})()"""))
     c=t['c'];print('cell',c['lab'],'|',c['tags']);print(c['tip'])
     check('the board names the real band, not Hostile',c['lab'].startswith('Unwelcome') and 'Hostile' not in c['lab'],c['lab'])
     check('the trade pact shows as a tag',c['tags']=='trade pact',c['tags'])
-    check('the tooltip says what Unwelcome costs and that pacts cost standing','no jobs' in c['tip'] and 'trade pact 15' in c['tip'],c['tip'][:200])
+    check('the tooltip says what Unwelcome costs and what moved it','no jobs' in c['tip'] and 'Influence now' in c['tip'],c['tip'][:300])
     check('Home/Allegiance table carries the cell and tooltip',c['lab'] in t['tb'] and 'title="' in t['tb'])
-    check('Company grid carries the cell and tooltip',c['lab'] in t['gr'] and 'title="' in t['gr'],t['gr'][-600:])
-    check('a power\'s Relations list carries it',c['lab'] in t['al'])
-    # the stand-in: no trade pact below 15 standing; one above it, and the change is remembered with who did it
-    s=json.loads(await ev("""(()=>{const P=_P;P.regent=P.regent||{name:'Sela Wyn',traits:['Industrious'],reserve:.5,auto:1};P.asleep=P.asleep||{by:'fly',T0:S.T,log:[],ask:{},hurt:{},next:{d:0,e:0}};P.asleep.ask={};
-      P.deals=(P.deals||[]).filter(d=>d.f!=='ostrova');P.decl.stand.ostrova=10;const m1=rgAsk(P,'ostrova','tpact');const s1=standOf('ostrova',P);
-      P.decl.stand.ostrova=20;P.asleep.ask={};P.rgCd={};const lo=leaderOf('ostrova');const tr=lo.traits;lo.traits=['Industrious'];const r0=Math.random;Math.random=()=>0;let m2;try{m2=rgAsk(P,'ostrova','tpact')}finally{Math.random=r0;lo.traits=tr}
-      return JSON.stringify({m1,s1,m2,s2:standOf('ostrova',P),why:(P.decl.why||{}).ostrova,deal:!!audDeal(P,'ostrova','tpact'),tip:rgsWhy(P,'ostrova')})})()"""))
-    print(s['tip'])
-    check('at +10 the stand-in does not buy a trade pact (it would leave the faction at -5)',s['m1']=='' and abs(s['s1']-10)<1e-9,s)
-    check('at +20 it does, and stays at +5',s['m2'].startswith('✓') and abs(s['s2']-5)<1e-6 and s['deal'],s)
-    check('the change is remembered with the stand-in named',s['why'] and s['why'][-1]['who']=='Sela Wyn' and 'trade pact' in s['why'][-1]['why'],s['why'])
+    check('Company grid carries the cell and tooltip',c['lab'] in t['gr'] and 'title="' in t['gr'])
+    check("a power's Relations list carries it",c['lab'] in t['al'])
+    # an audience: a granted trade pact costs 15 Influence and no standing
+    OPEN="""const P=_P,f='ostrova';P.deals=(P.deals||[]).filter(d=>d.f!==f);P.aud=P.aud||{};P.aud[f]={stage:'here',sid:P.sector,cd:{},T:S.T,until:S.T+60};P.docked='station';P.decl.stand[f]=20;const lo=leaderOf(f),tr=lo.traits;lo.traits=['Industrious'];const r0=Math.random;Math.random=()=>0;"""
+    a=json.loads(await ev("(()=>{"+OPEN+"""P.decl.inf=40;let m;try{m=audAsk(P,f,'tpact')}finally{Math.random=r0;lo.traits=tr}const h=audHtml(dockCtx?{}:{},P);return JSON.stringify({m,st:standOf(f,P),inf:P.decl.inf,deal:!!audDeal(P,f,'tpact')})})()"""))
+    print(a)
+    check('a granted trade pact costs 15 Influence',a['m'].startswith('✓') and abs(a['inf']-25)<1e-9 and a['deal'] and '−15 Influence' in a['m'],a)
+    check('and no standing',abs(a['st']-20)<1e-9,a['st'])
+    a=json.loads(await ev("(()=>{"+OPEN+"""P.decl.inf=10;let m;try{m=audAsk(P,f,'tpact')}finally{Math.random=r0;lo.traits=tr}return JSON.stringify({m,inf:P.decl.inf,deal:!!audDeal(P,f,'tpact')})})()"""))
+    check('not enough Influence: refused, nothing spent',not a['deal'] and a['inf']==10 and 'takes 15 Influence' in a['m'],a)
+    # the audience screen: costs in Influence, unaffordable requests greyed out
+    h=await ev("""(()=>{const P=_P,f='ostrova',s0=P.sector,d0=P.docked;P.sector=Object.values(S.stations).find(R=>R&&R.owner===f).sid;P.docked='station';P.aud[f]={stage:'here',sid:P.sector,cd:{},T:S.T,until:S.T+60};P.decl.inf=12;try{return audHtml({},P)}catch(e){return 'ERR '+e.message}finally{P.sector=s0;P.docked=d0}})()""")
+    check('audience screen shows Influence costs and what you hold','−15 Influence' in h and 'Influence <b' in h and 'standing ·' not in h,h[:400])
+    check('a request you cannot afford is greyed out','disabled data-act="audask" data-arg="ostrova:tpact' in h,'')
+    # regeneration from Stations, colonies and money
+    r=json.loads(await ev("""(()=>{const P=_P;P.decl.inf=0;const R=infRate(P);standDrift(60);return JSON.stringify({rate:R.rate,parts:R.parts,inf:P.decl.inf,cap:infCap(P)})})()"""))
+    print(r)
+    check('Influence regenerates at its rate (Station, colony, money)',r['rate']>0.25 and abs(r['inf']-r['rate'])<1e-6,r)
+    # the stand-in keeps 20 spare
+    s2=json.loads(await ev("(()=>{"+OPEN+"""P.regent=P.regent||{name:'Sela Wyn',traits:['Industrious'],reserve:.5,auto:1};P.asleep=P.asleep||{by:'fly',T0:S.T,log:[],ask:{},hurt:{},next:{d:0,e:0}};P.asleep.ask={};P.rgCd={};delete P.aud[f];
+      P.decl.inf=30;let m1,m2;try{m1=rgAsk(P,f,'tpact');P.asleep.ask={};P.decl.inf=40;m2=rgAsk(P,f,'tpact')}finally{Math.random=r0;lo.traits=tr}return JSON.stringify({m1,m2,inf:P.decl.inf,st:standOf(f,P),why:(P.decl.why||{})[f]})})()"""))
+    print(s2)
+    check('the stand-in keeps 20 Influence spare (no pact at 30)',s2['m1']=='',s2)
+    check('at 40 it buys one, paying Influence, not standing',s2['m2'].startswith('✓') and abs(s2['inf']-25)<1e-9 and abs(s2['st']-20)<1e-9,s2)
+    al=await ev("(()=>{const s0=S.player;S.player=_P;try{return allegianceHtml(_P)}catch(e){return 'ERR '+e.message}finally{S.player=s0}})()")
+    check('the Allegiance tab shows Influence and how it is earned','Influence <b' in al and 'paid in Influence' in al,al[:200] if 'ERR' in al else '')
     check('no page errors',not errs,errs[:3])
     await b.close()
   print('FAILED: '+', '.join(FAILS) if FAILS else 'ALL PASSED')

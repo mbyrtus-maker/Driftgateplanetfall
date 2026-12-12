@@ -41164,7 +41164,7 @@ function fwDraw(H,rel,t){const Pl=H.Pl;if(!Pl||!Pl.props)return;if(!Pl._fw||Pl._
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'8d15f6dc8d',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'22cfdb6067',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
@@ -46562,23 +46562,36 @@ DOCK_ACT.on(['make'],o=>function(act,arg){const[k,n0]=String(arg).split(':'),n=p
     if(/Rift Shard/.test(last))break}
   dockErr=made?`✓ Fabricated ${made} ${ITEMS[k].name}.`+(made<N?` Stopped short of ${N}: ${last.startsWith('✓')?'nothing left to make it from.':last}`:''):last},'1178_fabqty');
 
-//@src persist/1181_rgstand.js
+//@src persist/1181_cotreas.js
+// ============================================================ The Company screen's Treasury shows the treasury (Matt, 12 Dec 2026)
+// "This treasury is just my income, it's not the actual company treasury." Overview → Summary's Treasury tile
+// (481_coux.js uxOverview) printed P.credits, the pilot's own credits, not the company treasury (S.econ.treasury[P.co.w])
+// that crews, markets, jobs, deeds and the overseer pay from. Persistent galaxy copy only. With a funded company the tile
+// shows the treasury and, under it, the pilot's own credits; before the treasury is opened the business runs on the pilot's
+// credits, so the tile says so. An Officer running another company (1115) sees that company's treasury (S.player is the
+// owner then), without the owner's personal credits. Display only: nothing moves, the ledger is untouched.
+function ctTile(P){const col='#f0b24a',t=(v,s)=>`<div class="uxtile"><span class="lab" style="margin:0">Treasury</span><b class="mono" style="color:${col}">${v}</b>${s?`<span class="note" style="margin:0">${s}</span>`:''}</div>`;
+  if(!coFunded(P))return t(fmt(P.credits)+' cr','your credits: no company treasury yet');
+  const tr=Math.floor(S.econ.treasury[P.co.w]||0),sw=typeof CMO_SW!=='undefined'&&CMO_SW;
+  return t(fmt(tr)+' cr',sw?'the company treasury':`your own credits ${fmt(Math.floor(P.credits))} cr`)}
+{const o=uxOverview;uxOverview=function(P){const h=o.apply(this,arguments);try{if(!P)return h;
+    const old=`<div class="uxtile"><span class="lab" style="margin:0">Treasury</span><b class="mono" style="color:#f0b24a">${fmt(P.credits)} cr</b></div>`;
+    if(h.indexOf(old)>=0)return h.replace(old,ctTile(P))}catch(e){console.error(e)}return h}}
+
+//@src persist/1190_rgstand.js
 // Why a power reads Hostile to your faction (Matt, 12 Dec 2026: "Why am I hostile, no audiences, no declarations to respond to,
 // and I haven't taken action against any of them."). Persistent test copy only (main is deprecated).
 // Found on the server save: the faction's stand-in (Industrious) asked Halcyon and Varkesh for trade pacts while Matt flew; each
 // granted pact costs 15 standing (265_audience.js), so standing 0 fell to -15, below -10. On the boards of relations
 // (990_pfrel.js) anything below -10 read "Hostile", though both powers had just signed a pact with him.
-//  1. A stand-in no longer spends standing it doesn't have: a request for gain (trade pact, open trade, intel, yard, aid, joint
-//     defence, alliance, war) goes up only if the faction stays at 0 or better after paying for it; a non-aggression pact,
-//     ceasefire or pardon (bought for safety) only if it stays above Hostile (-50).
+//  1. Agreements are paid in Influence, not standing, since 12 Dec 2026 (Matt: "I don't like that diplomatic actions cost
+//     standing"): see 1193_influence.js, which also sets how a stand-in spends it.
 //  2. The boards show a declared faction's real standing band (Unwelcome -11, not "Hostile"), its agreements with that power as
 //     tags, and a tooltip saying what moved it (the last few changes, with who and why) and what the band costs.
 const RGS={keep:5,by:null};
 function rgsRe(s){return String(s).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}
-const RGS_SAFE=['nap','cease','pardon'];
-{const o=rgAsk;rgAsk=function(P,f,k,x){try{const R=AUD_REQ[k];if(R&&P&&FAC_IDS.includes(f)){const after=standOf(f,P)-R.cost;
-  if(RGS_SAFE.includes(k)?after<=STAND.hostile:after<0)return''}}catch(e){console.error(e)}
-  const was=RGS.by;RGS.by=P;try{return o.apply(this,arguments)}finally{RGS.by=was}}}
+// what the stand-in does is booked to it by name
+{const o=rgAsk;rgAsk=function(P,f,k,x){const was=RGS.by;RGS.by=P;try{return o.apply(this,arguments)}finally{RGS.by=was}}}
 // remember what moved a declared faction's standing (fsAdd is the one place it changes)
 {const o=fsAdd;fsAdd=function(F,f,n,why){const d=o.apply(this,arguments);try{if(d&&F&&F.decl){const W=F.decl.why=F.decl.why||{},L=W[f]=W[f]||[];
   const who=RGS.by===F?rgName(F):'';L.push({T:S.T,n:Math.round(d*10)/10,why:String(why||''),who});
@@ -46588,7 +46601,7 @@ function rgsDeals(F,f){try{return(F.deals||[]).filter(d=>d.f===f&&S.T<d.until)}c
 function rgsDealName(d){const R=AUD_REQ[d.k];return(R?R.n:d.k).toLowerCase()+(d.x?' '+(d.x==='brood'?'the Brood':FAC(d.x).short):'')}
 function rgsWhy(F,f){const v=standOf(f,F),b=standBand(v),L=((F.decl&&F.decl.why)||{})[f]||[];
   let t=`${F.decl.name} with ${sideName(f)}: ${STAND_BANDS[b][0]} ${v>0?'+':''}${Math.round(v)}.${RGS_BAND_D[b]?" "+RGS_BAND_D[b]:""}`;
-  const D=rgsDeals(F,f);if(D.length)t+=`\nAgreements: ${D.map(d=>`${rgsDealName(d)} (${fmtT(d.until-S.T)} left)`).join(', ')}. Each agreement granted costs standing (a trade pact 15).`;
+  const D=rgsDeals(F,f);if(D.length)t+=`\nAgreements: ${D.map(d=>`${rgsDealName(d)} (${fmtT(d.until-S.T)} left)`).join(', ')}.`;
   if(L.length)t+=`\nWhat moved it:\n`+L.slice().reverse().map(e=>`${e.n>0?'+':''}${e.n}  ${e.why||'—'}${e.who?` (${e.who}, your stand-in)`:''}, ${fmtT(Math.max(0,S.T-e.T))} ago`).join('\n');
   if(v<0)t+=`\nIt drifts back toward 0 by itself (about ${Math.round(STAND.drift*60*10)/10} a minute).`;return t}
 // a board cell between a declared faction and a power: its own band and value, agreements as tags, the reason on hover
@@ -46607,6 +46620,63 @@ function rgsAttr(s){return esc(s).replace(/"/g,'&quot;').replace(/\n/g,'&#10;')}
   for(const F of relPFs()){const g='pf:'+pkeyOf(F),c=rgsCell(f,g);if(!c)continue;const bd=relBandX(f,g),old=`<b style="color:${REL_BANDS[bd][1]}">${REL_BANDS[bd][0]}</b>`,
     i=out.indexOf(esc(relShort(g)));if(i<0)continue;const j=out.indexOf(old,i);if(j<0)continue;
     out=out.slice(0,j)+`<b style="color:${c.col}" title="${rgsAttr(c.tip)}">${esc(c.lab)}</b>${c.tags?`<span class="mass">${esc(c.tags)}</span>`:''}`+out.slice(j+old.length)}return out}catch(e){console.error(e);return h}}}
+
+//@src persist/1193_influence.js
+// Influence: what a declared faction pays for agreements with the powers (Matt, 12 Dec 2026: "I don't like that diplomatic
+// actions cost standing. Let's make a currency called influence, base it on regening over time based on stations and colonies
+// and money total. Leave standing tied to actions taken by powers or diplomatic agreements/disagreements that are meant to lower
+// standing."). Persistent test copy only (main is deprecated).
+//  - Every declared faction holds Influence (P.decl.inf). It regenerates every second on the host:
+//      0.25 a minute, + 0.5 a minute for each Station, + 0.25 for each Depot that is not a Station, + 0.5 for each colony
+//      you own, + 0.25 for each 100,000 cr you and your company treasury hold (at most +1.5).
+//    It holds at most 50, + 25 for each Station and each colony.
+//  - An agreement asked at an audience (265_audience.js) costs the same number in Influence that it used to cost in standing
+//    (a trade pact 15, an alliance 30, war 35...). Standing is no longer spent. A leader still needs the standing band the
+//    request asks for, and still refuses for free.
+//  - Standing still moves with what the powers and you do, and with the diplomatic answers meant to move it: refusing a power's
+//    alliance or tribute demand, paying tribute, a ceasefire lifting you to Unwelcome (142_declare.js, 265_audience.js).
+//  - A stand-in spends Influence too, keeping INF.keep spare for a ceasefire, non-aggression pact or pardon.
+//  - Older saves: a faction starts with INF.start, and standing that agreements in force had already cost is given back,
+//    up to 0, once.
+const INF={base:.25,sta:.5,dep:.25,col:.5,cash:.25,cashPer:1e5,cashMax:1.5,cap0:50,capSta:25,capCol:25,start:25,keep:20};
+const INF_SAFE=['nap','cease','pardon'];
+function infCols(P){const k=pkeyOf(P);return(S.cols||[]).filter(c=>c&&c.owner==='player'&&(c.pid||'me')===k)}
+function infMoney(P){let m=Math.max(0,P.credits||0);try{const w=P.co&&P.co.w;if(w&&S.econ.treasury[w]>0)m+=S.econ.treasury[w]}catch(e){}return m}
+// the rate a minute and what makes it up
+function infRate(P){const D=myDepots(P),st=D.filter(R=>R.pst).length,dp=D.length-st,co=infCols(P).length,cash=Math.min(INF.cashMax,Math.floor(infMoney(P)/INF.cashPer)*INF.cash);
+  const parts=[['base',INF.base],[`${st} Station${st===1?'':'s'}`,st*INF.sta],[`${dp} Depot${dp===1?'':'s'}`,dp*INF.dep],[`${co} colon${co===1?'y':'ies'}`,co*INF.col],['money',cash]];
+  return{rate:parts.reduce((a,p)=>a+p[1],0),parts:parts.filter(p=>p[1]>0)}}
+function infCap(P){return INF.cap0+INF.capSta*myDepots(P).filter(R=>R.pst).length+INF.capCol*infCols(P).length}
+function infInit(P){const d=P&&P.decl;if(!d)return 0;if(typeof d.inf!=='number'||!isFinite(d.inf)){d.inf=INF.start;
+  // give back standing that agreements in force had cost, up to 0 (the old rule took it)
+  if(!d.infV){d.infV=1;try{const s=fsInit(P);for(const f of STAND_POW){const owed=(P.deals||[]).filter(x=>x.f===f&&S.T<x.until).reduce((a,x)=>a+((AUD_REQ[x.k]||{}).cost||0),0);
+    if(owed>0&&s&&s[f]<0){const n=Math.min(owed,-s[f]);fsAdd(P,f,n,'agreements are paid in Influence now')}}}catch(e){console.error(e)}}}
+  return d.inf}
+function infOf(P){P=P||S.player;return P&&P.decl?infInit(P):0}
+{const o=standDrift;standDrift=function(dt){o.apply(this,arguments);try{for(const P of allPilots()){if(!P||!P.decl)continue;infInit(P);
+  P.decl.inf=Math.min(infCap(P),P.decl.inf+infRate(P).rate*dt/60)}}catch(e){console.error(e)}}}
+{const o=declare;declare=function(P){const r=o.apply(this,arguments);try{if(P&&P.decl&&typeof P.decl.inf!=='number'){P.decl.inf=INF.start;P.decl.infV=1}}catch(e){console.error(e)}return r}}
+// an audience request: Influence instead of standing
+const INFA={on:null};
+{const o=audAsk;audAsk=function(P,f,k,x){const R=AUD_REQ[k];if(!R||!P||!P.decl)return o.apply(this,arguments);const have=infOf(P);
+  if(have<R.cost)return`${R.n} takes ${R.cost} Influence: you have ${Math.floor(have)}.`;
+  const was=INFA.on;INFA.on={P,f,why:`${R.n.toLowerCase()} granted`,paid:0};let m;try{m=o.apply(this,arguments)}finally{const A=INFA.on;INFA.on=was;
+    if(A.paid){P.decl.inf=Math.max(0,P.decl.inf-R.cost)}}
+  if(typeof m==='string')m=m.replace(new RegExp(`−${R.cost} standing( with [^.]*)?\\.`),`−${R.cost} Influence.`);return m}}
+{const o=standAdd;standAdd=function(f,n,why,P){const A=INFA.on;if(A&&(P||S.player)===A.P&&f===A.f&&why===A.why&&n<0){A.paid=1;return 0}return o.apply(this,arguments)}}
+// a stand-in keeps some Influence for a ceasefire, a non-aggression pact or a pardon
+{const o=rgAsk;rgAsk=function(P,f,k,x){try{const R=AUD_REQ[k];if(R&&P&&P.decl&&!INF_SAFE.includes(k)&&infOf(P)-R.cost<INF.keep)return''}catch(e){console.error(e)}return o.apply(this,arguments)}}
+// the audience screen: costs in Influence, and what you hold
+function infLine(P){const r=infRate(P);return`Influence <b style="color:#c9a8ff">${Math.floor(infOf(P))}</b> / ${infCap(P)} · +${(Math.round(r.rate*100)/100)} a minute (${r.parts.map(p=>`${p[0]} ${Math.round(p[1]*100)/100}`).join(', ')})`}
+{const o=audHtml;audHtml=function(c,P){P=P||S.player;let h=o.apply(this,arguments);try{if(typeof h!=='string'||!P||!P.decl)return h;const have=infOf(P);
+  h=h.replace(/−(\d+) standing(?=( · |<))/g,'−$1 Influence').replace('Each request is paid in standing; a refusal costs nothing.','Each request is paid in Influence; a refusal costs nothing.');
+  // a request you can't afford is greyed out
+  h=h.replace(/(<b>([^<]*)<\/b> <span class="mass" style="margin:0">−(\d+) Influence[\s\S]*?<span class="act"[^>]*>)([\s\S]*?)(<\/span><\/div>)/g,(m,a,n,cost,btns,z)=>+cost>have?a+btns.replace(/data-act="audask"/g,'disabled data-act="audask"')+z:m);
+  const i=h.indexOf('<div class="note"');if(i>=0)h=h.slice(0,i)+`<div class="note" style="margin:2px 0 6px">${infLine(P)}</div>`+h.slice(i)}catch(e){console.error(e)}return h}}
+// the Allegiance tab: the faction's Influence beside its standing
+{const o=allegianceHtml;allegianceHtml=function(P){P=P||S.player;const h=o.apply(this,arguments);try{if(!P||!P.decl||typeof h!=='string')return h;const M=`${esc(P.decl.name)}: standing with the powers</div>`,i=h.indexOf(M);
+  const t=`<div class="note" style="margin:0 0 6px">${infLine(P)}. Agreements with the powers are paid in Influence; your standing moves only with what you and the powers do.</div>`;
+  return i>=0?h.slice(0,i+M.length)+t+h.slice(i+M.length):h+t}catch(e){console.error(e);return h}}}
 
 //@src 17_main.js
 // ============================================================ main loop

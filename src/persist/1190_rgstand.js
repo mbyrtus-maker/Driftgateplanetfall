@@ -1,20 +1,17 @@
-//@src persist/1181_rgstand.js
+//@src persist/1190_rgstand.js
 // Why a power reads Hostile to your faction (Matt, 12 Dec 2026: "Why am I hostile, no audiences, no declarations to respond to,
 // and I haven't taken action against any of them."). Persistent test copy only (main is deprecated).
 // Found on the server save: the faction's stand-in (Industrious) asked Halcyon and Varkesh for trade pacts while Matt flew; each
 // granted pact costs 15 standing (265_audience.js), so standing 0 fell to -15, below -10. On the boards of relations
 // (990_pfrel.js) anything below -10 read "Hostile", though both powers had just signed a pact with him.
-//  1. A stand-in no longer spends standing it doesn't have: a request for gain (trade pact, open trade, intel, yard, aid, joint
-//     defence, alliance, war) goes up only if the faction stays at 0 or better after paying for it; a non-aggression pact,
-//     ceasefire or pardon (bought for safety) only if it stays above Hostile (-50).
+//  1. Agreements are paid in Influence, not standing, since 12 Dec 2026 (Matt: "I don't like that diplomatic actions cost
+//     standing"): see 1193_influence.js, which also sets how a stand-in spends it.
 //  2. The boards show a declared faction's real standing band (Unwelcome -11, not "Hostile"), its agreements with that power as
 //     tags, and a tooltip saying what moved it (the last few changes, with who and why) and what the band costs.
 const RGS={keep:5,by:null};
 function rgsRe(s){return String(s).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}
-const RGS_SAFE=['nap','cease','pardon'];
-{const o=rgAsk;rgAsk=function(P,f,k,x){try{const R=AUD_REQ[k];if(R&&P&&FAC_IDS.includes(f)){const after=standOf(f,P)-R.cost;
-  if(RGS_SAFE.includes(k)?after<=STAND.hostile:after<0)return''}}catch(e){console.error(e)}
-  const was=RGS.by;RGS.by=P;try{return o.apply(this,arguments)}finally{RGS.by=was}}}
+// what the stand-in does is booked to it by name
+{const o=rgAsk;rgAsk=function(P,f,k,x){const was=RGS.by;RGS.by=P;try{return o.apply(this,arguments)}finally{RGS.by=was}}}
 // remember what moved a declared faction's standing (fsAdd is the one place it changes)
 {const o=fsAdd;fsAdd=function(F,f,n,why){const d=o.apply(this,arguments);try{if(d&&F&&F.decl){const W=F.decl.why=F.decl.why||{},L=W[f]=W[f]||[];
   const who=RGS.by===F?rgName(F):'';L.push({T:S.T,n:Math.round(d*10)/10,why:String(why||''),who});
@@ -24,7 +21,7 @@ function rgsDeals(F,f){try{return(F.deals||[]).filter(d=>d.f===f&&S.T<d.until)}c
 function rgsDealName(d){const R=AUD_REQ[d.k];return(R?R.n:d.k).toLowerCase()+(d.x?' '+(d.x==='brood'?'the Brood':FAC(d.x).short):'')}
 function rgsWhy(F,f){const v=standOf(f,F),b=standBand(v),L=((F.decl&&F.decl.why)||{})[f]||[];
   let t=`${F.decl.name} with ${sideName(f)}: ${STAND_BANDS[b][0]} ${v>0?'+':''}${Math.round(v)}.${RGS_BAND_D[b]?" "+RGS_BAND_D[b]:""}`;
-  const D=rgsDeals(F,f);if(D.length)t+=`\nAgreements: ${D.map(d=>`${rgsDealName(d)} (${fmtT(d.until-S.T)} left)`).join(', ')}. Each agreement granted costs standing (a trade pact 15).`;
+  const D=rgsDeals(F,f);if(D.length)t+=`\nAgreements: ${D.map(d=>`${rgsDealName(d)} (${fmtT(d.until-S.T)} left)`).join(', ')}.`;
   if(L.length)t+=`\nWhat moved it:\n`+L.slice().reverse().map(e=>`${e.n>0?'+':''}${e.n}  ${e.why||'—'}${e.who?` (${e.who}, your stand-in)`:''}, ${fmtT(Math.max(0,S.T-e.T))} ago`).join('\n');
   if(v<0)t+=`\nIt drifts back toward 0 by itself (about ${Math.round(STAND.drift*60*10)/10} a minute).`;return t}
 // a board cell between a declared faction and a power: its own band and value, agreements as tags, the reason on hover

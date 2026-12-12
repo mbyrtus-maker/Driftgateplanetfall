@@ -91,4 +91,6 @@
 1172_robothack.js
 1175_corole.js
 1178_fabqty.js
-1181_rgstand.js
+1181_cotreas.js
+1190_rgstand.js
+1193_influence.js
