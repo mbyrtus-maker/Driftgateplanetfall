@@ -9104,3 +9104,18 @@ held no brand items.
 - Guests act through `CO_REMOTE` (`shbuy`, `shsell`, `shsellco`) anywhere; the host runs them as the pilot. Credits only move.
 Test: `tools/tests/persist_shares.py` (a guest through the real galaxy server: 33 checks, the level 9 cash included; the only failure, "no errors", is two
 404s for `test/music/*.mp3`, which the baseline build has too).
+### Security robots move to get a shot (Matt, 12 Dec 2026; persistent test copy only)
+Matt: "you can cheese the droid they don't move much so you hide behind a wall and peak out to hit their legs and they can't shoot you. They should probably be smart enough to move." Two causes: a robot that could not see you only ever walked within its own compartment (to the point nearest you), and when it did walk, its turn toward you and its turn toward the way it walked undid each other every frame (a robot turns on the spot before it walks), so it barely moved. `src/persist/1169_robotmove.js` (numbers in `RBM`) replaces that pursuit for alerted robots:
+- **Flank.** A robot that has had no shot for 2.2 s (0.9 s while it is being hit) picks a spot 4.5 to 16 m from where it last saw you (or where the shots came from), on floor it can walk to (any compartment, a route of at most 34 m), from which it sees that place at head and chest height. Nearer spots first; spots off to the side of its line to you (round the corner) are favoured.
+- **Push.** With no such spot it walks to where it last saw you.
+- **Angle.** A robot being hit and firing back that has hurt nobody for 5 s while it sees under 55% of you (you peeking round a corner) goes for a spot that sees you square, and keeps going until it does.
+- **Hold.** Once it sees you it stops, turns and fires as before (never on the move); with nobody in sight it faces the corner where it last saw you, and keeps hunting for 14 s after it last saw you or was hit.
+- **Fair.** It walks at 1.4 m/s (a pilot walks 4.4), keeps its turn and reaction time, and waits 1.5 s between picks. A shot from where it cannot see tells it where the shooter stands, not a free shot.
+- The robots run where the run runs (the galaxy server for a guest); a guest sees them walk from the snapshot, so their steps (`1145_robotstep.js`) keep time.
+
+### Shutting off an EMP'd robot: the relay puzzle (Matt, 12 Dec 2026; persistent test copy only)
+Matt: "while they are down create a puzzle hacking game to shut them off. From emp." A security robot an EMP has downed (18 s) can be shut off for good (`src/persist/1172_robothack.js`, numbers in `RBH`):
+- Walk up to it (2.4 m): F opens its **service port** (the prompt shows how long before it wakes). Opening it gives at least 14 s before it would wake.
+- **The puzzle:** nine relays in a 3 x 3 grid, some live. Working a relay (click it, or keys 1 to 9) flips it and the ones beside it (up, down, left, right). Kill every relay and the robot is shut off for good. Always solvable in 3 presses (4 at tier 3 and up); you get 3 moves over that, a hacking kit adds its tries, and a hacker drone rings one relay you must work.
+- Run out of moves and its **watchdog trips**: it reboots at once. Esc steps back; the port keeps where you got to. If it wakes while you work, the port closes.
+- **On the server** the run is the server's: the guest's F on a downed robot goes to it (`srrbh`), the puzzle comes back as the server's panel, and the snapshot carries which robots can be hacked and for how long. Test: `tools/tests/persist_robotmove.py` (the old robot stays put, the new one walks round and fires; the puzzle shuts one off for good from a guest's keys; running out of moves reboots another).
