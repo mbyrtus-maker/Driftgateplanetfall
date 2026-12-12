@@ -9394,3 +9394,11 @@ gain a sixth, Forest #2e8049: hue 140, 48 degrees past the Brood's bright green 
 darker than the Brood's (about half its brightness), so it never reads as Brood. The same rules hold: one company per tile; off-set
 colours (such as the old slider's bright green) still move to a free tile with one re-pick, so a pilot moved off a bright green
 can choose Forest. Code: `src/persist/1316_copal.js`. Test: `tools/tests/persist_copal.py`.
+
+### Rose out, Brown and Black in (Matt, 12 Dec 2026; persistent test copy only)
+Matt: "Erase rose give me a brown and a black". The tiles are now Crimson, Magenta, Cobalt, Forest, Brown #6b4226, Black #1d1f24
+and Pearl. Brown's hue (about 24) is near Varkesh's orange (19), so it is held apart by brightness instead: a dark earth brown at
+about half Varkesh's (0.28 against 0.57) and far below the Unbound's khaki and the Compact's gold. Black is near-black, like Pearl
+near-white, so no hue applies. A company that held Rose moves to a free tile with one re-pick, as any off-set colour does. Black
+text on the dark screens is hard to read where a company's colour colours its name (a known cost of the tile Matt asked for).
+Code: `src/persist/1316_copal.js`. Test: `tools/tests/persist_copal.py`.
