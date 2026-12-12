@@ -75,17 +75,14 @@ function ovDefend(P){const A=P.ov;
 function ovWhy(P,R,m){const A=P.ov,w=(A.why=A.why||{});if(w[R.sid]===m)return;w[R.sid]=m;ovLog(P,`${R.name}: couldn't hire. ${String(m)}`,'warn')}
 function ovHireCls(P,R){const rock=S.sectors[R.sid]&&S.sectors[R.sid].ast.some(a=>!a.rift&&!a.comet&&oreTotal(a)>0);
   const L=rock?['dredger','prospector','skiff']:['bulker','freighter','courier'];return L.find(c=>CLASSES[c]&&hullRatingOK(P,c))||null}
-function ovEcon(P){const A=P.ov,N=brSlot(P),order=['hangar','defence','storage','forge','market','yard'].filter(k=>STA.B[k]),grow=ovHas(P,'Expansionist')||rgHas(P,'Industrious');
+function ovEcon(P){if(S.T>=(P.ov.growT||0)){P.ov.growT=S.T+(ovHas(P,'Restless')?OV_G.every/2:OV_G.every);try{ovGrow(P)}catch(e){console.error(e)}}const A=P.ov,N=brSlot(P),order=['hangar','defence','storage','forge','market','yard'].filter(k=>STA.B[k]),grow=ovHas(P,'Expansionist')||rgHas(P,'Industrious');
   for(const R of ovBases(P)){R.buy=R.buy||{};R.sell=R.sell||{};R.stock=R.stock||{};
     // laid-up crews: a standing order for Alloy Plate, and a supply job if no trader has brought it in 10 minutes
     if((R.crew||[]).some(c=>c.laid)){if(!(R.buy.plate>0)){R.buy.plate=OV.plate;A.plateT[R.sid]=S.T;ovLog(P,`${R.name}: crews laid up for want of Alloy Plate; a buy order for ${OV.plate} is posted.`,'info')}
       else if(S.T-(A.plateT[R.sid]||S.T)>=OV.plateWait&&!ovOpenJob(P,R.sid,'supply','plate')){A.plateT[R.sid]=S.T;ovPost(P,R,'supply','plate',OV.plate)}}
     // crews lost (wages unpaid or ships destroyed) are hired again when the money is there
     const was=(A.crew0[R.sid]||[]).slice();for(const c of(R.crew||[]).map(c=>c.cls)){const i=was.indexOf(c);if(i>=0)was.splice(i,1)}
-    for(const cls of was){const pr=Math.max(800,hullPrice(cls));if(!ovSpend(P,pr))break;const m=crewHire(R,P,cls);if(String(m).startsWith('✓')){ovLog(P,`${R.name}: hired a new ${CLASSES[cls].name} crew (${fmt(pr)} cr).`,'info');A.crew0[R.sid]=(R.crew||[]).map(c=>c.cls)}else{ovWhy(P,R,m);break}}
-    // Expansionist: a full hangar, while six hours of wages for the larger roster stay above the reserve
-    if(grow&&!ovHas(P,'Penny-pincher')&&(R.crew||[]).length<crewCap(R)){const cls=ovHireCls(P,R),pr=cls?Math.max(800,hullPrice(cls)):0;
-      if(cls&&ovSpend(P,pr+6*(ovWageH(P)+DEP.wage))){const m=crewHire(R,P,cls);if(String(m).startsWith('✓')){ovLog(P,`${R.name}: ${m.replace(/^✓\s*/,'')} (${fmt(pr)} cr)`,'info');A.crew0[R.sid]=(R.crew||[]).map(c=>c.cls)}else ovWhy(P,R,m)}}
+    for(const cls of was){const pr=Math.max(800,hullPrice(cls));if(!ovSpend(P,pr))break;const m=crewHire(R,P,cls);if(String(m).startsWith('✓')){ovLog(P,`${R.name}: hired a new ${CLASSES[cls].name} crew (${fmt(pr)} cr).`,'info')}else{ovWhy(P,R,m);break}}
     // the store: surplus ore listed for sale
     for(const k of RAWS.filter(e=>ITEMS[e]))if((R.stock[k]||0)>OV.surplus&&R.sell[k]==null&&R.buy[k]==null){R.sell[k]=OV.keep;ovLog(P,`${R.name}: listing surplus ${ITEMS[k].name} for sale (keeping ${OV.keep}).`,'info')}
     // production: brand parts this base sells are restocked from its own store, leaving two hours of the crews' Alloy Plate
@@ -93,7 +90,7 @@ function ovEcon(P){const A=P.ov,N=brSlot(P),order=['hangar','defence','storage',
       const want=(R.sell[k]||0)+(ovHas(P,'Expansionist')?OV.shelfX:OV.shelf);const runP=2*(R.crew||[]).length*((DEP.run&&DEP.run.plate)||0);let made=0;while((R.stock[k]||0)<want&&haveIn(I.recipe,[R.stock])&&(!I.recipe.plate||(R.stock.plate||0)-I.recipe.plate>=runP)){takeFrom(I.recipe,[R.stock]);inv.add(R.stock,k,1);made++}
       if(made)ovLog(P,`${R.name}: built ${made} ${I.name} for the shelf.`,'info')}
     // Expansionist (or an Industrious stand-in): Station buildings when the store has the materials
-    if(grow&&R.pst&&(R.bld||[]).length<5){const k=order.find(b=>!hasB(R,b));if(k&&haveIn(STA.bcost,[R.stock])){const m=staBuild(P,R,k);if(String(m).startsWith('✓')){ovLog(P,`${R.name}: ${m.replace(/^✓\s*/,'')}`,'good');if(P.asleep)rgLog(P,`${R.name}: ${m.replace(/^✓\s*/,'')}`,'good')}}}}
+    if(grow&&R.pst&&(R.bld||[]).length<5){const k=order.find(b=>!hasB(R,b));if(k&&haveIn(STA.bcost,[R.stock])){const m=ovNoHold(P,()=>staBuild(P,R,k));if(String(m).startsWith('✓')){ovLog(P,`${R.name}: ${m.replace(/^✓\s*/,'')}`,'good');if(P.asleep)rgLog(P,`${R.name}: ${m.replace(/^✓\s*/,'')}`,'good')}}}}
   // Innovator: the brand's next grade, for a line one of the bases sells
   if(ovHas(P,'Innovator')&&N!=null&&coFunded(P)){const B=brOf(N);if(B&&!B.rd){const lines=new Set();for(const R of ovBases(P))for(const k in R.sell||{}){const I=ITEMS[k];if(I&&I.brand===N)lines.add(I.sys?'sys_'+I.sys:I.part)}
       for(const k of lines){if(!BR.step[k])continue;const g=brResG(N,k)+1;if(g>brMaxG(k)||!ovSpend(P,2*(RD.cost[g]||1e12)))continue;const m=brRdStart(P,k);if(String(m).startsWith('✓')){ovLog(P,m.replace(/^✓\s*/,''),'good');break}}}}}
@@ -178,3 +175,118 @@ setInterval(()=>{try{const A=S&&S.player&&S.player.asleep;if(A&&A.fly)rgFlyHold(
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-ov="fly"],[data-ov="rgfly"]');if(!b||b.disabled)return;e.stopPropagation();e.preventDefault();const k=b.dataset.ov,on=b.dataset.arg;
   if(k==='rgfly'&&on==='1')rgFlyHold();if(k==='rgfly'&&on==='0'&&rgCU&&rgCU.fly)rgCU.T=0;
   const m=k==='rgfly'?rgAct('fly',on):ovAct(k,on);if(k==='rgfly'&&on==='0'&&!NET.cl&&rgCU&&rgCU.fly)rgCU=null;rgRerender(m)},true);
+// ---- growing the company (Matt, 12 Dec 2026: "Is the AI of the company actually running it? Making it powerful upgrading it,
+// supporting the colony posting jobs upgrading gear etc?" It wasn't: it kept things running but never grew them.) Every 10 minutes
+// on duty (Restless 5) the overseer, as a CEO would:
+//   - supports each colony of yours: a supply route from your nearest base if it has none (6 hours' stock), and a supply job for
+//     any need under 2 hours with no job open for it;
+//   - grows each base through the project queue (628_reserve.js / 1052_pqueue.js: funded from the base's store, supply orders for
+//     what's missing), one project per base at a time and never beside one you queued: life support when the modules are full,
+//     then defence, storage, hangar, armour, production; on a Station its next building; capitals (an Escort) where the capital
+//     right and a level 3 shipyard allow;
+//   - turns a full Depot (level 3) into a Station: a supply job for a Station Kit, then the upgrade when the kit is in the store;
+//   - fills the hangar (every CEO but a Penny-pincher) and upgrades crews' gear: with the hangar full, the weakest miner or hauler
+//     is replaced by the next hull up;
+//   - only while the treasury holds the reserve plus 12 hours of wages plus the project's worth (Penny-pincher x2, Cautious x1.5,
+//     Expansionist x0.6). Every credit and good moves through the game's own actions, so the ledger stays exact.
+const OV_G={every:600,wageH:12,colHrs:6,colLow:2,colJobH:4,mine:['skiff','prospector','dredger'],haul:['courier','freighter','bulker'],
+  devOrder:['life','def','store','hangar','armor','prod'],kit:'kit_station'};
+// the overseer builds from the base's store only, never from the (offline) pilot's own hold
+function ovNoHold(P,fn){const c=P.cargo;P.cargo={};try{return fn()}finally{P.cargo=c}}
+function ovGrowK(P){return ovHas(P,'Penny-pincher')?2:ovHas(P,'Cautious')?1.5:ovHas(P,'Expansionist')||rgHas(P,'Industrious')?.6:1}
+function ovCanGrow(P,worth){return ovSpend(P,OV_G.wageH*ovWageH(P)+Math.round((worth||0)*ovGrowK(P)))}
+function ovHub(P,sid){let best=null,bh=99;for(const R of ovBases(P)){const h=R.sid===sid?0:HOP[R.sid]&&HOP[R.sid][sid];if(h!=null&&h<bh){bh=h;best=R}}return best}
+function ovCols(P){const k=pkeyOf(P);return(S.cols||[]).filter(c=>c.owner==='player'&&(c.pid||'me')===k||(c.owner==='player'&&!c.pid&&P===S.player))}
+function ovColTick(P){const A=P.ov,k=pkeyOf(P);
+  for(const c of ovCols(P)){const H=ovHub(P,c.sid);
+    if(!c.route&&H){c.route={src:'s:'+H.sid,hrs:OV_G.colHrs,st:'set'};ovLog(P,`${c.name}: a supply route from ${H.name} (${OV_G.colHrs} hours' stock).`,'good')}
+    const key=ccKey(c);for(const need of coNeeds(c)){if(coHours(c,need)>=OV_G.colLow||!ITEMS[need])continue;if(pjList().some(j=>j.pid===k&&j.sid===key&&j.kind==='supply'&&j.item===need&&j.state!=='done'))continue;
+      const n=Math.max(10,Math.ceil(coRate(c,need)*OV_G.colJobH)),bid=ovBid(P,false);let m='';
+      try{m=ccWith(()=>{const R=S.stations[key];if(!R)return'';const cost=Math.round(pjMean('supply',R,need,n)*PJB.bids[bid]);if(!ovSpend(P,cost))return'';return pjPost(P,`${key}:supply:${need}:${n}:${bid}`)})}catch(e){console.error(e)}
+      if(String(m).startsWith('✓'))ovLog(P,`${c.name}: ${ITEMS[need].name} running short. ${m.replace(/^✓\s*/,'')}`,'info')}}}
+function ovDevNext(P,R){const d=devOf(R),full=devUsed(R)>=devCap(R);if(full)return devNext(R,'life')?'life':null;
+  const hitRecently=P.ov&&P.ov.hit&&P.ov.hit[R.sid];const order=hitRecently?['def','armor',...OV_G.devOrder]:OV_G.devOrder;
+  for(const k of order){if(k==='life')continue;if(devNext(R,k))return k}return null}
+function ovQueued(P,R){return(P.pq||[]).some(x=>x.sid===R.sid)}
+function ovGrowBase(P,R){if(ovQueued(P,R))return;
+  // a full Depot becomes a Station: a Station Kit, then the upgrade
+  if(!R.pst&&depLvl(R)>=3&&ITEMS[OV_G.kit]){if((R.stock[OV_G.kit]||0)>=1){const m=ovNoHold(P,()=>staUp(P,R));if(String(m).startsWith('✓')){ovLog(P,m.replace(/^✓\s*/,''),'good');return}}
+    else if(!ovOpenJob(P,R.sid,'supply',OV_G.kit)&&ovCanGrow(P,baseValue(OV_G.kit))){if(ovPost(P,R,'supply',OV_G.kit,1))return}}
+  // capitals where the capital right and a level 3 shipyard allow
+  if(R.pst&&hasB(R,'yard')&&staLvl(R)>=3&&typeof capRight==='function'&&capRight(P)){const k=pkeyOf(P),mine=S.frigates.filter(t=>t.owner===k||(P===S.player&&fMine(t))),
+      kind=mine.filter(isEsc).length<(ESC_CAP.player||1)?'esc':staLvl(R)>=5&&!mine.some(t=>t.cls==='destroyer')?'dst':staLvl(R)>=5&&!mine.some(isCar)?'car':null,c=kind&&pqCost(P,R,kind);
+    if(c&&ovCanGrow(P,resVal(c))){const m=pqAdd(P,R,kind);if(String(m).startsWith('✓')){ovLog(P,m.replace(/^✓\s*/,''),'good');return}}}
+  // a Station's next building
+  if(R.pst&&(R.bld||[]).length<5){const k=(typeof capRight==='function'&&capRight(P)?['yard','hangar','defence','storage','forge','market']:['hangar','defence','storage','forge','market','yard']).filter(b=>STA.B[b]).find(b=>!hasB(R,b));
+    if(k&&ovCanGrow(P,resVal(STA.bcost))){const m=pqAdd(P,R,'bld',k);if(String(m).startsWith('✓')){ovLog(P,m.replace(/^✓\s*/,''),'good');return}}}
+  // the next development module
+  const k=ovDevNext(P,R),c=k&&devNext(R,k);if(c&&ovCanGrow(P,resVal(c))){const m=pqAdd(P,R,'dev',k);if(String(m).startsWith('✓'))ovLog(P,m.replace(/^✓\s*/,''),'good')}}
+function ovCrewGrow(P,R){const A=P.ov,C=R.crew||[];if(ovHas(P,'Penny-pincher'))return;
+  // fill the hangar
+  if(C.length<crewCap(R)){const cls=ovHireCls(P,R),pr=cls?Math.max(800,hullPrice(cls)):0;if(cls&&ovCanGrow(P,pr+OV_G.wageH*DEP.wage)){const m=crewHire(R,P,cls);
+      if(String(m).startsWith('✓')){ovLog(P,`${R.name}: ${m.replace(/^✓\s*/,'')} (${fmt(pr)} cr)`,'info');(A.crew0[R.sid]=A.crew0[R.sid]||[]).push(cls)}else ovWhy(P,R,m)}return}
+  // better gear: the weakest miner or hauler gives way to the next hull up
+  for(const line of[OV_G.mine,OV_G.haul]){const L=C.filter(c=>line.includes(c.cls)&&!c.run&&!c.laid).sort((a,b)=>line.indexOf(a.cls)-line.indexOf(b.cls));const w=L[0];if(!w)continue;
+    const up=line.slice(line.indexOf(w.cls)+1).find(c=>CLASSES[c]&&hullRatingOK(P,c));if(!up)continue;const pr=Math.max(800,hullPrice(up));if(!ovCanGrow(P,pr*1.5))continue;
+    const i=R.crew.indexOf(w);R.crew.splice(i,1);const m=crewHire(R,P,up);
+    if(String(m).startsWith('✓')){const nw=R.crew[R.crew.length-1];if(nw){nw.job=w.job;nw.name=w.name}ovLog(P,`${R.name}: ${w.name} moves up from a ${CLASSES[w.cls].name} to a ${CLASSES[up].name} (${fmt(pr)} cr).`,'good');const L0=A.crew0[R.sid]=A.crew0[R.sid]||[],j=L0.indexOf(w.cls);if(j>=0)L0[j]=up;else L0.push(up);return}
+    R.crew.splice(i,0,w);ovWhy(P,R,m)}}
+function ovGrow(P){if(!P.ov)return;try{ovColTick(P)}catch(e){console.error(e)}
+  for(const R of ovBases(P)){R.stock=R.stock||{};try{ovGrowBase(P,R)}catch(e){console.error(e)}try{ovCrewGrow(P,R)}catch(e){console.error(e)}}}
+// ---- the faction's stand-in grows the faction too (Matt, 12 Dec 2026: "check the AI for faction power as well", then: "Ai for
+// faction power pushes towards capital ship construction, deeds of nearby systems (when peaceful) or starts pushing for hostile
+// relations if it can't buy them to start taking nearby systems."). It answered the powers, made diplomacy and defended, but never
+// expanded. Every 10 minutes while it holds the faction (asleep, or while you fly) it now:
+//   - capital ships: the company overseer beside it builds the Station's shipyard first, then queues an Escort (to the cap), then a
+//     Destroyer and a Carrier at a level 5 Station, ahead of other works;
+//   - peaceful expansion: buys the deed (1005_deeds.js) to a system next to the faction's own, rebel deeds (half price) first, while
+//     the treasury holds the reserve, 12 hours of wages and the price (x1.25 for an Ambitious, Opportunist, Industrious or Ruthless
+//     stand-in, x1.6 otherwise);
+//   - when it can't buy (no deed next door it may buy and afford) for 30 minutes: picks the weakest power holding a system
+//     next to the faction's (never an ally) and presses claims on it, standing -8 a step (-4 if Cautious or Patient) until the two
+//     are hostile; an Isolationist stand-in never does;
+//   - taking systems by force once hostile: its capitals (all but one, kept home) patrol that power's nearest base next door, and it
+//     posts a black-market flip contract on a Depot there (Jobs -> Black market, DLB.flip, paid from the faction's treasury to the
+//     pilot who hacks its command console; the Depot becomes the faction's). One contract at a time.
+// Deeds and flips move credits and ownership only, so the ledger stays exact.
+const RGG={every:600,wageH:12,strikeEvery:900,noDeed:1800,press:8,pressSoft:4};
+function rgTreas(P){return typeof dlPayer==='function'?wallet(dlPayer(P)).get():ovTreas(P)}
+function rgFloor(P){return P.ov?P.ov.floor:(P.asleep&&P.asleep.floor)||0}
+function rgMine(P){return new Set(myDepots(P).map(R=>R.sid))}
+function rgNext(P,R){const mine=rgMine(P);return[...mine].some(s=>(NEIGH[s]||[]).includes(R.sid))}
+function rgSpare(P){return rgTreas(P)-rgFloor(P)-RGG.wageH*ovWageH(P)}
+function rgExpand(P){const A=P.asleep;if(typeof dlBuy!=='function'||!dlOn())return false;if(!rgMine(P).size)return false;
+  const k=['Ambitious','Opportunist','Industrious','Ruthless'].some(t=>rgHas(P,t))?1.25:1.6,spare=rgSpare(P);
+  const L=[...dlList('rebel'),...dlList('power')].filter(R=>rgNext(P,R)&&!dlWhy(P,R)).sort((a,b)=>dlPrice(a)-dlPrice(b));
+  const R=L.find(R=>dlPrice(R)*k<=spare);if(!R)return false;
+  const m=dlBuy(P,'pw:'+R.sid);const ok=String(m).startsWith('✓');if(ok)A.deedT=S.T;rgLog(P,ok?`Expands peacefully: ${m.replace(/^✓\s*/,'')}`:`Tried to buy the deed to ${DEF[R.sid].name}: ${m}`,ok?'good':'warn');return ok}
+// the weakest power holding a system next to ours (not an ally)
+function rgRival(P){const cnt=controlCounts(),nb=FAC_IDS.filter(f=>!(P.allied&&P.allied[f])&&Object.values(S.stations).some(R=>R&&R.owner===f&&!DEF[R.sid].home&&rgNext(P,R)));return nb.sort((a,b)=>(cnt[a]||0)-(cnt[b]||0))[0]||null}
+function rgPress(P){const A=P.asleep;if(rgHas(P,'Isolationist'))return null;if(S.T-(A.deedT||A.T0)<RGG.noDeed)return null;
+  const f=A.rival&&FAC_IDS.includes(A.rival)&&!(P.allied&&P.allied[A.rival])?A.rival:rgRival(P);if(!f)return null;A.rival=f;
+  if(pilotHostile(P,f))return f;const n=rgHas(P,'Cautious')||rgHas(P,'Patient')?RGG.pressSoft:RGG.press;standAdd(f,-n,'your stand-in presses claims on its systems',P);
+  rgLog(P,`No deed to buy next door: presses claims on ${FACTIONS[f].short}'s systems (standing −${n}${pilotHostile(P,f)?'; the two are now hostile':''}).`,'warn');return pilotHostile(P,f)?f:null}
+// a flip contract posted by a declared faction: the Depot goes to the faction, paid from its treasury
+function rgFlipBy(P){return coFunded(P)?P.co.w:null}
+function rgFlipOwner(by){return allPilots().find(Q=>Q&&Q.co&&Q.co.w===by)||null}
+{const o=bmoClientName;bmoClientName=function(by){if(typeof by==='string'&&by.startsWith('co_')){const Q=rgFlipOwner(by);return Q?coName(Q):'a company'}return o.apply(this,arguments)}}
+{const o=dlbOwnerFought;dlbOwnerFought=function(f,R){if(typeof f==='string'&&f.startsWith('co_')){const Q=rgFlipOwner(f);return!!(Q&&R&&FAC_IDS.includes(R.owner)&&pilotHostile(Q,R.owner))}return o.apply(this,arguments)}}
+{const o=dlbFlip;dlbFlip=function(R,P,ident){const x=R&&bmoAll().find(y=>y.k==='flip'&&y.sid===R.sid&&y.taker&&bmoKeyOk(y.taker,P)&&typeof y.by==='string'&&y.by.startsWith('co_'));
+  if(!x)return o.apply(this,arguments);const Q=rgFlipOwner(x.by);if(!Q)return o.apply(this,arguments);const prev=R.owner,sid=R.sid;bmoAll().splice(bmoAll().indexOf(x),1);
+  dlGive(R,Q,true);const got=payKey(x.taker,x.by,x.pay);if(ident&&FAC_IDS.includes(prev))try{bmoHeat(P,prev,'Severe','a depot flipped')}catch(e){}
+  allFeed(`⚑ ${R.name} in ${DEF[sid].name} now answers to ${coName(Q)}: its command console was taken from inside.`,'warn');keyFeed(x.taker,`✓ Contract done: ${DEF[sid].name} is ${coName(Q)}'s. +${fmt(got)} cr.`,'good');
+  try{if(Q.asleep)rgLog(Q,`Takes ${DEF[sid].name} from ${sideName(prev)}: a hired pilot flipped its Depot (${fmt(got)} cr).`,'good')}catch(e){}}}
+function rgFlipPost(P,f){const by=rgFlipBy(P);if(!by||!DLB||rgSpare(P)<DLB.flip*1.5)return;const L=bmoAll();if(L.some(x=>x.k==='flip'&&x.by===by))return;
+  const C=Object.values(S.stations).filter(R=>R&&R.owner===f&&dlbTarget(R)&&rgNext(P,R)&&!L.some(x=>(x.k==='blow'||x.k==='flip')&&x.sid===R.sid));if(!C.length)return;
+  const R=C.sort((a,b)=>(a.hull/a.hMax)-(b.hull/b.hMax))[0];L.push({id:S.nextId++,k:'flip',by,sid:R.sid,owner:R.owner,opid:R.pid||null,pay:DLB.flip,T0:S.T,until:S.T+DLB.life,taker:null});
+  rgLog(P,`Posts a black-market contract: flip ${R.name} in ${DEF[R.sid].name} for ${fmt(DLB.flip)} cr, paid from the treasury when it is done.`,'warn')}
+function rgStrike(P,f){const A=P.asleep;if(S.T<(A.strikeT||0))return;A.strikeT=S.T+RGG.strikeEvery;const caps=rgCaps(P).filter(t=>!t.dead&&t.hp!==0);
+  const mine=rgMine(P),home=myStations(P)[0]||myDepots(P)[0];if(!home)return;
+  const tg=f?Object.values(S.stations).filter(R=>R&&R.owner===f&&!DEF[R.sid].home&&rgNext(P,R)).sort((a,b)=>(a.hull/a.hMax)-(b.hull/b.hMax))[0]:null;
+  if(tg&&caps.length>1){const go=caps.slice(1);for(const t of go)zmOrder(P,'patrol',`${t.id}:${tg.sid}`);zmOrder(P,'patrol',`${caps[0].id}:${home.sid}`);rgLog(P,`Strikes: ${go.map(t=>t.name).join(', ')} sent against ${FACTIONS[f].short} at ${tg.name}; ${caps[0].name} holds ${home.name}.`,'warn');return}
+  for(const t of caps)if(!t.patrol||!mine.has(t.patrol.base))zmOrder(P,'patrol',`${t.id}:${home.sid}`)}
+function rgGrow(P){if(!P.asleep||!rgOn(P))return;let bought=false,f=null;try{bought=rgExpand(P)}catch(e){console.error(e)}
+  if(!bought){try{f=rgPress(P)}catch(e){console.error(e)}}
+  try{rgStrike(P,f)}catch(e){console.error(e)}if(f)try{rgFlipPost(P,f)}catch(e){console.error(e)}}
+{TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(!NET.cl&&S&&!S.training&&!S.unb)for(const P of allPilots()){if(!P||!P.asleep||!P.regent||!rgOn(P))continue;
+    if(S.T<(P.asleep.growT||P.asleep.T0+60))continue;P.asleep.growT=S.T+RGG.every;const pid=P===S.player?null:pkeyOf(P);runAs(pid,()=>rgGrow(P))}}catch(e){console.error(e)}return r},'1040_overseer_rg');}

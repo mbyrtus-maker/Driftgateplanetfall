@@ -44,7 +44,7 @@ async def main():
     for l in a['log']:print('   log:',l[:170])
     check('offline: the overseer takes charge',a['ov'] and a['ov']['by']=='away',a['ov'])
     check('Premium prices the market 15% higher',abs((a['mg'] or 0)-1.15)<1e-9,a['mg'])
-    check('a lost crew is hired back',len(a['crew'])==2 and any('hired a new' in l for l in a['log']),a['crew'])
+    check('a lost crew is hired back',sum(1 for c in a['crew'] if c.startswith('skiff'))==2 and any('hired a new' in l for l in a['log']),a['crew'])
     check('surplus ore is listed for sale',a['sell'].get('fe')==150,a['sell'])
     # laid up: the plate order, then (no trader brings it) a supply job after 10 minutes
     await ev("(()=>{for(const c of _R.crew)c.runK=.99;return 1})()");await tick(14)
@@ -63,6 +63,19 @@ async def main():
     await ev("(()=>{S.distress=(S.distress||[]).filter(d=>d.sid!==_R.sid);return 1})()");await tick(20)
     a=json.loads(await ev("""JSON.stringify({crew:_R.crew.map(c=>c.job),log:S.player.ov.log.map(x=>x.msg)})"""))
     check('the attack over, crews back to work',all(j=='mine' for j in a['crew']) and any('attack is over' in l for l in a['log']),a['crew'])
+    # growing the company: a colony supported, modules queued, the hangar filled, gear upgraded
+    g0=await ev("""(()=>{const P=S.player;const pl=Object.keys(PLANETS).find(k=>!coOf(k)&&!PLANETS[k].gas);let c;devLedger(()=>{c=coMake('player',pl,3,0,{})});window._C=c;P.ov.growT=0;P.ov.next=0;return JSON.stringify({col:c.name,route:c.route||null,crew:_R.crew.length,cap:crewCap(_R)})})()""")
+    await tick(3)
+    g=json.loads(await ev("""JSON.stringify({route:_C.route&&_C.route.src,jobs:pjList().filter(j=>j.sid===ccKey(_C)).map(j=>j.kind+':'+j.item),pq:(S.player.pq||[]).filter(x=>x.sid===_R.sid).map(x=>x.kind+':'+x.arg),crew:_R.crew.map(c=>c.cls),log:S.player.ov.log.map(x=>x.msg).slice(-8)})"""))
+    for l in g['log']:print('   grow:',l[:170])
+    check('a colony of yours gets a supply route from your base',g['route']==('s:'+json.loads(setup)['sid']),g['route'])
+    check('a colony need running short gets a supply job',any(j.startswith('supply:') for j in g['jobs']),g['jobs'])
+    check('the base grows: a development module is queued',any(x.startswith('dev:') for x in g['pq']),g['pq'])
+    check('the hangar is filled',len(g['crew'])>2,g['crew'])
+    up=json.loads(await ev("""(()=>{const P=S.player;devLedger(()=>{S.econ.treasury[P.co.w]+=60000});while(_R.crew.length<crewCap(_R))_R.crew.push({id:S.nextId++,name:'Filler '+_R.crew.length,cls:'skiff',job:'mine',laid:false,hired:S.T});P.ov.growT=0;P.ov.next=0;for(let i=0;i<2;i++){S.T+=10;strategicTick()}return JSON.stringify({crew:_R.crew.map(c=>c.cls),log:P.ov.log.map(x=>x.msg).slice(-3)})})()"""))
+    check('with the hangar full, a crew moves up to a better hull',any(c in ('prospector','dredger') for c in up['crew']) and any('moves up' in l for l in up['log']),up)
+    kit=json.loads(await ev("""(()=>{const P=S.player;for(const x of (P.pq||[]).filter(x=>x.sid===_R.sid))pqCancel(P,x.id);const d=devOf(_R);d.store=2;d.prod=1;d.def=1;d.armor=1;d.hangar=1;d.life=2;_R.dev=d;P.ov.growT=0;P.ov.next=0;for(let i=0;i<2;i++){S.T+=10;strategicTick()}return JSON.stringify({lvl:depLvl(_R),jobs:pjList().filter(j=>j.sid===_R.sid&&j.state!=='done').map(j=>j.kind+':'+j.item),log:P.ov.log.map(x=>x.msg).slice(-3)})})()"""))
+    check('a full Depot sends for a Station Kit',any(j=='supply:kit_station' for j in kit['jobs']),kit)
     check('never below the reserve',await ev("S.econ.treasury[S.player.co.w]>=S.player.ov.floor"),await ev("S.econ.treasury[S.player.co.w]+' / '+S.player.ov.floor"))
     # back online: hand back, prices restored, report shown
     await ev("(()=>{ovDuty=_ovDuty;return 1})()");await tick(1);await pg.wait_for_timeout(2000)
@@ -80,6 +93,17 @@ async def main():
     await pg.wait_for_timeout(1500);await pg.keyboard.press('KeyW');await pg.wait_for_timeout(1200);await ev("(()=>{for(let i=0;i<2;i++){S.T+=10;strategicTick()}return 1})()")
     g=json.loads(await ev("JSON.stringify({asleep:!!S.player.asleep,fly:S.player.asleep&&S.player.asleep.fly,ov:!!document.getElementById('rgOv')&&!document.getElementById('rgOv').hidden,co:S.player.ov&&S.player.ov.by})"))
     check('Company screen: "Let the AI run my faction" hands over; no sleep screen; a key does not wake it; the overseer runs the company too',g['asleep'] and g['fly'] and not g['ov'] and g['co']=='sleep',g)
+    # the faction's stand-in grows the faction: deeds next door while peaceful; pressing claims, a flip contract, when it can't buy
+    fg=json.loads(await ev("""(()=>{const P=S.player,A=P.asleep;window._rgNext=rgNext;rgNext=()=>true;const f0='varkesh',cap=FAC_HOME(f0),free=SECTOR_DEFS.map(d=>d.id).filter(id=>!S.stations[id]&&!DEF[id].home&&HOP[cap][id]>=4&&!OUT_BY_SECTOR[id]);devLedger(()=>{for(const id of free.slice(0,2)){const R=makeStation(id,f0,'depot',{x:0,y:0,z:0},{});R.stock=R.stock||{}}});try{sectorOwnerReset()}catch(e){}standAdd(f0,40,'test',P);const out={glen:S.glen,deeds:dlList('power').length+dlList('rebel').length};
+      devLedger(()=>{S.econ.treasury[P.co.w]+=400000});const n0=myDepots(P).length;A.growT=0;rgGrow(P);out.bought=myDepots(P).length-n0;out.log1=A.log.map(x=>x.msg).filter(m=>/Expands|deed/.test(m));
+      devLedger(()=>{S.econ.treasury[P.co.w]=Math.max(0,rgFloor(P)+1000)});A.deedT=S.T-4000;A.T0=Math.min(A.T0,S.T-4000);const st0={};for(const f of FAC_IDS)st0[f]=standOf(f,P);
+      let hostile=null;for(let i=0;i<30&&!hostile;i++){A.strikeT=0;A.deedT=S.T-4000;hostile=rgPress(P)}out.rival=A.rival;out.hostile=hostile;out.st=[st0[A.rival],A.rival&&standOf(A.rival,P)];
+      devLedger(()=>{S.econ.treasury[P.co.w]+=60000});if(hostile)rgFlipPost(P,hostile);out.flip=bmoAll().filter(x=>x.k==='flip'&&x.by===P.co.w).map(x=>x.sid+':'+x.owner);out.name=out.flip.length?bmoClientName(P.co.w):'';
+      out.log2=A.log.map(x=>x.msg).filter(m=>/presses claims|black-market/.test(m)).slice(-2);rgNext=_rgNext;return JSON.stringify(out)})()"""))
+    print('  faction growth',json.dumps(fg)[:600])
+    check('the stand-in buys the deed to a system next door when it can afford it',fg['bought']>=1 and any('Expands peacefully' in l for l in fg['log1']),fg.get('log1'))
+    check('no deed it can buy: it presses claims on the weakest neighbour until hostile',fg['hostile'] and fg['st'][1]<fg['st'][0],fg['st'])
+    check('hostile: a flip contract on a Depot next door, paid from the faction treasury',len(fg['flip'])==1 and fg['name']!='a company',fg['flip'])
     await ev("(()=>{for(let i=0;i<3;i++){S.T+=10;strategicTick()}renderCompany();document.querySelector('#aiBar [data-ov=rgfly]').click();return 1})()");await pg.wait_for_timeout(1200)
     g=json.loads(await ev("JSON.stringify({asleep:!!S.player.asleep,rep:S.player.rgRep&&S.player.rgRep.by,home:homeHtml.length>=0&&/Let the AI run my faction/.test(aiBarHtml(S.player))})"))
     check('"Take back the faction" ends it, with the stand-in\'s report',not g['asleep'] and g['rep']=='fly' and g['home'],g)
