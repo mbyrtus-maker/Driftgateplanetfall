@@ -52,7 +52,7 @@ async def body(K):
   # the bag panel on the guest: open with the bag key, move an item into the drone's bag, rotate it
   await K.G("(()=>{lrPanel('pgbag');return 1})()")
   h=await K.G("document.getElementById('lrMenu').innerHTML")
-  K.check('the bag panel shows both bags','Your drone' in h and 'data-lr="pgc"' in h,'')
+  K.check('the bag panel is the journal-style Inventory with its tabs','Inventory' in h and 'jr-tab' in h and 'Drone' in h and 'Aboard' in h and 'data-lr="pgc"' in h,'')
   e0=[e for e in b['me'] if not e[0].startswith('L~')][0]
   await K.G(f"(()=>{{lrPanelAct('pgs',{json.dumps(e0[0])});lrPanelAct('pgc','dr|0|0');return 1}})()");await K.wait(1500)
   m=await HJ(f"(()=>{{const f=pgFind(S.pilots.clipid1,{json.dumps(e0[0])});return JSON.stringify({{g:f&&f.g,x:f&&f.e.x,y:f&&f.e.y,w:f&&f.e.w,h:f&&f.e.h}})}})()")
@@ -60,6 +60,18 @@ async def body(K):
   await K.G(f"(()=>{{PGSEL={json.dumps(e0[0])};lrPanelAct('pgr');return 1}})()");await K.wait(1500)
   m2=await HJ(f"(()=>{{const f=pgFind(S.pilots.clipid1,{json.dumps(e0[0])});return JSON.stringify({{w:f&&f.e.w,h:f&&f.e.h}})}})()")
   K.check('rotating it (or told why not)',(m2['w']==m['h'] and m2['h']==m['w']) or m['w']==m['h'],[m,m2])
+  if m['g']=='dr':
+    await K.G(f"(()=>{{lrPanelKey(2);PGSEL={json.dumps(e0[0])};lrPanelDraw();return 1}})()");await K.wait(800)
+    if os.environ.get('SHOT'):await K.C.screenshot(path='/tmp/bag_drone.png')
+    await K.G(f"(()=>{{PGSEL={json.dumps(e0[0])};lrPanelAct('pgmv');return 1}})()");await K.wait(1500)
+    m3=await HJ(f"(()=>{{const f=pgFind(S.pilots.clipid1,{json.dumps(e0[0])});return JSON.stringify({{g:f&&f.g}})}})()")
+    K.check('Move to your bag carries it back',m3['g']=='me',m3)
+  await K.G(f"(()=>{{lrPanelKey(1);PGSEL={json.dumps(e0[0])};lrPanelDraw();return 1}})()");await K.wait(800)
+  if os.environ.get('SHOT'):await K.C.screenshot(path='/tmp/bag_me.png')
+  await K.G("(()=>{lrPanelKey(3);lrPanelDraw();return 1})()");await K.wait(500)
+  h=await K.G("document.getElementById('lrMenu').innerHTML")
+  K.check('the Aboard tab lists personal effects','Personal effects aboard' in h,'')
+  await K.G("(()=>{lrPanelKey(1);PGSEL=null;return 1})()")
   await K.G("(()=>{lrPanel(null);return 1})()")
   # out the way in
   await K.G("(()=>{const H=LR,s=H.st.find(x=>x.retreat);H.x=s.x;H.z=s.z;H.room=bdRoomAt(H,H.x,H.z)||H.room;return 1})()");await K.wait(1200)

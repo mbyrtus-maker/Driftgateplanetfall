@@ -84,3 +84,6 @@
 1148_salvgame.js
 1151_nobrand.js
 1154_shares.js
+1160_hgcargo.js
+1163_bagui.js
+1166_bagsize.js
