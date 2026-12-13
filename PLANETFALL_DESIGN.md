@@ -9639,3 +9639,34 @@ captain (make it a small console desk comfy quarters on the ship." and "And a wi
   the room you are in. The leave-seat key still takes the helm from anywhere.
 - Test: `DG_PERSIST=1 CHROME=… python3 tools/tests/persist_cvupdeck.py $PWD/test/index.html` (a guest on the galaxy server,
   five lines: climb, walk through the door, the partition holds, the desk console, climb down, the server unchanged).
+
+### Command: fleet groups of your crews and capital ships (Matt, 13 Dec 2026; persistent test copy only)
+Matt: "From command consoles on ships with a helm need to add a screen called Command. ON that tab we need to be able to form fleet
+groups. Hired pilots + capital ships that can be deployed or told to follow to a system given orders to defend, attack, attack my
+target, or spread out and fire at will. They can also be told to guard a friendly (which includes escorting them)." and "Include a
+command table in the office of station commanders as well". Code: `src/persist/1490_fleetcmd.js`.
+- **Where:** a **Command** tab on your own capital ship's bridge consoles (the command chair has it too); a **Command** tab on a
+  corvette's console (it opens the Command screen; the console now opens on a corvette with no modules, for this tab); a
+  **Command table** in the office of your own Depot or Station (owner and officers), which opens the same screen.
+- **Groups:** up to 6 a pilot (Alpha to Foxtrot), up to 12 ships each, from your company's crews (any base or colony; "hired
+  pilots") and your capital ships. A crew in a group leaves its job (job `fleet`, the old job kept) and flies with the group; wages
+  and running costs go on. Taken out (or the group stood down) it flies home and goes back to its job.
+- **Where a group goes:** Follow me (your system, jump for jump), Deploy here / Deploy to a system, or Guard a friendly: you,
+  another pilot online, one of your capital ships, or a friendly ship near you. Guarding escorts it from system to system; if the
+  guarded ship is lost or leaves, the group holds there and defends.
+- **Orders:** Defend (hold round the group's point, fight anything within 2.6 km or going for them; the point is you when
+  following, the guarded ship when guarding, else your base there, a friendly station or the first gate), Attack (every hostile
+  in the system), Attack my target (your locked target; a guest's lock reaches the server; Defend while there is none), Spread out
+  and fire at will (a 2.4 km ring round the point, each ship fights within 3.2 km of itself).
+- **On the server, saved:** groups live in `S.fgrp` and on the crews themselves, so orders hold while you are away. Hostile is
+  judged as the group's owner (`runAs`), and damage the group does is booked to the owner (standing, bounties). Crews jump a system
+  every 40 s (on a strategic tick), coming in at the gate they jumped through; capitals use their jump drives (`t.dest`), and in
+  an open system get a move point and battery target as the owner would set at the consoles (carriers send their wing). A capital
+  whose bridge a pilot is standing on is that pilot's to fly. Off screen, capitals fight as they always have; crews fight only in
+  open systems (on the server, any system a pilot is in).
+- **Faction flags unchanged:** crews fly side `player`, capitals keep their side (a sworn pilot's power's, a declared faction's
+  `player`, 1343). Nothing is made or moved; the ledger is untouched.
+- Not in groups (yet): the contract wingman hired at a power's station (it already flies your wing).
+- Test (galaxy server path): `python3 tools/tests/persist_fleetcmd.py` (a guest forms a group by the screen's buttons; follow,
+  defend, attack, attack my target, spread, guard, deploy, the save, stand down; the bridge tab, the corvette tab, the office
+  table; ledger exact). Its "no errors" check reports the two guest-page 404s every persist test shows.
