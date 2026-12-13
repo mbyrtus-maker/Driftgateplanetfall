@@ -41164,7 +41164,7 @@ function fwDraw(H,rel,t){const Pl=H.Pl;if(!Pl||!Pl.props)return;if(!Pl._fw||Pl._
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'a35ba2ab89',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'1dd5be6d71',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
@@ -48785,6 +48785,13 @@ function srmAct(R,M,m){const H=LR,X=srmR(R,M),c=M.c;
 // the storyline's how-to lines name F
 A2_HOW.ii_walk=P=>[`Land beside a ruin you have found and press ${kb('act')} to go in on foot. Pick up a find and carry it out to your ship. With a friend: whoever goes in first, the other comes within 1.5 km and presses ${kb('act')} to follow.`,''];
 A2_HOW.iii_board=P=>[`Beside a wreck you have found, press ${kb('act')} to go aboard on foot, pick up its salvage and carry it out to your ship. Counts when you bring it out.`,''];
+
+// ============================================================ An EMP lasts 30 seconds (Matt, 13 Dec 2026; persistent galaxy only)
+// Matt: "Extend an emp's effect to 30 seconds so people have more time to play the deactivate puzzle". The EMP grenade's knockdown
+// (BRD.gren.empT, 18 s in the main game) now lasts 30 s: a security robot or heavy laser emplacement it downs stays down 30 s, so
+// the relay puzzle (1172_robothack.js) has time to be played; a drone caught in it (yours too) is offline 30 s, as cameras already
+// were (STL.cam.empT). Every message, the sparks and the server's hack window read the same constant, so nothing else changes.
+BRD.gren.empT=30;
 
 // ==== The security console unseals the doors (Matt, 13 Dec 2026: "the security console when disabled doesn't unseal the
 // doors. I had to cut through all of them."; persistent test copy only)

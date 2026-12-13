@@ -66,11 +66,15 @@ async def body(K):
   print('guest robot steps heard:',steps,flush=True)
   i=new['pl']['i']
   # an EMP downs it; the leader walks up to it: F names its service port
-  await K.Hh("(()=>{const R=SRUN.clipid1;srvIn(R,()=>{const H=LR,f=H.bd.foes[%d];f.off=true;f.empT=W.t+BRD.gren.empT;f.spk=W.t;f.tg=null});return 1})()"%i);await K.wait(1200)
+  # (13 Dec 2026, Matt: "Extend an emp's effect to 30 seconds") a real EMP grenade bursts at its feet on the server: down for 30 s
+  await K.Hh("(()=>{const R=SRUN.clipid1;srvIn(R,()=>{const H=LR,f=H.bd.foes[%d];H.bd.nades.push({k:'emp',gk:'emp',pts:[[f.x,1,f.z,0],[f.x,.2,f.z,.05]],t0:W.t-.05,t:W.t,x:f.x,z:f.z,mine:1})});return 1})()"%i);await K.wait(1200)
+  e=json.loads(await K.Hh("(()=>{const f=SRUN.clipid1.H.bd.foes[%d];return JSON.stringify({off:!!f.off,left:f.empT-W.t,empT:BRD.gren.empT})})()"%i))
+  K.check('an EMP grenade downs the robot on the server for 30 s',e['off'] and e['empT']==30 and 20<=e['left']<=30,e)
   fx=json.loads(await K.Hh("(()=>{const f=SRUN.clipid1.H.bd.foes[%d];return JSON.stringify([f.x,f.z])})()"%i))
   await K.G("(()=>{const H=LR;H.x=%s;H.z=%s+1.2;H.room=bdRoomAt(H,H.x,H.z)||H.room;return 1})()"%(fx[0],fx[1]));await K.wait(3000)
   r=json.loads(await K.G("(()=>{const s=lrNear();return JSON.stringify({rbh:s&&s.rbh,name:s&&s.name,sub:s&&s.sub,L:LR.rbhL})})()"))
   K.check('beside the downed robot the guest\'s F is its service port (the server says it can be hacked)',r['rbh']==i,r)
+  K.check('the guest is shown the 30 s knockdown counting down (over 20 s left after walking up)',any(x[0]==i and x[1]>20 for x in (r['L'] or [])),r)
   print('srv before use:',await K.Hh("(()=>{const R=SRUN.clipid1,H=R.H,f=H.bd.foes[%d];return JSON.stringify({hx:H.x,hz:H.z,fx:f.x,fz:f.z,off:f.off,empT:f.empT-W.t,can:rbhCan(f)})})()"%i),flush=True)
   await K.G("(()=>{lrUseS(lrNear());return 1})()");await K.wait(2000)
   g=json.loads(await K.G("(()=>{const H=LR;return JSON.stringify({msg:H.bd.msg,p:H.panel,k:H.srvP&&H.srvP.k,txt:((document.getElementById('lrMenu')||{}).innerText||'').slice(0,240)})})()"))
