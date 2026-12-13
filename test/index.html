@@ -41164,7 +41164,7 @@ function fwDraw(H,rel,t){const Pl=H.Pl;if(!Pl||!Pl.props)return;if(!Pl._fw||Pl._
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'7504b27fb0',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'4173dad027',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
@@ -50462,6 +50462,32 @@ TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(S&&!NET.cl&&
 // ---- the storyline (Act VI, Colonies): set a colony's tax rate
 {const A=ACTS.find(a=>a.n===6);if(A&&!A.steps.some(x=>x[0]==='vi_tax')){const i=A.steps.findIndex(x=>x[0]==='vi_acq');A.steps.splice(i>=0?i+1:A.steps.length,0,['vi_tax','Your faction: set one of your colonies\' tax rate',400,P=>stSide(P)!=='faction'?'na':(S.cols||[]).some(c=>trMine(c,P)&&c.trK===trKey(c)&&c.trate!==TR.def)])}}
 A2_HOW.vi_tax=P=>[`Open one of your colonies' Status (Company → Holdings, or land there and look at its Overview), pick a rate under Tax rate and press Set tax rate. Low wins loyalty and helps it ride out shortages and raids; High brings in more tax at a cost in loyalty. Counts once a colony of yours is off Standard.`,''];
+
+//@src persist/1526_holdfilt.js
+// ============================================================ Holdings: a filter over your bases (Matt, 13 Dec 2026; persistent galaxy only)
+// Matt: "In holdings give me a filter - all (default) stations, Depots, colonies"
+// Company → Holdings gets a row of chips above the list of bases: All (the default), Stations, Depots, Colonies, each with its
+// count. A pick hides the other rows (Lairs show under All only) and moves the picked base to the first one shown when the one
+// you had is hidden. The pick is a screen setting on your own machine (like the Market's filters), so it never goes to the server
+// and holds through every rebuild of the screen (the Company screen redraws each second and at each server update) until you
+// pick another chip. Nothing in the game changes; the list and the base views are the same code as before.
+let hfPick='all';
+const HF_TABS=[['all','All'],['station','Stations'],['depot','Depots'],['colony','Colonies']];
+function hfBaseKind(b){return b.C?'colony':b.L?'lair':b.R&&b.R.pst?'station':'depot'}
+function hfShow(b){return hfPick==='all'||hfBaseKind(b)===hfPick}
+{const o=uxHolding;uxHolding=function(P){if(!S||S.glen!=='persist')return o.apply(this,arguments);
+  let B=[];try{B=uxBases(P||S.player);const V=B.filter(hfShow);if(V.length&&!V.some(b=>b.key===coSel))coSel=V[0].key}catch(e){console.error(e)}
+  let h=o.apply(this,arguments);
+  try{const n=k=>B.filter(b=>k==='all'||hfBaseKind(b)===k).length;
+    const chips=`<div class="coviews uxchips hfchips" style="margin:0 0 6px;gap:4px;flex-wrap:nowrap">${HF_TABS.map(([k,nm])=>`<button class="cov${hfPick===k?' on':''}" style="padding-left:7px;padding-right:7px;letter-spacing:.06em;white-space:nowrap" type="button" data-co="hfilt" data-arg="${k}">${nm} · ${n(k)}</button>`).join('')}</div>`;
+    const keep=new Set(B.filter(hfShow).map(b=>b.key));
+    h=h.replace(/<button class="corow[^"]*" type="button" data-co="cosel" data-arg="([^"]+)">[\s\S]*?<\/button>/g,(m,k)=>keep.has(k)?m:'');
+    if(hfPick!=='all'&&!keep.size){const nm=HF_TABS.find(t=>t[0]===hfPick)[1].toLowerCase();
+      h=h.replace(/<div class="codet">[\s\S]*$/,`<div class="codet"><div class="note">No ${nm} yet.</div></div></div>`);
+      h=h.replace('<div class="colist">',`<div class="colist"><div class="empty">No ${nm} yet.</div>`)}
+    const i=h.indexOf('<div class="colist">');h=i>=0?h.slice(0,i+20)+chips+h.slice(i+20):chips+h}catch(e){console.error(e)}
+  return h}}
+{const o=coClick;coClick=function(act,arg){if(act==='hfilt'){coErr='';hfPick=HF_TABS.some(t=>t[0]===arg)?arg:'all';renderCompany();return}return o.apply(this,arguments)}}
 
 //@src 17_main.js
 // ============================================================ main loop
