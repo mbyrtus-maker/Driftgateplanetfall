@@ -159,5 +159,6 @@
 1511_domeq.js
 1514_colacq.js
 1517_coltaxrate.js
+1520_coltypes.js
 1526_holdfilt.js
 1529_capupq.js

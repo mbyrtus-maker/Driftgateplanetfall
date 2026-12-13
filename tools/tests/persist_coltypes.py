@@ -1,0 +1,75 @@
+# Mercantile worlds (ice) and Forge worlds (rock) on the galaxy server (Matt, 13 Dec 2026; src/persist/1520_coltypes.js).
+#  - ice worlds hold an Aurorite shaft, a Riftstone mine and Helion and Kryon vents; rock worlds two rich lodes; the guest's copy
+#    names the same sites; the ledger stays exact
+#  - a guest picks Mercantile for an ice colony from the Company screen in flight; the server sets it; the card explains it
+#  - Mercantile trade income: x1.25 plus 15% per rare good stocked; a rig on a Riftstone mine yields Riftstone; a vent's rig
+#    fuels itself; a Forge world's colony output runs faster and its owner's depot crews mine more
+#   python3 tools/tests/persist_coltypes.py     (build the persistent copy first)
+import json,os,sys
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+from pkit import pkit_run
+async def body(K):
+  G,Hh,chk=K.G,K.Hh,K.check
+  async def HJ(js):return json.loads(await Hh(js))
+  async def GJ(js):return json.loads(await G(js))
+  h=await HJ("""(()=>{const o={};for(const sid in PLANETS){const t=PLANETS[sid].type;if(t!=='ice'&&t!=='rock')continue;o[sid]={t,x:prSites(sid).filter(s=>s.xk).map(s=>[s.xk,s.k,s.x,s.z,s.i,prWhat(s)])}}
+    const L=ledger(),d={};for(const e of RAWS)d[e]=Math.round(L.tot[e]-S.ledger0.tot[e]);return JSON.stringify({o,d,v:S.xsV||0})})()""")
+  ice=[s for s in h['o'] if h['o'][s]['t']=='ice'];rock=[s for s in h['o'] if h['o'][s]['t']=='rock']
+  chk('every ice world has a shaft, a mine and two vents',all(sorted(x[0] for x in h['o'][s]['x'])==['mine','shaft','vent','vent'] for s in ice) and len(ice)==3,h['o'])
+  chk('every rock world has two rich lodes',all([x[0] for x in h['o'][s]['x']]==['lode','lode'] for s in rock) and len(rock)>=1,h['o'])
+  chk('the names read well',any(x[5]=='Riftstone mine' for s in ice for x in h['o'][s]['x']) and any(x[5]=='Aurorite shaft' for s in ice for x in h['o'][s]['x']),h['o'])
+  chk('the ledger is exact with the new sites',all(v==0 for v in h['d'].values()),h['d'])
+  await K.wait(3000)
+  g=await GJ("""(()=>{const o={};for(const sid in PLANETS){const t=PLANETS[sid].type;if(t!=='ice'&&t!=='rock')continue;o[sid]=prSites(sid).filter(s=>s.xk).map(s=>[s.xk,s.k,s.x,s.z,s.i,prWhat(s)])}return JSON.stringify(o)})()""")
+  chk('the guest has the same sites',all(g.get(s)==h['o'][s]['x'] for s in h['o']),{'g':g})
+  # a guest's ice colony at City, no role
+  r=await HJ("""(()=>{const sid=Object.keys(PLANETS).find(s=>PLANETS[s].type==='ice');let c=coOf(sid);
+    devLedger(()=>{if(!c)c=coMake('player',sid,40,2,{food:900,plate:900,med:900,fcell:200})});c.owner='player';c.pid='clipid1';c.stage=2;c.pop=40;c.role=null;c.role2=null;c.roleCh=0;c.roleOff=0;c._own='player';
+    return JSON.stringify({col:c.id,sid,L:roleOK(c)})})()""")
+  chk('Mercantile is offered on an ice world',r['L'].count('merc')==1,r)
+  col=r['col']
+  for _ in range(20):
+    if await G("(S.cols||[]).some(c=>c.id===%s&&c.pid==='clipid1')"%col):break
+    await K.wait(1000)
+  await G("(()=>{if(S.player.docked)undock();return 1})()")
+  await K.wait(4000)
+  g=await GJ(f"""(()=>{{const c=coById({col});const el=$('company');el.hidden=false;coTab='holdings';coSec='holdings';coSel='C:'+c.id;coHSub='status';renderCompany();
+    const b=[...el.querySelectorAll('[data-co="corole"]')].map(x=>x.dataset.arg);return JSON.stringify({{b,t:el.textContent.includes('Mercantile world: trade income'),site:el.textContent.includes('Riftstone mine')}})}})()""")
+  chk('the guest sees a Mercantile button, what it does and the world\'s special sites',any(a.startswith('1:merc:') for a in g.get('b',[])) and g.get('t') and g.get('site'),g)
+  await G("(()=>{const b=[...$('company').querySelectorAll('[data-co=\"corole\"]')].find(x=>x.dataset.arg.startsWith('1:merc:'));b.click();return 1})()")
+  ok=False
+  for _ in range(20):
+    await K.wait(1000)
+    if await Hh("coById(%s).role"%col)=='merc':ok=True;break
+  chk('the server sets Mercantile',ok)
+  # trade income
+  t=await HJ(f"""(()=>{{const c=coById({col});c.trate=2;c.trx=0;c.mcx=0;const k0=mcK(c);devLedger(()=>{{inv.add(c.store,'au',25);inv.add(c.store,'hl',25);inv.add(c.store,'rift',25)}});
+    const k1=mcK(c);let got=0;const w=c.owner==='player'?'x':'';const c0=S.ledger0.credits;got=coMint(c,1000);return JSON.stringify({{k0,k1,got}})}})()""")
+  chk('Mercantile income: x1.25 bare, x1.70 with all three rare goods',abs(t['k0']-1.25)<1e-9 and abs(t['k1']-1.7)<1e-9 and 1690<=t['got']<=1710,t)
+  for _ in range(20):
+    g=await GJ(f"(()=>{{renderCompany();const c=coById({col});const t=$('company').textContent;const i=t.indexOf('Mercantile trade');return JSON.stringify({{ok:t.includes('income x1.70'),role:c&&c.role,st:c&&c.store,s:t.slice(i,i+200)}})}})()")
+    if g.get('ok'):break
+    await K.wait(1500)
+  chk('the guest\'s card shows the bonus now',g.get('ok'),g)
+  # rigs: a Riftstone mine yields Riftstone, a vent fuels itself; ledger exact
+  r=await HJ(f"""(()=>{{const sid=coById({col}).sid,L=prSites(sid),m=L.find(s=>s.xk==='mine'),v=L.find(s=>s.xk==='vent'&&s.k==='hl');const l0=ledger();
+    if(m.rig){{S.rigs=S.rigs.filter(R=>R.id!==m.rig);m.rig=null}}if(v.rig){{S.rigs=S.rigs.filter(R=>R.id!==v.rig);v.rig=null}}
+    let A,B;devLedger(()=>{{A=prMakeRig('player',sid,m);B=prMakeRig('player',sid,v)}});A.pid=B.pid='clipid1';A.silo={{hy:20,plate:10}};B.silo={{plate:10}};S.ledger0=ledger();
+    for(let i=0;i<30;i++){{prRigWork(A);prRigWork(B)}}const l1=ledger(),d={{}};for(const e of RAWS){{const x=Math.round(l1.tot[e]-S.ledger0.tot[e]);if(x)d[e]=x}}
+    return JSON.stringify({{A:A.silo,B:B.silo,Ast:A.st,Bst:B.st,d,dsc:Object.keys(S.drift||{{}}).length}})}})()""")
+  chk('a Riftstone mine\'s rig fills with Riftstone',(r['A'].get('rift') or 0)>=50 and not r['A'].get('xc'),r)
+  chk('a Helion vent\'s rig runs on its own gas',(r['B'].get('hl') or 0)>=50 and r['Bst']=='running',r)
+  chk('the ledger is exact through the rigs',not r['d'],r)
+  # Forge: a rock colony of the guest's, with a depot of the guest's two jumps out or nearer
+  f=await HJ("""(()=>{const sid=Object.keys(PLANETS).find(s=>PLANETS[s].type==='rock');let c=coOf(sid);devLedger(()=>{if(!c)c=coMake('player',sid,40,2,{food:900,plate:900,med:900,fcell:200})});
+    c.owner='player';c.pid='clipid1';c.stage=2;c.pop=40;c._own='player';c.role=null;c.unrest=0;c.sabDark=0;
+    const st=()=>prSites(c.sid).filter(s=>!s.rig).reduce((a,s)=>a+prAmt(s),0);const fill=()=>devLedger(()=>{for(const k of['food','plate','med','fcell'])inv.add(c.store,k,900)});
+    const run=()=>{const a=st();for(let i=0;i<360;i++){coTick(c);c.pop=40;c.stage=2}return a-st()};
+    fill();const base=run();roleSet(c,'forge',1);fill();const forged=run();
+    const R={owner:'player',pid:'clipid1',sid:c.sid,kind:'depot'};const R2={owner:'player',pid:'someoneelse',sid:c.sid,kind:'depot'};
+    return JSON.stringify({base,forged,k:fgMineK(R),k2:fgMineK(R2)})})()""")
+  chk('a Forge world\'s colony produces more',f['forged']>f['base'],f)
+  chk('its owner\'s depot crews mine 25% faster, another pilot\'s don\'t',abs(f['k']-.25)<1e-9 and f['k2']==0,f)
+  d=await HJ("(()=>{const L=ledger(),d={};for(const e of RAWS){const x=Math.round(L.tot[e]-S.ledger0.tot[e]);if(x)d[e]=x}return JSON.stringify(d)})()")
+  chk('the ledger is still exact',not d,d)
+pkit_run(body,gport='hp')

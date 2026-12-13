@@ -9784,3 +9784,24 @@ All only); if the picked base is hidden, the first base shown is picked. The pic
 like the Market's filters: it never goes to the server and holds through every rebuild of the Company screen until another chip
 is pressed (it resets to All when the page is reloaded). `src/persist/1526_holdfilt.js` wraps `uxHolding` and `coClick` only;
 test `tools/tests/persist_holdfilt.py` (a guest on the server with a Station, a Depot and a colony).
+### Mercantile and Forge worlds, rare ice sites and rich rock lodes (Matt, 13 Dec 2026; persistent test copy)
+Matt: "Add new colony type mercantile. It applies to ice worlds. They have rare resources that boost sales at these types of
+worlds. Give them autorite shots for extraction, rift stone mines, and rare gas deposits." / "Add forge world type to rock world's
+they boost production in space and on the colony. And have rich mineral deposits." / "You can choose to make your colony these.
+Like farm world or lab world." Read as: "autorite shots" are Aurorite shafts, "rift stone" is Riftstone, the rare gases are
+Helion and Kryon. Built in `src/persist/1520_coltypes.js`; test `tools/tests/persist_coltypes.py` (a guest on the galaxy server).
+- **Both are world roles** (505_roles.js), picked at City, a second at Metropolis, bonus doubled at Metropolis (bracketed below).
+- **Mercantile world** (new, ice worlds only): the colony's trade income (every tax payment, through `coMint`, after the tax rate
+  of 1517) x1.25 (x1.5), plus 15% (30%) for each of Aurorite, Riftstone and Helion its store holds 20 t of (not used up: luxury
+  trade draws buyers). Pilots selling at its Market pad (someone else's Mercantile colony) get 10% (20%) more, paid by the owner.
+- **Forge world** (rock, and ice as before): hulls 10% (20%) cheaper at the owner's stations within 2 jumps, as before; now also
+  the colony's specialty output +50% (+100%) and its plate and conduit workshops twice as fast, and the owner's Depot crews within
+  2 jumps mine 25% (50%) faster (off screen and in view). Real rock only. The AI powers still pick Forge first, so their Forge
+  colonies get the output bonus too (a small lift for the powers; no war check run).
+- **Ice worlds' sites**: an Aurorite shaft (twice a deposit's size), a Riftstone mine (yields Riftstone, the contraband rock; the
+  ledger counts it as Xenocrystal in the ground, 1 t each), a Helion vent and a Kryon vent (a vent's rig fuels itself on its gas).
+  **Rock worlds** (Anvil is the only one) get two rich lodes (Ferrite, Cuprite or Iridium) at 2.5 times a deposit's size. All are
+  ordinary sites: surveyed, core-sampled, rigged, or worked by the colony's output. A running galaxy gets them once on load,
+  booked through `devLedger` as natural rock (as the gas fields were); guests build the same sites from the seed.
+- The colony card lists what each available role does, the Mercantile multiplier now with the rare goods stocked, and the
+  world's special sites.
