@@ -9476,3 +9476,30 @@ keep their red and green. The server adds a ship's owner to its row (after its l
 such a ship flies a stand-in side `fc:<side>:<colour>` that sideCol reads as the colour and hostile/friendSide read as the real
 side, put back as soon as they are drawn. Code: `src/persist/1349_shipcol.js`. Test: `tools/tests/persist_ownyard.py` (the
 crews carry their owner; in flight the overlay draws the guest's colour and the Contacts swatches are in it).
+### Every corvette module and console works for a pilot on the galaxy server (Matt, 13 Dec 2026; persistent test copy only)
+Matt: "Corvette mining module tells me to use the console rather than the bay controls and when I tell the drones to go mine it
+says the host needs to do that ... Please run through all the corvette options and make sure they work for a guest pilot on the
+test server. Test all the consoles and all the possible combinations." Also: "When I use the dev menu to add a payload bay it always
+starts empty", and two screenshots of the bridge ("hideous" slabs at the spine gunner's seat; a "low res and ugly" view out of the helm).
+- **Cause:** on the server every pilot is a guest. The console's buttons (`568_cvconsole.js`) ran on the guest's own screen,
+  where the next state sync undid them, and the work behind them (mining drones, troops, Prospector, recon, Lairs) ran only for
+  the host's own ship. The server also refused a cloak to any hull but the Wraith, and launched a Mining Bay's drones as guards.
+- **Fix (`src/persist/1409_cvguest.js`):** console buttons go to the server (`{t:'cvc'}`) and run as the pilot (runAs): Hangar
+  berths, Tender on/off, recon drones, Prospector survey (per pilot), every Mining button, and launching in your berthed ship (the
+  server swaps your ship as the developer panel's hull swap does; 9 near the corvette lands you, `{t:'cvland'}`; the corvette
+  follows you meanwhile). Mining drones are the guest's (their side, `pbay:<pid>`), think as the guest, unload into the guest's
+  hold, rack on dock or jump into the guest's hold, and relaunch after a jump if left deployed; the console reads the server's
+  count (`P.cvMs`). A guest's guard drones are only the guard share of the bay. A corvette's Stealth Suite cloaks on the server; the
+  guest's screen drains the reactor. Troops land on the guest's locked capital (`cvtg`) and are refilled at docks. A guest's tender
+  spends its stores and can be turned off. At a module's station on the bridge, F opens the console on that module's tab.
+- **Developer panel:** its load fills every corvette module (Payload Bays, the pilot's torpedo tube, drones, Tender stores,
+  companies), docked or in flight, booked through `devLedger`.
+- **Bridge graphics:** the slabs were not the gunner's station but a Freehold corvette's own hull standing in the room:
+  `1310_fhmesh.js` answered `shipMesh` for every Freehold ship before the corvette's layers, so `cvDeckMesh` never cut the room out
+  of the hull and the pods were never drawn (`src/persist/1400_cvfhmesh.js`). The gunner's stations are rebuilt at human scale in
+  each line's style (`1403_cvbrgun.js`), and the hull seen from the bridge gets deck fittings (`1406_cvbrview.js`). Screenshots:
+  `/mnt/project-files/cvbridge/`.
+- **Test** (galaxy server path, 52 checks, all pass): `DG_PERSIST=1 python3 tools/tests/persist_cvguest.py $PWD/test/index.html`,
+  every module in 12 combinations (fit, stats, hold, console tabs equal on server and guest), every console button, launch and
+  land, stealth, troops, dev refill; ledger exact. `persist_cvlaunch.py` and `mp_cvberth.py` still pass; `mp_cvgunners.py` fails
+  the same way on unchanged main (a test script error, not this change). Not covered: corvette jobs.
