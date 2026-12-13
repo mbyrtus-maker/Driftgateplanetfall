@@ -9411,3 +9411,13 @@ Load all stay. The box shares Fabricate's class, so the screen waits while you t
 moves the amount through the same 'mv' action once, as "all" of exactly that many (the rest is set aside for that one call), so
 every rule on a move (a Lair's stash room, your hold's room, heavy kits, a rig raid, a colony's store) applies once, as for Store
 all, and the ledger stays exact. Code: `src/persist/1319_storqty.js`. Test: `tools/tests/persist_storqty.py`.
+
+### Who fired first between a player and a power is logged (13 Dec 2026)
+Matt: "We built an escort, and Varkesh moved in and destroyed it and opened fire on my station. Can you tell me why or point me to where I can see a log that shows why?" Nothing in the game recorded it. From his save: at 4:10:54 PM the stand-in's log reads "Cinder Reach Station is under attack by Varkesh"; from 4:11:07 to 4:11:15 his side's hits on Varkesh ships were booked as "you attacked its ship" (standing −3 to −91, Varkesh's aggro set), and the escort was destroyed by 4:12:04. Which ship fired the first shot was never recorded, so the first trigger stays unknown. Before it, standing sat between 0 and −4 from the stand-in pressing claims on Varkesh (−4 each time).
+
+`src/persist/1340_atklog.js` (persistent copy only):
+- When a pilot's things (ship, base guns, fighters, company crews) and a power's ships first trade fire (a new exchange after 120 s of quiet), the entry says who fired first, at what, where, and why: outlaw flag, your side hit them recently (aggro), Hostile standing, a coalition, or "nothing in your standing made you a target", which means crossfire or a ship already in a fight. It goes to the ship log, the stand-in's report, the Allegiance tab ("Fire exchanged with the powers", the last 10), and, for a declared faction, the news.
+- The standing hover's "you attacked its ship" now adds which ship hit which (also for the third hit that 1289 books).
+- The stand-in no longer presses claims on a rival power: `rgPress` only names a rival it is already at war with (Matt said yes to stopping it).
+- Matt's save: standing with Varkesh reset to −3 by hand, aggro cleared, the stand-in's claim timer parked (13 Dec 2026, backup `latest.before-varkesh-reset-20261213-002749.json`).
+Test: `tools/tests/persist_atklog.py`.
