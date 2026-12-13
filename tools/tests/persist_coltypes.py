@@ -34,7 +34,7 @@ async def body(K):
   await G("(()=>{if(S.player.docked)undock();return 1})()")
   await K.wait(4000)
   g=await GJ(f"""(()=>{{const c=coById({col});const el=$('company');el.hidden=false;coTab='holdings';coSec='holdings';coSel='C:'+c.id;coHSub='status';renderCompany();
-    const b=[...el.querySelectorAll('[data-co="corole"]')].map(x=>x.dataset.arg);return JSON.stringify({{b,t:el.textContent.includes('Mercantile world: trade income'),site:el.textContent.includes('Riftstone mine')}})}})()""")
+    const b=[...el.querySelectorAll('[data-co="corole"]')].map(x=>x.dataset.arg);return JSON.stringify({{b,t:el.textContent.includes('Bazaar world: luxury trade'),site:el.textContent.includes('Riftstone mine')}})}})()""")
   chk('the guest sees a Mercantile button, what it does and the world\'s special sites',any(a.startswith('1:merc:') for a in g.get('b',[])) and g.get('t') and g.get('site'),g)
   await G("(()=>{const b=[...$('company').querySelectorAll('[data-co=\"corole\"]')].find(x=>x.dataset.arg.startsWith('1:merc:'));b.click();return 1})()")
   ok=False
@@ -45,9 +45,9 @@ async def body(K):
   # trade income
   t=await HJ(f"""(()=>{{const c=coById({col});c.trate=2;c.trx=0;c.mcx=0;const k0=mcK(c);devLedger(()=>{{inv.add(c.store,'au',25);inv.add(c.store,'hl',25);inv.add(c.store,'rift',25)}});
     const k1=mcK(c);let got=0;const w=c.owner==='player'?'x':'';const c0=S.ledger0.credits;got=coMint(c,1000);return JSON.stringify({{k0,k1,got}})}})()""")
-  chk('Mercantile income: x1.25 bare, x1.70 with all three rare goods',abs(t['k0']-1.25)<1e-9 and abs(t['k1']-1.7)<1e-9 and 1690<=t['got']<=1710,t)
+  chk('the Bazaar (was Mercantile) no longer multiplies tax (1538_colroles.js)',t['k0']==1 and t['k1']==1 and 990<=t['got']<=1010,t)
   for _ in range(20):
-    g=await GJ(f"(()=>{{renderCompany();const c=coById({col});const t=$('company').textContent;const i=t.indexOf('Mercantile trade');return JSON.stringify({{ok:t.includes('income x1.70'),role:c&&c.role,st:c&&c.store,s:t.slice(i,i+200)}})}})()")
+    g=await GJ(f"(()=>{{renderCompany();const c=coById({col});const t=$('company').textContent;const i=t.indexOf('Bazaar:');return JSON.stringify({{ok:t.includes('Rare goods stocked')&&t.includes('Bazaar: luxury trade'),role:c&&c.role,st:c&&c.store,s:t.slice(i,i+200)}})}})()")
     if g.get('ok'):break
     await K.wait(1500)
   chk('the guest\'s card shows the bonus now',g.get('ok'),g)
@@ -69,7 +69,7 @@ async def body(K):
     const R={owner:'player',pid:'clipid1',sid:c.sid,kind:'depot'};const R2={owner:'player',pid:'someoneelse',sid:c.sid,kind:'depot'};
     return JSON.stringify({base,forged,k:fgMineK(R),k2:fgMineK(R2)})})()""")
   chk('a Forge world\'s colony produces more',f['forged']>f['base'],f)
-  chk('its owner\'s depot crews mine 25% faster, another pilot\'s don\'t',abs(f['k']-.25)<1e-9 and f['k2']==0,f)
+  chk('Forge no longer speeds depot crews\' mining (1538_colroles.js)',f['k']==0 and f['k2']==0,f)
   d=await HJ("(()=>{const L=ledger(),d={};for(const e of RAWS){const x=Math.round(L.tot[e]-S.ledger0.tot[e]);if(x)d[e]=x}return JSON.stringify(d)})()")
   chk('the ledger is still exact',not d,d)
 pkit_run(body,gport='hp')

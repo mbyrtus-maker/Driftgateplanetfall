@@ -20,7 +20,7 @@ async def body(K):
   await G("(()=>{if(S.player.docked)undock();return 1})()")
   await K.wait(3000)
   t=await GJ(f"""(()=>{{const c=coById({col});const el=$('company');el.hidden=false;coTab='holdings';coSec='holdings';coSel='C:'+c.id;coHSub='status';renderCompany();
-    return JSON.stringify({{t:el.textContent.includes('R&D at nearby makers 20% (40%) faster'),old:el.textContent.includes('15% (30%)')}})}})()""")
+    return JSON.stringify({{t:el.textContent.includes('R&D at nearby makers 20% (40%) faster'),old:el.textContent.includes('15% (30%) faster')}})}})()""")
   chk('the guest\'s Company screen says 20% (40%)',t['t'] and not t['old'],t)
   # the makers' R&D runs 20% faster near the Lab world
   m=await HJ(f"""(()=>{{const c=coById({col});const hs=c.sid;const m=Object.keys(MAKERS).find(m=>{{const ce=ceOf(m);return ce&&!ce.dead}});if(!m)return JSON.stringify({{none:1}});
