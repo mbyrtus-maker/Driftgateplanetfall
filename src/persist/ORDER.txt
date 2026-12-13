@@ -119,3 +119,4 @@
 1340_atklog.js
 1343_fhcapside.js
 1346_atklock.js
+1349_shipcol.js

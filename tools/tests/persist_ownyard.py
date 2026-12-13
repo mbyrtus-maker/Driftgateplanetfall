@@ -98,6 +98,10 @@ async def body(K):
     await K.wait(1000)
   hf=await Hh("S.player.faction")
   chk("your Station's miners draw as Freehold ships on the guest (the server's own pilot is %s)"%hf,len(ids)>0 and len(cr)==len(ids) and all(c[2]=='freehold' and c[3]=='freehold' for c in cr) and hf!='freehold',{'host':ids,'guest':cr})
+  # their markers take the guest's faction colour (1349_shipcol.js): the owner rides on the row, and the overlay draws in it
+  mc=await GJ("""(()=>{const ids=%s,me=coCol(MP.pid),E=W.ents.filter(e=>ids.includes(e.id));const seen=[];const h0=hexA;hexA=function(c,a){seen.push(c);return h0.apply(this,arguments)};
+    const pv=$('dock').hidden;try{drawOverlay()}catch(x){seen.push('ERR '+x.message)}hexA=h0;return JSON.stringify({me,own:E.map(e=>e.scOwn),cols:E.map(e=>scCol(e)),side:E.map(e=>e.side),drawn:seen.includes(me),err:seen.filter(x=>String(x).startsWith('ERR'))})})()"""%json.dumps(ids))
+  chk("your crews' markers are drawn in your faction's colour, their side unchanged",all(o=='clipid1' for o in mc['own']) and all(c==mc['me'] for c in mc['cols']) and not any(str(s).startswith('fc:') for s in mc['side']) and not mc['err'],mc)
   # a destroyer the guest owns arrives as the Freehold line too, whatever side it launched under (1313_fhrows.js)
   dd=await HJ("(()=>{const P=%s;let t;devLedger(()=>{t=makeDestroyer(P.sworn||'varkesh','%s',{},'clipid1')});const e=WORLDS['%s'].ents.find(x=>x.alive&&x.tok===t);return JSON.stringify({id:e&&e.id,side:t.side,tok:t.id})})()"%(HP,sid,sid))
   for _ in range(10):
@@ -112,6 +116,16 @@ async def body(K):
       await G("(()=>{FHM.on=%d;cam.mode='chase';return 1})()"%on);await K.wait(1500)
       try:await K.C.screenshot(path=os.path.join(OUT,name),timeout=60000)
       except Exception as e:print('  (no screenshot)',e)
+    # your crews' markers in flight, before and after (1349_shipcol.js)
+    await G("""(()=>{const ids=%s,p=W.player,e=W.ents.filter(x=>ids.includes(x.id)&&x.alive).sort((a,b)=>d3(a,p)-d3(b,p))[0];if(!e)return 0;const SE=W.stationEnt||{x:0,y:0,z:0};let dx=e.x-SE.x,dy=e.y-SE.y,dz=e.z-SE.z;const l=Math.hypot(dx,dy,dz)||1;p.x=e.x+dx/l*320;p.y=e.y+dy/l*320+40;p.z=e.z+dz/l*320;p.vx=p.vy=p.vz=0;faceInstant(p,e.x-p.x,e.y-p.y,e.z-p.z);cam.mode='chase';
+      window.__sc=[];const h0=hexA;hexA=function(c,a){__sc.push(c);return h0.apply(this,arguments)};setTimeout(()=>{hexA=h0},1500);return 1})()"""%json.dumps(ids));await K.wait(1800)
+    dr=await GJ("(()=>{const me=coCol(MP.pid),ids=%s,sw=[...$('contacts').querySelectorAll('button[data-cid]')].filter(b=>ids.includes(b.dataset.cid)).map(b=>b.querySelector('i').style.background);const hx=c=>'rgb('+[1,3,5].map(i=>parseInt(c.substr(i,2),16)).join(', ')+')';return JSON.stringify({me,drawn:(window.__sc||[]).includes(me),sw,ok:sw.length>0&&sw.every(x=>x===hx(me)||x===me)})})()"%json.dumps(ids))
+    chk("in flight, your crews' markers, radar blips and Contacts swatches are in your faction's colour",dr['drawn'] and dr['ok'],dr)
+    for on,name in((0,'6_crew_markers_before.png'),(1,'7_crew_markers_after.png')):
+      await G("(()=>{SCM.on=%d;const ids=%s,p=W.player,e=W.ents.filter(x=>ids.includes(x.id)&&x.alive).sort((a,b)=>d3(a,p)-d3(b,p))[0];if(e)faceInstant(p,e.x-p.x,e.y-p.y,e.z-p.z);return 1})()"%(on,json.dumps(ids)));await K.wait(700)
+      try:await K.C.screenshot(path=os.path.join(OUT,name),timeout=60000)
+      except Exception as e:print('  (no screenshot)',e)
+    await G("SCM.on=1")
     await K.dock();await K.wait(1500)
   chk('no "keeps no hangar" refusal','keeps no hangar' not in (m or ''),m)
   await K.wait(2000)
