@@ -1,4 +1,4 @@
-//@src persist/1352_lopick.js
+//@src persist/1412_lopick.js
 // ==== Your loadout before a fight on foot (Matt, 13 Dec 2026: "Before each walk around assignment, such as boarding, wreck
 // hunts, etc where guns will be used and not just walk around a station or colony. Have the load out screen pop up prior so that
 // people that forgot can quickly choose their loadout and then hop in."; persistent test copy only)
@@ -68,7 +68,7 @@ addEventListener('keydown',e=>{try{if(!LPK.m||e.repeat)return;const tg=e.target;
 // the dock's Pilot → Loadout: turn the screen back on (or off)
 {const o=bdLoadoutHtml;bdLoadoutHtml=function(){let h=o.apply(this,arguments);try{if(!LPK.m&&NET.cl){const on=lpkPref();
       h+=`<div class="act" style="justify-content:flex-start;margin-top:12px"><button class="btn sm${on?' pri':''}" type="button" data-act="lopick" title="Before boarding, wreck and ruin dives, service-door runs and drop zones">Show my loadout before fights on foot: ${on?'on':'off'}</button></div>`}}catch(e){}return h}}
-{DOCKCLICK_H.on(null,o=>function(act,arg){if(act==='lopick'){lpkPref(!lpkPref());try{renderDock()}catch(e){}return}return o.apply(this,arguments)},'1352_lopick');}
+{DOCKCLICK_H.on(null,o=>function(act,arg){if(act==='lopick'){lpkPref(!lpkPref());try{renderDock()}catch(e){}return}return o.apply(this,arguments)},'1412_lopick');}
 // the server: a guest's locker change in flight (the screen opens beside a wreck or a hull, undocked) is worked for that pilot,
 // as the dock's is; never while the server runs a fight on foot for them
 {const o=hostRecv;hostRecv=function(L,m){try{if(srvOn()&&m&&m.t==='act'&&m.act==='bdlo'){const c=MP.cl[L.peer],P=c&&c.ready&&S.pilots&&S.pilots[c.pid];

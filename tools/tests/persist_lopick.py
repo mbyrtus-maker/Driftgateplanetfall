@@ -1,4 +1,4 @@
-# A guest through the real galaxy server (pkit.py): the loadout before a fight on foot (src/persist/1352_lopick.js; Matt,
+# A guest through the real galaxy server (pkit.py): the loadout before a fight on foot (src/persist/1412_lopick.js; Matt,
 # 13 Dec 2026: "Have the load out screen pop up prior so that people that forgot can quickly choose their loadout and then hop
 # in"). Beside a wreck, F (asbKey) opens the Loadout over the game and the server starts nothing; a weapon picked on it reaches
 # the server's pilot; Esc calls it off (no run); F again and Enter goes in (the server runs the walk, the guest leads it, with the
