@@ -21,6 +21,9 @@ async def body(K):
     await G("(()=>{for(const e of document.querySelectorAll('#lvlUp,.lvlup,#plvUp,.toast'))e.remove();return 1})()");await K.wait(300)
     el=await K.C.query_selector(sel);await el.screenshot(path=os.path.join(OUT,name))
   K.C.on('response',lambda r:print('  404:',r.url) if r.status==404 else None)
+  # a pilot clicks the dropdown (it takes the focus), then chooses
+  async def pick(sel,v):
+    await K.C.focus(sel);await K.C.select_option(sel,v)
   if await Hh("%s.docked"%HP)!='station':await K.dock()
   r=await Hh("""(()=>{const P=%s;declTick=function(){};let sid;runAs('clipid1',()=>{coDefault(P);devLedger(()=>{P.co.fund=1;S.econ.treasury[P.co.w]=50000});
       sid=SECTOR_DEFS.map(d=>d.id).filter(id=>depCan(id)&&!OUT_BY_SECTOR[id]&&!DEF[id].home)[0];const fort={};devLedger(()=>inv.addAll(fort,DEP.cost));depMake(P,sid,stationSite(sid),fort,{});
@@ -35,7 +38,7 @@ async def body(K):
   # the dock's Allegiance tab: pick Ruthless and Mercantile, as a pilot does (focus, change, then leave the box)
   await G("(()=>{dockClick('tab','allegiance');return 1})()");await K.wait(800)
   chk('the stand-in panel is on the Allegiance tab',await G("!!$('rgBox')&&!!$('ovBox')"),await G("JSON.stringify({tab:dockTab,decl:S.player.decl,rg:S.player.regent,co:ovCan(S.player),on:rgOn(S.player),tabs:[...document.querySelectorAll('#dTabs .mtab')].map(b=>b.dataset.arg),b:($('dBody')||{}).textContent.slice(0,300)})"))
-  await K.C.select_option('#rgT1','Ruthless');await K.C.select_option('#rgT2','Mercantile');await K.C.select_option('#ovT','Premium')
+  await pick('#rgT1','Ruthless');await pick('#rgT2','Mercantile');await pick('#ovT','Premium')
   await G("(()=>{document.activeElement&&document.activeElement.blur();return 1})()")
   prs0=await G("MP.nst?JSON.stringify(MP.nst):''")
   # several server records and dock rebuilds
@@ -55,7 +58,7 @@ async def body(K):
   await G("(()=>{document.querySelector('#ovBox [data-ov=set]').click();return 1})()");await K.wait(4000)
   chk('the overseer saves as Premium',await Hh("%s.ovs.trait"%HP)=='Premium',await Hh("JSON.stringify(%s.ovs)"%HP))
   # leaving the panel without saving drops the unsaved pick
-  await K.C.select_option('#rgT1','Cautious');await G("(()=>{document.activeElement&&document.activeElement.blur();dockClick('tab','home');return 1})()");await K.wait(500)
+  await pick('#rgT1','Cautious');await G("(()=>{document.activeElement&&document.activeElement.blur();dockClick('tab','home');return 1})()");await K.wait(500)
   hb=await G("!!document.querySelector('#dBody [data-aiopen]')")
   chk('the Home tab AI bar has Set up the AI',hb,'')
   await G("(()=>{dockClick('tab','allegiance');return 1})()");await K.wait(500)
@@ -66,7 +69,7 @@ async def body(K):
   c=await GJ("JSON.stringify({open:!$('company').hidden,sec:coSec,tab:!!document.querySelector('#coTabs button[data-arg=\"ai\"]'),rg:!!$('rgBox'),ov:!!$('ovBox'),bar:!!$('aiBar'),t:($('coBody')||{}).textContent.slice(0,200)})")
   chk('Set up the AI opens the Company screen at its AI section',c['open'] and c['sec']=='ai' and c['tab'],c)
   chk('the AI section has the stand-in, the overseer and the AI bar',c['rg'] and c['ov'] and c['bar'],c)
-  await K.C.select_option('#rgT1','Vengeful')
+  await pick('#rgT1','Vengeful')
   await G("(()=>{document.activeElement&&document.activeElement.blur();return 1})()")
   for i in range(4):
     await Hh("(()=>{%s.credits+=0.001;return 1})()"%HP);await K.wait(900);await G("(()=>{renderCompany();return 1})()")
@@ -77,7 +80,7 @@ async def body(K):
   await G("(()=>{renderCompany();return 1})()");await K.wait(300)
   chk('the Company screen shows it after the server record',await G("$('rgT1').value")=='Vengeful','')
   # same trait twice is refused and the panel goes back to the saved picks
-  await K.C.select_option('#rgT1','Mercantile');await G("(()=>{document.querySelector('#rgBox [data-rg=set]').click();return 1})()");await K.wait(4000);await G("(()=>{renderCompany();return 1})()");await K.wait(300)
+  await pick('#rgT1','Mercantile');await G("(()=>{document.querySelector('#rgBox [data-rg=set]').click();return 1})()");await K.wait(4000);await G("(()=>{renderCompany();return 1})()");await K.wait(300)
   e=await GJ("JSON.stringify({err:$('coErr').textContent,a:$('rgT1').value,srv:%s?1:0})"%'1')
   chk('a refusal shows and the panel returns to the saved picks',e['a']=='Vengeful' and 'different' in e['err'],e)
   chk('ledger exact',await Hh("(()=>{const l=ledger();return RAWS.every(e=>Math.abs(l.tot[e]-S.ledger0.tot[e])<1e-6)})()"),'')
