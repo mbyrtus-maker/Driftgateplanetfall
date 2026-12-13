@@ -122,3 +122,4 @@
 1349_shipcol.js
 1351_brhands.js
 1352_helmview.js
+1355_baypass.js
