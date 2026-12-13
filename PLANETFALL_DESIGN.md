@@ -9464,3 +9464,15 @@ Matt: "Criminals or people that will attack players on sight shoudl automaticall
 - A ship that has a pilot as its AI target and counts them hostile (an outlaw: any pilot it targets), or that hits a pilot with anything (guns, missiles, lasers, its drones), is hostile to that pilot at once, for 90 s after its last shot: lockable, its rounds land, and it fights.
 - Your fire back at a ship that went for you, when its side isn't otherwise hostile to you, costs no standing, sets no aggro and isn't counted toward a third hit. Fighting a side that is hostile to you works as before.
 - Guests get these ships in the list the server already sends each second, so their lock agrees with the server.
+
+### Ship markers in the owning player faction's colour (Matt, 13 Dec 2026; persistent test copy only)
+Matt: "can you change the colors of the arrows identifying or floating above shpis to be the color of the chosen players faction
+if they belong to that faction please". The marker over each ship (the arrow over a friendly or neutral ship, the corner brackets
+around a hostile one), a pilot's name tag, the radar's blip and the Contacts list's swatch took the side's colour, so a declared
+faction's pilots, crews and capitals showed the Compact's or a power's colour. Now a ship of the Freehold line (its pilots, and
+the crews and capitals sent as 'freehold' by 1313_fhrows.js) is marked in its faction's colour: the founder's colour tile
+(1316_copal.js). Shapes are unchanged, so a hostile ship keeps its bright brackets, and the lock ring, lead marker and UNDER FIRE
+keep their red and green. The server adds a ship's owner to its row (after its last field); while the overlay and radar draw,
+such a ship flies a stand-in side `fc:<side>:<colour>` that sideCol reads as the colour and hostile/friendSide read as the real
+side, put back as soon as they are drawn. Code: `src/persist/1349_shipcol.js`. Test: `tools/tests/persist_ownyard.py` (the
+crews carry their owner; in flight the overlay draws the guest's colour and the Contacts swatches are in it).
