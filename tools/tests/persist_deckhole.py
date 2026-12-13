@@ -1,4 +1,4 @@
-# A wreck's deck hole and the unstuck key (1424_deckhole.js, 1427_unstuck.js; Matt, 13 Dec 2026: "can't go through this doorway
+# A wreck's deck hole and the unstuck key (1427_deckhole.js, 1430_unstuck.js; Matt, 13 Dec 2026: "can't go through this doorway
 # I'm stuck" / "There's no unstuck key so I literally can't move"), through the real galaxy server: a guest goes into a battle
 # wreck with a collapsed deck going down and a deck hole beside it (the server runs the walk for them). With the doors open,
 # every doorway on the guest's screen can be walked through both ways; from the upper deck the guest drops down the hole and
