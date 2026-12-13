@@ -153,3 +153,4 @@
 1499_dockarrive.js
 1500_hmkdock.js
 1502_aipanel.js
+1503_coltax.js
