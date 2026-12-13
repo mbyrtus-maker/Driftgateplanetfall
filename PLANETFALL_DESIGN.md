@@ -9907,3 +9907,7 @@ base tax (60k cr City, 180k Metropolis): Haven +12k cr (+72k); Bazaar with all t
 +75 t ore, about 1,200 cr (+360 t, about 5,800 cr); Farm +80 Food, about 1,600 cr (+190, about 3,800 cr); Refinery 140 Fuel and
 60 Plasma Cells, about 8,000 cr of cells (220 Fuel, 72 Plasma, 60 Catalyst, about 14,500 cr), made from its own pumped gas. The
 credit roles still pay more (colony tax is large), now 2 to 10 times rather than 30 to 80.
+
+### Smugglers' Haven tax x1.1 (Matt, 13 Dec 2026; persistent copy)
+Matt: "Smugglers haven reduce the tax bonus to 1.1." The Haven's tax is now x1.1 at City and x1.2 at Metropolis (was x1.2 and
+x1.4), in `src/persist/1544_colroles.js`: about +6k cr an hour at a 50k City and +36k at a 150k Metropolis.

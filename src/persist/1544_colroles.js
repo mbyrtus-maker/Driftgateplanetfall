@@ -22,13 +22,13 @@
 ROLE.forge.w=['rock'];ROLE.trade.n='Smugglers\' Haven';ROLE.trade.w=['rock','gas'];ROLE.merc.n='Bazaar world';ROLE.merc.w=['ice','ocean'];
 XS.forge.mine=[0,0];
 // tuned the same evening (Matt: "Go with yours"): the tax roles down, the goods roles up (see "World role numbers tuned")
-ROLE.trade.k=[1.2,1.4];ROLE.farm.k=[3,5];XS.forge.out=[1.5,3];ROLE_D.farm='Food x3 (x5); your colonies here and next door eat 25% (50%) less';
+ROLE.trade.k=[1.1,1.2];ROLE.farm.k=[3,5];XS.forge.out=[1.5,3];ROLE_D.farm='Food x3 (x5); your colonies here and next door eat 25% (50%) less';
 // the AI powers take the first role on a world's list (after Farm when short of Food, Forge when it can): Refinery before Haven
 {const ord=['farm','forge','refinery','lab','merc','trade'];ROLE_IDS.sort((a,b)=>(ord.indexOf(a)+1||99)-(ord.indexOf(b)+1||99))}
 const CR={lab:[.15,.3],lux:{use:.1,pay:[70,140]},bz:{sell:[.1,.2],rareSell:[.05,.1],dues:[.05,.1],rareDues:[.025,.05]},mv:{ice:{forge:'merc',trade:'merc'},ocean:{trade:'merc'},jungle:{trade:'lab',forge:'lab',merc:'lab'},gas:{}}};
 ROLE_D.forge='hulls 10% (20%) cheaper at your stations within 2 jumps; colony output +150% (+300%), workshops twice as fast';
 ROLE_D.lab='R&D at nearby makers 20% (40%) faster; maker parts and systems you buy within 2 jumps cost 15% (30%) less';
-ROLE_D.trade='tax x1.2 (x1.4); from Metropolis its market takes stolen goods';
+ROLE_D.trade='tax x1.1 (x1.2); from Metropolis its market takes stolen goods';
 ROLE_D.merc='luxury trade: sells its people Aurorite, Helion and Kryon from its store, paying you 70 (140) cr an hour per thousand people for each it has; its market pays sellers 10% (20%) more, +5% (+10%) for each of Aurorite, Helion and Kryon stocked (20 t+); no market fee for buyers; you take dues of 5% (10%) of every trade there, +2.5% (+5%) per rare good stocked';
 // ---- the Bazaar: no tax multiplier (1520's coMint wrapper reads mcK)
 mcK=function(){return 1};
