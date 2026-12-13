@@ -1,4 +1,4 @@
-// World roles like for like (1538_colroles.js, 13 Dec 2026): one colony of each world type, held at a City's (50k) and a
+// World roles like for like (1544_colroles.js, 13 Dec 2026): one colony of each world type, held at a City's (50k) and a
 // Metropolis's (150k) people, stores full of what it needs and 30 t of each rare good, run for one game hour under each role it
 // can take. Prints what the hour paid its owner (tax and luxury trade, cr) and made (goods, at base value), by role.
 // (the role slots are held with a stand-in so the AI's own pick doesn't fill them)

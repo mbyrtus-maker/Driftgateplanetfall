@@ -41164,7 +41164,7 @@ function fwDraw(H,rel,t){const Pl=H.Pl;if(!Pl||!Pl.props)return;if(!Pl._fw||Pl._
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'5df32bf8d7',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'7631107bff',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
@@ -50471,18 +50471,19 @@ A2_HOW.vi_tax=P=>[`Open one of your colonies' Status (Company → Holdings, or l
 // make your colony these. Like farm world or lab world."
 // So both are world roles (505_roles.js), picked at City (a second role at Metropolis, bonus doubled), like Farm and Lab:
 //  - Mercantile world (ice worlds only, new): the colony's trade income (every tax payment, through coMint) x1.25 (x1.5), and
-//    +15% (+30%) more for each rare good its store holds at least XS.rareMin of: Aurorite, Riftstone, Helion (luxury trade:
+//    +15% (+30%) more for each rare good its store holds at least XS.rareMin of: Aurorite, Helion, Kryon (luxury trade:
 //    they draw buyers, they aren't used up). Pilots selling at its Market pad get 10% (20%) more, paid by the colony's owner.
 //  - Forge world (rock worlds, as before also ice): hulls 10% (20%) cheaper at the owner's stations within 2 jumps, as before; and
 //    now production: the colony's specialty output +50% (+100%) and its plate and conduit workshops twice as fast; in space, the
 //    owner's base crews within 2 jumps mine 25% (50%) faster. Real rock only: nothing is made.
-//  - Ice worlds gain four sites (deposits, worked like any other: survey, core sample, Rig Kit, or the colony's output): an Aurorite
-//    shaft (twice a deposit's size), a Riftstone mine (yields Riftstone, the contraband rock: 1 t of Xenocrystal each, so the
-//    ledger counts it as Xenocrystal in the ground) and two rare gas vents (Helion, Kryon). A vent's rig fuels itself on its gas.
+//  - Ice worlds gain three sites (deposits, worked like any other: survey, core sample, Rig Kit, or the colony's output): an
+//    Aurorite shaft (twice a deposit's size) and two rare gas vents (Helion, Kryon). A vent's rig fuels itself on its gas.
+//    (Riftstone mines stood on them for the first half hour; Matt, the same day: "Remove rift stone mines from ice worlds. Those
+//    will remain rare space finds." xsNoMines takes them out of a running galaxy; the Mercantile bonus counts Kryon instead.)
 //  - Rock worlds gain two rich lodes (Ferrite, Cuprite or Iridium) at XS.lode times a deposit's size.
 //  - New galaxies are made with them; a running galaxy gets them once on load, booked through devLedger as natural rock (as the
 //    gas fields and 1494's richer sites were). Guests build the same sites from the seed (prMake), so markers and names match.
-const XS={rareMin:20,rare:['au','rift','hl'],ice:[['shaft','au',2],['mine','rift',1],['vent','hl',1],['vent','kr',1]],lode:2.5,lodeN:2,lodeK:['fe','cu','ir'],
+const XS={rareMin:20,rare:['au','hl','kr'],ice:[['shaft','au',2],['mine','rift',1],['vent','hl',1],['vent','kr',1]],lode:2.5,lodeN:2,lodeK:['fe','cu','ir'],
   merc:{tax:[.25,.5],rareK:[.15,.3],sell:[.1,.2]},forge:{out:[.5,1],mine:[.25,.5]}};
 // ---- the sites
 function xsExtra(sid,L){const ty=PLANETS[sid]&&PLANETS[sid].type;if(ty!=='ice'&&ty!=='rock')return[];const r=prRng(prHash('xs'+sid)),out=[],all=L.slice();
@@ -50490,17 +50491,29 @@ function xsExtra(sid,L){const ty=PLANETS[sid]&&PLANETS[sid].type;if(ty!=='ice'&&
   for(const[xk,k0,mul]of want){let x=0,z=0,n=0;do{x=(r()*2-1)*PF.EDGE*.8;z=(r()*2-1)*PF.EDGE*.8;n++}while(n<60&&(hyp(x,z)<1600||all.some(s=>hyp(s.x-x,s.z-z)<1800)));
     const k=k0||XS.lodeK[Math.floor(r()*XS.lodeK.length)],amt=Math.round((PR.depAmt[0]+r()*(PR.depAmt[1]-PR.depAmt[0]))*mul);
     const s={i:L.length+out.length,x:Math.round(x),z:Math.round(z),k,amt,rev:0,smp:0,kn:{},rig:null,xk};out.push(s);all.push(s)}
-  return out}
+  // (Matt, 13 Dec 2026: "Remove rift stone mines from ice worlds. Those will remain rare space finds.") the mine is still drawn
+  // from the seed, so the shaft and vents keep the places they had, then left out
+  const keep=out.filter(s=>s.xk!=='mine');keep.forEach((s,j)=>s.i=L.length+j);return keep}
+// a galaxy made while Riftstone mines stood (13 Dec 2026): each mine goes, booked through devLedger as the rock came; the sites
+// after it move up one place (their rigs follow); a rig on a mine is packed, its kit and silo to its owner (a pilot's vault, a
+// power's stores; else the system's debris)
+function xsNoMines(L,sid,book){const j=L.findIndex(s=>s.xk==='mine'&&!s.m);if(j<0)return false;const go=()=>{const m=L[j];
+  if(!NET.cl&&m.rig){const R=prRig(m.rig);if(R){const got={};inv.addAll(got,R.kit||{});inv.addAll(got,R.silo||{});let P=null;try{P=R.owner==='player'?pilotOfKey(R.pid||'me'):null}catch(e){}
+    const to=P?(P.vault=P.vault||{}):R.owner!=='player'?S.econ.stock[R.owner]:null;if(to)inv.addAll(to,got);else if(S.sectors[sid])toDebris(S.sectors[sid],got);
+    S.rigs=S.rigs.filter(x=>x!==R);if(R.owner==='player')try{keyFeed(R.pid||'me',`Your rig on ${PLANETS[sid].name}'s Riftstone mine was packed (Riftstone stays a find in space): ${P?'its kit and silo are in your vault':'its kit and silo were left in the system\'s debris'}.`,'info')}catch(e){}}}
+  L.splice(j,1);for(let i=j;i<L.length;i++){const s=L[i];s.i=i;if(s.rig&&!NET.cl){const R=prRig(s.rig);if(R)R.i=i}}};
+  if(book&&S.ledger0)devLedger(go);else go();return true}
 function xsHas(L){return L.some(s=>s.xk)}
 {const o=prMake;prMake=function(sid){const L=o.apply(this,arguments);try{if(!xsHas(L))L.push(...xsExtra(sid,L))}catch(e){console.error(e)}return L}}
 // a running galaxy: once, on the server (or a host), booked as natural rock
 function xsInit(){if(!S||NET.cl||S.training||!S.pres||S.xsV)return;const go=()=>{for(const sid in S.pres){const L=S.pres[sid];if(!xsHas(L))L.push(...xsExtra(sid,L))}};
   if(S.ledger0)devLedger(go);else go();S.xsV=1}
+function xsMinesGone(){if(!S||NET.cl||S.training||!S.pres||S.xsV2)return;for(const sid in S.pres)xsNoMines(S.pres[sid],sid,true);S.xsV2=1}
 // a guest whose copy of a world predates them makes the same sites (its amounts are only for show; the server's count)
-{const o=prSites;prSites=function(sid){const L=o.apply(this,arguments);try{if(NET.cl&&L.length&&!xsHas(L)&&PLANETS[sid]&&(PLANETS[sid].type==='ice'||PLANETS[sid].type==='rock'))L.push(...xsExtra(sid,L))}catch(e){}return L}}
-{const o=newGame;newGame=function(){const r=o.apply(this,arguments);try{xsInit()}catch(e){console.error(e)}return r}}
-{const o=migrate;migrate=function(){const r=o.apply(this,arguments);try{xsInit()}catch(e){console.error(e)}return r}}
-{TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(!S.xsV)xsInit()}catch(e){console.error(e)}return r},'1520_coltypes');}
+{const o=prSites;prSites=function(sid){const L=o.apply(this,arguments);try{if(NET.cl&&L.length&&L.some(s=>s.xk==='mine'))xsNoMines(L,sid,false);if(NET.cl&&L.length&&!xsHas(L)&&PLANETS[sid]&&(PLANETS[sid].type==='ice'||PLANETS[sid].type==='rock'))L.push(...xsExtra(sid,L))}catch(e){}return L}}
+{const o=newGame;newGame=function(){const r=o.apply(this,arguments);try{xsInit();xsMinesGone()}catch(e){console.error(e)}return r}}
+{const o=migrate;migrate=function(){const r=o.apply(this,arguments);try{xsInit();xsMinesGone()}catch(e){console.error(e)}return r}}
+{TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(!S.xsV)xsInit();if(!S.xsV2)xsMinesGone()}catch(e){console.error(e)}return r},'1520_coltypes');}
 // the ledger: a Riftstone mine's rock is Xenocrystal (442 adds it under 'rift', which no raw total reads)
 {LEDGER_H.on(null,o=>function(){const r=o.apply(this,arguments);try{const L=r.L['Planets'];if(L){let n=0;for(const sid in S.pres||{})for(const s of S.pres[sid])if(!s.m&&s.k==='rift')n+=s.amt||0;delete L.rift;if(n){L.xc+=n;r.tot.xc+=n}}}catch(e){console.error(e)}return r},'1520_coltypes');}
 // names
@@ -50512,7 +50525,7 @@ const XS_N={shaft:'shaft',mine:'mine',vent:'vent',lode:'rich lode'};
 ROLE.merc={n:'Mercantile world',k:[1,2],w:['ice']};if(!ROLE_IDS.includes('merc'))ROLE_IDS.push('merc');
 const ROLE_D={farm:'Food x2 (x3); your colonies here and next door eat 25% (50%) less',forge:'hulls 10% (20%) cheaper at your stations within 2 jumps; colony output +50% (+100%), workshops twice as fast; your base crews within 2 jumps mine 25% (50%) faster',
   lab:'R&D at nearby makers 15% (30%) faster',trade:'tax x1.5 (x2); a Metropolis market takes stolen goods',refinery:'turns its gas into Fuel and Plasma Cells (Catalyst at Metropolis)',
-  merc:'trade income x1.25 (x1.5), +15% (+30%) for each of Aurorite, Riftstone and Helion stocked (20 t+); sellers at its market get 10% (20%) more'};
+  merc:'trade income x1.25 (x1.5), +15% (+30%) for each of Aurorite, Helion and Kryon stocked (20 t+); sellers at its market get 10% (20%) more'};
 function xsRare(c){const st=c.store||{};return XS.rare.filter(k=>(st[k]||0)>=XS.rareMin)}
 function mcK(c){if(!c||!roleHas(c,'merc'))return 1;const lv=roleLv(c);return 1+XS.merc.tax[lv]+XS.merc.rareK[lv]*xsRare(c).length}
 {const o=coMint;coMint=function(c,n){try{const k=mcK(c);if(k!==1&&n>0){const m=n*k+(c.mcx||0),out=Math.floor(m);c.mcx=m-out;return out>0?o.call(this,c,out):0}}catch(e){console.error(e)}return o.apply(this,arguments)}}
@@ -50779,7 +50792,144 @@ RDOCK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(S&&!S.unb&&
 ROLE.lab.k=[.2,.4];
 ROLE_D.lab='R&D at nearby makers 20% (40%) faster';
 
-//@src persist/1538_colroles.js
+//@src persist/1538_onelook.js
+// ============================================================ One look on every screen (Matt, 13 Dec 2026; persistent galaxy only)
+// Matt: "Some screens use the old orange and blue look still and some use the data pad look. Merge these looks so we have one
+// seamless aesthetic across the various screens and menus. No side scrolling, vertical scrolling is fine and no size jumping when
+// you click on different tabs". The datapad look (887_journal.js, 899_menulook.js, 1304_subtabs.js) is the target: the newer
+// screens (journal, bag, the dock's tabs and sub-tabs) all wear it. Style only, no markup, handlers or keys change:
+//  - Pop-ups still drawn in the old amber-edged rounded boxes take the datapad frame: the login report (stand-in and overseer),
+//    the stand-in's takeover screen, the Pilot panel in flight, fleet command, the corvette console, the loadout pick before a
+//    fight, the customs scan (its red edge kept, as a warning).
+//  - Amber choice boxes (`.obox`: the Fabricate kinds, the market's Ore/Components/Parts, the Shares sort) become the datapad's
+//    slanted chips; the picked one is lit cyan, as a tab is.
+//  - A picked option in a row of small choice buttons (the Loadout's weapon, armour, drone, storage and utility, and the other
+//    pickers) is lit cyan instead of amber. Amber stays for credits, pay and the one main action (Launch, Take the job, buys).
+//  - Every console sheet keeps one size whatever tab is open: the dock, the Company screen, the Pilot's Manual and Legendary
+//    status fill the sheet's height (the same height they reached on their fullest tab), and their bodies scroll vertically only.
+//  - No side scrolling: a body never scrolls sideways; wide tables, grids and long words wrap or shrink to the panel instead.
+try{const F='repeating-linear-gradient(0deg,rgba(89,199,255,.03) 0 1px,transparent 1px 4px),radial-gradient(110% 60% at 0 0,rgba(89,199,255,.1),transparent 60%),linear-gradient(180deg,rgba(10,19,34,.97),rgba(5,10,19,.97))';
+const CUT='polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px)';
+const POP='#ovRepPop>div,#rgRepPop>div,#rgOv>div,#pxPanel>div,.fcmpanel,.cvcon,#lpkPick';
+const st=document.createElement('style');st.id='oneLook';st.textContent=[
+  // ---- pop-ups in the datapad frame
+  POP+'{background:'+F+'!important;border:1px solid rgba(89,199,255,.45)!important;border-radius:0!important;clip-path:'+CUT+';'+
+    'box-shadow:0 18px 50px rgba(0,0,0,.55),inset 0 0 40px rgba(89,199,255,.06)!important;color:#dfeaf5!important;font-family:var(--f-ui)!important;'+
+    'scrollbar-width:thin;scrollbar-color:rgba(89,199,255,.4) transparent;overflow-x:hidden!important}',
+  '#scanBox{background:'+F+'!important;border-radius:0!important;clip-path:'+CUT+';color:#dfeaf5!important;box-shadow:0 18px 50px rgba(0,0,0,.55)}',
+  '#ovRepPop,#rgRepPop,#rgOv,#pxPanel{background:radial-gradient(120% 90% at 50% 40%,rgba(4,10,20,.55),rgba(1,3,8,.82))!important}',
+  '#rgOvT,#pxPanel .h2,.fcmpanel .fgh b{color:#eaf6ff!important;letter-spacing:.14em!important;text-transform:uppercase;text-shadow:0 0 14px rgba(89,199,255,.4)}',
+  '#rgOvS{font:10.5px var(--f-mono)!important;letter-spacing:.1em;text-transform:uppercase;color:#7f93ad!important;opacity:1!important}',
+  // the report screens' headings and rules
+  '#ovRepPop .h3,#rgRepPop .h3,#pxPanel .h3,.fcmpanel .h3,.cvcon .h3,#lpkPick .h3{font:600 11px var(--f-mono);letter-spacing:.2em;text-transform:uppercase;color:#59c7ff;padding-bottom:5px;background:linear-gradient(90deg,rgba(89,199,255,.45),transparent 85%) left bottom/100% 1px no-repeat}',
+  '#ovRepPop hr,#rgRepPop hr,#ovRepPop [style*="border-top"]{border-color:rgba(89,199,255,.22)!important}',
+  // buttons inside the pop-ups: the datapad's outlined buttons, the main action amber
+  POP.split(',').map(s=>s+' .btn').join(',')+',#scanBox .btn{font:600 12.5px var(--f-ui);letter-spacing:.12em;background:rgba(89,199,255,.06);border:1px solid rgba(89,199,255,.35);color:#bfe6ff;border-radius:0}',
+  POP.split(',').map(s=>s+' .btn:hover:not(:disabled)').join(',')+'{background:rgba(89,199,255,.2);border-color:#59c7ff;color:#fff}',
+  POP.split(',').map(s=>s+' .btn.pri').join(',')+'{background:linear-gradient(180deg,#ffc867,var(--amber));border-color:var(--amber);color:#1a1205}',
+  POP.split(',').map(s=>s+' .btn.sm').join(',')+'{font-size:10.5px;letter-spacing:.1em;padding:2px 8px}',
+  POP.split(',').map(s=>s+' kbd').join(',')+'{font:10px var(--f-mono);color:#cfe9ff;border:1px solid rgba(89,199,255,.4);border-radius:0;background:rgba(89,199,255,.08)}',
+  '.cvcon .rcard,.fcmpanel .rcard,#pxPanel .rcard{background:linear-gradient(90deg,rgba(89,199,255,.06),rgba(255,255,255,.02) 60%);border:1px solid rgba(89,199,255,.13);border-left:2px solid rgba(89,199,255,.5);border-radius:0}',
+  // ---- amber choice boxes become datapad chips (the picked one lit cyan)
+  '.obox{display:inline-flex;align-items:center;gap:6px;background:rgba(89,199,255,.06);border:1px solid rgba(89,199,255,.3);color:#a9c0d8;'+
+    'font:600 11px var(--f-mono);letter-spacing:.14em;text-transform:uppercase;padding:7px 16px 6px;clip-path:polygon(7px 0,100% 0,calc(100% - 7px) 100%,0 100%);transition:background .12s,border-color .12s,color .12s}',
+  '.obox:hover:not(:disabled){color:#eaf6ff;background:rgba(89,199,255,.16);border-color:rgba(89,199,255,.6)}',
+  '.obox.on{color:#fff;border-color:#59c7ff;background:linear-gradient(180deg,rgba(89,199,255,.36),rgba(89,199,255,.1));text-shadow:0 0 8px rgba(89,199,255,.6)}',
+  '.obox span{color:#7fb4d9;opacity:1}.obox.on span{color:#cfeeff}',
+  '.obox-sys .obox{font-size:10.5px;padding:5px 12px 4px}',
+  // ---- a picked option among small choice buttons: cyan, not amber
+  (()=>{const P=['bdlo','lo','lopick','pjf','xferp','fhpick','bmfilt','pl','hull','col','crewjob','baseacc'].map(a=>'.btn.sm.pri[data-act="'+a+'"]');
+    const G=':is(div,span,td,p):has(> .btn.sm:not(.pri) ~ .btn.sm:not(.pri)) > .btn.sm.pri:not([data-act="launch"])';
+    return P.concat([G]).join(',')+'{background:linear-gradient(180deg,rgba(89,199,255,.38),rgba(89,199,255,.12))!important;border-color:#59c7ff!important;color:#fff!important;box-shadow:none!important;text-shadow:0 0 8px rgba(89,199,255,.6)}'})(),
+  // ---- the Company screen's next-goal strip in the datapad's glass row
+  '.console .uxgoal{background:linear-gradient(90deg,rgba(89,199,255,.08),rgba(255,255,255,.02) 60%)!important;border:1px solid rgba(89,199,255,.2)!important;border-left:2px solid #59c7ff!important;border-radius:0!important}',
+  // ---- one size per sheet: the panel fills the sheet's height on every tab, its body scrolls
+  '#dock>.console,#company>.console,#help>.console,#legend>.console{height:min(100%,960px);max-height:100%}',
+  '#dock>.console>.c-body,#company>.console>.c-body,#help>.console>.c-body,#legend>.console>.c-body,#dock>.console>#dBody,#company>.console>#coBody{flex:1 1 auto;min-height:0}',
+  // ---- no side scrolling: bodies scroll up and down only, and what is inside fits the width
+  '.console .c-body,.console .sbody,.console .mapside,'+POP+'{overflow-x:hidden!important}',
+  '.console .c-body{overflow-wrap:break-word}',
+  '.console .c-body table{max-width:100%}',
+  '.console .c-body img,.console .c-body canvas,.console .c-body svg{max-width:100%}',
+  '.console .c-body pre{white-space:pre-wrap}'
+].join('\n');document.head.appendChild(st)}catch(e){console.error(e)}
+
+//@src persist/1541_colextract.js
+// ==== Colony extraction by world type (Matt, 13 Dec 2026; persistent test copy only). Matt picked: "2 - Vantium on jungle. Ocean
+// should produce more biomass. And 3" from: gas giant colonies pump their own wells (2), a Vantium seam on jungle worlds, more
+// Biomass on ocean worlds, and some deposits run dry while others refill (3).
+//  - Gas giant colonies pump their wells: from Town up a gas colony runs well pumps (Town 1, City 2, Metropolis 3; a Refinery adds
+//    one, two at Metropolis), each drawing CXE.pump t a tick (a little over a quarter of a rig) from the richest unclaimed well into
+//    the colony's store. Like a gas rig, the pumps burn some of the gas they pump (to the drift, from where it settles back into the
+//    wells) and take Alloy Plate from the store for upkeep (without, half rate), in proportion to what they pump. A power's pumps
+//    idle while its warehouse is stocked with gas, as its rigs do. Before, a gas colony only had its specialty output (about its
+//    population in t an hour) from the wells, so a Refinery mostly ran on gas shipped in.
+//  - Jungle worlds gain a Vantium seam (CXE.seam times a deposit's size): a site like any other (survey, sample, Rig Kit, colony).
+//  - Ocean worlds grow more Biomass: room for CXE.oceanCap (was 7,000; jungle 9,000), regrowth from the drift twice as fast, and an
+//    ocean colony farms 50% more Food from it. Biomass still comes only from the drift (what's eaten), so nothing is made.
+//  - Rich sites run dry: rich lodes, the Vantium seam and Aurorite shafts never come back once worked out (marked
+//    "run dry"). Ordinary deposits and the ice worlds' gas vents refill slowly from the drift, up to their first size: a deposit
+//    only from drift ore above CXE.oreKeep t of its kind (the drift's fresh asteroids come first), a vent from its gas before the
+//    gas giants' wells take it. Gas giants' wells already refill (442). The ledger stays exact: every unit moves drift to site.
+//  - A running galaxy gets the seams once on load (booked through devLedger as natural rock) and its first sizes are taken from
+//    the seed; guests build the same seams from the seed, so indices, markers and names match.
+const CXE={pump:1,pumpN:[0,1,2,3],refN:[1,2],seam:3,oceanCap:14000,oceanRe:2,oceanFarm:.5,rich:['lode','seam','shaft','mine'],oreRe:2,oreKeep:60,ventRe:4};
+// ---- the Vantium seam (jungle)
+function ceSeam(sid,L){if(!PLANETS[sid]||PLANETS[sid].type!=='jungle')return[];const r=prRng(prHash('ce'+sid));let x=0,z=0,n=0;
+  do{x=(r()*2-1)*PF.EDGE*.8;z=(r()*2-1)*PF.EDGE*.8;n++}while(n<60&&(hyp(x,z)<1600||L.some(s=>hyp(s.x-x,s.z-z)<1800)));
+  return[{i:L.length,x:Math.round(x),z:Math.round(z),k:'nu',amt:Math.round((PR.depAmt[0]+r()*(PR.depAmt[1]-PR.depAmt[0]))*CXE.seam),rev:0,smp:0,kn:{},rig:null,xk:'seam'}]}
+function ceHasSeam(L){return L.some(s=>s.xk==='seam')}
+{const o=prMake;prMake=function(sid){const L=o.apply(this,arguments);try{if(!ceHasSeam(L))L.push(...ceSeam(sid,L))}catch(e){console.error(e)}return L}}
+{const o=prSites;prSites=function(sid){const L=o.apply(this,arguments);try{if(NET.cl&&L.length&&!ceHasSeam(L)&&PLANETS[sid]&&PLANETS[sid].type==='jungle')L.push(...ceSeam(sid,L))}catch(e){}return L}}
+// first sizes (what a deposit or vent refills to): from the seed for a running galaxy, the amount itself for a new one
+function ceA0(){if(!S||!S.pres)return;for(const sid in S.pres){const L=S.pres[sid];if(L.every(s=>s.m||s.a0!=null))continue;let F=null;try{F=prMake(sid)}catch(e){}
+  L.forEach((s,i)=>{if(s.m||s.a0!=null)return;const f=F&&F[i];s.a0=f&&!f.m&&f.k===s.k&&f.x===s.x&&f.z===s.z?Math.max(f.amt,s.amt||0):(s.amt||0)})}}
+function cxInit(){if(!S||NET.cl||S.training||!S.pres)return;
+  if(!S.ceV){const go=()=>{for(const sid in S.pres){const L=S.pres[sid];if(!ceHasSeam(L))L.push(...ceSeam(sid,L))}};if(S.ledger0)devLedger(go);else go();S.ceV=1}
+  if(!S.ceBio){try{coBioInit();for(const sid in S.bio||{})if(PLANETS[sid]&&PLANETS[sid].type==='ocean')S.bio[sid].cap+=CXE.oceanCap-7000}catch(e){console.error(e)}S.ceBio=1}
+  ceA0()}
+CO.bioCap.ocean=CXE.oceanCap;
+{const o=newGame;newGame=function(){const r=o.apply(this,arguments);try{if(S){S.ceBio=1;cxInit()}}catch(e){console.error(e)}return r}}
+{const o=migrate;migrate=function(){const r=o.apply(this,arguments);try{cxInit()}catch(e){console.error(e)}return r}}
+// ---- names: the seam, and a rich site that has run dry
+function ceDry(s){return!!(s&&!s.m&&CXE.rich.includes(s.xk)&&(s.amt||0)<=0)}
+{const o=prWhat;prWhat=function(s){try{if(s&&!s.m&&s.xk==='seam')return`${ITEMS[s.k].name} seam${ceDry(s)?' (run dry)':''}`;if(ceDry(s))return o.apply(this,arguments)+' (run dry)'}catch(e){}return o.apply(this,arguments)}}
+// ---- gas giant colonies' well pumps
+function cePumps(c){if(!c||!PLANETS[c.sid]||!pfGas(c.sid))return 0;let n=CXE.pumpN[c.stage]||0;if(n&&roleHas(c,'refinery'))n+=CXE.refN[roleLv(c)];return n}
+function cePump(c){const n=cePumps(c);c.cePn=n;if(!n){c.ceSt='';return}const st=c.store,D=S.drift=S.drift||{},u=Math.max(0,1-(c.unrest||0)*.5);
+  if(c.sabDark>S.T||!u){c.ceSt='stopped';return}
+  if(FAC_IDS.includes(c.owner)){const ws=S.econ.stock[c.owner]||{};if(GASES.reduce((t,g)=>t+(ws[g]||0),0)>=PR.aiFull*GASES.length){c.ceSt='idle: stores full';return}}
+  const wells=()=>prSites(c.sid).filter(s=>s.m&&!s.rig&&prAmt(s)>0).sort((a,b)=>prAmt(b)-prAmt(a));let L=wells();if(!L.length){c.ceSt='wells dry';return}
+  const k=CXE.pump/PR.gas,a=c.acc;
+  // fuel: the gas it pumps (Hydrane first), burned to the drift; upkeep: Alloy Plate from the store
+  a.ceF=(a.ceF||0)+PR.fuel*k*n;while(a.ceF>=1){const s=L[0];if(!s||prAmt(s)<=0)break;const g=(s.m.hy||0)>=1?'hy':GASES.filter(x=>(s.m[x]||0)>=1).sort((p,q)=>s.m[q]-s.m[p])[0];if(!g)break;s.m[g]--;D[g]=(D[g]||0)+1;a.ceF-=1}
+  a.ceP=(a.ceP||0)+k*n/PR.plateEvery;let worn=0;if(a.ceP>=1){if((st.plate||0)>=1){coBurn(st,'plate',1);a.ceP-=1}else{worn=1;a.ceP=1}}
+  a.ceO=(a.ceO||0)+CXE.pump*n*u*(worn?.5:1);let got=0;L=wells();
+  while(a.ceO>=1){const s=L[0];if(!s)break;const w={};for(const g in s.m)if(s.m[g]>0)w[g]=s.m[g];if(!Object.keys(w).length){L.shift();continue}const g=wpick(w);s.m[g]--;inv.add(st,g,1);a.ceO-=1;got++}
+  if(a.ceO>=1)a.ceO=0;c.ceGot=got;c.ceSt=worn?'needs Alloy Plate (half rate)':'running'}
+// ---- ocean colonies farm more from their Biomass
+function ceFarm(c){if(!PLANETS[c.sid]||PLANETS[c.sid].type!=='ocean'||c.sabDark>S.T)return;const B=S.bio&&S.bio[c.sid];if(!B)return;const st=c.store;
+  c.acc.ceFm=(c.acc.ceFm||0)+CO.farm*Math.min(c.pop,40)*coH()*CXE.oceanFarm*Math.max(0,1-(c.unrest||0)*.5);while(c.acc.ceFm>=1&&B.amt>=3){B.amt-=3;inv.add(st,'food',1);c.acc.ceFm-=1}if(c.acc.ceFm>=1)c.acc.ceFm=1}
+{const o=coTick;coTick=function(c){const r=o.apply(this,arguments);try{if(c&&!NET.cl&&S.glen==='persist'){cePump(c);ceFarm(c)}}catch(e){console.error(e)}return r}}
+// ocean Biomass regrows twice as fast (a second pass of 448's regrowth, from the drift)
+{const o=coBioTick;coBioTick=function(){const r=o.apply(this,arguments);try{if(S.glen!=='persist')return r;const D=S.drift=S.drift||{};for(const sid in S.bio||{}){if(!PLANETS[sid]||PLANETS[sid].type!=='ocean')continue;const B=S.bio[sid],c=coOf(sid),k=CO.reK[c?c.stage+1:0];
+  const n=Math.min(Math.floor(D.bm||0),Math.floor(CO.bioRe*k*(CXE.oceanRe-1)),B.cap-B.amt);if(n>0){B.amt+=n;D.bm-=n}}}catch(e){console.error(e)}return r}}
+// ---- refilling from the drift: vents before the wells take the gas, ordinary deposits from drift ore above the reserve
+{const o=prSettle;prSettle=function(){try{if(S.glen==='persist'){const D=S.drift=S.drift||{};for(const sid in S.pres||{})for(const s of S.pres[sid]){if(s.xk!=='vent'||s.m||!(s.a0>0))continue;
+  const n=Math.min(Math.floor(D[s.k]||0),CXE.ventRe,s.a0-(s.amt||0));if(n>0){s.amt=(s.amt||0)+n;D[s.k]-=n}}}}catch(e){console.error(e)}return o.apply(this,arguments)}}
+function ceRefill(){const D=S.drift=S.drift||{},by={};for(const sid in S.pres||{})for(const s of S.pres[sid])if(!s.m&&!s.xk&&s.a0>0&&(s.amt||0)<s.a0)(by[s.k]=by[s.k]||[]).push(s);
+  for(const k in by){const n0=Math.floor((D[k]||0)-CXE.oreKeep);if(n0<=0)continue;const s=pick(by[k]),n=Math.min(CXE.oreRe,n0,s.a0-(s.amt||0));if(n>0){s.amt=(s.amt||0)+n;D[k]-=n}}}
+{TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(!NET.cl&&S&&S.pres&&S.glen==='persist'&&!S.training){if(!S.ceV||!S.ceBio)cxInit();ceRefill()}}catch(e){console.error(e)}return r},'1541_colextract');}
+// ---- the colony card: the pumps, the ocean's farms and the world's sites that refill or have run dry
+{const o=coHtml;coHtml=function(c,P){let h=o.apply(this,arguments);try{if(!c||!PLANETS[c.sid])return h;const ty=PLANETS[c.sid].type;let t='';
+  if(pfGas(c.sid)){const n=cePumps(c);t+=n?`Well pumps: <b>${n}</b> (${esc(c.ceSt||'starting')}), up to ${fmt(Math.round(n*CXE.pump*360))} t of gas an hour into the colony store; they burn a little of it as fuel and take Alloy Plate for upkeep.`
+    :`Well pumps come at Town (1), City (2) and Metropolis (3); a Refinery adds one (two at Metropolis).`}
+  if(ty==='ocean'){const B=S.bio&&S.bio[c.sid];t+=`${t?'<br>':''}Ocean farms: Food +${Math.round(CXE.oceanFarm*100)}%; the sea's Biomass regrows twice as fast${B?` (${fmt(Math.floor(B.amt))} of ${fmt(B.cap)} t)`:''}.`}
+  const X=prSites(c.sid).filter(s=>!s.m&&(ceDry(s)||s.xk==='vent'||!s.xk));const dry=X.filter(ceDry).length,re=X.filter(s=>!ceDry(s)).length;
+  if(dry||re)t+=`${t?'<br>':''}Deposits: ${re} refill slowly from the drift${dry?`; ${dry} rich site${dry>1?'s have':' has'} run dry for good`:''}.`;
+  if(t)h=h.replace(/(<\/div>\s*)$/,`<div class="note" style="margin:4px 0">${t}</div>$1`)}catch(e){console.error(e)}return h}}
+
+//@src persist/1544_colroles.js
 // ==== World roles rebalanced (Matt, 13 Dec 2026; persistent test copy only). Matt: "Forge drop mining. Cheaper upgrades at your
 // bases for lab. Make the trade and mercantile changes also change the names. And balance the types as suggested."
 //  - Forge world: rock worlds only (no longer ice); the "base crews within 2 jumps mine 25% (50%) faster" bonus is gone. It keeps
@@ -50822,7 +50972,7 @@ function bzCol(c){const C=c&&c.kind==='col'&&c.col;return C&&c.market&&c.market=
 function bzDues(C,val){if(!C||!(val>0)||C.owner==='neutral'||NET.cl)return 0;const k=bzK(C,CR.bz.dues,CR.bz.rareDues);C.bzx=(C.bzx||0)+val*k;const n=Math.floor(C.bzx);if(n<=0)return 0;C.bzx-=n;
   const got=coMint(C,n);C.bzPaid=(C.bzPaid||0)+got;return got}
 {DOCK_ACT.on(['sell','buy'],o=>function(act,arg){let C=null,P0=null;try{if(!NET.cl&&S.player&&S.player.docked==='col'){C=bzCol(dockCtx());if(C)P0=S.player.credits}}catch(e){}
-  const r=o.apply(this,arguments);try{if(C&&P0!=null){const d=Math.abs(S.player.credits-P0);if(d>0)bzDues(C,d)}}catch(e){console.error(e)}return r},'1538_colroles');}
+  const r=o.apply(this,arguments);try{if(C&&P0!=null){const d=Math.abs(S.player.credits-P0);if(d>0)bzDues(C,d)}}catch(e){console.error(e)}return r},'1544_colroles');}
 // luxury trade: each hour a Bazaar sells its people CR.lux.use t of each rare good per thousand of them (from its store: the goods
 // are used up, as food is) and its owner is paid CR.lux.pay cr per thousand people for each rare good it had to sell, as colony tax is
 function bzLux(c){if(!c||NET.cl||!roleHas(c,'merc')||c.owner==='neutral'||c.sabDark>S.T)return;const h=coH(),st=c.store,lv=roleLv(c),L=c.lux=c.lux||{};let pay=0;
@@ -50836,7 +50986,7 @@ function lbHere(P){try{P=P||S.player;if(!P||!P.sector)return 0;const me=pkey();l
 {const o=mBuy;mBuy=function(c,id){const v=o.apply(this,arguments);try{if(v>0&&mStP(c,id)){const k=lbHere();if(k>0)return Math.max(1,Math.ceil(v*(1-k)))}}catch(e){}return v}}
 // the Market says so
 {RDOCK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{const k=lbHere(),c=k&&dockCtx();if(k&&c&&c.market&&mR(c)){const B=$('dBody');if(B&&!B.querySelector('.lbnote')){const n=document.createElement('div');n.className='note lbnote';n.style.margin='4px 0';
-    n.textContent=`Your Lab world nearby: maker parts and systems cost you ${Math.round(k*100)}% less here.`;B.prepend(n)}}}catch(e){}return r},'1538_colroles');}
+    n.textContent=`Your Lab world nearby: maker parts and systems cost you ${Math.round(k*100)}% less here.`;B.prepend(n)}}}catch(e){}return r},'1544_colroles');}
 // ---- moving colonies whose role no longer fits their world
 function crFix(c){const ty=PLANETS[c.sid]&&PLANETS[c.sid].type,L=roleOK(c);if(!ty)return false;let ch=false;
   const pick=old=>{const m=(CR.mv[ty]||{})[old];return m&&L.includes(m)?m:L[0]||null};
@@ -50847,7 +50997,7 @@ function crFix(c){const ty=PLANETS[c.sid]&&PLANETS[c.sid].type,L=roleOK(c);if(!t
 function crMigrate(){if(!S||NET.cl||!S.cols)return;if((S.crV||0)>=1)return;for(const c of S.cols)try{crFix(c)}catch(e){console.error(e)}S.crV=1}
 {const o=newGame;newGame=function(){const r=o.apply(this,arguments);try{crMigrate()}catch(e){console.error(e)}return r}}
 {const o=migrate;migrate=function(){const r=o.apply(this,arguments);try{crMigrate()}catch(e){console.error(e)}return r}}
-{TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(!S.crV)crMigrate()}catch(e){console.error(e)}return r},'1538_colroles');}
+{TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(!S.crV)crMigrate()}catch(e){console.error(e)}return r},'1544_colroles');}
 // ---- the colony card: drop 1520's Mercantile income line and its mining line, show the Bazaar's market and dues
 {const o=coHtml;coHtml=function(c,P){let h=o.apply(this,arguments);try{if(!c)return h;h=h.replace(/<div class="note" style="margin:4px 0">Mercantile trade:[\s\S]*?<\/div>/,'').replace(/, base crews within 2 jumps mine \+\d+%/,'');
   if(roleHas(c,'merc')){const rs=xsRare(c);const t=`<div class="note" style="margin:4px 0">Bazaar: luxury trade <b class="amber">${fmt(Math.round(XS.rare.filter(k=>(c.store||{})[k]>=1).length*CR.lux.pay[roleLv(c)]*c.pop))} cr/h</b> now${c.luxPaid?` (${fmt(c.luxPaid)} cr so far)`:''}; sellers get <b class="amber">+${Math.round(bzK(c,CR.bz.sell,CR.bz.rareSell)*100)}%</b>, your dues <b class="amber">${(bzK(c,CR.bz.dues,CR.bz.rareDues)*100).toFixed(1)}%</b> of each trade${c.bzPaid?` (${fmt(c.bzPaid)} cr so far)`:''}. Rare goods stocked: ${XS.rare.map(k=>`${esc(ITEMS[k].name)} ${rs.includes(k)?'✓':`✗ (${fmt(Math.floor((c.store||{})[k]||0))}/${XS.rareMin})`}`).join(' · ')}.</div>`;

@@ -1,4 +1,4 @@
-// World roles in a running persistent galaxy (1538_colroles.js, 13 Dec 2026): plays galaxies of test/index.html strategic-only, as
+// World roles in a running persistent galaxy (1544_colroles.js, 13 Dec 2026): plays galaxies of test/index.html strategic-only, as
 // persist_sim.js does, and every game hour books each colony's tax paid (credits, coMint) and what its role made, by role and stage.
 // usage: NODE_PATH=<playwright's node_modules> node tools/colrole_sim.js GAMES HOURS [WORKERS=2] [OUT.json] [CHROME]
 'use strict';

@@ -9800,6 +9800,7 @@ Helion and Kryon. Built in `src/persist/1520_coltypes.js`; test `tools/tests/per
   2 jumps mine 25% (50%) faster (off screen and in view). Real rock only. The AI powers still pick Forge first, so their Forge
   colonies get the output bonus too (a small lift for the powers; no war check run).
   *Superseded: Forge is rock only and its crews' mining bonus is gone; see "World roles rebalanced" below.*
+*Superseded (Matt, 13 Dec 2026): ice worlds have no Riftstone mine, and Mercantile counts Kryon in its place: see "Riftstone stays a find in space" below.*
 - **Ice worlds' sites**: an Aurorite shaft (twice a deposit's size), a Riftstone mine (yields Riftstone, the contraband rock; the
   ledger counts it as Xenocrystal in the ground, 1 t each), a Helion vent and a Kryon vent (a vent's rig fuels itself on its gas).
   **Rock worlds** (Anvil is the only one) get two rich lodes (Ferrite, Cuprite or Iridium) at 2.5 times a deposit's size. All are
@@ -9817,13 +9818,20 @@ Matt: "Makers parts. Standard should only ever be grade 1 and should be loaded o
 - **Pace (one 10 h galaxy, strategic only):** lines at grade 3 or more at 10 h: maker trait lines 5 (7 before), standard lines 13 at S-series grade 3+ (20 at standard G3+ before, a grade lower now that standard is 0). Ledger exact.
 - Not changed: the unbranded ship systems ("Standard Drive G1" to "G5"), which are the hull's own grades, not makers' parts.
 
+### Riftstone stays a find in space: no mines on ice worlds (Matt, 13 Dec 2026; persistent test copy)
+Matt: "Remove rift stone mines from ice worlds. Those will remain rare space finds." Ice worlds keep the Aurorite shaft and the
+Helion and Kryon vents. The Mercantile rare-goods bonus now counts Aurorite, Helion and Kryon (the ice worlds' own rare goods);
+Riftstone a colony stocks no longer counts. The mine is still drawn from each world's seed and then left out, so the shaft and
+vents keep their places. A running galaxy loses its mines once on load (`xsNoMines`, booked through `devLedger` as the rock was
+added): the sites after a mine move up one index and their rigs follow; a rig on a mine is packed, its kit and silo (Riftstone
+included) to its owner's vault (a power's stores; else the system's debris). Riftstone already mined stays where it is.
 ### Lab world: R&D 20% faster (Matt, 13 Dec 2026)
 Matt: "Lab improve to 20%." A Lab world now speeds R&D at nearby makers by 20% at City and 40% at Metropolis (was 15% and 30%),
 keeping the doubling. Persistent copy only: `src/persist/1535_labbonus.js` sets `ROLE.lab.k=[.2,.4]` and rewords the role's line.
 
 ### World roles rebalanced: Forge rock only, Lab parts, Smugglers' Haven and Bazaar world (Matt, 13 Dec 2026; persistent copy)
 Matt: "Forge drop mining. Cheaper upgrades at your bases for lab. Make the trade and mercantile changes also change the names.
-And balance the types as suggested." Built in `src/persist/1538_colroles.js` (ids `trade` and `merc` kept, so saves and
+And balance the types as suggested." Built in `src/persist/1544_colroles.js` (ids `trade` and `merc` kept, so saves and
 514_unbjoin's stolen-goods check still read them); test `tools/tests/persist_colroles.py` (a guest on the galaxy server).
 - **Two roles on every world type:** ice Lab or Bazaar; rock Forge or Haven; jungle Farm or Lab; ocean Farm or Bazaar; gas
   Refinery or Haven. The AI powers take the first on the list (Farm when short of Food; Refinery before Haven on gas).
@@ -9854,3 +9862,36 @@ And balance the types as suggested." Built in `src/persist/1538_colroles.js` (id
   pick Farm (jungle, ocean), Lab (ice) and Forge (rock) first and add Bazaar (ocean, ice), Lab (jungle) or Haven (rock) at
   Metropolis. Tax per colony-hour: Farm+Lab Metropolis 349k (mean 262k people), Farm+Bazaar Metropolis 387k (273k), Lab+Bazaar
   Metropolis 111k (130k), Forge+Haven Metropolis 163k (111k); City Farm 53k to 59k, Forge 37k, Lab 39k.
+### One look on every screen: the datapad everywhere, no side scrolling, no size jumps (Matt, 13 Dec 2026; persistent test copy only)
+Matt: "Some screens use the old orange and blue look still and some use the data pad look. Merge these looks so we have one seamless aesthetic across the various screens and menus. No side scrolling, vertical scrolling is fine and no size jumping when you click on different tabs." The datapad look (journal, bag, the dock's tabs and sub-tabs: `887_journal.js`, `899_menulook.js`, `1304_subtabs.js`) is the target, as the newest screens use it. `src/persist/1538_onelook.js` is one style sheet, loaded last; no markup, handlers or keys change, and the menus' form keeping (`1505_formkeep.js`) is untouched.
+- **Old pop-ups in the datapad frame:** the login report (stand-in and overseer), the stand-in's takeover screen, the Pilot panel in flight, fleet command, the corvette console, the loadout pick before a fight and the customs scan (its red edge kept as a warning) lose their amber-edged rounded boxes for the navy glass, cyan edge, cut corners and mono headings.
+- **Amber choice boxes** (`.obox`: Fabricate's kinds, the market's Ore / Components / Parts, the Shares sort) are the datapad's slanted chips; the picked one is lit cyan like a tab.
+- **A picked option among small choice buttons** (Loadout's weapon, armour, drone, storage, utility and grenade type, and the other pickers) is lit cyan instead of amber. Amber stays for credits, pay and the one main action (Launch, Show me the job, buys). The Company screen's stand-in and next-goal strips take the glass row with a cyan edge.
+- **One size per sheet:** the dock, the Company screen, the Pilot's Manual and Legendary status fill the sheet's height on every tab (868 px in a 900 px window; they reached that on their fullest tabs already), and only their bodies scroll.
+- **No side scrolling:** bodies and pop-ups never scroll sideways (`overflow-x:hidden`); long words wrap and tables, pictures and canvases are held to the panel's width. Measured as a guest on the server with a copy of Matt's galaxy (23 bases) at 900, 1000, 1100, 1280 and 1400 px wide: no body wider than its panel on any dock tab, sub-view or Company tab.
+Test: `tools/tests/persist_onelook.py` (galaxy server; heights per tab at two window sizes, no sideways scroll, cyan chips and picks, the report's frame; before/after screenshots in `/tmp/onelook`).
+### Colony extraction by world type: gas colonies pump their wells, a Vantium seam on jungle, richer oceans, rich sites run dry (Matt, 13 Dec 2026; persistent test copy only)
+Matt, picking from four suggestions: "2 - Vantium on jungle. Ocean should produce more biomass. And 3". Built in
+`src/persist/1541_colextract.js`; test `tools/tests/persist_colextract.py` (a guest on the galaxy server).
+- **Gas giant colonies pump their wells.** Before, a gas colony only got its specialty output from the wells (about its population
+  in t an hour: 25 t/h at a 25k City), so a Refinery ran mostly on gas shipped in. Now from Town up it runs well pumps: Town 1,
+  City 2, Metropolis 3, a Refinery role one more (two at Metropolis). Each pump draws 1 t a tick (360 t/h, a little over a quarter
+  of a rig) from the richest unclaimed well into the colony store. Like a gas rig, in proportion to what they pump, the pumps burn
+  gas as fuel (to the drift, from where it settles back into the wells) and take Alloy Plate from the store (without plate, half
+  rate). Stopped by a sabotaged power plant or strikes; a power's pumps idle while its warehouse holds 300 of each gas, as its rigs
+  do. The colony card shows the pumps and their state.
+- **Jungle worlds gain a Vantium seam**: one site, three times a deposit's size, worked like any other (survey, core sample, Rig Kit,
+  the colony's output). A running galaxy gets it once on load through `devLedger` (natural rock); guests make the same seam from the
+  seed, so its index, marker and name match.
+- **Ocean worlds grow more Biomass**: room for 14,000 t (was 7,000; jungle stays 9,000), regrowth from the drift twice as fast, and
+  an ocean colony farms 50% more Food. Biomass still comes only from the drift (what was eaten), so nothing is made: a running
+  galaxy's ocean worlds just get the larger room and fill it over time.
+- **Some sites run dry, others refill.** Rich sites (rock worlds' rich lodes, the Vantium seam, ice worlds' Aurorite shafts) never
+  come back once worked out, and say "(run dry)". Ordinary deposits refill slowly from the drift up to their
+  first size: each strategic tick one depleted deposit of each ore gets 2 t while the drift holds more than 60 t of that ore (fresh
+  drift asteroids still take most of it). The ice worlds' Helion and Kryon vents take up to 4 t a tick of their gas from the drift
+  before the gas giants' wells settle the rest. Gas giant wells already refilled. First sizes come from the seed for a running galaxy.
+- **Checks:** the server test (16 checks, guest path, ledger exact at every step); an 8 h and a 12 h strategic soak of the test copy
+  with the ledger exact every hour and no errors. No war check: the powers rarely hold gas colonies; their ocean colonies farm more
+  Food (a small lift for whoever founds on ocean worlds). Note: the pkit "no errors" check fails on two 404s during the guest's join,
+  on main as well (persist_coltypes.py shows the same), not from this change.

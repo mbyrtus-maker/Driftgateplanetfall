@@ -1,4 +1,4 @@
-//@src persist/1538_colroles.js
+//@src persist/1544_colroles.js
 // ==== World roles rebalanced (Matt, 13 Dec 2026; persistent test copy only). Matt: "Forge drop mining. Cheaper upgrades at your
 // bases for lab. Make the trade and mercantile changes also change the names. And balance the types as suggested."
 //  - Forge world: rock worlds only (no longer ice); the "base crews within 2 jumps mine 25% (50%) faster" bonus is gone. It keeps
@@ -41,7 +41,7 @@ function bzCol(c){const C=c&&c.kind==='col'&&c.col;return C&&c.market&&c.market=
 function bzDues(C,val){if(!C||!(val>0)||C.owner==='neutral'||NET.cl)return 0;const k=bzK(C,CR.bz.dues,CR.bz.rareDues);C.bzx=(C.bzx||0)+val*k;const n=Math.floor(C.bzx);if(n<=0)return 0;C.bzx-=n;
   const got=coMint(C,n);C.bzPaid=(C.bzPaid||0)+got;return got}
 {DOCK_ACT.on(['sell','buy'],o=>function(act,arg){let C=null,P0=null;try{if(!NET.cl&&S.player&&S.player.docked==='col'){C=bzCol(dockCtx());if(C)P0=S.player.credits}}catch(e){}
-  const r=o.apply(this,arguments);try{if(C&&P0!=null){const d=Math.abs(S.player.credits-P0);if(d>0)bzDues(C,d)}}catch(e){console.error(e)}return r},'1538_colroles');}
+  const r=o.apply(this,arguments);try{if(C&&P0!=null){const d=Math.abs(S.player.credits-P0);if(d>0)bzDues(C,d)}}catch(e){console.error(e)}return r},'1544_colroles');}
 // luxury trade: each hour a Bazaar sells its people CR.lux.use t of each rare good per thousand of them (from its store: the goods
 // are used up, as food is) and its owner is paid CR.lux.pay cr per thousand people for each rare good it had to sell, as colony tax is
 function bzLux(c){if(!c||NET.cl||!roleHas(c,'merc')||c.owner==='neutral'||c.sabDark>S.T)return;const h=coH(),st=c.store,lv=roleLv(c),L=c.lux=c.lux||{};let pay=0;
@@ -55,7 +55,7 @@ function lbHere(P){try{P=P||S.player;if(!P||!P.sector)return 0;const me=pkey();l
 {const o=mBuy;mBuy=function(c,id){const v=o.apply(this,arguments);try{if(v>0&&mStP(c,id)){const k=lbHere();if(k>0)return Math.max(1,Math.ceil(v*(1-k)))}}catch(e){}return v}}
 // the Market says so
 {RDOCK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{const k=lbHere(),c=k&&dockCtx();if(k&&c&&c.market&&mR(c)){const B=$('dBody');if(B&&!B.querySelector('.lbnote')){const n=document.createElement('div');n.className='note lbnote';n.style.margin='4px 0';
-    n.textContent=`Your Lab world nearby: maker parts and systems cost you ${Math.round(k*100)}% less here.`;B.prepend(n)}}}catch(e){}return r},'1538_colroles');}
+    n.textContent=`Your Lab world nearby: maker parts and systems cost you ${Math.round(k*100)}% less here.`;B.prepend(n)}}}catch(e){}return r},'1544_colroles');}
 // ---- moving colonies whose role no longer fits their world
 function crFix(c){const ty=PLANETS[c.sid]&&PLANETS[c.sid].type,L=roleOK(c);if(!ty)return false;let ch=false;
   const pick=old=>{const m=(CR.mv[ty]||{})[old];return m&&L.includes(m)?m:L[0]||null};
@@ -66,7 +66,7 @@ function crFix(c){const ty=PLANETS[c.sid]&&PLANETS[c.sid].type,L=roleOK(c);if(!t
 function crMigrate(){if(!S||NET.cl||!S.cols)return;if((S.crV||0)>=1)return;for(const c of S.cols)try{crFix(c)}catch(e){console.error(e)}S.crV=1}
 {const o=newGame;newGame=function(){const r=o.apply(this,arguments);try{crMigrate()}catch(e){console.error(e)}return r}}
 {const o=migrate;migrate=function(){const r=o.apply(this,arguments);try{crMigrate()}catch(e){console.error(e)}return r}}
-{TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(!S.crV)crMigrate()}catch(e){console.error(e)}return r},'1538_colroles');}
+{TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(!S.crV)crMigrate()}catch(e){console.error(e)}return r},'1544_colroles');}
 // ---- the colony card: drop 1520's Mercantile income line and its mining line, show the Bazaar's market and dues
 {const o=coHtml;coHtml=function(c,P){let h=o.apply(this,arguments);try{if(!c)return h;h=h.replace(/<div class="note" style="margin:4px 0">Mercantile trade:[\s\S]*?<\/div>/,'').replace(/, base crews within 2 jumps mine \+\d+%/,'');
   if(roleHas(c,'merc')){const rs=xsRare(c);const t=`<div class="note" style="margin:4px 0">Bazaar: luxury trade <b class="amber">${fmt(Math.round(XS.rare.filter(k=>(c.store||{})[k]>=1).length*CR.lux.pay[roleLv(c)]*c.pop))} cr/h</b> now${c.luxPaid?` (${fmt(c.luxPaid)} cr so far)`:''}; sellers get <b class="amber">+${Math.round(bzK(c,CR.bz.sell,CR.bz.rareSell)*100)}%</b>, your dues <b class="amber">${(bzK(c,CR.bz.dues,CR.bz.rareDues)*100).toFixed(1)}%</b> of each trade${c.bzPaid?` (${fmt(c.bzPaid)} cr so far)`:''}. Rare goods stocked: ${XS.rare.map(k=>`${esc(ITEMS[k].name)} ${rs.includes(k)?'✓':`✗ (${fmt(Math.floor((c.store||{})[k]||0))}/${XS.rareMin})`}`).join(' · ')}.</div>`;

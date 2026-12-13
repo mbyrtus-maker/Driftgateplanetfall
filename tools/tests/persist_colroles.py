@@ -1,4 +1,4 @@
-# World roles rebalanced (Matt, 13 Dec 2026; src/persist/1538_colroles.js), on the galaxy server with a guest:
+# World roles rebalanced (Matt, 13 Dec 2026; src/persist/1544_colroles.js), on the galaxy server with a guest:
 #  - every world type offers two roles (Refinery and Haven on gas); Forge is rock only; Trade is the Smugglers' Haven and
 #    Mercantile the Bazaar world
 #  - a Forge on ice and a Haven on an ocean world move to the Bazaar once, with no retooling time and a free change
