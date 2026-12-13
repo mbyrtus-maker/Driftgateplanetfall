@@ -102,6 +102,14 @@ async def body(K):
   mc=await GJ("""(()=>{const ids=%s,me=coCol(MP.pid),E=W.ents.filter(e=>ids.includes(e.id));const seen=[];const h0=hexA;hexA=function(c,a){seen.push(c);return h0.apply(this,arguments)};
     const pv=$('dock').hidden;try{drawOverlay()}catch(x){seen.push('ERR '+x.message)}hexA=h0;return JSON.stringify({me,own:E.map(e=>e.scOwn),cols:E.map(e=>scCol(e)),side:E.map(e=>e.side),drawn:seen.includes(me),err:seen.filter(x=>String(x).startsWith('ERR'))})})()"""%json.dumps(ids))
   chk("your crews' markers are drawn in your faction's colour, their side unchanged",all(o=='clipid1' for o in mc['own']) and all(c==mc['me'] for c in mc['cols']) and not any(str(s).startswith('fc:') for s in mc['side']) and not mc['err'],mc)
+  # a hired crew (157_crews.js) carries its owner too, so its marker is in the guest's colour (1349_shipcol.js)
+  cw=await HJ("(()=>{const R=S.stations['%s'];const c={id:9901,cls:'striker',job:'guard',name:'Test Hand'};(R.crew=R.crew||[]).push(c);let e=null;inW(WORLDS['%s'],()=>{e=W.ents.find(x=>x.crewId===9901&&x.alive)||crewSpawn(R,'%s',c)});return JSON.stringify({id:e&&e.id,fac:e&&e.fac,own:e&&e.scOwn})})()"%(sid,sid,sid))
+  for _ in range(10):
+    cg=await GJ("(()=>{const e=W.ents.find(x=>x.id===%s);return JSON.stringify(e?{fac:e.fac,own:e.scOwn,col:scCol(e),me:coCol(MP.pid)}:null)})()"%json.dumps(cw['id']))
+    if cg and cg['own']:break
+    await K.wait(1000)
+  await Hh("(()=>{const R=S.stations['%s'];R.crew=(R.crew||[]).filter(c=>c.id!==9901);return 1})()"%sid)
+  chk("a hired crew's marker is in your faction's colour",bool(cg) and cg['own']=='clipid1' and cg['col']==cg['me'],{'host':cw,'guest':cg})
   # a destroyer the guest owns arrives as the Freehold line too, whatever side it launched under (1313_fhrows.js)
   dd=await HJ("(()=>{const P=%s;let t;devLedger(()=>{t=makeDestroyer(P.sworn||'varkesh','%s',{},'clipid1')});const e=WORLDS['%s'].ents.find(x=>x.alive&&x.tok===t);return JSON.stringify({id:e&&e.id,side:t.side,tok:t.id})})()"%(HP,sid,sid))
   for _ in range(10):
