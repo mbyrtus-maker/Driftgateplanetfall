@@ -9794,10 +9794,12 @@ Helion and Kryon. Built in `src/persist/1520_coltypes.js`; test `tools/tests/per
 - **Mercantile world** (new, ice worlds only): the colony's trade income (every tax payment, through `coMint`, after the tax rate
   of 1517) x1.25 (x1.5), plus 15% (30%) for each of Aurorite, Riftstone and Helion its store holds 20 t of (not used up: luxury
   trade draws buyers). Pilots selling at its Market pad (someone else's Mercantile colony) get 10% (20%) more, paid by the owner.
+  *Superseded: Mercantile is now the Bazaar world, with no tax multiplier; see "World roles rebalanced" below.*
 - **Forge world** (rock, and ice as before): hulls 10% (20%) cheaper at the owner's stations within 2 jumps, as before; now also
   the colony's specialty output +50% (+100%) and its plate and conduit workshops twice as fast, and the owner's Depot crews within
   2 jumps mine 25% (50%) faster (off screen and in view). Real rock only. The AI powers still pick Forge first, so their Forge
   colonies get the output bonus too (a small lift for the powers; no war check run).
+  *Superseded: Forge is rock only and its crews' mining bonus is gone; see "World roles rebalanced" below.*
 *Superseded (Matt, 13 Dec 2026): ice worlds have no Riftstone mine, and Mercantile counts Kryon in its place: see "Riftstone stays a find in space" below.*
 - **Ice worlds' sites**: an Aurorite shaft (twice a deposit's size), a Riftstone mine (yields Riftstone, the contraband rock; the
   ledger counts it as Xenocrystal in the ground, 1 t each), a Helion vent and a Kryon vent (a vent's rig fuels itself on its gas).
@@ -9827,6 +9829,39 @@ included) to its owner's vault (a power's stores; else the system's debris). Rif
 Matt: "Lab improve to 20%." A Lab world now speeds R&D at nearby makers by 20% at City and 40% at Metropolis (was 15% and 30%),
 keeping the doubling. Persistent copy only: `src/persist/1535_labbonus.js` sets `ROLE.lab.k=[.2,.4]` and rewords the role's line.
 
+### World roles rebalanced: Forge rock only, Lab parts, Smugglers' Haven and Bazaar world (Matt, 13 Dec 2026; persistent copy)
+Matt: "Forge drop mining. Cheaper upgrades at your bases for lab. Make the trade and mercantile changes also change the names.
+And balance the types as suggested." Built in `src/persist/1544_colroles.js` (ids `trade` and `merc` kept, so saves and
+514_unbjoin's stolen-goods check still read them); test `tools/tests/persist_colroles.py` (a guest on the galaxy server).
+- **Two roles on every world type:** ice Lab or Bazaar; rock Forge or Haven; jungle Farm or Lab; ocean Farm or Bazaar; gas
+  Refinery or Haven. The AI powers take the first on the list (Farm when short of Food; Refinery before Haven on gas).
+- **Forge world:** rock only (Anvil is the only rock world). The "base crews within 2 jumps mine 25% (50%) faster" bonus is gone
+  (`XS.forge.mine=[0,0]`). Kept: hulls 10% (20%) cheaper at the owner's stations within 2 jumps, colony output +50% (+100%), fast
+  workshops.
+- **Lab world:** R&D bonus kept (20% (40%), 1535). "Cheaper upgrades": upgrades in place have been gone since 7 Nov 2026
+  (334_rd.js: a better grade is bought from the maker that invented it), so Matt chose (decision card) "Cheaper parts near your
+  Lab": maker parts and systems a pilot buys at any Market in their Lab world's system or within 2 jumps cost 15% (30%) less. The
+  maker is paid the lower price: credits only move, no goods are made. The Market shows a line saying so.
+- **Smugglers' Haven** (was Trade world; rock and gas): tax x1.5 (x2); from Metropolis its market takes stolen goods. Unchanged
+  rules, new name.
+- **Bazaar world** (was Mercantile; ice and ocean): no tax multiplier any more. Luxury trade: each hour it sells its people 0.1 t
+  of each of Aurorite, Helion and Kryon per thousand of them from its store (used up, as food is, to drift) and the owner is paid
+  180 (360) cr an hour per thousand people for each rare good it had on hand (through `coMint`, as tax). Its Market pad pays
+  sellers 10% (20%) more, +5% (+10%) per rare good stocked 20 t+; buyers pay no market fee; the owner takes dues of 5% (10%) of
+  every trade there, +2.5% (+5%) per rare good stocked (minted as tax; ledger exact).
+- **Migration (once, `S.crV`):** a colony whose role no longer fits moves to the nearest fit (ice Forge and ocean Haven to the
+  Bazaar), with no retooling time and one more free change; its owner is told.
+- **Like for like** (`tools/colrole_bench.js`: one colony per world type at 50k (City) and 150k (Metropolis) people, full
+  stores, 30 t of each rare good, one game hour). Base tax 60k cr/h (City), 180k (Metropolis). Per hour on top of that:
+  Haven +30k cr (+180k); Bazaar with all three rare goods +27k cr (+130k to +162k), using 5 (12 to 15) t of each; Forge +25 t
+  of ore (+120 t), about 400 cr (1,900 cr) of goods, plus its hull discount; Farm +43 Food (+117), about 860 cr (2,300 cr), plus
+  less Food eaten nearby; Refinery a few cells, under 100 cr; Lab nothing at the colony (R&D and the 15% parts discount).
+  **The two credit roles pay about 30 to 80 times what the goods roles make** (colony tax is 1,200 cr per thousand people an
+  hour); that was so before this change (Trade x1.5, Mercantile x1.25 to x1.7) and is left for Matt to decide.
+- **Running galaxies** (`tools/colrole_sim.js`, 8 galaxies x 48 h, strategic only): no AI colony on a gas world; the powers
+  pick Farm (jungle, ocean), Lab (ice) and Forge (rock) first and add Bazaar (ocean, ice), Lab (jungle) or Haven (rock) at
+  Metropolis. Tax per colony-hour: Farm+Lab Metropolis 349k (mean 262k people), Farm+Bazaar Metropolis 387k (273k), Lab+Bazaar
+  Metropolis 111k (130k), Forge+Haven Metropolis 163k (111k); City Farm 53k to 59k, Forge 37k, Lab 39k.
 ### One look on every screen: the datapad everywhere, no side scrolling, no size jumps (Matt, 13 Dec 2026; persistent test copy only)
 Matt: "Some screens use the old orange and blue look still and some use the data pad look. Merge these looks so we have one seamless aesthetic across the various screens and menus. No side scrolling, vertical scrolling is fine and no size jumping when you click on different tabs." The datapad look (journal, bag, the dock's tabs and sub-tabs: `887_journal.js`, `899_menulook.js`, `1304_subtabs.js`) is the target, as the newest screens use it. `src/persist/1538_onelook.js` is one style sheet, loaded last; no markup, handlers or keys change, and the menus' form keeping (`1505_formkeep.js`) is untouched.
 - **Old pop-ups in the datapad frame:** the login report (stand-in and overseer), the stand-in's takeover screen, the Pilot panel in flight, fleet command, the corvette console, the loadout pick before a fight and the customs scan (its red edge kept as a warning) lose their amber-edged rounded boxes for the navy glass, cyan edge, cut corners and mono headings.
