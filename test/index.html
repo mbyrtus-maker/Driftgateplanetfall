@@ -41164,7 +41164,7 @@ function fwDraw(H,rel,t){const Pl=H.Pl;if(!Pl||!Pl.props)return;if(!Pl._fw||Pl._
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'407a690bfa',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'c34df94b61',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
@@ -48554,6 +48554,55 @@ function dr4Size(d,z){if(!d||d._dsz||z===1)return;d._dsz=1;const h0=d.st.hull,s0
 {const o=drnBuff;drnBuff=function(P,L){const r=o.apply(this,arguments);try{if(P&&drnCtl(P).on){const z=dr4K(P.cls);for(const d of L||[])if(d&&!d.cvMine)dr4Size(d,z)}}catch(e){console.error(e)}return r}}
 // the AI's miners, haulers and garrison ships
 {const o=deployDrones;deployDrones=function(e){const r=o.apply(this,arguments);try{const z=dr4K(e&&e.cls);for(const d of(e&&e.drones)||[])dr4Size(d,z)}catch(err){console.error(err)}return r}}
+
+// ==== A deck hole beside a collapsed deck going down keeps its ledge by the upper door (Matt, 13 Dec 2026: "can't go through
+// this doorway I'm stuck" / "There's no unstuck key so I literally can't move"; persistent test copy only)
+// A wreck's "Collapsed deck (down)" has a deck hole beside it (layout room <id>_drop): the ledge, on the upper deck's level,
+// should stand by the upper deck's door, and the hole's floor (the deck below) run on to the lower deck's door. wtPlan
+// (793_trav.js) finds the upper door by the neighbouring room's y, but the upper deck of a wreck is y 0 and its rooms carry no
+// y at all, so `undefined === 0` failed, no door was found, and the ledge went to the far end: against the lower door. Walking
+// in from the upper deck you dropped into a pit with the ledge (4.5 m up) on one side and the upper door on the other, and the
+// lower doorway, seen under the ledge, could not be walked through from either side. Here a room with no y counts as y 0 for
+// that one search (the layout itself is not changed), so the ledge is by the upper door and the hole drops you by the lower
+// one, as on a collapsed deck going up (where the upper rooms carry their y and it always worked).
+{const o=wtPlan;wtPlan=function(P,L){const fix=[];try{if(L&&L.rooms&&L.rooms.some(r=>r.drop))for(const r of L.rooms)if(r.y===undefined){r.y=0;fix.push(r)}}catch(e){}
+  try{return o.apply(this,arguments)}finally{for(const r of fix)delete r.y}}}
+// a test's check: every doorway of the plan can be walked through both ways (dropping down a deck hole counts) from 1.3 m out;
+// the doors that cannot, as 'a>b'. A lift's landings and a deck hole's upper door (one way, down) are left out.
+function dhDoorAudit(H){const P=H.Pl,bad=[],sv={x:H.x,z:H.z,y:H.y,room:H.room,vlt:H.vlt,lad:H.lad};
+  try{for(const D of P.doors||[]){if(!D.A||!D.B||D.lift&&!(D.A.drop||D.B.drop))continue;if(D.gate&&H.gates&&H.gates[D.gate]&&!H.gates[D.gate].open)continue;const ns=D.ax==='n'||D.ax==='s',y=D.y||0;
+      for(const sd of[-1,1]){const sx=ns?D.x:D.x+sd*1.3,sz=ns?D.z+sd*1.3:D.z,ex=ns?D.x:D.x-sd*1.3,ez=ns?D.z-sd*1.3:D.z,f=lrFloorAt(P,sx,sz,y);if(!f)continue;
+        H.x=sx;H.z=sz;H.y=f.y;H.vlt=null;H.lad=null;let ok=false;
+        for(let i=0;i<90;i++){const dx=ex-H.x,dz=ez-H.z,Ld=Math.hypot(dx,dz);if(Ld<.06){ok=true;break}if(!lrTry(H,H.x+dx/Ld*Math.min(.05,Ld),H.z+dz/Ld*Math.min(.05,Ld)))break}
+        // a deck hole's floor reached from its upper door: you are down, which is the way it goes
+        if(!ok&&P.drops&&P.drops.some(d=>d.room===H.room&&Math.abs(H.y-d.lo)<.05))ok=true;
+        if(!ok)bad.push(D.A.id+'>'+D.B.id+(sd>0?'':' (back)'))}}}
+  finally{Object.assign(H,sv)}return bad}
+
+// ==== An unstuck key for fights on foot (Matt, 13 Dec 2026: "There's no unstuck key so I literally can't move"; persistent
+// test copy only)
+// In a boarding, a wreck or ruin walk (and every run built on them: vault hunts, service doors, drop zones, the storeroom),
+// K frees you: it ends a vault, a ladder climb or a zero-g float that has hung, and puts you on the nearest open floor that
+// can be walked to from the way in (a flood over the floor from where the run starts, as you walk it; debris lines left out).
+// Press K again within UNS.again seconds and you go back to the way in itself. On the galaxy server your screen moves you and
+// the server's copy follows your place, as it does with every step. A short line by the controls says so.
+const UNS={again:6,step:.5,near:.35,cells:200000};
+// the flood from the way in: cells [x,z,y], every one walkable and joined to the start by walkable steps
+function unsCells(H){const Pl=H.Pl;if(!Pl||!Pl.spawn)return[];return lrSolWith(H,()=>{const st=UNS.step,seen=new Set(),Q=[],out=[],key=(x,z,y)=>Math.round(x/st)+','+Math.round(z/st)+','+Math.round(y*2);
+    const push=(x,z,y)=>{const k=key(x,z,y);if(seen.has(k))return;seen.add(k);Q.push([x,z,y]);if(!(typeof wtInVault==='function'&&wtInVault(Pl,x,z,y)))out.push([x,z,y])};
+    const s0=lrFloorAt(Pl,Pl.spawn[0],Pl.spawn[1],Pl.spawn[3]||0);push(Pl.spawn[0],Pl.spawn[1],s0?s0.y:(Pl.spawn[3]||0));
+    while(Q.length&&seen.size<UNS.cells){const[x,z,y]=Q.pop();for(const[dx,dz]of[[st,0],[-st,0],[0,st],[0,-st]]){const f=lrFloorAt(Pl,x+dx,z+dz,y);if(!f||!lrFreeAt(H,x+dx,z+dz,f.y))continue;push(x+dx,z+dz,f.y)}}
+    return out})}
+function unsPut(H,x,z,y){H.x=x;H.z=z;H.y=y;const f=lrFloorAt(H.Pl,x,z,y);H.room=(f&&f.room)||bdRoomAt(H,x,z)||H.room;H.vlt=null;H.lad=null;if(H.trav==='vault'||H.trav==='ladder'||H.trav==='float')H.trav=null;
+  if(H.zg){H.zg.f=0;H.zg.h=0;H.zg.vx=H.zg.vy=H.zg.vz=0}H.zgV=[0,0];H.mode='walk';H.keys={};try{cam.snap=true}catch(e){}}
+function unsFree(H){const B=H.bd;if(!H.Pl||!B||B.down)return;const t=W.t;
+  if(H.unsT&&t-H.unsT<UNS.again&&H.Pl.spawn){const s=H.Pl.spawn,f=lrFloorAt(H.Pl,s[0],s[1],s[3]||0);unsPut(H,s[0],s[1],f?f.y:(s[3]||0));if(s[2]!=null)H.yaw=s[2];H.unsT=0;bdSay(B,'Unstuck: back at the way in');return}
+  const C=unsCells(H);let best=null,bd=1e9;for(const c of C){const d=Math.hypot(c[0]-H.x,c[1]-H.z)+3*Math.abs(c[2]-(H.y||0));if(d<bd){bd=d;best=c}}
+  H.unsT=t;if(!best){bdSay(B,'Unstuck: no open floor found · K again goes back to the way in');return}
+  unsPut(H,best[0],best[1],best[2]);bdSay(B,`Unstuck: on open floor${bd>UNS.near?` (${bd.toFixed(1)} m)`:''} · K again within ${UNS.again} s goes back to the way in`)}
+for(const ST of[BD_SHIP,BD_WRK]){const d=ST.def,o=d.onKey;d.onKey=function(H,c){if(c==='KeyK'&&H&&H.bd&&!H.panel){try{unsFree(H)}catch(e){lrErr(e)}return}return o.apply(this,arguments)}}
+// the line by the controls
+for(const ST of[BD_SHIP,BD_WRK]){const d=ST.def,o=d.bdHud;d.bdHud=function(H,c,SF){const r=o?o.apply(this,arguments):undefined;try{if(!H.panel&&H.bd&&!H.bd.down){c.textAlign='right';c.font=`500 11px ${SF}`;c.fillStyle='rgba(207,214,228,.55)';c.fillText('K · unstuck',VW-28,VH-12)}}catch(e){}return r}}
 
 //@src 17_main.js
 // ============================================================ main loop

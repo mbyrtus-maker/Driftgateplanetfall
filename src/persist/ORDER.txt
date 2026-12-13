@@ -133,3 +133,5 @@
 1418_bagkey.js
 1421_rigdeploy.js
 1424_drone4.js
+1427_deckhole.js
+1430_unstuck.js
