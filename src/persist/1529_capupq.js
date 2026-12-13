@@ -50,13 +50,13 @@ function cuqAct(P,arg){const a=String(arg).split(':'),what=a[0];
   if(what==='add'){if(cuqQueued(P,t,k))return`${CUP[k].name} for ${cuqName(t)} is queued already.`;P.cuq=P.cuq||[];P.cuq.push({id:S.nextId++,t:t.id,k,T0:S.T});
     return`✓ Queued: ${CUP[k].name} for ${cuqName(t)}. It is fitted at whichever of your bases the ship is at, from that base's store, as soon as the materials are there${typeof ovfAi==='function'&&ovfAi(P)?'; your overseer fabricates the parts it can from the store':''}.`}
   return'?'}
-{DOCK_ACT.on(['cupq'],o=>function(act,arg){if(act!=='cupq')return o.apply(this,arguments);if(NET.cl){netSend({t:'act',act,arg});return}dockErr=cuqAct(S.player,arg);try{renderDock()}catch(e){}return},'1517_capupq');}
+{DOCK_ACT.on(['cupq'],o=>function(act,arg){if(act!=='cupq')return o.apply(this,arguments);if(NET.cl){netSend({t:'act',act,arg});return}dockErr=cuqAct(S.player,arg);try{renderDock()}catch(e){}return},'1529_capupq');}
 try{CO_REMOTE.add('cupq')}catch(e){}
 {const o=coClick;coClick=function(act,arg){if(act==='cupq'){if(NET.cl){netSend({t:'act',act,arg});coErr='Working…';renderCompany();return}
     dockErr='';dockAction(act,arg);coErr=dockErr;renderCompany();return}
   if(act==='bbsub'){coBSub=arg==='caps'?'caps':'base';coErr='';renderCompany();return}return o.apply(this,arguments)}}
 // the dock Manage tab draws the same view: its sub-tab buttons switch there too
-{DOCK_ACT.on(['bbsub'],o=>function(act,arg){if(act!=='bbsub')return o.apply(this,arguments);coBSub=arg==='caps'?'caps':'base';dockErr='';try{renderDock()}catch(e){}return},'1517_capupq');}
+{DOCK_ACT.on(['bbsub'],o=>function(act,arg){if(act!=='bbsub')return o.apply(this,arguments);coBSub=arg==='caps'?'caps':'base';dockErr='';try{renderDock()}catch(e){}return},'1529_capupq');}
 // ---- the queue, on the host, for every pilot
 function cuqRun(P){if(!P||!P.cuq||!P.cuq.length)return;const keep=[];
   for(const x of P.cuq){const t=(S.frigates||[]).find(y=>y.id===x.t);
@@ -72,7 +72,7 @@ function cuqRun(P){if(!P||!P.cuq||!P.cuq.length)return;const keep=[];
 function cuqTick(){if(NET.cl||!S||S.training)return;if(S.cuqT!=null&&S.T-S.cuqT<CUQ.every)return;S.cuqT=S.T;
   try{if(S.player&&S.player.cuq&&S.player.cuq.length)cuqRun(S.player)}catch(e){console.error(e)}
   for(const pid in S.pilots||{}){if(pid===NET.me)continue;const P=S.pilots[pid];if(!P||P===S.player||!P.cuq||!P.cuq.length)continue;try{runAs(pid,()=>cuqRun(P))}catch(e){console.error(e)}}}
-{TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{cuqTick()}catch(e){console.error(e)}return r},'1517_capupq');}
+{TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{cuqTick()}catch(e){console.error(e)}return r},'1529_capupq');}
 // ---- the Capital ships sub-tab
 function cuqHtml(P,R){const L=cuqShips(P),srcs0=cuqSrcs(P,R);
   let h=`<div class="h3 cuqh" style="margin-top:0">Capital upgrades</div><p class="note" style="margin:0 0 8px">${esc(CUP.jump.name)}: spins up ${Math.round((CUP.jump.k-1)*100)}% faster. ${esc(CUP.flak.name)}: bursts at hostile fighters within ${(CUP.flak.r/1000).toFixed(1)} km. ${esc(CUP.shc.name)}: +${Math.round((CUP.shc.k-1)*100)}% shield capacity. ${esc(CUP.shr.name)}: shields recharge ${Math.round((CUP.shr.k-1)*100)}% faster and start ${CUP.shr.delay} s after a hit. One shield upgrade per ship. Fit builds it now from the store of your base in the ship's system${P.docked==='station'&&P.sector===R.sid?' (your hold first)':''}; Queue has it fitted at whichever of your bases the ship is at, as soon as that store holds the materials.</p>`;

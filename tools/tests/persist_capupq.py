@@ -1,6 +1,6 @@
 # Capital upgrades in Build & upgrade, with a queue (Matt, 13 Dec 2026: "This should be in the company overview and only once
 # you've declared, and it should be in the build & upgrades section. Also needs a Queue." / "add two subtabs"), through the real
-# galaxy server (pkit.py). src/persist/1517_capupq.js.
+# galaxy server (pkit.py). src/persist/1529_capupq.js.
 #  1. A guest's Station, not yet declared: Build & upgrade is one view (no sub-tabs, no capital upgrades).
 #  2. Declared, with two escorts (one at the Station, one elsewhere): Base & colonies and Capital ships sub-tabs; the dock
 #     Overview no longer carries Fit buttons.

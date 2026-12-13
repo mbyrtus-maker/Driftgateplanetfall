@@ -41164,7 +41164,7 @@ function fwDraw(H,rel,t){const Pl=H.Pl;if(!Pl||!Pl.props)return;if(!Pl._fw||Pl._
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'9a9d4cfabb',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'ce841fcb66',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
@@ -50386,6 +50386,109 @@ CO_REMOTE.add('cobuy');
 {const A=ACTS.find(a=>a.n===6);if(A&&!A.steps.some(x=>x[0]==='vi_acq')){const i=A.steps.findIndex(x=>x[0]==='vi_siege');A.steps.splice(i>=0?i:A.steps.length,0,['vi_acq','Your faction: take a colony without a fight: buy one in a system you hold, or have a leader cede it at an audience',1200,P=>stSide(P)!=='faction'?'na':(S.cols||[]).some(c=>c.cqBy&&c.cqBy===pkeyOf(P))])}}
 A2_HOW.vi_acq=P=>[`Hold the Depot or Station of a system with a power's or an independent colony (a deed, a flip or your own build), then open that base's Status (Company → Holdings) or land at the colony: Buy it for its worth. Or, at an audience with the owning power's leader, ask for its cession (Influence, and Neutral +10 standing or better; offering compensation helps). Counts once a colony is yours this way.`,''];
 
+//@src persist/1517_coltaxrate.js
+// ============================================================ A colony's tax rate, set by its owner (Matt, 13 Dec 2026; persistent galaxy only)
+// Matt: "You should be able to set a colony tax rate, higher makes them less loyal lower can raise loyalty and help prolong
+// losses effects." Read as: a low rate lifts loyalty, and also softens every loss of loyalty (shortages, a blockade, a
+// bombardment, anything that stirs unrest) and slows the breakaway clock, so a colony rides out hard times longer before it
+// strikes, riots or breaks away; a high rate does the reverse.
+//  - Five rates (TR.lv): Light 50% of the base tax, Low 75%, Standard 100% (as before), High 125%, Heavy 150%. Each has a steady
+//    loyalty drift per hour (+3, +1.5, 0, -3, -7) on top of the usual (+6 stocked, +2 guarded, -5 a short need, -4 blockaded),
+//    and a share of every loyalty loss (x0.5, x0.75, x1, x1.25, x1.5), which also sets how fast the 30-minute breakaway clock runs.
+//    So a stocked, guarded colony holds Heavy (+1/h net); a stocked one alone slides slowly on it (-1/h).
+//  - The rate scales what coMint pays (every colony tax path goes through it: the tick, a Restless colony's strike pay, a trade
+//    hub's extra), with the fractions carried, so the books stay whole. The new money is new money as before (coMint).
+//  - The owner sets it on the colony's Overview (landed there, or Company → Holdings → the colony's Status): a dropdown and a
+//    "Set tax rate" button (1505_formkeep.js keeps your pick through rebuilds until you press it). On the server the 'cotax'
+//    action runs as the pilot (CO_REMOTE, so from anywhere): only for your own colony. Holdings' colony row shows the rate;
+//    Income's colony detail names it, and each "colony tax" booking says at what rate.
+//  - A colony that changes hands (bought, ceded, captured, broken away) goes back to Standard.
+//  - A colony's buying price (1514_colacq.js) stays on the base rate (CO.tax a thousand people an hour), so a Heavy rate never
+//    inflates what it sells for.
+//  - The AI powers set their colonies' rates every TR.aiEvery: Light below 30 loyalty, Low below 50, High at 85 and up with every
+//    need stocked, else Standard (never Heavy).
+const TR={lv:[['Light',.5,3,.5],['Low',.75,1.5,.75],['Standard',1,0,1],['High',1.25,-3,1.25],['Heavy',1.5,-7,1.5]],def:2,aiEvery:600};
+function trKey(c){return(c.owner||'')+':'+(c.pid||'')}
+function trSync(c){if(!c)return TR.def;const k=trKey(c);if(c.trK!==k){c.trK=k;c.trate=TR.def;c.trx=0}if(!(c.trate>=0&&c.trate<TR.lv.length))c.trate=TR.def;return c.trate}
+function trRow(c){if(!c||c.owner==='neutral'||c.owner==='brood')return TR.lv[TR.def];return TR.lv[trSync(c)]}
+function trName(c){const T=trRow(c);return`${T[0]} (${Math.round(T[1]*100)}%)`}
+function trPct(v){return(v>0?'+':v<0?'−':'')+Math.abs(v)}
+function trDesc(T){return`${Math.round(T[1]*100)}% tax · loyalty ${T[2]?trPct(T[2])+'/h':'steady'} · losses x${T[3]}`}
+function trMine(c,P){return!!c&&!!P&&c.owner==='player'&&String(c.pid||'me')===String(pkeyOf(P)||'me')}
+// ---- the tax: every colony tax payment goes through coMint
+{const o=coMint;coMint=function(c,n){if(!c||c.owner==='neutral'||c.owner==='brood'||S.glen!=='persist')return o.apply(this,arguments);
+  const k=trRow(c)[1];if(k===1)return o.apply(this,arguments);const m=n*k+(c.trx||0),out=Math.floor(m);c.trx=m-out;return out>0?o.call(this,c,out):0}}
+// ---- loyalty: the rate's drift, and its share of every loss
+{const o=coTick;coTick=function(c){if(!c||S.glen!=='persist')return o.apply(this,arguments);trSync(c);let own0=c.owner,l0=0,lt0=0;
+  try{l0=loyOf(c);lt0=c.lowLoyT||0;if(c._own!==c.owner)own0=null}catch(e){own0=null}
+  const r=o.apply(this,arguments);
+  try{if(own0&&c.owner===own0&&c.owner!=='neutral'&&c.owner!=='brood'){const T=trRow(c),h=coH();let d=c.loy-l0;if(d<0)d*=T[3];
+    c.loy=clamp(l0+d+T[2]*h,0,100);const dl=(c.lowLoyT||0)-lt0;if(dl>0&&T[3]!==1)c.lowLoyT=lt0+dl*T[3];c._uSet=c.unrest=1-c.loy/100}}catch(e){console.error(e)}
+  return r}}
+{const o=loyAdd;loyAdd=function(c,n){if(c&&n<0&&S.glen==='persist'&&c.owner!=='neutral')n*=trRow(c)[3];return o.call(this,c,n)}}
+// ---- the owner sets it (on the server, as the pilot)
+function trSet(P,id,i){const c=coById(+id);i=Math.floor(+i);if(!c)return'That colony is gone.';if(!trMine(c,P))return'Only its owner sets a colony\'s tax rate.';
+  if(!(i>=0&&i<TR.lv.length))return'Pick a tax rate.';trSync(c);if(c.trate===i)return`${c.name} is already at ${trName(c)}.`;
+  const up=i>c.trate;c.trate=i;const T=TR.lv[i];
+  return`✓ ${c.name}: tax rate ${trName(c)}. ${up?'More tax, but its people like you less':'Less tax, but its people warm to you'}: ${trDesc(T)}.`}
+DOCK_ACT.on(['cotax'],o=>function(act,arg){if(act!=='cotax')return o.apply(this,arguments);const[id,i]=String(arg||'').split(':');
+  dockErr=S.glen==='persist'?trSet(S.player,id,i):'Not here.';return},'1517_coltaxrate');
+CO_REMOTE.add('cotax');
+// the button carries the dropdown's pick
+function trArg(arg){const id=String(arg||'').split(':')[0],sel=document.querySelector(`select[data-ctr="${id}"]`);return id+':'+(sel?sel.value:'')}
+{const o=coClick;coClick=function(act,arg){if(act!=='cotax')return o.apply(this,arguments);arg=trArg(arg);
+  if(NET.cl){netSend({t:'act',act,arg});coErr='Working…';renderCompany();return}dockErr='';dockAction(act,arg);coErr=dockErr;renderCompany()}}
+DOCKCLICK_H.on(null,o=>function(act,arg){if(act==='cotax'){try{const e=window.event,t=e&&e.target;if(t&&t.closest&&t.closest('#dcoBody'))return}catch(x){}arg=trArg(arg)}return o.call(this,act,arg)},'1517_coltaxrate');
+// ---- the colony's Overview (landed, or Company → Holdings → Status)
+function trCard(c,P){const cur=trSync(c),T=TR.lv[cur],base=(typeof cqTaxHr==='function'?cqTaxHr(c):Math.round(CO.tax*(c.pop||0)));
+  let h=`<div class="rt" style="margin-top:12px"><span>Tax rate</span><span class="rv">${esc(trName(c))}</span></div>`;
+  h+=`<div class="note" style="margin:4px 0 6px">About ${fmt(Math.round(base*T[1]))} cr an hour at this size (Content; Loyal pays a tenth more, Rioting nothing). A higher rate brings in more and costs loyalty; a lower one wins loyalty and softens every loss of it (shortages, blockades, raids) and slows a breakaway. Now: ${esc(trDesc(T))}.</div>`;
+  h+=`<div class="act" style="justify-content:flex-start;flex-wrap:wrap;gap:6px"><select data-ctr="${c.id}" aria-label="Tax rate for ${esc(c.name)}" style="padding:3px 4px;background:rgba(0,0,0,.35);color:inherit;border:1px solid rgba(255,255,255,.25);border-radius:4px;font:inherit">`+
+    TR.lv.map((L,i)=>`<option value="${i}"${i===cur?' selected':''}>${esc(L[0])} · ${esc(trDesc(L))}</option>`).join('')+
+    `</select><button class="btn sm" type="button" data-act="cotax" data-co="cotax" data-arg="${c.id}">Set tax rate</button></div>`;
+  return h}
+{const o=coHtml;coHtml=function(c,P){let h=o.apply(this,arguments);try{if(S.glen!=='persist'||!c||!trMine(c,P||S.player))return h;const k=trCard(c,P||S.player),m='<div class="rt" style="margin-top:12px"><span>Supply route';
+  const i=h.indexOf(m);if(i>=0)h=h.slice(0,i)+k+h.slice(i);else{const j=h.lastIndexOf('</div>');h=j>=0?h.slice(0,j)+k+h.slice(j):h+k}}catch(e){console.error(e)}return h}}
+// ---- Company → Holdings rows and Income
+{const o=uxOverview;uxOverview=function(P){let h=o.apply(this,arguments);try{if(!P||S.glen!=='persist')return h;for(const c of ctCols(P)){const i=h.indexOf(`data-arg="holdings:C:${c.id}"`);if(i<0)continue;
+    const e=h.indexOf('</span></span>',i);if(e<0)continue;h=h.slice(0,e)+` · ${esc(trRow(c)[0])} tax`+h.slice(e)}}catch(e){console.error(e)}return h}}
+{const o=ctColNote;ctColNote=function(c){const h=o.apply(this,arguments);try{if(S.glen!=='persist')return h;const T=trRow(c);
+  return h+`<div class="note" style="margin:4px 0 0">Tax rate: <b>${esc(trName(c))}</b> (${esc(trDesc(T))}). Set it on the colony's Status in Holdings.</div>`}catch(e){return h}}}
+{const o=ctBook;ctBook=function(c,kind,n,why){if(kind==='colony tax'&&c&&S.glen==='persist')why=`${why} at ${trName(c)}`;return o.call(this,c,kind,n,why)}}
+// ---- the AI powers set theirs
+function trAiTick(){for(const c of S.cols||[]){if(!FAC_IDS.includes(c.owner))continue;trSync(c);let short=0;try{for(const k of coNeeds(c))if((c.store[k]||0)<1)short++}catch(e){}
+  const l=loyOf(c);c.trate=l<30?0:l<50?1:(l>=85&&!short)?3:2}}
+TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(S&&!NET.cl&&S.glen==='persist'&&!S.training&&S.colV&&S.T>=(S.trAiT||0)){S.trAiT=S.T+TR.aiEvery;trAiTick()}}catch(e){console.error(e)}return r},'1517_coltaxrate');
+// ---- the storyline (Act VI, Colonies): set a colony's tax rate
+{const A=ACTS.find(a=>a.n===6);if(A&&!A.steps.some(x=>x[0]==='vi_tax')){const i=A.steps.findIndex(x=>x[0]==='vi_acq');A.steps.splice(i>=0?i+1:A.steps.length,0,['vi_tax','Your faction: set one of your colonies\' tax rate',400,P=>stSide(P)!=='faction'?'na':(S.cols||[]).some(c=>trMine(c,P)&&c.trK===trKey(c)&&c.trate!==TR.def)])}}
+A2_HOW.vi_tax=P=>[`Open one of your colonies' Status (Company → Holdings, or land there and look at its Overview), pick a rate under Tax rate and press Set tax rate. Low wins loyalty and helps it ride out shortages and raids; High brings in more tax at a cost in loyalty. Counts once a colony of yours is off Standard.`,''];
+
+//@src persist/1526_holdfilt.js
+// ============================================================ Holdings: a filter over your bases (Matt, 13 Dec 2026; persistent galaxy only)
+// Matt: "In holdings give me a filter - all (default) stations, Depots, colonies"
+// Company → Holdings gets a row of chips above the list of bases: All (the default), Stations, Depots, Colonies, each with its
+// count. A pick hides the other rows (Lairs show under All only) and moves the picked base to the first one shown when the one
+// you had is hidden. The pick is a screen setting on your own machine (like the Market's filters), so it never goes to the server
+// and holds through every rebuild of the screen (the Company screen redraws each second and at each server update) until you
+// pick another chip. Nothing in the game changes; the list and the base views are the same code as before.
+let hfPick='all';
+const HF_TABS=[['all','All'],['station','Stations'],['depot','Depots'],['colony','Colonies']];
+function hfBaseKind(b){return b.C?'colony':b.L?'lair':b.R&&b.R.pst?'station':'depot'}
+function hfShow(b){return hfPick==='all'||hfBaseKind(b)===hfPick}
+{const o=uxHolding;uxHolding=function(P){if(!S||S.glen!=='persist')return o.apply(this,arguments);
+  let B=[];try{B=uxBases(P||S.player);const V=B.filter(hfShow);if(V.length&&!V.some(b=>b.key===coSel))coSel=V[0].key}catch(e){console.error(e)}
+  let h=o.apply(this,arguments);
+  try{const n=k=>B.filter(b=>k==='all'||hfBaseKind(b)===k).length;
+    const chips=`<div class="coviews uxchips hfchips" style="margin:0 0 6px;gap:4px;flex-wrap:nowrap">${HF_TABS.map(([k,nm])=>`<button class="cov${hfPick===k?' on':''}" style="padding-left:7px;padding-right:7px;letter-spacing:.06em;white-space:nowrap" type="button" data-co="hfilt" data-arg="${k}">${nm} · ${n(k)}</button>`).join('')}</div>`;
+    const keep=new Set(B.filter(hfShow).map(b=>b.key));
+    h=h.replace(/<button class="corow[^"]*" type="button" data-co="cosel" data-arg="([^"]+)">[\s\S]*?<\/button>/g,(m,k)=>keep.has(k)?m:'');
+    if(hfPick!=='all'&&!keep.size){const nm=HF_TABS.find(t=>t[0]===hfPick)[1].toLowerCase();
+      h=h.replace(/<div class="codet">[\s\S]*$/,`<div class="codet"><div class="note">No ${nm} yet.</div></div></div>`);
+      h=h.replace('<div class="colist">',`<div class="colist"><div class="empty">No ${nm} yet.</div>`)}
+    const i=h.indexOf('<div class="colist">');h=i>=0?h.slice(0,i+20)+chips+h.slice(i+20):chips+h}catch(e){console.error(e)}
+  return h}}
+{const o=coClick;coClick=function(act,arg){if(act==='hfilt'){coErr='';hfPick=HF_TABS.some(t=>t[0]===arg)?arg:'all';renderCompany();return}return o.apply(this,arguments)}}
+
 // ==== Capital upgrades move to Build & upgrade, with a queue (Matt, 13 Dec 2026; persistent test copy only)
 // Matt, of the dock Overview's "Capital upgrades" card: "This should be in the company overview and only once you've declared,
 // and it should be in the build & upgrades section. Also needs a Queue." Then: "add two subtabs, one for build modules and colony
@@ -50438,13 +50541,13 @@ function cuqAct(P,arg){const a=String(arg).split(':'),what=a[0];
   if(what==='add'){if(cuqQueued(P,t,k))return`${CUP[k].name} for ${cuqName(t)} is queued already.`;P.cuq=P.cuq||[];P.cuq.push({id:S.nextId++,t:t.id,k,T0:S.T});
     return`✓ Queued: ${CUP[k].name} for ${cuqName(t)}. It is fitted at whichever of your bases the ship is at, from that base's store, as soon as the materials are there${typeof ovfAi==='function'&&ovfAi(P)?'; your overseer fabricates the parts it can from the store':''}.`}
   return'?'}
-{DOCK_ACT.on(['cupq'],o=>function(act,arg){if(act!=='cupq')return o.apply(this,arguments);if(NET.cl){netSend({t:'act',act,arg});return}dockErr=cuqAct(S.player,arg);try{renderDock()}catch(e){}return},'1517_capupq');}
+{DOCK_ACT.on(['cupq'],o=>function(act,arg){if(act!=='cupq')return o.apply(this,arguments);if(NET.cl){netSend({t:'act',act,arg});return}dockErr=cuqAct(S.player,arg);try{renderDock()}catch(e){}return},'1529_capupq');}
 try{CO_REMOTE.add('cupq')}catch(e){}
 {const o=coClick;coClick=function(act,arg){if(act==='cupq'){if(NET.cl){netSend({t:'act',act,arg});coErr='Working…';renderCompany();return}
     dockErr='';dockAction(act,arg);coErr=dockErr;renderCompany();return}
   if(act==='bbsub'){coBSub=arg==='caps'?'caps':'base';coErr='';renderCompany();return}return o.apply(this,arguments)}}
 // the dock Manage tab draws the same view: its sub-tab buttons switch there too
-{DOCK_ACT.on(['bbsub'],o=>function(act,arg){if(act!=='bbsub')return o.apply(this,arguments);coBSub=arg==='caps'?'caps':'base';dockErr='';try{renderDock()}catch(e){}return},'1517_capupq');}
+{DOCK_ACT.on(['bbsub'],o=>function(act,arg){if(act!=='bbsub')return o.apply(this,arguments);coBSub=arg==='caps'?'caps':'base';dockErr='';try{renderDock()}catch(e){}return},'1529_capupq');}
 // ---- the queue, on the host, for every pilot
 function cuqRun(P){if(!P||!P.cuq||!P.cuq.length)return;const keep=[];
   for(const x of P.cuq){const t=(S.frigates||[]).find(y=>y.id===x.t);
@@ -50460,7 +50563,7 @@ function cuqRun(P){if(!P||!P.cuq||!P.cuq.length)return;const keep=[];
 function cuqTick(){if(NET.cl||!S||S.training)return;if(S.cuqT!=null&&S.T-S.cuqT<CUQ.every)return;S.cuqT=S.T;
   try{if(S.player&&S.player.cuq&&S.player.cuq.length)cuqRun(S.player)}catch(e){console.error(e)}
   for(const pid in S.pilots||{}){if(pid===NET.me)continue;const P=S.pilots[pid];if(!P||P===S.player||!P.cuq||!P.cuq.length)continue;try{runAs(pid,()=>cuqRun(P))}catch(e){console.error(e)}}}
-{TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{cuqTick()}catch(e){console.error(e)}return r},'1517_capupq');}
+{TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{cuqTick()}catch(e){console.error(e)}return r},'1529_capupq');}
 // ---- the Capital ships sub-tab
 function cuqHtml(P,R){const L=cuqShips(P),srcs0=cuqSrcs(P,R);
   let h=`<div class="h3 cuqh" style="margin-top:0">Capital upgrades</div><p class="note" style="margin:0 0 8px">${esc(CUP.jump.name)}: spins up ${Math.round((CUP.jump.k-1)*100)}% faster. ${esc(CUP.flak.name)}: bursts at hostile fighters within ${(CUP.flak.r/1000).toFixed(1)} km. ${esc(CUP.shc.name)}: +${Math.round((CUP.shc.k-1)*100)}% shield capacity. ${esc(CUP.shr.name)}: shields recharge ${Math.round((CUP.shr.k-1)*100)}% faster and start ${CUP.shr.delay} s after a hit. One shield upgrade per ship. Fit builds it now from the store of your base in the ship's system${P.docked==='station'&&P.sector===R.sid?' (your hold first)':''}; Queue has it fitted at whichever of your bases the ship is at, as soon as that store holds the materials.</p>`;
