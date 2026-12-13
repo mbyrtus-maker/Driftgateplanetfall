@@ -9542,3 +9542,11 @@ its kit (`deployDrones`). Its row now takes its mother's owner, and the Freehold
 faction, so its marker, radar dot and Contacts square are the faction's colour like the ships. Code:
 `src/persist/1349_shipcol.js`. Test: `tools/tests/persist_ownyard.py` (a drone with the guest's miner arrives as Freehold,
 owned by the guest, in their colour).
+
+### Rig Kits: a found deposit is enough, and no landing (13 Dec 2026)
+Matt: "Trying to deploy a rig kit within 340m of a sample but it just tells me I can't", then "A scout just needs to discover it, not core sample it. If it sees a rig kit there it can have one deployed." and "It shouldn't need to land just get close and deploy". Persistent test copy only (`src/persist/1421_rigdeploy.js`).
+- **What stopped him:** the deploy needed a core-sampled site, and on a solid world a landed ship; the Heavy Hauler (the only hull that carries the 180 t kit) has no Landing kit in its standard fit (two cargo bays), so it could never land and the refusal ("Land beside the deposit to deploy the rig.") never went away. A guest's own screen also never learned which sites were found, so the HUD markers and "deploy the Rig Kit here" never showed on the server.
+- **Now:** a Rig Kit goes down on any deposit a Scout has surveyed (or gas well its probe charted) that has no rig, from a Heavy Hauler within 340 m of the deposit in a straight line, landed or not, at any speed. A gas well keeps its band rule (between the cloud tops and 600 m above them). A core sample still gives the tonnage; it is no longer needed.
+- **Refusals say exactly why:** not a Heavy Hauler (names your hull), how far you are from the nearest found deposit (and how high), that the deposit here has no Scout survey yet, or that it already has a rig (whose).
+- The server sends each guest over a world its sites' found / sampled / rigged flags every 2 s (`prsf`), so the HUD markers and the deploy line work for a pilot on the server; the HUD line now says why not, in amber, when the key would be refused.
+- Act III's "Set down a rig" how-text says the same (`1088_storyhow.js`). Test: `tools/tests/persist_rigdeploy.py`.
