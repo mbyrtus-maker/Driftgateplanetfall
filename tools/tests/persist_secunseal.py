@@ -1,4 +1,4 @@
-# The security console unseals the doors (1433_secunseal.js; Matt, 13 Dec 2026: "the security console when disabled doesn't
+# The security console unseals the doors (1436_secunseal.js; Matt, 13 Dec 2026: "the security console when disabled doesn't
 # unseal the doors. I had to cut through all of them."), through the real galaxy server: a guest goes into a battle wreck (the
 # server runs the walk for them), the alarm goes off on the server and seals every shut door; the guest walks to the security
 # console and keys its code in on their own screen (the server's puzzle); every sealed door is unsealed (back to its lock) on
