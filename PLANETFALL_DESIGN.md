@@ -5169,6 +5169,7 @@ new `mp_wreck.py`. Untuned: `WKC`, `WKR`, `WKB`.
   by the host in their name, into their bag, up to what they carry; their own salvage record and data core. Leaving (the tube, a
   lost link, or the host's walk ending) sends a guest's finds to their own base (down: back into the site); their armour wears and
   supplies are spent. Traps fire under a guest's feet too. Not yet: guests can't see packs a rival drops after they joined.
+  *Superseded on the galaxy server: every pilot works doors, consoles, the torch and their drone, leaves on their own, and goes in with F; see "Co-op walks on the server: per pilot, and F to go in".*
 - **Rival crews that take loot**: the crew is a real independent pilot's (one in the system; else its take is held in the site,
   `S.wkRiv`). Each rival races for the nearest cache still holding something that no other has claimed, cuts through a locked door
   in 6 s, strips a cache in 5 s (everything, out of the site into the captain's hold) and goes on. Put one down: he drops his pack
@@ -9170,7 +9171,7 @@ Matt: "you can cheese the droid they don't move much so you hide behind a wall a
 - The robots run where the run runs (the galaxy server for a guest); a guest sees them walk from the snapshot, so their steps (`1145_robotstep.js`) keep time.
 
 ### Shutting off an EMP'd robot: the relay puzzle (Matt, 12 Dec 2026; persistent test copy only)
-Matt: "while they are down create a puzzle hacking game to shut them off. From emp." A security robot an EMP has downed (18 s) can be shut off for good (`src/persist/1172_robothack.js`, numbers in `RBH`):
+Matt: "while they are down create a puzzle hacking game to shut them off. From emp." A security robot an EMP has downed (18 s; 30 s since 13 Dec 2026, see "An EMP lasts 30 seconds") can be shut off for good (`src/persist/1172_robothack.js`, numbers in `RBH`):
 - Walk up to it (2.4 m): F opens its **service port** (the prompt shows how long before it wakes). Opening it gives at least 14 s before it would wake.
 - **The puzzle:** nine relays in a 3 x 3 grid, some live. Working a relay (click it, or keys 1 to 9) flips it and the ones beside it (up, down, left, right). Kill every relay and the robot is shut off for good. Always solvable in 3 presses (4 at tier 3 and up); you get 3 moves over that, a hacking kit adds its tries, and a hacker drone rings one relay you must work.
 - Run out of moves and its **watchdog trips**: it reboots at once. Esc steps back; the port keeps where you got to. If it wakes while you work, the port closes.
@@ -9534,6 +9535,16 @@ Matt: "Pilot inventory is relatively small. Before each walk around assignment, 
 - **"I chose a [medic] drone and it isn't with my on boarding action":** on the server a guest's run is worked by the server from the pilot's own loadout, so the drone was there (the medic drone healed, Z and B reached it), but the guest leads a co-op copy built for a follower, who brings no drone, and the snapshot carried none: no drone, no drone panel. Now the server's snapshot carries the drone (kind, place, health, offline, mode, storage, charges) and the leader's copy draws it where the server has it, every drone type (`src/persist/1415_srvdrone.js`; test `tools/tests/persist_srvdrone.py`).
 - **"I does not work" (the bag key):** the on-foot key handler (`679_lairroom.js`) was registered before the bag's own listener (`1133_pgoods.js`) and swallows every key on foot, so the bag never heard its key anywhere on foot. The handler leaves alone keys `htTyping` calls typing; the bag key now counts as that when the bag may open, so the bag's listener opens and closes it as before (`src/persist/1418_bagkey.js`).
 - **"When the loadout screen comes on, stop moving my ship. It nearly crashed":** while Gear up is open your ship is held where it was (no drift or turn, held keys let go) (`src/persist/1412_lopick.js`).
+### Co-op walks on the server: per pilot, and F to go in (Matt, 13 Dec 2026; persistent test copy only)
+Matt asked how two pilots walk a ruin together, then: "This should be per pilot. Only the leader works the doors, consoles, hacks, the torch, the drone and squad keys. When the leader walks out, or loses the link, the follower comes out too [...] And it shouldn't be the 'mining key' it should be F." Built in `src/persist/1433_coopwalk.js`; test `tools/tests/persist_srvcoop.py` (two guests through the real galaxy server, 13 checks, ledger exact).
+- **How you go in together.** Each pilot flies their own ship; there is no join screen. The first pilot comes alongside the ruin or wreck and presses **F**. Every pilot in that system gets a feed line naming them and saying to come within 1.5 km and press F. The second pilot does that and follows into the same run. Pressing F at the same site without the notice also puts you in the run that's already going. The mining key no longer goes in or follows.
+- **Per pilot inside.** A follower's F at a door or console, a lock's puzzle, a downed robot's port, the torch (T, then trace the line), their own drone (Z, B; the follower now brings their drone and its stash, and sees it on their screen through `1415_srvdrone.js`) and their utility key go to the server like the leader's do. The server works them as that pilot: their body (place, aim, torch, drone, kit, health, the open puzzle) goes into the run for that moment inside `runAs`, then comes back out. A follower's torch, breaching charge, drone and turret tick every step the same way. A door opened by anyone is open for everyone. Each pilot keeps their own bag (caches, personal goods), as before.
+- **Each pilot leaves on their own.** The way out, a lost link or going down (your drone drags you out after the usual delay) ends that pilot's walk only, with their finds sent home (down: back into the site). When the leader leaves and someone is still inside and standing, the first such follower becomes the run's leader and the run goes on. The run ends when the last pilot leaves, or when the server restarts (`srvEndAll` still ends every run).
+- **A follower's ship waits unhurt** outside, as the leader's does (it wasn't protected on the server before).
+- Also fixed: a walk ending now clears only its own follow notice; a follower's personal-goods bag works inside the run (`pgRunM`).
+- **Not covered:** a follower's robot-port screen doesn't count down live (the port still works); you see your own drone but not the other pilot's. Boardings, stealth runs and the other server runs keep the leader-led rules; this is ruins and wrecks (vault-hunt ships included).
+- **Test note:** `persist_srvwalk.py` already fails on `main` (wreck caches hold no raws since `1133_pgoods.js`, and the second guest drifts off before going in); its "no errors" check also fails on the 404 for `test/music/ruins.mp3` in local runs. Both are unchanged by this work.
+
 ### Launches from planet ports and pads: up first, then out over open ground (13 Dec 2026, persistent test copy)
 Matt: "Space ports and pads should never launch you into mountains they should turn your ship to an open direction and launch you up first then forward."
 - **Before:** a colony pad (Spaceport, Market, Shipyard and Exchange decks) lifted 260 m and flew off on a fixed heading per colony; a City's or Metropolis's tower bay flew straight out of its mouth, level; a rig dropped you 260 m up on a random heading, a hidden market 200 m up on whatever heading you came in on. Nothing looked at the ground ahead. Sampled at 900 random spots across every planet, a 260 m lift on a random heading met higher ground within 2.5 km 20% of the time (rock worlds 45%).
@@ -9572,3 +9583,10 @@ drones, built from plate, wire and coil as before, so the ledger is untouched. A
 the usual drone price. The corvette's Hangar (2 drones a drone berth, 4 with both berths) is unchanged. `src/persist/1424_drone4.js`;
 test `tools/tests/persist_server_drone4.js` (guest on the galaxy server, every hull, and the AI's kits). No war check run yet:
 more and stronger escort drones on the powers' miners and haulers may move the Brood's share.
+
+### An EMP lasts 30 seconds (Matt, 13 Dec 2026; persistent test copy only)
+Matt: "Extend an emp's effect to 30 seconds so people have more time to play the deactivate puzzle". The EMP grenade's knockdown
+(`BRD.gren.empT`) goes from 18 s to 30 s on the persistent copy (`src/persist/1436_emp30.js`): a security robot or heavy laser
+emplacement it downs stays down 30 s, giving the relay puzzle ("Shutting off an EMP'd robot") time to be played; a drone caught in
+the blast, yours included, is offline 30 s, the same as cameras already were (`STL.cam.empT`). The prompts, sparks and the
+server's hack window all read the one constant. The main game keeps 18 s.
