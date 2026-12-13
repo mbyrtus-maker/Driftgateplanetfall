@@ -120,3 +120,5 @@
 1343_fhcapside.js
 1346_atklock.js
 1349_shipcol.js
+1351_brhands.js
+1352_helmview.js
