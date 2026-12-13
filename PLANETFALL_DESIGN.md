@@ -9510,3 +9510,10 @@ crews (`157_crews.js` at a base, `304_crewruns.js` on a run) are made with fac `
 carried no owner the marker code knew (no fleet token, no miner roster), so their rows went out without one. They now carry their
 base's or run's pilot from the moment they spawn, and the row sends it. Code: `src/persist/1349_shipcol.js`. Test:
 `tools/tests/persist_ownyard.py` (a hired crew at the guest's Station shows on the guest with the guest as owner, in their colour).
+
+### Server saves failing on a ship with no home store (13 Dec 2026, persistent galaxy only)
+Matt: "Did the server not save.... I did a ton of stuff". From 5:37 PM PT on 12 Dec the galaxy server's minute save failed most minutes with "Cannot read properties of undefined (reading 'fe')". `serialize` (`14_save_start_legend_training.js`) puts every live NPC ship's load back into its home store with `holderIn(c,e.home)||c.econ.stock[e.side]`; a ship of a pilot's own side (`'player'`, or a declared faction such as `'freehold'`) whose home was gone (an ended carrier sortie, a dead capital) found neither, because there is no `econ.stock` for a pilot's side. The 5:53 PM restart onto a new build could not save first and reloaded the 5:45 PM save, so about nine minutes of play were lost.
+
+Fix (`src/persist/1352_savesafe.js`): before every save and every strategic tick, `ssRehome` gives any NPC ship with no reachable home store a real one: its owning pilot's vault (new holder path `pvault:<pid>`) when the ship or its side names one pilot, else its side's faction store (`sideNorm`), else the neutral store. Goods still land in a real store, so the ledger stays exact. Checked on a fresh galaxy with a Freehold ship whose home is gone: the old build's `serialize` throws the same error, the new one saves and re-homes it to the neutral store. The PC session reproduced it on a copy of the live save (old build throws, new build saves).
+
+Possible follow-up (not built): `server/server.js` restarts onto a new build even when its pre-restart save fails, which is what turned failing saves into lost play. It could refuse to restart, or keep retrying, until a save succeeds.
