@@ -11,9 +11,14 @@
 // overlay draws, each such ship flies a stand-in side 'fc:<side>:<colour>' that sideCol reads as the colour and hostile,
 // friendSide and the rest read as the real side; the real side is put back as soon as the overlay is drawn.
 function scOwnerOf(e){if(!e)return null;if(e.scOwn)return e.scOwn;if(e.rp)return e.rp;try{return frOwner(e)}catch(x){return null}}
+// (Matt, 13 Dec 2026: "my hired pilots aren't wearing my ship markers. They are using my ship graphics but not my markers.")
+// A company's hired crews (157_crews.js at a base, 304_crewruns.js on a run) fly fac P.faction, so they drew Freehold, but
+// carried no owner frOwner knows: they now carry their base's or run's pilot from the moment they spawn.
+{const o=crewSpawn;crewSpawn=function(R){const e=o.apply(this,arguments);try{if(e&&R)e.scOwn=R.pid||'me'}catch(x){}return e}}
+{const o=crSpawn;crSpawn=function(r){const r0=o.apply(this,arguments);try{if(r&&W)for(const e of W.ents)if(e.crRun===r.id&&!e.scOwn)e.scOwn=r.pid||'me'}catch(x){}return r0}}
 function scCol(e){try{if(!e||e.fac!=='freehold'||e.side==='pirate'||e.side==='brood')return null;const k=scOwnerOf(e);if(!k)return null;const P=xPilotOfKey(k),F=P&&facFounder(P),key=F?pkeyOf(F):k;return coCol(key)}catch(x){return null}}
 function scReal(s){return typeof s==='string'&&s.startsWith('fc:')?s.slice(3,s.lastIndexOf(':')):s}
-{const o=shipRow;shipRow=function(e,full){const r=o.apply(this,arguments);try{if(full&&NET.host&&e&&!e.isPlayer&&r[2]==='freehold'){const k=frOwner(e);if(k)r[25]=k}}catch(x){}return r}}
+{const o=shipRow;shipRow=function(e,full){const r=o.apply(this,arguments);try{if(full&&NET.host&&e&&!e.isPlayer&&r[2]==='freehold'){const k=scOwnerOf(e);if(k)r[25]=k}}catch(x){}return r}}
 {const o=applySnap;applySnap=function(m){const r=o.apply(this,arguments);try{const w=LW;if(w&&m&&m.sid===w.sid&&w.pup&&m.e)for(const q of m.e)if(q.length>25&&q[25]){const e=w.pup[q[0]];if(e)e.scOwn=q[25]}}catch(x){console.error(x)}return r}}
 {const o=sideCol;sideCol=function(s){if(typeof s==='string'&&s.startsWith('fc:'))return s.slice(s.lastIndexOf(':')+1);return o.apply(this,arguments)}}
 {const o=hostile;hostile=function(a,b){return o.call(this,scReal(a),scReal(b))}}

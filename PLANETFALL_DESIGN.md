@@ -9476,3 +9476,10 @@ keep their red and green. The server adds a ship's owner to its row (after its l
 such a ship flies a stand-in side `fc:<side>:<colour>` that sideCol reads as the colour and hostile/friendSide read as the real
 side, put back as soon as they are drawn. Code: `src/persist/1349_shipcol.js`. Test: `tools/tests/persist_ownyard.py` (the
 crews carry their owner; in flight the overlay draws the guest's colour and the Contacts swatches are in it).
+
+### Hired crews wear the faction's markers too (Matt, 13 Dec 2026; persistent test copy only)
+Matt: "my hired pilots aren't wearing my ship markers. They are using my ship graphics but not my markers." A company's hired
+crews (`157_crews.js` at a base, `304_crewruns.js` on a run) are made with fac `P.faction`, so they drew Freehold hulls, but
+carried no owner the marker code knew (no fleet token, no miner roster), so their rows went out without one. They now carry their
+base's or run's pilot from the moment they spawn, and the row sends it. Code: `src/persist/1349_shipcol.js`. Test:
+`tools/tests/persist_ownyard.py` (a hired crew at the guest's Station shows on the guest with the guest as owner, in their colour).
