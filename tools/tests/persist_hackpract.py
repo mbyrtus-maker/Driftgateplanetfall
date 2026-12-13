@@ -1,4 +1,4 @@
-# A guest through the real galaxy server (pkit.py): the hack practice console (Matt, 13 Dec 2026; src/persist/1448_hackpract.js).
+# A guest through the real galaxy server (pkit.py): the hack practice console (Matt, 13 Dec 2026; src/persist/1487_hackpract.js).
 # The hotel room's console offers it (key 3); a Depot's or Station's Quarters has a console of its own. Each hack (door lock,
 # alarm panel, security console, robot relays, torch cut) is played to a win and a loss, with nothing sent to the server and
 # nothing changed in the galaxy (the ledger stays exact); only a win's story tag (Act I's "Crack a hack at a practice console") goes to the server.

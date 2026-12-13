@@ -1,4 +1,4 @@
-//@src persist/1448_hackpract.js
+//@src persist/1487_hackpract.js
 // ==== Hack practice: a console in the hotel room and in private quarters (Matt, 13 Dec 2026; the persistent test copy only)
 // Matt: "Add in the hotel room and private quarters rooms a console to practice different hacks, so you can understand how the
 // door / alarm / robot hacks all work." Every hack on a run, with no consequences:
