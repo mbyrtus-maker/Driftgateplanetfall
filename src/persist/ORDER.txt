@@ -163,3 +163,4 @@
 1526_holdfilt.js
 1529_capupq.js
 1532_stdgrade0.js
+1535_labbonus.js

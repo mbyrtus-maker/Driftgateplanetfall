@@ -9823,3 +9823,6 @@ Riftstone a colony stocks no longer counts. The mine is still drawn from each wo
 vents keep their places. A running galaxy loses its mines once on load (`xsNoMines`, booked through `devLedger` as the rock was
 added): the sites after a mine move up one index and their rigs follow; a rig on a mine is packed, its kit and silo (Riftstone
 included) to its owner's vault (a power's stores; else the system's debris). Riftstone already mined stays where it is.
+### Lab world: R&D 20% faster (Matt, 13 Dec 2026)
+Matt: "Lab improve to 20%." A Lab world now speeds R&D at nearby makers by 20% at City and 40% at Metropolis (was 15% and 30%),
+keeping the doubling. Persistent copy only: `src/persist/1535_labbonus.js` sets `ROLE.lab.k=[.2,.4]` and rewords the role's line.
