@@ -165,3 +165,4 @@
 1532_stdgrade0.js
 1535_labbonus.js
 1538_onelook.js
+1541_colextract.js

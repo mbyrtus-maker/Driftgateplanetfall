@@ -9835,3 +9835,28 @@ Matt: "Some screens use the old orange and blue look still and some use the data
 - **One size per sheet:** the dock, the Company screen, the Pilot's Manual and Legendary status fill the sheet's height on every tab (868 px in a 900 px window; they reached that on their fullest tabs already), and only their bodies scroll.
 - **No side scrolling:** bodies and pop-ups never scroll sideways (`overflow-x:hidden`); long words wrap and tables, pictures and canvases are held to the panel's width. Measured as a guest on the server with a copy of Matt's galaxy (23 bases) at 900, 1000, 1100, 1280 and 1400 px wide: no body wider than its panel on any dock tab, sub-view or Company tab.
 Test: `tools/tests/persist_onelook.py` (galaxy server; heights per tab at two window sizes, no sideways scroll, cyan chips and picks, the report's frame; before/after screenshots in `/tmp/onelook`).
+### Colony extraction by world type: gas colonies pump their wells, a Vantium seam on jungle, richer oceans, rich sites run dry (Matt, 13 Dec 2026; persistent test copy only)
+Matt, picking from four suggestions: "2 - Vantium on jungle. Ocean should produce more biomass. And 3". Built in
+`src/persist/1541_colextract.js`; test `tools/tests/persist_colextract.py` (a guest on the galaxy server).
+- **Gas giant colonies pump their wells.** Before, a gas colony only got its specialty output from the wells (about its population
+  in t an hour: 25 t/h at a 25k City), so a Refinery ran mostly on gas shipped in. Now from Town up it runs well pumps: Town 1,
+  City 2, Metropolis 3, a Refinery role one more (two at Metropolis). Each pump draws 1 t a tick (360 t/h, a little over a quarter
+  of a rig) from the richest unclaimed well into the colony store. Like a gas rig, in proportion to what they pump, the pumps burn
+  gas as fuel (to the drift, from where it settles back into the wells) and take Alloy Plate from the store (without plate, half
+  rate). Stopped by a sabotaged power plant or strikes; a power's pumps idle while its warehouse holds 300 of each gas, as its rigs
+  do. The colony card shows the pumps and their state.
+- **Jungle worlds gain a Vantium seam**: one site, three times a deposit's size, worked like any other (survey, core sample, Rig Kit,
+  the colony's output). A running galaxy gets it once on load through `devLedger` (natural rock); guests make the same seam from the
+  seed, so its index, marker and name match.
+- **Ocean worlds grow more Biomass**: room for 14,000 t (was 7,000; jungle stays 9,000), regrowth from the drift twice as fast, and
+  an ocean colony farms 50% more Food. Biomass still comes only from the drift (what was eaten), so nothing is made: a running
+  galaxy's ocean worlds just get the larger room and fill it over time.
+- **Some sites run dry, others refill.** Rich sites (rock worlds' rich lodes, the Vantium seam, ice worlds' Aurorite shafts) never
+  come back once worked out, and say "(run dry)". Ordinary deposits refill slowly from the drift up to their
+  first size: each strategic tick one depleted deposit of each ore gets 2 t while the drift holds more than 60 t of that ore (fresh
+  drift asteroids still take most of it). The ice worlds' Helion and Kryon vents take up to 4 t a tick of their gas from the drift
+  before the gas giants' wells settle the rest. Gas giant wells already refilled. First sizes come from the seed for a running galaxy.
+- **Checks:** the server test (16 checks, guest path, ledger exact at every step); an 8 h and a 12 h strategic soak of the test copy
+  with the ledger exact every hour and no errors. No war check: the powers rarely hold gas colonies; their ocean colonies farm more
+  Food (a small lift for whoever founds on ocean worlds). Note: the pkit "no errors" check fails on two 404s during the guest's join,
+  on main as well (persist_coltypes.py shows the same), not from this change.
