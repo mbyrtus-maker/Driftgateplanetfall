@@ -12,7 +12,11 @@
 // galaxy's sites once on load: the ledger's base takes the difference in, as natural rock, like the gas fields), and the silo
 // holds RY.silo t so a rig left alone runs about 40 minutes before it is full. Upkeep (an Alloy Plate every 2 minutes, an ore
 // rig's gas) is unchanged. A power's rig still idles while its warehouse holds 300 of what it makes.
-const RY={ore:5,gas:6,silo:1500,rich:4};
+// Retuned the same day (Matt: "No automated running is advantage enough. It should be on par with the heavy miner."): both rigs
+// now make 3.6 t a tick, 1,296 t/h, level with a Heavy Miner flown by hand (about 1,300 t/h). They still beat every unattended
+// source: 2.9x a roster miner (450), 3x a grade-1 Gas Extractor (432), 2.25x a corvette's four gas drones (576). The richer
+// sites (4x) and the 1,500 t silo stay (a full silo now takes about 70 minutes). The figures above are superseded.
+const RY={ore:3.6,gas:3.6,silo:1500,rich:4};
 PR.ore=RY.ore;PR.gas=RY.gas;PR.silo=RY.silo;PR.depAmt=PR.depAmt.map(x=>x*RY.rich);PR.wellAmt=PR.wellAmt.map(x=>x*RY.rich);
 // a running galaxy's sites, once (a new galaxy is already made with the richer amounts)
 function ryRich(){if(!S||NET.cl||S.training||S.ryRich||!S.pres)return;const go=()=>{for(const sid in S.pres)for(const s of S.pres[sid]){if(s.m){for(const g in s.m)s.m[g]=Math.round(s.m[g]*RY.rich)}else s.amt=Math.round((s.amt||0)*RY.rich)}};
