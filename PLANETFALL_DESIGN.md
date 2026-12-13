@@ -9542,3 +9542,14 @@ Matt: "Trying to deploy a rig kit within 340m of a sample but it just tells me I
 - **Refusals say exactly why:** not a Heavy Hauler (names your hull), how far you are from the nearest found deposit (and how high), that the deposit here has no Scout survey yet, or that it already has a rig (whose).
 - The server sends each guest over a world its sites' found / sampled / rigged flags every 2 s (`prsf`), so the HUD markers and the deploy line work for a pilot on the server; the HUD line now says why not, in amber, when the key would be refused.
 - Act III's "Set down a rig" how-text says the same (`1088_storyhow.js`). Test: `tools/tests/persist_rigdeploy.py`.
+### Guard drones: four on every craft, bigger hulls' drones stronger (13 Dec 2026, persistent copy only)
+Matt: "Change on guard drones. Each craft gets 4. Light to Heavy. Just increase their effectiveness at medium and heavy from light."
+Every hull with a drone bay (Light, Medium and Heavy Miner and Hauler, and the signature hulls built on them: Gannet, Bombard)
+now carries 4 guard drones, where Light carried 2, Medium 3 and Heavy 4. The size class sets each drone's strength on hull,
+shields and damage: Light x1, Medium x1.25, Heavy x1.5 (chosen here; Matt named no figure), read from the hull's old count so a
+signature hull keeps its base hull's size. It stacks with the Drone controller's grade and maker. Pilots (the server's own and
+every guest's ship on the server) and the AI's miners, haulers and garrison ships all follow it; the AI's ship kit now holds 4
+drones, built from plate, wire and coil as before, so the ledger is untouched. A pilot's bay tops up to 4 at the next Rearm, at
+the usual drone price. The corvette's Hangar (2 drones a drone berth, 4 with both berths) is unchanged. `src/persist/1424_drone4.js`;
+test `tools/tests/persist_server_drone4.js` (guest on the galaxy server, every hull, and the AI's kits). No war check run yet:
+more and stronger escort drones on the powers' miners and haulers may move the Brood's share.
