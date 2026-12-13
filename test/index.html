@@ -41164,7 +41164,7 @@ function fwDraw(H,rel,t){const Pl=H.Pl;if(!Pl||!Pl.props)return;if(!Pl._fw||Pl._
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'7eba5a3c77',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'02044683fe',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
@@ -48101,6 +48101,244 @@ BAY.cap.dz_marshal=[{o:[0,-.2,.25],n:[0,-1,0],u:[1,0,0],w:.16,h:.085,d:.16}];
   // a floodlight gantry across the hangar over the pad
   g.set(0,yC-h*.2,pz).box(X*1.9,h*.1,h*.14,DK,.1);for(let i=-2;i<=2;i++)g.set(i*X*.36,yC-h*.3,pz).box(w*.12,h*.06,h*.12,mixC(lamp,[1,1,1],.4),1);
   g.T=null;const m=g.upload();m.yF=base.yF;m.X=base.X;return MESH[key]=m}}
+
+//@src persist/1400_cvfhmesh.js
+// ============================================================ a Freehold corvette keeps its pods, and its bridge its cut-out hull (graphics, 13 Dec 2026; persistent galaxy only)
+// Matt, walking his corvette's bridge: "that pic is hideous" (huge flat slabs across the spine gunner's seat) and, of the
+// view from the helm, "pretty low res and ugly". The slabs were not the gunner's station: they were his own hull. A corvette
+// is drawn by its own layers of shipMesh: cvMesh (559_corvette.js) puts the fitted module pods on the hull, and on the deck
+// cvDeckMesh (583_cvbridge.js) cuts the bridge room's box out of the hull so no plating stands in the room. 1310_fhmesh.js
+// answers for every Freehold ship before those layers are asked, with the bare packed hull: so a declared faction's Yeoman
+// flew without its pods, and aboard it the whole hull (its own window band, its plating) came through the bridge room.
+// A corvette now skips that answer and goes to its own layers, which already draw the Freehold line's Yeoman (CV.mdl).
+{const o=shipMesh;shipMesh=function(fac,cls,e){if(cls==='corvette'&&FHM.on){FHM.on=0;try{return o.apply(this,arguments)}finally{FHM.on=1}}return o.apply(this,arguments)}}
+
+//@src persist/1403_cvbrgun.js
+// ============================================================ the corvette's gunner stations, rebuilt (graphics, 13 Dec 2026; persistent galaxy only)
+// Matt, of the Weapons Bay gunner's seat on his corvette's bridge: "that pic is hideous". The slabs he saw were his own hull
+// standing in the room (fixed in 1400_cvfhmesh.js); the station under them was a chair in front of one flat desk. Each
+// gunner's station (spine, port, starboard; Weapons Bay, Payload Bay, or a dark one at an empty or uncrewed socket) is now a
+// wrap-round fire-control position at a person's scale: the seat on deck rails with a headrest and a footrest, a centre
+// pedestal with a keyboard and twin firing grips, the module's sighting screen under a lit hood with an optical sight, and a
+// wing console either side, turned in to the gunner, each with its own small display and switches. Lit trim runs along the
+// hood, the desk and the deck. Each line keeps its style: Halcyon rounded with ring lights, Varkesh behind armour slabs,
+// Ostrova with crystal finials, Freehold with rails, rivets and a stencil band, the Brigand out of mismatched salvage. The
+// Matron's grown station is left as it was. The stations stand where they stood (cvBrStations), and the overlay's label
+// still sits over the sighting screen. The side stations' consoles are solid to walk round now (they were not before).
+{const o=cvBrGunner;cvBrGunner=function(g,T,rn,x,z,yaw,wd,k){if(T.org)return o.apply(this,arguments);
+  const col=cvBrModCol(k,T),on=k?1:0,hc=on?.95:.05,f=cvFr(g,[x,0,z],cvRy(yaw)),L=T.line,zc=(wd+.62)/2,dp=wd-.62,PI=Math.PI,pr=L==='pirate',KEY=[.3,.33,.38];
+  const body=c=>pr?scaleC(T.mix[rn()*T.mix.length|0],.85+rn()*.3):c;
+  // the seat: on rails, with a headrest and a footrest
+  cvBrChair(f,T,rn);f(0,1.0,-.345).box(.07,.2,.04,T.MT);f(0,1.14,-.36,cvRx(-.1)).box(.3,.2,.08,T.LE);f(0,1.14,-.315,cvRx(-.1)).box(.22,.13,.02,scaleC(T.LE,1.15));
+  for(const s of[-1,1]){f(s*.2,.018,.3).box(.05,.036,.95,T.MT);for(let i=0;i<4;i++)f(s*.2,.04,-.05+i*.24).box(.07,.012,.03,T.DK)}
+  f(0,.17,.5,cvRx(.55)).box(.66,.03,.24,T.DK);for(let i=0;i<3;i++)f(0,.19+i*.035,.53-i*.05,cvRx(.55)).box(.58,.012,.02,T.MT);
+  // the centre pedestal: a kick recess with a toe light, vented knee panels
+  f(0,.4,zc).box(1.04,.8,dp,body(T.MD));f(0,.13,.612).box(.84,.26,.02,T.DK);f(0,.275,.606).box(.74,.02,.012,T.AC,.7);f(0,.82,zc).box(1.1,.05,dp+.04,T.TR);
+  for(const s of[-1,1]){f(s*.36,.53,.608).box(.22,.36,.016,T.TR);for(let i=0;i<4;i++)f(s*.36,.42+i*.07,.598).box(.16,.022,.012,T.DK)}
+  f(0,.56,.606).box(.3,.2,.014,T.SC,.1);f(0,.6,.598).box(.2,.03,.012,col,hc);f(-.06,.53,.598).box(.08,.025,.012,T.GR,on?.9:.05);
+  // the keyboard desk and the firing grips
+  const d=f.sub(0,.86,.6,cvRx(-.3));d(0,0,0).box(1.06,.05,.44,T.TR);d(0,.03,.02).box(.94,.012,.3,T.SC,.1);
+  for(let r=0;r<2;r++)for(let i=0;i<6;i++){const h=(r*6+i)%5===0,a=(i+r)%4===1;d(-.4+i*.16,.042,-.04+r*.13).box(.11,.012,.08,h?col:a?T.AM:KEY,h?hc:a?.7:.25)}
+  d(0,.03,-.2).box(1.02,.02,.03,col,hc);
+  f(0,.93,.47,cvRx(-.5)).box(.06,.2,.06,T.MT);f(0,1.0,.42).box(.44,.035,.035,T.DK);
+  for(const s of[-1,1]){f(s*.2,1.07,.42,cvRx(-.15)).box(.045,.17,.045,T.DK);f(s*.2,1.16,.405).box(.03,.014,.03,s>0?T.RD:col,s>0?.85:hc);f(s*.2,1.05,.395).box(.02,.05,.012,T.MT)}
+  // the sighting screen under its hood, between cheek posts
+  const sc=f.sub(0,1.38,wd-.12,cvRx(.16));cvBrScreen(sc,1.12,.64,T,col,on,rn,k);
+  for(const s of[-1,1]){f(s*.61,1.3,wd-.17).box(.05,.92,.34,T.TR);f(s*.585,1.3,wd-.34).box(.012,.8,.02,T.AC,.55)}
+  f(0,1.78,wd-.24).box(1.32,.05,.5,T.TR);f(0,1.75,wd-.36).box(.9,.016,.05,col,on?.85:.05);f(0,1.78,wd-.493).box(1.2,.02,.012,T.AC,.6);
+  // an optical sight hung from the hood to the gunner's right, a row of ready lamps to the left
+  f(.44,1.665,wd-.44).box(.17,.17,.24,T.DK);f(.44,1.665,wd-.59,cvRx(PI/2)).cyl(.06,.05,.08,8,T.MT);f(.44,1.665,wd-.635,cvRx(PI/2)).cyl(.036,.036,.012,8,mixC(col,[1,1,1],.3),hc);
+  f(-.42,1.67,wd-.44).box(.3,.11,.04,T.TR);for(let i=0;i<4;i++)f(-.525+i*.07,1.67,wd-.465).box(.045,.05,.012,i<3?T.GR:T.AM,on?.9:.05);
+  // the wing consoles, turned in to the gunner: a sloped switch panel and a small display each
+  for(const s of[-1,1]){const w=f.sub(s*.8,0,zc-.06,cvRy(s*.5)),c2=s>0?T.AM:T.GL;
+    w(0,.42,0).box(.46,.84,dp+.16,body(T.MD));w(0,.86,0).box(.5,.05,dp+.2,T.TR);w(0,.5,-(dp+.16)/2-.006).box(.34,.5,.012,body(scaleC(T.MD,1.1)));w(0,.3,-(dp+.16)/2-.014).box(.22,.03,.012,T.DK);
+    w(0,.1,-(dp+.16)/2-.008).box(.4,.02,.012,T.AC,.6);
+    const p=w.sub(0,.93,-(dp+.16)/2+.1,cvRx(-.5));p(0,0,0).box(.44,.04,.3,T.TR);p(0,.024,0).box(.36,.01,.22,T.SC,.1);
+    for(let r=0;r<2;r++)for(let i=0;i<3;i++){const a=(r*3+i+(s>0?0:2))%4;p(-.11+i*.11,.034,-.05+r*.1).box(.07,.014,.06,a===0?c2:a===2?T.RD:KEY,a===0?hc:a===2?.6:.25)}
+    for(let i=0;i<2;i++){p(-.13+i*.26,.05,.105,cvRx(.5)).box(.02,.06,.02,T.MT)}
+    w(0,1.1,dp/2-.04).box(.1,.5,.06,T.TR);cvBrScreen(w.sub(0,1.32,dp/2-.1,cvRx(.14)),.48,.4,T,c2,on,rn);
+    if(L==='halcyon'){w(0,.895,0).cyl(.2,.2,.02,14,T.RB);w(0,.91,0).torus(.16,.012,16,3,T.GL,.8)}
+    if(L==='varkesh'){w(s*.29,.56,0).box(.1,1.12,dp+.36,T.RB);for(const y of[.3,.8])w(s*.29,y,-(dp+.36)/2-.006).box(.06,.05,.012,T.MT)}
+    if(L==='ostrova'){w(0,1.66,dp/2-.04).cyl(.07,0,.32,4,T.CR,.85);w(0,1.47,dp/2-.04).cyl(0,.07,.1,4,T.CR,.85)}
+    if(L==='freehold'){w(0,.7,-(dp+.16)/2-.05).box(.3,.03,.03,T.MT);for(const a of[-1,1]){w(a*.15,.7,-(dp+.16)/2-.025).box(.03,.03,.05,T.MT);for(const y of[.14,.8])w(a*.19,y,-(dp+.16)/2-.008).box(.025,.025,.012,T.MT)}}
+    if(pr&&s<0){w(.05,.6,-(dp+.16)/2-.01,cvRz(.4)).box(.3,.05,.012,[.6,.6,.55]);w(0,1.6,dp/2-.08).box(.3,.16,.2,T.mix[3])}}
+  // lit trim on the deck round the station
+  for(const s of[-1,1])f(s*1.12,.016,zc-.3).box(.04,.012,dp+.9,T.AC,.6);f(0,.016,-.62).box(2.28,.012,.04,T.AC,.6);
+  if(L==='halcyon'){f(0,.02,0).torus(.62,.014,24,3,T.GL,.8);for(const s of[-1,1])f(s*.66,1.78,wd-.24).cyl(.25,.25,.05,12,T.RB);f(0,1.81,wd-.24).box(1.0,.02,.3,T.RB)}
+  if(L==='varkesh'){f(0,1.86,wd-.24).box(1.5,.1,.56,T.RB);f(0,1.8,wd-.525).box(1.5,.06,.03,T.RB);for(let i=0;i<7;i++)f(-.45+i*.15,.7,.611).box(.08,.06,.012,i%2?[.07,.07,.07]:T.AM,i%2?0:.45)}
+  if(L==='ostrova'){for(const s of[-1,1])f(s*.61,1.96,wd-.17).cyl(.08,0,.42,4,T.CR,.85);f(0,1.9,wd-.24,cvRy(PI/4)).cyl(.1,0,.2,4,T.CR,.85)}
+  if(L==='freehold'){f(0,1.87,wd-.46).box(1.1,.03,.03,T.MT);for(const s of[-1,1])f(s*.5,1.83,wd-.46).box(.03,.07,.03,T.MT);f(0,.7,.611).box(.9,.05,.012,T.AC,.5);for(let i=0;i<6;i++)f(-.45+i*.18,.77,.611).box(.025,.025,.012,T.MT)}
+  if(pr){f(.42,1.95,wd-.25).box(.4,.3,.3,scaleC(T.mix[1],.9));f(.42,1.95,wd-.41).box(.3,.2,.012,mixC(T.SC,T.GR,.5),on?.5:.05);f(-.3,.9,.72).cyl(.05,.05,.12,6,[.6,.2,.15]);f(-.2,1.81,wd-.3,cvRy(.3)).box(.5,.012,.2,[.6,.6,.55])}}}
+// the side stations' consoles stand between the seat and the wall: solid, unless that socket is a Troop Bay's hatchway
+{const o=cvBrSolids;cvBrSolids=function(fac){let L=o.apply(this,arguments);try{const P=S&&S.player,K=P&&(cvKit(null,fac)||cvFit(P.cvm))||[],tb=typeof IW_ART!=='undefined'&&IW_ART.on&&IW_ART.troopBay;
+  const add=[];if(!(tb&&K[1]==='troops'))add.push([4.22,-1.6,.38,1.2]);if(!(tb&&K[2]==='troops'))add.push([-4.22,-1.6,.38,1.2]);if(add.length)L=L.concat(add)}catch(e){}return L}}
+
+//@src persist/1406_cvbrview.js
+// ============================================================ the hull outside the corvette's bridge windows gets deck fittings (graphics, 13 Dec 2026; persistent galaxy only)
+// Matt, of the view out of the helm windows: "Its pretty low res and ugly." What stood in his windows was his own uncut hull
+// (1400_cvfhmesh.js puts the room's cut-out back, and the room stands where no module pod rises in front of the windows, as
+// cvBrOff always meant). What is left in view is the hull itself, a few metres from your eyes, and a model made to be seen
+// from 200 m is bare plate at that range. So the hull drawn while you walk the bridge (cvDeckMesh, only your own ship, only
+// on the deck) takes fittings on the plating round the room and out over the bow: hatches, vent grilles, grab rails,
+// conduits, sensor domes, plate seams and running lights in the ship's colours. They are laid on the surface as it is: the
+// plating's height is read from the mesh (pods included, so a pod's roof gets them too), each fitting leans with the slope
+// under it and is left out where the plating under its footprint is not one flat face. Nothing rises more than 0.3 m, so
+// the windows stay clear. Graphics only: no other view of the ship changes.
+const CVDK={on:1,cell:.4,x:16,back:9,ahead:44};
+function cvDkFit(m,fac){const p=W&&W.player;if(!p||!m||!m.hull||!m.hull.data)return;const k=p.st.radius*1.25,off=cvBrOff(),D=m.hull.data,C=CVDK.cell,R=CVBR.room;
+  const nx=Math.round(CVDK.x*2/C),z0=off[2]-R.z-CVDK.back,nz=Math.round((R.z*2+CVDK.back+CVDK.ahead)/C),Hh=new Float32Array(nx*nz).fill(-1e9);
+  // the plating's height over a grid, from every face that looks up
+  for(let i=0;i<D.length;i+=30){if(D[i+4]<.35)continue;const ax=D[i]*k,ay=D[i+1]*k,az=D[i+2]*k,bx=D[i+10]*k,by=D[i+11]*k,bz=D[i+12]*k,cx=D[i+20]*k,cy=D[i+21]*k,cz=D[i+22]*k;
+    const i0=Math.max(0,Math.floor((Math.min(ax,bx,cx)+CVDK.x)/C)),i1=Math.min(nx-1,Math.ceil((Math.max(ax,bx,cx)+CVDK.x)/C)),j0=Math.max(0,Math.floor((Math.min(az,bz,cz)-z0)/C)),j1=Math.min(nz-1,Math.ceil((Math.max(az,bz,cz)-z0)/C));
+    const den=(bz-cz)*(ax-cx)+(cx-bx)*(az-cz);if(Math.abs(den)<1e-9)continue;
+    for(let a=i0;a<=i1;a++)for(let b=j0;b<=j1;b++){const x=-CVDK.x+a*C,z=z0+b*C,u=((bz-cz)*(x-cx)+(cx-bx)*(z-cz))/den,v=((cz-az)*(x-cx)+(ax-cx)*(z-cz))/den,w=1-u-v;if(u<-.001||v<-.001||w<-.001)continue;
+      const y=u*ay+v*by+w*cy;if(y>Hh[a+b*nx])Hh[a+b*nx]=y}}
+  const hAt=(x,z)=>{const a=Math.round((x+CVDK.x)/C),b=Math.round((z-z0)/C);return a<0||b<0||a>=nx||b>=nz?-1e9:Hh[a+b*nx]};
+  // a flat patch: the plane through the footprint's edges passes through its middle and its corners
+  const patch=(x,z,hw,hd)=>{const h=hAt(x,z),xa=hAt(x-hw,z),xb=hAt(x+hw,z),za=hAt(x,z-hd),zb=hAt(x,z+hd);if(Math.min(h,xa,xb,za,zb)<-1e8)return null;
+    const gx=(xb-xa)/(2*hw),gz=(zb-za)/(2*hd);if(Math.abs(gx)>.55||Math.abs(gz)>.55)return null;if(Math.abs((xa+xb)/2-h)>.08||Math.abs((za+zb)/2-h)>.08)return null;
+    for(const sx of[-1,1])for(const sz of[-1,1]){const c=hAt(x+sx*hw,z+sz*hd);if(c<-1e8||Math.abs(c-(h+sx*hw*gx+sz*hd*gz))>.1)return null}
+    return{h,q:qMul(cvRx(-Math.atan(gz)),cvRz(Math.atan(gx)),q0())}};
+  const F=fmFac(fac),pal=mdlPal(F==='wraith'?'wraith':F),c=pal.c,LI=scaleC(c[0],.94),MI=scaleC(c[1],.95),DK=scaleC(c[2],1.1),AC=c[3],GL=c[5],MT=mixC(c[1],[.5,.5,.52],.5),g=new GB(),rn=cvBrRng(4177+k|0);
+  const inRoom=(x,z,m2)=>Math.abs(x)<R.x+m2&&z>off[2]-R.z-m2&&z<off[2]+R.z+m2;
+  let lights=0;const zr0=off[2]-R.z-CVDK.back+1.5,zr1=off[2]+R.z+CVDK.ahead-1.5;
+  for(let z=zr0;z<zr1;z+=1.9)for(let x=-CVDK.x+1.6;x<CVDK.x-1.5;x+=1.9){const px=x+(rn()-.5)*.7,pz=z+(rn()-.5)*.7,t=rn()*10|0,r2=rn(),tu=r2<.5?0:Math.PI/2;
+    const hw=t===0?.7:t===3||t===5?1:t===4?1.1:.5,hd=t===0?.7:t===4?1.1:.45;if(inRoom(px,pz,hw+.7))continue;const P=patch(px,pz,tu?hd:hw,tu?hw:hd);if(!P)continue;
+    const f=cvFr(g,[px,P.h,pz],qMul(P.q,cvRy(tu),q0()));
+    if(t===0){   // a hatch: a raised plate in a coaming, a handle, two hinges, a lamp
+      f(0,.03,0).box(1.3,.06,1.3,MI);f(0,.07,0).box(1.08,.04,1.08,LI);f(0,.095,0).box(.9,.012,.9,scaleC(LI,.9));f(0,.13,.2).box(.4,.03,.04,MT);for(const s of[-1,1]){f(s*.19,.11,.2).box(.03,.04,.04,MT);f(s*.3,.1,-.56).box(.16,.06,.1,DK)}
+      f(.42,.105,.42).box(.08,.02,.08,GL,.9);for(const s of[-1,1])f(s*.58,.065,0).box(.03,.012,1.1,AC)}
+    else if(t===1){   // a vent grille
+      f(0,.05,0).box(.9,.1,.7,MI);f(0,.1,0).box(.76,.02,.56,DK);for(let i=0;i<5;i++)f(0,.115,-.22+i*.11,cvRx(.5)).box(.74,.012,.07,LI)}
+    else if(t===2){   // a running light on a short post (not too many)
+      if(lights++%2){f(0,.02,0).box(.5,.04,.5,MI);f(0,.05,0).box(.3,.012,.3,DK)}else{f(0,.03,0).cyl(.14,.11,.06,8,MI);f(0,.14,0).cyl(.035,.035,.18,6,MT);f(0,.25,0).sphere(.06,4,6,GL,1)}}
+    else if(t===3){   // a grab rail on stand-offs
+      f(0,.2,0).box(1.8,.035,.035,MT);for(const s of[-1,0,1])f(s*.86,.1,0).box(.035,.2,.035,MT);for(const s of[-1,1])f(s*.86,.012,0).box(.12,.024,.12,MI)}
+    else if(t===4){   // plate seams and a painted band
+      f(0,.012,0).box(2.1,.024,.05,DK);f(0,.012,0).box(.05,.024,2.1,DK);f(.55,.01,.55).box(.8,.02,.16,AC);for(const[a,b]of[[-.9,-.9],[.9,-.9],[-.9,.9],[.9,.9]])f(a,.02,b).box(.06,.03,.06,MT)}
+    else if(t===5){   // a conduit run under clamps, with a junction box
+      for(const s of[-.07,.07])f(0,.06,s,cvRz(Math.PI/2)).cyl(.05,.05,1.9,6,s<0?MT:scaleC(AC,.7));for(const s of[-.7,0,.7])f(s,.07,0).box(.08,.14,.3,MI);f(.95,.08,0).box(.24,.16,.34,DK);f(.95,.165,0).box(.1,.012,.1,GL,.8)}
+    else if(t===6){   // a sensor dome on a collar
+      f(0,.04,0).cyl(.34,.3,.08,10,MI);f(0,.08,0,null).sphere(.22,5,10,DK);f(0,.085,0).torus(.26,.02,10,3,AC)}
+    else if(t===7){   // a tie-down ring plate
+      f(0,.02,0).box(.6,.04,.6,MI);f(0,.07,0,cvRz(Math.PI/2)).torus(.1,.018,8,3,MT);for(const[a,b]of[[-.22,-.22],[.22,-.22],[-.22,.22],[.22,.22]])f(a,.045,b).box(.05,.02,.05,DK)}
+    else if(t===8){   // an inspection panel with a stencil strip
+      f(0,.015,0).box(.9,.03,.8,scaleC(LI,.88));f(0,.035,0).box(.74,.012,.64,MI);f(0,.045,.2).box(.5,.012,.06,AC);f(-.28,.05,-.2).box(.1,.02,.06,DK)}
+    else{   // a small antenna mast, folded flat
+      f(0,.03,0).box(.3,.06,.3,MI);f(.4,.08,0,cvRz(Math.PI/2)).cyl(.02,.03,.8,5,MT);f(.8,.08,0).sphere(.04,3,5,AC)}}
+  if(!g.d.length)return;const out=new Float32Array(D.length+g.d.length);out.set(D);for(let i=0,o=D.length;i<g.d.length;i+=10,o+=10){out[o]=g.d[i]/k;out[o+1]=g.d[i+1]/k;out[o+2]=g.d[i+2]/k;for(let j=3;j<10;j++)out[o+j]=g.d[i+j]}
+  const old=m.hull,gb=new GB();gb.d=out;m.hull=gb.upload();if(old.mdl)m.hull.mdl=old.mdl;try{G.deleteBuffer(old.buf)}catch(e){}m._dkN=g.d.length/30}
+{const o=cvDeckMesh;cvDeckMesh=function(fac,fit){const m=o.apply(this,arguments);try{const base=cvMesh(fac,fit);if(CVDK.on&&m&&m!==base&&!m._dk){m._dk=1;cvDkFit(m,fac)}}catch(e){if(!cvConErr.n++)console.error(e)}return m}}
+
+// ==== Every corvette module works for a pilot on the galaxy server (Matt, 13 Dec 2026; persistent test copy only)
+// Matt: "Corvette mining module tells me to use the console rather than the bay controls and when I tell the drones to go mine
+// it says the host needs to do that ... Please run through all the corvette options and make sure they work for a guest pilot
+// on the test server. Test all the consoles and all the possible combinations."
+// On the server every pilot is a guest, but the console (568_cvconsole.js) ran its buttons on the guest's own screen, where the
+// next state sync from the server undid them, and the work behind them ran only for the host's own ship:
+//  - The console's buttons (Hangar berths, Tender on/off, recon drones, Prospector survey, every Mining button, launching in
+//    your berthed ship) now go to the server ({t:'cvc'}), which runs them as that pilot (runAs) and answers on their screen.
+//  - Mining Bay: the drones launch, mine, bring ore home and unload into the guest's hold on the server, from the guest's own
+//    bay (their drones carry 'pbay:<pid>' and the pilot's side, as a guest's guard drones do); after a jump or undock they go
+//    back out if you left them deployed; jumping or docking racks them and unloads first, into the guest's hold.
+//    The guest's console shows the drones' work from the server's count (P.cvMs).
+//  - At a module's station on the bridge (walking the deck), F opens the console on that module's tab ("Mining Bay:
+//    F for its controls"), instead of only naming it.
+//  - Stealth Suite: the server refused a cloak for any hull but the Wraith; a corvette with the suite now cloaks on the server
+//    (hidden beyond 900 m, 1,500 m with a Troop Bay), and the guest's screen drains the reactor and drops it as for the host.
+//  - Troop Bay: companies land on the guest's locked capital ship (the lock reaches the server: 'cvtg', 997_cvgunners.js), and
+//    are refilled at docks. Tender Bay: a guest's tender spends its stores and can be turned off. Intel Suite: Lairs within
+//    radar, recon drones over a neighbouring system. Prospector: the survey runs on the server, per pilot.
+//  - Hangar Bay: a guest's guard drones are only the guard share of the bay (a Mining Bay's drones never launch as guards), and
+//    a berth change takes effect on the server.
+const CVGU={acts:new Set(['berth','ten','rec','pro','mnore','mngo','mnrec','mnclr','launch']),tick:0,
+  tabs:{hangar:'hangar',tender:'tender',troops:'troops',intel:'intel',stealth:'stealth',prospector:'prospector',mining:'mining'}};
+// ---- the bridge: a module's station opens its console tab
+{const o=cvBrUse;cvBrUse=function(){try{const s=cvBrNear();if(s&&!s.seat&&s.k&&s.k!=='troops'&&CVGU.tabs[s.k]&&cvHas(S.player,s.k)){cvConTab=CVGU.tabs[s.k];cvConToggle(true);return}}catch(e){console.error(e)}return o.apply(this,arguments)}}
+{const o=cvBrStations;cvBrStations=function(){const L=o.apply(this,arguments);try{for(const s of L)if(s&&s.k&&s.k!=='troops'&&!s.seat&&CVGU.tabs[s.k]&&typeof s.sub==='string')s.sub=s.sub.replace('run from the console','F for its controls')}catch(e){}return L}}
+// ---- the guest: console buttons go to the server
+{const o=cvConClick;cvConClick=function(ev){try{const b=ev.target.closest('[data-cv]');if(b&&NET.cl&&CVGU.acts.has(b.dataset.cv)){const a=b.dataset.cv,arg=b.dataset.arg||'';
+      netSend({t:'cvc',a,arg});SFX.clunk&&SFX.clunk();if(a==='launch')cvConToggle(false);return}}catch(e){console.error(e)}return o.apply(this,arguments)}}
+// the server: a guest's console button, run as that pilot
+function cvguAct(a,arg){const P=S.player,p=W.player;if(!p||P.cls!=='corvette'||P.docked)return'Fly your corvette to use its console.';
+  if(a==='berth'){const[i,j]=String(arg).split(':').map(Number);if(cvFit(P.cvm)[i]!=='hangar'||!(j===0||j===1))return'No hangar berth there.';const B=cvBerths(P,i);B[j]=B[j]==='drones'?'fighter':'drones';
+    const guards=(p.drones||[]).filter(d=>d.alive&&!d.cvMine&&W.ents.includes(d));if(guards.length>cvGuardCap(P)){for(const d of guards.slice(cvGuardCap(P)))despawn(d);p.drones=(p.drones||[]).filter(d=>d.alive&&W.ents.includes(d))}
+    if(!p.stealth)cvguGuards(P,p);return B[j]==='fighter'?'Berth changed: a fighter berth.':'Berth changed: a drone berth.'}
+  if(a==='ten'){P.cvTenOff=!P.cvTenOff;return P.cvTenOff?'Tender off.':'Tender on.'}
+  if(a==='rec')return cvReconSend(String(arg));
+  if(a==='pro'){const pid=curPid(),sv=W.cvProS;W.cvProS=(MP.cvpro||{})[pid]||null;try{const m=cvProStart();MP.cvpro=MP.cvpro||{};MP.cvpro[pid]=W.cvProS;cvguProMirror(P);return m}finally{W.cvProS=sv}}
+  if(a.startsWith('mn')){const m=cvMineAct(a,String(arg));cvguMineMirror(P,p);return m}
+  if(a==='launch')return cvguLaunch();
+  return''}
+{const o=hostRecv;hostRecv=function(L,m){if(m&&m.t==='cvc'&&NET.host){try{const c=MP.cl[L.peer],pid=c&&c.ready&&c.pid,P=pid&&S.pilots[pid];if(!P||!CVGU.acts.has(String(m.a)))return;
+      const e=MP.rp[pid];if(!e){netMsg(pid,'flash','Fly your corvette to use its console.',true);return}
+      const r=runAs(pid,()=>cvguAct(String(m.a),String(m.arg||'').slice(0,40)));if(r)netMsg(pid,'flash',r);sendPR(c,false,true)}catch(err){console.error(err)}return}
+  // a corvette's Stealth Suite cloaks on the server (the base game took a cloak only from a Wraith)
+  if(m&&m.t==='stealth'&&m.on&&NET.host){try{const c=MP.cl[L.peer],pid=c&&c.ready&&c.pid,P=pid&&S.pilots[pid],e=pid&&MP.rp[pid];
+      if(P&&e&&P.cls==='corvette'){if(!cvHas(P,'stealth')||P.docked)return;const R=cvStealthR(P);inW(worldOf(e),()=>{e.stealth=true;e.masked=true;e.maskR=R;e.shield=0;unTargetPlayer(e);for(const x of W.missiles||[])if(x.tgt===e&&d3(x,e)>R)x.tgt=null;
+          for(const d of(e.drones||[]).slice())if(d.alive&&W.ents.includes(d)&&!d.cvMine)despawn(d)});return}}catch(err){console.error(err)}}
+  return o.apply(this,arguments)}}
+// ---- drones a guest's corvette launches: the guest's side and bay
+function cvguOwn(d,pid,P){d.side=P.sworn||'neutral';d.home='pbay:'+pid;return d}
+// the guard share of the bay, launched for a guest (a Mining Bay's drones stay racked for it)
+function cvguGuards(P,p){if(!cvHas(P,'hangar'))return;const pid=curPid(),out=(p.drones||[]).filter(d=>d.alive&&!d.cvMine&&W.ents.includes(d)).length,miners=(p.drones||[]).filter(d=>d.alive&&d.cvMine&&W.ents.includes(d)).length;
+  const keep=Math.min((P.bay&&P.bay.drone)||0,Math.max(0,cvMineCap(P)-miners)),n=Math.min(Math.max(0,((P.bay&&P.bay.drone)||0)-keep),Math.max(0,cvGuardCap(P)-out));
+  for(let i=0;i<n;i++){inv.take(P.bay,'drone',1);const d=makeNPC('drone',P.sworn||'neutral','drone',1,{drone:1},'pbay:'+pid);d.fac=P.faction;d.st=shipStats(P.faction,'drone',P.tiers.weapon);d.hull=d.st.hull;d.shield=d.st.sCap;d.wpn='kinetic';d.mom=p;d.ai.orb=(out+i)/Math.max(1,cvGuardCap(P))*TAU;
+    const r=rdir();d.x=p.x+r.x*50;d.y=p.y+r.y*50;d.z=p.z+r.z*50;qCopy(d.q,p.q);d.vx=p.vx;d.vy=p.vy;d.vz=p.vz;p.drones.push(d);W.ents.push(d)}
+  try{drnBuff(P,p.drones)}catch(e){}}
+// the server launches a guest's mining drones (cvMineLaunch, run as the guest) with the guest's side and bay
+{const o=cvMineLaunch;cvMineLaunch=function(){const pid=NET.host&&CTX&&CTX!==NET.me?CTX:null,p=W&&W.player,n0=p&&p.drones?p.drones.length:0;const r=o.apply(this,arguments);
+  if(pid&&p&&p.drones){const P=S.player;for(const d of p.drones.slice(n0))if(d.cvMine)cvguOwn(d,pid,P)}return r}}
+// a guest's corvette spawns (undock, jump, rejoin): only the guard share launches as guards; deployed miners go back out
+{const o=spawnRP;spawnRP=function(pid){const P=S.pilots&&S.pilots[pid];if(!P||P.cls!=='corvette'||!NET.host)return o.apply(this,arguments);
+  P.bay=P.bay||{};const all=P.bay.drone||0;P.bay.drone=0;let r;try{r=o.apply(this,arguments)}finally{P.bay.drone=(P.bay.drone||0)+all}
+  try{const e=MP.rp[pid];if(e&&!P.docked)runAs(pid,()=>{cvguGuards(P,e);if(P.cvMineGo&&cvMineCap(P))cvMineLaunch(true);cvguMineMirror(P,e)})}catch(err){console.error(err)}return r}}
+// a guest's miner thinks as its pilot (it reads the pilot's ore pick and Deploy, and unloads into the pilot's hold)
+{const o=droneThink;droneThink=function(e,dt){if(e&&e.cvMine&&NET.host&&e.mom&&e.mom.rp&&CTX!==e.mom.rp){const pid=e.mom.rp;if(!S.pilots[pid]||MP.rp[pid]!==e.mom){e.role='leave';e.mom=null;return}return runAs(pid,()=>o.call(this,e,dt))}return o.apply(this,arguments)}}
+// racked by the server (a dock, a jump, the pilot leaving): the hopper goes to that pilot's hold, not the server's
+{const o=despawn;despawn=function(e){if(e&&e.cvMine&&NET.host&&typeof e.home==='string'&&e.home.startsWith('pbay:')){const pid=e.home.slice(5);if(pid&&CTX!==pid&&S.pilots&&S.pilots[pid])return runAs(pid,()=>o.call(this,e))}return o.apply(this,arguments)}}
+// the guest's console reads the drones' work from the server's count
+function cvguMineMirror(P,p){const M=cvMiners(p),st={};for(const d of M){const k=d.ai.mst||'out';st[k]=(st[k]||0)+1}P.cvMs={n:M.length,st,car:Math.round(M.reduce((a,d)=>a+invMass(d.cargo),0))}}
+{const o=cvMiners;cvMiners=function(p){if(NET.cl&&S&&S.player&&p===W.player&&S.player.cvMs){const s=S.player.cvMs,L=[];for(const k in s.st||{})for(let i=0;i<s.st[k];i++)L.push({ai:{mst:k},cargo:{},alive:true,cvMine:1});
+    if(L.length&&s.car)L[0].cargo={_:0},L[0]._car=s.car;return L}return o.apply(this,arguments)}}
+{const o=invMass;invMass=function(c){if(c&&c._===0&&Object.keys(c).length===1)return 0;return o.apply(this,arguments)}}
+// ---- the Prospector, per pilot on the server; the guest's console shows its progress
+function cvguProMirror(P){const Q=(MP.cvpro||{})[curPid()];P.cvProQ=Q?{t:Q.t,sid:Q.sid}:null}
+// ---- the server, every frame: each guest corvette's tender, troops, Prospector, Intel and miners' count
+function cvguTick(dt){if(!NET.host||!S||!S.pilots||!W)return;for(const pid in MP.rp){const e=MP.rp[pid],P=S.pilots[pid];if(!e||!P||!e.alive||P.cls!=='corvette'||P.docked||!W.ents.includes(e))continue;
+  runAs(pid,()=>{
+    // troops land on the pilot's locked capital (the lock reaches the server as 'cvtg')
+    if(cvHas(P,'troops')){const T=cvgLock(e),oT=W.tgt,oB=W.cvB,wasP=e.isPlayer;MP.cvB=MP.cvB||{};W.tgt=T&&T.type==='ship'?{kind:'ship',ref:T}:null;W.cvB=MP.cvB[pid]||{t:0};e.isPlayer=true;
+      try{cvTroops(e,dt)}finally{MP.cvB[pid]=W.cvB;W.cvB=oB;W.tgt=oT;e.isPlayer=wasP}}
+    // the Prospector survey
+    const Q=(MP.cvpro||{})[pid];if(Q){const sv=W.cvProS;W.cvProS=Q;try{cvProTick(dt)}finally{MP.cvpro[pid]=W.cvProS;W.cvProS=sv}cvguProMirror(P)}else if(P.cvProQ)P.cvProQ=null;
+    if(W.t-(e.cvguT||-99)>1){e.cvguT=W.t;
+      if(cvHas(P,'intel'))cvLairs(P,W.sid,e);
+      if(cvMineCap(P))cvguMineMirror(P,e)}})}}
+// the tender: a guest's spends its stores and can be turned off (the base game gave a guest's tender endless stores)
+{const o=cvTender;cvTender=function(e,dt){if(e&&e.rp&&NET.host&&!e.isPlayer){const P=S.pilots[e.rp];if(!P||P.cvTenOff||!(P.cvs>0))return;return runAs(e.rp,()=>{e.isPlayer=true;try{return o.call(this,e,dt)}finally{e.isPlayer=false}})}return o.apply(this,arguments)}}
+{WORLD_H.on(null,o=>function(dt){const r=o.apply(this,arguments);try{cvguTick(dt)}catch(err){if(!CVGU.err)CVGU.err=console.error(err)||1}return r},'1409_cvguest');}
+// the server, each strategic tick: recon drones, and a docked guest's companies replaced
+{TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(NET.host&&S&&S.pilots)for(const pid in S.pilots){const P=S.pilots[pid];if(!P||pid===NET.me||P.cls!=='corvette')continue;
+      if(P.cvr)runAs(pid,()=>cvReconTick());if(P.docked&&P.docked!=='col'&&P.docked!=='turret'&&P.docked!=='bridge'&&cvHas(P,'troops'))P.troops=Math.max(P.troops||0,cvTroopMax(P))}}catch(e){}return r},'1409_cvguest');}
+// ---- the guest's own screen (the HUD runs every frame there): the cloak's drain, and the Prospector's progress in the console
+{HUD_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(NET.cl&&W&&S&&S.player){const t=performance.now(),dt=Math.min(.25,Math.max(0,(t-(CVGU.ht||t))/1000));CVGU.ht=t;cvguClient(dt)}}catch(e){}return r},'1409_cvguest');}
+function cvguClient(dt){const P=S.player;if(!P||P.cls!=='corvette')return;if(!P.docked&&!W.dead)cvStealthTick(dt);W.cvProS=P.cvProQ||null}
+// ---- launching in your berthed ship, for a guest: the server swaps the pilot's ship, as the developer panel's hull swap does
+function cvguLaunch(){const pid=curPid(),m=cvLaunchOwn();if(!/^Launched/.test(m))return m;const c=Object.values(MP.cl).find(x=>x&&x.pid===pid);
+  setTimeout(()=>{try{const P=S.pilots[pid],e0=MP.rp[pid],at=e0?{x:e0.x,y:e0.y,z:e0.z}:null;spawnRP(pid);const e=MP.rp[pid];if(e&&at){e.x=at.x;e.y=at.y;e.z=at.z}if(c){sendPR(c,true,true);send(c.L,syncMsg(c))}}catch(err){console.error(err)}},0);return m}
+// a guest out of the corvette in their own ship: the corvette follows them, and 9 near it lands them (on the server)
+{TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(NET.host&&S&&S.pilots)for(const pid in MP.rp){const P=S.pilots[pid];if(P&&pid!==NET.me&&cvOutRec(P))runAs(pid,()=>cvOwnTick())}}catch(e){console.error(e)}return r},'1409_cvguest_out');}
+{const o=cvLandOwn;cvLandOwn=function(){if(NET.cl){netSend({t:'cvland'});return''}return o.apply(this,arguments)}}
+{const o=hostRecv;hostRecv=function(L,m){if(m&&m.t==='cvland'&&NET.host){try{const c=MP.cl[L.peer],pid=c&&c.ready&&c.pid;if(!pid||!MP.rp[pid])return;const at=MP.rp[pid];
+      const r=runAs(pid,()=>cvLandOwn());if(r)netMsg(pid,'flash',r);if(/^Landed/.test(r||'')){const p0={x:at.x,y:at.y,z:at.z};spawnRP(pid);const e=MP.rp[pid];if(e){e.x=p0.x;e.y=p0.y;e.z=p0.z}sendPR(c,true,true);send(c.L,syncMsg(c))}}catch(err){console.error(err)}return}return o.apply(this,arguments)}}
+// ---- (Matt, 13 Dec 2026) "When I use the dev menu to add a payload bay it always starts empty, please make sure all corvette
+// modules when added through developer menu start rearmed and refilled": the developer panel's load (and its corvette button,
+// which loads too) fills every module: the Payload Bays' torpedoes, swarm volleys and missiles, the pilot's torpedo tube, the
+// drone bay (guard and mining drones), the Tender's stores and the Troop Bay's companies. Booked through devLedger, as the rest
+// of the panel's load is.
+{const o=devLoad;devLoad=function(P){const r=o.apply(this,arguments);try{const X=P||S.player;if(X&&X.cls==='corvette')devLedger(()=>{cvRearm(X);X.cvTp=cvtCap(X);X.cvs=CVI.ten.max;
+    X.troops=cvTroopMax(X);X.bay=X.bay||{};const out=(MP.rp&&X.pid&&MP.rp[X.pid]?(MP.rp[X.pid].drones||[]).filter(d=>d.alive).length:0);X.bay.drone=Math.max(0,cvDroneCap(X)-out)})}catch(e){console.error(e)}return r}}
 
 //@src 17_main.js
 // ============================================================ main loop
