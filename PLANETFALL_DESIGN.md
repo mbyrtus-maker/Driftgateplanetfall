@@ -9814,3 +9814,7 @@ Matt: "Makers parts. Standard should only ever be grade 1 and should be loaded o
 - **A new company** after a maker fails starts its standard lines plain again, at grade 0.
 - **Pace (one 10 h galaxy, strategic only):** lines at grade 3 or more at 10 h: maker trait lines 5 (7 before), standard lines 13 at S-series grade 3+ (20 at standard G3+ before, a grade lower now that standard is 0). Ledger exact.
 - Not changed: the unbranded ship systems ("Standard Drive G1" to "G5"), which are the hull's own grades, not makers' parts.
+
+### Lab world: R&D 20% faster (Matt, 13 Dec 2026)
+Matt: "Lab improve to 20%." A Lab world now speeds R&D at nearby makers by 20% at City and 40% at Metropolis (was 15% and 30%),
+keeping the doubling. Persistent copy only: `src/persist/1535_labbonus.js` sets `ROLE.lab.k=[.2,.4]` and rewords the role's line.
