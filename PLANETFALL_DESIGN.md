@@ -9534,3 +9534,11 @@ Matt: "Pilot inventory is relatively small. Before each walk around assignment, 
 - **"I chose a [medic] drone and it isn't with my on boarding action":** on the server a guest's run is worked by the server from the pilot's own loadout, so the drone was there (the medic drone healed, Z and B reached it), but the guest leads a co-op copy built for a follower, who brings no drone, and the snapshot carried none: no drone, no drone panel. Now the server's snapshot carries the drone (kind, place, health, offline, mode, storage, charges) and the leader's copy draws it where the server has it, every drone type (`src/persist/1415_srvdrone.js`; test `tools/tests/persist_srvdrone.py`).
 - **"I does not work" (the bag key):** the on-foot key handler (`679_lairroom.js`) was registered before the bag's own listener (`1133_pgoods.js`) and swallows every key on foot, so the bag never heard its key anywhere on foot. The handler leaves alone keys `htTyping` calls typing; the bag key now counts as that when the bag may open, so the bag's listener opens and closes it as before (`src/persist/1418_bagkey.js`).
 - **"When the loadout screen comes on, stop moving my ship. It nearly crashed":** while Gear up is open your ship is held where it was (no drift or turn, held keys let go) (`src/persist/1412_lopick.js`).
+
+### Drones and guard drones wear the faction's markers (Matt, 13 Dec 2026; persistent test copy only)
+Matt: "Also my drones and guard drones should get the color marker of my faction". A drone belongs to the ship it guards
+(`d.mom`): a pilot's guard drones (08_world.js, 15_multiplayer_dev.js, 1409_cvguest.js) and those a crew or miner carries in
+its kit (`deployDrones`). Its row now takes its mother's owner, and the Freehold line when that owner flies for a declared
+faction, so its marker, radar dot and Contacts square are the faction's colour like the ships. Code:
+`src/persist/1349_shipcol.js`. Test: `tools/tests/persist_ownyard.py` (a drone with the guest's miner arrives as Freehold,
+owned by the guest, in their colour).
