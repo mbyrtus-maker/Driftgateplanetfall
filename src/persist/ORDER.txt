@@ -139,6 +139,7 @@
 1433_coopwalk.js
 1436_emp30.js
 1439_secunseal.js
+1442_vaultgun.js
 1445_cvbattdeck.js
 1448_rigdock.js
 1451_ovrigs.js
