@@ -41164,7 +41164,7 @@ function fwDraw(H,rel,t){const Pl=H.Pl;if(!Pl||!Pl.props)return;if(!Pl._fw||Pl._
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'5799664feb',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'3798cbaccf',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
@@ -49816,6 +49816,58 @@ function gfaDraw(t){
 const HLV_LIFT={tan:.28,mk:{dz_marshal:1,dz_arbiter:1}};
 {const o=hlvPlace;hlvPlace=function(mk,k,O){if(!HLV_LIFT.mk[mk])return o.apply(this,arguments);const t=HLV.tan,tn=HLV.tanN;HLV.tan=Math.max(t,HLV_LIFT.tan);HLV.tanN=Math.max(tn,HLV_LIFT.tan);
   try{return o.apply(this,arguments)}finally{HLV.tan=t;HLV.tanN=tn}}}
+
+// ==== Docking on the galaxy server does a guest's arrival work (Matt, 13 Dec 2026: "Do a bug sweep as guest on persistent server to
+// make sure there are no other host only bugs"; persistent test copy only)
+// Docking does work beyond opening the screen: freight and black-market runs hand over their goods and pay, a courier's or a
+// company's job counts the stop, a convoy job's step completes, the fixers note the station as a contact (black-market work), and
+// the drone bay and shields are seen to. All of it was written as wrappers on openDock, which runs on the docking pilot's own
+// screen. A guest's openDock runs on the guest, where most of it is skipped (!NET.cl) or undone by the next state sync, and the
+// server's dock handler (hDock) opened no dock screen, so on the galaxy server none of it happened for a pilot:
+//  - freight (601_paybal) taken from the Jobs board could never be delivered, and freight can't be sold, so it sat in the hold;
+//  - black-market runs (121_smuggling, 139_wrack, 514_unbjoin), convoy-job legs (574_cvjobs) and company job stops (502_pjobs) were
+//    never handed over or paid;
+//  - no station was ever a black-market contact (187_blackmarket), so a guest had no black-market offers and "Request work" said
+//    "Dock at a power's station first" while docked at one.
+// Now the server, when it has docked a guest, runs openDock for them inside runAs (so every wrapper works on that pilot, as for
+// the host), with the dock screen itself kept off the server's page. The guest's own screen no longer pretends to deliver freight.
+let DKA_QUIET=0;
+function dkaArrive(pid){const P=S.pilots&&S.pilots[pid];if(!P||!P.docked)return;const D=$('dock'),hid=D?D.hidden:true,oTab=dockTab,oErr=dockErr;
+  DKA_QUIET++;try{runAs(pid,()=>{openDock()})}catch(e){console.error(e)}finally{DKA_QUIET--;if(D)D.hidden=hid;dockTab=oTab;dockErr=oErr}
+  const c=Object.values(MP.cl).find(x=>x.pid===pid&&x.ready);if(c)try{sendPR(c,false,true);send(c.L,syncMsg(c))}catch(e){console.error(e)}}
+// the dock screen is not drawn on the server's page while it does a guest's arrival
+RDOCK_H.on(null,o=>function(){if(DKA_QUIET)return;return o.apply(this,arguments)},'1499_dockarrive');
+{const o=hDock;hDock=function(c,m){const pid=c&&c.pid,P=pid&&S.pilots&&S.pilots[pid],was=P&&P.docked;const r=o.apply(this,arguments);
+  try{if(S&&S.glen==='persist'&&NET.host&&P&&!was&&P.docked)dkaArrive(pid)}catch(e){console.error(e)}return r}}
+// a guest's screen: freight is delivered by the server (it was handed over and paid only on the guest's copy, then undone)
+{const o=frDeliver;frDeliver=function(){if(NET.cl)return;return o.apply(this,arguments)}}
+// a pilot already docked when they join (or docked before this build) knows that station's fixers too
+{TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(NET.host&&S&&S.pilots&&!S.unb)for(const pid in S.pilots){const P=S.pilots[pid];if(P&&P.docked==='station'&&S.stations[P.sector]){P.bmMet=P.bmMet||{};P.bmMet[P.sector]=1}}}catch(e){console.error(e)}return r},'1499_dockarrive');}
+
+// ==== Setting down at a hidden market works for a pilot on the galaxy server (Matt, 13 Dec 2026, the host-only sweep: "make sure
+// there are no other host only bugs"; persistent test copy only)
+// A guest's dock key at an Unbound hidden market (466_creep.js) landed it on its own screen only: nothing told the server, so the
+// server kept flying the ship and every action on the market's screen (buying, selling, the vault) came back "You are not docked
+// here any more"; the market's id (hmSid) was also wiped by the next state sync. The same as a rig's crane pad (1448_rigdock.js):
+//  - guest: the dock key at a market asks the server, which checks the market is in the pilot's system and within reach and holds
+//    the pilot docked there (or answers 'nodock', which lifts the guest off again);
+//  - guest: lifting off a market tells the server where the ship leaves from.
+// The actions themselves already run on the server for a pilot docked at a market (1023_surfacts.js).
+{const o=hDock;hDock=function(c,m){if(!(m&&m.d==='hmk'))return o.apply(this,arguments);const pid=c.pid,P=S.pilots[pid],e=MP.rp[pid],sid=String(m.sid||''),H=hmOf(sid);
+  let ok=!!(P&&e&&H&&sid===P.sector&&PLANETS[sid]);
+  if(ok){if(isFinite(+m.x)&&isFinite(+m.y)&&isFinite(+m.z)&&hyp(e.x-m.x,e.y-m.y,e.z-m.z)<2500){e.x=+m.x;e.y=+m.y;e.z=+m.z}
+    const w=worldOf(e);let d=1e9;inW(w,()=>{const g=pfGas(sid)?coDeck(sid,H.x,H.z):coGround(sid,H.x,H.z);d=hyp(H.x-e.x,PF.Y+g-e.y,H.z-e.z)});ok=d<=CRP.hm.dockR+150}
+  if(!ok){send(c.L,{t:'nodock'});return}
+  despawnRP(pid,true);P.docked='hmk';P.hmSid=sid;P.vx=P.vy=P.vz=0;delete MP.inp[pid];if(MP.hook)delete MP.hook[pid];netRoster()}}
+{const o=hUndock;hUndock=function(pid,m){const P=S.pilots[pid];const r=o.apply(this,arguments);try{if(P&&!P.docked)P.hmSid=null}catch(e){}return r}}
+// guest: tell the server when setting down (466_creep.js docks the guest's own screen)
+{const o=tryDock;tryDock=function(){const was=S&&S.player&&S.player.docked;const r=o.apply(this,arguments);
+  try{const P=S&&S.player;if(NET.cl&&P&&!was&&P.docked==='hmk'&&W&&W.player){const p=W.player;
+      if(p.stealth){p.stealth=false;p.masked=false;p.maskR=0;netSend({t:'stealth',on:0})}recallPlayerDrones();W.tgt=null;
+      netSend({t:'dock',d:'hmk',sid:P.hmSid||W.sid,x:p.x,y:p.y,z:p.z})}}catch(e){console.error(e)}return r}}
+// guest: lifting off a market tells the server (the pose once the lift-off starts)
+{const o=undock;undock=function(){const was=NET.cl&&S&&S.player&&S.player.docked==='hmk';const r=o.apply(this,arguments);
+  try{if(was&&W&&W.player&&!S.player.docked){const p=W.player;netSend({t:'undock',x:p.x,y:p.y,z:p.z,vx:p.vx||0,vy:p.vy||0,vz:p.vz||0,q:[p.q.x,p.q.y,p.q.z,p.q.w]})}}catch(e){console.error(e)}return r}}
 
 //@src 17_main.js
 // ============================================================ main loop

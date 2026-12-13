@@ -9692,3 +9692,25 @@ Matt saw the helm views out of a player faction's Escort, Destroyer and Carrier.
 From the Escort (`dz_marshal`), the hull's tower block and mast stood in the middle of the windows. From the Destroyer (`dz_arbiter`), the forward battery turret filled them. `1352_helmview.js` places the bridge so the hull ahead stays `HLV.tan` (about 6 degrees) below a standing eye, and on these two hulls that left the tower and the gun at eye level.
 
 `src/persist/1448_helmlift.js` uses `HLV_LIFT.tan` (0.28, about 15.6 degrees) for these two hulls only, so the bridge stands higher. From the Escort, the tower's roof and its mast now show low in the windows. From the Destroyer, only the battery's barrel and housing show over the sill. The Carrier and every other hull keep 1352's placement, and the room, consoles and crew are unchanged. Renders: `/mnt/project-files/caphelm/freehold_helms_after.png` (before: `freehold_*_helm.png`).
+
+### A guest sweep for host-only bugs on the galaxy server (Matt, 13 Dec 2026; persistent test copy only)
+Matt: "Do a bug sweep as guest on persistent server to make sure there are no other host only bugs."
+- **The sweep.** `tools/tests/persist_hostsweep.py` joins a guest to the real galaxy server (pkit) and presses every button the dock
+  screen and the Company screen show it, at a power's station and at its own depot (about 300 buttons: Trade, Jobs, Hire, Storage,
+  Patron, Pilot, Loadout lockers, Company Profile, Allegiance, Brand, Economy, Crews, Black market). Every answer is checked: none may
+  say the host does it, none may hang on "Working…", nothing may throw. None did. The existing guest-on-server tests for rigs, gas
+  fields, drones, corvette consoles, fleet groups, your own yard, Fabricate, base building, walks, boarding, the torch, hacks, ruins,
+  mysteries, stealth, deeds, members, roles, audiences, bounties and Act II were re-run beside it.
+- **Found: docking did none of its arrival work for a guest.** Freight and black-market runs hand over and pay, convoy-job legs and
+  company job stops count, and the fixers note the station as a black-market contact, all in wrappers on `openDock`, which runs on
+  the docking pilot's own screen. On the guest it was skipped (`!NET.cl`) or undone by the next sync, and the server's dock handler
+  opened no screen. So on the server freight taken from the Jobs board could never be delivered (and freight can't be sold), runs
+  were never paid, and a guest had no black-market offers ("Request work" said "Dock at a power's station first" while docked at
+  one). Fixed in `src/persist/1499_dockarrive.js`: when the server docks a guest it runs `openDock` for them inside `runAs`, with
+  the dock screen kept off the server's page; a pilot docked at a station counts it as a contact each strategic tick (for pilots
+  already docked when they join); the guest's own screen no longer shows a freight delivery of its own. Test:
+  `tools/tests/persist_dockarrive.py`.
+- **Found: setting down at an Unbound hidden market never reached the server.** The guest landed on its own screen only, so the
+  server kept flying the ship, every market action came back "You are not docked here any more", and the market's id was wiped by
+  the next sync. Fixed in `src/persist/1500_hmkdock.js`, as a rig's crane pad (`1448_rigdock.js`): the server checks the market is
+  in the pilot's system and within reach and holds them docked; lifting off tells the server. Test: `tools/tests/persist_hmkdock.py`.
