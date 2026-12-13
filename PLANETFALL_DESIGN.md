@@ -8498,6 +8498,7 @@ Now (`src/persist/1002_baytorp.js`) a corvette with a Payload Bay adds **Bay tor
 same 4 a bay the gunner uses, rearmed full at any dock); the HUD label shows how many are left. As in the gunner's seat, torpedoes
 go only at a station, outpost, works or capital ship (a ship is refused with a hint to cycle back). A guest's launch is sent to the
 host (`{t:'msl',k:'cvt'}`) and taken from the guest's pilot record there. Test: `tools/tests/mp_cvbaytorp.py test/index.html`.
+*Superseded (13 Dec 2026): the bay's torpedoes are off the pilot's key 2; the pilot has a torpedo tube of their own. See "The corvette pilot's three launchers on key 2".*
 Found on the way, not fixed: the host's stand-in ship for a guest's corvette (`MP.rp[pid]`) carries no `cvm`, so `cvGunners`
 finds no Weapons or Payload Bay on it and a guest's AI gunners never fire on the host.
 
@@ -9429,3 +9430,26 @@ Matt: "While an empire's ascendency is on hold and the brood queen lives, they s
 ### A declared faction's capitals fly under the company's flag (13 Dec 2026)
 Matt: "Varkesh is attacking my capital ships, if I use developer to spawn one they immediately start attacking it." A guest's capital (Escort, Carrier, Destroyer, and the developer menu's) launches on side `P.sworn||P.faction`. For a declared faction's head or member `P.faction` is `'freehold'`, a design line that `544_freehold.js` says is never a side, and `hostile(power,'freehold')` falls through to true. So every power counted the ship as an enemy capital (war footing, hunter groups, capitals in the system engaging it) whatever the faction's standing. That is what destroyed his escorts (Lancer V and the one before) in Cinder Reach, and the base fighting back is what booked "you attacked its ship".
 `src/persist/1343_fhcapside.js`: a capital launched on `'freehold'` takes side `'player'`, the side a company's crews fly; owner and Freehold hull stay (its world ship keeps the owner's line; 1313_fhrows draws it). Capitals already saved on `'freehold'` move to `'player'` on the next strategic tick. Test: `tools/tests/persist_fhcapside.py`.
+### The corvette pilot's three launchers on key 2 (Matt, 13 Dec 2026; persistent test copy only)
+Matt: "The corvette still isn't working properly. The payload bay doesn't cycle through missiles, swarms, and torpedoes. It should
+use C to fire whichever one is selected at the time or right click." Then the design: "The corvette gets 2 guns and 3 launchers the
+pilot can use default. A laser, a machine gun, cycled with 1. Missiles, Swarms, and Torpedoes default cycled with 2. The payload bay,
+like the weapons bay, comes with a gunner (AI) or manned. The pilot can go back and man one and have the AI take over the helm."
+- **Why 2 didn't cycle on the galaxy server:** a guest's pick (`P.msel`) was not among the fields a guest keeps through the server's
+  state syncs (`OWN`, `15_multiplayer_dev.js`), so each sync deleted it and the pick fell back to missiles a moment after the key.
+  And the pick was never visible: `930_wpncycle.js` wrote it into the flight row's missile label, which `109_loadout.js` hides on
+  most hulls. Now a guest keeps its pick (`OWN.push('msel')`), and the HUD's cooldown row lists Missiles, Swarm and Torps with
+  their counts, the pick marked with ▸ and an outline.
+- **The pilot's torpedo tube:** every corvette has one whatever its modules, 2 torpedoes (a bomber's payload since the torpedo
+  baseline; no grades), rearmed at a dock for credits as the missile rack is (90 cr each, to the dock owner's treasury). As the
+  bay's torpedoes were, they go only at a station, outpost, works or capital ship; a ship is refused with a hint to cycle.
+- **Key 2** cycles Missiles, Swarm pods, Torpedoes. **C**, middle-click, and on a corvette (no mining rig) E and right-click fire
+  the pick. The Payload Bay's load is fired by its gunner again (AI, or you in its seat with the AI at the helm,
+  `571_cvcrew.js`), as the Weapons Bay is; "Bay torpedoes" are off the pilot's cycle.
+- A guest's torpedo launches on the server (`{t:'msl',k:'cvp'}`) from the guest's own pilot record there.
+- The guns on 1 (machine gun and laser) were already as Matt describes.
+- **The Hangar Bay** (Matt asked what it comes with): two berths, each 2 guard drones by default (4 drones per bay, refilled at
+  docks), or switched at the console (9) to a fighter berth for a hired wingman or your own fighter-sized ship. It has no gunner seat.
+- Code: `src/persist/1325_cvlaunch.js`. Test (galaxy server path): `DG_PERSIST=1 python3 tools/tests/persist_cvlaunch.py
+  $PWD/test/index.html` (all checks pass; its "no errors" check fails on two 404s that the unchanged build shows too).
+  `tools/tests/mp_cvbaytorp.py` is removed (it tested the superseded bay torpedoes on the key).

@@ -1,3 +1,4 @@
+// Superseded 13 Dec 2026: the bay's torpedoes are off the pilot's key 2 again (Matt: the Payload Bay comes with its gunner, AI or manned); the pilot has a torpedo tube of their own (1325_cvlaunch.js).
 // ==== A corvette's Payload Bay torpedoes on the missile-weapon key (Matt, 11 Dec 2026; persistent test copy only)
 // Matt: "I have a payload bay armed, and its only cycling through missiles and swarm pods. It should cycle through to torpedoes
 // as well." The cycle key (930_wpncycle.js) offered only the hull's own rack and swarm pods; a Payload Bay's torpedoes were fired
