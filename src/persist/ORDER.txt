@@ -146,3 +146,6 @@
 1451_ovrigs.js
 1487_hackpract.js
 1490_fleetcmd.js
+1493_gasfields.js
+1494_rigyield.js
+1496_gfart.js
