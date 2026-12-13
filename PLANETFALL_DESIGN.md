@@ -9770,3 +9770,11 @@ Matt: "You should be able to set a colony tax rate, higher makes them less loyal
 - The AI powers set theirs every 10 minutes: Light below 30 loyalty, Low below 50, High at 85+ with every need stocked, else Standard.
 - Act VI gains "set one of your colonies' tax rate" (faction pilots).
 - Test: `tools/tests/persist_coltaxrate.py` (a guest on the galaxy server; all checks pass, ledger exact; the "no errors" check fails on two load-time 404s that `persist_coltax.py` and `persist_colacq.py` show on main too).
+
+### Holdings: filter by Stations, Depots, Colonies (Matt, 13 Dec 2026; persistent galaxy only)
+Matt: "In holdings give me a filter - all (default) stations, Depots, colonies". Company → Holdings has a row of chips above the
+list of bases: All (the default), Stations, Depots, Colonies, each with its count. A chip hides the other rows (Lairs show under
+All only); if the picked base is hidden, the first base shown is picked. The pick is a screen setting on the pilot's own machine,
+like the Market's filters: it never goes to the server and holds through every rebuild of the Company screen until another chip
+is pressed (it resets to All when the page is reloaded). `src/persist/1526_holdfilt.js` wraps `uxHolding` and `coClick` only;
+test `tools/tests/persist_holdfilt.py` (a guest on the server with a Station, a Depot and a colony).
