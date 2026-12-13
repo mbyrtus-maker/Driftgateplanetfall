@@ -125,3 +125,4 @@
 1406_cvbrview.js
 1409_cvguest.js
 1352_savesafe.js
+1412_lopick.js
