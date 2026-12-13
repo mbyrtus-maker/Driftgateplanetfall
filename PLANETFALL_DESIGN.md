@@ -9171,7 +9171,7 @@ Matt: "you can cheese the droid they don't move much so you hide behind a wall a
 - The robots run where the run runs (the galaxy server for a guest); a guest sees them walk from the snapshot, so their steps (`1145_robotstep.js`) keep time.
 
 ### Shutting off an EMP'd robot: the relay puzzle (Matt, 12 Dec 2026; persistent test copy only)
-Matt: "while they are down create a puzzle hacking game to shut them off. From emp." A security robot an EMP has downed (18 s) can be shut off for good (`src/persist/1172_robothack.js`, numbers in `RBH`):
+Matt: "while they are down create a puzzle hacking game to shut them off. From emp." A security robot an EMP has downed (18 s; 30 s since 13 Dec 2026, see "An EMP lasts 30 seconds") can be shut off for good (`src/persist/1172_robothack.js`, numbers in `RBH`):
 - Walk up to it (2.4 m): F opens its **service port** (the prompt shows how long before it wakes). Opening it gives at least 14 s before it would wake.
 - **The puzzle:** nine relays in a 3 x 3 grid, some live. Working a relay (click it, or keys 1 to 9) flips it and the ones beside it (up, down, left, right). Kill every relay and the robot is shut off for good. Always solvable in 3 presses (4 at tier 3 and up); you get 3 moves over that, a hacking kit adds its tries, and a hacker drone rings one relay you must work.
 - Run out of moves and its **watchdog trips**: it reboots at once. Esc steps back; the port keeps where you got to. If it wakes while you work, the port closes.
@@ -9574,3 +9574,10 @@ drones, built from plate, wire and coil as before, so the ledger is untouched. A
 the usual drone price. The corvette's Hangar (2 drones a drone berth, 4 with both berths) is unchanged. `src/persist/1424_drone4.js`;
 test `tools/tests/persist_server_drone4.js` (guest on the galaxy server, every hull, and the AI's kits). No war check run yet:
 more and stronger escort drones on the powers' miners and haulers may move the Brood's share.
+
+### An EMP lasts 30 seconds (Matt, 13 Dec 2026; persistent test copy only)
+Matt: "Extend an emp's effect to 30 seconds so people have more time to play the deactivate puzzle". The EMP grenade's knockdown
+(`BRD.gren.empT`) goes from 18 s to 30 s on the persistent copy (`src/persist/1436_emp30.js`): a security robot or heavy laser
+emplacement it downs stays down 30 s, giving the relay puzzle ("Shutting off an EMP'd robot") time to be played; a drone caught in
+the blast, yours included, is offline 30 s, the same as cameras already were (`STL.cam.empT`). The prompts, sparks and the
+server's hack window all read the one constant. The main game keeps 18 s.
