@@ -41164,7 +41164,7 @@ function fwDraw(H,rel,t){const Pl=H.Pl;if(!Pl||!Pl.props)return;if(!Pl._fw||Pl._
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'e03b4e2ef5',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'6a336457ce',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
@@ -48672,6 +48672,13 @@ function unsFree(H){const B=H.bd;if(!H.Pl||!B||B.down)return;const t=W.t;
 for(const ST of[BD_SHIP,BD_WRK]){const d=ST.def,o=d.onKey;d.onKey=function(H,c){if(c==='KeyK'&&H&&H.bd&&!H.panel){try{unsFree(H)}catch(e){lrErr(e)}return}return o.apply(this,arguments)}}
 // the line by the controls
 for(const ST of[BD_SHIP,BD_WRK]){const d=ST.def,o=d.bdHud;d.bdHud=function(H,c,SF){const r=o?o.apply(this,arguments):undefined;try{if(!H.panel&&H.bd&&!H.bd.down){c.textAlign='right';c.font=`500 11px ${SF}`;c.fillStyle='rgba(207,214,228,.55)';c.fillText('K · unstuck',VW-28,VH-12)}}catch(e){}return r}}
+
+// ============================================================ An EMP lasts 30 seconds (Matt, 13 Dec 2026; persistent galaxy only)
+// Matt: "Extend an emp's effect to 30 seconds so people have more time to play the deactivate puzzle". The EMP grenade's knockdown
+// (BRD.gren.empT, 18 s in the main game) now lasts 30 s: a security robot or heavy laser emplacement it downs stays down 30 s, so
+// the relay puzzle (1172_robothack.js) has time to be played; a drone caught in it (yours too) is offline 30 s, as cameras already
+// were (STL.cam.empT). Every message, the sparks and the server's hack window read the same constant, so nothing else changes.
+BRD.gren.empT=30;
 
 //@src 17_main.js
 // ============================================================ main loop
