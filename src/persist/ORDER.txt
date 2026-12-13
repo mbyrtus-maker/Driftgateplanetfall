@@ -120,6 +120,7 @@
 1343_fhcapside.js
 1346_atklock.js
 1349_shipcol.js
+1352_lopick.js
 1400_cvfhmesh.js
 1403_cvbrgun.js
 1406_cvbrview.js
