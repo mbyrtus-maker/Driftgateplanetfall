@@ -49,8 +49,8 @@ function lpkDraw(){if(!LPK.m)return;let el=LPK.el;if(!el||!el.isConnected){el=do
     el.addEventListener('click',lpkClick);el.addEventListener('change',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.lpk==='pref')lpkPref(t.checked)})}
   el.style.cssText='position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:60;background:rgba(8,10,16,.96);border:1px solid rgba(240,178,74,.6);border-radius:10px;padding:16px 20px;min-width:380px;max-width:min(720px,94vw);max-height:92vh;display:flex;flex-direction:column;text-align:center;box-shadow:0 8px 40px rgba(0,0,0,.6)';
   const b0=el.querySelector('[data-lpkbody]'),sc=b0?b0.scrollTop:0;el.innerHTML=lpkHtml();el.hidden=false;const b1=el.querySelector('[data-lpkbody]');if(b1)b1.scrollTop=sc}
-function lpkClose(){LPK.m=null;if(LPK.el){LPK.el.hidden=true;LPK.el.style.display='none';LPK.el.innerHTML=''}}
-function lpkOpen(m,fast){LPK.m=m;LPK.fast=fast;try{if(document.pointerLockElement)document.exitPointerLock()}catch(e){}lpkDraw();try{SFX.ping&&SFX.ping()}catch(e){}}
+function lpkClose(){LPK.m=null;LPK.pin=null;if(LPK.el){LPK.el.hidden=true;LPK.el.style.display='none';LPK.el.innerHTML=''}}
+function lpkOpen(m,fast){LPK.m=m;LPK.fast=fast;LPK.pin=null;try{lpkHold();if(typeof keys==='object')for(const k in keys)keys[k]=false}catch(e){}try{if(document.pointerLockElement)document.exitPointerLock()}catch(e){}lpkDraw();try{SFX.ping&&SFX.ping()}catch(e){}}
 function lpkGo(){const m=LPK.m,f=LPK.fast;if(!m)return;lpkClose();try{if(m.gsel!==undefined)m.gsel=bdGrenPick()}catch(e){}
   LPK.pass++;try{netSend(m,f)}finally{LPK.pass--}if(m.t==='srbd')flash('Going across…');else if(m.t!=='qbask')flash('Going in…')}
 function lpkCancel(){if(!LPK.m)return;lpkClose();flash('Called off: you stay where you are.')}
@@ -64,7 +64,10 @@ addEventListener('keydown',e=>{try{if(!LPK.m||e.repeat)return;const tg=e.target;
 {const o=netSend;netSend=function(m,fast){try{if(!LPK.pass&&m&&(m.t==='srun'||m.t==='srbd'||m.t==='qbask')&&lpkOn()&&lpkWhat(m)){
       if(LPK.m)return;lpkOpen(m,fast);return}}catch(e){lrErr(e)}return o.apply(this,arguments)}}
 // the screen goes if the game does (leaving the galaxy, dying, docking)
-{const o=step;step=function(dt){const r=o.apply(this,arguments);try{if(LPK.m&&(!S||!S.player||!NET.cl||S.player.docked&&LPK.m.t!=='srun'||W&&W.dead))lpkClose()}catch(e){}return r}}
+// (Matt, 13 Dec 2026: "when the loadout screen comes on, stop moving my ship. It nearly crashed") while it is open your ship
+// holds still: no drift, no turn, whatever keys are held
+function lpkHold(){const p=W&&W.player;if(!p||LR||(S.player&&S.player.docked))return;const k=LPK.pin;if(!k||k.p!==p)LPK.pin={p,x:p.x,y:p.y,z:p.z,q:p.q?Object.assign({},p.q):null};else{p.x=k.x;p.y=k.y;p.z=k.z;if(k.q&&p.q)Object.assign(p.q,k.q)}p.vx=p.vy=p.vz=0;p.wx=p.wy=p.wz=0;p.thrusting=false}
+{const o=step;step=function(dt){if(LPK.m)try{lpkHold()}catch(e){}const r=o.apply(this,arguments);try{if(LPK.m)lpkHold()}catch(e){}try{if(LPK.m&&(!S||!S.player||!NET.cl||S.player.docked&&LPK.m.t!=='srun'||W&&W.dead))lpkClose()}catch(e){}return r}}
 // the dock's Pilot → Loadout: turn the screen back on (or off)
 {const o=bdLoadoutHtml;bdLoadoutHtml=function(){let h=o.apply(this,arguments);try{if(!LPK.m&&NET.cl){const on=lpkPref();
       h+=`<div class="act" style="justify-content:flex-start;margin-top:12px"><button class="btn sm${on?' pri':''}" type="button" data-act="lopick" title="Before boarding, wreck and ruin dives, service-door runs and drop zones">Show my loadout before fights on foot: ${on?'on':'off'}</button></div>`}}catch(e){}return h}}
