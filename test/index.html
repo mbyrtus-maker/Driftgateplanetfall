@@ -41164,7 +41164,7 @@ function fwDraw(H,rel,t){const Pl=H.Pl;if(!Pl||!Pl.props)return;if(!Pl._fw||Pl._
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'c34df94b61',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'09ac3432ff',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
@@ -48603,6 +48603,19 @@ function unsFree(H){const B=H.bd;if(!H.Pl||!B||B.down)return;const t=W.t;
 for(const ST of[BD_SHIP,BD_WRK]){const d=ST.def,o=d.onKey;d.onKey=function(H,c){if(c==='KeyK'&&H&&H.bd&&!H.panel){try{unsFree(H)}catch(e){lrErr(e)}return}return o.apply(this,arguments)}}
 // the line by the controls
 for(const ST of[BD_SHIP,BD_WRK]){const d=ST.def,o=d.bdHud;d.bdHud=function(H,c,SF){const r=o?o.apply(this,arguments):undefined;try{if(!H.panel&&H.bd&&!H.bd.down){c.textAlign='right';c.font=`500 11px ${SF}`;c.fillStyle='rgba(207,214,228,.55)';c.fillText('K · unstuck',VW-28,VH-12)}}catch(e){}return r}}
+
+// ==== The security console unseals the doors (Matt, 13 Dec 2026: "the security console when disabled doesn't unseal the
+// doors. I had to cut through all of them."; persistent test copy only)
+// An alarm (a failed hack, a robot, a tripwire) seals every door still shut (bdAlarm), and a sealed door is torch-only. Hacking
+// the security console shut the robots down and silenced the alarm, but left every sealed door sealed ("sealed doors stay
+// sealed", 691_boarding.js), so in a wreck or ruin walk you cut through every door after it. Now when the console goes down
+// each door the alarm sealed is unsealed: back to the lock it had (hack it, use the key, or the bulkhead opens when its
+// compartment is clear). A hull's lockdown doors (g.ld, 763_lockdown.js) are left to the lockdown's own end, which the silenced
+// alarm already brings and which puts each door back as it was. On the galaxy server the hack is worked by the server's copy
+// of the run, so the unsealed doors reach the pilot's screen with the next snapshot.
+{const o=bdHackKey;bdHackKey=function(H){const was=!!(H&&H.secDone);const r=o.apply(this,arguments);
+  try{if(H&&H.secDone&&!was&&H.gates&&H.bd){let n=0;for(const id in H.gates){const g=H.gates[id];if(g.sealed&&!g.open&&!g.ld){g.sealed=false;n++}}
+      if(n){H.Pl&&(H.Pl._nav=null);bdSay(H.bd,`Security console: ${bdRobots(H.bd).length||H.bd.foes.some(f=>f.k==='robot')?'the robots shut down, ':''}alarm silenced, ${n} sealed door${n>1?'s':''} unsealed`)}}}catch(e){lrErr(e)}return r}}
 
 //@src 17_main.js
 // ============================================================ main loop
