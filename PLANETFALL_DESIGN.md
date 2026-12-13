@@ -9686,3 +9686,9 @@ Matt: "Create gas fields that can be 'mined' as well with a gas extractor or gas
 
 ### Rigs on par with a hand-flown Heavy Miner (13 Dec 2026)
 Matt, on the rig rates above: "No automated running is advantage enough. It should be on par with the heavy miner." Both rigs now make 3.6 t a strategic tick, 1,296 t/h (was 1,800 ore and 2,160 gas), level with a Heavy Miner flown by hand (about 1,300 t/h with its trips home). They still beat every unattended source: 2.9x a roster miner (450 t/h), 3x a grade-1 Gas Extractor (432), 2.25x a corvette's four gas drones (576). Sites stay four times as rich and the silo 1,500 t. `src/persist/1494_rigyield.js` (`RY`).
+### The Freehold Escort's and Destroyer's helm views look over the bow (Matt, 13 Dec 2026; persistent test copy only)
+Matt saw the helm views out of a player faction's Escort, Destroyer and Carrier. He said yes to clearing the Escort and the Destroyer, "but just the view not the graphics of the bridge".
+
+From the Escort (`dz_marshal`), the hull's tower block and mast stood in the middle of the windows. From the Destroyer (`dz_arbiter`), the forward battery turret filled them. `1352_helmview.js` places the bridge so the hull ahead stays `HLV.tan` (about 6 degrees) below a standing eye, and on these two hulls that left the tower and the gun at eye level.
+
+`src/persist/1448_helmlift.js` uses `HLV_LIFT.tan` (0.28, about 15.6 degrees) for these two hulls only, so the bridge stands higher. From the Escort, the tower's roof and its mast now show low in the windows. From the Destroyer, only the battery's barrel and housing show over the sill. The Carrier and every other hull keep 1352's placement, and the room, consoles and crew are unchanged. Renders: `/mnt/project-files/caphelm/freehold_helms_after.png` (before: `freehold_*_helm.png`).
