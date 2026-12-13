@@ -7,15 +7,19 @@ import json,os,sys
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from pkit import pkit_run
 OUT=os.environ.get('DG_OUT')
-PROF="""(()=>{const el=$('company');el.hidden=false;coTab='profile';renderCompany();const b=$('coBody');return JSON.stringify({tiles:[...b.querySelectorAll('[data-arg^="hue:"]')].map(x=>[x.textContent.trim(),x.disabled,x.getAttribute('aria-pressed')]),slider:!!$('coHue'),note:(b.textContent.match(/(Five colours|Your old colour|Fixed now)[^.]*\\./)||[''])[0]})})()"""
+PROF="""(()=>{const el=$('company');el.hidden=false;coTab='profile';renderCompany();const b=$('coBody');return JSON.stringify({tiles:[...b.querySelectorAll('[data-arg^="hue:"]')].map(x=>[x.textContent.trim(),x.disabled,x.getAttribute('aria-pressed')]),slider:!!$('coHue'),note:(b.textContent.match(/(Seven colours|Your old colour|Fixed now)[^.]*\\./)||[''])[0]})})()"""
 async def body(K):
   G,Hh,chk=K.G,K.Hh,K.check
   async def GJ(js):return json.loads(await G(js))
   async def HJ(js):return json.loads(await Hh(js))
   # every tile stays well clear of every side's hue (30 degrees or more), Pearl is near-white
   d=await HJ("""(()=>{const sides=[...FAC_IDS.map(f=>FACTIONS[f].col),sideCol('brood'),sideCol('pirate'),sideCol('neutral')];const L=CPAL.map(t=>{const c=cpCol(t),h=hexHue(c);
-    const[r,g,b]=hexRGB(c),sat=Math.max(r,g,b)-Math.min(r,g,b);return[t.n,c,sat<.15?999:Math.min(...sides.map(s=>{const x=hexHue(s);return Math.abs(((h-x)%360+540)%360-180)}))]});return JSON.stringify(L)})()""")
-  chk('five tiles, each 30 degrees or more from every side (Pearl near-white)',len(d)==5 and all(x[2]>=30 for x in d),d)
+    const[r,g,b]=hexRGB(c),sat=Math.max(r,g,b)-Math.min(r,g,b),lum=x=>{const[a,b2,c2]=hexRGB(x);return .2126*a+.7152*b2+.0722*c2};
+    return[t.n,c,(sat<.15||lum(c)<.15)?999:Math.min(...sides.map(s=>{const x=hexHue(s),dh=Math.abs(((h-x)%360+540)%360-180);return dh>=30||lum(c)<=lum(s)*.6?999:dh}))]});return JSON.stringify(L)})()""")
+  chk('seven tiles, each 30 degrees of hue from every side or far darker (Brown), Pearl near-white, Black near-black, no Rose',len(d)==7 and all(x[2]>=30 for x in d) and not any(x[0]=='Rose' for x in d) and any(x[0]=='Brown' for x in d) and any(x[0]=='Black' for x in d),d)
+  # Forest is dark: far darker than the Brood's green, as well as 30+ degrees of hue from it
+  lum=await HJ("(()=>{const L=c=>{const[r,g,b]=hexRGB(c);return .2126*r+.7152*g+.0722*b};return JSON.stringify([L(cpCol(CPAL.find(t=>t.n==='Forest'))),L(sideCol('brood'))])})()")
+  chk('Forest is a dark green, well below the Brood\'s brightness',lum[0]<lum[1]*.6,lum)
   # the guest's company once had the slider's green (#47e154, 30 degrees past the Brood's)
   await Hh("(()=>{runAs('clipid1',()=>{devLedger(()=>{coDefault(S.player);S.player.credits+=200000})});const N=brSlot(S.pilots.clipid1,true);S.brands[N].col='#47e154';S.player&&0;return 1})()")
   await Hh("(()=>{S.cpT=0;return 1})()");await K.wait(7000)
@@ -23,7 +27,7 @@ async def body(K):
   chk('the old green moved to a free tile, with one re-pick allowed',h['tile'] is not None and h['re'] and h['col']!='#47e154',h)
   # the guest's Profile shows tiles, no slider
   p=await GJ(PROF)
-  chk('the Profile shows five colour tiles and no hue slider',len(p['tiles'])==5 and not p['slider'],p)
+  chk('the Profile shows seven colour tiles and no hue slider',len(p['tiles'])==7 and not p['slider'],p)
   if OUT:
     await K.wait(800)
     try:
@@ -44,7 +48,10 @@ async def body(K):
   await Hh("(()=>{delete S.brands[97];return 1})()")
   # a declared faction whose old colour was moved may pick once more, then it is fixed again
   r=await HJ("""(()=>{const P=S.pilots.clipid1,N=brSlot(P),B=S.brands[N],d0=P.decl;B.col='#47e154';delete B.cpRe;cpMigrate();P.decl=d0||{name:'Test Freehold'};const a=x=>coArg({name:'Clie Works',logo:0,design:1,hue:x,fees:feeOfDef()});let r1,r2;
-    runAs('clipid1',()=>{r1=coSave(S.player,a(298));r2=coSave(S.player,a(322))});const out={r1,r2,tile:(cpOf(B.col)||{}).n,re:!!B.cpRe};P.decl=d0;return JSON.stringify(out)})()""")
+    runAs('clipid1',()=>{r1=coSave(S.player,a(298));r2=coSave(S.player,a(222))});const out={r1,r2,tile:(cpOf(B.col)||{}).n,re:!!B.cpRe};P.decl=d0;return JSON.stringify(out)})()""")
   chk('after declaring: one re-pick (Magenta), then fixed',r['r1'].startswith('✓') and r['tile']=='Magenta' and not r['re'] and 'fixed' in r['r2'],r)
+  # a company that flew Rose (now gone) moves to a free tile with a re-pick
+  r=await HJ("(()=>{const P=S.pilots.clipid1,N=brSlot(P),B=S.brands[N];B.col='#e147a8';delete B.cpRe;cpMigrate();return JSON.stringify({tile:(cpOf(B.col)||{}).n,re:!!B.cpRe})})()")
+  chk('a company on the old Rose moves to a free tile, with a re-pick',r['tile'] is not None and r['re'],r)
   await K.ledger('after the colours')
 pkit_run(body)

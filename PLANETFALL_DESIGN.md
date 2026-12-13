@@ -9387,3 +9387,27 @@ Matt: "Company tab should open the company screen once its been created. The cur
 - An Officer running someone else's company has no company of their own, so their tab stays the setup page.
 - Matt: "The treasury buttons should duplicate in the new overview screen." Overview → Summary gets the same Deposit 10,000 / 50,000 and Withdraw 10,000 / 50,000 / all buttons under its tiles (the owner only, as on the Profile; same `cotr` action, run by the server).
 - Test: `tools/tests/persist_cotabopen.py` (a guest through the real galaxy server: setup page, Save and open the treasury, Identity → Profile, the tab and its key, Rename through the server, ledger exact).
+
+### A Forest tile for player factions (Matt, 12 Dec 2026; persistent test copy only)
+Matt: "Need a shade of forest green for the player factions as well". The colour tiles ("Company and faction colours: five tiles")
+gain a sixth, Forest #2e8049: hue 140, 48 degrees past the Brood's bright green (92) and 37 from Halcyon's teal (177), and far
+darker than the Brood's (about half its brightness), so it never reads as Brood. The same rules hold: one company per tile; off-set
+colours (such as the old slider's bright green) still move to a free tile with one re-pick, so a pilot moved off a bright green
+can choose Forest. Code: `src/persist/1316_copal.js`. Test: `tools/tests/persist_copal.py`.
+
+### Rose out, Brown and Black in (Matt, 12 Dec 2026; persistent test copy only)
+Matt: "Erase rose give me a brown and a black". The tiles are now Crimson, Magenta, Cobalt, Forest, Brown #6b4226, Black #1d1f24
+and Pearl. Brown's hue (about 24) is near Varkesh's orange (19), so it is held apart by brightness instead: a dark earth brown at
+about half Varkesh's (0.28 against 0.57) and far below the Unbound's khaki and the Compact's gold. Black is near-black, like Pearl
+near-white, so no hue applies. A company that held Rose moves to a free tile with one re-pick, as any off-set colour does. Black
+text on the dark screens is hard to read where a company's colour colours its name (a known cost of the tile Matt asked for).
+Code: `src/persist/1316_copal.js`. Test: `tools/tests/persist_copal.py`.
+
+### Storage: choose how many to store or load (Matt, 12 Dec 2026; persistent test copy only)
+Matt: "storage needs the number change as well right now its store 1 or store all". As on Fabricate ("The Fabricate screen
+holds still, and you choose how many to make"), each row of the Storage tab (your hangar or vault, an outpost's store, your own
+base's Depot store) has an amount box before Store and before Load, from 1 up to what you hold or what is stored; Store all and
+Load all stay. The box shares Fabricate's class, so the screen waits while you type, and Enter moves that amount. The server
+moves the amount through the same 'mv' action once, as "all" of exactly that many (the rest is set aside for that one call), so
+every rule on a move (a Lair's stash room, your hold's room, heavy kits, a rig raid, a colony's store) applies once, as for Store
+all, and the ledger stays exact. Code: `src/persist/1319_storqty.js`. Test: `tools/tests/persist_storqty.py`.
