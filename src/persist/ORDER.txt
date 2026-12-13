@@ -137,3 +137,4 @@
 1427_deckhole.js
 1430_unstuck.js
 1433_coopwalk.js
+1436_vaultgun.js
