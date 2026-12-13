@@ -131,4 +131,6 @@
 1412_lopick.js
 1415_srvdrone.js
 1418_bagkey.js
-1421_coopwalk.js
+1421_rigdeploy.js
+1424_drone4.js
+1427_coopwalk.js
