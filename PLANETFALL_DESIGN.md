@@ -9592,3 +9592,14 @@ Matt: "Extend an emp's effect to 30 seconds so people have more time to play the
 emplacement it downs stays down 30 s, giving the relay puzzle ("Shutting off an EMP'd robot") time to be played; a drone caught in
 the blast, yours included, is offline 30 s, the same as cameras already were (`STL.cam.empT`). The prompts, sparks and the
 server's hack window all read the one constant. The main game keeps 18 s.
+
+### A corvette with a main battery keeps its bridge cut out of the hull (Matt, 13 Dec 2026; persistent test copy only)
+After PR 199, Matt said "I thought this was fixed. Clearly not", with the same slabs across the spine gunner's seat, and "The view from the bridge was supposed to be changed as well". His Yeoman's spine Weapons Bay mounts the **main battery** (`cvo` `'mbc'`). `634_battmounts.js` draws such a corvette with its own `shipMesh` layer (`battCvMesh`: hull, pods, and the battery's pod trimmed for the gun). That layer sits outside `583_cvbridge.js`'s deck layer, so it answered first even on the bridge. The whole uncut hull came through the room, and `cvDeckMesh` never ran, so neither did 1406's deck fittings outside the windows. PR 199's tests and renders all used the default Weapons Bay gun, so they missed this case.
+
+`src/persist/1445_cvbattdeck.js` (graphics only):
+- Aboard your own corvette on the deck, a ship with a main battery goes to `cvDeckMesh` like any other, and each battery pod is trimmed the way `battCvPod` trims it.
+- The room's spot (`cvBrOff`) is chosen so that nothing ahead stands in front of the helm windows. It now also counts the battery's housing, which is taller than the pod and used to block the bow view.
+
+Checked by rendering a guest's Freehold corvette (declared faction; Weapons Bay with main battery and flak, Mining Bay, Intel Suite) on the server path. Before: slabs in the room, and a block filling the helm windows. After: a clear room, and the bow and battery low in the windows. Renders are in `/mnt/project-files/cvbridge/mbc_after_*.png`.
+
+The retest also turned up a flaky check in `persist_cvguest.py`: "the guest's reactor drains while cloaked". The cloak's drain (`eCap/120` per second, `568_cvconsole.js`) is smaller than a corvette's regen, in single-player too, so the meter only dips between syncs. The check now confirms that the drain runs for the guest's ship. `1409_cvguest.js` also runs that drain on the server (`cvguTick`), because the server's energy is what each sync hands back to the guest, so a long cloak with the guns firing can drain the reactor as it does in single-player.
