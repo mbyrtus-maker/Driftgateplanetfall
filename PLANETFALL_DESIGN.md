@@ -9798,6 +9798,7 @@ Helion and Kryon. Built in `src/persist/1520_coltypes.js`; test `tools/tests/per
   the colony's specialty output +50% (+100%) and its plate and conduit workshops twice as fast, and the owner's Depot crews within
   2 jumps mine 25% (50%) faster (off screen and in view). Real rock only. The AI powers still pick Forge first, so their Forge
   colonies get the output bonus too (a small lift for the powers; no war check run).
+*Superseded (Matt, 13 Dec 2026): ice worlds have no Riftstone mine, and Mercantile counts Kryon in its place: see "Riftstone stays a find in space" below.*
 - **Ice worlds' sites**: an Aurorite shaft (twice a deposit's size), a Riftstone mine (yields Riftstone, the contraband rock; the
   ledger counts it as Xenocrystal in the ground, 1 t each), a Helion vent and a Kryon vent (a vent's rig fuels itself on its gas).
   **Rock worlds** (Anvil is the only one) get two rich lodes (Ferrite, Cuprite or Iridium) at 2.5 times a deposit's size. All are
@@ -9815,6 +9816,13 @@ Matt: "Makers parts. Standard should only ever be grade 1 and should be loaded o
 - **Pace (one 10 h galaxy, strategic only):** lines at grade 3 or more at 10 h: maker trait lines 5 (7 before), standard lines 13 at S-series grade 3+ (20 at standard G3+ before, a grade lower now that standard is 0). Ledger exact.
 - Not changed: the unbranded ship systems ("Standard Drive G1" to "G5"), which are the hull's own grades, not makers' parts.
 
+### Riftstone stays a find in space: no mines on ice worlds (Matt, 13 Dec 2026; persistent test copy)
+Matt: "Remove rift stone mines from ice worlds. Those will remain rare space finds." Ice worlds keep the Aurorite shaft and the
+Helion and Kryon vents. The Mercantile rare-goods bonus now counts Aurorite, Helion and Kryon (the ice worlds' own rare goods);
+Riftstone a colony stocks no longer counts. The mine is still drawn from each world's seed and then left out, so the shaft and
+vents keep their places. A running galaxy loses its mines once on load (`xsNoMines`, booked through `devLedger` as the rock was
+added): the sites after a mine move up one index and their rigs follow; a rig on a mine is packed, its kit and silo (Riftstone
+included) to its owner's vault (a power's stores; else the system's debris). Riftstone already mined stays where it is.
 ### Lab world: R&D 20% faster (Matt, 13 Dec 2026)
 Matt: "Lab improve to 20%." A Lab world now speeds R&D at nearby makers by 20% at City and 40% at Metropolis (was 15% and 30%),
 keeping the doubling. Persistent copy only: `src/persist/1535_labbonus.js` sets `ROLE.lab.k=[.2,.4]` and rewords the role's line.
