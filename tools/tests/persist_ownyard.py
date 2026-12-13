@@ -110,6 +110,14 @@ async def body(K):
     await K.wait(1000)
   await Hh("(()=>{const R=S.stations['%s'];R.crew=(R.crew||[]).filter(c=>c.id!==9901);return 1})()"%sid)
   chk("a hired crew's marker is in your faction's colour",bool(cg) and cg['own']=='clipid1' and cg['col']==cg['me'],{'host':cw,'guest':cg})
+  # a guard drone flying with one of your miners carries its mother's owner and your colour (1349_shipcol.js)
+  dr=await HJ("(()=>{const w=WORLDS['%s'],m=w.ents.find(x=>x.alive&&x.mrKey==='S.%s');let d=null;inW(w,()=>{d=makeNPC('drone',m.side,'drone',1,{},m.home);d.mom=m;d.x=m.x+30;d.y=m.y;d.z=m.z;W.ents.push(d)});return JSON.stringify({id:d.id,fac:d.fac,mom:m.id})})()"%(sid,sid))
+  for _ in range(10):
+    dg2=await GJ("(()=>{const e=W.ents.find(x=>x.id===%s);return JSON.stringify(e?{fac:e.fac,own:e.scOwn,col:scCol(e),me:coCol(MP.pid)}:null)})()"%json.dumps(dr['id']))
+    if dg2 and dg2['own']:break
+    await K.wait(1000)
+  chk("a guard drone with your miner wears your faction's colour",bool(dg2) and dg2['fac']=='freehold' and dg2['own']=='clipid1' and dg2['col']==dg2['me'],{'host':dr,'guest':dg2})
+  await Hh("(()=>{const w=WORLDS['%s'],d=w.ents.find(x=>x.id===%s);if(d)d.alive=false;return 1})()"%(sid,json.dumps(dr['id'])))
   # a destroyer the guest owns arrives as the Freehold line too, whatever side it launched under (1313_fhrows.js)
   dd=await HJ("(()=>{const P=%s;let t;devLedger(()=>{t=makeDestroyer(P.sworn||'varkesh','%s',{},'clipid1')});const e=WORLDS['%s'].ents.find(x=>x.alive&&x.tok===t);return JSON.stringify({id:e&&e.id,side:t.side,tok:t.id})})()"%(HP,sid,sid))
   for _ in range(10):

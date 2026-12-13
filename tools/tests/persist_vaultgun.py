@@ -1,4 +1,4 @@
-# Vaulting lowers the gun (1436_vaultgun.js; Matt, 13 Dec 2026), through the real galaxy server: a guest goes into a wreck the
+# Vaulting lowers the gun (1442_vaultgun.js; Matt, 13 Dec 2026), through the real galaxy server: a guest goes into a wreck the
 # server runs for them (debris lines forced into the layout), stands at the debris and presses Space: the vault runs on the guest's
 # own screen, the gun and hands drop out of view (gone while over), come back up after landing, and the guest ends on the far side,
 # with the server's copy of the body following. Saves screenshots with DG_OUT=<folder>.

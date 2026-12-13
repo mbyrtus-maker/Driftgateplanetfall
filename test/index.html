@@ -41164,7 +41164,7 @@ function fwDraw(H,rel,t){const Pl=H.Pl;if(!Pl||!Pl.props)return;if(!Pl._fw||Pl._
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'f98eb59a44',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'4a289d548a',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
@@ -47874,7 +47874,11 @@ function akMark(n,tk){try{if(!n||n.isPlayer||n.rp||n.type!=='ship'||!tk)return;c
 // How: the server adds each such ship's owner to its row (after the row's last field, which older clients ignore). While the
 // overlay draws, each such ship flies a stand-in side 'fc:<side>:<colour>' that sideCol reads as the colour and hostile,
 // friendSide and the rest read as the real side; the real side is put back as soon as the overlay is drawn.
-function scOwnerOf(e){if(!e)return null;if(e.scOwn)return e.scOwn;if(e.rp)return e.rp;try{return frOwner(e)}catch(x){return null}}
+function scOwnerOf(e,d){if(!e||(d|0)>3)return null;if(e.scOwn)return e.scOwn;if(e.rp)return e.rp;if(e.isPlayer)return'me';if(e.role==='drone'&&e.mom&&e.mom!==e)return scOwnerOf(e.mom,(d|0)+1);try{return frOwner(e)}catch(x){return null}}
+// (Matt, 13 Dec 2026: "Also my drones and guard drones should get the color marker of my faction") A drone belongs to the
+// ship it guards (d.mom): a pilot's guard drones (08_world.js, 15_multiplayer_dev.js, 1409_cvguest.js) and the guard drones
+// a crew or miner carries in its kit (deployDrones). Its row takes its mother's owner, and the Freehold line when that owner
+// leads or flies for a declared faction, so its marker, radar dot and Contacts square are the faction's colour too.
 // (Matt, 13 Dec 2026: "my hired pilots aren't wearing my ship markers. They are using my ship graphics but not my markers.")
 // A company's hired crews (157_crews.js at a base, 304_crewruns.js on a run) fly fac P.faction, so they drew Freehold, but
 // carried no owner frOwner knows: they now carry their base's or run's pilot from the moment they spawn.
@@ -47882,7 +47886,8 @@ function scOwnerOf(e){if(!e)return null;if(e.scOwn)return e.scOwn;if(e.rp)return
 {const o=crSpawn;crSpawn=function(r){const r0=o.apply(this,arguments);try{if(r&&W)for(const e of W.ents)if(e.crRun===r.id&&!e.scOwn)e.scOwn=r.pid||'me'}catch(x){}return r0}}
 function scCol(e){try{if(!e||e.fac!=='freehold'||e.side==='pirate'||e.side==='brood')return null;const k=scOwnerOf(e);if(!k)return null;const P=xPilotOfKey(k),F=P&&facFounder(P),key=F?pkeyOf(F):k;return coCol(key)}catch(x){return null}}
 function scReal(s){return typeof s==='string'&&s.startsWith('fc:')?s.slice(3,s.lastIndexOf(':')):s}
-{const o=shipRow;shipRow=function(e,full){const r=o.apply(this,arguments);try{if(full&&NET.host&&e&&!e.isPlayer&&r[2]==='freehold'){const k=scOwnerOf(e);if(k)r[25]=k}}catch(x){}return r}}
+{const o=shipRow;shipRow=function(e,full){const r=o.apply(this,arguments);try{if(full&&NET.host&&e&&!e.isPlayer&&e.side!=='pirate'&&e.side!=='brood'){const k=scOwnerOf(e);if(k){
+  if(r[2]!=='freehold'&&e.role==='drone'){const P=xPilotOfKey(k);if(P&&P.faction==='freehold')r[2]='freehold'}if(r[2]==='freehold')r[25]=k}}}catch(x){}return r}}
 {const o=applySnap;applySnap=function(m){const r=o.apply(this,arguments);try{const w=LW;if(w&&m&&m.sid===w.sid&&w.pup&&m.e)for(const q of m.e)if(q.length>25&&q[25]){const e=w.pup[q[0]];if(e)e.scOwn=q[25]}}catch(x){console.error(x)}return r}}
 {const o=sideCol;sideCol=function(s){if(typeof s==='string'&&s.startsWith('fc:'))return s.slice(s.lastIndexOf(':')+1);return o.apply(this,arguments)}}
 {const o=hostile;hostile=function(a,b){return o.call(this,scReal(a),scReal(b))}}
@@ -48785,6 +48790,26 @@ function srmAct(R,M,m){const H=LR,X=srmR(R,M),c=M.c;
 // the storyline's how-to lines name F
 A2_HOW.ii_walk=P=>[`Land beside a ruin you have found and press ${kb('act')} to go in on foot. Pick up a find and carry it out to your ship. With a friend: whoever goes in first, the other comes within 1.5 km and presses ${kb('act')} to follow.`,''];
 A2_HOW.iii_board=P=>[`Beside a wreck you have found, press ${kb('act')} to go aboard on foot, pick up its salvage and carry it out to your ship. Counts when you bring it out.`,''];
+
+// ============================================================ An EMP lasts 30 seconds (Matt, 13 Dec 2026; persistent galaxy only)
+// Matt: "Extend an emp's effect to 30 seconds so people have more time to play the deactivate puzzle". The EMP grenade's knockdown
+// (BRD.gren.empT, 18 s in the main game) now lasts 30 s: a security robot or heavy laser emplacement it downs stays down 30 s, so
+// the relay puzzle (1172_robothack.js) has time to be played; a drone caught in it (yours too) is offline 30 s, as cameras already
+// were (STL.cam.empT). Every message, the sparks and the server's hack window read the same constant, so nothing else changes.
+BRD.gren.empT=30;
+
+// ==== The security console unseals the doors (Matt, 13 Dec 2026: "the security console when disabled doesn't unseal the
+// doors. I had to cut through all of them."; persistent test copy only)
+// An alarm (a failed hack, a robot, a tripwire) seals every door still shut (bdAlarm), and a sealed door is torch-only. Hacking
+// the security console shut the robots down and silenced the alarm, but left every sealed door sealed ("sealed doors stay
+// sealed", 691_boarding.js), so in a wreck or ruin walk you cut through every door after it. Now when the console goes down
+// each door the alarm sealed is unsealed: back to the lock it had (hack it, use the key, or the bulkhead opens when its
+// compartment is clear). A hull's lockdown doors (g.ld, 763_lockdown.js) are left to the lockdown's own end, which the silenced
+// alarm already brings and which puts each door back as it was. On the galaxy server the hack is worked by the server's copy
+// of the run, so the unsealed doors reach the pilot's screen with the next snapshot.
+{const o=bdHackKey;bdHackKey=function(H){const was=!!(H&&H.secDone);const r=o.apply(this,arguments);
+  try{if(H&&H.secDone&&!was&&H.gates&&H.bd){let n=0;for(const id in H.gates){const g=H.gates[id];if(g.sealed&&!g.open&&!g.ld){g.sealed=false;n++}}
+      if(n){H.Pl&&(H.Pl._nav=null);bdSay(H.bd,`Security console: ${bdRobots(H.bd).length||H.bd.foes.some(f=>f.k==='robot')?'the robots shut down, ':''}alarm silenced, ${n} sealed door${n>1?'s':''} unsealed`)}}}catch(e){lrErr(e)}return r}}
 
 // Vaulting lowers the gun (Matt, 13 Dec 2026: "When vaulting animate the gun and hands disappearing and coming back up with the
 // gun on the other side"). Space over debris (793_trav.js) sets H.vlt for WT.vaultT s; until now the view swapped straight to two
