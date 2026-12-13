@@ -17,7 +17,7 @@
 // HF.sync ms, so the guest's targeting, lock ring and missiles agree with the server. That also fixes the other aggro sources
 // for guests (running from customs, a refused tribute, a planetfall gate launch).
 const HF={need:3,gap:.75,forget:20,foeT:90,sync:1000};
-let HF_MUTE=0,HF_CUR=null;
+let HF_MUTE=0,HF_CUR=null,HF_SKIP=0;
 function hfOn(){return!!S&&!S.unb&&!S.training}
 function hfKey(k){return!k||isMe(k)?'me':k}
 // the pilot key of a pilot's own ship entity ('me' for the host's own), or null
@@ -35,7 +35,7 @@ function hfShipName(e,kind){try{if(kind==='ind')return`independent pilot${e.pnam
 function hfFoe(e,k){const F=e&&e.hfFoe;if(!F||!k)return false;const t=F[hfKey(k)];return!!t&&t>S.T}
 // standHit is muted while a pilot's first hits on a ship are being forgiven
 {const o=standHit;standHit=function(){if(HF_MUTE)return;return o.apply(this,arguments)}}
-{const o=dmgRec;dmgRec=function(e,src,at,d){
+{const o=dmgRec;dmgRec=function(e,src,at,d){if(HF_SKIP)return o.apply(this,arguments);
   let k=null,P=null,kind=null;try{if(hfOn()&&!NET.cl&&d>0&&e){k=at&&at.gk?at.gk:at&&at.src&&at.src.rp?at.src.rp:src==='player'?'me':null;P=k?xPilotOfKey(k):null;kind=P?hfKind(e,k):null;
     if(kind==='pow'&&(P.sworn||pilotHostile(P,e.side)))kind=null}}catch(err){kind=null}
   if(!kind)return o.apply(this,arguments);

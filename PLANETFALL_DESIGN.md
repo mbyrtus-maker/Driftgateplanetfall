@@ -9453,3 +9453,14 @@ like the weapons bay, comes with a gunner (AI) or manned. The pilot can go back 
 - Code: `src/persist/1325_cvlaunch.js`. Test (galaxy server path): `DG_PERSIST=1 python3 tools/tests/persist_cvlaunch.py
   $PWD/test/index.html` (all checks pass; its "no errors" check fails on two 404s that the unchanged build shows too).
   `tools/tests/mp_cvbaytorp.py` is removed (it tested the superseded bay torpedoes on the key).
+
+### Criminals, and any ship that goes for you, can be locked at once (Matt, 13 Dec 2026)
+Matt: "Criminals or people that will attack players on sight shoudl automatically be targeted as hostiles. I had one attack me again and could not lock things its very frustrating." Persistent test copy only (`src/persist/1346_atklock.js`, test `tools/tests/persist_atklock.py`, passes over the faked link and on the real galaxy server with `DG_PERSIST=1`).
+
+**Why the lock failed.** Lock (`lockable`), the T list and missiles ask whether a ship's *side* is hostile to you. A wanted outlaw flies on the side of the power whose letter of marque it holds (40% of them, `OUT.marqP`) or the Unbound's. A Cutthroat or Duelist hunts any pilot whatever their standing, so an outlaw under Halcyon's flag went for a pilot who stood well with Halcyon, and that pilot's screen saw a friendly Halcyon ship. Its rounds also passed through the pilot (shots test the side too), so it chased and fired without landing a hit. A ship that fired on a pilot without its side being hostile (an independent, crossfire) was the same: only the pilot's own third hit (`1289_hitflip.js`) turned a ship hostile.
+
+**Now, on the server:**
+- An outlaw and its wingmen are always hostile to every pilot: lockable and in the T list from the moment they're seen. The power whose flag it flies stays friendly.
+- A ship that has a pilot as its AI target and counts them hostile (an outlaw: any pilot it targets), or that hits a pilot with anything (guns, missiles, lasers, its drones), is hostile to that pilot at once, for 90 s after its last shot: lockable, its rounds land, and it fights.
+- Your fire back at a ship that went for you, when its side isn't otherwise hostile to you, costs no standing, sets no aggro and isn't counted toward a third hit. Fighting a side that is hostile to you works as before.
+- Guests get these ships in the list the server already sends each second, so their lock agrees with the server.
