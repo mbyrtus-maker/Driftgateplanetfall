@@ -9895,3 +9895,15 @@ Matt, picking from four suggestions: "2 - Vantium on jungle. Ocean should produc
   with the ledger exact every hour and no errors. No war check: the powers rarely hold gas colonies; their ocean colonies farm more
   Food (a small lift for whoever founds on ocean worlds). Note: the pkit "no errors" check fails on two 404s during the guest's join,
   on main as well (persist_coltypes.py shows the same), not from this change.
+
+### World role numbers tuned (Matt, 13 Dec 2026; persistent copy)
+After "World roles rebalanced" showed the two credit roles paying 30 to 80 times what the goods roles make, Matt took the
+suggested numbers ("Go with yours"), in `src/persist/1544_colroles.js`: Smugglers' Haven tax x1.2 (x1.4), was x1.5 (x2); Bazaar
+luxury trade 70 (140) cr per thousand people an hour per rare good, was 180 (360); Forge colony output +150% (+300%), was +50%
+(+100%); Farm Food x3 (x5), was x2 (x3); Refinery batches of 4 (6) of each cell a tick, with room for 240 Fuel Cells, 160 Plasma
+Cells and 80 Catalyst (505's stop at 60/40/20), still only from the gas in its store. Lab unchanged (parts 15% (30%) cheaper).
+Like for like now (`tools/colrole_bench.js`, cells stocked at 20 so a Refinery's caps aren't already full), per hour on top of
+base tax (60k cr City, 180k Metropolis): Haven +12k cr (+72k); Bazaar with all three rare goods +10.5k cr (+50k to +63k); Forge
++75 t ore, about 1,200 cr (+360 t, about 5,800 cr); Farm +80 Food, about 1,600 cr (+190, about 3,800 cr); Refinery 140 Fuel and
+60 Plasma Cells, about 8,000 cr of cells (220 Fuel, 72 Plasma, 60 Catalyst, about 14,500 cr), made from its own pumped gas. The
+credit roles still pay more (colony tax is large), now 2 to 10 times rather than 30 to 80.
