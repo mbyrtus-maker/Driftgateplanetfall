@@ -75,6 +75,8 @@ function cvguProMirror(P){const Q=(MP.cvpro||{})[curPid()];P.cvProQ=Q?{t:Q.t,sid
 // ---- the server, every frame: each guest corvette's tender, troops, Prospector, Intel and miners' count
 function cvguTick(dt){if(!NET.host||!S||!S.pilots||!W)return;for(const pid in MP.rp){const e=MP.rp[pid],P=S.pilots[pid];if(!e||!P||!e.alive||P.cls!=='corvette'||P.docked||!W.ents.includes(e))continue;
   runAs(pid,()=>{
+    // the cloak drains the pilot's reactor on the server too (the server's energy is what each sync hands back to the guest)
+    if(e.stealth)cvStealthTick(dt);
     // troops land on the pilot's locked capital (the lock reaches the server as 'cvtg')
     if(cvHas(P,'troops')){const T=cvgLock(e),oT=W.tgt,oB=W.cvB,wasP=e.isPlayer;MP.cvB=MP.cvB||{};W.tgt=T&&T.type==='ship'?{kind:'ship',ref:T}:null;W.cvB=MP.cvB[pid]||{t:0};e.isPlayer=true;
       try{cvTroops(e,dt)}finally{MP.cvB[pid]=W.cvB;W.cvB=oB;W.tgt=oT;e.isPlayer=wasP}}

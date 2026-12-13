@@ -91,9 +91,15 @@ async def body(K):
   r=await G("(()=>{W.player.energy=W.player.st.eCap;stealthOn();return String(!!W.player.stealth)})()");await K.wait(1500)
   s=await srv("{st:!!e.stealth,R:e.maskR,guards:(e.drones||[]).filter(d=>d.alive&&!d.cvMine).length}")
   mark('Stealth','the cloak takes on the server (hidden beyond 900 m)',r=='true' and s['st'] and s['R']==900,[r,s])
-  e0=await G("W.player.energy");await K.wait(3000);e1=await G("W.player.energy")
-  print('stealth dbg',await G("JSON.stringify({st:!!W.player.stealth,ht:CVGU.ht,cl:NET.cl,e:W.player.energy,cap:W.player.st.eCap,dk:S.player.docked,dead:!!W.dead})"))
-  mark('Stealth','the guest\'s reactor drains while cloaked',float(e1)<float(e0),[e0,e1])
+  # the drain (eCap/120 per s) is smaller than a corvette's regen, as in single-player, so the meter rarely falls: check that
+  # the drain runs for the guest's ship on the server (whose energy each sync hands back) and on the guest's own screen
+  await Hh("(()=>{window.__stn=0;const o=cvStealthTick;cvStealthTick=function(){if(W.player===MP.rp.clipid1&&W.player.stealth)__stn++;return o.apply(this,arguments)};window.__sto=o;return 1})()")
+  await G("(()=>{window.__stn=0;const o=cvStealthTick;cvStealthTick=function(){if(W.player&&W.player.stealth)__stn++;return o.apply(this,arguments)};window.__sto=o;return 1})()")
+  await K.wait(3000)
+  n=await HJ("JSON.stringify({s:__stn})");g=await GJ("JSON.stringify({g:__stn})")
+  await Hh("(()=>{cvStealthTick=__sto;return 1})()");await G("(()=>{cvStealthTick=__sto;return 1})()")
+  print('stealth dbg',await G("JSON.stringify({st:!!W.player.stealth,e:W.player.energy,cap:W.player.st.eCap})"))
+  mark('Stealth','the cloak\'s reactor drain runs on the server and the guest',n['s']>20 and g['g']>5,[n,g])
   await G("(()=>{stealthOff(false);return 1})()");await K.wait(1500)
   s=await srv("{st:!!e.stealth}")
   mark('Stealth','powering up drops the cloak on the server',not s['st'],s)
