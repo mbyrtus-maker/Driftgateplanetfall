@@ -9563,3 +9563,25 @@ drones, built from plate, wire and coil as before, so the ledger is untouched. A
 the usual drone price. The corvette's Hangar (2 drones a drone berth, 4 with both berths) is unchanged. `src/persist/1424_drone4.js`;
 test `tools/tests/persist_server_drone4.js` (guest on the galaxy server, every hull, and the AI's kits). No war check run yet:
 more and stronger escort drones on the powers' miners and haulers may move the Brood's share.
+
+### The corvette's upper deck: crew bunks and the captain's quarters (13 Dec 2026)
+Matt: "Add a ladder in the corvette that goes up into a crew bunk room with a door at the end that is private quarters for the
+captain (make it a small console desk comfy quarters on the ship." and "And a window that sees outside". Persistent copy only
+(`src/persist/1450_cvupdeck.js`); graphics and the bridge walk, nothing on the server or in the save.
+- **The ladder** stands on the bridge aft of the gunner's station on the hatch side (x 2.05, z -3.55 in the room's frame), up
+  through a hatch cut in the deckhead (the bridge mesh's triangles there are cut back to the hatch's edge, `cvUpCut`). F at its
+  foot climbs (1.5 s: to the rungs, up, a turn and a step off at the top); F at the top climbs back down.
+- **The crew deck** sits on the bridge's deckhead (floor 3.4 m up, 2.45 m high, 7 m wide, 12.6 m long), in the same frame and
+  the same mesh as the bridge. Aft of the partition, the **bunk room**: five two-tier bunks (ten berths) with curtains, reading
+  lamps, shelves and a step ladder each, lockers by the hatch and by the door, a notice screen, the hatch behind a rail open to
+  the aisle. A sliding door (open) in the partition leads forward into the **captain's quarters**: a bed with a headboard,
+  nightstand and lamp; a console desk with two screens and a chair (F opens the corvette's console, every tab); an armchair
+  and side table; a rug, a shelf with books and a model, a picture, a plant, a wardrobe; and a **wide window** forward with a
+  cushioned seat under it, looking out over the bridge roof and the bow (the hull drawn round you is cut clear of the upper
+  rooms: `cvDeckMesh`'s box is raised while it builds).
+- Every line builds it in its bridge's own colours and lamp style (Halcyon ring lamps, Varkesh strips and window braces,
+  Ostrova crystal lamps and a lattice window, the Brigand's bare bulbs, the Matron's glowing sacs and grown lockers).
+- Upstairs has its own walls and furniture to walk round (`CVUP.solid`, the partition's door), and the station labels show only
+  the room you are in. The leave-seat key still takes the helm from anywhere.
+- Test: `DG_PERSIST=1 CHROME=… python3 tools/tests/persist_cvupdeck.py $PWD/test/index.html` (a guest on the galaxy server,
+  five lines: climb, walk through the door, the partition holds, the desk console, climb down, the server unchanged).
