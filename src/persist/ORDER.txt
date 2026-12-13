@@ -132,3 +132,4 @@
 1415_srvdrone.js
 1418_bagkey.js
 1421_rigdeploy.js
+1424_drone4.js
