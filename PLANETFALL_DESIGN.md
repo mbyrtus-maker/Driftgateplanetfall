@@ -9558,3 +9558,11 @@ drones, built from plate, wire and coil as before, so the ledger is untouched. A
 the usual drone price. The corvette's Hangar (2 drones a drone berth, 4 with both berths) is unchanged. `src/persist/1424_drone4.js`;
 test `tools/tests/persist_server_drone4.js` (guest on the galaxy server, every hull, and the AI's kits). No war check run yet:
 more and stronger escort drones on the powers' miners and haulers may move the Brood's share.
+
+### Hack practice consoles in the hotel room and private quarters (Matt, 13 Dec 2026; persistent test copy only)
+Matt: "Add in the hotel room and private quarters rooms a console to practice different hacks, so you can understand how the door / alarm / robot hacks all work." `src/persist/1433_hackpract.js`.
+- **Where:** the hotel room's console gets a third choice, Hack practice (key 3); a Depot's or Station's Quarters gets a Hack practice console of its own against the far wall (clear of doors and furniture); a Lair's quarters console now asks Company screen (1) or Hack practice (2).
+- **What:** every hack a run has, with the run's own rules and nothing at stake: Door lock, Alarm panel and Security console (the symbol code: BRD.hack lengths and tries per tier; the security console a tier harder), Robot service port (the relay grid: RBH presses, spare moves and the 14 s wake clock, which here only tells you if you beat it), and Torch cut (trace a plain lock's square or a sealed door's frame at BRD.torch speed and tolerance, with the mouse held). A tier picker (1 to 3) and kit toggles (Hacking kit, the CIPHER hacker drone, Plasma torch) change it as they would on a run. Each screen says what the hack does on a run and what a failure costs; "Give up: show me" reveals the code or one relay answer. A per-kind tally (wins, fails, best time) lasts for the session.
+- **Nothing reaches the galaxy:** it runs on the pilot's own screen; no state, no credits, no save. The only message to the server is the story tag on a win.
+- **Story:** Act I gets "Crack a hack at a practice console (a hotel room's console or your quarters)", 300 XP, after the hotel room step; a guest's win is sent with the walk tag `hackp` (1079_hotelstreet.js's `stwalk`).
+- Test: `tools/tests/persist_hackpract.py` (a guest on the real galaxy server: hotel and a station's Quarters, every hack won and lost, the story step counted).
