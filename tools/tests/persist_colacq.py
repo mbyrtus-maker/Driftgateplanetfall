@@ -44,8 +44,8 @@ async def body(K):
   s=await HJ(f"(()=>{{const c=coById({ia});return JSON.stringify({{o:c.owner,pid:c.pid,st:c.store,loy:c.loy,t:Math.floor(S.econ.treasury.co_clipid1),v:Math.floor(S.econ.treasury.varkesh)}})}})()")
   K.check('bought: the colony is the guest\'s company\'s',s['o']=='player' and s['pid']=='clipid1',s)
   K.check('its store stays with it',s['st'].get('plate',0)>=80 and s['st'].get('food',0)>=50,s['st'])
-  K.check('the price left the company treasury',t0-s['t']==pr,[t0,s['t'],pr])
-  K.check('and reached Varkesh\'s treasury',s['v']-v0>=pr,[v0,s['v'],pr])
+  K.check('the price left the company treasury (give or take upkeep in the same seconds)',abs((t0-s['t'])-pr)<pr*.01,[t0,s['t'],pr])
+  K.check('and reached Varkesh\'s treasury',abs((s['v']-v0)-pr)<pr*.02,[v0,s['v'],pr])
   K.check('loyalty kept at least Content',s['loy']>=40,s['loy'])
   e=await K.G("(coErr&&coErr!=='Working…'?coErr:'')||dockErr||''");K.check('the guest is told',e.startswith('✓') or 'yours' in e.lower(),e)
   # the guest's own colony list shows it
@@ -68,7 +68,7 @@ async def body(K):
   s=await HJ(f"(()=>{{const c=coById({ib});return JSON.stringify({{o:c.owner,pid:c.pid,inf:S.pilots.clipid1.decl.inf,t:Math.floor(S.econ.treasury.co_clipid1),h:Math.floor(S.econ.treasury.halcyon)}})}})()")
   K.check('it is the guest faction\'s',s['pid']=='clipid1',s)
   K.check('Influence paid once',abs((i0-s['inf'])-inf)<2,[i0,s['inf'],inf])
-  K.check('compensation paid once, to Halcyon',t0-s['t']==comp and s['h']-h0>=comp,[t0,s['t'],h0,s['h'],comp])
+  K.check('compensation paid once, to Halcyon',abs((t0-s['t'])-comp)<comp*.02 and abs((s['h']-h0)-comp)<comp*.05,[t0,s['t'],h0,s['h'],comp])
   st=await J("(()=>{const A=ACTS.find(a=>a.n===6),s=A.steps.find(x=>x[0]==='vi_acq');return JSON.stringify({has:!!s,v:s?stStepVal(S.player,s):null,how:A2_HOW.vi_acq?A2_HOW.vi_acq(S.player)[0]:''})})()")
   K.check('Act VI has the step, and it counts for the guest',st['has'] and st['v'] and st['v']['ok'] and 'Buy it' in st['how'],st)
   # the AI: Varkesh holds C, buys the independent colony from the Compact
