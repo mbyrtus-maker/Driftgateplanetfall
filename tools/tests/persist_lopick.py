@@ -24,6 +24,10 @@ async def body(K):
   s=json.loads(await K.Hh("JSON.stringify({runs:Object.keys(SRUN)})"))
   K.check('F at the wreck opens the loadout over the game (Go in on screen), and the server starts nothing yet',g['open'] and g['goVis'] and 'wreck' in g['title'] and g['btn']>5 and not g['LR'] and s['runs']==[],[g,s])
   if SHOT:await K.C.screenshot(path=SHOT)
+  await K.G("(()=>{const p=W.player;p.vx=120;p.vz=-80;window.__p0=[p.x,p.z];return 1})()")
+  await K.C.keyboard.down('KeyW');await K.wait(1500);await K.C.keyboard.up('KeyW')
+  r=json.loads(await K.G("(()=>{const p=W.player;return JSON.stringify({v:Math.hypot(p.vx,p.vy,p.vz),d:Math.hypot(p.x-__p0[0],p.z-__p0[1]),open:!!LPK.m})})()"))
+  K.check('while the screen is open the ship holds still, even with W held',r['v']<1 and r['d']<2 and r['open'],r)
   # pick another weapon on the screen (a real click): it reaches the server's pilot
   nw=json.loads(await K.G("JSON.stringify(BRD.wpnOrder.find(k=>k!==bdFoot().wpn))"))
   await K.C.click(f'#lpkPick [data-lpk="lo"][data-arg="w:{nw}"]');await K.wait(2000)
