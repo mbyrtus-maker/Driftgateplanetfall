@@ -10011,3 +10011,9 @@ Matt: "Brood nests, need to be able to target and lock them." Nests (466_creep.j
 - The HUD's target panel reads "Brood nest", the planet, its health (from the server's `w.nh`), range and the missile lock row.
 - A guest's missile names the nest (`nest:<sid>:<i>`); the server resolves it in the guest's world, launches, and the missile homes on it. A missile, torpedo or swarm burst within its blast radius + 40 m of a nest burns that nest for the missile's damage, with the same burn-back (creep −0.05), 30-minute regrowth, feed and +3 neutral standing as shots, credited to the pilot who fired. A burned nest drops out of the list, so the target clears.
 - Nothing is made or moved (ledger untouched). Test: `tools/tests/persist_nesttgt.py` (real galaxy server).
+
+### Brood nests spit acid and call for help (Matt, 14 Dec 2026; persistent test copy only)
+Matt: "Brood nests should probably call for help and also have some defense of their own." `src/persist/1562_nestdef.js`, on the server:
+- **Defence:** a live nest spits a glob of acid at the nearest pilot's ship within 1,300 m that it has a clear line to over the ground, every 2.2 s (±15%), 22 damage, 520 m/s, aimed ahead. It is an ordinary Brood shot, so hills stop it and it can be dodged.
+- **Call for help:** when a nest loses health (shots, missiles, torpedoes), it screams, at most once per planet every 40 s. Up to 4 Brood warships already in that system (combat roles) turn on the pilot nearest the nest and hunt them for 75 s; while the pilot is out of their sight on the surface they fly to the planet's gate and through it. **Who answers (Matt chose "Real Brood ships nearby"):** only real Brood ships; no ship is made, so with none in the system, nobody comes (the economy rule). The pilot is told either way ("☣ A Brood nest on … screams: …").
+- Nothing is made or moved (ledger exact). Test: `tools/tests/persist_nestdef.py` (real galaxy server).
