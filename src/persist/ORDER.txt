@@ -193,3 +193,4 @@
 1664_bnboom.js
 1667_strainbook.js
 1670_gfxfx2.js
+1673_gfxships.js

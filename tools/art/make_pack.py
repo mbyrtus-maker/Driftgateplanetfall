@@ -169,6 +169,138 @@ h=hull();pack['tex']['hull']={'w':256,'h':256,'wrap':'repeat','mean':round(float
 bm=boom2();pack['tex']['boom']={'w':512,'h':512,'frames':[4,4],'premul':1,'png':png(bm,'RGBA')}
 fa=fxatlas();pack['tex']['fx']={'w':FR*GRID,'h':FR*GRID,'cells':[c[0] for c in FX_CELLS],'grid':[GRID,GRID],'premul':1,'png':png(fa,'RGBA')}
 Image.fromarray(fa,'RGBA').save('/tmp/art_fx.png')
+# ---- graphics phase 3 (Matt, 14 Dec 2026): ships and stations. Each side its own hull plating (a grey multiplied over the hull's
+# colours, laid on from the model's own coordinates by src/persist/1673_gfxships.js), packed three sides to a texture:
+#   hullA: r Halcyon (clean pale panels), g Varkesh (heavy armour plates), b Ostrova (industrial ribbed plating)
+#   hullB: r the Unbound (scuffed scrap patches), g the Freehold and every other civil hull (riveted courses), b the Brood (chitin and veins)
+#   hullL: lights. r steady panel lights and strips, g running lights (they blink, in the side's colour), b rows of station windows
+# All tileable, 256 px, drawn here from noise and rectangles (original work).
+HN=256
+G3=np.random.default_rng(1673)
+def _rect(img,x0,y0,x1,y1,f,mul=True):
+  # a wrapped rectangle
+  ys=np.arange(y0,y1)%HN;xs=np.arange(x0,x1)%HN
+  if mul:img[np.ix_(ys,xs)]*=f
+  else:img[np.ix_(ys,xs)]=f
+def _panels(cols,rows,maxw,maxh,rng):
+  owner=-np.ones((rows,cols),int);out=[];k=0
+  for y in range(rows):
+    for x in range(cols):
+      if owner[y,x]>=0:continue
+      w=min(1+int(rng.integers(0,maxw)),cols-x);h=min(1+int(rng.integers(0,maxh)),rows-y)
+      while w>1 and (owner[y:y+h,x:x+w]>=0).any():w-=1
+      while h>1 and (owner[y:y+h,x:x+w]>=0).any():h-=1
+      owner[y:y+h,x:x+w]=k;out.append((x,y,w,h));k+=1
+  return out
+def _scratch(img,n,rng,lo=.8,hi=1.12,L=(8,40)):
+  for _ in range(n):
+    x,y=rng.uniform(0,HN,2);a=rng.uniform(0,np.pi);l=rng.uniform(*L);f=rng.uniform(lo,hi)
+    for t in np.arange(0,l,.7):img[int(y+np.sin(a)*t)%HN,int(x+np.cos(a)*t)%HN]*=f
+def hull_halcyon():
+  img=np.ones((HN,HN));c=HN//4
+  for (x,y,w,h) in _panels(4,4,2,2,G3):
+    x0,y0,x1,y1=x*c,y*c,(x+w)*c,(y+h)*c;_rect(img,x0,y0,x1,y1,.975+.05*G3.random())
+    # a soft sheen down each panel, a hairline seam and its lit edge
+    for r in range(y0,y1):img[r%HN,x0:x1]*=1.02-.04*(r-y0)/(y1-y0)
+    _rect(img,x0,y0,x1,y0+1,.72);_rect(img,x0,y0,x0+1,y1,.72);_rect(img,x0,y0+1,x1,y0+2,1.05);_rect(img,x0+1,y0,x0+2,y1,1.04)
+    if G3.random()<.35:  # a flush access hatch
+      hx,hy=x0+c//4,y0+c//4;hw,hh=c//2,c//3
+      _rect(img,hx,hy,hx+hw,hy+1,.86);_rect(img,hx,hy+hh,hx+hw,hy+hh+1,.86);_rect(img,hx,hy,hx+1,hy+hh,.86);_rect(img,hx+hw,hy,hx+hw+1,hy+hh+1,.86)
+  img*=.985+.03*fbm(HN,G3,3,3);return img
+def hull_varkesh():
+  img=np.ones((HN,HN));c=HN//8
+  for (x,y,w,h) in _panels(8,8,3,2,G3):
+    x0,y0,x1,y1=x*c,y*c,(x+w)*c,(y+h)*c;_rect(img,x0,y0,x1,y1,.86+.22*G3.random())
+    # a deep seam, a bevel lit from the top left, shadowed bottom right
+    _rect(img,x0,y0,x1,y0+3,.5);_rect(img,x0,y0,x0+3,y1,.5);_rect(img,x0+3,y0+3,x1,y0+5,1.14);_rect(img,x0+3,y0+3,x0+5,y1,1.1)
+    _rect(img,x0+3,y1-2,x1,y1,.84);_rect(img,x1-2,y0+3,x1,y1,.86)
+    # bolts along the plate's edge
+    for bx in range(x0+9,x1-5,12):
+      for by in (y0+9,y1-7):
+        if by>y0+6:_rect(img,bx,by,bx+3,by+3,.6);_rect(img,bx,by,bx+1,by+1,1.5)
+  _scratch(img,26,G3,.78,1.15,(10,46))
+  img*=.9+.16*fbm(HN,G3,4,5);return img
+def hull_ostrova():
+  img=np.ones((HN,HN));c=HN//4;yy,xx=np.mgrid[0:HN,0:HN]
+  for (x,y,w,h) in _panels(4,4,2,1,G3):
+    x0,y0,x1,y1=x*c,y*c,(x+w)*c,(y+h)*c;r=G3.random();ys=np.arange(y0+4,y1-3)%HN;xs=np.arange(x0+4,x1-3)%HN
+    if r<.55:img[np.ix_(ys,xs)]*=(1+.11*np.sin((np.arange(y0+4,y1-3)-y0)*2*np.pi/8))[:,None]      # ribs along the panel
+    elif r<.75:img[np.ix_(ys,xs)]*=(1+.1*np.sin((np.arange(x0+4,x1-3)-x0)*2*np.pi/8))[None,:]     # ribs across it
+    else:
+      _rect(img,x0+c//4,y0+c//4,x1-c//4,y1-c//4,.9)
+      for q in range(y0+c//4+3,y1-c//4-2,5):_rect(img,x0+c//4+3,q,x1-c//4-3,q+2,.62)             # a louvred vent
+    _rect(img,x0,y0,x1,y0+2,.58);_rect(img,x0,y0,x0+2,y1,.58);_rect(img,x0+2,y0+2,x1,y0+3,1.1);_rect(img,x0+2,y0+2,x0+3,y1,1.07)
+  # a conduit run across the tile, with clamps
+  for (py,ph) in ((90,7),(218,5)):
+    for i in range(ph):_rect(img,0,py+i,HN,py+i+1,1.0+.16*np.sin(np.pi*(i+.5)/ph)-.03)
+    _rect(img,0,py+ph,HN,py+ph+2,.7)
+    for cx in range(20,HN,64):_rect(img,cx,py-1,cx+5,py+ph+1,.74)
+  img*=.93+.1*fbm(HN,G3,4,5);return img
+def hull_pirate():
+  img=.9+.2*fbm(HN,G3,4,3);rust=fbm(HN,G3,5,5)
+  for _ in range(15):
+    x0,y0=int(G3.integers(0,HN)),int(G3.integers(0,HN));w,h=int(G3.integers(26,84)),int(G3.integers(20,64));f=.72+.44*G3.random()
+    _rect(img,x0,y0,x0+w,y0+h,f*(.96+.08*G3.random()),mul=False);_rect(img,x0,y0,x0+w,y0+2,.55);_rect(img,x0,y0,x0+2,y0+h,.55);_rect(img,x0,y0+h-2,x0+w,y0+h,.6);_rect(img,x0+w-2,y0,x0+w,y0+h,.6)
+    # a weld bead round the patch
+    for bx in range(x0+5,x0+w-4,7):_rect(img,bx,y0+3,bx+3,y0+5,1.28);_rect(img,bx,y0+h-5,bx+3,y0+h-3,1.2)
+    for by in range(y0+6,y0+h-5,7):_rect(img,x0+3,by,x0+5,by+3,1.25);_rect(img,x0+w-5,by,x0+w-3,by+3,1.2)
+  img*=1-.3*np.clip((rust-.56)*5,0,1)
+  _scratch(img,70,G3,.72,1.2,(6,34));img*=.9+.18*fbm(HN,G3,4,8);return img
+def hull_freehold():
+  img=np.ones((HN,HN));rows=6;rh=HN/rows;bw=64
+  for r in range(rows):
+    y0=int(round(r*rh));y1=int(round((r+1)*rh));off=(bw//2)*(r%2)
+    for b in range(HN//bw):
+      x0=b*bw+off;x1=x0+bw;t=G3.random();_rect(img,x0,y0,x1,y1,1.1 if t>.86 else .93+.1*G3.random())
+      if t<.1:  # a hazard-striped strip along one course
+        for d in range(8,bw-8):
+          if ((d+0)//6)%2:_rect(img,x0+d,int(y0+rh*.38),x0+d+1,int(y0+rh*.62),.72)
+      _rect(img,x0,y0,x1,y0+2,.62);_rect(img,x0,y0,x0+2,y1,.62);_rect(img,x0+2,y0+2,x1,y0+3,1.09)
+      for (rx,ry) in ((x0+7,y0+7),(x1-6,y0+7),(x0+7,y1-6),(x1-6,y1-6)):_rect(img,rx,ry,rx+2,ry+2,.66);_rect(img,rx,ry,rx+1,ry+1,1.4)
+  _scratch(img,18,G3,.84,1.1,(8,30));img*=.93+.11*fbm(HN,G3,4,5);return img
+def hull_brood():
+  # chitin: tileable Voronoi cells, domed, with dark cracks between them; over it a net of veins (the bright lines glow in the game)
+  n=46;P=G3.uniform(0,HN,(n,2));yy,xx=np.mgrid[0:HN,0:HN];d1=np.full((HN,HN),1e9);d2=np.full((HN,HN),1e9);idx=np.zeros((HN,HN),int)
+  for i,(px,py) in enumerate(P):
+    dx=np.abs(xx-px);dx=np.minimum(dx,HN-dx);dy=np.abs(yy-py);dy=np.minimum(dy,HN-dy);d=np.hypot(dx,dy*1.25)
+    m=d<d1;d2=np.where(m,d1,np.minimum(d2,d));idx=np.where(m,i,idx);d1=np.where(m,d,d1)
+  edge=d2-d1;tone=(.5+.2*G3.random(n))[idx];cell=tone*(.78+.3*np.clip(edge/14,0,1))*np.clip(.35+edge/3.2,0,1)
+  a=fbm(HN,G3,4,4);b=fbm(HN,G3,4,6)
+  def ridge(f,w):
+    g=np.abs(f-np.median(f));return np.clip(1-g/w,0,1)**2
+  v=np.maximum(ridge(a,.05),ridge(b,.04)*.9)
+  img=cell*(.88+.24*fbm(HN,G3,4,8));img=np.maximum(img*(1-.4*np.clip(v*2,0,1)),v*1.22);return img
+def hull_lights():
+  out=np.zeros((HN,HN,3));yy,xx=np.mgrid[0:HN,0:HN]
+  def dot(ch,px,py,r,a=1.):
+    dx=np.abs(xx-px);dx=np.minimum(dx,HN-dx);dy=np.abs(yy-py);dy=np.minimum(dy,HN-dy);out[...,ch]=np.maximum(out[...,ch],a*np.exp(-(dx*dx+dy*dy)/(r*r)))
+  # steady panel lights: points near plate corners (the plate grids share a 32 px pitch) and a few short strips
+  for _ in range(9):dot(0,int(G3.integers(0,8))*32+10,int(G3.integers(0,8))*32+10,1.7,1.)
+  for _ in range(4):
+    x0,y0=int(G3.integers(0,8))*32+8,int(G3.integers(0,8))*32+20
+    if G3.random()<.5:_rect(out[...,0],x0,y0,x0+14,y0+2,1.,mul=False)
+    else:_rect(out[...,0],x0,y0,x0+2,y0+14,1.,mul=False)
+  # running lights: three to a tile
+  for (px,py) in ((46,54),(174,118),(110,214)):dot(1,px,py,2.3,1.)
+  # station windows: two rows, most of them lit, each a little different
+  for (wy,wh,step,p) in ((70,9,12,.72),(84,9,12,.55),(196,7,16,.5)):
+    for wx in range(4,HN-6,step):
+      if G3.random()<p:_rect(out[...,2],wx,wy,wx+6,wy+wh,.55+.45*G3.random(),mul=False)
+  return out
+def _u8(a):return np.clip(a*255,0,255).astype(np.uint8)
+def hullsets():
+  A=[hull_halcyon(),hull_varkesh(),hull_ostrova()];B=[hull_pirate(),hull_freehold(),hull_brood()]
+  # each plating is scaled to sit in 0..1 with its mean stored, so the renderer keeps a hull's overall brightness
+  def pk(L):
+    L=[np.clip(x*.82,0,1) for x in L];return _u8(np.stack(L,-1)),[round(float(x.mean()),4) for x in L]
+  return pk(A),pk(B),_u8(hull_lights())
+(hA,mA),(hB,mB),hL=hullsets()
+pack['tex']['hullA']={'w':HN,'h':HN,'wrap':'repeat','mean':mA,'png':png(hA,'RGB')}
+pack['tex']['hullB']={'w':HN,'h':HN,'wrap':'repeat','mean':mB,'png':png(hB,'RGB')}
+pack['tex']['hullL']={'w':HN,'h':HN,'wrap':'repeat','png':png(hL,'RGB')}
+for i,k in enumerate(('halcyon','varkesh','ostrova')):Image.fromarray(hA[...,i],'L').save('/tmp/art_hull_%s.png'%k)
+for i,k in enumerate(('pirate','freehold','brood')):Image.fromarray(hB[...,i],'L').save('/tmp/art_hull_%s.png'%k)
+Image.fromarray(hL,'RGB').save('/tmp/art_hull_lights.png')
 for k,p in SOURCES.items():
   im=Image.open(p).convert('RGBA');pack['tex'][k]={'w':im.width,'h':im.height,'png':png(np.array(im),'RGBA')}
 os.makedirs(os.path.join(ROOT,'test','art'),exist_ok=True)
