@@ -168,3 +168,4 @@
 1541_colextract.js
 1544_colroles.js
 1547_caplimits.js
+1550_pfqueen.js

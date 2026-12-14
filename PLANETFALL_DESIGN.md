@@ -9939,3 +9939,12 @@ says what will happen ("Ready to load “alpha”. The current galaxy is kept as
 unnamed current galaxy is offered a name when continued. The list is skipped when there is no console (tests, services) or with
 `--pick no`. The admin commands from "Named galaxies on the server" work as before once it is running. Tested in a terminal:
 first start (new), a second galaxy, load back (with a "back"), continue, and an admin command after the picker.
+
+### A player faction calls the Brood Queen too (Matt, 14 Dec 2026)
+Matt: "Player faction should have the same score and can trigger the queen." `src/persist/1550_pfqueen.js` (test copy only): each
+declared player faction rolls for the Queen exactly as the powers do in `975_queen21.js`: a 1 in 3 chance the Devouring starts each
+time its Ascendancy count reaches 21 systems, again only after falling to 18 and climbing back (`S.q21pf`), and every pilot is told
+the Brood answered it. The score itself was already the powers' rule (`1298_ascprog.js`, `ascpPfCounts`): every system where the head
+or a company member owns the Station or Depot counts 1, a colony of theirs there ½, a system the Unbound disrupt doesn't count. The
+two ways a power can hold a system that a faction can't are outposts (Control Markers claim only for a power) and home systems (a
+faction has none); both are left as they are. Found while testing: every `allFeed` that starts with ☠ (the Devouring's own start message included) is routed to the news board as Unbound news by `250_news.js`, so pilots' feeds never show it; this file's message starts with ⚠ instead. Not fixed. Test: `tools/tests/persist_server_pfqueen.js` (galaxy server, a guest's faction).
