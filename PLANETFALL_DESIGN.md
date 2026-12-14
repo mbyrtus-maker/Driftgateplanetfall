@@ -8459,6 +8459,7 @@ when it has jobs; a new type starts on its All; anything unmatched is Other.
 Each job keeps its own kind outside the board. Test: `tools/tests/jobcats.py`.
 
 ### A new company Depot is protected for two days (Matt, 11 Dec 2026; built in the persistent test copy)
+*Superseded (14 Dec 2026): protection now covers a new faction's first 48 hours, not every new Depot; see "Protection covers a new faction's first 48 hours".*
 Matt: "A players new depot should probably get a couple of days of protection since its very likely there's large factions in
 the game." Part of "Agreed: how a player power gets a system in a full galaxy". Persistent galaxy only (`src/persist/982_newdepot.js`).
 - **Which bases:** every Depot a company builds (from a Depot Kit, or a Lair raised to a Depot). A base taken by force (stormed,
@@ -10126,3 +10127,13 @@ from 1.9 million to about 19,000 on the bridge (over 99%); about 0.4 s once per 
 `DG_PERSIST=1 CHROME=… python3 tools/tests/persist_cvzfight.py $PWD/test/index.html` (a guest on the galaxy server walks each
 line's two decks; at each view the ship moves by millimetres between frames, and pixels that change only then are marked red in
 the picture; what changes between still frames, such as ships outside the windows, is left out).
+
+### Protection covers a new faction's first 48 hours (Matt, 14 Dec 2026)
+Matt: "Protection is only supposed to extend to a new faction being created. So its first 48 hours are protected as it establishes itself in the galaxy after that protection is no longer given for new depots / stations / colonies by the player factions." He also said yes to two additions: protection ends early if the faction attacks a power first, and its first few systems get a short grace of their own. Persistent test copy only, `src/persist/1631_ndpfac.js` (test `tools/tests/persist_server_ndpfac.js`).
+- Until now `982_newdepot.js` protected every Depot a company built or bought by deed for 48 hours from that build, so a large faction's newest Depots (21 of Matt's 23 bases) stayed off the powers' strike lists.
+- **The window:** per faction (a declared faction's founder and members share one; a pilot with no faction is their own), it opens with the faction's first base (Depot Kit, Lair raised to a Depot, or deed) and lasts 48 hours of galaxy time (real time on the server). Every base the faction has is protected until it ends.
+- **The first 3 bases** each get at least 12 hours of their own from when they stand, even past the window.
+- **After that** a new Depot, Station or colony has no protection (colonies never had any). The build and deed messages say how long a base is protected, or that it has none.
+- **Striking first** ends the window for good, for all the faction's bases and any it builds later: damaging another side's station (as before), or a hit on a power's ship that counts as an attack (the 3rd hit, `1289_hitflip.js`) in an exchange the pilot started (`1340_atklog.js`). Firing back does not count; the Brood and the Unbound are free to fight.
+- What protection means is unchanged (`982_newdepot.js`).
+- **Old saves:** each faction's window is put back to its first base's build time (from the stored end of each base's protection), and anything past the new rule loses its protection at once, with a feed line. On Matt's save every base's protection ends: his first base stood about 52 hours before the save, so the window and his first three bases' 12 hours are long over. With `1557_pflead.js`, the powers can now strike his bases at once.
