@@ -23,6 +23,18 @@ const DATA=path.resolve(cfg.data,slug),HOURLY=path.join(DATA,'hourly'),ARCH=path
 for(const d of[DATA,HOURLY,ARCH])fs.mkdirSync(d,{recursive:true});
 const LATEST=path.join(DATA,'latest.json'),PILOTS=path.join(DATA,'pilots.json');
 const PID_FILE=path.join(DATA,'server-pid.txt');
+// named galaxies (Matt, 14 Dec 2026: "We will need to be able to name them. And load them"): every galaxy kept on this code has a
+// name and a file in galaxies/; the running one's name is in galaxy-name.txt (none until it is named), and latest.json is its live save
+const GAL=path.join(DATA,'galaxies'),NAME_FILE=path.join(DATA,'galaxy-name.txt');fs.mkdirSync(GAL,{recursive:true});
+const curName=()=>{try{return fs.readFileSync(NAME_FILE,'utf8').trim()}catch(e){return''}};
+const setName=n=>{if(n)fs.writeFileSync(NAME_FILE,n);else if(fs.existsSync(NAME_FILE))fs.unlinkSync(NAME_FILE)};
+const cleanName=x=>String(x||'').trim().replace(/\.json$/i,'').replace(/\s+/g,'-').replace(/[^A-Za-z0-9_-]/g,'').slice(0,40);
+const galFile=n=>path.join(GAL,n+'.json');
+const dayStamp=()=>new Date().toISOString().slice(0,16).replace(/[:T]/g,'-');
+function ckInfo(f){try{const t=fs.readFileSync(f,'utf8'),ck=JSON.parse(t);return{gid:ck.gid,T:ck.T||0,mb:t.length/1048576,at:fs.statSync(f).mtime}}catch(e){return null}}
+// a save to load by name: a named galaxy first, else an archived one in finished/ (a reset or a won galaxy)
+function findSave(n){const a=galFile(cleanName(n));if(fs.existsSync(a))return a;
+  const b=path.join(ARCH,path.basename(n.endsWith('.json')?n:n+'.json'));return fs.existsSync(b)?b:null}
 let PID=fs.existsSync(PID_FILE)?fs.readFileSync(PID_FILE,'utf8').trim():'';
 if(!PID){PID='srv'+Math.random().toString(36).slice(2,11);fs.writeFileSync(PID_FILE,PID)}
 const stamp=()=>new Date().toISOString().replace('T',' ').slice(0,19);
@@ -64,7 +76,7 @@ const INJECT=`(()=>{MP.server=true;
   return 1})()`;
 
 // ---------------------------------------------------------------- one run of the host page
-let browser=null,page=null,stopping=false,isPersist=false,restoreReq=null,resetReq=false;
+let browser=null,page=null,stopping=false,isPersist=false,restoreReq=null,resetReq=false,switchReq=null;
 const ev=(code)=>page.evaluate(c=>window.__dg.ev(c),code);
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 // a new published build: the page's text, fetched fresh past every cache; null when it can't be read
@@ -110,11 +122,21 @@ async function runHost(){
   while(!stopping){await sleep(5000);if(stopping)break;
     if(resetReq){resetReq=false;await backup(page,'before reset');let gid='galaxy';try{gid=JSON.parse(await ev('srvStatus()')).gid}catch(e){}
       const f=path.join(ARCH,`${gid}-reset-${new Date().toISOString().slice(0,19).replace(/:/g,'-')}.json`);if(fs.existsSync(LATEST))fs.renameSync(LATEST,f);
+      const nm=curName();if(nm&&fs.existsSync(f)){fs.copyFileSync(f,galFile(nm));log(`It is also kept as “${nm}” (type load ${nm} confirm to go back to it).`)}setName('');
       log(`The galaxy is archived in ${f}. Starting a brand-new galaxy on the same code…`);
       try{await ev('(()=>{for(const c of readyCl())send(c.L,{t:"hostquit"});return 1})()');await sleep(800)}catch(e){}
       try{await page.evaluate(()=>{for(const k of Object.keys(localStorage))if(/\.mp\./.test(k))localStorage.removeItem(k)})}catch(e){}
       throw Object.assign(new Error('reset'),{retry:1,fresh:true})}
-    if(restoreReq){const f=restoreReq;restoreReq=null;fs.copyFileSync(f,LATEST);log('Restoring the galaxy from '+path.basename(f)+'…');throw Object.assign(new Error('restore'),{retry:1,fresh:true})}
+    // a switch to another named galaxy, or a brand-new named one: the running galaxy is saved and kept under its name first
+    if(switchReq){const q=switchReq;switchReq=null;await backup(page,'before switching galaxy');
+      let cur=curName()||('unnamed-'+dayStamp());const was=fs.existsSync(galFile(cur))&&ckInfo(galFile(cur)),now=ckInfo(LATEST);
+      if(was&&now&&was.gid!==now.gid)cur+='-'+dayStamp();
+      if(fs.existsSync(LATEST)){fs.copyFileSync(LATEST,galFile(cur));log(`The running galaxy is kept as “${cur}”.`)}
+      try{await ev('(()=>{for(const c of readyCl())send(c.L,{t:"hostquit"});return 1})()');await sleep(800)}catch(e){}
+      try{await page.evaluate(()=>{for(const k of Object.keys(localStorage))if(/\.mp\./.test(k))localStorage.removeItem(k)})}catch(e){}
+      if(q.file){fs.copyFileSync(q.file,LATEST);log(`Loading galaxy “${q.name}”…`)}else{if(fs.existsSync(LATEST))fs.unlinkSync(LATEST);log(`Starting a brand-new galaxy called “${q.name}”…`)}
+      setName(q.name);throw Object.assign(new Error('switch'),{retry:1,fresh:true})}
+    if(restoreReq){const f=restoreReq;restoreReq=null;{const a=ckInfo(f),b=ckInfo(LATEST);if(a&&b&&a.gid!==b.gid){setName('');log('That hourly save is from another galaxy: the running galaxy has no name now (type name <name>).')}}fs.copyFileSync(f,LATEST);log('Restoring the galaxy from '+path.basename(f)+'…');throw Object.assign(new Error('restore'),{retry:1,fresh:true})}
     // a developer pilot's "Reset galaxy" in the developer panel (942_devadmin.js) asks for the same reset as the command
     if(isPersist){try{if(await ev('(()=>{const r=PERSIST.req;PERSIST.req=null;return r==="resetgalaxy"})()')){log('Reset galaxy, asked from the developer panel.');resetReq=true;continue}}catch(e){}}
     try{s=JSON.parse(await ev('srvStatus()'))}catch(e){throw Object.assign(new Error('Lost the game page: '+e.message),{retry:5})}
@@ -131,6 +153,7 @@ async function runHost(){
         throw Object.assign(new Error('Restarting on the new build of the game.'),{retry:1})}}
     if(s.won){const f=path.join(ARCH,`${s.gid}-won-by-${s.won}-${new Date().toISOString().slice(0,10)}.json`);
       if(fs.existsSync(LATEST))fs.renameSync(LATEST,f);log(`The galaxy was won by ${s.won}. Its last save is kept in ${f}.`);
+      {const nm=curName();if(nm&&fs.existsSync(f))fs.copyFileSync(f,galFile(nm));setName('')}
       if(cfg.onWin==='stop'){stopping=true;break}
       log('Starting a new galaxy on the same code in 60 seconds.');await sleep(60e3);throw Object.assign(new Error('new galaxy'),{retry:0,fresh:true})}}}
 
@@ -153,7 +176,7 @@ async function shutdown(){if(downDone)return;downDone=true;stopping=true;
   if(page){await backup(page,'shutting down');try{await ev('(()=>{const ck=hostSave();for(const c of readyCl()){if(ck)send(c.L,{t:"ckpt",ck});send(c.L,{t:"hostquit"})}return 1})()');await sleep(800)}catch(e){}}
   await closePage();try{if(browser)await browser.close()}catch(e){}if(local)local.srv.close();log('Server stopped.');process.exit(0)}
 // ---------------------------------------------------------------- admin console (type in the server window)
-const HELP='Commands: who · say <message> · kick <callsign> · ban <callsign> · unban <callsign> · release <callsign> (let the pilot join from a new device) · resetpilot <callsign> · resetpilots confirm · dev <callsign> (let a pilot use the developer tools, Ctrl+Alt+D) · undev <callsign> · dev (list them) · saves · restore <hourly save name> · resetgalaxy confirm (a brand-new galaxy on the same code; the old one is archived) · help';
+const HELP='Commands: who · say <message> · kick <callsign> · ban <callsign> · unban <callsign> · release <callsign> (let the pilot join from a new device) · resetpilot <callsign> · resetpilots confirm · dev <callsign> (let a pilot use the developer tools, Ctrl+Alt+D) · undev <callsign> · dev (list them) · saves · restore <hourly save name> · resetgalaxy confirm (a brand-new galaxy on the same code; the old one is archived) · galaxies (the saved galaxies) · name <name> (name the running galaxy) · newgalaxy <name> confirm (keep the running galaxy under its name and start a brand-new one) · load <name> confirm (keep the running galaxy under its name and switch to a saved one) · help';
 if(process.stdin.isTTY||process.env.DG_ADMIN_STDIN){const rl=require('readline').createInterface({input:process.stdin});
   rl.on('line',async line=>{const m=/^\s*(\S+)\s*(.*)$/.exec(line);if(!m)return;const cmd=m[1].toLowerCase(),arg=m[2].trim();
     try{if(cmd==='help'){log(HELP);return}
@@ -161,6 +184,29 @@ if(process.stdin.isTTY||process.env.DG_ADMIN_STDIN){const rl=require('readline')
       if(cmd==='restore'){const f=path.join(HOURLY,path.basename(arg.endsWith('.json')?arg:arg+'.json'));if(!fs.existsSync(f)){log('No hourly save called '+arg+' (type saves to list them).');return}restoreReq=f;log('Restoring within 5 s…');return}
       // a brand-new galaxy on the same code (the user, 9 Dec 2026): the current one is saved and archived, then the server restarts fresh.
       // Pilot records (logins, Legend, bans) are kept: pilots start new pilots in the new galaxy.
+      if(cmd==='galaxies'){const cur=curName(),li=ckInfo(LATEST),rows=[];
+        rows.push(`  running: ${cur?'“'+cur+'”':'(no name yet: type name <name>)'}${li?` · galaxy ${li.gid} · game time ${(li.T/3600).toFixed(1)} h`:''}`);
+        const one=(f,label)=>{const i=ckInfo(f);rows.push(`  ${label}${i?` · galaxy ${i.gid} · game time ${(i.T/3600).toFixed(1)} h · ${i.mb.toFixed(1)} MB · saved ${i.at.toISOString().slice(0,16).replace('T',' ')}`:' · could not be read'}`)};
+        const named=fs.readdirSync(GAL).filter(x=>x.endsWith('.json')).sort();for(const x of named)one(path.join(GAL,x),x.slice(0,-5)+(x.slice(0,-5)===cur?' (copy from the last switch; the running galaxy is newer)':''));
+        const fin=fs.readdirSync(ARCH).filter(x=>x.endsWith('.json')).sort();for(const x of fin)one(path.join(ARCH,x),'archived: '+x.slice(0,-5));
+        log('Galaxies on this code:\n'+rows.join('\n')+(named.length+fin.length?'\nType load <name> confirm to switch.':''));return}
+      if(cmd==='name'){const n=cleanName(arg);if(!n){log('Give a name: letters, numbers, - and _ (spaces become -). Type: name <name>');return}
+        const f=galFile(n),i=fs.existsSync(f)&&ckInfo(f),li=ckInfo(LATEST);if(i&&li&&i.gid!==li.gid){log(`“${n}” is already another saved galaxy. Pick another name.`);return}
+        const old=curName();setName(n);if(old&&old!==n&&fs.existsSync(galFile(old))){const oi=ckInfo(galFile(old));if(oi&&li&&oi.gid===li.gid)fs.renameSync(galFile(old),f)}
+        log(`The running galaxy is now called “${n}”.`);return}
+      if(cmd==='newgalaxy'||cmd==='load'){const w=arg.split(/\s+/),ok=w[w.length-1]==='confirm',raw=(ok?w.slice(0,-1):w).join(' '),n=cleanName(raw);
+        if(!n){log(cmd==='load'?'Type: load <name> confirm (type galaxies to list them).':'Type: newgalaxy <name> confirm');return}
+        if(switchReq||resetReq||restoreReq){log('A switch is already on its way.');return}
+        const cur=curName()||'(unnamed)';
+        if(cmd==='newgalaxy'){if(fs.existsSync(galFile(n))||n===curName()){log(`There is already a galaxy called “${n}”. Pick another name.`);return}
+          if(!ok){log(`${curName()?'':'The running galaxy has no name yet: type name <name> first to choose one. '}This keeps the running galaxy as “${cur}” and starts a brand-new galaxy called “${n}” on the same code. Pilots online are sent back to the menu and rejoin. Type: newgalaxy ${n} confirm`);return}
+          switchReq={name:n,file:null};log('Switching within 5 s…');return}
+        if(n===curName()){log(`“${n}” is the galaxy that is running now.`);return}
+        const f=findSave(raw);if(!f){log(`No saved galaxy called “${raw}” (type galaxies to list them).`);return}
+        const nn=f.startsWith(GAL)?n:cleanName(path.basename(f)).slice(0,40);
+        if(!ok){log(`This keeps the running galaxy as “${cur}” and loads “${nn}”. Pilots online are sent back to the menu and rejoin. Type: load ${raw} confirm`);return}
+        if(!f.startsWith(GAL)){fs.copyFileSync(f,galFile(nn))}
+        switchReq={name:nn,file:galFile(nn)};log('Switching within 5 s…');return}
       if(cmd==='resetgalaxy'){if(arg!=='confirm'){log('This archives the galaxy and starts a brand-new one on the same code. Type: resetgalaxy confirm');return}resetReq=true;log('Resetting the galaxy within 5 s…');return}
       if(!page){log('The galaxy is not running yet.');return}
       // tests only (DG_TEST_EVAL): run code inside the host page and print the answer, so a test can check what the server's galaxy holds

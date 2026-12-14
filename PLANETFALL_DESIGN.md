@@ -9919,3 +9919,14 @@ Matt: "Display somewhere in the build capitals screen what your limits are as a 
 - **Found doing it (bug):** on the galaxy server every company's capitals fly side `'player'` (1343_fhcapside.js), and the limit checks (`fMine`: side `'player'` or your own) counted every company's capitals as yours, so another company's escorts could fill your limit. The checks now count only your own capitals (`cuqMine`, 1529) while `capBuild` runs, and captures (`cvCapOwned`, 568) count the same way.
 - **A ship in your slip now counts toward its limit** (before, it did not, so two escorts afloat plus one in the slip plus a later one could pass the limit of 3). Each class is still laid down one at a time across all your yards (the slip is keyed to the pilot, not the yard).
 - Display and limit checks only; nothing moves, the ledger is untouched. Test: `tools/tests/persist_caplimits.py` (guest on the real server).
+### Named galaxies on the server (Matt, 14 Dec 2026; built, `server/server.js` only)
+Matt: "I would like to be able to save this galaxy and start another", then "We will need to be able to name them. And load them".
+The server keeps several galaxies on one code, each by name: `name <name>` names the running one, `galaxies` lists them (with
+the archived resets and wins in `finished/`), `newgalaxy <name> confirm` keeps the running galaxy as `galaxies/<its name>.json`
+and starts a brand-new one, and `load <name> confirm` keeps it the same way and switches to a saved one. A switch is a reset that
+puts a save back: pilots online get `hostquit` and rejoin, and the restart loads `latest.json`. Pilot records (`pilots.json`:
+logins, Legend, bans, developer access) are one set for the code, so a pilot finds their own pilot in every galaxy they joined.
+Only `server/` changes; no game file. Tested with a local server run (two galaxies, switch both ways, then a reset).
+**Code changes and old galaxies:** every save loads on the newest build. A save is the galaxy's state as JSON; systems added later
+fill in what an older save lacks when it loads, and fixes that change saved data move saved ones over as they load (no version
+numbers). So a galaxy loaded after weeks on the shelf runs on today's rules, not the rules it was saved under.
