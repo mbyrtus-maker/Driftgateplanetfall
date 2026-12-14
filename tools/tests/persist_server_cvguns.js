@@ -1,4 +1,4 @@
-// A corvette's Weapons Bay guns on the galaxy server (Matt, 14 Dec 2026; src/persist/1559_cvguns.js): "There's no visual or sound
+// A corvette's Weapons Bay guns on the galaxy server (Matt, 14 Dec 2026; src/persist/1562_cvguns.js): "There's no visual or sound
 // difference between the guns in the weapons bay and the guns don't move visually as I am. Flak isn't exploding, main guns don't
 // sound powerful etc." A guest flies a corvette with three Weapons Bays (flak + PD machine gun, main battery + laser, cannon +
 // PD laser) among Brood fighters. Checked on the guest's own screen: the server's AI gunners' shots arrive tagged with their gun;
