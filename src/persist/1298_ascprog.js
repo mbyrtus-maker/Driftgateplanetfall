@@ -50,7 +50,7 @@ function ascpCard(){const rows=ascpRows(),need=ASC.need,tot=SECTOR_DEFS.length;l
     h+=`<div style="display:flex;align-items:center;gap:8px;font-size:12.5px"><span style="width:64px;color:${c}">${esc(ascpShort(r.side))}</span><span style="flex:1;height:6px;background:rgba(255,255,255,.08);position:relative"><i style="display:block;height:6px;width:${Math.min(100,r.n/need*100)}%;background:${c}"></i>${r.left!=null?`<i style="position:absolute;left:0;bottom:-3px;height:2px;width:${Math.min(100,(1-r.left/ASC.hold)*100)}%;background:#ffd27a"></i>`:''}</span><span class="num" style="width:44px;text-align:right">${ascpNum(r.n)}/${need}</span></div>`;
     if(note)h+=`<div class="note" style="margin:0 0 3px 72px;font-size:11.5px;color:${r.left!=null?'#ffd27a':r.why?'#ff9a7a':'var(--faint)'}">${esc(note)}</div>`}
   const last=(S.asc||[]).filter(a=>a.kind==='ascendancy').slice(-1)[0];
-  h+=`<div class="note" style="margin:4px 0 0">${S.hegemon?`Hegemon: <b>${esc(ascpName(S.hegemon))}</b>. `:last?`Last Ascendancy: ${esc(ascpName(last.side))} at hour ${Math.round(last.T/3600)}. `:'No power has ascended yet. '}A side's count is the systems it holds (a declared player faction's: the Stations its head and company members own) (a colony in its own system adds ½; a system the Unbound are disrupting doesn't count), out of ${tot}. The Brood holding ${need} for ${ASC.hold/3600} hours starts a Devouring.</div>`;
+  h+=`<div class="note" style="margin:4px 0 0">${S.hegemon?`Hegemon: <b>${esc(ascpName(S.hegemon))}</b>. `:last?`Last Ascendancy: ${esc(ascpName(last.side))} at hour ${Math.round(last.T/3600)}. `:'No power has ascended yet. '}A side's count is the systems it holds (a declared player faction's: the Stations and Depots its head and company members own) (a colony in its own system adds ½; a system the Unbound are disrupting doesn't count), out of ${tot}. The Brood holding ${need} for ${ASC.hold/3600} hours starts a Devouring.</div>`;
   {const C=typeof myCamp==='function'&&myCamp(),m=C&&C.mv;if(m)h+=`<div class="note" style="margin:4px 0 0">Campaign move: <b>${esc(m.title||'')}</b>.</div>`}
   return h+`</div>`}
 {const o=homeHtml;homeHtml=function(c,P,srcs,p){let h=o.apply(this,arguments);
@@ -91,7 +91,8 @@ TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{ascpPfTick();as
 // ---------------------------------------------------------------- player factions ascend too (Matt, 12 Dec 2026: "if I reach 24
 // systems the player faction ascends"). On the server controlCounts maps a player's systems through the server's own pilot, so a
 // declared faction never counted. Each declared faction is counted here on its own (key 'pf:<head pilot id>'): the systems whose
-// Station its head or a member of the head's company owns (a colony of theirs there adds ½, a system the Unbound disrupt doesn't
+// Station or Depot its head or a member of the head's company owns (Depots since 14 Dec 2026, as a power's do: Matt, "Player faction
+// should have the same score"; 133_stations.js's sectorOwner still gives a player's Depot no hold on its system for everything else) (a colony of theirs there adds ½, a system the Unbound disrupt doesn't
 // count). The same rule as the powers': ASC.need for ASC.hold, not in the first day, not within a day of the last Ascendancy, not
 // while the Devouring lasts, and it waits while a power with as many systems is on the clock. controlCounts itself is unchanged
 // (every other system reads it). S.pfClk[k] = {since}: a faction's running clock; S.pfArm[k] false once it ascended, until it falls
@@ -100,8 +101,8 @@ function ascpPfOf(pid){if(!pid)return null;const P=(S.pilots||{})[pid]||(S.playe
   let own=null;try{own=cmMemberOf(pid)}catch(e){}if(own){const O=(S.pilots||{})[own];if(O&&O.decl&&!O.retired)return'pf:'+own}return null}
 function ascpPfKeys(){const L=[];for(const pid in S.pilots||{}){const P=S.pilots[pid];if(P&&P.decl&&!P.retired&&!(MP.server&&pid===NET.me))L.push('pf:'+pid)}return L}
 function ascpCol(sd){if(String(sd).startsWith('pf:')){try{return relCol('pf:'+sd.slice(3))}catch(e){return PLAYER_COL}}return sideCol(sd)}
-function ascpPfCounts(){const n={},own={};for(const d of SECTOR_DEFS){if(sectorOwner(d.id)!=='player')continue;const R=S.stations[d.id],k=ascpPfOf(R&&R.owner==='player'?R.pid:null);if(!k)continue;own[d.id]=k;n[k]=(n[k]||0)+1}
-  try{if(RAID.disrupt>0)for(const sid in own)if(pirDisrupted(sid)&&n[own[sid]])n[own[sid]]--}catch(e){}
+function ascpPfCounts(){const n={},own={};for(const d of SECTOR_DEFS){const R=S.stations[d.id];if(!R||R.owner!=='player')continue;const k=ascpPfOf(R&&R.owner==='player'?R.pid:null);if(!k)continue;own[d.id]=k;n[k]=(n[k]||0)+1}
+  try{if(RAID.disrupt>0)for(const sid in own)if(((S.stations[sid]||{}).raidT||-1e12)>S.T-RAID.disrupt&&n[own[sid]])n[own[sid]]--}catch(e){}
   for(const c of S.cols||[])if(c.owner==='player'&&own[c.sid]&&own[c.sid]===ascpPfOf(c.pid))n[own[c.sid]]+=.5;
   return n}
 function ascpPfTick(){if(NET.cl||!ascpOn())return;const pc=ascpPfCounts(),all={...controlCounts(),...pc};S.pfClk=S.pfClk||{};S.pfArm=S.pfArm||{};

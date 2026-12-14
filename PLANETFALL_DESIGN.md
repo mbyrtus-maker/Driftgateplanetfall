@@ -9944,7 +9944,19 @@ first start (new), a second galaxy, load back (with a "back"), continue, and an 
 Matt: "Player faction should have the same score and can trigger the queen." `src/persist/1550_pfqueen.js` (test copy only): each
 declared player faction rolls for the Queen exactly as the powers do in `975_queen21.js`: a 1 in 3 chance the Devouring starts each
 time its Ascendancy count reaches 21 systems, again only after falling to 18 and climbing back (`S.q21pf`), and every pilot is told
-the Brood answered it. The score itself was already the powers' rule (`1298_ascprog.js`, `ascpPfCounts`): every system where the head
+the Brood answered it. The score itself was already the powers' rule (*Superseded: see "A player faction's Depots count toward Ascendancy": Depots did not count*) (`1298_ascprog.js`, `ascpPfCounts`): every system where the head
 or a company member owns the Station or Depot counts 1, a colony of theirs there ½, a system the Unbound disrupt doesn't count. The
 two ways a power can hold a system that a faction can't are outposts (Control Markers claim only for a power) and home systems (a
 faction has none); both are left as they are. Found while testing: every `allFeed` that starts with ☠ (the Devouring's own start message included) is routed to the news board as Unbound news by `250_news.js`, so pilots' feeds never show it; this file's message starts with ⚠ instead. Not fixed. Test: `tools/tests/persist_server_pfqueen.js` (galaxy server, a guest's faction).
+
+### A player faction's Depots count toward Ascendancy (Matt, 14 Dec 2026)
+Matt: "How is I own 21 systems then and only have a 2.5 score?" His save (game hour 61.5): his company owns 23 bases (2 Stations,
+21 Depots) and 3 colonies, but the count gave 2.5. Cause: `133_stations.js` (Driftgate 1, design stage 11) makes a player's Depot
+hold no system ("a Depot doesn't hold the system for you; a Station does"), and `ascpPfCounts` (`1298_ascprog.js`) went through
+`sectorOwner`, so only his 2 Stations (and the colony beside one) counted. A power's Depots hold their systems, and Matt asked for the
+same score ("Player faction should have the same score"). Now `ascpPfCounts` counts every Station **and Depot** a declared faction's
+head or company members own; a colony there adds ½; a base raided by the Unbound in the last `RAID.disrupt` seconds doesn't count (read
+from the base, since `pirDisrupted` also goes through `sectorOwner`). `sectorOwner` itself is unchanged, so a player's Depot still holds
+no system for anything else (the powers' war targets, trade, deeds). On his save the count becomes **24.5**: on the next build his
+faction rolls for the Queen once (21+) and, if no Devouring starts, its 4-hour Ascendancy clock runs.
+*Superseded in "A player faction calls the Brood Queen too": the claim that the count "was already the powers' rule".*
