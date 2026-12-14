@@ -41164,7 +41164,7 @@ function fwDraw(H,rel,t){const Pl=H.Pl;if(!Pl||!Pl.props)return;if(!Pl._fw||Pl._
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'90aebe37d9',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'ff2eb3d3eb',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
@@ -52267,6 +52267,125 @@ function rgxBoomDraw(){if(RGX.q==='low'||!W||!REX.L.length)return;const T=rgxArt
   G.enable(G.DEPTH_TEST);G.depthMask(false);G.enable(G.BLEND);G.blendFuncSeparate(G.ONE,G.ONE_MINUS_SRC_ALPHA,G.ZERO,G.ONE);
   G.bindBuffer(G.ARRAY_BUFFER,REX.buf);G.bufferData(G.ARRAY_BUFFER,A.subarray(0,n*8),G.DYNAMIC_DRAW);attribs([3,2,3],8);G.drawArrays(G.TRIANGLES,0,n);
   G.disable(G.BLEND);G.depthMask(true);G.bindTexture(G.TEXTURE_2D,null);curMesh=null;RGX.bx=(RGX.bx||0)+1}
+
+// ============================================================ Sound quality: Classic or Full (Matt, 14 Dec 2026)
+// The persistent test copy only. Matt: "You're upgrading your graphics renderer, can you also upgrade your sounds?"
+// Phase 1 of the sound plan: the sound engine, no new clips. Driftgate 1's mix is deliberately dark (synth through a 1,350 Hz
+// low-pass, clips through 4,800 Hz) and every sound comes from dead centre. Full (the Sound pop-up's Sound quality row):
+//  - the low-passes open (synth 5,200 Hz, clips 15,000 Hz), so guns, hits and explosions keep their crack;
+//  - sounds in space are placed left or right of the camera and dulled with distance (vAt / vPil are asked for the source's
+//    place just before each sound, as bdVol is on foot: kept here and consumed by the next SFX call);
+//  - on foot (stations, wrecks, ruins, corvette decks) and on a capital's bridge the sound has a room echo;
+//  - music dips under big explosions, a ship's jump and alarms.
+// Classic is exactly the old mix. Saved per browser (dgpftest.sndq; the build renames it for the test copy).
+const SNDQ={full:false,nodes:[],lp:null,fp:null,rvT:0,
+  synthF:[1350,5200],clipF:[4800,15000],   // [Classic, Full] low-pass cut-offs
+  pan:.8,near:40,                          // most a sound is panned; inside this many metres it stays centred
+  room:{walk:.2,bridge:.1},                // echo send on foot and on a bridge
+  duckTo:.5,duckHold:1.2};
+try{SNDQ.full=localStorage.getItem('dgpftest.sndq')==='full'}catch(e){}
+// every filter made while the audio starts is noted, so the two global low-passes can be found and opened
+{const o=auInit;auInit=function(){const had=!!AU.ctx,P=(window.BaseAudioContext||window.AudioContext||function(){}).prototype;let ob=null;
+  if(!had&&P&&P.createBiquadFilter){ob=P.createBiquadFilter;P.createBiquadFilter=function(){const n=ob.apply(this,arguments);if(SNDQ.nodes.length<12)SNDQ.nodes.push(n);return n}}
+  try{return o.apply(this,arguments)}finally{if(ob)P.createBiquadFilter=ob;if(!had&&AU.ctx){try{sqSetup()}catch(e){console.warn('sndq',e)}}}}}
+// a room's echo: two seconds of decaying stereo noise, darkened as it fades
+function sqIR(c,len,dec){const n=Math.floor(c.sampleRate*len),b=c.createBuffer(2,n,c.sampleRate);for(let ch=0;ch<2;ch++){const d=b.getChannelData(ch);let l=0;
+  for(let i=0;i<n;i++){const k=i/n,a=.25+.7*k;l=l*a+(Math.random()*2-1)*(1-a);d[i]=l*Math.pow(1-k,dec)*(i<c.sampleRate*.012?i/(c.sampleRate*.012):1)}}return b}
+function sqSetup(){const c=AU.ctx;if(SNDQ.on)return;SNDQ.on=1;
+  SNDQ.tone=SNDQ.nodes.find(n=>n.type==='lowpass'&&Math.abs(n.frequency.value-SNDQ.synthF[0])<1);
+  SNDQ.air=SNDQ.nodes.find(n=>n.type==='lowpass'&&Math.abs(n.frequency.value-SNDQ.clipF[0])<1);
+  // music ducking: a gain between the music bus and the master
+  try{const dk=c.createGain();dk.gain.value=1;AU.mus.disconnect();AU.mus.connect(dk);dk.connect(AU.master);SNDQ.duck=dk}catch(e){}
+  // the room echo, fed from both effect buses, returned through the clips' (open) low-pass
+  try{if(SNDQ.air){const cv=c.createConvolver();cv.buffer=sqIR(c,1.6,2.2);const sd=c.createGain();sd.gain.value=0;sd.connect(cv);cv.connect(SNDQ.air);
+    AU.sx.connect(sd);AU.sfx.connect(sd);SNDQ.send=sd}}catch(e){}
+  // every effect is played through a per-sound bus when its place is known
+  for(const k in SFX){const o=SFX[k];if(typeof o!=='function')continue;SFX[k]=function(){
+    if(/^(boom|crack|lance|fjump|jump|alarm|lockdown|accord|feast|vault)$/.test(k))sqDuck(k==='boom'&&!(arguments[0]>80)?0:1);return sqVia(o,this,arguments)}}
+  // the corvette Weapons Bay guns (1580_cvguns.js) play their own sounds, asked for the same way
+  if(typeof cvgnSnd==='function'){const o=cvgnSnd;cvgnSnd=function(k){if(k==='mbc')sqDuck(0);return sqVia(o,this,arguments)}}
+  {const o=bdSnd;bdSnd=function(k,v){const F=SNDQ.fp,now=performance.now();SNDQ.fp=null;
+    if(!SNDQ.full||!F||now-F.t>2||!AU.ctx||!AU.ctx.createStereoPanner||k==='robotFire')return o.apply(this,arguments);
+    const c=AU.ctx,a=AU.sx,b=AU.sfx;let pn;try{pn=pfPan(F.x,F.z)}catch(e){pn=0}const mk=dst=>{const p=c.createStereoPanner();p.pan.value=pn;p.connect(dst);return p};
+    AU.sx=mk(a);AU.sfx=mk(b);try{return o.apply(this,arguments)}finally{AU.sx=a;AU.sfx=b}}}
+  sqApply()}
+// a source's place, noted by the falloff functions just before a sound is asked for
+{const o=vAt;vAt=function(p){if(SNDQ.full&&p&&p.x!=null)SNDQ.lp={x:p.x,y:p.y,z:p.z,t:performance.now()};return o.apply(this,arguments)}}
+{const o=vPil;vPil=function(p){if(SNDQ.full&&p&&p.x!=null)SNDQ.lp={x:p.x,y:p.y,z:p.z,t:performance.now()};return o.apply(this,arguments)}}
+{const o=bdVol;bdVol=function(x,z){SNDQ.fp={x,z,t:performance.now()};return o.apply(this,arguments)}}
+// play a sound through a bus that places it, when its place was just given
+function sqVia(o,self,args){const P=sqTake();if(!P)return o.apply(self,args);const bx=sqBus(P);if(!bx)return o.apply(self,args);const a=AU.sx,b=AU.sfx;AU.sx=bx.x;AU.sfx=bx.f;
+  try{return o.apply(self,args)}finally{AU.sx=a;AU.sfx=b}}
+function sqTake(){const L=SNDQ.lp;SNDQ.lp=null;if(!SNDQ.full||!L||performance.now()-L.t>2)return null;return L}
+// left (-1) to right (+1) of the camera, and how dull the distance makes it
+function sqPlace(P){const dx=P.x-cam.x,dy=P.y-cam.y,dz=P.z-cam.z,d=Math.hypot(dx,dy,dz);if(d<SNDQ.near)return null;
+  const r=qRot(cam.q,SNDQ.rx,0,0,{x:0,y:0,z:0});const pan=clamp((dx*r.x+dy*r.y+dz*r.z)/d,-1,1)*SNDQ.pan;
+  const f=clamp(16000/(1+Math.pow(d/700,1.4)),900,16000);return{pan,f,d}}
+SNDQ.rx=-1;   // the camera's right in its own frame (local +Z forward, +Y up): checked against proj() in the sound test
+function sqBus(P){const c=AU.ctx;if(!c||!c.createStereoPanner)return null;const L=sqPlace(P);if(!L)return null;
+  const mk=dst=>{const g=c.createGain(),p=c.createStereoPanner(),lp=c.createBiquadFilter();g.gain.value=Math.SQRT2;p.pan.value=L.pan;lp.type='lowpass';lp.frequency.value=L.f;lp.Q.value=.5;g.connect(p);p.connect(lp);lp.connect(dst);return g};
+  SNDQ.last=L;return{x:mk(AU.sx),f:mk(AU.sfx)}}
+// (a mono sound through a stereo panner comes out about 3 dB down at the centre: the bus's gain of 1.41 puts it back)
+function sqDuck(big){if(!SNDQ.full||!SNDQ.duck||!AU.ctx)return;const t=AU.ctx.currentTime,g=SNDQ.duck.gain,to=big?SNDQ.duckTo:.75;
+  g.cancelScheduledValues(t);g.setTargetAtTime(to,t,.05);g.setTargetAtTime(1,t+SNDQ.duckHold*(big?1:.6),.6)}
+function sqApply(){if(!AU.ctx)return;const t=AU.ctx.currentTime,i=SNDQ.full?1:0;
+  if(SNDQ.tone)SNDQ.tone.frequency.setTargetAtTime(SNDQ.synthF[i],t,.05);if(SNDQ.air)SNDQ.air.frequency.setTargetAtTime(SNDQ.clipF[i],t,.05);
+  if(!SNDQ.full){if(SNDQ.send)SNDQ.send.gain.setTargetAtTime(0,t,.1);if(SNDQ.duck){SNDQ.duck.gain.cancelScheduledValues(t);SNDQ.duck.gain.setTargetAtTime(1,t,.1)}}}
+function sqRoom(){if(typeof LR!=='undefined'&&LR)return SNDQ.room.walk;if(W&&W.bridge)return SNDQ.room.bridge;return 0}
+{const o=auFrame;auFrame=function(){const r=o.apply(this,arguments);try{if(SNDQ.send&&SNDQ.full){const v=sqRoom();if(v!==SNDQ.rvT){SNDQ.rvT=v;SNDQ.send.gain.setTargetAtTime(v,AU.ctx.currentTime,.4)}}}catch(e){}return r}}
+function sqSet(full){SNDQ.full=!!full;SNDQ.rvT=-1;try{localStorage.setItem('dgpftest.sndq',SNDQ.full?'full':'classic')}catch(e){}sqApply();const s=$('sndQ');if(s)s.value=SNDQ.full?'full':'classic'}
+// the Sound pop-up's row, after the Graphics row
+{const P=$('sndPop');if(P&&!$('sndQ')){const d=document.createElement('div');d.className='sprow';
+  d.innerHTML='<label for="sndQ">Sound quality</label><select id="sndQ" aria-label="Sound quality"><option value="classic">Classic</option><option value="full">Full</option></select><span></span>';
+  P.appendChild(d);const s=$('sndQ');s.value=SNDQ.full?'full':'classic';s.addEventListener('change',()=>{sqSet(s.value==='full');try{flash(SNDQ.full?'Sound quality: Full (stereo, distance, room echo)':'Sound quality: Classic')}catch(e){}})}}
+
+// ============================================================ Full sound: new weapon and explosion clips (Matt, 14 Dec 2026)
+// The persistent test copy only. Phase 2 of the sound plan (https://claude.ai/artifact/Awnmmfaotf81MgHLV7wE6h), with Sound
+// quality on Full (1652_sndfull.js). Clips cut by tools/sfx2_build.py from the Sonniss GDC 2026 bundle (Matt: "Sonniss plus
+// CC0"), streamed from music/sfx2/ beside the game and decoded the first time Full sound runs, played at their own pitch (no
+// PITCH) through the same buses, so 1652 places them left or right and dulls them with distance. Until they load, or on
+// Classic, every sound is exactly the old one.
+//  - Explosions are replaced: a capital or big ship goes with a cinematic boom, debris and (the biggest) a thunder crash;
+//    a mid-size kill with a near fireworks blast over a sub drop; a small one with a short designed blast.
+//  - Guns keep their old sound and gain layers: a whip crack on cannons and turrets, a boom body on capital turrets, lances
+//    and the corvette's main battery, an electric arc on lances, a blast on flak bursts.
+//  - Hull hits are heavy impacts, shield hits gain an electric crackle, the afterburner is a jet blast-off.
+const SFX2={b:{},st:0,dir:'../music/sfx2/',
+  keys:['boomA','boomB','boomC','exM1','exM2','exM3','exM4','exS','thun','crk1','crk2','impH','impM','impL','sub1','sub2','deb','shdE','arc','jet'],
+  last:{}};
+function sx2Load(){if(SFX2.st||!auOK())return;SFX2.st=1;let n=0;
+  for(const k of SFX2.keys){try{fetch(SFX2.dir+k+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>AU.ctx.decodeAudioData(a)).then(b=>{SFX2.b[k]=b;if(++n===SFX2.keys.length)SFX2.st=2},()=>{})}catch(e){}}}
+// on only with Full sound and the clips decoded (a few may still be loading: each play checks its own)
+function sx2On(){return SNDQ.full&&auOK()&&AU.on.sfx&&!MUTE&&Object.keys(SFX2.b).length>0}
+// play a clip (or one of a list) through the current effects bus; vol, rate, delay s, pitch jitter
+function sx2(n,vol,rate,dl,jit){if(!sx2On()||!AU.sx)return false;const k=sk(n),b=SFX2.b[k];if(!b)return false;if(vol<.004)return true;
+  rate=(rate||1)*(1+(jit===undefined?.04:jit)*(Math.random()*2-1));if(!voice(b.duration/rate+(dl||0)))return true;
+  const c=AU.ctx,s=c.createBufferSource(),g=c.createGain();s.buffer=b;s.playbackRate.value=rate;g.gain.value=vol;s.connect(g);g.connect(AU.sx);s.start(c.currentTime+(dl||0));return true}
+// at most one of a kind every gap seconds
+function sx2Gap(k,gap){const n=AU.ctx?AU.ctx.currentTime:0;if(n-(SFX2.last[k]||-9)<gap)return false;SFX2.last[k]=n;return true}
+const SFX2_EX=['exM1','exM2','exM3','exM4'];
+{const O={};for(const k of['boom','crack','turret','lance','kinetic','hull','shield','boost','jtorpHit','feast','vault'])O[k]=SFX0[k];
+  SFX0.boom=function(r,v){if(!sx2On()||!SFX2.b.exS)return O.boom.apply(this,arguments);const k=clamp(r/110,.3,1.6);
+    if(r<=60&&!sx2Gap('smallBoom',.33))return;
+    if(k>.75){sx2(['boomA','boomB','boomC'],.6*v*Math.min(1.3,k),1-.1*(k-.75));sx2('deb',.45*v,1,.12);if(k>1.2)sx2('thun',.5*v,1.1,.05)}
+    else if(k>.45){sx2(SFX2_EX,.7*v,1.05-.2*(k-.45));sx2(['sub1','sub2'],.35*v*k,1.1)}
+    else sx2(['exS','exS',...SFX2_EX],.5*v,1.2)};
+  SFX0.crack=function(v){v=v==null?1:v;if(!sx2On()||!SFX2.b.thun)return O.crack.apply(this,arguments);if(v<.02)return;sx2('thun',.7*v);sx2('boomB',.5*v,.9);sx2('deb',.45*v,.9,.35)};
+  SFX0.feast=function(){if(!sx2On()||!SFX2.b.thun)return O.feast.apply(this,arguments);SFX0.crack();setTimeout(()=>rumble(260,1.2,.18,.8,60),200)};
+  SFX0.turret=function(v){O.turret.apply(this,arguments);if(sx2On()&&sx2Gap('turret',.09)){sx2(['crk1','crk2'],.32*v,.8);sx2('boomA',.22*v,1.5)}};
+  SFX0.lance=function(v){O.lance.apply(this,arguments);if(sx2On()){sx2('arc',.4*v,.8);sx2(['boomA','boomC'],.55*v,.85)}};
+  SFX0.kinetic=function(v){O.kinetic.apply(this,arguments);if(sx2On()&&sx2Gap('kin',.11))sx2(['crk1','crk2'],.16*v,1.25,0,.08)};
+  SFX0.hull=function(){if(!sx2On()||!SFX2.b.impH)return O.hull.apply(this,arguments);if(!sx2Gap('hull',.15))return;sx2(['impH','impM','impL'],.5);rumble(280,.18,.08)};
+  SFX0.shield=function(){O.shield.apply(this,arguments);if(sx2On()&&sx2Gap('shd',.2))sx2('shdE',.22,1.2)};
+  SFX0.boost=function(){if(!sx2On()||!SFX2.b.jet)return O.boost.apply(this,arguments);sx2('jet',.5,1);thump(52,38,.6,.12)};
+  SFX0.jtorpHit=function(big){O.jtorpHit.apply(this,arguments);if(sx2On()){sx2(SFX2_EX,.6*(big?1.3:1),.9);sx2('sub2',.4*(big?1.3:1))}};
+  SFX0.vault=function(){O.vault.apply(this,arguments)}}
+// the corvette Weapons Bay (1580_cvguns.js)
+if(typeof CVGN_SND==='object'){const O={...CVGN_SND};
+  CVGN_SND.cannon=function(v){O.cannon.apply(this,arguments);if(sx2On()&&sx2Gap('cvCannon',.07)){sx2(['crk1','crk2'],.3*v,.9);sx2('exS',.16*v,1.6)}};
+  CVGN_SND.burst=function(v){O.burst.apply(this,arguments);if(sx2On()&&sx2Gap('cvBurst',.08))sx2(SFX2_EX,.32*v,1.25)};
+  CVGN_SND.mbc=function(v){const n=AU.ctx?AU.ctx.currentTime:0,ok=n-(CVGN.snd.mbc||-9)>=.25;O.mbc.apply(this,arguments);if(ok&&sx2On()){sx2(['crk1','crk2'],.4*v,.7);sx2(['boomA','boomC'],.65*v,.95);sx2('sub1',.35*v)}}}
+{const o=auFrame;auFrame=function(){const r=o.apply(this,arguments);try{if(SNDQ.full&&!SFX2.st)sx2Load()}catch(e){}return r}}
 
 //@src 17_main.js
 // ============================================================ main loop
