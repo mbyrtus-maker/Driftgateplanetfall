@@ -178,4 +178,5 @@
 1571_wreckfx.js
 1580_cvguns.js
 1583_strikeeta.js
+1592_nesttgt.js
 1595_crewclear.js
