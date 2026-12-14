@@ -1,5 +1,5 @@
 # A guest through the real galaxy server (pkit.py): the guest's own crews keep clear of its own depot's hull and shield
-# (Matt, 14 Dec 2026: "my own ships keep hitting my own stations"). src/persist/1595_crewclear.js.
+# (Matt, 14 Dec 2026: "my own ships keep hitting my own stations"). src/persist/1625_crewclear.js.
 #   python3 tools/tests/persist_crewclear.py     (build the persistent copy first)
 import json,os,sys
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))

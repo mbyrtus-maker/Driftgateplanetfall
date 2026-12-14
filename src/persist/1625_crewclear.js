@@ -1,4 +1,4 @@
-//@src persist/1595_crewclear.js
+//@src persist/1625_crewclear.js
 // ============================================================ A company's crews keep clear of their own station (Matt, 14 Dec 2026; persistent galaxy only)
 // Matt: "my own ships keep hitting my own stations", a screenshot of his four Bedrock miners at Mournwater Depot, on and inside
 // its shield. See "A company's crews keep clear of their own station" in PLANETFALL_DESIGN.md.
