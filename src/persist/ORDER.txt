@@ -185,5 +185,6 @@
 1625_crewclear.js
 1628_cvzfight.js
 1631_ndpfac.js
+1634_gfxbloom.js
 1652_sndfull.js
 1655_sfx2.js
