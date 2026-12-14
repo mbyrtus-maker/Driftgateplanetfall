@@ -1,7 +1,7 @@
 # A guest through the real galaxy server (pkit.py): launching from your own base doesn't flare your shields (Matt, 14 Dec 2026:
 # "something is flaring my shields like 3 times when I launch from my station").
 # Nothing hits the ship: a launch starts inside the bay and the chase camera rode up to 430 m behind a corvette, through the
-# station (src/persist/1556_launchcam.js). Checked here: no hit or shield loss on the server or the guest, the camera never goes
+# station (src/persist/1559_launchcam.js). Checked here: no hit or shield loss on the server or the guest, the camera never goes
 # behind the bay's mouth during the launch, and it is back in the chase view afterwards.
 #   python3 tools/tests/persist_launchflare.py     (build the persistent copy first)
 import json,os,sys

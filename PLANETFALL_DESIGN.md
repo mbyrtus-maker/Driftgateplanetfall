@@ -1780,6 +1780,7 @@ The canvas's "Minimal pass" rows hold a minimal version of every screen; the ori
     - The unbranded standard part now only comes from a workshop ("Unbranded: built in a workshop, by you or another pilot"). Your own brand's parts stay yours.
   - **Components and payload:** the Market's detail shows who makes them, a power's or freeport's first maker for components and its second for payload ("Made by Quicksilver Hullworks · here"), with the maker in the tile's tooltip. They stay one item each in the economy.
 - **Left out:** ore, contraband, Scrapheart's salvage, and your own depots' and stations' markets (your own brand covers those).
+  *Superseded (persistent copy, 14 Dec 2026): makers now stock your own bases too; see "Makers' parts on your own base's shelf".*
 - **Tests:** `corps.py`.
 
 ### Claim messages and the Ship tab (3 Nov 2026)
@@ -9982,5 +9983,30 @@ Matt: "Some parts still won't install. Does my rating have to be higher than 5?"
 Matt: "something is flaring my shields like 3 times when I launch from my station".
 - **Not a hit.** Replayed on his own server save (his Freehold corvette at Cinder Reach Station, a Truss cluster Station): no shot, no damage call and no shield change on the server or on his screen through the whole launch.
 - **Cause:** a launch starts the ship inside its bay (`643_bays.js`), and the chase camera rides six ship radii behind it (`updateCamera`), so for a corvette (radius 53) it starts about 430 m behind the bay's field, inside the station. It then flew out through the core's frame, the habitat drum's blue panels and the bay field in the first 4 s: two to four full-screen blue flashes, which read as shield hits. Small ships show it less (their chase camera sits closer).
-- **Now** (`src/persist/1556_launchcam.js`): in the chase view, while the chase spot would still be behind the bay's mouth, the camera holds a spot outside the mouth (above and to one side) and watches the ship come out; once the chase spot is clear of the mouth (15 m) the game's own smoothing eases it back into the chase view. Cockpit view, bridges, gun seats and every other camera are untouched; the hold ends on a jump, death, docking or after 10 s.
+- **Now** (`src/persist/1559_launchcam.js`): in the chase view, while the chase spot would still be behind the bay's mouth, the camera holds a spot outside the mouth (above and to one side) and watches the ship come out; once the chase spot is clear of the mouth (15 m) the game's own smoothing eases it back into the chase view. Cockpit view, bridges, gun seats and every other camera are untouched; the hold ends on a jump, death, docking or after 10 s.
 - Test: `tools/tests/persist_launchflare.py` (a guest corvette launching from its own Station on the galaxy server: no hit or flare, the camera never behind the mouth, back in chase after).
+### Makers' parts on your own base's shelf (Matt, 14 Dec 2026; persistent copy only)
+Matt: "makers aren't shipping and selling parts on my stations, or at least I don't have access to them if they are, I'd like to be
+able to purchase the makers parts that show up on my station". Found: makers never shipped to a pilot's base (`syfOk` in
+`346_sysfreight.js` takes only the powers' and freeports' stations; since 3 Nov 2026 your own brand covered your bases, and brands
+are gone since 12 Dec), and your own base's dock has no market of makers' parts at all. `src/persist/1556_pbshelf.js`:
+- **Shipping.** Every maker counts each pilot's base it can reach among its shelves: a **Station gets every line, a Depot the
+  makers' systems** (as a power's core station and its other stations), one of each, two where one sold there in the last hour. A
+  power's makers skip a base whose owner that power counts Hostile (below -50). The parts come the usual way: a freight job any
+  pilot may fly, else the maker's own freighter after 5 minutes (real convoys). Hubs (freeports, core stations) still come first.
+  A line unsold on your shelf for 2 hours moves on as anywhere else.
+- **The shelf is the makers' consignment** (`R.mkc`), not your Depot store, and the ledger counts it under Stations.
+- **Buying: Trade → Makers' shelf** at your own Depot or Station (the owner). The price is the part's price at its maker's home
+  market for your hull, less your Lab world's discount (`1544_colroles.js`, 15% (30%) within 2 jumps), less the station's 15%
+  dues, which at your own base are yours: you pay only the maker's share, booked as the maker's sale at your base (its demand counts
+  it). A failed maker's share goes to its home. The part goes into your Depot store, where the Loadout finds it. Shipments on the
+  way are listed under the shelf.
+- **A base that falls** takes its shelf with it (it joins the store, which is spilled or captured as before); a base that holds out
+  (new-depot cover, a raid) keeps the shelf apart; a shelf at a base no longer a pilot's joins that station's store.
+- **Storyline:** Act IV gains "Buy a maker's part off your own base's shelf" (300 XP), with its how-to line.
+- **In Matt's save (14 Dec 2026, 23 bases, 2 of them Stations):** asked where their next shipment goes, 9 of the 12 makers named
+  his Cinder Reach Station; over 30 planning passes 8 of 9 shipments posted went to his bases (most makers were then below the
+  1,500 cr margin they need to ship at all).
+- Test: `tools/tests/persist_pbshelf.py` (a guest through the real galaxy server: whom the shelf serves, a shipment flown and
+  landed on the shelf, Trade → Makers' shelf and Buy, the price and the maker's sale, the Lab discount, refusal at another pilot's
+  base, a base holding out and one razed; ledger exact; the only failure is the baseline's two music 404s).
