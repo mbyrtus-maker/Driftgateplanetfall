@@ -1,4 +1,4 @@
-# Wreck walks on the galaxy server (1568_wreckfx.js; Matt, 14 Dec 2026: "music defaulted to boarding music not ancient mystery and
+# Wreck walks on the galaxy server (1571_wreckfx.js; Matt, 14 Dec 2026: "music defaulted to boarding music not ancient mystery and
 # torch isn't making sound" / "E for peek isn't working"). A guest walks a battle wreck run by the server: the ruins track is wanted
 # and plays, the boarding clip never does (even with the ruins track marked failed, which is then tried again); an interrupted
 # play() no longer marks a track failed; Q and E lean the eye; the torch, cutting on the server, is heard on the guest's screen.
