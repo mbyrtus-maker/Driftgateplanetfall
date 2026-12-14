@@ -49,5 +49,12 @@ async function sev(code){const n0=out.length;admin('eval '+code.replace(/\n/g,' 
     const gm=await gev(A,"String(dockErr||'')");console.log('  guest message:',gm.slice(-160));
     const ld=await gev(A,"(()=>{dockTab='upg';ldSel='w:0';renderDock();return $('dBody').innerText.replace(/\\s+/g,' ')})()");
     ok(/Standard · grade 0/.test(ld),'the guest\'s Loadout shows Standard · grade 0 on the '+h)}
+  // a plain part and system above grade 0 (old brand parts after 1151_nobrand.js) read Unbranded, not Standard
+  console.log('  server old brand gear:',await sev(`(()=>{const P=S.pilots.guest0001,F=fitOf(P),i=F.w.indexOf('missile');devLedger(()=>{F.g[i]=5;F.wi[i]=null;P.tiers.power=5;if(P.sysm)delete P.sysm.power});return i+' '+F.w[i]})()`));
+  ok(await until(()=>gev(A,"(()=>{const F=fitOf(S.player);return F.g[F.w.indexOf('missile')]===5&&S.player.tiers.power===5})()"),20000),'the guest gets the grade 5 plain missile launcher and reactor');
+  await sleep(1500);
+  const ub=await gev(A,"(()=>{const F=fitOf(S.player),i=F.w.indexOf('missile');dockTab='upg';ldSel='w:'+i;renderDock();return $('dBody').innerText.replace(/\\s+/g,' ')})()");
+  console.log('  guest loadout:',(ub.match(/.{0,80}Unbranded.{0,120}/)||[''])[0]);
+  ok(/Unbranded missile launcher G5/.test(ub)&&/Unbranded, grade 5/.test(ub)&&!/Standard, grade 0[^.]*\. A hull/.test(ub.slice(ub.indexOf('Unbranded missile launcher G5')))&&/Unbranded G5/.test(ub),'the guest\'s Loadout calls grade 5 plain gear Unbranded G5, not Standard');
   await stopServer();await b.close();sig.kill();web.close();
   console.log(fails?`${fails} FAILED`:'ALL PASS');process.exit(fails?1:0)})().catch(async e=>{console.error(String(e).slice(0,300));try{await stopServer()}catch(x){}process.exit(1)});

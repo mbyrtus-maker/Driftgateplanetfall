@@ -9960,3 +9960,8 @@ from the base, since `pirDisrupted` also goes through `sectorOwner`). `sectorOwn
 no system for anything else (the powers' war targets, trade, deeds). On his save the count becomes **24.5**: on the next build his
 faction rolls for the Queen once (21+) and, if no Devouring starts, its 4-hour Ascendancy clock runs.
 *Superseded in "A player faction calls the Brood Queen too": the claim that the count "was already the powers' rule".*
+
+### Unbranded gear above grade 0 is no longer called Standard (Matt, 14 Dec 2026; persistent test copy only)
+Matt: "I appear to still have grade 5 standard gear" (his Loadout: missile launcher, lasers, cargo module and scanner with five pips and "Standard, grade 0"; reactor and cargo hold "Standard" at grade 5).
+- **Cause:** when brands were retired (`1151_nobrand.js`, 12 Dec 2026) every fitted company-brand part became the plain part of its kind at its grade, and a brand system the unbranded system at its grade. Those slots keep their grade (and the components it holds); "Standard parts are grade 0" then labelled every plain part Standard, whatever the slot's grade.
+- **Now** (`src/persist/1532_stdgrade0.js`): a plain part in a slot above grade 0 is shown as "Unbranded <part> G<n>" (schematic and panel, with "Unbranded, grade n: no maker and no traits (a former company-brand part)"); the unbranded systems G2 to G5 are "Unbranded <system> G<n>" and the schematic says "Unbranded G<n>". Grade, stats and the ledger are unchanged; only grade 0 parts (and grade 1 hull systems) are Standard. Test: `tools/tests/persist_server_stdgrade0.js` (a guest's grade 5 plain launcher and reactor).
