@@ -9911,3 +9911,11 @@ credit roles still pay more (colony tax is large), now 2 to 10 times rather than
 ### Smugglers' Haven tax x1.1 (Matt, 13 Dec 2026; persistent copy)
 Matt: "Smugglers haven reduce the tax bonus to 1.1." The Haven's tax is now x1.1 at City and x1.2 at Metropolis (was x1.2 and
 x1.4), in `src/persist/1544_colroles.js`: about +6k cr an hour at a 50k City and +36k at a 150k Metropolis.
+
+### Capital limits shown where you build capitals (Matt, 14 Dec 2026; persistent test copy only)
+Matt: "Display somewhere in the build capitals screen what your limits are as a faction. So players understand why they can't build more." The limits were met only as a refusal after pressing Lay down. `src/persist/1547_caplimits.js`:
+- **Build & upgrade → Capital ships** (Company → Holdings and the dock's Manage tab) opens with a **Capital limits · your faction** table: for Escort, Destroyer and Carrier, the limit (3, 2, 1: every side, the user 29 Nov 2026), how many you have afloat, in a slip (where, and the time left) and queued, the station level it needs (with this station's level), and "Yes · room for N more" or what stops it: *Declare a faction first*, *One Destroyer at a time: one is in the slip at …*, *Limit reached: 3 of 3 Escorts*, *Needs a level 5 station*. Before you declare, the yard's capital section shows the same table, marked Locked with the capital right's message.
+- A class stopped by a limit or a busy slip shows the reason in place of its Lay down / Queue button.
+- **Found doing it (bug):** on the galaxy server every company's capitals fly side `'player'` (1343_fhcapside.js), and the limit checks (`fMine`: side `'player'` or your own) counted every company's capitals as yours, so another company's escorts could fill your limit. The checks now count only your own capitals (`cuqMine`, 1529) while `capBuild` runs, and captures (`cvCapOwned`, 568) count the same way.
+- **A ship in your slip now counts toward its limit** (before, it did not, so two escorts afloat plus one in the slip plus a later one could pass the limit of 3). Each class is still laid down one at a time across all your yards (the slip is keyed to the pilot, not the yard).
+- Display and limit checks only; nothing moves, the ledger is untouched. Test: `tools/tests/persist_caplimits.py` (guest on the real server).
