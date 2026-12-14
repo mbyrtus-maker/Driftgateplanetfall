@@ -42,7 +42,11 @@ async def body(K):
       const s=q=>(q.x-w.x)*w.nx+(q.y-w.y)*w.ny+(q.z-w.z)*w.nz;__lc.f.push([+W.t.toFixed(2),Math.round(s(cam)),Math.round(s(p)),!!W.lcam])}}catch(e){}return r}}return 1})()"""
   for mode in ('chase','cockpit'):
     await G(PROBE_G);await Hh(PROBE_H);await G(CAMP)
-    await G("(()=>{__lc.on=1;dockTab='home';cam.mode=%s;undock();return 1})()"%J(mode));await K.wait(9000)
+    await G("(()=>{__lc.on=1;dockTab='home';cam.mode=%s;undock();return 1})()"%J(mode));await K.wait(4000)
+    # the hold lasts until the chase spot clears the mouth (about 5 s of game time for a corvette); give a loaded machine time
+    for i in range(30):
+      if await G("!W.lcam&&W.t-__lc.f[0][0]>6"):break
+      await K.wait(500)
     f=await GJ("JSON.stringify(__lc.f)");await G("(()=>{__lc.on=0;return 1})()")
     g=await GJ("JSON.stringify(__lf.ev)");h=await HJ("JSON.stringify(__lfh.ev)")
     behind=[x for x in f if x[1]<-5 and x[2]>-400]
