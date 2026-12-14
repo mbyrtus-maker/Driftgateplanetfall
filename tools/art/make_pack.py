@@ -117,10 +117,16 @@ def fx_ksmoke(k):
   return f
 for i,k in enumerate(('smoke_01','smoke_02','smoke_04','smoke_05')):FX_CELLS[[c[0] for c in FX_CELLS].index('smoke%d'%i)]=('smoke%d'%i,fx_ksmoke(k))
 FX_CELLS[[c[0] for c in FX_CELLS].index('ember')]=('ember',lambda:(np.clip(_kn('fire_01')*1.2,0,1),None))
+# phase 2's second pass: a muzzle flash pointing along +u (its root at the left edge), a wavy beam sheath along u, a scorch burst
+# for beam hits, an acid splotch (Brood spores) and two flames (burning hulls and wrecks). The muzzle and beam are stored turned.
+def _klight(k,gain=1.15):return lambda:(np.clip(_kn(k)*gain,0,1),None)
+FX_CELLS+=[('muzzle',_klight('muzzle_02')),('beam',_klight('trace_03')),('scorch',_klight('scorch_01')),('acid',_klight('dirt_01',1.3)),
+  ('flame',_klight('flame_02',1.25)),('flame2',_klight('flame_04',1.25))]
+GRID=5
 def fxatlas():
-  out=np.zeros((FR*4,FR*4,4),np.float32)
+  out=np.zeros((FR*GRID,FR*GRID,4),np.float32)
   for i,(nm,fn) in enumerate(FX_CELLS):
-    L,a=fn();y0,x0=(i//4)*FR,(i%4)*FR;out[y0:y0+FR,x0:x0+FR,:3]=L[...,None];out[y0:y0+FR,x0:x0+FR,3]=0 if a is None else a
+    L,a=fn();y0,x0=(i//GRID)*FR,(i%GRID)*FR;out[y0:y0+FR,x0:x0+FR,:3]=L[...,None];out[y0:y0+FR,x0:x0+FR,3]=0 if a is None else a
   return np.clip(out*255,0,255).astype(np.uint8)
 
 # the fireball (phase 2 replaces phase 1's stand-in): 16 frames of a blast that flashes white-hot, rolls out as turbulent fire
@@ -161,7 +167,7 @@ def png(arr,mode):
 pack={'v':1,'tex':{}}
 h=hull();pack['tex']['hull']={'w':256,'h':256,'wrap':'repeat','mean':round(float(h.mean())/255,4),'png':png(h,'L')}
 bm=boom2();pack['tex']['boom']={'w':512,'h':512,'frames':[4,4],'premul':1,'png':png(bm,'RGBA')}
-fa=fxatlas();pack['tex']['fx']={'w':FR*4,'h':FR*4,'cells':[c[0] for c in FX_CELLS],'grid':[4,4],'premul':1,'png':png(fa,'RGBA')}
+fa=fxatlas();pack['tex']['fx']={'w':FR*GRID,'h':FR*GRID,'cells':[c[0] for c in FX_CELLS],'grid':[GRID,GRID],'premul':1,'png':png(fa,'RGBA')}
 Image.fromarray(fa,'RGBA').save('/tmp/art_fx.png')
 for k,p in SOURCES.items():
   im=Image.open(p).convert('RGBA');pack['tex'][k]={'w':im.width,'h':im.height,'png':png(np.array(im),'RGBA')}

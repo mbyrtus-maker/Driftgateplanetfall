@@ -13,7 +13,7 @@
 // atlas after the 3D view, before the bloom, depth-tested against the scene. Low, the walk views and a page without the art
 // pack draw exactly as before. Display only: nothing here touches the simulation or what the server sends.
 // See "Graphics overhaul, phase 2: effects" in PLANETFALL_DESIGN.md.
-const RFX={on:false,prog:null,buf:null,arr:new Float32Array(4096*6*9),cell:{},rings:[],n:0,err:null,
+const RFX={extra:[],on:false,prog:null,buf:null,arr:new Float32Array(4096*6*9),cell:{},rings:[],n:0,err:null,
   // a particle at least this fast (m/s) is drawn as a streak
   fast:70};
 function rfxReady(){if(RGX.q==='low'||!RART.ok||!RART.info.fx||!W||!W.fx)return false;if(typeof HT!=='undefined'&&HT)return false;return !!rgxArtTex('fx')}
@@ -53,6 +53,8 @@ function rfxDraw(){_rfxN=0;if(!RFX.on)return;rfxCells();const C=RFX.cell,t=W.t,s
     const hp=e.hitPt,l=Math.hypot(hp.x,hp.y,hp.z)||1,nx=hp.x/l,ny=hp.y/l,nz=hp.z/l;let ax=Math.abs(ny)<.9?0:1,ay=Math.abs(ny)<.9?1:0,az=0;
     let rx=ay*nz-az*ny,ry=az*nx-ax*nz,rz=ax*ny-ay*nx;const rl=Math.hypot(rx,ry,rz)||1;rx/=rl;ry/=rl;rz/=rl;const ux=ny*rz-nz*ry,uy=nz*rx-nx*rz,uz=nx*ry-ny*rx;
     const s=e.st.radius*(1+ha*2.2),a=1-ha/.45;rfxQuad(e.x+hp.x,e.y+hp.y,e.z+hp.z,rx*s,ry*s,rz*s,ux*s,uy*s,uz*s,C.hex,.55*a*1.3,.85*a*1.3,1*a*1.3,0)}
+  // later passes (1670_gfxfx2.js) add their own cards here: muzzle flashes, beams, spores, fires
+  for(const fn of RFX.extra){try{fn(C,t)}catch(e){if(!RFX.err2){RFX.err2=String(e&&e.message||e);console.warn('effects extra:',e)}}}
   if(!_rfxN)return;
   if(!RFX.prog){RFX.prog=program('attribute vec3 aP;attribute vec2 aU;attribute vec4 aC;uniform mat4 uVP;varying vec2 vU;varying vec4 vC;void main(){vU=aU;vC=aC;gl_Position=uVP*vec4(aP,1.);}',
     'precision mediump float;uniform sampler2D uT;varying vec2 vU;varying vec4 vC;void main(){vec4 t=texture2D(uT,vU);gl_FragColor=vec4(t.rgb*vC.rgb,t.a*vC.a);}',['aP','aU','aC']);RFX.buf=G.createBuffer()}
