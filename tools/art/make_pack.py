@@ -107,6 +107,16 @@ def fx_bb(k):
   def f():return np.asarray(Image.open(os.path.join(BB,k+'.png')).convert('L').resize((FR,FR),Image.LANCZOS),np.float32)/255,None
   return f
 FX_CELLS+=[('b'+k,fx_bb(k))for k in('ring','ring2','flash','front')]
+# Kenney's Particle Pack (CC0, tools/art/kenney/): its smoke puffs replace ours (brightness as cover, a little brighter where
+# denser), and its fire_01 is the ember
+KN=os.path.join(os.path.dirname(os.path.abspath(__file__)),'kenney')
+def _kn(k):return np.asarray(Image.open(os.path.join(KN,k+'.png')).convert('L').resize((FR,FR),Image.LANCZOS),np.float32)/255
+def fx_ksmoke(k):
+  def f():
+    L=_kn(k);u,v,r,a=_uv();cov=np.clip(L*1.25,0,1)*_edge(r,.85);shade=np.clip(.55+.45*L+.15*(-v),0,1);return shade*cov,cov
+  return f
+for i,k in enumerate(('smoke_01','smoke_02','smoke_04','smoke_05')):FX_CELLS[[c[0] for c in FX_CELLS].index('smoke%d'%i)]=('smoke%d'%i,fx_ksmoke(k))
+FX_CELLS[[c[0] for c in FX_CELLS].index('ember')]=('ember',lambda:(np.clip(_kn('fire_01')*1.2,0,1),None))
 def fxatlas():
   out=np.zeros((FR*4,FR*4,4),np.float32)
   for i,(nm,fn) in enumerate(FX_CELLS):
