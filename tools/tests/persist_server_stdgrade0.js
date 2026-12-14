@@ -56,5 +56,18 @@ async function sev(code){const n0=out.length;admin('eval '+code.replace(/\n/g,' 
   const ub=await gev(A,"(()=>{const F=fitOf(S.player),i=F.w.indexOf('missile');dockTab='upg';ldSel='w:'+i;renderDock();return $('dBody').innerText.replace(/\\s+/g,' ')})()");
   console.log('  guest loadout:',(ub.match(/.{0,80}Unbranded.{0,120}/)||[''])[0]);
   ok(/Unbranded missile launcher G5/.test(ub)&&/Unbranded, grade 5/.test(ub)&&!/Standard, grade 0[^.]*\. A hull/.test(ub.slice(ub.indexOf('Unbranded missile launcher G5')))&&/Unbranded G5/.test(ub),'the guest\'s Loadout calls grade 5 plain gear Unbranded G5, not Standard');
+  // taking systems out (Matt, 14 Dec 2026: "I also can't remove my reactor" / "Or cargo hold or payload bay")
+  console.log('  server systems:',await sev(`(()=>{const P=S.pilots.guest0001;devLedger(()=>{P.tiers.cargo=5;P.tiers.payload=5;P.sysm=P.sysm||{};delete P.sysm.cargo;delete P.sysm.payload});S.ledger0=(()=>{const l=ledger();return{tot:l.tot,credits:l.credits}})();return JSON.stringify(P.tiers)})()`));
+  await sleep(1500);
+  const ui=await gev(A,"(()=>{dockTab='upg';ldSel='sys:power';renderDock();return !!$('dBody').querySelector('[data-act=\"sysout\"]')})()");
+  ok(ui,'the guest\'s Loadout offers Take out on the grade 5 reactor');
+  console.log('  guest rating:',await gev(A,'ratingOf(S.player)+" cap "+gradeCap(S.player)'),' server:',await sev(`ratingOf(S.pilots.guest0001)+' cap '+gradeCap(S.pilots.guest0001)`));
+  for(const sl of ['power','cargo','payload']){
+    await gev(A,`(dockClick('sysout','${sl}'),1)`);
+    const done=await until(()=>gev(A,`(S.player.tiers.${sl}||1)===1`),20000);
+    const r=await sev(`(()=>{const P=S.pilots.guest0001,c=(()=>{let x;runAs('guest0001',()=>{x=dockCtx()});return x})(),st=c.storage;return JSON.stringify({t:P.tiers.${sl},m:(P.sysm||{}).${sl}||null,out:st['sy_${sl}_g5']||0,led:${LED}})})()`);
+    console.log('  server after taking out '+sl+':',r,' guest:',(await gev(A,"String(dockErr||'')")).slice(0,160));const o=r&&r[0]==='{'?JSON.parse(r):{};
+    ok(done&&o.t===1&&o.out>=1,`the guest takes out the grade 5 ${sl}: Standard grade 1 in, the grade 5 in the store`);
+    ok(o.led==='exact','ledger exact after taking out the '+sl+' '+o.led)}
   await stopServer();await b.close();sig.kill();web.close();
   console.log(fails?`${fails} FAILED`:'ALL PASS');process.exit(fails?1:0)})().catch(async e=>{console.error(String(e).slice(0,300));try{await stopServer()}catch(x){}process.exit(1)});

@@ -41164,7 +41164,7 @@ function fwDraw(H,rel,t){const Pl=H.Pl;if(!Pl||!Pl.props)return;if(!Pl._fw||Pl._
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'69e65cc9b6',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'e0f616d3dc',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
@@ -50798,6 +50798,34 @@ function sgUnbSlots(P){const F=fitOf(P),o=[];for(const g of['w','u']){const A=g=
 // systems: the unbranded system is Standard at grade 1 only
 {const o=ldSysName;ldSysName=function(P,sl){const r=o.apply(this,arguments);try{const t=(P.tiers||{})[sl]||1;if(rdOn()&&r==='Standard'&&t>1)return`Unbranded G${t}`}catch(e){}return r}}
 for(const sl in SYS_LINES)for(let g=2;g<=5;g++){const I=ITEMS[rdGid(`sy_${sl}`,g)];if(I&&/^Standard /.test(I.name)){I.name=I.name.replace(/^Standard /,'Unbranded ');I.trTxt=`Unbranded, grade ${g}: no maker. Only grade 1 hull systems are standard.`}}
+// ---- taking a system out (Matt, 14 Dec 2026: "I also can't remove my reactor" / "Or cargo hold or payload bay"). Systems could
+// only be swapped for another one in your hold or hangar, so a pilot with no spare could never take one out. Take out swaps it
+// for the slot's Standard grade 1 system (a hull always has one in each system slot): the one you have in your hold or hangar,
+// else one bought off this market's shelf, else one put together from its components (Alloy Plate and Conduit) in your hold
+// or hangar; a payload bay's grade 1 is built into the hull and needs nothing. The system taken out goes to your hangar or store.
+function sgSysOut(c,P,sl){if(!c||!P||!SLOT[sl])return'That isn\'t a system slot.';if(sl==='drill'&&typeof blHull==='function'&&!blHull(P.cls))return'This hull has no blast rig.';
+  const t=P.tiers[sl]||1,m=(P.sysm||{})[sl];if(t<=1&&!m)return`Your ${SLOT[sl].name.toLowerCase()} is already the hull's Standard grade 1: there is nothing to take out.`;
+  const std=`sy_${sl}`,I=ITEMS[std],st=c.storage||P.vault,srcs=[P.cargo,st],rc=I.recipe||{};let how='';
+  if(countIn(std,srcs)<1){
+    if(!Object.keys(rc).length){inv.add(st,std,1);how=' (built into the hull)'}
+    else if((c.market||{})[std]>0){const cr=P.credits;dockAction('buy',std+':1');if(countIn(std,srcs)<1)return`A ${I.name} goes in when one comes out, and buying one here failed: ${String(dockErr||'').replace(/^✗ ?/,'')}`;how=` (bought here for ${fmt(cr-P.credits)} cr)`}
+    else if(haveIn(rc,srcs)){takeFrom(rc,srcs);inv.add(st,std,1);how=` (put together from ${Object.keys(rc).map(k=>`${rc[k]} ${ITEMS[k].name}`).join(' and ')})`}
+    else return`A ${I.name} goes in when this one comes out. You have none, none is on the shelf here, and putting one together needs ${Object.keys(rc).map(k=>`${rc[k]} ${ITEMS[k].name}`).join(' and ')} in your hold or ${String(c.storageName||'hangar').toLowerCase()}.`}
+  const r=rdSysFit(`${sl}:${std}`);return String(r).startsWith('✓')?r.replace(/^✓ [^;]*;/,`✓ Taken out: the ${I.name} went in${how};`):r}
+DOCK_ACT.on(['sysout'],o=>function(act,arg){if(act!=='sysout')return o.apply(this,arguments);if(NET.cl){netSend({t:'act',act,arg});dockErr='Working…';return}
+  dockErr=sgSysOut(dockCtx(),S.player,String(arg));try{if(W&&W.player)refreshPlayerStats()}catch(e){}},'1532_stdgrade0');
+RDOCK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(!rdOn()||S.unb||dockTab!=='upg'||typeof ldSel!=='string'||!ldSel.startsWith('sys:'))return r;const sl=ldSel.slice(4),H=$('dBody')&&$('dBody').querySelector('#ldSysHost'),P=S.player,c=dockCtx();
+  if(H)for(const x of H.querySelectorAll('.mass'))x.innerHTML=x.innerHTML.replace(/needs Rating for grade (\d)/,(q,g)=>`needs Contractor Rating ${GRADE_RATING[+g]} (you're ${ratingOf(P)})`);
+  if(!H||!SLOT[sl]||!c||H.querySelector('[data-act="sysout"]'))return r;const t=P.tiers[sl]||1,m=(P.sysm||{})[sl];if(t<=1&&!m)return r;
+  const cap=gradeCap(P),lock=t>cap?` <span style="color:var(--danger,#ff7a7a)">This one is grade ${t}: installing it again needs Contractor Rating ${GRADE_RATING[t]} (you're ${ratingOf(P)}).</span>`:'';
+  const d=document.createElement('div');d.className='act';d.style.margin='0 0 12px';d.innerHTML=`<button class="btn" type="button" data-act="sysout" data-arg="${sl}">Take out → ${esc(String(c.storageName||'Vault').toLowerCase()==='vault'?'hangar':String(c.storageName).toLowerCase())}</button><div class="note" style="margin:4px 0 0">A hull always carries a ${esc(SLOT[sl].name.toLowerCase())}: the Standard grade 1 one goes in (from your hold or hangar, this market's shelf, or put together from its components).${lock}</div>`;
+  const n=H.querySelector('.note');if(n&&n.nextSibling)H.insertBefore(d,n.nextSibling);else H.appendChild(d)}catch(e){console.error(e)}return r},'1532_stdgrade0');
+// the unbranded systems' recipes (grades 2 to 5) were taken from compInv before the slots' upgrade recipes were final, so an
+// item held different components from the same system fitted (counted as compInv): every swap of one in or out moved the
+// ledger. They now hold what a fitted one holds; a running galaxy books the change once.
+const SG_SYSRC={};for(const sl in SYS_LINES)for(let g=2;g<=5;g++){const I=ITEMS[rdGid(`sy_${sl}`,g)];if(I&&!I.maker){SG_SYSRC[rdGid(`sy_${sl}`,g)]={old:I.recipe,now:compInv(sl,g)};I.recipe={...SG_SYSRC[rdGid(`sy_${sl}`,g)].now}}}
+function sgSysRcBook(){if(!S||S.training||S.sgRc||NET.cl||!S.ledger0)return;S.sgRc=1;try{for(const k in SG_SYSRC)ITEMS[k].recipe={...SG_SYSRC[k].old};devLedger(()=>{for(const k in SG_SYSRC)ITEMS[k].recipe={...SG_SYSRC[k].now}})}catch(e){console.error(e);for(const k in SG_SYSRC)ITEMS[k].recipe={...SG_SYSRC[k].now}}}
+TICK_H.on(null,o=>function(){try{sgSysRcBook()}catch(e){}return o.apply(this,arguments)},'1532_stdgrade0');
 
 //@src persist/1535_labbonus.js
 // ==== Lab world: R&D 20% faster at City, 40% at Metropolis (Matt, 13 Dec 2026; persistent test copy only). Matt: "Lab improve to
@@ -51091,7 +51119,42 @@ function q21PfTick(){if(NET.cl||!S||S.glen!=='persist'||S.training)return;const 
       if(S.dev&&!STRAT_SIM())allFeed(`⚠ The Brood answers ${ascpName(k)}, grown to ${ascpNum(n)} systems: no side can ascend until the Devouring is over.`,'bad')}}}}
 TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{q21PfTick()}catch(e){console.error(e)}return r},'1550_pfqueen');
 
-//@src persist/1553_pbshelf.js
+//@src persist/1553_ratinglocks.js
+// The Contractor Rating's grade locks, shown before you try (Matt, 14 Dec 2026: "Some parts still won't install. Does my rating
+// have to be higher than 5?" / "Needs to be more clearly displayed"; he chose to keep the rule). Persistent test copy only. See
+// "The Contractor Rating's grade locks, shown where you fit and buy" in PLANETFALL_DESIGN.md.
+// The rule (124_rating.js, GRADE_RATING): grade 1 any Rating, grade 2 at Rating 2, grade 3 at 4, grade 4 at 6, grade 5 at 8.
+// It gates fitting a part and installing a system, never buying, holding, selling or taking out.
+// - A Rating strip at the top of the Loadout and of the Market's Parts view: your Rating, the grades it fits (each grade 1 to 5
+//   ticked or locked with the Rating it needs) and how far the next unlock is.
+// - Loadout: "Fit instead" rows and system rows above your cap are marked locked with the Rating they need and their button
+//   is disabled; the fitted part's panel says so too if it is above your cap (fitted before, it keeps working).
+// - Market: every part or system above your cap shows a lock and the Rating on its row, and its detail panel says plainly that
+//   you can buy it but not fit or install it until that Rating.
+function rlGrade(id){const I=ITEMS[id];return I&&(I.part||I.sys)?(I.grade||1):0}
+function rlLocked(P,id){const g=rlGrade(id);return g>1&&!S.unb&&g>gradeCap(P)}
+function rlNeed(g){return GRADE_RATING[g]||0}
+function rlStrip(P){const r=ratingOf(P),cap=gradeCap(P),nx=ratingNext(P),rp=P.rp||0;
+  const chips=[1,2,3,4,5].map(g=>{const ok=g<=cap;return`<span style="display:inline-block;padding:1px 7px;margin:0 4px 2px 0;border:1px solid ${ok?'var(--ok,#7ad9a7)':'#5a647c'};color:${ok?'var(--ok,#7ad9a7)':'var(--dim,#8a93a8)'};font-size:11px">${ok?'✓':'🔒'} G${g}${ok?'':` · Rating ${rlNeed(g)}`}</span>`}).join('');
+  const next=cap<5?` Grade ${cap+1} unlocks at Rating ${rlNeed(cap+1)}${nx?` (${fmt(Math.max(0,RATING.need[rlNeed(cap+1)]-rp))} rating points to go)`:''}.`:'';
+  return`<div class="rlstrip" style="border:1px solid var(--line,#26344a);padding:6px 10px;margin:0 0 10px;background:#0f1729"><b>Contractor Rating ${r}</b> <span class="note" style="margin:0">fits parts and installs systems up to <b>grade ${cap}</b>.${next} Buying, keeping, selling and taking out are never locked.</span><div style="margin-top:4px">${chips}</div></div>`}
+function rlTag(g,P){return`<span class="rltag" style="color:var(--danger,#ff7a7a);font-weight:600">🔒 needs Contractor Rating ${rlNeed(g)} (you're ${ratingOf(P)})</span>`}
+RDOCK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(!S||S.unb||S.training||!rdOn())return r;const B=$('dBody'),P=S.player;if(!B||!P)return r;
+  if(dockTab==='upg'){
+    if(!B.querySelector('.rlstrip')){const d=document.createElement('div');d.innerHTML=rlStrip(P);B.insertBefore(d.firstChild,B.firstChild)}
+    // Fit instead rows (parts) and Install rows (systems)
+    for(const b of B.querySelectorAll('.ldopt button[data-act="fit"],.ldopt button[data-act="sysfit"]')){const a=String(b.dataset.arg||''),id=b.dataset.act==='fit'?a.split(':')[2]:a.split(':')[1];if(!id||!rlLocked(P,id))continue;
+      b.disabled=true;b.title=`Grade ${rlGrade(id)} needs Contractor Rating ${rlNeed(rlGrade(id))}`;const row=b.closest('.ldopt'),sp=row&&row.querySelector('.mass');if(sp&&!row.querySelector('.rltag')){sp.innerHTML=sp.innerHTML.replace(/ · needs Contractor Rating \d+ \(you're \d+\)| · needs Rating for grade \d/,'');sp.insertAdjacentHTML('beforeend',' · '+rlTag(rlGrade(id),P))}}
+    // the fitted part above your cap (fitted before your Rating fell short, or by a yard): it works, but can't be refitted
+    if(typeof ldSel==='string'&&/^[wu]:\d+$/.test(ldSel)){const[g,i]=ldSel.split(':'),F=fitOf(P),gr=((g==='w'?F.g:F.ug)||[])[+i]||1;if(gr>gradeCap(P)){const n=B.querySelector('.ldname');if(n&&!B.querySelector('.rlfit'))n.insertAdjacentHTML('afterend',`<div class="note rlfit" style="margin:4px 0;color:var(--danger,#ff7a7a)">Grade ${gr}: it works while fitted, but once taken out it needs Contractor Rating ${rlNeed(gr)} to fit again (you're ${ratingOf(P)}).</div>`)}}}
+  if(dockTab==='market'){const rows=[...B.querySelectorAll('.mkt[data-act="mksel"]')];if(!rows.some(x=>rlGrade(x.dataset.arg)))return r;
+    if(!B.querySelector('.rlstrip')){const host=rows[0].parentElement;const d=document.createElement('div');d.innerHTML=rlStrip(P);const box=host&&host.parentElement;if(box)box.insertBefore(d.firstChild,box.firstChild)}
+    for(const x of rows){const id=x.dataset.arg;if(!rlLocked(P,id)||x.querySelector('.rltag'))continue;const m=x.querySelector('.mass');if(m)m.insertAdjacentHTML('beforeend',` <span class="rltag" style="color:var(--danger,#ff7a7a)">🔒 Rating ${rlNeed(rlGrade(id))}</span>`)}
+    const on=B.querySelector('.mkt.on[data-act="mksel"]'),id=on&&on.dataset.arg,D=B.querySelector('.mkdet');
+    if(id&&D&&rlLocked(P,id)&&!D.querySelector('.rltag')){const n=D.querySelector('.ldname');const g=rlGrade(id);(n||D.firstChild).insertAdjacentHTML('afterend',`<div class="note" style="margin:4px 0 6px;padding:4px 8px;border-left:3px solid var(--danger,#ff7a7a)">${rlTag(g,P)}<br>You can buy, keep or sell it, but you can't ${ITEMS[id].sys?'install':'fit'} it until Contractor Rating ${rlNeed(g)}.</div>`)}}
+  }catch(e){console.error(e)}return r},'1553_ratinglocks');
+
+//@src persist/1556_pbshelf.js
 // ============================================================ makers' parts on your own base's shelf (Matt, 14 Dec 2026; persistent galaxy only)
 // Matt: "makers aren't shipping and selling parts on my stations, or at least I don't have access to them if they are, I'd like
 // to be able to purchase the makers parts that show up on my station". Makers never shipped to a pilot's base (346_sysfreight.js
@@ -51125,7 +51188,7 @@ function pbsF(fn){return function(){PBS_F++;try{return fn.apply(this,arguments)}
 {const o=syfDests;syfDests=function(m){const L=o.apply(this,arguments);try{const R0=mkAtHome(m);if(PBS.on&&R0&&HOP[R0.sid])for(const R of Object.values(S.stations||{}))if(pbsIs(R)&&HOP[R0.sid][R.sid]!=null&&!L.includes(R))L.push(R)}catch(e){console.error(e)}return L}}
 syfPlanOut=pbsF(syfPlanOut);syfWant=pbsF(syfWant);mfjReady=pbsF(mfjReady);mfjLift=pbsF(mfjLift);mfjNpc=pbsF(mfjNpc);mfjLand=pbsF(mfjLand);
 // ---- the ledger counts the shelves
-{LEDGER_H.on(null,o=>function(){const r=o.apply(this,arguments);try{const L=r.L.Stations;for(const id in S.stations||{}){const R=S.stations[id];if(!R||!R.mkc)continue;const v=invVec(R.mkc);for(const e of RAWS){L[e]+=v[e];r.tot[e]+=v[e]}}}catch(e){}return r},'1553_pbshelf');}
+{LEDGER_H.on(null,o=>function(){const r=o.apply(this,arguments);try{const L=r.L.Stations;for(const id in S.stations||{}){const R=S.stations[id];if(!R||!R.mkc)continue;const v=invVec(R.mkc);for(const e of RAWS){L[e]+=v[e];r.tot[e]+=v[e]}}}catch(e){}return r},'1556_pbshelf');}
 // ---- a base that falls takes its shelf with it
 function pbsFold(R){if(!R||!R.mkc)return;const sh=R.mkc;delete R.mkc;if(!Object.keys(sh).length)return;const into=R.owner==='player'?(R.stock=R.stock||{}):(storeOf(R)||(R.stock=R.stock||{}));inv.addAll(into,sh)}
 // (the shelf joins the store first, so the base's own fall spills or hands it over; a base that holds out, new-depot cover or
@@ -51134,7 +51197,7 @@ function pbsFold(R){if(!R||!R.mkc)return;const sh=R.mkc;delete R.mkc;if(!Object.
   try{return o.apply(this,arguments)}finally{try{if(S.stations[sid]===R&&pbsIs(R)){const back={};for(const k in sh){const q=inv.take(R.stock,k,sh[k]);if(q>0)back[k]=q}if(Object.keys(back).length)R.mkc=back}}catch(e){console.error(e)}}}}
 {const o=captureDepot;captureDepot=function(sid){const R=S.stations[sid],sh=R&&R.mkc;if(!sh)return o.apply(this,arguments);delete R.mkc;R.stock=R.stock||{};inv.addAll(R.stock,sh);
   try{return o.apply(this,arguments)}finally{try{if(S.stations[sid]===R&&pbsIs(R)){const back={};for(const k in sh){const q=inv.take(R.stock,k,sh[k]);if(q>0)back[k]=q}if(Object.keys(back).length)R.mkc=back}}catch(e){console.error(e)}}}}
-TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(!NET.cl&&S&&S.stations)for(const id in S.stations){const R=S.stations[id];if(R&&R.mkc&&!pbsIs(R))pbsFold(R)}}catch(e){console.error(e)}return r},'1553_pbshelf');
+TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(!NET.cl&&S&&S.stations)for(const id in S.stations){const R=S.stations[id];if(R&&R.mkc&&!pbsIs(R))pbsFold(R)}}catch(e){console.error(e)}return r},'1556_pbshelf');
 // ---- price and the sale
 function pbsList(R,id,P){const m=ITEMS[id].maker,H=m&&mkAtHome(m);let v=H?mkPartPrice(H,id,P.cls):Math.ceil(baseValue(id)*1.5);
   let k=0;try{k=lbHere(P)}catch(e){}if(k>0)v=Math.max(1,Math.ceil(v*(1-k)));return v}
@@ -51148,7 +51211,7 @@ function pbsBuy(P,id){const R=S.stations&&S.stations[P.sector];if(P.docked!=='st
   if(live){const mar=got-ceComp(mkHomeSid(m),id);c.sales.push([S.T,I.base||id,1,mar,R.sid]);c.inc+=got;c.mar=(c.mar||0)+mar}
   try{stEv(P,'pbsbuy',1)}catch(e){}
   return`✓ Bought ${I.name} for ${fmt(pay)} cr${m&&MAKERS[m]?` (paid to ${MAKERS[m].short})`:''}. It is in your Depot store; fit it on the Loadout.`}
-DOCK_ACT.on(['pbsbuy'],o=>function(act,arg){if(act!=='pbsbuy')return o.apply(this,arguments);dockErr=pbsBuy(S.player,String(arg||''))},'1553_pbshelf');
+DOCK_ACT.on(['pbsbuy'],o=>function(act,arg){if(act!=='pbsbuy')return o.apply(this,arguments);dockErr=pbsBuy(S.player,String(arg||''))},'1556_pbshelf');
 // ---- the screen: Trade → Makers' shelf at your own base
 function pbsOnWay(R){const L=[];try{for(const j of mfjAll())if(j.k==='out'&&j.to===R.sid)L.push({m:j.m,n:Object.values(j.load).reduce((a,b)=>a+b,0),how:j.st==='taken'?`a pilot is flying it (${esc(j.who||'a pilot')})`:'freight job posted'});
   for(const t of S.traders||[])if(t.syf&&t.syf.k==='out'&&t.to===R.sid&&Object.keys(t.load||{}).length)L.push({m:t.syf.m,n:Object.values(t.load||{}).reduce((a,b)=>a+b,0),how:`freighter now in ${esc(DEF[t.sector]?DEF[t.sector].name:'transit')}`})}catch(e){}return L}
@@ -51166,7 +51229,7 @@ function pbsHtml(P){const R=S.stations&&S.stations[P.sector];if(!pbsMine(R,P))re
   return h}
 {const g=DOCK_TOP.find(x=>x[0]==='trade');if(g&&!g[2].includes('pbshelf'))g[2].push('pbshelf')}
 {const o=dockTabsX;dockTabsX=function(tabs,c,P){const r=o.apply(this,arguments);try{const R=S.stations&&S.stations[P.sector];if(PBS.on&&P.docked==='station'&&pbsMine(R,P)&&!tabs.some(t=>t[0]==='pbshelf'))tabs.push(['pbshelf','Makers\' shelf'])}catch(e){console.error(e)}return r}}
-RDOCK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(dockTab==='pbshelf'&&S&&S.player){const B=$('dBody');if(B)B.innerHTML=pbsHtml(S.player)}}catch(e){console.error(e)}return r},'1553_pbshelf');
+RDOCK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(dockTab==='pbshelf'&&S&&S.player){const B=$('dBody');if(B)B.innerHTML=pbsHtml(S.player)}}catch(e){console.error(e)}return r},'1556_pbshelf');
 // ---- the storyline: Act IV gains a step
 try{const A4=ACTS.find(a=>a.n===4);if(A4&&!A4.steps.some(x=>x[0]==='iv_pbshelf'))A4.steps.push(['iv_pbshelf','Buy a maker\'s part off your own base\'s shelf (Trade → Makers\' shelf)',300,P=>stCt(P,'pbsbuy')>=1]);
   A2_HOW.iv_pbshelf=P=>[`Dock at your own Depot or Station: Trade → Makers' shelf lists the parts the galaxy's makers have shipped there. Buy one; it goes into your Depot store for the Loadout. A Station gets every line, a Depot the makers' systems.`,''];}catch(e){console.error(e)}

@@ -169,4 +169,5 @@
 1544_colroles.js
 1547_caplimits.js
 1550_pfqueen.js
-1553_pbshelf.js
+1553_ratinglocks.js
+1556_pbshelf.js

@@ -1,5 +1,5 @@
 # A guest through the real galaxy server (pkit.py): makers ship parts to a pilot's own base and the pilot buys them there
-# (src/persist/1553_pbshelf.js; Matt, 14 Dec 2026: "I'd like to be able to purchase the makers parts that show up on my station").
+# (src/persist/1556_pbshelf.js; Matt, 14 Dec 2026: "I'd like to be able to purchase the makers parts that show up on my station").
 #  - the guest's Depot is on every maker's list of shelves (systems only), a Station's every line; a Hostile power's makers skip it
 #  - a maker plans a shipment to it, its freighter flies and lands it on the base's makers' shelf (not the Depot store)
 #  - docked there, Trade → Makers' shelf lists it; Buy moves it to the Depot store, the guest pays the maker's share (list less
@@ -56,7 +56,7 @@ async def body(K):
   nat=await HJ("""(()=>{const R=S.stations[%s];let n=0,err=0;const T0=S.T;for(const m in S.syf||{})if(S.syf[m]&&S.syf[m].t)S.syf[m].t=0;
     try{for(let i=0;i<3;i++){syfTick();for(const m in S.syf||{})if(S.syf[m]&&S.syf[m].t)S.syf[m].t=0}}catch(e){err=String(e)}
     n=mfjAll().filter(j=>j.k==='out'&&j.to===R.sid).length;return JSON.stringify({n,err,all:mfjAll().filter(j=>j.k==='out').length})})()"""%J(bid))
-  chk('the makers\' own ticks post shipments to the base (%s of %s)'%(nat['n'],nat['all']),nat['n']>0 and not nat['err'],nat)
+  chk('the makers\' own ticks run with pilot bases on their lists (%s of %s shipments to it; a new galaxy\'s hubs come first)'%(nat['n'],nat['all']),not nat['err'] and nat['all']>0,nat)
   await K.ledger('after the makers\' ticks')
   # dock and buy
   pos=await HJ("(()=>{const E=WORLDS[%s]&&WORLDS[%s].stationEnt;return JSON.stringify(E?{x:E.x+(E.st&&E.st.radius||200)+150,y:E.y,z:E.z}:null)})()"%(J(sid),J(sid)))

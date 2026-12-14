@@ -1,4 +1,4 @@
-//@src persist/1553_pbshelf.js
+//@src persist/1556_pbshelf.js
 // ============================================================ makers' parts on your own base's shelf (Matt, 14 Dec 2026; persistent galaxy only)
 // Matt: "makers aren't shipping and selling parts on my stations, or at least I don't have access to them if they are, I'd like
 // to be able to purchase the makers parts that show up on my station". Makers never shipped to a pilot's base (346_sysfreight.js
@@ -32,7 +32,7 @@ function pbsF(fn){return function(){PBS_F++;try{return fn.apply(this,arguments)}
 {const o=syfDests;syfDests=function(m){const L=o.apply(this,arguments);try{const R0=mkAtHome(m);if(PBS.on&&R0&&HOP[R0.sid])for(const R of Object.values(S.stations||{}))if(pbsIs(R)&&HOP[R0.sid][R.sid]!=null&&!L.includes(R))L.push(R)}catch(e){console.error(e)}return L}}
 syfPlanOut=pbsF(syfPlanOut);syfWant=pbsF(syfWant);mfjReady=pbsF(mfjReady);mfjLift=pbsF(mfjLift);mfjNpc=pbsF(mfjNpc);mfjLand=pbsF(mfjLand);
 // ---- the ledger counts the shelves
-{LEDGER_H.on(null,o=>function(){const r=o.apply(this,arguments);try{const L=r.L.Stations;for(const id in S.stations||{}){const R=S.stations[id];if(!R||!R.mkc)continue;const v=invVec(R.mkc);for(const e of RAWS){L[e]+=v[e];r.tot[e]+=v[e]}}}catch(e){}return r},'1553_pbshelf');}
+{LEDGER_H.on(null,o=>function(){const r=o.apply(this,arguments);try{const L=r.L.Stations;for(const id in S.stations||{}){const R=S.stations[id];if(!R||!R.mkc)continue;const v=invVec(R.mkc);for(const e of RAWS){L[e]+=v[e];r.tot[e]+=v[e]}}}catch(e){}return r},'1556_pbshelf');}
 // ---- a base that falls takes its shelf with it
 function pbsFold(R){if(!R||!R.mkc)return;const sh=R.mkc;delete R.mkc;if(!Object.keys(sh).length)return;const into=R.owner==='player'?(R.stock=R.stock||{}):(storeOf(R)||(R.stock=R.stock||{}));inv.addAll(into,sh)}
 // (the shelf joins the store first, so the base's own fall spills or hands it over; a base that holds out, new-depot cover or
@@ -41,7 +41,7 @@ function pbsFold(R){if(!R||!R.mkc)return;const sh=R.mkc;delete R.mkc;if(!Object.
   try{return o.apply(this,arguments)}finally{try{if(S.stations[sid]===R&&pbsIs(R)){const back={};for(const k in sh){const q=inv.take(R.stock,k,sh[k]);if(q>0)back[k]=q}if(Object.keys(back).length)R.mkc=back}}catch(e){console.error(e)}}}}
 {const o=captureDepot;captureDepot=function(sid){const R=S.stations[sid],sh=R&&R.mkc;if(!sh)return o.apply(this,arguments);delete R.mkc;R.stock=R.stock||{};inv.addAll(R.stock,sh);
   try{return o.apply(this,arguments)}finally{try{if(S.stations[sid]===R&&pbsIs(R)){const back={};for(const k in sh){const q=inv.take(R.stock,k,sh[k]);if(q>0)back[k]=q}if(Object.keys(back).length)R.mkc=back}}catch(e){console.error(e)}}}}
-TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(!NET.cl&&S&&S.stations)for(const id in S.stations){const R=S.stations[id];if(R&&R.mkc&&!pbsIs(R))pbsFold(R)}}catch(e){console.error(e)}return r},'1553_pbshelf');
+TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(!NET.cl&&S&&S.stations)for(const id in S.stations){const R=S.stations[id];if(R&&R.mkc&&!pbsIs(R))pbsFold(R)}}catch(e){console.error(e)}return r},'1556_pbshelf');
 // ---- price and the sale
 function pbsList(R,id,P){const m=ITEMS[id].maker,H=m&&mkAtHome(m);let v=H?mkPartPrice(H,id,P.cls):Math.ceil(baseValue(id)*1.5);
   let k=0;try{k=lbHere(P)}catch(e){}if(k>0)v=Math.max(1,Math.ceil(v*(1-k)));return v}
@@ -55,7 +55,7 @@ function pbsBuy(P,id){const R=S.stations&&S.stations[P.sector];if(P.docked!=='st
   if(live){const mar=got-ceComp(mkHomeSid(m),id);c.sales.push([S.T,I.base||id,1,mar,R.sid]);c.inc+=got;c.mar=(c.mar||0)+mar}
   try{stEv(P,'pbsbuy',1)}catch(e){}
   return`✓ Bought ${I.name} for ${fmt(pay)} cr${m&&MAKERS[m]?` (paid to ${MAKERS[m].short})`:''}. It is in your Depot store; fit it on the Loadout.`}
-DOCK_ACT.on(['pbsbuy'],o=>function(act,arg){if(act!=='pbsbuy')return o.apply(this,arguments);dockErr=pbsBuy(S.player,String(arg||''))},'1553_pbshelf');
+DOCK_ACT.on(['pbsbuy'],o=>function(act,arg){if(act!=='pbsbuy')return o.apply(this,arguments);dockErr=pbsBuy(S.player,String(arg||''))},'1556_pbshelf');
 // ---- the screen: Trade → Makers' shelf at your own base
 function pbsOnWay(R){const L=[];try{for(const j of mfjAll())if(j.k==='out'&&j.to===R.sid)L.push({m:j.m,n:Object.values(j.load).reduce((a,b)=>a+b,0),how:j.st==='taken'?`a pilot is flying it (${esc(j.who||'a pilot')})`:'freight job posted'});
   for(const t of S.traders||[])if(t.syf&&t.syf.k==='out'&&t.to===R.sid&&Object.keys(t.load||{}).length)L.push({m:t.syf.m,n:Object.values(t.load||{}).reduce((a,b)=>a+b,0),how:`freighter now in ${esc(DEF[t.sector]?DEF[t.sector].name:'transit')}`})}catch(e){}return L}
@@ -73,7 +73,7 @@ function pbsHtml(P){const R=S.stations&&S.stations[P.sector];if(!pbsMine(R,P))re
   return h}
 {const g=DOCK_TOP.find(x=>x[0]==='trade');if(g&&!g[2].includes('pbshelf'))g[2].push('pbshelf')}
 {const o=dockTabsX;dockTabsX=function(tabs,c,P){const r=o.apply(this,arguments);try{const R=S.stations&&S.stations[P.sector];if(PBS.on&&P.docked==='station'&&pbsMine(R,P)&&!tabs.some(t=>t[0]==='pbshelf'))tabs.push(['pbshelf','Makers\' shelf'])}catch(e){console.error(e)}return r}}
-RDOCK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(dockTab==='pbshelf'&&S&&S.player){const B=$('dBody');if(B)B.innerHTML=pbsHtml(S.player)}}catch(e){console.error(e)}return r},'1553_pbshelf');
+RDOCK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(dockTab==='pbshelf'&&S&&S.player){const B=$('dBody');if(B)B.innerHTML=pbsHtml(S.player)}}catch(e){console.error(e)}return r},'1556_pbshelf');
 // ---- the storyline: Act IV gains a step
 try{const A4=ACTS.find(a=>a.n===4);if(A4&&!A4.steps.some(x=>x[0]==='iv_pbshelf'))A4.steps.push(['iv_pbshelf','Buy a maker\'s part off your own base\'s shelf (Trade → Makers\' shelf)',300,P=>stCt(P,'pbsbuy')>=1]);
   A2_HOW.iv_pbshelf=P=>[`Dock at your own Depot or Station: Trade → Makers' shelf lists the parts the galaxy's makers have shipped there. Buy one; it goes into your Depot store for the Loadout. A Station gets every line, a Depot the makers' systems.`,''];}catch(e){console.error(e)}
