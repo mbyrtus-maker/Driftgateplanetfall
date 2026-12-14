@@ -10078,3 +10078,28 @@ Matt, in a wreck on the galaxy server: "E for peek isn't working, music defaulte
 Matt: "my own ships keep hitting my own stations" (a screenshot of his four Bedrock miners at Mournwater Depot, on and inside its shield). **Cause:** the crews' flying was written for the station as first drawn, and every station has since been drawn at twice the size (`451_colonyart.js`, `ST_SCALE` 2): a Depot's shield is about 330 m round, its hull most of that. Yet a live miner unloads by flying at the station's centre until 170 m from it (`304_crewruns.js`), so every full hold sent it into the hull; crews flee to the centre when hit, idle 240 m out, haul to within 200 m of the centre and are made 170 m from it (`157_crews.js`), all inside the shield; a crew on a hauling run comes home to (SE.r)+60 m. Nothing in the game steers a ship round a station. **Not shooting:** their shots cannot touch their own station (`hostile('player','player')` is false on the server); on a copy of Matt's galaxy (his save run on a local server, him docking at Mournwater in his corvette with a Brood scout shot down by the turrets) the station took no hits from his ships on the server or his screen.
 **Now** (`src/persist/1625_crewclear.js`), for a company's crew ships (at their base, or on a hauling run), on the server: a point they fly to inside the clearance (the shield's widest radius plus the ship's size and 40 m) moves to the clearance's edge on their side, so they unload, idle, guard, haul home and shelter at the edge of the shield, under the turrets; a path that would cut through it goes round by a waypoint on its edge; a ship inside flies straight out; and crew ships are made outside it. Unloading still puts the hold into the Depot store exactly. The powers' own traders and miners still dock by flying into their station, as before.
 **Tested:** `tools/tests/persist_crewclear.py` (through the galaxy server, a guest's Depot with two miners with full holds, a guard under fire and an idle crew): without the fix the crews spent up to 280 of 280 samples inside the shield (miners 157 m from the centre); with it none, nearest 374 to 422 m, miners unloading 6 times in 28 s; no station hits, no crew lost, ledger exact. (The guest's two 404 console lines are the same with or without the change.)
+
+### A leading player faction is treated as a leading power (Matt, 14 Dec 2026)
+Matt: "Are the ai powers even attempting to worsen relations with me or take any of my systems? It's like they don't recognize my
+ascendancy" and "Also am I hit with strain?" Found on his save (24.5 systems): no. The truce at 20 counted only the powers and the
+Brood; a power fights a `'player'` base only if `hostile(power,'player')`, which on the server reads the server's own pilot (neutral
+with everyone), so no power ever sieged any player base; the Brood's hunt of the leader knew only the powers; overreach strain charged
+only the powers. Matt chose "Exactly like a leading power". `src/persist/1557_pflead.js`, with the powers' numbers:
+- **Truce and war:** a declared faction holding `ASC.truceAt` (20) by the Ascendancy count and more than any power gets the three
+  powers' truce (`S.pfCoal`), announced to every pilot; they are at war with it (`pilotHostile`, so the boards read War), list its
+  bases as war targets (x3, as a focus) and siege them (scouting first, as for any target). It ends at 18, and waits while the
+  Devouring lasts. A power the faction's head is hostile with anyway (standing below -50, fresh aggro) also sieges its bases.
+- **How:** `fightsAt`/`hostile` against `'player'` ask which faction owns the base in question (a siege's target, or the base in the
+  world being run; server only, outside any pilot's context); `planOffensive` lists only the bases of factions at war with the power
+  (others are kept off for that one call by a moment's grace). A captured player base loses its owner's id.
+- **The Brood hunts it:** while a faction holds more than any power, the Brood's offensives weigh player bases x3 (its focus), freeports
+  and rebel stations kept off that plan.
+- **Strain:** past `OVR.from` (6) systems every base but the faction's capital (its head's first Station) pays `OVR.pay` x strain an
+  hour from its owner's company treasury (or credits) to the Compact; colonies there lose loyalty (capped at `OVR.cap`); a base whose
+  colonies riot declares for the Compact (`R.rebel.pfk`), the powers court it, it never goes back. On Matt's save: about 25,500 cr an
+  hour (23 bases, strain 7.7 a base at Gloam Shallows), and colonies lose up to 7 loyalty an hour.
+- **New-depot protection still applies:** 21 of his 23 bases were bought by deed in the last day and are under the 48-hour protection
+  (`982_newdepot.js`), so for now only Cinder Reach Station can be sieged; on his save all three powers scouted it, then struck.
+- Test: `tools/tests/persist_server_pflead.js` (galaxy server, 14 checks: truce, war, boards, strikes, the siege owner check, strain
+  to the Compact with the ledger exact, the truce's end). `persist_server_ascprog.js` now holds off the faction's Queen roll (1 in 3
+  since `1550_pfqueen.js`), which could start a Devouring mid-test.
