@@ -2,7 +2,8 @@
 # to the right of the screen pans right and a far one is dulled, on-foot sounds pan, the room echo follows walking, music ducks.
 import asyncio,json,os,sys
 from playwright.async_api import async_playwright
-GAME='file://'+os.path.abspath(os.environ.get('DG_GAME',os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..','test','index.html')))
+# served over http (the clips in music/sfx2/ are fetched): python3 -m http.server 8765 from the repository root
+GAME=os.environ.get('DG_URL','http://127.0.0.1:8765/test/index.html')
 async def main():
   async with async_playwright() as p:
     b=await p.chromium.launch(executable_path=os.environ.get('CHROME') or None,args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--autoplay-policy=no-user-gesture-required'])
@@ -30,11 +31,21 @@ async def main():
     check('a shot to the screen\'s right pans right',r['near'] and r['near']['pan']>.3 and sx is not None and sx>r['VW']/2,r)
     check('a far explosion is dulled (low-pass well under the near shot\'s) and centred',r['far'] and r['far']['f']<r['near']['f']*.5 and abs(r['far']['pan'])<.2,r)
     check('your own shot (no place given) plays unpanned',r['own'] is None,r)
+    await pg.wait_for_function('__dg.ev("SFX2.st===2")',timeout=30000)
+    r=json.loads(await ev("JSON.stringify({n:Object.keys(SFX2.b).length,keys:SFX2.keys.length,d:SFX2.b.boomA.duration})"))
+    check('the Full clips stream from music/sfx2/ and decode (all of them)',r['n']==r['keys'] and r['d']>1.5,r)
+    r=json.loads(await ev("""(()=>{const L=[];const o=sx2;sx2=function(n){const ok=o.apply(this,arguments);L.push([Array.isArray(n)?n[0]:n,ok]);return ok};
+      SFX2.last={};SFX.boom(140,1);SFX.hull();SFX.crack(1);CVGN.snd.mbc=-9;cvgnSnd('mbc',1);sx2=o;return JSON.stringify(L)})()"""))
+    names=[x[0] for x in r]
+    check('a big kill plays a cinematic boom and debris, a hull hit a heavy impact, a station crack thunder, the corvette main battery a crack and boom',
+      'boomA' in names and 'deb' in names and 'impH' in names and 'thun' in names and 'crk1' in names and all(x[1] for x in r),r)
     r=json.loads(await ev("(SFX.boom(140,1),JSON.stringify({d:SNDQ.duck.gain.value}))"));await pg.wait_for_timeout(300)
     r2=json.loads(await ev("JSON.stringify({d:SNDQ.duck.gain.value})"))
     check('music dips under a big explosion',r2['d']<.8,[r,r2])
     await ev("($('sndQ').value='classic',$('sndQ').dispatchEvent(new Event('change')),1)");await pg.wait_for_timeout(600)
     r=json.loads(await ev("(SNDQ.last=null,SFX.kinetic(vAt({x:cam.x+500,y:cam.y,z:cam.z})),JSON.stringify({t:Math.round(SNDQ.tone.frequency.value),a:Math.round(SNDQ.air.frequency.value),last:SNDQ.last,d:SNDQ.duck.gain.value}))"))
+    r2=json.loads(await ev("(()=>{let n=0;const o=sx2;sx2=function(){n++;return o.apply(this,arguments)};SFX2.last={};SFX.boom(140,1);SFX.hull();sx2=o;return JSON.stringify({n,on:sx2On()})})()"))
+    check('on Classic the new clips are silent',r2['on'] is False,r2)
     check('Classic is the old mix: 1,350 and 4,800 Hz, nothing panned, no ducking',r['t']==1350 and r['a']==4800 and r['last'] is None,r)
     check('no page errors',not errs,errs[:3])
     await b.close()
