@@ -175,3 +175,4 @@
 1562_launchcam.js
 1565_minespread.js
 1568_wreckfx.js
+1580_cvguns.js
