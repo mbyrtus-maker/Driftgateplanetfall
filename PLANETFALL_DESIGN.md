@@ -10004,3 +10004,10 @@ are gone since 12 Dec), and your own base's dock has no market of makers' parts 
 - Test: `tools/tests/persist_pbshelf.py` (a guest through the real galaxy server: whom the shelf serves, a shipment flown and
   landed on the shelf, Trade → Makers' shelf and Buy, the price and the maker's sale, the Lab discount, refusal at another pilot's
   base, a base holding out and one razed; ledger exact; the only failure is the baseline's two music 404s).
+
+### Brood nests can be targeted and locked (Matt, 14 Dec 2026; persistent test copy only)
+Matt: "Brood nests, need to be able to target and lock them." Nests (466_creep.js) were drawn and could be burned by shots, but were never targets, so they had to be hit by eye. `src/persist/1559_nesttgt.js`, while you fly low over a planet with creep:
+- Every live nest is a target (kind `nest`): T cycles it, cycle-hostiles and nearest-hostile take it, and it is always hostile and lockable for missiles and torpedoes (a corvette's tube too, `btBig` already counts it).
+- The HUD's target panel reads "Brood nest", the planet, its health (from the server's `w.nh`), range and the missile lock row.
+- A guest's missile names the nest (`nest:<sid>:<i>`); the server resolves it in the guest's world, launches, and the missile homes on it. A missile, torpedo or swarm burst within its blast radius + 40 m of a nest burns that nest for the missile's damage, with the same burn-back (creep −0.05), 30-minute regrowth, feed and +3 neutral standing as shots, credited to the pilot who fired. A burned nest drops out of the list, so the target clears.
+- Nothing is made or moved (ledger untouched). Test: `tools/tests/persist_nesttgt.py` (real galaxy server).
