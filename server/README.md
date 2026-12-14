@@ -47,6 +47,14 @@ each pilot's device gets a token on first join, and up to 10 pilots can be onlin
 **Resets:**
 - `resetgalaxy confirm` saves the galaxy, moves it to `finished/<galaxy>-reset-<date>.json` and starts a brand-new galaxy on the
   same code (works on any galaxy). Pilot records (logins, Legend, bans) are kept, so pilots start new pilots in the new galaxy.
+- **Named galaxies** (keep several galaxies on one code and switch between them; pilot logins, Legend and bans are shared):
+  - `name <name>`: names the running galaxy (letters, numbers, `-` and `_`; spaces become `-`).
+  - `galaxies`: lists the running galaxy, every named galaxy in `galaxies/` and every archived one in `finished/`, with game time.
+  - `newgalaxy <name> confirm`: saves the running galaxy as `galaxies/<its name>.json` (`unnamed-<date>` if it has none) and starts
+    a brand-new galaxy called `<name>`.
+  - `load <name> confirm`: saves the running galaxy the same way and switches to a named galaxy (or an archived one in `finished/`).
+  Pilots online are sent back to the menu and rejoin, as with a reset. A pilot who joined the galaxy before finds their pilot there.
+  `resetgalaxy confirm` also keeps a named copy when the running galaxy has a name.
 - `resetpilot <callsign>` retires that pilot: it stays in the galaxy, offline for good, with everything it owned. Its device is told
   to forget its pilot, so next time it joins as a brand-new pilot. `resetpilots confirm` does this for every pilot.
 
@@ -54,7 +62,9 @@ each pilot's device gets a token on first join, and up to 10 pilots can be onlin
 Everything is in `data/<code>/`:
 - `latest.json`: the running galaxy. The server always continues from it.
 - `hourly/`: one snapshot an hour (the last 48).
-- `finished/`: the last save of each galaxy that was won.
+- `finished/`: the last save of each galaxy that was won or reset.
+- `galaxies/`: named galaxies that are not running (`galaxy-name.txt` holds the running galaxy's name).
+- `hourly/` is shared by every galaxy on the code: `restore` of an hourly save from another galaxy leaves the running galaxy unnamed.
 
 To roll back, stop the server, copy an hourly snapshot over `latest.json`, and start it again.
 
