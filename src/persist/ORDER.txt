@@ -181,3 +181,4 @@
 1592_nesttgt.js
 1595_nestdef.js
 1610_kit6.js
+1625_crewclear.js
