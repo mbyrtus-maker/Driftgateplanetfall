@@ -1,4 +1,4 @@
-//@src 1559_pfmap.js
+//@src 1562_pfmap.js
 // ============================================================ the galaxy map rings your bases' systems in your colour (Matt, 14 Dec 2026)
 // "Can you color the circles on the map where I have depots like you do for the AI?" A system's ring takes its holder's colour
 // from sectorOwner, and 133_stations.js gives a player's Depot no hold on its system (so the ring stayed grey, or showed the
