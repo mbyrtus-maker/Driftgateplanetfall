@@ -41,19 +41,27 @@ const CAM=`(()=>{if(!window.__camW){window.__camW=1;const o=updateCamera;updateC
 const VIEW={
   wide:`window.__camFix=()=>{const c=window.__lu;return c?[c.x-150,c.y+95,c.z-260,c.x+10,c.y,c.z+30]:null};1`,
   close:`window.__camFix=()=>{const c=window.__lu;return c?[c.x-70,c.y+45,c.z-120,c.x+10,c.y+10,c.z+40]:null};1`,
+  guns:`window.__camFix=()=>{const c=window.__lu;return c?[c.x+260,c.y+150,c.z-120,c.x+10,c.y-5,c.z+70]:null};1`,
+  fire:`window.__camFix=()=>{const e=window.__L&&window.__L[5];return e?[e.x-55,e.y+30,e.z-45,e.x,e.y,e.z]:null};1`,
   late:`window.__camFix=()=>{const c=window.__lu;return c?[c.x-70,c.y+45,c.z-120,c.x+10,c.y+10,c.z+40]:null};1`};
 // the effects, set off on the guest's own screen: a flak burst and a missile trail first (their smoke needs a moment), then
 // sparks, muzzle flashes and blasts, and a shield hit on the second ship of the row
 const FX1=`(()=>{const c=window.__lu;fxFlak({x:c.x+70,y:c.y+55,z:c.z+120},'xx');for(let i=0;i<40;i++){const k=i/40;W.fx.push({x:c.x-120+k*150,y:c.y+70-k*30,z:c.z+60,vx:rnd(-8,8),vy:rnd(-8,8),vz:rnd(-8,8),life:.9+k*.6,max:1.6,c:[.4,.4,.44],sz:rnd(4,7)})}return 1})()`;
 const FX2=`(()=>{const c=window.__lu;fxBoom({x:c.x+40,y:c.y+10,z:c.z+60},40,"#ff9a4a");fxBoom({x:c.x-80,y:c.y+30,z:c.z+20},18,"#7ad0ff");fxSpark({x:c.x-20,y:c.y-10,z:c.z},'#ffd080',14);
   for(let i=0;i<3;i++)W.fx.push({x:c.x-40+i*25,y:c.y-40,z:c.z+10,vx:0,vy:0,vz:0,life:.3,max:.3,c:[1,.85,.55],sz:22,flash:true});window.__hit=W.t;return 1})()`;
+// muzzle flashes, beams, spores and fire (1670_gfxfx2.js): the first striker fires its gun, the third holds a laser on a point,
+// the Brood striker spits spores; the second heavy is down to 18% hull and burns
+const FX3=`(()=>{let nx=0;window.__fire=L=>{const t=W.t;if(t<nx)return;nx=t+.12;const g=L[0],o=L[2],b=L[7];
+  W.shots.push({x:g.x+0,y:g.y,z:g.z+14,vx:0,vy:0,vz:900,dmg:0,side:g.side,src:g,ttl:.5,col:'#ffcf70',sty:'pulse'});
+  if(!W.beams.some(x=>x.src===o))W.beams.push({src:o,x:o.x+40,y:o.y+20,z:o.z+170,ttl:3,col:'#ff5a4a'});
+  W.shots.push({x:b.x,y:b.y,z:b.z+10,vx:rnd(-30,30),vy:rnd(-20,20),vz:260,dmg:0,side:b.side,src:b,ttl:.8,col:'#9dff5a',sty:'spore'})};return 1})()`;
 // a lineup of every side's hulls, drawn on the guest's own screen only (test only; the server's ships wander off), far from the
 // station so the sky is clear. They are added to the guest's ships for each frame and taken away again, so the game's own
 // ship drawing (hulls, drive flares, plumes) draws them
-const LINEUP=`(()=>{if(window.__luW)return 1;window.__luW=1;const L=[['halcyon','striker'],['varkesh','striker'],['ostrova','striker'],['pirate','striker'],['halcyon','heavy'],['varkesh','heavy'],['ostrova','frigate'],['brood','striker']].map(([s,c],k)=>{const n=makeNPC('patrol',s,c,2,{},'lineup');n.thrusting=true;n.k=k;return n});
+const LINEUP=`(()=>{if(window.__luW)return 1;window.__luW=1;const L=[['halcyon','striker'],['varkesh','striker'],['ostrova','striker'],['pirate','striker'],['halcyon','heavy'],['varkesh','heavy'],['ostrova','frigate'],['brood','striker']].map(([s,c],k)=>{const n=makeNPC('patrol',s,c,2,{},'lineup');n.thrusting=true;n.k=k;return n});window.__L=L;
   const o0=draw3D,o=function(){const r=o0.apply(this,arguments);if(window.__grab){window.__grab=0;window.__shot=glc.toDataURL('image/png')}return r};draw3D=function(){if(!W||!window.__lu)return o.apply(this,arguments);const E=W.stationEnt,c=window.__lu;c.x=E.x+2600;c.y=E.y+500;c.z=E.z;
-    for(const n of L){const k=n.k,row=k<4?0:1,i=k%4;n.x=c.x+(i-1.5)*(row?95:60)+(row?0:0);n.y=c.y+(row?-45:30);n.z=c.z+(row?90:0);n.q=q0();n.vx=n.vy=n.vz=0;n.alive=true;n.lastHit=-9;if(window.__hit&&n.k===1){n.hitPt={x:-n.st.radius*.9,y:n.st.radius*.3,z:-n.st.radius*.9};n.shHitT=window.__hit}}
-    const sv=W.ents;W.ents=sv.concat(L);try{return o.apply(this,arguments)}finally{W.ents=sv}};window.__lu={x:0,y:0,z:0};return 1})()`;
+    for(const n of L){const k=n.k,row=k<4?0:1,i=k%4;n.x=c.x+(i-1.5)*(row?95:60)+(row?0:0);n.y=c.y+(row?-45:30);n.z=c.z+(row?90:0);n.q=q0();n.vx=n.vy=n.vz=0;n.alive=true;n.lastHit=-9;if(n.k===5)n.hull=n.st.hull*.18;if(window.__hit&&n.k===1){n.hitPt={x:-n.st.radius*.9,y:n.st.radius*.3,z:-n.st.radius*.9};n.shHitT=window.__hit}}
+    if(window.__fire)window.__fire(L);const sv=W.ents;W.ents=sv.concat(L);try{return o.apply(this,arguments)}finally{W.ents=sv}};window.__lu={x:0,y:0,z:0};return 1})()`;
 const CLEAN='(()=>{let s=document.getElementById("__clean");if(!s){s=document.createElement("style");s.id="__clean";document.head.appendChild(s)}s.textContent="*{visibility:hidden!important} #gl{visibility:visible!important}";return 1})()';
 (async()=>{
   const OUTD=process.env.DG_OUT||'/tmp';
@@ -73,15 +81,16 @@ const CLEAN='(()=>{let s=document.getElementById("__clean");if(!s){s=document.cr
   const shots=[];
   for(const v of Object.keys(VIEW)){await gev(A,VIEW[v]);
     for(const q of['low','high']){await gev(A,`(()=>{rgxSetQ('${q}');return 1})()`);for(let i=0;i<3;i++){await sev(HOLD);await sleep(700)}
-      await gev(A,FX1);await sleep(700);await gev(A,FX2);await sleep(v==='late'?750:250);
+      await gev(A,FX3);if(v==='guns'||v==='fire')await sleep(1200);else{await gev(A,FX1);await sleep(700);await gev(A,FX2);await sleep(v==='late'?750:250)}
       const f=path.join(OUTD,`fx_${v}_${q}.png`);await gev(A,'(()=>{window.__shot=null;window.__grab=1;return 1})()');
       // the drawing buffer itself, read in the frame that drew it (a page screenshot of a fast-changing frame can catch tiles
       // of the one before under the software renderer)
       await until(()=>gev(A,'!!window.__shot'),10000);const d=await gev(A,'window.__shot');fs.writeFileSync(f,Buffer.from(d.split(',')[1],'base64'));shots.push(f)}}
-  const st=JSON.parse(await gev(A,'JSON.stringify({q:RGX.q,n:RFX.n,err:RFX.err,gl:G.getError(),art:RART.ok,cells:Object.keys(RFX.cell).length,black:W.fx.filter(f=>f.c===FLAK_FX.blk&&!f.sm&&!f.lc).length,left:W.fx.filter(f=>f._rc).length,bex:BEX.n,berr:BEX.err})'));console.log('  guest fx:',JSON.stringify(st));
+  const st=JSON.parse(await gev(A,'JSON.stringify({q:RGX.q,n:RFX.n,err:RFX.err,gl:G.getError(),art:RART.ok,cells:Object.keys(RFX.cell).length,black:W.fx.filter(f=>f.c===FLAK_FX.blk&&!f.sm&&!f.lc).length,left:W.fx.filter(f=>f._rc).length,bex:BEX.n,berr:BEX.err,c2:RFX2.cnt,e2:RFX.err2})'));console.log('  guest fx:',JSON.stringify(st));console.log('  burning:',await gev(A,'(()=>{const e=window.__L[5];return JSON.stringify({h:e.hull,H:e.st.hull,r:e.st.radius,t:e.type,al:e.alive,iv:inView(e.x,e.y,e.z,e.st.radius*2),fi:RFX2.cnt.fi})})()'));
   ok(st.art&&st.cells>=11,'the art pack and its effects atlas are in');
   ok(st.n>5&&!st.err,'the effects pass draws on the guest\'s screen on High');
   ok(st.bex>3&&!st.berr,'blasts draw Binbun\'s core and smoke balls');
+  ok(st.c2.mz>0&&st.c2.bm>0&&st.c2.sp>0&&st.c2.fi>0&&!st.e2,'muzzle flashes, beams, spores and fire draw');
   ok(st.gl===0,'and leaves no WebGL error');
   ok(st.black===0&&st.left===0,'every particle gets its own colour back after the frame');
   await gev(A,`(()=>{rgxSetQ('low');return 1})()`);const n0=await gev(A,'RFX.n');await sleep(1500);
