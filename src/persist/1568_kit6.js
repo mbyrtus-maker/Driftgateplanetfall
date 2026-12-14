@@ -1,4 +1,4 @@
-//@src persist/1565_kit6.js
+//@src persist/1568_kit6.js
 // ==== The on-foot loadout: six choices (Matt, 14 Dec 2026: "The loadout screen is confusing. Should be weapon type, armor type,
 // drone type, grenades types, medpacks. And 2nd grenade types. That's it."; persistent test copy only)
 // The Loadout (the dock's Pilot -> Loadout, the quarters locker and the Gear up screen before a fight on foot) shows six rows and

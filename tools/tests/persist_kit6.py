@@ -1,4 +1,4 @@
-# A guest through the real galaxy server (pkit.py): the on-foot loadout's six choices (src/persist/1565_kit6.js; Matt, 14 Dec
+# A guest through the real galaxy server (pkit.py): the on-foot loadout's six choices (src/persist/1568_kit6.js; Matt, 14 Dec
 # 2026: "Should be weapon type, armor type, drone type, grenades types, medpacks. And 2nd grenade types. That's it."). The dock's
 # Loadout shows exactly six rows; grenade, second grenade and medpack picks (real clicks) reach the server's pilot; the Gear up
 # screen beside a wreck shows the same six; going in, the server's run carries both grenade stacks, the medpacks picked and the
