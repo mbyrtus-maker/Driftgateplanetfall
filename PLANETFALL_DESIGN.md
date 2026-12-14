@@ -10103,3 +10103,26 @@ only the powers. Matt chose "Exactly like a leading power". `src/persist/1557_pf
 - Test: `tools/tests/persist_server_pflead.js` (galaxy server, 14 checks: truce, war, boards, strikes, the siege owner check, strain
   to the Compact with the ledger exact, the truce's end). `persist_server_ascprog.js` now holds off the faction's Queen roll (1 in 3
   since `1550_pfqueen.js`), which could start a Devouring mid-test.
+
+### The corvette's bridge and upper deck stop flickering (Matt, 14 Dec 2026; persistent test copy only)
+Matt: "There's some flickering textures in the ten berths and captains rooms" and "some flickering texture along the ceiling of
+the corvette". **Cause: z-fighting.** Many parts of the bridge (`583_cvbridge.js`) and of the upper deck (`1450_cvupdeck.js`) had a
+face in exactly the same plane as the part they sit on, so the two took turns being drawn as the ship moved (the room is drawn at
+the ship's position, thousands of metres out, where single-precision rounding changes every frame). The worst, found by rendering
+every line's room from every walkable spot with each face nudged ±1.5 mm and counting the pixels that change hands:
+- upper deck: the door jambs against the partition's edge and the door head against its lintel; the window sill, head and jambs
+  against the forward wall's cut; the hatch shaft's tops against the deck plates round it; bunk posts against the bunk's top rail
+  and back panel; a blanket's fold against the blanket; the captain's desk inset 1 mm over the desk top; the bed cover's fold;
+- bridge ("along the ceiling"): the hatch shaft and coaming seen from below; the hoop beams against the deckhead and walls; the
+  wall panels against the wall; cable trays and spines on the deckhead; screen glass 1 mm off its frame.
+**Fix (`src/persist/1628_cvzfight.js`, graphics only):** each corvette room mesh, as it is built (once, cached), is searched for
+pairs of faces that lie in one plane (within 2.2 mm), overlap and differ in colour; the smaller part of each pair (one drawn box,
+cylinder, panel …, numbered while the room is built; the hatch cut carries the numbers) moves 4.5 mm out along that face, or grows
+4.5 mm each side if it is pushed both ways along one line, so it sits proud of what it is mounted on. Up to six passes, a part at
+most twice each way. The hatch shaft now stops 1 cm under the upper deck's plates and the ladder rungs sit 2 mm inside the rails
+(`1450_cvupdeck.js`). Every line (Halcyon, Varkesh, Ostrova, Freehold, the Brigand, the Matron) is cleaned the same way.
+Result over all six lines: pixels that change hands under the ±1.5 mm nudge fell from 4.9 million to about 6,000 upstairs and
+from 1.9 million to about 19,000 on the bridge (over 99%); about 0.4 s once per room build. Test:
+`DG_PERSIST=1 CHROME=… python3 tools/tests/persist_cvzfight.py $PWD/test/index.html` (a guest on the galaxy server walks each
+line's two decks; at each view the ship moves by millimetres between frames, and pixels that change only then are marked red in
+the picture; what changes between still frames, such as ships outside the windows, is left out).
