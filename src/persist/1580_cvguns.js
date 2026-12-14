@@ -77,7 +77,7 @@ function cvgnDraw(){if(!W||!G)return;const M=W.cvgM,I=W.cvgI,B=W.cvgB,F=W.cvgF;i
   for(const f of I||[]){const a=1-(t-f.t)/f.T;if(a<=0)continue;const s=f.k==='mbc'?6:f.k==='cannon'?1.3:.6;sprite(f.x,f.y,f.z,18*s*(1.3-a*.5),mixC(f.c,[1,.75,.4],.5),a);sprite(f.x,f.y,f.z,7*s,WH,a)}
   flushBB();G.blendFunc(G.ONE,G.ONE);G.disable(G.BLEND);G.depthMask(true)}
 {const o=draw3D;draw3D=function(){CVGN.w3d=1;let r;try{r=o.apply(this,arguments)}finally{CVGN.w3d=0}try{cvgnDraw()}catch(e){cvgnErr(e)}return r}}
-{WORLD_H.on(null,o=>function(dt){const r=o.apply(this,arguments);try{cvgnTick(dt)}catch(err){cvgnErr(err)}return r},'1565_cvguns');}
+{WORLD_H.on(null,o=>function(dt){const r=o.apply(this,arguments);try{cvgnTick(dt)}catch(err){cvgnErr(err)}return r},'1580_cvguns');}
 
 // ---- a shot, beam or shell of a corvette gun: tagged with its gun and socket, given its look, sound, flash and turret aim, and sent
 // to the pilots in the system
