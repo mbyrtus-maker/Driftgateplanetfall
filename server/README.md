@@ -47,6 +47,10 @@ each pilot's device gets a token on first join, and up to 10 pilots can be onlin
 **Resets:**
 - `resetgalaxy confirm` saves the galaxy, moves it to `finished/<galaxy>-reset-<date>.json` and starts a brand-new galaxy on the
   same code (works on any galaxy). Pilot records (logins, Legend, bans) are kept, so pilots start new pilots in the new galaxy.
+- **Choosing a galaxy at start-up:** when you start the server in a window (`start-server.bat`), it first lists your galaxies:
+  the one you were in (Enter picks it), every named one, every archived one, and "Start a brand-new galaxy". Type a number,
+  name a new galaxy if you chose one, and press Enter to go. The galaxy you were in is kept under its name first. `--pick no`
+  (or `"pick": "no"` in `config.json`) skips the list and continues where you left off.
 - **Named galaxies** (keep several galaxies on one code and switch between them; pilot logins, Legend and bans are shared):
   - `name <name>`: names the running galaxy (letters, numbers, `-` and `_`; spaces become `-`).
   - `galaxies`: lists the running galaxy, every named galaxy in `galaxies/` and every archived one in `finished/`, with game time.

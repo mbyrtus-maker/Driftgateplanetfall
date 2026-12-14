@@ -4,14 +4,14 @@
 // normal invite link at any hour. The galaxy keeps running with nobody online, and it is backed up to disk.
 // See README.md in this folder. Usage:
 //   node server.js --galaxy my-galaxy-code [--name Server] [--game published|local|<url or path>] [--data ./data]
-//                  [--update-mins 1] [--backup-mins 1] [--log news|all] [--on-win new|stop] [--sig wss://host:port/path] [--mqtt url,url] [--ice none]
+//                  [--update-mins 1] [--backup-mins 1] [--log news|all] [--on-win new|stop] [--sig wss://host:port/path] [--mqtt url,url] [--ice none] [--pick ask|no]
 'use strict';
 const fs=require('fs'),path=require('path'),http=require('http'),crypto=require('crypto');
 let chromium;try{({chromium}=require('playwright'))}catch(e){console.error('Playwright is not installed. In this folder run:  npm install  then  npx playwright install chromium');process.exit(1)}
 
 // ---------------------------------------------------------------- settings (config.json, then the command line)
 const PUBLISHED='https://mbyrtus-maker.github.io/Driftgateplanetfall/';
-const DEF={galaxy:'',name:'Server',game:'published',data:path.join(__dirname,'data'),backupMins:1,log:'news',hourlyKeep:48,onWin:'new',sig:'',mqtt:'',ice:'',port:0,faction:'halcyon',freeport:'mw',chrome:'',updateMins:1};
+const DEF={galaxy:'',name:'Server',game:'published',data:path.join(__dirname,'data'),backupMins:1,log:'news',hourlyKeep:48,onWin:'new',sig:'',mqtt:'',ice:'',port:0,faction:'halcyon',freeport:'mw',chrome:'',updateMins:1,pick:'ask'};
 const cfg=Object.assign({},DEF);
 try{const f=path.join(__dirname,'config.json');if(fs.existsSync(f))Object.assign(cfg,JSON.parse(fs.readFileSync(f,'utf8')))}catch(e){console.error('config.json could not be read:',e.message);process.exit(1)}
 {const a=process.argv.slice(2);for(let i=0;i<a.length;i++){const k=a[i].replace(/^--/,'').replace(/-([a-z])/g,(_,c)=>c.toUpperCase());if(!(k in DEF)){console.error('Unknown option '+a[i]);process.exit(1)}const v=a[i+1];i++;cfg[k]=typeof DEF[k]==='number'?Number(v):v}}
@@ -35,6 +35,10 @@ function ckInfo(f){try{const t=fs.readFileSync(f,'utf8'),ck=JSON.parse(t);return
 // a save to load by name: a named galaxy first, else an archived one in finished/ (a reset or a won galaxy)
 function findSave(n){const a=galFile(cleanName(n));if(fs.existsSync(a))return a;
   const b=path.join(ARCH,path.basename(n.endsWith('.json')?n:n+'.json'));return fs.existsSync(b)?b:null}
+// keeps the running galaxy's save (latest.json) in galaxies/ under its name (unnamed-<date> if it has none); returns the name used
+function keepRunning(){if(!fs.existsSync(LATEST))return'';let cur=curName()||('unnamed-'+dayStamp());
+  const was=fs.existsSync(galFile(cur))&&ckInfo(galFile(cur)),now=ckInfo(LATEST);if(was&&now&&was.gid!==now.gid)cur+='-'+dayStamp();
+  fs.copyFileSync(LATEST,galFile(cur));return cur}
 let PID=fs.existsSync(PID_FILE)?fs.readFileSync(PID_FILE,'utf8').trim():'';
 if(!PID){PID='srv'+Math.random().toString(36).slice(2,11);fs.writeFileSync(PID_FILE,PID)}
 const stamp=()=>new Date().toISOString().replace('T',' ').slice(0,19);
@@ -129,9 +133,7 @@ async function runHost(){
       throw Object.assign(new Error('reset'),{retry:1,fresh:true})}
     // a switch to another named galaxy, or a brand-new named one: the running galaxy is saved and kept under its name first
     if(switchReq){const q=switchReq;switchReq=null;await backup(page,'before switching galaxy');
-      let cur=curName()||('unnamed-'+dayStamp());const was=fs.existsSync(galFile(cur))&&ckInfo(galFile(cur)),now=ckInfo(LATEST);
-      if(was&&now&&was.gid!==now.gid)cur+='-'+dayStamp();
-      if(fs.existsSync(LATEST)){fs.copyFileSync(LATEST,galFile(cur));log(`The running galaxy is kept as “${cur}”.`)}
+      {const cur=keepRunning();if(cur)log(`The running galaxy is kept as “${cur}”.`)}
       try{await ev('(()=>{for(const c of readyCl())send(c.L,{t:"hostquit"});return 1})()');await sleep(800)}catch(e){}
       try{await page.evaluate(()=>{for(const k of Object.keys(localStorage))if(/\.mp\./.test(k))localStorage.removeItem(k)})}catch(e){}
       if(q.file){fs.copyFileSync(q.file,LATEST);log(`Loading galaxy “${q.name}”…`)}else{if(fs.existsSync(LATEST))fs.unlinkSync(LATEST);log(`Starting a brand-new galaxy called “${q.name}”…`)}
@@ -157,8 +159,36 @@ async function runHost(){
       if(cfg.onWin==='stop'){stopping=true;break}
       log('Starting a new galaxy on the same code in 60 seconds.');await sleep(60e3);throw Object.assign(new Error('new galaxy'),{retry:0,fresh:true})}}}
 
+// ---------------------------------------------------------------- the galaxy picker at start-up (Matt, 14 Dec 2026: "when I start the
+// server I choose a galaxy to load or name a new one. And then tell it to go."): shown in a console window, skipped with --pick no
+async function pickGalaxy(){if(cfg.pick==='no'||!process.stdin.isTTY)return;
+  const rl=require('readline').createInterface({input:process.stdin,output:process.stdout});
+  const ask=q=>new Promise(r=>rl.question(q,a=>r(a.trim())));
+  const desc=i=>i?`game time ${(i.T/3600).toFixed(1)} h · last saved ${i.at.toISOString().slice(0,16).replace('T',' ')}`:'could not be read';
+  try{for(;;){const cur=curName(),li=ckInfo(LATEST),opts=[];
+    if(li)opts.push({k:'cont',label:`${cur?'“'+cur+'”':'The current galaxy (no name yet)'} · ${desc(li)} · where you left off`});
+    for(const x of fs.readdirSync(GAL).filter(x=>x.endsWith('.json')).sort()){const n=x.slice(0,-5);if(n===cur)continue;opts.push({k:'load',n,f:path.join(GAL,x),label:`“${n}” · ${desc(ckInfo(path.join(GAL,x)))}`})}
+    for(const x of fs.readdirSync(ARCH).filter(x=>x.endsWith('.json')).sort())opts.push({k:'load',n:cleanName(x),f:path.join(ARCH,x),label:`archived ${x.slice(0,-5)} · ${desc(ckInfo(path.join(ARCH,x)))}`});
+    opts.push({k:'new',label:'Start a brand-new galaxy'});
+    console.log('\n=== Driftgate galaxy server: choose a galaxy ===');opts.forEach((o,i)=>console.log(`  ${i+1}. ${o.label}`));
+    const a=await ask(`Type a number${li?' (Enter = 1)':''}: `);const o=opts[(a===''&&li?1:Number(a))-1];if(!o){console.log('Pick one of the numbers.');continue}
+    let name='';
+    if(o.k==='new'){for(;;){name=cleanName(await ask('Name the new galaxy (letters, numbers, - and _): '));if(!name){console.log('It needs a name.');continue}
+        if(name===cur||fs.existsSync(galFile(name))){console.log(`There is already a galaxy called “${name}”.`);continue}break}}
+    else if(o.k==='cont'&&!cur){name=cleanName(await ask('Give this galaxy a name (Enter to skip): '))}
+    else name=o.n||cur;
+    const what=o.k==='new'?`start a brand-new galaxy called “${name}”`:o.k==='load'?`load “${name}”`:`continue ${name?'“'+name+'”':'the current galaxy'}`;
+    const keep=o.k!=='cont'&&li?` The current galaxy is kept as “${cur||'unnamed-…'}”.`:'';
+    const g=(await ask(`Ready to ${what}.${keep} Press Enter to go (or type back): `)).toLowerCase();if(g==='back'||g==='b')continue;
+    if(o.k==='cont'){if(name)setName(name)}
+    else{const k=keepRunning();if(k)console.log(`Kept the current galaxy as “${k}”.`);
+      if(o.k==='load'){const f=o.f.startsWith(GAL)?o.f:galFile(name);if(f!==o.f)fs.copyFileSync(o.f,f);fs.copyFileSync(f,LATEST)}else if(fs.existsSync(LATEST))fs.unlinkSync(LATEST);
+      setName(name)}
+    return}}finally{rl.close()}}
+
 async function closePage(){if(!page)return;try{await page.context().close()}catch(e){}page=null}
 async function main(){
+  await pickGalaxy();adminConsole();
   if(cfg.game==='published')gameURL=PUBLISHED;
   else if(cfg.game==='test')gameURL=PUBLISHED+'test/';
   else if(cfg.game==='test-local'){const f=path.join(__dirname,'..','test','index.html');
@@ -177,7 +207,7 @@ async function shutdown(){if(downDone)return;downDone=true;stopping=true;
   await closePage();try{if(browser)await browser.close()}catch(e){}if(local)local.srv.close();log('Server stopped.');process.exit(0)}
 // ---------------------------------------------------------------- admin console (type in the server window)
 const HELP='Commands: who · say <message> · kick <callsign> · ban <callsign> · unban <callsign> · release <callsign> (let the pilot join from a new device) · resetpilot <callsign> · resetpilots confirm · dev <callsign> (let a pilot use the developer tools, Ctrl+Alt+D) · undev <callsign> · dev (list them) · saves · restore <hourly save name> · resetgalaxy confirm (a brand-new galaxy on the same code; the old one is archived) · galaxies (the saved galaxies) · name <name> (name the running galaxy) · newgalaxy <name> confirm (keep the running galaxy under its name and start a brand-new one) · load <name> confirm (keep the running galaxy under its name and switch to a saved one) · help';
-if(process.stdin.isTTY||process.env.DG_ADMIN_STDIN){const rl=require('readline').createInterface({input:process.stdin});
+function adminConsole(){if(process.stdin.isTTY||process.env.DG_ADMIN_STDIN){const rl=require('readline').createInterface({input:process.stdin});
   rl.on('line',async line=>{const m=/^\s*(\S+)\s*(.*)$/.exec(line);if(!m)return;const cmd=m[1].toLowerCase(),arg=m[2].trim();
     try{if(cmd==='help'){log(HELP);return}
       if(cmd==='saves'){log('Hourly saves: '+(fs.readdirSync(HOURLY).filter(x=>x.endsWith('.json')).sort().slice(-12).join(', ')||'none yet'));return}
@@ -218,6 +248,6 @@ if(process.stdin.isTTY||process.env.DG_ADMIN_STDIN){const rl=require('readline')
       if(!isPersist&&cmd!=='who'){log('Admin commands other than who, saves and restore need the persistent test copy (game test or test-local).');return}
       if(cmd==='who'&&!isPersist){log('Online: '+(JSON.parse(await ev('srvStatus()')).pilots.join(', ')||'nobody'));return}
       if(['say','who','kick','ban','unban','release','resetpilot','resetpilots','dev','undev'].includes(cmd)){log(await ev(`pstAdmin(${JSON.stringify(cmd)},${JSON.stringify(arg)})`));if(cmd!=='say'&&cmd!=='who'&&!(cmd==='dev'&&!arg))await backup(page);return}
-      log('Unknown command. '+HELP)}catch(e){log('Command failed:',e.message)}})}
+      log('Unknown command. '+HELP)}catch(e){log('Command failed:',e.message)}})}}
 process.on('SIGINT',()=>{log('Stopping (saving first)…');shutdown()});process.on('SIGTERM',()=>shutdown());process.on('SIGHUP',()=>shutdown());
 main().catch(e=>{console.error(e);process.exit(1)});
