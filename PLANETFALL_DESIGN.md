@@ -4980,6 +4980,7 @@ The user approved a four-stage build on the Lair's walk (uncommitted for review;
   the movement itself.
 
 ### Boarding on foot, step 2 stage 2: armour, the personal shield, two utility slots, the loadout locker (6 Dec 2026)
+*Superseded on the persistent copy: the two utility slots and the one grenade type; see "The on-foot loadout: six choices" (14 Dec 2026).*
 - **Armour, light to heavy** (`BRD.armorT`): light 35 points, takes 40% of what gets past the shield, +6% pace; medium 60, 50%,
   normal pace; heavy 100, 60%, -10% pace. It wears: its condition (per tier) is kept with the pilot. A real boarding leaves it as
   worn as it came out; the drill and the exercise do not wear it. It is repaired at the loadout locker in your own quarters,
@@ -10016,3 +10017,12 @@ Matt: "Make the bays on the capital ships fit their hulls, I'm not worried about
 - **Ostrova capitals** draw their halo as an ellipse round the frame (sty `ostcap`, Ostrova's bay in every other way); stations keep the ring.
 - **Result** (fraction of 1355's size): Halcyon Shrike 1, Peregrine 0.5, Sovereign 0.6/0.4; Varkesh Vanguard 1, Ironclad 1, Bastille 0.55/0.85; Ostrova Lantern 0.75, Prism 0.75, Cathedral 0.4 (bow)/0.8 (flanks); Freehold Marshal 0.5, Arbiter 0.3, Homestead 0.6; Unbound Ravager 0.85/1. Brood membranes, stations', depots' and outposts' bays, docking rules and timings are unchanged; the docking point follows the bay as before. Before/after: project files `capbayfit/`.
 - `tools/tests/bay_dock.py` passes on `test/index.html` (no battery on or in the way of a bay; docking by the bay on the Peregrine, Prism, Sovereign and Bastille) apart from its page-error check, which fails the same way on `main` (file:// music fetches).
+
+### The on-foot loadout: six choices (Matt, 14 Dec 2026; persistent test copy only)
+Matt: "The loadout screen is confusing. Should be weapon type, armor type, drone type, grenades types, medpacks. And 2nd grenade types. That's it." The Loadout (the dock's Pilot → Loadout, the quarters locker and the Gear up screen before a fight on foot) now shows six rows and nothing else: **Weapon, Armour, Drone, Grenades, Second grenades, Medpacks**. Stats moved into each button's tooltip; worn armour shows its condition in the button. `src/persist/1565_kit6.js`.
+- **The two utility slots are gone.** Every tool you own (personal shield, plasma torch, hacking kit, key ring, disguise, silencer, card cloner) is always carried, as are breaching charges and deployable turrets while you have stock. One line under the six rows lists them. *Superseded: the "two utility slots" of "Boarding on foot, step 2 stage 2" (6 Dec 2026) and the "one type of grenade at a time" rule (5 Dec 2026), on the persistent copy.* Note the silencer: owned means carried, with its 10% damage cost.
+- **The drone's storage slots fill themselves:** a medkit, a grenade (of the first type), then a spare cell, from stock as before.
+- **Grenades:** a stack of the first type and, unless "None", a stack of a second type (3 each). On foot **L** swaps which one V throws (X was taken by mag-boots; every other letter is used on foot); the HUD shows the other type and its count beside the one in hand. The server's run snapshot now carries every grenade count (`gm`), so a guest's swap and throw stay true on their screen.
+- **Medpacks:** none, 1 or 2 (the old slot's 2), from stock on a real run.
+- The picks live on the pilot (`P.foot.g1`, `g2`, `medN`), so the galaxy server has them; each pick still goes to the server as the locker's own does. Supplies taken from stock count both grenade types (`bdDraw`, `bdKitNow`); the ledger is untouched (on-foot gear is outside it).
+- Test: `tools/tests/persist_kit6.py` (the guest on the galaxy server: six rows on the dock and the Gear up screen, picks reach the server, both stacks in the run, L swaps, a thrown Stun comes off the Stun stack on both sides and out of stock).

@@ -173,3 +173,4 @@
 1556_pbshelf.js
 1559_bayfit.js
 1562_launchcam.js
+1565_kit6.js

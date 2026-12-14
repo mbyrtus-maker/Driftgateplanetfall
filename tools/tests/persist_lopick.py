@@ -59,4 +59,4 @@ async def body(K):
   r=json.loads(await K.G("""JSON.stringify([lpkWhat({t:'srbd',k:'bd'}),lpkWhat({t:'srbd',k:'asb'}),lpkWhat({t:'srun',k:'door',a:'sabgo'}),lpkWhat({t:'srun',k:'acc',a:'accway'}),lpkWhat({t:'qbask'}),lpkWhat({t:'srun',k:'mys',how:'free'}),lpkWhat({t:'srun',k:'pw'}),lpkWhat({t:'act',act:'bdlo'})])"""))
   K.check('boarding, service-door runs, the Queen and the rescue ask; sending companies, the door\'s way through, a drop zone from flight and dock actions don\'t',
     r[0] and not r[1] and r[2] and not r[3] and r[4] and r[5] and not r[6] and not r[7],r)
-pkit_run(body)
+if __name__=="__main__":pkit_run(body)
