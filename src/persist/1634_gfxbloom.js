@@ -83,7 +83,7 @@ function rgxBloom(){const Q=RGX.Q[RGX.q];if(!Q||!W||!rgxInit())return;const w=gl
   catch(e){RGX.err=String(e&&e.message||e);RGX.Q.medium=RGX.Q.high=null;console.warn('bloom off:',e)}
   finally{G.bindFramebuffer(G.FRAMEBUFFER,null);G.viewport(0,0,w,h);G.activeTexture(G.TEXTURE2);G.bindTexture(G.TEXTURE_2D,null);G.activeTexture(G.TEXTURE1);G.bindTexture(G.TEXTURE_2D,null);G.activeTexture(G.TEXTURE0);G.bindTexture(G.TEXTURE_2D,null);
     G.disable(G.BLEND);G.depthMask(true);if(dep)G.enable(G.DEPTH_TEST);if(cull)G.enable(G.CULL_FACE);if(sc)G.enable(G.SCISSOR_TEST);curMesh=null}}
-{const o=draw3D;draw3D=function(){const r=o.apply(this,arguments);try{rgxBloom()}catch(e){}return r}}
+{const o=draw3D;draw3D=function(){const r=o.apply(this,arguments);try{rgxBoomDraw()}catch(e){if(!RGX.berr){RGX.berr=String(e&&e.message||e);console.warn('explosion layer:',e)}}try{rgxBloom()}catch(e){}return r}}
 
 // ---- the setting: a Graphics row in the Sound pop-up
 function rgxSetUi(){const s=$('gfxQ');if(s)s.value=RGX.q}
@@ -92,3 +92,57 @@ function rgxUi(){const pop=$('sndPop');if(!pop||$('gfxQ'))return;const row=docum
   pop.appendChild(row);const s=$('gfxQ');s.value=RGX.q;s.addEventListener('change',()=>rgxSetQ(s.value));s.addEventListener('keydown',e=>e.stopPropagation())}
 try{rgxUi()}catch(e){}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>{try{rgxUi()}catch(e){}});
+
+// ---- the art pack: textures in a file beside the page (test/art/pack1.json, made by tools/art/make_pack.py), not inlined in it.
+// Fetched once in the background; until it arrives (or if it can't be read, as from a file:// page) the game draws as before.
+// The server's own page never loads it.
+const RART={ok:false,err:null,img:{},info:{},gl:{}};
+async function rgxArtLoad(){if(RGX.srv)return;try{const r=await fetch('art/pack1.json',{cache:'no-cache'});if(!r.ok)throw new Error('art pack '+r.status);const j=await r.json();
+    for(const k in j.tex){const T=j.tex[k],im=new Image();im.src=T.png;await im.decode();RART.img[k]=im;RART.info[k]=T}RART.ok=true}
+  catch(e){RART.err=String(e&&e.message||e);console.warn('art pack unavailable:',RART.err)}}
+rgxArtLoad();
+// a pack texture on the GPU (made on first use); null until the pack is in
+function rgxArtTex(k){if(RART.gl[k])return RART.gl[k];if(!RART.ok||!RART.img[k]||typeof G==='undefined'||!G)return null;const T=RART.info[k],t=G.createTexture();G.bindTexture(G.TEXTURE_2D,t);
+  G.pixelStorei(G.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);G.pixelStorei(G.UNPACK_FLIP_Y_WEBGL,false);G.texImage2D(G.TEXTURE_2D,0,G.RGBA,G.RGBA,G.UNSIGNED_BYTE,RART.img[k]);
+  const rep=T.wrap==='repeat';G.texParameteri(G.TEXTURE_2D,G.TEXTURE_WRAP_S,rep?G.REPEAT:G.CLAMP_TO_EDGE);G.texParameteri(G.TEXTURE_2D,G.TEXTURE_WRAP_T,rep?G.REPEAT:G.CLAMP_TO_EDGE);
+  if(rep){G.generateMipmap(G.TEXTURE_2D);G.texParameteri(G.TEXTURE_2D,G.TEXTURE_MIN_FILTER,G.LINEAR_MIPMAP_LINEAR)}else G.texParameteri(G.TEXTURE_2D,G.TEXTURE_MIN_FILTER,G.LINEAR);G.texParameteri(G.TEXTURE_2D,G.TEXTURE_MAG_FILTER,G.LINEAR);G.bindTexture(G.TEXTURE_2D,null);
+  return RART.gl[k]=t}
+
+// ---- textured surfaces: ship, station and outpost hulls carry the pack's hull plates (Medium and High). The models have no
+// texture coordinates of their own, so the plates are laid on from the model's own coordinates along each face's normal
+// (triplanar), at a fixed size in metres whatever the hull's scale. Glowing faces stay plain. The model shader (12_render.js's
+// PM) gets the lines below added as it is compiled; uHx (amount, tiles per model unit, the texture's mean) is zero on every
+// other draw, so rooms, planets, suits and the rest draw as before.
+const RTX={tile:24,amt:{medium:.4,high:.5},on:new WeakSet()};
+{const o=program;program=function(vs,fs,at){if(typeof fs==='string'&&fs.indexOf('uniform vec4 uTx;')>=0&&fs.indexOf('vec3 c=vC.rgb*uTint;')>=0&&fs.indexOf('void main(){')>=0){
+    fs=fs.replace('void main(){','uniform sampler2D uHT;uniform vec4 uHx;float rgxHull(){vec3 w=abs(vON);w/=w.x+w.y+w.z+1e-4;vec3 p=vO*uHx.y;return(texture2D(uHT,p.yz).r*w.x+texture2D(uHT,p.xz).r*w.y+texture2D(uHT,p.xy).r*w.z)/uHx.z;}void main(){')
+      .replace('vec3 c=vC.rgb*uTint;','vec3 c=vC.rgb*uTint;if(uHx.x>0.)c*=mix(1.,rgxHull(),uHx.x*(1.-clamp(vC.a,0.,1.)));')}
+  return o.call(this,vs,fs,at)}}
+function rgxMark(m){if(m&&typeof m==='object'&&m.mode!==G.LINES)RTX.on.add(m);return m}
+{const o=shipMesh;shipMesh=function(fac,cls){const r=o.apply(this,arguments);try{if(r&&fac!=='brood')rgxMark(r.hull)}catch(e){}return r}}
+{const o=stationMesh;stationMesh=function(fac){const r=o.apply(this,arguments);try{if(r&&fac!=='brood'){rgxMark(r.core);rgxMark(r.spin)}}catch(e){}return r}}
+{const o=outpostMesh;outpostMesh=function(){const r=o.apply(this,arguments);try{rgxMark(r)}catch(e){}return r}}
+{const o=drawMesh;drawMesh=function(m,model){const a=RTX.amt[RGX.q];if(!a||!RTX.on.has(m)||!PM||!PM.u.uHx)return o.apply(this,arguments);const T=rgxArtTex('hull');if(!T)return o.apply(this,arguments);
+  const s=Math.hypot(model[0],model[1],model[2])||1;G.activeTexture(G.TEXTURE3);G.bindTexture(G.TEXTURE_2D,T);G.uniform1i(PM.u.uHT,3);G.activeTexture(G.TEXTURE0);
+  G.uniform4f(PM.u.uHx,a,s/RTX.tile,RART.info.hull.mean||.8,0);try{return o.apply(this,arguments)}finally{G.uniform4f(PM.u.uHx,0,0,1,0);RGX.tx=(RGX.tx||0)+1}}}
+
+// ---- textured, animated explosions: every blast (fxBoom) also gets a fireball that turns to smoke, from the pack's 16-frame
+// flipbook, drawn in three turning layers after the 3D view (depth-tested against it) and before the bloom (Medium and High).
+// The game's own sparks and flash still play over it.
+const REX={L:[],max:24,prog:null,buf:null,arr:new Float32Array(24*3*6*8)};
+{const o=fxBoom;fxBoom=function(p,r){const res=o.apply(this,arguments);try{if(RGX.q!=='low'&&W&&p){if(REX.L.length>=REX.max)REX.L.shift();REX.L.push({x:p.x,y:p.y,z:p.z,r:Math.max(8,r||20),t0:W.t,life:1.5+Math.min(1.5,(r||20)/120),sd:Math.random()*6.28})}}catch(e){}return res}}
+function rgxBoomDraw(){if(RGX.q==='low'||!W||!REX.L.length)return;const T=rgxArtTex('boom');if(!T)return;const t=W.t;REX.L=REX.L.filter(b=>t-b.t0<b.life&&t>=b.t0);if(!REX.L.length)return;
+  if(!REX.prog){REX.prog=program('attribute vec3 aP;attribute vec2 aU;attribute vec3 aF;uniform mat4 uVP;varying vec2 vU;varying vec3 vF;void main(){vU=aU;vF=aF;gl_Position=uVP*vec4(aP,1.);}',
+    'precision mediump float;uniform sampler2D uT;varying vec2 vU;varying vec3 vF;vec2 at(float f){return(vec2(mod(f,4.),floor(f/4.))+.02+vU*.96)*.25;}void main(){vec4 a=texture2D(uT,at(vF.x)),b=texture2D(uT,at(min(vF.x+1.,15.)));gl_FragColor=mix(a,b,vF.y)*vF.z;}',['aP','aU','aF']);REX.buf=G.createBuffer()}
+  const A=REX.arr;let n=0;
+  for(const b of REX.L){const k=(t-b.t0)/b.life,fr=k*15,f0=Math.floor(fr),fm=fr-f0,fade=Math.min(1,(1-k)*4)*Math.min(1,k*30+.2);
+    // the cards are pulled toward the camera by most of their size, so a hull beside the blast doesn't slice them with a hard edge
+    const S0=b.r*(2.2+1.6*Math.sqrt(k)),vx=cam.x-b.x,vy=cam.y-b.y,vz=cam.z-b.z,vd=Math.hypot(vx,vy,vz)||1,pull=Math.min(S0*.9,vd*.5)/vd,bx=b.x+vx*pull,by=b.y+vy*pull,bz=b.z+vz*pull;
+    for(let L=0;L<3;L++){const s=S0*(1-L*.18),ang=b.sd+L*2.1+t*(L%2?.35:-.25),ca=Math.cos(ang)*s,sa=Math.sin(ang)*s;
+      const rx=-cX.x*ca+cY.x*sa,ry=-cX.y*ca+cY.y*sa,rz=-cX.z*ca+cY.z*sa,ux=-(-cX.x*sa)+cY.x*ca,uy=cX.y*sa+cY.y*ca,uz=cX.z*sa+cY.z*ca,a=fade*(L?.35:.6);
+      const P=(sx,sy,u,v)=>{const o=n*8;A[o]=bx+rx*sx+ux*sy;A[o+1]=by+ry*sx+uy*sy;A[o+2]=bz+rz*sx+uz*sy;A[o+3]=u;A[o+4]=v;A[o+5]=f0;A[o+6]=fm;A[o+7]=a;n++};
+      P(-1,-1,0,1);P(1,-1,1,1);P(1,1,1,0);P(-1,-1,0,1);P(1,1,1,0);P(-1,1,0,0)}}
+  const pr=REX.prog;G.useProgram(pr.p);G.uniformMatrix4fv(pr.u.uVP,false,VP);G.activeTexture(G.TEXTURE0);G.bindTexture(G.TEXTURE_2D,T);G.uniform1i(pr.u.uT,0);
+  G.enable(G.DEPTH_TEST);G.depthMask(false);G.enable(G.BLEND);G.blendFuncSeparate(G.ONE,G.ONE_MINUS_SRC_ALPHA,G.ZERO,G.ONE);
+  G.bindBuffer(G.ARRAY_BUFFER,REX.buf);G.bufferData(G.ARRAY_BUFFER,A.subarray(0,n*8),G.DYNAMIC_DRAW);attribs([3,2,3],8);G.drawArrays(G.TRIANGLES,0,n);
+  G.disable(G.BLEND);G.depthMask(true);G.bindTexture(G.TEXTURE_2D,null);curMesh=null;RGX.bx=(RGX.bx||0)+1}
