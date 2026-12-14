@@ -9930,3 +9930,12 @@ Only `server/` changes; no game file. Tested with a local server run (two galaxi
 **Code changes and old galaxies:** every save loads on the newest build. A save is the galaxy's state as JSON; systems added later
 fill in what an older save lacks when it loads, and fixes that change saved data move saved ones over as they load (no version
 numbers). So a galaxy loaded after weeks on the shelf runs on today's rules, not the rules it was saved under.
+
+### The galaxy picker at server start-up (Matt, 14 Dec 2026; built, `server/server.js` only)
+Matt: "I want it to be super easy. So when I start the server I choose a galaxy to load or name a new one. And then tell it to go."
+Started in a console window, the server lists the galaxy it was running (where you left off; Enter picks it), every named galaxy,
+every archived one in `finished/`, and "Start a brand-new galaxy". A number picks; a new galaxy asks for its name; then one line
+says what will happen ("Ready to load “alpha”. The current galaxy is kept as “beta”. Press Enter to go (or type back)"). An
+unnamed current galaxy is offered a name when continued. The list is skipped when there is no console (tests, services) or with
+`--pick no`. The admin commands from "Named galaxies on the server" work as before once it is running. Tested in a terminal:
+first start (new), a second galaxy, load back (with a "back"), continue, and an admin command after the picker.
