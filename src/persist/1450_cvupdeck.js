@@ -34,15 +34,16 @@ function cvUpLight(d,s0,glow){const U=CVUP,sm=(a,b,x)=>{const t=clamp((x-a)/(b-a
     const l=(d[i+6]+d[i+7]+d[i+8])/3+.08;d[i+6]=d[i+6]*f+l*r;d[i+7]=d[i+7]*f+l*gg;d[i+8]=d[i+8]*f+l*b}}
 // ---- the ladder and the hatch's shaft, on the bridge (lit with the bridge's own light)
 function cvUpLadder(g,T){const U=CVUP,H=CVBR.room.h,o=T.org,bx=(x,y,z,w,h,d,col,em,q)=>g.set(x,y,z,q).box(w,h,d,col,em),RL=o?T.RB:T.MT,x0=U.hx-U.hw,x1=U.hx+U.hw,z0=U.hz-U.hw,z1=U.hz+U.hw;
-  // the shaft through the deckhead, and its coaming
-  for(const s of[-1,1]){bx(U.hx+s*(U.hw+.04),(H+U.y)/2-.03,U.hz,.08,U.y-H+.06,U.hw*2+.16,T.TR);bx(U.hx,(H+U.y)/2-.03,U.hz+s*(U.hw+.04),U.hw*2,U.y-H+.06,.08,T.TR)}
+  // the shaft through the deckhead, and its coaming (the shaft stops 1 cm under the upper deck's plates, 14 Dec 2026, so its
+  // top never shares their plane: see 1628_cvzfight.js)
+  for(const s of[-1,1]){bx(U.hx+s*(U.hw+.04),(H+U.y)/2-.04,U.hz,.08,U.y-H+.04,U.hw*2+.16,T.TR);bx(U.hx,(H+U.y)/2-.04,U.hz+s*(U.hw+.04),U.hw*2,U.y-H+.04,.08,T.TR)}
   for(const s of[-1,1]){bx(U.hx+s*(U.hw+.06),H-.04,U.hz,.12,.08,U.hw*2+.24,o?T.RB:T.TR);bx(U.hx,H-.04,U.hz+s*(U.hw+.06),U.hw*2+.24,.08,.12,o?T.RB:T.TR)}
   if(!o)for(const s of[-1,1])bx(U.hx,H-.085,U.hz+s*(U.hw+.02),U.hw*2,.012,.03,T.AC,.7);
   // the ladder: two rails from the deck up past the upper floor (grab rails at the top), rungs every 0.3 m
   const top=U.y+1.05,lz=U.lz;
   if(o){for(const s of[-1,1])g.set(U.hx+s*.25,top/2,lz,cvRz(s*.02)).cyl(.05,.035,top,6,RL);for(let y=.3;y<U.y+.1;y+=.3)g.set(U.hx,y,lz+.02,cvRz(Math.PI/2)).cyl(.03,.03,.5,5,scaleC(T.RB,.85))}
   else{for(const s of[-1,1]){bx(U.hx+s*.25,top/2,lz,.05,top,.07,RL);bx(U.hx+s*.25,.02,lz,.14,.04,.16,T.DK);bx(U.hx+s*.25,U.y+.02,lz-.05,.1,.04,.14,T.DK)}
-    for(let y=.3;y<U.y+.1;y+=.3)bx(U.hx,y,lz+.01,.46,.035,.05,scaleC(RL,.9));for(const s of[-1,1])bx(U.hx+s*.25,top-.06,lz+.05,.05,.12,.12,RL);
+    for(let y=.3;y<U.y+.1;y+=.3)bx(U.hx,y,lz+.008,.46,.035,.046,scaleC(RL,.9));for(const s of[-1,1])bx(U.hx+s*.25,top-.06,lz+.05,.05,.12,.12,RL);
     bx(U.hx,1.5,lz-.06,.012,2.4,.02,T.AC,.45)}
   // a little sign at the foot: the hatch's lamp
   bx(U.hx+.38,1.9,lz-.04,.16,.08,.03,T.DK);bx(U.hx+.38,1.9,lz-.025,.12,.05,.012,T.GR,.9);
