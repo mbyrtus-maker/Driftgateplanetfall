@@ -177,5 +177,6 @@
 1568_pfmap.js
 1571_wreckfx.js
 1580_cvguns.js
-1583_nesttgt.js
-1586_nestdef.js
+1583_strikeeta.js
+1592_nesttgt.js
+1595_nestdef.js
