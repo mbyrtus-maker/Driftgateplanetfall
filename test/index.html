@@ -41164,7 +41164,7 @@ function fwDraw(H,rel,t){const Pl=H.Pl;if(!Pl||!Pl.props)return;if(!Pl._fw||Pl._
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'199097ed00',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'8b5bc1a576',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
@@ -51390,6 +51390,23 @@ function mspRebalance(e,s,dt){const ai=e.ai;ai.mspT=(ai.mspT==null?rnd(MSP.re):a
     if(!mspValid(ai.ast,s)&&!e.crewId&&!e.indId){ai.ast=null;const tp=typeof ptP==='function'&&e.role==='miner'?ptP(e):null;
       if(!(tp&&tp.rock)){let L;if(e.pjRun)L=mspRocks(s);else{const wp=wptsIn(s).filter(x=>!x.train);L=wp.length&&(e.side==='brood'||Math.random()<.5)?wp:s.ast.filter(x=>!x.comet)}
         const a=mspPick(e,L,e);if(a)ai.ast=a}}}}}catch(err){console.error(err)}return o.apply(this,arguments)}}
+
+//@src 1568_pfmap.js
+// ============================================================ the galaxy map rings your bases' systems in your colour (Matt, 14 Dec 2026)
+// "Can you color the circles on the map where I have depots like you do for the AI?" A system's ring takes its holder's colour
+// from sectorOwner, and 133_stations.js gives a player's Depot no hold on its system (so the ring stayed grey, or showed the
+// home or outpost holder). Since 1298_ascprog.js counts a declared faction's Depots and Stations toward Ascendancy, the map now
+// shows the same holdings: while the map draws (and only then: sectorOwner is unchanged for every other system), a system
+// with a pilot's Depot or Station reads as that pilot's. A declared faction's bases (its members' too) take the faction's
+// colour (ascpCol, the colour of its Ascendancy row); an undeclared company's take the company colour (coColAt), as its
+// Stations already did. Graphics only.
+const PFMAP={on:0};
+function pfmOwner(id){const R=S.stations&&S.stations[id];if(!R||R.owner!=='player')return null;
+  let k=null;try{k=ascpPfOf(R.pid)}catch(e){}
+  if(k){try{const c=ascpCol(k);if(c)return'co:'+c}catch(e){}}
+  return'player'}
+{const o=sectorOwner;sectorOwner=function(id){if(PFMAP.on){const v=pfmOwner(id);if(v)return v}return o.apply(this,arguments)}}
+{const o=drawMap;drawMap=function(){PFMAP.on++;try{return o.apply(this,arguments)}finally{PFMAP.on--}}}
 
 // ============================================================ the corvette's Weapons Bay guns: each its own look and sound, live turrets (Matt, 14 Dec 2026; persistent galaxy only)
 // Matt, of the guns in his corvette's Weapons Bays (the gunner seats he can man): "There's no visual or sound difference between

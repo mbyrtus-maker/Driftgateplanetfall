@@ -174,4 +174,5 @@
 1559_bayfit.js
 1562_launchcam.js
 1565_minespread.js
+1568_pfmap.js
 1580_cvguns.js
