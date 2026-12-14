@@ -1,4 +1,4 @@
-//@src persist/1559_nesttgt.js
+//@src persist/1583_nesttgt.js
 // Brood nests can be targeted and locked (Matt, 14 Dec 2026: "Brood nests, need to be able to target and lock them"). Persistent
 // galaxy copy only.
 // 466_creep.js draws nests on a creep-covered surface and lets shots burn them (1017_nestshots.js for a guest's shots), but a nest
@@ -53,4 +53,4 @@ function ntBurn(o,dmg,src){const sid=o.sid,w=S.pw&&S.pw[sid];if(!w||!(w.creep>0)
     +`<div class="ts">Burn it with guns, missiles or torpedoes: the creep falls back.</div>`;
   if(L&&L.ref===n)h+=`<div class="row">Missile lock<b style="color:${L.locked?'var(--danger)':'var(--amber)'}">${L.locked?'LOCKED · press '+kb('msl'):Math.round(L.p*100)+'%'}</b></div><div class="mini"><i style="width:${L.p*100}%;background:${L.locked?'var(--danger)':'var(--amber)'}"></i></div>`;
   else if(P.rack>0)h+=`<div class="ts">Keep it inside the dashed lock ring to lock missiles.</div>`;
-  $('hTgt').innerHTML=h+'</div>'}}catch(e){}return r},'1559_nesttgt');}
+  $('hTgt').innerHTML=h+'</div>'}}catch(e){}return r},'1583_nesttgt');}

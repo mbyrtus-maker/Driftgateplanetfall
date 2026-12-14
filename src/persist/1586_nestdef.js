@@ -1,4 +1,4 @@
-//@src persist/1562_nestdef.js
+//@src persist/1586_nestdef.js
 // Brood nests defend themselves and call for help (Matt, 14 Dec 2026: "Brood nests should probably call for help and also have some
 // defense of their own"). Persistent galaxy copy only; runs on the host (the galaxy server).
 //  - Defence: a live nest spits a glob of acid at the nearest pilot's ship (a guest's, or the host's own) within NDF.R of it, every

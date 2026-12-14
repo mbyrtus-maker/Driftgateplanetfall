@@ -171,5 +171,10 @@
 1550_pfqueen.js
 1553_ratinglocks.js
 1556_pbshelf.js
-1559_nesttgt.js
-1562_nestdef.js
+1559_bayfit.js
+1562_launchcam.js
+1565_minespread.js
+1568_pfmap.js
+1580_cvguns.js
+1583_nesttgt.js
+1586_nestdef.js

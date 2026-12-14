@@ -1,5 +1,5 @@
 # Brood nests can be targeted and locked (Matt, 14 Dec 2026: "Brood nests, need to be able to target and lock them";
-# src/persist/1559_nesttgt.js). A guest through the real galaxy server, low over a planet with creep: T cycles to a nest, the hostile
+# src/persist/1583_nesttgt.js). A guest through the real galaxy server, low over a planet with creep: T cycles to a nest, the hostile
 # keys take it, the HUD names it with its health, the missile lock takes it, and a missile fired by the guest burns it on the server
 # (creep falls back, the guest's standing rises).
 #   python3 tools/tests/persist_nesttgt.py     (build the persistent copy first)

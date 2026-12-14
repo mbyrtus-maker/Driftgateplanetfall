@@ -1,4 +1,4 @@
-# Brood nests defend themselves and call for help (Matt, 14 Dec 2026; src/persist/1562_nestdef.js). A guest through the real galaxy
+# Brood nests defend themselves and call for help (Matt, 14 Dec 2026; src/persist/1586_nestdef.js). A guest through the real galaxy
 # server, low over a planet with creep near a nest: the nest's acid hits the guest; when the nest is hurt it screams, and Brood warships
 # already in the system turn on the guest and come down through the planet's gate; with none in the system, nobody comes.
 #   python3 tools/tests/persist_nestdef.py     (build the persistent copy first)
