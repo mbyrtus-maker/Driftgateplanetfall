@@ -41164,7 +41164,7 @@ function fwDraw(H,rel,t){const Pl=H.Pl;if(!Pl||!Pl.props)return;if(!Pl._fw||Pl._
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'dfd198a9eb',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'18a07e347c',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
@@ -50798,6 +50798,34 @@ function sgUnbSlots(P){const F=fitOf(P),o=[];for(const g of['w','u']){const A=g=
 // systems: the unbranded system is Standard at grade 1 only
 {const o=ldSysName;ldSysName=function(P,sl){const r=o.apply(this,arguments);try{const t=(P.tiers||{})[sl]||1;if(rdOn()&&r==='Standard'&&t>1)return`Unbranded G${t}`}catch(e){}return r}}
 for(const sl in SYS_LINES)for(let g=2;g<=5;g++){const I=ITEMS[rdGid(`sy_${sl}`,g)];if(I&&/^Standard /.test(I.name)){I.name=I.name.replace(/^Standard /,'Unbranded ');I.trTxt=`Unbranded, grade ${g}: no maker. Only grade 1 hull systems are standard.`}}
+// ---- taking a system out (Matt, 14 Dec 2026: "I also can't remove my reactor" / "Or cargo hold or payload bay"). Systems could
+// only be swapped for another one in your hold or hangar, so a pilot with no spare could never take one out. Take out swaps it
+// for the slot's Standard grade 1 system (a hull always has one in each system slot): the one you have in your hold or hangar,
+// else one bought off this market's shelf, else one put together from its components (Alloy Plate and Conduit) in your hold
+// or hangar; a payload bay's grade 1 is built into the hull and needs nothing. The system taken out goes to your hangar or store.
+function sgSysOut(c,P,sl){if(!c||!P||!SLOT[sl])return'That isn\'t a system slot.';if(sl==='drill'&&typeof blHull==='function'&&!blHull(P.cls))return'This hull has no blast rig.';
+  const t=P.tiers[sl]||1,m=(P.sysm||{})[sl];if(t<=1&&!m)return`Your ${SLOT[sl].name.toLowerCase()} is already the hull's Standard grade 1: there is nothing to take out.`;
+  const std=`sy_${sl}`,I=ITEMS[std],st=c.storage||P.vault,srcs=[P.cargo,st],rc=I.recipe||{};let how='';
+  if(countIn(std,srcs)<1){
+    if(!Object.keys(rc).length){inv.add(st,std,1);how=' (built into the hull)'}
+    else if((c.market||{})[std]>0){const cr=P.credits;dockAction('buy',std+':1');if(countIn(std,srcs)<1)return`A ${I.name} goes in when one comes out, and buying one here failed: ${String(dockErr||'').replace(/^✗ ?/,'')}`;how=` (bought here for ${fmt(cr-P.credits)} cr)`}
+    else if(haveIn(rc,srcs)){takeFrom(rc,srcs);inv.add(st,std,1);how=` (put together from ${Object.keys(rc).map(k=>`${rc[k]} ${ITEMS[k].name}`).join(' and ')})`}
+    else return`A ${I.name} goes in when this one comes out. You have none, none is on the shelf here, and putting one together needs ${Object.keys(rc).map(k=>`${rc[k]} ${ITEMS[k].name}`).join(' and ')} in your hold or ${String(c.storageName||'hangar').toLowerCase()}.`}
+  const r=rdSysFit(`${sl}:${std}`);return String(r).startsWith('✓')?r.replace(/^✓ [^;]*;/,`✓ Taken out: the ${I.name} went in${how};`):r}
+DOCK_ACT.on(['sysout'],o=>function(act,arg){if(act!=='sysout')return o.apply(this,arguments);if(NET.cl){netSend({t:'act',act,arg});dockErr='Working…';return}
+  dockErr=sgSysOut(dockCtx(),S.player,String(arg));try{if(W&&W.player)refreshPlayerStats()}catch(e){}},'1532_stdgrade0');
+RDOCK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(!rdOn()||S.unb||dockTab!=='upg'||typeof ldSel!=='string'||!ldSel.startsWith('sys:'))return r;const sl=ldSel.slice(4),H=$('dBody')&&$('dBody').querySelector('#ldSysHost'),P=S.player,c=dockCtx();
+  if(H)for(const x of H.querySelectorAll('.mass'))x.innerHTML=x.innerHTML.replace(/needs Rating for grade (\d)/,(q,g)=>`needs Contractor Rating ${GRADE_RATING[+g]} (you're ${ratingOf(P)})`);
+  if(!H||!SLOT[sl]||!c||H.querySelector('[data-act="sysout"]'))return r;const t=P.tiers[sl]||1,m=(P.sysm||{})[sl];if(t<=1&&!m)return r;
+  const cap=gradeCap(P),lock=t>cap?` <span style="color:var(--danger,#ff7a7a)">This one is grade ${t}: installing it again needs Contractor Rating ${GRADE_RATING[t]} (you're ${ratingOf(P)}).</span>`:'';
+  const d=document.createElement('div');d.className='act';d.style.margin='0 0 12px';d.innerHTML=`<button class="btn" type="button" data-act="sysout" data-arg="${sl}">Take out → ${esc(String(c.storageName||'Vault').toLowerCase()==='vault'?'hangar':String(c.storageName).toLowerCase())}</button><div class="note" style="margin:4px 0 0">A hull always carries a ${esc(SLOT[sl].name.toLowerCase())}: the Standard grade 1 one goes in (from your hold or hangar, this market's shelf, or put together from its components).${lock}</div>`;
+  const n=H.querySelector('.note');if(n&&n.nextSibling)H.insertBefore(d,n.nextSibling);else H.appendChild(d)}catch(e){console.error(e)}return r},'1532_stdgrade0');
+// the unbranded systems' recipes (grades 2 to 5) were taken from compInv before the slots' upgrade recipes were final, so an
+// item held different components from the same system fitted (counted as compInv): every swap of one in or out moved the
+// ledger. They now hold what a fitted one holds; a running galaxy books the change once.
+const SG_SYSRC={};for(const sl in SYS_LINES)for(let g=2;g<=5;g++){const I=ITEMS[rdGid(`sy_${sl}`,g)];if(I&&!I.maker){SG_SYSRC[rdGid(`sy_${sl}`,g)]={old:I.recipe,now:compInv(sl,g)};I.recipe={...SG_SYSRC[rdGid(`sy_${sl}`,g)].now}}}
+function sgSysRcBook(){if(!S||S.training||S.sgRc||NET.cl||!S.ledger0)return;S.sgRc=1;try{for(const k in SG_SYSRC)ITEMS[k].recipe={...SG_SYSRC[k].old};devLedger(()=>{for(const k in SG_SYSRC)ITEMS[k].recipe={...SG_SYSRC[k].now}})}catch(e){console.error(e);for(const k in SG_SYSRC)ITEMS[k].recipe={...SG_SYSRC[k].now}}}
+TICK_H.on(null,o=>function(){try{sgSysRcBook()}catch(e){}return o.apply(this,arguments)},'1532_stdgrade0');
 
 //@src persist/1535_labbonus.js
 // ==== Lab world: R&D 20% faster at City, 40% at Metropolis (Matt, 13 Dec 2026; persistent test copy only). Matt: "Lab improve to
