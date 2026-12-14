@@ -194,3 +194,4 @@
 1667_strainbook.js
 1670_gfxfx2.js
 1673_gfxships.js
+1676_gfxplanets.js
