@@ -10004,3 +10004,12 @@ are gone since 12 Dec), and your own base's dock has no market of makers' parts 
 - Test: `tools/tests/persist_pbshelf.py` (a guest through the real galaxy server: whom the shelf serves, a shipment flown and
   landed on the shelf, Trade → Makers' shelf and Buy, the price and the maker's sale, the Lab discount, refusal at another pilot's
   base, a base holding out and one razed; ledger exact; the only failure is the baseline's two music 404s).
+
+
+### Weapons Bay guns: their own look and sound, live turrets (Matt, 14 Dec 2026)
+Matt: "There's no visual or sound difference between the guns in the weapons bay and the guns don't move visually as I am. Flak isn't exploding, main guns don't sound powerful etc." (`src/persist/1559_cvguns.js`, persistent copy only; test `tools/tests/persist_server_cvguns.js`.)
+- Each corvette Weapons Bay gun has its own muzzle flash, round, impact and sound: cannon (heavy orange tracer, flash and cone, deep crack, spark burst on impact), PD machine gun (thin tracer stream, quick rattle), laser (thick pulsing beam, sweeping zap), PD laser (thin needle beam, high snap), flak (visible shell with a hollow thump, gas-coloured airburst and a crump), main battery (long capital shell, big flash and smoke, heavy boom with sub-bass, a shake of your own ship, big impact blast). Capital ships' main batteries get the heavy sound too.
+- Flak is a real shell (1,400 m/s): from an AI gunner it bursts at the lead point, from the seat at the range of the hostile nearest the sight line (within about 7 degrees) or 1.5 km; it bursts early when a hostile small craft passes within 55 m. Damage unchanged (70 to hostile small craft within 120 m, every 2 s) but lands at the burst.
+- From the seat, the main battery now fires its shell (300, the side's damage trait, every 7 s) along the aim; before, it and flak fired cannon rounds.
+- The server sends each corvette gun shot, beam, flak shell and burst (and capital ships' flak bursts) to the pilots in the system tagged with the gun (`cvs`, `cvb`, `cvf`, `cvx` events); a pilot's own seat shots are not drawn twice. Events older than 2 s are dropped.
+- The pod's own turret (the `cvp_weapons` faces above `BATT_CV.top`) is drawn apart from the hull in the world pass and turns on its socket: to the seat's aim, else to where its gunner last fired, back to rest after 2.5 s; a corvette's main battery turret trains the same way. Hangars, previews and walk-around views keep the whole static pod. No new model art.
