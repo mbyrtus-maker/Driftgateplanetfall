@@ -26,3 +26,8 @@ function wfxRetry(){try{if(!AU.on.music||!LR)return;let k=null;for(const[n,,f]of
 // the torch, heard on the guest's screen while the server's cut is on
 {const o=bdcMirrorTick;bdcMirrorTick=function(H,dt){const r=o.apply(this,arguments);try{const B=H&&H.bd,c=B&&B.cut;
     if(c&&c.on&&!B.down){const t=W.t;if(t>(H.wfxT||0)){H.wfxT=t+WFX.snd;const v=c.x!=null?bdVol(c.x,c.z):1;bdSnd('torch',v)}}}catch(e){lrErr(e)}return r}}
+// ---- E on foot in a planet's air (Matt, 14 Dec 2026: "Just a regular boarding action, pressed E and it said that doesn't do
+// anything here"). The planet key (442_planetres.js: core samples, probes, rigs; E, the mining key) listens ahead of the on-foot
+// keys and took E whenever your ship hung in a planet's air, even while you were on foot inside a boarding, a wreck or a ruin: the
+// server answered "Nothing to do here with that key." and the walk never saw E, so there was no peek right. On foot it is the walk's.
+{const o=prKey;prKey=function(){if(LR)return false;return o.apply(this,arguments)}}

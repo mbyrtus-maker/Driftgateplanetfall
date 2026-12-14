@@ -31,6 +31,13 @@ async def body(K):
   q=json.loads(await K.G("JSON.stringify({lean:LR.bd.lean,ex:Math.hypot(LR.ex,LR.ez)})"))
   await K.C.keyboard.up('q')
   K.check('E and Q lean the eye right and left',e['lean']>.9 and e['ex']>.3 and q['lean']<-.9 and q['ex']>.3,[e,q])
+  # Matt's boarding hung in a planet's air: the planet key (E) took the key from the walk
+  await K.G("(()=>{window.__pf=[pfIn,pfSurf];pfIn=()=>true;pfSurf=()=>true;window.__a2=0;const o=netSend;window.__ns=o;netSend=function(m){if(m&&m.t==='a2key')window.__a2++;return o.apply(this,arguments)};return 1})()")
+  await K.C.keyboard.down('e');await K.wait(700)
+  e=json.loads(await K.G("JSON.stringify({lean:LR.bd.lean,a2:window.__a2})"))
+  await K.C.keyboard.up('e');await K.wait(300)
+  await K.G("(()=>{[pfIn,pfSurf]=window.__pf;netSend=window.__ns;return 1})()")
+  K.check('in a planet\'s air, E on foot still peeks and sends no planet key to the server',e['lean']>.9 and e['a2']==0,e)
   g=json.loads(await K.Hh("(()=>{const R=SRUN.clipid1,H=R.H;srvIn(R,()=>{for(const f of LR.bd.foes)if(!f.dead)bdHurtFoe(LR,f,9999)});const s=H.st.find(x=>x.gate&&H.gates[x.gate]&&!H.gates[x.gate].open&&bdGK(H,x.gate)!=='bulk');return JSON.stringify(s?{gate:s.gate,i:H.st.indexOf(s)}:null)})()"))
   K.check('a locked door in the wreck',bool(g),g)
   if not g:return
