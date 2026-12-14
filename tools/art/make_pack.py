@@ -301,6 +301,59 @@ pack['tex']['hullL']={'w':HN,'h':HN,'wrap':'repeat','png':png(hL,'RGB')}
 for i,k in enumerate(('halcyon','varkesh','ostrova')):Image.fromarray(hA[...,i],'L').save('/tmp/art_hull_%s.png'%k)
 for i,k in enumerate(('pirate','freehold','brood')):Image.fromarray(hB[...,i],'L').save('/tmp/art_hull_%s.png'%k)
 Image.fromarray(hL,'RGB').save('/tmp/art_hull_lights.png')
+# ---- graphics phase 4 (Matt, 14 Dec 2026): planets and sky. Ground textures for landings and colony streets, laid over the
+# terrain's own colours by src/persist/1676_gfxplanets.js (a grey multiplied over them, as the hull plates are). Drawn here from
+# cell patterns and noise in the game's chunky low-poly look (original work), tileable, 256 px, three grounds to a texture:
+#   groundA: r rock (faceted stone with cracks), g sand (wind ripples and grain), b pavement (slabs with seams, colony streets)
+#   groundB: r grass and moss (tufts), g ice and snow (plates with thin cracks), b gravel (pebbles, a rock world's flats)
+G4=np.random.default_rng(1676)
+def _cells(npts,rng,n=256):
+  # tileable cell pattern: for each pixel the nearest point's index, the distance to it and to the next nearest
+  P=rng.uniform(0,n,(npts,2));yy,xx=np.mgrid[0:n,0:n];d1=np.full((n,n),1e9);d2=np.full((n,n),1e9);idx=np.zeros((n,n),int)
+  for i,(px,py) in enumerate(P):
+    dx=np.abs(xx-px);dx=np.minimum(dx,n-dx);dy=np.abs(yy-py);dy=np.minimum(dy,n-dy);d=np.hypot(dx,dy)
+    cl=d<d1;d2=np.where(cl,d1,np.minimum(d2,d));idx=np.where(cl,i,idx);d1=np.where(cl,d,d1)
+  return idx,d1,d2
+def _norm(img,mean=.5,lo=.12,hi=.95):
+  img=img*(mean/img.mean());return np.clip(img,lo,hi)
+def ground_rock():
+  idx,d1,d2=_cells(46,G4);tone=G4.uniform(.72,1.12,46)[idx];crack=np.clip((d2-d1)/2.6,0,1)
+  # each facet shaded across itself, as a flat-shaded low-poly face is
+  yy,xx=np.mgrid[0:256,0:256];ang=G4.uniform(0,np.pi*2,46)[idx];sh=1+.07*np.sin((xx*np.cos(ang)+yy*np.sin(ang))/9.)
+  idx2,e1,e2=_cells(190,G4);fine=1-.16*(1-np.clip((e2-e1)/1.6,0,1))
+  return _norm(tone*sh*(.5+.5*crack)*fine*(.92+.16*fbm(256,G4,4,6)))
+def ground_sand():
+  yy,xx=np.mgrid[0:256,0:256];w=fbm(256,G4,3,3)*2.2
+  rip=.5+.5*np.sin((yy*5+xx*1)/256*2*np.pi*1+w*5+np.sin(xx/256*2*np.pi*2)*.9)
+  rip2=.5+.5*np.sin((yy*11-xx*2)/256*2*np.pi+w*9)
+  g=G4.random((256,256));grain=np.where(g>.93,1.14,np.where(g<.06,.84,1.))
+  return _norm((.8+.2*rip**1.5)*(.93+.07*rip2)*grain*(.9+.2*fbm(256,G4,4,5)))
+def ground_pave():
+  img=np.ones((256,256))
+  for (x,y,w,h) in _panels(8,8,2,2,G4):
+    x0,y0,x1,y1=x*32,y*32,(x+w)*32,(y+h)*32;_rect(img,x0,y0,x1,y1,.86+.2*G4.random())
+    _rect(img,x0,y0,x1,y0+2,.55);_rect(img,x0,y0,x0+2,y1,.55);_rect(img,x0,y0+2,x1,y0+3,1.07);_rect(img,x0+2,y0,x0+3,y1,1.05)
+    if G4.random()<.16:
+      for r in range(6,(y1-y0)-6,5):_rect(img,x0+7,y0+r,x1-7,y0+r+2,.8)
+    elif G4.random()<.12:_rect(img,x0+10,y0+10,x0+22,y0+22,.72)
+  st=fbm(256,G4,4,10);img*=1-.14*np.clip((st-.5)*5,0,1)
+  return _norm(img*(.92+.14*fbm(256,G4,4,5)),lo=.2)
+def ground_grass():
+  idx,d1,d2=_cells(240,G4);tone=G4.uniform(.7,1.2,240)[idx];tuft=np.clip(1.06-d1/16.,.72,1.06)
+  idx2,e1,e2=_cells(22,G4);patch=G4.uniform(.86,1.1,22)[idx2]
+  return _norm(tone*tuft*patch*(.9+.2*fbm(256,G4,4,5)))
+def ground_ice():
+  idx,d1,d2=_cells(20,G4);tone=G4.uniform(.9,1.06,20)[idx];crack=np.clip((d2-d1)/1.8,0,1)
+  idx2,e1,e2=_cells(90,G4);hair=np.clip((e2-e1)/1.1,0,1)
+  g=G4.random((256,256));sp=np.where(g>.985,1.25,1.)
+  return _norm(tone*(.55+.45*crack)*(.86+.14*hair)*sp*(.94+.12*fbm(256,G4,4,4)),mean=.62,hi=1.)
+def ground_gravel():
+  idx,d1,d2=_cells(520,G4);tone=G4.uniform(.6,1.25,520)[idx];edge=np.clip((d2-d1)/2.2,0,1)
+  return _norm(tone*(.6+.4*edge)*(.88+.24*fbm(256,G4,4,5)))
+gA=[ground_rock(),ground_sand(),ground_pave()];gB=[ground_grass(),ground_ice(),ground_gravel()]
+pack['tex']['groundA']={'w':256,'h':256,'wrap':'repeat','mean':[round(float(x.mean()),4) for x in gA],'png':png(_u8(np.stack(gA,-1)),'RGB')}
+pack['tex']['groundB']={'w':256,'h':256,'wrap':'repeat','mean':[round(float(x.mean()),4) for x in gB],'png':png(_u8(np.stack(gB,-1)),'RGB')}
+for k,x in zip(('rock','sand','pave','grass','ice','gravel'),gA+gB):Image.fromarray(_u8(x),'L').save('/tmp/art_ground_%s.png'%k)
 for k,p in SOURCES.items():
   im=Image.open(p).convert('RGBA');pack['tex'][k]={'w':im.width,'h':im.height,'png':png(np.array(im),'RGBA')}
 os.makedirs(os.path.join(ROOT,'test','art'),exist_ok=True)
