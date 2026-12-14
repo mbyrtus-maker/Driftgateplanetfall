@@ -1,4 +1,4 @@
-// Miners spread across the rocks (src/persist/1562_minespread.js; Matt, 14 Dec 2026: "And why is every miner mining the same rock"),
+// Miners spread across the rocks (src/persist/1565_minespread.js; Matt, 14 Dec 2026: "And why is every miner mining the same rock"),
 // through the real galaxy server: ten powers' miners launched together, a base's crews, independents, and a crowded rock in a running galaxy.
 // usage (from the repo root, after `python3 tools/build.py --persist`):
 //   NODE_PATH=<playwright's node_modules> node tools/tests/persist_server_minespread.js [CHROME_PATH]

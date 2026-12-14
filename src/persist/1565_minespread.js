@@ -1,4 +1,4 @@
-//@src persist/1562_minespread.js
+//@src persist/1565_minespread.js
 // Miners spread across the rocks (Matt, 14 Dec 2026: "And why is every miner mining the same rock", a screenshot of ten
 // miners beaming one asteroid on the galaxy server). Persistent test copy only. See "Miners spread across the rocks" in
 // PLANETFALL_DESIGN.md.
