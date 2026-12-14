@@ -175,6 +175,7 @@
 1562_launchcam.js
 1565_minespread.js
 1568_pfmap.js
+1571_wreckfx.js
 1580_cvguns.js
 1583_nesttgt.js
 1586_nestdef.js
