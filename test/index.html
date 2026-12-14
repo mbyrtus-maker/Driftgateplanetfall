@@ -41164,7 +41164,7 @@ function fwDraw(H,rel,t){const Pl=H.Pl;if(!Pl||!Pl.props)return;if(!Pl._fw||Pl._
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'08ced1b486',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'2481675f07',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
@@ -51408,6 +51408,40 @@ function pfmOwner(id){const R=S.stations&&S.stations[id];if(!R||R.owner!=='playe
 {const o=sectorOwner;sectorOwner=function(id){if(PFMAP.on){const v=pfmOwner(id);if(v)return v}return o.apply(this,arguments)}}
 {const o=drawMap;drawMap=function(){PFMAP.on++;try{return o.apply(this,arguments)}finally{PFMAP.on--}}}
 
+// ============================================================ Wreck walks on the server: the torch is heard, and the ruins track is the only music (Matt, 14 Dec 2026)
+// The persistent test copy only. Matt, in a wreck on the galaxy server: "music defaulted to boarding music not ancient mystery and
+// torch isn't making sound".
+// - The torch: on the server the cut runs on the server (936_srvruns.js), so the guest's own boarding code, which sounds the torch
+//   while it cuts, never ran and the guest heard nothing. The server's snapshot already says whether the torch is cutting
+//   (srvCutIn sets B.cut.on); while it is, the guest's screen now sounds the torch as the solo game does (bdSnd('torch') every
+//   .13 s, which 1145_robotstep.js turns into Matt's looped welding torch).
+// - The music: a wreck or ruin walk plays "Ancient Mystery" (1136_ruinmusic.js). The short boarding clip (691_boarding.js) stood in
+//   whenever that track was marked as failed, and the old music code marks a track failed for good on any refused play(), even
+//   the harmless AbortError a pause during loading gives, so one hiccup left the boarding clip for the rest of the session.
+//   Now: a wreck or ruin walk never plays the boarding clip; a refused play() that is only an interruption or a not-yet-allowed
+//   autoplay is tried again rather than marking the track failed; and a mission track that did fail to load is tried again
+//   every WFX.retry seconds while you are on that mission.
+const WFX={retry:20,snd:.13};
+function wfxWalk(){try{const H=LR,M=H&&H.mis;return!!(M&&M.wreck)}catch(e){return false}}
+// a refused play(): only a real load failure condemns the track
+{const o=musEl;musEl=function(k){const had=!!MZ.el[k],a=o.apply(this,arguments);try{if(!had&&a&&!a._wfx){a._wfx=1;const p0=a.play;
+      a.play=function(){const pr=p0.apply(this,arguments);return pr&&pr.catch?pr.catch(e=>{if(e&&(e.name==='AbortError'||e.name==='NotAllowedError'))return;throw e}):pr}}}catch(e){}return a}}
+// a mission track that failed to load is tried again while it is wanted
+function wfxRetry(){try{if(!AU.on.music||!LR)return;let k=null;for(const[n,,f]of MUS_MIS){let ok=false;try{ok=!!f(LR.mis)}catch(e){}if(ok){k=n;break}}
+    if(!k||!MZ.bad[k])return;const t=musNow();if(!MZ.badT)MZ.badT={};if(!MZ.badT[k]){MZ.badT[k]=t;return}if(t-MZ.badT[k]<WFX.retry)return;
+    MZ.badT[k]=0;const a=MZ.el[k];if(a){try{a.pause();a.removeAttribute('src');a.load()}catch(e){}delete MZ.el[k]}delete MZ.bad[k]}catch(e){}}
+// no boarding clip in a wreck or ruin walk: its own track or nothing
+{const o=auFrame;auFrame=function(){let sv;const w=wfxWalk();if(w){wfxRetry();sv=AU.on.bmus;AU.on.bmus=false}
+  try{return o.apply(this,arguments)}finally{if(w)AU.on.bmus=sv}}}
+// the torch, heard on the guest's screen while the server's cut is on
+{const o=bdcMirrorTick;bdcMirrorTick=function(H,dt){const r=o.apply(this,arguments);try{const B=H&&H.bd,c=B&&B.cut;
+    if(c&&c.on&&!B.down){const t=W.t;if(t>(H.wfxT||0)){H.wfxT=t+WFX.snd;const v=c.x!=null?bdVol(c.x,c.z):1;bdSnd('torch',v)}}}catch(e){lrErr(e)}return r}}
+// ---- E on foot in a planet's air (Matt, 14 Dec 2026: "Just a regular boarding action, pressed E and it said that doesn't do
+// anything here"). The planet key (442_planetres.js: core samples, probes, rigs; E, the mining key) listens ahead of the on-foot
+// keys and took E whenever your ship hung in a planet's air, even while you were on foot inside a boarding, a wreck or a ruin: the
+// server answered "Nothing to do here with that key." and the walk never saw E, so there was no peek right. On foot it is the walk's.
+{const o=prKey;prKey=function(){if(LR)return false;return o.apply(this,arguments)}}
+
 // ============================================================ the corvette's Weapons Bay guns: each its own look and sound, live turrets (Matt, 14 Dec 2026; persistent galaxy only)
 // Matt, of the guns in his corvette's Weapons Bays (the gunner seats he can man): "There's no visual or sound difference between
 // the guns in the weapons bay and the guns don't move visually as I am. Flak isn't exploding, main guns don't sound powerful etc."
@@ -51622,7 +51656,83 @@ function cvgnBattAim(e){const mk=battCvMask(e);let set=null;for(let i=0;i<3;i++)
 {const o=drawBerthed;drawBerthed=function(){try{if(W&&MDL.ready&&G){const hideP=(cam.mode==='cockpit'&&!W.cvBr)||S.player.docked||W.dead;useMesh();
     for(const e of W.ents){if(e.type!=='ship'||!e.alive||e.cls!=='corvette')continue;if(!(e.isPlayer&&hideP))cvgnBattAim(e);cvgnDrawTur(e,hideP)}useMesh()}}catch(err){cvgnErr(err)}return o.apply(this,arguments)}}
 
-//@src persist/1583_kit6.js
+//@src persist/1583_strikeeta.js
+// ============================================================ a strike's countdown while it flies the lanes (Matt, 14 Dec 2026; persistent galaxy only)
+// Matt's map showed "The Unbound strike on your Station · about 16666662901:17" and "Not sure that strike is ever coming". The
+// strike was real and on its way (in his save: 4 of 5 jumps flown, 35 s a jump), but while a strike group travels the lanes as a
+// tracked party (298_raiders.js `prwStrikeStart`) its offensive's `eta` is parked at 1e12 until the group reaches the target, and
+// the map's side panel (226_mapside.js `mpHtml`), the campaign HUD (`campHud`) and the counter-strike order line (`sideStat`)
+// printed `eta - T` raw. `evEtaS` (01_core.js) already knows the route (the group's next jump plus 35 s for each jump left); the
+// announcement and the dock's threat line use it, these three did not.
+//  - While these three draw, a travelling strike's `eta` reads as now plus `evEtaS` (put back at once after), so they show the
+//    real time to arrival; a strike whose fleet this screen can't see says "en route", and one on its last jump says "arriving".
+// Display only: nothing about the strike itself changes.
+function seMasked(){const L=[];try{for(const ev of S&&S.events||[]){if(ev.type!=='offensive'||ev.stage==='done'||!(ev.eta-S.T>=1e8))continue;const s=evEtaS(ev);L.push([ev,ev.eta,s]);if(s!=null&&s<1e8)ev.eta=S.T+s}}catch(e){}return L}
+function seUnmask(L){for(const[ev,eta]of L)ev.eta=eta}
+// what the screen printed for a strike with no route known (the parked eta) or on its last jump (0), in the right words
+function seFix(h,L,pre,fmt){if(typeof h!=='string')return h;for(const[,eta,s]of L){if(s!=null&&s>0)continue;const bad=pre+fmt(s==null?Math.max(0,eta-S.T):0);if(h.includes(bad))h=h.split(bad).join(s==null?'en route':'arriving now')}return h}
+{const o=mpHtml;mpHtml=function(){const L=seMasked();let h;try{h=o.apply(this,arguments)}finally{seUnmask(L)}return seFix(h,L,'about ',fmtT)}}
+{const o=sideStat;sideStat=function(){const L=seMasked();let h;try{h=o.apply(this,arguments)}finally{seUnmask(L)}return seFix(h,L,'lands in ',d=>Math.round(d)+' s')}}
+{const o=campHud;campHud=function(){const L=seMasked();try{return o.apply(this,arguments)}finally{seUnmask(L)}}}
+
+//@src persist/1592_nesttgt.js
+// Brood nests can be targeted and locked (Matt, 14 Dec 2026: "Brood nests, need to be able to target and lock them"). Persistent
+// galaxy copy only.
+// 466_creep.js draws nests on a creep-covered surface and lets shots burn them (1017_nestshots.js for a guest's shots), but a nest
+// was never a target: T, the hostile keys and the missile lock knew nothing of it, so the only way to burn one was to aim the guns
+// by eye. Here, while you fly low over a planet with creep:
+//  - every live nest is a target (kind 'nest'): T cycles it, the hostile keys (cycle hostiles, nearest hostile) take it, it is
+//    always hostile and lockable for missiles and torpedoes (a corvette's tube too);
+//  - the HUD's target panel names it ("Brood nest", the planet) with its health bar, range and the lock row;
+//  - a guest's missile names the nest ('nest:<sid>:<i>'), and the server resolves it in the guest's world and launches at it;
+//  - a missile or torpedo that bursts by a nest burns it for its damage, with the same burn-back, regrowth, feed and standing as a
+//    shot (credited to the pilot who fired). Nests regrow and are lost from the list when burned, so the target clears itself.
+// A nest is not an entity: the target is a small stable object per nest (NT_O), its position refreshed from crpNests each time.
+// Nothing is made or moved: the ledger is untouched.
+const NT_O={};
+function ntObj(sid,n){const k=sid+':'+n.i;let o=NT_O[k];if(!o)o=NT_O[k]={type:'nest',id:'nest:'+k,sid,i:n.i,vx:0,vy:0,vz:0,alive:true,st:{radius:34}};
+  const g=pfGas(sid)?coDeck(sid,n.x,n.z):coGround(sid,n.x,n.z);o.x=n.x;o.y=PF.Y+g+20;o.z=n.z;return o}
+function ntList(sid){const w=S&&S.pw&&S.pw[sid];if(!w||!(w.creep>0)||!w.cs||!PLANETS[sid])return[];return crpNests(sid,w).map(n=>ntObj(sid,n))}
+// the nests you can see: you are low over a planet with creep
+function ntHere(){if(!W||!W.player||!PLANETS[W.sid]||!pfIn(W.player))return[];return ntList(W.sid)}
+function ntLive(o){return!!(o&&o.type==='nest'&&W&&W.sid===o.sid&&ntList(o.sid).includes(o))}
+function ntHp(o){const w=S.pw&&S.pw[o.sid],h=w&&w.nh&&w.nh[o.i];return clamp((h==null?CRP.nestHp:h)/CRP.nestHp,0,1)}
+// a nest takes damage (on the host): burned at 0, as a shot burns it in 466_creep.js / 1017_nestshots.js
+function ntBurn(o,dmg,src){const sid=o.sid,w=S.pw&&S.pw[sid];if(!w||!(w.creep>0)||!(dmg>0))return false;w.nh=w.nh||{};w.nk=w.nk||{};
+  w.nh[o.i]=(w.nh[o.i]==null?CRP.nestHp:w.nh[o.i])-dmg;try{fxSpark&&fxSpark(o,'#d08cff',10)}catch(e){}
+  if(w.nh[o.i]>0)return false;
+  w.nh[o.i]=CRP.nestHp;w.nk[o.i]=S.T+1800;w.creep=Math.max(0,w.creep-CRP.nestK);try{fxBoom&&fxBoom(o,50,'#c070ff')}catch(e){}
+  const msg=`Brood nest burned on ${PLANETS[sid].name}: the creep falls back.`,pid=src&&!src.isPlayer&&src.rp;
+  if(pid){try{keyFeed(pid,msg,'good')}catch(e){}try{if((S.pilots||{})[pid])runAs(pid,()=>standWork(S.player,'neutral',3,'burning Brood nests'))}catch(e){console.error(e)}}
+  else if(src&&src.isPlayer){try{feed(msg,'good')}catch(e){}try{standWork(S.player,'neutral',3,'burning Brood nests')}catch(e){}}
+  return true}
+// ---- targeting
+{const o=targetables;targetables=function(){const out=o.apply(this,arguments);try{for(const n of ntHere())out.push({kind:'nest',ref:n})}catch(e){console.error(e)}return out}}
+{const o=validTgt;validTgt=function(t){if(t&&t.kind==='nest')return ntLive(t.ref)&&!!W.player&&pfIn(W.player);return o.apply(this,arguments)}}
+{const o=tRad;tRad=function(t){if(t&&t.kind==='nest')return 46;return o.apply(this,arguments)}}
+{const o=lockable;lockable=function(t){if(t&&t.kind==='nest')return validTgt(t)?t.ref:null;return o.apply(this,arguments)}}
+{const o=hostileTargets;hostileTargets=function(){const l=o.apply(this,arguments);try{const p=W.player;for(const n of ntHere().sort((a,b)=>d3(a,p)-d3(b,p)))l.push({kind:'nest',ref:n})}catch(e){console.error(e)}return l}}
+{const o=targetNearest;targetNearest=function(mode){if(mode!=='hostile')return o.apply(this,arguments);let N=null,nd=1e9;try{const p=W.player;for(const n of ntHere()){const d=d3(n,p);if(d<nd){nd=d;N=n}}}catch(e){}
+  if(!N)return o.apply(this,arguments);const keep=flash;flash=function(){};let r;try{W.tgt=null;r=o.apply(this,arguments)}finally{flash=keep}
+  const t=W.tgt;if(!t||d3(t.ref,W.player)>nd)W.tgt={kind:'nest',ref:N};return r}}
+// ---- missiles: the server resolves a guest's nest target, missiles home on it, a burst by a nest burns it
+{const o=resolveTgt;resolveTgt=function(id){if(typeof id==='string'&&id.startsWith('nest:')){const[,sid,i]=id.split(':');if(!W||W.sid!==sid)return null;return ntList(sid).find(n=>n.i===+i)||null}return o.apply(this,arguments)}}
+{const o=missileTgtValid;missileTgtValid=function(T){if(T&&T.type==='nest')return ntLive(T);return o.apply(this,arguments)}}
+{const o=detonate;detonate=function(m,i){const T=m&&m.tgt,sid=W&&W.sid,src=m&&m.src,tp=m&&m.kind==='torpedo',BR=tp?110:m&&m.kind==='swarm'?26:70,x=m&&m.x,y=m&&m.y,z=m&&m.z,dmg=m&&m.dmg,live=!(m&&(m.harp||m.jt));
+  const r=o.apply(this,arguments);
+  try{if(live&&!NET.cl&&W&&W.sid===sid&&PLANETS[sid]&&dmg>0&&src&&(src.isPlayer||src.rp)){const at={x,y,z};
+    for(const n of ntList(sid))if(n===T||d3(n,at)<BR+40)ntBurn(n,dmg,src)}}catch(e){console.error(e)}
+  return r}}
+// ---- HUD: the target panel for a nest
+{HUD_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(W&&W.tgt&&W.tgt.kind==='nest'&&validTgt(W.tgt)&&W.player){const n=W.tgt.ref,d=Math.round(d3(n,W.player)),hp=ntHp(n),L=W.lock,P=S.player;
+  let h=`<div class="tp"><div class="tn" style="color:#c878ff">Brood nest</div><div class="ts">${esc(PLANETS[n.sid].name)} · in the Brood creep</div>`
+    +`<div class="row">Health<b>${Math.round(hp*100)}%</b></div><div class="mini"><i style="width:${hp*100}%;background:#c878ff"></i></div><div class="row">Range<b>${fmt(d)} m</b></div>`
+    +`<div class="ts">Burn it with guns, missiles or torpedoes: the creep falls back.</div>`;
+  if(L&&L.ref===n)h+=`<div class="row">Missile lock<b style="color:${L.locked?'var(--danger)':'var(--amber)'}">${L.locked?'LOCKED · press '+kb('msl'):Math.round(L.p*100)+'%'}</b></div><div class="mini"><i style="width:${L.p*100}%;background:${L.locked?'var(--danger)':'var(--amber)'}"></i></div>`;
+  else if(P.rack>0)h+=`<div class="ts">Keep it inside the dashed lock ring to lock missiles.</div>`;
+  $('hTgt').innerHTML=h+'</div>'}}catch(e){}return r},'1592_nesttgt');}
+
+//@src persist/1595_kit6.js
 // ==== The on-foot loadout: six choices (Matt, 14 Dec 2026: "The loadout screen is confusing. Should be weapon type, armor type,
 // drone type, grenades types, medpacks. And 2nd grenade types. That's it."; persistent test copy only)
 // The Loadout (the dock's Pilot -> Loadout, the quarters locker and the Gear up screen before a fight on foot) shows six rows and
