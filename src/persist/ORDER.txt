@@ -172,4 +172,6 @@
 1553_ratinglocks.js
 1556_pbshelf.js
 1559_bayfit.js
-1562_pfmap.js
+1562_launchcam.js
+1565_minespread.js
+1568_pfmap.js

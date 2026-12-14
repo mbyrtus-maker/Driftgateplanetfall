@@ -1,4 +1,4 @@
-// The galaxy map rings a declared faction's Depot and Station systems in its colour, as it does a power's (src/persist/1562_pfmap.js;
+// The galaxy map rings a declared faction's Depot and Station systems in its colour, as it does a power's (src/persist/1568_pfmap.js;
 // Matt, 14 Dec 2026: "Can you color the circles on the map where I have depots like you do for the AI?"), through the galaxy server.
 // usage (from the repo root, after `python3 tools/build.py --persist`):
 //   NODE_PATH=<playwright's node_modules> node tools/tests/persist_server_pfmap.js [CHROME_PATH]
