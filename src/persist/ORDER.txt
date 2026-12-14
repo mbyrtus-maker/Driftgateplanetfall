@@ -170,3 +170,4 @@
 1547_caplimits.js
 1550_pfqueen.js
 1553_ratinglocks.js
+1556_launchcam.js
