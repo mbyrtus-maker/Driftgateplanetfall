@@ -354,6 +354,190 @@ gA=[ground_rock(),ground_sand(),ground_pave()];gB=[ground_grass(),ground_ice(),g
 pack['tex']['groundA']={'w':256,'h':256,'wrap':'repeat','mean':[round(float(x.mean()),4) for x in gA],'png':png(_u8(np.stack(gA,-1)),'RGB')}
 pack['tex']['groundB']={'w':256,'h':256,'wrap':'repeat','mean':[round(float(x.mean()),4) for x in gB],'png':png(_u8(np.stack(gB,-1)),'RGB')}
 for k,x in zip(('rock','sand','pave','grass','ice','gravel'),gA+gB):Image.fromarray(_u8(x),'L').save('/tmp/art_ground_%s.png'%k)
+# ---- graphics phase 5 (Matt, 14 Dec 2026): interiors and on foot. Room surfaces for the walk-around, laid over the room's own
+# colours by src/persist/1679_gfxrooms.js (a grey multiplied over them, by floor, wall and ceiling; one tile is 2.4 m of floor,
+# 2.6 m of wall, 4 m of ceiling). Drawn here from rectangles and soft noise (original work), tileable, 256 px, three surfaces to a
+# texture; the fine grain is added by the shader, so these stay clean and small:
+#   roomA (stations, depots, freeports): r deck plates, g wall panels, b ceiling panels
+#   roomB (ships: corvettes, capitals, boarded decks): r non-slip deck, g clean bulkhead panels, b deckhead panels
+#   roomC (taverns, hotel rooms): r wooden boards, g panelled wall with a rail, b plastered ceiling coffers
+#   roomD (wrecks and ruins): r scorched, buckled plate, g alien stone blocks, b alien stone slabs with inlaid lines
+G5=np.random.default_rng(1679)
+def _soft(c0=3,o=3,q=48):
+  # soft tone variation, quantised so the PNG stays small
+  return np.round(fbm(HN,G5,o,c0)*q)/q
+def _frame(img,x0,y0,x1,y1,dark=.6,lit=1.08,w=2):
+  _rect(img,x0,y0,x1,y0+w,dark);_rect(img,x0,y0+w,x0+w,y1,dark);_rect(img,x0+w,y0+w,x1,y0+w+1,lit);_rect(img,x0+w,y0+w+1,x0+w+1,y1,lit*.98)
+def room_deck():
+  img=np.ones((HN,HN));c=HN//2
+  for i,(x,y) in enumerate(((0,0),(1,0),(0,1),(1,1))):
+    x0,y0=x*c,y*c;_rect(img,x0,y0,x0+c,y0+c,(.95,1.03,.99,.93)[i]);_frame(img,x0,y0,x0+c,y0+c,.5,1.12,3)
+    _rect(img,x0+3,y0+c-2,x0+c,y0+c,.86);_rect(img,x0+c-2,y0+3,x0+c,y0+c,.88)
+    for (rx,ry) in ((x0+11,y0+11),(x0+c-9,y0+11),(x0+11,y0+c-9),(x0+c-9,y0+c-9)):_rect(img,rx-2,ry-2,rx+2,ry+2,.62);_rect(img,rx-2,ry-2,rx,ry,1.25)
+    if i==1:   # a tread plate: rows of raised studs
+      for yy in range(y0+22,y0+c-18,8):
+        for xx in range(x0+22+(4 if (yy//8)%2 else 0),x0+c-18,8):_rect(img,xx,yy,xx+3,yy+2,1.13);_rect(img,xx,yy+2,xx+3,yy+3,.84)
+    if i==2:   # an inspection cover with a pull ring
+      _rect(img,x0+34,y0+40,x0+94,y0+88,.95);_frame(img,x0+34,y0+40,x0+94,y0+88,.68,1.08,1);_rect(img,x0+60,y0+60,x0+68,y0+68,.7);_rect(img,x0+62,y0+62,x0+66,y0+66,1.15)
+    if i==3:   # a hairline cross: four smaller tiles
+      _rect(img,x0+c//2,y0+3,x0+c//2+1,y0+c,.78);_rect(img,x0+3,y0+c//2,x0+c,y0+c//2+1,.78)
+  # brushed streaks along x, wear toward the middle of the walkway
+  st=np.round((.97+.06*blur_noise(HN,40,G5)[:,:1].repeat(HN,1))*64)/64
+  return img*st*(.93+.1*_soft(3,3))
+def room_wall():
+  img=np.ones((HN,HN));rh=HN//2
+  for r in range(2):
+    y0=r*rh;x=0;ws=[72,56,88,40] if r==0 else [48,96,64,48];off=0 if r==0 else 28
+    for k,w in enumerate(ws):
+      x0=x+off;x1=x0+w;x+=w;_rect(img,x0,y0,x1,y0+rh,.94+.08*G5.random());_frame(img,x0,y0,x1,y0+rh,.52,1.14,2)
+      _rect(img,x0+2,y0+rh-3,x1,y0+rh,.84)
+      # a soft sheen down the panel
+      for q in range(y0+4,y0+rh-3):_rect(img,x0+3,q,x1,q+1,1.03-.06*(q-y0)/rh)
+      if (r,k) in ((0,1),(1,3)):   # louvred vent
+        for q in range(y0+36,y0+rh-34,6):_rect(img,x0+10,q,x1-9,q+3,.58);_rect(img,x0+10,q+3,x1-9,q+4,1.1)
+      if (r,k)==(0,2):             # an access hatch with latches
+        _rect(img,x0+16,y0+30,x1-14,y0+96,.97);_frame(img,x0+16,y0+30,x1-14,y0+96,.7,1.07,1)
+        for ly in (y0+44,y0+80):_rect(img,x1-24,ly,x1-18,ly+4,.66)
+      if (r,k)==(1,1):             # a recessed strip and a row of fasteners
+        _rect(img,x0+10,y0+52,x1-8,y0+60,.74);_rect(img,x0+10,y0+60,x1-8,y0+61,1.1)
+        for fx in range(x0+14,x1-10,12):_rect(img,fx,y0+20,fx+2,y0+22,.66)
+      if (r,k)==(1,2):
+        for ly in range(y0+100,y0+116,5):_rect(img,x0+12,ly,x0+34,ly+2,.82)
+  return img*(.95+.08*_soft(3,3))
+def room_ceil():
+  img=np.ones((HN,HN));c=HN//2
+  for i,(x,y) in enumerate(((0,0),(1,0),(0,1),(1,1))):
+    x0,y0=x*c,y*c;_rect(img,x0,y0,x0+c,y0+c,(.97,.93,.95,1.0)[i]);_frame(img,x0,y0,x0+c,y0+c,.55,1.1,3)
+    _rect(img,x0+12,y0+12,x0+c-9,y0+c-9,.95);_frame(img,x0+12,y0+12,x0+c-9,y0+c-9,.8,1.05,1)
+    if i in (0,3):   # perforated acoustic field
+      for yy in range(y0+22,y0+c-18,6):
+        for xx in range(x0+22,x0+c-18,6):_rect(img,xx,yy,xx+2,yy+2,.7)
+    if i==1:
+      for yy in range(y0+30,y0+c-26,7):_rect(img,x0+26,yy,x0+c-24,yy+3,.62)
+  return img*(.96+.06*_soft(3,2))
+def ship_deck():
+  img=np.ones((HN,HN));c=HN//2;yy,xx=np.mgrid[0:HN,0:HN]
+  # a fine non-slip diamond tread over everything, clean plates
+  tr=((xx+yy)%8<2)|((xx-yy)%8<2);img*=np.where(tr,1.06,.97)
+  for i,(x,y) in enumerate(((0,0),(1,0),(0,1),(1,1))):
+    x0,y0=x*c,y*c;_frame(img,x0,y0,x0+c,y0+c,.5,1.14,2);_rect(img,x0+2,y0+2,x0+c,y0+9,1.0,mul=False);_rect(img,x0+2,y0+2,x0+9,y0+c,1.0,mul=False);_rect(img,x0+2,y0+c-7,x0+c,y0+c,1.0,mul=False);_rect(img,x0+c-7,y0+2,x0+c,y0+c,1.0,mul=False)
+    _frame(img,x0,y0,x0+c,y0+c,.5,1.14,2)
+    for (rx,ry) in ((x0+6,y0+6),(x0+c-4,y0+6),(x0+6,y0+c-4),(x0+c-4,y0+c-4)):_rect(img,rx-1,ry-1,rx+1,ry+1,.6)
+  return img*(.96+.06*_soft(2,2))
+def ship_wall():
+  img=np.ones((HN,HN))
+  # tall clean panels with a double hairline seam, a cable trunk band at mid height, flush fasteners
+  for (x0,w,f) in ((0,96,1.0),(96,64,.96),(160,96,1.02)):
+    _rect(img,x0,0,x0+w,HN,f);_rect(img,x0,0,x0+1,HN,.6);_rect(img,x0+1,0,x0+2,HN,1.1);_rect(img,x0+4,0,x0+5,HN,.86)
+    for fy in range(10,HN,41):_rect(img,x0+9,fy,x0+11,fy+2,.66);_rect(img,x0+w-8,fy,x0+w-6,fy+2,.66)
+    for q in range(0,HN):_rect(img,x0+6,q,x0+w,q+1,1.025-.05*((q%128)/128))
+  _rect(img,0,0,HN,2,.58);_rect(img,0,2,HN,3,1.12);_rect(img,0,128,HN,129,.66);_rect(img,0,129,HN,130,1.1)
+  for i in range(10):_rect(img,0,150+i,HN,151+i,.86+.2*np.sin(np.pi*(i+.5)/10))
+  _rect(img,0,160,HN,162,.7)
+  for cx in range(30,HN,64):_rect(img,cx,148,cx+5,162,.72);_rect(img,cx,148,cx+1,162,1.1)
+  _rect(img,112,40,144,84,.96);_frame(img,112,40,144,84,.7,1.08,1)
+  for ly in range(48,80,6):_rect(img,117,ly,139,ly+2,.66)
+  return img*(.97+.05*_soft(2,2))
+def ship_head():
+  img=np.ones((HN,HN));c=HN//2
+  for i,(x,y) in enumerate(((0,0),(1,0),(0,1),(1,1))):
+    x0,y0=x*c,y*c;_rect(img,x0,y0,x0+c,y0+c,(.98,.95,.95,.99)[i]);_frame(img,x0,y0,x0+c,y0+c,.58,1.1,2)
+    for fx in (x0+8,x0+c-6):
+      for fy in (y0+8,y0+c-6):_rect(img,fx-1,fy-1,fx+1,fy+1,.66)
+    if i in (1,2):
+      for xx in range(x0+24,x0+c-20,7):_rect(img,xx,y0+30,xx+3,y0+c-28,.66)
+  return img*(.97+.04*_soft(2,2))
+def wood_floor():
+  img=np.ones((HN,HN));bh=32;yy,xx=np.mgrid[0:HN,0:HN]
+  for r in range(HN//bh):
+    y0=r*bh;x=int(G5.integers(0,HN))
+    for w in (112,80,64):
+      t=.86+.26*G5.random();_rect(img,x,y0,x+w,y0+bh,t)
+      # grain: long wavy streaks along the board
+      ph=G5.uniform(0,6.28);fq=G5.uniform(.5,.9)
+      for q in range(bh):
+        row=(1+.05*np.sin(q*fq+ph+2.2*np.sin((np.arange(w))/w*2*np.pi*1.0+ph)))
+        img[(y0+q)%HN,np.arange(x,x+w)%HN]*=row
+      _rect(img,x,y0,x+1,y0+bh,.56);_rect(img,x+1,y0,x+2,y0+bh,1.08)
+      for (px,py) in ((x+5,y0+7),(x+5,y0+bh-8)):_rect(img,px,py,px+2,py+2,.62)
+      x+=w
+    _rect(img,0,y0,HN,y0+1,.55);_rect(img,0,y0+1,HN,y0+2,1.07)
+  kn=_cells(5,G5)[1];img*=np.clip(.72+kn/9.,.72,1.)
+  return np.round(img*(.94+.1*_soft(3,3))*96)/96
+def wood_wall():
+  img=np.ones((HN,HN))
+  # upright boards above a dado rail, a deeper panel below it
+  x=0
+  for w in (40,28,36,44,32,40,36):
+    _rect(img,x,0,x+w,150,.9+.18*G5.random());ph=G5.uniform(0,6.28)
+    for q in range(w):img[np.arange(0,150),(x+q)%HN]*=1+.04*np.sin(q*.8+ph+1.6*np.sin(np.arange(150)/150*2*np.pi+ph))
+    _rect(img,x,0,x+1,150,.58);_rect(img,x+1,0,x+2,150,1.08);x+=w
+  _rect(img,0,0,HN,3,.6);_rect(img,0,3,HN,5,1.1)
+  for i in range(12):_rect(img,0,150+i,HN,151+i,.9+.3*np.sin(np.pi*(i+.5)/12))
+  _rect(img,0,162,HN,165,.6)
+  for x0 in (0,128):
+    _rect(img,x0,165,x0+128,HN,.88);_frame(img,x0+12,177,x0+118,246,.64,1.1,2);_rect(img,x0+20,185,x0+110,238,1.04);_frame(img,x0+20,185,x0+110,238,.86,1.05,1)
+    _rect(img,x0,165,x0+2,HN,.6)
+  return np.round(img*(.95+.08*_soft(3,3))*96)/96
+def plaster_ceil():
+  img=np.ones((HN,HN));c=HN//2
+  for i,(x,y) in enumerate(((0,0),(1,0),(0,1),(1,1))):
+    x0,y0=x*c,y*c
+    for k in range(10):_rect(img,x0,y0+k,x0+c,y0+k+1,.7+.03*k);_rect(img,x0+k,y0+10,x0+k+1,y0+c,.7+.03*k)
+    _rect(img,x0+10,y0+10,x0+c,y0+12,.8);_rect(img,x0+10,y0+12,x0+12,y0+c,.8);_rect(img,x0+18,y0+18,x0+c-8,y0+c-8,1.04);_frame(img,x0+18,y0+18,x0+c-8,y0+c-8,.86,1.06,1)
+  return img*(.95+.08*_soft(4,3))
+def scorched_plate():
+  img=np.ones((HN,HN));c=HN//2
+  for (x,y,w,h) in _panels(4,4,2,2,G5):
+    x0,y0,x1,y1=x*64,y*64,(x+w)*64,(y+h)*64;_rect(img,x0,y0,x1,y1,.78+.34*G5.random());_frame(img,x0,y0,x1,y1,.42,1.16,3)
+    for bx in range(x0+10,x1-6,14):
+      for by in (y0+9,y1-8):_rect(img,bx,by,bx+3,by+3,.55)
+    if G5.random()<.4:   # a buckled plate: a slanting crease
+      for t in range(0,(x1-x0)-8):_rect(img,x0+4+t,y0+6+(t*(y1-y0-12))//max(1,(x1-x0-8)),x0+6+t,y0+8+(t*(y1-y0-12))//max(1,(x1-x0-8)),.7)
+  # burns: soft black blooms with a paler ring; streaks of soot running down
+  b=fbm(HN,G5,4,3);burn=np.clip((b-.56)*4.5,0,1);ring=np.clip(1-np.abs(b-.54)*26,0,1)
+  img*=(1-.62*burn)*(1+.12*ring)
+  for _ in range(18):
+    x=int(G5.integers(0,HN));y=int(G5.integers(0,HN));l=int(G5.integers(20,90));w=int(G5.integers(2,6))
+    for t in range(l):_rect(img,x,y+t,x+w,y+t+1,1-.22*(1-t/l))
+  _scratch(img,60,G5,.7,1.22,(6,40))
+  return np.round(img*(.9+.16*fbm(HN,G5,4,6))*64)/64
+def alien_blocks():
+  img=np.ones((HN,HN));rows=4;rh=HN//rows
+  for r in range(rows):
+    y0=r*rh;x=int(G5.integers(0,60))
+    for w in ((96,64,96) if r%2 else (72,112,72)):
+      t=.82+.3*G5.random();_rect(img,x,y0,x+w,y0+rh,t)
+      # a bevelled block: deep joint, lit upper edge, shadowed foot
+      _rect(img,x,y0,x+w,y0+3,.4);_rect(img,x,y0,x+3,y0+rh,.4);_rect(img,x+3,y0+3,x+w,y0+6,1.16);_rect(img,x+3,y0+6,x+6,y0+rh,1.1);_rect(img,x+3,y0+rh-4,x+w,y0+rh,.8);_rect(img,x+w-3,y0+3,x+w,y0+rh,.82)
+      if G5.random()<.45:   # a carved band of angular marks
+        gy=y0+rh//2-5
+        for gx in range(x+14,x+w-14,12):
+          k=int(G5.integers(0,4))
+          _rect(img,gx,gy,gx+2,gy+12,.6)
+          if k&1:_rect(img,gx,gy,gx+8,gy+2,.6)
+          if k&2:_rect(img,gx,gy+10,gx+8,gy+12,.6)
+          if k==0:_rect(img,gx+4,gy+5,gx+8,gy+7,.6)
+      x+=w
+  idx,d1,d2=_cells(60,G5);crack=np.clip((d2-d1)/1.3,0,1);img*=.86+.14*crack
+  return np.round(img*(.88+.2*fbm(HN,G5,4,5))*64)/64
+def alien_slabs():
+  img=np.ones((HN,HN));c=HN//2;yy,xx=np.mgrid[0:HN,0:HN]
+  for i,(x,y) in enumerate(((0,0),(1,0),(0,1),(1,1))):
+    x0,y0=x*c,y*c;_rect(img,x0,y0,x0+c,y0+c,(.92,1.04,1.0,.88)[i]);_frame(img,x0,y0,x0+c,y0+c,.42,1.14,3)
+    # an inlaid line pattern: a square within a square, and a diagonal channel on two slabs
+    _frame(img,x0+18,y0+18,x0+c-15,y0+c-15,.7,1.08,2);_rect(img,x0+18,y0+c-17,x0+c-15,y0+c-15,.7);_rect(img,x0+c-17,y0+18,x0+c-15,y0+c-15,.7)
+    if i in (0,3):
+      for t in range(30,c-28):_rect(img,x0+t,y0+t,x0+t+2,y0+t+2,.66)
+    else:_rect(img,x0+c//2-6,y0+c//2-6,x0+c//2+6,y0+c//2+6,.74);_rect(img,x0+c//2-3,y0+c//2-3,x0+c//2+3,y0+c//2+3,1.12)
+  idx,d1,d2=_cells(40,G5);crack=np.clip((d2-d1)/1.3,0,1);img*=.84+.16*crack
+  return np.round(img*(.88+.2*fbm(HN,G5,4,5))*64)/64
+def _roomset(L):
+  L=[x*(.8/x.mean()) for x in L];L=[np.clip(x,0,1) for x in L];return _u8(np.stack(L,-1)),[round(float(x.mean()),4) for x in L]
+for nm,L,names in (('roomA',[room_deck(),room_wall(),room_ceil()],('deck','wall','ceil')),('roomB',[ship_deck(),ship_wall(),ship_head()],('shipdeck','shipwall','shiphead')),
+    ('roomC',[wood_floor(),wood_wall(),plaster_ceil()],('wood','woodwall','plaster')),('roomD',[scorched_plate(),alien_blocks(),alien_slabs()],('scorch','blocks','slabs'))):
+  a,m=_roomset(L);pack['tex'][nm]={'w':HN,'h':HN,'wrap':'repeat','mean':m,'png':png(a,'RGB')}
+  for i,k in enumerate(names):Image.fromarray(a[...,i],'L').save('/tmp/art_room_%s.png'%k)
 for k,p in SOURCES.items():
   im=Image.open(p).convert('RGBA');pack['tex'][k]={'w':im.width,'h':im.height,'png':png(np.array(im),'RGBA')}
 os.makedirs(os.path.join(ROOT,'test','art'),exist_ok=True)
