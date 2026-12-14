@@ -41164,7 +41164,7 @@ function fwDraw(H,rel,t){const Pl=H.Pl;if(!Pl||!Pl.props)return;if(!Pl._fw||Pl._
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'09b5ef2fac',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'5abd72e013',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
@@ -51390,6 +51390,35 @@ function mspRebalance(e,s,dt){const ai=e.ai;ai.mspT=(ai.mspT==null?rnd(MSP.re):a
     if(!mspValid(ai.ast,s)&&!e.crewId&&!e.indId){ai.ast=null;const tp=typeof ptP==='function'&&e.role==='miner'?ptP(e):null;
       if(!(tp&&tp.rock)){let L;if(e.pjRun)L=mspRocks(s);else{const wp=wptsIn(s).filter(x=>!x.train);L=wp.length&&(e.side==='brood'||Math.random()<.5)?wp:s.ast.filter(x=>!x.comet)}
         const a=mspPick(e,L,e);if(a)ai.ast=a}}}}}catch(err){console.error(err)}return o.apply(this,arguments)}}
+
+// ============================================================ Wreck walks on the server: the torch is heard, and the ruins track is the only music (Matt, 14 Dec 2026)
+// The persistent test copy only. Matt, in a wreck on the galaxy server: "music defaulted to boarding music not ancient mystery and
+// torch isn't making sound".
+// - The torch: on the server the cut runs on the server (936_srvruns.js), so the guest's own boarding code, which sounds the torch
+//   while it cuts, never ran and the guest heard nothing. The server's snapshot already says whether the torch is cutting
+//   (srvCutIn sets B.cut.on); while it is, the guest's screen now sounds the torch as the solo game does (bdSnd('torch') every
+//   .13 s, which 1145_robotstep.js turns into Matt's looped welding torch).
+// - The music: a wreck or ruin walk plays "Ancient Mystery" (1136_ruinmusic.js). The short boarding clip (691_boarding.js) stood in
+//   whenever that track was marked as failed, and the old music code marks a track failed for good on any refused play(), even
+//   the harmless AbortError a pause during loading gives, so one hiccup left the boarding clip for the rest of the session.
+//   Now: a wreck or ruin walk never plays the boarding clip; a refused play() that is only an interruption or a not-yet-allowed
+//   autoplay is tried again rather than marking the track failed; and a mission track that did fail to load is tried again
+//   every WFX.retry seconds while you are on that mission.
+const WFX={retry:20,snd:.13};
+function wfxWalk(){try{const H=LR,M=H&&H.mis;return!!(M&&M.wreck)}catch(e){return false}}
+// a refused play(): only a real load failure condemns the track
+{const o=musEl;musEl=function(k){const had=!!MZ.el[k],a=o.apply(this,arguments);try{if(!had&&a&&!a._wfx){a._wfx=1;const p0=a.play;
+      a.play=function(){const pr=p0.apply(this,arguments);return pr&&pr.catch?pr.catch(e=>{if(e&&(e.name==='AbortError'||e.name==='NotAllowedError'))return;throw e}):pr}}}catch(e){}return a}}
+// a mission track that failed to load is tried again while it is wanted
+function wfxRetry(){try{if(!AU.on.music||!LR)return;let k=null;for(const[n,,f]of MUS_MIS){let ok=false;try{ok=!!f(LR.mis)}catch(e){}if(ok){k=n;break}}
+    if(!k||!MZ.bad[k])return;const t=musNow();if(!MZ.badT)MZ.badT={};if(!MZ.badT[k]){MZ.badT[k]=t;return}if(t-MZ.badT[k]<WFX.retry)return;
+    MZ.badT[k]=0;const a=MZ.el[k];if(a){try{a.pause();a.removeAttribute('src');a.load()}catch(e){}delete MZ.el[k]}delete MZ.bad[k]}catch(e){}}
+// no boarding clip in a wreck or ruin walk: its own track or nothing
+{const o=auFrame;auFrame=function(){let sv;const w=wfxWalk();if(w){wfxRetry();sv=AU.on.bmus;AU.on.bmus=false}
+  try{return o.apply(this,arguments)}finally{if(w)AU.on.bmus=sv}}}
+// the torch, heard on the guest's screen while the server's cut is on
+{const o=bdcMirrorTick;bdcMirrorTick=function(H,dt){const r=o.apply(this,arguments);try{const B=H&&H.bd,c=B&&B.cut;
+    if(c&&c.on&&!B.down){const t=W.t;if(t>(H.wfxT||0)){H.wfxT=t+WFX.snd;const v=c.x!=null?bdVol(c.x,c.z):1;bdSnd('torch',v)}}}catch(e){lrErr(e)}return r}}
 
 //@src 17_main.js
 // ============================================================ main loop
