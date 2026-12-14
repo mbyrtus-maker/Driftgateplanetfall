@@ -10179,3 +10179,9 @@ Matt: "I think we're ready for phase 2", then bought Binbun's Godot VFX bundle (
 
 ### Graphics phase 2: Kenney's smoke and embers (Matt, 14 Dec 2026)
 Matt uploaded Kenney's Particle Pack 1.1 (CC0). Its four soft smoke puffs (`smoke_01`, `02`, `04`, `05`) replace the effects atlas's own drawn puffs (missile and torpedo trails, flak smoke, wreck smoke), and its `fire_01` is the ember (blast debris). Downscaled copies and Kenney's licence are in `tools/art/kenney/`; `tools/art/make_pack.py` reads them. The pack is about 680 KB. No code changed. The rest of the pack (directional muzzle flashes, lightning sparks, scorch bursts, traces) is kept for later passes (guns' own flashes, EMP, Brood acid).
+### Overreach strain shows in the company's books (14 Dec 2026)
+Matt: "Somewhere in the income, strain needs to be identified and shown." Since `1557_pflead.js` a declared faction past `OVR.from` (6) systems pays garrison wages for each strained base (from the base owner's company treasury, or their credits before it opens, to the Compact), but the payment was never booked, so Overview → Income showed nothing for it. `src/persist/1667_strainbook.js` (persistent copy only):
+- each payment is booked on the base that paid it (`R.eco`, kind "overreach strain", one entry per base per five minutes), so it is a line under "Where it came from" in Income, in each base's row and the company total, in the "losing money" alert, and in Summary's Last hour;
+- Income's company view has an "Overreach strain · −N cr/h" block: systems held, how many over 6, the capital (free), and each base's hourly pay;
+- Summary's Last hour tile names the strain ("across your bases · strain −N"), and "Needs you" carries the strain with its hourly rate and a See income button.
+Booking only: nothing about how much is charged changes. Test: `tools/tests/persist_server_strainbook.js` (through the galaxy server, guest's screen).
