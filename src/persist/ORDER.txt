@@ -177,3 +177,4 @@
 1568_pfmap.js
 1571_wreckfx.js
 1580_cvguns.js
+1583_strikeeta.js
