@@ -59,7 +59,10 @@ function sctAimDoor(H){const e=bdEye(H),d=bdAim(H);let best=null,far=null;
 // where your aim meets the door's face (as the torch's, but out to the cutter's range and only with a clear line to it)
 bdCutAim=function(H,c){const e=bdEye(H),d=bdAim(H),D=c.D,f=c.ns?D.z+c.sd*.12:D.x+c.sd*.12,den=c.ns?d[2]:d[0];if(Math.abs(den)<1e-4)return null;const u=(f-(c.ns?e[2]:e[0]))/den;if(u<=0||u>SC.range+1)return null;
   const p=[e[0]+d[0]*u,e[1]+d[1]*u,e[2]+d[2]*u];if(u>1.2){if(W.t>(c.losT||0)){c.losT=W.t+.2;c.los=bdLOS(H,e,[p[0]-d[0]*.45,p[1]-d[1]*.45,p[2]-d[2]*.45])}if(c.los===false)return null}
-  return[(c.ns?p[0]-D.x:p[2]-D.z),p[1]-(D.y||0)]};
+  const a=[(c.ns?p[0]-D.x:p[2]-D.z),p[1]-(D.y||0)];
+  // a sight a little behind the head of the cut still counts as on it (on the server your aim arrives a few frames late)
+  if(c.d>0)for(const dd of[-.12,-.24,-.36]){const q=bdCutAt(c,c.d+dd);if(Math.hypot(a[0]-q[0],a[1]-q[1])<BRD.torch.tol)return bdCutAt(c,c.d)}
+  return a};
 // T: the cutter out, or away
 function sctToggle(H){const B=H.bd;if(!B||B.down)return;B.sc=!B.sc;B.scT=W.t;B.trig=false;B.scn=null;if(B.sc)B.hol=false;else B.cut=null;
   bdSnd(B.sc?'swapIn':'swapOut',.6);bdSay(B,B.sc?'Seam cutter out: right mouse scans a door, then hold fire on its seams':'Seam cutter away: your gun is up')}

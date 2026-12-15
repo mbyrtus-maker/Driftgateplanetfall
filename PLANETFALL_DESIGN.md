@@ -10433,7 +10433,7 @@ path; replaces `persist_srvtorch.py`) and `persist_seamcutter_view.py` (your own
 - On the galaxy server T and the scan go to the server as keys (`ScScan` joins `SRV_KEYS`); the cut is worked there as the
   torch's was; the snapshot carries `sc` (out or not, the scan's door and progress), so the pilot's own screen draws the cutter,
   the scan and the beam. A co-op follower has their own cutter (its state is in `SRM_B`).
-- Tracing from metres off has a little more give than the torch had (0.42 m off the seam, was 0.3), the sight line to the seam is
+- Tracing from metres off has a little more give than the torch had (0.42 m off the seam, was 0.3, and a sight up to 0.36 m behind the head of the cut still cuts, as your aim reaches the server a few frames late), the sight line to the seam is
   checked to a point just short of the door (so the door's own jamb no longer hides the frame's far edge), and on the pilot's own
   screen of a server-run walk the beam and the cutting sound follow your sight on the seam at once (the server still decides what
   is cut). With the skinned first-person arms (`FPR`, 1718_fparms.js) in the build the cutter registers its grip with `FPR.hold`.
