@@ -10468,3 +10468,27 @@ Matt asked for the first-person arms on foot to be replaced with the CC0 "WRAD A
 - `FPR.tool[wpn]=name`: a weapon key whose arms `bdViewGun` draws with a registered pose in its gun's frame.
 
 **Checked** with `tools/previews/fparms_shots.js` (every weapon, the three looks, recoil, cell swap, grenade, sword swing, ladder, manned gun, the fallback and a registered pose; no page errors). **Known limits:** with pistols and with pistol and sword at rest the hands sit low in the view, so little sleeve shows; the trigger hand on a long gun is mostly hidden by the stock, as before; on a ladder the hands are fists at the old blocks' places (they do not reach for rungs); other players never see these arms.
+
+### On-foot guns: the Ozea pack (15 Dec 2026)
+Matt bought Ozea Studio's "Low Poly Sci-Fi Modular Weapons Pack D-007" and chose "Replace the current guns". In the persistent test copy the walk look's Kenney Blaster Kit guns give way to four of the pack's models:
+
+| On-foot gun | Pack model | Size in hand (of the pack's own) |
+|---|---|---|
+| Pistols (the dual pistols; the silenced pistol beside the sword, with the old suppressor on its muzzle) | Pistol | 0.8 |
+| Carbine | SMG | 0.75 |
+| Rifle | Assault rifle | 0.75 |
+| Shotgun | Shotgun | 0.72 |
+
+They are drawn in your own hands, on the racks and vendors' walls (the same `bdGunMesh` meshes) and on people who carry guns (`iwGunMesh`: Halcyon and company guards the assault rifle, Varkesh the shotgun, Ostrova, the Unbound and everyone else the SMG). The gate lance keeps its own look.
+
+**Look.** The pack's own: dark blue-grey body, black parts, pale metal, cyan strips lit. Where the pack is orange the gun takes the accent the old guns took: the game's orange on your own guns, cyan on the silenced pistol, the livery's colour on people's guns. Heat shows on the lit strips and a small emitter at the muzzle (the old "vent" overlay). The magazine is the gun's cell: a lit bar down each side hums with the cell's glow, the spent magazine drops out dim in a swap and a fresh one comes up in the support hand. The pistol's magazine drops out of its grip. The shotgun has no magazine, so it keeps the game's own cell, under its receiver ahead of the trigger guard.
+
+**Hands.** The first-person arms (`1718_fparms.js`) are re-fitted per gun while the game draws it: the trigger hand's grip socket sits high in the pistol grip with the index finger inside the trigger guard, the support hand under the fore-end (the rifle's handguard, the shotgun's pump, the SMG's body ahead of its magazine), and in a swap under the magazine's foot. This is done by swapping the gun's entries in `BD_VW` (cell seat), `FPA.w` (grip and fore-end) and `FPR.H` (hands) for the length of the `bdViewGun` call, so recoil, sway, holstering, vaulting, the grenade hand and the sword swing are the game's own, unchanged. People's hands use the same marks the kit guns gave (`_fore`, `_forey`, `_tail`, `_muz`).
+
+**Files.** `tools/ozea_guns.py` (the packer: `python3 -I tools/ozea_guns.py /path/to/Pack_SciFi_D_007_V1.0`), `src/persist/1721_ozgundata.js` (generated: vertices quantised to 0.05 mm, triangles, a colour role a triangle, gzip and base64, about 89 KB), `src/persist/1724_ozguns.js` (`OZG`: colours, each model's muzzle, grip, fore-end and magazine spots, sizes, hands, people's guns by livery).
+
+**Licence.** The pack is not CC0. Ozea Studio's licence allows use in a game and forbids redistributing or sharing the pack or its FBX/OBJ/BLEND files, original or modified. The repository is public, so **no pack file is in it and none may be added** (no OBJ, MTL, FBX, BLEND, pack image or OBJ-like text export). The packer reads the pack from a folder outside the repository and writes only the game's packed form. To rebuild the data you need Matt's copy of the pack.
+
+**Fallback.** `OZG.on=false` or `?ozguns=0` brings back the Kenney guns and their grips. The new guns also need the walk look (`WKLOOK.on`, `WGUN.on`) and a browser with `DecompressionStream`; without them the old guns are drawn.
+
+**Checked** with `tools/previews/fparms_shots.js` (each gun in first person, from the right, left and below, recoil with heat, cell swap, sword swing, holster; `&ozguns=0` for the fallback) and `tools/tests/gunhold.py` on `test/index.html` (people carrying them); no page errors. Sheets in `/mnt/project-files/ozguns/`. **Known:** the pack's grips are taller than the glove, so the hand covers the upper part of the grip; a hot gun's strips go white rather than orange (the heat overlay adds to the cyan).

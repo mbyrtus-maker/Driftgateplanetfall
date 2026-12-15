@@ -210,3 +210,5 @@
 1713_seamcutter.js
 1715_fparmdata.js
 1718_fparms.js
+1721_ozgundata.js
+1724_ozguns.js
