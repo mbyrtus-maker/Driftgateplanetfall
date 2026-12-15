@@ -44,7 +44,7 @@ async def body(K):
   s1=await K.Hh("SRUN.clipid1.H.bd.shots|0");K.check('with the cutter out, holding fire shoots nothing',s1==s0,[s0,s1])
   # back off from the door, as far as the room lets (up to 8 m), and aim at it
   far=json.loads(await K.G(f"""(()=>{{const H=LR,D=H.Pl.doors.find(d=>d.gate==='{g['gate']}'),s=H.st[{g['i']}],ns=D.ax==='n'||D.ax==='s',sd=ns?Math.sign(s.z-D.z)||1:Math.sign(s.x-D.x)||1;let best=0;
-    for(let k=1.5;k<=8;k+=.25){{const x=ns?D.x:D.x+sd*k,z=ns?D.z+sd*k:D.z;if(!lrFloorAt(H.Pl,x,z,D.y||0)||bdBlocked(H,x,(D.y||0)+1.2,z))break;best=k}}
+    for(let k=1.5;k<=8;k+=.25){{const x=ns?D.x:D.x+sd*k,z=ns?D.z+sd*k:D.z;if(!lrFloorAt(H.Pl,x,z,D.y||0)||bdBlocked(H,x,(D.y||0)+1.2,z))break;const ey=(D.y||0)+1.6,f=s0=>ns?[D.x+s0*.95,(D.y||0)+1.3,D.z+sd*.5]:[D.x+sd*.5,(D.y||0)+1.3,D.z+s0*.95];if(!bdLOS(H,[x,ey,z],f(-1))||!bdLOS(H,[x,ey,z],f(1)))continue;best=k}}
     H.x=ns?D.x:D.x+sd*best;H.z=ns?D.z+sd*best:D.z;H.room=bdRoomAt(H,H.x,H.z)||H.room;const e=bdEye(H);H.yaw=Math.atan2(D.x-e[0],D.z-e[2]);H.pitch=Math.atan2((D.y||0)+1.6-e[1],Math.hypot(D.x-e[0],D.z-e[2]));return JSON.stringify({{k:best}})}})()"""))
   await K.wait(1500)
   await K.G("(()=>{LR.site.def.onMouse(LR,2,1);return 1})()");await K.wait(400)

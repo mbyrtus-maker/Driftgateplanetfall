@@ -41164,7 +41164,7 @@ function fwDraw(H,rel,t){const Pl=H.Pl;if(!Pl||!Pl.props)return;if(!Pl._fw||Pl._
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'bde4256f63',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'509077325d',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
@@ -54567,9 +54567,6 @@ function sctContact(H,c,u,v,t){sctCamPt(H,c,u,v,_scv);const px=_scv.x,py=_scv.y,
     sctBeam(px+ux*cu*t0+vx*g0+nx*cn*t0,py+uy*cu*t0+vy*g0+ny*cn*t0,pz+uz*cu*t0+vz*g0+nz*cn*t0,px+ux*cu*t1+vx*g1+nx*cn*t1,py+uy*cu*t1+vy*g1+ny*cn*t1,pz+uz*cu*t1+vz*g1+nz*cn*t1,w,f,f*(.75-.45*a),f*(.35-.3*a))}}
 function sctViewCutter(H,B,t,at,gx,gy,gz,VS){const c=B.cut,on=!!(c&&c.D&&(c.on||sctOnLocal(H,B,c))),jit=on?.0015*Math.sin(t*95):0;gy+=jit;
   at(gx,gy,gz,_bgq2,VS);drawMesh(sctMesh(),MM);
-  if(typeof FPR==='object'&&FPR.draw&&sctFprHold()&&FPR.draw(MM,'cutter',{B})){}
-  else if(typeof fpaHand==='function'&&typeof FPA==='object'){const look=B.arm==='ghost'&&typeof SGA==='object'&&SGA.on?'ghost':B.arm==='gateweave'?'gw':'std',tint=look==='std'?BD_ARM:ONE3;drawMesh(sctHand('R',look),MM,tint);drawMesh(sctHand('L',look),MM,tint)}
-  else{at(gx-.015,gy-.07,gz-.09,_bgq2,VS);drawMesh(bdGunMesh('arm'),MM,BD_ARM);qMul(_bgq2,qAxis(0,1,0,-.55,_bgq),_bgq);at(gx+.09,gy-.075,gz+.12,_bgq,VS);drawMesh(bdGunMesh('arm'),MM,BD_ARM)}
   // light: the emitter's glow, then the beam to the seam while it cuts (a white core in a blue sheath, pulses running down it, a
   // flare at the nozzle, the contact and its sparks), or the scan's fan while it scans
   G.enable(G.BLEND);G.blendFunc(G.ONE,G.ONE);G.depthMask(false);
@@ -54586,7 +54583,13 @@ function sctViewCutter(H,B,t,at,gx,gy,gz,VS){const c=B.cut,on=!!(c&&c.D&&(c.on||
     if(D){const k=clamp((t-S.t0)/SC.scanT,0,1),cc={D,sd:S.sd||1,ns:D.ax==='n'||D.ax==='s'},hw=(D.w||2)/2,v=.05+k*(Math.max(2.2,(D.top||2.7)-(D.y||0))-.1),N=10;
       for(let i=0;i<=N;i++){const e=i===0||i===N,f=e?.9:.22+.14*Math.sin(t*17+i*2.1);sctCamPt(H,cc,-hw+2*hw*i/N,v,_scw);sctBeam(mx,my,mz,_scw.x,_scw.y,_scw.z,e?.007:.012,.1*f,.38*f,.8*f)}}}
   else{const k=.5+.08*Math.sin(t*5);sctFlare(mx,my,mz,.016,.2*k,.45*k,.8*k,.4)}
-  G.disable(G.BLEND);G.depthMask(true)}
+  G.disable(G.BLEND);G.depthMask(true)
+  // the hands last (the skinned arms switch programs, so the light above is drawn first), in the cutter's frame again
+  at(gx,gy,gz,_bgq2,VS);
+  if(typeof FPR==='object'&&FPR.draw&&sctFprHold()&&FPR.draw(MM,'cutter',{B})){}
+  else if(typeof fpaHand==='function'&&typeof FPA==='object'){const look=B.arm==='ghost'&&typeof SGA==='object'&&SGA.on?'ghost':B.arm==='gateweave'?'gw':'std',tint=look==='std'?BD_ARM:ONE3;drawMesh(sctHand('R',look),MM,tint);drawMesh(sctHand('L',look),MM,tint)}
+  else{at(gx-.015,gy-.07,gz-.09,_bgq2,VS);drawMesh(bdGunMesh('arm'),MM,BD_ARM);qMul(_bgq2,qAxis(0,1,0,-.55,_bgq),_bgq);at(gx+.09,gy-.075,gz+.12,_bgq,VS);drawMesh(bdGunMesh('arm'),MM,BD_ARM)}
+}
 {const o=bdViewGun;bdViewGun=function(H,B,t,at,gx,gy,gz,VS,sw){if(!B||(!B.sc&&!(t-(B.scT==null?-99:B.scT)<SC.swapT)))return o.apply(this,arguments);
   const k=clamp((t-(B.scT==null?-99:B.scT))/SC.swapT,0,1),first=k<.5,dip=first?k*2:(1-k)*2,cut=first?!B.sc:B.sc,dy=-dip*.34;if(dip>=.98)return;
   if(!cut)return o.call(this,H,B,t,at,gx,gy+dy,gz,VS,sw);try{sctViewCutter(H,B,t,at,gx,gy+dy,gz,VS)}catch(e){lrErr(e)}}}
