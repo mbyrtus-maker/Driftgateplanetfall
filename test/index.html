@@ -41164,7 +41164,7 @@ function fwDraw(H,rel,t){const Pl=H.Pl;if(!Pl||!Pl.props)return;if(!Pl._fw||Pl._
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'c092db44d8',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'d1e94b87a2',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
@@ -54321,6 +54321,96 @@ TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(!NET.cl&&S&&
 // the yard lists the corvette as the Yeoman for such a pilot
 RDOCK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{const P=S&&S.player;if(!P||!P.legCvFree||S.unb)return r;const body=$('dBody');if(!body)return r;const y=FAC('freehold').hulls.corvette;
   for(const el of body.querySelectorAll('button[data-act="hull"][data-arg="corvette"],option[value="corvette"]'))for(const f of FAC_IDS){const n=CV.name[f];if(n&&n!==y&&el.textContent.includes(n))for(const t of el.querySelectorAll('*').length?[...el.querySelectorAll('*')].filter(x=>!x.children.length):[el])t.textContent=t.textContent.split(n).join(y)}}catch(e){}return r},'1706_startgear');
+
+//@src persist/1709_kiosktp.js
+// ============================================================ Kiosks are teleporters (Matt, 15 Dec 2026; persistent galaxy only)
+// Matt: "Change the kiosk terminals, add a teleporter and have it take you to different areas of your walk around. But not
+// directly to conversations or hidden rooms or locked areas."
+// A kiosk (Stations, Depots, colonies, the Lair) now opens with a Teleport list above its screens: every area of this walk you
+// could walk to from where you stand, and at a colony with a tram the other districts. Picking one takes you there at once.
+//  - Which areas: the rooms a flood over the floor reaches from you, as you walk (lrFloorAt and lrFreeAt), so a door locked to
+//    you (an office, quarters, the command centre, a colony hall for a visitor) and a shut gate keep their rooms off the list.
+//    Hidden rooms never show, even once you know their door: the back rooms (black market), their passages (ids ending _c), and
+//    the stairs. Corridors ("… passage") and the room you are in are left off as not worth a jump.
+//  - Where you land: inside the room, about 2 m past its first doorway on your way in, on clear floor at least 2.4 m from
+//    anyone standing or sitting (a barkeep, a dealer, a suspect, a drinker, another pilot) and 1.8 m from every station, facing
+//    into the room (in a small shop, where the keeper stands by the door, 1.6 m from them). So the kiosk never drops you into a conversation or onto a screen; you walk the last steps.
+//  - Districts go by the tram's own rule (the district's arrival point).
+// The jump is on your own screen, as walking is; nothing is held, paid or stored. The kiosk's screens (opened where you stand, as before) are one
+// press away under the areas ("Show the N screens here"), so the panel fits the window. The pad drawn in front of each kiosk is 1712_kioskpad.js.
+// See PLANETFALL_DESIGN.md, "Kiosks are teleporters".
+const KTP={step:.5,inK:4,npcR:2.4,stR:1.8,gR:2,cap:250000,skip:/^(backroom|stair)|_c$/,skipName:/passage/i};
+// the room names of the place (a Lair has no room list)
+function ktpRoomName(H,id){const R=H.Pl&&H.Pl.rooms&&H.Pl.rooms[id];if(R&&R.name)return R.name;const RN=(H.site&&H.site.rooms)||{hangar:'The bay',gallery:'The bay',ctl:'Control room',bed:'Quarters',bunk:'Crew bunk room'};return RN[id]||''}
+// every area you can walk to from here, each with its landing spot
+function ktpDests(H){return lrSolWith(H,()=>ktpDests0(H))}
+function ktpDests0(H){const Pl=H.Pl,st=KTP.step,seen=new Map(),key=(x,z,y)=>Math.round(x/st)+','+Math.round(z/st)+','+Math.round(y*2);
+  let sx=Math.round(H.x/st)*st,sz=Math.round(H.z/st)*st,f0=lrFloorAt(Pl,sx,sz,H.y);if(!f0){sx=H.x;sz=H.z;f0=lrFloorAt(Pl,sx,sz,H.y)}if(!f0)return[];
+  const Q=[[sx,sz,f0.y,0]];seen.set(key(sx,sz,f0.y),1);const byRoom={};let qi=0;
+  while(qi<Q.length&&seen.size<KTP.cap){const[x,z,y,d]=Q[qi++];for(const[dx,dz]of[[st,0],[-st,0],[0,st],[0,-st]]){const nx=x+dx,nz=z+dz,f=lrFloorAt(Pl,nx,nz,y);if(!f||!lrFreeAt(H,nx,nz,f.y))continue;const k=key(nx,nz,f.y);if(seen.has(k))continue;seen.set(k,1);Q.push([nx,nz,f.y,d+1]);
+      const r=f.room;if(!r)continue;(byRoom[r]||(byRoom[r]={d0:d+1,c:[]})).c.push([nx,nz,f.y,d+1])}}
+  const people=[];for(const n of Pl.npc||[])if(!n.path&&n.x!==undefined)people.push([n.x,n.z,n.y||0,KTP.npcR]);for(const g of H.guests||[])if(g&&g.x!==undefined)people.push([g.x,g.z,g.y||0,KTP.gR]);
+  const sts=(H.st||[]).map(s=>[s.x,s.z,s.y||0,KTP.stR]),clear=(c,L)=>L.every(p=>Math.abs(p[2]-c[2])>1.4||hyp(p[0]-c[0],p[1]-c[1])>=p[3]),
+    // the spot must also have floor all round it (not a doorway's edge or against a wall)
+    roomy=c=>[[.6,0],[-.6,0],[0,.6],[0,-.6]].every(([a,b])=>{const f=lrFloorAt(Pl,c[0]+a,c[1]+b,c[2]);return f&&f.room===lrFloorAt(Pl,c[0],c[1],c[2]).room&&lrFreeAt(H,c[0]+a,c[1]+b,f.y)});
+  const out=[];for(const id in byRoom){if(id===H.room||KTP.skip.test(id))continue;const R=Pl.rooms&&Pl.rooms[id];if(R&&(R.nozone||R.hid||R.secret))continue;const name=ktpRoomName(H,id);if(!name||KTP.skipName.test(name))continue;
+    const B=byRoom[id];let C=B.c.filter(c=>clear(c,people)&&clear(c,sts)&&roomy(c));
+    // a small shop: its keeper stands close wherever you come in, so 1.6 m from them is enough
+    if(!C.length){const sh=L=>L.map(p=>[p[0],p[1],p[2],Math.min(p[3],1.6)]);C=B.c.filter(c=>clear(c,sh(people))&&clear(c,sh(sts))&&roomy(c))}if(!C.length)continue;
+    // about 2 m past the first doorway, else the nearest clear spot to that
+    let best=null,bs=1e9;for(const c of C){const s=Math.abs(c[3]-(B.d0+KTP.inK));if(s<bs){bs=s;best=c}}
+    const cx=R&&R.x0!==undefined?(R.x0+R.x1)/2:best[0],cz=R&&R.z0!==undefined?(R.z0+R.z1)/2:best[1],yaw=hyp(cx-best[0],cz-best[1])>.5?Math.atan2(cx-best[0],cz-best[1]):H.yaw;
+    out.push({id,name,x:best[0],z:best[1],y:best[2],yaw,up:best[2]>2.5,dn:best[2]<-2.5})}
+  out.sort((a,b)=>a.name.localeCompare(b.name));return out}
+// the other districts a colony's tram runs to
+function ktpDists(H){try{if(H.site!==CW_SITE||!H.c)return[];return cwDists(H.c).filter(d=>d!==H.dist).map(d=>({dist:d,name:CW_DN[d]}))}catch(e){return[]}}
+function ktpGo(H,arg){if(!H)return;const a=String(arg);
+  if(a.startsWith('d:')){const d=a.slice(2);if(!ktpDists(H).some(o=>o.dist===d))return;lrPanel(null);H.dist=d;H.x=2e9;H.y=0;H.flash=.45;try{SFX.ping&&SFX.ping()}catch(e){}flash(`The teleporter takes you to the ${CW_DN[d]}.`);return}
+  const o=(H.ktpL||[])[+a];if(!o)return;
+  // still reachable from where you stand (a door may have shut since the list was drawn)
+  const now=ktpDests(H).find(q=>q.id===o.id);if(!now){flash('That area is closed to you now.',true);H.ktpL=ktpDests(H);lrPanelDraw();return}
+  lrPanel(null);H.x=now.x;H.z=now.z;H.y=now.y;H.room=now.id;H.yaw=now.yaw;H.pitch=-.05;H.keys={};H.flash=.45;cam.snap=true;try{SFX.ping&&SFX.ping()}catch(e){}flash(`The teleporter takes you to ${now.name}.`)}
+function ktpHtml(H){const L=H.ktpL||[],D=ktpDists(H);if(!L.length&&!D.length)return`<div class="note" style="margin:0 0 10px">Teleport: nowhere else to go from here.</div>`;
+  let h=`<div class="rt" style="margin:0 0 6px"><span><b>Teleport</b></span><span class="note" style="margin:0">&nbsp;· pick an area: you are taken there</span></div><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;text-align:left;margin-bottom:12px">`;
+  L.forEach((o,i)=>{h+=`<button class="btn sm pri" type="button" data-lr="ktp" data-arg="${i}" style="text-align:left;white-space:normal"><b>${esc(o.name)}</b>${o.up?'<br><span style="font-size:11px">upstairs</span>':o.dn?'<br><span style="font-size:11px">below</span>':''}</button>`});
+  D.forEach(o=>{h+=`<button class="btn sm pri" type="button" data-lr="ktp" data-arg="d:${o.dist}" style="text-align:left;white-space:normal"><b>${esc(o.name)}</b><br><span style="font-size:11px">another district</span></button>`});
+  return h+`</div><div class="rt" style="margin:0 0 6px"><span><b>Screens</b></span><span class="note" style="margin:0">&nbsp;· opened where you stand</span></div>`}
+// a kiosk works out its list as you use it
+{const o=lrFast;lrFast=function(kiosk){const H=LR;if(H)H.ktpScr=false;if(H&&kiosk){try{H.ktpL=ktpDests(H)}catch(e){lrErr(e);H.ktpL=[]}}return o.apply(this,arguments)}}
+{const o=lrFastHtml;lrFastHtml=function(H){let h=o.apply(this,arguments);if(!H||!H.fastK)return h;try{h=h.replace('Quick list','Kiosk · teleporter').replace('This kiosk opens any screen here, where you stand.','Teleport to another area of this place, or open any screen here where you stand. Back rooms, private rooms and spots where people are talking are not on the list.');
+    const i=h.indexOf('<div style="display:grid');if(i>=0){let tail=h.slice(i);
+      // the screens stay one press away, so the areas lead and the panel fits the window
+      if(!H.ktpScr){const j=tail.indexOf('<div class="act"');tail=`<div style="text-align:center;margin-bottom:4px"><button class="btn sm" type="button" data-lr="ktpscr">Show the ${lrFastList(H).length} screens here</button></div>`+(j>=0?tail.slice(j):'')}
+      h=h.slice(0,i)+ktpHtml(H)+tail}}catch(e){lrErr(e)}return h}}
+{const o=lrPanelAct;lrPanelAct=function(a,arg){const H=LR;if(H&&a==='ktp'){try{ktpGo(H,arg)}catch(e){lrErr(e)}return}if(H&&a==='ktpscr'){H.ktpScr=true;lrPanelDraw();return}return o.apply(this,arguments)}}
+// the kiosk's own label and F prompt say what it is now
+{const o=iwPlan;iwPlan=function(){const P=o.apply(this,arguments);try{const k0=P.kiosk;P.kiosk=function(){const r=k0.apply(this,arguments);const s=P.st[P.st.length-1];if(s&&s.kiosk){s.name='Kiosk · teleporter';s.sub='teleport to another area, or open any screen here'}return r}}catch(e){}return P}}
+
+//@src persist/1712_kioskpad.js
+// ============================================================ A teleporter pad at every kiosk (Matt, 15 Dec 2026; persistent galaxy only)
+// Matt: "Change the kiosk terminals, add a teleporter and have it take you to different areas of your walk around".
+// The walk-around kiosks become teleporters (the panel and the jump itself are another file's work). This file is only the look:
+// every kiosk (`lrKioskMesh`, 679_lairroom.js: Stations, Depots, colonies, the Lair, every walkable interior) gets a flat pad on
+// the floor in front of it, centred on the spot where a pilot stands to use it (0.95 m out along the kiosk's facing).
+// The pad: a dark octagonal base plate 0.62 m in radius, a grey outer rim, a lit ring and a lit centre emitter in the kiosk's own
+// colour, four lit ticks between them, and one soft glow. It is 3.5 cm tall at most and adds no solids, so you walk over it; its
+// nearest edge is 5 cm clear of the kiosk's foot. Every face sits 5 mm or more off the floor and each layer's top is its own
+// height, so nothing shares a plane (see "The corvette's bridge and upper deck stop flickering" in PLANETFALL_DESIGN.md).
+// Graphics only: no rule, store, solid or station of the walk changes.
+const KP_PAD={out:.95,r:.62};
+function kpPadMesh(g,x,y,z,yaw,glow,col){const q=cvRy(yaw||0),C=col||[.35,.85,1],T=Math.tan(Math.PI/8),v={x:0,y:0,z:0},
+    f=(a,b,c,ry)=>{qRot(q,a,b,c+KP_PAD.out,v);return g.set(x+v.x,y+v.y,z+v.z,ry?qMul(q,cvRy(ry),q0()):q)},
+    // an octagonal plate of radius r (to its flats) from four crossed slabs, each top 1 mm apart; a ring of eight segments
+    oct=(r,y0,y1,c,em)=>{for(let i=0;i<4;i++){const t=y1-i*.001;f(0,(y0+t)/2,0,i*Math.PI/4).box(2*r,t-y0,2*r*T,c,em)}},
+    ring=(r,w,y0,y1,c,em)=>{for(let i=0;i<8;i++){const a=i*Math.PI/4;f(Math.sin(a)*r,(y0+y1)/2,Math.cos(a)*r,a).box(2*(r+w/2)*T,y1-y0,w,c,em)}};
+  oct(KP_PAD.r,.005,.018,[.07,.075,.09]);
+  ring(KP_PAD.r-.035,.07,.006,.035,[.26,.28,.32]);
+  ring(.47,.05,.007,.03,C,.95);
+  oct(.3,.006,.024,[.13,.14,.17]);
+  oct(.13,.007,.031,C,.8);
+  for(let i=0;i<4;i++){const a=Math.PI/8+i*Math.PI/2;f(Math.sin(a)*.38,.0165,Math.cos(a)*.38,a).box(.035,.019,.1,C,.7)}
+  if(glow){qRot(q,0,.35,KP_PAD.out,v);glow.push([x+v.x,y+v.y,z+v.z,C,.22,1.7])}}
+{const o=lrKioskMesh;lrKioskMesh=function(g,x,y,z,yaw,glow,col){const r=o.apply(this,arguments);try{kpPadMesh(g,x,y,z,yaw,glow,col)}catch(e){}return r}}
 
 //@src 17_main.js
 // ============================================================ main loop
