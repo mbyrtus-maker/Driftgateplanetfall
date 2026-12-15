@@ -1,4 +1,4 @@
-//@src persist/1721_bexcam.js
+//@src persist/1751_bexcam.js
 // ============================================================ A blast never fills the screen (Matt, 15 Dec 2026)
 // "This is in the Wrack system wtf": the whole view white, with blocky edges and dark smoke round them. Binbun's explosion
 // (1664_bnboom.js) draws each blast as solid spheres (a white-hot core and 16 smoke balls) sized to the blast, up to about

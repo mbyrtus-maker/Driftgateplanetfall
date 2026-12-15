@@ -210,5 +210,14 @@
 1713_seamcutter.js
 1715_fparmdata.js
 1718_fparms.js
-1721_bexcam.js
-1724_ownglow.js
+1721_spelunk.js
+1724_spelunkart.js
+1727_ozgundata.js
+1730_ozguns.js
+1733_hanglamps.js
+1739_piryard.js
+1742_havenclear.js
+1745_spacegear.js
+1748_cvjtake.js
+1751_bexcam.js
+1754_ownglow.js

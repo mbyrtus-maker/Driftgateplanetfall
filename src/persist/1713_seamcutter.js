@@ -128,7 +128,7 @@ function sctMesh(){const key='sc_cutter2';if(MESH[key])return MESH[key];const g=
 // the hands on it (932_fparms.js's hands and forearms): the trigger hand round the grip, the other cupped under the fore-grip
 // the skinned first-person arms (1718_fparms.js, another thread's work), when they are in the build: a grip on the handle and a hand
 // under the fore-grip, registered once; otherwise the hands below
-function sctFprHold(){if(SC.fpr)return SC.fpr>0;try{FPR.hold('cutter',{R:{p:SC.grip,f:[0,-.22,.97],n:[1,0,0],curl:'trig'},L:{p:SC.fore,f:[-.8,-.3,.4],n:[-.45,.9,0],curl:'grip'}});SC.fpr=1;return true}catch(e){lrErr(e);SC.fpr=-1;return false}}
+function sctFprHold(){if(SC.fpr)return SC.fpr>0;try{FPR.hold('cutter',{R:{p:SC.grip,f:[0,-.22,.97],n:[1,0,0],curl:'trig'},L:{p:[SC.fore[0]-.002,SC.fore[1]+.01,SC.fore[2]],f:[-.85,-.17,.5],n:[-.2,.98,0],e:[.6,-.45,-.66],curl:'wrap'}});SC.fpr=1;return true}catch(e){lrErr(e);SC.fpr=-1;return false}}
 function sctHand(side,look){const key='sc_hand|'+side+'|'+look;if(MESH[key])return MESH[key];const g=new GB(),P=fpaPal(look);
   if(side==='R'){const f=fpaN([0,-.22,.97]),n=[1,0,0],t=fpaX(f,n),Wr=fpaA(fpaA(SC.grip,f,-.062),n,-.034);
     fpaHand(g,Wr,f,n,t,FPA.cR,{at:[.03,.012,.046],d:[[.55,.8,.1],[.85,.5,-.1]]},P);fpaFore(g,fpaA(Wr,[-.1,-.3,-.2],1),Wr,P,[-.4,1,0],look)}

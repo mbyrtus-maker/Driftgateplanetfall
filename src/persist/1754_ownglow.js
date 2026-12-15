@@ -1,4 +1,4 @@
-//@src persist/1724_ownglow.js
+//@src persist/1754_ownglow.js
 // ===== Your own afterburner no longer hides your ship (Matt, 15 Dec 2026) =====
 // Matt, in the Yeoman: "little heavy in that I can't even see my ship" / "Thats the afterburner view". From the chase camera,
 // straight astern, every one of the corvette's seven nozzles drew its full light: the old glow (engGlow, a coloured sprite

@@ -1,4 +1,4 @@
-# A blast never fills the screen (1721_bexcam.js, 15 Dec 2026): Binbun's explosion spheres are drawn smaller round their own
+# A blast never fills the screen (1751_bexcam.js, 15 Dec 2026): Binbun's explosion spheres are drawn smaller round their own
 # centre when the camera is close enough for them to fill the view, and unchanged from a normal distance.
 # usage (repo root, after `python3 tools/build.py --persist`): python3 tools/tests/persist_bexcam.py
 import asyncio,os
