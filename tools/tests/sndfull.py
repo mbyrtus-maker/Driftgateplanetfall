@@ -21,6 +21,8 @@ async def main():
     check('audio starts, both global low-passes found, echo and duck in place, Sound quality row shown (Classic by default)',r['tone'] and r['air'] and r['send'] and r['duck'] and r['row'] and r['v']=='classic',r)
     await ev("($('sndQ').value='full',$('sndQ').dispatchEvent(new Event('change')),1)");await pg.wait_for_timeout(600)
     r=json.loads(await ev("JSON.stringify({f:SNDQ.full,t:Math.round(SNDQ.tone.frequency.value),a:Math.round(SNDQ.air.frequency.value),ls:localStorage.getItem('dgpftest.sndq')})"))
+    r2=json.loads(await ev("JSON.stringify((SNDQ.comps||[]).filter(n=>n.ratio.value>=10).map(n=>[+n.attack.value.toFixed(3),+n.knee.value.toFixed(1)]))"))
+    check('Full softens the brick-wall limiters (no grit on loud low sounds, Matt: "a little grainy")',len(r2)>=2 and all(a>=.01 and k>=6 for a,k in r2),r2)
     check('Full opens the low-passes and is saved',r['f'] and r['t']>5000 and r['a']>14000 and r['ls']=='full',r)
     # a source 300 m ahead and 200 m to the screen's right: pans right (proj gives screen x right of centre)
     r=json.loads(await ev("""(()=>{if(S.player.docked)undock();const f=qRot(cam.q,0,0,1,{x:0,y:0,z:0}),R=qRot(cam.q,SNDQ.rx,0,0,{x:0,y:0,z:0});

@@ -41164,7 +41164,7 @@ function fwDraw(H,rel,t){const Pl=H.Pl;if(!Pl||!Pl.props)return;if(!Pl._fw||Pl._
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'adca408bb3',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'7ff6f997d8',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
@@ -52286,8 +52286,9 @@ const SNDQ={full:false,nodes:[],lp:null,fp:null,rvT:0,
 try{SNDQ.full=localStorage.getItem('dgpftest.sndq')==='full'}catch(e){}
 // every filter made while the audio starts is noted, so the two global low-passes can be found and opened
 {const o=auInit;auInit=function(){const had=!!AU.ctx,P=(window.BaseAudioContext||window.AudioContext||function(){}).prototype;let ob=null;
-  if(!had&&P&&P.createBiquadFilter){ob=P.createBiquadFilter;P.createBiquadFilter=function(){const n=ob.apply(this,arguments);if(SNDQ.nodes.length<12)SNDQ.nodes.push(n);return n}}
-  try{return o.apply(this,arguments)}finally{if(ob)P.createBiquadFilter=ob;if(!had&&AU.ctx){try{sqSetup()}catch(e){console.warn('sndq',e)}}}}}
+  let oc=null;if(!had&&P&&P.createBiquadFilter){ob=P.createBiquadFilter;P.createBiquadFilter=function(){const n=ob.apply(this,arguments);if(SNDQ.nodes.length<12)SNDQ.nodes.push(n);return n}}
+  if(!had&&P&&P.createDynamicsCompressor){oc=P.createDynamicsCompressor;SNDQ.comps=[];P.createDynamicsCompressor=function(){const n=oc.apply(this,arguments);if(SNDQ.comps.length<6)SNDQ.comps.push(n);return n}}
+  try{return o.apply(this,arguments)}finally{if(ob)P.createBiquadFilter=ob;if(oc)P.createDynamicsCompressor=oc;if(!had&&AU.ctx){try{sqSetup()}catch(e){console.warn('sndq',e)}}}}}
 // a room's echo: two seconds of decaying stereo noise, darkened as it fades
 function sqIR(c,len,dec){const n=Math.floor(c.sampleRate*len),b=c.createBuffer(2,n,c.sampleRate);for(let ch=0;ch<2;ch++){const d=b.getChannelData(ch);let l=0;
   for(let i=0;i<n;i++){const k=i/n,a=.25+.7*k;l=l*a+(Math.random()*2-1)*(1-a);d[i]=l*Math.pow(1-k,dec)*(i<c.sampleRate*.012?i/(c.sampleRate*.012):1)}}return b}
@@ -52328,7 +52329,11 @@ function sqBus(P){const c=AU.ctx;if(!c||!c.createStereoPanner)return null;const 
 // (a mono sound through a stereo panner comes out about 3 dB down at the centre: the bus's gain of 1.41 puts it back)
 function sqDuck(big){if(!SNDQ.full||!SNDQ.duck||!AU.ctx)return;const t=AU.ctx.currentTime,g=SNDQ.duck.gain,to=big?SNDQ.duckTo:.75;
   g.cancelScheduledValues(t);g.setTargetAtTime(to,t,.05);g.setTargetAtTime(1,t+SNDQ.duckHold*(big?1:.6),.6)}
-function sqApply(){if(!AU.ctx)return;const t=AU.ctx.currentTime,i=SNDQ.full?1:0;
+// (Matt, 15 Dec 2026: "Thrusters are a little grainy as are the guns") the old mix's brick-wall limiters (1-2 ms attack, ratio
+// 20) bite into each cycle of a loud low roar or boom and add grit; in Full they catch more gently (Classic keeps its values)
+function sqLims(){for(const n of SNDQ.comps||[]){if(n.ratio.value<10)continue;if(!n._cl)n._cl={a:n.attack.value,r:n.release.value,k:n.knee.value};
+  const F=SNDQ.full;n.attack.value=F?.012:n._cl.a;n.release.value=F?.3:n._cl.r;n.knee.value=F?6:n._cl.k}}
+function sqApply(){if(!AU.ctx)return;try{sqLims()}catch(e){}const t=AU.ctx.currentTime,i=SNDQ.full?1:0;
   if(SNDQ.tone)SNDQ.tone.frequency.setTargetAtTime(SNDQ.synthF[i],t,.05);if(SNDQ.air)SNDQ.air.frequency.setTargetAtTime(SNDQ.clipF[i],t,.05);
   if(!SNDQ.full){if(SNDQ.send)SNDQ.send.gain.setTargetAtTime(0,t,.1);if(SNDQ.duck){SNDQ.duck.gain.cancelScheduledValues(t);SNDQ.duck.gain.setTargetAtTime(1,t,.1)}}}
 function sqRoom(){if(typeof LR!=='undefined'&&LR)return SNDQ.room.walk;if(W&&W.bridge)return SNDQ.room.bridge;return 0}
@@ -52398,7 +52403,7 @@ if(typeof CVGN_SND==='object'){const O={...CVGN_SND};
   CVGN_SND.burst=function(v){O.burst.apply(this,arguments);if(sx2On()&&sx2Gap('cvBurst',.08))sx2(SFX2_EX,.32*v,1.25)};
   CVGN_SND.mbc=function(v){const n=AU.ctx?AU.ctx.currentTime:0,ok=n-(CVGN.snd.mbc||-9)>=.25;O.mbc.apply(this,arguments);if(ok&&sx2On()){sx2(['crk1','crk2'],.4*v,.7);sx2(['boomA','boomC'],.65*v,.95);sx2('sub1',.35*v)}}}
 // the afterburner's roar: a seamless loop (stored with 0.12 s of wrap padding each side), up while the afterburner burns
-const SFX2_AB={pad:.12,len:3.5,vol:.42};
+const SFX2_AB={pad:.12,len:3.5,vol:.32};
 function sx2Burn(on){const A=SFX2.ab,c=AU.ctx;if(!c)return;const t=c.currentTime;
   if(on){if(A||!sx2On()||!SFX2.b.abLoop||!AU.sx)return;const s=c.createBufferSource(),g=c.createGain();s.buffer=SFX2.b.abLoop;s.loop=true;s.loopStart=SFX2_AB.pad;s.loopEnd=SFX2_AB.pad+SFX2_AB.len;
     g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(SFX2_AB.vol,t+.09);s.connect(g);g.connect(AU.sx);s.start(t,SFX2_AB.pad+Math.random()*SFX2_AB.len);SFX2.ab={s,g};return}

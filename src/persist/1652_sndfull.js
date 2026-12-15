@@ -16,8 +16,9 @@ const SNDQ={full:false,nodes:[],lp:null,fp:null,rvT:0,
 try{SNDQ.full=localStorage.getItem('dgplanetfall.sndq')==='full'}catch(e){}
 // every filter made while the audio starts is noted, so the two global low-passes can be found and opened
 {const o=auInit;auInit=function(){const had=!!AU.ctx,P=(window.BaseAudioContext||window.AudioContext||function(){}).prototype;let ob=null;
-  if(!had&&P&&P.createBiquadFilter){ob=P.createBiquadFilter;P.createBiquadFilter=function(){const n=ob.apply(this,arguments);if(SNDQ.nodes.length<12)SNDQ.nodes.push(n);return n}}
-  try{return o.apply(this,arguments)}finally{if(ob)P.createBiquadFilter=ob;if(!had&&AU.ctx){try{sqSetup()}catch(e){console.warn('sndq',e)}}}}}
+  let oc=null;if(!had&&P&&P.createBiquadFilter){ob=P.createBiquadFilter;P.createBiquadFilter=function(){const n=ob.apply(this,arguments);if(SNDQ.nodes.length<12)SNDQ.nodes.push(n);return n}}
+  if(!had&&P&&P.createDynamicsCompressor){oc=P.createDynamicsCompressor;SNDQ.comps=[];P.createDynamicsCompressor=function(){const n=oc.apply(this,arguments);if(SNDQ.comps.length<6)SNDQ.comps.push(n);return n}}
+  try{return o.apply(this,arguments)}finally{if(ob)P.createBiquadFilter=ob;if(oc)P.createDynamicsCompressor=oc;if(!had&&AU.ctx){try{sqSetup()}catch(e){console.warn('sndq',e)}}}}}
 // a room's echo: two seconds of decaying stereo noise, darkened as it fades
 function sqIR(c,len,dec){const n=Math.floor(c.sampleRate*len),b=c.createBuffer(2,n,c.sampleRate);for(let ch=0;ch<2;ch++){const d=b.getChannelData(ch);let l=0;
   for(let i=0;i<n;i++){const k=i/n,a=.25+.7*k;l=l*a+(Math.random()*2-1)*(1-a);d[i]=l*Math.pow(1-k,dec)*(i<c.sampleRate*.012?i/(c.sampleRate*.012):1)}}return b}
@@ -58,7 +59,11 @@ function sqBus(P){const c=AU.ctx;if(!c||!c.createStereoPanner)return null;const 
 // (a mono sound through a stereo panner comes out about 3 dB down at the centre: the bus's gain of 1.41 puts it back)
 function sqDuck(big){if(!SNDQ.full||!SNDQ.duck||!AU.ctx)return;const t=AU.ctx.currentTime,g=SNDQ.duck.gain,to=big?SNDQ.duckTo:.75;
   g.cancelScheduledValues(t);g.setTargetAtTime(to,t,.05);g.setTargetAtTime(1,t+SNDQ.duckHold*(big?1:.6),.6)}
-function sqApply(){if(!AU.ctx)return;const t=AU.ctx.currentTime,i=SNDQ.full?1:0;
+// (Matt, 15 Dec 2026: "Thrusters are a little grainy as are the guns") the old mix's brick-wall limiters (1-2 ms attack, ratio
+// 20) bite into each cycle of a loud low roar or boom and add grit; in Full they catch more gently (Classic keeps its values)
+function sqLims(){for(const n of SNDQ.comps||[]){if(n.ratio.value<10)continue;if(!n._cl)n._cl={a:n.attack.value,r:n.release.value,k:n.knee.value};
+  const F=SNDQ.full;n.attack.value=F?.012:n._cl.a;n.release.value=F?.3:n._cl.r;n.knee.value=F?6:n._cl.k}}
+function sqApply(){if(!AU.ctx)return;try{sqLims()}catch(e){}const t=AU.ctx.currentTime,i=SNDQ.full?1:0;
   if(SNDQ.tone)SNDQ.tone.frequency.setTargetAtTime(SNDQ.synthF[i],t,.05);if(SNDQ.air)SNDQ.air.frequency.setTargetAtTime(SNDQ.clipF[i],t,.05);
   if(!SNDQ.full){if(SNDQ.send)SNDQ.send.gain.setTargetAtTime(0,t,.1);if(SNDQ.duck){SNDQ.duck.gain.cancelScheduledValues(t);SNDQ.duck.gain.setTargetAtTime(1,t,.1)}}}
 function sqRoom(){if(typeof LR!=='undefined'&&LR)return SNDQ.room.walk;if(W&&W.bridge)return SNDQ.room.bridge;return 0}
