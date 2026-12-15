@@ -54,13 +54,8 @@ async def body(K):
   h=json.loads(await K.Hh(f"JSON.stringify({{alarm:!!SRUN.clipid1.H.bd.alarm,g:SRUN.clipid1.H.gates['{g['gate']}']}})"))
   K.check('every try wrong: the alarm, the door sealed (torch only)',h['alarm'] and h['g'].get('sealed') and not h['g'].get('open'),h)
   await K.G("(()=>{if(LR.panel)lrPanel(null);LR.site.def.onKey(LR,'KeyT');return 1})()");await K.wait(2000)
-<<<<<<< HEAD
   # the seam cutter (1713_seamcutter.js): T draws it, the right mouse scans the door, then its seams are the cut
-  await K.G(f"(()=>{{const H=LR,D=H.Pl.doors.find(d=>d.gate==='{g['gate']}'),e=bdEye(H);H.yaw=Math.atan2(D.x-e[0],D.z-e[2]);H.pitch=Math.atan2((D.y||0)+1.3-e[1],Math.hypot(D.x-e[0],D.z-e[2]));LR.site.def.onMouse(LR,2,1);return 1}})()");await K.wait(2000)
-=======
-  # the seam cutter (1709_seamcutter.js): T draws it, the right mouse scans the door, then its seams are the cut
   await K.G(f"(()=>{{const H=LR,D=H.Pl.doors.find(d=>d.gate==='{g['gate']}'),e=bdEye(H);H.yaw=Math.atan2(D.x-e[0],D.z-e[2]);H.pitch=Math.atan2((D.y||0)+1.3-e[1],Math.hypot(D.x-e[0],D.z-e[2]));return 1}})()");await K.wait(1200);await K.G("(()=>{LR.site.def.onMouse(LR,2,1);return 1})()");await K.wait(2000)
->>>>>>> 0850e54 (Seam cutter: steadier beam and sound on the pilot's screen, a little more give at range, the jamb no longer hides the seam; FPR arms hook)
   h=json.loads(await K.Hh("(()=>{const c=SRUN.clipid1.H.bd.cut;return JSON.stringify(c?{id:c.id,len:c.len}:null)})()"))
   m=json.loads(await K.G("(()=>{const c=LR.bd.cut;return JSON.stringify(c?{id:c.id,len:c.len,pts:c.P.length,d:c.d}:null)})()"))
   K.check('T lights the torch on the server, and the guest\'s screen has the cut: the same door, the same marked line (the frame of a sealed door)',bool(h) and bool(m) and m['id']==h['id']==g['gate'] and abs(m['len']-h['len'])<1e-6 and m['pts']==4,[h,m])
