@@ -222,4 +222,5 @@
 1751_bexcam.js
 1754_ownglow.js
 1757_skyguard.js
-1760_payrearm.js
+1760_cvdrone.js
+1763_payrearm.js
