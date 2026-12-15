@@ -41164,7 +41164,7 @@ function fwDraw(H,rel,t){const Pl=H.Pl;if(!Pl||!Pl.props)return;if(!Pl._fw||Pl._
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'fa8f8a4739',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'40c1985183',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
@@ -52408,14 +52408,28 @@ if(typeof CVGN_SND==='object'){const O={...CVGN_SND};
 // with the wash's filter kept where plain thrust has it (opening it as the Classic boost does is what made the burn hiss).
 // hold: the burn stays up this long after boosting drops (a flicker from energy or a server update never dips it);
 // rekick: a re-light this soon after the last burn skips the start-up drop
-const SFX2_AB={amp:1.8,hold:.45,rekick:1.5};
+// body: the engine bed is nearly all sub (41 Hz), which laptop and headset speakers hardly play (Matt, 15 Dec 2026: "Now the
+// afterburner has no sound effect"), so the burn adds the same engine's 2nd and 3rd harmonics and a low rumble of its wash
+// (about 90-700 Hz), up only while it burns
+const SFX2_AB={amp:1.8,hold:.45,rekick:1.5,body:.11,rum:.09};
+function sx2Body(){if(SFX2.bd||!AU.ctx||!AU.sfx)return SFX2.bd;const c=AU.ctx,g=c.createGain();g.gain.value=0;
+  const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=650;lp.Q.value=.8;lp.connect(g);g.connect(AU.sfx);
+  const o2=c.createOscillator();o2.type='sawtooth';o2.frequency.value=86;const o3=c.createOscillator();o3.type='triangle';o3.frequency.value=129;
+  const g3=c.createGain();g3.gain.value=.7;o2.connect(lp);o3.connect(g3);g3.connect(lp);o2.start();o3.start();
+  const nb=c.createBuffer(1,c.sampleRate*2,c.sampleRate),d=nb.getChannelData(0);let b=0;for(let i=0;i<d.length;i++){b=b*.97+(Math.random()*2-1)*.03;d[i]=b*6}
+  const ns=c.createBufferSource();ns.buffer=nb;ns.loop=true;const bp=c.createBiquadFilter();bp.type='bandpass';bp.frequency.value=220;bp.Q.value=.6;
+  const rg=c.createGain();rg.gain.value=0;ns.connect(bp);bp.connect(rg);rg.connect(AU.sfx);ns.start();
+  return SFX2.bd={g,o2,o3,rg}}
 {const o=auFrame;auFrame=function(){const r=o.apply(this,arguments);try{if(SNDQ.full&&!SFX2.st)sx2Load();
   const p=running&&W&&W.player,on=!!(p&&p.alive!==false&&p.boosting&&!S.player.docked&&!W.dead&&sx2On());
   if(AU.lasW===W&&AU.lasT!==SFX2.lasT){SFX2.lasT=AU.lasT;if(sx2On()&&W.t-AU.lasT<.1&&sx2Gap('lasP',.07))sx2(SFX2.LD||'lasD1',.3,.95,0,.05)}
   const ct=AU.ctx.currentTime;if(on)SFX2.abOn=ct;SFX2.ab=!!(p&&p.alive!==false&&!S.player.docked&&!W.dead&&AU.on.sfx&&sx2On()&&(on||ct-(SFX2.abOn||-9)<SFX2_AB.hold));
   if(SFX2.ab){const E=AU.eng,k=clamp(hyp(p.vx,p.vy,p.vz)/(p.st.maxSpd*1.9),0,1),A=SFX2_AB.amp,g=(.05+.02*k)*A,ng=(.05+k*.012)*A;
     E.g.gain.setTargetAtTime(g,ct,.1);E.ng.gain.setTargetAtTime(ng,ct,.08);E.o1.frequency.setTargetAtTime(43+k*3,ct,.8);E.o2.frequency.setTargetAtTime((43+k*3)*1.51,ct,.8);
-    E.nf.frequency.setTargetAtTime(240+(.05+k*.012)*1800,ct,.4)}}catch(e){}return r}}
+    E.nf.frequency.setTargetAtTime(240+(.05+k*.012)*1800,ct,.4)}
+  const B=(SFX2.ab||SFX2.bd)&&sx2Body();if(B){const f=(43+(p?clamp(hyp(p.vx,p.vy,p.vz)/(p.st.maxSpd*1.9),0,1):0)*3);
+    B.o2.frequency.setTargetAtTime(f*2,ct,.5);B.o3.frequency.setTargetAtTime(f*3,ct,.5);
+    B.g.gain.setTargetAtTime(SFX2.ab?SFX2_AB.body:0,ct,SFX2.ab?.12:.25);B.rg.gain.setTargetAtTime(SFX2.ab?SFX2_AB.rum:0,ct,SFX2.ab?.1:.25)}}catch(e){}return r}}
 
 //@src persist/1658_relsane.js
 // No contradictory relations on the boards (Matt, 14 Dec 2026: "You cannot be neutral and embargoing people and you cannot be at
