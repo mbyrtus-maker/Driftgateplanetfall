@@ -41164,7 +41164,7 @@ function fwDraw(H,rel,t){const Pl=H.Pl;if(!Pl||!Pl.props)return;if(!Pl._fw||Pl._
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'3e1831a131',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'1ddaf9de59',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
@@ -54543,7 +54543,7 @@ function sctMesh(){const key='sc_cutter2';if(MESH[key])return MESH[key];const g=
 // the hands on it (932_fparms.js's hands and forearms): the trigger hand round the grip, the other cupped under the fore-grip
 // the skinned first-person arms (1718_fparms.js, another thread's work), when they are in the build: a grip on the handle and a hand
 // under the fore-grip, registered once; otherwise the hands below
-function sctFprHold(){if(SC.fpr)return SC.fpr>0;try{FPR.hold('cutter',{R:{p:SC.grip,f:[0,-.22,.97],n:[1,0,0],curl:'trig'},L:{p:SC.fore,f:[-.8,-.3,.4],n:[-.45,.9,0],curl:'grip'}});SC.fpr=1;return true}catch(e){lrErr(e);SC.fpr=-1;return false}}
+function sctFprHold(){if(SC.fpr)return SC.fpr>0;try{FPR.hold('cutter',{R:{p:SC.grip,f:[0,-.22,.97],n:[1,0,0],curl:'trig'},L:{p:[SC.fore[0]-.002,SC.fore[1]+.01,SC.fore[2]],f:[-.85,-.17,.5],n:[-.2,.98,0],e:[.6,-.45,-.66],curl:'wrap'}});SC.fpr=1;return true}catch(e){lrErr(e);SC.fpr=-1;return false}}
 function sctHand(side,look){const key='sc_hand|'+side+'|'+look;if(MESH[key])return MESH[key];const g=new GB(),P=fpaPal(look);
   if(side==='R'){const f=fpaN([0,-.22,.97]),n=[1,0,0],t=fpaX(f,n),Wr=fpaA(fpaA(SC.grip,f,-.062),n,-.034);
     fpaHand(g,Wr,f,n,t,FPA.cR,{at:[.03,.012,.046],d:[[.55,.8,.1],[.85,.5,-.1]]},P);fpaFore(g,fpaA(Wr,[-.1,-.3,-.2],1),Wr,P,[-.4,1,0],look)}
@@ -54678,13 +54678,19 @@ const FPR={on:true,err:null,gl:null,ready:false,cap:null,tool:{},poses:{},
   curl:{grip:[[.25,.3,.3],[.75,1.0,.6],[.85,1.05,.65],[.9,1.05,.65],[.95,1.05,.65]],
         trig:[[.35,.25,.3],[.18,.3,.15],[.9,1.1,.7],[.95,1.12,.7],[1.0,1.12,.7]],
         cup:[[-.55,-.1,.15],[.45,.7,.45],[.5,.75,.45],[.55,.75,.45],[.6,.75,.45]],
+        // the support hand round a fore-end: the fingers lie flat under it and turn up its far side, the thumb lies along the near side
+        wrap:[[-.5,.2,.7],[0,1.3,.4],[.03,1.33,.4],[.06,1.36,.4],[.1,1.4,.4]],
         fist:[[.45,.5,.5],[1.0,1.2,.75],[1.05,1.22,.75],[1.1,1.22,.75],[1.12,1.2,.75]],
         open:[[0,0,0],[.1,.1,.1],[.1,.1,.1],[.1,.1,.1],[.1,.1,.1]]},
   // the built-in hands, each in its own frame (the gun's, the sword's, an old arm block's): see fprHand
   H:{
     // a kit long gun: the trigger hand (its place is FPA.w's grip), the support hand under the fore-end (FPA.w's fore-end mark)
     trig:{p:[0,0,0],f:[0,-.22,.97],n:[1,0,0],e:[-.1,-.3,-.2],curl:'trig'},
-    fore:{p:[.016,-.022,0],f:[-.82,-.3,.42],n:[-.6,.8,0],e:[.22,-.26,-.14],curl:'cup'},
+    // The support hand (re-rigged 15 Dec 2026, Matt: "Need to rerig the left hand"): the palm up under the fore-end, the fingers
+    // across to the gun's right and up its far side, the thumb along the near side, the forearm running back, down and to the
+    // left (the elbow low), a little off the hand's own line so the wrist is not bent hard. p is from the fore-end mark's
+    // underside, on the gun's middle line.
+    fore:{p:[-.01,.006,0],f:[-.85,-.17,.5],n:[-.2,.98,0],e:[.6,-.45,-.66],curl:'wrap'},
     // a pistol in each hand, in the pistol's frame
     pistolR:{p:[0,-.095,-.1],f:[0,-.25,.97],n:[1,0,0],e:[-.12,-.24,-.4],curl:'trig'},
     pistolL:{p:[0,-.095,-.1],f:[0,-.25,.97],n:[-1,0,0],e:[.12,-.24,-.4],curl:'trig'},
@@ -54692,7 +54698,7 @@ const FPR={on:true,err:null,gl:null,ready:false,cap:null,tool:{},poses:{},
     // the sword's grip (the blade runs ahead, out of the thumb's side)
     sword:{p:[0,0,-.07],f:[.25,-.8,.3],n:[-.95,-.3,0],ec:[.4,-.5,-.75],curl:'fist'},
     // the cell in a swap (the hand under it), the grenade while it cooks
-    cell:{p:[0,-.05,0],f:[-.75,-.1,.6],n:[-.2,1,0],e:[.25,-.3,-.2],curl:'grip'},
+    cell:{p:[0,-.05,0],f:[-.75,-.1,.6],n:[-.2,1,0],e:[.5,-.5,-.6],curl:'grip'},
     nade:{p:[.014,-.005,0],f:[0,.2,1],n:[-1,0,0],ec:[.3,-.6,-.6],curl:[[.1,.25,.3],[.5,.75,.45],[.55,.8,.45],[.6,.8,.45],[.65,.8,.45]]},
     // an old arm block's hand (the manned gun's grips, ladders, any weapon without a hand of its own)
     blockR:{p:[.004,0,.03],f:[0,-.2,.98],n:[1,0,0],e:[-.04,-.42,-1],curl:'fist'},
@@ -54701,6 +54707,8 @@ const FPR={on:true,err:null,gl:null,ready:false,cap:null,tool:{},poses:{},
   nade:[.12,-.14,.36,.7,-.25],
   // a two-handed gun that is not a kit gun: where the support hand takes it (in the gun's frame)
   W:{gatelance:{fore:[0,-.1,.29]}},
+  // the Kenney guns' fore-ends (FPA.w's marks were set for the old block hands): a shift of the support hand on each
+  kfore:{carbine:[0,.008,-.01],rifle:[0,.024,-.02],shotgun:[0,-.004,.05]},
   cnt:{draw:0}};
 try{if(/[?&]fparms=0/.test(location.search))FPR.on=false}catch(e){}
 // ---- small vector and 3x3 matrix helpers (matrices as 9 numbers, column by column)
@@ -54867,12 +54875,13 @@ function fprBH(k,side){const h=FPR.H[k];return h._ok?h:(FPR.H[k]=fprHand(h,side)
     else if(kit&&gun&&V.dual){const g2=fprGet(C,V.m,1);FR=gun;hR=fprBH('pistolR','r');if(g2){FL=g2;hL=fprBH('pistolL','l')}}
     else if(kit&&gun&&V.sword){FR=gun;hR=fprBH('pistolS','r');const sf=fprGet(C,'sword',0);if(sf){FL=sf;hL=fprBH('sword','l')}}
     else if(kit&&gun&&V.two&&typeof FPA==='object'&&FPA.w[B.wpn]&&wgLH(B.wpn)){const W0=FPA.w[B.wpn],gm=bdGunMesh(V.m),fy=gm&&gm._forey||0,fz=gm&&gm._fore!==undefined?gm._fore:.3;
-      FR=fprShift(gun,W0.grip);hR=fprBH('trig','r');FL=fprShift(gun,[W0.fore[0],fy+W0.fore[1],fz+W0.fore[2]]);hL=fprBH('fore','l');
+      const kf=!W0.oz&&FPR.kfore[B.wpn]||[0,0,0],fo=[W0.fore[0]+kf[0],fy+W0.fore[1]+kf[1],fz+W0.fore[2]+kf[2]];
+      FR=fprShift(gun,W0.grip);hR=fprBH('trig','r');FL=fprShift(gun,fo);hL=fprBH('fore','l');
       // a cell swap: the support hand leaves the fore-end, takes the spent cell down and out, brings the fresh one up and seats it
       if(sw>=0){let cy=V.cell[0];if(sw<.4)cy-=sw/.4*.5;else cy-=(1-(sw-.4)/.6)*.3;const k=fprSm(sw/.12)*(1-fprSm((sw-.9)/.1));
         if(k>0){const FC=fprShift(gun,[0,cy,V.cell[1]]),hc=fprBH('cell','l');
           // both hands are mixed in the gun's frame: carry the fore-end hand's place over to the cell's
-          const a=Object.assign({},hL,{p:[hL.p[0]+W0.fore[0],hL.p[1]+fy+W0.fore[1],hL.p[2]+fz+W0.fore[2]]}),b=Object.assign({},hc,{p:[hc.p[0],hc.p[1]+cy,hc.p[2]+V.cell[1]]});FL=gun;hL=fprMixH(a,b,k)}}}
+          const a=Object.assign({},hL,{p:[hL.p[0]+fo[0],hL.p[1]+fo[1],hL.p[2]+fo[2]]}),b=Object.assign({},hc,{p:[hc.p[0],hc.p[1]+cy,hc.p[2]+V.cell[1]]});FL=gun;hL=fprMixH(a,b,k)}}}
     else if(gun&&V.two&&FPR.W[B.wpn]){FL=fprShift(gun,FPR.W[B.wpn].fore);hL=fprBH('fore','l')}
     // the off hand holds the grenade while it cooks: the grenade is drawn here at the guns' own size (see the bdViewHands layer
     // below), coming up from under the view in the hand; after the throw the hand goes back to its place
@@ -54932,10 +54941,10 @@ const OZG={on:true,rdy:false,err:null,G:null,cur:null,
   wpn:{carbine:'gun',rifle:'gun_rifle',shotgun:'gun_shotgun',pistols:'gun_pistol',psword:'gun_pistolS'},
   // the hands on each gun, on top of the model's own grip and fore-end spots (in the gun's frame, the model's size already in):
   // trig, fore: a shift of the hand; H: built-in hands of 1718_fparms.js (FPR.H) this gun changes
-  hand:{carbine:{fore:[.012,-.012,0],H:{trig:{f:[0,-.14,.99]}}},rifle:{fore:[.012,-.012,0],H:{trig:{f:[0,-.14,.99]}}},shotgun:{fore:[.012,-.012,0],H:{trig:{f:[0,-.14,.99]}}},
+  hand:{carbine:{fore:[0,0,.02],H:{trig:{f:[0,-.14,.99]}}},rifle:{fore:[0,0,.01],H:{trig:{f:[0,-.14,.99]}}},shotgun:{fore:[.006,0,0],H:{trig:{f:[0,-.14,.99]}}},
         pistols:{H:{pistolR:{f:[0,-.14,.99]},pistolL:{f:[0,-.14,.99]}}},psword:{H:{pistolS:{f:[0,-.14,.99]}}}},
   // the hand that takes the magazine in a swap: under its foot
-  cellH:{f:[-.75,-.1,.6],n:[-.2,1,0],e:[.25,-.3,-.2],curl:'grip'},
+  cellH:{f:[-.75,-.1,.6],n:[-.2,1,0],e:[.5,-.5,-.6],curl:'grip'},
   // people's guns by livery, and their size
   npc:{halcyon:'rifle',varkesh:'shotgun',ostrova:'smg',unbound:'smg',company:'rifle',civ:'smg'},npcK:{smg:.8,rifle:.74,shotgun:.72,pistol:.9},
   // grime and panel lines as the kit guns took them (the walk look's fine texture)
@@ -54989,7 +54998,7 @@ function ozgView(wpn){const mk=OZG.wpn[wpn],f=mk&&OZG.fp[mk];if(!f)return null;c
   // the cell's seat: the magazine's own, or the shotgun's under its receiver
   const cs=S.mag?[off[1]+S.mag[0]*k,off[2]+S.mag[1]*k,1]:[off[1]+S.cell[0]*k,off[2]+S.cell[1]*k,S.cell[2]];
   v.vw=Object.assign({},V0,{cell:cs});
-  if(V0.two){const fo=hd.fore||[0,0,0];v.w=Object.assign({},typeof FPA==='object'&&FPA.w[wpn]||{},{grip,fore:[off[0]+fo[0],fo[1],fo[2]]});
+  if(V0.two){const fo=hd.fore||[0,0,0];v.w=Object.assign({},typeof FPA==='object'&&FPA.w[wpn]||{},{grip,fore:[off[0]+fo[0],fo[1],fo[2]],oz:1});
     v.H.cell=Object.assign({},OZG.cellH,{p:[off[0],-(S.mag?S.magB*k:.05)-.012,0]})}
   else{const h0=typeof FPR==='object'?FPR.H:null;if(h0){const g=k2=>Object.assign({},OZG._H0[k2],{p:grip,_ok:0});if(V0.dual){v.H.pistolR=g('pistolR');v.H.pistolL=g('pistolL')}else v.H.pistolS=g('pistolS')}}
   if(hd.H)for(const n in hd.H)v.H[n]=Object.assign({},v.H[n]||OZG._H0[n]||{},hd.H[n],{_ok:0});

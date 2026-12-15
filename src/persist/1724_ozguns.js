@@ -28,10 +28,10 @@ const OZG={on:true,rdy:false,err:null,G:null,cur:null,
   wpn:{carbine:'gun',rifle:'gun_rifle',shotgun:'gun_shotgun',pistols:'gun_pistol',psword:'gun_pistolS'},
   // the hands on each gun, on top of the model's own grip and fore-end spots (in the gun's frame, the model's size already in):
   // trig, fore: a shift of the hand; H: built-in hands of 1718_fparms.js (FPR.H) this gun changes
-  hand:{carbine:{fore:[.012,-.012,0],H:{trig:{f:[0,-.14,.99]}}},rifle:{fore:[.012,-.012,0],H:{trig:{f:[0,-.14,.99]}}},shotgun:{fore:[.012,-.012,0],H:{trig:{f:[0,-.14,.99]}}},
+  hand:{carbine:{fore:[0,0,.02],H:{trig:{f:[0,-.14,.99]}}},rifle:{fore:[0,0,.01],H:{trig:{f:[0,-.14,.99]}}},shotgun:{fore:[.006,0,0],H:{trig:{f:[0,-.14,.99]}}},
         pistols:{H:{pistolR:{f:[0,-.14,.99]},pistolL:{f:[0,-.14,.99]}}},psword:{H:{pistolS:{f:[0,-.14,.99]}}}},
   // the hand that takes the magazine in a swap: under its foot
-  cellH:{f:[-.75,-.1,.6],n:[-.2,1,0],e:[.25,-.3,-.2],curl:'grip'},
+  cellH:{f:[-.75,-.1,.6],n:[-.2,1,0],e:[.5,-.5,-.6],curl:'grip'},
   // people's guns by livery, and their size
   npc:{halcyon:'rifle',varkesh:'shotgun',ostrova:'smg',unbound:'smg',company:'rifle',civ:'smg'},npcK:{smg:.8,rifle:.74,shotgun:.72,pistol:.9},
   // grime and panel lines as the kit guns took them (the walk look's fine texture)
@@ -85,7 +85,7 @@ function ozgView(wpn){const mk=OZG.wpn[wpn],f=mk&&OZG.fp[mk];if(!f)return null;c
   // the cell's seat: the magazine's own, or the shotgun's under its receiver
   const cs=S.mag?[off[1]+S.mag[0]*k,off[2]+S.mag[1]*k,1]:[off[1]+S.cell[0]*k,off[2]+S.cell[1]*k,S.cell[2]];
   v.vw=Object.assign({},V0,{cell:cs});
-  if(V0.two){const fo=hd.fore||[0,0,0];v.w=Object.assign({},typeof FPA==='object'&&FPA.w[wpn]||{},{grip,fore:[off[0]+fo[0],fo[1],fo[2]]});
+  if(V0.two){const fo=hd.fore||[0,0,0];v.w=Object.assign({},typeof FPA==='object'&&FPA.w[wpn]||{},{grip,fore:[off[0]+fo[0],fo[1],fo[2]],oz:1});
     v.H.cell=Object.assign({},OZG.cellH,{p:[off[0],-(S.mag?S.magB*k:.05)-.012,0]})}
   else{const h0=typeof FPR==='object'?FPR.H:null;if(h0){const g=k2=>Object.assign({},OZG._H0[k2],{p:grip,_ok:0});if(V0.dual){v.H.pistolR=g('pistolR');v.H.pistolL=g('pistolL')}else v.H.pistolS=g('pistolS')}}
   if(hd.H)for(const n in hd.H)v.H[n]=Object.assign({},v.H[n]||OZG._H0[n]||{},hd.H[n],{_ok:0});
