@@ -218,3 +218,4 @@
 1739_piryard.js
 1742_havenclear.js
 1745_spacegear.js
+1748_cvjtake.js

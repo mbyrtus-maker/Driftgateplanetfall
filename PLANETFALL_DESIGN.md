@@ -10535,3 +10535,13 @@ Matt, of a helmeted pilot in a hangar: "Helmet is good detail, clothes are still
 - **Civilians, bar staff, shopkeepers, officers:** the boots and a comm band at the wrist (officers one on each); short sleeves (1691's T-shirt, apron, vest and dungarees) become a dark thermal undersleeve.
 - **Cost:** gear is drawn within `SPG.lod` (16 m) of you, boots to `SPG.lodBoot` (24 m); one mesh per bone, cached by body and outfit colours. `SPG.on=false` / `?gear=0` / `spgSet(false)` puts the old look back.
 - Renders: `tools/tests/spacegear.py`. Before/after pictures: `spacegear/` in the project files.
+
+### Taking a corvette job on the galaxy server (15 Dec 2026)
+Matt, at Coldwater Freeport in a corvette: Take the job on a Black-market contract answered "That job is gone: the board has
+changed." The board is drawn on the guest's own screen (`574_cvjobs.js` `cvJobOffers`, which files each offer in `CVJ_OFF`), but
+the take runs on the server, which looks the id up in its own `CVJ_OFF`. That is filled only when the server works out that
+station's offers itself, so after a restart onto a new build (or before the server had drawn that board) every corvette job was
+"gone". Reproduced through the real server by clearing the server's `CVJ_OFF` before the take. Now the server works out the
+docked pilot's offers when a take names one it hasn't seen (both sides get the same offers: station, system and 10-minute slot
+set them); a take from a board that has turned over since (another slot) says so. `src/persist/1748_cvjtake.js`; test
+`tools/tests/persist_cvjtake.py` (both of the freeport's corvette jobs taken by a guest, server and guest screen agree).
