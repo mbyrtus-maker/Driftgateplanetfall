@@ -42,6 +42,11 @@ async def main():
     r=json.loads(await ev("""(()=>{const L=[];const o=sx2;sx2=function(n){const ok=o.apply(this,arguments);L.push([Array.isArray(n)?n[0]:n,ok]);return ok};
       SFX2.last={};SFX.kinetic(1);sx2=o;return JSON.stringify(L)})()"""))
     check('your cannon is the built shot, not the old zap (Matt: "pop guns")',r and r[0][0]=='gunP1' and r[0][1],r)
+    r=json.loads(await ev("""(()=>{const L=[];const o=sx2;sx2=function(n){const ok=o.apply(this,arguments);L.push([Array.isArray(n)?n[0]:n,ok]);return ok};
+      SFX2.last={};SFX.laserNpc(1);SFX.turret(1);SFX.pd(1);CVGN.snd={};cvgnSnd('cannon',1);cvgnSnd('laser',1);sx2=o;return JSON.stringify(L)})()"""))
+    nm=[x[0] for x in r]
+    check('every gun has a deep clip: AI lasers the deep bolt, turrets and the corvette cannon the heavy cannon, point defence light shots (Matt: "deeper sounds")',
+      nm[:1]==['lasD1'] and 'gunH1' in nm and nm.count('gunP1')>=3 and all(x[1] for x in r),r)
     await ev("(W.player.energy=100,keys.ShiftLeft=true,keys.KeyW=true,1)");await pg.wait_for_timeout(700)
     r=json.loads(await ev("JSON.stringify({ab:!!SFX2.ab,g:SFX2.ab?SFX2.ab.g.gain.value:0,b:W.player.boosting,d:S.player.docked})"))
     await ev("(keys.ShiftLeft=false,keys.KeyW=false,1)");await pg.wait_for_timeout(900)
