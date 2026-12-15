@@ -18,5 +18,5 @@ function hvcFix(){if(!S||NET.cl||S.hvcV)return;S.hvcV=1;
     if(SE&&SE.rec===R)hvcEnt(SE)}}
 // the live station follows its record (the server at the move; a guest when the moved record reaches it)
 function hvcEnt(SE){const R=SE.rec;if(!R||(SE.x===R.x&&SE.y===R.y&&SE.z===R.z))return;SE.x=R.x;SE.y=R.y;SE.z=R.z;SE._bubW=null}
-{WORLD_H.on(null,o=>function(){try{if(W&&W.stationEnt&&OUT_BY_SECTOR[W.sid])hvcEnt(W.stationEnt)}catch(e){}return o.apply(this,arguments)},'1736_havenclear')}
-{TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{hvcFix()}catch(e){console.error(e)}return r},'1736_havenclear')}
+{WORLD_H.on(null,o=>function(){try{if(W&&W.stationEnt&&OUT_BY_SECTOR[W.sid])hvcEnt(W.stationEnt)}catch(e){}return o.apply(this,arguments)},'1742_havenclear')}
+{TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{hvcFix()}catch(e){console.error(e)}return r},'1742_havenclear')}

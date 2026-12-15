@@ -1,10 +1,10 @@
 # The Unbound's capital shipyard at Scrapheart Haven belongs to the Unbound (Matt, 15 Dec 2026: "The ravager is firing on its own
-# orbital shipyard"; src/persist/1733_piryard.js). On the real galaxy server, with the server pilot and the guest sworn to powers:
+# orbital shipyard"; src/persist/1739_piryard.js). On the real galaxy server, with the server pilot and the guest sworn to powers:
 #  - the yard work in The Wrack is the Unbound's on the server and on the guest (it was the server pilot's / guest's power)
 #  - the Ravager's side is not hostile to it, so the Ravager never fires on it; a power's pilot still can
 #  - the Unbound's torpedo on the yard does nothing; a power's does
 #  - Scrapheart Haven stands clear of the Wrack Salvage Yard (outpost at the centre), so neither shield sits in the other
-#    ("There also appears to be a shielded object inside a shield"; src/persist/1736_havenclear.js): a save with it 818 m out
+#    ("There also appears to be a shielded object inside a shield"; src/persist/1742_havenclear.js): a save with it 818 m out
 #    moves it, new sites keep 1,250 m, and on the guest the two bubbles no longer meet
 #   python3 tools/tests/persist_piryard.py      (build test/index.html first)
 import json,os,sys

@@ -214,5 +214,6 @@
 1724_spelunkart.js
 1727_ozgundata.js
 1730_ozguns.js
-1733_piryard.js
-1736_havenclear.js
+1733_hanglamps.js
+1739_piryard.js
+1742_havenclear.js
