@@ -80,7 +80,7 @@ async def body(K):
   if not r.get('none'):
     await G2(f"(()=>{{const H=LR;H.x={r['x']};H.z={r['z']};H.room=bdRoomAt(H,H.x,H.z)||H.room;return 1}})()");await K.wait(1200)
     await G2("(()=>{LR.site.def.onKey(LR,'KeyT');return 1})()");await K.wait(1500)
-    await G2(f"(()=>{{const H=LR,D=H.Pl.doors.find(d=>d.gate==='{r['gate']}'),e=bdEye(H);H.yaw=Math.atan2(D.x-e[0],D.z-e[2]);H.pitch=Math.atan2((D.y||0)+1.3-e[1],Math.hypot(D.x-e[0],D.z-e[2]));LR.site.def.onMouse(LR,2,1);return 1}})()");await K.wait(2000)
+    await G2(f"(()=>{{const H=LR,D=H.Pl.doors.find(d=>d.gate==='{r['gate']}'),e=bdEye(H);H.yaw=Math.atan2(D.x-e[0],D.z-e[2]);H.pitch=Math.atan2((D.y||0)+1.3-e[1],Math.hypot(D.x-e[0],D.z-e[2]));return 1}})()");await K.wait(1200);await G2("(()=>{LR.site.def.onMouse(LR,2,1);return 1})()");await K.wait(2000)
     h=json.loads(await K.Hh("JSON.stringify({mate:!!SRUN.clipid1.H.bd.mates.clipid2.B.cut,lead:!!SRUN.clipid1.H.bd.cut})"))
     g=json.loads(await G2("JSON.stringify({cut:!!(LR.bd&&LR.bd.cut)})"))
     K.check('the follower\'s T at a lock: their own torch is lit (not the leader\'s) and the line shows on their screen',h['mate'] and not h['lead'] and g['cut'],[h,g])

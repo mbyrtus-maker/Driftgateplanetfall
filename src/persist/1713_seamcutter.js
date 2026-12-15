@@ -32,6 +32,11 @@ const SC={range:12,scanT:.9,swapT:.36,hintT:1.6,
     ['(key, hack or torch)','(key, hack or seam cutter)'],['Cut them with the torch','Cut them with the seam cutter'],
     ['only the torch','only the seam cutter'],['with the torch','with the seam cutter'],['the torch','the seam cutter'],['Plasma torch','Cutter emitter']]};
 BRD.torchR=SC.range;
+// a little more give on the seam than the torch had (it is traced from metres off, and on the server a few frames late)
+BRD.torch.tol=.42;
+// on the pilot's own screen of a server-run walk: the beam shows while fire is held and the sight is on the seam, without waiting
+// for the server's word each frame (the server still decides what is cut)
+function sctOnLocal(H,B,c){if(!H.mirror||!B.trig||B.down)return false;const a=bdCutAim(H,c);if(!a)return false;for(const dd of[-.12,0,.12,.24]){const p=bdCutAt(c,c.d+dd);if(Math.hypot(a[0]-p[0],a[1]-p[1])<BRD.torch.tol)return true}return false}
 Object.assign(BRD.util.torch,{name:'Cutter emitter',sub:'the seam cutter cuts much faster'});
 SRV_KEYS.push('ScScan');
 SRM_B.push('sc','scn','scT','scHint');
@@ -53,7 +58,7 @@ function sctAimDoor(H){const e=bdEye(H),d=bdAim(H);let best=null,far=null;
   return best||(far?{far:1,u:far.u}:null)}
 // where your aim meets the door's face (as the torch's, but out to the cutter's range and only with a clear line to it)
 bdCutAim=function(H,c){const e=bdEye(H),d=bdAim(H),D=c.D,f=c.ns?D.z+c.sd*.12:D.x+c.sd*.12,den=c.ns?d[2]:d[0];if(Math.abs(den)<1e-4)return null;const u=(f-(c.ns?e[2]:e[0]))/den;if(u<=0||u>SC.range+1)return null;
-  const p=[e[0]+d[0]*u,e[1]+d[1]*u,e[2]+d[2]*u];if(u>1.2){if(W.t>(c.losT||0)){c.losT=W.t+.2;c.los=bdLOS(H,e,p)}if(c.los===false)return null}
+  const p=[e[0]+d[0]*u,e[1]+d[1]*u,e[2]+d[2]*u];if(u>1.2){if(W.t>(c.losT||0)){c.losT=W.t+.2;c.los=bdLOS(H,e,[p[0]-d[0]*.45,p[1]-d[1]*.45,p[2]-d[2]*.45])}if(c.los===false)return null}
   return[(c.ns?p[0]-D.x:p[2]-D.z),p[1]-(D.y||0)]};
 // T: the cutter out, or away
 function sctToggle(H){const B=H.bd;if(!B||B.down)return;B.sc=!B.sc;B.scT=W.t;B.trig=false;B.scn=null;if(B.sc)B.hol=false;else B.cut=null;
@@ -118,6 +123,9 @@ function sctMesh(){const key='sc_cutter2';if(MESH[key])return MESH[key];const g=
   fpaSeg(g,[0,-.158,-.11],[0,-.135,-.225],.008,.008,8,K);fpaSeg(g,[0,-.135,-.225],[0,-.02,-.2],.008,.008,8,K);fpaBall(g,[0,-.135,-.225],.0095,K);
   g.T=null;return MESH[key]=g.upload()}
 // the hands on it (932_fparms.js's hands and forearms): the trigger hand round the grip, the other cupped under the fore-grip
+// the skinned first-person arms (1718_fparms.js, another thread's work), when they are in the build: a grip on the handle and a hand
+// under the fore-grip, registered once; otherwise the hands below
+function sctFprHold(){if(SC.fpr)return SC.fpr>0;try{FPR.hold('cutter',{R:{p:SC.grip,f:[0,-.22,.97],n:[1,0,0],curl:'trig'},L:{p:SC.fore,f:[-.8,-.3,.4],n:[-.45,.9,0],curl:'grip'}});SC.fpr=1;return true}catch(e){lrErr(e);SC.fpr=-1;return false}}
 function sctHand(side,look){const key='sc_hand|'+side+'|'+look;if(MESH[key])return MESH[key];const g=new GB(),P=fpaPal(look);
   if(side==='R'){const f=fpaN([0,-.22,.97]),n=[1,0,0],t=fpaX(f,n),Wr=fpaA(fpaA(SC.grip,f,-.062),n,-.034);
     fpaHand(g,Wr,f,n,t,FPA.cR,{at:[.03,.012,.046],d:[[.55,.8,.1],[.85,.5,-.1]]},P);fpaFore(g,fpaA(Wr,[-.1,-.3,-.2],1),Wr,P,[-.4,1,0],look)}
@@ -139,9 +147,10 @@ function sctContact(H,c,u,v,t){sctCamPt(H,c,u,v,_scv);const px=_scv.x,py=_scv.y,
   for(let j=0;j<SC.sparks;j++){const T=.34+.34*sctH(j*7.3),ph=t/T+sctH(j*3.1),n=Math.floor(ph),a=ph-n,an=sctH(j*12.9+n*.37)*6.2832,sp=.5+1.3*sctH(j*5.7+n*1.3),cu=Math.cos(an)*sp,cv=Math.sin(an)*sp*.7+.6,cn=.3+1.2*sctH(j*2.3+n*.71),
       t1=a*T,t0=Math.max(0,t1-.035),f=Math.pow(1-a,.7),w=.013*(1-.5*a),g0=cv*t0-2.6*t0*t0,g1=cv*t1-2.6*t1*t1;
     sctBeam(px+ux*cu*t0+vx*g0+nx*cn*t0,py+uy*cu*t0+vy*g0+ny*cn*t0,pz+uz*cu*t0+vz*g0+nz*cn*t0,px+ux*cu*t1+vx*g1+nx*cn*t1,py+uy*cu*t1+vy*g1+ny*cn*t1,pz+uz*cu*t1+vz*g1+nz*cn*t1,w,f,f*(.75-.45*a),f*(.35-.3*a))}}
-function sctViewCutter(H,B,t,at,gx,gy,gz,VS){const c=B.cut,on=!!(c&&c.on&&c.D),jit=on?.0015*Math.sin(t*95):0;gy+=jit;
+function sctViewCutter(H,B,t,at,gx,gy,gz,VS){const c=B.cut,on=!!(c&&c.D&&(c.on||sctOnLocal(H,B,c))),jit=on?.0015*Math.sin(t*95):0;gy+=jit;
   at(gx,gy,gz,_bgq2,VS);drawMesh(sctMesh(),MM);
-  if(typeof fpaHand==='function'&&typeof FPA==='object'){const look=B.arm==='ghost'&&typeof SGA==='object'&&SGA.on?'ghost':B.arm==='gateweave'?'gw':'std',tint=look==='std'?BD_ARM:ONE3;drawMesh(sctHand('R',look),MM,tint);drawMesh(sctHand('L',look),MM,tint)}
+  if(typeof FPR==='object'&&FPR.draw&&sctFprHold()&&FPR.draw(MM,'cutter',{B})){}
+  else if(typeof fpaHand==='function'&&typeof FPA==='object'){const look=B.arm==='ghost'&&typeof SGA==='object'&&SGA.on?'ghost':B.arm==='gateweave'?'gw':'std',tint=look==='std'?BD_ARM:ONE3;drawMesh(sctHand('R',look),MM,tint);drawMesh(sctHand('L',look),MM,tint)}
   else{at(gx-.015,gy-.07,gz-.09,_bgq2,VS);drawMesh(bdGunMesh('arm'),MM,BD_ARM);qMul(_bgq2,qAxis(0,1,0,-.55,_bgq),_bgq);at(gx+.09,gy-.075,gz+.12,_bgq,VS);drawMesh(bdGunMesh('arm'),MM,BD_ARM)}
   // light: the emitter's glow, then the beam to the seam while it cuts (a white core in a blue sheath, pulses running down it, a
   // flare at the nozzle, the contact and its sparks), or the scan's fan while it scans
