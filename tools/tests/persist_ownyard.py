@@ -180,6 +180,15 @@ async def body(K):
     fd=await Hh("(()=>{let f=false;for(const x of (_osFeed||[]))if(/Depot store/.test(x))f=true;return f})()")
     chk('the shipment lands in your Depot store (not a hidden vault there)',gone and st1>st0 and J(sid) not in v and fd,{'arrived':gone,'before':st0,'after':st1,'vaults':v})
     l=await K.ledger('after shipping');chk('ledger exact after shipping',l=='exact',l)
+  # ---- every hull comes with all its standard gear, with nothing in the Depot store (Matt, 15 Dec 2026; 1706_startgear.js)
+  r=await HJ("""(()=>{const out=[];const R=S.stations[%s];for(const k of [...new Set([...YARD_IDS,'corvette'])]){let msg='';
+      devLedger(()=>{const P=S.pilots.clipid1;P.ships=[];P.cls='interceptor';P.fit=null;P.tiers=baseTiers();P.bay={drone:0};P.cargo={};P.credits=Math.max(P.credits,1e6);for(const x of Object.keys(R.stock||{}))if(!RAWS.includes(x))R.stock[x]=0;for(const x of['plate','wire','coil','lattice'])R.stock[x]=0});
+      runAs('clipid1',()=>{dockAction('hull',k);msg=dockErr});const P=S.pilots.clipid1,D=slotsOf(P.cls,designOf(P.faction,P.cls)?P.faction:null),F=fitOf(P),miss=[];
+      (D.w||[]).forEach((x,i)=>{if(x&&PART[x]&&F.w[i]!==x)miss.push('w'+i+':'+x)});(D.u||[]).forEach((x,i)=>{if(x&&PART[x]&&F.u[i]!==x)miss.push('u'+i+':'+x)});
+      out.push({k,cls:P.cls,miss,dn:drnHull(P.cls)?drnNeed(P):0,msg:P.cls===k?'':String(msg).slice(0,120)})}return JSON.stringify(out)})()"""%J(sid))
+  bad=[x for x in r if x['cls']!=x['k'] or x['miss'] or x['dn']]
+  chk('every hull at your own yard comes with all its standard parts and a full drone bay, the Depot store empty (%d hulls)'%len(r),not bad,bad)
+  l=await K.ledger('after buying every hull');chk('ledger exact after buying every hull',l=='exact',l)
   # ---- elsewhere the gates stand: a freeport's yard still asks for Rating
   ok=await Hh("(()=>{let r=null;runAs('clipid1',()=>{const P=S.player,d=P.docked;P.docked=null;r=hullRatingOK(P,'gunboat');P.docked=d});return r})()")
   chk('away from your own yard the Rating gate stands',ok is False,ok)
