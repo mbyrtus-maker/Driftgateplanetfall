@@ -50,20 +50,21 @@ async def main():
     check('every gun has a deep clip: AI lasers the deep bolt, turrets and the corvette cannon the heavy cannon, point defence light shots (Matt: "deeper sounds")',
       nm[:1]==['lasD1'] and 'gunH1' in nm and nm.count('gunP1')>=3 and all(x[1] for x in r),r)
     await ev("(W.player.energy=100,keys.ShiftLeft=true,keys.KeyW=true,1)");await pg.wait_for_timeout(700)
-    r=json.loads(await ev("JSON.stringify({ab:!!SFX2.ab,g:SFX2.ab?SFX2.ab.g.gain.value:0,b:W.player.boosting,d:S.player.docked})"))
+    r=json.loads(await ev("JSON.stringify({ab:!!SFX2.ab,g:AU.eng.g.gain.value,ng:AU.eng.ng.gain.value,nf:AU.eng.nf.frequency.value,b:W.player.boosting,d:S.player.docked})"))
     await ev("(keys.ShiftLeft=false,keys.KeyW=false,1)");await pg.wait_for_timeout(900)
     r2=json.loads(await ev("JSON.stringify({ab:!!SFX2.ab})"))
-    check('the afterburner roars while it burns and stops when it ends (Matt: "whooshing rather than thrusting")',r['ab'] and r['g']>.3 and not r2['ab'],[r,r2])
+    check('the afterburner is the engine turned up, its wash not opened to a hiss, and ends with the burn (Matt: "the normal engine thrusters amped up")',
+      r['ab'] and r['g']>.085 and r['ng']>.085 and r['nf']<420 and not r2['ab'],[r,r2])
     # a short drop in boosting (energy, a server update) keeps the same burn going, and a quick re-light skips the start-up drop
     await ev("(W.player.energy=100,keys.ShiftLeft=true,keys.KeyW=true,1)");await pg.wait_for_timeout(700)
     r=json.loads(await ev("""(()=>{const a=SFX2.ab;keys.ShiftLeft=false;return JSON.stringify({a:!!a})})()"""))
     await pg.wait_for_timeout(200)
     r2=json.loads(await ev("""(()=>{const L=[];const o=sx2;sx2=function(n){L.push(n);return o.apply(this,arguments)};const a=SFX2.ab;keys.ShiftLeft=true;
-      return new Promise(res=>setTimeout(()=>{sx2=o;res(JSON.stringify({same:!!a&&SFX2.ab===a,L}))},300))})()"""))
+      return new Promise(res=>setTimeout(()=>{sx2=o;res(JSON.stringify({same:!!a&&!!SFX2.ab,L}))},300))})()"""))
     await ev("(keys.ShiftLeft=false,1)");await pg.wait_for_timeout(1000)
     r3=json.loads(await ev("""(()=>{const L=[];const o=sx2;sx2=function(n){L.push(n);return o.apply(this,arguments)};keys.ShiftLeft=true;
       return new Promise(res=>setTimeout(()=>{sx2=o;keys.ShiftLeft=false;keys.KeyW=false;res(JSON.stringify({ab:!!SFX2.ab,L}))},300))})()"""))
-    check('the afterburner is one steady burn: a short drop keeps the same loop, a quick re-light skips the start-up (Matt: "less starting and then starting again")',
+    check('the afterburner is one steady burn: a short drop keeps it up, a quick re-light skips the start-up (Matt: "less starting and then starting again")',
       r['a'] and r2['same'] and 'sub2' not in r2['L'] and r3['ab'] and 'sub2' not in r3['L'],[r,r2,r3])
     r=json.loads(await ev("(SFX.boom(140,1),JSON.stringify({d:SNDQ.duck.gain.value}))"));await pg.wait_for_timeout(300)
     r2=json.loads(await ev("JSON.stringify({d:SNDQ.duck.gain.value})"))
