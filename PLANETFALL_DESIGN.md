@@ -10558,3 +10558,14 @@ station's offers itself, so after a restart onto a new build (or before the serv
 docked pilot's offers when a take names one it hasn't seen (both sides get the same offers: station, system and 10-minute slot
 set them); a take from a board that has turned over since (another slot) says so. `src/persist/1748_cvjtake.js`; test
 `tools/tests/persist_cvjtake.py` (both of the freeport's corvette jobs taken by a guest, server and guest screen agree).
+
+### The Payload Bay rearms at every dock on the galaxy server (Matt, 15 Dec 2026)
+Matt: "Payload bay is not reloading." The server rearms a docked guest's Payload Bays every 2 s (`cvgRearm`, `997_cvgunners.js`), but
+the timer was kept on `W.t`, and every system has its own clock that starts at 0 when the system opens. The timer remembered the
+clock of the system it last fired in; once that system closed or the pilot moved on, the younger system's clock stayed below it for
+as long as the old one had been open (often hours), and no guest's bay was rearmed. The guest's own screen rearms itself at a dock, so
+the Loadout showed a full bay while the server's gunner still had the spent one. The same mix-up stopped a manned gunner's seat: the
+server timed seat shots (`cvsf`) against the last shot's `W.t`, so after a jump to a younger system the cooldown grew by hours.
+- The rearm runs on the page's own clock, every second, whatever system it is in (`src/persist/1760_payrearm.js`).
+- A guest's seat cooldown starts fresh when the system changes or its clock is behind the last shot.
+- Test: `DG_PERSIST=1 python3 tools/tests/persist_payreload.py $PWD/test/index.html` (failed before the fix: the bay stayed at 0/1/2).
