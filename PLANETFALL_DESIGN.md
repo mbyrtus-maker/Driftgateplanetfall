@@ -10413,6 +10413,36 @@ Matt: "Change the kiosk terminals, add a teleporter and have it take you to diff
 - **The pad:** a flat octagonal pad in the kiosk's colour on the floor where you stand to use it (3.5 cm tall, no solid).
 - On your own screen, as walking is: nothing held, paid or stored; the ledger is untouched. `src/persist/1709_kiosktp.js` (logic), `src/persist/1712_kioskpad.js` (the pad). Tests: `tools/tests/persist_kiosktp.py` (a guest at a power's station through the galaxy server), `tools/tests/kiosktp_places.py` (freeport, Unbound haven, your own level 5 Station, a City colony and its Exchange district).
 - Storyline: no new objective (the kiosk is met in the walk-arounds that Act I already teaches); the walk-around hints still name "the kiosks".
+
+### The seam cutter replaces the torch (15 Dec 2026): BUILT (persistent test copy only)
+Matt: "In replacement of the torch make a weapon that can be cycled to with T and you can cut seams from a distance [...] First you
+right click to scan the door then the seams show and you can cut along them." (with a picture of a handheld cutter and one of a
+beam cutting a door from a few metres off). `src/persist/1713_seamcutter.js`; test `tools/tests/persist_seamcutter.py` (server
+path; replaces `persist_srvtorch.py`) and `persist_seamcutter_view.py` (your own screen, with screenshots).
+- **T draws the seam cutter** in place of your gun (the gun dips out, the cutter comes up, about a third of a second), and T again
+  puts it away. While it is out the gun does not fire, and holding fire with nothing scanned says how to scan. The HUD's weapon
+  line reads SEAM CUTTER. At a heist lab's lock T still works that lock (timed, as before).
+- **Right mouse scans** the shut door under your sight, up to 12 m away with a clear line to it (`SC.range`): a band of light
+  sweeps up the door for 0.9 s, then its seams light up. The seams are the torch's own lines: the square round a plain lock, the
+  whole frame for a door the alarm sealed, a bulkhead or an officer's door; a Brood membrane is always the short line.
+- **Hold fire with your sight on the bright seam**: the cutter's beam runs from your hands to the seam and cuts along it from where
+  you stand, at the torch's speed (0.55 m/s; the Plasma torch utility, renamed the Cutter emitter, still makes it 2.5x faster). The
+  cut is as loud as the torch was. Out of range the seams fade; the cut so far stays on that door and a rescan picks it up.
+- **Breaching charges move from T to U** (U at a shut door's lock sets one; U still places a turret or clones a card elsewhere).
+- Every word that said "torch" (door labels, messages, the key line, the cut's bar) now says seam cutter.
+- On the galaxy server T and the scan go to the server as keys (`ScScan` joins `SRV_KEYS`); the cut is worked there as the
+  torch's was; the snapshot carries `sc` (out or not, the scan's door and progress), so the pilot's own screen draws the cutter,
+  the scan and the beam. A co-op follower has their own cutter (its state is in `SRM_B`).
+- Tracing from metres off has a little more give than the torch had (0.42 m off the seam, was 0.3, and a sight up to 0.36 m behind the head of the cut still cuts, as your aim reaches the server a few frames late), the sight line to the seam is
+  checked to a point just short of the door (so the door's own jamb no longer hides the frame's far edge), and on the pilot's own
+  screen of a server-run walk the beam and the cutting sound follow your sight on the seam at once (the server still decides what
+  is cut). With the skinned first-person arms (`FPR`, 1718_fparms.js) in the build the cutter registers its grip with `FPR.hold`.
+- Not changed: the hacking practice's trace (it practises following the line, which is the same), the cut's speed, the heist lab's
+  timed lock, a hunt's vault cut.
+
+### The seam cutter's look (graphics pass, 15 Dec 2026)
+Graphics only, all in `src/persist/1713_seamcutter.js`. The cutter (`sctMesh`) is rebuilt to Matt's picture at the carbine's size and place: a squared gunmetal rear housing with silver cheek plates, a cell window each side and cooling fins; a long silver barrel housing with two thin orange bands in dark collars; a short emitter nozzle; a raked pistol grip with a skeleton frame; a fore-grip under the barrel. The hands (`sctHand`) are the first-person arms' own (`932_fparms.js`): the trigger hand round the grip, the other cupped under the fore-grip, in each armour's sleeve. The beam is a thin white core in a blue sheath that flickers, with pulses running down it, a small flare at the nozzle, and at the seam a white-hot point in an orange bloom throwing sparks that arc and fall (`sctContact`, `SC.sparks`). The scan is a fan of light from the nozzle to a bright band climbing the door, with fainter lines trailing it, a spot running along it and the door's edges ticking alight (`sctLive`). `SC.my`/`SC.mz` are the emitter's tip; `SC.grip`/`SC.fore` where the hands hold.
+
 ### First-person arms: the WRAD arms, skinned and posed in code (15 Dec 2026)
 
 Matt asked for the first-person arms on foot to be replaced with the CC0 "WRAD ARMS" model by wriks ("They will need new colored textures that align with our space suits but it will help with the hands and the weapons and animations"). Persistent test copy only; looks only, on the pilot's own screen.

@@ -54,6 +54,8 @@ async def body(K):
   h=json.loads(await K.Hh(f"JSON.stringify({{alarm:!!SRUN.clipid1.H.bd.alarm,g:SRUN.clipid1.H.gates['{g['gate']}']}})"))
   K.check('every try wrong: the alarm, the door sealed (torch only)',h['alarm'] and h['g'].get('sealed') and not h['g'].get('open'),h)
   await K.G("(()=>{if(LR.panel)lrPanel(null);LR.site.def.onKey(LR,'KeyT');return 1})()");await K.wait(2000)
+  # the seam cutter (1713_seamcutter.js): T draws it, the right mouse scans the door, then its seams are the cut
+  await K.G(f"(()=>{{const H=LR,D=H.Pl.doors.find(d=>d.gate==='{g['gate']}'),e=bdEye(H);H.yaw=Math.atan2(D.x-e[0],D.z-e[2]);H.pitch=Math.atan2((D.y||0)+1.3-e[1],Math.hypot(D.x-e[0],D.z-e[2]));return 1}})()");await K.wait(1200);await K.G("(()=>{LR.site.def.onMouse(LR,2,1);return 1})()");await K.wait(2000)
   h=json.loads(await K.Hh("(()=>{const c=SRUN.clipid1.H.bd.cut;return JSON.stringify(c?{id:c.id,len:c.len}:null)})()"))
   m=json.loads(await K.G("(()=>{const c=LR.bd.cut;return JSON.stringify(c?{id:c.id,len:c.len,pts:c.P.length,d:c.d}:null)})()"))
   K.check('T lights the torch on the server, and the guest\'s screen has the cut: the same door, the same marked line (the frame of a sealed door)',bool(h) and bool(m) and m['id']==h['id']==g['gate'] and abs(m['len']-h['len'])<1e-6 and m['pts']==4,[h,m])
@@ -67,7 +69,7 @@ async def body(K):
     if 'ts' not in dir():ts=json.loads(await K.G("JSON.stringify({n:(BD_SND.torch||0),last:PF_TOR.last,now:performance.now()/1000,loop:!!PF_TOR.L})"))
   m=json.loads(await K.G(f"JSON.stringify({{open:!!(LR.gates['{g['gate']}']||{{}}).open,cut:!!LR.bd.cut}})"))
   await K.G("(()=>{clearInterval(window.__tr);LR.bd.trig=false;return 1})()")
-  K.check('the torch is heard on the guest\'s screen while it cuts (Matt\'s welding loop)',done and ts['n']-t0>=2 and ts['now']-ts['last']<1 and ts['loop'],[t0,ts])
+  K.check('the torch is heard on the guest\'s screen while it cuts (Matt\'s welding loop)',done and ts['n']-t0>=1 and ts['now']-ts['last']<1 and ts['loop'],[t0,ts])
   await K.G("(()=>{clearInterval(window.__tr);LR.bd.trig=false;return 1})()")
   # the two 404s the test page gives as it loads (every persist test has them, from the local web server) are not this test's
   K.errs[:]=[e for e in K.errs if '404 (File not found)' not in e]

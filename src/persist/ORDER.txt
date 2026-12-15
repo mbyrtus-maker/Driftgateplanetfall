@@ -207,5 +207,6 @@
 1706_startgear.js
 1709_kiosktp.js
 1712_kioskpad.js
+1713_seamcutter.js
 1715_fparmdata.js
 1718_fparms.js
