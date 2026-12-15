@@ -33,9 +33,25 @@ C={
  'deb':('Woosh Debris',.25,1.6,.02,.8,.12,1),
  # electric impact: shield hits; arc: lance and laser crackle
  'shdE':('ELECMisc_Impact Electric Tonal Deep',0,1.0,.002,.6,.13,0),'arc':('ELECArc_ArcDesign15',0,.9,.002,.4,.1,0),
- # afterburner
+ # afterburner: the old one-shot (kept for reference); the afterburner now uses the abLoop roar below
  'jet':('AEROJet_Blast Off Clean',5.0,2.2,.15,1.0,.12,1),
 }
+# (Matt, 15 Dec 2026: "afterburner sounds like a whooshing sound rather than thrusting sound and the guns sound like pop guns")
+# seamless loops: key: (source, start s, loop length s, crossfade s, rms, stereo)
+LOOPS={'abLoop':('AEROJet_Unidentified Encounter',4.0,3.5,.6,.2,1)}
+# the pilot's cannon: a built shot, layered from cuts: (source, start s, length s, level)
+GUN=[('WEAPWhip_WHIP Snap Crack',.13,.12,.35),('GORESplt_Gore Designed Transient Heavy',0,.14,.55),('EXPLDsgn_Explosion Small Blast',0,.32,.6)]
+GUNV={'gunP1':1.0,'gunP2':.92,'gunP3':1.08}
+# (Matt, 15 Dec 2026: "redo the gun sounds. They all need to reflect better deeper sounds")
+# heavy cannon (turrets, corvette cannon): the gun's layers over a deeper kick and a boom's first 0.45 s, played slower
+HEAVY=('Booms_Vol2_075',.24,.45,.7);HEAVYV={'gunH1':.82,'gunH2':.76}
+# deep laser bolt: a falling saturated saw and sine (from ~520 to ~70 Hz) over a kick, with an electric arc's bite
+LASV={'lasD1':(520,70,.30),'lasD2':(460,62,.34),'lasD3':(600,80,.27)}
+# (Matt, 15 Dec 2026: "Thrusters are a little grainy as are the guns") a smooth low-pass (12 dB/octave past fc), applied after
+# the saturation that made the fizz, and gentler drive
+def lp(x,fc):
+  X=np.fft.rfft(x,axis=0);f=np.fft.rfftfreq(len(x),1/SR);H=1/np.sqrt(1+(f/fc)**4)
+  return np.fft.irfft(X*(H[:,None] if X.ndim>1 else H),n=len(x),axis=0).astype(np.float32)
 def srcs(d):
   m={}
   ix=os.path.join(d,'index.txt')
@@ -51,7 +67,7 @@ def load(f,ch):
   r=subprocess.run(['ffmpeg','-v','quiet','-i',f,'-ac',str(ch),'-ar',str(SR),'-f','f32le','-'],capture_output=True,check=True)
   return np.frombuffer(r.stdout,np.float32).reshape(-1,ch).copy()
 def enc(x,ch,path):
-  subprocess.run(['ffmpeg','-v','quiet','-y','-f','f32le','-ar',str(SR),'-ac',str(ch),'-i','-','-c:a','libmp3lame','-b:a','128k' if ch==2 else '96k',path],
+  subprocess.run(['ffmpeg','-v','quiet','-y','-f','f32le','-ar',str(SR),'-ac',str(ch),'-i','-','-c:a','libmp3lame','-b:a','160k' if ch==2 else '128k',path],
     input=x.astype(np.float32).tobytes(),check=True)
 def main():
   M=srcs(sys.argv[1]);os.makedirs(OUT,exist_ok=True);tot=0
@@ -65,5 +81,53 @@ def main():
     x=x*e[:,None];r=np.sqrt((x**2).mean())+1e-9;x*=rms/r;pk=np.abs(x).max()
     if pk>.95:x*=.95/pk
     p=os.path.join(OUT,k+'.mp3');enc(x,ch,p);s=os.path.getsize(p);tot+=s;print(k,'%.2fs'%(n/SR),s)
+  for k,(nm,st,ln,xf,rms,stereo) in LOOPS.items():
+    f=next((p for n,p in M.items() if nm in n),None)
+    if not f:print('missing',k,nm);continue
+    ch=2 if stereo else 1;x=load(f,ch);a=int(st*SR);L=int(ln*SR);X=int(xf*SR);y=x[a:a+L+X].copy()
+    w=np.sqrt(np.linspace(0,1,X))[:,None];y[:X]=y[:X]*w+y[L:L+X]*np.sqrt(1-w**2);y=y[:L];y=lp(y,4200)
+    y*=rms/(np.sqrt((y**2).mean())+1e-9);pk=np.abs(y).max()
+    if pk>.95:y*=.95/pk
+    # wrap padding so the decoder's priming can be skipped with loopStart/loopEnd (PAD s each side)
+    P=int(.12*SR);z=np.concatenate([y[-P:],y,y[:P]])
+    p=os.path.join(OUT,k+'.mp3');enc(z,ch,p);s_=os.path.getsize(p);tot+=s_;print(k,'loop %.2fs'%(L/SR),s_)
+  parts=[]
+  for nm,st,ln,lv in GUN:
+    f=next((p for n,p in M.items() if nm in n),None)
+    if not f:print('missing gun part',nm);parts=None;break
+    x=load(f,1)[:,0];a=int(st*SR);y=x[a:a+int(ln*SR)];y=y/(np.sqrt((y**2).mean())+1e-9)*lv;parts.append(y)
+  if parts:
+    n=max(len(y) for y in parts);t=np.arange(n)/SR
+    kick=np.sin(2*np.pi*np.cumsum(40+70*np.exp(-t/.03))/SR)*np.exp(-t/.07)*.9
+    g=kick.copy()
+    for y in parts:g[:len(y)]+=y
+    g=np.tanh(g*1.15)/np.tanh(1.15);g=lp(g,5500);o=int(.12*SR);g[-o:]*=np.linspace(1,0,o)**1.5
+    for k,r in GUNV.items():
+      m=int(n/r);y=np.interp(np.arange(m)*r,np.arange(n),g);y*=.2/(np.sqrt((y**2).mean())+1e-9);pk=np.abs(y).max()
+      if pk>.95:y*=.95/pk
+      p=os.path.join(OUT,k+'.mp3');enc(y[:,None],1,p);s_=os.path.getsize(p);tot+=s_;print(k,'%.2fs'%(m/SR),s_)
+    hb=next((p for n,p in M.items() if HEAVY[0] in n),None)
+    if hb:
+      x=load(hb,1)[:,0];a=int(HEAVY[1]*SR);b=x[a:a+int(HEAVY[2]*SR)];b=b/(np.sqrt((b**2).mean())+1e-9)*HEAVY[3]
+      n2=max(n,len(b));t2=np.arange(n2)/SR;h=np.sin(2*np.pi*np.cumsum(32+60*np.exp(-t2/.04))/SR)*np.exp(-t2/.12)*1.1
+      h[:n]+=g*.8;h[:len(b)]+=b;h=np.tanh(h*1.15)/np.tanh(1.15);h=lp(h,4500);o=int(.2*SR);h[-o:]*=np.linspace(1,0,o)**1.5
+      for k,r in HEAVYV.items():
+        m=int(n2/r);y=np.interp(np.arange(m)*r,np.arange(n2),h);y*=.22/(np.sqrt((y**2).mean())+1e-9);pk=np.abs(y).max()
+        if pk>.95:y*=.95/pk
+        p=os.path.join(OUT,k+'.mp3');enc(y[:,None],1,p);s_=os.path.getsize(p);tot+=s_;print(k,'%.2fs'%(m/SR),s_)
+  arcf=next((p for n,p in M.items() if 'ELECArc_ArcDesign15' in n),None);arc=load(arcf,1)[:,0] if arcf else None
+  rng=np.random.default_rng(7)
+  for k,(f0,f1,du) in LASV.items():
+    n=int(du*SR);t=np.arange(n)/SR;f=f1+(f0-f1)*np.exp(-t/(du*.28));ph=np.cumsum(f)/SR
+    saw=2*(ph%1)-1;sn=np.sin(2*np.pi*ph);env=np.exp(-t/(du*.35))*np.minimum(1,t/.002)
+    kick=np.sin(2*np.pi*np.cumsum(38+90*np.exp(-t/.025))/SR)*np.exp(-t/.06)
+    y=(saw*.45+sn*.8)*env+kick*.9
+    if arc is not None:a=arc[:n]*np.exp(-t[:len(arc[:n])]/.05);y[:len(a)]+=a/(np.abs(a).max()+1e-9)*.25
+    # a one-pole low-pass at ~2.2 kHz keeps the bolt dark
+    al=np.exp(-2*np.pi*2200/SR);z=np.zeros(n);acc=0.
+    for i in range(n):acc=(1-al)*y[i]+al*acc;z[i]=acc
+    z=np.tanh(z*1.3)/np.tanh(1.3);z=lp(z,3500);o=int(.08*SR);z[-o:]*=np.linspace(1,0,o)**1.5;z*=.2/(np.sqrt((z**2).mean())+1e-9);pk=np.abs(z).max()
+    if pk>.95:z*=.95/pk
+    p=os.path.join(OUT,k+'.mp3');enc(z[:,None],1,p);s_=os.path.getsize(p);tot+=s_;print(k,'%.2fs'%du,s_)
   print('total',tot)
 main()

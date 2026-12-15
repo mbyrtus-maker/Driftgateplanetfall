@@ -21,6 +21,8 @@ async def main():
     check('audio starts, both global low-passes found, echo and duck in place, Sound quality row shown (Classic by default)',r['tone'] and r['air'] and r['send'] and r['duck'] and r['row'] and r['v']=='classic',r)
     await ev("($('sndQ').value='full',$('sndQ').dispatchEvent(new Event('change')),1)");await pg.wait_for_timeout(600)
     r=json.loads(await ev("JSON.stringify({f:SNDQ.full,t:Math.round(SNDQ.tone.frequency.value),a:Math.round(SNDQ.air.frequency.value),ls:localStorage.getItem('dgpftest.sndq')})"))
+    r2=json.loads(await ev("JSON.stringify((SNDQ.comps||[]).filter(n=>n.ratio.value>=10).map(n=>[+n.attack.value.toFixed(3),+n.knee.value.toFixed(1)]))"))
+    check('Full softens the brick-wall limiters (no grit on loud low sounds, Matt: "a little grainy")',len(r2)>=2 and all(a>=.01 and k>=6 for a,k in r2),r2)
     check('Full opens the low-passes and is saved',r['f'] and r['t']>5000 and r['a']>14000 and r['ls']=='full',r)
     # a source 300 m ahead and 200 m to the screen's right: pans right (proj gives screen x right of centre)
     r=json.loads(await ev("""(()=>{if(S.player.docked)undock();const f=qRot(cam.q,0,0,1,{x:0,y:0,z:0}),R=qRot(cam.q,SNDQ.rx,0,0,{x:0,y:0,z:0});
@@ -39,6 +41,19 @@ async def main():
     names=[x[0] for x in r]
     check('a big kill plays a cinematic boom and debris, a hull hit a heavy impact, a station crack thunder, the corvette main battery a crack and boom',
       'boomA' in names and 'deb' in names and 'impH' in names and 'thun' in names and 'crk1' in names and all(x[1] for x in r),r)
+    r=json.loads(await ev("""(()=>{const L=[];const o=sx2;sx2=function(n){const ok=o.apply(this,arguments);L.push([Array.isArray(n)?n[0]:n,ok]);return ok};
+      SFX2.last={};SFX.kinetic(1);sx2=o;return JSON.stringify(L)})()"""))
+    check('your cannon is the built shot, not the old zap (Matt: "pop guns")',r and r[0][0]=='gunP1' and r[0][1],r)
+    r=json.loads(await ev("""(()=>{const L=[];const o=sx2;sx2=function(n){const ok=o.apply(this,arguments);L.push([Array.isArray(n)?n[0]:n,ok]);return ok};
+      SFX2.last={};SFX.laserNpc(1);SFX.turret(1);SFX.pd(1);CVGN.snd={};cvgnSnd('cannon',1);cvgnSnd('laser',1);sx2=o;return JSON.stringify(L)})()"""))
+    nm=[x[0] for x in r]
+    check('every gun has a deep clip: AI lasers the deep bolt, turrets and the corvette cannon the heavy cannon, point defence light shots (Matt: "deeper sounds")',
+      nm[:1]==['lasD1'] and 'gunH1' in nm and nm.count('gunP1')>=3 and all(x[1] for x in r),r)
+    await ev("(W.player.energy=100,keys.ShiftLeft=true,keys.KeyW=true,1)");await pg.wait_for_timeout(700)
+    r=json.loads(await ev("JSON.stringify({ab:!!SFX2.ab,g:SFX2.ab?SFX2.ab.g.gain.value:0,b:W.player.boosting,d:S.player.docked})"))
+    await ev("(keys.ShiftLeft=false,keys.KeyW=false,1)");await pg.wait_for_timeout(900)
+    r2=json.loads(await ev("JSON.stringify({ab:!!SFX2.ab})"))
+    check('the afterburner roars while it burns and stops when it ends (Matt: "whooshing rather than thrusting")',r['ab'] and r['g']>.3 and not r2['ab'],[r,r2])
     r=json.loads(await ev("(SFX.boom(140,1),JSON.stringify({d:SNDQ.duck.gain.value}))"));await pg.wait_for_timeout(300)
     r2=json.loads(await ev("JSON.stringify({d:SNDQ.duck.gain.value})"))
     check('music dips under a big explosion',r2['d']<.8,[r,r2])

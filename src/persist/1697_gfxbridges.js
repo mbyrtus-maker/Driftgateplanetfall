@@ -1,4 +1,4 @@
-//@src persist/1691_gfxbridges.js
+//@src persist/1697_gfxbridges.js
 // ============================================================ Graphics polish: capital bridges and the corvette interior (Matt, 15 Dec 2026)
 // Matt, after the people and robots: "Also capital bridges" / "And Corvette interior". A look pass only, on Medium and High, on
 // each pilot's own screen: no seat, console, use point, door, ladder, hatch, collision, crew place (1351) or helm view (1352)

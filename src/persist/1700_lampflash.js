@@ -1,4 +1,4 @@
-//@src persist/1694_lampflash.js
+//@src persist/1700_lampflash.js
 // ============================================================ no lights from space inside the room you walk (15 Dec 2026)
 // Seen in the people and robots pass, on Medium and High: a ceiling lamp in a station's concourse and one in its market
 // flashed into a large white bloom for a few frames every few seconds. Not the room's lamps and not the bloom: lights that

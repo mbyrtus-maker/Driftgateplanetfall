@@ -1,5 +1,5 @@
-// Graphics polish: capital bridges and the corvette interior (Matt, 15 Dec 2026; src/persist/1691_gfxbridges.js), and the
-// station lamp flash (src/persist/1694_lampflash.js), on a guest's screen on the galaxy server.
+// Graphics polish: capital bridges and the corvette interior (Matt, 15 Dec 2026; src/persist/1697_gfxbridges.js), and the
+// station lamp flash (src/persist/1700_lampflash.js), on a guest's screen on the galaxy server.
 // A guest docked at its home station walks the concourse and the market on High while the brightest pixels of ~100 frames are
 // counted (the flash was a few frames of a large white bloom every few seconds; shown once more with the fix off). Then it
 // flies a corvette and walks its bridge, gunner seats, spine, ladder, bunk room and captain's quarters, in every line's

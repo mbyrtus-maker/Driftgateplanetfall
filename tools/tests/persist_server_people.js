@@ -1,4 +1,4 @@
-// Graphics polish: people and robots (Matt, 15 Dec 2026; src/persist/1685_gfxpeople.js, 1688_gfxbots.js), on a guest's screen on
+// Graphics polish: people and robots (Matt, 15 Dec 2026; src/persist/1691_gfxpeople.js, 1694_gfxbots.js), on a guest's screen on
 // the galaxy server. A guest docked at its home station walks its rooms (tavern and bar, the concourse's crowd and talkers, the
 // market, the gun shop and the outfitter, the hangar, the back room's guard), stands beside the small machines of the place, then
 // goes aboard a destroyer's bridge (its crew) and a wreck (its security robots); a second guest walks a colony's street. Each view
