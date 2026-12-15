@@ -8573,7 +8573,7 @@ Founder 10).
 | 1 | +1 Contractor Rating on top of the Rating you start with (Rating 1 to 2). *Superseded: +2, automatic; see "Rating perks: additive, when earned" below.* |
 | 2 | +10,000 starting credits (was 5,000) |
 | 3 | Standing perk: every medium hull (Medium Fighter, Miner and Hauler, the Scout) and the Corvette costs you nothing at a yard, bare (the corvette's sockets empty; you outfit them). Rating and Pilot level gates stay. A free hull trades in for nothing. Replaces the equipped starting hull. |
-| 4 | A choice on the start screen: three grade 2 parts fitted, or three corvette modules (you pick which) in your vault |
+| 4 | A choice on the start screen: three grade 2 parts fitted, or three corvette modules (you pick which) in your vault *Superseded (15 Dec 2026): the module choice starts you in a Corvette with them fitted; see "A new hull comes with its standard gear, and perk 4's corvette".* |
 | 5 | +3 Contractor Rating (Rating 1 to 4). *Superseded: +4, automatic; see below.* |
 | 6 | A Lair level 2 kit: your first Lair needs no materials and goes up at level 2 (was level 1) |
 | 7 | Special (signature) hulls need only Trusted standing, not Partner (unchanged in effect, renamed) |
@@ -10337,6 +10337,31 @@ Test: `tools/tests/persist_server_bridges.js` (a guest on the galaxy server: the
 Not done, for later: the hotel room and a colony's open street can still show a light from space over a wall (their own draws; the street has no box to test against); corvette bridges have no crew; the capitals' side stations (engineering, comms) share the helm's console layout on their screens; the Unbound bridge has no live table; Brood (grown) corvette interiors get the materials and lamps but no cards or accents.
 ### Open space music: a shuffled rotation (15 Dec 2026)
 Matt: "Open space needs a few looping tracks" (battle, Brood, freeports and the factions' tracks stay as they are). `src/persist/1703_muslist.js` adds `MUS_LIST`: extra tracks for a kind of space, played after `MUS_TRK[k]` ends and its usual rest (`MUS_GAP`), each next track a random pick that is never the one just played. Only open space has a list: `music/open.mp3` (Luceris), `music/open2.mp3` ("Space" by Sub_Clair, 4:24) and `music/open3.mp3` ("Space Ambient" by playstarz_music, 7:52), Matt's two picks of four suggested, re-encoded at 128 kbps and matched to `open.mp3`'s loudness (about -20.5 LUFS). A track that fails to load drops out of the list and the next plays, so the space never goes silent. Credits in `CREDITS.md`.
+
+### A new hull comes with its standard gear, and perk 4's corvette (15 Dec 2026): BUILT (persistent test copy only)
+Matt, on the server's new galaxy: "I selected in my legend to start with a corvette and three specific modules and it still had me
+join with a light fighter", then "I took a light miner and now it doesn't start with a mining laser" / "It needs to start with
+drones and a mining laser".
+- **Cause (corvette):** perk 4's module choice ("The Legend perks, redefined") put three modules in the vault and left the pilot in
+  the starter; nothing started you in a corvette (perk 3 only makes corvettes free to buy). His Legend level 4 package was perk 4,
+  modules Payload Bay, Intel Suite, Mining Bay, all three in his vault.
+- **Cause (Light Miner):** a hull taken at a yard got its mining laser, charge launcher and drone controller only if the station could
+  build them from plate, wire and coil (`mlTools`, `244_mlaser.js`), and drones only from the station's drones or makings, paid
+  (`drnRefill`). The server's Meridian freeport at the start of the galaxy had none of those makings, so his Light Miner kept the
+  fighter's machine gun and laser and an empty drone bay.
+- **Now (`src/persist/1706_startgear.js`):** perk 4's choice reads "Three grade 2 parts, or a Corvette with three modules fitted":
+  the module choice starts you in a Corvette (your line's design) with the three modules in its sockets and its standard weapons and
+  utilities, rearmed. The Pilot level gate does not apply to this start. A pilot of a galaxy under 4 hours old who took the module
+  choice before this change, still flies a starter and has no corvette, is moved into one the next time they are docked (once; the
+  old ship's parts go to the vault and a notice says so).
+- **Any hull taken at a yard** (bought, a free starter, or a fresh starter when you store a ship) comes with its standard parts and
+  a full drone bay: your own parts and drones first, the station's drones (paid) as before, and whatever is still missing is made
+  by the yard from nothing. This is the 12 Dec 2026 exception ("a player's new hull and its standard gear"), with the drone bay
+  read as part of a drone hull's standard gear. Booked through `devLedger`; the ledger stays exact.
+- **Reading chosen:** free drones for a new drone hull (Matt: "It needs to start with drones"). Swapping back and forth gives no
+  more than one bay's worth while the old drones sit in your vault (they are used first).
+- **Test:** `tools/tests/persist_legperks.py` (perk 4 now checks the corvette), `persist_berthfit.py`; a guest at a freeport with no
+  makings and no credits takes a Light Miner (mining laser, charge launcher, drone controller, 4 drones, ledger exact).
 
 ### Future music: more of Leberch's ambient tracks (15 Dec 2026)
 Matt: "Design note: Future. Music we may want to just pull on Leberch's ambient tracks. For now keep what we have." Not scheduled. Leberch already wrote the Halcyon, Ostrova, Varkesh and freeport tracks (Pixabay); when music gets more variety, draw from his ambient catalogue first, through `MUS_LIST` (`src/persist/1703_muslist.js`). Until then the music stays as it is.
