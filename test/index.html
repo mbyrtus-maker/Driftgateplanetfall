@@ -41164,7 +41164,7 @@ function fwDraw(H,rel,t){const Pl=H.Pl;if(!Pl||!Pl.props)return;if(!Pl._fw||Pl._
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'d2336b0fac',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'c092db44d8',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
@@ -54269,10 +54269,10 @@ function sgrFill(c,P){if(!c||!P||S.unb||!loadOn())return'';let t='';const D=slot
 DOCK_ACT.on(['hull','bstore'],o=>function(act,arg){const r=o.apply(this,arguments);
   if((act==='hull'||act==='bstore')&&S&&S.player&&!S.unb&&String(dockErr||'').startsWith('✓')){try{const t=sgrFill(dockCtx(),S.player);if(t)dockErr+=t}catch(e){console.error(e)}}return r},'1706_startgear');
 // perk 4's corvette: the hull, its standard weapons and utilities, and the three modules in its sockets
-function sgrCorvette(P,mods){const c='corvette',d=designOf(P.faction,c)?P.faction:null,D=slotsOf(c,d),F=fitBlank(c,d);
+function sgrCorvette(P,mods){sgrLine(P);const c='corvette',d=designOf(P.faction,c)?P.faction:null,D=slotsOf(c,d),F=fitBlank(c,d);
   P.cls=c;P.rack=rackCapC(c,(P.tiers&&P.tiers.weapon)||1);P.swarm=CLASSES[c].swarm||0;P.bay={drone:CLASSES[c].drones||0};P.hullInv={};P.hullPaid=0;P.cvm=cvFit(mods);
   (D.w||[]).forEach((k,i)=>{if(k&&PART[k]&&wpnOK(c,k,i))F.w[i]=k});(D.u||[]).forEach((k,i)=>{if(k&&PART[k]&&utilOK(c,k))F.u[i]=k});P.fit=F;
-  try{cvRearm(P)}catch(e){}P.legCv=1;P.legCvChk=1}
+  try{cvRearm(P)}catch(e){}P.legCv=1;P.legCvFree=1;P.legCvChk=1}
 function sgrPick(pk){return!!pk&&pk.g2Pick==='mods'&&(pk.pkg||[]).some(i=>LEGB_PERKS[i]&&LEGB_PERKS[i].k==='g2m')}
 {const o=legendStart;legendStart=function(P,pk){const r=o.apply(this,arguments);
   try{if(!S||S.unb||S.training||!P||!sgrPick(pk)||!cvSockets(P.faction))return r;const mods=legpMods(pk.cvMods);P.vault=P.vault||{};for(const m of mods)inv.take(P.vault,cvId(m),1);sgrCorvette(P,mods)}catch(e){console.error(e)}return r}}
@@ -54290,6 +54290,37 @@ TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(!NET.cl&&S&&
 // the start screen and the perk list say what the choice now gives
 {const p=LEGB_PERKS.find(x=>x&&x.k==='g2m');if(p)p.name='Three grade 2 parts, or a Corvette with three modules of your choice fitted'}
 {const o=legpChoiceHtml;legpChoiceHtml=function(){return String(o.apply(this,arguments)).replace('>Three corvette modules, in your vault<','>A Corvette, with three modules fitted<')}}
+// (Matt, 15 Dec 2026: "The corvette you start with should always be a Yeoman or the player faction corvette and not the powers
+// corvettes. When using legend points. And you can rebuy it for free.") Perk 4's corvette flies the Freehold line (the Yeoman, the
+// player factions' corvette) whatever power the pilot started with, and while the pilot flies a corvette it stays in that line
+// (fhSync would put a non-founder back in its old line). Any corvette such a pilot takes at a yard is free (as a starter is) and
+// is the Yeoman, with its standard gear; the three modules came once, with the first. Flying another hull puts the old design
+// line back, as leaving a faction does.
+function sgrLine(P){if(!P||P.faction==='freehold')return;P.fac0=FAC_IDS.includes(P.faction)?P.faction:(P.fac0||'halcyon');P.faction='freehold'}
+// empty standard slots of the new line get their standard part from the yard (made from nothing, the hull exception)
+function sgrStd(P){const c=P.cls,D=slotsOf(c,designOf(P.faction,c)?P.faction:null),F=fitOf(P);devLedger(()=>{(D.w||[]).forEach((k,i)=>{if(k&&PART[k]&&!F.w[i]&&wpnOK(c,k,i)){F.w[i]=k;F.g[i]=1}});(D.u||[]).forEach((k,i)=>{if(k&&PART[k]&&!F.u[i]&&utilOK(c,k)){F.u[i]=k;F.ug[i]=1}})})}
+function sgrYeo(P){return!!P&&!!P.legCvFree&&P.cls==='corvette'&&!S.unb}
+{const o=fhSync;fhSync=function(P){if(!sgrYeo(P))return o.apply(this,arguments);if(P.faction==='freehold')return;sgrLine(P);
+  try{fitOf(P);sgrStd(P)}catch(e){}if(S.player===P&&W&&W.player){refreshPlayerStats();W.player.fac=P.faction}const k=pkeyOf(P);
+  if(MP.rp&&MP.rp[k]){MP.rp[k].fac=P.faction;MP.rp[k].st=cvStats(shipStats(P.faction,P.cls,P.tiers,P.tune),P.cvm)}}}
+// the Pilot level gate does not stand between you and your Legend corvette
+{const o=cvPlvOK;cvPlvOK=function(P){if(P&&P.legCvFree)return true;return o.apply(this,arguments)}}
+{const o=hullOwned;hullOwned=function(P,k){if(k==='corvette'&&P&&P.legCvFree)return true;return o.apply(this,arguments)}}
+// the hull action: a corvette taken by a pilot with the perk is the Yeoman (before its standard gear goes in)
+DOCK_ACT.on(['hull'],o=>function(act,arg){const r=o.apply(this,arguments);const P=S&&S.player;
+  try{if(act==='hull'&&arg==='corvette'&&sgrYeo(P)&&String(dockErr||'').startsWith('✓')){const f0=P.faction;fhSync(P);
+    dockErr=String(dockErr).replace(/ It's an? [A-Za-z]+ design: the [^.]*\./,'');if(f0!=='freehold'||!/Yeoman/.test(dockErr))dockErr+=` Your Legend corvette: the ${FAC('freehold').hulls.corvette}, free.`;
+    const t=sgrFill(dockCtx(),P);if(t&&!dockErr.includes(t))dockErr+=t}}catch(e){console.error(e)}return r},'1706_startgear');
+// the yard's receipt names the corvette by the line it had for a moment (a power's), so it reads as the Yeoman for such a pilot
+DOCK_ACT.on(['hull','bstore','bfly'],o=>function(act,arg){const r=o.apply(this,arguments);const P=S&&S.player;
+  try{if(P&&P.legCvFree&&!S.unb&&typeof dockErr==='string'){const y=FAC('freehold').hulls.corvette;for(const f of FAC_IDS){const n=CV.name[f];if(n&&n!==y)dockErr=dockErr.split(n).join(y)}dockErr=dockErr.replace(/ It's an? [A-Za-z]+ design: the Yeoman\./,'')}}catch(e){}return r},'1706_startgear');
+// pilots moved into perk 4's corvette before this: the same free Yeoman
+TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(!NET.cl&&S&&!S.training)for(const P of allPilots())if(P&&P.legCv&&!P.legCvFree)P.legCvFree=1}catch(e){console.error(e)}return r},'1706_startgear');
+// a new pilot's hull and shields follow the Yeoman's stats, not the starting power's corvette
+{const o=newPilot;newPilot=function(){const P=o.apply(this,arguments);try{if(sgrYeo(P)){const st=fitStats(P);P.hull=st.hull;P.shield=st.sCap;P.energy=st.eCap}}catch(e){}return P}}
+// the yard lists the corvette as the Yeoman for such a pilot
+RDOCK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{const P=S&&S.player;if(!P||!P.legCvFree||S.unb)return r;const body=$('dBody');if(!body)return r;const y=FAC('freehold').hulls.corvette;
+  for(const el of body.querySelectorAll('button[data-act="hull"][data-arg="corvette"],option[value="corvette"]'))for(const f of FAC_IDS){const n=CV.name[f];if(n&&n!==y&&el.textContent.includes(n))for(const t of el.querySelectorAll('*').length?[...el.querySelectorAll('*')].filter(x=>!x.children.length):[el])t.textContent=t.textContent.split(n).join(y)}}catch(e){}return r},'1706_startgear');
 
 //@src 17_main.js
 // ============================================================ main loop

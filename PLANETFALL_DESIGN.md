@@ -10389,3 +10389,18 @@ parts, as a guest (the server's `runAs` path):
 - **Found and fixed (`1706_startgear.js`):** the old ship's parts moved into the first slot that took them, so a Courier bought from a
   fighter carried the fighter's landing kit in its cargo slot and had no cargo pod. Now a slot holding a part other than its
   standard kind gives it up to your store, your own parts of the standard kinds go back in, and the yard makes the rest.
+
+### Perk 4's corvette is the Yeoman, and free to rebuy (15 Dec 2026): BUILT (persistent test copy only)
+Matt: "The corvette you start with should always be a Yeoman or the player faction corvette and not the powers corvettes. When
+using legend points. And you can rebuy it for free."
+- **The start:** perk 4's corvette ("A new hull comes with its standard gear, and perk 4's corvette") flies the Freehold line, the
+  Yeoman, whatever power the pilot started with (`P.faction` is the design line; the old one is kept in `P.fac0`). While such a
+  pilot flies a corvette it stays a Yeoman (`fhSync` would otherwise put a pilot who leads no faction back in their old line);
+  flying any other hull puts the old line back, as leaving a faction does. Pilots already moved into a power's corvette by the
+  first version become Yeomen at the next tick (empty standard slots of the new line filled from nothing, modules kept).
+- **Free to rebuy:** any corvette such a pilot (`P.legCvFree`) takes at a yard costs nothing (like a starter; trades in for
+  nothing), with no Pilot level gate, and is the Yeoman with its standard gear. **Reading chosen:** the three modules come once,
+  with the first corvette; a rebought one has empty sockets (else perk 4 would give unlimited free modules). The yard lists it as
+  "Yeoman · Corvette · free" and receipts name it so. Ledger exact.
+- `src/persist/1706_startgear.js`; tests `persist_legperks.py` (the start is a Yeoman), `persist_stdgear.py`, `persist_berthfit.py`,
+  `persist_server.js`.
