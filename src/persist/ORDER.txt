@@ -196,3 +196,4 @@
 1673_gfxships.js
 1676_gfxplanets.js
 1679_gfxrooms.js
+1682_uiskin.js
