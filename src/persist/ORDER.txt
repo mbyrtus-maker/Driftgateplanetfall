@@ -199,3 +199,4 @@
 1682_uiskin.js
 1685_fieldregrow.js
 1688_minerclear.js
+1691_muslist.js
