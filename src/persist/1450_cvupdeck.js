@@ -135,7 +135,9 @@ function cvUpBuild(g,T,rn){const U=CVUP,Y=U.y,Hh=U.h,X=U.x,o=T.org,L=T.line,v=(c
   {const f=cvFr(g,[X-.4,Y,2.25],cvRy(-Math.PI/2));f(0,1.05,0).box(.8,2.1,.72,T.MD);for(const s of[-1,1])f(s*.2,1.05,.365).box(.38,1.98,.012,v(T.PN,.05));for(const s of[-1,1])f(s*.04,1.1,.38).box(.03,.2,.03,T.MT)}
   // the armchair and a side table by the window, to port
   {const f=cvFr(g,[-X+.95,Y,5.35],cvRy(Math.PI*.75)),C=o?T.LE:mixC(T.LE,FAB,.35);f(0,.2,0).box(.78,.4,.74,TR);f(0,.45,.04).box(.66,.14,.62,C);f(0,.78,-.33,cvRx(-.15)).box(.74,.66,.16,C);
-    for(const s of[-1,1])f(s*.36,.58,0).box(.14,.32,.72,C);f(0,.56,.06).box(.58,.03,.5,scaleC(C,1.12));sp(.1,.62,-.2,.12,PIL,0,null,1.3,.6,1)}
+    for(const s of[-1,1])f(s*.36,.58,0).box(.14,.32,.72,C);f(0,.56,.06).box(.58,.03,.5,scaleC(C,1.12));
+    // its cushion, in the chair's own frame (15 Dec 2026: sp() placed it in the deck's, so it hung over the bunk room's aisle)
+    {const q=cvRy(Math.PI*.75);qRot(q,.1,.62,-.2,_u);g.set(-X+.95+_u.x,Y+_u.y,5.35+_u.z,q,1.3,.6,1).sphere(.12,5,8,PIL,0)}}
   {const tx=-1.75,tz=5.6;cy(tx,.03,tz,.2,.24,.06,10,T.DK);cy(tx,.3,tz,.04,.04,.5,6,T.MT);cy(tx,.56,tz,.3,.3,.04,14,TR);cy(tx+.08,.62,tz,.045,.04,.1,8,[.85,.84,.8]);cy(tx-.1,.65,tz+.06,.03,.03,.14,6,mixC(T.AC,[.4,.25,.15],.5))}
   // a shelf on the partition: books, a model of the ship, a framed picture; a plant in the corner
   {const z=PZ+.17;bx(-1.9,1.55,z,1.9,.04,.26,TR);bx(-1.9,1.15,z,1.9,.04,.26,TR);for(let i=0;i<9;i++){const h=.18+rn()*.1;bx(-2.75+i*.11,1.17+h/2+.02,z,.08,h,.2,v(i%3?FAB:[.5,.3,.2],.2))}
