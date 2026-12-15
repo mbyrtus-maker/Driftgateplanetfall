@@ -107,7 +107,7 @@ Object.assign(A2_HOW,{
   iv_door:P=>[`At a station's service door, get in without picking the lock: with enough standing, a pass, a bribe or a uniform. Counts when one of those gets you through.`,''],
   v_decks:P=>[`In a boarding (a run aboard a ship or base), take stairs or a lift to another deck. Counts on arrival.`,''],
   v_safe:P=>[`In a boarding, find a strongroom and crack its safe. Counts when it opens.`,''],
-  v_lock:P=>[`When an alarm locks the doors in a boarding, hack or torch-cut a locked door, or shut the alarm off. Counts when you are through.`,''],
+  v_lock:P=>[`When an alarm locks the doors in a boarding, hack a locked door or cut it with the seam cutter, or shut the alarm off. Counts when you are through.`,''],
   v_case:P=>[`Take a case (a mystery) from someone on foot, follow its clues in your journal, name who did it and face them. Counts when the case closes.`,''],
   iv_ownwalk:P=>[`Walk around your own Depot on foot and pick a screen from its quick list. Counts on the first one.`,''],
   iv_board:P=>[`Board a ship or base and take it: send your companies across from a corvette's Troop or Assault Bay, or go with them. Counts when it is taken.`,''],

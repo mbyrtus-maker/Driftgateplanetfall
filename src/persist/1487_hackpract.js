@@ -13,12 +13,12 @@
 // (a console of its own against the wall); a Lair's quarters (its console desk asks Company screen or Hack practice). It runs on
 // your own screen only: nothing is sent to the galaxy server, nothing is saved, nothing changes in the galaxy.
 const HKP={kinds:['door','alarm','sec','robot','torch'],
-  name:{door:'Door lock',alarm:'Alarm panel',sec:'Security console',robot:'Robot service port',torch:'Torch cut'},
-  how:{door:'A locked door on a boarding, a wreck or a ruin. F at its lock starts the puzzle. Crack it and the door opens. Run out of tries and the alarm goes: the doors seal (only the torch gets through them now) and reinforcements come. A door the officer\'s key opens is a tier harder.',
+  name:{door:'Door lock',alarm:'Alarm panel',sec:'Security console',robot:'Robot service port',torch:'Seam cut'},
+  how:{door:'A locked door on a boarding, a wreck or a ruin. F at its lock starts the puzzle. Crack it and the door opens. Run out of tries and the alarm goes: the doors seal (only the seam cutter gets through them now) and reinforcements come. A door the officer\'s key opens is a tier harder.',
     alarm:'Every compartment of a boarding has an alarm panel by its way on. Hack it before the alarm and it is dead: a guard who runs for it pulls nothing. Hack the panel that raised an alarm and the alarm shuts off: the siren stops and no new waves come. A failed hack raises the alarm, as any.',
     sec:'The security console shuts down every security robot aboard and silences the alarm. It is one tier harder than its place. A failed hack raises the alarm.',
     robot:'Knock a security robot down with an EMP grenade, walk up to it and press F: its service port opens. Kill every live relay. Working a relay flips it and the ones beside it (up, down, left, right). Run out of moves and its watchdog trips: it reboots at once. You have at least '+RBH.hold+' s before it wakes.',
-    torch:'T at a door lights the torch; hold fire and trace the marked line. A plain lock is a small square; a sealed door (after an alarm) or a key door is its whole frame. Step away and the torch goes out, but the cut so far stays. Nothing to fail: the price is time and noise.'},
+    torch:'T draws the seam cutter; the right mouse scans the door under your sight (up to 12 m off) and its seams light up; hold fire with your sight on the seam and trace it. A plain lock is a small square; a sealed door (after an alarm) or a key door is its whole frame. Out of range the seams fade, but the cut so far stays. Nothing to fail: the price is time and noise.'},
   sym:['','▲','■','●','◆'],col:['','#7fe9ff','#ffd27a','#ff8f6b','#9fe89f'],cv:[300,330],
   box:'position:absolute;left:50%;top:56%;transform:translate(-50%,-50%);z-index:6;background:rgba(8,10,16,.95);border:1px solid rgba(240,178,74,.55);border-radius:10px;padding:16px 20px;min-width:360px;max-width:min(660px,94vw);max-height:90vh;overflow:auto;text-align:center'};
 // the practice's own state: settings, the puzzle in hand, a tally per kind (this screen only, never saved)
@@ -46,7 +46,7 @@ function hkpCodeKey(d){const Q=HKS.Q;if(!Q||HKS.res||d<1||d>BRD.hack.sym)return;
   for(const x of gu){const j=cu.indexOf(x);if(j>=0){inx++;cu.splice(j,1)}}Q.log.push({g:g.slice(),ex,inx});Q.guess=[];Q.tries--;
   const k=HKS.kind,win={door:'The lock opens: on a run the door is open.',alarm:'The panel is dead: on a run a runner who reaches it pulls nothing, and if it raised the alarm, the alarm is off.',sec:'Console cracked: on a run every security robot shuts down and the alarm is silenced.'}[k];
   if(ex===c.length){hkpFinish(true,win);return}
-  if(Q.tries<=0){hkpFinish(false,'Out of tries. On a run the alarm would go off now: the doors seal (cut them with the torch) and reinforcements come for you.');return}
+  if(Q.tries<=0){hkpFinish(false,'Out of tries. On a run the alarm would go off now: the doors seal (cut them with the seam cutter) and reinforcements come for you.');return}
   try{bdSnd('hackBad',.5)}catch(e){}}
 // the relays: working one flips it and the ones beside it
 function hkpRelay(k){const Q=HKS.Q;if(!Q||HKS.res||k<0||k>8)return;for(const j of RBH_NB[k])Q.g[j]^=1;Q.moves--;Q.log++;if(Q.hint===k)Q.hint=-1;try{bdSnd('hackKey')}catch(e){}
@@ -81,7 +81,7 @@ function hkpListHtml(){const t=HKS.tier,on=(v,a,l)=>hkpBtn(a,(v?'✓ ':'')+l,{sm
   let h=`<div class="c-title" style="font-size:19px">Hack practice</div><div class="c-sub" style="margin:4px 0 10px">Every hack you meet on a run, with nothing at stake: no alarm, no robot, nobody comes. Pick one to try.</div>`;
   h+=`<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;text-align:left">`+HKP.kinds.map((k,i)=>{const s=HKS.st[k];return`<button class="btn" type="button" ${hkpAttr()}="hkp:go:${k}" style="text-align:left;white-space:normal"><b>${HKP.name[k]}</b> <kbd>${i+1}</kbd><br><span class="note" style="margin:0">${k==='robot'?'the relay grid':k==='torch'?'trace the cut line':'the symbol code'}${s?` · ${s.won} done, ${s.lost} failed${s.best?`, best ${s.best.toFixed(1)} s`:''}`:''}</span></button>`}).join('')+`</div>`;
   h+=`<div class="note" style="margin:10px 0 4px;text-align:left">Difficulty, as the place's tier: ${[0,1,2].map(i=>hkpBtn('tier:'+i,'Tier '+(i+1),{sm:1,pri:t===i})).join(' ')}</div>`;
-  h+=`<div class="note" style="margin:4px 0;text-align:left">Your kit: ${on(HKS.kit,'kit','Hacking kit')} ${on(HKS.drone,'drone',esc(BRD.drones.hacker.name)+' drone')} ${on(HKS.torchU,'torchu','Plasma torch')} · torch on ${hkpBtn('frame',HKS.frame?'a sealed door\'s frame':'a plain lock',{sm:1})}</div>`;
+  h+=`<div class="note" style="margin:4px 0;text-align:left">Your kit: ${on(HKS.kit,'kit','Hacking kit')} ${on(HKS.drone,'drone',esc(BRD.drones.hacker.name)+' drone')} ${on(HKS.torchU,'torchu','Cutter emitter')} · torch on ${hkpBtn('frame',HKS.frame?'a sealed door\'s frame':'a plain lock',{sm:1})}</div>`;
   h+=`<div class="note" style="margin:8px 0 0;text-align:left">A hacking kit gives ${BRD.util.hackkit.tries} more tries (or relay moves); the ${esc(BRD.drones.hacker.name)} hacker drone reads a lock's first symbol and gives a try more, and rings one relay you must work. Safes, camera junction boxes, heist locks and the sabotage virus are the symbol code too.</div>`;
   return h+`<div class="act" style="justify-content:center;margin-top:10px">${hkpBtn('x','Close <kbd>F</kbd>')}</div>`}
 function hkpHead(){const k=HKS.kind,Q=HKS.Q,tier=Q&&Q.tier!==undefined?` · tier ${Q.tier+1}`:'';return`<div class="c-title" style="font-size:19px">Practice · ${HKP.name[k]}${HKS.mode==='torch'?'':tier}</div><div class="c-sub" style="margin:4px 0 10px;text-align:left">${HKP.how[k]}</div>`}

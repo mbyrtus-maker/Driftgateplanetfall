@@ -19,11 +19,12 @@ function k6Name(g){const n=BRD.gren.names[g]||String(g);return n[0]+n.slice(1).t
 function k6Util(F){const U=BRD.util,st=F.stock||{},out=['grenade'];if((F.medN|0)>0)out.push('medkit');
   for(const k of U.order){if(k==='grenade'||k==='medkit')continue;if(BD_CONS[k]){if((st[BD_CONS[k]]|0)>0)out.push(k)}else if(F.own&&F.own.u&&F.own.u[k])out.push(k)}return out}
 // the first grenade type: the pilot's pick (the old browser-kept pick seeds it)
+const K6_GP0=bdGrenPick;
 {const o=bdGrenPick;bdGrenPick=function(set){try{const F=S&&S.player&&S.player.foot;
       if(set){if(F&&k6Valid(set)){if(F.g2===set)F.g2=k6Valid(F.g1)&&F.g1!==set?F.g1:'none';F.g1=set}}
       else if(F&&k6Valid(F.g1))return F.g1}catch(e){}return o.apply(this,arguments)};bdGrenPick.k6o=o}
 {const o=bdFoot;bdFoot=function(){const F=o.apply(this,arguments);try{
-      if(!k6Valid(F.g1))F.g1=bdGrenPick.k6o();if(F.g2!=='none'&&(!k6Valid(F.g2)||F.g2===F.g1))F.g2='none';
+      if(!k6Valid(F.g1))F.g1=K6_GP0();if(F.g2!=='none'&&(!k6Valid(F.g2)||F.g2===F.g1))F.g2='none';
       const mx=BRD.util.medkit.n;F.medN=F.medN==null?mx:clamp(F.medN|0,0,mx);
       F.util=k6Util(F);
       if(Array.isArray(F.dst))for(let i=0;i<F.dst.length;i++)F.dst[i]=K6.dst[i%K6.dst.length]}catch(e){console.error(e)}return F}}
@@ -66,7 +67,7 @@ bdLockerHtml=function(H){const F=bdFoot(),st=F.stock||{},Dk=BRD.drones,
   h+=R('Second grenades',BRD.gren.order.filter(k=>k!==F.g1).map(k=>B('g2:'+k,`${k6Name(k)} (${st[k]|0})`,F.g2===k,`a second stack of up to ${BRD.gren.stack}; L swaps on foot`)).join('')+B('g2:none','None',F.g2==='none'));
   {const mx=BRD.util.medkit.n;let b=B('m:0','None',(F.medN|0)===0);for(let i=1;i<=mx;i++)b+=B('m:'+i,String(i),(F.medN|0)===i);h+=R('Medpacks',b+`<span class="note" style="margin:0 0 0 6px">${st.medkit|0} in stock</span>`)}
   const U=BRD.util,also=F.util.filter(k=>k!=='grenade'&&k!=='medkit').map(k=>U[k].name+(BD_CONS[k]?` (${st[BD_CONS[k]]|0})`:''));
-  return h+`<div class="note" style="margin:6px 0 0;text-align:left">Always carried: a cutting torch${also.length?', '+esc(also.join(', ')):''}. Grenades and medpacks come out of your stock on a real run.</div><div class="act" style="justify-content:center;margin-top:10px"><button class="btn" type="button" data-lr="x">Close <kbd>F</kbd></button></div>`};
+  return h+`<div class="note" style="margin:6px 0 0;text-align:left">Always carried: a seam cutter (T)${also.length?', '+esc(also.join(', ')):''}. Grenades and medpacks come out of your stock on a real run.</div><div class="act" style="justify-content:center;margin-top:10px"><button class="btn" type="button" data-lr="x">Close <kbd>F</kbd></button></div>`};
 // the dock's Loadout tab: no "What you own" list under it
 {const o=bdLoadoutHtml;bdLoadoutHtml=function(){let h=o.apply(this,arguments);try{h=h.replace(/<div class="h3" style="margin-top:14px">What you own<\/div><div class="note"[^>]*>[\s\S]*?<\/div>/,'')}catch(e){}return h}}
 // the Gear up screen's second look
