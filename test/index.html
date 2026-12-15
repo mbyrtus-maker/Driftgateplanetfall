@@ -41164,7 +41164,7 @@ function fwDraw(H,rel,t){const Pl=H.Pl;if(!Pl||!Pl.props)return;if(!Pl._fw||Pl._
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'acda010139',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'6e89b5ab14',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
@@ -53398,6 +53398,32 @@ if(!U2.srv){
       c.strokeStyle=`rgba(${a},.8)`;c.lineWidth=1.6;c.beginPath();c.ellipse(0,0,166,100,0,0,TAU);c.stroke();
       c.strokeStyle=`rgba(${a},.55)`;c.lineWidth=1.2;c.beginPath();for(let i=0;i<24;i++){const t=i/24*TAU,l=i%6===0?9:i%2===0?5:3,x=Math.cos(t),y=Math.sin(t);c.moveTo(x*166,y*100);c.lineTo(x*(166-l),y*(100-l*.6))}c.stroke();c.restore()}}catch(e){}return r}}
 }
+
+//@src persist/1685_minerclear.js
+// ============================================================ Your base's own miners keep clear of it too (Matt, 15 Dec 2026; persistent galaxy only)
+// Matt: "Ships hitting against station again", a screenshot at Saltglass Verge Station. See "Your base's own miners keep clear of
+// it too" in PLANETFALL_DESIGN.md.
+// Why: 1625_crewclear.js kept a company's hired crews outside their station's clearance, but every Depot and Station of yours
+// also keeps a roster of 3 miners of its own (409_depminers.js, flown by 289_miners.js), and those were left out. A roster miner
+// is launched (D.r)+90 m from the centre, 330 m out (inside a Station's hull, whose shield is about 800 m round), and comes home
+// by flying at the centre until 110 m from it (10_combat.js, `case 'miner'`). On a copy of Matt's galaxy, Saltglass Verge's
+// miners spent up to a third of their time inside the shield, down to 18 m from the centre. (A system with no rock left was
+// worse: each miner launched, found nothing to mine and flew straight back into the hull, again every 30 to 60 s.)
+// Now, for a roster miner of a player's base, on the server and in a host's game:
+//  - it is one of 1625's clearance ships: its home run ends at the clearance's edge (it unloads there, exactly as before), its
+//    paths go round the clearance, and it is launched outside it;
+//  - it is not launched into a system with nothing to mine (no rock with ore, no mining waypoint); it waits docked, as it would
+//    between runs, until there is.
+// The powers' own miners are untouched.
+function mclShip(e){return!!e&&!!e.mrKey&&e.side==='player'&&e.role==='miner'}
+{const o=cclShip;cclShip=function(e){return o.apply(this,arguments)||(!!CCL.on&&mclShip(e))}}
+// something to mine in the live system (the miner's own test in npcThink: a rock that isn't a comet, or a mining waypoint)
+function mclRock(sid){const s=S.sectors[sid];if(!s)return false;if((s.ast||[]).some(a=>!a.comet&&oreTotal(a)>0))return true;try{return wptsIn(s).some(x=>!x.train)}catch(x){return false}}
+{const o=mrSpawn;mrSpawn=function(st,ro,m,initial){const e=o.apply(this,arguments);try{if(!NET.cl&&mclShip(e))cclPlace(e)}catch(x){console.error(x)}return e}}
+{const o=mrLive;mrLive=function(initial){if(!W||NET.cl||mclRock(W.sid))return o.apply(this,arguments);
+  // nothing to mine here: the player's bases keep their miners docked (their rosters are hidden from this pass); the rest fly as before
+  const R=S.mrs||{},held=[];for(const key in R){const ro=R[key];if(ro&&ro.sid===W.sid&&ro.f==='player'){held.push(ro);ro.sid='\u0000'+ro.sid}}
+  try{return o.apply(this,arguments)}finally{for(const ro of held)ro.sid=ro.sid.slice(1)}}}
 
 //@src 17_main.js
 // ============================================================ main loop
