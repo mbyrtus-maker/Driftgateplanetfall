@@ -33,9 +33,15 @@ C={
  'deb':('Woosh Debris',.25,1.6,.02,.8,.12,1),
  # electric impact: shield hits; arc: lance and laser crackle
  'shdE':('ELECMisc_Impact Electric Tonal Deep',0,1.0,.002,.6,.13,0),'arc':('ELECArc_ArcDesign15',0,.9,.002,.4,.1,0),
- # afterburner
+ # afterburner: the old one-shot (kept for reference); the afterburner now uses the abLoop roar below
  'jet':('AEROJet_Blast Off Clean',5.0,2.2,.15,1.0,.12,1),
 }
+# (Matt, 15 Dec 2026: "afterburner sounds like a whooshing sound rather than thrusting sound and the guns sound like pop guns")
+# seamless loops: key: (source, start s, loop length s, crossfade s, rms, stereo)
+LOOPS={'abLoop':('AEROJet_Unidentified Encounter',4.0,3.5,.6,.2,1)}
+# the pilot's cannon: a built shot, layered from cuts: (source, start s, length s, level)
+GUN=[('WEAPWhip_WHIP Snap Crack',.13,.12,.35),('GORESplt_Gore Designed Transient Heavy',0,.14,.55),('EXPLDsgn_Explosion Small Blast',0,.32,.6)]
+GUNV={'gunP1':1.0,'gunP2':.92,'gunP3':1.08}
 def srcs(d):
   m={}
   ix=os.path.join(d,'index.txt')
@@ -65,5 +71,30 @@ def main():
     x=x*e[:,None];r=np.sqrt((x**2).mean())+1e-9;x*=rms/r;pk=np.abs(x).max()
     if pk>.95:x*=.95/pk
     p=os.path.join(OUT,k+'.mp3');enc(x,ch,p);s=os.path.getsize(p);tot+=s;print(k,'%.2fs'%(n/SR),s)
+  for k,(nm,st,ln,xf,rms,stereo) in LOOPS.items():
+    f=next((p for n,p in M.items() if nm in n),None)
+    if not f:print('missing',k,nm);continue
+    ch=2 if stereo else 1;x=load(f,ch);a=int(st*SR);L=int(ln*SR);X=int(xf*SR);y=x[a:a+L+X].copy()
+    w=np.linspace(0,1,X)[:,None];y[:X]=y[:X]*w+y[L:L+X]*(1-w);y=y[:L]
+    y*=rms/(np.sqrt((y**2).mean())+1e-9);pk=np.abs(y).max()
+    if pk>.95:y*=.95/pk
+    # wrap padding so the decoder's priming can be skipped with loopStart/loopEnd (PAD s each side)
+    P=int(.12*SR);z=np.concatenate([y[-P:],y,y[:P]])
+    p=os.path.join(OUT,k+'.mp3');enc(z,ch,p);s_=os.path.getsize(p);tot+=s_;print(k,'loop %.2fs'%(L/SR),s_)
+  parts=[]
+  for nm,st,ln,lv in GUN:
+    f=next((p for n,p in M.items() if nm in n),None)
+    if not f:print('missing gun part',nm);parts=None;break
+    x=load(f,1)[:,0];a=int(st*SR);y=x[a:a+int(ln*SR)];y=y/(np.sqrt((y**2).mean())+1e-9)*lv;parts.append(y)
+  if parts:
+    n=max(len(y) for y in parts);t=np.arange(n)/SR
+    kick=np.sin(2*np.pi*np.cumsum(40+70*np.exp(-t/.03))/SR)*np.exp(-t/.07)*.9
+    g=kick.copy()
+    for y in parts:g[:len(y)]+=y
+    g=np.tanh(g*1.8)/np.tanh(1.8);o=int(.12*SR);g[-o:]*=np.linspace(1,0,o)**1.5
+    for k,r in GUNV.items():
+      m=int(n/r);y=np.interp(np.arange(m)*r,np.arange(n),g);y*=.2/(np.sqrt((y**2).mean())+1e-9);pk=np.abs(y).max()
+      if pk>.95:y*=.95/pk
+      p=os.path.join(OUT,k+'.mp3');enc(y[:,None],1,p);s_=os.path.getsize(p);tot+=s_;print(k,'%.2fs'%(m/SR),s_)
   print('total',tot)
 main()

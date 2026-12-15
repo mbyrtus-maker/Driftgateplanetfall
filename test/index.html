@@ -41164,7 +41164,7 @@ function fwDraw(H,rel,t){const Pl=H.Pl;if(!Pl||!Pl.props)return;if(!Pl._fw||Pl._
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'e6e5be701d',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'02a967a64f',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
@@ -52351,7 +52351,7 @@ function sqSet(full){SNDQ.full=!!full;SNDQ.rvT=-1;try{localStorage.setItem('dgpf
 //    and the corvette's main battery, an electric arc on lances, a blast on flak bursts.
 //  - Hull hits are heavy impacts, shield hits gain an electric crackle, the afterburner is a jet blast-off.
 const SFX2={b:{},st:0,dir:'../music/sfx2/',
-  keys:['boomA','boomB','boomC','exM1','exM2','exM3','exM4','exS','thun','crk1','crk2','impH','impM','impL','sub1','sub2','deb','shdE','arc','jet'],
+  keys:['boomA','boomB','boomC','exM1','exM2','exM3','exM4','exS','thun','crk1','crk2','impH','impM','impL','sub1','sub2','deb','shdE','arc','jet','abLoop','gunP1','gunP2','gunP3'],
   last:{}};
 function sx2Load(){if(SFX2.st||!auOK())return;SFX2.st=1;let n=0;
   for(const k of SFX2.keys){try{fetch(SFX2.dir+k+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>AU.ctx.decodeAudioData(a)).then(b=>{SFX2.b[k]=b;if(++n===SFX2.keys.length)SFX2.st=2},()=>{})}catch(e){}}}
@@ -52374,10 +52374,14 @@ const SFX2_EX=['exM1','exM2','exM3','exM4'];
   SFX0.feast=function(){if(!sx2On()||!SFX2.b.thun)return O.feast.apply(this,arguments);SFX0.crack();setTimeout(()=>rumble(260,1.2,.18,.8,60),200)};
   SFX0.turret=function(v){O.turret.apply(this,arguments);if(sx2On()&&sx2Gap('turret',.09)){sx2(['crk1','crk2'],.32*v,.8);sx2('boomA',.22*v,1.5)}};
   SFX0.lance=function(v){O.lance.apply(this,arguments);if(sx2On()){sx2('arc',.4*v,.8);sx2(['boomA','boomC'],.55*v,.85)}};
-  SFX0.kinetic=function(v){O.kinetic.apply(this,arguments);if(sx2On()&&sx2Gap('kin',.11))sx2(['crk1','crk2'],.16*v,1.25,0,.08)};
+  // (Matt, 15 Dec 2026: "the guns sound like pop guns") the cannon is a built shot: crack, heavy transient, small blast and a
+  // kick drum's thump, saturated (tools/sfx2_build.py GUN), in place of the old laser zap
+  SFX0.kinetic=function(v){if(!sx2On()||!SFX2.b.gunP1)return O.kinetic.apply(this,arguments);if(!sx2Gap('kin',.045))return;sx2(['gunP1','gunP2','gunP3'],.35*v,1,0,.05);thump(120,46,.1,.05*v)};
   SFX0.hull=function(){if(!sx2On()||!SFX2.b.impH)return O.hull.apply(this,arguments);if(!sx2Gap('hull',.15))return;sx2(['impH','impM','impL'],.5);rumble(280,.18,.08)};
   SFX0.shield=function(){O.shield.apply(this,arguments);if(sx2On()&&sx2Gap('shd',.2))sx2('shdE',.22,1.2)};
-  SFX0.boost=function(){if(!sx2On()||!SFX2.b.jet)return O.boost.apply(this,arguments);sx2('jet',.5,1);thump(52,38,.6,.12)};
+  // (Matt, 15 Dec 2026: "afterburner sounds like a whooshing sound rather than thrusting sound") lighting it is a deep thump and
+  // a sub drop; the burn itself is a jet engine's roar, held as long as the afterburner is (sx2Burn)
+  SFX0.boost=function(){if(!sx2On()||!SFX2.b.abLoop)return O.boost.apply(this,arguments);sx2('sub2',.3,1.2);thump(52,30,.7,.16);sx2Burn(true)};
   SFX0.jtorpHit=function(big){O.jtorpHit.apply(this,arguments);if(sx2On()){sx2(SFX2_EX,.6*(big?1.3:1),.9);sx2('sub2',.4*(big?1.3:1))}};
   SFX0.vault=function(){O.vault.apply(this,arguments)}}
 // the corvette Weapons Bay (1580_cvguns.js)
@@ -52385,7 +52389,16 @@ if(typeof CVGN_SND==='object'){const O={...CVGN_SND};
   CVGN_SND.cannon=function(v){O.cannon.apply(this,arguments);if(sx2On()&&sx2Gap('cvCannon',.07)){sx2(['crk1','crk2'],.3*v,.9);sx2('exS',.16*v,1.6)}};
   CVGN_SND.burst=function(v){O.burst.apply(this,arguments);if(sx2On()&&sx2Gap('cvBurst',.08))sx2(SFX2_EX,.32*v,1.25)};
   CVGN_SND.mbc=function(v){const n=AU.ctx?AU.ctx.currentTime:0,ok=n-(CVGN.snd.mbc||-9)>=.25;O.mbc.apply(this,arguments);if(ok&&sx2On()){sx2(['crk1','crk2'],.4*v,.7);sx2(['boomA','boomC'],.65*v,.95);sx2('sub1',.35*v)}}}
-{const o=auFrame;auFrame=function(){const r=o.apply(this,arguments);try{if(SNDQ.full&&!SFX2.st)sx2Load()}catch(e){}return r}}
+// the afterburner's roar: a seamless loop (stored with 0.12 s of wrap padding each side), up while the afterburner burns
+const SFX2_AB={pad:.12,len:3.5,vol:.42};
+function sx2Burn(on){const A=SFX2.ab,c=AU.ctx;if(!c)return;const t=c.currentTime;
+  if(on){if(A||!sx2On()||!SFX2.b.abLoop||!AU.sx)return;const s=c.createBufferSource(),g=c.createGain();s.buffer=SFX2.b.abLoop;s.loop=true;s.loopStart=SFX2_AB.pad;s.loopEnd=SFX2_AB.pad+SFX2_AB.len;
+    g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(SFX2_AB.vol,t+.09);s.connect(g);g.connect(AU.sx);s.start(t,SFX2_AB.pad+Math.random()*SFX2_AB.len);SFX2.ab={s,g};return}
+  if(!A)return;SFX2.ab=null;try{A.g.gain.cancelScheduledValues(t);A.g.gain.setValueAtTime(Math.max(.0001,A.g.gain.value),t);A.g.gain.exponentialRampToValueAtTime(.0001,t+.4);A.s.stop(t+.45)}catch(e){}}
+{const o=auFrame;auFrame=function(){const r=o.apply(this,arguments);try{if(SNDQ.full&&!SFX2.st)sx2Load();
+  const p=running&&W&&W.player,on=!!(p&&p.alive!==false&&p.boosting&&!S.player.docked&&!W.dead&&sx2On());
+  if(on&&!SFX2.ab)sx2Burn(true);else if(!on&&SFX2.ab)sx2Burn(false);
+  if(SFX2.ab&&p){const k=clamp(hyp(p.vx,p.vy,p.vz)/(p.st.maxSpd*1.9),0,1);SFX2.ab.s.playbackRate.setTargetAtTime(.92+.16*k,AU.ctx.currentTime,.3)}}catch(e){}return r}}
 
 //@src persist/1658_relsane.js
 // No contradictory relations on the boards (Matt, 14 Dec 2026: "You cannot be neutral and embargoing people and you cannot be at
