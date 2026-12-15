@@ -10372,3 +10372,20 @@ Matt: "I need afterburner to a more consistent sound while engaged less starting
 - **A short drop in boosting restarted it.** Any frame where boosting went false (energy, a server update on a guest) faded the loop out and lit a new one. In `src/persist/1655_sfx2.js` the burn now holds through a drop of up to `SFX2_AB.hold` (0.45 s).
 - **Each re-light replayed the start-up.** A re-light within `SFX2_AB.rekick` (1.5 s) of the burn ending skips the sub drop and thump.
 `tools/tests/sndfull.py` checks the held burn and the skipped start-up. Recording: `/mnt/project-files/sound/afterburner_steady.mp3`.
+
+### Every player hull checked for its standard gear (15 Dec 2026): CHECKED, one fix (persistent test copy only)
+Matt: "Please verify all player hulls come with all standard gear as part of purchase regardless of parts or components
+situations". Checked with every station's stores and every power's warehouse emptied of plate, wire, coil, lattice, drones and
+parts, as a guest (the server's `runAs` path):
+- **Power yards** (Halcyon, Varkesh, Ostrova home stations): all 14 hulls (the 12 yard classes, the Heavy Bomber, the Corvette),
+  each bought from a bare starter and from an upgraded ship (berthed): 84 purchases, every slot holds its standard part, drone
+  hulls (Light Miner, Medium Miner, Dredger, Courier, Medium Hauler, Caravan) have a full bay, systems grade 1, ledger exact
+  (`tools/tests/persist_stdgear.py`).
+- **Your own Station's yard on the galaxy server** (Freehold line, Depot store emptied): all 14 hulls pass (`persist_ownyard.py`).
+- **The Wraith** (Legend 10): full. **Perk 4's corvette**: full, modules fitted (`persist_legperks.py`). A corvette's three sockets
+  are not standard gear: a bought corvette's sockets stay empty, as designed.
+- **Not covered:** the Unbound hulls (Raider, Unbound Skiff, Corsair, Plunderer) are sold only in an Unbound galaxy, never on the
+  persistent server.
+- **Found and fixed (`1706_startgear.js`):** the old ship's parts moved into the first slot that took them, so a Courier bought from a
+  fighter carried the fighter's landing kit in its cargo slot and had no cargo pod. Now a slot holding a part other than its
+  standard kind gives it up to your store, your own parts of the standard kinds go back in, and the yard makes the rest.

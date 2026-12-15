@@ -14,6 +14,11 @@
 // See PLANETFALL_DESIGN.md, "A new hull comes with its standard gear, and perk 4's corvette".
 function sgrMake(c,P,k){const id=PART[k];if(!id)return;const st=(c&&c.storage)||P.vault;if(partItems(k).some(x=>countIn(x,[P.cargo,st])>0))return;devLedger(()=>inv.add(P.cargo,id,1))}
 function sgrFill(c,P){if(!c||!P||S.unb||!loadOn())return'';let t='';const D=slotsOf(P.cls,designOf(P.faction,P.cls)?P.faction:null),F=fitOf(P);
+  // (15 Dec 2026, Matt: "verify all player hulls come with all standard gear") the old ship's parts move across into the first
+  // slot that takes them, so a Courier's cargo slot took the fighter's landing kit and the hull had no cargo pod: a slot holding
+  // a part other than its standard kind gives it up to your store, your own parts of the standard kinds go back in, and the
+  // yard makes the rest
+  {let moved=0;for(const g of['w','u']){const A=g==='w'?F.w:F.u;(D[g]||[]).forEach((k,i)=>{if(A[i]&&k&&PART[k]&&A[i]!==k){fitDo(c,P,`${g}:${i}:`);moved++}})}if(moved)t+=hullRefit(c,P)}
   if(blHull(P.cls)||drnHull(P.cls)){let n=0;
     if(blHull(P.cls))(D.w||[]).forEach(k=>{if((k==='mlaser'||k==='charge')&&!F.w.includes(k)){sgrMake(c,P,k);n++}});
     (D.u||[]).forEach((k,i)=>{if(k==='dronec'&&!F.u.includes('dronec')&&!F.u[i]){sgrMake(c,P,k);n++}});
