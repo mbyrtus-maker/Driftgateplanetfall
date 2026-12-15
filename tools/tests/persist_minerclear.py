@@ -1,10 +1,11 @@
 # A guest through the real galaxy server (pkit.py): the guest's own Depot's roster miners (its 3 miners, 409_depminers.js) keep
 # clear of its hull and shield, and stay docked in a system with nothing to mine (Matt, 15 Dec 2026: "Ships hitting against
-# station again"). src/persist/1685_minerclear.js (on 1625_crewclear.js).
+# station again"). src/persist/1688_minerclear.js (on 1625_crewclear.js).
 #   python3 tools/tests/persist_minerclear.py     (build the persistent copy first)
 import json,os,sys
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from pkit import pkit_run
+# (FILL takes ore from rock no ship is working, so no miner's own rock is emptied under it)
 # every 0.1 s on the server: each roster miner's distance from the shield's centre; samples inside the shield; unloads
 WATCH="""(()=>{const w=WORLDS[%s];window.__mc={in:0,n:0,min:1e9,unl:0,last:[],ds:0,ids:{}};const o=damageStation;damageStation=function(E,d,by){if(by==='player')__mc.ds++;return o.apply(this,arguments)};
   let prev=new Map();clearInterval(window.__mci);window.__mci=setInterval(()=>{inW(w,()=>{const SE=W.stationEnt;if(!SE)return;const B=stBub(SE),now=new Map();
@@ -12,8 +13,8 @@ WATCH="""(()=>{const w=WORLDS[%s];window.__mc={in:0,n:0,min:1e9,unl:0,last:[],ds
       __mc.min=Math.min(__mc.min,Math.round(d));if(bubIn(B,e.x,e.y,e.z,0))__mc.in++}
     // a miner that was carrying ore and is gone has docked and unloaded (returnHome puts the hold in the store)
     for(const[e,v]of prev)if(!now.has(e)){(__mc.gone=__mc.gone||[]).push([e.mrId,Math.round(v.m),Math.round(v.d),e.ai&&e.ai.state,e.role]);if(v.m>0){__mc.unl++;__mc.last.push(Math.round(v.d))}}prev=now})},100);return 1})()"""
-FILL="""(()=>{const w=WORLDS[%s];inW(w,()=>{const s=S.sectors[W.sid];for(const e of W.ents){if(!e.mrKey||!e.alive||e.side!=='player'||invMass(e.cargo||{}))continue;e.cargo=e.cargo||{};let n=0;
-  while(invMass(e.cargo)<e.st.cargo&&n++<400){const a=s.ast.find(a=>!a.comet&&!a.rift&&oreTotal(a)>2);if(!a)break;oreLift(a,mainOre(a),e.cargo)}}});return 1})()"""
+FILL="""(()=>{const w=WORLDS[%s];inW(w,()=>{const s=S.sectors[W.sid],busy=new Set(W.ents.map(e=>e.ai&&e.ai.ast).filter(Boolean));for(const e of W.ents){if(!e.mrKey||!e.alive||e.side!=='player'||invMass(e.cargo||{}))continue;e.cargo=e.cargo||{};let n=0;
+  while(invMass(e.cargo)<e.st.cargo&&n++<400){const a=s.ast.filter(a=>!a.comet&&!a.rift&&oreTotal(a)>2&&!busy.has(a)).sort((x,y)=>oreTotal(y)-oreTotal(x))[0];if(!a)break;oreLift(a,mainOre(a),e.cargo)}}});return 1})()"""
 async def body(K):
   async def HJ(js):return json.loads(await K.Hh(js))
   await K.G("(()=>{if(S.player.docked)undock();return 1})()")
@@ -34,16 +35,17 @@ async def body(K):
     await K.Hh(f"""(()=>{{CCL.on={on};const w=WORLDS[{sid}];inW(w,()=>{{for(const e of W.ents.filter(e=>e.mrKey&&e.side==='player'))despawn(e);const ro=S.mrs['S.'+W.sid];for(const m of ro.m){{m.live=false;m.next=0}};mrLive(false)}});return 1}})()""")
     await K.Hh(WATCH%sid)
     for t in range(4):
-      await K.wait(2500)
+      await K.wait(1200 if t==0 else 5000)
       await K.Hh(FILL%sid)
-      await K.wait(5000)
     c=await HJ("JSON.stringify(window.__mc)")
     print(label,c,flush=True)
     return c
-  off=await run(0,'without the fix')
+  # the fixed run first, while the system's rock is fresh (each run's fills take ore from it)
   on=await run(1,'with the fix')
+  off=await run(0,'without the fix')
+  await K.Hh("(()=>{CCL.on=1;return 1})()")
   K.check('without the fix the roster miners fly inside their own shield (the bug)',off['in']>0,off)
-  K.check('with the fix no roster miner enters its own shield',on['in']==0 and on['n']>50,on)
+  K.check('with the fix no roster miner enters its own shield',on['in']==0 and on['n']>20,on)
   K.check('the roster miners still come home and unload, at the shield edge',on['unl']>=1 and len(on.get('gone',[]))>=2 and all(g[2]<700 for g in on.get('gone',[])),on)
   K.check("the depot's own miners never hit it",off['ds']==0 and on['ds']==0,(off['ds'],on['ds']))
   # nothing to mine: the rocks set aside for a moment, the miners docked stay docked

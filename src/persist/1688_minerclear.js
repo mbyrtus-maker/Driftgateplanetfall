@@ -1,4 +1,4 @@
-//@src persist/1685_minerclear.js
+//@src persist/1688_minerclear.js
 // ============================================================ Your base's own miners keep clear of it too (Matt, 15 Dec 2026; persistent galaxy only)
 // Matt: "Ships hitting against station again", a screenshot at Saltglass Verge Station. See "Your base's own miners keep clear of
 // it too" in PLANETFALL_DESIGN.md.
