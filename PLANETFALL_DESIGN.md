@@ -10509,3 +10509,10 @@ Matt: "Thruster sound is super grainy far worse. It just needs to be the normal 
 
 ### Full sound: the afterburner gets an audible body (15 Dec 2026)
 Matt: "Now the afterburner has no sound effect" (after PR 288). The engine bed it turns up is nearly all sub-bass (a 41 Hz hum and a wash under 330 Hz), which laptop and headset speakers hardly play. While the afterburner burns, `src/persist/1655_sfx2.js` (`sx2Body`) now adds the same engine's 2nd and 3rd harmonics (about 86 and 129 Hz, through a 650 Hz low-pass, `SFX2_AB.body` .11) and a low rumble of its wash (band around 220 Hz, `SFX2_AB.rum` .09); both follow the engine's pitch and fade with the burn. In a recording the 120 Hz to 4 kHz band rises about 17 dB while boosting and holds within 1 dB. Recording: `/mnt/project-files/sound/thrust_then_afterburner_v2.mp3`.
+
+### Full sound: the afterburner roars (15 Dec 2026)
+Matt, on the harmonic body of PR 291: "No that doesn't sound like thrusting". He sent a jet afterburner recording as a reference only ("Don't use this one… it gives you inspiration for the scifi vehicle"; not committed). Measured, it lights with a low whump (60 to 250 Hz, about 1.5 s), then holds a broad, even roar from about 120 Hz to 2 kHz, rolling off above 4 kHz, with only a slow swell (about 1 Hz, 15%). `src/persist/1655_sfx2.js` (`sx2Body`, `sx2Whump`) now drops the harmonic tone. While the afterburner burns it adds:
+- pink noise, high-passed at 80 Hz and low-passed at 1 kHz (`SFX2_AB.lp`), at `roar` .17, swelling slowly (0.9 Hz, `swl` .13);
+- a low band under 240 Hz that kicks up to `whump` .32 at each fresh light and settles to `rum` .06 over about 1.5 s.
+
+This sits over the engine bed turned up (PR 288). Matt picked this sound from five samples (A to C, then A1 and A2): A2, deeper than the reference. Samples are in `/mnt/project-files/sound/afterburner_roar/`.
