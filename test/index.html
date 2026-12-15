@@ -41164,7 +41164,7 @@ function fwDraw(H,rel,t){const Pl=H.Pl;if(!Pl||!Pl.props)return;if(!Pl._fw||Pl._
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'9bf661df99',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'a9845aed58',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
@@ -54429,7 +54429,9 @@ function kpPadMesh(g,x,y,z,yaw,glow,col){const q=cvRy(yaw||0),C=col||[.35,.85,1]
 // - On the galaxy server (936_srvruns.js, 1433_coopwalk.js) T and the scan go to the server as keys, the cut is worked there as
 //   the torch's was, and the snapshot carries whether the cutter is out and the scan's progress, so the guest's screen draws the
 //   cutter, the scan and the beam. Every pilot in a co-op walk has their own cutter.
-const SC={range:12,scanT:.9,swapT:.36,hintT:1.6,mz:.42,
+const SC={range:12,scanT:.9,swapT:.36,hintT:1.6,
+  // looks: the emitter's tip in the cutter's own frame (my up, mz along the barrel), where each hand holds it, how many sparks fly
+  my:.02,mz:.425,grip:[0,-.1,-.088],fore:[0,-.07,.17],sparks:12,
   // what the words said about the torch now say about the cutter (messages, door labels, the HUD), most specific first
   words:[['TORCH LIT · hold fire and trace the marked line','SEAMS MARKED · hold fire with your sight on the bright seam'],
     [' · T torch',' · T seam cutter (right mouse: scan)'],['T: torch, then trace the line','T: seam cutter, right mouse to scan'],
@@ -54509,40 +54511,83 @@ function sctOut(B){return B.sc?[1,B.scn?B.scn.id:0,B.scn?bdcR(clamp((W.t-B.scn.t
       if(on!==!!B.sc){B.sc=on;B.scT=W.t;bdSnd(on?'swapIn':'swapOut',.6)}
       if(on&&a[1]){if(!B.scn||B.scn.id!==a[1])B.scn={id:a[1],t0:W.t-(+a[2]||0)*SC.scanT,sd:a[3]}}else B.scn=null}}catch(e){lrErr(e)}return r}}
 // ---- graphics: the cutter in your hands, its beam, and the scan's sweep over the door
-function sctMesh(){const key='sc_cutter';if(MESH[key])return MESH[key];const g=new GB(),D=[.1,.11,.13],M=[.62,.64,.68],M2=[.32,.34,.38],A=[.95,.48,.12],C=[.45,.8,1],rx=cvRx(Math.PI/2);
-  // the barrel body and its rear housing, banded in orange; a dark shroud and the emitter at the front
-  g.set(0,0,.1,rx).cyl(.042,.042,.3,14,M);g.set(0,.005,-.1).box(.07,.08,.14,M2);g.set(0,-.004,-.19).box(.06,.062,.04,D);
-  for(const z of[-.01,.17])g.set(0,0,z,rx).cyl(.0445,.0445,.014,14,A,.35);
-  g.set(0,0,.28,rx).cyl(.048,.04,.07,14,D);g.set(0,0,.34,rx).cyl(.02,.014,.06,10,M2);g.set(0,0,.372,rx).cyl(.011,.011,.006,10,C,1);
-  // a rail on top, cell windows on the sides, the grip and the trigger guard under the housing, a fore-grip under the barrel
-  g.set(0,.052,.06).box(.018,.016,.26,D);for(const sx of[-1,1])g.set(sx*.043,.004,.08).box(.004,.018,.1,C,.8);
-  g.set(0,-.085,-.1,qAxis(1,0,0,-.32,q0())).box(.034,.12,.05,D);g.set(0,-.05,-.05).box(.012,.03,.05,D);g.set(0,-.06,.14).box(.03,.05,.035,D);
+// The cutter (Matt's picture, 15 Dec 2026): a chunky hand tool the carbine's size. A squared gunmetal rear housing with silver
+// cheek plates, a cell window each side and cooling fins on top; a long silver barrel housing with two thin orange bands, held
+// in dark collars; a short emitter nozzle; a raked pistol grip with a skeleton frame behind it; a fore-grip under the barrel.
+// Its own frame is the guns': x to the left, y up, z along the barrel, the grip under the origin.
+function sctMesh(){const key='sc_cutter2';if(MESH[key])return MESH[key];const g=new GB(),D=[.1,.11,.135],K=[.2,.21,.245],M=[.62,.64,.68],M2=[.3,.32,.37],A=[.95,.48,.12],C=[.45,.8,1],rx=cvRx(Math.PI/2),Y=SC.my;
+  bdExt(g,[[-.2,-.032],[.035,-.036],[.055,-.012],[.055,.056],[.025,.074],[-.17,.074],[-.2,.05]],.072,.012,M2);
+  for(const sd of[-1,1]){g.set(sd*.0365,.024,-.07).box(.003,.058,.15,M);g.set(sd*.0385,.032,-.09).box(.002,.014,.07,C,.8);g.set(sd*.0385,.006,-.02).box(.002,.005,.06,A,.5)}
+  for(let i=0;i<5;i++)g.set(0,.079,-.155+i*.034).box(.046,.012,.012,D);
+  g.set(0,.02,-.203).box(.05,.05,.008,D);
+  // the barrel housing, its collars and bands, a knurled sleeve at the middle
+  g.set(0,Y,.2,rx).cyl(.031,.031,.29,16,M);for(const z of[.072,.33])g.set(0,Y,z,rx).cyl(.036,.036,.036,16,K);
+  g.set(0,Y,.2,rx).cyl(.0325,.0325,.07,16,M2);for(const z of[.118,.282])g.set(0,Y,z,rx).cyl(.0325,.0325,.007,16,A,.4);
+  // the nozzle: a dark cone, the short emitter tube, its lip and the lit lens
+  g.set(0,Y,.362,rx).cyl(.036,.022,.03,16,D);g.set(0,Y,.396,rx).cyl(.017,.013,.042,12,M2);g.set(0,Y,.414,rx).cyl(.018,.018,.008,12,K);g.set(0,Y,.42,rx).cyl(.0085,.0085,.004,10,C,1);
+  // a low rail and sight on top, a power conduit and the fore-grip under the barrel
+  g.set(0,Y+.034,.2).box(.014,.008,.2,D);g.set(0,Y+.045,.285).box(.006,.014,.012,D);
+  fpaSeg(g,[0,-.024,.04],[0,-.022,.335],.009,.009,8,K);bdExt(g,[[.1,-.014],[.25,-.014],[.24,-.066],[.11,-.066]],.046,.012,D);
+  // the grip, raked back, with its trigger guard; the skeleton frame from the grip's heel up to the back of the housing
+  bdExt(g,[[-.105,-.03],[-.04,-.03],[-.075,-.17],[-.135,-.16]],.04,.012,D);bdExt(g,[[-.04,-.036],[.045,-.036],[.04,-.05],[-.03,-.08]],.014,.003,M2);
+  fpaSeg(g,[0,-.158,-.11],[0,-.135,-.225],.008,.008,8,K);fpaSeg(g,[0,-.135,-.225],[0,-.02,-.2],.008,.008,8,K);fpaBall(g,[0,-.135,-.225],.0095,K);
   g.T=null;return MESH[key]=g.upload()}
-const _scv={x:0,y:0,z:0},_scu={x:0,y:0,z:0},_scq={x:0,y:0,z:0,w:1};
+// the hands on it (932_fparms.js's hands and forearms): the trigger hand round the grip, the other cupped under the fore-grip
+function sctHand(side,look){const key='sc_hand|'+side+'|'+look;if(MESH[key])return MESH[key];const g=new GB(),P=fpaPal(look);
+  if(side==='R'){const f=fpaN([0,-.22,.97]),n=[1,0,0],t=fpaX(f,n),Wr=fpaA(fpaA(SC.grip,f,-.062),n,-.034);
+    fpaHand(g,Wr,f,n,t,FPA.cR,{at:[.03,.012,.046],d:[[.55,.8,.1],[.85,.5,-.1]]},P);fpaFore(g,fpaA(Wr,[-.1,-.3,-.2],1),Wr,P,[-.4,1,0],look)}
+  else{const f=fpaN([-.82,-.3,.42]),n=fpaN([-.45,.9,0]),t=fpaX(n,f),Wr=fpaA(fpaA(SC.fore,f,-.05),n,-.018);
+    fpaHand(g,Wr,f,n,t,FPA.cL,{at:[.012,.004,.05],d:[[.1,.85,.5],[.25,.9,.3]]},P);fpaFore(g,fpaA(Wr,[.22,-.26,-.14],1),Wr,P,[.3,1,0],look)}
+  g.T=null;return MESH[key]=g.upload()}
+const _scv={x:0,y:0,z:0},_scu={x:0,y:0,z:0},_scw={x:0,y:0,z:0},_scq={x:0,y:0,z:0,w:1},_scq2={x:0,y:0,z:0,w:1},_scc=new Float32Array(3);
 // a door's local point (u across it, v up it, on your side) relative to the camera
 function sctCamPt(H,c,u,v,o){const D=c.D,off=c.sd*.125;if(c.ns)qRot(H.q,D.x+u,(D.y||0)+v,D.z+off,o);else qRot(H.q,D.x+off,(D.y||0)+v,D.z+u,o);o.x+=H.O.x-cam.x;o.y+=H.O.y-cam.y;o.z+=H.O.z-cam.z;return o}
-function sctBeam(ax,ay,az,bx,by,bz,w,col,a){const dx=bx-ax,dy=by-ay,dz=bz-az,L=Math.hypot(dx,dy,dz)||1;qLook(dx,dy,dz,0,1,0,_scq);mModel(MM,(ax+bx)/2,(ay+by)/2,(az+bz)/2,_scq,w,w,L);_bgc[0]=col[0];_bgc[1]=col[1];_bgc[2]=col[2];drawMesh(htUnit('cube'),MM,_bgc,ZERO3,a)}
-function sctViewCutter(H,B,t,at,gx,gy,gz,VS){const c=B.cut,on=!!(c&&c.on&&c.D),jit=on?.002*Math.sin(t*95):0;gy+=jit;
-  at(gx,gy,gz,_bgq2,VS);drawMesh(sctMesh(),MM);at(gx-.015,gy-.07,gz-.09,_bgq2,VS);drawMesh(bdGunMesh('arm'),MM,BD_ARM);
-  qMul(_bgq2,qAxis(0,1,0,-.55,_bgq),_bgq);at(gx+.09,gy-.075,gz+.12,_bgq,VS);drawMesh(bdGunMesh('arm'),MM,BD_ARM);
-  // light: the emitter's glow, then the beam to the seam while it cuts, or the scan's fan while it scans
+// light, added to the picture: a bar from a to b, and a flare (a square that faces the eye, turned by ang; sy flattens it to a streak)
+function sctBeam(ax,ay,az,bx,by,bz,w,r,gr,b){const dx=bx-ax,dy=by-ay,dz=bz-az,L=Math.hypot(dx,dy,dz)||1;qLook(dx,dy,dz,0,1,0,_scq);mModel(MM,(ax+bx)/2,(ay+by)/2,(az+bz)/2,_scq,w,w,L);_scc[0]=r;_scc[1]=gr;_scc[2]=b;drawMesh(htUnit('cube'),MM,_scc,_scc,1)}
+function sctFlare(x,y,z,s,r,gr,b,ang,sy){qMul(cam.q,qAxis(0,0,1,ang||0,_scq2),_scq);mModel(MM,x,y,z,_scq,s,sy||s,.002);_scc[0]=r;_scc[1]=gr;_scc[2]=b;drawMesh(htUnit('cube'),MM,_scc,_scc,1)}
+function sctH(x){const v=Math.sin(x*127.1+311.7)*43758.5453;return v-Math.floor(v)}
+// the contact: a white-hot point in an orange bloom, and sparks thrown off the door that arc and fall (on top of the seam's own)
+function sctContact(H,c,u,v,t){sctCamPt(H,c,u,v,_scv);const px=_scv.x,py=_scv.y,pz=_scv.z;sctCamPt(H,c,u+1,v,_scu);const ux=_scu.x-px,uy=_scu.y-py,uz=_scu.z-pz;sctCamPt(H,c,u,v+1,_scu);const vx=_scu.x-px,vy=_scu.y-py,vz=_scu.z-pz;
+  let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;if(nx*px+ny*py+nz*pz>0){nx=-nx;ny=-ny;nz=-nz}
+  const fl=.8+.2*Math.sin(t*71)+.12*Math.sin(t*173),L=Math.hypot(px,py,pz)||1,k=1-Math.min(.5,.12/L),hx=px*k,hy=py*k,hz=pz*k;
+  sctFlare(hx,hy,hz,.3*fl,.3,.11,.02,t*.7);sctFlare(hx,hy,hz,.15*fl,.75,.36,.08,-t*1.3+.6);sctFlare(hx,hy,hz,.06*fl,1,.95,.8,t*2);sctFlare(hx,hy,hz,.5*fl,.5,.3,.12,0,.012);sctFlare(hx,hy,hz,.26*fl,.4,.24,.1,1.5708,.01);
+  for(let j=0;j<SC.sparks;j++){const T=.34+.34*sctH(j*7.3),ph=t/T+sctH(j*3.1),n=Math.floor(ph),a=ph-n,an=sctH(j*12.9+n*.37)*6.2832,sp=.5+1.3*sctH(j*5.7+n*1.3),cu=Math.cos(an)*sp,cv=Math.sin(an)*sp*.7+.6,cn=.3+1.2*sctH(j*2.3+n*.71),
+      t1=a*T,t0=Math.max(0,t1-.035),f=Math.pow(1-a,.7),w=.013*(1-.5*a),g0=cv*t0-2.6*t0*t0,g1=cv*t1-2.6*t1*t1;
+    sctBeam(px+ux*cu*t0+vx*g0+nx*cn*t0,py+uy*cu*t0+vy*g0+ny*cn*t0,pz+uz*cu*t0+vz*g0+nz*cn*t0,px+ux*cu*t1+vx*g1+nx*cn*t1,py+uy*cu*t1+vy*g1+ny*cn*t1,pz+uz*cu*t1+vz*g1+nz*cn*t1,w,f,f*(.75-.45*a),f*(.35-.3*a))}}
+function sctViewCutter(H,B,t,at,gx,gy,gz,VS){const c=B.cut,on=!!(c&&c.on&&c.D),jit=on?.0015*Math.sin(t*95):0;gy+=jit;
+  at(gx,gy,gz,_bgq2,VS);drawMesh(sctMesh(),MM);
+  if(typeof fpaHand==='function'&&typeof FPA==='object'){const look=B.arm==='ghost'&&typeof SGA==='object'&&SGA.on?'ghost':B.arm==='gateweave'?'gw':'std',tint=look==='std'?BD_ARM:ONE3;drawMesh(sctHand('R',look),MM,tint);drawMesh(sctHand('L',look),MM,tint)}
+  else{at(gx-.015,gy-.07,gz-.09,_bgq2,VS);drawMesh(bdGunMesh('arm'),MM,BD_ARM);qMul(_bgq2,qAxis(0,1,0,-.55,_bgq),_bgq);at(gx+.09,gy-.075,gz+.12,_bgq,VS);drawMesh(bdGunMesh('arm'),MM,BD_ARM)}
+  // light: the emitter's glow, then the beam to the seam while it cuts (a white core in a blue sheath, pulses running down it, a
+  // flare at the nozzle, the contact and its sparks), or the scan's fan while it scans
   G.enable(G.BLEND);G.blendFunc(G.ONE,G.ONE);G.depthMask(false);
-  qRot(cam.q,gx,gy,gz,_scv);qRot(_bgq2,0,0,SC.mz*VS,_scu);const mx=_scv.x+_scu.x,my=_scv.y+_scu.y,mz=_scv.z+_scu.z;
-  {const k=on?1+.3*Math.sin(t*50):B.scn?.6+.3*Math.sin(t*20):.25;mModel(MM,mx,my,mz,_bgq2,.035*k);_bgc[0]=.45*k;_bgc[1]=.8*k;_bgc[2]=k;drawMesh(htUnit('cube'),MM,_bgc,ZERO3,.8)}
-  if(on){const p=bdCutAt(c,c.d);sctCamPt(H,c,p[0],p[1],_scv);const fl=.75+.25*Math.sin(t*70);
-    sctBeam(mx,my,mz,_scv.x,_scv.y,_scv.z,.05*fl,[.15,.35,.9],.5);sctBeam(mx,my,mz,_scv.x,_scv.y,_scv.z,.014,[.8,.95,1],.95)}
-  else if(B.scn&&H.Pl){const S=B.scn,D=H.Pl.doors.find(d=>d.gate===S.id);if(D){const k=clamp((t-S.t0)/SC.scanT,0,1),cc={D,sd:S.sd||1,ns:D.ax==='n'||D.ax==='s'},hw=(D.w||2)/2,v=.1+k*2.4;
-      for(const u of[-hw,0,hw]){sctCamPt(H,cc,u,v,_scv);sctBeam(mx,my,mz,_scv.x,_scv.y,_scv.z,.006,[.2,.6,1],.5)}}}
+  qRot(cam.q,gx,gy,gz,_scv);qRot(_bgq2,0,SC.my*VS,SC.mz*VS,_scu);const mx=_scv.x+_scu.x,my=_scv.y+_scu.y,mz=_scv.z+_scu.z;
+  if(on){const p=bdCutAt(c,c.d),fl=.8+.2*Math.sin(t*63)+.1*Math.sin(t*151);sctCamPt(H,c,p[0],p[1],_scw);const bx=_scw.x,by=_scw.y,bz=_scw.z;
+    {const L=Math.hypot(bx-mx,by-my,bz-mz)||1,q=Math.min(.5,1.1/L),cx=mx+(bx-mx)*q,cy=my+(by-my)*q,cz=mz+(bz-mz)*q,cw=.006+.0015*Math.sin(t*140);
+      // (thinner over the first metre, where it passes close under the eye)
+      sctBeam(mx,my,mz,cx,cy,cz,.017*fl,.05,.1,.26);sctBeam(mx,my,mz,cx,cy,cz,.008*fl,.4,.6,.9);sctBeam(mx,my,mz,cx,cy,cz,cw*.55,1,1,1);
+      sctBeam(cx,cy,cz,bx,by,bz,.036*fl,.05,.1,.26);sctBeam(cx,cy,cz,bx,by,bz,.016*fl,.4,.6,.9);sctBeam(cx,cy,cz,bx,by,bz,cw,1,1,1)}
+    for(let j=0;j<3;j++){const u=(t*2.6+j/3)%1,u2=Math.min(1,u+.07);sctBeam(mx+(bx-mx)*u,my+(by-my)*u,mz+(bz-mz)*u,mx+(bx-mx)*u2,my+(by-my)*u2,mz+(bz-mz)*u2,.006+.01*u,.5,.75,1)}
+    sctFlare(mx,my,mz,.04*fl,.12,.3,.8,t*1.1);sctFlare(mx,my,mz,.02*fl,.8,.9,1,-t*2+.5);sctFlare(mx,my,mz,.085*fl,.15,.35,.8,0,.004);
+    sctContact(H,c,p[0],p[1],t)}
+  else if(B.scn&&H.Pl){const S=B.scn,D=H.Pl.doors.find(d=>d.gate===S.id),pu=.75+.25*Math.sin(t*22);sctFlare(mx,my,mz,.024*pu,.25,.6,1,t);sctFlare(mx,my,mz,.06*pu,.1,.3,.6,0,.004);
+    if(D){const k=clamp((t-S.t0)/SC.scanT,0,1),cc={D,sd:S.sd||1,ns:D.ax==='n'||D.ax==='s'},hw=(D.w||2)/2,v=.05+k*(Math.max(2.2,(D.top||2.7)-(D.y||0))-.1),N=10;
+      for(let i=0;i<=N;i++){const e=i===0||i===N,f=e?.9:.22+.14*Math.sin(t*17+i*2.1);sctCamPt(H,cc,-hw+2*hw*i/N,v,_scw);sctBeam(mx,my,mz,_scw.x,_scw.y,_scw.z,e?.007:.012,.1*f,.38*f,.8*f)}}}
+  else{const k=.5+.08*Math.sin(t*5);sctFlare(mx,my,mz,.016,.2*k,.45*k,.8*k,.4)}
   G.disable(G.BLEND);G.depthMask(true)}
 {const o=bdViewGun;bdViewGun=function(H,B,t,at,gx,gy,gz,VS,sw){if(!B||(!B.sc&&!(t-(B.scT==null?-99:B.scT)<SC.swapT)))return o.apply(this,arguments);
   const k=clamp((t-(B.scT==null?-99:B.scT))/SC.swapT,0,1),first=k<.5,dip=first?k*2:(1-k)*2,cut=first?!B.sc:B.sc,dy=-dip*.34;if(dip>=.98)return;
   if(!cut)return o.call(this,H,B,t,at,gx,gy+dy,gz,VS,sw);try{sctViewCutter(H,B,t,at,gx,gy+dy,gz,VS)}catch(e){lrErr(e)}}}
-// the scan's band of light sweeping up the door, and its outline, in the room
+// the scan's band of light sweeping up the door in the room: a bright leading line with a spot running along it, fainter lines
+// trailing below, and the door's edges lighting up, ticked off, as the band passes
 function sctLive(H,rel,t){const B=H&&H.bd,S=B&&B.scn;if(!S||!H.Pl)return;const D=H.Pl.doors.find(d=>d.gate===S.id),g=D&&H.gates&&H.gates[S.id];if(!D||!g||g.open)return;
-  const cube=htUnit('cube'),k=clamp((t-S.t0)/SC.scanT,0,1),ns=D.ax==='n'||D.ax==='s',off=(S.sd||1)*.14,w=(D.w||2),top=Math.max(2.2,(D.top||2.7)-(D.y||0)),y0=D.y||0,
-    at=(u,v,su,sv,col,em)=>{if(ns)rel(D.x+u,y0+v,D.z+off,H.q,su,sv,.015);else rel(D.x+off,y0+v,D.z+u,H.q,.015,sv,su);drawMesh(cube,MM,col,em)};
-  at(0,.05+k*(top-.1),w,.05,[.3,.75,1],[.25,.65,1]);
-  const a=.25+.25*Math.sin(t*30);for(const sx of[-1,1])at(sx*w/2,top*k/2,.025,top*k,[.3,.7,1],[.2*a,.5*a,a]);at(0,.02,w,.025,[.3,.7,1],[.2*a,.5*a,a])}
+  const cube=htUnit('cube'),k=clamp((t-S.t0)/SC.scanT,0,1),ns=D.ax==='n'||D.ax==='s',sg=S.sd||1,w=(D.w||2),top=Math.max(2.2,(D.top||2.7)-(D.y||0)),y0=D.y||0,v=.05+k*(top-.1),
+    at=(u,vv,su,sv,col,em,d)=>{const off=sg*(.14+(d||0));if(ns)rel(D.x+u,y0+vv,D.z+off,H.q,su,sv,.012);else rel(D.x+off,y0+vv,D.z+u,H.q,.012,sv,su);drawMesh(cube,MM,col,em)};
+  at(0,v,w,.035,[.5,.85,1],[.45,.8,1]);at(0,v,w*.6,.012,[1,1,1],[.85,.95,1],.012);
+  for(let i=1;i<=5;i++){const vv=v-i*.1;if(vv<.04)break;const f=(1-i/6)*.6;at(0,vv,w,.01,[.3,.7,1],[.2*f,.55*f,f])}
+  {const ph=(t*1.7)%1,u=(ph<.5?ph*4-1:3-ph*4)*(w/2-.08);at(u,v,.12,.06,[1,1,1],[.9,1,1],.024)}
+  const a=.45+.25*Math.sin(t*30);for(const sx of[-1,1]){at(sx*w/2,v/2,.022,v,[.3,.7,1],[.2*a,.5*a,a]);for(let y=.25;y<v;y+=.25)at(sx*(w/2-.07),y,.1,.012,[.3,.7,1],[.15,.4,.75])}
+  at(0,.02,w,.022,[.3,.7,1],[.2*a,.5*a,a])}
 for(const D of[BD_SHIP.def,BD_WRK.def]){const o=D.live;if(typeof o!=='function')continue;D.live=function(H,rel,t){const r=o.apply(this,arguments);try{sctLive(H,rel,t)}catch(e){lrErr(e)}return r}}
 
 //@src 17_main.js
