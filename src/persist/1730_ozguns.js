@@ -3,7 +3,7 @@
 // assault rifle and shotgun take the place of the walk look's Kenney guns for the pistols (the dual pistols and the silenced
 // pistol beside the sword), the carbine, the rifle and the shotgun: in your own hands, on the people who carry guns, and on the
 // racks and vendors' walls that draw the same meshes. The models are used under Ozea Studio's licence; the source pack is not in
-// this repository (1721_ozgundata.js holds only the game's own packed form, made by tools/ozea_guns.py).
+// this repository (1727_ozgundata.js holds only the game's own packed form, made by tools/ozea_guns.py).
 // The pack's own look is kept: the dark blue-grey body, black parts, pale metal, the cyan strips lit; where the pack is orange
 // the gun takes the accent the old guns took (your own guns the game's orange, the silenced pistol cyan, people's guns their
 // livery's colour). A gun's heat shows on its lit strips and at its muzzle. The magazine is the gun's cell: it hums (a lit bar

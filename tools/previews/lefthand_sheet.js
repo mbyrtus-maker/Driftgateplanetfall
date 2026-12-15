@@ -1,4 +1,4 @@
-// The support hand's review sheets (1718_fparms.js, 1724_ozguns.js), on the persistent test copy: every gun in first person in
+// The support hand's review sheets (1718_fparms.js, 1730_ozguns.js), on the persistent test copy: every gun in first person in
 // standard armour, the support hand from the side and from under, the cell swap, recoil and the cooking grenade, with the Ozea
 // guns and with the Kenney guns (?ozguns=0). Build first (python3 tools/build.py --persist).
 //   NODE_PATH=$(npm root -g) DG_OUT=/tmp/lh node tools/previews/lefthand_sheet.js
