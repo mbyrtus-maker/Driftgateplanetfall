@@ -199,4 +199,8 @@
 1682_uiskin.js
 1685_fieldregrow.js
 1688_minerclear.js
-1691_muslist.js
+1691_gfxpeople.js
+1694_gfxbots.js
+1697_gfxbridges.js
+1700_lampflash.js
+1703_muslist.js

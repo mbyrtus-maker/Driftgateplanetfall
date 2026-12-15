@@ -89,7 +89,8 @@ const ONLY=(process.env.VIEWS||'').split(',').filter(Boolean),want=v=>!ONLY.leng
     console.log('  bridge:',await gev(A,`(()=>{const m=cvBrEnter();return JSON.stringify({m,br:!!W.cvBr})})()`));await sleep(1500);
     if(await gev(A,'!!W.cvBr')){await gev(A,`(()=>{const B=W.cvBr;B.x=0;B.z=-1.5;B.yaw=0;B.pitch=-.12;return 1})()`);await shoot('bridge');
       await gev(A,`(()=>{const B=W.cvBr;B.x=0;B.z=3;B.yaw=Math.PI;B.pitch=-.1;return 1})()`);await shoot('bridge_aft');
-      ok((await gev(A,'RRM.cnt.br'))>0,'the corvette\'s bridge draws with the ship\'s deck and bulkheads on High');
+      // since the bridges' own pass (1697_gfxbridges.js) the corvette's rooms are drawn by it, with phase 5's plates on the shell
+      ok((await gev(A,'RRM.cnt.br+(typeof BGX!=="undefined"?BGX.cnt.cv:0)'))>0,'the corvette\'s bridge draws with the ship\'s deck and bulkheads on High');
       await gev(A,`(()=>{try{cvBrLeave()}catch(e){W.cvBr=null}return 1})()`)}
     else ok(false,'the guest stands on its bridge')}
   // ---- a wreck, on foot
