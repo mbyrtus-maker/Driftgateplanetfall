@@ -53,8 +53,8 @@ async def main():
     r=json.loads(await ev("JSON.stringify({ab:!!SFX2.ab,body:SFX2.bd?SFX2.bd.g.gain.value:0,g:AU.eng.g.gain.value,ng:AU.eng.ng.gain.value,nf:AU.eng.nf.frequency.value,b:W.player.boosting,d:S.player.docked})"))
     await ev("(keys.ShiftLeft=false,keys.KeyW=false,1)");await pg.wait_for_timeout(900)
     r2=json.loads(await ev("JSON.stringify({ab:!!SFX2.ab})"))
-    check('the afterburner is the engine turned up, its wash not opened to a hiss, with an audible body over the sub, and ends with the burn (Matt: "the normal engine thrusters amped up", "no sound effect")',
-      r['ab'] and r['g']>.085 and r['ng']>.085 and r['nf']<420 and r['body']>.08 and not r2['ab'],[r,r2])
+    check('the afterburner is the engine turned up, its wash not opened to a hiss, with a roar heard over the sub, and ends with the burn (Matt: "the normal engine thrusters amped up", "no sound effect", "not thrusting")',
+      r['ab'] and r['g']>.085 and r['ng']>.085 and r['nf']<420 and r['body']>.1 and not r2['ab'],[r,r2])
     # a short drop in boosting (energy, a server update) keeps the same burn going, and a quick re-light skips the start-up drop
     await ev("(W.player.energy=100,keys.ShiftLeft=true,keys.KeyW=true,1)");await pg.wait_for_timeout(700)
     r=json.loads(await ev("""(()=>{const a=SFX2.ab;keys.ShiftLeft=false;return JSON.stringify({a:!!a})})()"""))
