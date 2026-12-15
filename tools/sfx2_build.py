@@ -47,6 +47,11 @@ GUNV={'gunP1':1.0,'gunP2':.92,'gunP3':1.08}
 HEAVY=('Booms_Vol2_075',.24,.45,.7);HEAVYV={'gunH1':.82,'gunH2':.76}
 # deep laser bolt: a falling saturated saw and sine (from ~520 to ~70 Hz) over a kick, with an electric arc's bite
 LASV={'lasD1':(520,70,.30),'lasD2':(460,62,.34),'lasD3':(600,80,.27)}
+# (Matt, 15 Dec 2026: "Thrusters are a little grainy as are the guns") a smooth low-pass (12 dB/octave past fc), applied after
+# the saturation that made the fizz, and gentler drive
+def lp(x,fc):
+  X=np.fft.rfft(x,axis=0);f=np.fft.rfftfreq(len(x),1/SR);H=1/np.sqrt(1+(f/fc)**4)
+  return np.fft.irfft(X*(H[:,None] if X.ndim>1 else H),n=len(x),axis=0).astype(np.float32)
 def srcs(d):
   m={}
   ix=os.path.join(d,'index.txt')
@@ -62,7 +67,7 @@ def load(f,ch):
   r=subprocess.run(['ffmpeg','-v','quiet','-i',f,'-ac',str(ch),'-ar',str(SR),'-f','f32le','-'],capture_output=True,check=True)
   return np.frombuffer(r.stdout,np.float32).reshape(-1,ch).copy()
 def enc(x,ch,path):
-  subprocess.run(['ffmpeg','-v','quiet','-y','-f','f32le','-ar',str(SR),'-ac',str(ch),'-i','-','-c:a','libmp3lame','-b:a','128k' if ch==2 else '96k',path],
+  subprocess.run(['ffmpeg','-v','quiet','-y','-f','f32le','-ar',str(SR),'-ac',str(ch),'-i','-','-c:a','libmp3lame','-b:a','160k' if ch==2 else '128k',path],
     input=x.astype(np.float32).tobytes(),check=True)
 def main():
   M=srcs(sys.argv[1]);os.makedirs(OUT,exist_ok=True);tot=0
@@ -80,7 +85,7 @@ def main():
     f=next((p for n,p in M.items() if nm in n),None)
     if not f:print('missing',k,nm);continue
     ch=2 if stereo else 1;x=load(f,ch);a=int(st*SR);L=int(ln*SR);X=int(xf*SR);y=x[a:a+L+X].copy()
-    w=np.linspace(0,1,X)[:,None];y[:X]=y[:X]*w+y[L:L+X]*(1-w);y=y[:L]
+    w=np.sqrt(np.linspace(0,1,X))[:,None];y[:X]=y[:X]*w+y[L:L+X]*np.sqrt(1-w**2);y=y[:L];y=lp(y,4200)
     y*=rms/(np.sqrt((y**2).mean())+1e-9);pk=np.abs(y).max()
     if pk>.95:y*=.95/pk
     # wrap padding so the decoder's priming can be skipped with loopStart/loopEnd (PAD s each side)
@@ -96,7 +101,7 @@ def main():
     kick=np.sin(2*np.pi*np.cumsum(40+70*np.exp(-t/.03))/SR)*np.exp(-t/.07)*.9
     g=kick.copy()
     for y in parts:g[:len(y)]+=y
-    g=np.tanh(g*1.8)/np.tanh(1.8);o=int(.12*SR);g[-o:]*=np.linspace(1,0,o)**1.5
+    g=np.tanh(g*1.15)/np.tanh(1.15);g=lp(g,5500);o=int(.12*SR);g[-o:]*=np.linspace(1,0,o)**1.5
     for k,r in GUNV.items():
       m=int(n/r);y=np.interp(np.arange(m)*r,np.arange(n),g);y*=.2/(np.sqrt((y**2).mean())+1e-9);pk=np.abs(y).max()
       if pk>.95:y*=.95/pk
@@ -105,7 +110,7 @@ def main():
     if hb:
       x=load(hb,1)[:,0];a=int(HEAVY[1]*SR);b=x[a:a+int(HEAVY[2]*SR)];b=b/(np.sqrt((b**2).mean())+1e-9)*HEAVY[3]
       n2=max(n,len(b));t2=np.arange(n2)/SR;h=np.sin(2*np.pi*np.cumsum(32+60*np.exp(-t2/.04))/SR)*np.exp(-t2/.12)*1.1
-      h[:n]+=g*.8;h[:len(b)]+=b;h=np.tanh(h*1.6)/np.tanh(1.6);o=int(.2*SR);h[-o:]*=np.linspace(1,0,o)**1.5
+      h[:n]+=g*.8;h[:len(b)]+=b;h=np.tanh(h*1.15)/np.tanh(1.15);h=lp(h,4500);o=int(.2*SR);h[-o:]*=np.linspace(1,0,o)**1.5
       for k,r in HEAVYV.items():
         m=int(n2/r);y=np.interp(np.arange(m)*r,np.arange(n2),h);y*=.22/(np.sqrt((y**2).mean())+1e-9);pk=np.abs(y).max()
         if pk>.95:y*=.95/pk
@@ -121,7 +126,7 @@ def main():
     # a one-pole low-pass at ~2.2 kHz keeps the bolt dark
     al=np.exp(-2*np.pi*2200/SR);z=np.zeros(n);acc=0.
     for i in range(n):acc=(1-al)*y[i]+al*acc;z[i]=acc
-    z=np.tanh(z*2.2)/np.tanh(2.2);o=int(.08*SR);z[-o:]*=np.linspace(1,0,o)**1.5;z*=.2/(np.sqrt((z**2).mean())+1e-9);pk=np.abs(z).max()
+    z=np.tanh(z*1.3)/np.tanh(1.3);z=lp(z,3500);o=int(.08*SR);z[-o:]*=np.linspace(1,0,o)**1.5;z*=.2/(np.sqrt((z**2).mean())+1e-9);pk=np.abs(z).max()
     if pk>.95:z*=.95/pk
     p=os.path.join(OUT,k+'.mp3');enc(z[:,None],1,p);s_=os.path.getsize(p);tot+=s_;print(k,'%.2fs'%du,s_)
   print('total',tot)

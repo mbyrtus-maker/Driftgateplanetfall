@@ -57,7 +57,7 @@ if(typeof CVGN_SND==='object'){const O={...CVGN_SND};
   CVGN_SND.burst=function(v){O.burst.apply(this,arguments);if(sx2On()&&sx2Gap('cvBurst',.08))sx2(SFX2_EX,.32*v,1.25)};
   CVGN_SND.mbc=function(v){const n=AU.ctx?AU.ctx.currentTime:0,ok=n-(CVGN.snd.mbc||-9)>=.25;O.mbc.apply(this,arguments);if(ok&&sx2On()){sx2(['crk1','crk2'],.4*v,.7);sx2(['boomA','boomC'],.65*v,.95);sx2('sub1',.35*v)}}}
 // the afterburner's roar: a seamless loop (stored with 0.12 s of wrap padding each side), up while the afterburner burns
-const SFX2_AB={pad:.12,len:3.5,vol:.42};
+const SFX2_AB={pad:.12,len:3.5,vol:.32};
 function sx2Burn(on){const A=SFX2.ab,c=AU.ctx;if(!c)return;const t=c.currentTime;
   if(on){if(A||!sx2On()||!SFX2.b.abLoop||!AU.sx)return;const s=c.createBufferSource(),g=c.createGain();s.buffer=SFX2.b.abLoop;s.loop=true;s.loopStart=SFX2_AB.pad;s.loopEnd=SFX2_AB.pad+SFX2_AB.len;
     g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(SFX2_AB.vol,t+.09);s.connect(g);g.connect(AU.sx);s.start(t,SFX2_AB.pad+Math.random()*SFX2_AB.len);SFX2.ab={s,g};return}
