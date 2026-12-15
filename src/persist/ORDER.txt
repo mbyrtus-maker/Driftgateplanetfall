@@ -205,3 +205,5 @@
 1700_lampflash.js
 1703_muslist.js
 1706_startgear.js
+1709_kiosktp.js
+1712_kioskpad.js

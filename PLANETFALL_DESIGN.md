@@ -10404,3 +10404,12 @@ using legend points. And you can rebuy it for free."
   "Yeoman · Corvette · free" and receipts name it so. Ledger exact.
 - `src/persist/1706_startgear.js`; tests `persist_legperks.py` (the start is a Yeoman), `persist_stdgear.py`, `persist_berthfit.py`,
   `persist_server.js`.
+
+### Kiosks are teleporters (15 Dec 2026): BUILT (persistent test copy only)
+Matt: "Change the kiosk terminals, add a teleporter and have it take you to different areas of your walk around. But not directly to conversations or hidden rooms or locked areas."
+- **The kiosk** (every walk: Stations, Depots, colonies, the Lair) is now "Kiosk · teleporter". F opens a Teleport list of areas, and at a colony with a tram its other districts; the kiosk's screens (opened where you stand, as before) are one press away under it ("Show the N screens here"). The Quick list button (☰) is unchanged.
+- **Which areas:** the rooms you could walk to from the kiosk (a flood over the floor, as walking goes), so a door locked to you (a power's office, quarters, upper passage and command centre, a colony hall for a visitor) or a shut gate keeps its rooms off. Your own base's private rooms show for you as owner or officer. Hidden rooms never show, even once you know their door: the back rooms (black market) and their passages (`_c`), and the stairs. Corridors ("… passage") and the room you are in are left off.
+- **Where you land:** inside the room about 2 m past its first doorway on your way in, on clear floor 2.4 m or more from anyone placed there (barkeeps, dealers, drinkers, suspects, other pilots) and 1.8 m from every station, facing into the room; in a small shop, where the keeper stands by the door, 1.6 m. So a jump never puts you into a conversation or onto a screen. A district goes by the tram's own arrival point.
+- **The pad:** a flat octagonal pad in the kiosk's colour on the floor where you stand to use it (3.5 cm tall, no solid).
+- On your own screen, as walking is: nothing held, paid or stored; the ledger is untouched. `src/persist/1709_kiosktp.js` (logic), `src/persist/1712_kioskpad.js` (the pad). Tests: `tools/tests/persist_kiosktp.py` (a guest at a power's station through the galaxy server), `tools/tests/kiosktp_places.py` (freeport, Unbound haven, your own level 5 Station, a City colony and its Exchange district).
+- Storyline: no new objective (the kiosk is met in the walk-arounds that Act I already teaches); the walk-around hints still name "the kiosks".
