@@ -214,3 +214,4 @@
 1724_spelunkart.js
 1727_ozgundata.js
 1730_ozguns.js
+1733_hanglamps.js
