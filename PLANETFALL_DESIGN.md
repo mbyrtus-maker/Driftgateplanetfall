@@ -10362,3 +10362,13 @@ drones and a mining laser".
   more than one bay's worth while the old drones sit in your vault (they are used first).
 - **Test:** `tools/tests/persist_legperks.py` (perk 4 now checks the corvette), `persist_berthfit.py`; a guest at a freeport with no
   makings and no credits takes a Light Miner (mining laser, charge launcher, drone controller, 4 drones, ledger exact).
+
+### Future music: more of Leberch's ambient tracks (15 Dec 2026)
+Matt: "Design note: Future. Music we may want to just pull on Leberch's ambient tracks. For now keep what we have." Not scheduled. Leberch already wrote the Halcyon, Ostrova, Varkesh and freeport tracks (Pixabay); when music gets more variety, draw from his ambient catalogue first, through `MUS_LIST` (`src/persist/1703_muslist.js`). Until then the music stays as it is.
+
+### Full sound: the afterburner holds one steady burn (15 Dec 2026)
+Matt: "I need afterburner to a more consistent sound while engaged less starting and then starting again loops". Three causes, all fixed (persistent copy only):
+- **The loop swelled every lap.** The 3.5 s cut of the jet recording rose about 2 dB inside each lap, so it pulsed like a fresh start every 3.5 s. `tools/sfx2_build.py` now cuts 7.5 s from the recording's steadier stretch (16 s on), divides out its slow swell (0.5 s RMS) so the level holds within about 0.7 dB, and crossfades the wrap over 1 s.
+- **A short drop in boosting restarted it.** Any frame where boosting went false (energy, a server update on a guest) faded the loop out and lit a new one. In `src/persist/1655_sfx2.js` the burn now holds through a drop of up to `SFX2_AB.hold` (0.45 s).
+- **Each re-light replayed the start-up.** A re-light within `SFX2_AB.rekick` (1.5 s) of the burn ending skips the sub drop and thump.
+`tools/tests/sndfull.py` checks the held burn and the skipped start-up. Recording: `/mnt/project-files/sound/afterburner_steady.mp3`.

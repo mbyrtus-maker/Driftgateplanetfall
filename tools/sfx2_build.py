@@ -38,7 +38,7 @@ C={
 }
 # (Matt, 15 Dec 2026: "afterburner sounds like a whooshing sound rather than thrusting sound and the guns sound like pop guns")
 # seamless loops: key: (source, start s, loop length s, crossfade s, rms, stereo)
-LOOPS={'abLoop':('AEROJet_Unidentified Encounter',4.0,3.5,.6,.2,1)}
+LOOPS={'abLoop':('AEROJet_Unidentified Encounter',16.0,7.5,1.0,.2,1)}
 # the pilot's cannon: a built shot, layered from cuts: (source, start s, length s, level)
 GUN=[('WEAPWhip_WHIP Snap Crack',.13,.12,.35),('GORESplt_Gore Designed Transient Heavy',0,.14,.55),('EXPLDsgn_Explosion Small Blast',0,.32,.6)]
 GUNV={'gunP1':1.0,'gunP2':.92,'gunP3':1.08}
@@ -85,6 +85,8 @@ def main():
     f=next((p for n,p in M.items() if nm in n),None)
     if not f:print('missing',k,nm);continue
     ch=2 if stereo else 1;x=load(f,ch);a=int(st*SR);L=int(ln*SR);X=int(xf*SR);y=x[a:a+L+X].copy()
+    # level the roar: divide out its slow swell (0.5 s RMS), so the burn holds steady instead of pulsing every lap
+    W_=int(.5*SR);e=np.sqrt(np.convolve((y**2).mean(1),np.ones(W_)/W_,'same'))+1e-6;y=y*(np.median(e)/e)[:,None]
     w=np.sqrt(np.linspace(0,1,X))[:,None];y[:X]=y[:X]*w+y[L:L+X]*np.sqrt(1-w**2);y=y[:L];y=lp(y,4200)
     y*=rms/(np.sqrt((y**2).mean())+1e-9);pk=np.abs(y).max()
     if pk>.95:y*=.95/pk
