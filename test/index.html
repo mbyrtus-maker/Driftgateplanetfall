@@ -41164,7 +41164,7 @@ function fwDraw(H,rel,t){const Pl=H.Pl;if(!Pl||!Pl.props)return;if(!Pl._fw||Pl._
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'47418220da',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'a1b0e001cb',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
@@ -55682,6 +55682,73 @@ SPG.sleeve=[.16,.17,.2];
     if(!CVJ_OFF[arg]){const m=/^cvj:[^:]+:[^:]+:(\d+):/.exec(String(arg||'')),slot=Math.floor(S.T/CVJ.slot);
       if(m&&+m[1]!==slot){dockErr='The board has turned over since you opened it (it changes every 10 minutes): pick from the new list.';return}}}}catch(e){console.error(e)}
   return o.apply(this,arguments)},'1748_cvjtake');}
+
+//@src persist/1751_bexcam.js
+// ============================================================ A blast never fills the screen (Matt, 15 Dec 2026)
+// "This is in the Wrack system wtf": the whole view white, with blocky edges and dark smoke round them. Binbun's explosion
+// (1664_bnboom.js) draws each blast as solid spheres (a white-hot core and 16 smoke balls) sized to the blast, up to about
+// 1 km across for a capital ship's or a station's. With the chase camera inside one, its inside faces (culling is off) cover
+// the whole view and only the nearer ships and rocks show through: a screen of white with the dissolve's cut-outs for edges.
+// Now a blast close enough to fill a large part of the view is drawn smaller round its own centre (its core, its smoke
+// balls and how far they fly), so it never covers more than about a third of the view across, and a blast round the camera
+// itself fades to nothing (its sparks and flash still play). Blasts seen from any normal distance are unchanged. Display
+// only (Medium and High; Low has no explosion meshes).
+const BXCM={maxAng:.3,n:0,shrunk:0};
+// how much to draw a blast at: 1 from any normal distance, less when it would fill the view
+function bxcScale(b){let E=1.8*b.S*1.45;for(const s of b.balls){const e=s.v/4+s.sz*1.6;if(e>E)E=e}
+  const D=Math.hypot(b.x-cam.x,b.y-cam.y,b.z-cam.z),f=Math.min(1,BXCM.maxAng*D/E);if(f<1)BXCM.shrunk++;return f}
+bexDraw=function(){if(RGX.q==='low'||!W||!BEX.L.length)return;const t=W.t;BEX.L=BEX.L.filter(b=>t-b.t0<b.life&&t>=b.t0);if(!BEX.L.length)return;
+  bexMesh();const pr=bexProg(),U=pr.u,sun=(typeof SCN!=='undefined'&&SCN&&SCN.sun)||{x:.5,y:.7,z:.3};
+  G.useProgram(pr.p);G.uniformMatrix4fv(U.uVP,false,VP);G.uniform3f(U.uSun,sun.x,sun.y,sun.z);G.uniform3f(U.uCol2,BEX.col2[0],BEX.col2[1],BEX.col2[2]);G.uniform1f(U.uT,t);
+  G.enable(G.DEPTH_TEST);G.depthFunc(G.LEQUAL);G.depthMask(true);G.disable(G.BLEND);G.disable(G.CULL_FACE);
+  G.bindBuffer(G.ARRAY_BUFFER,BEX.vb);attribs([3],3);G.bindBuffer(G.ELEMENT_ARRAY_BUFFER,BEX.ib);
+  for(const b of BEX.L){const age=t-b.t0,f=bxcScale(b);if(f<.04)continue;BXCM.n++;G.uniform3f(U.uCol,b.col[0],b.col[1],b.col[2]);
+    if(age<b.core){const k=age/b.core,r=f*1.8*b.S*(.55+.45*Math.sqrt(k));{G.uniform3f(U.uC,b.x,b.y,b.z);G.uniform1f(U.uR,r);G.uniform4f(U.uK,k,0,0,b.sd);G.drawElements(G.TRIANGLES,BEX.ni,G.UNSIGNED_SHORT,0)}}
+    for(const s of b.balls){if(age>=s.life)continue;const k=age/s.life,dist=s.v*(1-Math.exp(-4*age))/4,sc=Math.min(1,k/.1)*(1-k*k*k);if(sc<=.01)continue;
+      const x=b.x+s.dx*dist*f,y=b.y+s.dy*dist*f,z=b.z+s.dz*dist*f,r=f*s.sz*sc;
+      G.uniform3f(U.uC,x,y,z);G.uniform1f(U.uR,r);G.uniform4f(U.uK,k,Math.max(0,1-k*1.3),1,s.sd);G.drawElements(G.TRIANGLES,BEX.ni,G.UNSIGNED_SHORT,0)}}
+  G.bindBuffer(G.ELEMENT_ARRAY_BUFFER,null);curMesh=null;BEX.n++};
+
+//@src persist/1754_ownglow.js
+// ===== Your own afterburner no longer hides your ship (Matt, 15 Dec 2026) =====
+// Matt, in the Yeoman: "little heavy in that I can't even see my ship" / "Thats the afterburner view". From the chase camera,
+// straight astern, every one of the corvette's seven nozzles drew its full light: the old glow (engGlow, a coloured sprite
+// and a white core), the plume's end-on disc (a wide halo and a white core, pulled towards the camera so it sat in front of
+// the hull), and the graphics pass's halo and afterburner flare (1673_gfxships.js). Seven sets of additive light overlapping
+// at the stern, then the bloom, made one white-yellow blob as wide as the ship, with the ship lost inside it.
+// Now, for your own ship only (seen from the chase camera), the engine light is shared out: each nozzle's light is scaled by
+// how many nozzles the hull has (a two-nozzle fighter looks as before, the Yeoman's seven share about half each), its glow
+// sprites are smaller, and the end-on disc is no longer pulled out towards the camera, so it stays behind the nozzle and the
+// hull in front of it shows. Other ships and the in-flight look from the side are unchanged. Display only, every quality.
+// See "Your own afterburner no longer hides your ship" in PLANETFALL_DESIGN.md.
+const OGL={size:.6,pull:.15,base:2,n:0,hit:0};
+// the scale for a nozzle at (ex,ey,ez): 1 unless it is one of the player's own ship's (light, size, pull)
+function oglOwn(ex,ey,ez){const p=W.player;if(!p||!p.alive||!p.st)return null;const r=p.st.radius*1.25*1.3;
+  if(Math.abs(ex-p.x)>r||Math.abs(ey-p.y)>r||Math.abs(ez-p.z)>r)return null;
+  const m=shipMesh(meshFac(p),p.cls),n=m&&m.eng?m.eng.length:1;OGL.hit++;return{a:Math.min(1,Math.sqrt(OGL.base/Math.max(1,n))),s:OGL.size,p:OGL.pull}}
+engGlow=function(ex,ey,ez,rr,fl,c){const g=oglOwn(ex,ey,ez),ka=g?g.a:1,ks=g?g.s:1;let dx=cam.x-ex,dy=cam.y-ey,dz=cam.z-ez;const l=hyp(dx,dy,dz)||1;dx/=l;dy/=l;dz/=l;
+  const k=Math.max(0,dx*_f.x+dy*_f.y+dz*_f.z),o=rr*3*fl*k;
+  sprite(ex+_f.x*o,ey+_f.y*o,ez+_f.z*o,rr*3*fl*ks,c,.85*ka);sprite(ex+_f.x*o*1.02,ey+_f.y*o*1.02,ez+_f.z*o*1.02,rr*1.3*fl*ks,[1,1,1],.75*ka)};
+plume=function(ex,ey,ez,fx,fy,fz,rr,sc,boost,c,t,ph){const g=oglOwn(ex,ey,ez),ka=g?g.a:1,ks=g?g.s:1,kp=g?g.p:1;
+  let vx=ex-cam.x,vy=ey-cam.y,vz=ez-cam.z;const vl=hyp(vx,vy,vz)||1;vx/=vl;vy/=vl;vz/=vl;
+  const cx=fy*vz-fz*vy,cy=fz*vx-fx*vz,cz=fx*vy-fy*vx,sn=hyp(cx,cy,cz),side=clamp((sn-.06)/.4,0,1),aft=Math.max(0,-(fx*vx+fy*vy+fz*vz)),end=aft*(1-side);
+  const n=.5*Math.sin(t*31+ph)+.5*Math.sin(t*53.7+ph*2.3),fl=1+.07*n,br=(boost?1.25:1)*(1+.09*n)*ka,L=(rr*5+sc*.5)*(boost?1.75:1)*fl;
+  if(side>0){const a=side*br;
+    if(boost)plumeStrip(ex,ey,ez,fx,fy,fz,L*1.15,rr*2.5,rr*.6,c,.1,0,.16*a);
+    plumeStrip(ex,ey,ez,fx,fy,fz,L,rr*(boost?2.5:2.1),rr*.45,c,.35,0,.65*a);
+    plumeStrip(ex,ey,ez,fx,fy,fz,L*(boost?.5:.42),rr*(boost?.9:.75),rr*.15,c,.9,.55,.85*a)}
+  if(end>.02){const k=rr*3*(boost?1.9:1.25),o=k*aft*kp;
+    sprite(ex-vx*o,ey-vy*o,ez-vz*o,rr*(boost?6.5:5.2)*fl*ks,c,.3*end*br);sprite(ex-vx*o*1.03,ey-vy*o*1.03,ez-vz*o*1.03,rr*(boost?2.4:1.9)*fl*ks,PL_W,.65*end*br)}};
+// the graphics pass's halos and flares (1673_gfxships.js rshEngines), the same rule for your own ship
+rshEngines=function(C,t){const f=RSH._a,u=RSH._b,hi=RGX.q==='high';OGL.n++;
+  for(const e of W.ents){if(e.type!=='ship'||!e.alive||e.role==='limpet')continue;if(e.isPlayer&&(S.player.docked||W.dead||cam.mode==='cockpit'))continue;if(W.bridge&&e===W.bridge.f)continue;
+    const sc=e.st.radius*1.25;if(!inView(e.x,e.y,e.z,sc*3))continue;const cd=Math.hypot(e.x-cam.x,e.y-cam.y,e.z-cam.z);if(cd>sc*260)continue;
+    const m=shipMesh(meshFac(e),e.cls);if(!m||!m.eng||!m.eng.length)continue;const th=rshThrust(e,t),own=e===W.player,ka=own?Math.min(1,Math.sqrt(OGL.base/m.eng.length)):1,ks=own?OGL.size:1;
+    const c=rgb((e.isPlayer?S.player.trail:e.trail)||(e.isPlayer?FAC(e.fac).col:sideCol(e.side))),hot=mixC(c,[1,1,1],.55),fk=1+.06*Math.sin(t*37+sc);qRot(e.q,0,0,-1,f);
+    for(const en of m.eng){qRot(e.q,en[0]*sc,en[1]*sc,en[2]*sc,u);const ex=e.x+u.x,ey=e.y+u.y,ez=e.z+u.z,rr=en[3]*sc;RSH.cnt.eng++;
+      rfxCard(ex+f.x*rr*.6,ey+f.y*rr*.6,ez+f.z*rr*.6,rr*(2.6+3.4*th)*fk*ks,0,C.glow,c,(.07+.15*th)*ka,0);
+      if(th>.7)rfxCard(ex+f.x*rr*.5,ey+f.y*rr*.5,ez+f.z*rr*.5,rr*(2.5+3*th)*fk*ks,.4+sc,C.flare,hot,(th-.7)*.8*ka,0);
+      if(hi&&th>.3&&cd<sc*90&&RSH.hz.length<64)RSH.hz.push([ex,ey,ez,f.x,f.y,f.z,rr*(9+16*th)+sc*.4,rr*(2+1.6*th),(th-.3)*1.4*clamp(rr*90/cd,0,1)])}}};
 
 //@src 17_main.js
 // ============================================================ main loop
