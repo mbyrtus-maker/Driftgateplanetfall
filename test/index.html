@@ -41164,7 +41164,7 @@ function fwDraw(H,rel,t){const Pl=H.Pl;if(!Pl||!Pl.props)return;if(!Pl._fw||Pl._
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'59882b7d0c',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'fecc610010',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
@@ -55853,6 +55853,17 @@ function cvdrDraw(){const B=W.cvBr,p=W.player;if(!B||!p)return;const now=perform
 {const o=cvBrStations;cvBrStations=function(P){const L=o.apply(this,arguments);try{const B=W&&W.cvBr,D=CVDRN.s;if(cvdrOn()&&B&&B.lv===1&&D&&B.z<CVUP.pz)L.push({id:'cvbot',x:D.x,z:D.z,name:'Service drone',sub:'say hello'})}catch(e){}return L}}
 {const o=cvBrUse;cvBrUse=function(){const B=W&&W.cvBr,s=B&&!B.climb&&cvBrNear();if(s&&s.id==='cvbot'){const D=CVDRN.s;if(D)D.hop=.8;try{SFX.ping()}catch(e){}
     flash(CVDRN.says[Math.random()*CVDRN.says.length|0]);return}return o.apply(this,arguments)}}
+
+// ==== Best runs opens every time (Matt, 15 Dec 2026: "Best runs screen is broken.... oh came up now"; persistent test copy only)
+// The Trade tab's Best runs view (03_economy.js tradeHtml) lists "Traders on the lanes": every known trader carrying a load or in
+// view. A company CEO's courier trip (367_bmops.js) is a trader with no cargo (item null, load {}), and while it is in view
+// (t.live) it passed that filter, so the row's ITEMS[t.item].name threw. renderDock had already drawn the new tabs, so Best runs
+// showed as picked over the last tab's screen (the Market) until the courier docked or left view, then it "came up".
+// Now only traders carrying a known good are listed (a CEO's trip carries nothing to trade), and should the view ever fail again
+// it says so in its place instead of leaving the last screen up.
+{const o=tradersEnRoute;tradersEnRoute=function(P){const L=o.apply(this,arguments);try{return L.filter(t=>t&&t.item&&ITEMS[t.item]&&Array.isArray(t.path))}catch(e){console.error(e)}return L}}
+{const o=tradeHtml;tradeHtml=function(c,P){try{return o.apply(this,arguments)}catch(e){console.error(e);
+    return`<div class="empty">Best runs could not be worked out just now (${esc(String(e&&e.message||e))}). It refreshes every couple of seconds.</div>`}}}
 
 //@src 17_main.js
 // ============================================================ main loop
