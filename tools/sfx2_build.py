@@ -33,12 +33,13 @@ C={
  'deb':('Woosh Debris',.25,1.6,.02,.8,.12,1),
  # electric impact: shield hits; arc: lance and laser crackle
  'shdE':('ELECMisc_Impact Electric Tonal Deep',0,1.0,.002,.6,.13,0),'arc':('ELECArc_ArcDesign15',0,.9,.002,.4,.1,0),
- # afterburner: the old one-shot (kept for reference); the afterburner now uses the abLoop roar below
+ # afterburner: the old one-shot (kept for reference); the afterburner is now the engine bed turned up (1655_sfx2.js)
  'jet':('AEROJet_Blast Off Clean',5.0,2.2,.15,1.0,.12,1),
 }
 # (Matt, 15 Dec 2026: "afterburner sounds like a whooshing sound rather than thrusting sound and the guns sound like pop guns")
 # seamless loops: key: (source, start s, loop length s, crossfade s, rms, stereo)
-LOOPS={'abLoop':('AEROJet_Unidentified Encounter',16.0,7.5,1.0,.2,1)}
+# no loops: the jet roar for the afterburner was dropped (Matt, 15 Dec 2026: "It just needs to be the normal engine thrusters amped up")
+LOOPS={}
 # the pilot's cannon: a built shot, layered from cuts: (source, start s, length s, level)
 GUN=[('WEAPWhip_WHIP Snap Crack',.13,.12,.35),('GORESplt_Gore Designed Transient Heavy',0,.14,.55),('EXPLDsgn_Explosion Small Blast',0,.32,.6)]
 GUNV={'gunP1':1.0,'gunP2':.92,'gunP3':1.08}
