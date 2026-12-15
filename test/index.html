@@ -41164,7 +41164,7 @@ function fwDraw(H,rel,t){const Pl=H.Pl;if(!Pl||!Pl.props)return;if(!Pl._fw||Pl._
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'7ff6f997d8',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'1df8e4b713',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
@@ -53459,6 +53459,764 @@ function mclRock(sid){const s=S.sectors[sid];if(!s)return false;if((s.ast||[]).s
   // nothing to mine here: the player's bases keep their miners docked (their rosters are hidden from this pass); the rest fly as before
   const R=S.mrs||{},held=[];for(const key in R){const ro=R[key];if(ro&&ro.sid===W.sid&&ro.f==='player'){held.push(ro);ro.sid='\u0000'+ro.sid}}
   try{return o.apply(this,arguments)}finally{for(const ro of held)ro.sid=ro.sid.slice(1)}}}
+
+// ==== Graphics polish: the people (Matt, 15 Dec 2026: "do a pass on all the people figures and robots please")
+// A look pass on the walk's skinned people (895_walkpeople.js) and the bridge crews (901_bridgecrew.js), the persistent copy
+// only. Nobody's place, use point, route, collision or act changes; only how a body is built, dressed and moved.
+//  - who a person is: one seed (the hair's, 1008_hair.js: a named pilot by name, a person of a place by the place and their
+//    slot) picks a skin tone (ten), an eye colour, a build (shoulders, arms, legs, hands, head) and a wardrobe
+//  - the build: the kit's two heroic bodies are slimmed per person through the rig (shoulder joints drawn in, arms and legs
+//    thinner, smaller hands, a slightly larger head), so a room is not a row of the same two bodybuilders
+//  - clothes by role, painted by the people's shader from where a point lies on the rest pose (as 940_suits.js paints suits):
+//    civilians in an open jacket over a shirt, a zipped jacket, a short-sleeved shirt, a long coat or dungarees, in muted
+//    colours of their people; bar staff in a shirt with rolled sleeves under an apron; shopkeepers bare-headed in a work vest
+//    and a waist apron; officers in a dark uniform with their power's piping, shoulder boards, cuff rings and a trouser
+//    stripe. Suits (crew, guards, pilots, the Unbound) are 940's, untouched
+//  - faces: eyes with a white, an iris and a pupil instead of a dark blob, and a lip tint
+//  - light: on Medium and High a figure's lit colour rolls off above .62, so pale skin and bright cloth no longer glow in the
+//    bloom (lit chest units and visors still do)
+//  - movement, on top of the clips: everybody breathes, shifts their weight and looks about on their own clock, and looks at
+//    you when you come close; standing people hold their arms nearer the body and take up stances by turns (hands on hips,
+//    arms crossed, hands behind the back, a look at a datapad); talkers pair up, take turns, face and nod; bar staff lean on
+//    the bar, reach for a glass and work the taps; someone at a console types, stops and reads; a mechanic with no console in
+//    front kneels to the job; another pilot's figure waves when you walk up; every loop runs at a person's own rate
+// PPX.on=false (or ?people2=0) puts everything back. Low keeps the roll-off off; the rest applies on every Graphics setting.
+const PPX={on:true,look:true,anim:true,build:true,eyes:true,roll:.62,n:0,ik:0,err:0,
+  SKIN:[[.95,.79,.68],[.9,.72,.58],[.85,.65,.5],[.78,.58,.43],[.7,.5,.36],[.6,.42,.3],[.5,.34,.24],[.4,.27,.19],[.31,.21,.15],[.87,.7,.6]],
+  IRIS:[[.3,.19,.1],[.24,.15,.08],[.36,.26,.12],[.2,.34,.24],[.2,.32,.5],[.28,.32,.38],[.2,.13,.08]],
+  W:{halcyon:{top:[[.74,.77,.8],[.5,.62,.7],[.26,.46,.52],[.2,.29,.42],[.62,.67,.6],[.78,.74,.66]],shirt:[[.8,.82,.84],[.6,.72,.76],[.26,.32,.42]],leg:[[.22,.26,.33],[.4,.44,.5],[.16,.18,.22],[.56,.57,.56]]},
+    varkesh:{top:[[.5,.27,.18],[.36,.2,.16],[.58,.45,.22],[.24,.22,.2],[.42,.15,.16],[.5,.4,.3]],shirt:[[.7,.62,.5],[.3,.26,.24],[.6,.4,.22]],leg:[[.2,.18,.17],[.33,.27,.2],[.14,.14,.15],[.4,.3,.22]]},
+    ostrova:{top:[[.3,.22,.38],[.2,.2,.3],[.44,.36,.54],[.16,.24,.3],[.5,.48,.58],[.26,.18,.26]],shirt:[[.66,.62,.74],[.4,.34,.5],[.74,.74,.78]],leg:[[.16,.15,.22],[.27,.24,.34],[.12,.12,.15],[.38,.36,.44]]},
+    other:{top:[[.27,.31,.38],[.33,.36,.25],[.5,.27,.18],[.15,.2,.33],[.6,.48,.2],[.5,.48,.44],[.16,.36,.38],[.42,.15,.18],[.17,.18,.21]],shirt:[[.76,.72,.64],[.6,.62,.64],[.3,.34,.4],[.5,.56,.6]],leg:[[.2,.22,.28],[.3,.27,.22],[.14,.15,.17],[.4,.4,.38],[.24,.3,.26]]}},
+  BOOT:[[.08,.08,.09],[.2,.13,.09],[.17,.17,.19],[.3,.24,.18]],
+  // stances (wrists from the chest, the body's frame: +x the person's left, +z ahead; pole: the elbows' pull)
+  ST:{hips:{L:[.215,-.33,.0],R:[-.215,-.33,.0],pole:[1,-.25,-.75],hf:[-.3,-.75,.58],hp:[-.9,.1,-.3]},cross:{L:[-.13,-.2,.21],R:[.115,-.245,.185],pole:[.6,-1,.05],hf:[-.92,.3,-.05],hp:[.1,.1,-1],hfR:[.95,.12,-.1],hpR:[0,.25,-1]},
+    rest:{L:[.045,-.41,-.135],R:[-.045,-.39,-.135],pole:[1,-.3,-.5]},pad:{L:[.07,-.17,.27],pole:[.5,-1,-.1]},hip1:{R:[-.2,-.335,.035],pole:[1,-.25,-.75]},
+    wave:{R:[-.3,.3,.12],pole:[1,-.6,-.2]}},
+  add:.1,leg:.11,up:.05,sway:.022,breath:.012,lookR:4.2,lookMax:1.05,ease:4.5,turn:5.5,
+  bar:{reach:.2,top:1.2,lean:.16}};
+try{if(/[?&]people2=0/.test(location.search))PPX.on=false}catch(e){}
+function ppOn(){return PPX.on&&typeof WKP==='object'&&WKP.ready&&!WKP.err}
+const ppFr=v=>v-Math.floor(v),ppR=(s,k)=>ppFr(Math.sin((s%100003)*.0137+k*12.9898)*43758.5453);
+// ---- who: the person's spec, from their seed
+function ppSeed(F,n){const L=F.L;if(L.hs!=null)return L.hs>>>0;return prHash('pp'+(n&&n.name||'')+(F.ph||0)+':'+L.style+L.role+L.vi)}
+function ppKindOf(L,s){const r=L.role;if(L.vend)return 6;if(r==='bar')return L.dealer?3:4;if(r==='officer')return 5;if(r!=='civ')return 0;
+  const k=ppR(s,1);return k<.26?1:k<.44?8:k<.62?2:k<.8?3:7}
+function ppSpec(F,n){const L=F.L;if(L._pp&&L._ppOn===PPX.on)return L._pp;const s=ppSeed(F,n),W=PPX.W[L.style]||PPX.W.other,pick=(a,k)=>a[Math.floor(ppR(s,k)*a.length)%a.length],
+    plain=!!(L.kit||L.style==='militia'||(typeof sgKit==='function'&&sgKit(L))),kind=plain?0:ppKindOf(L,s),C=L.C||[.9,.7,.3];
+  const sp={s,kind,v:ppR(s,2)<.5?0:1,iris:pick(PPX.IRIS,3),rate:.84+.32*ppR(s,4),ph:ppR(s,5)*40,
+    // the build: shoulders, arm and leg thickness, hands, head (the second body is the woman's)
+    b:{sh:.86+.1*ppR(s,6),arm:.8+.16*ppR(s,7),leg:.88+.1*ppR(s,8),hand:.86+.06*ppR(s,9),head:1.04+.05*ppR(s,10)},
+    cyc:19+14*ppR(s,11),stn:Math.floor(ppR(s,12)*97)};
+  if(kind){let A=pick(W.top,13),B=pick(W.shirt,14),T=pick(W.leg,15),Cc=mixC(scaleC(C,.72),A,.25);
+    if(kind===4){A=ppR(s,16)<.5?[.74,.73,.7]:[.2,.21,.25];B=ppR(s,17)<.5?[.16,.16,.19]:mixC([.3,.2,.14],scaleC(C,.5),.35);T=[.15,.15,.18]}
+    else if(kind===5){A=mixC(mixC(L.B||[.2,.2,.3],[.1,.1,.14],.55),[.16,.17,.22],.35);B=mixC(A,[.75,.75,.78],.5);T=scaleC(A,.82);Cc=mixC(scaleC(C,.78),[.8,.72,.5],.2)}
+    else if(kind===6){A=pick(W.shirt,13);B=mixC([.24,.22,.2],pick(W.top,14),.35);Cc=[.34,.26,.18];T=pick(W.leg,15)}
+    else if(kind===3&&L.dealer){A=[.13,.12,.15];B=[.3,.28,.3];T=[.1,.1,.12]}
+    else if(kind===7){B=pick(W.top,14);T=B;A=pick(W.shirt,13)}
+    if(Math.hypot(A[0]-T[0],A[1]-T[1],A[2]-T[2])<.1)T=scaleC(T,.62);
+    {const K=L.S,sk=c=>Math.hypot(c[0]-K[0],c[1]-K[1],c[2]-K[2])<.24||(c[0]>c[1]+.06&&c[1]>c[2]+.04&&c[0]>.5&&c[0]-c[2]<.4);if(sk(B))B=kind===4||kind===6?scaleC(B,.5):[.72,.74,.78];if(sk(A))A=mixC(A,[.2,.24,.32],.6)}
+    Object.assign(sp,{A,B,T,C:Cc,boot:pick(PPX.BOOT,18),belt:ppR(s,19)<.5?[.1,.1,.11]:[.26,.17,.1]})}
+  L._ppOn=PPX.on;return L._pp=sp}
+// the seed and the skin tone are set as a person is cast (the bridge crew as theirs is made)
+function ppDress(L,s){if(!PPX.on||!L||L._ppS)return;L._ppS=1;L.S0=L.S;L.S=PPX.SKIN[Math.floor(ppR(s>>>0,0)*PPX.SKIN.length)%PPX.SKIN.length]}
+{const o=iwCast;iwCast=function(H,n,i){const f=o.apply(this,arguments);try{if(f&&f.L){const L=f.L,R=(H.Pl&&H.Pl.rooms&&H.Pl.rooms[n.room])||{},rm=String(n.room||'');
+      // a shopkeeper behind their own counter serves bare-headed, in shop clothes
+      if(L.role==='crew'&&!n.path&&!L.kit&&!n.name&&/^(gunshop|kitshop|gearshop|outfit)/.test(rm)&&!(H.site&&H.site.def&&H.site.def.combat))L.vend=1;
+      if(L.role==='bar'&&/backroom|black/.test(rm))L.dealer=1;
+      ppDress(L,ppSeed(f,n))}}catch(e){PPX.err++}return f}}
+{const o=brCrewLiv;brCrewLiv=function(F,i){const C=o.apply(this,arguments);try{if(C&&C.L&&PPX.on){ppDress(C.L,ppSeed(C,null));_ppCtx={F:C,n:null,br:1,t:W.t||0,sp:ppSpec(C,null)}}}catch(e){}return C}}
+{const o=wpHelm;wpHelm=function(L){if(L&&L.vend&&PPX.on)return false;return o.apply(this,arguments)}}
+{const o=wpParts;wpParts=function(L){const p=o.apply(this,arguments);if(!PPX.on||!PPX.look||!L||!L._pp||!L._pp.kind)return p;const k=L._pp.kind,q=p.filter(x=>x==='body'||x==='pants'||x==='boots'||x==='hair'||x==='hairlong');
+  if(k!==2)q.push('jacket');if(k===5)q.push('pads');if(k===6)q.push('vest');return q}}
+// ---- the shader: the wardrobe, the eyes and the roll-off, added to the people's program as it is compiled
+const PP_FS=`uniform vec4 uPw,uPe,uPf;uniform vec3 uPa,uPb,uPc,uPk,uPi;
+vec3 ppPaint(vec3 c){
+  vec3 p=vO,n=normalize(vON+1e-5);float ax=abs(p.x),sx=p.x>=0.?1.:-1.,ox=n.x*sx,pel=uSj.x,nek=uSj.y,kne=uSj.z,hx=uSj.w,chs=mix(pel,nek,.62),k=uPw.x,v=uPw.y,fr=step(.2,n.z),elb=hx*.63;
+  if(uPw.w>.5){
+    if(suR(7.)){float d=length(vec2(ax-uPe.x,p.y-uPe.y))/uPe.w;vec3 e=vec3(.6,.58,.56);if(d<.68)e=uPi*(d>.56?.5:1.);if(d<.3)e=vec3(.03);
+      if(length(vec2(ax-uPe.x-uPe.w*.14*sx*sx,p.y-uPe.y-uPe.w*.16))/uPe.w<.1)e=vec3(.85);e*=1.-.45*smoothstep(.25,.75,(p.y-uPe.y)/uPe.w);return e;}
+    if(suR(0.)&&n.z>.35&&p.z>uPf.y&&abs(p.y-uPf.x)<.0085*(1.-ax/.03)&&ax<.03)c=mix(c,c*vec3(.86,.6,.58),.6);
+  }
+  if(k<.5)return c;
+  vec3 A=uPa,B=uPb,C=uPc,K=uPk;
+  bool open=k<1.5,tee=abs(k-2.)<.5,coat=abs(k-3.)<.5,apr=abs(k-4.)<.5,off=abs(k-5.)<.5,ven=abs(k-6.)<.5,dun=abs(k-7.)<.5,zip=abs(k-8.)<.5;
+  if(suR(1.)){vec3 o=A;float t=clamp((p.y-pel-.1)/(nek-pel-.1),0.,1.);
+    if(open||coat){float w=mix(.018,.085,t*t);if(fr>.5&&ax<w)o=B*(.9+.1*step(.006,ax));else if(fr>.5&&ax<w+.012)o=A*.72;if(coat&&fr>.5&&abs(ax-.1)<.004&&p.y<chs-.02)o=A*.8;}
+    if(zip){if(fr>.5&&ax<.006)o=A*.55;if(fr>.5&&p.y>chs-.005&&p.y<chs+.045)o=mix(B,C,v);if(p.y>nek-.06)o=A*.8;}
+    if(tee){if(v>.5&&fr>.5&&p.y>chs-.01&&p.y<chs+.03)o=B;if(p.y>nek-.022&&ax<.09)o=A*.75;}
+    if(apr){if(n.z>.25&&ax<.15&&p.y<chs+.04)o=B*(1.-.25*suBand(p.y,pel+.1,pel+.107)*step(ax,.1));else if(n.z>.1&&p.y>=chs+.04&&abs(ax-.062-.05*(p.y-chs))<.013)o=B*.8;else if(p.y<pel+.135&&p.y>pel+.105)o=B*.7;}
+    if(off){float fx=p.x-.052;if(fr>.5&&abs(fx)<.0055)o=C;if(fr>.5&&p.x<.04&&p.x>.018&&fract((p.y-pel)/.075)<.2&&p.y<chs+.07)o=C*1.05;
+      if(fr>.5&&p.x<-.045&&p.x>-.115&&p.y>chs+.012&&p.y<chs+.048)o=mod(floor((p.x+.115)/.0175),2.)<.5?C:B;if(p.y<pel+.12&&p.y>pel+.085)o=vec3(.08,.08,.09);if(p.y<pel+.12&&p.y>pel+.085&&fr>.5&&ax<.02)o=C;}
+    if(ven){if(fr>.5&&ax<.02)o=A*.9;else if(n.z>-.5||ax<.16)o=A;}
+    if(dun){if(n.z>.2&&ax<.115&&p.y<chs+.03)o=B*(1.-.2*suBand(p.y,chs-.06,chs-.053));else if(abs(ax-.082)<.016&&p.y>=chs+.03)o=B*.9;else if(p.y<pel+.16)o=B;
+      if(n.z>.2&&abs(ax-.082)<.012&&abs(p.y-chs-.03)<.012)o=C;}
+    return o;}
+  if(suR(9.)){vec3 o=A;
+    if(tee&&ax>elb-.1)return K;
+    if(tee&&ax>elb-.118)o=A*.78;
+    if((apr||ven)&&ax>elb+.02)return K;
+    if((apr||ven)&&ax>elb-.012)o=A*.8;
+    if(off&&(suBand(ax,hx-.13,hx-.116)+suBand(ax,hx-.1,hx-.086))>.5)o=C;
+    if(zip&&v>.5&&n.y>.8)o=C*.9;
+    if(dun&&ax>elb+.02&&v>.5)return K;
+    if(coat&&ax>hx-.11)o=A*.75;
+    return o;}
+  if(suR(5.)){
+    if(ax>.3){if(tee||apr||ven||(dun&&v>.5))return K;return off?A:open||coat?A*.75:c;}
+    if(p.y-pel>.052){if(coat)return A*.9;if(dun)return B;if(apr)return B*.7;return c;}
+    if(coat&&!(n.z>.3&&ax<.02))return A*.92;return c;}
+  if(suR(6.)){if(tee)return ax<.07&&v<.5?K:A*.75;if(off)return ax<.035&&n.z>.3?C:A;if(coat)return A*.8;if(zip)return A*.8;return B;}
+  if(suR(2.)){vec3 o=c;
+    if(coat&&p.y>pel-.27&&!(n.z>.3&&ax<.022&&p.y<pel-.04))o=A*(p.y<pel-.25?.7:.92);
+    if(apr&&n.z>.15&&p.y>kne+.1&&ox<.55)o=B*(p.y<kne+.115?.75:1.);
+    if(ven&&p.y>pel-.25&&(n.z>-.1)){o=C;if(p.y<pel-.235)o=C*.7;if(n.z>.3&&abs(ax-.09)<.045&&p.y>pel-.19&&p.y<pel-.08)o=C*(p.y>pel-.092?.65:.85);}
+    if(off&&ox>.94)o=C*.9;
+    if(dun&&n.z>.3&&abs(ax-.1)<.04&&suBand(p.y,pel-.2,pel-.1)>.5)o=c*(p.y>pel-.108?.7:.88);
+    return o;}
+  if(suR(11.)&&off){vec3 o=A*1.25;if(n.y>.6&&abs(ax-.165)<.012)o=C;return o;}
+  if(suR(10.)&&ven){vec3 o=B;if(n.z>.2&&abs(ax-.09)<.04&&suBand(p.y,chs-.1,chs-.01)>.5)o=B*(p.y>chs-.02?.6:.82);if(n.z>.3&&ax<.012)o=B*.6;return o;}
+  return c;}
+`;
+{const o=wpInit;wpInit=function(){if(WKP.gl)return WKP.gl;const p0=program;let hit=0;
+  program=function(vs,fs,at){try{const a='vec3 c=suPaint(vC.rgb)*uTint;',b='vec3 col=mix(lit,c,max(vC.a,suE))+uEm;';
+      if(typeof fs==='string'&&fs.indexOf(a)>=0&&fs.indexOf(b)>=0&&fs.indexOf('ppPaint')<0){fs=fs.replace('void main(){',PP_FS+'void main(){').replace(a,'vec3 c=ppPaint(suPaint(vC.rgb))*uTint;')
+          .replace(b,b+'if(uPw.z>0.&&suE<.01){vec3 ph=max(col-vec3(uPw.z),0.);col-=ph*.72;}');hit=1}}catch(e){}
+    return p0(vs,fs,at)};
+  let g;try{g=o.apply(this,arguments)}finally{program=p0}
+  try{PPX.sh=!!(hit&&g&&g.P.u.uPw);if(g)for(const bd of g.B){const b=bd.b,P=new Float32Array(WKP.buf,WKP.o0+b.P,b.nv*3),R=new Uint8Array(WKP.buf,WKP.o0+b.R,b.nv);let x=0,y=0,z=0,c=0,y0=9,y1=-9,zf=-9;
+      for(let i=0;i<b.nv;i++){if(R[i]===7&&P[i*3]>0){x+=P[i*3];y+=P[i*3+1];z+=P[i*3+2];c++;y0=Math.min(y0,P[i*3+1]);y1=Math.max(y1,P[i*3+1])}if(R[i]===0&&P[i*3+2]>zf)zf=P[i*3+2]}
+      bd.eye=c?[x/c,y/c,z/c,Math.max(.004,(y1-y0)/2)]:[.03,1.66,.1,.012];bd.zf=zf}}catch(e){PPX.err++}
+  return g}}
+const _ppC=new Float32Array(3);
+{const o=wpPal;wpPal=function(F,out){const r=o.apply(this,arguments);try{const g=WKP.gl,u=g&&g.P&&g.P.u;if(!u||!u.uPw)return r;
+    const on=PPX.on&&PPX.look&&F&&F.L,bd=WKP._bd||g.B[0],lowq=typeof RGX==='object'&&RGX.q==='low',roll=PPX.on&&!lowq?PPX.roll:0;
+    if(!on){G.uniform4f(u.uPw,0,0,roll,0);return r}
+    const sp=ppSpec(F,_ppN),e=bd.eye||[.03,1.66,.1,.012],put=(i,c)=>{out[i*3]=c[0];out[i*3+1]=c[1];out[i*3+2]=c[2]};
+    G.uniform4f(u.uPw,sp.kind,sp.v,roll,PPX.eyes?1:0);G.uniform4f(u.uPe,e[0],e[1],e[2],e[3]);G.uniform4f(u.uPf,bd.b.W.Head[1]-.004,(bd.zf||.12)-.035,0,0);G.uniform3fv(u.uPi,sp.iris);G.uniform3fv(u.uPk,F.L.S);
+    if(sp.kind){put(1,sp.A);put(9,sp.A);put(2,sp.T);put(3,sp.boot);put(4,F.L.S);put(5,sp.belt);put(6,sp.B);put(10,sp.B);put(11,sp.A);
+      G.uniform3fv(u.uPa,sp.A);G.uniform3fv(u.uPb,sp.B);G.uniform3fv(u.uPc,sp.C);if(u.uSa)G.uniform3fv(u.uSa,sp.T)}
+    PPX.n++}catch(e){PPX.err++}return r}}
+// ---- movement on top of the clips
+let _ppCtx=null,_ppN=null,_ppH=null,_ppO=null,_ppTalk=null,_ppT=0,_ppPad=[];
+const _ppR=new Float32Array(9),_ppP=[0,0,0],_ppIK={L:null,R:null,pole:null},_ppv=[0,0,0],_ppv2=[0,0,0];
+const PP_TREE={};
+function ppTree(k){if(PP_TREE[k])return PP_TREE[k];const N=WKP.H.bones,ix=a=>a.map(x=>N.indexOf(x)).filter(i=>i>=0),arm=s=>['upperarm'+s,'lowerarm'+s,'hand'+s];
+  const T={head:['Head'],neck:['neck_01','Head'],chest:['spine_02','spine_03','neck_01','Head','clavicle_l','clavicle_r'].concat(arm('_l'),arm('_r')),armL:arm('_l'),armR:arm('_r'),legL:['thigh_l','calf_l','foot_l','ball_l'],legR:['thigh_r','calf_r','foot_r','ball_r'],footL:['foot_l','ball_l'],footR:['foot_r','ball_r'],up:['spine_01','spine_02','spine_03','neck_01','Head','clavicle_l','clavicle_r'].concat(arm('_l'),arm('_r'))};
+  for(const q in T)PP_TREE[q]=ix(T[q]);PP_TREE.i={};for(const nm of N)PP_TREE.i[nm]=N.indexOf(nm);return PP_TREE[k]}
+function ppRy(a){const c=Math.cos(a),s=Math.sin(a),R=_ppR;R[0]=c;R[1]=0;R[2]=s;R[3]=0;R[4]=1;R[5]=0;R[6]=-s;R[7]=0;R[8]=c;return R}
+function ppRx(a){const c=Math.cos(a),s=Math.sin(a),R=_ppR;R[0]=1;R[1]=0;R[2]=0;R[3]=0;R[4]=c;R[5]=-s;R[6]=0;R[7]=s;R[8]=c;return R}
+function ppRz(a){const c=Math.cos(a),s=Math.sin(a),R=_ppR;R[0]=c;R[1]=-s;R[2]=0;R[3]=s;R[4]=c;R[5]=0;R[6]=0;R[7]=0;R[8]=1;return R}
+function ppTurn(bd,S,tree,R,piv){const Wd=_wpW,p=_ppP,m=Wd[piv];p[0]=m[12];p[1]=m[13];p[2]=m[14];for(const i of ppTree(tree)){wpRotAbout(Wd[i],R,p);wpM(S.subarray(i*16,i*16+16),Wd[i],bd.ibm[i])}}
+const ppSm=k=>{k=k<0?0:k>1?1:k;return k*k*(3-2*k)};
+// a window inside a cycle: 0 outside, easing to 1 inside [a,b] (of the cycle's length P)
+function ppWin(u,a,b,e){e=e||.7;return ppSm((u-a)/e)*ppSm((b-u)/e)}
+// the prop a standing person faces (a bar, a console, a counter), and how far its near face is
+function ppFront(H,n){if(n._ppF!==undefined&&n._ppFP===H.Pl)return n._ppF;n._ppFP=H.Pl;let best=null,bd=9;const fx=Math.sin(n.yaw||0),fz=Math.cos(n.yaw||0);
+  for(const p of H.Pl.props||[]){if(Math.abs((p.y||0)-(n.y||0))>1)continue;const dx=p.x-n.x,dz=p.z-n.z,d=Math.hypot(dx,dz);if(d>3.2)continue;const f=dx*fx+dz*fz,s=Math.abs(dx*fz-dz*fx);
+    if(f<.1||f>1.7)continue;const half=p.k==='bar'?((p.a&&p.a.len)||4)/2:p.k==='console'?.9:p.k==='desk'?1.1:.7;if(s>half)continue;if(f<bd){bd=f;best={k:p.k,f}}}
+  return n._ppF=best}
+// talkers in pairs: the nearest other standing talker within 3.2 m
+function ppTalkMap(H){const M=new Map(),L=(H.Pl.npc||[]).filter(n=>n.fig&&!n.path&&!n.fall&&!n.fig.sit&&(n.fig.act==='talk'||n.fig.act==='listen'));
+  L.forEach((a,i)=>{let b=null,bd=3.2;L.forEach(q=>{if(q===a||Math.abs((q.y||0)-(a.y||0))>1)return;const d=Math.hypot(q.x-a.x,q.z-a.z);if(d<bd&&d>.3){bd=d;b=q}});if(b){const j=L.indexOf(b);M.set(a,{o:b,seed:Math.min(i,j)*5.13+Math.max(i,j)*2.71,first:i<j})}});return M}
+function ppCalm(act,F,n){return!(n&&n.fall)&&act!=='die'&&act!=='knockdown'&&act!=='getup'&&act!=='stagger'&&act!=='blinded'&&act!=='aim'&&act!=='raise'&&act!=='aimfire'&&act!=='crouch'}
+{const o=wpChoose;wpChoose=function(n,F,t){let s=o.apply(this,arguments);_ppN=n;_ppCtx=null;if(!ppOn()||!F||!F.L)return s;
+  try{const sp=ppSpec(F,n),act=F.act,H=_ppH,C=_ppCtx={F,n,t,sp,c:s.c,stand:false};if(!PPX.anim||!s||!ppCalm(act,F,n))return s;
+    const armed=!!F._armed,sit=s.c.indexOf('Sitting')===0,walk=s.c==='Walk_Loop'||s.c==='Walk_Formal_Loop'||s.c==='Jog_Fwd_Loop';C.sit=sit;C.walk=walk;C.armed=armed;
+    if(!sit&&!walk&&!armed&&act!=='carry'){C.stand=true;const u=t+sp.ph;
+      if(act==='wave'){s={c:'Idle_Loop',t:s.t,loop:true}}
+      else if(act==='talk'||act==='listen'){const pr=H&&_ppTalk?_ppTalk.get(n):null;if(pr){const T=PPX.turn,q=t+pr.seed,k=Math.floor(q/T),f=(q-k*T)/T,mine=((k&1)===0)===pr.first;C.pair=pr;C.listen=!mine;s={c:mine&&f<.82?'Idle_Talking_Loop':'Idle_Loop',t:s.t,loop:true}}}
+      else if(act==='bar'){const P=16+6*ppR(sp.s,20),q=((u%P)+P)%P;C.bar=H&&n?ppFront(H,n):null;C.q=q;C.P=P;
+        if(q>4&&q<6.4)s={c:'Interact',t:q-4,loop:true};else if(q>10&&q<10.83)s={c:'PickUp_Table',t:q-10,loop:false};else s={c:'Idle_Loop',t:s.t,loop:true}}
+      else if(act==='work'){const P=11+5*ppR(sp.s,21),q=((u%P)+P)%P,fr=H&&n?ppFront(H,n):null;C.q=q;C.P=P;C.work=1;
+        if(!fr&&F.L.role==='crew'){C.kneel=1;s=q<P-3.2?{c:'Fixing_Kneeling',t:t+sp.ph,loop:true}:{c:'Idle_Loop',t:s.t,loop:true}}
+        else if(q>P-3.4)s={c:'Idle_Loop',t:s.t,loop:true}}}
+    if(s.loop&&(s.c==='Idle_Loop'||s.c==='Sitting_Idle_Loop'||s.c==='Idle_Talking_Loop'||s.c==='Sitting_Talking_Loop'||s.c==='Pistol_Idle_Loop'))s={c:s.c,t:s.t*sp.rate+sp.ph,loop:true};
+    C.c=s.c}catch(e){PPX.err++}return s}}
+// the build: the rig's own offsets and scales, for the length of one pose
+const PP_BLD=[['upperarm_l','t','sh'],['upperarm_r','t','sh'],['upperarm_l','s','arm'],['upperarm_r','s','arm'],['thigh_l','s','leg'],['thigh_r','s','leg'],['hand_l','u','hand'],['hand_r','u','hand'],['Head','u','head']];
+function ppBuild(bd,sp,fem){const b=bd.b.bones,I=ppTree('head')&&PP_TREE.i,sv=[];for(const[nm,w,key]of PP_BLD){const B=b[I[nm]];if(!B)continue;let k=sp.b[key];if(fem){if(key==='sh')k=Math.min(1,k+.06);if(key==='arm')k=Math.min(1,k+.08)}
+    if(w==='t'){sv.push([B,'t',B.t]);B.t=[B.t[0]*k,B.t[1]*k,B.t[2]*k]}else{const s0=B.s,was=sv.find(q=>q[0]===B&&q[1]==='s');if(!was)sv.push([B,'s',s0]);B.s=w==='s'?[s0[0]*k,s0[1],s0[2]*k]:[s0[0]*k,s0[1]*k,s0[2]*k]}}
+  return sv}
+function ppHandAt(side,ch,o){const w=_wpW[PP_TREE.i[side==='L'?'hand_l':'hand_r']];o[0]=w[12]-ch[12];o[1]=w[13]-ch[13];o[2]=w[14]-ch[14];return o}
+function ppHandTurn(bd,S,sd,fing,palm,e){const N=WKP.H.bones,nm=sd>0?'hand_l':'hand_r',ih=N.indexOf(nm),w=_wpW[ih],o=ih*16,j=bd.W[nm],D=suBasis(fing,palm),R0=suBasis([sd,0,0],[0,-1,0]),T=[];
+  for(let c=0;c<3;c++)for(let r=0;r<3;r++)T[c*3+r]=D[0][r]*R0[0][c]+D[1][r]*R0[1][c]+D[2][r]*R0[2][c];
+  const m=S.subarray(o,o+16),k=Math.cbrt(Math.abs(m[0]*(m[5]*m[10]-m[6]*m[9])-m[4]*(m[1]*m[10]-m[2]*m[9])+m[8]*(m[1]*m[6]-m[2]*m[5])))||1,B=[];
+  // blend from the hand as posed, then square it up again
+  for(let c=0;c<3;c++)for(let r=0;r<3;r++)B[c*3+r]=m[c*4+r]/k*(1-e)+T[c*3+r]*e;
+  const nz=(a,i)=>{const l=Math.hypot(a[i],a[i+1],a[i+2])||1;a[i]/=l;a[i+1]/=l;a[i+2]/=l};nz(B,0);let d=B[0]*B[3]+B[1]*B[4]+B[2]*B[5];B[3]-=B[0]*d;B[4]-=B[1]*d;B[5]-=B[2]*d;nz(B,3);
+  const cx=B[1]*B[5]-B[2]*B[4],cy=B[2]*B[3]-B[0]*B[5],cz=B[0]*B[4]-B[1]*B[3],sg=(cx*B[6]+cy*B[7]+cz*B[8])<0?-1:1;B[6]=cx*sg;B[7]=cy*sg;B[8]=cz*sg;
+  for(let c=0;c<3;c++)for(let r=0;r<3;r++)S[o+c*4+r]=B[c*3+r]*k;S[o+3]=S[o+7]=S[o+11]=0;S[o+15]=1;for(let r=0;r<3;r++)S[o+12+r]=w[12+r]-k*(B[r]*j[0]+B[3+r]*j[1]+B[6+r]*j[2])}
+function ppReach(bd,S,ch,st,e,sc){if(e<=.002)return;const ik=_ppIK;ik.pole=st.pole;ik.L=ik.R=null;
+  for(const sd of['L','R']){const t=st[sd];if(!t)continue;const c=ppHandAt(sd,ch,sd==='L'?_ppv:_ppv2);ik[sd]=[c[0]+(t[0]*sc-c[0])*e,c[1]+(t[1]-c[1])*e,c[2]+(t[2]*sc-c[2])*e]}
+  wpIK(bd,ik,S);PPX.ik++;
+  if(st.hf)try{for(const sd of[1,-1]){if(!st[sd>0?'L':'R'])continue;const f=sd<0&&st.hfR?st.hfR:[st.hf[0]*sd,st.hf[1],st.hf[2]],p=sd<0&&st.hpR?st.hpR:[st.hp[0]*sd,st.hp[1],st.hp[2]];ppHandTurn(bd,S,sd,f,p,e)}}catch(er){}}
+{const o=wpPose;wpPose=function(bd,s,p,k,ik){const C=_ppCtx;_ppCtx=null;if(!C||!ppOn())return o.apply(this,arguments);
+  let sv=null,S;const g=WKP.gl,fem=g?g.B.indexOf(bd)===1:false;
+  try{if(PPX.build)try{sv=ppBuild(bd,C.sp,fem)}catch(e){sv=null}S=o.apply(this,arguments)}finally{if(sv)for(const q of sv)q[0][q[1]]=q[2]}
+  if(!PPX.anim||!S)return S;
+  try{const F=C.F,n=C.n,sp=C.sp,t=C.t,I=ppTree('head')&&PP_TREE.i,ch=_wpW[I.spine_03],u=t+sp.ph,act=F.act,H=_ppH,o2=n&&_ppO?_ppO.get(n):null;
+    // a bridge crew member: breath and a glance across the consoles
+    if(C.br){ppTurn(bd,S,'neck',ppRy(.16*Math.sin(u*.23)+.1*Math.sin(u*.61+1)),I.neck_01);ppTurn(bd,S,'head',ppRx(.05+.04*Math.sin(u*.37)),I.Head);return S}
+    if(!ppCalm(act,F,n))return S;
+    const stand=C.stand&&!ik,calmArms=stand||(C.walk&&!C.armed&&!ik&&act!=='carry');
+    // the kit's idle stands wide and hunched, ready for a fight: the feet come in and the back straightens
+    if(stand&&(C.c==='Idle_Loop'||C.c==='Idle_Talking_Loop')){const a=PPX.leg;ppTurn(bd,S,'legL',ppRz(-a),I.thigh_l);ppTurn(bd,S,'footL',ppRz(a),I.foot_l);ppTurn(bd,S,'legR',ppRz(a),I.thigh_r);ppTurn(bd,S,'footR',ppRz(-a),I.foot_r);ppTurn(bd,S,'up',ppRx(-PPX.up),I.spine_01)}
+    // breath and weight, from the waist up
+    if(stand||C.sit&&!ik){const sw=C.sit?.4:1;ppTurn(bd,S,'chest',ppRz(PPX.sway*sw*Math.sin(u*.31)+PPX.sway*.5*sw*Math.sin(u*.83+2)),I.spine_02);ppTurn(bd,S,'chest',ppRx(PPX.breath*Math.sin(u*1.35)+(C.work&&!C.kneel?.05:0)),I.spine_02)}
+    // the arms hang nearer the body than the kit's wide stance
+    if(calmArms&&C.c!=='PickUp_Table'&&C.c!=='Interact'&&C.c!=='Fixing_Kneeling'){const a=PPX.add*(C.walk?.6:1)*(C.c==='Idle_Talking_Loop'?.5:1);ppTurn(bd,S,'armL',ppRz(-a),I.upperarm_l);ppTurn(bd,S,'armR',ppRz(a),I.upperarm_r)}
+    // where the head turns: about on its own clock, to the talk's other half, to you when you are close
+    let ly=0,lp=0,pad=0;
+    if(PPX.look){ly=.3*Math.sin(u*.21)+.16*Math.sin(u*.53+1.3)+.07*Math.sin(u*1.1+.4);lp=.05*Math.sin(u*.4+2);
+      if(C.armed){ly=.5*Math.sin(u*.17)+.12*Math.sin(u*.43)}
+      if(C.walk){ly*=.45}
+      if(C.work){ly*=.3;lp+=.16}
+      if(C.kneel&&C.c==='Fixing_Kneeling'){ly*=.2;lp=.1}
+      const face=(tx,tz,ty,w)=>{if(!o2)return;const dx=tx-o2.x,dz=tz-o2.z,d=Math.hypot(dx,dz);if(d<.25)return;const cy=Math.cos(o2.yaw),sy=Math.sin(o2.yaw),lf=dx*cy-dz*sy,fw=dx*sy+dz*cy,a=Math.atan2(lf,fw);if(Math.abs(a)>1.9)return;
+        const wy=clamp(a,-PPX.lookMax,PPX.lookMax),wp=clamp(Math.atan2(1.6*(F.sc||1)*(C.sit?.78:1)-ty,d),-.3,.4);ly+=(wy-ly)*w;lp+=(wp-lp)*w};
+      if(C.pair&&C.pair.o){const q=C.pair.o;face(q._x!==undefined?q._x:q.x,q._z!==undefined?q._z:q.z,1.6,.85);if(C.listen){const nq=u*.9,nk=ppFr(nq/3.1)<.22?Math.sin(ppFr(nq/3.1)/.22*Math.PI*2):0;lp+=.07*Math.max(0,nk)}}
+      if(H&&o2&&n&&!C.kneel){const d=Math.hypot(H.x-o2.x,H.z-o2.z),dy=Math.abs((H.y||0)-(o2.y||0));if(dy<1.5&&d<PPX.lookR){const w=ppSm((PPX.lookR-d)/1.4)*(C.pair?.55:C.walk?.6:1)*(.55+.45*Math.sin(u*.19+sp.ph)**2);face(H.x,H.z,1.6,w)}}
+      // eased, each person's own
+      const L=F._ppL||(F._ppL={y:ly,p:lp,t});const dt=clamp(t-L.t,0,.2),kk=IW_PPL.tfix!=null||t<L.t?1:Math.min(1,dt*PPX.ease);L.y+=(ly-L.y)*kk;L.p+=(lp-L.p)*kk;L.t=t;ly=L.y;lp=L.p}
+    // stances, by turns (standing, hands free)
+    if(stand){const cyc=sp.cyc,q=((u%cyc)+cyc)%cyc,ci=Math.floor(u/cyc),pk=ppFr(Math.sin((sp.stn+ci)*91.7)*437.5),role=F.L.role,sc=1/Math.max(.8,F.bw||1);
+      if(act==='wave'){const near=H&&o2&&Math.hypot(H.x-o2.x,H.z-o2.z)<4.5&&Math.abs((H.y||0)-(o2.y||0))<1.5;if(near&&!F._ppNear)F._ppWv=t;F._ppNear=near;const wv=F._ppWv!==undefined?t-F._ppWv:9;
+        if(wv>=0&&wv<2.6){const e=ppWin(wv,0,2.6,.45),W0=PPX.ST.wave,st={R:[W0.R[0]+.07*Math.sin(wv*9.5),W0.R[1],W0.R[2]],pole:W0.pole};ppReach(bd,S,ch,st,e,sc);F._ppG=0}}
+      else if(act==='bar'&&C.bar&&C.bar.k==='bar'&&C.bar.f<1.05&&C.c==='Idle_Loop'){
+        const e=ppWin(C.q,11.6,C.P-.4,.9),B=PPX.bar,scY=F.sc||1,f=(C.bar.f-.02)/((F.sc||1)*(F.bw||1)*WKP.slim);
+        if(e>.002){ppTurn(bd,S,'chest',ppRx(B.lean*e),I.spine_02);const y=B.top/scY-ch[13],z=Math.max(.2,f-B.reach)-ch[14];ppReach(bd,S,ch,{L:[.24,y,z],R:[-.24,y,z],pole:[1,-.5,-.6]},e,1)}}
+      else if(act==='idle'||act==='talk'||act==='listen'){const talkNow=C.c==='Idle_Talking_Loop',e=talkNow?0:ppWin(q,3,cyc-2.5,.8);
+        const list=role==='officer'||role==='guard'?['rest','rest','hips',null]:role==='bar'?['hips',null,'rest']:['hips',null,'pad','hip1',null,'rest','pad'],nm=PPX.force!==undefined?PPX.force:list[Math.floor(pk*list.length)%list.length];
+        if(nm&&e>.002){ppReach(bd,S,ch,PPX.ST[nm],e,sc);if(nm==='pad'){pad=e;ly*=1-e;lp+=(.34-lp)*e}}}}
+    if(PPX.look&&(ly||lp)){ppTurn(bd,S,'neck',ppRy(ly*.42),I.neck_01);ppTurn(bd,S,'head',ppRy(ly*.58),I.Head);ppTurn(bd,S,'head',ppRx(lp),I.Head)}
+    if(pad>.3&&_ppPad.length<24){const w=_wpW[I.hand_l],lw=_wpW[I.lowerarm_l];_ppPad.push({M:new Float32Array(_wpMM),p:[w[12],w[13],w[14]],d:[w[12]-lw[12],w[13]-lw[13],w[14]-lw[14]],e:pad,pend:1})}
+  }catch(e){PPX.err++;if(PPX.err<4)console.warn('people polish',e)}
+  return S}}
+// a datapad in the hand of someone reading one
+function ppPadMesh(){if(MESH.pp_pad)return MESH.pp_pad;const g=new GB();g.set(0,0,0).box(.11,.012,.16,[.09,.1,.12]);g.set(0,.0065,0).box(.094,.002,.14,[.35,.8,.95],.85);g.T=null;return MESH.pp_pad=g.upload()}
+const _ppM=new Float32Array(16),_ppM2=new Float32Array(16);
+{const o=wpDraw;wpDraw=function(H,rel,t){if(!ppOn())return o.apply(this,arguments);_ppH=H;_ppPad=[];PPX.n=0;PPX.ik=0;
+  try{_ppO=new Map();for(const q of _iwo)if(q&&q.n)_ppO.set(q.n,q);_ppTalk=PPX.anim?ppTalkMap(H):null}catch(e){_ppO=null;_ppTalk=null}
+  // the pad's frame is the person's model matrix, which is set after the pose: it is read as the palette is asked for
+  try{return o.apply(this,arguments)}finally{_ppH=null;_ppN=null;_ppCtx=null;
+    try{for(const q of _ppPad){if(q.pend)continue;const d=q.d,l=Math.hypot(d[0],d[1],d[2])||1,z=[d[0]/l,d[1]/l,d[2]/l];let x=[z[1]*0-z[2]*1,z[2]*0-z[0]*0,z[0]*1-z[1]*0];const xl=Math.hypot(x[0],x[1],x[2])||1;x=[x[0]/xl,x[1]/xl,x[2]/xl];
+        // tilted toward the face: y up-and-back, z along the forearm
+        const y=[z[1]*x[2]-z[2]*x[1],z[2]*x[0]-z[0]*x[2],z[0]*x[1]-z[1]*x[0]];
+        _ppM2.set([x[0],x[1],x[2],0,-y[0],-y[1],-y[2],0,z[0],z[1],z[2],0,q.p[0]+z[0]*.1-y[0]*.035,q.p[1]+z[1]*.1-y[1]*.035,q.p[2]+z[2]*.1-y[2]*.035,1]);wpM(_ppM,q.M,_ppM2);drawMesh(ppPadMesh(),_ppM,ONE3)}}catch(e){PPX.err++}
+    _ppPad=[]}}}
+// (the palette is asked for right after a person's model matrix is set: the pad queued by their pose takes it then)
+{const o=wpPal;wpPal=function(F,out){const r=o.apply(this,arguments);for(const q of _ppPad)if(q.pend){q.pend=0;q.M.set(_wpMM)}return r}}
+function ppSet(on){PPX.on=!!on;try{if(LR&&LR.Pl)for(const n of(LR.Pl.npc||[]).concat(LR.guests||[]))if(n.fig&&n.fig.L){const L=n.fig.L;if(!on&&L.S0){L.S=L.S0;L._ppS=0}else if(on)ppDress(L,ppSeed(n.fig,n));L._pp=null}}catch(e){}return PPX.on}
+
+// ==== Graphics polish: robots and drones (Matt, 15 Dec 2026: "do a pass on all the people figures and robots please")
+// Looks only, the persistent copy only. Where each machine is, where it goes, what it does and what it hits are unchanged.
+//  - the small machines about a place (682_interior.js iwBots: drones overhead, low robots on the floor): three kinds of each
+//    in place of one, by the job each already has. Drones: a watcher (a ball with one big eye between two fans), a courier
+//    (four ducted fans, clamps for its parcel), a surveyor (three fans, a scanner head hanging under it that swings).
+//    Floor robots: a cleaner (a puck with a turning sensor and brushes), a flatbed cart on tracks, a maintenance robot with
+//    an arm that works while it stands and a head that looks about. Fans, brushes and sensors turn; eyes and light bars
+//    glow and pulse (they bloom on Medium and High); a beacon blinks; each in its owner's colours as before.
+//    Their paths, stops, swerve round you, parcels, scan fans and shadows are the game's own, step for step.
+//  - the security robot (691_boarding.js, 706_propart.js): the same heavy four-legged walker, now in parts: its legs step
+//    with its walk (hip and knee, diagonal pairs), its head turns as it searches and fixes on what it has seen, the eye bar
+//    glows, the guns sit in shoulder pods. Down or switched off it stands still and dark as before.
+//  - your own combat drone: more shape on the shell (panels, skids, a sensor cluster, a gun pod with a barrel), and an
+//    eye that looks about. The other drone kinds keep their approved shapes.
+//  - the deployed turret: a tripod with feet, a shielded twin gun, an ammunition box and a lit sensor.
+// PBX.on=false puts the old machines back. Every Graphics setting gets the models; only the bloom differs.
+const PBX={on:true,n:0,parts:0,err:0};
+try{if(/[?&]bots2=0/.test(location.search))PBX.on=false}catch(e){}
+function pbCols(S0){const k=S0.key,scr=k==='unbound';return{k,scr,D:[.1,.1,.12],MD:[.3,.32,.36],
+  BD:k==='halcyon'?[.9,.92,.94]:k==='varkesh'?[.36,.33,.31]:k==='ostrova'?[.22,.2,.3]:scr?[.45,.32,.22]:k==='freeport'?[.8,.78,.72]:[.78,.8,.83],
+  A2:k==='halcyon'?[.2,.66,.66]:k==='varkesh'?[.9,.48,.15]:k==='ostrova'?[.52,.34,.86]:scr?[.3,.5,.45]:k==='freeport'?[.9,.52,.15]:S0.acc,
+  LT:k==='varkesh'?[1,.55,.2]:k==='ostrova'?[.7,.5,1]:k==='halcyon'?[.4,1,.95]:scr?[1,.7,.3]:[.4,.9,1]}}
+function pbKey(S0){return S0.key+'|'+S0.acc.map(v=>Math.round(v*15)).join('')}
+function pbUp(g){g.T=null;const m=g.upload();m._wlT=1;return m}
+const PB_RZ=a=>qAxis(0,0,1,a,q0());
+// a ducted fan's ring and hub at (x,y,z)
+function pbDuct(g,x,y,z,r,C,lit){g.set(x,y,z).torus(r,.02,10,4,C.BD);g.set(x,y-.022,z).torus(r-.006,.006,10,3,C.LT,lit||.7);g.set(x,y,z).cyl(.024,.024,.05,6,C.D);for(let i=0;i<3;i++)g.set(x,y-.012,z,cvRy(i*TAU/3+.5)).box(.012,.008,r*2-.03,C.D)}
+// the body of each machine; M.rot: where its fans turn, M.eye: where its eye is (and its size), M.sp: other turning parts
+function pbBotMesh(type,S0){const key='pbbot|'+type+'|'+pbKey(S0);if(MESH[key])return MESH[key];const g=new GB(),C=pbCols(S0),{D,MD,BD,A2,LT,scr}=C,rx=cvRx(Math.PI/2);let rot=[],eye=null,sp={};
+  if(type==='dr0'){
+    // the watcher: a ball with one big eye between two fans
+    g.set(0,0,0,null,1,.86,1).sphere(.15,6,10,BD);g.set(0,.0,0).torus(.152,.014,12,4,A2);g.set(0,.115,-.02).cyl(.05,.09,.035,8,MD);g.set(0,.14,-.02).cyl(.03,.03,.02,8,D);
+    g.set(0,0,.12,rx).cyl(.085,.1,.07,12,D);g.set(0,0,.158,rx).cyl(.07,.07,.008,12,[.04,.05,.07]);
+    for(const s of[-1,1]){g.set(s*.185,.02,0,PB_RZ(Math.PI/2)).cyl(.028,.036,.09,6,MD);pbDuct(g,s*.3,.03,0,.105,C);g.set(s*.3,-.03,0).cyl(.012,.012,.07,5,D)}
+    g.set(0,.17,-.09,cvRx(-.35)).cyl(.006,.006,.16,4,D);g.set(0,-.125,.03).cbox(.07,.04,.09,D,0,.012);g.set(0,-.13,.08,rx).cyl(.016,.016,.03,6,MD);
+    if(scr)g.set(.09,.09,-.06).cbox(.1,.04,.1,[.5,.52,.55],0,.01);
+    rot=[[-.3,.03,0,.095],[.3,.03,0,.095]];eye=[0,0,.163,.05]}
+  else if(type==='dr1'){
+    // the courier: four ducted fans, a light bar, clamps under it for the parcel
+    bdExt(g,[[-.19,-.035],[.15,-.045],[.23,-.005],[.16,.05],[-.13,.065],[-.21,.02]],.21,.035,BD);g.set(0,.068,-.02).cbox(.13,.02,.2,A2,0,.006);g.set(0,.082,-.06).cbox(.07,.02,.08,D,0,.006);
+    for(const s of[-1,1]){g.set(s*.108,.01,.02).cbox(.012,.05,.26,scaleC(BD,.8),0,.004);g.set(s*.07,.06,.1).box(.03,.004,.06,MD)}
+    g.set(0,.005,.228).cbox(.15,.028,.016,LT,1,.004);g.set(0,-.02,.2,rx).cyl(.022,.022,.03,8,D);
+    for(const sx of[-1,1])for(const sz of[-1,1]){const x=sx*.26,z=sz*.21;g.set(sx*.135,.012,sz*.115,cvRy(Math.atan2(sx,sz*.85))).cbox(.04,.026,.21,D,0,.008);pbDuct(g,x,.03,z,.115,C);
+      g.set(sx*.1,-.09,sz*.11,PB_RZ(sx*.25)).cbox(.016,.13,.02,MD,0,.004);g.set(sx*.085,-.155,sz*.11).cbox(.05,.014,.03,D,0,.004)}
+    g.set(0,-.05,0).cbox(.17,.03,.2,scr?[.3,.3,.3]:scaleC(A2,.7),0,.01);g.set(0,.085,-.16).box(.02,.02,.02,[1,.25,.2],1);
+    rot=[[-.26,.03,-.21,.105],[.26,.03,-.21,.105],[-.26,.03,.21,.105],[.26,.03,.21,.105]];eye=[0,-.02,.217,.018]}
+  else if(type==='dr2'){
+    // the surveyor: three fans round a flat body, a scanner head hanging under it
+    g.set(0,.01,0,cvRy(Math.PI/6)).cyl(.17,.2,.06,6,BD);g.set(0,.05,0,cvRy(Math.PI/6)).cyl(.11,.16,.025,6,A2);g.set(0,.075,0).cyl(.05,.06,.03,8,D);g.set(0,.094,0).cyl(.025,.025,.012,8,LT,.8);
+    for(let i=0;i<3;i++){const a=i*TAU/3,x=Math.sin(a)*.3,z=Math.cos(a)*.3;g.set(Math.sin(a)*.2,.012,Math.cos(a)*.2,cvRy(a)).cbox(.045,.028,.14,D,0,.008);pbDuct(g,x,.03,z,.105,C);g.set(Math.sin(a+1.05)*.17,.0,Math.cos(a+1.05)*.17,cvRy(a+1.05)).box(.1,.03,.008,LT,i?.0:.9)}
+    g.set(0,-.045,0).cyl(.05,.07,.04,8,MD);if(scr)g.set(-.1,.05,.06).cbox(.08,.04,.1,[.3,.3,.3],0,.01);
+    rot=[0,1,2].map(i=>[Math.sin(i*TAU/3)*.3,.03,Math.cos(i*TAU/3)*.3,.095]);sp.gim=[0,-.075,0]}
+  else if(type==='rc0'){
+    // the cleaner: a low puck with a bumper, a lid, a sensor that turns and two brushes
+    g.set(0,.12,0).cyl(.3,.3,.13,14,BD);g.set(0,.065,0).cyl(.27,.31,.03,14,D);g.set(0,.19,0).cyl(.3,.25,.03,14,BD);g.set(0,.208,0).cyl(.2,.2,.008,14,A2);
+    g.set(0,.12,.0).torus(.305,.012,14,4,MD);for(let i=-2;i<=2;i++)g.set(Math.sin(i*.2)*.305,.13,Math.cos(i*.2)*.305,cvRy(i*.2)).box(.045,.03,.012,LT,1);
+    g.set(0,.215,-.02).cyl(.07,.085,.02,10,D);for(const s of[-1,1]){g.set(s*.2,.21,-.16).box(.05,.006,.03,[.3,1,.5],.9);g.set(s*.31,.06,0,PB_RZ(Math.PI/2)).cyl(.055,.055,.03,8,D)}
+    if(scr)g.set(.1,.22,.1).cbox(.14,.05,.12,[.3,.3,.3],0,.012);
+    sp.lid=[0,.245,-.02];sp.br=[[-.2,.03,.2],[.2,.03,.2]];eye=[0,.135,.31,.02]}
+  else if(type==='rc1'){
+    // the cart: a flatbed on tracks, rails fore and aft, a beacon on a mast
+    const w=.44,l=.66;g.set(0,.2,0).cbox(w,.13,l,BD,0,.035);g.set(0,.275,0).cbox(w-.04,.02,l-.04,MD,0,.006);for(let i=-2;i<=2;i++)g.set(0,.288,i*.12).box(w-.1,.006,.012,D);
+    for(const sz of[-1,1]){g.set(0,.31,sz*(l/2-.02)).cbox(w-.06,.05,.02,A2,0,.006)}
+    for(const sx of[-1,1]){g.set(sx*(w/2+.035),.1,0).cbox(.1,.16,l+.08,D,0,.045);g.set(sx*(w/2+.035),.185,0).cbox(.12,.02,l+.02,scaleC(BD,.85),0,.006);for(let i=0;i<4;i++)g.set(sx*(w/2+.09),.09,-l*.36+i*l*.24,PB_RZ(Math.PI/2)).cyl(.06,.06,.02,8,MD);for(let i=0;i<4;i++)g.set(sx*(w/2+.102),.09,-l*.36+i*l*.24,PB_RZ(Math.PI/2)).cyl(.022,.022,.01,6,A2)}
+    g.set(0,.2,l/2+.008).cbox(w*.62,.04,.016,LT,1,.004);g.set(0,.14,l/2+.006).cbox(w*.5,.03,.012,D,0,.003);g.set(0,.2,-l/2-.006).box(w*.5,.03,.01,[1,.2,.15],.8);
+    g.set(-w/2+.05,.38,-l/2+.06).cyl(.012,.012,.2,5,D);if(scr)g.set(.12,.24,-.2).cbox(.12,.08,.14,[.3,.3,.3],0,.014);
+    sp.bcn=[-w/2+.05,.49,-l/2+.06];eye=[0,.2,l/2+.018,.02]}
+  else{
+    // the maintenance robot: a tracked base, a column with an arm, a head on a mast
+    const w=.42,l=.6;g.set(0,.2,0).cbox(w,.15,l,BD,0,.04);g.set(0,.29,-.04).cbox(w*.8,.05,l*.62,scr?[.5,.52,.55]:A2,0,.018);
+    for(const sx of[-1,1]){g.set(sx*(w/2+.03),.1,0).cbox(.1,.17,l+.06,D,0,.045);for(let i=0;i<3;i++)g.set(sx*(w/2+.085),.1,-l*.32+i*l*.32,PB_RZ(Math.PI/2)).cyl(.065,.065,.02,8,MD);g.set(sx*(w*.3),.25,l*.3).cbox(.08,.06,.1,MD,0,.014)}
+    g.set(0,.21,l/2+.006).cbox(w*.6,.036,.014,LT,1,.004);g.set(0,.33,.08).cyl(.07,.08,.05,10,D);g.set(0,.4,-.14).cyl(.016,.016,.2,5,D);
+    for(let i=0;i<3;i++)g.set(-.12+i*.05,.318,-.2).box(.03,.006,.03,[[.3,1,.5],[1,.7,.2],[.4,.7,1]][i],.9);if(scr)g.set(.1,.34,-.1).cbox(.12,.08,.12,[.3,.3,.3],0,.014);
+    sp.arm=[0,.36,.08];sp.head=[0,.52,-.14]}
+  const m=pbUp(g);m._rot=rot;m._eye=eye;m._sp=sp;return MESH[key]=m}
+function pbPart(name,S0){const key='pbpart|'+name+'|'+pbKey(S0);if(MESH[key])return MESH[key];const g=new GB(),C=pbCols(S0),{D,MD,BD,A2,LT}=C,rx=cvRx(Math.PI/2);
+  if(name==='blade'){for(let i=0;i<3;i++)g.set(0,0,0,cvRy(i*TAU/3)).box(.02,.004,1.9,[.2,.22,.25]);g.set(0,0,0).cyl(.18,.18,.03,6,D)}
+  else if(name==='eye'){g.set(0,0,0,rx).cyl(1,1,.12,12,LT,1);g.set(0,0,.07,rx).cyl(.45,.45,.06,10,[.02,.03,.04])}
+  else if(name==='gim'){g.set(0,0,0).cyl(.014,.014,.05,5,D);g.set(0,-.05,0).sphere(.045,5,8,MD);g.set(0,-.05,.035,rx).cyl(.026,.03,.03,8,D);g.set(0,-.05,.052,rx).cyl(.02,.02,.006,8,LT,1);g.set(.045,-.05,0).box(.012,.03,.04,A2)}
+  else if(name==='lid'){g.set(0,0,0).cyl(.05,.06,.04,8,MD);g.set(0,.005,.045).box(.05,.025,.014,LT,1);g.set(0,.028,0).cyl(.03,.03,.012,8,D)}
+  else if(name==='brush'){for(let i=0;i<4;i++)g.set(0,0,0,cvRy(i*TAU/8)).box(.2,.012,.02,i%2?[.55,.5,.2]:[.25,.25,.28]);g.set(0,.012,0).cyl(.03,.03,.02,6,D)}
+  else if(name==='bcn'){g.set(0,0,0).cyl(.022,.022,.03,6,[1,.6,.15],1);g.set(0,.02,0).cyl(.012,.018,.012,6,D)}
+  else if(name==='arm1'){g.set(0,0,0).sphere(.05,5,8,D);g.set(0,.13,0).cbox(.05,.26,.06,BD,0,.014);g.set(.03,.13,0).box(.006,.2,.03,A2);g.set(0,.26,0,PB_RZ(Math.PI/2)).cyl(.04,.04,.08,8,D)}
+  else if(name==='arm2'){g.set(0,.1,0).cbox(.04,.22,.045,MD,0,.012);g.set(0,.22,0).cbox(.07,.03,.05,D,0,.008);for(const s of[-1,1])g.set(s*.026,.26,0).cbox(.012,.07,.03,D,0,.003);g.set(0,.235,.03).box(.02,.012,.012,LT,1)}
+  else if(name==='head'){g.set(0,0,0).cbox(.11,.075,.1,BD,0,.018);g.set(0,.045,0).cbox(.07,.02,.07,A2,0,.006);g.set(0,0,.052).cbox(.09,.04,.012,[.03,.04,.05],0,.003);for(const s of[-1,1])g.set(s*.022,0,.06,rx).cyl(.014,.014,.006,8,LT,1);g.set(.062,.01,0).box(.012,.04,.04,D);g.set(-.04,.07,-.02).cyl(.004,.004,.07,4,D)}
+  return MESH[key]=pbUp(g)}
+// ---- the small machines about a place: the game's own motion (682_interior.js iwBots), with the new models and their parts
+const _pbq={x:0,y:0,z:0,w:1},_pbq2={x:0,y:0,z:0,w:1},_pbq3={x:0,y:0,z:0,w:1},_pbq4={x:0,y:0,z:0,w:1},_pbv={x:0,y:0,z:0},_pbc=new Float32Array([.3,.8,1]),_pbE=new Float32Array(3);
+{const o=iwBots;iwBots=function(H,rel,t){if(!PBX.on)return o.apply(this,arguments);
+  const key=(H.key||'')+'|'+(H.Pl.key||'');if(H.botK!==key||!H.bots){H.botK=key;try{H.bots=iwBotsMake(H)}catch(e){lrErr(e);H.bots=[]}}const S0=H.site?H.Pl.S:Object.assign({},IW_SETS.company,{key:'company',acc:[.95,.64,.1]});let n=0,np=0;const beams=[],C=pbCols(S0),sc0=S0.key==='varkesh'?1.14:1;
+  G.uniform3f(PM.u.uSun,.34,.32,.3);G.uniform3f(PM.u.uAmb,.62,.62,.63);
+  for(const b of H.bots){const u=((t+b.ph)%b.T+b.T)%b.T;let j=b.seg.length-1;for(let i=0;i<b.seg.length;i++)if(u<b.seg[i][0]+b.seg[i][1]+b.seg[i][2]){j=i;break}const sg=b.seg[j],a=b.pts[j],c=b.pts[(j+1)%b.pts.length],k0=clamp((u-sg[0])/sg[1],0,1),k=k0*k0*(3-2*k0),still=k0>=1;
+    let x=a[0]+(c[0]-a[0])*k,z=a[1]+(c[1]-a[1])*k,y=b.y+a[2]+(c[2]-a[2])*k;const yaw=Math.atan2(c[0]-a[0],c[1]-a[1])+(still&&!b.kind?Math.sin(t*.7+b.ph)*1.2:0);
+    if(Math.abs(b.y-H.y)>9)continue;const dx=x-H.x,dz=z-H.z,d=hyp(dx,dz);if(d>IW_BOT.far)continue;
+    if(d<1.3&&Math.abs(b.y-H.y)<1){if(b.kind){const f=(1.3-d)/Math.max(d,.05);x+=dx*f;z+=dz*f}else y=Math.max(y,H.y+2.3)}
+    if(!b.kind)y+=.08*Math.sin(t*2.1+b.ph);{const dy0=b._yw===undefined||Math.abs(t-(b._yt||0))>.5?0:Math.atan2(Math.sin(yaw-b._yw),Math.cos(yaw-b._yw));if(b._yw===undefined||Math.abs(t-(b._yt||0))>.5)b._yw=yaw;else b._yw+=dy0*Math.min(1,Math.abs(t-b._yt)*(b.kind?5:3.5));b._yt=t;b._bk=dy0}
+    // the turn of the machine itself (q), then with the place's (q2)
+    const q=qAxis(0,1,0,b._yw,_pbq);if(!b.kind){if(!still)qMul(q,qAxis(1,0,0,.16*Math.sin(Math.PI*k0),_pbq3),q);qMul(q,qAxis(0,0,1,clamp(-b._bk*.6,-.35,.35)+.03*Math.sin(t*1.7+b.ph*3),_pbq3),q)}qMul(H.q,q,_pbq2);
+    b._sx=x;b._sy=y;b._sz=z;b._st=W.t;const type=(b.kind?'rc':'dr')+((b.job|0)%3),sc=b.kind?sc0:1,M=pbBotMesh(type,S0);rel(x,y,z,_pbq2,sc);drawMesh(M,MM);n++;
+    if(d<42){const at=(p,lq,s,sy,sz)=>{qRot(q,p[0]*sc,p[1]*sc,p[2]*sc,_pbv);if(lq)qMul(_pbq2,lq,_pbq4);rel(x+_pbv.x,y+_pbv.y,z+_pbv.z,lq?_pbq4:_pbq2,(s||1)*sc,(sy===undefined?(s||1):sy)*sc,(sz===undefined?(s||1):sz)*sc);np++},ph=b.ph*3.1,
+        pulse=.55+.45*Math.sin(t*2.3+ph),glow=(m,p,g)=>{if(!p){drawMesh(m,MM);return}_pbE[0]=C.LT[0]*g;_pbE[1]=C.LT[1]*g;_pbE[2]=C.LT[2]*g;drawMesh(m,MM,ONE3,_pbE)};
+      // fans
+      M._rot.forEach((r,i)=>{at(r,qAxis(0,1,0,t*(41+i*3)*(i%2?1:-1)+ph,_pbq3),r[3]);drawMesh(pbPart('blade',S0),MM)});
+      // the eye: it glows, and brightens as the machine stops to look
+      if(M._eye){at(M._eye,null,M._eye[3]);glow(pbPart('eye',S0),1,.04+.14*pulse+(still?.12:0))}
+      const S=M._sp;
+      if(S.gim){at(S.gim,qMul(qAxis(0,1,0,Math.sin(t*.9+ph)*1.1,_pbq3),qAxis(1,0,0,.35+.25*Math.sin(t*.6+ph),_pbq4),_pbq3));glow(pbPart('gim',S0),0,.2+.4*pulse)}
+      if(S.lid){at(S.lid,qAxis(0,1,0,t*2.4+ph,_pbq3));glow(pbPart('lid',S0),0,.3)}
+      if(S.br)S.br.forEach((p,i)=>{at(p,qAxis(0,1,0,(still?0:t*9)*(i?1:-1)+ph,_pbq3));drawMesh(pbPart('brush',S0),MM)});
+      if(S.bcn){const on=((t*1.1+b.ph)%1)<.28?1:0;at(S.bcn,null);_pbE[0]=on;_pbE[1]=.55*on;_pbE[2]=.1*on;drawMesh(pbPart('bcn',S0),MM,on?ONE3:[.35,.3,.25],_pbE)}
+      if(S.arm){
+    // the arm folds along the back while it drives and works over the bow when it stops
+        const w=still?1:0;b._aw=b._aw===undefined?w:b._aw+(w-b._aw)*.06;const e=b._aw,sy=Math.sin(t*.8+ph)*.5*e,a1=-1.9*(1-e)+(.55+.25*Math.sin(t*1.3+ph))*e,a2=(1.5+.5*Math.sin(t*1.9+ph*2))*e+2.4*(1-e);
+        const q1=qMul(qAxis(0,1,0,sy,_pbq3),qAxis(1,0,0,a1,_pbq4),{x:0,y:0,z:0,w:1});at(S.arm,q1);drawMesh(pbPart('arm1',S0),MM);
+        const v1={x:0,y:0,z:0};qRot(q1,0,.26,0,v1);const q2b=qMul(q1,qAxis(1,0,0,a2,_pbq4),{x:0,y:0,z:0,w:1});at([S.arm[0]+v1.x,S.arm[1]+v1.y,S.arm[2]+v1.z],q2b);glow(pbPart('arm2',S0),0,still?.5*pulse:0)}
+      if(S.head){at(S.head,qMul(qAxis(0,1,0,Math.sin(t*.7+ph)*(still?.9:.35),_pbq3),qAxis(1,0,0,still?.3+.12*Math.sin(t*1.1+ph):.05,_pbq4),_pbq3));glow(pbPart('head',S0),0,.3+.4*pulse)}}
+    if(b.job===1&&d<35){if(b.kind){rel(x,y+.44*sc,z,_pbq2,.3,.22,.34);drawMesh(iwUnitCrate(),MM,DR_CT[n%5])}else{rel(x,y-.27,z,_pbq2,.2,.18,.2);drawMesh(iwUnitCrate(),MM,DR_CT[n%5])}}
+    if(!b.kind&&b.job===2&&still&&d<35)beams.push([x,y,z,yaw])}
+  if(beams.length){G.enable(G.BLEND);G.blendFunc(G.ONE,G.ONE);G.depthMask(false);try{const cube=htUnit('cube');for(const q of beams){qMul(H.q,qAxis(0,1,0,q[3]+Math.sin(t*1.3)*.5,_pbq),_pbq2);rel(q[0],q[1]-1.2,q[2],_pbq2,.9,2.2,.03);drawMesh(cube,MM,_pbc,ZERO3,.12)}}finally{G.disable(G.BLEND);G.depthMask(true)}}
+  // leave no glow set for whatever the walk draws next by hand (a lamp's halo took a machine eye's glow)
+  G.uniform3fv(PM.u.uEm,ZERO3);G.uniform3fv(PM.u.uTint,ONE3);
+  IW_BOT.n=n;PBX.n=n;PBX.parts=np}}
+// ---- the security robot, in parts
+function pbRobotMesh(part){const key='pb_robot_'+part;if(MESH[key])return MESH[key];const g=new GB(),SH=[.76,.78,.81],JT=[.1,.1,.12],MD=[.3,.32,.36],R=[1,.2,.15],AM=[.92,.6,.14],rx=cvRx,rz=PB_RZ;
+  if(part==='body'){
+    // the carapace: a wedge hull over a dark belly, armour plates, a spine, shoulder pods with the guns
+    bdExt(g,[[-.58,1.02],[.5,1.0],[.62,1.2],[.56,1.46],[.2,1.58],[-.5,1.52],[-.62,1.3]],.84,.09,SH);g.set(0,1.0,0).cbox(.6,.12,.86,JT,0,.04);
+    g.set(0,1.585,-.12).cbox(.36,.06,.62,MD,0,.02);for(let i=0;i<4;i++)g.set(0,1.62,-.38+i*.17).cbox(.2,.03,.1,JT,0,.01);
+    for(const sx of[-1,1]){g.set(sx*.425,1.3,-.05).cbox(.03,.3,.8,scaleC(SH,.82),0,.012);g.set(sx*.44,1.38,-.3).box(.012,.1,.22,AM);for(let i=0;i<3;i++)g.set(sx*.441,1.22,-.36+i*.1).box(.012,.06,.05,JT)}
+    // shoulder pods and guns
+    for(const sx of[-1,1]){g.set(sx*.56,1.38,.28).cbox(.2,.22,.62,MD,0,.05);g.set(sx*.56,1.5,.2).cbox(.14,.04,.36,SH,0,.012);g.set(sx*.56,1.36,.74,rx(Math.PI/2)).cyl(.045,.05,.36,8,JT);g.set(sx*.56,1.36,.9,rx(Math.PI/2)).cyl(.062,.062,.06,8,MD);g.set(sx*.56,1.36,.935,rx(Math.PI/2)).cyl(.03,.03,.012,8,R,.8);
+      g.set(sx*.56,1.27,.5).cbox(.1,.06,.2,JT,0,.012);g.set(sx*.67,1.38,.1).box(.01,.1,.16,AM)}
+    // the stern: a radiator, a power pack, a mast
+    g.set(0,1.28,-.6).cbox(.52,.32,.08,MD,0,.02);for(let i=0;i<5;i++)g.set(-.2+i*.1,1.28,-.645).box(.06,.24,.012,JT);g.set(0,1.5,-.5).cbox(.3,.1,.16,JT,0,.02);g.set(.22,1.74,-.36).cyl(.012,.012,.4,5,JT);g.set(.22,1.95,-.36).box(.03,.03,.03,R,1);
+    // hip sockets
+    for(const sx of[-1,1])for(const sz of[-1,1])g.set(sx*.5,1.2,sz*.42,rz(Math.PI/2)).cyl(.15,.15,.14,10,JT);
+    // the neck ring
+    g.set(0,1.42,.56).cyl(.17,.2,.08,10,JT)}
+  else if(part==='head'){
+    // the head: an armoured hood over a sensor bar
+    g.set(0,.06,.08).cbox(.5,.26,.3,MD,0,.07);g.set(0,.2,.04).cbox(.4,.06,.3,SH,0,.02);g.set(0,.06,.236).cbox(.44,.1,.02,[.03,.03,.04],0,.004);
+    for(const s of[-1,1]){g.set(s*.27,.06,.06).cbox(.05,.2,.24,SH,0,.014);g.set(s*.2,-.06,.22).cbox(.07,.05,.05,JT,0,.01)}
+    g.set(0,-.07,.21).box(.14,.03,.012,AM,.8);g.set(-.16,.26,-.06).cyl(.008,.008,.2,4,JT)}
+  else if(part==='eye'){g.set(0,0,0).box(.4,.045,.012,R,1);for(const s of[-1,1])g.set(s*.12,0,.004).box(.05,.06,.012,[1,.5,.4],1)}
+  else if(part==='legU'){
+    // hip to knee: +x is outward
+    g.set(0,0,0).sphere(.13,5,8,JT);g.set(.13,-.28,0,rz(.38)).cbox(.2,.6,.24,SH,0,.05);g.set(.235,-.3,0,rz(.38)).box(.012,.36,.12,AM);g.set(.25,-.56,0).sphere(.115,5,8,JT);for(const s of[-1,1])g.set(.1,-.2,s*.135,rz(.38)).cyl(.022,.022,.36,5,MD)}
+  else if(part==='legL'){
+    // knee to foot
+    g.set(-.01,-.28,0,rz(-.08)).cbox(.15,.56,.18,MD,0,.04);g.set(.07,-.3,0,rz(-.08)).cbox(.03,.36,.11,SH,0,.008);g.set(-.03,-.56,0).cbox(.3,.08,.38,JT,0,.03);g.set(-.03,-.5,0).cbox(.18,.06,.22,MD,0,.02);for(const s of[-1,1])g.set(-.03,-.57,s*.2).cbox(.2,.05,.06,JT,0,.012)}
+  return MESH[key]=pbUp(g)}
+let _pbRQ=null,_pbRI=0;const _pbM=new Float32Array(16),_pbL=new Float32Array(16),_pbB=new Float32Array(16);
+// which robot a body is: the walk draws every robot of the run in the run's order, each frame, taking its mesh just before it draws it
+let _pbRB=null,_pbRF=null;
+{const o=bdRobotMesh;bdRobotMesh=function(){const B=typeof LR==='object'&&LR&&LR.bd;if(PBX.on&&B&&typeof IW_ART==='object'&&IW_ART.on){if(!_pbRQ||_pbRB!==B||_pbRI>=_pbRQ.length){_pbRQ=B.foes.filter(f=>f.k==='robot'&&!f.emp);_pbRI=0;_pbRB=B}_pbRF=_pbRQ[_pbRI++]||null;const m=pbRobotMesh('body');m._pbR=1;return m}return o.apply(this,arguments)}}
+function pbLocal(o,x,y,z,q){mModel(o,x,y,z,q||q0(),1,1,1);return o}
+function pbRobotParts(base,f,B,tint){const t=W.t||0,live=!(f.dead||f.off),ph=f.wph||0,put=(m,L,em)=>{wpM(_pbM,B,L);base(m,_pbM,tint,em)};
+  // the legs: diagonal pairs, the hip swinging fore and aft and the knee lifting the foot on the way forward
+  let i=0;for(const sx of[-1,1])for(const sz of[-1,1]){const p=ph+((sx*sz>0)?0:Math.PI),sw=live?.26*Math.sin(p):0,lift=live?Math.max(0,Math.cos(p)):0,my=sx<0?qAxis(0,1,0,Math.PI,_pbq):null;
+    // the left side's legs are the right side's turned about: their swing turns with them
+    const s2=sx<0?-1:1,qh=qAxis(1,0,0,-(sw+.1*lift)*s2*(sz>0?1:1),_pbq3),qU=my?qMul(my,qh,_pbq4):qh,zz=sz*.42+(sx<0?-.1:0)*0;
+    pbLocal(_pbL,sx*.5,1.2,zz,qU);put(pbRobotMesh('legU'),_pbL);
+    qRot(qU,.25,-.56,0,_pbv);const qk=qAxis(1,0,0,(sw*.9+.55*lift)*s2,_pbq3),qL=qMul(qU,qk,{x:0,y:0,z:0,w:1});pbLocal(_pbL,sx*.5+_pbv.x,1.2+_pbv.y,zz+_pbv.z,qL);put(pbRobotMesh('legL'),_pbL);i++}
+  // the head: it sweeps while it searches and fixes ahead on what it has seen
+  const seen=live&&(f.seen||f.tg),hy=live?(seen?.1*Math.sin(t*3.1+ph):.65*Math.sin(t*.6+(f.x||0)*.7)):.25,hp=live?(seen?0:.06*Math.sin(t*.43)):.3;
+  pbLocal(_pbL,0,1.46,.56,qMul(qAxis(0,1,0,hy,_pbq3),qAxis(1,0,0,hp,_pbq4),{x:0,y:0,z:0,w:1}));put(pbRobotMesh('head'),_pbL);
+  if(live){wpM(_pbM,B,_pbL);pbLocal(_pbB,0,.06,.25,null);wpM(_pbL,_pbM,_pbB);const g=seen?.55+.45*Math.sin(t*9):.25+.2*Math.sin(t*2.2);_pbE[0]=g;_pbE[1]=.12*g;_pbE[2]=.08*g;base(pbRobotMesh('eye'),_pbL,ONE3,_pbE)}}
+// ---- your own drone and the turret
+function pbDroneBody(){const key='pb_drone_body';if(MESH[key])return MESH[key];const g=new GB(),SH=[.56,.59,.64],DK=[.1,.11,.13],MD=[.3,.32,.36],C=[.3,.9,1],rx=cvRx(Math.PI/2);
+  bdExt(g,[[-.2,-.03],[.16,-.05],[.25,-.01],[.2,.05],[-.12,.07],[-.22,.03]],.2,.035,SH);g.set(0,.075,-.04).cbox(.12,.03,.16,DK,0,.01);g.set(0,.094,-.04).cbox(.06,.012,.1,MD,0,.004);
+  for(const s of[-1,1]){g.set(s*.103,.012,.0).cbox(.012,.05,.3,scaleC(SH,.78),0,.004);g.set(s*.06,.058,.12).box(.035,.004,.07,MD);g.set(s*.085,.03,-.17).cbox(.03,.03,.05,DK,0,.008);g.set(s*.085,.03,-.2).box(.02,.02,.006,[1,.5,.2],.9)}
+  g.set(0,.0,.245).cbox(.1,.04,.02,C,1,.006);g.set(0,.035,.21).cbox(.13,.02,.05,DK,0,.006);
+  // the gun pod: a cradle, a barrel with a shroud and a muzzle
+  g.set(0,-.085,.06).cbox(.075,.07,.2,DK,0,.02);g.set(0,-.085,.2,rx).cyl(.017,.017,.12,6,MD);g.set(0,-.085,.17,rx).cyl(.026,.026,.05,8,DK);g.set(0,-.085,.262,rx).cyl(.022,.022,.016,8,DK);g.set(0,-.125,.02).cbox(.05,.02,.1,MD,0,.006);
+  // skids
+  for(const s of[-1,1]){g.set(s*.12,-.11,0).cbox(.014,.014,.3,DK,0,.004);for(const z of[-.1,.1])g.set(s*.11,-.07,z,PB_RZ(s*.25)).cbox(.012,.09,.014,DK,0,.003)}
+  g.set(0,.09,-.16).box(.02,.02,.02,[1,.25,.2],1);g.set(.05,.1,-.1,cvRx(-.3)).cyl(.004,.004,.12,4,DK);
+  for(const sx of[-1,1])for(const sz of[-1,1]){const x=sx*.27,z=sz*.2;g.set(sx*.14,.01,sz*.12,cvRy(Math.atan2(sx,sz*.7))).cbox(.05,.03,.2,DK,0,.01);g.set(x,.03,z).torus(.125,.02,10,4,[.2,.22,.25]);g.set(x,.008,z).torus(.118,.006,10,3,C,.7);g.set(x,.03,z).cyl(.025,.025,.05,6,DK);for(let i=0;i<3;i++)g.set(x,.018,z,cvRy(i*TAU/3+.4)).box(.01,.008,.22,DK)}
+  const m=pbUp(g);m._pbD=1;return MESH[key]=m}
+function pbDroneEye(){const key='pb_drone_eye';if(MESH[key])return MESH[key];const g=new GB(),rx=cvRx(Math.PI/2);g.set(0,0,0).sphere(.034,5,8,[.12,.13,.15]);g.set(0,0,.026,rx).cyl(.02,.024,.02,8,[.05,.05,.06]);g.set(0,0,.038,rx).cyl(.015,.015,.004,8,[1,1,1],1);return MESH[key]=pbUp(g)}
+{const o=bdDroneMesh2;bdDroneMesh2=function(part,kind){const m=o.apply(this,arguments);if(!PBX.on||part!=='body'||!m)return m;let k=kind;try{if(!k)k=LR&&LR.bd&&LR.bd.drone&&LR.bd.drone.k}catch(e){}
+  if((!k||k==='combat')&&m===MESH.bd_drone2_body)return pbDroneBody();m._pbD=2;return m}}
+function pbTurretMesh(){const key='pb_turret';if(MESH[key])return MESH[key];const g=new GB(),D=[.1,.11,.13],M=[.5,.53,.58],MD=[.3,.32,.36],C=[.3,.9,1],rx=cvRx(Math.PI/2);
+  for(let i=0;i<3;i++){const a=i/3*TAU+.5,q=qMul(cvRy(a),cvRx(-.67),q0());g.set(Math.sin(a)*.185,.235,Math.cos(a)*.185,q).cbox(.045,.6,.05,MD,0,.012);g.set(Math.sin(a)*.37,.025,Math.cos(a)*.37,cvRy(a)).cbox(.1,.05,.16,D,0,.014)}
+  g.set(0,.47,0).cyl(.09,.11,.1,10,D);g.set(0,.56,0).cyl(.12,.12,.05,10,M);g.set(0,.68,-.02).cbox(.2,.2,.3,M,0,.04);g.set(0,.8,-.04).cbox(.14,.05,.2,MD,0,.014);
+  // the shield and the twin guns
+  g.set(0,.68,.15,cvRx(-.12)).cbox(.34,.26,.03,MD,0,.01);for(const s of[-1,1]){g.set(s*.06,.68,.34,rx).cyl(.02,.02,.4,6,D);g.set(s*.06,.68,.24,rx).cyl(.032,.032,.1,8,MD);g.set(s*.06,.68,.545,rx).cyl(.028,.028,.03,8,D)}
+  // the ammunition box, the sensor
+  g.set(-.17,.66,-.04).cbox(.12,.16,.2,[.3,.36,.28],0,.02);g.set(-.17,.75,-.04).cbox(.1,.02,.16,D,0,.006);g.set(.13,.76,.05).cbox(.06,.06,.08,D,0,.012);g.set(.13,.76,.092).box(.04,.04,.006,C,1);g.set(0,.835,-.1).box(.02,.02,.02,[.3,1,.5],1);
+  return MESH[key]=pbUp(g)}
+{const o=bdTurretMesh;bdTurretMesh=function(){if(PBX.on&&typeof IW_ART==='object'&&IW_ART.on)return pbTurretMesh();return o.apply(this,arguments)}}
+// the parts that ride on a body: drawn straight after it, in its frame
+{const o=drawMesh;drawMesh=function(m,M,c){const r=o.apply(this,arguments);
+  if(m&&PBX.on&&M)try{if(m._pbR&&_pbRF){const f=_pbRF;_pbRF=null;if(f){_pbB.set(M);pbRobotParts(o,f,new Float32Array(_pbB),c)}}
+    else if(m._pbD&&LR&&LR.bd&&LR.bd.drone&&!LR.bd.drone.offT&&c===BD_DRC){const t=W.t||0,D=LR.bd.drone;_pbB.set(M);const B=new Float32Array(_pbB),own=m._pbD===1;
+      pbLocal(_pbL,0,own?-.03:-.02,own?.17:.2,qMul(qAxis(0,1,0,Math.sin(t*1.1)*.7,_pbq3),qAxis(1,0,0,.25+.15*Math.sin(t*.7),_pbq4),{x:0,y:0,z:0,w:1}));wpM(_pbM,B,_pbL);
+      const g=.5+.4*Math.sin(t*3.3);_pbE[0]=c[0]*g;_pbE[1]=c[1]*g;_pbE[2]=c[2]*g;if(own)o.call(this,pbDroneEye(),_pbM,c,_pbE)}
+    // the body's own tint and glow stay set, as if only it had been drawn
+    if(m._pbR||m._pbD){G.uniform3fv(PM.u.uTint,c||ONE3);G.uniform3fv(PM.u.uEm,arguments[3]||ZERO3)}}catch(e){PBX.err++}
+  return r}}
+function pbSet(on){PBX.on=!!on;return PBX.on}
+
+//@src persist/1697_gfxbridges.js
+// ============================================================ Graphics polish: capital bridges and the corvette interior (Matt, 15 Dec 2026)
+// Matt, after the people and robots: "Also capital bridges" / "And Corvette interior". A look pass only, on Medium and High, on
+// each pilot's own screen: no seat, console, use point, door, ladder, hatch, collision, crew place (1351) or helm view (1352)
+// changes, and no room mesh gains a face (so 1628's flicker fix and the bridge cut-outs of 1400 and 1445 hold as they were).
+// Low and the galaxy server's own page draw the bridges exactly as before.
+// Phase 5 (1679_gfxrooms.js) gave the bridges you sit in the ship's deck and bulkhead plates and nothing else: the same plates
+// on every chair and console, and flat light. Now, for every capital bridge (Escort, Destroyer, Carrier; Halcyon, Varkesh,
+// Ostrova, Freehold, Unbound) and every corvette line's bridge, gunner seats, spine, upper deck, berths and captain's room:
+//  - materials: only the room's own shell (deck, bulkheads, deckhead: its big flat faces, marked as the room is built) takes
+//    the plates; furniture, consoles, seats, bunks and fittings get the plain brushed finish. A capital's plates are laid
+//    larger, to its crew's size.
+//  - light: the lamps each bridge is built with (its glow list: ceiling lamps, the holo table, console screens, the canopy, the
+//    reactor, crystals, reading lamps) are baked at a lower strength and the twelve that matter most where you stand are lit
+//    per pixel: pools and a shine on the deck, console glow on the crew's hands and faces (the crew take the same lamps, with
+//    a rim light), darker corners. Pale furniture rolls off instead of whiting out.
+//  - live screens: every console screen, wall board, helm panel and notice screen is drawn over by a card with its own
+//    shader: scrolling readouts, level bars, a trace, a radar sweep with contacts, a star chart with a moving cursor, a
+//    systems graph, in the screen's own colour. The capitals' console screens and aft boards keep their middle clear for the
+//    text the game writes there. The holo table gets a turning grid, spreading rings and a cone of light (not the Unbound's).
+//  - accents: a lit strip along the canopy's sill, the line's mark in its own colour on the aft bulkhead (not the Unbound's), and
+//    small things aboard the corvette (see bgxCvDeco). These are a separate small mesh drawn with the room, proud of what
+//    it sits on by a centimetre or more.
+// Also here: a soft roll-off for props standing under a wreck's lamps (the security robot's white shell blew out).
+// bgxSet(false) (or ?bridges2=0) puts the bridges back as phase 5 drew them.
+// See "Graphics polish: capital bridges and the corvette interior" in PLANETFALL_DESIGN.md.
+const BGX={on:true,err:null,N:12,bake:.6,gain:{cap:1.4,cv:2.3},soft:2.2,rim:.5,white:.3,
+  cnt:{cap:0,cv:0,cards:0,crew:0,tag:0,deco:0,roll:0,built:0},
+  Lp:new Float32Array(36),Lc:new Float32Array(48),Ba:new Float32Array(16),Bb:new Float32Array(16),Z0:new Float32Array(8),
+  Mr:new Float32Array(16),Mc:new Float32Array(16),v:new Float32Array(16),vp:new Float32Array(16),
+  // the plates: a capital's bridge is built to its crew's size (2.45 times a person), so its plates are laid larger
+  TH:null,roll:{cap:[.68,3.2],cv:[.78,1.8]},wroll:[.66,2.6],_b:null,frame:null,prog:null};
+try{if(/[?&]bridges2=0/.test(location.search))BGX.on=false}catch(e){}
+function bgxQ(){return BGX.on&&typeof RRM!=='undefined'&&!RGX.srv?rrmQ():null}
+function bgxSet(on){BGX.on=!!on;try{for(const k in MESH)if(k.startsWith('capbr_')||k.startsWith('cvbr'))delete MESH[k];curMesh=null}catch(e){}return BGX.on}
+// ---- the mesh shader: one more line, a soft roll-off of what is not lit from inside (uBq: knee, strength; zero on every
+// draw but a bridge's and a wreck's props)
+{const o=program;program=function(vs,fs,at){const A1='void main(){',A3='vec3 col=mix(lit,c,vC.a)+uEm;';
+  if(RGX.srv||typeof fs!=='string'||fs.indexOf('uniform vec4 uTx;')<0||fs.indexOf('uBq')>=0||fs.indexOf('rgxHull(')>=0||fs.indexOf(A1)<0||fs.indexOf(A3)<0)return o.apply(this,arguments);
+  const f2=fs.replace(A1,'uniform vec2 uBq;'+A1).replace(A3,A3+'if(uBq.x>0.){vec3 bh=max(col-uBq.x,0.);col=mix(min(col,vec3(uBq.x))+bh/(1.+bh*uBq.y),col,clamp(vC.a,0.,1.));}');
+  try{return o.call(this,vs,f2,at)}catch(e){BGX.err='shader: '+String(e&&e.message||e);console.warn('bridge look off:',e);return o.call(this,vs,fs,at)}}}
+// ---- as a bridge is built: its lamps are kept, baked in at a lower strength, and its screens are noted
+function bgxBake(glow){return(glow||[]).map(L=>{const M=L.slice();M[4]=(L[4]||0)*BGX.bake;return M})}
+function bgxKeep(glow){const b=BGX._b;if(b)for(const L of glow||[])b.glow.push([L[0],L[1],L[2],[L[3][0],L[3][1],L[3][2]],L[4]||0,L[5]||1])}
+{const o=capBrLight;capBrLight=function(d,T,glow){if(!BGX._b)return o.apply(this,arguments);bgxKeep(glow);return o.call(this,d,T,bgxBake(glow))}}
+{const o=cvBrLight;cvBrLight=function(d,T,glow){if(!BGX._b)return o.apply(this,arguments);bgxKeep(glow);return o.call(this,d,T,bgxBake(glow))}}
+{const o=cvUpLight;cvUpLight=function(d,s0,glow){if(!BGX._b)return o.apply(this,arguments);bgxKeep(glow);return o.call(this,d,s0,bgxBake(glow))}}
+{const o=cvBrScreen;cvBrScreen=function(f,w,h,T,col,on,rn,kind){const b=BGX._b;
+  if(b&&on&&!T.org)try{const g=f(0,0,-.072),t=g.T;b.scr.push({p:[t.px,t.py,t.pz],q:{x:t.q.x,y:t.q.y,z:t.q.z,w:t.q.w},w:w-.13,h:h-.13,col:[col[0],col[1],col[2]],kind})}catch(e){}
+  return o.apply(this,arguments)}}
+// the room's own shell (a doubled normal, as 1679 marks a station's): big flat faces in the room's greys, and the faces
+// that lie on its deck, against its walls or under its deckhead. bx: the room's boxes [x0, z0, x1, z1, y0, y1]
+function bgxTag(d,min,bx,ms,tw,tc){let n=0;for(let i=0;i+29<d.length;i+=30){if(d[i+9]>.3)continue;const nx=d[i+3],ny=d[i+4],nz=d[i+5];if(nx*nx+ny*ny+nz*nz>1.5)continue;
+    const r=d[i+6],g=d[i+7],b=d[i+8],mx=Math.max(r,g,b),mn=Math.min(r,g,b);if(mx>.04&&(mx-mn)/mx>.42)continue;
+    let big=0,mid=0;for(let a=0;a<3;a++){const e=Math.max(d[i+a],d[i+10+a],d[i+20+a])-Math.min(d[i+a],d[i+10+a],d[i+20+a]);if(e>min)big++;if(e>ms)mid++}
+    let hit=big>=2;
+    if(!hit&&mid>=2){const cx=(d[i]+d[i+10]+d[i+20])/3,cy=(d[i+1]+d[i+11]+d[i+21])/3,cz=(d[i+2]+d[i+12]+d[i+22])/3;
+      for(const B of bx){if(cx<B[0]-.3||cx>B[2]+.3||cz<B[1]-.3||cz>B[3]+.3||cy<B[4]-.3||cy>B[5]+.3)continue;
+        if(ny>.9?Math.abs(cy-B[4])<.09:ny<-.7?cy>B[5]-tc:Math.abs(ny)<.75&&(cx<B[0]+tw||cx>B[2]-tw||cz<B[1]+tw||cz>B[3]-tw)){hit=true;break}}}
+    if(!hit)continue;for(let j=0;j<3;j++){const o=i+j*10;d[o+3]*=2;d[o+4]*=2;d[o+5]*=2}n++}
+  return n}
+function bgxFinish(m,X,min,ms,tw,tc){const n=bgxTag(m.data,min,X.box,ms,tw,tc);if(n){G.bindBuffer(G.ARRAY_BUFFER,m.buf);G.bufferSubData(G.ARRAY_BUFFER,0,m.data);curMesh=null}BGX.cnt.tag+=n;BGX.cnt.built++;return n}
+// a frame recorder: stands in for the mesh builder under capFr and cvFr, and keeps where the frame put it
+function bgxRec(){return{T:null,set(px,py,pz,q,k){this.T={p:[px||0,py||0,pz||0],q:q?{x:q.x,y:q.y,z:q.z,w:q.w}:q0(),k:k||1};return this}}}
+// ---- the cards: six vertices each of position, uv, colour and kind, seed and aspect. ax 'xy': a screen facing along the
+// frame's z; 'xz': lying flat, its top along +z
+const _bgxv={x:0,y:0,z:0};
+function bgxCard(L,p,q,ax,w,h,col,kind,seed){const C=(sx,sy)=>{if(ax==='xz')qRot(q,sx*w/2,0,sy*h/2,_bgxv);else qRot(q,sx*w/2,sy*h/2,0,_bgxv);return[p[0]+_bgxv.x,p[1]+_bgxv.y,p[2]+_bgxv.z]};
+  const a=C(-1,-1),b=C(1,-1),c=C(1,1),d=C(-1,1),asp=w/h,put=(P,u,v)=>L.push(P[0],P[1],P[2],u,v,col[0],col[1],col[2],kind,seed,asp);
+  put(a,0,0);put(b,1,0);put(c,1,1);put(a,0,0);put(c,1,1);put(d,0,1)}
+function bgxPack(op,ad){const A=new Float32Array(op.length+ad.length);A.set(op,0);A.set(ad,op.length);const buf=G.createBuffer();G.bindBuffer(G.ARRAY_BUFFER,buf);G.bufferData(G.ARRAY_BUFFER,A,G.STATIC_DRAW);curMesh=null;return{buf,nO:op.length/11,nA:ad.length/11,data:A}}
+// ---- a capital's cards and accents
+function bgxCapCards(line,cls,T){const op=[],ad=[],R=bgxRec(),pir=line==='pirate';let sd=1;
+  for(const c of BRIDGE.cons){if(c.id==='cmd'||c.id==='strat'||c.id==='hatch')continue;const col=hexRGB(c.col),q=c.face?qLook(c.face[0],0,c.face[1],0,1,0,q0()):qLook(-c.x,0,-c.z+2,0,1,0,q0()),f=capFr(R,[c.x,0,c.z],q);
+    const sk=c.face?CBS_FWD.k:1,s=f.sub(0,c.face?CBS_FWD.y:3.35,-.5,cvRx(-.2));s(0,0,(pir?.54:.14)+.045);bgxCard(op,R.T.p,R.T.q,'xy',3.62,1.72*sk,col,0,sd++)}
+  // the three boards on the aft bulkhead: the game writes three lines in the middle of each
+  if(!pir)[-9,0,9].forEach((x,i)=>{const c=[T.GL,T.AM,T.GL][i],f=capFr(R,[x,6.6,-14.75],cvRy(0)),w=line==='halcyon'?3.84:line==='ostrova'?4.6:6.84,h=line==='ostrova'?2.7:3.44;f(0,-.06,.235);bgxCard(op,R.T.p,R.T.q,'xy',w,h-.14,c,2,sd++)});
+  // the escort's plotting scope (port wall, aft)
+  if(cls==='escort'){const f=capFr(R,[-22+.12,5.9,-4.1],cvRy(Math.PI/2));f(0,-.12,.215);bgxCard(op,R.T.p,R.T.q,'xy',3.26,3.9,T.GL,1,sd++)}
+  // the holo table
+  if(!pir){const k=T.tabN<=6?1.07:T.tabN<=8?1.04:1,q=q0();bgxCard(ad,[0,2.215,2],q,'xz',6.3*k,6.3*k,T.GL,4,3);bgxCard(ad,[0,2.9,2],q,'xz',6.9,6.9,T.GL,4,11);
+    bgxCard(ad,[0,3.05,2],q,'xy',3.4,1.9,T.GL,5,1);bgxCard(ad,[0,3.05,2],cvRy(Math.PI/2),'xy',3.4,1.9,T.GL,5,2)}
+  return bgxPack(op,ad)}
+function bgxCapDeco(line,cls,T,pal){const g=new GB(),bx=(x,y,z,w,h,d,col,em,q)=>g.set(x,y,z,q).box(w,h,d,col,em),F=pal.c[5]||T.GL,FL=mixC(F,[1,1,1],.25);
+  // a lit strip along the canopy's sill and under its header, so the frame reads against space
+  if(line==='freehold'||line==='halcyon'||line==='ostrova'){bx(0,1.8,14.34,34.6,.07,.07,mixC(T.GL,[1,1,1],.15),.7);for(const s of[-1,1])bx(s*17.72,5.6,14.34,.07,7.5,.07,scaleC(T.GL,.8),.45)}
+  if(line==='pirate')bx(0,1.8,14.3,30,.06,.06,T.AM,.55);
+  // side window sills: a second, dimmer line under the header
+  if(!T.slit&&line!=='pirate')for(const s of[1,-1])for(let i=0;i<4;i++){if(!T.sw[s][i])continue;const za=CAPBR_Z[i+2],zb=CAPBR_Z[i+3];bx(s*21.22,9.1,(za+zb)/2,.07,.06,zb-za-.5,scaleC(T.GL,.8),.5)}
+  // the line's mark on the aft bulkhead, over the middle board (the Unbound hang a banner instead)
+  if(line!=='pirate'){const z=-14.9,y=10.02;bx(0,y,z,7.2,.86,.12,T.DK);bx(0,y+.47,z+.012,7.3,.07,.14,T.TR);bx(0,y-.47,z+.012,7.3,.07,.14,T.TR);const zf=z+.068;
+    for(const s of[-1,1])for(let i=0;i<4;i++)bx(s*(1.5+i*.55),y,zf,.38-i*.05,.2,.03,i?scaleC(F,1-i*.18):FL,.75-i*.12);
+    if(line==='halcyon'){g.set(0,y,zf,cvRx(Math.PI/2)).torus(.27,.045,20,4,FL,.9);g.set(0,y,zf,cvRx(Math.PI/2)).cyl(.09,.09,.04,10,FL,.95)}
+    else if(line==='varkesh'){for(const s of[-1,1])for(let i=0;i<2;i++)bx(s*.17,y+.13-i*.26,zf,.44,.1,.03,FL,.9,cvRz(-s*.62))}
+    else if(line==='ostrova'){bx(0,y,zf,.38,.38,.03,FL,.9,cvRz(Math.PI/4));for(const s of[-1,1])bx(s*.52,y,zf,.16,.16,.03,scaleC(FL,.8),.8,cvRz(Math.PI/4))}
+    else for(let i=0;i<3;i++)bx(-.3+i*.3,y-.16+i*.08,zf,.16,.28+i*.16,.03,FL,.9)}
+  // a class plate by the hatch: one, two or three bars
+  {const n=cls==='escort'?1:cls==='carrier'?3:2;if(line!=='pirate'){bx(18.7,8.6,-14.88,1.5,.7,.1,T.DK);for(let i=0;i<n;i++)bx(18.7-(n-1)*.2+i*.4,8.6,-14.823,.22,.42,.03,T.AM,.8)}}
+  if(!g.d.length)return null;capBrLight(g.d,T,[]);return g.upload()}
+{const o=capBrMesh;capBrMesh=function(F){const Q=bgxQ();if(!Q)return o.apply(this,arguments);let m;const b=BGX._b={glow:[],scr:[]};
+  try{m=o.apply(this,arguments)}finally{BGX._b=null}
+  try{if(m&&!m._brx&&b.glow.length){const line=capBrLine(F),cls=capBrCls(F),pal=mdlPal(line==='freehold'?fmFac(F.fac):line),T=capBrSty(line,cls,pal),H=T.H||11;
+    // a lamp's pool on the deck becomes the lamp over it; screens, the table, the reactor and the canopy light from where they are
+    const L=b.glow.map(g=>g[1]<=2.1&&g[5]>=5?{p:[g[0],Math.min(H-2.4,7.4),g[2]],c:g[3],k:g[4]*1.5,re:g[5]*1.4}:{p:[g[0],g[1],g[2]],c:g[3],k:g[4],re:g[5]});
+    m._brx={kind:'cap',line,cls,L,th:'cap',box:[[-22,-15,22,15,0,H]],ao:.5,eye:4.2,ahead:8};bgxFinish(m,m._brx,2.6,1.1,.5,1.3);
+    try{m._brx.cards=bgxCapCards(line,cls,T)}catch(e){BGX.err='cap cards: '+String(e&&e.message||e)}
+    try{m._brx.deco=bgxCapDeco(line,cls,T,pal)}catch(e){BGX.err='cap deco: '+String(e&&e.message||e)}}}catch(e){BGX.err='cap build: '+String(e&&e.message||e)}
+  return m}}
+// ---- the corvette's cards and small things
+function bgxCvCards(line,T,scr){const op=[],ad=[],R=bgxRec();let sd=1,gen=0;
+  for(const s of scr){let k=s.kind==='weapons'?1:s.kind==='payload'?7:null;if(k==null){const a=s.w/s.h;k=a>3.4?3:[6,3,7,3][gen++%4]}bgxCard(op,s.p,s.q,'xy',s.w,s.h,s.col,k,sd++)}
+  // the helm's three panels (583_cvbridge.js cvBrHelm)
+  {const f=cvFr(R,[0,0,5.2],cvRy(0));for(const[sx,ya,k]of[[0,0,1],[-1.07,-.32,7],[1.07,.32,3]]){const s=f.sub(sx,.92,.98-Math.abs(sx)*.13,qMul(cvRy(ya),cvRx(-.55),q0()));s(0,.062,0);bgxCard(op,R.T.p,R.T.q,'xz',.9,.38,T.GL,k,sd++)}}
+  // the module console's table
+  if(line!=='pirate'){const n=T.tabN,k=n===4?1.4:n<=6?1.08:n<=9?1.03:1;bgxCard(ad,[0,1.066,.2],q0(),'xz',1.96*k,1.96*k,T.GL,4,5);bgxCard(ad,[0,1.5,.2],q0(),'xy',1.3,.95,T.GL,5,1);bgxCard(ad,[0,1.5,.2],cvRy(Math.PI/2),'xy',1.3,.95,T.GL,5,2)}
+  return bgxPack(op,ad)}
+// small things that fit where nothing is used or walked: all on walls, shelves and tops
+function bgxCvDeco(line,T,pal){const g=new GB(),bx=(x,y,z,w,h,d,col,em,q)=>g.set(x,y,z,q).box(w,h,d,col,em),F=pal.c[5]||T.GL,FL=mixC(F,[1,1,1],.25),X=CVBR.room.x,Z=CVBR.room.z,U=typeof CVUP!=='undefined'&&!CVUP.off?CVUP:null;
+  // the bridge: a lit strip along the bow windows' sill, the line's mark on the aft bulkhead under the header screen
+  if(line==='pirate')bx(0,T.win[0]+.035,Z-.34,6.2,.03,.03,scaleC(T.AM,.8),.4);else bx(0,T.win[0]+.035,Z-.34,6.2,.03,.03,mixC(T.GL,[1,1,1],.15),.7);
+  if(line!=='pirate'){const y=1.92,z=-Z+.075;bx(0,y,z,1.44,.2,.03,T.DK);for(const s of[-1,1])for(let i=0;i<3;i++)bx(s*(.3+i*.16),y,z+.02,.1,.07,.012,i?scaleC(F,1-i*.2):FL,.75-i*.12);bx(0,y,z+.02,.09,.09,.012,FL,.9,cvRz(Math.PI/4))}
+  if(U){const Y=U.y,Hh=U.h,XU=U.x;
+    // the crew deck: a row of pips over the door, on both its sides
+    for(let i=0;i<4;i++)bx(-.18+i*.12,Y+2.14,U.pz+.09,.07,.035,.012,i?scaleC(F,.9):FL,.8);
+    for(let i=0;i<4;i++)bx(-.18+i*.12,Y+2.14,U.pz-.09,.07,.035,.012,i?scaleC(F,.9):FL,.8);
+    // small things that say people live here (all set a centimetre into what they stand on, so nothing shares a plane):
+    // a stowage case and a bedroll on the locker tops
+    bx(-XU+.25,Y+2.068,1.05,.3,.18,.34,T.DK);bx(-XU+.25,Y+2.088,1.05,.308,.04,.348,scaleC(F,.8),.25);bx(-XU+.25,Y+2.068,.9,.316,.05,.03,T.MT);
+    g.set(XU-.25,Y+2.086,-2.95,cvRx(Math.PI/2)).cyl(.11,.11,.72,10,[.34,.37,.33]);for(const e of[-1,1])g.set(XU-.25,Y+2.086,-2.95+e*.2,cvRx(Math.PI/2)).cyl(.116,.116,.04,10,T.DK);
+    // a notice board on the berths' side of the partition, with the watch bill pinned up
+    {const z=U.pz-.079,x=-1.75,y=Y+1.45;bx(x,y,z,.8,.56,.03,scaleC(T.DK,1.15));bx(x,y+.3,z-.004,.86,.04,.034,T.MT);bx(x,y-.3,z-.004,.86,.04,.034,T.MT);
+      bx(x-.2,y+.04,z-.019,.26,.34,.016,[.74,.74,.7]);bx(x+.14,y+.09,z-.019,.2,.2,.016,[.7,.72,.74],0,cvRz(.06));bx(x+.16,y-.14,z-.019,.24,.1,.016,mixC(F,[.7,.7,.7],.5));
+      for(let i=0;i<4;i++)bx(x-.2,y+.14-i*.06,z-.03,.19,.012,.01,[.3,.32,.34]);bx(x+.33,y+.2,z-.022,.05,.05,.02,T.AM,.7)}
+    // the captain's desk: a datapad left awake and two manuals
+    {const f=cvFr(g,[XU-.4,Y,4.0],cvRy(-Math.PI/2));f(.3,.785,.2,cvRy(.25)).box(.2,.04,.14,T.DK);f(.3,.806,.2,cvRy(.25)).box(.16,.008,.1,mixC(T.GL,[1,1,1],.2),.8);
+      f(-.22,.783,.24,cvRy(-.12)).box(.22,.036,.16,scaleC(F,.55));f(-.22,.818,.24,cvRy(.2)).box(.2,.04,.15,[.5,.47,.4])}}
+  if(!g.d.length)return null;
+  // lit like the room: the corners and the deckhead fall away
+  cvBrLight(g.d,T,[]);return g.upload()}
+{const o=cvBrMesh;cvBrMesh=function(P){const Q=bgxQ();if(!Q)return o.apply(this,arguments);let m;const b=BGX._b={glow:[],scr:[]};
+  try{m=o.apply(this,arguments)}finally{BGX._b=null}
+  try{if(m&&!m._brx&&b.glow.length){const fac=S.unb?'pirate':P.faction,line=cvBrLine(fac),pal=mdlPal(line==='freehold'?fmFac(fac):line),T=cvBrSty(line,pal),H=CVBR.room.h;
+    const L=b.glow.map(g=>({p:[g[0],g[1],g[2]],c:g[3],k:g[4],re:Math.max(g[5],1.5)}));
+    // the bridge's own ceiling lamps (583 bakes them as a general lift of the deck): lamps where its fittings hang
+    const lt=T.LT||[1,.95,.86];if(line==='halcyon'){for(const z of[.2,4.6,-4.6])L.push({p:[0,H-.5,z],c:lt,k:.2,re:2.6})}
+    else if(line==='pirate'){for(const[x,z]of[[-1.8,-4.6],[2,-2.2],[-2.2,1.6],[1.7,4.4],[0,-3]])L.push({p:[x,H-.7,z],c:lt,k:.2,re:2.3})}
+    else for(const s of[-1,1])for(const z of[-5.2,-1.6,2,5])L.push({p:[s*2.2,H-.45,z],c:lt,k:.17,re:2.5});
+    const box=[[-CVBR.room.x,-CVBR.room.z,CVBR.room.x,CVBR.room.z,0,H]];if(typeof CVUP!=='undefined'&&!CVUP.off)box.push([-CVUP.x,CVUP.z0,CVUP.x,CVUP.z1,CVUP.y,CVUP.y+CVUP.h]);
+    m._brx={kind:'cv',line,L,th:'cv',box,ao:.42,eye:CVBR.eye,ahead:2.5,org:!!T.org};bgxFinish(m,m._brx,1.5,.42,.22,.3);
+    if(!T.org){try{m._brx.cards=bgxCvCards(line,T,b.scr)}catch(e){BGX.err='cv cards: '+String(e&&e.message||e)}
+      try{m._brx.deco=bgxCvDeco(line,T,pal)}catch(e){BGX.err='cv deco: '+String(e&&e.message||e)}}}}catch(e){BGX.err='cv build: '+String(e&&e.message||e)}
+  return m}}
+// ---- a frame: the lamps nearest where you stand and look, in the shader's own space (relative to the camera)
+function bgxLamps(X,M,Q){const Lp=BGX.Lp,Lc=BGX.Lc,N=BGX.N,L0=X.L;Lp.fill(0);Lc.fill(0);if(!L0.length)return 0;
+  const B=X.kind==='cap'?W.bridge:W.cvBr;if(!B)return 0;const ey=X.eye+(B.cy||0),yaw=B.yaw||0,rx=(B.x||0)+Math.sin(yaw)*X.ahead,rz=(B.z||0)+Math.cos(yaw)*X.ahead;
+  const best=[];for(let i=0;i<L0.length;i++){const L=L0[i];if(!(L.k>0))continue;const dd=(L.p[0]-rx)**2+((L.p[1]-ey)*(X.kind==='cv'?2.2:1))**2+(L.p[2]-rz)**2,sc=L.k*Math.exp(-dd/(L.re*L.re*5+(X.kind==='cap'?90:8)));
+    let j=best.length;best.push(null);while(j>0&&best[j-1][0]<sc){best[j]=best[j-1];j--}best[j]=[sc,i];if(best.length>N+1)best.pop()}
+  const s9=best.length>N?best[N][0]:0;let n=0;
+  for(let j=0;j<best.length&&j<N;j++){const L=L0[best[j][1]],sc=best[j][0],w=s9<=0?1:clamp((sc-s9)/Math.max(1e-6,s9*.6),0,1);if(w<=0)continue;
+    const k=L.k/(1+BGX.soft*L.k)*BGX.gain[X.kind]*Q.lit*w,wh=BGX.white,lm=(L.c[0]+L.c[1]+L.c[2])/3,x=L.p[0],y=L.p[1],z=L.p[2];
+    Lp[n*3]=M[0]*x+M[4]*y+M[8]*z+M[12];Lp[n*3+1]=M[1]*x+M[5]*y+M[9]*z+M[13];Lp[n*3+2]=M[2]*x+M[6]*y+M[10]*z+M[14];
+    Lc[n*4]=(L.c[0]+(lm-L.c[0])*wh)*k;Lc[n*4+1]=(L.c[1]+(lm-L.c[1])*wh)*k;Lc[n*4+2]=(L.c[2]+(lm-L.c[2])*wh)*k;Lc[n*4+3]=1/(L.re*L.re);n++}
+  return n}
+function bgxTheme(k){if(!BGX.TH){const s=RRM.TH.ship;BGX.TH={cv:Object.assign({},s,{gloss:.8,amb:.78}),cap:Object.assign({},s,{s:[1/5.4,1/7.2,1/5.8],gloss:.85,amb:.78,grime:.05})}}return BGX.TH[k]}
+function bgxBegin(m,M,Q){const X=m._brx,u=PM.u,T=bgxTheme(X.th);G.useProgram(PM.p);if(!rrmMatOn(T))return false;
+  // drawn relative to the camera, so the lamps and the eye are exact however far out the ship is
+  const rel=typeof CAMREL==='undefined'||!CAMREL,Mr=BGX.Mr;for(let i=0;i<16;i++)Mr[i]=M[i];
+  if(rel){Mr[12]-=cam.x;Mr[13]-=cam.y;Mr[14]-=cam.z;for(let i=0;i<16;i++)BGX.v[i]=V[i];BGX.v[12]=BGX.v[13]=BGX.v[14]=0;mMul(BGX.vp,Pm,BGX.v);G.uniformMatrix4fv(u.uVP,false,BGX.vp)}
+  else{BGX.Mc.set(M);BGX.Mc[12]-=cam.x;BGX.Mc[13]-=cam.y;BGX.Mc[14]-=cam.z}
+  const Ml=rel?Mr:BGX.Mc,nl=bgxLamps(X,Ml,Q),Ba=BGX.Ba,Bb=BGX.Bb;Ba.fill(0);Bb.fill(0);
+  X.box.forEach((b,i)=>{if(i>3)return;Ba[i*4]=b[0];Ba[i*4+1]=b[1];Ba[i*4+2]=b[2];Ba[i*4+3]=b[3];Bb[i*4]=b[4];Bb[i*4+1]=b[5];Bb[i*4+2]=Q.ao*X.ao});
+  G.uniform4fv(rrmU(PM,'uRZx'),BGX.Z0);G.uniform4fv(rrmU(PM,'uRZy'),BGX.Z0);G.uniform4fv(rrmU(PM,'uRBa'),Ba);G.uniform4fv(rrmU(PM,'uRBb'),Bb);
+  const a=rrmU(PM,'uRLp'),c=rrmU(PM,'uRLc');if(a)G.uniform3fv(a,BGX.Lp);if(c)G.uniform4fv(c,BGX.Lc);
+  G.uniform4f(u.uRx,Q.mat,nl?1:.0001,Q.em,(W&&W.t||0)%600);G.uniform4f(u.uRy,1,T.gloss,0,nl?T.amb:1);if(u.uBq){const r=BGX.roll[X.kind];G.uniform2f(u.uBq,r[0],r[1])}
+  // the crew take the same lamps (their shader keeps its own uniforms)
+  BGX._crew=null;if(nl&&X.kind==='cap')try{const g=typeof WKP!=='undefined'&&WKP.ready&&!WKP.err&&wpInit(),P=g&&g.P;if(P&&P.u.uRx){G.useProgram(P.p);G.uniform4f(P.u.uRx,0,.8,0,0);const pa=rrmU(P,'uRLp'),pc=rrmU(P,'uRLc');if(pa)G.uniform3fv(pa,BGX.Lp);if(pc)G.uniform4fv(pc,BGX.Lc);if(P.u.uRy)G.uniform4f(P.u.uRy,0,0,BGX.rim,T.amb);BGX._crew=P;BGX.cnt.crew++;G.useProgram(PM.p)}}catch(e){G.useProgram(PM.p)}
+  BGX._rel=rel;BGX.frame={m,M:new Float32Array(rel?Mr:BGX.Mc)};BGX.cnt[X.kind]++;return true}
+function bgxEnd(){try{const u=PM.u;G.useProgram(PM.p);G.uniform4f(u.uRx,0,0,0,0);G.uniform4f(u.uRy,0,0,0,1);if(u.uBq)G.uniform2f(u.uBq,0,0);
+    if(BGX._rel)G.uniformMatrix4fv(u.uVP,false,VP);
+    const P=BGX._crew;if(P){G.useProgram(P.p);G.uniform4f(P.u.uRx,0,0,0,0);G.useProgram(PM.p);BGX._crew=null}}catch(e){}}
+{const o=drawMesh;drawMesh=function(m,M){
+  // props under a wreck's lamps (the security robot's white shell): a soft roll-off, for their draw only
+  if(RRM.live&&RRM.th==='wreck'&&m&&m!==RRM.rm&&PM.u.uBq&&BGX.on){G.uniform2f(PM.u.uBq,BGX.wroll[0],BGX.wroll[1]);BGX.cnt.roll++;try{return o.apply(this,arguments)}finally{G.uniform2f(PM.u.uBq,0,0)}}
+  if(!(m&&m._wlBr&&m._brx&&M))return o.apply(this,arguments);
+  const Q=bgxQ();if(!Q||!PM||!PM.u.uRx||typeof WKLOOK==='undefined'||!WKLOOK.on||!WKLOOK.tex)return o.apply(this,arguments);
+  let on=false;try{on=bgxBegin(m,M,Q)}catch(e){if(!BGX.err)BGX.err='begin: '+String(e&&e.message||e)}
+  if(!on){bgxEnd();return o.apply(this,arguments)}
+  // phase 5's flat pass and the walk look's plates stand down for this draw; the crew (901) are drawn inside it as before
+  m._wlBr=0;const a=Array.prototype.slice.call(arguments);if(BGX._rel)a[1]=BGX.Mr;
+  // the accents go first: the crew and the helm's view are drawn straight after the room (901, 1352) and leave their own shaders set
+  try{const d=m._brx.deco;if(d){a[0]=d;o.apply(this,a);BGX.cnt.deco++;a[0]=m}return o.apply(this,a)}
+  finally{m._wlBr=1;bgxEnd()}}}
+// ---- the cards, drawn after the whole 3D view (so nothing drawn later paints over the holo) and before the bloom
+const BGX_VS='attribute vec3 aP;attribute vec2 aU;attribute vec4 aC;attribute vec2 aS;uniform mat4 uM,uVP;varying vec2 vU;varying vec4 vC;varying vec2 vS;void main(){vU=aU;vC=aC;vS=aS;gl_Position=uVP*(uM*vec4(aP,1.));}';
+const BGX_FS=`#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+uniform float uT;uniform vec2 uK;varying vec2 vU;varying vec4 vC;varying vec2 vS;
+float h1(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+float bx(vec2 p,vec2 a,vec2 b){vec2 s=step(a,p)*step(p,b);return s.x*s.y;}
+float ln(float d,float w){return 1.-smoothstep(w*.5,w,abs(d));}
+// rows of letter-like blocks; the newest row at the bottom, stepping up
+float gly(vec2 q,float cols,float rows,float sc,float sd){if(q.x<0.||q.x>1.||q.y<0.||q.y>1.)return 0.;float r=floor(q.y*rows)-sc,c=floor(q.x*cols);vec2 f=fract(vec2(q.x*cols,q.y*rows));
+  float len=.3+.7*h1(vec2(r,sd+3.)),on=step(h1(vec2(c*1.37+sd,r*1.11)),.68)*step(c/cols,len);return on*step(.14,f.x)*step(f.x,.86)*step(.26,f.y)*step(f.y,.74)*(.55+.45*step(.8,h1(vec2(r,sd+9.))));}
+float bars(vec2 q,float n,float sd,float sp){if(q.x<0.||q.x>1.||q.y<0.||q.y>1.)return 0.;float i=floor(q.x*n),fx=fract(q.x*n),tt=uT*sp+i*1.3+sd*5.,h=mix(h1(vec2(i,floor(tt)+sd)),h1(vec2(i,floor(tt)+1.+sd)),smoothstep(0.,1.,fract(tt)));
+  return step(.18,fx)*step(fx,.82)*step(q.y,.2+.75*h)*step(.22,fract(q.y*9.));}
+void main(){vec2 u=vU;float k=vC.a,sd=vS.x,asp=vS.y,a=0.,w=0.;vec3 c=vC.rgb;
+  if(k>3.5&&k<5.5){
+    // the holo: a turning grid with rings that spread (4), a cone of light (5); added to what is behind
+    if(k<4.5){vec2 p=(u-.5)*2.;float r=length(p),an=atan(p.y,p.x)+uT*(sd>8.?-.07:.11);
+      a=ln(fract(an*1.9099)-.5,.05)*.3*smoothstep(.12,.3,r)+ln(fract(r*(sd>8.?3.:4.)-uT*.16)-.5,.07)*.42+pow(fract(an/6.2832+uT*.05),10.)*.3;
+      a=(a+.05)*(1.-smoothstep(.86,1.,r))*(sd>8.?.5:1.);}
+    else{float x=abs(u.x-.5)*2.,cone=.25+.75*u.y;a=(1.-smoothstep(cone*.55,cone,x))*pow(1.-u.y,1.3)*(.16+.07*sin(u.y*46.-uT*5.+sd));}
+    gl_FragColor=vec4(mix(c,vec3(1.),.2)*a*uK.y,0.);return;}
+  if(k<.5){
+    // a capital's console: a header, level bars left, a log right, a trace below; the middle is the game's own text
+    a+=bx(u,vec2(.015,.9),vec2(.985,.955))*.85;a+=bars(vec2((u.x-.03)/.17,(u.y-.14)/.68),5.,sd,.55)*.8;
+    a+=gly(vec2((u.x-.8)/.175,(u.y-.14)/.7),8.,7.,floor(uT*1.4+sd*9.),sd)*.8;
+    float y=.065+.038*sin(u.x*26.+uT*3.1+sd*6.)*sin(u.x*5.-uT*1.2);a+=ln(u.y-y,.02)*step(.03,u.x)*step(u.x,.97)*.9;
+    a+=(ln(u.x-.225,.006)+ln(u.x-.775,.006))*step(.13,u.y)*step(u.y,.86)*.25;}
+  else if(k<1.5){
+    // a radar: rings, a sweep, contacts that light as it passes; on a wide screen it sits to the right of level bars
+    float wide=step(1.5,asp);vec2 p=(u-.5)*2.*vec2(asp,1.);p.x-=wide*(asp-1.05);float r=length(p),an=atan(p.y,p.x),sw=fract(an/6.2832+uT*.16+sd*.3);
+    float d=step(r,.97);a+=(ln(r-.32,.03)+ln(r-.64,.03)+ln(r-.95,.035))*.5+(ln(p.x,.02)+ln(p.y,.02))*d*.22+pow(sw,6.)*.6*d;
+    for(int i=0;i<5;i++){float fi=float(i),br=.18+.7*h1(vec2(fi,sd)),ba=6.2832*h1(vec2(fi+7.,sd));vec2 bp=br*vec2(cos(ba),sin(ba));float ph=fract(ba/6.2832+uT*.16+sd*.3);w+=(1.-smoothstep(.02,.075,length(p-bp)))*pow(ph,2.5)*(fi<1.5?1.:.0);a+=(1.-smoothstep(.02,.07,length(p-bp)))*pow(ph,2.5)*(fi<1.5?0.:1.);}
+    if(wide>.5){a+=bars(vec2((u.x-.04)/.3,(u.y-.12)/.6),4.,sd,.7)*.8+bx(u,vec2(.04,.82),vec2(.36,.9))*.8;}}
+  else if(k<2.5){
+    // a wall board: lamps down each side, a ticker along the foot, corner marks round the game's text
+    for(int s=0;s<2;s++){float x=s==0?u.x:1.-u.x;vec2 q=vec2((x-.025)/.075,(u.y-.16)/.7);if(q.x>0.&&q.x<1.&&q.y>0.&&q.y<1.){float i=floor(q.y*8.),f=fract(q.y*8.),on=step(.5,h1(vec2(i+float(s)*9.,floor(uT*.5+i*.37+sd))));a+=step(.2,f)*step(f,.8)*step(.15,q.x)*step(q.x,.85)*(.2+.7*on);}}
+    {vec2 q=vec2(u.x*46.+floor(uT*5.),0.);float f=fract(u.x*46.);a+=step(.035,u.y)*step(u.y,.085)*step(.2,f)*step(f,.8)*step(.45,h1(vec2(floor(q.x),sd)))*.8;}
+    vec2 e=min(u-vec2(.14,.2),vec2(.86,.84)-u);float cr=step(0.,min(e.x,e.y))*(1.-step(.012,min(e.x,e.y)))*step(max(e.x*asp,e.y),.09);a+=cr*.6;}
+  else if(k<3.5){
+    // a terminal: a header and a log that steps up, with a cursor
+    float rows=floor(clamp(9./max(asp,.6)+2.,3.,9.)),cols=floor(rows*asp*1.9);a+=bx(u,vec2(.03,.87),vec2(.97,.93))*.85*step(asp,3.4);
+    float top=asp>3.4?.9:.8;a+=gly(vec2((u.x-.04)/.92,(u.y-.08)/(top-.08)),cols,rows,floor(uT*1.1+sd*5.),sd)*.85;
+    a+=bx(u,vec2(.04,.02),vec2(.04+.5/cols,.06))*step(.5,fract(uT*1.2))*.9;}
+  else if(k<6.5){
+    // a star chart: a faint grid, stars that twinkle, a cursor that goes from one to the next
+    vec2 g=u*vec2(asp,1.)*6.;a+=(ln(fract(g.x)-.5,.03)+ln(fract(g.y)-.5,.03))*.1;vec2 cl=floor(g),f=fract(g),sp=vec2(h1(cl+sd),h1(cl+sd+17.));
+    float st=step(.55,h1(cl+sd+5.));a+=st*(1.-smoothstep(.03,.12,length(f-(.2+.6*sp))))*(.6+.4*sin(uT*2.+h1(cl)*20.));
+    float tt=uT*.22+sd,ti=floor(tt);vec2 pa=vec2(h1(vec2(ti,sd)),h1(vec2(ti,sd+4.))),pb=vec2(h1(vec2(ti+1.,sd)),h1(vec2(ti+1.,sd+4.)));vec2 cp=(.12+.76*mix(pa,pb,smoothstep(.1,.6,fract(tt))))*vec2(asp,1.),dq=abs(u*vec2(asp,1.)-cp);
+    w+=ln(max(dq.x,dq.y)-.07,.016)*.9+ln(dq.x,.008)*step(dq.y,.16)*.3+ln(dq.y,.008)*step(dq.x,.16)*.3;a+=bx(u,vec2(.03,.9),vec2(.4,.95))*.7;}
+  else{
+    // a systems graph: a trace that runs, a filled level, bars at the right
+    float x=u.x*6.+uT*.5+sd,y=.5+.2*sin(x)+.1*sin(x*2.7+1.)+.06*sin(x*6.1);float in1=step(.04,u.x)*step(u.x,.7);a+=ln(u.y-y,.035)*in1*.95+step(u.y,y)*step(.08,u.y)*in1*.1*step(.5,fract(u.x*30.));
+    a+=bars(vec2((u.x-.74)/.23,(u.y-.1)/.74),4.,sd,.8)*.8+bx(u,vec2(.04,.9),vec2(.5,.95))*.8+ln(u.y-.08,.012)*in1*.4;}
+  // the glass: dark, scan lines, a slow refresh band
+  float sc=.5+.5*sin(u.y*120.),band=1.-smoothstep(0.,.08,abs(fract(u.y+uT*.07+sd*.3)-.5));
+  vec3 col=c*.045+vec3(.004,.007,.01)+c*(.02*sc+.035*band)+mix(c,vec3(1.),.22)*a*(.86+.14*sc)+mix(vec3(1.,.42,.3),vec3(1.),.15)*w;
+  vec2 ed=min(u,1.-u);col*=.55+.45*smoothstep(0.,.03,min(ed.x*asp,ed.y));
+  gl_FragColor=vec4(col*uK.x,1.);}`;
+function bgxCardsDraw(){const fr=BGX.frame;BGX.frame=null;if(!fr)return;const X=fr.m._brx,C=X&&X.cards;if(!C||!(C.nO+C.nA))return;const Q=bgxQ();if(!Q)return;
+  if(BGX.prog===null){try{BGX.prog=program(BGX_VS,BGX_FS,['aP','aU','aC','aS'])}catch(e){BGX.prog=false;BGX.err='cards: '+String(e&&e.message||e);console.warn('bridge screens off:',e)}}
+  const pr=BGX.prog;if(!pr)return;G.useProgram(pr.p);
+  // relative to the camera, as the bridge was drawn
+  for(let i=0;i<16;i++)BGX.v[i]=V[i];BGX.v[12]=BGX.v[13]=BGX.v[14]=0;mMul(BGX.vp,Pm,BGX.v);G.uniformMatrix4fv(pr.u.uVP,false,BGX.vp);G.uniformMatrix4fv(pr.u.uM,false,fr.M);
+  G.uniform1f(pr.u.uT,typeof BGX.tfix==='number'?BGX.tfix:(W&&W.t||0)%900);G.uniform2f(pr.u.uK,Q.lit>.9?1:.92,Q.lit>.9?1:.85);
+  G.bindBuffer(G.ARRAY_BUFFER,C.buf);attribs([3,2,4,2],11);G.enable(G.DEPTH_TEST);G.depthFunc(G.LEQUAL);G.disable(G.CULL_FACE);
+  if(C.nO){G.disable(G.BLEND);G.depthMask(true);G.drawArrays(G.TRIANGLES,0,C.nO)}
+  if(C.nA){G.enable(G.BLEND);G.blendFunc(G.ONE,G.ONE);G.depthMask(false);G.drawArrays(G.TRIANGLES,C.nO,C.nA);G.disable(G.BLEND);G.depthMask(true)}
+  curMesh=null;BGX.cnt.cards+=(C.nO+C.nA)/6}
+{const o=rgxBoomDraw;rgxBoomDraw=function(){const r=o.apply(this,arguments);try{bgxCardsDraw()}catch(e){BGX.frame=null;if(!BGX.err)BGX.err='cards draw: '+String(e&&e.message||e)}return r}}
+
+//@src persist/1700_lampflash.js
+// ============================================================ no lights from space inside the room you walk (15 Dec 2026)
+// Seen in the people and robots pass, on Medium and High: a ceiling lamp in a station's concourse and one in its market
+// flashed into a large white bloom for a few frames every few seconds. Not the room's lamps and not the bloom: lights that
+// belong to space. The room you walk is drawn after the world with the depth buffer cleared and its own projection (near
+// plane 7 cm, 679_lairroom.js); the effects' cards (1661_gfxfx.js: phase 3's hull beacons, bay lamps and engine halos, and
+// every particle of a fight outside) and phase 1's fireballs are drawn after it with space's projection (near plane 2 m).
+// The two depths do not compare: a card 300 m off in space has a smaller depth than a wall 12 m away, so it was drawn over
+// the room. A station's beacons (four at its widest points, each flashing in turn, a red one top and bottom) lie a few
+// hundred metres from its rooms: each flash showed as a bloom in the middle of the concourse and the market.
+// Now, while you walk an enclosed place (LR, not a colony's open street):
+//  - a hull light (beacons, bay lamps, engine halos, muzzle flashes and beams of ships) inside the place's own rooms, or
+//    within LFX.pad of them, is left out;
+//  - every other card and fireball outside the place's rooms is moved out along its line from the eye (and grown to match,
+//    so it looks the same) to where its depth lies behind anything the room can draw. It is then seen only where the
+//    room has drawn nothing: through a window or a hangar's mouth, as it should be, and never over a wall;
+//  - the walk's own particles, inside the rooms, are left as they were.
+// Display only. LFX.on=false puts the flash back.
+const LFX={on:true,pad:45,in:0,cut:0,far:0,D:200000,box:null,q:{x:0,y:0,z:0,w:1},v:{x:0,y:0,z:0},t:-1};
+function lfxWrap(fn){if(typeof fn!=='function'||fn._lfx)return fn;const w=function(){LFX.in++;try{return fn.apply(this,arguments)}finally{LFX.in--}};w._lfx=1;return w}
+for(let i=0;i<RFX.extra.length;i++)RFX.extra[i]=lfxWrap(RFX.extra[i]);
+RFX.extra.push=function(){return Array.prototype.push.apply(this,Array.prototype.map.call(arguments,lfxWrap))};
+// the place you walk, as a box in its own frame (from its mesh), once per frame
+function lfxBox(){const t=W&&W.t;if(LFX.t===t)return LFX.box;LFX.t=t;LFX.box=null;
+  const H=typeof LR!=='undefined'&&LR;if(!LFX.on||!H||!H.rm||!H.rm.data||!H.O||!H.q)return null;
+  try{const R=H.Pl&&H.Pl.rooms&&H.Pl.rooms[H.room];if(R&&R.sky)return null}catch(e){}
+  let b=H.rm._lfb;if(!b){const d=H.rm.data;b=[1e9,1e9,1e9,-1e9,-1e9,-1e9];for(let i=0;i+9<d.length;i+=10)for(let a=0;a<3;a++){const v=d[i+a];if(v<b[a])b[a]=v;if(v>b[a+3])b[a+3]=v}H.rm._lfb=b}
+  LFX.q.x=-H.q.x;LFX.q.y=-H.q.y;LFX.q.z=-H.q.z;LFX.q.w=H.q.w;return LFX.box={b,O:H.O}}
+// is a point of space inside the place's box, grown by p
+function lfxIn(B,px,py,pz,p){const b=B.b,v=LFX.v;qRot(LFX.q,px-B.O.x,py-B.O.y,pz-B.O.z,v);return v.x>b[0]-p&&v.x<b[3]+p&&v.y>b[1]-p&&v.y<b[4]+p&&v.z>b[2]-p&&v.z<b[5]+p}
+// how far out a point is moved along its line from the eye (1: not at all)
+function lfxPush(px,py,pz){const d=Math.hypot(px-cam.x,py-cam.y,pz-cam.z);return d>1e-3&&d<LFX.D?LFX.D/d:1}
+{const o=rfxQuad;rfxQuad=function(px,py,pz,rx,ry,rz,ux,uy,uz,cl,c0,c1,c2,a){const B=lfxBox();if(!B)return o.apply(this,arguments);
+  if(LFX.in){if(lfxIn(B,px,py,pz,LFX.pad)){LFX.cut++;return}}else if(lfxIn(B,px,py,pz,2))return o.apply(this,arguments);
+  const s=lfxPush(px,py,pz);LFX.far++;
+  return o.call(this,cam.x+(px-cam.x)*s,cam.y+(py-cam.y)*s,cam.z+(pz-cam.z)*s,rx*s,ry*s,rz*s,ux*s,uy*s,uz*s,cl,c0,c1,c2,a)}}
+// phase 1's fireballs (and every pass drawn with them): a blast outside the rooms is moved out the same way for the draw
+{const o=rgxBoomDraw;rgxBoomDraw=function(){let sv=null;
+  try{const B=lfxBox();if(B&&typeof REX!=='undefined'&&REX.L.length)for(const b of REX.L){if(lfxIn(B,b.x,b.y,b.z,2))continue;const s=lfxPush(b.x,b.y,b.z);if(s===1)continue;
+      (sv||(sv=[])).push([b,b.x,b.y,b.z,b.r]);b.x=cam.x+(b.x-cam.x)*s;b.y=cam.y+(b.y-cam.y)*s;b.z=cam.z+(b.z-cam.z)*s;b.r*=s;LFX.far++}}catch(e){}
+  try{return o.apply(this,arguments)}finally{if(sv)for(const e of sv){const b=e[0];b.x=e[1];b.y=e[2];b.z=e[3];b.r=e[4]}}}}
 
 //@src 17_main.js
 // ============================================================ main loop
