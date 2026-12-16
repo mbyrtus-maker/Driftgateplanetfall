@@ -10611,3 +10611,12 @@ Matt, buying Cinder Reach's Compact Depot: "When I went to purchase Cinder Reach
 
 ### Dev menu hulls come Standard (16 Dec 2026)
 Matt, 16 Dec 2026, on a Heavy Hauler summoned from the dev menu showing Unbranded G5 lasers, systems and utilities: "These are all supposed to be Standard G0." The dev menu's fully loaded hulls (28 Nov 2026, `550_devload.js`) put every slot and system at the top grade. On the persistent copy a hull flown from the dev menu (host or guest, any line, the corvette included) now gets what a bought hull gets: each slot's Standard part at grade 0, every system the Standard grade 1 with no maker; rounds, missiles, charges, drones, swarm pods, hull, shields and reactor are still full. "Load it", the button that fully loads the ship you already fly, still loads the top grade. Booked through `devLedger`. `src/persist/1781_devstd.js`; test `tools/tests/persist_devstd.py` (14 summons over every line, ledger exact, and Load it still top).
+
+### A planet's gate ring wears its controller's colour (Matt, 16 Dec 2026)
+Matt: "Planet gate rings should be in the color of the current controller." The planetary gate ring (in space, and the exit
+ring in the surface sky) was always the same grey. It now takes the colour the galaxy map gives that system: a power's colour,
+a declared player faction's (`ascpCol`), an undeclared company's own colour where its Depot or Station stands (`coColAt`); grey
+only where nobody holds it. The colour is read each frame, so a ring changes the moment its system changes hands; the planet-war
+blackout still dims it, and Brood gates keep their own look. The gate station on the ring is unchanged. Graphics only.
+`src/persist/1784_gatecol.js`; test `tools/tests/persist_gatecol.py` (on a guest of the galaxy server: a Halcyon-held ring goes
+Halcyon's teal, an unheld ring stays grey, and the guest's new Depot in Glacis turns that ring the company's crimson).

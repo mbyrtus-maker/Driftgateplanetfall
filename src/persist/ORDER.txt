@@ -230,3 +230,4 @@
 1775_cvhudrow.js
 1778_cosubone.js
 1781_devstd.js
+1784_gatecol.js
