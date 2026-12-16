@@ -41164,7 +41164,7 @@ function fwDraw(H,rel,t){const Pl=H.Pl;if(!Pl||!Pl.props)return;if(!Pl._fw||Pl._
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'30c269f752',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'adfa9a0db6',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
@@ -55941,6 +55941,36 @@ function cdDepotHtml(pl){const P=S.player,R0=S.stations[pl.sid],here=pl.sid,w=dl
       if(pl&&dlBrokerAt(pl)&&cdCmpDepot(S.stations[pl.sid])){if(t==='cd'){const c=coById(isNaN(+id)?id:+id);if(!c||c.sid!==pl.sid)return'This broker sells only this system\'s deeds.';return cdColBuy(S.player,id)}
         if(id!==pl.sid)return'This broker sells only this system\'s deeds: the freeports sell the rest.';return dlBuy(S.player,key)}
       if(t==='cd'){if(!pl||!dlBrokerAt(pl)||!isFreeF(S.stations[pl.sid]))return'The Compact\'s worlds are sold at its freeports.';return cdColBuy(S.player,id)}}}catch(e){console.error(e);return'The broker can\'t help you right now.'}return o.apply(this,arguments)}}
+
+// ==== A corvette's Mining Bay drones refill at a dock, Hangar or not (Matt, 16 Dec 2026; persistent test copy only)
+// Matt: "In flight my payload bay is still showing empty and my mining bay is showing 0/4 drones." His corvette carries a Payload
+// Bay, a Smuggling Hold and a Mining Bay, and no Hangar. The drone bay refills through the Drone controller rules (259_drones.js),
+// and a corvette's controller counted as fitted only with a Hangar Bay (568_cvconsole.js), so a corvette whose drones are all the
+// Mining Bay's had a drone capacity of 0 at the dock: Rearm said "Nothing to rearm." and the bay stayed 0/4 for good.
+//  - A corvette's drone controller is on with a Hangar Bay or a Mining Bay (either one carries drones).
+//  - Docked on the galaxy server, a corvette's drone bay refills by itself, as its Payload Bay rearms: from the pilot's own drones
+//    first, then drones the station has or builds, at its price (your own base's store free), exactly as Rearm does. Checked every
+//    few seconds while docked; a station that can't supply more says so once and is tried again a little later.
+const CDB={ms:4000,retry:20000,t:0,err:0};
+{const o=drnCtl;drnCtl=function(P){if(P&&P.cls==='corvette'&&!cvHas(P,'hangar')&&cvHas(P,'mining'))return{on:true,g:2,dh:0,dd:0};return o.apply(this,arguments)}}
+function cdbTick(){if(!NET.host||!S||!S.pilots)return;const now=performance.now();
+  for(const pid in S.pilots){const P=S.pilots[pid];if(!P||P.cls!=='corvette'||!P.docked||P.docked==='turret'||P.docked==='bridge')continue;
+    if(P.cdbNext&&now<P.cdbNext)continue;
+    try{runAs(pid,()=>{const X=S.player;if(!drnNeed(X))return;const c=dockCtx();const D=drnRefill(c,X);if(D.n&&pid!==NET.me)netMsg(pid,'flash',`Drone bay refilled: ${X.bay.drone}/${drnCap(X)}${D.paid?` (${fmt(D.paid)} cr)`:''}.`);if(drnNeed(X)){X.cdbNext=now+CDB.retry;const k=X.sector+':'+X.docked;if(X.cdbTold!==k&&pid!==NET.me){X.cdbTold=k;netMsg(pid,'flash',`Drone bay ${X.bay.drone||0}/${drnCap(X)}: this dock has no drones to sell and nothing to build them from. Try another station, or bring drones in your hold.`)}}else X.cdbTold=null})}catch(err){P.cdbNext=now+CDB.retry;if(!CDB.err++)console.error(err)}}}
+{WORLD_H.on(null,o=>function(dt){const r=o.apply(this,arguments);try{if(NET.host){const t=performance.now();if(t-CDB.t>CDB.ms){CDB.t=t;cdbTick()}}}catch(err){if(!CDB.err++)console.error(err)}return r},'1772_cvdronebay');}
+
+// ==== A corvette's flight row says Drones, not the launcher pick (Matt, 16 Dec 2026; persistent test copy only)
+// Matt, with a screenshot of the flight HUD reading "▸ SWARM PODS 0/4" while the Loadout showed the Payload Bay full: the
+// number was never the swarm pods. On a drone hull the flight row shows the drones flying (109_loadout.js: out / bay size,
+// here 0 out of the Mining Bay's 4), and 930_wpncycle.js then wrote the key-2 pick over the row's label, so it read as
+// "Swarm pods 0/4". The launchers' real counts are on the cooldown row below it (the pick marked ▸): replayed on the server,
+// with full launchers the row still read "▸ Swarm pods 0/4".
+//  - On a corvette the row is labelled Drones and reads "N out · M in the bay": the drones flying, and the ones racked aboard.
+//    The pick stays marked on the cooldown row; a corvette with no drone bay hides the row.
+{HUD_H.on(null,o=>function(){const r=o.apply(this,arguments);try{const P=S&&S.player,p=W&&W.player,el=$('hMsl'),lb=$('hMslL');
+    if(P&&p&&el&&lb&&!P.docked&&P.cls==='corvette'){const box=el.parentElement,cap=cvDroneCap(P);
+      if(!cap){if(box)box.style.display='none'}else{const out=(p.drones||[]).filter(d=>d.alive).length,bay=(P.bay&&P.bay.drone)||0;
+        lb.textContent='Drones';el.textContent=`${out} out · ${bay}/${cap} in the bay`;if(box)box.style.display=''}}}catch(e){}return r},'1775_cvhudrow');}
 
 // ============================================================ AI crew at the corvette's empty stations (Matt, 16 Dec 2026; persistent galaxy only)
 // Matt: "The corvette should have 'AI' people at the stations when it doesn't have players at the stations." The corvette's bridge

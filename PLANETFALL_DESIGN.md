@@ -10584,10 +10584,30 @@ Matt: "Freeport compact needs a deed dude. Sometimes a depot and planet switch t
 ### Best runs opens while a CEO's courier is in view (Matt, 15 Dec 2026)
 Matt: "Best runs screen is broken.... oh came up now" (Trade → Best runs picked, the Market still showing). The view's "Traders on the lanes" table lists known traders carrying a load or in view; a company CEO's courier trip (`367_bmops.js`) is a trader with no cargo (`item:null`, `load:{}`), so while it was in view its row read `ITEMS[null].name` and `tradeHtml` threw. `renderDock` had already drawn the new tabs, so the old screen stayed under them until the courier docked or left view. Reproduced as a guest on the galaxy server with Matt's save (old build: Best runs picked, Market body; new build: Best runs). `src/persist/1763_bestruns.js`: only traders carrying a known good are listed, and if the view ever fails it shows a one-line note in its place instead of leaving the last screen up. Persistent test copy only.
 
+### A corvette's Mining Bay drones refill at a dock (Matt, 16 Dec 2026)
+Matt: "In flight my payload bay is still showing empty and my mining bay is showing 0/4 drones." His corvette has a Payload Bay, a
+Smuggling Hold and a Mining Bay, no Hangar. The drone bay refills through the Drone controller rules (`259_drones.js`), and a
+corvette's controller counted as fitted only with a Hangar Bay (`568_cvconsole.js`), so with only a Mining Bay the drone capacity at
+the dock was 0: Rearm said "Nothing to rearm." and the bay stayed 0/4 for good (replayed on the server).
+- A corvette's drone controller is on with a Hangar Bay or a Mining Bay (`src/persist/1772_cvdronebay.js`).
+- Docked on the galaxy server, a corvette's drone bay refills by itself every few seconds, as the Payload Bay rearms: the pilot's
+  own drones first, then drones the station has or builds, at its price (your own base's store free), exactly as Rearm. Drones stay
+  ammunition (no drones made from nothing): a dock with none to sell and nothing to build them from says so once.
+- The Payload Bay rearmed at the dock and stayed full in flight in the same replay on today's build (`1766_payrearm.js`).
+- Test: `DG_PERSIST=1 python3 tools/tests/persist_cvrefill.py $PWD/test/index.html`.
+
+### A corvette's flight row says Drones, not the launcher pick (Matt, 16 Dec 2026)
+Matt sent the flight HUD reading "▸ SWARM PODS 0/4" while the Loadout showed the Payload Bay full (4/6/10). The number was never
+the swarm pods or the Payload Bay: on a drone hull the flight row shows the drones flying out of the bay size (`109_loadout.js`;
+0 of the Mining Bay's 4), and `930_wpncycle.js` wrote the key-2 pick over the row's label. Replayed on the server: with every
+launcher full the row still read "▸ Swarm pods 0/4". The real launcher counts are on the cooldown row (Missiles, Swarm, Torps, the
+pick marked ▸), and the Payload Bay's load shows on the Loadout and in its gunner's seat.
+- On a corvette the row is labelled Drones and reads "N out · M/cap in the bay"; with no drone bay it is hidden
+  (`src/persist/1775_cvhudrow.js`). Test: `DG_PERSIST=1 python3 tools/tests/persist_cvhudmsl.py $PWD/test/index.html`.
 ### AI crew at the corvette's empty stations (Matt, 16 Dec 2026; persistent test copy only)
 Matt: "The corvette should have 'AI' people at the stations when it doesn't have palyers at the stations." The corvette's bridge had no one in it (noted as "corvette bridges have no crew" under the bridge graphics passes): the autopilot held the helm and the AI gunners worked their modules unseen.
 - **Who sits where.** While you walk the bridge, a crew member of your line sits at every station you are not at: an AI pilot at the helm, hands on the yoke (the autopilot holding course), and an AI crew member at each socket station that holds a module (spine, port, starboard). At a Weapons or Payload Bay they hold the firing grips (the AI gunner); at any other module (Mining, Hangar, Tender, Intel and the rest) they type at the keyboard. A Troop Bay's socket is a hatchway, so no one sits there, and an empty socket's dark station stays empty. The module console (the holo table) is yours and stays free.
 - **Players first.** Nobody is drawn where a player is: when you take a gunner's seat, its crew member stands aside, and sits again when you come back to the deck (as the AI gunner already did in play). The station labels say who is there ("AI pilot holding course · take the helm", "AI gunner · …", "AI crew · …").
 - **How.** As the capitals' bridge crew (`901_bridgecrew.js`): the walk look's skinned people in the line's uniform (company colours for Freehold, the Unbound's scrap for the Brigand; no helmets), the sitting loop, two-bone reach putting the hands on the yoke, the grips or the keys, worked out from each pose's own chest so they land on the controls. The Matron's grown bridge has no crew (no Brood livery).
-- Graphics only, on each pilot's own screen: nothing is saved or sent, no seat, station, walk, solid or gunner behaviour changes, and the galaxy server's own page draws none. `src/persist/1772_cvseatcrew.js`.
+- Graphics only, on each pilot's own screen: nothing is saved or sent, no seat, station, walk, solid or gunner behaviour changes, and the galaxy server's own page draws none. `src/persist/1778_cvseatcrew.js`.
 - Test: `tools/tests/persist_cvseatcrew.py` (a guest on the galaxy server in a corvette of every line with a Weapons, Mining and Payload Bay: crew at the helm and the three stations, the labels, no draw error, none drawn in a gunner's seat and back on standing up; a Troop Bay hatch and an empty socket stay empty). Screenshots in `/mnt/project-files/cvseatcrew/`.

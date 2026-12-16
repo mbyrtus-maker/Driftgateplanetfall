@@ -1,4 +1,4 @@
-# AI crew at the corvette's empty stations, for a guest pilot on the galaxy server (Matt, 16 Dec 2026; src/persist/1772_cvseatcrew.js).
+# AI crew at the corvette's empty stations, for a guest pilot on the galaxy server (Matt, 16 Dec 2026; src/persist/1778_cvseatcrew.js).
 # A guest flies a corvette of each line with a Weapons Bay, a Mining Bay and a Payload Bay, stands up on the bridge, and checks a crew
 # member sits at the helm and each module station (and none at a Troop Bay hatch or an empty socket), that the labels say so, that
 # the crew draw with no error, and that taking a gunner's seat and coming back works. Screenshots go to $DG_OUT (default /tmp).
