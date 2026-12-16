@@ -10727,3 +10727,37 @@ at the table). In an ion storm without a radar hull, or while jammed, the ships 
 while it is open the deck's walk and mouse look pause, as with the module console. All on the pilot's own screen; module
 buttons for a guest still go to the server (`1409_cvguest.js`). Persistent copy only.
 Test: `tools/tests/persist_cvtablemap.py` (a guest on the galaxy server path, every line).
+
+### The AI pilot flies your corvette and capitals (Matt, 16 Dec 2026; persistent copy only)
+Matt: "when I'm walking around my corvette, unless I have autopilot on, the AI doesn't actually fly the corvette, suggestions?",
+then "Build all three please" (hand-off, orders, combat) and "This will apply to all Capital ships btw". Why: out of the
+corvette's helm (walking the bridge, `583_cvbridge.js`, or in a gunner's seat, `571_cvcrew.js`) the ship's turn and velocity
+were copied back from a frozen copy every frame, so the AI pilot drawn at the helm (`1790_cvseatcrew.js`) only coasted in a
+straight line, and even the autopilot's turns were undone; a capital's commander standing up from the chair set the helm to
+'auto', which brakes to a stop. `src/persist/1805_aihelm.js`:
+- **Hand-off (corvette).** Leaving the helm, the AI pilot carries on: the autopilot (or a plotted course, flown through the
+  gates) keeps flying; a friendly ship you had targeted is followed; a ship in motion holds its course and speed (climbing over
+  a station or outpost in the way, and holding position short of the system edge); a ship at rest holds position. It flies the
+  ship and keeps the walk's copy up to date, so it works in a gunner's seat and on the crew deck too, and the helm's label and
+  the line under the deck's prompt say what it is doing. Back at the helm, you fly as before.
+- **Orders (corvette).** The bridge table has an AI pilot section: Hold position, Hold course, Dock (the targeted station or
+  outpost, or the nearest one that takes you: it flies in and docks, handing you the helm), Go to target (the autopilot to it;
+  never a hostile), Orbit target (about 450 m outside it), Follow target (a friendly ship, from behind). Clicking empty space on
+  the table's map sends the ship there (marked with a cross; an orbit is drawn as a ring).
+- **Combat (corvette).** A hostile (or a ship marked hostile to you, `1289`/`1346`) that has you as its target, or any hostile
+  within 2.6 km while you are being hit, is fought: the pilot circles it about 750 m out with it on the beam (the nose about
+  20 degrees inside the tangent) so the side and spine gunners bear, jinking; below 30% hull it breaks away. If your target is
+  not already a hostile, the attacker becomes it, so the gunners (`997_cvgunners.js`) take it first. You are warned at once and
+  every 20 s ("Under attack by … your AI pilot is evading and the gunners are on it. [key] takes the helm."), and the deck's line
+  turns red. 6 s after the last contact it goes back to its order (the autopilot and your old target restored).
+- **Capitals.** Standing up from the command chair with the helm in hand and the throttle above 5% hands the helm to an AI
+  helmsman who holds the heading at that throttle (holding position short of the edge); with the throttle shut it holds
+  position. The Helm tab gets an AI helm box: what it is doing, Hold position, Cruise ahead (opens the throttle to 50% if it was
+  lower), Orbit the battery target (Destroyers face it as they circle), and Follow for up to four friendly capitals, pilots or
+  company ships within 8 km. Map clicks (Move) and the jump drive work as before and take precedence. A hostile ship in 3.5 km
+  that has her as its target (or the battery's pick while she is being hit) is fought: Destroyers close to 2 km and Escorts to
+  70% of torpedo range, facing it; a Carrier stands off at 3.2 km and lets her wings fight. Everyone aboard is warned every 25 s.
+  The orders are console actions (`aip:…`, the Helm station) run on the host, as every capital order is.
+The corvette's pilot runs on the pilot's own screen (a guest flies their own ship and sends it, as at the helm); the capitals'
+helm runs on the galaxy server. Test: `tools/tests/persist_server_aihelm.js` (a guest on the galaxy server: corvette hand-off,
+map point, follow, orbit, Brood attack and recovery, dock; a Destroyer's stand-up hand-off, Helm-tab hold, an attacker).
