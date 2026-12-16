@@ -10559,6 +10559,16 @@ docked pilot's offers when a take names one it hasn't seen (both sides get the s
 set them); a take from a board that has turned over since (another slot) says so. `src/persist/1748_cvjtake.js`; test
 `tools/tests/persist_cvjtake.py` (both of the freeport's corvette jobs taken by a guest, server and guest screen agree).
 
+### The Payload Bay rearms at every dock on the galaxy server (Matt, 15 Dec 2026)
+Matt: "Payload bay is not reloading." The server rearms a docked guest's Payload Bays every 2 s (`cvgRearm`, `997_cvgunners.js`), but
+the timer was kept on `W.t`, and every system has its own clock that starts at 0 when the system opens. The timer remembered the
+clock of the system it last fired in; once that system closed or the pilot moved on, the younger system's clock stayed below it for
+as long as the old one had been open (often hours), and no guest's bay was rearmed. The guest's own screen rearms itself at a dock, so
+the Loadout showed a full bay while the server's gunner still had the spent one. The same mix-up stopped a manned gunner's seat: the
+server timed seat shots (`cvsf`) against the last shot's `W.t`, so after a jump to a younger system the cooldown grew by hours.
+- The rearm runs on the page's own clock, every second, whatever system it is in (`src/persist/1766_payrearm.js`).
+- A guest's seat cooldown starts fresh when the system changes or its clock is behind the last shot.
+- Test: `DG_PERSIST=1 python3 tools/tests/persist_payreload.py $PWD/test/index.html` (failed before the fix: the bay stayed at 0/1/2).
 ### A service drone on the corvette's crew deck (15 Dec 2026)
 Matt, of a white lump in his corvette's bunk room: "not sure what this is on the floor of my corvette but go ahead and turn it into a random cute service drone". The lump was the captain's armchair cushion: `1450_cvupdeck.js` drew it with `sp()`, which places in the deck's frame, not the chair's, so it hung 0.6 m over the bunk room's aisle at (0.1, -0.2). It now sits on the armchair. In its place `src/persist/1760_cvdrone.js` adds a small service drone (graphics and the walk only, each pilot's own screen; the server's page draws none): a pearl body in the line's accent band, a face screen with two glowing eyes that blink and blush marks, an antenna whose tip blinks, two spinning ducted fans and a little tool arm. It drifts up and down the aisle at about 1 m, bobbing and leaning as it moves, turns to look at you when you are near and backs away if you walk at it. F beside it ("Service drone, say hello") makes it chirp, spin and show a line. Nothing is saved or sent.
 ### Best runs opens while a CEO's courier is in view (Matt, 15 Dec 2026)
