@@ -10618,3 +10618,21 @@ Matt: "The corvette should have 'AI' people at the stations when it doesn't have
 - **How.** As the capitals' bridge crew (`901_bridgecrew.js`): the walk look's skinned people in the line's uniform (company colours for Freehold, the Unbound's scrap for the Brigand; no helmets), the sitting loop, two-bone reach putting the hands on the yoke, the grips or the keys, worked out from each pose's own chest so they land on the controls. The Matron's grown bridge has no crew (no Brood livery).
 - Graphics only, on each pilot's own screen: nothing is saved or sent, no seat, station, walk, solid or gunner behaviour changes, and the galaxy server's own page draws none. `src/persist/1790_cvseatcrew.js`.
 - Test: `tools/tests/persist_cvseatcrew.py` (a guest on the galaxy server in a corvette of every line with a Weapons, Mining and Payload Bay: crew at the helm and the three stations, the labels, no draw error, none drawn in a gunner's seat and back on standing up; a Troop Bay hatch and an empty socket stay empty). Screenshots in `/mnt/project-files/cvseatcrew/`.
+### Corvette smuggling runs draw more patrol scans (Matt, 16 Dec 2026; persistent test copy only)
+Matt: "The corvette smuggling missions do seem pretty easy though" / "Just more patrol scans I think." A Black-market contract's
+leg rode as an ordinary black-market run, so the buying power's patrols scanned it only from 900 m, 2% a check every 3 s (4% within
+3 km of a station): a corvette often crossed the buyer's space with no scan at all. While a pilot carries a corvette leg
+(`P.run.cvj`), the buying power's patrols now look harder (`src/persist/1784_smugscan.js`, tunables `SSC`):
+- in that power's space: scans from 1,500 m, 2.5 times as often (5%, 10% near a station);
+- in the drop-off system: scans from 2,000 m, 5 times as often (10%, 20% within 3 km of the station);
+- 45 s of grace after each scan, so one patrol doesn't rescan the same hold every few seconds; no check above 50%.
+Heat and negative standing raise the chance as before. A cloaked Stealth Suite, a sworn pilot and a sabotaged ('blind') system are
+still never scanned; what a scan finds is unchanged (the Smuggling Bay's ~70% beat, hidden container, Smuggler's hold, bribe,
+surrender, run). Ordinary black-market runs keep the old scans. Test: `DG_PERSIST=1 python3 tools/tests/persist_smugscan.py`
+(1,000 forced checks with a patrol 1,200 m off: ordinary run 0, leg 78, leg in the drop-off system 207; a live scan on the server
+reaches the guest's customs box and a surrender takes the goods; ledger exact).
+**A fast run beats the scans (Matt, 16 Dec 2026: "You should be able to speed run into the depot and avoid scans if you're good
+enough to quickly close from gate to depot"):** each check's chance is full at 80 m/s or slower and falls to 35% of it at 240 m/s
+and faster; a leg's scan needs its patrol within 1.2 times the scan range for the whole 5 s (outrun it and it's lost); docking
+before the 5 s are up loses it too. A lost scan starts the 45 s grace. Test: at 300 m/s, 67 scans in 1,000 checks against 232
+standing still; a scan with the patrol 3,000 m behind, or ended docked, finds nothing.
