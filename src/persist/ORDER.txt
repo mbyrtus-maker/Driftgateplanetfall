@@ -231,5 +231,6 @@
 1778_cosubone.js
 1781_devstd.js
 1784_smugscan.js
+1787_spawnkiosk.js
 1790_cvseatcrew.js
 1793_gatecol.js
