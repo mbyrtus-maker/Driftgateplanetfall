@@ -1,4 +1,4 @@
-# The corvette's console table shows the system, for a guest pilot on the galaxy server (Matt, 16 Dec 2026; src/persist/1793_cvtablemap.js).
+# The corvette's console table shows the system, for a guest pilot on the galaxy server (Matt, 16 Dec 2026; src/persist/1796_cvtablemap.js).
 # A guest flies a corvette of each line, stands up on the bridge, looks at the module console table and checks the map draws
 # (gates, station, ships) with no error; none aboard a Brigand. Screenshots go to $DG_OUT (default /tmp).
 #   DG_PERSIST=1 CHROME=/opt/pw-browsers/chromium python3 tools/tests/persist_cvtablemap.py $PWD/test/index.html
