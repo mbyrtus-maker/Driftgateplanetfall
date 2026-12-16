@@ -13,12 +13,13 @@ async def body(K):
   # two power colonies away from the capitals, each in a system whose Depot is a power's: one system rebels to the Compact with
   # its world, the other's world breaks away under its power's Depot
   r=await HJ("""(()=>{runAs('clipid1',()=>{devLedger(()=>{coDefault(S.player);S.player.credits+=600000})});
-    const fr=SECTOR_DEFS.map(d=>d.id).filter(id=>!S.stations[id]&&PLANETS[id]&&canBuildIn(id,'player')&&!OUT_BY_SECTOR[id]&&HOP[FAC_HOME('halcyon')][id]>=3).slice(0,2);
-    if(fr.length<2)return JSON.stringify({err:'no free planet systems: '+fr});const C=[];
+    const fr=SECTOR_DEFS.map(d=>d.id).filter(id=>!S.stations[id]&&PLANETS[id]&&canBuildIn(id,'player')&&!OUT_BY_SECTOR[id]&&HOP[FAC_HOME('halcyon')][id]>=3).slice(0,3);
+    if(fr.length<3)return JSON.stringify({err:'no free planet systems: '+fr});const C=[];
     devLedger(()=>{for(const sid of fr){makeStation(sid,'halcyon','depot',stationSite(sid),{});C.push(coMake('halcyon',sid,8,1,{}))}});
-    const a=C[0],b=C.find(c=>c.sid!==a.sid),Ra=S.stations[a.sid],from=Ra.owner,pPow=dlPrice(Ra);
+    const a=C[0],b=C.find(c=>c.sid!==a.sid),Ra=S.stations[a.sid],from=Ra.owner,os0=ovrStrain;ovrStrain=()=>0;let pPow;try{pPow=dlPrice(Ra)}finally{ovrStrain=os0};
     loyBreak(a);loyBreak(b);Ra.owner='neutral';Ra.rebel={from,T:S.T,fav:{}};sectorOwnerReset();
-    return JSON.stringify({a:a.id,asid:a.sid,b:b.id,bsid:b.sid,bown:S.stations[b.sid].owner,pPow,pReb:dlPrice(Ra),fp:%s.sector,free:isFreeF(S.stations[%s.sector])})})()"""%(HP,HP))
+    const c3=C[2],R3=S.stations[c3.sid];R3.owner='neutral';R3.rebel={from:'halcyon',T:S.T,fav:{}};sectorOwnerReset();
+    return JSON.stringify({c3:c3.id,c3sid:c3.sid,a:a.id,asid:a.sid,b:b.id,bsid:b.sid,bown:S.stations[b.sid].owner,pPow,pReb:dlPrice(Ra),fp:%s.sector,free:isFreeF(S.stations[%s.sector])})})()"""%(HP,HP))
   if 'err' in r:K.check('found colonies to break away',False,r);return
   K.check('the guest is docked at a freeport',r['free'] and g['docked'],{**r,**g})
   # renamed on the server's next pass (every 5 s of galaxy time; slower under load), then synced to the guest
@@ -28,6 +29,13 @@ async def body(K):
     await K.wait(1000)
   await K.wait(3000)
   K.check('a rebel Depot is named for the Compact',nm[0]=='Compact Depot · '+nm[1],nm)
+  # a Depot that rebelled before this (an old save): its power's world goes over to the Compact, and its deed carries it
+  j=await HJ(f"(()=>{{const c=coById({r['c3']}),R=S.stations['{r['c3sid']}'];return JSON.stringify({{o:c.owner,col:!!dlCol(R),name:c.name}})}})()")
+  K.check("a rebel Depot's world goes over to the Compact and comes with its deed",j['o']=='neutral' and j['col'],j)
+  # a Depot rebelling now takes its power's worlds with it
+  j=await HJ("""(()=>{const sid=SECTOR_DEFS.map(d=>d.id).find(id=>!S.stations[id]&&PLANETS[id]&&canBuildIn(id,'player')&&!OUT_BY_SECTOR[id]);let R,c;
+    devLedger(()=>{R=makeStation(sid,'varkesh','depot',stationSite(sid),{});c=coMake('varkesh',sid,8,1,{})});ovrRebel(R,'colonies');return JSON.stringify({o:c.owner,ro:R.owner,col:!!dlCol(R)})})()""")
+  K.check('a Depot rebelling now takes its power\'s world to the Compact',j['o']=='neutral' and j['ro']=='neutral' and j['col'],j)
   gn=await K.G(f"S.stations['{r['asid']}'].name");K.check("and the guest's copy shows the name",gn==nm[0],gn)
   # the price: 0.85 of the power's (the world's worth moved to the Compact's price as well, so compare the deed on its own terms)
   K.check("the Compact's deed costs 0.85 of a power's",abs(r['pReb']-0.85*r['pPow'])<=200,{'power':r['pPow'],'compact':r['pReb']})
