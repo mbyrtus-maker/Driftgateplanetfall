@@ -10584,11 +10584,31 @@ Matt: "Freeport compact needs a deed dude. Sometimes a depot and planet switch t
 ### Best runs opens while a CEO's courier is in view (Matt, 15 Dec 2026)
 Matt: "Best runs screen is broken.... oh came up now" (Trade → Best runs picked, the Market still showing). The view's "Traders on the lanes" table lists known traders carrying a load or in view; a company CEO's courier trip (`367_bmops.js`) is a trader with no cargo (`item:null`, `load:{}`), so while it was in view its row read `ITEMS[null].name` and `tradeHtml` threw. `renderDock` had already drawn the new tabs, so the old screen stayed under them until the courier docked or left view. Reproduced as a guest on the galaxy server with Matt's save (old build: Best runs picked, Market body; new build: Best runs). `src/persist/1763_bestruns.js`: only traders carrying a known good are listed, and if the view ever fails it shows a one-line note in its place instead of leaving the last screen up. Persistent test copy only.
 
+### A corvette's Mining Bay drones refill at a dock (Matt, 16 Dec 2026)
+Matt: "In flight my payload bay is still showing empty and my mining bay is showing 0/4 drones." His corvette has a Payload Bay, a
+Smuggling Hold and a Mining Bay, no Hangar. The drone bay refills through the Drone controller rules (`259_drones.js`), and a
+corvette's controller counted as fitted only with a Hangar Bay (`568_cvconsole.js`), so with only a Mining Bay the drone capacity at
+the dock was 0: Rearm said "Nothing to rearm." and the bay stayed 0/4 for good (replayed on the server).
+- A corvette's drone controller is on with a Hangar Bay or a Mining Bay (`src/persist/1772_cvdronebay.js`).
+- Docked on the galaxy server, a corvette's drone bay refills by itself every few seconds, as the Payload Bay rearms: the pilot's
+  own drones first, then drones the station has or builds, at its price (your own base's store free), exactly as Rearm. Drones stay
+  ammunition (no drones made from nothing): a dock with none to sell and nothing to build them from says so once.
+- The Payload Bay rearmed at the dock and stayed full in flight in the same replay on today's build (`1766_payrearm.js`).
+- Test: `DG_PERSIST=1 python3 tools/tests/persist_cvrefill.py $PWD/test/index.html`.
+
+### A corvette's flight row says Drones, not the launcher pick (Matt, 16 Dec 2026)
+Matt sent the flight HUD reading "▸ SWARM PODS 0/4" while the Loadout showed the Payload Bay full (4/6/10). The number was never
+the swarm pods or the Payload Bay: on a drone hull the flight row shows the drones flying out of the bay size (`109_loadout.js`;
+0 of the Mining Bay's 4), and `930_wpncycle.js` wrote the key-2 pick over the row's label. Replayed on the server: with every
+launcher full the row still read "▸ Swarm pods 0/4". The real launcher counts are on the cooldown row (Missiles, Swarm, Torps, the
+pick marked ▸), and the Payload Bay's load shows on the Loadout and in its gunner's seat.
+- On a corvette the row is labelled Drones and reads "N out · M/cap in the bay"; with no drone bay it is hidden
+  (`src/persist/1775_cvhudrow.js`). Test: `DG_PERSIST=1 python3 tools/tests/persist_cvhudmsl.py $PWD/test/index.html`.
 ### Corvette smuggling runs draw more patrol scans (Matt, 16 Dec 2026; persistent test copy only)
 Matt: "The corvette smuggling missions do seem pretty easy though" / "Just more patrol scans I think." A Black-market contract's
 leg rode as an ordinary black-market run, so the buying power's patrols scanned it only from 900 m, 2% a check every 3 s (4% within
 3 km of a station): a corvette often crossed the buyer's space with no scan at all. While a pilot carries a corvette leg
-(`P.run.cvj`), the buying power's patrols now look harder (`src/persist/1772_smugscan.js`, tunables `SSC`):
+(`P.run.cvj`), the buying power's patrols now look harder (`src/persist/1778_smugscan.js`, tunables `SSC`):
 - in that power's space: scans from 1,500 m, 2.5 times as often (5%, 10% near a station);
 - in the drop-off system: scans from 2,000 m, 5 times as often (10%, 20% within 3 km of the station);
 - 45 s of grace after each scan, so one patrol doesn't rescan the same hold every few seconds; no check above 50%.

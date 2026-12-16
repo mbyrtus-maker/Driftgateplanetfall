@@ -226,4 +226,6 @@
 1763_bestruns.js
 1766_payrearm.js
 1769_cmpdeeds.js
-1772_smugscan.js
+1772_cvdronebay.js
+1775_cvhudrow.js
+1778_smugscan.js

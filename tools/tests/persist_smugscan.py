@@ -1,5 +1,5 @@
 # Corvette smuggling runs draw more patrol scans (Matt, 16 Dec 2026: "The corvette smuggling missions do seem pretty easy though" /
-# "Just more patrol scans I think."; src/persist/1772_smugscan.js). A guest on the galaxy server carries a Black-market contract's
+# "Just more patrol scans I think."; src/persist/1778_smugscan.js). A guest on the galaxy server carries a Black-market contract's
 # leg into the power whose space it flies in, with one of that power's patrols 1,200 m off: the old scan (900 m) never sees it, the
 # leg's scan does, more often in the drop-off system, and a scan gives 45 s of grace. An ordinary black-market run keeps the old
 # scans. Then a real scan finds the goods and the guest's screen gets the customs box; surrendered, the goods go to the power.
