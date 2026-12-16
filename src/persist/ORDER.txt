@@ -234,3 +234,4 @@
 1787_spawnkiosk.js
 1790_cvseatcrew.js
 1793_gatecol.js
+1796_colfeel.js
