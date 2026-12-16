@@ -10597,3 +10597,8 @@ still never scanned; what a scan finds is unchanged (the Smuggling Bay's ~70% be
 surrender, run). Ordinary black-market runs keep the old scans. Test: `DG_PERSIST=1 python3 tools/tests/persist_smugscan.py`
 (1,000 forced checks with a patrol 1,200 m off: ordinary run 0, leg 78, leg in the drop-off system 207; a live scan on the server
 reaches the guest's customs box and a surrender takes the goods; ledger exact).
+**A fast run beats the scans (Matt, 16 Dec 2026: "You should be able to speed run into the depot and avoid scans if you're good
+enough to quickly close from gate to depot"):** each check's chance is full at 80 m/s or slower and falls to 35% of it at 240 m/s
+and faster; a leg's scan needs its patrol within 1.2 times the scan range for the whole 5 s (outrun it and it's lost); docking
+before the 5 s are up loses it too. A lost scan starts the 45 s grace. Test: at 300 m/s, 67 scans in 1,000 checks against 232
+standing still; a scan with the patrol 3,000 m behind, or ended docked, finds nothing.

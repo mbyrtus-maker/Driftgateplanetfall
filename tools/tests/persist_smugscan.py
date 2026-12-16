@@ -25,9 +25,9 @@ async def body(K):
   if r.get('err'):return
   f,k=r['f'],r['k']
   # count scans over 400 forced checks, the patrol kept 1,200 m off, every scan undone (and grace cleared) after it is counted
-  async def count(run,n=1000):
+  async def count(run,n=1000,v=0):
     return await HJ(f"""(()=>{{const P=S.pilots.clipid1,e=MP.rp.clipid1,w=worldOf(e),m=window._pat;P.run={run};let c=0;
-      for(let i=0;i<{n};i++){{m.x=e.x+1200;m.y=e.y;m.z=e.z;m.alive=true;P.scan=null;P.caught=null;P.sscG=0;inW(w,()=>{{W.scT=0;W.sscT=0;scanTick(3)}});if(P.scan)c++}}
+      for(let i=0;i<{n};i++){{e.vx={v};e.vy=e.vz=0;m.x=e.x+1200;m.y=e.y;m.z=e.z;m.alive=true;P.scan=null;P.caught=null;P.sscG=0;inW(w,()=>{{W.scT=0;W.sscT=0;scanTick(3)}});if(P.scan)c++}}
       P.scan=null;P.run=null;return JSON.stringify({{c,n:{n},near:!!(w.stationEnt&&d3(w.stationEnt,e)<3000)}})}})()""")
   to_other=r['other'] or r['sid']
   bm=await count(json.dumps({'id':'t1','item':k,'n':10,'f':f,'to':to_other,'rating':'Light','pay':0}))
@@ -37,6 +37,20 @@ async def body(K):
   # (the system's own patrols may be within the old 900 m too, so the ordinary run is the baseline)
   K.check('a corvette leg is scanned more often than an ordinary run (2.5x, and from 1,500 m)',leg['c']>bm['c']*1.6 and leg['c']>=30,[bm,leg])
   K.check('in the drop-off system it scans more often still (5x)',drop['c']>leg['c']*1.4,[leg,drop])
+  fast=await count(json.dumps({'id':'cvt:0','cvi':0,'cvjid':'t','item':k,'n':10,'f':f,'to':r['sid'],'rating':'Light','pay':0,'cvj':1}),v=300)
+  print('leg at the drop-off at 300 m/s',fast,flush=True)
+  K.check('flying fast (300 m/s) cuts the chance to about a third',drop['c']*.2<fast['c']<drop['c']*.55,[drop,fast])
+  # a scan in progress is lost if the patrol is left behind, or if the pilot docks first
+  legj=json.dumps({'id':'cvt:0','cvi':0,'cvjid':'t','item':k,'n':10,'f':f,'to':r['sid'],'rating':'Light','pay':0,'cvj':1})
+  sl=await HJ(f"""(()=>{{const P=S.pilots.clipid1,e=MP.rp.clipid1,w=worldOf(e),m=window._pat;P.run={legj};P.caught=null;P.sscG=0;P.scan={{f:{json.dumps(f)},t:5,by:m.id,key:'clipid1',ssc:1,R:2000}};P.sscOn=1;
+    m.x=e.x+3000;m.y=e.y;m.z=e.z;inW(w,()=>{{W.sscT=9;sscTick(.1)}});const a={{scan:!!P.scan,gr:Math.round(P.sscG-S.T)}};
+    P.sscG=0;P.scan={{f:{json.dumps(f)},t:5,by:m.id,key:'clipid1',ssc:1,R:2000}};P.sscOn=1;m.x=e.x+1200;inW(w,()=>{{W.sscT=9;sscTick(.1)}});const b={{scan:!!P.scan}};
+    P.scan=null;P.docked='station';scanResolve(P,{json.dumps(f)},'clipid1');const c={{caught:!!P.caught,gr:Math.round(P.sscG-S.T)}};P.docked=null;P.caught=null;P.sscG=0;P.sscOn=0;P.run=null;
+    return JSON.stringify({{a,b,c}})}})()""")
+  print('slips',sl,flush=True)
+  K.check('a scan is lost when the patrol is left 3,000 m behind',not sl['a']['scan'] and sl['a']['gr']==45,sl['a'])
+  K.check('a scan holds while the patrol stays in range',sl['b']['scan'],sl['b'])
+  K.check('docking before it finishes loses the scan: nothing found',not sl['c']['caught'] and sl['c']['gr']==45,sl['c'])
   # grace: right after a scan resolves, no new scan for 45 s
   g=await HJ(f"""(()=>{{const P=S.pilots.clipid1,e=MP.rp.clipid1,w=worldOf(e),m=window._pat;P.heat={{[{json.dumps(f)}]:100}};P.run={json.dumps({'id':'cvt:0','cvi':0,'cvjid':'t','item':k,'n':10,'f':f,'to':r['sid'],'rating':'Light','pay':0,'cvj':1})};
     P.scan=null;P.caught=null;P.cargo2=null;const keep=P.cargo;P.cargo={{}};scanResolve(P,{json.dumps(f)},'clipid1');P.cargo=keep;let c=0;
