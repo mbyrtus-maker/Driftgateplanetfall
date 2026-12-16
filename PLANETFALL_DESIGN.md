@@ -10595,3 +10595,5 @@ the dock was 0: Rearm said "Nothing to rearm." and the bay stayed 0/4 for good (
   ammunition (no drones made from nothing): a dock with none to sell and nothing to build them from says so once.
 - The Payload Bay rearmed at the dock and stayed full in flight in the same replay on today's build (`1766_payrearm.js`).
 - Test: `DG_PERSIST=1 python3 tools/tests/persist_cvrefill.py $PWD/test/index.html`.
+### One Profile / Allegiance strip on the Company screen (Matt, 16 Dec 2026)
+Matt: "why is this happening", with Identity → Profile showing "Profile  Allegiance" ten times above the Name box. While a text box on the Company screen has the focus, its once-a-second redraw is held so typing isn't lost (`400_contractor.js`), but the sections layer that wraps it (`481_coux.js`) still prepended its sub-tab strip each second, so every second spent in the Name box added a strip (Overview, Jobs and AI the same). `src/persist/1775_cosubone.js` keeps only the newest strip after every redraw. Test: `tools/tests/persist_cosubone.py` (the "no errors" check there fails on two 404s for art files that the cloud test machine lacks, as every persist test does there).
