@@ -81,12 +81,12 @@ const ST='JSON.stringify((()=>{const p=W.player,A=W.aip,f={x:0,y:0,z:1};qRot(p.q
   if(on('fight')){
   // ---- 3. combat: Brood fighters come for the guest; the pilot fights, takes one as the target, warns; then goes back to its order
   await gev(A,`(()=>{window.__fl=[];const o=flash;flash=function(m){__fl.push(String(m));return o.apply(this,arguments)};aiplOrder('hold');return 1})()`);
-  await sev(`(()=>{const g=${RP};return inW(worldOf(g),()=>{for(let k=0;k<3;k++){const n=makeNPC('raider','brood','mite',1,{},'aihbrood');n.x=g.x+500+k*90;n.y=g.y+80;n.z=g.z-300;W.ents.push(n);n.ai=n.ai||{};n.ai.tgt=g}return 3})})()`);
+  await sev(`(()=>{const g=${RP};return inW(worldOf(g),()=>{for(let k=0;k<3;k++){const n=makeNPC('raider','brood','mite',1,{},'aihbrood');n.x=g.x+500+k*90;n.y=g.y+80;n.z=g.z-300;n.st=Object.assign({},n.st,{hull:9e6});n.hull=9e6;W.ents.push(n);n.ai=n.ai||{};n.ai.tgt=g}return 3})})()`);
   const fought=await until(async()=>JSON.parse(await gev(A,ST)).fight,40000);const s2=JSON.parse(await gev(A,ST));console.log('  under attack:',JSON.stringify(s2));
   ok(fought,'Brood that come for the corvette are fought by the AI pilot');
   ok(s2.tgt==='brood','the attacker is taken as the target, so the gunners take it first');
   const fl=JSON.parse(await gev(A,'JSON.stringify(__fl.filter(m=>/Under attack/.test(m)))'));console.log('  alert:',fl[0]);ok(fl.length>0,'the pilot is called back to the helm');
-  await gwait(A,4);const s3=JSON.parse(await gev(A,ST));ok(s3.v>30,'the corvette manoeuvres in the fight ('+s3.v+' m/s)');
+  await gwait(A,4);const s3=JSON.parse(await gev(A,ST));ok(s3.fight&&s3.v>30,'the corvette manoeuvres in the fight ('+s3.v+' m/s)');
   await sev(`(()=>{for(const w of Object.values(WORLDS))for(const n of w.ents)if(n.home==='aihbrood')n.alive=false;return 1})()`);
   ok(await until(async()=>{const s=JSON.parse(await gev(A,ST));return!s.fight&&s.m==='hold'},30000),'with the contacts gone the pilot goes back to its order');
   }
