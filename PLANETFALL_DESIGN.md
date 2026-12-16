@@ -10655,15 +10655,17 @@ only where nobody holds it. Read each frame, so the marker changes the moment it
 grey (a first version tinted the model; Matt meant the marker). Graphics only. `src/persist/1793_gatecol.js`; test
 `tools/tests/persist_gatecol.py` (on a guest of the galaxy server: a Halcyon-held gate's marker goes Halcyon's teal, an unheld
 one stays amber, and the guest's new Depot in Glacis turns that marker the company's crimson).
-### The corvette's console table shows the system (16 Dec 2026)
-Matt: "Corvette center console table should show a map of the current sector liek the capital helms do". A capital's holo table
-lights the ships round it (`bridgeScreens`, 08_world.js); the corvette's module console table showed only its fixed projection.
-Now, while you walk the corvette's bridge, the whole system is drawn on the table top (`src/persist/1796_cvtablemap.js`): the
-space edge (5,940 m) is the rim, with the gates' ring inside it; the gates (named for where they lead), the station, outpost and
-works, the sector beacon, the way down to the planet (on the rim, toward it), the rocks, every ship you can see in its side's
-colour (hostiles larger, capitals named), other pilots in amber, your target ringed in magenta, and your corvette as an arrow in
-your colour. The map turns with the ship (yaw only), so the table's bow end ("BOW") is the ship's bow, as on a capital; the
-system's name is at the aft end. In an ion storm without a radar hull, or while jammed, the ships go dark ("ION STORM · NO
-CONTACTS"). Not aboard a Brigand (its table is a stack of monitors) and not from the crew deck. Drawn on each pilot's own screen
-in the overlay, as the capitals' table is, so nothing is sent; the galaxy server's own page draws nothing. Persistent copy only.
-Test: `tools/tests/persist_cvtablemap.py` (a guest on the galaxy server path, every line, screenshots).
+### The corvette's bridge table: a live sector screen (16 Dec 2026)
+Matt: "Corvette center console table should show a map of the current sector liek the capital helms do". A first try drew the
+map over the table top; Matt: "No. If you interact with the table you get a screen showing the sector live and can choose a
+console from there as well". So F at the corvette's module console table (now labelled "Bridge table") opens the bridge table
+screen (`src/persist/1796_cvtablemap.js`), as a capital's console opens its Strategic tab. Left: the system live, laid out as the
+capitals' map (`drawStrat`): the space edge, the gates named for where they lead, station, outpost, works, beacon, the way down
+to the planet, the rocks, every ship you can see in its side's colour (capitals named), other pilots in amber, missiles, your
+target ringed in magenta and your corvette as an arrow along its heading. Click a ship to target it. Right: hostiles, other
+ships, target and speed, then every console aboard: the helm (takes it), each module console tab but Crew (opens the module
+console on it; Crew stays out, as the deck already drops it), and each gunner's seat (sits you there; standing up puts you back
+at the table). In an ion storm without a radar hull, or while jammed, the ships go dark. F, Esc or the close button closes it;
+while it is open the deck's walk and mouse look pause, as with the module console. All on the pilot's own screen; module
+buttons for a guest still go to the server (`1409_cvguest.js`). Persistent copy only.
+Test: `tools/tests/persist_cvtablemap.py` (a guest on the galaxy server path, every line).
