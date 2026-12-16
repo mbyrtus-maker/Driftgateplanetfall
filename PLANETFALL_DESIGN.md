@@ -10604,3 +10604,12 @@ launcher full the row still read "▸ Swarm pods 0/4". The real launcher counts 
 pick marked ▸), and the Payload Bay's load shows on the Loadout and in its gunner's seat.
 - On a corvette the row is labelled Drones and reads "N out · M/cap in the bay"; with no drone bay it is hidden
   (`src/persist/1775_cvhudrow.js`). Test: `DG_PERSIST=1 python3 tools/tests/persist_cvhudmsl.py $PWD/test/index.html`.
+### A teleporter kiosk where you step off your ship (Matt, 16 Dec 2026): BUILT (persistent test copy only)
+Matt: "Also put a teleport kiosk right where you load after you dock and hit 'walk around' so that you don't have to walk the entire length of your ship". "Walk around" stands you by your ship's boarding steps (a Station's or Depot's hangar, the Lair's bay) or on a colony's pad; with a corvette or a big hauler the nearest kiosk was a long walk down the hangar. `src/persist/1778_spawnkiosk.js`:
+- Every Station and Depot (yours, another pilot's, a power's, a freeport), colony and Lair now has a kiosk (the teleporter of "Kiosks are teleporters", with its pad) 2.4 to 4.2 m from the spot Walk around puts you on, in the same room, as near straight ahead as fits, facing you. Its use spot is about 1.5 m from you.
+- It keeps 0.35 m clear of every wall, prop, hull and the boarding steps, 2.4 m from the steps and any doorway and 2 m from anyone standing there, and its use spot must be a short walk from you (a flood over the floor), so it is never across the berth's fence or a hull.
+- None is added where a kiosk already stands within 7 m.
+- Found while building it: at a public Station a visiting hull could put you inside the berth's fence (the fence stands at `shw+3.2`, the spot at `lw+4.9`), on its far side from the steps. Walk around now puts you on the nearest open floor on the steps' side.
+- The Lair's kiosks now carry the "Kiosk · teleporter" label too.
+- Graphics and placement only: nothing is held, paid or stored; the ledger stays exact.
+- Tests: `tools/tests/persist_spawnkiosk.py` (a guest on the galaxy server docks at a power's station, walks, finds the kiosk 1.45 m away, teleports) and `tools/tests/spawnkiosk_places.py` (one page: a power's station and a freeport visiting, your own base in a heavy hauler and in a corvette, the Lair, a City colony).
