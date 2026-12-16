@@ -1,4 +1,4 @@
-//@src persist/1766_cmpdeeds.js
+//@src persist/1769_cmpdeeds.js
 // The Freeport Compact's deeds (Matt, 16 Dec 2026): "Freeport compact needs a deed dude. Sometimes a depot and planet switch to
 // compact and they should be purchasable slightly cheaper than the powers since the Freeport compact doesn't really want to
 // control territory." Persistent galaxy only (1005_deeds.js dlOn). Credits move buyer to the Compact ('neutral'), nothing is made.
@@ -18,7 +18,7 @@ function cdCmpDepot(R){return!!(R&&R.owner==='neutral'&&R.rebel&&R.kind==='depot
 function cdName(R){return`Compact Depot · ${DEF[R.sid].name}`}
 function cdNames(){for(const sid in S.stations||{}){const R=S.stations[sid];if(!R)continue;
   if(cdCmpDepot(R)){if(R.name!==cdName(R))R.name=cdName(R)}else if(FAC_IDS.includes(R.owner)&&/^Compact Depot/.test(R.name||''))R.name=stationName(R.owner,R.kind,sid)}}
-TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(dlOn()&&!NET.cl&&S.T>=(S.cdT||0)){S.cdT=S.T+5;cdNames()}}catch(e){console.error(e)}return r},'1766_cmpdeeds');
+TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(dlOn()&&!NET.cl&&S.T>=(S.cdT||0)){S.cdT=S.T+5;cdNames()}}catch(e){console.error(e)}return r},'1769_cmpdeeds');
 // ---- Compact worlds
 function cdCols(){return(S.cols||[]).filter(c=>c&&c.owner==='neutral'&&PLANETS[c.sid]).sort((a,b)=>a.sid<b.sid?-1:a.sid>b.sid?1:a.id-b.id)}
 function cdColWhy(P,c){if(!c||c.owner!=='neutral')return'That world is no longer the Compact\'s.';if(!coReady(P))return coNeedTxt();

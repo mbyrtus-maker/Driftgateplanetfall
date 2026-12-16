@@ -1,5 +1,5 @@
 # The Freeport Compact's deeds on the galaxy server (Matt, 16 Dec 2026: "Freeport compact needs a deed dude. Sometimes a depot
-# and planet switch to compact and they should be purchasable slightly cheaper than the powers"). src/persist/1766_cmpdeeds.js.
+# and planet switch to compact and they should be purchasable slightly cheaper than the powers"). src/persist/1769_cmpdeeds.js.
 # A rebel Depot is named for the Compact and has its own deed broker; the Compact's deeds and worlds cost 0.85 of a power's price;
 # a guest buys a broken-away world at a freeport and the Compact Depot's deed at its own broker; a world under a power's base is
 # not sold.   python3 tools/tests/persist_cmpdeeds.py     (build test/index.html first; CHROME=<path> for another browser)
