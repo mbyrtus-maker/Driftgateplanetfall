@@ -51,10 +51,10 @@ const CHROME=process.argv[2]||'';let fails=0;const ok=(c,m)=>{console.log((c?'PA
     const co2=await ev(`(()=>{const sid=SECTOR_DEFS.map(d=>d.id).filter(id=>!S.stations[id]&&canBuildIn(id,'player')&&!OUT_BY_SECTOR[id]&&PLANETS[id]&&!coOf(id)&&HOP[FAC_HOME('halcyon')][id]>=3)[0];if(!sid)return'';_mk(sid,'halcyon');devLedger(()=>coMake('halcyon',sid,3,0,{}));const w=pwOf(sid);w.war={att:'varkesh',def:'halcyon',z:[],as:{}};const m=vdBuy('st:${cap}|'+DL.vi+'|pw:'+sid);w.war=null;return m})()`);
     if(co2)ok(/assault/.test(co2),'no deed while its colony is under assault: '+co2)}
   else console.log('   (no free planet system for the colony check)');
-  // a rebel deed at a freeport, half price, paid to the Compact
+  // a rebel deed at a freeport, 0.85 of a power's price (half until 16 Dec 2026), paid to the Compact
   const sC=await ev("(()=>{const sid=_free('halcyon',3)[0];_mk(sid,'neutral');S.stations[sid].rebel={from:'varkesh',T:S.T,fav:{}};return sid})()");
   const prC=await ev(`dlPrice(S.stations['${sC}'])`),n0=await ev("S.econ.treasury.neutral||0");
-  ok(dlHalf(prC),'a rebel deed is half price: '+prC);function dlHalf(p){return p<=0.5*60000*1.25*1.15+1}
+  ok(dlHalf(prC),'a rebel deed is 0.85 of a power\'s price: '+prC);function dlHalf(p){return p<=0.85*60000*1.25*1.15+100&&p>=0.85*60000+-100}
   const m3=await ev(`vdBuy('st:${fp}|'+DL.vi+'|pw:${sC}')`);console.log('  ',m3);
   ok(await ev(`S.stations['${sC}'].owner==='player'`)&&await ev("S.econ.treasury.neutral||0")-n0===prC,'bought from the Compact at a freeport');
   ok(/capital/.test(await ev(`(()=>{const s=_mk(_free('halcyon',3)[0],'halcyon');return vdBuy('st:${fp}|'+DL.vi+'|pw:'+s)})()`)),'a power\'s deed is sold only at its capital');

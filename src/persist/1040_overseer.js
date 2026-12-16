@@ -234,7 +234,7 @@ function ovGrow(P){if(!P.ov)return;try{ovColTick(P)}catch(e){console.error(e)}
 // expanded. Every 10 minutes while it holds the faction (asleep, or while you fly) it now:
 //   - capital ships: the company overseer beside it builds the Station's shipyard first, then queues an Escort (to the cap), then a
 //     Destroyer and a Carrier at a level 5 Station, ahead of other works;
-//   - peaceful expansion: buys the deed (1005_deeds.js) to a system next to the faction's own, rebel deeds (half price) first, while
+//   - peaceful expansion: buys the deed (1005_deeds.js) to a system next to the faction's own, rebel deeds (0.85 of a power's price since 16 Dec 2026) first, while
 //     the treasury holds the reserve, 12 hours of wages and the price (x1.25 for an Ambitious, Opportunist, Industrious or Ruthless
 //     stand-in, x1.6 otherwise);
 //   - when it can't buy (no deed next door it may buy and afford) for 30 minutes: picks the weakest power holding a system
