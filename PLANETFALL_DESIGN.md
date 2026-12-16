@@ -10636,3 +10636,12 @@ enough to quickly close from gate to depot"):** each check's chance is full at 8
 and faster; a leg's scan needs its patrol within 1.2 times the scan range for the whole 5 s (outrun it and it's lost); docking
 before the 5 s are up loses it too. A lost scan starts the 45 s grace. Test: at 300 m/s, 67 scans in 1,000 checks against 232
 standing still; a scan with the patrol 3,000 m behind, or ended docked, finds nothing.
+
+### A planet's gate ring wears its controller's colour (Matt, 16 Dec 2026)
+Matt: "Planet gate rings should be in the color of the current controller." The planetary gate ring (in space, and the exit
+ring in the surface sky) was always the same grey. It now takes the colour the galaxy map gives that system: a power's colour,
+a declared player faction's (`ascpCol`), an undeclared company's own colour where its Depot or Station stands (`coColAt`); grey
+only where nobody holds it. The colour is read each frame, so a ring changes the moment its system changes hands; the planet-war
+blackout still dims it, and Brood gates keep their own look. The gate station on the ring is unchanged. Graphics only.
+`src/persist/1793_gatecol.js`; test `tools/tests/persist_gatecol.py` (on a guest of the galaxy server: a Halcyon-held ring goes
+Halcyon's teal, an unheld ring stays grey, and the guest's new Depot in Glacis turns that ring the company's crimson).
