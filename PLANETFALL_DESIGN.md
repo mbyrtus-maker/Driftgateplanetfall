@@ -10583,3 +10583,17 @@ Matt: "Freeport compact needs a deed dude. Sometimes a depot and planet switch t
 - Test: `tools/tests/persist_cmpdeeds.py` (a guest on the galaxy server: name, price, both brokers' screens, a refusal under a power's Depot, the Compact Depot's deed with its world, a Compact world under the guest's own base; ledger exact). `persist_deeds.js` now expects 0.85.
 ### Best runs opens while a CEO's courier is in view (Matt, 15 Dec 2026)
 Matt: "Best runs screen is broken.... oh came up now" (Trade → Best runs picked, the Market still showing). The view's "Traders on the lanes" table lists known traders carrying a load or in view; a company CEO's courier trip (`367_bmops.js`) is a trader with no cargo (`item:null`, `load:{}`), so while it was in view its row read `ITEMS[null].name` and `tradeHtml` threw. `renderDock` had already drawn the new tabs, so the old screen stayed under them until the courier docked or left view. Reproduced as a guest on the galaxy server with Matt's save (old build: Best runs picked, Market body; new build: Best runs). `src/persist/1763_bestruns.js`: only traders carrying a known good are listed, and if the view ever fails it shows a one-line note in its place instead of leaving the last screen up. Persistent test copy only.
+
+### Corvette smuggling runs draw more patrol scans (Matt, 16 Dec 2026; persistent test copy only)
+Matt: "The corvette smuggling missions do seem pretty easy though" / "Just more patrol scans I think." A Black-market contract's
+leg rode as an ordinary black-market run, so the buying power's patrols scanned it only from 900 m, 2% a check every 3 s (4% within
+3 km of a station): a corvette often crossed the buyer's space with no scan at all. While a pilot carries a corvette leg
+(`P.run.cvj`), the buying power's patrols now look harder (`src/persist/1772_smugscan.js`, tunables `SSC`):
+- in that power's space: scans from 1,500 m, 2.5 times as often (5%, 10% near a station);
+- in the drop-off system: scans from 2,000 m, 5 times as often (10%, 20% within 3 km of the station);
+- 45 s of grace after each scan, so one patrol doesn't rescan the same hold every few seconds; no check above 50%.
+Heat and negative standing raise the chance as before. A cloaked Stealth Suite, a sworn pilot and a sabotaged ('blind') system are
+still never scanned; what a scan finds is unchanged (the Smuggling Bay's ~70% beat, hidden container, Smuggler's hold, bribe,
+surrender, run). Ordinary black-market runs keep the old scans. Test: `DG_PERSIST=1 python3 tools/tests/persist_smugscan.py`
+(1,000 forced checks with a patrol 1,200 m off: ordinary run 0, leg 78, leg in the drop-off system 207; a live scan on the server
+reaches the guest's customs box and a surrender takes the goods; ledger exact).
