@@ -10595,6 +10595,8 @@ the dock was 0: Rearm said "Nothing to rearm." and the bay stayed 0/4 for good (
   ammunition (no drones made from nothing): a dock with none to sell and nothing to build them from says so once.
 - The Payload Bay rearmed at the dock and stayed full in flight in the same replay on today's build (`1766_payrearm.js`).
 - Test: `DG_PERSIST=1 python3 tools/tests/persist_cvrefill.py $PWD/test/index.html`.
+### One Profile / Allegiance strip on the Company screen (Matt, 16 Dec 2026)
+Matt: "why is this happening", with Identity → Profile showing "Profile  Allegiance" ten times above the Name box. While a text box on the Company screen has the focus, its once-a-second redraw is held so typing isn't lost (`400_contractor.js`), but the sections layer that wraps it (`481_coux.js`) still prepended its sub-tab strip each second, so every second spent in the Name box added a strip (Overview, Jobs and AI the same). `src/persist/1778_cosubone.js` keeps only the newest strip after every redraw. Test: `tools/tests/persist_cosubone.py` (the "no errors" check there fails on two 404s for art files that the cloud test machine lacks, as every persist test does there).
 
 ### A corvette's flight row says Drones, not the launcher pick (Matt, 16 Dec 2026)
 Matt sent the flight HUD reading "▸ SWARM PODS 0/4" while the Loadout showed the Payload Bay full (4/6/10). The number was never
@@ -10604,11 +10606,16 @@ launcher full the row still read "▸ Swarm pods 0/4". The real launcher counts 
 pick marked ▸), and the Payload Bay's load shows on the Loadout and in its gunner's seat.
 - On a corvette the row is labelled Drones and reads "N out · M/cap in the bay"; with no drone bay it is hidden
   (`src/persist/1775_cvhudrow.js`). Test: `DG_PERSIST=1 python3 tools/tests/persist_cvhudmsl.py $PWD/test/index.html`.
+### A rebel Depot's worlds go over to the Compact with it (Matt, 16 Dec 2026; persistent test copy only)
+Matt, buying Cinder Reach's Compact Depot: "When I went to purchase Cinder Reach Depot the colony wasn't listed" / "Cindermoss Colony should be an option". The Depot had rebelled because its colony rioted (`912_overreach.js`), but the colony itself stayed Varkesh's, and a deed carries only the seller's own colony, so the Compact had no world there to sell. Now a power's colonies in a system whose Depot rebels go over to the Compact with it (`cqGive`, its people, garrison and store staying; announced on the news), so the Compact Depot's deed lists and carries them, and the freeports list them as Compact worlds. A Depot that rebelled before this hands its old master's colonies over at the server's next pass, once (`R.rebel.cdCol`). A colony under assault stays. `src/persist/1769_cmpdeeds.js` (`cdColsJoin`); checked in `tools/tests/persist_cmpdeeds.py` (an old-save rebel Depot and a fresh rebellion).
+
+### Dev menu hulls come Standard (16 Dec 2026)
+Matt, 16 Dec 2026, on a Heavy Hauler summoned from the dev menu showing Unbranded G5 lasers, systems and utilities: "These are all supposed to be Standard G0." The dev menu's fully loaded hulls (28 Nov 2026, `550_devload.js`) put every slot and system at the top grade. On the persistent copy a hull flown from the dev menu (host or guest, any line, the corvette included) now gets what a bought hull gets: each slot's Standard part at grade 0, every system the Standard grade 1 with no maker; rounds, missiles, charges, drones, swarm pods, hull, shields and reactor are still full. "Load it", the button that fully loads the ship you already fly, still loads the top grade. Booked through `devLedger`. `src/persist/1781_devstd.js`; test `tools/tests/persist_devstd.py` (14 summons over every line, ledger exact, and Load it still top).
 ### Corvette smuggling runs draw more patrol scans (Matt, 16 Dec 2026; persistent test copy only)
 Matt: "The corvette smuggling missions do seem pretty easy though" / "Just more patrol scans I think." A Black-market contract's
 leg rode as an ordinary black-market run, so the buying power's patrols scanned it only from 900 m, 2% a check every 3 s (4% within
 3 km of a station): a corvette often crossed the buyer's space with no scan at all. While a pilot carries a corvette leg
-(`P.run.cvj`), the buying power's patrols now look harder (`src/persist/1778_smugscan.js`, tunables `SSC`):
+(`P.run.cvj`), the buying power's patrols now look harder (`src/persist/1784_smugscan.js`, tunables `SSC`):
 - in that power's space: scans from 1,500 m, 2.5 times as often (5%, 10% near a station);
 - in the drop-off system: scans from 2,000 m, 5 times as often (10%, 20% within 3 km of the station);
 - 45 s of grace after each scan, so one patrol doesn't rescan the same hold every few seconds; no check above 50%.

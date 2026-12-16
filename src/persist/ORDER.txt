@@ -228,4 +228,6 @@
 1769_cmpdeeds.js
 1772_cvdronebay.js
 1775_cvhudrow.js
-1778_smugscan.js
+1778_cosubone.js
+1781_devstd.js
+1784_smugscan.js
