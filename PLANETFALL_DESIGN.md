@@ -10596,4 +10596,13 @@ the dock was 0: Rearm said "Nothing to rearm." and the bay stayed 0/4 for good (
 - The Payload Bay rearmed at the dock and stayed full in flight in the same replay on today's build (`1766_payrearm.js`).
 - Test: `DG_PERSIST=1 python3 tools/tests/persist_cvrefill.py $PWD/test/index.html`.
 ### One Profile / Allegiance strip on the Company screen (Matt, 16 Dec 2026)
-Matt: "why is this happening", with Identity → Profile showing "Profile  Allegiance" ten times above the Name box. While a text box on the Company screen has the focus, its once-a-second redraw is held so typing isn't lost (`400_contractor.js`), but the sections layer that wraps it (`481_coux.js`) still prepended its sub-tab strip each second, so every second spent in the Name box added a strip (Overview, Jobs and AI the same). `src/persist/1775_cosubone.js` keeps only the newest strip after every redraw. Test: `tools/tests/persist_cosubone.py` (the "no errors" check there fails on two 404s for art files that the cloud test machine lacks, as every persist test does there).
+Matt: "why is this happening", with Identity → Profile showing "Profile  Allegiance" ten times above the Name box. While a text box on the Company screen has the focus, its once-a-second redraw is held so typing isn't lost (`400_contractor.js`), but the sections layer that wraps it (`481_coux.js`) still prepended its sub-tab strip each second, so every second spent in the Name box added a strip (Overview, Jobs and AI the same). `src/persist/1778_cosubone.js` keeps only the newest strip after every redraw. Test: `tools/tests/persist_cosubone.py` (the "no errors" check there fails on two 404s for art files that the cloud test machine lacks, as every persist test does there).
+
+### A corvette's flight row says Drones, not the launcher pick (Matt, 16 Dec 2026)
+Matt sent the flight HUD reading "▸ SWARM PODS 0/4" while the Loadout showed the Payload Bay full (4/6/10). The number was never
+the swarm pods or the Payload Bay: on a drone hull the flight row shows the drones flying out of the bay size (`109_loadout.js`;
+0 of the Mining Bay's 4), and `930_wpncycle.js` wrote the key-2 pick over the row's label. Replayed on the server: with every
+launcher full the row still read "▸ Swarm pods 0/4". The real launcher counts are on the cooldown row (Missiles, Swarm, Torps, the
+pick marked ▸), and the Payload Bay's load shows on the Loadout and in its gunner's seat.
+- On a corvette the row is labelled Drones and reads "N out · M/cap in the bay"; with no drone bay it is hidden
+  (`src/persist/1775_cvhudrow.js`). Test: `DG_PERSIST=1 python3 tools/tests/persist_cvhudmsl.py $PWD/test/index.html`.

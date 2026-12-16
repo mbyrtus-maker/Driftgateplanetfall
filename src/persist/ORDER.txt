@@ -227,4 +227,5 @@
 1766_payrearm.js
 1769_cmpdeeds.js
 1772_cvdronebay.js
-1775_cosubone.js
+1775_cvhudrow.js
+1778_cosubone.js

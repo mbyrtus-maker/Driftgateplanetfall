@@ -1,4 +1,4 @@
-//@src persist/1775_cosubone.js
+//@src persist/1778_cosubone.js
 // ============================================================ One Profile / Allegiance strip on the Company screen (Matt, 16 Dec 2026; persistent galaxy only)
 // Matt sent a screenshot of Identity → Profile with "Profile  Allegiance" repeated ten times above the name box: "why is this
 // happening". Why: while a text box on the Company screen has the focus (the company's Name), its once-a-second redraw leaves the

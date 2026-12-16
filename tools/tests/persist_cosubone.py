@@ -1,5 +1,5 @@
 # A guest through the real galaxy server (pkit.py): the Company screen's sub-tab strip is drawn once, even while a text box on it
-# has the focus (Matt, 16 Dec 2026: "Profile Allegiance" repeated ten times above the Name box). src/persist/1775_cosubone.js
+# has the focus (Matt, 16 Dec 2026: "Profile Allegiance" repeated ten times above the Name box). src/persist/1778_cosubone.js
 #   python3 tools/tests/persist_cosubone.py     (build test/index.html first)
 import json,os,sys
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
