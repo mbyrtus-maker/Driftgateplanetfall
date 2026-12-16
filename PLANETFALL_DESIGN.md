@@ -10655,3 +10655,48 @@ only where nobody holds it. Read each frame, so the marker changes the moment it
 grey (a first version tinted the model; Matt meant the marker). Graphics only. `src/persist/1793_gatecol.js`; test
 `tools/tests/persist_gatecol.py` (on a guest of the galaxy server: a Halcyon-held gate's marker goes Halcyon's teal, an unheld
 one stays amber, and the guest's new Depot in Glacis turns that marker the company's crimson).
+
+### Colonies look like what is happening to them: the looks (Matt, 16 Dec 2026; persistent copy only)
+
+Matt: "Colonies need to feel like their current state. So if there's brood nests nearby they are attacked by brood. If they
+are rioting it needs to look like it. Etc.." This is the graphics half: every look below is drawn from `cflMood(c)`
+(`1796_colfeel.js`), which reads only state a guest of the galaxy server already has (`S.cols`, `S.pw`, `S.hmk`), so a guest sees
+what the server's own pilot sees. Nothing here touches the simulation, a store, a credit or what the server sends. All of it is
+in `src/persist/1799_colfeelfx.js`; `CFX.on=false` turns it off. It is drawn only for the colony of the system you are in,
+within 15 km, with fires capped at 34 a colony, and each look grows with how bad things are.
+
+**Over the colony (in flight and from the dock camera; `cfxScene`, after `pfScene`):**
+- **Brood attack** (`cfxRaid`): raiders (the game's own Brood interceptor and bomber meshes) stream from each living nest near
+  the colony, dive on the edge of town facing the nest, spit spore bolts and climb away; rooftop guns answer with tracer and
+  flak; a hit bursts (with the game's own boom when you are near), and the blocks they hit burn under black smoke. More nests
+  and deeper creep mean more raiders and more fires; when the Brood are fighting for the colony (level 3) the fires and the
+  raiders are in the core and the windows dim.
+- **Riot** and **breaking away**: fires in the core and middle rings with dark smoke leaning down the wind, an orange glow on
+  the town at night, and police craft with red and blue strobes and a searchlight circling the fires (`cfxFire`, `cfxCops`).
+  Breaking away has more and bigger fires and dimmer windows.
+- **Strike**: the works' windows go dark and half the air traffic stays down. **Blockade**: no liners, shuttles only, the high
+  lanes nearly empty. **Shortage** and **blackout** thin the traffic too (`cfxTraf`; it thins both the spaceport's craft and
+  the sky lanes over the avenues, by wrapping `coTraffic` and `skyDraw`).
+- **Blackout**: the windows are dark, with about one tile in twelve still lit and flickering (`cfxLights`, on `coDraw`).
+- **Siege**: flak bursts and their smoke over the town, tracer climbing from the rooftop guns, and flashes far overhead where
+  the gate is being fought for (`cfxSiege`). **Ground war**: tracer and mortar arcs between the drop zones (`S.pw[sid].war.z`)
+  and the town, fires where they stand (`cfxWar`). **Bombed** (for a while after a bombardment): burning blocks and smoke.
+- **Thriving**: fireworks over the core at night (`cfxFireworks`).
+
+**On foot (`cfxDress`, on the colony walk's plan; the plan's key carries the mood, so the street is rebuilt when it changes):**
+- **Riot / breaking away**: burning barricades across the main street, a chanting crowd with fists up and placards ("ENOUGH",
+  "OUT NOW", "NO MORE"), a militia line facing them, debris and scorch marks, a "RIOT" (or "OPEN REVOLT") board, firelight on
+  the walls, and no strollers in the dressed streets.
+- **Strike**: a picket line with "ON STRIKE" and "FAIR PAY" placards at the market hall's door and an "ON STRIKE" board over it.
+- **Brood attack**: the street pulses alarm red, militia stand behind sandbag walls aiming up toward the nest, a "BROOD RAID"
+  board, few civilians, and a siren now and then; the raiders and the defence fire are in the sky overhead.
+- **Shortage**: a queue along the market wall and a "RATIONED" board. **Blackout**: the street is dim, signs and lamps nearly
+  out, emergency lamps on stands. **Siege, ground war, bombed**: sandbags, rubble, scorch, burning wreckage, a board naming it.
+- **Newly taken**: the new owner's troops, in its colour, on patrol. **Thriving**: bunting across the street.
+- People: the skinned bodies play clips, so the raised fist and the hands on a placard's pole are placed by arm reach
+  (wrappers on `wpChoose` and `wpPose`); the plain figures get three new poses (`chant`, `placard`, `cower`) on `iwPose`.
+
+Preview script: `tools/previews/colfeel_shots.py [OUT_DIR] [scene names…]` sets each state on a real colony of
+`test/index.html` and shoots it in flight and on foot. Not yet done: the on-foot brazier at a picket and the militia at a
+siege's sandbags do not find room on a Town's main street and are left out there; the looks were checked on the server
+pilot's own screen with the state set by hand, not yet in a live guest session.
