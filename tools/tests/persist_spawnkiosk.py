@@ -1,4 +1,4 @@
-# A teleporter kiosk where you step off your ship (1781_spawnkiosk.js; Matt, 16 Dec 2026), through the real galaxy server: a
+# A teleporter kiosk where you step off your ship (1784_spawnkiosk.js; Matt, 16 Dec 2026), through the real galaxy server: a
 # guest docks at a power's station, presses Walk around, and finds a kiosk a few steps from where they appear (same room, a
 # walk away), whose teleporter takes them to another area. DG_OUT=<folder> keeps a screenshot.
 #   python3 tools/tests/persist_spawnkiosk.py     (build the persistent copy first)

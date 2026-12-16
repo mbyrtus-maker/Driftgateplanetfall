@@ -1,4 +1,4 @@
-# A teleporter kiosk where you step off your ship (1781_spawnkiosk.js; Matt, 16 Dec 2026), in one page across the places a
+# A teleporter kiosk where you step off your ship (1784_spawnkiosk.js; Matt, 16 Dec 2026), in one page across the places a
 # galaxy server pilot walks from a dock: a power's station and the freeport (visiting, small hull), your own Station with a
 # corvette and with a heavy hauler, and a City colony. In each, "Walk around" stands you near a kiosk (within 4.5 m, same room),
 # you can walk to its use spot from where you appear, and its teleporter lists the place's areas. Plans are built by the same

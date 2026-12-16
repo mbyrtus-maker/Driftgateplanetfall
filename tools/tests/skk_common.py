@@ -1,4 +1,4 @@
-# Shared by spawnkiosk_places.py and persist_spawnkiosk.py (1781_spawnkiosk.js): where "Walk around" put you, the nearest kiosk,
+# Shared by spawnkiosk_places.py and persist_spawnkiosk.py (1784_spawnkiosk.js): where "Walk around" put you, the nearest kiosk,
 # and a walk (flood over the floor) from you to its use spot.
 NEAR="""(()=>{const H=LR;if(!H)return JSON.stringify({err:'not walking'});const sx=H.x,sz=H.z,sy=H.y,f0=lrFloorAt(H.Pl,sx,sz,sy);let k=null,kd=1e9;
   for(const s of H.st)if(s.kiosk&&Math.abs((s.y||0)-sy)<1.4){const d=hyp(s.x-sx,s.z-sz);if(d<kd){kd=d;k=s}}
