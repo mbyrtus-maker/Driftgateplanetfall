@@ -10595,3 +10595,12 @@ the dock was 0: Rearm said "Nothing to rearm." and the bay stayed 0/4 for good (
   ammunition (no drones made from nothing): a dock with none to sell and nothing to build them from says so once.
 - The Payload Bay rearmed at the dock and stayed full in flight in the same replay on today's build (`1766_payrearm.js`).
 - Test: `DG_PERSIST=1 python3 tools/tests/persist_cvrefill.py $PWD/test/index.html`.
+
+### A corvette's flight row says Drones, not the launcher pick (Matt, 16 Dec 2026)
+Matt sent the flight HUD reading "▸ SWARM PODS 0/4" while the Loadout showed the Payload Bay full (4/6/10). The number was never
+the swarm pods or the Payload Bay: on a drone hull the flight row shows the drones flying out of the bay size (`109_loadout.js`;
+0 of the Mining Bay's 4), and `930_wpncycle.js` wrote the key-2 pick over the row's label. Replayed on the server: with every
+launcher full the row still read "▸ Swarm pods 0/4". The real launcher counts are on the cooldown row (Missiles, Swarm, Torps, the
+pick marked ▸), and the Payload Bay's load shows on the Loadout and in its gunner's seat.
+- On a corvette the row is labelled Drones and reads "N out · M/cap in the bay"; with no drone bay it is hidden
+  (`src/persist/1775_cvhudrow.js`). Test: `DG_PERSIST=1 python3 tools/tests/persist_cvhudmsl.py $PWD/test/index.html`.
