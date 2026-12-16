@@ -10583,3 +10583,15 @@ Matt: "Freeport compact needs a deed dude. Sometimes a depot and planet switch t
 - Test: `tools/tests/persist_cmpdeeds.py` (a guest on the galaxy server: name, price, both brokers' screens, a refusal under a power's Depot, the Compact Depot's deed with its world, a Compact world under the guest's own base; ledger exact). `persist_deeds.js` now expects 0.85.
 ### Best runs opens while a CEO's courier is in view (Matt, 15 Dec 2026)
 Matt: "Best runs screen is broken.... oh came up now" (Trade → Best runs picked, the Market still showing). The view's "Traders on the lanes" table lists known traders carrying a load or in view; a company CEO's courier trip (`367_bmops.js`) is a trader with no cargo (`item:null`, `load:{}`), so while it was in view its row read `ITEMS[null].name` and `tradeHtml` threw. `renderDock` had already drawn the new tabs, so the old screen stayed under them until the courier docked or left view. Reproduced as a guest on the galaxy server with Matt's save (old build: Best runs picked, Market body; new build: Best runs). `src/persist/1763_bestruns.js`: only traders carrying a known good are listed, and if the view ever fails it shows a one-line note in its place instead of leaving the last screen up. Persistent test copy only.
+
+### A corvette's Mining Bay drones refill at a dock (Matt, 16 Dec 2026)
+Matt: "In flight my payload bay is still showing empty and my mining bay is showing 0/4 drones." His corvette has a Payload Bay, a
+Smuggling Hold and a Mining Bay, no Hangar. The drone bay refills through the Drone controller rules (`259_drones.js`), and a
+corvette's controller counted as fitted only with a Hangar Bay (`568_cvconsole.js`), so with only a Mining Bay the drone capacity at
+the dock was 0: Rearm said "Nothing to rearm." and the bay stayed 0/4 for good (replayed on the server).
+- A corvette's drone controller is on with a Hangar Bay or a Mining Bay (`src/persist/1772_cvdronebay.js`).
+- Docked on the galaxy server, a corvette's drone bay refills by itself every few seconds, as the Payload Bay rearms: the pilot's
+  own drones first, then drones the station has or builds, at its price (your own base's store free), exactly as Rearm. Drones stay
+  ammunition (no drones made from nothing): a dock with none to sell and nothing to build them from says so once.
+- The Payload Bay rearmed at the dock and stayed full in flight in the same replay on today's build (`1766_payrearm.js`).
+- Test: `DG_PERSIST=1 python3 tools/tests/persist_cvrefill.py $PWD/test/index.html`.
