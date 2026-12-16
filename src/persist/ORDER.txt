@@ -225,3 +225,4 @@
 1760_cvdrone.js
 1763_bestruns.js
 1766_payrearm.js
+1769_cmpdeeds.js
