@@ -40,7 +40,10 @@ async def body(K):
   b0=await GJ(f"{MARK}({json.dumps(j)})");await shot('marker_before.png')
   if not await K.Hh(f"!!S.stations[{json.dumps(j)}]"):
     await K.Hh(f"""(()=>{{const P=S.pilots.clipid1,sid={json.dumps(j)};devLedger(()=>{{runAs('clipid1',()=>{{depMake(P,sid,stationSite(sid),{{}},{{}})}})}});return 1}})()""")
-  await K.wait(4000)
+  # wait for the server's state to bring the new Depot to the guest's screen
+  for i in range(40):
+    if await K.G(f"!!(S.stations[{json.dumps(j)}]&&S.stations[{json.dumps(j)}].owner==='player')"):break
+    await K.wait(500)
   r=await GJ(f"{MARK}({json.dumps(j)})");cc=await K.G(f"coColAt({json.dumps(j)})")
   K.check('the guest\'s own Depot system: the marker takes the company colour',r['col']==cc and r['L'] and all(rgb(cc) in v for v in r['L']),{'before':b0,'after':r,'co':cc})
   await shot('marker_after.png')
