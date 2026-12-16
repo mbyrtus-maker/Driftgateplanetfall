@@ -236,3 +236,4 @@
 1793_gatecol.js
 1796_colfeel.js
 1799_colfeelfx.js
+1802_coltroops.js

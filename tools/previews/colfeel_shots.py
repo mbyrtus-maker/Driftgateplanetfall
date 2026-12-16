@@ -7,7 +7,7 @@ ROOT=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..')
 GAME='file://'+os.path.abspath(os.environ.get('DG_GAME',os.path.join(ROOT,'test','index.html')))
 OUT=sys.argv[1] if len(sys.argv)>1 else '/tmp/colfeel/'
 ONLY=sys.argv[2:]
-RESET="""(()=>{const c=coOf('hp'),w=pwOf('hp');c.loy=60;c._uSet=c.unrest=.4;c.sabDark=0;c.capT=0;w.creep=0;w.cs=null;w.nk={};w.war=null;w.bombT=0;w.dark=0;for(const k of coNeeds(c))c.store[k]=Math.max(c.store[k]||0,400);CFX.fl.length=0;return 1})()"""
+RESET="""(()=>{const c=coOf('hp'),w=pwOf('hp');c.quell=0;c.loy=60;c._uSet=c.unrest=.4;c.sabDark=0;c.capT=0;w.creep=0;w.cs=null;w.nk={};w.war=null;w.bombT=0;w.dark=0;for(const k of coNeeds(c))c.store[k]=Math.max(c.store[k]||0,400);CFX.fl.length=0;return 1})()"""
 SET={
  'calm':"1",
  'brood':"(()=>{const c=coOf('hp'),w=pwOf('hp'),a=Math.atan2(-c.z,-c.x),d=CO_R[c.stage]*.5+4243+500;w.creep=.08;w.cs={x:c.x+Math.cos(a)*d,z:c.z+Math.sin(a)*d};w.nk={};return cflNests(c).length})()",
@@ -20,6 +20,8 @@ SET={
  'ground':"(()=>{const c=coOf('hp');pwStart(c,'varkesh','ground');pwOf('hp').bombT=S.T;return 1})()",
  'short':"(()=>{const c=coOf('hp');for(const k of coNeeds(c))c.store[k]=0;return cflShort(c)})()",
  'captured':"(()=>{const c=coOf('hp');c.owner='varkesh';c._own='varkesh';c.capT=S.T;return 1})()",
+ 'troops':"(()=>{const c=coOf('hp');c.store.trp=20;c.quell=0;return 1})()",
+ 'quell':"(()=>{const c=coOf('hp');c.store.trp=20;c.quell=1;c.loy=17;c._uSet=c.unrest=.83;return loyState(c)})()",
  'thriving':"(()=>{const c=coOf('hp');c.loy=92;c._uSet=c.unrest=.08;return cflMood(c).thriving})()",
 }
 # name, state, stage, night, view: ('fly', dist, height, bearing offset, look height) or ('walk', room, fx, fz, yaw, pitch)
@@ -53,6 +55,11 @@ SCENES=[
  ('siege_foot','ground',1,0,('walk','street',.5,.14,0,.08)),
  ('captured_foot','captured',1,0,('walk','street',.5,.03,0,.08)),
  ('thriving_foot','thriving',1,0,('walk','street',.5,.03,0,.14)),
+ ('troopbay_guards_a','troops',1,0,('walk','admin',.7,.62,1.57,.05)),
+ ('troopbay_guards_b','troops',1,0,('walk','admin',.7,.62,-1.57,.05)),
+ ('troopbay_inside_a','troops',1,0,('walk','tbay',.85,.5,1.57,.05)),
+ ('troopbay_inside_b','troops',1,0,('walk','tbay',.85,.5,-1.57,.05)),
+ ('quell_foot','quell',1,0,('walk','street',.5,.3,0,.06)),
  ('riot_foot_outpost','riot',0,0,('walk','yard',.5,.05,0,.08)),
  ('riot_foot_exchange','riot',2,0,('walkx','plaza',.5,.08,0,.08)),
 ]
