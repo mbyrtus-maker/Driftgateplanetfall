@@ -41164,7 +41164,7 @@ function fwDraw(H,rel,t){const Pl=H.Pl;if(!Pl||!Pl.props)return;if(!Pl._fw||Pl._
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'adfa9a0db6',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'90fbab735b',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
@@ -55900,7 +55900,14 @@ DL.rebel=.85;CQ.cmpK=.85;
 function cdCmpDepot(R){return!!(R&&R.owner==='neutral'&&R.rebel&&R.kind==='depot')}
 function cdName(R){return`Compact Depot · ${DEF[R.sid].name}`}
 function cdNames(){for(const sid in S.stations||{}){const R=S.stations[sid];if(!R)continue;
-  if(cdCmpDepot(R)){if(R.name!==cdName(R))R.name=cdName(R)}else if(FAC_IDS.includes(R.owner)&&/^Compact Depot/.test(R.name||''))R.name=stationName(R.owner,R.kind,sid)}}
+  if(cdCmpDepot(R)){if(R.name!==cdName(R))R.name=cdName(R);cdColsJoin(R)}else if(FAC_IDS.includes(R.owner)&&/^Compact Depot/.test(R.name||''))R.name=stationName(R.owner,R.kind,sid)}}
+// (Matt, 16 Dec 2026: "Cindermoss Colony should be an option", buying Cinder Reach's Compact Depot) a power's worlds in a system
+// whose Depot rebels go over to the Compact with it (it rebelled because they riot), so the Compact's deed sells them; a Depot
+// that rebelled before this took its worlds over at the first pass (once: R.rebel.cdCol)
+function cdColsJoin(R){if(!cdCmpDepot(R)||R.rebel.cdCol)return;R.rebel.cdCol=1;const from=R.rebel.from;if(!FAC_IDS.includes(from))return;
+  for(const c of(S.cols||[]).filter(c=>c&&c.sid===R.sid&&c.owner===from)){if(cqWar(c))continue;cqGive(c,'neutral');
+    try{if(!STRAT_SIM())allFeed(`⚑ ${c.name} on ${PLANETS[c.sid].name} has gone over to the Freeport Compact with ${DEF[R.sid].name}'s garrison.`,'news')}catch(e){}}}
+{const o=ovrRebel;ovrRebel=function(R){const r=o.apply(this,arguments);try{if(dlOn())cdColsJoin(R)}catch(e){console.error(e)}return r}}
 TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(dlOn()&&!NET.cl&&S.T>=(S.cdT||0)){S.cdT=S.T+5;cdNames()}}catch(e){console.error(e)}return r},'1769_cmpdeeds');
 // ---- Compact worlds
 function cdCols(){return(S.cols||[]).filter(c=>c&&c.owner==='neutral'&&PLANETS[c.sid]).sort((a,b)=>a.sid<b.sid?-1:a.sid>b.sid?1:a.id-b.id)}
@@ -55971,6 +55978,16 @@ function cdbTick(){if(!NET.host||!S||!S.pilots)return;const now=performance.now(
     if(P&&p&&el&&lb&&!P.docked&&P.cls==='corvette'){const box=el.parentElement,cap=cvDroneCap(P);
       if(!cap){if(box)box.style.display='none'}else{const out=(p.drones||[]).filter(d=>d.alive).length,bay=(P.bay&&P.bay.drone)||0;
         lb.textContent='Drones';el.textContent=`${out} out · ${bay}/${cap} in the bay`;if(box)box.style.display=''}}}catch(e){}return r},'1775_cvhudrow');}
+
+//@src persist/1778_cosubone.js
+// ============================================================ One Profile / Allegiance strip on the Company screen (Matt, 16 Dec 2026; persistent galaxy only)
+// Matt sent a screenshot of Identity → Profile with "Profile  Allegiance" repeated ten times above the name box: "why is this
+// happening". Why: while a text box on the Company screen has the focus (the company's Name), its once-a-second redraw leaves the
+// page as it is (400_contractor.js, so typing isn't lost), but the Company screen's sections layer (481_coux.js), which wraps it,
+// still adds its sub-tab strip to the top of the page on every redraw. Each second with the Name box focused added one more strip
+// (the same in Overview, Jobs and the AI section whenever a box there has the focus). Now only the newest strip is kept.
+function csoTrim(){const B=$('coBody');if(!B)return;const L=[...B.children].filter(e=>e.classList&&e.classList.contains('uxsub')&&e.querySelector('button[data-co="ssub"]'));for(let i=1;i<L.length;i++)L[i].remove()}
+{const o=renderCompany;renderCompany=function(){const r=o.apply(this,arguments);try{csoTrim()}catch(e){console.error(e)}return r}}
 
 // ============================================================ AI crew at the corvette's empty stations (Matt, 16 Dec 2026; persistent galaxy only)
 // Matt: "The corvette should have 'AI' people at the stations when it doesn't have players at the stations." The corvette's bridge
