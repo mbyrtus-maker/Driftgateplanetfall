@@ -1,4 +1,4 @@
-//@src persist/1778_spawnkiosk.js
+//@src persist/1781_spawnkiosk.js
 // ============================================================ A teleporter kiosk where you step off your ship (Matt, 16 Dec 2026; persistent galaxy only)
 // Matt: "Also put a teleport kiosk right where you load after you dock and hit 'walk around' so that you don't have to walk the
 // entire length of your ship".

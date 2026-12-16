@@ -228,4 +228,5 @@
 1769_cmpdeeds.js
 1772_cvdronebay.js
 1775_cvhudrow.js
-1778_spawnkiosk.js
+1778_cosubone.js
+1781_spawnkiosk.js
