@@ -239,3 +239,4 @@
 1799_colfeelfx.js
 1802_coltroops.js
 1805_aihelm.js
+1808_whiteguard.js
