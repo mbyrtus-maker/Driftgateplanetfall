@@ -1,4 +1,4 @@
-//@src persist/1808_whiteguard.js
+//@src persist/1811_whiteguard.js
 // ===== A white-out finds its own cause and turns it off (Matt, 20 Dec 2026) =====
 // Matt, on Medium and High: a huge solid-white shape with stepped edges behind his ship, in many systems (The Wrack, Mirrorwater,
 // Blackwater Rift, Gloam Deep, Dusk Lanes, and on 20 Dec Quietwater Sound, after the sky guard of 1757_skyguard.js). It never

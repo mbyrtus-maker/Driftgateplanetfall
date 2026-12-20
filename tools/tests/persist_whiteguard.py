@@ -1,4 +1,4 @@
-# A white-out finds its own cause and turns it off (1808_whiteguard.js, 20 Dec 2026): a layer that paints a fifth or more of
+# A white-out finds its own cause and turns it off (1811_whiteguard.js, 20 Dec 2026): a layer that paints a fifth or more of
 # the frame pure white is found by turning the layers off one at a time, and stays off; normal flight never trips it.
 # usage (repo root, after `python3 tools/build.py --persist`): python3 tools/tests/persist_whiteguard.py
 import asyncio,os,json
