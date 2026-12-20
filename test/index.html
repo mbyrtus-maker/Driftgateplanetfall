@@ -41164,7 +41164,7 @@ function fwDraw(H,rel,t){const Pl=H.Pl;if(!Pl||!Pl.props)return;if(!Pl._fw||Pl._
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'3d0f33e05d',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'cc5d85ca50',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
@@ -56918,6 +56918,70 @@ ${fr.length?`<div class="fbtns" style="margin-top:6px">${fr.map(e=>b('aip:follow
 <p class="note">When you stand up from the command chair the AI helm takes over: it holds your heading at your throttle, or holds position if you had stopped. Orders here hand it the helm. If anything comes for her it fights and calls you back. Clicking the map still moves her there.</p>`}
 {const o=renderConsole;renderConsole=function(full){const r=o.apply(this,arguments);try{const B=W&&W.bridge;if(B&&B.panel==='nav'&&B.f&&B.f.tok){const body=$('fcBody'),F=B.f,t=F.tok,C=fctl(t);if(body){let el=$('caphBox');if(!el){el=document.createElement('div');el.id='caphBox';body.appendChild(el)}
     const h=caphHtml(F,t,C);if(el.dataset.h!==h){el.dataset.h=h;el.innerHTML=h}}}}catch(e){if(!CAPH.err++)console.error('AI helm',e)}return r}}
+
+//@src persist/1808_walkpeers.js
+// ==== Pilots see each other walking at a station or colony (Matt, 20 Dec 2026; the persistent test copy only)
+// Matt: "Pilots can't see each other walking around when at the same station." Until now another pilot docked at the same
+// station was drawn standing still at one of the tavern's guest spots (685_depotroom.js / 688_colwalk.js, P.gspots), whether
+// they were walking the rooms or sitting in the dock menu; where they really walked was never sent anywhere.
+//  - A guest on foot at a station or a colony (DR_SITE, CW_SITE) sends the server where it stands WPR.hz times a second: the
+//    place (lrPlaceKey, and a colony's district), x, y, z and which way it faces. The server keeps it only if that pilot is
+//    really docked there, and answers with every other pilot on foot at the same place in the last WPR.stale s.
+//  - The guest draws each of them where they are (eased between updates, walking when they move, standing when they stop),
+//    with their name and company colour, on any deck and in any room its own copy of the place has a floor for. A pilot who
+//    walks no longer also stands at a tavern guest spot; pilots docked but still in the menu keep the guest spots as before.
+//  - Boarding, wreck and ruin walks are not touched (they have their own co-op mirrors).
+const WPR={hz:8,stale:6,lerp:10,moveV:.35};
+function wprSite(H){return!!H&&!H.mirror&&(H.site===DR_SITE||H.site===CW_SITE)}
+function wprKey(H){return lrPlaceKey(H)+(H.dk==='col'?':'+(H.dist||'port'):'')}
+// ---- the guest: send where it stands, draw the others
+function wprSend(H,dt){H.wpT=(H.wpT||0)-dt;if(H.wpT>0)return;H.wpT=1/WPR.hz;if(!MP.host||!MP.host.open)return;
+  const r2=v=>Math.round(v*100)/100;try{send(MP.host,{t:'wpos',k:wprKey(H),x:r2(H.x),y:r2(H.y||0),z:r2(H.z),yaw:r2(H.yaw||0)})}catch(e){}}
+function wprApply(m){const H=LR;if(!wprSite(H))return;if(m.k!==wprKey(H)){H.wpk=null;return}H.wpk={at:performance.now(),p:m.p||[]}}
+function wprLive(H,dt){const now=performance.now(),W0=H.wpw||(H.wpw={}),live=H.wpk&&now-H.wpk.at<WPR.stale*1000?H.wpk.p:[],seen={};
+  for(const r of live){const[pid,name,x,y,z,yaw]=r;if(typeof x!=='number'||!isFinite(x)||!isFinite(z))continue;const f=lrFloorAt(H.Pl,x,z,y||0);if(!f)continue;seen[pid]=1;
+    let n=W0[pid];if(!n){let col=[.7,.8,.9];try{col=hexRGB(coCol(pid))}catch(e){}n=W0[pid]={pid,x,z,y:f.y,yaw,name:String(name||'pilot'),sub:'pilot',tint:mixC(col,[.8,.8,.8],.4),room:f.room,walker:1}}
+    n.tx=x;n.tz=z;n.ty=f.y;n.tyaw=yaw;n.room=f.room;n.name=String(name||n.name)}
+  for(const pid in W0)if(!seen[pid])delete W0[pid];
+  const k=Math.min(1,dt*WPR.lerp);
+  for(const pid in W0){const n=W0[pid],ox=n.x,oz=n.z;n.x+=(n.tx-n.x)*k;n.z+=(n.tz-n.z)*k;if(Math.abs(n.ty-n.y)>1.5)n.y=n.ty;else n.y+=(n.ty-n.y)*k;
+    n.yaw+=Math.atan2(Math.sin(n.tyaw-n.yaw),Math.cos(n.tyaw-n.yaw))*k;
+    const v=dt>0?Math.hypot(n.x-ox,n.z-oz)/dt:0,mv=v>WPR.moveV||Math.hypot(n.tx-n.x,n.tz-n.z)>.25;if(n.fig)n.fig.act=mv?'walk':'idle'}
+  // the guest list: the site's own (pilots in the menu, at the guest spots) without anyone walking, then the walkers
+  const names=new Set(Object.values(W0).map(n=>n.name));
+  const base=(H.guests||[]).filter(g=>!g.walker&&!names.has(g.name));H.guests=base.concat(Object.values(W0))}
+{const o=lrTick;lrTick=function(dt){const r=o.apply(this,arguments);try{const H=LR;if(NET.cl&&wprSite(H)){wprSend(H,dt);wprLive(H,dt)}}catch(e){lrErr(e)}return r}}
+{const o=clientRecv;clientRecv=function(m){if(m&&m.t==='wpeers'){try{wprApply(m)}catch(e){}return}return o.apply(this,arguments)}}
+// ---- the server: keep each pilot's place, answer with the others at the same place
+function wprAt(P,k){if(!P||!P.docked||typeof k!=='string')return false;const a=k.split(':');
+  if(a[0]==='st')return P.docked==='station'&&P.sector===a[1];
+  if(a[0]==='col')return P.docked==='col'&&String(P.colId)===a[1];return false}
+function wprHost(c,m){const P=S.pilots&&S.pilots[c.pid];if(!P)return;const n=v=>typeof v==='number'&&isFinite(v)&&Math.abs(v)<5000;
+  if(!wprAt(P,m.k)||!n(m.x)||!n(m.z)){delete(MP.wpos||{})[c.pid];return}
+  const now=performance.now(),Wp=MP.wpos||(MP.wpos={});Wp[c.pid]={k:m.k,x:m.x,y:n(m.y)?m.y:0,z:m.z,yaw:n(m.yaw)?m.yaw:0,at:now};
+  const p=[];for(const pid in Wp){if(pid===c.pid)continue;const q=Wp[pid],Q=S.pilots[pid];if(now-q.at>WPR.stale*1000||q.k!==m.k||!Q||!wprAt(Q,q.k)){if(now-q.at>WPR.stale*4000)delete Wp[pid];continue}
+    p.push([pid,Q.name||'pilot',q.x,q.y,q.z,q.yaw])}
+  send(c.L,{t:'wpeers',k:m.k,p})}
+{const o=hostRecv;hostRecv=function(L,m){if(m&&m.t==='wpos'){const c=MP.cl[L.peer];if(c&&c.ready)try{wprHost(c,m)}catch(e){lrErr(e)}return}return o.apply(this,arguments)}}
+
+//@src persist/1811_nosolo.js
+// ==== The test page never starts a solo game (Matt, 20 Dec 2026; the persistent test copy only)
+// Matt's friend opened …/Driftgateplanetfall/test/ with no galaxy code and pressed Launch: the button read "Launch in a …" and
+// started a solo galaxy on his own computer, so the two of them could not see each other in space or on foot, and his map had
+// none of Matt's company. The persistent copy is played only on the galaxy server, so on the start screen:
+//  - Launch with no galaxy code (or with the multiplayer box hidden) does not start a game: it says to open the server's invite
+//    link or type the galaxy code, and puts the cursor in the code box. Continue (a solo save on this device) is refused the same
+//    way. With a code, Launch joins the server as before (the code is remembered on the device after the first join).
+//  - The galaxy server's own page (MP.server) and tests that start games from code are not affected.
+function nsCode(){const el=$('mpCode');return el?String(el.value||'').trim():''}
+function nsBlock(){if(NET.on||MP.server)return false;const box=$('mpBox');return!(mpSlug(nsCode())&&mpOK()&&box&&!box.hidden)}
+function nsSay(){const msg='This is the persistent galaxy: it is played only on the galaxy server. Open the server\'s invite link (it ends in <b>/test/?galaxy=</b> and the code), or type the galaxy code in the box, then press <b>Launch</b>.';
+  try{mpStatus(msg,true)}catch(e){}try{const s=$('ssum');if(s)s.innerHTML='<b style="color:var(--danger)">Enter the galaxy code first: the test galaxy has no solo game.</b>'}catch(e){}
+  try{const box=$('mpBox');if(box){box.hidden=false;box.scrollIntoView&&box.scrollIntoView({block:'center'})}const c=$('mpCode');if(c)c.focus()}catch(e){}}
+document.addEventListener('click',e=>{try{const id=e.target&&e.target.closest&&(e.target.closest('#bLaunch,#bContinue')||{}).id;if(!id)return;if(!nsBlock())return;e.preventDefault();e.stopImmediatePropagation();nsSay()}catch(err){}},true);
+// the button says what it will do: with no code it asks for one instead of offering a solo launch
+{const o=shipCard;shipCard=function(){const r=o.apply(this,arguments);try{const b=$('bLaunch');if(b&&nsBlock()&&!MP.server)b.textContent='Enter the galaxy code to join'}catch(e){}return r}}
+{const el=$('mpCode');if(el)el.addEventListener('input',()=>{try{shipCard()}catch(e){}})}
 
 //@src 17_main.js
 // ============================================================ main loop

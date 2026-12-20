@@ -10761,3 +10761,20 @@ straight line, and even the autopilot's turns were undone; a capital's commander
 The corvette's pilot runs on the pilot's own screen (a guest flies their own ship and sends it, as at the helm); the capitals'
 helm runs on the galaxy server. Test: `tools/tests/persist_server_aihelm.js` (a guest on the galaxy server: corvette hand-off,
 map point, follow, orbit, Brood attack and recovery, dock; a Destroyer's stand-up hand-off, Helm-tab hold, an attacker).
+
+### Pilots see each other walking, and the test page has no solo game (Matt, 20 Dec 2026; persistent test copy only)
+Matt: "Pilots can't see each other walking around when at the same station" and "can't see each other in space either". The space
+part was not a bug: his friend had opened `…/Driftgateplanetfall/test/` with no galaxy code, and Launch (reading "Launch in a …"
+rather than "Join "CODE" in a …") started a solo galaxy on his own computer, so there was no online box and none of Matt's company
+on his map. Two guests on one local server see each other's ships in space (checked 20 Dec 2026).
+- **No solo game on the test page** (`src/persist/1811_nosolo.js`): with no galaxy code, Launch and Continue start nothing; the
+  button reads "Enter the galaxy code to join" and the screen says to open the server's invite link (`…/test/?galaxy=CODE`) or type
+  the code. The server's own page and tests that start games from code are unaffected.
+- **Walking** (`src/persist/1808_walkpeers.js`): another pilot docked at the same station was drawn standing still at a tavern
+  guest spot (`685_depotroom.js`, `688_colwalk.js`), whatever they did. Now a guest on foot at a station or colony sends the server
+  where it stands 8 times a second (place key `st:<sid>` or `col:<cid>:<district>`, x, y, z, facing); the server keeps it only if
+  that pilot is docked there and answers with every other pilot on foot at the same place in the last 6 s. Each is drawn where
+  they are (eased, walking while moving, standing once stopped), with their name and company colour, in any room the viewer's
+  copy of the place has a floor for. Pilots still in the dock menu keep the tavern guest spots. Boarding, wreck and ruin walks
+  keep their own co-op mirrors.
+- Test: `tools/tests/persist_walkpeers.py` (two guests through the real server; also the no-solo Launch).
