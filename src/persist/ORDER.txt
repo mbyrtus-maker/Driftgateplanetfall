@@ -241,6 +241,7 @@
 1805_aihelm.js
 1808_wkclear.js
 1811_whiteguard.js
+1814_colmusic.js
 1817_walkpeers.js
 1820_nosolo.js
 1823_pilotsmooth.js
