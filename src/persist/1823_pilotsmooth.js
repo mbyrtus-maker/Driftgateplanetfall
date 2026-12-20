@@ -1,4 +1,4 @@
-//@src persist/1817_pilotsmooth.js
+//@src persist/1823_pilotsmooth.js
 // ==== Other pilots' ships move smoothly on the galaxy server (Matt, 20 Dec 2026; the persistent test copy only)
 // Matt: "There's a little lag on the other pilots on the server. Can we reduce that to be smoother?" Another pilot's ship reached
 // your screen through the server's snapshots (15_multiplayer_dev.js netTick): every 1/15 s on paper, but the server steps the

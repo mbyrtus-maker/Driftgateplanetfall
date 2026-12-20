@@ -1,4 +1,4 @@
-# Other pilots' ships move smoothly on the galaxy server (1817_pilotsmooth.js; Matt, 20 Dec 2026). Two guests undock at the same
+# Other pilots' ships move smoothly on the galaxy server (1823_pilotsmooth.js; Matt, 20 Dec 2026). Two guests undock at the same
 # station; A flies a 300 m circle at 150 m/s, and B's drawn copy of A's ship is compared with where A really is at the same moment.
 # Both guests step without drawing (as the server does) so the check measures the network path, not a starved renderer.
 # Before: median 9.4 m off (0.06 s), max 11.6. After: median 2.8 m, max 5.2.

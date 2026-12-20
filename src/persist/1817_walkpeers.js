@@ -1,4 +1,4 @@
-//@src persist/1811_walkpeers.js
+//@src persist/1817_walkpeers.js
 // ==== Pilots see each other walking at a station or colony (Matt, 20 Dec 2026; the persistent test copy only)
 // Matt: "Pilots can't see each other walking around when at the same station." Until now another pilot docked at the same
 // station was drawn standing still at one of the tavern's guest spots (685_depotroom.js / 688_colwalk.js, P.gspots), whether

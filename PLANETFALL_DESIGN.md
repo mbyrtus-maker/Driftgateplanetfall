@@ -10183,6 +10183,9 @@ Matt: "I think we're ready for phase 2", then bought Binbun's Godot VFX bundle (
 - Test: `tools/tests/persist_server_fx.js` (a guest on the galaxy server; blasts, flak, sparks, a missile trail, muzzle flashes and a shield hit among a lineup of hulls; Low and High at 0.25 s and 0.75 s). Pictures: `effects_before_after.png` in the project files (`gfxfx/`).
 - Not yet: Binbun's muzzle flash sheets (side and long flashes) need each gun's direction, beams, poison (Brood acid) and fire are left for a later pass.
 
+### A white-out finds its own cause and turns it off (Matt, 20 Dec 2026; persistent test copy only)
+The white blowout came back in Quietwater Sound after the sky guard went live: a huge solid-white shape with stepped edges behind his ship (Medium and High). It has never shown on our renderer, and the sky guard's readback of the painted sky found nothing, so the layer is not known for certain. `src/persist/1811_whiteguard.js` now watches the finished frame. Every 3 s it reads 18 rows and counts pure-white pixels. If a fifth or more of the view is pure white on two checks in a row, it turns the new graphics layers off one at a time, in this order: painted sky, bloom, planet globes, textured effects, ship plating, explosion meshes, gas clouds. The first layer whose loss clears the white stays off. The pilot is told once, the finding goes to the console (`white-out: …`, `WGD.log`), and it is remembered on that computer (`localStorage dgpftest.wguard`; `WGD.clear()` undoes it). If no single layer clears it, everything goes back and it tries again in a minute. Normal flight never trips it (checked). Test: `tools/tests/persist_whiteguard.py`. When Matt reports which layer it named, the real fix goes into that layer.
+
 ### The painted sky never turns white (Matt, 15 Dec 2026; persistent test copy only)
 Matt, Medium and High only: big stretches of the sky solid white with hard stepped edges following the nebula and the galactic band (The Wrack, Mirrorwater, Blackwater Rift, Gloam Deep, Dusk Lanes), ships, stations and rocks drawn in front. It is the sky picture each system paints once on the GPU (`1676_gfxplanets.js` `rskyEnsure`, 1024 by 512 on Medium, 2048 by 1024 on High; its texels are the steps). On his card parts of it came out full white; on ours the brightest texel is about 140 of 255 and none is near white (12 skies checked), so the shader's output goes bad on that driver. Not traced further: no access to his card.
 Two guards (`src/persist/1757_skyguard.js`, display only): the sky shader ends with a sanity check (a value that is not a number or out of range is drawn as empty sky; everything capped at 0.72, which the real sky never reaches), and the painted picture is checked by reading back 16 rows right after painting and every 6 s: more than 12 near-white texels paints it again, and after two tries that system uses the game's own sky for the session. Findings go to the console ("sky: …") and `SKG`. Test: `tools/tests/persist_skyguard.py`.
@@ -10767,10 +10770,10 @@ Matt: "Pilots can't see each other walking around when at the same station" and 
 part was not a bug: his friend had opened `…/Driftgateplanetfall/test/` with no galaxy code, and Launch (reading "Launch in a …"
 rather than "Join "CODE" in a …") started a solo galaxy on his own computer, so there was no online box and none of Matt's company
 on his map. Two guests on one local server see each other's ships in space (checked 20 Dec 2026).
-- **No solo game on the test page** (`src/persist/1814_nosolo.js`): with no galaxy code, Launch and Continue start nothing; the
+- **No solo game on the test page** (`src/persist/1820_nosolo.js`): with no galaxy code, Launch and Continue start nothing; the
   button reads "Enter the galaxy code to join" and the screen says to open the server's invite link (`…/test/?galaxy=CODE`) or type
   the code. The server's own page and tests that start games from code are unaffected.
-- **Walking** (`src/persist/1811_walkpeers.js`): another pilot docked at the same station was drawn standing still at a tavern
+- **Walking** (`src/persist/1817_walkpeers.js`): another pilot docked at the same station was drawn standing still at a tavern
   guest spot (`685_depotroom.js`, `688_colwalk.js`), whatever they did. Now a guest on foot at a station or colony sends the server
   where it stands 12 times a second (place key `st:<sid>` or `col:<cid>:<district>`, x, y, z, facing); the server keeps it only if
   that pilot is docked there and answers with every other pilot on foot at the same place in the last 6 s (walkers sent 12 times a second since the smoothing pass). Each is drawn where
@@ -10783,7 +10786,7 @@ on his map. Two guests on one local server see each other's ships in space (chec
 Matt: "There's a little lag on the other pilots on the server. Can we reduce that to be smoother?" Another pilot's ship reached a
 guest only through the server's snapshots (`netTick`), meant for 15 a second, but the server steps on a 33 ms background timer and
 the `1/15` countdown left a sliver after two steps, so most went out every third step (10 a second, unevenly).
-`src/persist/1817_pilotsmooth.js`: the server sends the pilots' own ships on their own every step (about 30 a second, fast
+`src/persist/1823_pilotsmooth.js`: the server sends the pilots' own ships on their own every step (about 30 a second, fast
 channel, each pilot's latest update moved on along its velocity to the moment it is sent); snapshots go out every second step
 (15 a second, evenly); a guest no longer lets an older snapshot row pull a pilot's ship back. Measured with two guests (A flying a
 300 m circle at 150 m/s, B's drawn copy against A's true place): median 9.4 m behind before, 2.8 m after (max 11.6 to 5.2 m).

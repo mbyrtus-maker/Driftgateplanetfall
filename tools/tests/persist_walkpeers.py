@@ -1,4 +1,4 @@
-# Pilots see each other walking (1811_walkpeers.js; Matt, 20 Dec 2026) and the test page has no solo game (1814_nosolo.js),
+# Pilots see each other walking (1817_walkpeers.js; Matt, 20 Dec 2026) and the test page has no solo game (1820_nosolo.js),
 # through the real galaxy server: two guests docked at the same station both go on foot. Each one's steps reach the server and the
 # other's screen, drawn where they really are (not at a tavern guest spot), walking while they move and standing once they stop;
 # a pilot who leaves the walk drops out. The server refuses a place a pilot is not docked at. A fresh page with no galaxy code

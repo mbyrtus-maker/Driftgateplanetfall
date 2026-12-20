@@ -240,6 +240,7 @@
 1802_coltroops.js
 1805_aihelm.js
 1808_wkclear.js
-1811_walkpeers.js
-1814_nosolo.js
-1817_pilotsmooth.js
+1811_whiteguard.js
+1817_walkpeers.js
+1820_nosolo.js
+1823_pilotsmooth.js

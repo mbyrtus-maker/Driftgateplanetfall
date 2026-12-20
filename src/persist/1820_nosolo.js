@@ -1,4 +1,4 @@
-//@src persist/1814_nosolo.js
+//@src persist/1820_nosolo.js
 // ==== The test page never starts a solo game (Matt, 20 Dec 2026; the persistent test copy only)
 // Matt's friend opened …/Driftgateplanetfall/test/ with no galaxy code and pressed Launch: the button read "Launch in a …" and
 // started a solo galaxy on his own computer, so the two of them could not see each other in space or on foot, and his map had
