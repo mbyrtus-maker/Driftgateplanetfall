@@ -240,3 +240,4 @@
 1802_coltroops.js
 1805_aihelm.js
 1808_wkclear.js
+1811_whiteguard.js
