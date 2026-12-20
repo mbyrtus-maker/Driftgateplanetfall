@@ -239,4 +239,5 @@
 1799_colfeelfx.js
 1802_coltroops.js
 1805_aihelm.js
-1808_resetname.js
+1808_wkclear.js
+1811_resetname.js
