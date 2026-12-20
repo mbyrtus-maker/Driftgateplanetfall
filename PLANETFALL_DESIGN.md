@@ -10798,10 +10798,19 @@ Matt, with a screenshot at Mirrorwater Freeport: "Need to move this further out,
 ### In-game mail, and company invites a pilot without a company can see (Matt, 20 Dec 2026; persistent copy only)
 Matt: "Going to need an ingame mail system. I tried to invite a pilot to my company and they couldn't receive the invite, they just had setup a company on their company screen."
 **Why the invite was missed** (the server's save, and replayed with two guests): the invite reached GMan (`S.cmem` held it, his Company screen counted "Members · 1"), but a pilot with no company who opens the dock's Company tab sees only the "Set up your company" page (`1307_cotabopen.js`), and the Company screen opens on Overview, whose next goal is "Set up your company" again. The only other sign was one feed line.
-**What changed** (`src/persist/1814_mail.js`):
+**What changed** (`src/persist/1826_mail.js`):
 - **Mail.** Every pilot has a mailbox in the server's save (`S.mail`, by pilot id); letters wait for pilots who are offline. The Company screen (0) has a **Mail** section (Inbox, Sent, Write): write to any pilot of the galaxy, or to everyone in your company; open, reply (quoted), delete, mark all read. A HUD chip "✉ N unread" opens it, the Overview's "Needs you" lists unread mail, an online pilot hears "✉ New mail from …", and a pilot logging in hears how many letters wait.
 - **Company letters.** An invite arrives as a letter with Accept and Decline in it; everything the company tells a pilot (joins, leaves, declines, promotions, demotions, removals) arrives as a letter from the Company office too.
 - **Invites where a pilot without a company looks:** at the top of the dock's "Set up your company" page and in the Company screen's "Needs you", each with Accept.
 - **Privacy:** the galaxy sync and welcome carry all of `S` to every guest, so `S.mail` is taken out of both; each guest gets only its own mailbox (`{t:'mbox'}`). The server runs every change (a guest sends `{t:'mail'}`).
 - **Limits:** subject 80 characters, letter 2,000; 100 letters in an inbox and 50 in Sent (oldest read ones go first); 20 letters a pilot each 10 minutes. No goods or credits move.
 Checks: `tools/tests/persist_mail.py` (two guests on the real server).
+### Colonies get their own music (Matt, 20 Dec 2026; persistent galaxy only)
+Matt: "Need new music for the colonies so it isn't repeating the music from space." Colonies now have a playlist of their own in
+place of the space track of whoever holds the system (`src/persist/1814_colmusic.js`). It plays while you are landed at a colony
+(the dock menu, the hotel, walking its streets and riding the tram) and while you fly low over one (in the planet's air within
+4.5 km of the colony, `CMU.r`). Three tracks rotate through the space playlist code (`1703_muslist.js`): "Ambient Landscape"
+(Sub_Clair), "Ambient Inspiration" (NastelBom) and "Sci-Fi Documentary" (leberch), all Pixabay, re-encoded to 128 kbps at the
+other tracks' loudness (about -20 LUFS; `music/colonylife*.mp3`, see `CREDITS.md`). Still winning over it: mission tracks on foot
+(a colony war's drop zone keeps its war track), the cantina's quiet tavern track, and battle music in flight. Test:
+`tools/tests/persist_colmusic.py` (a guest on the galaxy server).
