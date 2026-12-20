@@ -10765,6 +10765,33 @@ The corvette's pilot runs on the pilot's own screen (a guest flies their own shi
 helm runs on the galaxy server. Test: `tools/tests/persist_server_aihelm.js` (a guest on the galaxy server: corvette hand-off,
 map point, follow, orbit, Brood attack and recovery, dock; a Destroyer's stand-up hand-off, Helm-tab hold, an attacker).
 
+### Pilots see each other walking, and the test page has no solo game (Matt, 20 Dec 2026; persistent test copy only)
+Matt: "Pilots can't see each other walking around when at the same station" and "can't see each other in space either". The space
+part was not a bug: his friend had opened `…/Driftgateplanetfall/test/` with no galaxy code, and Launch (reading "Launch in a …"
+rather than "Join "CODE" in a …") started a solo galaxy on his own computer, so there was no online box and none of Matt's company
+on his map. Two guests on one local server see each other's ships in space (checked 20 Dec 2026).
+- **No solo game on the test page** (`src/persist/1820_nosolo.js`): with no galaxy code, Launch and Continue start nothing; the
+  button reads "Enter the galaxy code to join" and the screen says to open the server's invite link (`…/test/?galaxy=CODE`) or type
+  the code. The server's own page and tests that start games from code are unaffected.
+- **Walking** (`src/persist/1817_walkpeers.js`): another pilot docked at the same station was drawn standing still at a tavern
+  guest spot (`685_depotroom.js`, `688_colwalk.js`), whatever they did. Now a guest on foot at a station or colony sends the server
+  where it stands 12 times a second (place key `st:<sid>` or `col:<cid>:<district>`, x, y, z, facing); the server keeps it only if
+  that pilot is docked there and answers with every other pilot on foot at the same place in the last 6 s (walkers sent 12 times a second since the smoothing pass). Each is drawn where
+  they are (eased, walking while moving, standing once stopped), with their name and company colour, in any room the viewer's
+  copy of the place has a floor for. Pilots still in the dock menu keep the tavern guest spots. Boarding, wreck and ruin walks
+  keep their own co-op mirrors.
+- Test: `tools/tests/persist_walkpeers.py` (two guests through the real server; also the no-solo Launch).
+
+### Other pilots' ships move smoothly on the galaxy server (Matt, 20 Dec 2026; persistent test copy only)
+Matt: "There's a little lag on the other pilots on the server. Can we reduce that to be smoother?" Another pilot's ship reached a
+guest only through the server's snapshots (`netTick`), meant for 15 a second, but the server steps on a 33 ms background timer and
+the `1/15` countdown left a sliver after two steps, so most went out every third step (10 a second, unevenly).
+`src/persist/1823_pilotsmooth.js`: the server sends the pilots' own ships on their own every step (about 30 a second, fast
+channel, each pilot's latest update moved on along its velocity to the moment it is sent); snapshots go out every second step
+(15 a second, evenly); a guest no longer lets an older snapshot row pull a pilot's ship back. Measured with two guests (A flying a
+300 m circle at 150 m/s, B's drawn copy against A's true place): median 9.4 m behind before, 2.8 m after (max 11.6 to 5.2 m).
+Carrying ships on by a measured round trip was tried and overshot (drawn 0.15 to 0.4 s ahead), so it is not used. On foot, a
+walking pilot's place now goes out 12 times a second (was 8). Test: `tools/tests/persist_pilotsmooth.py`.
 ### Station modules stand clear of the docking bays (Matt, 20 Dec 2026; persistent test copy only)
 Matt, with a screenshot at Mirrorwater Freeport: "Need to move this further out, player can't launch" (the Habitat & life support module, which he called an orbital structure). **Cause:** the works ring (`wkLayout`, `05_freeports_campaigns.js`) puts each module halfway between two bays, but took the bays from the plain `station`/`depot` model, while every power's core and depot, every freeport and the Haven are drawn with their own model (`stMdlName`: `by_freeport`, `by_st_*`, `by_dp_*`, `by_haven`) whose bays sit elsewhere. On `by_freeport` the bays are 45 degrees round from the plain model's, so Mirrorwater's Habitat, Shield & hull works and Storage vaults stood squarely in the lanes of three of its four bays, 150 to 180 m out. With every module at level 3, 39 of the 40 stations in his galaxy had a module in at least one lane.
 **Fix (`src/persist/1808_wkclear.js`):** the ring is laid out between the bays of the model the station is really drawn with; then each module in turn (Storage, Production, Habitat, Shield & hull, Fighter hangar, yard slips) is turned round the station the least it takes, and moved out up to 1.6 times if needed, until it is 110 m clear of every bay's launch lane (2.5 km out) and of the modules placed before it. Player bases keep their own layout (`163_basemods.js`). Only where the works stand changes. Check: `tools/tests/persist_wkclear.py` (every station model, a new galaxy and his save: no module within 100 m of a lane, none overlapping).
