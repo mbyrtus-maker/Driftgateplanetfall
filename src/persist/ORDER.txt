@@ -239,6 +239,7 @@
 1799_colfeelfx.js
 1802_coltroops.js
 1805_aihelm.js
-1808_walkpeers.js
-1811_nosolo.js
-1814_pilotsmooth.js
+1808_wkclear.js
+1811_walkpeers.js
+1814_nosolo.js
+1817_pilotsmooth.js
