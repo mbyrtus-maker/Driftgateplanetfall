@@ -245,3 +245,4 @@
 1817_walkpeers.js
 1820_nosolo.js
 1823_pilotsmooth.js
+1826_mail.js

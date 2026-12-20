@@ -18,7 +18,7 @@ async def body(K):
   K.check('the owner sets up a company with a treasury',r['f'] and r['t']>=100000,r)
   await settle(6000)
   g=json.loads(await K.G(OPEN+";JSON.stringify({tabs:[...document.querySelectorAll('#coTabs button')].map(b=>b.textContent),body:$('coBody').innerText})"))
-  K.check('the Company screen has a Members section before Identity',g['tabs'][-2:]==['Members','Identity'],g['tabs'])
+  K.check('the Company screen has a Members section before Identity','Members' in g['tabs'] and g['tabs'].index('Members')<g['tabs'].index('Identity'),g['tabs'])
   K.check('the owner sees Clue to invite, and not the server pilot','Clue' in g['body'] and 'invite a pilot' in g['body'].lower() and 'server' not in g['body'].lower().split('invite a pilot')[1].split('ranks')[0],g['body'][:600])
   K.check('the ranks are listed','Recruit' in g['body'] and 'Executive' in g['body'],'')
   # invite Clue from the button
