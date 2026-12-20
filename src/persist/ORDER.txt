@@ -241,3 +241,4 @@
 1805_aihelm.js
 1808_walkpeers.js
 1811_nosolo.js
+1814_pilotsmooth.js

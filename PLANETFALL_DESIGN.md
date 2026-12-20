@@ -10772,9 +10772,20 @@ on his map. Two guests on one local server see each other's ships in space (chec
   the code. The server's own page and tests that start games from code are unaffected.
 - **Walking** (`src/persist/1808_walkpeers.js`): another pilot docked at the same station was drawn standing still at a tavern
   guest spot (`685_depotroom.js`, `688_colwalk.js`), whatever they did. Now a guest on foot at a station or colony sends the server
-  where it stands 8 times a second (place key `st:<sid>` or `col:<cid>:<district>`, x, y, z, facing); the server keeps it only if
-  that pilot is docked there and answers with every other pilot on foot at the same place in the last 6 s. Each is drawn where
+  where it stands 12 times a second (place key `st:<sid>` or `col:<cid>:<district>`, x, y, z, facing); the server keeps it only if
+  that pilot is docked there and answers with every other pilot on foot at the same place in the last 6 s (walkers sent 12 times a second since the smoothing pass). Each is drawn where
   they are (eased, walking while moving, standing once stopped), with their name and company colour, in any room the viewer's
   copy of the place has a floor for. Pilots still in the dock menu keep the tavern guest spots. Boarding, wreck and ruin walks
   keep their own co-op mirrors.
 - Test: `tools/tests/persist_walkpeers.py` (two guests through the real server; also the no-solo Launch).
+
+### Other pilots' ships move smoothly on the galaxy server (Matt, 20 Dec 2026; persistent test copy only)
+Matt: "There's a little lag on the other pilots on the server. Can we reduce that to be smoother?" Another pilot's ship reached a
+guest only through the server's snapshots (`netTick`), meant for 15 a second, but the server steps on a 33 ms background timer and
+the `1/15` countdown left a sliver after two steps, so most went out every third step (10 a second, unevenly).
+`src/persist/1814_pilotsmooth.js`: the server sends the pilots' own ships on their own every step (about 30 a second, fast
+channel, each pilot's latest update moved on along its velocity to the moment it is sent); snapshots go out every second step
+(15 a second, evenly); a guest no longer lets an older snapshot row pull a pilot's ship back. Measured with two guests (A flying a
+300 m circle at 150 m/s, B's drawn copy against A's true place): median 9.4 m behind before, 2.8 m after (max 11.6 to 5.2 m).
+Carrying ships on by a measured round trip was tried and overshot (drawn 0.15 to 0.4 s ahead), so it is not used. On foot, a
+walking pilot's place now goes out 12 times a second (was 8). Test: `tools/tests/persist_pilotsmooth.py`.

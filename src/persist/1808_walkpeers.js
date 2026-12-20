@@ -3,14 +3,14 @@
 // Matt: "Pilots can't see each other walking around when at the same station." Until now another pilot docked at the same
 // station was drawn standing still at one of the tavern's guest spots (685_depotroom.js / 688_colwalk.js, P.gspots), whether
 // they were walking the rooms or sitting in the dock menu; where they really walked was never sent anywhere.
-//  - A guest on foot at a station or a colony (DR_SITE, CW_SITE) sends the server where it stands WPR.hz times a second: the
+//  - A guest on foot at a station or a colony (DR_SITE, CW_SITE) sends the server where it stands WPR.hz (12) times a second: the
 //    place (lrPlaceKey, and a colony's district), x, y, z and which way it faces. The server keeps it only if that pilot is
 //    really docked there, and answers with every other pilot on foot at the same place in the last WPR.stale s.
 //  - The guest draws each of them where they are (eased between updates, walking when they move, standing when they stop),
 //    with their name and company colour, on any deck and in any room its own copy of the place has a floor for. A pilot who
 //    walks no longer also stands at a tavern guest spot; pilots docked but still in the menu keep the guest spots as before.
 //  - Boarding, wreck and ruin walks are not touched (they have their own co-op mirrors).
-const WPR={hz:8,stale:6,lerp:10,moveV:.35};
+const WPR={hz:12,stale:6,lerp:12,moveV:.35};
 function wprSite(H){return!!H&&!H.mirror&&(H.site===DR_SITE||H.site===CW_SITE)}
 function wprKey(H){return lrPlaceKey(H)+(H.dk==='col'?':'+(H.dist||'port'):'')}
 // ---- the guest: send where it stands, draw the others
