@@ -34,6 +34,7 @@ Ambient space tracks in `music/`, chosen by the player. The files look like Pixa
 - `tavern.mp3` (taverns and bars on foot, quietly, persistent copy): "Cyberpunk" by MonumeMusic (Pixabay #603951)
 - `open2.mp3` (open space, in rotation with `open.mp3`, persistent copy; Matt's pick, 15 Dec 2026): "Space" by Sub_Clair (Pixabay #627616)
 - `open3.mp3` (open space, in rotation, persistent copy; Matt's pick, 15 Dec 2026): "Space Ambient" by playstarz_music (Pixabay #435262)
+- `colonylife.mp3`, `colonylife2.mp3`, `colonylife3.mp3` (colonies: landed, on foot and flying low over one, in rotation, persistent copy; 20 Dec 2026): "Ambient Landscape" by Sub_Clair (Pixabay #646415), "Ambient Inspiration" by NastelBom (Pixabay #635560), "Sci-Fi Documentary" by leberch (Pixabay #262608)
 - `alarm.mp3` (on-foot alarms and station red alerts, persistent copy): "Greece EAS alarm" by jeremayjimenez (Pixabay #451404)
 - `robotshot.mp3` (security robots' shots on foot, persistent copy): "Sci-fi weapon laser shot 04" by DavidDumaisAudio (Pixabay #316416)
 - `robotstep.mp3` (security robots' footsteps, persistent copy): "Big robot footstep 015" by audiopapkin (Pixabay #445103)
