@@ -1,4 +1,4 @@
-# In-game mail through the real galaxy server (pkit.py, two guests; Matt, 20 Dec 2026; src/persist/1811_mail.js): a company
+# In-game mail through the real galaxy server (pkit.py, two guests; Matt, 20 Dec 2026; src/persist/1814_mail.js): a company
 # invite reaches a pilot with no company as a letter with Accept, on the dock's setup page and in the Overview's "Needs you";
 # letters between pilots (write, unread chip, open, reply, delete); company letters; no guest sees another's letters in the
 # galaxy sync; the mail is in the server's save.

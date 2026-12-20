@@ -1,4 +1,4 @@
-//@src persist/1811_mail.js
+//@src persist/1814_mail.js
 // ============================================================ in-game mail (Matt, 20 Dec 2026; persistent galaxy only)
 // Matt: "Going to need an ingame mail system. I tried to invite a pilot to my company and they couldn't receive the invite, they
 // just had setup a company on their company screen."
@@ -143,8 +143,8 @@ function mlClick(op,a){const me=cmMe();
 function mlInvCard(){const me=cmMe(),L=cmInvitesFor(me);if(!L.length)return'';const mem=cmMemberOf(me),D=cmData();
   return`<div class="h3" style="margin:0 0 6px">Invites for you</div>`+L.map(o=>`<div class="uxgoal" style="margin:0 0 8px"><span style="flex:1"><b>${esc(cmCoName(o))}</b> · owner ${esc(cmName(o))} · invited by ${esc(cmName(D[o].inv[me].by))} ${cmAgo(D[o].inv[me].t)} ago<br><span class="note" style="margin:0">Join as a member, or set up a company of your own below (you can do both).</span></span><button class="btn sm pri" type="button" data-co="mlinv" data-arg="${esc('accept|'+o)}"${mem?' disabled':''}>Accept</button> <button class="btn sm" type="button" data-co="mlinv" data-arg="${esc('decline|'+o)}">Decline</button></div>`).join('')+'<div style="height:8px"></div>'}
 {RDOCK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(MLON()&&dockTab==='dcomp'&&!(typeof ctoFunded==='function'&&ctoFunded())){const b=$('dcoBody');
-      if(b&&!b.querySelector('[data-co="mlinv"]')){const h=mlInvCard();if(h)b.insertAdjacentHTML('afterbegin',h)}}}catch(e){console.error(e)}return r},'1811_mail');}
+      if(b&&!b.querySelector('[data-co="mlinv"]')){const h=mlInvCard();if(h)b.insertAdjacentHTML('afterbegin',h)}}}catch(e){console.error(e)}return r},'1814_mail');}
 HUD_H.on(null,o=>function(){const r=o.apply(this,arguments);try{const el=$('hChips');if(el){const old=el.querySelector('.mlchip');const n=MLON()?mlUnread():0;
     if(!n){if(old)old.remove()}else{const t=`✉ ${n} unread`;let b=old;if(!b){b=document.createElement('button');b.type='button';b.className='chip good mlchip';b.style.cssText='pointer-events:auto;cursor:pointer;font:inherit';
         b.title='Open your mail (Company screen → Mail)';b.addEventListener('click',e=>{e.stopPropagation();try{MLS.view='inbox';coClick('uxgo','mail')}catch(x){console.error(x)}})}
-      if(b.textContent!==t)b.textContent=t;if(b.parentNode!==el)el.appendChild(b)}}}catch(e){}return r},'1811_mail');
+      if(b.textContent!==t)b.textContent=t;if(b.parentNode!==el)el.appendChild(b)}}}catch(e){}return r},'1814_mail');
