@@ -6,8 +6,8 @@
 import json,os,sys
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from pkit import pkit_run
-OPENM="(()=>{const el=$('company');el.hidden=false;coClick('sec','mail');return 1})()"
-def CLICK(arg):return "(()=>{const b=[...document.querySelectorAll('#company [data-co=\"ml\"]')].find(x=>x.dataset.arg==="+json.dumps(arg)+");if(!b||b.disabled)return 'nobutton';b.click();return 'ok'})()"
+OPENM="(()=>{$('company').hidden=true;JRN.tab='mail';jrToggle(true);return 1})()"
+def CLICK(arg):return "(()=>{const b=[...document.querySelectorAll('#jrSheet [data-act=\"mail\"]')].find(x=>x.dataset.arg==="+json.dumps(arg)+");if(!b||b.disabled)return 'nobutton';b.click();return 'ok'})()"
 async def body(K):
   async def HJ(js):return json.loads(await K.Hh(js))
   async def G2(js):return await K.C2.evaluate("c=>__dg.ev(c)",js)
@@ -30,12 +30,22 @@ async def body(K):
   K.check('the dock\'s Company tab shows the invite over the setup page','invites for you' in d.lower() and 'clie haulage' in d.lower() and d.lower().index('invites for you')<d.lower().index('set up your company'),d[:400])
   # the Company screen: Overview's Needs you, Mail tab count
   g=json.loads(await G2("(()=>{const el=$('company');el.hidden=false;coClick('sec','overview');return JSON.stringify({tabs:[...document.querySelectorAll('#coTabs button')].map(b=>b.textContent),body:$('coBody').innerText})})()"))
-  K.check('Mail tab counts the letter','Mail · 1' in g['tabs'],g['tabs'])
+  K.check('the Company screen has no Mail tab (it is in the Journal)',not any(t.startswith('Mail') for t in g['tabs']),g['tabs'])
   K.check('Needs you lists the invite and the letter','invited you to join' in g['body'] and 'unread letter' in g['body'],g['body'][:500])
+  # Needs you's Read opens the Journal at Mail, whose tab counts the letter
+  await G2("(()=>{const b=[...document.querySelectorAll('#company [data-co=\"mlopen\"]')][0];b.click();return 1})()")
+  g=json.loads(await G2("JSON.stringify({open:jrOpen(),tab:JRN.tab,co:$('company').hidden,tabs:[...document.querySelectorAll('#jrSheet .jr-tab')].map(b=>b.innerText.replace(/\\s+/g,' ').trim())})"))
+  K.check('Read opens the Journal at Mail',g['open'] and g['tab']=='mail' and g['co'],g)
+  K.check('the Journal\'s Mail tab counts the unread letter',any(t.startswith('MAIL 1') or t.startswith('Mail 1') for t in g['tabs']),g['tabs'])
+  # the dock's Pilot → Journal shows it too
+  d=await G2("(()=>{jrToggle(false);dockTab='journal';renderDock();return $('dBody').innerText})()")
+  K.check('the dock\'s Pilot → Journal shows the Mail tab and the letter','invite: join clie haulage' in d.lower() and 'write' in d.lower(),d[:500])
+  K.check('a Journal button in the dock opens the letter',await G2("(()=>{const b=[...document.querySelectorAll('#dBody [data-act=\"mail\"]')].find(x=>/^open\\|/.test(x.dataset.arg));if(!b)return 'nobutton';b.click();return /invites you to join/.test($('dBody').innerText)?'ok':'noread'})()")=='ok','')
+  await G2("(()=>{MLS.sel=null;dockTab='home';renderDock();return 1})()")
   # open the letter, accept from it
   await G2(OPENM);K.check('open the invite letter',await G2(CLICK('open|'+inv[0]['id']))=='ok','')
   await settle(1500)
-  b=await G2("$('coBody').innerText")
+  b=await G2("$('jrSheet').innerText")
   K.check('the letter reads with Accept and Decline','invites you to join' in b and 'accept' in b.lower() and 'decline' in b.lower(),b[:600])
   K.check('it is marked read on the server',await K.Hh(f"S.mail.clipid2.find(x=>x.id==='{inv[0]['id']}').r")==1,'')
   K.check('Accept in the letter',await G2(CLICK('inv|accept|clipid1'))=='ok','')
@@ -83,5 +93,5 @@ async def body(K):
   K.check('no unread chip once read',await G2("(hudUpdate(),!$('hChips').querySelector('.mlchip'))"),'')
   s=await HJ("(()=>{const c=hostSave();return JSON.stringify({n:(c.S.mail.clipid2||[]).length,m:(c.S.mail.clipid1||[]).length})})()")
   K.check('the mail is in the server save',s['n']>=2 and s['m']>=3,s)
-  await K.G("(()=>{$('company').hidden=true;return 1})()");await G2("(()=>{$('company').hidden=true;return 1})()")
+  await K.G("(()=>{jrToggle(false);return 1})()");await G2("(()=>{jrToggle(false);return 1})()")
 pkit_run(body,two={'fac':'halcyon','cls':'interceptor','port':'mw'})
