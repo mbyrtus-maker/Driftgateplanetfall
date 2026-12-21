@@ -11017,3 +11017,6 @@ shelf ("Makers' parts on your own base's shelf") listed only name, maker, count 
   part (`mkVsStd`, 211_market2.js); pressing it again (Hide) closes it. It stays open through the dock's rebuilds.
 - Display only, on the pilot's own screen: the stats are worked out by setting the slot on the pilot record and putting it back
   in the same call; nothing reaches the server. Test: `tools/tests/persist_pbdetail.py` (a guest on the galaxy server).
+
+### Shortage signs read the right way round (21 Dec 2026)
+Matt: "Sign is backwards." The SOLD OUT sign over a market stall and the RATIONED boards in a shortage colony (`src/persist/1799_colfeelfx.js`) were lettered along (-fz, fx), the mirror of `iwText`'s convention (text runs along (nz, -nx) for a face looking along n, as every main-game sign does), so they read backwards from the front. Both now letter along (fz, -fx). Graphics only.
