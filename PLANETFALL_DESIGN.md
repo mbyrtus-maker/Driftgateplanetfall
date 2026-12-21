@@ -10974,3 +10974,10 @@ Matt: "Allow players to use bunks, create an animation and have them lay on them
 - **A capital's bridge**: the command chair and each crew console's chair (Helm, Weapons, Engineering, Comms) sit you before the console opens; closing it stands you up. The bridge crew member in that chair stands aside.
 - Seated and lying views are drawn on your own screen only; on the server only your on-foot pose is sent.
 - Test: `tools/tests/persist_furseats.py` (two guests on the galaxy server).
+
+### Corvettes never dock with capital ships (Matt, 21 Dec 2026; persistent galaxy only)
+Matt: "Corvettes cannot dock with capital ships", then "No. I mean as a rule they should not be able too." A corvette is a small capital of its own, so it never goes into an Escort's, Destroyer's or Carrier's bay. Before this a pilot flying a corvette was offered the docking at their own, their power's or their company's capital ship (bay marker, bay autopilot, F into the hangar and onto the bridge), as in a fighter.
+- On the pilot's screen no capital ship counts as boardable while you fly a corvette: no docking offered, no bay marker, no bay autopilot; F beside one says "Corvettes can't dock with capital ships. Board <name> in another hull." Stations, outposts, colonies and rigs dock as before, and a corvette's own Hangar Bay still takes ships in.
+- On the server a guest in a corvette asking to board a capital ship is refused (`hBridge` answers `nobridge`).
+- AI corvettes on a guard or escort order no longer ride a capital's hull through its jump (`283_capescort.js`): they keep to their order and are left behind, like the freighters it escorts.
+- To board your capital ship, come in another hull. `src/persist/1913_cvnocap.js`; test `tools/tests/persist_cvnocap.py`. No goods move.
