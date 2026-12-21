@@ -1,14 +1,14 @@
 # Trading between pilots through the real galaxy server (pkit.py, two guests; Matt, 20 Dec 2026; src/persist/1814_ptrade.js):
-# the Company screen's Trade section, a trade window opened by one guest and seen by the other, offers typed into boxes, an accept
+# the Company screen's Share tab, a trade window opened by one guest and seen by the other, offers typed into boxes, an accept
 # taken back by a change, the swap when both accept (goods and credits, exact), refusals when the pilots are apart, credits sent
 # from anywhere, Cancel, and the ledger exact throughout.
 #   python3 tools/tests/persist_ptrade.py     (build the persistent copy first: python3 tools/build.py --persist)
 import json,os,sys
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from pkit import pkit_run
-OPEN="(()=>{const el=$('company');el.hidden=false;coClick('sec','ptrade');renderCompany();return 1})()"
-def CLICK(arg):return "(()=>{const b=[...document.querySelectorAll('#company [data-co=\"ptd\"]')].find(x=>x.dataset.arg==="+json.dumps(arg)+");if(!b)return 'nobutton';if(b.disabled)return 'disabled';b.click();return 'ok'})()"
-def TYPE(sel,v):return "(()=>{const i=document.querySelector('#company '+%s);if(!i)return 'nobox';i.value=%s;i.dispatchEvent(new Event('input',{bubbles:true}));i.dispatchEvent(new Event('change',{bubbles:true}));return 'ok'})()"%(json.dumps(sel),json.dumps(str(v)))
+OPEN="(()=>{openDock('home');dockTab='ptshare';renderDock();return 1})()"
+def CLICK(arg):return "(()=>{const b=[...document.querySelectorAll('#dock [data-act=\"ptd\"]')].find(x=>x.dataset.arg==="+json.dumps(arg)+");if(!b)return 'nobutton';if(b.disabled)return 'disabled';b.click();return 'ok'})()"
+def TYPE(sel,v):return "(()=>{const i=document.querySelector('#dock '+%s);if(!i)return 'nobox';i.value=%s;i.dispatchEvent(new Event('input',{bubbles:true}));i.dispatchEvent(new Event('change',{bubbles:true}));return 'ok'})()"%(json.dumps(sel),json.dumps(str(v)))
 async def body(K):
   async def HJ(js):return json.loads(await K.Hh(js))
   async def G2(js):return await K.C2.evaluate("c=>__dg.ev(c)",js)
@@ -20,8 +20,8 @@ async def body(K):
   print('where',await K.Hh("JSON.stringify(['clipid1','clipid2'].map(p=>[S.pilots[p].sector,S.pilots[p].docked,ptPlace(S.pilots[p])]))"))
   await K.ledger('start')
   await both()
-  g=json.loads(await K.G("JSON.stringify({tabs:[...document.querySelectorAll('#coTabs button')].map(b=>b.textContent),body:$('coBody').innerText})"))
-  K.check('the Company screen has a Trade section','Trade' in g['tabs'],g['tabs'])
+  g=json.loads(await K.G("JSON.stringify({tabs:[...document.querySelectorAll('#dTabs button,#dock .mtabs button,#dock [data-act=\"tab\"]')].map(b=>b.textContent),body:$('dBody').innerText})"))
+  K.check('the dock has a Share tab',any(t.startswith('Share') for t in g['tabs']),g['tabs'])
   K.check('Clie sees Clue, together, and not the server pilot','Clue' in g['body'] and 'together' in g['body'] and 'server' not in g['body'].lower().split('trade with a pilot')[1].split('send credits')[0],g['body'][:700])
   K.check('Trade button',await K.G(CLICK('open|clipid2||'))=='ok','')
   await settle()
@@ -29,21 +29,21 @@ async def body(K):
   K.check('the server holds the trade',len(t)==1 and t[0]['a']=='clipid1' and t[0]['b']=='clipid2',t)
   tid=t[0]['id'] if t else 't1'
   await G2(OPEN);await settle(3500)
-  g=json.loads(await G2("JSON.stringify({tabs:[...document.querySelectorAll('#coTabs button')].map(b=>b.textContent),body:$('coBody').innerText})"))
-  K.check('Clue\'s Trade tab counts it','Trade · 1' in g['tabs'],g['tabs'])
+  g=json.loads(await G2("JSON.stringify({tabs:[...document.querySelectorAll('#dTabs button')].map(b=>b.textContent),body:$('dBody').innerText})"))
+  K.check('Clue\'s Share tab counts it','Share · 1' in g['tabs'],g['tabs'])
   K.check('Clue sees the trade window','Trade with Clie' in g['body'],g['body'][:500])
   K.check('Clue heard of it',await G2("/wants to trade with you/.test(document.body.innerText)||[...document.querySelectorAll('#feed *')].some(e=>/wants to trade/.test(e.textContent))"),'')
   # Clie puts up 5 Ferrite (typed), Clue 2,000 cr (typed)
   await K.G(OPEN);await settle(1500)
   K.check('Clie types 5 Ferrite',await K.G(TYPE(f'[data-ptq="{tid}:fe"]',5))=='ok','')
   await settle(2500)
-  K.check('the typed 5 survives the rebuilds',await K.G(f"(document.querySelector('#company [data-ptq=\"{tid}:fe\"]')||{{}}).value")=='5','')
+  K.check('the typed 5 survives the rebuilds',await K.G(f"(document.querySelector('#dock [data-ptq=\"{tid}:fe\"]')||{{}}).value")=='5','')
   K.check('Add',await K.G(CLICK(f'add|{tid}|fe|'))=='ok','');await settle()
   K.check('Clue sets 2,000 cr',await G2(TYPE(f'[data-ptcr="{tid}"]',2000))=='ok' and await G2(CLICK(f'cr|{tid}||'))=='ok','');await settle()
   t=await HJ(f"JSON.stringify(PTX_TR['{tid}'])")
   K.check('both offers are on the server',t['o']['clipid1']['g'].get('fe')==5 and t['o']['clipid2']['cr']==2000,t)
   await G2(OPEN);await settle(2000)
-  K.check('Clue sees Clie\'s 5 Ferrite','5 Ferrite' in await G2("$('coBody').innerText"),await G2("$('coBody').innerText.slice(0,500)"))
+  K.check('Clue sees Clie\'s 5 Ferrite','5 Ferrite' in await G2("$('dBody').innerText"),await G2("$('dBody').innerText.slice(0,500)"))
   # Clie accepts; Clue changes the offer: Clie's accept is taken back
   K.check('Clie accepts',await K.G(CLICK(f'ok|{tid}||'))=='ok','');await settle()
   K.check('the server holds Clie\'s accept',await K.Hh(f"!!PTX_TR['{tid}'].ok.clipid1"),'')
@@ -62,18 +62,22 @@ async def body(K):
   K.check('Clue hears it was done','Trade done' in await G2("ptErr"),await G2("ptErr"))
   K.check('the storyline counts it',await K.Hh("stCt(S.pilots.clipid1,'ptrade')>=1&&stCt(S.pilots.clipid2,'ptrade')>=1"),'')
   l=await K.ledger('after the swap');K.check('ledger exact after the swap',l=='exact',l)
+  r=await K.Hh("ptOp('clipid1','open','clipid2')");tid=await K.Hh("(Object.values(PTX_TR)[0]||{}).id")
+  await G2(OPEN);await settle(3500)
+  K.check('Cancel',await G2(CLICK(f'cancel|{tid}||'))=='ok',r);await settle()
+  K.check('the trade is gone',await K.Hh("Object.keys(PTX_TR).length")==0,'')
   # apart: Clue undocks and flies off; a trade can't open, credits still go
   await K.C2.evaluate("c=>__dg.ev(c)","(()=>{dockTab='home';undock();return 1})()");await settle(3000)
-  await K.Hh("(()=>{const e=MP.rp.clipid2;if(e){e.x+=3000;e.z+=3000}const P=S.pilots.clipid2;P.x=(P.x||0)+3000;return 1})()");await settle(1500)
+  await settle(1500)
   await K.G(OPEN);await settle(3500)
-  g=await K.G("$('coBody').innerText")
-  K.check('Clie sees why Clue is out of reach','in flight' in g or 'away' in g,g[:600])
+  g=await K.G("$('dBody').innerText")
+  K.check('Clie sees why Clue is out of reach','in flight' in g,g[:600])
   K.check('the Trade button is off',await K.G(CLICK('open|clipid2||'))=='disabled','')
   r=await K.Hh("ptOp('clipid1','open','clipid2')")
   K.check('the server refuses a trade with a pilot elsewhere','Clue is' in r,r)
   c0=await HJ("JSON.stringify(['clipid1','clipid2'].map(p=>Math.floor(S.pilots[p].credits)))")
   await K.G(TYPE('[data-ptto]','clipid2'));await settle(1200);await K.G(TYPE('[data-ptsend]',1234));await settle(2500)
-  v=await K.G("(document.querySelector('#company [data-ptsend]')||{}).value")
+  v=await K.G("(document.querySelector('#dock [data-ptsend]')||{}).value")
   K.check('the typed 1,234 survives the rebuilds',v=='1234',v)
   K.check('Send',await K.G(CLICK('send|||'))=='ok','');await settle()
   c1=await HJ("JSON.stringify(['clipid1','clipid2'].map(p=>Math.floor(S.pilots[p].credits)))")
@@ -81,16 +85,6 @@ async def body(K):
   K.check('Clue hears of it',await G2("[...document.querySelectorAll('#feed *')].some(e=>/sent you 1,234 cr/.test(e.textContent))||/sent you 1,234 cr/.test(document.body.innerText)"),'')
   r=await K.Hh("ptOp('clipid1','send','clipid2','99999999')")
   K.check('no more than you have','only' in r,r)
-  # in flight within reach: a trade opens; then Cancel
-  await K.C.evaluate("c=>__dg.ev(c)","(()=>{dockTab='home';undock();return 1})()");await settle(3000)
-  a=json.loads(await K.G("JSON.stringify([W.player.x,W.player.y,W.player.z])"))
-  await G2("(()=>{const p=W.player;p.x=%s+200;p.y=%s;p.z=%s;p.vx=p.vy=p.vz=0;return 1})()"%(a[0],a[1],a[2]));await settle(2500)
-  r=await K.Hh("ptOp('clipid1','open','clipid2')")
-  K.check('in flight 200 m apart, a trade opens','Trade opened' in r,[r,await K.Hh("JSON.stringify(['clipid1','clipid2'].map(p=>[S.pilots[p].sector,S.pilots[p].docked]))")])
-  tid=await K.Hh("(Object.values(PTX_TR)[0]||{}).id")
-  await G2(OPEN);await settle(3500)
-  K.check('Cancel',await G2(CLICK(f'cancel|{tid}||'))=='ok','');await settle()
-  K.check('the trade is gone',await K.Hh("Object.keys(PTX_TR).length")==0,'')
   l=await K.ledger('end');K.check('ledger exact at the end',l=='exact',l)
   await K.G("(()=>{$('company').hidden=true;return 1})()");await G2("(()=>{$('company').hidden=true;return 1})()")
 pkit_run(body,gport='mw',two={'fac':'halcyon','cls':'interceptor','port':'mw'})
