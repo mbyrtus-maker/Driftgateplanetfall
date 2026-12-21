@@ -257,3 +257,4 @@
 1865_cmdesk.js
 1871_screentiles.js
 1874_capjumpfx.js
+1877_swarmsnd.js
