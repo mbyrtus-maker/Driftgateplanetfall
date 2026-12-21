@@ -10836,7 +10836,6 @@ Matt: "I can't talk to this guy because the teleport terminal grabs the 'interac
 
 ### Mail moves to the Journal (Matt, 21 Dec 2026; persistent copy only)
 Matt: "Mail needs to be in a tab in the Journal section of the Pilot screen." Mail (see "In-game mail, and company invites a pilot without a company can see") is now the Journal's sixth tab, **Mail**, the same wherever the Journal opens: J in flight and docked (key 6 picks it), on foot, and the dock's Pilot → Journal. It is gone from the Company screen. The tab shows the unread count; the "✉ N unread" HUD chip, the Company screen's "Needs you" (Read) and the login line ("Journal (J) → Mail") open it. The Journal's sheet no longer redraws while you type a letter in it. `src/persist/1826_mail.js`; checks in `tools/tests/persist_mail.py`.
-<<<<<<< HEAD
 
 ### The white blob was a muzzle flash carried across a jump (Matt, 21 Dec 2026; persistent test copy only)
 Matt saw a huge, hard-edged white shape with a thin yellow rim on Medium and High, in system after system (The Wrack, Mirrorwater, Blackwater Rift, Gloam Deep, Quietwater Sound, Cinder Reach), behind rocks and ships, staying put for minutes and once filling the screen. It was not the painted sky (the sky guard and the white-out guard did not stop it; the guard needs a fifth of the screen and the blob was less).
@@ -10846,7 +10845,7 @@ Matt saw a huge, hard-edged white shape with a thin yellow rim on Medium and Hig
 **Fix** (`src/persist/1850_fxclamp.js`, display only): the muzzle list is cleared when the world changes or its clock goes back, and a flash stamped ahead of the clock is dropped; a particle's life is held to its own length; every effects card's colour is held to at most 4 per channel and alpha to 0..1, and a card with a non-finite position or a size over 30 km is left out. Test: `tools/tests/persist_fxclamp.py` (fails on the old build, passes now).
 
 
-=======
+
 ### Beds keep their sheets under the room look (Matt, 21 Dec 2026)
 Matt, of a hotel bed: "The bed is made of metal?" The phase 5 room look (`src/persist/1679_gfxrooms.js`) marks the room's own
 floors, walls and ceilings by their faces, and any flat face over 1.4 m both ways counted as floor. A hotel bed's frame, mattress
@@ -10856,6 +10855,5 @@ split the top into smaller faces. Now `rrmTag` leaves alone any face inside the 
 long table, desk or bar (from the room's props), the Lair's bed and the hotel's bed (`rrmSoftBoxes`, `rrmBedBox`); the floor under
 them is still the room's. `RRM.soft=0` marks them as before. Checked on a guest on the galaxy server: both hotel layouts had 18
 bed faces drawn as floor, now 0; before and after in `hotelbed/hotel_bed_before_after.png` (project files). Graphics only.
->>>>>>> origin/main
 ### Other pilots keep their arms (21 Dec 2026)
 Matt, of another pilot walking a colony: "they don't have arms". Not missing geometry: the people pass (`1691_gfxpeople.js`) drew each person's shoulders in (shoulder joints at 86 to 96%), thinned the arms to 80 to 96% and pulled standing arms 0.1 rad toward the body, so the arms sank into the chest, where a skin-tight flight suit of the same colour hid them; in the "hands behind the back" stance they vanished entirely, gloves too. Now shoulders are never drawn in (100 to 104%), arms are 92 to 100% thick, the pull is 0.03 rad, and a named pilot (another player) never takes the hands-behind-the-back stance (NPC officers, guards and bar staff still do). Looks only; everyone on foot gets the wider shoulders. Before/after: `pilotarms/before_after.png` in the project files.
