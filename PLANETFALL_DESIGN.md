@@ -10826,3 +10826,6 @@ place of the space track of whoever holds the system (`src/persist/1814_colmusic
 other tracks' loudness (about -20 LUFS; `music/colonylife*.mp3`, see `CREDITS.md`). Still winning over it: mission tracks on foot
 (a colony war's drop zone keeps its war track), the cantina's quiet tavern track, and battle music in flight. Test:
 `tools/tests/persist_colmusic.py` (a guest on the galaxy server).
+
+### Mail moves to the Journal (Matt, 21 Dec 2026; persistent copy only)
+Matt: "Mail needs to be in a tab in the Journal section of the Pilot screen." Mail (see "In-game mail, and company invites a pilot without a company can see") is now the Journal's sixth tab, **Mail**, the same wherever the Journal opens: J in flight and docked (key 6 picks it), on foot, and the dock's Pilot → Journal. It is gone from the Company screen. The tab shows the unread count; the "✉ N unread" HUD chip, the Company screen's "Needs you" (Read) and the login line ("Journal (J) → Mail") open it. The Journal's sheet no longer redraws while you type a letter in it. `src/persist/1826_mail.js`; checks in `tools/tests/persist_mail.py`.
