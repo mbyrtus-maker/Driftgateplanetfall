@@ -10825,3 +10825,21 @@ Matt: "I can't talk to this guy because the teleport terminal grabs the 'interac
 
 ### Mail moves to the Journal (Matt, 21 Dec 2026; persistent copy only)
 Matt: "Mail needs to be in a tab in the Journal section of the Pilot screen." Mail (see "In-game mail, and company invites a pilot without a company can see") is now the Journal's sixth tab, **Mail**, the same wherever the Journal opens: J in flight and docked (key 6 picks it), on foot, and the dock's Pilot → Journal. It is gone from the Company screen. The tab shows the unread count; the "✉ N unread" HUD chip, the Company screen's "Needs you" (Read) and the login line ("Journal (J) → Mail") open it. The Journal's sheet no longer redraws while you type a letter in it. `src/persist/1826_mail.js`; checks in `tools/tests/persist_mail.py`.
+### Character look on Pilot → Loadout (Matt, 21 Dec 2026; persistent test copy only)
+Matt: "Need to add Character look in the loadout screen so people can choose their armor color helmet color and style and
+male/female switches." Another pilot's figure used to be cast like any named stranger: male or female by a hash of their name
+and their place in the room's list (so it could change from room to room), a random shade of the company livery, a helmet on or
+off by the same hash. Pilot → Loadout now ends with a **Character look** section (`src/persist/1847_charlook.js`):
+- **Body:** male or female (the walk's two bodies).
+- **Armour colour:** one of 13 tiles (Pearl, Steel, Graphite, Black, Crimson, Orange, Gold, Olive, Forest, Teal, Cobalt, Violet,
+  Magenta). The flight suit's base, panels and pads follow it; its trim takes a little of the helmet colour.
+- **Helmet:** bare head (your hair shows), Flight, EVA, or a sealed faceplate (T, slit, chevron, split brow); a **crest** (none,
+  swept fins, horns, a tall crest: the powers' helmet marks); and the **helmet colour** (the same tiles).
+- A small drawing beside the choices shows the combination.
+
+The look is kept in the browser (`dgpftest.look.v1`) and sent to the server (`plook`), which keeps it on the pilot record
+(`S.pilots[pid].look`, so a new browser picks it up from the server) and sends every online pilot's look to everyone (`looks`,
+with each roster update). Every other pilot then sees you in it, walking (`1817_walkpeers.js`) or standing at the tavern's guest
+spots. Looks only: nobody's place, act or loadout changes; a pilot who never picks a look is drawn as before. Test:
+`tools/tests/persist_charlook.py` (two guests on the galaxy server; screenshots in the project's `charlook/` folder). Its "no
+errors" check fails on three 404s that `persist_walkpeers.py` on unchanged main shows too (not this change).
