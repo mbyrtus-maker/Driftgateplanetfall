@@ -1,5 +1,5 @@
 # usage: python3 tools/tests/screentiles.py   (DG_OUT=<folder> keeps screenshots; DG_GAME=<file> tests another build)
-# Tests the persistent test copy, test/index.html (src/persist/1856_screentiles.js; build with tools/build.py --persist).
+# Tests the persistent test copy, test/index.html (src/persist/1862_screentiles.js; build with tools/build.py --persist).
 # Screens on the walls no longer tear (Matt, 21 Dec 2026: the Depot's company sign "causing screen tearing"). Your own Depot's
 # company sign is looked at from the side, close from below and square on; on the overlay (where screens are drawn), with the tiles laid on as two exact triangles each, no tear or seam shows the wall through the
 # sign's plain area, and no screen throws.

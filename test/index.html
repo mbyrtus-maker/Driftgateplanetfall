@@ -41164,7 +41164,7 @@ function fwDraw(H,rel,t){const Pl=H.Pl;if(!Pl||!Pl.props)return;if(!Pl._fw||Pl._
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'17e76fe11d',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'57a8fb38f4',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
@@ -57663,7 +57663,65 @@ function lkHtml(){const cur=lkMine(),k=cur||LK.def,hx=c=>'#'+c.map(v=>Math.round
     if(a[0]==='g'||a[0]==='s'||a[0]==='c')k[a[0]]=a[1];else if(a[0]==='a'||a[0]==='h')k[a[0]]=a[1]|0;lkSet(k);try{renderDock()}catch(e){}return}
   return o.apply(this,arguments)},'1853_charlook');}
 
-//@src persist/1856_screentiles.js
+//@src persist/1856_fxclamp.js
+// ============================================================ The white blob: a muzzle flash carried across a jump (21 Dec 2026)
+// Matt, on Medium and High only, in system after system (The Wrack, Mirrorwater, Blackwater Rift, Gloam Deep, Quietwater
+// Sound, Cinder Reach): a huge hard-edged white shape with a thin yellow rim, behind rocks and ships, staying put for minutes;
+// once the whole screen. Found 21 Dec 2026: not the sky. Phase 2's muzzle flashes (1670_gfxfx2.js, RFX2.mz) are kept in a
+// list that outlives the world, stamped with the world's clock (W.t), and kept while (now - stamp) < .09 s. Each system opens
+// a new world whose clock starts again at 0, so a flash fired in the last 90 ms before a jump (any round near you: yours, a
+// patrol's, a fight at the gate) had a stamp far ahead of the new clock: it was never dropped, and its brightness
+// 1 - (now - stamp)/.09 came to thousands (16,000 after 25 minutes in the old system). Its card, drawn at the old system's
+// spot in the new one, lit every pixel of the atlas cell's faint outer lobes to pure white: the lobed blob, the yellow rim
+// where the cell fades to nothing, and a thin line from its streak. It stayed until 120 newer rounds pushed it out, or a
+// later jump. Low has no atlas cards, so Low never showed it.
+// Now (persistent copy only, display only):
+//  - the muzzle list is cleared whenever the world changes or its clock goes back, and a flash whose stamp is ahead of the
+//    clock is dropped;
+//  - a particle's life is held to its own length (a flash's brightness and size follow life/max);
+//  - every effects card is held to a sane brightness (each colour channel at most FXC.max, alpha 0..1) and a card with a
+//    non-finite or absurd size is left out, so no other effect can ever blow out the screen the same way.
+// See "The white blob was a muzzle flash carried across a jump" in PLANETFALL_DESIGN.md.
+const FXC={max:4,size:30000,w:null,cut:0,drop:0};
+function fxcMzSane(t){const L=RFX2.mz;if(FXC.w!==W||t<RFX2.last){FXC.w=W;if(L.length)FXC.drop+=L.length;L.length=0;RFX2.last=-9;return}
+  for(let i=L.length-1;i>=0;i--){const m=L[i];if(!(t>=m.t0)){L.splice(i,1);FXC.drop++}}}
+{const o=rfx2Muzzles;rfx2Muzzles=function(C,t){try{fxcMzSane(t)}catch(e){}return o.apply(this,arguments)}}
+// a particle never draws past its own length (its brightness and a flash's size both follow life/max)
+{const o=rfxDraw;rfxDraw=function(){try{if(W&&W.fx)for(const f of W.fx){if(!(f.max>0)){f.max=.01;f.life=Math.min(f.life||0,.01)}else if(f.life>f.max){f.life=f.max;FXC.life=(FXC.life||0)+1}}}catch(e){}return o.apply(this,arguments)}}
+{const o=rfxQuad;rfxQuad=function(px,py,pz,rx,ry,rz,ux,uy,uz,cl,c0,c1,c2,a){
+  const rr=rx*rx+ry*ry+rz*rz,uu=ux*ux+uy*uy+uz*uz,S2=FXC.size*FXC.size;
+  if(!(rr<=S2&&uu<=S2)||!Number.isFinite(px+py+pz)){FXC.cut++;return}
+  const M=FXC.max;if(!(c0>=0))c0=0;else if(c0>M)c0=M;if(!(c1>=0))c1=0;else if(c1>M)c1=M;if(!(c2>=0))c2=0;else if(c2>M)c2=M;
+  if(!(a>=0))a=0;else if(a>1)a=1;
+  return o.call(this,px,py,pz,rx,ry,rz,ux,uy,uz,cl,c0,c1,c2,a)}}
+
+// ============================================================ Every Freehold hull in its own faction's colour (Matt, 21 Dec 2026; persistent galaxy only)
+// Matt: "Company colors are not transferred to other pilots. It shows as Crimson when it should show Blue to GTMan." The markers
+// over ships (1349_shipcol.js) already took each owner's colour, but the hulls did not: every Freehold-line ship is drawn from one
+// cached mesh per class ('freehold:fh:<cls>', 1310_fhmesh.js) painted in fhCol(), which is the viewer's own faction colour (or the
+// first declared faction's, for a pilot in none). So on GTMan's screen Matt's Cobalt ships, crews and capitals wore GTMan's colour.
+// Now a Freehold ship whose owner leads, or flies for, a faction with a colour other than the viewer's is drawn from its own mesh,
+// 'fhc:<colour>' (meshFac), built once per colour and class with fhCol() reading that colour while it is built, so the palette,
+// the glow pass and every other layer are exactly those of the viewer's own Freehold ships. The owner is the one the markers use
+// (scOwnerOf: a pilot's own ship, a drone's mother, a crew's base or run pilot, a capital's owner, sent with each row). Your own
+// ships are unchanged. Graphics only: nothing here touches the ledger or the server's simulation.
+const FHP={on:1,c:null};
+{const o=fhCol;fhCol=function(){return FHP.c||o.apply(this,arguments)}}
+// the faction colour of a Freehold ship's owner (its faction founder's company colour), or null when it has none of its own
+function fhpCol(e){try{const k=scOwnerOf(e);if(!k)return null;const P=xPilotOfKey(k),F=P&&facFounder(P),key=F?pkeyOf(F):k;
+  if(!S.brandOf||S.brandOf[key]==null)return null;const N=S.brandOf[key],B=S.brands&&S.brands[N];return B&&B.col?coCol(key):null}catch(x){return null}}
+{const o=meshFac;meshFac=function(e){const f=o.apply(this,arguments);try{if(FHP.on&&f==='freehold'&&e&&e.type==='ship'&&!FHP.c){const t=W?W.t:0;
+  if(e._fhpT!==t){e._fhpT=t;e._fhpC=fhpCol(e)}const c=e._fhpC;if(c&&c!==fhCol())return'fhc:'+c}}catch(x){}return f}}
+// built with every cached Freehold mesh set aside, so whatever layer builds it caches nothing in this colour under the viewer's keys
+{const o=shipMesh;shipMesh=function(fac){if(typeof fac!=='string'||!fac.startsWith('fhc:'))return o.apply(this,arguments);const c=fac.slice(4),rest=[].slice.call(arguments,1),
+  key='freehold:fhc:'+c+':'+rest[0]+(rest[1]&&rest[1].cvm?':'+JSON.stringify(rest[1].cvm):'');if(MESH[key])return MESH[key];
+  const own=k=>k.includes('freehold')&&!k.includes('fhc:'),aside={};for(const k of Object.keys(MESH))if(own(k)){aside[k]=MESH[k];delete MESH[k]}
+  const c0=FHP.c;FHP.c=c;let m;try{m=o.call(this,'freehold',...rest)}finally{FHP.c=c0;for(const k of Object.keys(MESH))if(own(k))delete MESH[k];Object.assign(MESH,aside)}
+  return MESH[key]=m}}
+{const o=mdlPal;mdlPal=function(fac){if(typeof fac==='string'&&fac.startsWith('fhc:')){const c0=FHP.c;FHP.c=fac.slice(4);try{return o.call(this,'freehold')}finally{FHP.c=c0}}return o.apply(this,arguments)}}
+{const o=sideCol;sideCol=function(s){if(typeof s==='string'&&s.startsWith('fhc:'))return s.slice(4);return o.apply(this,arguments)}}
+
+//@src persist/1862_screentiles.js
 // ============================================================ Screens on the walls no longer tear (Matt, 21 Dec 2026; persistent galaxy only)
 // Matt, with a picture of his Depot's company sign (HARBINGERS · Depot · level 2 · Cinder Reach): "causing screen tearing".
 // Every flat screen in a walk-around room (the company sign, the maps, the news, the hotel's ship board, prop screens) is drawn
