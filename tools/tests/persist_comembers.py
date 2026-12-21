@@ -93,7 +93,7 @@ async def body(K):
   K.check('the server refuses a company of your own while you are a member',not await K.Hh("!!(S.pilots.clipid2.co&&S.pilots.clipid2.co.fund)") and 'member of' in await G2("dockErr+' '+coErr"),await G2("dockErr+' '+coErr"))
   d=json.loads(await G2("(()=>{$('company').hidden=true;const docked=!!S.player.docked;if(docked){dockClick('tab','dcomp')}return JSON.stringify({docked,open:!$('company').hidden,t:$('coTitle').textContent})})()"))
   K.check('the dock\'s Company tab opens the company\'s Company screen, not the setup page',not d['docked'] or (d['open'] and 'Clie Haulage' in d['t']),d)
-  # (Matt, 21 Dec 2026, src/persist/1862_cmdesk.js) a company Officer is an officer at the company's bases on foot and at the dock
+  # (Matt, 21 Dec 2026, src/persist/1865_cmdesk.js) a company Officer is an officer at the company's bases on foot and at the dock
   r=(await HJ(f"""(()=>{{const R=S.stations['{sid}'],P=S.pilots.clipid2,s0=P.sector,d0=P.docked,k0=R.kind;R.kind='depot';P.sector='{sid}';P.docked='station';let role='',err='';
     try{{role=runAs('clipid2',()=>drRole(R,S.player));runAs('clipid2',()=>{{dockErr='';dockAction('mkset','{sid}:fe:sell:33');err=dockErr}})}}finally{{P.sector=s0;P.docked=d0;R.kind=k0}}
     return JSON.stringify({{role,err,fe:(R.sell||{{}}).fe}})}})()"""))

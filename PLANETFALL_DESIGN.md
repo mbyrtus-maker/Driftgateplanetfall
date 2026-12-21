@@ -10886,12 +10886,23 @@ Matt: "GMan has joined the company and is an officer but the company screen does
 - **No company of your own while a member of another** (any rank): the server refuses the setup save (`coprof` on an unfunded pilot); leave the company first. The dock's Company tab, its number key and Allegiance's "Set up my company" open the Company screen instead, and the dock's next-step hint names the company you are in.
 - A pilot who already owns a company and is also a member elsewhere keeps both, as before. UI and one refusal: no goods or credits move.
 
+### The hotel room and colony walk from a tower bay (Matt, 21 Dec 2026; persistent test copy only)
+Matt: "Gman is unable to use the hotel. Only my pilot has been able to do" / "Just shows the hangar". GMan was docked at Thalassa
+Haven's Exchange bay (a Metropolis's tower bay); the server took his 100 cr and his screen opened the room, but the view stayed
+outside the tower on the bay's mouth. The cause: `652_landbays.js`'s camera layer (docked in a bay, the camera stands off the
+mouth) returns without calling the layers under it, and the hotel's camera (`607_hotel.js`) and every walk's (`679_lairroom.js`,
+the colony walk included) are under it. Matt docks at the Spaceport, which has no bay camera, so his worked. Fixed in
+`src/persist/1862_baycam.js`: while a hotel room or a walk is open, `W.coPadC` (what the bay layer checks) is hidden for the
+camera call only, so the room's camera runs; Q puts you back at the dock with the bay camera as before. Not guest-specific: any
+pilot at a City's or Metropolis's Shipyard or Exchange bay hit it. Test: `tools/tests/persist_hotelbay.py` (a guest on the galaxy
+server at an Exchange bay: room, Q, colony walk); `pkit.py` now takes `PK_SAVE=<a server latest.json>` to start the server on a
+real galaxy (used to replay GMan's own pilot from Matt's save).
 ### Every Freehold hull in its own faction's colour (Matt, 21 Dec 2026; persistent copy only)
 Matt: "Company colors are not transferred to other pilots. It shows as Crimson when it should show Blue to GTMan." The colours did reach every guest (`S.brands` is in the sync) and the markers over ships already took each owner's colour (`1349_shipcol.js`), but the hulls did not: every Freehold-line ship is drawn from one cached mesh per class (`freehold:fh:<cls>`, `1310_fhmesh.js`) painted in `fhCol()`, the viewer's own faction colour (or, for a pilot in no faction, the first declared faction's). So each pilot saw every other faction's Freehold ships, crews and capitals in their own colour. Reproduced on a local galaxy server with two guests leading Cobalt and Crimson factions: each drew the other's hull in their own colour.
 
 Now (`src/persist/1859_fhpaint.js`) a Freehold ship whose owner (the same owner the markers use, `scOwnerOf`: a pilot's ship, a drone's mother, a crew's base or run pilot, a capital's owner sent with its row) belongs to a faction or company with a colour other than the viewer's is drawn from its own mesh, `fhc:<colour>` from `meshFac`, built once per colour and class with `fhCol()` reading that colour while it is built (the viewer's cached Freehold meshes set aside meanwhile), so palette and glow pass are the same as the viewer's own. Your own ships are unchanged. Graphics only. Test: `tools/tests/persist_peercol.py`.
 ### A company's Officers run its Depots and Stations on foot (Matt, 21 Dec 2026; persistent test copy only)
-Matt: "Company desk on board the Cinder Reach depot an officer can't access it." / "Officers should be able to hire crew and post jobs yes?" `src/persist/1862_cmdesk.js`; checks in `tools/tests/persist_comembers.py`.
+Matt: "Company desk on board the Cinder Reach depot an officer can't access it." / "Officers should be able to hire crew and post jobs yes?" `src/persist/1865_cmdesk.js`; checks in `tools/tests/persist_comembers.py`.
 - **Cause:** walking a pilot's base (`685_depotroom.js`, `drRole`) counted as officers only a pilot the owner let run the base and an Officer of the owner's declared faction. A company member of Officer rank (`S.cmem`) was a guest: the Company desk, posting desk, crew roster, Works and trading consoles, a Station's private rooms and the dock's Manage tab were shut.
 - **Now:** a company member at Officer rank or up is an officer at every base of their company, on foot and at the dock, with the officer rights 685 already gives (crews, market, jobs, fees, guards, buildings and capitals run as the owner on the server). The Company desk's "Company screen" (key 1) opens the Company screen, which runs the company for a member with no company of their own.
 

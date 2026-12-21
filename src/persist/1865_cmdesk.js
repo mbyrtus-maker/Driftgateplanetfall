@@ -1,4 +1,4 @@
-//@src persist/1862_cmdesk.js
+//@src persist/1865_cmdesk.js
 // ============================================================ a company's Officers run its Depot and Station on foot (Matt, 21 Dec 2026)
 // "Company desk on board the Cinder Reach depot an officer can't access it." Persistent test copy only; builds on 1112_comembers.js,
 // 1115_coofficers.js and 1850_comember_ui.js. Walking a pilot's base (685_depotroom.js) knew only two kinds of officer: a pilot the
