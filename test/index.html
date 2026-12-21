@@ -41164,7 +41164,7 @@ function fwDraw(H,rel,t){const Pl=H.Pl;if(!Pl||!Pl.props)return;if(!Pl._fw||Pl._
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'719936fd3b',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'df1140f1ac',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
@@ -57322,7 +57322,28 @@ function rnmFree(name,pid){const k=String(name||'').toLowerCase();if(!k||!S||!S.
   if(rec)return{c:null,pid:rec[0]};
   return o.apply(this,arguments)}}
 
-//@src persist/1844_ptrade.js
+//@src persist/1844_kioskyield.js
+// ============================================================ A kiosk gives way to the person you face (Matt, 21 Dec 2026; persistent galaxy only)
+// Matt: "I can't talk to this guy because the teleport terminal grabs the 'interaction'" (a seated drinker by a tavern table,
+// with a kiosk and its pad a step away).
+// F (and the prompt at the foot of the screen) goes to the use point nearest your feet (lrNear, 679_lairroom.js). A kiosk's use
+// point is its pad, 0.95 m out in front of it, so anyone you can talk to, and any screen, within a few steps of a kiosk lost F
+// to it whenever you stood nearer the pad than their own spot.
+// Now, when the nearest use point is a kiosk, any other use point within reach that you are looking at more squarely than the
+// kiosk (within 55 degrees of where you look) takes F instead; of several, the one most in front of you. Face the kiosk and it
+// is the kiosk's again. Nothing else about F changes. Your own screen only, as walking is; nothing is held, paid or stored.
+// See PLANETFALL_DESIGN.md, "A kiosk gives way to the person you face".
+const KYD={cone:55*Math.PI/180};
+// how far from straight ahead (radians) a point lies for the walker H
+function kydOff(H,x,z){const dx=x-H.x,dz=z-H.z;if(hyp(dx,dz)<.05)return 0;let a=Math.atan2(dx,dz)-H.yaw;a=((a%TAU)+TAU)%TAU;return a>Math.PI?TAU-a:a}
+// the thing a use point stands for: its anchor (the person, the screen, the kiosk), else the spot itself
+function kydAt(s){return s.a&&isFinite(s.a[0])&&isFinite(s.a[1])?s.a:[s.x,s.z]}
+function kydPick(H,k){let best=null,bo=Math.min(KYD.cone,kydOff(H,...kydAt(k)));
+  for(const s of H.st||[]){if(s===k||s.kiosk||Math.abs(s.y-H.y)>1.4||hyp(s.x-H.x,s.z-H.z)>=LRM.use)continue;const off=kydOff(H,...kydAt(s));if(off<bo){bo=off;best=s}}
+  return best}
+{const o=lrNear;lrNear=function(){const s=o.apply(this,arguments);try{const H=LR;if(s&&s.kiosk&&H&&H.mode==='walk'&&(H.st||[]).includes(s)){const q=kydPick(H,s);if(q)return q}}catch(e){lrErr(e)}return s}}
+
+//@src persist/1847_ptrade.js
 // ============================================================ Trading between pilots (Matt, 20 Dec 2026; persistent galaxy only)
 // Matt: "Also need to implement the ability to trade with pilots." He chose "Together, credits anywhere": goods and parts change
 // hands only when both pilots are together (so a ship still carries them, and the economy rule holds); credits can be sent to
@@ -57462,12 +57483,12 @@ RDOCK_H.on(null,o=>function(){const K0=typeof FK!=='undefined'&&dockTab==='ptsha
   try{const el=$('dock'),B=$('dBody');if(el&&!el.hidden&&B&&dockTab==='ptshare'&&S&&S.player&&PTXON()){
       if(Date.now()-PTX_ASK>PTX.view){PTX_ASK=Date.now();setTimeout(()=>{try{ptSend('view')}catch(e){}},0)}
       if(!ptHold(el)||!B.querySelector('[data-ptto],[data-ptq],[data-ptcr]')){B.innerHTML=ptHtml(S.player);for(const[k,E]of K0)if(!FK.e.has(k))FK.e.set(k,E);if(typeof fkRestore==='function')fkRestore(el)}
-      if(ptErr&&$('dErr'))$('dErr').textContent=ptErr}}catch(e){console.error(e)}return r},'1844_ptrade');
+      if(ptErr&&$('dErr'))$('dErr').textContent=ptErr}}catch(e){console.error(e)}return r},'1847_ptrade');
 DOCKCLICK_H.on(null,o=>function(act,arg){if(act!=='ptd')return o.apply(this,arguments);ptErr='';dockErr='';const[op,x,y,z]=String(arg).split('|');const el=$('dBody');let a=x,b=y,c=z;
     if(op==='cr'){const i=el&&el.querySelector(`[data-ptcr="${x}"]`);b=i?i.value:0}
     if(op==='add'){const i=el&&[...el.querySelectorAll('[data-ptq]')].find(e=>e.dataset.ptq===x+':'+y);c=i?i.value:1}
     if(op==='send'){const s=el&&el.querySelector('[data-ptto]'),i=el&&el.querySelector('[data-ptsend]');a=s?s.value:'';b=i?i.value:0}
-    ptSend(op,a,b,c)},'1844_ptrade');
+    ptSend(op,a,b,c)},'1847_ptrade');
 // trades whose pilot went offline close as soon as anyone looks or acts, and when a pilot joins
 {const o=hJoin;hJoin=function(c){const r=o.apply(this,arguments);try{if(PTXON())ptClean()}catch(e){console.error(e)}return r}}
 // the storyline: Act I, where a pilot first meets other pilots (counts once; not needed while you are alone in the galaxy)

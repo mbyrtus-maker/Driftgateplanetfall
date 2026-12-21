@@ -1,4 +1,4 @@
-# Trading between pilots through the real galaxy server (pkit.py, two guests; Matt, 20 Dec 2026; src/persist/1844_ptrade.js):
+# Trading between pilots through the real galaxy server (pkit.py, two guests; Matt, 20 Dec 2026; src/persist/1847_ptrade.js):
 # the Company screen's Share tab, a trade window opened by one guest and seen by the other, offers typed into boxes, an accept
 # taken back by a change, the swap when both accept (goods and credits, exact), refusals when the pilots are apart, credits sent
 # from anywhere, Cancel, and the ledger exact throughout.
