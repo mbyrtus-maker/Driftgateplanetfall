@@ -1,4 +1,4 @@
-# Every Freehold hull in its own faction's colour (1856_fhpaint.js; Matt, 21 Dec 2026: "Company colors are not transferred to other
+# Every Freehold hull in its own faction's colour (1859_fhpaint.js; Matt, 21 Dec 2026: "Company colors are not transferred to other
 # pilots. It shows as Crimson when it should show Blue to GTMan"). Two guests on the real galaxy server, each leading a declared
 # faction (Clie Cobalt, Clue Crimson), both in Freehold hulls in the same system. Each one's screen draws the other's hull in the
 # other's colour and its own in its own, and the markers stay in the owner's colour as before (1349_shipcol.js).
