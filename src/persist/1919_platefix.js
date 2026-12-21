@@ -1,4 +1,4 @@
-//@src persist/1913_platefix.js
+//@src persist/1919_platefix.js
 // ============================================================ A base keeps its Ferrite and its crews' Alloy Plate (Matt, 21 Dec 2026)
 // Matt: "Check the current running galaxy, it seems to not be mining ferrite and short on plate". Persistent test copy only.
 // What his save (galaxy "Second", Cinder Reach Station) showed: Ferrite and Alloy Plate at 0 since 16 Dec, 3 to 5 of 6 crews

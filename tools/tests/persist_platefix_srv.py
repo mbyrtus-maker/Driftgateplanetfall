@@ -1,4 +1,4 @@
-# Persistent test copy, 21 Dec 2026: src/persist/1913_platefix.js on the galaxy server. The server starts on a saved galaxy
+# Persistent test copy, 21 Dec 2026: src/persist/1919_platefix.js on the galaxy server. The server starts on a saved galaxy
 # (PK_SAVE=<a server latest.json>), then runs its own strategic tick for PF_H hours of galaxy time (as the dev "time" key does)
 # and reports each player Depot's Ferrite, Alloy Plate and laid-up crews.
 # Run: PK_SAVE=… NODE_PATH=… python3 tools/tests/persist_platefix_srv.py

@@ -1,4 +1,4 @@
-# Persistent test copy, 21 Dec 2026 (Matt: "it seems to not be mining ferrite and short on plate"): src/persist/1913_platefix.js.
+# Persistent test copy, 21 Dec 2026 (Matt: "it seems to not be mining ferrite and short on plate"): src/persist/1919_platefix.js.
 # On a server save, runs a player's bases out of sight for some hours (life support, crews, fighter hangar, overseer) and reports
 # each Depot's Ferrite, Alloy Plate and laid-up crews; the ledger must stay exact.
 # Run: DG_SAVE=<a server latest.json> python3 tools/tests/persist_platefix.py   (DG_GAME=<page> to compare another build; DG_H hours)
