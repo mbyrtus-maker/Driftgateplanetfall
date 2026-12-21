@@ -15,7 +15,7 @@
 //    a little, the wrist a touch higher than the knuckles;
 //  - the fingers are lightly arched (CHND.curl) and each one taps on its own (CHND.tap), the hands drifting along the row;
 //  - a capital's crew lean in to their desk (CHND.cap.lean), as someone working a console does; the seats stay where they are.
-// The firing grips and the helm's yoke (closed hands) are left as they were. Graphics only: no seat, solid, station or walk moves.
+// The firing grips and the helm's yoke (closed hands) are 1940_controlgrips.js's. Graphics only: no seat, solid, station or walk moves.
 const CHND={on:1,
   // the wrist above the key tops and short of the fingertips' spot (m, along the desk), the toe-in and the wrist's pitch (rad)
   up:.05,back:.11,toe:.12,pit:.16,

@@ -26,7 +26,10 @@
   for(let r=0;r<2;r++)for(let i=0;i<6;i++){const h=(r*6+i)%5===0,a=(i+r)%4===1;d(-.4+i*.16,.042,-.04+r*.13).box(.11,.012,.08,h?col:a?T.AM:KEY,h?hc:a?.7:.25)}
   d(0,.03,-.2).box(1.02,.02,.03,col,hc);
   f(0,.93,.47,cvRx(-.5)).box(.06,.2,.06,T.MT);f(0,1.0,.42).box(.44,.035,.035,T.DK);
-  for(const s of[-1,1]){f(s*.2,1.07,.42,cvRx(-.15)).box(.045,.17,.045,T.DK);f(s*.2,1.16,.405).box(.03,.014,.03,s>0?T.RD:col,s>0?.85:hc);f(s*.2,1.05,.395).box(.02,.05,.012,T.MT)}
+  // (21 Dec 2026, 1940_controlgrips.js) the grips are round and a hand's size, so the AI gunner's fingers close round them: a
+  // collar at the foot, the trigger on the far side under the forefinger, the lit button on top under the thumb
+  for(const s of[-1,1]){f(s*.2,1.07,.42,cvRx(-.15)).cyl(.018,.018,.17,8,T.DK);f(s*.2,1.0,.4305,cvRx(-.15)).cyl(.027,.022,.024,8,T.MT);f(s*.2,1.152,.4077,cvRx(-.15)).cyl(.021,.021,.012,8,T.MT);
+    f(s*.2,1.16,.405).box(.03,.014,.03,s>0?T.RD:col,s>0?.85:hc);f(s*.2,1.1,.438,cvRx(-.15)).box(.012,.04,.012,T.MT)}
   // the sighting screen under its hood, between cheek posts
   const sc=f.sub(0,1.38,wd-.12,cvRx(.16));cvBrScreen(sc,1.12,.64,T,col,on,rn,k);
   for(const s of[-1,1]){f(s*.61,1.3,wd-.17).box(.05,.92,.34,T.TR);f(s*.585,1.3,wd-.34).box(.012,.8,.02,T.AC,.55)}

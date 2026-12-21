@@ -271,3 +271,4 @@
 1919_platefix.js
 1934_cvnocap.js
 1937_consolehands.js
+1940_controlgrips.js

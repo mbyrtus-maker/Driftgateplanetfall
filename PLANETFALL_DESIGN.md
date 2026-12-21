@@ -11031,3 +11031,19 @@ Matt, of a capital's bridge crew at their console (Engineering, by its amber key
 - On the corvette the hands stay outside the firing grips (32 cm either side of centre).
 
 It works by wrapping `wpPose` and `wpFingers` while `brCrewDraw` or `cvscDraw` runs (the pose is made without a reach, then leaned, reached and turned), so the hair, head-turn and build layers still apply. `CHND.on=0` gives the old hands. The firing-grip and helm-yoke poses are unchanged. Before/after sheets: `consolehands/*.png` in the project files. Checked with `tools/tests/persist_cvseatcrew.py`.
+
+### Helm and gunner crew grip their sticks (Matt, 21 Dec 2026)
+
+Matt, after the typing hands: "This is the ones with the steering devices". He sent a hand wrapped round a flight stick (fingers round the front of the handle, thumb over the top, palm against its side) and pilots holding a yoke by its two upright handles (fingers wrapped round, thumbs up).
+
+**Cause.** The corvette's AI pilot and AI gunners (`1790_cvseatcrew.js`) had closed fists, but the reach only put the wrist at a fixed spot (`CVSC.hands.helm`, `.grip`) and the hand kept the sitting clip's turn: at the helm the palms faced down on top of the yoke's posts with the thumbs hanging, at the guns the fists sat beside the grips. The handles themselves were 5 cm square blocks, too thick for these hands to close round.
+
+**Now** (`src/persist/1940_controlgrips.js`, graphics only, persistent copy only; numbers in `CGRP`, `CGRP.on` turns the hands off):
+- **The handles are a hand's size.** The yoke's two posts are round (17 mm radius, with a guard at the foot and a lit cap), made by a wrapper on `cvBrHelm`; the gunners' twin firing grips are round (18 mm radius, a collar at the foot, the trigger moved to the far side under the forefinger, the lit button still on top), changed in `1403_cvbrgun.js`. Nothing else of either station moves. The Matron's grown helm is left.
+- **Each hand is put on its handle as built.** `ppHandTurn` turns the palm in against the handle's outer side, knuckles up the handle, fingers round its far side, thumb uppermost. The wrist is placed from the hand's own measure (where its knuckles are from the wrist, read once from the rig for each of the two bodies), so the handle lies in the fold of the closed fingers (`CGRP.back`, `CGRP.out`).
+- **Closed grip.** Fingers at 1.25 and 1.45 rad (`CGRP.curl`); the thumb's base bone is laid on a line of its own (`CGRP.thumb`): up along a yoke's post, up beside the firing grip's top button.
+- **Halcyon's helm** has a wheel round the yoke: its pilot holds the rim at 3 and 9 o'clock (`CGRP.wheel`).
+- **A little life.** The yoke's hands ride a slow steering sway (one up as the other goes down, 6 mm); a gunner's forefinger squeezes the trigger and the thumb presses now and then.
+- **The capitals' bridge has no stick**: every console (Helm included) is a keyboard desk (`capBrConsole`, `589_capbridge.js`) and the command chair is the pilot's own and empty, so capital crews keep the typing hands of `1937_consolehands.js`. The corvette's typing crew are unchanged (checked by render with `CGRP.on` 0 and 1).
+
+Previews: `/mnt/project-files/consolehands/corvette_helm_before_after.png`, `corvette_gunner_before_after.png`, `corvette_helm_halcyon_wheel_after.png`, `corvette_spine_keys_typing_unchanged.png`.
