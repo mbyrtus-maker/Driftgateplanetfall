@@ -93,9 +93,16 @@ async def body(K):
   K.check('the server refuses a company of your own while you are a member',not await K.Hh("!!(S.pilots.clipid2.co&&S.pilots.clipid2.co.fund)") and 'member of' in await G2("dockErr+' '+coErr"),await G2("dockErr+' '+coErr"))
   d=json.loads(await G2("(()=>{$('company').hidden=true;const docked=!!S.player.docked;if(docked){dockClick('tab','dcomp')}return JSON.stringify({docked,open:!$('company').hidden,t:$('coTitle').textContent})})()"))
   K.check('the dock\'s Company tab opens the company\'s Company screen, not the setup page',not d['docked'] or (d['open'] and 'Clie Haulage' in d['t']),d)
+  # (Matt, 21 Dec 2026, src/persist/1862_cmdesk.js) a company Officer is an officer at the company's bases on foot and at the dock
+  r=(await HJ(f"""(()=>{{const R=S.stations['{sid}'],P=S.pilots.clipid2,s0=P.sector,d0=P.docked,k0=R.kind;R.kind='depot';P.sector='{sid}';P.docked='station';let role='',err='';
+    try{{role=runAs('clipid2',()=>drRole(R,S.player));runAs('clipid2',()=>{{dockErr='';dockAction('mkset','{sid}:fe:sell:33');err=dockErr}})}}finally{{P.sector=s0;P.docked=d0;R.kind=k0}}
+    return JSON.stringify({{role,err,fe:(R.sell||{{}}).fe}})}})()"""))
+  K.check('the server counts a company Officer as an officer of the base, and runs its market as the owner',r['role']=='officer' and r['fe']==33,r)
+  g=json.loads(await G2(f"""(()=>{{const R=S.stations['{sid}'];const role=drRole(R,S.player);const h=DR_SITE.def.panelHtml({{R,role,panel:'desk'}},'desk');return JSON.stringify({{role,co:/data-lr=\"co\"/.test(h),dis:/disabled title=\"the owner's alone\"/.test(h)}})}})()"""))
+  K.check('on the Officer\'s screen: officer at the base, and the Company desk opens the Company screen',g['role']=='officer' and g['co'] and not g['dis'],g)
   for i in range(2):await K.G("(()=>{coClick('cm','demote|clipid2|clipid1');return 1})()");await settle(1800)
   await G2(f"(()=>{{netSend({{t:'act',act:'mkset',arg:'{sid}:fe:sell:40',as:'clipid1'}});return 1}})()");await settle()
-  K.check('a Recruit can\'t run the bases',await K.Hh(f"(S.stations['{sid}'].sell||{{}}).fe")==25 and 'Officers and up' in await G2("coErr"),await G2("coErr"))
+  K.check('a Recruit can\'t run the bases',await K.Hh(f"(S.stations['{sid}'].sell||{{}}).fe")==33 and 'Officers and up' in await G2("coErr"),await G2("coErr"))
   g=json.loads(await G2("(()=>{const el=$('company');el.hidden=false;coClick('sec','overview');return JSON.stringify({tabs:[...document.querySelectorAll('#coTabs button')].map(b=>b.textContent),sec:coSec,as:cmAs,body:$('coBody').innerText})})()"))
   K.check('a Recruit with no company of their own sees only Members, with their company',g['sec']=='members' and g['as'] is None and all(t.startswith('Members') for t in g['tabs']) and 'clie haulage' in g['body'].lower(),g)
   # leave, a new invite, decline
