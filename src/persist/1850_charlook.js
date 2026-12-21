@@ -1,4 +1,4 @@
-//@src persist/1847_charlook.js
+//@src persist/1850_charlook.js
 // ==== Character look: how other pilots see you on foot (Matt, 21 Dec 2026; the persistent test copy only)
 // Matt: "Need to add Character look in the loadout screen so people can choose their armor color helmet color and style and
 // male/female switches." Until now another pilot's figure was cast like any named stranger: the body (male or female) was a
@@ -102,4 +102,4 @@ function lkHtml(){const cur=lkMine(),k=cur||LK.def,hx=c=>'#'+c.map(v=>Math.round
 {const o=bdLoadoutHtml;bdLoadoutHtml=function(){let h=o.apply(this,arguments);try{h+=lkHtml()}catch(e){console.error(e)}return h}}
 {DOCKCLICK_H.on(null,o=>function(act,arg){if(act==='lklook'){const k=Object.assign({},lkMine()||LK.def),a=String(arg||'').split(':');
     if(a[0]==='g'||a[0]==='s'||a[0]==='c')k[a[0]]=a[1];else if(a[0]==='a'||a[0]==='h')k[a[0]]=a[1]|0;lkSet(k);try{renderDock()}catch(e){}return}
-  return o.apply(this,arguments)},'1847_charlook');}
+  return o.apply(this,arguments)},'1850_charlook');}

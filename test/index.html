@@ -41164,7 +41164,7 @@ function fwDraw(H,rel,t){const Pl=H.Pl;if(!Pl||!Pl.props)return;if(!Pl._fw||Pl._
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'a146923d85',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'e34615480d',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
@@ -53521,7 +53521,7 @@ const PPX={on:true,look:true,anim:true,build:true,eyes:true,roll:.62,n:0,ik:0,er
   ST:{hips:{L:[.215,-.33,.0],R:[-.215,-.33,.0],pole:[1,-.25,-.75],hf:[-.3,-.75,.58],hp:[-.9,.1,-.3]},cross:{L:[-.13,-.2,.21],R:[.115,-.245,.185],pole:[.6,-1,.05],hf:[-.92,.3,-.05],hp:[.1,.1,-1],hfR:[.95,.12,-.1],hpR:[0,.25,-1]},
     rest:{L:[.045,-.41,-.135],R:[-.045,-.39,-.135],pole:[1,-.3,-.5]},pad:{L:[.07,-.17,.27],pole:[.5,-1,-.1]},hip1:{R:[-.2,-.335,.035],pole:[1,-.25,-.75]},
     wave:{R:[-.3,.3,.12],pole:[1,-.6,-.2]}},
-  add:.1,leg:.11,up:.05,sway:.022,breath:.012,lookR:4.2,lookMax:1.05,ease:4.5,turn:5.5,
+  add:.03,leg:.11,up:.05,sway:.022,breath:.012,lookR:4.2,lookMax:1.05,ease:4.5,turn:5.5,
   bar:{reach:.2,top:1.2,lean:.16}};
 try{if(/[?&]people2=0/.test(location.search))PPX.on=false}catch(e){}
 function ppOn(){return PPX.on&&typeof WKP==='object'&&WKP.ready&&!WKP.err}
@@ -53533,8 +53533,10 @@ function ppKindOf(L,s){const r=L.role;if(L.vend)return 6;if(r==='bar')return L.d
 function ppSpec(F,n){const L=F.L;if(L._pp&&L._ppOn===PPX.on)return L._pp;const s=ppSeed(F,n),W=PPX.W[L.style]||PPX.W.other,pick=(a,k)=>a[Math.floor(ppR(s,k)*a.length)%a.length],
     plain=!!(L.kit||L.style==='militia'||(typeof sgKit==='function'&&sgKit(L))),kind=plain?0:ppKindOf(L,s),C=L.C||[.9,.7,.3];
   const sp={s,kind,v:ppR(s,2)<.5?0:1,iris:pick(PPX.IRIS,3),rate:.84+.32*ppR(s,4),ph:ppR(s,5)*40,
-    // the build: shoulders, arm and leg thickness, hands, head (the second body is the woman's)
-    b:{sh:.86+.1*ppR(s,6),arm:.8+.16*ppR(s,7),leg:.88+.1*ppR(s,8),hand:.86+.06*ppR(s,9),head:1.04+.05*ppR(s,10)},
+    // the build: shoulders, arm and leg thickness, hands, head (the second body is the woman's). The shoulders are never drawn in
+    // and the arms only a little slimmer (Matt, 21 Dec 2026: other pilots "dont have arms"; narrower shoulders sank the arms
+    // into the chest, where a skin-tight suit hid them)
+    b:{sh:1+.04*ppR(s,6),arm:.92+.08*ppR(s,7),leg:.88+.1*ppR(s,8),hand:.86+.06*ppR(s,9),head:1.04+.05*ppR(s,10)},
     cyc:19+14*ppR(s,11),stn:Math.floor(ppR(s,12)*97)};
   if(kind){let A=pick(W.top,13),B=pick(W.shirt,14),T=pick(W.leg,15),Cc=mixC(scaleC(C,.72),A,.25);
     if(kind===4){A=ppR(s,16)<.5?[.74,.73,.7]:[.2,.21,.25];B=ppR(s,17)<.5?[.16,.16,.19]:mixC([.3,.2,.14],scaleC(C,.5),.35);T=[.15,.15,.18]}
@@ -53715,7 +53717,7 @@ function ppReach(bd,S,ch,st,e,sc){if(e<=.002)return;const ik=_ppIK;ik.pole=st.po
         const e=ppWin(C.q,11.6,C.P-.4,.9),B=PPX.bar,scY=F.sc||1,f=(C.bar.f-.02)/((F.sc||1)*(F.bw||1)*WKP.slim);
         if(e>.002){ppTurn(bd,S,'chest',ppRx(B.lean*e),I.spine_02);const y=B.top/scY-ch[13],z=Math.max(.2,f-B.reach)-ch[14];ppReach(bd,S,ch,{L:[.24,y,z],R:[-.24,y,z],pole:[1,-.5,-.6]},e,1)}}
       else if(act==='idle'||act==='talk'||act==='listen'){const talkNow=C.c==='Idle_Talking_Loop',e=talkNow?0:ppWin(q,3,cyc-2.5,.8);
-        const list=role==='officer'||role==='guard'?['rest','rest','hips',null]:role==='bar'?['hips',null,'rest']:['hips',null,'pad','hip1',null,'rest','pad'],nm=PPX.force!==undefined?PPX.force:list[Math.floor(pk*list.length)%list.length];
+        const list=role==='officer'||role==='guard'?['rest','rest','hips',null]:role==='bar'?['hips',null,'rest']:n&&n.name?['hips',null,'pad','hip1',null,'pad']:['hips',null,'pad','hip1',null,'rest','pad'],nm=PPX.force!==undefined?PPX.force:list[Math.floor(pk*list.length)%list.length];
         if(nm&&e>.002){ppReach(bd,S,ch,PPX.ST[nm],e,sc);if(nm==='pad'){pad=e;ly*=1-e;lp+=(.34-lp)*e}}}}
     if(PPX.look&&(ly||lp)){ppTurn(bd,S,'neck',ppRy(ly*.42),I.neck_01);ppTurn(bd,S,'head',ppRy(ly*.58),I.Head);ppTurn(bd,S,'head',ppRx(lp),I.Head)}
     if(pad>.3&&_ppPad.length<24){const w=_wpW[I.hand_l],lw=_wpW[I.lowerarm_l];_ppPad.push({M:new Float32Array(_wpMM),p:[w[12],w[13],w[14]],d:[w[12]-lw[12],w[13]-lw[13],w[14]-lw[14]],e:pad,pend:1})}
@@ -57343,7 +57345,160 @@ function kydPick(H,k){let best=null,bo=Math.min(KYD.cone,kydOff(H,...kydAt(k)));
   return best}
 {const o=lrNear;lrNear=function(){const s=o.apply(this,arguments);try{const H=LR;if(s&&s.kiosk&&H&&H.mode==='walk'&&(H.st||[]).includes(s)){const q=kydPick(H,s);if(q)return q}}catch(e){lrErr(e)}return s}}
 
-//@src persist/1847_charlook.js
+//@src persist/1847_ptrade.js
+// ============================================================ Trading between pilots (Matt, 20 Dec 2026; persistent galaxy only)
+// Matt: "Also need to implement the ability to trade with pilots." He chose "Together, credits anywhere": goods and parts change
+// hands only when both pilots are together (so a ship still carries them, and the economy rule holds); credits can be sent to
+// any pilot from anywhere.
+//  - dock anywhere, Trade → Share. "Trade with a pilot" lists the other pilots online, each with Trade (or why not: another system,
+//    how far away, not docked with you). A trade window opens for both: each pilot puts up credits and goods from their hold, and
+//    from their vault while docked at a station or outpost (raw ore, goods, parts, systems, munitions: whatever they carry).
+//  - Both press Accept. Any change to either offer takes both accepts back, so nobody is caught by a last-second swap. When the
+//    second pilot accepts, the server checks again (still together, still holding it all, room for it) and swaps everything in
+//    one tick. Goods go into the receiver's hold, and while docked at a vault what doesn't fit goes to the vault there; in space
+//    the receiver needs the room in their hold.
+//  - Together: both docked at the same place (the same station, outpost or colony), or both in flight in the same system within
+//    PTX.reach metres of each other. Up to PTX.max open trades a pilot; a trade ends when either pilot cancels, goes offline or
+//    retires.
+//  - Send credits: to any pilot of the galaxy (online or not), from anywhere. Credits move exactly from one pilot to the other.
+// The server holds the trades (in memory: a restart closes them, nothing has moved until both accept). A guest sends
+// {t:'ptrd',op,...}; the server answers {t:'ptrr'} and sends each pilot in a trade their own view {t:'ptst'}. Goods and credits
+// only move between the two pilots, so the ledger stays exact.
+const PTX={on:true,reach:500,max:3,view:2500};
+let PTX_TR={},PTX_SEQ=1,PTX_V={tr:[],pl:[],t:0},PTX_ASK=0,ptErr='';
+const PTXON=()=>!!(PTX.on&&S&&S.glen==='persist'&&!S.unb&&!S.training);
+function ptdName(pid){return cmName(pid)}
+function ptIName(k){return ITEMS[k]?ITEMS[k].name:String(k)}
+function ptMass(k){try{return ITEMS[k]?mass(k):0}catch(e){return 0}}
+function ptOnline(pid){if(!pid)return false;if(NET.host){if(pid===NET.me)return!cmIsSrv(pid);return Object.values(MP.cl).some(c=>c&&c.ready&&c.pid===pid)}return cmOnline(pid)}
+// a pilot who can trade: a live pilot of the galaxy who isn't the galaxy server's own pilot
+function ptReal(pid){return!!pid&&cmLive(pid)&&!cmIsSrv(pid)}
+function ptPeers(){const L=[];if(NET.host&&!cmIsSrv(NET.me)&&S.player&&!S.player.retired)L.push(NET.me);for(const k in S.pilots||{})if(k!==NET.me&&ptReal(k))L.push(k);return[...new Set(L)]}
+// where a pilot is docked: one key per dock (station, outpost, colony, rig …)
+function ptPlace(P){if(!P||!P.docked)return null;if(P.docked==='col')return'col:'+P.colId;if(P.docked==='station')return'st:'+P.sector;return P.docked+':'+P.sector}
+function ptEnt(pid){if(NET.host&&pid===NET.me)return LW&&LW.player||null;return MP.rp&&MP.rp[pid]||null}
+// null when the two can swap goods, else why not
+function ptWhy(a,b){const A=cmPil(a),B=cmPil(b);if(!A||!B)return'That pilot is gone.';if(!ptOnline(b))return'offline';if(!ptOnline(a))return'You are offline.';
+  if(A.sector!==B.sector)return`in ${DEF[B.sector]?DEF[B.sector].name:'another system'}`;
+  const pa=ptPlace(A),pb=ptPlace(B);if(pa||pb){if(pa===pb)return null;return pb?'docked elsewhere: dock where they are':'in flight: you both need to dock at one place'}
+  const ea=ptEnt(a),eb=ptEnt(b),x1=ea?ea.x:A.x||0,z1=ea?ea.z:A.z||0,y1=ea?ea.y:A.y||0,x2=eb?eb.x:B.x||0,z2=eb?eb.z:B.z||0,y2=eb?eb.y:B.y||0;
+  const d=Math.hypot(x1-x2,y1-y2,z1-z2);return d<=PTX.reach?null:`${d>=1000?(d/1000).toFixed(1)+' km':Math.round(d)+' m'} away: come within ${PTX.reach} m`}
+// what a pilot can put up from where they are: their hold, and the vault while docked at it
+function ptVaultHere(P){try{const k=vaultKey(P);return!!k&&P.vaultAt===k&&!!P.vault}catch(e){return false}}
+function ptSrcs(P){const L=[P.cargo=P.cargo||{}];if(ptVaultHere(P))L.push(P.vault);return L}
+function ptHave(P){const o={},S2=ptSrcs(P);for(const s of S2)for(const k in s){const n=Math.floor(s[k]||0);if(n>0)o[k]=(o[k]||0)+n}return o}
+function ptCap(P){try{return(fitStats(P).cargo)||0}catch(e){return 0}}
+function ptTell(pid,t,c){try{if(!pid)return;if(NET.host&&pid===NET.me){feed(t,c||'good');return}netMsg(pid,'feed',t,c||'good')}catch(e){}}
+function ptOf(pid){return Object.values(PTX_TR).filter(T=>T.a===pid||T.b===pid)}
+function ptOther(T,pid){return T.a===pid?T.b:T.a}
+function ptFind(id,pid){const T=PTX_TR[id];return T&&(T.a===pid||T.b===pid)?T:null}
+function ptClean(){for(const id of Object.keys(PTX_TR)){const T=PTX_TR[id];for(const p of[T.a,T.b])if(!ptReal(p)||!ptOnline(p)){delete PTX_TR[id];ptTell(ptOther(T,p),`Your trade with ${ptdName(p)} closed: they ${ptReal(p)?'went offline':'are gone'}.`,'bad');ptPush([ptOther(T,p)]);break}}}
+function ptUnok(T){T.ok={}}
+// ---- the swap, on the host, when both have accepted
+function ptSwap(T){const why=ptWhy(T.a,T.b);if(why)return`You two must be together to swap goods (${T.b?ptdName(T.b):''} is ${why}).`;
+  const A=cmPil(T.a),B=cmPil(T.b),oa=T.o[T.a],ob=T.o[T.b];
+  for(const[p,P,o]of[[T.a,A,oa],[T.b,B,ob]]){if((o.cr||0)>Math.floor(P.credits||0))return`${ptdName(p)} has no longer got ${fmt(o.cr)} cr.`;const H=ptHave(P);for(const k in o.g)if((H[k]||0)<o.g[k])return`${ptdName(p)} no longer has ${fmt(o.g[k])} ${ptIName(k)}.`}
+  // room: what comes in minus what goes out of the hold, unless the receiver is docked at a vault (it takes the rest)
+  const room=(P,inc,out)=>{if(ptVaultHere(P))return true;let mi=0,mo=0;for(const k in inc)mi+=ptMass(k)*inc[k];for(const k in out)mo+=ptMass(k)*Math.min(out[k],Math.floor((P.cargo||{})[k]||0));return invMass(P.cargo||{})-mo+mi<=ptCap(P)+1e-6};
+  if(!room(A,ob.g,oa.g))return`${ptdName(T.a)}'s hold has no room for it all.`;if(!room(B,oa.g,ob.g))return`${ptdName(T.b)}'s hold has no room for it all.`;
+  const take=(P,g)=>{const got={};for(const k in g){let n=g[k];for(const s of ptSrcs(P)){if(n<=0)break;n-=inv.take(s,k,n)}got[k]=g[k]-n}return got};
+  const put=(P,g)=>{const cap=ptCap(P);for(const k in g){let n=g[k];const m=ptMass(k);const fit=m>0?Math.max(0,Math.floor((cap-invMass(P.cargo))/m+1e-9)):n;const h=Math.min(n,fit);if(h>0)inv.add(P.cargo,k,h);n-=h;if(n>0){if(ptVaultHere(P))inv.add(P.vault,k,n);else inv.add(P.cargo,k,n)}}};
+  const ga=take(A,oa.g),gb=take(B,ob.g);put(A,gb);put(B,ga);
+  const ca=Math.min(oa.cr||0,Math.floor(A.credits)),cb=Math.min(ob.cr||0,Math.floor(B.credits));A.credits-=ca;B.credits+=ca;B.credits-=cb;A.credits+=cb;
+  for(const[p,P]of[[T.a,A],[T.b,B]])try{runAs(p,()=>stEv(S.player,'ptrade'))}catch(e){}
+  const line=(o,g)=>[o.cr?fmt(o.cr)+' cr':'',...Object.keys(g).map(k=>`${fmt(g[k])} ${ptIName(k)}`)].filter(Boolean).join(', ')||'nothing';
+  delete PTX_TR[T.id];
+  ptTell(T.a,`✓ Trade with ${ptdName(T.b)} done: you gave ${line(oa,ga)} and got ${line(ob,gb)}.`);ptTell(T.b,`✓ Trade with ${ptdName(T.a)} done: you gave ${line(ob,gb)} and got ${line(oa,ga)}.`);
+  return`✓ Trade done.`}
+// ---- every change runs here, on the host, as pilot `pid`; returns the line to show them
+function ptOp(pid,op,x,y,z){if(!PTXON())return'Trading between pilots is for the persistent galaxy.';if(!ptReal(pid))return'You can\'t trade.';ptClean();x=x==null?'':String(x);
+  if(op==='view')return'';
+  if(op==='send'){const to=x,n=Math.floor(+y||0),P=cmPil(pid),Q=cmPil(to);if(to===pid)return'That is you.';if(!ptReal(to)||!Q)return'That pilot is not in this galaxy.';
+    if(!(n>=1))return'Choose how many credits to send.';if(Math.floor(P.credits||0)<n)return`You have only ${fmt(Math.floor(P.credits||0))} cr.`;
+    P.credits-=n;Q.credits=(Q.credits||0)+n;try{runAs(pid,()=>stEv(S.player,'ptsend'))}catch(e){}
+    ptTell(to,`${ptdName(pid)} sent you ${fmt(n)} cr.`);return`✓ Sent ${fmt(n)} cr to ${ptdName(to)}.`}
+  if(op==='open'){const to=x;if(to===pid)return'That is you.';if(!ptReal(to))return'That pilot is not in this galaxy.';const why=ptWhy(pid,to);if(why)return`${ptdName(to)} is ${why}.`;
+    const old=Object.values(PTX_TR).find(T=>(T.a===pid&&T.b===to)||(T.a===to&&T.b===pid));if(old)return`You already have a trade open with ${ptdName(to)}.`;
+    if(ptOf(pid).length>=PTX.max)return`You have ${PTX.max} trades open: finish or cancel one first.`;if(ptOf(to).length>=PTX.max)return`${ptdName(to)} has ${PTX.max} trades open.`;
+    const id='t'+(PTX_SEQ++);PTX_TR[id]={id,a:pid,b:to,o:{[pid]:{cr:0,g:{}},[to]:{cr:0,g:{}}},ok:{},t:S.T};
+    ptTell(to,`${ptdName(pid)} wants to trade with you: dock anywhere, Trade → Share.`);ptPush([to]);return`Trade opened with ${ptdName(to)}: put up your side and press Accept.`}
+  const T=ptFind(x,pid);if(!T)return'That trade is closed.';const other=ptOther(T,pid),mine=T.o[pid],P=cmPil(pid);
+  if(op==='cancel'){delete PTX_TR[T.id];ptTell(other,`${ptdName(pid)} cancelled your trade.`,'bad');ptPush([other]);return'Trade cancelled.'}
+  if(op==='cr'){const n=Math.max(0,Math.floor(+y||0));if(n>Math.floor(P.credits||0))return`You have only ${fmt(Math.floor(P.credits||0))} cr.`;if(n===(mine.cr||0))return'';mine.cr=n;ptUnok(T);ptPush([other]);return n?`You offer ${fmt(n)} cr.`:'No credits in your offer.'}
+  if(op==='add'){const k=y,H=ptHave(P);let n=Math.floor(+z||0);if(!H[k])return`You have no ${ptIName(k)} here.`;if(!(n>=1))return'Choose how many.';
+    n=Math.min(n,H[k]-(mine.g[k]||0));if(n<1)return`All your ${ptIName(k)} is in the offer already.`;mine.g[k]=(mine.g[k]||0)+n;ptUnok(T);ptPush([other]);return`Added ${fmt(n)} ${ptIName(k)}.`}
+  if(op==='rem'){const k=y;if(!mine.g[k])return'';delete mine.g[k];ptUnok(T);ptPush([other]);return`Took ${ptIName(k)} out of your offer.`}
+  if(op==='ok'){if(!(mine.cr||0)&&!Object.keys(mine.g).length&&!(T.o[other].cr||0)&&!Object.keys(T.o[other].g).length)return'Nothing is on the table yet.';
+    T.ok[pid]=true;if(T.ok[other]){const r=ptSwap(T);if(!r.startsWith('✓')){ptUnok(T);ptTell(other,`Trade with ${ptdName(pid)} held: ${r}`,'bad')}ptPush([other]);return r}
+    ptTell(other,`${ptdName(pid)} accepted your trade: press Accept to swap.`);ptPush([other]);return'Accepted: waiting for '+ptdName(other)+'.'}
+  if(op==='unok'){delete T.ok[pid];ptPush([other]);return'Accept taken back.'}
+  return'Nothing to do.'}
+// ---- what one pilot sees: their trades, and the pilots they could trade with
+function ptViewFor(pid){const P=cmPil(pid);
+  const tr=ptOf(pid).map(T=>{const o=ptOther(T,pid);return{id:T.id,with:o,name:ptdName(o),mine:T.o[pid],theirs:T.o[o],ok:!!T.ok[pid],tok:!!T.ok[o],why:ptWhy(pid,o),opener:T.a===pid}});
+  const pl=ptPeers().filter(k=>k!==pid).map(k=>({pid:k,name:ptdName(k),on:ptOnline(k),why:ptOnline(k)?ptWhy(pid,k):'offline'}));
+  return{tr,pl,vault:P?ptVaultHere(P):false,t:Date.now()}}
+function ptPush(pids){if(!NET.host)return;for(const p of pids){if(!p)continue;try{if(p===NET.me){PTX_V=ptViewFor(p);ptDraw();continue}
+  const c=Object.values(MP.cl).find(x=>x.pid===p&&x.ready);if(c)send(c.L,{t:'ptst',d:ptViewFor(p)})}catch(e){console.error(e)}}}
+function ptSend(op,x,y,z){const a=[x,y,z].map(v=>v==null?'':String(v));if(NET.cl){netSend({t:'ptrd',op,x:a[0],y:a[1],z:a[2]});if(op!=='view'){ptErr='Working…';ptDraw()}return}
+  const me=cmMe(),r=ptOp(me,op,a[0],a[1],a[2]);if(op!=='view'||r)ptErr=r||'';PTX_V=ptViewFor(me);ptDraw()}
+function ptDraw(){try{const d=$('dock');if(d&&!d.hidden&&typeof renderDock==='function')renderDock()}catch(e){console.error(e)}}
+{const o=hostRecv;hostRecv=function(L,m){if(m&&m.t==='ptrd'&&NET.host){try{const c=MP.cl[L.peer];if(c&&c.ready&&c.pid&&S&&S.pilots&&S.pilots[c.pid]){
+      const r=ptOp(c.pid,String(m.op||''),m.x,m.y,m.z);if(m.op!=='view'||r)send(L,{t:'ptrr',err:String(r||'')});send(L,{t:'ptst',d:ptViewFor(c.pid)})}}catch(e){console.error(e)}return}return o.apply(this,arguments)}}
+{const o=clientRecv;clientRecv=function(m){if(m&&(m.t==='ptst'||m.t==='ptrr')){try{if(m.t==='ptst')PTX_V=m.d||{tr:[],pl:[]};if(m.t==='ptrr')ptErr=m.err||'';ptDraw()}catch(e){console.error(e)}return}return o.apply(this,arguments)}}
+// ---- what the Share tab shows
+const PTX_INP='width:76px;padding:3px 4px;margin-right:4px;background:rgba(0,0,0,.35);color:inherit;border:1px solid rgba(255,255,255,.25);border-radius:4px;font:inherit';
+function ptBtn(op,x,y,z,t,pri,dis,ttl){return`<button class="btn sm${pri?' pri':''}" type="button" data-act="ptd" data-arg="${esc([op,x,y,z].map(v=>v==null?'':v).join('|'))}"${dis?' disabled':''}${ttl?` title="${esc(ttl)}"`:''}>${t}</button>`}
+function ptOfferHtml(o,edit,id){const ks=Object.keys(o.g||{});let h=`<div class="num" style="margin:4px 0"><b>${fmt(o.cr||0)}</b> cr</div>`;
+  if(!ks.length)h+=`<div class="note">No goods.</div>`;
+  else h+=ks.map(k=>`<div style="display:flex;align-items:center;gap:6px;margin:2px 0">${gIcon(k,16)} <span style="flex:1">${fmt(o.g[k])} ${esc(ptIName(k))}</span>${edit?ptBtn('rem',id,k,'','Remove'):''}</div>`).join('');return h}
+function ptTradeHtml(T,P){const H=ptHave(P),lock=T.ok;let h=`<div class="card" style="border:1px solid rgba(255,255,255,.15);border-radius:6px;padding:10px;margin:0 0 12px">`;
+  h+=`<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">${cmDot(T.with)}<b style="flex:1">Trade with ${esc(T.name)}</b>${ptBtn('cancel',T.id,'','','Cancel trade')}</div>`;
+  h+=T.why?`<div class="note" style="color:#f0b24a;margin-bottom:6px">Goods swap only when you two are together: ${esc(T.name)} is ${esc(T.why)}. Credits in the offer swap with the goods.</div>`:`<div class="note" style="margin-bottom:6px">You are together: the swap can go ahead once you both accept.</div>`;
+  h+=`<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><div><div class="lab">You give${T.ok?' · <span style="color:#7ad9a7">accepted</span>':''}</div>${ptOfferHtml(T.mine,true,T.id)}</div>`+
+    `<div><div class="lab">${esc(T.name)} gives${T.tok?' · <span style="color:#7ad9a7">accepted</span>':''}</div>${ptOfferHtml(T.theirs,false,T.id)}</div></div>`;
+  h+=`<div class="act" style="margin-top:8px;flex-wrap:wrap"><span class="note" style="margin-right:6px">Credits to give</span><input type="number" class="fabq" data-ptcr="${T.id}" min="0" max="${Math.floor(P.credits||0)}" value="${T.mine.cr||0}" style="${PTX_INP}" aria-label="Credits to give">${ptBtn('cr',T.id,'','','Set')}</div>`;
+  const ks=Object.keys(H).filter(k=>H[k]-(T.mine.g[k]||0)>0).sort((x,y)=>ptIName(x).localeCompare(ptIName(y)));
+  if(ks.length){h+=`<div class="lab" style="margin-top:8px">Add from your hold${PTX_V.vault?' and this vault':''}</div><div class="tblw" style="max-height:220px;overflow:auto"><table class="t"><tbody>`;
+    for(const k of ks){const left=H[k]-(T.mine.g[k]||0);h+=`<tr><td class="iname">${gIcon(k,16)} ${esc(ptIName(k))}</td><td class="r num">${fmt(left)}</td><td style="white-space:nowrap"><input type="number" class="fabq" data-ptq="${T.id}:${esc(k)}" min="1" max="${left}" value="${left}" style="${PTX_INP}" aria-label="How many ${esc(ptIName(k))}">${ptBtn('add',T.id,k,'','Add')}</td></tr>`}
+    h+=`</tbody></table></div>`}else h+=`<div class="note" style="margin-top:8px">Nothing in your hold${PTX_V.vault?' or this vault':''} to add.</div>`;
+  h+=`<div class="act" style="margin-top:10px">${T.ok?ptBtn('unok',T.id,'','','Take back accept'):ptBtn('ok',T.id,'','',T.tok?'Accept and swap':'Accept',true,!!T.why&&T.tok,T.why?'You must be together for the swap':'')}<span class="note" style="margin-left:8px">${T.ok&&!T.tok?`Waiting for ${esc(T.name)} to accept.`:!T.ok&&T.tok?`${esc(T.name)} has accepted.`:'Any change to either side takes both accepts back.'}</span></div>`;
+  return h+`</div>`}
+function ptHtml(P){const V=PTX_V||{tr:[],pl:[]};let h=`<p class="note" style="margin:0 0 10px">Trade goods, parts, systems and credits with other pilots. Goods change hands only when you are docked at the same place. Credits you can send to any pilot, wherever they are.</p>`;
+  h+=(V.tr||[]).map(T=>ptTradeHtml(T,P)).join('');
+  const pl=(V.pl||[]).filter(x=>x.on);
+  h+=`<div class="lab" style="margin-top:6px">Trade with a pilot</div>`;
+  h+=pl.length?`<div class="tblw"><table class="t"><tbody>${pl.map(x=>{const open=(V.tr||[]).some(T=>T.with===x.pid);return`<tr><td>${cmDot(x.pid)} ${esc(x.name)}</td><td class="note">${x.why?esc(x.why):'together: you can trade'}</td><td>${open?'<span class="note">trade open</span>':ptBtn('open',x.pid,'','','Trade',!x.why,!!x.why)}</td></tr>`}).join('')}</tbody></table></div>`:`<div class="note">No other pilots are online.</div>`;
+  const all=V.pl||[];
+  h+=`<div class="lab" style="margin-top:14px">Send credits</div>`;
+  if(all.length)h+=`<div class="act" style="flex-wrap:wrap"><select data-ptto="1" style="${PTX_INP};width:auto" aria-label="Pilot to send credits to">${all.map(x=>`<option value="${esc(x.pid)}">${esc(x.name)}${x.on?'':' (offline)'}</option>`).join('')}</select><input type="number" class="fabq" data-ptsend="1" min="1" max="${Math.floor(P.credits||0)}" value="1000" style="${PTX_INP}" aria-label="Credits to send">${ptBtn('send','','','','Send')}<span class="note" style="margin-left:6px">You have ${fmt(Math.floor(P.credits||0))} cr. Sent at once, wherever they are.</span></div>`;
+  else h+=`<div class="note">No other pilots in this galaxy.</div>`;
+  return h}
+// ---- the screen: dock → Trade → Share (Matt, 21 Dec 2026: "Trading with other pilots need to move under trade but call it something
+// else, like Share"). It sits in the Trade group at every dock (station, outpost, colony …), so trading happens docked.
+{const g=DOCK_TOP.find(x=>x[0]==='trade');if(g&&!g[2].includes('ptshare'))g[2].push('ptshare')}
+{const o=dockTabsX;dockTabsX=function(tabs,c,P){const r=o.apply(this,arguments);try{if(PTXON()&&NET.on&&!tabs.some(t=>t[0]==='ptshare')){const n=(PTX_V.tr||[]).length;tabs.push(['ptshare',n?`Share · ${n}`:'Share'])}}catch(e){console.error(e)}return r}}
+// the screen keeps what you type (1505_formkeep.js runs inside this layer, so it would prune these boxes before they are drawn:
+// keep their typed values over the inner rebuild and put them back after), and it isn't redrawn while you type or hold a button
+function ptHold(el){try{const a=document.activeElement;if(a&&el.contains(a)&&a.matches('input,select,textarea'))return true;return typeof fkBusy==='function'&&!fkUser()&&fkBusy(el)}catch(e){return false}}
+RDOCK_H.on(null,o=>function(){const K0=typeof FK!=='undefined'&&dockTab==='ptshare'?[...FK.e].filter(([k])=>/:pt(send|q|cr|to)=/.test(k)):[];const r=o.apply(this,arguments);
+  try{const el=$('dock'),B=$('dBody');if(el&&!el.hidden&&B&&dockTab==='ptshare'&&S&&S.player&&PTXON()){
+      if(Date.now()-PTX_ASK>PTX.view){PTX_ASK=Date.now();setTimeout(()=>{try{ptSend('view')}catch(e){}},0)}
+      if(!ptHold(el)||!B.querySelector('[data-ptto],[data-ptq],[data-ptcr]')){B.innerHTML=ptHtml(S.player);for(const[k,E]of K0)if(!FK.e.has(k))FK.e.set(k,E);if(typeof fkRestore==='function')fkRestore(el)}
+      if(ptErr&&$('dErr'))$('dErr').textContent=ptErr}}catch(e){console.error(e)}return r},'1847_ptrade');
+DOCKCLICK_H.on(null,o=>function(act,arg){if(act!=='ptd')return o.apply(this,arguments);ptErr='';dockErr='';const[op,x,y,z]=String(arg).split('|');const el=$('dBody');let a=x,b=y,c=z;
+    if(op==='cr'){const i=el&&el.querySelector(`[data-ptcr="${x}"]`);b=i?i.value:0}
+    if(op==='add'){const i=el&&[...el.querySelectorAll('[data-ptq]')].find(e=>e.dataset.ptq===x+':'+y);c=i?i.value:1}
+    if(op==='send'){const s=el&&el.querySelector('[data-ptto]'),i=el&&el.querySelector('[data-ptsend]');a=s?s.value:'';b=i?i.value:0}
+    ptSend(op,a,b,c)},'1847_ptrade');
+// trades whose pilot went offline close as soon as anyone looks or acts, and when a pilot joins
+{const o=hJoin;hJoin=function(c){const r=o.apply(this,arguments);try{if(PTXON())ptClean()}catch(e){console.error(e)}return r}}
+// the storyline: Act I, where a pilot first meets other pilots (counts once; not needed while you are alone in the galaxy)
+function ptAlone(P){const me=pkeyOf(P);return!ptPeers().some(k=>k!==me)}
+try{const A1=ACTS.find(a=>a.n===1);if(A1&&!A1.steps.some(x=>x[0]==='i_ptrade'))A1.steps.push(['i_ptrade','Trade with another pilot, or send one credits (dock → Trade → Share)',300,P=>stCt(P,'ptrade')+stCt(P,'ptsend')>=1?true:ptAlone(P)?'na':false]);
+  A2_HOW.i_ptrade=P=>[`Open the dock anywhere, Trade → Share. To swap goods, dock where another pilot is docked (or fly within ${PTX.reach} m of them), press Trade by their name, put up your side and both press Accept. Or send any pilot credits from anywhere.`,''];}catch(e){console.error(e)}
+
+//@src persist/1850_charlook.js
 // ==== Character look: how other pilots see you on foot (Matt, 21 Dec 2026; the persistent test copy only)
 // Matt: "Need to add Character look in the loadout screen so people can choose their armor color helmet color and style and
 // male/female switches." Until now another pilot's figure was cast like any named stranger: the body (male or female) was a
@@ -57447,7 +57602,7 @@ function lkHtml(){const cur=lkMine(),k=cur||LK.def,hx=c=>'#'+c.map(v=>Math.round
 {const o=bdLoadoutHtml;bdLoadoutHtml=function(){let h=o.apply(this,arguments);try{h+=lkHtml()}catch(e){console.error(e)}return h}}
 {DOCKCLICK_H.on(null,o=>function(act,arg){if(act==='lklook'){const k=Object.assign({},lkMine()||LK.def),a=String(arg||'').split(':');
     if(a[0]==='g'||a[0]==='s'||a[0]==='c')k[a[0]]=a[1];else if(a[0]==='a'||a[0]==='h')k[a[0]]=a[1]|0;lkSet(k);try{renderDock()}catch(e){}return}
-  return o.apply(this,arguments)},'1847_charlook');}
+  return o.apply(this,arguments)},'1850_charlook');}
 
 //@src 17_main.js
 // ============================================================ main loop
