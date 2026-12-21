@@ -10990,3 +10990,17 @@ bridge. `src/persist/1913_capcourse.js`:
   no orders. Once you are off the bridge and your course is flown, a fleet group (or a patrol you did not end) takes her again.
 - The Helm tab's AI helm box says when a standing order is on the ship and that a course of yours ends it.
 Test: `tools/tests/persist_server_capcourse.js` (a guest on the galaxy server, a Destroyer of its own on an overseer patrol).
+
+### The makers' shelf at your own base says what each part does (Matt, 21 Dec 2026; persistent test copy only)
+Matt, on Trade → Makers' shelf at his Depot: "Need their details so i know what I'm buying when at my depots / stations". The
+shelf ("Makers' parts on your own base's shelf") listed only name, maker, count and price. `src/persist/1916_pbdetail.js`:
+- Every row has a line under the part's name: its kind and grade (a system: "Shield Emitter system · grade 2"; a part: "Laser ·
+  weapon slot · grade 1"), the maker's strength in green and weakness in red, and:
+  - a system: the change to the ship you are flying against the system in that slot now ("vs your Standard Shield Emitter G1:
+    Top speed 282 → 277, Shields 161 → 184"), worked out with `fitStats` (so corvette modules count), and a red note when your
+    Contractor Rating can't fit its grade or your hull has no blast rig;
+  - a weapon or utility part: what you have fitted of that kind, or that your hull can't fit it.
+- Details beside Buy opens, under the row, every stat change on your ship and the Market's own comparison with the standard
+  part (`mkVsStd`, 211_market2.js); pressing it again (Hide) closes it. It stays open through the dock's rebuilds.
+- Display only, on the pilot's own screen: the stats are worked out by setting the slot on the pilot record and putting it back
+  in the same call; nothing reaches the server. Test: `tools/tests/persist_pbdetail.py` (a guest on the galaxy server).
