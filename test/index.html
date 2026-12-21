@@ -41164,7 +41164,7 @@ function fwDraw(H,rel,t){const Pl=H.Pl;if(!Pl||!Pl.props)return;if(!Pl._fw||Pl._
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'f79043aa6c',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'0df819e98e',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
@@ -58319,6 +58319,104 @@ const _furq5={x:0,y:0,z:0,w:1},_furq6={x:0,y:0,z:0,w:1};
 // (901_bridgecrew.js) stand aside for you, from the moment you sit down until you are on your feet
 {const o=cvscSeats;cvscSeats=function(){const L=o.apply(this,arguments),B=W&&W.cvBr,sp=B&&B.fur;if(!sp||B.lv)return L;return L.filter(c=>!(c.s.id==='helm'?sp.id==='helm':sp.id==='s'+c.s.i))}}
 {const o=brCrewDraw;brCrewDraw=function(){const B=W&&W.bridge,sp=B&&B.furSeat;if(!sp||!sp.id)return o.apply(this,arguments);const sv=BRCREW.seats;BRCREW.seats=sv.map(s=>{if(s[0]!==sp.id)return s;const q=[s[0],1e6,1e6];q.yaw=s.yaw;return q});try{return o.apply(this,arguments)}finally{BRCREW.seats=sv}}}
+
+// ============================================================ your own Freehold hulls in your company's colour (21 Dec 2026; persistent galaxy only)
+// Found testing Smaggler and GMan together on a copy of the server's galaxy (Matt: "make sure they can see each other ... and
+// visuals are correct"). Smaggler owns Harbingers (Cobalt) and has not declared a faction. On GMan's screen his Yeoman corvette
+// was Cobalt (1859_fhpaint.js paints another pilot's Freehold hull in that pilot's company colour), but on his own screen it was
+// Gold: every Freehold-line ship of your own is painted in fhCol() (544_freehold.js), which knows only declared factions and
+// otherwise falls back to the first declared faction's colour or the default Gold. His crews (side 'player') were already Cobalt,
+// so his own screen mixed the two.
+// Now, for a pilot in no declared faction, fhCol() is the colour of the company they fly for: the company they joined as a member
+// (1112_comembers.js), otherwise their own company, when it has a colour. A declared faction's founder and members, and a pilot
+// with no company colour, are unchanged. The cached Freehold meshes are rebuilt when the colour changes. Graphics only: nothing
+// here touches the ledger or the server's simulation.
+function owcKey(P){try{if(!P||facFounder(P))return null;const me=pkeyOf(P),m=typeof cmMemberOf==='function'?cmMemberOf(me):null;
+  const k=m&&xPilotOfKey(m)?m:me;return S.brandOf&&S.brandOf[k]!=null?k:null}catch(e){return null}}
+{const o=fhCol;fhCol=function(){try{if(!(typeof FHP!=='undefined'&&FHP.c)&&S&&S.player){const k=owcKey(S.player);if(k)return coCol(k)}}catch(e){}return o.apply(this,arguments)}}
+// the cached Freehold meshes were painted in the old colour: drop them when it changes (a company picked, joined or left)
+const OWC={c:null};
+setInterval(()=>{try{if(!S||!S.player||typeof MESH==='undefined')return;const c=fhCol();if(c===OWC.c)return;const first=OWC.c===null;OWC.c=c;
+  if(!first)for(const k of Object.keys(MESH))if(k.includes('freehold')&&!k.includes('fhc:'))delete MESH[k]}catch(e){}},1500);
+
+// ============================================================ an Officer running the company sees their own credits, not the owner's (21 Dec 2026)
+// Found testing Smaggler and GMan together on a copy of the server's galaxy. GMan, an Officer of Smaggler's Harbingers, opens the
+// Company screen on the company (1115_coofficers.js, 1850_comember_ui.js). The screen is drawn as the owner, so its header read
+// Smaggler's own credits and Rating ("32,767 CR · RATING 5 · ...") and the AI bar (1040_overseer.js) offered GMan "Take back the
+// company" / "Let the AI run my company", which only the owner can do (the server refuses it from an Officer: 'ovfly' is not
+// one of an Officer's orders). Now, while an Officer runs the company, the header shows the Officer's own credits and the
+// company's upkeep, bases and treasury, and the AI bar names who runs the company with no button for it ("Set up the AI", an
+// Officer's order, stays). Display only: nothing in S changes.
+{const o=renderCompany;renderCompany=function(){const r=o.apply(this,arguments);try{if(typeof cmoActive!=='function'||!cmoActive()||!cmoSwapSec())return r;
+    const el=$('company');if(!el||el.hidden)return r;const sub=$('coSub');
+    if(sub)sub.textContent=sub.textContent.replace(/^[\d,.−-]+ cr · Rating \d+( · )?/,`your credits ${fmt(S.player.credits)} cr · `);
+    const bar=$('aiBar');if(bar)for(const b of bar.querySelectorAll('[data-ov="fly"],[data-ov="rgfly"]')){const s=document.createElement('span');s.className='note';s.textContent='the owner\'s choice';b.replaceWith(s)}
+  }catch(e){console.error(e)}return r}}
+
+// ============================================================ Join crew on every corvette, and a Mining Bay seat (Matt, 21 Dec 2026)
+// Matt: "The join crew should exist anyway he could take the payload bay or mining duties. Always allow join crew on corvettes."
+// Builds on 1880_cvjoincrew.js, which offered "Join <pilot>'s crew" only for a corvette with a Weapons or Payload Bay. Smaggler's
+// Yeoman (Mining, Cargo, Mining) had none, so GMan was never offered it. Persistent test copy only.
+//  - Every corvette docked with you can be joined. With no free seat you ride along (F still launches your own ship).
+//  - Each Mining Bay is a crew seat too: mining duties. Seated there, Space deploys the bay's mining drones or recalls them, and
+//    3 picks the ore (any, then each ore in this system's fields). It runs on the server as the corvette's pilot pressing the
+//    console's Mining buttons (cvMineAct, 595_cvmining.js / 1409_cvguest.js), so the drones are the pilot's, the ore goes into
+//    the pilot's hold and the ledger is as exact as before. The pilot hears what the crew did.
+//  - The dock's list and the seat's banner say "crew seat" rather than "gunner's seat".
+// No goods move by this file.
+const CVJA={ride:0};
+function cvjaKind(O,i){try{return cvFit(O.cvm)[i]||null}catch(e){return null}}
+// the seats: Weapons and Payload Bays (1880) and every Mining Bay
+{const o=cvjcSeats;cvjcSeats=function(O){const r=o.apply(this,arguments);try{if(O&&O.cls==='corvette'){const K=cvFit(O.cvm);for(let i=0;i<3;i++)if(K[i]==='mining'&&!r.some(x=>x[0]===i))r.push([i,'mining']);r.sort((a,b)=>a[0]-b[0])}}catch(e){}
+  if(CVJA.ride&&!r.length)r.push([-9,'ride']);return r}}
+{const o=cvjcLab;cvjcLab=function(O,i,k,alt){try{if(cvjaKind(O,i)==='mining'){const s=O.cvMs||{n:0},ore=O.cvOre&&ITEMS[O.cvOre]?ITEMS[O.cvOre].name:'any ore';
+    return`Mining Bay · ${O.cvMineGo?`${s.n||0} drone${s.n===1?'':'s'} out`:'drones racked'} · ${ore}`}}catch(e){}return o.apply(this,arguments)}}
+// the list of corvettes to join: every corvette docked here, seats or not
+cvjcJoinList=function(pid){const P=S.pilots[pid],pl=cvjcPlace(P),L=[];if(!pl)return L;for(const q in S.pilots){if(q===pid)continue;const O=S.pilots[q];
+  if(!O||O.cls!=='corvette'||cvjcPlace(O)!==pl||!cvjcCl(q))continue;L.push([q,O.name||'',cvjcSeats(O).length])}return L};
+// the server: signing on to a corvette with no crew seat is allowed (riding along); a mining seat's controls
+{const o=hostRecv;hostRecv=function(L,m){
+  if(m&&m.t==='cvjoin'&&NET.host){CVJA.ride=1;try{return o.apply(this,arguments)}finally{CVJA.ride=0}}
+  if(m&&m.t==='cvcrew'&&m.ore&&NET.host){try{const c=MP.cl[L.peer],pid=c&&c.ready&&c.pid,R=pid&&MP.cvcrew&&MP.cvcrew[pid];if(R)cvjaMine(pid,R,'ore')}catch(e){console.error(e)}return}
+  return o.apply(this,arguments)}}
+// the crew member at a Mining Bay seat works its buttons, as the corvette's pilot
+function cvjaMine(pid,R,what){const O=S.pilots[R.own],P=S.pilots[pid],e=MP.rp[R.own];if(!O||!P||!e||!e.alive||O.docked||R.i<0||cvjaKind(O,R.i)!=='mining')return;
+  let msg='';runAs(R.own,()=>{if(what==='go')msg=O.cvMineGo?cvMineAct('mnrec',''):cvMineAct('mngo','');
+    else{const ores=Object.keys(cvOreHere()).filter(k=>ORES.includes(k)).sort(),L=[null,...ores],j=L.indexOf(O.cvOre&&ores.includes(O.cvOre)?O.cvOre:null);msg=cvMineAct('mnore',L[(j+1)%L.length]||'')}
+    try{cvguMineMirror(O,W.player)}catch(x){}});
+  if(msg){netMsg(pid,'flash',msg,false);netMsg(R.own,'flash',`${P.name||'Your crew'} (Mining Bay): ${msg}`,false)}CVJC.cls[R.own]='';cvjcTell(R.own)}
+// the crew's fire: a Mining Bay seat fires nothing; Space (pressed, not held) deploys or recalls the drones. Other seats as before.
+{const o=cvjcFire;cvjcFire=function(dt){if(!NET.host||!MP.cvcrew||!W)return o.apply(this,arguments);const aside=[];
+  try{for(const pid in MP.cvcrew){const R=MP.cvcrew[pid],O=S.pilots[R.own];if(!O||R.i<0||cvjaKind(O,R.i)!=='mining')continue;
+      const t=cvjcTaken(R.own,R.i,pid);if(t==='owner'){R.i=cvjcNext(R.own,pid,-1);cvjcTell(R.own);continue}
+      const u=MP.ginp&&MP.ginp[pid],f=!!(u&&u.f&&performance.now()-u.at<600);if(f&&!R.mf)cvjaMine(pid,R,'go');R.mf=f;
+      aside.push([pid,R]);delete MP.cvcrew[pid]}}catch(e){console.error(e)}
+  try{return o.apply(this,arguments)}finally{for(const[pid,R]of aside)MP.cvcrew[pid]=R}}}
+// ---- a pilot's screen
+{const o=cvjcDockHtml;cvjcDockHtml=function(){let h=o.apply(this,arguments);try{h=h.replace(/\((\d+) gunner's seats?\)/g,(x,n)=>+n?`(${n} crew seat${+n>1?'s':''})`:'(ride along)')
+    .replace("straight into a free gunner's seat (or riding along)","into a free crew seat (a Weapons, Payload or Mining Bay) or riding along").replace('into your free gunner\'s seats','into your free crew seats')}catch(e){}return h}}
+{const o=drawGunnerOverlay;drawGunnerOverlay=function(c,t){const C=cvjcMine();if(!C||C.i<0||!/^Mining/.test(C.lab||''))return o.apply(this,arguments);
+  try{const cx=VW/2,cy=VH/2,who=C.name?`${C.name}'s corvette`:'the corvette';c.textAlign='center';c.fillStyle='#f0b24a';c.font='700 13px "Saira Semi Condensed",sans-serif';
+    c.fillText(`CREW · ${String(C.lab).toUpperCase()} · SOCKET ${C.i+1}`,cx,cy-96);c.font='500 12px "Saira Semi Condensed",sans-serif';c.fillStyle='#cfd6e4';
+    c.fillText(`Aboard ${who} · Space deploys or recalls the mining drones · 3 picks the ore · ${kb('cvcon')} next seat · ${kb('act')} launches your own ship`,cx,cy-78)}catch(e){}}}
+addEventListener('keydown',ev=>{try{if(ev.repeat||!cvjcMine())return;const C=MP.cvcs;if(C.i<0||!/^Mining/.test(C.lab||''))return;const t=ev.target;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.tagName==='SELECT'))return;
+  if(keyOf(ev.code)==='Digit3'){netSend({t:'cvcrew',ore:1});ev.preventDefault();ev.stopImmediatePropagation()}}catch(e){}},true);
+// (found testing it) boarding at launch: the server puts the crew aboard as the corvette leaves the bay, often before the corvette
+// has reached the crew member's screen, and the berth's update (580_cvberth.js) left the seat at once ("The corvette is gone"),
+// sending an undock that put them back in their own ship. Now a crew member who has just boarded waits up to 10 s for it.
+{const o=gunseatUpdate;gunseatUpdate=function(dt){try{const C=cvjcMine();if(C&&!gsEnt()&&performance.now()-(C.t||0)<10000)return}catch(e){}return o.apply(this,arguments)}}
+
+// ============================================================ the dock menu's tabs fit, no side scrolling (Matt, 21 Dec 2026)
+// Matt: "Make sure we don't have any side scrolling." At a base you run, the dock menu has eight main tabs (Overview, Trade, Jobs,
+// Ship, Allegiance, Company, Pilot, Station) and they were about 90 px wider than the panel at any screen size (the panel is a
+// fixed width), so the strip scrolled sideways and Station sat out of sight past the right edge. Now the eight main tabs fit on one
+// row (less padding and letter spacing, a slightly smaller face), and a strip that still can't fit wraps onto a second row
+// instead of scrolling. Style only.
+try{const st=document.createElement('style');st.id='tabsfit';st.textContent=[
+  '#dTabs .mtabs,#dTabs .stabs{overflow-x:hidden!important;flex-wrap:wrap;row-gap:4px}',
+  '#dTabs .mtabs>.mtab{flex:0 1 auto;min-width:0;padding-left:7px!important;padding-right:7px!important;white-space:nowrap;font-size:.9em;letter-spacing:.07em!important}',
+  '#dTabs .mtabs>.mtab .tkey{margin-left:4px}',
+  '#coTabs{flex-wrap:wrap;overflow-x:hidden!important}'].join('\n');document.head.appendChild(st)}catch(e){}
 
 //@src 17_main.js
 // ============================================================ main loop
