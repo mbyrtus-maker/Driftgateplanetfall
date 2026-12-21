@@ -41164,7 +41164,7 @@ function fwDraw(H,rel,t){const Pl=H.Pl;if(!Pl||!Pl.props)return;if(!Pl._fw||Pl._
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'986e5b7844',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'1db8a2635b',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
@@ -57054,12 +57054,20 @@ function cmuHere(){try{if(!S||!W||!running)return false;const P=S.player;if(P&&P
 const WPR={hz:12,stale:6,lerp:12,moveV:.35};
 function wprSite(H){return!!H&&!H.mirror&&(H.site===DR_SITE||H.site===CW_SITE)}
 function wprKey(H){return lrPlaceKey(H)+(H.dk==='col'?':'+(H.dist||'port'):'')}
+// (21 Dec 2026) Matt: "I don't see Gman in … my company's depot". Each pilot's copy of a station is laid out round their own ship
+// and, for the owner, their stored ships (685_depotroom.js drPlan: the hangar's depth follows them), so every room behind the
+// hangar stands at a different z on each screen (102 m apart at Matt's Depot). A position is therefore also sent relative to
+// the room it is in, as a fraction of the room's width and length (rooms other than the hangar are the same size on every
+// screen; a hangar of another length is stretched to fit), and each screen places it in its own copy of that room. A message without a room (an older page) is placed as it stands.
+function wprAnchor(Pl,room){if(!Pl||room==null||!Pl.zones)return null;const c=Pl._wprA&&Pl._wprA.n===Pl.zones.length?Pl._wprA:(Pl._wprA={n:Pl.zones.length,m:{}});
+  if(room in c.m)return c.m[room];let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const Z of Pl.zones){if(Z.room!==room)continue;x0=Math.min(x0,Z[0]);x1=Math.max(x1,Z[1]);z0=Math.min(z0,Z[2]);z1=Math.max(z1,Z[3])}
+  return c.m[room]=x0<x1&&z0<z1?[x0,x1-x0,z0,z1-z0]:null}
 // ---- the guest: send where it stands, draw the others
 function wprSend(H,dt){H.wpT=(H.wpT||0)-dt;if(H.wpT>0)return;H.wpT=1/WPR.hz;if(!MP.host||!MP.host.open)return;
-  const r2=v=>Math.round(v*100)/100;try{send(MP.host,{t:'wpos',k:wprKey(H),x:r2(H.x),y:r2(H.y||0),z:r2(H.z),yaw:r2(H.yaw||0)})}catch(e){}}
+  const r2=v=>Math.round(v*100)/100;try{const m={t:'wpos',k:wprKey(H),x:r2(H.x),y:r2(H.y||0),z:r2(H.z),yaw:r2(H.yaw||0)},A=wprAnchor(H.Pl,H.room);if(A){const r4=v=>Math.round(v*1e4)/1e4;m.r=String(H.room);m.rx=r4((H.x-A[0])/A[1]);m.rz=r4((H.z-A[2])/A[3])}send(MP.host,m)}catch(e){}}
 function wprApply(m){const H=LR;if(!wprSite(H))return;if(m.k!==wprKey(H)){H.wpk=null;return}H.wpk={at:performance.now(),p:m.p||[]}}
 function wprLive(H,dt){const now=performance.now(),W0=H.wpw||(H.wpw={}),live=H.wpk&&now-H.wpk.at<WPR.stale*1000?H.wpk.p:[],seen={};
-  for(const r of live){const[pid,name,x,y,z,yaw]=r;if(typeof x!=='number'||!isFinite(x)||!isFinite(z))continue;const f=lrFloorAt(H.Pl,x,z,y||0);if(!f)continue;seen[pid]=1;
+  for(const r of live){let[pid,name,x,y,z,yaw,rm,rx,rz]=r;const A=rm!=null&&typeof rx==='number'&&typeof rz==='number'?wprAnchor(H.Pl,rm):null;if(A){x=A[0]+rx*A[1];z=A[2]+rz*A[3]}if(typeof x!=='number'||!isFinite(x)||!isFinite(z))continue;const f=lrFloorAt(H.Pl,x,z,y||0);if(!f)continue;seen[pid]=1;
     let n=W0[pid];if(!n){let col=[.7,.8,.9];try{col=hexRGB(coCol(pid))}catch(e){}n=W0[pid]={pid,x,z,y:f.y,yaw,name:String(name||'pilot'),sub:'pilot',tint:mixC(col,[.8,.8,.8],.4),room:f.room,walker:1}}
     n.tx=x;n.tz=z;n.ty=f.y;n.tyaw=yaw;n.room=f.room;n.name=String(name||n.name)}
   for(const pid in W0)if(!seen[pid])delete W0[pid];
@@ -57078,9 +57086,9 @@ function wprAt(P,k){if(!P||!P.docked||typeof k!=='string')return false;const a=k
   if(a[0]==='col')return P.docked==='col'&&String(P.colId)===a[1];return false}
 function wprHost(c,m){const P=S.pilots&&S.pilots[c.pid];if(!P)return;const n=v=>typeof v==='number'&&isFinite(v)&&Math.abs(v)<5000;
   if(!wprAt(P,m.k)||!n(m.x)||!n(m.z)){delete(MP.wpos||{})[c.pid];return}
-  const now=performance.now(),Wp=MP.wpos||(MP.wpos={});Wp[c.pid]={k:m.k,x:m.x,y:n(m.y)?m.y:0,z:m.z,yaw:n(m.yaw)?m.yaw:0,at:now};
+  const now=performance.now(),Wp=MP.wpos||(MP.wpos={});Wp[c.pid]={k:m.k,x:m.x,y:n(m.y)?m.y:0,z:m.z,yaw:n(m.yaw)?m.yaw:0,at:now,r:typeof m.r==='string'&&n(m.rx)&&n(m.rz)?m.r.slice(0,24):null,rx:m.rx,rz:m.rz};
   const p=[];for(const pid in Wp){if(pid===c.pid)continue;const q=Wp[pid],Q=S.pilots[pid];if(now-q.at>WPR.stale*1000||q.k!==m.k||!Q||!wprAt(Q,q.k)){if(now-q.at>WPR.stale*4000)delete Wp[pid];continue}
-    p.push([pid,Q.name||'pilot',q.x,q.y,q.z,q.yaw])}
+    p.push(q.r?[pid,Q.name||'pilot',q.x,q.y,q.z,q.yaw,q.r,q.rx,q.rz]:[pid,Q.name||'pilot',q.x,q.y,q.z,q.yaw])}
   send(c.L,{t:'wpeers',k:m.k,p})}
 {const o=hostRecv;hostRecv=function(L,m){if(m&&m.t==='wpos'){const c=MP.cl[L.peer];if(c&&c.ready)try{wprHost(c,m)}catch(e){lrErr(e)}return}return o.apply(this,arguments)}}
 
@@ -57733,6 +57741,59 @@ function fhpCol(e){try{const k=scOwnerOf(e);if(!k)return null;const P=xPilotOfKe
 {const o=updateCamera;updateCamera=function(dt){let pc;const hide=!!(W&&W.coPadC!=null&&((typeof HT!=='undefined'&&HT)||(typeof LR!=='undefined'&&LR)));
   if(hide){pc=W.coPadC;W.coPadC=null}try{return o.apply(this,arguments)}finally{if(hide&&W&&W.coPadC==null)W.coPadC=pc}}}
 
+//@src persist/1865_cmdesk.js
+// ============================================================ a company's Officers run its Depot and Station on foot (Matt, 21 Dec 2026)
+// "Company desk on board the Cinder Reach depot an officer can't access it." Persistent test copy only; builds on 1112_comembers.js,
+// 1115_coofficers.js and 1850_comember_ui.js. Walking a pilot's base (685_depotroom.js) knew only two kinds of officer: a pilot the
+// owner let run the base (baseAcc) and an Officer of the owner's declared faction (P.frank). A company member at Officer rank or up
+// (S.cmem) was a guest there: the Company desk, the posting desk, the Works and trading consoles, the Station's private rooms and
+// the dock's Manage tab were shut. Now such a member is an officer at every base of their company, on foot and at the dock, with
+// the officer's rights 685 already gives (the base's crews, market, jobs, fees, guards, buildings and capitals run as the owner on
+// the server). The Company desk's "Company screen" button (key 1) opens the Company screen, which for a member with no company of
+// their own runs the company (1850_comember_ui.js). Nothing in S changes and no goods move: the ledger is untouched.
+// the pilot's own id (the guest's own record is S.player; on the host P is the guest's record under runAs)
+function cmdMe(P){try{if(NET.cl&&(!P||P===S.player))return cmMe();return pkeyOf(P)}catch(e){return null}}
+// is P a company Officer (or up) of the base's owner?
+function cmdOfficer(R,P){try{if(!CMON()||!R||R.owner!=='player')return false;const ow=drKey(R.pid),me=cmdMe(P);return!!me&&cmoOK(ow,me)}catch(e){return false}}
+{const o=drRole;drRole=function(R,P){const r=o.apply(this,arguments);try{if(r==='guest'&&cmdOfficer(R,P||S.player))return'officer'}catch(e){console.error(e)}return r}}
+// the Company desk: the Company screen button for a company Officer
+// (the site object holds its own references to the panel functions, so its fields are wrapped)
+{const o=DR_SITE.def.panelHtml;DR_SITE.def.panelHtml=function(H,k){let h=o.apply(this,arguments);try{if(k==='desk'&&H&&H.role==='officer'&&cmdOfficer(H.R,S.player))
+    h=h.replace(/<button class="btn" type="button" disabled title="the owner's alone">Company screen · the owner's<\/button>/,`<button class="btn pri" type="button" data-lr="co">Company screen · run ${esc(cmCoName(drKey(H.R.pid)))} <kbd>1</kbd></button>`)}catch(e){console.error(e)}return h}}
+{const o=DR_SITE.def.panelKey;DR_SITE.def.panelKey=function(H,n){try{if(H&&H.panel==='desk'&&n===1&&H.role==='officer'&&cmdOfficer(H.R,S.player)){lrPanel('co');return}}catch(e){console.error(e)}return o.apply(this,arguments)}}
+
+//@src persist/1871_screentiles.js
+// ============================================================ Screens on the walls no longer tear (Matt, 21 Dec 2026; persistent galaxy only)
+// Matt, with a picture of his Depot's company sign (HARBINGERS · Depot · level 2 · Cinder Reach): "causing screen tearing".
+// Every flat screen in a walk-around room (the company sign, the maps, the news, the hotel's ship board, prop screens) is drawn
+// on the overlay by lrScreen (679_lairroom.js) in a grid of tiles. Each tile was laid on with one affine map taken from three
+// of its four projected corners, so its fourth corner missed its neighbours' and the picture broke into steps along the tile
+// edges whenever the screen was seen at an angle. Now each tile is drawn as two triangles, each with the exact affine map of
+// its own three corners and clipped to itself (a hair wider, so no seam shows), so every edge is shared and the picture is
+// continuous. The grid is a little finer when a screen fills more of the view. Graphics only, your own screen.
+// See PLANETFALL_DESIGN.md, "Screens on the walls no longer tear".
+lrScreen=function(H,a,b,c0,w,h,fn){const A=lrProj(H,a[0],a[1],a[2],{}),B=lrProj(H,b[0],b[1],b[2],{}),C=lrProj(H,c0[0],c0[1],c0[2],{}),D=lrProj(H,b[0]+c0[0]-a[0],b[1]+c0[1]-a[1],b[2]+c0[2]-a[2],{});
+  if((A.behind&&B.behind&&C.behind&&D.behind)||Math.min(A.d,B.d,C.d,D.d)>90)return false;const k=w+'x'+h;let cv=LR_SCV[k];if(!cv){cv=LR_SCV[k]=document.createElement('canvas');cv.width=w;cv.height=h}
+  {const ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],vx=c0[0]-a[0],vy=c0[1]-a[1],vz=c0[2]-a[2],nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;qRot(H.q,nx,ny,nz,_lrv);const e=lrEye(H,_lrP);qRot(H.q,a[0]-e.x,a[1]-e.y,a[2]-e.z,_lrP2);if(_lrv.x*_lrP2.x+_lrv.y*_lrP2.y+_lrv.z*_lrP2.z<=0)return false}
+  const c2=cv.getContext('2d');c2.setTransform(1,0,0,1,0,0);c2.clearRect(0,0,w,h);try{fn(c2,w,h)}catch(e){lrErr(e)}
+  // the grid: as before, finer when the screen is big in the view (about one tile per 70 px across, at most 16 by 12)
+  const big=(A.behind||B.behind||C.behind)?0:Math.max(Math.hypot(B.x-A.x,B.y-A.y),Math.hypot(C.x-A.x,C.y-A.y)*w/Math.max(1,h));
+  const NX=Math.max(4,Math.min(16,Math.max(Math.round(w/90),Math.round(big/70)))),NY=Math.max(3,Math.min(12,Math.max(Math.round(h/90),Math.round(NX*h/w))));
+  const P=[];for(let j=0;j<=NY;j++)for(let i=0;i<=NX;i++){const u=i/NX,v=j/NY;P.push(lrProj(H,a[0]+(b[0]-a[0])*u+(c0[0]-a[0])*v,a[1]+(b[1]-a[1])*u+(c0[1]-a[1])*v,a[2]+(b[2]-a[2])*u+(c0[2]-a[2])*v,{}))}
+  const c=octx,cw=w/NX,ch=h/NY,
+    // one triangle: screen points q0 (source s0), and the source steps along x (ex, per px) and y (ey, per px)
+    tri=(q0,q1,q2,s0x,s0y,exx,exy,eyx,eyy,sx,sy)=>{const mx=(q0.x+q1.x+q2.x)/3,my=(q0.y+q1.y+q2.y)/3,g=q=>{const dx=q.x-mx,dy=q.y-my,l=Math.hypot(dx,dy)||1;return[q.x+dx/l*1.6,q.y+dy/l*1.6]};
+      c.save();c.setTransform(DPR,0,0,DPR,0,0);c.beginPath();const r0=g(q0),r1=g(q1),r2=g(q2);c.moveTo(r0[0],r0[1]);c.lineTo(r1[0],r1[1]);c.lineTo(r2[0],r2[1]);c.closePath();c.clip();
+      c.setTransform(DPR*exx,DPR*exy,DPR*eyx,DPR*eyy,DPR*(q0.x-exx*s0x-eyx*s0y),DPR*(q0.y-exy*s0x-eyy*s0y));
+      const x0=Math.max(0,sx-1),y0=Math.max(0,sy-1),x1=Math.min(w,sx+cw+1),y1=Math.min(h,sy+ch+1);c.drawImage(cv,x0,y0,x1-x0,y1-y0,x0,y0,x1-x0,y1-y0);c.restore()};
+  c.save();for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const p0=P[j*(NX+1)+i],p1=P[j*(NX+1)+i+1],p2=P[(j+1)*(NX+1)+i],p3=P[(j+1)*(NX+1)+i+1];if(p0.behind||p1.behind||p2.behind||p3.behind)continue;
+      const sx=i*cw,sy=j*ch;
+      // upper left: p0 (sx,sy), p1 (sx+cw,sy), p2 (sx,sy+ch)
+      tri(p0,p1,p2,sx,sy,(p1.x-p0.x)/cw,(p1.y-p0.y)/cw,(p2.x-p0.x)/ch,(p2.y-p0.y)/ch,sx,sy);
+      // lower right: p3 (sx+cw,sy+ch), p2 (sx,sy+ch), p1 (sx+cw,sy)
+      tri(p3,p2,p1,sx+cw,sy+ch,(p3.x-p2.x)/cw,(p3.y-p2.y)/cw,(p3.x-p1.x)/ch,(p3.y-p1.y)/ch,sx,sy)}
+  c.restore();return true};
+
 // ==== Pilots crew a friend's corvette (Matt, 20 Dec 2026; the persistent test copy only)
 // Matt: "How do pilots crew my Corvette, for example if Gman wanted to be a gunner?" then "Gman should be able to when docked at
 // the same place have some function somewhere to join crew without having to have a dock on corvette. Though that should work
@@ -57800,7 +57861,7 @@ function cvjcFire(dt){if(!NET.host||!MP.cvcrew||!W)return;for(const pid in MP.cv
     const k=cvSeatable(O,R.i),t=k&&cvjcTaken(R.own,R.i,pid);if(!k||t){const was=R.i;R.i=cvjcNext(R.own,pid,-1);if(t==='owner')netMsg(pid,'flash',`${O.name||'The pilot'} took socket ${was+1}'s seat: ${R.i>=0?`you move to socket ${R.i+1}`:'you ride along'}.`,false);cvjcTell(R.own);continue}
     const u=MP.ginp&&MP.ginp[pid],G=R.G;G.i=R.i;G.k=k;G.alt=!!R.alt;if(u){G.yaw=+u.yaw||0;G.pitch=clamp(+u.pitch||0,-1.4,1.4)}const f=!!(u&&u.f&&performance.now()-u.at<600);
     runAs(R.own,()=>cvgLend(e,O,()=>{const ks=keys.Space,ml=mouse.l,fl=flash;keys.Space=f;mouse.l=false;flash=(t2,b)=>{netMsg(pid,'flash',t2,!!b)};try{cvSeatFire(e,G,dt)}finally{keys.Space=ks;mouse.l=ml;flash=fl}}))}}
-{WORLD_H.on(null,o=>function(dt){const r=o.apply(this,arguments);try{cvjcFire(dt)}catch(err){if(!CVJC.err)CVJC.err=console.error(err)||1}return r},'1865_cvjoincrew');}
+{WORLD_H.on(null,o=>function(dt){const r=o.apply(this,arguments);try{cvjcFire(dt)}catch(err){if(!CVJC.err)CVJC.err=console.error(err)||1}return r},'1880_cvjoincrew');}
 // the server's messages: join or leave a crew, change seats or guns, put a crew member ashore
 {const o=hostRecv;hostRecv=function(L,m){if(m&&(m.t==='cvjoin'||m.t==='cvcrew'||m.t==='cvcrewkick')){try{const c=MP.cl[L.peer],pid=c&&c.ready&&c.pid,P=pid&&S.pilots[pid];if(!P)return;
     if(m.t==='cvjoin'){const own=String(m.own||'');if(!own){delete P.cvCrewFor;send(L,{t:'cvjr',msg:'✓ Off the crew list.'})}
@@ -57860,7 +57921,7 @@ function cvjcDockHtml(){let h='';const J=MP.cvjl,K=MP.cvcls;
   if(S.player.cls==='corvette'&&K&&(K.sign.length||K.L.length)){h+=`<div class="h3" style="margin-top:22px">Your corvette's crew</div><div class="note" style="margin-bottom:8px">Pilots who signed on go with you when you launch, into your free gunner's seats.</div><div class="act" style="flex-wrap:wrap;gap:6px">`+
     K.sign.map(([pid,name])=>`<button class="btn sm" data-cvjk="${esc(pid)}">${esc(name)} · take off the crew</button>`).join('')+K.L.map(([pid,name])=>`<button class="btn sm" data-cvjk="${esc(pid)}">${esc(name)} (aboard) · put ashore</button>`).join('')+'</div>'}
   return h}
-{RDOCK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(NET.cl&&S&&S.player&&S.player.docked&&dockTab==='home'){const B=$('dBody'),h=cvjcDockHtml();if(B&&h&&!B.querySelector('[data-cvjbox]'))B.insertAdjacentHTML('beforeend',`<div data-cvjbox="1">${h}</div>`)}}catch(err){console.error(err)}return r},'1865_cvjoincrew');}
+{RDOCK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(NET.cl&&S&&S.player&&S.player.docked&&dockTab==='home'){const B=$('dBody'),h=cvjcDockHtml();if(B&&h&&!B.querySelector('[data-cvjbox]'))B.insertAdjacentHTML('beforeend',`<div data-cvjbox="1">${h}</div>`)}}catch(err){console.error(err)}return r},'1880_cvjoincrew');}
 addEventListener('click',ev=>{try{const b=ev.target&&ev.target.closest&&ev.target.closest('[data-cvj],[data-cvjk]');if(!b||!NET.cl)return;ev.preventDefault();ev.stopPropagation();
   if(b.hasAttribute('data-cvj'))netSend({t:'cvjoin',own:b.getAttribute('data-cvj')});else netSend({t:'cvcrewkick',pid:b.getAttribute('data-cvjk')});dockErr='Working…'}catch(err){console.error(err)}},true);
 // the corvette's console, Crew tab: crew by name in their seats, riders, and Put ashore

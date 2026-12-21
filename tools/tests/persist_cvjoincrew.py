@@ -1,4 +1,4 @@
-# Pilots crew a friend's corvette on the galaxy server (src/persist/1865_cvjoincrew.js; Matt, 20 Dec 2026). Two guests docked
+# Pilots crew a friend's corvette on the galaxy server (src/persist/1880_cvjoincrew.js; Matt, 20 Dec 2026). Two guests docked
 # at one station: the first in a corvette with a Weapons Bay, a Payload Bay and a Hangar Bay. The second sees "Join <pilot>'s
 # crew" on the dock's Home tab and clicks it; the first launches and the second goes with them, into the Weapons Bay seat. Their
 # shots are fired on the server from that seat (the corvette's Hold Fire keeps its AI gunners quiet, so every round is the

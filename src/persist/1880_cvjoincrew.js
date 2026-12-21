@@ -65,7 +65,7 @@ function cvjcFire(dt){if(!NET.host||!MP.cvcrew||!W)return;for(const pid in MP.cv
     const k=cvSeatable(O,R.i),t=k&&cvjcTaken(R.own,R.i,pid);if(!k||t){const was=R.i;R.i=cvjcNext(R.own,pid,-1);if(t==='owner')netMsg(pid,'flash',`${O.name||'The pilot'} took socket ${was+1}'s seat: ${R.i>=0?`you move to socket ${R.i+1}`:'you ride along'}.`,false);cvjcTell(R.own);continue}
     const u=MP.ginp&&MP.ginp[pid],G=R.G;G.i=R.i;G.k=k;G.alt=!!R.alt;if(u){G.yaw=+u.yaw||0;G.pitch=clamp(+u.pitch||0,-1.4,1.4)}const f=!!(u&&u.f&&performance.now()-u.at<600);
     runAs(R.own,()=>cvgLend(e,O,()=>{const ks=keys.Space,ml=mouse.l,fl=flash;keys.Space=f;mouse.l=false;flash=(t2,b)=>{netMsg(pid,'flash',t2,!!b)};try{cvSeatFire(e,G,dt)}finally{keys.Space=ks;mouse.l=ml;flash=fl}}))}}
-{WORLD_H.on(null,o=>function(dt){const r=o.apply(this,arguments);try{cvjcFire(dt)}catch(err){if(!CVJC.err)CVJC.err=console.error(err)||1}return r},'1865_cvjoincrew');}
+{WORLD_H.on(null,o=>function(dt){const r=o.apply(this,arguments);try{cvjcFire(dt)}catch(err){if(!CVJC.err)CVJC.err=console.error(err)||1}return r},'1880_cvjoincrew');}
 // the server's messages: join or leave a crew, change seats or guns, put a crew member ashore
 {const o=hostRecv;hostRecv=function(L,m){if(m&&(m.t==='cvjoin'||m.t==='cvcrew'||m.t==='cvcrewkick')){try{const c=MP.cl[L.peer],pid=c&&c.ready&&c.pid,P=pid&&S.pilots[pid];if(!P)return;
     if(m.t==='cvjoin'){const own=String(m.own||'');if(!own){delete P.cvCrewFor;send(L,{t:'cvjr',msg:'✓ Off the crew list.'})}
@@ -125,7 +125,7 @@ function cvjcDockHtml(){let h='';const J=MP.cvjl,K=MP.cvcls;
   if(S.player.cls==='corvette'&&K&&(K.sign.length||K.L.length)){h+=`<div class="h3" style="margin-top:22px">Your corvette's crew</div><div class="note" style="margin-bottom:8px">Pilots who signed on go with you when you launch, into your free gunner's seats.</div><div class="act" style="flex-wrap:wrap;gap:6px">`+
     K.sign.map(([pid,name])=>`<button class="btn sm" data-cvjk="${esc(pid)}">${esc(name)} · take off the crew</button>`).join('')+K.L.map(([pid,name])=>`<button class="btn sm" data-cvjk="${esc(pid)}">${esc(name)} (aboard) · put ashore</button>`).join('')+'</div>'}
   return h}
-{RDOCK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(NET.cl&&S&&S.player&&S.player.docked&&dockTab==='home'){const B=$('dBody'),h=cvjcDockHtml();if(B&&h&&!B.querySelector('[data-cvjbox]'))B.insertAdjacentHTML('beforeend',`<div data-cvjbox="1">${h}</div>`)}}catch(err){console.error(err)}return r},'1865_cvjoincrew');}
+{RDOCK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(NET.cl&&S&&S.player&&S.player.docked&&dockTab==='home'){const B=$('dBody'),h=cvjcDockHtml();if(B&&h&&!B.querySelector('[data-cvjbox]'))B.insertAdjacentHTML('beforeend',`<div data-cvjbox="1">${h}</div>`)}}catch(err){console.error(err)}return r},'1880_cvjoincrew');}
 addEventListener('click',ev=>{try{const b=ev.target&&ev.target.closest&&ev.target.closest('[data-cvj],[data-cvjk]');if(!b||!NET.cl)return;ev.preventDefault();ev.stopPropagation();
   if(b.hasAttribute('data-cvj'))netSend({t:'cvjoin',own:b.getAttribute('data-cvj')});else netSend({t:'cvcrewkick',pid:b.getAttribute('data-cvjk')});dockErr='Working…'}catch(err){console.error(err)}},true);
 // the corvette's console, Crew tab: crew by name in their seats, riders, and Put ashore
