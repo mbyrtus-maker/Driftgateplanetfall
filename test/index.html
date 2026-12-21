@@ -41164,7 +41164,7 @@ function fwDraw(H,rel,t){const Pl=H.Pl;if(!Pl||!Pl.props)return;if(!Pl._fw||Pl._
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'98bd6b0fe0',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'9fd3e94172',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
@@ -53116,9 +53116,18 @@ const rrmU=(P,k)=>P.u[k]||P.u[k+'[0]'];
 function rrmQ(){return RRM.on&&!RGX.srv?RRM.Q[RGX.q]||null:null}
 // ---- as a room is built: its lamps are kept for the per-pixel pools (and baked in at a lower strength), and the faces that are
 // the room's own floors, ceilings and walls get a doubled normal, which the shader reads (lighting uses the normal's direction only)
-function rrmTag(d,P){let n=0;const L=[];if(P&&P.rooms)for(const k in P.rooms){const R=P.rooms[k];if(R&&R.x1>R.x0&&R.z1>R.z0)L.push(R)}
+// Beds and other furniture are never the room's own surface (Matt, 21 Dec 2026: "The bed is made of metal?"): a bed's frame
+// and mattress tops are over 1.4 m both ways, so the size rule below took them for floor and drew deck boards on them. EX: the
+// boxes ([x0,x1,z0,z1,y0,y1]) of the beds, bunks and seating in the room being built; a face whose middle is inside one is left alone.
+// RRM.soft=0 marks them as before (for a before-and-after).
+const RRM_SOFT=new Set(['bed','bunk','sofa','booth','bench','table','longtable','desk','bar']);
+function rrmSoftBoxes(P){const E=[];for(const p of(P&&P.props)||[]){if(!RRM_SOFT.has(p.k))continue;const y=p.y||0;for(const b of iwPropBoxes(p))E.push([b[0]-.15,b[1]+.15,b[2]-.15,b[3]+.15,y+.05,y+2.5])}return E}
+function rrmBedBox(x,z,y,h){return[x-h,x+h,z-h,z+h,y+.05,y+2.2]}
+function rrmTag(d,P,EX){let n=0;const L=[];if(P&&P.rooms)for(const k in P.rooms){const R=P.rooms[k];if(R&&R.x1>R.x0&&R.z1>R.z0)L.push(R)}
+  if(RRM.soft===0)EX=[];else if(!EX)EX=rrmSoftBoxes(P);
   for(let i=0;i+29<d.length;i+=30){const nx=d[i+3],ny=d[i+4],nz=d[i+5];if(nx*nx+ny*ny+nz*nz>1.5)continue;if(d[i+9]>.3)continue;
     const x0=Math.min(d[i],d[i+10],d[i+20]),x1=Math.max(d[i],d[i+10],d[i+20]),y0=Math.min(d[i+1],d[i+11],d[i+21]),y1=Math.max(d[i+1],d[i+11],d[i+21]),z0=Math.min(d[i+2],d[i+12],d[i+22]),z1=Math.max(d[i+2],d[i+12],d[i+22]);let hit=false;
+    if(EX.length){const mx=(x0+x1)/2,my=(y0+y1)/2,mz=(z0+z1)/2;if(EX.some(e=>mx>e[0]&&mx<e[1]&&mz>e[2]&&mz<e[3]&&my>e[4]&&my<e[5]))continue}
     if(Math.abs(ny)>.99){if(y1-y0>.01)continue;const cx=(x0+x1)/2,cz=(z0+z1)/2;
       hit=x1-x0>1.4&&z1-z0>1.4;
       if(!hit)for(const R of L){if(cx<R.x0-.3||cx>R.x1+.3||cz<R.z0-.3||cz>R.z1+.3)continue;if(ny>0?Math.abs(y0-R.y)<.009:Math.abs(y0-(R.y+R.h))<.02){hit=true;break}}}
@@ -53128,13 +53137,13 @@ function rrmTag(d,P){let n=0;const L=[];if(P&&P.rooms)for(const k in P.rooms){co
     if(hit){for(let j=0;j<3;j++){const o=i+j*10;d[o+3]*=2;d[o+4]*=2;d[o+5]*=2}n++}}
   return n}
 {const o=lrBake;lrBake=function(d,glow,amb){const Q=rrmQ();if(!Q||!RRM.bld)return o.apply(this,arguments);
-  try{RRM.bld.glow=(glow||[]).map(L=>[L[0],L[1],L[2],L[3]?[L[3][0],L[3][1],L[3][2]]:[1,1,1],L[4]||0,L[5]||1]);RRM.bld.tags=rrmTag(d,RRM.bld.P);RRM.cnt.tag+=RRM.bld.tags}catch(e){RRM.err='build: '+String(e&&e.message||e);return o.apply(this,arguments)}
+  try{RRM.bld.glow=(glow||[]).map(L=>[L[0],L[1],L[2],L[3]?[L[3][0],L[3][1],L[3][2]]:[1,1,1],L[4]||0,L[5]||1]);RRM.bld.tags=rrmTag(d,RRM.bld.P,RRM.bld.ex);RRM.cnt.tag+=RRM.bld.tags}catch(e){RRM.err='build: '+String(e&&e.message||e);return o.apply(this,arguments)}
   return o.call(this,d,(glow||[]).map(L=>{const M=L.slice();M[4]=(L[4]||0)*RRM.bake;return M}),amb)}}
 function rrmBuilt(rm){const B=RRM.bld;RRM.bld=null;if(rm&&B&&B.glow){rm._rr={glow:B.glow,tags:B.tags>0,P:B.P};RRM.cnt.build++}return rm}
 {const o=iwBuild;iwBuild=function(P){RRM.bld=rrmQ()?{P}:null;try{return rrmBuilt(o.apply(this,arguments))}finally{RRM.bld=null}}}
-{const o=lrBuild;lrBuild=function(){RRM.bld=rrmQ()?{P:null}:null;try{return rrmBuilt(o.apply(this,arguments))}finally{RRM.bld=null}}}
+{const o=lrBuild;lrBuild=function(Pl){RRM.bld=rrmQ()?{P:null,ex:Pl&&Pl.bed?[rrmBedBox(Pl.bed.x,Pl.bed.z,Pl.bed.y===undefined?Pl.F||0:Pl.bed.y,1.35)]:[]}:null;try{return rrmBuilt(o.apply(this,arguments))}finally{RRM.bld=null}}}
 // the hotel room has no lamp list of its own: its big flat faces are marked as the room's surfaces after it is built
-{const o=htBuild;htBuild=function(){const rm=o.apply(this,arguments);try{if(rrmQ()&&rm&&rm.data&&rm.buf&&!rm._rr){const n=rrmTag(rm.data,null);if(n){G.bindBuffer(G.ARRAY_BUFFER,rm.buf);G.bufferSubData(G.ARRAY_BUFFER,0,rm.data);curMesh=null}rm._rr={glow:[],tags:n>0,P:null};RRM.cnt.tag+=n}}catch(e){RRM.err='hotel build: '+String(e&&e.message||e)}return rm}}
+{const o=htBuild;htBuild=function(li){const rm=o.apply(this,arguments);try{if(rrmQ()&&rm&&rm.data&&rm.buf&&!rm._rr){const b=HT_LAY[li]&&HT_LAY[li].bed,n=rrmTag(rm.data,null,b?[rrmBedBox(b.x,b.z,HTL.F2,1.35)]:[]);if(n){G.bindBuffer(G.ARRAY_BUFFER,rm.buf);G.bufferSubData(G.ARRAY_BUFFER,0,rm.data);curMesh=null}rm._rr={glow:[],tags:n>0,P:null};RRM.cnt.tag+=n}}catch(e){RRM.err='hotel build: '+String(e&&e.message||e)}return rm}}
 // a change between Low and the others rebuilds the room you stand in (the bake and the marks differ)
 {const o=rgxSetQ;rgxSetQ=function(q){const a=RGX.q==='low';const r=o.apply(this,arguments);try{if(a!==(RGX.q==='low')){if(typeof LR!=='undefined'&&LR)LR.rm=null;if(typeof HT!=='undefined'&&HT)HT.rm=null}}catch(e){}return r}}
 // ---- which look a place takes
