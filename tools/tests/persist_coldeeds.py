@@ -1,5 +1,5 @@
 # A deed broker at a colony you can buy, for a guest on the galaxy server (Matt, 21 Dec 2026: "There should just be a deeds
-# person at the colony like there is in stations"; src/persist/1955_coldeeds.js).
+# person at the colony like there is in stations"; src/persist/1958_coldeeds.js).
 #  - A power's colony has a Deed broker on foot; landed there, its colony walk places him; his panel sells this colony with a live
 #    Buy where the guest holds the system's base, and locked, saying why, where they don't.
 #  - Buy from him, landed at the colony: the server sells it (cobuy's price and rules), the price leaves the company treasury.
