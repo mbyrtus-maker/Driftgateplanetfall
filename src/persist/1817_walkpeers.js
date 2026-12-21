@@ -23,17 +23,25 @@ function wprAnchor(Pl,room){if(!Pl||room==null||!Pl.zones)return null;const c=Pl
   return c.m[room]=x0<x1&&z0<z1?[x0,x1-x0,z0,z1-z0]:null}
 // ---- the guest: send where it stands, draw the others
 function wprSend(H,dt){H.wpT=(H.wpT||0)-dt;if(H.wpT>0)return;H.wpT=1/WPR.hz;if(!MP.host||!MP.host.open)return;
-  const r2=v=>Math.round(v*100)/100;try{const m={t:'wpos',k:wprKey(H),x:r2(H.x),y:r2(H.y||0),z:r2(H.z),yaw:r2(H.yaw||0)},A=wprAnchor(H.Pl,H.room);if(A){const r4=v=>Math.round(v*1e4)/1e4;m.r=String(H.room);m.rx=r4((H.x-A[0])/A[1]);m.rz=r4((H.z-A[2])/A[3])}send(MP.host,m)}catch(e){}}
+  const r2=v=>Math.round(v*100)/100;try{
+    // (21 Dec 2026) sitting or lying (1898_furseats.js): the seat's place and the way it faces, and the pose
+    const pp=typeof furPeerPose==='function'?furPeerPose(H):null,X=pp?pp.x:H.x,Z=pp?pp.z:H.z;
+    const m={t:'wpos',k:wprKey(H),x:r2(X),y:r2(H.y||0),z:r2(Z),yaw:r2(pp?pp.yaw:H.yaw||0)},A=wprAnchor(H.Pl,H.room);if(A){const r4=v=>Math.round(v*1e4)/1e4;m.r=String(H.room);m.rx=r4((X-A[0])/A[1]);m.rz=r4((Z-A[2])/A[3])}
+    if(pp){m.ps=pp.ps;m.sy=pp.sy;if(pp.up)m.up=1}send(MP.host,m)}catch(e){}}
 function wprApply(m){const H=LR;if(!wprSite(H))return;if(m.k!==wprKey(H)){H.wpk=null;return}H.wpk={at:performance.now(),p:m.p||[]}}
 function wprLive(H,dt){const now=performance.now(),W0=H.wpw||(H.wpw={}),live=H.wpk&&now-H.wpk.at<WPR.stale*1000?H.wpk.p:[],seen={};
-  for(const r of live){let[pid,name,x,y,z,yaw,rm,rx,rz]=r;const A=rm!=null&&typeof rx==='number'&&typeof rz==='number'?wprAnchor(H.Pl,rm):null;if(A){x=A[0]+rx*A[1];z=A[2]+rz*A[3]}if(typeof x!=='number'||!isFinite(x)||!isFinite(z))continue;const f=lrFloorAt(H.Pl,x,z,y||0);if(!f)continue;seen[pid]=1;
+  for(const r of live){let[pid,name,x,y,z,yaw,rm,rx,rz,ps,sy,up]=r;const A=rm!=null&&typeof rx==='number'&&typeof rz==='number'?wprAnchor(H.Pl,rm):null;if(A){x=A[0]+rx*A[1];z=A[2]+rz*A[3]}if(typeof x!=='number'||!isFinite(x)||!isFinite(z))continue;const f=lrFloorAt(H.Pl,x,z,y||0);if(!f)continue;seen[pid]=1;
     let n=W0[pid];if(!n){let col=[.7,.8,.9];try{col=hexRGB(coCol(pid))}catch(e){}n=W0[pid]={pid,x,z,y:f.y,yaw,name:String(name||'pilot'),sub:'pilot',tint:mixC(col,[.8,.8,.8],.4),room:f.room,walker:1}}
-    n.tx=x;n.tz=z;n.ty=f.y;n.tyaw=yaw;n.room=f.room;n.name=String(name||n.name)}
+    // a pilot sitting (ps 1) or lying (ps 2) on a seat sy m over the floor: the seated loop holds the hips .54 m over the body's
+    // root, a body laid on its back lies .11 m over the mattress
+    ps=ps===1||ps===2?ps:0;sy=typeof sy==='number'&&isFinite(sy)?clamp(sy,0,3):0;n.ps=ps;n.sy=sy;n.up=up?1:0;
+    n.tx=x;n.tz=z;n.ty=f.y+(ps===1?sy-.54:ps===2?sy+.11:0);n.tyaw=yaw;n.room=f.room;n.name=String(name||n.name)}
   for(const pid in W0)if(!seen[pid])delete W0[pid];
   const k=Math.min(1,dt*WPR.lerp);
   for(const pid in W0){const n=W0[pid],ox=n.x,oz=n.z;n.x+=(n.tx-n.x)*k;n.z+=(n.tz-n.z)*k;if(Math.abs(n.ty-n.y)>1.5)n.y=n.ty;else n.y+=(n.ty-n.y)*k;
     n.yaw+=Math.atan2(Math.sin(n.tyaw-n.yaw),Math.cos(n.tyaw-n.yaw))*k;
-    const v=dt>0?Math.hypot(n.x-ox,n.z-oz)/dt:0,mv=v>WPR.moveV||Math.hypot(n.tx-n.x,n.tz-n.z)>.25;if(n.fig)n.fig.act=mv?'walk':'idle'}
+    const v=dt>0?Math.hypot(n.x-ox,n.z-oz)/dt:0,mv=v>WPR.moveV||Math.hypot(n.tx-n.x,n.tz-n.z)>.25;
+    if(n.fig){if(n.ps&&!mv){n.fig.act=n.ps===1?'sit':'lie';n.fig.sit=n.ps===1}else{n.fig.act=mv?'walk':'idle';n.fig.sit=false}}}
   // the guest list: the site's own (pilots in the menu, at the guest spots) without anyone walking, then the walkers
   const names=new Set(Object.values(W0).map(n=>n.name));
   const base=(H.guests||[]).filter(g=>!g.walker&&!names.has(g.name));H.guests=base.concat(Object.values(W0))}
@@ -45,8 +53,9 @@ function wprAt(P,k){if(!P||!P.docked||typeof k!=='string')return false;const a=k
   if(a[0]==='col')return P.docked==='col'&&String(P.colId)===a[1];return false}
 function wprHost(c,m){const P=S.pilots&&S.pilots[c.pid];if(!P)return;const n=v=>typeof v==='number'&&isFinite(v)&&Math.abs(v)<5000;
   if(!wprAt(P,m.k)||!n(m.x)||!n(m.z)){delete(MP.wpos||{})[c.pid];return}
-  const now=performance.now(),Wp=MP.wpos||(MP.wpos={});Wp[c.pid]={k:m.k,x:m.x,y:n(m.y)?m.y:0,z:m.z,yaw:n(m.yaw)?m.yaw:0,at:now,r:typeof m.r==='string'&&n(m.rx)&&n(m.rz)?m.r.slice(0,24):null,rx:m.rx,rz:m.rz};
+  const now=performance.now(),Wp=MP.wpos||(MP.wpos={});Wp[c.pid]={k:m.k,x:m.x,y:n(m.y)?m.y:0,z:m.z,yaw:n(m.yaw)?m.yaw:0,at:now,r:typeof m.r==='string'&&n(m.rx)&&n(m.rz)?m.r.slice(0,24):null,rx:m.rx,rz:m.rz,
+    ps:m.ps===1||m.ps===2?m.ps:0,sy:n(m.sy)?clamp(m.sy,0,3):0,up:m.up?1:0};
   const p=[];for(const pid in Wp){if(pid===c.pid)continue;const q=Wp[pid],Q=S.pilots[pid];if(now-q.at>WPR.stale*1000||q.k!==m.k||!Q||!wprAt(Q,q.k)){if(now-q.at>WPR.stale*4000)delete Wp[pid];continue}
-    p.push(q.r?[pid,Q.name||'pilot',q.x,q.y,q.z,q.yaw,q.r,q.rx,q.rz]:[pid,Q.name||'pilot',q.x,q.y,q.z,q.yaw])}
+    const e=q.r?[pid,Q.name||'pilot',q.x,q.y,q.z,q.yaw,q.r,q.rx,q.rz]:[pid,Q.name||'pilot',q.x,q.y,q.z,q.yaw];if(q.ps){while(e.length<9)e.push(null);e.push(q.ps,q.sy,q.up)}p.push(e)}
   send(c.L,{t:'wpeers',k:m.k,p})}
 {const o=hostRecv;hostRecv=function(L,m){if(m&&m.t==='wpos'){const c=MP.cl[L.peer];if(c&&c.ready)try{wprHost(c,m)}catch(e){lrErr(e)}return}return o.apply(this,arguments)}}
