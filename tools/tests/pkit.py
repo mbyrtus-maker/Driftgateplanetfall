@@ -76,6 +76,9 @@ async def _main(body,gcls,gfac,gport,two,Kit):
   sp=await asyncio.create_subprocess_exec('node',os.path.join(ROOT,'tools','tests','sigserver.js'),str(sig),stdout=asyncio.subprocess.DEVNULL,stderr=asyncio.subprocess.DEVNULL)
   httpd=socketserver.ThreadingTCPServer(('127.0.0.1',0),functools.partial(_Q,directory=ROOT));web=httpd.server_address[1]
   threading.Thread(target=httpd.serve_forever,daemon=True).start()
+  # PK_SAVE=<a server latest.json>: the server starts on that galaxy instead of a new one
+  if os.environ.get('PK_SAVE'):
+    import shutil;d=os.path.join(data,code.lower());os.makedirs(d,exist_ok=True);shutil.copyfile(os.environ['PK_SAVE'],os.path.join(d,'latest.json'))
   srv=Srv(code,sig,data);K.srv=srv;await srv.start()
   K.H=HostShim(srv);K.Hh=srv.ev
   try:

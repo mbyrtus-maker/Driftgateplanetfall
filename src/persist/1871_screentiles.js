@@ -1,4 +1,4 @@
-//@src persist/1862_screentiles.js
+//@src persist/1871_screentiles.js
 // ============================================================ Screens on the walls no longer tear (Matt, 21 Dec 2026; persistent galaxy only)
 // Matt, with a picture of his Depot's company sign (HARBINGERS · Depot · level 2 · Cinder Reach): "causing screen tearing".
 // Every flat screen in a walk-around room (the company sign, the maps, the news, the hotel's ship board, prop screens) is drawn
