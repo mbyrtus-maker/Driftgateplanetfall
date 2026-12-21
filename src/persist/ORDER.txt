@@ -248,3 +248,4 @@
 1826_mail.js
 1841_resetname.js
 1844_kioskyield.js
+1847_ptrade.js
