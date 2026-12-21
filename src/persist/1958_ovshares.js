@@ -43,7 +43,7 @@ function ovshTurn(P){if(!ovshMode(P)||!ovCan(P)||!S.corp)return;const H=P.ovsh=P
 {const o=shOverseer;shOverseer=function(P){if(ovshMode(P))return;return o.apply(this,arguments)}}
 // a new appointment keeps the share setting
 {const o=ovSet;ovSet=function(P){const keep=P&&P.ovs?{shm:P.ovs.shm,shcap:P.ovs.shcap}:null;const r=o.apply(this,arguments);if(keep&&P.ovs){if(keep.shm)P.ovs.shm=keep.shm;if(keep.shcap)P.ovs.shcap=keep.shcap}return r}}
-{TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(!NET.cl&&S&&!S.training&&!S.unb&&S.corp)for(const P of allPilots()){if(!P||!ovshMode(P))continue;const pid=P===S.player?null:pkeyOf(P);runAs(pid,()=>ovshTurn(P))}}catch(e){console.error('ovshares',e)}return r},'1955_ovshares');}
+{TICK_H.on(null,o=>function(){const r=o.apply(this,arguments);try{if(!NET.cl&&S&&!S.training&&!S.unb&&S.corp)for(const P of allPilots()){if(!P||!ovshMode(P))continue;const pid=P===S.player?null:pkeyOf(P);runAs(pid,()=>ovshTurn(P))}}catch(e){console.error('ovshares',e)}return r},'1958_ovshares');}
 // ---- setting it (a guest's runs on the host)
 function ovshSet(P,arg){if(!ovCan(P))return'Your overseer comes with your company\'s first base.';const[m,c]=String(arg||'').split(':');
   if(!OVSH.modes.some(x=>x[0]===m))return'Pick what your overseer manages.';ovOf(P);P.ovs.shm=m;P.ovs.shcap=OVSH.caps.includes(+c)?+c:OVSH.cap0;
@@ -52,7 +52,7 @@ function ovshSet(P,arg){if(!ovCan(P))return'Your overseer comes with your compan
   if((m==='co'||m==='both')&&!coFunded(P))return m==='co'?`✓ Set, but your company's treasury isn't open yet, so ${ovName(P)} has nothing to manage until you open it (Overview).`:`✓ ${ovName(P)} manages your own shares; the company's join once its treasury is open (Overview).`;
   return`✓ ${ovName(P)} manages ${OVSH.say[m]} from now on, putting at most ${P.ovs.shcap}% of the cash in shares.`}
 CO_REMOTE.add('ovshset');
-DOCK_ACT.on(['ovshset'],o=>function(act,arg){dockErr=ovshSet(S.player,arg)},'1955_ovshares');
+DOCK_ACT.on(['ovshset'],o=>function(act,arg){dockErr=ovshSet(S.player,arg)},'1958_ovshares');
 {const o=coClick;coClick=function(act,arg){if(act==='ovshset'){const a=`${($('ovshM')||{}).value||''}:${($('ovshC')||{}).value||OVSH.cap0}`;
     if(NET.cl){netSend({t:'act',act,arg:a});coErr='Working…';renderCompany();return}dockAction(act,a);coErr=dockErr;renderCompany();return}return o.apply(this,arguments)}}
 // ---- Company → Shares: the setting and the overseer's last trades, above the table

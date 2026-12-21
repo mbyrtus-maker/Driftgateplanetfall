@@ -11062,7 +11062,7 @@ Matt: "My last corvette was destroyed and when I came back to my PC I was at one
 
 ### The overseer manages your shares, if you choose (Matt, 21 Dec 2026; persistent copy only)
 Matt: "I'd like my AI to be able to handle my Shares as well if I choose." Until now only an Innovator overseer traded shares,
-only the company's, and only while on duty (`shOverseer`, "No brand parts: maker shares instead"). `src/persist/1955_ovshares.js`
+only the company's, and only while on duty (`shOverseer`, "No brand parts: maker shares instead"). `src/persist/1958_ovshares.js`
 adds a setting at the top of Company → Shares, for any trait (`P.ovs.shm`, kept through a new appointment):
 - **Manage:** Leave them to me (the default: the old Innovator rule stands) · The company's shares (from its treasury) · My own
   shares (from your credits) · The company's and mine. **In shares, at most:** 10, 25 (default), 50 or 75% of each purse (cash plus
@@ -11079,3 +11079,10 @@ adds a setting at the top of Company → Shares, for any trait (`P.ovs.shm`, kep
   stays exact.
 Test: `tools/tests/persist_ovshares.py` (a guest through the real galaxy server, 18 checks; the only failure, "no errors", is the
 two `test/music/*.mp3` 404s the baseline has too).
+### An undeclared company holds at most 6 systems (Matt, 21 Dec 2026; persistent test copy only)
+Matt: "We should probably put a limit on what a company can own, otherwise they could buy 24 systems and then declare as a faction." An undeclared company faces none of a leading faction's pressure (the powers' truce and sieges, overreach strain, the Brood's hunt: "A leading player faction is treated as a leading power") and its bases don't count toward Ascendancy, so it could gather 24 systems quietly and declare straight onto the Ascendancy clock. Of three options (cap at 10, cap at 6, no cap but count companies as factions) Matt chose **cap at 6 until declared**, 6 being where strain starts for a declared faction (`OVR.from`).
+- A company that has not declared (neither its head nor the declared faction its pilot belongs to has `decl`) holds at most `CCAP.max` = 6 systems, counting every Depot and Station of its head and its company members.
+- At the cap, building a Depot (Depot Kit or Lair upgrade) and buying any deed are refused with the reason (the stand-in's deed buying goes through the same check).
+- A base it would take at the cap (stormed to keep, or flipped from inside) declares for the Freeport Compact instead: a rebel base, sold as a rebel deed like any other.
+- A company already past the cap keeps what it holds but adds nothing until it declares. Retaking its own fallen base is always allowed. A declared faction has no cap; a faction that loses its last Station falls back under it.
+- `src/persist/1955_cocap.js`; test `tools/tests/persist_cocap.py` (through the galaxy server). No storyline step: a refusal with its reason, not a new feature.
