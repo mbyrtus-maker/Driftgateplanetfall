@@ -258,5 +258,6 @@
 1871_screentiles.js
 1874_capjumpfx.js
 1877_swarmsnd.js
+1880_cvjoincrew.js
 1883_cmcapboard.js
 1895_cocolmem.js
