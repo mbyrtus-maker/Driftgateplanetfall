@@ -11017,3 +11017,17 @@ shelf ("Makers' parts on your own base's shelf") listed only name, maker, count 
   part (`mkVsStd`, 211_market2.js); pressing it again (Hide) closes it. It stays open through the dock's rebuilds.
 - Display only, on the pilot's own screen: the stats are worked out by setting the slot on the pilot record and putting it back
   in the same call; nothing reaches the server. Test: `tools/tests/persist_pbdetail.py` (a guest on the galaxy server).
+### Console crew type with palms down on the keys (Matt, 21 Dec 2026)
+
+Matt, of a capital's bridge crew at their console (Engineering, by its amber keys and edge strip): the hands hung limp off the near edge of the desk, palms turned in to each other, fingers drooping, wrists bent down. He sent a mixing desk and two typists as the look to have: forearms reaching forward, palms down over the keys, fingers forward and lightly arched, fingertips on the keys, wrists level, hands a little apart over the key area.
+
+**Cause.** The arms' reach (`wpIK`) only places the wrist; the hand kept the turn the sitting clip left it with (palms in). The capitals' wrist target (`BRHD.ik`, `1351_brhands.js`) was the desk's near edge, the corvette's (`CVSC.hands.keys`) was inside the key tops, and the fingers used the walk look's loose curl, so they hung.
+
+**Now** (`src/persist/1937_consolehands.js`, graphics only, persistent copy only), for everyone who types (a capital's Helm, Weapons, Engineering and Comms crew; a corvette's AI crew at any module that is not a gun):
+- The desk is read from the console as built (both slope .3 rad): the fingertips are aimed at the near key row, the wrist rides 5 cm above the key tops and 11 cm short of that spot (`CHND.up`, `CHND.back`).
+- The hand is turned palm down on the desk's slope with `ppHandTurn`, fingers up the desk, toed in a little (`CHND.toe`), the wrist a touch higher than the knuckles (`CHND.pit`).
+- The fingers are lightly arched (`CHND.curl`: base .3, middle .5 rad) and each taps in its own time (`CHND.tap`); the hands drift a little along the row.
+- The crew lean in to the desk (`CHND.cap.lean` .3 rad, `CHND.cv.lean` .14) so the elbows stay bent (arms at 80 to 95% of their length; before, a capital's arms were straight and still short). No seat, chair, solid or station moves.
+- On the corvette the hands stay outside the firing grips (32 cm either side of centre).
+
+It works by wrapping `wpPose` and `wpFingers` while `brCrewDraw` or `cvscDraw` runs (the pose is made without a reach, then leaned, reached and turned), so the hair, head-turn and build layers still apply. `CHND.on=0` gives the old hands. The firing-grip and helm-yoke poses are unchanged. Before/after sheets: `consolehands/*.png` in the project files. Checked with `tools/tests/persist_cvseatcrew.py`.
