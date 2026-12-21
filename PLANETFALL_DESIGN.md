@@ -11017,6 +11017,39 @@ shelf ("Makers' parts on your own base's shelf") listed only name, maker, count 
   part (`mkVsStd`, 211_market2.js); pressing it again (Hide) closes it. It stays open through the dock's rebuilds.
 - Display only, on the pilot's own screen: the stats are worked out by setting the slot on the pilot record and putting it back
   in the same call; nothing reaches the server. Test: `tools/tests/persist_pbdetail.py` (a guest on the galaxy server).
+### Console crew type with palms down on the keys (Matt, 21 Dec 2026)
+
+Matt, of a capital's bridge crew at their console (Engineering, by its amber keys and edge strip): the hands hung limp off the near edge of the desk, palms turned in to each other, fingers drooping, wrists bent down. He sent a mixing desk and two typists as the look to have: forearms reaching forward, palms down over the keys, fingers forward and lightly arched, fingertips on the keys, wrists level, hands a little apart over the key area.
+
+**Cause.** The arms' reach (`wpIK`) only places the wrist; the hand kept the turn the sitting clip left it with (palms in). The capitals' wrist target (`BRHD.ik`, `1351_brhands.js`) was the desk's near edge, the corvette's (`CVSC.hands.keys`) was inside the key tops, and the fingers used the walk look's loose curl, so they hung.
+
+**Now** (`src/persist/1946_consolehands.js`, graphics only, persistent copy only), for everyone who types (a capital's Helm, Weapons, Engineering and Comms crew; a corvette's AI crew at any module that is not a gun):
+- The desk is read from the console as built (both slope .3 rad): the fingertips are aimed at the near key row, the wrist rides 5 cm above the key tops and 11 cm short of that spot (`CHND.up`, `CHND.back`).
+- The hand is turned palm down on the desk's slope with `ppHandTurn`, fingers up the desk, toed in a little (`CHND.toe`), the wrist a touch higher than the knuckles (`CHND.pit`).
+- The fingers are lightly arched (`CHND.curl`: base .3, middle .5 rad) and each taps in its own time (`CHND.tap`); the hands drift a little along the row.
+- The crew lean in to the desk (`CHND.cap.lean` .3 rad, `CHND.cv.lean` .14) so the elbows stay bent (arms at 80 to 95% of their length; before, a capital's arms were straight and still short). No seat, chair, solid or station moves.
+- On the corvette the hands stay outside the firing grips (32 cm either side of centre).
+
+It works by wrapping `wpPose` and `wpFingers` while `brCrewDraw` or `cvscDraw` runs (the pose is made without a reach, then leaned, reached and turned), so the hair, head-turn and build layers still apply. `CHND.on=0` gives the old hands. The firing-grip and helm-yoke poses are unchanged. Before/after sheets: `consolehands/*.png` in the project files. Checked with `tools/tests/persist_cvseatcrew.py`.
+
+### Helm and gunner crew grip their sticks (Matt, 21 Dec 2026)
+
+Matt, after the typing hands: "This is the ones with the steering devices". He sent a hand wrapped round a flight stick (fingers round the front of the handle, thumb over the top, palm against its side) and pilots holding a yoke by its two upright handles (fingers wrapped round, thumbs up).
+
+**Cause.** The corvette's AI pilot and AI gunners (`1790_cvseatcrew.js`) had closed fists, but the reach only put the wrist at a fixed spot (`CVSC.hands.helm`, `.grip`) and the hand kept the sitting clip's turn: at the helm the palms faced down on top of the yoke's posts with the thumbs hanging, at the guns the fists sat beside the grips. The handles themselves were 5 cm square blocks, too thick for these hands to close round.
+
+**Now** (`src/persist/1949_controlgrips.js`, graphics only, persistent copy only; numbers in `CGRP`, `CGRP.on` turns the hands off):
+- **The handles are a hand's size.** The yoke's two posts are round (17 mm radius, with a guard at the foot and a lit cap), made by a wrapper on `cvBrHelm`; the gunners' twin firing grips are round (18 mm radius, a collar at the foot, the trigger moved to the far side under the forefinger, the lit button still on top), changed in `1403_cvbrgun.js`. Nothing else of either station moves. The Matron's grown helm is left.
+- **Each hand is put on its handle as built.** `ppHandTurn` turns the palm in against the handle's outer side, knuckles up the handle, fingers round its far side, thumb uppermost. The wrist is placed from the hand's own measure (where its knuckles are from the wrist, read once from the rig for each of the two bodies), so the handle lies in the fold of the closed fingers (`CGRP.back`, `CGRP.out`).
+- **Closed grip.** Fingers at 1.25 and 1.45 rad (`CGRP.curl`); the thumb's base bone is laid on a line of its own (`CGRP.thumb`): up along a yoke's post, up beside the firing grip's top button.
+- **Halcyon's helm** has a wheel round the yoke: its pilot holds the rim at 3 and 9 o'clock (`CGRP.wheel`).
+- **A little life.** The yoke's hands ride a slow steering sway (one up as the other goes down, 6 mm); a gunner's forefinger squeezes the trigger and the thumb presses now and then.
+- **The capitals' bridge has no stick**: every console (Helm included) is a keyboard desk (`capBrConsole`, `589_capbridge.js`) and the command chair is the pilot's own and empty, so capital crews keep the typing hands of `1946_consolehands.js`. The corvette's typing crew are unchanged (checked by render with `CGRP.on` 0 and 1).
+
+Previews: `/mnt/project-files/consolehands/corvette_helm_before_after.png`, `corvette_gunner_before_after.png`, `corvette_helm_halcyon_wheel_after.png`, `corvette_spine_keys_typing_unchanged.png`.
+
+### Corvette console crew: one hand on the stick, one on the keys (Matt, 21 Dec 2026)
+Matt, of the AI crew member typing at his corvette's port station: "they should have one hand on the steering yoke and one hand on the console". Every socket station is built by the one builder (`1403_cvbrgun.js`), so a station that is not a gun (Mining, Hangar, Tender, Intel, Stealth, Prospector) has the same pair of round control grips on a crossbar over its key deck as a gunner's, 0.2 m either side of the centre; the typist's palms lay on the keys outside them. Now (`src/persist/1952_keysstick.js`) the crew member at such a station holds one grip, wrapped as a gunner's hand is (palm on the handle's outer side, fingers round the far side, thumb over the top: `1949_controlgrips.js`'s hold), and types with the other hand, palm down on the keys (`1946_consolehands.js`'s hand). The spine and port crew hold the red-topped grip with the left hand and type with the right; the starboard crew mirror them (`KSTK.hand`). The typing fingers tap as before; the stick hand's forefinger eases now and then (a gunner's squeeze at 30%). The second grip stays on the station, unheld. The grips were already slimmed to a hand's size by 1940, so no mesh changes. The capitals' typists have no stick and keep both hands on the keys; the helm and the gunners are unchanged. Graphics only. `KSTK.on=0` gives the two typing hands back.
 
 ### Shortage signs read the right way round (21 Dec 2026)
 Matt: "Sign is backwards." The SOLD OUT sign over a market stall and the RATIONED boards in a shortage colony (`src/persist/1799_colfeelfx.js`) were lettered along (-fz, fx), the mirror of `iwText`'s convention (text runs along (nz, -nx) for a face looking along n, as every main-game sign does), so they read backwards from the front. Both now letter along (fz, -fx). Graphics only.
