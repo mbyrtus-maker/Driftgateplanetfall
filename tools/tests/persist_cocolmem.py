@@ -1,4 +1,4 @@
-# Company members fly their company's colours (1874_cocolmem.js; Matt, 21 Dec 2026: "Gman is not using company colors he still
+# Company members fly their company's colours (1895_cocolmem.js; Matt, 21 Dec 2026: "Gman is not using company colors he still
 # shows as independent"). Two guests on the real galaxy server: Clie owns a Cobalt company, Clue joins it as an Officer (Members,
 # no declared faction) and flies a power's hull. On Clie's screen Clue's marker is Cobalt and the tag reads the company's name in
 # place of [I]; once Clue leaves the company, Clue is [I] and neutral again.
