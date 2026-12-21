@@ -249,4 +249,5 @@
 1841_resetname.js
 1844_kioskyield.js
 1847_ptrade.js
-1850_fxclamp.js
+1850_comember_ui.js
+1853_fxclamp.js
