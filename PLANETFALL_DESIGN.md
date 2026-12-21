@@ -10913,3 +10913,9 @@ Matt: "Company desk on board the Cinder Reach depot an officer can't access it."
 - **Cause:** walking a pilot's base (`685_depotroom.js`, `drRole`) counted as officers only a pilot the owner let run the base and an Officer of the owner's declared faction. A company member of Officer rank (`S.cmem`) was a guest: the Company desk, posting desk, crew roster, Works and trading consoles, a Station's private rooms and the dock's Manage tab were shut.
 - **Now:** a company member at Officer rank or up is an officer at every base of their company, on foot and at the dock, with the officer rights 685 already gives (crews, market, jobs, fees, guards, buildings and capitals run as the owner on the server). The Company desk's "Company screen" (key 1) opens the Company screen, which runs the company for a member with no company of their own.
 
+
+### Swarm pods are heard on the galaxy server (21 Dec 2026)
+Matt: "Swarm missiles have no sound effect." On the server every pilot is a guest. A guest's swarm key (`fireSwarm`, `10_combat.js`) only sent the launch to the server and played nothing (a missile plays its whoosh beside its send), and the launch sound in `launchSwarm` played on the server alone; nor did any launch by anyone else reach a guest's ears (the guest reads an `'m'` event that nothing sends). `src/persist/1874_swarmsnd.js`:
+- A swarm has its own sound: a quick ripple of eight micro-missile hisses over a low kick, in place of two borrowed missile whooshes (Payload Bay swarm volleys too, once per volley rather than four whooshes).
+- A guest hears their own swarm at once when a pod is spent; the server tags every swarm launch (`'sws'`: source, position, time) and each guest in that system hears it at its distance, except the pilot's own key launch already heard.
+- Test: `tools/tests/persist_server_swarmsnd.js` (two guests and an AI fighter on the server).
