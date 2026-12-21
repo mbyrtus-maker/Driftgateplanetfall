@@ -41164,7 +41164,7 @@ function fwDraw(H,rel,t){const Pl=H.Pl;if(!Pl||!Pl.props)return;if(!Pl._fw||Pl._
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'e0d2a0f3df',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'8654d7f01f',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
@@ -57733,28 +57733,26 @@ function fhpCol(e){try{const k=scOwnerOf(e);if(!k)return null;const P=xPilotOfKe
 {const o=updateCamera;updateCamera=function(dt){let pc;const hide=!!(W&&W.coPadC!=null&&((typeof HT!=='undefined'&&HT)||(typeof LR!=='undefined'&&LR)));
   if(hide){pc=W.coPadC;W.coPadC=null}try{return o.apply(this,arguments)}finally{if(hide&&W&&W.coPadC==null)W.coPadC=pc}}}
 
-// ============================================================ Company members fly their company's colours (Matt, 21 Dec 2026; persistent galaxy only)
-// Matt: "Gman is not using company colors he still shows as independent." GMan joined Matt's company (Members, 1112_comembers.js,
-// as an Officer) but not a declared faction (P.fmem, 541_facjoin.js), and the colour markers (1349_shipcol.js) and Freehold hull
-// paint (1859_fhpaint.js) only knew a declared faction's founder and members, and only for a ship of the Freehold line. So a
-// company member in any other hull drew as an independent: the neutral marker colour and the [I] tag (388_tags.js).
-// Now every pilot's affiliation is worked out the same way (cmcKey): a declared faction's founder or member takes the founder's
-// colour; otherwise a company member takes the company owner's; otherwise a pilot with a company colour of their own takes it.
-// Their ships (and their drones and crews, through the same owner the markers use) are marked in that colour whatever hull
-// they fly, their tag in the contacts list and over the ship reads the company's (or faction's) name in place of [I], and a
-// Freehold hull is painted in it. A pilot with no company keeps [I] and the neutral colour. Display only: standing, who is
-// hostile to whom and every other rule are unchanged.
-// the key whose company colour a pilot's ships wear, or null
-function cmcKey(k){try{const P=xPilotOfKey(k);if(!P)return null;const F=facFounder(P);if(F)return pkeyOf(F);const me=pkeyOf(P);
-  const m=typeof cmMemberOf==='function'?cmMemberOf(me):null;if(m&&xPilotOfKey(m))return m;return me}catch(e){return null}}
-function cmcCol(key){if(!key||!S.brandOf||S.brandOf[key]==null)return null;const B=S.brands&&S.brands[S.brandOf[key]];return B&&B.col?coCol(key):null}
-function cmcName(key){try{const P=xPilotOfKey(key);return P?coName(P):null}catch(e){return null}}
-// a ship's owner as a pilot key (only ships that belong to a pilot: their own, drones, crews, capitals)
-function cmcOwnKey(e){if(!e||e.side==='pirate'||e.side==='brood'||e.indId!=null)return null;const k=scOwnerOf(e);return k&&xPilotOfKey(k)?cmcKey(k):null}
-{const o=scCol;scCol=function(e){try{const key=cmcOwnKey(e),c=cmcCol(key);if(c)return c}catch(x){}return o.apply(this,arguments)}}
-fhpCol=function(e){try{return cmcCol(cmcOwnKey(e))}catch(x){return null}};
-{const o=ctName;ctName=function(e){const n=o.apply(this,arguments);try{if(!e||e.isPlayer||e.type!=='ship')return n;const key=cmcOwnKey(e);if(!key||!cmcCol(key))return n;const c=cmcName(key);if(!c)return n;
-  return`[${c}] ${String(n).replace(/^\[[A-Z]\]\s*/,'')}`}catch(x){return n}}}
+//@src persist/1865_cmdesk.js
+// ============================================================ a company's Officers run its Depot and Station on foot (Matt, 21 Dec 2026)
+// "Company desk on board the Cinder Reach depot an officer can't access it." Persistent test copy only; builds on 1112_comembers.js,
+// 1115_coofficers.js and 1850_comember_ui.js. Walking a pilot's base (685_depotroom.js) knew only two kinds of officer: a pilot the
+// owner let run the base (baseAcc) and an Officer of the owner's declared faction (P.frank). A company member at Officer rank or up
+// (S.cmem) was a guest there: the Company desk, the posting desk, the Works and trading consoles, the Station's private rooms and
+// the dock's Manage tab were shut. Now such a member is an officer at every base of their company, on foot and at the dock, with
+// the officer's rights 685 already gives (the base's crews, market, jobs, fees, guards, buildings and capitals run as the owner on
+// the server). The Company desk's "Company screen" button (key 1) opens the Company screen, which for a member with no company of
+// their own runs the company (1850_comember_ui.js). Nothing in S changes and no goods move: the ledger is untouched.
+// the pilot's own id (the guest's own record is S.player; on the host P is the guest's record under runAs)
+function cmdMe(P){try{if(NET.cl&&(!P||P===S.player))return cmMe();return pkeyOf(P)}catch(e){return null}}
+// is P a company Officer (or up) of the base's owner?
+function cmdOfficer(R,P){try{if(!CMON()||!R||R.owner!=='player')return false;const ow=drKey(R.pid),me=cmdMe(P);return!!me&&cmoOK(ow,me)}catch(e){return false}}
+{const o=drRole;drRole=function(R,P){const r=o.apply(this,arguments);try{if(r==='guest'&&cmdOfficer(R,P||S.player))return'officer'}catch(e){console.error(e)}return r}}
+// the Company desk: the Company screen button for a company Officer
+// (the site object holds its own references to the panel functions, so its fields are wrapped)
+{const o=DR_SITE.def.panelHtml;DR_SITE.def.panelHtml=function(H,k){let h=o.apply(this,arguments);try{if(k==='desk'&&H&&H.role==='officer'&&cmdOfficer(H.R,S.player))
+    h=h.replace(/<button class="btn" type="button" disabled title="the owner's alone">Company screen · the owner's<\/button>/,`<button class="btn pri" type="button" data-lr="co">Company screen · run ${esc(cmCoName(drKey(H.R.pid)))} <kbd>1</kbd></button>`)}catch(e){console.error(e)}return h}}
+{const o=DR_SITE.def.panelKey;DR_SITE.def.panelKey=function(H,n){try{if(H&&H.panel==='desk'&&n===1&&H.role==='officer'&&cmdOfficer(H.R,S.player)){lrPanel('co');return}}catch(e){console.error(e)}return o.apply(this,arguments)}}
 
 //@src persist/1871_screentiles.js
 // ============================================================ Screens on the walls no longer tear (Matt, 21 Dec 2026; persistent galaxy only)
@@ -57787,6 +57785,29 @@ lrScreen=function(H,a,b,c0,w,h,fn){const A=lrProj(H,a[0],a[1],a[2],{}),B=lrProj(
       // lower right: p3 (sx+cw,sy+ch), p2 (sx,sy+ch), p1 (sx+cw,sy)
       tri(p3,p2,p1,sx+cw,sy+ch,(p3.x-p2.x)/cw,(p3.y-p2.y)/cw,(p3.x-p1.x)/ch,(p3.y-p1.y)/ch,sx,sy)}
   c.restore();return true};
+
+// ============================================================ Company members fly their company's colours (Matt, 21 Dec 2026; persistent galaxy only)
+// Matt: "Gman is not using company colors he still shows as independent." GMan joined Matt's company (Members, 1112_comembers.js,
+// as an Officer) but not a declared faction (P.fmem, 541_facjoin.js), and the colour markers (1349_shipcol.js) and Freehold hull
+// paint (1859_fhpaint.js) only knew a declared faction's founder and members, and only for a ship of the Freehold line. So a
+// company member in any other hull drew as an independent: the neutral marker colour and the [I] tag (388_tags.js).
+// Now every pilot's affiliation is worked out the same way (cmcKey): a declared faction's founder or member takes the founder's
+// colour; otherwise a company member takes the company owner's; otherwise a pilot with a company colour of their own takes it.
+// Their ships (and their drones and crews, through the same owner the markers use) are marked in that colour whatever hull
+// they fly, their tag in the contacts list and over the ship reads the company's (or faction's) name in place of [I], and a
+// Freehold hull is painted in it. A pilot with no company keeps [I] and the neutral colour. Display only: standing, who is
+// hostile to whom and every other rule are unchanged.
+// the key whose company colour a pilot's ships wear, or null
+function cmcKey(k){try{const P=xPilotOfKey(k);if(!P)return null;const F=facFounder(P);if(F)return pkeyOf(F);const me=pkeyOf(P);
+  const m=typeof cmMemberOf==='function'?cmMemberOf(me):null;if(m&&xPilotOfKey(m))return m;return me}catch(e){return null}}
+function cmcCol(key){if(!key||!S.brandOf||S.brandOf[key]==null)return null;const B=S.brands&&S.brands[S.brandOf[key]];return B&&B.col?coCol(key):null}
+function cmcName(key){try{const P=xPilotOfKey(key);return P?coName(P):null}catch(e){return null}}
+// a ship's owner as a pilot key (only ships that belong to a pilot: their own, drones, crews, capitals)
+function cmcOwnKey(e){if(!e||e.side==='pirate'||e.side==='brood'||e.indId!=null)return null;const k=scOwnerOf(e);return k&&xPilotOfKey(k)?cmcKey(k):null}
+{const o=scCol;scCol=function(e){try{const key=cmcOwnKey(e),c=cmcCol(key);if(c)return c}catch(x){}return o.apply(this,arguments)}}
+fhpCol=function(e){try{return cmcCol(cmcOwnKey(e))}catch(x){return null}};
+{const o=ctName;ctName=function(e){const n=o.apply(this,arguments);try{if(!e||e.isPlayer||e.type!=='ship')return n;const key=cmcOwnKey(e);if(!key||!cmcCol(key))return n;const c=cmcName(key);if(!c)return n;
+  return`[${c}] ${String(n).replace(/^\[[A-Z]\]\s*/,'')}`}catch(x){return n}}}
 
 //@src 17_main.js
 // ============================================================ main loop
