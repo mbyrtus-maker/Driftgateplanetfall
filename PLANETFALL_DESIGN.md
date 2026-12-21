@@ -11060,6 +11060,25 @@ Matt: "My last corvette was destroyed and when I came back to my PC I was at one
 - **On the pilot's screen**, an unread report opens over the dock once you are docked again (3.5 s after the death, or at your next join if it came while you were away) and stays until Close; it takes the "Hull breached" banner down with it. Read reports are remembered in the browser (`dgplanetfall.aarSeen`, `dgpftest.aarSeen` on the test copy). The map's side panel lists the last losses ("Ship losses") with a Report button; the report has Earlier / Later loss buttons.
 - Test: `DG_PERSIST=1 python3 tools/tests/persist_aar.py $PWD/test/index.html` (a guest in a Medium Fighter with cargo, shot by a Halcyon fighter and an Unbound raider on the real galaxy server). Every check passes; "no errors" fails on two 404s for page resources that also fail on main without this change.
 
+### The overseer manages your shares, if you choose (Matt, 21 Dec 2026; persistent copy only)
+Matt: "I'd like my AI to be able to handle my Shares as well if I choose." Until now only an Innovator overseer traded shares,
+only the company's, and only while on duty (`shOverseer`, "No brand parts: maker shares instead"). `src/persist/1961_ovshares.js`
+adds a setting at the top of Company → Shares, for any trait (`P.ovs.shm`, kept through a new appointment):
+- **Manage:** Leave them to me (the default: the old Innovator rule stands) · The company's shares (from its treasury) · My own
+  shares (from your credits) · The company's and mine. **In shares, at most:** 10, 25 (default), 50 or 75% of each purse (cash plus
+  shares at the selling price; `P.ovs.shcap`).
+- Once set, the overseer trades **at all times**, online or off (choosing it is the hand-over), and the Innovator's own turn
+  stands aside.
+- **Sells** at once (checked every minute) every share of a maker that is struggling, on the floor, or down 15% in six hours.
+- **Buys** every half hour up to 5 shares of the maker that rose most in six hours (over 5%) counting six hours of dividends, that
+  pays dividends and isn't struggling; at most 10 of one maker in a purse. Each turn it spends a part of the room under the cap
+  (Innovator ½, Cautious and Penny-pincher ¼, others ⅓), never below the overseer's reserve (its % of the purse's cash), nor on
+  duty below the duty's floor. It never sells because you spent cash: shares over the cap only stop the buying.
+- Every trade is a feed line and goes in the Shares screen's log (last 12, `P.ovsh.log`); on duty, in the report too.
+- Guests set it through `CO_REMOTE` (`ovshset`); the server runs the turns. Credits only move (`shBuy`/`shSell`), so the ledger
+  stays exact.
+Test: `tools/tests/persist_ovshares.py` (a guest through the real galaxy server, 18 checks; the only failure, "no errors", is the
+two `test/music/*.mp3` 404s the baseline has too).
 ### A Deed broker at every colony you can buy (Matt, 21 Dec 2026)
 Matt, landed at Glacis Reach (Varkesh's colony in Dusk Lanes, where he holds the Depot), found no way to buy it there: on the galaxy server a pilot landed at a colony that isn't theirs sees the hotel and walk cards on the Overview (`607_hotel.js`), never the colony's own screen where "Acquire this colony" lived (`1514_colacq.js`). Matt: "There should just be a deeds person at the colony like there is in stations." Now every power's or independent colony has a **Deed broker** on foot (vendor i:5, placed as the stations' broker: a storefront in the market wing, else a shop of its own, else a booth). He sells this colony only, at cobuy's price and rules (`cqBuyWhy`, `cqBuy`: you must hold the system's Depot or Station; a power asks 1.5x its worth; paid from the company treasury when open), with the reason shown when it is locked. A guest's purchase runs on the server (`vdbuy` through `1023_surfacts.js`). The base Status view's Buy (Company → Holdings) stays. Act VI's how-to names him. `src/persist/1958_coldeeds.js`; test `tools/tests/persist_coldeeds.py`.
 ### An undeclared company holds at most 6 systems (Matt, 21 Dec 2026; persistent test copy only)
