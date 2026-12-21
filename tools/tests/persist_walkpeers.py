@@ -36,6 +36,12 @@ async def body(K):
     if r['act']!='none':break
     await K.wait(500)
   K.check('drawn walking while it moves',r['act']=='walk',r)
+  # (21 Dec 2026) each screen lays the station out round its own ship (the owner's also round its stored ships), so rooms behind
+  # the hangar stand at another z on another screen: a position from a copy 100 m longer lands in this screen's own copy of the room
+  r=json.loads(await G2("""(()=>{const H=LR,Z=H.Pl.zones.find(Z=>Z.room!=='hangar'&&!Z.ramp&&Z[1]-Z[0]>4&&Z[3]-Z[2]>4);const A=wprAnchor(H.Pl,Z.room),x=(Z[0]+Z[1])/2,z=(Z[2]+Z[3])/2,y=Z.y;
+    const sv=H.wpk;H.wpk={at:performance.now(),p:[['zzfar','Far',x,y,z-100,0,Z.room,(x-A[0])/A[1],(z-A[2])/A[3]]]};H.wpw=H.wpw||{};delete H.wpw.zzfar;wprLive(H,1/30);
+    const n=H.wpw.zzfar;delete H.wpw.zzfar;H.wpk=sv;return JSON.stringify({room:Z.room,ok:!!n,tz:n&&n.tz,tx:n&&n.tx,z,x})})()"""))
+  K.check("a position from another screen's layout lands in this screen's copy of the room",r['ok'] and abs(r['tz']-r['z'])<.05 and abs(r['tx']-r['x'])<.05,r)
   # the server refuses a place the pilot is not docked at
   r=json.loads(await K.Hh("(()=>{MP.wpos=MP.wpos||{};const c=Object.values(MP.cl).find(c=>c.pid==='clipid1');const sent=[];const os=send;send=(L,m)=>{sent.push(m)};try{wprHost(c,{t:'wpos',k:'st:zz_nowhere',x:1,y:0,z:1,yaw:0})}finally{send=os}return JSON.stringify({kept:!!MP.wpos.clipid1,sent:sent.length})})()"))
   K.check('the server keeps no place for a pilot who is not docked there',not r['kept'] and r['sent']==0,r)
