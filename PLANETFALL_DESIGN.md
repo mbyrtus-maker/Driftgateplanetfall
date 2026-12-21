@@ -11018,6 +11018,8 @@ shelf ("Makers' parts on your own base's shelf") listed only name, maker, count 
 - Display only, on the pilot's own screen: the stats are worked out by setting the slot on the pilot record and putting it back
   in the same call; nothing reaches the server. Test: `tools/tests/persist_pbdetail.py` (a guest on the galaxy server).
 
+### Shortage signs read the right way round (21 Dec 2026)
+Matt: "Sign is backwards." The SOLD OUT sign over a market stall and the RATIONED boards in a shortage colony (`src/persist/1799_colfeelfx.js`) were lettered along (-fz, fx), the mirror of `iwText`'s convention (text runs along (nz, -nx) for a face looking along n, as every main-game sign does), so they read backwards from the front. Both now letter along (fz, -fx). Graphics only.
 ### After action report when your ship is destroyed (21 Dec 2026)
 Matt: "My last corvette was destroyed and when I came back to my PC I was at one of the Freeport stations, but had no idea what had occurred. Could we get some kind of After Action report if you get destroyed?" Persistent test copy only (`src/persist/1937_aar.js`).
 - **Before:** a death showed "Hull breached" for 3.2 s and a few feed lines that fade in 16 s, then the pilot woke docked at their home port (`pilotHome`: a contractor's starting Freeport). Nothing was kept, so a pilot away from the keyboard saw none of it.
