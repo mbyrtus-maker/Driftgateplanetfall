@@ -1,4 +1,4 @@
-//@src persist/1814_ptrade.js
+//@src persist/1844_ptrade.js
 // ============================================================ Trading between pilots (Matt, 20 Dec 2026; persistent galaxy only)
 // Matt: "Also need to implement the ability to trade with pilots." He chose "Together, credits anywhere": goods and parts change
 // hands only when both pilots are together (so a ship still carries them, and the economy rule holds); credits can be sent to
@@ -138,12 +138,12 @@ RDOCK_H.on(null,o=>function(){const K0=typeof FK!=='undefined'&&dockTab==='ptsha
   try{const el=$('dock'),B=$('dBody');if(el&&!el.hidden&&B&&dockTab==='ptshare'&&S&&S.player&&PTXON()){
       if(Date.now()-PTX_ASK>PTX.view){PTX_ASK=Date.now();setTimeout(()=>{try{ptSend('view')}catch(e){}},0)}
       if(!ptHold(el)||!B.querySelector('[data-ptto],[data-ptq],[data-ptcr]')){B.innerHTML=ptHtml(S.player);for(const[k,E]of K0)if(!FK.e.has(k))FK.e.set(k,E);if(typeof fkRestore==='function')fkRestore(el)}
-      if(ptErr&&$('dErr'))$('dErr').textContent=ptErr}}catch(e){console.error(e)}return r},'1814_ptrade');
+      if(ptErr&&$('dErr'))$('dErr').textContent=ptErr}}catch(e){console.error(e)}return r},'1844_ptrade');
 DOCKCLICK_H.on(null,o=>function(act,arg){if(act!=='ptd')return o.apply(this,arguments);ptErr='';dockErr='';const[op,x,y,z]=String(arg).split('|');const el=$('dBody');let a=x,b=y,c=z;
     if(op==='cr'){const i=el&&el.querySelector(`[data-ptcr="${x}"]`);b=i?i.value:0}
     if(op==='add'){const i=el&&[...el.querySelectorAll('[data-ptq]')].find(e=>e.dataset.ptq===x+':'+y);c=i?i.value:1}
     if(op==='send'){const s=el&&el.querySelector('[data-ptto]'),i=el&&el.querySelector('[data-ptsend]');a=s?s.value:'';b=i?i.value:0}
-    ptSend(op,a,b,c)},'1814_ptrade');
+    ptSend(op,a,b,c)},'1844_ptrade');
 // trades whose pilot went offline close as soon as anyone looks or acts, and when a pilot joins
 {const o=hJoin;hJoin=function(c){const r=o.apply(this,arguments);try{if(PTXON())ptClean()}catch(e){console.error(e)}return r}}
 // the storyline: Act I, where a pilot first meets other pilots (counts once; not needed while you are alone in the galaxy)

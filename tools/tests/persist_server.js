@@ -70,6 +70,12 @@ const stat=g=>g.evaluate(()=>document.getElementById('mpStat').textContent);
   ok(await until(async()=>/reset your pilot/.test(await Bp.evaluate(()=>document.body.innerText)),30000),'the pilot is told its pilot was reset');
   ok(await until(()=>gev(Bp,"localStorage.getItem('dgpftest.pid')!=='guest0002'&&!localStorage.getItem('dgpftest.tok.'+MP.code)"),10000),'its device forgets its pilot id and token');
   await ctxB.close();
+  // the same callsign joins again as a new pilot (Matt, 20 Dec 2026: refused as "already taken" by the retired pilot)
+  const ctxB2=await b.newContext();const Bn=await guest('Resetty','guest0003',{ctx:ctxB2});
+  ok(await until(()=>(out.match(/Resetty joined/g)||[]).length>=2,90000)&&!/already taken/.test(await Bn.evaluate(()=>document.body.innerText)),'a new pilot joins under the reset callsign');
+  await sleep(3000);admin('resetpilot Resetty');
+  ok(await until(async()=>/reset your pilot/.test(await Bn.evaluate(()=>document.body.innerText)),30000),'resetting that callsign again resets the new pilot, not the old record');
+  await ctxB2.close();
   admin('resetpilots');
   ok(await waitFor(/resetpilots confirm/,15000),'resetting every pilot asks for confirm');
   // 5. admin: say, kick, ban
@@ -87,8 +93,8 @@ const stat=g=>g.evaluate(()=>document.getElementById('mpStat').textContent);
   ok(pr.ban&&pr.ban.guest0001&&pr.tok.guest0001,'tokens and bans are saved in pilots.json');
   const ck=JSON.parse(fs.readFileSync(path.join(DATA,CODE,'latest.json'),'utf8'));
   ok(Object.values((ck.S||ck).pilots||{}).some(p=>p.name==='Guesty'),"the pilot is kept in the galaxy save");
-  const ret=Object.values((ck.S||ck).pilots||{}).find(p=>p.name==='Resetty');
-  ok(ret&&ret.retired,'the reset pilot is kept in the galaxy, retired');
+  const ret=Object.values((ck.S||ck).pilots||{}).filter(p=>/^Resetty/.test(p.name));
+  ok(ret.length===2&&ret.every(p=>p.retired)&&ret.some(p=>/\(reset\)/.test(p.name)),'both reset pilots are kept in the galaxy, retired, the older one renamed ('+ret.map(p=>p.name).join(', ')+')');
   // 6. reset the galaxy: archived, and a brand-new one on the same code
   srv=startServer();ok(await waitFor(/Hosting “/,180000),'the server is back');const gid0=ck.gid;
   admin('resetgalaxy');ok(await waitFor(/resetgalaxy confirm/,15000),'resetting the galaxy asks for confirm');
