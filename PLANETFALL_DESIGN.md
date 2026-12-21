@@ -10842,10 +10842,29 @@ Matt saw a huge, hard-edged white shape with a thin yellow rim on Medium and Hig
 
 **Cause.** Phase 2's muzzle flashes (`1670_gfxfx2.js`, `RFX2.mz`) live in a list that outlives the world and are stamped with the world's clock `W.t`; a flash is kept while (now − stamp) < 0.09 s and its brightness is 1 − (now − stamp)/0.09. Each system opens a new world whose clock starts at 0. A flash from any round fired in the last 90 ms before a jump (yours, a patrol's, a fight at the gate) had a stamp far ahead of the new clock, so it was never dropped and its brightness came to thousands (about 16,000 after 25 minutes in the old system). Its card, drawn at the old system's spot in the new one, lit even the faintest texels of the atlas cell's outer lobes to pure white: the lobed blob, the yellow rim where the cell fades out, and a thin line from its streak. It stayed until 120 newer rounds pushed it out. Low draws no atlas cards, so Low never showed it. Reproduced in the browser: the same shape, and the whole screen white from close by.
 
-**Fix** (`src/persist/1853_fxclamp.js`, display only): the muzzle list is cleared when the world changes or its clock goes back, and a flash stamped ahead of the clock is dropped; a particle's life is held to its own length; every effects card's colour is held to at most 4 per channel and alpha to 0..1, and a card with a non-finite position or a size over 30 km is left out. Test: `tools/tests/persist_fxclamp.py` (fails on the old build, passes now).
+**Fix** (`src/persist/1856_fxclamp.js`, display only): the muzzle list is cleared when the world changes or its clock goes back, and a flash stamped ahead of the clock is dropped; a particle's life is held to its own length; every effects card's colour is held to at most 4 per channel and alpha to 0..1, and a card with a non-finite position or a size over 30 km is left out. Test: `tools/tests/persist_fxclamp.py` (fails on the old build, passes now).
 
 
 
+
+### Character look on Pilot → Loadout (Matt, 21 Dec 2026; persistent test copy only)
+Matt: "Need to add Character look in the loadout screen so people can choose their armor color helmet color and style and
+male/female switches." Another pilot's figure used to be cast like any named stranger: male or female by a hash of their name
+and their place in the room's list (so it could change from room to room), a random shade of the company livery, a helmet on or
+off by the same hash. Pilot → Loadout now ends with a **Character look** section (`src/persist/1853_charlook.js`):
+- **Body:** male or female (the walk's two bodies).
+- **Armour colour:** one of 13 tiles (Pearl, Steel, Graphite, Black, Crimson, Orange, Gold, Olive, Forest, Teal, Cobalt, Violet,
+  Magenta). The flight suit's base, panels and pads follow it; its trim takes a little of the helmet colour.
+- **Helmet:** bare head (your hair shows), Flight, EVA, or a sealed faceplate (T, slit, chevron, split brow); a **crest** (none,
+  swept fins, horns, a tall crest: the powers' helmet marks); and the **helmet colour** (the same tiles).
+- A small drawing beside the choices shows the combination.
+
+The look is kept in the browser (`dgpftest.look.v1`) and sent to the server (`plook`), which keeps it on the pilot record
+(`S.pilots[pid].look`, so a new browser picks it up from the server) and sends every online pilot's look to everyone (`looks`,
+with each roster update). Every other pilot then sees you in it, walking (`1817_walkpeers.js`) or standing at the tavern's guest
+spots. Looks only: nobody's place, act or loadout changes; a pilot who never picks a look is drawn as before. Test:
+`tools/tests/persist_charlook.py` (two guests on the galaxy server; screenshots in the project's `charlook/` folder). Its "no
+errors" check fails on three 404s that `persist_walkpeers.py` on unchanged main shows too (not this change).
 ### Beds keep their sheets under the room look (Matt, 21 Dec 2026)
 Matt, of a hotel bed: "The bed is made of metal?" The phase 5 room look (`src/persist/1679_gfxrooms.js`) marks the room's own
 floors, walls and ceilings by their faces, and any flat face over 1.4 m both ways counted as floor. A hotel bed's frame, mattress

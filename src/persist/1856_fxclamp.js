@@ -1,4 +1,4 @@
-//@src persist/1853_fxclamp.js
+//@src persist/1856_fxclamp.js
 // ============================================================ The white blob: a muzzle flash carried across a jump (21 Dec 2026)
 // Matt, on Medium and High only, in system after system (The Wrack, Mirrorwater, Blackwater Rift, Gloam Deep, Quietwater
 // Sound, Cinder Reach): a huge hard-edged white shape with a thin yellow rim, behind rocks and ships, staying put for minutes;

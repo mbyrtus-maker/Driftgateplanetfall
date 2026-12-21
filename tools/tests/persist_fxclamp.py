@@ -1,4 +1,4 @@
-# The white blob was a muzzle flash carried across a jump (1853_fxclamp.js, 21 Dec 2026). On Medium with the art pack in:
+# The white blob was a muzzle flash carried across a jump (1856_fxclamp.js, 21 Dec 2026). On Medium with the art pack in:
 #  1. a round fired in the last moments before a jump (old clock 1,500 s on) leaves no flash in the new system, and the view
 #     from where it was fired is not white;
 #  2. a flash whose life runs past its length (any effect with a runaway brightness) is held to a sane brightness.
