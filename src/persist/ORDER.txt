@@ -270,3 +270,4 @@
 1916_pbdetail.js
 1919_platefix.js
 1934_cvnocap.js
+1937_aar.js
