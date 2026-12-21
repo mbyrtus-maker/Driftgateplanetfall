@@ -1,4 +1,4 @@
-// Swarm pods are heard on the galaxy server (Matt, 21 Dec 2026; src/persist/1874_swarmsnd.js): "Swarm missiles have no sound
+// Swarm pods are heard on the galaxy server (Matt, 21 Dec 2026; src/persist/1877_swarmsnd.js): "Swarm missiles have no sound
 // effect". Two guests in Heavy Fighters among Brood fighters. Checked on the guests' screens: the pilot who fires hears the swarm
 // at once (once, not again when the server's tag comes back); the other guest hears it from the server's tag; an AI ship's swarm
 // launched on the server reaches both. usage: NODE_PATH=<playwright's node_modules> node tools/tests/persist_server_swarmsnd.js [CHROME_PATH]
