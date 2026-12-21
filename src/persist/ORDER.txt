@@ -266,3 +266,4 @@
 1904_cmoview.js
 1907_cvjcall.js
 1910_tabsfit.js
+1913_pbdetail.js
