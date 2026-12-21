@@ -1,5 +1,5 @@
 # A guest through the real galaxy server (pkit.py): the hotel room and the colony walk from a colony's tower bay (Matt, 21 Dec
-# 2026: "Gman is unable to use the hotel. Only my pilot has been able to do" / "Just shows the hangar"; src/persist/1856_baycam.js).
+# 2026: "Gman is unable to use the hotel. Only my pilot has been able to do" / "Just shows the hangar"; src/persist/1859_baycam.js).
 # Docked at a Metropolis's Exchange bay, the bay's camera kept the view outside the tower while the room was open.
 #   python3 tools/tests/persist_hotelbay.py     (build both copies first; PK_SAVE=<a server latest.json> to use a real galaxy)
 import json,os,sys

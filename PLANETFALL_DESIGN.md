@@ -10187,6 +10187,7 @@ Matt: "I think we're ready for phase 2", then bought Binbun's Godot VFX bundle (
 The white blowout came back in Quietwater Sound after the sky guard went live: a huge solid-white shape with stepped edges behind his ship (Medium and High). It has never shown on our renderer, and the sky guard's readback of the painted sky found nothing, so the layer is not known for certain. `src/persist/1811_whiteguard.js` now watches the finished frame. Every 3 s it reads 18 rows and counts pure-white pixels. If a fifth or more of the view is pure white on two checks in a row, it turns the new graphics layers off one at a time, in this order: painted sky, bloom, planet globes, textured effects, ship plating, explosion meshes, gas clouds. The first layer whose loss clears the white stays off. The pilot is told once, the finding goes to the console (`white-out: …`, `WGD.log`), and it is remembered on that computer (`localStorage dgpftest.wguard`; `WGD.clear()` undoes it). If no single layer clears it, everything goes back and it tries again in a minute. Normal flight never trips it (checked). Test: `tools/tests/persist_whiteguard.py`. When Matt reports which layer it named, the real fix goes into that layer.
 
 ### The painted sky never turns white (Matt, 15 Dec 2026; persistent test copy only)
+*Superseded: the white blobs were not the sky; see "The white blob was a muzzle flash carried across a jump" (21 Dec 2026). The guard stays as a safety net.*
 Matt, Medium and High only: big stretches of the sky solid white with hard stepped edges following the nebula and the galactic band (The Wrack, Mirrorwater, Blackwater Rift, Gloam Deep, Dusk Lanes), ships, stations and rocks drawn in front. It is the sky picture each system paints once on the GPU (`1676_gfxplanets.js` `rskyEnsure`, 1024 by 512 on Medium, 2048 by 1024 on High; its texels are the steps). On his card parts of it came out full white; on ours the brightest texel is about 140 of 255 and none is near white (12 skies checked), so the shader's output goes bad on that driver. Not traced further: no access to his card.
 Two guards (`src/persist/1757_skyguard.js`, display only): the sky shader ends with a sanity check (a value that is not a number or out of range is drawn as empty sky; everything capped at 0.72, which the real sky never reaches), and the painted picture is checked by reading back 16 rows right after painting and every 6 s: more than 12 near-white texels paints it again, and after two tries that system uses the game's own sky for the session. Findings go to the console ("sky: …") and `SKG`. Test: `tools/tests/persist_skyguard.py`.
 
@@ -10835,6 +10836,17 @@ Matt: "I can't talk to this guy because the teleport terminal grabs the 'interac
 
 ### Mail moves to the Journal (Matt, 21 Dec 2026; persistent copy only)
 Matt: "Mail needs to be in a tab in the Journal section of the Pilot screen." Mail (see "In-game mail, and company invites a pilot without a company can see") is now the Journal's sixth tab, **Mail**, the same wherever the Journal opens: J in flight and docked (key 6 picks it), on foot, and the dock's Pilot → Journal. It is gone from the Company screen. The tab shows the unread count; the "✉ N unread" HUD chip, the Company screen's "Needs you" (Read) and the login line ("Journal (J) → Mail") open it. The Journal's sheet no longer redraws while you type a letter in it. `src/persist/1826_mail.js`; checks in `tools/tests/persist_mail.py`.
+
+### The white blob was a muzzle flash carried across a jump (Matt, 21 Dec 2026; persistent test copy only)
+Matt saw a huge, hard-edged white shape with a thin yellow rim on Medium and High, in system after system (The Wrack, Mirrorwater, Blackwater Rift, Gloam Deep, Quietwater Sound, Cinder Reach), behind rocks and ships, staying put for minutes and once filling the screen. It was not the painted sky (the sky guard and the white-out guard did not stop it; the guard needs a fifth of the screen and the blob was less).
+
+**Cause.** Phase 2's muzzle flashes (`1670_gfxfx2.js`, `RFX2.mz`) live in a list that outlives the world and are stamped with the world's clock `W.t`; a flash is kept while (now − stamp) < 0.09 s and its brightness is 1 − (now − stamp)/0.09. Each system opens a new world whose clock starts at 0. A flash from any round fired in the last 90 ms before a jump (yours, a patrol's, a fight at the gate) had a stamp far ahead of the new clock, so it was never dropped and its brightness came to thousands (about 16,000 after 25 minutes in the old system). Its card, drawn at the old system's spot in the new one, lit even the faintest texels of the atlas cell's outer lobes to pure white: the lobed blob, the yellow rim where the cell fades out, and a thin line from its streak. It stayed until 120 newer rounds pushed it out. Low draws no atlas cards, so Low never showed it. Reproduced in the browser: the same shape, and the whole screen white from close by.
+
+**Fix** (`src/persist/1856_fxclamp.js`, display only): the muzzle list is cleared when the world changes or its clock goes back, and a flash stamped ahead of the clock is dropped; a particle's life is held to its own length; every effects card's colour is held to at most 4 per channel and alpha to 0..1, and a card with a non-finite position or a size over 30 km is left out. Test: `tools/tests/persist_fxclamp.py` (fails on the old build, passes now).
+
+
+
+
 ### Character look on Pilot → Loadout (Matt, 21 Dec 2026; persistent test copy only)
 Matt: "Need to add Character look in the loadout screen so people can choose their armor color helmet color and style and
 male/female switches." Another pilot's figure used to be cast like any named stranger: male or female by a hash of their name
@@ -10880,7 +10892,7 @@ Haven's Exchange bay (a Metropolis's tower bay); the server took his 100 cr and 
 outside the tower on the bay's mouth. The cause: `652_landbays.js`'s camera layer (docked in a bay, the camera stands off the
 mouth) returns without calling the layers under it, and the hotel's camera (`607_hotel.js`) and every walk's (`679_lairroom.js`,
 the colony walk included) are under it. Matt docks at the Spaceport, which has no bay camera, so his worked. Fixed in
-`src/persist/1856_baycam.js`: while a hotel room or a walk is open, `W.coPadC` (what the bay layer checks) is hidden for the
+`src/persist/1859_baycam.js`: while a hotel room or a walk is open, `W.coPadC` (what the bay layer checks) is hidden for the
 camera call only, so the room's camera runs; Q puts you back at the dock with the bay camera as before. Not guest-specific: any
 pilot at a City's or Metropolis's Shipyard or Exchange bay hit it. Test: `tools/tests/persist_hotelbay.py` (a guest on the galaxy
 server at an Exchange bay: room, Q, colony walk); `pkit.py` now takes `PK_SAVE=<a server latest.json>` to start the server on a

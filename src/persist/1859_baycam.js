@@ -1,4 +1,4 @@
-//@src persist/1856_baycam.js
+//@src persist/1859_baycam.js
 // ==== The hotel room and the colony walk from a tower bay (Matt, 21 Dec 2026: "Gman is unable to use the hotel. Only my pilot
 // has been able to do" / "Just shows the hangar"; persistent test copy only)
 // Docked in one of a colony's tower bays (a City's or Metropolis's Shipyard or Exchange), 652_landbays.js's camera layer stands the

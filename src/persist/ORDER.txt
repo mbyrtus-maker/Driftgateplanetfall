@@ -251,4 +251,5 @@
 1847_ptrade.js
 1850_comember_ui.js
 1853_charlook.js
-1856_baycam.js
+1856_fxclamp.js
+1859_baycam.js
