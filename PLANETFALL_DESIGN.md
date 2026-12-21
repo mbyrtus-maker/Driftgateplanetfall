@@ -10947,3 +10947,14 @@ Matt: "How do pilots crew my Corvette, for example if Gman wanted to be a gunner
 
 ### Company pilots' ships draw as Freehold hulls (Matt, 21 Dec 2026; persistent copy only)
 Matt: "They should also flip to Freehold hulls." Seen by other pilots, the ship of anyone in a company (owner, member or declared faction), and their drones and crews, now draws as the Freehold line's design of its class in the company's colour, whatever power's hull it really is (`src/persist/1895_cocolmem.js`, `meshFac`). Your own ship keeps its own model on your own screen, since its cockpit and corvette bridge are built for its real line. Graphics only: stats, line and hull name are unchanged. Test: `tools/tests/persist_cocolmem.py`.
+
+### Pilots lie on bunks and sit in chairs (Matt, 21 Dec 2026; persistent test copy only)
+Matt: "Allow players to use bunks, create an animation and have them lay on them, same with desks sit in chairs etc at consoles and desks. For both helms, corvette, and all other locations." `src/persist/1898_furseats.js`.
+- **On foot everywhere** (stations, Depots, colonies, wrecks, the Lair): F at a bunk or bed lies you down; F at a table's stool, a bar stool, a sofa, bench, booth or gunner's seat sits you down. The seats come from the room's own props (`furTpl`, by prop kind, from `IW_ART`'s shapes), so every room that has the furniture has the seats. The movement is a camera path (about 0.8 s to sit, 1.5 s to lie: step over, sit on the edge, lie back looking up); F, or any walking key, gets you up the same way, back where you stood. An upper bunk is used only when the lower one is taken. Seats an NPC or another pilot is in are skipped.
+- **Desks and consoles with a chair** (a station desk, the hotel desk, the corvette's desk): you sit first, then the screen opens; closing it leaves you sitting.
+- **Other pilots see you** sitting or lying where you are (`1817_walkpeers.js` sends the pose: `ps` 1 sit, 2 lie, the seat's height).
+- **The hotel room**: the sofa, the bed and the desk chair all play the movement.
+- **A corvette**: the helm (you sit, then fly; getting up from the helm stands you out of the chair), the gunner seats (sit, then the gun; leaving stands you up), the crew deck's berths, the captain's bed, desk, armchair and window seat. The AI crew member in your seat stands aside.
+- **A capital's bridge**: the command chair and each crew console's chair (Helm, Weapons, Engineering, Comms) sit you before the console opens; closing it stands you up. The bridge crew member in that chair stands aside.
+- Seated and lying views are drawn on your own screen only; on the server only your on-foot pose is sent.
+- Test: `tools/tests/persist_furseats.py` (two guests on the galaxy server).
