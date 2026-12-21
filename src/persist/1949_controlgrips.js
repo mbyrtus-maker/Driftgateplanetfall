@@ -1,6 +1,6 @@
-//@src persist/1940_controlgrips.js
+//@src persist/1949_controlgrips.js
 // ============================================================ helm and gunner crew grip their sticks (Matt, 21 Dec 2026; persistent galaxy only)
-// Matt, after the typing hands (1937_consolehands.js): "This is the ones with the steering devices". He sent a hand wrapped
+// Matt, after the typing hands (1946_consolehands.js): "This is the ones with the steering devices". He sent a hand wrapped
 // round a flight stick (fingers round the front of the handle, thumb over the top, palm against its side) and pilots holding a
 // yoke by its two upright handles (fingers wrapped round, thumbs up). The corvette's AI pilot (the helm's yoke) and its AI
 // gunners (the twin firing grips of a Weapons or Payload Bay station) had closed fists that hung near their handles: the reach

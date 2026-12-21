@@ -1,11 +1,11 @@
-//@src persist/1943_keysstick.js
+//@src persist/1952_keysstick.js
 // ============================================================ corvette console crew: one hand on the stick, one on the keys (Matt, 21 Dec 2026; persistent galaxy only)
-// Matt, of the AI crew member typing at his corvette's port station (1937_consolehands.js put both palms on the keys, either
+// Matt, of the AI crew member typing at his corvette's port station (1946_consolehands.js put both palms on the keys, either
 // side of the station's control grips): "they should have one hand on the steering yoke and one hand on the console".
 // Every socket station is built by the one builder (1403_cvbrgun.js), so a station that is not a gun (Mining, Hangar, Tender,
 // Intel, Stealth, Prospector: the 'keys' crew of 1790_cvseatcrew.js) has the same pair of round control grips standing on
 // their crossbar over the key deck, at .2 m either side of the centre. Its crew member now holds one of them, wrapped as a
-// gunner's hand is (1940_controlgrips.js: palm on the handle's outer side, fingers round the far side, thumb over the top),
+// gunner's hand is (1949_controlgrips.js: palm on the handle's outer side, fingers round the far side, thumb over the top),
 // and types with the other hand, palm down on the keys outside the other grip (1937's hand). The spine and port crew hold
 // the red-topped grip (their left) and type with the right; the starboard crew mirror them. The typing fingers tap as before;
 // the stick hand's forefinger eases a little now and then (a gunner's squeeze, much smaller).

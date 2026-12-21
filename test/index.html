@@ -41164,7 +41164,7 @@ function fwDraw(H,rel,t){const Pl=H.Pl;if(!Pl||!Pl.props)return;if(!Pl._fw||Pl._
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'940b932dbd',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'e97e2be556',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
@@ -48147,7 +48147,7 @@ BAY.cap.dz_marshal=[{o:[0,-.2,.25],n:[0,-1,0],u:[1,0,0],w:.16,h:.085,d:.16}];
   for(let r=0;r<2;r++)for(let i=0;i<6;i++){const h=(r*6+i)%5===0,a=(i+r)%4===1;d(-.4+i*.16,.042,-.04+r*.13).box(.11,.012,.08,h?col:a?T.AM:KEY,h?hc:a?.7:.25)}
   d(0,.03,-.2).box(1.02,.02,.03,col,hc);
   f(0,.93,.47,cvRx(-.5)).box(.06,.2,.06,T.MT);f(0,1.0,.42).box(.44,.035,.035,T.DK);
-  // (21 Dec 2026, 1940_controlgrips.js) the grips are round and a hand's size, so the AI gunner's fingers close round them: a
+  // (21 Dec 2026, 1949_controlgrips.js) the grips are round and a hand's size, so the AI gunner's fingers close round them: a
   // collar at the foot, the trigger on the far side under the forefinger, the lit button on top under the thumb
   for(const s of[-1,1]){f(s*.2,1.07,.42,cvRx(-.15)).cyl(.018,.018,.17,8,T.DK);f(s*.2,1.0,.4305,cvRx(-.15)).cyl(.027,.022,.024,8,T.MT);f(s*.2,1.152,.4077,cvRx(-.15)).cyl(.021,.021,.012,8,T.MT);
     f(s*.2,1.16,.405).box(.03,.014,.03,s>0?T.RD:col,s>0?.85:hc);f(s*.2,1.1,.438,cvRx(-.15)).box(.012,.04,.012,T.MT)}
@@ -56608,7 +56608,7 @@ function cfxDress(H,P){const c=H.c;if(!c||!CFX.on)return;const M=cflMood(c),st=c
   // a sandbag wall, running along x (alongX) or z
   const sandbags=(R,x,z,len,alongX)=>{const hw=alongX?len/2:.36,hd=alongX?.36:len/2;P.so(x,z,hw,hd,R.y);P.sol[P.sol.length-1].h=1;use(x,z,len/2+.3);
     X.geo.push((g,gl,glow,fires,K)=>{const n=Math.round(len/.62);for(let r=0;r<4;r++)for(let i=0;i<n-(r%2);i++){const o=(i+.5+(r%2)*.5)/n*len-len/2;K.bx(alongX?x+o:x,R.y+.13+r*.24,alongX?z:z+o,alongX?.6:.36-(r>2?.06:0),.23,alongX?.36-(r>2?.06:0):.6,K.v([.5,.47,.4],.1),0,cvRy((K.rn()-.5)*.12))}})};
-  const board=(R,x,z,yaw,t1,t2,col)=>{use(x,z,.7);P.so(x,z,.4,.4,R.y);P.sol[P.sol.length-1].h=1.3;X.geo.push((g,gl,glow,fires,K)=>{const fx=Math.sin(yaw),fz=Math.cos(yaw),ux=-fz,uz=fx;for(const s of[-1,1])K.bx(x+fx*.14*s,R.y+.68,z+fz*.14*s,1.0,1.34,.05,[.92,.9,.84],.1,qMul(cvRy(yaw),qAxis(1,0,0,-.2*s,q0()),q0()));
+  const board=(R,x,z,yaw,t1,t2,col)=>{use(x,z,.7);P.so(x,z,.4,.4,R.y);P.sol[P.sol.length-1].h=1.3;X.geo.push((g,gl,glow,fires,K)=>{const fx=Math.sin(yaw),fz=Math.cos(yaw),ux=fz,uz=-fx;for(const s of[-1,1])K.bx(x+fx*.14*s,R.y+.68,z+fz*.14*s,1.0,1.34,.05,[.92,.9,.84],.1,qMul(cvRy(yaw),qAxis(1,0,0,-.2*s,q0()),q0()));
       iwText(g,t1,x+fx*.21,R.y+(t2?1.0:.85),z+fz*.21,ux,uz,fx,fz,.2,.86,col||[.62,.08,.06]);if(t2)iwText(g,t2,x+fx*.25,R.y+.68,z+fz*.25,ux,uz,fx,fz,.15,.86,[.1,.1,.12]);g.T=null})};
   const lamp=(R,x,z,col,k)=>{use(x,z,.5);X.geo.push((g,gl,glow,fires,K)=>{K.bx(x,R.y+.9,z,.07,1.8,.07,[.14,.14,.16]);for(const a of[0,2.1,4.2])K.bx(x+Math.cos(a)*.22,R.y+.2,z+Math.sin(a)*.22,.05,.5,.05,[.14,.14,.16],0,qMul(cvRy(-a),cvRz(.5),q0()));K.bx(x,R.y+1.88,z,.3,.22,.3,col,1);K.bx(x,R.y+2.02,z,.36,.06,.36,[.1,.1,.12]);glow.push([x,R.y+1.7,z,col,k,7])});X.fl.push({x,y:R.y+1.88,z,lamp:col})};
   // walkers: fewer of the calm ones when there is trouble
@@ -56652,7 +56652,7 @@ function cfxDress(H,P){const c=H.c;if(!c||!CFX.on)return;const M=cflMood(c),st=c
   if(M.short){const R=mk.R,line=sd=>{const L=[];let miss=0;for(let i=0;i<7+st*2&&miss<3;i++){const d=(mk.door?2.9:1.6)+i*.9,x=mk.x+mk.nx*(M.strike?1.2:1.5)+tx*sd*d+mk.nx*Math.sin(i*1.3)*.15,z=mk.z+mk.nz*(M.strike?1.2:1.5)+tz*sd*d+mk.nz*Math.sin(i*1.3)*.15;if(!free(x,z,.28,R,.1)){if(L.length)miss++;else if(i>3)break;continue}L.push([x,z])}return L};
     let sdq=1,L=line(1);const L2=line(-1);if(L2.length>L.length){L=L2;sdq=-1}L.forEach((q,n)=>folk(R,{x:q[0],z:q[1],yaw:Math.atan2(-tx*sdq,-tz*sdq)+(rn()-.5)*.3,role:'civ',act:n%4===2?'talk':'idle'}));
     for(const d of[3.2,4.4,2.6,5.6]){const x=mk.x+mk.nx*2.6-tx*sdq*d,z=mk.z+mk.nz*2.6-tz*sdq*d;if(free(x,z,.6,R,.2)){board(R,x,z,Math.atan2(mk.nx,mk.nz),'RATIONED','ONE PER HOUSEHOLD',[.1,.1,.12]);break}}
-    let nb=0;for(const p of P.props){if(p.k!=='stall'||nb>=6)continue;const fx=Math.sin(p.yaw),fz=Math.cos(p.yaw);nb++;X.geo.push((g,gl,glow,fires,K)=>{K.bx(p.x+fx*.82,p.y+1.12,p.z+fz*.82,.78,.3,.03,[.9,.88,.8],.1,cvRy(p.yaw));iwText(g,'SOLD OUT',p.x+fx*.845,p.y+1.12,p.z+fz*.845,-fz,fx,fx,fz,.13,.7,[.62,.08,.06]);g.T=null})}
+    let nb=0;for(const p of P.props){if(p.k!=='stall'||nb>=6)continue;const fx=Math.sin(p.yaw),fz=Math.cos(p.yaw);nb++;X.geo.push((g,gl,glow,fires,K)=>{K.bx(p.x+fx*.82,p.y+1.12,p.z+fz*.82,.78,.3,.03,[.9,.88,.8],.1,cvRy(p.yaw));iwText(g,'SOLD OUT',p.x+fx*.845,p.y+1.12,p.z+fz*.845,fz,-fx,fx,fz,.13,.7,[.62,.08,.06]);g.T=null})}
     if(!M.strike)P.sign(mk.x+mk.nx*1.2,4.6,mk.z+mk.nz*1.2,'Rationed',{t2:`short of ${M.short} need${M.short>1?'s':''} · queue here`,big:1,far:50,col:'#f0b24a',room:R.id})}
   // ---- a blackout: emergency lamps (the rest go out in the build, below)
   if(M.dark){for(const R of RS)for(let i=0;i<3;i++){const s=spot(R,.5);if(s)lamp(R,s[0],s[1],[1,.62,.2],.55)}X.dark=1}
@@ -58625,7 +58625,103 @@ function cvncCapNear(){const p=W&&W.player;if(!p)return null;for(const e of W.en
 // AI corvettes don't ride a capital's hull through its jump: while it spins up they keep to the order as if it weren't
 {const o=orderThink;orderThink=function(e){if(e&&e.cls==='corvette'&&!NET.cl){if(e.hullRide)e.hullRide=null;const cs=capSpin;capSpin=function(){return false};try{return o.apply(this,arguments)}finally{capSpin=cs}}return o.apply(this,arguments)}}
 
-//@src persist/1937_consolehands.js
+// ============================================================ After action report when your ship is destroyed (Matt, 21 Dec 2026)
+// Matt: "My last corvette was destroyed and when I came back to my PC I was at one of the Freeport stations, but had no idea what
+// had occurred. Could we get some kind of After Action report if you get destroyed?" Persistent test copy only.
+// Before this, a death showed "Hull breached" for 3.2 s, a few feed lines that fade in 16 s, and then the pilot woke docked at
+// their home port. A pilot away from the keyboard saw none of it.
+// Now, on the server (the host), every hit on a pilot's ship is noted on the ship (who, which side, which weapon, how much), and
+// when the ship is destroyed a report is written on the pilot (P.aarLog, the last AAR.keep, saved with the galaxy and sent with the
+// pilot's record): when and where, the ship lost, the killing blow, everyone who hit you in the fight and their share of the
+// damage, how long the fight lasted, what spilled into the wreck and how long it stays, the hull you relaunched in, any insurance
+// voucher, and where you woke up. The pilot's own screen shows the report as soon as they are docked again, and keeps showing it
+// until they close it (so it is waiting when they come back to the keyboard, or after a reload). The map's side panel lists the
+// last reports ("Ship losses") to open again.
+const AAR={keep:6,win:90,show:86400,seenKey:'dgpftest.aarSeen'};
+const AAR_KIND={laser:'lasers',kinetic:'cannon',missile:'a missile',torpedo:'a torpedo',swarm:'swarm pods',flak:'flak',capital:'capital guns',mine:'a mine',battery:'its main battery',pd:'point defence'};
+function aarSide(s){try{if(!s)return'';if(s==='brood')return'Brood';if(s==='player')return'a pilot company';return sideName(s)}catch(e){return String(s||'')}}
+// one hit on a pilot's ship: who and with what
+function aarWho(srcSide,at){const sh=at&&(at.src||(at.type==='ship'||at.type==='station'?at:null))||null;let nm='';
+  try{nm=sh?atkShip(sh):'';const C=sh&&CLASSES[sh.cls];if(C&&nm===C.name&&sh.side!=='player'){const hn=hullName(sh.side,sh.cls);if(hn&&hn!==sh.cls&&hn!==C.name)nm=`${hn} ${C.name}`}}catch(e){}if(!nm&&!srcSide)return{nm:'Unknown',side:'',key:'?'};
+  const side=(sh&&sh.side)||srcSide||'';if(!nm)nm=side==='brood'?'Brood fire':`${aarSide(side)} fire`;
+  return{nm,side,key:(sh&&(sh.id||sh.rp||sh.name))||nm}}
+function aarHull(P,cls){try{const C=CLASSES[cls],h=FAC(P.faction).hulls[cls];return h&&C&&h!==C.name?`${h} ${C.name}`:(h||(C&&C.name)||cls)}catch(e){return cls}}
+function aarHome(P){try{const h=pilotHome(P),R=S.stations[h];return R&&R.name||(DEF[h]&&DEF[h].name)||'your home port'}catch(e){return'your home port'}}
+function aarItems(o){const ks=Object.keys(o||{}).filter(k=>o[k]>0).sort((a,b)=>o[b]-o[a]);if(!ks.length)return'';
+  const t=ks.slice(0,6).map(k=>`${fmt(o[k])} ${ITEMS[k]?ITEMS[k].name:k}`).join(', ');return ks.length>6?`${t} and ${ks.length-6} more`:t}
+// note every hit on a pilot's ship (host only); the hit that kills is noted before the kill runs
+{const o=damageShip;damageShip=function(e,dmg,srcSide,at,kind){let H=null,pre=0;
+  try{if(!NET.cl&&S&&!S.training&&e&&e.alive&&!e.ghost&&(e.isPlayer||e.rp)&&dmg>0){const w=aarWho(srcSide,at),T=S.T;
+    e.aarH=(e.aarH||[]).filter(h=>T-h.T<AAR.win);pre=Math.max(0,e.hull)+Math.max(0,e.shield);
+    H={T,nm:w.nm,side:w.side,key:String(w.key),k:kind||(at&&at.kind)||'',d:null,pre};e.aarH.push(H);if(e.aarH.length>200)e.aarH.shift()}}catch(err){console.error(err)}
+  const r=o.apply(this,arguments);
+  try{if(H&&e.alive){H.d=Math.max(0,pre-(Math.max(0,e.hull)+Math.max(0,e.shield)))}}catch(err){}
+  return r}}
+// the report, written as the ship is lost
+function aarCause(p,hits){const last=hits[hits.length-1];if(last&&S.T-last.T<=4)return null;
+  try{if(W&&W.wxHere&&W.wxHere.kind==='dust')return'The dust storm wore the hull through (flying fast in dust grinds the hull down).'}catch(e){}
+  try{if(typeof pfIn==='function'&&pfIn(p))return'The pressure deep in the gas giant crushed the hull.'}catch(e){}
+  return'No weapon hit you in the last seconds: a collision or a hazard broke the hull.'}
+{const o=playerDeath;playerDeath=function(p0){if(NET.cl||!S||S.training)return o.apply(this,arguments);let B=null;
+  try{const P=S.player,p=p0||(W&&W.player),s=S.sectors[W.sid];B={P,p,s,cls:P.cls,n:s&&s.crates?s.crates.length:0,vch:P.voucher,sig:P.sigVch,cargo:Object.assign({},P.cargo||{}),sid:W.sid}}catch(e){console.error(e)}
+  const r=o.apply(this,arguments);
+  try{if(B)aarWrite(B)}catch(e){console.error(e)}
+  return r}}
+function aarWrite(B){const{P,p,s}=B,hits=((p&&p.aarH)||[]).filter(h=>S.T-h.T<AAR.win);
+  const by={};let tot=0;for(const h of hits){const d=h.d==null?h.pre:h.d;if(!(d>0))continue;tot+=d;const x=by[h.key]||(by[h.key]={nm:h.nm,side:h.side,d:0,n:0,k:{}});x.d+=d;x.n++;if(h.k)x.k[h.k]=(x.k[h.k]||0)+d}
+  const L=Object.values(by).sort((a,b)=>b.d-a.d).slice(0,6).map(x=>{const ks=Object.keys(x.k).sort((a,b)=>x.k[b]-x.k[a]);return{nm:x.nm,side:x.side,d:Math.round(x.d),n:x.n,pc:tot?Math.round(x.d/tot*100):0,w:ks.map(k=>AAR_KIND[k]||k).slice(0,2).join(', ')}});
+  const last=hits.filter(h=>(h.d==null?h.pre:h.d)>0).pop(),cause=aarCause(p,hits);
+  let crate=null;try{if(s&&s.crates&&s.crates.length>B.n){const c=s.crates[s.crates.length-1];crate={what:aarItems(c.inv),t:Math.round(invValue(c.inv)),until:c.until}}}catch(e){}
+  const lost=B.cls!==P.cls,vch=P.voucher&&P.voucher!==B.vch?P.voucher.amt:0,sig=P.sigVch&&P.sigVch!==B.sig?P.sigVch.amt:0;
+  let pos='';try{const SE=W.stationEnt;if(SE&&p){const d=Math.round(hyp(p.x-SE.x,p.y-SE.y,p.z-SE.z));pos=`${(d/1000).toFixed(1)} km from ${SE.rec&&SE.rec.name||SE.name||'the station'}`}}catch(e){}
+  const R={id:`${Math.round(S.T)}-${Math.floor(Math.random()*1e6)}`,T:S.T,sid:B.sid,sys:DEF[B.sid]?DEF[B.sid].name:B.sid,pos,ship:aarHull(P,B.cls),cls:B.cls,
+    now:lost?aarHull(P,P.cls):'',kill:last?{nm:last.nm,side:last.side,w:AAR_KIND[last.k]||last.k||''}:null,cause,
+    fight:hits.length?Math.max(1,Math.round(last?last.T-hits[0].T:0)):0,hits:hits.length,dmg:Math.round(tot),by:L,
+    cargo:aarItems(B.cargo),crate,vch:vch+sig,home:aarHome(P),insured:!!vch};
+  P.aarLog=(P.aarLog||[]).concat([R]).slice(-AAR.keep);
+  try{feed(`📋 After action report: your ${R.ship} was destroyed in ${R.sys}${R.kill?` by ${R.kill.nm}`:''}. It opens when you are docked; the map's side panel keeps the last ${AAR.keep}.`,'bad')}catch(e){}}
+// ---- the pilot's screen
+function aarSeen(){try{return JSON.parse(localStorage.getItem(AAR.seenKey)||'[]')}catch(e){return[]}}
+function aarMarkSeen(id){try{const L=aarSeen().filter(x=>x!==id);L.push(id);localStorage.setItem(AAR.seenKey,JSON.stringify(L.slice(-40)))}catch(e){}}
+function aarHtml(R){const ago=fmtT(Math.max(0,S.T-R.T)),col=s=>{try{return s&&s!=='player'?sideCol(s):'var(--ivory)'}catch(e){return'var(--ivory)'}};
+  const kv=(k,v)=>`<span>${k}</span><b style="font-weight:500">${v}</b>`;
+  let h=`<div style="font-family:var(--f-display);font-weight:800;font-size:22px;letter-spacing:.06em;color:var(--danger);text-transform:uppercase">After action report</div>`;
+  h+=`<div class="note" style="margin:2px 0 10px">Your ${esc(R.ship)} was destroyed ${ago} ago.</div><div class="kv">`;
+  h+=kv('Where',`${esc(R.sys)}${R.pos?` · ${esc(R.pos)}`:''}`);
+  h+=kv('Killing blow',R.kill?`<span style="color:${col(R.kill.side)}">${esc(R.kill.nm)}</span>${R.kill.side&&R.kill.side!=='player'?` (${esc(aarSide(R.kill.side))})`:''}${R.kill.w?` with ${esc(R.kill.w)}`:''}`:esc(R.cause||'Unknown'));
+  if(R.kill&&R.cause)h+=kv('Note',esc(R.cause));
+  h+=kv('The fight',R.hits?`${R.hits} hit${R.hits>1?'s':''} in the last ${R.fight} s, ${fmt(R.dmg)} damage to shields and hull`:'No hits recorded');
+  h+=`</div>`;
+  if(R.by&&R.by.length)h+=`<div class="h3" style="margin-top:10px">Who hit you</div><div class="tblw"><table class="t"><thead><tr><th>Ship</th><th>Side</th><th>Weapons</th><th class="r">Hits</th><th class="r">Damage</th></tr></thead><tbody>${R.by.map(x=>`<tr><td>${esc(x.nm)}</td><td style="color:${col(x.side)}">${esc(aarSide(x.side))}</td><td>${esc(x.w)}</td><td class="r">${x.n}</td><td class="r">${fmt(x.d)} · ${x.pc}%</td></tr>`).join('')}</tbody></table></div>`;
+  h+=`<div class="h3" style="margin-top:10px">What it cost</div><div class="kv">`;
+  h+=kv('Hull',R.now?`${esc(R.ship)} lost. You relaunched in a ${esc(R.now)}.`:`Your ${esc(R.ship)} was rebuilt (a starter hull is never lost).`);
+  if(R.now)h+=kv('Insurance',R.vch?`<span style="color:var(--ok)">Insured: a ${fmt(R.vch)} cr voucher toward another one waits at any shipyard.</span>`:'Not insured. A policy can be bought at a shipyard.');
+  h+=kv('Cargo lost',R.cargo?esc(R.cargo):'Hold was empty');
+  if(R.crate){const left=R.crate.until-S.T;h+=kv('Wreck salvage',`${esc(R.crate.what)} (about ${fmt(R.crate.t)} cr) ${left>0?`<span style="color:var(--amber)">drifts in ${esc(R.sys)} for ${fmtT(left)} more: fly back and scoop it.</span>`:'has drifted off.'}`)}
+  h+=kv('Woke up',`Docked at ${esc(R.home)}, your home port.`);
+  h+=`</div>`;return h}
+function aarBox(){let el=document.getElementById('aarBox');if(el)return el;el=document.createElement('div');el.id='aarBox';
+  el.style.cssText='position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:60;width:min(640px,94vw);max-height:86vh;overflow:auto;padding:18px 20px;background:rgba(10,14,24,.97);border:1px solid var(--danger);border-radius:8px;box-shadow:0 10px 40px rgba(0,0,0,.6);color:var(--ivory)';
+  el.hidden=true;document.body.appendChild(el);
+  el.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-aarbtn]');if(!b)return;ev.preventDefault();ev.stopPropagation();const k=b.getAttribute('data-aarbtn');
+    if(k==='close'){if(el.dataset.id)aarMarkSeen(el.dataset.id);el.hidden=true}else aarOpen(k)});
+  return el}
+function aarOpen(id){const L=(S&&S.player&&S.player.aarLog)||[],i=L.findIndex(x=>x.id===id);if(i<0)return;const R=L[i],el=aarBox();el.dataset.id=R.id;
+  const nav=(j,t)=>L[j]?`<button class="btn sm" type="button" data-aarbtn="${esc(L[j].id)}">${t}</button>`:'';
+  el.innerHTML=aarHtml(R)+`<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px">${nav(i-1,'‹ Earlier loss')}${nav(i+1,'Later loss ›')}<button class="btn" type="button" data-aarbtn="close">Close</button></div>`;
+  el.hidden=false;{const dm=document.getElementById('deathMsg');if(dm)dm.hidden=true}}
+// show an unread report once the pilot is docked again, or as soon as they join if it came while they were away (it also takes down the "Hull breached" banner, which on the server stays up
+// over a guest's dock: the server docks the guest at once, so the guest's own respawn, which hides it, never runs)
+function aarTick(){try{if(!S||!S.player||S.training||!running)return;const P=S.player,L=P.aarLog||[];const R=L[L.length-1];if(!R||S.T-R.T>AAR.show)return;
+  const el=document.getElementById('aarBox');if(el&&!el.hidden)return;if(!P.docked||S.T-R.T<3.5)return;if(aarSeen().includes(R.id))return;aarOpen(R.id)}catch(e){}}
+setInterval(aarTick,1000);
+// the map's side panel: the last losses, to read again
+{const o=renderMapSide;renderMapSide=function(){const r=o.apply(this,arguments);try{const L=(S&&S.player&&S.player.aarLog)||[],el=$('mapSide');
+  if(L.length&&el&&!el.querySelector('[data-aarlist]')){const d=document.createElement('div');d.setAttribute('data-aarlist','1');
+    d.innerHTML=`<div class="h3">Ship losses</div><div class="log">${L.slice().reverse().map(R=>`<div><b>${fmtT(Math.max(0,S.T-R.T))} ago</b>${esc(R.ship)} in ${esc(R.sys)}${R.kill?` · ${esc(R.kill.nm)}`:''} <button class="btn sm" type="button" data-aaropen="${esc(R.id)}">Report</button></div>`).join('')}</div>`;el.appendChild(d)}}catch(e){console.error(e)}return r}}
+document.addEventListener('click',ev=>{const b=ev.target&&ev.target.closest&&ev.target.closest('[data-aaropen]');if(!b)return;ev.preventDefault();ev.stopPropagation();aarOpen(b.getAttribute('data-aaropen'))},true);
+
+//@src persist/1946_consolehands.js
 // ============================================================ console crew type with palms down on the keys (Matt, 21 Dec 2026; persistent galaxy only)
 // Matt, of a capital's bridge crew at their console: the hands hung limp off the near edge of the desk, palms turned in to each
 // other, fingers drooping, wrists bent down, nowhere near the keys. He sent a mixing desk and two typists as the look to have:
@@ -58642,7 +58738,7 @@ function cvncCapNear(){const p=W&&W.player;if(!p)return null;for(const e of W.en
 //    a little, the wrist a touch higher than the knuckles;
 //  - the fingers are lightly arched (CHND.curl) and each one taps on its own (CHND.tap), the hands drifting along the row;
 //  - a capital's crew lean in to their desk (CHND.cap.lean), as someone working a console does; the seats stay where they are.
-// The firing grips and the helm's yoke (closed hands) are 1940_controlgrips.js's. Graphics only: no seat, solid, station or walk moves.
+// The firing grips and the helm's yoke (closed hands) are 1949_controlgrips.js's. Graphics only: no seat, solid, station or walk moves.
 const CHND={on:1,
   // the wrist above the key tops and short of the fingertips' spot (m, along the desk), the toe-in and the wrist's pitch (rad)
   up:.05,back:.11,toe:.12,pit:.16,
@@ -58692,9 +58788,9 @@ function chFingers(bd,S,u){const b=bd.b.bones,nb=WKP.nb,nt=b.length,K=WKP.fing,C
   return S}}
 {const o=wpFingers;wpFingers=function(bd,S){const F=_chF;_chF=null;if(F&&F.bd===bd&&CHND.on){try{chFingers(bd,S,F.u);return}catch(e){}}return o.apply(this,arguments)}}
 
-//@src persist/1940_controlgrips.js
+//@src persist/1949_controlgrips.js
 // ============================================================ helm and gunner crew grip their sticks (Matt, 21 Dec 2026; persistent galaxy only)
-// Matt, after the typing hands (1937_consolehands.js): "This is the ones with the steering devices". He sent a hand wrapped
+// Matt, after the typing hands (1946_consolehands.js): "This is the ones with the steering devices". He sent a hand wrapped
 // round a flight stick (fingers round the front of the handle, thumb over the top, palm against its side) and pilots holding a
 // yoke by its two upright handles (fingers wrapped round, thumbs up). The corvette's AI pilot (the helm's yoke) and its AI
 // gunners (the twin firing grips of a Weapons or Payload Bay station) had closed fists that hung near their handles: the reach
@@ -58787,14 +58883,14 @@ function cgFingers(bd,Sk,u,Fr){const b=bd.b.bones,nb=WKP.nb,nt=b.length,K=WKP.fi
   try{o.apply(this,arguments)}finally{g.box=b}
   const f=cvFr(g,[0,0,5.2],cvRy(0));for(const s of[-1,1]){f(s*.2,.845,.6).cyl(.027,.022,.022,8,T.MT);f(s*.2,.975,.6).cyl(.022,.022,.014,8,T.MT);f(s*.2,.984,.6).cyl(.012,.012,.006,6,s>0?T.AM:T.GL,.8)}}}
 
-//@src persist/1943_keysstick.js
+//@src persist/1952_keysstick.js
 // ============================================================ corvette console crew: one hand on the stick, one on the keys (Matt, 21 Dec 2026; persistent galaxy only)
-// Matt, of the AI crew member typing at his corvette's port station (1937_consolehands.js put both palms on the keys, either
+// Matt, of the AI crew member typing at his corvette's port station (1946_consolehands.js put both palms on the keys, either
 // side of the station's control grips): "they should have one hand on the steering yoke and one hand on the console".
 // Every socket station is built by the one builder (1403_cvbrgun.js), so a station that is not a gun (Mining, Hangar, Tender,
 // Intel, Stealth, Prospector: the 'keys' crew of 1790_cvseatcrew.js) has the same pair of round control grips standing on
 // their crossbar over the key deck, at .2 m either side of the centre. Its crew member now holds one of them, wrapped as a
-// gunner's hand is (1940_controlgrips.js: palm on the handle's outer side, fingers round the far side, thumb over the top),
+// gunner's hand is (1949_controlgrips.js: palm on the handle's outer side, fingers round the far side, thumb over the top),
 // and types with the other hand, palm down on the keys outside the other grip (1937's hand). The spine and port crew hold
 // the red-topped grip (their left) and type with the right; the starboard crew mirror them. The typing fingers tap as before;
 // the stick hand's forefinger eases a little now and then (a gunner's squeeze, much smaller).

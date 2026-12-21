@@ -270,6 +270,7 @@
 1916_pbdetail.js
 1919_platefix.js
 1934_cvnocap.js
-1937_consolehands.js
-1940_controlgrips.js
-1943_keysstick.js
+1937_aar.js
+1946_consolehands.js
+1949_controlgrips.js
+1952_keysstick.js

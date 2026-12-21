@@ -1,4 +1,4 @@
-//@src persist/1937_consolehands.js
+//@src persist/1946_consolehands.js
 // ============================================================ console crew type with palms down on the keys (Matt, 21 Dec 2026; persistent galaxy only)
 // Matt, of a capital's bridge crew at their console: the hands hung limp off the near edge of the desk, palms turned in to each
 // other, fingers drooping, wrists bent down, nowhere near the keys. He sent a mixing desk and two typists as the look to have:
@@ -15,7 +15,7 @@
 //    a little, the wrist a touch higher than the knuckles;
 //  - the fingers are lightly arched (CHND.curl) and each one taps on its own (CHND.tap), the hands drifting along the row;
 //  - a capital's crew lean in to their desk (CHND.cap.lean), as someone working a console does; the seats stay where they are.
-// The firing grips and the helm's yoke (closed hands) are 1940_controlgrips.js's. Graphics only: no seat, solid, station or walk moves.
+// The firing grips and the helm's yoke (closed hands) are 1949_controlgrips.js's. Graphics only: no seat, solid, station or walk moves.
 const CHND={on:1,
   // the wrist above the key tops and short of the fingertips' spot (m, along the desk), the toe-in and the wrist's pitch (rad)
   up:.05,back:.11,toe:.12,pit:.16,
