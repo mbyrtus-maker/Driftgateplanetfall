@@ -79,6 +79,11 @@ async def _main(body,gcls,gfac,gport,two,Kit):
   # PK_SAVE=<a server latest.json>: the server starts on that galaxy instead of a new one
   if os.environ.get('PK_SAVE'):
     import shutil;d=os.path.join(data,code.lower());os.makedirs(d,exist_ok=True);shutil.copyfile(os.environ['PK_SAVE'],os.path.join(d,'latest.json'))
+    pj=os.path.join(os.path.dirname(os.environ['PK_SAVE']),'pilots.json')
+    if os.path.exists(pj):shutil.copyfile(pj,os.path.join(d,'pilots.json'))
+    # the server's own pilot is the save's: its pid goes in server-pid.txt (PK_SRVPID, else the save's first srv pilot)
+    sp_=os.environ.get('PK_SRVPID') or next((k for k in json.load(open(os.environ['PK_SAVE']))['S'].get('pilots',{}) if k.startswith('srv')),'')
+    if sp_:open(os.path.join(d,'server-pid.txt'),'w').write(sp_)
   srv=Srv(code,sig,data);K.srv=srv;await srv.start()
   K.H=HostShim(srv);K.Hh=srv.ev
   try:

@@ -268,4 +268,5 @@
 1910_tabsfit.js
 1913_capcourse.js
 1916_pbdetail.js
+1919_platefix.js
 1934_cvnocap.js
