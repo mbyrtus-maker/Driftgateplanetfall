@@ -1,4 +1,4 @@
-# Corvettes never dock with capital ships (Matt, 21 Dec 2026; src/persist/1916_cvnocap.js), on the persistent test copy.
+# Corvettes never dock with capital ships (Matt, 21 Dec 2026; src/persist/1934_cvnocap.js), on the persistent test copy.
 # At a Halcyon destroyer's bay mouth: a fighter is offered the docking and the bay autopilot; a corvette is offered neither, has
 # no bay marker, and F says why; the server refuses a guest in a corvette asking to board (t:'bridge' -> nobridge); an AI fighter
 # guarding a spinning-up capital rides its hull, an AI corvette doesn't.
