@@ -41164,7 +41164,7 @@ function fwDraw(H,rel,t){const Pl=H.Pl;if(!Pl||!Pl.props)return;if(!Pl._fw||Pl._
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'76fd8d22c8',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'c44f934284',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
@@ -58074,6 +58074,39 @@ fhpCol=function(e){try{return cmcCol(cmcOwnKey(e))}catch(x){return null}};
 // line and name are unchanged.
 {const o=meshFac;meshFac=function(e){const f=o.apply(this,arguments);try{if(!e||e.type!=='ship'||e.isPlayer||!e.alive||typeof f!=='string'||f.startsWith('fhc:')||f==='brood'||f==='pirate')return f;
   const key=cmcOwnKey(e),c=cmcCol(key);if(!c)return f;const d=designOf('freehold',e.cls);if(!d||!d.m||!mdlHas(d.m))return f;return c===fhCol()?'freehold':'fhc:'+c}catch(x){return f}}}
+
+// ============================================================ your own Freehold hulls in your company's colour (21 Dec 2026; persistent galaxy only)
+// Found testing Smaggler and GMan together on a copy of the server's galaxy (Matt: "make sure they can see each other ... and
+// visuals are correct"). Smaggler owns Harbingers (Cobalt) and has not declared a faction. On GMan's screen his Yeoman corvette
+// was Cobalt (1859_fhpaint.js paints another pilot's Freehold hull in that pilot's company colour), but on his own screen it was
+// Gold: every Freehold-line ship of your own is painted in fhCol() (544_freehold.js), which knows only declared factions and
+// otherwise falls back to the first declared faction's colour or the default Gold. His crews (side 'player') were already Cobalt,
+// so his own screen mixed the two.
+// Now, for a pilot in no declared faction, fhCol() is the colour of the company they fly for: the company they joined as a member
+// (1112_comembers.js), otherwise their own company, when it has a colour. A declared faction's founder and members, and a pilot
+// with no company colour, are unchanged. The cached Freehold meshes are rebuilt when the colour changes. Graphics only: nothing
+// here touches the ledger or the server's simulation.
+function owcKey(P){try{if(!P||facFounder(P))return null;const me=pkeyOf(P),m=typeof cmMemberOf==='function'?cmMemberOf(me):null;
+  const k=m&&xPilotOfKey(m)?m:me;return S.brandOf&&S.brandOf[k]!=null?k:null}catch(e){return null}}
+{const o=fhCol;fhCol=function(){try{if(!(typeof FHP!=='undefined'&&FHP.c)&&S&&S.player){const k=owcKey(S.player);if(k)return coCol(k)}}catch(e){}return o.apply(this,arguments)}}
+// the cached Freehold meshes were painted in the old colour: drop them when it changes (a company picked, joined or left)
+const OWC={c:null};
+setInterval(()=>{try{if(!S||!S.player||typeof MESH==='undefined')return;const c=fhCol();if(c===OWC.c)return;const first=OWC.c===null;OWC.c=c;
+  if(!first)for(const k of Object.keys(MESH))if(k.includes('freehold')&&!k.includes('fhc:'))delete MESH[k]}catch(e){}},1500);
+
+// ============================================================ an Officer running the company sees their own credits, not the owner's (21 Dec 2026)
+// Found testing Smaggler and GMan together on a copy of the server's galaxy. GMan, an Officer of Smaggler's Harbingers, opens the
+// Company screen on the company (1115_coofficers.js, 1850_comember_ui.js). The screen is drawn as the owner, so its header read
+// Smaggler's own credits and Rating ("32,767 CR · RATING 5 · ...") and the AI bar (1040_overseer.js) offered GMan "Take back the
+// company" / "Let the AI run my company", which only the owner can do (the server refuses it from an Officer: 'ovfly' is not
+// one of an Officer's orders). Now, while an Officer runs the company, the header shows the Officer's own credits and the
+// company's upkeep, bases and treasury, and the AI bar names who runs the company with no button for it ("Set up the AI", an
+// Officer's order, stays). Display only: nothing in S changes.
+{const o=renderCompany;renderCompany=function(){const r=o.apply(this,arguments);try{if(typeof cmoActive!=='function'||!cmoActive()||!cmoSwapSec())return r;
+    const el=$('company');if(!el||el.hidden)return r;const sub=$('coSub');
+    if(sub)sub.textContent=sub.textContent.replace(/^[\d,.−-]+ cr · Rating \d+( · )?/,`your credits ${fmt(S.player.credits)} cr · `);
+    const bar=$('aiBar');if(bar)for(const b of bar.querySelectorAll('[data-ov="fly"],[data-ov="rgfly"]')){const s=document.createElement('span');s.className='note';s.textContent='the owner\'s choice';b.replaceWith(s)}
+  }catch(e){console.error(e)}return r}}
 
 //@src 17_main.js
 // ============================================================ main loop
