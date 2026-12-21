@@ -12,7 +12,7 @@ async def main():
     b=await p.chromium.launch(executable_path=os.environ.get('CHROME') or None,args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']);pg=await b.new_page(viewport={'width':900,'height':540});errs=[]
     pg.on('pageerror',lambda e:errs.append(str(e)))
     await pg.goto(GAME+'?name=Tester',wait_until='domcontentloaded');await pg.wait_for_function('window.__dg&&__dg.ev("MDL.ready")',timeout=90000)
-    await pg.evaluate("document.getElementById('mpName').value='Tester'");await pg.evaluate("document.getElementById('bLaunch').click()");await pg.wait_for_timeout(2000)
+    await pg.evaluate("__dg.ev('nsBlock=function(){return false}')");await pg.evaluate("document.getElementById('mpName').value='Tester'");await pg.evaluate("document.getElementById('bLaunch').click()");await pg.wait_for_timeout(2000)
     ev=lambda c:pg.evaluate('c=>__dg.ev(c)',c)
     await ev("(()=>{WGD.clear();rgxSetQ('medium');undock();WGD.every=1;return 1})()");await pg.wait_for_timeout(9000)
     s=json.loads(await ev("JSON.stringify({checks:WGD.checks,f:WGD.f,off:WGD.off,state:WGD.state,err:WGD.err||null})"));print('  normal',s)
