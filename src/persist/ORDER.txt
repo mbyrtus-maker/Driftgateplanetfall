@@ -256,4 +256,7 @@
 1862_baycam.js
 1865_cmdesk.js
 1871_screentiles.js
+1874_capjumpfx.js
+1877_swarmsnd.js
 1880_cvjoincrew.js
+1883_cmcapboard.js
