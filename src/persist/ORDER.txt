@@ -258,3 +258,4 @@
 1871_screentiles.js
 1874_capjumpfx.js
 1877_swarmsnd.js
+1883_cmcapboard.js

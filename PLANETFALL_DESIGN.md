@@ -10913,6 +10913,11 @@ Matt: "Company desk on board the Cinder Reach depot an officer can't access it."
 - **Cause:** walking a pilot's base (`685_depotroom.js`, `drRole`) counted as officers only a pilot the owner let run the base and an Officer of the owner's declared faction. A company member of Officer rank (`S.cmem`) was a guest: the Company desk, posting desk, crew roster, Works and trading consoles, a Station's private rooms and the dock's Manage tab were shut.
 - **Now:** a company member at Officer rank or up is an officer at every base of their company, on foot and at the dock, with the officer rights 685 already gives (crews, market, jobs, fees, guards, buildings and capitals run as the owner on the server). The Company desk's "Company screen" (key 1) opens the Company screen, which runs the company for a member with no company of their own.
 
+### A company's Officers board and fly its capital ships (Matt, 21 Dec 2026; persistent test copy only)
+Matt: "Also he can't board company Capital ships." `src/persist/1883_cmcapboard.js`; checks in `tools/tests/persist_comembers.py`.
+- **Cause:** boarding a capital ship knew only your own, your sworn power's and a fellow sworn pilot's: on the Officer's screen `fBoard` offered no boarding for the company's Escort, Destroyer or Carrier, and the server's `hBridge` refused it.
+- **Now:** a company member at Officer rank or up is offered "Board" close up to any of the company's capital ships, the server lets them aboard on the same distance rule (logged in the company's Recent list), and aboard they use its consoles as the owner does (any station not handed to another pilot, `crewCan`). Fleet command and building stay the owner's.
+
 
 ### A capital's jump looks like a jump, not a blast (21 Dec 2026)
 Matt: "The jump effect on capital ships looks like an explosion rather than a jump." When a capital's drive finished spinning up, `frigateThink` (`08_world.js`) fired `fxBoom(e,220,'#bfe0ff')`, the same blast a kill uses (debris sparks, boom sound, phase 1's fireball and smoke, phase 2's shockwave ring), and the server sent it to every guest as a blast; on arrival `frigArriveFx` put a flash seven ship-radii wide over the ship. Now (`src/persist/1874_capjumpfx.js`, display only):

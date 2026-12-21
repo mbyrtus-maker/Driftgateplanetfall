@@ -41164,7 +41164,7 @@ function fwDraw(H,rel,t){const Pl=H.Pl;if(!Pl||!Pl.props)return;if(!Pl._fw||Pl._
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'d0209708a6',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'1f0513e12d',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
@@ -57891,6 +57891,25 @@ function swsLaunched(e){try{if(W&&e){swsSnd(e.isPlayer?1:vAt(e));if(NET.host){co
 function swsApply(w,m){const me='p_'+NET.me,T0=m.T||0;
   for(const v of m.ev||[]){if(v[0]!=='sws')continue;if(v[1]===me&&SWS.own&&performance.now()-SWS.own<2500){SWS.own=0;continue}if(T0-(v[5]||0)>2)continue;const src=(w.pup&&w.pup[v[1]])||null;swsSnd(vAt(src||{x:v[2],y:v[3],z:v[4]}))}}
 {const o=applySnap;applySnap=function(m){const r=o.apply(this,arguments);try{const w=LW;if(w&&m&&m.sid===w.sid&&m.ev&&m.ev.length&&NET.cl)inW(w,()=>swsApply(w,m))}catch(err){swsErr(err)}return r}}
+
+//@src persist/1883_cmcapboard.js
+// ============================================================ a company's Officers board and fly its capital ships (Matt, 21 Dec 2026)
+// "Also he can't board company Capital ships." Persistent test copy only; builds on 1112_comembers.js and 1115_coofficers.js.
+// The server's boarding check (hBridge, 15_multiplayer_dev.js) let a pilot aboard only their own capital ship, or one of their sworn
+// power's (or a fellow sworn pilot's): a company Officer close up to the company's Escort, Destroyer or Carrier was refused ("You can
+// only board your own capital ship, close up."), and their own screen offered no boarding at all (fBoard knew only your own and your sworn power's ships).
+// Now a member of Officer rank or up is offered the boarding and boards any of the company's capital ships, on the same distance rule, and aboard uses its
+// consoles as the owner does (any station not handed to another pilot: crewCan). Fleet command, building and the owner's own
+// hand-overs stay as they were. Nothing in S changes but who is aboard; no goods move, the ledger is untouched.
+function ccbOK(t,pid){try{return!!(t&&t.owner&&pid&&t.owner!==pid&&CMON()&&cmoOK(t.owner,pid))}catch(e){return false}}
+{const o=hBridge;hBridge=function(c,m){try{const pid=c&&c.pid,P=pid&&S.pilots[pid],t=(S.frigates||[]).find(x=>x.id===m.id);
+    if(P&&ccbOK(t,pid)){const e=MP.rp[pid],F=t.sector===P.sector?frigEnt(t):null;if(!e||!F||d3(e,F)>F.st.radius*1.25+700){send(c.L,{t:'nobridge'});return}
+      despawnRP(pid,true);P.docked='bridge';P.bridgeId=t.id;P.limpetUsed=false;P.bslot=(+m.slot|0)&3;P.vx=P.vy=P.vz=0;delete MP.inp[pid];netRoster();
+      try{cmLog(cmCo(t.owner),`${cmName(pid)} (${CM_RANK[cmRankIn(t.owner,pid)].n}) boarded ${t.name||'a capital ship'}`);cmBroadcast()}catch(x){}return}}catch(e){console.error(e)}
+  return o.apply(this,arguments)}}
+// (the Officer's screen) the company's capital ships count as boardable, so "Board" shows close up (fBoard: myFrigNear)
+{const o=fBoard;fBoard=function(t){try{if(t&&t.owner&&NET.cl&&ccbOK(t,cmMe()))return true}catch(e){console.error(e)}return o.apply(this,arguments)}}
+{const o=crewCan;crewCan=function(t,pid,a){try{if(ccbOK(t,pid)){const st=crewStn(a),C=t.crew||{};return!(st&&C[st]&&C[st]!==pid)}}catch(e){console.error(e)}return o.apply(this,arguments)}}
 
 //@src 17_main.js
 // ============================================================ main loop
