@@ -20,3 +20,9 @@ function cmcOwnKey(e){if(!e||e.side==='pirate'||e.side==='brood'||e.indId!=null)
 fhpCol=function(e){try{return cmcCol(cmcOwnKey(e))}catch(x){return null}};
 {const o=ctName;ctName=function(e){const n=o.apply(this,arguments);try{if(!e||e.isPlayer||e.type!=='ship')return n;const key=cmcOwnKey(e);if(!key||!cmcCol(key))return n;const c=cmcName(key);if(!c)return n;
   return`[${c}] ${String(n).replace(/^\[[A-Z]\]\s*/,'')}`}catch(x){return n}}}
+// (Matt, 21 Dec 2026: "They should also flip to Freehold hulls") Seen by other pilots, a company pilot's ship (and their drones and
+// crews) draws as the Freehold line's design of its class, painted in the company's colour, whatever power's hull it is. Your own
+// ship keeps its own model on your screen (its cockpit and bridge are built for that line). Graphics only: the hull's stats,
+// line and name are unchanged.
+{const o=meshFac;meshFac=function(e){const f=o.apply(this,arguments);try{if(!e||e.type!=='ship'||e.isPlayer||!e.alive||typeof f!=='string'||f.startsWith('fhc:')||f==='brood'||f==='pirate')return f;
+  const key=cmcOwnKey(e),c=cmcCol(key);if(!c)return f;const d=designOf('freehold',e.cls);if(!d||!d.m||!mdlHas(d.m))return f;return c===fhCol()?'freehold':'fhc:'+c}catch(x){return f}}}
