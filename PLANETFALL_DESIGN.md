@@ -11059,3 +11059,23 @@ Matt: "My last corvette was destroyed and when I came back to my PC I was at one
 - **On the server**, every hit on a pilot's ship is noted on the ship for 90 s (shooter, side, weapon, damage actually taken). When the ship is destroyed (`playerDeath`, which `rpDeath` runs for a guest), a report goes on the pilot (`P.aarLog`, the last 6; saved with the galaxy and sent with the pilot's record): when and where (system, distance from its station), the ship lost, the killing blow (or, with no hit in the last 4 s, the hazard: dust storm, gas giant pressure, or "a collision or a hazard"), everyone who hit you with their weapons, hits and share of the damage, the fight's length, the cargo lost, the salvage in the wreck and how long it still drifts, the hull you relaunched in (or that a starter hull is rebuilt), any insurance voucher, and where you woke up. A feed line says a report was written.
 - **On the pilot's screen**, an unread report opens over the dock once you are docked again (3.5 s after the death, or at your next join if it came while you were away) and stays until Close; it takes the "Hull breached" banner down with it. Read reports are remembered in the browser (`dgplanetfall.aarSeen`, `dgpftest.aarSeen` on the test copy). The map's side panel lists the last losses ("Ship losses") with a Report button; the report has Earlier / Later loss buttons.
 - Test: `DG_PERSIST=1 python3 tools/tests/persist_aar.py $PWD/test/index.html` (a guest in a Medium Fighter with cargo, shot by a Halcyon fighter and an Unbound raider on the real galaxy server). Every check passes; "no errors" fails on two 404s for page resources that also fail on main without this change.
+
+### The overseer manages your shares, if you choose (Matt, 21 Dec 2026; persistent copy only)
+Matt: "I'd like my AI to be able to handle my Shares as well if I choose." Until now only an Innovator overseer traded shares,
+only the company's, and only while on duty (`shOverseer`, "No brand parts: maker shares instead"). `src/persist/1955_ovshares.js`
+adds a setting at the top of Company → Shares, for any trait (`P.ovs.shm`, kept through a new appointment):
+- **Manage:** Leave them to me (the default: the old Innovator rule stands) · The company's shares (from its treasury) · My own
+  shares (from your credits) · The company's and mine. **In shares, at most:** 10, 25 (default), 50 or 75% of each purse (cash plus
+  shares at the selling price; `P.ovs.shcap`).
+- Once set, the overseer trades **at all times**, online or off (choosing it is the hand-over), and the Innovator's own turn
+  stands aside.
+- **Sells** at once (checked every minute) every share of a maker that is struggling, on the floor, or down 15% in six hours.
+- **Buys** every half hour up to 5 shares of the maker that rose most in six hours (over 5%) counting six hours of dividends, that
+  pays dividends and isn't struggling; at most 10 of one maker in a purse. Each turn it spends a part of the room under the cap
+  (Innovator ½, Cautious and Penny-pincher ¼, others ⅓), never below the overseer's reserve (its % of the purse's cash), nor on
+  duty below the duty's floor. It never sells because you spent cash: shares over the cap only stop the buying.
+- Every trade is a feed line and goes in the Shares screen's log (last 12, `P.ovsh.log`); on duty, in the report too.
+- Guests set it through `CO_REMOTE` (`ovshset`); the server runs the turns. Credits only move (`shBuy`/`shSell`), so the ledger
+  stays exact.
+Test: `tools/tests/persist_ovshares.py` (a guest through the real galaxy server, 18 checks; the only failure, "no errors", is the
+two `test/music/*.mp3` 404s the baseline has too).
