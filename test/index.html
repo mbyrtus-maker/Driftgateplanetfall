@@ -41164,7 +41164,7 @@ function fwDraw(H,rel,t){const Pl=H.Pl;if(!Pl||!Pl.props)return;if(!Pl._fw||Pl._
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'36989512ca',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'98bd6b0fe0',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
@@ -53521,7 +53521,7 @@ const PPX={on:true,look:true,anim:true,build:true,eyes:true,roll:.62,n:0,ik:0,er
   ST:{hips:{L:[.215,-.33,.0],R:[-.215,-.33,.0],pole:[1,-.25,-.75],hf:[-.3,-.75,.58],hp:[-.9,.1,-.3]},cross:{L:[-.13,-.2,.21],R:[.115,-.245,.185],pole:[.6,-1,.05],hf:[-.92,.3,-.05],hp:[.1,.1,-1],hfR:[.95,.12,-.1],hpR:[0,.25,-1]},
     rest:{L:[.045,-.41,-.135],R:[-.045,-.39,-.135],pole:[1,-.3,-.5]},pad:{L:[.07,-.17,.27],pole:[.5,-1,-.1]},hip1:{R:[-.2,-.335,.035],pole:[1,-.25,-.75]},
     wave:{R:[-.3,.3,.12],pole:[1,-.6,-.2]}},
-  add:.1,leg:.11,up:.05,sway:.022,breath:.012,lookR:4.2,lookMax:1.05,ease:4.5,turn:5.5,
+  add:.03,leg:.11,up:.05,sway:.022,breath:.012,lookR:4.2,lookMax:1.05,ease:4.5,turn:5.5,
   bar:{reach:.2,top:1.2,lean:.16}};
 try{if(/[?&]people2=0/.test(location.search))PPX.on=false}catch(e){}
 function ppOn(){return PPX.on&&typeof WKP==='object'&&WKP.ready&&!WKP.err}
@@ -53533,8 +53533,10 @@ function ppKindOf(L,s){const r=L.role;if(L.vend)return 6;if(r==='bar')return L.d
 function ppSpec(F,n){const L=F.L;if(L._pp&&L._ppOn===PPX.on)return L._pp;const s=ppSeed(F,n),W=PPX.W[L.style]||PPX.W.other,pick=(a,k)=>a[Math.floor(ppR(s,k)*a.length)%a.length],
     plain=!!(L.kit||L.style==='militia'||(typeof sgKit==='function'&&sgKit(L))),kind=plain?0:ppKindOf(L,s),C=L.C||[.9,.7,.3];
   const sp={s,kind,v:ppR(s,2)<.5?0:1,iris:pick(PPX.IRIS,3),rate:.84+.32*ppR(s,4),ph:ppR(s,5)*40,
-    // the build: shoulders, arm and leg thickness, hands, head (the second body is the woman's)
-    b:{sh:.86+.1*ppR(s,6),arm:.8+.16*ppR(s,7),leg:.88+.1*ppR(s,8),hand:.86+.06*ppR(s,9),head:1.04+.05*ppR(s,10)},
+    // the build: shoulders, arm and leg thickness, hands, head (the second body is the woman's). The shoulders are never drawn in
+    // and the arms only a little slimmer (Matt, 21 Dec 2026: other pilots "dont have arms"; narrower shoulders sank the arms
+    // into the chest, where a skin-tight suit hid them)
+    b:{sh:1+.04*ppR(s,6),arm:.92+.08*ppR(s,7),leg:.88+.1*ppR(s,8),hand:.86+.06*ppR(s,9),head:1.04+.05*ppR(s,10)},
     cyc:19+14*ppR(s,11),stn:Math.floor(ppR(s,12)*97)};
   if(kind){let A=pick(W.top,13),B=pick(W.shirt,14),T=pick(W.leg,15),Cc=mixC(scaleC(C,.72),A,.25);
     if(kind===4){A=ppR(s,16)<.5?[.74,.73,.7]:[.2,.21,.25];B=ppR(s,17)<.5?[.16,.16,.19]:mixC([.3,.2,.14],scaleC(C,.5),.35);T=[.15,.15,.18]}
@@ -53715,7 +53717,7 @@ function ppReach(bd,S,ch,st,e,sc){if(e<=.002)return;const ik=_ppIK;ik.pole=st.po
         const e=ppWin(C.q,11.6,C.P-.4,.9),B=PPX.bar,scY=F.sc||1,f=(C.bar.f-.02)/((F.sc||1)*(F.bw||1)*WKP.slim);
         if(e>.002){ppTurn(bd,S,'chest',ppRx(B.lean*e),I.spine_02);const y=B.top/scY-ch[13],z=Math.max(.2,f-B.reach)-ch[14];ppReach(bd,S,ch,{L:[.24,y,z],R:[-.24,y,z],pole:[1,-.5,-.6]},e,1)}}
       else if(act==='idle'||act==='talk'||act==='listen'){const talkNow=C.c==='Idle_Talking_Loop',e=talkNow?0:ppWin(q,3,cyc-2.5,.8);
-        const list=role==='officer'||role==='guard'?['rest','rest','hips',null]:role==='bar'?['hips',null,'rest']:['hips',null,'pad','hip1',null,'rest','pad'],nm=PPX.force!==undefined?PPX.force:list[Math.floor(pk*list.length)%list.length];
+        const list=role==='officer'||role==='guard'?['rest','rest','hips',null]:role==='bar'?['hips',null,'rest']:n&&n.name?['hips',null,'pad','hip1',null,'pad']:['hips',null,'pad','hip1',null,'rest','pad'],nm=PPX.force!==undefined?PPX.force:list[Math.floor(pk*list.length)%list.length];
         if(nm&&e>.002){ppReach(bd,S,ch,PPX.ST[nm],e,sc);if(nm==='pad'){pad=e;ly*=1-e;lp+=(.34-lp)*e}}}}
     if(PPX.look&&(ly||lp)){ppTurn(bd,S,'neck',ppRy(ly*.42),I.neck_01);ppTurn(bd,S,'head',ppRy(ly*.58),I.Head);ppTurn(bd,S,'head',ppRx(lp),I.Head)}
     if(pad>.3&&_ppPad.length<24){const w=_wpW[I.hand_l],lw=_wpW[I.lowerarm_l];_ppPad.push({M:new Float32Array(_wpMM),p:[w[12],w[13],w[14]],d:[w[12]-lw[12],w[13]-lw[13],w[14]-lw[14]],e:pad,pend:1})}

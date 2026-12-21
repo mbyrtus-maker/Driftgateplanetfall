@@ -10844,3 +10844,6 @@ Matt saw a huge, hard-edged white shape with a thin yellow rim on Medium and Hig
 
 **Fix** (`src/persist/1850_fxclamp.js`, display only): the muzzle list is cleared when the world changes or its clock goes back, and a flash stamped ahead of the clock is dropped; a particle's life is held to its own length; every effects card's colour is held to at most 4 per channel and alpha to 0..1, and a card with a non-finite position or a size over 30 km is left out. Test: `tools/tests/persist_fxclamp.py` (fails on the old build, passes now).
 
+
+### Other pilots keep their arms (21 Dec 2026)
+Matt, of another pilot walking a colony: "they don't have arms". Not missing geometry: the people pass (`1691_gfxpeople.js`) drew each person's shoulders in (shoulder joints at 86 to 96%), thinned the arms to 80 to 96% and pulled standing arms 0.1 rad toward the body, so the arms sank into the chest, where a skin-tight flight suit of the same colour hid them; in the "hands behind the back" stance they vanished entirely, gloves too. Now shoulders are never drawn in (100 to 104%), arms are 92 to 100% thick, the pull is 0.03 rad, and a named pilot (another player) never takes the hands-behind-the-back stance (NPC officers, guards and bar staff still do). Looks only; everyone on foot gets the wider shoulders. Before/after: `pilotarms/before_after.png` in the project files.
