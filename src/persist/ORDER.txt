@@ -246,3 +246,4 @@
 1820_nosolo.js
 1823_pilotsmooth.js
 1826_mail.js
+1841_resetname.js
