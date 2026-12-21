@@ -10924,3 +10924,9 @@ Matt: "The jump effect on capital ships looks like an explosion rather than a ju
 - **Leaving:** the light is drawn in (a shell of streaks pulled to the ship, a shrinking ring and core glow), a portal ring opens square to the heading in front of the bow and snaps shut, and a light streak shoots off along the heading; the drive's own jump sound plays, never the boom. The server sends guests a `cjf` event in place of the blast (and leaves out the warp flash it fired with it).
 - **Arriving:** a streak runs in from far astern and stops at the ship, a portal ring opens at the bow and fades, a soft glow; the arrival sound as before. Guests already draw arrivals themselves (`applySnap` calls `frigArriveFx` for a capital that appears), so nothing more is sent.
 - Low draws the streaks as plain particles; Medium and High add the atlas cards. Before/after: `capjump/capital_jump_before_after.png` in the project files.
+
+### Swarm pods are heard on the galaxy server (21 Dec 2026)
+Matt: "Swarm missiles have no sound effect." On the server every pilot is a guest. A guest's swarm key (`fireSwarm`, `10_combat.js`) only sent the launch to the server and played nothing (a missile plays its whoosh beside its send), and the launch sound in `launchSwarm` played on the server alone; nor did any launch by anyone else reach a guest's ears (the guest reads an `'m'` event that nothing sends). `src/persist/1877_swarmsnd.js`:
+- A swarm has its own sound: a quick ripple of eight micro-missile hisses over a low kick, in place of two borrowed missile whooshes (Payload Bay swarm volleys too, once per volley rather than four whooshes).
+- A guest hears their own swarm at once when a pod is spent; the server tags every swarm launch (`'sws'`: source, position, time) and each guest in that system hears it at its distance, except the pilot's own key launch already heard.
+- Test: `tools/tests/persist_server_swarmsnd.js` (two guests and an AI fighter on the server).
