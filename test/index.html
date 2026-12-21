@@ -41164,7 +41164,7 @@ function fwDraw(H,rel,t){const Pl=H.Pl;if(!Pl||!Pl.props)return;if(!Pl._fw||Pl._
 // build: a hash of this build, filled in by build.py (the server turns away a browser on another build).
 // srv: the server's own records, never part of S (so never sent to guests): pilot tokens, pilot records, bans. server.js loads
 // them from data-test/<code>/pilots.json and writes them back with every backup.
-const PERSIST={v:1,label:'Persistent test',build:'aa5109f424',max:10,srv:{tok:{},rec:{},ban:{}}};
+const PERSIST={v:1,label:'Persistent test',build:'6b8d79105a',max:10,srv:{tok:{},rec:{},ban:{}}};
 
 //@src persist/903_master.js
 // Persistent galaxy step 2: the server is the master (PLANETFALL_DESIGN.md, "The server is the master").
@@ -57054,12 +57054,20 @@ function cmuHere(){try{if(!S||!W||!running)return false;const P=S.player;if(P&&P
 const WPR={hz:12,stale:6,lerp:12,moveV:.35};
 function wprSite(H){return!!H&&!H.mirror&&(H.site===DR_SITE||H.site===CW_SITE)}
 function wprKey(H){return lrPlaceKey(H)+(H.dk==='col'?':'+(H.dist||'port'):'')}
+// (21 Dec 2026) Matt: "I don't see Gman in … my company's depot". Each pilot's copy of a station is laid out round their own ship
+// and, for the owner, their stored ships (685_depotroom.js drPlan: the hangar's depth follows them), so every room behind the
+// hangar stands at a different z on each screen (102 m apart at Matt's Depot). A position is therefore also sent relative to
+// the room it is in, as a fraction of the room's width and length (rooms other than the hangar are the same size on every
+// screen; a hangar of another length is stretched to fit), and each screen places it in its own copy of that room. A message without a room (an older page) is placed as it stands.
+function wprAnchor(Pl,room){if(!Pl||room==null||!Pl.zones)return null;const c=Pl._wprA&&Pl._wprA.n===Pl.zones.length?Pl._wprA:(Pl._wprA={n:Pl.zones.length,m:{}});
+  if(room in c.m)return c.m[room];let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const Z of Pl.zones){if(Z.room!==room)continue;x0=Math.min(x0,Z[0]);x1=Math.max(x1,Z[1]);z0=Math.min(z0,Z[2]);z1=Math.max(z1,Z[3])}
+  return c.m[room]=x0<x1&&z0<z1?[x0,x1-x0,z0,z1-z0]:null}
 // ---- the guest: send where it stands, draw the others
 function wprSend(H,dt){H.wpT=(H.wpT||0)-dt;if(H.wpT>0)return;H.wpT=1/WPR.hz;if(!MP.host||!MP.host.open)return;
-  const r2=v=>Math.round(v*100)/100;try{send(MP.host,{t:'wpos',k:wprKey(H),x:r2(H.x),y:r2(H.y||0),z:r2(H.z),yaw:r2(H.yaw||0)})}catch(e){}}
+  const r2=v=>Math.round(v*100)/100;try{const m={t:'wpos',k:wprKey(H),x:r2(H.x),y:r2(H.y||0),z:r2(H.z),yaw:r2(H.yaw||0)},A=wprAnchor(H.Pl,H.room);if(A){const r4=v=>Math.round(v*1e4)/1e4;m.r=String(H.room);m.rx=r4((H.x-A[0])/A[1]);m.rz=r4((H.z-A[2])/A[3])}send(MP.host,m)}catch(e){}}
 function wprApply(m){const H=LR;if(!wprSite(H))return;if(m.k!==wprKey(H)){H.wpk=null;return}H.wpk={at:performance.now(),p:m.p||[]}}
 function wprLive(H,dt){const now=performance.now(),W0=H.wpw||(H.wpw={}),live=H.wpk&&now-H.wpk.at<WPR.stale*1000?H.wpk.p:[],seen={};
-  for(const r of live){const[pid,name,x,y,z,yaw]=r;if(typeof x!=='number'||!isFinite(x)||!isFinite(z))continue;const f=lrFloorAt(H.Pl,x,z,y||0);if(!f)continue;seen[pid]=1;
+  for(const r of live){let[pid,name,x,y,z,yaw,rm,rx,rz]=r;const A=rm!=null&&typeof rx==='number'&&typeof rz==='number'?wprAnchor(H.Pl,rm):null;if(A){x=A[0]+rx*A[1];z=A[2]+rz*A[3]}if(typeof x!=='number'||!isFinite(x)||!isFinite(z))continue;const f=lrFloorAt(H.Pl,x,z,y||0);if(!f)continue;seen[pid]=1;
     let n=W0[pid];if(!n){let col=[.7,.8,.9];try{col=hexRGB(coCol(pid))}catch(e){}n=W0[pid]={pid,x,z,y:f.y,yaw,name:String(name||'pilot'),sub:'pilot',tint:mixC(col,[.8,.8,.8],.4),room:f.room,walker:1}}
     n.tx=x;n.tz=z;n.ty=f.y;n.tyaw=yaw;n.room=f.room;n.name=String(name||n.name)}
   for(const pid in W0)if(!seen[pid])delete W0[pid];
@@ -57078,9 +57086,9 @@ function wprAt(P,k){if(!P||!P.docked||typeof k!=='string')return false;const a=k
   if(a[0]==='col')return P.docked==='col'&&String(P.colId)===a[1];return false}
 function wprHost(c,m){const P=S.pilots&&S.pilots[c.pid];if(!P)return;const n=v=>typeof v==='number'&&isFinite(v)&&Math.abs(v)<5000;
   if(!wprAt(P,m.k)||!n(m.x)||!n(m.z)){delete(MP.wpos||{})[c.pid];return}
-  const now=performance.now(),Wp=MP.wpos||(MP.wpos={});Wp[c.pid]={k:m.k,x:m.x,y:n(m.y)?m.y:0,z:m.z,yaw:n(m.yaw)?m.yaw:0,at:now};
+  const now=performance.now(),Wp=MP.wpos||(MP.wpos={});Wp[c.pid]={k:m.k,x:m.x,y:n(m.y)?m.y:0,z:m.z,yaw:n(m.yaw)?m.yaw:0,at:now,r:typeof m.r==='string'&&n(m.rx)&&n(m.rz)?m.r.slice(0,24):null,rx:m.rx,rz:m.rz};
   const p=[];for(const pid in Wp){if(pid===c.pid)continue;const q=Wp[pid],Q=S.pilots[pid];if(now-q.at>WPR.stale*1000||q.k!==m.k||!Q||!wprAt(Q,q.k)){if(now-q.at>WPR.stale*4000)delete Wp[pid];continue}
-    p.push([pid,Q.name||'pilot',q.x,q.y,q.z,q.yaw])}
+    p.push(q.r?[pid,Q.name||'pilot',q.x,q.y,q.z,q.yaw,q.r,q.rx,q.rz]:[pid,Q.name||'pilot',q.x,q.y,q.z,q.yaw])}
   send(c.L,{t:'wpeers',k:m.k,p})}
 {const o=hostRecv;hostRecv=function(L,m){if(m&&m.t==='wpos'){const c=MP.cl[L.peer];if(c&&c.ready)try{wprHost(c,m)}catch(e){lrErr(e)}return}return o.apply(this,arguments)}}
 
