@@ -1,5 +1,5 @@
 # A guest through the real galaxy server (pkit.py): Trade → Makers' shelf at your own base shows what each part does
-# (src/persist/1913_pbdetail.js; Matt, 21 Dec 2026: "Need their details so i know what I'm buying when at my depots / stations")
+# (src/persist/1916_pbdetail.js; Matt, 21 Dec 2026: "Need their details so i know what I'm buying when at my depots / stations")
 #  - every row has a line under the name: kind and grade, the maker's traits, and for a system the change to the guest's own ship
 #    against the system in that slot now (worked out on the guest's screen, the record put back as it was)
 #  - a weapon or utility part says what is fitted of that kind, or that the hull can't fit it

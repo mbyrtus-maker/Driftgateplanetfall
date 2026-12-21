@@ -1,4 +1,4 @@
-//@src persist/1913_pbdetail.js
+//@src persist/1916_pbdetail.js
 // ============================================================ what each part on your base's makers' shelf does (Matt, 21 Dec 2026; persistent galaxy only)
 // Matt, on Trade → Makers' shelf at his own Depot: "Need their details so i know what I'm buying when at my depots / stations".
 // The shelf (1556_pbshelf.js) listed only name, maker, count and price.
@@ -54,4 +54,4 @@ function pbdPanel(P,id){try{const I=ITEMS[id];if(!I)return'';let h=`<div class="
     h=h.replace(/<tr><td class="iname">([\s\S]*?)<\/td>([\s\S]*?)<td class="r"><button class="btn sm pri" type="button" data-act="pbsbuy" data-arg="([^"]+)"([^>]*)>Buy<\/button><\/td><\/tr>/g,(all,nm,mid,k,rest)=>{if(!ITEMS[k])return all;const op=PBD_OPEN===k;
       return`<tr><td class="iname">${nm}${pbdLine(P,k)}</td>${mid}<td class="r" style="white-space:nowrap"><button class="btn sm" type="button" data-act="pbsdet" data-arg="${k}">${op?'Hide':'Details'}</button> <button class="btn sm pri" type="button" data-act="pbsbuy" data-arg="${k}"${rest}>Buy</button></td></tr>`+
         (op?`<tr><td colspan="5" style="padding:6px 10px 12px 30px">${pbdPanel(P,k)}</td></tr>`:'')});}catch(e){console.error(e)}return h}}
-{DOCKCLICK_H.on(null,o=>function(act,arg){if(act==='pbsdet'){PBD_OPEN=PBD_OPEN===arg?null:String(arg||'');renderDock();return}return o.apply(this,arguments)},'1913_pbdetail');}
+{DOCKCLICK_H.on(null,o=>function(act,arg){if(act==='pbsdet'){PBD_OPEN=PBD_OPEN===arg?null:String(arg||'');renderDock();return}return o.apply(this,arguments)},'1916_pbdetail');}
