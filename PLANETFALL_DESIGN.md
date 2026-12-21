@@ -10819,3 +10819,12 @@ other tracks' loudness (about -20 LUFS; `music/colonylife*.mp3`, see `CREDITS.md
 
 ### Mail moves to the Journal (Matt, 21 Dec 2026; persistent copy only)
 Matt: "Mail needs to be in a tab in the Journal section of the Pilot screen." Mail (see "In-game mail, and company invites a pilot without a company can see") is now the Journal's sixth tab, **Mail**, the same wherever the Journal opens: J in flight and docked (key 6 picks it), on foot, and the dock's Pilot → Journal. It is gone from the Company screen. The tab shows the unread count; the "✉ N unread" HUD chip, the Company screen's "Needs you" (Read) and the login line ("Journal (J) → Mail") open it. The Journal's sheet no longer redraws while you type a letter in it. `src/persist/1826_mail.js`; checks in `tools/tests/persist_mail.py`.
+### Beds keep their sheets under the room look (Matt, 21 Dec 2026)
+Matt, of a hotel bed: "The bed is made of metal?" The phase 5 room look (`src/persist/1679_gfxrooms.js`) marks the room's own
+floors, walls and ceilings by their faces, and any flat face over 1.4 m both ways counted as floor. A hotel bed's frame, mattress
+and blanket (2 x 2.2 m, plain boxes) and the Lair's bed (2.3 x 1.7 m) passed, so the bedroom's deck boards (pale in the rock
+palette, with their rivets) were drawn over the blanket. A Depot's or Station's bed was spared only because its rounded boxes
+split the top into smaller faces. Now `rrmTag` leaves alone any face inside the box of a bed, bunk, sofa, booth, bench, table,
+long table, desk or bar (from the room's props), the Lair's bed and the hotel's bed (`rrmSoftBoxes`, `rrmBedBox`); the floor under
+them is still the room's. `RRM.soft=0` marks them as before. Checked on a guest on the galaxy server: both hotel layouts had 18
+bed faces drawn as floor, now 0; before and after in `hotelbed/hotel_bed_before_after.png` (project files). Graphics only.
