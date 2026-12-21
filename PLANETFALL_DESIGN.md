@@ -10817,5 +10817,11 @@ other tracks' loudness (about -20 LUFS; `music/colonylife*.mp3`, see `CREDITS.md
 (a colony war's drop zone keeps its war track), the cantina's quiet tavern track, and battle music in flight. Test:
 `tools/tests/persist_colmusic.py` (a guest on the galaxy server).
 
+### A kiosk gives way to the person you face (Matt, 21 Dec 2026): BUILT (persistent test copy only)
+Matt: "I can't talk to this guy because the teleport terminal grabs the 'interaction'" (a drinker at a tavern table, a kiosk's pad a step away).
+- Cause: F and the prompt go to the use point nearest your feet (`lrNear`), and a kiosk's use point is its pad, 0.95 m in front of it, so anyone or anything usable within a few steps of a kiosk lost F to it whenever you stood nearer the pad. At a power's Station the Job board, the Defence console and the boarding steps were all taken by their kiosk this way.
+- Now, when the nearest use point is a kiosk, another use point within reach (3.2 m) that you look at more squarely than the kiosk, and within 55 degrees of where you look, takes F instead (of several, the one most in front of you). Look at the kiosk and F is the kiosk's again. Nothing else about F changes; your own screen only, nothing held, paid or stored.
+- `src/persist/1844_kioskyield.js`; test `tools/tests/persist_kioskyield.py` (on the galaxy server: at every kiosk, standing on its pad and looking at each nearby use point gives F to it, looking back gives F to the kiosk; failed 3 of 3 before the fix). The test's "no errors" line fails on two 404s for a missing resource that also show without this change.
+
 ### Mail moves to the Journal (Matt, 21 Dec 2026; persistent copy only)
 Matt: "Mail needs to be in a tab in the Journal section of the Pilot screen." Mail (see "In-game mail, and company invites a pilot without a company can see") is now the Journal's sixth tab, **Mail**, the same wherever the Journal opens: J in flight and docked (key 6 picks it), on foot, and the dock's Pilot → Journal. It is gone from the Company screen. The tab shows the unread count; the "✉ N unread" HUD chip, the Company screen's "Needs you" (Read) and the login line ("Journal (J) → Mail") open it. The Journal's sheet no longer redraws while you type a letter in it. `src/persist/1826_mail.js`; checks in `tools/tests/persist_mail.py`.
