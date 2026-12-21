@@ -10835,6 +10835,24 @@ Matt: "I can't talk to this guy because the teleport terminal grabs the 'interac
 
 ### Mail moves to the Journal (Matt, 21 Dec 2026; persistent copy only)
 Matt: "Mail needs to be in a tab in the Journal section of the Pilot screen." Mail (see "In-game mail, and company invites a pilot without a company can see") is now the Journal's sixth tab, **Mail**, the same wherever the Journal opens: J in flight and docked (key 6 picks it), on foot, and the dock's Pilot → Journal. It is gone from the Company screen. The tab shows the unread count; the "✉ N unread" HUD chip, the Company screen's "Needs you" (Read) and the login line ("Journal (J) → Mail") open it. The Journal's sheet no longer redraws while you type a letter in it. `src/persist/1826_mail.js`; checks in `tools/tests/persist_mail.py`.
+### Character look on Pilot → Loadout (Matt, 21 Dec 2026; persistent test copy only)
+Matt: "Need to add Character look in the loadout screen so people can choose their armor color helmet color and style and
+male/female switches." Another pilot's figure used to be cast like any named stranger: male or female by a hash of their name
+and their place in the room's list (so it could change from room to room), a random shade of the company livery, a helmet on or
+off by the same hash. Pilot → Loadout now ends with a **Character look** section (`src/persist/1853_charlook.js`):
+- **Body:** male or female (the walk's two bodies).
+- **Armour colour:** one of 13 tiles (Pearl, Steel, Graphite, Black, Crimson, Orange, Gold, Olive, Forest, Teal, Cobalt, Violet,
+  Magenta). The flight suit's base, panels and pads follow it; its trim takes a little of the helmet colour.
+- **Helmet:** bare head (your hair shows), Flight, EVA, or a sealed faceplate (T, slit, chevron, split brow); a **crest** (none,
+  swept fins, horns, a tall crest: the powers' helmet marks); and the **helmet colour** (the same tiles).
+- A small drawing beside the choices shows the combination.
+
+The look is kept in the browser (`dgpftest.look.v1`) and sent to the server (`plook`), which keeps it on the pilot record
+(`S.pilots[pid].look`, so a new browser picks it up from the server) and sends every online pilot's look to everyone (`looks`,
+with each roster update). Every other pilot then sees you in it, walking (`1817_walkpeers.js`) or standing at the tavern's guest
+spots. Looks only: nobody's place, act or loadout changes; a pilot who never picks a look is drawn as before. Test:
+`tools/tests/persist_charlook.py` (two guests on the galaxy server; screenshots in the project's `charlook/` folder). Its "no
+errors" check fails on three 404s that `persist_walkpeers.py` on unchanged main shows too (not this change).
 ### Beds keep their sheets under the room look (Matt, 21 Dec 2026)
 Matt, of a hotel bed: "The bed is made of metal?" The phase 5 room look (`src/persist/1679_gfxrooms.js`) marks the room's own
 floors, walls and ceilings by their faces, and any flat face over 1.4 m both ways counted as floor. A hotel bed's frame, mattress
@@ -10859,4 +10877,4 @@ Matt: "GMan has joined the company and is an officer but the company screen does
 ### Every Freehold hull in its own faction's colour (Matt, 21 Dec 2026; persistent copy only)
 Matt: "Company colors are not transferred to other pilots. It shows as Crimson when it should show Blue to GTMan." The colours did reach every guest (`S.brands` is in the sync) and the markers over ships already took each owner's colour (`1349_shipcol.js`), but the hulls did not: every Freehold-line ship is drawn from one cached mesh per class (`freehold:fh:<cls>`, `1310_fhmesh.js`) painted in `fhCol()`, the viewer's own faction colour (or, for a pilot in no faction, the first declared faction's). So each pilot saw every other faction's Freehold ships, crews and capitals in their own colour. Reproduced on a local galaxy server with two guests leading Cobalt and Crimson factions: each drew the other's hull in their own colour.
 
-Now (`src/persist/1853_fhpaint.js`) a Freehold ship whose owner (the same owner the markers use, `scOwnerOf`: a pilot's ship, a drone's mother, a crew's base or run pilot, a capital's owner sent with its row) belongs to a faction or company with a colour other than the viewer's is drawn from its own mesh, `fhc:<colour>` from `meshFac`, built once per colour and class with `fhCol()` reading that colour while it is built (the viewer's cached Freehold meshes set aside meanwhile), so palette and glow pass are the same as the viewer's own. Your own ships are unchanged. Graphics only. Test: `tools/tests/persist_peercol.py`.
+Now (`src/persist/1856_fhpaint.js`) a Freehold ship whose owner (the same owner the markers use, `scOwnerOf`: a pilot's ship, a drone's mother, a crew's base or run pilot, a capital's owner sent with its row) belongs to a faction or company with a colour other than the viewer's is drawn from its own mesh, `fhc:<colour>` from `meshFac`, built once per colour and class with `fhCol()` reading that colour while it is built (the viewer's cached Freehold meshes set aside meanwhile), so palette and glow pass are the same as the viewer's own. Your own ships are unchanged. Graphics only. Test: `tools/tests/persist_peercol.py`.
