@@ -10980,4 +10980,19 @@ Matt: "Corvettes cannot dock with capital ships", then "No. I mean as a rule the
 - On the pilot's screen no capital ship counts as boardable while you fly a corvette: no docking offered, no bay marker, no bay autopilot; F beside one says "Corvettes can't dock with capital ships. Board <name> in another hull." Stations, outposts, colonies and rigs dock as before, and a corvette's own Hangar Bay still takes ships in.
 - On the server a guest in a corvette asking to board a capital ship is refused (`hBridge` answers `nobridge`).
 - AI corvettes on a guard or escort order no longer ride a capital's hull through its jump (`283_capescort.js`): they keep to their order and are left behind, like the freighters it escorts.
-- To board your capital ship, come in another hull. `src/persist/1913_cvnocap.js`; test `tools/tests/persist_cvnocap.py`. No goods move.
+- To board your capital ship, come in another hull. `src/persist/1916_cvnocap.js`; test `tools/tests/persist_cvnocap.py`. No goods move.
+### Your course wins over a capital's standing orders (Matt, 21 Dec 2026)
+Matt: "My capital ship helm is fighting me they are trying to jump to a location that is not the set course, is not the manual
+course I've set and they keep resetting what I've set." **Cause** (his server save, 21 Dec 2026): Indomitable, with him on its
+bridge in Ironhold, carried a patrol order round Cinder Reach (ci, dl, fh, rh). His company overseer gives every capital that
+order when one of his bases is hit (`1040_overseer.js` `ovDefend`, through `196_zoom.js` `zmOrder`; the stand-in's `rgStrike`
+does the same while he is away). A patrol re-plots the ship's course every strategic tick (`zmTick`) and moves to the next system
+every two minutes, so a Jump or Set course from the bridge, or Send on the galaxy map, lasted one tick. Fleet groups
+(`1490_fleetcmd.js` `fgTick`) did the same to a member, although that file meant to leave alone a capital with a pilot on its
+bridge. `src/persist/1913_capcourse.js`:
+- A course you give (bridge Jump, Set course, Abort jump; the map's Send) ends the ship's patrol or escort order, with a feed line.
+  While that course is being flown (`t.mcrs`), no patrol, escort, fleet group or overseer order changes it.
+- While a pilot stands on a capital's bridge, its patrol, escort and fleet-group orders wait, and the overseer and stand-in give it
+  no orders. Once you are off the bridge and your course is flown, a fleet group (or a patrol you did not end) takes her again.
+- The Helm tab's AI helm box says when a standing order is on the ship and that a course of yours ends it.
+Test: `tools/tests/persist_server_capcourse.js` (a guest on the galaxy server, a Destroyer of its own on an overseer patrol).
