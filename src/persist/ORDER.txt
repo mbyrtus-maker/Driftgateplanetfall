@@ -272,3 +272,4 @@
 1934_cvnocap.js
 1937_consolehands.js
 1940_controlgrips.js
+1943_keysstick.js
