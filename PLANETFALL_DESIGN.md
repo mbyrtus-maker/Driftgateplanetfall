@@ -10846,3 +10846,13 @@ them is still the room's. `RRM.soft=0` marks them as before. Checked on a guest 
 bed faces drawn as floor, now 0; before and after in `hotelbed/hotel_bed_before_after.png` (project files). Graphics only.
 ### Other pilots keep their arms (21 Dec 2026)
 Matt, of another pilot walking a colony: "they don't have arms". Not missing geometry: the people pass (`1691_gfxpeople.js`) drew each person's shoulders in (shoulder joints at 86 to 96%), thinned the arms to 80 to 96% and pulled standing arms 0.1 rad toward the body, so the arms sank into the chest, where a skin-tight flight suit of the same colour hid them; in the "hands behind the back" stance they vanished entirely, gloves too. Now shoulders are never drawn in (100 to 104%), arms are 92 to 100% thick, the pull is 0.03 rad, and a named pilot (another player) never takes the hands-behind-the-back stance (NPC officers, guards and bar staff still do). Looks only; everyone on foot gets the wider shoulders. Before/after: `pilotarms/before_after.png` in the project files.
+
+
+### A company member's Company screen is the company's (Matt, 21 Dec 2026; persistent test copy only)
+Matt: "GMan has joined the company and is an officer but the company screen doesn't allow him to do anything but setup a company (which he should not be able to do while an officer in another company)." `src/persist/1850_comember_ui.js`, on top of "Company members and ranks" and "Officers run the company's bases"; checks added to `tools/tests/persist_comembers.py` (two guests on the galaxy server).
+- **Cause:** a member with no company of their own opened the Company screen (key 0) on their own empty company, whose Overview said "Set up your company", and the dock's Company tab was the setup page. Running the company was only reachable from Members → "Run <company>'s bases".
+- **Officer and up, no company of their own:** the Company screen always runs the company (Overview, Holdings, Jobs, Products under the "Running …" banner, paid from its treasury, as 1115 does), with no "Back to my own". Members stays. Demoted below Officer, it ends at once.
+- **Recruit and Associate, no company of their own:** the Company screen shows only Members (their company, rank, pay in and draw) with a line that Officers and up run the bases.
+- **No company of your own while a member of another** (any rank): the server refuses the setup save (`coprof` on an unfunded pilot); leave the company first. The dock's Company tab, its number key and Allegiance's "Set up my company" open the Company screen instead, and the dock's next-step hint names the company you are in.
+- A pilot who already owns a company and is also a member elsewhere keeps both, as before. UI and one refusal: no goods or credits move.
+
