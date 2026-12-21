@@ -255,3 +255,4 @@
 1859_fhpaint.js
 1862_baycam.js
 1865_cmdesk.js
+1871_screentiles.js
