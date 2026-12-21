@@ -1,5 +1,5 @@
 # The overseer manages your shares, if you choose, through the real galaxy server (pkit.py; Matt, 21 Dec 2026: "I'd like my AI to
-# be able to handle my Shares as well if I choose."; src/persist/1958_ovshares.js):
+# be able to handle my Shares as well if I choose."; src/persist/1961_ovshares.js):
 #  - a guest with a company and a Depot sets "The company's and mine" on Company → Shares; the server keeps it
 #  - while the guest is online (the overseer off duty) it buys a rising maker's shares for the pilot and the company, within the cap
 #  - at most 10 of one maker; it keeps the reserve; credits stay exact

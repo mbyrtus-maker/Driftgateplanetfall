@@ -11062,7 +11062,7 @@ Matt: "My last corvette was destroyed and when I came back to my PC I was at one
 
 ### The overseer manages your shares, if you choose (Matt, 21 Dec 2026; persistent copy only)
 Matt: "I'd like my AI to be able to handle my Shares as well if I choose." Until now only an Innovator overseer traded shares,
-only the company's, and only while on duty (`shOverseer`, "No brand parts: maker shares instead"). `src/persist/1958_ovshares.js`
+only the company's, and only while on duty (`shOverseer`, "No brand parts: maker shares instead"). `src/persist/1961_ovshares.js`
 adds a setting at the top of Company → Shares, for any trait (`P.ovs.shm`, kept through a new appointment):
 - **Manage:** Leave them to me (the default: the old Innovator rule stands) · The company's shares (from its treasury) · My own
   shares (from your credits) · The company's and mine. **In shares, at most:** 10, 25 (default), 50 or 75% of each purse (cash plus
@@ -11079,6 +11079,8 @@ adds a setting at the top of Company → Shares, for any trait (`P.ovs.shm`, kep
   stays exact.
 Test: `tools/tests/persist_ovshares.py` (a guest through the real galaxy server, 18 checks; the only failure, "no errors", is the
 two `test/music/*.mp3` 404s the baseline has too).
+### A Deed broker at every colony you can buy (Matt, 21 Dec 2026)
+Matt, landed at Glacis Reach (Varkesh's colony in Dusk Lanes, where he holds the Depot), found no way to buy it there: on the galaxy server a pilot landed at a colony that isn't theirs sees the hotel and walk cards on the Overview (`607_hotel.js`), never the colony's own screen where "Acquire this colony" lived (`1514_colacq.js`). Matt: "There should just be a deeds person at the colony like there is in stations." Now every power's or independent colony has a **Deed broker** on foot (vendor i:5, placed as the stations' broker: a storefront in the market wing, else a shop of its own, else a booth). He sells this colony only, at cobuy's price and rules (`cqBuyWhy`, `cqBuy`: you must hold the system's Depot or Station; a power asks 1.5x its worth; paid from the company treasury when open), with the reason shown when it is locked. A guest's purchase runs on the server (`vdbuy` through `1023_surfacts.js`). The base Status view's Buy (Company → Holdings) stays. Act VI's how-to names him. `src/persist/1958_coldeeds.js`; test `tools/tests/persist_coldeeds.py`.
 ### An undeclared company holds at most 6 systems (Matt, 21 Dec 2026; persistent test copy only)
 Matt: "We should probably put a limit on what a company can own, otherwise they could buy 24 systems and then declare as a faction." An undeclared company faces none of a leading faction's pressure (the powers' truce and sieges, overreach strain, the Brood's hunt: "A leading player faction is treated as a leading power") and its bases don't count toward Ascendancy, so it could gather 24 systems quietly and declare straight onto the Ascendancy clock. Of three options (cap at 10, cap at 6, no cap but count companies as factions) Matt chose **cap at 6 until declared**, 6 being where strain starts for a declared faction (`OVR.from`).
 - A company that has not declared (neither its head nor the declared faction its pilot belongs to has `decl`) holds at most `CCAP.max` = 6 systems, counting every Depot and Station of its head and its company members.
