@@ -100,7 +100,7 @@ async def body(K):
   K.check('the server counts a company Officer as an officer of the base, and runs its market as the owner',r['role']=='officer' and r['fe']==33,r)
   g=json.loads(await G2(f"""(()=>{{const R=S.stations['{sid}'];const role=drRole(R,S.player);const h=DR_SITE.def.panelHtml({{R,role,panel:'desk'}},'desk');return JSON.stringify({{role,co:/data-lr=\"co\"/.test(h),dis:/disabled title=\"the owner's alone\"/.test(h)}})}})()"""))
   K.check('on the Officer\'s screen: officer at the base, and the Company desk opens the Company screen',g['role']=='officer' and g['co'] and not g['dis'],g)
-  # (Matt, 21 Dec 2026, src/persist/1874_cmcapboard.js) a company Officer boards the company's capital ship
+  # (Matt, 21 Dec 2026, src/persist/1883_cmcapboard.js) a company Officer boards the company's capital ship
   await G2("(()=>{$('company').hidden=true;if(S.player.docked)undock();return 1})()");await settle(3000)
   cap=await K.Hh("(()=>{const P=S.pilots.clipid2;const t=runAs('clipid1',()=>makeEscort(S.pilots.clipid1.faction,P.sector,{},'clipid1'));t.name='Officer Test';return t.id})()")
   await settle(2500)

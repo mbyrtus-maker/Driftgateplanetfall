@@ -1,4 +1,4 @@
-//@src persist/1874_cmcapboard.js
+//@src persist/1883_cmcapboard.js
 // ============================================================ a company's Officers board and fly its capital ships (Matt, 21 Dec 2026)
 // "Also he can't board company Capital ships." Persistent test copy only; builds on 1112_comembers.js and 1115_coofficers.js.
 // The server's boarding check (hBridge, 15_multiplayer_dev.js) let a pilot aboard only their own capital ship, or one of their sworn
