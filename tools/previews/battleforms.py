@@ -7,8 +7,8 @@
 #     torpedo bay doors swing out and become four wings, and two gun pods run out on masts above and below.
 #   THISTLE, a Brood interceptor (Matt: "a good brood idea"): closed, a thorned seed pod of chitin. Three toothed petals fold
 #     back and curl, baring flesh, a maw and hooked jaws; a spitter on each petal turns to face ahead.
-#   FALCHION, a heavy fighter: closed, three sabre wings a side stacked and swept hard back. Open, they fan out from the
-#     shoulders, each with a gun that turns to face ahead. (It replaces the Arbalest, a crossbow hull Matt turned down.)
+#   LARIAT, an escort fighter: closed, a round saucer in a heavy horseshoe. The horseshoe tips upright round the ship as a
+#     hoop of guns, the cockpit runs out through it. (It replaces a crossbow hull and a fan-winged one Matt turned down.)
 # A ship is a list of rigid parts: {n name, p parent, v pivot, m moves, M mesh}. A move is ('r',axis,deg0,deg1,t0,t1) about the
 # pivot, ('s',(x,y,z),t0,t1) or ('g',t0,t1), which grows the part from nothing at its pivot; t runs 0 (cruise) to 1 (battle). Meshes are authored in place, in the pose where every move
 # is at zero. Nose +z, up +y. Usage: python3 battleforms.py OUT.json (the viewer's data).
@@ -285,55 +285,90 @@ def _thistle():
         G.tube([gp+[0,0,.27],gp+[0,0,.305]],[.016,.016],6,lambda i,j,nn,p:(GLOW,1.0))
     return S
 
-# ------------------------------------------------------------------ Falchion: heavy fighter
-def falchion():
-    # closed, three sabre wings a side lie stacked and swept hard back; open, each side fans out from its shoulder like a
-    # drawn hand of blades, the fore pair reaching past the nose
-    S=Ship('falchion','Falchion','Heavy fighter')
-    M=S.part('hull',seed=601);HX,HZ=.4,-.04
-    H=[(-.86,C(.15,rx=.27)),(-.5,C(.185,rx=.32)),(-.05,C(.195,rx=.31)),(.35,C(.168,-.004,rx=.225)),(.66,C(.125,-.012,rx=.15)),(.9,C(.074,-.022,rx=.09)),(1.08,C(.03,-.03,rx=.036)),(1.13,C(.008,-.032,rx=.01))]
-    loft(M,H,pod_role);canopy(M,H,.38,.135,(.82,.88,2.1))
-    band(M,H,.68,.75,ACC);seams(M,H,(.08,-.5));worn(M,H,(.78,.9,1,4,.9),(-.4,-.1,6,8,.9),(.12,.3,0,2,.92))
+# ------------------------------------------------------------------ Lariat: escort fighter
+def lariat():
+    # closed, a flat round saucer with a heavy horseshoe lying round its rim. Open, the horseshoe tips upright on its
+    # trunnions and stands round the ship as a hoop of guns, the cockpit runs out through it and the drives slide aft
+    S=Ship('lariat','Lariat','Escort fighter')
+    M=S.part('hull',seed=701);N=32;R=.95
+    PF=[(.0,.2),(.24,.192),(.44,.155),(.6,.098),(.7,.045),(.735,.0),(.7,-.04),(.56,-.09),(.36,-.13),(.0,-.145)]
+    rv=lambda r,y,k:np.array([math.sin(k/N*2*PI)*r,y,math.cos(k/N*2*PI)*r])
+    for i in range(len(PF)-1):
+        (r0,y0),(r1,y1)=PF[i],PF[i+1]
+        for k in range(N):
+            ro=(LIGHT,.95+.05*((k*3+i*5)%3)/2) if i<3 else ((DARK,1.2) if i==3 else ((ACC,.95) if i in (4,5) and k%8 in (3,4) else (MID,.95-.03*i)))
+            if i==1 and k%4==0:ro=(LIGHT,.86)
+            c=np.array([0,0,0.]);A,B,C_,D=rv(r0,y0,k),rv(r0,y0,k+1),rv(r1,y1,k+1),rv(r1,y1,k);M.tri(A,B,C_,*ro,ref=c);M.tri(A,C_,D,*ro,ref=c)
+    for k in range(0,N,2):A=rv(.66,.082,k+.5);box(M,A,(.035,.03,.035),MID,sh=.9)                                       # lugs round the trench
+    box(M,(0,.05,-.42),(.62,.2,.5),MID,(.8,.7),.92);box(M,(0,.05,-.665),(.56,.14,.02),DARK,sh=.7)                     # the drive block, let into the stern
+    lay(M,[(-.2,-.62),(.2,-.62),(.17,-.4),(-.17,-.4)],.146,1,t=.012,role=LIGHT,sh=.95)
+    box(M,(0,.015,.5),(.42,.17,.36),MID,(.9,.8),.92);box(M,(0,.02,.685),(.34,.12,.012),DARK,sh=.6)                    # the cockpit's collar at the bow
     for sx in (1,-1):
-        collar(M,-1.08,-.8,.142,5,sx*.15)
-        prong(M,sx*.09,-.13,.25,1.0,.03,.036)
-        # the shoulder: a fairing out to a hub the three wings turn on
-        slab(M,[(.18,.32),(.40,.12),(.46,-.04),(.40,-.2),(.18,-.5)],lambda p:(sx*p[0],.112,p[1]),.05,LIGHT,.98,.025);slab(M,[(.18,.32),(.40,.12),(.46,-.04),(.40,-.2),(.18,-.5)],lambda p:(sx*p[0],-.112,p[1]),.05,MID,.95,.025)
-        lay(M,[(.26,.2),(.37,.1),(.37,-.0),(.26,-.0)],.137,1,sx=sx);lay(M,[(.24,-.12),(.36,-.12),(.36,-.19),(.24,-.33)],.137,1,role=MID,sh=.88,sx=sx)
-        disc(M,(sx*HX,0,HZ),.066,.30)
-        slab(M,[(.17,.56),(.40,.36),(.44,.24),(.17,.32)],lambda p:(sx*p[0],-.03,p[1]),.028,ACC,.95,.014)                    # a small canard
-        fin(M,sx,(.17,.13),[(-.56,0),(-.86,.34),(-1.04,.34),(-.94,0)],cant=22,th=.028,split=.23)
-        lamp(M,(sx*.44,-.03,.27),.014);scoop(M,sx*.17,-.13,-.7,-.25,.055)
-    AA=[(-.06,-.02),(.08,-.02),(.17,.34),(.17,.55),(-.15,.55),(-.135,.3)];BB=[(-.15,.55),(.17,.55),(.125,.86),(-.125,.86)];CC=[(-.125,.86),(.125,.86),(.0,1.2),(-.05,1.2)]
-    ed=lambda v:(lambda a,b:any(abs(a[1]-q)<1e-6 and abs(b[1]-q)<1e-6 for q in v))
+        box(M,(sx*.79,0,0),(.24,.09,.2),DARK,sh=1.15);box(M,(sx*.735,0,0),(.09,.13,.3),MID,sh=.95)                      # the trunnions
+        M.tube([(sx*1.03,0,0),(sx*1.13,0,0)],[.115,.1],16,lambda i,j,n,p:(MID,.95));M.tube([(sx*1.125,0,0),(sx*1.145,0,0)],[.05,.05],6,lambda i,j,n,p:(DARK,1.2))
+        fin(M,sx,(.24,.12),[(-.36,0),(-.56,.24),(-.7,.24),(-.66,0)],cant=30,th=.026,split=.16)
+        lamp(M,(sx*.72,.03,.18),.014)
+    ring(M,(0,-.128,0),.35,.02,DARK,seg=32,sides=5,axis='y');ring(M,(0,-.15,0),.15,.02,ACC,seg=24,sides=5,axis='y')        # the belly: a trench, a sensor dome and hatches
+    M.blob((0,-.13,0),.13,GLASS,sub=2,squash=(1,.45,1),noise=0)
+    for a in range(6):
+        q=math.radians(30+60*a);c,z=math.sin(q),math.cos(q);P=[(r_*math.sin(q+u),-(np.interp(r_,(.36,.56),(.13,.09))+.004),r_*math.cos(q+u)) for r_,u in ((.4,-.2),(.4,.2),(.53,.2),(.53,-.2))];plate(M,P,.012,ACC if a%3==1 else DARK,.95 if a%3==1 else 1.2)
+    # winglets, which run out past the hoop
     for sx,sn in ((1,'R'),(-1,'L')):
-        for k,(y,sw,dih) in enumerate(((-.064,60,-17),(.0,90,3),(.064,120,23))):                                       # fore, mid, aft
-            c0=152+4*k;pv=(sx*HX,y,HZ)
-            m3=lambda p:(sx*(HX+p[0]),y,HZ+p[1])
-            W=S.part(f'blade{sn}{k}','hull',pv,[('r',(0,0,1),0,sx*dih,.02,.45),('r',(0,1,0),sx*c0,sx*sw,.04*k,.6+.06*k)],602)
-            slab(W,AA,m3,.046,LIGHT,.98,.026,ed((.52,)));slab(W,BB,m3,.042,LIGHT,.93,.024,ed((.52,.86)));slab(W,CC,m3,.036,ACC,.95,.02,ed((.86,)))
-            W.tube([(sx*HX,y-.027,HZ),(sx*HX,y+.027,HZ)],[.1,.1],18,lambda i,j,n,p:(MID,.9),up=(1,0,0))
-            for s in (1,-1):
-                f=lambda P,t,ro,sh:plate(W,[(sx*(HX+p[0]),y+s*(.023+t/2-.002),HZ+p[1]) for p in P],t,ro,sh)
-                f([(-.085,.27),(.03,.2),(.06,.2),(.115,.4),(.115,.5),(-.1,.5)],.006,ACC if s>0 else DARK,.95 if s>0 else 1.15);f([(-.11,.58),(.13,.58),(.125,.64),(-.107,.64)],.006,DARK,1.2)
-                f([(-.09,.68),(.0,.68),(-.005,.83),(-.082,.83)],.006,MID,.85);f([(.025,.68),(.09,.68),(.078,.83),(.02,.83)],.006,MID,.9)
-                if s<0:
-                    for x0 in (-.06,-.0,.06):f([(x0-.012,.27),(x0+.012,.27),(x0+.012,.47),(x0-.012,.47)],.009,GLOW,.8)
-            gp=(sx*(HX-.178),y,HZ+.56);G=S.part(f'gun{sn}{k}',f'blade{sn}{k}',gp,[('r',(0,1,0),0,-sx*sw,.62,.88)],603)      # its gun lies along the leading edge and turns to face ahead
-            G.tube([(gp[0],y-.027,gp[2]),(gp[0],y+.027,gp[2])],[.04,.04],12,lambda i,j,n,p:(MID,.9),up=(1,0,0));barrel(G,(gp[0],y,gp[2]+.01),.44,.0165)
-            box(W,(sx*(HX-.15),y,HZ+.56),(.06,.03,.09),MID,sh=.85)
-    # heat sinks rise along the spine; a chin gun drops and runs out
-    B=S.part('sink','hull',(0,0,0),[('s',(0,.085,0),.5,.8)],604)
-    loft(B,[(-.66,[(x,y) for x,y in ((.05,.08),(.05,.165),(-.05,.165),(-.05,.08))]),(-.58,[(x,y) for x,y in ((.075,.08),(.075,.205),(-.075,.205),(-.075,.08))]),(-.12,[(x,y) for x,y in ((.075,.08),(.075,.212),(-.075,.212),(-.075,.08))]),(-.02,[(x,y) for x,y in ((.045,.08),(.045,.19),(-.045,.19),(-.045,.08))])],(LIGHT,.96))
-    lay(B,[(-.05,-.54),(.05,-.54),(.05,-.16),(-.05,-.16)],.211,1,t=.01)
+        W=S.part('winglet'+sn,'hull',(0,0,0),[('s',(sx*.2,0,0),.55,.85)],702)
+        P=[(.95,.1),(1.2,.04),(1.42,-.2),(1.42,-.32),(1.2,-.2),(.95,-.13)]
+        fl=lambda q:(lambda a,b:abs(a[0]-q)<1e-6 and abs(b[0]-q)<1e-6)
+        slabxz(W,cut([(.9,.1),(1.2,.05),(1.2,-.2),(.9,-.13)],0,.9,1.2),0,.05,sx=sx,bev=.022,flat=fl(1.2));slabxz(W,[(1.2,.05),(1.43,-.2),(1.43,-.33),(1.2,-.2)],0,.05,role=ACC,sh=.95,sx=sx,bev=.022,flat=fl(1.2))
+        lay(W,[(1.0,.05),(1.15,.02),(1.15,-.14),(1.0,-.09)],.025,1,role=MID,sh=.88,sx=sx)
+    # the cockpit pod
+    Q=S.part('pod','hull',(0,0,0),[('s',(0,0,.44),.5,.85)],703)
+    H=[(-.1,C(.11,.035)),(.12,C(.14,.035)),(.24,C(.165,.035)),(.48,C(.15,.03)),(.66,C(.105,.02)),(.77,C(.05,.01)),(.8,C(.012,.005))]
+    loft(Q,H,pod_role);canopy(Q,H,.36,.12,(.85,.92,1.9));band(Q,H,.6,.655,ACC);seams(Q,H,(.12,));band(Q,H,.27,.285,DARK,1.2)
+    for sx in (1,-1):barrel(Q,(sx*.09,-.085,.28),.44,.017);box(Q,(sx*.155,.03,.05),(.03,.05,.34),DARK,sh=1.1)
+    # the drives
+    D=S.part('drives','hull',(0,0,0),[('s',(0,0,-.2),.55,.85)],704)
     for sx in (1,-1):
-        for z in (-.52,-.42,-.32,-.22):box(B,(sx*.076,.155,z),(.008,.05,.062),GLOW,sh=.85)
-    G=S.part('chin','hull',(0,0,0),[('s',(0,-.075,0),.5,.72),('s',(0,0,.2),.7,.92)],605)
-    box(G,(0,-.1,.2),(.12,.09,.34),MID,(.8,.8),.92);box(G,(0,-.1,.02),(.09,.07,.1),DARK,sh=1.1)
-    for sx in (1,-1):barrel(G,(sx*.028,-.105,.34),.5,.019)
+        collar(D,-.73,-.5,.118,4,sx*.16,.05);tube(D,[(sx*.16,.05,-.56),(sx*.16,.05,-.3)],[.1,.1],MID,.85,12);ring(D,(sx*.16,.05,-.475),.103,.014,GLOW,seg=18,sides=4)
+    # four louvres on the back, which open over the heat sinks
+    for k,q in enumerate((52,128,232,308)):
+        q=math.radians(q);da=math.radians(24);pt=lambda r,u,l:np.array([math.sin(q+u)*r,float(np.interp(r,[x[0] for x in PF[:6]],[x[1] for x in PF[:6]]))+l,math.cos(q+u)*r])
+        L=S.part(f'louvre{k}','hull',tuple(pt(.55,0,.012)),[('r',(math.cos(q),0,-math.sin(q)),0,38,.6,.88)],705)
+        rs=(.27,.41,.55);us=np.linspace(-da,da,5)
+        for i in range(2):
+            for j in range(4):
+                for (l,ref,ro) in ((.024,-1,(ACC,.95) if j in (1,2) else (LIGHT,.97)),(.008,1,(DARK,1.1))):
+                    A,B,C_,E=pt(rs[i],us[j],l),pt(rs[i],us[j+1],l),pt(rs[i+1],us[j+1],l),pt(rs[i+1],us[j],l);c=(A+C_)/2+np.array([0,.2*ref,0]);L.tri(A,B,C_,*ro,ref=c);L.tri(A,C_,E,*ro,ref=c)
+        for a_,b_ in [((rs[0],u),(rs[0],v)) for u,v in zip(us,us[1:])]+[((rs[2],u),(rs[2],v)) for u,v in zip(us,us[1:])]+[((rs[i],u),(rs[i+1],u)) for u in (-da,da) for i in (0,1)]:
+            A,B,C_,E=pt(*a_,.024),pt(*b_,.024),pt(*b_,.008),pt(*a_,.008);c=pt(.41,0,.016);L.tri(A,B,C_,MID,.85,ref=c);L.tri(A,C_,E,MID,.85,ref=c)
+        for u in (-.24,-.08,.08,.24):M.tube([pt(r,u,.004) for r in (.29,.41,.53)],[.011]*3,5,lambda i,j,n,p:(GLOW,.85),cap0=False,cap1=False)
+    # the horseshoe: a dark core, armour blocks over it, a hot line round its inner face; open at the stern for the drives
+    B=S.part('shoe','hull',(0,0,0),[('r',(1,0,0),0,-90,.0,.55)],706)
+    def arc(M_,f0,f1,n,w,h,ro,sh,r=R,y=0,ch=.45,tw=1):
+        S_=[]
+        for i in range(n+1):
+            f=math.radians(f0+(f1-f0)*i/n);k=1 if 0<i<n else tw;S_.append([np.array([math.sin(f)*(r+x*k),y+z*k,math.cos(f)*(r+x*k)]) for x,z in oct_(w,h,ch)])
+        for i in range(n):
+            a_,b_=S_[i],S_[i+1];c=(sum(a_)+sum(b_))/16
+            for j in range(8):
+                kk=(j+1)%8;q=sh*(.93,1,1.03,1,.93,.86,.82,.86)[j];M_.tri(a_[j],a_[kk],b_[kk],ro,q,ref=c);M_.tri(a_[j],b_[kk],b_[j],ro,q,ref=c)
+        c=(sum(S_[0])+sum(S_[-1]))/16
+        for e in (S_[0],S_[-1]):
+            m=sum(e)/8
+            for j in range(8):M_.tri(m,e[j],e[(j+1)%8],ro,sh*.85,ref=c)
+    arc(B,-149,149,50,.062,.05,DARK,1.2);arc(B,-147,147,50,.008,.018,GLOW,.9,r=R-.064)
+    for sx in (1,-1):
+        for f0,f1,ro in ((2,23,LIGHT),(26,46,LIGHT),(50,70,ACC),(74,106,LIGHT),(110,122,LIGHT),(134,143,LIGHT)):arc(B,sx*f0,sx*f1,max(2,int((f1-f0)/6)),.09,.075,ro,.97,tw=.88)
+        arc(B,sx*143.5,sx*153,3,.105,.09,ACC,.95,tw=.8)                                                                # the shoe's heels
+        f=math.radians(sx*151);B.blob((math.sin(f)*R,-.075,math.cos(f)*R),.045,WIN,sub=1,noise=0)
+    arc(B,-7,7,3,.12,.1,MID,.95,tw=.8);arc(B,-3,3,2,.13,.105,ACC,.95,tw=.9)                                            # the toe block
+    # four guns lie along the shoe and stand out from it once it is upright
+    for k,(f,ln) in enumerate(((36,.5),(-36,.5),(128,.42),(-128,.42))):
+        q=math.radians(f);sg=1 if f>0 else -1;rr=R+.115;pv=np.array([math.sin(q)*rr,0,math.cos(q)*rr])
+        G=S.part(f'gun{k}','shoe',tuple(pv),[('r',(math.sin(q),0,math.cos(q)),0,-90*sg,.55,.85),('r',(0,1,0),f+90*sg,f+90*sg,0,1)],707)
+        tube(G,[pv+[0,0,-.1],pv+[0,0,.02],pv+[0,0,.15]],[.03,.045,.036],LIGHT,.93,10);ring(G,pv+[0,0,.09],.042,.009,ACC,seg=12,sides=4);barrel(G,tuple(pv+[0,0,.12]),ln,.02)
+        u=np.array([math.sin(q),0,math.cos(q)]);B.tube([pv-u*.05,pv-u*.012],[.05,.042],10,lambda i,j,n,p:(MID,.9))
     return S
 import brood as BR
-SHIPS=[caltrop,windlass,thistle,falchion]
+SHIPS=[caltrop,windlass,thistle,lariat]
 def data(S):
     parts=[]
     for q in S.parts:

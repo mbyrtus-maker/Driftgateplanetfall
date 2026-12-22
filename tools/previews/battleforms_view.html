@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Transforming battle ships</title>
-<meta name="claude:search" content="Interactive 3D viewer of four spaceship designs: Caltrop strike fighter, Windlass heavy gunboat, Thistle, a living Brood interceptor, and Falchion heavy fighter. Drag to turn a ship, press Battle formation to watch its parts open, scrub the change with a slider and try the company colours. Dark space scene with short notes on what moves.">
+<meta name="claude:search" content="Interactive 3D viewer of four spaceship designs: Caltrop strike fighter, Windlass heavy gunboat, Thistle, a living Brood interceptor, and Lariat, an escort fighter with an upright gun ring. Drag to turn a ship, press Battle formation to watch its parts open, scrub the change with a slider and try the company colours. Dark space scene with short notes on what moves.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700&family=Saira:wght@400;500;600&display=swap">
 <style>
 :root{color-scheme:dark;--bg:#17131a;--band:#241c26;--ink:#f1eae6;--dim:#bfb0b2;--hot:#e8795a;--line:#4a3b48}
@@ -45,10 +45,10 @@ footer{background:var(--band);color:var(--dim);padding:18px max(16px,calc(50% - 
 <p>Closed, it is a thorned seed pod of dark chitin. Open, it is a flower with teeth.</p>
 <h3>What moves</h3><ol><li>Three chitin petals fold back off the head and their tips curl over.</li><li>The insides are bared: flesh, glowing veins and rows of teeth.</li><li>The head comes out with its eyes and glowing maw, and two hooked jaws spread.</li><li>A spitter on each petal turns until it points ahead.</li></ol>
 <div class="two"><div><b>Drifting</b>Armoured all round. Cannot attack.</div><div><b>Hunting</b>Three spitters and the jaws. Agile, soft flesh exposed.</div></div></article>
-<article><h2>Falchion</h2><p class="cls">Heavy fighter</p>
-<p>Closed, it is a narrow hull with its wings swept hard back. Open, each side fans out into three broad blades, like a hawk spreading its feathers.</p>
-<h3>What moves</h3><ol><li>Three sabre wings a side lie stacked on one shoulder hub. They fan out: the fore pair reach ahead and down, the aft pair rake up and back.</li><li>Each wing carries a gun along its leading edge that turns until it points ahead.</li><li>Heat sinks rise along the spine.</li><li>A twin chin gun drops from the belly and runs forward.</li></ol>
-<div class="two"><div><b>Cruise</b>Fast and narrow, wings folded. No guns can fire.</div><div><b>Battle</b>Six wing guns and a chin gun. Tight turns, wide target.</div></div></article>
+<article><h2>Lariat</h2><p class="cls">Escort fighter</p>
+<p>Closed, it is a round saucer with a heavy horseshoe lying round its rim. Open, the horseshoe stands upright and the ship flies through the middle of it.</p>
+<h3>What moves</h3><ol><li>The horseshoe tips 90° on its trunnions until it stands round the ship as a hoop, open at the bottom.</li><li>Four guns folded along it swing out to point ahead.</li><li>The cockpit runs forward through the hoop, and the drives and winglets slide out behind and beside it.</li><li>Four louvres open on the back over the heat sinks.</li></ol>
+<div class="two"><div><b>Cruise</b>Flat, fast and hard to hit head on. Only the two chin guns can fire.</div><div><b>Battle</b>Four hoop guns and the chin guns. The hoop throws a shield ahead, to cover the ship it escorts.</div></div></article>
 </main>
 <footer>Concept models, not in the game yet. The cruise and battle handling is a proposal.</footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -89,7 +89,7 @@ const BP=[[.74,.69,.56],[.2,.27,.16],[.07,.085,.06],[.47,.22,.29],null,[.5,.95,.
 const chitin=new T3.MeshStandardMaterial({vertexColors:true,metalness:.05,roughness:.42}),eye=new T3.MeshStandardMaterial({color:'#050708',metalness:.6,roughness:.12});
 const b64=(s,C)=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new C(u.buffer)};
 const halo=(()=>{const k=document.createElement('canvas');k.width=k.height=128;const g=k.getContext('2d'),c=g.createRadialGradient(64,64,0,64,64,64);c.addColorStop(0,'rgba(255,225,190,.9)');c.addColorStop(.2,'rgba(255,150,90,.45)');c.addColorStop(1,'rgba(255,90,40,0)');g.fillStyle=c;g.fillRect(0,0,128,128);return new T3.CanvasTexture(k)})();
-const DRIVES={caltrop:[['hull',0,0,-1.06,.62]],windlass:[['carriage',.215,0,-1.31,.5],['carriage',-.215,0,-1.31,.5],['long2',.6,0,-.99,.3],['twin2',-.6,0,-.99,.3]],thistle:[['body',0,0,-1.18,.4]],falchion:[['hull',.15,0,-1.2,.46],['hull',-.15,0,-1.2,.46]]};
+const DRIVES={caltrop:[['hull',0,0,-1.06,.62]],windlass:[['carriage',.215,0,-1.31,.5],['carriage',-.215,0,-1.31,.5],['long2',.6,0,-.99,.3],['twin2',-.6,0,-.99,.3]],thistle:[['body',0,0,-1.18,.4]],lariat:[['drives',.16,.05,-.84,.4],['drives',-.16,.05,-.84,.4]]};
 function make(d){const root=new T3.Group(),by={},tint=[];root.visible=false;scene.add(root);
  for(const p of d.parts){const g=new T3.Group();g.matrixAutoUpdate=false;by[p.n]=g;(p.p?by[p.p]:root).add(g);const P=b64(p.pos,Int16Array),Q=b64(p.rs,Uint8Array),B=[[],[],[]];
   for(let i=0;i<p.k;i++){const r=Q[2*i];B[r===4?1:r>4?2:0].push(i)}
