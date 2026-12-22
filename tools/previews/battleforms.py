@@ -321,7 +321,7 @@ def huckster():
         G=S.part(name,par,(0,0,0),[('s',(0,0,.3),.62,.9)],seed)
         for a in (.042,-.042):barrel(G,(sx*cx+a,s*.042,-.1),.44,.0165)
     def missiles(Q,sx,s):
-        for i in (-1,0,1):torpedo(Q,(sx*cx+i*.082,s*.034,-.72),.35,.023)
+        for i in (-1,0,1):p=lambda z:(sx*cx+i*.082,s*.036,z);Q.tube([p(-.6),p(-.42)],[.025,.025],12,lambda a,b,n,q:(MID,1.05));Q.tube([p(-.42),p(-.39),p(-.345)],[.026,.022,.003],12,lambda a,b,n,q:(ACC,1.0))
         st=[(-.93,.1),(-.88,.5),(-.76,.9),(-.62,1),(-.52,.97),(-.5,.9)]
         loft(Q,[(z,[(sx*cx+math.cos(a)*.128*(.45+.55*k),s*(.004+math.sin(a)*.088*k)) for a in np.linspace(0,PI,11)]) for z,k in st],lambda i,j:(DARK,1.0) if j==10 or i<0 else (LIGHT if 2<j<7 else ACC,.98))
     for sx,sn in ((1,'R'),(-1,'L')):
