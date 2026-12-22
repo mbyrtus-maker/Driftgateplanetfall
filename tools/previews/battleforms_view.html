@@ -98,7 +98,7 @@ let S=[],cur=0,t=0,goal=0,yaw=.75,pit=.32,spin=!matchMedia('(prefers-reduced-mot
 function frame(w,h){R.setSize(w,h,false);cam.aspect=w/h;
  const s=S[cur],b=s.d.box,k=ease(t),m=(f,a)=>Math.max(Math.abs(b[f][0][a]),Math.abs(b[f][1][a])),wd=f=>Math.max(m(f,0),m(f,2),.86*Math.hypot(m(f,0),m(f,2))),mid=(p,q)=>p*(1-k)+q*k;
  const rh=mid(wd('cruise'),wd('battle')),rv=mid(m('cruise',1),m('battle',1))*Math.cos(pit)+rh*Math.abs(Math.sin(pit)),f=Math.tan(cam.fov*Math.PI/360);
- const D=(Math.max(rh/(f*cam.aspect),rv/f)*1.0+.75)*zoom;
+ const D=(Math.max(rh/(f*cam.aspect),rv/f)*1.06+.75)*zoom;
  cam.position.set(Math.sin(yaw)*Math.cos(pit)*D,Math.sin(pit)*D,Math.cos(yaw)*Math.cos(pit)*D);cam.lookAt(0,0,0);dome.position.copy(cam.position);cam.updateProjectionMatrix()}
 function draw(){const e=cv.parentElement;R.setPixelRatio(Math.min(2,devicePixelRatio));frame(e.clientWidth,e.clientHeight);pose(S[cur],t);R.render(scene,cam)}
 function ui(){const s=S[cur];$('nm').textContent=s.d.name;$('sub').textContent=s.d.cls+(t<.02?', cruise form':t>.98?', battle formation':', changing form');$('go').textContent=goal?'Close to cruise':'Battle formation';
