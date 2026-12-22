@@ -11150,4 +11150,17 @@ Matt: "ok now with the exception of the thistle, make one of these varkesh, one 
   are in the write-up; nothing is in the game. **Agreed (Matt, 22 Dec 2026: "Make the fixes"):** Lariat shield +30% (325, not
   +50%) and 2 swarm pods; Caltrop's twin machine gun 95/s; the Thistle's spitters 122/s; the heavy cannon 150 a hit every 8 s
   (5 s would hold a station's shield down for good). Still open: the price. On paper a Corvette with a main battery, Payload Bay
-  and Armour Bay beats any one gunboat easily (0.20 to 0.35), and two gunboats are about its match.
+  and Armour Bay beats any one gunboat easily (0.20 to 0.35), and still narrowly beats two
+  (once the first dies their fire halves); three win. With the bay's cannon in place of the main battery it scores 0.17 to 0.27.
+- **Jackdaw, the Unbound's gunboat (Matt, 22 Dec 2026: "take pieces of all these gunboats (except the thistle) and create me an
+  unbound gunboat as well"):** real parts of the other four, grafted in code (`graft` in `battleforms.py`) and welded together, each
+  in its first owner's faded paint: a Huckster's hull, four engines and belly missile pod, a Windlass's cockpit, nose guns and heavy
+  cannon, a Caltrop's right wings with their switchblade lasers, half a Lariat's halo on the left with two ring lasers. Suggested,
+  not agreed: hull 680, shield 240, 220 m/s closed and 167 open, 2 heavy machine guns 100/s, 4 linked lasers 84/s, heavy cannon,
+  3 swarm pods, 4 missiles, 3 torpedoes, 2 point-defence guns; 0.99 on the same paper comparison. These are final figures: the
+  Unbound's 1.75 (`BAL3.unbK`) must not be applied on top. The Unbound's corvette is the Brigand (fixed fit, already in the game).
+  The painted-by-donor look needs a palette per part when it goes into the model pack.
+- **Cargo holds (Matt, 22 Dec 2026):** "The huckster needs a cargo hold and when closed reads as a cargo vessel to all pilots. When
+  open changes to a gunboat. The other craft can have smaller cargo holds as well, but the hucksters has to be decent sized." So the
+  disguise is agreed, for every pilot, its own side included. Sizes suggested: Huckster 90 t (a Medium Hauler has 100), Jackdaw 50,
+  Windlass 40, Lariat 30, Thistle 30, Caltrop 24.

@@ -1,4 +1,4 @@
-# Driftgate Planetfall: five hulls with a cruise look and a battle formation (preview, not in the model pack yet), 22 Dec 2026.
+# Driftgate Planetfall: six hulls with a cruise look and a battle formation (preview, not in the model pack yet), 22 Dec 2026.
 # Matt: "Design two ships that have a normal look and then parts open up and they have a battle formation look", then "with the
 # exception of the thistle, make one of these varkesh, one ostrava one halcyon and the other the freeport faction".
 # Matt, the same day: "Lets call these the gunboat classes for each faction." Each power's ship is built in its own hull language (hulls.py):
@@ -12,6 +12,8 @@
 #     rear pods ride up over the shoulders and open on missile cells, and the cargo crane is the main gun.
 #   THISTLE, the Brood gunboat (Matt: "a good brood idea"): closed, a thorned seed pod of chitin. Three toothed petals fold
 #     back and curl, baring flesh, a maw and hooked jaws; a spitter on each petal turns to face ahead.
+#   JACKDAW, the Unbound gunboat (Matt: "take pieces of all these gunboats (except the thistle)"): a Huckster's hull and engines, a
+#     Windlass's cockpit and heavy cannon, a Caltrop's right wings, half a Lariat's halo, welded together.
 # A ship is a list of rigid parts: {n name, p parent, v pivot, m moves, M mesh}. A move is ('r',axis,deg0,deg1,t0,t1) about the
 # pivot, ('s',(x,y,z),t0,t1) or ('g',t0,t1), which grows the part from nothing at its pivot; t runs 0 (cruise) to 1 (battle). Meshes are authored in place, in the pose where every move
 # is at zero. Nose +z, up +y. Usage: python3 battleforms.py OUT.json (the viewer's data).
@@ -531,15 +533,82 @@ def _thistle():
     pdgun(S,'body',-.35,.235,1,'brood');pdgun(S,'body',-.5,-.222,-1,'brood')
     return S
 
+# ------------------------------------------------------------------ Jackdaw: the Unbound's gunboat, welded from the other four
+_donor={}
+def graft(S,fn,src,name,par,at=(0,0,0),k=1.0,rot=None,moves=None,keep=None,sh=1.0):
+    # copy part src of another gunboat into S as name: turned by rot (axis, degrees), scaled by k, moved by at. It keeps its own
+    # moves unless others are given, and its first owner's paint (f). keep(c,lo): which triangles come along, by their middle and lowest corner
+    if fn not in _donor:_donor[fn]=fn()
+    D=_donor[fn];q=next(q for q in D.parts if q['n']==src)
+    A=(rotm(*rot) if rot else np.eye(3))*k;at=np.array(at,float);go=lambda v:tuple(float(x) for x in A@np.array(v,float)+at)
+    mv=[('r',tuple(float(x) for x in A@np.array(m[1],float)/k),*m[2:]) if m[0]=='r' else ('s',tuple(float(x) for x in A@np.array(m[1],float)),*m[2:]) if m[0]=='s' else m for m in q['m']] if moves is None else moves
+    M=S.part(name,par,go(q['v']),mv,900);S.parts[-1]['f']=D.fac
+    for T,r in zip(q['M'].T,q['M'].R):
+        T=np.array(T,float)
+        if keep is None or keep(T.mean(0),T.min(0)):M.T.append(T@A.T+at);M.R.append((r[0],r[1]*sh))
+    return M
+def jackdaw():
+    # Matt, 22 Dec 2026: "take pieces of all these gunboats (except the thistle) and create me an unbound gunboat". The Unbound design
+    # nothing of their own (unbound.py), so every large piece is grafted from another gunboat and welded on, lopsided:
+    # a Huckster's hull and engines, a Windlass's cockpit and cannon, a Caltrop's right wings, half a Lariat's halo on the left
+    S=Ship('jackdaw','Jackdaw','Unbound gunboat',fac='pirate')
+    M=graft(S,huckster,'hull','hull',None,keep=lambda c,lo:c[2]<.36);graft(S,huckster,'drives','drives','hull')
+    PZ_=.14;graft(S,windlass,'pod','pod','hull',(0,0,PZ_))
+    W=S.part('welds','hull',seed=901);rng=np.random.default_rng(9)
+    # the collar where the two hulls meet: a crooked plate band, a weld bead each side, and bolts
+    loft(W,[(.3,sup(.236,.211)),(.4,sup(.247,.224))],lambda i,j:(DARK,(1.15,1.4,1.0)[j%3]) if i>=0 else (DARK,.8))
+    def bead(pts,r=.011):
+        pts=[np.array(p,float)+rng.normal(0,.0035,3) for p in pts];W.tube(pts,[r*(.8+.5*rng.random()) for _ in pts],6,lambda i,j,n,p:(GLOW,.55) if i%5==0 else (ACC,.62+.2*(i%2)))
+    for z,w,h in ((.3,.238,.213),(.4,.25,.227),(-.9,.212,.19)):P_=sup(w,h,N=32);bead([(x,y,z) for x,y in P_+P_[:1]])
+    def patch(c,n,w,l,tw=0,role=MID,sh=.8):
+        # a scrap plate with a cut corner, bolted on at c, facing n
+        c=np.array(c,float);n=np.array(n,float)/np.linalg.norm(n);v=np.array([0,0,1.])-n*n[2];v/=np.linalg.norm(v);v=rotm(n,tw)@v;u=np.cross(v,n)
+        P=[c+u*w*a+v*l*b for a,b in ((-.5,-.5),(.5,-.5),(.5,.3),(.28,.5),(-.5,.42))];plate(W,P,.014,role,sh)
+        for q in P:e=c+(q-c)*.8;W.tube([e,e+n*.013],[.009,.007],6,lambda i,j,nn,p:(DARK,1.4))
+    patch((.04,.195,.12),(0,1,0),.17,.26,8,ACC,.8);patch((.1,.182,-.62),(.25,1,0),.15,.2,-14);patch((-.09,.19,-.14),(-.1,1,0),.13,.2,-6,DARK,1.35)
+    patch((.219,-.03,-.86),(1,-.1,0),.14,.13,10,ACC,.75);patch((-.219,.03,-.72),(-1,.1,0),.17,.2,-9,MID,.85);patch((-.217,-.06,.08),(-1,-.15,0),.12,.22,6,ACC,.8)
+    patch((.06,-.192,.14),(0,-1,0),.16,.22,-9,ACC,.75)
+    for x,y in ((.09,-.1),(-.09,-.1),(0,-.135)):W.tube([(x,y,PZ_+1.1),(x*1.05,y,PZ_+1.2),(x*1.1,y*1.02,PZ_+1.36)],[.022,.017,.002],6,lambda i,j,n,p:(DARK,1.35))          # a ram under the chin
+    foil(W,[(.0,-.66,-1.02,.044),(.2,-.86,-1.12,.034),(.4,-1.06,-1.22,.02)],lambda q,c,h:(.13+q*.42+h,.15+q*.93,c),LIGHT,.9)                         # one stolen tail fin, the right
+    # right: the Caltrop's split wings, its switchblades and two of its lasers, on a welded hinge
+    dz=-.22;dx=-.03
+    W.tube([(.235,0,-.72),(.235,0,-.64),(.235,0,.08),(.235,0,.2)],[.03,.078,.078,.03],10,lambda i,j,n,p:(DARK,1.2 if j%2 else 1.0))
+    for z in (-.6,-.3,0.0):ring(W,(.235,0,z),.08,.012,ACC,seg=14,sides=4)
+    for un in 'UD':
+        graft(S,caltrop,'wingR'+un,'wing'+un,'hull',(dx,0,dz));graft(S,caltrop,'bladeR'+un,'blade'+un,'wing'+un,(dx,0,dz));graft(S,caltrop,'gunR'+un,'gun'+un,'blade'+un,(dx,0,dz))
+    # left: half a Lariat's halo, broken off short at both ends, on a spoke along its own axis, with two of its lasers
+    k=.72;c0=np.array([-.05,0,-.2]);ang=lambda c:math.degrees(math.atan2(c[0],c[2]))
+    B=graft(S,lariat,'halo','halo','hull',c0,k,keep=lambda c,lo:-146<ang(c)<-19)
+    for f,d in ((-19,1),(-146,-1)):                                                                                       # torn ends: splinters and bare wires
+        e=c0+k*.95*np.array([math.sin(math.radians(f)),0,math.cos(math.radians(f))]);t=d*np.array([math.cos(math.radians(f)),0,-math.sin(math.radians(f))])
+        B.tube([e-t*.05,e+t*.012],[.063,.06],8,lambda i,j,n,p:(DARK,1.2))
+        for a in range(6):o=np.array([0,math.sin(a*1.05),0])*.036+np.cross(t,[0,1,0])*math.cos(a*1.05)*.036;B.tube([e+o,e+o*1.25+t*(.05+.07*rng.random())],[.017,.002],5,lambda i,j,n,p:(DARK,1.4) if a%2 else (ACC,.8))
+    for g,n in ((1,'gunF'),(3,'gunA')):graft(S,lariat,f'gun{g}',n,'halo',c0,k*1.0)
+    for z in (-.05,.05):W.tube([(-.19,0,c0[2]+z*1.6),(-.62,0,c0[2]+z*.5)],[.034,.024],8,lambda i,j,n,p:(DARK,1.25))
+    disc(W,(-.235,0,c0[2]),.1,.12,MID,ACC);ring(W,(-.68,0,c0[2]),.066,.018,DARK,seg=12,sides=5,axis='x')
+    # back: the Windlass's heavy cannon on a mast
+    q=.8;ax=-.15
+    graft(S,windlass,'long2','cannon','hull',(ax,-.17,-.34),q,rot=((0,0,1),90),moves=[('s',(0,.13,0),.3,.62),('s',(0,0,.16),.62,.9)],keep=lambda c,lo:lo[0]>.47)
+    for z in (-.72,-.42):M_=S.part('mast'+('A' if z<-.6 else 'F'),'hull',(0,0,0),[('s',(0,.13,0),.3,.62)],902);M_.tube([(ax*.7,.0,z),(ax,.3,z)],[.036,.03],8,lambda i,j,n,p:(MID,1.0));ring(M_,(ax*.95,.24,z),.036,.01,ACC,seg=12,sides=4,axis='y')
+    # belly: one of the Huckster's missile pods, its doors and all
+    at=(-.385,-.325,.3)
+    graft(S,huckster,'aftR','rack','hull',at,moves=[('s',(0,-.075,.06),.25,.55)],keep=lambda c,lo:c[0]>.21)
+    for a in (1,-1):graft(S,huckster,f'doorR{a}',f'door{a}','rack',at)
+    for z in (-.44,-.16):R_=S.part('strut'+('A' if z<-.3 else 'F'),'hull',(0,0,0),[('s',(0,-.075,.06),.25,.55)],903);R_.tube([(0,.0,z),(0,-.22,z)],[.04,.04],10,lambda i,j,n,p:(DARK,1.25))
+    # point defence: the Huckster's on the back, set off to the right of the cannon, and the Windlass's under the chin
+    graft(S,huckster,'pdTbase','pdTbase','hull',(.1,-.008,-.3));graft(S,huckster,'pdT','pdT','pdTbase',(.1,-.008,-.3))
+    graft(S,windlass,'pdBbase','pdBbase','pod',(0,0,PZ_));graft(S,windlass,'pdB','pdB','pdBbase',(0,0,PZ_))
+    return S
+
 import brood as BR
-SHIPS=[caltrop,windlass,lariat,huckster,thistle]
+SHIPS=[caltrop,windlass,lariat,huckster,thistle,jackdaw]
 def data(S):
     parts=[]
     for q in S.parts:
         T=np.array(q['M'].T,float);n=np.cross(T[:,1]-T[:,0],T[:,2]-T[:,0]);ok=np.linalg.norm(n,axis=1)>1e-9
         T=T[ok];R=[r for r,k in zip(q['M'].R,ok) if k];o=np.argsort([r[0] for r in R],kind='stable')
         P=np.round(T[o]*10000).astype('<i2').tobytes();C_=np.array([[R[i][0],min(255,round(R[i][1]*150))] for i in o],np.uint8).tobytes()
-        parts.append(dict(n=q['n'],p=q['p'],v=q['v'],m=q['m'],k=len(o),pos=base64.b64encode(P).decode(),rs=base64.b64encode(C_).decode()))
+        parts.append(dict(n=q['n'],p=q['p'],v=q['v'],m=q['m'],k=len(o),pos=base64.b64encode(P).decode(),rs=base64.b64encode(C_).decode(),**({'f':q['f']} if q.get('f') else {})))
     B={}
     for nm,t in (('cruise',0),('battle',1)):
         W=pose(S,t);A=np.concatenate([np.array(q['M'].T).reshape(-1,3)@W[q['n']][:3,:3].T+W[q['n']][:3,3] for q in S.parts]);B[nm]=[[round(float(v),3) for v in A.min(0)],[round(float(v),3) for v in A.max(0)]]

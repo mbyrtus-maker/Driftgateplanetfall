@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Transforming battle ships</title>
-<meta name="claude:search" content="Interactive 3D viewer of five gunboat designs, one per faction, that open into a battle formation: Halcyon Caltrop, Varkesh Windlass, Ostrova Lariat, Freeport Huckster and the Brood Thistle. Drag to turn a ship, press Battle formation to watch its parts open, or scrub the change with a slider. Dark space scene with short notes on what moves.">
+<meta name="claude:search" content="Interactive 3D viewer of six gunboat designs, one per faction, that open into a battle formation: Halcyon Caltrop, Varkesh Windlass, Ostrova Lariat, Unbound Jackdaw, Freeport Huckster and the Brood Thistle. Drag to turn a ship, press Battle formation to watch its parts open, or scrub the change with a slider. Dark space scene with short notes on what moves.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700&family=Saira:wght@400;500;600&display=swap">
 <style>
 :root{color-scheme:dark;--bg:#17131a;--band:#241c26;--ink:#f1eae6;--dim:#bfb0b2;--hot:#e8795a;--line:#4a3b48}
@@ -45,13 +45,17 @@ footer{background:var(--band);color:var(--dim);padding:18px max(16px,calc(50% - 
 <h3>What moves</h3><ol><li>The halo tips 90° on crystal nodes until it stands round the ship, open at the bottom.</li><li>Four linked lasers folded along it swing out to point ahead.</li><li>The spire runs forward through the halo and its sensor mast extends.</li><li>Two launchers drop from the belly, each with a torpedo, two missiles and a swarm pod.</li><li>Crystal shards lift from the back to vent the reactor.</li></ol>
 <p>A small point-defense gun sits on its back and another under its belly. Both work closed and open.</p><div class="two"><div><b>Cruise</b>Flat and hard to hit head on. Of the main guns, only the three linked machine guns up front can fire.</div><div><b>Battle</b>The ring lasers, the machine guns, missiles, torpedoes and a high-capacity shield.</div></div></article>
 <article><h2>Huckster</h2><p class="cls">Freeport gunboat</p>
-<p>Closed, it is a smooth little pod hauler nobody looks at twice. Open, none of those pods held cargo.</p>
+<p>Closed, it is a smooth little pod hauler nobody looks at twice. Open, none of those pods held cargo: its 90 t hold is in the hull.</p>
 <h3>What moves</h3><ol><li>The front pods slide out on booms and gape open on two sets of four linked machine guns.</li><li>The rear pods ride up over the shoulders, and their doors open on three torpedoes, four missiles and three swarm pods each.</li><li>The crane on its back rises and turns out to be the heavy cannon.</li><li>Two small twin lasers are set in the nose and never move.</li></ol>
-<p>A small point-defense gun sits on its back and another under its belly. Both work closed and open.</p><div class="two"><div><b>Cruise</b>Reads as a plain hauler on other pilots' screens. Of the main guns, only the nose lasers can fire.</div><div><b>Battle</b>The most firepower of any gunboat, and the slowest. The disguise is blown.</div></div></article>
+<p>A small point-defense gun sits on its back and another under its belly. Both work closed and open.</p><div class="two"><div><b>Cruise</b>Reads as a cargo ship to every other pilot. Of the main guns, only the nose lasers can fire.</div><div><b>Battle</b>The most firepower of any gunboat, and the slowest. It reads as a gunboat.</div></div></article>
 <article><h2>Thistle</h2><p class="cls">Brood gunboat</p>
 <p>Closed, it is a thorned seed pod of dark chitin. Open, it is a flower with teeth.</p>
 <h3>What moves</h3><ol><li>Three chitin petals fold back off the head and their tips curl over.</li><li>The insides are bared: flesh, glowing veins and rows of teeth.</li><li>The head comes out with its eyes and glowing maw, and two hooked jaws spread. A heavy acid cannon pushes out through the maw.</li><li>Four missiles lie along its neck.</li><li>A spitter on each petal turns until it points ahead.</li></ol>
 <p>A small point-defense gun sits on its back and another under its belly. Both work closed and open.</p><div class="two"><div><b>Drifting</b>Armoured all round. Only its two small point-defense spitters work.</div><div><b>Hunting</b>Three spitters, the heavy acid cannon and missiles. The most hull, and no shield.</div></div></article>
+<article><h2>Jackdaw</h2><p class="cls">Unbound gunboat</p>
+<p>The Unbound build nothing of their own. This one is pieces of four stolen gunboats welded into one, each still in its first owner's faded paint.</p>
+<h3>What was stolen</h3><ol><li>The hull and four engines are a Huckster's. So is the missile pod under the belly, whose doors open on three torpedoes, four missiles and three swarm pods.</li><li>The armoured cockpit and its two machine guns are a Windlass's. So is the heavy cannon, which rises on a mast.</li><li>The right wings are a Caltrop's. They split and swing their laser blades forward.</li><li>On the left is half a Lariat's halo, snapped off at both ends. It tips upright with two ring lasers.</li></ol>
+<p>A small point-defense gun sits on its back and another under its chin. Both work closed and open.</p><div class="two"><div><b>Cruise</b>Of the main guns, only the two machine guns can fire.</div><div><b>Battle</b>Four mismatched lasers, two machine guns, the heavy cannon, missiles and torpedoes.</div></div></article>
 </main>
 <footer>Concept models, not in the game yet. The cruise and battle handling is a proposal.</footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -85,22 +89,24 @@ const hull=plates(new T3.MeshStandardMaterial({vertexColors:true,metalness:.35,r
  glow=new T3.MeshBasicMaterial({vertexColors:true,toneMapped:false});
 const lin=h=>new T3.Color(h).convertSRGBToLinear(),mix=(a,b,t)=>a.clone().lerp(b,t);
 // each faction's palette, as the game paints it: hull, plating, dark metal, accent, glow, lit windows
-const FAC={halcyon:['#4fd8d0','#999c9e'],varkesh:['#ff7a3d','#6e6966'],ostrova:['#b893ff','#8f8a99'],freeport:['#e8c878','#919499']};
+const FAC={halcyon:['#4fd8d0','#999c9e'],varkesh:['#ff7a3d','#6e6966'],ostrova:['#b893ff','#8f8a99'],freeport:['#e8c878','#919499'],pirate:['#d8cd98','#80735e']};
 // mdlPal() in the game, with the lit windows and hot nozzles of its Medium and High graphics: mixed as the game mixes, then made linear
 function pal(f){const [a,b]=FAC[f],F=new T3.Color(a),C=h=>new T3.Color(h),g=c=>c.convertSRGBToLinear(),w=f==='ostrova'?['#ebe6ff',.62]:['#ffe0a3',f==='freeport'?.2:.3];
  return [g(mix(C(b),F,.1)),g(mix(C('#5c616e'),F,.04)),lin('#26292f'),g(F.clone().multiplyScalar(.92)),null,g(mix(F,C('#ffffff'),.15)),g(mix(C(w[0]),F,w[1]))]}
+// a piece the Unbound took from another ship: its first owner's paint, faded and dirtied toward their sand
+function stolen(f){const a=pal(f),b=pal('pirate');return a.map((c,i)=>c&&c.clone().lerp(b[i],[.5,.45,.2,.42,0,.35,.35][i]).multiplyScalar(i<4?.86:1))}
 // the Brood's own palette (broodPal in the game): bone, chitin, deep chitin, flesh, glowing sacs; no company colour
 const BP=[[.74,.69,.56],[.24,.31,.18],[.07,.08,.06],[.52,.27,.34],null,[.61,.89,.35],[.68,.91,.44]].map(c=>c&&new T3.Color(...c).convertSRGBToLinear());
 const chitin=new T3.MeshStandardMaterial({vertexColors:true,metalness:.05,roughness:.42}),eye=new T3.MeshStandardMaterial({color:'#050708',metalness:.6,roughness:.12});
 const b64=(s,C)=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new C(u.buffer)};
 const halo=(()=>{const k=document.createElement('canvas');k.width=k.height=128;const g=k.getContext('2d'),c=g.createRadialGradient(64,64,0,64,64,64);c.addColorStop(0,'rgba(255,255,255,.95)');c.addColorStop(.2,'rgba(255,255,255,.4)');c.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=c;g.fillRect(0,0,128,128);return new T3.CanvasTexture(k)})();
-const DRIVES={caltrop:[['hull',0,0,-1.16,.7],['hull',.185,-.165,-1.09,.32],['hull',-.185,-.165,-1.09,.32]],windlass:[['carriage',.215,0,-1.22,.4],['carriage',-.215,0,-1.22,.4],['long2',.61,0,-.92,.24],['twin2',-.61,0,-.92,.24]],lariat:[['drives',.22,.03,-.84,.44],['drives',-.22,.03,-.84,.44]],huckster:[['drives',0,.1,-1.38,.27],['drives',.108,-.082,-1.38,.27],['drives',-.108,-.082,-1.38,.27]],thistle:[['body',0,0,-1.18,.4]]};
+const DRIVES={caltrop:[['hull',0,0,-1.16,.7],['hull',.185,-.165,-1.09,.32],['hull',-.185,-.165,-1.09,.32]],windlass:[['carriage',.215,0,-1.22,.4],['carriage',-.215,0,-1.22,.4],['long2',.61,0,-.92,.24],['twin2',-.61,0,-.92,.24]],lariat:[['drives',.22,.03,-.84,.44],['drives',-.22,.03,-.84,.44]],huckster:[['drives',.108,.101,-1.38,.27],['drives',-.108,.101,-1.38,.27],['drives',.108,-.101,-1.38,.27],['drives',-.108,-.101,-1.38,.27]],thistle:[['body',0,0,-1.18,.4]],jackdaw:[['drives',.108,.101,-1.38,.27],['drives',-.108,.101,-1.38,.27],['drives',.108,-.101,-1.38,.27],['drives',-.108,-.101,-1.38,.27]]};
 function make(d){const root=new T3.Group(),by={},tint=[];root.visible=false;scene.add(root);
  for(const p of d.parts){const g=new T3.Group();g.matrixAutoUpdate=false;by[p.n]=g;(p.p?by[p.p]:root).add(g);const P=b64(p.pos,Int16Array),Q=b64(p.rs,Uint8Array),B=[[],[],[]];
   for(let i=0;i<p.k;i++){const r=Q[2*i];B[r===4?1:r>4?2:0].push(i)}
   B.forEach((L,k)=>{if(!L.length)return;const v=new Float32Array(L.length*9),rs=[];L.forEach((i,n)=>{for(let j=0;j<9;j++)v[n*9+j]=P[i*9+j]/1e4;rs.push([Q[2*i],Q[2*i+1]/150])});
    const G=new T3.BufferGeometry();G.setAttribute('position',new T3.BufferAttribute(v,3));G.computeVertexNormals();
-   if(k!==1){G.setAttribute('color',new T3.BufferAttribute(new Float32Array(v.length),3));tint.push([G,rs])}
+   if(k!==1){G.setAttribute('color',new T3.BufferAttribute(new Float32Array(v.length),3));tint.push([G,rs,p.f])}
    const m=new T3.Mesh(G,(d.fac==='brood'?[chitin,eye,glow]:[hull,glass,glow])[k]);m.castShadow=k!==2;m.receiveShadow=k===0;g.add(m)})}
  const fl=(DRIVES[d.key]||[]).map(([n,x,y,z,s])=>{const q=new T3.Sprite(new T3.SpriteMaterial({map:halo,blending:T3.AdditiveBlending,depthWrite:false,transparent:true,color:d.fac==='brood'?'#86ff4a':FAC[d.fac][0]}));q.position.set(x,y,z);q.userData.s=s;by[n].add(q);return q});
  return {d,root,by,tint,fl}}
@@ -110,7 +116,7 @@ function pose(s,t){for(const p of s.d.parts){const A=new T3.Matrix4();for(const 
   else if(m[0]==='g'){const g=Math.max(k,1e-3);M1.makeTranslation(...p.v).multiply(M2.makeScale(g,g,g)).multiply(M2.makeTranslation(-p.v[0],-p.v[1],-p.v[2]))}
   else M1.makeTranslation(m[1][0]*k,m[1][1]*k,m[1][2]*k);A.multiply(M1)}s.by[p.n].matrix.copy(A);s.by[p.n].matrixWorldNeedsUpdate=true}
  for(const q of s.fl)q.scale.setScalar(q.userData.s*(1.15-.35*t))}
-function paint(){for(const s of S){const p=s.d.fac==='brood'?BP:pal(s.d.fac);for(const [G,rs] of s.tint){const c=G.attributes.color;rs.forEach(([r,h],i)=>{for(let j=0;j<3;j++)c.setXYZ(i*3+j,p[r].r*h,p[r].g*h,p[r].b*h)});c.needsUpdate=true}}}
+function paint(){for(const s of S){const own=s.d.fac==='brood'?BP:pal(s.d.fac);for(const [G,rs,f] of s.tint){const p=f&&f!==s.d.fac?stolen(f):own;const c=G.attributes.color;rs.forEach(([r,h],i)=>{for(let j=0;j<3;j++)c.setXYZ(i*3+j,p[r].r*h,p[r].g*h,p[r].b*h)});c.needsUpdate=true}}}
 let S=[],cur=0,t=0,goal=0,yaw=.75,pit=.32,spin=!matchMedia('(prefers-reduced-motion:reduce)').matches,drag=null,last=0,zoom=1,manual=false;
 function frame(w,h){R.setSize(w,h,false);cam.aspect=w/h;
  const s=S[cur],b=s.d.box,k=ease(t),m=(f,a)=>Math.max(Math.abs(b[f][0][a]),Math.abs(b[f][1][a])),wd=f=>Math.max(m(f,0),m(f,2),.86*Math.hypot(m(f,0),m(f,2))),mid=(p,q)=>p*(1-k)+q*k;
