@@ -65,5 +65,13 @@ const PID='guest0001',RP=`MP.rp.${PID}`;
   ok(cv.pdg.join()==='550'&&cv.pdl.join()==='550','point defence still engages inside 600 m only');
   ok(cv.cannonHit===1&&cv.pdgHit===1,'an AI gunner\'s cannon round hits a still ship at 1,150 m, and a point defence round one at 550 m');
   ok(cv.cannonReach>=1190&&cv.cannonReach<=1210,'cannon rounds fly 1,200 m');ok(cv.pdgReach>=825&&cv.pdgReach<=840,'point defence rounds fly as far as before');
+  // station guns: 165 m farther, and a freeport's round lives long enough to get there
+  const st=JSON.parse(await sev(`(()=>{const res={};for(const [kind,ds] of [['core',[1600,1700,1850]],['free',[2100,2200,2350]]]){const sid=Object.keys(S.stations).find(k=>S.stations[k].kind===kind);const w=WORLDS[sid]||openWorld(sid);
+    inW(w,()=>{const SE=W.stationEnt,fc=SE.fac,E0=W.ents,S0=W.shots,OE=W.outpostEnt,TU=TUR.ship,q0=SE.q;const T=makeNPC('raider','brood','mite',1,{},'rng');T.vx=T.vy=T.vz=0;res[kind]={range:SE.range,fire:[],hit:[]};
+      W.outpostEnt=null;SE.offline=0;TUR.ship=[0,0,0];SE.q={x:0,y:0,z:0,w:1};try{for(const D of ds){T.x=SE.x+D;T.y=SE.y;T.z=SE.z;T.hull=T.st.hull;W.ents=[T];W.shots=[];__hit={};for(const t of SE.turrets)t.cool=0;
+        structUpdate(1/30);if(W.shots.length)res[kind].fire.push(D);for(let i=0;i<75;i++)shotsUpdate(1/30);if(Object.keys(__hit).length)res[kind].hit.push(D)}}finally{W.ents=E0;W.shots=S0;W.outpostEnt=OE;TUR.ship=TU;SE.q=q0}})}return JSON.stringify(res)})()`));
+  console.log('  station guns:',JSON.stringify(st));
+  ok(st.core.range===1665&&st.core.fire.join()==='1600,1700'&&st.core.hit.join()==='1600,1700','a capital station fires and hits out to about 1,665 m from its turrets, not at 1,850 m');
+  ok(st.free.range===2165&&st.free.fire.join()==='2100,2200'&&st.free.hit.join()==='2100,2200','a freeport fires and hits out to about 2,165 m from its turrets, not at 2,350 m');
   srv.kill('SIGINT');await new Promise(r=>srv.on('exit',r));await b.close();sig.kill();web.close();
   console.log(fails?`${fails} FAILED`:'ALL PASS');process.exit(fails?1:0)})().catch(e=>{console.error(String(e).slice(0,600),out.slice(-600));if(srv)srv.kill();process.exit(1)});
