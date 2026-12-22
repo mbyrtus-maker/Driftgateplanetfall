@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Transforming battle ships</title>
-<meta name="claude:search" content="Interactive 3D viewer of four spaceship designs: Caltrop strike fighter, Windlass heavy gunboat, Thistle interceptor and Arbalest siege gunship. Drag to turn a ship, press Battle formation to watch its parts open, scrub the change with a slider and try the company colours. Dark space scene with short notes on what moves.">
+<meta name="claude:search" content="Interactive 3D viewer of four spaceship designs: Caltrop strike fighter, Windlass heavy gunboat, Thistle, a living Brood interceptor, and Falchion heavy fighter. Drag to turn a ship, press Battle formation to watch its parts open, scrub the change with a slider and try the company colours. Dark space scene with short notes on what moves.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700&family=Saira:wght@400;500;600&display=swap">
 <style>
 :root{color-scheme:dark;--bg:#17131a;--band:#241c26;--ink:#f1eae6;--dim:#bfb0b2;--hot:#e8795a;--line:#4a3b48}
@@ -20,7 +20,7 @@ button:hover{background:#4a3b4a}button[aria-pressed=true]{background:var(--ink);
 :focus-visible{outline:3px solid #fff;outline-offset:2px}
 .set{display:flex;gap:6px;flex-wrap:wrap}.slide{flex:1 1 240px;display:flex;gap:10px;align-items:center;font-size:14px;color:var(--dim)}
 input[type=range]{flex:1;height:44px;accent-color:var(--hot)}
-.sw{width:44px;padding:0;border:3px solid transparent}.sw[aria-pressed=true]{border-color:#fff}
+.set[hidden]{display:none}.sw{width:44px;padding:0;border:3px solid transparent}.sw[aria-pressed=true]{border-color:#fff}
 main{max-width:1240px;margin:auto;padding:44px 16px 56px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:44px}
 h2{font-size:36px}.cls{color:var(--hot);font-weight:600;margin:2px 0 14px}
 h3{font-size:22px;margin:22px 0 6px}ol{margin:0;padding-left:1.3em}li{margin:5px 0}p{margin:0 0 10px;max-width:66ch}
@@ -41,14 +41,14 @@ footer{background:var(--band);color:var(--dim);padding:18px max(16px,calc(50% - 
 <p>Closed, it is a broad, flat hull with its gun pods tucked against its sides. Open, it is a tall armed mast with four wings, turning about a cockpit that never tilts.</p>
 <h3>What moves</h3><ol><li>The whole hull rolls a quarter turn on a ring round the cockpit pod. The pilot stays level.</li><li>The bay doors above and below swing open and become four wings, baring eight torpedoes.</li><li>An outer panel with its own light gun runs out of each wing.</li><li>Two gun pods run out on masts: one long gun high, twin guns low.</li></ol>
 <div class="two"><div><b>Cruise</b>Compact and faster. Only the two chin guns can fire.</div><div><b>Battle</b>Long gun, twin guns, four wing guns, torpedoes. Slow to turn, a tall target.</div></div></article>
-<article><h2>Thistle</h2><p class="cls">Interceptor</p>
-<p>Closed, it is a smooth seed pod with the cockpit under armour. Open, the pod has folded back into three wings and the pilot sits out in front.</p>
-<h3>What moves</h3><ol><li>Three armoured petals cover the whole nose. They fold back 116° from hinges amidships and become the wings.</li><li>The cockpit and two chin guns are uncovered.</li><li>The petals' dark inner faces are the radiators, with a hot ring at their roots.</li><li>A gun stowed inside each petal turns until it points ahead.</li></ol>
-<div class="two"><div><b>Cruise</b>Best armour from the front. No guns can fire.</div><div><b>Battle</b>Five guns set wide apart. Very agile, cockpit exposed.</div></div></article>
-<article><h2>Arbalest</h2><p class="cls">Siege gunship</p>
-<p>Closed, it is a long narrow hull with its limbs along its flanks. Open, it is a crossbow built round a rail gun.</p>
-<h3>What moves</h3><ol><li>Two jointed limbs swing 88° out from the flanks, and their tips bend into a bow.</li><li>The rail gun runs forward, its rails part round a glowing core, and three coils space out along it.</li><li>The tail fins spread from flat to an X, a scope rises and a magazine drops from the belly.</li><li>Last, energy lines light from the limb tips to the breech: it is ready to fire.</li></ol>
-<div class="two"><div><b>Cruise</b>Narrow and quick for its size. Main gun stowed.</div><div><b>Battle</b>One heavy long-range shot at a time, two light guns. Nearly still while it aims.</div></div></article>
+<article><h2>Thistle</h2><p class="cls">Brood interceptor</p>
+<p>Closed, it is a thorned seed pod of dark chitin. Open, it is a flower with teeth.</p>
+<h3>What moves</h3><ol><li>Three chitin petals fold back off the head and their tips curl over.</li><li>The insides are bared: flesh, glowing veins and rows of teeth.</li><li>The head comes out with its eyes and glowing maw, and two hooked jaws spread.</li><li>A spitter on each petal turns until it points ahead.</li></ol>
+<div class="two"><div><b>Drifting</b>Armoured all round. Cannot attack.</div><div><b>Hunting</b>Three spitters and the jaws. Agile, soft flesh exposed.</div></div></article>
+<article><h2>Falchion</h2><p class="cls">Heavy fighter</p>
+<p>Closed, it is a narrow hull with its wings swept hard back. Open, each side fans out into three broad blades, like a hawk spreading its feathers.</p>
+<h3>What moves</h3><ol><li>Three sabre wings a side lie stacked on one shoulder hub. They fan out: the fore pair reach ahead and down, the aft pair rake up and back.</li><li>Each wing carries a gun along its leading edge that turns until it points ahead.</li><li>Heat sinks rise along the spine.</li><li>A twin chin gun drops from the belly and runs forward.</li></ol>
+<div class="two"><div><b>Cruise</b>Fast and narrow, wings folded. No guns can fire.</div><div><b>Battle</b>Six wing guns and a chin gun. Tight turns, wide target.</div></div></article>
 </main>
 <footer>Concept models, not in the game yet. The cruise and battle handling is a proposal.</footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -84,17 +84,20 @@ const hull=plates(new T3.MeshStandardMaterial({vertexColors:true,metalness:.35,r
 const lin=h=>new T3.Color(h).convertSRGBToLinear(),mix=(a,b,t)=>a.clone().lerp(b,t);
 let accent=COLS[0][1];const HOT=lin('#ff9a5c');
 function pal(){const F=lin(accent);return [mix(lin('#9a9c9d'),F,.05),mix(lin('#666b76'),F,.03),lin('#2b2e36'),F,null,HOT,lin('#ffe6bf')]}
+// the Brood's own palette (broodPal in the game): bone, chitin, deep chitin, flesh, glowing sacs; no company colour
+const BP=[[.74,.69,.56],[.2,.27,.16],[.07,.085,.06],[.47,.22,.29],null,[.5,.95,.25],[.72,1,.45]].map(c=>c&&new T3.Color(...c).convertSRGBToLinear());
+const chitin=new T3.MeshStandardMaterial({vertexColors:true,metalness:.05,roughness:.42}),eye=new T3.MeshStandardMaterial({color:'#050708',metalness:.6,roughness:.12});
 const b64=(s,C)=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new C(u.buffer)};
 const halo=(()=>{const k=document.createElement('canvas');k.width=k.height=128;const g=k.getContext('2d'),c=g.createRadialGradient(64,64,0,64,64,64);c.addColorStop(0,'rgba(255,225,190,.9)');c.addColorStop(.2,'rgba(255,150,90,.45)');c.addColorStop(1,'rgba(255,90,40,0)');g.fillStyle=c;g.fillRect(0,0,128,128);return new T3.CanvasTexture(k)})();
-const DRIVES={caltrop:[['hull',0,0,-1.06,.62]],windlass:[['carriage',.215,0,-1.31,.5],['carriage',-.215,0,-1.31,.5],['long2',.6,0,-.99,.3],['twin2',-.6,0,-.99,.3]],thistle:[['hull',0,0,-1.14,.62]],arbalest:[['hull',0,0,-1.46,.55]]};
+const DRIVES={caltrop:[['hull',0,0,-1.06,.62]],windlass:[['carriage',.215,0,-1.31,.5],['carriage',-.215,0,-1.31,.5],['long2',.6,0,-.99,.3],['twin2',-.6,0,-.99,.3]],thistle:[['body',0,0,-1.18,.4]],falchion:[['hull',.15,0,-1.2,.46],['hull',-.15,0,-1.2,.46]]};
 function make(d){const root=new T3.Group(),by={},tint=[];root.visible=false;scene.add(root);
  for(const p of d.parts){const g=new T3.Group();g.matrixAutoUpdate=false;by[p.n]=g;(p.p?by[p.p]:root).add(g);const P=b64(p.pos,Int16Array),Q=b64(p.rs,Uint8Array),B=[[],[],[]];
   for(let i=0;i<p.k;i++){const r=Q[2*i];B[r===4?1:r>4?2:0].push(i)}
   B.forEach((L,k)=>{if(!L.length)return;const v=new Float32Array(L.length*9),rs=[];L.forEach((i,n)=>{for(let j=0;j<9;j++)v[n*9+j]=P[i*9+j]/1e4;rs.push([Q[2*i],Q[2*i+1]/150])});
    const G=new T3.BufferGeometry();G.setAttribute('position',new T3.BufferAttribute(v,3));G.computeVertexNormals();
    if(k!==1){G.setAttribute('color',new T3.BufferAttribute(new Float32Array(v.length),3));tint.push([G,rs])}
-   const m=new T3.Mesh(G,[hull,glass,glow][k]);m.castShadow=k!==2;m.receiveShadow=k===0;g.add(m)})}
- const fl=(DRIVES[d.key]||[]).map(([n,x,y,z,s])=>{const q=new T3.Sprite(new T3.SpriteMaterial({map:halo,blending:T3.AdditiveBlending,depthWrite:false,transparent:true}));q.position.set(x,y,z);q.userData.s=s;by[n].add(q);return q});
+   const m=new T3.Mesh(G,(d.brood?[chitin,eye,glow]:[hull,glass,glow])[k]);m.castShadow=k!==2;m.receiveShadow=k===0;g.add(m)})}
+ const fl=(DRIVES[d.key]||[]).map(([n,x,y,z,s])=>{const q=new T3.Sprite(new T3.SpriteMaterial({map:halo,blending:T3.AdditiveBlending,depthWrite:false,transparent:true,color:d.brood?'#86ff4a':'#fff'}));q.position.set(x,y,z);q.userData.s=s;by[n].add(q);return q});
  return {d,root,by,tint,fl}}
 const ease=x=>x*x*(3-2*x),V=new T3.Vector3(),M1=new T3.Matrix4(),M2=new T3.Matrix4();
 function pose(s,t){for(const p of s.d.parts){const A=new T3.Matrix4();for(const m of p.m){const a=m[m.length-2],b=m[m.length-1],k=ease(Math.min(1,Math.max(0,(t-a)/(b-a))));
@@ -102,7 +105,7 @@ function pose(s,t){for(const p of s.d.parts){const A=new T3.Matrix4();for(const 
   else if(m[0]==='g'){const g=Math.max(k,1e-3);M1.makeTranslation(...p.v).multiply(M2.makeScale(g,g,g)).multiply(M2.makeTranslation(-p.v[0],-p.v[1],-p.v[2]))}
   else M1.makeTranslation(m[1][0]*k,m[1][1]*k,m[1][2]*k);A.multiply(M1)}s.by[p.n].matrix.copy(A);s.by[p.n].matrixWorldNeedsUpdate=true}
  for(const q of s.fl)q.scale.setScalar(q.userData.s*(1.15-.35*t))}
-function paint(){const p=pal();for(const s of S)for(const [G,rs] of s.tint){const c=G.attributes.color;rs.forEach(([r,h],i)=>{for(let j=0;j<3;j++)c.setXYZ(i*3+j,p[r].r*h,p[r].g*h,p[r].b*h)});c.needsUpdate=true}}
+function paint(){const q=pal();for(const s of S)for(const p=s.d.brood?BP:q,once=[1];once.length;once.pop())for(const [G,rs] of s.tint){const c=G.attributes.color;rs.forEach(([r,h],i)=>{for(let j=0;j<3;j++)c.setXYZ(i*3+j,p[r].r*h,p[r].g*h,p[r].b*h)});c.needsUpdate=true}}
 let S=[],cur=0,t=0,goal=0,yaw=.75,pit=.32,spin=!matchMedia('(prefers-reduced-motion:reduce)').matches,drag=null,last=0,zoom=1,manual=false;
 function frame(w,h){R.setSize(w,h,false);cam.aspect=w/h;
  const s=S[cur],b=s.d.box,k=ease(t),m=(f,a)=>Math.max(Math.abs(b[f][0][a]),Math.abs(b[f][1][a])),wd=f=>Math.max(m(f,0),m(f,2),.86*Math.hypot(m(f,0),m(f,2))),mid=(p,q)=>p*(1-k)+q*k;
@@ -111,7 +114,7 @@ function frame(w,h){R.setSize(w,h,false);cam.aspect=w/h;
  cam.position.set(Math.sin(yaw)*Math.cos(pit)*D,Math.sin(pit)*D,Math.cos(yaw)*Math.cos(pit)*D);cam.lookAt(0,0,0);dome.position.copy(cam.position);cam.updateProjectionMatrix()}
 function draw(){const e=cv.parentElement;R.setPixelRatio(Math.min(2,devicePixelRatio));frame(e.clientWidth,e.clientHeight);pose(S[cur],t);R.render(scene,cam)}
 function ui(){const s=S[cur];$('nm').textContent=s.d.name;$('sub').textContent=s.d.cls+(t<.02?', cruise form':t>.98?', battle formation':', changing form');$('go').textContent=goal?'Close to cruise':'Battle formation';
- [...$('ships').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===cur));[...$('cols').children].forEach((b,i)=>b.setAttribute('aria-pressed',COLS[i][1]===accent));$('spin').setAttribute('aria-pressed',spin)}
+ [...$('ships').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===cur));[...$('cols').children].forEach((b,i)=>b.setAttribute('aria-pressed',COLS[i][1]===accent));$('spin').setAttribute('aria-pressed',spin);$('cols').hidden=!!s.d.brood}
 function tick(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(t!==goal&&!manual){t+=Math.sign(goal-t)*Math.min(Math.abs(goal-t),dt/2.6);$('t').value=t*1000;ui()}
  if(spin&&!drag)yaw+=dt*.22;draw();if(!window.BFSTILL)requestAnimationFrame(tick)}
 function pick(i){cur=i;S.forEach((s,k)=>s.root.visible=k===i);ui()}
