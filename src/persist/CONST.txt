@@ -1,0 +1,6 @@
+# Fixed numbers (const) of the shared code that the persistent build changes: old => new. tools/build.py --persist swaps each in
+# test/index.html only, and refuses to build unless the old text is there exactly once. src/js is never touched. Use this only for
+# a const that a file in src/persist/ can't reassign.
+# Matt, 22 Dec 2026: machine guns 1,200 m (was 1,035; rounds live longer, same speed), lasers 1,000 m (was 820). 1964_gunrange.js
+SHOT_SPD=1150,SHOT_TTL=.9, => SHOT_SPD=1150,SHOT_TTL=1200/1150,
+LASER_RANGE=820; => LASER_RANGE=1000;
