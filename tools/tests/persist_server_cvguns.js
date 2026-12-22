@@ -8,7 +8,7 @@
 'use strict';
 const {spawn}=require('child_process'),fs=require('fs'),path=require('path'),http=require('http');
 const {chromium}=require('playwright');
-const ROOT=path.resolve(__dirname,'..','..'),CHROME=process.argv[2]||'',SIG=9419,CODE='pftest'+Date.now().toString(36);
+const ROOT=path.resolve(__dirname,'..','..'),CHROME=process.argv[2]||'',SIG=+process.env.DG_SIG||9419,CODE='pftest'+Date.now().toString(36);
 const DATA=fs.mkdtempSync('/tmp/pfsrv-');const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++};
 function serve(){return new Promise(res=>{const s=http.createServer((q,r)=>{let p=decodeURIComponent(new URL(q.url,'http://x').pathname);const f=path.join(ROOT,path.normalize(p));
@@ -67,13 +67,29 @@ const HOLD=`(()=>{const e=${RP};if(!e)return 0;inW(worldOf(e),()=>{e.vx=e.vy=e.v
     if(!best)return 'none';const l=localAim(p,best.x-S0.x,best.y-S0.y,best.z-S0.z);G.yaw=l.yaw;G.pitch=clamp(l.pitch,-1.4,1.4);return Math.round(d3(best,S0))+' m, arc '+bc.toFixed(2)})()`;
   console.log('  seat 1:',await gev(A,'cvSeatTake(0)'));await sleep(1500);
   console.log('  aim:',await gev(A,aimAt(0)));
-  await gev(A,'(()=>{keys.Space=true;window.__fireT=setInterval(()=>{try{'+aimAt(0).replace(/^\(\(\)=>\{/,'(()=>{')+'}catch(e){}},200);return 1})()');
-  await sev(HOLD);await sleep(1300);await A.screenshot({path:path.join(OUTD,'cvguns_flak_seat.png')});
-  for(let i=0;i<7;i++){await sev(HOLD);await sleep(1000)}await gev(A,'(()=>{keys.Space=false;clearInterval(__fireT);return 1})()');
-  await sleep(1500);await A.screenshot({path:path.join(OUTD,'cvguns_flak_seat2.png')});
-  let st=JSON.parse(await sev('JSON.stringify(__cvt)'));console.log('  server, seat flak:',JSON.stringify(st));
+  // The software renderer draws this page at a few frames a second, and a page's game runs at most 0.05 s a frame, so its clock (and its
+  // gun's cooldown) would crawl and its aim lag the fighters: the page draws only for the screenshots while the seat's fire is checked.
+  await gev(A,`(()=>{window.__d3=draw3D;window.__noDraw=()=>{draw3D=()=>{}};window.__draw=()=>{draw3D=__d3};window.__sent=[];const o=netSend;netSend=function(m){if(m&&m.t==='cvsf')__sent.push(m.i);return o.apply(this,arguments)};__noDraw();return 1})()`);await sleep(600);
+  const AIM=aimAt(0),fireOn=()=>gev(A,'(()=>{keys.Space=true;window.__fireT=setInterval(()=>{try{'+AIM+'}catch(e){}},50);return 1})()'),fireOff=()=>gev(A,'(()=>{keys.Space=false;clearInterval(__fireT);return 1})()');
+  await fireOn();
+  for(let i=0;i<8;i++){await sev(HOLD);await sleep(700)}await fireOff();
+  await sleep(1500);
+  let st=JSON.parse(await sev('JSON.stringify(__cvt)')),sent=JSON.parse(await gev(A,'JSON.stringify(__sent)')).length;console.log('  server, seat flak:',JSON.stringify(st),'guest shots:',sent);
   ok(st.fl>=2,'from the seat, the flak battery fires shells on the server (not cannon rounds)');
+  ok(sent>=3&&st.fl===sent,`every flak shot the guest sees is fired on the server (${st.fl} of ${sent})`);
   ok(st.hit>0,'the seat\'s flak bursts hurt the Brood fighters near them');
+  // the first shot after a jump: the server's record of the seat is from another system, whose clock ran far ahead
+  await sev(`(()=>{const G=MP.cvsg.${PID};G.sid='elsewhere';G.last=1e6;return 1})()`);
+  await gev(A,'(()=>{__sent.length=0;return 1})()');let n0=st.fl;await fireOn();await sleep(900);await gev(A,'(()=>{__draw();return 1})()');await A.screenshot({path:path.join(OUTD,'cvguns_flak_seat.png')});await fireOff();await gev(A,'(()=>{__noDraw();return 1})()');await sleep(800);
+  st=JSON.parse(await sev('JSON.stringify(__cvt)'));sent=JSON.parse(await gev(A,'JSON.stringify(__sent)')).length;ok(sent>=1&&st.fl-n0===sent,`the first flak shot after a jump is fired on the server (${st.fl-n0} of ${sent})`);
+  // standing up and sitting down again keeps the gun's cooldown; another socket's gun has its own
+  await sleep(2200);const m0=st.mbc;n0=st.fl;
+  await gev(A,'(()=>{__sent.length=0;cvSeatLeave(true);cvSeatTake(1);keys.Space=true;return 1})()');await sleep(500);
+  await gev(A,'(()=>{keys.Space=false;cvSeatLeave(true);cvSeatTake(1);keys.Space=true;return 1})()');await sleep(500);
+  await gev(A,'(()=>{keys.Space=false;cvSeatLeave(true);cvSeatTake(0);keys.Space=true;return 1})()');await sleep(500);await gev(A,'(()=>{keys.Space=false;return 1})()');await sleep(800);
+  st=JSON.parse(await sev('JSON.stringify(__cvt)'));const order=await gev(A,'JSON.stringify(__sent)');
+  ok(order==='[1,0]'&&st.mbc-m0===1&&st.fl-n0===1,`main battery, then straight to the flak seat: each fires once (guest ${order}, server main battery ${st.mbc-m0}, flak ${st.fl-n0})`);
+  await sleep(6500);await gev(A,'(()=>{__draw();return 1})()');
   // the turret on the cannon socket (3) trains to the seat's aim
   console.log('  seat 3:',await gev(A,'(()=>{cvSeatLeave(true);return cvSeatTake(2)})()'));await sleep(800);
   await gev(A,'(()=>{const p=W.player,G=W.cvSeat,S0=cvSock(p,G.i);qRot(p.q,0,0,1,_f);const l=localAim(p,S0.nx*.8+_f.x*.6,S0.ny*.8+_f.y*.6,S0.nz*.8+_f.z*.6);G.yaw=l.yaw;G.pitch=clamp(l.pitch,-1.4,1.4);return 1})()');await sleep(2500);
@@ -85,7 +101,7 @@ const HOLD=`(()=>{const e=${RP};if(!e)return 0;inW(worldOf(e),()=>{e.vx=e.vy=e.v
   await gev(A,'(()=>{const G=W.cvSeat;G.yaw=.3;G.pitch=.25;keys.Space=true;return 1})()');await sleep(400);await A.screenshot({path:path.join(OUTD,'cvguns_mbc_seat.png')});
   await sleep(2200);await gev(A,'(()=>{keys.Space=false;return 1})()');
   st=JSON.parse(await sev('JSON.stringify(__cvt)'));got=JSON.parse(await gev(A,'JSON.stringify(__got)'));console.log('  main battery: server',JSON.stringify(st),'guest got',JSON.stringify(got));
-  ok(st.mbc>=1,'from the seat, the main battery fires its capital shell on the server');
+  ok(st.mbc>=2,'from the seat, the main battery fires its capital shell on the server');
   ok((got['cvs:mbc']||0)>=1,'the main battery\'s shell reaches the guest tagged as the main battery');
   // a look from outside: the turrets trained on different aims
   await gev(A,'(()=>{cvSeatLeave(true);return 1})()');await sleep(500);
