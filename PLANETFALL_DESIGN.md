@@ -11147,4 +11147,7 @@ Matt: "ok now with the exception of the thistle, make one of these varkesh, one 
   pods sit a little lower than closed, to give the upper pods room (Matt).
   **Thistle**, most hull, no shield, average speed: 3 acid spitters, a heavy acid cannon, missiles (the Brood do carry them).
   Modelled in `battleforms.py` (`mgun`, `lasgun`, `heavy`, `tubeface`). Numbers and a paper balance comparison (not a war check)
-  are in the write-up; not agreed yet, nothing in the game.
+  are in the write-up; nothing is in the game. **Agreed (Matt, 22 Dec 2026: "Make the fixes"):** Lariat shield +30% (325, not
+  +50%) and 2 swarm pods; Caltrop's twin machine gun 95/s; the Thistle's spitters 122/s; the heavy cannon 150 a hit every 8 s
+  (5 s would hold a station's shield down for good). Still open: the price. On paper a Corvette with a main battery, Payload Bay
+  and Armour Bay beats any one gunboat easily (0.20 to 0.35), and two gunboats are about its match.
