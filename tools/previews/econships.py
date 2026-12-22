@@ -30,6 +30,7 @@ def pose(ship,t):
         for m in q['m']:
             t0,t1=m[-2:];k=ease(min(1,max(0,(t-t0)/(t1-t0))));B=np.eye(4)
             if m[0]=='r':R=rotm(m[1],m[2]+(m[3]-m[2])*k);B[:3,:3]=R;B[:3,3]=v-R@v
+            elif m[0]=='g':g=max(k,1e-3);B[:3,:3]*=g;B[:3,3]=v*(1-g)
             else:B[:3,3]=np.array(m[1],float)*k
             A=A@B
         W[q['n']]=(W[q['p']] if q['p'] else np.eye(4))@A
@@ -273,61 +274,41 @@ def megalith(S):
 
 @ship('overland','Overland','Bulk Freighter','freehold',160)
 def overland(S):
-    # a whale-backed hauler: a broad plated back and a deep keel on heavy hoop frames, with the freight containers held in
-    # covered bays along each flank, a round-shouldered command section ahead and a full engine house behind
+    # freight first: a round-nosed command section and an engine house joined by one slim backbone, the containers hanging
+    # openly on it in two rows a side, held by light frames (Matt, after a bare truss and then a full hull: "less structure")
     M=S.part('hull',seed=104);N=24
     ro=lambda i,j:(MID,.85) if i<0 else ((LIGHT,1.0) if j<N//2 else (MID,.98))
-    # the back: one rounded hull from the command section to the engine house
-    B=[(-1.12,sup(.5,.13,.34,0,3.2,N)),(-.9,sup(.56,.13,.35,0,3.2,N)),(.55,sup(.56,.13,.35,0,3.2,N)),(.86,sup(.48,.13,.32,0,3.0,N))]
-    loft(M,B,ro)
-    # the keel: a deep belly with a flat landing plate
-    K=[(-1.12,sup(.46,.12,-.33,0,3.2,N)),(-.9,sup(.53,.12,-.34,0,3.2,N)),(.6,sup(.53,.12,-.34,0,3.2,N)),(.88,sup(.44,.16,-.26,0,3.0,N))]
-    loft(M,K,lambda i,j:(MID,.95 if j<N//2 else .85));cbox(M,(0,-.455,-.18),(.5,.05,1.3),DARK,(.9,.95),1.2)
-    cbox(M,(0,0,-.14),(.52,.4,2.0),DARK,sh=1.15)
-    # the command section: broad shoulders narrowing to a rounded nose, the bridge set into its brow
-    H=[(.74,sup(.6,.45,-.01,0,2.8,N)),(.98,sup(.6,.45,-.01,0,2.8,N)),(1.18,sup(.52,.4,-.02,0,2.6,N)),(1.38,sup(.39,.31,-.05,0,2.4,N)),(1.55,sup(.24,.2,-.09,0,2.2,N)),(1.64,sup(.1,.09,-.11,0,2.0,N))]
-    loft(M,H,ro);band(M,H,.78,.88,ACC,.95);band(M,H,.905,.925,DARK,1.2);band(M,H,1.12,1.135,DARK,1.2)
-    cbox(M,(0,.38,1.07),(.5,.2,.4),LIGHT,(.82,.72),1.0,.35);cbox(M,(0,.4,1.225),(.42,.105,.12),GLASS,(.8,.8),ch=.3)
-    for x in (-.14,0,.14):cbox(M,(x,.4,1.235),(.016,.125,.115),MID,(.9,.8),1.0)
-    cbox(M,(0,.49,1.03),(.3,.05,.24),ACC,(.85,.8),.95);M.tube([(.16,.46,.94),(.17,.76,.88)],[.011,.006],6,lambda i,j,n,p:(LIGHT,.9));lamp(M,(.17,.77,.88),.015)
-    M.blob((-.15,.53,.96),.055,LIGHT,sub=2,squash=(1,.9,1),noise=0)
+    H=[(.78,sup(.4,.34,0,0,2.7,N)),(.98,sup(.44,.37,0,0,2.7,N)),(1.16,sup(.4,.335,-.01,0,2.6,N)),(1.36,sup(.31,.26,-.04,0,2.4,N)),(1.53,sup(.19,.165,-.075,0,2.2,N)),(1.62,sup(.08,.07,-.09,0,2.0,N))]
+    loft(M,H,ro);band(M,H,.84,.92,ACC,.95);band(M,H,1.1,1.115,DARK,1.2)
+    cbox(M,(0,.32,1.08),(.4,.17,.36),LIGHT,(.82,.72),1.0,.35);cbox(M,(0,.335,1.222),(.33,.09,.1),GLASS,(.8,.8),ch=.3)
+    for x in (-.11,0,.11):cbox(M,(x,.335,1.23),(.014,.108,.096),MID,(.9,.8),1.0)
+    cbox(M,(0,.41,1.05),(.24,.045,.2),ACC,(.85,.8),.95);M.tube([(.13,.39,.97),(.14,.66,.92)],[.01,.006],6,lambda i,j,n,p:(LIGHT,.9));lamp(M,(.14,.67,.92),.014)
     for sx in (1,-1):
-        for k in range(3):lamp(M,(sx*(.5-.05*k),.02,1.2+k*.075),.014)
-        lamp(M,(sx*.13,-.14,1.585),.028)
-        cbox(M,(sx*.605,-.03,.98),(.05,.34,.17),DARK,(.9,.9),1.2);cbox(M,(sx*.622,-.03,.98),(.035,.26,.11),ACC,(.9,.9),.95)      # the boarding hatch
-        # the docking prongs under the chin
-        M.tube([(sx*.3,-.33,1.0),(sx*.3,-.35,1.42)],[.055,.05],10,lambda i,j,n,p:(MID,1.0));ring(M,(sx*.3,-.35,1.41),.05,.014,ACC,seg=16,sides=5)
-    # flank bays: hoop frames wrap the hull and the containers sit in between, under the back's overhang
-    zs=np.linspace(.62,-1.0,6);cols=[ACC,LIGHT,MID,ACC,MID,LIGHT,MID,ACC,LIGHT,MID]
+        for k in range(3):lamp(M,(sx*(.385-.045*k),.03,1.19+k*.07),.013)
+        lamp(M,(sx*.1,-.115,1.565),.024);cbox(M,(sx*.435,-.02,1.0),(.05,.28,.14),DARK,(.9,.9),1.2);cbox(M,(sx*.45,-.02,1.0),(.035,.21,.09),ACC,(.9,.9),.95)
+        M.tube([(sx*.22,-.27,.98),(sx*.22,-.29,1.36)],[.045,.042],10,lambda i,j,n,p:(MID,1.0));ring(M,(sx*.22,-.29,1.35),.042,.012,ACC,seg=16,sides=5)
+    # the backbone: a slim spine over the containers and a keel beam under them
+    B=[(-1.16,sup(.15,.075,.345,0,3,N)),(.86,sup(.15,.075,.345,0,3,N))];loft(M,B,ro);cbox(M,(0,0,-.14),(.1,.62,2.0),DARK,sh=1.15);cbox(M,(0,-.31,-.14),(.24,.05,2.0),MID,sh=1.0)
+    zs=np.linspace(.7,-1.02,6);cols=[ACC,LIGHT,MID,LIGHT,MID,ACC,LIGHT,MID,LIGHT,ACC];l=abs(zs[1]-zs[0])*.87;q=0
     for i in range(5):
-        z=(zs[i]+zs[i+1])/2;l=abs(zs[1]-zs[0])*.8
+        z=(zs[i]+zs[i+1])/2;on_hull(M,B,z-.11,z+.11,.075,.012,DARK if i in (1,3) else ACC,1.1 if i in (1,3) else .95)
         for sx in (1,-1):
-            for y in (.108,-.112):crate(M,(sx*.45,y,z),(.3,.21,l),cols[(i*7+(y>0)*4+(sx>0)*2)%10],4,1.02)
-        # deck hatches on the back
-        cbox(M,(0,.475,z),(.62,.03,l*.98),DARK,(.96,.96),1.15)
-        for sx in (1,-1):cbox(M,(sx*.155,.492,z),(.28,.022,l*.86),LIGHT if i%2 else MID,(.95,.95),1.0);cbox(M,(sx*.155,.504,z),(.2,.014,.05),ACC,sh=.95)
-    for z in zs:
-        L=[(z-.035,sup(.61,.5,-.0,0,3.6,28)),(z+.035,sup(.61,.5,-.0,0,3.6,28))]
-        # an open hoop: outer and inner skins with faces between
-        for (r0,z0),(r1,z1),f in (((1,z-.035),(1,z+.035),0),((.9,z+.035),(.9,z-.035),1),((1,z+.035),(.9,z+.035),2),((.9,z-.035),(1,z-.035),2)):
-            P=[np.array([x*r0,y*(1-(1-r0)*.9),z0]) for x,y in L[0][1]];Q=[np.array([x*r1,y*(1-(1-r1)*.9),z1]) for x,y in L[0][1]]
-            for j in range(28):
-                k=(j+1)%28;m=(P[j]+P[k]+Q[j]+Q[k])/4;c=np.array([0,0,z]) if f==0 else np.array([m[0]*1.5,m[1]*1.5,z]) if f==1 else np.array([m[0],m[1],z])
-                M.tri(P[j],P[k],Q[k],MID,1.05,ref=c);M.tri(P[j],Q[k],Q[j],MID,1.05,ref=c)
-        for sx in (1,-1):[cbox(M,(sx*.608,y,z),(.03,.07,.05),ACC,sh=.95) for y in (.23,-.24)]
-    for sx in (1,-1):                                                                                                       # rub rails along the bay sills
-        for y in (.235,-.24):M.tube([(sx*.57,y,.76),(sx*.565,y,-1.08)],[.026]*2,8,lambda i,j,n,p:(DARK,1.3))
-    # the engine house: the hull closes round four big drives and two outriggers
-    Q=[(-1.36,sup(.44,.36,.0,0,2.8,N)),(-1.26,sup(.57,.45,.0,0,2.9,N)),(-1.08,sup(.61,.47,.0,0,3.0,N)),(-1.0,sup(.58,.45,.0,0,3.0,N))]
-    loft(M,Q,ro);band(M,Q,-1.2,-1.13,ACC,.95)
+            for x in (.195,.475):
+                for y in (.135,-.14):crate(M,(sx*x,y,z),(.265,.255,l),cols[(q*3+i)%10],4,1.0);q+=1
+    for z in zs:                                                                                                            # light frames: a strap over, a strap under and a post each side
+        for sx in (1,-1):
+            cbox(M,(sx*.625,0,z),(.03,.56,.035),MID,sh=1.05);cbox(M,(sx*.32,.283,z),(.62,.028,.035),MID,sh=1.05);cbox(M,(sx*.32,-.288,z),(.62,.028,.035),MID,sh=1.0)
+            for y in (.27,-.275):cbox(M,(sx*.622,y,z),(.05,.05,.055),ACC,sh=.95)
+    # the engine house
+    Q=[(-1.4,sup(.32,.26,0,0,2.7,N)),(-1.3,sup(.4,.33,0,0,2.7,N)),(-1.14,sup(.43,.35,0,0,2.7,N)),(-1.05,sup(.4,.33,0,0,2.7,N))];loft(M,Q,ro);band(M,Q,-1.24,-1.18,ACC,.95)
     for sx in (1,-1):
-        for y in (.18,-.19):collar(M,-1.6,-1.3,.17,4,sx*.23,y)
-        M.tube([(sx*.5,.0,-1.14),(sx*.76,.0,-1.14)],[(.07,.13)]*2,10,lambda i,j,n,p:(MID,1.0),up=(0,0,1));nacelle(M,(sx*.79,.0,-1.2),.16,.62,4)
-        slab(M,[(-.98,0),(-1.36,0),(-1.54,.42),(-1.3,.42)],lambda p:(sx*(.4+p[1]*.3),.4+p[1],p[0]),.045,LIGHT,1.0,.018)
-        slab(M,[(-1.1775,.225),(-1.435,.225),(-1.525,.424),(-1.3,.424)],lambda p:(sx*(.4+p[1]*.3),.4+p[1],p[0]),.056,ACC,.95,.018)
-    pd(M,(0,.45,-1.12),1,1.4);pd(M,(0,-.4,1.08),-1,1.3)
-    for k,(sx,z) in enumerate(((1,.135),(-1,.135),(1,-.513),(-1,-.513))):
-        cbox(M,(sx*.36,.5,z),(.2,.05,.27),DARK,(.95,.95),1.25);gdrone(S,f'g{k}','hull',(sx*.36,.571,z),(sx*(.62 if z>0 else .75),.2,.62 if z>0 else -.12),1.2)
+        for y in (.135,-.14):collar(M,-1.6,-1.34,.13,4,sx*.17,y)
+        M.tube([(sx*.36,0,-1.2),(sx*.6,0,-1.2)],[(.05,.1)]*2,10,lambda i,j,n,p:(MID,1.0),up=(0,0,1));nacelle(M,(sx*.63,0,-1.28),.15,.56,4)
+        slab(M,[(-1.06,0),(-1.36,0),(-1.5,.36),(-1.3,.36)],lambda p:(sx*(.26+p[1]*.3),.3+p[1],p[0]),.04,LIGHT,1.0,.016)
+        slab(M,[(-1.193,.2),(-1.438,.2),(-1.486,.364),(-1.3,.364)],lambda p:(sx*(.26+p[1]*.3),.3+p[1],p[0]),.05,ACC,.95,.016)
+    pd(M,(0,.335,-1.2),1,1.3);pd(M,(0,-.325,1.02),-1,1.25)
+    for k,(sx,z) in enumerate(((1,.184),(-1,.184),(1,-.504),(-1,-.504))):
+        cbox(M,(sx*.36,.302,z),(.2,.04,.26),DARK,(.95,.95),1.25);gdrone(S,f'g{k}','hull',(sx*.36,.368,z),(sx*(.62 if z>0 else .75),.3,.62 if z>0 else -.12),1.2)
 
 # ================================================================== SALVAGE SHIPS
 @ship('skua','Skua','Salvage ship','halcyon',70)
@@ -440,9 +421,43 @@ def gleaner(S):
 
 # ================================================================== MINING BARGES
 def barge_drones(S,cargo,mine,guard,k=(1,1,1)):
+    # drones on station keep clear of the pads and whatever is landing on them
+    f=lambda L:[(a,(b[0],b[1]+(.5 if b[1]>=0 else -.35),b[2]) if abs(a[0]+b[0])>.8 and a[2]+b[2]<.75 else b) for a,b in L];cargo,mine,guard=f(cargo),f(mine),f(guard)
     for i,(a,b) in enumerate(cargo):cdrone(S,f'c{i}','hull',a,b,k[0])
     for i,(a,b) in enumerate(mine):mdrone(S,f'm{i}','hull',a,b,k[1])
     for i,(a,b) in enumerate(guard):gdrone(S,f'g{i}','hull',a,b,k[2])
+PAD=.46                                                                                                                     # a pad's half-width: 49 m across on a 150 m barge, room for a 46 m Heavy Miner
+def pads(S,cx,y,cz,x0,to=None):
+    # external landing pads, one each side on a boom: a lit deck with clamps, and a goods line running back into the barge
+    # (Matt: "Mining barges will need external landing pads and a transfer screen"). A Heavy Miner of the same line sets down
+    # on the right one when the barge is at work, for scale.
+    M=S.parts[0]['M'];f=S.fac;sq=f=='varkesh';n=8 if sq else 6 if f=='ostrova' else 36;R=PAD*(1.08 if sq else 1.06 if n==6 else 1.0);off=PI/8 if sq else 0
+    for sx in (1,-1):
+        P=lambda r,h:[np.array([sx*cx+math.cos(a)*r,y+h,cz+math.sin(a)*r]) for a in np.arange(n)/n*2*PI+off]
+        prof=[(.0,-.075,DARK,1.1),(R*.72,-.075,DARK,1.1),(R*.97,-.03,MID,.95),(R,.0,ACC,.95),(R*.955,.018,LIGHT if not sq else MID,1.0),(R*.86,.018,DARK,1.3),(R*.0,.018,DARK,1.3)]
+        for (r0,h0,_,_),(r1,h1,ro,sh) in zip(prof,prof[1:]):
+            A,B=P(max(r0,1e-4),h0),P(max(r1,1e-4),h1);c=np.array([sx*cx,y-.03,cz])
+            for j in range(n):k=(j+1)%n;M.tri(A[j],A[k],B[k],ro,sh,ref=c);M.tri(A[j],B[k],B[j],ro,sh,ref=c)
+        def ringflat(r0,r1,h,ro,sh):
+            A,B=P(r0,h),P(r1,h);c=np.array([sx*cx,y-.5,cz])
+            for j in range(n):k=(j+1)%n;M.tri(A[j],A[k],B[k],ro,sh,ref=c);M.tri(A[j],B[k],B[j],ro,sh,ref=c)
+        ringflat(R*.6,R*.65,.024,ACC,.95);ringflat(R*.2,R*.235,.024,WIN,.9)
+        for a in (.25,.75,1.25,1.75):                                                                                       # guide bars and hold-down clamps
+            u=np.array([math.cos(a*PI),0,math.sin(a*PI)]);v=np.array([-u[2],0,u[0]]);o=np.array([sx*cx,y+.024,cz])
+            plate(M,[o+u*R*.3+v*.014,o+u*R*.3-v*.014,o+u*R*.54-v*.014,o+u*R*.54+v*.014],.004,WIN,.8);w=o+u*R*.78;M.tube([w-u*.035,w+u*.035],[(.028,.022)]*2,6,lambda i,j,b,p:(ACC,.9))
+        for a in np.arange(8)/8*2*PI+PI/8:lamp(M,(sx*cx+math.cos(a)*R*.93,y+.03,cz+math.sin(a)*R*.93),.014)
+        xe=cx-R*.8;L=lambda z,dy,r,ro,sh:M.tube([(sx*x0,y-.045+dy,cz+z),(sx*xe,y-.045+dy,cz+z)],[r]*2,8 if not sq else 4,lambda i,j,b,p:(ro,sh),up=(0,1,0))
+        for z in (.17,-.17):L(z,0,.042,MID if f!='halcyon' else LIGHT,1.0)
+        L(0,.03,.03,DARK,1.3);xm=(x0+cx-R)/2;ring(M,(sx*xm,y-.015,cz),.032,.012,ACC,seg=14,sides=4,axis='x')
+    v=VISITOR[f];T,r,sh=v;T=T*(23*S.size**-1*S.L);T=T+np.array([cx,y+.03-T[:,:,1].min(),cz]);away=np.array([.35,.75,1.0])
+    Q=S.part('miner','hull',tuple(np.array([cx,y+.2,cz])+away),[('s',tuple(-away),.35,1),('g',.3,.6)],60);Q.T+=[t+away for t in T];Q.R+=[(int(a),float(b)) for a,b in zip(r,sh)]
+class _V(dict):
+    # each line's own Heavy Miner, from the game's model pack
+    def __missing__(s,f):
+        import gzip;from mdlcheck import pack_model;R=os.path.dirname(_d);s.idx=getattr(s,'idx',None) or json.load(open(R+'/models_idx.json'));s.blob=getattr(s,'blob',None) or gzip.decompress(base64.b64decode(open(R+'/models_gz.b64').read()))
+        T,r,sh=pack_model(dict(halcyon='dz_heron',varkesh='dz_sledge',ostrova='dz_delve',freehold='dz_bedrock')[f],s.idx,s.blob);s[f]=(T,r,sh);return s[f]
+VISITOR=_V()
+
 def hopper(M,c,w,l,h,seed,style=None,n=26):
     # an open ore hopper: sloped walls round a heap of rock, a lit lip for ships coming to drop their load
     x,y,z=c
@@ -459,14 +474,15 @@ def hopper(M,c,w,l,h,seed,style=None,n=26):
 def skimmer(S):
     # a manta of a ship: broad blended wings, two horns either side of the ore intake, hoppers sunk in its shoulders and the
     # refinery running down its spine in ribbed pods
+    S.L=2.842
     M=S.part('hull',seed=301)
     H=[(-1.22,LENS(.17,.12,.04,16)),(-.95,LENS(.27,.19,.05,16)),(-.3,LENS(.33,.25,.06,16)),(.3,LENS(.32,.25,.07,16)),(.68,LENS(.25,.2,.08,16)),(.94,LENS(.15,.12,.08,16)),(1.08,LENS(.05,.04,.07,16))]
     loft(M,H,lensrole);M.blob((0,.2,.7),.12,GLASS,sub=3,squash=(1.0,.6,1.75),noise=0)
     for z in (.44,.38,.32):band(M,H,z-.014,z+.014,ACC,.95)
     for sx in (1,-1):
         w=lambda s,c,h:(sx*s,.03+.05*math.sin(min(1,s/1.15)*PI)-.12*max(0,s-.75)+h,c)
-        foil(M,[(.12,.72,-1.02,.26),(.4,.6,-1.04,.22),(.72,.26,-1.0,.15),(1.0,-.22,-.98,.085)],w,LIGHT,1.0)
-        foil(M,[(1.0,-.22,-.98,.085),(1.18,-.58,-1.06,.045),(1.3,-.92,-1.16,.014)],w,ACC,.95)
+        foil(M,[(.12,.72,-1.02,.26),(.4,.6,-1.04,.22),(.72,.26,-1.0,.15),(.94,-.12,-.98,.095)],w,LIGHT,1.0)
+        foil(M,[(.94,-.12,-.98,.095),(1.0,-.23,-1.0,.08),(1.12,-.72,-1.1,.02)],w,ACC,.95)
         # the horns that guide ships in to the intake
         L_=lambda w,h,y,n,x:[(a+x,b) for a,b in LENS(w,h,y,n)]
         G=[(.3,L_(.13,.1,.0,14,sx*.37)),(.75,L_(.11,.085,-.02,14,sx*.35)),(1.15,L_(.075,.06,-.04,14,sx*.31)),(1.42,L_(.03,.026,-.05,14,sx*.27)),(1.5,L_(.006,.006,-.05,14,sx*.26))]
@@ -482,7 +498,7 @@ def skimmer(S):
         # drives under the trailing edge, and the tails
         for x,r in ((.3,.1),(.58,.085)):M.tube([(sx*x,.02,-.7),(sx*x,.02,-1.02),(sx*x,.02,-1.12)],[r*.7,r*1.15,r],18,lambda i,j,n,p:(MID,1.02));bell(M,(sx*x,.02,-1.26),r,.16)
         foil(M,[(0,-.78,-1.12,.05),(.2,-.94,-1.2,.034),(.42,-1.14,-1.3,.012)],lambda s,c,h:(sx*(.42+s*.45+h),.1+s*.9,c),ACC,.95)
-        for k in range(4):lamp(M,(sx*(.8+.06*k),.09-.012*k,.1-.115*k),.012)
+        for k in range(4):lamp(M,(sx*(.74+.05*k),.1-.005*k,.2-.085*k),.012)
     bell(M,(0,.04,-1.34),.13,.2,24)
     # the intake: a roller ramp running up under the nose
     cbox(M,(0,-.085,.82),(.5,.05,.56),DARK,(1,.9),1.2)
@@ -495,11 +511,13 @@ def skimmer(S):
     for (x,y,z),_ in mn:M.tube([(x,y-.09,z),(x,y-.04,z)],[.05,.035],10,lambda i,j,a,p:(DARK,1.2),up=(1,0,0))
     gd=[((sx*x,-.15,z),(sx*dx,dy,dz)) for sx in (1,-1) for x,z,dx,dy,dz in ((.5,.2,.45,.42,.6),(.62,-.3,.5,-.25,-.1))]
     for (x,y,z),_ in gd:cbox(M,(x,-.08,z),(.09,.1,.16),DARK,sh=1.2)
+    pads(S,1.42,.03,-.3,.8)
     barge_drones(S,cg,mn,gd,(.95,1.0,.95))
 
 @ship('anvil','Anvil','Mining barge','varkesh',150)
 def anvil(S):
     # a foundry that flies: an iron deck, a jawed ore maw, two furnaces with hot louvres and gantries for the haulers
+    S.L=2.542
     M=S.part('hull',seed=302)
     cbox(M,(0,-.05,-.12),(1.5,.24,1.7),MID,sh=.98,ch=.3);cbox(M,(0,-.2,-.12),(1.1,.14,1.4),DARK,(.9,.8),1.15);cbox(M,(0,.075,-.12),(1.36,.03,1.56),DARK,sh=1.3)
     for sx in (1,-1):
@@ -533,11 +551,13 @@ def anvil(S):
     for (x,y,z),_ in mn:cbox(M,(x*.96,.08,z),(.14,.05,.14),DARK,sh=1.3)
     gd=[((sx*x,y,z),(sx*dx,dy,dz)) for sx in (1,-1) for x,y,z,dx,dy,dz in ((.8,.18,.66,.25,.35,.5),(.8,.16,-.62,.35,-.35,-.1))]
     for (x,y,z),_ in gd:cbox(M,(x*.93,y-.09,z),(.2,.08,.18),DARK,sh=1.25)
+    pads(S,1.5,.05,.0,.7)
     barge_drones(S,cg,mn,gd,(1.0,1.0,1.0))
 
 @ship('crucible','Crucible','Mining barge','ostrova',150)
 def crucible(S):
     # a flat reactor halo round a crystal furnace: ore goes in at the rim, four spokes carry it to the fire
+    S.L=3.162
     M=S.part('hull',seed=303);R=.86;Z0=-.1;pt=lambda f,r=R,y=0:np.array([math.sin(math.radians(f))*r,y,math.cos(math.radians(f))*r+Z0])
     fs=np.linspace(0,360,73);M.tube([pt(f) for f in fs],[(.105,.075)]*73,8,lambda i,j,a,p:(ACC,1.0-.1*(i%2)),cap0=False,cap1=False);M.tube([pt(f,R-.135) for f in fs],[.016]*73,5,lambda i,j,a,p:(WIN,1.0),cap0=False,cap1=False)
     for f0 in (18,108,198,288):                                                                                               # pale armour along the halo between the spokes
@@ -577,11 +597,13 @@ def crucible(S):
     mn=[]
     for f,d in ((62,(.45,.1,.5)),(-62,(-.45,.1,.5)),(36,(.55,-.05,.72)),(-36,(-.55,-.05,.72))):p=pt(f,R,.125);mn.append((tuple(p),d));M.tube([pt(f,R,.05),pt(f,R,.09)],[.03,.04],6,lambda i,j,a,q:(DARK,1.2),up=(1,0,0))
     gd=[((sx*.2,y,z),(sx*dx,dy,dz)) for sx in (1,-1) for y,z,dx,dy,dz in ((.0,.52,.12,.42,.5),(-.12,-.74,.5,-.3,-.1))]
+    pads(S,1.52,.03,-.1,.9)
     barge_drones(S,cg,mn,gd,(1.0,1.0,.95))
 
 @ship('sluice','Sluice','Mining barge','freehold',150)
 def sluice(S):
     # two round hulls with a working deck between them: hopper forward, refinery drums amidships, a container yard aft
+    S.L=2.332
     M=S.part('hull',seed=304);X=.6
     for sx in (1,-1):
         H=[(-.95,C(.17,0,sx*X)),(-.86,C(.215,0,sx*X)),(.5,C(.22,0,sx*X)),(.8,C(.19,-.01,sx*X)),(1.02,C(.11,-.03,sx*X)),(1.12,C(.03,-.04,sx*X))]
@@ -616,10 +638,11 @@ def sluice(S):
     M.tube([(-X+.41,.52,-.59),(-X+.41,.4,-.59)],[.006]*2,5,lambda i,j,a,p:(DARK,1.4),up=(1,0,0));cbox(M,(-X+.41,.385,-.59),(.08,.03,.06),DARK,sh=1.3)
     pd(M,(X,.215,.1),1,1.15);pd(M,(0,-.13,.1),-1,1.15)
     cg=[((sx*x,.075,z),(sx*dx,dy,dz)) for sx in (1,-1) for x,z,dx,dy,dz in ((.2,-.45,.55,.55,-.2),(.2,-.78,.25,.5,-.6))]
-    mn=[((sx*X*1.0,.275,z),(sx*(.42 if z>.0 else .55),.12 if z>0 else .3,.72 if z>0 else .55)) for sx,z in ((1,-.12),(-1,.34),(-1,.12),(1,-.32))]
+    mn=[((sx*X,.275,z),(sx*dx,dy,dz)) for sx,z,dx,dy,dz in ((1,-.12,.35,.35,.95),(-1,.34,.35,.1,.9),(-1,.12,.6,.3,.5),(1,-.32,.6,.25,.6))]
     for i,((x,y,z),_) in enumerate(mn):cbox(M,(x,.215,z),(.1,.04,.12),DARK,sh=1.25)
     gd=[((sx*(X+.34),y,z),(sx*.32,dy,dz)) for sx in (1,-1) for y,z,dy,dz in ((.0,.3,.3,.6),(.0,-.12,-.28,.1))]
     for (x,y,z),_ in gd:M.tube([(np.sign(x)*(X+.18),0,z),(x-np.sign(x)*.06,0,z)],[.04,.05],8,lambda i,j,a,p:(DARK,1.2))
+    pads(S,1.52,.02,.09,.78)
     barge_drones(S,cg,mn,gd,(1.0,1.0,1.0))
 
 # ------------------------------------------------------------------ the viewer's data
@@ -632,7 +655,7 @@ def data(S,lift=True):
         parts.append(dict(n=q['n'],p=q['p'],v=q['v'],m=q['m'],k=len(o),pos=base64.b64encode(P).decode(),rs=base64.b64encode(C_).decode(),eng=[[*(round(float(v),4) for v in e[0]),round(float(e[1]),4)] for e in q['M'].eng]))
     B={}
     for nm,t in (('cruise',0),('battle',1)):
-        W=pose(S,t);A=np.concatenate([np.array(q['M'].T).reshape(-1,3)@W[q['n']][:3,:3].T+W[q['n']][:3,3] for q in S.parts]);B[nm]=[[round(float(v),3) for v in A.min(0)],[round(float(v),3) for v in A.max(0)]]
+        W=pose(S,t);A=np.concatenate([np.array(q['M'].T).reshape(-1,3)@W[q['n']][:3,:3].T+W[q['n']][:3,3] for q in S.parts if t or q['n']!='miner']);B[nm]=[[round(float(v),3) for v in A.min(0)],[round(float(v),3) for v in A.max(0)]]
     return dict(key=S.key,name=S.name,cls=S.cls,fac=S.fac,size=S.size,tris=sum(p['k'] for p in parts),box=B,parts=parts)
 def _one(i):return data(SHIPS[i]())
 if __name__=='__main__':
