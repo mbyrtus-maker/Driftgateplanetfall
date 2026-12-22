@@ -111,6 +111,39 @@ def pdgun(S,par,z,y,s,style,el=14,k=1.0,yaw=0):
     G.tube([A(0,.02,0),A(0,.075,0)],[.024*k,.02*k],10,lambda i,j,nn,p:(DARK,1.2));G.tube([A(0,.07,0),A(0,.17,0)],[.0105*k]*2,10,lambda i,j,nn,p:(DARK,1.35))
     G.tube([A(0,.155,0),A(0,.185,0)],[.015*k]*2,10,lambda i,j,nn,p:(MID,.9))
 
+# ------------------------------------------------------------------ the gunboats' own weapons
+# Matt, 22 Dec 2026: "design some things that will be unique to the gunboat and will not be able to be replaced in the loadout".
+# Machine guns are jacketed and vented with a flash hider, lasers are finned housings ending in a lit lens, the heavy cannon is a
+# fat stepped barrel in a recoil sleeve; each points along +z from b.
+def mgun(M,b,L,r):
+    b=np.array(b,float);Z=lambda t:b+[0,0,L*t]
+    M.tube([Z(0),Z(.24),Z(.3)],[r*2.1,r*2.1,r*1.4],8,lambda i,j,n,p:(MID,.95));M.tube([Z(.28),Z(.74)],[r*1.35]*2,8,lambda i,j,n,p:(DARK,1.15 if j%2 else .7))
+    for t in (.36,.47,.58,.69):ring(M,Z(t),r*1.35,r*.28,MID,seg=10,sides=4)
+    M.tube([Z(.72),Z(.92)],[r*.8]*2,8,lambda i,j,n,p:(DARK,1.3));M.tube([Z(.88),Z(1)],[r*1.05,r*1.4],8,lambda i,j,n,p:(MID,.85),cap1=False);M.tube([Z(.97),Z(.975)],[r*1.2]*2,8,lambda i,j,n,p:(DARK,.4))
+def lasgun(M,b,L,r):
+    b=np.array(b,float);Z=lambda t:b+[0,0,L*t];n=6 if Mesh.style=='varkesh' else 12
+    M.tube([Z(0),Z(.08),Z(.46),Z(.54)],[r*1.5,r*2,r*2,r*1.2],n,lambda i,j,nn,p:(MID,1.0))
+    for t in (.16,.25,.34,.43):ring(M,Z(t),r*2,r*.26,DARK,seg=n,sides=4)
+    M.tube([Z(.52),Z(.86)],[r*1.05,r*.95],n,lambda i,j,nn,p:(LIGHT,.95));ring(M,Z(.7),r*1.0,r*.3,ACC,seg=n,sides=4)
+    M.tube([Z(.84),Z(.9),Z(1)],[r*1.0,r*1.65,r*1.65],n,lambda i,j,nn,p:(MID,.9),cap1=False);M.blob(tuple(Z(.97)),r*1.35,WIN,sub=1,squash=(1,1,.6),noise=0)
+def heavy(M,b,L,r):
+    b=np.array(b,float);Z=lambda t:b+[0,0,L*t];n=8 if Mesh.style=='varkesh' else 16
+    M.tube([Z(0),Z(.2),Z(.24)],[r*1.7,r*1.7,r*1.45],n,lambda i,j,nn,p:(MID,1.0));M.tube([Z(.22),Z(.5)],[r*1.35]*2,n,lambda i,j,nn,p:(DARK,1.2))
+    for t in (.29,.36,.43):ring(M,Z(t),r*1.36,r*.13,GLOW,seg=n,sides=4)
+    M.tube([Z(.48),Z(.53)],[r*1.55]*2,n,lambda i,j,nn,p:(ACC,.95));M.tube([Z(.5),Z(.86)],[r*1.05,r*.95],n,lambda i,j,nn,p:(MID,.9))
+    M.tube([Z(.84),Z(.88),Z(1)],[r*1.0,r*1.5,r*1.5],n,lambda i,j,nn,p:(MID,.8),cap1=False);M.tube([Z(.96),Z(.965)],[r*1.2]*2,n,lambda i,j,nn,p:(DARK,.35));ring(M,Z(1),r*1.35,r*.17,DARK,seg=n,sides=4)
+def tubeface(M,c,r,kind):
+    # a launcher's mouth facing +z at c: a torpedo, a missile, or a swarm pod's eight small cells
+    c=np.array(c,float);M.tube([c-[0,0,.05],c+[0,0,.012]],[r*1.14]*2,12,lambda i,j,n,p:(MID,1.0) if i>=0 else (DARK,.5),cap1=False);M.tube([c,c+[0,0,.002]],[r*1.0]*2,12,lambda i,j,n,p:(DARK,.45))
+    if kind=='s':
+        for k in range(7):a=k/7*2*PI;q=c+[math.cos(a)*r*.68,math.sin(a)*r*.68,0];M.tube([q,q+[0,0,.02]],[r*.24,r*.05],6,lambda i,j,n,p:(WIN,.9))
+        M.tube([c,c+[0,0,.02]],[r*.24,r*.05],6,lambda i,j,n,p:(WIN,.9))
+    else:M.tube([c,c+[0,0,.012],c+[0,0,.012+r*1.3]],[r*.84,r*.8,r*.08],12,lambda i,j,n,p:(ACC,1.0) if kind=='t' else (LIGHT,1.0))
+
+def sup(w,h,dy=0,dx=0,n=2.7,N=24):
+    # a rounded box, N points anticlockwise from +x
+    f=lambda v:math.copysign(abs(v)**(2/n),v)
+    return [(dx+w*f(math.cos(a)),dy+h*f(math.sin(a))) for a in (np.arange(N)+.5)/N*2*PI]
 # ------------------------------------------------------------------ Caltrop: Halcyon gunboat
 @styled_ship('halcyon')
 def caltrop():
@@ -140,8 +173,8 @@ def caltrop():
         half=lambda w,h,dy:[(math.cos(a)*w*sx+sx*.002,math.sin(a)*h*(1 if math.sin(a)>0 else .7)+dy) for a in np.linspace(-PI/2,PI/2,9)]
         loft(N,[(.902,half(.122,.115,-.018)),(1.08,half(.088,.082,-.024)),(1.26,half(.048,.045,-.03)),(1.42,half(.006,.006,-.034))],lambda i,j:(DARK,.8) if j==8 or i<0 else ((LIGHT,1.03) if j>3 else (MID,.95)))
     G=S.part('cannon','hull',(0,0,0),[('s',(0,0,.34),.72,1.0)],303)
-    tube(G,[(0,-.02,.5),(0,-.02,.86)],[.064,.056],LIGHT,.9,12);ring(G,(0,-.02,.78),.062,.011,WIN,seg=18,sides=5)
-    for sx in (1,-1):barrel(G,(sx*.028,-.02,.8),.38,.02)
+    tube(G,[(0,-.02,.5),(0,-.02,.86)],[.064,.056],LIGHT,.9,12);ring(G,(0,-.02,.78),.062,.011,ACC,seg=18,sides=5)
+    for sx in (1,-1):mgun(G,(sx*.034,-.02,.78),.42,.0165)                                       # the twin machine gun
     # a shield emitter rises from the back
     B=S.part('emitter','hull',(0,0,0),[('s',(0,.13,0),.55,.8)],304)
     tube(B,[(0,.06,-.24),(0,.19,-.24)],[.04,.04],MID,.9,10);B.blob((0,.2,-.24),.14,LIGHT,sub=2,squash=(1,.32,1.25),noise=0);ring(B,(0,.234,-.24),.09,.016,WIN,seg=24,sides=5,axis='y')
@@ -168,7 +201,14 @@ def caltrop():
             lay(J,[(PX+.07,PZ+.3),(PX+.18,PZ+.28),(PX+.13,PZ+.66),(PX+.06,PZ+.68)],y+s*.026,s,t=.007,role=ACC,sh=.9,sx=sx)
             gx,gy=sx*(PX+.0),y+s*.04
             J.blob((gx,gy,PZ+.33),.046,MID,sub=2,squash=(1,.9,5.2),noise=0)
-            U=S.part('gun'+sn+un,'blade'+sn+un,(0,0,0),[('s',(0,0,.52),.72,.95)],308);barrel(U,(gx,gy,PZ+.12),.44,.0205)
+            U=S.part('gun'+sn+un,'blade'+sn+un,(0,0,0),[('s',(0,0,.52),.72,.95)],308);lasgun(U,(gx,gy,PZ+.12),.46,.0185)     # one of the four linked lasers
+    # a launcher slides out of each flank into the gap between the wings: a torpedo, two missiles, two swarm pods
+    for sx,sn in ((1,'R'),(-1,'L')):
+        Q=S.part('rack'+sn,'hull',(0,0,0),[('s',(sx*.38,0,0),.4,.72)],309);x=sx*.135
+        Q.tube([(sx*-.12,0,-.12),(x,0,-.12)],[.026,.026],10,lambda i,j,n,p:(MID,1.0))
+        loft(Q,[(-.34,sup(.05,.03,0,x)),(-.27,sup(.098,.05,0,x)),(.03,sup(.104,.053,0,x)),(.05,sup(.1,.05,0,x))],lambda i,j:(DARK,1.0) if i<0 else ((LIGHT,1.0) if j<12 else (MID,.95)));loft(Q,[(-.06,sup(.107,.056,0,x)),(-.03,sup(.107,.056,0,x))],lambda i,j:(ACC,.95))
+        tubeface(Q,(x,0,.055),.031,'t')
+        for s in (1,-1):tubeface(Q,(x+sx*.056,s*.022,.055),.0165,'m');tubeface(Q,(x-sx*.056,s*.022,.055),.0185,'s')
     pdgun(S,'hull',-.6,.222,1,'halcyon',el=34,k=1.3);pdgun(S,'hull',.08,-.226,-1,'halcyon')
     return S
 
@@ -182,7 +222,7 @@ def windlass():
     loft(M,H,hex_role);on_hull(M,H,.5,.86,.095,.035,GLASS);on_hull(M,H,.44,.5,.13,.045,ACC,.9);box(M,(0,loft_top(H,.68)+.03,.68),(.014,.02,.36),DARK,sh=1.2)
     for sx in (1,-1):
         plate(M,[(sx*.04,loft_top(H,.92)+.012,.92),(sx*.1,loft_top(H,.92)-.0,.92),(sx*.075,loft_top(H,1.16)-.0,1.17),(sx*.03,loft_top(H,1.16)+.012,1.17)],.03,ACC)
-        cbox(M,(sx*.225,-.03,.6),(.07,.16,.42),MID,(.8,.8),1.0);barrel(M,(sx*.225,-.06,.76),.46,.026)
+        cbox(M,(sx*.225,-.03,.6),(.07,.16,.42),MID,(.8,.8),1.0);mgun(M,(sx*.225,-.06,.76),.46,.025)
         for z in (.47,.6,.73):box(M,(sx*.262,-.0,z),(.014,.08,.05),DARK,sh=1.2)
     cbox(M,(0,-.17,.72),(.2,.09,.5),DARK,(.7,.6),1.1)
     K=S.part('carriage',None,(0,0,0),[('r',(0,0,1),0,90,.0,.38)],402);W,Hh=.46,.2
@@ -202,7 +242,11 @@ def windlass():
             plate(K,[(sx*.4,s*.16,-.82),(sx*.52,s*.4,-1.04),(sx*.52,s*.4,-1.2),(sx*.4,s*.16,-1.1)],.055,MID);plate(K,[(sx*.49,s*.34,-.985),(sx*.522,s*.404,-1.04),(sx*.522,s*.404,-1.2),(sx*.49,s*.34,-1.17)],.065,ACC,.95)
             cbox(K,(sx*.3,s*(Hh+.004),.035),(.2,.03,.09),ACC,sh=.95)
     for s in (1,-1):
-        for x in (-.29,-.1,.1,.29):torpedo(K,(x,s*.142,-.76),.68,.046)
+        for x in (-.1,.1):torpedo(K,(x,s*.142,-.76),.68,.046)                                                       # four torpedoes, two a side
+        for x in (-.29,.29):
+            if s>0:                                                                                                  # four missiles in the bays above
+                for dx in (-.034,.034):torpedo(K,(x+dx,s*.142,-.72),.6,.024,role=LIGHT)
+            else:cbox(K,(x,s*.142,-.42),(.13,.085,.6),MID,sh=1.0);tubeface(K,(x,s*.142,-.115),.036,'s')               # and a swarm pod in each below
         for x in (-.195,0,.195):box(K,(x,s*.102,-.42),(.03,.014,.68),GLOW,sh=.8)
         for z in (-.62,-.3):box(K,(0,s*.112,z),(.72,.05,.035),MID,sh=.85)
     n=0
@@ -220,7 +264,7 @@ def windlass():
             for k in range(6):z=-.63+k*.088;lay(D,[(.07,z-.027),(.37,z-.027),(.37,z+.027),(.07,z+.027)],yi-s*.003,-s,t=.014,role=DARK,sh=1.1,sx=e)
             X=S.part(f'tip{n}',nm,(0,0,0),[('s',(-e*.36,0,0),.55,.86)],404)
             slabxz(X,[(.03,-.62),(.03,-.34),(.4,-.14),(.4,-.7)],y,.05,role=DARK,sh=1.3,sx=e,bev=.012);box(X,(e*.055,y,-.48),(.07,.054,.26),ACC,sh=.95)
-            barrel(X,(e*.05,y,-.36),.34,.017);n+=1
+            lasgun(X,(e*.05,y,-.4),.44,.0155);n+=1
     for nm,sx,a1,a2 in (('long',1,.24,.36),('twin',-1,.16,.24)):
         A=S.part(nm+'1','carriage',(0,0,0),[('s',(sx*a1,0,0),.42,.8)],405);z0,z1=-.62,-.18
         cbox(A,(sx*.31,0,(z0+z1)/2),(.36,.13,z1-z0),DARK,sh=1.3);cbox(A,(sx*.455,0,(z0+z1)/2),(.06,.16,z1-z0+.04),ACC,sh=.95)
@@ -231,10 +275,10 @@ def windlass():
         for k in range(3):box(B,(sx*(px+.108-.006*k),0,-.5+k*.2),(.03,.17,.13),DARK,sh=1.15)
         for s in (1,-1):cbox(B,(sx*px,s*.115,-.3),(.13,.04,.5),MID,(.9,.8),.88)
         if nm=='long':
-            cbox(B,(sx*px,0,.34),(.17,.17,.16),ACC,(.85,.85),.95);barrel(B,(sx*px,0,.36),.98,.048)
+            cbox(B,(sx*px,0,.34),(.17,.17,.16),ACC,(.85,.85),.95);heavy(B,(sx*px,0,.34),.98,.05)
         else:
             cbox(B,(sx*px,0,.32),(.18,.2,.14),DARK,(.9,.9),1.2)
-            for dy in (.05,-.05):barrel(B,(sx*px,dy,.34),.66,.03)
+            for dy in (.056,-.056):mgun(B,(sx*px,dy,.34),.62,.0265)
         plate(B,[(sx*.7,0,-.2),(sx*.94,0,-.5),(sx*.94,0,-.74),(sx*.7,0,-.66)],.06,MID);plate(B,[(sx*.88,0,-.425),(sx*.945,0,-.505),(sx*.945,0,-.745),(sx*.88,0,-.72)],.07,ACC,.95)
     pdgun(S,'pod',.375,.222,1,'varkesh',el=20,k=1.2);pdgun(S,'pod',.72,-.213,-1,'varkesh',k=1.2)
     return S
@@ -269,7 +313,8 @@ def lariat():
     Q=S.part('pod','hull',(0,0,0),[('s',(0,0,.4),.5,.85)],703)
     SP=[(-.2,DIA(.11,.11,0,.06)),(.12,DIA(.23,.225,0,.055)),(.42,DIA(.21,.195,0,.035)),(.68,DIA(.125,.115,0,.015)),(.86,DIA(.035,.035,0,.0))]
     loft(Q,SP,dr);Q.blob((0,.205,.3),.105,GLASS,sub=2,squash=(.95,.8,2.2),noise=0)
-    for sx in (1,-1):barrel(Q,(sx*.165,-.0,.34),.5,.027,ACC);Q.blob((sx*.17,.0,.32),.046,GLASS,sub=1,squash=(1,1,1.8),noise=0)
+    for sx in (1,-1):mgun(Q,(sx*.175,-.0,.36),.5,.022);Q.blob((sx*.17,.0,.32),.05,GLASS,sub=1,squash=(1,1,1.8),noise=0)
+    mgun(Q,(0,-.175,.36),.46,.022);Q.blob((0,-.165,.32),.05,GLASS,sub=1,squash=(1,1,1.8),noise=0)                            # three linked machine guns round the spire
     Y=S.part('mast','pod',(0,0,0),[('s',(0,0,.34),.62,.95)],704)
     Y.tube([(0,.004,.4),(0,.002,.88)],[.026,.015],6,lambda i,j,nn,p:(LIGHT,.95))
     for z,r in ((.73,.07),(.83,.05)):ring(Q if False else Y,(0,.002,z),r,.014,ACC,seg=16,sides=5);plate(Y,[(-r,.002,z),(r,.002,z),(0,.008,z+.004)],.006,ACC)
@@ -298,15 +343,18 @@ def lariat():
     for k,(f,ln) in enumerate(((42,.56),(-42,.56),(126,.48),(-126,.48))):
         q=math.radians(f);sg=1 if f>0 else -1;pv=pt(f,R+.15);u=pt(f,1.0)
         G=S.part(f'gun{k}','halo',tuple(pv),[('r',tuple(u),0,-90*sg,.55,.85),('r',(0,1,0),f+90*sg,f+90*sg,0,1)],708)
-        G.tube([pv+[0,0,-.17],pv,pv+[0,0,.17]],[.006,.07,.036],6,lambda i,j,nn,p:(LIGHT,1.0 if j%2 else .9));barrel(G,tuple(pv+[0,0,.05]),ln,.032,ACC);B.tube([pt(f,R),pv],[.042,.034],6,lambda i,j,nn,p:(MID,.95))
+        G.tube([pv+[0,0,-.17],pv,pv+[0,0,.17]],[.006,.07,.036],6,lambda i,j,nn,p:(LIGHT,1.0 if j%2 else .9));lasgun(G,tuple(pv+[0,0,.05]),ln,.028);B.tube([pt(f,R),pv],[.042,.034],6,lambda i,j,nn,p:(MID,.95))
+    for sx,sn in ((1,'R'),(-1,'L')):                                                                                        # launchers drop out of the belly
+        L=S.part('rack'+sn,'hull',(0,0,0),[('s',(0,-.13,0),.45,.75)],709);x=sx*.27
+        loft(L,[(-.2,DIA(.05,.03,x,-.06)),(-.12,DIA(.13,.075,x,-.06)),(.12,DIA(.13,.075,x,-.06)),(.15,DIA(.12,.068,x,-.06))],dr);ring(L,(x,-.06,.0),.105,.01,ACC,seg=6,sides=4)
+        L.tube([(x,.06,-.02),(x,-.04,-.02)],[.03,.03],6,lambda i,j,nn,p:(MID,.9),up=(1,0,0))
+        tubeface(L,(x,-.06,.155),.031,'t')
+        for s in (1,-1):tubeface(L,(x+sx*.06,-.06+s*.018,.155),.0155,'m')
+        tubeface(L,(x-sx*.062,-.06,.155),.022,'s')
     pdgun(S,'hull',.0,.27,1,'ostrova');pdgun(S,'hull',.0,-.21,-1,'ostrova')
     return S
 
 # ------------------------------------------------------------------ Huckster: Freeport gunboat
-def sup(w,h,dy=0,dx=0,n=2.7,N=24):
-    # a rounded box, N points anticlockwise from +x
-    f=lambda v:math.copysign(abs(v)**(2/n),v)
-    return [(dx+w*f(math.cos(a)),dy+h*f(math.sin(a))) for a in (np.arange(N)+.5)/N*2*PI]
 @styled_ship('halcyon')
 def huckster():
     # closed, a smooth-sided little pod hauler. Open, every pod was a lie: the front two gape on gun batteries, the rear two ride
@@ -326,14 +374,15 @@ def huckster():
     on_hull(M,H,.9,1.0,.055,.006,ACC,.95)
     for sx in (1,-1):lamp(M,(sx*.105,-.075,1.045),.02)
     tube(M,[(.17,.12,.56),(.19,.36,.5)],[.006,.004],LIGHT,.9,5);lamp(M,(.19,.365,.5),.01)
-    for sx in (1,-1):                                                                                             # two small guns set in the nose
-        M.tube([(sx*.052,-.066,1.0),(sx*.052,-.066,1.112)],[.019,.017],12,lambda i,j,n,p:(MID,.9));M.tube([(sx*.052,-.066,1.08),(sx*.052,-.066,1.15)],[.009,.009],10,lambda i,j,n,p:(DARK,1.3))
+    for sx in (1,-1):                                                                                             # two twin linked lasers, barely showing in the nose
+        M.tube([(sx*.052,-.066,1.0),(sx*.052,-.066,1.108)],[(.017,.03),(.0155,.028)],12,lambda i,j,n,p:(MID,.9))
+        for dy in (.0135,-.0135):M.tube([(sx*.052,-.066+dy,1.09),(sx*.052,-.066+dy,1.135)],[.009,.009],10,lambda i,j,n,p:(DARK,1.3));M.blob((sx*.052,-.066+dy,1.135),.0085,WIN,sub=1,noise=0)
     D=S.part('drives','hull',(0,0,0),[],802)
-    # a broad engine block, three bells in a triangle
+    # a broad engine block, four bells in a square (Matt: "a four engine design")
     loft(D,[(-1.24,sup(.215,.2)),(-1.2,sup(.248,.232)),(-1.06,sup(.256,.24)),(-1.0,sup(.236,.22)),(-.93,sup(.2,.178))],lambda i,j:(DARK,1.0) if i<0 else (DARK,1.25) if i in (0,3) else ((LIGHT,1.0) if j<12 else (MID,.95)))
     loft(D,[(-1.15,sup(.262,.246)),(-1.11,sup(.262,.246))],lambda i,j:(ACC,.95))
-    for x,y in ((0,.1),(.108,-.082),(-.108,-.082)):
-        r=.084;D.tube([(x,y,-1.22),(x,y,-1.27),(x,y,-1.33),(x,y,-1.37)],[r*.8,r,r*1.13,r*1.08],20,lambda i,j,n,p:(MID,1.05),cap0=False,cap1=False);D.vent((x,y,-1.37),r)
+    for x,y in ((.108,.101),(-.108,.101),(.108,-.101),(-.108,-.101)):
+        r=.086;D.tube([(x,y,-1.22),(x,y,-1.27),(x,y,-1.33),(x,y,-1.37)],[r*.8,r,r*1.13,r*1.08],20,lambda i,j,n,p:(MID,1.05),cap0=False,cap1=False);D.vent((x,y,-1.37),r)
         ring(D,(x,y,-1.285),r*1.06,.008,ACC,seg=20,sides=5)
     # a pod is a thin rounded skin round (cx,0); arc() draws the part of it between two angles
     cx,wd,ht=.385,.168,.172
@@ -379,16 +428,15 @@ def huckster():
         loft(G,[(-.24,sup(.03,.03,0,sx*cx)),(-.2,sup(.075,.08,0,sx*cx)),(-.08,sup(.104,.112,0,sx*cx)),(.06,sup(.1,.108,0,sx*cx)),(.14,sup(.082,.09,0,sx*cx))],lambda i,j:(DARK,1.0) if i<0 else (ACC,.95) if i==2 else ((LIGHT,1.0) if 0<=j<12 else (MID,.95)))
         cbox(G,(sx*(cx-.1),0,-.06),(.11,.07,.14),MID,(.9,.9),1.0);box(A,(sx*(cx-wd*.9),0,.06),(.02,.05,.5),MID,sh=1.1)                    # it rides forward on a rail
         for dy in (.042,-.042):
-            for dx in (.038,-.038):barrel(G,(sx*cx+dx,dy,.08),.34,.0185)
+            for dx in (.038,-.038):mgun(G,(sx*cx+dx,dy,.08),.35,.0155)
         for z in (-.12,-.05,.02):G.tube([(sx*(cx+.1),-.05,z),(sx*(cx+.108),0,z),(sx*(cx+.1),.05,z)],[.008]*3,6,lambda i,j,n,p:(GLOW,.85))
         # the rear pods roll up over the shoulders; their fore ends open on missile cells
         E_=S.part('aft'+sn,'hull',(0,0,0),[('r',(0,0,1),0,sx*40,.2,.6),('s',(sx*.17,0,0),.1,.5)],805)
         arc(E_,sx,0,2*PI,aft,LIGHT,caps=False,n=24);straps(E_,sx,0,2*PI,(-.42,-.66))
         for z in (-.76,-.46):tube(E_,[(sx*.02,0,z),(sx*.24,0,z)],[.03,.03],LIGHT,.9,12);ring(E_,(sx*.22,0,z),.038,.012,DARK,seg=16,sides=5,axis='x')
         E_.tube([(sx*cx,0,-.42),(sx*cx,0,-.375)],[.1,.165],24,lambda i,j,n,p:(DARK,1.1))
-        for i in (-1,0,1):
-            for j in (-1,0,1):
-                p=np.array([sx*cx+i*.088,j*.09,-.385]);E_.tube([p,p+[0,0,.045]],[.038,.038],12,lambda a,b,n,q:(MID,1.0),cap1=False);E_.tube([p,p+[0,0,.02],p+[0,0,.056]],[.031,.028,.004],12,lambda a,b,n,q:(ACC,1.0) if (i+j)%2 else (LIGHT,1.0),cap0=False)
+        for j in (-1,0,1):tubeface(E_,(sx*cx,j*.088,-.365),.034,'t');tubeface(E_,(sx*(cx-.088),j*.066,-.365),.026,'s')       # three torpedoes, three swarm pods
+        for y in (-.09,-.03,.03,.09):tubeface(E_,(sx*(cx+.086),y,-.365),.021,'m')                                        # and four missiles in each
         for a in (1,-1):
             F=S.part(f'door{sn}{a}','aft'+sn,(sx*cx+a*wd*.95,0,-.29),[('r',(0,1,0),0,a*112,.55,.82)],806)
             As=np.linspace(-PI/2,PI/2,13);R=[np.array([sx*cx+a*max(.004,wd*.95*f(max(0,math.cos(t)))),ht*.93*f(math.sin(t)),0]) for t in As]
@@ -404,7 +452,7 @@ def huckster():
     ring(P_,(0,cy,.3),.05,.012,DARK,seg=20,sides=5);ring(P_,(0,cy,.06),.066,.008,DARK,seg=20,sides=5)
     for z in (-.24,-.1):box(P_,(0,cy+.066,z),(.03,.02,.09),DARK,sh=1.2)
     T=S.part('boomgun','crane',(0,0,0),[('s',(0,0,.56),.55,.92)],812)
-    tube(T,[(0,cy,-.34),(0,cy,.02)],[.034,.034],MID,.95,14);barrel(T,(0,cy,-.02),.31,.028)
+    tube(T,[(0,cy,-.34),(0,cy,.02)],[.034,.034],MID,.95,14);heavy(T,(0,cy,-.04),.33,.033)
     for z in (-.24,-.14,-.04):ring(T,(0,cy,z),.036,.007,GLOW,seg=18,sides=4)
     pdgun(S,'hull',.44,.192,1,'freeport');pdgun(S,'hull',-.12,-.186,-1,'freeport')
     return S
@@ -433,6 +481,13 @@ def _thistle():
         c,q=math.cos(math.radians(a)),math.sin(math.radians(a))
         for z,l in ((-.24,.2),(-.46,.18),(-.68,.14)):
             rr=np.interp(z,zs,r);M.spine([c*rr*.95,q*rr*.95,z],[c,q,-.5],[c*.4,q*.4,-1],l,.026,LIGHT)
+    # the heavy acid cannon: a ribbed gullet that pushes out through the maw, fed by a sac under the head
+    A=S.part('acid','body',(0,0,0),[('s',(0,0,.3),.62,.92)],512)
+    A.tube([(0,-.005,z) for z in (.42,.5,.58,.66,.74,.8,.84)],[.05,.062,.05,.06,.048,.056,.068],10,lambda i,j,n,p:(ACC,.85+.12*(i%2)),cap1=False);A.tube([(0,-.005,.83),(0,-.005,.834)],[.052,.052],10,lambda i,j,n,p:(GLOW,1.0))
+    for k in range(6):a=(k+.5)/6*2*PI;c,q=math.cos(a),math.sin(a);A.spine([c*.066,q*.066-.005,.81],[c*.5,q*.5,1],[-c*.3,-q*.3,1],.09,.012,LIGHT,segs=4)
+    M.blob((0,-.15,.5),.085,WIN,sub=2,squash=(1,.75,1.6),noise=0)
+    for k in range(4):                                                                                                      # four grown missiles lie along the neck, under the petals
+        a=(k+.5)/4*2*PI;c,q=math.cos(a)*.185,math.sin(a)*.175;M.tube([(c,q,z) for z in (.04,.12,.3,.42,.5)],[.014,.032,.034,.024,.003],7,lambda i,j,n,p:(LIGHT,.95) if i>1 else (ACC,.9));ring(M,(c,q,.28),.034,.008,GLOW,seg=8,sides=4)
     # hooked jaws, laid along the head under the petals, spread to strike
     for sx,sn in ((1,'R'),(-1,'L')):
         J=S.part('jaw'+sn,'body',(sx*.13,-.05,.62),[('r',(0,1,0),-sx*12,sx*30,.6,.9)],511)

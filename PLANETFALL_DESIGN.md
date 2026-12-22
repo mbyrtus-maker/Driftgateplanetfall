@@ -11137,3 +11137,13 @@ Matt: "ok now with the exception of the thistle, make one of these varkesh, one 
   part that never folds away, so both work closed and open. The head is its own part (`pdT`, `pdB`) so the game can turn it.
   They are built in and take no weapon slot. The Windlass keeps its four wingtip point-defence guns as well. Models only so
   far: nothing is in the game, and the numbers are being agreed in the write-up "Gunboat class: how they play".
+- **Fixed weapons of their own (Matt, 22 Dec 2026: "design some things that will be unique to the gunboat and will not be able to
+  be replaced in the loadout"; makers' parts like the corvette's may come later):** every gunboat 2 point-defence guns (they shoot
+  missiles and nearby torpedoes). **Caltrop**, fastest closed: a twin machine gun, 4 linked lasers, swarm, missiles, 2 torpedoes.
+  **Windlass**, 2nd slowest, high-capacity armour: 4 linked light lasers, 4 linked machine guns (2 nose, 2 beneath), a heavy
+  cannon, swarm, missiles, 4 torpedoes; its wingtip point defence is gone. **Lariat**, high-capacity shield: 3 linked machine
+  guns, 4 linked ring lasers, swarm, missiles, 2 torpedoes. **Huckster**, slowest: 2 twin linked lasers, 2 sets of 4 linked
+  machine guns, a heavy cannon, the largest set of swarm, missiles and torpedoes (6, 8, 6), and four engines in a square.
+  **Thistle**, most hull, no shield, average speed: 3 acid spitters, a heavy acid cannon, missiles (the Brood do carry them).
+  Modelled in `battleforms.py` (`mgun`, `lasgun`, `heavy`, `tubeface`). Numbers and a paper balance comparison (not a war check)
+  are in the write-up; not agreed yet, nothing in the game.
