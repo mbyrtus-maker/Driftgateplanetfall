@@ -14,7 +14,7 @@ S.pilots=S.pilots||{};
 const strip=h=>{if(!h)return;for(const k of Object.keys(h))if(/^(plate|wire|coil|lattice|drone|optic|vane|acell|seal|vplate)$/.test(k)||k.startsWith('pt_')||k.startsWith('sy_')||k.startsWith('mp_')||k.startsWith('mq_'))h[k]=0};
 devLedger(()=>{for(const R of Object.values(S.stations)){try{strip(storeOf(R))}catch(e){}strip(R.stock);strip(R.store);if(R.mk)for(const k in R.mk)if(R.mk[k]>0&&/^(plate|wire|coil|lattice|drone)$/.test(k))R.mk[k]=0}for(const f in S.econ.stock)strip(S.econ.stock[f])});
 LED();const hulls=[...new Set([...YARD_IDS,'corvette'])];let n=0;
-for(const fac of ['halcyon','varkesh','ostrova'])for(const where of ['home','berth'])for(const k of hulls){const pid='h'+(n++);const port=null;
+for(const fac of ['halcyon','varkesh','ostrova'])for(const where of ['home','berth'])for(const k of hulls){if(gbSpec(k)&&gbSpec(k).fac!==fac)continue;const pid='h'+(n++);const port=null;
   const P=newPilot(pid,'T'+pid,fac,k==='interceptor'?'skiff':'interceptor',{lvl:0,pts:0},port);
   devLedger(()=>{P.credits=5e6;P.vault={};P.cargo={};P.rp=RATING.need[10];P.sworn=fac;P.px=Object.assign(P.px||{},{plv:60,xp:9e6})});if(where==='berth'){fitOf(P);P.fit.g[0]=2}LED();
   let msg='';runAs(pid,()=>{dockAction('hull',k);msg=dockErr});
@@ -29,7 +29,8 @@ async def main():
     pg=await (await b.new_context(viewport={'width':1400,'height':860})).new_page();errs=[]
     pg.on('pageerror',lambda e:errs.append(str(e)))
     await pg.goto(GAME+'?name=Tester',wait_until='domcontentloaded');await pg.wait_for_function('window.__dg&&__dg.ev("MDL.ready")',timeout=60000)
-    await pg.evaluate("document.getElementById('mpName').value='Tester'");await pg.evaluate("document.getElementById('bLaunch').click()");await pg.wait_for_timeout(2500)
+    await pg.evaluate("document.getElementById('mpName').value='Tester'");await pg.evaluate("c=>__dg.ev(c)","nsBlock=function(){return false}")  # a solo page for the check (1820_nosolo.js)
+    await pg.evaluate("document.getElementById('bLaunch').click()");await pg.wait_for_timeout(2500)
     lines=(await pg.evaluate('c=>__dg.ev(c)',CHECK)).split('\n');await b.close()
   bad=[l for l in lines if not l.endswith(('ships 0','ships 1')) or 'miss[]' not in l or 'SHORT' in l or 'NOT BOUGHT' in l or 'ledger exact' not in l or 'sys ok' not in l]
   for l in lines:print(('FAIL ' if l in bad else 'PASS ')+l)
