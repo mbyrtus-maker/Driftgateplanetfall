@@ -85,6 +85,32 @@ def styled_ship(style):
     return deco
 def node(M,p,r,long=1.6):M.blob(tuple(p),r,WIN,sub=1,squash=(1,1,long),noise=0)
 
+# ------------------------------------------------------------------ the small point-defence gun on each hull's back and belly
+def pdgun(S,par,z,y,s,style,el=14,k=1.0,yaw=0):
+    # Matt, 22 Dec 2026: "Put a point defense small gun some where on the top and bottom of each hull". One gun on a turning
+    # mount at (0,y,z), s=1 the back, -1 the belly; it is on a part that never folds away, so it works closed and open.
+    # The head is its own part, so the game can turn it; el: how far the gun is raised off the hull, degrees
+    nm='pd'+('T' if s>0 else 'B');V=lambda x,h,q:(x*k,y+s*h*k,z+q*k)
+    B=S.part(nm+'base',par,(0,y,z),[],820);G=S.part(nm,nm+'base',(0,y,z),[('r',(0,1,0),yaw,yaw,0,1)] if yaw else [],821)
+    e=math.radians(el);A=lambda x,u,v:V(x,.06+math.sin(e)*u+math.cos(e)*v,math.cos(e)*u-math.sin(e)*v)      # along the gun, off the gun
+    if style=='brood':
+        B.blob(V(0,.0,0),.075*k,ACC,sub=2,squash=(1,.6,1),noise=0)
+        for i in range(6):a=i/6*2*PI;c,q=math.cos(a),math.sin(a);B.spine(V(c*.065,.01,q*.065),[c*.5,s,q*.5],[-c*.4,s,-q*.4],.07*k,.013*k,LIGHT,segs=4)
+        G.blob(V(0,.055,-.01),.056*k,WIN,sub=2,squash=(1,.9,1.15),noise=0);G.blob(V(0,.082,-.02),.05*k,LIGHT,sub=2,squash=(1,.55,1.2),noise=0)
+        G.tube([A(0,.02,0),A(0,.08,0),A(0,.14,0),A(0,.165,0)],[.034*k,.024*k,.022*k,.03*k],9,lambda i,j,n,p:(ACC,.9+.1*(i%2)),cap1=False);G.blob(A(0,.158,0),.02*k,GLOW,sub=1,noise=0)
+        return
+    n={'varkesh':8,'ostrova':6}.get(style,20)
+    B.tube([V(0,-.03,0),V(0,.012,0),V(0,.022,0)],[.074*k,.074*k,.06*k],n,lambda i,j,nn,p:(MID,.95),up=(1,0,0));ring(B,V(0,.013,0),.07*k,.007*k,ACC,seg=n,sides=5,axis='y')
+    if style=='varkesh':
+        cbox(G,V(0,.056,-.008),(.092*k,.07*k,.115*k),MID,(.85,.85),1.05,.25)
+        for sx in (1,-1):cbox(G,V(sx*.05,.056,.0),(.016*k,.05*k,.075*k),DARK,sh=1.2)
+    elif style=='ostrova':
+        G.blob(V(0,.056,-.005),.056*k,LIGHT,sub=1,squash=(1,.85,1.3),noise=0);G.blob(V(0,.085,-.025),.024*k,GLASS,sub=1,squash=(1,1,1.6),noise=0)
+    else:
+        G.blob(V(0,.045,-.005),.056*k,LIGHT,sub=2,squash=(1,.85,1.12),noise=0);G.blob(V(0,.082,-.018),.022*k,GLASS,sub=1,squash=(1,.7,1.2),noise=0)
+    G.tube([A(0,.02,0),A(0,.075,0)],[.024*k,.02*k],10,lambda i,j,nn,p:(DARK,1.2));G.tube([A(0,.07,0),A(0,.17,0)],[.0105*k]*2,10,lambda i,j,nn,p:(DARK,1.35))
+    G.tube([A(0,.155,0),A(0,.185,0)],[.015*k]*2,10,lambda i,j,nn,p:(MID,.9))
+
 # ------------------------------------------------------------------ Caltrop: Halcyon gunboat
 @styled_ship('halcyon')
 def caltrop():
@@ -143,6 +169,7 @@ def caltrop():
             gx,gy=sx*(PX+.0),y+s*.04
             J.blob((gx,gy,PZ+.33),.046,MID,sub=2,squash=(1,.9,5.2),noise=0)
             U=S.part('gun'+sn+un,'blade'+sn+un,(0,0,0),[('s',(0,0,.52),.72,.95)],308);barrel(U,(gx,gy,PZ+.12),.44,.0205)
+    pdgun(S,'hull',-.6,.222,1,'halcyon',el=34,k=1.3);pdgun(S,'hull',.08,-.226,-1,'halcyon')
     return S
 
 # ------------------------------------------------------------------ Windlass: Varkesh gunboat
@@ -209,6 +236,7 @@ def windlass():
             cbox(B,(sx*px,0,.32),(.18,.2,.14),DARK,(.9,.9),1.2)
             for dy in (.05,-.05):barrel(B,(sx*px,dy,.34),.66,.03)
         plate(B,[(sx*.7,0,-.2),(sx*.94,0,-.5),(sx*.94,0,-.74),(sx*.7,0,-.66)],.06,MID);plate(B,[(sx*.88,0,-.425),(sx*.945,0,-.505),(sx*.945,0,-.745),(sx*.88,0,-.72)],.07,ACC,.95)
+    pdgun(S,'pod',.375,.222,1,'varkesh',el=20,k=1.2);pdgun(S,'pod',.72,-.213,-1,'varkesh',k=1.2)
     return S
 
 # ------------------------------------------------------------------ Lariat: Ostrova gunboat
@@ -271,6 +299,7 @@ def lariat():
         q=math.radians(f);sg=1 if f>0 else -1;pv=pt(f,R+.15);u=pt(f,1.0)
         G=S.part(f'gun{k}','halo',tuple(pv),[('r',tuple(u),0,-90*sg,.55,.85),('r',(0,1,0),f+90*sg,f+90*sg,0,1)],708)
         G.tube([pv+[0,0,-.17],pv,pv+[0,0,.17]],[.006,.07,.036],6,lambda i,j,nn,p:(LIGHT,1.0 if j%2 else .9));barrel(G,tuple(pv+[0,0,.05]),ln,.032,ACC);B.tube([pt(f,R),pv],[.042,.034],6,lambda i,j,nn,p:(MID,.95))
+    pdgun(S,'hull',.0,.27,1,'ostrova');pdgun(S,'hull',.0,-.21,-1,'ostrova')
     return S
 
 # ------------------------------------------------------------------ Huckster: Freeport gunboat
@@ -377,6 +406,7 @@ def huckster():
     T=S.part('boomgun','crane',(0,0,0),[('s',(0,0,.56),.55,.92)],812)
     tube(T,[(0,cy,-.34),(0,cy,.02)],[.034,.034],MID,.95,14);barrel(T,(0,cy,-.02),.31,.028)
     for z in (-.24,-.14,-.04):ring(T,(0,cy,z),.036,.007,GLOW,seg=18,sides=4)
+    pdgun(S,'hull',.44,.192,1,'freeport');pdgun(S,'hull',-.12,-.186,-1,'freeport')
     return S
 
 # ------------------------------------------------------------------ Thistle: a Brood interceptor, grown and not built
@@ -443,6 +473,7 @@ def _thistle():
         G=S.part(f'gun{k}',f'petal{k}',tuple(gp),[('r',ax,180,258,.5,.85)],508)
         G.blob(gp,.05,WIN,sub=1);G.tube([gp+[0,0,z] for z in (.02,.1,.2,.31)],[.04,.034,.022,.026],7,lambda i,j,nn,p:(LIGHT,.9-.1*(i%2)),cap1=False)
         G.tube([gp+[0,0,.27],gp+[0,0,.305]],[.016,.016],6,lambda i,j,nn,p:(GLOW,1.0))
+    pdgun(S,'body',-.35,.235,1,'brood');pdgun(S,'body',-.5,-.222,-1,'brood')
     return S
 
 import brood as BR
