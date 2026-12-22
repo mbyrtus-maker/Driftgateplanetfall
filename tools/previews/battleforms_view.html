@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Caltrop and Windlass battle forms</title>
-<meta name="claude:search" content="Interactive 3D viewer of two spaceship designs, the Caltrop strike fighter and the Windlass heavy gunboat. Drag to turn a ship, press Battle formation to watch its parts open, scrub the change with a slider and try the company colours. Dark space scene with short notes on what moves.">
+<title>Transforming battle ships</title>
+<meta name="claude:search" content="Interactive 3D viewer of four spaceship designs: Caltrop strike fighter, Windlass heavy gunboat, Thistle interceptor and Arbalest siege gunship. Drag to turn a ship, press Battle formation to watch its parts open, scrub the change with a slider and try the company colours. Dark space scene with short notes on what moves.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700&family=Saira:wght@400;500;600&display=swap">
 <style>
 :root{color-scheme:dark;--bg:#17131a;--band:#241c26;--ink:#f1eae6;--dim:#bfb0b2;--hot:#e8795a;--line:#4a3b48}
@@ -41,6 +41,14 @@ footer{background:var(--band);color:var(--dim);padding:18px max(16px,calc(50% - 
 <p>Closed, it is a broad, flat hull with its gun pods tucked against its sides. Open, it is a tall armed mast with four wings, turning about a cockpit that never tilts.</p>
 <h3>What moves</h3><ol><li>The whole hull rolls a quarter turn on a ring round the cockpit pod. The pilot stays level.</li><li>The bay doors above and below swing open and become four wings, baring eight torpedoes.</li><li>An outer panel with its own light gun runs out of each wing.</li><li>Two gun pods run out on masts: one long gun high, twin guns low.</li></ol>
 <div class="two"><div><b>Cruise</b>Compact and faster. Only the two chin guns can fire.</div><div><b>Battle</b>Long gun, twin guns, four wing guns, torpedoes. Slow to turn, a tall target.</div></div></article>
+<article><h2>Thistle</h2><p class="cls">Interceptor</p>
+<p>Closed, it is a smooth seed pod with the cockpit under armour. Open, the pod has folded back into three wings and the pilot sits out in front.</p>
+<h3>What moves</h3><ol><li>Three armoured petals cover the whole nose. They fold back 116° from hinges amidships and become the wings.</li><li>The cockpit and two chin guns are uncovered.</li><li>The petals' dark inner faces are the radiators, with a hot ring at their roots.</li><li>A gun stowed inside each petal turns until it points ahead.</li></ol>
+<div class="two"><div><b>Cruise</b>Best armour from the front. No guns can fire.</div><div><b>Battle</b>Five guns set wide apart. Very agile, cockpit exposed.</div></div></article>
+<article><h2>Arbalest</h2><p class="cls">Siege gunship</p>
+<p>Closed, it is a long narrow hull with its limbs along its flanks. Open, it is a crossbow built round a rail gun.</p>
+<h3>What moves</h3><ol><li>Two jointed limbs swing 88° out from the flanks, and their tips bend into a bow.</li><li>The rail gun runs forward, its rails part round a glowing core, and three coils space out along it.</li><li>The tail fins spread from flat to an X, a scope rises and a magazine drops from the belly.</li><li>Last, energy lines light from the limb tips to the breech: it is ready to fire.</li></ol>
+<div class="two"><div><b>Cruise</b>Narrow and quick for its size. Main gun stowed.</div><div><b>Battle</b>One heavy long-range shot at a time, two light guns. Nearly still while it aims.</div></div></article>
 </main>
 <footer>Concept models, not in the game yet. The cruise and battle handling is a proposal.</footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -78,7 +86,7 @@ let accent=COLS[0][1];const HOT=lin('#ff9a5c');
 function pal(){const F=lin(accent);return [mix(lin('#9a9c9d'),F,.05),mix(lin('#666b76'),F,.03),lin('#2b2e36'),F,null,HOT,lin('#ffe6bf')]}
 const b64=(s,C)=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new C(u.buffer)};
 const halo=(()=>{const k=document.createElement('canvas');k.width=k.height=128;const g=k.getContext('2d'),c=g.createRadialGradient(64,64,0,64,64,64);c.addColorStop(0,'rgba(255,225,190,.9)');c.addColorStop(.2,'rgba(255,150,90,.45)');c.addColorStop(1,'rgba(255,90,40,0)');g.fillStyle=c;g.fillRect(0,0,128,128);return new T3.CanvasTexture(k)})();
-const DRIVES={caltrop:[['hull',0,0,-1.06,.62]],windlass:[['carriage',.215,0,-1.31,.5],['carriage',-.215,0,-1.31,.5],['long2',.6,0,-.99,.3],['twin2',-.6,0,-.99,.3]]};
+const DRIVES={caltrop:[['hull',0,0,-1.06,.62]],windlass:[['carriage',.215,0,-1.31,.5],['carriage',-.215,0,-1.31,.5],['long2',.6,0,-.99,.3],['twin2',-.6,0,-.99,.3]],thistle:[['hull',0,0,-1.14,.62]],arbalest:[['hull',0,0,-1.46,.55]]};
 function make(d){const root=new T3.Group(),by={},tint=[];root.visible=false;scene.add(root);
  for(const p of d.parts){const g=new T3.Group();g.matrixAutoUpdate=false;by[p.n]=g;(p.p?by[p.p]:root).add(g);const P=b64(p.pos,Int16Array),Q=b64(p.rs,Uint8Array),B=[[],[],[]];
   for(let i=0;i<p.k;i++){const r=Q[2*i];B[r===4?1:r>4?2:0].push(i)}
@@ -91,6 +99,7 @@ function make(d){const root=new T3.Group(),by={},tint=[];root.visible=false;scen
 const ease=x=>x*x*(3-2*x),V=new T3.Vector3(),M1=new T3.Matrix4(),M2=new T3.Matrix4();
 function pose(s,t){for(const p of s.d.parts){const A=new T3.Matrix4();for(const m of p.m){const a=m[m.length-2],b=m[m.length-1],k=ease(Math.min(1,Math.max(0,(t-a)/(b-a))));
   if(m[0]==='r'){M1.makeTranslation(...p.v).multiply(M2.makeRotationAxis(V.set(...m[1]).normalize(),(m[2]+(m[3]-m[2])*k)*Math.PI/180)).multiply(M2.makeTranslation(-p.v[0],-p.v[1],-p.v[2]))}
+  else if(m[0]==='g'){const g=Math.max(k,1e-3);M1.makeTranslation(...p.v).multiply(M2.makeScale(g,g,g)).multiply(M2.makeTranslation(-p.v[0],-p.v[1],-p.v[2]))}
   else M1.makeTranslation(m[1][0]*k,m[1][1]*k,m[1][2]*k);A.multiply(M1)}s.by[p.n].matrix.copy(A);s.by[p.n].matrixWorldNeedsUpdate=true}
  for(const q of s.fl)q.scale.setScalar(q.userData.s*(1.15-.35*t))}
 function paint(){const p=pal();for(const s of S)for(const [G,rs] of s.tint){const c=G.attributes.color;rs.forEach(([r,h],i)=>{for(let j=0;j<3;j++)c.setXYZ(i*3+j,p[r].r*h,p[r].g*h,p[r].b*h)});c.needsUpdate=true}}

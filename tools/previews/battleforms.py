@@ -1,12 +1,16 @@
-# Driftgate Planetfall: two hulls with a cruise look and a battle formation (preview, not in the model pack yet), 22 Dec 2026.
-# Matt: "Design two ships that have a normal look and then parts open up and they have a battle formation look".
+# Driftgate Planetfall: four hulls with a cruise look and a battle formation (preview, not in the model pack yet), 22 Dec 2026.
+# Matt: "Design two ships that have a normal look and then parts open up and they have a battle formation look", then "Give me two more, these are good".
 # In the Freehold line's language (freehold.py): worn grey pods, ribbed drive collars, panels in the company colour.
 #   CALTROP, a strike fighter: closed, a flat swept dart. The wing splits into four, and a gun blade folded aft at each
 #     tip swings forward like a switchblade; the nose opens round a cannon, the drive's cooling petals flare.
 #   WINDLASS, a heavy gunboat: closed, a broad flat hull. The hull rolls a quarter turn about its level cockpit pod, the
 #     torpedo bay doors swing out and become four wings, and two gun pods run out on masts above and below.
+#   THISTLE, an interceptor: closed, a smooth seed pod with its cockpit under armour. Three shell petals fold back from the
+#     nose and become wings, each with a gun that turns to face ahead.
+#   ARBALEST, a siege gunship: closed, a long narrow hull. Two limbs swing out like a crossbow's, the rail gun runs forward
+#     through its coils, and energy lines light from the limb tips to the breech.
 # A ship is a list of rigid parts: {n name, p parent, v pivot, m moves, M mesh}. A move is ('r',axis,deg0,deg1,t0,t1) about the
-# pivot or ('s',(x,y,z),t0,t1); t runs 0 (cruise) to 1 (battle). Meshes are authored in place, in the pose where every move
+# pivot, ('s',(x,y,z),t0,t1) or ('g',t0,t1), which grows the part from nothing at its pivot; t runs 0 (cruise) to 1 (battle). Meshes are authored in place, in the pose where every move
 # is at zero. Nose +z, up +y. Usage: python3 battleforms.py OUT.json (the viewer's data).
 import base64,json,math,os,sys
 import numpy as np
@@ -30,6 +34,7 @@ def pose(ship,t):
         for m in q['m']:
             t0,t1=m[-2:];k=ease(min(1,max(0,(t-t0)/(t1-t0))));B=np.eye(4)
             if m[0]=='r':R=rotm(m[1],m[2]+(m[3]-m[2])*k);B[:3,:3]=R;B[:3,3]=v-R@v
+            elif m[0]=='g':g=max(k,1e-3);B[:3,:3]*=g;B[:3,3]=v*(1-g)
             else:B[:3,3]=np.array(m[1],float)*k
             A=A@B
         W[q['n']]=(W[q['p']] if q['p'] else np.eye(4))@A
@@ -214,7 +219,110 @@ def windlass():
         slabxz(B,cut([(.66,.12),(1.0,-.5),(1.0,-.74),(.66,-.5)],0,.66,.86),0,.044,sx=sx,bev=.024,flat=lambda a,b:(a[0]<.661 and b[0]<.661) or (a[0]>.859 and b[0]>.859))
         slabxz(B,cut([(.66,.12),(1.0,-.5),(1.0,-.74),(.66,-.5)],0,.86,9),0,.044,role=ACC,sh=.95,sx=sx,bev=.024,flat=lambda a,b:a[0]<.861 and b[0]<.861)
     return S
-SHIPS=[caltrop,windlass]
+# ------------------------------------------------------------------ Thistle: interceptor
+def thistle():
+    S=Ship('thistle','Thistle','Interceptor')
+    M=S.part('hull',seed=501)
+    H=[(-.8,C(.19,flat=1)),(-.45,C(.245,flat=1)),(-.03,C(.262,flat=1))]
+    loft(M,H,pod_role);collar(M,-1.02,-.68,.205,5)
+    seams(M,H,(-.4,-.12));band(M,H,-.1,-.04,ACC);worn(M,H,(-.36,-.16,1,3,.9),(-.36,-.16,6,8,.92))
+    I=[(-.05,C(.17,flat=1)),(.3,C(.162,flat=1)),(.62,C(.125,flat=1)),(.88,C(.07,flat=1)),(1.02,C(.03,flat=1)),(1.07,C(.008,flat=1))]
+    loft(M,I,pod_role);canopy(M,I,.36,.105,(.8,.8,1.9));band(M,I,.64,.69,ACC);seams(M,I,(.12,))
+    ring(M,(0,0,-.025),.215,.022,GLOW,seg=30,sides=6);ring(M,(0,0,-.02),.255,.014,MID,seg=30,sides=5)              # the hot ring the petals uncover
+    for sx in (1,-1):barrel(M,(sx*.1,-.09,.42),.5,.013)
+    for a in (90,210,330):
+        q=math.radians(a);ur=np.array([math.cos(q),math.sin(q)])
+        slab(M,[(-.42,.22),(-.86,.5),(-1.04,.5),(-.84,.17)],lambda p:(ur[0]*p[1],ur[1]*p[1],p[0]),.028,LIGHT,.96,.014)
+        slab(M,[(-.80,.462),(-.86,.5),(-1.04,.5),(-1.013,.462)],lambda p:(ur[0]*p[1],ur[1]*p[1],p[0]),.036,ACC,.95,.012)
+    SH=[(.0,.278),(.18,.296),(.4,.292),(.62,.258),(.84,.198),(1.04,.122),(1.18,.056),(1.25,.012)]
+    for k,a in enumerate((270,30,150)):
+        a=math.radians(a);ax=(-math.sin(a),math.cos(a),0);R0=SH[0][1];pv=(math.cos(a)*R0,math.sin(a)*R0,0)
+        P=S.part(f'petal{k}','hull',pv,[('r',ax,0,116,.0+.05*k,.62+.05*k)],502)
+        n=12;da=math.radians(59.4);th=.016;us=np.linspace(-da,da,n+1);pt=lambda r,u,z:np.array([math.cos(a+u)*r,math.sin(a+u)*r,z])
+        for i in range(len(SH)-1):
+            (z0,r0),(z1,r1)=SH[i],SH[i+1]
+            for j in range(n):
+                u0,u1=us[j],us[j+1];mid=abs(j-n/2+.5);sh=.92+.09*((i*7+j*3)%4)/3
+                ro=(ACC,.95) if i==5 or i==6 or (i in (1,2,3) and 1.6<mid<3.6) else ((DARK,1.25) if mid<1 and i in (1,2,3) else (LIGHT,sh))
+                c=pt((r0+r1)/2-th/2,(u0+u1)/2,(z0+z1)/2)
+                A,B,D,E=pt(r0,u0,z0),pt(r0,u1,z0),pt(r1,u1,z1),pt(r1,u0,z1);P.tri(A,B,D,*ro,ref=c);P.tri(A,D,E,*ro,ref=c)
+                q0,q1=max(r0-th,.002),max(r1-th,.002);ri=(MID,.8) if mid>4 else ((GLOW,.7) if j in (3,8) and 0<i<5 else (DARK,1.15+.12*(j%2)))
+                A,B,D,E=pt(q0,u0,z0),pt(q0,u1,z0),pt(q1,u1,z1),pt(q1,u0,z1);P.tri(A,B,D,*ri,ref=c);P.tri(A,D,E,*ri,ref=c)
+            for u in (-da,da):
+                A,B,D,E=pt(r0,u,z0),pt(r1,u,z1),pt(max(r1-th,.002),u,z1),pt(max(r0-th,.002),u,z0);c=pt((r0+r1)/2,0,(z0+z1)/2);P.tri(A,B,D,MID,.8,ref=c);P.tri(A,D,E,MID,.8,ref=c)
+        for j in range(n):
+            A,B,D,E=pt(R0,us[j],0),pt(R0,us[j+1],0),pt(R0-th,us[j+1],0),pt(R0-th,us[j],0);P.tri(A,B,D,MID,.8,ref=pt(R0,us[j],.3));P.tri(A,D,E,MID,.8,ref=pt(R0,us[j],.3))
+        for z in (.12,.34,.56):tube(P,[pt(np.interp(z,*zip(*SH))-th-.002,u,z) for u in np.linspace(-da*.95,da*.95,9)],[.009]*9,MID,.9,5)    # ribs
+        hv=np.array(pv);tv=np.array(ax);tube(P,[hv-tv*.13,hv+tv*.13],[.02,.02],MID,.95,8)                               # the hinge pin, across the petal's root
+        for u in (-.085,0,.085):                                                                                        # its lugs on the hull, and the arms that carry the petal
+            tube(M,[pt(.235,0,-.1)+tv*u,pt(.262,0,-.05)+tv*u,hv+tv*u],[.024,.026,.028],MID,.8,8)
+        for u in (-.045,.045):tube(P,[hv+tv*u,pt(.27,0,.1)+tv*u,pt(.268,0,.3)+tv*u],[.024,.022,.012],MID,.9,8)
+        rg,zg=.226,.6;gp=pt(rg,0,zg);t0=np.array(ax)
+        tube(P,[pt(.236,0,zg),pt(rg-.02,0,zg)],[.036,.036],MID,.85,10)                                                      # the gun's mount on the petal
+        G=S.part(f'gun{k}',f'petal{k}',tuple(gp),[('r',ax,180,244,.5,.85)],503)
+        G.tube([gp-t0*.042,gp+t0*.042],[.05,.05],12,lambda i,j,n,p:(MID,.95));G.tube([gp-t0*.05,gp+t0*.05],[.018,.018],6,lambda i,j,n,p:(DARK,1.2))
+        tube(G,[gp+[0,0,-.06],gp+[0,0,.15]],[.032,.037],LIGHT,.9,10);ring(G,gp+[0,0,.11],.038,.008,ACC,seg=12,sides=4);barrel(G,tuple(gp+[0,0,.13]),.4,.019)
+    return S
+
+# ------------------------------------------------------------------ Arbalest: siege gunship
+def arbalest():
+    S=Ship('arbalest','Arbalest','Siege gunship')
+    M=S.part('hull',seed=601)
+    H=[(-1.08,oct_(.155,.15,.5)),(-.85,oct_(.195,.185,.5)),(-.3,oct_(.205,.195,.5)),(.2,oct_(.2,.175,.5)),(.5,oct_(.185,.15,.5)),(.68,oct_(.15,.13,.5))]
+    loft(M,H,octr);collar(M,-1.34,-1.02,.175,5)
+    canopy(M,H,.2,.13,(.8,.85,2.1),dy=.004)
+    for z0,z1,ro,sh,l in ((.5,.555,ACC,.95,.008),(-.8,-.785,DARK,1.2,.003),(-.12,-.108,DARK,1.2,.003)):band(M,H,z0,z1,ro,sh,l)
+    box(M,(0,0,.68),(.21,.2,.012),DARK,sh=.6)
+    on_hull(M,H,-.72,-.2,.075,.014,MID,.9);on_hull(M,H,-.98,-.84,.1,.012,ACC,.95)
+    for sx in (1,-1):
+        box(M,(sx*.185,0,-.05),(.05,.075,.9),DARK,sh=1.1)                                                              # the slot the limb folds into
+        scoop(M,sx*.12,.15,-.95,-.55,.045);lamp(M,(sx*.19,.06,.42),.012)
+        box(M,(sx*.2,0,-.52),(.07,.09,.12),MID,sh=.85);ring(M,(sx*.24,0,-.52),.03,.01,ACC,seg=12,sides=4)                # the breech, where the lines meet
+        box(M,(sx*.19,0,.3),(.1,.17,.2),MID,sh=.9)                                                                      # the limb's hinge block
+    # the rail gun: two rails that run forward and part round a glowing core, through three coils
+    for s,nm in ((1,'railU'),(-1,'railD')):
+        A=S.part(nm,'hull',(0,0,0),[('s',(0,0,.5),.4,.8),('s',(0,s*.042,0),.66,.86)],602)
+        q=lambda w,h:oct_(w,h,.5,0,s*(h+.004))
+        loft(A,[(.12,q(.078,.036)),(1.1,q(.074,.034)),(1.34,q(.05,.024))],lambda i,j:(LIGHT,(.93,1,1.03,1,.93,.86,.8,.86)[j]) if i>=0 else (DARK,.8))
+        lay(A,[(-.05,.72),(.05,.72),(.05,.8),(-.05,.8)],s*.076,s,t=.008);lay(A,[(-.02,.84),(.02,.84),(.02,1.1),(-.02,1.1)],s*.0745,s,t=.006,role=DARK,sh=1.2)
+        for z in (.9,1.02,1.14):box(A,(0,s*.009,z),(.1,.014,.03),DARK,sh=1.1)
+    A=S.part('core','hull',(0,0,0),[('s',(0,0,.44),.4,.8)],603);tube(A,[(0,0,.1),(0,0,1.24)],[.018,.018],GLOW,.95,8)
+    for z in (.2,.5,.8,1.1):ring(A,(0,0,z),.018,.007,DARK,seg=10,sides=4)
+    for k,(z,d) in enumerate(((.73,.22),(.8,.45),(.87,.68))):
+        A=S.part(f'coil{k}','hull',(0,0,0),[('s',(0,0,d),.45+.05*k,.82+.05*k)],604);R=.152
+        for r,w,dz,ro in ((R,.024,0,MID),(R+.012,.016,.004,ACC if k==1 else LIGHT),(R-.024,.008,0,GLOW)):ring(A,(0,0,z+dz),r,w,ro,seg=8 if ro!=GLOW else 16,sides=6)
+        for sx in (1,-1):box(A,(sx*.108,0,z),(.08,.03,.032),DARK,sh=1.1)
+    # the limbs, folded aft along the flanks, swung out like a crossbow's
+    for sx,sn in ((1,'R'),(-1,'L')):
+        L1=S.part('limb'+sn,'hull',(sx*.215,0,.27),[('r',(0,1,0),sx*88,0,.0,.5)],605)
+        P1=[(.165,.27),(.165,.45),(.42,.53),(.80,.46),(.80,.27)]
+        slabxz(L1,P1,0,.075,sx=sx,bev=.03,flat=lambda a,b:a[0]>.799 and b[0]>.799);I=inset(P1,.05)
+        disc(L1,(sx*.235,0,.3),.062,.12)
+        for s in (1,-1):
+            lay(L1,cut(I,0,.36,.52),s*.0375,s,sx=sx);lay(L1,cut(I,0,.55,.71),s*.0375,s,sx=sx);lay(L1,cut(cut(I,0,.31,.34),1,.3,.5),s*.0375,s,role=DARK,sh=1.2,sx=sx)
+        L2=S.part('tip'+sn,'limb'+sn,(sx*.80,0,.33),[('r',(0,1,0),-sx*24,0,.3,.65)],606)
+        P2=[(.76,.28),(.76,.45),(1.05,.36),(1.43,.1),(1.43,.02),(1.05,.17)]
+        slabxz(L2,P2,0,.056,sx=sx,bev=.024) if _cx(P2) else [slabxz(L2,q,0,.056,sx=sx,bev=.02,flat=lambda a,b:abs(a[0]-1.05)<1e-6 and abs(b[0]-1.05)<1e-6) for q in (P2[:3]+P2[5:],P2[2:6])]
+        disc(L2,(sx*.80,0,.36),.075,.1)
+        for s in (1,-1):lay(L2,inset([(1.07,.345),(1.36,.15),(1.36,.06),(1.07,.165)],.028),s*.028,s,sx=sx);lay(L2,[(.9,.27),(.9,.37),(1.02,.335),(1.02,.225)],s*.028,s,role=MID,sh=.85,sx=sx)
+        tp=(sx*1.43,0,.06);tube(L2,[(tp[0],0,-.06),(tp[0],0,.2)],[.028,.036],MID,.9,10);ring(L2,(tp[0],0,.15),.038,.01,ACC,seg=12,sides=4);L2.blob((tp[0],0,.2),.03,WIN,sub=1,noise=0)
+        Q=S.part('gun'+sn,'tip'+sn,(sx*1.2,-.045,.23),[('r',(0,1,0),-sx*92,0,.62,.86)],611)                              # its light gun, folded along the limb
+        barrel(Q,(sx*1.2,-.048,.23),.4,.015);disc(Q,(sx*1.2,-.045,.23),.034,.05)
+        B=S.part('line'+sn,'tip'+sn,(tp[0],0,-.05),[('g',.84,1.0)],607);tube(B,[(tp[0],0,-.05),(sx*.245,0,-.52)],[.008,.008],GLOW,1.0,6)
+        for s,un in ((1,'U'),(-1,'D')):
+            F=S.part('fin'+sn+un,'hull',(sx*.15,s*.12,0),[('r',(0,0,1),-sx*s*43,0,.25,.6)],608)
+            poly=[(-.6,0),(-.98,.42),(-1.2,.42),(-1.04,0)];fin(F,sx,(.15,s*.12),[(z,s*h) for z,h in poly],cant=s*46,th=.028,split=s*.3)
+            tube(F,[(sx*.15,s*.12,-1.03),(sx*.15,s*.12,-.6)],[.02,.02],MID,.85,8)
+    # the belly magazine and the gunner's scope
+    G=S.part('magazine','hull',(0,0,0),[('s',(0,-.18,0),.5,.78)],609)
+    tube(G,[(0,-.075,-.5),(0,-.075,-.02)],[.105,.105],MID,.9,14);box(G,(0,.02,-.26),(.09,.2,.36),DARK,sh=1.1)
+    for z in (-.44,-.26,-.08):ring(G,(0,-.075,z),.106,.012,ACC if z==-.26 else DARK,seg=18,sides=4)
+    for k in range(6):a=k/6*2*PI;tube(G,[(math.cos(a)*.066,-.075+math.sin(a)*.066,-.02),(math.cos(a)*.066,-.075+math.sin(a)*.066,.05)],[.026,.004],ACC,.95,8,cap0=False)
+    G=S.part('scope','hull',(0,0,0),[('s',(0,.17,0),.55,.8)],610)
+    box(G,(0,.08,-.44),(.05,.2,.12),MID,sh=.85);tube(G,[(0,.135,-.62),(0,.135,-.5),(0,.135,-.28)],[.034,.044,.05],LIGHT,.92,12);ring(G,(0,.135,-.28),.049,.009,ACC,seg=16,sides=4);G.blob((0,.135,-.282),.04,WIN,sub=1,squash=(1,1,.4),noise=0)
+    return S
+from freehold import _convex as _cx
+SHIPS=[caltrop,windlass,thistle,arbalest]
 def data(S):
     parts=[]
     for q in S.parts:

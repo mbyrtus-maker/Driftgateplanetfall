@@ -11112,3 +11112,10 @@ Matt: "Design two ships that have a normal look and then parts open up and they 
 - **Windlass, heavy gunboat.** Cruise: a broad flat hull, gun pods against its sides. Battle: the hull rolls a quarter turn about a cockpit that stays level, the four torpedo bay doors become wings with an outer panel run out of each, and two gun pods run out on masts (long gun high, twin guns low).
 - **Proposed handling, not agreed:** cruise is faster with most guns stowed; battle has every gun, slower and with a bigger outline. Still to decide with Matt: the key, the stats, who sells them, and whether AI pilots fly them.
 - **To build:** the model pack holds one rigid mesh per hull, so each ship needs its parts packed separately with pivots (21 and 14 parts, about 10,500 and 12,800 triangles), posed at run time in `src/persist/`, and the form sent to other pilots by the server.
+
+### Two more battle formation hulls: Thistle and Arbalest (design, 22 Dec 2026; not in the game yet)
+Matt, on the Caltrop and Windlass: "Give me two more, these are good." The same model script and viewer; each opens in a way of its own.
+- **Thistle, interceptor.** Cruise: a smooth seed pod, the cockpit under armour. Battle: three shell petals fold back 116 degrees from hinges amidships and become the wings, uncovering the cockpit and two chin guns; a gun inside each petal turns to face ahead.
+- **Arbalest, siege gunship.** Cruise: a long narrow hull, limbs along its flanks. Battle: the limbs swing out 88 degrees like a crossbow's, the rail gun runs forward and parts round a glowing core through three coils, the tail spreads to an X, a scope rises, a magazine drops, and energy lines light from the limb tips to the breech.
+- **Proposed handling, not agreed:** Thistle in cruise has the best frontal armour and no guns, in battle five guns, very agile, cockpit exposed. Arbalest in battle fires one heavy long-range shot at a time and is nearly still while it aims.
+- **To build:** 7 and 21 parts, about 8,200 and 10,000 triangles, packed and posed as noted for the first two.
